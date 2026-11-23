@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LIMMAT CITY RANSOM: OPERATION EDELWEISS — Swiss &amp; Global Beat-'Em-Up RPG</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="cabinet">
+    <header id="marquee">
+      <div class="swiss-cross" aria-hidden="true"></div>
+      <div class="marquee-titles">
+        <h1>LIMMAT CITY RANSOM: OPERATION EDELWEISS</h1>
+        <span class="subtitle">ZÜRICH &bull; HALLENBAD OERLIKON &bull; INTERLAKEN &bull; MUNICH &bull; LONDON &bull; TORONTO / VANCOUVER &bull; SEOUL &bull; SINGAPORE</span>
+      </div>
+      <div class="header-buttons">
+        <button id="btn-mission" type="button" title="View Current Ambassador Mission Dossier (B)">MISSION [B]</button>
+        <button id="btn-transit" type="button" title="SBB, TGV, United Flights, Mobility &amp; Taxi (T)">TRAVEL / FLY [T]</button>
+        <button id="btn-stats" type="button" title="Skill Level, SwissPass &amp; Gear (Tab)">LV &amp; GEAR [TAB]</button>
+        <button id="btn-crt" type="button" title="Toggle Scanlines">CRT: OFF</button>
+        <button id="btn-mute" type="button" title="Toggle Audio (M)">SOUND: ON [M]</button>
+      </div>
+    </header>
+
+    <main id="screen-wrapper">
+      <canvas id="game-canvas" width="1280" height="720"></canvas>
+    </main>
+
+    <footer id="controls-bar">
+      <div class="ctrl-group"><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move, Swim, Ski &amp; Paraglide</div>
+      <div class="ctrl-group"><kbd>J</kbd> / <kbd>Z</kbd> Punch / Pick Up / Buy</div>
+      <div class="ctrl-group"><kbd>K</kbd> / <kbd>X</kbd> Kick / Throw / Back</div>
+      <div class="ctrl-group"><kbd>Space</kbd> Jump</div>
+      <div class="ctrl-group"><kbd>E</kbd> or <kbd>&uarr;</kbd> Talk to Ambassador / Elevator / Shop / Transit</div>
+      <div class="ctrl-group"><kbd>B</kbd> Mission Dossier</div>
+      <div class="ctrl-group"><kbd>T</kbd> SBB, TGV, Flights &amp; Taxi</div>
+    </footer>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/vehicles.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

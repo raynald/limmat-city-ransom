@@ -1,0 +1,964 @@
+// Swiss & Global Vehicles: Trams, Buses, SBB, TGV Lyria, SWISS & United Airlines Jets, Mobility/Taxi & Prime Tower Glass Elevator!
+(function () {
+  "use strict";
+
+  const FONT_UI = '-apple-system, BlinkMacSystemFont, "Avenir Next", "Segoe UI", sans-serif';
+  const FONT_MONO = '"SF Mono", Menlo, Consolas, monospace';
+
+  function rect(ctx, x, y, w, h, col) {
+    ctx.fillStyle = col;
+    ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  }
+
+  function rbox(ctx, x, y, w, h, r, fill, stroke = null, lw = 2) {
+    ctx.save();
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+    else ctx.rect(x, y, w, h);
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lw;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function text(ctx, str, x, y, opts = {}) {
+    const {
+      size = 17,
+      weight = "700",
+      family = FONT_UI,
+      color = "#ffffff",
+      align = "left",
+      outline = "#090d16",
+      outlineWidth = 3.5
+    } = opts;
+    ctx.save();
+    ctx.font = `${weight} ${size}px ${family}`;
+    ctx.textAlign = align;
+    ctx.lineJoin = "round";
+    if (outline && outlineWidth > 0) {
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = outlineWidth;
+      ctx.strokeText(str, x, y);
+    }
+    ctx.fillStyle = color;
+    ctx.fillText(str, x, y);
+    ctx.restore();
+  }
+
+  // 1. REAL 3-CAR ARTICULATED SWISS TRAM
+  function drawVBZTramVehicle(ctx, x, y, routeLabel = "11 PARADEPLATZ", liveryColor = "#005bbb") {
+    ctx.save();
+    ctx.translate(x, y);
+
+    ctx.strokeStyle = "#dc2626";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(96, 4);
+    ctx.lineTo(68, -42);
+    ctx.lineTo(108, -84);
+    ctx.stroke();
+    rect(ctx, 88, -86, 40, 4, "#1e293b");
+
+    rbox(ctx, 36, -8, 92, 10, 4, "#e2e8f0", "#475569", 1.5);
+    rbox(ctx, 376, -8, 94, 10, 4, "#e2e8f0", "#475569", 1.5);
+
+    for (const bx of [54, 232, 412]) {
+      rect(ctx, bx, 102, 58, 10, "#1e293b");
+      rect(ctx, bx + 8, 108, 14, 5, "#64748b");
+      rect(ctx, bx + 36, 108, 14, 5, "#64748b");
+    }
+
+    for (const gx of [172, 336]) {
+      rect(ctx, gx, 6, 18, 96, "#1e293b");
+      for (let s = 3; s < 16; s += 4) rect(ctx, gx + s, 8, 2, 92, "#475569");
+    }
+
+    ctx.beginPath();
+    ctx.moveTo(24, 2);
+    ctx.lineTo(173, 2);
+    ctx.lineTo(173, 104);
+    ctx.lineTo(6, 104);
+    ctx.lineTo(0, 68);
+    ctx.closePath();
+    ctx.fillStyle = "#f8fafc";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#0f172a";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(2, 66);
+    ctx.lineTo(173, 66);
+    ctx.lineTo(173, 102);
+    ctx.lineTo(7, 102);
+    ctx.closePath();
+    ctx.fillStyle = liveryColor;
+    ctx.fill();
+    rect(ctx, 24, 4, 149, 8, liveryColor);
+
+    ctx.beginPath();
+    ctx.moveTo(24, 12);
+    ctx.lineTo(48, 12);
+    ctx.lineTo(48, 60);
+    ctx.lineTo(4, 60);
+    ctx.closePath();
+    ctx.fillStyle = "#0f172a";
+    ctx.fill();
+    rbox(ctx, 6, 72, 14, 10, 3, "#fef08a");
+    rbox(ctx, 24, 70, 26, 20, 4, "#ffffff");
+    text(ctx, routeLabel.split(" ")[0], 37, 85, { size: 12, align: "center", color: liveryColor, outline: null });
+
+    rbox(ctx, 56, 20, 52, 42, 3, "#0f172a", "#94a3b8", 1.5);
+    rbox(ctx, 118, 18, 42, 78, 3, "#0f172a", "#facc15", 2.5);
+    rect(ctx, 138, 20, 2, 74, "#facc15");
+
+    rbox(ctx, 189, 2, 148, 102, 2, "#f8fafc", "#0f172a", 3);
+    rect(ctx, 191, 4, 144, 8, liveryColor);
+    rect(ctx, 191, 66, 144, 36, liveryColor);
+    rbox(ctx, 198, 13, 130, 18, 3, "#0f172a");
+    text(ctx, routeLabel, 263, 27, { size: 10.5, align: "center", color: "#facc15", outline: null, family: FONT_MONO });
+    rbox(ctx, 198, 34, 60, 28, 3, "#0f172a", "#94a3b8", 1.5);
+    rbox(ctx, 268, 34, 60, 28, 3, "#0f172a", "#94a3b8", 1.5);
+    text(ctx, "SWISS TRAM", 263, 88, { size: 12, align: "center", color: "#ffffff", outline: null });
+
+    ctx.beginPath();
+    ctx.moveTo(353, 2);
+    ctx.lineTo(500, 2);
+    ctx.lineTo(524, 68);
+    ctx.lineTo(518, 104);
+    ctx.lineTo(353, 104);
+    ctx.closePath();
+    ctx.fillStyle = "#f8fafc";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#0f172a";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(353, 66);
+    ctx.lineTo(522, 66);
+    ctx.lineTo(517, 102);
+    ctx.lineTo(353, 102);
+    ctx.closePath();
+    ctx.fillStyle = liveryColor;
+    ctx.fill();
+    rect(ctx, 353, 4, 147, 8, liveryColor);
+
+    rbox(ctx, 364, 18, 42, 78, 3, "#0f172a", "#facc15", 2.5);
+    rbox(ctx, 416, 20, 52, 42, 3, "#0f172a", "#94a3b8", 1.5);
+    ctx.beginPath();
+    ctx.moveTo(476, 12);
+    ctx.lineTo(500, 12);
+    ctx.lineTo(520, 60);
+    ctx.lineTo(476, 60);
+    ctx.closePath();
+    ctx.fillStyle = "#0f172a";
+    ctx.fill();
+    rbox(ctx, 504, 72, 12, 10, 3, "#ef4444");
+
+    ctx.restore();
+  }
+
+  // 2. WHEELED CITY BUS
+  function drawVBZBusVehicle(ctx, x, y, busLabel = "CITY BUS", stripeCol = "#0284c7") {
+    ctx.save();
+    ctx.translate(x, y);
+    rbox(ctx, 88, -14, 155, 16, 8, "#cbd5e1", "#334155", 2);
+    rbox(ctx, 0, 0, 348, 106, 10, "#f8fafc", "#0f172a", 3);
+    rect(ctx, 3, 56, 342, 32, stripeCol);
+    rect(ctx, 3, 88, 342, 15, "#1e293b");
+
+    rbox(ctx, -14, 22, 14, 8, 3, "#0f172a");
+    rbox(ctx, -16, 26, 8, 22, 3, "#0f172a");
+
+    rbox(ctx, 6, 12, 44, 52, 4, "#0f172a", "#94a3b8", 2);
+    rbox(ctx, 8, 72, 14, 10, 4, "#fde047");
+    rbox(ctx, 26, 74, 10, 8, 3, "#f97316");
+
+    rbox(ctx, 58, 8, 164, 20, 4, "#0f172a");
+    text(ctx, busLabel, 140, 22, { size: 11.5, align: "center", color: "#fb923c", outline: null, family: FONT_MONO });
+
+    rbox(ctx, 58, 32, 66, 36, 4, "#1e293b", "#cbd5e1", 2);
+    rbox(ctx, 132, 28, 44, 68, 4, "#0f172a", "#38bdf8", 2);
+    rbox(ctx, 186, 32, 72, 36, 4, "#1e293b", "#cbd5e1", 2);
+    rbox(ctx, 266, 32, 68, 36, 4, "#1e293b", "#cbd5e1", 2);
+
+    for (const wx of [78, 268]) {
+      ctx.beginPath();
+      ctx.arc(wx, 106, 22, 0, Math.PI * 2);
+      ctx.fillStyle = "#111827";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#374151";
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(wx, 106, 10, 0, Math.PI * 2);
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 3. MOBILITY CAR & METERED TAXI
+  function drawMobilityCar(ctx, x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.beginPath();
+    ctx.moveTo(28, 34);
+    ctx.lineTo(66, 4);
+    ctx.lineTo(158, 4);
+    ctx.lineTo(188, 34);
+    ctx.lineTo(206, 42);
+    ctx.lineTo(206, 74);
+    ctx.lineTo(4, 74);
+    ctx.lineTo(4, 42);
+    ctx.closePath();
+    ctx.fillStyle = "#e11d48";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#0f172a";
+    ctx.stroke();
+
+    rbox(ctx, 68, 10, 42, 24, 4, "#0f172a", "#fda4af", 1.5);
+    rbox(ctx, 116, 10, 44, 24, 4, "#0f172a", "#fda4af", 1.5);
+    rbox(ctx, 192, 46, 12, 10, 3, "#fef08a");
+    text(ctx, "mobility", 112, 57, { size: 16, align: "center", color: "#ffffff", outline: "#881337", outlineWidth: 2.5 });
+
+    for (const wx of [46, 164]) {
+      ctx.beginPath();
+      ctx.arc(wx, 74, 17, 0, Math.PI * 2);
+      ctx.fillStyle = "#0f172a";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(wx, 74, 8, 0, Math.PI * 2);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawSwissTaxi(ctx, x, y, yellowCab = false) {
+    ctx.save();
+    ctx.translate(x, y);
+    rbox(ctx, 92, -12, 52, 16, 4, "#facc15", "#0f172a", 2);
+    text(ctx, "TAXI", 118, 0, { size: 11, align: "center", color: "#0f172a", outline: null });
+
+    ctx.beginPath();
+    ctx.moveTo(26, 34);
+    ctx.lineTo(64, 4);
+    ctx.lineTo(164, 4);
+    ctx.lineTo(196, 34);
+    ctx.lineTo(222, 42);
+    ctx.lineTo(222, 74);
+    ctx.lineTo(4, 74);
+    ctx.lineTo(4, 42);
+    ctx.closePath();
+    ctx.fillStyle = yellowCab ? "#eab308" : "#1e293b";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = yellowCab ? "#0f172a" : "#facc15";
+    ctx.stroke();
+
+    rbox(ctx, 68, 10, 44, 24, 4, "#090d16", "#94a3b8", 1.5);
+    rbox(ctx, 118, 10, 46, 24, 4, "#090d16", "#94a3b8", 1.5);
+    rect(ctx, 18, 46, 184, 7, yellowCab ? "#0f172a" : "#facc15");
+
+    for (const wx of [48, 176]) {
+      ctx.beginPath();
+      ctx.arc(wx, 74, 17, 0, Math.PI * 2);
+      ctx.fillStyle = "#090d16";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(wx, 74, 8, 0, Math.PI * 2);
+      ctx.fillStyle = "#fde047";
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 4. SWISS JET & UNITED AIRLINES BOEING 777!
+  function drawSwissAirplane(ctx, x, y, airline = "swiss") {
+    ctx.save();
+    ctx.translate(x, y);
+
+    const isUnited = airline === "united";
+
+    // Tail Fin
+    ctx.beginPath();
+    ctx.moveTo(32, 44);
+    ctx.lineTo(4, -56);
+    ctx.lineTo(48, -56);
+    ctx.lineTo(92, 44);
+    ctx.closePath();
+    ctx.fillStyle = isUnited ? "#1d4ed8" : "#dc2626";
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#0f172a";
+    ctx.stroke();
+
+    if (isUnited) {
+      // United Airlines Blue & Gold Globe Grid on Tail!
+      ctx.beginPath();
+      ctx.arc(42, -16, 18, 0, Math.PI * 2);
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(42, -16, 9, 18, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      rect(ctx, 28, -28, 22, 7, "#ffffff");
+      rect(ctx, 35.5, -35.5, 7, 22, "#ffffff");
+    }
+
+    rbox(ctx, 16, 36, 445, 64, 28, "#f8fafc", "#0f172a", 2.5);
+    if (isUnited) {
+      rect(ctx, 26, 72, 420, 8, "#0284c7");
+      text(ctx, "UNITED AIRLINES", 132, 65, { size: 19, color: "#1d4ed8", outline: null });
+    } else {
+      text(ctx, "+ SWISS INTERNATIONAL", 125, 66, { size: 18, color: "#dc2626", outline: null });
+    }
+
+    rbox(ctx, 418, 48, 32, 16, 5, "#0f172a");
+    for (let wx = 265; wx < 405; wx += 18) {
+      rbox(ctx, wx, 52, 9, 12, 3, "#1e293b");
+    }
+
+    ctx.beginPath();
+    ctx.moveTo(210, 74);
+    ctx.lineTo(155, 110);
+    ctx.lineTo(275, 84);
+    ctx.closePath();
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fill();
+    rbox(ctx, 205, 92, 56, 24, 10, isUnited ? "#1d4ed8" : "#e2e8f0", "#0f172a", 2);
+    ctx.restore();
+  }
+
+  // 5. SBB TRAIN, SZU S10 UETLIBERGBAHN & TGV LYRIA HIGH-SPEED DUPLEX TRAIN!
+  function drawSBBTrainVehicle(ctx, x, y, isTGV = false, isSZU = false) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(115, 2);
+    ctx.lineTo(95, -36);
+    ctx.lineTo(135, -66);
+    ctx.stroke();
+    rect(ctx, 115, -68, 38, 4, "#1e293b");
+
+    ctx.beginPath();
+    ctx.moveTo(isTGV ? 68 : 32, 0);
+    ctx.lineTo(548, 0);
+    ctx.lineTo(548, 134);
+    ctx.lineTo(8, 134);
+    ctx.lineTo(0, isTGV ? 98 : 86);
+    ctx.closePath();
+    ctx.fillStyle = isTGV ? "#e2e8f0" : isSZU ? "#ea580c" : "#dc2626";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#0f172a";
+    ctx.stroke();
+
+    if (isTGV) {
+      rect(ctx, 32, 48, 513, 38, "#dc2626");
+      rect(ctx, 18, 86, 527, 26, "#6b21a8");
+      text(ctx, "TGV LYRIA • ZÜRICH — PARIS", 185, 73, { size: 15, color: "#ffffff", outline: null });
+    } else if (isSZU) {
+      // Iconic Orange-Red & White SZU S10 Uetlibergbahn!
+      rect(ctx, 28, 50, 517, 42, "#ffffff");
+      rbox(ctx, 68, 56, 152, 28, 4, "#ea580c");
+      text(ctx, "SZU S10 • UETLIBERG", 144, 75, { size: 12.5, align: "center", color: "#ffffff", outline: null });
+    } else {
+      rect(ctx, 28, 48, 517, 46, "#f8fafc");
+      rbox(ctx, 74, 56, 136, 28, 4, "#dc2626");
+      text(ctx, "◄► SBB CFF FFS", 142, 75, { size: 13, align: "center", color: "#ffffff", outline: null });
+    }
+    rect(ctx, 10, 114, 535, 17, "#334155");
+
+    ctx.beginPath();
+    ctx.moveTo(isTGV ? 68 : 32, 12);
+    ctx.lineTo(96, 12);
+    ctx.lineTo(96, 46);
+    ctx.lineTo(16, 46);
+    ctx.closePath();
+    ctx.fillStyle = "#0f172a";
+    ctx.fill();
+
+    for (let wx = 224; wx < 520; wx += 58) {
+      rbox(ctx, wx, 12, 44, 26, 4, "#0f172a", "#cbd5e1", 1.5);
+      if (!isTGV) rbox(ctx, wx, 54, 44, 30, 4, "#0f172a", "#64748b", 1.5);
+    }
+    ctx.restore();
+  }
+
+  function drawLakeShipVehicle(ctx, x, y, time) {
+    const rock = Math.sin(time * 0.003) * 3;
+    ctx.save();
+    ctx.translate(x, y + rock);
+    rbox(ctx, 185, -56, 26, 58, 3, "#facc15", "#0f172a", 2.5);
+    rbox(ctx, 48, -28, 295, 34, 6, "#ffffff", "#0f172a", 2.5);
+    ctx.beginPath();
+    ctx.moveTo(0, 4);
+    ctx.lineTo(410, 4);
+    ctx.lineTo(378, 52);
+    ctx.lineTo(24, 52);
+    ctx.closePath();
+    ctx.fillStyle = "#f8fafc";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#0f172a";
+    ctx.stroke();
+    rect(ctx, 22, 38, 360, 8, "#dc2626");
+    text(ctx, "MS HELVETIA", 205, 28, { size: 15, align: "center", color: "#0f172a", outline: "#ffffff", outlineWidth: 3 });
+    ctx.restore();
+  }
+
+  function drawAlpineGondola(ctx, x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    rect(ctx, 76, -58, 8, 60, "#334155");
+    rbox(ctx, 56, -66, 48, 12, 4, "#1e293b");
+    rbox(ctx, 0, 0, 160, 118, 18, "#dc2626", "#0f172a", 3.5);
+    rbox(ctx, 12, 16, 64, 56, 6, "#bae6fd", "#0f172a", 2);
+    rbox(ctx, 84, 16, 64, 56, 6, "#bae6fd", "#0f172a", 2);
+    text(ctx, "BERGBAHN", 80, 98, { size: 14, align: "center", color: "#ffffff", outlineWidth: 3 });
+    ctx.restore();
+  }
+
+  // --- ANIMATED PRIME TOWER GLASS ELEVATOR CUTSCENE! ---
+  function drawElevatorRideScene(ctx, elevRide, time) {
+    const W = 1280;
+    const H = 720;
+    const { drawFighter } = window.ZCR;
+
+    const progress = 1 - elevRide.timer / elevRide.totalTimer;
+    const currFloor = Math.round(
+      elevRide.fromFloor + (elevRide.toFloor - elevRide.fromFloor) * progress
+    );
+
+    // Panoramic Zürich Skyline scrolling outside the Teal Prime Tower Glass Shaft!
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#090d16");
+    sky.addColorStop(0.5, "#0d9488");
+    sky.addColorStop(1, "#38bdf8");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    const cityOffsetY = progress * 180;
+    rect(ctx, 0, 480 + cityOffsetY, W, 300, "#1e293b");
+
+    // Rushing Steel Floor Beams outside glass shaft!
+    const dirSign = elevRide.toFloor > elevRide.fromFloor ? 1 : -1;
+    const beamShift = ((time * 0.9 * dirSign) % 140 + 140) % 140;
+    for (let by = -140 + beamShift; by < H + 140; by += 140) {
+      rect(ctx, 0, by, W, 14, "rgba(15, 23, 42, 0.55)");
+    }
+
+    // Left & Right Teal Prime Tower Structural Columns
+    rect(ctx, 0, 0, 290, H, "#0f172a");
+    rect(ctx, W - 290, 0, 290, H, "#0f172a");
+    rect(ctx, 290, 0, 14, H, "#14b8a6");
+    rect(ctx, W - 304, 0, 14, H, "#14b8a6");
+
+    // Panoramic Glass Elevator Car in Center!
+    rbox(ctx, 410, 145, 460, 440, 16, "rgba(15, 23, 42, 0.72)", "#2dd4bf", 5);
+    rbox(ctx, 430, 175, 420, 340, 8, "rgba(186, 230, 253, 0.16)", "#94a3b8", 2);
+    rect(ctx, 420, 525, 440, 52, "#334155");
+
+    // Digital Floor Counter Display Inside Elevator!
+    rbox(ctx, 535, 160, 210, 48, 8, "#090d16", "#facc15", 2.5);
+    const arrow = elevRide.toFloor > elevRide.fromFloor ? "▲" : "▼";
+    text(ctx, `${arrow} FLOOR ${String(currFloor).padStart(2, "0")}`, 640, 192, {
+      size: 24,
+      align: "center",
+      color: "#4ade80",
+      family: FONT_MONO,
+      outline: null
+    });
+
+    if (drawFighter) {
+      drawFighter(
+        ctx,
+        {
+          x: 640,
+          z: 522,
+          y: 0,
+          facing: 1,
+          state: "idle",
+          isPlayer: true,
+          shirt: "#dc2626",
+          pants: "#1d4ed8",
+          skin: "#f4c29f",
+          hair: "#291d18",
+          scale: 1.25
+        },
+        0,
+        time
+      );
+    }
+
+    rbox(ctx, 320, 44, 640, 74, 12, "rgba(9, 13, 22, 0.9)", "#14b8a6", 3);
+    text(ctx, "PRIME TOWER ZÜRICH — HIGH-SPEED GLASS ELEVATOR", 640, 76, {
+      size: 21,
+      align: "center",
+      color: "#fde047"
+    });
+    text(ctx, `GOING TO FLOOR ${elevRide.toFloor}  •  [SPACE] ARRIVE`, 640, 104, {
+      size: 15,
+      align: "center",
+      color: "#7dd3fc",
+      outline: null
+    });
+  }
+
+  // --- 2-PANE GLOBAL + SWISS TRANSPORT BOARD ---
+  function drawTransitMenu(ctx, transitState, currentZoneId, player, caughtAirports) {
+    const W = 1280;
+    const H = 720;
+    const { CITY_GROUPS, ZONES, TRANSIT_MODES, getRouteTransportInfo, computeSwissFare } = window.ZCR;
+
+    ctx.fillStyle = "rgba(9, 13, 22, 0.92)";
+    ctx.fillRect(0, 0, W, H);
+
+    rbox(ctx, 36, 18, W - 72, H - 36, 16, "#0f172a", "#dc2626", 3);
+
+    const currZone = ZONES[currentZoneId];
+    rbox(ctx, 39, 21, W - 78, 58, 14, "#dc2626");
+    text(ctx, `✈ SBB, TGV, UNITED FLIGHTS & TAXI  •  FROM: ${currZone.shortName}`, 66, 58, {
+      size: 21,
+      color: "#ffffff",
+      outline: null
+    });
+    text(ctx, `CHF ${player.chf}.00`, W - 64, 58, {
+      size: 22,
+      align: "right",
+      color: "#fef08a",
+      family: FONT_MONO,
+      outline: null
+    });
+
+    // ROW 1: HALBTAX, GA, EASYRIDE & SWISSLOS QUICK-SCRATCH!
+    rbox(ctx, 58, 90, 278, 50, 10, player.hasHalbtax ? "#14532d" : "#1e293b", player.hasHalbtax ? "#4ade80" : "#64748b", 2);
+    text(ctx, player.hasHalbtax ? "✓ HALBTAX (-50% SBB)" : "[H] HALBTAX — CHF 95", 197, 114, {
+      size: 13.5,
+      align: "center",
+      color: player.hasHalbtax ? "#4ade80" : "#f8fafc",
+      outline: null
+    });
+    text(ctx, "50% off SBB, Gondola & TGV discount", 197, 132, { size: 10.5, align: "center", color: "#cbd5e1", outline: null });
+
+    rbox(ctx, 348, 90, 278, 50, 10, player.hasGA ? "#14532d" : "#1e293b", player.hasGA ? "#4ade80" : "#64748b", 2);
+    text(ctx, player.hasGA ? "✓ SWISSPASS GA (FREE!)" : "[G] GA CARD — CHF 350", 487, 114, {
+      size: 13.5,
+      align: "center",
+      color: player.hasGA ? "#4ade80" : "#fde047",
+      outline: null
+    });
+    text(ctx, "CHF 0 Swiss Rail, Tram, Bus & Ship!", 487, 132, { size: 10.5, align: "center", color: "#cbd5e1", outline: null });
+
+    rbox(ctx, 638, 90, 286, 50, 25, player.easyRide ? "#dc2626" : "#1e293b", "#ffffff", 2);
+    ctx.beginPath();
+    ctx.arc(player.easyRide ? 900 : 662, 115, 16, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    text(ctx, player.easyRide ? "EASYRIDE: ON ✓ [R]" : "EASYRIDE [R]: OFF", 781, 114, {
+      size: 13.5,
+      align: "center",
+      color: "#ffffff",
+      outline: null
+    });
+    text(ctx, "Auto-bills Rail/Tram/Bus on arrival", 781, 132, { size: 10.5, align: "center", color: "#e2e8f0", outline: null });
+
+    rbox(ctx, 936, 90, 286, 50, 10, "#15803d", "#fde047", 2.5);
+    text(ctx, "🍀 [L] SWISSLOS — CHF 10", 1079, 114, {
+      size: 14,
+      align: "center",
+      color: "#fde047",
+      outline: null
+    });
+    text(ctx, "Scratch Subito! Win up to CHF 600!", 1079, 132, { size: 10.5, align: "center", color: "#ffffff", outline: null });
+
+    // LEFT SIDEBAR: 8 REGION TABS
+    const tabStep = Math.floor(408 / CITY_GROUPS.length);
+    const tabH = tabStep - 5;
+    CITY_GROUPS.forEach((cg, cIdx) => {
+      const cy = 152 + cIdx * tabStep;
+      const active = transitState.cityTab === cIdx;
+      rbox(ctx, 58, cy, 248, tabH, 9, active ? cg.tramColor : "#162033", active ? "#fde047" : "#334155", active ? 3 : 1.5);
+      text(ctx, cg.label, 182, cy + 21, { size: 15, align: "center", color: "#ffffff" });
+      text(ctx, cg.tramAgency, 182, cy + 38, { size: 10.5, align: "center", color: active ? "#fef08a" : "#94a3b8", outline: null });
+    });
+
+    // RIGHT PANE: DESTINATIONS IN SELECTED GROUP
+    const group = CITY_GROUPS[transitState.cityTab];
+    const cityZones = ZONES.filter(group.filterFn);
+    const clampedIdx = Math.min(transitState.zoneRow, cityZones.length - 1);
+    const targetZone = cityZones[clampedIdx];
+    const rInfo = getRouteTransportInfo(currentZoneId, targetZone.id);
+    const validModes = rInfo.validModes;
+    const activeMode = validModes.includes(transitState.selectedMode)
+      ? transitState.selectedMode
+      : validModes[0] || null;
+
+    const rowStep = cityZones.length >= 7 ? Math.floor(408 / cityZones.length) : 64;
+    const rowH = rowStep - 5;
+    const compact = cityZones.length >= 7;
+
+    cityZones.forEach((z, rIdx) => {
+      const ry = 152 + rIdx * rowStep;
+      const selected = rIdx === clampedIdx;
+      const isHere = z.id === currentZoneId;
+      const zRoute = getRouteTransportInfo(currentZoneId, z.id);
+      const canGo = zRoute.validModes.length > 0;
+      const mForPrice = zRoute.validModes.includes(activeMode) ? activeMode : zRoute.validModes[0];
+      const fare = canGo ? computeSwissFare(currentZoneId, z.id, mForPrice, player) : 0;
+
+      rbox(
+        ctx,
+        322,
+        ry,
+        900,
+        rowH,
+        9,
+        selected ? "#1e3a8a" : "#162033",
+        selected ? "#fde047" : "#334155",
+        selected ? 3 : 1.5
+      );
+
+      if (window.ZCR.drawCountryFlag && window.ZCR.getZoneCountryCode) {
+        window.ZCR.drawCountryFlag(ctx, window.ZCR.getZoneCountryCode(z), 334, ry + Math.round((rowH - 22) / 2), 22);
+      }
+
+      text(ctx, `${selected ? "► " : ""}${z.shortName} (${z.city})`, 374, ry + (compact ? 20 : 24), {
+        size: compact ? 15.5 : 17.5,
+        color: isHere ? "#94a3b8" : selected ? "#fde047" : "#ffffff"
+      });
+      text(ctx, z.subtitle, 376, ry + (compact ? 38 : 44), {
+        size: compact ? 11.5 : 12.5,
+        weight: "600",
+        color: "#cbd5e1",
+        outline: null
+      });
+
+      const modeSummary = !canGo
+        ? ""
+        : zRoute.validModes.map((m) => TRANSIT_MODES[m].short).join(" / ");
+      text(ctx, modeSummary, 1052, ry + (compact ? 20 : 24), { size: 11.5, align: "right", color: "#7dd3fc", outline: null });
+
+      const priceStr = isHere ? "HERE" : !canGo ? "HUB TRANSFER" : fare === 0 ? "GA FREE" : `CHF ${fare}`;
+      text(ctx, priceStr, 1206, ry + Math.round(rowH * 0.62), {
+        size: compact ? 15 : 16.5,
+        align: "right",
+        family: FONT_MONO,
+        color: isHere || !canGo ? "#64748b" : fare === 0 ? "#4ade80" : "#fde047"
+      });
+    });
+
+    // MODE SELECTOR BAR AT BOTTOM RIGHT
+    rbox(ctx, 322, 566, 900, 64, 10, "#090d16", "#475569", 2);
+    if (targetZone.id === currentZoneId) {
+      text(ctx, "You are currently here! Pick another destination.", 772, 604, { size: 16, align: "center", color: "#94a3b8", outline: null });
+    } else if (validModes.length === 0) {
+      text(ctx, rInfo.blockedReason || "Transfer at hub first!", 772, 604, { size: 14.5, align: "center", color: "#fca5a5", outline: null });
+    } else {
+      const slotW = Math.min(215, Math.floor(868 / validModes.length) - 8);
+      validModes.forEach((mKey, mIdx) => {
+        const m = TRANSIT_MODES[mKey];
+        const mx = 336 + mIdx * (slotW + 10);
+        const isSel = activeMode === mKey;
+        const mFare = computeSwissFare(currentZoneId, targetZone.id, mKey, player);
+
+        rbox(ctx, mx, 574, slotW, 48, 8, isSel ? m.badgeColor : "#1e293b", isSel ? "#fde047" : "#64748b", isSel ? 3 : 1.5);
+        text(ctx, `${m.short}: ${mFare === 0 ? "FREE" : "CHF " + mFare}`, mx + slotW / 2, 604, {
+          size: 14.5,
+          align: "center",
+          color: "#ffffff"
+        });
+      });
+    }
+
+    let routePreview =
+      "[◄/►] Region  •  [▲/▼] Station  •  [Q / Click] Switch Line  •  [ENTER / J] DEPART!";
+    if (activeMode && targetZone.id !== currentZoneId && window.ZCR.getLineRouteDetails) {
+      const ld = window.ZCR.getLineRouteDetails(currentZoneId, targetZone.id, activeMode);
+      routePreview = `${ld.lineBadge}:  ${ld.stops.join("  →  ")}`;
+    }
+    const msg = transitState.message || routePreview;
+    text(ctx, msg, 518, 668, { size: 13.5, align: "center", color: transitState.message ? "#fde047" : "#7dd3fc", outline: null });
+
+    rbox(ctx, 1006, 644, 216, 38, 8, "#334155", "#94a3b8", 1.5);
+    text(ctx, "CLOSE [ESC / K]", 1114, 669, { size: 15, align: "center", color: "#fca5a5", outline: null });
+  }
+
+  // --- ANIMATED RIDE CUTSCENES WITH LIVE INTERMEDIATE STATIONS (PERLSCHNUR + PASSING PLATFORM SIGNS!) ---
+  function drawTransitRideScene(ctx, ride, time) {
+    const W = 1280;
+    const H = 720;
+    const { TRANSIT_MODES, ZONES, CITY_GROUPS } = window.ZCR;
+    const modeObj = TRANSIT_MODES[ride.mode];
+    const destZone = ZONES[ride.targetZoneId];
+    const cityGroup = CITY_GROUPS.find((c) => c.filterFn(destZone)) || CITY_GROUPS[0];
+
+    const stops =
+      ride.stops && ride.stops.length >= 2
+        ? ride.stops
+        : [ZONES[ride.fromZoneId || 0].shortName, destZone.shortName];
+    const totalT = ride.totalTimer || 480;
+    const progress = Math.max(0, Math.min(0.9999, 1 - ride.timer / totalT));
+
+    // Give EVERY station an equal, unhurried dwell window (~2.3s per stop)!
+    const slotFloat = progress * stops.length;
+    const activeStopIdx = Math.min(stops.length - 1, Math.floor(slotFloat));
+    const localT = slotFloat - activeStopIdx; // 0..1 within this station's window
+    const currentStopName = stops[activeStopIdx];
+    const nextStopName = activeStopIdx < stops.length - 1 ? stops[activeStopIdx + 1] : null;
+
+    // Station platform sign glides in (0..0.18), PAUSES STILL in center (0.18..0.82 = ~1.5s!), then glides out (0.82..1.0)
+    let signOffsetPx = 0;
+    let motionSpeed = 0.12; // Gentle coast/stop at platform during dwell
+    if (localT < 0.18 && activeStopIdx > 0) {
+      const u = 1 - localT / 0.18; // 1 -> 0
+      signOffsetPx = u * u * 860;
+      motionSpeed = 0.25 + u * 0.75;
+    } else if (localT > 0.82 && activeStopIdx < stops.length - 1) {
+      const u = (localT - 0.82) / 0.18; // 0 -> 1
+      signOffsetPx = -u * u * 860;
+      motionSpeed = 0.25 + u * 0.75;
+    }
+    if (ride.paused) motionSpeed = 0;
+
+    // Smooth Perlschnur bar fill matching activeStopIdx + transition between dots
+    const dotTransition = localT <= 0.82 ? 0 : (localT - 0.82) / 0.18;
+    const barProgress =
+      stops.length <= 1
+        ? 1
+        : Math.min(1, (activeStopIdx + (activeStopIdx < stops.length - 1 ? dotTransition : 0)) / (stops.length - 1));
+
+    const animClock = ride.paused ? 0 : time;
+
+    if (ride.mode === "flight" || ride.mode === "united") {
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, "#090d16");
+      sky.addColorStop(0.45, "#1d4ed8");
+      sky.addColorStop(1, "#93c5fd");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      for (let c = -1; c < 6; c++) {
+        const cx = W - (((animClock * 0.18) + c * 280) % (W + 320));
+        const cy = 450 + (c % 3) * 42;
+        rbox(ctx, cx, cy, 240, 56, 28, "rgba(255,255,255,0.82)");
+        rbox(ctx, cx + 40, cy - 24, 140, 48, 24, "rgba(255,255,255,0.9)");
+      }
+      const bob = Math.sin(animClock * 0.004) * 8;
+      drawSwissAirplane(ctx, 410, 280 + bob, ride.mode === "united" ? "united" : "swiss");
+    } else if (ride.mode === "mobility" || ride.mode === "taxi") {
+      const sky = ctx.createLinearGradient(0, 0, 0, 380);
+      sky.addColorStop(0, "#1d4ed8");
+      sky.addColorStop(1, "#bae6fd");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, 380);
+
+      const signW = 380;
+      const signX = Math.round((W - signW) / 2 + signOffsetPx);
+      rect(ctx, signX + signW / 2 - 5, 220, 10, 170, "#94a3b8");
+      rbox(ctx, signX, 168, signW, 64, 8, "#15803d", "#ffffff", 3);
+      text(ctx, `► ${currentStopName}`, signX + signW / 2, 208, {
+        size: 21,
+        align: "center",
+        color: "#ffffff",
+        outline: null
+      });
+
+      rect(ctx, 0, 380, W, 60, "#16a34a");
+      rect(ctx, 0, 420, W, 300, "#334155");
+      for (let dx = -((animClock * 0.38) % 140); dx < W + 140; dx += 140) rect(ctx, dx, 492, 74, 8, "#f8fafc");
+
+      if (ride.mode === "mobility") drawMobilityCar(ctx, 520, 412);
+      else drawSwissTaxi(ctx, 510, 412, destZone.city === "USA");
+    } else if (ride.mode === "gondola") {
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, "#0f172a");
+      sky.addColorStop(1, "#38bdf8");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(0, 450);
+      ctx.lineTo(W, 165);
+      ctx.stroke();
+      drawAlpineGondola(ctx, 560, 315);
+    } else if (ride.mode === "ship") {
+      rect(ctx, 0, 0, W, 340, "#0284c7");
+      rect(ctx, 0, 340, W, 380, "#0369a1");
+      drawLakeShipVehicle(ctx, 430, 355, animClock);
+    } else {
+      const sky = ctx.createLinearGradient(0, 0, 0, 410);
+      sky.addColorStop(0, ride.mode === "tgv" ? "#4c1d95" : "#1e3a8a");
+      sky.addColorStop(1, "#93c5fd");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, 410);
+
+      // Station platform & shelter backdrop
+      rect(ctx, 0, 335, W, 120, ride.mode === "sbb" || ride.mode === "tgv" ? "#15803d" : "#cbd5e1");
+      rect(ctx, 0, 442, W, 278, "#475569");
+
+      // Physical Swiss Station Sign — pauses STILL in the center at each stop so it is effortless to read!
+      const boardW = 390;
+      const boardX = Math.round((W - boardW) / 2 + signOffsetPx);
+      // Platform canopy & posts
+      rbox(ctx, boardX - 30, 250, boardW + 60, 95, 6, "rgba(30, 41, 59, 0.35)");
+      rect(ctx, boardX + 64, 218, 8, 148, "#64748b");
+      rect(ctx, boardX + boardW - 72, 218, 8, 148, "#64748b");
+      const isYellowSign = ride.mode === "tram" || ride.mode === "bus";
+      rbox(
+        ctx,
+        boardX,
+        166,
+        boardW,
+        58,
+        8,
+        isYellowSign ? "#fde047" : "#005bbb",
+        "#ffffff",
+        3
+      );
+      text(ctx, currentStopName, boardX + boardW / 2, 203, {
+        size: 22,
+        align: "center",
+        color: isYellowSign ? "#003380" : "#ffffff",
+        outline: null
+      });
+
+      const scrollStep = (animClock * 0.28 * (0.3 + motionSpeed)) % 320;
+      if (ride.mode === "sbb" || ride.mode === "tgv") {
+        rect(ctx, 0, 458, W, 8, "#cbd5e1");
+        for (let px = W - scrollStep; px > -100; px -= 320) rect(ctx, px, 175, 10, 286, "#334155");
+        drawSBBTrainVehicle(ctx, 365, 322, ride.mode === "tgv", Boolean(ride.isSZU));
+      } else if (ride.mode === "tram") {
+        rect(ctx, 0, 246, W, 3, "#1e293b");
+        rect(ctx, 0, 434, W, 5, "#cbd5e1");
+        const tLabel = ride.lineBadge ? ride.lineBadge.replace("VBZ ", "") : `11 ${destZone.shortName}`;
+        drawVBZTramVehicle(ctx, 375, 326, tLabel, ride.badgeColor || cityGroup.tramColor);
+      } else {
+        drawVBZBusVehicle(ctx, 460, 330, ride.lineBadge || `${cityGroup.tramAgency} BUS`, ride.badgeColor || cityGroup.tramColor);
+      }
+    }
+
+    // TOP HEADER: REAL-LIFE ZVV / SBB DIGITAL PASSENGER DISPLAY!
+    rbox(ctx, 110, 18, W - 220, 118, 14, "rgba(9, 13, 22, 0.95)", ride.badgeColor || modeObj.badgeColor, 3.5);
+    text(ctx, `${ride.lineBadge || modeObj.name}   •   ${ride.receiptText}`, 640, 52, {
+      size: 20,
+      align: "center",
+      color: "#fde047"
+    });
+
+    const stopCounter = `STOP ${activeStopIdx + 1} / ${stops.length}`;
+    const mainStopBanner =
+      activeStopIdx === 0
+        ? `● DEPARTING (${stopCounter}):  ${currentStopName}`
+        : activeStopIdx === stops.length - 1
+        ? `★ ARRIVING AT DESTINATION (${stopCounter}):  ${currentStopName}`
+        : `● AT STATION (${stopCounter}):  ${currentStopName}`;
+    text(ctx, mainStopBanner, 640, 89, {
+      size: 23,
+      align: "center",
+      color: activeStopIdx === stops.length - 1 ? "#4ade80" : "#ffffff"
+    });
+
+    const subBanner = ride.paused
+      ? "⏸ RIDE PAUSED — TAKE YOUR TIME READING THE ROUTE!  (PRESS [P] TO RESUME)"
+      : nextStopName
+      ? `NEXT STOP  ►  ${nextStopName}`
+      : "FINAL STOP — DOORS OPENING SHORTLY";
+    text(ctx, subBanner, 640, 120, {
+      size: 16,
+      align: "center",
+      color: ride.paused ? "#facc15" : "#7dd3fc",
+      outline: null
+    });
+
+    // BOTTOM LIVE ZVV / SBB ONBOARD ROUTE STOP STRIP ("PERLSCHNUR")!
+    rbox(ctx, 34, 510, W - 68, 138, 14, "rgba(9, 13, 22, 0.95)", "#64748b", 2.5);
+    const lineStartX = 114;
+    const lineEndX = W - 114;
+    const spanW = lineEndX - lineStartX;
+
+    rect(ctx, lineStartX, 554, spanW, 7, "#334155");
+    rect(ctx, lineStartX, 554, Math.round(spanW * barProgress), 7, "#4ade80");
+
+    stops.forEach((stName, idx) => {
+      const sx = stops.length === 1 ? W / 2 : lineStartX + (idx / (stops.length - 1)) * spanW;
+      const passed = idx < activeStopIdx;
+      const isCurrent = idx === activeStopIdx;
+
+      if (isCurrent) {
+        ctx.beginPath();
+        ctx.arc(sx, 557.5, 16, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(250, 204, 21, 0.28)";
+        ctx.fill();
+      }
+
+      ctx.beginPath();
+      ctx.arc(sx, 557.5, isCurrent ? 11.5 : 8, 0, Math.PI * 2);
+      ctx.fillStyle = isCurrent ? "#fde047" : passed ? "#4ade80" : "#1e293b";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+
+      const useTwoRows = stops.length >= 5;
+      const labelY = useTwoRows && idx % 2 === 1 ? 626 : 595;
+      if (useTwoRows && idx % 2 === 1) {
+        rect(ctx, sx - 1, 569, 2, 36, "rgba(148, 163, 184, 0.45)");
+      }
+
+      const shortSt = stName.length > 24 ? stName.slice(0, 23) + "…" : stName;
+      text(ctx, shortSt, sx, labelY, {
+        size: isCurrent ? 16.5 : 14.5,
+        align: "center",
+        color: isCurrent ? "#fde047" : passed ? "#86efac" : "#f1f5f9",
+        outlineWidth: 3
+      });
+    });
+
+    rbox(ctx, 290, 658, 700, 40, 10, "rgba(15, 23, 42, 0.92)", "#cbd5e1", 1.5);
+    text(
+      ctx,
+      ride.paused
+        ? "[P] RESUME RIDE   •   [SPACE / ENTER] SKIP TO DESTINATION"
+        : "[P] PAUSE TO READ STATIONS   •   [SPACE / ENTER] SKIP TO DESTINATION",
+      640,
+      684,
+      {
+        size: 15,
+        align: "center",
+        color: "#f8fafc",
+        outline: null
+      }
+    );
+  }
+
+  window.ZCR = window.ZCR || {};
+  Object.assign(window.ZCR, {
+    drawVBZTramVehicle,
+    drawVBZBusVehicle,
+    drawMobilityCar,
+    drawSwissTaxi,
+    drawSwissAirplane,
+    drawSBBTrainVehicle,
+    drawLakeShipVehicle,
+    drawAlpineGondola,
+    drawElevatorRideScene,
+    drawTransitMenu,
+    drawTransitRideScene
+  });
+})();
