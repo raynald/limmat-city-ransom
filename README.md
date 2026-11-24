@@ -21,8 +21,9 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
 | **`J`** or **`Z`** | Punch / Pick Up Weapon / Confirm Purchase |
 | **`K`** or **`X`** | Kick / Throw Held Weapon / Back |
 | **`Space`** | Jump (combine with `J`/`K` for Jump-Kick / Acro Flip!) |
+| **`1` / `2` / `3` / `4`** | **Warcraft III Hero Skills**: `[1]` Mana Burn 抽魔法 • `[2]` Evasion 闪避 (Lv.2) • `[3]` Entangle 缠绕 (Lv.4) • `[4]` Metamorphosis 恶魔变身大招 (Lv.6) |
 | **`E`** or **`↑`** | Talk to NPC / Inspect 🦊 Foxtrail Post / Ride Elevator / Enter Shop / Board Transit |
-| **`U`** | Use Takeaway Snack from Pocket |
+| **`U`** | Use Takeaway HP & MP Potion / Snack from Pocket |
 | **`B`** | Open / Close **Top-Secret Mission Dossier** |
 | **`T`** | Open **ZVV / SBB / Eurostar / Flight / Taxi** Board |
 | **`L`** *(in Transit Menu)* | Quick-Scratch a **🍀 Swisslos "Subito!"** Card (`CHF 10`) |
@@ -38,7 +39,7 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
 - **Real-Life Swiss & Global Transit + Live Intermediate Stops (`Perlschnur`)**:
   - **VBZ Trams & Buses**: `Tram 6` (*Zoo Zürich*), `Tram 10` (*Glattalbahn via Oerlikon to ZRH Airport*), `Tram 11` (*Hallenbad Oerlikon / Stadelhofen*), `Tram 4` (*Hardbrücke / Prime Tower / Altstetten*), `Trolleybus 31`, `BVB Tram 8 / Bus 50` (Basel), `TPG Tram 18` (Genève).
   - **Mountain & Rail Lines**: Car-free `SZU S10` (*Uetlibergbahn*), `SBB S8 / S16 / S5`, `IC1 / IC2 / IC3 / IC61 / IR70`, `Luzern–Interlaken Express`, `SBB EuroCity EC 196` (*Zürich → Munich*), `TGV Lyria 9218` (*Zürich → Paris*), `Eurostar 9014` (*Paris → Channel Tunnel → London*), and `VIA Rail "The Canadian"` (*Toronto → Vancouver*).
-  - **Realistic Airfares, Mobility & Metered Taxis**: Economy short-haul & long-haul airfares (`United Airlines`, `SWISS`, `Air Canada`), car-free mountain rules, SwissPass **Halbtax (-50%)**, **GA (CHF 0 Swiss transit)**, and **EasyRide**.
+  - **Realistic Airfares, Real-World Airlines & Taxis**: Route-accurate commercial jet liveries (**Korean Air**, **China Eastern**, **Singapore Airlines**, **ANA**, **Qantas**, **British Airways**, **Lufthansa**, **Air France**, **Air Canada**, **United Airlines**, and **SWISS**), car-free mountain rules, SwissPass **Halbtax (-50%)**, **GA (CHF 0 Swiss transit)**, and **EasyRide**.
 - **Multilingual Local Voice-Overs & Authentic National Flags**:
   - Speaks local greetings, shop welcomes, and KO exclamations via the Web Speech API (`de-CH` Swiss-German, `de-DE`, `fr-CH` / `fr-FR`, `it-CH`, `en-GB`, `en-CA`, `en-US`, `zh-CN` Mandarin, `ko-KR` Korean, `en-SG` Singlish, `ja-JP` Japanese, `en-AU` Australian English) and renders accurate vector flags (`🇨🇭 🇨🇳 🇰🇷 🇸🇬 🇯🇵 🇦🇺 🇩🇪 🇫🇷 🇬🇧 🇨🇦 🇺🇸`).
 - **Context-Specific Sports & Skyscraper Elevators**:
@@ -48,7 +49,8 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
   - **Prime Tower Zürich**: Clear guards floor-by-floor (`Fl.1 → Fl.18 → Fl.35`) to unlock animated high-speed glass elevators up to *Clouds Café*.
 - **RPG Skill Leveling, Dynamic Enemy Scaling & 🍀 Swisslos**:
   - Start at **Lv.1** and train at **Google Zürich**, **Hallenbad Oerlikon**, **Oerlikon Boxing**, **Roche Basel**, **CERN Geneva**, **CSCS Lugano**, **ETH Robotics**, **London Savile Row**, **Toronto Vector AI Lab**, **Silicon Valley AI Keynote**, **Seoul Kukkiwon Taekwondo**, **Shanghai Bund Wushu**, and **Tokyo Nekketsu Dojo**.
-  - Enemies and bosses dynamically scale up in level and drop larger Swiss Franc banknotes (`CHF 20`, `50`, `100`, `200`) as you grow stronger — or test your luck on **Swisslos Subito!** (`up to CHF 600`) and **Swiss Lotto 6/42** (`up to CHF 3,500`)!
+  - Enemies and bosses dynamically scale up in level, stamina, XP, and drop larger Swiss Franc banknotes (`CHF 20` up to purple `CHF 1,000` notes) as you grow stronger — or test your luck on **Swisslos Subito!** (`up to CHF 600`) and **Swiss Lotto 6/42** (`up to CHF 3,500`)!
+  - **Warcraft III Hero `MP` & Abilities (`英雄魔法与技能`)**: Manage both **HP** and **MP** (replenishable in shops and takeaway flasks) to cast **`[1]` Mana Burn (`抽魔法`)**, **`[2]` Evasion (`闪避`, Lv.2 passive dodge + blink dash)**, **`[3]` Entangling Roots (`缠绕`, Lv.4 root + DoT)**, and **`[4]` Metamorphosis (`6级恶魔变身大招`, winged Demon Form with Ranged Chaos Fireballs!)**.
 
 ---
 

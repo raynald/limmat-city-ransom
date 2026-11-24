@@ -107,6 +107,58 @@
     crate: { id: "crate", name: "CARGO CRATE", damage: 13, throwDamage: 17, range: 68 }
   };
 
+  // --- WARCRAFT III HERO ABILITIES (DEMON HUNTER / KEEPER HYBRID) ---
+  const HERO_SKILLS = [
+    {
+      slot: 1,
+      key: "Digit1",
+      id: "mana_burn",
+      name: "MANA BURN 抽魔法",
+      short: "1:抽魔法",
+      unlockLv: 1,
+      mpCost: 18,
+      cdTicks: 180,
+      color: "#a855f7",
+      desc: "[1] Drains enemy MP & deals bonus fel-burn damage!"
+    },
+    {
+      slot: 2,
+      key: "Digit2",
+      id: "evasion",
+      name: "EVASION 闪避",
+      short: "2:闪避",
+      unlockLv: 2,
+      mpCost: 14,
+      cdTicks: 150,
+      color: "#38bdf8",
+      desc: "[2] Passive 25-38% dodge + Active 100%-dodge blink dash!"
+    },
+    {
+      slot: 3,
+      key: "Digit3",
+      id: "entangle",
+      name: "ENTANGLE 缠绕",
+      short: "3:缠绕",
+      unlockLv: 4,
+      mpCost: 28,
+      cdTicks: 320,
+      color: "#22c55e",
+      desc: "[3] Roots nearby enemies for 3.8s + Nature DoT!"
+    },
+    {
+      slot: 4,
+      key: "Digit4",
+      id: "metamorphosis",
+      name: "DEMON FORM 变身",
+      short: "4:变身大招",
+      unlockLv: 6,
+      mpCost: 60,
+      cdTicks: 1320,
+      color: "#ef4444",
+      desc: "[4] Lv.6 Ultimate! Winged Demon Form + Ranged Chaos Fireballs!"
+    }
+  ];
+
   const SHOPS = {
     sbb_center: {
       id: "sbb_center",
@@ -128,7 +180,7 @@
         { id: "swisslos_lotto", name: "🎰 SWISSLOS 'SWISS LOTTO 6/42' (WIN UP TO CHF 3,500!)", price: 25, swisslosType: "lotto", desc: "[REPEATABLE] Official Swiss Lotto draw! Win CHF 60, 220, 850, or CHF 3,500 JACKPOT!" },
         { id: "halbtax", name: "SWISSPASS HALBTAX (-50% SBB/TGV/GONDOLA)", price: 95, grantPass: "halbtax", desc: "50% off SBB, SZU Uetlibergbahn, Trams, Gondolas & discounted TGV to Paris!", stats: { will: 2 } },
         { id: "ga_card", name: "SWISSPASS GA TRAVELCARD (FREE SWISS TRANSIT)", price: 350, grantPass: "ga", desc: "CHF 0 FREE SBB, SZU S10, Trams, Buses & Ships nationwide!", stats: { will: 4, agility: 2 } },
-        { id: "ovomaltine", name: "OVOMALTINE CRUNCH BAR", price: 7, takeaway: true, desc: "[TAKEAWAY] Press [U] anytime (+50 STAMINA)!", stats: { hp: 50, defense: 2 } }
+        { id: "ovomaltine", name: "💙 OVOMALTINE & MANA POTION (+50 HP / +60 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY] Press [U] anytime to restore +50 HP & +60 MP!", stats: { hp: 50, mp: 60, defense: 1 } }
       ]
     },
 
@@ -143,20 +195,20 @@
       keeperHair: "#d8b26e",
       keeperApron: "#fffbeb",
       keeperShirt: "#69352c",
-      greeting: "Grüezi wohl! Fresh Luxemburgerli & Truffles!",
+      greeting: "Grüezi wohl! Fresh Luxemburgerli, Hot Chocolate (+MP) & Fondue!",
       buyQuote: "Wunderbar! En Guete!",
       poorQuote: "Need a few more CHF!",
       dineIn: false,
       items: [
-        { id: "luxemburgerli", name: "LUXEMBURGERLI MACARONS", price: 6, desc: "+30 STAMINA, +3 AGILITY", stats: { hp: 30, agility: 3 } },
-        { id: "truffles", name: "CHAMPAGNE TRUFFLES", price: 10, takeaway: true, desc: "[TAKEAWAY] Press [U] (+55 STAMINA, +2 SPD)", stats: { hp: 55, agility: 2 } },
-        { id: "fondue_chuchi", name: "MOITIÉ-MOITIÉ FONDUE", price: 15, desc: "FULL HEAL, +8 MAX HP, +3 DEF", stats: { hp: 999, maxHp: 8, defense: 3 } }
+        { id: "luxemburgerli", name: "💙 LUXEMBURGERLI & ESPRESSO (+35 HP / +50 MP)", price: 7, desc: "+35 HP, +50 MP, +2 AGILITY", stats: { hp: 35, mp: 50, agility: 2 } },
+        { id: "truffles", name: "💙 CHAMPAGNE MANA TRUFFLES (+55 HP / +65 MP)", price: 11, takeaway: true, desc: "[TAKEAWAY] Press [U] (+55 HP, +65 MP)", stats: { hp: 55, mp: 65, agility: 2 } },
+        { id: "fondue_chuchi", name: "❤️💙 MOITIÉ-MOITIÉ FONDUE (FULL HP & MP!)", price: 16, desc: "FULL HP & FULL MP, +8 MAX HP, +8 MAX MP", stats: { hp: 999, mp: 999, maxHp: 8, maxMp: 8, defense: 2 } }
       ]
     },
 
     orell: {
       id: "orell",
-      name: "ORELL FÜSSLI BOOKSTORE",
+      name: "ORELL FÜSSLI BOOKSTORE & ARCANE TOME SHOP",
       theme: "books",
       wallColor: "#1e3a5f",
       floorColor: "#785338",
@@ -165,15 +217,16 @@
       keeperHair: "#cbd5e1",
       keeperApron: "#1e293b",
       keeperShirt: "#f1f5f9",
-      greeting: "Master secret Kunio-kun martial arts manuals!",
-      buyQuote: "Technique permanently unlocked!",
+      greeting: "Master Kunio-kun manuals or drink a Warcraft Clarity Mana Elixir!",
+      buyQuote: "Technique / Mana unlocked!",
       poorQuote: "Earn a few more Francs outside!",
       dineIn: false,
       items: [
         { id: "book_stone_hands", name: "SECRET BOOK: STONE HANDS", price: 14, skill: "stoneHands", desc: "Rapid triple flurry punches [J]!", stats: { punch: 3 } },
         { id: "book_dragon_feet", name: "SECRET BOOK: DRAGON FEET", price: 15, skill: "dragonFeet", desc: "Blazing multi-kick combos [K]!", stats: { kick: 3 } },
         { id: "book_acro_circus", name: "SECRET BOOK: ACRO CIRCUS", price: 14, skill: "acroCircus", desc: "Spinning somersault flip-kicks in mid-air!", stats: { agility: 3 } },
-        { id: "book_grand_slam", name: "SECRET BOOK: GRAND SLAM", price: 12, skill: "grandSlam", desc: "Swing weapons at 2x speed!", stats: { weapon: 4 } }
+        { id: "book_grand_slam", name: "SECRET BOOK: GRAND SLAM", price: 12, skill: "grandSlam", desc: "Swing weapons at 2x speed!", stats: { weapon: 4 } },
+        { id: "mana_tome_potion", name: "💙 GREATER MANA POTION (FULL MP & +14 MAX MP!)", price: 14, desc: "FULL MP RESTORE +14 MAX MP for Hero Skills [1-4]!", stats: { mp: 999, maxMp: 14 } }
       ]
     },
 
@@ -194,7 +247,7 @@
       dineIn: false,
       items: [
         { id: "bratwurst", name: "ST. GALLER BRATWURST & BÜRLI", price: 9, desc: "+45 STAMINA, +3 PUNCH, +2 STR", stats: { hp: 45, punch: 3, strength: 2 } },
-        { id: "rivella", name: "ICE-COLD RIVELLA ROT", price: 5, takeaway: true, desc: "[TAKEAWAY] Swiss soda (+42 STAMINA)", stats: { hp: 42, agility: 2 } },
+        { id: "rivella", name: "💙 ICE-COLD RIVELLA ROT (+42 HP / +60 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] Swiss soda (+42 HP & +60 MP) [U]", stats: { hp: 42, mp: 60, agility: 2 } },
         { id: "stadel_subito", name: "🍀 SWISSLOS 'SUBITO!' SCRATCH CARD", price: 10, swisslosType: "subito", desc: "[REPEATABLE] Instant scratch card at Bellevue Kiosk — win up to CHF 600!" }
       ]
     },
@@ -237,7 +290,7 @@
       dineIn: true,
       items: [
         { id: "uto_rosti", name: "UTO KULM GESCHNETZELTES & RÖSTI", price: 15, desc: "FULL HEAL, +10 MAX HP, +4 STRENGTH", stats: { hp: 999, maxHp: 10, strength: 4 } },
-        { id: "punsch", name: "PANORAMA APPLE PUNSCH", price: 6, desc: "+45 STAMINA, +3 WILL", stats: { hp: 45, will: 3 } }
+        { id: "punsch", name: "💙 PANORAMA APPLE MANA PUNSCH (+45 HP / +75 MP)", price: 7, desc: "+45 HP, +75 MP, +6 MAX MP", stats: { hp: 45, mp: 75, maxMp: 6 } }
       ]
     },
 
@@ -302,7 +355,7 @@
       dineIn: false,
       items: [
         { id: "train_google_1", name: "ALGORITHMIC REFLEX TRAINING (+1 SKILL LEVEL!)", price: 18, trainingId: "google_ai", grantLevels: 1, desc: "+1 SKILL LEVEL! +4 AGI, +4 PUNCH!", stats: { hp: 999, agility: 4, punch: 4 } },
-        { id: "microkitchen", name: "BARISTA FLAT WHITE", price: 5, desc: "+45 STAMINA, +2 WILL", stats: { hp: 45, will: 2 } }
+        { id: "microkitchen", name: "💙 BARISTA MANA FLAT WHITE (+45 HP / +85 MP)", price: 7, takeaway: true, desc: "[TAKEAWAY] +45 HP & +85 MP [U]", stats: { hp: 45, mp: 85, will: 2 } }
       ]
     },
 
@@ -366,8 +419,8 @@
       items: [
         { id: "air_subito", name: "🍀 SWISSLOS 'SUBITO!' SCRATCH CARD (WIN UP TO CHF 600)", price: 10, swisslosType: "subito", desc: "[REPEATABLE] Instant 3-symbol scratch card — win up to CHF 600!" },
         { id: "air_lotto", name: "🎰 SWISSLOS 'SWISS LOTTO 6/42' (WIN UP TO CHF 3,500!)", price: 25, swisslosType: "lotto", desc: "[REPEATABLE] Win CHF 60, 220, 850, or CHF 3,500 JACKPOT for global flights!" },
-        { id: "duty_toblerone", name: "TAX-FREE GOLD TOBLERONE", price: 9, takeaway: true, desc: "[TAKEAWAY] Press [U] (+55 STAMINA, +2 STR)", stats: { hp: 55, strength: 2 } },
-        { id: "jet_espresso", name: "LOUNGE DOUBLE ESPRESSO", price: 6, desc: "+45 STAMINA, +3 AGILITY", stats: { hp: 45, agility: 3 } }
+        { id: "duty_toblerone", name: "❤️💙 TAX-FREE GOLD REJUVENATION (+70 HP / +70 MP)", price: 11, takeaway: true, desc: "[TAKEAWAY] Press [U] (+70 HP & +70 MP!)", stats: { hp: 70, mp: 70, strength: 2 } },
+        { id: "jet_espresso", name: "💙 LOUNGE CLARITY MANA POTION (FULL MP!)", price: 10, desc: "INSTANT FULL MP RESTORE + 45 HP!", stats: { hp: 45, mp: 999, agility: 2 } }
       ]
     },
 
@@ -581,7 +634,7 @@
       dineIn: false,
       items: [
         { id: "ai_keynote", name: "★ ATTEND FRONTIER AI CONFERENCE KEYNOTE (+2 LV!!)", price: 15, trainingId: "sv_keynote", grantLevels: 2, storyTrigger: "attended_ai_conf", desc: "[MISSION OBJECTIVE] +2 SKILL LEVELS! Traces Syndicate to Seoul & Singapore!", stats: { hp: 999, maxHp: 18, punch: 5, agility: 5 } },
-        { id: "boba_sv", name: "CUPERTINO MATCHA BOBA", price: 7, takeaway: true, desc: "[TAKEAWAY] +60 STAMINA", stats: { hp: 60, will: 4 } }
+        { id: "boba_sv", name: "💙 CUPERTINO MANA BOBA (+60 HP / +85 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY] +60 HP & +85 MP [U]", stats: { hp: 60, mp: 85, will: 3 } }
       ]
     },
 
@@ -604,7 +657,7 @@
       poorQuote: "Need more CHF!",
       dineIn: true,
       items: [
-        { id: "xiaolongbao", name: "BUND XIAOLONGBAO STEAMER", price: 12, desc: "FULL HEAL, +5 PUNCH", stats: { hp: 999, maxHp: 8, punch: 5 } },
+        { id: "xiaolongbao", name: "❤️💙 BUND XIAOLONGBAO & JASMINE TEA (FULL HP & MP!)", price: 15, desc: "FULL HP & FULL MP, +4 PUNCH, +8 MAX MP", stats: { hp: 999, mp: 999, maxHp: 8, maxMp: 8, punch: 4 } },
         { id: "sh_wushu", name: "BUND WUSHU TRAINING (+1 SKILL LEVEL!)", price: 24, trainingId: "sh_wushu", grantLevels: 1, desc: "+1 SKILL LEVEL! +5 PUNCH, +5 KICK", stats: { hp: 999, punch: 5, kick: 5 } }
       ]
     },
@@ -629,7 +682,7 @@
       dineIn: true,
       items: [
         { id: "chilli_crab", name: "★ MERLION CHILLI CRAB (SINGAPORE MICROFILM!)", price: 15, storyTrigger: "singapore_intel", desc: "[SINGAPORE STORY] Recovers Merlion Vault Microfilm + FULL HEAL + 6 STR/DEF!", stats: { hp: 999, strength: 6, defense: 6 } },
-        { id: "kopi_kaya", name: "KAYA TOAST & KOPI-O", price: 6, takeaway: true, desc: "[TAKEAWAY] +55 STAMINA", stats: { hp: 55, agility: 3 } }
+        { id: "kopi_kaya", name: "💙 KAYA TOAST & KOPI-O MANA (+55 HP / +75 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY] +55 HP & +75 MP [U]", stats: { hp: 55, mp: 75, agility: 2 } }
       ]
     },
 
@@ -653,7 +706,7 @@
       dineIn: true,
       items: [
         { id: "tokyo_dojo", name: "NEKKETSU DOJO (+1 SKILL LEVEL!)", price: 24, trainingId: "tokyo_dojo", grantLevels: 1, desc: "+1 SKILL LEVEL! +6 KICK, +6 AGI!", stats: { hp: 999, kick: 6, agility: 6 } },
-        { id: "tonkotsu", name: "SHIBUYA TONKOTSU RAMEN", price: 12, desc: "FULL HEAL, +10 MAX HP", stats: { hp: 999, maxHp: 10, will: 4 } }
+        { id: "tonkotsu", name: "❤️💙 SHIBUYA RAMEN & MATCHA ELIXIR (FULL HP & MP!)", price: 15, desc: "FULL HP & FULL MP, +10 MAX HP, +10 MAX MP", stats: { hp: 999, mp: 999, maxHp: 10, maxMp: 10 } }
       ]
     },
 
@@ -677,7 +730,7 @@
       dineIn: true,
       items: [
         { id: "syd_swim", name: "BONDI PRO SWIM GEAR", price: 14, grantGear: "swimGear", desc: "Swim in Sydney Harbour!", stats: { agility: 4, defense: 2 } },
-        { id: "meat_pie", name: "AUSSIE PIE & FLAT WHITE", price: 11, desc: "FULL HEAL, +5 STR", stats: { hp: 999, strength: 5, throw: 4 } }
+        { id: "meat_pie", name: "❤️💙 AUSSIE PIE & MANA FLAT WHITE (FULL HP & MP!)", price: 14, desc: "FULL HP & FULL MP, +4 STR", stats: { hp: 999, mp: 999, strength: 4 } }
       ]
     },
 
@@ -702,7 +755,7 @@
       dineIn: false,
       items: [
         { id: "learn_swiss_course", name: "★ LEARN SWISS ('SCHWIIZERDÜTSCH') & 50M SWIM (+1 LV!)", price: 14, trainingId: "hallenbad_swiss", grantLevels: 1, grantGear: "swimGear", storyTrigger: "learned_swiss", desc: "[STORY OBJECTIVE] Unlocks Schwiizerdütsch for Interlaken + SWIM GEAR + 1 SKILL LEVEL!", stats: { hp: 999, agility: 5, will: 5 } },
-        { id: "badi_pommes", name: "BADI-POMMES & RIVELLA BLAU", price: 8, desc: "+55 STAMINA, +3 STRENGTH", stats: { hp: 55, strength: 3 } },
+        { id: "badi_pommes", name: "💙 BADI-POMMES & RIVELLA BLAU (+55 HP / +70 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY] +55 HP & +70 MP [U]", stats: { hp: 55, mp: 70, strength: 2 } },
         { id: "oerl_bad_subito", name: "🍀 SWISSLOS 'SUBITO!' SCRATCH CARD", price: 10, swisslosType: "subito", desc: "[REPEATABLE] Instant scratch card at Badi Kiosk — win up to CHF 600!" }
       ]
     },
@@ -752,7 +805,7 @@
       dineIn: true,
       items: [
         { id: "munich_brezn", name: "★ WEISSWURST, RIESENBREZN & BAVARIAN CIPHER", price: 14, storyTrigger: "munich_intel", desc: "[MUNICH STORY] Unlocks London MI6 & Paris Eurostar lead + FULL HEAL + 6 STR!", stats: { hp: 999, maxHp: 10, strength: 6, punch: 4 } },
-        { id: "apfelschorle", name: "MÜNCHNER SPEZI & OBATZDA", price: 8, takeaway: true, desc: "[TAKEAWAY] +55 STAMINA", stats: { hp: 55, defense: 3 } }
+        { id: "apfelschorle", name: "💙 MÜNCHNER SPEZI & MANA BREZN (+55 HP / +75 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY] +55 HP & +75 MP [U]", stats: { hp: 55, mp: 75, defense: 2 } }
       ]
     },
 
@@ -800,7 +853,7 @@
       dineIn: true,
       items: [
         { id: "toronto_quantum", name: "TORONTO VECTOR AI TRAINING (+1 SKILL LEVEL!)", price: 24, trainingId: "toronto_ai", grantLevels: 1, desc: "+1 SKILL LEVEL! +6 WILL, +5 KICK!", stats: { hp: 999, will: 6, kick: 5 } },
-        { id: "poutine", name: "MAPLE SMOKED-MEAT POUTINE", price: 12, desc: "FULL HEAL, +10 MAX HP, +4 STR", stats: { hp: 999, maxHp: 10, strength: 4 } }
+        { id: "poutine", name: "❤️💙 MAPLE POUTINE & MANA SYRUP (FULL HP & MP!)", price: 14, desc: "FULL HP & FULL MP, +8 MAX HP, +8 MAX MP", stats: { hp: 999, mp: 999, maxHp: 8, maxMp: 8 } }
       ]
     },
 
@@ -847,8 +900,9 @@
       poorQuote: "Need CHF 15!",
       dineIn: true,
       items: [
-        { id: "seoul_kbbq", name: "★ NAMSAN HANWOO K-BBQ & CYBER-CHIP DECRYPT", price: 15, storyTrigger: "seoul_intel", desc: "[SEOUL STORY] Decodes Namsan Satellite Chip + FULL HEAL + 6 KICK!", stats: { hp: 999, maxHp: 10, kick: 6, agility: 5 } },
-        { id: "seoul_tkd", name: "KUKKIWON MASTER TAEKWONDO (+1 SKILL LEVEL!)", price: 25, trainingId: "seoul_tkd", grantLevels: 1, desc: "+1 SKILL LEVEL! +8 KICK, +5 AGILITY!", stats: { hp: 999, kick: 8, agility: 5 } }
+        { id: "seoul_kbbq", name: "★ NAMSAN HANWOO K-BBQ & CYBER-CHIP (FULL HP & MP!)", price: 15, storyTrigger: "seoul_intel", desc: "[SEOUL STORY] Decodes Namsan Chip + FULL HP & FULL MP + 5 KICK!", stats: { hp: 999, mp: 999, maxHp: 10, maxMp: 10, kick: 5 } },
+        { id: "seoul_tkd", name: "KUKKIWON MASTER TAEKWONDO (+1 SKILL LEVEL!)", price: 25, trainingId: "seoul_tkd", grantLevels: 1, desc: "+1 SKILL LEVEL! +6 KICK, +12 MAX MP!", stats: { hp: 999, mp: 999, maxMp: 12, kick: 6, agility: 4 } },
+        { id: "seoul_ginseng", name: "💙 KOREAN RED GINSENG MANA ELIXIR (FULL MP!)", price: 10, takeaway: true, desc: "[TAKEAWAY] Instant FULL MP & +60 HP [U]!", stats: { hp: 60, mp: 999 } }
       ]
     },
 
@@ -868,8 +922,9 @@
       poorQuote: "Short on CHF!",
       dineIn: false,
       items: [
-        { id: "eth_train", name: "ETH ROBOTICS COURSE (+1 SKILL LEVEL!)", price: 24, trainingId: "eth_robo", grantLevels: 1, desc: "+1 SKILL LEVEL! +4 PUNCH/KICK/DEF", stats: { hp: 999, punch: 4, kick: 4, defense: 4 } },
-        { id: "power_rosti", name: "CHAMPION RÖSTI", price: 12, desc: "FULL STAMINA, +3 STR", stats: { hp: 999, strength: 3 } }
+        { id: "eth_train", name: "ETH ROBOTICS COURSE (+1 SKILL LEVEL!)", price: 24, trainingId: "eth_robo", grantLevels: 1, desc: "+1 SKILL LEVEL! +4 PUNCH/KICK/DEF", stats: { hp: 999, mp: 999, punch: 4, kick: 4, defense: 4 } },
+        { id: "power_rosti", name: "❤️💙 CHAMPION RÖSTI & MANA POTION (FULL HP & MP!)", price: 15, desc: "FULL HP & FULL MP before fighting Big Ueli!", stats: { hp: 999, mp: 999, strength: 3 } },
+        { id: "eth_mana_flask", name: "💙 ARCANE CLARITY FLASK (TAKEAWAY FULL MP!)", price: 12, takeaway: true, desc: "[TAKEAWAY] Press [U] during Big Ueli boss fight for FULL MP + 60 HP!", stats: { hp: 60, mp: 999 } }
       ]
     }
   };
@@ -1511,7 +1566,152 @@
     return { validModes: modes, roadKm, blockedReason: null };
   }
 
-  // --- REAL-LIFE LINE NUMBERS & INTERMEDIATE STATIONS FOR LIVE TRANSIT DISPLAY! ---
+  // --- REAL-WORLD AIRLINES & AIRCRAFT LIVERIES BY ROUTE! ---
+  function getRealAirlineInfo(fromId, toId, mode) {
+    const fZ = ZONES[fromId];
+    const tZ = ZONES[toId];
+    const fCity = fZ.city;
+    const tCity = tZ.city;
+    const pair = `${fCity}->${tCity}`;
+
+    // 1. US / SFO Hub -> UNITED AIRLINES
+    if (mode === "united" || fCity === "USA" || tCity === "USA") {
+      const fNo = fCity === "CANADA" || tCity === "CANADA" ? "UA-1482" : fZ.region === "APAC" || tZ.region === "APAC" ? "UA-893" : "UA-45";
+      const stops =
+        fCity === "CANADA" || tCity === "CANADA"
+          ? [fZ.shortName, "Cascade Range", "Oregon Coast", tZ.shortName]
+          : fZ.region === "APAC" || tZ.region === "APAC"
+          ? [fZ.shortName, "Pacific Jetstream", "International Date Line", tZ.shortName]
+          : [fZ.shortName, "North Atlantic Airspace", "Rocky Mountains", tZ.shortName];
+      return {
+        airlineKey: "united",
+        airlineName: "UNITED AIRLINES",
+        lineBadge: `UNITED AIRLINES ${fNo}`,
+        badgeColor: "#1d4ed8",
+        stops
+      };
+    }
+
+    // 2. Domestic Canada & Transatlantic Canada -> AIR CANADA
+    if (fCity === "CANADA" && tCity === "CANADA") {
+      return {
+        airlineKey: "air_canada",
+        airlineName: "AIR CANADA",
+        lineBadge: "AIR CANADA AC-103",
+        badgeColor: "#dc2626",
+        stops: fromId === 38
+          ? ["Vancouver Int'l (YVR)", "Canadian Rockies", "Great Lakes", "Toronto Pearson (YYZ)"]
+          : ["Toronto Pearson (YYZ)", "Great Lakes", "Canadian Rockies", "Vancouver Int'l (YVR)"]
+      };
+    }
+
+    // 3. Match Flagship Carrier of Departure Airport (or Arrival Hub)!
+    const hubOrder = [fCity, tCity];
+    for (const hub of hubOrder) {
+      if (hub === "SEOUL") {
+        const fNo = tCity === "SHANGHAI" || fCity === "SHANGHAI" ? "KE-893" : "KE-645";
+        const mid = tCity === "SHANGHAI" || fCity === "SHANGHAI" ? "Yellow Sea Airspace" : "East Asia Airway";
+        return {
+          airlineKey: "korean",
+          airlineName: "KOREAN AIR 대한항공",
+          lineBadge: `KOREAN AIR ${fNo}`,
+          badgeColor: "#0284c7",
+          stops: [fZ.shortName, mid, tZ.shortName]
+        };
+      }
+      if (hub === "SHANGHAI") {
+        const fNo = tCity === "SEOUL" || fCity === "SEOUL" ? "MU-5042" : "MU-219";
+        return {
+          airlineKey: "china_eastern",
+          airlineName: "CHINA EASTERN 東方航空",
+          lineBadge: `CHINA EASTERN ${fNo}`,
+          badgeColor: "#dc2626",
+          stops: [fZ.shortName, "East China Sea", tZ.shortName]
+        };
+      }
+      if (hub === "SINGAPORE") {
+        return {
+          airlineKey: "singapore",
+          airlineName: "SINGAPORE AIRLINES",
+          lineBadge: "SINGAPORE AIRLINES SQ-608",
+          badgeColor: "#d97706",
+          stops: [fZ.shortName, "South China Sea", tZ.shortName]
+        };
+      }
+      if (hub === "TOKYO") {
+        return {
+          airlineKey: "ana",
+          airlineName: "ANA • ALL NIPPON AIRWAYS",
+          lineBadge: "ANA ALL NIPPON NH-862",
+          badgeColor: "#1d4ed8",
+          stops: [fZ.shortName, "Pacific / Sea of Japan", tZ.shortName]
+        };
+      }
+      if (hub === "SYDNEY") {
+        return {
+          airlineKey: "qantas",
+          airlineName: "QANTAS AIRWAYS",
+          lineBadge: "QANTAS QF-81",
+          badgeColor: "#dc2626",
+          stops: [fZ.shortName, "Coral Sea / Equator", tZ.shortName]
+        };
+      }
+      if (hub === "CANADA") {
+        return {
+          airlineKey: "air_canada",
+          airlineName: "AIR CANADA",
+          lineBadge: "AIR CANADA AC-879",
+          badgeColor: "#dc2626",
+          stops: [fZ.shortName, "North Atlantic Track", tZ.shortName]
+        };
+      }
+      if (hub === "LONDON") {
+        return {
+          airlineKey: "ba",
+          airlineName: "BRITISH AIRWAYS",
+          lineBadge: "BRITISH AIRWAYS BA-712",
+          badgeColor: "#1e3a8a",
+          stops: [fZ.shortName, pair.includes("CANADA") ? "North Atlantic" : "English Channel", tZ.shortName]
+        };
+      }
+      if (hub === "MUNICH") {
+        return {
+          airlineKey: "lufthansa",
+          airlineName: "LUFTHANSA",
+          lineBadge: "LUFTHANSA LH-1188",
+          badgeColor: "#1e3a8a",
+          stops: [fZ.shortName, "Bavaria / Rhine Airspace", tZ.shortName]
+        };
+      }
+      if (hub === "PARIS") {
+        return {
+          airlineKey: "air_france",
+          airlineName: "AIR FRANCE",
+          lineBadge: "AIR FRANCE AF-1115",
+          badgeColor: "#1d4ed8",
+          stops: [fZ.shortName, "Western Europe FL360", tZ.shortName]
+        };
+      }
+      if (isSwissZone(hub === fCity ? fZ : tZ)) {
+        return {
+          airlineKey: "swiss",
+          airlineName: "SWISS INTERNATIONAL AIR LINES",
+          lineBadge: "SWISS LX-138",
+          badgeColor: "#dc2626",
+          stops: [fZ.shortName, "Swiss Alps / FL380", tZ.shortName]
+        };
+      }
+    }
+
+    // 11. SWISS HUB ROUTES (ZRH / BSL / GVA <-> World) -> SWISS INTERNATIONAL AIR LINES (LX)
+    return {
+      airlineKey: "swiss",
+      airlineName: "SWISS INTERNATIONAL AIR LINES",
+      lineBadge: "SWISS LX-138",
+      badgeColor: "#dc2626",
+      stops: [fZ.shortName, "Swiss Alps / FL380", tZ.shortName]
+    };
+  }
   function getLineRouteDetails(fromId, toId, mode) {
     const fZ = ZONES[fromId];
     const tZ = ZONES[toId];
@@ -1788,35 +1988,9 @@
       return { lineBadge: "TGV LYRIA 9218", badgeColor: "#7e22ce", stops: orient(chain, !toParis) };
     }
 
-    // 9. FLIGHTS, ROAD & GONDOLA
-    if (mode === "united") {
-      if (fZ.city === "CANADA" || tZ.city === "CANADA") {
-        const toSfo = tZ.id === 22;
-        return {
-          lineBadge: "UNITED AIRLINES UA-1482",
-          badgeColor: "#1d4ed8",
-          stops: orient([toSfo ? fZ.shortName : tZ.shortName, "Seattle / Cascade Range", "Oregon Coast", "SFO Airport"], !toSfo)
-        };
-      }
-      return {
-        lineBadge: "UNITED AIRLINES UA-45",
-        badgeColor: "#1d4ed8",
-        stops: [fZ.shortName, "North Atlantic Airspace", "Rocky Mountains", tZ.shortName]
-      };
-    }
-    if (mode === "flight") {
-      if (fZ.city === "CANADA" && tZ.city === "CANADA") {
-        return {
-          lineBadge: "AIR CANADA AC-103",
-          badgeColor: "#dc2626",
-          stops: orient(["Toronto Pearson (YYZ)", "Great Lakes", "Canadian Rockies", "Vancouver Int'l (YVR)"], fromId === 38)
-        };
-      }
-      return {
-        lineBadge: "SWISS / INT'L AIRLINES",
-        badgeColor: "#dc2626",
-        stops: [fZ.shortName, "Cruising FL380", tZ.shortName]
-      };
+    // 9. FLIGHTS (REAL-WORLD AIRLINES BY ROUTE!), ROAD & GONDOLA
+    if (mode === "united" || mode === "flight") {
+      return getRealAirlineInfo(fromId, toId, mode);
     }
     if (mode === "taxi" || mode === "mobility") {
       const via = fZ.city === "USA" ? "US-101 Bayshore Fwy" : computeRoadDistanceKm(fromId, toId) > 25 ? "Swiss Autobahn A1" : "City Ring";
@@ -1906,12 +2080,14 @@
     CITY_GROUPS,
     TRANSIT_MODES,
     WEAPON_TYPES,
+    HERO_SKILLS,
     SHOPS,
     ZONES,
     ENEMY_TEMPLATES,
     computeRoadDistanceKm,
     isSwissZone,
     getRouteTransportInfo,
+    getRealAirlineInfo,
     getLineRouteDetails,
     computeSwissFare
   });

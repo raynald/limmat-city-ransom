@@ -305,7 +305,15 @@
       let noteFill = "#fde047"; // CHF 10 Yellow
       let noteBorder = "#854d0e";
       let noteText = "#713f12";
-      if (coin.value >= 200) {
+      if (coin.value >= 1000) {
+        noteFill = "#7e22ce"; // CHF 1000 Purple Swiss Note!
+        noteBorder = "#fde047";
+        noteText = "#fef08a";
+      } else if (coin.value >= 500) {
+        noteFill = "#9333ea";
+        noteBorder = "#3b0764";
+        noteText = "#ffffff";
+      } else if (coin.value >= 200) {
         noteFill = "#b45309"; // CHF 200 Brown-Gold
         noteBorder = "#451a03";
         noteText = "#fef08a";
@@ -352,10 +360,31 @@
   function drawFighter(ctx, f, camX, time, playerLevel = 1) {
     if (f.blinkHide) return;
 
-    const unit = 2.45 * (f.scale || 1);
+    const isDemon = Boolean(f.isPlayer && f.demonTimer > 0);
+    const unit = 2.45 * (f.scale || 1) * (isDemon ? 1.28 : 1);
     const sx = f.x - camX;
     const groundY = f.z;
     const sy = f.z - f.y;
+
+    // Demon Hunter Metamorphosis Fel-Flame Ground Aura!
+    if (isDemon) {
+      const pulse = Math.sin(time * 0.014) * 6;
+      ctx.fillStyle = "rgba(147, 51, 234, 0.36)";
+      ctx.beginPath();
+      ctx.ellipse(sx, groundY - 2, 44 + pulse, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#4ade80";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+
+    // Evasion Shadow-Step Afterimage!
+    if (f.evasionBuffTimer > 0) {
+      ctx.save();
+      ctx.globalAlpha = 0.35;
+      drawRoundedBox(ctx, sx - f.facing * 26 - 14, sy - 76, 28, 70, 8, "#38bdf8", "#e0f2fe", 1.5);
+      ctx.restore();
+    }
 
     // 1. SWIMMING IN LAKE MODE
     if (f.inWater && f.y <= 4) {
@@ -508,11 +537,32 @@
       drawRect(ctx, 1 + legOffset, -3, 6.5, 3, "#111827");
     }
 
-    // TORSO
+    // TORSO (Normal or WC3 Lv.6 Demon Hunter Metamorphosis!)
     const bodyY = -24 - bob;
-    drawRoundedBox(ctx, -7.5, bodyY, 15, 13.5, 1.5, f.shirt, "#090d16", 1);
+    if (isDemon) {
+      // Sweeping Bat-like Demon Wings!
+      const flap = Math.sin(time * 0.016) * 4;
+      ctx.fillStyle = "#3b0764";
+      ctx.strokeStyle = "#4ade80";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-2, bodyY + 3);
+      ctx.lineTo(-24, bodyY - 16 + flap);
+      ctx.lineTo(-19, bodyY + 2);
+      ctx.lineTo(-26, bodyY + 11 + flap * 0.5);
+      ctx.lineTo(-4, bodyY + 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
 
-    if (f.isPlayer) {
+    drawRoundedBox(ctx, -7.5, bodyY, 15, 13.5, 1.5, isDemon ? "#1e1b4b" : f.shirt, isDemon ? "#4ade80" : "#090d16", 1);
+
+    if (isDemon) {
+      // Glowing Fel-Green Demon Runes on Chest
+      drawRect(ctx, -4, bodyY + 2, 8, 2.5, "#4ade80");
+      drawRect(ctx, -1.5, bodyY + 2, 3, 9, "#a855f7");
+    } else if (f.isPlayer) {
       drawRect(ctx, -4.5, bodyY + 0.5, 9, 12.5, "#f8fafc");
       drawRect(ctx, -7, bodyY + 0.5, 3, 12.5, "#dc2626");
       drawRect(ctx, 4, bodyY + 0.5, 3, 12.5, "#dc2626");
@@ -527,9 +577,23 @@
 
     // HEAD
     const headY = bodyY - 15;
-    drawRoundedBox(ctx, -7.5, headY, 15.5, 14.5, 2, f.skin, "#090d16", 1);
+    drawRoundedBox(ctx, -7.5, headY, 15.5, 14.5, 2, isDemon ? "#311042" : f.skin, isDemon ? "#a855f7" : "#090d16", 1);
 
-    if (f.isPlayer) {
+    if (isDemon) {
+      // Curved Obsidian Demon Horns + Glowing Fel-Green Blindfold Eyes!
+      ctx.fillStyle = "#090d16";
+      ctx.beginPath();
+      ctx.moveTo(-5, headY);
+      ctx.lineTo(-13, headY - 11);
+      ctx.lineTo(-1, headY - 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(4, headY);
+      ctx.lineTo(12, headY - 11);
+      ctx.lineTo(8, headY - 1);
+      ctx.fill();
+      drawRect(ctx, -1, headY + 4, 9, 3.2, "#4ade80");
+    } else if (f.isPlayer) {
       drawRoundedBox(ctx, -8.5, headY - 3.5, 17, 6.5, 1.5, "#291d18", "#090d16", 0.8);
       drawRect(ctx, -6, headY - 5, 11, 2.5, "#291d18");
       drawRect(ctx, -8, headY + 2, 3, 5, "#291d18");
@@ -588,9 +652,24 @@
 
     ctx.restore();
 
-    // Draw Enemy Level Badge & Mini HP Bar!
+    // WC3 Entangling Roots (缠绕) Coiled Around Enemy Legs!
+    if (f.rootTimer > 0 && f.hp > 0) {
+      ctx.save();
+      ctx.strokeStyle = "#16a34a";
+      ctx.lineWidth = 4.5;
+      for (let r = 0; r < 3; r++) {
+        ctx.beginPath();
+        ctx.ellipse(sx, sy - 8 - r * 11, 24 - r * 2, 7, (r % 2 === 0 ? 0.18 : -0.18), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      drawRoundedBox(ctx, sx - 18, sy - 4, 9, 6, 3, "#4ade80");
+      drawRoundedBox(ctx, sx + 10, sy - 16, 9, 6, 3, "#fde047");
+      ctx.restore();
+    }
+
+    // Draw Enemy Level Badge, HP Bar & MP Bar!
     if (!f.isPlayer && f.hp > 0 && f.type !== "boss") {
-      const badgeY = f.isParagliding ? sy - 186 : sy - 106;
+      const badgeY = f.isParagliding ? sy - 186 : sy - 110;
       drawEnemyHeader(ctx, f, sx, badgeY, playerLevel);
     }
   }
@@ -603,22 +682,29 @@
         ? "#facc15"
         : "#4ade80";
 
+    const rootTag = e.rootTimer > 0 ? " 🌿缠绕" : "";
     const label = e.isAirportCriminal
-      ? `🚨 Lv.${e.level} WANTED`
-      : `Lv.${e.level}`;
+      ? `🚨 Lv.${e.level} WANTED${rootTag}`
+      : `Lv.${e.level}${rootTag}`;
 
-    drawCrispText(ctx, label, sx, topY - 6, {
+    drawCrispText(ctx, label, sx, topY - 8, {
       size: 13,
       align: "center",
-      color: lvCol,
+      color: e.rootTimer > 0 ? "#4ade80" : lvCol,
       outlineWidth: 3
     });
 
-    // Mini HP bar
-    const bw = e.isAirportCriminal ? 64 : 42;
-    drawRoundedBox(ctx, sx - bw / 2, topY - 2, bw, 6, 3, "#0f172a");
+    // Mini HP bar + Mini MP bar underneath!
+    const bw = e.isAirportCriminal ? 64 : 44;
+    drawRoundedBox(ctx, sx - bw / 2, topY - 4, bw, 6, 3, "#0f172a");
     const fillW = Math.max(2, Math.round((bw - 2) * (e.hp / e.maxHp)));
-    drawRect(ctx, sx - bw / 2 + 1, topY - 1, fillW, 4, e.isAirportCriminal ? "#f97316" : "#ef4444");
+    drawRect(ctx, sx - bw / 2 + 1, topY - 3, fillW, 4, e.isAirportCriminal ? "#f97316" : "#ef4444");
+
+    if (e.maxMp > 0) {
+      drawRoundedBox(ctx, sx - bw / 2, topY + 3, bw, 4.5, 2, "#090d16");
+      const mpW = Math.round((bw - 2) * Math.max(0, e.mp / e.maxMp));
+      if (mpW > 0) drawRect(ctx, sx - bw / 2 + 1, topY + 4, mpW, 2.5, "#38bdf8");
+    }
   }
 
   // --- WORLD RENDERER FOR ALL 18 SWISS ZONES ---
@@ -665,19 +751,17 @@
       drawRoundedBox(ctx, twX - 24, 78, 76, 38, 6, "#1e293b", "#f8fafc", 3);
       drawRect(ctx, twX - 4, 48, 4, 30, "#ef4444");
 
-      // Runway + Parked SWISS Jetliner!
+      // Runway + Parked Real Home-Carrier Jetliner!
       drawRect(ctx, 0, 315, W, 150, "#475569");
-      drawSwissAirplane(ctx, 1080 - camX * 0.65, 240);
+      drawSwissAirplane(ctx, 1080 - camX * 0.65, 240, zone.city === "USA" ? "united" : "swiss");
 
       // Modern Glass Airport Terminal Building
       drawRoundedBox(ctx, 160 - camX, 145, 1650, 320, 8, "rgba(30, 41, 59, 0.9)", "#94a3b8", 3);
-      drawCrispText(
-        ctx,
-        `✈ FLUGHAFEN / AÉROPORT ${zone.airportCode}  •  SWISS INTERNATIONAL GATES`,
-        950 - camX,
-        192,
-        { size: 24, align: "center", color: "#fde047" }
-      );
+      const gateTitle =
+        zone.city === "USA"
+          ? `✈ SAN FRANCISCO INT'L (${zone.airportCode})  •  UNITED INTERNATIONAL GATES`
+          : `✈ FLUGHAFEN / AÉROPORT ${zone.airportCode}  •  SWISS INTERNATIONAL GATES`;
+      drawCrispText(ctx, gateTitle, 950 - camX, 192, { size: 24, align: "center", color: "#fde047" });
 
       // Parked Mobility Car & Taxi outside Terminal!
       drawSwissTaxi(ctx, 1540 - camX, 392, zone.city === "USA");
@@ -1717,16 +1801,16 @@
       }
     });
 
-    // Right Column Stats
+    // Right Column Stats (HP, MP & Hero Skills!)
     drawRoundedBox(ctx, 816, 434, 426, 206, 10, "#1e293b", "#334155", 2);
-    drawCrispText(ctx, `SKILL LEVEL: LV.${player.level}  (XP ${player.xp}/${player.xpNext})`, 838, 462, {
-      size: 17,
+    drawCrispText(ctx, `HERO LEVEL: LV.${player.level}  (XP ${player.xp}/${player.xpNext})`, 838, 460, {
+      size: 16.5,
       color: "#fde047",
       family: FONT_MONO
     });
-    drawCrispText(ctx, `STAMINA: ${player.hp} / ${player.maxHp}`, 838, 490, {
-      size: 17,
-      color: "#4ade80",
+    drawCrispText(ctx, `❤️ HP: ${player.hp}/${player.maxHp}   💙 MP: ${player.mp || 0}/${player.maxMp || 65}`, 838, 488, {
+      size: 16,
+      color: "#38bdf8",
       family: FONT_MONO
     });
     drawCrispText(

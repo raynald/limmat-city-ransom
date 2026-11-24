@@ -448,6 +448,41 @@
       else if (mode === "flight" || mode === "united") this.sfxJetTakeoff();
     }
 
+    // --- WARCRAFT III HERO SPELL SFX ---
+    sfxManaBurn() {
+      // Iconic WC3 Demon Hunter Mana Burn zap + fel siphon!
+      this.playTone(920, 0.14, "sawtooth", 0.1, 210, 0);
+      this.playTone(620, 0.18, "square", 0.08, 1280, 0.06);
+      this.playNoise(0.16, 0.1, 2400, 0);
+    }
+
+    sfxEvasion() {
+      // Quick silver shadow-step whoosh!
+      this.playTone(420, 0.09, "sine", 0.07, 980, 0);
+      this.playNoise(0.09, 0.06, 3600, 0);
+    }
+
+    sfxEntangle() {
+      // Keeper of the Grove thorny roots erupting from earth!
+      this.playNoise(0.22, 0.11, 680, 0);
+      this.playTone(196, 0.16, "triangle", 0.09, 392, 0.03);
+      this.playTone(293.66, 0.22, "triangle", 0.08, 587.33, 0.1);
+    }
+
+    sfxMetamorphosis() {
+      // Deep demonic roar + dark fel ascension chord!
+      this.playNoise(0.45, 0.15, 420, 0);
+      this.playTone(110, 0.48, "sawtooth", 0.12, 55, 0);
+      [220, 277.18, 329.63, 440, 659.25].forEach((n, i) => {
+        this.playTone(n, 0.28, "sawtooth", 0.08, null, 0.08 + i * 0.055);
+      });
+    }
+
+    sfxChaosFireball() {
+      this.playNoise(0.14, 0.12, 1100, 0);
+      this.playTone(280, 0.14, "sawtooth", 0.09, 95, 0);
+    }
+
     sfxVictory() {
       const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
       const times = [0, 0.11, 0.22, 0.33, 0.5, 0.64];

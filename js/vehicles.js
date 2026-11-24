@@ -282,12 +282,25 @@
     ctx.restore();
   }
 
-  // 4. SWISS JET & UNITED AIRLINES BOEING 777!
+  // 4. REAL-WORLD COMMERCIAL AIRLINERS (SWISS, UNITED, KOREAN AIR, CHINA EASTERN, SINGAPORE, ANA, QANTAS, BA, LUFTHANSA, AIR FRANCE, AIR CANADA)!
   function drawSwissAirplane(ctx, x, y, airline = "swiss") {
     ctx.save();
     ctx.translate(x, y);
 
-    const isUnited = airline === "united";
+    const liveries = {
+      swiss: { tail: "#dc2626", body: "#f8fafc", belly: "#e2e8f0", stripe: null, engine: "#e2e8f0", title: "+ SWISS INTERNATIONAL", titleCol: "#dc2626" },
+      united: { tail: "#1d4ed8", body: "#f8fafc", belly: "#cbd5e1", stripe: "#0284c7", engine: "#1d4ed8", title: "UNITED AIRLINES", titleCol: "#1d4ed8" },
+      korean: { tail: "#38bdf8", body: "#7dd3fc", belly: "#f8fafc", stripe: "#cbd5e1", engine: "#38bdf8", title: "KOREAN AIR 대한항공", titleCol: "#0f172a" },
+      china_eastern: { tail: "#f8fafc", body: "#f8fafc", belly: "#e2e8f0", stripe: "#dc2626", engine: "#1d4ed8", title: "CHINA EASTERN 東方航空", titleCol: "#b91c1c" },
+      singapore: { tail: "#172554", body: "#f8fafc", belly: "#e2e8f0", stripe: "#d97706", engine: "#172554", title: "SINGAPORE AIRLINES", titleCol: "#1e3a8a" },
+      ana: { tail: "#1d4ed8", body: "#f8fafc", belly: "#e2e8f0", stripe: "#0284c7", engine: "#1d4ed8", title: "ANA • INSPIRATION OF JAPAN", titleCol: "#1e3a8a" },
+      qantas: { tail: "#dc2626", body: "#f8fafc", belly: "#e2e8f0", stripe: "#dc2626", engine: "#dc2626", title: "QANTAS AIRWAYS", titleCol: "#0f172a" },
+      air_canada: { tail: "#090d16", body: "#f8fafc", belly: "#090d16", stripe: "#dc2626", engine: "#090d16", title: "AIR CANADA", titleCol: "#090d16" },
+      ba: { tail: "#1e3a8a", body: "#f8fafc", belly: "#172554", stripe: "#dc2626", engine: "#172554", title: "BRITISH AIRWAYS", titleCol: "#1e3a8a" },
+      lufthansa: { tail: "#172554", body: "#f8fafc", belly: "#e2e8f0", stripe: "#facc15", engine: "#f8fafc", title: "LUFTHANSA", titleCol: "#172554" },
+      air_france: { tail: "#f8fafc", body: "#f8fafc", belly: "#e2e8f0", stripe: "#1d4ed8", engine: "#f8fafc", title: "AIR FRANCE", titleCol: "#1e3a8a" }
+    };
+    const lv = liveries[airline] || liveries.swiss;
 
     // Tail Fin
     ctx.beginPath();
@@ -296,14 +309,14 @@
     ctx.lineTo(48, -56);
     ctx.lineTo(92, 44);
     ctx.closePath();
-    ctx.fillStyle = isUnited ? "#1d4ed8" : "#dc2626";
+    ctx.fillStyle = lv.tail;
     ctx.fill();
     ctx.lineWidth = 2.5;
     ctx.strokeStyle = "#0f172a";
     ctx.stroke();
 
-    if (isUnited) {
-      // United Airlines Blue & Gold Globe Grid on Tail!
+    // Authentic Tail Emblem by Airline!
+    if (airline === "united") {
       ctx.beginPath();
       ctx.arc(42, -16, 18, 0, Math.PI * 2);
       ctx.strokeStyle = "#fde047";
@@ -312,21 +325,106 @@
       ctx.beginPath();
       ctx.ellipse(42, -16, 9, 18, 0, 0, Math.PI * 2);
       ctx.stroke();
+    } else if (airline === "korean") {
+      // Red & Blue Taegeuk Circle on Sky-Blue Tail!
+      ctx.beginPath();
+      ctx.arc(42, -16, 17, Math.PI, 0);
+      ctx.fillStyle = "#dc2626";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(42, -16, 17, 0, Math.PI);
+      ctx.fillStyle = "#1d4ed8";
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else if (airline === "china_eastern") {
+      // Red & Blue Swallow Wings on White Tail!
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath();
+      ctx.moveTo(22, -32);
+      ctx.lineTo(62, -22);
+      ctx.lineTo(36, -12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#1d4ed8";
+      ctx.beginPath();
+      ctx.moveTo(26, -8);
+      ctx.lineTo(64, -14);
+      ctx.lineTo(38, 6);
+      ctx.closePath();
+      ctx.fill();
+    } else if (airline === "singapore") {
+      // Golden SilverKris Bird on Navy Tail!
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.moveTo(26, 6);
+      ctx.lineTo(40, -40);
+      ctx.lineTo(58, -8);
+      ctx.lineTo(42, -4);
+      ctx.closePath();
+      ctx.fill();
+    } else if (airline === "ana") {
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.moveTo(42, 34);
+      ctx.lineTo(26, -54);
+      ctx.lineTo(48, -54);
+      ctx.lineTo(74, 34);
+      ctx.closePath();
+      ctx.fill();
+      text(ctx, "ANA", 44, -8, { size: 15, align: "center", color: "#ffffff", outline: null });
+    } else if (airline === "qantas") {
+      // White Flying Kangaroo Triangle/Silhouette on Red Tail!
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(22, 4);
+      ctx.lineTo(44, -30);
+      ctx.lineTo(64, -16);
+      ctx.lineTo(42, -6);
+      ctx.closePath();
+      ctx.fill();
+    } else if (airline === "air_canada") {
+      // Red Circle Rondel + Maple Star on Black Tail!
+      ctx.beginPath();
+      ctx.arc(42, -16, 17, 0, Math.PI * 2);
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      rect(ctx, 36, -24, 12, 14, "#dc2626");
+    } else if (airline === "lufthansa") {
+      ctx.beginPath();
+      ctx.arc(42, -16, 17, 0, Math.PI * 2);
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      rect(ctx, 30, -18, 24, 4, "#facc15");
+    } else if (airline === "air_france" || airline === "ba") {
+      rect(ctx, 20, -42, 12, 68, "#1d4ed8");
+      rect(ctx, 35, -42, 10, 68, "#ffffff");
+      rect(ctx, 48, -42, 14, 68, "#dc2626");
     } else {
+      // SWISS White Cross on Red Tail
       rect(ctx, 28, -28, 22, 7, "#ffffff");
       rect(ctx, 35.5, -35.5, 7, 22, "#ffffff");
     }
 
-    rbox(ctx, 16, 36, 445, 64, 28, "#f8fafc", "#0f172a", 2.5);
-    if (isUnited) {
-      rect(ctx, 26, 72, 420, 8, "#0284c7");
-      text(ctx, "UNITED AIRLINES", 132, 65, { size: 19, color: "#1d4ed8", outline: null });
-    } else {
-      text(ctx, "+ SWISS INTERNATIONAL", 125, 66, { size: 18, color: "#dc2626", outline: null });
+    // Main Fuselage + Belly + Airline Cheatline Stripe
+    rbox(ctx, 16, 36, 445, 64, 28, lv.body, "#0f172a", 2.5);
+    if (airline === "korean" || airline === "ba" || airline === "air_canada") {
+      rbox(ctx, 24, 76, 428, 22, 10, lv.belly);
     }
+    if (lv.stripe) {
+      rect(ctx, 26, 72, 422, 6, lv.stripe);
+    }
+    text(ctx, lv.title, 118, 65, { size: 17.5, color: lv.titleCol, outline: null });
 
+    // Cockpit Windows (with Air Canada Raccoon Mask!)
+    if (airline === "air_canada") {
+      rbox(ctx, 412, 44, 40, 22, 7, "#090d16");
+    }
     rbox(ctx, 418, 48, 32, 16, 5, "#0f172a");
-    for (let wx = 265; wx < 405; wx += 18) {
+    for (let wx = 285; wx < 405; wx += 18) {
       rbox(ctx, wx, 52, 9, 12, 3, "#1e293b");
     }
 
@@ -337,7 +435,7 @@
     ctx.closePath();
     ctx.fillStyle = "#cbd5e1";
     ctx.fill();
-    rbox(ctx, 205, 92, 56, 24, 10, isUnited ? "#1d4ed8" : "#e2e8f0", "#0f172a", 2);
+    rbox(ctx, 205, 92, 56, 24, 10, lv.engine, "#0f172a", 2);
     ctx.restore();
   }
 
@@ -759,7 +857,7 @@
         rbox(ctx, cx + 40, cy - 24, 140, 48, 24, "rgba(255,255,255,0.9)");
       }
       const bob = Math.sin(animClock * 0.004) * 8;
-      drawSwissAirplane(ctx, 410, 280 + bob, ride.mode === "united" ? "united" : "swiss");
+      drawSwissAirplane(ctx, 410, 280 + bob, ride.airlineKey || (ride.mode === "united" ? "united" : "swiss"));
     } else if (ride.mode === "mobility" || ride.mode === "taxi") {
       const sky = ctx.createLinearGradient(0, 0, 0, 380);
       sky.addColorStop(0, "#1d4ed8");

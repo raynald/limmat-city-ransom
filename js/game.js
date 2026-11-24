@@ -10,6 +10,7 @@
     SHOPS,
     TRANSIT_MODES,
     WEAPON_TYPES,
+    HERO_SKILLS,
     ENEMY_TEMPLATES,
     KO_QUOTES,
     WATER_KO_QUOTES,
@@ -169,6 +170,18 @@
       return;
     }
 
+    if (game.mode === "street") {
+      if (my >= 9 && my <= 55) {
+        for (let i = 0; i < HERO_SKILLS.length; i++) {
+          const sx = 520 + i * 114;
+          if (mx >= sx && mx <= sx + 108) {
+            castHeroSkill(i);
+            return;
+          }
+        }
+      }
+    }
+
     if (game.mode === "transit_menu") {
       const ts = game.transitState;
 
@@ -271,6 +284,8 @@
     coins: [],
     groundWeapons: [],
     thrownWeapons: [],
+    chaosOrbs: [],
+    spellBeams: [],
     particles: [],
     bubbles: [],
     floatTexts: []
@@ -309,8 +324,15 @@
       onSkis: false,
       isParagliding: false,
       _floorEnemiesLeft: 0,
-      hp: 82,
-      maxHp: 82,
+      hp: 86,
+      maxHp: 86,
+      mp: 65,
+      maxMp: 65,
+      mpRegenTick: 0,
+      skillCds: { mana_burn: 0, evasion: 0, entangle: 0, metamorphosis: 0 },
+      evasionBuffTimer: 0,
+      demonTimer: 0,
+      demonMaxTimer: 900,
       chf: 65,
       shirt: "#dc2626",
       pants: "#1d4ed8",
@@ -327,18 +349,25 @@
 
   function grantPlayerLevelUp(levelsGained = 1) {
     const p = game.player;
+    const prevLv = p.level;
     for (let i = 0; i < levelsGained; i++) {
       p.level++;
       p.maxHp += 12;
       p.hp = p.maxHp;
-      p.stats.punch += 2;
-      p.stats.kick += 2;
-      p.stats.strength += 2;
-      p.stats.defense += 2;
-      p.xpNext = Math.round(p.xpNext * 1.35);
+      p.maxMp += 18;
+      p.mp = Math.min(p.maxMp, p.mp + 45);
+      p.stats.punch += 1;
+      p.stats.kick += 1;
+      p.stats.strength += 1;
+      p.stats.defense += 1;
+      p.xpNext = Math.round(p.xpNext * 1.38);
     }
     audio.sfxLevelUp();
-    addFloatText(`★ SKILL LEVEL UP! LV.${p.level}! ★`, p.x - game.camX, p.z - p.y - 125, "#fde047");
+    let unlockMsg = `★ LEVEL UP! LV.${p.level} (+18 MAX MP)! ★`;
+    if (prevLv < 6 && p.level >= 6) unlockMsg = `😈 LV.${p.level}! UNLOCKED [4] METAMORPHOSIS 恶魔变身大招!`;
+    else if (prevLv < 4 && p.level >= 4) unlockMsg = `🌿 LV.${p.level}! UNLOCKED [3] ENTANGLING ROOTS 缠绕!`;
+    else if (prevLv < 2 && p.level >= 2) unlockMsg = `🌀 LV.${p.level}! UNLOCKED [2] EVASION 闪避!`;
+    addFloatText(unlockMsg, p.x - game.camX, p.z - p.y - 128, "#fde047");
   }
 
   function gainCombatXP(amount) {
@@ -382,26 +411,27 @@
     const isPara = Boolean(tpl.isParagliding);
     const pLv = game.player ? game.player.level : 1;
 
-    // Dynamic Enemy Level & Dropped CHF Scaling as the Player Levels Up!
+    // Challenging Enemy Level, Tougher HP/Attack, Enemy MP, and Steeper Level-Scaled XP & Dropped CHF!
     let scaledLv = tpl.level || 1;
     if (tpl.type === "boss") {
-      scaledLv = Math.max(tpl.level, pLv + 2);
+      scaledLv = Math.max(tpl.level, pLv + 3);
     } else if (tpl.isAirportCriminal) {
-      scaledLv = Math.max(tpl.level, pLv + 1);
-    } else if (pLv >= 3) {
+      scaledLv = Math.max(tpl.level, pLv + 2);
+    } else if (pLv >= 2) {
       const tierBonus = tpl.level >= 3 ? 1 : 0;
-      scaledLv = Math.max(tpl.level, pLv - 1 + tierBonus);
+      scaledLv = Math.max(tpl.level, pLv + tierBonus);
     }
 
     const lvGain = Math.max(0, scaledLv - (tpl.level || 1));
-    const scaledHp = Math.round(tpl.hp * (1 + lvGain * 0.34));
-    const scaledDmg = Math.round(tpl.damage * (1 + lvGain * 0.22));
-    const scaledXp = Math.round((tpl.xp || 20) * (1 + lvGain * 0.3));
-    const moneyMult = 1 + (scaledLv - 1) * 0.65;
+    const scaledHp = Math.round(tpl.hp * (1 + lvGain * 0.62 + Math.pow(lvGain, 1.28) * 0.14));
+    const scaledDmg = Math.round(tpl.damage * (1 + lvGain * 0.34));
+    const scaledXp = Math.round((tpl.xp || 24) * (1 + (scaledLv - 1) * 0.68 + Math.max(0, scaledLv - 4) * 0.25));
+    const moneyMult = 1 + (scaledLv - 1) * 0.9 + Math.max(0, scaledLv - 5) * 0.55;
     const scaledCoins = [
       Math.round(tpl.coins[0] * moneyMult),
       Math.round(tpl.coins[1] * moneyMult)
     ];
+    const maxMp = 30 + scaledLv * 14;
 
     return {
       id: uidCounter++,
@@ -420,9 +450,13 @@
       facing: -1,
       state: "idle",
       stateTimer: 0,
-      aiCooldown: 28 + Math.floor(Math.random() * 38),
+      aiCooldown: 24 + Math.floor(Math.random() * 32),
       hp: scaledHp,
       maxHp: scaledHp,
+      mp: maxMp,
+      maxMp,
+      rootTimer: 0,
+      rootDotTick: 0,
       speed: tpl.speed,
       damage: scaledDmg,
       coins: scaledCoins,
@@ -469,6 +503,8 @@
     game.enemies = [];
     game.coins = [];
     game.thrownWeapons = [];
+    game.chaosOrbs = [];
+    game.spellBeams = [];
     game.particles = [];
     game.bubbles = [];
     game.floatTexts = [];
@@ -553,7 +589,9 @@
     let total = minVal + Math.floor(Math.random() * (maxVal - minVal + 1));
     while (total > 0) {
       let val = 1;
-      if (total >= 200) val = 200;
+      if (total >= 1000) val = 1000;
+      else if (total >= 500) val = 500;
+      else if (total >= 200) val = 200;
       else if (total >= 100) val = 100;
       else if (total >= 50) val = 50;
       else if (total >= 20) val = 20;
@@ -904,16 +942,23 @@
     const useEasy = p.easyRide && !isDirectPay;
     if (!useEasy) p.chf -= fare;
 
-    let receipt = "";
-    if (actualMode === "united") receipt = `UNITED AIRLINES UA-45: CHF ${fare}`;
-    else if (actualMode === "flight") receipt = `AIRLINE BOARDING PASS: CHF ${fare}`;
-    else if (actualMode === "tgv") receipt = `TGV LYRIA HIGH-SPEED: CHF ${fare}`;
-    else if (actualMode === "mobility") receipt = `MOBILITY CAR (${rInfo.roadKm} KM): CHF ${fare}`;
-    else if (actualMode === "taxi") receipt = `TAXI METER (${rInfo.roadKm} KM): CHF ${fare}`;
-    else if (useEasy) receipt = fare === 0 ? "EASYRIDE + GA: FREE" : `EASYRIDE AUTO-BILL: CHF ${fare}`;
-    else receipt = fare === 0 ? "GA TRAVELCARD: FREE" : `TICKET PAID: CHF ${fare}`;
-
     const lineDetails = getLineRouteDetails(game.zoneIndex, destZoneId, actualMode);
+
+    let receipt = "";
+    if (actualMode === "united" || actualMode === "flight") {
+      receipt = `${lineDetails.airlineName || "BOARDING PASS"}: CHF ${fare}`;
+    } else if (actualMode === "tgv") {
+      receipt = `${lineDetails.lineBadge || "HIGH-SPEED RAIL"}: CHF ${fare}`;
+    } else if (actualMode === "mobility") {
+      receipt = `MOBILITY CAR (${rInfo.roadKm} KM): CHF ${fare}`;
+    } else if (actualMode === "taxi") {
+      receipt = `TAXI METER (${rInfo.roadKm} KM): CHF ${fare}`;
+    } else if (useEasy) {
+      receipt = fare === 0 ? "EASYRIDE + GA: FREE" : `EASYRIDE AUTO-BILL: CHF ${fare}`;
+    } else {
+      receipt = fare === 0 ? "GA TRAVELCARD: FREE" : `TICKET PAID: CHF ${fare}`;
+    }
+
     // ~2.3 seconds (138 ticks @ 60fps) per station so every intermediate stop is easy to read!
     const rideDuration = Math.max(380, lineDetails.stops.length * 138);
 
@@ -923,6 +968,7 @@
       mode: actualMode,
       fromZoneId: game.zoneIndex,
       targetZoneId: destZoneId,
+      airlineKey: lineDetails.airlineKey || null,
       lineBadge: lineDetails.lineBadge,
       badgeColor: lineDetails.badgeColor,
       isSZU: Boolean(lineDetails.isSZU),
@@ -1020,7 +1066,8 @@
       destZone.transitStops.find((s) => s.mode === ride.mode) || destZone.transitStops[0];
     const spawnX = stopMatch ? stopMatch.x : 440;
 
-    p.hp = Math.min(p.maxHp, p.hp + 10);
+    p.hp = Math.min(p.maxHp, p.hp + 12);
+    p.mp = Math.min(p.maxMp, (p.mp || 0) + 18);
     loadZone(destZone.id, spawnX, true);
     game.mode = "street";
     const voiceProf = audio.getCityVoiceProfile(destZone.city, destZone);
@@ -1097,6 +1144,14 @@
     if (s.hp) {
       p.hp = Math.min(p.maxHp, p.hp + s.hp);
       boosts.push(s.hp >= 900 ? "FULL HP" : `HP +${s.hp}`);
+    }
+    if (s.maxMp) {
+      p.maxMp += s.maxMp;
+      boosts.push(`MAX MP +${s.maxMp}`);
+    }
+    if (s.mp) {
+      p.mp = Math.min(p.maxMp, p.mp + s.mp);
+      boosts.push(s.mp >= 900 ? "FULL MP" : `MP +${s.mp}`);
     }
     for (const key of ["punch", "kick", "weapon", "throw", "agility", "defense", "strength", "will"]) {
       if (s[key]) {
@@ -1381,10 +1436,141 @@
     addFloatText(summary, p.x - game.camX, p.z - p.y - 125, "#4ade80");
   }
 
+  // --- WARCRAFT III HERO SKILLS ([1] 抽魔法, [2] 闪避, [3] 缠绕, [4] 6级变身大招) ---
+  function castHeroSkill(slotIdx) {
+    const p = game.player;
+    const sk = HERO_SKILLS[slotIdx];
+    if (!sk || game.mode !== "street") return;
+
+    if (p.level < sk.unlockLv) {
+      audio.sfxError();
+      addFloatText(`🔒 UNLOCKS AT LV.${sk.unlockLv}! (${sk.name})`, p.x - game.camX, p.z - p.y - 115, "#fca5a5");
+      return;
+    }
+
+    if ((p.skillCds[sk.id] || 0) > 0) {
+      audio.sfxError();
+      const secs = ((p.skillCds[sk.id] || 0) / 60).toFixed(1);
+      addFloatText(`${sk.name} COOLDOWN: ${secs}s`, p.x - game.camX, p.z - p.y - 115, "#fca5a5");
+      return;
+    }
+
+    if (p.mp < sk.mpCost) {
+      audio.sfxError();
+      addFloatText(`NEED ${sk.mpCost} MP! (BUY 💙 MANA POTION AT SHOP!)`, p.x - game.camX, p.z - p.y - 115, "#7dd3fc");
+      return;
+    }
+
+    p.mp -= sk.mpCost;
+    p.skillCds[sk.id] = sk.cdTicks;
+    const zone = ZONES[game.zoneIndex];
+
+    if (sk.id === "mana_burn") {
+      // [1] MANA BURN / 抽魔法: Fel beam drains enemy MP & deals bonus burn damage!
+      audio.sfxManaBurn();
+      p.state = "punch";
+      p.stateTimer = 14;
+      const beamEndX = p.x + p.facing * 270;
+      game.spellBeams.push({
+        x1: p.x + p.facing * 24,
+        y1: p.z - p.y - 46,
+        x2: beamEndX,
+        y2: p.z - p.y - 46,
+        color: "#a855f7",
+        timer: 18
+      });
+
+      let hits = 0;
+      for (const e of game.enemies) {
+        if (e.state === "ko") continue;
+        const dx = (e.x - p.x) * p.facing;
+        const dz = Math.abs(e.z - p.z);
+        if (dx >= -20 && dx <= 285 && dz <= 68 && hits < 2) {
+          hits++;
+          const drainCap = 42 + p.level * 7;
+          const drained = Math.min(e.mp || 0, drainCap);
+          e.mp = Math.max(0, (e.mp || 0) - drainCap);
+          const burnDmg = Math.round(28 + p.level * 6 + drained * 0.9);
+          game.spellBeams.push({
+            x1: p.x + p.facing * 20,
+            y1: p.z - p.y - 48,
+            x2: e.x,
+            y2: e.z - e.y - 52,
+            color: "#4ade80",
+            timer: 22
+          });
+          addFloatText(`🔥 -${drained} MP 抽魔法!`, e.x - game.camX, e.z - e.y - 108, "#c084fc");
+          damageEnemy(e, burnDmg, p.facing * 10, drained >= 30);
+        }
+      }
+      if (hits === 0) {
+        addFloatText("🔥 MANA BURN 抽魔法!", p.x - game.camX, p.z - p.y - 108, "#c084fc");
+      }
+    } else if (sk.id === "evasion") {
+      // [2] EVASION / 闪避: Blink shadow-dash + 100% dodge window!
+      audio.sfxEvasion();
+      p.evasionBuffTimer = 65;
+      p.invulnTimer = Math.max(p.invulnTimer, 24);
+      const nextX = p.x + p.facing * 155;
+      const minX = zone.isParaglideZone && p.isParagliding ? zone.cliffLaunchX + 20 : 52;
+      p.x = Math.max(minX, Math.min(zone.width - 52, nextX));
+      addHitSparks(p.x - game.camX, p.z - p.y - 48, "#38bdf8", 12);
+      addFloatText("🌀 EVASION DASH 闪避!", p.x - game.camX, p.z - p.y - 115, "#38bdf8");
+    } else if (sk.id === "entangle") {
+      // [3] ENTANGLING ROOTS / 缠绕: Immobilize nearby enemies for 3.8s + Nature DoT!
+      audio.sfxEntangle();
+      let rootedCount = 0;
+      for (const e of game.enemies) {
+        if (e.state === "ko") continue;
+        const dx = (e.x - p.x) * p.facing;
+        const dz = Math.abs(e.z - p.z);
+        if (dx >= -110 && dx <= 320 && dz <= 95) {
+          e.rootTimer = 228; // 3.8 seconds immobilized!
+          e.rootDotTick = 30;
+          e.vx = 0;
+          if (e.state === "walk" || e.state === "punch" || e.state === "kick") e.state = "idle";
+          rootedCount++;
+          addHitSparks(e.x - game.camX, e.z - 12, "#22c55e", 10);
+          addFloatText("🌿 ROOTED 缠绕!", e.x - game.camX, e.z - e.y - 108, "#4ade80");
+        }
+      }
+      if (rootedCount === 0) {
+        addFloatText("🌿 ENTANGLING ROOTS 缠绕!", p.x - game.camX, p.z - p.y - 112, "#4ade80");
+      }
+    } else if (sk.id === "metamorphosis") {
+      // [4] LV.6 ULTIMATE: METAMORPHOSIS / 恶魔变身大招!
+      audio.sfxMetamorphosis();
+      p.demonTimer = p.demonMaxTimer; // 15 seconds of Demon Form!
+      p.hp = Math.min(p.maxHp, p.hp + 65);
+      p.invulnTimer = 45;
+      addHitSparks(p.x - game.camX, p.z - p.y - 58, "#a855f7", 18);
+      addHitSparks(p.x - game.camX, p.z - p.y - 58, "#4ade80", 14);
+      addBubble("😈 METAMORPHOSIS! 恶魔变身!!", p, 110);
+      addFloatText("😈 DEMON FORM (+65 HP & CHAOS FIREBALLS!)", p.x - game.camX, p.z - p.y - 132, "#4ade80");
+    }
+  }
+
   // --- COMBAT ---
   function performPlayerAttack(type) {
     const p = game.player;
     p.hitTargets.clear();
+
+    // LV.6 DEMON HUNTER METAMORPHOSIS: Ranged Chaos Fireballs on [J] / [K]!
+    if (p.demonTimer > 0 && !(type === "punch" && findNearbyGroundWeapon())) {
+      p.state = type === "kick" ? "kick" : "punch";
+      p.stateTimer = 13;
+      audio.sfxChaosFireball();
+      game.chaosOrbs.push({
+        id: uidCounter++,
+        x: p.x + p.facing * 42,
+        z: p.z,
+        y: (p.y || 0) + 46,
+        vx: p.facing * 14.5,
+        damage: 26 + p.level * 6 + Math.round((p.stats.punch + p.stats.kick) * 0.45),
+        life: 44
+      });
+      return;
+    }
 
     if (p.isParagliding) {
       p.state = type === "kick" ? "kick" : "punch";
@@ -1445,11 +1631,12 @@
 
   function computePlayerScaledDamage(rawBase, enemy) {
     const p = game.player;
-    const levelMult = 1 + (p.level - 1) * 0.38;
+    const demonBoost = p.demonTimer > 0 ? 1.65 : 1.0;
+    const levelMult = (1 + (p.level - 1) * 0.21) * demonBoost;
     let dmg = rawBase * levelMult;
     const diff = (enemy.level || 1) - p.level;
-    if (diff > 0) dmg *= Math.max(0.32, 1 - diff * 0.22);
-    else if (diff < 0) dmg *= 1 + Math.min(0.6, Math.abs(diff) * 0.14);
+    if (diff > 0 && p.demonTimer <= 0) dmg *= Math.max(0.32, 1 - diff * 0.2);
+    else if (diff < 0) dmg *= 1 + Math.min(0.22, Math.abs(diff) * 0.06);
     return Math.max(2, Math.round(dmg));
   }
 
@@ -1556,7 +1743,18 @@
     const p = game.player;
     if (p.invulnTimer > 0 || game.mode !== "street") return;
 
-    const reduced = Math.max(2, rawDmg - Math.floor(p.stats.defense * 0.45));
+    // WC3 Demon Hunter Passive & Active EVASION (闪避)!
+    const passiveDodgeChance = p.level >= 2 ? Math.min(0.38, 0.22 + p.level * 0.016) : 0;
+    if (p.evasionBuffTimer > 0 || (passiveDodgeChance > 0 && Math.random() < passiveDodgeChance)) {
+      audio.sfxEvasion();
+      p.invulnTimer = 16;
+      addHitSparks(p.x - game.camX, p.z - p.y - 52, "#38bdf8", 7);
+      addFloatText("🌀 MISS! 闪避!", p.x - game.camX, p.z - p.y - 84, "#38bdf8");
+      return;
+    }
+
+    const demonArmor = p.demonTimer > 0 ? 0.65 : 1.0;
+    const reduced = Math.max(3, Math.round((rawDmg - Math.floor(p.stats.defense * 0.35)) * demonArmor));
     p.hp = Math.max(0, p.hp - reduced);
     p.vx = dir * 7.5;
     p.facing = -dir;
@@ -1597,6 +1795,29 @@
 
     p._floorEnemiesLeft = game.enemies.filter((e) => e.state !== "ko" && !e.inWater).length;
     p._foxStep = game.story.foxStep;
+
+    // Tick Hero MP Regen, Skill Cooldowns, Evasion Buff & Lv.6 Demon Metamorphosis!
+    for (const sk of HERO_SKILLS) {
+      if ((p.skillCds[sk.id] || 0) > 0) p.skillCds[sk.id]--;
+    }
+    if (p.evasionBuffTimer > 0) p.evasionBuffTimer--;
+    if (p.demonTimer > 0) {
+      p.demonTimer--;
+      if (p.demonTimer === 0) {
+        addFloatText("DEMON FORM ENDED", p.x - game.camX, p.z - p.y - 115, "#cbd5e1");
+      }
+    }
+    p.mpRegenTick = (p.mpRegenTick || 0) + 1;
+    if (p.mpRegenTick >= 70) {
+      p.mpRegenTick = 0;
+      p.mp = Math.min(p.maxMp, p.mp + 1);
+    }
+
+    // Cast Warcraft III Hero Abilities [1..4]!
+    if (justPressed["Digit1"]) castHeroSkill(0);
+    if (justPressed["Digit2"]) castHeroSkill(1);
+    if (justPressed["Digit3"]) castHeroSkill(2);
+    if (justPressed["Digit4"]) castHeroSkill(3);
 
     if (justPressed["KeyB"]) {
       game.mode = "dossier";
@@ -1700,9 +1921,10 @@
     if (nearFountain && justPressed["KeyE"] && game.fountainCooldown <= 0) {
       game.fountainCooldown = 180;
       p.hp = Math.min(p.maxHp, p.hp + 18);
+      p.mp = Math.min(p.maxMp, p.mp + 24);
       audio.sfxBuyEat();
       addBubble("FRESH SWISS FOUNTAIN WATER!", p, 55);
-      addFloatText("+18 STAMINA", p.x - game.camX, p.z - 115, "#7dd3fc");
+      addFloatText("+18 HP / +24 MP", p.x - game.camX, p.z - 115, "#7dd3fc");
     }
 
     if (p.invulnTimer > 0) {
@@ -1737,7 +1959,7 @@
 
     if (canControl) {
       const isRunning = inputDx !== 0 && (keys["ShiftLeft"] || keys["ShiftRight"] || dashIntent === inputDx);
-      let baseSpd = 4.5 + p.stats.agility * 0.14;
+      let baseSpd = (4.5 + p.stats.agility * 0.14) * (p.demonTimer > 0 ? 1.24 : 1);
       if (p.isParagliding) baseSpd *= 1.38;
       else if (zone.isSkiZone) baseSpd *= p.onSkis ? 1.65 : 0.46;
       else if (p.inWater) baseSpd *= 0.88;
@@ -1932,6 +2154,38 @@
       if (tw.x < game.camX - 100 || tw.x > game.camX + VIEW_W + 100) game.thrownWeapons.splice(i, 1);
     }
 
+    // Update Lv.6 Demon Metamorphosis Ranged Chaos Fireballs (混沌火球)!
+    for (let i = game.chaosOrbs.length - 1; i >= 0; i--) {
+      const orb = game.chaosOrbs[i];
+      orb.x += orb.vx;
+      orb.life--;
+      let exploded = orb.life <= 0 || orb.x < 40 || orb.x > zone.width - 40;
+      if (!exploded) {
+        for (const e of game.enemies) {
+          if (e.state === "ko") continue;
+          if (Math.abs(orb.x - e.x) < 48 && Math.abs(orb.z - e.z) < 52) {
+            exploded = true;
+            break;
+          }
+        }
+      }
+      if (exploded) {
+        addHitSparks(orb.x - game.camX, orb.z - orb.y, "#4ade80", 12);
+        addHitSparks(orb.x - game.camX, orb.z - orb.y, "#a855f7", 10);
+        for (const e of game.enemies) {
+          if (e.state === "ko") continue;
+          if (Math.hypot(orb.x - e.x, orb.z - e.z) <= 92) {
+            damageEnemy(e, computePlayerScaledDamage(orb.damage, e), Math.sign(orb.vx) * 14, true);
+          }
+        }
+        game.chaosOrbs.splice(i, 1);
+      }
+    }
+
+    for (let i = game.spellBeams.length - 1; i >= 0; i--) {
+      if (--game.spellBeams[i].timer <= 0) game.spellBeams.splice(i, 1);
+    }
+
     // Enemy AI
     let attackersCount = 0;
     for (let i = game.enemies.length - 1; i >= 0; i--) {
@@ -2018,6 +2272,20 @@
         continue;
       }
 
+      // WC3 ENTANGLING ROOTS (缠绕): Rooted enemies are immobilized & take Nature DoT!
+      if (e.rootTimer > 0) {
+        e.rootTimer--;
+        e.vx = 0;
+        e.state = "idle";
+        e.rootDotTick = (e.rootDotTick || 0) - 1;
+        if (e.rootDotTick <= 0) {
+          e.rootDotTick = 45;
+          const dotDmg = Math.round(8 + p.level * 2.5);
+          damageEnemy(e, dotDmg, 0, false);
+        }
+        continue;
+      }
+
       if (zone.hasSwimmableLake && e.inWater !== p.inWater) {
         e.state = "walk";
         e.x += e.facing * (e.speed * 0.45);
@@ -2041,7 +2309,14 @@
           const dx = (p.x - e.x) * e.facing;
           const dz = Math.abs(p.z - e.z);
           const dy = Math.abs(p.y - e.y);
-          if (dx >= -10 && dx <= 68 && dz <= 38 && dy <= 55) damagePlayer(e.damage, e.facing);
+          if (dx >= -10 && dx <= 68 && dz <= 38 && dy <= 55) {
+            let hitDmg = e.damage;
+            if ((e.mp || 0) >= 24) {
+              e.mp -= 14;
+              hitDmg = Math.round(hitDmg * 1.25);
+            }
+            damagePlayer(hitDmg, e.facing);
+          }
         }
         if (e.stateTimer <= 0) {
           e.state = "idle";
@@ -2152,38 +2427,95 @@
     drawRect(ctx, 0, 64, VIEW_W, 2, "#334155");
 
     // 1. Skill Level Pill
-    drawRoundedBox(ctx, 14, 11, 96, 42, 8, "#1e3a8a", "#fde047", 2);
-    drawCrispText(ctx, `LV.${p.level}`, 62, 32, { size: 19, align: "center", color: "#fde047" });
-    drawRect(ctx, 22, 41, 80, 6, "#090d16");
-    drawRect(ctx, 22, 41, Math.round(80 * Math.min(1, p.xp / p.xpNext)), 6, "#38bdf8");
+    drawRoundedBox(ctx, 10, 10, 88, 44, 8, p.demonTimer > 0 ? "#581c87" : "#1e3a8a", p.demonTimer > 0 ? "#4ade80" : "#fde047", 2);
+    drawCrispText(ctx, `LV.${p.level}`, 54, 32, { size: 18.5, align: "center", color: "#fde047" });
+    drawRect(ctx, 18, 42, 72, 6, "#090d16");
+    drawRect(ctx, 18, 42, Math.round(72 * Math.min(1, p.xp / p.xpNext)), 6, "#38bdf8");
 
-    // 2. Stamina
-    drawCrispText(ctx, "STAMINA", 122, 24, { size: 13, color: "#cbd5e1" });
-    drawRoundedBox(ctx, 122, 31, 180, 18, 5, "#1e293b", "#475569", 1.5);
+    // 2. Dual Stacked HP (Stamina) & MP (Mana) Bars!
+    drawRoundedBox(ctx, 106, 9, 162, 20, 5, "#1e293b", "#475569", 1.5);
     const hpRatio = Math.max(0, p.hp / p.maxHp);
     const barCol = hpRatio > 0.5 ? "#22c55e" : hpRatio > 0.25 ? "#eab308" : "#ef4444";
-    if (hpRatio > 0) drawRoundedBox(ctx, 124, 33, Math.max(8, Math.round(176 * hpRatio)), 14, 4, barCol);
-    drawCrispText(ctx, `${p.hp}/${p.maxHp}`, 310, 45, { size: 14.5, color: "#f8fafc", family: FONT_MONO });
+    if (hpRatio > 0) drawRoundedBox(ctx, 108, 11, Math.max(6, Math.round(158 * hpRatio)), 16, 4, barCol);
+    drawCrispText(ctx, `HP ${p.hp}/${p.maxHp}`, 274, 24, { size: 13, color: "#f8fafc", family: FONT_MONO });
 
-    // 3. CHF Wallet
-    drawRoundedBox(ctx, 390, 12, 138, 40, 8, "#162033", "#22c55e", 1.5);
-    drawCrispText(ctx, `CHF ${p.chf}`, 459, 38, { size: 20, align: "center", color: "#4ade80", family: FONT_MONO });
+    drawRoundedBox(ctx, 106, 34, 162, 20, 5, "#0f172a", "#0284c7", 1.5);
+    const mpRatio = Math.max(0, (p.mp || 0) / Math.max(1, p.maxMp || 65));
+    if (mpRatio > 0) drawRoundedBox(ctx, 108, 36, Math.max(6, Math.round(158 * mpRatio)), 16, 4, "#0284c7");
+    drawCrispText(ctx, `MP ${p.mp}/${p.maxMp}`, 274, 49, { size: 13, color: "#7dd3fc", family: FONT_MONO });
 
-    // 4. Held Weapon / Mission Dossier Hint
-    const infoText = p.weapon
-      ? `WPN: ${WEAPON_TYPES[p.weapon].name}`
-      : p.bag
-      ? `[U] ${p.bag.name.slice(0, 16)}`
-      : `[B] MISSION ${Math.min(7, game.story.chapter)}/7  •  [T] ZVV / SBB / FLY`;
-    drawCrispText(ctx, infoText, 542, 38, { size: 15, color: p.weapon ? "#fb923c" : "#93c5fd" });
+    // 3. CHF Wallet (+ Pocket [U] Badge)
+    drawRoundedBox(ctx, 376, 10, 134, 44, 8, "#162033", "#22c55e", 1.5);
+    drawCrispText(ctx, `CHF ${p.chf}`, 443, 33, { size: 17.5, align: "center", color: "#4ade80", family: FONT_MONO });
+    drawCrispText(
+      ctx,
+      p.bag ? `[U] POCKET READY` : p.weapon ? `WPN: ${WEAPON_TYPES[p.weapon].name.split(" ")[0]}` : "WALLET",
+      443,
+      49,
+      { size: 10.5, align: "center", color: p.bag ? "#fde047" : "#94a3b8", outline: null }
+    );
+
+    // 4. WARCRAFT III 4-SLOT HERO ABILITY BAR ([1] 抽魔法, [2] 闪避, [3] 缠绕, [4] 6级变身大招)!
+    HERO_SKILLS.forEach((sk, idx) => {
+      const sx = 520 + idx * 114;
+      const unlocked = p.level >= sk.unlockLv;
+      const cd = p.skillCds[sk.id] || 0;
+      const enoughMp = p.mp >= sk.mpCost;
+      const isDemonActive = sk.id === "metamorphosis" && p.demonTimer > 0;
+
+      const bg = !unlocked
+        ? "#0f172a"
+        : isDemonActive
+        ? "#581c87"
+        : cd > 0 || !enoughMp
+        ? "#1e293b"
+        : "#172554";
+      const border = !unlocked
+        ? "#334155"
+        : isDemonActive
+        ? "#4ade80"
+        : cd > 0
+        ? "#64748b"
+        : enoughMp
+        ? sk.color
+        : "#0284c7";
+
+      drawRoundedBox(ctx, sx, 9, 108, 46, 8, bg, border, isDemonActive ? 2.5 : 2);
+      drawCrispText(ctx, sk.short, sx + 54, 27, {
+        size: 13.5,
+        align: "center",
+        color: !unlocked ? "#64748b" : isDemonActive ? "#4ade80" : "#ffffff",
+        outline: null
+      });
+
+      let subLabel = `${sk.mpCost} MP`;
+      let subCol = enoughMp ? "#7dd3fc" : "#f87171";
+      if (!unlocked) {
+        subLabel = `🔒 LV.${sk.unlockLv}`;
+        subCol = "#64748b";
+      } else if (isDemonActive) {
+        subLabel = `😈 ${Math.ceil(p.demonTimer / 60)}s`;
+        subCol = "#fde047";
+      } else if (cd > 0) {
+        subLabel = `CD ${(cd / 60).toFixed(1)}s`;
+        subCol = "#cbd5e1";
+      }
+      drawCrispText(ctx, subLabel, sx + 54, 46, {
+        size: 11.5,
+        align: "center",
+        family: FONT_MONO,
+        color: subCol,
+        outline: null
+      });
+    });
 
     // 5. Location + Country Flag + Street Minimap
     if (window.ZCR.drawCountryFlag && window.ZCR.getZoneCountryCode) {
-      window.ZCR.drawCountryFlag(ctx, window.ZCR.getZoneCountryCode(zone), VIEW_W - 46, 7, 22);
+      window.ZCR.drawCountryFlag(ctx, window.ZCR.getZoneCountryCode(zone), VIEW_W - 44, 7, 21);
     }
-    drawCrispText(ctx, `${zone.city} • ${zone.shortName}`, VIEW_W - 56, 24, { size: 15.5, align: "right", color: "#fde047" });
-    const mapX = VIEW_W - 268;
-    const mapW = 246;
+    drawCrispText(ctx, `${zone.shortName}`, VIEW_W - 52, 24, { size: 15, align: "right", color: "#fde047" });
+    const mapX = VIEW_W - 284;
+    const mapW = 266;
     drawRoundedBox(ctx, mapX, 34, mapW, 14, 7, "#1e293b", "#64748b", 1.5);
     for (const d of zone.doors) drawRect(ctx, mapX + (d.x / zone.width) * mapW - 2, 36, 4, 10, "#facc15");
     for (const s of zone.transitStops) drawRect(ctx, mapX + (s.x / zone.width) * mapW - 2, 36, 4, 10, "#38bdf8");
@@ -2337,8 +2669,42 @@
       renderables.push({ z: tw.z + 1, draw: () => drawWeaponSprite(ctx, tw.type, tw.x - game.camX, tw.z - tw.y, tw.angle) });
     }
 
+    for (const orb of game.chaosOrbs) {
+      renderables.push({
+        z: orb.z + 2,
+        draw: () => {
+          const ox = orb.x - game.camX;
+          const oy = orb.z - orb.y;
+          ctx.beginPath();
+          ctx.arc(ox, oy, 18, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(168, 85, 247, 0.78)";
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(ox, oy, 10, 0, Math.PI * 2);
+          ctx.fillStyle = "#4ade80";
+          ctx.fill();
+        }
+      });
+    }
+
     renderables.sort((a, b) => a.z - b.z);
     for (const r of renderables) r.draw();
+
+    // Draw WC3 Mana Burn Fel Beams!
+    for (const bm of game.spellBeams) {
+      ctx.save();
+      ctx.strokeStyle = bm.color;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(bm.x1 - game.camX, bm.y1);
+      ctx.lineTo((bm.x1 + bm.x2) / 2 - game.camX, bm.y1 - 12);
+      ctx.lineTo(bm.x2 - game.camX, bm.y2);
+      ctx.stroke();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
 
     for (const pt of game.particles) drawRoundedBox(ctx, pt.x - 3, pt.y - 3, 7, 7, 2, pt.color);
     drawSpeechBubbles();
@@ -2367,10 +2733,10 @@
     const p = game.player;
     const statsList = [
       ["STORY CHAPTER", `MISSION ${Math.min(7, game.story.chapter)} / 7`],
-      ["FOXTRAIL POSTS", `${game.story.foxStep} / 3 SOLVED`],
-      ["SKILL LEVEL", `LV.${p.level} (${p.xp}/${p.xpNext} XP)`],
-      ["POWER MULT", `${(1 + (p.level - 1) * 0.38).toFixed(2)}x DAMAGE`],
-      ["STAMINA", `${p.hp} / ${p.maxHp}`],
+      ["HERO LEVEL", `LV.${p.level} (${p.xp}/${p.xpNext} XP)`],
+      ["STAMINA (HP)", `${p.hp} / ${p.maxHp}`],
+      ["MANA (MP)", `${p.mp} / ${p.maxMp}`],
+      ["WC3 SKILLS", `1:抽魔法 • 2:${p.level >= 2 ? "闪避✓" : "Lv2"} • 3:${p.level >= 4 ? "缠绕✓" : "Lv4"} • 4:${p.level >= 6 ? "变身✓" : "Lv6"}`],
       ["WALLET", `CHF ${p.chf}.00`],
       ["SWISSPASS", p.hasGA ? "GA CARD ✓" : p.hasHalbtax ? "HALBTAX ✓" : "NONE"],
       ["PACIFIC CHIEFS", `${game.story.apacCleared.size} / 2`]
@@ -2612,6 +2978,7 @@
   window.ZCR.startTransitJourney = startTransitJourney;
   window.ZCR.startElevatorRide = startElevatorRide;
   window.ZCR.loadZone = loadZone;
+  window.ZCR.castHeroSkill = castHeroSkill;
   window.ZCR.computePlayerScaledDamage = computePlayerScaledDamage;
 
   requestAnimationFrame(loop);
