@@ -22,12 +22,11 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
 | **`K`** or **`X`** | Kick / Throw Held Weapon / Back |
 | **`Space`** | Jump (combine with `J`/`K` for Jump-Kick / Acro Flip!) |
 | **`1` / `2` / `3` / `4`** | **Warcraft III Hero Skills**: `[1]` Lv.1 • `[2]` Lv.2 • `[3]` Lv.4 • `[4]` Lv.6 Ultimate |
-| **`V`** *(or `HERO` button)* | Open **16-Hero Warcraft III Selector** (switch across 4 Races × 4 Heroes anytime!) |
 | **`LANG` button** *(or `L` on Title / Hero Select)* | Switch UI Language cleanly between **English**, **中文**, and **Deutsch** |
 | **`E`** or **`↑`** | Talk to NPC / Inspect 🦊 Foxtrail Post / Ride Elevator / Enter Shop / Board Transit |
 | **`U`** | Use Takeaway HP & MP Potion / Snack from Pocket |
 | **`B`** | Open / Close **Top-Secret Mission Dossier** |
-| **`T`** | Open **ZVV / SBB / Eurostar / Flight / Taxi** Board |
+| **`T`** | Open **Context-Aware Direct Departures** Board |
 | **`L`** *(in Transit Menu)* | Quick-Scratch a **🍀 Swisslos "Subito!"** Card (`CHF 10`) |
 | **`H` / `G` / `R`** *(in Transit Menu)* | Buy **Halbtax**, Buy **GA Travelcard**, or Toggle **EasyRide** |
 | **`P`** *(during Transit)* | Pause / Resume Ride to Read Intermediate Stations |
@@ -41,7 +40,7 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
 - **Real-Life Swiss & Global Transit + Live Intermediate Stops (`Perlschnur`)**:
   - **VBZ Trams & Buses**: `Tram 6` (*Zoo Zürich*), `Tram 10` (*Glattalbahn via Oerlikon to ZRH Airport*), `Tram 11` (*Hallenbad Oerlikon / Stadelhofen*), `Tram 4` (*Hardbrücke / Prime Tower / Altstetten*), `Trolleybus 31`, `BVB Tram 8 / Bus 50` (Basel), `TPG Tram 18` (Genève).
   - **Mountain & Rail Lines**: Car-free `SZU S10` (*Uetlibergbahn*), `SBB S8 / S16 / S5`, `IC1 / IC2 / IC3 / IC61 / IR70`, `Luzern–Interlaken Express`, `SBB EuroCity EC 196` (*Zürich → Munich*), `TGV Lyria 9218` (*Zürich → Paris*), `Eurostar 9014` (*Paris → Channel Tunnel → London*), and `VIA Rail "The Canadian"` (*Toronto → Vancouver*).
-  - **Realistic Airfares, Real-World Airlines & Taxis**: Route-accurate commercial jet liveries (**Korean Air**, **China Eastern**, **Singapore Airlines**, **ANA**, **Qantas**, **British Airways**, **Lufthansa**, **Air France**, **Air Canada**, **United Airlines**, and **SWISS**), car-free mountain rules, SwissPass **Halbtax (-50%)**, **GA (CHF 0 Swiss transit)**, and **EasyRide**.
+  - **Realistic Airfares, Real-World Airlines & Context-Aware Departures**: Route-accurate commercial jet liveries (**Korean Air**, **China Eastern**, **Singapore Airlines**, **ANA**, **Qantas**, **British Airways**, **Lufthansa**, **Air France**, **Air Canada**, **United Airlines**, and **SWISS**), car-free mountain rules, and a simplified **Direct Departures** board that only displays destinations actually reachable from your current station (e.g., only Gondola lines at Ski Peak, only local Zürich stops from Bahnhofstrasse, and international flights only at airports).
 - **Multilingual Local Voice-Overs & Authentic National Flags**:
   - Speaks local greetings, shop welcomes, and KO exclamations via the Web Speech API (`de-CH` Swiss-German, `de-DE`, `fr-CH` / `fr-FR`, `it-CH`, `en-GB`, `en-CA`, `en-US`, `zh-CN` Mandarin, `ko-KR` Korean, `en-SG` Singlish, `ja-JP` Japanese, `en-AU` Australian English) and renders accurate vector flags (`🇨🇭 🇨🇳 🇰🇷 🇸🇬 🇯🇵 🇦🇺 🇩🇪 🇫🇷 🇬🇧 🇨🇦 🇺🇸`).
 - **Context-Specific Sports & Skyscraper Elevators**:
@@ -58,7 +57,8 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
     - **Orc Horde**: `Blademaster`, `Far Seer`, `Tauren Chieftain`, `Shadow Hunter`
     - **Undead Scourge**: `Death Knight`, `Lich`, `Dreadlord`, `Crypt Lord`
     - **Night Elf Sentinels**: `Demon Hunter`, `Keeper of the Grove`, `Priestess of the Moon`, `Warden`
-    - Manage **HP** and **MP** (replenishable in shops and `[U]` takeaway potions) to unleash signature spells, summoned units (*Water Elementals, Spirit Wolves, Serpent Wards, Treants, Carrion Beetles, Phoenix, Infernal*), passive auras (*Devotion, Brilliance, Bash, Critical Strike, Endurance, Unholy, Vampiric, Thorns, Evasion, Trueshot*), and Lv.6 Ultimates (*Avatar, Bladestorm, Metamorphosis, Starfall, Death & Decay, Big Bad Voodoo, Reincarnation*, and more)!
+    - **Start-of-Campaign Hero Lock & Bahnhofstrasse Opening**: Pick one of the 16 Warcraft III Heroes at the beginning of a new game and begin your mission on **Zürich Bahnhofstrasse & Paradeplatz**.
+    - **Altar of Heroes Resurrection & Enemy Hero Skills**: Enemies wield MP-powered Warcraft III abilities (*Storm Bolt, Mana Burn, Frost Nova, Entangling Roots, Healing Wave, Chain Lightning, Shockwave, Wind Walk, Bladestorm, Avatar*). If your hero falls in combat, you must spend **CHF at the Altar of Heroes** to resurrect — with revival fees scaling steeply by hero level!
 
 ---
 

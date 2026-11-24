@@ -360,10 +360,13 @@
   function drawFighter(ctx, f, camX, time, playerLevel = 1) {
     if (f.blinkHide) return;
 
-    const ultActive = Boolean(f.isPlayer && (f.ultTimer > 0 || f.demonTimer > 0));
+    const ultActive = Boolean(
+      (f.isPlayer && (f.ultTimer > 0 || f.demonTimer > 0)) ||
+        (!f.isPlayer && (f.enemyAvatarTimer > 0 || f.enemyBladestormTimer > 0))
+    );
     const isDemon = Boolean(f.isPlayer && (f.demonTimer > 0 || (f.ultTimer > 0 && f.ultKind === "ult_metamorphosis")));
-    const isAvatar = Boolean(f.isPlayer && f.ultTimer > 0 && f.ultKind === "ult_avatar");
-    const isBladestorm = Boolean(f.isPlayer && f.ultTimer > 0 && f.ultKind === "ult_bladestorm");
+    const isAvatar = Boolean((f.isPlayer && f.ultTimer > 0 && f.ultKind === "ult_avatar") || (!f.isPlayer && f.enemyAvatarTimer > 0));
+    const isBladestorm = Boolean((f.isPlayer && f.ultTimer > 0 && f.ultKind === "ult_bladestorm") || (!f.isPlayer && f.enemyBladestormTimer > 0));
     const isVengeance = Boolean(f.isPlayer && f.ultTimer > 0 && f.ultKind === "ult_vengeance");
     const hs = f.heroStyle || "";
 
@@ -865,9 +868,10 @@
         : e.rootTimer > 0
         ? ` 🌿${t("hudRooted")}`
         : "";
+    const skIcon = e.skillBadge ? ` ${e.skillBadge}` : "";
     const label = e.isAirportCriminal
-      ? `🚨 Lv.${e.level}${ccTag}`
-      : `Lv.${e.level}${ccTag}`;
+      ? `🚨 Lv.${e.level}${skIcon}${ccTag}`
+      : `Lv.${e.level}${skIcon}${ccTag}`;
 
     drawCrispText(ctx, label, sx, topY - 8, {
       size: 13,

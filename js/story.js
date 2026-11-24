@@ -20,34 +20,34 @@
         de: "1. ZÜRICH FOXTRAIL: STADELHOFEN -> ZOO -> UETLIBERG"
       },
       giver: {
-        en: "AMBASSADOR KELLER (AT ZÜRICH HB)",
-        zh: "凯勒大使（苏黎世中央车站 HB）",
-        de: "BOTSCHAFTER KELLER (AM ZÜRICH HB)"
+        en: "AMBASSADOR KELLER (AT BAHNHOFSTRASSE)",
+        zh: "凯勒大使（苏黎世班霍夫大街）",
+        de: "BOTSCHAFTER KELLER (BAHNHOFSTRASSE)"
       },
       ambassadorStatus: {
-        en: "BRIEFING AT ZÜRICH HB",
-        zh: "苏黎世中央车站发布任务",
-        de: "BRIEFING AM ZÜRICH HB"
+        en: "BRIEFING ON BAHNHOFSTRASSE",
+        zh: "苏黎世班霍夫大街发布任务",
+        de: "BRIEFING AN DER BAHNHOFSTRASSE"
       },
       lines: {
         en: [
-          "Grüezi Agent! Solve our 3-stop ZÜRICH FOXTRAIL (+CHF 360 total stipend!)",
+          "Welcome to BAHNHOFSTRASSE! Solve our 3-stop ZÜRICH FOXTRAIL (+CHF 360!)",
           "or play 🍀 SWISSLOS at SBB / k kiosk counters to build your travel fund:",
-          "• POST 1: Ride S-Bahn S16 or Tram 11 to STADELHOFEN & inspect the 🦊 Dial!",
+          "• POST 1: Walk right or ride Tram 11 from Paradeplatz to STADELHOFEN [E]!",
           "• POST 2: Ride VBZ TRAM 6 up Zürichberg to ZOO ZÜRICH & check the 🦊 Periscope!",
           "• POST 3: From Zürich HB, ride SZU S10 to UETLIBERG (871m) for the Keycard!"
         ],
         zh: [
-          "特工你好！完成苏黎世三站 🦊 狐狸踪迹解谜（共奖励 CHF 360 经费！）",
-          "也可在 SBB 亭购买 🍀 瑞士彩票 (Swisslos) 赢取高额旅费：",
-          "• 第1站：乘 S16 或 11路电车前往【施塔德尔霍芬站】调查橙色狐狸密码盘 [E]！",
+          "欢迎来到苏黎世【班霍夫大街】！完成三站 🦊 狐狸踪迹解谜（共奖 CHF 360！）",
+          "也可在车站亭购买 🍀 瑞士彩票 (Swisslos) 赢取高额旅费：",
+          "• 第1站：向右步行或乘 11路电车前往【施塔德尔霍芬站】调查橙色狐狸密码盘 [E]！",
           "• 第2站：乘 6路电车上山前往【苏黎世动物园】查看企鹅潜望镜 [E]！",
           "• 第3站：从 HB 乘 SZU S10 登山火车登顶【玉特利山 871m】取得主门禁卡！"
         ],
         de: [
-          "Grüezi Agent! Löse unseren 3-teiligen ZÜRICH FOXTRAIL (+CHF 360 Prämie!)",
+          "Willkommen an der BAHNHOFSTRASSE! Löse den 3-teiligen ZÜRICH FOXTRAIL (+CHF 360!)",
           "oder spiele 🍀 SWISSLOS am SBB / k kiosk Schalter für dein Reisebudget:",
-          "• POSTEN 1: Mit S16 oder Tram 11 nach STADELHOFEN & die 🦊 Scheibe prüfen!",
+          "• POSTEN 1: Rechts gehen oder mit Tram 11 nach STADELHOFEN & 🦊 Scheibe prüfen!",
           "• POSTEN 2: Mit VBZ TRAM 6 hoch zum ZOO ZÜRICH & das 🦊 Periskop prüfen!",
           "• POSTEN 3: Ab Zürich HB mit SZU S10 auf den UETLIBERG (871m) zur Keycard!"
         ]
@@ -594,7 +594,7 @@
   }
 
   function getZoneStoryNPC(zoneIndex, story) {
-    if (zoneIndex === 0 && story.chapter <= 4) {
+    if (zoneIndex === 1 && story.chapter <= 4) {
       return {
         id: "ambassador_hb",
         name: L({ en: "AMBASSADOR KELLER", zh: "凯勒大使", de: "BOTSCHAFTER KELLER" }),

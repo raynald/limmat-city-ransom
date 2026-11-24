@@ -685,89 +685,105 @@
     });
     text(ctx, "Scratch Subito! Win up to CHF 600!", 1079, 132, { size: 10.5, align: "center", color: "#ffffff", outline: null });
 
-    // LEFT SIDEBAR: 8 REGION TABS
-    const tabStep = Math.floor(408 / CITY_GROUPS.length);
-    const tabH = tabStep - 5;
-    CITY_GROUPS.forEach((cg, cIdx) => {
-      const cy = 152 + cIdx * tabStep;
-      const active = transitState.cityTab === cIdx;
-      rbox(ctx, 58, cy, 248, tabH, 9, active ? cg.tramColor : "#162033", active ? "#fde047" : "#334155", active ? 3 : 1.5);
-      text(ctx, cg.label, 182, cy + 21, { size: 15, align: "center", color: "#ffffff" });
-      text(ctx, cg.tramAgency, 182, cy + 38, { size: 10.5, align: "center", color: active ? "#fef08a" : "#94a3b8", outline: null });
-    });
+    // LEFT SIDEBAR + RIGHT PANE: ONLY DIRECTLY REACHABLE REGIONS & DESTINATIONS!
+    const reachableGroups = window.ZCR.getReachableCityGroups
+      ? window.ZCR.getReachableCityGroups(currentZoneId)
+      : [];
 
-    // RIGHT PANE: DESTINATIONS IN SELECTED GROUP
-    const group = CITY_GROUPS[transitState.cityTab];
-    const cityZones = ZONES.filter(group.filterFn);
-    const clampedIdx = Math.min(transitState.zoneRow, cityZones.length - 1);
-    const targetZone = cityZones[clampedIdx];
-    const rInfo = getRouteTransportInfo(currentZoneId, targetZone.id);
-    const validModes = rInfo.validModes;
-    const activeMode = validModes.includes(transitState.selectedMode)
-      ? transitState.selectedMode
-      : validModes[0] || null;
-
-    const rowStep = cityZones.length >= 7 ? Math.floor(408 / cityZones.length) : 64;
-    const rowH = rowStep - 5;
-    const compact = cityZones.length >= 7;
-
-    cityZones.forEach((z, rIdx) => {
-      const ry = 152 + rIdx * rowStep;
-      const selected = rIdx === clampedIdx;
-      const isHere = z.id === currentZoneId;
-      const zRoute = getRouteTransportInfo(currentZoneId, z.id);
-      const canGo = zRoute.validModes.length > 0;
-      const mForPrice = zRoute.validModes.includes(activeMode) ? activeMode : zRoute.validModes[0];
-      const fare = canGo ? computeSwissFare(currentZoneId, z.id, mForPrice, player) : 0;
-
-      rbox(
-        ctx,
-        322,
-        ry,
-        900,
-        rowH,
-        9,
-        selected ? "#1e3a8a" : "#162033",
-        selected ? "#fde047" : "#334155",
-        selected ? 3 : 1.5
-      );
-
-      if (window.ZCR.drawCountryFlag && window.ZCR.getZoneCountryCode) {
-        window.ZCR.drawCountryFlag(ctx, window.ZCR.getZoneCountryCode(z), 334, ry + Math.round((rowH - 22) / 2), 22);
-      }
-
-      text(ctx, `${selected ? "► " : ""}${z.shortName} (${z.city})`, 374, ry + (compact ? 20 : 24), {
-        size: compact ? 15.5 : 17.5,
-        color: isHere ? "#94a3b8" : selected ? "#fde047" : "#ffffff"
-      });
-      text(ctx, z.subtitle, 376, ry + (compact ? 38 : 44), {
-        size: compact ? 11.5 : 12.5,
-        weight: "600",
-        color: "#cbd5e1",
+    if (reachableGroups.length === 0) {
+      rbox(ctx, 58, 156, 1164, 460, 12, "#162033", "#475569", 2);
+      text(ctx, t("transitNoRoutes"), 640, 390, {
+        size: 20,
+        align: "center",
+        color: "#fca5a5",
         outline: null
       });
-
-      const modeSummary = !canGo
-        ? ""
-        : zRoute.validModes.map((m) => TRANSIT_MODES[m].short).join(" / ");
-      text(ctx, modeSummary, 1052, ry + (compact ? 20 : 24), { size: 11.5, align: "right", color: "#7dd3fc", outline: null });
-
-      const priceStr = isHere ? t("transitHere") : !canGo ? t("transitTransfer") : fare === 0 ? t("transitFree") : `CHF ${fare}`;
-      text(ctx, priceStr, 1206, ry + Math.round(rowH * 0.62), {
-        size: compact ? 15 : 16.5,
-        align: "right",
-        family: FONT_MONO,
-        color: isHere || !canGo ? "#64748b" : fare === 0 ? "#4ade80" : "#fde047"
-      });
-    });
-
-    // MODE SELECTOR BAR AT BOTTOM RIGHT
-    rbox(ctx, 322, 566, 900, 64, 10, "#090d16", "#475569", 2);
-    if (targetZone.id === currentZoneId) {
-      text(ctx, t("transitHere"), 772, 604, { size: 16, align: "center", color: "#94a3b8", outline: null });
-    } else if (validModes.length === 0) {
-      text(ctx, rInfo.blockedReason || t("transitTransfer"), 772, 604, { size: 14.5, align: "center", color: "#fca5a5", outline: null });
     } else {
+      const clampedTab = Math.min(transitState.cityTab || 0, reachableGroups.length - 1);
+      const tabStep = Math.min(68, Math.floor(408 / reachableGroups.length));
+      const tabH = tabStep - 6;
+
+      reachableGroups.forEach((cg, cIdx) => {
+        const cy = 152 + cIdx * tabStep;
+        const active = clampedTab === cIdx;
+        rbox(ctx, 58, cy, 248, tabH, 9, active ? cg.tramColor : "#162033", active ? "#fde047" : "#334155", active ? 3 : 1.5);
+        text(ctx, `${cg.label} (${cg.zones.length})`, 182, cy + Math.min(23, Math.round(tabH * 0.46)), {
+          size: 14.5,
+          align: "center",
+          color: "#ffffff"
+        });
+        if (tabH >= 42) {
+          text(ctx, cg.tramAgency, 182, cy + Math.min(41, Math.round(tabH * 0.78)), {
+            size: 10.5,
+            align: "center",
+            color: active ? "#fef08a" : "#94a3b8",
+            outline: null
+          });
+        }
+      });
+
+      const group = reachableGroups[clampedTab];
+      const cityZones = group.zones;
+      const clampedIdx = Math.min(transitState.zoneRow || 0, cityZones.length - 1);
+      const targetZone = cityZones[clampedIdx];
+      const rInfo = getRouteTransportInfo(currentZoneId, targetZone.id);
+      const validModes = rInfo.validModes;
+      const activeMode = validModes.includes(transitState.selectedMode)
+        ? transitState.selectedMode
+        : validModes[0] || null;
+
+      const rowStep = cityZones.length >= 7 ? Math.floor(408 / cityZones.length) : 64;
+      const rowH = rowStep - 5;
+      const compact = cityZones.length >= 7;
+
+      cityZones.forEach((z, rIdx) => {
+        const ry = 152 + rIdx * rowStep;
+        const selected = rIdx === clampedIdx;
+        const zRoute = getRouteTransportInfo(currentZoneId, z.id);
+        const mForPrice = zRoute.validModes.includes(activeMode) ? activeMode : zRoute.validModes[0];
+        const fare = computeSwissFare(currentZoneId, z.id, mForPrice, player);
+
+        rbox(
+          ctx,
+          322,
+          ry,
+          900,
+          rowH,
+          9,
+          selected ? "#1e3a8a" : "#162033",
+          selected ? "#fde047" : "#334155",
+          selected ? 3 : 1.5
+        );
+
+        if (window.ZCR.drawCountryFlag && window.ZCR.getZoneCountryCode) {
+          window.ZCR.drawCountryFlag(ctx, window.ZCR.getZoneCountryCode(z), 334, ry + Math.round((rowH - 22) / 2), 22);
+        }
+
+        text(ctx, `${selected ? "► " : ""}${z.shortName} (${z.city})`, 374, ry + (compact ? 20 : 24), {
+          size: compact ? 15.5 : 17.5,
+          color: selected ? "#fde047" : "#ffffff"
+        });
+        text(ctx, z.subtitle, 376, ry + (compact ? 38 : 44), {
+          size: compact ? 11.5 : 12.5,
+          weight: "600",
+          color: "#cbd5e1",
+          outline: null
+        });
+
+        const modeSummary = zRoute.validModes.map((m) => TRANSIT_MODES[m].short).join(" / ");
+        text(ctx, modeSummary, 1052, ry + (compact ? 20 : 24), { size: 11.5, align: "right", color: "#7dd3fc", outline: null });
+
+        const priceStr = fare === 0 ? t("transitFree") : `CHF ${fare}`;
+        text(ctx, priceStr, 1206, ry + Math.round(rowH * 0.62), {
+          size: compact ? 15 : 16.5,
+          align: "right",
+          family: FONT_MONO,
+          color: fare === 0 ? "#4ade80" : "#fde047"
+        });
+      });
+
+      // MODE SELECTOR BAR AT BOTTOM RIGHT
+      rbox(ctx, 322, 566, 900, 64, 10, "#090d16", "#475569", 2);
       const slotW = Math.min(215, Math.floor(868 / validModes.length) - 8);
       validModes.forEach((mKey, mIdx) => {
         const m = TRANSIT_MODES[mKey];
@@ -782,16 +798,15 @@
           color: "#ffffff"
         });
       });
-    }
 
-    let routePreview =
-      "[◄/►] • [▲/▼] • [Q / Click] • [ENTER / J]";
-    if (activeMode && targetZone.id !== currentZoneId && window.ZCR.getLineRouteDetails) {
-      const ld = window.ZCR.getLineRouteDetails(currentZoneId, targetZone.id, activeMode);
-      routePreview = `${ld.lineBadge}:  ${ld.stops.join("  →  ")}`;
+      let routePreview = "[◄/►] • [▲/▼] • [Q / Click] • [ENTER / J]";
+      if (activeMode && window.ZCR.getLineRouteDetails) {
+        const ld = window.ZCR.getLineRouteDetails(currentZoneId, targetZone.id, activeMode);
+        routePreview = `${ld.lineBadge}:  ${ld.stops.join("  →  ")}`;
+      }
+      const msg = transitState.message || routePreview;
+      text(ctx, msg, 518, 668, { size: 13.5, align: "center", color: transitState.message ? "#fde047" : "#7dd3fc", outline: null });
     }
-    const msg = transitState.message || routePreview;
-    text(ctx, msg, 518, 668, { size: 13.5, align: "center", color: transitState.message ? "#fde047" : "#7dd3fc", outline: null });
 
     rbox(ctx, 1006, 644, 216, 38, 8, "#334155", "#94a3b8", 1.5);
     text(ctx, t("transitClose"), 1114, 669, { size: 15, align: "center", color: "#fca5a5", outline: null });

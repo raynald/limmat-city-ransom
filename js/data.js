@@ -1466,14 +1466,18 @@
 
     // 4. International (Munich, Paris, London, Canada, USA, Seoul, Singapore, APAC)
     if (!isSwissZone(fromZ) || !isSwissZone(toZ)) {
-      // 4a. Swiss <-> MUNICH: SBB EuroCity EC 196 (from Zürich HB / ZRH / Basel) OR Flight / Road!
+      // 4a. Swiss <-> MUNICH: SBB EuroCity EC 196 (from Swiss SBB Hubs) OR Flight (from Swiss Intl Airports)!
       if ((isSwissZone(fromZ) && toZ.city === "MUNICH") || (fromZ.city === "MUNICH" && isSwissZone(toZ))) {
         const mModes = [];
         const swZ = isSwissZone(fromZ) ? fromZ : toZ;
         if (swZ.isSBBHub) mModes.push("sbb");
         if (swZ.isIntlAirport) mModes.push("flight");
-        if (!swZ.carFree) mModes.push("mobility", "taxi");
-        return { validModes: mModes, roadKm, blockedReason: null };
+        if (mModes.length > 0) return { validModes: mModes, roadKm, blockedReason: null };
+        return {
+          validModes: [],
+          roadKm,
+          blockedReason: "Board SBB EuroCity EC 196 at Zürich HB / Basel / ZRH, or fly from an Airport!"
+        };
       }
 
       // 4b. MUNICH <-> PARIS: High-speed ICE / TGV OR Flight!
@@ -1526,12 +1530,22 @@
       return { validModes: [], roadKm, blockedReason: "Travel to LUZERN -> KRIENS BASE first for the Gondola!" };
     }
 
-    // 6. Swiss Intercity Travel (Between Cities)
+    // 6. Swiss Intercity Travel (Between Different Swiss Cities: only from SBB Hubs or adjacent regional stops!)
     const modes = [];
     if (fromZ.city !== toZ.city) {
-      if (fromZ.isSBBHub && toZ.isSBBHub) modes.push("sbb");
-      modes.push("mobility", "taxi");
-      return { validModes: modes, roadKm, blockedReason: null };
+      if (fromZ.isSBBHub && toZ.isSBBHub) {
+        modes.push("sbb", "mobility", "taxi");
+        return { validModes: modes, roadKm, blockedReason: null };
+      }
+      if (roadKm <= 38) {
+        modes.push("mobility", "taxi");
+        return { validModes: modes, roadKm, blockedReason: null };
+      }
+      return {
+        validModes: [],
+        roadKm,
+        blockedReason: "Go to your city's main SBB Bahnhof first for InterCity travel!"
+      };
     }
 
     // 7. Real-Life Zürich S-Bahn + VBZ Tram / Bus / ZSG Ship Setup!
@@ -2071,6 +2085,22 @@
     return player.hasHalbtax ? Math.ceil(full * 0.5) : full;
   }
 
+  function getReachableCityGroups(fromZoneId) {
+    const groups = [];
+    for (const cg of CITY_GROUPS) {
+      const reachableZones = ZONES.filter(
+        (z) => cg.filterFn(z) && z.id !== fromZoneId && getRouteTransportInfo(fromZoneId, z.id).validModes.length > 0
+      );
+      if (reachableZones.length > 0) {
+        groups.push({
+          ...cg,
+          zones: reachableZones
+        });
+      }
+    }
+    return groups;
+  }
+
   Object.assign(window.ZCR, {
     KO_QUOTES,
     WATER_KO_QUOTES,
@@ -2087,6 +2117,7 @@
     computeRoadDistanceKm,
     isSwissZone,
     getRouteTransportInfo,
+    getReachableCityGroups,
     getRealAirlineInfo,
     getLineRouteDetails,
     computeSwissFare

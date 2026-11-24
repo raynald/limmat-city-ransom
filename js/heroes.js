@@ -23,16 +23,16 @@
       ctrlSkills: "Hero Skills (4 = Lv.6 Ult)",
       ctrlItem: "Use HP/MP Item",
       ctrlInteract: "Shop / NPC / Lift",
-      ctrlMenus: "Hero / Mission / Travel",
+      ctrlMenus: "Mission / Travel",
       titleBanner: "=== SELECT LANGUAGE & EMBARK ON YOUR GLOBAL MISSION ===",
-      titleLine1: "1. CHOOSE FROM 16 WARCRAFT III HEROES across Human, Orc, Undead & Night Elf!",
+      titleLine1: "1. CHOOSE FROM 16 WARCRAFT III HEROES at the start & begin on BAHNHOFSTRASSE!",
       titleLine2: "2. SOLVE ZÜRICH FOXTRAIL, learn Swiss at Hallenbad Oerlikon & visit Interlaken!",
       titleLine3: "3. RIDE REAL TRAINS & AIRLINES across Munich, Paris, London, Canada, USA & Asia!",
-      titleLine4: "4. MASTER HERO MANA (MP), Passive Skills & Lv.6 Ultimates against scaling foes!",
+      titleLine4: "4. BATTLE ENEMIES WITH HERO SKILLS & pay CHF at the Altar to revive if fallen!",
       titleLine5: "5. SWITCH UI LANGUAGE ANYTIME: English • 中文 • Deutsch!",
       titleStartBtn: "CLICK OR PRESS [ENTER / SPACE] TO CHOOSE YOUR HERO!",
-      heroSelectTitle: "CHOOSE YOUR WARCRAFT III HERO (4 RACES × 4 HEROES)",
-      heroSelectHint: "[◄/►/▲/▼ or CLICK] Select Hero   •   [L] Switch Language   •   [ENTER / SPACE / J] Confirm",
+      heroSelectTitle: "CHOOSE YOUR STARTING HERO (LOCKED FOR THIS CAMPAIGN!)",
+      heroSelectHint: "[◄/►/▲/▼ or CLICK] Select Hero   •   [L] Switch Language   •   [ENTER / SPACE / J] Start at Bahnhofstrasse!",
       primaryAttr: "CLASS",
       passiveTag: "PASSIVE",
       ultTag: "LV.6 ULT",
@@ -63,7 +63,9 @@
       dossierChapter: "CHAPTER {c} / 7",
       dossierFrom: "FROM",
       dossierAccept: "ACCEPT & CONTINUE [ENTER / SPACE / B]",
-      transitHeader: "✈ RAIL, AIRLINES & TAXI  •  FROM: {from}",
+      transitHeader: "✈ DIRECT DEPARTURES FROM: {from}",
+      transitDirectTab: "DIRECT ROUTES",
+      transitNoRoutes: "No direct public transit from this spot — walk to the nearest stop!",
       transitHere: "HERE",
       transitTransfer: "TRANSFER",
       transitFree: "FREE",
@@ -76,15 +78,27 @@
       ridePaused: "⏸ PAUSED — READ STATIONS AT YOUR PACE ([P] RESUME)",
       rideControls: "[P] PAUSE RIDE   •   [SPACE / ENTER] SKIP TO DESTINATION",
       statsTitle: "HERO DOSSIER: ATTRIBUTES, SKILLS & CAMPAIGN",
-      statsResume: "PRESS [TAB / ESC] TO RESUME   •   [V] SWITCH HERO   •   [B] MISSION",
-      victoryTitle: "MISSION ACCOMPLISHED! AMBASSADOR RESCUED!"
+      statsResume: "PRESS [TAB / ESC] TO RESUME   •   [B] MISSION BRIEFING",
+      victoryTitle: "MISSION ACCOMPLISHED! AMBASSADOR RESCUED!",
+      altarTitle: "⚱️ ALTAR OF HEROES — YOUR HERO HAS FALLEN!",
+      altarSub: "Higher Hero Levels require more Swiss Francs (CHF) to resurrect!",
+      altarHeroLine: "{hero}  •  LEVEL {lv}",
+      altarCostLine: "RESURRECTION COST:  CHF {cost}",
+      altarWalletLine: "YOUR WALLET:  CHF {chf}",
+      altarReviveBtn: "[ENTER / SPACE / J]  PAY CHF {cost} TO RESURRECT AT FULL HP & MP!",
+      altarBrokeWarn: "⚠️ INSUFFICIENT FUNDS! You need CHF {cost} (short by CHF {short})!",
+      altarSwisslosBtn: "[L] TRY EMERGENCY SWISSLOS SCRATCH (CHF 10 — WIN UP TO CHF 600)",
+      altarBailoutBtn: "[B] CONSULATE EMERGENCY BAILOUT TO BAHNHOFSTRASSE (COSTS ALL CHF & 50% XP)",
+      altarRestartBtn: "[R] START A NEW CAMPAIGN",
+      altarRevivedMsg: "⚱️ RESURRECTED AT ALTAR (-CHF {cost})!",
+      altarBailoutMsg: "🏥 EMERGENCY BAILOUT TO BAHNHOFSTRASSE!"
     },
     zh: {
       langLabel: "语言: 中文",
       gameTitle: "利马特河物语：雪绒花行动",
       gameSub: "魔兽争霸III • 四大种族16位传奇英雄",
-      headerSubtitle: "苏黎世 • 奥尔利孔泳池 • 因特拉肯 • 慕尼黑 • 伦敦 • 多伦多/温哥华 • 首尔 • 新加坡",
-      btnHero: "换英雄 [V]",
+      headerSubtitle: "苏黎世班霍夫大街 • 奥尔利孔泳池 • 因特拉肯 • 慕尼黑 • 伦敦 • 加拿大 • 首尔 • 新加坡",
+      btnHero: "英雄",
       btnMission: "任务 [B]",
       btnTransit: "交通/航班 [T]",
       btnStats: "状态 [TAB]",
@@ -97,16 +111,16 @@
       ctrlSkills: "英雄技能 (4键=6级大招)",
       ctrlItem: "使用红蓝补给",
       ctrlInteract: "进店 / 对话 / 电梯",
-      ctrlMenus: "英雄 / 任务 / 乘车飞行",
-      titleBanner: "=== 选择界面语言，开启全球特工与魔兽英雄之旅 ===",
-      titleLine1: "1. 魔兽争霸III四大种族（人族/兽族/不死/暗夜）共16位英雄任你操控！",
+      ctrlMenus: "任务 / 乘车飞行",
+      titleBanner: "=== 选择界面语言，从班霍夫大街开启魔兽特工之旅 ===",
+      titleLine1: "1. 开局从魔兽争霸III四大种族16位英雄中选定本局专属英雄，从班霍夫大街出发！",
       titleLine2: "2. 破解苏黎世狐狸踪迹，在奥尔利孔泳池学瑞士德语，前往因特拉肯！",
-      titleLine3: "3. 真实SBB列车与各国真实航司客机：慕尼黑、巴黎、伦敦、加拿大、硅谷、首尔、新加坡！",
-      titleLine4: "4. 完整MP魔法值与技能系统（抽魔法/闪避/缠绕/剑刃风暴/天神下凡/流星雨等6级大招）！",
+      titleLine3: "3. 真实SBB列车与各国真实航司客机：仅显示当前站点实际可直达的路线！",
+      titleLine4: "4. 敌人同样拥有魔兽英雄技能！阵亡需在英雄祭坛花钱买活（等级越高越贵）！",
       titleLine5: "5. 随时切换纯正界面语言：English • 中文 • Deutsch！",
-      titleStartBtn: "点击画面或按 [ENTER / 空格] 选择你的魔兽英雄！",
-      heroSelectTitle: "选择你的《魔兽争霸III》英雄（四大种族 × 16位英雄）",
-      heroSelectHint: "[方向键 / 鼠标点击] 选择英雄   •   [L] 切换语言   •   [ENTER / 空格 / J] 出发！",
+      titleStartBtn: "点击画面或按 [ENTER / 空格] 选择你的初始魔兽英雄！",
+      heroSelectTitle: "选择本局《魔兽争霸III》初始英雄（开局锁定，不可中途更换！）",
+      heroSelectHint: "[方向键 / 鼠标点击] 选择英雄   •   [L] 切换语言   •   [ENTER / 空格 / J] 从班霍夫大街出发！",
       primaryAttr: "定位",
       passiveTag: "被动",
       ultTag: "6级大招",
@@ -137,7 +151,9 @@
       dossierChapter: "第 {c} / 7 章",
       dossierFrom: "发布人",
       dossierAccept: "接受任务并继续 [ENTER / 空格 / B]",
-      transitHeader: "✈ 铁路、真实航空公司与出租车  •  当前站: {from}",
+      transitHeader: "✈ 当前站点可直达路线  •  出发地: {from}",
+      transitDirectTab: "直达目的地",
+      transitNoRoutes: "当前位置无直达公共交通，请步行前往附近车站！",
       transitHere: "当前位置",
       transitTransfer: "需换乘",
       transitFree: "免费",
@@ -150,15 +166,27 @@
       ridePaused: "⏸ 行程已暂停 — 可慢慢查看站名（按 [P] 继续）",
       rideControls: "[P] 暂停查看站名   •   [空格 / ENTER] 直接到达终点",
       statsTitle: "英雄档案：属性、魔兽技能与全球任务进度",
-      statsResume: "按 [TAB / ESC] 返回游戏   •   [V] 切换英雄   •   [B] 任务简报",
-      victoryTitle: "任务圆满完成！成功解救瑞士大使！"
+      statsResume: "按 [TAB / ESC] 返回游戏   •   [B] 任务简报",
+      victoryTitle: "任务圆满完成！成功解救瑞士大使！",
+      altarTitle: "⚱️ 英雄祭坛 — 你的英雄已阵亡！",
+      altarSub: "英雄等级越高，在祭坛买活复活所需的瑞士法郎 (CHF) 越昂贵！",
+      altarHeroLine: "{hero}  •  当前等级 LV.{lv}",
+      altarCostLine: "祭坛买活费用:  CHF {cost}",
+      altarWalletLine: "当前钱包余额:  CHF {chf}",
+      altarReviveBtn: "[ENTER / 空格 / J]  支付 CHF {cost} 立即满血满蓝复活！",
+      altarBrokeWarn: "⚠️ 余额不足以买活！需要 CHF {cost}（还差 CHF {short}）！",
+      altarSwisslosBtn: "[L] 孤注一掷刮一张瑞士彩票 (CHF 10 — 最高赢 CHF 600)",
+      altarBailoutBtn: "[B] 领事馆紧急救援回班霍夫大街（清空全部现金并损失50%经验）",
+      altarRestartBtn: "[R] 重新开始新游戏",
+      altarRevivedMsg: "⚱️ 英雄祭坛买活成功 (-CHF {cost})！",
+      altarBailoutMsg: "🏥 领事馆紧急救援回班霍夫大街！"
     },
     de: {
       langLabel: "SPRACHE: DE",
       gameTitle: "LIMMAT CITY RANSOM",
       gameSub: "OPERATION EDELWEISS • 16 WARCRAFT-III-HELDEN",
-      headerSubtitle: "ZÜRICH • HALLENBAD OERLIKON • INTERLAKEN • MÜNCHEN • LONDON • KANADA • SEOUL • SINGAPUR",
-      btnHero: "HELD [V]",
+      headerSubtitle: "BAHNHOFSTRASSE • HALLENBAD OERLIKON • INTERLAKEN • MÜNCHEN • LONDON • KANADA • SEOUL • SINGAPUR",
+      btnHero: "HELD",
       btnMission: "MISSION [B]",
       btnTransit: "REISEN [T]",
       btnStats: "WERTE [TAB]",
@@ -171,16 +199,16 @@
       ctrlSkills: "Helden-Skills (4 = Lv.6 Ult)",
       ctrlItem: "HP/MP-Item nutzen",
       ctrlInteract: "Laden / NPC / Lift",
-      ctrlMenus: "Held / Mission / ÖV & Flug",
-      titleBanner: "=== SPRACHE WÄHLEN & WELTMISSION STARTEN ===",
-      titleLine1: "1. 16 WARCRAFT-III-HELDEN der Menschen, Orcs, Untoten & Nachtelfen spielen!",
+      ctrlMenus: "Mission / ÖV & Flug",
+      titleBanner: "=== SPRACHE WÄHLEN & AN DER BAHNHOFSTRASSE STARTEN ===",
+      titleLine1: "1. WÄHLE ZU BEGINN EINEN DER 16 WARCRAFT-III-HELDEN & starte an der Bahnhofstrasse!",
       titleLine2: "2. ZÜRICH FOXTRAIL lösen, im Hallenbad Oerlikon Schwiizerdütsch lernen & nach Interlaken!",
-      titleLine3: "3. ECHTE SBB-ZÜGE & AIRLINES nach München, Paris, London, Kanada, USA & Asien!",
-      titleLine4: "4. MANA (MP), passive Fähigkeiten & Stufe-6-Ultimates gegen starke Gegner!",
+      titleLine3: "3. ECHTE DIREKTVERBINDUNGEN ab deinem aktuellen Standort (SBB, Gondel, Airlines, Taxi)!",
+      titleLine4: "4. GEGNER NUTZEN HELDEN-SKILLS! Wiederbelebung am Heldenaltar kostet je nach Stufe CHF!",
       titleLine5: "5. SPRACHE JEDERZEIT WECHSELN: English • 中文 • Deutsch!",
       titleStartBtn: "KLICKEN ODER [ENTER / LEERTASTE] ZUR HELDENAUSWAHL!",
-      heroSelectTitle: "WÄHLE DEINEN WARCRAFT-III-HELDEN (4 VÖLKER × 4 HELDEN)",
-      heroSelectHint: "[PFEILTASTEN / KLICK] Held wählen   •   [L] Sprache   •   [ENTER / LEERTASTE] Starten!",
+      heroSelectTitle: "WÄHLE DEINEN START-HELDEN (FÜR DIESE KAMPAGNE FESTGELEGT!)",
+      heroSelectHint: "[PFEILTASTEN / KLICK] Held wählen   •   [L] Sprache   •   [ENTER / LEERTASTE] Start Bahnhofstrasse!",
       primaryAttr: "KLASSE",
       passiveTag: "PASSIV",
       ultTag: "ST.6 ULT",
@@ -211,7 +239,9 @@
       dossierChapter: "KAPITEL {c} / 7",
       dossierFrom: "VON",
       dossierAccept: "MISSION ANNEHMEN [ENTER / LEERTASTE / B]",
-      transitHeader: "✈ BAHN, AIRLINES & TAXI  •  AB: {from}",
+      transitHeader: "✈ DIREKTVERBINDUNGEN AB: {from}",
+      transitDirectTab: "DIREKTZIELE",
+      transitNoRoutes: "Keine Direktverbindung ab hier — gehe zur nächsten Station!",
       transitHere: "HIER",
       transitTransfer: "UMSTEIGEN",
       transitFree: "GRATIS",
@@ -224,8 +254,20 @@
       ridePaused: "⏸ PAUSIERT — STATIONEN IN RUHE LESEN ([P] WEITER)",
       rideControls: "[P] PAUSE   •   [LEERTASTE / ENTER] DIREKT ZUM ZIEL",
       statsTitle: "HELDENDOSSIER: WERTE, FÄHIGKEITEN & KAMPAGNE",
-      statsResume: "[TAB / ESC] WEITER   •   [V] HELD WECHSELN   •   [B] MISSION",
-      victoryTitle: "MISSION ERFÜLLT! BOTSCHAFTER GERETTET!"
+      statsResume: "[TAB / ESC] WEITER   •   [B] MISSIONS-BRIEFING",
+      victoryTitle: "MISSION ERFÜLLT! BOTSCHAFTER GERETTET!",
+      altarTitle: "⚱️ ALTAR DER HELDEN — DEIN HELD IST GEFALLEN!",
+      altarSub: "Je höher die Heldenstufe, desto teurer ist die Wiederbelebung in CHF!",
+      altarHeroLine: "{hero}  •  STUFE {lv}",
+      altarCostLine: "WIEDERBELEBUNGSKOSTEN:  CHF {cost}",
+      altarWalletLine: "DEIN GUTHABEN:  CHF {chf}",
+      altarReviveBtn: "[ENTER / LEERTASTE / J]  CHF {cost} ZAHLEN & VOLL WIEDERBELEBEN!",
+      altarBrokeWarn: "⚠️ NICHT GENUG CHF! Du brauchst CHF {cost} (es fehlen CHF {short})!",
+      altarSwisslosBtn: "[L] NOTFALL-SWISSLOS RUBBELN (CHF 10 — BIS CHF 600 GEWINNEN)",
+      altarBailoutBtn: "[B] NOTFALL-RÜCKTRANSPORT ZUR BAHNHOFSTRASSE (KOSTET ALLE CHF & 50% EP)",
+      altarRestartBtn: "[R] NEUE KAMPAGNE STARTEN",
+      altarRevivedMsg: "⚱️ AM ALTAR WIEDERBELEBT (-CHF {cost})!",
+      altarBailoutMsg: "🏥 NOTFALL-RETTUNG ZUR BAHNHOFSTRASSE!"
     }
   };
 
@@ -657,7 +699,7 @@
         `<div class="ctrl-group"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> ${t("ctrlSkills")}</div>` +
         `<div class="ctrl-group"><kbd>U</kbd> ${t("ctrlItem")}</div>` +
         `<div class="ctrl-group"><kbd>E</kbd> ${t("ctrlInteract")}</div>` +
-        `<div class="ctrl-group"><kbd>V</kbd>/<kbd>B</kbd>/<kbd>T</kbd> ${t("ctrlMenus")}</div>`;
+        `<div class="ctrl-group"><kbd>B</kbd>/<kbd>T</kbd> ${t("ctrlMenus")}</div>`;
     }
   }
 
@@ -849,6 +891,140 @@
     });
   }
 
+  // --- WARCRAFT III ALTAR OF HEROES LEVEL-SCALED RESURRECTION ---
+  function computeAltarReviveCost(level) {
+    const lv = Math.max(1, level || 1);
+    const raw = 50 + (lv - 1) * 65 + Math.pow(lv - 1, 2) * 18;
+    return Math.round(raw / 5) * 5;
+  }
+
+  function drawAltarReviveScreen(ctx, player, altarState, time) {
+    const W = 1280;
+    const H = 720;
+    const { drawRoundedBox, drawCrispText, drawFighter, FONT_MONO } = window.ZCR;
+    const cost = computeAltarReviveCost(player.level);
+    const canAfford = player.chf >= cost;
+    const heroName = player.heroNameObj ? locText(player.heroNameObj) : player.name;
+
+    ctx.fillStyle = "rgba(5, 8, 16, 0.92)";
+    ctx.fillRect(0, 0, W, H);
+
+    drawRoundedBox(ctx, 150, 58, W - 300, H - 116, 18, "#0f172a", "#facc15", 3.5);
+    drawRoundedBox(ctx, 154, 62, W - 308, 78, 14, "#7f1d1d");
+
+    drawCrispText(ctx, t("altarTitle"), W / 2, 98, { size: 25, align: "center", color: "#fde047" });
+    drawCrispText(ctx, t("altarSub"), W / 2, 126, { size: 14, align: "center", color: "#fecaca", outline: null });
+
+    // Golden Altar Pedestal + Fallen / Ghostly Hero Preview
+    const glow = 0.25 + Math.abs(Math.sin(time * 0.004)) * 0.22;
+    ctx.fillStyle = `rgba(250, 204, 21, ${glow})`;
+    ctx.beginPath();
+    ctx.ellipse(640, 276, 86, 22, 0, 0, Math.PI * 2);
+    ctx.fill();
+    drawRoundedBox(ctx, 560, 268, 160, 22, 6, "#475569", "#fde047", 2);
+
+    ctx.save();
+    ctx.globalAlpha = 0.72;
+    drawFighter(
+      ctx,
+      {
+        x: 640,
+        z: 270,
+        y: 0,
+        facing: 1,
+        state: "idle",
+        isPlayer: true,
+        heroStyle: player.heroStyle,
+        shirt: player.shirt,
+        pants: player.pants,
+        skin: player.skin,
+        hair: player.hair,
+        accent: player.accent,
+        scale: 1.25
+      },
+      0,
+      time
+    );
+    ctx.restore();
+
+    drawCrispText(ctx, t("altarHeroLine", { hero: heroName, lv: player.level }), 640, 322, {
+      size: 21,
+      align: "center",
+      color: "#38bdf8"
+    });
+
+    // Level-Scaled Fee Table Preview
+    drawCrispText(
+      ctx,
+      "Lv.1: CHF 50  •  Lv.2: CHF 135  •  Lv.3: CHF 250  •  Lv.4: CHF 405  •  Lv.5: CHF 600  •  Lv.6: CHF 825+",
+      640,
+      350,
+      { size: 12.5, align: "center", family: FONT_MONO, color: "#94a3b8", outline: null }
+    );
+
+    // Cost vs Wallet Box
+    drawRoundedBox(ctx, 250, 368, W - 500, 88, 12, "#162033", canAfford ? "#4ade80" : "#ef4444", 2.5);
+    drawCrispText(ctx, t("altarCostLine", { cost }), 640, 404, {
+      size: 23,
+      align: "center",
+      family: FONT_MONO,
+      color: "#fde047"
+    });
+    drawCrispText(ctx, t("altarWalletLine", { chf: player.chf }), 640, 438, {
+      size: 19,
+      align: "center",
+      family: FONT_MONO,
+      color: canAfford ? "#4ade80" : "#f87171"
+    });
+
+    if (altarState && altarState.message) {
+      drawCrispText(ctx, altarState.message, 640, 478, {
+        size: 15.5,
+        align: "center",
+        color: "#fde047",
+        outline: null
+      });
+    }
+
+    if (canAfford) {
+      drawRoundedBox(ctx, 230, 496, W - 460, 58, 12, "#16a34a", "#ffffff", 2.5);
+      drawCrispText(ctx, t("altarReviveBtn", { cost }), 640, 532, {
+        size: 19,
+        align: "center",
+        color: "#ffffff"
+      });
+    } else {
+      drawCrispText(ctx, t("altarBrokeWarn", { cost, short: cost - player.chf }), 640, 504, {
+        size: 16.5,
+        align: "center",
+        color: "#fca5a5"
+      });
+      if (player.chf >= 10) {
+        drawRoundedBox(ctx, 230, 518, W - 460, 40, 9, "#15803d", "#fde047", 2);
+        drawCrispText(ctx, t("altarSwisslosBtn"), 640, 544, {
+          size: 14.5,
+          align: "center",
+          color: "#fde047",
+          outline: null
+        });
+      }
+      drawRoundedBox(ctx, 230, 566, W - 460, 42, 9, "#1e3a8a", "#93c5fd", 2);
+      drawCrispText(ctx, t("altarBailoutBtn"), 640, 593, {
+        size: 14,
+        align: "center",
+        color: "#ffffff",
+        outline: null
+      });
+    }
+
+    drawCrispText(ctx, t("altarRestartBtn"), 640, 642, {
+      size: 14.5,
+      align: "center",
+      color: "#cbd5e1",
+      outline: null
+    });
+  }
+
   window.ZCR = window.ZCR || {};
   Object.assign(window.ZCR, {
     I18N,
@@ -861,6 +1037,8 @@
     locText,
     getHeroById,
     syncDOMLanguage,
-    drawHeroSelectScreen
+    drawHeroSelectScreen,
+    computeAltarReviveCost,
+    drawAltarReviveScreen
   });
 })();
