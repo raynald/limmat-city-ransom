@@ -360,29 +360,59 @@
   function drawFighter(ctx, f, camX, time, playerLevel = 1) {
     if (f.blinkHide) return;
 
-    const isDemon = Boolean(f.isPlayer && f.demonTimer > 0);
-    const unit = 2.45 * (f.scale || 1) * (isDemon ? 1.28 : 1);
+    const ultActive = Boolean(f.isPlayer && (f.ultTimer > 0 || f.demonTimer > 0));
+    const isDemon = Boolean(f.isPlayer && (f.demonTimer > 0 || (f.ultTimer > 0 && f.ultKind === "ult_metamorphosis")));
+    const isAvatar = Boolean(f.isPlayer && f.ultTimer > 0 && f.ultKind === "ult_avatar");
+    const isBladestorm = Boolean(f.isPlayer && f.ultTimer > 0 && f.ultKind === "ult_bladestorm");
+    const isVengeance = Boolean(f.isPlayer && f.ultTimer > 0 && f.ultKind === "ult_vengeance");
+    const hs = f.heroStyle || "";
+
+    const sizeMult = isAvatar ? 1.38 : isDemon || isVengeance ? 1.28 : hs === "tauren" || hs === "cryptlord" ? 1.14 : 1;
+    const unit = 2.45 * (f.scale || 1) * sizeMult;
     const sx = f.x - camX;
     const groundY = f.z;
     const sy = f.z - f.y;
 
-    // Demon Hunter Metamorphosis Fel-Flame Ground Aura!
-    if (isDemon) {
+    // WC3 Shadow Hunter HEX: Enemy temporarily turned into a green hopping Frog!
+    if (!f.isPlayer && f.hexTimer > 0 && f.hp > 0) {
+      const hop = Math.abs(Math.sin(time * 0.015)) * 8;
+      ctx.fillStyle = "rgba(0,0,0,0.28)";
+      ctx.beginPath();
+      ctx.ellipse(sx, groundY - 2, 16, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      drawRoundedBox(ctx, sx - 15, sy - 22 - hop, 30, 20, 9, "#22c55e", "#090d16", 2);
+      drawRoundedBox(ctx, sx - 10, sy - 28 - hop, 8, 8, 4, "#fef08a", "#090d16", 1.5);
+      drawRoundedBox(ctx, sx + 2, sy - 28 - hop, 8, 8, 4, "#fef08a", "#090d16", 1.5);
+      drawRect(ctx, sx - 7, sy - 25 - hop, 3, 3, "#090d16");
+      drawRect(ctx, sx + 5, sy - 25 - hop, 3, 3, "#090d16");
+      drawEnemyHeader(ctx, f, sx, sy - 42, playerLevel);
+      return;
+    }
+
+    // Hero Ultimate & Invulnerability Ground Aura!
+    if (ultActive || f.invulnShieldTimer > 0) {
       const pulse = Math.sin(time * 0.014) * 6;
-      ctx.fillStyle = "rgba(147, 51, 234, 0.36)";
+      const auraCol = isDemon
+        ? "rgba(147, 51, 234, 0.36)"
+        : isAvatar
+        ? "rgba(148, 163, 184, 0.42)"
+        : f.invulnShieldTimer > 0
+        ? "rgba(250, 204, 21, 0.38)"
+        : "rgba(56, 189, 248, 0.32)";
+      ctx.fillStyle = auraCol;
       ctx.beginPath();
       ctx.ellipse(sx, groundY - 2, 44 + pulse, 13, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = "#4ade80";
+      ctx.strokeStyle = f.invulnShieldTimer > 0 ? "#fde047" : f.accent || "#4ade80";
       ctx.lineWidth = 2.5;
       ctx.stroke();
     }
 
-    // Evasion Shadow-Step Afterimage!
-    if (f.evasionBuffTimer > 0) {
+    // Evasion / Wind Walk Afterimage!
+    if (f.evasionBuffTimer > 0 || f.windWalkTimer > 0) {
       ctx.save();
-      ctx.globalAlpha = 0.35;
-      drawRoundedBox(ctx, sx - f.facing * 26 - 14, sy - 76, 28, 70, 8, "#38bdf8", "#e0f2fe", 1.5);
+      ctx.globalAlpha = f.windWalkTimer > 0 ? 0.45 : 0.35;
+      drawRoundedBox(ctx, sx - f.facing * 26 - 14, sy - 76, 28, 70, 8, f.accent || "#38bdf8", "#e0f2fe", 1.5);
       ctx.restore();
     }
 
@@ -537,36 +567,72 @@
       drawRect(ctx, 1 + legOffset, -3, 6.5, 3, "#111827");
     }
 
-    // TORSO (Normal or WC3 Lv.6 Demon Hunter Metamorphosis!)
+    // TORSO & HERO BACKGEAR (All 16 Warcraft III Heroes + Ultimates!)
     const bodyY = -24 - bob;
-    if (isDemon) {
-      // Sweeping Bat-like Demon Wings!
-      const flap = Math.sin(time * 0.016) * 4;
-      ctx.fillStyle = "#3b0764";
-      ctx.strokeStyle = "#4ade80";
+    if (isDemon || isVengeance || hs === "dreadlord") {
+      // Sweeping Demon / Nathrezim / Vengeance Wings!
+      const flap = Math.sin(time * 0.016) * (isDemon || isVengeance ? 4 : 2);
+      ctx.fillStyle = isVengeance ? "#090d16" : isDemon ? "#3b0764" : "#4c0519";
+      ctx.strokeStyle = isVengeance ? "#a855f7" : isDemon ? "#4ade80" : "#f43f5e";
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(-2, bodyY + 3);
-      ctx.lineTo(-24, bodyY - 16 + flap);
-      ctx.lineTo(-19, bodyY + 2);
-      ctx.lineTo(-26, bodyY + 11 + flap * 0.5);
+      ctx.lineTo(-22, bodyY - 15 + flap);
+      ctx.lineTo(-18, bodyY + 2);
+      ctx.lineTo(-24, bodyY + 10 + flap * 0.5);
       ctx.lineTo(-4, bodyY + 10);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+    } else if (hs === "blademaster") {
+      // Blademaster Burning Blade Clan Sashimono Back-Banner!
+      drawRect(ctx, -9, bodyY - 22, 1.8, 28, "#78350f");
+      drawRoundedBox(ctx, -17, bodyY - 21, 8.5, 16, 1, "#dc2626", "#fde047", 0.8);
+    } else if (hs === "tauren") {
+      // Tauren Chieftain Twin Ancestral Totems on Back!
+      drawRoundedBox(ctx, -12, bodyY - 14, 5, 22, 1, "#92400e", "#fde047", 0.8);
+    } else if (hs === "warden") {
+      // Warden Maiev Crescent Chakram Mantle!
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(-3, bodyY - 2, 13, Math.PI * 0.55, Math.PI * 1.45);
+      ctx.stroke();
+    } else if (hs === "archmage" || hs === "bloodmage" || hs === "lich" || hs === "dk") {
+      // Flowing Hero Cape!
+      const capeCol = hs === "bloodmage" ? "#dc2626" : hs === "archmage" ? "#1d4ed8" : hs === "lich" ? "#0284c7" : "#312e81";
+      drawRoundedBox(ctx, -11, bodyY + 1, 7, 15, 1.5, capeCol, "#090d16", 0.8);
     }
 
-    drawRoundedBox(ctx, -7.5, bodyY, 15, 13.5, 1.5, isDemon ? "#1e1b4b" : f.shirt, isDemon ? "#4ade80" : "#090d16", 1);
+    const torsoFill = isAvatar ? "#94a3b8" : isVengeance ? "#090d16" : isDemon ? "#1e1b4b" : f.shirt;
+    const torsoBorder = isAvatar ? "#38bdf8" : isDemon ? "#4ade80" : isVengeance ? "#a855f7" : "#090d16";
+    drawRoundedBox(ctx, -7.5, bodyY, 15, 13.5, 1.5, torsoFill, torsoBorder, 1);
 
-    if (isDemon) {
-      // Glowing Fel-Green Demon Runes on Chest
-      drawRect(ctx, -4, bodyY + 2, 8, 2.5, "#4ade80");
+    if (isDemon || isVengeance) {
+      drawRect(ctx, -4, bodyY + 2, 8, 2.5, isVengeance ? "#a855f7" : "#4ade80");
       drawRect(ctx, -1.5, bodyY + 2, 3, 9, "#a855f7");
+    } else if (isAvatar) {
+      drawRect(ctx, -4, bodyY + 2, 8, 9, "#cbd5e1");
+      drawRect(ctx, -1.5, bodyY + 3, 3, 7, "#38bdf8");
     } else if (f.isPlayer) {
-      drawRect(ctx, -4.5, bodyY + 0.5, 9, 12.5, "#f8fafc");
-      drawRect(ctx, -7, bodyY + 0.5, 3, 12.5, "#dc2626");
-      drawRect(ctx, 4, bodyY + 0.5, 3, 12.5, "#dc2626");
-      drawRect(ctx, -7, bodyY + 11, 14, 2, "#78350f");
+      if (hs === "paladin" || hs === "mk" || hs === "dk") {
+        // Plate Pauldrons & Chest Emblem
+        drawRoundedBox(ctx, -9.5, bodyY - 1, 5, 5, 1.2, f.accent || "#facc15", "#090d16", 0.8);
+        drawRoundedBox(ctx, 4.5, bodyY - 1, 5, 5, 1.2, f.accent || "#facc15", "#090d16", 0.8);
+        drawRect(ctx, -1.5, bodyY + 2, 3, 9, f.accent || "#fde047");
+      } else if (hs === "demonhunter" || hs === "blademaster") {
+        // Muscular bare/tattooed chest + sash!
+        drawRoundedBox(ctx, -6.5, bodyY + 0.5, 13, 9, 1, f.skin);
+        if (hs === "demonhunter") drawRect(ctx, -4, bodyY + 2, 8, 2, "#4ade80");
+        drawRect(ctx, -7, bodyY + 9.5, 14, 3.5, hs === "blademaster" ? "#dc2626" : "#3b0764");
+      } else if (hs === "cryptlord") {
+        // Spiked Nerubian Carapace!
+        drawRoundedBox(ctx, -8.5, bodyY - 1, 17, 13, 3, "#4c1d95", "#a855f7", 1);
+        drawRect(ctx, -5, bodyY + 3, 10, 3, "#facc15");
+      } else {
+        drawRect(ctx, -4.5, bodyY + 0.5, 9, 12.5, f.accent || "#f8fafc");
+        drawRect(ctx, -7, bodyY + 11, 14, 2, "#78350f");
+      }
     } else if (f.style === "tie") {
       drawRect(ctx, -2, bodyY + 0.5, 4, 10, "#f8fafc");
       drawRect(ctx, -1, bodyY + 1, 2, 9, "#ef4444");
@@ -575,29 +641,79 @@
       drawRect(ctx, -2, bodyY + 3, 4, 9, "#fef08a");
     }
 
-    // HEAD
+    // HEAD & ICONIC WC3 HELMS / HORNS / ANTLERS / CROWNS
     const headY = bodyY - 15;
-    drawRoundedBox(ctx, -7.5, headY, 15.5, 14.5, 2, isDemon ? "#311042" : f.skin, isDemon ? "#a855f7" : "#090d16", 1);
+    const headFill = isAvatar ? "#cbd5e1" : isVengeance ? "#1e1b4b" : isDemon ? "#311042" : f.skin;
+    drawRoundedBox(ctx, -7.5, headY, 15.5, 14.5, 2, headFill, isDemon ? "#a855f7" : "#090d16", 1);
 
-    if (isDemon) {
-      // Curved Obsidian Demon Horns + Glowing Fel-Green Blindfold Eyes!
+    if (isDemon || hs === "dreadlord") {
       ctx.fillStyle = "#090d16";
       ctx.beginPath();
       ctx.moveTo(-5, headY);
-      ctx.lineTo(-13, headY - 11);
+      ctx.lineTo(-13, headY - 10);
       ctx.lineTo(-1, headY - 2);
       ctx.fill();
       ctx.beginPath();
       ctx.moveTo(4, headY);
-      ctx.lineTo(12, headY - 11);
+      ctx.lineTo(12, headY - 10);
       ctx.lineTo(8, headY - 1);
       ctx.fill();
-      drawRect(ctx, -1, headY + 4, 9, 3.2, "#4ade80");
+      drawRect(ctx, -1, headY + 4, 9, 3.2, isDemon ? "#4ade80" : "#ef4444");
     } else if (f.isPlayer) {
-      drawRoundedBox(ctx, -8.5, headY - 3.5, 17, 6.5, 1.5, "#291d18", "#090d16", 0.8);
-      drawRect(ctx, -6, headY - 5, 11, 2.5, "#291d18");
-      drawRect(ctx, -8, headY + 2, 3, 5, "#291d18");
-      drawRect(ctx, -7, headY + 2, 15, 2.2, "#dc2626");
+      if (hs === "demonhunter") {
+        // Long Flowing Night Elf Hair + Black Blindfold + Fel Glow!
+        drawRoundedBox(ctx, -8.5, headY - 4, 17, 6, 1.5, f.hair || "#1e1b4b", "#090d16", 0.8);
+        drawRect(ctx, -7.5, headY + 3.2, 15.5, 3.8, "#090d16");
+        drawRect(ctx, 0.5, headY + 4, 6.5, 2, "#4ade80");
+      } else if (hs === "mk" || isAvatar) {
+        // Mountain King Horned Dwarven Helm & Beard!
+        drawRoundedBox(ctx, -8, headY - 4, 16, 6.5, 1.5, "#64748b", "#090d16", 0.8);
+        drawRect(ctx, -12, headY - 7, 5, 4, "#e2e8f0");
+        drawRect(ctx, 7, headY - 7, 5, 4, "#e2e8f0");
+        drawRoundedBox(ctx, -2, headY + 9, 10, 7, 1.5, isAvatar ? "#94a3b8" : f.hair || "#b45309");
+      } else if (hs === "tauren") {
+        // Tauren Bull Horns!
+        drawRect(ctx, -13, headY - 5, 6, 3.5, "#fef3c7");
+        drawRect(ctx, 7, headY - 5, 6, 3.5, "#fef3c7");
+        drawRoundedBox(ctx, -8, headY - 3, 16, 5, 1, f.hair || "#451a03");
+      } else if (hs === "keeper") {
+        // Keeper of the Grove Stag Antlers!
+        ctx.strokeStyle = "#92400e";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-4, headY);
+        ctx.lineTo(-10, headY - 10);
+        ctx.moveTo(4, headY);
+        ctx.lineTo(10, headY - 10);
+        ctx.stroke();
+        drawRoundedBox(ctx, -8, headY - 3, 16, 5, 1, "#15803d");
+      } else if (hs === "lich") {
+        // Lich Tall Frost Crown & Glowing Cyan Eyes!
+        drawRoundedBox(ctx, -6, headY - 9, 12, 9, 1, "#facc15", "#090d16", 0.8);
+        drawRect(ctx, 0, headY + 4, 7, 2.8, "#38bdf8");
+      } else if (hs === "bloodmage") {
+        // Three Orbiting Verdant Fel Spheres!
+        drawRoundedBox(ctx, -8, headY - 3.5, 16, 5.5, 1.5, f.hair || "#fde047", "#090d16", 0.8);
+        for (let s = 0; s < 3; s++) {
+          const ang = time * 0.005 + s * 2.09;
+          drawRoundedBox(ctx, Math.cos(ang) * 13 - 2, headY - 7 + Math.sin(ang) * 4, 4, 4, 2, "#22c55e");
+        }
+      } else if (hs === "warden") {
+        // Warden Emerald Hooded Helm!
+        drawRoundedBox(ctx, -8.5, headY - 4.5, 17, 10, 2, "#065f46", "#fde047", 0.9);
+        drawRect(ctx, 1, headY + 4, 6, 2.5, "#fef08a");
+      } else if (hs === "cryptlord") {
+        // Crypt Lord Curved Beetle Horn!
+        drawRoundedBox(ctx, -8, headY - 3, 16, 6, 2, "#3b0764", "#a855f7", 0.9);
+        drawRect(ctx, 5, headY - 9, 4, 8, "#facc15");
+      } else if (hs === "shadowhunter") {
+        // Shadow Hunter Tall Crimson Mohawk & Tusks!
+        drawRoundedBox(ctx, -3, headY - 9, 7, 9, 1, "#ef4444", "#090d16", 0.8);
+        drawRect(ctx, 6, headY + 9, 4, 2, "#ffffff");
+      } else {
+        drawRoundedBox(ctx, -8.5, headY - 3.5, 17, 6.5, 1.5, f.hair || "#291d18", "#090d16", 0.8);
+        drawRect(ctx, -7, headY + 2, 15, 2.2, f.accent || "#dc2626");
+      }
     } else if (f.style === "mohawk") {
       drawRoundedBox(ctx, -3, headY - 6.5, 7, 7.5, 1, f.hair, "#090d16", 0.8);
     } else if (f.style === "cap" || f.style === "skier") {
@@ -615,15 +731,45 @@
     } else if (f.state === "hurt") {
       drawRect(ctx, 0, headY + 4, 3, 3, "#ffffff");
       drawRect(ctx, 5, headY + 4, 3, 3, "#ffffff");
-    } else if (f.style !== "boss") {
-      drawRect(ctx, 1, headY + 5, 2, 3, "#111827");
-      drawRect(ctx, 5, headY + 5, 2, 3, "#111827");
+    } else if (f.style !== "boss" && hs !== "demonhunter" && hs !== "lich" && hs !== "warden" && !isDemon) {
+      const eyeCol = hs === "dk" || hs === "potm" ? "#38bdf8" : "#111827";
+      drawRect(ctx, 1, headY + 5, 2, 3, eyeCol);
+      drawRect(ctx, 5, headY + 5, 2, 3, eyeCol);
     }
     drawRect(ctx, 2, headY + 10.2, 4, f.state === "punch" || f.state === "kick" ? 2.4 : 1.2, "#7f1d1d");
 
-    // ARMS & WEAPONS
+    // ARMS & HERO SIGNATURE WEAPONS
+    const drawHeroArmWeapon = (wx, wy) => {
+      if (!f.isPlayer || f.weapon) return;
+      if (hs === "demonhunter") {
+        // Twin Emerald Warglaive of Azzinoth!
+        drawRoundedBox(ctx, wx - 2, wy - 7, 12, 3.5, 1.5, "#22c55e", "#090d16", 0.7);
+      } else if (hs === "blademaster") {
+        // Long Samurai Katana!
+        drawRect(ctx, wx, wy - 9, 14, 2.4, "#e2e8f0");
+      } else if (hs === "paladin" || hs === "mk") {
+        // Warhammer!
+        drawRect(ctx, wx, wy - 6, 8, 2, "#78350f");
+        drawRoundedBox(ctx, wx + 6, wy - 10, 5, 9, 1, "#facc15", "#090d16", 0.7);
+      } else if (hs === "dk") {
+        // Frostmourne Runeblade!
+        drawRect(ctx, wx, wy - 9, 13, 2.8, "#38bdf8");
+      } else if (hs === "archmage" || hs === "farseer" || hs === "keeper") {
+        // Glowing Mage/Shaman Staff!
+        drawRect(ctx, wx + 2, wy - 12, 2.2, 16, "#92400e");
+        drawRoundedBox(ctx, wx + 1, wy - 15, 4.5, 4.5, 2, f.accent || "#38bdf8");
+      } else if (hs === "potm") {
+        // Starlight Bow!
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(wx + 2, wy - 2, 8, -1.1, 1.1);
+        ctx.stroke();
+      }
+    };
+
     if (f.state === "punch") {
-      drawRoundedBox(ctx, 3, bodyY + 2, 12.5, 5.5, 1, f.isPlayer ? "#dc2626" : f.shirt, "#090d16", 1);
+      drawRoundedBox(ctx, 3, bodyY + 2, 12.5, 5.5, 1, f.shirt, "#090d16", 1);
       drawRoundedBox(ctx, 14.5, bodyY + 1, 6.5, 6.5, 1.5, f.skin, "#090d16", 1);
       if (f.stoneHandsFx) {
         drawRoundedBox(ctx, 16, bodyY - 5, 6, 5, 1, "#fde047", "#090d16", 0.8);
@@ -634,37 +780,63 @@
         ctx.scale(1 / 2.45, 1 / 2.45);
         drawWeaponSprite(ctx, f.weapon, 54, (bodyY + 3) * 2.45, 0.7);
         ctx.restore();
+      } else {
+        drawHeroArmWeapon(17, bodyY + 4);
       }
     } else {
       const armSwing = -walkCycle * 3;
-      drawRoundedBox(ctx, -3 + armSwing, bodyY + 2, 5.5, 8.5, 1, f.isPlayer ? "#dc2626" : f.shirt, "#090d16", 1);
+      drawRoundedBox(ctx, -3 + armSwing, bodyY + 2, 5.5, 8.5, 1, f.shirt, "#090d16", 1);
       drawRoundedBox(ctx, -3 + armSwing, bodyY + 9, 5.5, 4.2, 1, f.skin, "#090d16", 1);
       if (f.isAirportCriminal) {
-        // Stolen Gold Briefcase in Airport Criminal's hand!
         drawRoundedBox(ctx, 3, bodyY + 10, 9, 7, 1.5, "#facc15", "#090d16", 1);
       } else if (f.weapon) {
         ctx.save();
         ctx.scale(1 / 2.45, 1 / 2.45);
         drawWeaponSprite(ctx, f.weapon, 18, (bodyY + 9) * 2.45, -0.35);
         ctx.restore();
+      } else {
+        drawHeroArmWeapon(2 + armSwing, bodyY + 10);
       }
     }
 
     ctx.restore();
 
-    // WC3 Entangling Roots (缠绕) Coiled Around Enemy Legs!
+    // Blademaster Lv.6 BLADESTORM Spinning Cyclone!
+    if (isBladestorm) {
+      ctx.save();
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 4;
+      for (let b = 0; b < 3; b++) {
+        ctx.beginPath();
+        ctx.ellipse(sx, sy - 22 - b * 18, 54 - b * 6, 12, (time * 0.02) % Math.PI, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // WC3 Entangling Roots / Stun / Sleep Visuals on Enemies!
     if (f.rootTimer > 0 && f.hp > 0) {
       ctx.save();
       ctx.strokeStyle = "#16a34a";
       ctx.lineWidth = 4.5;
       for (let r = 0; r < 3; r++) {
         ctx.beginPath();
-        ctx.ellipse(sx, sy - 8 - r * 11, 24 - r * 2, 7, (r % 2 === 0 ? 0.18 : -0.18), 0, Math.PI * 2);
+        ctx.ellipse(sx, sy - 8 - r * 11, 24 - r * 2, 7, r % 2 === 0 ? 0.18 : -0.18, 0, Math.PI * 2);
         ctx.stroke();
       }
       drawRoundedBox(ctx, sx - 18, sy - 4, 9, 6, 3, "#4ade80");
       drawRoundedBox(ctx, sx + 10, sy - 16, 9, 6, 3, "#fde047");
       ctx.restore();
+    }
+    if (f.stunTimer > 0 && f.hp > 0) {
+      const spin = time * 0.01;
+      for (let s = 0; s < 3; s++) {
+        const ang = spin + s * 2.09;
+        drawRoundedBox(ctx, sx + Math.cos(ang) * 18 - 4, sy - 96 + Math.sin(ang) * 5, 8, 8, 4, "#fde047", "#090d16", 1);
+      }
+    }
+    if (f.sleepTimer > 0 && f.hp > 0) {
+      drawCrispText(ctx, "Zzz", sx + 18, sy - 96 - Math.sin(time * 0.008) * 6, { size: 15, color: "#c084fc" });
     }
 
     // Draw Enemy Level Badge, HP Bar & MP Bar!
@@ -675,6 +847,7 @@
   }
 
   function drawEnemyHeader(ctx, e, sx, topY, playerLevel) {
+    const t = window.ZCR.t || ((k) => k);
     const lvCol =
       e.level > playerLevel + 1
         ? "#ef4444"
@@ -682,15 +855,24 @@
         ? "#facc15"
         : "#4ade80";
 
-    const rootTag = e.rootTimer > 0 ? " 🌿缠绕" : "";
+    const ccTag =
+      e.hexTimer > 0
+        ? ` 🐸${t("hudHexed")}`
+        : e.stunTimer > 0
+        ? ` ★${t("hudStunned")}`
+        : e.sleepTimer > 0
+        ? ` 💤${t("hudSlept")}`
+        : e.rootTimer > 0
+        ? ` 🌿${t("hudRooted")}`
+        : "";
     const label = e.isAirportCriminal
-      ? `🚨 Lv.${e.level} WANTED${rootTag}`
-      : `Lv.${e.level}${rootTag}`;
+      ? `🚨 Lv.${e.level}${ccTag}`
+      : `Lv.${e.level}${ccTag}`;
 
     drawCrispText(ctx, label, sx, topY - 8, {
       size: 13,
       align: "center",
-      color: e.rootTimer > 0 ? "#4ade80" : lvCol,
+      color: ccTag ? "#fde047" : lvCol,
       outlineWidth: 3
     });
 
@@ -1687,7 +1869,20 @@
 
     drawFighter(
       ctx,
-      { x: 660, z: 332, y: 0, facing: -1, state: "idle", isPlayer: true, shirt: "#dc2626", pants: "#1d4ed8", skin: "#f4c29f", hair: "#291d18" },
+      {
+        x: 660,
+        z: 332,
+        y: 0,
+        facing: -1,
+        state: "idle",
+        isPlayer: true,
+        heroStyle: player.heroStyle,
+        shirt: player.shirt || "#dc2626",
+        pants: player.pants || "#1d4ed8",
+        skin: player.skin || "#f4c29f",
+        hair: player.hair || "#291d18",
+        accent: player.accent || "#fde047"
+      },
       0,
       time
     );
@@ -1771,7 +1966,8 @@
     drawCrispText(ctx, `${shop.keeperName}:`, 54, 385, { size: 15.5, color: shop.accentColor });
     drawCrispText(ctx, shopState.message, 54, 410, { size: 16.5, weight: "600", color: "#f8fafc" });
 
-    const allChoices = [...shop.items, { id: "_exit", name: "LEAVE (BACK OUTSIDE)", price: 0, isExit: true }];
+    const t = window.ZCR.t || ((k) => k);
+    const allChoices = [...shop.items, { id: "_exit", name: t("shopLeave"), price: 0, isExit: true }];
     const rowStep = allChoices.length >= 6 ? 36 : 42;
     allChoices.forEach((item, idx) => {
       const iy = 448 + idx * rowStep;
@@ -1791,7 +1987,7 @@
       drawCrispText(ctx, (selected ? "►  " : "    ") + item.name, 48, iy, { size: allChoices.length >= 6 ? 16 : 17.5, color: nameCol });
 
       if (!item.isExit) {
-        const priceStr = owned ? "COMPLETED ✓" : `CHF ${item.price}`;
+        const priceStr = owned ? t("shopCompleted") : `CHF ${item.price}`;
         drawCrispText(ctx, priceStr, 780, iy, {
           size: allChoices.length >= 6 ? 16.5 : 18,
           align: "right",
@@ -1803,12 +1999,12 @@
 
     // Right Column Stats (HP, MP & Hero Skills!)
     drawRoundedBox(ctx, 816, 434, 426, 206, 10, "#1e293b", "#334155", 2);
-    drawCrispText(ctx, `HERO LEVEL: LV.${player.level}  (XP ${player.xp}/${player.xpNext})`, 838, 460, {
+    drawCrispText(ctx, t("shopHeroLv", { lv: player.level, xp: player.xp, next: player.xpNext }), 838, 460, {
       size: 16.5,
       color: "#fde047",
       family: FONT_MONO
     });
-    drawCrispText(ctx, `❤️ HP: ${player.hp}/${player.maxHp}   💙 MP: ${player.mp || 0}/${player.maxMp || 65}`, 838, 488, {
+    drawCrispText(ctx, `❤️ ${t("hudHp")}: ${player.hp}/${player.maxHp}   💙 ${t("hudMp")}: ${player.mp || 0}/${player.maxMp || 65}`, 838, 488, {
       size: 16,
       color: "#38bdf8",
       family: FONT_MONO
@@ -1825,18 +2021,18 @@
     if (player.swimGear) eq.push("SWIM");
     if (player.skiGear) eq.push("SKIS");
     if (player.paraglideGear) eq.push("PARAGLIDER");
-    drawCrispText(ctx, `GEAR: ${eq.length ? eq.join(" • ") : "NONE"}`, 838, 554, {
+    drawCrispText(ctx, `${t("shopGear")}: ${eq.length ? eq.join(" • ") : t("shopGearNone")}`, 838, 554, {
       size: 15.5,
       color: "#38bdf8"
     });
-    drawCrispText(ctx, `POCKET: ${player.bag ? player.bag.name : "EMPTY"}`, 838, 584, {
+    drawCrispText(ctx, `${t("shopPocket")}: ${player.bag ? player.bag.name : t("shopPocketEmpty")}`, 838, 584, {
       size: 15,
       color: "#cbd5e1"
     });
 
     const curr = allChoices[shopState.cursor];
     drawRoundedBox(ctx, 36, 650, W - 72, 42, 8, "#090d16", "#334155", 1.5);
-    const descText = curr.isExit ? "Return outside.   [J / Enter] Confirm   •   [K / Esc] Leave" : curr.desc;
+    const descText = curr.isExit ? t("shopExitDesc") : curr.desc;
     drawCrispText(ctx, descText, 54, 677, { size: 16, weight: "600", color: "#93c5fd" });
   }
 

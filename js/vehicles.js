@@ -629,8 +629,9 @@
     rbox(ctx, 36, 18, W - 72, H - 36, 16, "#0f172a", "#dc2626", 3);
 
     const currZone = ZONES[currentZoneId];
+    const t = window.ZCR.t || ((k) => k);
     rbox(ctx, 39, 21, W - 78, 58, 14, "#dc2626");
-    text(ctx, `✈ SBB, TGV, UNITED FLIGHTS & TAXI  •  FROM: ${currZone.shortName}`, 66, 58, {
+    text(ctx, t("transitHeader", { from: currZone.shortName }), 66, 58, {
       size: 21,
       color: "#ffffff",
       outline: null
@@ -751,7 +752,7 @@
         : zRoute.validModes.map((m) => TRANSIT_MODES[m].short).join(" / ");
       text(ctx, modeSummary, 1052, ry + (compact ? 20 : 24), { size: 11.5, align: "right", color: "#7dd3fc", outline: null });
 
-      const priceStr = isHere ? "HERE" : !canGo ? "HUB TRANSFER" : fare === 0 ? "GA FREE" : `CHF ${fare}`;
+      const priceStr = isHere ? t("transitHere") : !canGo ? t("transitTransfer") : fare === 0 ? t("transitFree") : `CHF ${fare}`;
       text(ctx, priceStr, 1206, ry + Math.round(rowH * 0.62), {
         size: compact ? 15 : 16.5,
         align: "right",
@@ -763,9 +764,9 @@
     // MODE SELECTOR BAR AT BOTTOM RIGHT
     rbox(ctx, 322, 566, 900, 64, 10, "#090d16", "#475569", 2);
     if (targetZone.id === currentZoneId) {
-      text(ctx, "You are currently here! Pick another destination.", 772, 604, { size: 16, align: "center", color: "#94a3b8", outline: null });
+      text(ctx, t("transitHere"), 772, 604, { size: 16, align: "center", color: "#94a3b8", outline: null });
     } else if (validModes.length === 0) {
-      text(ctx, rInfo.blockedReason || "Transfer at hub first!", 772, 604, { size: 14.5, align: "center", color: "#fca5a5", outline: null });
+      text(ctx, rInfo.blockedReason || t("transitTransfer"), 772, 604, { size: 14.5, align: "center", color: "#fca5a5", outline: null });
     } else {
       const slotW = Math.min(215, Math.floor(868 / validModes.length) - 8);
       validModes.forEach((mKey, mIdx) => {
@@ -775,7 +776,7 @@
         const mFare = computeSwissFare(currentZoneId, targetZone.id, mKey, player);
 
         rbox(ctx, mx, 574, slotW, 48, 8, isSel ? m.badgeColor : "#1e293b", isSel ? "#fde047" : "#64748b", isSel ? 3 : 1.5);
-        text(ctx, `${m.short}: ${mFare === 0 ? "FREE" : "CHF " + mFare}`, mx + slotW / 2, 604, {
+        text(ctx, `${m.short}: ${mFare === 0 ? t("transitFree") : "CHF " + mFare}`, mx + slotW / 2, 604, {
           size: 14.5,
           align: "center",
           color: "#ffffff"
@@ -784,7 +785,7 @@
     }
 
     let routePreview =
-      "[◄/►] Region  •  [▲/▼] Station  •  [Q / Click] Switch Line  •  [ENTER / J] DEPART!";
+      "[◄/►] • [▲/▼] • [Q / Click] • [ENTER / J]";
     if (activeMode && targetZone.id !== currentZoneId && window.ZCR.getLineRouteDetails) {
       const ld = window.ZCR.getLineRouteDetails(currentZoneId, targetZone.id, activeMode);
       routePreview = `${ld.lineBadge}:  ${ld.stops.join("  →  ")}`;
@@ -793,7 +794,7 @@
     text(ctx, msg, 518, 668, { size: 13.5, align: "center", color: transitState.message ? "#fde047" : "#7dd3fc", outline: null });
 
     rbox(ctx, 1006, 644, 216, 38, 8, "#334155", "#94a3b8", 1.5);
-    text(ctx, "CLOSE [ESC / K]", 1114, 669, { size: 15, align: "center", color: "#fca5a5", outline: null });
+    text(ctx, t("transitClose"), 1114, 669, { size: 15, align: "center", color: "#fca5a5", outline: null });
   }
 
   // --- ANIMATED RIDE CUTSCENES WITH LIVE INTERMEDIATE STATIONS (PERLSCHNUR + PASSING PLATFORM SIGNS!) ---
@@ -952,6 +953,7 @@
     }
 
     // TOP HEADER: REAL-LIFE ZVV / SBB DIGITAL PASSENGER DISPLAY!
+    const t = window.ZCR.t || ((k) => k);
     rbox(ctx, 110, 18, W - 220, 118, 14, "rgba(9, 13, 22, 0.95)", ride.badgeColor || modeObj.badgeColor, 3.5);
     text(ctx, `${ride.lineBadge || modeObj.name}   •   ${ride.receiptText}`, 640, 52, {
       size: 20,
@@ -959,13 +961,12 @@
       color: "#fde047"
     });
 
-    const stopCounter = `STOP ${activeStopIdx + 1} / ${stops.length}`;
     const mainStopBanner =
       activeStopIdx === 0
-        ? `● DEPARTING (${stopCounter}):  ${currentStopName}`
+        ? t("rideDeparting", { idx: activeStopIdx + 1, total: stops.length, stop: currentStopName })
         : activeStopIdx === stops.length - 1
-        ? `★ ARRIVING AT DESTINATION (${stopCounter}):  ${currentStopName}`
-        : `● AT STATION (${stopCounter}):  ${currentStopName}`;
+        ? t("rideArriving", { idx: activeStopIdx + 1, total: stops.length, stop: currentStopName })
+        : t("rideAtStation", { idx: activeStopIdx + 1, total: stops.length, stop: currentStopName });
     text(ctx, mainStopBanner, 640, 89, {
       size: 23,
       align: "center",
@@ -973,10 +974,10 @@
     });
 
     const subBanner = ride.paused
-      ? "⏸ RIDE PAUSED — TAKE YOUR TIME READING THE ROUTE!  (PRESS [P] TO RESUME)"
+      ? t("ridePaused")
       : nextStopName
-      ? `NEXT STOP  ►  ${nextStopName}`
-      : "FINAL STOP — DOORS OPENING SHORTLY";
+      ? t("rideNext", { stop: nextStopName })
+      : t("rideFinal");
     text(ctx, subBanner, 640, 120, {
       size: 16,
       align: "center",
@@ -1031,9 +1032,7 @@
     rbox(ctx, 290, 658, 700, 40, 10, "rgba(15, 23, 42, 0.92)", "#cbd5e1", 1.5);
     text(
       ctx,
-      ride.paused
-        ? "[P] RESUME RIDE   •   [SPACE / ENTER] SKIP TO DESTINATION"
-        : "[P] PAUSE TO READ STATIONS   •   [SPACE / ENTER] SKIP TO DESTINATION",
+      ride.paused ? t("ridePaused") : t("rideControls"),
       640,
       684,
       {

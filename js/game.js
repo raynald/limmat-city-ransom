@@ -11,6 +11,16 @@
     TRANSIT_MODES,
     WEAPON_TYPES,
     HERO_SKILLS,
+    WC3_RACES,
+    WC3_HEROES,
+    getLang,
+    setLang,
+    cycleLang,
+    t,
+    locText,
+    getHeroById,
+    syncDOMLanguage,
+    drawHeroSelectScreen,
     ENEMY_TEMPLATES,
     KO_QUOTES,
     WATER_KO_QUOTES,
@@ -94,6 +104,8 @@
   });
 
   // Header Buttons
+  const btnLang = document.getElementById("btn-lang");
+  const btnHero = document.getElementById("btn-hero");
   const btnMission = document.getElementById("btn-mission");
   const btnTransit = document.getElementById("btn-transit");
   const btnStats = document.getElementById("btn-stats");
@@ -101,15 +113,38 @@
   const btnMute = document.getElementById("btn-mute");
   const screenWrapper = document.getElementById("screen-wrapper");
 
+  syncDOMLanguage();
+
+  if (btnLang) {
+    btnLang.addEventListener("click", () => {
+      cycleLang();
+      audio.sfxCursor();
+    });
+  }
+
+  if (btnHero) {
+    btnHero.addEventListener("click", () => {
+      if (game.mode === "hero_select" && game.heroSelectFromStreet) {
+        game.mode = "street";
+        btnHero.classList.remove("active");
+        audio.sfxCursor();
+      } else if (game.mode === "street" || game.mode === "stats" || game.mode === "dossier") {
+        openHeroSelectMidGame();
+      } else if (game.mode === "title") {
+        openHeroSelectNewGame();
+      }
+    });
+  }
+
   btnCrt.addEventListener("click", () => {
     const active = screenWrapper.classList.toggle("crt");
     btnCrt.classList.toggle("active", active);
-    btnCrt.textContent = active ? "CRT: ON" : "CRT: OFF";
+    btnCrt.textContent = active ? t("btnCrtOn") : t("btnCrtOff");
   });
 
   btnMute.addEventListener("click", () => {
     const muted = audio.toggleMute();
-    btnMute.textContent = muted ? "SOUND: OFF [M]" : "SOUND: ON [M]";
+    btnMute.textContent = muted ? t("btnSoundOff") : t("btnSoundOn");
   });
 
   btnMission.addEventListener("click", () => {
@@ -148,8 +183,45 @@
     const mx = ((e.clientX - rect.left) / rect.width) * VIEW_W;
     const my = ((e.clientY - rect.top) / rect.height) * VIEW_H;
 
+    // Language Switcher Pills on Title & Hero Select Screens (top-right x: 936..1240, y: 18..68)
+    if ((game.mode === "title" || game.mode === "hero_select") && my >= 18 && my <= 68 && mx >= 936 && mx <= 1248) {
+      const langIds = ["en", "zh", "de"];
+      const lIdx = Math.min(2, Math.floor((mx - 936) / 104));
+      setLang(langIds[lIdx]);
+      audio.sfxCursor();
+      return;
+    }
+
     if (game.mode === "title") {
-      startNewGame();
+      openHeroSelectNewGame();
+      return;
+    }
+
+    if (game.mode === "hero_select") {
+      // 4 Race Columns × 4 Hero Cards Grid
+      for (let col = 0; col < WC3_RACES.length; col++) {
+        const cx = 24 + col * 216;
+        if (mx >= cx && mx <= cx + 206) {
+          const raceHeroes = WC3_HEROES.filter((h) => h.race === WC3_RACES[col].id);
+          for (let row = 0; row < raceHeroes.length; row++) {
+            const hy = 130 + row * 116;
+            if (my >= hy && my <= hy + 106) {
+              const gIdx = WC3_HEROES.indexOf(raceHeroes[row]);
+              if (game.heroSelectIndex === gIdx) {
+                confirmHeroSelection();
+              } else {
+                game.heroSelectIndex = gIdx;
+                audio.sfxCursor();
+              }
+              return;
+            }
+          }
+        }
+      }
+      // Bottom Confirm Bar
+      if (my >= 600 && my <= 662) {
+        confirmHeroSelection();
+      }
       return;
     }
 
@@ -171,8 +243,9 @@
     }
 
     if (game.mode === "street") {
+      const activeSkills = (game.player && game.player.heroSkills) || HERO_SKILLS;
       if (my >= 9 && my <= 55) {
-        for (let i = 0; i < HERO_SKILLS.length; i++) {
+        for (let i = 0; i < activeSkills.length; i++) {
           const sx = 520 + i * 114;
           if (mx >= sx && mx <= sx + 108) {
             castHeroSkill(i);
@@ -262,7 +335,9 @@
   let uidCounter = 1;
 
   const game = {
-    mode: "title", // title | dossier | street | shop | transit_menu | transit_ride | elevator_ride | stats | victory
+    mode: "title", // title | hero_select | dossier | street | shop | transit_menu | transit_ride | elevator_ride | stats | victory
+    heroSelectIndex: 12, // Default: Demon Hunter (index 12 in 16 WC3 Heroes)
+    heroSelectFromStreet: false,
     zoneIndex: 0,
     camX: 0,
     bannerTimer: 0,
@@ -281,6 +356,7 @@
     elevatorRide: { fromFloor: 1, toFloor: 18, targetZoneId: 19, timer: 0, totalTimer: 120 },
     player: null,
     enemies: [],
+    summons: [],
     coins: [],
     groundWeapons: [],
     thrownWeapons: [],
@@ -291,10 +367,50 @@
     floatTexts: []
   };
 
-  function createPlayer() {
-    return {
+  function applyHeroToPlayer(p, heroId, resetResources = false) {
+    const hero = getHeroById(heroId);
+    p.heroId = hero.id;
+    p.heroStyle = hero.style;
+    p.heroNameObj = hero.name;
+    p.name = locText(hero.name);
+    p.shirt = hero.shirt;
+    p.pants = hero.pants;
+    p.skin = hero.skin;
+    p.hair = hero.hair;
+    p.accent = hero.accent;
+    p.passive = hero.passive;
+    p.heroSkills = hero.skills;
+
+    const lvBonusHp = Math.max(0, p.level - 1) * 12;
+    const lvBonusMp = Math.max(0, p.level - 1) * 18;
+    const prevHpRatio = p.maxHp > 0 ? p.hp / p.maxHp : 1;
+    const prevMpRatio = p.maxMp > 0 ? p.mp / p.maxMp : 1;
+
+    p.maxHp = hero.baseHp + lvBonusHp;
+    p.maxMp = hero.baseMp + lvBonusMp;
+    p.hp = resetResources ? p.maxHp : Math.max(12, Math.round(p.maxHp * prevHpRatio));
+    p.mp = resetResources ? p.maxMp : Math.max(10, Math.round(p.maxMp * prevMpRatio));
+    p.ultTimer = 0;
+    p.ultKind = null;
+    p.demonTimer = 0;
+    p.invulnShieldTimer = 0;
+    p.windWalkTimer = 0;
+    p.frostArmorTimer = 0;
+    p.searingTimer = 0;
+    p.roarTimer = 0;
+    if (!p.skillCds) p.skillCds = {};
+    for (const sk of hero.skills) {
+      const k = sk.kind || sk.id;
+      if (p.skillCds[k] === undefined) p.skillCds[k] = 0;
+    }
+  }
+
+  function createPlayer(heroId = "demon_hunter") {
+    const p = {
       isPlayer: true,
-      name: "KUNIO",
+      name: "Demon Hunter",
+      heroId,
+      heroStyle: "demonhunter",
       level: 1,
       xp: 0,
       xpNext: 60,
@@ -324,20 +440,31 @@
       onSkis: false,
       isParagliding: false,
       _floorEnemiesLeft: 0,
-      hp: 86,
-      maxHp: 86,
-      mp: 65,
-      maxMp: 65,
+      hp: 94,
+      maxHp: 94,
+      mp: 72,
+      maxMp: 72,
       mpRegenTick: 0,
-      skillCds: { mana_burn: 0, evasion: 0, entangle: 0, metamorphosis: 0 },
+      hpRegenTick: 0,
+      skillCds: {},
       evasionBuffTimer: 0,
+      invulnShieldTimer: 0,
+      windWalkTimer: 0,
+      frostArmorTimer: 0,
+      searingTimer: 0,
+      roarTimer: 0,
       demonTimer: 0,
       demonMaxTimer: 900,
+      ultTimer: 0,
+      ultMaxTimer: 780,
+      ultKind: null,
+      reincarnationCd: 0,
       chf: 65,
-      shirt: "#dc2626",
-      pants: "#1d4ed8",
-      skin: "#f4c29f",
-      hair: "#291d18",
+      shirt: "#3b0764",
+      pants: "#1e1b4b",
+      skin: "#d8b4fe",
+      hair: "#1e1b4b",
+      accent: "#4ade80",
       stats: { punch: 5, kick: 5, weapon: 6, throw: 5, agility: 7, defense: 5, strength: 5, will: 6 },
       skills: { stoneHands: false, dragonFeet: false, acroCircus: false, grandSlam: false },
       stoneHandsFx: false,
@@ -345,6 +472,8 @@
       acroSpin: false,
       hitTargets: new Set()
     };
+    applyHeroToPlayer(p, heroId, true);
+    return p;
   }
 
   function grantPlayerLevelUp(levelsGained = 1) {
@@ -363,11 +492,87 @@
       p.xpNext = Math.round(p.xpNext * 1.38);
     }
     audio.sfxLevelUp();
-    let unlockMsg = `★ LEVEL UP! LV.${p.level} (+18 MAX MP)! ★`;
-    if (prevLv < 6 && p.level >= 6) unlockMsg = `😈 LV.${p.level}! UNLOCKED [4] METAMORPHOSIS 恶魔变身大招!`;
-    else if (prevLv < 4 && p.level >= 4) unlockMsg = `🌿 LV.${p.level}! UNLOCKED [3] ENTANGLING ROOTS 缠绕!`;
-    else if (prevLv < 2 && p.level >= 2) unlockMsg = `🌀 LV.${p.level}! UNLOCKED [2] EVASION 闪避!`;
+    const hSkills = p.heroSkills || HERO_SKILLS;
+    let unlockMsg = `★ LV.${p.level} (+18 MAX MP)! ★`;
+    if (prevLv < 6 && p.level >= 6 && hSkills[3]) {
+      unlockMsg = `★ LV.${p.level}! [4] ${locText(hSkills[3].name)}! ★`;
+    } else if (prevLv < 4 && p.level >= 4 && hSkills[2]) {
+      unlockMsg = `★ LV.${p.level}! [3] ${locText(hSkills[2].name)}! ★`;
+    } else if (prevLv < 2 && p.level >= 2 && hSkills[1]) {
+      unlockMsg = `★ LV.${p.level}! [2] ${locText(hSkills[1].name)}! ★`;
+    }
     addFloatText(unlockMsg, p.x - game.camX, p.z - p.y - 128, "#fde047");
+  }
+
+  function openHeroSelectNewGame() {
+    audio.ensureContext();
+    audio.sfxCursor();
+    game.heroSelectFromStreet = false;
+    game.mode = "hero_select";
+    if (btnHero) btnHero.classList.add("active");
+  }
+
+  function openHeroSelectMidGame() {
+    audio.sfxCursor();
+    const currIdx = game.player ? WC3_HEROES.findIndex((h) => h.id === game.player.heroId) : 12;
+    if (currIdx >= 0) game.heroSelectIndex = currIdx;
+    game.heroSelectFromStreet = true;
+    game.mode = "hero_select";
+    if (btnHero) btnHero.classList.add("active");
+    btnStats.classList.remove("active");
+    btnMission.classList.remove("active");
+  }
+
+  function confirmHeroSelection() {
+    const chosen = WC3_HEROES[game.heroSelectIndex] || WC3_HEROES[12];
+    if (btnHero) btnHero.classList.remove("active");
+    if (game.heroSelectFromStreet && game.player) {
+      applyHeroToPlayer(game.player, chosen.id, false);
+      game.mode = "street";
+      audio.sfxMissionComplete();
+      addBubble(`★ ${locText(chosen.name)}! ★`, game.player, 75);
+    } else {
+      startNewGame(chosen.id);
+    }
+  }
+
+  function updateHeroSelect() {
+    // 4 columns (Human=0..3, Orc=4..7, Undead=8..11, NightElf=12..15)
+    let col = Math.floor(game.heroSelectIndex / 4);
+    let row = game.heroSelectIndex % 4;
+    if (justPressed["ArrowLeft"] || justPressed["KeyA"]) {
+      col = (col + 3) % 4;
+      game.heroSelectIndex = col * 4 + row;
+      audio.sfxCursor();
+    }
+    if (justPressed["ArrowRight"] || justPressed["KeyD"]) {
+      col = (col + 1) % 4;
+      game.heroSelectIndex = col * 4 + row;
+      audio.sfxCursor();
+    }
+    if (justPressed["ArrowUp"] || justPressed["KeyW"]) {
+      row = (row + 3) % 4;
+      game.heroSelectIndex = col * 4 + row;
+      audio.sfxCursor();
+    }
+    if (justPressed["ArrowDown"] || justPressed["KeyS"]) {
+      row = (row + 1) % 4;
+      game.heroSelectIndex = col * 4 + row;
+      audio.sfxCursor();
+    }
+    if (justPressed["KeyL"]) {
+      cycleLang();
+      audio.sfxCursor();
+    }
+    if (justPressed["Escape"] && game.heroSelectFromStreet) {
+      if (btnHero) btnHero.classList.remove("active");
+      game.mode = "street";
+      audio.sfxCursor();
+      return;
+    }
+    if (justPressed["Enter"] || justPressed["Space"] || justPressed["KeyJ"] || justPressed["KeyZ"]) {
+      confirmHeroSelection();
+    }
   }
 
   function gainCombatXP(amount) {
@@ -390,9 +595,10 @@
     btnMission.classList.add("active");
   }
 
-  function startNewGame() {
+  function startNewGame(heroId) {
     audio.ensureContext();
-    game.player = createPlayer();
+    const chosenHero = heroId || (WC3_HEROES[game.heroSelectIndex] && WC3_HEROES[game.heroSelectIndex].id) || "demon_hunter";
+    game.player = createPlayer(chosenHero);
     game.bossDefeated = false;
     game.story = createStoryState();
     game.visitedCities = new Set(["ZÜRICH"]);
@@ -457,6 +663,9 @@
       maxMp,
       rootTimer: 0,
       rootDotTick: 0,
+      stunTimer: 0,
+      hexTimer: 0,
+      sleepTimer: 0,
       speed: tpl.speed,
       damage: scaledDmg,
       coins: scaledCoins,
@@ -501,6 +710,7 @@
     game.transitionAlpha = 0.75;
 
     game.enemies = [];
+    game.summons = [];
     game.coins = [];
     game.thrownWeapons = [];
     game.chaosOrbs = [];
@@ -1436,117 +1646,465 @@
     addFloatText(summary, p.x - game.camX, p.z - p.y - 125, "#4ade80");
   }
 
-  // --- WARCRAFT III HERO SKILLS ([1] 抽魔法, [2] 闪避, [3] 缠绕, [4] 6级变身大招) ---
+  function spawnHeroSummon(kind, count = 1, duration = 560) {
+    const p = game.player;
+    for (let i = 0; i < count; i++) {
+      game.summons.push({
+        id: uidCounter++,
+        kind,
+        x: p.x + p.facing * (48 + i * 36),
+        z: Math.max(Z_MIN + 14, Math.min(Z_MAX - 14, p.z + (i % 2 === 0 ? -20 : 22))),
+        y: kind === "phoenix" ? 96 : 0,
+        facing: p.facing,
+        atkCd: 12 + i * 10,
+        timer: duration
+      });
+    }
+  }
+
+  // --- ALL 16 WARCRAFT III HEROES × 4 ABILITIES = 64 SPELLS & LV.6 ULTIMATES! ---
   function castHeroSkill(slotIdx) {
     const p = game.player;
-    const sk = HERO_SKILLS[slotIdx];
+    const hSkills = p.heroSkills || HERO_SKILLS;
+    const sk = hSkills[slotIdx];
     if (!sk || game.mode !== "street") return;
+
+    const skKey = sk.kind || sk.id;
+    const skName = locText(sk.name);
 
     if (p.level < sk.unlockLv) {
       audio.sfxError();
-      addFloatText(`🔒 UNLOCKS AT LV.${sk.unlockLv}! (${sk.name})`, p.x - game.camX, p.z - p.y - 115, "#fca5a5");
+      addFloatText(`🔒 ${t("hudUnlockAt", { lv: sk.unlockLv })} (${skName})`, p.x - game.camX, p.z - p.y - 115, "#fca5a5");
       return;
     }
 
-    if ((p.skillCds[sk.id] || 0) > 0) {
+    if ((p.skillCds[skKey] || 0) > 0) {
       audio.sfxError();
-      const secs = ((p.skillCds[sk.id] || 0) / 60).toFixed(1);
-      addFloatText(`${sk.name} COOLDOWN: ${secs}s`, p.x - game.camX, p.z - p.y - 115, "#fca5a5");
+      const secs = ((p.skillCds[skKey] || 0) / 60).toFixed(1);
+      addFloatText(`${skName} — ${t("hudSkillCd", { sec: secs })}`, p.x - game.camX, p.z - p.y - 115, "#fca5a5");
       return;
     }
 
     if (p.mp < sk.mpCost) {
       audio.sfxError();
-      addFloatText(`NEED ${sk.mpCost} MP! (BUY 💙 MANA POTION AT SHOP!)`, p.x - game.camX, p.z - p.y - 115, "#7dd3fc");
+      addFloatText(t("hudNeedMp", { mp: sk.mpCost }), p.x - game.camX, p.z - p.y - 115, "#7dd3fc");
       return;
     }
 
     p.mp -= sk.mpCost;
-    p.skillCds[sk.id] = sk.cdTicks;
+    p.skillCds[skKey] = sk.cdTicks;
     const zone = ZONES[game.zoneIndex];
+    const sx = p.x - game.camX;
+    const sy = p.z - p.y - 54;
+    const spellPower = 26 + p.level * 7 + Math.round((p.stats.punch + p.stats.kick) * 0.45);
 
-    if (sk.id === "mana_burn") {
-      // [1] MANA BURN / 抽魔法: Fel beam drains enemy MP & deals bonus burn damage!
+    const hitEnemiesInBox = (minDx, maxDx, maxDz, dmg, knock, extraFn) => {
+      let count = 0;
+      for (const e of game.enemies) {
+        if (e.state === "ko") continue;
+        const dx = (e.x - p.x) * p.facing;
+        const dz = Math.abs(e.z - p.z);
+        if (dx >= minDx && dx <= maxDx && dz <= maxDz) {
+          count++;
+          if (extraFn) extraFn(e);
+          if (dmg > 0) damageEnemy(e, computePlayerScaledDamage(dmg, e), knock, dmg >= 28);
+        }
+      }
+      return count;
+    };
+
+    const clampDashX = (deltaX) => {
+      const minX = zone.isParaglideZone && p.isParagliding ? zone.cliffLaunchX + 20 : 52;
+      p.x = Math.max(minX, Math.min(zone.width - 52, p.x + deltaX));
+    };
+
+    // ==================== 1. HUMAN ALLIANCE ====================
+    if (skKey === "holy_light") {
+      audio.sfxBuyEat();
+      p.hp = Math.min(p.maxHp, p.hp + 45 + p.level * 4);
+      addHitSparks(sx, sy, "#fde047", 14);
+      hitEnemiesInBox(-60, 220, 80, spellPower * 0.85, p.facing * 9);
+      addFloatText(`✨ ${skName} (+HP)!`, sx, sy - 58, "#fde047");
+    } else if (skKey === "divine_shield") {
+      audio.sfxLevelUp();
+      p.invulnShieldTimer = 270;
+      p.invulnTimer = Math.max(p.invulnTimer, 270);
+      addHitSparks(sx, sy, "#fde047", 16);
+      addFloatText(`🛡️ ${skName}!`, sx, sy - 58, "#fde047");
+    } else if (skKey === "holy_slam" || skKey === "thunder_clap" || skKey === "bash_strike") {
+      audio.sfxHeavyHit();
+      p.state = "punch";
+      p.stateTimer = 15;
+      addHitSparks(sx, p.z - 10, sk.color, 16);
+      hitEnemiesInBox(-150, 190, 95, spellPower, p.facing * 12, (e) => {
+        if (skKey === "bash_strike") e.stunTimer = Math.max(e.stunTimer || 0, 150);
+      });
+      addFloatText(`⚡ ${skName}!`, sx, sy - 58, sk.color);
+    } else if (skKey === "ult_resurrection") {
+      audio.sfxMetamorphosis();
+      p.hp = p.maxHp;
+      p.ultKind = "ult_resurrection";
+      p.ultTimer = 540;
+      p.ultMaxTimer = 540;
+      p.invulnShieldTimer = 240;
+      hitEnemiesInBox(-360, 360, 140, spellPower * 1.4, p.facing * 14);
+      addBubble(`✨ ${skName}!!`, p, 95);
+    } else if (skKey === "blizzard" || skKey === "flame_strike") {
+      audio.sfxChaosFireball();
+      const col = skKey === "blizzard" ? "#38bdf8" : "#ef4444";
+      for (let k = 0; k < 5; k++) {
+        addHitSparks(sx + p.facing * (70 + k * 45), p.z - 25, col, 8);
+      }
+      hitEnemiesInBox(-20, 330, 95, spellPower * 1.15, p.facing * 10);
+      addFloatText(`${skKey === "blizzard" ? "❄️" : "🔥"} ${skName}!`, sx, sy - 58, col);
+    } else if (skKey === "summon_water") {
+      audio.sfxSplash();
+      spawnHeroSummon("water_elemental", 1, 600);
+      addFloatText(`🌊 ${skName}!`, sx, sy - 58, "#38bdf8");
+    } else if (skKey === "brilliance_nova" || skKey === "frost_nova") {
+      audio.sfxManaBurn();
+      addHitSparks(sx, sy, "#38bdf8", 18);
+      hitEnemiesInBox(-170, 230, 105, spellPower, p.facing * 10, (e) => {
+        e.stunTimer = Math.max(e.stunTimer || 0, 75);
+      });
+      addFloatText(`❄️ ${skName}!`, sx, sy - 58, "#7dd3fc");
+    } else if (skKey === "ult_archmage") {
+      audio.sfxMetamorphosis();
+      clampDashX(p.facing * 180);
+      p.ultKind = "ult_archmage";
+      p.ultTimer = 600;
+      p.ultMaxTimer = 600;
+      addBubble(`☄️ ${skName}!!`, p, 95);
+    } else if (skKey === "storm_bolt") {
+      audio.sfxHeavyHit();
+      p.state = "punch";
+      p.stateTimer = 14;
+      game.spellBeams.push({ x1: p.x + p.facing * 20, y1: p.z - 48, x2: p.x + p.facing * 280, y2: p.z - 48, color: "#60a5fa", timer: 18 });
+      hitEnemiesInBox(-10, 290, 75, spellPower * 1.25, p.facing * 14, (e) => {
+        e.stunTimer = 180;
+      });
+      addFloatText(`🔨 ${skName}!`, sx, sy - 58, "#93c5fd");
+    } else if (skKey === "ult_avatar") {
+      audio.sfxMetamorphosis();
+      p.hp = Math.min(p.maxHp + 90, p.hp + 90);
+      p.ultKind = "ult_avatar";
+      p.ultTimer = 780;
+      p.ultMaxTimer = 780;
+      p.invulnTimer = 45;
+      addBubble(`🗿 ${skName}!!`, p, 100);
+    } else if (skKey === "banish") {
+      audio.sfxEntangle();
+      hitEnemiesInBox(-80, 280, 95, spellPower * 0.75, 0, (e) => {
+        e.rootTimer = 150;
+      });
+      addFloatText(`🟢 ${skName}!`, sx, sy - 58, "#4ade80");
+    } else if (skKey === "siphon_mana" || skKey === "mana_burn") {
       audio.sfxManaBurn();
       p.state = "punch";
       p.stateTimer = 14;
-      const beamEndX = p.x + p.facing * 270;
-      game.spellBeams.push({
-        x1: p.x + p.facing * 24,
-        y1: p.z - p.y - 46,
-        x2: beamEndX,
-        y2: p.z - p.y - 46,
-        color: "#a855f7",
-        timer: 18
-      });
-
-      let hits = 0;
+      game.spellBeams.push({ x1: p.x + p.facing * 22, y1: p.z - p.y - 46, x2: p.x + p.facing * 280, y2: p.z - p.y - 46, color: sk.color, timer: 20 });
       for (const e of game.enemies) {
         if (e.state === "ko") continue;
         const dx = (e.x - p.x) * p.facing;
-        const dz = Math.abs(e.z - p.z);
-        if (dx >= -20 && dx <= 285 && dz <= 68 && hits < 2) {
-          hits++;
-          const drainCap = 42 + p.level * 7;
-          const drained = Math.min(e.mp || 0, drainCap);
-          e.mp = Math.max(0, (e.mp || 0) - drainCap);
-          const burnDmg = Math.round(28 + p.level * 6 + drained * 0.9);
-          game.spellBeams.push({
-            x1: p.x + p.facing * 20,
-            y1: p.z - p.y - 48,
-            x2: e.x,
-            y2: e.z - e.y - 52,
-            color: "#4ade80",
-            timer: 22
-          });
-          addFloatText(`🔥 -${drained} MP 抽魔法!`, e.x - game.camX, e.z - e.y - 108, "#c084fc");
-          damageEnemy(e, burnDmg, p.facing * 10, drained >= 30);
+        if (dx >= -20 && dx <= 290 && Math.abs(e.z - p.z) <= 72) {
+          const drain = Math.min(e.mp || 0, 40 + p.level * 7);
+          e.mp = Math.max(0, (e.mp || 0) - drain);
+          if (skKey === "siphon_mana") p.mp = Math.min(p.maxMp, p.mp + Math.round(drain * 0.85));
+          damageEnemy(e, Math.round(spellPower + drain * 0.75), p.facing * 10, true);
         }
       }
-      if (hits === 0) {
-        addFloatText("🔥 MANA BURN 抽魔法!", p.x - game.camX, p.z - p.y - 108, "#c084fc");
-      }
-    } else if (sk.id === "evasion") {
-      // [2] EVASION / 闪避: Blink shadow-dash + 100% dodge window!
-      audio.sfxEvasion();
-      p.evasionBuffTimer = 65;
-      p.invulnTimer = Math.max(p.invulnTimer, 24);
-      const nextX = p.x + p.facing * 155;
-      const minX = zone.isParaglideZone && p.isParagliding ? zone.cliffLaunchX + 20 : 52;
-      p.x = Math.max(minX, Math.min(zone.width - 52, nextX));
-      addHitSparks(p.x - game.camX, p.z - p.y - 48, "#38bdf8", 12);
-      addFloatText("🌀 EVASION DASH 闪避!", p.x - game.camX, p.z - p.y - 115, "#38bdf8");
-    } else if (sk.id === "entangle") {
-      // [3] ENTANGLING ROOTS / 缠绕: Immobilize nearby enemies for 3.8s + Nature DoT!
-      audio.sfxEntangle();
-      let rootedCount = 0;
-      for (const e of game.enemies) {
-        if (e.state === "ko") continue;
-        const dx = (e.x - p.x) * p.facing;
-        const dz = Math.abs(e.z - p.z);
-        if (dx >= -110 && dx <= 320 && dz <= 95) {
-          e.rootTimer = 228; // 3.8 seconds immobilized!
-          e.rootDotTick = 30;
-          e.vx = 0;
-          if (e.state === "walk" || e.state === "punch" || e.state === "kick") e.state = "idle";
-          rootedCount++;
-          addHitSparks(e.x - game.camX, e.z - 12, "#22c55e", 10);
-          addFloatText("🌿 ROOTED 缠绕!", e.x - game.camX, e.z - e.y - 108, "#4ade80");
-        }
-      }
-      if (rootedCount === 0) {
-        addFloatText("🌿 ENTANGLING ROOTS 缠绕!", p.x - game.camX, p.z - p.y - 112, "#4ade80");
-      }
-    } else if (sk.id === "metamorphosis") {
-      // [4] LV.6 ULTIMATE: METAMORPHOSIS / 恶魔变身大招!
+      addFloatText(`🔥 ${skName}!`, sx, sy - 58, sk.color);
+    } else if (skKey === "ult_phoenix") {
       audio.sfxMetamorphosis();
-      p.demonTimer = p.demonMaxTimer; // 15 seconds of Demon Form!
+      spawnHeroSummon("phoenix", 1, 720);
+      p.ultKind = "ult_phoenix";
+      p.ultTimer = 720;
+      p.ultMaxTimer = 720;
+      addBubble(`🔥 ${skName}!!`, p, 95);
+
+    // ==================== 2. ORC HORDE ====================
+    } else if (skKey === "wind_walk" || skKey === "evasion_dash" || skKey === "blink") {
+      audio.sfxEvasion();
+      p.evasionBuffTimer = 75;
+      p.windWalkTimer = skKey === "wind_walk" ? 90 : 0;
+      p.invulnTimer = Math.max(p.invulnTimer, 30);
+      if (skKey === "wind_walk" || skKey === "evasion_dash") {
+        hitEnemiesInBox(-20, 210, 70, spellPower * 1.1, p.facing * 11);
+      }
+      clampDashX(p.facing * (skKey === "blink" ? 230 : 175));
+      addHitSparks(p.x - game.camX, sy, sk.color, 14);
+      addFloatText(`🌀 ${skName}!`, p.x - game.camX, sy - 58, sk.color);
+    } else if (skKey === "mirror_image") {
+      audio.sfxEvasion();
+      p.evasionBuffTimer = 150;
+      spawnHeroSummon("blade_clone", 2, 360);
+      addFloatText(`⚔️ ${skName}!`, sx, sy - 58, "#38bdf8");
+    } else if (skKey === "crit_slash") {
+      audio.sfxHeavyHit();
+      p.state = "punch";
+      p.stateTimer = 15;
+      hitEnemiesInBox(-30, 175, 75, spellPower * 1.65, p.facing * 15);
+      addFloatText(`💥 ${skName} (2.4x)!`, sx, sy - 58, "#ef4444");
+    } else if (skKey === "ult_bladestorm") {
+      audio.sfxMetamorphosis();
+      p.ultKind = "ult_bladestorm";
+      p.ultTimer = 480;
+      p.ultMaxTimer = 480;
+      p.invulnTimer = 60;
+      addBubble(`🌪️ ${skName}!!`, p, 95);
+    } else if (skKey === "chain_lightning") {
+      audio.sfxManaBurn();
+      let prevX = p.x;
+      let prevY = p.z - 48;
+      let jumps = 0;
+      for (const e of game.enemies) {
+        if (e.state === "ko" || jumps >= 4) continue;
+        if (Math.abs(e.x - p.x) <= 380) {
+          jumps++;
+          game.spellBeams.push({ x1: prevX, y1: prevY, x2: e.x, y2: e.z - 48, color: "#38bdf8", timer: 22 });
+          prevX = e.x;
+          prevY = e.z - 48;
+          damageEnemy(e, computePlayerScaledDamage(spellPower, e), p.facing * 9, true);
+        }
+      }
+      addFloatText(`⚡ ${skName}!`, sx, sy - 58, "#38bdf8");
+    } else if (skKey === "far_sight") {
+      audio.sfxManaBurn();
+      p.mp = Math.min(p.maxMp, p.mp + 24);
+      hitEnemiesInBox(-180, 180, 95, spellPower * 0.8, p.facing * 8);
+      addFloatText(`⚡ ${skName}!`, sx, sy - 58, "#fde047");
+    } else if (skKey === "feral_spirit") {
+      audio.sfxLevelUp();
+      spawnHeroSummon("wolf", 2, 580);
+      addFloatText(`🐺 ${skName}!`, sx, sy - 58, "#e2e8f0");
+    } else if (skKey === "ult_earthquake") {
+      audio.sfxMetamorphosis();
+      p.ultKind = "ult_earthquake";
+      p.ultTimer = 540;
+      p.ultMaxTimer = 540;
+      addBubble(`🌋 ${skName}!!`, p, 95);
+    } else if (skKey === "shockwave" || skKey === "carrion_swarm") {
+      audio.sfxChaosFireball();
+      p.state = "punch";
+      p.stateTimer = 14;
+      for (let w = 0; w < 2; w++) {
+        game.chaosOrbs.push({
+          id: uidCounter++,
+          x: p.x + p.facing * (36 + w * 28),
+          z: p.z + (w === 0 ? -12 : 12),
+          y: 42,
+          vx: p.facing * 15,
+          color: sk.color,
+          damage: spellPower,
+          life: 45
+        });
+      }
+      addFloatText(`🌊 ${skName}!`, sx, sy - 58, sk.color);
+    } else if (skKey === "war_stomp") {
+      audio.sfxHeavyHit();
+      addHitSparks(sx, p.z - 8, "#fb923c", 18);
+      hitEnemiesInBox(-180, 180, 110, spellPower, p.facing * 10, (e) => {
+        e.stunTimer = 210;
+      });
+      addFloatText(`🐂 ${skName}!`, sx, sy - 58, "#fb923c");
+    } else if (skKey === "endurance_roar" || skKey === "unholy_lance" || skKey === "spiked_shell") {
+      audio.sfxHeavyHit();
+      p.roarTimer = 360;
+      clampDashX(p.facing * 125);
+      hitEnemiesInBox(-80, 160, 85, spellPower * 1.1, p.facing * 14);
+      addFloatText(`🔥 ${skName}!`, p.x - game.camX, sy - 58, sk.color);
+    } else if (skKey === "ult_reincarnation") {
+      audio.sfxMetamorphosis();
+      p.hp = p.maxHp;
+      p.ultKind = "ult_avatar";
+      p.ultTimer = 600;
+      p.ultMaxTimer = 600;
+      p.reincarnationCd = 0;
+      addBubble(`🐂 ${skName}!!`, p, 95);
+    } else if (skKey === "healing_wave") {
+      audio.sfxBuyEat();
+      p.hp = Math.min(p.maxHp, p.hp + 48 + p.level * 4);
+      game.spellBeams.push({ x1: p.x, y1: p.z - 48, x2: p.x + p.facing * 200, y2: p.z - 48, color: "#4ade80", timer: 20 });
+      hitEnemiesInBox(-80, 220, 85, spellPower * 0.75, p.facing * 8);
+      addFloatText(`💚 ${skName}!`, sx, sy - 58, "#4ade80");
+    } else if (skKey === "hex") {
+      audio.sfxEntangle();
+      hitEnemiesInBox(-60, 280, 95, 8, 0, (e) => {
+        e.hexTimer = 240;
+      });
+      addFloatText(`🐸 ${skName}!`, sx, sy - 58, "#a855f7");
+    } else if (skKey === "serpent_ward") {
+      audio.sfxDoor();
+      spawnHeroSummon("serpent_ward", 2, 600);
+      addFloatText(`🐍 ${skName}!`, sx, sy - 58, "#eab308");
+    } else if (skKey === "ult_voodoo") {
+      audio.sfxMetamorphosis();
+      p.ultKind = "ult_voodoo";
+      p.ultTimer = 540;
+      p.ultMaxTimer = 540;
+      p.invulnShieldTimer = 540;
+      addBubble(`🎭 ${skName}!!`, p, 95);
+
+    // ==================== 3. UNDEAD SCOURGE ====================
+    } else if (skKey === "death_coil") {
+      audio.sfxChaosFireball();
+      p.hp = Math.min(p.maxHp, p.hp + 30 + p.level * 3);
+      game.chaosOrbs.push({
+        id: uidCounter++,
+        x: p.x + p.facing * 38,
+        z: p.z,
+        y: 44,
+        vx: p.facing * 14,
+        color: "#4ade80",
+        damage: spellPower * 1.15,
+        life: 44
+      });
+      addFloatText(`💀 ${skName} (+HP)!`, sx, sy - 58, "#4ade80");
+    } else if (skKey === "death_pact") {
+      audio.sfxBuyEat();
+      p.hp = Math.min(p.maxHp, p.hp + 55 + p.level * 4);
+      p.roarTimer = 300;
+      addHitSparks(sx, sy, "#a855f7", 14);
+      addFloatText(`💜 ${skName} (+55 HP)!`, sx, sy - 58, "#c084fc");
+    } else if (skKey === "ult_animate_dead") {
+      audio.sfxMetamorphosis();
+      spawnHeroSummon("undead_knight", 2, 660);
+      p.ultKind = "ult_animate_dead";
+      p.ultTimer = 600;
+      p.ultMaxTimer = 600;
+      addBubble(`💀 ${skName}!!`, p, 95);
+    } else if (skKey === "frost_armor") {
+      audio.sfxLevelUp();
+      p.frostArmorTimer = 480;
+      addHitSparks(sx, sy, "#7dd3fc", 14);
+      addFloatText(`🧊 ${skName}!`, sx, sy - 58, "#7dd3fc");
+    } else if (skKey === "dark_ritual") {
+      audio.sfxManaBurn();
+      p.hp = Math.max(10, p.hp - 14);
+      p.mp = Math.min(p.maxMp, p.mp + 65);
+      hitEnemiesInBox(-110, 150, 80, spellPower * 0.7, p.facing * 10);
+      addFloatText(`🔮 ${skName} (+65 MP)!`, sx, sy - 58, "#c084fc");
+    } else if (skKey === "ult_death_decay") {
+      audio.sfxMetamorphosis();
+      p.ultKind = "ult_death_decay";
+      p.ultTimer = 540;
+      p.ultMaxTimer = 540;
+      addBubble(`🩸 ${skName}!!`, p, 95);
+    } else if (skKey === "sleep") {
+      audio.sfxEntangle();
+      hitEnemiesInBox(-100, 290, 95, 6, 0, (e) => {
+        e.sleepTimer = 240;
+      });
+      addFloatText(`💤 ${skName}!`, sx, sy - 58, "#c084fc");
+    } else if (skKey === "vampiric_claw") {
+      audio.sfxHeavyHit();
+      p.state = "punch";
+      p.stateTimer = 15;
+      const hitCnt = hitEnemiesInBox(-20, 175, 80, spellPower * 1.2, p.facing * 11);
+      p.hp = Math.min(p.maxHp, p.hp + 20 + hitCnt * 16);
+      addFloatText(`🦇 ${skName} (+HP)!`, sx, sy - 58, "#ef4444");
+    } else if (skKey === "ult_inferno") {
+      audio.sfxMetamorphosis();
+      hitEnemiesInBox(-450, 450, 160, spellPower * 1.45, p.facing * 14, (e) => {
+        e.stunTimer = 180;
+      });
+      spawnHeroSummon("infernal", 1, 680);
+      p.ultKind = "ult_inferno";
+      p.ultTimer = 600;
+      p.ultMaxTimer = 600;
+      addBubble(`☄️ ${skName}!!`, p, 95);
+    } else if (skKey === "impale") {
+      audio.sfxHeavyHit();
+      hitEnemiesInBox(-10, 310, 85, spellPower * 1.15, p.facing * 8, (e) => {
+        e.vy = 13.5;
+        e.y = 6;
+        e.stunTimer = 165;
+      });
+      addFloatText(`🦂 ${skName}!`, sx, sy - 58, "#a855f7");
+    } else if (skKey === "carrion_beetles") {
+      audio.sfxDoor();
+      spawnHeroSummon("beetle", 2, 580);
+      addFloatText(`🪲 ${skName}!`, sx, sy - 58, "#4ade80");
+    } else if (skKey === "ult_locust") {
+      audio.sfxMetamorphosis();
+      p.ultKind = "ult_locust";
+      p.ultTimer = 660;
+      p.ultMaxTimer = 660;
+      addBubble(`🦗 ${skName}!!`, p, 95);
+
+    // ==================== 4. NIGHT ELF SENTINELS ====================
+    } else if (skKey === "immolation" || skKey === "thorns_burst" || skKey === "fan_of_knives") {
+      audio.sfxChaosFireball();
+      if (skKey === "immolation") {
+        p.ultKind = p.ultTimer > 0 ? p.ultKind : "immolation_aura";
+        p.ultTimer = Math.max(p.ultTimer, 300);
+        p.ultMaxTimer = Math.max(p.ultMaxTimer, 300);
+      }
+      addHitSparks(sx, sy, sk.color, 18);
+      hitEnemiesInBox(-200, 200, 105, spellPower * 1.1, p.facing * 11);
+      addFloatText(`⚔️ ${skName}!`, sx, sy - 58, sk.color);
+    } else if (skKey === "ult_metamorphosis") {
+      audio.sfxMetamorphosis();
+      p.demonTimer = p.demonMaxTimer;
+      p.ultKind = "ult_metamorphosis";
+      p.ultTimer = p.demonMaxTimer;
+      p.ultMaxTimer = p.demonMaxTimer;
       p.hp = Math.min(p.maxHp, p.hp + 65);
       p.invulnTimer = 45;
-      addHitSparks(p.x - game.camX, p.z - p.y - 58, "#a855f7", 18);
-      addHitSparks(p.x - game.camX, p.z - p.y - 58, "#4ade80", 14);
-      addBubble("😈 METAMORPHOSIS! 恶魔变身!!", p, 110);
-      addFloatText("😈 DEMON FORM (+65 HP & CHAOS FIREBALLS!)", p.x - game.camX, p.z - p.y - 132, "#4ade80");
+      addHitSparks(sx, sy, "#a855f7", 18);
+      addBubble(`😈 ${skName}!!`, p, 105);
+    } else if (skKey === "entangle") {
+      audio.sfxEntangle();
+      hitEnemiesInBox(-120, 320, 95, 10, 0, (e) => {
+        e.rootTimer = 228;
+        e.rootDotTick = 28;
+      });
+      addFloatText(`🌿 ${skName}!`, sx, sy - 58, "#4ade80");
+    } else if (skKey === "force_nature") {
+      audio.sfxEntangle();
+      spawnHeroSummon("treant", 2, 580);
+      addFloatText(`🌳 ${skName}!`, sx, sy - 58, "#22c55e");
+    } else if (skKey === "ult_tranquility") {
+      audio.sfxMetamorphosis();
+      p.ultKind = "ult_tranquility";
+      p.ultTimer = 540;
+      p.ultMaxTimer = 540;
+      addBubble(`🌿 ${skName}!!`, p, 95);
+    } else if (skKey === "searing_arrows" || skKey === "trueshot_volley" || skKey === "shadow_strike") {
+      audio.sfxChaosFireball();
+      const count = skKey === "trueshot_volley" ? 3 : skKey === "searing_arrows" ? 2 : 1;
+      for (let a = 0; a < count; a++) {
+        game.chaosOrbs.push({
+          id: uidCounter++,
+          x: p.x + p.facing * (34 + a * 26),
+          z: p.z + (a === 1 ? -16 : a === 2 ? 16 : 0),
+          y: 44,
+          vx: p.facing * 16,
+          color: sk.color,
+          damage: skKey === "shadow_strike" ? spellPower * 1.35 : spellPower * 0.85,
+          poisonRoot: skKey === "shadow_strike",
+          life: 44
+        });
+      }
+      addFloatText(`🏹 ${skName}!`, sx, sy - 58, sk.color);
+    } else if (skKey === "owl_scout") {
+      audio.sfxEvasion();
+      p.searingTimer = 360;
+      hitEnemiesInBox(-60, 340, 95, spellPower * 0.9, p.facing * 10);
+      addFloatText(`🦉 ${skName}!`, sx, sy - 58, "#7dd3fc");
+    } else if (skKey === "ult_starfall") {
+      audio.sfxMetamorphosis();
+      p.ultKind = "ult_starfall";
+      p.ultTimer = 540;
+      p.ultMaxTimer = 540;
+      addBubble(`🌟 ${skName}!!`, p, 95);
+    } else if (skKey === "ult_vengeance") {
+      audio.sfxMetamorphosis();
+      p.ultKind = "ult_vengeance";
+      p.ultTimer = 780;
+      p.ultMaxTimer = 780;
+      p.hp = Math.min(p.maxHp, p.hp + 55);
+      addBubble(`🗡️ ${skName}!!`, p, 95);
     }
   }
 
@@ -1555,8 +2113,9 @@
     const p = game.player;
     p.hitTargets.clear();
 
-    // LV.6 DEMON HUNTER METAMORPHOSIS: Ranged Chaos Fireballs on [J] / [K]!
-    if (p.demonTimer > 0 && !(type === "punch" && findNearbyGroundWeapon())) {
+    // LV.6 DEMON METAMORPHOSIS or WARDEN AVATAR OF VENGEANCE: Ranged Chaos / Shadow Projectiles on [J] / [K]!
+    const isRangedUlt = p.demonTimer > 0 || (p.ultTimer > 0 && (p.ultKind === "ult_metamorphosis" || p.ultKind === "ult_vengeance"));
+    if (isRangedUlt && !(type === "punch" && findNearbyGroundWeapon())) {
       p.state = type === "kick" ? "kick" : "punch";
       p.stateTimer = 13;
       audio.sfxChaosFireball();
@@ -1566,6 +2125,7 @@
         z: p.z,
         y: (p.y || 0) + 46,
         vx: p.facing * 14.5,
+        color: p.ultKind === "ult_vengeance" ? "#a855f7" : "#4ade80",
         damage: 26 + p.level * 6 + Math.round((p.stats.punch + p.stats.kick) * 0.45),
         life: 44
       });
@@ -1631,11 +2191,13 @@
 
   function computePlayerScaledDamage(rawBase, enemy) {
     const p = game.player;
-    const demonBoost = p.demonTimer > 0 ? 1.65 : 1.0;
-    const levelMult = (1 + (p.level - 1) * 0.21) * demonBoost;
+    const ultActive = p.demonTimer > 0 || (p.ultTimer > 0 && ["ult_avatar", "ult_metamorphosis", "ult_vengeance", "ult_resurrection"].includes(p.ultKind));
+    const ultBoost = ultActive ? 1.65 : p.roarTimer > 0 ? 1.28 : 1.0;
+    const passiveBoost = p.passive === "trueshot" ? 1.25 : 1.0;
+    const levelMult = (1 + (p.level - 1) * 0.21) * ultBoost * passiveBoost;
     let dmg = rawBase * levelMult;
     const diff = (enemy.level || 1) - p.level;
-    if (diff > 0 && p.demonTimer <= 0) dmg *= Math.max(0.32, 1 - diff * 0.2);
+    if (diff > 0 && !ultActive) dmg *= Math.max(0.32, 1 - diff * 0.2);
     else if (diff < 0) dmg *= 1 + Math.min(0.22, Math.abs(diff) * 0.06);
     return Math.max(2, Math.round(dmg));
   }
@@ -1682,13 +2244,31 @@
       const dy = Math.abs(e.y - p.y);
       if (dx >= -18 && dx <= reach && dz <= 46 && dy <= 76) {
         p.hitTargets.add(e.id);
-        damageEnemy(e, computePlayerScaledDamage(rawDmg, e), p.facing * knockback, knockdown);
+        let scaled = computePlayerScaledDamage(rawDmg, e);
+        // Blademaster Critical Strike / Wind Walk / Owl Scout Crit!
+        const critChance = p.windWalkTimer > 0 ? 1.0 : p.passive === "crit" ? 0.28 : p.searingTimer > 0 ? 0.35 : 0;
+        if (critChance > 0 && Math.random() < critChance) {
+          scaled = Math.round(scaled * 2.35);
+          p.windWalkTimer = 0;
+          knockdown = true;
+          addFloatText(`💥 ${t("hudCrit")} ${scaled}!`, e.x - game.camX, e.z - e.y - 95, "#ef4444");
+        }
+        // Mountain King Dwarven Bash Passive (25% Stun)!
+        if (p.passive === "bash" && Math.random() < 0.25) {
+          e.stunTimer = Math.max(e.stunTimer || 0, 95);
+        }
+        // Dreadlord Vampiric Aura Passive (25% Melee Lifesteal)!
+        if (p.passive === "vampiric") {
+          p.hp = Math.min(p.maxHp, p.hp + Math.max(2, Math.round(scaled * 0.25)));
+        }
+        damageEnemy(e, scaled, p.facing * knockback, knockdown);
       }
     }
   }
 
   function damageEnemy(e, dmg, knockVx, forceDown = false) {
     const p = game.player;
+    if (e.sleepTimer > 0) e.sleepTimer = 0;
     e.hp -= dmg;
     e.vx = knockVx;
     e.facing = knockVx > 0 ? -1 : 1;
@@ -1697,7 +2277,7 @@
     const sy = e.z - e.y - (e.inWater ? 32 : 62);
     addHitSparks(sx, sy, e.inWater ? "#7dd3fc" : forceDown ? "#fb923c" : "#fef08a", 9);
 
-    const armorNote = e.level >= p.level + 2 ? `-${dmg} (ARMORED!)` : `-${dmg}`;
+    const armorNote = e.level >= p.level + 2 ? `-${dmg} (!)` : `-${dmg}`;
     addFloatText(armorNote, sx, sy - 20, e.level >= p.level + 2 ? "#fca5a5" : "#fef08a");
 
     if (e.hp <= 0) {
@@ -1739,22 +2319,36 @@
     }
   }
 
-  function damagePlayer(rawDmg, dir) {
+  function damagePlayer(rawDmg, dir, attackerEnemy = null) {
     const p = game.player;
-    if (p.invulnTimer > 0 || game.mode !== "street") return;
+    if (p.invulnTimer > 0 || p.invulnShieldTimer > 0 || game.mode !== "street") return;
 
-    // WC3 Demon Hunter Passive & Active EVASION (闪避)!
-    const passiveDodgeChance = p.level >= 2 ? Math.min(0.38, 0.22 + p.level * 0.016) : 0;
+    // WC3 Demon Hunter / Warden Passive & Active EVASION!
+    const hasEvasionPassive = p.passive === "evasion" && p.level >= 2;
+    const passiveDodgeChance = hasEvasionPassive ? Math.min(0.38, 0.24 + p.level * 0.015) : 0;
     if (p.evasionBuffTimer > 0 || (passiveDodgeChance > 0 && Math.random() < passiveDodgeChance)) {
       audio.sfxEvasion();
       p.invulnTimer = 16;
       addHitSparks(p.x - game.camX, p.z - p.y - 52, "#38bdf8", 7);
-      addFloatText("🌀 MISS! 闪避!", p.x - game.camX, p.z - p.y - 84, "#38bdf8");
+      addFloatText(`🌀 ${t("hudMiss")}`, p.x - game.camX, p.z - p.y - 84, "#38bdf8");
       return;
     }
 
-    const demonArmor = p.demonTimer > 0 ? 0.65 : 1.0;
-    const reduced = Math.max(3, Math.round((rawDmg - Math.floor(p.stats.defense * 0.35)) * demonArmor));
+    // Crypt Lord Spiked Carapace / Keeper Thorns Aura / Lich Frost Armor Reflect!
+    if (attackerEnemy && attackerEnemy.hp > 0) {
+      if (p.passive === "thorns") {
+        damageEnemy(attackerEnemy, Math.max(4, Math.round(rawDmg * 0.35)), -dir * 6, false);
+      }
+      if (p.frostArmorTimer > 0) {
+        attackerEnemy.stunTimer = Math.max(attackerEnemy.stunTimer || 0, 55);
+      }
+    }
+
+    const armorMult =
+      (p.demonTimer > 0 || (p.ultTimer > 0 && p.ultKind === "ult_avatar") ? 0.58 : 1.0) *
+      (p.passive === "devotion" ? 0.72 : 1.0) *
+      (p.frostArmorTimer > 0 ? 0.68 : 1.0);
+    const reduced = Math.max(2, Math.round((rawDmg - Math.floor(p.stats.defense * 0.35)) * armorMult));
     p.hp = Math.max(0, p.hp - reduced);
     p.vx = dir * 7.5;
     p.facing = -dir;
@@ -1768,12 +2362,23 @@
     addFloatText(`-${reduced}`, sx, sy - 18, "#f87171");
 
     if (p.hp <= 0) {
+      // Tauren Chieftain Lv.6 REINCARNATION Auto-Revive!
+      if (p.heroId === "tauren_chieftain" && p.level >= 6 && (p.reincarnationCd || 0) <= 0) {
+        p.reincarnationCd = 1800;
+        p.hp = p.maxHp;
+        p.mp = p.maxMp;
+        p.invulnTimer = 90;
+        audio.sfxMetamorphosis();
+        addBubble("🐂 REINCARNATION!!", p, 95);
+        return;
+      }
       audio.sfxKO();
       p.chf = Math.max(15, Math.floor(p.chf * 0.8));
       p.hp = p.maxHp;
+      p.mp = p.maxMp;
       p.invulnTimer = 95;
       loadZone(0, 360);
-      addBubble("DIPLOMATIC MEDEVAC TO ZÜRICH HB!", p, 105);
+      addBubble("MEDEVAC -> ZÜRICH HB!", p, 105);
       return;
     }
 
@@ -1796,28 +2401,88 @@
     p._floorEnemiesLeft = game.enemies.filter((e) => e.state !== "ko" && !e.inWater).length;
     p._foxStep = game.story.foxStep;
 
-    // Tick Hero MP Regen, Skill Cooldowns, Evasion Buff & Lv.6 Demon Metamorphosis!
-    for (const sk of HERO_SKILLS) {
-      if ((p.skillCds[sk.id] || 0) > 0) p.skillCds[sk.id]--;
+    // Tick Hero MP/HP Regen, Passives, Skill Cooldowns & All 16 Lv.6 Ultimates!
+    const hSkills = p.heroSkills || HERO_SKILLS;
+    for (const sk of hSkills) {
+      const k = sk.kind || sk.id;
+      if ((p.skillCds[k] || 0) > 0) p.skillCds[k]--;
     }
     if (p.evasionBuffTimer > 0) p.evasionBuffTimer--;
-    if (p.demonTimer > 0) {
-      p.demonTimer--;
-      if (p.demonTimer === 0) {
-        addFloatText("DEMON FORM ENDED", p.x - game.camX, p.z - p.y - 115, "#cbd5e1");
+    if (p.invulnShieldTimer > 0) p.invulnShieldTimer--;
+    if (p.windWalkTimer > 0) p.windWalkTimer--;
+    if (p.frostArmorTimer > 0) p.frostArmorTimer--;
+    if (p.searingTimer > 0) p.searingTimer--;
+    if (p.roarTimer > 0) p.roarTimer--;
+    if (p.reincarnationCd > 0) p.reincarnationCd--;
+    if (p.demonTimer > 0) p.demonTimer--;
+
+    if (p.ultTimer > 0) {
+      p.ultTimer--;
+      // Periodic AoE / Heal pulses for Sustained Warcraft III Ultimates!
+      if (p.ultTimer % 28 === 0) {
+        const uk = p.ultKind;
+        const pulseDmg = 18 + p.level * 5;
+        if (uk === "ult_bladestorm" || uk === "immolation_aura") {
+          for (const e of game.enemies) {
+            if (e.state !== "ko" && Math.abs(e.x - p.x) <= 155 && Math.abs(e.z - p.z) <= 85) {
+              damageEnemy(e, computePlayerScaledDamage(pulseDmg, e), Math.sign(e.x - p.x || 1) * 7, false);
+            }
+          }
+        } else if (uk === "ult_starfall" || uk === "ult_archmage" || uk === "ult_earthquake") {
+          for (const e of game.enemies) {
+            if (e.state !== "ko" && Math.abs(e.x - p.x) <= 520) {
+              addHitSparks(e.x - game.camX, e.z - 80, uk === "ult_starfall" ? "#e0f2fe" : "#38bdf8", 7);
+              damageEnemy(e, computePlayerScaledDamage(pulseDmg, e), 0, uk === "ult_earthquake");
+            }
+          }
+        } else if (uk === "ult_death_decay") {
+          for (const e of game.enemies) {
+            if (e.state !== "ko" && Math.abs(e.x - p.x) <= 520) {
+              const pctDmg = Math.max(12, Math.round(e.maxHp * 0.075));
+              addHitSparks(e.x - game.camX, e.z - 40, "#dc2626", 6);
+              damageEnemy(e, pctDmg, 0, false);
+            }
+          }
+        } else if (uk === "ult_locust" || uk === "ult_voodoo") {
+          let bites = 0;
+          for (const e of game.enemies) {
+            if (e.state !== "ko" && Math.abs(e.x - p.x) <= 340) {
+              bites++;
+              damageEnemy(e, computePlayerScaledDamage(pulseDmg * 0.85, e), 0, false);
+            }
+          }
+          if (uk === "ult_locust") p.hp = Math.min(p.maxHp, p.hp + 6 + bites * 5);
+        } else if (uk === "ult_tranquility" || uk === "ult_resurrection") {
+          p.hp = Math.min(p.maxHp, p.hp + 12);
+          addHitSparks(p.x - game.camX, p.z - 64, "#4ade80", 6);
+        }
       }
+      if (p.ultTimer === 0) p.ultKind = null;
     }
-    p.mpRegenTick = (p.mpRegenTick || 0) + 1;
+
+    // Brilliance Aura (2.5x MP Regen) & Unholy Aura (Passive HP Regen)!
+    p.mpRegenTick = (p.mpRegenTick || 0) + (p.passive === "brilliance" ? 2.5 : 1);
     if (p.mpRegenTick >= 70) {
       p.mpRegenTick = 0;
       p.mp = Math.min(p.maxMp, p.mp + 1);
     }
+    if (p.passive === "unholy") {
+      p.hpRegenTick = (p.hpRegenTick || 0) + 1;
+      if (p.hpRegenTick >= 90) {
+        p.hpRegenTick = 0;
+        p.hp = Math.min(p.maxHp, p.hp + 2);
+      }
+    }
 
-    // Cast Warcraft III Hero Abilities [1..4]!
+    // Cast Warcraft III Hero Abilities [1..4] or Switch Hero [V]!
     if (justPressed["Digit1"]) castHeroSkill(0);
     if (justPressed["Digit2"]) castHeroSkill(1);
     if (justPressed["Digit3"]) castHeroSkill(2);
     if (justPressed["Digit4"]) castHeroSkill(3);
+    if (justPressed["KeyV"]) {
+      openHeroSelectMidGame();
+      return;
+    }
 
     if (justPressed["KeyB"]) {
       game.mode = "dossier";
@@ -1876,7 +2541,7 @@
       } else {
         game.story.foxStep = nearFox.id;
         audio.sfxMissionComplete();
-        addFloatText(FOXTRAIL_CLUES[nearFox.id], p.x - game.camX, p.z - 135, "#fde047");
+        addFloatText(locText(FOXTRAIL_CLUES[nearFox.id]), p.x - game.camX, p.z - 135, "#fde047");
         if (nearFox.id === 1) {
           p.chf += 45;
           addBubble("CLUE 1 (+CHF 45): TAKE TRAM 6 TO ZOO ZÜRICH!", p, 110);
@@ -1959,7 +2624,10 @@
 
     if (canControl) {
       const isRunning = inputDx !== 0 && (keys["ShiftLeft"] || keys["ShiftRight"] || dashIntent === inputDx);
-      let baseSpd = (4.5 + p.stats.agility * 0.14) * (p.demonTimer > 0 ? 1.24 : 1);
+      const auraSpeedMult =
+        (p.demonTimer > 0 || p.ultTimer > 0 ? 1.2 : 1) *
+        (p.passive === "endurance" || p.passive === "unholy" ? 1.18 : 1);
+      let baseSpd = (4.5 + p.stats.agility * 0.14) * auraSpeedMult;
       if (p.isParagliding) baseSpd *= 1.38;
       else if (zone.isSkiZone) baseSpd *= p.onSkis ? 1.65 : 0.46;
       else if (p.inWater) baseSpd *= 0.88;
@@ -2175,10 +2843,61 @@
         for (const e of game.enemies) {
           if (e.state === "ko") continue;
           if (Math.hypot(orb.x - e.x, orb.z - e.z) <= 92) {
+            if (orb.poisonRoot) e.rootTimer = Math.max(e.rootTimer || 0, 150);
             damageEnemy(e, computePlayerScaledDamage(orb.damage, e), Math.sign(orb.vx) * 14, true);
           }
         }
         game.chaosOrbs.splice(i, 1);
+      }
+    }
+
+    // Update WC3 Summoned Companions (Water Elemental, Spirit Wolves, Serpent Wards, Treants, Beetles, Phoenix, Infernal)!
+    for (let i = game.summons.length - 1; i >= 0; i--) {
+      const sm = game.summons[i];
+      sm.timer--;
+      if (sm.timer <= 0) {
+        game.summons.splice(i, 1);
+        continue;
+      }
+      if (sm.atkCd > 0) sm.atkCd--;
+
+      let nearest = null;
+      let bestD = 540;
+      for (const e of game.enemies) {
+        if (e.state === "ko") continue;
+        const d = Math.hypot(e.x - sm.x, e.z - sm.z);
+        if (d < bestD) {
+          bestD = d;
+          nearest = e;
+        }
+      }
+
+      if (nearest) {
+        sm.facing = nearest.x >= sm.x ? 1 : -1;
+        const isTurret = sm.kind === "serpent_ward";
+        const isRangedSummon = isTurret || sm.kind === "water_elemental" || sm.kind === "phoenix";
+        if (!isTurret && bestD > (isRangedSummon ? 190 : 48)) {
+          sm.x += Math.sign(nearest.x - sm.x) * (sm.kind === "wolf" ? 4.8 : 3.6);
+          sm.z += Math.sign(nearest.z - sm.z) * 2.2;
+        }
+        if (sm.atkCd <= 0 && bestD <= (isRangedSummon ? 360 : 75)) {
+          sm.atkCd = sm.kind === "phoenix" ? 26 : 38;
+          const smDmg = 14 + p.level * 4;
+          if (isRangedSummon) {
+            game.spellBeams.push({
+              x1: sm.x,
+              y1: sm.z - sm.y - 28,
+              x2: nearest.x,
+              y2: nearest.z - 42,
+              color: sm.kind === "phoenix" ? "#f97316" : sm.kind === "serpent_ward" ? "#eab308" : "#38bdf8",
+              timer: 12
+            });
+          }
+          damageEnemy(nearest, computePlayerScaledDamage(smDmg, nearest), sm.facing * 6, false);
+        }
+      } else if (sm.kind !== "serpent_ward") {
+        const followX = p.x - p.facing * 55;
+        if (Math.abs(followX - sm.x) > 36) sm.x += Math.sign(followX - sm.x) * 3.4;
       }
     }
 
@@ -2272,7 +2991,26 @@
         continue;
       }
 
-      // WC3 ENTANGLING ROOTS (缠绕): Rooted enemies are immobilized & take Nature DoT!
+      // WC3 Crowd Control States: Stun / Hex (Frog) / Sleep / Entangling Roots!
+      if (e.stunTimer > 0) {
+        e.stunTimer--;
+        e.vx = 0;
+        e.state = "idle";
+        continue;
+      }
+      if (e.hexTimer > 0) {
+        e.hexTimer--;
+        e.vx = (Math.random() - 0.5) * 1.4;
+        e.x = Math.max(90, Math.min(zone.width - 90, e.x + e.vx));
+        e.state = "idle";
+        continue;
+      }
+      if (e.sleepTimer > 0) {
+        e.sleepTimer--;
+        e.vx = 0;
+        e.state = "idle";
+        continue;
+      }
       if (e.rootTimer > 0) {
         e.rootTimer--;
         e.vx = 0;
@@ -2315,7 +3053,7 @@
               e.mp -= 14;
               hitDmg = Math.round(hitDmg * 1.25);
             }
-            damagePlayer(hitDmg, e.facing);
+            damagePlayer(hitDmg, e.facing, e);
           }
         }
         if (e.stateTimer <= 0) {
@@ -2418,61 +3156,64 @@
     }
   }
 
-  // --- HUD WITH LIVE MISSION IMPOSSIBLE TRACKER! ---
+  // --- HUD WITH TRILINGUAL LABELS & ALL 16 WC3 HERO ABILITY BARS! ---
   function drawHUD() {
     const p = game.player;
     const zone = ZONES[game.zoneIndex];
+    const ultOn = p.demonTimer > 0 || p.ultTimer > 0;
 
     drawRect(ctx, 0, 0, VIEW_W, 64, "rgba(9, 13, 22, 0.93)");
     drawRect(ctx, 0, 64, VIEW_W, 2, "#334155");
 
-    // 1. Skill Level Pill
-    drawRoundedBox(ctx, 10, 10, 88, 44, 8, p.demonTimer > 0 ? "#581c87" : "#1e3a8a", p.demonTimer > 0 ? "#4ade80" : "#fde047", 2);
-    drawCrispText(ctx, `LV.${p.level}`, 54, 32, { size: 18.5, align: "center", color: "#fde047" });
-    drawRect(ctx, 18, 42, 72, 6, "#090d16");
-    drawRect(ctx, 18, 42, Math.round(72 * Math.min(1, p.xp / p.xpNext)), 6, "#38bdf8");
+    // 1. Hero Name & Skill Level Pill
+    drawRoundedBox(ctx, 10, 10, 92, 44, 8, ultOn ? "#581c87" : "#1e3a8a", ultOn ? "#4ade80" : "#fde047", 2);
+    drawCrispText(ctx, `LV.${p.level}`, 56, 30, { size: 17.5, align: "center", color: "#fde047" });
+    drawRect(ctx, 18, 42, 76, 6, "#090d16");
+    drawRect(ctx, 18, 42, Math.round(76 * Math.min(1, p.xp / p.xpNext)), 6, "#38bdf8");
 
-    // 2. Dual Stacked HP (Stamina) & MP (Mana) Bars!
-    drawRoundedBox(ctx, 106, 9, 162, 20, 5, "#1e293b", "#475569", 1.5);
+    // 2. Dual Stacked HP & MP Bars!
+    drawRoundedBox(ctx, 108, 9, 158, 20, 5, "#1e293b", "#475569", 1.5);
     const hpRatio = Math.max(0, p.hp / p.maxHp);
     const barCol = hpRatio > 0.5 ? "#22c55e" : hpRatio > 0.25 ? "#eab308" : "#ef4444";
-    if (hpRatio > 0) drawRoundedBox(ctx, 108, 11, Math.max(6, Math.round(158 * hpRatio)), 16, 4, barCol);
-    drawCrispText(ctx, `HP ${p.hp}/${p.maxHp}`, 274, 24, { size: 13, color: "#f8fafc", family: FONT_MONO });
+    if (hpRatio > 0) drawRoundedBox(ctx, 110, 11, Math.max(6, Math.round(154 * hpRatio)), 16, 4, barCol);
+    drawCrispText(ctx, `${t("hudHp")} ${p.hp}/${p.maxHp}`, 272, 24, { size: 12.5, color: "#f8fafc", family: FONT_MONO });
 
-    drawRoundedBox(ctx, 106, 34, 162, 20, 5, "#0f172a", "#0284c7", 1.5);
+    drawRoundedBox(ctx, 108, 34, 158, 20, 5, "#0f172a", "#0284c7", 1.5);
     const mpRatio = Math.max(0, (p.mp || 0) / Math.max(1, p.maxMp || 65));
-    if (mpRatio > 0) drawRoundedBox(ctx, 108, 36, Math.max(6, Math.round(158 * mpRatio)), 16, 4, "#0284c7");
-    drawCrispText(ctx, `MP ${p.mp}/${p.maxMp}`, 274, 49, { size: 13, color: "#7dd3fc", family: FONT_MONO });
+    if (mpRatio > 0) drawRoundedBox(ctx, 110, 36, Math.max(6, Math.round(154 * mpRatio)), 16, 4, "#0284c7");
+    drawCrispText(ctx, `${t("hudMp")} ${p.mp}/${p.maxMp}`, 272, 49, { size: 12.5, color: "#7dd3fc", family: FONT_MONO });
 
     // 3. CHF Wallet (+ Pocket [U] Badge)
-    drawRoundedBox(ctx, 376, 10, 134, 44, 8, "#162033", "#22c55e", 1.5);
-    drawCrispText(ctx, `CHF ${p.chf}`, 443, 33, { size: 17.5, align: "center", color: "#4ade80", family: FONT_MONO });
+    drawRoundedBox(ctx, 378, 10, 132, 44, 8, "#162033", "#22c55e", 1.5);
+    drawCrispText(ctx, `CHF ${p.chf}`, 444, 32, { size: 17, align: "center", color: "#4ade80", family: FONT_MONO });
     drawCrispText(
       ctx,
-      p.bag ? `[U] POCKET READY` : p.weapon ? `WPN: ${WEAPON_TYPES[p.weapon].name.split(" ")[0]}` : "WALLET",
-      443,
+      p.bag ? t("hudPocketReady") : p.heroNameObj ? locText(p.heroNameObj) : t("hudWallet"),
+      444,
       49,
-      { size: 10.5, align: "center", color: p.bag ? "#fde047" : "#94a3b8", outline: null }
+      { size: 10.5, align: "center", color: p.bag ? "#fde047" : "#93c5fd", outline: null }
     );
 
-    // 4. WARCRAFT III 4-SLOT HERO ABILITY BAR ([1] 抽魔法, [2] 闪避, [3] 缠绕, [4] 6级变身大招)!
-    HERO_SKILLS.forEach((sk, idx) => {
+    // 4. WARCRAFT III 4-SLOT HERO ABILITY BAR (Localized in EN / 中文 / DE)!
+    const hSkills = p.heroSkills || HERO_SKILLS;
+    hSkills.forEach((sk, idx) => {
       const sx = 520 + idx * 114;
+      const skKey = sk.kind || sk.id;
       const unlocked = p.level >= sk.unlockLv;
-      const cd = p.skillCds[sk.id] || 0;
+      const cd = p.skillCds[skKey] || 0;
       const enoughMp = p.mp >= sk.mpCost;
-      const isDemonActive = sk.id === "metamorphosis" && p.demonTimer > 0;
+      const isUltSlotActive = idx === 3 && ultOn;
 
       const bg = !unlocked
         ? "#0f172a"
-        : isDemonActive
+        : isUltSlotActive
         ? "#581c87"
         : cd > 0 || !enoughMp
         ? "#1e293b"
         : "#172554";
       const border = !unlocked
         ? "#334155"
-        : isDemonActive
+        : isUltSlotActive
         ? "#4ade80"
         : cd > 0
         ? "#64748b"
@@ -2480,28 +3221,32 @@
         ? sk.color
         : "#0284c7";
 
-      drawRoundedBox(ctx, sx, 9, 108, 46, 8, bg, border, isDemonActive ? 2.5 : 2);
-      drawCrispText(ctx, sk.short, sx + 54, 27, {
-        size: 13.5,
+      drawRoundedBox(ctx, sx, 9, 108, 46, 8, bg, border, isUltSlotActive ? 2.5 : 2);
+      const rawName = locText(sk.name);
+      const cleanName = rawName.replace(/\(.*\)/, "").trim();
+      const shortTitle = `${idx + 1}:${cleanName.length > 9 ? cleanName.slice(0, 8) + "…" : cleanName}`;
+      drawCrispText(ctx, shortTitle, sx + 54, 27, {
+        size: 12.5,
         align: "center",
-        color: !unlocked ? "#64748b" : isDemonActive ? "#4ade80" : "#ffffff",
+        color: !unlocked ? "#64748b" : isUltSlotActive ? "#4ade80" : "#ffffff",
         outline: null
       });
 
       let subLabel = `${sk.mpCost} MP`;
       let subCol = enoughMp ? "#7dd3fc" : "#f87171";
       if (!unlocked) {
-        subLabel = `🔒 LV.${sk.unlockLv}`;
+        subLabel = `🔒 Lv.${sk.unlockLv}`;
         subCol = "#64748b";
-      } else if (isDemonActive) {
-        subLabel = `😈 ${Math.ceil(p.demonTimer / 60)}s`;
+      } else if (isUltSlotActive) {
+        const rem = Math.max(p.demonTimer || 0, p.ultTimer || 0);
+        subLabel = `★ ${Math.ceil(rem / 60)}s`;
         subCol = "#fde047";
       } else if (cd > 0) {
-        subLabel = `CD ${(cd / 60).toFixed(1)}s`;
+        subLabel = `${t("hudCooldown")} ${(cd / 60).toFixed(1)}s`;
         subCol = "#cbd5e1";
       }
       drawCrispText(ctx, subLabel, sx + 54, 46, {
-        size: 11.5,
+        size: 11,
         align: "center",
         family: FONT_MONO,
         color: subCol,
@@ -2663,6 +3408,31 @@
       renderables.push({ z: e.z, draw: () => drawFighter(ctx, e, game.camX, time, game.player.level) });
     }
 
+    // Render WC3 Summoned Units (Water Elemental, Spirit Wolves, Serpent Wards, Treants, Beetles, Phoenix, Infernal)!
+    for (const sm of game.summons) {
+      renderables.push({
+        z: sm.z,
+        draw: () => {
+          const sx = sm.x - game.camX;
+          const sy = sm.z - sm.y - Math.sin(time * 0.01 + sm.id) * 4;
+          const colMap = {
+            water_elemental: ["#0284c7", "#bae6fd"],
+            wolf: ["#64748b", "#f8fafc"],
+            serpent_ward: ["#ca8a04", "#fef08a"],
+            treant: ["#15803d", "#86efac"],
+            beetle: ["#4c1d95", "#a855f7"],
+            phoenix: ["#ea580c", "#fde047"],
+            infernal: ["#14532d", "#4ade80"],
+            undead_knight: ["#1e1b4b", "#38bdf8"],
+            blade_clone: ["#991b1b", "#38bdf8"]
+          };
+          const [mainC, trimC] = colMap[sm.kind] || ["#0284c7", "#fde047"];
+          drawRoundedBox(ctx, sx - 18, sy - 42, 36, 40, 10, mainC, trimC, 2.5);
+          drawRect(ctx, sx + sm.facing * 4, sy - 32, 6, 4, "#ffffff");
+        }
+      });
+    }
+
     renderables.push({ z: game.player.z, draw: () => drawFighter(ctx, game.player, game.camX, time, game.player.level) });
 
     for (const tw of game.thrownWeapons) {
@@ -2681,7 +3451,7 @@
           ctx.fill();
           ctx.beginPath();
           ctx.arc(ox, oy, 10, 0, Math.PI * 2);
-          ctx.fillStyle = "#4ade80";
+          ctx.fillStyle = orb.color || "#4ade80";
           ctx.fill();
         }
       });
@@ -2690,7 +3460,7 @@
     renderables.sort((a, b) => a.z - b.z);
     for (const r of renderables) r.draw();
 
-    // Draw WC3 Mana Burn Fel Beams!
+    // Draw WC3 Spell Beams!
     for (const bm of game.spellBeams) {
       ctx.save();
       ctx.strokeStyle = bm.color;
@@ -2725,57 +3495,46 @@
 
     drawRoundedBox(ctx, 64, 38, VIEW_W - 128, VIEW_H - 76, 16, "#0f172a", "#fde047", 3);
     drawSwissFlag(ctx, 96, 62, 42);
-    drawCrispText(ctx, "AGENT DOSSIER: SKILL LEVEL, GEAR & GLOBAL CAMPAIGN", 156, 92, {
-      size: 25,
+    drawCrispText(ctx, t("statsTitle"), 156, 92, {
+      size: 24,
       color: "#fde047"
     });
 
     const p = game.player;
+    const hSkills = p.heroSkills || HERO_SKILLS;
+    const skillStr = hSkills.map((sk, idx) => `[${idx + 1}] ${locText(sk.name)}`).join(" • ");
+
     const statsList = [
-      ["STORY CHAPTER", `MISSION ${Math.min(7, game.story.chapter)} / 7`],
-      ["HERO LEVEL", `LV.${p.level} (${p.xp}/${p.xpNext} XP)`],
-      ["STAMINA (HP)", `${p.hp} / ${p.maxHp}`],
-      ["MANA (MP)", `${p.mp} / ${p.maxMp}`],
-      ["WC3 SKILLS", `1:抽魔法 • 2:${p.level >= 2 ? "闪避✓" : "Lv2"} • 3:${p.level >= 4 ? "缠绕✓" : "Lv4"} • 4:${p.level >= 6 ? "变身✓" : "Lv6"}`],
-      ["WALLET", `CHF ${p.chf}.00`],
-      ["SWISSPASS", p.hasGA ? "GA CARD ✓" : p.hasHalbtax ? "HALBTAX ✓" : "NONE"],
-      ["PACIFIC CHIEFS", `${game.story.apacCleared.size} / 2`]
+      ["HERO", `${p.heroNameObj ? locText(p.heroNameObj) : p.name} [V]`],
+      ["CHAPTER", t("dossierChapter", { c: Math.min(7, game.story.chapter) })],
+      ["LEVEL", `LV.${p.level} (${p.xp}/${p.xpNext} XP)`],
+      [t("hudHp"), `${p.hp} / ${p.maxHp}`],
+      [t("hudMp"), `${p.mp} / ${p.maxMp}`],
+      [t("hudWallet"), `CHF ${p.chf}.00`],
+      ["SWISSPASS", p.hasGA ? "GA ✓" : p.hasHalbtax ? "HALBTAX ✓" : "-"],
+      ["APAC", `${game.story.apacCleared.size} / 2`]
     ];
 
     statsList.forEach(([label, val], idx) => {
-      const sy = 148 + idx * 46;
-      drawCrispText(ctx, label, 102, sy, { size: 17.5, color: "#cbd5e1" });
-      drawCrispText(ctx, String(val), 505, sy, { size: 17.5, align: "right", color: "#4ade80", family: FONT_MONO });
+      const sy = 148 + idx * 44;
+      drawCrispText(ctx, label, 102, sy, { size: 17, color: "#cbd5e1" });
+      drawCrispText(ctx, String(val), 495, sy, { size: 17, align: "right", color: "#4ade80", family: FONT_MONO });
     });
 
-    drawCrispText(ctx, "7-CHAPTER GLOBAL CAMPAIGN (40 CITIES & STATIONS):", 545, 148, { size: 18.5, color: "#38bdf8" });
-    const chList = [
-      "1. 🦊 ZÜRICH FOXTRAIL: Stadelhofen -> Zoo (Tram 6) -> Uetliberg (S10)",
-      "2. HALLENBAD OERLIKON (Learn Swiss!) -> INTERLAKEN (SBB IC61)",
-      "3. PRIME TOWER: Fight Floor 1 -> 18 -> 35 Elevator & Clouds Café",
-      "4. EUROPE: MUNICH (EuroCity) -> PARIS -> LONDON MI6 (Eurostar)",
-      "5. NORTH AMERICA: TORONTO & VANCOUVER -> United SFO -> SILICON VALLEY",
-      "6. ASIA: SEOUL Cyber-Chip + SINGAPORE Microfilm + 2 APAC Chiefs",
-      "7. FINALE: Return to ETH Polyterrasse & Rescue Ambassador Keller!"
-    ];
-    chList.forEach((c, i) => {
+    drawCrispText(ctx, skillStr, VIEW_W / 2, 526, { size: 14.5, align: "center", color: "#fde047" });
+
+    window.ZCR.MISSIONS.forEach((m, i) => {
       const done = game.story.chapter > i + 1;
       const curr = game.story.chapter === i + 1;
-      drawCrispText(ctx, (done ? "✓ " : curr ? "► " : "  ") + c, 545, 184 + i * 35, {
-        size: 14.5,
+      drawCrispText(ctx, (done ? "✓ " : curr ? "► " : "  ") + locText(m.title), 535, 160 + i * 44, {
+        size: 14,
         weight: "600",
         color: done ? "#4ade80" : curr ? "#fde047" : "#94a3b8",
         outline: null
       });
     });
 
-    drawCrispText(ctx, "TRAINING HUBS: Google Zürich • Oerlikon Boxing • Roche Basel • CERN • CSCS • Tokyo Dojo", 545, 455, {
-      size: 14,
-      color: "#7dd3fc",
-      outline: null
-    });
-
-    drawCrispText(ctx, "PRESS [TAB / ESC] TO RESUME   •   PRESS [B] FOR MISSION BRIEFING", VIEW_W / 2, 648, {
+    drawCrispText(ctx, t("statsResume"), VIEW_W / 2, 648, {
       size: 17.5,
       align: "center",
       color: "#fde047"
@@ -2790,59 +3549,73 @@
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
-    drawSwissFlag(ctx, 74, 42, 64);
-    drawCrispText(ctx, "LIMMAT CITY RANSOM", 156, 94, { size: 52, color: "#fde047", outlineWidth: 7 });
-    drawCrispText(ctx, "OPERATION EDELWEISS", 805, 92, { size: 28, color: "#ffffff", outlineWidth: 5 });
-    drawCrispText(
-      ctx,
-      "ZÜRICH FOXTRAIL • HALLENBAD OERLIKON • INTERLAKEN • MUNICH • LONDON • TORONTO/VANCOUVER • SEOUL • SINGAPORE",
-      640,
-      138,
-      { size: 14.5, align: "center", color: "#f8fafc" }
-    );
+    // Top-Right Clickable Language Selector Pills (ENGLISH | 中文 | DEUTSCH)
+    const langs = [
+      { id: "en", label: "ENGLISH" },
+      { id: "zh", label: "中文" },
+      { id: "de", label: "DEUTSCH" }
+    ];
+    langs.forEach((lg, idx) => {
+      const lx = 936 + idx * 104;
+      const active = getLang() === lg.id;
+      drawRoundedBox(ctx, lx, 22, 96, 40, 8, active ? "#16a34a" : "#0f172a", active ? "#fde047" : "#64748b", 2);
+      drawCrispText(ctx, lg.label, lx + 48, 48, {
+        size: 14.5,
+        align: "center",
+        color: active ? "#ffffff" : "#cbd5e1",
+        outline: null
+      });
+    });
 
-    drawRoundedBox(ctx, 76, 168, 865, 315, 16, "rgba(15, 23, 42, 0.94)", "#facc15", 3);
-    drawCrispText(ctx, "=== TOP SECRET: SWISS & WORLD MISSION CAMPAIGN ===", 508, 206, {
-      size: 21.5,
+    drawSwissFlag(ctx, 74, 42, 64);
+    drawCrispText(ctx, t("gameTitle"), 156, 90, { size: 46, color: "#fde047", outlineWidth: 7 });
+    drawCrispText(ctx, t("gameSub"), 156, 126, { size: 20, color: "#ffffff", outlineWidth: 4 });
+    drawCrispText(ctx, t("headerSubtitle"), 640, 156, { size: 14, align: "center", color: "#fef08a" });
+
+    drawRoundedBox(ctx, 76, 178, 865, 312, 16, "rgba(15, 23, 42, 0.94)", "#facc15", 3);
+    drawCrispText(ctx, t("titleBanner"), 508, 216, {
+      size: 20.5,
       align: "center",
       color: "#fde047"
     });
 
-    const lines = [
-      "1. 🦊 ZÜRICH FOXTRAIL + Learn 'Schwiizerdütsch' at HALLENBAD OERLIKON for INTERLAKEN!",
-      "2. RAID PRIME TOWER via Glass Elevators, then ride EuroCity to MUNICH & Eurostar to LONDON!",
-      "3. TRACK KIDNAPPERS across TORONTO & VANCOUVER -> United SFO -> SILICON VALLEY!",
-      "4. CRACK SEOUL Cyber-Chip & SINGAPORE Merlion Microfilm (+ Shanghai / Tokyo / Sydney)!",
-      "5. LOCAL LANGUAGE VOICE-OVERS, National Flags, Swisslos & Dynamic High-Level Enemies!"
-    ];
+    const lines = [t("titleLine1"), t("titleLine2"), t("titleLine3"), t("titleLine4"), t("titleLine5")];
     lines.forEach((line, idx) => {
-      drawCrispText(ctx, line, 100, 246 + idx * 40, { size: 17, weight: "600", color: "#f1f5f9" });
+      drawCrispText(ctx, line, 100, 256 + idx * 42, { size: 16.5, weight: "600", color: "#f1f5f9" });
     });
 
+    // Live Showcase Cycling Through All 16 Warcraft III Heroes on Title Screen!
+    const showcaseHero = WC3_HEROES[Math.floor(time / 1800) % WC3_HEROES.length];
     drawFighter(
       ctx,
       {
-        x: 1065,
-        z: 575,
+        x: 1085,
+        z: 505,
         y: 0,
         facing: -1,
-        state: Math.floor(time / 600) % 2 === 0 ? "punch" : "idle",
+        state: Math.floor(time / 550) % 2 === 0 ? "punch" : "idle",
         isPlayer: true,
-        shirt: "#dc2626",
-        pants: "#1d4ed8",
-        skin: "#f4c29f",
-        hair: "#291d18",
-        scale: 1.5,
-        stoneHandsFx: Math.floor(time / 600) % 2 === 0
+        heroStyle: showcaseHero.style,
+        shirt: showcaseHero.shirt,
+        pants: showcaseHero.pants,
+        skin: showcaseHero.skin,
+        hair: showcaseHero.hair,
+        accent: showcaseHero.accent,
+        scale: 1.55
       },
       0,
       time
     );
+    drawCrispText(ctx, locText(showcaseHero.name), 1085, 542, {
+      size: 20,
+      align: "center",
+      color: "#fde047"
+    });
 
     if (Math.floor(time / 450) % 2 === 0) {
-      drawRoundedBox(ctx, 240, 565, 800, 62, 14, "#16a34a", "#ffffff", 3);
-      drawCrispText(ctx, "CLICK OR PRESS [ENTER / SPACE / J] TO ACCEPT YOUR MISSION!", 640, 604, {
-        size: 22,
+      drawRoundedBox(ctx, 210, 568, 860, 62, 14, "#16a34a", "#ffffff", 3);
+      drawCrispText(ctx, t("titleStartBtn"), 640, 607, {
+        size: 21,
         align: "center",
         color: "#ffffff"
       });
@@ -2856,25 +3629,23 @@
 
     drawRoundedBox(ctx, 140, 86, VIEW_W - 280, 548, 18, "#0f172a", "#fde047", 4);
     drawSwissFlag(ctx, 608, 114, 64);
-    drawCrispText(ctx, "MISSION ACCOMPLISHED! AMBASSADOR RESCUED!", 640, 220, {
-      size: 31,
+    drawCrispText(ctx, t("victoryTitle"), 640, 220, {
+      size: 30,
       align: "center",
       color: "#fde047"
     });
 
+    const p = game.player;
     const lines = [
-      `Final Secret Agent Rank: SKILL LEVEL ${game.player.level}`,
-      `Global Cities Visited: ${Array.from(game.visitedCities).join(" • ")}`,
-      "",
-      "From Zürich HB & Prime Tower's 35th Floor to Paris, Silicon Valley,",
-      "Asia-Pacific, and back to ETH Polyterrasse — Ambassador Keller is free!"
+      `${p.heroNameObj ? locText(p.heroNameObj) : p.name}  •  LV.${p.level}`,
+      `${Array.from(game.visitedCities).join(" • ")}`
     ];
     lines.forEach((l, i) => {
-      drawCrispText(ctx, l, 640, 286 + i * 40, { size: 19, weight: "600", align: "center", color: "#f8fafc" });
+      drawCrispText(ctx, l, 640, 310 + i * 48, { size: 20, weight: "600", align: "center", color: "#f8fafc" });
     });
 
-    drawCrispText(ctx, "[J / ENTER] FREE-ROAM THE GLOBE   •   [R] NEW CAMPAIGN", 640, 568, {
-      size: 19,
+    drawCrispText(ctx, "[J / ENTER]   •   [R]", 640, 568, {
+      size: 20,
       align: "center",
       color: "#4ade80"
     });
@@ -2888,15 +3659,22 @@
   function tick() {
     if (justPressed["KeyM"]) {
       const muted = audio.toggleMute();
-      btnMute.textContent = muted ? "SOUND: OFF [M]" : "SOUND: ON [M]";
+      btnMute.textContent = muted ? t("btnSoundOff") : t("btnSoundOn");
     }
 
     if (game.mode === "title") {
-      if (justPressed["Enter"] || justPressed["Space"] || justPressed["KeyJ"] || justPressed["KeyZ"]) {
-        startNewGame();
+      if (justPressed["KeyL"]) {
+        cycleLang();
+        audio.sfxCursor();
+      } else if (justPressed["Enter"] || justPressed["Space"] || justPressed["KeyJ"] || justPressed["KeyZ"] || justPressed["KeyV"]) {
+        openHeroSelectNewGame();
       }
+    } else if (game.mode === "hero_select") {
+      updateHeroSelect();
     } else if (game.mode === "dossier") {
-      if (
+      if (justPressed["KeyV"]) {
+        openHeroSelectMidGame();
+      } else if (
         justPressed["Enter"] ||
         justPressed["Space"] ||
         justPressed["KeyB"] ||
@@ -2919,7 +3697,9 @@
     } else if (game.mode === "elevator_ride") {
       updateElevatorRide();
     } else if (game.mode === "stats") {
-      if (justPressed["Tab"] || justPressed["KeyI"] || justPressed["Escape"] || justPressed["KeyK"] || justPressed["KeyX"]) {
+      if (justPressed["KeyV"]) {
+        openHeroSelectMidGame();
+      } else if (justPressed["Tab"] || justPressed["KeyI"] || justPressed["Escape"] || justPressed["KeyK"] || justPressed["KeyX"]) {
         game.mode = "street";
         btnStats.classList.remove("active");
         audio.sfxCursor();
@@ -2929,7 +3709,7 @@
         game.mode = "street";
         audio.playMusic("street");
       } else if (justPressed["KeyR"]) {
-        startNewGame();
+        openHeroSelectNewGame();
       }
     }
 
@@ -2941,6 +3721,7 @@
     ctx.clearRect(0, 0, VIEW_W, VIEW_H);
 
     if (game.mode === "title") drawTitleScreen(now);
+    else if (game.mode === "hero_select") drawHeroSelectScreen(ctx, game.heroSelectIndex, now);
     else if (game.mode === "dossier") {
       drawStreetScene(now);
       drawMissionDossierModal(ctx, game.story, game.player, game.caughtAirports);
@@ -2979,6 +3760,9 @@
   window.ZCR.startElevatorRide = startElevatorRide;
   window.ZCR.loadZone = loadZone;
   window.ZCR.castHeroSkill = castHeroSkill;
+  window.ZCR.applyHeroToPlayer = applyHeroToPlayer;
+  window.ZCR.confirmHeroSelection = confirmHeroSelection;
+  window.ZCR.startNewGame = startNewGame;
   window.ZCR.computePlayerScaledDamage = computePlayerScaledDamage;
 
   requestAnimationFrame(loop);

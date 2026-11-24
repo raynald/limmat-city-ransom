@@ -21,7 +21,9 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
 | **`J`** or **`Z`** | Punch / Pick Up Weapon / Confirm Purchase |
 | **`K`** or **`X`** | Kick / Throw Held Weapon / Back |
 | **`Space`** | Jump (combine with `J`/`K` for Jump-Kick / Acro Flip!) |
-| **`1` / `2` / `3` / `4`** | **Warcraft III Hero Skills**: `[1]` Mana Burn 抽魔法 • `[2]` Evasion 闪避 (Lv.2) • `[3]` Entangle 缠绕 (Lv.4) • `[4]` Metamorphosis 恶魔变身大招 (Lv.6) |
+| **`1` / `2` / `3` / `4`** | **Warcraft III Hero Skills**: `[1]` Lv.1 • `[2]` Lv.2 • `[3]` Lv.4 • `[4]` Lv.6 Ultimate |
+| **`V`** *(or `HERO` button)* | Open **16-Hero Warcraft III Selector** (switch across 4 Races × 4 Heroes anytime!) |
+| **`LANG` button** *(or `L` on Title / Hero Select)* | Switch UI Language cleanly between **English**, **中文**, and **Deutsch** |
 | **`E`** or **`↑`** | Talk to NPC / Inspect 🦊 Foxtrail Post / Ride Elevator / Enter Shop / Board Transit |
 | **`U`** | Use Takeaway HP & MP Potion / Snack from Pocket |
 | **`B`** | Open / Close **Top-Secret Mission Dossier** |
@@ -50,7 +52,13 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
 - **RPG Skill Leveling, Dynamic Enemy Scaling & 🍀 Swisslos**:
   - Start at **Lv.1** and train at **Google Zürich**, **Hallenbad Oerlikon**, **Oerlikon Boxing**, **Roche Basel**, **CERN Geneva**, **CSCS Lugano**, **ETH Robotics**, **London Savile Row**, **Toronto Vector AI Lab**, **Silicon Valley AI Keynote**, **Seoul Kukkiwon Taekwondo**, **Shanghai Bund Wushu**, and **Tokyo Nekketsu Dojo**.
   - Enemies and bosses dynamically scale up in level, stamina, XP, and drop larger Swiss Franc banknotes (`CHF 20` up to purple `CHF 1,000` notes) as you grow stronger — or test your luck on **Swisslos Subito!** (`up to CHF 600`) and **Swiss Lotto 6/42** (`up to CHF 3,500`)!
-  - **Warcraft III Hero `MP` & Abilities (`英雄魔法与技能`)**: Manage both **HP** and **MP** (replenishable in shops and takeaway flasks) to cast **`[1]` Mana Burn (`抽魔法`)**, **`[2]` Evasion (`闪避`, Lv.2 passive dodge + blink dash)**, **`[3]` Entangling Roots (`缠绕`, Lv.4 root + DoT)**, and **`[4]` Metamorphosis (`6级恶魔变身大招`, winged Demon Form with Ranged Chaos Fireballs!)**.
+  - **3 Selectable UI Languages (`English` • `中文` • `Deutsch`)**: Switch the entire interface, HUD, controls bar, mission dossiers, and ability names cleanly anytime with zero mixed-language clutter.
+  - **All 16 *Warcraft III* Heroes across 4 Races (`64 Abilities & Lv.6 Ultimates`)**:
+    - **Human Alliance**: `Paladin`, `Archmage`, `Mountain King`, `Blood Mage`
+    - **Orc Horde**: `Blademaster`, `Far Seer`, `Tauren Chieftain`, `Shadow Hunter`
+    - **Undead Scourge**: `Death Knight`, `Lich`, `Dreadlord`, `Crypt Lord`
+    - **Night Elf Sentinels**: `Demon Hunter`, `Keeper of the Grove`, `Priestess of the Moon`, `Warden`
+    - Manage **HP** and **MP** (replenishable in shops and `[U]` takeaway potions) to unleash signature spells, summoned units (*Water Elementals, Spirit Wolves, Serpent Wards, Treants, Carrion Beetles, Phoenix, Infernal*), passive auras (*Devotion, Brilliance, Bash, Critical Strike, Endurance, Unholy, Vampiric, Thorns, Evasion, Trueshot*), and Lv.6 Ultimates (*Avatar, Bladestorm, Metamorphosis, Starfall, Death & Decay, Big Bad Voodoo, Reincarnation*, and more)!
 
 ---
 
@@ -75,8 +83,9 @@ limmat-city-ransom/
 │   └── style.css     # Responsive Swiss arcade cabinet styling & optional CRT scanlines
 ├── js/
 │   ├── audio.js      # Web Audio chiptune synthesizer, SFX & multilingual Web Speech voice-overs
-│   ├── data.js       # 40 Swiss/global zones, shops, Swisslos, real ZVV/SBB/Eurostar routes & fares
-│   ├── story.js      # 7-Chapter Operation Edelweiss & Zürich Foxtrail campaign engine
+│   ├── data.js       # 40 Swiss/global zones, shops, Swisslos, real airlines & transit routes/fares
+│   ├── heroes.js     # EN/中文/DE i18n engine + all 16 Warcraft III Heroes (4 Races × 4 Heroes)
+│   ├── story.js      # Trilingual 7-Chapter Operation Edelweiss & Zürich Foxtrail campaign engine
 │   ├── vehicles.js   # Vector VBZ Cobra tram, buses, SBB/SZU/TGV trains & live Perlschnur stop bar
 │   ├── sprites.js    # HD fighters, 11 national flags, landmarks, ski/swim/paraglide & shop scenes
 │   └── game.js       # Core 60fps loop, physics, dynamic level scaling, combat & state machine

@@ -113,49 +113,49 @@
       slot: 1,
       key: "Digit1",
       id: "mana_burn",
-      name: "MANA BURN 抽魔法",
-      short: "1:抽魔法",
+      name: { en: "Mana Burn", zh: "法力燃烧", de: "Manabrand" },
+      short: "1:MANA",
       unlockLv: 1,
       mpCost: 18,
       cdTicks: 180,
       color: "#a855f7",
-      desc: "[1] Drains enemy MP & deals bonus fel-burn damage!"
+      desc: { en: "Drains enemy MP & deals fel-burn damage!", zh: "抽取敌人魔法并造成邪能灼烧伤害！", de: "Verbrennt Gegner-MP & verursacht Schaden!" }
     },
     {
       slot: 2,
       key: "Digit2",
-      id: "evasion",
-      name: "EVASION 闪避",
-      short: "2:闪避",
+      id: "evasion_dash",
+      name: { en: "Blur Dash", zh: "疾影闪避", de: "Schattensprint" },
+      short: "2:BLUR",
       unlockLv: 2,
       mpCost: 14,
       cdTicks: 150,
       color: "#38bdf8",
-      desc: "[2] Passive 25-38% dodge + Active 100%-dodge blink dash!"
+      desc: { en: "100%-evasion blink dash slicing through foes!", zh: "100%闪避瞬移冲刺并斩击沿途敌人！", de: "100%-Ausweich-Sprint durch Gegner!" }
     },
     {
       slot: 3,
       key: "Digit3",
-      id: "entangle",
-      name: "ENTANGLE 缠绕",
-      short: "3:缠绕",
+      id: "immolation",
+      name: { en: "Immolation", zh: "献祭烈焰", de: "Feuerbrand" },
+      short: "3:FEL",
       unlockLv: 4,
-      mpCost: 28,
-      cdTicks: 320,
+      mpCost: 26,
+      cdTicks: 280,
       color: "#22c55e",
-      desc: "[3] Roots nearby enemies for 3.8s + Nature DoT!"
+      desc: { en: "Engulfs nearby enemies in emerald fel flames!", zh: "翠绿邪能烈焰灼烧周围所有敌人！", de: "Umhüllt nahe Gegner mit Teufelsflammen!" }
     },
     {
       slot: 4,
       key: "Digit4",
-      id: "metamorphosis",
-      name: "DEMON FORM 变身",
-      short: "4:变身大招",
+      id: "ult_metamorphosis",
+      name: { en: "Metamorphosis", zh: "恶魔变身", de: "Metamorphose" },
+      short: "4:ULT",
       unlockLv: 6,
       mpCost: 60,
       cdTicks: 1320,
       color: "#ef4444",
-      desc: "[4] Lv.6 Ultimate! Winged Demon Form + Ranged Chaos Fireballs!"
+      desc: { en: "Winged Demon Form + Ranged Chaos Fireballs!", zh: "化身为展翼恶魔形态，发射混乱火球！", de: "Geflügelte Dämonenform + Chaos-Feuerbälle!" }
     }
   ];
 
