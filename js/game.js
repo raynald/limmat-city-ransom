@@ -11,8 +11,8 @@
     TRANSIT_MODES,
     WEAPON_TYPES,
     HERO_SKILLS,
-    WC3_RACES,
-    WC3_HEROES,
+    HERO_FACTIONS,
+    MYTHIC_HEROES,
     getLang,
     setLang,
     cycleLang,
@@ -31,6 +31,7 @@
     TAUNT_QUOTES,
     FOXTRAIL_CLUES,
     getRouteTransportInfo,
+    getStationFilteredModes,
     getReachableCityGroups,
     getLineRouteDetails,
     computeSwissFare,
@@ -109,7 +110,6 @@
   // Header Buttons
   const btnLang = document.getElementById("btn-lang");
   const btnMission = document.getElementById("btn-mission");
-  const btnTransit = document.getElementById("btn-transit");
   const btnStats = document.getElementById("btn-stats");
   const btnCrt = document.getElementById("btn-crt");
   const btnMute = document.getElementById("btn-mute");
@@ -151,18 +151,12 @@
     if (game.mode === "street") {
       game.mode = "stats";
       btnStats.classList.add("active");
-      btnTransit.classList.remove("active");
       audio.sfxCursor();
     } else if (game.mode === "stats") {
       game.mode = "street";
       btnStats.classList.remove("active");
       audio.sfxCursor();
     }
-  });
-
-  btnTransit.addEventListener("click", () => {
-    if (game.mode === "street") openTransitBoard("sbb");
-    else if (game.mode === "transit_menu") closeTransitBoard();
   });
 
   // Mouse Click Support across Screens!
@@ -186,14 +180,14 @@
     }
 
     if (game.mode === "hero_select") {
-      for (let col = 0; col < WC3_RACES.length; col++) {
+      for (let col = 0; col < HERO_FACTIONS.length; col++) {
         const cx = 24 + col * 216;
         if (mx >= cx && mx <= cx + 206) {
-          const raceHeroes = WC3_HEROES.filter((h) => h.race === WC3_RACES[col].id);
+          const raceHeroes = MYTHIC_HEROES.filter((h) => h.race === HERO_FACTIONS[col].id);
           for (let row = 0; row < raceHeroes.length; row++) {
             const hy = 130 + row * 116;
             if (my >= hy && my <= hy + 106) {
-              const gIdx = WC3_HEROES.indexOf(raceHeroes[row]);
+              const gIdx = MYTHIC_HEROES.indexOf(raceHeroes[row]);
               if (game.heroSelectIndex === gIdx) {
                 confirmHeroSelection();
               } else {
@@ -269,7 +263,7 @@
 
       if (mx >= 1006 && mx <= 1222 && my >= 644 && my <= 682) return closeTransitBoard();
 
-      const reachableGroups = getReachableCityGroups(game.zoneIndex);
+      const reachableGroups = getReachableCityGroups(game.zoneIndex, ts.stationMode);
       if (reachableGroups.length === 0) return;
 
       const tabStep = Math.min(68, Math.floor(408 / reachableGroups.length));
@@ -303,13 +297,13 @@
 
       const targetZ = cityZones[Math.min(ts.zoneRow, cityZones.length - 1)];
       if (targetZ) {
-        const rInfo = getRouteTransportInfo(game.zoneIndex, targetZ.id);
-        if (rInfo.validModes.length > 0 && my >= 574 && my <= 622) {
-          const slotW = Math.min(215, Math.floor(868 / rInfo.validModes.length) - 8);
-          for (let mIdx = 0; mIdx < rInfo.validModes.length; mIdx++) {
+        const vModes = getStationFilteredModes(game.zoneIndex, targetZ.id, ts.stationMode);
+        if (vModes.length > 0 && my >= 574 && my <= 622) {
+          const slotW = Math.min(215, Math.floor(868 / vModes.length) - 8);
+          for (let mIdx = 0; mIdx < vModes.length; mIdx++) {
             const bx = 336 + mIdx * (slotW + 10);
             if (mx >= bx && mx <= bx + slotW) {
-              ts.selectedMode = rInfo.validModes[mIdx];
+              ts.selectedMode = vModes[mIdx];
               confirmTransitSelection();
               return;
             }
@@ -339,7 +333,7 @@
 
   const game = {
     mode: "title", // title | hero_select | altar_revive | dossier | street | shop | transit_menu | transit_ride | elevator_ride | stats | victory
-    heroSelectIndex: 12, // Default: Demon Hunter (index 12 in 16 WC3 Heroes)
+    heroSelectIndex: 12, // Default: Demon Hunter (index 12 in 16 Mythic Heroes)
     altarState: { message: "" },
     zoneIndex: 1,
     camX: 0,
@@ -354,7 +348,7 @@
     transitionAlpha: 0,
     tram: { x: -560, dir: 1, speed: 4.8, waitTimer: 80, bellPlayed: false },
     shopState: { shopId: null, cursor: 0, message: "", talkTimer: 0, eatingAnim: 0 },
-    transitState: { cityTab: 0, zoneRow: 0, selectedMode: "sbb", message: "" },
+    transitState: { cityTab: 0, zoneRow: 0, selectedMode: "sbb", stationMode: null, message: "" },
     transitRide: { mode: "sbb", targetZoneId: 0, fareToBill: 0, usedEasyRide: false, receiptText: "", timer: 0 },
     elevatorRide: { fromFloor: 1, toFloor: 18, targetZoneId: 19, timer: 0, totalTimer: 120 },
     player: null,
@@ -519,7 +513,7 @@
   }
 
   function confirmHeroSelection() {
-    const chosen = WC3_HEROES[game.heroSelectIndex] || WC3_HEROES[12];
+    const chosen = MYTHIC_HEROES[game.heroSelectIndex] || MYTHIC_HEROES[12];
     startNewGame(chosen.id);
   }
 
@@ -647,7 +641,7 @@
 
   function startNewGame(heroId) {
     audio.ensureContext();
-    const chosenHero = heroId || (WC3_HEROES[game.heroSelectIndex] && WC3_HEROES[game.heroSelectIndex].id) || "demon_hunter";
+    const chosenHero = heroId || (MYTHIC_HEROES[game.heroSelectIndex] && MYTHIC_HEROES[game.heroSelectIndex].id) || "demon_hunter";
     game.player = createPlayer(chosenHero);
     game.bossDefeated = false;
     game.story = createStoryState();
@@ -689,7 +683,7 @@
     ];
     const maxMp = 30 + scaledLv * 14;
 
-    // Assign Warcraft III Hero Abilities to Enemies based on Type & Level!
+    // Assign Mythic Hero Abilities to Enemies based on Type & Level!
     let enemySkills = ["storm_bolt"];
     let skillBadge = "⚡";
     if (tpl.type === "boss") {
@@ -1015,9 +1009,9 @@
     }
   }
 
-  // --- SIMPLIFIED, CONTEXT-AWARE TRANSPORT BOARD (ONLY REACHABLE DESTINATIONS!) ---
+  // --- STATION-SPECIFIC, CONTEXT-AWARE TRANSPORT BOARD (ONLY REACHABLE DESTINATIONS!) ---
   function getZonesInSelectedGroup() {
-    const reachableGroups = getReachableCityGroups(game.zoneIndex);
+    const reachableGroups = getReachableCityGroups(game.zoneIndex, game.transitState.stationMode);
     if (reachableGroups.length === 0) return [];
     const group = reachableGroups[Math.min(game.transitState.cityTab || 0, reachableGroups.length - 1)];
     return group ? group.zones : [];
@@ -1029,21 +1023,21 @@
     if (cityZones.length === 0) return;
     const targetZ = cityZones[Math.min(ts.zoneRow, cityZones.length - 1)];
     if (!targetZ) return;
-    const rInfo = getRouteTransportInfo(game.zoneIndex, targetZ.id);
-    if (rInfo.validModes.length > 0 && !rInfo.validModes.includes(ts.selectedMode)) {
-      ts.selectedMode = rInfo.validModes[0];
+    const vModes = getStationFilteredModes(game.zoneIndex, targetZ.id, ts.stationMode);
+    if (vModes.length > 0 && !vModes.includes(ts.selectedMode)) {
+      ts.selectedMode = vModes[0];
     }
   }
 
-  function openTransitBoard(defaultMode = "sbb", targetZoneOverride = null) {
+  function openTransitBoard(defaultMode = "sbb", targetZoneOverride = null, stationMode = null) {
     audio.sfxDoor();
-    btnTransit.classList.add("active");
     btnStats.classList.remove("active");
     btnMission.classList.remove("active");
 
-    const reachableGroups = getReachableCityGroups(game.zoneIndex);
+    const activeStationMode = stationMode || null;
+    const reachableGroups = getReachableCityGroups(game.zoneIndex, activeStationMode);
 
-    // Smart auto-focus on the current Foxtrail / Mission target IF reachable from here!
+    // Smart auto-focus on the current Foxtrail / Mission target IF reachable from this station!
     let focusZoneId = targetZoneOverride;
     if (focusZoneId === null) {
       const chap = game.story.chapter;
@@ -1082,13 +1076,13 @@
       cityTab,
       zoneRow,
       selectedMode: defaultMode,
+      stationMode: activeStationMode,
       message: ""
     };
     syncValidTransitMode();
   }
 
   function closeTransitBoard() {
-    btnTransit.classList.remove("active");
     game.mode = "street";
     audio.sfxCursor();
   }
@@ -1225,7 +1219,7 @@
 
     const actualMode = rInfo.validModes.includes(chosenMode) ? chosenMode : rInfo.validModes[0];
     const fare = computeSwissFare(game.zoneIndex, destZoneId, actualMode, p);
-    const isDirectPay = ["mobility", "taxi", "flight", "united"].includes(actualMode);
+    const isDirectPay = ["mobility", "taxi", "flight", "united", "rega"].includes(actualMode);
 
     if (p.chf < fare) {
       if (game.mode === "transit_menu") {
@@ -1243,7 +1237,9 @@
     const lineDetails = getLineRouteDetails(game.zoneIndex, destZoneId, actualMode);
 
     let receipt = "";
-    if (actualMode === "united" || actualMode === "flight") {
+    if (actualMode === "rega") {
+      receipt = `🚁 REGA 1414 AIRLIFT: CHF ${fare}`;
+    } else if (actualMode === "united" || actualMode === "flight") {
       receipt = `${lineDetails.airlineName || "BOARDING PASS"}: CHF ${fare}`;
     } else if (actualMode === "tgv") {
       receipt = `${lineDetails.lineBadge || "HIGH-SPEED RAIL"}: CHF ${fare}`;
@@ -1260,7 +1256,6 @@
     // ~2.3 seconds (138 ticks @ 60fps) per station so every intermediate stop is easy to read!
     const rideDuration = Math.max(380, lineDetails.stops.length * 138);
 
-    btnTransit.classList.remove("active");
     game.mode = "transit_ride";
     game.transitRide = {
       mode: actualMode,
@@ -1297,7 +1292,7 @@
 
   function updateTransitMenu() {
     const ts = game.transitState;
-    const reachableGroups = getReachableCityGroups(game.zoneIndex);
+    const reachableGroups = getReachableCityGroups(game.zoneIndex, ts.stationMode);
     const cityZones = getZonesInSelectedGroup();
 
     if (justPressed["KeyH"]) return buySwissPassCard("halbtax");
@@ -1305,7 +1300,7 @@
     if (justPressed["KeyR"]) return toggleEasyRide();
     if (justPressed["KeyL"]) return buyTransitSwisslos();
 
-    if (justPressed["Escape"] || justPressed["KeyK"] || justPressed["KeyX"] || justPressed["KeyT"]) {
+    if (justPressed["Escape"] || justPressed["KeyK"] || justPressed["KeyX"]) {
       closeTransitBoard();
       return;
     }
@@ -1341,19 +1336,15 @@
 
     if (justPressed["KeyQ"] || justPressed["BracketLeft"] || justPressed["BracketRight"]) {
       const targetZ = cityZones[Math.min(ts.zoneRow, cityZones.length - 1)];
-      const rInfo = getRouteTransportInfo(game.zoneIndex, targetZ.id);
-      if (rInfo.validModes.length > 1) {
-        const idx = (rInfo.validModes.indexOf(ts.selectedMode) + 1) % rInfo.validModes.length;
-        ts.selectedMode = rInfo.validModes[idx];
+      const vModes = getStationFilteredModes(game.zoneIndex, targetZ.id, ts.stationMode);
+      if (vModes.length > 1) {
+        const idx = (vModes.indexOf(ts.selectedMode) + 1) % vModes.length;
+        ts.selectedMode = vModes[idx];
         ts.message = `Selected ${TRANSIT_MODES[ts.selectedMode].name}!`;
         audio.sfxCursor();
       }
     }
 
-    if (justPressed["Escape"] || justPressed["KeyK"] || justPressed["KeyX"] || justPressed["KeyT"]) {
-      closeTransitBoard();
-      return;
-    }
     if (justPressed["Enter"] || justPressed["Space"] || justPressed["KeyJ"] || justPressed["KeyZ"] || justPressed["KeyE"]) {
       confirmTransitSelection();
     }
@@ -1758,7 +1749,7 @@
     }
   }
 
-  // --- ALL 16 WARCRAFT III HEROES × 4 ABILITIES = 64 SPELLS & LV.6 ULTIMATES! ---
+  // --- ALL 16 MYTHIC HEROES × 4 ABILITIES = 64 SPELLS & LV.6 ULTIMATES! ---
   function castHeroSkill(slotIdx) {
     const p = game.player;
     const hSkills = p.heroSkills || HERO_SKILLS;
@@ -2419,7 +2410,7 @@
     const p = game.player;
     if (p.invulnTimer > 0 || p.invulnShieldTimer > 0 || game.mode !== "street") return;
 
-    // WC3 Demon Hunter / Warden Passive & Active EVASION!
+    // Fel-Stalker / Shadow-Warden Passive & Active EVASION!
     const hasEvasionPassive = p.passive === "evasion" && p.level >= 2;
     const passiveDodgeChance = hasEvasionPassive ? Math.min(0.38, 0.24 + p.level * 0.015) : 0;
     if (p.evasionBuffTimer > 0 || (passiveDodgeChance > 0 && Math.random() < passiveDodgeChance)) {
@@ -2512,7 +2503,7 @@
 
     if (p.ultTimer > 0) {
       p.ultTimer--;
-      // Periodic AoE / Heal pulses for Sustained Warcraft III Ultimates!
+      // Periodic AoE / Heal pulses for Sustained Mythic Ultimates!
       if (p.ultTimer % 28 === 0) {
         const uk = p.ultKind;
         const pulseDmg = 18 + p.level * 5;
@@ -2580,7 +2571,7 @@
       if (p.slowTimer > 0) p.slowTimer--;
     }
 
-    // Cast Warcraft III Hero Abilities [1..4] (even Blink/Shield to break roots!)
+    // Cast Mythic Hero Abilities [1..4] (even Blink/Shield to break roots!)
     if (justPressed["Digit1"]) castHeroSkill(0);
     if (justPressed["Digit2"]) castHeroSkill(1);
     if (justPressed["Digit3"]) castHeroSkill(2);
@@ -2598,9 +2589,11 @@
       return audio.sfxCursor();
     }
 
+    // Travel is ONLY possible by physically walking to a Station / Stop / Helipad and pressing [E]!
     if (justPressed["KeyT"]) {
-      const stopHere = findNearbyTransitStop();
-      return openTransitBoard(stopHere ? stopHere.mode : "sbb");
+      audio.sfxError();
+      addBubble(t("needEnterStation"), p, 95);
+      return;
     }
 
     if (justPressed["KeyU"] || justPressed["KeyC"]) useTakeawayBag();
@@ -2670,18 +2663,17 @@
       return;
     }
 
-    // 4. Transit / Airport / SFO Taxi / Uetliberg SZU S10 Stop
+    // 4. Physical Station / Tram Stop / Gondola / Airport Gate / Rega Helipad Entry [E]!
     if (nearTransit && interactPressed) {
-      if (nearTransit.directTargetZone !== undefined) {
-        if (p.easyRide) startTransitJourney(nearTransit.directTargetZone, "gondola");
-        else openTransitBoard("gondola", nearTransit.directTargetZone);
-      } else if (nearTransit.directSBBZone !== undefined) {
-        startTransitJourney(nearTransit.directSBBZone, "sbb");
-      } else if (nearTransit.directTaxiZone !== undefined) {
-        startTransitJourney(nearTransit.directTaxiZone, "taxi");
-      } else {
-        openTransitBoard(nearTransit.mode);
-      }
+      const directTarget =
+        nearTransit.directTargetZone !== undefined
+          ? nearTransit.directTargetZone
+          : nearTransit.directSBBZone !== undefined
+          ? nearTransit.directSBBZone
+          : nearTransit.directTaxiZone !== undefined
+          ? nearTransit.directTaxiZone
+          : null;
+      openTransitBoard(nearTransit.mode, directTarget, nearTransit.mode);
       return;
     }
 
@@ -2957,7 +2949,7 @@
       }
     }
 
-    // Update WC3 Summoned Companions (Water Elemental, Spirit Wolves, Serpent Wards, Treants, Beetles, Phoenix, Infernal)!
+    // Update Summoned Companions (Water Elemental, Spirit Wolves, Serpent Wards, Treants, Beetles, Phoenix, Infernal)!
     for (let i = game.summons.length - 1; i >= 0; i--) {
       const sm = game.summons[i];
       sm.timer--;
@@ -3007,7 +2999,7 @@
       }
     }
 
-    // Update Enemy Warcraft III Skill Projectiles (Shockwave / Storm Bolt)!
+    // Update Enemy Hero Skill Projectiles (Shockwave / Storm Bolt)!
     for (let i = game.enemyOrbs.length - 1; i >= 0; i--) {
       const eo = game.enemyOrbs[i];
       eo.x += eo.vx;
@@ -3033,7 +3025,7 @@
       if (--game.spellBeams[i].timer <= 0) game.spellBeams.splice(i, 1);
     }
 
-    // Helper: Enemy Casts Warcraft III Hero Skill using Enemy MP!
+    // Helper: Enemy Casts Mythic Hero Skill using Enemy MP!
     const tryCastEnemySkill = (e) => {
       if (!e.enemySkills || e.enemySkills.length === 0) return false;
       if ((e.skillCd || 0) > 0 || (e.mp || 0) < 16 || game.mode !== "street") return false;
@@ -3041,7 +3033,7 @@
       const dz = Math.abs(p.z - e.z);
       if (dist > 340 || dz > 92) return false;
 
-      // Pick appropriate skill from enemy's WC3 Hero Skill Kit
+      // Pick appropriate skill from enemy's Hero Skill Kit
       let chosen = e.enemySkills[Math.floor(Math.random() * e.enemySkills.length)];
       if (chosen === "healing_wave" && e.hp > e.maxHp * 0.7) {
         chosen = e.enemySkills[0];
@@ -3226,7 +3218,7 @@
         continue;
       }
 
-      // WC3 Crowd Control States: Stun / Hex (Frog) / Sleep / Entangling Roots!
+      // Crowd Control States: Stun / Hex (Frog) / Sleep / Entangling Roots!
       if (e.stunTimer > 0) {
         e.stunTimer--;
         e.vx = 0;
@@ -3318,7 +3310,7 @@
         continue;
       }
 
-      // Cast Enemy Warcraft III Hero Skill when off cooldown!
+      // Cast Enemy Mythic Hero Skill when off cooldown!
       if (tryCastEnemySkill(e)) {
         continue;
       }
@@ -3407,7 +3399,7 @@
     }
   }
 
-  // --- HUD WITH TRILINGUAL LABELS & ALL 16 WC3 HERO ABILITY BARS! ---
+  // --- HUD WITH TRILINGUAL LABELS & ALL 16 MYTHIC HERO ABILITY BARS! ---
   function drawHUD() {
     const p = game.player;
     const zone = ZONES[game.zoneIndex];
@@ -3445,7 +3437,7 @@
       { size: 10.5, align: "center", color: p.bag ? "#fde047" : "#93c5fd", outline: null }
     );
 
-    // 4. WARCRAFT III 4-SLOT HERO ABILITY BAR (Localized in EN / 中文 / DE)!
+    // 4. MYTHIC 4-SLOT HERO ABILITY BAR (Localized in EN / 中文 / DE)!
     const hSkills = p.heroSkills || HERO_SKILLS;
     hSkills.forEach((sk, idx) => {
       const sx = 520 + idx * 114;
@@ -3659,7 +3651,7 @@
       renderables.push({ z: e.z, draw: () => drawFighter(ctx, e, game.camX, time, game.player.level) });
     }
 
-    // Render WC3 Summoned Units (Water Elemental, Spirit Wolves, Serpent Wards, Treants, Beetles, Phoenix, Infernal)!
+    // Render Summoned Units (Water Elemental, Spirit Wolves, Serpent Wards, Treants, Beetles, Phoenix, Infernal)!
     for (const sm of game.summons) {
       renderables.push({
         z: sm.z,
@@ -3729,7 +3721,7 @@
     renderables.sort((a, b) => a.z - b.z);
     for (const r of renderables) r.draw();
 
-    // Draw WC3 Spell Beams!
+    // Draw Spell Beams!
     for (const bm of game.spellBeams) {
       ctx.save();
       ctx.strokeStyle = bm.color;
@@ -3853,8 +3845,8 @@
       drawCrispText(ctx, line, 100, 256 + idx * 42, { size: 16.5, weight: "600", color: "#f1f5f9" });
     });
 
-    // Live Showcase Cycling Through All 16 Warcraft III Heroes on Title Screen!
-    const showcaseHero = WC3_HEROES[Math.floor(time / 1800) % WC3_HEROES.length];
+    // Live Showcase Cycling Through All 16 Mythic Heroes on Title Screen!
+    const showcaseHero = MYTHIC_HEROES[Math.floor(time / 1800) % MYTHIC_HEROES.length];
     drawFighter(
       ctx,
       {

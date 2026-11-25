@@ -94,6 +94,7 @@
     bus: { id: "bus", name: "CITY TROLLEYBUS", short: "BUS", badgeColor: "#0284c7", baseFare: 5 },
     ship: { id: "ship", name: "ZSG LAKE SHIP", short: "SHIP", badgeColor: "#0d9488", baseFare: 9 },
     gondola: { id: "gondola", name: "ALPINE BERGBAHN GONDOLA", short: "GONDOLA", badgeColor: "#b91c1c", baseFare: 36, isMountain: true },
+    rega: { id: "rega", name: "REGA SWISS AIR-RESCUE (1414)", short: "🚁 REGA", badgeColor: "#dc2626", baseFare: 165, isAir: true },
     mobility: { id: "mobility", name: "MOBILITY CARSHARING", short: "MOBILITY", badgeColor: "#e11d48", baseFare: 10, isRoad: true },
     taxi: { id: "taxi", name: "METERED TAXI CAB", short: "TAXI", badgeColor: "#ca8a04", baseFare: 15, isRoad: true },
     flight: { id: "flight", name: "SWISS / INT'L JET FLIGHT", short: "PLANE", badgeColor: "#b91c1c", baseFare: 240, isAir: true },
@@ -107,7 +108,7 @@
     crate: { id: "crate", name: "CARGO CRATE", damage: 13, throwDamage: 17, range: 68 }
   };
 
-  // --- WARCRAFT III HERO ABILITIES (DEMON HUNTER / KEEPER HYBRID) ---
+  // --- DEFAULT MYTHIC HERO ABILITIES (FEL STALKER) ---
   const HERO_SKILLS = [
     {
       slot: 1,
@@ -217,7 +218,7 @@
       keeperHair: "#cbd5e1",
       keeperApron: "#1e293b",
       keeperShirt: "#f1f5f9",
-      greeting: "Master Kunio-kun manuals or drink a Warcraft Clarity Mana Elixir!",
+      greeting: "Master Kunio-kun manuals or drink an Arcane Clarity Mana Elixir!",
       buyQuote: "Technique / Mana unlocked!",
       poorQuote: "Earn a few more Francs outside!",
       dineIn: false,
@@ -1019,21 +1020,28 @@
     },
     {
       id: 8, city: "SWISS ALPS", name: "MOUNT TITLIS SKI PEAK (3,020M)", shortName: "3,020M SKI PEAK",
-      subtitle: "Car-Free Snow Peak! Fast Ski Enforcers (Lv.3) — Equip Skis!",
-      width: 2450, theme: "alps", isSkiZone: true, carFree: true, kmPos: [-12, 68],
+      subtitle: "Car-Free Snow Peak! Ski Enforcers (Lv.3) • Gondola or 🚁 Rega 1414 to Cities!",
+      width: 2450, theme: "alps", isSkiZone: true, isMountainZone: true, carFree: true, kmPos: [-12, 68],
       skyTop: "#0f172a", skyBottom: "#38bdf8", groundTop: "#f8fafc", groundBottom: "#dbeafe", music: "alps",
       doors: [{ x: 640, shopId: "summit_hutte", label: "GIPFEL-HÜTTE SKI RENTAL", awning: "#b91c1c" }],
-      transitStops: [{ x: 300, mode: "gondola", label: "GONDOLA TO LUZERN", directTargetZone: 7 }, { x: 2140, mode: "gondola", label: "LIFT TO PARAGLIDE CLIFF", directTargetZone: 9 }],
+      transitStops: [
+        { x: 300, mode: "gondola", label: "GONDOLA TO LUZERN", directTargetZone: 7 },
+        { x: 1420, mode: "rega", label: "🚁 REGA HELIPAD 1414 (TO CITIES)" },
+        { x: 2140, mode: "gondola", label: "LIFT TO PARAGLIDE CLIFF", directTargetZone: 9 }
+      ],
       skiRamps: [{ x: 1060, z: 585 }, { x: 1740, z: 610 }],
       props: [{ type: "pine", x: 470 }], initialWeapons: [{ type: "skipole", x: 860, z: 575 }], gangTypes: ["skier", "skier"]
     },
     {
       id: 9, city: "SWISS ALPS", name: "FIRST CLIFF PARAGLIDING ARENA (2,450M)", shortName: "PARAGLIDE CLIFF",
-      subtitle: "Buy Paraglider Wing to Soar & Fight Sky Aces!",
-      width: 2450, theme: "paraglide", isParaglideZone: true, cliffLaunchX: 740, carFree: true, kmPos: [-25, 78],
+      subtitle: "Buy Paraglider Wing to Soar • Gondola or 🚁 Rega 1414 to Cities!",
+      width: 2450, theme: "paraglide", isParaglideZone: true, isMountainZone: true, cliffLaunchX: 740, carFree: true, kmPos: [-25, 78],
       skyTop: "#0c4a6e", skyBottom: "#7dd3fc", groundTop: "#15803d", groundBottom: "#166534", music: "alps",
       doors: [{ x: 490, shopId: "para_shop", label: "PARAGLIDER WING SHOP", awning: "#0284c7" }],
-      transitStops: [{ x: 210, mode: "gondola", label: "GONDOLA TO LUZERN", directTargetZone: 7 }],
+      transitStops: [
+        { x: 210, mode: "gondola", label: "GONDOLA TO LUZERN", directTargetZone: 7 },
+        { x: 645, mode: "rega", label: "🚁 REGA HELIPAD 1414 (TO CITIES)" }
+      ],
       props: [{ type: "flag", x: 680 }], initialWeapons: [], gangTypes: ["paraglider", "paraglider"]
     },
     {
@@ -1250,14 +1258,17 @@
     },
 
     {
-      id: 30, city: "ZÜRICH", carFree: true, isUetliberg: true,
+      id: 30, city: "ZÜRICH", carFree: true, isUetliberg: true, isMountainZone: true,
       name: "UETLIBERG — TOP OF ZÜRICH (871M)", shortName: "UETLIBERG (871M)",
-      subtitle: "🦊 FOXTRAIL POST 3! • Car-Free Mountain! SZU S10 from Zürich HB!",
+      subtitle: "🦊 FOXTRAIL POST 3! • SZU S10 to HB or 🚁 Rega 1414 to Swiss Cities!",
       width: 2250, theme: "uetliberg", kmPos: [-5.2, 4.4],
       foxtrailPost: { id: 3, x: 1620, title: "FOXTRAIL POST 3: SUMMIT TELESCOPE" },
       skyTop: "#0f172a", skyBottom: "#fb923c", groundTop: "#a89f91", groundBottom: "#78716c", music: "alps",
       doors: [{ x: 980, shopId: "uto_kulm", label: "HOTEL UTO KULM TERRACE", awning: "#991b1b" }],
-      transitStops: [{ x: 360, mode: "sbb", label: "SZU S10 TO ZÜRICH HB", directSBBZone: 0 }],
+      transitStops: [
+        { x: 360, mode: "sbb", label: "SZU S10 TO ZÜRICH HB", directSBBZone: 0 },
+        { x: 1920, mode: "rega", label: "🚁 REGA HELIPAD 1414 (TO CITIES)" }
+      ],
       props: [{ type: "pine", x: 640 }, { type: "flag", x: 1320 }],
       initialWeapons: [{ type: "skipole", x: 820, z: 585 }],
       gangTypes: ["suit", "punk"]
@@ -1312,13 +1323,16 @@
     },
 
     {
-      id: 34, city: "INTERLAKEN", country: "CH", isSBBHub: true, localBus: true,
+      id: 34, city: "INTERLAKEN", country: "CH", isSBBHub: true, isMountainZone: true, localBus: true,
       name: "INTERLAKEN OST — EIGER, MÖNCH & JUNGFRAU", shortName: "INTERLAKEN OST",
-      subtitle: "★ Speak Schwiizerdütsch at Chalet Jungfrau! • SBB IC61 (via Bern & Spiez) + Paragliding!",
+      subtitle: "★ Speak Schwiizerdütsch at Chalet Jungfrau! • SBB IC61, 🚁 Rega 1414 & Paragliding!",
       width: 2400, theme: "interlaken", kmPos: [-42, 92], isParaglideZone: true, cliffLaunchX: 1480,
       skyTop: "#0f172a", skyBottom: "#38bdf8", groundTop: "#16a34a", groundBottom: "#15803d", music: "alps",
       doors: [{ x: 860, shopId: "interlaken_chalet", label: "CHALET JUNGFRAU & PARAGLIDE", awning: "#b91c1c" }],
-      transitStops: [{ x: 380, mode: "sbb", label: "INTERLAKEN OST SBB IC61" }],
+      transitStops: [
+        { x: 380, mode: "sbb", label: "INTERLAKEN OST SBB IC61" },
+        { x: 1260, mode: "rega", label: "🚁 REGA HELIPAD 1414 (TO CITIES)" }
+      ],
       props: [{ type: "pine", x: 620 }, { type: "flag", x: 1220 }],
       initialWeapons: [{ type: "skipole", x: 1080, z: 580 }],
       gangTypes: ["suit", "paraglider"]
@@ -1425,7 +1439,10 @@
     return ["ZÜRICH", "INTERLAKEN", "LUZERN", "SWISS ALPS", "BASEL", "GENÈVE", "LUGANO"].includes(z.city);
   }
 
-  // --- REAL-LIFE ZÜRICH, SWISS, EUROPEAN & GLOBAL ROUTING RULES ---
+  const MOUNTAIN_REGA_ZONES = new Set([8, 9, 30, 34]);
+  const SWISS_CITY_REGA_TARGETS = new Set([0, 1, 4, 5, 6, 10, 13, 16, 18, 33, 34]);
+
+  // --- REAL-LIFE ZÜRICH, SWISS, REGA HELICOPTER, EUROPEAN & GLOBAL ROUTING RULES ---
   function getRouteTransportInfo(fromZoneId, toZoneId) {
     if (fromZoneId === toZoneId) {
       return { validModes: [], roadKm: 0, blockedReason: "You are already here!" };
@@ -1434,22 +1451,29 @@
     const fromZ = ZONES[fromZoneId];
     const toZ = ZONES[toZoneId];
     const roadKm = computeRoadDistanceKm(fromZoneId, toZoneId);
+    const canFlyRega = MOUNTAIN_REGA_ZONES.has(fromZoneId) && SWISS_CITY_REGA_TARGETS.has(toZoneId);
 
     // 1. Prime Tower Upper Floors (18 & 35) are Elevator-Only!
     if (fromZ.towerFloor > 1 || toZ.towerFloor > 1) {
       return { validModes: [], roadKm: 0, blockedReason: "Use the Prime Tower Glass Elevator inside!" };
     }
 
-    // 2. Uetliberg (Zone 30, 871m): CAR-FREE MOUNTAIN! Real-life SZU S10 train ONLY via Zürich HB (0)!
+    // 2. Uetliberg (Zone 30, 871m): CAR-FREE MOUNTAIN! SZU S10 via Zürich HB (0) + Rega 1414 FROM mountain to cities!
     if (toZ.isUetliberg || fromZ.isUetliberg) {
-      if ((fromZoneId === 0 && toZoneId === 30) || (fromZoneId === 30 && toZoneId === 0)) {
+      if (fromZoneId === 0 && toZoneId === 30) {
         return { validModes: ["sbb"], roadKm, blockedReason: null };
+      }
+      if (fromZoneId === 30 && toZoneId === 0) {
+        return { validModes: ["sbb", "rega"], roadKm, blockedReason: null };
+      }
+      if (fromZoneId === 30 && canFlyRega) {
+        return { validModes: ["rega"], roadKm, blockedReason: null };
       }
       return {
         validModes: [],
         roadKm,
         blockedReason: fromZ.isUetliberg
-          ? "Ride SZU S10 down to ZÜRICH HB first!"
+          ? "Board SZU S10 to ZÜRICH HB or fly 🚁 REGA 1414 to Swiss cities!"
           : "Uetliberg is car-free! Go to ZÜRICH HB first to board the SZU S10 Uetlibergbahn!"
       };
     }
@@ -1521,25 +1545,33 @@
       return { validModes: [], roadKm, blockedReason: "Go to an International Airport (ZRH, GVA, BSL, Munich, Paris, London, Toronto, Vancouver or SFO) to fly!" };
     }
 
-    // 5. Car-Free Swiss Alpine Peaks (Ski Peak 8 & Paraglide Cliff 9)
+    // 5. Car-Free Swiss Alpine Peaks (Ski Peak 8 & Paraglide Cliff 9): Gondola + Rega 1414 FROM Mountains to Cities!
     if (toZ.carFree || fromZ.carFree) {
       const gondolaPairs = new Set(["7-8", "8-7", "7-9", "9-7", "8-9", "9-8"]);
-      if (gondolaPairs.has(`${fromZoneId}-${toZoneId}`)) {
-        return { validModes: ["gondola"], roadKm, blockedReason: null };
+      const peakModes = [];
+      if (gondolaPairs.has(`${fromZoneId}-${toZoneId}`)) peakModes.push("gondola");
+      if (canFlyRega) peakModes.push("rega");
+      if (peakModes.length > 0) {
+        return { validModes: peakModes, roadKm, blockedReason: null };
       }
       return { validModes: [], roadKm, blockedReason: "Travel to LUZERN -> KRIENS BASE first for the Gondola!" };
     }
 
-    // 6. Swiss Intercity Travel (Between Different Swiss Cities: only from SBB Hubs or adjacent regional stops!)
+    // 6. Swiss Intercity Travel (Between Different Swiss Cities + Rega from Interlaken Mountain Helipad!)
     const modes = [];
     if (fromZ.city !== toZ.city) {
       if (fromZ.isSBBHub && toZ.isSBBHub) {
         modes.push("sbb", "mobility", "taxi");
+        if (canFlyRega) modes.push("rega");
         return { validModes: modes, roadKm, blockedReason: null };
       }
       if (roadKm <= 38) {
         modes.push("mobility", "taxi");
+        if (canFlyRega) modes.push("rega");
         return { validModes: modes, roadKm, blockedReason: null };
+      }
+      if (canFlyRega) {
+        return { validModes: ["rega"], roadKm, blockedReason: null };
       }
       return {
         validModes: [],
@@ -2002,7 +2034,18 @@
       return { lineBadge: "TGV LYRIA 9218", badgeColor: "#7e22ce", stops: orient(chain, !toParis) };
     }
 
-    // 9. FLIGHTS (REAL-WORLD AIRLINES BY ROUTE!), ROAD & GONDOLA
+    // 9. REGA HELICOPTER, FLIGHTS (REAL-WORLD AIRLINES BY ROUTE!), ROAD & GONDOLA
+    if (mode === "rega") {
+      const midHospital =
+        tZ.city === "ZÜRICH"
+          ? "USZ Unispital Roof Helipad"
+          : `${tZ.city} Rega Base / Kantonsspital`;
+      return {
+        lineBadge: "🚁 REGA 1414 • SWISS AIR-RESCUE",
+        badgeColor: "#dc2626",
+        stops: [`${fZ.shortName} Helipad`, "Swiss Alpine Airspace", midHospital, tZ.shortName]
+      };
+    }
     if (mode === "united" || mode === "flight") {
       return getRealAirlineInfo(fromId, toId, mode);
     }
@@ -2027,6 +2070,11 @@
     const km = computeRoadDistanceKm(fromZoneId, toZoneId);
     const toZ = ZONES[toZoneId];
     const fromZ = ZONES[fromZoneId];
+
+    // Rega Swiss Air-Rescue (1414) Helicopter Airlift from Mountains to Cities!
+    if (mode === "rega") {
+      return player.hasGA ? 45 : player.hasHalbtax ? 95 : 165;
+    }
 
     // Realistic TGV / Eurostar / VIA Rail / EuroCity & Airline Ticket Prices!
     if (mode === "tgv") {
@@ -2085,11 +2133,44 @@
     return player.hasHalbtax ? Math.ceil(full * 0.5) : full;
   }
 
-  function getReachableCityGroups(fromZoneId) {
+  function getStationFilteredModes(fromZoneId, toZoneId, stationMode = null) {
+    const raw = getRouteTransportInfo(fromZoneId, toZoneId).validModes;
+    if (!stationMode || raw.length === 0) return raw;
+
+    const fromZ = ZONES[fromZoneId];
+    const stopModes = new Set((fromZ.transitStops || []).map((s) => s.mode));
+
+    if (stationMode === "rega") {
+      return raw.filter((m) => m === "rega");
+    }
+    if (stationMode === "gondola") {
+      return raw.filter((m) => m === "gondola");
+    }
+
+    // If the zone has a dedicated Rega helipad or Gondola terminal, ground/air stops don't list those
+    let filtered = raw.filter((m) => {
+      if (m === "rega" && stopModes.has("rega")) return false;
+      if (m === "gondola" && stopModes.has("gondola")) return false;
+      return true;
+    });
+
+    const hasDedicatedRailOrBus = ["sbb", "tgv", "tram", "bus", "ship"].some((m) => stopModes.has(m));
+    const hasDedicatedAirGate = stopModes.has("flight") || stopModes.has("united");
+
+    if ((stationMode === "flight" || stationMode === "united") && hasDedicatedRailOrBus) {
+      return filtered.filter((m) => m === "flight" || m === "united");
+    }
+    if (stationMode !== "flight" && stationMode !== "united" && hasDedicatedAirGate) {
+      filtered = filtered.filter((m) => m !== "flight" && m !== "united");
+    }
+    return filtered;
+  }
+
+  function getReachableCityGroups(fromZoneId, stationMode = null) {
     const groups = [];
     for (const cg of CITY_GROUPS) {
       const reachableZones = ZONES.filter(
-        (z) => cg.filterFn(z) && z.id !== fromZoneId && getRouteTransportInfo(fromZoneId, z.id).validModes.length > 0
+        (z) => cg.filterFn(z) && z.id !== fromZoneId && getStationFilteredModes(fromZoneId, z.id, stationMode).length > 0
       );
       if (reachableZones.length > 0) {
         groups.push({
@@ -2117,6 +2198,7 @@
     computeRoadDistanceKm,
     isSwissZone,
     getRouteTransportInfo,
+    getStationFilteredModes,
     getReachableCityGroups,
     getRealAirlineInfo,
     getLineRouteDetails,

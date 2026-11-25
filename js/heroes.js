@@ -1,4 +1,4 @@
-// Multilingual UI (English / 中文 / Deutsch) + All 16 Warcraft III Heroes across 4 Races!
+// Multilingual UI (English / 中文 / Deutsch) + All 16 Mythic Heroes across 4 Factions!
 (function () {
   "use strict";
 
@@ -8,11 +8,9 @@
     en: {
       langLabel: "LANG: EN",
       gameTitle: "LIMMAT CITY RANSOM",
-      gameSub: "OPERATION EDELWEISS • 16 WARCRAFT III HEROES",
-      headerSubtitle: "ZÜRICH • INTERLAKEN • MUNICH • LONDON • TORONTO / VANCOUVER • SEOUL • SINGAPORE",
-      btnHero: "HERO [V]",
+      gameSub: "OPERATION EDELWEISS • 16 MYTHIC HEROES",
+      headerSubtitle: "ZÜRICH • REGA ALPS • INTERLAKEN • MUNICH • LONDON • TORONTO / VANCOUVER • SEOUL • SINGAPORE",
       btnMission: "MISSION [B]",
-      btnTransit: "TRAVEL [T]",
       btnStats: "STATS [TAB]",
       btnCrtOff: "CRT: OFF",
       btnCrtOn: "CRT: ON",
@@ -22,16 +20,16 @@
       ctrlCombat: "Punch / Kick / Jump",
       ctrlSkills: "Hero Skills (4 = Lv.6 Ult)",
       ctrlItem: "Use HP/MP Item",
-      ctrlInteract: "Shop / NPC / Lift",
-      ctrlMenus: "Mission / Travel",
+      ctrlInteract: "Shop / Enter Station / Rega / Lift",
+      ctrlMenus: "Mission / Stats",
       titleBanner: "=== SELECT LANGUAGE & EMBARK ON YOUR GLOBAL MISSION ===",
-      titleLine1: "1. CHOOSE FROM 16 WARCRAFT III HEROES at the start & begin on BAHNHOFSTRASSE!",
+      titleLine1: "1. CHOOSE FROM 16 MYTHIC HEROES at the start & begin on BAHNHOFSTRASSE!",
       titleLine2: "2. SOLVE ZÜRICH FOXTRAIL, learn Swiss at Hallenbad Oerlikon & visit Interlaken!",
-      titleLine3: "3. RIDE REAL TRAINS & AIRLINES across Munich, Paris, London, Canada, USA & Asia!",
+      titleLine3: "3. ENTER STATIONS [E] for SBB, Airlines & 🚁 REGA Helicopter from Alpine peaks!",
       titleLine4: "4. BATTLE ENEMIES WITH HERO SKILLS & pay CHF at the Altar to revive if fallen!",
       titleLine5: "5. SWITCH UI LANGUAGE ANYTIME: English • 中文 • Deutsch!",
       titleStartBtn: "CLICK OR PRESS [ENTER / SPACE] TO CHOOSE YOUR HERO!",
-      heroSelectTitle: "CHOOSE YOUR STARTING HERO (LOCKED FOR THIS CAMPAIGN!)",
+      heroSelectTitle: "CHOOSE YOUR STARTING MYTHIC HERO (LOCKED FOR THIS CAMPAIGN!)",
       heroSelectHint: "[◄/►/▲/▼ or CLICK] Select Hero   •   [L] Switch Language   •   [ENTER / SPACE / J] Start at Bahnhofstrasse!",
       primaryAttr: "CLASS",
       passiveTag: "PASSIVE",
@@ -51,6 +49,8 @@
       hudStunned: "STUNNED",
       hudHexed: "HEXED",
       hudSlept: "ASLEEP",
+      needEnterStation: "🚉 WALK TO A STATION, STOP, OR REGA HELIPAD & PRESS [E] TO TRAVEL!",
+      enterStationPrompt: "▲ ENTER STATION / HELIPAD [E]",
       shopLeave: "LEAVE (BACK OUTSIDE)",
       shopCompleted: "OWNED ✓",
       shopExitDesc: "Return outside.   [J / Enter] Confirm   •   [K / Esc] Leave",
@@ -63,13 +63,13 @@
       dossierChapter: "CHAPTER {c} / 7",
       dossierFrom: "FROM",
       dossierAccept: "ACCEPT & CONTINUE [ENTER / SPACE / B]",
-      transitHeader: "✈ DIRECT DEPARTURES FROM: {from}",
+      transitHeader: "✈ STATION DEPARTURES FROM: {from}",
       transitDirectTab: "DIRECT ROUTES",
-      transitNoRoutes: "No direct public transit from this spot — walk to the nearest stop!",
+      transitNoRoutes: "No departures from here — walk to a Station, Airport Gate, or Rega Helipad!",
       transitHere: "HERE",
       transitTransfer: "TRANSFER",
       transitFree: "FREE",
-      transitClose: "CLOSE [ESC]",
+      transitClose: "LEAVE STATION [ESC]",
       rideDeparting: "DEPARTING ({idx}/{total}): {stop}",
       rideAtStation: "AT STATION ({idx}/{total}): {stop}",
       rideArriving: "ARRIVING ({idx}/{total}): {stop}",
@@ -96,11 +96,9 @@
     zh: {
       langLabel: "语言: 中文",
       gameTitle: "利马特河物语：雪绒花行动",
-      gameSub: "魔兽争霸III • 四大种族16位传奇英雄",
-      headerSubtitle: "苏黎世班霍夫大街 • 奥尔利孔泳池 • 因特拉肯 • 慕尼黑 • 伦敦 • 加拿大 • 首尔 • 新加坡",
-      btnHero: "英雄",
+      gameSub: "四大奇幻阵营 • 16位神话英雄",
+      headerSubtitle: "苏黎世班霍夫大街 • REGA高山救援 • 因特拉肯 • 慕尼黑 • 伦敦 • 加拿大 • 首尔 • 新加坡",
       btnMission: "任务 [B]",
-      btnTransit: "交通/航班 [T]",
       btnStats: "状态 [TAB]",
       btnCrtOff: "扫描线: 关",
       btnCrtOn: "扫描线: 开",
@@ -110,16 +108,16 @@
       ctrlCombat: "拳击 / 脚踢 / 跳跃",
       ctrlSkills: "英雄技能 (4键=6级大招)",
       ctrlItem: "使用红蓝补给",
-      ctrlInteract: "进店 / 对话 / 电梯",
-      ctrlMenus: "任务 / 乘车飞行",
-      titleBanner: "=== 选择界面语言，从班霍夫大街开启魔兽特工之旅 ===",
-      titleLine1: "1. 开局从魔兽争霸III四大种族16位英雄中选定本局专属英雄，从班霍夫大街出发！",
+      ctrlInteract: "进店 / 进车站 / Rega停机坪 / 电梯",
+      ctrlMenus: "任务 / 状态",
+      titleBanner: "=== 选择界面语言，从班霍夫大街开启传奇特工之旅 ===",
+      titleLine1: "1. 开局从四大奇幻阵营16位非人神话英雄中选定本局英雄，从班霍夫大街出发！",
       titleLine2: "2. 破解苏黎世狐狸踪迹，在奥尔利孔泳池学瑞士德语，前往因特拉肯！",
-      titleLine3: "3. 真实SBB列车与各国真实航司客机：仅显示当前站点实际可直达的路线！",
-      titleLine4: "4. 敌人同样拥有魔兽英雄技能！阵亡需在英雄祭坛花钱买活（等级越高越贵）！",
+      titleLine3: "3. 走到车站/机场按 [E] 进站乘车，高山更可搭乘瑞士 🚁 REGA 直升机直飞各大城市！",
+      titleLine4: "4. 敌人同样拥有强力英雄技能！阵亡需在英雄祭坛花钱买活（等级越高越贵）！",
       titleLine5: "5. 随时切换纯正界面语言：English • 中文 • Deutsch！",
-      titleStartBtn: "点击画面或按 [ENTER / 空格] 选择你的初始魔兽英雄！",
-      heroSelectTitle: "选择本局《魔兽争霸III》初始英雄（开局锁定，不可中途更换！）",
+      titleStartBtn: "点击画面或按 [ENTER / 空格] 选择你的初始神话英雄！",
+      heroSelectTitle: "选择本局初始神话英雄（开局锁定，不可中途更换！）",
       heroSelectHint: "[方向键 / 鼠标点击] 选择英雄   •   [L] 切换语言   •   [ENTER / 空格 / J] 从班霍夫大街出发！",
       primaryAttr: "定位",
       passiveTag: "被动",
@@ -139,6 +137,8 @@
       hudStunned: "眩晕",
       hudHexed: "妖术变蛙",
       hudSlept: "催眠",
+      needEnterStation: "🚉 请先走到车站 / 电车站 / Rega停机坪旁按 [E] 进站乘车！",
+      enterStationPrompt: "▲ 进站乘车 / 登机 [E]",
       shopLeave: "离开商店（返回街道）",
       shopCompleted: "已拥有 ✓",
       shopExitDesc: "返回街道。  [J / Enter] 确认购买   •   [K / Esc] 离开",
@@ -151,13 +151,13 @@
       dossierChapter: "第 {c} / 7 章",
       dossierFrom: "发布人",
       dossierAccept: "接受任务并继续 [ENTER / 空格 / B]",
-      transitHeader: "✈ 当前站点可直达路线  •  出发地: {from}",
+      transitHeader: "✈ 车站发车与航班大厅  •  当前站: {from}",
       transitDirectTab: "直达目的地",
-      transitNoRoutes: "当前位置无直达公共交通，请步行前往附近车站！",
+      transitNoRoutes: "当前位置无发车点，请走到车站、机场登机口或 Rega 停机坪！",
       transitHere: "当前位置",
       transitTransfer: "需换乘",
       transitFree: "免费",
-      transitClose: "关闭 [ESC]",
+      transitClose: "离开车站 [ESC]",
       rideDeparting: "始发站 ({idx}/{total}): {stop}",
       rideAtStation: "途经站 ({idx}/{total}): {stop}",
       rideArriving: "即将到达终点 ({idx}/{total}): {stop}",
@@ -165,7 +165,7 @@
       rideFinal: "终点站到了 — 车门即将开启",
       ridePaused: "⏸ 行程已暂停 — 可慢慢查看站名（按 [P] 继续）",
       rideControls: "[P] 暂停查看站名   •   [空格 / ENTER] 直接到达终点",
-      statsTitle: "英雄档案：属性、魔兽技能与全球任务进度",
+      statsTitle: "英雄档案：属性、专属技能与全球任务进度",
       statsResume: "按 [TAB / ESC] 返回游戏   •   [B] 任务简报",
       victoryTitle: "任务圆满完成！成功解救瑞士大使！",
       altarTitle: "⚱️ 英雄祭坛 — 你的英雄已阵亡！",
@@ -184,11 +184,9 @@
     de: {
       langLabel: "SPRACHE: DE",
       gameTitle: "LIMMAT CITY RANSOM",
-      gameSub: "OPERATION EDELWEISS • 16 WARCRAFT-III-HELDEN",
-      headerSubtitle: "BAHNHOFSTRASSE • HALLENBAD OERLIKON • INTERLAKEN • MÜNCHEN • LONDON • KANADA • SEOUL • SINGAPUR",
-      btnHero: "HELD",
+      gameSub: "OPERATION EDELWEISS • 16 MYTHISCHE HELDEN",
+      headerSubtitle: "BAHNHOFSTRASSE • REGA ALPEN • INTERLAKEN • MÜNCHEN • LONDON • KANADA • SEOUL • SINGAPUR",
       btnMission: "MISSION [B]",
-      btnTransit: "REISEN [T]",
       btnStats: "WERTE [TAB]",
       btnCrtOff: "CRT: AUS",
       btnCrtOn: "CRT: EIN",
@@ -198,12 +196,12 @@
       ctrlCombat: "Schlag / Tritt / Sprung",
       ctrlSkills: "Helden-Skills (4 = Lv.6 Ult)",
       ctrlItem: "HP/MP-Item nutzen",
-      ctrlInteract: "Laden / NPC / Lift",
-      ctrlMenus: "Mission / ÖV & Flug",
+      ctrlInteract: "Laden / Station / Rega / Lift",
+      ctrlMenus: "Mission / Werte",
       titleBanner: "=== SPRACHE WÄHLEN & AN DER BAHNHOFSTRASSE STARTEN ===",
-      titleLine1: "1. WÄHLE ZU BEGINN EINEN DER 16 WARCRAFT-III-HELDEN & starte an der Bahnhofstrasse!",
+      titleLine1: "1. WÄHLE ZU BEGINN EINEN DER 16 MYTHISCHEN HELDEN & starte an der Bahnhofstrasse!",
       titleLine2: "2. ZÜRICH FOXTRAIL lösen, im Hallenbad Oerlikon Schwiizerdütsch lernen & nach Interlaken!",
-      titleLine3: "3. ECHTE DIREKTVERBINDUNGEN ab deinem aktuellen Standort (SBB, Gondel, Airlines, Taxi)!",
+      titleLine3: "3. STATIONEN BETRETEN [E] für SBB, Airlines & 🚁 REGA-Helikopter von den Bergen!",
       titleLine4: "4. GEGNER NUTZEN HELDEN-SKILLS! Wiederbelebung am Heldenaltar kostet je nach Stufe CHF!",
       titleLine5: "5. SPRACHE JEDERZEIT WECHSELN: English • 中文 • Deutsch!",
       titleStartBtn: "KLICKEN ODER [ENTER / LEERTASTE] ZUR HELDENAUSWAHL!",
@@ -227,6 +225,8 @@
       hudStunned: "BETÄUBT",
       hudHexed: "VERHEXT",
       hudSlept: "SCHLAF",
+      needEnterStation: "🚉 GEHE ZUERST ZUR STATION / HALTESTELLE / REGA-HELIPAD & DRÜCKE [E]!",
+      enterStationPrompt: "▲ STATION / HELIPAD BETRETEN [E]",
       shopLeave: "VERLASSEN (ZURÜCK AUF DIE STRASSE)",
       shopCompleted: "AKTIV ✓",
       shopExitDesc: "Zurück nach draußen.  [J / Enter] Kaufen   •   [K / Esc] Verlassen",
@@ -239,13 +239,13 @@
       dossierChapter: "KAPITEL {c} / 7",
       dossierFrom: "VON",
       dossierAccept: "MISSION ANNEHMEN [ENTER / LEERTASTE / B]",
-      transitHeader: "✈ DIREKTVERBINDUNGEN AB: {from}",
+      transitHeader: "✈ ABFAHRTEN AB STATION: {from}",
       transitDirectTab: "DIREKTZIELE",
-      transitNoRoutes: "Keine Direktverbindung ab hier — gehe zur nächsten Station!",
+      transitNoRoutes: "Keine Abfahrt hier — gehe zur Station, zum Gate oder zum Rega-Helipad!",
       transitHere: "HIER",
       transitTransfer: "UMSTEIGEN",
       transitFree: "GRATIS",
-      transitClose: "SCHLIESSEN [ESC]",
+      transitClose: "STATION VERLASSEN [ESC]",
       rideDeparting: "ABFAHRT ({idx}/{total}): {stop}",
       rideAtStation: "HALT ({idx}/{total}): {stop}",
       rideArriving: "ANKUNFT ({idx}/{total}): {stop}",
@@ -292,17 +292,17 @@
     return obj[currentLang] || obj.en || "";
   }
 
-  // --- 4 WARCRAFT III RACES ---
-  const WC3_RACES = [
-    { id: "human", color: "#2563eb", border: "#93c5fd", name: { en: "HUMAN ALLIANCE", zh: "人族联盟", de: "MENSCHEN-ALLIANZ" } },
-    { id: "orc", color: "#dc2626", border: "#fca5a5", name: { en: "ORC HORDE", zh: "兽人部落", de: "ORC-HORDE" } },
-    { id: "undead", color: "#7e22ce", border: "#d8b4fe", name: { en: "UNDEAD SCOURGE", zh: "不死天灾", de: "UNTOTE GEISSEL" } },
-    { id: "nightelf", color: "#15803d", border: "#86efac", name: { en: "NIGHT ELF SENTINELS", zh: "暗夜精灵", de: "NACHTELFEN" } }
+  // --- 4 MYTHIC REALM FACTIONS ---
+  const HERO_FACTIONS = [
+    { id: "human", color: "#2563eb", border: "#93c5fd", name: { en: "RADIANT ARCHONS", zh: "圣光神裔", de: "LICHT-ARCHONTEN" } },
+    { id: "orc", color: "#dc2626", border: "#fca5a5", name: { en: "SAVAGE CLAN", zh: "狂野兽裔", de: "WILDE HORDE" } },
+    { id: "undead", color: "#7e22ce", border: "#d8b4fe", name: { en: "UNDYING LEGION", zh: "亡灵天灾", de: "UNTOTE LEGION" } },
+    { id: "nightelf", color: "#15803d", border: "#86efac", name: { en: "MOONLIT WILDS", zh: "月影森灵", de: "MONDWALD-WESEN" } }
   ];
 
-  // --- ALL 16 OFFICIAL WARCRAFT III HEROES (4 RACES × 4 HEROES) ---
-  const WC3_HEROES = [
-    // ==================== 1. HUMAN ALLIANCE (4) ====================
+  // --- ALL 16 MYTHIC HEROES (4 FACTIONS × 4 HEROES) ---
+  const MYTHIC_HEROES = [
+    // ==================== 1. RADIANT ARCHONS (4) ====================
     {
       id: "paladin",
       race: "human",
@@ -664,7 +664,7 @@
   ];
 
   function getHeroById(heroId) {
-    return WC3_HEROES.find((h) => h.id === heroId) || WC3_HEROES[12]; // default Demon Hunter
+    return MYTHIC_HEROES.find((h) => h.id === heroId) || MYTHIC_HEROES[12]; // default Demon Hunter
   }
 
   function syncDOMLanguage() {
@@ -676,9 +676,7 @@
     setTxt("marquee-h1", t("gameTitle"));
     setTxt("marquee-sub", t("headerSubtitle"));
     setTxt("btn-lang", t("langLabel"));
-    setTxt("btn-hero", t("btnHero"));
     setTxt("btn-mission", t("btnMission"));
-    setTxt("btn-transit", t("btnTransit"));
     setTxt("btn-stats", t("btnStats"));
 
     const crtBtn = document.getElementById("btn-crt");
@@ -699,7 +697,7 @@
         `<div class="ctrl-group"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> ${t("ctrlSkills")}</div>` +
         `<div class="ctrl-group"><kbd>U</kbd> ${t("ctrlItem")}</div>` +
         `<div class="ctrl-group"><kbd>E</kbd> ${t("ctrlInteract")}</div>` +
-        `<div class="ctrl-group"><kbd>B</kbd>/<kbd>T</kbd> ${t("ctrlMenus")}</div>`;
+        `<div class="ctrl-group"><kbd>B</kbd>/<kbd>Tab</kbd> ${t("ctrlMenus")}</div>`;
     }
   }
 
@@ -751,8 +749,8 @@
       });
     });
 
-    // 4 Race Columns × 4 Heroes Grid (x: 24..884)
-    WC3_RACES.forEach((race, col) => {
+    // 4 Faction Columns × 4 Heroes Grid (x: 24..884)
+    HERO_FACTIONS.forEach((race, col) => {
       const cx = 24 + col * 216;
       drawRoundedBox(ctx, cx, 82, 206, 38, 8, race.color, race.border, 2);
       drawCrispText(ctx, locText(race.name), cx + 103, 107, {
@@ -762,9 +760,9 @@
         outline: null
       });
 
-      const raceHeroes = WC3_HEROES.filter((h) => h.race === race.id);
+      const raceHeroes = MYTHIC_HEROES.filter((h) => h.race === race.id);
       raceHeroes.forEach((hero, row) => {
-        const globalIdx = WC3_HEROES.indexOf(hero);
+        const globalIdx = MYTHIC_HEROES.indexOf(hero);
         const hy = 130 + row * 116;
         const selected = globalIdx === selIndex;
 
@@ -822,8 +820,8 @@
     });
 
     // Right Detail Panel for Selected Hero (x: 896..1256)
-    const selHero = WC3_HEROES[selIndex] || WC3_HEROES[0];
-    const selRace = WC3_RACES.find((r) => r.id === selHero.race) || WC3_RACES[0];
+    const selHero = MYTHIC_HEROES[selIndex] || MYTHIC_HEROES[0];
+    const selRace = HERO_FACTIONS.find((r) => r.id === selHero.race) || HERO_FACTIONS[0];
     drawRoundedBox(ctx, 896, 82, 360, 506, 14, "#0f172a", selRace.border, 2.5);
 
     drawCrispText(ctx, locText(selHero.name), 1076, 118, { size: 24, align: "center", color: "#fde047" });
@@ -856,7 +854,7 @@
       time
     );
 
-    // List all 4 WC3 Skills of the Selected Hero in Current Language!
+    // List all 4 Mythic Skills of the Selected Hero in Current Language!
     selHero.skills.forEach((sk, idx) => {
       const sy = 278 + idx * 74;
       drawRoundedBox(ctx, 912, sy, 328, 66, 8, "#162033", sk.color, 2);
@@ -891,7 +889,7 @@
     });
   }
 
-  // --- WARCRAFT III ALTAR OF HEROES LEVEL-SCALED RESURRECTION ---
+  // --- ALTAR OF HEROES LEVEL-SCALED RESURRECTION ---
   function computeAltarReviveCost(level) {
     const lv = Math.max(1, level || 1);
     const raw = 50 + (lv - 1) * 65 + Math.pow(lv - 1, 2) * 18;
@@ -1028,8 +1026,8 @@
   window.ZCR = window.ZCR || {};
   Object.assign(window.ZCR, {
     I18N,
-    WC3_RACES,
-    WC3_HEROES,
+    HERO_FACTIONS,
+    MYTHIC_HEROES,
     getLang,
     setLang,
     cycleLang,

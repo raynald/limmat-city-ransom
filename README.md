@@ -21,12 +21,11 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
 | **`J`** or **`Z`** | Punch / Pick Up Weapon / Confirm Purchase |
 | **`K`** or **`X`** | Kick / Throw Held Weapon / Back |
 | **`Space`** | Jump (combine with `J`/`K` for Jump-Kick / Acro Flip!) |
-| **`1` / `2` / `3` / `4`** | **Warcraft III Hero Skills**: `[1]` Lv.1 • `[2]` Lv.2 • `[3]` Lv.4 • `[4]` Lv.6 Ultimate |
+| **`1` / `2` / `3` / `4`** | **Mythic Hero Skills**: `[1]` Lv.1 • `[2]` Lv.2 • `[3]` Lv.4 • `[4]` Lv.6 Ultimate |
 | **`LANG` button** *(or `L` on Title / Hero Select)* | Switch UI Language cleanly between **English**, **中文**, and **Deutsch** |
-| **`E`** or **`↑`** | Talk to NPC / Inspect 🦊 Foxtrail Post / Ride Elevator / Enter Shop / Board Transit |
+| **`E`** or **`↑`** | Talk to NPC / Inspect 🦊 Foxtrail Post / Ride Elevator / Enter Shop / **Enter Station, Helipad, or Airport Gate** |
 | **`U`** | Use Takeaway HP & MP Potion / Snack from Pocket |
 | **`B`** | Open / Close **Top-Secret Mission Dossier** |
-| **`T`** | Open **Context-Aware Direct Departures** Board |
 | **`L`** *(in Transit Menu)* | Quick-Scratch a **🍀 Swisslos "Subito!"** Card (`CHF 10`) |
 | **`H` / `G` / `R`** *(in Transit Menu)* | Buy **Halbtax**, Buy **GA Travelcard**, or Toggle **EasyRide** |
 | **`P`** *(during Transit)* | Pause / Resume Ride to Read Intermediate Stations |
@@ -37,10 +36,12 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
 
 ## ✨ Highlights & Features
 
-- **Real-Life Swiss & Global Transit + Live Intermediate Stops (`Perlschnur`)**:
+- **Real-Life Swiss & Global Transit + Station-Entry Travel + 🚁 Rega Air-Rescue**:
+  - **Physical Station-Entry Boarding**: Walk to an SBB Bahnhof, VBZ/BVB/TPG tram stop, gondola terminal, Rega helipad, or airport gate and press **`E`** to enter and board only the routes departing from that station.
+  - **🚁 Rega Swiss Air-Rescue (`1414`)**: Board red-and-white **Rega** rescue helicopters from Alpine & mountain helipads (**Mount Titlis 3,020m**, **First Cliff 2,450m**, **Uetliberg 871m**, and **Interlaken Ost**) directly to major Swiss cities (**Zürich**, **Luzern**, **Interlaken**, **Basel**, **Genève**, **Lugano**, and **Zürich Airport**).
   - **VBZ Trams & Buses**: `Tram 6` (*Zoo Zürich*), `Tram 10` (*Glattalbahn via Oerlikon to ZRH Airport*), `Tram 11` (*Hallenbad Oerlikon / Stadelhofen*), `Tram 4` (*Hardbrücke / Prime Tower / Altstetten*), `Trolleybus 31`, `BVB Tram 8 / Bus 50` (Basel), `TPG Tram 18` (Genève).
   - **Mountain & Rail Lines**: Car-free `SZU S10` (*Uetlibergbahn*), `SBB S8 / S16 / S5`, `IC1 / IC2 / IC3 / IC61 / IR70`, `Luzern–Interlaken Express`, `SBB EuroCity EC 196` (*Zürich → Munich*), `TGV Lyria 9218` (*Zürich → Paris*), `Eurostar 9014` (*Paris → Channel Tunnel → London*), and `VIA Rail "The Canadian"` (*Toronto → Vancouver*).
-  - **Realistic Airfares, Real-World Airlines & Context-Aware Departures**: Route-accurate commercial jet liveries (**Korean Air**, **China Eastern**, **Singapore Airlines**, **ANA**, **Qantas**, **British Airways**, **Lufthansa**, **Air France**, **Air Canada**, **United Airlines**, and **SWISS**), car-free mountain rules, and a simplified **Direct Departures** board that only displays destinations actually reachable from your current station (e.g., only Gondola lines at Ski Peak, only local Zürich stops from Bahnhofstrasse, and international flights only at airports).
+  - **Realistic Airfares & Real-World Airlines**: Route-accurate commercial jet liveries (**Korean Air**, **China Eastern**, **Singapore Airlines**, **ANA**, **Qantas**, **British Airways**, **Lufthansa**, **Air France**, **Air Canada**, **United Airlines**, and **SWISS**).
 - **Multilingual Local Voice-Overs & Authentic National Flags**:
   - Speaks local greetings, shop welcomes, and KO exclamations via the Web Speech API (`de-CH` Swiss-German, `de-DE`, `fr-CH` / `fr-FR`, `it-CH`, `en-GB`, `en-CA`, `en-US`, `zh-CN` Mandarin, `ko-KR` Korean, `en-SG` Singlish, `ja-JP` Japanese, `en-AU` Australian English) and renders accurate vector flags (`🇨🇭 🇨🇳 🇰🇷 🇸🇬 🇯🇵 🇦🇺 🇩🇪 🇫🇷 🇬🇧 🇨🇦 🇺🇸`).
 - **Context-Specific Sports & Skyscraper Elevators**:
@@ -52,13 +53,13 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
   - Start at **Lv.1** and train at **Google Zürich**, **Hallenbad Oerlikon**, **Oerlikon Boxing**, **Roche Basel**, **CERN Geneva**, **CSCS Lugano**, **ETH Robotics**, **London Savile Row**, **Toronto Vector AI Lab**, **Silicon Valley AI Keynote**, **Seoul Kukkiwon Taekwondo**, **Shanghai Bund Wushu**, and **Tokyo Nekketsu Dojo**.
   - Enemies and bosses dynamically scale up in level, stamina, XP, and drop larger Swiss Franc banknotes (`CHF 20` up to purple `CHF 1,000` notes) as you grow stronger — or test your luck on **Swisslos Subito!** (`up to CHF 600`) and **Swiss Lotto 6/42** (`up to CHF 3,500`)!
   - **3 Selectable UI Languages (`English` • `中文` • `Deutsch`)**: Switch the entire interface, HUD, controls bar, mission dossiers, and ability names cleanly anytime with zero mixed-language clutter.
-  - **All 16 *Warcraft III* Heroes across 4 Races (`64 Abilities & Lv.6 Ultimates`)**:
-    - **Human Alliance**: `Paladin`, `Archmage`, `Mountain King`, `Blood Mage`
-    - **Orc Horde**: `Blademaster`, `Far Seer`, `Tauren Chieftain`, `Shadow Hunter`
-    - **Undead Scourge**: `Death Knight`, `Lich`, `Dreadlord`, `Crypt Lord`
-    - **Night Elf Sentinels**: `Demon Hunter`, `Keeper of the Grove`, `Priestess of the Moon`, `Warden`
-    - **Start-of-Campaign Hero Lock & Bahnhofstrasse Opening**: Pick one of the 16 Warcraft III Heroes at the beginning of a new game and begin your mission on **Zürich Bahnhofstrasse & Paradeplatz**.
-    - **Altar of Heroes Resurrection & Enemy Hero Skills**: Enemies wield MP-powered Warcraft III abilities (*Storm Bolt, Mana Burn, Frost Nova, Entangling Roots, Healing Wave, Chain Lightning, Shockwave, Wind Walk, Bladestorm, Avatar*). If your hero falls in combat, you must spend **CHF at the Altar of Heroes** to resurrect — with revival fees scaling steeply by hero level!
+  - **16 Non-Human Mythic Heroes across 4 Factions (`64 Abilities & Lv.6 Ultimates`)**:
+    - **Radiant Archons**: `Paladin` *(Winged Celestial Seraph)*, `Archmage` *(Levitating Astral Construct)*, `Mountain King` *(Granite Runic Dwarf)*, `Blood Mage` *(Solar Phoenix-Born)*
+    - **Savage Clan**: `Blademaster` *(Tusked Orc Ronin)*, `Far Seer` *(Wolf-Crowned Storm Shaman)*, `Tauren Chieftain` *(Minotaur Totem-Beast)*, `Shadow Hunter` *(Tiki-Masked Jungle Troll)*
+    - **Dread Legion**: `Death Knight` *(Skeletal Warhorse Rider)*, `Lich` *(Floating Bone Frost-Wraith)*, `Dreadlord` *(Winged Gargoyle Fiend)*, `Crypt Lord` *(6-Legged Armored Scarab)*
+    - **Moonlit Guardians**: `Demon Hunter` *(Blindfolded Fel-Stalker)*, `Keeper of the Grove` *(Antlered Centaur Stag)*, `Priestess of the Moon` *(White Frostsaber Rider)*, `Warden` *(Spiked Shadow Avatar)*
+    - **Start-of-Campaign Hero Lock & Bahnhofstrasse Opening**: Pick one of the 16 Mythic Heroes at the beginning of a new game and begin your mission on **Zürich Bahnhofstrasse & Paradeplatz**.
+    - **Altar of Heroes Resurrection & Enemy Hero Skills**: Enemies wield MP-powered special abilities (*Storm Bolt, Mana Burn, Frost Nova, Entangling Roots, Healing Wave, Chain Lightning, Shockwave, Wind Walk, Bladestorm, Avatar*). If your hero falls in combat, you must spend **CHF at the Altar of Heroes** to resurrect — with revival fees scaling steeply by hero level!
 
 ---
 
@@ -83,11 +84,11 @@ limmat-city-ransom/
 │   └── style.css     # Responsive Swiss arcade cabinet styling & optional CRT scanlines
 ├── js/
 │   ├── audio.js      # Web Audio chiptune synthesizer, SFX & multilingual Web Speech voice-overs
-│   ├── data.js       # 40 Swiss/global zones, shops, Swisslos, real airlines & transit routes/fares
-│   ├── heroes.js     # EN/中文/DE i18n engine + all 16 Warcraft III Heroes (4 Races × 4 Heroes)
+│   ├── data.js       # 40 Swiss/global zones, Rega helipads, Swisslos, real airlines & transit routes
+│   ├── heroes.js     # EN/中文/DE i18n engine + 16 non-human Mythic Heroes (4 Factions × 4 Heroes)
 │   ├── story.js      # Trilingual 7-Chapter Operation Edelweiss & Zürich Foxtrail campaign engine
-│   ├── vehicles.js   # Vector VBZ Cobra tram, buses, SBB/SZU/TGV trains & live Perlschnur stop bar
-│   ├── sprites.js    # HD fighters, 11 national flags, landmarks, ski/swim/paraglide & shop scenes
+│   ├── vehicles.js   # Vector VBZ Cobra tram, Rega H145 chopper, SBB/SZU/TGV trains & Perlschnur bar
+│   ├── sprites.js    # Non-human mythic hero sprites, 11 flags, landmarks, ski/swim/paraglide & shops
 │   └── game.js       # Core 60fps loop, physics, dynamic level scaling, combat & state machine
 └── README.md
 ```

@@ -62,9 +62,9 @@
                   de: "🦊 FOXTRAIL 1/3: Rechts zum orangen 🦊 Posten in Stadelhofen gehen & [E] drücken!"
                 }
               : {
-                  en: "🦊 FOXTRAIL 1/3: Take S-Bahn S16 or Tram 11 to STADELHOFEN [Press T]!",
-                  zh: "🦊 寻踪 1/3：按 [T] 乘 S16 或 11路电车前往【施塔德尔霍芬 STADELHOFEN】！",
-                  de: "🦊 FOXTRAIL 1/3: Mit S16 oder Tram 11 nach STADELHOFEN fahren [T drücken]!"
+                  en: "🦊 FOXTRAIL 1/3: Enter Paradeplatz / HB Station [E] & ride Tram 11 or S16 to STADELHOFEN!",
+                  zh: "🦊 寻踪 1/3：走到车站按 [E] 进站，乘 S16 或 11路电车前往【施塔德尔霍芬 STADELHOFEN】！",
+                  de: "🦊 FOXTRAIL 1/3: Haltestelle betreten [E] & mit S16 oder Tram 11 nach STADELHOFEN fahren!"
                 }
           );
         }
@@ -77,23 +77,23 @@
                   de: "🦊 FOXTRAIL 2/3: Rechts zum 🦊 Pinguin-Periskop im Zoo Zürich gehen & [E] drücken!"
                 }
               : {
-                  en: "🦊 FOXTRAIL 2/3: Clue says 'Take VBZ TRAM 6 to ZOO ZÜRICH' [Press T]!",
-                  zh: "🦊 寻踪 2/3：按 [T] 乘 VBZ 6路电车前往【苏黎世动物园 ZOO ZÜRICH】！",
-                  de: "🦊 FOXTRAIL 2/3: Mit VBZ TRAM 6 zum ZOO ZÜRICH fahren [T drücken]!"
+                  en: "🦊 FOXTRAIL 2/3: Enter a Tram Stop [E] & ride VBZ TRAM 6 up to ZOO ZÜRICH!",
+                  zh: "🦊 寻踪 2/3：走到电车站按 [E] 进站，乘 VBZ 6路电车前往【苏黎世动物园 ZOO ZÜRICH】！",
+                  de: "🦊 FOXTRAIL 2/3: Tramhaltestelle betreten [E] & mit VBZ TRAM 6 zum ZOO ZÜRICH fahren!"
                 }
           );
         }
         return L(
           st.zoneIndex === 30
             ? {
-                en: "🦊 FOXTRAIL 3/3: Inspect the 🦊 SUMMIT TELESCOPE on Uetliberg [E] for the Keycard!",
-                zh: "🦊 寻踪 3/3：调查玉特利山顶的狐狸望远镜 [E] 获取主门禁卡！",
-                de: "🦊 FOXTRAIL 3/3: Am Uetliberg das 🦊 Gipfel-Teleskop prüfen [E] für die Keycard!"
+                en: "🦊 FOXTRAIL 3/3: Inspect the 🦊 SUMMIT TELESCOPE on Uetliberg [E] for the Keycard (or fly 🚁 Rega down)!",
+                zh: "🦊 寻踪 3/3：调查玉特利山顶的狐狸望远镜 [E] 获取门禁卡（下山可乘 S10 或 🚁 Rega 直升机）！",
+                de: "🦊 FOXTRAIL 3/3: Am Uetliberg das 🦊 Gipfel-Teleskop prüfen [E] (Rückflug auch per 🚁 Rega)!"
               }
             : {
-                en: "🦊 FOXTRAIL 3/3: Go to ZÜRICH HB & ride SZU S10 to UETLIBERG (871m) [Press T]!",
-                zh: "🦊 寻踪 3/3：前往苏黎世 HB 乘 SZU S10 前往【玉特利山 UETLIBERG】[按 T]！",
-                de: "🦊 FOXTRAIL 3/3: Ab ZÜRICH HB mit SZU S10 auf den UETLIBERG (871m) fahren [T]!"
+                en: "🦊 FOXTRAIL 3/3: Enter ZÜRICH HB Station [E] & ride SZU S10 to UETLIBERG (871m)!",
+                zh: "🦊 寻踪 3/3：前往苏黎世 HB 进站 [E]，乘 SZU S10 登顶【玉特利山 UETLIBERG】！",
+                de: "🦊 FOXTRAIL 3/3: ZÜRICH HB betreten [E] & mit SZU S10 auf den UETLIBERG (871m) fahren!"
               }
         );
       }
@@ -123,24 +123,24 @@
       lines: {
         en: [
           "To meet our Bernese Oberland informant in INTERLAKEN, you must pass as a true Swiss!",
-          "1) Go to HALLENBAD OERLIKON [T -> Oerlikon / Bad / Uetli] & take Bademeister",
+          "1) Enter a Station / Helipad [E] -> HALLENBAD OERLIKON & take Bademeister",
           "   Beat's ★ LEARN SWISS ('Schwiizerdütsch') & 50m Olympic Swim Course!",
-          "2) Swim laps if you like, then ride SBB IC61 (via Bern, Thun & Spiez) to",
-          "   INTERLAKEN OST and give Heiri the Swiss password inside CHALET JUNGFRAU!"
+          "2) Swim laps if you like, then board SBB IC61 at an SBB Hub [E] (via Bern & Spiez)",
+          "   to INTERLAKEN OST and give Heiri the Swiss password inside CHALET JUNGFRAU!"
         ],
         zh: [
           "要与伯尔尼高地线人在【因特拉肯】接头，你必须先学会纯正瑞士德语！",
-          "1) 按 [T] 前往【奥尔利孔泳池 HALLENBAD OERLIKON】，进馆学习救生员 Beat 的",
-          "   ★ 瑞士德语与50米奥运泳池课程（直接提升英雄等级）！",
-          "2) 随后乘 SBB IC61 城际列车（经伯尔尼、图恩、施皮茨）前往【因特拉肯东站】，",
+          "1) 走到车站或 🚁 Rega 停机坪按 [E] 前往【奥尔利孔泳池 HALLENBAD OERLIKON】，",
+          "   进馆学习救生员 Beat 的 ★ 瑞士德语与50米奥运泳池课程（直接提升英雄等级）！",
+          "2) 随后在火车站按 [E] 乘 SBB IC61 城际列车前往【因特拉肯东站】，",
           "   进入少女峰木屋 (CHALET JUNGFRAU) 对出瑞士德语暗号！"
         ],
         de: [
           "Für unseren Informanten in INTERLAKEN musst du wie ein echter Schweizer klingen!",
-          "1) Reise zum HALLENBAD OERLIKON [T -> Oerlikon / Bad / Uetli] & absolviere",
+          "1) Station / 🚁 Rega-Helipad betreten [E] -> HALLENBAD OERLIKON & absolviere",
           "   bei Bademeister Beat den ★ SCHWIIZERDÜTSCH & 50m-Schwimmkurs!",
-          "2) Fahre danach mit dem SBB IC61 (über Bern, Thun & Spiez) nach",
-          "   INTERLAKEN OST und nenne Heiri im CHALET JUNGFRAU das Codewort!"
+          "2) Fahre ab einem SBB-Bahnhof [E] mit dem SBB IC61 (über Bern, Thun & Spiez)",
+          "   nach INTERLAKEN OST und nenne Heiri im CHALET JUNGFRAU das Codewort!"
         ]
       },
       hudHint: (st) => {
@@ -153,9 +153,9 @@
                   de: "MISSION 2A: Im HALLENBAD OERLIKON [E] den ★ Schwiizerdütsch-Kurs besuchen!"
                 }
               : {
-                  en: "MISSION 2A: Travel to HALLENBAD OERLIKON [Press T -> Oerlikon / Bad / Uetli]!",
-                  zh: "任务 2A：按 [T] 前往【奥尔利孔泳池 HALLENBAD OERLIKON】学瑞士德语！",
-                  de: "MISSION 2A: Zum HALLENBAD OERLIKON reisen [T -> Oerlikon / Bad / Uetli]!"
+                  en: "MISSION 2A: Enter a Station / 🚁 Rega Helipad [E] & travel to HALLENBAD OERLIKON!",
+                  zh: "任务 2A：走到车站或 🚁 Rega 停机坪按 [E]，前往【奥尔利孔泳池 HALLENBAD OERLIKON】！",
+                  de: "MISSION 2A: Station / 🚁 Rega betreten [E] & zum HALLENBAD OERLIKON reisen!"
                 }
           );
         }
@@ -167,9 +167,9 @@
                 de: "MISSION 2B: Im CHALET JUNGFRAU [E] in Interlaken das Codewort nennen!"
               }
             : {
-                en: "MISSION 2B: Ride SBB IC61 to INTERLAKEN OST [Press T -> Interlaken & Alps]!",
-                zh: "任务 2B：按 [T] 乘 SBB IC61 前往【因特拉肯东站 INTERLAKEN OST】！",
-                de: "MISSION 2B: Mit SBB IC61 nach INTERLAKEN OST fahren [T -> Interlaken & Alps]!"
+                en: "MISSION 2B: Enter an SBB Hub Station [E] & ride SBB IC61 to INTERLAKEN OST!",
+                zh: "任务 2B：进入 SBB 火车站 [E]，乘 SBB IC61 前往【因特拉肯东站 INTERLAKEN OST】！",
+                de: "MISSION 2B: SBB-Bahnhof betreten [E] & mit SBB IC61 nach INTERLAKEN OST fahren!"
               }
         );
       }
@@ -199,21 +199,21 @@
       lines: {
         en: [
           "Heiri's Interlaken ledger unlocked PRIME TOWER (Bhf. Hardbrücke / Altstetten)!",
-          "1) Take S-Bahn or Tram 4 to PRIME TOWER (FL.1) [T -> Oerlikon / Bad / Uetli].",
+          "1) Fly 🚁 REGA 1414 from Interlaken or ride SBB / Tram 4 [E] to PRIME TOWER (FL.1).",
           "2) Clear ALL guards on Floor 1 & Floor 18 to unlock the Glass Elevators!",
           "3) Ride the Elevator to FLOOR 35 and order the ★ SKY LUNCH at",
           "   CLOUDS TOP-FLOOR CAFÉ to uncover Big Ueli's Munich & London trail!"
         ],
         zh: [
           "因特拉肯账本已解锁苏黎世摩天大楼【PRIME TOWER】门禁权限！",
-          "1) 按 [T] 乘 S-Bahn 或 4路电车前往 PRIME TOWER (1楼大厅)。",
+          "1) 可乘 🚁 Rega 直升机或火车/4路电车进站 [E] 前往 PRIME TOWER (1楼大厅)。",
           "2) 击败 1楼 与 18楼 全部守卫，解锁高速观景电梯 [E]！",
           "3) 乘电梯直达 35楼顶层，进入 CLOUDS 云端餐厅享用 ★ 顶层午餐，",
           "   获取大头目 Big Ueli 在慕尼黑与伦敦的欧洲密电！"
         ],
         de: [
           "Heiris Hauptbuch aus Interlaken hat den PRIME TOWER freigeschaltet!",
-          "1) Mit S-Bahn oder Tram 4 zum PRIME TOWER (1. OG) fahren [T drücken].",
+          "1) Per 🚁 REGA 1414, SBB oder Tram 4 [E] zum PRIME TOWER (1. OG) reisen.",
           "2) Alle Wachen im 1. OG & 18. OG besiegen, um den Glaslift zu öffnen!",
           "3) Mit dem Lift ins 35. OG fahren und im CLOUDS CAFÉ den ★ SKY LUNCH",
           "   bestellen, um Big Uelis Spur nach München & London aufzudecken!"
@@ -242,9 +242,9 @@
           });
         }
         return L({
-          en: "MISSION 3: Travel to PRIME TOWER (FL.1) [Press T -> Oerlikon / Bad / Uetli]!",
-          zh: "任务 3：按 [T] 前往摩天楼【PRIME TOWER (FL.1)】逐层突破！",
-          de: "MISSION 3: Zum PRIME TOWER (1. OG) reisen [T -> Oerlikon / Bad / Uetli]!"
+          en: "MISSION 3: Enter a Station / 🚁 Rega Helipad [E] & travel to PRIME TOWER (FL.1)!",
+          zh: "任务 3：走到车站或 🚁 Rega 停机坪按 [E]，前往摩天楼【PRIME TOWER (FL.1)】！",
+          de: "MISSION 3: Station / 🚁 Rega betreten [E] & zum PRIME TOWER (1. OG) reisen!"
         });
       }
     },
@@ -272,24 +272,24 @@
       },
       lines: {
         en: [
-          "Follow the European courier across MUNICH and LONDON [T -> Munich / Paris / UK]:",
-          "1) Ride SBB EUROCITY EC 196 (CHF 68 via St. Gallen & Lindau) or Fly to MUNICH,",
+          "Follow the European courier across MUNICH and LONDON [Enter Station / Airport: E]:",
+          "1) At Zürich HB / Airport [E], board SBB EUROCITY EC 196 or Fly to MUNICH,",
           "   and order the ★ Bavarian Cipher Brezn at MARIENPLATZ BRAUHAUS!",
-          "2) Travel via PARIS (TGV + Eurostar 9014 under the Channel Tunnel) or Fly",
-          "   to LONDON, and visit MI6 Agent Arthur inside THE CROWN & MI6 PUB!"
+          "2) Enter Station / Airport [E] via PARIS (Eurostar 9014) or Fly to LONDON,",
+          "   and visit MI6 Agent Arthur inside THE CROWN & MI6 PUB!"
         ],
         zh: [
-          "追踪欧洲信使前往【慕尼黑】与【伦敦】[按 T -> Munich / Paris / UK]：",
-          "1) 乘 SBB EC 196 跨国列车（经圣加仑、林道）或飞往【慕尼黑】，",
+          "追踪欧洲信使前往【慕尼黑】与【伦敦】[走到车站/机场按 E 进站]：",
+          "1) 在苏黎世 HB 或机场进站 [E]，乘 SBB EC 196 列车或飞往【慕尼黑】，",
           "   在玛利亚广场皇家啤酒屋点选 ★ 巴伐利亚密码碱水包！",
-          "2) 经巴黎转乘英吉利海峡隧道【欧洲之星 Eurostar】或直飞【伦敦】，",
+          "2) 在车站/机场按 [E] 经巴黎转乘【欧洲之星 Eurostar】或直飞【伦敦】，",
           "   进入泰晤士河畔 THE CROWN & MI6 酒吧与军情六处特工接头！"
         ],
         de: [
-          "Verfolge den Kurier über MÜNCHEN und LONDON [T -> Munich / Paris / UK]:",
-          "1) Mit SBB EUROCITY EC 196 (via St. Gallen & Lindau) oder Flug nach MÜNCHEN,",
+          "Verfolge den Kurier über MÜNCHEN und LONDON [Bahnhof / Flughafen betreten: E]:",
+          "1) Ab Zürich HB / Flughafen [E] mit SBB EUROCITY EC 196 oder Flug nach MÜNCHEN,",
           "   und im MARIENPLATZ BRAUHAUS die ★ Bayerische Code-Brezn bestellen!",
-          "2) Über PARIS (TGV + Eurostar 9014 durch den Kanaltunnel) oder per Flug",
+          "2) Am Bahnhof / Flughafen [E] über PARIS (Eurostar 9014) oder per Flug",
           "   nach LONDON, und MI6-Agent Arthur im THE CROWN & MI6 PUB treffen!"
         ]
       },
@@ -303,9 +303,9 @@
                   de: "MISSION 4A: Im MARIENPLATZ BRAUHAUS [E] in München die ★ Code-Brezn holen!"
                 }
               : {
-                  en: "MISSION 4A: Ride SBB EuroCity EC 196 or Fly to MUNICH [Press T -> Munich / Paris / UK]!",
-                  zh: "任务 4A：按 [T] 乘欧城列车 EC 196 或汉莎/瑞航飞往【慕尼黑 MUNICH】！",
-                  de: "MISSION 4A: Mit EuroCity EC 196 oder Flug nach MÜNCHEN reisen [T drücken]!"
+                  en: "MISSION 4A: Enter SBB Hub / Airport [E] & travel to MUNICH!",
+                  zh: "任务 4A：进入火车站或机场 [E]，乘欧城列车 EC 196 或飞往【慕尼黑 MUNICH】！",
+                  de: "MISSION 4A: Bahnhof / Flughafen betreten [E] & nach MÜNCHEN reisen!"
                 }
           );
         }
@@ -317,9 +317,9 @@
                 de: "MISSION 4B: Im THE CROWN & MI6 PUB [E] in London das ★ MI6-Dossier holen!"
               }
             : {
-                en: "MISSION 4B: Ride Eurostar (via Paris) or Fly to LONDON [Press T -> Munich / Paris / UK]!",
-                zh: "任务 4B：按 [T] 乘欧洲之星（经巴黎）或英航飞往【伦敦 LONDON】！",
-                de: "MISSION 4B: Mit Eurostar (via Paris) oder Flug nach LONDON reisen [T drücken]!"
+                en: "MISSION 4B: Enter Rail Station / Airport [E] & travel via Eurostar or Flight to LONDON!",
+                zh: "任务 4B：进入车站或机场 [E]，乘欧洲之星（经巴黎）或直飞【伦敦 LONDON】！",
+                de: "MISSION 4B: Bahnhof / Flughafen betreten [E] & per Eurostar oder Flug nach LONDON!"
               }
         );
       }
@@ -349,33 +349,33 @@
       lines: {
         en: [
           "🚨 MI6 FLASH: Big Ueli KIDNAPPED AMBASSADOR KELLER! (+CHF 1,500 Wired!)",
-          "1) Fly to TORONTO or VANCOUVER [T -> Toronto & Vancouver], ride VIA Rail",
-          "   'The Canadian' west, & decrypt the Pacific Relay at VANCOUVER GASTOWN!",
-          "2) Fly UNITED AIRLINES (CHF 290 from Vancouver) to SFO AIRPORT,",
-          "   hail a TAXI (42 km, CHF 75) to SILICON VALLEY & attend the ★ AI KEYNOTE!"
+          "1) Enter Heathrow / Int'l Airport [E] to fly to TORONTO or VANCOUVER,",
+          "   ride VIA Rail west, & decrypt the Pacific Relay at VANCOUVER GASTOWN!",
+          "2) Enter YVR Airport Gate [E] to fly UNITED AIRLINES (CHF 290) to SFO,",
+          "   walk to the SFO TAXI STAND [E] (42 km) -> SILICON VALLEY ★ AI KEYNOTE!"
         ],
         zh: [
           "🚨 紧急警报：凯勒大使遭 Big Ueli 绑架！（已汇入 CHF 1,500 跨洋行动经费！）",
-          "1) 乘加拿大航空飞往【多伦多】或【温哥华】，可体验横跨落基山脉的 VIA 铁路，",
+          "1) 走到国际机场登机口按 [E] 飞往【多伦多】或【温哥华】，可体验 VIA 铁路，",
           "   在温哥华煤气镇 (GASTOWN) 破译太平洋中继信号！",
-          "2) 乘美联航 (UNITED) 飞抵【旧金山机场 SFO】，换乘出租车（42公里）前往",
-          "   【硅谷 SILICON VALLEY】参加全球 ★ AI 大会主题演讲！"
+          "2) 在温哥华机场按 [E] 乘美联航飞抵【旧金山机场 SFO】，走到出租车站 [E]",
+          "   乘车（42公里）前往【硅谷 SILICON VALLEY】参加全球 ★ AI 大会主题演讲！"
         ],
         de: [
           "🚨 MI6-ALARM: Big Ueli hat BOTSCHAFTER KELLER ENTFÜHRT! (+CHF 1'500 überwiesen!)",
-          "1) Fliege nach TORONTO oder VANCOUVER [T -> Toronto & Vancouver], fahre mit",
-          "   VIA Rail westwärts & entschlüssle das Signal in VANCOUVER GASTOWN!",
-          "2) Fliege mit UNITED AIRLINES nach SFO, nimm ein TAXI (42 km, CHF 75) ins",
-          "   SILICON VALLEY & besuche die ★ AI KEYNOTE!"
+          "1) Am Flughafen [E] nach TORONTO oder VANCOUVER fliegen, mit VIA Rail",
+          "   westwärts fahren & das Signal in VANCOUVER GASTOWN entschlüsseln!",
+          "2) Am YVR-Gate [E] mit UNITED nach SFO fliegen, am TAXISTAND [E] (42 km)",
+          "   ins SILICON VALLEY fahren & die ★ AI KEYNOTE besuchen!"
         ]
       },
       hudHint: (st) => {
         if (!st.canadaDone) {
           if (st.zoneIndex === 37) {
             return L({
-              en: "MISSION 5A: In Toronto! Train at CN Tower Lab or ride VIA Rail / walk right to VANCOUVER!",
-              zh: "任务 5A：已抵多伦多！可在 CN塔特训，或乘 VIA 火车/向右前往【温哥华】！",
-              de: "MISSION 5A: In Toronto! Am CN Tower trainieren oder per VIA Rail nach VANCOUVER!"
+              en: "MISSION 5A: In Toronto! Train at CN Tower Lab or enter Union Station [E] / walk right to VANCOUVER!",
+              zh: "任务 5A：已抵多伦多！可在 CN塔特训，或进火车站 [E] / 向右前往【温哥华】！",
+              de: "MISSION 5A: In Toronto! Am CN Tower trainieren oder ab Union Station [E] nach VANCOUVER!"
             });
           }
           if (st.zoneIndex === 38) {
@@ -386,16 +386,16 @@
             });
           }
           return L({
-            en: "MISSION 5A: Fly to TORONTO or VANCOUVER [Press T -> Toronto & Vancouver]!",
-            zh: "任务 5A：按 [T] 飞往加拿大【多伦多】或【温哥华】！",
-            de: "MISSION 5A: Nach TORONTO oder VANCOUVER fliegen [T -> Toronto & Vancouver]!"
+            en: "MISSION 5A: Walk to an Int'l Airport Gate [E] & fly to TORONTO or VANCOUVER!",
+            zh: "任务 5A：走到国际机场航站口按 [E]，飞往加拿大【多伦多】或【温哥华】！",
+            de: "MISSION 5A: Zum Flughafen-Gate gehen [E] & nach TORONTO oder VANCOUVER fliegen!"
           });
         }
         if (st.zoneIndex === 22) {
           return L({
-            en: "MISSION 5B: At SFO! Take a TAXI [Press T or Cab Stand] (42 km) to SILICON VALLEY!",
-            zh: "任务 5B：已抵旧金山机场 SFO！按 [T] 乘出租车（42公里）前往【硅谷】！",
-            de: "MISSION 5B: Am SFO! Mit dem TAXI [T drücken] (42 km) ins SILICON VALLEY fahren!"
+            en: "MISSION 5B: At SFO! Walk right to the YELLOW CAB STAND [E] (42 km) -> SILICON VALLEY!",
+            zh: "MISSION 5B：已抵旧金山机场 SFO！向右走到黄色出租车站按 [E] 前往【硅谷】！",
+            de: "MISSION 5B: Am SFO! Rechts zum TAXISTAND gehen [E] (42 km) -> SILICON VALLEY!"
           });
         }
         if (st.zoneIndex === 23) {
@@ -406,9 +406,9 @@
           });
         }
         return L({
-          en: "MISSION 5B: Fly UNITED AIRLINES from Vancouver to SFO AIRPORT [Press T]!",
-          zh: "任务 5B：按 [T] 乘美联航 (UNITED) 飞往【旧金山机场 SFO】！",
-          de: "MISSION 5B: Mit UNITED AIRLINES nach SFO AIRPORT fliegen [T drücken]!"
+          en: "MISSION 5B: Walk to Airport Gate [E] & fly UNITED AIRLINES to SFO AIRPORT!",
+          zh: "任务 5B：走到机场登机口按 [E]，乘美联航 (UNITED) 飞往【旧金山机场 SFO】！",
+          de: "MISSION 5B: Zum Flughafen-Gate gehen [E] & mit UNITED nach SFO AIRPORT fliegen!"
         });
       }
     },
@@ -436,20 +436,20 @@
       },
       lines: {
         en: [
-          "AI Summit wired CHF 2,850! Complete our East & Southeast Asia ops [T -> Seoul / SG / APAC]:",
+          "AI Summit wired CHF 2,850! Enter Taxi / Airport Gates [E] for our Asia-Pacific ops:",
           "1) Fly to SEOUL (Incheon ICN) & decode the ★ Cyber-Chip at MYEONGDONG K-BBQ!",
           "2) Fly to SINGAPORE & recover the ★ Merlion Microfilm at MARINA BAY HAWKER CENTRE!",
           "3) Defeat AT LEAST 2 SYNDICATE STATION CHIEFS (+CHF 1,250 each!) across",
           "   SEOUL, SINGAPORE, SHANGHAI, TOKYO, or SYDNEY!"
         ],
         zh: [
-          "AI 峰会已拨款 CHF 2,850！立即展开亚太区收网行动 [按 T -> Seoul / SG / APAC]：",
+          "AI 峰会已拨款 CHF 2,850！走到出租车站/机场登机口按 [E] 展开亚太区行动：",
           "1) 飞往【首尔】并在明洞韩牛烤肉店破译 ★ 南山网络芯片！",
           "2) 飞往【新加坡】（真实航司执飞！）在滨海湾熟食中心找回 ★ 鱼尾狮微缩胶片！",
           "3) 在【首尔 / 新加坡 / 上海 / 东京 / 悉尼】击败至少 2 名黑帮分部头目（各奖 CHF 1,250）！"
         ],
         de: [
-          "AI-Gipfel überwies CHF 2'850! Asien-Pazifik-Einsatz starten [T -> Seoul / SG / APAC]:",
+          "AI-Gipfel überwies CHF 2'850! Am Taxi / Flughafen-Gate [E] den Asien-Einsatz starten:",
           "1) Fliege nach SEOUL & entschlüssle den ★ Cyber-Chip im MYEONGDONG K-BBQ!",
           "2) Fliege nach SINGAPUR & sichere den ★ Merlion-Mikrofilm im MARINA BAY HAWKER!",
           "3) Besiege MINDESTENS 2 SYNDIKATS-CHEFS (+CHF 1'250 je Sieg!) in",
@@ -466,9 +466,9 @@
                   de: "MISSION 6A: Im MYEONGDONG K-BBQ [E] in Seoul den ★ Cyber-Chip decodieren!"
                 }
               : {
-                  en: "MISSION 6A: Fly to SEOUL [Press T -> Seoul / SG / APAC]!",
-                  zh: "任务 6A：按 [T] 乘大韩航空/美联航飞往【首尔 SEOUL】！",
-                  de: "MISSION 6A: Nach SEOUL fliegen [T -> Seoul / SG / APAC]!"
+                  en: "MISSION 6A: Enter Airport Gate [E] & fly to SEOUL (Incheon ICN)!",
+                  zh: "任务 6A：走到机场航站口按 [E]，飞往【首尔 SEOUL】！",
+                  de: "MISSION 6A: Flughafen-Gate betreten [E] & nach SEOUL fliegen!"
                 }
           );
         }
@@ -481,9 +481,9 @@
                   de: "MISSION 6B: Im MARINA BAY HAWKER CENTRE [E] den ★ Merlion-Mikrofilm sichern!"
                 }
               : {
-                  en: "MISSION 6B: Fly to SINGAPORE [Press T -> Seoul / SG / APAC]!",
-                  zh: "任务 6B：按 [T] 飞往【新加坡 SINGAPORE】取回鱼尾狮微缩胶片！",
-                  de: "MISSION 6B: Nach SINGAPUR fliegen [T -> Seoul / SG / APAC]!"
+                  en: "MISSION 6B: Enter Airport Gate [E] & fly to SINGAPORE (Changi SIN)!",
+                  zh: "任务 6B：走到机场航站口按 [E]，飞往【新加坡 SINGAPORE】！",
+                  de: "MISSION 6B: Flughafen-Gate betreten [E] & nach SINGAPUR fliegen!"
                 }
           );
         }
@@ -520,22 +520,22 @@
         en: [
           "SEOUL CHIP + SINGAPORE MICROFILM COMBINED! Big Ueli is holding",
           "AMBASSADOR KELLER captive right above Zürich on ETH POLYTERRASSE!",
-          "1) Fly back to ZÜRICH AIRPORT (ZRH) (+CHF 1,650 Extraction Wire received!).",
-          "2) Ride Tram 10/6 or S-Bahn back to ETH POLYTERRASSE.",
-          "3) Unleash your Lv.6 Warcraft III Ultimate & defeat BIG UELI!"
+          "1) Enter Airport Gate [E] & fly back to ZÜRICH AIRPORT (ZRH) (+CHF 1,650 received!).",
+          "2) Enter ZRH SBB / Tram 10 Station [E] & ride to ETH POLYTERRASSE.",
+          "3) Unleash your Lv.6 Mythic Ultimate & defeat BIG UELI!"
         ],
         zh: [
           "首尔芯片与新加坡胶片成功合体！总头目 Big Ueli 正将凯勒大使",
           "囚禁在俯瞰苏黎世全城的【ETH 联邦理工观景露台 (POLYTERRASSE)】！",
-          "1) 飞回【苏黎世机场 ZRH】（已收到 CHF 1,650 返程决战经费！）。",
-          "2) 乘电车前往 ETH POLYTERRASSE。",
-          "3) 释放你的 6级魔兽英雄终极大招，击败 BIG UELI 解救大使！"
+          "1) 走到机场登机口按 [E] 飞回【苏黎世机场 ZRH】（已收到 CHF 1,650 返程经费！）。",
+          "2) 在机场电车/火车站按 [E] 乘车前往 ETH POLYTERRASSE。",
+          "3) 释放你的 6级神话英雄终极大招，击败 BIG UELI 解救大使！"
         ],
         de: [
           "SEOUL-CHIP + SINGAPUR-MIKROFILM KOMBINIERT! Big Ueli hält",
           "BOTSCHAFTER KELLER hoch über Zürich auf der ETH POLYTERRASSE gefangen!",
-          "1) Fliege zurück zum FLUGHAFEN ZÜRICH (ZRH) (+CHF 1'650 erhalten!).",
-          "2) Fahre mit Tram 10/6 zur ETH POLYTERRASSE.",
+          "1) Am Flughafen-Gate [E] zurück zum FLUGHAFEN ZÜRICH (ZRH) fliegen (+CHF 1'650!).",
+          "2) Ab ZRH-Station [E] mit Tram 10/6 zur ETH POLYTERRASSE fahren.",
           "3) Zünde dein Stufe-6-Ultimate & besiege BIG UELI!"
         ]
       },
@@ -548,9 +548,9 @@
                 de: "FINALE: Besiege BIG UELI auf der ETH Polyterrasse & rette Botschafter Keller!"
               }
             : {
-                en: "FINAL MISSION: Return to ZÜRICH -> ETH POLYTERRASSE [Press T] & rescue the Ambassador!",
-                zh: "最终决战：按 [T] 返回苏黎世【ETH POLYTERRASSE】解救大使！",
-                de: "FINALE: Zurück nach ZÜRICH -> ETH POLYTERRASSE [T] & den Botschafter retten!"
+                en: "FINAL MISSION: Enter Station / Airport [E] -> ZÜRICH -> ETH POLYTERRASSE & rescue the Ambassador!",
+                zh: "最终决战：进入车站或机场 [E] 返回苏黎世【ETH POLYTERRASSE】解救大使！",
+                de: "FINALE: Station / Flughafen betreten [E] -> ZÜRICH -> ETH POLYTERRASSE!"
               }
         )
     }

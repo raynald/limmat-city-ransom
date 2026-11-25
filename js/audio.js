@@ -444,13 +444,22 @@
       else if (mode === "sbb" || mode === "tgv") this.sfxTrainWhistle();
       else if (mode === "ship") this.sfxShipHorn();
       else if (mode === "gondola") this.sfxGondola();
+      else if (mode === "rega") this.sfxRegaRotor();
       else if (mode === "mobility" || mode === "taxi") this.sfxCarEngine();
       else if (mode === "flight" || mode === "united") this.sfxJetTakeoff();
     }
 
-    // --- WARCRAFT III HERO SPELL SFX ---
+    sfxRegaRotor() {
+      // Swiss Rega H145 Helicopter turbine spin-up + rotor chop!
+      for (let i = 0; i < 6; i++) {
+        this.playNoise(0.055, 0.08, 420 + i * 35, i * 0.075);
+      }
+      this.playTone(190, 0.42, "sawtooth", 0.06, 380, 0);
+    }
+
+    // --- MYTHIC HERO SPELL SFX ---
     sfxManaBurn() {
-      // Iconic WC3 Demon Hunter Mana Burn zap + fel siphon!
+      // Fel mana-drain zap + siphon!
       this.playTone(920, 0.14, "sawtooth", 0.1, 210, 0);
       this.playTone(620, 0.18, "square", 0.08, 1280, 0.06);
       this.playNoise(0.16, 0.1, 2400, 0);

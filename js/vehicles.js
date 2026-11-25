@@ -531,6 +531,121 @@
     ctx.restore();
   }
 
+  // 6. AUTHENTIC SWISS REGA H145 AIR-RESCUE HELICOPTER (1414)!
+  function drawRegaHelicopter(ctx, x, y, animClock = 0, scale = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (scale !== 1) ctx.scale(scale, scale);
+
+    // Landing Skids & Struts
+    rect(ctx, 138, 96, 8, 24, "#334155");
+    rect(ctx, 242, 96, 8, 24, "#334155");
+    rbox(ctx, 102, 118, 186, 8, 4, "#1e293b", "#94a3b8", 1.5);
+    ctx.beginPath();
+    ctx.moveTo(286, 122);
+    ctx.lineTo(304, 110);
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    // Red Tail Boom + Shrouded Fenestron Tail Fin with White Swiss Cross
+    ctx.beginPath();
+    ctx.moveTo(18, 44);
+    ctx.lineTo(132, 36);
+    ctx.lineTo(132, 62);
+    ctx.lineTo(24, 60);
+    ctx.closePath();
+    ctx.fillStyle = "#dc2626";
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#0f172a";
+    ctx.stroke();
+
+    // Vertical Tail Fin + Fenestron Ring
+    ctx.beginPath();
+    ctx.moveTo(6, 56);
+    ctx.lineTo(2, -14);
+    ctx.lineTo(36, -8);
+    ctx.lineTo(44, 58);
+    ctx.closePath();
+    ctx.fillStyle = "#dc2626";
+    ctx.fill();
+    ctx.stroke();
+
+    // Swiss Cross on Tail Fin
+    rect(ctx, 11, 5, 16, 5, "#ffffff");
+    rect(ctx, 16.5, -0.5, 5, 16, "#ffffff");
+
+    // Fenestron Tail Rotor Disc
+    ctx.beginPath();
+    ctx.arc(23, 44, 13, 0, Math.PI * 2);
+    ctx.fillStyle = "#1e293b";
+    ctx.fill();
+    ctx.strokeStyle = "#f8fafc";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(23, 44);
+    ctx.rotate(animClock * 0.045);
+    rect(ctx, -11, -2, 22, 4, "#cbd5e1");
+    rect(ctx, -2, -11, 4, 22, "#cbd5e1");
+    ctx.restore();
+
+    // Main Cabin Fuselage (Glacier White Lower + Swiss Rescue Red Upper Cowling)
+    ctx.beginPath();
+    ctx.moveTo(116, 32);
+    ctx.lineTo(256, 26);
+    ctx.quadraticCurveTo(318, 38, 324, 78);
+    ctx.quadraticCurveTo(318, 100, 276, 100);
+    ctx.lineTo(122, 100);
+    ctx.quadraticCurveTo(104, 86, 116, 32);
+    ctx.closePath();
+    ctx.fillStyle = "#f8fafc";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#0f172a";
+    ctx.stroke();
+
+    // Red Upper Roof & Engine Deck +Diagonal Rescue Stripe
+    ctx.beginPath();
+    ctx.moveTo(115, 52);
+    ctx.lineTo(118, 30);
+    ctx.lineTo(260, 26);
+    ctx.lineTo(298, 52);
+    ctx.closePath();
+    ctx.fillStyle = "#dc2626";
+    ctx.fill();
+    rect(ctx, 126, 20, 96, 12, "#b91c1c");
+
+    // Cockpit Bubble Canopy & Medical Cabin Windows
+    ctx.beginPath();
+    ctx.moveTo(246, 34);
+    ctx.quadraticCurveTo(304, 40, 314, 74);
+    ctx.lineTo(246, 74);
+    ctx.closePath();
+    ctx.fillStyle = "#0f172a";
+    ctx.fill();
+    rbox(ctx, 254, 42, 34, 12, 4, "rgba(125, 211, 252, 0.35)");
+
+    rbox(ctx, 146, 44, 42, 28, 5, "#1e293b", "#94a3b8", 1.5);
+    rbox(ctx, 196, 44, 42, 28, 5, "#1e293b", "#94a3b8", 1.5);
+
+    // Official REGA + Red Cross + 1414 Markings
+    rect(ctx, 130, 79, 14, 4, "#dc2626");
+    rect(ctx, 135, 74, 4, 14, "#dc2626");
+    text(ctx, "REGA", 184, 92, { size: 18, align: "center", color: "#dc2626", outline: null });
+    text(ctx, "1414", 242, 91, { size: 13.5, align: "center", color: "#0f172a", family: FONT_MONO, outline: null });
+
+    // Overhead Main Rotor Mast & High-Speed Spinning Rotor Blur!
+    rect(ctx, 192, 2, 10, 22, "#334155");
+    rbox(ctx, 184, -4, 26, 9, 4, "#0f172a");
+    const bladeSpan = 165 * (0.35 + 0.65 * Math.abs(Math.cos(animClock * 0.035)));
+    rect(ctx, 197 - bladeSpan, -2, bladeSpan * 2, 4.5, "#1e293b");
+    rect(ctx, 197 - 168, -1, 336, 2, "rgba(226, 232, 240, 0.55)");
+
+    ctx.restore();
+  }
+
   // --- ANIMATED PRIME TOWER GLASS ELEVATOR CUTSCENE! ---
   function drawElevatorRideScene(ctx, elevRide, time) {
     const W = 1280;
@@ -583,6 +698,7 @@
     });
 
     if (drawFighter) {
+      const gp = (window.ZCR.game && window.ZCR.game.player) || {};
       drawFighter(
         ctx,
         {
@@ -592,10 +708,12 @@
           facing: 1,
           state: "idle",
           isPlayer: true,
-          shirt: "#dc2626",
-          pants: "#1d4ed8",
-          skin: "#f4c29f",
-          hair: "#291d18",
+          heroStyle: gp.heroStyle || "demonhunter",
+          shirt: gp.shirt || "#3b0764",
+          pants: gp.pants || "#1e1b4b",
+          skin: gp.skin || "#d8b4fe",
+          hair: gp.hair || "#1e1b4b",
+          accent: gp.accent || "#4ade80",
           scale: 1.25
         },
         0,
@@ -685,10 +803,15 @@
     });
     text(ctx, "Scratch Subito! Win up to CHF 600!", 1079, 132, { size: 10.5, align: "center", color: "#ffffff", outline: null });
 
-    // LEFT SIDEBAR + RIGHT PANE: ONLY DIRECTLY REACHABLE REGIONS & DESTINATIONS!
+    // LEFT SIDEBAR + RIGHT PANE: ONLY DIRECTLY REACHABLE REGIONS & DESTINATIONS FOR THIS STATION!
+    const stationMode = transitState.stationMode || null;
     const reachableGroups = window.ZCR.getReachableCityGroups
-      ? window.ZCR.getReachableCityGroups(currentZoneId)
+      ? window.ZCR.getReachableCityGroups(currentZoneId, stationMode)
       : [];
+    const getModesFor = (toId) =>
+      window.ZCR.getStationFilteredModes
+        ? window.ZCR.getStationFilteredModes(currentZoneId, toId, stationMode)
+        : getRouteTransportInfo(currentZoneId, toId).validModes;
 
     if (reachableGroups.length === 0) {
       rbox(ctx, 58, 156, 1164, 460, 12, "#162033", "#475569", 2);
@@ -726,8 +849,7 @@
       const cityZones = group.zones;
       const clampedIdx = Math.min(transitState.zoneRow || 0, cityZones.length - 1);
       const targetZone = cityZones[clampedIdx];
-      const rInfo = getRouteTransportInfo(currentZoneId, targetZone.id);
-      const validModes = rInfo.validModes;
+      const validModes = getModesFor(targetZone.id);
       const activeMode = validModes.includes(transitState.selectedMode)
         ? transitState.selectedMode
         : validModes[0] || null;
@@ -739,8 +861,8 @@
       cityZones.forEach((z, rIdx) => {
         const ry = 152 + rIdx * rowStep;
         const selected = rIdx === clampedIdx;
-        const zRoute = getRouteTransportInfo(currentZoneId, z.id);
-        const mForPrice = zRoute.validModes.includes(activeMode) ? activeMode : zRoute.validModes[0];
+        const zModes = getModesFor(z.id);
+        const mForPrice = zModes.includes(activeMode) ? activeMode : zModes[0];
         const fare = computeSwissFare(currentZoneId, z.id, mForPrice, player);
 
         rbox(
@@ -770,7 +892,7 @@
           outline: null
         });
 
-        const modeSummary = zRoute.validModes.map((m) => TRANSIT_MODES[m].short).join(" / ");
+        const modeSummary = zModes.map((m) => TRANSIT_MODES[m].short).join(" / ");
         text(ctx, modeSummary, 1052, ry + (compact ? 20 : 24), { size: 11.5, align: "right", color: "#7dd3fc", outline: null });
 
         const priceStr = fare === 0 ? t("transitFree") : `CHF ${fare}`;
@@ -858,7 +980,38 @@
 
     const animClock = ride.paused ? 0 : time;
 
-    if (ride.mode === "flight" || ride.mode === "united") {
+    if (ride.mode === "rega") {
+      // Swiss Alpine Air-Rescue Helicopter Flight Scene!
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, "#0f172a");
+      sky.addColorStop(0.5, "#0284c7");
+      sky.addColorStop(1, "#bae6fd");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // Scrolling Snow-Capped Swiss Alps Below!
+      const peakShift = (animClock * 0.14) % 360;
+      for (let p = -1; p < 6; p++) {
+        const px = p * 360 - peakShift;
+        ctx.fillStyle = "#475569";
+        ctx.beginPath();
+        ctx.moveTo(px - 80, 520);
+        ctx.lineTo(px + 110, 315 + (p % 2) * 35);
+        ctx.lineTo(px + 300, 520);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.moveTo(px + 54, 375 + (p % 2) * 20);
+        ctx.lineTo(px + 110, 315 + (p % 2) * 35);
+        ctx.lineTo(px + 166, 375 + (p % 2) * 20);
+        ctx.closePath();
+        ctx.fill();
+      }
+      const bob = Math.sin(animClock * 0.006) * 9;
+      drawRegaHelicopter(ctx, 455, 250 + bob, animClock || 12, 1.15);
+    } else if (ride.mode === "flight" || ride.mode === "united") {
       const sky = ctx.createLinearGradient(0, 0, 0, H);
       sky.addColorStop(0, "#090d16");
       sky.addColorStop(0.45, "#1d4ed8");
@@ -1069,6 +1222,7 @@
     drawSBBTrainVehicle,
     drawLakeShipVehicle,
     drawAlpineGondola,
+    drawRegaHelicopter,
     drawElevatorRideScene,
     drawTransitMenu,
     drawTransitRideScene
