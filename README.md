@@ -8,8 +8,8 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
 
 ## 🎮 Play Instantly (No Build or Server Needed)
 
-1. **Local**: Clone or download this repository and open `index.html` directly in any modern desktop browser (`Chrome`, `Safari`, `Edge`, `Firefox`) — works straight over `file://` with zero dependencies.
-2. **GitHub Pages**: Enable **Settings → Pages → Deploy from `main` branch (`/root`)** to make it playable directly at `https://raynald.github.io/limmat-city-ransom/`.
+1. **Play Online (GitHub Pages)**: **[https://raynald.github.io/limmat-city-ransom/](https://raynald.github.io/limmat-city-ransom/)**
+2. **Play Locally**: Clone or download this repository and open `index.html` directly in any modern desktop browser (`Chrome`, `Safari`, `Edge`, `Firefox`) — works straight over `file://` with zero dependencies.
 
 ---
 
