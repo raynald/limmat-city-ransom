@@ -1,8 +1,8 @@
-# 🇨🇭 Limmat City Ransom: Operation Edelweiss (`v1.0.0`)
+# 🇨🇭 Limmat City Ransom: Operation Edelweiss (`v1.1.0`)
 
-> **Official Release: Version `1.0.0`** — See [`CHANGELOG.md`](./CHANGELOG.md) and [`VERSION`](./VERSION) for full release notes and version history.
+> **Current Release: Version `1.1.0`** — See [`CHANGELOG.md`](./CHANGELOG.md) and [`VERSION`](./VERSION) for full release notes and version history.
 
-A zero-dependency, high-resolution (`1280×720` Retina) HTML5 Canvas beat-'em-up RPG inspired by *Kunio-kun / River City Ransom* — set across **Zürich** (*Bahnhofstrasse, Grossmünster, Zürich Opernhaus, Landesmuseum, ETH Polyterrasse, ETH Hönggerberg, USZ / UZH Irchel, Stadelhofen, Zoo Zürich, Uetliberg, Hallenbad Oerlikon & Prime Tower*), **all 26 Swiss Cantons**, and **66 playable locations worldwide**.
+A zero-dependency, high-resolution (`1280×720` Retina) HTML5 Canvas beat-'em-up RPG inspired by *Kunio-kun / River City Ransom* — set across **Zürich** (*Bahnhofstrasse, Grossmünster, Zürich Opernhaus, Landesmuseum, ETH Polyterrasse, ETH Hönggerberg, USZ / UZH Irchel, Stadelhofen, Zoo Zürich, Uetliberg, Sihlwald Forest, Hallenbad Oerlikon & Prime Tower*), **Heididorf Maienfeld (*Heidi & Alm-Öhi*)**, **Meiringen Swiss Air Force Base (*Free Fighter Jet*)**, **Swiss Folklore Forests**, **all 26 Swiss Cantons**, and **71 playable locations worldwide**.
 
 Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich Foxtrail**, learn *Schwiizerdütsch* in **Hallenbad Oerlikon**, ride **real-life ZVV trams, SBB trains, EuroCity, TGV Lyria, Eurostar, VIA Rail & international flights** (with live intermediate station stops!), scratch **🍀 Swisslos** tickets, ski 3,020m Alpine peaks, paraglide over Interlaken, and rescue the kidnapped Swiss Ambassador!
 
@@ -24,7 +24,10 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
 | **`K`** or **`X`** | **3-Hit Kick Combo** / Throw Held Weapon / Back |
 | **`Space`** | **Jump onto Platforms & Balconies** • **`Down + Space`** Drop Down • **`Down + J/K` (Air)** **Meteor Plunge Slam!** |
 | **`1` / `2` / `3` / `4`** | **Mythic Hero Skills**: `[1]` Lv.1 • `[2]` Lv.2 • `[3]` Lv.4 • `[4]` Lv.6 Ultimate |
-| **`F`** | **Enter / Exit Zürich Combat Robot** *(park on street or hop back into cockpit anytime!)* |
+| **`F`** | **Enter / Exit Piloted Zürich Robot** *(or Free Meiringen Air Base Fighter Jet!)* |
+| **`V` / `G`** | **`[V]` Rent / Switch Swiss PubliBike (`65 HP`) or E-Scooter (`45 HP`)** at docks • **`[G]` Leave / Re-Mount Bike Anywhere** |
+| **`P`** | **Mount / Unmount Swiss Paraglider Wing** *(works on streets, cliffs & across scenes once owned!)* |
+| **`H` / `O`** | **`[H]` Mount / Switch / Unmount Hydro-Flyboard & Swimsuit** • **`[O]` Toggle Swimsuit Directly** |
 | **`LANG` button** *(or `L` on Title / Hero Select)* | Switch UI Language cleanly between **English**, **中文**, and **Deutsch** |
 | **`E`** or **`↑`** | Talk to NPC / Inspect 🦊 Foxtrail Post / Ride Elevator / Enter Shop / **Enter Station, Helipad, or Airport Gate** |
 | **`U`** | Use Takeaway HP & MP Potion / Snack from Pocket |
@@ -98,14 +101,14 @@ limmat-city-ransom/
 │   └── style.css     # Responsive Swiss arcade cabinet styling & optional CRT scanlines
 ├── js/
 │   ├── audio.js      # Web Audio chiptune synthesizer, SFX & multilingual Web Speech voice-overs
-│   ├── data.js       # 66 Swiss/global zones (all 26 cantons), Rega helipads, Swisslos & transit routes
+│   ├── data.js       # 71 Swiss/global zones (all 26 cantons, forests, air base & Heididorf), Swiss dishes & routes
 │   ├── heroes.js     # EN/中文/DE i18n engine + 16 non-human Mythic Heroes (4 Factions × 4 Heroes)
-│   ├── story.js      # Trilingual 7-Chapter Operation Edelweiss & Zürich Foxtrail campaign engine
-│   ├── vehicles.js   # Vector VBZ Cobra tram, Rega H145 chopper, SBB/SZU/TGV trains & Perlschnur bar
-│   ├── sprites.js    # Mythic hero, Exo-Mech, Drone & Hydrofly sprites, 26 canton flags & landmarks
+│   ├── story.js      # Trilingual 7-Chapter Operation Edelweiss, Heidi & Zürich Foxtrail campaign engine
+│   ├── vehicles.js   # Vector VBZ Cobra tram, Rega H145, PubliBike/E-Scooter riders, SBB/TGV & airliners
+│   ├── sprites.js    # Mythic hero, Exo-Mech, Fighter Jet, Folklore Forest, Drone & Hydrofly sprites + 26 flags
 │   └── game.js       # Core 60fps loop, physics, dynamic level scaling, combat & state machine
-├── CHANGELOG.md      # Version history & Official v1.0.0 release notes
-├── VERSION           # Current semantic version (1.0.0)
+├── CHANGELOG.md      # Version history & v1.1.0 / v1.0.0 release notes
+├── VERSION           # Current semantic version (1.1.0)
 └── README.md
 ```
 

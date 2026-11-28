@@ -1417,6 +1417,148 @@
         drawRoundedBox(ctx, 15, -19, 7, 5.5, 2, "#d97706", "#090d16", 0.8);
         drawRect(ctx, 14, -21, 2.6, 2.2, "#fde047");
       }
+    } else if (kind === "lynx") {
+      // EURASIAN SHADOW LYNX (Spotted Golden-Amber Forest Predator, Long Black Ear-Tufts & Razor Claws!)
+      const crouch = warn ? 3 : 0;
+      for (const [lx, ph] of [[-10, -legS * 1.15], [-4, legS * 1.15], [4, -legS * 1.15], [9, legS * 1.15]]) {
+        drawRoundedBox(ctx, lx + ph * 0.5, -10 + crouch * 0.4, 3.6, 9.5 - crouch * 0.4, 1.2, "#d97706", "#090d16", 0.85);
+      }
+      // Characteristic Short Black-Tipped Lynx Bobtail
+      drawRoundedBox(ctx, -15, -16 + crouch, 5, 3.5, 1.5, "#090d16");
+      // Sleek Spotted Feline Body
+      drawRoundedBox(ctx, -12, -17 + crouch, 23, 9.5, 4, "#f59e0b", "#090d16", 1);
+      for (const [sxSpot, sySpot] of [[-7, -14], [-2, -12], [3, -15], [-4, -15.5]]) {
+        drawRect(ctx, sxSpot, sySpot + crouch, 2.2, 2.2, "#451a03");
+      }
+      // White Cheek Ruff + Feline Head + Iconic Tall Black Ear Tufts!
+      drawRoundedBox(ctx, 7, -22 + crouch, 10, 9.5, 3.5, "#fbbf24", "#090d16", 1);
+      drawRoundedBox(ctx, 6, -16 + crouch, 7, 4.5, 2, "#fef3c7"); // Lynx Cheek Ruff
+      ctx.fillStyle = "#090d16";
+      ctx.beginPath();
+      ctx.moveTo(8, -22 + crouch);
+      ctx.lineTo(7, -30 + crouch);
+      ctx.lineTo(11, -22 + crouch);
+      ctx.moveTo(13, -22 + crouch);
+      ctx.lineTo(15, -30 + crouch);
+      ctx.lineTo(16, -22 + crouch);
+      ctx.fill();
+      drawRect(ctx, 12.5, -19.5 + crouch, 3, 2.2, warn ? "#ef4444" : "#fef08a");
+      drawRect(ctx, 15, -14 + crouch, 2, 3, "#ffffff"); // Razor Fangs
+    } else if (kind === "tatzelwurm") {
+      // ALPINE TATZELWURM (Swiss Folklore Dragon-Cat Wyrm: Coiled Scaled Serpent Tail, 2 Clawed Forelegs & Venom Spines!)
+      const slither = Math.sin(time * 0.02 + (f.id || 0)) * 2.5;
+      // Coiled Scaled Serpent Hind-Tail
+      drawRoundedBox(ctx, -20, -11 + slither * 0.5, 14, 7.5, 3.5, "#14532d", "#090d16", 1);
+      drawRoundedBox(ctx, -11, -15 - slither * 0.4, 22, 10, 4.5, "#15803d", "#090d16", 1.1);
+      // Glowing Lime Venom Dorsal Spines!
+      ctx.fillStyle = warn ? "#fde047" : "#a3e635";
+      for (const spX of [-15, -9, -3, 3]) {
+        ctx.beginPath();
+        ctx.moveTo(spX, -14);
+        ctx.lineTo(spX + 2.5, -22);
+        ctx.lineTo(spX + 5, -14);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Two Powerful Clawed Forelegs (Authentic Tatzelwurm = "Clawed Worm"!)
+      drawRoundedBox(ctx, 3 + legS * 0.4, -9, 4.5, 8.5, 1.5, "#166534", "#090d16", 0.9);
+      drawRoundedBox(ctx, 8 - legS * 0.4, -9, 4.5, 8.5, 1.5, "#166534", "#090d16", 0.9);
+      drawRect(ctx, 11, -2.5, 3.5, 2, "#ffffff");
+      // Fierce Hissing Feline-Dragon Head & Forked Venom Tongue
+      drawRoundedBox(ctx, 7, -23, 12, 11, 4, "#22c55e", "#090d16", 1.1);
+      drawRect(ctx, 13, -20, 3.5, 2.5, "#ef4444");
+      drawRect(ctx, 14, -13, 2, 3.5, "#ffffff");
+      drawRect(ctx, 17, -13, 2, 3.5, "#ffffff");
+      if (warn || Math.sin(time * 0.02) > 0.2) {
+        drawRect(ctx, 19, -15, 6, 1.8, "#a3e635");
+      }
+    } else if (kind === "berggeist") {
+      // SENNENTUNTSCHI / BERGGEIST PHANTOM (Haunting Translucent Swiss Folklore Forest Ghost + Irrlicht Wisp!)
+      const floatWave = Math.sin(time * 0.012 + (f.id || 0)) * 3.5;
+      ctx.save();
+      ctx.globalAlpha = isKO ? 0.45 : 0.78 + Math.sin(time * 0.016) * 0.14;
+      // Outer Spectral Mist Halo
+      ctx.fillStyle = "rgba(56, 189, 248, 0.26)";
+      ctx.beginPath();
+      ctx.arc(0, -18 + floatWave, 19, 0, Math.PI * 2);
+      ctx.fill();
+      // Tattered Floating Spectral Shroud Tail
+      ctx.fillStyle = "#1e1b4b";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-10, -24 + floatWave);
+      ctx.lineTo(10, -24 + floatWave);
+      ctx.lineTo(13, -4 + floatWave);
+      ctx.lineTo(6, -9 + floatWave);
+      ctx.lineTo(0, -2 + floatWave);
+      ctx.lineTo(-6, -9 + floatWave);
+      ctx.lineTo(-13, -4 + floatWave);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Hooded Ghostly Cowl & Hollow Cyan-White Eyes
+      drawRoundedBox(ctx, -8, -34 + floatWave, 16, 14, 6, "#0f172a", "#7dd3fc", 1.2);
+      drawRect(ctx, 0, -29 + floatWave, 3.2, 3.2, warn ? "#f472b6" : "#38bdf8");
+      drawRect(ctx, 5, -29 + floatWave, 3.2, 3.2, warn ? "#f472b6" : "#38bdf8");
+      // Orbiting Folklore Will-o'-the-Wisp (Irrlicht) Lantern Orb!
+      const wispX = 15 + Math.cos(time * 0.015) * 4;
+      const wispY = -22 + Math.sin(time * 0.02) * 4;
+      ctx.fillStyle = "#c084fc";
+      ctx.beginPath();
+      ctx.arc(wispX, wispY, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(wispX, wispY, 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (kind === "enemy_jet") {
+      // SYNDICATE VIPER FIGHTER JET (Air Base Dogfight Bogey!)
+      const burner = 7 + Math.abs(Math.sin(time * 0.05)) * 6;
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.moveTo(-20, -14);
+      ctx.lineTo(-20 - burner, -11.5);
+      ctx.lineTo(-20, -9);
+      ctx.closePath();
+      ctx.fill();
+      // Swept Stealth Fuselage & Crimson Wing Stripes
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-20, -15);
+      ctx.lineTo(14, -13);
+      ctx.lineTo(26, -10.5);
+      ctx.lineTo(12, -7.5);
+      ctx.lineTo(-20, -8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Canted Tailfin & Delta Wing + Amber Canopy
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath();
+      ctx.moveTo(-19, -15);
+      ctx.lineTo(-14, -25);
+      ctx.lineTo(-8, -15);
+      ctx.closePath();
+      ctx.fill();
+      drawRoundedBox(ctx, -6, -9.5, 16, 3.5, 1, "#334155", "#ef4444", 0.8);
+      drawRoundedBox(ctx, 4, -16.5, 10, 4.5, 2, "#f59e0b", "#090d16", 0.8);
+    } else if (kind === "sky_gunship") {
+      // SYNDICATE ARMORED ROTOR GUNSHIP (Air Base Attack Helicopter!)
+      const rotorW = 24 + Math.sin(time * 0.09) * 6;
+      drawRect(ctx, -2, -27, 3, 6, "#94a3b8");
+      drawRoundedBox(ctx, -rotorW, -29, rotorW * 2, 2.8, 1, "rgba(226,232,240,0.85)", "#090d16", 0.6);
+      // Tail Boom & Tail Rotor
+      drawRoundedBox(ctx, -24, -18, 14, 4.5, 1.5, "#334155", "#090d16", 0.9);
+      drawRoundedBox(ctx, -26, -23, 4, 9, 1.5, "#ef4444", "#090d16", 0.8);
+      // Armored Gunship Fuselage, Tinted Cockpit & Stub-Wing Rocket Pods
+      drawRoundedBox(ctx, -12, -22, 28, 12, 4, "#334155", "#090d16", 1.1);
+      drawRoundedBox(ctx, 5, -20.5, 10, 6.5, 2, "#38bdf8", "#090d16", 0.9);
+      drawRoundedBox(ctx, -4, -12, 11, 4.5, 1.5, "#ea580c", "#090d16", 0.8);
+      drawRect(ctx, 14, -12, 8, 2.4, warn ? "#fde047" : "#94a3b8"); // Chin Autocannon!
     }
 
     ctx.restore();
@@ -1734,13 +1876,224 @@
     ctx.restore();
   }
 
+  // --- ✈️ SWISS AIR FORCE FIGHTER JET RENDERER (FREE AT MEIRINGEN AIR BASE — NO PURCHASE NEEDED!) ---
+  function drawSwissFighterJet(ctx, f, sx, sy, groundY, time) {
+    const facing = f.facing || 1;
+    const isParked = Boolean(f.isParkedJet);
+    const bankY = isParked ? 0 : Math.sin(time * 0.008) * 3.5;
+
+    // Ground Runway Shadow Below Jet
+    ctx.fillStyle = isParked ? "rgba(0,0,0,0.38)" : "rgba(0,0,0,0.22)";
+    ctx.beginPath();
+    ctx.ellipse(sx, groundY - 2, isParked ? 64 : 52, isParked ? 13 : 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(sx, sy - (isParked ? 22 : 28) + bankY);
+    ctx.scale(facing, 1);
+
+    if (isParked) {
+      // Tricycle Landing Gear Struts & Wheels on Tarmac
+      drawRect(ctx, -24, 10, 4, 12, "#94a3b8");
+      drawRect(ctx, 22, 10, 4, 12, "#94a3b8");
+      drawRoundedBox(ctx, -28, 19, 11, 6, 3, "#090d16", "#64748b", 1);
+      drawRoundedBox(ctx, 19, 19, 10, 6, 3, "#090d16", "#64748b", 1);
+    } else {
+      // Twin Roaring Supersonic Afterburner Flame Cones!
+      const flameLen = 28 + Math.abs(Math.sin(time * 0.06)) * 18;
+      ctx.fillStyle = "rgba(249, 115, 22, 0.88)";
+      ctx.beginPath();
+      ctx.moveTo(-54, -5);
+      ctx.lineTo(-54 - flameLen, 1);
+      ctx.lineTo(-54, 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.moveTo(-54, -2.5);
+      ctx.lineTo(-54 - flameLen * 0.58, 1);
+      ctx.lineTo(-54, 4.5);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Twin Exhaust Nozzles
+    drawRoundedBox(ctx, -56, -6, 10, 14, 3, "#1e293b", "#090d16", 2);
+
+    // Twin Canted Swiss Air Force Red Vertical Stabilizer Tailfins + Crisp White Swiss Cross!
+    ctx.fillStyle = "#dc2626";
+    ctx.strokeStyle = "#090d16";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-48, -6);
+    ctx.lineTo(-34, -30);
+    ctx.lineTo(-18, -30);
+    ctx.lineTo(-22, -6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Swiss Cross on Tailfin
+    drawRect(ctx, -31, -24, 9, 3, "#ffffff");
+    drawRect(ctx, -28, -27, 3, 9, "#ffffff");
+
+    // Sleek Titanium-Silver Supersonic F/A-18 Hornet Fuselage & Nose Radome
+    ctx.fillStyle = "#e2e8f0";
+    ctx.strokeStyle = "#090d16";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-48, -8);
+    ctx.lineTo(28, -8);
+    ctx.lineTo(66, 2);
+    ctx.lineTo(28, 10);
+    ctx.lineTo(-48, 9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Red Swiss Air Force Spine Stripe & Intake Duct
+    drawRect(ctx, -36, -6, 56, 4, "#dc2626");
+    drawRoundedBox(ctx, -14, 1, 26, 8, 3, "#334155", "#090d16", 1.5);
+
+    // Swept Delta Wing + Underwing Swiss Sidewinder / AMRAAM Missile Rail!
+    ctx.fillStyle = "#cbd5e1";
+    ctx.strokeStyle = "#090d16";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-24, 2);
+    ctx.lineTo(-36, 14);
+    ctx.lineTo(-8, 14);
+    ctx.lineTo(12, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Underwing White Guided Missile with Red Nose!
+    drawRoundedBox(ctx, -22, 12, 26, 4.5, 2, "#ffffff", "#090d16", 1.2);
+    drawRect(ctx, 1, 12.5, 5, 3.5, "#dc2626");
+
+    // Clear Bubble Canopy Showing Your Hero Inside Cockpit!
+    drawRoundedBox(ctx, 2, -19, 28, 13, 6, "rgba(56, 189, 248, 0.55)", "#090d16", 1.8);
+    drawRoundedBox(ctx, 11, -16, 10, 9, 3, f.skin || "#fde047", "#090d16", 1.2);
+    drawRect(ctx, 15, -13, 6, 2.5, "#090d16"); // Pilot Visor!
+
+    // 20mm Vulcan Nose Cannon Muzzle Flash on Attack!
+    if (!isParked && (f.state === "punch" || f.state === "kick")) {
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.moveTo(64, -2);
+      ctx.lineTo(84, 2);
+      ctx.lineTo(64, 6);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.restore();
+
+    if (!isParked) {
+      drawRoundedBox(ctx, sx - 64, sy - 74 + bankY, 128, 20, 6, "rgba(15, 23, 42, 0.88)", "#38bdf8", 1.6);
+      drawCrispText(ctx, "✈️ SWISS JET (FREE)", sx, sy - 60 + bankY, {
+        size: 11,
+        align: "center",
+        color: "#fde047",
+        outline: null
+      });
+    }
+  }
+
   // --- HD FIGHTER & MYTHIC HERO RENDERER: STREET, SKIING, LAKE SWIMMING & SKY PARAGLIDING! ---
   function drawFighter(ctx, f, camX, time, playerLevel = 1) {
     if (f.blinkHide) return;
 
+    if (f.isPlayer && f.inFighterJet && !f.isIllusion) {
+      drawSwissFighterJet(ctx, f, f.x - camX, f.z - (f.y || 0), f.z, time);
+      return;
+    }
+
     if (f.isPlayer && f.inRobot && (f.robotHp || 0) > 0 && !f.isIllusion) {
       drawZurichRobotMech(ctx, f, f.x - camX, f.z - (f.y || 0), f.z, time);
       return;
+    }
+
+    // 🚲🛴 STREET-MOUNTED PUBLIBIKE OR SWISS E-SCOOTER UNDERLAY (Hero sits on saddle / stands on deck)!
+    const onBike = Boolean(f.isPlayer && f.microRide === "publibike" && !f.inWater && !f.isIllusion);
+    const onScooter = Boolean(f.isPlayer && f.microRide === "escooter" && !f.inWater && !f.isIllusion);
+    const rideLiftY = onBike ? 16 : onScooter ? 10 : 0;
+    if (onBike || onScooter) {
+      const mSx = f.x - camX;
+      const mSy = f.z - (f.y || 0);
+      const wheelSpin = time * 0.025;
+      ctx.save();
+      ctx.translate(mSx, mSy);
+      ctx.scale(f.facing || 1, 1);
+      if (onBike) {
+        // Spinning PubliBike Spoked Wheels + Yellow Fenders + Cobalt-Blue Step-Through Frame & Saddle!
+        for (const wx of [-28, 30]) {
+          ctx.beginPath();
+          ctx.arc(wx, -15, 14, 0, Math.PI * 2);
+          ctx.strokeStyle = "#090d16";
+          ctx.lineWidth = 4;
+          ctx.stroke();
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 1.3;
+          for (let s = 0; s < 3; s++) {
+            const a = wheelSpin + (s * Math.PI) / 3;
+            ctx.beginPath();
+            ctx.moveTo(wx - Math.cos(a) * 11, -15 - Math.sin(a) * 11);
+            ctx.lineTo(wx + Math.cos(a) * 11, -15 + Math.sin(a) * 11);
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.arc(wx, -15, 16.5, Math.PI * 1.08, Math.PI * 1.92);
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = 2.8;
+          ctx.stroke();
+        }
+        ctx.strokeStyle = "#005bbb";
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-28, -15);
+        ctx.lineTo(-2, -15);
+        ctx.lineTo(-13, -38);
+        ctx.moveTo(-2, -15);
+        ctx.lineTo(21, -34);
+        ctx.lineTo(30, -15);
+        ctx.stroke();
+        drawRoundedBox(ctx, 2, -29, 14, 6, 2, "#fde047", "#090d16", 1.2); // Yellow E-Battery
+        drawRoundedBox(ctx, -21, -41, 16, 5, 2.5, "#1e293b", "#090d16", 1.2); // Saddle under hero!
+      } else {
+        // Sleek Teal & Coral Swiss E-Scooter Wheels & Low Battery Deck under hero's boots!
+        for (const wx of [-22, 24]) {
+          ctx.beginPath();
+          ctx.arc(wx, -8, 7.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#090d16";
+          ctx.fill();
+          ctx.strokeStyle = "#2dd4bf";
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+        }
+        drawRoundedBox(ctx, -23, -13, 48, 6, 3, "#0d9488", "#090d16", 1.6);
+        drawRect(ctx, -15, -14.5, 30, 2, "#fb7185");
+      }
+      ctx.restore();
+
+      const maxMhp = Math.max(1, f.microMaxHp || (onBike ? 65 : 45));
+      const curMhp = Math.max(1, Math.min(maxMhp, f.microHp || maxMhp));
+      const mRatio = curMhp / maxMhp;
+      const mBarCol = mRatio > 0.5 ? "#22c55e" : mRatio > 0.25 ? "#eab308" : "#ef4444";
+      drawRoundedBox(ctx, mSx - 78, mSy - 128, 156, 28, 7, onBike ? "#005bbb" : "#0f766e", "#fde047", 1.6);
+      drawCrispText(ctx, `${onBike ? "🚲 PUBLIBIKE" : "🛴 E-SCOOTER"} ${curMhp}/${maxMhp} • [G] OFF`, mSx, mSy - 114, {
+        size: 10,
+        align: "center",
+        color: "#ffffff",
+        outline: null
+      });
+      drawRect(ctx, mSx - 70, mSy - 107, 140, 4, "#090d16");
+      drawRect(ctx, mSx - 70, mSy - 107, Math.max(4, Math.round(140 * mRatio)), 4, mBarCol);
+      if (mRatio <= 0.4) {
+        // Low-HP battered bike sparks!
+        const spX = mSx + Math.sin(time * 0.05) * 14;
+        drawRoundedBox(ctx, spX - 2.5, mSy - 24 - ((time * 0.08) % 14), 5, 5, 2.5, "#fde047", "#ef4444", 1);
+      }
     }
 
     const ultActive = Boolean(
@@ -1757,7 +2110,7 @@
     const unit = 2.45 * (f.scale || 1) * sizeMult;
     const sx = f.x - camX;
     const groundY = f.z;
-    const sy = f.z - f.y;
+    const sy = f.z - f.y - rideLiftY;
 
     // Shadow Hunter HEX: Enemy temporarily turned into a green hopping Frog!
     if (!f.isPlayer && f.hexTimer > 0 && f.hp > 0) {
@@ -1861,35 +2214,43 @@
     );
     ctx.fill();
 
-    // 1b. RIVER & LAKE HYDROFLYING RIG (Surface Pump Ski + Curved Hose + Twin Roaring Water-Jet Columns + Flyboard!)
+    // 1b. RIVER, LAKE & STREET HYDROFLYING RIG (Over water: Surface Pump + Hose + Twin Water Columns; On street: Dorsal Tank + Mist Thrusters!)
     if (f.isHydroflying && f.state !== "ko") {
+      const overWater = Boolean(f.inWater || !f.isPlayer);
       const pumpX = sx - (f.facing || 1) * 28;
       const foamR = 26 + Math.sin(time * 0.02 + (f.id || 0)) * 5;
 
-      // Churning Whitewater Surface Foam Rings & Tow-Pump Unit on River/Lake Surface
-      ctx.strokeStyle = "rgba(224, 242, 254, 0.92)";
-      ctx.lineWidth = 2.5;
+      // Churning Surface Foam / Street Mist Ring
+      ctx.strokeStyle = overWater ? "rgba(224, 242, 254, 0.92)" : "rgba(125, 211, 252, 0.72)";
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.ellipse(sx, groundY + 1, foamR, 8, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      drawRoundedBox(ctx, pumpX - 16, groundY - 6, 32, 11, 5, f.isPlayer ? "#dc2626" : "#f97316", "#ffffff", 1.8);
-
-      // Curved High-Pressure Supply Hose from Surface Pump up to Flyboard
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(pumpX, groundY - 2);
-      ctx.quadraticCurveTo(sx - (f.facing || 1) * 34, (groundY + sy) * 0.52, sx, sy + 2);
-      ctx.stroke();
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 1.8;
+      ctx.ellipse(sx, groundY + 1, overWater ? foamR : 22 + Math.sin(time * 0.03) * 4, 7, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Twin Pressurized White-Cyan Water Jet Columns Blasting Down to Water Surface!
+      if (overWater) {
+        // Tow-Pump Unit on River/Lake Surface + High-Pressure Supply Hose
+        drawRoundedBox(ctx, pumpX - 16, groundY - 6, 32, 11, 5, f.isPlayer ? "#dc2626" : "#f97316", "#ffffff", 1.8);
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(pumpX, groundY - 2);
+        ctx.quadraticCurveTo(sx - (f.facing || 1) * 34, (groundY + sy) * 0.52, sx, sy + 2);
+        ctx.stroke();
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      } else {
+        // Dorsal Swiss Pressurized Hydro-Tank Backpack when hovering over the street!
+        const backX = sx - (f.facing || 1) * 15;
+        drawRoundedBox(ctx, backX - 6, sy - 58, 12, 24, 4, "#0284c7", "#e0f2fe", 1.5);
+        drawRect(ctx, backX - 4, sy - 50, 8, 5, "#fde047");
+      }
+
+      // Twin Pressurized White-Cyan Water Jet Columns Blasting Down!
       const jetHeight = Math.max(12, groundY - sy);
       for (const jx of [-10, 10]) {
         const spread = Math.sin(time * 0.04 + jx) * 2.5;
-        ctx.fillStyle = "rgba(56, 189, 248, 0.58)";
+        ctx.fillStyle = overWater ? "rgba(56, 189, 248, 0.58)" : "rgba(56, 189, 248, 0.42)";
         ctx.beginPath();
         ctx.moveTo(sx + jx - 4, sy + 2);
         ctx.lineTo(sx + jx - 10 + spread, groundY + 2);
@@ -1932,6 +2293,15 @@
         "#ffffff",
         2
       );
+      if (f.isPlayer && !f.isIllusion) {
+        drawRoundedBox(ctx, sx - 64, sy - 108, 128, 18, 6, "#0369a1", "#7dd3fc", 1.4);
+        drawCrispText(ctx, "🌊 HYDROFLY • [H] MODE", sx, sy - 95, {
+          size: 10,
+          align: "center",
+          color: "#ffffff",
+          outline: null
+        });
+      }
     }
 
     // 2. PARAGLIDER WING CANOPY BILLOWING OVERHEAD!
@@ -1970,6 +2340,15 @@
         drawRect(ctx, -2.5, -7.5, 5, 16, "#dc2626");
       }
       ctx.restore();
+      if (f.isPlayer && !f.isIllusion) {
+        drawRoundedBox(ctx, sx - 66, sy - 108, 132, 18, 6, "#991b1b", "#fde047", 1.4);
+        drawCrispText(ctx, "🪂 PARAGLIDE • [P] OFF", sx, sy - 95, {
+          size: 10,
+          align: "center",
+          color: "#ffffff",
+          outline: null
+        });
+      }
     }
 
     ctx.save();
@@ -2009,12 +2388,15 @@
       ctx.fill();
     }
 
-    const walkCycle =
-      !f.onSkis && !f.isParagliding && (f.state === "walk" || f.state === "run")
-        ? Math.sin(time * (f.state === "run" ? 0.025 : 0.015))
-        : 0;
+    const walkCycle = onScooter
+      ? 0
+      : onBike
+      ? Math.sin(time * (f.state === "walk" || f.state === "run" ? 0.03 : 0.015))
+      : !f.onSkis && !f.isParagliding && (f.state === "walk" || f.state === "run")
+      ? Math.sin(time * (f.state === "run" ? 0.025 : 0.015))
+      : 0;
     const legOffset = walkCycle * 4.2;
-    const bob = f.onSkis || f.isParagliding ? 1 : Math.abs(walkCycle * 1.5);
+    const bob = onBike || onScooter ? 0.5 : f.onSkis || f.isParagliding ? 1 : Math.abs(walkCycle * 1.5);
 
     // ALL 16 PLAYABLE HEROES (AND MIRROR IMAGE CLONES!) RENDER AS DISTINCT NON-HUMAN MYTHIC BEINGS!
     if (f.isPlayer && f.heroStyle) {
@@ -2031,7 +2413,103 @@
       }
       drawMythicHeroBody(ctx, f, walkCycle, bob, time, isDemon, isAvatar, isVengeance);
       ctx.restore();
+
+      // Foreground PubliBike / Swiss E-Scooter Handlebars, Basket, Pedaling Crank & Rider Steering Arm!
+      if (onBike || onScooter) {
+        const mSy = f.z - (f.y || 0);
+        const pedalA = time * 0.025;
+        ctx.save();
+        ctx.translate(sx, mSy);
+        ctx.scale(f.facing || 1, 1);
+        if (onBike) {
+          // Revolving Front Pedal Crank & Rider Boot at Bottom Bracket (-2, -15)
+          const px = -2 + Math.cos(pedalA) * 8;
+          const py = -15 + Math.sin(pedalA) * 8;
+          ctx.strokeStyle = "#e2e8f0";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(-2, -15);
+          ctx.lineTo(px, py);
+          ctx.stroke();
+          drawRoundedBox(ctx, px - 4.5, py - 2.5, 9, 4.5, 1.5, "#1e293b", "#fde047", 1);
+
+          // Extended Hero Steering Arm Gripping PubliBike Handlebars (18, -50)
+          if (f.state !== "punch" && f.state !== "kick") {
+            ctx.strokeStyle = "#090d16";
+            ctx.lineWidth = 6;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(2, -56);
+            ctx.lineTo(17, -49);
+            ctx.stroke();
+            ctx.strokeStyle = f.shirt || f.accent || "#dc2626";
+            ctx.lineWidth = 3.8;
+            ctx.beginPath();
+            ctx.moveTo(2, -56);
+            ctx.lineTo(17, -49);
+            ctx.stroke();
+          }
+
+          // Handlebar Stem, Grip & Iconic Cobalt-Blue/Yellow Front PubliBike Basket!
+          ctx.strokeStyle = "#005bbb";
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.moveTo(21, -34);
+          ctx.lineTo(18, -50);
+          ctx.stroke();
+          drawRoundedBox(ctx, 13, -53, 9, 4.5, 2, "#0f172a", "#fde047", 1);
+          drawRoundedBox(ctx, 22, -48, 13, 11, 2.5, "#005bbb", "#fde047", 1.4);
+        } else {
+          // Extended Hero Steering Arm Gripping E-Scooter T-Bar (16, -50)
+          if (f.state !== "punch" && f.state !== "kick") {
+            ctx.strokeStyle = "#090d16";
+            ctx.lineWidth = 6;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(2, -52);
+            ctx.lineTo(15, -49);
+            ctx.stroke();
+            ctx.strokeStyle = f.shirt || f.accent || "#0d9488";
+            ctx.lineWidth = 3.8;
+            ctx.beginPath();
+            ctx.moveTo(2, -52);
+            ctx.lineTo(15, -49);
+            ctx.stroke();
+          }
+          // Angled E-Scooter T-Bar Steering Column, Coral Grip & Bright LED Headlight!
+          ctx.strokeStyle = "#1e293b";
+          ctx.lineWidth = 3.8;
+          ctx.beginPath();
+          ctx.moveTo(21, -12);
+          ctx.lineTo(16, -50);
+          ctx.stroke();
+          drawRoundedBox(ctx, 10, -53, 11, 4.5, 2, "#fb7185", "#090d16", 1.1);
+          drawRoundedBox(ctx, 19, -43, 6, 5, 2, "#fef08a");
+        }
+        ctx.restore();
+      }
+
       drawAttackSlashArc(ctx, f, sx, sy, unit, time);
+
+      // Street Swimsuit Mode Overlay & Badge (when player mounted Swimsuit via [H] on dry land!)
+      if (f.isPlayer && f.waterGearMode === "swim" && !f.inWater && !f.isIllusion) {
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.scale(f.facing || 1, 1);
+        // Swiss Red/White Badi Swim Trunks & Aqua Swim Goggles on Forehead!
+        drawRoundedBox(ctx, -14, -36, 28, 12, 4, "#dc2626", "#ffffff", 1.4);
+        drawRect(ctx, -3, -34, 6, 2, "#ffffff");
+        drawRect(ctx, -1, -36, 2, 6, "#ffffff");
+        drawRoundedBox(ctx, -2, -82, 18, 7, 3, "#38bdf8", "#090d16", 1.3);
+        ctx.restore();
+        drawRoundedBox(ctx, sx - 64, sy - 108, 128, 18, 6, "#0284c7", "#fde047", 1.4);
+        drawCrispText(ctx, "🏊 SWIMSUIT • [H] OFF", sx, sy - 95, {
+          size: 10,
+          align: "center",
+          color: "#ffffff",
+          outline: null
+        });
+      }
 
       if ((f.windWalkTimer || 0) > 0) {
         ctx.save();
@@ -2156,6 +2634,38 @@
     const headY = bodyY - 15;
     const headFill = isAvatar ? "#cbd5e1" : f.skin;
     drawRoundedBox(ctx, -7.5, headY, 15.5, 14.5, 2, headFill, "#090d16", 1);
+
+    if (f.style === "heidi") {
+      // HEIDI OF MAIENFELD (Red Alpine Dirndl Bodice, White Puffed Sleeves, Twin Braids & Little White Goat Schwänli!)
+      // White Puffed Sleeves + Red Laced Alpine Bodice + Warm Apron Skirt
+      drawRoundedBox(ctx, -9.5, bodyY + 1, 19, 6.5, 2.5, "#ffffff", "#090d16", 0.9);
+      drawRoundedBox(ctx, -7, bodyY + 1, 14, 12, 2, "#dc2626", "#090d16", 1);
+      drawRect(ctx, -2, bodyY + 2, 4, 8, "#fef08a"); // Gold Dirndl Lacing
+      drawRoundedBox(ctx, -8.5, bodyY + 9, 17, 7, 2, "#b91c1c", "#090d16", 0.9);
+      drawRect(ctx, -5.5, bodyY + 9.5, 11, 6, "#ffffff"); // Crisp White Alpine Apron
+      // Head, Rosy Cheeks, Warm Smile & Twin Chestnut Braids
+      drawRoundedBox(ctx, -7.5, headY, 15.5, 14.5, 3, f.skin, "#090d16", 1);
+      drawRoundedBox(ctx, -8.5, headY - 3, 17, 6.5, 2.5, "#451a03", "#090d16", 0.9);
+      drawRoundedBox(ctx, -10, headY + 4, 3.5, 10, 1.5, "#451a03", "#090d16", 0.8); // Left Braid
+      drawRoundedBox(ctx, 7, headY + 4, 3.5, 10, 1.5, "#451a03", "#090d16", 0.8); // Right Braid
+      drawRect(ctx, 1, headY + 5, 2.2, 2.8, "#111827");
+      drawRect(ctx, 5.2, headY + 5, 2.2, 2.8, "#111827");
+      drawRect(ctx, -0.5, headY + 8.5, 2.5, 1.8, "#fb7185"); // Rosy Cheek
+      drawRect(ctx, 6, headY + 8.5, 2.5, 1.8, "#fb7185");
+      // Little White Alpine Goat "Schwänli" Standing Beside Heidi!
+      const gBob = Math.sin(time * 0.01) * 1.2;
+      drawRect(ctx, 14, -7, 2.4, 6.5, "#e2e8f0");
+      drawRect(ctx, 21, -7, 2.4, 6.5, "#e2e8f0");
+      drawRoundedBox(ctx, 12, -14 + gBob, 13, 8, 3, "#ffffff", "#090d16", 0.9);
+      drawRect(ctx, 20, -13 + gBob, 3, 6, "#dc2626"); // Red Collar + Gold Goat Bell!
+      drawRect(ctx, 21, -8 + gBob, 2.5, 2.5, "#facc15");
+      drawRoundedBox(ctx, 21, -19 + gBob, 7.5, 6.5, 2, "#ffffff", "#090d16", 0.9);
+      drawRect(ctx, 22, -22 + gBob, 2, 3.5, "#cbd5e1"); // Little Goat Horns
+      drawRect(ctx, 25, -22 + gBob, 2, 3.5, "#cbd5e1");
+      drawRect(ctx, 25.5, -17 + gBob, 1.8, 1.8, "#090d16");
+      ctx.restore();
+      return;
+    }
 
     if (f.style === "mohawk") {
       drawRoundedBox(ctx, -3, headY - 6.5, 7, 7.5, 1, f.hair, "#090d16", 0.8);
@@ -3140,6 +3650,161 @@
       });
       const shipStop = zone.transitStops.find((s) => s.mode === "ship");
       if (shipStop) drawLakeShipVehicle(ctx, shipStop.x - camX - 185, 358, time);
+    } else if (zone.theme === "swiss_forest") {
+      // DEEP SWISS PRIMEVAL & HAUNTED FOLKLORE FORESTS (SIHLWALD, JURA SCHWARZWALD & PFYNWALD/ALETSCH)!
+      for (let i = -1; i < 6; i++) {
+        const mx = farX + i * 310;
+        ctx.fillStyle = "rgba(6, 78, 59, 0.72)";
+        ctx.beginPath();
+        ctx.moveTo(mx, 465);
+        ctx.lineTo(mx + 155, 115 + (i % 2) * 38);
+        ctx.lineTo(mx + 310, 465);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Diagonal Emerald-Gold Forest Sunbeams / Moonbeams Piercing Canopy!
+      ctx.save();
+      for (let b = 0; b < 5; b++) {
+        const bx = ((b * 340 - camX * 0.35) % (W + 320)) - 120;
+        ctx.fillStyle = "rgba(134, 239, 172, 0.09)";
+        ctx.beginPath();
+        ctx.moveTo(bx, 60);
+        ctx.lineTo(bx + 90, 60);
+        ctx.lineTo(bx + 210, 470);
+        ctx.lineTo(bx + 85, 470);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+      // Dense Layered Ancient Spruce, Fir & Mossy Beech Trees Across Background!
+      for (let tIdx = -1; tIdx < 13; tIdx++) {
+        const tx = ((tIdx * 165 - camX * 0.52) % (W + 260));
+        const treeX = tx < -120 ? tx + W + 260 : tx;
+        drawRect(ctx, treeX - 11, 210, 22, 258, "#3f2718");
+        for (let tier = 0; tier < 4; tier++) {
+          const tw = 96 - tier * 16;
+          const ty = 278 - tier * 52;
+          ctx.fillStyle = tier % 2 === 0 ? "#064e3b" : "#14532d";
+          ctx.beginPath();
+          ctx.moveTo(treeX - tw / 2, ty + 54);
+          ctx.lineTo(treeX, ty - 18);
+          ctx.lineTo(treeX + tw / 2, ty + 54);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+      // Eerie Drifting Ground Mist & Floating Folklore Irrlichter (Will-o'-the-Wisps)!
+      ctx.fillStyle = "rgba(186, 230, 253, 0.16)";
+      ctx.fillRect(0, 412, W, 56);
+      for (let w = 0; w < 7; w++) {
+        const wx = ((w * 240 + time * 0.04 - camX * 0.65) % (W + 120)) - 40;
+        const wy = 330 + Math.sin(time * 0.006 + w * 1.7) * 34;
+        ctx.fillStyle = w % 2 === 0 ? "rgba(56, 189, 248, 0.72)" : "rgba(192, 132, 252, 0.72)";
+        ctx.beginPath();
+        ctx.arc(wx, wy, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const signX = 560 - camX * 0.75;
+      drawRoundedBox(ctx, signX - 175, 146, 350, 42, 8, "rgba(20, 83, 45, 0.92)", "#fde047", 2.5);
+      drawCrispText(ctx, `🌲 ${zone.forestRegion || "SWISS FOLKLORE FOREST"}`, signX, 173, {
+        size: 16,
+        align: "center",
+        color: "#fde047"
+      });
+    } else if (zone.theme === "air_base") {
+      // MEIRINGEN SWISS AIR FORCE BASE: BERNESE ALPS ROCK CAVERN HANGAR & FREE FIGHTER JET RUNWAY!
+      for (let i = -1; i < 6; i++) {
+        const mx = farX + i * 320;
+        ctx.fillStyle = "#64748b";
+        ctx.beginPath();
+        ctx.moveTo(mx, 464);
+        ctx.lineTo(mx + 160, 95 + (i % 2) * 38);
+        ctx.lineTo(mx + 320, 464);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.moveTo(mx + 104, 225);
+        ctx.lineTo(mx + 160, 95 + (i % 2) * 38);
+        ctx.lineTo(mx + 216, 225);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Famous Swiss Air Force Alpine Mountain Cavern Hangar ("Fliegerkaverne") on Left Apron!
+      const cavX = 120 - camX;
+      drawRoundedBox(ctx, cavX, 165, 430, 300, 26, "#475569", "#1e293b", 4);
+      drawRoundedBox(ctx, cavX + 48, 252, 310, 212, 110, "#090d16", "#facc15", 4);
+      drawSwissFlag(ctx, cavX + 64, 188, 38);
+      drawCrispText(ctx, "SCHWEIZER LUFTWAFFE • MEIRINGEN", cavX + 232, 214, {
+        size: 15.5,
+        align: "center",
+        color: "#ffffff"
+      });
+      // Control Tower & Windsock at Launch Threshold (x=620)
+      const twX = (zone.jetLaunchX || 620) - 45 - camX;
+      drawRoundedBox(ctx, twX - 28, 210, 56, 254, 4, "#cbd5e1", "#334155", 2.5);
+      drawRoundedBox(ctx, twX - 42, 176, 84, 42, 6, "#0ea5e9", "#090d16", 2.5);
+      // Parked FREE Swiss Air Force Fighter Jet on Tarmac When Player Not Yet Airborne!
+      if (player && !player.inFighterJet) {
+        const pjx = 515 - camX;
+        drawSwissFighterJet(ctx, { facing: 1, isParkedJet: true, skin: player.skin }, pjx, 476, 476, time);
+        const bobJ = Math.sin(time * 0.009) * 4;
+        drawRoundedBox(ctx, pjx - 165, 360 + bobJ, 330, 42, 10, "#16a34a", "#ffffff", 2.8);
+        drawCrispText(ctx, "✈️ FREE FIGHTER JET (CHF 0) — [E / F] OR WALK ►", pjx, 386 + bobJ, {
+          size: 13.5,
+          align: "center",
+          color: "#ffffff",
+          outline: null
+        });
+      }
+    } else if (zone.theme === "heididorf") {
+      // HEIDIDORF MAIENFELD (GRAUBÜNDEN): FALKNIS ALPS, WILDFLOWER EDELWEISS MEADOW & ALM-ÖHI'S WOODEN HUT!
+      for (let i = -1; i < 6; i++) {
+        const mx = farX + i * 310;
+        ctx.fillStyle = "#94a3b8";
+        ctx.beginPath();
+        ctx.moveTo(mx, 430);
+        ctx.lineTo(mx + 155, 92 + (i % 2) * 34);
+        ctx.lineTo(mx + 310, 430);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(mx + 98, 218);
+        ctx.lineTo(mx + 155, 92 + (i % 2) * 34);
+        ctx.lineTo(mx + 212, 218);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.fillStyle = "#16a34a";
+      ctx.fillRect(0, 350, W, 118);
+      // Grandfather Alm-Öhi's Authentic Sun-Weathered Timber Chalet & Stone Roof!
+      const hutX = 965 - camX * 0.85;
+      drawRoundedBox(ctx, hutX, 232, 310, 232, 6, "#78350f", "#451a03", 3.5);
+      ctx.fillStyle = "#57534e";
+      ctx.strokeStyle = "#292524";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(hutX - 24, 240);
+      ctx.lineTo(hutX + 155, 162);
+      ctx.lineTo(hutX + 334, 240);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      for (const wxOff of [36, 216]) {
+        drawRoundedBox(ctx, hutX + wxOff, 276, 54, 52, 4, "#fef08a", "#14532d", 3);
+        drawRoundedBox(ctx, hutX + wxOff - 4, 324, 62, 12, 4, "#dc2626");
+      }
+      drawCrispText(ctx, "🌼 HEIDIDORF MAIENFELD • ALM-ÖHI HUT", hutX + 155, 146, {
+        size: 18,
+        align: "center",
+        color: "#fef08a"
+      });
+      for (let fl = 0; fl < 10; fl++) {
+        const fx = ((fl * 190 - camX * 0.7) % (W + 140));
+        const flowerX = fx < -40 ? fx + W + 140 : fx;
+        drawRoundedBox(ctx, flowerX, 444 + (fl % 3) * 5, 8, 8, 4, "#ffffff", "#facc15", 1.5);
+      }
     } else if (zone.theme === "honggerberg") {
       // ETH HÖNGGERBERG (SCIENCE CITY): HCI FIVE-FINGER LABS, HIL TOWER & ETH eLINK SHUTTLE!
       drawRect(ctx, 0, 345, W, 120, "#14532d"); // Green Käferberg / Hönggerberg Ridge
@@ -3446,6 +4111,66 @@
       }
     }
 
+    // 5e. 🚲🛴 SWISS PUBLIBIKE & E-SCOOTER STREET DOCKING STATIONS ACROSS SWITZERLAND!
+    const microX = window.ZCR.getZoneMicromobilityDockX ? window.ZCR.getZoneMicromobilityDockX(zone) : null;
+    if (microX !== null) {
+      const mx = microX - camX;
+      if (mx > -210 && mx < W + 210) {
+        const tFn = window.ZCR.t || ((k) => k);
+        // Sidewalk Docking Baseplate + Cobalt-Blue & Lime-Yellow PubliBike Totem Kiosk!
+        drawRoundedBox(ctx, mx - 68, 452, 136, 16, 4, "#334155", "#94a3b8", 2);
+        drawRoundedBox(ctx, mx - 62, 356, 28, 98, 5, "#005bbb", "#ffffff", 2.2);
+        drawRect(ctx, mx - 59, 362, 22, 18, "#fde047");
+        drawCrispText(ctx, "P", mx - 48, 376, { size: 13, align: "center", color: "#005bbb", outline: null });
+
+        // 2 Parked Blue/Yellow PubliBikes in Rack
+        for (const bxOff of [-16, 12]) {
+          const bx = mx + bxOff;
+          ctx.strokeStyle = "#090d16";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(bx - 8, 444, 8, 0, Math.PI * 2);
+          ctx.arc(bx + 9, 444, 8, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = "#005bbb";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(bx - 8, 444);
+          ctx.lineTo(bx + 1, 432);
+          ctx.lineTo(bx + 9, 444);
+          ctx.stroke();
+          drawRect(ctx, bx + 5, 427, 6, 5, "#fde047");
+        }
+
+        // 2 Parked Teal/Coral Swiss E-Scooters Beside the Rack!
+        for (const scOff of [38, 54]) {
+          const scx = mx + scOff;
+          drawRoundedBox(ctx, scx - 6, 447, 14, 4, 2, "#0d9488", "#090d16", 1);
+          drawRect(ctx, scx + 4, 424, 3, 24, "#1e293b");
+          drawRect(ctx, scx + 1, 423, 8, 3, "#fb7185");
+        }
+
+        drawRoundedBox(ctx, mx - 88, 320, 176, 28, 6, "#005bbb", "#fde047", 2);
+        drawCrispText(ctx, "🚲 PUBLIBIKE • 🛴 E-SCOOTER", mx, 339, {
+          size: 11.5,
+          align: "center",
+          color: "#ffffff",
+          outline: null
+        });
+
+        if (player && Math.abs(player.x - microX) <= 84 && (player.y || 0) <= 14 && !player.inWater) {
+          const floatY = Math.sin(time * 0.009) * 4;
+          drawRoundedBox(ctx, mx - 186, 268 + floatY, 372, 38, 10, "#fde047", "#090d16", 2.8);
+          drawCrispText(ctx, tFn("microDockPrompt"), mx, 293 + floatY, {
+            size: 13,
+            align: "center",
+            color: "#090d16",
+            outline: null
+          });
+        }
+      }
+    }
+
     // 6. Transit / Rega Helipad / Mobility / Taxi Stops
     const tLoc = window.ZCR.t || ((k) => k);
     for (const stop of zone.transitStops) {
@@ -3495,13 +4220,34 @@
         drawRect(ctx, 0, 498, cliffScreenX, H - 498, "#15803d");
         // Wooden Paragliding Takeoff Ramp at x=740!
         drawRoundedBox(ctx, cliffScreenX - 110, 495, 118, 210, 6, "#92400e", "#451a03", 3);
-        const launchMsg = player.paraglideGear
-          ? "PARAGLIDER LAUNCH ►"
+        const launchMsg = player.isParagliding
+          ? "🪂 PARAGLIDING ([P] OFF) ►"
+          : player.paraglideGear
+          ? "🪂 PRESS [P] TO MOUNT WING ►"
           : "🔒 BUY WING AT SHOP!";
         drawCrispText(ctx, launchMsg, cliffScreenX - 55, 485, {
           size: 15,
           align: "center",
-          color: player.paraglideGear ? "#4ade80" : "#fde047"
+          color: player.isParagliding || player.paraglideGear ? "#4ade80" : "#fde047"
+        });
+      }
+    } else if (zone.isAirBaseZone) {
+      // Swiss Air Force Asphalt Runway + Glowing Scramble Threshold & Centerline Lights!
+      drawRect(ctx, 0, 464, W, 28, "#64748b");
+      drawRect(ctx, 0, 492, W, H - 492, "#1e293b");
+      // White Dashed Runway Centerline & Glowing Scramble Lights!
+      for (let rx = -((camX * 1.0) % 120); rx < W + 120; rx += 120) {
+        drawRect(ctx, rx, 582, 64, 8, "#f8fafc");
+        drawRoundedBox(ctx, rx + 26, 506, 10, 6, 3, "#4ade80");
+        drawRoundedBox(ctx, rx + 26, 668, 10, 6, 3, "#facc15");
+      }
+      const jetLineX = (zone.jetLaunchX || 620) - camX;
+      if (jetLineX > -80 && jetLineX < W + 80) {
+        drawRect(ctx, jetLineX - 4, 494, 8, H - 494, "#facc15");
+        drawCrispText(ctx, "✈️ SCRAMBLE RUNWAY (FREE JET ►)", jetLineX + 12, 524, {
+          size: 14,
+          align: "left",
+          color: "#4ade80"
         });
       }
     } else if (zone.hasSwimmableLake) {
@@ -3548,18 +4294,22 @@
         drawRect(ctx, lx + 14, 578, 5, 36, "#e2e8f0");
         drawRect(ctx, lx - 14, 590, 33, 4, "#cbd5e1");
         const waterPrompt = zone.isIndoorPool
-          ? player.swimGear
-            ? "▼ SWIM 50M LAPS"
+          ? player.waterGearMode === "swim"
+            ? "▼ SWIM 50M LAPS ([H] OFF)"
+            : player.swimGear
+            ? "🏊 PRESS [H] TO PUT ON SWIMSUIT"
             : "🔒 TAKE SWIM COURSE"
-          : player.hydroflyGear
-          ? "🌊 HYDROFLY OVER WATER!"
-          : player.swimGear
-          ? "▼ SWIM (BUY HYDROFLY AT SHOP!)"
+          : player.waterGearMode === "hydrofly"
+          ? "🌊 HYDROFLY OVER WATER ([H] MODE)"
+          : player.waterGearMode === "swim"
+          ? "🏊 SWIM READY ([H] SWITCH/OFF)"
+          : player.hydroflyGear || player.swimGear
+          ? "🌊 PRESS [H] TO MOUNT WATER GEAR"
           : "🔒 BUY SWIM / HYDROFLY GEAR";
         drawCrispText(ctx, waterPrompt, lx, 574, {
           size: 13,
           align: "center",
-          color: player.hydroflyGear ? "#4ade80" : player.swimGear ? "#7dd3fc" : "#fde047"
+          color: player.waterGearMode ? "#4ade80" : player.hydroflyGear || player.swimGear ? "#7dd3fc" : "#fde047"
         });
       }
     } else {
@@ -4006,12 +4756,13 @@
     );
 
     const eq = [];
-    if (player.hydroflyGear) eq.push("HYDROFLY");
-    else if (player.swimGear) eq.push("SWIM");
+    if (player.robotModel && (player.robotHp || 0) > 0) eq.push("ROBOT [F]");
+    if (player.hydroflyGear) eq.push("HYDROFLY [H]");
+    if (player.swimGear) eq.push("SWIM [H/O]");
     if (player.skiGear) eq.push("SKIS");
-    if (player.paraglideGear) eq.push("PARAGLIDER");
+    if (player.paraglideGear) eq.push("PARAGLIDE [P]");
     drawCrispText(ctx, `${t("shopGear")}: ${eq.length ? eq.join(" • ") : t("shopGearNone")}`, 838, 554, {
-      size: 15.5,
+      size: 14,
       color: "#38bdf8"
     });
     drawCrispText(ctx, `${t("shopPocket")}: ${player.bag ? player.bag.name : t("shopPocketEmpty")}`, 838, 584, {
@@ -4914,6 +5665,23 @@
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+    } else if (orb.visualKind === "jet_bullet") {
+      ctx.scale(dir, 1);
+      drawRoundedBox(ctx, -20, -5, 36, 4, 2, "#fde047", "#f97316", 1);
+      drawRoundedBox(ctx, -14, 2, 32, 4, 2, "#fef08a", "#f97316", 1);
+    } else if (orb.visualKind === "jet_missile") {
+      ctx.scale(dir, 1);
+      // Orange Rocket Exhaust Plume + White Swiss Air-to-Air Missile Body!
+      ctx.fillStyle = "#f97316";
+      ctx.beginPath();
+      ctx.moveTo(-20, -4);
+      ctx.lineTo(-36 - Math.abs(Math.sin(time * 0.08)) * 10, 0);
+      ctx.lineTo(-20, 4);
+      ctx.closePath();
+      ctx.fill();
+      drawRoundedBox(ctx, -20, -4.5, 34, 9, 3, "#ffffff", "#090d16", 1.5);
+      drawRect(ctx, 10, -4, 8, 8, "#dc2626");
+      drawRect(ctx, -6, -3, 6, 6, "#dc2626");
     } else if (orb.visualKind === "shockwave") {
       ctx.scale(dir, 1);
       ctx.strokeStyle = "#facc15";
@@ -5088,6 +5856,181 @@
     ctx.restore();
   }
 
+  // --- VISIBLE OVERHEAD FREEZE / STUN / ROOT / CHILL / DIZZY / POISON COUNTDOWN TIMER FOR PLAYER! ---
+  function drawPlayerStatusTimerBadge(ctx, p, camX, time) {
+    if (!p || (p.resurrectTimer || 0) > 0) return;
+    const tFn = window.ZCR.t || ((k) => k);
+
+    let activeTicks = 0;
+    let maxTicks = 120;
+    let label = "";
+    let barCol = "#38bdf8";
+    let bgCol = "rgba(12, 74, 110, 0.94)";
+    let isIce = false;
+
+    if ((p.dizzyTimer || 0) > 0) {
+      activeTicks = p.dizzyTimer;
+      maxTicks = 180;
+      label = tFn("statusDizzyTimer", { sec: (activeTicks / 60).toFixed(1) });
+      barCol = "#f472b6";
+      bgCol = "rgba(80, 7, 36, 0.94)";
+    } else if ((p.stunTimer || 0) > 0) {
+      activeTicks = p.stunTimer;
+      maxTicks = 60;
+      label = tFn("statusStunTimer", { sec: (activeTicks / 60).toFixed(1) });
+      barCol = "#fde047";
+      bgCol = "rgba(30, 41, 59, 0.94)";
+      isIce = true;
+    } else if ((p.rootTimer || 0) > 0) {
+      activeTicks = p.rootTimer;
+      maxTicks = 70;
+      label = tFn("statusRootTimer", { sec: (activeTicks / 60).toFixed(1) });
+      barCol = "#4ade80";
+      bgCol = "rgba(6, 78, 59, 0.94)";
+    } else if ((p.slowTimer || 0) > 0 && (p.poisonTimer || 0) <= 0) {
+      activeTicks = p.slowTimer;
+      maxTicks = 120;
+      label = tFn("statusFrozenTimer", { sec: (activeTicks / 60).toFixed(1) });
+      barCol = "#38bdf8";
+      bgCol = "rgba(12, 74, 110, 0.95)";
+      isIce = true;
+    } else if ((p.poisonTimer || 0) > 0) {
+      activeTicks = p.poisonTimer;
+      maxTicks = 390;
+      label = tFn("statusPoisonTimer", { sec: (activeTicks / 60).toFixed(1) });
+      barCol = "#a3e635";
+      bgCol = "rgba(20, 83, 45, 0.94)";
+    }
+
+    if (activeTicks <= 0) return;
+
+    const sx = p.x - camX;
+    const sy = p.z - (p.y || 0);
+
+    ctx.save();
+    if (isIce) {
+      // Translucent Cyan Ice-Crystal Shards Around Frozen / Frost-Chilled Character (even in water or hydroflying)!
+      ctx.fillStyle = "rgba(56, 189, 248, 0.34)";
+      ctx.strokeStyle = "#e0f2fe";
+      ctx.lineWidth = 2;
+      for (const ixOff of [-18, -6, 6, 18]) {
+        const ih = 26 + (Math.abs(ixOff) === 6 ? 12 : 0);
+        ctx.beginPath();
+        ctx.moveTo(sx + ixOff - 7, sy - 4);
+        ctx.lineTo(sx + ixOff, sy - 4 - ih);
+        ctx.lineTo(sx + ixOff + 7, sy - 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    } else if ((p.rootTimer || 0) > 0) {
+      ctx.strokeStyle = "#22c55e";
+      ctx.lineWidth = 3;
+      for (let rv = -16; rv <= 16; rv += 10) {
+        ctx.beginPath();
+        ctx.moveTo(sx + rv, sy);
+        ctx.quadraticCurveTo(sx + rv + Math.sin(time * 0.02 + rv) * 8, sy - 18, sx + rv * 0.6, sy - 32);
+        ctx.stroke();
+      }
+    }
+
+    const badgeY = Math.max(94, sy - (p.inRobot ? 148 : p.isHydroflying ? 112 : 116));
+    const bw = 204;
+    const bh = 32;
+    drawRoundedBox(ctx, sx - bw / 2, badgeY - bh, bw, bh, 8, bgCol, barCol, 2.2);
+    drawCrispText(ctx, label, sx, badgeY - 13, {
+      size: 12,
+      align: "center",
+      family: FONT_MONO,
+      color: "#ffffff",
+      outline: null
+    });
+    const ratio = Math.max(0.05, Math.min(1, activeTicks / maxTicks));
+    drawRect(ctx, sx - bw / 2 + 8, badgeY - 7, bw - 16, 4, "#090d16");
+    drawRect(ctx, sx - bw / 2 + 8, badgeY - 7, Math.round((bw - 16) * ratio), 4, barCol);
+    ctx.restore();
+  }
+
+  function drawParkedMicromobility(ctx, pm, sx, sy, nearPlayer, time = 0) {
+    if (!pm) return;
+    const onBike = pm.kind === "publibike";
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.fillStyle = "rgba(9, 13, 22, 0.28)";
+    ctx.beginPath();
+    ctx.ellipse(0, -2, 30, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.scale(pm.facing || 1, 1);
+    if (onBike) {
+      for (const wx of [-24, 24]) {
+        ctx.beginPath();
+        ctx.arc(wx, -13, 12, 0, Math.PI * 2);
+        ctx.strokeStyle = "#090d16";
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(wx, -13, 14, Math.PI * 1.1, Math.PI * 1.9);
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "#005bbb";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-24, -13);
+      ctx.lineTo(-2, -13);
+      ctx.lineTo(-11, -34);
+      ctx.moveTo(-2, -13);
+      ctx.lineTo(18, -30);
+      ctx.lineTo(24, -13);
+      ctx.moveTo(18, -30);
+      ctx.lineTo(15, -44);
+      ctx.stroke();
+      drawRoundedBox(ctx, -18, -37, 14, 4.5, 2, "#1e293b");
+      drawRoundedBox(ctx, 19, -42, 11, 9, 2, "#005bbb", "#fde047", 1.3);
+    } else {
+      for (const wx of [-19, 20]) {
+        ctx.beginPath();
+        ctx.arc(wx, -7, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#090d16";
+        ctx.fill();
+        ctx.strokeStyle = "#2dd4bf";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      drawRoundedBox(ctx, -20, -12, 42, 5.5, 2.5, "#0d9488", "#090d16", 1.4);
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 3.4;
+      ctx.beginPath();
+      ctx.moveTo(18, -11);
+      ctx.lineTo(14, -44);
+      ctx.stroke();
+      drawRoundedBox(ctx, 9, -47, 10, 4, 2, "#fb7185", "#090d16", 1);
+    }
+    ctx.restore();
+
+    const bob = nearPlayer ? Math.sin(time * 0.01) * 3 : 0;
+    const maxHp = Math.max(1, pm.maxHp || (onBike ? 65 : 45));
+    const curHp = Math.max(1, pm.hp || maxHp);
+    drawRoundedBox(
+      ctx,
+      sx - 68,
+      sy - 68 + bob,
+      136,
+      20,
+      6,
+      nearPlayer ? "#16a34a" : "rgba(15, 23, 42, 0.88)",
+      "#fde047",
+      1.5
+    );
+    drawCrispText(ctx, `${onBike ? "🚲" : "🛴"} [G] RIDE (${curHp}/${maxHp} HP)`, sx, sy - 54 + bob, {
+      size: 10,
+      align: "center",
+      color: "#ffffff",
+      outline: null
+    });
+  }
+
   window.ZCR = window.ZCR || {};
   Object.assign(window.ZCR, {
     FONT_UI,
@@ -5115,9 +6058,12 @@
     drawSpellZoneEffect,
     drawSkillProjectile,
     drawZurichRobotMech,
+    drawSwissFighterJet,
     drawPlayerDrone,
     drawResurrectionCeremony,
     drawResurrectionOverlayBanner,
+    drawPlayerStatusTimerBadge,
+    drawParkedMicromobility,
     drawZoneWorld,
     drawCaptiveRoli,
     drawShopInterior,

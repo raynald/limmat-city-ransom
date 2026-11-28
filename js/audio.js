@@ -358,6 +358,28 @@
       });
     }
 
+    sfxJetAfterburner() {
+      this.playNoise(0.26, 0.19, 640);
+      this.playTone(135, 0.24, "sawtooth", 0.11, 420);
+      this.playTone(260, 0.18, "triangle", 0.08, 680, 0.05);
+    }
+
+    sfxJetCannon() {
+      this.playNoise(0.05, 0.14, 1650);
+      this.playTone(340, 0.055, "square", 0.09, 130);
+    }
+
+    sfxJetMissile() {
+      this.playNoise(0.18, 0.2, 920);
+      this.playTone(540, 0.18, "sawtooth", 0.11, 165);
+      this.playTone(290, 0.14, "square", 0.08, 880, 0.04);
+    }
+
+    sfxGhostWisp() {
+      this.playTone(698.46, 0.16, "sine", 0.09, 466.16);
+      this.playTone(932.33, 0.2, "triangle", 0.07, 523.25, 0.05);
+    }
+
     sfxResurrectStart() {
       // Solemn low altar gong + shimmering celestial harp start!
       this.playTone(130.81, 0.45, "triangle", 0.13, 98.0);
@@ -571,6 +593,21 @@
       this.playTone(554.37, 0.12, "square", 0.06, null, 0.34);
     }
 
+    sfxBikeBell() {
+      // Crisp Swiss brass PubliBike "ding-ding!" bell!
+      this.playTone(1760, 0.12, "sine", 0.09);
+      this.playTone(3520, 0.09, "triangle", 0.045);
+      this.playTone(2093, 0.16, "sine", 0.09, null, 0.11);
+      this.playTone(4186, 0.11, "triangle", 0.045, null, 0.11);
+    }
+
+    sfxScooterZip() {
+      // Electric Swiss E-Scooter unlock chime + brushless motor whirr!
+      this.playTone(783.99, 0.07, "sine", 0.08);
+      this.playTone(1174.66, 0.11, "sine", 0.08, null, 0.07);
+      this.playTone(220, 0.18, "triangle", 0.06, 480, 0.12);
+    }
+
     sfxElevatorDing() {
       // Classic skyscraper glass elevator arrival chime!
       this.playTone(987.77, 0.22, "sine", 0.1);
@@ -594,6 +631,8 @@
 
     sfxTransitDepart(mode) {
       if (mode === "tram") this.sfxTramBell();
+      else if (mode === "publibike") this.sfxBikeBell();
+      else if (mode === "escooter") this.sfxScooterZip();
       else if (mode === "bus") this.sfxBusDoor();
       else if (mode === "sbb" || mode === "tgv") this.sfxTrainWhistle();
       else if (mode === "ship") this.sfxShipHorn();

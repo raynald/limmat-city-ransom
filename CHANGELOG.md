@@ -5,6 +5,42 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.1.0] — Swiss Folklore Forests, Free Air Base Fighter Jet, Heidi & Cross-Scene Allies
+
+### Added
+- **Authentic Swiss Typical Dishes Across All Swiss Regions (Recover HP & MP)**:
+  - Introduced and upgraded traditional Swiss dishes across Zürich, Alpine huts, lakeside Badis, Basel, Romandie, Ticino, and all 26 Cantonal Guildhalls to restore **both HP & MP** (dine-in & `[U]` takeaway), including **Fondue Moitié-Moitié**, **Walliser Raclette**, **Zürcher Geschnetzeltes mit Rösti**, **Zürcher Birchermüesli**, **St. Galler Olma-Bratwurst mit Bürli**, **Zürichsee Egli-Knusperli**, **Ghackets mit Hörnli & Apfelmus**, **Berner Platte**, **Älplermagronen mit Apfelmus**, **Lozärner Chügelipastete**, **Basler Mehlsuppe & Läckerli**, **Papet Vaudois**, **Filets de Perche du Léman**, **Risotto alla Ticinese**, **Polenta e Brasato**, **Bündner Capuns & Nüsslitörtli**, **Meiringen Meringue**, **Zuger Kirschtorte**, and **Cervelat**.
+- **Swiss PubliBike & E-Scooter Stations Across Switzerland (`[E]` Short-Distance Hops, `[V]` Rent, `[G]` Leave/Re-Mount & Low-HP Breakdown)**:
+  - Added physical **🚲 PubliBike & 🛴 Swiss E-Scooter** docking racks across Swiss cities, campuses, lakesides, and all 26 cantonal hubs, with your chosen Mythic Hero visibly seated on the saddle / standing on the scooter deck and gripping the handlebars in both transit cutscenes and live street rides.
+  - Press **`[V]`** at any dock to rent and ride a **PubliBike** (`CHF 4`, `CHF 2` with Halbtax, `FREE` with GA • `65 HP`) or **Swiss E-Scooter** (`CHF 3` • `45 HP`), press **`[G]`** anytime to immediately leave / park or re-mount your bike on the street, or press **`[E]`** at a dock for short-distance Veloweg hops (`<= 18 km` by PubliBike, `<= 12 km` by E-Scooter).
+  - While riding, enemy attacks damage the bike/scooter's low HP (`65 HP` / `45 HP`) until `0 HP` breaks it down in a burst of sparks and returns your character to normal foot combat with their own HP/MP.
+- **Explicit Mount Shortcuts (`[P]` Paraglider & `[H]`/`[O]` Hydro-Flyboard / Swimsuit) + Live On-Screen Shortcut Hints**:
+  - Press **`[P]`** to mount or fold your **Paraglider Wing** anywhere (stays active on streets and across zone transitions until you press **`[P]`** again).
+  - Press **`[H]`** to mount/cycle your **Hydro-Flyboard** and **Swiss Swimsuit** (`[O]` also toggles Swimsuit directly), keeping your chosen mode active when returning from rivers/lakes to the street until unmounted.
+  - Added live **top-right HUD shortcut pills**, **post-purchase street tutorial speech bubbles**, **shoreline/cliff launch prompts**, and **shop/stats shortcut legends** in `EN` / `中文` / `DE` so players always see which key mounts or leaves each equipment mode.
+- **Swiss Primeval & Folklore Forests Across Switzerland (`Zones 66, 67 & 68`)**:
+  - **Sihlwald Primeval Forest (`Zone 66`, Zürich)**, **Jura Schwarzwald & Creux du Van Woods (`Zone 67`, Jura)**, and **Pfynwald & Aletsch Ancient Alpine Forest (`Zone 68`, Valais)**, complete with sunbeams, drifting mist, floating *Irrlicht* wisps, and **Forsthaus Herbalist Lodges**.
+  - **Aggressive New Wild Predators & Swiss Folklore Spirits**:
+    - **Eurasian Shadow Lynx** (`lynx`): Fast spotted forest predator with rapid slash-pounces.
+    - **Alpine Tatzelwurm** (`tatzelwurm`): Legendary Swiss folklore dragon-cat wyrm with clawed forelegs and venomous spit.
+    - **Sennentuntschi / Berggeist Forest Ghost** (`berggeist`): Translucent floating Swiss folklore phantom that phases through forest mist and hurls eerie ghost wisps.
+  - Enemies in forest zones move `1.25×` faster, recover attack cooldowns faster, and swarm with up to 4–5 simultaneous attackers.
+- **Meiringen Swiss Air Force Base & FREE Rideable Fighter Jet (`Zone 69`)**:
+  - Added **Meiringen Swiss Air Force Base** featuring the iconic Alpine rock cavern hangar (*Fliegerkaverne*) and active scramble runway.
+  - **100% FREE Fighter Jet (`CHF 0` — No Purchase Needed)**: Press `[E]` / `[F]` by the parked Swiss Air Force Hornet or walk onto the active runway to scramble into the sky and dogfight **Syndicate Viper Fighter Jets** and **Armored Rotor Gunships** using **`[J]` Twin 20mm Vulcan Nose Cannons** and **`[K]` Guided Air-to-Air Missiles**.
+- **Heidi & Goat Schwänli in the Mission (`Zone 70: Heididorf Maienfeld`)**:
+  - Added **Heididorf Maienfeld (Canton Graubünden)** with **Heidi**, her white Alpine goat **Schwänli**, and **Grandfather Alm-Öhi's Alpine Hut**.
+  - Integrated **Heidi** into **Chapter 2** of the mission campaign (`+CHF 480 & +1 Skill Level` + Edelweiss Pass Map upon speaking to Heidi `[E]` or dining at Alm-Öhi's Hut).
+
+### Fixed
+- **Lake / Hydroflying Permanent Freeze Bug & Added Live Freeze / Status Countdown Timer**:
+  - Fixed a state-recovery bug where taking damage (`state === "hurt"`) or plunging (`plungeslam`) while Hydroflying over lakes/rivers (`y > 0`) prevented `p.state` from returning to `"idle"`, leaving the character frozen until KO, and added `3.0s` anti-chain-freeze immunity after enemy `Frost Nova` chills.
+  - Added both an **overhead character timer badge** (with ice crystals/vines) and a **top-center HUD countdown banner** (`❄️ FROZEN / FROST-CHILLED: 1.8s`, `⚡ STUNNED`, `🌿 ENTANGLED`, `💫 DIZZY`, `☠️ POISONED`) so the player always sees why movement is impaired and the exact remaining seconds.
+- **Allies Follow Character Across Scene Transitions**:
+  - Fixed a bug in `loadZone` where `game.summons` was cleared when moving to the next scene. Friendly `?`-box Animal Companions and mobile Hero Summons now follow your character across crosswalks, trains, trams, and flights, and keep up briskly while moving.
+
+---
+
 ## [1.0.0] — Official Release 1.0
 
 ### Highlights

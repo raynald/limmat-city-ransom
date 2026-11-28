@@ -39,6 +39,8 @@
     getZoneCantonCode,
     getCantonInfo,
     getCantonPostX,
+    hasMicromobilityStation,
+    getZoneMicromobilityDockX,
     getZoneBeastPool,
     getZoneWaterBeastPool,
     getZoneVerticalLayout,
@@ -76,6 +78,8 @@
     drawPlayerDrone,
     drawResurrectionCeremony,
     drawResurrectionOverlayBanner,
+    drawPlayerStatusTimerBadge,
+    drawParkedMicromobility,
     drawZoneWorld,
     drawCaptiveRoli,
     drawShopInterior,
@@ -519,6 +523,8 @@
       isHydroflying: false,
       onSkis: false,
       isParagliding: false,
+      paraglideMounted: false,
+      waterGearMode: null, // "hydrofly" | "swim" | null
       _floorEnemiesLeft: 0,
       hp: 94,
       maxHp: 94,
@@ -577,7 +583,14 @@
       supportY: 0,
       dropThroughTimer: 0,
       ladderStepTick: 0,
-      hitTargets: new Set()
+      hitTargets: new Set(),
+      inFighterJet: false,
+      jetCannonToggle: 0,
+      microRide: null, // "publibike" | "escooter" | null
+      microTimer: 0,
+      microHp: 0,
+      microMaxHp: 0,
+      parkedMicro: null
     };
     applyHeroToPlayer(p, heroId, true);
     return p;
@@ -767,6 +780,7 @@
     game.weatherTimer = 2100;
     game.hitstopTimer = 0;
     game.shakeTimer = 0;
+    game.summons = [];
     // Start right on ZÜRICH BAHNHOFSTRASSE (Zone 1) next to Ambassador Keller & Paradeplatz!
     loadZone(1, 420);
     game.mode = "dossier"; // Present Chapter 1 Mission Briefing!
@@ -808,7 +822,21 @@
     let skillBadge = "⚡";
     if (tpl.isBeast) {
       enemySkills = [];
-      const bIcons = { bat: "🦇", dog: "🐕", wolf: "🐺", bear: "🐻", robodog: "🤖", boar: "🐗", swan: "🦢", shark: "🦈" };
+      const bIcons = {
+        bat: "🦇",
+        dog: "🐕",
+        wolf: "🐺",
+        bear: "🐻",
+        robodog: "🤖",
+        boar: "🐗",
+        swan: "🦢",
+        shark: "🦈",
+        lynx: "🐈",
+        tatzelwurm: "🐉",
+        berggeist: "👻",
+        enemy_jet: "✈️",
+        sky_gunship: "🚁"
+      };
       skillBadge = bIcons[tpl.beastKind] || "🐾";
     } else if (tpl.type === "boss") {
       enemySkills = ["shockwave", "mana_burn", "storm_bolt", "healing_wave", "bladestorm", "avatar"];
@@ -912,8 +940,35 @@
     p.vz = 0;
     p.vy = 0;
     p.inWater = false;
-    p.isHydroflying = false;
-    p.isParagliding = false;
+    p.inFighterJet = Boolean(zone.isAirBaseZone && p.x >= (zone.jetLaunchX || 620));
+    if (zone.isIndoorPool) {
+      p.paraglideMounted = false;
+      if (p.waterGearMode === "hydrofly") p.waterGearMode = p.swimGear ? "swim" : null;
+    }
+    if (p.inFighterJet || p.inRobot) {
+      p.isParagliding = false;
+      p.isHydroflying = false;
+    } else {
+      // Preserve player's mounted Paraglider ([P]) or Hydrofly/Swimsuit ([H]) across streets & scenes!
+      p.isParagliding = Boolean(p.paraglideMounted && p.paraglideGear && !zone.isIndoorPool);
+      p.isHydroflying = Boolean(p.waterGearMode === "hydrofly" && p.hydroflyGear && !zone.isIndoorPool);
+    }
+    if (p.inFighterJet) p.y = 116;
+    else if (p.isParagliding) p.y = 85;
+    else if (p.isHydroflying) p.y = 44;
+    if (p.parkedMicro && p.parkedMicro.zoneId !== game.zoneIndex) {
+      p.parkedMicro = null;
+    }
+    if (p.microRide && (!hasMicromobilityStation || !hasMicromobilityStation(zone) || p.inFighterJet || p.inRobot)) {
+      p.microRide = null;
+      p.microTimer = 0;
+      p.microHp = 0;
+      p.microMaxHp = 0;
+    } else if (p.microRide && (p.microHp || 0) <= 0) {
+      const defHp = p.microRide === "publibike" ? 65 : 45;
+      p.microMaxHp = defHp;
+      p.microHp = defHp;
+    }
     p.onSkis = Boolean(zone.isSkiZone && p.skiGear);
     p.onLadder = false;
     p.activeLadder = null;
@@ -981,8 +1036,22 @@
     game.hazardKind = vLayout.hazardKind || "barrel";
     game.hazardSpawnCd = 220;
 
+    // Preserve Active Mobile Allies (?-Box Animal Companions & Hero Summons) Across Scene Transitions!
+    const carrySummons = Array.isArray(game.summons)
+      ? game.summons.filter((sm) => sm && sm.timer > 0 && sm.kind !== "serpent_ward")
+      : [];
+    carrySummons.forEach((sm, idx) => {
+      if (sm.isAnimalAlly) sm.timer = Math.max(sm.timer, 1200);
+      const sideOff = idx % 2 === 0 ? -48 - idx * 16 : 48 + idx * 16;
+      sm.x = Math.max(54, Math.min(zone.width - 54, p.x + sideOff));
+      sm.z = Math.max(Z_MIN + 8, Math.min(Z_MAX - 8, p.z + (idx % 2 === 0 ? -10 : 10)));
+      sm.y = sm.kind === "phoenix" || sm.kind === "owl_companion" ? 78 : 0;
+      sm.vy = 0;
+      sm.facing = p.facing || 1;
+    });
+
     game.enemies = [];
-    game.summons = [];
+    game.summons = carrySummons;
     game.spellZones = [];
     game.enemyOrbs = [];
     game.coins = [];
@@ -992,6 +1061,9 @@
     game.particles = [];
     game.bubbles = [];
     game.floatTexts = [];
+    if (carrySummons.length > 0) {
+      addFloatText(t("allyFollowedToast"), p.x - game.camX, p.z - 125, "#4ade80");
+    }
 
     game.groundWeapons = (zone.initialWeapons || []).map((w) => ({
       id: uidCounter++,
@@ -1009,7 +1081,21 @@
 
     const beastPool = getZoneBeastPool ? getZoneBeastPool(zone) : ["dog", "bat"];
 
-    if (zone.isParaglideZone) {
+    if (zone.isAirBaseZone) {
+      // Swiss Air Force Base Aerial Dogfight Squadron (Enemy Viper Fighter Jets & Rotor Gunships)!
+      [960, 1280, 1620, 1960, 2260].forEach((px, i) => {
+        const airType = i % 2 === 0 ? "enemy_jet" : "sky_gunship";
+        game.enemies.push(spawnEnemy(airType, px, 535 + (i % 3) * 42, false));
+      });
+    } else if (zone.isForestZone) {
+      // Aggressive Swiss Primeval Forest Pack: Wild Lynx, Tatzelwurm Wyrms & Sennentuntschi Folklore Ghosts!
+      [580, 860, 1140, 1420, 1720, 2020].forEach((px, i) => {
+        if (Math.abs(px - p.x) < 150) return;
+        const fType = beastPool[(i + index) % beastPool.length];
+        const pz = Z_MIN + 22 + ((i * 37) % Math.max(30, Z_MAX - Z_MIN - 44));
+        game.enemies.push(spawnEnemy(fType, px, pz, false));
+      });
+    } else if (zone.isParaglideZone) {
       [1080, 1520, 1980].forEach((px, i) => {
         game.enemies.push(spawnEnemy(i === 1 ? "bat" : "paraglider", px, 540 + i * 45, false));
       });
@@ -1307,10 +1393,18 @@
       addHitSparks(sx, sy, "#92400e", 12);
       const p = game.player;
       const roll = Math.random();
-      if (roll < 0.45) {
-        p.hp = Math.min(p.maxHp, p.hp + 32);
-        p.mp = Math.min(p.maxMp, p.mp + 38);
-        addFloatText("🍫 SWISS SNACK! +32 HP / +38 MP", sx, sy - 18, "#4ade80");
+      if (roll < 0.48) {
+        const swissSnacks = [
+          "🧀 WALLISER RACLETTE BITE",
+          "🥔 CRISPY BERNER RÖSTI",
+          "🥣 ZÜRCHER BIRCHERMÜESLI",
+          "🥨 WARM BUTTERBREZEL",
+          "🍲 ÄLPLERMAGRONEN CUP"
+        ];
+        const dishName = swissSnacks[Math.floor(Math.random() * swissSnacks.length)];
+        p.hp = Math.min(p.maxHp, p.hp + 38);
+        p.mp = Math.min(p.maxMp, p.mp + 44);
+        addFloatText(`${dishName}! +38 HP / +44 MP`, sx, sy - 18, "#4ade80");
       } else if (roll < 0.78) {
         dropCoins(cr.x, cr.z, 22, 46, false);
       } else {
@@ -1358,10 +1452,17 @@
     }
   }
 
+  function isHoveringOnStreet(p, zone) {
+    if (!p || p.inWater || p.inFighterJet) return false;
+    if (zone && zone.isParaglideZone && p.x >= (zone.cliffLaunchX || 740)) return false;
+    return Boolean(p.isParagliding || p.isHydroflying);
+  }
+
   function findNearbyDoor() {
     const p = game.player;
     const zone = ZONES[game.zoneIndex];
-    if (p.z > 605 || p.y > 12 || p.inWater || p.isParagliding) return null;
+    const streetHover = isHoveringOnStreet(p, zone);
+    if (p.z > 605 || (p.y > 12 && !streetHover) || p.inWater || (p.isParagliding && !streetHover)) return null;
     for (const door of zone.doors) {
       if (Math.abs(p.x - door.x) <= 78) return door;
     }
@@ -1371,7 +1472,8 @@
   function findNearbyElevator() {
     const p = game.player;
     const zone = ZONES[game.zoneIndex];
-    if (!zone.elevators || p.z > 615 || p.y > 12) return null;
+    const streetHover = isHoveringOnStreet(p, zone);
+    if (!zone.elevators || p.z > 615 || (p.y > 12 && !streetHover)) return null;
     for (const elev of zone.elevators) {
       if (Math.abs(p.x - elev.x) <= 88) return elev;
     }
@@ -1389,7 +1491,8 @@
   function findNearbyFoxtrailPost() {
     const p = game.player;
     const zone = ZONES[game.zoneIndex];
-    if (!zone.foxtrailPost || p.z > 615 || p.y > 12) return null;
+    const streetHover = isHoveringOnStreet(p, zone);
+    if (!zone.foxtrailPost || p.z > 615 || (p.y > 12 && !streetHover)) return null;
     if (Math.abs(p.x - zone.foxtrailPost.x) <= 88) return zone.foxtrailPost;
     return null;
   }
@@ -1397,11 +1500,180 @@
   function findNearbyTransitStop() {
     const p = game.player;
     const zone = ZONES[game.zoneIndex];
-    if (p.z > 608 || p.y > 12 || p.inWater || p.isParagliding) return null;
+    const streetHover = isHoveringOnStreet(p, zone);
+    if (p.z > 608 || (p.y > 12 && !streetHover) || p.inWater || (p.isParagliding && !streetHover)) return null;
     for (const stop of zone.transitStops) {
       if (Math.abs(p.x - stop.x) <= 95) return stop;
     }
     return null;
+  }
+
+  function findNearbyMicroDock() {
+    const p = game.player;
+    const zone = ZONES[game.zoneIndex];
+    const streetHover = isHoveringOnStreet(p, zone);
+    if (!zone || !getZoneMicromobilityDockX || p.z > 608 || (p.y > 14 && !streetHover) || p.inWater || p.inFighterJet) {
+      return null;
+    }
+    const dx = getZoneMicromobilityDockX(zone);
+    if (dx !== null && Math.abs(p.x - dx) <= 84) {
+      return { x: dx };
+    }
+    return null;
+  }
+
+  const PUBLIBIKE_MAX_HP = 65;
+  const ESCOOTER_MAX_HP = 45;
+
+  function toggleLeaveEnterMicroRide() {
+    const p = game.player;
+    if (!p || game.mode !== "street" || (p.resurrectTimer || 0) > 0 || p.onLadder || p.inFighterJet || p.inWater) {
+      return false;
+    }
+
+    // 1. Currently riding PubliBike or Swiss E-Scooter -> Hop off / Leave immediately ([G])!
+    if (p.microRide) {
+      const label = p.microRide === "publibike" ? "PUBLIBIKE" : "E-SCOOTER";
+      const curHp = Math.max(1, p.microHp || (p.microRide === "publibike" ? PUBLIBIKE_MAX_HP : ESCOOTER_MAX_HP));
+      const maxHp = Math.max(curHp, p.microMaxHp || (p.microRide === "publibike" ? PUBLIBIKE_MAX_HP : ESCOOTER_MAX_HP));
+      p.parkedMicro = {
+        kind: p.microRide,
+        hp: curHp,
+        maxHp,
+        timer: Math.max(300, p.microTimer || 3600),
+        zoneId: game.zoneIndex,
+        x: p.x,
+        z: p.z,
+        facing: p.facing
+      };
+      p.microRide = null;
+      p.microTimer = 0;
+      p.microHp = 0;
+      p.microMaxHp = 0;
+      p.vy = 4.6;
+      p.y = Math.max(p.y, (p.supportY || 0) + 2);
+      p.state = "jump";
+      audio.sfxCursor();
+      addFloatText(t("microLeaveToast", { kind: label, hp: curHp, max: maxHp }), p.x - game.camX, p.z - p.y - 98, "#fde047");
+      return true;
+    }
+
+    // 2. On foot with a parked PubliBike / E-Scooter in this street -> Hop back on ([G])!
+    if (p.parkedMicro && p.parkedMicro.zoneId === game.zoneIndex && (p.parkedMicro.hp || 0) > 0) {
+      if (p.inRobot) {
+        addBubble("PRESS [F] TO EXIT ROBOT BEFORE RIDING A BIKE!", p, 75);
+        audio.sfxError();
+        return false;
+      }
+      const pm = p.parkedMicro;
+      if (Math.abs(p.x - pm.x) <= 160) {
+        p.x = pm.x;
+        p.z = pm.z;
+      }
+      p.microRide = pm.kind;
+      p.microHp = pm.hp;
+      p.microMaxHp = pm.maxHp;
+      p.microTimer = pm.timer || 3600;
+      p.parkedMicro = null;
+      p.paraglideMounted = false;
+      p.isParagliding = false;
+      p.waterGearMode = null;
+      p.isHydroflying = false;
+      p.onSkis = false;
+      if (p.microRide === "publibike" && audio.sfxBikeBell) audio.sfxBikeBell();
+      else if (audio.sfxScooterZip) audio.sfxScooterZip();
+      else audio.sfxCursor();
+      const label = p.microRide === "publibike" ? "PUBLIBIKE" : "E-SCOOTER";
+      addFloatText(t("microRemountToast", { kind: label, hp: p.microHp, max: p.microMaxHp }), p.x - game.camX, p.z - 118, "#4ade80");
+      return true;
+    }
+
+    // 3. Standing right at a dock with no parked bike -> Conveniently rent via [G] too!
+    if (findNearbyMicroDock()) {
+      return toggleStreetMicromobility();
+    }
+
+    audio.sfxError();
+    addFloatText(t("microNoneParkedToast"), p.x - game.camX, p.z - 108, "#fca5a5");
+    return false;
+  }
+
+  function toggleStreetMicromobility() {
+    const p = game.player;
+    if (!p || game.mode !== "street" || (p.resurrectTimer || 0) > 0 || p.onLadder || p.inFighterJet) return false;
+    const nearDock = findNearbyMicroDock();
+
+    // If near a PubliBike & E-Scooter Dock: cycle None -> PubliBike -> E-Scooter -> Park!
+    if (nearDock) {
+      if (p.inRobot) {
+        addBubble("PRESS [F] TO EXIT ROBOT BEFORE RENTING A BIKE!", p, 80);
+        audio.sfxError();
+        return false;
+      }
+      if (!p.microRide) {
+        const bikeCost = p.hasGA ? 0 : p.hasHalbtax ? 2 : 4;
+        if (p.chf < bikeCost) {
+          addBubble(`NEED CHF ${bikeCost} FOR PUBLIBIKE!`, p, 75);
+          audio.sfxError();
+          return false;
+        }
+        p.chf -= bikeCost;
+        p.microRide = "publibike";
+        p.microMaxHp = PUBLIBIKE_MAX_HP;
+        p.microHp = PUBLIBIKE_MAX_HP;
+        p.microTimer = 5400; // 90s short-distance street rental!
+        p.parkedMicro = null;
+        p.paraglideMounted = false;
+        p.isParagliding = false;
+        p.waterGearMode = null;
+        p.isHydroflying = false;
+        if (audio.sfxBikeBell) audio.sfxBikeBell();
+        else audio.sfxEasyRide();
+        const costStr = bikeCost === 0 ? "GA FREE" : `CHF ${bikeCost}`;
+        addFloatText(t("publibikeRentToast", { cost: costStr, hp: PUBLIBIKE_MAX_HP }), p.x - game.camX, p.z - 122, "#38bdf8");
+        return true;
+      }
+      if (p.microRide === "publibike") {
+        const scootCost = 3;
+        if (p.chf < scootCost) {
+          p.microRide = null;
+          p.microTimer = 0;
+          p.microHp = 0;
+          p.microMaxHp = 0;
+          p.parkedMicro = null;
+          audio.sfxCursor();
+          addFloatText(t("microParkToast", { kind: "PUBLIBIKE" }), p.x - game.camX, p.z - 110, "#fde047");
+          return true;
+        }
+        p.chf -= scootCost;
+        p.microRide = "escooter";
+        p.microMaxHp = ESCOOTER_MAX_HP;
+        p.microHp = ESCOOTER_MAX_HP;
+        p.microTimer = 5400;
+        p.parkedMicro = null;
+        if (audio.sfxScooterZip) audio.sfxScooterZip();
+        else audio.sfxEasyRide();
+        addFloatText(t("escooterRentToast", { cost: `CHF ${scootCost}`, hp: ESCOOTER_MAX_HP }), p.x - game.camX, p.z - 122, "#2dd4bf");
+        return true;
+      }
+      p.microRide = null;
+      p.microTimer = 0;
+      p.microHp = 0;
+      p.microMaxHp = 0;
+      p.parkedMicro = null;
+      audio.sfxCursor();
+      addFloatText(t("microParkToast", { kind: "E-SCOOTER" }), p.x - game.camX, p.z - 110, "#fde047");
+      return true;
+    }
+
+    // Away from a dock: [V] leaves/parks your currently ridden PubliBike or E-Scooter (or re-mounts a nearby parked bike)!
+    if (p.microRide || (p.parkedMicro && p.parkedMicro.zoneId === game.zoneIndex && Math.abs(p.x - p.parkedMicro.x) <= 130)) {
+      return toggleLeaveEnterMicroRide();
+    }
+
+    audio.sfxError();
+    addFloatText(t("microNeedDockToast"), p.x - game.camX, p.z - 110, "#fca5a5");
+    return false;
   }
 
   function findNearbyFountain() {
@@ -1707,7 +1979,7 @@
 
     const actualMode = rInfo.validModes.includes(chosenMode) ? chosenMode : rInfo.validModes[0];
     const fare = computeSwissFare(game.zoneIndex, destZoneId, actualMode, p);
-    const isDirectPay = ["mobility", "taxi", "flight", "united", "rega"].includes(actualMode);
+    const isDirectPay = ["mobility", "taxi", "flight", "united", "rega", "escooter"].includes(actualMode);
 
     if (p.chf < fare) {
       if (game.mode === "transit_menu") {
@@ -1731,6 +2003,10 @@
       receipt = `${lineDetails.airlineName || "BOARDING PASS"}: CHF ${fare}`;
     } else if (actualMode === "tgv") {
       receipt = `${lineDetails.lineBadge || "HIGH-SPEED RAIL"}: CHF ${fare}`;
+    } else if (actualMode === "publibike") {
+      receipt = fare === 0 ? "🚲 PUBLIBIKE (GA PASS: FREE)" : `🚲 PUBLIBIKE SHORT RENTAL (${rInfo.roadKm} KM): CHF ${fare}`;
+    } else if (actualMode === "escooter") {
+      receipt = `🛴 SWISS E-SCOOTER (${rInfo.roadKm} KM): CHF ${fare}`;
     } else if (actualMode === "mobility") {
       receipt = `MOBILITY CAR (${rInfo.roadKm} KM): CHF ${fare}`;
     } else if (actualMode === "taxi") {
@@ -1763,6 +2039,21 @@
       totalTimer: rideDuration
     };
     if (useEasy) audio.sfxEasyRide();
+    if (actualMode === "publibike" || actualMode === "escooter") {
+      // Arriving via short-distance PubliBike / E-Scooter also lets you keep riding on the street (or press [G] to leave)!
+      const mMax = actualMode === "publibike" ? PUBLIBIKE_MAX_HP : ESCOOTER_MAX_HP;
+      p.microRide = actualMode;
+      p.microMaxHp = mMax;
+      p.microHp = mMax;
+      p.microTimer = 3600;
+      p.parkedMicro = null;
+    } else if (["flight", "united", "tgv", "rega", "gondola"].includes(actualMode) || rInfo.roadKm > 20) {
+      p.microRide = null;
+      p.microHp = 0;
+      p.microMaxHp = 0;
+      p.microTimer = 0;
+      p.parkedMicro = null;
+    }
     advanceWorldMinutes(actualMode === "flight" ? 195 : actualMode === "sbb" ? 55 : 25, false);
     audio.sfxTransitDepart(actualMode);
     audio.playMusic("transit");
@@ -1948,6 +2239,30 @@
     return boosts.join(", ");
   }
 
+  function leaveShopToStreet() {
+    const p = game.player;
+    audio.sfxDoor();
+    if (ZONES[game.zoneIndex].isSkiZone && p.skiGear && !p.inRobot && !p.isParagliding && !p.isHydroflying) {
+      p.onSkis = true;
+    }
+    game.mode = "street";
+    audio.playMusic(ZONES[game.zoneIndex].music);
+    if (p._pendingGearHint) {
+      const hintMap = {
+        paraglide: t("gearBuyHintPara"),
+        hydrofly: t("gearBuyHintHydro"),
+        swim: t("gearBuyHintSwim"),
+        robot: t("gearBuyHintRobot")
+      };
+      const msg = hintMap[p._pendingGearHint];
+      p._pendingGearHint = null;
+      if (msg) {
+        addBubble(msg, p, 155);
+        addFloatText(msg, Math.max(260, Math.min(VIEW_W - 260, p.x - game.camX)), p.z - Math.max(0, p.y) - 134, "#fde047");
+      }
+    }
+  }
+
   function confirmShopSelection() {
     const ss = game.shopState;
     const shop = SHOPS[ss.shopId];
@@ -1956,10 +2271,7 @@
     const choice = choices[ss.cursor];
 
     if (choice.isExit) {
-      audio.sfxDoor();
-      if (ZONES[game.zoneIndex].isSkiZone && p.skiGear) p.onSkis = true;
-      game.mode = "street";
-      audio.playMusic(ZONES[game.zoneIndex].music);
+      leaveShopToStreet();
       return;
     }
 
@@ -2006,9 +2318,18 @@
       p.robotMaxHp = choice.robotHp || 450;
       p.robotHp = p.robotMaxHp;
       p.parkedRobot = null;
+      p.paraglideMounted = false;
+      p.isParagliding = false;
+      p.waterGearMode = null;
+      p.isHydroflying = false;
+      p.microRide = null;
+      p.microHp = 0;
+      p.microMaxHp = 0;
+      p.microTimer = 0;
+      p._pendingGearHint = "robot";
       if (audio.sfxRobotBoard) audio.sfxRobotBoard();
       else audio.sfxLevelUp();
-      ss.message = `${shop.buyQuote} [${p.robotHp}/${p.robotMaxHp} ROBOT HP!]`;
+      ss.message = `${shop.buyQuote} [${p.robotHp}/${p.robotMaxHp} ROBOT HP • PRESS F OUTSIDE TO EXIT/ENTER!]`;
       ss.talkTimer = 135;
       addFloatText(t("robotBoardToast", { hp: p.robotMaxHp }), p.x - game.camX, p.z - 120, "#38bdf8");
       return;
@@ -2076,7 +2397,22 @@
     }
 
     // --- STORY MISSION SHOP TRIGGERS! ---
-    if (choice.storyTrigger === "learned_swiss") {
+    if (choice.storyTrigger === "heidi_blessing") {
+      applyItemStats(choice);
+      if (!game.story.heidiDone) {
+        game.story.heidiDone = true;
+        p.chf += 480;
+        grantPlayerLevelUp(1);
+        audio.sfxMissionComplete();
+        audio.speakText("Grüezi! Ich bi d'Heidi vom Heididorf Maienfeld! Da isch eusi Edelwiiss-Charte vom Alpöhi!", "de-CH", "de-DE");
+        ss.message = "🌼 HEIDI'S EDELWEISS BLESSING (+CHF 480 & +1 SKILL LV)! Alpine passes to Interlaken & Meiringen unlocked!";
+      } else {
+        audio.sfxBuyEat();
+        ss.message = shop.buyQuote;
+      }
+      ss.talkTimer = 140;
+      return;
+    } else if (choice.storyTrigger === "learned_swiss") {
       p.learnedSwiss = true;
       p.swimGear = true;
       if (choice.trainingId) p.completedTrainings.add(choice.trainingId);
@@ -2234,10 +2570,23 @@
       ss.message = "SwissPass GA active!";
     } else if (choice.grantGear) {
       p[choice.grantGear] = true;
-      if (choice.grantGear === "hydroflyGear") p.swimGear = true;
+      if (choice.grantGear === "hydroflyGear") {
+        p.swimGear = true;
+        p._pendingGearHint = "hydrofly";
+      } else if (choice.grantGear === "swimGear") {
+        p._pendingGearHint = "swim";
+      } else if (choice.grantGear === "paraglideGear") {
+        p._pendingGearHint = "paraglide";
+      }
       if (choice.grantGear === "skiGear" && ZONES[game.zoneIndex].isSkiZone) p.onSkis = true;
       const boostText = applyItemStats(choice);
-      ss.message = `${shop.buyQuote} (${boostText})`;
+      const keyHint =
+        choice.grantGear === "paraglideGear"
+          ? " [PRESS P OUTSIDE TO MOUNT!]"
+          : choice.grantGear === "hydroflyGear" || choice.grantGear === "swimGear"
+          ? " [PRESS H OUTSIDE TO MOUNT!]"
+          : "";
+      ss.message = `${shop.buyQuote} (${boostText})${keyHint}`;
     } else if (choice.skill) {
       p.skills[choice.skill] = true;
       const boostText = applyItemStats(choice);
@@ -2270,10 +2619,7 @@
       audio.sfxCursor();
     }
     if (justPressed["Escape"] || justPressed["KeyK"] || justPressed["KeyX"]) {
-      audio.sfxDoor();
-      if (ZONES[game.zoneIndex].isSkiZone && game.player.skiGear) game.player.onSkis = true;
-      game.mode = "street";
-      audio.playMusic(ZONES[game.zoneIndex].music);
+      leaveShopToStreet();
       return;
     }
     if (justPressed["Enter"] || justPressed["Space"] || justPressed["KeyJ"] || justPressed["KeyZ"] || justPressed["KeyE"]) {
@@ -2289,6 +2635,11 @@
     }
     const item = p.bag;
     p.bag = null;
+    p.slowTimer = 0;
+    p.stunTimer = 0;
+    p.dizzyTimer = 0;
+    p.rootTimer = 0;
+    p.poisonTimer = 0;
     const summary = applyItemStats(item);
     audio.sfxBuyEat();
     addBubble("EN GUETE!", p, 55);
@@ -2390,8 +2741,8 @@
     };
 
     const clampDashX = (deltaX) => {
-      const minX = zone.isParaglideZone && p.isParagliding ? zone.cliffLaunchX + 20 : 52;
-      p.x = Math.max(minX, Math.min(zone.width - 52, p.x + deltaX));
+      const maxX = zone.isParaglideZone && !p.isParagliding ? (zone.cliffLaunchX || 740) - 10 : zone.width - 52;
+      p.x = Math.max(52, Math.min(maxX, p.x + deltaX));
     };
 
     // ==================== 1. RADIANT ARCHONS ====================
@@ -2875,6 +3226,49 @@
       return;
     }
 
+    if (p.inFighterJet) {
+      p.state = type === "kick" ? "kick" : "punch";
+      p.stateTimer = 11;
+      p.attackMaxTimer = 11;
+      if (type === "kick") {
+        // [K] SWISS AIR-TO-AIR GUIDED MISSILE (FREE, UNLIMITED AMMO, HIGH EXPLOSIVE AoE!)
+        if (audio.sfxJetMissile) audio.sfxJetMissile();
+        else audio.sfxChaosFireball();
+        game.chaosOrbs.push({
+          id: uidCounter++,
+          visualKind: "jet_missile",
+          isJetWeapon: true,
+          homingJet: true,
+          x: p.x + p.facing * 56,
+          z: p.z,
+          y: (p.y || 115) - 6,
+          vx: p.facing * 17.5,
+          color: "#f97316",
+          damage: 38 + p.level * 8 + Math.round((p.stats.kick + p.stats.throw) * 0.5),
+          life: 62
+        });
+      } else {
+        // [J] TWIN 20MM VULCAN NOSE CANNON BURST!
+        if (audio.sfxJetCannon) audio.sfxJetCannon();
+        else audio.sfxSwing();
+        game.chaosOrbs.push({
+          id: uidCounter++,
+          visualKind: "jet_bullet",
+          isJetWeapon: true,
+          pierce: true,
+          hitSet: new Set(),
+          x: p.x + p.facing * 64,
+          z: p.z,
+          y: (p.y || 115) + 4,
+          vx: p.facing * 23.0,
+          color: "#fde047",
+          damage: 22 + p.level * 5 + Math.round((p.stats.punch + p.stats.weapon) * 0.45),
+          life: 44
+        });
+      }
+      return;
+    }
+
     if (p.isParagliding || p.isHydroflying) {
       p.state = type === "kick" ? "kick" : "punch";
       p.dragonFeetFx = type === "kick" && p.skills.dragonFeet;
@@ -2961,10 +3355,208 @@
     }
   }
 
-  // --- [F] SHORTCUT: ENTER OR EXIT YOUR ZÜRICH EXO-MECH ROBOT ANYTIME ON THE STREET! ---
+  // --- [P] SHORTCUT: MOUNT / UNMOUNT SWISS PARAGLIDER WING ANYWHERE (PERSISTS ON STREETS!) ---
+  function toggleParaglideMount() {
+    const p = game.player;
+    if (!p || game.mode !== "street" || (p.resurrectTimer || 0) > 0 || p.onLadder) return false;
+    const zone = ZONES[game.zoneIndex];
+
+    if (p.paraglideMounted || p.isParagliding) {
+      if (zone && zone.isParaglideZone && p.x >= (zone.cliffLaunchX || 740)) {
+        p.x = (zone.cliffLaunchX || 740) - 24;
+      }
+      if (zone && zone.hasSwimmableLake && p.z >= (zone.waterZStart || 590) - 4) {
+        p.z = (zone.waterZStart || 590) - 10;
+        p.inWater = false;
+      }
+      p.paraglideMounted = false;
+      p.isParagliding = false;
+      p.vy = 0;
+      audio.sfxCursor();
+      addFloatText(t("paraUnmountToast"), p.x - game.camX, p.z - Math.max(0, p.y) - 96, "#fde047");
+      return true;
+    }
+
+    if (!p.paraglideGear) {
+      audio.sfxError();
+      addFloatText(t("paraNeedShopToast"), p.x - game.camX, p.z - 108, "#fca5a5");
+      return false;
+    }
+    if (p.inRobot) {
+      audio.sfxError();
+      addBubble("PRESS [F] TO EXIT ROBOT BEFORE MOUNTING PARAGLIDER!", p, 80);
+      return false;
+    }
+    if (p.inFighterJet || (zone && zone.isIndoorPool)) {
+      audio.sfxError();
+      return false;
+    }
+
+    if (p.microRide && (p.microHp || 0) > 0) {
+      p.parkedMicro = {
+        kind: p.microRide,
+        hp: p.microHp,
+        maxHp: p.microMaxHp || (p.microRide === "publibike" ? PUBLIBIKE_MAX_HP : ESCOOTER_MAX_HP),
+        timer: Math.max(300, p.microTimer || 3600),
+        zoneId: game.zoneIndex,
+        x: p.x,
+        z: p.z,
+        facing: p.facing
+      };
+    }
+    p.microRide = null;
+    p.microHp = 0;
+    p.microMaxHp = 0;
+    p.microTimer = 0;
+    p.waterGearMode = null;
+    p.isHydroflying = false;
+    p.inWater = false;
+    p.onSkis = false;
+    p.paraglideMounted = true;
+    p.isParagliding = true;
+    p.y = Math.max(p.y || 0, 85);
+    p.vy = 0;
+    audio.sfxParaglideWind();
+    addFloatText(t("paraMountToast"), p.x - game.camX, p.z - p.y - 98, "#4ade80");
+    return true;
+  }
+
+  // --- [H] (AND [O]) SHORTCUT: MOUNT / SWITCH / UNMOUNT HYDRO-FLYBOARD & SWISS SWIMSUIT! ---
+  function toggleWaterGearMount(preferMode = null) {
+    const p = game.player;
+    if (!p || game.mode !== "street" || (p.resurrectTimer || 0) > 0 || p.onLadder) return false;
+    const zone = ZONES[game.zoneIndex];
+
+    if (!p.swimGear && !p.hydroflyGear) {
+      audio.sfxError();
+      addFloatText(t("waterNeedGearBubble"), p.x - game.camX, p.z - 108, "#fca5a5");
+      return false;
+    }
+    if (p.inRobot) {
+      audio.sfxError();
+      addBubble(t("robotWaterWarnBubble"), p, 85);
+      return false;
+    }
+    if (p.inFighterJet) {
+      audio.sfxError();
+      return false;
+    }
+
+    const canHydroHere = Boolean(p.hydroflyGear && !(zone && zone.isIndoorPool));
+    let nextMode = null;
+    if (preferMode === "swim") {
+      nextMode = p.waterGearMode === "swim" ? null : "swim";
+    } else if (canHydroHere) {
+      if (!p.waterGearMode) nextMode = "hydrofly";
+      else if (p.waterGearMode === "hydrofly") nextMode = p.swimGear ? "swim" : null;
+      else nextMode = null;
+    } else {
+      nextMode = p.waterGearMode === "swim" ? null : "swim";
+    }
+
+    if (nextMode && p.microRide && (p.microHp || 0) > 0) {
+      p.parkedMicro = {
+        kind: p.microRide,
+        hp: p.microHp,
+        maxHp: p.microMaxHp || (p.microRide === "publibike" ? PUBLIBIKE_MAX_HP : ESCOOTER_MAX_HP),
+        timer: Math.max(300, p.microTimer || 3600),
+        zoneId: game.zoneIndex,
+        x: p.x,
+        z: p.z,
+        facing: p.facing
+      };
+      p.microRide = null;
+      p.microHp = 0;
+      p.microMaxHp = 0;
+      p.microTimer = 0;
+    }
+
+    if (nextMode === "hydrofly") {
+      p.paraglideMounted = false;
+      p.isParagliding = false;
+      p.onSkis = false;
+      p.waterGearMode = "hydrofly";
+      p.isHydroflying = true;
+      p.y = Math.max(p.y || 0, p.inWater ? 68 : 44);
+      p.vy = 0;
+      if (audio.sfxHydroJet) audio.sfxHydroJet();
+      else audio.sfxSplash();
+      addFloatText(t("hydroMountToast"), p.x - game.camX, p.z - p.y - 98, "#38bdf8");
+      return true;
+    }
+
+    if (nextMode === "swim") {
+      p.paraglideMounted = false;
+      p.isParagliding = false;
+      p.isHydroflying = false;
+      p.onSkis = false;
+      p.waterGearMode = "swim";
+      p.y = 0;
+      p.vy = 0;
+      if (audio.sfxSplash) audio.sfxSplash();
+      else audio.sfxCursor();
+      addFloatText(t("swimMountToast"), p.x - game.camX, p.z - 104, "#7dd3fc");
+      return true;
+    }
+
+    // Unmount to normal street mode (null): step onto dry shore if currently in water!
+    if (zone && zone.hasSwimmableLake && (p.inWater || p.z >= (zone.waterZStart || 590) - 4)) {
+      p.z = (zone.waterZStart || 590) - 10;
+      p.inWater = false;
+    }
+    p.waterGearMode = null;
+    p.isHydroflying = false;
+    p.y = 0;
+    p.vy = 0;
+    audio.sfxCursor();
+    addFloatText(t("waterUnmountToast"), p.x - game.camX, p.z - 98, "#fde047");
+    return true;
+  }
+
+  // --- BOARD / LAND FREE SWISS AIR FORCE FIGHTER JET AT MEIRINGEN AIR BASE (CHF 0 — NO PURCHASE NEEDED!) ---
+  function boardFreeFighterJet() {
+    const p = game.player;
+    if (!p || p.inFighterJet) return false;
+    if (p.inRobot && (p.robotHp || 0) > 0) {
+      p.inRobot = false;
+      p.parkedRobot = { zoneId: game.zoneIndex, x: p.x, z: p.z, facing: p.facing };
+    }
+    p.inFighterJet = true;
+    p.onSkis = false;
+    p.inWater = false;
+    p.paraglideMounted = false;
+    p.waterGearMode = null;
+    p.isHydroflying = false;
+    p.isParagliding = false;
+    p.y = Math.max(p.y || 0, 116);
+    p.vy = 0;
+    if (audio.sfxJetAfterburner) audio.sfxJetAfterburner();
+    else audio.sfxLevelUp();
+    addHitSparks(p.x - game.camX, p.z - p.y, "#fde047", 14);
+    addFloatText(t("jetScrambleToast"), p.x - game.camX, p.z - p.y - 68, "#38bdf8");
+    return true;
+  }
+
+  // --- [F] SHORTCUT: ENTER OR EXIT YOUR ZÜRICH EXO-MECH ROBOT (OR FREE AIR BASE FIGHTER JET!) ---
   function toggleEnterExitRobot() {
     const p = game.player;
     if (!p || game.mode !== "street" || (p.resurrectTimer || 0) > 0 || p.onLadder) return false;
+    const zone = ZONES[game.zoneIndex];
+
+    if (zone && zone.isAirBaseZone) {
+      if (!p.inFighterJet) {
+        return boardFreeFighterJet();
+      }
+      if (p.x < (zone.jetLaunchX || 620) + 90) {
+        p.inFighterJet = false;
+        p.y = 0;
+        p.vy = 0;
+        p.state = "idle";
+        audio.sfxCursor();
+        addFloatText(t("jetLandToast"), p.x - game.camX, p.z - 88, "#fde047");
+        return true;
+      }
+    }
 
     if (p.inRobot && (p.robotHp || 0) > 0) {
       p.inRobot = false;
@@ -2989,15 +3581,39 @@
         p.z = p.parkedRobot.z;
       }
       p.inRobot = true;
+      if (p.microRide && (p.microHp || 0) > 0) {
+        p.parkedMicro = {
+          kind: p.microRide,
+          hp: p.microHp,
+          maxHp: p.microMaxHp || (p.microRide === "publibike" ? PUBLIBIKE_MAX_HP : ESCOOTER_MAX_HP),
+          timer: Math.max(300, p.microTimer || 3600),
+          zoneId: game.zoneIndex,
+          x: p.x,
+          z: p.z,
+          facing: p.facing
+        };
+      }
+      p.microRide = null;
+      p.microHp = 0;
+      p.microMaxHp = 0;
+      p.microTimer = 0;
       p.parkedRobot = null;
       p.onSkis = false;
       p.inWater = false;
+      p.paraglideMounted = false;
+      p.isParagliding = false;
+      p.waterGearMode = null;
       p.isHydroflying = false;
       if (audio.sfxRobotBoard) audio.sfxRobotBoard();
       else audio.sfxLevelUp();
       addHitSparks(p.x - game.camX, p.z - 54, "#38bdf8", 14);
       addFloatText(t("robotEnterToast", { hp: p.robotHp, max: p.robotMaxHp }), p.x - game.camX, p.z - p.y - 124, "#38bdf8");
       return true;
+    }
+
+    // Convenience: if riding a PubliBike / E-Scooter without owning a Robot, [F] also dismounts!
+    if (p.microRide) {
+      return toggleLeaveEnterMicroRide();
     }
 
     audio.sfxError();
@@ -3037,7 +3653,9 @@
     const combo = p.state === "jumpkick" ? 1 : p.comboStep || 1;
     const comboMult = combo === 3 ? 1.62 : combo === 2 ? 1.22 : 1.0;
     const robotReachMap = { mk1: 38, mk2: 50, mk3: 64, mk4: 80 };
-    const robotReachBonus = p.inRobot && p.robotHp > 0 ? (robotReachMap[p.robotModel] || 38) : 0;
+    const robotReachBonus =
+      (p.inRobot && p.robotHp > 0 ? (robotReachMap[p.robotModel] || 38) : 0) +
+      (p.microRide ? 18 : 0);
 
     let reach = (p.isParagliding || p.isHydroflying ? 94 : p.onSkis ? 84 : p.inWater ? 76 : 70) + (combo - 1) * 9 + robotReachBonus;
     let rawDmg = 5;
@@ -3378,6 +3996,40 @@
       return;
     }
 
+    // 🚲🛴 MOUNTED PUBLIBIKE / SWISS E-SCOOTER: Low vehicle HP absorbs enemy hits; breaks down at 0 HP!
+    if (p.microRide && (p.microHp || 0) > 0) {
+      const isBike = p.microRide === "publibike";
+      const microDmg = Math.max(4, reduced);
+      p.microHp = Math.max(0, p.microHp - microDmg);
+      p.vx = dir * 5.0;
+      if (p.microHp <= 0) {
+        // Bike / E-Scooter HP reached 0 -> Breaks down & character returns to normal state using own HP/MP!
+        const kindLabel = isBike ? "PUBLIBIKE" : "E-SCOOTER";
+        p.microRide = null;
+        p.microHp = 0;
+        p.microMaxHp = 0;
+        p.microTimer = 0;
+        p.parkedMicro = null;
+        p.invulnTimer = 55;
+        p.vy = 5.8;
+        p.y = Math.max(p.y, (p.supportY || 0) + 3);
+        p.state = "jump";
+        audio.sfxCrateBreak();
+        if (isBike && audio.sfxBikeBell) audio.sfxBikeBell();
+        triggerImpact(2, 10, 5);
+        addHitSparks(sx, sy + 18, "#fde047", 18);
+        addHitSparks(sx, sy + 8, isBike ? "#38bdf8" : "#2dd4bf", 14);
+        addFloatText(t("microBreakToast", { kind: kindLabel }), sx, sy - 76, "#fb923c");
+        addBubble(t("microBreakBubble", { kind: kindLabel }), p, 95);
+      } else {
+        p.invulnTimer = 20;
+        audio.sfxPunch();
+        addHitSparks(sx, sy + 14, isBike ? "#fde047" : "#2dd4bf", 8);
+        addFloatText(`${isBike ? "🚲" : "🛴"} -${microDmg}`, sx, sy - 44, isBike ? "#38bdf8" : "#2dd4bf");
+      }
+      return;
+    }
+
     p.hp = Math.max(0, p.hp - reduced);
     p.vx = dir * 7.5;
     p.facing = -dir;
@@ -3682,6 +4334,34 @@
     if (justPressed["KeyF"]) {
       toggleEnterExitRobot();
     }
+    // [V] Shortcut: Rent / Switch PubliBike or Swiss E-Scooter at Dock (or Leave away from Dock)!
+    if (justPressed["KeyV"]) {
+      toggleStreetMicromobility();
+    }
+    // [G] Shortcut: Immediately Leave / Re-Mount PubliBike or Swiss E-Scooter Anywhere!
+    if (justPressed["KeyG"]) {
+      toggleLeaveEnterMicroRide();
+    }
+    // [P] Shortcut: Mount / Unmount Swiss Paraglider Wing Anywhere (persists on streets)!
+    if (justPressed["KeyP"]) {
+      toggleParaglideMount();
+    }
+    // [H] / [O] Shortcut: Mount / Switch / Unmount Hydro-Flyboard & Swiss Swimsuit (persists on streets)!
+    if (justPressed["KeyH"]) {
+      toggleWaterGearMount(null);
+    } else if (justPressed["KeyO"]) {
+      toggleWaterGearMount("swim");
+    }
+    if (p.microRide && p.microTimer > 0) {
+      p.microTimer--;
+      if (p.microTimer <= 0 || p.inWater || p.inRobot || p.inFighterJet) {
+        p.microRide = null;
+        p.microTimer = 0;
+        p.microHp = 0;
+        p.microMaxHp = 0;
+        addFloatText(t("microExpiredToast"), p.x - game.camX, p.z - 108, "#fde047");
+      }
+    }
 
     if (justPressed["KeyU"]) useTakeawayBag();
 
@@ -3690,6 +4370,7 @@
     const nearElev = findNearbyElevator();
     const nearDoor = findNearbyDoor();
     const nearTransit = findNearbyTransitStop();
+    const nearMicroDock = findNearbyMicroDock();
     const nearFountain = findNearbyFountain();
     const nearLadder = findNearbyLadder();
 
@@ -3755,8 +4436,33 @@
       return;
     }
 
-    // 1. Story NPC Interaction (Ambassador Keller at HB or Agent Céline at ZRH!)
+    // 0c. FREE SWISS AIR FORCE FIGHTER JET HANGAR BOARDING ([E]) AT MEIRINGEN AIR BASE!
+    if (zone.isAirBaseZone && !p.inFighterJet && !nearTransit && Math.abs(p.x - 515) <= 135 && interactPressed) {
+      boardFreeFighterJet();
+      return;
+    }
+
+    // 1. Story NPC Interaction (Heidi in Maienfeld, Ambassador Keller at HB, or Agent Céline at ZRH!)
     if (nearNPC && (justPressed["KeyE"] || justPressed["Enter"])) {
+      if (nearNPC.id === "heidi_alp") {
+        if (!game.story.heidiDone) {
+          game.story.heidiDone = true;
+          p.chf += 480;
+          p.hp = p.maxHp;
+          p.mp = p.maxMp;
+          grantPlayerLevelUp(1);
+          audio.sfxMissionComplete();
+          audio.speakText("Grüezi! Ich bi d'Heidi vom Heididorf Maienfeld! Da isch eusi Edelwiiss-Charte vom Alpöhi!", "de-CH", "de-DE");
+          addBubble(t("heidiMetBubble"), p, 125);
+        } else {
+          p.hp = p.maxHp;
+          p.mp = p.maxMp;
+          audio.sfxBuyEat();
+          audio.speakText("Hoi zäme! Schwänli und de Alpöhi wünsched dir vil Glück!", "de-CH", "de-DE");
+          addBubble("🌼 HEIDI & SCHWÄNLI: FULL HP & MP RESTORED!", p, 95);
+        }
+        return;
+      }
       if (nearNPC.id === "agent_celine" && !p.zrhCourierMet) {
         p.zrhCourierMet = true;
         p.chf += 350;
@@ -3825,6 +4531,12 @@
       return;
     }
 
+    // 4b. 🚲🛴 Swiss PubliBike & E-Scooter Short-Distance Station [E]!
+    if (nearMicroDock && interactPressed) {
+      openTransitBoard("publibike", null, "micromobility");
+      return;
+    }
+
     if (nearFountain && justPressed["KeyE"] && game.fountainCooldown <= 0) {
       game.fountainCooldown = 180;
       p.hp = Math.min(p.maxHp, p.hp + 18);
@@ -3841,14 +4553,33 @@
       p.blinkHide = false;
     }
 
+    // Safety Guard: Never leave a living non-resurrecting player stuck in "down" or airborne "plungeslam" over water/flight!
+    if ((p.resurrectTimer || 0) <= 0 && p.hp > 0 && p.state === "down") {
+      p.state = "idle";
+      p.stateTimer = 0;
+    }
+    if (p.state === "plungeslam" && (p.isHydroflying || p.isParagliding || p.inFighterJet || p.inWater)) {
+      p.state = "idle";
+      p.stateTimer = 0;
+    }
+
     if (p.stateTimer > 0) {
       p.stateTimer--;
       if (p.state === "punch" || p.state === "kick" || p.state === "jumpkick") checkPlayerAttackHits();
-      if (p.stateTimer <= 0 && (p.y <= (p.supportY || 0) || p.isParagliding)) {
-        p.state = "idle";
-        p.stoneHandsFx = false;
-        p.dragonFeetFx = false;
-        p.acroSpin = false;
+      if (p.stateTimer <= 0) {
+        const keepAirJumpState =
+          !p.isParagliding &&
+          !p.isHydroflying &&
+          !p.inFighterJet &&
+          !p.inWater &&
+          p.y > (p.supportY || 0) + 2 &&
+          (p.state === "jump" || p.state === "jumpkick");
+        if (!keepAirJumpState) {
+          p.state = "idle";
+          p.stoneHandsFx = false;
+          p.dragonFeetFx = false;
+          p.acroSpin = false;
+        }
       }
     }
 
@@ -3915,7 +4646,7 @@
         p.state !== "hurt" &&
         p.state !== "down" &&
         p.state !== "plungeslam" &&
-        (!groundedOnSurface || p.isParagliding || p.isHydroflying || (p.state !== "punch" && p.state !== "kick"));
+        (!groundedOnSurface || p.inFighterJet || p.isParagliding || p.isHydroflying || (p.state !== "punch" && p.state !== "kick"));
 
       if (canControl) {
         const isRunning = inputDx !== 0 && (keys["ShiftLeft"] || keys["ShiftRight"] || dashIntent === inputDx);
@@ -3925,21 +4656,27 @@
           (hasUnlockedPassive(p, "endurance") ? 1.24 : hasUnlockedPassive(p, "unholy") ? 1.22 : 1) *
           (p.poisonTimer > 0 ? 0.36 : p.slowTimer > 0 ? 0.58 : 1);
         let baseSpd = (4.5 + p.stats.agility * 0.14) * auraSpeedMult;
-        if (p.isParagliding) baseSpd *= 1.38;
+        if (p.inFighterJet) baseSpd *= 1.82;
+        else if (p.isParagliding) baseSpd *= 1.38;
         else if (p.isHydroflying) baseSpd *= 1.46;
+        else if (p.microRide === "escooter") baseSpd *= 1.62;
+        else if (p.microRide === "publibike") baseSpd *= 1.55;
         else if (zone.isSkiZone) baseSpd *= p.onSkis ? 1.65 : 0.46;
         else if (p.inWater) baseSpd *= 0.88;
 
-        const canSprint = isRunning && !p.onSkis && !zone.isSkiZone && !p.isParagliding && !p.isHydroflying;
+        const canSprint = isRunning && !p.onSkis && !zone.isSkiZone && !p.inFighterJet && !p.isParagliding && !p.isHydroflying;
         const moveSpd = canSprint ? baseSpd * 1.52 : baseSpd;
 
-        if (p.isParagliding || p.isHydroflying) {
-          p.vx += (inputDx * moveSpd - p.vx) * 0.2;
-          p.vz = inputDz * (baseSpd * 0.78);
+        if (p.inFighterJet || p.isParagliding || p.isHydroflying) {
+          p.vx += (inputDx * moveSpd - p.vx) * (p.inFighterJet ? 0.26 : 0.2);
+          p.vz = inputDz * (baseSpd * (p.inFighterJet ? 0.85 : 0.78));
           if (inputDx !== 0) p.facing = inputDx;
           if (justPressed["Space"] || justPressed["KeyL"]) {
-            p.y = Math.min(p.isHydroflying ? 128 : 135, p.y + 26);
-            if (p.isHydroflying) {
+            p.y = Math.min(p.inFighterJet ? 182 : p.isHydroflying ? 128 : 135, p.y + (p.inFighterJet ? 32 : 26));
+            if (p.inFighterJet) {
+              if (audio.sfxJetAfterburner) audio.sfxJetAfterburner();
+              addHitSparks(p.x - game.camX - p.facing * 42, p.z - p.y, "#f97316", 8);
+            } else if (p.isHydroflying) {
               if (audio.sfxHydroJet) audio.sfxHydroJet();
               addHitSparks(p.x - game.camX, p.z - 6, "#bae6fd", 8);
             } else {
@@ -3968,7 +4705,7 @@
           p.vz = inputDz * (baseSpd * 0.55);
         }
 
-        if (!p.isParagliding && !p.isHydroflying && (justPressed["Space"] || justPressed["KeyL"]) && groundedOnSurface) {
+        if (!p.inFighterJet && !p.isParagliding && !p.isHydroflying && (justPressed["Space"] || justPressed["KeyL"]) && groundedOnSurface) {
           if (p.inWater && !zone.isIndoorPool && !p.hydroflyGear && game.warnCooldown <= 0) {
             game.warnCooldown = 110;
             addBubble(t("hydroNeedShopBubble"), p, 85);
@@ -4005,6 +4742,9 @@
           if (justPressed["KeyJ"] || justPressed["KeyZ"]) performPlayerAttack("punch");
           else if (justPressed["KeyK"] || justPressed["KeyX"]) performPlayerAttack("kick");
         }
+      } else {
+        p.vx *= 0.82;
+        p.vz *= 0.82;
       }
     }
 
@@ -4012,29 +4752,43 @@
     let nextX = p.x + p.vx;
     let nextZ = Math.max(Z_MIN, Math.min(Z_MAX, p.z + p.vz));
 
+    if (zone.isAirBaseZone) {
+      const jetLine = zone.jetLaunchX || 620;
+      if (nextX >= jetLine && !p.inFighterJet) {
+        boardFreeFighterJet();
+      }
+      if (p.inFighterJet) {
+        p.y += (118 - p.y) * 0.045;
+      }
+    } else if (p.inFighterJet) {
+      p.inFighterJet = false;
+      p.y = 0;
+    }
+
     if (zone.isParaglideZone) {
       const cliffX = zone.cliffLaunchX || 740;
-      if (nextX >= cliffX - 8 && !p.paraglideGear) {
+      if (nextX >= cliffX - 8 && !p.isParagliding) {
         nextX = cliffX - 10;
         p.vx = 0;
         if (game.warnCooldown <= 0 && inputDx > 0) {
           game.warnCooldown = 90;
           audio.sfxError();
-          addBubble("CLIFF DROP! BUY PARAGLIDER WING AT SHOP TO FLY!", p, 85);
+          addBubble(
+            p.paraglideGear
+              ? t("paraPressKeyBubble")
+              : "CLIFF DROP! BUY PARAGLIDER WING AT SHOP TO FLY!",
+            p,
+            90
+          );
         }
-      } else if (p.paraglideGear) {
-        const wasFlying = p.isParagliding;
-        p.isParagliding = nextX >= cliffX;
-        if (p.isParagliding && !wasFlying) {
-          p.y = 85;
-          p.vy = 0;
-          audio.sfxParaglideWind();
-        } else if (!p.isParagliding && wasFlying) {
-          p.y = 0;
-          p.vy = 0;
-        }
-        if (p.isParagliding) p.y += (85 - p.y) * 0.05;
       }
+    }
+    // Keep Paraglider mounted across BOTH cliffs AND streets until the player presses [P] to unmount!
+    if (p.paraglideMounted && p.paraglideGear && !p.inRobot && !p.inFighterJet && !zone.isIndoorPool) {
+      p.isParagliding = true;
+      p.y += (85 - p.y) * 0.05;
+    } else {
+      p.isParagliding = false;
     }
 
     if (zone.hasSwimmableLake) {
@@ -4046,36 +4800,38 @@
           audio.sfxError();
           addBubble(t("robotWaterWarnBubble"), p, 90);
         }
-      } else if (nextZ > waterLine - 4 && !p.swimGear && !p.hydroflyGear) {
+      } else if (nextZ > waterLine - 4 && !p.isParagliding && !p.waterGearMode) {
+        // Player must press [H] (or [P]) to mount Hydrofly / Swimsuit before entering water!
         nextZ = waterLine - 5;
         if (game.warnCooldown <= 0 && inputDz > 0) {
           game.warnCooldown = 95;
           audio.sfxError();
-          addBubble(t("waterNeedGearBubble"), p, 90);
+          addBubble(p.swimGear || p.hydroflyGear ? t("waterPressKeyBubble") : t("waterNeedGearBubble"), p, 95);
+        }
+      } else if (!p.isParagliding) {
+        const wasInWater = p.inWater;
+        p.inWater = nextZ >= waterLine + 4;
+        if (p.inWater !== wasInWater) {
+          if (p.waterGearMode === "hydrofly" && p.inWater) {
+            p.y = Math.max(p.y, 68);
+            if (audio.sfxHydroJet) audio.sfxHydroJet();
+          } else {
+            audio.sfxSplash();
+          }
         }
       } else {
-        const wasInWater = p.inWater;
-        const wasHydro = p.isHydroflying;
-        p.inWater = nextZ >= waterLine + 4;
-        p.isHydroflying = Boolean(p.inWater && !zone.isIndoorPool && p.hydroflyGear && !p.inRobot);
-        if (p.isHydroflying && !wasHydro) {
-          p.y = 68;
-          p.vy = 0;
-          if (audio.sfxHydroJet) audio.sfxHydroJet();
-          addFloatText(t("hydroLaunchToast"), p.x - game.camX, p.z - 125, "#38bdf8");
-        } else if (!p.isHydroflying && wasHydro) {
-          p.y = 0;
-          p.vy = 0;
-          audio.sfxSplash();
-        } else if (p.inWater !== wasInWater) {
-          audio.sfxSplash();
-        }
-        if (p.isHydroflying) {
-          p.y += (68 - p.y) * 0.06;
-        }
+        p.inWater = false;
       }
     } else {
       p.inWater = false;
+    }
+
+    // Keep Hydro-Flyboard mounted on BOTH rivers/lakes (y=68) AND streets (y=44) until the player presses [H]!
+    if (p.waterGearMode === "hydrofly" && p.hydroflyGear && !p.inRobot && !p.inFighterJet && !zone.isIndoorPool) {
+      p.isHydroflying = true;
+      const targetHydroY = p.inWater ? 68 : 44;
+      p.y += (targetHydroY - p.y) * 0.06;
+    } else {
       p.isHydroflying = false;
     }
 
@@ -4096,7 +4852,7 @@
       }
     }
 
-    if (!p.isParagliding && !p.isHydroflying && !p.onLadder) {
+    if (!p.inFighterJet && !p.isParagliding && !p.isHydroflying && !p.onLadder) {
       const targetFloorY = p.inWater ? 0 : getSupportingPlatformY(p.x, p.z, p.y, prevPlayerY, p.dropThroughTimer > 0);
       p.supportY = targetFloorY;
 
@@ -4250,15 +5006,33 @@
       if (tw.x < game.camX - 100 || tw.x > game.camX + VIEW_W + 100) game.thrownWeapons.splice(i, 1);
     }
 
-    // Update Skill Projectiles (Storm Bolt, Searing Arrows, Glaives, Shockwaves, Carrion Swarm & Chaos Fireballs)!
+    // Update Skill Projectiles & Fighter Jet Nose Cannons / Guided Air-to-Air Missiles!
     for (let i = game.chaosOrbs.length - 1; i >= 0; i--) {
       const orb = game.chaosOrbs[i];
       orb.x += orb.vx;
+      if (orb.homingJet) {
+        let bestTarget = null;
+        let bestDist = 720;
+        for (const e of game.enemies) {
+          if (e.state === "ko") continue;
+          const dx = (e.x - orb.x) * Math.sign(orb.vx || 1);
+          if (dx >= -40 && dx < bestDist) {
+            bestDist = dx;
+            bestTarget = e;
+          }
+        }
+        if (bestTarget) {
+          const targetY = (bestTarget.y || 0) + (bestTarget.isAerial ? 12 : 36);
+          orb.y += (targetY - (orb.y || 44)) * 0.22;
+          orb.z += (bestTarget.z - orb.z) * 0.2;
+        }
+      }
       orb.life--;
       if (orb.pierce) {
         for (const e of game.enemies) {
           if (e.state === "ko" || (orb.hitSet && orb.hitSet.has(e.id))) continue;
-          if (Math.abs(orb.x - e.x) < 46 && Math.abs(orb.z - e.z) < 48) {
+          const altOk = !orb.isJetWeapon || Math.abs((orb.y || 44) - ((e.y || 0) + (e.isAerial ? 12 : 38))) < 78;
+          if (altOk && Math.abs(orb.x - e.x) < 54 && Math.abs(orb.z - e.z) < 52) {
             if (orb.hitSet) orb.hitSet.add(e.id);
             damageEnemy(e, computePlayerScaledDamage(orb.damage, e), Math.sign(orb.vx) * 9, orb.visualKind === "shockwave");
           }
@@ -4270,17 +5044,19 @@
       if (!exploded) {
         for (const e of game.enemies) {
           if (e.state === "ko") continue;
-          if (Math.abs(orb.x - e.x) < 48 && Math.abs(orb.z - e.z) < 52) {
+          const altOk = !orb.isJetWeapon || Math.abs((orb.y || 44) - ((e.y || 0) + (e.isAerial ? 12 : 38))) < 82;
+          if (altOk && Math.abs(orb.x - e.x) < 54 && Math.abs(orb.z - e.z) < 56) {
             exploded = true;
             break;
           }
         }
       }
       if (exploded) {
-        addHitSparks(orb.x - game.camX, orb.z - orb.y, orb.color || "#4ade80", 12);
+        addHitSparks(orb.x - game.camX, orb.z - orb.y, orb.color || "#4ade80", orb.homingJet ? 18 : 12);
+        const blastR = orb.homingJet ? 125 : 88;
         for (const e of game.enemies) {
           if (e.state === "ko") continue;
-          if (Math.hypot(orb.x - e.x, orb.z - e.z) <= 88) {
+          if (Math.hypot(orb.x - e.x, orb.z - e.z) <= blastR) {
             if (orb.stunTicks) e.stunTimer = Math.max(e.stunTimer || 0, orb.stunTicks);
             if (orb.poisonRoot) e.rootTimer = Math.max(e.rootTimer || 0, 150);
             damageEnemy(e, computePlayerScaledDamage(orb.damage, e), Math.sign(orb.vx) * 14, true);
@@ -4373,11 +5149,17 @@
         }
       } else if (sm.kind !== "serpent_ward") {
         const followX = p.x - p.facing * 55;
-        if (Math.abs(followX - sm.x) > 36) {
-          sm.facing = followX >= sm.x ? 1 : -1;
-          sm.x += Math.sign(followX - sm.x) * 3.8;
+        const dxFollow = followX - sm.x;
+        const absDx = Math.abs(dxFollow);
+        if (absDx > 820) {
+          sm.x = p.x - p.facing * 64;
+          sm.z = p.z;
+        } else if (absDx > 32) {
+          sm.facing = dxFollow >= 0 ? 1 : -1;
+          const catchupSpd = absDx > 200 || p.inFighterJet || p.onSkis || p.isHydroflying ? 9.4 : 5.6;
+          sm.x += Math.sign(dxFollow) * Math.min(absDx, catchupSpd);
         }
-        if (Math.abs(p.z - sm.z) > 22) sm.z += Math.sign(p.z - sm.z) * 2.0;
+        if (Math.abs(p.z - sm.z) > 18) sm.z += Math.sign(p.z - sm.z) * 2.8;
       }
     }
 
@@ -4671,7 +5453,16 @@
         audio.sfxManaBurn();
         game.spellBeams.push({ x1: e.x, y1: e.z - 48, x2: p.x, y2: p.z - 48, color: "#38bdf8", timer: 18 });
         addHitSparks(p.x - game.camX, p.z - 48, "#38bdf8", 10);
-        if (chosen === "frost_nova" && p.invulnShieldTimer <= 0) p.slowTimer = 140;
+        if (
+          chosen === "frost_nova" &&
+          p.ccImmuneTimer <= 0 &&
+          p.invulnTimer <= 0 &&
+          p.invulnShieldTimer <= 0
+        ) {
+          p.slowTimer = 120; // 2.0s Frost Chill (with 3.0s anti-chain-freeze immunity!)
+          p.ccImmuneTimer = 180;
+          addFloatText(`❄️ ${t("statusFrozenTimer", { sec: "2.0" })}`, p.x - game.camX, p.z - p.y - 98, "#38bdf8");
+        }
         damagePlayer(Math.round(e.damage * 1.15), e.facing, e);
       } else if (chosen === "entangle") {
         audio.sfxEntangle();
@@ -4705,13 +5496,14 @@
       return true;
     };
 
-    // Enemy AI (Faster Movement, Shorter Cooldowns, & 3 Simultaneous Attackers at Night!)
+    // Enemy AI (Extra Aggressive in Swiss Forests & Air Base + Faster Movement at Night!)
     const nightSpdMult = getEnemyNightSpeedMult();
-    const maxSimultaneousAttackers = game.timePhase === "night" ? 3 : 2;
+    const forestAggroMult = zone.isForestZone ? 1.25 : 1.0;
+    const maxSimultaneousAttackers = (game.timePhase === "night" ? 3 : 2) + (zone.isForestZone || zone.isAirBaseZone ? 2 : 0);
     let attackersCount = 0;
     for (let i = game.enemies.length - 1; i >= 0; i--) {
       const e = game.enemies[i];
-      const effSpeed = e.speed * nightSpdMult;
+      const effSpeed = e.speed * nightSpdMult * forestAggroMult;
 
       if (e.windWalkTimer > 0) e.windWalkTimer--;
       if (e.enemyAvatarTimer > 0) e.enemyAvatarTimer--;
@@ -4751,11 +5543,11 @@
 
         if (e.stateTimer <= 0) {
           const nightRewardMult = game.isNight ? 1.35 : 1.0;
-          if (e.isParagliding) {
-            const paraCash = Math.round(45 * (1 + ((e.level || 1) - 1) * 0.65) * nightRewardMult);
+            if (e.isParagliding || e.isAirEnemy) {
+            const paraCash = Math.round(52 * (1 + ((e.level || 1) - 1) * 0.65) * nightRewardMult);
             p.chf += paraCash;
             audio.sfxCoin();
-            addFloatText(`+CHF ${paraCash}`, e.x - game.camX, e.z - 95, "#4ade80");
+            addFloatText(`+CHF ${paraCash}`, e.x - game.camX, e.z - (e.y || 95), "#4ade80");
           } else {
             dropCoins(e.x, e.z, Math.round(e.coins[0] * nightRewardMult), Math.round(e.coins[1] * nightRewardMult), e.inWater);
           }
@@ -4912,7 +5704,7 @@
       }
 
       e.facing = p.x >= e.x ? 1 : -1;
-      if (e.aiCooldown > 0) e.aiCooldown -= game.isNight ? 1.35 : 1;
+      if (e.aiCooldown > 0) e.aiCooldown -= (game.isNight ? 1.35 : 1) * (zone.isForestZone ? 1.45 : 1);
 
       // Enemy Bladestorm Cyclone Active!
       if (e.enemyBladestormTimer > 0) {
@@ -4995,16 +5787,17 @@
           }
         }
 
-        // 3. GUARD DOGS, TIMBER WOLVES, ETH ROBO-HOUNDS & WILD BOARS (Telegraphed Pounce / Charge!)
-        if (["dog", "wolf", "robodog", "boar"].includes(e.beastKind)) {
+        // 3. GUARD DOGS, TIMBER WOLVES, SHADOW LYNX, ETH ROBO-HOUNDS & WILD BOARS (Telegraphed Pounce / Charge!)
+        if (["dog", "wolf", "lynx", "robodog", "boar"].includes(e.beastKind)) {
+          const isLynx = e.beastKind === "lynx";
           if ((e.beastWindup || 0) > 0) {
             e.beastWindup--;
             e.vx = 0;
             if (e.beastWindup === 0) {
-              e.beastChargeTimer = e.beastKind === "boar" ? 26 : 20;
-              e.vx = e.facing * (e.beastKind === "boar" ? 8.6 : 9.4) * nightSpdMult;
+              e.beastChargeTimer = e.beastKind === "boar" ? 26 : isLynx ? 22 : 20;
+              e.vx = e.facing * (isLynx ? 11.2 : e.beastKind === "boar" ? 8.6 : 9.4) * nightSpdMult * forestAggroMult;
               if (e.beastKind !== "boar") {
-                e.vy = 4.6;
+                e.vy = isLynx ? 5.6 : 4.6;
                 e.y = (e.supportY || 0) + 2;
               }
             }
@@ -5016,21 +5809,108 @@
             if (e.beastKind === "boar" && e.beastChargeTimer % 4 === 0) {
               addHitSparks(e.x - game.camX - e.facing * 18, e.z, "#d6d3d1", 2);
             }
-            if (Math.abs(p.x - e.x) <= 44 && Math.abs(p.z - e.z) <= 34 && Math.abs(p.y - e.y) <= 28) {
+            if (Math.abs(p.x - e.x) <= 46 && Math.abs(p.z - e.z) <= 36 && Math.abs(p.y - e.y) <= 34) {
               damagePlayer(e.damage, e.facing, e);
               e.beastChargeTimer = 0;
-              e.aiCooldown = game.isNight ? 36 : 55;
+              e.aiCooldown = isLynx ? 26 : game.isNight ? 36 : 55;
             }
             continue;
           }
-          if (e.aiCooldown <= 0 && Math.abs(p.x - e.x) >= 85 && Math.abs(p.x - e.x) <= 235 && Math.abs(p.z - e.z) <= 38) {
-            e.beastWindup = game.isNight ? 14 : 20;
-            e.aiCooldown = game.isNight ? 62 : 85;
-            audio.sfxBeastWarn(e.beastKind);
-            const tag = e.beastKind === "boar" ? "🐗 CHARGE!" : e.beastKind === "robodog" ? "🤖 ZAP-LEAP!" : "🐕 POUNCE!";
+          if (e.aiCooldown <= 0 && Math.abs(p.x - e.x) >= 75 && Math.abs(p.x - e.x) <= 265 && Math.abs(p.z - e.z) <= 42) {
+            e.beastWindup = isLynx ? 10 : game.isNight ? 14 : 20;
+            e.aiCooldown = isLynx ? 44 : game.isNight ? 62 : 85;
+            audio.sfxBeastWarn(isLynx ? "wolf" : e.beastKind);
+            const tag = isLynx ? "🐈 LYNX SLASH-POUNCE!" : e.beastKind === "boar" ? "🐗 CHARGE!" : e.beastKind === "robodog" ? "🤖 ZAP-LEAP!" : "🐕 POUNCE!";
             addFloatText(tag, e.x - game.camX, e.z - e.y - 58, "#fca5a5");
             continue;
           }
+        }
+
+        // 4. ALPINE TATZELWURM (Swiss Folklore Dragon-Cat Wyrm: Ferocious Venom Spit + Scaled Lunge!)
+        if (e.beastKind === "tatzelwurm") {
+          if (e.aiCooldown <= 0 && Math.abs(p.x - e.x) >= 95 && Math.abs(p.x - e.x) <= 310 && Math.abs(p.z - e.z) <= 48) {
+            e.aiCooldown = 58;
+            audio.sfxBeastWarn("wolf");
+            addFloatText("🐉 TATZELWURM VENOM!!", e.x - game.camX, e.z - e.y - 58, "#a3e635");
+            game.enemyOrbs.push({
+              id: uidCounter++,
+              owner: e,
+              x: e.x + e.facing * 26,
+              z: e.z,
+              y: 26,
+              vx: e.facing * 11.2,
+              color: "#84cc16",
+              stun: false,
+              damage: e.damage,
+              life: 36
+            });
+            continue;
+          }
+        }
+
+        // 5. SENNENTUNTSCHI / BERGGEIST PHANTOM (Swiss Folklore Forest Ghost: Phases & Hurls Eerie Ghost Wisps!)
+        if (e.beastKind === "berggeist") {
+          const gHover = (e.hoverY || 44) + Math.sin(performance.now() * 0.006 + e.id) * 10;
+          e.y += (gHover - e.y) * 0.12;
+          const gDx = p.x - e.facing * 155 - e.x;
+          const gDz = p.z - e.z;
+          e.x += Math.sign(gDx) * Math.min(Math.abs(gDx), effSpeed);
+          e.z = Math.max(Z_MIN, Math.min(Z_MAX, e.z + Math.sign(gDz) * Math.min(Math.abs(gDz), effSpeed * 0.85)));
+          if (e.aiCooldown <= 0 && Math.abs(p.x - e.x) <= 340 && Math.abs(p.z - e.z) <= 58) {
+            e.aiCooldown = 56;
+            if (audio.sfxGhostWisp) audio.sfxGhostWisp();
+            // Occasional eerie folklore phantom blink behind/beside player!
+            if (Math.abs(p.x - e.x) > 210 && Math.random() < 0.45) {
+              e.x = Math.max(95, Math.min(zone.width - 95, p.x + (Math.random() < 0.5 ? -135 : 135)));
+              e.facing = p.x >= e.x ? 1 : -1;
+              addHitSparks(e.x - game.camX, e.z - e.y - 24, "#c084fc", 9);
+            }
+            addFloatText("👻 FOLKLORE GHOST WISP!", e.x - game.camX, e.z - e.y - 54, "#7dd3fc");
+            game.enemyOrbs.push({
+              id: uidCounter++,
+              owner: e,
+              x: e.x + e.facing * 22,
+              z: e.z,
+              y: Math.max(28, (p.y || 0) + 38),
+              vx: e.facing * 10.8,
+              color: "#c084fc",
+              stun: false,
+              damage: e.damage,
+              life: 40
+            });
+          }
+          continue;
+        }
+
+        // 6. AIR BASE AERIAL SQUADRON: SYNDICATE VIPER FIGHTER JET & ROTOR GUNSHIP DOGFIGHT AI!
+        if (e.beastKind === "enemy_jet" || e.beastKind === "sky_gunship") {
+          const isJet = e.beastKind === "enemy_jet";
+          const targetAlt = (p.inFighterJet ? p.y : e.hoverY || 112) + Math.sin(performance.now() * 0.005 + e.id) * 14;
+          e.y += (Math.max(68, targetAlt) - e.y) * 0.11;
+          const standoffX = p.x + (e.x >= p.x ? 220 : -220);
+          const aDx = Math.max(660, Math.min(zone.width - 90, standoffX)) - e.x;
+          const aDz = p.z - e.z;
+          e.x += Math.sign(aDx) * Math.min(Math.abs(aDx), effSpeed);
+          e.z = Math.max(Z_MIN, Math.min(Z_MAX, e.z + Math.sign(aDz) * Math.min(Math.abs(aDz), effSpeed * 0.8)));
+          e.facing = p.x >= e.x ? 1 : -1;
+          if (e.aiCooldown <= 0 && Math.abs(p.x - e.x) <= 440 && Math.abs(p.z - e.z) <= 64) {
+            e.aiCooldown = isJet ? 58 : 66;
+            if (audio.sfxJetCannon) audio.sfxJetCannon();
+            addFloatText(isJet ? "✈️ BOGEY MISSILE!" : "🚁 GUNSHIP SALVO!", e.x - game.camX, e.z - e.y - 46, "#fb923c");
+            game.enemyOrbs.push({
+              id: uidCounter++,
+              owner: e,
+              x: e.x + e.facing * 32,
+              z: e.z,
+              y: e.y,
+              vx: e.facing * (isJet ? 13.5 : 11.5),
+              color: isJet ? "#ef4444" : "#f97316",
+              stun: false,
+              damage: e.damage,
+              life: 44
+            });
+          }
+          continue;
         }
       }
 
@@ -5077,7 +5957,9 @@
 
     // Respawn straggler on non-Prime-Tower streets so player never runs out of CHF
     if (game.enemies.length === 0 && !zone.hasBoss && !zone.isPrimeTower && Math.random() < 0.009) {
-      if (zone.isParaglideZone) {
+      if (zone.isAirBaseZone) {
+        game.enemies.push(spawnEnemy("enemy_jet", 1600, 560, false));
+      } else if (zone.isParaglideZone) {
         game.enemies.push(spawnEnemy("paraglider", 1600, 580, false));
       } else {
         const spawnSide = p.x > zone.width / 2 ? game.camX - 60 : game.camX + VIEW_W + 60;
@@ -5138,13 +6020,25 @@
     drawRect(ctx, 18, 42, 76, 6, "#090d16");
     drawRect(ctx, 18, 42, Math.round(76 * Math.min(1, p.xp / p.xpNext)), 6, "#38bdf8");
 
-    // 2. Dual Stacked HP (or Active Robot Armor HP!) & Hero MP Bars!
+    // 2. Dual Stacked HP (or Active Robot Armor HP / Mounted Bike HP!) & Hero MP Bars!
     if (p.inRobot && (p.robotHp || 0) > 0) {
       drawRoundedBox(ctx, 108, 9, 158, 20, 5, "#0f172a", "#38bdf8", 1.8);
       const rRatio = Math.max(0, p.robotHp / Math.max(1, p.robotMaxHp || 260));
       const rCol = rRatio > 0.5 ? "#06b6d4" : rRatio > 0.25 ? "#eab308" : "#ef4444";
       if (rRatio > 0) drawRoundedBox(ctx, 110, 11, Math.max(6, Math.round(154 * rRatio)), 16, 4, rCol);
       drawCrispText(ctx, `🤖${p.robotHp}/${p.robotMaxHp}`, 270, 24, { size: 12, color: "#67e8f9", family: FONT_MONO });
+    } else if (p.microRide && (p.microHp || 0) > 0) {
+      const isBike = p.microRide === "publibike";
+      const mMax = Math.max(1, p.microMaxHp || (isBike ? PUBLIBIKE_MAX_HP : ESCOOTER_MAX_HP));
+      const mRatio = Math.max(0, p.microHp / mMax);
+      const mCol = mRatio > 0.5 ? (isBike ? "#0284c7" : "#14b8a6") : mRatio > 0.25 ? "#eab308" : "#ef4444";
+      drawRoundedBox(ctx, 108, 9, 158, 20, 5, "#0f172a", "#fde047", 1.8);
+      if (mRatio > 0) drawRoundedBox(ctx, 110, 11, Math.max(6, Math.round(154 * mRatio)), 16, 4, mCol);
+      drawCrispText(ctx, `${isBike ? "🚲" : "🛴"}${p.microHp}/${mMax} [G]`, 270, 24, {
+        size: 11.5,
+        color: "#fde047",
+        family: FONT_MONO
+      });
     } else {
       drawRoundedBox(ctx, 108, 9, 158, 20, 5, "#1e293b", "#475569", 1.5);
       const hpRatio = Math.max(0, p.hp / p.maxHp);
@@ -5154,6 +6048,8 @@
         ctx,
         p.robotModel && (p.robotHp || 0) > 0
           ? `${t("hudHp")} ${p.hp} • [F]🤖${p.robotHp}`
+          : p.parkedMicro && p.parkedMicro.zoneId === game.zoneIndex && (p.parkedMicro.hp || 0) > 0
+          ? `${t("hudHp")} ${p.hp} • [G]🚲${p.parkedMicro.hp}`
           : `${t("hudHp")} ${p.hp}/${p.maxHp}`,
         270,
         24,
@@ -5319,6 +6215,152 @@
         outline: null
       }
     );
+
+    // LIVE OWNED GEAR & MOUNT SHORTCUT PILLS (TOP-RIGHT UNDER MISSION BAR — ALWAYS SHOWS EXACT KEYS!)
+    const gearPills = [];
+    if (p.robotModel && (p.robotHp || 0) > 0) {
+      gearPills.push({
+        label: p.inRobot ? t("hudHintRobotExit", { hp: p.robotHp }) : t("hudHintRobotEnter"),
+        active: Boolean(p.inRobot),
+        border: "#38bdf8"
+      });
+    }
+    if (p.microRide && (p.microHp || 0) > 0) {
+      gearPills.push({
+        label: t("hudHintBikeLeave", { hp: p.microHp }),
+        active: true,
+        border: "#fde047"
+      });
+    } else if (p.parkedMicro && p.parkedMicro.zoneId === game.zoneIndex && (p.parkedMicro.hp || 0) > 0) {
+      gearPills.push({
+        label: t("hudHintBikeRemount"),
+        active: false,
+        border: "#fde047"
+      });
+    } else if (findNearbyMicroDock()) {
+      gearPills.push({
+        label: t("hudHintBikeDock"),
+        active: false,
+        border: "#38bdf8"
+      });
+    }
+    if (p.paraglideGear || zone.isParaglideZone) {
+      gearPills.push({
+        label: p.isParagliding
+          ? t("hudHintParaOn")
+          : p.paraglideGear
+          ? t("hudHintParaReady")
+          : t("hudHintParaBuy"),
+        active: Boolean(p.isParagliding),
+        border: p.paraglideGear ? "#4ade80" : "#facc15"
+      });
+    }
+    if (p.hydroflyGear || p.swimGear || zone.hasSwimmableLake) {
+      gearPills.push({
+        label:
+          p.waterGearMode === "hydrofly"
+            ? t("hudHintHydroOn")
+            : p.waterGearMode === "swim"
+            ? t("hudHintSwimOn")
+            : p.hydroflyGear
+            ? t("hudHintHydroReady")
+            : p.swimGear
+            ? t("hudHintSwimReady")
+            : t("hudHintWaterBuy"),
+        active: Boolean(p.waterGearMode),
+        border: p.hydroflyGear || p.swimGear ? "#38bdf8" : "#facc15"
+      });
+    }
+
+    if (gearPills.length > 0) {
+      let curRightX = VIEW_W - 12;
+      let rowY = 98;
+      gearPills.forEach((gp) => {
+        const pw = Math.max(154, Math.min(228, gp.label.length * 8.4 + 22));
+        if (curRightX - pw < 262) {
+          curRightX = VIEW_W - 12;
+          rowY += 32;
+        }
+        const px = curRightX - pw;
+        drawRoundedBox(
+          ctx,
+          px,
+          rowY,
+          pw,
+          28,
+          7,
+          gp.active ? "rgba(6, 78, 59, 0.94)" : "rgba(15, 23, 42, 0.92)",
+          gp.active ? "#4ade80" : gp.border,
+          1.8
+        );
+        drawCrispText(ctx, gp.label, px + pw / 2, rowY + 19, {
+          size: 11.5,
+          align: "center",
+          family: FONT_MONO,
+          color: gp.active ? "#86efac" : "#f8fafc",
+          outline: null
+        });
+        curRightX = px - 8;
+      });
+    }
+
+    // LIVE FREEZE / STUN / ROOT / DIZZY / POISON COUNTDOWN BANNER (TOP-CENTER SO PLAYER ALWAYS KNOWS DURATION!)
+    if ((p.resurrectTimer || 0) <= 0) {
+      let ccTicks = 0;
+      let ccMax = 120;
+      let ccTitle = "";
+      let ccCol = "#38bdf8";
+      if ((p.dizzyTimer || 0) > 0) {
+        ccTicks = p.dizzyTimer;
+        ccMax = 180;
+        ccTitle = t("statusDizzyTimer", { sec: (ccTicks / 60).toFixed(1) });
+        ccCol = "#f472b6";
+      } else if ((p.stunTimer || 0) > 0) {
+        ccTicks = p.stunTimer;
+        ccMax = 60;
+        ccTitle = t("statusStunTimer", { sec: (ccTicks / 60).toFixed(1) });
+        ccCol = "#fde047";
+      } else if ((p.rootTimer || 0) > 0) {
+        ccTicks = p.rootTimer;
+        ccMax = 70;
+        ccTitle = t("statusRootTimer", { sec: (ccTicks / 60).toFixed(1) });
+        ccCol = "#4ade80";
+      } else if ((p.slowTimer || 0) > 0 && (p.poisonTimer || 0) <= 0) {
+        ccTicks = p.slowTimer;
+        ccMax = 120;
+        ccTitle = t("statusFrozenTimer", { sec: (ccTicks / 60).toFixed(1) });
+        ccCol = "#38bdf8";
+      } else if ((p.poisonTimer || 0) > 0) {
+        ccTicks = p.poisonTimer;
+        ccMax = 390;
+        ccTitle = t("statusPoisonTimer", { sec: (ccTicks / 60).toFixed(1) });
+        ccCol = "#a3e635";
+      }
+
+      if (ccTicks > 0) {
+        const secStr = (ccTicks / 60).toFixed(1);
+        const boxW = 540;
+        const boxX = Math.round((VIEW_W - boxW) / 2);
+        const boxY = 98;
+        drawRoundedBox(ctx, boxX, boxY, boxW, 48, 10, "rgba(15, 23, 42, 0.94)", ccCol, 2.5);
+        drawCrispText(ctx, ccTitle, VIEW_W / 2, boxY + 19, {
+          size: 14.5,
+          align: "center",
+          family: FONT_MONO,
+          color: ccCol,
+          outline: null
+        });
+        drawCrispText(ctx, t("statusCleanseHint", { sec: secStr }), VIEW_W / 2, boxY + 34, {
+          size: 11,
+          align: "center",
+          color: "#e2e8f0",
+          outline: null
+        });
+        const barW = boxW - 36;
+        drawRect(ctx, boxX + 18, boxY + 40, barW, 5, "#090d16");
+        drawRect(ctx, boxX + 18, boxY + 40, Math.max(6, Math.round(barW * Math.min(1, ccTicks / ccMax))), 5, ccCol);
+      }
+    }
 
     // LIVE TIME-OF-DAY (DAY / EVENING / NIGHT) & CITY WEATHER BADGE!
     const tdInfo = getTimeOfDayInfo ? getTimeOfDayInfo(game.worldMinutes) : { clockStr: "10:30", phase: "day" };
@@ -5623,6 +6665,22 @@
       });
     }
 
+    // Render Parked PubliBike / Swiss E-Scooter on Street (when Player Hopped Off via [G] / [V])!
+    if (
+      !game.player.microRide &&
+      game.player.parkedMicro &&
+      game.player.parkedMicro.zoneId === game.zoneIndex &&
+      (game.player.parkedMicro.hp || 0) > 0 &&
+      drawParkedMicromobility
+    ) {
+      const pm = game.player.parkedMicro;
+      const nearPm = Math.abs(game.player.x - pm.x) <= 130;
+      renderables.push({
+        z: pm.z - 0.4,
+        draw: () => drawParkedMicromobility(ctx, pm, pm.x - game.camX, pm.z, nearPm, time)
+      });
+    }
+
     renderables.push({
       z: game.player.z,
       draw: () => {
@@ -5630,6 +6688,9 @@
           drawResurrectionCeremony(ctx, game.player, game.camX, time);
         }
         drawFighter(ctx, game.player, game.camX, time, game.player.level);
+        if (drawPlayerStatusTimerBadge) {
+          drawPlayerStatusTimerBadge(ctx, game.player, game.camX, time);
+        }
       }
     });
 
@@ -5732,7 +6793,14 @@
       ["HERO", `${p.heroNameObj ? locText(p.heroNameObj) : p.name}`],
       ["CHAPTER", t("dossierChapter", { c: Math.min(7, game.story.chapter) })],
       ["LEVEL", `LV.${p.level} (${p.xp}/${p.xpNext} XP)`],
-      [t("hudHp"), p.inRobot ? `${p.hp}/${p.maxHp} (🤖 ${p.robotHp}/${p.robotMaxHp})` : `${p.hp} / ${p.maxHp}`],
+      [
+        t("hudHp"),
+        p.inRobot
+          ? `${p.hp}/${p.maxHp} (🤖 ${p.robotHp}/${p.robotMaxHp})`
+          : p.microRide && (p.microHp || 0) > 0
+          ? `${p.hp}/${p.maxHp} (${p.microRide === "publibike" ? "🚲" : "🛴"} ${p.microHp}/${p.microMaxHp})`
+          : `${p.hp} / ${p.maxHp}`
+      ],
       [t("hudMp"), `${p.mp} / ${p.maxMp}`],
       [t("hudWallet"), `CHF ${p.chf}.00`],
       ["SWISSPASS", p.hasGA ? "GA ✓" : p.hasHalbtax ? "HALBTAX ✓" : "-"],
@@ -5747,6 +6815,14 @@
     });
 
     drawCrispText(ctx, skillStr, VIEW_W / 2, 526, { size: 14.5, align: "center", color: "#fde047" });
+
+    drawRoundedBox(ctx, 96, 548, VIEW_W - 192, 42, 8, "#162033", "#38bdf8", 1.6);
+    drawCrispText(ctx, t("statsShortcutsGuide"), VIEW_W / 2, 574, {
+      size: 13.5,
+      align: "center",
+      color: "#7dd3fc",
+      outline: null
+    });
 
     window.ZCR.MISSIONS.forEach((m, i) => {
       const done = game.story.chapter > i + 1;

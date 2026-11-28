@@ -101,46 +101,46 @@
     {
       chapter: 2,
       codeName: {
-        en: "OPERATION SCHWIIZERDÜTSCH & JUNGFRAU",
-        zh: "瑞士德语特训与少女峰行动",
-        de: "OPERATION SCHWIIZERDÜTSCH & JUNGFRAU"
+        en: "OPERATION SCHWIIZERDÜTSCH, HEIDI & JUNGFRAU",
+        zh: "瑞士德语、海蒂阿尔卑斯牧场与少女峰行动",
+        de: "OPERATION SCHWIIZERDÜTSCH, HEIDI & JUNGFRAU"
       },
       title: {
-        en: "2. HALLENBAD OERLIKON (LEARN SWISS) -> INTERLAKEN!",
-        zh: "2. 奥尔利孔室内泳池（学瑞士德语）-> 因特拉肯！",
-        de: "2. HALLENBAD OERLIKON (SCHWIIZERDÜTSCH) -> INTERLAKEN!"
+        en: "2. HALLENBAD OERLIKON -> HEIDI IN MAIENFELD -> INTERLAKEN!",
+        zh: "2. 奥尔利孔泳池（学瑞士德语）-> 迈恩费尔德找海蒂 -> 因特拉肯！",
+        de: "2. HALLENBAD OERLIKON -> HEIDI IN MAIENFELD -> INTERLAKEN!"
       },
       giver: {
-        en: "AMBASSADOR KELLER",
-        zh: "凯勒大使",
-        de: "BOTSCHAFTER KELLER"
+        en: "AMBASSADOR KELLER & HEIDI (MAIENFELD)",
+        zh: "凯勒大使 & 阿尔卑斯少女海蒂",
+        de: "BOTSCHAFTER KELLER & HEIDI (MAIENFELD)"
       },
       ambassadorStatus: {
-        en: "ACTIVE AT ZÜRICH HB",
-        zh: "坐镇苏黎世中央车站",
-        de: "AKTIV AM ZÜRICH HB"
+        en: "ACTIVE AT ZÜRICH HB & HEIDIDORF",
+        zh: "坐镇苏黎世 HB · 联动海蒂牧场",
+        de: "AKTIV AM ZÜRICH HB & HEIDIDORF"
       },
       lines: {
         en: [
-          "To meet our Bernese Oberland informant in INTERLAKEN, you must pass as a true Swiss!",
+          "To unlock our Alpine informant network across Graubünden & Interlaken:",
           "1) Enter a Station / Helipad [E] -> HALLENBAD OERLIKON & take Bademeister",
           "   Beat's ★ LEARN SWISS ('Schwiizerdütsch') & 50m Olympic Swim Course!",
-          "2) Swim laps if you like, then board SBB IC61 at an SBB Hub [E] (via Bern & Spiez)",
-          "   to INTERLAKEN OST and give Heiri the Swiss password inside CHALET JUNGFRAU!"
+          "2) Ride SBB IC3 [E] (via Chur / Maienfeld) to HEIDIDORF MAIENFELD & meet",
+          "   ★ HEIDI [E] at Alm-Öhi's Alpine Hut (+CHF 480 + Edelweiss Pass Map) -> INTERLAKEN!"
         ],
         zh: [
-          "要与伯尔尼高地线人在【因特拉肯】接头，你必须先学会纯正瑞士德语！",
+          "要打通格劳宾登与伯尔尼高地的阿尔卑斯情报网：",
           "1) 走到车站或 🚁 Rega 停机坪按 [E] 前往【奥尔利孔泳池 HALLENBAD OERLIKON】，",
-          "   进馆学习救生员 Beat 的 ★ 瑞士德语与50米奥运泳池课程（直接提升英雄等级）！",
-          "2) 随后在火车站按 [E] 乘 SBB IC61 城际列车前往【因特拉肯东站】，",
-          "   进入少女峰木屋 (CHALET JUNGFRAU) 对出瑞士德语暗号！"
+          "   进馆学习救生员 Beat 的 ★ 瑞士德语与50米奥运泳池课程！",
+          "2) 在火车站按 [E] 乘 SBB IC3 前往【海蒂村 HEIDIDORF MAIENFELD】与少女 ★ 海蒂 (HEIDI)",
+          "   对话 [E] 或进爷爷木屋获取雪绒花密图 (+CHF 480)，再赴【因特拉肯】少女峰木屋！"
         ],
         de: [
-          "Für unseren Informanten in INTERLAKEN musst du wie ein echter Schweizer klingen!",
-          "1) Station / 🚁 Rega-Helipad betreten [E] -> HALLENBAD OERLIKON & absolviere",
+          "Für unser Alpen-Netzwerk in Graubünden & im Berner Oberland:",
+          "1) Station / 🚁 Rega betreten [E] -> HALLENBAD OERLIKON & absolviere",
           "   bei Bademeister Beat den ★ SCHWIIZERDÜTSCH & 50m-Schwimmkurs!",
-          "2) Fahre ab einem SBB-Bahnhof [E] mit dem SBB IC61 (über Bern, Thun & Spiez)",
-          "   nach INTERLAKEN OST und nenne Heiri im CHALET JUNGFRAU das Codewort!"
+          "2) Per SBB IC3 [E] ins HEIDIDORF MAIENFELD reisen & ★ HEIDI [E] bei",
+          "   Alpöhis Hütte treffen (+CHF 480 + Edelweiss-Karte) -> weiter nach INTERLAKEN!"
         ]
       },
       hudHint: (st) => {
@@ -159,17 +159,32 @@
                 }
           );
         }
+        if (!st.heidiDone) {
+          return L(
+            st.zoneIndex === 70
+              ? {
+                  en: "🌼 MISSION 2B: Speak to HEIDI [E] or enter ALM-ÖHI'S ALPINE HUT [E] for the Edelweiss Map!",
+                  zh: "🌼 任务 2B：在海蒂村走到【海蒂 HEIDI】身旁按 [E] 或进爷爷木屋领取雪绒花密图！",
+                  de: "🌼 MISSION 2B: Sprich mit HEIDI [E] oder betritt ALPÖHIS HÜTTE [E] im Heididorf!"
+                }
+              : {
+                  en: "🌼 MISSION 2B: Enter SBB Hub [E] (FORESTS / AIR BASE / HEIDI tab) -> HEIDIDORF MAIENFELD to meet HEIDI!",
+                  zh: "🌼 任务 2B：进入 SBB 火车站 [E]（森林/空军基地/海蒂分页）前往【海蒂村 MAIENFELD】寻找海蒂！",
+                  de: "🌼 MISSION 2B: SBB-Bahnhof [E] -> HEIDIDORF MAIENFELD reisen & HEIDI treffen!"
+                }
+          );
+        }
         return L(
           st.zoneIndex === 34
             ? {
-                en: "MISSION 2B: Enter CHALET JUNGFRAU [E] in Interlaken & give your Swiss password!",
-                zh: "任务 2B：按 [E] 进入因特拉肯少女峰木屋，用瑞士德语暗号接头！",
-                de: "MISSION 2B: Im CHALET JUNGFRAU [E] in Interlaken das Codewort nennen!"
+                en: "MISSION 2C: Enter CHALET JUNGFRAU [E] in Interlaken & give your Swiss password!",
+                zh: "任务 2C：按 [E] 进入因特拉肯少女峰木屋，用瑞士德语暗号接头！",
+                de: "MISSION 2C: Im CHALET JUNGFRAU [E] in Interlaken das Codewort nennen!"
               }
             : {
-                en: "MISSION 2B: Enter an SBB Hub Station [E] & ride SBB IC61 to INTERLAKEN OST!",
-                zh: "任务 2B：进入 SBB 火车站 [E]，乘 SBB IC61 前往【因特拉肯东站 INTERLAKEN OST】！",
-                de: "MISSION 2B: SBB-Bahnhof betreten [E] & mit SBB IC61 nach INTERLAKEN OST fahren!"
+                en: "MISSION 2C: Enter an SBB Hub Station [E] & ride SBB IC61 to INTERLAKEN OST!",
+                zh: "任务 2C：进入 SBB 火车站 [E]，乘 SBB IC61 前往【因特拉肯东站 INTERLAKEN OST】！",
+                de: "MISSION 2C: SBB-Bahnhof betreten [E] & mit SBB IC61 nach INTERLAKEN OST fahren!"
               }
         );
       }
@@ -587,6 +602,7 @@
     return {
       chapter: 1, // 1..7, 8 = victory!
       foxStep: 0, // 0..3
+      heidiDone: false,
       munichDone: false,
       parisDone: false,
       canadaDone: false,
@@ -603,6 +619,25 @@
   }
 
   function getZoneStoryNPC(zoneIndex, story) {
+    if (zoneIndex === 70) {
+      return {
+        id: "heidi_alp",
+        name: L({ en: "HEIDI & GOAT SCHWÄNLI", zh: "海蒂与小羊雪球", de: "HEIDI & GEISS SCHWÄNLI" }),
+        role: L(
+          story && story.heidiDone
+            ? { en: "✓ EDELWEISS ALLY [E]", zh: "✓ 雪绒花盟友 [E]", de: "✓ EDELWEISS-FREUNDIN [E]" }
+            : { en: "★ ALPINE MISSION [E]", zh: "★ 海蒂任务与祝福 [E]", de: "★ HEIDI-MISSION [E]" }
+        ),
+        x: 790,
+        z: 548,
+        shirt: "#dc2626",
+        pants: "#7c2d12",
+        hair: "#451a03",
+        skin: "#f6ccb0",
+        style: "heidi"
+      };
+    }
+
     if (zoneIndex === 1 && story.chapter <= 4) {
       return {
         id: "ambassador_hb",
@@ -693,12 +728,17 @@
       window.ZCR && window.ZCR.game && window.ZCR.game.completedCantons
         ? window.ZCR.game.completedCantons.size
         : 0;
+    const heidiTag = L(
+      story.heidiDone
+        ? { en: "HEIDI: MET ✓", zh: "海蒂: 已会面 ✓", de: "HEIDI: GETROFFEN ✓" }
+        : { en: "HEIDI: MAIENFELD", zh: "海蒂: 迈恩费尔德", de: "HEIDI: MAIENFELD" }
+    );
     drawCrispText(
       ctx,
-      `LV.${player.level}  •  🇨🇭 CANTONS: ${cantonsCount}/26 [C]  •  ${swissTag}  •  CHF ${player.chf}  •  APAC: ${story.apacCleared.size}/2`,
+      `LV.${player.level}  •  🇨🇭 CANTONS: ${cantonsCount}/26 [C]  •  🌼 ${heidiTag}  •  ${swissTag}  •  CHF ${player.chf}`,
       W / 2,
       524,
-      { size: 15, align: "center", color: "#4ade80", family: FONT_MONO }
+      { size: 14.5, align: "center", color: "#4ade80", family: FONT_MONO }
     );
 
     drawRoundedBox(ctx, 370, 566, 540, 54, 12, "#16a34a", "#ffffff", 2.5);

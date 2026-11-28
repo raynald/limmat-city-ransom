@@ -282,6 +282,215 @@
     ctx.restore();
   }
 
+  // 3b. SWISS PUBLIBIKE E-BIKE & ELECTRIC E-SCOOTER (SHORT-DISTANCE MICROMOBILITY WITH LIVE HERO RIDER)!
+  function drawCutsceneMicromobilityRider(ctx, seatX, seatY, groundY, gripX, gripY, pedalPhase, time) {
+    const livePlayer = window.ZCR && window.ZCR.game && window.ZCR.game.player;
+    const armColor = (livePlayer && (livePlayer.shirt || livePlayer.accent)) || "#dc2626";
+    const handColor = (livePlayer && livePlayer.skin) || "#fed7aa";
+    const scarfWave = Math.sin(time * 0.022) * 5;
+
+    if (livePlayer && typeof window.ZCR.drawFighter === "function") {
+      // Render the player's actual chosen Mythic Hero seated on the saddle / standing on the scooter deck!
+      const riderClone = Object.assign({}, livePlayer, {
+        isPlayer: true,
+        x: seatX,
+        z: groundY,
+        y: groundY - seatY,
+        supportY: 0,
+        facing: 1,
+        state: pedalPhase !== null ? "walk" : "idle",
+        inWater: false,
+        isHydroflying: false,
+        isParagliding: false,
+        onSkis: false,
+        inRobot: false,
+        inFighterJet: false,
+        microRide: null,
+        isIllusion: false,
+        windWalkTimer: 0,
+        evasionBuffTimer: 0,
+        invulnShieldTimer: 0,
+        ultTimer: 0,
+        demonTimer: 0,
+        dizzyTimer: 0,
+        stunTimer: 0,
+        poisonTimer: 0,
+        slowTimer: 0,
+        rootTimer: 0,
+        scale: 1.15
+      });
+      window.ZCR.drawFighter(ctx, riderClone, 0, time, riderClone.level || 1);
+    } else {
+      // Fallback stylized Swiss cyclist if rendered outside an active session
+      rbox(ctx, seatX - 9, seatY - 30, 14, 24, 5, "#1e293b", "#090d16", 2);
+      rbox(ctx, seatX - 11, seatY - 62, 22, 34, 6, "#dc2626", "#090d16", 2);
+      rbox(ctx, seatX - 8, seatY - 86, 20, 22, 6, "#fed7aa", "#090d16", 2);
+      rbox(ctx, seatX - 10, seatY - 92, 24, 10, 5, "#005bbb", "#fde047", 1.8);
+    }
+
+    // Fluttering Swiss Veloweg Rider Scarf in the slipstream!
+    ctx.strokeStyle = "#dc2626";
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(seatX - 6, seatY - 58);
+    ctx.quadraticCurveTo(seatX - 24, seatY - 60 + scarfWave, seatX - 40, seatY - 53 - scarfWave * 0.7);
+    ctx.stroke();
+
+    // Extended Rider Arm & Hand Reaching Forward to Grip the Handlebars!
+    const shoulderX = seatX + 8;
+    const shoulderY = seatY - 54;
+    ctx.strokeStyle = "#090d16";
+    ctx.lineWidth = 9.5;
+    ctx.beginPath();
+    ctx.moveTo(shoulderX, shoulderY);
+    ctx.lineTo(gripX - 2, gripY + 2);
+    ctx.stroke();
+    ctx.strokeStyle = armColor;
+    ctx.lineWidth = 6.5;
+    ctx.beginPath();
+    ctx.moveTo(shoulderX, shoulderY);
+    ctx.lineTo(gripX - 2, gripY + 2);
+    ctx.stroke();
+    rbox(ctx, gripX - 6, gripY - 3, 10, 9, 4, handColor, "#090d16", 1.8);
+  }
+
+  function drawPubliBikeVehicle(ctx, x, y, time = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+    const spin = time * 0.025;
+
+    // Ground shadow along the Swiss Veloweg
+    ctx.fillStyle = "rgba(9, 13, 22, 0.32)";
+    ctx.beginPath();
+    ctx.ellipse(84, 90, 68, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Back Pedal Crank (behind frame & rider)
+    const backPedX = 76 - Math.cos(spin) * 12;
+    const backPedY = 68 - Math.sin(spin) * 12;
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(76, 68);
+    ctx.lineTo(backPedX, backPedY);
+    ctx.stroke();
+    rbox(ctx, backPedX - 6, backPedY - 2.5, 12, 5, 2, "#0f172a");
+
+    // Front & Rear Spoked Bicycle Wheels + Yellow PubliBike Mudguards
+    for (const wx of [34, 134]) {
+      ctx.beginPath();
+      ctx.arc(wx, 68, 25, Math.PI * 1.08, Math.PI * 1.92);
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(wx, 68, 21, 0, Math.PI * 2);
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 5.5;
+      ctx.stroke();
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.8;
+      for (let s = 0; s < 4; s++) {
+        const a = spin + (s * Math.PI) / 4;
+        ctx.beginPath();
+        ctx.moveTo(wx - Math.cos(a) * 18, 68 - Math.sin(a) * 18);
+        ctx.lineTo(wx + Math.cos(a) * 18, 68 + Math.sin(a) * 18);
+        ctx.stroke();
+      }
+    }
+
+    // Iconic Cobalt-Blue PubliBike Step-Through Frame + Integrated E-Bike Battery + Saddle!
+    ctx.strokeStyle = "#005bbb";
+    ctx.lineWidth = 7;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(34, 68);
+    ctx.lineTo(76, 68);
+    ctx.lineTo(62, 30);
+    ctx.moveTo(76, 68);
+    ctx.lineTo(118, 36);
+    ctx.lineTo(134, 68);
+    ctx.stroke();
+    rbox(ctx, 76, 40, 32, 12, 4, "#fde047", "#090d16", 1.8); // Yellow E-Battery
+    rbox(ctx, 48, 24, 26, 8, 4, "#1e293b", "#090d16", 1.5); // Saddle
+
+    // PLAYER CHARACTER SEATED ON THE PUBLIBIKE SADDLE & PEDALING!
+    drawCutsceneMicromobilityRider(ctx, 62, 53, 90, 112, 15, spin, time);
+
+    // Foreground Pedaling Crank, Chainring & Rider Boot on Front Pedal!
+    const frontPedX = 76 + Math.cos(spin) * 12;
+    const frontPedY = 68 + Math.sin(spin) * 12;
+    ctx.beginPath();
+    ctx.arc(76, 68, 7, 0, Math.PI * 2);
+    ctx.fillStyle = "#94a3b8";
+    ctx.fill();
+    ctx.strokeStyle = "#090d16";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 3.8;
+    ctx.beginPath();
+    ctx.moveTo(76, 68);
+    ctx.lineTo(frontPedX, frontPedY);
+    ctx.stroke();
+    rbox(ctx, frontPedX - 7, frontPedY - 4, 14, 7, 2.5, "#1e293b", "#fde047", 1.4);
+
+    // Foreground Handlebar Stem, Grip & Front PubliBike Basket!
+    ctx.strokeStyle = "#005bbb";
+    ctx.lineWidth = 6.5;
+    ctx.beginPath();
+    ctx.moveTo(118, 36);
+    ctx.lineTo(114, 16);
+    ctx.stroke();
+    rbox(ctx, 104, 12, 16, 6, 3, "#0f172a", "#fde047", 1.4); // Handlebar Grip
+    rbox(ctx, 122, 20, 22, 18, 4, "#005bbb", "#fde047", 2); // Front PubliBike Basket!
+    text(ctx, "PubliBike", 86, 102, { size: 13, align: "center", color: "#fde047" });
+    ctx.restore();
+  }
+
+  function drawEScooterVehicle(ctx, x, y, time = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Ground shadow under Swiss E-Scooter
+    ctx.fillStyle = "rgba(9, 13, 22, 0.32)";
+    ctx.beginPath();
+    ctx.ellipse(81, 88, 56, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Compact Electric Scooter Wheels
+    for (const wx of [36, 126]) {
+      ctx.beginPath();
+      ctx.arc(wx, 74, 13, 0, Math.PI * 2);
+      ctx.fillStyle = "#090d16";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#2dd4bf";
+      ctx.stroke();
+    }
+    // Low Battery Deck
+    rbox(ctx, 32, 66, 96, 10, 5, "#0d9488", "#090d16", 2.5);
+    rect(ctx, 46, 63, 64, 3, "#fb7185");
+
+    // PLAYER CHARACTER STANDING ON THE SWISS E-SCOOTER DECK & STEERING!
+    drawCutsceneMicromobilityRider(ctx, 68, 66, 88, 105, 12, null, time);
+
+    // Foreground Angled T-Bar Steering Column + Handlebar Grip + Bright LED Headlight!
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(122, 68);
+    ctx.lineTo(108, 12);
+    ctx.stroke();
+    rbox(ctx, 96, 8, 22, 7, 3, "#fb7185", "#090d16", 1.8);
+    rbox(ctx, 114, 20, 10, 8, 3, "#fef08a"); // Bright LED Headlight!
+    text(ctx, "SWISS E-SCOOTER", 82, 102, { size: 12.5, align: "center", color: "#5eead4" });
+    ctx.restore();
+  }
+
   // 4. REAL-WORLD COMMERCIAL AIRLINERS (SWISS, UNITED, KOREAN AIR, CHINA EASTERN, SINGAPORE, ANA, QANTAS, BA, LUFTHANSA, AIR FRANCE, AIR CANADA)!
   function drawSwissAirplane(ctx, x, y, airline = "swiss") {
     ctx.save();
@@ -1061,6 +1270,35 @@
 
       if (ride.mode === "mobility") drawMobilityCar(ctx, 520, 412);
       else drawSwissTaxi(ctx, 510, 412, destZone.city === "USA");
+    } else if (ride.mode === "publibike" || ride.mode === "escooter") {
+      // Swiss Yellow-Marked Veloweg (Short-Distance Cycle & E-Scooter Lane)!
+      const sky = ctx.createLinearGradient(0, 0, 0, 380);
+      sky.addColorStop(0, "#0284c7");
+      sky.addColorStop(1, "#bbf7d0");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, 380);
+
+      const signW = 390;
+      const signX = Math.round((W - signW) / 2 + signOffsetPx);
+      rect(ctx, signX + signW / 2 - 4, 220, 8, 165, "#64748b");
+      rbox(ctx, signX, 168, signW, 60, 8, "#dc2626", "#ffffff", 3);
+      text(ctx, `🚲 ${currentStopName}`, signX + signW / 2, 206, {
+        size: 21,
+        align: "center",
+        color: "#ffffff",
+        outline: null
+      });
+
+      rect(ctx, 0, 380, W, 44, "#16a34a");
+      rect(ctx, 0, 424, W, 296, "#334155");
+      // Iconic Yellow Dashed Swiss Veloweg Bike Lane!
+      rect(ctx, 0, 442, W, 56, "rgba(234, 179, 8, 0.22)");
+      for (let dx = -((animClock * 0.34) % 110); dx < W + 110; dx += 110) {
+        rect(ctx, dx, 442, 56, 5, "#facc15");
+        rect(ctx, dx, 496, 56, 5, "#facc15");
+      }
+      if (ride.mode === "publibike") drawPubliBikeVehicle(ctx, 555, 398, animClock);
+      else drawEScooterVehicle(ctx, 560, 398, animClock);
     } else if (ride.mode === "gondola") {
       const sky = ctx.createLinearGradient(0, 0, 0, H);
       sky.addColorStop(0, "#0f172a");
@@ -1228,6 +1466,8 @@
     drawVBZBusVehicle,
     drawMobilityCar,
     drawSwissTaxi,
+    drawPubliBikeVehicle,
+    drawEScooterVehicle,
     drawSwissAirplane,
     drawSBBTrainVehicle,
     drawLakeShipVehicle,

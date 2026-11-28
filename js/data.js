@@ -27,7 +27,12 @@
     robodog: "BZZZT! SERVO FAULT!!",
     boar: "SQUEEEAL!!",
     swan: "HONK!! FLAP!!",
-    shark: "CHOMP... SPLASH!!"
+    shark: "CHOMP... SPLASH!!",
+    lynx: "HISSSS!! MROOOWR!!",
+    tatzelwurm: "SKREEE-HISSS!!",
+    berggeist: "WOOOOO... VANISHING INTO MIST...",
+    enemy_jet: "MAYDAY! EJECTING!!",
+    sky_gunship: "ROTOR HIT! GOING DOWN!!"
   };
 
   const TAUNT_QUOTES = [
@@ -133,6 +138,13 @@
       filterFn: (z) => [59, 60, 61, 62, 63, 65].includes(z.id)
     },
     {
+      id: "CH_LEGENDS",
+      label: "FORESTS / AIR BASE / HEIDI",
+      tramColor: "#047857",
+      tramAgency: "SBB / LUFTWAFFE / POSTAUTO",
+      filterFn: (z) => [66, 67, 68, 69, 70].includes(z.id)
+    },
+    {
       id: "EUROPE",
       label: "MUNICH / PARIS / UK",
       tramColor: "#7e22ce",
@@ -170,6 +182,8 @@
     ship: { id: "ship", name: "ZSG LAKE SHIP", short: "SHIP", badgeColor: "#0d9488", baseFare: 9 },
     gondola: { id: "gondola", name: "ALPINE BERGBAHN GONDOLA", short: "GONDOLA", badgeColor: "#b91c1c", baseFare: 36, isMountain: true },
     rega: { id: "rega", name: "REGA SWISS AIR-RESCUE (1414)", short: "🚁 REGA", badgeColor: "#dc2626", baseFare: 165, isAir: true },
+    publibike: { id: "publibike", name: "PUBLIBIKE SWISS E-BIKE (SHORT HOP)", short: "🚲 PUBLIBIKE", badgeColor: "#005bbb", baseFare: 4, isMicromobility: true },
+    escooter: { id: "escooter", name: "SWISS E-SCOOTER / E-TROTTI (SHORT HOP)", short: "🛴 E-SCOOTER", badgeColor: "#0d9488", baseFare: 3, isMicromobility: true },
     mobility: { id: "mobility", name: "MOBILITY CARSHARING", short: "MOBILITY", badgeColor: "#e11d48", baseFare: 10, isRoad: true },
     taxi: { id: "taxi", name: "METERED TAXI CAB", short: "TAXI", badgeColor: "#ca8a04", baseFare: 15, isRoad: true },
     flight: { id: "flight", name: "SWISS / INT'L JET FLIGHT", short: "PLANE", badgeColor: "#b91c1c", baseFare: 240, isAir: true },
@@ -258,14 +272,15 @@
         { id: "swisslos_lotto", name: "🎰 SWISSLOS 'SWISS LOTTO 6/42' (WIN UP TO CHF 3,500!)", price: 25, swisslosType: "lotto", desc: "[REPEATABLE] Official Swiss Lotto draw! Win CHF 60, 220, 850, or CHF 3,500 JACKPOT!" },
         { id: "swisslos_euro", name: "💎 SWISSLOS 'EUROMILLIONS' SUPER-DRAW (WIN UP TO CHF 100,000!!)", price: 100, swisslosType: "euromillions", desc: "[HIGH-ROLLER] Win CHF 1,200, CHF 5,000, CHF 15,000, or CHF 100,000 ROBOT JACKPOT!" },
         { id: "halbtax", name: "SWISSPASS HALBTAX (-50% SBB/TGV/GONDOLA)", price: 95, grantPass: "halbtax", desc: "50% off SBB, SZU Uetlibergbahn, Trams, Gondolas & discounted TGV to Paris!", stats: { will: 2 } },
-        { id: "ga_card", name: "SWISSPASS GA TRAVELCARD (FREE SWISS TRANSIT)", price: 350, grantPass: "ga", desc: "CHF 0 FREE SBB, SZU S10, Trams, Buses & Ships nationwide!", stats: { will: 4, agility: 2 } },
-        { id: "ovomaltine", name: "💙 OVOMALTINE & MANA POTION (+50 HP / +60 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY] Press [U] anytime to restore +50 HP & +60 MP!", stats: { hp: 50, mp: 60, defense: 1 } }
+        { id: "ga_card", name: "SWISSPASS GA TRAVELCARD (FREE SWISS TRANSIT)", price: 350, grantPass: "ga", desc: "CHF 0 FREE SBB, SZU S10, PubliBike, Trams, Buses & Ships nationwide!", stats: { will: 4, agility: 2 } },
+        { id: "hb_birchermuesli", name: "🥣 ZÜRCHER BIRCHERMÜESLI & BUTTERBREZEL (+65 HP / +75 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY SWISS DISH] Invented in Zürich! Press [U] for +65 HP & +75 MP!", stats: { hp: 65, mp: 75, vitality: 2, defense: 1 } },
+        { id: "ovomaltine", name: "🍫 HOT SWISS OVOMALTINE & NUSSGIPFEL (+55 HP / +65 MP)", price: 8, desc: "Classic Swiss malt cocoa & hazelnut croissant (+55 HP & +65 MP)!", stats: { hp: 55, mp: 65, defense: 1 } }
       ]
     },
 
     sprungli: {
       id: "sprungli",
-      name: "CONFISERIE SPRÜNGLI",
+      name: "CONFISERIE SPRÜNGLI & ZÜRCHER STUBE",
       theme: "pastry",
       wallColor: "#4f2d27",
       floorColor: "#d6bfa1",
@@ -274,14 +289,14 @@
       keeperHair: "#d8b26e",
       keeperApron: "#fffbeb",
       keeperShirt: "#69352c",
-      greeting: "Grüezi wohl! Fresh Luxemburgerli, Hot Chocolate (+MP) & Fondue!",
+      greeting: "Grüezi wohl! Enjoy Swiss Fondue Moitié-Moitié, Zürcher Birchermüesli & Luxemburgerli (HP & MP)!",
       buyQuote: "Wunderbar! En Guete!",
       poorQuote: "Need a few more CHF!",
-      dineIn: false,
+      dineIn: true,
       items: [
-        { id: "luxemburgerli", name: "💙 LUXEMBURGERLI & ESPRESSO (+35 HP / +50 MP)", price: 7, desc: "+35 HP, +50 MP, +2 AGILITY", stats: { hp: 35, mp: 50, agility: 2 } },
-        { id: "truffles", name: "💙 CHAMPAGNE MANA TRUFFLES (+55 HP / +65 MP)", price: 11, takeaway: true, desc: "[TAKEAWAY] Press [U] (+55 HP, +65 MP)", stats: { hp: 55, mp: 65, agility: 2 } },
-        { id: "fondue_chuchi", name: "❤️💙 MOITIÉ-MOITIÉ FONDUE (FULL HP & MP!)", price: 16, desc: "FULL HP & FULL MP, +8 MAX HP, +8 MAX MP", stats: { hp: 999, mp: 999, maxHp: 8, maxMp: 8, defense: 2 } }
+        { id: "fondue_chuchi", name: "🫕 SWISS FONDUE MOITIÉ-MOITIÉ (GRUYÈRE & VACHERIN • FULL HP & MP!)", price: 15, desc: "[SWISS CLASSIC] Melted Gruyère & Vacherin Fribourgeois! FULL HP & FULL MP, +8 MAX HP/MP!", stats: { hp: 999, mp: 999, maxHp: 8, maxMp: 8, defense: 2 } },
+        { id: "luxemburgerli", name: "🥣 ZÜRCHER BIRCHERMÜESLI & LUXEMBURGERLI (+65 HP / +75 MP)", price: 8, desc: "+65 HP, +75 MP, +2 AGILITY", stats: { hp: 65, mp: 75, agility: 2 } },
+        { id: "truffles", name: "🍫 SPRÜNGLI CHOGGI & CHAMPAGNE TRUFFLES (TAKEAWAY +65 HP / +80 MP)", price: 11, takeaway: true, desc: "[TAKEAWAY] Press [U] anytime (+65 HP & +80 MP)", stats: { hp: 65, mp: 80, agility: 2 } }
       ]
     },
 
@@ -325,15 +340,16 @@
       poorQuote: "Need a few more CHF!",
       dineIn: false,
       items: [
-        { id: "bratwurst", name: "ST. GALLER BRATWURST & BÜRLI", price: 9, desc: "+45 STAMINA, +3 PUNCH, +2 STR", stats: { hp: 45, punch: 3, strength: 2 } },
-        { id: "rivella", name: "💙 ICE-COLD RIVELLA ROT (+42 HP / +60 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] Swiss soda (+42 HP & +60 MP) [U]", stats: { hp: 42, mp: 60, agility: 2 } },
+        { id: "bratwurst", name: "🌭 ST. GALLER OLMA-BRATWURST MIT BÜRLI & SENF (+75 HP / +65 MP)", price: 9, desc: "[SWISS CLASSIC] Grilled veal sausage with crusty Bürli roll (+75 HP, +65 MP, +3 PUNCH)!", stats: { hp: 75, mp: 65, punch: 3, strength: 2 } },
+        { id: "sternen_raclette", name: "🧀 WALLISER RACLETTE MIT GSCHWELLTI & GURKLI (FULL HP & MP!)", price: 14, desc: "[SWISS CLASSIC] Melted Alpine Raclette cheese, potatoes & pickles (FULL HP & MP)!", stats: { hp: 999, mp: 999, maxHp: 6, maxMp: 6, defense: 2 } },
+        { id: "rivella", name: "🥤 ICE-COLD RIVELLA ROT & NUSSGIPFEL (TAKEAWAY +55 HP / +70 MP)", price: 7, takeaway: true, desc: "[TAKEAWAY] Iconic Swiss milk-serum soda & pastry (+55 HP & +70 MP) [U]", stats: { hp: 55, mp: 70, agility: 2 } },
         { id: "stadel_subito", name: "🍀 SWISSLOS 'SUBITO!' SCRATCH CARD", price: 10, swisslosType: "subito", desc: "[REPEATABLE] Instant scratch card at Bellevue Kiosk — win up to CHF 600!" }
       ]
     },
 
     zoo_masoala: {
       id: "zoo_masoala",
-      name: "ZOO ZÜRICH — MASOALA LODGE & GIFT SHOP",
+      name: "ZOO ZÜRICH — ALPENBLICK & MASOALA LODGE",
       theme: "pastry",
       wallColor: "#14532d",
       floorColor: "#785338",
@@ -342,13 +358,13 @@
       keeperHair: "#78350f",
       keeperApron: "#16a34a",
       keeperShirt: "#fef08a",
-      greeting: "Willkommen im Zoo Zürich! Did you spot the Foxtrail Periscope near the King Penguins?",
-      buyQuote: "Wild jungle stamina! Ready for Uetliberg!",
+      greeting: "Willkommen im Zoo Zürich! Feast on crispy Berner Rösti for full HP & MP, and check the Foxtrail Periscope!",
+      buyQuote: "En Guete! Ready for Uetliberg!",
       poorQuote: "Need a few more CHF!",
       dineIn: true,
       items: [
-        { id: "masoala_bowl", name: "MASOALA TROPICAL FEAST", price: 12, desc: "FULL STAMINA, +4 AGILITY, +3 WILL", stats: { hp: 999, agility: 4, will: 3 } },
-        { id: "penguin_pop", name: "PENGUIN GELATO ROCKET", price: 6, takeaway: true, desc: "[TAKEAWAY] Pocket treat (+48 STAMINA)", stats: { hp: 48, agility: 2 } }
+        { id: "masoala_bowl", name: "🥔 BERNER RÖSTI MIT SPIEGELEI & ALPKÄSE (FULL HP & MP!)", price: 13, desc: "[SWISS CLASSIC] Golden pan-fried Rösti with Alpine cheese & egg (FULL HP & MP)!", stats: { hp: 999, mp: 999, agility: 4, will: 3 } },
+        { id: "penguin_pop", name: "🍦 SWISS RAHMGLACE & APFELSCHORLE (TAKEAWAY +60 HP / +65 MP)", price: 7, takeaway: true, desc: "[TAKEAWAY] Swiss cream gelato & apple spritzer (+60 HP & +65 MP) [U]", stats: { hp: 60, mp: 65, agility: 2 } }
       ]
     },
 
@@ -363,19 +379,19 @@
       keeperHair: "#d97706",
       keeperApron: "#ffffff",
       keeperShirt: "#991b1b",
-      greeting: "871m above Zürich! Enjoy panoramic Zürcher Geschnetzeltes & inspect the Foxtrail Telescope outside!",
+      greeting: "871m above Zürich! Enjoy panoramic Zürcher Geschnetzeltes & Rösti (Full HP & MP)!",
       buyQuote: "Best view in Canton Zürich! En Guete!",
       poorQuote: "Need a few more CHF!",
       dineIn: true,
       items: [
-        { id: "uto_rosti", name: "UTO KULM GESCHNETZELTES & RÖSTI", price: 15, desc: "FULL HEAL, +10 MAX HP, +4 STRENGTH", stats: { hp: 999, maxHp: 10, strength: 4 } },
-        { id: "punsch", name: "💙 PANORAMA APPLE MANA PUNSCH (+45 HP / +75 MP)", price: 7, desc: "+45 HP, +75 MP, +6 MAX MP", stats: { hp: 45, mp: 75, maxMp: 6 } }
+        { id: "uto_rosti", name: "🍖 ZÜRCHER GESCHNETZELTES MIT GOLD-RÖSTI (FULL HP & MP!)", price: 15, desc: "[ZÜRICH SIGNATURE DISH] Creamy mushroom veal & crispy Rösti! FULL HP & MP, +10 MAX HP!", stats: { hp: 999, mp: 999, maxHp: 10, maxMp: 8, strength: 4 } },
+        { id: "punsch", name: "🍎 HOT UETLIBERG APFEL-PUNSCH & BIBERLI (TAKEAWAY +60 HP / +85 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY] Spiced Swiss apple punch & ginger-almond Biberli [U]!", stats: { hp: 60, mp: 85, maxMp: 6 } }
       ]
     },
 
     oerlikon_kitchen: {
       id: "oerlikon_kitchen",
-      name: "OERLIKON MFO STREET KITCHEN & DOJO",
+      name: "OERLIKON MFO SWISS STUBE & BOXING DOJO",
       theme: "grill",
       wallColor: "#1e293b",
       floorColor: "#64748b",
@@ -384,20 +400,21 @@
       keeperHair: "#0f172a",
       keeperApron: "#e11d48",
       keeperShirt: "#f8fafc",
-      greeting: "Welcome to Zürich Oerlikon! Hop on Tram 10 or S16 to the Airport, or train Hallenstadion Boxing!",
-      buyQuote: "Boom! Oerlikon knockout power!",
+      greeting: "Welcome to Zürich Oerlikon! Train Hallenstadion Boxing or refuel on Berner Platte & Chäschüechli!",
+      buyQuote: "Boom! Oerlikon knockout power & Swiss soul food!",
       poorQuote: "Need more CHF!",
-      dineIn: false,
+      dineIn: true,
       items: [
-        { id: "oerlikon_box", name: "HALLENSTADION BOXING (+1 SKILL LEVEL!)", price: 24, trainingId: "oerlikon_box", grantLevels: 1, desc: "+1 SKILL LEVEL! +5 PUNCH, +4 DEFENSE!", stats: { hp: 999, punch: 5, defense: 4 } },
-        { id: "momos", name: "TIBETAN STEAMED MOMOS", price: 9, desc: "+50 STAMINA, +3 STRENGTH", stats: { hp: 50, strength: 3 } },
+        { id: "oerlikon_box", name: "HALLENSTADION BOXING (+1 SKILL LEVEL!)", price: 24, trainingId: "oerlikon_box", grantLevels: 1, desc: "+1 SKILL LEVEL! +5 PUNCH, +4 DEFENSE!", stats: { hp: 999, mp: 999, punch: 5, defense: 4 } },
+        { id: "berner_platte_oerl", name: "🥘 TRADITIONAL BERNER PLATTE & RÖSTI (FULL HP & MP!)", price: 14, desc: "[SWISS CLASSIC] Smoked meats, sauerkraut & potatoes! FULL HP & FULL MP, +4 STR!", stats: { hp: 999, mp: 999, strength: 4 } },
+        { id: "momos", name: "🧀 SWISS CHÄSCHÜECHLI & SCHINKENGIPFELI (TAKEAWAY +70 HP / +75 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY SWISS DISH] Warm Swiss cheese tartlet & ham croissant [U]!", stats: { hp: 70, mp: 75, strength: 2 } },
         { id: "oerl_subito", name: "🍀 SWISSLOS 'SUBITO!' SCRATCH CARD", price: 10, swisslosType: "subito", desc: "[REPEATABLE] Oerlikon Bahnhof Kiosk scratch card — win up to CHF 600!" }
       ]
     },
 
     altstetten_arena: {
       id: "altstetten_arena",
-      name: "ALTSTETTEN LIONS HOCKEY PRO-SHOP & SNACK",
+      name: "ALTSTETTEN LIONS HOCKEY PRO-SHOP & BEIZ",
       theme: "kiosk",
       wallColor: "#172554",
       floorColor: "#475569",
@@ -406,13 +423,13 @@
       keeperHair: "#eab308",
       keeperApron: "#1d4ed8",
       keeperShirt: "#ffffff",
-      greeting: "Hopp ZSC in Zürich Altstetten! Body-check training before heading one stop to Prime Tower!",
-      buyQuote: "ZSC Lions power check!",
+      greeting: "Hopp ZSC in Zürich Altstetten! Feast on Ghackets mit Hörnli & Grilled Cervelat before Prime Tower!",
+      buyQuote: "ZSC Lions power check! En Guete!",
       poorQuote: "Need more CHF!",
-      dineIn: false,
+      dineIn: true,
       items: [
-        { id: "zsc_check", name: "PRO HOCKEY BODY-CHECK (+4 STR, +4 DEF)", price: 14, desc: "FULL STAMINA, +4 STRENGTH, +4 DEFENSE!", stats: { hp: 999, strength: 4, defense: 4 } },
-        { id: "arena_fries", name: "SWISS LIFE ARENA POMMES", price: 6, desc: "+40 STAMINA, +2 AGILITY", stats: { hp: 40, agility: 2 } },
+        { id: "zsc_check", name: "🍲 GHACKETS MIT HÖRNLI & APFELMUS (FULL HP & MP!)", price: 14, desc: "[SWISS CLASSIC] Swiss macaroni, savory minced beef, Alpine cheese & apple purée! FULL HP & MP!", stats: { hp: 999, mp: 999, strength: 4, defense: 4 } },
+        { id: "arena_fries", name: "🌭 GRILLED SWISS CERVELAT & BÜRLI (TAKEAWAY +65 HP / +75 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY] Switzerland's national sausage scored & grilled (+65 HP & +75 MP) [U]!", stats: { hp: 65, mp: 75, agility: 2 } },
         { id: "alt_lotto", name: "🎰 SWISSLOS 'SWISS LOTTO 6/42'", price: 25, swisslosType: "lotto", desc: "[REPEATABLE] Official Swiss Lotto draw — win up to CHF 3,500 JACKPOT!" }
       ]
     },
@@ -456,7 +473,8 @@
       items: [
         { id: "gear_hydro_zh", name: "🌊 SWISS TURBO HYDRO-FLYBOARD & WATER-JETPACK", price: 320, grantGear: "hydroflyGear", desc: "SOAR OVER RIVERS & LAKES ON DUAL WATER JETS! Fight Enemy Hydroflyers!", stats: { agility: 6, kick: 5, defense: 3 } },
         { id: "gear_swim_zh", name: "SWISS BADI SWIMSUIT & GOGGLES", price: 14, grantGear: "swimGear", desc: "UNLOCKS LAKE/RIVER SWIMMING & WATER COMBAT!", stats: { agility: 3, defense: 2 } },
-        { id: "thermal_soak", name: "LAKESIDE SAUNA & THERMAL SOAK", price: 12, desc: "FULL STAMINA, +10 MAX HP", stats: { hp: 999, maxHp: 10, will: 3 } }
+        { id: "thermal_soak", name: "🐟 ZÜRICHSEE EGLI-KNUSPERLI MIT TARTARSAUCE (FULL HP & MP!)", price: 14, desc: "[LAKE ZURICH CLASSIC] Crispy Lake Zurich perch fillets! FULL HP & FULL MP, +10 MAX HP/MP!", stats: { hp: 999, mp: 999, maxHp: 10, maxMp: 10, will: 3 } },
+        { id: "badi_cervelat", name: "🌭 SWISS BADI CERVELAT-SALAT & RIVELLA (TAKEAWAY +70 HP / +80 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY SWISS DISH] Tangy Cervelat & Gruyère salad [U] (+70 HP & +80 MP)!", stats: { hp: 70, mp: 80 } }
       ]
     },
 
@@ -471,13 +489,13 @@
       keeperHair: "#e2e8f0",
       keeperApron: "#0f172a",
       keeperShirt: "#ffffff",
-      greeting: "Bravo clearing all 35 floors of Prime Tower! Order our Sky Lunch to recover the Paris Cipher!",
+      greeting: "Bravo clearing all 35 floors of Prime Tower! Order our Zürcher Sky Lunch (Full HP & MP) for the Paris Cipher!",
       buyQuote: "Magnifique! Under your espresso cup: THE SECRET PARIS CIPHER!",
       poorQuote: "35th-floor dining costs CHF 12!",
       dineIn: true,
       items: [
-        { id: "clouds_menu", name: "★ CLOUDS 35TH-FLOOR SKY LUNCH & ESPRESSO", price: 12, storyTrigger: "ate_prime_tower", desc: "[MISSION OBJECTIVE] Recovers PARIS CIPHER + FULL HEAL + 4 PUNCH!", stats: { hp: 999, maxHp: 10, punch: 4, agility: 3 } },
-        { id: "sky_truffle", name: "ZÜRI-WEST SKYLINE MOCKTAIL", price: 7, desc: "+45 STAMINA, +3 WILL", stats: { hp: 45, will: 3 } }
+        { id: "clouds_menu", name: "★ CLOUDS ZÜRCHER KALBSGESCHNETZELTES & RÖSTI (FULL HP & MP!)", price: 12, storyTrigger: "ate_prime_tower", desc: "[MISSION OBJECTIVE] Recovers PARIS CIPHER + FULL HP & FULL MP + 4 PUNCH!", stats: { hp: 999, mp: 999, maxHp: 10, maxMp: 10, punch: 4, agility: 3 } },
+        { id: "sky_truffle", name: "🍒 ZUGER KIRSCHTORTE & ESPRESSO (TAKEAWAY +65 HP / +80 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY SWISS PASTRY] Famous Zug cherry torte [U] (+65 HP & +80 MP)!", stats: { hp: 65, mp: 80, will: 3 } }
       ]
     },
 
@@ -522,7 +540,8 @@
       dineIn: true,
       items: [
         { id: "gear_ski_lu", name: "STÖCKLI ALPINE SKIS & POLES", price: 18, grantGear: "skiGear", desc: "Carve fast & match Lv.3 Ski Enforcers!", stats: { agility: 4, weapon: 3 } },
-        { id: "chugelipastete", name: "LOZÄRNER CHÜGELIPASTETE", price: 14, desc: "FULL HEAL, +8 MAX HP", stats: { hp: 999, maxHp: 8, strength: 3 } }
+        { id: "chugelipastete", name: "🥧 LOZÄRNER CHÜGELIPASTETE & KAFI LUTZ (FULL HP & MP!)", price: 14, desc: "[LUCERNE CLASSIC] Puff-pastry veal & mushroom pie! FULL HP & FULL MP, +8 MAX HP!", stats: { hp: 999, mp: 999, maxHp: 8, maxMp: 8, strength: 3 } },
+        { id: "lu_birnenweggen", name: "🍐 LUZERNER BIRNENWEGGEN (TAKEAWAY +65 HP / +75 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY SWISS PASTRY] Spiced pear pastry roll [U] (+65 HP & +75 MP)!", stats: { hp: 65, mp: 75 } }
       ]
     },
 
@@ -537,19 +556,20 @@
       keeperHair: "#fde047",
       keeperApron: "#dc2626",
       keeperShirt: "#ffffff",
-      greeting: "3,020m Summit! Rent Skis or warm up!",
-      buyQuote: "Hot and hearty!",
+      greeting: "3,020m Summit! Rent Skis or warm up with hot Älplermagronen & Apfelmus (Full HP & MP)!",
+      buyQuote: "Hot and hearty Alpine power!",
       poorQuote: "Need more CHF!",
       dineIn: true,
       items: [
         { id: "gear_ski_top", name: "PRO DOWNHILL SKIS & GOGGLES", price: 18, grantGear: "skiGear", desc: "Equip Alpine Skis right now!", stats: { agility: 4, weapon: 3 } },
-        { id: "alplermagronen", name: "ÄLPLERMAGRONEN", price: 15, desc: "FULL HEAL, +4 STR, +4 DEF", stats: { hp: 999, strength: 4, defense: 4 } }
+        { id: "alplermagronen", name: "🍲 ÄLPLERMAGRONEN MIT APFELMUS & RÖSTZWIEBELN (FULL HP & MP!)", price: 15, desc: "[ALPINE CLASSIC] Herdsman's cheesy macaroni, potatoes, crispy onions & apple purée! FULL HP & MP!", stats: { hp: 999, mp: 999, strength: 4, defense: 4 } },
+        { id: "titlis_nuss", name: "🥜 BÜNDNER NÜSSLITÖRTLI & HÜTTENKAFFEE (TAKEAWAY +70 HP / +85 MP)", price: 10, takeaway: true, desc: "[TAKEAWAY] Caramelized walnut tart & Alpine coffee [U] (+70 HP & +85 MP)!", stats: { hp: 70, mp: 85 } }
       ]
     },
 
     para_shop: {
       id: "para_shop",
-      name: "ALPINE PARAGLIDING LAUNCH SHOP (2,450M)",
+      name: "ALPINE PARAGLIDING LAUNCH SHOP & CHÄSSTUBE (2,450M)",
       theme: "kiosk",
       wallColor: "#172554",
       floorColor: "#64748b",
@@ -558,19 +578,20 @@
       keeperHair: "#fbbf24",
       keeperApron: "#dc2626",
       keeperShirt: "#0284c7",
-      greeting: "Buy a Paraglider Wing here to soar & fight Sky Aces!",
-      buyQuote: "Canopy ready!",
-      poorQuote: "Need CHF 22!",
-      dineIn: false,
+      greeting: "Buy a Paraglider Wing here or refuel with Berner Alpkäse-Schnitte (Full HP & MP)!",
+      buyQuote: "Canopy & stamina ready!",
+      poorQuote: "Need more CHF!",
+      dineIn: true,
       items: [
         { id: "gear_para", name: "SWISS PARAGLIDER WING & HARNESS", price: 22, grantGear: "paraglideGear", desc: "UNLOCKS SKY FLIGHT & AERIAL COMBAT!", stats: { agility: 5, kick: 3 } },
-        { id: "thermal_tea", name: "MOUNTAIN HERBAL THERMOS", price: 7, desc: "+50 STAMINA", stats: { hp: 50, will: 3 } }
+        { id: "thermal_tea", name: "🧀 BERNER ALPKÄSE-SCHNITTE & ALPENKRÄUTERTEE (FULL HP & MP!)", price: 13, desc: "[ALPINE CLASSIC] Baked white-wine mountain cheese toast! FULL HP & FULL MP!", stats: { hp: 999, mp: 999, will: 3 } },
+        { id: "para_ovo", name: "🍫 SWISS OVOMALTINE & TOBLERONE BAR (TAKEAWAY +65 HP / +75 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY] High-altitude Swiss chocolate energy [U] (+65 HP & +75 MP)!", stats: { hp: 65, mp: 75 } }
       ]
     },
 
     roche_basel: {
       id: "roche_basel",
-      name: "ROCHE BIOTECH LAB (BASEL)",
+      name: "ROCHE BIOTECH LAB & BASLER STUBE (BASEL)",
       theme: "lab",
       wallColor: "#0f172a",
       floorColor: "#cbd5e1",
@@ -579,19 +600,20 @@
       keeperHair: "#cbd5e1",
       keeperApron: "#ffffff",
       keeperShirt: "#0284c7",
-      greeting: "Welcome to Roche Basel! Upgrade your Biotech Skill Level!",
-      buyQuote: "LEVEL UP!",
+      greeting: "Welcome to Roche Basel! Upgrade your Biotech Skill Level or taste Basler Mehlsuppe & Läckerli!",
+      buyQuote: "LEVEL UP & Basler Kraft!",
       poorQuote: "Need more CHF!",
-      dineIn: false,
+      dineIn: true,
       items: [
-        { id: "train_roche", name: "BIOTECH LAB TRAINING (+1 SKILL LEVEL!)", price: 20, trainingId: "roche_bio", grantLevels: 1, desc: "+1 SKILL LEVEL! +20 MAX HP, +5 STR!", stats: { hp: 999, maxHp: 20, strength: 5, defense: 4 } },
-        { id: "laeckerli", name: "BASLER LÄCKERLI TIN", price: 10, desc: "+50 STAMINA, +3 PUNCH", stats: { hp: 50, punch: 3 } }
+        { id: "train_roche", name: "BIOTECH LAB TRAINING (+1 SKILL LEVEL!)", price: 20, trainingId: "roche_bio", grantLevels: 1, desc: "+1 SKILL LEVEL! +20 MAX HP, +5 STR!", stats: { hp: 999, mp: 999, maxHp: 20, strength: 5, defense: 4 } },
+        { id: "basler_mehlsuppe", name: "🍲 BASLER MEHLSUPPE & ZIWWELWÄIE (FULL HP & MP!)", price: 14, desc: "[BASEL CLASSIC] Traditional Fasnacht flour soup & onion tart! FULL HP & FULL MP!", stats: { hp: 999, mp: 999, defense: 3 } },
+        { id: "laeckerli", name: "🍪 ORIGINAL BASLER LÄCKERLI TIN (TAKEAWAY +65 HP / +75 MP)", price: 10, takeaway: true, desc: "[TAKEAWAY SWISS BISCUIT] Spiced Basel honey-almond biscuits [U] (+65 HP & +75 MP)!", stats: { hp: 65, mp: 75, punch: 3 } }
       ]
     },
 
     geneva_shop: {
       id: "geneva_shop",
-      name: "BAINS DES PÂQUIS SWIM SHOP (GENÈVE)",
+      name: "BAINS DES PÂQUIS BUVETTE & HYDROFLY (GENÈVE)",
       theme: "spa",
       wallColor: "#1e293b",
       floorColor: "#94a3b8",
@@ -600,20 +622,21 @@
       keeperHair: "#3f2e21",
       keeperApron: "#f8fafc",
       keeperShirt: "#1d4ed8",
-      greeting: "Bonjour! Swim Gear for Lake Geneva or hot Fondue!",
-      buyQuote: "Magnifique!",
+      greeting: "Bonjour! Hydrofly/Swim Gear for Lake Geneva or hot Fondue des Pâquis (Full HP & MP)!",
+      buyQuote: "Magnifique! Bon appétit!",
       poorQuote: "Need more CHF!",
       dineIn: true,
       items: [
         { id: "gear_hydro_ge", name: "🌊 JET D'EAU TURBO HYDRO-FLYBOARD", price: 320, grantGear: "hydroflyGear", desc: "SOAR OVER LAKE GENEVA & RIVERS ON DUAL WATER JETS!", stats: { agility: 6, kick: 5, defense: 3 } },
         { id: "leman_swim", name: "LAC LÉMAN PRO SWIM GEAR", price: 14, grantGear: "swimGear", desc: "Swim & fight scuba divers in lakes!", stats: { agility: 3, defense: 2 } },
-        { id: "fondue_paquis", name: "FONDUE DES PÂQUIS", price: 15, desc: "FULL HEAL, +8 MAX HP", stats: { hp: 999, maxHp: 8, kick: 4 } }
+        { id: "fondue_paquis", name: "🫕 FONDUE MOITIÉ-MOITIÉ DES PÂQUIS (FULL HP & MP!)", price: 15, desc: "[GENEVA CLASSIC] Lakeside Gruyère & Vacherin pot! FULL HP & FULL MP, +8 MAX HP/MP!", stats: { hp: 999, mp: 999, maxHp: 8, maxMp: 8, kick: 4 } },
+        { id: "perche_leman", name: "🐟 FILETS DE PERCHE DU LÉMAN (TAKEAWAY +75 HP / +80 MP)", price: 11, takeaway: true, desc: "[TAKEAWAY ROMANDIE DISH] Lemon-butter Lake Geneva perch [U] (+75 HP & +80 MP)!", stats: { hp: 75, mp: 80 } }
       ]
     },
 
     cern_lab: {
       id: "cern_lab",
-      name: "CERN — LARGE HADRON COLLIDER LAB",
+      name: "CERN — LARGE HADRON COLLIDER LAB & MENSA",
       theme: "lab",
       wallColor: "#0f172a",
       floorColor: "#1e3a8a",
@@ -622,18 +645,19 @@
       keeperHair: "#f8fafc",
       keeperApron: "#e2e8f0",
       keeperShirt: "#1d4ed8",
-      greeting: "Bienvenue au CERN! Unlock +2 Skill Levels with Collider Physics!",
-      buyQuote: "QUANTUM LEVEL UP (+2 LEVELS)!",
-      poorQuote: "Need CHF 34!",
-      dineIn: false,
+      greeting: "Bienvenue au CERN! Unlock +2 Skill Levels or dine on Papet Vaudois & Longeole!",
+      buyQuote: "QUANTUM LEVEL UP!",
+      poorQuote: "Need more CHF!",
+      dineIn: true,
       items: [
-        { id: "train_cern_lhc", name: "HADRON TRAINING (+2 SKILL LEVELS!!)", price: 34, trainingId: "cern_lhc", grantLevels: 2, desc: "+2 SKILL LEVELS! +6 KICK, +6 THROW!", stats: { hp: 999, maxHp: 16, kick: 6, throw: 6 } }
+        { id: "train_cern_lhc", name: "HADRON TRAINING (+2 SKILL LEVELS!!)", price: 34, trainingId: "cern_lhc", grantLevels: 2, desc: "+2 SKILL LEVELS! +6 KICK, +6 THROW!", stats: { hp: 999, mp: 999, maxHp: 16, kick: 6, throw: 6 } },
+        { id: "cern_papet", name: "🥔 PAPET VAUDOIS & LONGEOLE GENEVOISE (FULL HP & MP!)", price: 14, desc: "[ROMANDIE CLASSIC] Braised leeks, potatoes & fennel sausage! FULL HP & FULL MP!", stats: { hp: 999, mp: 999, will: 4 } }
       ]
     },
 
     cscs_lugano: {
       id: "cscs_lugano",
-      name: "CSCS SUPERCOMPUTER LAB (LUGANO)",
+      name: "CSCS SUPERCOMPUTER LAB & GROTTO (LUGANO)",
       theme: "lab",
       wallColor: "#134e4a",
       floorColor: "#475569",
@@ -642,12 +666,13 @@
       keeperHair: "#1e293b",
       keeperApron: "#ccfbf1",
       keeperShirt: "#0f766e",
-      greeting: "Ciao a Lugano! Train on our Alps Supercomputer for +1 Skill Level!",
-      buyQuote: "LEVEL UP!",
+      greeting: "Ciao a Lugano! Train on our Alps Supercomputer or enjoy Risotto alla Ticinese (Full HP & MP)!",
+      buyQuote: "LEVEL UP & Buon appetito!",
       poorQuote: "Need more CHF!",
-      dineIn: false,
+      dineIn: true,
       items: [
-        { id: "train_cscs", name: "EXASCALE TRAINING (+1 SKILL LEVEL!)", price: 20, trainingId: "cscs_sim", grantLevels: 1, desc: "+1 SKILL LEVEL! +5 WEAPON, +5 WILL!", stats: { hp: 999, weapon: 5, will: 5 } }
+        { id: "train_cscs", name: "EXASCALE TRAINING (+1 SKILL LEVEL!)", price: 20, trainingId: "cscs_sim", grantLevels: 1, desc: "+1 SKILL LEVEL! +5 WEAPON, +5 WILL!", stats: { hp: 999, mp: 999, weapon: 5, will: 5 } },
+        { id: "risotto_ticino", name: "🍛 RISOTTO ALLA TICINESE CON LUGANIGHE (FULL HP & MP!)", price: 14, desc: "[TICINO CLASSIC] Merlot saffron risotto & Ticino sausage! FULL HP & FULL MP!", stats: { hp: 999, mp: 999, maxMp: 8 } }
       ]
     },
 
@@ -662,14 +687,15 @@
       keeperHair: "#e2e8f0",
       keeperApron: "#15803d",
       keeperShirt: "#ffffff",
-      greeting: "Swim Gear for Lake Lugano or Polenta!",
+      greeting: "Swim/Hydrofly Gear for Lake Lugano or Ticino Polenta e Brasato & Vermicelli (HP & MP)!",
       buyQuote: "Buonissimo!",
       poorQuote: "Need more CHF!",
       dineIn: true,
       items: [
         { id: "gear_hydro_ti", name: "🌊 LAGO DI LUGANO HYDRO-FLYBOARD", price: 320, grantGear: "hydroflyGear", desc: "SOAR OVER LAKE LUGANO & RIVERS ON DUAL WATER JETS!", stats: { agility: 6, kick: 5, defense: 3 } },
         { id: "lido_swim", name: "LIDO SWIM GEAR", price: 14, grantGear: "swimGear", desc: "Swim & fight in lakes!", stats: { agility: 3, defense: 2 } },
-        { id: "polenta", name: "POLENTA E BRASATO", price: 15, desc: "FULL HEAL, +5 STR", stats: { hp: 999, strength: 5, punch: 4 } }
+        { id: "polenta", name: "🍲 TICINO POLENTA E BRASATO DEL GROTTO (FULL HP & MP!)", price: 15, desc: "[TICINO CLASSIC] Copper-kettle cornmeal polenta & braised beef! FULL HP & FULL MP, +5 STR!", stats: { hp: 999, mp: 999, strength: 5, punch: 4 } },
+        { id: "vermicelli_ti", name: "🌰 TICINO VERMICELLI CHESTNUT CREAM (TAKEAWAY +70 HP / +80 MP)", price: 10, takeaway: true, desc: "[TAKEAWAY SWISS DESSERT] Sweet chestnut purée & whipped cream [U] (+70 HP & +80 MP)!", stats: { hp: 70, mp: 80 } }
       ]
     },
 
@@ -863,8 +889,9 @@
       poorQuote: "Need CHF 14!",
       dineIn: true,
       items: [
-        { id: "interlaken_pass", name: "★ JUNGFRAU RÖSTI & SWISS PASSWORT 'CHUCHICHÄSCHTLI'", price: 14, storyTrigger: "interlaken_intel", requireLearnedSwiss: true, desc: "[STORY OBJECTIVE] Requires Hallenbad Oerlikon 'Learn Swiss' -> Unlocks Prime Tower!", stats: { hp: 999, maxHp: 12, strength: 5, defense: 4 } },
+        { id: "interlaken_pass", name: "★ JUNGFRAU RÖSTI & SWISS PASSWORT 'CHUCHICHÄSCHTLI' (FULL HP & MP!)", price: 14, storyTrigger: "interlaken_intel", requireLearnedSwiss: true, desc: "[STORY OBJECTIVE] Requires Hallenbad Oerlikon 'Learn Swiss' -> Unlocks Prime Tower + FULL HP & MP!", stats: { hp: 999, mp: 999, maxHp: 12, maxMp: 10, strength: 5, defense: 4 } },
         { id: "interlaken_para", name: "HÖHEMATTE TANDEM PARAGLIDER WING", price: 22, grantGear: "paraglideGear", desc: "Soar over Interlaken between Lake Thun & Lake Brienz!", stats: { agility: 5, kick: 3 } },
+        { id: "meiringen_meringue", name: "🧁 MEIRINGEN MERINGUE MIT DOPPELRAHM (TAKEAWAY +75 HP / +85 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY BERNER OBERLAND DESSERT] Crisp meringue & double cream [U]!", stats: { hp: 75, mp: 85 } },
         { id: "interlaken_lotto", name: "🎰 SWISSLOS 'SWISS LOTTO 6/42'", price: 25, swisslosType: "lotto", desc: "[REPEATABLE] Official Swiss Lotto draw — win up to CHF 3,500!" }
       ]
     },
@@ -1212,7 +1239,8 @@
       items: [
         { id: "gear_hydro_river", name: "🌊 SWISS TURBO HYDRO-FLYBOARD & WATER-JETPACK", price: 320, grantGear: "hydroflyGear", desc: "[HYDROFLYING] Soar above Rivers & Lakes on roaring twin water jets! Includes Swim access!", stats: { agility: 6, kick: 5, defense: 3 } },
         { id: "gear_swim_river", name: "FLUSSBAD NEOPRENE SWIMSUIT & GOGGLES", price: 14, grantGear: "swimGear", desc: "Basic river & lake swimming gear!", stats: { agility: 3, defense: 2 } },
-        { id: "river_spray_mana", name: "💙 GLACIER RIVER MANA TONIC (+65 HP / +85 MP)", price: 10, takeaway: true, desc: "[TAKEAWAY] Press [U] for +65 HP & +85 MP!", stats: { hp: 65, mp: 85 } }
+        { id: "limmat_egli", name: "🐟 LIMMATQUAI EGLI-KNUSPERLI & RÖSTI (FULL HP & MP!)", price: 14, desc: "[SWISS RIVER CLASSIC] Crispy perch fillets & golden Rösti! FULL HP & FULL MP!", stats: { hp: 999, mp: 999, maxHp: 8, maxMp: 8 } },
+        { id: "river_spray_mana", name: "🌭 FLUSSBAD CERVELAT & RIVELLA (TAKEAWAY +70 HP / +85 MP)", price: 10, takeaway: true, desc: "[TAKEAWAY SWISS SNACK] Press [U] for +70 HP & +85 MP!", stats: { hp: 70, mp: 85 } }
       ]
     },
 
@@ -1230,14 +1258,64 @@
       keeperHair: "#e2e8f0",
       keeperApron: "#dc2626",
       keeperShirt: "#1e293b",
-      greeting: "Welcome to our Cantonal Guildhall! Stamp your 26-Canton Confederation Seal or feast on local Swiss Rösti & Fondue!",
-      buyQuote: "Für d'Eidgenosseschaft! Canton Seal verified!",
+      greeting: "Welcome to our Cantonal Guildhall! Stamp your 26-Canton Seal or feast on Swiss Fondue, Raclette, Rösti & Capuns (HP & MP)!",
+      buyQuote: "Für d'Eidgenosseschaft! En Guete & Canton Seal verified!",
       poorQuote: "Need a few more CHF!",
       dineIn: true,
       items: [
         { id: "canton_seal_dispatch", cantonMissionItem: true, name: "★ SECURE CANTON CONFEDERATION DISPATCH (CANTON MISSION!)", price: 10, desc: "Completes this Swiss Canton's Mission (+CHF 135 Bounty if new!) + FULL HP & MP!", stats: { hp: 999, mp: 999, strength: 2, defense: 2 } },
-        { id: "canton_fondue", name: "❤️💙 TRADITIONAL CANTONAL FONDUE & RÖSTI (FULL HP & MP!)", price: 14, desc: "FULL HP & FULL MP, +10 MAX HP, +8 MAX MP!", stats: { hp: 999, mp: 999, maxHp: 10, maxMp: 8 } },
-        { id: "canton_biberli", name: "❤️💙 SWISS ALPENKRÄUTER TONIC (TAKEAWAY +80 HP / +80 MP)", price: 11, takeaway: true, desc: "[TAKEAWAY] Pocket tonic for +80 HP & +80 MP [U]!", stats: { hp: 80, mp: 80 } }
+        { id: "canton_fondue", name: "🫕 SWISS CANTONAL FONDUE & GOLD-RÖSTI (FULL HP & MP!)", price: 14, desc: "[SWISS CLASSIC] FULL HP & FULL MP, +10 MAX HP, +8 MAX MP!", stats: { hp: 999, mp: 999, maxHp: 10, maxMp: 8 } },
+        { id: "canton_raclette", name: "🧀 WALLISER RACLETTE & BÜNDNERFLEISCH PLATTER (FULL HP & MP!)", price: 15, desc: "[SWISS CLASSIC] Melted Raclette & air-dried Alpine beef! FULL HP & MP, +4 STR/DEF!", stats: { hp: 999, mp: 999, strength: 4, defense: 4 } },
+        { id: "canton_biberli", name: "🍲 BÜNDNER CAPUNS & APPENZELLER BIBERLI (TAKEAWAY +85 HP / +85 MP)", price: 11, takeaway: true, desc: "[TAKEAWAY SWISS DISH] Swiss chard rolls & spiced Biberli [U] (+85 HP & +85 MP)!", stats: { hp: 85, mp: 85 } }
+      ]
+    },
+
+    swiss_forest_lodge: {
+      id: "swiss_forest_lodge",
+      country: "CH",
+      voiceLang: "de-CH",
+      voiceGreeting: "Grüezi im Schweizer Wald! Pass uf vor em Tatzelwurm, de Luchs und de Berggeister!",
+      name: "SWISS FORSTHAUS — WOODLAND HERBALIST & FOLKLORE WARD",
+      theme: "fondue",
+      wallColor: "#14532d",
+      floorColor: "#573b26",
+      accentColor: "#4ade80",
+      keeperName: "FÖRSTER KASPAR",
+      keeperHair: "#cbd5e1",
+      keeperApron: "#166534",
+      keeperShirt: "#fef08a",
+      greeting: "Beware the aggressive Lynx, Tatzelwurm wyrms & Sennentuntschi forest ghosts! Stock up on Alpine Pine Elixirs!",
+      buyQuote: "Waidmannsheil! Your spirit & blades burn bright against forest beasts & ghosts!",
+      poorQuote: "Need a few more CHF!",
+      dineIn: true,
+      items: [
+        { id: "forest_ranger_train", name: "SWISS SAGENPFAD & BEAST-SLAYER LORE (+1 SKILL LV!)", price: 22, trainingId: "swiss_forest_lore", grantLevels: 1, desc: "+1 SKILL LEVEL! +14 MAX HP, +14 MAX MP, +5 AGILITY, +5 WILL!", stats: { hp: 999, mp: 999, maxHp: 14, maxMp: 14, agility: 5, will: 5 } },
+        { id: "forest_chanterelle", name: "❤️💙 WILD CHANTERELLE RÖSTI & PINE TEA (FULL HP & MP!)", price: 14, desc: "FULL HP & FULL MP, +4 DEFENSE, +4 STRENGTH", stats: { hp: 999, mp: 999, defense: 4, strength: 4 } },
+        { id: "forest_tonic", name: "💚 ARVEN-PINE GHOST-WARD ELIXIR (TAKEAWAY FULL MP + 80 HP!)", price: 12, takeaway: true, desc: "[TAKEAWAY] Press [U] in deep forests for FULL MP & +80 HP!", stats: { hp: 80, mp: 999 } }
+      ]
+    },
+
+    heididorf_hut: {
+      id: "heididorf_hut",
+      country: "CH",
+      voiceLang: "de-CH",
+      voiceGreeting: "Grüezi mitenand! Willkomme bim Alpöhi und bi de Heidi im Heididorf Maienfeld!",
+      name: "ALM-ÖHI'S ALPINE HUT & HEIDI'S DAIRY (MAIENFELD GR)",
+      theme: "fondue",
+      wallColor: "#5c3a21",
+      floorColor: "#785338",
+      accentColor: "#fde047",
+      keeperName: "ALM-ÖHI & PETER",
+      keeperHair: "#f8fafc",
+      keeperApron: "#dc2626",
+      keeperShirt: "#d6d3d1",
+      greeting: "Willkomme on Heidi's Alp above Maienfeld! Taste Alm-Öhi's fire-toasted Alpine cheese & receive Heidi's Edelweiss Map!",
+      buyQuote: "Vergelt's Gott! Heidi & Alm-Öhi blessed your mission with +CHF 480 & Alpine strength!",
+      poorQuote: "Only CHF 12 for fresh Alpine goat milk & cheese!",
+      dineIn: true,
+      items: [
+        { id: "heidi_edelweiss_meal", name: "★ HEIDI & ALM-ÖHI'S TOASTED ALPINE CHEESE & EDELWEISS MAP", price: 12, storyTrigger: "heidi_blessing", desc: "[HEIDI MISSION] Unlocks Heidi's Edelweiss Blessing (+CHF 480 & +1 LV if first time!) + FULL HP & MP!", stats: { hp: 999, mp: 999, maxHp: 14, maxMp: 14, will: 5, agility: 4 } },
+        { id: "schwanli_milk", name: "🐐 SCHWÄNLI'S FRESH GOAT MILK & HONEY (TAKEAWAY +90 HP / +90 MP)", price: 10, takeaway: true, desc: "[TAKEAWAY] Heidi's fresh Alpine goat milk flask [U]!", stats: { hp: 90, mp: 90 } }
       ]
     }
   };
@@ -1581,8 +1659,8 @@
     {
       id: 30, city: "ZÜRICH", carFree: true, isUetliberg: true, isMountainZone: true,
       name: "UETLIBERG — TOP OF ZÜRICH (871M)", shortName: "UETLIBERG (871M)",
-      subtitle: "🦊 FOXTRAIL POST 3! • SZU S10 to HB or 🚁 Rega 1414 to Swiss Cities!",
-      width: 2250, theme: "uetliberg", kmPos: [-5.2, 4.4],
+      subtitle: "🦊 FOXTRAIL POST 3! • Walk Right into Sihlwald Forest • SZU S10 or 🚁 Rega 1414!",
+      width: 2250, theme: "uetliberg", kmPos: [-5.2, 4.4], walkRight: 66,
       foxtrailPost: { id: 3, x: 1620, title: "FOXTRAIL POST 3: SUMMIT TELESCOPE" },
       skyTop: "#0f172a", skyBottom: "#fb923c", groundTop: "#a89f91", groundBottom: "#78716c", music: "alps",
       doors: [{ x: 980, shopId: "uto_kulm", label: "HOTEL UTO KULM TERRACE", awning: "#991b1b" }],
@@ -1890,8 +1968,8 @@
     {
       id: 50, city: "DELÉMONT", canton: "JU", country: "CH", isSBBHub: true,
       name: "DELÉMONT CFF & ST-URSanne (CANTON JU)", shortName: "DELÉMONT CFF (JU)",
-      subtitle: "🇨🇭 Canton Jura [JU] • SBB IC51 Basel–Delémont–Biel Jura Line!",
-      width: 2150, theme: "canton_sbb", kmPos: [-102, -26], localBus: true,
+      subtitle: "🇨🇭 Canton Jura [JU] • Walk Right to Haunted Jura Forest • SBB IC51!",
+      width: 2150, theme: "canton_sbb", kmPos: [-102, -26], localBus: true, walkRight: 67,
       skyTop: "#7f1d1d", skyBottom: "#93c5fd", groundTop: "#d6ccc2", groundBottom: "#94a3b8", music: "street",
       doors: [{ x: 980, shopId: "canton_hall", label: "HÔTEL DE VILLE JURA (JU)", awning: "#b91c1c" }],
       transitStops: [{ x: 420, mode: "sbb", label: "DELÉMONT CFF GARE" }],
@@ -1923,8 +2001,8 @@
     {
       id: 53, city: "SION", canton: "VS", country: "CH", isSBBHub: true, isMountainZone: true,
       name: "SION / BRIG CFF & MATTERHORN GATE (CANTON VS)", shortName: "SION / ZERMATT (VS)",
-      subtitle: "🇨🇭 Canton Valais [VS] • SBB IR90 Simplon / Lötschberg & Matterhorn Peak!",
-      width: 2250, theme: "canton_sbb", cantonAlps: true, cantonLandmark: "matterhorn", kmPos: [-112, 148], localBus: true,
+      subtitle: "🇨🇭 Canton Valais [VS] • Walk Right to Pfynwald Forest • SBB IR90!",
+      width: 2250, theme: "canton_sbb", cantonAlps: true, cantonLandmark: "matterhorn", kmPos: [-112, 148], localBus: true, walkRight: 68,
       skyTop: "#0f172a", skyBottom: "#7dd3fc", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "alps",
       doors: [{ x: 1000, shopId: "canton_hall", label: "VALAIS RACLETTE & ALPINE POST (VS)", awning: "#dc2626" }],
       transitStops: [{ x: 420, mode: "sbb", label: "SION / BRIG CFF (SIMPLON LINE)" }],
@@ -1978,8 +2056,8 @@
     {
       id: 58, city: "SARNEN", canton: "OW", country: "CH", isSBBHub: true, isMountainZone: true,
       name: "SARNEN BAHNHOF & BRÜNIG LINE (CANTON OW)", shortName: "SARNEN SBB (OW)",
-      subtitle: "🇨🇭 Canton Obwalden [OW] • Luzern–Interlaken Express & Sarnersee!",
-      width: 2150, theme: "canton_sbb", cantonAlps: true, cantonLake: true, kmPos: [-12, 64], localBus: true,
+      subtitle: "🇨🇭 Canton Obwalden [OW] • Walk Right to Meiringen Air Force Base • Zentralbahn!",
+      width: 2150, theme: "canton_sbb", cantonAlps: true, cantonLake: true, kmPos: [-12, 64], localBus: true, walkRight: 69,
       skyTop: "#991b1b", skyBottom: "#bae6fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "alps",
       doors: [{ x: 980, shopId: "canton_hall", label: "HEXENTURM & LANDENBERG (OW)", awning: "#b91c1c" }],
       transitStops: [{ x: 420, mode: "sbb", label: "SARNEN ZENTRALBAHN / SBB" }],
@@ -2055,13 +2133,81 @@
     {
       id: 65, city: "CHUR", canton: "GR", country: "CH", isSBBHub: true, isMountainZone: true,
       name: "CHUR HB — GRAUBÜNDEN & BERNINA EXPRESS (CANTON GR)", shortName: "CHUR HB (GR)",
-      subtitle: "🇨🇭 Canton Graubünden [GR] • SBB IC3 Terminus & RhB Glacier / Bernina Viaduct!",
-      width: 2250, theme: "canton_sbb", cantonAlps: true, cantonLandmark: "viaduct", kmPos: [88, 66], localBus: true,
+      subtitle: "🇨🇭 Canton Graubünden [GR] • Walk Right to Heididorf Maienfeld • SBB IC3 & RhB!",
+      width: 2250, theme: "canton_sbb", cantonAlps: true, cantonLandmark: "viaduct", kmPos: [88, 66], localBus: true, walkRight: 70,
       skyTop: "#0f172a", skyBottom: "#38bdf8", groundTop: "#cbd5e1", groundBottom: "#78716c", music: "alps",
       doors: [{ x: 1000, shopId: "canton_hall", label: "BÜNDNER NÜSSLI & RHB HALL (GR)", awning: "#0284c7" }],
       transitStops: [{ x: 420, mode: "sbb", label: "CHUR HB (SBB IC3 & RHB)" }],
       props: [{ type: "pine", x: 680 }, { type: "flag", x: 1700 }],
       initialWeapons: [{ type: "skipole", x: 840, z: 585 }], gangTypes: ["suit", "punk"]
+    },
+
+    // ==================== 66..70: SWISS PRIMEVAL FORESTS (FOLKLORE GHOSTS & BEASTS), AIR BASE JET & HEIDIDORF! ====================
+    {
+      id: 66, city: "ZÜRICH", canton: "ZH", country: "CH", isZHSBahn: true, isSBBHub: true, isForestZone: true, noCantonPost: true,
+      name: "SIHLWALD PRIMEVAL WILDERNESS FOREST (ZÜRICH)", shortName: "SIHLWALD FOREST",
+      subtitle: "🌲 Aggressive Lynx, Tatzelwurm & Swiss Folklore Ghosts! • SZU S4 to Zürich HB / Walk Left to Uetliberg!",
+      width: 2350, theme: "swiss_forest", forestRegion: "SIHLWALD • ZÜRICH WILDNISPARK", kmPos: [-3.8, 9.5], walkLeft: 30, localBus: true,
+      skyTop: "#052e16", skyBottom: "#14532d", groundTop: "#3f6212", groundBottom: "#365314", music: "boss",
+      doors: [{ x: 1020, shopId: "swiss_forest_lodge", label: "FORSTHAUS SIHLWALD & HERBS", awning: "#15803d" }],
+      transitStops: [{ x: 380, mode: "sbb", label: "SIHLWALD BAHNHOF (SZU S4)" }],
+      props: [{ type: "pine", x: 660 }, { type: "pine", x: 1460 }, { type: "pine", x: 1880 }],
+      initialWeapons: [{ type: "skipole", x: 780, z: 585 }],
+      gangTypes: ["lynx", "berggeist", "tatzelwurm", "wolf"]
+    },
+    {
+      id: 67, city: "JURA FOREST", canton: "JU", country: "CH", isSBBHub: true, isForestZone: true, noCantonPost: true,
+      name: "JURA SCHWARZWALD & CREUX DU VAN HAUNTED WOODS (JU)", shortName: "JURA MIST FOREST",
+      subtitle: "👻 Swiss Folklore Spirits (Türst & Berggeist) & Wild Lynx! • Walk Left to Delémont CFF!",
+      width: 2350, theme: "swiss_forest", forestRegion: "JURA & CREUX DU VAN SAGENWALD", kmPos: [-116, -12], walkLeft: 50, localBus: true,
+      skyTop: "#0f172a", skyBottom: "#064e3b", groundTop: "#365314", groundBottom: "#1e293b", music: "boss",
+      doors: [{ x: 1040, shopId: "swiss_forest_lodge", label: "CABANE DU JURA & FOLKLORE WARD", awning: "#047857" }],
+      transitStops: [{ x: 390, mode: "sbb", label: "NOIRAIGUE / JURA FOREST CFF" }],
+      props: [{ type: "pine", x: 680 }, { type: "pine", x: 1480 }, { type: "pine", x: 1920 }],
+      initialWeapons: [{ type: "cowbell", x: 820, z: 585 }],
+      gangTypes: ["berggeist", "lynx", "boar", "tatzelwurm"]
+    },
+    {
+      id: 68, city: "PFYNWALD", canton: "VS", country: "CH", isSBBHub: true, isMountainZone: true, cantonAlps: true, isForestZone: true, noCantonPost: true,
+      name: "PFYNWALD & ALETSCH ANCIENT ALPINE FOREST (VS)", shortName: "PFYNWALD FOREST",
+      subtitle: "🐉 Legendary Alpine Tatzelwurm, Sennentuntschi Ghosts & Grizzlies! • Walk Left to Sion/Brig!",
+      width: 2400, theme: "swiss_forest", forestRegion: "PFYNWALD & ALETSCH-ARVENWALD", kmPos: [-98, 142], walkLeft: 53, localBus: true,
+      skyTop: "#1e1b4b", skyBottom: "#065f46", groundTop: "#3f6212", groundBottom: "#292524", music: "boss",
+      doors: [{ x: 1060, shopId: "swiss_forest_lodge", label: "ALETSCH ARVENHÜTTE & HERBS", awning: "#b91c1c" }],
+      transitStops: [{ x: 400, mode: "sbb", label: "SALGESCH / PFYNWALD SBB" }],
+      props: [{ type: "pine", x: 700 }, { type: "pine", x: 1520 }, { type: "pine", x: 1960 }],
+      initialWeapons: [{ type: "skipole", x: 840, z: 585 }],
+      gangTypes: ["tatzelwurm", "berggeist", "bear", "lynx"]
+    },
+    {
+      id: 69, city: "MEIRINGEN", canton: "BE", country: "CH", isSBBHub: true, isMountainZone: true, cantonAlps: true, isAirBaseZone: true, jetLaunchX: 620, noCantonPost: true,
+      name: "MEIRINGEN SWISS AIR FORCE BASE — FREE FIGHTER JET DOGFIGHT!", shortName: "MEIRINGEN AIR BASE",
+      subtitle: "✈️ Ride the Swiss Air Force Fighter Jet for FREE (CHF 0)! • [J] Nose Cannon • [K] Guided Missile!",
+      width: 2550, theme: "air_base", kmPos: [-26, 82], walkLeft: 58, localBus: true,
+      skyTop: "#090d16", skyBottom: "#0284c7", groundTop: "#475569", groundBottom: "#334155", music: "boss",
+      doors: [],
+      transitStops: [
+        { x: 250, mode: "sbb", label: "MEIRINGEN ZENTRALBAHN / SBB" },
+        { x: 430, mode: "rega", label: "🚁 REGA / AIR BASE HELIPAD" }
+      ],
+      props: [{ type: "flag", x: 540 }],
+      initialWeapons: [],
+      gangTypes: ["enemy_jet", "sky_gunship"]
+    },
+    {
+      id: 70, city: "MAIENFELD", canton: "GR", country: "CH", isSBBHub: true, isMountainZone: true, cantonAlps: true, noCantonPost: true,
+      name: "HEIDIDORF MAIENFELD — HEIDI'S ALP & ALM-ÖHI HUT (GR)", shortName: "HEIDIDORF (HEIDI)",
+      subtitle: "🌼 Meet HEIDI & Goat Schwänli [E]! • Alm-Öhi's Alpine Hut • Walk Left to Chur HB / SBB IC3!",
+      width: 2300, theme: "heididorf", kmPos: [80, 52], walkLeft: 65, localBus: true,
+      skyTop: "#0284c7", skyBottom: "#bae6fd", groundTop: "#22c55e", groundBottom: "#15803d", music: "alps",
+      doors: [{ x: 1120, shopId: "heididorf_hut", label: "ALM-ÖHI'S ALPINE HUT & DAIRY", awning: "#dc2626" }],
+      transitStops: [
+        { x: 380, mode: "sbb", label: "MAIENFELD SBB / HEIDIDORF" },
+        { x: 1860, mode: "rega", label: "🚁 REGA HELIPAD 1414 (TO CITIES)" }
+      ],
+      props: [{ type: "pine", x: 620 }, { type: "pine", x: 1460 }, { type: "flag", x: 1640 }],
+      initialWeapons: [{ type: "cowbell", x: 940, z: 585 }],
+      gangTypes: ["rowdy", "wolf"]
     }
   ];
 
@@ -2082,6 +2228,12 @@
     boar: { type: "boar", isBeast: true, beastKind: "boar", lowProfile: true, name: "KÄFERBERG WILD BOAR", level: 3, hp: 68, speed: 3.25, damage: 13, xp: 38, coins: [28, 50], shirt: "#57534e", pants: "#292524", hair: "#f8fafc", skin: "#78716c", style: "boar" },
     swan: { type: "swan", isBeast: true, beastKind: "swan", inWaterOnly: true, name: "ANGRY LIMMAT SWAN", level: 2, hp: 50, speed: 2.85, damage: 11, xp: 34, coins: [26, 46], shirt: "#f8fafc", pants: "#e2e8f0", hair: "#f97316", skin: "#ffffff", style: "swan" },
     shark: { type: "shark", isBeast: true, beastKind: "shark", inWaterOnly: true, name: "HARBOUR REEF SHARK", level: 4, hp: 88, speed: 3.45, damage: 15, xp: 54, coins: [44, 74], shirt: "#475569", pants: "#1e293b", hair: "#cbd5e1", skin: "#94a3b8", style: "shark" },
+    // --- SWISS FOREST WILD PREDATORS, SWISS FOLKLORE SPIRITS & AIR BASE AERIAL SQUADRONS! ---
+    lynx: { type: "lynx", isBeast: true, beastKind: "lynx", lowProfile: true, name: "EURASIAN SHADOW LYNX", level: 3, hp: 78, speed: 4.45, damage: 14, xp: 48, coins: [36, 64], shirt: "#d97706", pants: "#78350f", hair: "#090d16", skin: "#fbbf24", style: "lynx" },
+    tatzelwurm: { type: "tatzelwurm", isBeast: true, beastKind: "tatzelwurm", lowProfile: true, superArmor: true, name: "ALPINE TATZELWURM WYRM", level: 4, hp: 108, speed: 3.9, damage: 16, xp: 64, coins: [48, 84], shirt: "#15803d", pants: "#14532d", hair: "#a3e635", skin: "#4ade80", style: "tatzelwurm", scale: 1.12 },
+    berggeist: { type: "berggeist", isBeast: true, beastKind: "berggeist", isAerial: true, hoverY: 44, isFolkloreGhost: true, name: "SENNENTUNTSCHI FOREST GHOST", level: 4, hp: 96, speed: 3.85, damage: 15, xp: 62, coins: [46, 82], shirt: "#38bdf8", pants: "#312e81", hair: "#e0f2fe", skin: "#bae6fd", style: "berggeist", scale: 1.08 },
+    enemy_jet: { type: "enemy_jet", isBeast: true, beastKind: "enemy_jet", isAerial: true, hoverY: 118, isAirEnemy: true, name: "SYNDICATE VIPER JET", level: 4, hp: 112, speed: 5.25, damage: 15, xp: 68, coins: [58, 96], shirt: "#1e293b", pants: "#090d16", hair: "#ef4444", skin: "#475569", style: "enemy_jet", scale: 1.15 },
+    sky_gunship: { type: "sky_gunship", isBeast: true, beastKind: "sky_gunship", isAerial: true, hoverY: 98, isAirEnemy: true, superArmor: true, name: "SYNDICATE ROTOR GUNSHIP", level: 4, hp: 136, speed: 3.65, damage: 17, xp: 76, coins: [64, 108], shirt: "#334155", pants: "#0f172a", hair: "#f97316", skin: "#64748b", style: "sky_gunship", scale: 1.18 },
     fugitive: { type: "fugitive", name: "SYNDICATE STATION CHIEF", level: 4, hp: 130, speed: 3.0, damage: 15, xp: 90, coins: [95, 145], shirt: "#dc2626", pants: "#090d16", hair: "#f8fafc", skin: "#f2b895", style: "boss", scale: 1.15, isAirportCriminal: true },
     boss: { type: "boss", name: "BIG UELI", level: 6, hp: 350, speed: 2.75, damage: 20, xp: 250, coins: [120, 120], shirt: "#b91c1c", pants: "#111827", hair: "#facc15", skin: "#f2b895", style: "boss", scale: 1.3 }
   };
@@ -2105,6 +2257,7 @@
   }
 
   function getCantonPostX(zone) {
+    if (!zone || zone.noCantonPost) return null;
     const cCode = getZoneCantonCode(zone);
     if (!cCode || zone.towerFloor === 18) return null;
     const avoidXs = [
@@ -2128,8 +2281,47 @@
     return preferred;
   }
 
+  // --- 🚲🛴 SWISS PUBLIBIKE & E-SCOOTER DOCKING STATIONS ACROSS SWITZERLAND (SHORT-DISTANCE RENTALS)! ---
+  function hasMicromobilityStation(zone) {
+    if (!zone || !isSwissZone(zone)) return false;
+    if (
+      zone.towerFloor > 1 ||
+      zone.isSkiZone ||
+      zone.isParaglideZone ||
+      zone.isAirBaseZone ||
+      zone.isForestZone ||
+      zone.isUetliberg ||
+      zone.id === 8 ||
+      zone.id === 9
+    ) {
+      return false;
+    }
+    return true;
+  }
+
+  function getZoneMicromobilityDockX(zone) {
+    if (!hasMicromobilityStation(zone)) return null;
+    const cPostX = getCantonPostX(zone);
+    const avoidXs = [
+      ...(zone.doors || []).map((d) => d.x),
+      ...(zone.transitStops || []).map((s) => s.x),
+      ...(zone.elevators || []).map((e) => e.x),
+      zone.foxtrailPost ? zone.foxtrailPost.x : -999,
+      cPostX !== null ? cPostX : -999
+    ];
+    const preferred = Math.round(zone.width * 0.34);
+    for (const off of [0, -145, 145, 285, -260, 420, 560]) {
+      const cand = Math.max(230, Math.min(zone.width - 240, preferred + off));
+      if (avoidXs.every((bx) => Math.abs(cand - bx) >= 135)) return cand;
+    }
+    return Math.max(240, Math.min(zone.width - 240, preferred));
+  }
+
   function getZoneBeastPool(zone) {
     if (!zone) return ["dog", "bat"];
+    if (zone.isAirBaseZone) return ["enemy_jet", "sky_gunship"];
+    if (zone.isForestZone) return ["lynx", "berggeist", "tatzelwurm", "wolf", "bear", "boar"];
+    if (zone.theme === "heididorf") return ["wolf", "bear", "lynx"];
     if (zone.isParaglideZone) return ["bat"];
     if (zone.isSkiZone) return ["wolf", "bear"];
     if (zone.cantonAlps) return ["wolf", "bear", "boar"];
@@ -2161,17 +2353,25 @@
   }
 
   function getZoneVerticalLayout(zone) {
-    if (!zone || zone.isParaglideZone) {
-      return { platforms: [], ladders: [], chests: [], crates: [], mysteryBoxes: [], hazardKind: null };
+    if (!zone || zone.isParaglideZone || zone.isAirBaseZone) {
+      const airBoxes = zone && zone.isAirBaseZone
+        ? [
+            { id: `mbox_jet_1_${zone.id}`, x: 1180, z: 565, y: 112, floating: true },
+            { id: `mbox_jet_2_${zone.id}`, x: 1840, z: 575, y: 118, floating: true }
+          ]
+        : [];
+      return { platforms: [], ladders: [], chests: [], crates: [], mysteryBoxes: airBoxes, hazardKind: null };
     }
 
     const cPostX = getCantonPostX(zone);
+    const microDockX = getZoneMicromobilityDockX(zone);
     const blockedXs = [
       ...(zone.doors || []).map((d) => d.x),
       ...(zone.transitStops || []).map((s) => s.x),
       ...(zone.elevators || []).map((e) => e.x),
       zone.foxtrailPost ? zone.foxtrailPost.x : -999,
-      cPostX !== null ? cPostX : -999
+      cPostX !== null ? cPostX : -999,
+      microDockX !== null ? microDockX : -999
     ];
     const findClearX = (preferred, minGap = 135) => {
       for (const offset of [0, 120, -120, 230, -230, 340, -340]) {
@@ -2391,8 +2591,8 @@
     return Boolean(z && (getZoneCantonCode(z) || z.country === "CH"));
   }
 
-  const MOUNTAIN_REGA_ZONES = new Set([8, 9, 30, 34]);
-  const SWISS_CITY_REGA_TARGETS = new Set([0, 1, 4, 5, 6, 10, 13, 16, 18, 33, 34, 44, 45, 52, 53, 61, 65]);
+  const MOUNTAIN_REGA_ZONES = new Set([8, 9, 30, 34, 69, 70]);
+  const SWISS_CITY_REGA_TARGETS = new Set([0, 1, 4, 5, 6, 10, 13, 16, 18, 33, 34, 44, 45, 52, 53, 61, 65, 69, 70]);
 
   // --- REAL-LIFE ZÜRICH, SWISS, REGA HELICOPTER, EUROPEAN & GLOBAL ROUTING RULES ---
   function getRouteTransportInfo(fromZoneId, toZoneId) {
@@ -2509,16 +2709,22 @@
       return { validModes: [], roadKm, blockedReason: "Travel to LUZERN -> KRIENS BASE first for the Gondola!" };
     }
 
-    // 6. Swiss Intercity Travel (Between Different Swiss Cities + Rega from Interlaken Mountain Helipad!)
+    // 6. Swiss Intercity & Short-Distance PubliBike / E-Scooter Travel!
     const modes = [];
+    const microModes = [];
+    if (hasMicromobilityStation(fromZ) && hasMicromobilityStation(toZ)) {
+      if (roadKm <= 18) microModes.push("publibike");
+      if (roadKm <= 12) microModes.push("escooter");
+    }
+
     if (fromZ.city !== toZ.city) {
       if (fromZ.isSBBHub && toZ.isSBBHub) {
-        modes.push("sbb", "mobility", "taxi");
+        modes.push("sbb", ...microModes, "mobility", "taxi");
         if (canFlyRega) modes.push("rega");
         return { validModes: modes, roadKm, blockedReason: null };
       }
       if (roadKm <= 38) {
-        modes.push("mobility", "taxi");
+        modes.push(...microModes, "mobility", "taxi");
         if (canFlyRega) modes.push("rega");
         return { validModes: modes, roadKm, blockedReason: null };
       }
@@ -2528,13 +2734,13 @@
       return {
         validModes: [],
         roadKm,
-        blockedReason: "Go to your city's main SBB Bahnhof first for InterCity travel!"
+        blockedReason: "Go to your city's main SBB Bahnhof first for InterCity travel (PubliBike/E-Scooter is for short distance <= 18 km)!"
       };
     }
 
-    // 7. Real-Life Zürich S-Bahn + VBZ Tram / Bus / ZSG Ship Setup!
+    // 7. Real-Life Zürich S-Bahn + VBZ Tram / Bus / ZSG Ship + Short-Distance PubliBike & E-Scooter!
     if (fromZ.city === "ZÜRICH") {
-      const sBahnSet = new Set([0, 28, 31, 4, 32, 18, 3]); // HB, Stadelhofen, Oerlikon, ZRH Airport, Altstetten, Hardbrücke/Prime, Enge/Lake
+      const sBahnSet = new Set([0, 28, 31, 4, 32, 18, 3, 66]); // HB, Stadelhofen, Oerlikon, ZRH Airport, Altstetten, Hardbrücke/Prime, Enge/Lake, Sihlwald SZU S4!
       if (sBahnSet.has(fromZoneId) && sBahnSet.has(toZoneId)) {
         modes.push("sbb");
       }
@@ -2551,16 +2757,16 @@
         modes.push("ship");
       }
       if (modes.length === 0) modes.push("bus");
-      modes.push("mobility", "taxi");
+      modes.push(...microModes, "mobility", "taxi");
       return { validModes: modes, roadKm, blockedReason: null };
     }
 
-    // Other Swiss Cities (Luzern VBL, Basel BVB, Genève TPG, Lugano TPL)
+    // Other Swiss Cities (Luzern VBL, Basel BVB, Genève TPG, Lugano TPL + PubliBike / E-Scooter)
     if (fromZ.isSBBHub && toZ.isSBBHub) modes.push("sbb");
     if (fromZ.localTram && toZ.localTram) modes.push("tram");
     if (fromZ.localBus && toZ.localBus) modes.push("bus");
     if (modes.length === 0) modes.push("bus");
-    modes.push("mobility", "taxi");
+    modes.push(...microModes, "mobility", "taxi");
 
     return { validModes: modes, roadKm, blockedReason: null };
   }
@@ -2721,7 +2927,7 @@
       return reversed ? [...arr].reverse() : arr;
     }
 
-    // 1. SZU S10 UETLIBERGBAHN (Real intermediate stations!)
+    // 1. SZU S10 UETLIBERGBAHN & SZU S4 SIHLTALBAHN (Real intermediate stations!)
     if (pair === "0->30" || revPair === "0->30") {
       return {
         lineBadge: "SZU S10 • UETLIBERGBAHN",
@@ -2730,6 +2936,17 @@
         stops: orient(
           ["Zürich HB (Gleis 22)", "Zürich Selnau", "Zürich Binz", "Zürich Friesenberg", "Zürich Triemli", "Uitikon Waldegg", "Uetliberg"],
           fromId === 30
+        )
+      };
+    }
+    if (mode === "sbb" && (fromId === 66 || toId === 66) && fZ.city === "ZÜRICH" && tZ.city === "ZÜRICH") {
+      return {
+        lineBadge: "SZU S4 • SIHLTALBAHN",
+        badgeColor: "#15803d",
+        isSZU: true,
+        stops: orient(
+          [toId === 66 ? fZ.shortName : tZ.shortName, "Zürich Selnau", "Zürich Saalsporthalle", "Adliswil", "Langnau-Gattikon", "Sihlwald"],
+          fromId === 66
         )
       };
     }
@@ -3002,10 +3219,19 @@
       const cB = getZoneCantonCode(tZ);
       if (cA === "GR" || cB === "GR") {
         const toGR = cB === "GR";
+        const destGR = (toGR ? tZ : fZ).id === 70 ? "Maienfeld (Heididorf)" : "Chur HB";
         return {
-          lineBadge: "SBB IC3 • GRAUBÜNDEN EXPRESS",
+          lineBadge: "SBB IC3 / IR13 • HEIDILAND & GRAUBÜNDEN",
           badgeColor: "#dc2626",
-          stops: orient([toGR ? fZ.shortName : tZ.shortName, "Zürich HB", "Pfäffikon SZ", "Sargans", "Landquart", "Chur HB"], !toGR)
+          stops: orient([toGR ? fZ.shortName : tZ.shortName, "Zürich HB", "Pfäffikon SZ", "Sargans", "Bad Ragaz", destGR], !toGR)
+        };
+      }
+      if (fZ.id === 69 || tZ.id === 69) {
+        const toAirBase = tZ.id === 69;
+        return {
+          lineBadge: "ZENTRALBAHN • BRÜNIG AIR BASE LINE",
+          badgeColor: "#dc2626",
+          stops: orient([toAirBase ? fZ.shortName : tZ.shortName, "Luzern / Bern", "Sarnen", "Brünig-Hasliberg", "Meiringen Air Base"], !toAirBase)
         };
       }
       if (cA === "GL" || cB === "GL") {
@@ -3162,6 +3388,21 @@
     if (mode === "united" || mode === "flight") {
       return getRealAirlineInfo(fromId, toId, mode);
     }
+    if (mode === "publibike" || mode === "escooter") {
+      const cycleVia =
+        fZ.city === "ZÜRICH"
+          ? "Züri Veloweg / Limmatufer"
+          : fZ.city === "BASEL"
+          ? "Rhein-Veloweg Basel"
+          : fZ.city === "GENÈVE"
+          ? "Voie Verte Genève"
+          : "SchweizMobil Veloland";
+      return {
+        lineBadge: mode === "publibike" ? "🚲 PUBLIBIKE E-BIKE (SHORT DISTANCE)" : "🛴 SWISS E-SCOOTER (SHORT DISTANCE)",
+        badgeColor: TRANSIT_MODES[mode].badgeColor,
+        stops: [fZ.shortName, cycleVia, tZ.shortName]
+      };
+    }
     if (mode === "taxi" || mode === "mobility") {
       const via = fZ.city === "USA" ? "US-101 Bayshore Fwy" : computeRoadDistanceKm(fromId, toId) > 25 ? "Swiss Autobahn A1" : "City Ring";
       return {
@@ -3224,6 +3465,14 @@
       if (toZ.city === "SYDNEY" || fromZ.city === "SYDNEY") return 1680;
       return 1180; // Intercontinental Europe / North America <-> Seoul / Shanghai / Singapore / Tokyo
     }
+    if (mode === "publibike") {
+      if (player.hasGA) return 0; // GA / Velo-Pass bonus!
+      const rawBike = Math.min(7, 3 + Math.ceil(km * 0.2));
+      return player.hasHalbtax ? Math.ceil(rawBike * 0.5) : rawBike;
+    }
+    if (mode === "escooter") {
+      return Math.min(7, 2 + Math.ceil(km * 0.35)); // CHF 3..7 short-distance e-scooter hop!
+    }
     if (mode === "mobility") {
       const raw = 6 + km * 0.55;
       return Math.max(10, Math.round(player.hasHalbtax || player.hasGA ? raw * 0.8 : raw));
@@ -3253,6 +3502,9 @@
     const fromZ = ZONES[fromZoneId];
     const stopModes = new Set((fromZ.transitStops || []).map((s) => s.mode));
 
+    if (stationMode === "micromobility") {
+      return raw.filter((m) => m === "publibike" || m === "escooter");
+    }
     if (stationMode === "rega") {
       return raw.filter((m) => m === "rega");
     }
@@ -3260,8 +3512,10 @@
       return raw.filter((m) => m === "gondola");
     }
 
-    // If the zone has a dedicated Rega helipad or Gondola terminal, ground/air stops don't list those
+    // If the zone has a dedicated Rega helipad, Gondola terminal, or PubliBike/E-Scooter Dock, other boards stay focused!
+    const hasMicroDock = hasMicromobilityStation(fromZ);
     let filtered = raw.filter((m) => {
+      if ((m === "publibike" || m === "escooter") && hasMicroDock) return false;
       if (m === "rega" && stopModes.has("rega")) return false;
       if (m === "gondola" && stopModes.has("gondola")) return false;
       return true;
@@ -3314,6 +3568,8 @@
     getZoneCantonCode,
     getCantonInfo,
     getCantonPostX,
+    hasMicromobilityStation,
+    getZoneMicromobilityDockX,
     getZoneBeastPool,
     getZoneWaterBeastPool,
     getZoneVerticalLayout,
