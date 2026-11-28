@@ -1484,9 +1484,264 @@
     ctx.restore();
   }
 
+  // --- ZÜRICH ROBOTICS STARTUP GIANT PILOTED EXO-MECH (4 SIZE TIERS: 5k M, 10k L, 35k XL, 100k XXL!) ---
+  function drawZurichRobotMech(ctx, f, sx, sy, groundY, time) {
+    const model = f.robotModel || "mk1";
+    const isMk2 = model === "mk2";
+    const isMk3 = model === "mk3";
+    const isMk4 = model === "mk4";
+    const tierScale = f.robotScale || (isMk4 ? 1.76 : isMk3 ? 1.56 : isMk2 ? 1.38 : 1.20);
+    const scale = f.inShopPreview ? 0.72 : (f.scale || 1) * tierScale;
+    const isParked = Boolean(f.isParkedStandby);
+    const isMoving = !isParked && (f.state === "walk" || f.state === "run");
+    const stride = isMoving ? Math.sin(time * (f.state === "run" ? 0.024 : 0.015)) * 9 : 0;
+    const bob = isParked ? 0 : isMoving ? Math.abs(Math.sin(time * 0.015)) * 3.5 : Math.sin(time * 0.006) * 1.5;
+    const isAttacking = !isParked && (f.state === "punch" || f.state === "kick" || f.state === "jumpkick" || f.state === "plungeslam");
+    const airborne = !isParked && (f.y || 0) > (f.supportY || 0) + 4;
+
+    // Wide Heavy Mech Ground Shadow
+    const shadowY = groundY - (f.supportY || 0) - 2;
+    ctx.fillStyle = "rgba(0, 0, 0, 0.44)";
+    ctx.beginPath();
+    ctx.ellipse(sx, shadowY, 44 * scale, 11 * scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Active Ultimate / Shield / Standby Ground Halo under Mech
+    if (isParked || f.ultTimer > 0 || f.demonTimer > 0 || f.invulnShieldTimer > 0) {
+      ctx.strokeStyle = isParked ? "#fde047" : f.invulnShieldTimer > 0 ? "#fde047" : "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(sx, shadowY, 52 * scale, 13 * scale, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.save();
+    ctx.translate(sx, sy - bob);
+    ctx.scale((f.facing || 1) * scale, scale);
+
+    const hullMain = isMk4 ? "#f8fafc" : isMk3 ? "#1e293b" : isMk2 ? "#1e3a8a" : "#e2e8f0";
+    const hullTrim = isMk4 ? "#dc2626" : isMk3 ? "#16a34a" : isMk2 ? "#facc15" : "#dc2626";
+    const jointDark = "#090d16";
+    const neonGlow = isMk4 ? "#fde047" : isMk3 ? "#4ade80" : isMk2 ? "#38bdf8" : "#38bdf8";
+
+    // MK-III / MK-IV Dorsal Reactor Wings Behind Chassis!
+    if (isMk3 || isMk4) {
+      ctx.fillStyle = isMk4 ? "#eab308" : "#0f766e";
+      ctx.strokeStyle = jointDark;
+      ctx.lineWidth = 2.5;
+      for (const wSide of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(wSide * 26, -98);
+        ctx.lineTo(wSide * 62, -126);
+        ctx.lineTo(wSide * 54, -76);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    // Jet Thruster Flames under Feet when Jumping / Plunging!
+    if (airborne) {
+      ctx.fillStyle = neonGlow;
+      ctx.beginPath();
+      ctx.moveTo(-22, -2);
+      ctx.lineTo(-14, 24 + Math.sin(time * 0.08) * 6);
+      ctx.lineTo(-6, -2);
+      ctx.moveTo(6, -2);
+      ctx.lineTo(14, 24 + Math.cos(time * 0.08) * 6);
+      ctx.lineTo(22, -2);
+      ctx.fill();
+    }
+
+    // 1. Heavy Hydraulic Bipedal Legs & Wide Steel Footplates
+    const leftLegX = -22 + stride;
+    const rightLegX = 6 - stride;
+    const kickExtend = f.state === "kick" || f.state === "jumpkick" ? 26 : 0;
+
+    drawRoundedBox(ctx, leftLegX, -38, 16, 32, 4, "#475569", jointDark, 2.5);
+    drawRect(ctx, leftLegX + 5, -24, 6, 16, neonGlow);
+    drawRoundedBox(ctx, leftLegX - 5, -9, 28, 10, 3, hullTrim, jointDark, 2.5);
+
+    drawRoundedBox(ctx, rightLegX + kickExtend * 0.6, -38 - (kickExtend ? 10 : 0), 17, 32, 4, hullMain, jointDark, 2.5);
+    drawRect(ctx, rightLegX + 5 + kickExtend * 0.6, -24 - (kickExtend ? 10 : 0), 6, 16, neonGlow);
+    drawRoundedBox(ctx, rightLegX - 3 + kickExtend, -9 - (kickExtend ? 12 : 0), 30, 10, 3, hullTrim, jointDark, 2.5);
+
+    // 2. Massive Armored Swiss Robotics Torso Chassis
+    drawRoundedBox(ctx, -36, -106, 72, 72, 12, hullMain, jointDark, 3.5);
+    drawRoundedBox(ctx, -44, -112, 24, 28, 7, hullTrim, jointDark, 2.5);
+    drawRoundedBox(ctx, 20, -112, 24, 28, 7, hullTrim, jointDark, 2.5);
+    // Crisp White Swiss Cross on Pauldron!
+    drawRect(ctx, -37, -101, 10, 3.5, "#ffffff");
+    drawRect(ctx, -33.75, -104.5, 3.5, 10, "#ffffff");
+
+    // Tier-Specific Shoulder Weaponry & Golden Halo Crown (MK-IV 100k Colossus)!
+    if (isMk2 || isMk3 || isMk4) {
+      drawRoundedBox(ctx, -36, -129, 20, 17, 4, "#334155", neonGlow, 2);
+      drawRoundedBox(ctx, 16, -129, 20, 17, 4, "#334155", neonGlow, 2);
+      drawRect(ctx, 32, -124, 10, 7, neonGlow);
+      if (isMk4) {
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.ellipse(0, -138, 28, 7, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else {
+      drawRect(ctx, -14, -124, 4, 18, "#94a3b8");
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.arc(-12, -126, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      drawRoundedBox(ctx, -10, -120, 26, 14, 5, "#1e293b", neonGlow, 2);
+      drawRect(ctx, 2, -116, 11, 5, neonGlow);
+    }
+
+    // 3. TRANSPARENT ARMORED COCKPIT DOME — CHARACTER HIDING INSIDE WHEN PILOTED (OR OPEN HATCH WHEN PARKED)!
+    drawRoundedBox(ctx, -20, -98, 42, 38, 10, "#090d16", neonGlow, 2.5);
+    if (!isParked) {
+      drawRoundedBox(ctx, -9, -76, 20, 14, 4, f.shirt || "#dc2626", "#090d16", 1.5);
+      drawRoundedBox(ctx, -8, -91, 18, 16, 4, f.skin || "#f4c29f", "#090d16", 1.5);
+      drawRoundedBox(ctx, -9, -94, 20, 6, 2, f.hair || "#eab308", "#090d16", 1);
+      drawRect(ctx, 3, -85, 3.5, 3.5, "#090d16");
+      drawRect(ctx, 9, -72, 8, 4, "#4ade80");
+      drawRect(ctx, 12, -78, 3, 7, "#fde047");
+    } else {
+      // Empty Glowing Pilot Seat in Standby Mode
+      drawRoundedBox(ctx, -8, -84, 16, 20, 4, "#334155", "#94a3b8", 1.5);
+    }
+    drawRoundedBox(ctx, -19, -97, 40, 36, 9, "rgba(56, 189, 248, 0.22)", "rgba(255, 255, 255, 0.65)", 1.5);
+
+    // Glowing Chest Arc-Core
+    drawRoundedBox(ctx, -14, -54, 30, 12, 4, "#0f172a", neonGlow, 1.8);
+    drawRect(ctx, -10, -51, 22, 6, neonGlow);
+
+    // 4. Giant Hydraulic Servo Crusher Arm
+    const punchReach = f.state === "punch" ? 38 : 0;
+    drawRoundedBox(ctx, 12, -84, 26 + punchReach, 18, 5, "#475569", jointDark, 2.5);
+    drawRoundedBox(ctx, 34 + punchReach, -89, 22, 26, 6, hullTrim, "#ffffff", 2.5);
+    drawRect(ctx, 50 + punchReach, -85, 9, 6, neonGlow);
+    drawRect(ctx, 50 + punchReach, -73, 9, 6, neonGlow);
+
+    if (isAttacking) {
+      ctx.strokeStyle = neonGlow;
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(38 + punchReach * 0.6, -74, 42, -0.85, 0.85);
+      ctx.stroke();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(40 + punchReach * 0.6, -74, 40, -0.65, 0.65);
+      ctx.stroke();
+    }
+
+    const maxR = Math.max(1, f.robotMaxHp || 450);
+    const rRatio = Math.max(0, (f.robotHp || 0) / maxR);
+    if (rRatio < 0.3 && Math.floor(time / 90) % 2 === 0) {
+      drawRoundedBox(ctx, -30, -118, 10, 10, 5, "rgba(148, 163, 184, 0.75)");
+      drawRect(ctx, 24, -64, 6, 6, "#fde047");
+    }
+
+    ctx.restore();
+
+    // 5. Overhead Floating Robot Armor HP Bar (+ [F] ENTER Prompt when Parked on Street)!
+    if ((f.robotMaxHp || 0) > 0 && !f.inShopPreview) {
+      const barW = 104;
+      const bx = sx - barW / 2;
+      const by = Math.max(82, sy - 142 * scale - bob);
+      drawRoundedBox(ctx, bx, by, barW, 13, 4, "rgba(9, 13, 22, 0.92)", isParked ? "#fde047" : "#38bdf8", 1.6);
+      const fillCol = rRatio > 0.5 ? "#06b6d4" : rRatio > 0.25 ? "#eab308" : "#ef4444";
+      if (rRatio > 0) {
+        drawRoundedBox(ctx, bx + 2, by + 2, Math.max(4, Math.round((barW - 4) * rRatio)), 9, 3, fillCol);
+      }
+      const tFn = window.ZCR.t || ((k) => k);
+      const labelTxt = isParked
+        ? tFn("robotStandbyPrompt", { hp: f.robotHp })
+        : `🤖 ${f.robotHp}/${f.robotMaxHp} [F]`;
+      drawCrispText(ctx, labelTxt, sx, by - 5, {
+        size: 11.5,
+        align: "center",
+        family: FONT_MONO,
+        color: isParked ? "#fde047" : "#7dd3fc"
+      });
+    }
+  }
+
+  // --- AUTONOMOUS ZÜRICH COMBAT DRONES (CHF 1k WEAK / 2k MEDIUM / 3k STRONG GUNSHIP!) ---
+  function drawPlayerDrone(ctx, dr, camX, time) {
+    const sx = dr.x - camX;
+    if (sx < -100 || sx > 1380) return;
+    const sy = dr.z - (dr.y || 96);
+    const sc = dr.scale || 1;
+
+    // Subtle ground hover shadow
+    ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
+    ctx.beginPath();
+    ctx.ellipse(sx, dr.z - 2, 16 * sc, 4 * sc, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.scale((dr.facing || 1) * sc, sc);
+    // Aerodynamic forward pitch tilt & jet slipstream when flying out to hunt or returning!
+    const speedMag = Math.abs(dr.vx || 0);
+    if (speedMag > 2.2) {
+      ctx.rotate(Math.min(0.24, speedMag * 0.025));
+      ctx.strokeStyle = dr.mode === "hunt" ? "rgba(251, 146, 60, 0.55)" : "rgba(56, 189, 248, 0.55)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-16, 0);
+      ctx.lineTo(-16 - Math.min(28, speedMag * 3.2), -2);
+      ctx.stroke();
+    }
+
+    const spinW = 12 + Math.abs(Math.sin(time * 0.08 + (dr.id || 0))) * 10;
+    const armOffsets = dr.tier === "strong" ? [-26, -12, 12, 26] : dr.tier === "medium" ? [-22, 0, 22] : [-18, 18];
+
+    // Carbon-fiber rotor booms & high-RPM spinning rotor discs
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 2.5;
+    for (const ax of armOffsets) {
+      ctx.beginPath();
+      ctx.moveTo(0, -2);
+      ctx.lineTo(ax, -9);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(186, 230, 253, 0.65)";
+      ctx.beginPath();
+      ctx.ellipse(ax, -11, spinW * 0.6, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Swiss Drone Fuselage Pod + Swiss Cross + Under-slung Laser Turret
+    const podCol = dr.tier === "strong" ? "#dc2626" : dr.tier === "medium" ? "#1e3a8a" : "#f8fafc";
+    const trimCol = dr.tier === "strong" ? "#fde047" : dr.tier === "medium" ? "#facc15" : "#0284c7";
+    drawRoundedBox(ctx, -15, -8, 30, 14, 6, podCol, "#090d16", 2);
+    drawRect(ctx, -4, -3, 8, 2.5, "#ffffff");
+    drawRect(ctx, -1.25, -5.5, 2.5, 7.5, "#ffffff");
+    // Gimballed Target Sensor & Cannon Barrel
+    drawRoundedBox(ctx, 2, 4, 15, 7, 3, "#0f172a", trimCol, 1.5);
+    if ((dr.muzzleTimer || 0) > 0) {
+      ctx.fillStyle = trimCol;
+      ctx.beginPath();
+      ctx.arc(20, 7.5, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Mini Battery Gauge Above Drone
+    const bRatio = Math.max(0, (dr.shotsLeft || 0) / Math.max(1, dr.maxShots || 150));
+    drawRect(ctx, -14, -20, 28, 4, "#090d16");
+    drawRect(ctx, -14, -20, Math.max(2, Math.round(28 * bRatio)), 4, dr.color || "#4ade80");
+    ctx.restore();
+  }
+
   // --- HD FIGHTER & MYTHIC HERO RENDERER: STREET, SKIING, LAKE SWIMMING & SKY PARAGLIDING! ---
   function drawFighter(ctx, f, camX, time, playerLevel = 1) {
     if (f.blinkHide) return;
+
+    if (f.isPlayer && f.inRobot && (f.robotHp || 0) > 0 && !f.isIllusion) {
+      drawZurichRobotMech(ctx, f, f.x - camX, f.z - (f.y || 0), f.z, time);
+      return;
+    }
 
     const ultActive = Boolean(
       (f.isPlayer && (f.ultTimer > 0 || f.demonTimer > 0)) ||
@@ -1553,8 +1808,8 @@
       ctx.restore();
     }
 
-    // 1. SWIMMING IN LAKE MODE
-    if (f.inWater && f.y <= 4) {
+    // 1. SWIMMING IN LAKE/RIVER MODE (Only when in water at surface y <= 4 and NOT Hydroflying!)
+    if (f.inWater && !f.isHydroflying && f.y <= 4) {
       const swimBob = Math.sin(time * 0.008 + (f.id || 0)) * 3;
       ctx.strokeStyle = "rgba(224, 242, 254, 0.85)";
       ctx.lineWidth = 2.5;
@@ -1605,6 +1860,79 @@
       Math.PI * 2
     );
     ctx.fill();
+
+    // 1b. RIVER & LAKE HYDROFLYING RIG (Surface Pump Ski + Curved Hose + Twin Roaring Water-Jet Columns + Flyboard!)
+    if (f.isHydroflying && f.state !== "ko") {
+      const pumpX = sx - (f.facing || 1) * 28;
+      const foamR = 26 + Math.sin(time * 0.02 + (f.id || 0)) * 5;
+
+      // Churning Whitewater Surface Foam Rings & Tow-Pump Unit on River/Lake Surface
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.92)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(sx, groundY + 1, foamR, 8, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      drawRoundedBox(ctx, pumpX - 16, groundY - 6, 32, 11, 5, f.isPlayer ? "#dc2626" : "#f97316", "#ffffff", 1.8);
+
+      // Curved High-Pressure Supply Hose from Surface Pump up to Flyboard
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(pumpX, groundY - 2);
+      ctx.quadraticCurveTo(sx - (f.facing || 1) * 34, (groundY + sy) * 0.52, sx, sy + 2);
+      ctx.stroke();
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // Twin Pressurized White-Cyan Water Jet Columns Blasting Down to Water Surface!
+      const jetHeight = Math.max(12, groundY - sy);
+      for (const jx of [-10, 10]) {
+        const spread = Math.sin(time * 0.04 + jx) * 2.5;
+        ctx.fillStyle = "rgba(56, 189, 248, 0.58)";
+        ctx.beginPath();
+        ctx.moveTo(sx + jx - 4, sy + 2);
+        ctx.lineTo(sx + jx - 10 + spread, groundY + 2);
+        ctx.lineTo(sx + jx + 10 + spread, groundY + 2);
+        ctx.lineTo(sx + jx + 4, sy + 2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Bright White Pressurized Inner Core Stream
+        ctx.fillStyle = "rgba(240, 249, 255, 0.92)";
+        ctx.beginPath();
+        ctx.moveTo(sx + jx - 2, sy + 2);
+        ctx.lineTo(sx + jx - 4.5 - spread * 0.5, groundY + 1);
+        ctx.lineTo(sx + jx + 4.5 - spread * 0.5, groundY + 1);
+        ctx.lineTo(sx + jx + 2, sy + 2);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Cascading Spray Droplets Along the Water Columns
+      ctx.fillStyle = "#ffffff";
+      for (let d = 0; d < 5; d++) {
+        const prog = ((time * 0.012 + d * 0.2) % 1);
+        const dy = sy + 6 + prog * (jetHeight - 6);
+        const dx = sx + (d % 2 === 0 ? -13 : 13) + Math.sin(time * 0.03 + d) * 4;
+        ctx.beginPath();
+        ctx.arc(dx, dy, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Carbon-Neon Hydro-Flyboard Deck & Jet Boots Under Feet
+      drawRoundedBox(
+        ctx,
+        sx - 22,
+        sy - 3,
+        44,
+        7,
+        3,
+        f.isPlayer ? "#06b6d4" : "#f97316",
+        "#ffffff",
+        2
+      );
+    }
 
     // 2. PARAGLIDER WING CANOPY BILLOWING OVERHEAD!
     if (f.isParagliding && f.state !== "ko") {
@@ -2115,7 +2443,19 @@
     } else if (zone.theme === "prime_lobby" || zone.theme === "prime_interior" || zone.theme === "prime_top") {
       // PRIME TOWER ZÜRICH (126m Teal Faceted Glass Skyscraper — Floors 1, 18 & 35!)
       if (zone.theme === "prime_lobby") {
-        const ptX = 640 - camX * 0.45;
+        // TECHNOPARK ZÜRICH (Zürich-West Startup Hub) + PRIME TOWER (35 Floors)!
+        const tpX = 210 - camX * 0.45;
+        drawRoundedBox(ctx, tpX, 152, 390, 314, 6, "#1e293b", "#38bdf8", 3);
+        for (let wy = 188; wy < 430; wy += 44) {
+          drawRect(ctx, tpX + 20, wy, 350, 20, "rgba(56, 189, 248, 0.28)");
+        }
+        drawCrispText(ctx, "TECHNOPARK ZÜRICH • ROBOTICS", tpX + 195, 178, {
+          size: 16.5,
+          align: "center",
+          color: "#38bdf8"
+        });
+
+        const ptX = 660 - camX * 0.45;
         drawRoundedBox(ctx, ptX, 18, 420, 450, 6, "#0d9488", "#2dd4bf", 3.5);
         for (let gy = 36; gy < 430; gy += 36) {
           drawRect(ctx, ptX + 12, gy, 396, 3, "rgba(15, 23, 42, 0.4)");
@@ -3186,19 +3526,41 @@
         }
       }
 
+      if (zone.isRiver) {
+        // Animated Flowing Swiss River Current Streaks (Limmat / Rhine)!
+        ctx.strokeStyle = "rgba(186, 230, 253, 0.42)";
+        ctx.lineWidth = 2;
+        for (let ry = 608; ry <= 704; ry += 24) {
+          const shift = ((Math.floor(time * 0.14) + ry * 7) % 140);
+          for (let rx = -140 + shift; rx < W + 140; rx += 140) {
+            ctx.beginPath();
+            ctx.moveTo(rx, ry);
+            ctx.lineTo(rx + 46, ry);
+            ctx.stroke();
+          }
+        }
+      }
+
       for (const lxWorld of [580, 1180, 1780]) {
         const lx = lxWorld - camX;
         if (lx < -80 || lx > W + 80) continue;
         drawRect(ctx, lx - 14, 578, 5, 36, "#e2e8f0");
         drawRect(ctx, lx + 14, 578, 5, 36, "#e2e8f0");
         drawRect(ctx, lx - 14, 590, 33, 4, "#cbd5e1");
-        drawCrispText(
-          ctx,
-          player.swimGear ? (zone.isIndoorPool ? "▼ SWIM 50M LAPS" : "▼ SWIM IN LAKE") : "🔒 TAKE SWIM COURSE",
-          lx,
-          574,
-          { size: 13, align: "center", color: player.swimGear ? "#7dd3fc" : "#fde047" }
-        );
+        const waterPrompt = zone.isIndoorPool
+          ? player.swimGear
+            ? "▼ SWIM 50M LAPS"
+            : "🔒 TAKE SWIM COURSE"
+          : player.hydroflyGear
+          ? "🌊 HYDROFLY OVER WATER!"
+          : player.swimGear
+          ? "▼ SWIM (BUY HYDROFLY AT SHOP!)"
+          : "🔒 BUY SWIM / HYDROFLY GEAR";
+        drawCrispText(ctx, waterPrompt, lx, 574, {
+          size: 13,
+          align: "center",
+          color: player.hydroflyGear ? "#4ade80" : player.swimGear ? "#7dd3fc" : "#fde047"
+        });
       }
     } else {
       drawRect(ctx, 0, 464, W, 32, zone.isSkiZone ? "#f1f5f9" : "#cbd5e1");
@@ -3369,7 +3731,89 @@
     drawRect(ctx, 0, 64, W, 230, shop.wallColor);
     drawRect(ctx, 0, 294, W, 68, shop.floorColor);
 
-    if (shop.theme === "lab") {
+    if (shop.theme === "drones") {
+      // ZÜRICH AUTONOMOUS DRONE SHOP FLIGHT CAGE & SQUADRON TELEMETRY!
+      drawRoundedBox(ctx, 78, 86, 460, 198, 10, "#090d16", "#4ade80", 2.5);
+      for (let gx = 110; gx < 520; gx += 46) {
+        drawRect(ctx, gx, 90, 1, 190, "rgba(74, 222, 128, 0.2)");
+      }
+      ["weak", "medium", "strong"].forEach((tr, idx) => {
+        drawPlayerDrone(
+          ctx,
+          {
+            id: idx + 1,
+            tier: tr,
+            x: 165 + idx * 140,
+            z: 245,
+            y: 78 + Math.sin(time * 0.006 + idx) * 8,
+            facing: 1,
+            scale: idx === 2 ? 1.25 : idx === 1 ? 1.08 : 0.9,
+            shotsLeft: 100,
+            maxShots: 100,
+            color: idx === 2 ? "#ef4444" : idx === 1 ? "#facc15" : "#38bdf8"
+          },
+          0,
+          time
+        );
+      });
+      const activeDrones = (player.drones && player.drones.length) || 0;
+      drawRoundedBox(ctx, 760, 88, 468, 194, 12, "#090d16", "#4ade80", 3);
+      drawSwissFlag(ctx, 782, 104, 28);
+      drawCrispText(ctx, "ZÜRICH AUTONOMOUS DRONE HANGAR", 824, 125, { size: 18.5, color: "#fde047" });
+      drawCrispText(ctx, `🚁 ACTIVE DRONE WING: ${activeDrones} / 3 DRONES`, 994, 174, {
+        size: 18,
+        align: "center",
+        family: FONT_MONO,
+        color: "#4ade80"
+      });
+      drawCrispText(ctx, "CHF 1k (Weak)  •  CHF 2k (Medium)  •  CHF 3k (Strong Gunship)", 994, 212, {
+        size: 13.5,
+        align: "center",
+        family: FONT_MONO,
+        color: "#7dd3fc",
+        outline: null
+      });
+      drawCrispText(ctx, "Drones fly alongside you & automatically shoot enemies!", 994, 246, {
+        size: 12.5,
+        align: "center",
+        color: "#fde047",
+        outline: null
+      });
+    } else if (shop.theme === "robotics") {
+      // ZÜRICH ROBOTICS STARTUP HANGAR (Exo-Mech Gantry Bay, Servo Blueprints & Live Robot Telemetry)!
+      for (let gx = 84; gx < 540; gx += 145) {
+        drawRoundedBox(ctx, gx, 86, 118, 200, 8, "#090d16", "#38bdf8", 2.5);
+        drawRect(ctx, gx + 14, 106, 90, 6, "#0284c7");
+        drawRect(ctx, gx + 14, 126, 64, 6, "#4ade80");
+        drawRoundedBox(ctx, gx + 28, 152, 62, 92, 8, "#1e293b", "#facc15", 2);
+      }
+      drawRoundedBox(ctx, 760, 88, 468, 194, 12, "#090d16", player.inRobot ? "#4ade80" : "#38bdf8", 3);
+      drawSwissFlag(ctx, 782, 104, 28);
+      drawCrispText(ctx, "ZÜRICH ROBOTICS EXO-MECH BAY", 824, 125, { size: 19, color: "#fde047" });
+      drawCrispText(
+        ctx,
+        player.inRobot
+          ? `🤖 ACTIVE ROBOT: ${player.robotHp} / ${player.robotMaxHp} HP`
+          : "🤖 NO ROBOT ACTIVE — SELECT MK-I OR MK-II BELOW!",
+        994,
+        172,
+        { size: 17.5, align: "center", family: FONT_MONO, color: player.inRobot ? "#4ade80" : "#7dd3fc" }
+      );
+      drawCrispText(
+        ctx,
+        `HERO SAFE INSIDE: ${player.hp}/${player.maxHp} HP  •  SKILL MP: ${player.mp}/${player.maxMp}`,
+        994,
+        208,
+        { size: 13.5, align: "center", family: FONT_MONO, color: "#cbd5e1", outline: null }
+      );
+      drawCrispText(
+        ctx,
+        "Enemies hit ONLY Robot HP! At 0 Robot HP, mech breaks & you return to normal.",
+        994,
+        246,
+        { size: 12, align: "center", color: "#fde047", outline: null }
+      );
+    } else if (shop.theme === "lab") {
       // High-Tech Google Zürich / CERN LHC / Roche / CSCS Lab Interior!
       for (let rx = 90; rx < 560; rx += 110) {
         drawRoundedBox(ctx, rx, 92, 84, 195, 6, "#090d16", shop.accentColor, 2.5);
@@ -3415,6 +3859,12 @@
         state: "idle",
         isPlayer: true,
         heroStyle: player.heroStyle,
+        inRobot: Boolean(player.inRobot && (player.robotHp || 0) > 0),
+        inShopPreview: true,
+        robotModel: player.robotModel,
+        robotHp: player.robotHp,
+        robotMaxHp: player.robotMaxHp,
+        scale: player.inRobot ? 0.78 : 1,
         shirt: player.shirt || "#dc2626",
         pants: player.pants || "#1d4ed8",
         skin: player.skin || "#f4c29f",
@@ -3556,7 +4006,8 @@
     );
 
     const eq = [];
-    if (player.swimGear) eq.push("SWIM");
+    if (player.hydroflyGear) eq.push("HYDROFLY");
+    else if (player.swimGear) eq.push("SWIM");
     if (player.skiGear) eq.push("SKIS");
     if (player.paraglideGear) eq.push("PARAGLIDER");
     drawCrispText(ctx, `${t("shopGear")}: ${eq.length ? eq.join(" • ") : t("shopGearNone")}`, 838, 554, {
@@ -4663,6 +5114,8 @@
     drawSummonedUnit,
     drawSpellZoneEffect,
     drawSkillProjectile,
+    drawZurichRobotMech,
+    drawPlayerDrone,
     drawResurrectionCeremony,
     drawResurrectionOverlayBanner,
     drawZoneWorld,

@@ -3,11 +3,12 @@
   "use strict";
 
   let currentLang = "en"; // "en" | "zh" | "de"
+  const GAME_VERSION = "1.0.0";
 
   const I18N = {
     en: {
       langLabel: "LANG: EN",
-      gameTitle: "LIMMAT CITY RANSOM",
+      gameTitle: "LIMMAT CITY RANSOM v1.0",
       gameSub: "OPERATION EDELWEISS • 16 MYTHIC HEROES",
       headerSubtitle: "ZÜRICH • REGA ALPS • INTERLAKEN • MUNICH • LONDON • TORONTO / VANCOUVER • SEOUL • SINGAPORE",
       btnMission: "MISSION [B]",
@@ -20,6 +21,7 @@
       ctrlMove: "Move / Climb",
       ctrlCombat: "3-Hit Combo / Jump / ↓+J Slam",
       ctrlSkills: "Hero Skills (4 = Lv.6 Ult)",
+      ctrlRobot: "Enter/Exit Robot",
       ctrlItem: "Use HP/MP Item",
       ctrlInteract: "Shop / Enter Station / Rega / Lift",
       ctrlMenus: "Mission / Stats",
@@ -134,6 +136,20 @@
       resurrectBannerSubPaid: "Paid CHF {cost}  •  Remaining Wallet: CHF {chf}  •  Recharging 100% HP & MP",
       resurrectBannerSubFree: "🐂 ANCESTRAL REINCARNATION (FREE)  •  Recharging 100% HP & MP",
       resurrectCompleteToast: "✨ HERO RESURRECTED! FULL HP & MP RESTORED!",
+      hudRobotHp: "BOT",
+      robotBoardToast: "🤖 PILOTING ZÜRICH EXO-MECH ({hp} ROBOT HP — [F] EXIT)!",
+      robotExitToast: "🤖 EXITED ROBOT — PRESS [F] ANYTIME TO RE-ENTER!",
+      robotEnterToast: "🤖 ENTERED ROBOT ({hp}/{max} HP)!",
+      robotNoneToast: "🤖 NO ROBOT OWNED! VISIT TECHNOPARK OR OERLIKON (CHF 5k–100k)!",
+      robotStandbyPrompt: "[F] ENTER ROBOT ({hp} HP)",
+      robotBreakToast: "💥 ROBOT BROKEN DOWN! HERO EJECTED (OWN HP/MP)!",
+      robotBreakBubble: "🤖💥 ROBOT DOWN! BACK TO NORMAL FIGHTING!",
+      droneDeployToast: "🚁 {name} DEPLOYED! AUTO-ATTACKING ENEMIES!",
+      droneDepletedToast: "🚁 DRONE BATTERY EXPENDED!",
+      hydroLaunchToast: "🌊 HYDRO-FLYBOARD JETS ACTIVE! [SPACE] SURGE HIGHER!",
+      hydroNeedShopBubble: "🌊 BUY HYDRO-FLYBOARD AT WATERSPORTS SHOP TO HYDROFLY!",
+      waterNeedGearBubble: "🌊 BUY SWIM OR HYDROFLY GEAR AT WATERSPORTS SHOP!",
+      robotWaterWarnBubble: "🤖 PRESS [F] TO PARK ROBOT ON QUAY BEFORE ENTERING WATER!",
       gameOverTitle: "💀 GAME OVER — HERO FALLEN!",
       gameOverSub: "Not enough Swiss Francs (CHF) left to pay the Level {lv} Resurrection Fee!",
       gameOverCantonsLine: "SWISS CANTONS COMPLETED:  {done} / 26",
@@ -144,7 +160,7 @@
     },
     zh: {
       langLabel: "语言: 中文",
-      gameTitle: "利马特河物语：雪绒花行动",
+      gameTitle: "利马特河物语 v1.0：雪绒花行动",
       gameSub: "四大奇幻阵营 • 16位神话英雄",
       headerSubtitle: "苏黎世班霍夫大街 • REGA高山救援 • 因特拉肯 • 慕尼黑 • 伦敦 • 加拿大 • 首尔 • 新加坡",
       btnMission: "任务 [B]",
@@ -157,6 +173,7 @@
       ctrlMove: "移动 / 爬梯",
       ctrlCombat: "三连击 / 跳跃 / ↓+J空砸",
       ctrlSkills: "英雄技能 (4键=6级大招)",
+      ctrlRobot: "进/出机甲",
       ctrlItem: "使用红蓝补给",
       ctrlInteract: "进店 / 进车站 / Rega停机坪 / 电梯",
       ctrlMenus: "任务 / 状态",
@@ -271,6 +288,20 @@
       resurrectBannerSubPaid: "已自动扣除 CHF {cost}  •  剩余余额: CHF {chf}  •  正在充满100%生命与魔法",
       resurrectBannerSubFree: "🐂 牛头人先祖重生（免费）  •  正在充满100%生命与魔法",
       resurrectCompleteToast: "✨ 英雄满血满蓝复活归来！！",
+      hudRobotHp: "机甲",
+      robotBoardToast: "🤖 已驾驶苏黎世重型机甲 ({hp} 机甲生命 — 按 [F] 进出)！",
+      robotExitToast: "🤖 已离开机甲 —— 随时按 [F] 重新进入驾驶！",
+      robotEnterToast: "🤖 已进入机甲 ({hp}/{max} 耐久)！",
+      robotNoneToast: "🤖 尚未购买机甲！请去 Technopark 或 Oerlikon 选购 (CHF 5k–100k)！",
+      robotStandbyPrompt: "[F] 进入机甲 ({hp} 生命)",
+      robotBreakToast: "💥 机甲损毁解体！恢复英雄本体生命战斗！",
+      robotBreakBubble: "🤖💥 机甲耐久耗尽！切换回英雄本体！",
+      droneDeployToast: "🚁 {name} 已升空护航！自动攻击敌人！",
+      droneDepletedToast: "🚁 战斗无人机电量耗尽！",
+      hydroLaunchToast: "🌊 水上飞行器喷射升空！按 [空格] 冲刺拔高！",
+      hydroNeedShopBubble: "🌊 去岸边水上运动店购买水上飞行器即可腾空飞驰！",
+      waterNeedGearBubble: "🌊 请先去岸边商店购买泳装或水上飞行器装备！",
+      robotWaterWarnBubble: "🤖 请先按 [F] 将重型机甲停在岸边再下水飞行！",
       gameOverTitle: "💀 游戏结束 (GAME OVER) —— 资金不足无法复活！",
       gameOverSub: "当前剩余瑞士法郎不足以支付 {lv} 级英雄的复活费用！",
       gameOverCantonsLine: "本局已完成瑞士州任务:  {done} / 26 州",
@@ -281,7 +312,7 @@
     },
     de: {
       langLabel: "SPRACHE: DE",
-      gameTitle: "LIMMAT CITY RANSOM",
+      gameTitle: "LIMMAT CITY RANSOM v1.0",
       gameSub: "OPERATION EDELWEISS • 16 MYTHISCHE HELDEN",
       headerSubtitle: "BAHNHOFSTRASSE • REGA ALPEN • INTERLAKEN • MÜNCHEN • LONDON • KANADA • SEOUL • SINGAPUR",
       btnMission: "MISSION [B]",
@@ -294,6 +325,7 @@
       ctrlMove: "Bewegen / Leiter",
       ctrlCombat: "3er-Kombo / Sprung / ↓+J Slam",
       ctrlSkills: "Helden-Skills (4 = Lv.6 Ult)",
+      ctrlRobot: "Roboter Ein/Aus",
       ctrlItem: "HP/MP-Item nutzen",
       ctrlInteract: "Laden / Station / Rega / Lift",
       ctrlMenus: "Mission / Werte",
@@ -408,6 +440,20 @@
       resurrectBannerSubPaid: "CHF {cost} abgezogen  •  Restguthaben: CHF {chf}  •  100% LP & MP laden",
       resurrectBannerSubFree: "🐂 AHNEN-REINKARNATION (GRATIS)  •  100% LP & MP laden",
       resurrectCompleteToast: "✨ HELD WIEDERAUFERSTANDEN! VOLLE LP & MP!",
+      hudRobotHp: "MECH",
+      robotBoardToast: "🤖 ZÜRICH EXO-ROBOTER AKTIV ({hp} MECH-LP — [F] AUSSTEIGEN)!",
+      robotExitToast: "🤖 ROBOTER VERLASSEN — DRÜCKE [F] ZUM EINSTEIGEN!",
+      robotEnterToast: "🤖 ROBOTER BETRETEN ({hp}/{max} LP)!",
+      robotNoneToast: "🤖 KEIN ROBOTER! KAUFE EINEN IM TECHNOPARK / OERLIKON (CHF 5k–100k)!",
+      robotStandbyPrompt: "[F] ROBOTER BETRETEN ({hp} LP)",
+      robotBreakToast: "💥 ROBOTER ZERSTÖRT! ZURÜCK IM NORMALMODUS!",
+      robotBreakBubble: "🤖💥 ROBOTER DEFEKT! KÄMPFE NORMAL WEITER!",
+      droneDeployToast: "🚁 {name} AKTIV! GREIFT GEGNER AUTOMATISCH AN!",
+      droneDepletedToast: "🚁 DROHNEN-AKKU LEER!",
+      hydroLaunchToast: "🌊 HYDRO-FLYBOARD AKTIV! [LEERTASTE] HÖHER STEIGEN!",
+      hydroNeedShopBubble: "🌊 KAUFE DAS HYDRO-FLYBOARD IM WASSERSPORT-SHOP!",
+      waterNeedGearBubble: "🌊 KAUFE SCHWIMM- ODER HYDROFLY-AUSRÜSTUNG IM SHOP!",
+      robotWaterWarnBubble: "🤖 DRÜCKE [F], UM DEN ROBOTER AM UFER ZU PARKEN!",
       gameOverTitle: "💀 GAME OVER — NICHT GENUG CHF ZUR WIEDERBELEBUNG!",
       gameOverSub: "Dein Guthaben reicht nicht für die Stufe-{lv}-Wiederbelebung!",
       gameOverCantonsLine: "ABGESCHLOSSENE SCHWEIZER KANTONE:  {done} / 26",
@@ -843,6 +889,7 @@
         `<div class="ctrl-group"><kbd>WASD</kbd> ${t("ctrlMove")}</div>` +
         `<div class="ctrl-group"><kbd>J</kbd>/<kbd>K</kbd>/<kbd>Space</kbd> ${t("ctrlCombat")}</div>` +
         `<div class="ctrl-group"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> ${t("ctrlSkills")}</div>` +
+        `<div class="ctrl-group"><kbd>F</kbd> ${t("ctrlRobot")}</div>` +
         `<div class="ctrl-group"><kbd>U</kbd> ${t("ctrlItem")}</div>` +
         `<div class="ctrl-group"><kbd>E</kbd> ${t("ctrlInteract")}</div>` +
         `<div class="ctrl-group"><kbd>B</kbd>/<kbd>C</kbd>/<kbd>Tab</kbd> ${t("ctrlMenus")}</div>`;
@@ -1279,6 +1326,7 @@
 
   window.ZCR = window.ZCR || {};
   Object.assign(window.ZCR, {
+    GAME_VERSION,
     I18N,
     HERO_FACTIONS,
     MYTHIC_HEROES,

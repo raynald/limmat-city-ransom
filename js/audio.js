@@ -382,6 +382,51 @@
       this.playTone(261.63, 0.35, "sawtooth", 0.08, 523.25, 0.05);
     }
 
+    sfxRobotBoard() {
+      // Heavy hydraulic servo lock + Zürich Exo-Mech turbine power-up!
+      this.playNoise(0.12, 0.16, 750);
+      this.playTone(110, 0.22, "sawtooth", 0.12, 220);
+      [261.63, 329.63, 392.0, 523.25].forEach((n, i) => {
+        this.playTone(n, 0.12, "square", 0.09, null, 0.1 + i * 0.055);
+      });
+    }
+
+    sfxRobotHit() {
+      // Metallic titanium armor clang!
+      this.playNoise(0.07, 0.16, 1800);
+      this.playTone(290, 0.08, "square", 0.1, 145);
+    }
+
+    sfxRobotBreak() {
+      // Dramatic robotic overload + hydraulic ejection burst!
+      this.playNoise(0.32, 0.24, 520);
+      this.playTone(240, 0.28, "sawtooth", 0.14, 55);
+      this.playTone(180, 0.26, "square", 0.11, 42, 0.08);
+    }
+
+    sfxRobotExit() {
+      // Crisp pneumatic cockpit canopy release!
+      this.playNoise(0.09, 0.12, 1400);
+      this.playTone(392, 0.09, "triangle", 0.08, 261.63);
+    }
+
+    sfxDroneShot(tier = "weak") {
+      if (tier === "strong") {
+        this.playTone(740, 0.07, "sawtooth", 0.07, 220);
+        this.playNoise(0.06, 0.09, 1600, 0.02);
+      } else if (tier === "medium") {
+        this.playTone(880, 0.055, "square", 0.055, 360);
+      } else {
+        this.playTone(1046.5, 0.04, "triangle", 0.045, 520);
+      }
+    }
+
+    sfxHydroJet() {
+      // Pressurized water-jet whoosh + turbine surge!
+      this.playNoise(0.18, 0.14, 1550);
+      this.playTone(195, 0.16, "triangle", 0.08, 420);
+    }
+
     sfxMysteryBad(kind = "dizzy") {
       if (kind === "poison") {
         this.playNoise(0.22, 0.14, 620);

@@ -29,6 +29,7 @@
     ENEMY_TEMPLATES,
     KO_QUOTES,
     WATER_KO_QUOTES,
+    HYDRO_KO_QUOTES,
     SKI_KO_QUOTES,
     PARA_KO_QUOTES,
     BEAST_KO_QUOTES,
@@ -71,6 +72,8 @@
     drawSummonedUnit,
     drawSpellZoneEffect,
     drawSkillProjectile,
+    drawZurichRobotMech,
+    drawPlayerDrone,
     drawResurrectionCeremony,
     drawResurrectionOverlayBanner,
     drawZoneWorld,
@@ -507,11 +510,13 @@
       hasGA: false,
       easyRide: false,
       swimGear: false,
+      hydroflyGear: false,
       skiGear: false,
       paraglideGear: false,
       learnedSwiss: false,
       zrhCourierMet: false,
       inWater: false,
+      isHydroflying: false,
       onSkis: false,
       isParagliding: false,
       _floorEnemiesLeft: 0,
@@ -538,6 +543,14 @@
       resurrectMaxTimer: 600,
       resurrectCost: 0,
       resurrectFree: false,
+      inRobot: false,
+      robotModel: null,
+      robotScale: 1.2,
+      robotHp: 0,
+      robotMaxHp: 0,
+      robotBreakAnim: 0,
+      parkedRobot: null,
+      drones: [],
       stunTimer: 0,
       dizzyTimer: 0,
       poisonTimer: 0,
@@ -765,6 +778,7 @@
   function spawnEnemy(templateKey, x, z, inWater = false) {
     const tpl = ENEMY_TEMPLATES[templateKey];
     const isPara = Boolean(tpl.isParagliding);
+    const isHydro = Boolean(tpl.isHydroflying);
     const pLv = game.player ? game.player.level : 1;
 
     // Challenging Enemy Level, Tougher HP/Attack, Enemy MP, and Steeper Level-Scaled XP & Dropped CHF!
@@ -802,6 +816,9 @@
     } else if (tpl.isAirportCriminal) {
       enemySkills = scaledLv >= 4 ? ["wind_walk", "shockwave", "bladestorm"] : ["wind_walk", "shockwave"];
       skillBadge = "🌪️";
+    } else if (templateKey === "hydroflyer") {
+      enemySkills = ["shockwave", "frost_nova"];
+      skillBadge = "🌊";
     } else if (templateKey === "suit" || templateKey === "diver") {
       enemySkills = scaledLv >= 3 ? ["mana_burn", "frost_nova"] : ["mana_burn"];
       skillBadge = "🔥";
@@ -813,7 +830,7 @@
       skillBadge = "⚡";
     }
 
-    const startY = isPara ? 78 + Math.random() * 30 : tpl.isAerial ? tpl.hoverY || 74 : 0;
+    const startY = isPara ? 78 + Math.random() * 30 : isHydro ? 68 + Math.random() * 14 : tpl.isAerial ? tpl.hoverY || 74 : 0;
 
     return {
       id: uidCounter++,
@@ -870,6 +887,7 @@
       scale: tpl.scale || 1,
       onSkis: Boolean(tpl.onSkis),
       isParagliding: isPara,
+      isHydroflying: isHydro,
       inWater: Boolean(inWater || tpl.inWaterOnly),
       weapon: null,
       invulnTimer: 0,
@@ -894,6 +912,7 @@
     p.vz = 0;
     p.vy = 0;
     p.inWater = false;
+    p.isHydroflying = false;
     p.isParagliding = false;
     p.onSkis = Boolean(zone.isSkiZone && p.skiGear);
     p.onLadder = false;
@@ -902,6 +921,17 @@
     p.dropThroughTimer = 0;
     p.comboStep = 1;
     p.comboWindowTimer = 0;
+    if (p.drones && p.drones.length > 0) {
+      p.drones.forEach((dr, di) => {
+        dr.x = p.x + (di === 0 ? -42 : di === 1 ? 44 : -76);
+        dr.z = p.z;
+        dr.y = 98 + di * 12;
+        dr.vx = 0;
+        dr.vz = 0;
+        dr.mode = "escort";
+        dr.targetId = null;
+      });
+    }
     if ((p.resurrectTimer || 0) > 0) {
       p.resurrectTimer = 0;
       p.hp = p.maxHp;
@@ -1016,9 +1046,11 @@
 
     if (zone.hasSwimmableLake && zone.waterEnemyCount) {
       const waterPool = getZoneWaterBeastPool ? getZoneWaterBeastPool(zone) : ["swan", "diver"];
-      for (let w = 0; w < zone.waterEnemyCount; w++) {
-        const wType = waterPool[w % waterPool.length];
-        game.enemies.push(spawnEnemy(wType, 620 + w * 580, 625 + (w % 2) * 35, true));
+      const totalWater = !zone.isIndoorPool ? Math.max(3, zone.waterEnemyCount) : zone.waterEnemyCount;
+      for (let w = 0; w < totalWater; w++) {
+        // Outdoor Rivers & Lakes always spawn both Aquatic Beasts/Divers AND soaring Hydroflyer Jet-Aces!
+        const wType = !zone.isIndoorPool && w === totalWater - 1 ? "hydroflyer" : waterPool[w % waterPool.length];
+        game.enemies.push(spawnEnemy(wType, 580 + w * 480, 622 + (w % 2) * 34, true));
       }
     }
 
@@ -1301,7 +1333,9 @@
     let total = minVal + Math.floor(Math.random() * (maxVal - minVal + 1));
     while (total > 0) {
       let val = 1;
-      if (total >= 1000) val = 1000;
+      if (total >= 10000) val = 10000;
+      else if (total >= 5000) val = 5000;
+      else if (total >= 1000) val = 1000;
       else if (total >= 500) val = 500;
       else if (total >= 200) val = 200;
       else if (total >= 100) val = 100;
@@ -1526,6 +1560,23 @@
 
   function rollSwisslosTicket(ticketType) {
     const r = Math.random();
+    if (ticketType === "euromillions") {
+      // Swisslos EuroMillions Super-Draw — Cost CHF 100, Win up to CHF 100,000 for Mega Robots!
+      const balls = [7, 14, 23, 38, 44, 9];
+      if (r < 0.06) {
+        return { type: "lotto", prize: 100000, balls, detail: "💎 EUROMILLIONS CHF 100,000 SUPER-JACKPOT!! BUY COLOSSUS MECH!!" };
+      }
+      if (r < 0.18) {
+        return { type: "lotto", prize: 15000, balls, detail: "💎 EUROMILLIONS 2ND PRIZE — +CHF 15,000!!" };
+      }
+      if (r < 0.38) {
+        return { type: "lotto", prize: 5000, balls, detail: "💎 EUROMILLIONS 3RD PRIZE — +CHF 5,000 (ROBOT FUND)!" };
+      }
+      if (r < 0.65) {
+        return { type: "lotto", prize: 1200, balls, detail: "💎 EUROMILLIONS WIN — +CHF 1,200 (DRONE FUND)!" };
+      }
+      return { type: "lotto", prize: 0, balls, detail: "No EuroMillions match this draw — try again!" };
+    }
     if (ticketType === "lotto") {
       // Swiss Lotto 6/42 + Lucky Star (1..6) — Cost CHF 25, Jackpot CHF 3,500!
       const pool = [];
@@ -1917,6 +1968,7 @@
       (choice.grantPass === "halbtax" && p.hasHalbtax) ||
       (choice.grantPass === "ga" && p.hasGA) ||
       (choice.grantGear && !choice.storyTrigger && p[choice.grantGear]) ||
+      (choice.robotModel && p.robotModel === choice.robotModel && p.robotHp >= p.robotMaxHp) ||
       (choice.trainingId && p.completedTrainings.has(choice.trainingId));
 
     if (alreadyOwned) {
@@ -1945,6 +1997,64 @@
     }
 
     p.chf -= choice.price;
+
+    // --- 🤖 ZÜRICH ROBOTICS STARTUP: BOARD MULTI-SIZE EXO-MECH (CHF 5k – 100k)! ---
+    if (choice.robotModel) {
+      p.inRobot = true;
+      p.robotModel = choice.robotModel;
+      p.robotScale = choice.robotScale || 1.2;
+      p.robotMaxHp = choice.robotHp || 450;
+      p.robotHp = p.robotMaxHp;
+      p.parkedRobot = null;
+      if (audio.sfxRobotBoard) audio.sfxRobotBoard();
+      else audio.sfxLevelUp();
+      ss.message = `${shop.buyQuote} [${p.robotHp}/${p.robotMaxHp} ROBOT HP!]`;
+      ss.talkTimer = 135;
+      addFloatText(t("robotBoardToast", { hp: p.robotMaxHp }), p.x - game.camX, p.z - 120, "#38bdf8");
+      return;
+    }
+
+    // --- 🚁 ZÜRICH AUTONOMOUS DRONE SHOP: DEPLOY WEAK / MEDIUM / STRONG COMBAT DRONES (CHF 1k – 3k)! ---
+    if (choice.droneTier) {
+      const specs = {
+        weak: { tier: "weak", label: "LIMMAT-BEE MK-I", fireEvery: 52, dmg: 16, flySpeed: 7.4, engageRange: 145, radarRange: 860, maxShots: 150, scale: 0.92, color: "#38bdf8" },
+        medium: { tier: "medium", label: "GLATTAL-FALCON MK-II", fireEvery: 40, dmg: 30, flySpeed: 8.8, engageRange: 155, radarRange: 900, maxShots: 220, scale: 1.14, color: "#facc15" },
+        strong: { tier: "strong", label: "ALPINE-VALKYRIE MK-III", fireEvery: 30, dmg: 54, flySpeed: 10.4, engageRange: 165, radarRange: 960, maxShots: 300, scale: 1.36, color: "#ef4444", isGunship: true }
+      };
+      const sp = specs[choice.droneTier] || specs.weak;
+      const newDrone = {
+        id: uidCounter++,
+        ...sp,
+        shotsLeft: sp.maxShots,
+        fireCd: 12,
+        muzzleTimer: 0,
+        mode: "escort",
+        targetId: null,
+        vx: 0,
+        vz: 0,
+        x: p.x,
+        z: p.z,
+        y: 102,
+        facing: p.facing
+      };
+      p.drones = p.drones || [];
+      if (p.drones.length >= 3) {
+        // Replace lowest-battery / weakest drone when already at max 3-drone squadron
+        let minIdx = 0;
+        for (let i = 1; i < p.drones.length; i++) {
+          if (p.drones[i].shotsLeft < p.drones[minIdx].shotsLeft) minIdx = i;
+        }
+        p.drones[minIdx] = newDrone;
+      } else {
+        p.drones.push(newDrone);
+      }
+      if (audio.sfxRobotBoard) audio.sfxRobotBoard();
+      else audio.sfxBuyEat();
+      ss.message = `${shop.buyQuote} [${sp.label} • ${p.drones.length}/3 ACTIVE DRONES!]`;
+      ss.talkTimer = 135;
+      addFloatText(t("droneDeployToast", { name: sp.label }), p.x - game.camX, p.z - 120, "#4ade80");
+      return;
+    }
 
     // --- 🍀 SWISSLOS SCRATCH CARD & SWISS LOTTO! ---
     if (choice.swisslosType) {
@@ -2124,6 +2234,7 @@
       ss.message = "SwissPass GA active!";
     } else if (choice.grantGear) {
       p[choice.grantGear] = true;
+      if (choice.grantGear === "hydroflyGear") p.swimGear = true;
       if (choice.grantGear === "skiGear" && ZONES[game.zoneIndex].isSkiZone) p.onSkis = true;
       const boostText = applyItemStats(choice);
       ss.message = `${shop.buyQuote} (${boostText})`;
@@ -2576,7 +2687,11 @@
       addFloatText(`🧊 ${skName}!`, sx, sy - 58, "#7dd3fc");
     } else if (skKey === "dark_ritual") {
       audio.sfxManaBurn();
-      p.hp = Math.max(10, p.hp - 14);
+      if (p.inRobot && (p.robotHp || 0) > 14) {
+        p.robotHp = Math.max(1, p.robotHp - 14);
+      } else {
+        p.hp = Math.max(10, p.hp - 14);
+      }
       p.mp = Math.min(p.maxMp, p.mp + 65);
       hitEnemiesInBox(-110, 150, 80, spellPower * 0.7, p.facing * 10);
       addFloatText(`🔮 ${skName} (+65 MP)!`, sx, sy - 58, "#c084fc");
@@ -2760,12 +2875,13 @@
       return;
     }
 
-    if (p.isParagliding) {
+    if (p.isParagliding || p.isHydroflying) {
       p.state = type === "kick" ? "kick" : "punch";
       p.dragonFeetFx = type === "kick" && p.skills.dragonFeet;
       p.stoneHandsFx = type === "punch" && p.skills.stoneHands;
       p.stateTimer = 15;
       p.attackMaxTimer = 15;
+      if (p.isHydroflying && audio.sfxHydroJet) return audio.sfxHydroJet();
       return audio.sfxParaglideWind();
     }
 
@@ -2845,13 +2961,59 @@
     }
   }
 
+  // --- [F] SHORTCUT: ENTER OR EXIT YOUR ZÜRICH EXO-MECH ROBOT ANYTIME ON THE STREET! ---
+  function toggleEnterExitRobot() {
+    const p = game.player;
+    if (!p || game.mode !== "street" || (p.resurrectTimer || 0) > 0 || p.onLadder) return false;
+
+    if (p.inRobot && (p.robotHp || 0) > 0) {
+      p.inRobot = false;
+      p.parkedRobot = {
+        zoneId: game.zoneIndex,
+        x: p.x,
+        z: p.z,
+        facing: p.facing
+      };
+      p.vy = 6.0;
+      p.y = Math.max(p.y, (p.supportY || 0) + 3);
+      p.state = "jump";
+      if (audio.sfxRobotExit) audio.sfxRobotExit();
+      else audio.sfxCursor();
+      addFloatText(t("robotExitToast"), p.x - game.camX, p.z - p.y - 96, "#fde047");
+      return true;
+    }
+
+    if (p.robotModel && (p.robotHp || 0) > 0) {
+      if (p.parkedRobot && p.parkedRobot.zoneId === game.zoneIndex && Math.abs(p.x - p.parkedRobot.x) <= 180) {
+        p.x = p.parkedRobot.x;
+        p.z = p.parkedRobot.z;
+      }
+      p.inRobot = true;
+      p.parkedRobot = null;
+      p.onSkis = false;
+      p.inWater = false;
+      p.isHydroflying = false;
+      if (audio.sfxRobotBoard) audio.sfxRobotBoard();
+      else audio.sfxLevelUp();
+      addHitSparks(p.x - game.camX, p.z - 54, "#38bdf8", 14);
+      addFloatText(t("robotEnterToast", { hp: p.robotHp, max: p.robotMaxHp }), p.x - game.camX, p.z - p.y - 124, "#38bdf8");
+      return true;
+    }
+
+    audio.sfxError();
+    addFloatText(t("robotNoneToast"), p.x - game.camX, p.z - p.y - 96, "#fca5a5");
+    return false;
+  }
+
   function computePlayerScaledDamage(rawBase, enemy) {
     const p = game.player;
     const ultActive = p.demonTimer > 0 || (p.ultTimer > 0 && ["ult_avatar", "ult_metamorphosis", "ult_vengeance", "ult_resurrection"].includes(p.ultKind));
     const ultBoost = ultActive ? 1.65 : p.roarTimer > 0 ? 1.28 : 1.0;
+    const robotTierMults = { mk1: 1.40, mk2: 1.65, mk3: 1.95, mk4: 2.40 };
+    const robotBoost = p.inRobot && p.robotHp > 0 ? (robotTierMults[p.robotModel] || 1.40) : 1.0;
     const passiveBoost = hasUnlockedPassive(p, "trueshot") ? 1.30 : 1.0;
     const banishMult = (enemy.banishTimer || 0) > 0 ? 1.35 : 1.0;
-    const levelMult = (1 + (p.level - 1) * 0.21) * ultBoost * passiveBoost * banishMult;
+    const levelMult = (1 + (p.level - 1) * 0.21) * ultBoost * robotBoost * passiveBoost * banishMult;
     let dmg = rawBase * levelMult;
     const diff = (enemy.level || 1) - p.level;
     if (diff > 0 && !ultActive) dmg *= Math.max(0.32, 1 - diff * 0.2);
@@ -2874,8 +3036,10 @@
 
     const combo = p.state === "jumpkick" ? 1 : p.comboStep || 1;
     const comboMult = combo === 3 ? 1.62 : combo === 2 ? 1.22 : 1.0;
+    const robotReachMap = { mk1: 38, mk2: 50, mk3: 64, mk4: 80 };
+    const robotReachBonus = p.inRobot && p.robotHp > 0 ? (robotReachMap[p.robotModel] || 38) : 0;
 
-    let reach = (p.isParagliding ? 92 : p.onSkis ? 84 : p.inWater ? 76 : 70) + (combo - 1) * 9;
+    let reach = (p.isParagliding || p.isHydroflying ? 94 : p.onSkis ? 84 : p.inWater ? 76 : 70) + (combo - 1) * 9 + robotReachBonus;
     let rawDmg = 5;
     let knockback = 8.5;
     let knockdown = combo === 3;
@@ -2893,11 +3057,11 @@
         knockback = combo === 3 ? 14 : p.stoneHandsFx ? 5.5 : 8.5;
       }
     } else if (p.state === "kick") {
-      reach = (p.isParagliding ? 96 : 82) + (combo - 1) * 9;
+      reach = (p.isParagliding ? 96 : 82) + (combo - 1) * 9 + robotReachBonus;
       rawDmg = (p.stats.kick * 0.72 + p.stats.strength * 0.3) * (p.dragonFeetFx ? 0.65 : 1) * comboMult;
       knockback = combo === 3 ? 15.5 : p.dragonFeetFx ? 7 : 11;
     } else if (p.state === "jumpkick") {
-      reach = 88;
+      reach = 88 + robotReachBonus;
       rawDmg = p.stats.kick * 0.85 + p.stats.agility * 0.38 + (p.acroSpin ? 7 : 3);
       knockback = 15;
       knockdown = true;
@@ -2953,8 +3117,8 @@
       const dx = (e.x - p.x) * p.facing;
       const dz = Math.abs(e.z - p.z);
       const dy = Math.abs(e.y - p.y);
-      // Aerial Bats hovering high (e.y >= 60) require jumping or elevated platform (dy <= 54)!
-      const maxDy = e.isAerial && p.state !== "jumpkick" ? 54 : 74;
+      // Aerial Bats / Soaring Hydroflyers (e.y >= 60) require jumping or Hydroflying (unless player is Hydroflying, which reaches both air & water)!
+      const maxDy = p.isHydroflying ? 88 : (e.isAerial || e.isHydroflying) && p.state !== "jumpkick" ? 54 : 74;
       if (dx >= -18 && dx <= reach && dz <= 46 && dy <= maxDy) {
         p.hitTargets.add(e.id);
         let scaled = computePlayerScaledDamage(rawDmg, e);
@@ -3051,7 +3215,8 @@
       } else {
         const localProf = audio.getCityVoiceProfile(zone.city, zone);
         let quotePool = KO_QUOTES;
-        if (e.inWater) quotePool = WATER_KO_QUOTES;
+        if (e.isHydroflying && HYDRO_KO_QUOTES) quotePool = HYDRO_KO_QUOTES;
+        else if (e.inWater) quotePool = WATER_KO_QUOTES;
         else if (e.onSkis) quotePool = SKI_KO_QUOTES;
         else if (e.isParagliding) quotePool = PARA_KO_QUOTES;
 
@@ -3175,6 +3340,44 @@
       (p.frostArmorTimer > 0 ? 0.68 : 1.0);
     const nightEnemyMult = attackerEnemy ? getEnemyNightDamageMult() : 1.0;
     const reduced = Math.max(2, Math.round((rawDmg * nightEnemyMult - Math.floor(p.stats.defense * 0.35)) * armorMult));
+
+    const sx = p.x - game.camX;
+    const sy = p.z - p.y - 54;
+
+    // 🤖 PILOTED ZÜRICH ROBOT: Enemy attacks ONLY hit the Robot's HP! At 0 Robot HP, Robot breaks & Hero returns to normal!
+    if (p.inRobot && (p.robotHp || 0) > 0) {
+      const robotDmg = Math.max(2, Math.round(reduced * 0.9));
+      p.robotHp = Math.max(0, p.robotHp - robotDmg);
+      p.vx = dir * 3.5;
+      if (p.robotHp <= 0) {
+        // Robot HP reached 0 -> Robotics breaks down & character returns to normal state with their own HP/MP!
+        p.inRobot = false;
+        p.robotHp = 0;
+        p.robotModel = null;
+        p.parkedRobot = null;
+        p.robotBreakAnim = 45;
+        p.invulnTimer = 70;
+        p.vy = 6.5;
+        p.y = Math.max(p.y, (p.supportY || 0) + 4);
+        p.state = "jump";
+        if (audio.sfxRobotBreak) audio.sfxRobotBreak();
+        else audio.sfxCrateBreak();
+        triggerImpact(3, 12, 6);
+        game.groundWaves.push({ x: p.x, z: p.z, radius: 18, maxRadius: 180, life: 20, maxLife: 20, isPlayerWave: true });
+        addHitSparks(sx, sy - 24, "#fde047", 22);
+        addHitSparks(sx, sy - 10, "#38bdf8", 16);
+        addFloatText(t("robotBreakToast"), sx, sy - 86, "#fb923c");
+        addBubble(t("robotBreakBubble"), p, 105);
+      } else {
+        p.invulnTimer = 22;
+        if (audio.sfxRobotHit) audio.sfxRobotHit();
+        else audio.sfxPunch();
+        addHitSparks(sx, sy - 26, "#38bdf8", 9);
+        addFloatText(`🤖 -${robotDmg}`, sx, sy - 52, "#38bdf8");
+      }
+      return;
+    }
+
     p.hp = Math.max(0, p.hp - reduced);
     p.vx = dir * 7.5;
     p.facing = -dir;
@@ -3182,8 +3385,6 @@
     p.dragonFeetFx = false;
     p.acroSpin = false;
 
-    const sx = p.x - game.camX;
-    const sy = p.z - p.y - 54;
     addHitSparks(sx, sy, "#f87171", 8);
     addFloatText(`-${reduced}`, sx, sy - 18, "#f87171");
 
@@ -3344,7 +3545,10 @@
         p.poisonDotTick = (p.poisonDotTick || 55) - 1;
         if (p.poisonDotTick <= 0) {
           p.poisonDotTick = 55;
-          if (p.hp > 1) {
+          if (p.inRobot && (p.robotHp || 0) > 0) {
+            // Sealed Swiss Robotics Cockpit protects pilot's biological HP from poison!
+            p.poisonTimer = 0;
+          } else if (p.hp > 1) {
             p.hp = Math.max(1, p.hp - 2);
             addFloatText("-2 ☠", p.x - game.camX, p.z - p.y - 78, "#4ade80");
           }
@@ -3472,6 +3676,11 @@
       audio.sfxError();
       addBubble(t("needEnterStation"), p, 95);
       return;
+    }
+
+    // [F] Shortcut: Enter / Exit Piloted Zürich Robot!
+    if (justPressed["KeyF"]) {
+      toggleEnterExitRobot();
     }
 
     if (justPressed["KeyU"]) useTakeawayBag();
@@ -3706,7 +3915,7 @@
         p.state !== "hurt" &&
         p.state !== "down" &&
         p.state !== "plungeslam" &&
-        (!groundedOnSurface || p.isParagliding || (p.state !== "punch" && p.state !== "kick"));
+        (!groundedOnSurface || p.isParagliding || p.isHydroflying || (p.state !== "punch" && p.state !== "kick"));
 
       if (canControl) {
         const isRunning = inputDx !== 0 && (keys["ShiftLeft"] || keys["ShiftRight"] || dashIntent === inputDx);
@@ -3717,19 +3926,25 @@
           (p.poisonTimer > 0 ? 0.36 : p.slowTimer > 0 ? 0.58 : 1);
         let baseSpd = (4.5 + p.stats.agility * 0.14) * auraSpeedMult;
         if (p.isParagliding) baseSpd *= 1.38;
+        else if (p.isHydroflying) baseSpd *= 1.46;
         else if (zone.isSkiZone) baseSpd *= p.onSkis ? 1.65 : 0.46;
         else if (p.inWater) baseSpd *= 0.88;
 
-        const canSprint = isRunning && !p.onSkis && !zone.isSkiZone && !p.isParagliding;
+        const canSprint = isRunning && !p.onSkis && !zone.isSkiZone && !p.isParagliding && !p.isHydroflying;
         const moveSpd = canSprint ? baseSpd * 1.52 : baseSpd;
 
-        if (p.isParagliding) {
-          p.vx += (inputDx * moveSpd - p.vx) * 0.18;
-          p.vz = inputDz * (baseSpd * 0.75);
+        if (p.isParagliding || p.isHydroflying) {
+          p.vx += (inputDx * moveSpd - p.vx) * 0.2;
+          p.vz = inputDz * (baseSpd * 0.78);
           if (inputDx !== 0) p.facing = inputDx;
           if (justPressed["Space"] || justPressed["KeyL"]) {
-            p.y = Math.min(135, p.y + 24);
-            audio.sfxParaglideWind();
+            p.y = Math.min(p.isHydroflying ? 128 : 135, p.y + 26);
+            if (p.isHydroflying) {
+              if (audio.sfxHydroJet) audio.sfxHydroJet();
+              addHitSparks(p.x - game.camX, p.z - 6, "#bae6fd", 8);
+            } else {
+              audio.sfxParaglideWind();
+            }
           }
         } else if (groundedOnSurface) {
           if (p.onSkis) {
@@ -3753,7 +3968,11 @@
           p.vz = inputDz * (baseSpd * 0.55);
         }
 
-        if (!p.isParagliding && (justPressed["Space"] || justPressed["KeyL"]) && groundedOnSurface) {
+        if (!p.isParagliding && !p.isHydroflying && (justPressed["Space"] || justPressed["KeyL"]) && groundedOnSurface) {
+          if (p.inWater && !zone.isIndoorPool && !p.hydroflyGear && game.warnCooldown <= 0) {
+            game.warnCooldown = 110;
+            addBubble(t("hydroNeedShopBubble"), p, 85);
+          }
           // Hold Down + Space on an elevated platform/catwalk to drop down!
           if ((p.supportY || 0) > 0 && inputDz > 0) {
             p.dropThroughTimer = 15;
@@ -3820,20 +4039,44 @@
 
     if (zone.hasSwimmableLake) {
       const waterLine = zone.waterZStart || 590;
-      if (nextZ > waterLine - 4 && !p.swimGear) {
+      if (nextZ > waterLine - 4 && p.inRobot) {
         nextZ = waterLine - 5;
         if (game.warnCooldown <= 0 && inputDz > 0) {
           game.warnCooldown = 95;
           audio.sfxError();
-          addBubble("BUY SWIM GEAR AT LAKESIDE SHOP TO SWIM!", p, 85);
+          addBubble(t("robotWaterWarnBubble"), p, 90);
+        }
+      } else if (nextZ > waterLine - 4 && !p.swimGear && !p.hydroflyGear) {
+        nextZ = waterLine - 5;
+        if (game.warnCooldown <= 0 && inputDz > 0) {
+          game.warnCooldown = 95;
+          audio.sfxError();
+          addBubble(t("waterNeedGearBubble"), p, 90);
         }
       } else {
         const wasInWater = p.inWater;
+        const wasHydro = p.isHydroflying;
         p.inWater = nextZ >= waterLine + 4;
-        if (p.inWater !== wasInWater) audio.sfxSplash();
+        p.isHydroflying = Boolean(p.inWater && !zone.isIndoorPool && p.hydroflyGear && !p.inRobot);
+        if (p.isHydroflying && !wasHydro) {
+          p.y = 68;
+          p.vy = 0;
+          if (audio.sfxHydroJet) audio.sfxHydroJet();
+          addFloatText(t("hydroLaunchToast"), p.x - game.camX, p.z - 125, "#38bdf8");
+        } else if (!p.isHydroflying && wasHydro) {
+          p.y = 0;
+          p.vy = 0;
+          audio.sfxSplash();
+        } else if (p.inWater !== wasInWater) {
+          audio.sfxSplash();
+        }
+        if (p.isHydroflying) {
+          p.y += (68 - p.y) * 0.06;
+        }
       }
     } else {
       p.inWater = false;
+      p.isHydroflying = false;
     }
 
     p.x = nextX;
@@ -3853,7 +4096,7 @@
       }
     }
 
-    if (!p.isParagliding && !p.onLadder) {
+    if (!p.isParagliding && !p.isHydroflying && !p.onLadder) {
       const targetFloorY = p.inWater ? 0 : getSupportingPlatformY(p.x, p.z, p.y, prevPlayerY, p.dropThroughTimer > 0);
       p.supportY = targetFloorY;
 
@@ -4138,6 +4381,135 @@
       }
     }
 
+    // Update Autonomous Zürich Combat Drones: Follow near Hero -> Fly away to hunt & kill enemies -> Return to Hero!
+    if (p.drones && p.drones.length > 0) {
+      const nowMs = performance.now();
+      for (let di = p.drones.length - 1; di >= 0; di--) {
+        const dr = p.drones[di];
+        const hoverBaseY = p.inRobot ? 156 + di * 15 : 96 + di * 13;
+        const offsetX = di === 0 ? -p.facing * 42 : di === 1 ? p.facing * 44 : -p.facing * 76;
+        const offsetZ = di === 0 ? -12 : di === 1 ? 12 : -4;
+        const homeX = Math.max(48, Math.min(zone.width - 48, p.x + offsetX));
+        const homeZ = Math.max(Z_MIN, Math.min(Z_MAX, p.z + offsetZ));
+        const homeY = (p.y || 0) + hoverBaseY;
+
+        if (typeof dr.x !== "number" || Math.abs(dr.x - p.x) > 1350) {
+          dr.x = homeX;
+          dr.z = homeZ;
+          dr.y = homeY;
+          dr.vx = 0;
+          dr.vz = 0;
+        }
+
+        if (dr.muzzleTimer > 0) dr.muzzleTimer--;
+        if (dr.fireCd > 0) dr.fireCd--;
+
+        // 1. Radar Scan: Lock onto a living enemy within wide radar range (distributing multi-drone targets!)
+        const radarMax = dr.radarRange || 880;
+        const livingInRadar = game.enemies.filter(
+          (e) => e.state !== "ko" && Math.abs(e.x - p.x) <= radarMax
+        );
+
+        let targetEnemy = null;
+        if (dr.targetId) {
+          targetEnemy = livingInRadar.find((e) => e.id === dr.targetId) || null;
+        }
+        if (!targetEnemy && livingInRadar.length > 0) {
+          livingInRadar.sort((a, b) => Math.abs(a.x - dr.x) - Math.abs(b.x - dr.x));
+          targetEnemy = livingInRadar[di % livingInRadar.length] || livingInRadar[0];
+          dr.targetId = targetEnemy ? targetEnemy.id : null;
+        }
+        if (!targetEnemy) {
+          dr.targetId = null;
+        }
+
+        const flySpd = dr.flySpeed || (dr.tier === "strong" ? 10.4 : dr.tier === "medium" ? 8.8 : 7.4);
+        const prevDrX = dr.x;
+
+        if (targetEnemy) {
+          // --- MODE: HUNT (Fly away from character out to the enemy & circle/strafe at attack range!) ---
+          dr.mode = "hunt";
+          const approachSide = dr.x <= targetEnemy.x ? -1 : 1;
+          const standoff = 54 + (di % 3) * 20;
+          const orbitWobble = Math.sin(nowMs * 0.007 + di * 2.1) * 16;
+          const goalX = Math.max(52, Math.min(zone.width - 52, targetEnemy.x + approachSide * standoff + orbitWobble));
+          const goalZ = Math.max(Z_MIN, Math.min(Z_MAX, targetEnemy.z + (di === 1 ? 10 : -8)));
+          const goalY = Math.max(66, (targetEnemy.y || 0) + 74 + (di % 2) * 12);
+
+          const dxGoal = goalX - dr.x;
+          const dzGoal = goalZ - dr.z;
+          const distGoal = Math.hypot(dxGoal, dzGoal);
+          if (distGoal > 4) {
+            const step = Math.min(distGoal, flySpd);
+            dr.x += (dxGoal / distGoal) * step;
+            dr.z += (dzGoal / distGoal) * step * 0.85;
+          }
+          dr.y += (goalY - (dr.y || 96)) * 0.16;
+          dr.vx = dr.x - prevDrX;
+          dr.facing = Math.abs(dr.vx) > 2.2 && Math.abs(targetEnemy.x - dr.x) > 130 ? (dr.vx >= 0 ? 1 : -1) : targetEnemy.x >= dr.x ? 1 : -1;
+
+          // Fire once the drone has flown close to the enemy!
+          const distToEnemy = Math.hypot(targetEnemy.x - dr.x, (targetEnemy.z - dr.z) * 1.35);
+          if (dr.fireCd <= 0 && distToEnemy <= (dr.engageRange || 155)) {
+            dr.facing = targetEnemy.x >= dr.x ? 1 : -1;
+            dr.muzzleTimer = 9;
+            dr.fireCd = dr.fireEvery || 44;
+            dr.shotsLeft = (dr.shotsLeft || 1) - 1;
+            if (audio.sfxDroneShot) audio.sfxDroneShot(dr.tier);
+
+            const beamCol = dr.color || "#38bdf8";
+            game.spellBeams.push({
+              x1: dr.x + dr.facing * 14,
+              y1: dr.z - dr.y + 6,
+              x2: targetEnemy.x,
+              y2: targetEnemy.z - (targetEnemy.y || 0) - 38,
+              color: beamCol,
+              timer: 10
+            });
+            const hitDmg = Math.max(6, Math.round((dr.dmg || 16) * (1 + (p.level - 1) * 0.16)));
+            addHitSparks(targetEnemy.x - game.camX, targetEnemy.z - (targetEnemy.y || 0) - 38, beamCol, dr.isGunship ? 11 : 6);
+            damageEnemy(targetEnemy, hitDmg, dr.facing * (dr.isGunship ? 8 : 3.5), Boolean(dr.isGunship && Math.random() < 0.35));
+
+            // Strong Gunship Drone (CHF 3,000) AoE Micro-Missile Splash!
+            if (dr.isGunship) {
+              for (const other of game.enemies) {
+                if (other.id !== targetEnemy.id && other.state !== "ko" && Math.abs(other.x - targetEnemy.x) <= 78 && Math.abs(other.z - targetEnemy.z) <= 52) {
+                  damageEnemy(other, Math.round(hitDmg * 0.55), dr.facing * 5, false);
+                }
+              }
+            }
+
+            if (dr.shotsLeft <= 0) {
+              addFloatText(t("droneDepletedToast"), dr.x - game.camX, dr.z - dr.y - 18, "#94a3b8");
+              p.drones.splice(di, 1);
+            }
+          }
+        } else {
+          // --- MODE: RETURN -> ESCORT (Fly swiftly back to close formation near the character!) ---
+          const dxHome = homeX - dr.x;
+          const dzHome = homeZ - dr.z;
+          const distHome = Math.hypot(dxHome, dzHome);
+          if (distHome > 26) {
+            dr.mode = "return";
+            const retSpd = flySpd * 1.08;
+            const step = Math.min(distHome, retSpd);
+            dr.x += (dxHome / distHome) * step;
+            dr.z += (dzHome / distHome) * step * 0.88;
+            dr.y += (homeY - (dr.y || 96)) * 0.16;
+            dr.vx = dr.x - prevDrX;
+            dr.facing = dxHome >= 0 ? 1 : -1;
+          } else {
+            dr.mode = "escort";
+            dr.x += dxHome * 0.24;
+            dr.z += dzHome * 0.24;
+            dr.y += (homeY - (dr.y || 96)) * 0.2;
+            dr.vx = dr.x - prevDrX;
+            dr.facing = p.facing;
+          }
+        }
+      }
+    }
+
     // Update Enemy Hero Skill Projectiles (Shockwave / Storm Bolt)!
     for (let i = game.enemyOrbs.length - 1; i >= 0; i--) {
       const eo = game.enemyOrbs[i];
@@ -4351,7 +4723,7 @@
       }
 
       const prevEY = e.y;
-      if (!e.isParagliding && !e.isAerial) {
+      if (!e.isParagliding && !e.isHydroflying && !e.isAerial) {
         const eFloorY = e.inWater ? 0 : getSupportingPlatformY(e.x, e.z, e.y, prevEY, false);
         e.supportY = eFloorY;
         if (e.y > eFloorY || e.vy !== 0) {
@@ -4364,8 +4736,10 @@
         } else {
           e.y = eFloorY;
         }
-      } else if (e.isAerial && e.state === "ko") {
+      } else if ((e.isAerial || e.isHydroflying) && e.state === "ko") {
         e.y = Math.max(0, e.y - 3.2);
+      } else if (e.isHydroflying) {
+        e.y += (68 + Math.sin(performance.now() * 0.005 + e.id) * 12 - e.y) * 0.1;
       }
 
       if (e.state === "ko") {
@@ -4476,9 +4850,26 @@
 
       if (zone.hasSwimmableLake && e.inWater !== p.inWater) {
         e.state = "walk";
-        e.x += e.facing * (e.speed * 0.45);
+        e.x += e.facing * (e.speed * (e.isHydroflying ? 0.75 : 0.45));
         if (e.x < 220) e.facing = 1;
         if (e.x > zone.width - 220) e.facing = -1;
+        // Enemy Hydroflyers over the river/lake can spray pressurized water-jet blasts at players near the quay!
+        if (e.isHydroflying && e.aiCooldown <= 0 && Math.abs(p.x - e.x) <= 220 && Math.abs(p.z - e.z) <= 85) {
+          e.aiCooldown = 85;
+          e.facing = p.x >= e.x ? 1 : -1;
+          game.enemyOrbs.push({
+            id: uidCounter++,
+            owner: e,
+            x: e.x + e.facing * 24,
+            z: p.z,
+            y: 42,
+            vx: e.facing * 10.5,
+            color: "#38bdf8",
+            stun: false,
+            damage: e.damage,
+            life: 32
+          });
+        }
         continue;
       }
 
@@ -4648,9 +5039,9 @@
         continue;
       }
 
-      if (attackersCount < maxSimultaneousAttackers || e.type === "boss" || e.onSkis || e.isParagliding || e.isAirportCriminal) {
+      if (attackersCount < maxSimultaneousAttackers || e.type === "boss" || e.onSkis || e.isParagliding || e.isHydroflying || e.isAirportCriminal) {
         attackersCount++;
-        if (e.isParagliding) e.y += (p.y - e.y) * 0.08;
+        if (e.isParagliding || e.isHydroflying) e.y += (Math.max(e.isHydroflying ? 48 : 0, p.y) - e.y) * 0.09;
         const targetX = p.x - e.facing * 52;
         const dx = targetX - e.x;
         const dz = p.z - e.z;
@@ -4747,12 +5138,28 @@
     drawRect(ctx, 18, 42, 76, 6, "#090d16");
     drawRect(ctx, 18, 42, Math.round(76 * Math.min(1, p.xp / p.xpNext)), 6, "#38bdf8");
 
-    // 2. Dual Stacked HP & MP Bars!
-    drawRoundedBox(ctx, 108, 9, 158, 20, 5, "#1e293b", "#475569", 1.5);
-    const hpRatio = Math.max(0, p.hp / p.maxHp);
-    const barCol = hpRatio > 0.5 ? "#22c55e" : hpRatio > 0.25 ? "#eab308" : "#ef4444";
-    if (hpRatio > 0) drawRoundedBox(ctx, 110, 11, Math.max(6, Math.round(154 * hpRatio)), 16, 4, barCol);
-    drawCrispText(ctx, `${t("hudHp")} ${p.hp}/${p.maxHp}`, 272, 24, { size: 12.5, color: "#f8fafc", family: FONT_MONO });
+    // 2. Dual Stacked HP (or Active Robot Armor HP!) & Hero MP Bars!
+    if (p.inRobot && (p.robotHp || 0) > 0) {
+      drawRoundedBox(ctx, 108, 9, 158, 20, 5, "#0f172a", "#38bdf8", 1.8);
+      const rRatio = Math.max(0, p.robotHp / Math.max(1, p.robotMaxHp || 260));
+      const rCol = rRatio > 0.5 ? "#06b6d4" : rRatio > 0.25 ? "#eab308" : "#ef4444";
+      if (rRatio > 0) drawRoundedBox(ctx, 110, 11, Math.max(6, Math.round(154 * rRatio)), 16, 4, rCol);
+      drawCrispText(ctx, `🤖${p.robotHp}/${p.robotMaxHp}`, 270, 24, { size: 12, color: "#67e8f9", family: FONT_MONO });
+    } else {
+      drawRoundedBox(ctx, 108, 9, 158, 20, 5, "#1e293b", "#475569", 1.5);
+      const hpRatio = Math.max(0, p.hp / p.maxHp);
+      const barCol = hpRatio > 0.5 ? "#22c55e" : hpRatio > 0.25 ? "#eab308" : "#ef4444";
+      if (hpRatio > 0) drawRoundedBox(ctx, 110, 11, Math.max(6, Math.round(154 * hpRatio)), 16, 4, barCol);
+      drawCrispText(
+        ctx,
+        p.robotModel && (p.robotHp || 0) > 0
+          ? `${t("hudHp")} ${p.hp} • [F]🤖${p.robotHp}`
+          : `${t("hudHp")} ${p.hp}/${p.maxHp}`,
+        270,
+        24,
+        { size: 11.5, color: "#f8fafc", family: FONT_MONO }
+      );
+    }
 
     drawRoundedBox(ctx, 108, 34, 158, 20, 5, "#0f172a", "#0284c7", 1.5);
     const mpRatio = Math.max(0, (p.mp || 0) / Math.max(1, p.maxMp || 65));
@@ -5183,6 +5590,39 @@
       });
     }
 
+    // Render Parked Standby Robot on Street (when Player Exited via [F])!
+    if (
+      !game.player.inRobot &&
+      game.player.parkedRobot &&
+      game.player.parkedRobot.zoneId === game.zoneIndex &&
+      (game.player.robotHp || 0) > 0 &&
+      drawZurichRobotMech
+    ) {
+      const pr = game.player.parkedRobot;
+      renderables.push({
+        z: pr.z - 0.5,
+        draw: () =>
+          drawZurichRobotMech(
+            ctx,
+            {
+              isParkedStandby: true,
+              robotModel: game.player.robotModel,
+              robotScale: game.player.robotScale,
+              robotHp: game.player.robotHp,
+              robotMaxHp: game.player.robotMaxHp,
+              facing: pr.facing || 1,
+              state: "idle",
+              y: 0,
+              supportY: 0
+            },
+            pr.x - game.camX,
+            pr.z,
+            pr.z,
+            time
+          )
+      });
+    }
+
     renderables.push({
       z: game.player.z,
       draw: () => {
@@ -5192,6 +5632,16 @@
         drawFighter(ctx, game.player, game.camX, time, game.player.level);
       }
     });
+
+    // Render Active Autonomous Zürich Combat Drones Hovering Overhead!
+    if (game.player.drones && game.player.drones.length > 0 && drawPlayerDrone) {
+      for (const dr of game.player.drones) {
+        renderables.push({
+          z: dr.z + 1.5,
+          draw: () => drawPlayerDrone(ctx, dr, game.camX, time)
+        });
+      }
+    }
 
     for (const tw of game.thrownWeapons) {
       renderables.push({ z: tw.z + 1, draw: () => drawWeaponSprite(ctx, tw.type, tw.x - game.camX, tw.z - tw.y, tw.angle) });
@@ -5282,7 +5732,7 @@
       ["HERO", `${p.heroNameObj ? locText(p.heroNameObj) : p.name}`],
       ["CHAPTER", t("dossierChapter", { c: Math.min(7, game.story.chapter) })],
       ["LEVEL", `LV.${p.level} (${p.xp}/${p.xpNext} XP)`],
-      [t("hudHp"), `${p.hp} / ${p.maxHp}`],
+      [t("hudHp"), p.inRobot ? `${p.hp}/${p.maxHp} (🤖 ${p.robotHp}/${p.robotMaxHp})` : `${p.hp} / ${p.maxHp}`],
       [t("hudMp"), `${p.mp} / ${p.maxMp}`],
       [t("hudWallet"), `CHF ${p.chf}.00`],
       ["SWISSPASS", p.hasGA ? "GA ✓" : p.hasHalbtax ? "HALBTAX ✓" : "-"],
@@ -5343,7 +5793,15 @@
     });
 
     drawSwissFlag(ctx, 74, 42, 64);
-    drawCrispText(ctx, t("gameTitle"), 156, 90, { size: 46, color: "#fde047", outlineWidth: 7 });
+    drawCrispText(ctx, t("gameTitle"), 156, 90, { size: 44, color: "#fde047", outlineWidth: 7 });
+    drawRoundedBox(ctx, 796, 56, 122, 34, 8, "#14532d", "#4ade80", 2);
+    drawCrispText(ctx, `v${window.ZCR.GAME_VERSION || "1.0.0"}`, 857, 79, {
+      size: 15,
+      align: "center",
+      family: FONT_MONO,
+      color: "#86efac",
+      outline: null
+    });
     drawCrispText(ctx, t("gameSub"), 156, 126, { size: 20, color: "#ffffff", outlineWidth: 4 });
     drawCrispText(ctx, t("headerSubtitle"), 640, 156, { size: 14, align: "center", color: "#fef08a" });
 
@@ -5583,6 +6041,7 @@
   window.ZCR.advanceWorldMinutes = advanceWorldMinutes;
   window.ZCR.completeCantonMission = completeCantonMission;
   window.ZCR.hasUnlockedPassive = hasUnlockedPassive;
+  window.ZCR.toggleEnterExitRobot = toggleEnterExitRobot;
 
   requestAnimationFrame(loop);
 })();

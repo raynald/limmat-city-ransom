@@ -16,6 +16,7 @@
   ];
 
   const WATER_KO_QUOTES = ["BLUB BLUB! BARF!", "MY SNORKEL!!", "SINKING...", "CALL LIFEGUARD!"];
+  const HYDRO_KO_QUOTES = ["MY FLYBOARD HOSE!!", "WATER PRESSURE LOST!!", "SPLASH WIPEOUT!!", "JET NOZZLE CLOGGED!!"];
   const SKI_KO_QUOTES = ["YARD SALE! BARF!", "MY SKIS!!", "WIPEOUT!!", "APRÈS-SKI TIME..."];
   const PARA_KO_QUOTES = ["MAYDAY! BARF!", "MY CANOPY!!", "PULL RESERVE CHUTE!", "THERMAL LOST!!"];
   const BEAST_KO_QUOTES = {
@@ -255,6 +256,7 @@
       items: [
         { id: "swisslos_subito", name: "🍀 SWISSLOS 'SUBITO!' SCRATCH CARD (WIN UP TO CHF 600)", price: 10, swisslosType: "subito", desc: "[REPEATABLE] Scratch 3 symbols! Win CHF 20, 50, 150, or CHF 600 JACKPOT!" },
         { id: "swisslos_lotto", name: "🎰 SWISSLOS 'SWISS LOTTO 6/42' (WIN UP TO CHF 3,500!)", price: 25, swisslosType: "lotto", desc: "[REPEATABLE] Official Swiss Lotto draw! Win CHF 60, 220, 850, or CHF 3,500 JACKPOT!" },
+        { id: "swisslos_euro", name: "💎 SWISSLOS 'EUROMILLIONS' SUPER-DRAW (WIN UP TO CHF 100,000!!)", price: 100, swisslosType: "euromillions", desc: "[HIGH-ROLLER] Win CHF 1,200, CHF 5,000, CHF 15,000, or CHF 100,000 ROBOT JACKPOT!" },
         { id: "halbtax", name: "SWISSPASS HALBTAX (-50% SBB/TGV/GONDOLA)", price: 95, grantPass: "halbtax", desc: "50% off SBB, SZU Uetlibergbahn, Trams, Gondolas & discounted TGV to Paris!", stats: { will: 2 } },
         { id: "ga_card", name: "SWISSPASS GA TRAVELCARD (FREE SWISS TRANSIT)", price: 350, grantPass: "ga", desc: "CHF 0 FREE SBB, SZU S10, Trams, Buses & Ships nationwide!", stats: { will: 4, agility: 2 } },
         { id: "ovomaltine", name: "💙 OVOMALTINE & MANA POTION (+50 HP / +60 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY] Press [U] anytime to restore +50 HP & +60 MP!", stats: { hp: 50, mp: 60, defense: 1 } }
@@ -438,7 +440,7 @@
 
     zh_badi: {
       id: "zh_badi",
-      name: "SEEBAD ENGE & LAKE SWIM SHOP",
+      name: "SEEBAD ENGE — LAKE SWIM & HYDROFLIGHT DOCK",
       theme: "spa",
       wallColor: "#1f4e5f",
       floorColor: "#64a6bd",
@@ -447,12 +449,13 @@
       keeperHair: "#1e293b",
       keeperApron: "#ecfeff",
       keeperShirt: "#0284c7",
-      greeting: "By Lake Zurich! Buy Swim Gear here to swim & fight scuba divers!",
-      buyQuote: "Swim Gear equipped!",
+      greeting: "By Lake Zurich! Buy a Turbo Hydro-Flyboard to soar above rivers & lakes on water jets, or Swim Gear!",
+      buyQuote: "Hydro-jets pressurized! Step into the lake or river to fly!",
       poorQuote: "Need a few more CHF!",
       dineIn: true,
       items: [
-        { id: "gear_swim_zh", name: "SWISS BADI SWIMSUIT & GOGGLES", price: 14, grantGear: "swimGear", desc: "UNLOCKS LAKE SWIMMING & WATER COMBAT!", stats: { agility: 3, defense: 2 } },
+        { id: "gear_hydro_zh", name: "🌊 SWISS TURBO HYDRO-FLYBOARD & WATER-JETPACK", price: 320, grantGear: "hydroflyGear", desc: "SOAR OVER RIVERS & LAKES ON DUAL WATER JETS! Fight Enemy Hydroflyers!", stats: { agility: 6, kick: 5, defense: 3 } },
+        { id: "gear_swim_zh", name: "SWISS BADI SWIMSUIT & GOGGLES", price: 14, grantGear: "swimGear", desc: "UNLOCKS LAKE/RIVER SWIMMING & WATER COMBAT!", stats: { agility: 3, defense: 2 } },
         { id: "thermal_soak", name: "LAKESIDE SAUNA & THERMAL SOAK", price: 12, desc: "FULL STAMINA, +10 MAX HP", stats: { hp: 999, maxHp: 10, will: 3 } }
       ]
     },
@@ -496,6 +499,7 @@
       items: [
         { id: "air_subito", name: "🍀 SWISSLOS 'SUBITO!' SCRATCH CARD (WIN UP TO CHF 600)", price: 10, swisslosType: "subito", desc: "[REPEATABLE] Instant 3-symbol scratch card — win up to CHF 600!" },
         { id: "air_lotto", name: "🎰 SWISSLOS 'SWISS LOTTO 6/42' (WIN UP TO CHF 3,500!)", price: 25, swisslosType: "lotto", desc: "[REPEATABLE] Win CHF 60, 220, 850, or CHF 3,500 JACKPOT for global flights!" },
+        { id: "air_euro", name: "💎 SWISSLOS 'EUROMILLIONS' SUPER-DRAW (WIN UP TO CHF 100,000!!)", price: 100, swisslosType: "euromillions", desc: "[HIGH-ROLLER] Win CHF 1,200, 5,000, 15,000, or CHF 100,000 MECH JACKPOT!" },
         { id: "duty_toblerone", name: "❤️💙 TAX-FREE GOLD REJUVENATION (+70 HP / +70 MP)", price: 11, takeaway: true, desc: "[TAKEAWAY] Press [U] (+70 HP & +70 MP!)", stats: { hp: 70, mp: 70, strength: 2 } },
         { id: "jet_espresso", name: "💙 LOUNGE CLARITY MANA POTION (FULL MP!)", price: 10, desc: "INSTANT FULL MP RESTORE + 45 HP!", stats: { hp: 45, mp: 999, agility: 2 } }
       ]
@@ -601,6 +605,7 @@
       poorQuote: "Need more CHF!",
       dineIn: true,
       items: [
+        { id: "gear_hydro_ge", name: "🌊 JET D'EAU TURBO HYDRO-FLYBOARD", price: 320, grantGear: "hydroflyGear", desc: "SOAR OVER LAKE GENEVA & RIVERS ON DUAL WATER JETS!", stats: { agility: 6, kick: 5, defense: 3 } },
         { id: "leman_swim", name: "LAC LÉMAN PRO SWIM GEAR", price: 14, grantGear: "swimGear", desc: "Swim & fight scuba divers in lakes!", stats: { agility: 3, defense: 2 } },
         { id: "fondue_paquis", name: "FONDUE DES PÂQUIS", price: 15, desc: "FULL HEAL, +8 MAX HP", stats: { hp: 999, maxHp: 8, kick: 4 } }
       ]
@@ -662,6 +667,7 @@
       poorQuote: "Need more CHF!",
       dineIn: true,
       items: [
+        { id: "gear_hydro_ti", name: "🌊 LAGO DI LUGANO HYDRO-FLYBOARD", price: 320, grantGear: "hydroflyGear", desc: "SOAR OVER LAKE LUGANO & RIVERS ON DUAL WATER JETS!", stats: { agility: 6, kick: 5, defense: 3 } },
         { id: "lido_swim", name: "LIDO SWIM GEAR", price: 14, grantGear: "swimGear", desc: "Swim & fight in lakes!", stats: { agility: 3, defense: 2 } },
         { id: "polenta", name: "POLENTA E BRASATO", price: 15, desc: "FULL HEAL, +5 STR", stats: { hp: 999, strength: 5, punch: 4 } }
       ]
@@ -806,6 +812,7 @@
       poorQuote: "Need more CHF!",
       dineIn: true,
       items: [
+        { id: "gear_hydro_syd", name: "🌊 SYDNEY HARBOUR HYDRO-FLYBOARD", price: 320, grantGear: "hydroflyGear", desc: "SOAR OVER SYDNEY HARBOUR & RIVERS ON WATER JETS!", stats: { agility: 6, kick: 5, defense: 3 } },
         { id: "syd_swim", name: "BONDI PRO SWIM GEAR", price: 14, grantGear: "swimGear", desc: "Swim in Sydney Harbour!", stats: { agility: 4, defense: 2 } },
         { id: "meat_pie", name: "❤️💙 AUSSIE PIE & MANA FLAT WHITE (FULL HP & MP!)", price: 14, desc: "FULL HP & FULL MP, +4 STR", stats: { hp: 999, mp: 999, strength: 4 } }
       ]
@@ -954,6 +961,7 @@
       dineIn: true,
       items: [
         { id: "van_salmon", name: "★ VANCOUVER CEDAR SALMON & PACIFIC RELAY DECRYPT", price: 14, storyTrigger: "canada_intel", desc: "[CANADA STORY] Unlocks Silicon Valley AI Summit + CHF 650 Flight Grant!", stats: { hp: 999, maxHp: 10, agility: 5, throw: 5 } },
+        { id: "gear_hydro_van", name: "🌊 PACIFIC INLET HYDRO-FLYBOARD", price: 320, grantGear: "hydroflyGear", desc: "SOAR OVER BURRARD INLET & RIVERS ON WATER JETS!", stats: { agility: 6, kick: 5, defense: 3 } },
         { id: "van_swim", name: "ENGLISH BAY COLD-PLUNGE SWIM GEAR", price: 14, grantGear: "swimGear", desc: "Swim in Vancouver's Burrard Inlet!", stats: { agility: 4, defense: 3 } }
       ]
     },
@@ -1130,6 +1138,84 @@
       ]
     },
 
+    zurich_robotics: {
+      id: "zurich_robotics",
+      country: "CH",
+      voiceLang: "de-CH",
+      voiceGreeting: "Grüezi im Zürcher Robotics Startup! Wähl dini Kampf-Roboter-Grössi vo föif tuusig bis hunderttuusig Franke!",
+      name: "ZÜRICH ROBOTICS STARTUP — TECHNOPARK & OERLIKON MECH HANGAR",
+      theme: "robotics",
+      wallColor: "#0b1329",
+      floorColor: "#334155",
+      accentColor: "#38bdf8",
+      keeperName: "FOUNDER DR. LUKAS (ZÜRICH ROBOTICS)",
+      keeperHair: "#38bdf8",
+      keeperApron: "#dc2626",
+      keeperShirt: "#f8fafc",
+      greeting: "Welcome to Zürich Robotics! Choose from 4 Robot sizes (CHF 5k–100k)! Press [F] outside anytime to Enter/Exit — enemies hit ONLY Robot HP while you cast skills with your MP!",
+      buyQuote: "🤖 SWISS EXO-MECH DEPLOYED! Press [F] outside anytime to Exit or Re-Enter your Robot!",
+      poorQuote: "Swiss Combat Robotics cost CHF 5,000 to CHF 100,000! Complete missions, cantons, or try EuroMillions!",
+      dineIn: false,
+      items: [
+        { id: "mech_mk1", robotModel: "mk1", robotScale: 1.20, robotHp: 450, name: "🤖 'LIMMAT-SCOUT S1' ROBOT (SIZE M • 450 HP)", price: 5000, desc: "[SIZE M • CHF 5k] 1.20x tall bipedal Swiss mech (450 Robot HP, +40% dmg)! Press [F] to Enter/Exit!", stats: {} },
+        { id: "mech_mk2", robotModel: "mk2", robotScale: 1.38, robotHp: 1000, name: "🤖 'OERLIKON-VANGUARD M2' ROBOT (SIZE L • 1,000 HP)", price: 10000, desc: "[SIZE L • CHF 10k] 1.38x tall heavy assault mech (1,000 Robot HP, +65% smash & twin pods)!", stats: {} },
+        { id: "mech_mk3", robotModel: "mk3", robotScale: 1.56, robotHp: 2600, name: "🤖 'TECHNOPARK-GOLIATH H3' TITAN (SIZE XL • 2,600 HP)", price: 35000, desc: "[SIZE XL • CHF 35k] 1.56x towering siege mech (2,600 Robot HP, +95% dmg & reactor wings)!", stats: {} },
+        { id: "mech_mk4", robotModel: "mk4", robotScale: 1.76, robotHp: 6500, name: "🤖 'HELVETIA-COLOSSUS X100' MEGA MECH (SIZE XXL • 6,500 HP!)", price: 100000, desc: "[SIZE XXL • CHF 100k] 1.76x colossal Swiss sovereign titan (6,500 Robot HP, +140% smash & quad cannons)!", stats: {} },
+        { id: "mech_mana_cell", name: "💙 SWISS SOLID-STATE MANA CELL (TAKEAWAY FULL MP!)", price: 15, takeaway: true, desc: "[TAKEAWAY] Press [U] inside or outside the robot for instant FULL MP!", stats: { mp: 999 } }
+      ]
+    },
+
+    zurich_drones: {
+      id: "zurich_drones",
+      country: "CH",
+      voiceLang: "de-CH",
+      voiceGreeting: "Willkomme im Zürcher Drohne-Labor! Eusi autonome Kampf-Drohne hälfed dir d'Gegner z'besiege!",
+      name: "ZÜRICH AUTONOMOUS DRONE SHOP — ETH SPIN-OFF AERIAL SYSTEMS",
+      theme: "drones",
+      wallColor: "#0c192c",
+      floorColor: "#334155",
+      accentColor: "#4ade80",
+      keeperName: "CEO DR. ELENA (ZÜRICH DRONES)",
+      keeperHair: "#facc15",
+      keeperApron: "#0284c7",
+      keeperShirt: "#f8fafc",
+      greeting: "Cheaper than giant Robots (CHF 1k–3k)! Buy up to 3 autonomous Zürich Combat Drones that hover beside you & automatically shoot enemies!",
+      buyQuote: "🚁 AUTONOMOUS COMBAT DRONE LAUNCHED! Hovering overhead to help eliminate enemies!",
+      poorQuote: "Combat Drones cost CHF 1,000 (Weak) to CHF 3,000 (Strong)!",
+      dineIn: false,
+      items: [
+        { id: "drone_weak", droneTier: "weak", name: "🚁 'LIMMAT-BEE MK-I' LIGHT SCOUT DRONE (WEAK)", price: 1000, desc: "[WEAK • CHF 1,000] Compact 4-rotor quadcopter firing light pulse darts (150 shots) at nearby enemies!", stats: {} },
+        { id: "drone_med", droneTier: "medium", name: "🚁 'GLATTAL-FALCON MK-II' TACTICAL HEX-DRONE (MEDIUM)", price: 2000, desc: "[MEDIUM • CHF 2,000] Fast 6-rotor hexacopter firing twin plasma bolts (220 volleys) with high power!", stats: {} },
+        { id: "drone_strong", droneTier: "strong", name: "🚁 'ALPINE-VALKYRIE MK-III' HEAVY GUNSHIP DRONE (STRONG!)", price: 3000, desc: "[STRONG • CHF 3,000] Armored 8-rotor gunship firing twin lasers & AoE micro-missiles (300 volleys)!", stats: {} },
+        { id: "drone_ai_train", name: "AUTONOMOUS SWARM TARGETING LAB (+1 SKILL LEVEL!)", price: 24, trainingId: "zh_drone_ai", grantLevels: 1, desc: "+1 SKILL LEVEL! +16 MAX MP, +5 AGILITY, +5 THROW!", stats: { mp: 999, maxMp: 16, agility: 5, throw: 5 } }
+      ]
+    },
+
+    limmat_hydro_shop: {
+      id: "limmat_hydro_shop",
+      country: "CH",
+      voiceLang: "de-CH",
+      voiceGreeting: "Grüezi am Fluss! Schnall dir s'Hydro-Flyboard a und flüüg über d'Limmat und de Rhy!",
+      name: "RIVER HYDROFLIGHT & JETBOARD WATERSPORTS DOCK",
+      theme: "spa",
+      wallColor: "#0c4a6e",
+      floorColor: "#38bdf8",
+      accentColor: "#fde047",
+      keeperName: "HYDRO-PRO JANICK",
+      keeperHair: "#fde047",
+      keeperApron: "#06b6d4",
+      keeperShirt: "#ffffff",
+      greeting: "Watch those Enemy Hydroflyers soaring over the river! Buy a Turbo Hydro-Flyboard here to fly over rivers & lakes on twin water jets!",
+      buyQuote: "🌊 HYDRO-FLYBOARD EQUIPPED! Step into any River or Lake to soar on twin water jets ([Space] to surge higher)!",
+      poorQuote: "Hydro-Flyboard Jetpack is CHF 320 (or Basic Swimsuit CHF 14)!",
+      dineIn: false,
+      items: [
+        { id: "gear_hydro_river", name: "🌊 SWISS TURBO HYDRO-FLYBOARD & WATER-JETPACK", price: 320, grantGear: "hydroflyGear", desc: "[HYDROFLYING] Soar above Rivers & Lakes on roaring twin water jets! Includes Swim access!", stats: { agility: 6, kick: 5, defense: 3 } },
+        { id: "gear_swim_river", name: "FLUSSBAD NEOPRENE SWIMSUIT & GOGGLES", price: 14, grantGear: "swimGear", desc: "Basic river & lake swimming gear!", stats: { agility: 3, defense: 2 } },
+        { id: "river_spray_mana", name: "💙 GLACIER RIVER MANA TONIC (+65 HP / +85 MP)", price: 10, takeaway: true, desc: "[TAKEAWAY] Press [U] for +65 HP & +85 MP!", stats: { hp: 65, mp: 85 } }
+      ]
+    },
+
     canton_hall: {
       id: "canton_hall",
       country: "CH",
@@ -1160,14 +1246,17 @@
   const ZONES = [
     // 0..5: CORE ZÜRICH
     {
-      id: 0, city: "ZÜRICH", name: "ZÜRICH HB (HAUPTBAHNHOF)", shortName: "ZÜRICH HB",
-      subtitle: "SBB, SZU S10 (Uetliberg), Tram 4/6/10/11 • Walk Left to Landesmuseum!",
-      width: 2150, theme: "hb", kmPos: [0, 0], isSBBHub: true, isZHMainStation: true, hasTGV: true, walkLeft: 42, walkRight: 1,
+      id: 0, city: "ZÜRICH", name: "ZÜRICH HB (HAUPTBAHNHOF & DRONE HUB)", shortName: "ZÜRICH HB",
+      subtitle: "🚁 Zürich Drone Shop! • SBB, SZU S10 (Uetliberg), Tram 4/6/10/11 • Walk Left to Landesmuseum!",
+      width: 2300, theme: "hb", kmPos: [0, 0], isSBBHub: true, isZHMainStation: true, hasTGV: true, walkLeft: 42, walkRight: 1,
       localTram: true, localBus: true, skyTop: "#1e3a8a", skyBottom: "#60a5fa", groundTop: "#94a3b8", groundBottom: "#64748b", music: "street",
-      doors: [{ x: 1020, shopId: "sbb_center", label: "SBB & FOXTRAIL START DESK", awning: "#dc2626" }],
-      transitStops: [{ x: 540, mode: "sbb", label: "SBB / SZU S10 / TGV" }, { x: 1620, mode: "tram", label: "BAHNHOFPLATZ TRAM 4/6/10/11 & ETH LINK" }],
-      props: [{ type: "sbb_clock", x: 760 }, { type: "flag", x: 1340 }],
-      initialWeapons: [{ type: "toblerone", x: 820, z: 560 }], gangTypes: ["rowdy", "rowdy"]
+      doors: [
+        { x: 900, shopId: "sbb_center", label: "SBB & FOXTRAIL START DESK", awning: "#dc2626" },
+        { x: 1390, shopId: "zurich_drones", label: "🚁 ZÜRICH DRONE SHOP", awning: "#0284c7" }
+      ],
+      transitStops: [{ x: 460, mode: "sbb", label: "SBB / SZU S10 / TGV" }, { x: 1850, mode: "tram", label: "BAHNHOFPLATZ TRAM 4/6/10/11 & ETH LINK" }],
+      props: [{ type: "sbb_clock", x: 670 }, { type: "flag", x: 1640 }],
+      initialWeapons: [{ type: "toblerone", x: 740, z: 560 }], gangTypes: ["rowdy", "rowdy"]
     },
     {
       id: 1, city: "ZÜRICH", name: "ZÜRICH — BAHNHOFSTRASSE & PARADEPLATZ", shortName: "BAHNHOFSTRASSE",
@@ -1180,24 +1269,27 @@
       initialWeapons: [{ type: "cowbell", x: 840, z: 585 }], gangTypes: ["rowdy", "suit"]
     },
     {
-      id: 2, city: "ZÜRICH", name: "ZÜRICH — GOOGLE CAMPUS (EUROPAALLEE)", shortName: "GOOGLE ZÜRICH",
-      subtitle: "Train Skill Level at Google! • Walk Right to Landesmuseum & HB",
-      width: 2100, theme: "google", kmPos: [-1.2, 0.4], walkLeft: 18, walkRight: 42, localBus: true,
+      id: 2, city: "ZÜRICH", name: "ZÜRICH — GOOGLE CAMPUS & DRONE LAB (EUROPAALLEE)", shortName: "GOOGLE ZÜRICH",
+      subtitle: "🚁 Autonomous Drone Shop & Google Training! • Walk Left to Technopark, Right to Landesmuseum",
+      width: 2250, theme: "google", kmPos: [-1.2, 0.4], walkLeft: 18, walkRight: 42, localBus: true,
       skyTop: "#0f172a", skyBottom: "#38bdf8", groundTop: "#94a3b8", groundBottom: "#64748b", music: "street",
-      doors: [{ x: 980, shopId: "google_zh", label: "GOOGLE ZÜRICH TRAINING", awning: "#16a34a" }],
-      transitStops: [{ x: 1580, mode: "bus", label: "KANONENGASSE BUS 31" }],
-      props: [{ type: "tree", x: 520 }, { type: "fountain", x: 1320 }],
-      initialWeapons: [{ type: "crate", x: 740, z: 590 }], gangTypes: ["rowdy", "suit"]
+      doors: [
+        { x: 830, shopId: "google_zh", label: "GOOGLE ZÜRICH TRAINING", awning: "#16a34a" },
+        { x: 1330, shopId: "zurich_drones", label: "🚁 EUROPAALLEE DRONE SHOP", awning: "#0284c7" }
+      ],
+      transitStops: [{ x: 1800, mode: "bus", label: "KANONENGASSE BUS 31" }],
+      props: [{ type: "tree", x: 480 }, { type: "fountain", x: 1580 }],
+      initialWeapons: [{ type: "crate", x: 640, z: 590 }], gangTypes: ["rowdy", "suit"]
     },
     {
       id: 3, city: "ZÜRICH", name: "ZÜRICH — BÜRKLIPLATZ & LAKE ZURICH", shortName: "LAKE ZURICH",
-      subtitle: "Swimmable Lake • Walk Left to Zürich Opernhaus • ZSG Ship & Tram 11",
+      subtitle: "🌊 Hydroflying & Swimmable Lake! • Walk Left to Opernhaus • ZSG Ship & Tram 11",
       width: 2250, theme: "lake", kmPos: [0.5, 2.5], walkLeft: 41, walkRight: 5, localTram: true, localShip: true, hasSwimmableLake: true, waterZStart: 590,
       skyTop: "#0369a1", skyBottom: "#bae6fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
-      doors: [{ x: 1320, shopId: "zh_badi", label: "SEEBAD & SWIM SHOP", awning: "#0284c7" }],
+      doors: [{ x: 1320, shopId: "zh_badi", label: "🌊 SEEBAD & HYDROFLY SHOP", awning: "#0284c7" }],
       transitStops: [{ x: 660, mode: "ship", label: "ZÜRICHSEE SHIP PIER" }, { x: 1800, mode: "tram", label: "BÜRKLIPLATZ TRAM 11" }],
       props: [{ type: "flag", x: 400 }, { type: "tree", x: 980 }],
-      initialWeapons: [{ type: "cowbell", x: 920, z: 545 }], gangTypes: ["suit", "punk"], waterEnemyCount: 2
+      initialWeapons: [{ type: "cowbell", x: 920, z: 545 }], gangTypes: ["suit", "punk"], waterEnemyCount: 3
     },
     {
       id: 4, city: "ZÜRICH", name: "ZÜRICH AIRPORT (FLUGHAFEN ZRH)", shortName: "ZÜRICH AIRPORT",
@@ -1271,13 +1363,16 @@
       props: [{ type: "flag", x: 680 }], initialWeapons: [], gangTypes: ["paraglider", "paraglider"]
     },
     {
-      id: 10, city: "BASEL", name: "BASEL SBB & MÜNSTERPLATZ", shortName: "BASEL SBB",
-      subtitle: "SBB IC3 (via Baden & Liestal) • BVB Tram 8 to Roche • TGV to Paris",
-      width: 2200, theme: "basel", kmPos: [-74, -44], isSBBHub: true, hasTGV: true, hasStreetTram: true, tramColor: "#16a34a", tramLabel: "8 ROCHE", localTram: true, localBus: true, walkLeft: null, walkRight: 11,
+      id: 10, city: "BASEL", name: "BASEL SBB, MÜNSTERPLATZ & RHINE RIVER", shortName: "BASEL SBB",
+      subtitle: "🌊 Rhine River Hydroflying! • SBB IC3 • BVB Tram 8 to Roche • TGV to Paris",
+      width: 2350, theme: "basel", kmPos: [-74, -44], isSBBHub: true, hasTGV: true, hasStreetTram: true, tramColor: "#16a34a", tramLabel: "8 ROCHE", localTram: true, localBus: true, hasSwimmableLake: true, isRiver: true, waterZStart: 592, walkLeft: null, walkRight: 11,
       skyTop: "#312e81", skyBottom: "#fda4af", groundTop: "#9ca3af", groundBottom: "#6b7280", music: "street",
-      doors: [{ x: 960, shopId: "sbb_center", label: "BASEL SBB KIOSK", awning: "#16a34a" }],
-      transitStops: [{ x: 430, mode: "sbb", label: "BASEL SBB / TGV" }, { x: 1520, mode: "tram", label: "BVB GREEN TRAM 8" }],
-      props: [{ type: "fountain", x: 720 }], initialWeapons: [{ type: "crate", x: 840, z: 590 }], gangTypes: ["punk", "suit"]
+      doors: [
+        { x: 860, shopId: "sbb_center", label: "BASEL SBB KIOSK", awning: "#16a34a" },
+        { x: 1360, shopId: "limmat_hydro_shop", label: "🌊 RHINE HYDROFLY DOCK", awning: "#0284c7" }
+      ],
+      transitStops: [{ x: 410, mode: "sbb", label: "BASEL SBB / TGV" }, { x: 1840, mode: "tram", label: "BVB GREEN TRAM 8" }],
+      props: [{ type: "fountain", x: 620 }], initialWeapons: [{ type: "crate", x: 720, z: 560 }], gangTypes: ["punk", "suit"], waterEnemyCount: 3
     },
     {
       id: 11, city: "BASEL", name: "BASEL — ROCHE INNOVATION TOWERS", shortName: "ROCHE BASEL",
@@ -1347,14 +1442,14 @@
     // 18..20: PRIME TOWER ZÜRICH (HARDBRÜCKE)
     {
       id: 18, city: "ZÜRICH", isPrimeTower: true, towerFloor: 1, isZHSBahn: true,
-      name: "PRIME TOWER (BHF. HARDBRÜCKE) — FL.1 LOBBY", shortName: "PRIME TOWER (FL.1)",
-      subtitle: "S-Bahn / Tram 4 via Altstetten & HB • Clear Guards for Elevator!",
+      name: "PRIME TOWER & TECHNOPARK (HARDBRÜCKE) — FL.1", shortName: "TECHNOPARK / PRIME",
+      subtitle: "🤖 Technopark Robotics Startup Lab! • S-Bahn / Tram 4 • Clear Guards for Elevator!",
       width: 1950, theme: "prime_lobby", kmPos: [-2.8, -0.8], walkLeft: 32, walkRight: 2, localTram: true, localBus: true,
       skyTop: "#0f172a", skyBottom: "#14b8a6", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "boss",
-      doors: [],
+      doors: [{ x: 960, shopId: "zurich_robotics", label: "🤖 TECHNOPARK ROBOTICS LAB", awning: "#0284c7" }],
       elevators: [{ x: 1520, targetZoneId: 19, floorLabel: "01", buttonText: "ELEVATOR TO FLOOR 18 ▲", requireClear: true }],
       transitStops: [{ x: 360, mode: "sbb", label: "BHF. HARDBRÜCKE S-BAHN / TRAM 4" }],
-      props: [{ type: "sbb_clock", x: 760 }], initialWeapons: [{ type: "skipole", x: 640, z: 585 }], gangTypes: ["suit", "suit", "punk"]
+      props: [{ type: "sbb_clock", x: 640 }], initialWeapons: [{ type: "skipole", x: 640, z: 585 }], gangTypes: ["suit", "suit", "punk"]
     },
     {
       id: 19, city: "ZÜRICH", isPrimeTower: true, towerFloor: 18, carFree: true,
@@ -1502,18 +1597,21 @@
 
     {
       id: 31, city: "ZÜRICH", isZHSBahn: true, isSBBHub: true,
-      name: "ZÜRICH OERLIKON (MFO-PARK & BAHNHOF)", shortName: "BHF. OERLIKON",
-      subtitle: "Walk Left to USZ Irchel, Right to Hallenbad Oerlikon! • S8/S16, Tram 10/11 & Bus 80",
-      width: 2250, theme: "oerlikon", kmPos: [1.2, -5.5], walkLeft: 44, walkRight: 33, localTram: true, localBus: true,
+      name: "ZÜRICH OERLIKON (ROBOTICS HUB, MFO-PARK & BHF)", shortName: "BHF. OERLIKON",
+      subtitle: "🤖 Oerlikon Robotics Startup Hangar! • Walk Left to Irchel, Right to Hallenbad • S8/S16 & Tram 10/11",
+      width: 2350, theme: "oerlikon", kmPos: [1.2, -5.5], walkLeft: 44, walkRight: 33, localTram: true, localBus: true,
       hasStreetTram: true, tramColor: "#005bbb", tramLabel: "10 FLUGHAFEN",
       skyTop: "#1e3a8a", skyBottom: "#93c5fd", groundTop: "#94a3b8", groundBottom: "#64748b", music: "street",
-      doors: [{ x: 980, shopId: "oerlikon_kitchen", label: "OERLIKON KITCHEN & BOXING", awning: "#e11d48" }],
-      transitStops: [
-        { x: 420, mode: "sbb", label: "BHF. OERLIKON S2/S8/S16" },
-        { x: 1620, mode: "tram", label: "OERLIKON TRAM 10 / 11" }
+      doors: [
+        { x: 860, shopId: "oerlikon_kitchen", label: "OERLIKON KITCHEN & BOXING", awning: "#e11d48" },
+        { x: 1380, shopId: "zurich_robotics", label: "🤖 OERLIKON ROBOTICS STARTUP", awning: "#0284c7" }
       ],
-      props: [{ type: "sbb_clock", x: 680 }, { type: "tree", x: 1340 }],
-      initialWeapons: [{ type: "crate", x: 840, z: 590 }],
+      transitStops: [
+        { x: 390, mode: "sbb", label: "BHF. OERLIKON S2/S8/S16" },
+        { x: 1860, mode: "tram", label: "OERLIKON TRAM 10 / 11" }
+      ],
+      props: [{ type: "sbb_clock", x: 610 }, { type: "tree", x: 1640 }],
+      initialWeapons: [{ type: "crate", x: 700, z: 590 }],
       gangTypes: ["rowdy", "punk"]
     },
 
@@ -1644,19 +1742,23 @@
     // ==================== 40..44: FIVE ICONIC ZÜRICH LANDMARKS & UNIVERSITY CAMPUSES! ====================
     {
       id: 40, city: "ZÜRICH", country: "CH",
-      name: "ZÜRICH — GROSSMÜNSTER & LIMMATQUAI", shortName: "GROSSMÜNSTER",
-      subtitle: "Twin-Tower Romanesque Cathedral! • Tram 4 / 15 & Limmatschiff • Climb Karlsturm!",
-      width: 2250, theme: "grossmunster", kmPos: [0.6, 1.6], walkLeft: 1, walkRight: 28,
+      name: "ZÜRICH — GROSSMÜNSTER & LIMMAT RIVER", shortName: "GROSSMÜNSTER",
+      subtitle: "🌊 Limmat River Hydroflying! • Twin-Tower Cathedral • Tram 4 / 15 & Limmatschiff!",
+      width: 2350, theme: "grossmunster", kmPos: [0.6, 1.6], walkLeft: 1, walkRight: 28,
       hasStreetTram: true, tramColor: "#005bbb", tramLabel: "4 ALTSTETTEN", localTram: true, localShip: true,
+      hasSwimmableLake: true, isRiver: true, waterZStart: 592,
       skyTop: "#1e3a8a", skyBottom: "#93c5fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
-      doors: [{ x: 1040, shopId: "grossmunster_guild", label: "KARLSTURM & ZUNFTHAUS", awning: "#b91c1c" }],
-      transitStops: [
-        { x: 420, mode: "tram", label: "HELMHAUS / GROSSMÜNSTER TRAM 4 / 15" },
-        { x: 1740, mode: "ship", label: "LIMMATQUAI BOAT PIER" }
+      doors: [
+        { x: 880, shopId: "grossmunster_guild", label: "KARLSTURM & ZUNFTHAUS", awning: "#b91c1c" },
+        { x: 1380, shopId: "limmat_hydro_shop", label: "🌊 LIMMAT HYDROFLY DOCK", awning: "#0284c7" }
       ],
-      props: [{ type: "fountain", x: 740 }, { type: "flag", x: 1420 }],
-      initialWeapons: [{ type: "cowbell", x: 880, z: 585 }],
-      gangTypes: ["rowdy", "suit"]
+      transitStops: [
+        { x: 400, mode: "tram", label: "HELMHAUS / GROSSMÜNSTER TRAM 4 / 15" },
+        { x: 1880, mode: "ship", label: "LIMMATQUAI BOAT PIER" }
+      ],
+      props: [{ type: "fountain", x: 640 }, { type: "flag", x: 1650 }],
+      initialWeapons: [{ type: "cowbell", x: 740, z: 555 }],
+      gangTypes: ["rowdy", "suit"], waterEnemyCount: 3
     },
 
     {
@@ -1675,32 +1777,39 @@
 
     {
       id: 42, city: "ZÜRICH", country: "CH",
-      name: "LANDESMUSEUM ZÜRICH (PLATZSPITZ & HB)", shortName: "LANDESMUSEUM",
-      subtitle: "Swiss National Museum Castle! • Walk Right to Zürich HB • Tram 4/11/14 & Limmatschiff!",
-      width: 2250, theme: "landesmuseum", kmPos: [-0.2, -0.5], walkLeft: 2, walkRight: 0,
+      name: "LANDESMUSEUM ZÜRICH (PLATZSPITZ & LIMMAT)", shortName: "LANDESMUSEUM",
+      subtitle: "🌊 Limmat & Sihl River Hydroflying! • Walk Right to Zürich HB • Tram 4/11/14 & Ship!",
+      width: 2350, theme: "landesmuseum", kmPos: [-0.2, -0.5], walkLeft: 2, walkRight: 0,
       localTram: true, localBus: true, localShip: true,
+      hasSwimmableLake: true, isRiver: true, waterZStart: 592,
       skyTop: "#0f172a", skyBottom: "#7dd3fc", groundTop: "#d6ccc2", groundBottom: "#a8a29e", music: "street",
-      doors: [{ x: 1040, shopId: "landesmuseum_hall", label: "LANDESMUSEUM ARMORY & BISTRO", awning: "#0369a1" }],
-      transitStops: [
-        { x: 420, mode: "tram", label: "BAHNHOFQUAI / LANDESMUSEUM TRAM 4 / 11 / 14" },
-        { x: 1740, mode: "ship", label: "LANDESMUSEUM LIMMATSCHIFF PIER" }
+      doors: [
+        { x: 880, shopId: "landesmuseum_hall", label: "LANDESMUSEUM ARMORY & BISTRO", awning: "#0369a1" },
+        { x: 1380, shopId: "limmat_hydro_shop", label: "🌊 PLATZSPITZ HYDROFLY DOCK", awning: "#06b6d4" }
       ],
-      props: [{ type: "tree", x: 720 }, { type: "flag", x: 1420 }],
-      initialWeapons: [{ type: "skipole", x: 880, z: 585 }],
-      gangTypes: ["rowdy", "suit"]
+      transitStops: [
+        { x: 400, mode: "tram", label: "BAHNHOFQUAI / LANDESMUSEUM TRAM 4 / 11 / 14" },
+        { x: 1880, mode: "ship", label: "LANDESMUSEUM LIMMATSCHIFF PIER" }
+      ],
+      props: [{ type: "tree", x: 640 }, { type: "flag", x: 1640 }],
+      initialWeapons: [{ type: "skipole", x: 740, z: 555 }],
+      gangTypes: ["rowdy", "suit"], waterEnemyCount: 3
     },
 
     {
       id: 43, city: "ZÜRICH", country: "CH",
-      name: "ETH HÖNGGERBERG (SCIENCE CITY CAMPUS)", shortName: "ETH HÖNGGERBERG",
-      subtitle: "★ ETH Quantum & Fusion Lab! • ETH Link Shuttle (to Irchel/Poly/HB) & Bus 69 / 80!",
-      width: 2250, theme: "honggerberg", kmPos: [-3.2, -4.4], walkLeft: null, walkRight: 44,
+      name: "ETH HÖNGGERBERG (SCIENCE CITY & DRONE ARENA)", shortName: "ETH HÖNGGERBERG",
+      subtitle: "★ ETH Quantum Lab & 🚁 Spin-Off Drone Shop! • ETH Link Shuttle (to Irchel/Poly/HB) & Bus 69/80!",
+      width: 2300, theme: "honggerberg", kmPos: [-3.2, -4.4], walkLeft: null, walkRight: 44,
       localBus: true,
       skyTop: "#0f172a", skyBottom: "#38bdf8", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
-      doors: [{ x: 1060, shopId: "eth_honggerberg_lab", label: "ETH QUANTUM LAB & FUSION", awning: "#0284c7" }],
+      doors: [
+        { x: 940, shopId: "eth_honggerberg_lab", label: "ETH QUANTUM LAB & FUSION", awning: "#0284c7" },
+        { x: 1460, shopId: "zurich_drones", label: "🚁 ETH SPIN-OFF DRONE LAB", awning: "#15803d" }
+      ],
       transitStops: [{ x: 420, mode: "bus", label: "ETH HÖNGGERBERG (ETH LINK & BUS 69 / 80)" }],
-      props: [{ type: "pine", x: 740 }, { type: "flag", x: 1480 }],
-      initialWeapons: [{ type: "crate", x: 880, z: 585 }],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1840 }],
+      initialWeapons: [{ type: "crate", x: 760, z: 585 }],
       gangTypes: ["suit", "punk"]
     },
 
@@ -1963,6 +2072,7 @@
     skier: { type: "skier", name: "ALPS SKI ACE", level: 3, hp: 76, speed: 6.9, damage: 12, xp: 45, coins: [42, 68], shirt: "#e11d48", pants: "#0f172a", hair: "#38bdf8", skin: "#f4c29f", style: "skier", onSkis: true },
     paraglider: { type: "paraglider", name: "SKY PARAGLIDER ACE", level: 4, hp: 92, speed: 4.8, damage: 14, xp: 58, coins: [50, 80], shirt: "#f97316", pants: "#0f172a", hair: "#fde047", skin: "#f4c29f", style: "skier", isParagliding: true },
     diver: { type: "diver", name: "HARBOUR SCUBA GOON", level: 2, hp: 54, speed: 2.3, damage: 10, xp: 34, coins: [28, 48], shirt: "#0d9488", pants: "#115e59", hair: "#facc15", skin: "#f4c29f", style: "diver", inWaterOnly: true },
+    hydroflyer: { type: "hydroflyer", name: "HYDROFLYER JET-ACE", level: 3, hp: 78, speed: 3.85, damage: 13, xp: 48, coins: [44, 74], shirt: "#06b6d4", pants: "#0f172a", hair: "#fde047", skin: "#f4c29f", style: "hydroflyer", inWaterOnly: true, isHydroflying: true },
     // --- ANIMAL, BEAST & ROBO-CREATURE ENEMIES! ---
     bat: { type: "bat", isBeast: true, beastKind: "bat", isAerial: true, hoverY: 74, name: "SWOOPING NIGHT BAT", level: 2, hp: 40, speed: 3.3, damage: 9, xp: 28, coins: [22, 38], shirt: "#4c1d95", pants: "#1e1b4b", hair: "#ef4444", skin: "#6d28d9", style: "bat" },
     dog: { type: "dog", isBeast: true, beastKind: "dog", lowProfile: true, name: "GUARD ROTTWEILER", level: 2, hp: 46, speed: 3.45, damage: 10, xp: 28, coins: [20, 38], shirt: "#291d18", pants: "#090d16", hair: "#b45309", skin: "#78350f", style: "dog" },
@@ -3188,6 +3298,7 @@
   Object.assign(window.ZCR, {
     KO_QUOTES,
     WATER_KO_QUOTES,
+    HYDRO_KO_QUOTES,
     SKI_KO_QUOTES,
     PARA_KO_QUOTES,
     BEAST_KO_QUOTES,

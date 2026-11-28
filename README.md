@@ -1,4 +1,6 @@
-# 🇨🇭 Limmat City Ransom: Operation Edelweiss
+# 🇨🇭 Limmat City Ransom: Operation Edelweiss (`v1.0.0`)
+
+> **Official Release: Version `1.0.0`** — See [`CHANGELOG.md`](./CHANGELOG.md) and [`VERSION`](./VERSION) for full release notes and version history.
 
 A zero-dependency, high-resolution (`1280×720` Retina) HTML5 Canvas beat-'em-up RPG inspired by *Kunio-kun / River City Ransom* — set across **Zürich** (*Bahnhofstrasse, Grossmünster, Zürich Opernhaus, Landesmuseum, ETH Polyterrasse, ETH Hönggerberg, USZ / UZH Irchel, Stadelhofen, Zoo Zürich, Uetliberg, Hallenbad Oerlikon & Prime Tower*), **all 26 Swiss Cantons**, and **66 playable locations worldwide**.
 
@@ -22,6 +24,7 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
 | **`K`** or **`X`** | **3-Hit Kick Combo** / Throw Held Weapon / Back |
 | **`Space`** | **Jump onto Platforms & Balconies** • **`Down + Space`** Drop Down • **`Down + J/K` (Air)** **Meteor Plunge Slam!** |
 | **`1` / `2` / `3` / `4`** | **Mythic Hero Skills**: `[1]` Lv.1 • `[2]` Lv.2 • `[3]` Lv.4 • `[4]` Lv.6 Ultimate |
+| **`F`** | **Enter / Exit Zürich Combat Robot** *(park on street or hop back into cockpit anytime!)* |
 | **`LANG` button** *(or `L` on Title / Hero Select)* | Switch UI Language cleanly between **English**, **中文**, and **Deutsch** |
 | **`E`** or **`↑`** | Talk to NPC / Inspect 🦊 Foxtrail Post / Ride Elevator / Enter Shop / **Enter Station, Helipad, or Airport Gate** |
 | **`U`** | Use Takeaway HP & MP Potion / Snack from Pocket |
@@ -58,10 +61,10 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
 - **Context-Specific Sports & Skyscraper Elevators**:
   - **Alpine Skiing (`3,020m`)**: Equip Stöckli skis to match fast downhill Ski Enforcers and launch off snow ramps.
   - **Paragliding (`2,450m` First Cliff & Interlaken Höhematte)**: Buy a Paraglider Wing to soar on thermal updrafts and fight aerial enemies.
-  - **Swimming**: Swim in **Hallenbad Oerlikon's 50m Olympic pool**, **Lake Zurich**, **Lake Geneva**, **Lake Lugano**, **Vancouver's Burrard Inlet**, and **Sydney Harbour**.
+  - **River & Lake Hydroflying + Swimming**: Buy a **🌊 Swiss Turbo Hydro-Flyboard & Water-Jetpack** (`CHF 320`) at river/lake watersports docks (**Limmat River at Grossmünster & Landesmuseum**, **Rhine River at Basel**, **Lake Zurich**, **Lake Geneva**, **Lake Lugano**, **Vancouver Burrard Inlet**, and **Sydney Harbour**) to soar above the water on roaring twin water-jet columns (`[Space]` to surge higher) and battle **Enemy Hydroflyer Jet-Aces**, or swim 50m Olympic laps in **Hallenbad Oerlikon**.
   - **Prime Tower Zürich**: Clear guards floor-by-floor (`Fl.1 → Fl.18 → Fl.35`) to unlock animated high-speed glass elevators up to *Clouds Café*.
 - **RPG Skill Leveling, Dynamic Enemy Scaling & 🍀 Swisslos**:
-  - Start at **Lv.1** and train across iconic Zürich & global landmarks: **Grossmünster Karlsturm (187 steps)**, **Zürich Opernhaus**, **Landesmuseum Swiss Armory**, **ETH Hönggerberg Quantum Lab**, **USZ / UZH Irchel Biomedical Center**, **ETH Polyterrasse**, **Google Zürich**, **Hallenbad Oerlikon**, **Oerlikon Boxing**, **Roche Basel**, **CERN Geneva**, **CSCS Lugano**, **London Savile Row**, **Toronto Vector AI Lab**, **Silicon Valley AI Keynote**, **Seoul Kukkiwon Taekwondo**, **Shanghai Bund Wushu**, and **Tokyo Nekketsu Dojo**.
+  - Start at **Lv.1** and train across iconic Zürich & global landmarks: **Technopark & Oerlikon Zürich Robotics Startup Hangars** *(4 bigger multi-size Swiss Exo-Mechs from **`CHF 5,000` to `CHF 100,000`**, toggle Enter/Exit with **`[F]`**, using your own MP while enemies hit only Robot HP until breakdown!)*, **Zürich Autonomous Drone Shops** *(at **Zürich HB, Europaallee & ETH Hönggerberg**, offering **`CHF 1,000`–`CHF 3,000` Weak, Medium & Strong Combat Drones** that hover overhead and auto-shoot enemies!)*, **Grossmünster Karlsturm (187 steps)**, **Zürich Opernhaus**, **Landesmuseum Swiss Armory**, **ETH Hönggerberg Quantum Lab**, **USZ / UZH Irchel Biomedical Center**, **ETH Polyterrasse**, **Google Zürich**, **Hallenbad Oerlikon**, **Oerlikon Boxing**, **Roche Basel**, **CERN Geneva**, **CSCS Lugano**, **London Savile Row**, **Toronto Vector AI Lab**, **Silicon Valley AI Keynote**, **Seoul Kukkiwon Taekwondo**, **Shanghai Bund Wushu**, and **Tokyo Nekketsu Dojo**.
   - Enemies and bosses dynamically scale up in level, stamina, XP, and drop larger Swiss Franc banknotes (`CHF 20` up to purple `CHF 1,000` notes) as you grow stronger — or test your luck on **Swisslos Subito!** (`up to CHF 600`) and **Swiss Lotto 6/42** (`up to CHF 3,500`)!
   - **3 Selectable UI Languages (`English` • `中文` • `Deutsch`)**: Switch the entire interface, HUD, controls bar, mission dossiers, and ability names cleanly anytime with zero mixed-language clutter.
   - **16 Non-Human Mythic Heroes across 4 Factions (`64 Abilities & Lv.6 Ultimates`)**:
@@ -99,8 +102,10 @@ limmat-city-ransom/
 │   ├── heroes.js     # EN/中文/DE i18n engine + 16 non-human Mythic Heroes (4 Factions × 4 Heroes)
 │   ├── story.js      # Trilingual 7-Chapter Operation Edelweiss & Zürich Foxtrail campaign engine
 │   ├── vehicles.js   # Vector VBZ Cobra tram, Rega H145 chopper, SBB/SZU/TGV trains & Perlschnur bar
-│   ├── sprites.js    # Non-human mythic hero sprites, 11 flags, landmarks, ski/swim/paraglide & shops
+│   ├── sprites.js    # Mythic hero, Exo-Mech, Drone & Hydrofly sprites, 26 canton flags & landmarks
 │   └── game.js       # Core 60fps loop, physics, dynamic level scaling, combat & state machine
+├── CHANGELOG.md      # Version history & Official v1.0.0 release notes
+├── VERSION           # Current semantic version (1.0.0)
 └── README.md
 ```
 
