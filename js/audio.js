@@ -306,6 +306,115 @@
       this.playTone(140, 0.13, "sawtooth", 0.12, 42);
     }
 
+    sfxComboFinisher() {
+      this.playNoise(0.14, 0.22, 520);
+      this.playTone(120, 0.16, "sawtooth", 0.13, 38);
+      this.playTone(330, 0.12, "square", 0.09, 660, 0.03);
+    }
+
+    sfxGroundSlam() {
+      this.playNoise(0.22, 0.24, 340);
+      this.playTone(95, 0.24, "sawtooth", 0.15, 28);
+      this.playTone(180, 0.14, "triangle", 0.1, 52, 0.04);
+    }
+
+    sfxCrateBreak() {
+      this.playNoise(0.12, 0.18, 1350);
+      this.playTone(210, 0.08, "square", 0.09, 85);
+      this.playTone(155, 0.09, "triangle", 0.08, 65, 0.04);
+    }
+
+    sfxChestOpen() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+      notes.forEach((n, i) => {
+        this.playTone(n, 0.11, "triangle", 0.1, null, i * 0.055);
+      });
+    }
+
+    sfxMysteryGood() {
+      const notes = [587.33, 739.99, 880, 1174.66, 1479.98];
+      notes.forEach((n, i) => {
+        this.playTone(n, 0.1, "square", 0.09, null, i * 0.05);
+      });
+    }
+
+    sfxMysteryAlly() {
+      this.playTone(523.25, 0.09, "triangle", 0.1, 783.99);
+      this.playTone(783.99, 0.12, "triangle", 0.1, 1046.5, 0.08);
+      this.playTone(220, 0.14, "sawtooth", 0.09, 320, 0.16);
+    }
+
+    sfxNightfall() {
+      // Eerie nocturnal twilight bell + low howl!
+      this.playTone(329.63, 0.22, "triangle", 0.09, 246.94);
+      this.playTone(220, 0.34, "sawtooth", 0.08, 146.83, 0.12);
+    }
+
+    sfxDaybreak() {
+      // Warm sunrise triad!
+      const notes = [440, 554.37, 659.25, 880];
+      notes.forEach((n, i) => {
+        this.playTone(n, 0.12, "triangle", 0.08, null, i * 0.07);
+      });
+    }
+
+    sfxResurrectStart() {
+      // Solemn low altar gong + shimmering celestial harp start!
+      this.playTone(130.81, 0.45, "triangle", 0.13, 98.0);
+      [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+        this.playTone(n, 0.16, "triangle", 0.08, null, 0.18 + i * 0.08);
+      });
+    }
+
+    sfxResurrectPulse(step = 0) {
+      // Ascending celestial harp chord every ~1.5s during the 10-second resurrection!
+      const base = 392 * Math.pow(1.06, Math.min(8, Math.max(0, step)));
+      this.playTone(base, 0.16, "triangle", 0.075, base * 1.25);
+      this.playTone(base * 1.5, 0.18, "sine", 0.065, null, 0.06);
+    }
+
+    sfxResurrectComplete() {
+      // Triumphant radiant rebirth fanfare!
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
+      notes.forEach((n, i) => {
+        this.playTone(n, 0.16, "triangle", 0.11, null, i * 0.055);
+      });
+      this.playTone(261.63, 0.35, "sawtooth", 0.08, 523.25, 0.05);
+    }
+
+    sfxMysteryBad(kind = "dizzy") {
+      if (kind === "poison") {
+        this.playNoise(0.22, 0.14, 620);
+        this.playTone(240, 0.16, "sawtooth", 0.09, 115);
+        this.playTone(175, 0.18, "sawtooth", 0.08, 88, 0.11);
+      } else {
+        // Comical wobbly dizzy stars arpeggio!
+        const notes = [622.25, 587.33, 554.37, 523.25, 392];
+        notes.forEach((n, i) => {
+          this.playTone(n, 0.09, "triangle", 0.09, n * 0.92, i * 0.065);
+        });
+      }
+    }
+
+    sfxLadderStep() {
+      this.playTone(260, 0.03, "triangle", 0.045, 190);
+    }
+
+    sfxBeastWarn(kind = "dog") {
+      if (kind === "bat") {
+        this.playTone(1350, 0.08, "sawtooth", 0.07, 780);
+        this.playTone(1520, 0.08, "sawtooth", 0.06, 860, 0.06);
+      } else if (kind === "bear") {
+        this.playTone(92, 0.22, "sawtooth", 0.12, 52);
+        this.playNoise(0.18, 0.12, 380);
+      } else if (kind === "robodog") {
+        this.playTone(620, 0.05, "square", 0.07, 940);
+        this.playTone(940, 0.06, "square", 0.07, 480, 0.06);
+      } else {
+        this.playTone(145, 0.12, "sawtooth", 0.09, 90);
+      }
+    }
+
     sfxSwing() {
       this.playTone(320, 0.06, "triangle", 0.07, 130);
     }

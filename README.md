@@ -1,6 +1,6 @@
 # 🇨🇭 Limmat City Ransom: Operation Edelweiss
 
-A zero-dependency, high-resolution (`1280×720` Retina) HTML5 Canvas beat-'em-up RPG inspired by *Kunio-kun / River City Ransom* — set across **Zürich**, **Switzerland**, and **40 playable locations worldwide**.
+A zero-dependency, high-resolution (`1280×720` Retina) HTML5 Canvas beat-'em-up RPG inspired by *Kunio-kun / River City Ransom* — set across **Zürich** (*Bahnhofstrasse, Grossmünster, Zürich Opernhaus, Landesmuseum, ETH Polyterrasse, ETH Hönggerberg, USZ / UZH Irchel, Stadelhofen, Zoo Zürich, Uetliberg, Hallenbad Oerlikon & Prime Tower*), **all 26 Swiss Cantons**, and **66 playable locations worldwide**.
 
 Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich Foxtrail**, learn *Schwiizerdütsch* in **Hallenbad Oerlikon**, ride **real-life ZVV trams, SBB trains, EuroCity, TGV Lyria, Eurostar, VIA Rail & international flights** (with live intermediate station stops!), scratch **🍀 Swisslos** tickets, ski 3,020m Alpine peaks, paraglide over Interlaken, and rescue the kidnapped Swiss Ambassador!
 
@@ -17,14 +17,15 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
 
 | Key / Input | Action |
 | :--- | :--- |
-| **`WASD`** or **Arrow Keys** | Walk, Swim (Lakes & 50m Pool), Ski & Paraglide |
-| **`J`** or **`Z`** | Punch / Pick Up Weapon / Confirm Purchase |
-| **`K`** or **`X`** | Kick / Throw Held Weapon / Back |
-| **`Space`** | Jump (combine with `J`/`K` for Jump-Kick / Acro Flip!) |
+| **`WASD`** or **Arrow Keys** | Walk, **Climb Ladders (`W`/`S`)**, Swim, Ski & Paraglide |
+| **`J`** or **`Z`** | **3-Hit Combo** / Pick Up Weapon / Smash Crates / Confirm |
+| **`K`** or **`X`** | **3-Hit Kick Combo** / Throw Held Weapon / Back |
+| **`Space`** | **Jump onto Platforms & Balconies** • **`Down + Space`** Drop Down • **`Down + J/K` (Air)** **Meteor Plunge Slam!** |
 | **`1` / `2` / `3` / `4`** | **Mythic Hero Skills**: `[1]` Lv.1 • `[2]` Lv.2 • `[3]` Lv.4 • `[4]` Lv.6 Ultimate |
 | **`LANG` button** *(or `L` on Title / Hero Select)* | Switch UI Language cleanly between **English**, **中文**, and **Deutsch** |
 | **`E`** or **`↑`** | Talk to NPC / Inspect 🦊 Foxtrail Post / Ride Elevator / Enter Shop / **Enter Station, Helipad, or Airport Gate** |
 | **`U`** | Use Takeaway HP & MP Potion / Snack from Pocket |
+| **`C`** *(or `26 CANTONS [C]` button)* | Open **🇨🇭 26 Swiss Cantons Passport** (Heraldic Canton Flags & Completion Progress) |
 | **`B`** | Open / Close **Top-Secret Mission Dossier** |
 | **`L`** *(in Transit Menu)* | Quick-Scratch a **🍀 Swisslos "Subito!"** Card (`CHF 10`) |
 | **`H` / `G` / `R`** *(in Transit Menu)* | Buy **Halbtax**, Buy **GA Travelcard**, or Toggle **EasyRide** |
@@ -36,10 +37,20 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
 
 ## ✨ Highlights & Features
 
+- **All 26 Swiss Cantons, Heraldic Canton Flags & SBB Nationwide Rail Network (`66 Total Zones`)**:
+  - **Every Single Swiss Canton (`26 / 26`)**: Travel by SBB across **Zürich (`ZH`), Bern (`BE`), Lucerne (`LU`), Uri (`UR` — Altdorf), Schwyz (`SZ`), Obwalden (`OW` — Sarnen & Titlis), Nidwalden (`NW` — Stans), Glarus (`GL`), Zug (`ZG`), Fribourg (`FR`), Solothurn (`SO`), Basel-Stadt (`BS`), Basel-Landschaft (`BL` — Liestal), Schaffhausen (`SH` — Rhine Falls), Appenzell Ausserrhoden (`AR` — Herisau), Appenzell Innerrhoden (`AI` — Appenzell), St. Gallen (`SG`), Graubünden (`GR` — Chur), Aargau (`AG` — Aarau), Thurgau (`TG` — Frauenfeld), Ticino (`TI` — Lugano), Vaud (`VD` — Lausanne), Valais (`VS` — Sion / Matterhorn), Neuchâtel (`NE`), Geneva (`GE`), and Jura (`JU` — Delémont)**!
+  - **26 Authentic Heraldic Canton Flags & Geographic Map of Switzerland (`[C]`)**: Press **`C`** (or click **`26 CANTONS [C]`**) to open the **Geographic Map of Switzerland** displaying all 26 cantons in their real borders with each canton's Coat-of-Arms flag — **completed cantons light up in emerald green** while remaining cantons appear in slate blue. Completing all **26/26 Canton Missions** is required to shatter Big Ueli's Confederation Shield and beat the game!
+- **Dynamic Day / Evening / Night Cycle & City-Authentic Weather (`☀️ Sunny` • `🌧️ Rainy` • `❄️ Snowy`)**:
+  - **24-Hour World Clock & Nocturnal Frenzy**: Watch the sky shift from **Dawn → Bright Day → Sunset Dusk → Starry Night** with glowing golden streetlamps and moonlit skylines. **At Night (`20:00–05:30`), enemies move `1.42×` faster, attack more aggressively (up to 3 at once), hit `1.32×` harder, and have tougher nocturnal armor** — while dropping **`+35%` bonus XP & CHF**!
+  - **Realistic Weather Across Cities**: Experience **Alpine snowstorms (`❄️ Snowy`)** on Mount Titlis, First Cliff, Munich, Toronto & Seoul; **slanted rainstorms & street puddle splashes (`🌧️ Rainy`)** in London, Vancouver, Paris & Singapore; and **golden sunbeams (`☀️ Sunny`)** in Sydney, Silicon Valley, Lugano & Zürich!
+- **Dynamic 3-Hit Combos, 2.5D Platforms, Climbable Ladders & 8 Beast Enemy Types**:
+  - **8 Wild Beast & Creature Enemies**: Battle swooping **Cave Bats** *(aerial dive-bombers that require jump attacks!)*, **Guard Rottweilers**, **Alpine Timber Wolves**, **Käferberg Wild Boars**, **ETH Quadruped Robo-Dogs**, **Bernese Grizzly Bears** *(super-armor bruisers that rear up and slam jump-over ground shockwaves!)*, plus **Angry Limmat Swans** and **Harbour Reef Sharks** in swimmable water zones.
+  - **Crunchier 3-Hit Combos & Meteor Plunge Slam**: Chain **`J → J → J`** or **`K → K → K`** with multi-phase wind-up/strike/follow-through keyframes, glowing crescent slash arcs, freeze-frame hitstop, camera shake, and a **3rd-hit uppercut launcher** that juggles enemies into the air — or press **`Down + J/K` mid-air** for a **Meteor Plunge Ground-Slam**!
+  - **Jumpable Street Platforms, Climbable Ladders, `?` Serendipity Boxes & Hazards**: Jump onto café awnings, stone ledges, tech pods, and cargo pallets (`Space`, or `Down + Space` to drop down), **climb ladders (`W`/`S`)** up to high balconies and catwalks to claim **★ Rooftop Treasure Chests**, bonk or strike glowing **`?` Serendipity Mystery Boxes** *(which can reward **Full HP & MP**, a **CHF Coin Jackpot**, or a **friendly fighting Animal Companion** — or with bad luck hit you with **3s Dizzy Stars** or **Very-Slow Poison**!)*, smash **breakable crates & barrels**, and jump over rolling **street barrels, runaway airport carts, snowballs, and laser drones** (`+10 XP` dodge bonus!).
 - **Real-Life Swiss & Global Transit + Station-Entry Travel + 🚁 Rega Air-Rescue**:
   - **Physical Station-Entry Boarding**: Walk to an SBB Bahnhof, VBZ/BVB/TPG tram stop, gondola terminal, Rega helipad, or airport gate and press **`E`** to enter and board only the routes departing from that station.
-  - **🚁 Rega Swiss Air-Rescue (`1414`)**: Board red-and-white **Rega** rescue helicopters from Alpine & mountain helipads (**Mount Titlis 3,020m**, **First Cliff 2,450m**, **Uetliberg 871m**, and **Interlaken Ost**) directly to major Swiss cities (**Zürich**, **Luzern**, **Interlaken**, **Basel**, **Genève**, **Lugano**, and **Zürich Airport**).
-  - **VBZ Trams & Buses**: `Tram 6` (*Zoo Zürich*), `Tram 10` (*Glattalbahn via Oerlikon to ZRH Airport*), `Tram 11` (*Hallenbad Oerlikon / Stadelhofen*), `Tram 4` (*Hardbrücke / Prime Tower / Altstetten*), `Trolleybus 31`, `BVB Tram 8 / Bus 50` (Basel), `TPG Tram 18` (Genève).
+  - **🚁 Rega Swiss Air-Rescue (`1414`)**: Board red-and-white **Rega** rescue helicopters from Alpine & mountain helipads (**Mount Titlis 3,020m**, **First Cliff 2,450m**, **Uetliberg 871m**, and **Interlaken Ost**) directly to major Swiss cities and medical helipads (**Zürich HB**, **Bahnhofstrasse**, **ETH / Unispital**, **USZ Irchel**, **Luzern**, **Interlaken**, **Basel**, **Genève**, **Lugano**, and **Zürich Airport**).
+  - **VBZ Trams, ETH Link & Limmatschiff**: `Tram 4` (*Stadelhofen → Opernhaus → Grossmünster → Landesmuseum → HB → Hardbrücke / Prime Tower → Altstetten*), `Tram 6` (*Zoo Zürich*), `Tram 9 & 10` (*ETH / Unispital → USZ / UZH Irchel → Oerlikon → ZRH Airport*), `Tram 11` (*Hallenbad Oerlikon / Stadelhofen*), `ETH Link Shuttle & Bus 69/80` (*ETH Hönggerberg ↔ USZ Irchel ↔ ETH Polyterrasse / Oerlikon*), `ZSG Limmatschiff` (*Landesmuseum ↔ Grossmünster ↔ Lake Zurich*), `BVB Tram 8` (Basel), and `TPG Tram 18` (Genève).
   - **Mountain & Rail Lines**: Car-free `SZU S10` (*Uetlibergbahn*), `SBB S8 / S16 / S5`, `IC1 / IC2 / IC3 / IC61 / IR70`, `Luzern–Interlaken Express`, `SBB EuroCity EC 196` (*Zürich → Munich*), `TGV Lyria 9218` (*Zürich → Paris*), `Eurostar 9014` (*Paris → Channel Tunnel → London*), and `VIA Rail "The Canadian"` (*Toronto → Vancouver*).
   - **Realistic Airfares & Real-World Airlines**: Route-accurate commercial jet liveries (**Korean Air**, **China Eastern**, **Singapore Airlines**, **ANA**, **Qantas**, **British Airways**, **Lufthansa**, **Air France**, **Air Canada**, **United Airlines**, and **SWISS**).
 - **Multilingual Local Voice-Overs & Authentic National Flags**:
@@ -50,7 +61,7 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
   - **Swimming**: Swim in **Hallenbad Oerlikon's 50m Olympic pool**, **Lake Zurich**, **Lake Geneva**, **Lake Lugano**, **Vancouver's Burrard Inlet**, and **Sydney Harbour**.
   - **Prime Tower Zürich**: Clear guards floor-by-floor (`Fl.1 → Fl.18 → Fl.35`) to unlock animated high-speed glass elevators up to *Clouds Café*.
 - **RPG Skill Leveling, Dynamic Enemy Scaling & 🍀 Swisslos**:
-  - Start at **Lv.1** and train at **Google Zürich**, **Hallenbad Oerlikon**, **Oerlikon Boxing**, **Roche Basel**, **CERN Geneva**, **CSCS Lugano**, **ETH Robotics**, **London Savile Row**, **Toronto Vector AI Lab**, **Silicon Valley AI Keynote**, **Seoul Kukkiwon Taekwondo**, **Shanghai Bund Wushu**, and **Tokyo Nekketsu Dojo**.
+  - Start at **Lv.1** and train across iconic Zürich & global landmarks: **Grossmünster Karlsturm (187 steps)**, **Zürich Opernhaus**, **Landesmuseum Swiss Armory**, **ETH Hönggerberg Quantum Lab**, **USZ / UZH Irchel Biomedical Center**, **ETH Polyterrasse**, **Google Zürich**, **Hallenbad Oerlikon**, **Oerlikon Boxing**, **Roche Basel**, **CERN Geneva**, **CSCS Lugano**, **London Savile Row**, **Toronto Vector AI Lab**, **Silicon Valley AI Keynote**, **Seoul Kukkiwon Taekwondo**, **Shanghai Bund Wushu**, and **Tokyo Nekketsu Dojo**.
   - Enemies and bosses dynamically scale up in level, stamina, XP, and drop larger Swiss Franc banknotes (`CHF 20` up to purple `CHF 1,000` notes) as you grow stronger — or test your luck on **Swisslos Subito!** (`up to CHF 600`) and **Swiss Lotto 6/42** (`up to CHF 3,500`)!
   - **3 Selectable UI Languages (`English` • `中文` • `Deutsch`)**: Switch the entire interface, HUD, controls bar, mission dossiers, and ability names cleanly anytime with zero mixed-language clutter.
   - **16 Non-Human Mythic Heroes across 4 Factions (`64 Abilities & Lv.6 Ultimates`)**:
@@ -59,7 +70,7 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
     - **Dread Legion**: `Death Knight` *(Skeletal Warhorse Rider)*, `Lich` *(Floating Bone Frost-Wraith)*, `Dreadlord` *(Winged Gargoyle Fiend)*, `Crypt Lord` *(6-Legged Armored Scarab)*
     - **Moonlit Guardians**: `Demon Hunter` *(Blindfolded Fel-Stalker)*, `Keeper of the Grove` *(Antlered Centaur Stag)*, `Priestess of the Moon` *(White Frostsaber Rider)*, `Warden` *(Spiked Shadow Avatar)*
     - **Start-of-Campaign Hero Lock & Bahnhofstrasse Opening**: Pick one of the 16 Mythic Heroes at the beginning of a new game and begin your mission on **Zürich Bahnhofstrasse & Paradeplatz**.
-    - **Altar of Heroes Resurrection & Enemy Hero Skills**: Enemies wield MP-powered special abilities (*Storm Bolt, Mana Burn, Frost Nova, Entangling Roots, Healing Wave, Chain Lightning, Shockwave, Wind Walk, Bladestorm, Avatar*). If your hero falls in combat, you must spend **CHF at the Altar of Heroes** to resurrect — with revival fees scaling steeply by hero level!
+    - **True Automatic Passives, Animated Summons, Level-Scaled Skill MP, 3-Minute Ultimate Cooldown & 10-Second Altar Resurrection**: All 11 passive abilities (*Critical Strike, Devotion Aura, Brilliance Aura, Bash, Endurance Aura, Unholy Aura, Vampiric Aura, Spiked Carapace, Evasion, Thorns Aura & Trueshot Aura*) operate automatically at 0 MP, summons (*Mirror Image clones, Spirit Wolves, Water Elementals, Treants, Serpent Wards, Scarabs, Phoenix, Owls, Infernals & Skeletal Knights*) render as full animated sprites, higher levels scale skill MP cost, and **Skill 4 (the Lv.6 Ultimate)** carries a **3-minute (`180s`) cooldown**. If your hero falls in combat with enough CHF, a **10-second golden Altar Resurrection ceremony** automatically plays out to restore 100% HP & MP — or if insufficient CHF remains, it's **Game Over**!
 
 ---
 
@@ -84,7 +95,7 @@ limmat-city-ransom/
 │   └── style.css     # Responsive Swiss arcade cabinet styling & optional CRT scanlines
 ├── js/
 │   ├── audio.js      # Web Audio chiptune synthesizer, SFX & multilingual Web Speech voice-overs
-│   ├── data.js       # 40 Swiss/global zones, Rega helipads, Swisslos, real airlines & transit routes
+│   ├── data.js       # 66 Swiss/global zones (all 26 cantons), Rega helipads, Swisslos & transit routes
 │   ├── heroes.js     # EN/中文/DE i18n engine + 16 non-human Mythic Heroes (4 Factions × 4 Heroes)
 │   ├── story.js      # Trilingual 7-Chapter Operation Edelweiss & Zürich Foxtrail campaign engine
 │   ├── vehicles.js   # Vector VBZ Cobra tram, Rega H145 chopper, SBB/SZU/TGV trains & Perlschnur bar

@@ -21,15 +21,28 @@
     getHeroById,
     syncDOMLanguage,
     drawHeroSelectScreen,
+    computeSkillMpCost,
+    computeSkillCooldownTicks,
     computeAltarReviveCost,
     drawAltarReviveScreen,
+    drawGameOverScreen,
     ENEMY_TEMPLATES,
     KO_QUOTES,
     WATER_KO_QUOTES,
     SKI_KO_QUOTES,
     PARA_KO_QUOTES,
+    BEAST_KO_QUOTES,
     TAUNT_QUOTES,
+    SWISS_CANTONS,
     FOXTRAIL_CLUES,
+    getZoneCantonCode,
+    getCantonInfo,
+    getCantonPostX,
+    getZoneBeastPool,
+    getZoneWaterBeastPool,
+    getZoneVerticalLayout,
+    getTimeOfDayInfo,
+    rollZoneWeather,
     getRouteTransportInfo,
     getStationFilteredModes,
     getReachableCityGroups,
@@ -43,12 +56,27 @@
     drawRoundedBox,
     drawCrispText,
     drawSwissFlag,
+    drawCantonFlag,
     drawWeaponSprite,
     drawCoin,
     drawFighter,
+    drawPlatformObject,
+    drawLadderObject,
+    drawTreasureChest,
+    drawMysteryBox,
+    drawBreakableCrate,
+    drawStreetHazard,
+    drawGroundShockwave,
+    drawWorldAtmosphereAndWeather,
+    drawSummonedUnit,
+    drawSpellZoneEffect,
+    drawSkillProjectile,
+    drawResurrectionCeremony,
+    drawResurrectionOverlayBanner,
     drawZoneWorld,
     drawCaptiveRoli,
     drawShopInterior,
+    drawCantonsModal,
     drawElevatorRideScene,
     drawTransitMenu,
     drawTransitRideScene
@@ -110,6 +138,7 @@
   // Header Buttons
   const btnLang = document.getElementById("btn-lang");
   const btnMission = document.getElementById("btn-mission");
+  const btnCantons = document.getElementById("btn-cantons");
   const btnStats = document.getElementById("btn-stats");
   const btnCrt = document.getElementById("btn-crt");
   const btnMute = document.getElementById("btn-mute");
@@ -146,6 +175,20 @@
       audio.sfxCursor();
     }
   });
+
+  if (btnCantons) {
+    btnCantons.addEventListener("click", () => {
+      if (game.mode === "street") {
+        game.mode = "cantons";
+        btnCantons.classList.add("active");
+        audio.sfxCursor();
+      } else if (game.mode === "cantons") {
+        game.mode = "street";
+        btnCantons.classList.remove("active");
+        audio.sfxCursor();
+      }
+    });
+  }
 
   btnStats.addEventListener("click", () => {
     if (game.mode === "street") {
@@ -205,6 +248,11 @@
       return;
     }
 
+    if (game.mode === "game_over") {
+      openHeroSelectNewGame();
+      return;
+    }
+
     if (game.mode === "altar_revive") {
       const cost = computeAltarReviveCost(game.player.level);
       if (game.player.chf >= cost && my >= 496 && my <= 558 && mx >= 230 && mx <= 1050) {
@@ -225,6 +273,13 @@
     if (game.mode === "dossier") {
       game.mode = "street";
       btnMission.classList.remove("active");
+      audio.sfxCursor();
+      return;
+    }
+
+    if (game.mode === "cantons") {
+      game.mode = "street";
+      if (btnCantons) btnCantons.classList.remove("active");
       audio.sfxCursor();
       return;
     }
@@ -335,6 +390,7 @@
     mode: "title", // title | hero_select | altar_revive | dossier | street | shop | transit_menu | transit_ride | elevator_ride | stats | victory
     heroSelectIndex: 12, // Default: Demon Hunter (index 12 in 16 Mythic Heroes)
     altarState: { message: "" },
+    gameOverInfo: null,
     zoneIndex: 1,
     camX: 0,
     bannerTimer: 0,
@@ -343,8 +399,19 @@
     bossDefeated: false,
     story: createStoryState(),
     visitedCities: new Set(),
+    completedCantons: new Set(),
     caughtAirports: new Set(),
     clearedPrimeFloors: new Set(),
+    openedChests: new Set(),
+    worldMinutes: 630, // Starts at 10:30 AM on Bahnhofstrasse!
+    clockTick: 0,
+    timePhase: "day",
+    isNight: false,
+    weather: "sunny", // sunny | rainy | snowy | indoor
+    weatherTimer: 2100,
+    hitstopTimer: 0,
+    shakeTimer: 0,
+    shakeMag: 0,
     transitionAlpha: 0,
     tram: { x: -560, dir: 1, speed: 4.8, waitTimer: 80, bellPlayed: false },
     shopState: { shopId: null, cursor: 0, message: "", talkTimer: 0, eatingAnim: 0 },
@@ -353,12 +420,22 @@
     elevatorRide: { fromFloor: 1, toFloor: 18, targetZoneId: 19, timer: 0, totalTimer: 120 },
     player: null,
     enemies: [],
+    platforms: [],
+    ladders: [],
+    chests: [],
+    mysteryBoxes: [],
+    crates: [],
+    hazards: [],
+    groundWaves: [],
+    hazardKind: "barrel",
+    hazardSpawnCd: 240,
     summons: [],
     enemyOrbs: [],
     coins: [],
     groundWeapons: [],
     thrownWeapons: [],
     chaosOrbs: [],
+    spellZones: [],
     spellBeams: [],
     particles: [],
     bubbles: [],
@@ -457,7 +534,14 @@
       ultMaxTimer: 780,
       ultKind: null,
       reincarnationCd: 0,
+      resurrectTimer: 0,
+      resurrectMaxTimer: 600,
+      resurrectCost: 0,
+      resurrectFree: false,
       stunTimer: 0,
+      dizzyTimer: 0,
+      poisonTimer: 0,
+      poisonDotTick: 0,
       rootTimer: 0,
       slowTimer: 0,
       ccImmuneTimer: 0,
@@ -472,6 +556,14 @@
       stoneHandsFx: false,
       dragonFeetFx: false,
       acroSpin: false,
+      comboStep: 1,
+      comboWindowTimer: 0,
+      attackMaxTimer: 14,
+      onLadder: false,
+      activeLadder: null,
+      supportY: 0,
+      dropThroughTimer: 0,
+      ladderStepTick: 0,
       hitTargets: new Set()
     };
     applyHeroToPlayer(p, heroId, true);
@@ -563,6 +655,8 @@
     p.hp = p.maxHp;
     p.mp = p.maxMp;
     p.stunTimer = 0;
+    p.dizzyTimer = 0;
+    p.poisonTimer = 0;
     p.rootTimer = 0;
     p.slowTimer = 0;
     p.invulnTimer = 110;
@@ -596,6 +690,8 @@
     p.hp = Math.max(25, Math.round(p.maxHp * 0.55));
     p.mp = Math.max(20, Math.round(p.maxMp * 0.5));
     p.stunTimer = 0;
+    p.dizzyTimer = 0;
+    p.poisonTimer = 0;
     p.rootTimer = 0;
     p.slowTimer = 0;
     p.invulnTimer = 110;
@@ -646,8 +742,18 @@
     game.bossDefeated = false;
     game.story = createStoryState();
     game.visitedCities = new Set(["ZÜRICH"]);
+    game.completedCantons = new Set();
     game.caughtAirports = new Set();
     game.clearedPrimeFloors = new Set();
+    game.openedChests = new Set();
+    game.worldMinutes = 630;
+    game.clockTick = 0;
+    game.timePhase = "day";
+    game.isNight = false;
+    game.weather = "sunny";
+    game.weatherTimer = 2100;
+    game.hitstopTimer = 0;
+    game.shakeTimer = 0;
     // Start right on ZÜRICH BAHNHOFSTRASSE (Zone 1) next to Ambassador Keller & Paradeplatz!
     loadZone(1, 420);
     game.mode = "dossier"; // Present Chapter 1 Mission Briefing!
@@ -683,10 +789,14 @@
     ];
     const maxMp = 30 + scaledLv * 14;
 
-    // Assign Mythic Hero Abilities to Enemies based on Type & Level!
+    // Assign Mythic Hero Abilities to Human Enemies or Beast Badges to Creatures!
     let enemySkills = ["storm_bolt"];
     let skillBadge = "⚡";
-    if (tpl.type === "boss") {
+    if (tpl.isBeast) {
+      enemySkills = [];
+      const bIcons = { bat: "🦇", dog: "🐕", wolf: "🐺", bear: "🐻", robodog: "🤖", boar: "🐗", swan: "🦢", shark: "🦈" };
+      skillBadge = bIcons[tpl.beastKind] || "🐾";
+    } else if (tpl.type === "boss") {
       enemySkills = ["shockwave", "mana_burn", "storm_bolt", "healing_wave", "bladestorm", "avatar"];
       skillBadge = "👑";
     } else if (tpl.isAirportCriminal) {
@@ -703,10 +813,23 @@
       skillBadge = "⚡";
     }
 
+    const startY = isPara ? 78 + Math.random() * 30 : tpl.isAerial ? tpl.hoverY || 74 : 0;
+
     return {
       id: uidCounter++,
       isPlayer: false,
       type: tpl.type,
+      isBeast: Boolean(tpl.isBeast),
+      beastKind: tpl.beastKind || null,
+      isAerial: Boolean(tpl.isAerial),
+      hoverY: tpl.hoverY || 0,
+      lowProfile: Boolean(tpl.lowProfile),
+      superArmor: Boolean(tpl.superArmor),
+      beastWindup: 0,
+      beastChargeTimer: 0,
+      bearSlamWindup: 0,
+      supportY: 0,
+      attackMaxTimer: 15,
       name: tpl.name,
       level: scaledLv,
       xp: scaledXp,
@@ -719,7 +842,7 @@
       enemyBladestormTimer: 0,
       x,
       z,
-      y: isPara ? 78 + Math.random() * 30 : 0,
+      y: startY,
       vx: 0,
       vz: 0,
       vy: 0,
@@ -773,14 +896,64 @@
     p.inWater = false;
     p.isParagliding = false;
     p.onSkis = Boolean(zone.isSkiZone && p.skiGear);
+    p.onLadder = false;
+    p.activeLadder = null;
+    p.supportY = 0;
+    p.dropThroughTimer = 0;
+    p.comboStep = 1;
+    p.comboWindowTimer = 0;
+    if ((p.resurrectTimer || 0) > 0) {
+      p.resurrectTimer = 0;
+      p.hp = p.maxHp;
+      p.mp = p.maxMp;
+    }
     p.state = "idle";
 
     game.camX = Math.max(0, Math.min(zone.width - VIEW_W, p.x - VIEW_W / 2));
     game.bannerTimer = 155;
     game.transitionAlpha = 0.75;
+    game.hitstopTimer = 0;
+    game.shakeTimer = 0;
+
+    // Sync City-Authentic Weather (Sunny / Rainy / Snowy / Indoor) on city changes or Alpine peaks!
+    const cityChanged = prevCity !== zone.city;
+    const isIndoor = zone.theme === "hallenbad" || zone.theme === "prime_interior";
+    if (isIndoor) {
+      game.weather = "indoor";
+    } else if (cityChanged || game.weather === "indoor" || zone.isSkiZone || game.weatherTimer <= 0) {
+      game.weather = rollZoneWeather ? rollZoneWeather(zone) : "sunny";
+      game.weatherTimer = 1800 + Math.floor(Math.random() * 900);
+    }
+    const td = getTimeOfDayInfo ? getTimeOfDayInfo(game.worldMinutes) : { phase: "day", isNight: false };
+    game.timePhase = td.phase;
+    game.isNight = td.isNight;
+
+    const vLayout = getZoneVerticalLayout ? getZoneVerticalLayout(zone) : { platforms: [], ladders: [], chests: [], crates: [], hazardKind: "barrel" };
+    game.platforms = vLayout.platforms || [];
+    game.ladders = vLayout.ladders || [];
+    game.chests = (vLayout.chests || []).map((ch) => ({
+      ...ch,
+      opened: game.openedChests.has(ch.id)
+    }));
+    game.mysteryBoxes = (vLayout.mysteryBoxes || []).map((mb) => ({
+      ...mb,
+      opened: false,
+      bonkOffset: 0
+    }));
+    game.crates = (vLayout.crates || []).map((cr) => ({
+      id: uidCounter++,
+      ...cr,
+      hp: 16,
+      hitShake: 0
+    }));
+    game.hazards = [];
+    game.groundWaves = [];
+    game.hazardKind = vLayout.hazardKind || "barrel";
+    game.hazardSpawnCd = 220;
 
     game.enemies = [];
     game.summons = [];
+    game.spellZones = [];
     game.enemyOrbs = [];
     game.coins = [];
     game.thrownWeapons = [];
@@ -804,23 +977,29 @@
       return;
     }
 
+    const beastPool = getZoneBeastPool ? getZoneBeastPool(zone) : ["dog", "bat"];
+
     if (zone.isParaglideZone) {
       [1080, 1520, 1980].forEach((px, i) => {
-        game.enemies.push(spawnEnemy("paraglider", px, 540 + i * 45, false));
+        game.enemies.push(spawnEnemy(i === 1 ? "bat" : "paraglider", px, 540 + i * 45, false));
       });
     } else if (zone.isPrimeTower) {
-      // Prime Tower Floor-by-Floor Syndicate Squad!
+      // Prime Tower Floor-by-Floor Syndicate Squad + Security Robo-Hound!
       const floorPositions = [680, 1020, 1340];
       floorPositions.forEach((px, i) => {
-        const gType = zone.gangTypes[i % zone.gangTypes.length];
+        const gType = i === 1 && zone.towerFloor === 18 ? "robodog" : zone.gangTypes[i % zone.gangTypes.length];
         game.enemies.push(spawnEnemy(gType, px, 540 + (i % 2) * 55, false));
       });
     } else {
       const gangPool = zone.gangTypes;
-      const positions = zone.hasBoss ? [820, 1180, 1480] : [720, 1180, 1640];
+      const positions = zone.hasBoss ? [780, 1120, 1420, 1580] : [700, 980, 1340, 1680];
       positions.forEach((px, i) => {
-        if (Math.abs(px - p.x) < 175) return;
-        const gType = gangPool[i % gangPool.length];
+        if (Math.abs(px - p.x) < 170) return;
+        // Mix Human Gang Enforcers with Regional Beasts (Bats, Dogs, Wolves, Bears, Robo-Dogs, Boars)!
+        const useBeast = i === 1 || i === 3;
+        const gType = useBeast
+          ? beastPool[(i + index) % beastPool.length]
+          : gangPool[i % gangPool.length];
         const maxLandZ = zone.hasSwimmableLake ? 572 : Z_MAX - 24;
         const pz = Z_MIN + 20 + ((i * 41) % Math.max(30, maxLandZ - Z_MIN - 20));
         game.enemies.push(spawnEnemy(gType, px, pz, false));
@@ -836,8 +1015,10 @@
     }
 
     if (zone.hasSwimmableLake && zone.waterEnemyCount) {
+      const waterPool = getZoneWaterBeastPool ? getZoneWaterBeastPool(zone) : ["swan", "diver"];
       for (let w = 0; w < zone.waterEnemyCount; w++) {
-        game.enemies.push(spawnEnemy("diver", 620 + w * 580, 625 + (w % 2) * 35, true));
+        const wType = waterPool[w % waterPool.length];
+        game.enemies.push(spawnEnemy(wType, 620 + w * 580, 625 + (w % 2) * 35, true));
       }
     }
 
@@ -864,6 +1045,256 @@
       const spd = 2.8 + Math.random() * 4.5;
       game.particles.push({ x, y, vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd, timer: 15 + Math.floor(Math.random() * 8), color });
     }
+  }
+
+  function triggerImpact(hitstop = 3, shakeFrames = 8, mag = 5) {
+    game.hitstopTimer = Math.max(game.hitstopTimer || 0, hitstop);
+    game.shakeTimer = Math.max(game.shakeTimer || 0, shakeFrames);
+    game.shakeMag = Math.max(game.shakeMag || 0, mag);
+  }
+
+  // --- WORLD CLOCK (DAY / EVENING / NIGHT) & WEATHER CONTROLLERS ---
+  function advanceWorldMinutes(deltaMinutes, announceTransition = true) {
+    const prevPhase = game.timePhase || "day";
+    game.worldMinutes = (((game.worldMinutes + deltaMinutes) % 1440) + 1440) % 1440;
+    const info = getTimeOfDayInfo ? getTimeOfDayInfo(game.worldMinutes) : { phase: "day", isNight: false };
+    game.timePhase = info.phase;
+    game.isNight = info.isNight;
+
+    if (announceTransition && game.player && game.mode === "street") {
+      if (prevPhase !== "night" && info.phase === "night") {
+        audio.sfxNightfall();
+        addFloatText(t("nightfallWarn"), VIEW_W / 2, 162, "#f87171");
+      } else if (prevPhase === "night" && info.phase !== "night") {
+        audio.sfxDaybreak();
+        addFloatText(t("daybreakMsg"), VIEW_W / 2, 162, "#fde047");
+      }
+    }
+    return info;
+  }
+
+  function setWorldTime(minutes, announce = false) {
+    game.worldMinutes = 0;
+    return advanceWorldMinutes(minutes, announce);
+  }
+
+  function setWeather(weatherKind) {
+    game.weather = weatherKind;
+    game.weatherTimer = 2400;
+    return game.weather;
+  }
+
+  function getEnemyNightSpeedMult() {
+    return game.timePhase === "night" ? 1.42 : game.timePhase === "dusk" ? 1.16 : 1.0;
+  }
+
+  function getEnemyNightDamageMult() {
+    return game.timePhase === "night" ? 1.32 : game.timePhase === "dusk" ? 1.12 : 1.0;
+  }
+
+  // --- 26 SWISS CANTONS MISSION COMPLETION HANDLER ---
+  function completeCantonMission(cantonCode) {
+    if (!cantonCode || !game.player) return false;
+    if (game.completedCantons.has(cantonCode)) return false;
+
+    game.completedCantons.add(cantonCode);
+    const p = game.player;
+    const cInfo = getCantonInfo ? getCantonInfo(cantonCode) : null;
+    const cName = cInfo ? locText(cInfo.name) : cantonCode;
+    const done = game.completedCantons.size;
+
+    p.chf += 135;
+    p.hp = Math.min(p.maxHp, p.hp + 35);
+    p.mp = Math.min(p.maxMp, p.mp + 40);
+    gainCombatXP(45);
+    audio.sfxMissionComplete();
+    triggerImpact(3, 9, 5);
+    addHitSparks(p.x - game.camX, p.z - p.y - 44, "#fde047", 16);
+    addHitSparks(p.x - game.camX, p.z - p.y - 44, "#ef4444", 10);
+    addFloatText(t("cantonSecuredToast", { name: cName, code: cantonCode, done }), p.x - game.camX, p.z - p.y - 118, "#4ade80");
+    addBubble(`🇨🇭 ${cantonCode} (${done}/26)!`, p, 90);
+
+    if (done === 26) {
+      audio.sfxLevelUp();
+      addFloatText(t("allCantonsDoneBanner"), VIEW_W / 2, 165, "#fde047");
+    }
+    return true;
+  }
+
+  // --- 2.5D PLATFORM SURFACE & LADDER HELPERS ---
+  function getSupportingPlatformY(x, z, currY, prevY = currY, dropThrough = false) {
+    if (dropThrough) return 0;
+    let bestH = 0;
+    for (const plat of game.platforms) {
+      const halfW = plat.w / 2 - 4;
+      if (Math.abs(x - plat.x) <= halfW && Math.abs(z - plat.z) <= plat.zHalf) {
+        if (prevY >= plat.height - 10 && plat.height > bestH) {
+          bestH = plat.height;
+        }
+      }
+    }
+    return bestH;
+  }
+
+  function findNearbyLadder() {
+    const p = game.player;
+    if (!p || p.inWater || p.isParagliding) return null;
+    for (const lad of game.ladders) {
+      if (
+        Math.abs(p.x - lad.x) <= 28 &&
+        Math.abs(p.z - lad.z) <= 34 &&
+        p.y >= (lad.bottomY || 0) - 8 &&
+        p.y <= lad.topY + 14
+      ) {
+        return lad;
+      }
+    }
+    return null;
+  }
+
+  function openTreasureChest(ch) {
+    if (!ch || ch.opened) return false;
+    ch.opened = true;
+    game.openedChests.add(ch.id);
+    const p = game.player;
+    const cash = 95 + p.level * 25;
+    p.chf += cash;
+    p.hp = Math.min(p.maxHp, p.hp + 50);
+    p.mp = Math.min(p.maxMp, p.mp + 65);
+    gainCombatXP(35 + p.level * 8);
+    audio.sfxChestOpen();
+    triggerImpact(3, 9, 4);
+    addHitSparks(ch.x - game.camX, ch.z - ch.y - 18, "#fde047", 16);
+    addFloatText(`★ ROOFTOP CHEST! +CHF ${cash} & +HP/MP!`, ch.x - game.camX, ch.z - ch.y - 46, "#fde047");
+    return true;
+  }
+
+  // --- ? SERENDIPITY MYSTERY BOXES (Good Luck: Full HP/MP, CHF Jackpot, Fighting Animal Ally | Bad Luck: Dizzy or Poisoned!) ---
+  function triggerMysteryBox(mb, forcedOutcome = null) {
+    if (!mb || mb.opened) return null;
+    mb.opened = true;
+    mb.bonkOffset = 14;
+
+    const p = game.player;
+    const sx = mb.x - game.camX;
+    const sy = mb.z - (mb.y || 0) - 22;
+
+    let outcome = forcedOutcome;
+    if (!outcome) {
+      const roll = Math.random();
+      if (roll < 0.20) outcome = "full_restore";
+      else if (roll < 0.44) outcome = "jackpot_chf";
+      else if (roll < 0.70) outcome = "animal_ally";
+      else if (roll < 0.85) outcome = "dizzy";
+      else outcome = "poison";
+    }
+
+    if (outcome === "full_restore") {
+      p.hp = p.maxHp;
+      p.mp = p.maxMp;
+      p.dizzyTimer = 0;
+      p.stunTimer = 0;
+      p.poisonTimer = 0;
+      p.slowTimer = 0;
+      p.rootTimer = 0;
+      audio.sfxMysteryGood();
+      triggerImpact(2, 6, 3);
+      addHitSparks(sx, sy, "#4ade80", 14);
+      addHitSparks(sx, sy, "#38bdf8", 10);
+      addFloatText(t("mysteryFullRestore"), sx, sy - 28, "#4ade80");
+      addBubble("💖 100% HP & MP!", p, 70);
+    } else if (outcome === "jackpot_chf") {
+      const cash = 85 + p.level * 30;
+      const instantPocket = 35;
+      p.chf += instantPocket;
+      dropCoins(mb.x, mb.z, cash - instantPocket, cash - instantPocket + 15, false);
+      audio.sfxMysteryGood();
+      triggerImpact(2, 7, 3.5);
+      addHitSparks(sx, sy, "#fde047", 16);
+      addFloatText(t("mysteryJackpot", { chf: cash }), sx, sy - 28, "#fde047");
+    } else if (outcome === "animal_ally") {
+      const allyPool = ["dog", "wolf", "bear", "robodog"];
+      const beastKind = allyPool[Math.floor(Math.random() * allyPool.length)];
+      const allyName = t(`ally_${beastKind}`);
+      game.summons.push({
+        id: uidCounter++,
+        kind: "animal_ally",
+        isAnimalAlly: true,
+        beastKind,
+        allyName,
+        x: mb.x,
+        z: mb.z,
+        y: Math.max(0, mb.y || 0),
+        vy: 5.5,
+        facing: p.facing,
+        atkCd: 10,
+        atkAnim: 0,
+        timer: 1320 // 22 seconds of loyal combat support!
+      });
+      audio.sfxMysteryAlly();
+      triggerImpact(3, 8, 4);
+      addHitSparks(sx, sy, "#86efac", 15);
+      addFloatText(t("mysteryAlly", { ally: allyName }), sx, sy - 28, "#4ade80");
+      addBubble(`🐾 ${allyName}!`, p, 75);
+    } else if (outcome === "dizzy") {
+      // Bad Luck 1: Dizzy Trap for 3 seconds (spinning stars overhead!)
+      p.dizzyTimer = 180;
+      p.stunTimer = 180;
+      p.ccImmuneTimer = 240;
+      p.vx = 0;
+      p.vz = 0;
+      p.state = "idle";
+      audio.sfxMysteryBad("dizzy");
+      triggerImpact(2, 9, 5);
+      addHitSparks(sx, sy, "#f472b6", 14);
+      addFloatText(t("mysteryDizzy"), sx, sy - 28, "#f472b6");
+      addBubble(`💫 ${t("hudDizzy")}`, p, 85);
+    } else if (outcome === "poison") {
+      // Bad Luck 2: Venomous Spores — Very Slow Movement (0.36x) + non-lethal poison ticks!
+      p.poisonTimer = 390;
+      p.slowTimer = 390;
+      p.poisonDotTick = 55;
+      audio.sfxMysteryBad("poison");
+      triggerImpact(2, 7, 4);
+      addHitSparks(sx, sy, "#4ade80", 14);
+      addFloatText(t("mysteryPoison"), sx, sy - 28, "#a3e635");
+      addBubble(`☠️ ${t("hudPoisoned")}`, p, 95);
+    }
+
+    return outcome;
+  }
+
+  function damageBreakableCrate(cr, dmg) {
+    cr.hp -= dmg;
+    cr.hitShake = 8;
+    const sx = cr.x - game.camX;
+    const sy = cr.z - (cr.y || 0) - 20;
+    addHitSparks(sx, sy, "#fbbf24", 6);
+    if (cr.hp <= 0) {
+      audio.sfxCrateBreak();
+      addHitSparks(sx, sy, "#92400e", 12);
+      const p = game.player;
+      const roll = Math.random();
+      if (roll < 0.45) {
+        p.hp = Math.min(p.maxHp, p.hp + 32);
+        p.mp = Math.min(p.maxMp, p.mp + 38);
+        addFloatText("🍫 SWISS SNACK! +32 HP / +38 MP", sx, sy - 18, "#4ade80");
+      } else if (roll < 0.78) {
+        dropCoins(cr.x, cr.z, 22, 46, false);
+      } else {
+        const wPool = ["cowbell", "toblerone", "skipole"];
+        game.groundWeapons.push({
+          id: uidCounter++,
+          type: wPool[Math.floor(Math.random() * wPool.length)],
+          x: cr.x,
+          z: cr.z
+        });
+        addFloatText("🔔 WEAPON FOUND!", sx, sy - 18, "#fde047");
+      }
+      return true;
+    }
+    audio.sfxPunch();
+    return false;
   }
 
   function dropCoins(x, z, minVal, maxVal, inWater = false) {
@@ -1056,7 +1487,13 @@
       } else if (chap === 6) {
         focusZoneId = !game.story.seoulDone ? 39 : 25;
       } else {
+      // Focus next uncompleted Swiss Canton in Chapter 7 when < 26 cantons are done!
+      if (game.completedCantons && game.completedCantons.size < 26 && SWISS_CANTONS) {
+        const nextCanton = SWISS_CANTONS.find((ct) => !game.completedCantons.has(ct.code) && ct.primaryZoneId !== game.zoneIndex);
+        focusZoneId = nextCanton ? nextCanton.primaryZoneId : 5;
+      } else {
         focusZoneId = 5; // ETH Polyterrasse
+      }
       }
     }
 
@@ -1275,6 +1712,7 @@
       totalTimer: rideDuration
     };
     if (useEasy) audio.sfxEasyRide();
+    advanceWorldMinutes(actualMode === "flight" ? 195 : actualMode === "sbb" ? 55 : 25, false);
     audio.sfxTransitDepart(actualMode);
     audio.playMusic("transit");
   }
@@ -1651,10 +2089,23 @@
       return;
     }
 
+    // Completing Canton Shop Dispatch or Swiss Story / Lab Milestones also liberates the current Swiss Canton!
+    const shopZoneCanton = getZoneCantonCode ? getZoneCantonCode(ZONES[game.zoneIndex]) : null;
+    if (choice.cantonMissionItem && shopZoneCanton) {
+      const boostText = applyItemStats(choice);
+      const newlyDone = completeCantonMission(shopZoneCanton);
+      ss.message = newlyDone
+        ? `🇨🇭 CANTON ${shopZoneCanton} MISSION COMPLETED! (+CHF 135 Bounty! ${game.completedCantons.size}/26 Cantons)`
+        : `${shop.buyQuote} [${boostText} • ${game.completedCantons.size}/26 Cantons]`;
+      ss.talkTimer = 120;
+      return;
+    }
+
     if (choice.grantLevels) {
       if (choice.trainingId) p.completedTrainings.add(choice.trainingId);
       const boostText = applyItemStats(choice);
       grantPlayerLevelUp(choice.grantLevels);
+      if (shopZoneCanton) completeCantonMission(shopZoneCanton);
       ss.message = `${shop.buyQuote} [NOW LV.${p.level}! ${boostText}]`;
       ss.talkTimer = 120;
       return;
@@ -1736,17 +2187,29 @@
   function spawnHeroSummon(kind, count = 1, duration = 560) {
     const p = game.player;
     for (let i = 0; i < count; i++) {
+      const offsetSide = count === 2 ? (i === 0 ? -44 : 44) : (48 + i * 36) * p.facing;
       game.summons.push({
         id: uidCounter++,
         kind,
-        x: p.x + p.facing * (48 + i * 36),
-        z: Math.max(Z_MIN + 14, Math.min(Z_MAX - 14, p.z + (i % 2 === 0 ? -20 : 22))),
-        y: kind === "phoenix" ? 96 : 0,
+        x: Math.max(60, Math.min(ZONES[game.zoneIndex].width - 60, p.x + offsetSide)),
+        z: Math.max(Z_MIN + 14, Math.min(Z_MAX - 14, p.z + (i % 2 === 0 ? -18 : 18))),
+        y: kind === "phoenix" || kind === "owl_companion" ? 96 : 0,
         facing: p.facing,
-        atkCd: 12 + i * 10,
+        atkCd: 10 + i * 8,
+        atkAnim: 0,
         timer: duration
       });
     }
+  }
+
+  function hasUnlockedPassive(p, passiveKind) {
+    if (!p) return false;
+    const hSkills = p.heroSkills || HERO_SKILLS;
+    const passSk = hSkills.find((s) => s.isPassive && s.passiveKind === passiveKind);
+    if (passSk) {
+      return p.level >= (passSk.unlockLv || 1);
+    }
+    return false;
   }
 
   // --- ALL 16 MYTHIC HEROES × 4 ABILITIES = 64 SPELLS & LV.6 ULTIMATES! ---
@@ -1754,7 +2217,7 @@
     const p = game.player;
     const hSkills = p.heroSkills || HERO_SKILLS;
     const sk = hSkills[slotIdx];
-    if (!sk || game.mode !== "street") return;
+    if (!sk || game.mode !== "street" || (p.resurrectTimer || 0) > 0) return;
 
     const skKey = sk.kind || sk.id;
     const skName = locText(sk.name);
@@ -1765,21 +2228,36 @@
       return;
     }
 
+    // PASSIVE SKILLS TRIGGER AUTOMATICALLY — NO NEED TO CLICK OR SPEND MP!
+    if (sk.isPassive) {
+      audio.sfxCursor();
+      addFloatText(t("hudPassiveToast", { skill: skName }), p.x - game.camX, p.z - p.y - 115, "#4ade80");
+      return;
+    }
+
     if ((p.skillCds[skKey] || 0) > 0) {
       audio.sfxError();
-      const secs = ((p.skillCds[skKey] || 0) / 60).toFixed(1);
+      const remCd = p.skillCds[skKey] || 0;
+      const totalSec = Math.ceil(remCd / 60);
+      const secs =
+        remCd >= 3600
+          ? `${Math.floor(totalSec / 60)}:${String(totalSec % 60).padStart(2, "0")}`
+          : (remCd / 60).toFixed(1);
       addFloatText(`${skName} — ${t("hudSkillCd", { sec: secs })}`, p.x - game.camX, p.z - p.y - 115, "#fca5a5");
       return;
     }
 
-    if (p.mp < sk.mpCost) {
+    const reqMp = computeSkillMpCost ? computeSkillMpCost(sk, p.level) : sk.mpCost;
+    const cdDuration = computeSkillCooldownTicks ? computeSkillCooldownTicks(sk, slotIdx) : sk.cdTicks;
+
+    if (p.mp < reqMp) {
       audio.sfxError();
-      addFloatText(t("hudNeedMp", { mp: sk.mpCost }), p.x - game.camX, p.z - p.y - 115, "#7dd3fc");
+      addFloatText(t("hudNeedMp", { mp: reqMp }), p.x - game.camX, p.z - p.y - 115, "#7dd3fc");
       return;
     }
 
-    p.mp -= sk.mpCost;
-    p.skillCds[skKey] = sk.cdTicks;
+    p.mp -= reqMp;
+    p.skillCds[skKey] = cdDuration;
     const zone = ZONES[game.zoneIndex];
     const sx = p.x - game.camX;
     const sy = p.z - p.y - 54;
@@ -1805,7 +2283,7 @@
       p.x = Math.max(minX, Math.min(zone.width - 52, p.x + deltaX));
     };
 
-    // ==================== 1. HUMAN ALLIANCE ====================
+    // ==================== 1. RADIANT ARCHONS ====================
     if (skKey === "holy_light") {
       audio.sfxBuyEat();
       p.hp = Math.min(p.maxHp, p.hp + 45 + p.level * 4);
@@ -1818,13 +2296,15 @@
       p.invulnTimer = Math.max(p.invulnTimer, 270);
       addHitSparks(sx, sy, "#fde047", 16);
       addFloatText(`🛡️ ${skName}!`, sx, sy - 58, "#fde047");
-    } else if (skKey === "holy_slam" || skKey === "thunder_clap" || skKey === "bash_strike") {
-      audio.sfxHeavyHit();
+    } else if (skKey === "thunder_clap") {
+      audio.sfxGroundSlam();
       p.state = "punch";
       p.stateTimer = 15;
-      addHitSparks(sx, p.z - 10, sk.color, 16);
-      hitEnemiesInBox(-150, 190, 95, spellPower, p.facing * 12, (e) => {
-        if (skKey === "bash_strike") e.stunTimer = Math.max(e.stunTimer || 0, 150);
+      triggerImpact(2, 8, 5);
+      game.groundWaves.push({ x: p.x, z: p.z, radius: 18, maxRadius: 175, life: 20, maxLife: 20, isPlayerWave: true });
+      addHitSparks(sx, p.z - 10, "#38bdf8", 16);
+      hitEnemiesInBox(-175, 175, 105, spellPower, p.facing * 12, (e) => {
+        e.stunTimer = Math.max(e.stunTimer || 0, 50);
       });
       addFloatText(`⚡ ${skName}!`, sx, sy - 58, sk.color);
     } else if (skKey === "ult_resurrection") {
@@ -1838,20 +2318,29 @@
       addBubble(`✨ ${skName}!!`, p, 95);
     } else if (skKey === "blizzard" || skKey === "flame_strike") {
       audio.sfxChaosFireball();
-      const col = skKey === "blizzard" ? "#38bdf8" : "#ef4444";
-      for (let k = 0; k < 5; k++) {
-        addHitSparks(sx + p.facing * (70 + k * 45), p.z - 25, col, 8);
-      }
-      hitEnemiesInBox(-20, 330, 95, spellPower * 1.15, p.facing * 10);
-      addFloatText(`${skKey === "blizzard" ? "❄️" : "🔥"} ${skName}!`, sx, sy - 58, col);
+      const isBlizz = skKey === "blizzard";
+      const col = isBlizz ? "#38bdf8" : "#ef4444";
+      const zoneX = Math.max(90, Math.min(zone.width - 90, p.x + p.facing * 165));
+      game.spellZones.push({
+        id: uidCounter++,
+        kind: skKey,
+        x: zoneX,
+        z: p.z,
+        radius: 115,
+        damage: Math.round(spellPower * 0.48),
+        timer: 210,
+        tickCd: 8
+      });
+      addFloatText(`${isBlizz ? "❄️" : "🔥"} ${skName}!`, sx, sy - 58, col);
     } else if (skKey === "summon_water") {
       audio.sfxSplash();
-      spawnHeroSummon("water_elemental", 1, 600);
+      spawnHeroSummon("water_elemental", 1, 660);
       addFloatText(`🌊 ${skName}!`, sx, sy - 58, "#38bdf8");
-    } else if (skKey === "brilliance_nova" || skKey === "frost_nova") {
+    } else if (skKey === "frost_nova") {
       audio.sfxManaBurn();
+      game.groundWaves.push({ x: p.x, z: p.z, radius: 16, maxRadius: 185, life: 18, maxLife: 18, isPlayerWave: true });
       addHitSparks(sx, sy, "#38bdf8", 18);
-      hitEnemiesInBox(-170, 230, 105, spellPower, p.facing * 10, (e) => {
+      hitEnemiesInBox(-180, 220, 105, spellPower, p.facing * 10, (e) => {
         e.stunTimer = Math.max(e.stunTimer || 0, 75);
       });
       addFloatText(`❄️ ${skName}!`, sx, sy - 58, "#7dd3fc");
@@ -1866,9 +2355,17 @@
       audio.sfxHeavyHit();
       p.state = "punch";
       p.stateTimer = 14;
-      game.spellBeams.push({ x1: p.x + p.facing * 20, y1: p.z - 48, x2: p.x + p.facing * 280, y2: p.z - 48, color: "#60a5fa", timer: 18 });
-      hitEnemiesInBox(-10, 290, 75, spellPower * 1.25, p.facing * 14, (e) => {
-        e.stunTimer = 180;
+      game.chaosOrbs.push({
+        id: uidCounter++,
+        visualKind: "storm_bolt",
+        x: p.x + p.facing * 34,
+        z: p.z,
+        y: 46,
+        vx: p.facing * 15,
+        color: "#60a5fa",
+        stunTicks: 180,
+        damage: Math.round(spellPower * 1.25),
+        life: 36
       });
       addFloatText(`🔨 ${skName}!`, sx, sy - 58, "#93c5fd");
     } else if (skKey === "ult_avatar") {
@@ -1881,8 +2378,9 @@
       addBubble(`🗿 ${skName}!!`, p, 100);
     } else if (skKey === "banish") {
       audio.sfxEntangle();
-      hitEnemiesInBox(-80, 280, 95, spellPower * 0.75, 0, (e) => {
+      hitEnemiesInBox(-80, 280, 95, spellPower * 0.55, 0, (e) => {
         e.rootTimer = 150;
+        e.banishTimer = 240;
       });
       addFloatText(`🟢 ${skName}!`, sx, sy - 58, "#4ade80");
     } else if (skKey === "siphon_mana" || skKey === "mana_burn") {
@@ -1896,7 +2394,7 @@
         if (dx >= -20 && dx <= 290 && Math.abs(e.z - p.z) <= 72) {
           const drain = Math.min(e.mp || 0, 40 + p.level * 7);
           e.mp = Math.max(0, (e.mp || 0) - drain);
-          if (skKey === "siphon_mana") p.mp = Math.min(p.maxMp, p.mp + Math.round(drain * 0.85));
+          if (skKey === "siphon_mana") p.mp = Math.min(p.maxMp, p.mp + Math.round(drain * 0.9));
           damageEnemy(e, Math.round(spellPower + drain * 0.75), p.facing * 10, true);
         }
       }
@@ -1909,29 +2407,37 @@
       p.ultMaxTimer = 720;
       addBubble(`🔥 ${skName}!!`, p, 95);
 
-    // ==================== 2. ORC HORDE ====================
-    } else if (skKey === "wind_walk" || skKey === "evasion_dash" || skKey === "blink") {
+    // ==================== 2. SAVAGE CLAN ====================
+    } else if (skKey === "wind_walk") {
+      // TRUE BLADEMASTER WIND WALK: NO sudden teleport — Stealth + +60% Move Speed for 6s + 2.5x Backstab on next attack!
       audio.sfxEvasion();
-      p.evasionBuffTimer = 75;
-      p.windWalkTimer = skKey === "wind_walk" ? 90 : 0;
-      p.invulnTimer = Math.max(p.invulnTimer, 30);
-      if (skKey === "wind_walk" || skKey === "evasion_dash") {
-        hitEnemiesInBox(-20, 210, 70, spellPower * 1.1, p.facing * 11);
-      }
-      clampDashX(p.facing * (skKey === "blink" ? 230 : 175));
-      addHitSparks(p.x - game.camX, sy, sk.color, 14);
-      addFloatText(`🌀 ${skName}!`, p.x - game.camX, sy - 58, sk.color);
+      p.windWalkTimer = 360; // 6.0 seconds of swift semi-transparent Wind Walk!
+      p.evasionBuffTimer = 90;
+      p.stunTimer = 0;
+      p.rootTimer = 0;
+      p.slowTimer = 0;
+      addHitSparks(sx, sy, "#e0f2fe", 14);
+      addFloatText(`💨 ${skName} (+60% SPD)!`, sx, sy - 58, "#f87171");
+    } else if (skKey === "blink") {
+      // WARDEN BLINK: Instant 230px shadow-teleport with origin & arrival portal bursts!
+      audio.sfxEvasion();
+      addHitSparks(sx, sy, "#a855f7", 14);
+      p.invulnTimer = Math.max(p.invulnTimer, 28);
+      p.rootTimer = 0;
+      clampDashX(p.facing * 230);
+      addHitSparks(p.x - game.camX, sy, "#c084fc", 16);
+      addFloatText(`✨ ${skName}!`, p.x - game.camX, sy - 58, sk.color);
     } else if (skKey === "mirror_image") {
+      // BLADEMASTER MIRROR IMAGE: Cleanses debuffs & spawns 2 FULL Blademaster Illusion Fighters!
       audio.sfxEvasion();
-      p.evasionBuffTimer = 150;
-      spawnHeroSummon("blade_clone", 2, 360);
-      addFloatText(`⚔️ ${skName}!`, sx, sy - 58, "#38bdf8");
-    } else if (skKey === "crit_slash") {
-      audio.sfxHeavyHit();
-      p.state = "punch";
-      p.stateTimer = 15;
-      hitEnemiesInBox(-30, 175, 75, spellPower * 1.65, p.facing * 15);
-      addFloatText(`💥 ${skName} (2.4x)!`, sx, sy - 58, "#ef4444");
+      p.evasionBuffTimer = 60;
+      p.invulnTimer = Math.max(p.invulnTimer, 24);
+      p.rootTimer = 0;
+      p.poisonTimer = 0;
+      game.summons = game.summons.filter((s) => s.kind !== "blade_clone");
+      spawnHeroSummon("blade_clone", 2, 540);
+      addHitSparks(sx, sy, "#38bdf8", 16);
+      addFloatText(`⚔️ ${skName} (×2)!`, sx, sy - 58, "#38bdf8");
     } else if (skKey === "ult_bladestorm") {
       audio.sfxMetamorphosis();
       p.ultKind = "ult_bladestorm";
@@ -1957,15 +2463,17 @@
       addFloatText(`⚡ ${skName}!`, sx, sy - 58, "#38bdf8");
     } else if (skKey === "far_sight") {
       audio.sfxManaBurn();
-      p.mp = Math.min(p.maxMp, p.mp + 24);
-      hitEnemiesInBox(-180, 180, 95, spellPower * 0.8, p.facing * 8);
-      addFloatText(`⚡ ${skName}!`, sx, sy - 58, "#fde047");
+      p.searingTimer = 360;
+      hitEnemiesInBox(-220, 260, 105, spellPower * 0.75, p.facing * 8);
+      addFloatText(`👁️ ${skName} (+CRIT)!`, sx, sy - 58, "#fde047");
     } else if (skKey === "feral_spirit") {
       audio.sfxLevelUp();
-      spawnHeroSummon("wolf", 2, 580);
-      addFloatText(`🐺 ${skName}!`, sx, sy - 58, "#e2e8f0");
+      game.summons = game.summons.filter((s) => s.kind !== "wolf");
+      spawnHeroSummon("wolf", 2, 660);
+      addFloatText(`🐺 ${skName} (×2)!`, sx, sy - 58, "#e2e8f0");
     } else if (skKey === "ult_earthquake") {
       audio.sfxMetamorphosis();
+      triggerImpact(2, 24, 6);
       p.ultKind = "ult_earthquake";
       p.ultTimer = 540;
       p.ultMaxTimer = 540;
@@ -1974,32 +2482,33 @@
       audio.sfxChaosFireball();
       p.state = "punch";
       p.stateTimer = 14;
-      for (let w = 0; w < 2; w++) {
+      const isBats = skKey === "carrion_swarm";
+      const count = isBats ? 3 : 1;
+      for (let w = 0; w < count; w++) {
         game.chaosOrbs.push({
           id: uidCounter++,
-          x: p.x + p.facing * (36 + w * 28),
-          z: p.z + (w === 0 ? -12 : 12),
-          y: 42,
-          vx: p.facing * 15,
+          visualKind: isBats ? "bats" : "shockwave",
+          pierce: true,
+          hitSet: new Set(),
+          x: p.x + p.facing * (34 + w * 24),
+          z: p.z + (isBats ? (w - 1) * 16 : 0),
+          y: isBats ? 44 : 18,
+          vx: p.facing * 14.5,
           color: sk.color,
-          damage: spellPower,
-          life: 45
+          damage: isBats ? Math.round(spellPower * 0.65) : Math.round(spellPower * 1.2),
+          life: 44
         });
       }
-      addFloatText(`🌊 ${skName}!`, sx, sy - 58, sk.color);
+      addFloatText(`${isBats ? "🦇" : "🌊"} ${skName}!`, sx, sy - 58, sk.color);
     } else if (skKey === "war_stomp") {
-      audio.sfxHeavyHit();
+      audio.sfxGroundSlam();
+      triggerImpact(3, 10, 6);
+      game.groundWaves.push({ x: p.x, z: p.z, radius: 18, maxRadius: 185, life: 20, maxLife: 20, isPlayerWave: true });
       addHitSparks(sx, p.z - 8, "#fb923c", 18);
-      hitEnemiesInBox(-180, 180, 110, spellPower, p.facing * 10, (e) => {
+      hitEnemiesInBox(-185, 185, 110, spellPower, p.facing * 10, (e) => {
         e.stunTimer = 210;
       });
       addFloatText(`🐂 ${skName}!`, sx, sy - 58, "#fb923c");
-    } else if (skKey === "endurance_roar" || skKey === "unholy_lance" || skKey === "spiked_shell") {
-      audio.sfxHeavyHit();
-      p.roarTimer = 360;
-      clampDashX(p.facing * 125);
-      hitEnemiesInBox(-80, 160, 85, spellPower * 1.1, p.facing * 14);
-      addFloatText(`🔥 ${skName}!`, p.x - game.camX, sy - 58, sk.color);
     } else if (skKey === "ult_reincarnation") {
       audio.sfxMetamorphosis();
       p.hp = p.maxHp;
@@ -2032,7 +2541,7 @@
       p.invulnShieldTimer = 540;
       addBubble(`🎭 ${skName}!!`, p, 95);
 
-    // ==================== 3. UNDEAD SCOURGE ====================
+    // ==================== 3. UNDYING LEGION ====================
     } else if (skKey === "death_coil") {
       audio.sfxChaosFireball();
       p.hp = Math.min(p.maxHp, p.hp + 30 + p.level * 3);
@@ -2055,7 +2564,7 @@
       addFloatText(`💜 ${skName} (+55 HP)!`, sx, sy - 58, "#c084fc");
     } else if (skKey === "ult_animate_dead") {
       audio.sfxMetamorphosis();
-      spawnHeroSummon("undead_knight", 2, 660);
+      spawnHeroSummon("undead_knight", 2, 680);
       p.ultKind = "ult_animate_dead";
       p.ultTimer = 600;
       p.ultMaxTimer = 600;
@@ -2083,15 +2592,9 @@
         e.sleepTimer = 240;
       });
       addFloatText(`💤 ${skName}!`, sx, sy - 58, "#c084fc");
-    } else if (skKey === "vampiric_claw") {
-      audio.sfxHeavyHit();
-      p.state = "punch";
-      p.stateTimer = 15;
-      const hitCnt = hitEnemiesInBox(-20, 175, 80, spellPower * 1.2, p.facing * 11);
-      p.hp = Math.min(p.maxHp, p.hp + 20 + hitCnt * 16);
-      addFloatText(`🦇 ${skName} (+HP)!`, sx, sy - 58, "#ef4444");
     } else if (skKey === "ult_inferno") {
-      audio.sfxMetamorphosis();
+      audio.sfxGroundSlam();
+      triggerImpact(4, 14, 7);
       hitEnemiesInBox(-450, 450, 160, spellPower * 1.45, p.facing * 14, (e) => {
         e.stunTimer = 180;
       });
@@ -2101,7 +2604,19 @@
       p.ultMaxTimer = 600;
       addBubble(`☄️ ${skName}!!`, p, 95);
     } else if (skKey === "impale") {
-      audio.sfxHeavyHit();
+      audio.sfxGroundSlam();
+      triggerImpact(2, 8, 5);
+      game.spellZones.push({
+        id: uidCounter++,
+        kind: "impale",
+        x: p.x + p.facing * 45,
+        z: p.z,
+        dir: p.facing,
+        radius: 140,
+        damage: 0,
+        timer: 26,
+        tickCd: 999
+      });
       hitEnemiesInBox(-10, 310, 85, spellPower * 1.15, p.facing * 8, (e) => {
         e.vy = 13.5;
         e.y = 6;
@@ -2110,8 +2625,8 @@
       addFloatText(`🦂 ${skName}!`, sx, sy - 58, "#a855f7");
     } else if (skKey === "carrion_beetles") {
       audio.sfxDoor();
-      spawnHeroSummon("beetle", 2, 580);
-      addFloatText(`🪲 ${skName}!`, sx, sy - 58, "#4ade80");
+      spawnHeroSummon("beetle", 2, 620);
+      addFloatText(`🪲 ${skName} (×2)!`, sx, sy - 58, "#4ade80");
     } else if (skKey === "ult_locust") {
       audio.sfxMetamorphosis();
       p.ultKind = "ult_locust";
@@ -2119,17 +2634,37 @@
       p.ultMaxTimer = 660;
       addBubble(`🦗 ${skName}!!`, p, 95);
 
-    // ==================== 4. NIGHT ELF SENTINELS ====================
-    } else if (skKey === "immolation" || skKey === "thorns_burst" || skKey === "fan_of_knives") {
+    // ==================== 4. MOONLIT WILDS ====================
+    } else if (skKey === "immolation") {
       audio.sfxChaosFireball();
-      if (skKey === "immolation") {
-        p.ultKind = p.ultTimer > 0 ? p.ultKind : "immolation_aura";
-        p.ultTimer = Math.max(p.ultTimer, 300);
-        p.ultMaxTimer = Math.max(p.ultMaxTimer, 300);
+      p.ultKind = p.ultTimer > 0 && p.ultKind !== "immolation_aura" ? p.ultKind : "immolation_aura";
+      p.ultTimer = Math.max(p.ultTimer, 360);
+      p.ultMaxTimer = Math.max(p.ultMaxTimer, 360);
+      addHitSparks(sx, sy, "#4ade80", 16);
+      hitEnemiesInBox(-165, 165, 95, spellPower * 0.9, p.facing * 8);
+      addFloatText(`🔥 ${skName}!`, sx, sy - 58, "#4ade80");
+    } else if (skKey === "fan_of_knives") {
+      // WARDEN FAN OF KNIVES: Radial 360° burst of spinning silver daggers!
+      audio.sfxSwing();
+      for (const dirSgn of [-1, 1]) {
+        for (const zOff of [-26, 0, 26]) {
+          game.chaosOrbs.push({
+            id: uidCounter++,
+            visualKind: "dagger",
+            pierce: true,
+            hitSet: new Set(),
+            x: p.x + dirSgn * 22,
+            z: Math.max(Z_MIN + 10, Math.min(Z_MAX - 10, p.z + zOff)),
+            y: 42,
+            vx: dirSgn * 15.5,
+            color: "#cbd5e1",
+            damage: Math.round(spellPower * 0.85),
+            life: 24
+          });
+        }
       }
-      addHitSparks(sx, sy, sk.color, 18);
-      hitEnemiesInBox(-200, 200, 105, spellPower * 1.1, p.facing * 11);
-      addFloatText(`⚔️ ${skName}!`, sx, sy - 58, sk.color);
+      hitEnemiesInBox(-180, 180, 95, spellPower * 0.55, p.facing * 9);
+      addFloatText(`🗡️ ${skName}!`, sx, sy - 58, "#cbd5e1");
     } else if (skKey === "ult_metamorphosis") {
       audio.sfxMetamorphosis();
       p.demonTimer = p.demonMaxTimer;
@@ -2149,35 +2684,37 @@
       addFloatText(`🌿 ${skName}!`, sx, sy - 58, "#4ade80");
     } else if (skKey === "force_nature") {
       audio.sfxEntangle();
-      spawnHeroSummon("treant", 2, 580);
-      addFloatText(`🌳 ${skName}!`, sx, sy - 58, "#22c55e");
+      spawnHeroSummon("treant", 2, 620);
+      addFloatText(`🌳 ${skName} (×2)!`, sx, sy - 58, "#22c55e");
     } else if (skKey === "ult_tranquility") {
       audio.sfxMetamorphosis();
       p.ultKind = "ult_tranquility";
       p.ultTimer = 540;
       p.ultMaxTimer = 540;
       addBubble(`🌿 ${skName}!!`, p, 95);
-    } else if (skKey === "searing_arrows" || skKey === "trueshot_volley" || skKey === "shadow_strike") {
+    } else if (skKey === "searing_arrows" || skKey === "shadow_strike") {
       audio.sfxChaosFireball();
-      const count = skKey === "trueshot_volley" ? 3 : skKey === "searing_arrows" ? 2 : 1;
+      const isShadow = skKey === "shadow_strike";
+      const count = isShadow ? 1 : 2;
       for (let a = 0; a < count; a++) {
         game.chaosOrbs.push({
           id: uidCounter++,
+          visualKind: isShadow ? "glaive" : "arrow",
           x: p.x + p.facing * (34 + a * 26),
-          z: p.z + (a === 1 ? -16 : a === 2 ? 16 : 0),
+          z: p.z + (a === 1 ? -14 : 0),
           y: 44,
-          vx: p.facing * 16,
+          vx: p.facing * 16.5,
           color: sk.color,
-          damage: skKey === "shadow_strike" ? spellPower * 1.35 : spellPower * 0.85,
-          poisonRoot: skKey === "shadow_strike",
+          damage: isShadow ? Math.round(spellPower * 1.35) : Math.round(spellPower * 0.9),
+          poisonRoot: isShadow,
           life: 44
         });
       }
-      addFloatText(`🏹 ${skName}!`, sx, sy - 58, sk.color);
+      addFloatText(`${isShadow ? "🗡️" : "🏹"} ${skName}!`, sx, sy - 58, sk.color);
     } else if (skKey === "owl_scout") {
       audio.sfxEvasion();
       p.searingTimer = 360;
-      hitEnemiesInBox(-60, 340, 95, spellPower * 0.9, p.facing * 10);
+      spawnHeroSummon("owl_companion", 1, 480);
       addFloatText(`🦉 ${skName}!`, sx, sy - 58, "#7dd3fc");
     } else if (skKey === "ult_starfall") {
       audio.sfxMetamorphosis();
@@ -2187,6 +2724,7 @@
       addBubble(`🌟 ${skName}!!`, p, 95);
     } else if (skKey === "ult_vengeance") {
       audio.sfxMetamorphosis();
+      spawnHeroSummon("vengeance_clone", 1, 720);
       p.ultKind = "ult_vengeance";
       p.ultTimer = 780;
       p.ultMaxTimer = 780;
@@ -2195,16 +2733,19 @@
     }
   }
 
-  // --- COMBAT ---
+  // --- COMBAT: 3-HIT COMBO CHAINS, MID-AIR PLUNGE SLAM & CRATE/CHEST SMASHING! ---
   function performPlayerAttack(type) {
     const p = game.player;
+    if (p.onLadder) return;
     p.hitTargets.clear();
 
     // LV.6 DEMON METAMORPHOSIS or WARDEN AVATAR OF VENGEANCE: Ranged Chaos / Shadow Projectiles on [J] / [K]!
     const isRangedUlt = p.demonTimer > 0 || (p.ultTimer > 0 && (p.ultKind === "ult_metamorphosis" || p.ultKind === "ult_vengeance"));
     if (isRangedUlt && !(type === "punch" && findNearbyGroundWeapon())) {
       p.state = type === "kick" ? "kick" : "punch";
-      p.stateTimer = 13;
+      p.stateTimer = 14;
+      p.attackMaxTimer = 14;
+      p.comboStep = ((p.comboStep || 0) % 3) + 1;
       audio.sfxChaosFireball();
       game.chaosOrbs.push({
         id: uidCounter++,
@@ -2224,28 +2765,52 @@
       p.dragonFeetFx = type === "kick" && p.skills.dragonFeet;
       p.stoneHandsFx = type === "punch" && p.skills.stoneHands;
       p.stateTimer = 15;
+      p.attackMaxTimer = 15;
       return audio.sfxParaglideWind();
     }
 
-    if (p.y > 5) {
+    // AIRBORNE ATTACKS: Down + [J/K] -> Meteor Plunge Ground-Slam! Regular [J/K] -> Flying Jump-Kick!
+    const airClearance = p.y - (p.supportY || 0);
+    if (airClearance > 6) {
+      if (airClearance > 16 && (keys["ArrowDown"] || keys["KeyS"])) {
+        p.state = "plungeslam";
+        p.stateTimer = 38;
+        p.attackMaxTimer = 38;
+        p.vy = -16.5;
+        p.vx = p.facing * 3.5;
+        audio.sfxSwing();
+        return;
+      }
       p.state = "jumpkick";
       p.acroSpin = p.skills.acroCircus || p.onSkis;
       p.stateTimer = 22;
+      p.attackMaxTimer = 22;
       return audio.sfxSwing();
     }
 
+    // Advance 3-Hit Combo Chain when chaining within comboWindowTimer!
+    if ((p.comboWindowTimer || 0) > 0 && !p.weapon) {
+      p.comboStep = ((p.comboStep || 1) % 3) + 1;
+    } else {
+      p.comboStep = 1;
+    }
+    p.comboWindowTimer = 38;
+
     if (type === "punch") {
       const gw = findNearbyGroundWeapon();
-      if (gw) {
+      if (gw && p.y <= 12) {
         p.weapon = gw.type;
         game.groundWeapons = game.groundWeapons.filter((w) => w.id !== gw.id);
         audio.sfxCursor();
-        addFloatText(WEAPON_TYPES[gw.type].name, p.x - game.camX, p.z - 108, "#fde047");
+        addFloatText(WEAPON_TYPES[gw.type].name, p.x - game.camX, p.z - p.y - 108, "#fde047");
         return;
       }
       p.state = "punch";
       p.stoneHandsFx = !p.weapon && p.skills.stoneHands;
-      p.stateTimer = p.weapon && p.skills.grandSlam ? 10 : p.stoneHandsFx ? 16 : 13;
+      const dur = p.weapon && p.skills.grandSlam ? 11 : p.comboStep === 3 ? 18 : p.stoneHandsFx ? 16 : 14;
+      p.stateTimer = dur;
+      p.attackMaxTimer = dur;
+      if (p.comboStep >= 2) p.vx = p.facing * (p.comboStep === 3 ? 4.5 : 2.5);
       if (p.inWater) audio.sfxSplash();
       else audio.sfxSwing();
     } else if (type === "kick") {
@@ -2253,14 +2818,15 @@
         const wType = p.weapon;
         p.weapon = null;
         p.state = "punch";
-        p.stateTimer = 12;
+        p.stateTimer = 13;
+        p.attackMaxTimer = 13;
         audio.sfxSwing();
         game.thrownWeapons.push({
           id: uidCounter++,
           type: wType,
           x: p.x + p.facing * 36,
           z: p.z,
-          y: 44,
+          y: (p.y || 0) + 44,
           vx: p.facing * (13.5 + p.stats.throw * 0.3),
           angle: 0,
           damage: WEAPON_TYPES[wType].throwDamage + p.level * 3,
@@ -2270,7 +2836,10 @@
       }
       p.state = "kick";
       p.dragonFeetFx = p.skills.dragonFeet;
-      p.stateTimer = p.dragonFeetFx ? 18 : 15;
+      const dur = p.comboStep === 3 ? 19 : p.dragonFeetFx ? 18 : 15;
+      p.stateTimer = dur;
+      p.attackMaxTimer = dur;
+      if (p.comboStep >= 2) p.vx = p.facing * (p.comboStep === 3 ? 5.2 : 3.0);
       if (p.inWater) audio.sfxSplash();
       else audio.sfxSwing();
     }
@@ -2280,12 +2849,18 @@
     const p = game.player;
     const ultActive = p.demonTimer > 0 || (p.ultTimer > 0 && ["ult_avatar", "ult_metamorphosis", "ult_vengeance", "ult_resurrection"].includes(p.ultKind));
     const ultBoost = ultActive ? 1.65 : p.roarTimer > 0 ? 1.28 : 1.0;
-    const passiveBoost = p.passive === "trueshot" ? 1.25 : 1.0;
-    const levelMult = (1 + (p.level - 1) * 0.21) * ultBoost * passiveBoost;
+    const passiveBoost = hasUnlockedPassive(p, "trueshot") ? 1.30 : 1.0;
+    const banishMult = (enemy.banishTimer || 0) > 0 ? 1.35 : 1.0;
+    const levelMult = (1 + (p.level - 1) * 0.21) * ultBoost * passiveBoost * banishMult;
     let dmg = rawBase * levelMult;
     const diff = (enemy.level || 1) - p.level;
     if (diff > 0 && !ultActive) dmg *= Math.max(0.32, 1 - diff * 0.2);
     else if (diff < 0) dmg *= 1 + Math.min(0.22, Math.abs(diff) * 0.06);
+
+    // Nightfall Toughness: Enemies in the evening/night have nocturnal resilience & are much harder to beat!
+    if (game.timePhase === "night") dmg *= 0.74;
+    else if (game.timePhase === "dusk") dmg *= 0.88;
+
     return Math.max(2, Math.round(dmg));
   }
 
@@ -2297,10 +2872,14 @@
       p.hitTargets.clear();
     }
 
-    let reach = p.isParagliding ? 92 : p.onSkis ? 84 : p.inWater ? 76 : 68;
+    const combo = p.state === "jumpkick" ? 1 : p.comboStep || 1;
+    const comboMult = combo === 3 ? 1.62 : combo === 2 ? 1.22 : 1.0;
+
+    let reach = (p.isParagliding ? 92 : p.onSkis ? 84 : p.inWater ? 76 : 70) + (combo - 1) * 9;
     let rawDmg = 5;
     let knockback = 8.5;
-    let knockdown = false;
+    let knockdown = combo === 3;
+    let launchVy = combo === 3 ? 11.2 : 0;
 
     if (p.state === "punch") {
       if (p.weapon) {
@@ -2310,59 +2889,148 @@
         knockback = 13;
         knockdown = true;
       } else {
-        rawDmg = (p.stats.punch * 0.65 + p.stats.strength * 0.3) * (p.stoneHandsFx ? 0.65 : 1);
-        knockback = p.stoneHandsFx ? 5.5 : 8.5;
+        rawDmg = (p.stats.punch * 0.65 + p.stats.strength * 0.3) * (p.stoneHandsFx ? 0.65 : 1) * comboMult;
+        knockback = combo === 3 ? 14 : p.stoneHandsFx ? 5.5 : 8.5;
       }
     } else if (p.state === "kick") {
-      reach = p.isParagliding ? 96 : 80;
-      rawDmg = (p.stats.kick * 0.72 + p.stats.strength * 0.3) * (p.dragonFeetFx ? 0.65 : 1);
-      knockback = p.dragonFeetFx ? 7 : 11;
+      reach = (p.isParagliding ? 96 : 82) + (combo - 1) * 9;
+      rawDmg = (p.stats.kick * 0.72 + p.stats.strength * 0.3) * (p.dragonFeetFx ? 0.65 : 1) * comboMult;
+      knockback = combo === 3 ? 15.5 : p.dragonFeetFx ? 7 : 11;
     } else if (p.state === "jumpkick") {
-      reach = 86;
-      rawDmg = p.stats.kick * 0.8 + p.stats.agility * 0.35 + (p.acroSpin ? 6 : 2);
+      reach = 88;
+      rawDmg = p.stats.kick * 0.85 + p.stats.agility * 0.38 + (p.acroSpin ? 7 : 3);
       knockback = 15;
       knockdown = true;
     }
 
+    // 1. Smash Breakable Crates & Open Rooftop Treasure Chests!
+    for (let ci = game.crates.length - 1; ci >= 0; ci--) {
+      const cr = game.crates[ci];
+      const crTag = `crate_${cr.id}`;
+      if (p.hitTargets.has(crTag)) continue;
+      const dx = (cr.x - p.x) * p.facing;
+      if (dx >= -20 && dx <= reach && Math.abs(cr.z - p.z) <= 44 && Math.abs((cr.y || 0) - p.y) <= 56) {
+        p.hitTargets.add(crTag);
+        if (damageBreakableCrate(cr, 10 + p.level * 2)) {
+          game.crates.splice(ci, 1);
+        }
+      }
+    }
+    for (const ch of game.chests) {
+      if (ch.opened) continue;
+      const dx = (ch.x - p.x) * p.facing;
+      if (dx >= -24 && dx <= reach && Math.abs(ch.z - p.z) <= 46 && Math.abs((ch.y || 0) - p.y) <= 48) {
+        openTreasureChest(ch);
+      }
+    }
+    for (const mb of game.mysteryBoxes) {
+      if (mb.opened) continue;
+      const dx = (mb.x - p.x) * p.facing;
+      if (dx >= -24 && dx <= reach && Math.abs(mb.z - p.z) <= 46 && Math.abs((mb.y || 0) - (p.y + 24)) <= 54) {
+        triggerMysteryBox(mb);
+      }
+    }
+
+    // 2. Smash Rolling Hazards with Jump-Kick or Weapon!
+    if (p.state === "jumpkick" || p.weapon || combo === 3) {
+      for (let hi = game.hazards.length - 1; hi >= 0; hi--) {
+        const hz = game.hazards[hi];
+        if (Math.abs(hz.x - p.x) <= reach && Math.abs(hz.z - p.z) <= 44 && p.y <= 55) {
+          audio.sfxCrateBreak();
+          triggerImpact(3, 6, 4);
+          p.chf += 25;
+          gainCombatXP(14);
+          addHitSparks(hz.x - game.camX, hz.z - 18, "#fde047", 12);
+          addFloatText("💥 SMASHED! +CHF 25", hz.x - game.camX, hz.z - 46, "#4ade80");
+          game.hazards.splice(hi, 1);
+        }
+      }
+    }
+
+    // 3. Hit Enemies & Beasts (Allowing Air-Juggles on Launched Enemies + Requiring Jump vs High-Flying Bats!)
     for (const e of game.enemies) {
-      if (e.state === "ko" || e.state === "down" || p.hitTargets.has(e.id)) continue;
+      if (e.state === "ko" || (e.state === "down" && e.y <= (e.supportY || 0) + 4) || p.hitTargets.has(e.id)) continue;
       const dx = (e.x - p.x) * p.facing;
       const dz = Math.abs(e.z - p.z);
       const dy = Math.abs(e.y - p.y);
-      if (dx >= -18 && dx <= reach && dz <= 46 && dy <= 76) {
+      // Aerial Bats hovering high (e.y >= 60) require jumping or elevated platform (dy <= 54)!
+      const maxDy = e.isAerial && p.state !== "jumpkick" ? 54 : 74;
+      if (dx >= -18 && dx <= reach && dz <= 46 && dy <= maxDy) {
         p.hitTargets.add(e.id);
         let scaled = computePlayerScaledDamage(rawDmg, e);
-        // Blademaster Critical Strike / Wind Walk / Owl Scout Crit!
-        const critChance = p.windWalkTimer > 0 ? 1.0 : p.passive === "crit" ? 0.28 : p.searingTimer > 0 ? 0.35 : 0;
+        const hasCritPass = hasUnlockedPassive(p, "crit");
+        const critChance =
+          p.windWalkTimer > 0
+            ? 1.0
+            : hasCritPass
+            ? Math.min(0.45, 0.30 + Math.max(0, p.level - 4) * 0.02)
+            : p.searingTimer > 0
+            ? 0.35
+            : 0;
+        let isCrit = false;
         if (critChance > 0 && Math.random() < critChance) {
-          scaled = Math.round(scaled * 2.35);
+          const wasWindWalk = p.windWalkTimer > 0;
+          scaled = Math.round(scaled * 2.5);
           p.windWalkTimer = 0;
           knockdown = true;
-          addFloatText(`💥 ${t("hudCrit")} ${scaled}!`, e.x - game.camX, e.z - e.y - 95, "#ef4444");
+          isCrit = true;
+          addFloatText(
+            wasWindWalk ? `💨 WIND WALK ${scaled}!!` : `💥 ${t("hudCrit")} ${scaled}!`,
+            e.x - game.camX,
+            e.z - e.y - 95,
+            "#ef4444"
+          );
         }
-        // Mountain King Dwarven Bash Passive (25% Stun)!
-        if (p.passive === "bash" && Math.random() < 0.25) {
-          e.stunTimer = Math.max(e.stunTimer || 0, 95);
+        if (combo === 3) {
+          audio.sfxComboFinisher();
+          triggerImpact(4, 9, 6);
+          addFloatText("★ 3-HIT LAUNCH!!", e.x - game.camX, e.z - e.y - 82, "#fde047");
+        } else if (isCrit || knockdown) {
+          triggerImpact(3, 6, 4);
+        } else {
+          triggerImpact(1, 3, 2);
         }
-        // Dreadlord Vampiric Aura Passive (25% Melee Lifesteal)!
-        if (p.passive === "vampiric") {
-          p.hp = Math.min(p.maxHp, p.hp + Math.max(2, Math.round(scaled * 0.25)));
+        if (hasUnlockedPassive(p, "bash") && Math.random() < 0.32) {
+          scaled += 18;
+          e.stunTimer = Math.max(e.stunTimer || 0, 100);
+          addFloatText("🔨 BASH!", e.x - game.camX, e.z - e.y - 112, "#fbbf24");
         }
-        damageEnemy(e, scaled, p.facing * knockback, knockdown);
+        if (hasUnlockedPassive(p, "vampiric")) {
+          p.hp = Math.min(p.maxHp, p.hp + Math.max(3, Math.round(scaled * 0.35)));
+        }
+        damageEnemy(e, scaled, p.facing * knockback, knockdown, launchVy);
       }
     }
   }
 
-  function damageEnemy(e, dmg, knockVx, forceDown = false) {
+  function damageEnemy(e, dmg, knockVx, forceDown = false, launchVy = 0) {
     const p = game.player;
     if (e.sleepTimer > 0) e.sleepTimer = 0;
+
+    // 26-CANTON CONFEDERATION SHIELD ON FINAL BOSS BIG UELI: All 26 Swiss Cantons must be completed to finish the game!
+    if (e.type === "boss" && game.completedCantons.size < 26) {
+      const minShieldHp = Math.ceil(e.maxHp * 0.15);
+      if (e.hp - dmg < minShieldHp) {
+        e.hp = minShieldHp;
+        audio.sfxError();
+        addHitSparks(e.x - game.camX, e.z - 64, "#fde047", 12);
+        addFloatText(
+          t("bossCantonShieldMsg", { done: game.completedCantons.size }),
+          VIEW_W / 2,
+          168,
+          "#fde047"
+        );
+        return;
+      }
+    }
+
     e.hp -= dmg;
     e.vx = knockVx;
-    e.facing = knockVx > 0 ? -1 : 1;
+    if (knockVx !== 0) e.facing = knockVx > 0 ? -1 : 1;
 
     const sx = e.x - game.camX;
     const sy = e.z - e.y - (e.inWater ? 32 : 62);
-    addHitSparks(sx, sy, e.inWater ? "#7dd3fc" : forceDown ? "#fb923c" : "#fef08a", 9);
+    addHitSparks(sx, sy, e.inWater ? "#7dd3fc" : forceDown ? "#fb923c" : "#fef08a", forceDown ? 13 : 9);
 
     const armorNote = e.level >= p.level + 2 ? `-${dmg} (!)` : `-${dmg}`;
     addFloatText(armorNote, sx, sy - 20, e.level >= p.level + 2 ? "#fca5a5" : "#fef08a");
@@ -2371,48 +3039,117 @@
       e.hp = 0;
       e.state = "ko";
       e.stateTimer = 46;
-      e.vy = e.inWater || e.isParagliding ? 1.5 : 6.2;
-      if (!e.isParagliding) e.y = 4;
+      e.vy = e.inWater || e.isParagliding ? 1.5 : Math.max(6.5, launchVy);
+      if (!e.isParagliding && !e.isAerial) e.y = Math.max(e.y, (e.supportY || 0) + 4);
       audio.sfxKO();
+      triggerImpact(3, 7, 4.5);
 
       const zone = ZONES[game.zoneIndex];
-      const localProf = audio.getCityVoiceProfile(zone.city, zone);
-      let quotePool = KO_QUOTES;
-      if (e.inWater) quotePool = WATER_KO_QUOTES;
-      else if (e.onSkis) quotePool = SKI_KO_QUOTES;
-      else if (e.isParagliding) quotePool = PARA_KO_QUOTES;
+      if (e.isBeast) {
+        const bQuote = (BEAST_KO_QUOTES && BEAST_KO_QUOTES[e.beastKind]) || "GRRR!!";
+        addBubble(bQuote, e, 70, true);
+      } else {
+        const localProf = audio.getCityVoiceProfile(zone.city, zone);
+        let quotePool = KO_QUOTES;
+        if (e.inWater) quotePool = WATER_KO_QUOTES;
+        else if (e.onSkis) quotePool = SKI_KO_QUOTES;
+        else if (e.isParagliding) quotePool = PARA_KO_QUOTES;
 
-      const useLocalBubble = !e.inWater && !e.onSkis && !e.isParagliding && Math.random() < 0.65;
-      const quote =
-        e.type === "boss"
-          ? "IMPOSSIBLE!! THE AMBASSADOR IS FREE!!"
-          : e.isAirportCriminal
-          ? localProf.koBubble
-          : useLocalBubble
-          ? localProf.koBubble
-          : quotePool[Math.floor(Math.random() * quotePool.length)];
-      addBubble(quote, e, 78, true);
-      audio.speakEnemyKO(zone);
-    } else if ((forceDown || dmg >= 18) && !e.isParagliding) {
+        const useLocalBubble = !e.inWater && !e.onSkis && !e.isParagliding && Math.random() < 0.65;
+        const quote =
+          e.type === "boss"
+            ? "IMPOSSIBLE!! THE AMBASSADOR IS FREE!!"
+            : e.isAirportCriminal
+            ? localProf.koBubble
+            : useLocalBubble
+            ? localProf.koBubble
+            : quotePool[Math.floor(Math.random() * quotePool.length)];
+        addBubble(quote, e, 78, true);
+        audio.speakEnemyKO(zone);
+      }
+    } else if ((forceDown || dmg >= 22) && !e.isParagliding) {
       e.state = "down";
-      e.stateTimer = 36;
-      e.vy = e.inWater ? 2.0 : 5.0;
-      e.y = 4;
+      e.stateTimer = launchVy > 8 ? 44 : 36;
+      e.beastWindup = 0;
+      e.bearSlamWindup = 0;
+      e.beastChargeTimer = 0;
+      e.vy = e.inWater ? 2.0 : launchVy > 0 ? launchVy : 5.5;
+      if (!e.isAerial) e.y = Math.max(e.y, (e.supportY || 0) + 4);
       audio.sfxHeavyHit();
-    } else {
+    } else if (!e.superArmor) {
       e.state = "hurt";
       e.stateTimer = 14;
+      e.beastWindup = 0;
       audio.sfxPunch();
+    } else {
+      // Heavy Bear Super-Armor: takes full damage & sparks without flinching on light jabs!
+      audio.sfxPunch();
+    }
+  }
+
+  function beginHeroResurrection(costPaid, isFreeReincarnation = false) {
+    const p = game.player;
+    const zone = ZONES[game.zoneIndex];
+    const sx = p.x - game.camX;
+    const sy = p.z - p.y - 54;
+
+    // 10.0-Second (600 ticks at 60fps) Dramatic Altar Resurrection Ceremony!
+    p.resurrectTimer = 600;
+    p.resurrectMaxTimer = 600;
+    p.resurrectCost = costPaid;
+    p.resurrectFree = Boolean(isFreeReincarnation);
+    p.hp = 1;
+    p.mp = Math.min(p.mp, Math.round(p.maxMp * 0.1));
+    p.stunTimer = 0;
+    p.dizzyTimer = 0;
+    p.poisonTimer = 0;
+    p.rootTimer = 0;
+    p.slowTimer = 0;
+    p.demonTimer = 0;
+    p.ultTimer = 0;
+    p.windWalkTimer = 0;
+    p.onLadder = false;
+    p.activeLadder = null;
+    p.vx = 0;
+    p.vz = 0;
+    p.vy = 0;
+    p.y = p.supportY || 0;
+    p.state = "down";
+
+    audio.sfxKO();
+    if (audio.sfxResurrectStart) audio.sfxResurrectStart();
+    triggerImpact(2, 10, 5);
+    game.groundWaves.push({ x: p.x, z: p.z, radius: 20, maxRadius: 195, life: 24, maxLife: 24, isPlayerWave: true });
+    addHitSparks(sx, sy, "#fde047", 20);
+
+    // Push nearby enemies out of the sacred Altar sanctuary circle
+    for (const e of game.enemies) {
+      if (e.state === "ko") continue;
+      const dx = e.x - p.x;
+      if (Math.abs(dx) < 165) {
+        const pushDir = dx >= 0 ? 1 : -1;
+        e.x = Math.max(90, Math.min(zone.width - 90, p.x + pushDir * 175));
+        e.vx = pushDir * 6;
+        e.stunTimer = Math.max(e.stunTimer || 0, 45);
+      }
+    }
+
+    if (isFreeReincarnation) {
+      addFloatText("🐂 REINCARNATION (10s)!!", sx, sy - 64, "#fde047");
+      addBubble("🐂 REINCARNATION!!", p, 120);
+    } else {
+      addFloatText(t("autoReviveToast", { cost: costPaid }), sx, sy - 64, "#fde047");
+      addBubble(t("altarRevivedMsg", { cost: costPaid }), p, 120);
     }
   }
 
   function damagePlayer(rawDmg, dir, attackerEnemy = null) {
     const p = game.player;
-    if (p.invulnTimer > 0 || p.invulnShieldTimer > 0 || game.mode !== "street") return;
+    if ((p.resurrectTimer || 0) > 0 || p.invulnTimer > 0 || p.invulnShieldTimer > 0 || game.mode !== "street") return;
 
-    // Fel-Stalker / Shadow-Warden Passive & Active EVASION!
-    const hasEvasionPassive = p.passive === "evasion" && p.level >= 2;
-    const passiveDodgeChance = hasEvasionPassive ? Math.min(0.38, 0.24 + p.level * 0.015) : 0;
+    // Demon Hunter / Passive EVASION (Automatic once unlocked at Lv.4 — no button needed)!
+    const hasEvasionPassive = hasUnlockedPassive(p, "evasion");
+    const passiveDodgeChance = hasEvasionPassive ? Math.min(0.45, 0.35 + Math.max(0, p.level - 4) * 0.02) : 0;
     if (p.evasionBuffTimer > 0 || (passiveDodgeChance > 0 && Math.random() < passiveDodgeChance)) {
       audio.sfxEvasion();
       p.invulnTimer = 16;
@@ -2423,8 +3160,8 @@
 
     // Crypt Lord Spiked Carapace / Keeper Thorns Aura / Lich Frost Armor Reflect!
     if (attackerEnemy && attackerEnemy.hp > 0) {
-      if (p.passive === "thorns") {
-        damageEnemy(attackerEnemy, Math.max(4, Math.round(rawDmg * 0.35)), -dir * 6, false);
+      if (hasUnlockedPassive(p, "thorns")) {
+        damageEnemy(attackerEnemy, Math.max(5, Math.round(rawDmg * 0.40)), -dir * 6, false);
       }
       if (p.frostArmorTimer > 0) {
         attackerEnemy.stunTimer = Math.max(attackerEnemy.stunTimer || 0, 55);
@@ -2433,9 +3170,11 @@
 
     const armorMult =
       (p.demonTimer > 0 || (p.ultTimer > 0 && p.ultKind === "ult_avatar") ? 0.58 : 1.0) *
-      (p.passive === "devotion" ? 0.72 : 1.0) *
+      (hasUnlockedPassive(p, "devotion") ? 0.62 : 1.0) *
+      (p.heroId === "crypt_lord" && hasUnlockedPassive(p, "thorns") ? 0.78 : 1.0) *
       (p.frostArmorTimer > 0 ? 0.68 : 1.0);
-    const reduced = Math.max(2, Math.round((rawDmg - Math.floor(p.stats.defense * 0.35)) * armorMult));
+    const nightEnemyMult = attackerEnemy ? getEnemyNightDamageMult() : 1.0;
+    const reduced = Math.max(2, Math.round((rawDmg * nightEnemyMult - Math.floor(p.stats.defense * 0.35)) * armorMult));
     p.hp = Math.max(0, p.hp - reduced);
     p.vx = dir * 7.5;
     p.facing = -dir;
@@ -2449,21 +3188,31 @@
     addFloatText(`-${reduced}`, sx, sy - 18, "#f87171");
 
     if (p.hp <= 0) {
-      // Tauren Chieftain Lv.6 REINCARNATION Auto-Revive!
+      // Tauren Chieftain Lv.6 REINCARNATION Auto-Revive (3-minute = 10800-tick Cooldown, 10s Ceremony)!
       if (p.heroId === "tauren_chieftain" && p.level >= 6 && (p.reincarnationCd || 0) <= 0) {
-        p.reincarnationCd = 1800;
-        p.hp = p.maxHp;
-        p.mp = p.maxMp;
-        p.invulnTimer = 90;
-        audio.sfxMetamorphosis();
-        addBubble("🐂 REINCARNATION!!", p, 95);
+        p.reincarnationCd = 10800;
+        p.skillCds["ult_reincarnation"] = 10800;
+        beginHeroResurrection(0, true);
         return;
       }
+      // Automatic Level-Scaled CHF Resurrection (10-Second Altar Ceremony) — Or Game Over When Insufficient CHF!
+      const reviveCost = computeAltarReviveCost(p.level);
+      if (p.chf >= reviveCost) {
+        p.chf -= reviveCost;
+        beginHeroResurrection(reviveCost, false);
+        return;
+      }
+
+      // Not enough CHF left -> True GAME OVER!
       audio.sfxKO();
       p.hp = 0;
       p.state = "down";
-      game.altarState = { message: "" };
-      game.mode = "altar_revive";
+      game.gameOverInfo = {
+        neededCost: reviveCost,
+        finalChf: p.chf,
+        cantonsDone: game.completedCantons ? game.completedCantons.size : 0
+      };
+      game.mode = "game_over";
       return;
     }
 
@@ -2478,10 +3227,28 @@
     const p = game.player;
     const zone = ZONES[game.zoneIndex];
 
+    if (game.shakeTimer > 0) game.shakeTimer--;
+
     if (game.bannerTimer > 0) game.bannerTimer--;
     if (game.fountainCooldown > 0) game.fountainCooldown--;
     if (game.warnCooldown > 0) game.warnCooldown--;
     if (game.transitionAlpha > 0) game.transitionAlpha = Math.max(0, game.transitionAlpha - 0.045);
+    if (p.comboWindowTimer > 0) p.comboWindowTimer--;
+    if (p.dropThroughTimer > 0) p.dropThroughTimer--;
+
+    // Advance Dynamic Day/Evening/Night Clock (~1 in-game minute every 7 ticks) & Periodic Weather Shift!
+    game.clockTick = (game.clockTick || 0) + 1;
+    if (game.clockTick >= 7) {
+      game.clockTick = 0;
+      advanceWorldMinutes(1, true);
+    }
+    if (game.weatherTimer > 0) {
+      game.weatherTimer--;
+      if (game.weatherTimer === 0 && zone.theme !== "hallenbad" && zone.theme !== "prime_interior") {
+        game.weather = rollZoneWeather ? rollZoneWeather(zone) : "sunny";
+        game.weatherTimer = 2100 + Math.floor(Math.random() * 900);
+      }
+    }
 
     p._floorEnemiesLeft = game.enemies.filter((e) => e.state !== "ko" && !e.inWater).length;
     p._foxStep = game.story.foxStep;
@@ -2545,30 +3312,44 @@
       if (p.ultTimer === 0) p.ultKind = null;
     }
 
-    // Brilliance Aura (2.5x MP Regen) & Unholy Aura (Passive HP Regen)!
-    p.mpRegenTick = (p.mpRegenTick || 0) + (p.passive === "brilliance" ? 2.5 : 1);
+    // Brilliance Aura (3.2x Automatic MP Regen) & Unholy Aura (Automatic HP Regen)!
+    p.mpRegenTick = (p.mpRegenTick || 0) + (hasUnlockedPassive(p, "brilliance") ? 3.2 : 1);
     if (p.mpRegenTick >= 70) {
       p.mpRegenTick = 0;
       p.mp = Math.min(p.maxMp, p.mp + 1);
     }
-    if (p.passive === "unholy") {
+    if (hasUnlockedPassive(p, "unholy")) {
       p.hpRegenTick = (p.hpRegenTick || 0) + 1;
-      if (p.hpRegenTick >= 90) {
+      if (p.hpRegenTick >= 80) {
         p.hpRegenTick = 0;
         p.hp = Math.min(p.maxHp, p.hp + 2);
       }
     }
 
-    // Tick Player CC Timers (from Enemy Hero Skills!) & Cleanse on Shield/Blink/Ult
+    // Tick Player CC Timers (from Enemy Hero Skills & Bad-Luck Mystery Boxes!) & Cleanse on Shield/Blink/Ult
     if (p.ccImmuneTimer > 0) p.ccImmuneTimer--;
     if (p.invulnShieldTimer > 0 || p.evasionBuffTimer > 0 || p.ultTimer > 0 || p.demonTimer > 0) {
       p.stunTimer = 0;
+      p.dizzyTimer = 0;
+      p.poisonTimer = 0;
       p.rootTimer = 0;
       p.slowTimer = 0;
     } else {
       if (p.stunTimer > 0) p.stunTimer--;
+      if (p.dizzyTimer > 0) p.dizzyTimer--;
       if (p.rootTimer > 0) p.rootTimer--;
       if (p.slowTimer > 0) p.slowTimer--;
+      if (p.poisonTimer > 0) {
+        p.poisonTimer--;
+        p.poisonDotTick = (p.poisonDotTick || 55) - 1;
+        if (p.poisonDotTick <= 0) {
+          p.poisonDotTick = 55;
+          if (p.hp > 1) {
+            p.hp = Math.max(1, p.hp - 2);
+            addFloatText("-2 ☠", p.x - game.camX, p.z - p.y - 78, "#4ade80");
+          }
+        }
+      }
     }
 
     // Cast Mythic Hero Abilities [1..4] (even Blink/Shield to break roots!)
@@ -2583,10 +3364,107 @@
       return audio.sfxCursor();
     }
 
+    if (justPressed["KeyC"]) {
+      game.mode = "cantons";
+      if (btnCantons) btnCantons.classList.add("active");
+      return audio.sfxCursor();
+    }
+
     if (justPressed["Tab"] || justPressed["KeyI"]) {
       game.mode = "stats";
       btnStats.classList.add("active");
       return audio.sfxCursor();
+    }
+
+    // 10-SECOND (600-TICK) HERO RESURRECTION CEREMONY PROGRESSION!
+    if ((p.resurrectTimer || 0) > 0) {
+      p.resurrectTimer--;
+      const maxT = p.resurrectMaxTimer || 600;
+      const progress = Math.max(0, Math.min(1, 1 - p.resurrectTimer / maxT));
+      const baseFloor = p.supportY || 0;
+
+      // Live HP & MP recharge across the 10-second Altar ritual
+      p.hp = Math.max(1, Math.min(p.maxHp, Math.round(p.maxHp * progress)));
+      p.mp = Math.min(p.maxMp, Math.round(p.maxMp * progress));
+      p.vx = 0;
+      p.vz = 0;
+      p.vy = 0;
+
+      // 3-Stage Choreography: Fallen (0-3s) -> Celestial Levitation (3-8.2s) -> Heroic Rebirth Landing (8.2-10s)
+      if (progress < 0.30) {
+        p.state = "down";
+        p.y = baseFloor;
+      } else if (progress < 0.82) {
+        p.state = "idle";
+        const lift = Math.sin(((progress - 0.30) / 0.52) * Math.PI);
+        p.y = baseFloor + Math.round(lift * 46);
+      } else {
+        p.state = progress > 0.90 ? "punch" : "idle";
+        p.y = baseFloor + Math.max(0, Math.round((1 - (progress - 0.82) / 0.18) * 14));
+      }
+
+      if (p.resurrectTimer > 0 && p.resurrectTimer % 90 === 0) {
+        if (audio.sfxResurrectPulse) audio.sfxResurrectPulse(Math.floor(progress * 6));
+        addHitSparks(p.x - game.camX, p.z - p.y - 36, "#fde047", 10);
+      }
+
+      // Keep enemies respectfully outside the Altar sanctuary while resurrecting
+      for (const e of game.enemies) {
+        if (e.state === "ko") continue;
+        e.facing = p.x >= e.x ? 1 : -1;
+        const dx = e.x - p.x;
+        if (Math.abs(dx) < 165) {
+          e.x = Math.max(85, Math.min(zone.width - 85, e.x + (dx >= 0 ? 1 : -1) * 2.5));
+          e.state = "walk";
+        } else {
+          e.state = "idle";
+        }
+      }
+
+      for (let wi = game.groundWaves.length - 1; wi >= 0; wi--) {
+        const gw = game.groundWaves[wi];
+        gw.life--;
+        gw.radius += (gw.maxRadius - 18) / gw.maxLife;
+        if (gw.life <= 0) game.groundWaves.splice(wi, 1);
+      }
+      for (let i = game.particles.length - 1; i >= 0; i--) {
+        const pt = game.particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        if (--pt.timer <= 0) game.particles.splice(i, 1);
+      }
+      for (let i = game.bubbles.length - 1; i >= 0; i--) {
+        if (--game.bubbles[i].timer <= 0) game.bubbles.splice(i, 1);
+      }
+      for (let i = game.floatTexts.length - 1; i >= 0; i--) {
+        const ft = game.floatTexts[i];
+        ft.y += ft.vy;
+        if (--ft.timer <= 0) game.floatTexts.splice(i, 1);
+      }
+
+      // Ceremony Complete at 10.0s -> Full 100% HP/MP + Golden Rebirth Shockwave!
+      if (p.resurrectTimer === 0) {
+        p.hp = p.maxHp;
+        p.mp = p.maxMp;
+        p.y = baseFloor;
+        p.state = "idle";
+        p.invulnTimer = 150;
+        p.invulnShieldTimer = Math.max(p.invulnShieldTimer || 0, 120);
+        if (audio.sfxResurrectComplete) audio.sfxResurrectComplete();
+        else audio.sfxMetamorphosis();
+        triggerImpact(2, 10, 5);
+        game.groundWaves.push({ x: p.x, z: p.z, radius: 22, maxRadius: 235, life: 24, maxLife: 24, isPlayerWave: true });
+        addHitSparks(p.x - game.camX, p.z - p.y - 48, "#fde047", 24);
+        addFloatText(t("resurrectCompleteToast"), p.x - game.camX, p.z - p.y - 84, "#4ade80");
+        for (const e of game.enemies) {
+          if (e.state !== "ko" && Math.abs(e.x - p.x) <= 235) {
+            const kDir = e.x >= p.x ? 1 : -1;
+            e.vx = kDir * 10;
+            e.stunTimer = Math.max(e.stunTimer || 0, 75);
+          }
+        }
+      }
+      return;
     }
 
     // Travel is ONLY possible by physically walking to a Station / Stop / Helipad and pressing [E]!
@@ -2596,7 +3474,7 @@
       return;
     }
 
-    if (justPressed["KeyU"] || justPressed["KeyC"]) useTakeawayBag();
+    if (justPressed["KeyU"]) useTakeawayBag();
 
     const nearNPC = findNearbyStoryNPC();
     const nearFox = findNearbyFoxtrailPost();
@@ -2604,9 +3482,69 @@
     const nearDoor = findNearbyDoor();
     const nearTransit = findNearbyTransitStop();
     const nearFountain = findNearbyFountain();
+    const nearLadder = findNearbyLadder();
+
+    // Open Rooftop Treasure Chest or Ground/Platform ? Mystery Box via [E]!
+    for (const ch of game.chests) {
+      if (!ch.opened && Math.abs(p.x - ch.x) <= 58 && Math.abs(p.z - ch.z) <= 42 && Math.abs(p.y - (ch.y || 0)) <= 24) {
+        if (justPressed["KeyE"] || justPressed["Enter"]) {
+          openTreasureChest(ch);
+          return;
+        }
+      }
+    }
+    for (const mb of game.mysteryBoxes) {
+      if (!mb.opened && Math.abs(p.x - mb.x) <= 56 && Math.abs(p.z - mb.z) <= 42 && Math.abs(p.y - (mb.y || 0)) <= 36) {
+        if (justPressed["KeyE"] || justPressed["Enter"]) {
+          triggerMysteryBox(mb);
+          return;
+        }
+      }
+    }
+
+    // Grab Ladder with [W / ↑] (climb up) or [S / ↓] at top of catwalk (climb down)!
+    if (!p.onLadder && nearLadder && p.stunTimer <= 0 && p.rootTimer <= 0) {
+      const wantUp = (keys["ArrowUp"] || keys["KeyW"]) && p.y < nearLadder.topY - 6 && !nearDoor && !nearTransit && !nearElev && !nearFox;
+      const wantDown = (keys["ArrowDown"] || keys["KeyS"]) && Math.abs(p.y - nearLadder.topY) <= 12;
+      if (wantUp || wantDown) {
+        p.onLadder = true;
+        p.activeLadder = nearLadder;
+        p.x = nearLadder.x;
+        p.z = nearLadder.z;
+        if (wantDown) p.y = nearLadder.topY - 4;
+        p.vx = 0;
+        p.vz = 0;
+        p.vy = 0;
+        p.state = "walk";
+        audio.sfxLadderStep();
+      }
+    }
 
     const interactPressed =
-      justPressed["KeyE"] || justPressed["Enter"] || justPressed["ArrowUp"] || justPressed["KeyW"];
+      !p.onLadder &&
+      (justPressed["KeyE"] || justPressed["Enter"] || ((justPressed["ArrowUp"] || justPressed["KeyW"]) && !nearLadder));
+
+    // 0b. 26-CANTON SWISS CONFEDERATION MISSION POST ([E])!
+    const currCantonCode = getZoneCantonCode ? getZoneCantonCode(zone) : null;
+    const currCantonPostX = currCantonCode && getCantonPostX ? getCantonPostX(zone) : null;
+    if (currCantonCode && currCantonPostX !== null && Math.abs(p.x - currCantonPostX) <= 78 && interactPressed) {
+      if (game.completedCantons.has(currCantonCode)) {
+        game.mode = "cantons";
+        if (btnCantons) btnCantons.classList.add("active");
+        audio.sfxCursor();
+        return;
+      }
+      const guardsNearPost = game.enemies.some(
+        (e) => e.state !== "ko" && !e.inWater && Math.abs(e.x - currCantonPostX) <= 250
+      );
+      if (guardsNearPost) {
+        audio.sfxError();
+        addBubble(t("cantonPostGuardWarn", { code: currCantonCode }), p, 85);
+        return;
+      }
+      completeCantonMission(currCantonCode);
+      return;
+    }
 
     // 1. Story NPC Interaction (Ambassador Keller at HB or Agent Céline at ZRH!)
     if (nearNPC && (justPressed["KeyE"] || justPressed["Enter"])) {
@@ -2644,7 +3582,8 @@
           p.chf += 65;
           addBubble("CLUE 2 (+CHF 65): TAKE SZU S10 FROM HB TO UETLIBERG!", p, 110);
         } else if (nearFox.id === 3) {
-          // Foxtrail Complete -> Advance to Chapter 2 (+CHF 250 Stipend)!
+          // Foxtrail Complete -> Liberates Canton ZH & Advances to Chapter 2 (+CHF 250 Stipend)!
+          completeCantonMission("ZH");
           advanceStoryChapter(2, 250, 1);
         }
       }
@@ -2696,7 +3635,7 @@
     if (p.stateTimer > 0) {
       p.stateTimer--;
       if (p.state === "punch" || p.state === "kick" || p.state === "jumpkick") checkPlayerAttackHits();
-      if (p.stateTimer <= 0 && (p.y <= 0 || p.isParagliding)) {
+      if (p.stateTimer <= 0 && (p.y <= (p.supportY || 0) || p.isParagliding)) {
         p.state = "idle";
         p.stoneHandsFx = false;
         p.dragonFeetFx = false;
@@ -2713,69 +3652,144 @@
       if (keys["ArrowDown"] || keys["KeyS"]) inputDz += 1;
     }
 
-    const canControl =
-      p.stunTimer <= 0 &&
-      p.state !== "hurt" &&
-      p.state !== "down" &&
-      (p.y > 0 || p.isParagliding || (p.state !== "punch" && p.state !== "kick"));
-
-    if (canControl) {
-      const isRunning = inputDx !== 0 && (keys["ShiftLeft"] || keys["ShiftRight"] || dashIntent === inputDx);
-      const auraSpeedMult =
-        (p.demonTimer > 0 || p.ultTimer > 0 ? 1.2 : 1) *
-        (p.passive === "endurance" || p.passive === "unholy" ? 1.18 : 1) *
-        (p.slowTimer > 0 ? 0.58 : 1);
-      let baseSpd = (4.5 + p.stats.agility * 0.14) * auraSpeedMult;
-      if (p.isParagliding) baseSpd *= 1.38;
-      else if (zone.isSkiZone) baseSpd *= p.onSkis ? 1.65 : 0.46;
-      else if (p.inWater) baseSpd *= 0.88;
-
-      const canSprint = isRunning && !p.onSkis && !zone.isSkiZone && !p.isParagliding;
-      const moveSpd = canSprint ? baseSpd * 1.52 : baseSpd;
-
-      if (p.isParagliding) {
-        p.vx += (inputDx * moveSpd - p.vx) * 0.18;
-        p.vz = inputDz * (baseSpd * 0.75);
+    // --- CLIMBING LADDER MOVEMENT (`W / ↑` & `S / ↓` + `Space` Jump-Off!) ---
+    if (p.onLadder && p.activeLadder) {
+      const lad = p.activeLadder;
+      p.x = lad.x;
+      p.z = lad.z;
+      p.vx = 0;
+      p.vz = 0;
+      p.vy = 0;
+      if (p.stunTimer > 0 || p.state === "hurt" || p.state === "down") {
+        p.onLadder = false;
+        p.activeLadder = null;
+      } else if (justPressed["Space"] || justPressed["KeyL"]) {
+        p.onLadder = false;
+        p.activeLadder = null;
+        p.vy = 11.5;
+        p.vx = inputDx * 5.2;
         if (inputDx !== 0) p.facing = inputDx;
-        if (justPressed["Space"] || justPressed["KeyL"]) {
-          p.y = Math.min(135, p.y + 24);
-          audio.sfxParaglideWind();
-        }
-      } else if (p.y === 0) {
-        if (p.onSkis) {
-          p.vx += (inputDx * moveSpd - p.vx) * 0.18;
-          p.vz = inputDz * (baseSpd * 0.68);
-          if (Math.abs(p.vx) > 3.5 && Math.random() < 0.35) {
-            addHitSparks(p.x - game.camX - p.facing * 18, p.z, "#ffffff", 2);
+        p.state = "jump";
+        audio.sfxJump();
+      } else {
+        if (inputDx !== 0) p.facing = inputDx;
+        const climbDelta = -inputDz * 3.9;
+        if (climbDelta !== 0) {
+          p.y += climbDelta;
+          p.state = "walk";
+          p.ladderStepTick = (p.ladderStepTick || 0) + Math.abs(climbDelta);
+          if (p.ladderStepTick >= 18) {
+            p.ladderStepTick = 0;
+            audio.sfxLadderStep();
           }
         } else {
-          p.vx = inputDx * moveSpd;
-          p.vz = inputDz * (baseSpd * 0.72);
+          p.state = "idle";
         }
-        if (inputDx !== 0) p.facing = inputDx;
-        if (inputDx !== 0 || inputDz !== 0) p.state = isRunning ? "run" : "walk";
-        else if (p.state === "walk" || p.state === "run") p.state = "idle";
-      } else if (inputDx !== 0) {
-        p.vx = inputDx * moveSpd * 0.92;
-        p.facing = inputDx;
+        if (p.y >= lad.topY) {
+          p.y = lad.topY;
+          p.supportY = lad.topY;
+          p.onLadder = false;
+          p.activeLadder = null;
+          p.state = "idle";
+        } else if (p.y <= (lad.bottomY || 0)) {
+          p.y = lad.bottomY || 0;
+          p.supportY = 0;
+          p.onLadder = false;
+          p.activeLadder = null;
+          p.state = "idle";
+        }
       }
+    } else {
+      const groundedOnSurface = Math.abs(p.y - (p.supportY || 0)) <= 2 && p.vy <= 0;
+      const canControl =
+        p.stunTimer <= 0 &&
+        p.state !== "hurt" &&
+        p.state !== "down" &&
+        p.state !== "plungeslam" &&
+        (!groundedOnSurface || p.isParagliding || (p.state !== "punch" && p.state !== "kick"));
 
-      if (!p.isParagliding && (justPressed["Space"] || justPressed["KeyL"]) && p.y === 0) {
-        const jumpBase = p.onSkis ? 16.0 : zone.isSkiZone ? 9.5 : p.inWater ? 11.5 : 13.5;
-        p.vy = jumpBase + p.stats.agility * 0.15;
-        p.y = 2;
-        p.state = "jump";
-        if (p.inWater) audio.sfxSplash();
-        else audio.sfxJump();
+      if (canControl) {
+        const isRunning = inputDx !== 0 && (keys["ShiftLeft"] || keys["ShiftRight"] || dashIntent === inputDx);
+        const auraSpeedMult =
+          (p.windWalkTimer > 0 ? 1.60 : 1) *
+          (p.demonTimer > 0 || p.ultTimer > 0 ? 1.2 : 1) *
+          (hasUnlockedPassive(p, "endurance") ? 1.24 : hasUnlockedPassive(p, "unholy") ? 1.22 : 1) *
+          (p.poisonTimer > 0 ? 0.36 : p.slowTimer > 0 ? 0.58 : 1);
+        let baseSpd = (4.5 + p.stats.agility * 0.14) * auraSpeedMult;
+        if (p.isParagliding) baseSpd *= 1.38;
+        else if (zone.isSkiZone) baseSpd *= p.onSkis ? 1.65 : 0.46;
+        else if (p.inWater) baseSpd *= 0.88;
+
+        const canSprint = isRunning && !p.onSkis && !zone.isSkiZone && !p.isParagliding;
+        const moveSpd = canSprint ? baseSpd * 1.52 : baseSpd;
+
+        if (p.isParagliding) {
+          p.vx += (inputDx * moveSpd - p.vx) * 0.18;
+          p.vz = inputDz * (baseSpd * 0.75);
+          if (inputDx !== 0) p.facing = inputDx;
+          if (justPressed["Space"] || justPressed["KeyL"]) {
+            p.y = Math.min(135, p.y + 24);
+            audio.sfxParaglideWind();
+          }
+        } else if (groundedOnSurface) {
+          if (p.onSkis) {
+            p.vx += (inputDx * moveSpd - p.vx) * 0.18;
+            p.vz = inputDz * (baseSpd * 0.68);
+            if (Math.abs(p.vx) > 3.5 && Math.random() < 0.35) {
+              addHitSparks(p.x - game.camX - p.facing * 18, p.z, "#ffffff", 2);
+            }
+          } else {
+            p.vx = inputDx * moveSpd;
+            p.vz = inputDz * (baseSpd * 0.72);
+          }
+          if (inputDx !== 0) p.facing = inputDx;
+          if (inputDx !== 0 || inputDz !== 0) p.state = isRunning ? "run" : "walk";
+          else if (p.state === "walk" || p.state === "run") p.state = "idle";
+        } else {
+          if (inputDx !== 0) {
+            p.vx = inputDx * moveSpd * 0.92;
+            p.facing = inputDx;
+          }
+          p.vz = inputDz * (baseSpd * 0.55);
+        }
+
+        if (!p.isParagliding && (justPressed["Space"] || justPressed["KeyL"]) && groundedOnSurface) {
+          // Hold Down + Space on an elevated platform/catwalk to drop down!
+          if ((p.supportY || 0) > 0 && inputDz > 0) {
+            p.dropThroughTimer = 15;
+            p.supportY = 0;
+            p.vy = -2.5;
+            p.state = "jump";
+            audio.sfxSwing();
+          } else {
+            const jumpBase = p.onSkis ? 16.0 : zone.isSkiZone ? 9.5 : p.inWater ? 11.5 : 13.8;
+            p.vy = jumpBase + p.stats.agility * 0.15;
+            p.y = (p.supportY || 0) + 2;
+            p.state = "jump";
+            if (p.inWater) audio.sfxSplash();
+            else audio.sfxJump();
+          }
+        }
+
+        if (justPressed["KeyJ"] || justPressed["KeyZ"]) performPlayerAttack("punch");
+        else if (justPressed["KeyK"] || justPressed["KeyX"]) performPlayerAttack("kick");
+      } else if (groundedOnSurface && !p.isParagliding) {
+        p.vx *= p.onSkis ? 0.92 : 0.78;
+        p.vz = 0;
+        // Responsive combo-cancel window during attack follow-through!
+        if (
+          p.stunTimer <= 0 &&
+          (p.state === "punch" || p.state === "kick") &&
+          p.stateTimer <= 6 &&
+          !p.weapon
+        ) {
+          if (justPressed["KeyJ"] || justPressed["KeyZ"]) performPlayerAttack("punch");
+          else if (justPressed["KeyK"] || justPressed["KeyX"]) performPlayerAttack("kick");
+        }
       }
-
-      if (justPressed["KeyJ"] || justPressed["KeyZ"]) performPlayerAttack("punch");
-      else if (justPressed["KeyK"] || justPressed["KeyX"]) performPlayerAttack("kick");
-    } else if (p.y === 0 && !p.isParagliding) {
-      p.vx *= p.onSkis ? 0.92 : 0.78;
-      p.vz = 0;
     }
 
+    const prevPlayerY = p.y;
     let nextX = p.x + p.vx;
     let nextZ = Math.max(Z_MIN, Math.min(Z_MAX, p.z + p.vz));
 
@@ -2839,17 +3853,85 @@
       }
     }
 
-    if (!p.isParagliding && (p.y > 0 || p.vy !== 0)) {
-      p.y += p.vy;
-      p.vy -= 0.82;
-      if (p.y <= 0) {
-        p.y = 0;
-        p.vy = 0;
-        p.acroSpin = false;
-        if (p.state === "jump" || p.state === "jumpkick") {
-          p.state = "idle";
-          p.stateTimer = 0;
+    if (!p.isParagliding && !p.onLadder) {
+      const targetFloorY = p.inWater ? 0 : getSupportingPlatformY(p.x, p.z, p.y, prevPlayerY, p.dropThroughTimer > 0);
+      p.supportY = targetFloorY;
+
+      if (p.y > targetFloorY || p.vy !== 0) {
+        const prevJumpY = p.y;
+        p.y += p.vy;
+        // Arcade Jump-Bonk from Underneath into a Floating ? Serendipity Mystery Box!
+        if (p.vy > 0) {
+          for (const mb of game.mysteryBoxes) {
+            if (!mb.opened && (mb.y || 0) >= 44) {
+              const headPrev = prevJumpY + 58;
+              const headNow = p.y + 58;
+              if (
+                Math.abs(p.x - mb.x) <= 32 &&
+                Math.abs(p.z - mb.z) <= 36 &&
+                headPrev <= mb.y + 12 &&
+                headNow >= mb.y - 10
+              ) {
+                p.vy = -1.8;
+                triggerMysteryBox(mb);
+                break;
+              }
+            }
+          }
         }
+        p.vy -= 0.82;
+        if (p.vy <= 0 && p.y <= targetFloorY) {
+          const wasSlamming = p.state === "plungeslam";
+          p.y = targetFloorY;
+          p.vy = 0;
+          p.acroSpin = false;
+          if (wasSlamming) {
+            // Meteor Plunge Ground-Slam AoE Shockwave!
+            audio.sfxGroundSlam();
+            triggerImpact(4, 12, 7.5);
+            game.groundWaves.push({
+              x: p.x,
+              z: p.z,
+              radius: 18,
+              maxRadius: 155,
+              life: 20,
+              maxLife: 20,
+              isPlayerWave: true
+            });
+            addHitSparks(p.x - game.camX, p.z - p.y, "#fde047", 16);
+            addFloatText("💥 METEOR SLAM!!", p.x - game.camX, p.z - p.y - 88, "#fde047");
+            const slamBase = 16 + p.level * 5 + Math.round((p.stats.kick + p.stats.strength) * 0.4);
+            for (const e of game.enemies) {
+              if (e.state === "ko") continue;
+              if (Math.hypot(e.x - p.x, e.z - p.z) <= 150 && Math.abs((e.y || 0) - p.y) <= 68) {
+                damageEnemy(e, computePlayerScaledDamage(slamBase, e), Math.sign(e.x - p.x || 1) * 14, true, 9.5);
+              }
+            }
+            for (let ci = game.crates.length - 1; ci >= 0; ci--) {
+              const cr = game.crates[ci];
+              if (Math.hypot(cr.x - p.x, cr.z - p.z) <= 145) {
+                if (damageBreakableCrate(cr, 30)) game.crates.splice(ci, 1);
+              }
+            }
+            for (const ch of game.chests) {
+              if (!ch.opened && Math.hypot(ch.x - p.x, ch.z - p.z) <= 115 && Math.abs((ch.y || 0) - p.y) <= 36) {
+                openTreasureChest(ch);
+              }
+            }
+            for (const mb of game.mysteryBoxes) {
+              if (!mb.opened && Math.hypot(mb.x - p.x, mb.z - p.z) <= 115 && Math.abs((mb.y || 0) - p.y) <= 78) {
+                triggerMysteryBox(mb);
+              }
+            }
+            p.state = "idle";
+            p.stateTimer = 0;
+          } else if (p.state === "jump" || p.state === "jumpkick") {
+            p.state = "idle";
+            p.stateTimer = 0;
+          }
+        }
+      } else {
+        p.y = targetFloorY;
       }
     }
 
@@ -2917,14 +3999,30 @@
           damageEnemy(e, computePlayerScaledDamage(tw.damage, e), Math.sign(tw.vx) * 13.5, true);
         }
       }
+      for (const mb of game.mysteryBoxes) {
+        if (!mb.opened && Math.abs(tw.x - mb.x) < 40 && Math.abs(tw.z - mb.z) < 38) {
+          triggerMysteryBox(mb);
+        }
+      }
       if (tw.x < game.camX - 100 || tw.x > game.camX + VIEW_W + 100) game.thrownWeapons.splice(i, 1);
     }
 
-    // Update Lv.6 Demon Metamorphosis Ranged Chaos Fireballs (混沌火球)!
+    // Update Skill Projectiles (Storm Bolt, Searing Arrows, Glaives, Shockwaves, Carrion Swarm & Chaos Fireballs)!
     for (let i = game.chaosOrbs.length - 1; i >= 0; i--) {
       const orb = game.chaosOrbs[i];
       orb.x += orb.vx;
       orb.life--;
+      if (orb.pierce) {
+        for (const e of game.enemies) {
+          if (e.state === "ko" || (orb.hitSet && orb.hitSet.has(e.id))) continue;
+          if (Math.abs(orb.x - e.x) < 46 && Math.abs(orb.z - e.z) < 48) {
+            if (orb.hitSet) orb.hitSet.add(e.id);
+            damageEnemy(e, computePlayerScaledDamage(orb.damage, e), Math.sign(orb.vx) * 9, orb.visualKind === "shockwave");
+          }
+        }
+        if (orb.life <= 0 || orb.x < 30 || orb.x > zone.width - 30) game.chaosOrbs.splice(i, 1);
+        continue;
+      }
       let exploded = orb.life <= 0 || orb.x < 40 || orb.x > zone.width - 40;
       if (!exploded) {
         for (const e of game.enemies) {
@@ -2936,11 +4034,11 @@
         }
       }
       if (exploded) {
-        addHitSparks(orb.x - game.camX, orb.z - orb.y, "#4ade80", 12);
-        addHitSparks(orb.x - game.camX, orb.z - orb.y, "#a855f7", 10);
+        addHitSparks(orb.x - game.camX, orb.z - orb.y, orb.color || "#4ade80", 12);
         for (const e of game.enemies) {
           if (e.state === "ko") continue;
-          if (Math.hypot(orb.x - e.x, orb.z - e.z) <= 92) {
+          if (Math.hypot(orb.x - e.x, orb.z - e.z) <= 88) {
+            if (orb.stunTicks) e.stunTimer = Math.max(e.stunTimer || 0, orb.stunTicks);
             if (orb.poisonRoot) e.rootTimer = Math.max(e.rootTimer || 0, 150);
             damageEnemy(e, computePlayerScaledDamage(orb.damage, e), Math.sign(orb.vx) * 14, true);
           }
@@ -2949,7 +4047,27 @@
       }
     }
 
-    // Update Summoned Companions (Water Elemental, Spirit Wolves, Serpent Wards, Treants, Beetles, Phoenix, Infernal)!
+    // Update Persistent Ground / Sky Spell Zones (Blizzard, Flame Strike & Impale)!
+    for (let zi = game.spellZones.length - 1; zi >= 0; zi--) {
+      const sz = game.spellZones[zi];
+      sz.timer--;
+      if (sz.damage > 0) {
+        sz.tickCd--;
+        if (sz.tickCd <= 0) {
+          sz.tickCd = 38;
+          for (const e of game.enemies) {
+            if (e.state === "ko") continue;
+            if (Math.hypot(e.x - sz.x, (e.z - sz.z) * 1.35) <= sz.radius) {
+              if (sz.kind === "blizzard") e.stunTimer = Math.max(e.stunTimer || 0, 22);
+              damageEnemy(e, computePlayerScaledDamage(sz.damage, e), 0, false);
+            }
+          }
+        }
+      }
+      if (sz.timer <= 0) game.spellZones.splice(zi, 1);
+    }
+
+    // Update Summoned Companions & ?-Box Friendly Animal Allies!
     for (let i = game.summons.length - 1; i >= 0; i--) {
       const sm = game.summons[i];
       sm.timer--;
@@ -2958,9 +4076,18 @@
         continue;
       }
       if (sm.atkCd > 0) sm.atkCd--;
+      if (sm.atkAnim > 0) sm.atkAnim--;
+      if (sm.isAnimalAlly && (sm.y > 0 || (sm.vy || 0) !== 0)) {
+        sm.y += sm.vy || 0;
+        sm.vy = (sm.vy || 0) - 0.8;
+        if (sm.y <= 0) {
+          sm.y = 0;
+          sm.vy = 0;
+        }
+      }
 
       let nearest = null;
-      let bestD = 540;
+      let bestD = 580;
       for (const e of game.enemies) {
         if (e.state === "ko") continue;
         const d = Math.hypot(e.x - sm.x, e.z - sm.z);
@@ -2973,14 +4100,20 @@
       if (nearest) {
         sm.facing = nearest.x >= sm.x ? 1 : -1;
         const isTurret = sm.kind === "serpent_ward";
-        const isRangedSummon = isTurret || sm.kind === "water_elemental" || sm.kind === "phoenix";
+        const isRangedSummon = isTurret || sm.kind === "water_elemental" || sm.kind === "phoenix" || sm.kind === "owl_companion";
+        const moveSpd = sm.isAnimalAlly ? (sm.beastKind === "bear" ? 3.8 : 5.4) : sm.kind === "wolf" || sm.kind === "blade_clone" ? 4.9 : 3.8;
         if (!isTurret && bestD > (isRangedSummon ? 190 : 48)) {
-          sm.x += Math.sign(nearest.x - sm.x) * (sm.kind === "wolf" ? 4.8 : 3.6);
-          sm.z += Math.sign(nearest.z - sm.z) * 2.2;
+          sm.x += Math.sign(nearest.x - sm.x) * moveSpd;
+          sm.z += Math.sign(nearest.z - sm.z) * 2.5;
         }
-        if (sm.atkCd <= 0 && bestD <= (isRangedSummon ? 360 : 75)) {
-          sm.atkCd = sm.kind === "phoenix" ? 26 : 38;
-          const smDmg = 14 + p.level * 4;
+        if (sm.atkCd <= 0 && bestD <= (isRangedSummon ? 360 : 78)) {
+          sm.atkCd = sm.kind === "phoenix" ? 26 : sm.kind === "blade_clone" ? 28 : sm.isAnimalAlly ? 30 : 38;
+          sm.atkAnim = 15;
+          if (sm.isAnimalAlly && sm.beastKind !== "bear" && sm.y === 0) {
+            sm.vy = 4.2;
+          }
+          const isHeavyBearAlly = sm.isAnimalAlly && sm.beastKind === "bear";
+          const smDmg = isHeavyBearAlly ? 22 + p.level * 5 : sm.isAnimalAlly ? 17 + p.level * 4 : sm.kind === "blade_clone" ? 12 + p.level * 3 : 14 + p.level * 4;
           if (isRangedSummon) {
             game.spellBeams.push({
               x1: sm.x,
@@ -2990,12 +4123,18 @@
               color: sm.kind === "phoenix" ? "#f97316" : sm.kind === "serpent_ward" ? "#eab308" : "#38bdf8",
               timer: 12
             });
+          } else if (sm.isAnimalAlly || sm.kind === "blade_clone") {
+            addHitSparks(nearest.x - game.camX, nearest.z - (nearest.y || 0) - 36, sm.kind === "blade_clone" ? "#38bdf8" : "#4ade80", 7);
           }
-          damageEnemy(nearest, computePlayerScaledDamage(smDmg, nearest), sm.facing * 6, false);
+          damageEnemy(nearest, computePlayerScaledDamage(smDmg, nearest), sm.facing * (isHeavyBearAlly ? 11 : 7), isHeavyBearAlly);
         }
       } else if (sm.kind !== "serpent_ward") {
         const followX = p.x - p.facing * 55;
-        if (Math.abs(followX - sm.x) > 36) sm.x += Math.sign(followX - sm.x) * 3.4;
+        if (Math.abs(followX - sm.x) > 36) {
+          sm.facing = followX >= sm.x ? 1 : -1;
+          sm.x += Math.sign(followX - sm.x) * 3.8;
+        }
+        if (Math.abs(p.z - sm.z) > 22) sm.z += Math.sign(p.z - sm.z) * 2.0;
       }
     }
 
@@ -3023,6 +4162,77 @@
 
     for (let i = game.spellBeams.length - 1; i >= 0; i--) {
       if (--game.spellBeams[i].timer <= 0) game.spellBeams.splice(i, 1);
+    }
+
+    // TickCrate hit shakes, Mystery Box bonk bounce, Expanding Ground Shockwaves, & Periodic Jump-Over Street Hazards!
+    for (const cr of game.crates) {
+      if (cr.hitShake > 0) cr.hitShake--;
+    }
+    for (const mb of game.mysteryBoxes) {
+      if ((mb.bonkOffset || 0) > 0) mb.bonkOffset = Math.max(0, mb.bonkOffset - 2);
+    }
+
+    for (let wi = game.groundWaves.length - 1; wi >= 0; wi--) {
+      const gw = game.groundWaves[wi];
+      gw.life--;
+      gw.radius += (gw.maxRadius - 18) / gw.maxLife;
+      if (!gw.isPlayerWave && !gw.hitPlayer) {
+        const d = Math.hypot(p.x - gw.x, (p.z - gw.z) * 1.45);
+        // Jump (p.y >= 18) or stand on a platform to clear the Bear Shockwave unscathed!
+        if (Math.abs(d - gw.radius) <= 22 && p.y < 18) {
+          gw.hitPlayer = true;
+          damagePlayer(gw.damage || 14, Math.sign(p.x - gw.x || 1), gw.owner || null);
+        }
+      }
+      if (gw.life <= 0) game.groundWaves.splice(wi, 1);
+    }
+
+    if (
+      game.hazardKind &&
+      !zone.isParaglideZone &&
+      !zone.isPrimeTower &&
+      game.enemies.some((e) => e.state !== "ko")
+    ) {
+      if (game.hazardSpawnCd > 0) {
+        game.hazardSpawnCd--;
+      } else if (game.hazards.length < 1) {
+        game.hazardSpawnCd = 420 + Math.floor(Math.random() * 180);
+        const fromRight = Math.random() < 0.55;
+        const maxHZ = zone.hasSwimmableLake ? Math.min(572, (zone.waterZStart || 590) - 18) : Z_MAX - 24;
+        const hzZ = Math.max(Z_MIN + 24, Math.min(maxHZ, p.z + (Math.random() * 44 - 22)));
+        game.hazards.push({
+          id: uidCounter++,
+          kind: game.hazardKind,
+          x: fromRight ? Math.min(zone.width - 30, game.camX + VIEW_W + 60) : Math.max(30, game.camX - 60),
+          z: hzZ,
+          vx: fromRight ? -6.4 : 6.4,
+          angle: 0,
+          jumpedBonus: false
+        });
+      }
+    }
+
+    for (let hi = game.hazards.length - 1; hi >= 0; hi--) {
+      const hz = game.hazards[hi];
+      hz.x += hz.vx;
+      hz.angle += hz.vx * 0.05;
+      const dx = Math.abs(p.x - hz.x);
+      const dz = Math.abs(p.z - hz.z);
+      if (dx < 28 && dz < 30) {
+        if (p.y >= 24) {
+          if (!hz.jumpedBonus) {
+            hz.jumpedBonus = true;
+            gainCombatXP(10);
+            addFloatText("★ JUMP DODGE! +10 XP", p.x - game.camX, p.z - p.y - 84, "#4ade80");
+          }
+        } else if (!hz.hitPlayer) {
+          hz.hitPlayer = true;
+          damagePlayer(10 + Math.floor(p.level * 1.5), Math.sign(hz.vx), null);
+        }
+      }
+      if (hz.x < game.camX - 180 || hz.x > game.camX + VIEW_W + 180 || hz.x < 20 || hz.x > zone.width - 20) {
+        game.hazards.splice(hi, 1);
+      }
     }
 
     // Helper: Enemy Casts Mythic Hero Skill using Enemy MP!
@@ -3123,27 +4333,39 @@
       return true;
     };
 
-    // Enemy AI
+    // Enemy AI (Faster Movement, Shorter Cooldowns, & 3 Simultaneous Attackers at Night!)
+    const nightSpdMult = getEnemyNightSpeedMult();
+    const maxSimultaneousAttackers = game.timePhase === "night" ? 3 : 2;
     let attackersCount = 0;
     for (let i = game.enemies.length - 1; i >= 0; i--) {
       const e = game.enemies[i];
+      const effSpeed = e.speed * nightSpdMult;
 
       if (e.windWalkTimer > 0) e.windWalkTimer--;
       if (e.enemyAvatarTimer > 0) e.enemyAvatarTimer--;
-      if (e.skillCd > 0) e.skillCd--;
+      if (e.skillCd > 0) e.skillCd -= game.isNight ? 1.35 : 1;
       e.mpRegenTick = (e.mpRegenTick || 0) + 1;
       if (e.mpRegenTick >= 85) {
         e.mpRegenTick = 0;
         e.mp = Math.min(e.maxMp || 40, (e.mp || 0) + 2);
       }
 
-      if (!e.isParagliding && (e.y > 0 || e.vy !== 0)) {
-        e.y += e.vy;
-        e.vy -= 0.78;
-        if (e.y <= 0) {
-          e.y = 0;
-          e.vy = 0;
+      const prevEY = e.y;
+      if (!e.isParagliding && !e.isAerial) {
+        const eFloorY = e.inWater ? 0 : getSupportingPlatformY(e.x, e.z, e.y, prevEY, false);
+        e.supportY = eFloorY;
+        if (e.y > eFloorY || e.vy !== 0) {
+          e.y += e.vy;
+          e.vy -= 0.78;
+          if (e.vy <= 0 && e.y <= eFloorY) {
+            e.y = eFloorY;
+            e.vy = 0;
+          }
+        } else {
+          e.y = eFloorY;
         }
+      } else if (e.isAerial && e.state === "ko") {
+        e.y = Math.max(0, e.y - 3.2);
       }
 
       if (e.state === "ko") {
@@ -3154,16 +4376,17 @@
         e.blinkHide = e.stateTimer < 24 && Math.floor(e.stateTimer / 3) % 2 === 0;
 
         if (e.stateTimer <= 0) {
+          const nightRewardMult = game.isNight ? 1.35 : 1.0;
           if (e.isParagliding) {
-            const paraCash = Math.round(45 * (1 + ((e.level || 1) - 1) * 0.65));
+            const paraCash = Math.round(45 * (1 + ((e.level || 1) - 1) * 0.65) * nightRewardMult);
             p.chf += paraCash;
             audio.sfxCoin();
             addFloatText(`+CHF ${paraCash}`, e.x - game.camX, e.z - 95, "#4ade80");
           } else {
-            dropCoins(e.x, e.z, e.coins[0], e.coins[1], e.inWater);
+            dropCoins(e.x, e.z, Math.round(e.coins[0] * nightRewardMult), Math.round(e.coins[1] * nightRewardMult), e.inWater);
           }
 
-          gainCombatXP(e.xp || 22);
+          gainCombatXP(Math.round((e.xp || 22) * nightRewardMult));
 
           const bountyMult = 1 + Math.max(0, p.level - 3) * 0.15;
           if (e.isAirportCriminal && zone.airportCode && ["ZRH", "BSL", "GVA"].includes(zone.airportCode)) {
@@ -3285,7 +4508,8 @@
         }
         if (e.stateTimer <= 0) {
           e.state = "idle";
-          e.aiCooldown = 28 + Math.floor(Math.random() * 26);
+          const baseCd = 28 + Math.floor(Math.random() * 26);
+          e.aiCooldown = game.isNight ? Math.max(12, Math.round(baseCd * 0.62)) : baseCd;
         }
         continue;
       }
@@ -3297,17 +4521,126 @@
       }
 
       e.facing = p.x >= e.x ? 1 : -1;
-      if (e.aiCooldown > 0) e.aiCooldown--;
+      if (e.aiCooldown > 0) e.aiCooldown -= game.isNight ? 1.35 : 1;
 
       // Enemy Bladestorm Cyclone Active!
       if (e.enemyBladestormTimer > 0) {
         e.enemyBladestormTimer--;
-        e.x += Math.sign(p.x - e.x) * (e.speed * 1.15);
-        e.z += Math.sign(p.z - e.z) * (e.speed * 0.7);
+        e.x += Math.sign(p.x - e.x) * (effSpeed * 1.15);
+        e.z += Math.sign(p.z - e.z) * (effSpeed * 0.7);
         if (e.enemyBladestormTimer % 24 === 0 && Math.abs(p.x - e.x) <= 92 && Math.abs(p.z - e.z) <= 52) {
           damagePlayer(Math.round(e.damage * 0.95), e.facing, e);
         }
         continue;
+      }
+
+      // --- SPECIALIZED BEAST & CREATURE AI (Swooping Bats, Pouncing Dogs/Wolves/Robo-Dogs, Charging Boars, Shockwave Bears)! ---
+      if (e.isBeast && !e.inWater) {
+        // 1. SWOOPING BAT (Hovers above normal punch height, screeches, then dive-bombs diagonally!)
+        if (e.beastKind === "bat") {
+          const targetHover = (e.hoverY || 74) + Math.sin(performance.now() * 0.006 + e.id) * 9;
+          if ((e.beastWindup || 0) > 0) {
+            e.beastWindup--;
+            e.y += (targetHover + 14 - e.y) * 0.15;
+            if (e.beastWindup === 0) {
+              e.beastChargeTimer = 26;
+              e.vx = e.facing * 8.2 * nightSpdMult;
+            }
+            continue;
+          }
+          if ((e.beastChargeTimer || 0) > 0) {
+            e.beastChargeTimer--;
+            e.x = Math.max(80, Math.min(zone.width - 80, e.x + e.vx));
+            e.y += (Math.max(18, p.y + 18) - e.y) * 0.22;
+            if (Math.abs(p.x - e.x) <= 44 && Math.abs(p.z - e.z) <= 38 && Math.abs(p.y - e.y) <= 42) {
+              damagePlayer(e.damage, e.facing, e);
+              e.beastChargeTimer = 0;
+              e.aiCooldown = game.isNight ? 36 : 55;
+            }
+            continue;
+          }
+          e.y += (targetHover - e.y) * 0.1;
+          const bDx = p.x - e.facing * 120 - e.x;
+          const bDz = p.z - e.z;
+          e.x += Math.sign(bDx) * Math.min(Math.abs(bDx), effSpeed);
+          e.z = Math.max(Z_MIN, Math.min(Z_MAX, e.z + Math.sign(bDz) * Math.min(Math.abs(bDz), effSpeed * 0.8)));
+          if (e.aiCooldown <= 0 && Math.abs(p.x - e.x) <= 210 && Math.abs(p.z - e.z) <= 48) {
+            e.beastWindup = game.isNight ? 15 : 20;
+            e.aiCooldown = game.isNight ? 68 : 95;
+            audio.sfxBeastWarn("bat");
+            addFloatText("🦇 DIVE!! [JUMP + J]", e.x - game.camX, e.z - e.y - 42, "#fca5a5");
+          }
+          continue;
+        }
+
+        // 2. BERNESE BEAR (Rears up on hind legs, then unleashes a Jump-Over Ground Shockwave Ring!)
+        if (e.beastKind === "bear") {
+          if ((e.bearSlamWindup || 0) > 0) {
+            e.bearSlamWindup--;
+            e.vx = 0;
+            if (e.bearSlamWindup === 0) {
+              audio.sfxGroundSlam();
+              triggerImpact(3, 10, 6);
+              game.groundWaves.push({
+                x: e.x + e.facing * 22,
+                z: e.z,
+                radius: 20,
+                maxRadius: 195,
+                life: 26,
+                maxLife: 26,
+                damage: Math.round(e.damage * 1.15),
+                owner: e,
+                isPlayerWave: false
+              });
+              e.aiCooldown = game.isNight ? 68 : 95;
+            }
+            continue;
+          }
+          if (e.aiCooldown <= 0 && Math.abs(p.x - e.x) <= 175 && Math.abs(p.z - e.z) <= 58) {
+            e.bearSlamWindup = game.isNight ? 26 : 34;
+            audio.sfxBeastWarn("bear");
+            addFloatText("🐻 BEAR SLAM! [SPACE JUMP!]", e.x - game.camX, e.z - e.y - 98, "#fde047");
+            continue;
+          }
+        }
+
+        // 3. GUARD DOGS, TIMBER WOLVES, ETH ROBO-HOUNDS & WILD BOARS (Telegraphed Pounce / Charge!)
+        if (["dog", "wolf", "robodog", "boar"].includes(e.beastKind)) {
+          if ((e.beastWindup || 0) > 0) {
+            e.beastWindup--;
+            e.vx = 0;
+            if (e.beastWindup === 0) {
+              e.beastChargeTimer = e.beastKind === "boar" ? 26 : 20;
+              e.vx = e.facing * (e.beastKind === "boar" ? 8.6 : 9.4) * nightSpdMult;
+              if (e.beastKind !== "boar") {
+                e.vy = 4.6;
+                e.y = (e.supportY || 0) + 2;
+              }
+            }
+            continue;
+          }
+          if ((e.beastChargeTimer || 0) > 0) {
+            e.beastChargeTimer--;
+            e.x = Math.max(85, Math.min(zone.width - 85, e.x + e.vx));
+            if (e.beastKind === "boar" && e.beastChargeTimer % 4 === 0) {
+              addHitSparks(e.x - game.camX - e.facing * 18, e.z, "#d6d3d1", 2);
+            }
+            if (Math.abs(p.x - e.x) <= 44 && Math.abs(p.z - e.z) <= 34 && Math.abs(p.y - e.y) <= 28) {
+              damagePlayer(e.damage, e.facing, e);
+              e.beastChargeTimer = 0;
+              e.aiCooldown = game.isNight ? 36 : 55;
+            }
+            continue;
+          }
+          if (e.aiCooldown <= 0 && Math.abs(p.x - e.x) >= 85 && Math.abs(p.x - e.x) <= 235 && Math.abs(p.z - e.z) <= 38) {
+            e.beastWindup = game.isNight ? 14 : 20;
+            e.aiCooldown = game.isNight ? 62 : 85;
+            audio.sfxBeastWarn(e.beastKind);
+            const tag = e.beastKind === "boar" ? "🐗 CHARGE!" : e.beastKind === "robodog" ? "🤖 ZAP-LEAP!" : "🐕 POUNCE!";
+            addFloatText(tag, e.x - game.camX, e.z - e.y - 58, "#fca5a5");
+            continue;
+          }
+        }
       }
 
       // Cast Enemy Mythic Hero Skill when off cooldown!
@@ -3315,7 +4648,7 @@
         continue;
       }
 
-      if (attackersCount < 2 || e.type === "boss" || e.onSkis || e.isParagliding || e.isAirportCriminal) {
+      if (attackersCount < maxSimultaneousAttackers || e.type === "boss" || e.onSkis || e.isParagliding || e.isAirportCriminal) {
         attackersCount++;
         if (e.isParagliding) e.y += (p.y - e.y) * 0.08;
         const targetX = p.x - e.facing * 52;
@@ -3326,13 +4659,13 @@
           e.state = "idle";
           if (e.aiCooldown <= 0) {
             e.state = Math.random() < 0.35 ? "kick" : "punch";
-            e.stateTimer = e.onSkis || e.isParagliding ? 12 : 15;
+            e.stateTimer = e.onSkis || e.isParagliding ? 12 : game.isNight ? 12 : 15;
           }
         } else {
           e.state = "walk";
-          e.x += Math.sign(dx) * Math.min(Math.abs(dx), e.speed);
+          e.x += Math.sign(dx) * Math.min(Math.abs(dx), effSpeed);
           if (e.isParagliding) e.x = Math.max(820, e.x);
-          let nextEZ = e.z + Math.sign(dz) * Math.min(Math.abs(dz), e.speed * 0.72);
+          let nextEZ = e.z + Math.sign(dz) * Math.min(Math.abs(dz), effSpeed * 0.72);
           if (zone.hasSwimmableLake) {
             const wl = zone.waterZStart || 590;
             nextEZ = e.inWater ? Math.max(wl + 8, Math.min(Z_MAX, nextEZ)) : Math.max(Z_MIN, Math.min(wl - 8, nextEZ));
@@ -3343,7 +4676,7 @@
         }
       } else {
         if (Math.abs(p.x - e.x) < 155) {
-          e.x -= e.facing * e.speed * 0.6;
+          e.x -= e.facing * effSpeed * 0.6;
           e.state = "walk";
         } else {
           e.state = "idle";
@@ -3444,11 +4777,15 @@
       const skKey = sk.kind || sk.id;
       const unlocked = p.level >= sk.unlockLv;
       const cd = p.skillCds[skKey] || 0;
-      const enoughMp = p.mp >= sk.mpCost;
+      const reqMp = computeSkillMpCost ? computeSkillMpCost(sk, p.level) : sk.mpCost;
+      const enoughMp = p.mp >= reqMp;
       const isUltSlotActive = idx === 3 && ultOn;
 
+      const isPassive = Boolean(sk.isPassive);
       const bg = !unlocked
         ? "#0f172a"
+        : isPassive
+        ? "#064e3b"
         : isUltSlotActive
         ? "#581c87"
         : cd > 0 || !enoughMp
@@ -3456,6 +4793,8 @@
         : "#172554";
       const border = !unlocked
         ? "#334155"
+        : isPassive
+        ? "#4ade80"
         : isUltSlotActive
         ? "#4ade80"
         : cd > 0
@@ -3464,19 +4803,19 @@
         ? sk.color
         : "#0284c7";
 
-      drawRoundedBox(ctx, sx, 9, 108, 46, 8, bg, border, isUltSlotActive ? 2.5 : 2);
+      drawRoundedBox(ctx, sx, 9, 108, 46, 8, bg, border, isUltSlotActive || (isPassive && unlocked) ? 2.5 : 2);
       const rawName = locText(sk.name);
       const cleanName = rawName.replace(/\(.*\)/, "").trim();
       const shortTitle = `${idx + 1}:${cleanName.length > 9 ? cleanName.slice(0, 8) + "…" : cleanName}`;
       drawCrispText(ctx, shortTitle, sx + 54, 27, {
         size: 12.5,
         align: "center",
-        color: !unlocked ? "#64748b" : isUltSlotActive ? "#4ade80" : "#ffffff",
+        color: !unlocked ? "#64748b" : isPassive ? "#86efac" : isUltSlotActive ? "#4ade80" : "#ffffff",
         outline: null
       });
 
-      let subLabel = `${sk.mpCost} MP`;
-      let subCol = enoughMp ? "#7dd3fc" : "#f87171";
+      let subLabel = isPassive ? t("hudPassiveAuto") : `${reqMp} MP`;
+      let subCol = isPassive ? "#4ade80" : enoughMp ? "#7dd3fc" : "#f87171";
       if (!unlocked) {
         subLabel = `🔒 Lv.${sk.unlockLv}`;
         subCol = "#64748b";
@@ -3485,7 +4824,11 @@
         subLabel = `★ ${Math.ceil(rem / 60)}s`;
         subCol = "#fde047";
       } else if (cd > 0) {
-        subLabel = `${t("hudCooldown")} ${(cd / 60).toFixed(1)}s`;
+        const secRem = Math.ceil(cd / 60);
+        subLabel =
+          cd >= 3600
+            ? `${t("hudCooldown")} ${Math.floor(secRem / 60)}:${String(secRem % 60).padStart(2, "0")}`
+            : `${t("hudCooldown")} ${(cd / 60).toFixed(1)}s`;
         subCol = "#cbd5e1";
       }
       drawCrispText(ctx, subLabel, sx + 54, 46, {
@@ -3497,8 +4840,11 @@
       });
     });
 
-    // 5. Location + Country Flag + Street Minimap
-    if (window.ZCR.drawCountryFlag && window.ZCR.getZoneCountryCode) {
+    // 5. Location + Country / Canton Flag + Street Minimap + 26-Canton Counter
+    const hudCanton = getZoneCantonCode ? getZoneCantonCode(zone) : null;
+    if (hudCanton && drawCantonFlag) {
+      drawCantonFlag(ctx, hudCanton, VIEW_W - 44, 7, 22);
+    } else if (window.ZCR.drawCountryFlag && window.ZCR.getZoneCountryCode) {
       window.ZCR.drawCountryFlag(ctx, window.ZCR.getZoneCountryCode(zone), VIEW_W - 44, 7, 21);
     }
     drawCrispText(ctx, `${zone.shortName}`, VIEW_W - 52, 24, { size: 15, align: "right", color: "#fde047" });
@@ -3524,7 +4870,8 @@
         canadaDone: game.story.canadaDone,
         seoulDone: game.story.seoulDone,
         singaporeDone: game.story.singaporeDone,
-        apacCleared: game.story.apacCleared
+        apacCleared: game.story.apacCleared,
+        cantonsDone: game.completedCantons.size
       });
       drawRect(ctx, 0, 66, VIEW_W, 28, "rgba(15, 23, 42, 0.86)");
       drawCrispText(ctx, `🎯 ${hintStr}`, VIEW_W / 2, 85, {
@@ -3534,6 +4881,83 @@
         outline: null
       });
     }
+
+    // LIVE 26-CANTON PROGRESS PILL (TOP-LEFT UNDER MISSION BAR — CLICK OR PRESS [C]!)
+    drawRoundedBox(
+      ctx,
+      12,
+      98,
+      234,
+      30,
+      8,
+      game.completedCantons.size >= 26 ? "rgba(6, 78, 59, 0.92)" : "rgba(15, 23, 42, 0.9)",
+      game.completedCantons.size >= 26 ? "#4ade80" : "#facc15",
+      1.8
+    );
+    if (hudCanton && drawCantonFlag) {
+      drawCantonFlag(ctx, hudCanton, 20, 103, 20);
+    } else {
+      drawSwissFlag(ctx, 20, 103, 20);
+    }
+    drawCrispText(
+      ctx,
+      `CANTONS: ${game.completedCantons.size}/26 [C]`,
+      138,
+      118,
+      {
+        size: 13,
+        align: "center",
+        family: FONT_MONO,
+        color: game.completedCantons.size >= 26 ? "#4ade80" : "#fde047",
+        outline: null
+      }
+    );
+
+    // LIVE TIME-OF-DAY (DAY / EVENING / NIGHT) & CITY WEATHER BADGE!
+    const tdInfo = getTimeOfDayInfo ? getTimeOfDayInfo(game.worldMinutes) : { clockStr: "10:30", phase: "day" };
+    const phaseIcon =
+      tdInfo.phase === "night"
+        ? "🌙"
+        : tdInfo.phase === "dusk"
+        ? "🌆"
+        : tdInfo.phase === "dawn"
+        ? "🌅"
+        : "☀️";
+    const phaseLabel =
+      tdInfo.phase === "night"
+        ? t("timeNight")
+        : tdInfo.phase === "dusk"
+        ? t("timeDusk")
+        : tdInfo.phase === "dawn"
+        ? t("timeDawn")
+        : t("timeDay");
+    const wKind = game.weather || "sunny";
+    const wIcon = wKind === "rainy" ? "🌧️" : wKind === "snowy" ? "❄️" : wKind === "indoor" ? "🏛️" : "☀️";
+    const wLabel =
+      wKind === "rainy"
+        ? t("weatherRainy")
+        : wKind === "snowy"
+        ? t("weatherSnowy")
+        : wKind === "indoor"
+        ? t("weatherIndoor")
+        : t("weatherSunny");
+
+    const envBg = tdInfo.phase === "night" ? "rgba(30, 27, 75, 0.92)" : tdInfo.phase === "dusk" ? "rgba(67, 20, 7, 0.9)" : "rgba(15, 23, 42, 0.88)";
+    const envBorder = tdInfo.phase === "night" ? "#f87171" : tdInfo.phase === "dusk" ? "#fb923c" : "#38bdf8";
+    drawRoundedBox(ctx, VIEW_W - 298, 98, 286, 30, 8, envBg, envBorder, 1.8);
+    drawCrispText(
+      ctx,
+      `${phaseIcon} ${tdInfo.clockStr} ${phaseLabel}  •  ${wIcon} ${wLabel}`,
+      VIEW_W - 155,
+      118,
+      {
+        size: 12.5,
+        align: "center",
+        family: FONT_MONO,
+        color: tdInfo.phase === "night" ? "#fca5a5" : "#fef08a",
+        outline: null
+      }
+    );
 
     const boss = game.enemies.find((e) => e.type === "boss" && e.hp > 0);
     if (boss) {
@@ -3611,11 +5035,61 @@
     const nearDoor = findNearbyDoor();
     const nearTransit = findNearbyTransitStop();
     const nearFountain = findNearbyFountain();
+    const nearLadder = findNearbyLadder();
     const storyNPC = getZoneStoryNPC(game.zoneIndex, game.story, game.bossDefeated);
+
+    ctx.save();
+    if (game.shakeTimer > 0) {
+      const mag = (game.shakeMag || 4) * (game.shakeTimer / 10);
+      ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 1.6);
+    }
 
     drawZoneWorld(ctx, zone, ZONES, game.camX, time, game.tram, nearDoor, nearTransit, nearFountain, game.player);
 
+    // Expanding Ground Shockwaves (on street pavement beneath fighters)
+    for (const gw of game.groundWaves) {
+      drawGroundShockwave(ctx, gw, game.camX);
+    }
+
     const renderables = [];
+
+    // 2.5D Jumpable Platforms, Climbable Ladders, Rooftop Chests, Breakable Crates & Street Hazards!
+    for (const plat of game.platforms) {
+      renderables.push({
+        z: plat.z - 1,
+        draw: () => drawPlatformObject(ctx, plat, game.camX)
+      });
+    }
+    for (const lad of game.ladders) {
+      renderables.push({
+        z: lad.z + 0.5,
+        draw: () => drawLadderObject(ctx, lad, game.camX, Boolean(nearLadder && nearLadder.id === lad.id && !game.player.onLadder), time)
+      });
+    }
+    for (const ch of game.chests) {
+      renderables.push({
+        z: ch.z + 0.6,
+        draw: () => drawTreasureChest(ctx, ch, game.camX, time)
+      });
+    }
+    for (const mb of game.mysteryBoxes) {
+      renderables.push({
+        z: mb.z + 0.7,
+        draw: () => drawMysteryBox(ctx, mb, game.camX, time)
+      });
+    }
+    for (const cr of game.crates) {
+      renderables.push({
+        z: cr.z,
+        draw: () => drawBreakableCrate(ctx, cr, game.camX)
+      });
+    }
+    for (const hz of game.hazards) {
+      renderables.push({
+        z: hz.z,
+        draw: () => drawStreetHazard(ctx, hz, game.camX, time)
+      });
+    }
 
     for (const gw of game.groundWeapons) {
       renderables.push({
@@ -3647,36 +5121,77 @@
       });
     }
 
+    // Render Ground / Sky Spell Zones (Blizzard, Flame Strike & Impale)!
+    for (const sz of game.spellZones) {
+      renderables.push({
+        z: sz.z - 0.5,
+        draw: () => drawSpellZoneEffect(ctx, sz, game.camX, time)
+      });
+    }
+
     for (const e of game.enemies) {
       renderables.push({ z: e.z, draw: () => drawFighter(ctx, e, game.camX, time, game.player.level) });
     }
 
-    // Render Summoned Units (Water Elemental, Spirit Wolves, Serpent Wards, Treants, Beetles, Phoenix, Infernal)!
+    // Render Mirror Image Hero Clones, Animated Hero Summons & Friendly ?-Box Animal Companions!
     for (const sm of game.summons) {
       renderables.push({
         z: sm.z,
         draw: () => {
           const sx = sm.x - game.camX;
-          const sy = sm.z - sm.y - Math.sin(time * 0.01 + sm.id) * 4;
-          const colMap = {
-            water_elemental: ["#0284c7", "#bae6fd"],
-            wolf: ["#64748b", "#f8fafc"],
-            serpent_ward: ["#ca8a04", "#fef08a"],
-            treant: ["#15803d", "#86efac"],
-            beetle: ["#4c1d95", "#a855f7"],
-            phoenix: ["#ea580c", "#fde047"],
-            infernal: ["#14532d", "#4ade80"],
-            undead_knight: ["#1e1b4b", "#38bdf8"],
-            blade_clone: ["#991b1b", "#38bdf8"]
-          };
-          const [mainC, trimC] = colMap[sm.kind] || ["#0284c7", "#fde047"];
-          drawRoundedBox(ctx, sx - 18, sy - 42, 36, 40, 10, mainC, trimC, 2.5);
-          drawRect(ctx, sx + sm.facing * 4, sy - 32, 6, 4, "#ffffff");
+          if (sm.isAnimalAlly && sm.beastKind) {
+            ctx.fillStyle = "rgba(34, 197, 94, 0.28)";
+            ctx.strokeStyle = "#4ade80";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(sx, sm.z - 2, sm.beastKind === "bear" ? 32 : 24, 7, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            drawFighter(
+              ctx,
+              {
+                id: sm.id,
+                isPlayer: false,
+                isBeast: true,
+                beastKind: sm.beastKind,
+                x: sm.x,
+                z: sm.z,
+                y: sm.y || 0,
+                facing: sm.facing,
+                state: (sm.atkAnim || 0) > 0 ? "punch" : "walk",
+                hp: 0,
+                scale: sm.beastKind === "bear" ? 1.05 : 0.96
+              },
+              game.camX,
+              time,
+              game.player.level
+            );
+
+            const tagY = sm.z - (sm.y || 0) - (sm.beastKind === "bear" ? 72 : 56);
+            drawRoundedBox(ctx, sx - 36, tagY - 16, 72, 20, 6, "#14532d", "#fde047", 1.8);
+            drawCrispText(ctx, t("allyBadge"), sx, tagY - 2, {
+              size: 11,
+              align: "center",
+              color: "#fde047",
+              outline: null
+            });
+            return;
+          }
+          drawSummonedUnit(ctx, sm, game.player, game.camX, time);
         }
       });
     }
 
-    renderables.push({ z: game.player.z, draw: () => drawFighter(ctx, game.player, game.camX, time, game.player.level) });
+    renderables.push({
+      z: game.player.z,
+      draw: () => {
+        if ((game.player.resurrectTimer || 0) > 0 && drawResurrectionCeremony) {
+          drawResurrectionCeremony(ctx, game.player, game.camX, time);
+        }
+        drawFighter(ctx, game.player, game.camX, time, game.player.level);
+      }
+    });
 
     for (const tw of game.thrownWeapons) {
       renderables.push({ z: tw.z + 1, draw: () => drawWeaponSprite(ctx, tw.type, tw.x - game.camX, tw.z - tw.y, tw.angle) });
@@ -3685,18 +5200,7 @@
     for (const orb of game.chaosOrbs) {
       renderables.push({
         z: orb.z + 2,
-        draw: () => {
-          const ox = orb.x - game.camX;
-          const oy = orb.z - orb.y;
-          ctx.beginPath();
-          ctx.arc(ox, oy, 18, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(168, 85, 247, 0.78)";
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(ox, oy, 10, 0, Math.PI * 2);
-          ctx.fillStyle = orb.color || "#4ade80";
-          ctx.fill();
-        }
+        draw: () => drawSkillProjectile(ctx, orb, game.camX, time)
       });
     }
 
@@ -3721,6 +5225,11 @@
     renderables.sort((a, b) => a.z - b.z);
     for (const r of renderables) r.draw();
 
+    // Foreground Day/Sunset/Night Lighting Cones & Dynamic Weather (Sunny Rays / Rain + Splashes / Snowflakes)!
+    if (drawWorldAtmosphereAndWeather) {
+      drawWorldAtmosphereAndWeather(ctx, zone, game.camX, game, time);
+    }
+
     // Draw Spell Beams!
     for (const bm of game.spellBeams) {
       ctx.save();
@@ -3741,7 +5250,11 @@
     drawSpeechBubbles();
     for (const ft of game.floatTexts) drawCrispText(ctx, ft.text, ft.x, ft.y, { size: 20, align: "center", color: ft.color });
 
+    ctx.restore();
     drawHUD();
+    if ((game.player.resurrectTimer || 0) > 0 && drawResurrectionOverlayBanner) {
+      drawResurrectionOverlayBanner(ctx, game.player, time);
+    }
 
     if (game.transitionAlpha > 0) {
       ctx.fillStyle = `rgba(5, 7, 12, ${game.transitionAlpha})`;
@@ -3773,6 +5286,7 @@
       [t("hudMp"), `${p.mp} / ${p.maxMp}`],
       [t("hudWallet"), `CHF ${p.chf}.00`],
       ["SWISSPASS", p.hasGA ? "GA ✓" : p.hasHalbtax ? "HALBTAX ✓" : "-"],
+      ["CANTONS [C]", `${game.completedCantons.size} / 26`],
       ["APAC", `${game.story.apacCleared.size} / 2`]
     ];
 
@@ -3921,6 +5435,14 @@
     if (justPressed["KeyM"]) {
       const muted = audio.toggleMute();
       btnMute.textContent = muted ? t("btnSoundOff") : t("btnSoundOn");
+      delete justPressed["KeyM"];
+    }
+
+    // Freeze-frame hitstop with arcade input buffering (preserves justPressed for the next active frame!)
+    if (game.mode === "street" && game.hitstopTimer > 0) {
+      if (game.shakeTimer > 0) game.shakeTimer--;
+      game.hitstopTimer--;
+      return;
     }
 
     if (game.mode === "title") {
@@ -3932,6 +5454,10 @@
       }
     } else if (game.mode === "hero_select") {
       updateHeroSelect();
+    } else if (game.mode === "game_over") {
+      if (justPressed["Enter"] || justPressed["Space"] || justPressed["KeyR"] || justPressed["KeyJ"] || justPressed["KeyZ"]) {
+        openHeroSelectNewGame();
+      }
     } else if (game.mode === "altar_revive") {
       updateAltarRevive();
     } else if (game.mode === "dossier") {
@@ -3957,6 +5483,19 @@
       updateTransitRide();
     } else if (game.mode === "elevator_ride") {
       updateElevatorRide();
+    } else if (game.mode === "cantons") {
+      if (
+        justPressed["KeyC"] ||
+        justPressed["Escape"] ||
+        justPressed["Enter"] ||
+        justPressed["Space"] ||
+        justPressed["KeyK"] ||
+        justPressed["KeyX"]
+      ) {
+        game.mode = "street";
+        if (btnCantons) btnCantons.classList.remove("active");
+        audio.sfxCursor();
+      }
     } else if (game.mode === "stats") {
       if (justPressed["Tab"] || justPressed["KeyI"] || justPressed["Escape"] || justPressed["KeyK"] || justPressed["KeyX"]) {
         game.mode = "street";
@@ -3981,7 +5520,10 @@
 
     if (game.mode === "title") drawTitleScreen(now);
     else if (game.mode === "hero_select") drawHeroSelectScreen(ctx, game.heroSelectIndex, now);
-    else if (game.mode === "altar_revive") {
+    else if (game.mode === "game_over") {
+      drawStreetScene(now);
+      drawGameOverScreen(ctx, game.player, game.gameOverInfo, now);
+    } else if (game.mode === "altar_revive") {
       drawStreetScene(now);
       drawAltarReviveScreen(ctx, game.player, game.altarState, now);
     } else if (game.mode === "dossier") {
@@ -3996,6 +5538,9 @@
       drawTransitRideScene(ctx, game.transitRide, now);
     } else if (game.mode === "elevator_ride") {
       drawElevatorRideScene(ctx, game.elevatorRide, now);
+    } else if (game.mode === "cantons") {
+      drawStreetScene(now);
+      drawCantonsModal(ctx, game.completedCantons, ZONES[game.zoneIndex], now);
     } else if (game.mode === "stats") {
       drawStatsOverlay(now);
     } else if (game.mode === "victory") {
@@ -4028,7 +5573,16 @@
   window.ZCR.payAltarRevive = payAltarRevive;
   window.ZCR.useAltarEmergencyBailout = useAltarEmergencyBailout;
   window.ZCR.damagePlayer = damagePlayer;
+  window.ZCR.damageEnemy = damageEnemy;
+  window.ZCR.performPlayerAttack = performPlayerAttack;
   window.ZCR.computePlayerScaledDamage = computePlayerScaledDamage;
+  window.ZCR.spawnEnemy = spawnEnemy;
+  window.ZCR.triggerMysteryBox = triggerMysteryBox;
+  window.ZCR.setWorldTime = setWorldTime;
+  window.ZCR.setWeather = setWeather;
+  window.ZCR.advanceWorldMinutes = advanceWorldMinutes;
+  window.ZCR.completeCantonMission = completeCantonMission;
+  window.ZCR.hasUnlockedPassive = hasUnlockedPassive;
 
   requestAnimationFrame(loop);
 })();

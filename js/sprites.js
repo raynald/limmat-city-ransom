@@ -61,6 +61,216 @@
     drawRect(ctx, x + (size - armT) / 2, y + (size - armW) / 2, armT, armW, "#ffffff");
   }
 
+  // --- AUTHENTIC HERALDIC FLAGS FOR ALL 26 SWISS CANTONS (SQUARE COAT-OF-ARMS)! ---
+  function drawCantonFlag(ctx, cantonCode, x, y, size = 28) {
+    const c = cantonCode || "ZH";
+    const s = size;
+    ctx.save();
+    // Clip to rounded square shield/banner
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, s, s, 4);
+    else ctx.rect(x, y, s, s);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    if (ctx.clip) ctx.clip();
+
+    if (c === "ZH") {
+      // Zürich: Diagonal White (top-right) & Blue (bottom-left)
+      drawRect(ctx, x, y, s, s, "#ffffff");
+      ctx.fillStyle = "#005bbb";
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + s, y + s);
+      ctx.lineTo(x, y + s);
+      ctx.closePath();
+      ctx.fill();
+    } else if (c === "BE") {
+      // Bern: Red with yellow diagonal band & black Bernese bear
+      drawRect(ctx, x, y, s, s, "#dc2626");
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = s * 0.36;
+      ctx.beginPath();
+      ctx.moveTo(x - 2, y + 2);
+      ctx.lineTo(x + s + 2, y + s - 2);
+      ctx.stroke();
+      drawRoundedBox(ctx, x + s * 0.28, y + s * 0.34, s * 0.44, s * 0.28, 3, "#090d16");
+      drawRect(ctx, x + s * 0.24, y + s * 0.30, s * 0.16, s * 0.16, "#090d16");
+    } else if (c === "LU") {
+      // Luzern: Vertical Blue (left) & White (right)
+      drawRect(ctx, x, y, s / 2, s, "#0284c7");
+      drawRect(ctx, x + s / 2, y, s / 2, s, "#ffffff");
+    } else if (c === "UR") {
+      // Uri: Yellow field, black bull head (Uristier) & red nose ring
+      drawRect(ctx, x, y, s, s, "#facc15");
+      drawRoundedBox(ctx, x + s * 0.28, y + s * 0.28, s * 0.44, s * 0.44, 4, "#090d16");
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = Math.max(2, s * 0.1);
+      ctx.beginPath();
+      ctx.arc(x + s * 0.5, y + s * 0.3, s * 0.32, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.stroke();
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = Math.max(1.8, s * 0.08);
+      ctx.beginPath();
+      ctx.arc(x + s * 0.5, y + s * 0.76, s * 0.13, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (c === "SZ") {
+      // Schwyz: Crimson red field with small white cross in top-right corner
+      drawRect(ctx, x, y, s, s, "#dc2626");
+      drawRect(ctx, x + s * 0.62, y + s * 0.2, s * 0.26, s * 0.08, "#ffffff");
+      drawRect(ctx, x + s * 0.71, y + s * 0.11, s * 0.08, s * 0.26, "#ffffff");
+    } else if (c === "OW") {
+      // Obwalden: Horizontal Red (top) & White (bottom) + counterchanged key
+      drawRect(ctx, x, y, s, s / 2, "#dc2626");
+      drawRect(ctx, x, y + s / 2, s, s / 2, "#ffffff");
+      drawRect(ctx, x + s * 0.44, y + s * 0.14, s * 0.12, s * 0.36, "#ffffff");
+      drawRect(ctx, x + s * 0.30, y + s * 0.16, s * 0.40, s * 0.14, "#ffffff");
+      drawRect(ctx, x + s * 0.44, y + s * 0.50, s * 0.12, s * 0.22, "#dc2626");
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = Math.max(2, s * 0.09);
+      ctx.beginPath();
+      ctx.arc(x + s * 0.5, y + s * 0.76, s * 0.14, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (c === "NW") {
+      // Nidwalden: Red field with white double-bitted key
+      drawRect(ctx, x, y, s, s, "#dc2626");
+      drawRect(ctx, x + s * 0.44, y + s * 0.16, s * 0.12, s * 0.50, "#ffffff");
+      drawRect(ctx, x + s * 0.24, y + s * 0.18, s * 0.52, s * 0.18, "#ffffff");
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = Math.max(2, s * 0.09);
+      ctx.beginPath();
+      ctx.arc(x + s * 0.5, y + s * 0.76, s * 0.14, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (c === "GL") {
+      // Glarus: Red field, golden halo & black-robed St. Fridolin with staff
+      drawRect(ctx, x, y, s, s, "#dc2626");
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.arc(x + s * 0.5, y + s * 0.27, s * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+      drawRoundedBox(ctx, x + s * 0.34, y + s * 0.36, s * 0.32, s * 0.50, 3, "#090d16");
+      drawRect(ctx, x + s * 0.70, y + s * 0.16, s * 0.08, s * 0.72, "#facc15");
+    } else if (c === "ZG") {
+      // Zug: White - Blue - White horizontal triband
+      drawRect(ctx, x, y, s, s, "#ffffff");
+      drawRect(ctx, x, y + s * 0.33, s, s * 0.34, "#0284c7");
+    } else if (c === "FR") {
+      // Fribourg: Black (top) & White (bottom)
+      drawRect(ctx, x, y, s, s / 2, "#111827");
+      drawRect(ctx, x, y + s / 2, s, s / 2, "#ffffff");
+    } else if (c === "SO") {
+      // Solothurn: Red (top) & White (bottom)
+      drawRect(ctx, x, y, s, s / 2, "#dc2626");
+      drawRect(ctx, x, y + s / 2, s, s / 2, "#ffffff");
+    } else if (c === "BS" || c === "BL") {
+      // Basel-Stadt (black Baselstab) & Basel-Landschaft (red Baselstab)
+      const col = c === "BS" ? "#090d16" : "#dc2626";
+      drawRect(ctx, x, y, s, s, "#ffffff");
+      ctx.strokeStyle = col;
+      ctx.lineWidth = Math.max(2.5, s * 0.12);
+      ctx.beginPath();
+      ctx.arc(x + s * 0.5, y + s * 0.30, s * 0.17, Math.PI * 0.6, Math.PI * 2.1);
+      ctx.stroke();
+      drawRect(ctx, x + s * 0.44, y + s * 0.42, s * 0.12, s * 0.44, col);
+      drawRect(ctx, x + s * 0.34, y + s * 0.78, s * 0.32, s * 0.10, col);
+    } else if (c === "SH") {
+      // Schaffhausen: Yellow field with leaping black ram & gold crown
+      drawRect(ctx, x, y, s, s, "#facc15");
+      drawRoundedBox(ctx, x + s * 0.28, y + s * 0.30, s * 0.44, s * 0.48, 4, "#090d16");
+      drawRect(ctx, x + s * 0.34, y + s * 0.16, s * 0.32, s * 0.12, "#d97706");
+    } else if (c === "AR" || c === "AI") {
+      // Appenzell Ausserrhoden (Bear + V R) & Innerrhoden (Bear)
+      drawRect(ctx, x, y, s, s, "#ffffff");
+      drawRoundedBox(ctx, x + s * 0.34, y + s * 0.22, s * 0.32, s * 0.62, 4, "#090d16");
+      drawRect(ctx, x + s * 0.24, y + s * 0.34, s * 0.52, s * 0.14, "#090d16");
+      if (c === "AR") {
+        drawRect(ctx, x + s * 0.11, y + s * 0.54, s * 0.12, s * 0.22, "#090d16");
+        drawRect(ctx, x + s * 0.77, y + s * 0.54, s * 0.12, s * 0.22, "#090d16");
+      }
+    } else if (c === "SG") {
+      // St. Gallen: Green field with white Roman fasces & ribbon
+      drawRect(ctx, x, y, s, s, "#16a34a");
+      drawRect(ctx, x + s * 0.35, y + s * 0.12, s * 0.30, s * 0.76, "#ffffff");
+      drawRect(ctx, x + s * 0.33, y + s * 0.34, s * 0.34, s * 0.08, "#16a34a");
+      drawRect(ctx, x + s * 0.33, y + s * 0.60, s * 0.34, s * 0.08, "#16a34a");
+    } else if (c === "GR") {
+      // Graubünden: Top-left black/white, Top-right blue/gold cross, Bottom white + black Alpine ibex
+      drawRect(ctx, x, y, s * 0.25, s * 0.48, "#090d16");
+      drawRect(ctx, x + s * 0.25, y, s * 0.25, s * 0.48, "#ffffff");
+      drawRect(ctx, x + s * 0.5, y, s * 0.5, s * 0.48, "#0284c7");
+      drawRect(ctx, x + s * 0.71, y + s * 0.06, s * 0.08, s * 0.36, "#facc15");
+      drawRect(ctx, x + s * 0.56, y + s * 0.20, s * 0.38, s * 0.08, "#facc15");
+      drawRect(ctx, x, y + s * 0.48, s, s * 0.52, "#ffffff");
+      drawRoundedBox(ctx, x + s * 0.30, y + s * 0.58, s * 0.40, s * 0.30, 3, "#090d16");
+    } else if (c === "AG") {
+      // Aargau: Vertical Black (left, white river wave) & Blue (right, 3 white stars)
+      drawRect(ctx, x, y, s / 2, s, "#090d16");
+      drawRect(ctx, x + s / 2, y, s / 2, s, "#0284c7");
+      drawRect(ctx, x + s * 0.06, y + s * 0.44, s * 0.38, s * 0.12, "#ffffff");
+      drawStar5(ctx, x + s * 0.75, y + s * 0.28, s * 0.11, "#ffffff");
+      drawStar5(ctx, x + s * 0.66, y + s * 0.64, s * 0.10, "#ffffff");
+      drawStar5(ctx, x + s * 0.84, y + s * 0.64, s * 0.10, "#ffffff");
+    } else if (c === "TG") {
+      // Thurgau: Diagonal White (top-right) & Green (bottom-left) + 2 gold lions
+      drawRect(ctx, x, y, s, s, "#ffffff");
+      ctx.fillStyle = "#16a34a";
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + s, y + s);
+      ctx.lineTo(x, y + s);
+      ctx.closePath();
+      ctx.fill();
+      drawRoundedBox(ctx, x + s * 0.48, y + s * 0.18, s * 0.34, s * 0.18, 2, "#eab308");
+      drawRoundedBox(ctx, x + s * 0.16, y + s * 0.62, s * 0.34, s * 0.18, 2, "#facc15");
+    } else if (c === "TI") {
+      // Ticino: Vertical Red (left) & Blue (right) — official square flag!
+      drawRect(ctx, x, y, s / 2, s, "#dc2626");
+      drawRect(ctx, x + s / 2, y, s / 2, s, "#0284c7");
+    } else if (c === "VD") {
+      // Vaud: White (top, gold motto stripe) & Green (bottom)
+      drawRect(ctx, x, y, s, s / 2, "#ffffff");
+      drawRect(ctx, x, y + s / 2, s, s / 2, "#16a34a");
+      drawRect(ctx, x + s * 0.18, y + s * 0.20, s * 0.64, s * 0.11, "#ca8a04");
+    } else if (c === "VS") {
+      // Valais: Vertical White (left) & Red (right) with counterchanged stars
+      drawRect(ctx, x, y, s / 2, s, "#ffffff");
+      drawRect(ctx, x + s / 2, y, s / 2, s, "#dc2626");
+      for (const sy of [0.22, 0.50, 0.78]) {
+        drawStar5(ctx, x + s * 0.24, y + s * sy, s * 0.10, "#dc2626");
+        drawStar5(ctx, x + s * 0.76, y + s * sy, s * 0.10, "#ffffff");
+      }
+    } else if (c === "NE") {
+      // Neuchâtel: Green - White - Red vertical tricolor + white cross in top-right
+      drawRect(ctx, x, y, s / 3, s, "#15803d");
+      drawRect(ctx, x + s / 3, y, s / 3, s, "#ffffff");
+      drawRect(ctx, x + (s * 2) / 3, y, s / 3, s, "#dc2626");
+      drawRect(ctx, x + s * 0.73, y + s * 0.18, s * 0.20, s * 0.06, "#ffffff");
+      drawRect(ctx, x + s * 0.80, y + s * 0.11, s * 0.06, s * 0.20, "#ffffff");
+    } else if (c === "GE") {
+      // Genève: Vertical Yellow (left, black half-eagle) & Red (right, gold key)
+      drawRect(ctx, x, y, s / 2, s, "#facc15");
+      drawRect(ctx, x + s / 2, y, s / 2, s, "#dc2626");
+      drawRoundedBox(ctx, x + s * 0.12, y + s * 0.20, s * 0.34, s * 0.60, 3, "#090d16");
+      drawRect(ctx, x + s * 0.70, y + s * 0.18, s * 0.12, s * 0.56, "#facc15");
+      drawRect(ctx, x + s * 0.58, y + s * 0.20, s * 0.24, s * 0.18, "#facc15");
+    } else if (c === "JU") {
+      // Jura: Vertical White (left, red crosier) & 7 Red/White horizontal stripes (right)
+      drawRect(ctx, x, y, s / 2, s, "#ffffff");
+      drawRect(ctx, x + s * 0.20, y + s * 0.22, s * 0.10, s * 0.62, "#dc2626");
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = Math.max(2, s * 0.09);
+      ctx.beginPath();
+      ctx.arc(x + s * 0.25, y + s * 0.25, s * 0.12, Math.PI * 0.5, Math.PI * 2.1);
+      ctx.stroke();
+      const sh = s / 7;
+      for (let i = 0; i < 7; i++) {
+        drawRect(ctx, x + s / 2, y + i * sh, s / 2, sh + 0.5, i % 2 === 0 ? "#dc2626" : "#ffffff");
+      }
+    }
+
+    ctx.restore();
+    drawRoundedBox(ctx, x, y, s, s, 4, null, "#090d16", 1.6);
+  }
+
   function getZoneCountryCode(zone) {
     if (!zone) return "CH";
     if (zone.country) return zone.country;
@@ -359,9 +569,44 @@
   // --- NON-HUMAN MYTHIC SILHOUETTES FOR ALL 16 PLAYABLE HEROES! ---
   function drawMythicHeroBody(ctx, f, walkCycle, bob, time, isDemon, isAvatar, isVengeance) {
     const hs = isDemon ? "demon_form" : f.heroStyle || "demonhunter";
-    const atk = f.state === "punch" || f.state === "kick" || f.state === "jumpkick";
-    const swing = atk ? 6.5 : -walkCycle * 3;
-    const legA = walkCycle * 4.2;
+    const atk = f.state === "punch" || f.state === "kick" || f.state === "jumpkick" || f.state === "plungeslam";
+    const maxT = f.attackMaxTimer || 15;
+    const prog = atk ? Math.max(0, Math.min(1, 1 - (f.stateTimer || 0) / maxT)) : 0;
+    const combo = f.comboStep || 1;
+    let swing = -walkCycle * 3;
+    if (f.onLadder) {
+      swing = Math.sin((f.y || 0) * 0.22) * 3.5;
+    } else if (atk) {
+      if (prog < 0.22) swing = -4.5; // Crisp wind-up coil!
+      else if (prog <= 0.74) swing = 8.5 + combo * 1.8; // Full explosive extension!
+      else swing = 3.5; // Smooth follow-through!
+    }
+    const legA = f.onLadder ? Math.sin((f.y || 0) * 0.22) * 3.2 : walkCycle * 4.2;
+
+    if (atk) {
+      if (f.state === "plungeslam") {
+        ctx.translate(2, 2);
+        ctx.rotate(0.24);
+        ctx.scale(1.08, 0.94);
+      } else if (prog < 0.22) {
+        ctx.rotate(-0.11);
+        ctx.scale(0.95, 1.05);
+      } else if (prog <= 0.74) {
+        if (combo === 3) {
+          ctx.translate(2.5, -3.5);
+          ctx.rotate(-0.16);
+          ctx.scale(1.14, 1.06);
+        } else if (combo === 2) {
+          ctx.translate(2, -1);
+          ctx.rotate(0.18);
+          ctx.scale(1.11, 0.94);
+        } else {
+          ctx.translate(1.5, 0);
+          ctx.rotate(0.13);
+          ctx.scale(1.07, 0.96);
+        }
+      }
+    }
 
     const drawHeldItemIfAny = (wx, wy) => {
       if (!f.weapon) return false;
@@ -970,6 +1215,275 @@
     }
   }
 
+  // --- 8 DISTINCT ANIMAL, BEAST & ROBO-CREATURE ENEMY SPRITES! ---
+  function drawBeastEnemy(ctx, f, sx, sy, groundY, unit, time, playerLevel) {
+    const kind = f.beastKind || f.type;
+    const isKO = f.state === "ko" || f.state === "down";
+    const runCyc = (f.state === "walk" || f.state === "run" || f.beastChargeTimer > 0) ? Math.sin(time * 0.026 + (f.id || 0)) : 0;
+    const legS = runCyc * 4.8;
+    const warn = (f.beastWindup || 0) > 0 || (f.bearSlamWindup || 0) > 0;
+
+    // 1. WATER CREATURES: ANGRY LIMMAT SWAN & HARBOUR SHARK!
+    if (kind === "swan" || kind === "shark") {
+      const swimBob = Math.sin(time * 0.01 + (f.id || 0)) * 3;
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.85)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(sx, groundY + 2, 36, 9, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(sx, sy + 12 + swimBob);
+      ctx.scale(f.facing * unit, unit);
+      if (isKO) ctx.rotate(-0.65);
+
+      if (kind === "swan") {
+        const flap = Math.sin(time * 0.025) * 3;
+        drawRoundedBox(ctx, -12, -12, 22, 11, 5, "#ffffff", "#090d16", 1);
+        drawRoundedBox(ctx, -8, -16 + flap * 0.5, 14, 9, 4, "#f1f5f9", "#94a3b8", 0.9);
+        drawRoundedBox(ctx, 6, -26, 4.5, 16, 2, "#ffffff", "#090d16", 0.9); // Graceful S-Neck
+        drawRoundedBox(ctx, 5, -30, 8, 6, 2.5, "#ffffff", "#090d16", 0.9);
+        drawRect(ctx, 10, -28.5, 2.2, 2, "#ef4444"); // Angry Red Eye
+        drawRoundedBox(ctx, 12, -28, 6.5, 3.5, 1, "#f97316", "#090d16", 0.8); // Orange Beak
+      } else {
+        // Menacing Harbour Reef Shark!
+        drawRoundedBox(ctx, -16, -12, 31, 11, 5, "#475569", "#090d16", 1);
+        drawRoundedBox(ctx, -12, -5, 24, 4, 2, "#f8fafc");
+        ctx.fillStyle = "#334155";
+        ctx.beginPath();
+        ctx.moveTo(-3, -12);
+        ctx.lineTo(2, -25);
+        ctx.lineTo(8, -12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Tail fin & white serrated teeth
+        ctx.beginPath();
+        ctx.moveTo(-16, -8);
+        ctx.lineTo(-24, -17);
+        ctx.lineTo(-21, -4);
+        ctx.closePath();
+        ctx.fill();
+        drawRect(ctx, 10, -10, 2.5, 2.2, "#fde047");
+        for (let t = 7; t <= 13; t += 2.2) drawRect(ctx, t, -5, 1.4, 2.5, "#ffffff");
+      }
+      ctx.restore();
+      drawRoundedBox(ctx, sx - 28, groundY - 4, 56, 9, 4, "rgba(14, 165, 233, 0.7)");
+      if (f.hp > 0) drawEnemyHeader(ctx, f, sx, sy - 64, playerLevel);
+      return;
+    }
+
+    // Ground Shadow (at f.supportY if over a platform, else groundY)
+    const shadowBaseY = groundY - (f.supportY || 0);
+    ctx.fillStyle = kind === "bat" ? "rgba(0,0,0,0.2)" : "rgba(0,0,0,0.35)";
+    ctx.beginPath();
+    ctx.ellipse(sx, shadowBaseY - 2, kind === "bear" ? 30 : 21, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Telegraph Warning Glow Ring when Beast winds up a Dive / Pounce / Charge / Bear Slam!
+    if (warn && !isKO) {
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy - 16, 28 + Math.sin(time * 0.04) * 5, 10, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.scale(f.facing * unit, unit);
+    if (isKO) {
+      ctx.translate(0, -4);
+      ctx.rotate(-0.55);
+    }
+
+    if (kind === "bat") {
+      // SWOOPING NIGHT BAT (Flapping Leathery Wings, Fangs & Glowing Eyes!)
+      const flap = isKO ? 4 : Math.sin(time * 0.035 + (f.id || 0)) * 11;
+      ctx.fillStyle = "#4c1d95";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 1;
+      // Left & Right Bat Wings
+      for (const sgn of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(0, -12);
+        ctx.lineTo(sgn * 19, -22 + flap);
+        ctx.lineTo(sgn * 15, -9 + flap * 0.4);
+        ctx.lineTo(sgn * 8, -7);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      drawRoundedBox(ctx, -5.5, -18, 11, 12, 5, "#2e1065", "#a855f7", 1);
+      // Pointed Bat Ears
+      ctx.fillStyle = "#1e1b4b";
+      ctx.beginPath();
+      ctx.moveTo(-4, -17);
+      ctx.lineTo(-7, -25);
+      ctx.lineTo(-1, -18);
+      ctx.moveTo(4, -17);
+      ctx.lineTo(7, -25);
+      ctx.lineTo(1, -18);
+      ctx.fill();
+      drawRect(ctx, 0, -14, 2.4, 2.4, "#ef4444");
+      drawRect(ctx, 3.5, -14, 2.4, 2.4, "#ef4444");
+      drawRect(ctx, 1, -9.5, 1.5, 2.8, "#ffffff"); // Fangs
+      drawRect(ctx, 3.8, -9.5, 1.5, 2.8, "#ffffff");
+    } else if (kind === "dog" || kind === "wolf") {
+      // GUARD ROTTWEILER & ALPINE TIMBER WOLF
+      const isWolf = kind === "wolf";
+      const crouch = warn ? 3 : 0;
+      const furMain = isWolf ? "#64748b" : "#291d18";
+      const furSub = isWolf ? "#e2e8f0" : "#b45309";
+      for (const [lx, ph] of [[-10, -legS], [-5, legS], [4, -legS], [8, legS]]) {
+        drawRoundedBox(ctx, lx + ph * 0.45, -9 + crouch * 0.4, 3.5, 8.5 - crouch * 0.4, 1, furMain, "#090d16", 0.8);
+      }
+      // Tail
+      drawRoundedBox(ctx, -16, -15 + crouch, 6, 3, 1.5, furMain, "#090d16", 0.7);
+      // Quadruped Torso + Spiked Collar / Wolf Ruff
+      drawRoundedBox(ctx, -12, -16 + crouch, 22, 9, 3.5, furMain, "#090d16", 1);
+      drawRoundedBox(ctx, 4, -17 + crouch, 6, 9, 2, isWolf ? "#cbd5e1" : "#dc2626");
+      // Snapping Canine Head & Snout
+      drawRoundedBox(ctx, 7, -21 + crouch, 9.5, 8.5, 2.5, furMain, "#090d16", 1);
+      drawRoundedBox(ctx, 13, -18 + crouch, 6.5, 5, 1.5, furSub, "#090d16", 0.8);
+      drawRect(ctx, 8, -25 + crouch, 3, 4.5, furMain); // Pointed Ears
+      drawRect(ctx, 12, -25 + crouch, 3, 4.5, furMain);
+      drawRect(ctx, 12, -19.5 + crouch, 2.5, 2, warn ? "#ef4444" : "#fde047");
+      drawRect(ctx, 15, -13.5 + crouch, 1.6, 2.5, "#ffffff"); // Fangs
+      drawRect(ctx, 17.5, -13.5 + crouch, 1.6, 2.5, "#ffffff");
+    } else if (kind === "robodog") {
+      // ETH SPOT QUADRUPED ROBO-HOUND (Articulated Yellow & Slate Servo Hound!)
+      const crouch = warn ? 2.5 : 0;
+      for (const [lx, ph] of [[-10, -legS], [-5, legS], [4, -legS], [9, legS]]) {
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(lx, -13 + crouch);
+        ctx.lineTo(lx - 2 + ph * 0.4, -6);
+        ctx.lineTo(lx + ph * 0.5, -1);
+        ctx.stroke();
+        drawRect(ctx, lx - 1, -13 + crouch, 2.5, 2.5, "#facc15");
+      }
+      drawRoundedBox(ctx, -12, -17 + crouch, 24, 7.5, 2, "#eab308", "#090d16", 1);
+      drawRect(ctx, -8, -15 + crouch, 15, 2.5, "#0f172a");
+      // Sensor Turret Head & Glowing Cyan LiDAR Eye
+      drawRoundedBox(ctx, 9, -21 + crouch, 8.5, 6.5, 2, "#1e293b", "#facc15", 0.9);
+      drawRect(ctx, 13, -19.5 + crouch, 4, 2.8, warn ? "#ef4444" : "#38bdf8");
+      drawRect(ctx, 2, -22 + crouch, 1.8, 5, "#94a3b8"); // Antenna
+    } else if (kind === "boar") {
+      // KÄFERBERG WILD BOAR (Bristled Spine & Curved White Tusks!)
+      for (const [lx, ph] of [[-9, -legS], [-4, legS], [4, -legS], [8, legS]]) {
+        drawRect(ctx, lx + ph * 0.4, -8, 3.5, 7.5, "#292524");
+      }
+      drawRoundedBox(ctx, -13, -18, 24, 12, 5, "#57534e", "#090d16", 1);
+      drawRoundedBox(ctx, -9, -21, 15, 4, 2, "#1c1917"); // Bristled Dorsal Ridge
+      drawRoundedBox(ctx, 8, -16, 9, 9, 3, "#44403c", "#090d16", 0.9);
+      drawRect(ctx, 11, -14, 2.5, 2.2, "#ef4444");
+      // Upward-Curving White Boar Tusks!
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(14, -9);
+      ctx.lineTo(20, -15);
+      ctx.lineTo(17, -8);
+      ctx.closePath();
+      ctx.fill();
+    } else if (kind === "bear") {
+      // MASSIVE BERNESE GRIZZLY BEAR (Rears Up Tall on Hind Legs Before Ground-Slam!)
+      if ((f.bearSlamWindup || 0) > 0 && !isKO) {
+        // Rearing Up 2x Tall!
+        drawRoundedBox(ctx, -8, -12, 6.5, 11, 2, "#451a03", "#090d16", 1);
+        drawRoundedBox(ctx, 1.5, -12, 6.5, 11, 2, "#451a03", "#090d16", 1);
+        drawRoundedBox(ctx, -11, -34, 22, 24, 6, "#78350f", "#090d16", 1.1);
+        drawRoundedBox(ctx, -6, -30, 12, 16, 4, "#b45309");
+        // Raised Clawed Bear Paws
+        drawRoundedBox(ctx, -16, -38, 7, 12, 3, "#78350f", "#090d16", 1);
+        drawRoundedBox(ctx, 9, -38, 7, 12, 3, "#78350f", "#090d16", 1);
+        drawRect(ctx, 11, -41, 4.5, 3, "#ffffff"); // Sharp Claws!
+        // Roaring Bear Head
+        drawRoundedBox(ctx, -7, -45, 14, 12, 4, "#78350f", "#090d16", 1);
+        drawRoundedBox(ctx, -8, -48, 4.5, 4.5, 2, "#451a03");
+        drawRoundedBox(ctx, 3.5, -48, 4.5, 4.5, 2, "#451a03");
+        drawRoundedBox(ctx, 2, -41, 8, 6, 2, "#d97706");
+        drawRect(ctx, 3, -43, 3, 2.2, "#ef4444");
+      } else {
+        // Heavy Lumbering All-Fours Bear
+        for (const [lx, ph] of [[-12, -legS * 0.6], [-5, legS * 0.6], [4, -legS * 0.6], [10, legS * 0.6]]) {
+          drawRoundedBox(ctx, lx + ph * 0.4, -11, 5.5, 10.5, 2, "#451a03", "#090d16", 1);
+        }
+        drawRoundedBox(ctx, -15, -24, 28, 15, 6, "#78350f", "#090d16", 1.1);
+        drawRoundedBox(ctx, -4, -26, 13, 12, 5, "#92400e"); // Shoulder Hump
+        drawRoundedBox(ctx, 9, -23, 11, 11, 4, "#78350f", "#090d16", 1);
+        drawRoundedBox(ctx, 9, -26, 4, 4, 2, "#451a03"); // Round Bear Ears
+        drawRoundedBox(ctx, 15, -19, 7, 5.5, 2, "#d97706", "#090d16", 0.8);
+        drawRect(ctx, 14, -21, 2.6, 2.2, "#fde047");
+      }
+    }
+
+    ctx.restore();
+    if (f.hp > 0) {
+      const hdrY = kind === "bear" && (f.bearSlamWindup || 0) > 0 ? sy - 118 : sy - 68;
+      drawEnemyHeader(ctx, f, sx, hdrY, playerLevel);
+    }
+  }
+
+  // --- GLOWING MULTI-LAYERED WEAPON / COMBO SLASH ARCS & PLUNGE METEOR STREAKS! ---
+  function drawAttackSlashArc(ctx, f, sx, sy, unit, time) {
+    const atk = f.state === "punch" || f.state === "kick" || f.state === "jumpkick" || f.state === "plungeslam";
+    if (!atk) return;
+
+    if (f.state === "plungeslam") {
+      ctx.save();
+      ctx.translate(sx, sy - 28);
+      ctx.strokeStyle = f.accent || "#fde047";
+      ctx.lineWidth = 4;
+      for (const dx of [-22, 0, 22]) {
+        ctx.beginPath();
+        ctx.moveTo(dx, -48);
+        ctx.lineTo(dx * 0.4, 24);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "rgba(250, 204, 21, 0.34)";
+      ctx.beginPath();
+      ctx.moveTo(-30, -28);
+      ctx.lineTo(0, 32);
+      ctx.lineTo(30, -28);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    const maxT = f.attackMaxTimer || 15;
+    const prog = Math.max(0, Math.min(1, 1 - (f.stateTimer || 0) / maxT));
+    if (prog < 0.18 || prog > 0.78) return;
+
+    const combo = f.comboStep || 1;
+    const mainCol = combo === 3 ? "#fde047" : f.accent || (f.isPlayer ? "#38bdf8" : "#fb923c");
+    const radius = (combo === 3 ? 52 : combo === 2 ? 44 : 36) * (f.scale || 1);
+
+    ctx.save();
+    ctx.translate(sx + f.facing * 18, sy - 42);
+    ctx.scale(f.facing, 1);
+    if (combo === 2) ctx.scale(1, -0.85);
+    if (combo === 3) ctx.rotate(-0.38);
+
+    // Outer Colored Crescent Sweep
+    ctx.strokeStyle = mainCol;
+    ctx.lineWidth = combo === 3 ? 9 : 6.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, -0.95, 0.95);
+    ctx.stroke();
+
+    // Inner Hot-White Core Streak
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = combo === 3 ? 3.5 : 2.2;
+    ctx.beginPath();
+    ctx.arc(2, 0, radius * 0.94, -0.72, 0.72);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   // --- HD FIGHTER & MYTHIC HERO RENDERER: STREET, SKIING, LAKE SWIMMING & SKY PARAGLIDING! ---
   function drawFighter(ctx, f, camX, time, playerLevel = 1) {
     if (f.blinkHide) return;
@@ -1003,6 +1517,12 @@
       drawRect(ctx, sx - 7, sy - 25 - hop, 3, 3, "#090d16");
       drawRect(ctx, sx + 5, sy - 25 - hop, 3, 3, "#090d16");
       drawEnemyHeader(ctx, f, sx, sy - 42, playerLevel);
+      return;
+    }
+
+    // NON-HUMAN BEAST & CREATURE ENEMIES (Bats, Dogs, Wolves, Bears, Robo-Dogs, Boars, Swans, Sharks)!
+    if (!f.isPlayer && f.isBeast) {
+      drawBeastEnemy(ctx, f, sx, sy, groundY, unit, time, playerLevel);
       return;
     }
 
@@ -1071,12 +1591,13 @@
       return;
     }
 
-    // Shadow (smaller & fainter when soaring high on Paraglider!)
+    // Shadow (anchored on supporting platform surface if standing/jumping over a platform!)
+    const shadowY = groundY - (f.supportY || 0) - 2;
     ctx.fillStyle = f.isParagliding ? "rgba(0, 0, 0, 0.16)" : "rgba(0, 0, 0, 0.34)";
     ctx.beginPath();
     ctx.ellipse(
       sx,
-      groundY - 2,
+      shadowY,
       (f.onSkis ? 34 : f.isParagliding ? 16 : 22) * (f.scale || 1),
       5 * (f.scale || 1),
       0,
@@ -1167,10 +1688,60 @@
     const legOffset = walkCycle * 4.2;
     const bob = f.onSkis || f.isParagliding ? 1 : Math.abs(walkCycle * 1.5);
 
-    // ALL 16 PLAYABLE HEROES RENDER AS DISTINCT NON-HUMAN MYTHIC BEINGS!
+    // ALL 16 PLAYABLE HEROES (AND MIRROR IMAGE CLONES!) RENDER AS DISTINCT NON-HUMAN MYTHIC BEINGS!
     if (f.isPlayer && f.heroStyle) {
+      // Blademaster Wind Walk: Semi-transparent stealth + swift wind streaks!
+      if ((f.windWalkTimer || 0) > 0) {
+        ctx.globalAlpha = 0.44;
+      } else if (f.isIllusion) {
+        ctx.globalAlpha = 0.78;
+      }
+      if (isBladestorm) {
+        ctx.translate(0, -18);
+        ctx.rotate((time * 0.045) % (Math.PI * 2));
+        ctx.translate(0, 18);
+      }
       drawMythicHeroBody(ctx, f, walkCycle, bob, time, isDemon, isAvatar, isVengeance);
       ctx.restore();
+      drawAttackSlashArc(ctx, f, sx, sy, unit, time);
+
+      if ((f.windWalkTimer || 0) > 0) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(224, 242, 254, 0.75)";
+        ctx.lineWidth = 2.5;
+        for (let w = 0; w < 3; w++) {
+          const wy = sy - 20 - w * 20;
+          const wx = sx - f.facing * (18 + ((time * 0.18 + w * 14) % 28));
+          ctx.beginPath();
+          ctx.moveTo(wx, wy);
+          ctx.lineTo(wx - f.facing * 26, wy);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      if (f.ultKind === "immolation_aura" && (f.ultTimer || 0) > 0) {
+        ctx.save();
+        for (let fi = 0; fi < 6; fi++) {
+          const ang = time * 0.012 + (fi * Math.PI) / 3;
+          const fx = sx + Math.cos(ang) * 34;
+          const fy = sy - 12 + Math.sin(ang) * 10;
+          ctx.fillStyle = fi % 2 === 0 ? "#22c55e" : "#fde047";
+          ctx.beginPath();
+          ctx.arc(fx, fy - Math.abs(Math.sin(time * 0.02 + fi)) * 12, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      if (f.ultKind === "ult_locust" && (f.ultTimer || 0) > 0) {
+        ctx.save();
+        for (let li = 0; li < 8; li++) {
+          const ang = time * 0.016 + li * 0.78;
+          const lx = sx + Math.cos(ang) * (46 + (li % 3) * 14);
+          const ly = sy - 36 + Math.sin(ang * 1.4) * 24;
+          drawRoundedBox(ctx, lx - 4, ly - 2, 8, 4, 2, li % 2 === 0 ? "#a3e635" : "#fde047", "#090d16", 1);
+        }
+        ctx.restore();
+      }
       if (isBladestorm) {
         ctx.save();
         ctx.strokeStyle = "#ef4444";
@@ -1180,6 +1751,40 @@
           ctx.ellipse(sx, sy - 22 - b * 18, 54 - b * 6, 12, (time * 0.02) % Math.PI, 0, Math.PI * 2);
           ctx.stroke();
         }
+        ctx.restore();
+      }
+      // Player Bad-Luck / CC Visual Overlays: Spinning Dizzy Stars & Bubbling Green Poison!
+      if ((f.dizzyTimer || 0) > 0 || (f.stunTimer || 0) > 0) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.7)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(sx, sy - 86, 26, 7, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let s = 0; s < 3; s++) {
+          const ang = time * 0.01 + (s * Math.PI * 2) / 3;
+          const starX = sx + Math.cos(ang) * 26;
+          const starY = sy - 86 + Math.sin(ang) * 7;
+          drawCrispText(ctx, "★", starX, starY + 5, { size: 15, align: "center", color: s % 2 === 0 ? "#fde047" : "#f472b6" });
+        }
+        ctx.restore();
+      }
+      if ((f.poisonTimer || 0) > 0) {
+        ctx.save();
+        ctx.fillStyle = "rgba(34, 197, 94, 0.24)";
+        ctx.beginPath();
+        ctx.ellipse(sx, groundY - (f.supportY || 0) - 2, 30, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        for (let b = 0; b < 4; b++) {
+          const phase = ((time * 0.045 + b * 17) % 52);
+          const bx = sx + Math.sin(time * 0.008 + b * 2.1) * 18;
+          const by = sy - 16 - phase;
+          ctx.fillStyle = b % 2 === 0 ? "#4ade80" : "#a3e635";
+          ctx.beginPath();
+          ctx.arc(bx, by, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        drawCrispText(ctx, "☠", sx, sy - 96, { size: 16, align: "center", color: "#4ade80" });
         ctx.restore();
       }
       return;
@@ -1271,6 +1876,7 @@
     }
 
     ctx.restore();
+    drawAttackSlashArc(ctx, f, sx, sy, unit, time);
 
     // Enemy Bladestorm Spinning Cyclone!
     if (isBladestorm) {
@@ -1337,9 +1943,10 @@
         ? ` 🌿${t("hudRooted")}`
         : "";
     const skIcon = e.skillBadge ? ` ${e.skillBadge}` : "";
+    const nightIcon = window.ZCR && window.ZCR.game && window.ZCR.game.isNight ? " 🌙" : "";
     const label = e.isAirportCriminal
-      ? `🚨 Lv.${e.level}${skIcon}${ccTag}`
-      : `Lv.${e.level}${skIcon}${ccTag}`;
+      ? `🚨 Lv.${e.level}${skIcon}${nightIcon}${ccTag}`
+      : `Lv.${e.level}${skIcon}${nightIcon}${ccTag}`;
 
     drawCrispText(ctx, label, sx, topY - 8, {
       size: 13,
@@ -1387,12 +1994,97 @@
       drawAlpineGondola
     } = window.ZCR;
 
-    // 1. Sky
+    // 1. Sky (Dynamic Day / Sunset / Starry Night + Sunny / Rainy / Snowy Overcast!)
+    const env = window.ZCR && window.ZCR.game ? window.ZCR.game : null;
+    const isIndoorZone = zone.theme === "hallenbad" || zone.theme === "prime_interior";
+    const tPhase = !isIndoorZone && env ? env.timePhase || "day" : "day";
+    const wKind = !isIndoorZone && env ? env.weather || "sunny" : "indoor";
+
     const skyGrad = ctx.createLinearGradient(0, 0, 0, 440);
-    skyGrad.addColorStop(0, zone.skyTop);
-    skyGrad.addColorStop(1, zone.skyBottom);
+    if (tPhase === "night") {
+      skyGrad.addColorStop(0, "#030712");
+      skyGrad.addColorStop(0.55, "#0f172a");
+      skyGrad.addColorStop(1, "#1e1b4b");
+    } else if (tPhase === "dusk") {
+      skyGrad.addColorStop(0, "#1e1b4b");
+      skyGrad.addColorStop(0.52, "#9d174d");
+      skyGrad.addColorStop(1, "#f97316");
+    } else if (tPhase === "dawn") {
+      skyGrad.addColorStop(0, "#1e3a8a");
+      skyGrad.addColorStop(0.55, "#f472b6");
+      skyGrad.addColorStop(1, "#fde047");
+    } else if (wKind === "rainy") {
+      skyGrad.addColorStop(0, "#1e293b");
+      skyGrad.addColorStop(1, "#64748b");
+    } else if (wKind === "snowy") {
+      skyGrad.addColorStop(0, "#334155");
+      skyGrad.addColorStop(1, "#cbd5e1");
+    } else {
+      skyGrad.addColorStop(0, zone.skyTop);
+      skyGrad.addColorStop(1, zone.skyBottom);
+    }
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, W, 440);
+
+    // Sky Celestials: Radiant Sun (Sunny Day), Crescent Moon & Stars (Night), or Storm/Snow Clouds!
+    if (!isIndoorZone) {
+      if (tPhase === "night") {
+        // Twinkling Stars across Night Sky
+        for (let si = 0; si < 28; si++) {
+          const sxStar = ((si * 137 + 45) % 1240) + 20;
+          const syStar = ((si * 61 + 18) % 210) + 16;
+          const twinkle = 0.35 + Math.abs(Math.sin(time * 0.004 + si * 1.7)) * 0.65;
+          ctx.fillStyle = `rgba(248, 250, 252, ${twinkle.toFixed(2)})`;
+          ctx.fillRect(sxStar, syStar, si % 3 === 0 ? 3 : 2, si % 3 === 0 ? 3 : 2);
+        }
+        // Glowing Crescent Moon
+        const moonX = 1060 - (camX * 0.04) % 120;
+        const moonY = 82;
+        ctx.fillStyle = "rgba(254, 240, 138, 0.18)";
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, 44, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#080d1a";
+        ctx.beginPath();
+        ctx.arc(moonX + 9, moonY - 5, 20, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (wKind === "sunny") {
+        // Radiant Sun & Rotating Golden Corona Rays
+        const sunX = tPhase === "dawn" ? 240 : tPhase === "dusk" ? 1040 : 980;
+        const sunY = tPhase === "dawn" || tPhase === "dusk" ? 158 : 84;
+        const sunCol = tPhase === "dusk" ? "#fb923c" : "#fde047";
+        ctx.fillStyle = tPhase === "dusk" ? "rgba(251, 146, 60, 0.25)" : "rgba(253, 224, 71, 0.26)";
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 54 + Math.sin(time * 0.005) * 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = sunCol;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 28, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (wKind === "rainy" || wKind === "snowy") {
+        // Drifting Overcast Cloud Banks
+        const cloudCol = tPhase === "night"
+          ? "rgba(15, 23, 42, 0.78)"
+          : wKind === "rainy"
+          ? "rgba(51, 65, 85, 0.68)"
+          : "rgba(226, 232, 240, 0.65)";
+        ctx.fillStyle = cloudCol;
+        for (let ci = 0; ci < 6; ci++) {
+          const cx = ((ci * 250 + Math.floor(time * 0.018)) % 1460) - 90;
+          const cy = 48 + (ci % 3) * 26;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, 95, 26, 0, 0, Math.PI * 2);
+          ctx.ellipse(cx + 48, cy + 6, 72, 22, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
 
     const farX = -camX * 0.22;
 
@@ -1914,8 +2606,317 @@
       const shipStop = zone.transitStops.find((s) => s.mode === "ship");
       if (shipStop) drawLakeShipVehicle(ctx, shipStop.x - camX - 190, 358, time);
     } else if (zone.theme === "poly") {
+      // ETH POLYTERRASSE: GOTTFRIED SEMPER DOME + PANORAMIC GROSSMÜNSTER TWIN TOWERS OVER ZÜRICH!
       drawRect(ctx, 0, 315, W, 150, "#2e1065");
-      drawRoundedBox(ctx, 280 - camX, 118, 540, 345, 6, "#d6cebf", "#57534e", 3);
+      // Distant Grossmünster Twin Towers Silhouette in the Limmat Valley Below!
+      const gmFarX = 980 - camX * 0.25;
+      for (const txOff of [0, 56]) {
+        drawRoundedBox(ctx, gmFarX + txOff, 208, 34, 125, 2, "#4c1d95", "#a855f7", 1.5);
+        ctx.fillStyle = "#b91c1c";
+        ctx.beginPath();
+        ctx.arc(gmFarX + txOff + 17, 208, 16, Math.PI, 0);
+        ctx.fill();
+        drawRect(ctx, gmFarX + txOff + 15, 182, 4, 14, "#fde047");
+      }
+      // Semper's Neoclassical ETH Hauptgebäude + Observatory Dome
+      const ethX = 260 - camX * 0.55;
+      ctx.fillStyle = "#475569";
+      ctx.beginPath();
+      ctx.ellipse(ethX + 270, 122, 115, 58, 0, Math.PI, 0);
+      ctx.fill();
+      drawRoundedBox(ctx, ethX, 118, 540, 345, 6, "#d6cebf", "#57534e", 3);
+      for (let wx = ethX + 36; wx < ethX + 510; wx += 64) {
+        drawRoundedBox(ctx, wx, 158, 36, 58, 18, "#1e293b", "#78716c", 2);
+      }
+      drawCrispText(ctx, "ETH ZÜRICH • POLYTERRASSE PANORAMA", ethX + 270, 145, {
+        size: 18,
+        align: "center",
+        color: "#0f172a",
+        outline: "#ffffff",
+        outlineWidth: 3
+      });
+    } else if (zone.theme === "grossmunster") {
+      // ZÜRICH GROSSMÜNSTER & LIMMATQUAI: TWIN ROMANESQUE KARLSTURM & GLOCKENTURM + MÜNSTERBRÜCKE!
+      drawRect(ctx, 0, 348, W, 118, "#0284c7"); // Turquoise Limmat River
+      // Arched Stone Münsterbrücke Spanning the Limmat
+      for (let bx = (farX % 220) - 220; bx < W + 220; bx += 220) {
+        drawRect(ctx, bx, 336, 222, 26, "#cbd5e1");
+        ctx.fillStyle = "#0369a1";
+        ctx.beginPath();
+        ctx.ellipse(bx + 110, 368, 76, 24, 0, Math.PI, 0);
+        ctx.fill();
+      }
+      // Limmatquai Historic Pastel Guildhouses (Zunfthäuser)
+      const gColors = ["#e7e5e4", "#fed7aa", "#fef3c7", "#cbd5e1"];
+      for (let g = 0; g < 5; g++) {
+        const gx = 160 + g * 340 - camX * 0.45;
+        drawRoundedBox(ctx, gx, 232, 190, 130, 3, gColors[g % gColors.length], "#57534e", 2.5);
+        ctx.fillStyle = "#7c2d12";
+        ctx.beginPath();
+        ctx.moveTo(gx - 8, 234);
+        ctx.lineTo(gx + 95, 190);
+        ctx.lineTo(gx + 198, 234);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Monumental Sandstone GROSSMÜNSTER Cathedral & Twin Neo-Gothic Copper-Domed Towers!
+      const gmX = 640 - camX * 0.42;
+      drawRoundedBox(ctx, gmX + 58, 196, 184, 240, 4, "#d6ccc2", "#57534e", 3);
+      // Glowing Sigmar Polke Agate Stained-Glass Nave Windows
+      const agateCols = ["#38bdf8", "#f59e0b", "#10b981", "#ec4899"];
+      for (let w = 0; w < 4; w++) {
+        drawRoundedBox(ctx, gmX + 78 + w * 38, 238, 22, 68, 11, agateCols[w], "#44403c", 2);
+      }
+      for (const tOff of [0, 212]) {
+        const tx = gmX + tOff;
+        // 3-Stage Romanesque Sandstone Tower Shaft
+        drawRoundedBox(ctx, tx, 98, 88, 340, 3, "#d6bfa1", "#57534e", 3);
+        drawRect(ctx, tx - 4, 166, 96, 7, "#a8a29e");
+        drawRect(ctx, tx - 4, 242, 96, 7, "#a8a29e");
+        // Arched Belfry Windows
+        drawRoundedBox(ctx, tx + 18, 114, 20, 42, 10, "#1e293b", "#78716c", 2);
+        drawRoundedBox(ctx, tx + 50, 114, 20, 42, 10, "#1e293b", "#78716c", 2);
+        drawSBBClock(ctx, tx + 44, 198, 17, time);
+        // Stone Balustrade + Iconic Octagonal Red-Copper Cupola Dome & Spire!
+        drawRect(ctx, tx - 5, 90, 98, 10, "#e7e5e4");
+        ctx.fillStyle = "#b91c1c";
+        ctx.strokeStyle = "#450a0a";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(tx + 8, 90);
+        ctx.quadraticCurveTo(tx + 12, 42, tx + 44, 34);
+        ctx.quadraticCurveTo(tx + 76, 42, tx + 80, 90);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        drawRect(ctx, tx + 41, 10, 6, 26, "#facc15");
+      }
+      drawCrispText(ctx, "GROSSMÜNSTER ZÜRICH • KARLSTURM & LIMMATQUAI", gmX + 150, 184, {
+        size: 18,
+        align: "center",
+        color: "#fde047"
+      });
+      const shipStop = zone.transitStops.find((s) => s.mode === "ship");
+      if (shipStop) drawLakeShipVehicle(ctx, shipStop.x - camX - 180, 358, time);
+    } else if (zone.theme === "opernhaus") {
+      // ZÜRICH OPERNHAUS (1891 NEO-BAROQUE OPERA HOUSE) & SECHSELÄUTENPLATZ!
+      const opX = 520 - camX * 0.42;
+      // Curved Copper-Patina Auditorium Roof Dome Behind Pediment
+      ctx.fillStyle = "#0f766e";
+      ctx.beginPath();
+      ctx.ellipse(opX + 270, 134, 210, 74, 0, Math.PI, 0);
+      ctx.fill();
+      ctx.strokeStyle = "#5eead4";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      // Cream-White Sculpted Sandstone Neo-Baroque Facade
+      drawRoundedBox(ctx, opX, 132, 540, 334, 6, "#f5f5f4", "#78716c", 3.5);
+      // Classical Triangular Tympanum Pediment + Golden Apollo Lyre Crest
+      ctx.fillStyle = "#e7e5e4";
+      ctx.strokeStyle = "#57534e";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(opX + 90, 134);
+      ctx.lineTo(opX + 270, 68);
+      ctx.lineTo(opX + 450, 134);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      drawRoundedBox(ctx, opX + 258, 44, 24, 26, 8, "#facc15", "#713f12", 2);
+      // Grand Second-Tier Corinthian Loggia with Warm Chandelier Glow
+      for (let i = 0; i < 7; i++) {
+        const ax = opX + 48 + i * 66;
+        drawRoundedBox(ctx, ax, 168, 44, 86, 22, "#fef08a", "#78716c", 2.5);
+        drawRect(ctx, ax - 9, 160, 10, 102, "#d6d3d1"); // Corinthian Column
+      }
+      drawRect(ctx, opX + 20, 262, 500, 14, "#d6d3d1");
+      // Ground Portico Arches
+      for (let i = 0; i < 5; i++) {
+        drawRoundedBox(ctx, opX + 74 + i * 82, 304, 54, 158, 27, "#1e1b4b", "#a8a29e", 2.5);
+      }
+      drawCrispText(ctx, "OPERNHAUS ZÜRICH  •  SECHSELÄUTENPLATZ", opX + 270, 290, {
+        size: 18.5,
+        align: "center",
+        color: "#991b1b",
+        outline: "#ffffff",
+        outlineWidth: 3
+      });
+    } else if (zone.theme === "landesmuseum") {
+      // LANDESMUSEUM ZÜRICH: 1898 FAIRY-TALE CASTLE + MODERN CONCRETE BRIDGE WING AT PLATZSPITZ!
+      drawRect(ctx, 0, 355, W, 110, "#0284c7"); // Confluence of Limmat & Sihl
+      const lmX = 360 - camX * 0.42;
+      // Historicist Sandstone Castle Wings & Steep Slate Roofs
+      drawRoundedBox(ctx, lmX, 196, 520, 268, 4, "#d6ccc2", "#57534e", 3);
+      ctx.fillStyle = "#334155";
+      ctx.beginPath();
+      ctx.moveTo(lmX - 12, 198);
+      ctx.lineTo(lmX + 60, 138);
+      ctx.lineTo(lmX + 460, 138);
+      ctx.lineTo(lmX + 532, 198);
+      ctx.closePath();
+      ctx.fill();
+      // Grand Vaulted Stone Courtyard Archway
+      drawRoundedBox(ctx, lmX + 216, 305, 88, 160, 44, "#0f172a", "#78716c", 4);
+      // Central Tall Medieval-Revival Clock Tower & Conical Green-Copper Turrets!
+      drawRoundedBox(ctx, lmX + 224, 68, 72, 240, 3, "#cfc5b4", "#57534e", 3);
+      ctx.fillStyle = "#0f766e";
+      ctx.beginPath();
+      ctx.moveTo(lmX + 216, 70);
+      ctx.lineTo(lmX + 260, 10);
+      ctx.lineTo(lmX + 304, 70);
+      ctx.closePath();
+      ctx.fill();
+      drawSBBClock(ctx, lmX + 260, 114, 18, time);
+      for (const txOff of [-18, 488]) {
+        drawRoundedBox(ctx, lmX + txOff, 148, 50, 316, 6, "#d6ccc2", "#57534e", 2.5);
+        ctx.fillStyle = "#0f766e";
+        ctx.beginPath();
+        ctx.moveTo(lmX + txOff - 6, 150);
+        ctx.lineTo(lmX + txOff + 25, 92);
+        ctx.lineTo(lmX + txOff + 56, 150);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Christ & Gantenbein's Iconic Angular Modern Concrete Extension Wing!
+      const modX = lmX + 565;
+      ctx.fillStyle = "#cbd5e1";
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(modX, 464);
+      ctx.lineTo(modX, 205);
+      ctx.lineTo(modX + 145, 155);
+      ctx.lineTo(modX + 290, 225);
+      ctx.lineTo(modX + 290, 464);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      drawCrispText(ctx, "LANDESMUSEUM ZÜRICH • PLATZSPITZ", lmX + 260, 228, {
+        size: 18.5,
+        align: "center",
+        color: "#0f172a",
+        outline: "#ffffff",
+        outlineWidth: 3
+      });
+      const shipStop = zone.transitStops.find((s) => s.mode === "ship");
+      if (shipStop) drawLakeShipVehicle(ctx, shipStop.x - camX - 185, 358, time);
+    } else if (zone.theme === "honggerberg") {
+      // ETH HÖNGGERBERG (SCIENCE CITY): HCI FIVE-FINGER LABS, HIL TOWER & ETH eLINK SHUTTLE!
+      drawRect(ctx, 0, 345, W, 120, "#14532d"); // Green Käferberg / Hönggerberg Ridge
+      const hbX = 360 - camX * 0.42;
+      // Modernist HIL Physics & HCI Chemistry Five-Finger Glass/Concrete Wings
+      for (let f = 0; f < 4; f++) {
+        const fx = hbX + f * 175;
+        drawRoundedBox(ctx, fx, 124 + (f % 2) * 24, 142, 336 - (f % 2) * 24, 6, "#1e293b", "#94a3b8", 3);
+        for (let gy = 152; gy < 410; gy += 42) {
+          drawRect(ctx, fx + 14, gy, 114, 18, "rgba(56, 189, 248, 0.35)");
+        }
+        // Rooftop Solar PV Array
+        drawRect(ctx, fx + 8, 114 + (f % 2) * 24, 126, 8, "#0284c7");
+      }
+      // Elevated Science City Skybridge Connecting HCI Labs
+      drawRect(ctx, hbX, 242, 670, 20, "#cbd5e1");
+      drawCrispText(ctx, "ETH ZÜRICH • CAMPUS HÖNGGERBERG (SCIENCE CITY)", hbX + 335, 102, {
+        size: 19.5,
+        align: "center",
+        color: "#fde047"
+      });
+      // Rotating 3D Molecular Lattice Sculpture on Vladimir-Prelog-Weg Plaza!
+      const molX = 1420 - camX * 0.55;
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(molX, 290, 44, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let a = 0; a < 4; a++) {
+        const ang = time * 0.003 + (a * Math.PI) / 2;
+        drawRoundedBox(ctx, molX + Math.cos(ang) * 44 - 8, 290 + Math.sin(ang) * 44 - 8, 16, 16, 8, "#4ade80", "#090d16", 2);
+      }
+      // Parked Electric ETH Link Campus Shuttle Bus!
+      drawVBZBusVehicle(ctx, 1520 - camX, 356, "ETH LINK • ZENTRUM", "#1d4ed8");
+    } else if (zone.theme === "irchel") {
+      // USZ & UZH IRCHEL: STEPPED BIOMEDICAL CAMPUS TERRACES, IRCHELPARK POND & MEDICAL HELIPAD!
+      // Lush Green Irchelpark Hills & Reflecting Pond
+      drawRect(ctx, 0, 330, W, 135, "#15803d");
+      ctx.fillStyle = "#0284c7";
+      ctx.beginPath();
+      ctx.ellipse(1480 - camX * 0.45, 412, 260, 36, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Stepped Brutalist/Glass UZH & USZ Irchel Research Terraces with Terracotta/Teal Accents
+      const irX = 340 - camX * 0.42;
+      for (let tier = 0; tier < 3; tier++) {
+        const ty = 290 - tier * 62;
+        const tw = 680 - tier * 110;
+        const tx = irX + tier * 55;
+        drawRoundedBox(ctx, tx, ty, tw, 72, 4, "#e2e8f0", "#475569", 3);
+        drawRect(ctx, tx + 6, ty + 6, tw - 12, 10, tier === 2 ? "#dc2626" : "#0d9488");
+        for (let wx = tx + 22; wx < tx + tw - 30; wx += 44) {
+          drawRect(ctx, wx, ty + 24, 28, 34, "#0f172a");
+        }
+      }
+      // Rooftop USZ Irchel [ H ] Medical Helipad Beacon
+      drawRoundedBox(ctx, irX + 295, 132, 90, 34, 6, "#dc2626", "#ffffff", 2.5);
+      drawCrispText(ctx, "🚁 USZ [H]", irX + 340, 155, { size: 14, align: "center", color: "#ffffff", outline: null });
+      drawCrispText(ctx, "USZ & UNIVERSITÄT ZÜRICH • CAMPUS IRCHEL & IRCHELPARK", irX + 340, 114, {
+        size: 19,
+        align: "center",
+        color: "#fde047"
+      });
+    } else if (zone.theme === "canton_sbb") {
+      // 26-CANTON SWISS SBB STATION & REGIONAL LANDMARK ARCHITECTURE (Bern Bundeshaus, Matterhorn, Chur Viaduct, Lakes & Guildhalls)!
+      const cCode = (window.ZCR.getZoneCantonCode && window.ZCR.getZoneCantonCode(zone)) || zone.canton || "BE";
+      if (zone.cantonAlps) {
+        // Towering Alpine Peaks (including iconic Matterhorn pyramid in Valais!)
+        ctx.fillStyle = "#475569";
+        for (let m = 0; m < 5; m++) {
+          const mx = m * 360 + farX;
+          ctx.beginPath();
+          ctx.moveTo(mx - 160, 440);
+          ctx.lineTo(mx + (zone.cantonLandmark === "matterhorn" && m === 2 ? 25 : 0), zone.cantonLandmark === "matterhorn" && m === 2 ? 78 : 145 + (m % 2) * 35);
+          ctx.lineTo(mx + 185, 440);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#f8fafc";
+          ctx.beginPath();
+          ctx.moveTo(mx - 58, 250);
+          ctx.lineTo(mx + (zone.cantonLandmark === "matterhorn" && m === 2 ? 25 : 0), zone.cantonLandmark === "matterhorn" && m === 2 ? 78 : 145 + (m % 2) * 35);
+          ctx.lineTo(mx + 64, 250);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#475569";
+        }
+      }
+      if (zone.cantonLake) {
+        // Sparkling Cantonal Lake Horizon (Lac Léman, Lac de Neuchâtel, Zugersee, Sarnersee, Rheinfall!)
+        drawRect(ctx, 0, 352, W, 110, "#0284c7");
+        for (let wv = 40; wv < W; wv += 130) {
+          drawRect(ctx, wv + Math.sin(time * 0.003 + wv) * 12, 376 + (wv % 3) * 16, 48, 3, "rgba(224, 242, 254, 0.7)");
+        }
+      }
+      if (zone.cantonLandmark === "bundeshaus") {
+        // Bern Federal Palace (Bundeshaus) with iconic Copper-Green Patina Dome!
+        const bhX = 760 - camX * 0.42;
+        drawRoundedBox(ctx, bhX - 240, 190, 480, 270, 6, "#d6d3d1", "#57534e", 3);
+        ctx.fillStyle = "#2dd4bf";
+        ctx.beginPath();
+        ctx.arc(bhX, 190, 74, Math.PI, 0);
+        ctx.fill();
+        drawRect(ctx, bhX - 4, 94, 8, 26, "#facc15");
+      } else if (zone.cantonLandmark === "viaduct") {
+        // Graubünden RhB Stone Arch Railway Viaduct!
+        const vdX = 780 - camX * 0.38;
+        drawRect(ctx, vdX - 260, 224, 520, 22, "#a8a29e");
+        for (let p = -220; p <= 220; p += 110) {
+          drawRect(ctx, vdX + p - 14, 244, 28, 210, "#78716c");
+        }
+      }
+      // Modern SBB Bahnhof Canopy + Parked Red-White SBB InterCity Train!
+      const stX = 280 - camX * 0.55;
+      drawRoundedBox(ctx, stX, 206, 520, 252, 6, "#1e293b", "#cbd5e1", 3);
+      drawRect(ctx, stX + 12, 218, 496, 28, "#dc2626");
+      drawCrispText(ctx, `SBB CFF FFS • ${zone.shortName}`, stX + 260, 238, { size: 16, align: "center", color: "#ffffff", outline: null });
+      drawSBBTrainVehicle(ctx, stX + 35, 316, `IC • ${cCode}`, false);
+      drawCantonFlag(ctx, cCode, stX + 462, 258, 34);
     }
 
     // 3. Townhouses on Bahnhofstrasse
@@ -2058,6 +3059,50 @@
           310 + floatY,
           { size: 14, align: "center", color: solved ? "#bbf7d0" : "#090d16", outline: null }
         );
+      }
+    }
+
+    // 5d. 26-CANTON SWISS CONFEDERATION MISSION SEAL POST (Fly Every Canton's Own Coat-of-Arms Flag)!
+    const cantonCode = window.ZCR.getZoneCantonCode ? window.ZCR.getZoneCantonCode(zone) : null;
+    const cantonPostX = cantonCode && window.ZCR.getCantonPostX ? window.ZCR.getCantonPostX(zone) : null;
+    if (cantonCode && cantonPostX !== null) {
+      const cpx = cantonPostX - camX;
+      if (cpx > -210 && cpx < W + 210) {
+        const gRef = window.ZCR.game;
+        const doneSet = (gRef && gRef.completedCantons) || new Set();
+        const isDone = doneSet.has(cantonCode);
+        const cInfo = window.ZCR.getCantonInfo ? window.ZCR.getCantonInfo(cantonCode) : null;
+        const loc = window.ZCR.locText || ((o) => (o && o.en) || "");
+        const tFn = window.ZCR.t || ((k) => k);
+        const cName = cInfo ? loc(cInfo.name) : cantonCode;
+        const guardsNear =
+          !isDone &&
+          gRef &&
+          Array.isArray(gRef.enemies) &&
+          gRef.enemies.some((e) => e.state !== "ko" && !e.inWater && Math.abs(e.x - cantonPostX) <= 250);
+
+        // Granite Confederation Pedestal + Heraldic Canton Flag Shield!
+        drawRoundedBox(ctx, cpx - 22, 412, 44, 58, 5, "#64748b", "#090d16", 2.5);
+        drawRect(ctx, cpx - 4, 304, 8, 110, "#e2e8f0");
+        drawRoundedBox(ctx, cpx - 30, 326, 60, 60, 10, isDone ? "#14532d" : "#1e293b", isDone ? "#4ade80" : "#facc15", 3);
+        drawCantonFlag(ctx, cantonCode, cpx - 22, 334, 44);
+
+        const floatY = Math.sin(time * 0.008) * 4;
+        const bannerText = isDone
+          ? tFn("cantonPostDone", { code: cantonCode, done: doneSet.size })
+          : guardsNear
+          ? tFn("cantonPostGuardWarn", { code: cantonCode })
+          : tFn("cantonPostReady", { name: cName, code: cantonCode });
+        const bannerBg = isDone ? "#166534" : guardsNear ? "rgba(127, 29, 29, 0.94)" : "#facc15";
+        const bannerFg = isDone ? "#bbf7d0" : guardsNear ? "#fecaca" : "#090d16";
+
+        drawRoundedBox(ctx, cpx - 155, 268 + floatY, 310, 38, 10, bannerBg, "#090d16", 2.8);
+        drawCrispText(ctx, bannerText, cpx, 293 + floatY, {
+          size: 13.5,
+          align: "center",
+          color: bannerFg,
+          outline: null
+        });
       }
     }
 
@@ -2241,6 +3286,10 @@
       } else if (prop.type === "flag") {
         drawRect(ctx, px - 3, 280, 6, 192, "#cbd5e1");
         drawCountryFlag(ctx, getZoneCountryCode(zone), px + 4, 284, 38);
+        const propCanton = window.ZCR.getZoneCantonCode ? window.ZCR.getZoneCantonCode(zone) : null;
+        if (propCanton) {
+          drawCantonFlag(ctx, propCanton, px + 4, 330, 36);
+        }
       } else if (prop.type === "clock" || prop.type === "sbb_clock") {
         drawRect(ctx, px - 4, 318, 8, 154, "#1e293b");
         drawSBBClock(ctx, px, 305, prop.type === "sbb_clock" ? 30 : 22, time);
@@ -2525,6 +3574,1069 @@
     drawCrispText(ctx, descText, 54, 677, { size: 16, weight: "600", color: "#93c5fd" });
   }
 
+  // --- 2.5D JUMPABLE PLATFORMS, CLIMBABLE LADDERS, TREASURE CHESTS, CRATES & HAZARDS! ---
+  function drawPlatformObject(ctx, plat, camX) {
+    const sx = plat.x - camX;
+    if (sx < -220 || sx > 1500) return;
+
+    const halfW = plat.w / 2;
+    const topY = plat.z - plat.height;
+    const deckThick = plat.isCatwalk ? 16 : plat.height;
+    const st = plat.style || "street_awning";
+
+    // Ground Shadow under platform
+    ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+    ctx.beginPath();
+    ctx.ellipse(sx, plat.z + 2, halfW * 0.96, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (plat.isCatwalk) {
+      // High Balcony / Scaffolding / Lab Catwalk Pillars & Safety Back-Railing!
+      const pillarCol = st === "lab_catwalk" ? "#334155" : st === "stone_balcony" ? "#78716c" : "#78350f";
+      drawRect(ctx, sx - halfW + 10, topY + 12, 10, plat.height - 12, pillarCol);
+      drawRect(ctx, sx + halfW - 20, topY + 12, 10, plat.height - 12, pillarCol);
+      // Cross-bracing on scaffolding/lab catwalks
+      ctx.strokeStyle = st === "lab_catwalk" ? "#38bdf8" : "rgba(148, 163, 184, 0.55)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(sx - halfW + 15, topY + 16);
+      ctx.lineTo(sx + halfW - 15, plat.z - 6);
+      ctx.moveTo(sx + halfW - 15, topY + 16);
+      ctx.lineTo(sx - halfW + 15, plat.z - 6);
+      ctx.stroke();
+
+      // Back Safety Handrail
+      const railCol = st === "lab_catwalk" ? "#38bdf8" : st === "stone_balcony" ? "#d6ccc2" : "#facc15";
+      drawRect(ctx, sx - halfW + 4, topY - 22, plat.w - 8, 4, railCol);
+      for (let rx = sx - halfW + 14; rx <= sx + halfW - 14; rx += 46) {
+        drawRect(ctx, rx, topY - 22, 4, 22, railCol);
+      }
+
+      const deckFill = st === "lab_catwalk" ? "#1e293b" : st === "stone_balcony" ? "#a8a29e" : "#92400e";
+      const deckTop = st === "lab_catwalk" ? "#475569" : st === "stone_balcony" ? "#e7e5e4" : "#b45309";
+      drawRoundedBox(ctx, sx - halfW, topY, plat.w, deckThick, 4, deckFill, "#090d16", 2.5);
+      drawRoundedBox(ctx, sx - halfW + 2, topY - 5, plat.w - 4, 9, 3, deckTop, "#090d16", 1.5);
+      return;
+    }
+
+    // Low/Mid Jumpable Street Props (Crates/Pallets, Stone Ledges, Tech Pods, Bistro Planters, Ice Ledges!)
+    let frontCol = "#78350f";
+    let topCol = "#b45309";
+    let trimCol = "#fde047";
+    if (st === "stone_ledge") {
+      frontCol = "#78716c";
+      topCol = "#d6d3d1";
+      trimCol = "#f5f5f4";
+    } else if (st === "tech_pod") {
+      frontCol = "#1e293b";
+      topCol = "#334155";
+      trimCol = "#38bdf8";
+    } else if (st === "cargo_pallet") {
+      frontCol = "#1d4ed8";
+      topCol = "#3b82f6";
+      trimCol = "#facc15";
+    } else if (st === "ice_ledge") {
+      frontCol = "#38bdf8";
+      topCol = "#e0f2fe";
+      trimCol = "#ffffff";
+    }
+
+    drawRoundedBox(ctx, sx - halfW, topY, plat.w, plat.height, 6, frontCol, "#090d16", 2.5);
+    drawRoundedBox(ctx, sx - halfW + 2, topY - 6, plat.w - 4, 14, 4, topCol, "#090d16", 2);
+    drawRect(ctx, sx - halfW + 10, topY + 12, plat.w - 20, 4, trimCol);
+  }
+
+  function drawLadderObject(ctx, lad, camX, nearLadder, time) {
+    const sx = lad.x - camX;
+    if (sx < -80 || sx > 1360) return;
+
+    const botScreenY = lad.z - (lad.bottomY || 0);
+    const topScreenY = lad.z - lad.topY;
+
+    // Twin Steel/Wood Side Rails
+    drawRect(ctx, sx - 15, topScreenY - 8, 5, botScreenY - topScreenY + 10, "#cbd5e1");
+    drawRect(ctx, sx + 10, topScreenY - 8, 5, botScreenY - topScreenY + 10, "#cbd5e1");
+    drawRect(ctx, sx - 16, topScreenY - 8, 1.5, botScreenY - topScreenY + 10, "#090d16");
+    drawRect(ctx, sx + 15, topScreenY - 8, 1.5, botScreenY - topScreenY + 10, "#090d16");
+
+    // Horizontal Rungs Every 16px
+    for (let ry = botScreenY - 12; ry >= topScreenY; ry -= 16) {
+      drawRoundedBox(ctx, sx - 13, ry, 26, 4.5, 1.5, "#facc15", "#090d16", 1);
+    }
+
+    if (nearLadder) {
+      const floatY = Math.sin(time * 0.01) * 4;
+      drawRoundedBox(ctx, sx - 68, topScreenY - 38 + floatY, 136, 28, 8, "#fde047", "#090d16", 2.5);
+      drawCrispText(ctx, "▲ CLIMB [W / ↑]", sx, topScreenY - 19 + floatY, {
+        size: 13,
+        align: "center",
+        color: "#090d16",
+        outline: null
+      });
+    }
+  }
+
+  function drawTreasureChest(ctx, ch, camX, time) {
+    const sx = ch.x - camX;
+    const sy = ch.z - (ch.y || 0);
+    if (sx < -90 || sx > 1370) return;
+
+    if (ch.opened) {
+      drawRoundedBox(ctx, sx - 22, sy - 20, 44, 20, 4, "#78350f", "#090d16", 2);
+      drawRoundedBox(ctx, sx - 24, sy - 32, 48, 12, 4, "#92400e", "#facc15", 2);
+      return;
+    }
+
+    const glow = 0.25 + Math.abs(Math.sin(time * 0.006)) * 0.3;
+    ctx.fillStyle = `rgba(250, 204, 21, ${glow})`;
+    ctx.beginPath();
+    ctx.ellipse(sx, sy - 14, 30, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    drawRoundedBox(ctx, sx - 22, sy - 28, 44, 28, 5, "#92400e", "#090d16", 2.5);
+    drawRect(ctx, sx - 22, sy - 18, 44, 5, "#facc15");
+    drawRoundedBox(ctx, sx - 6, sy - 21, 12, 11, 3, "#fef08a", "#090d16", 1.5);
+    drawCrispText(ctx, "★ CHEST", sx, sy - 35, { size: 11.5, align: "center", color: "#fde047" });
+  }
+
+  function drawMysteryBox(ctx, mb, camX, time) {
+    const sx = mb.x - camX;
+    if (sx < -90 || sx > 1370) return;
+
+    const bob = !mb.opened && mb.floating ? Math.sin(time * 0.007 + (mb.x || 0) * 0.02) * 5 : 0;
+    const bonk = mb.bonkOffset || 0;
+    const sy = mb.z - (mb.y || 0) + bob - bonk;
+
+    // Ground Shadow beneath floating or grounded Mystery Box
+    ctx.fillStyle = mb.opened ? "rgba(0, 0, 0, 0.18)" : "rgba(168, 85, 247, 0.28)";
+    ctx.beginPath();
+    ctx.ellipse(sx, mb.z - 2, 20, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (mb.opened) {
+      // Spent Bronze Mystery Block
+      drawRoundedBox(ctx, sx - 20, sy - 38, 40, 38, 6, "#475569", "#090d16", 2.5);
+      drawRoundedBox(ctx, sx - 16, sy - 34, 32, 30, 4, "#334155", "#1e293b", 1.5);
+      for (const [rx, ry] of [[-13, -31], [10, -31], [-13, -9], [10, -9]]) {
+        drawRect(ctx, sx + rx, sy + ry, 3, 3, "#94a3b8");
+      }
+      return;
+    }
+
+    // Glowing Serendipity Aura!
+    const pulse = 0.26 + Math.abs(Math.sin(time * 0.008)) * 0.32;
+    ctx.fillStyle = `rgba(250, 204, 21, ${pulse})`;
+    ctx.beginPath();
+    ctx.arc(sx, sy - 19, 30, 0, Math.PI * 2);
+    ctx.fill();
+
+    const borderCol = Math.floor(time / 180) % 2 === 0 ? "#fde047" : "#e879f9";
+    drawRoundedBox(ctx, sx - 21, sy - 40, 42, 40, 7, "#d97706", "#090d16", 2.8);
+    drawRoundedBox(ctx, sx - 17, sy - 36, 34, 32, 5, "#facc15", borderCol, 2);
+
+    // 4 Corner Arcade Rivets
+    for (const [rx, ry] of [[-14, -33], [11, -33], [-14, -9], [11, -9]]) {
+      drawRect(ctx, sx + rx, sy + ry, 3.2, 3.2, "#78350f");
+    }
+
+    // Bold Crisp Question Mark (?) with Drop Shadow
+    drawCrispText(ctx, "?", sx + 1.5, sy - 10.5, {
+      size: 27,
+      align: "center",
+      color: "#78350f",
+      outline: null
+    });
+    drawCrispText(ctx, "?", sx, sy - 12, {
+      size: 27,
+      align: "center",
+      color: "#ffffff"
+    });
+  }
+
+  function drawBreakableCrate(ctx, cr, camX) {
+    const sx = cr.x - camX;
+    const sy = cr.z - (cr.y || 0);
+    if (sx < -80 || sx > 1360) return;
+
+    ctx.fillStyle = "rgba(0,0,0,0.28)";
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, 22, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const shakeX = (cr.hitShake || 0) > 0 ? ((cr.hitShake % 2 === 0 ? -3 : 3)) : 0;
+    if (cr.kind === "barrel") {
+      drawRoundedBox(ctx, sx - 18 + shakeX, sy - 38, 36, 38, 10, "#92400e", "#090d16", 2.5);
+      drawRect(ctx, sx - 18 + shakeX, sy - 29, 36, 4, "#475569");
+      drawRect(ctx, sx - 18 + shakeX, sy - 13, 36, 4, "#475569");
+    } else if (cr.kind === "tech_crate") {
+      drawRoundedBox(ctx, sx - 20 + shakeX, sy - 36, 40, 36, 5, "#1e293b", "#38bdf8", 2.5);
+      drawRect(ctx, sx - 12 + shakeX, sy - 22, 24, 6, "#4ade80");
+    } else {
+      drawRoundedBox(ctx, sx - 20 + shakeX, sy - 36, 40, 36, 4, "#b45309", "#090d16", 2.5);
+      ctx.strokeStyle = "#78350f";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(sx - 16 + shakeX, sy - 32);
+      ctx.lineTo(sx + 16 + shakeX, sy - 4);
+      ctx.moveTo(sx + 16 + shakeX, sy - 32);
+      ctx.lineTo(sx - 16 + shakeX, sy - 4);
+      ctx.stroke();
+    }
+  }
+
+  function drawStreetHazard(ctx, hz, camX, time) {
+    const sx = hz.x - camX;
+    const sy = hz.z;
+    if (sx < -120 || sx > 1400) return;
+
+    ctx.fillStyle = "rgba(239, 68, 68, 0.28)";
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, 28, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(sx, sy - 18);
+    if (hz.kind === "luggage_cart") {
+      drawRoundedBox(ctx, -24, -14, 48, 22, 4, "#eab308", "#090d16", 2.5);
+      drawRoundedBox(ctx, -16, -28, 30, 16, 3, "#dc2626", "#090d16", 2);
+      ctx.fillStyle = "#090d16";
+      ctx.beginPath();
+      ctx.arc(-14, 12, 6, 0, Math.PI * 2);
+      ctx.arc(14, 12, 6, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (hz.kind === "laser_drone") {
+      drawRoundedBox(ctx, -22, -8, 44, 16, 8, "#0f172a", "#ef4444", 2.5);
+      drawRect(ctx, -14, -2, 28, 4, "#38bdf8");
+    } else if (hz.kind === "snowball") {
+      ctx.rotate(hz.angle || 0);
+      ctx.fillStyle = "#f8fafc";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      // Rolling Wooden Barrel!
+      ctx.rotate(hz.angle || 0);
+      drawRoundedBox(ctx, -19, -19, 38, 38, 12, "#92400e", "#090d16", 2.5);
+      drawRect(ctx, -18, -5, 36, 4, "#facc15");
+      drawRect(ctx, -5, -18, 4, 36, "#475569");
+    }
+    ctx.restore();
+
+    if (Math.floor(time / 140) % 2 === 0) {
+      drawCrispText(ctx, "⚠️ JUMP!", sx, sy - 46, { size: 13, align: "center", color: "#fde047" });
+    }
+  }
+
+  function drawGroundShockwave(ctx, gw, camX) {
+    const sx = gw.x - camX;
+    const alpha = Math.max(0.15, gw.life / gw.maxLife);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = gw.isPlayerWave ? "#38bdf8" : "#ef4444";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.ellipse(sx, gw.z, gw.radius, Math.max(10, gw.radius * 0.28), 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(sx, gw.z, gw.radius * 0.88, Math.max(8, gw.radius * 0.24), 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // --- FOREGROUND DAY/NIGHT LIGHTING & DYNAMIC WEATHER OVERLAY (SUNBEAMS, RAIN + SPLASHES, SNOWFLAKES)! ---
+  function drawWorldAtmosphereAndWeather(ctx, zone, camX, gameEnv, time) {
+    if (!zone || !gameEnv) return;
+    const W = 1280;
+    const H = 720;
+    const isIndoor = zone.theme === "hallenbad" || zone.theme === "prime_interior";
+    if (isIndoor) return;
+
+    const phase = gameEnv.timePhase || "day";
+    const weather = gameEnv.weather || "sunny";
+
+    // 1. Evening Sunset Warmth or Nighttime Darkness Veil + Glowing Streetlight Cones!
+    if (phase === "dusk") {
+      ctx.fillStyle = "rgba(194, 65, 12, 0.14)";
+      ctx.fillRect(0, 0, W, H);
+    } else if (phase === "dawn") {
+      ctx.fillStyle = "rgba(244, 114, 182, 0.10)";
+      ctx.fillRect(0, 0, W, H);
+    } else if (phase === "night") {
+      ctx.fillStyle = "rgba(6, 11, 28, 0.36)";
+      ctx.fillRect(0, 0, W, H);
+
+      // Warm Golden Streetlamp Light Cones & Lit Pavement Pools every 420px!
+      ctx.save();
+      for (let wx = 220; wx < zone.width - 120; wx += 420) {
+        const lx = wx - camX;
+        if (lx < -160 || lx > W + 160) continue;
+        // Glowing Lamp Bulb Halo
+        ctx.fillStyle = "rgba(254, 240, 138, 0.32)";
+        ctx.beginPath();
+        ctx.arc(lx, 338, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(lx, 338, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Warm Light Cone onto Street
+        const coneGrad = ctx.createLinearGradient(lx, 340, lx, 590);
+        coneGrad.addColorStop(0, "rgba(253, 224, 71, 0.18)");
+        coneGrad.addColorStop(1, "rgba(253, 224, 71, 0.02)");
+        ctx.fillStyle = coneGrad;
+        ctx.beginPath();
+        ctx.moveTo(lx - 10, 340);
+        ctx.lineTo(lx - 92, 590);
+        ctx.lineTo(lx + 92, 590);
+        ctx.lineTo(lx + 10, 340);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 2. Weather Particles: Sunny Rays, Slanted Rain + Puddle Ripples, or Swirling Snowflakes!
+    if (weather === "sunny" && (phase === "day" || phase === "dawn")) {
+      ctx.save();
+      ctx.fillStyle = "rgba(254, 249, 195, 0.06)";
+      for (let ri = 0; ri < 3; ri++) {
+        const rx = 680 + ri * 175 + Math.sin(time * 0.0015 + ri) * 20;
+        ctx.beginPath();
+        ctx.moveTo(rx, 0);
+        ctx.lineTo(rx - 180, H);
+        ctx.lineTo(rx - 95, H);
+        ctx.lineTo(rx + 65, 0);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    } else if (weather === "rainy") {
+      ctx.save();
+      ctx.strokeStyle = phase === "night" ? "rgba(125, 211, 252, 0.52)" : "rgba(186, 230, 253, 0.62)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < 68; i++) {
+        const rx = ((i * 97 + Math.floor(time * 0.45) * -1 + 90000) % (W + 120)) - 40;
+        const ry = ((i * 73 + Math.floor(time * 0.98)) % (H + 60)) - 30;
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx - 9, ry + 22);
+      }
+      ctx.stroke();
+
+      // Street Pavement Raindrop Splash Ripples!
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.48)";
+      ctx.lineWidth = 1.5;
+      for (let s = 0; s < 14; s++) {
+        const prog = ((time * 0.005 + s * 0.37) % 1);
+        const px = ((s * 163 + Math.floor(camX * -0.3) + 50000) % W);
+        const pz = 505 + (s % 6) * 28;
+        ctx.beginPath();
+        ctx.ellipse(px, pz, 4 + prog * 14, 1.5 + prog * 4, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (weather === "snowy") {
+      ctx.save();
+      for (let i = 0; i < 64; i++) {
+        const speedY = 0.08 + (i % 3) * 0.045;
+        const drift = Math.sin(time * 0.0022 + i * 0.9) * 26;
+        const sx = ((i * 89 + Math.floor(drift) + 50000) % (W + 60)) - 30;
+        const sy = ((i * 67 + Math.floor(time * speedY)) % (H + 40)) - 20;
+        const rad = i % 4 === 0 ? 4.2 : i % 2 === 0 ? 3.0 : 2.1;
+        ctx.fillStyle = i % 3 === 0 ? "rgba(255, 255, 255, 0.92)" : "rgba(224, 242, 254, 0.78)";
+        ctx.beginPath();
+        ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  // --- GEOGRAPHIC MAP OF SWITZERLAND SHOWING ALL 26 CANTONS & COLORED COMPLETION ([C])! ---
+  const SWISS_CANTON_GEO_POLYS = [
+    // Drawn back-to-front so smaller enclaves (BS, AR, AI, ZG, OW, NW) sit crisply atop surrounding cantons!
+    { code: "GR", labelPos: [835, 345], pts: [[718, 286], [796, 284], [892, 238], [972, 272], [948, 386], [872, 420], [786, 434], [710, 408], [638, 400], [640, 326], [718, 326]] },
+    { code: "VS", labelPos: [388, 456], pts: [[216, 444], [272, 408], [394, 396], [520, 380], [548, 448], [438, 510], [284, 514], [218, 484]] },
+    { code: "BE", labelPos: [368, 296], pts: [[244, 198], [316, 198], [318, 212], [424, 200], [458, 262], [472, 356], [394, 396], [324, 386], [314, 280], [262, 256]] },
+    { code: "VD", labelPos: [176, 376], pts: [[88, 436], [92, 350], [184, 314], [244, 344], [268, 408], [214, 442], [132, 418]] },
+    { code: "TI", labelPos: [634, 466], pts: [[548, 398], [638, 402], [708, 410], [684, 504], [638, 544], [586, 492]] },
+    { code: "SG", labelPos: [724, 248], pts: [[642, 126], [768, 118], [812, 168], [796, 284], [718, 286], [662, 224]] },
+    { code: "ZH", labelPos: [580, 142], pts: [[516, 86], [626, 72], [642, 196], [580, 216], [524, 188]] },
+    { code: "AG", labelPos: [468, 142], pts: [[416, 94], [516, 86], [524, 188], [424, 198]] },
+    { code: "LU", labelPos: [478, 238], pts: [[424, 200], [524, 190], [530, 276], [458, 286]] },
+    { code: "FR", labelPos: [284, 344], pts: [[246, 292], [314, 280], [324, 386], [268, 408], [244, 344]] },
+    { code: "NE", labelPos: [204, 262], pts: [[154, 246], [238, 212], [262, 256], [188, 310]] },
+    { code: "JU", labelPos: [272, 152], pts: [[212, 126], [316, 106], [336, 158], [242, 196]] },
+    { code: "SO", labelPos: [368, 182], pts: [[316, 160], [418, 148], [424, 200], [318, 212]] },
+    { code: "BL", labelPos: [368, 124], pts: [[318, 106], [408, 96], [418, 148], [336, 158]] },
+    { code: "TG", labelPos: [692, 96], pts: [[628, 68], [748, 66], [764, 118], [642, 126]] },
+    { code: "SH", labelPos: [588, 42], pts: [[546, 16], [630, 16], [634, 66], [548, 68]] },
+    { code: "SZ", labelPos: [620, 252], pts: [[580, 216], [662, 216], [662, 288], [576, 288]] },
+    { code: "GL", labelPos: [680, 280], pts: [[662, 226], [718, 232], [718, 326], [640, 326]] },
+    { code: "UR", labelPos: [586, 352], pts: [[526, 340], [578, 288], [640, 296], [638, 402], [548, 398]] },
+    { code: "OW", labelPos: [492, 318], pts: [[458, 288], [524, 280], [526, 342], [472, 354]] },
+    { code: "NW", labelPos: [550, 308], pts: [[524, 278], [576, 274], [576, 336], [526, 338]] },
+    { code: "ZG", labelPos: [552, 210], pts: [[524, 188], [580, 186], [580, 232], [528, 236]] },
+    { code: "AR", labelPos: [744, 162], pts: [[708, 140], [782, 138], [780, 182], [708, 184]] },
+    { code: "AI", labelPos: [754, 204], pts: [[722, 184], [786, 182], [784, 222], [722, 222]] },
+    { code: "BS", labelPos: [344, 82], pts: [[318, 62], [370, 62], [370, 104], [318, 104]] },
+    { code: "GE", labelPos: [92, 468], pts: [[58, 450], [120, 432], [128, 480], [70, 498]] }
+  ];
+
+  function drawCantonsModal(ctx, completedSet, currentZone, time) {
+    const W = 1280;
+    const H = 720;
+    const t = window.ZCR.t || ((k) => k);
+    const loc = window.ZCR.locText || ((o) => (o && o.en) || "");
+    const currCanton = window.ZCR.getZoneCantonCode ? window.ZCR.getZoneCantonCode(currentZone) : null;
+    const doneCount = completedSet ? completedSet.size : 0;
+    const pct = Math.round((doneCount / 26) * 100);
+
+    ctx.fillStyle = "rgba(5, 9, 18, 0.95)";
+    ctx.fillRect(0, 0, W, H);
+
+    drawRoundedBox(ctx, 28, 16, W - 56, H - 32, 16, "#0b1220", "#facc15", 3);
+    drawRoundedBox(ctx, 32, 20, W - 64, 66, 13, "#991b1b");
+    drawSwissFlag(ctx, 52, 33, 40);
+    drawCrispText(ctx, t("cantonsModalTitle"), 106, 51, { size: 21, color: "#fde047" });
+    drawCrispText(ctx, t("cantonsModalSub"), 106, 74, { size: 13.5, color: "#ffffff", outline: null });
+
+    // Top-Right Progress Pill & Bar
+    drawRoundedBox(ctx, W - 294, 29, 244, 48, 10, "#090d16", doneCount >= 26 ? "#4ade80" : "#fde047", 2);
+    drawCrispText(ctx, `${doneCount} / 26 (${pct}%)`, W - 172, 51, {
+      size: 18,
+      align: "center",
+      family: FONT_MONO,
+      color: doneCount >= 26 ? "#4ade80" : "#fde047",
+      outline: null
+    });
+    drawRoundedBox(ctx, W - 278, 59, 212, 10, 5, "#1e293b");
+    if (doneCount > 0) {
+      drawRoundedBox(ctx, W - 278, 59, Math.max(8, Math.round((212 * doneCount) / 26)), 10, 5, "#22c55e");
+    }
+
+    // Geographic Map Frame (x: 46..1234, y: 94..616)
+    drawRoundedBox(ctx, 46, 94, W - 92, 520, 14, "#0f172a", "#334155", 2);
+
+    const mx = (nx) => 116 + nx * 1.03;
+    const my = (ny) => 94 + ny * 0.91;
+
+    // Subtle Major Swiss Lakes (Lac Léman, Bodensee, Lac de Neuchâtel) for Geographic Orientation!
+    ctx.fillStyle = "rgba(14, 165, 233, 0.34)";
+    ctx.beginPath();
+    ctx.ellipse(mx(152), my(430), 58, 18, -0.18, 0, Math.PI * 2); // Lake Geneva
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(mx(760), my(58), 54, 16, 0.22, 0, Math.PI * 2); // Lake Constance (Bodensee)
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(mx(222), my(282), 28, 9, -0.5, 0, Math.PI * 2); // Lake Neuchâtel
+    ctx.fill();
+
+    // 1. Draw All 26 Contiguous Swiss Canton Territories (Distinct Colors for Completed vs Uncompleted!)
+    SWISS_CANTON_GEO_POLYS.forEach((poly) => {
+      const done = Boolean(completedSet && completedSet.has(poly.code));
+      const isHere = currCanton === poly.code;
+
+      ctx.save();
+      ctx.beginPath();
+      poly.pts.forEach(([px, py], i) => {
+        if (i === 0) ctx.moveTo(mx(px), my(py));
+        else ctx.lineTo(mx(px), my(py));
+      });
+      ctx.closePath();
+
+      // Completed Cantons = Rich Emerald Green! Uncompleted = Slate Blue! Current = Indigo-Blue / Bright Emerald!
+      ctx.fillStyle = done
+        ? isHere
+          ? "#16a34a"
+          : "#15803d"
+        : isHere
+        ? "#1d4ed8"
+        : "#1e293b";
+      ctx.fill();
+
+      ctx.lineJoin = "round";
+      ctx.lineWidth = isHere ? 3.5 : done ? 2.4 : 1.8;
+      ctx.strokeStyle = isHere ? "#fde047" : done ? "#86efac" : "#64748b";
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // 2. Draw Subtle SBB Rail Trunk Network Across the Map
+    const sbbCorridors = [
+      [[92, 468], [176, 376], [284, 344], [368, 296], [468, 142], [580, 142], [692, 96], [724, 248]],
+      [[344, 82], [368, 124], [468, 142], [478, 238], [586, 352], [634, 466]],
+      [[580, 142], [552, 210], [620, 252], [835, 345]],
+      [[176, 376], [388, 456], [586, 352]]
+    ];
+    ctx.save();
+    ctx.strokeStyle = "rgba(248, 250, 252, 0.22)";
+    ctx.lineWidth = 2;
+    for (const line of sbbCorridors) {
+      ctx.beginPath();
+      line.forEach(([lx, ly], idx) => {
+        if (idx === 0) ctx.moveTo(mx(lx), my(ly));
+        else ctx.lineTo(mx(lx), my(ly));
+      });
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 3. Draw Every Canton's Heraldic Flag + Code + Completion Checkmark Right on Its Territory!
+    SWISS_CANTON_GEO_POLYS.forEach((poly) => {
+      const done = Boolean(completedSet && completedSet.has(poly.code));
+      const isHere = currCanton === poly.code;
+      const cx = mx(poly.labelPos[0]);
+      const cy = my(poly.labelPos[1]);
+      const compact = ["BS", "AI", "AR", "ZG", "NW", "OW"].includes(poly.code);
+      const flagSize = compact ? 17 : 22;
+
+      drawCantonFlag(ctx, poly.code, cx - flagSize / 2, cy - flagSize - 2, flagSize);
+
+      const tag = done ? `✓${poly.code}` : poly.code;
+      drawCrispText(ctx, tag, cx, cy + 12, {
+        size: compact ? 10.5 : 12,
+        align: "center",
+        family: FONT_MONO,
+        color: done ? "#bbf7d0" : isHere ? "#fde047" : "#f8fafc",
+        outlineWidth: 3
+      });
+
+      if (isHere) {
+        const pulse = 3 + Math.abs(Math.sin(time * 0.01)) * 3;
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy - 6, flagSize * 0.85 + pulse, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    });
+
+    // Bottom Color Legend + Current Canton Info + Close Hint
+    drawRoundedBox(ctx, 46, 622, W - 92, 36, 8, "#162033", "#334155", 1.5);
+    drawRoundedBox(ctx, 68, 631, 18, 18, 4, "#15803d", "#86efac", 1.5);
+    drawCrispText(ctx, t("mapLegendDone"), 94, 645, { size: 13, color: "#86efac", outline: null });
+
+    drawRoundedBox(ctx, 276, 631, 18, 18, 4, "#1e293b", "#64748b", 1.5);
+    drawCrispText(ctx, t("mapLegendTodo"), 302, 645, { size: 13, color: "#cbd5e1", outline: null });
+
+    drawRoundedBox(ctx, 492, 631, 18, 18, 4, "#1d4ed8", "#fde047", 2);
+    const currInfo = currCanton && window.ZCR.getCantonInfo ? window.ZCR.getCantonInfo(currCanton) : null;
+    const hereStr = currInfo ? `${t("mapLegendHere")}: ${loc(currInfo.name)} (${currCanton} • ${currInfo.station})` : t("mapLegendHere");
+    drawCrispText(ctx, hereStr, 518, 645, { size: 13, color: "#fde047", outline: null });
+
+    drawCrispText(ctx, t("cantonsResume"), W / 2, 682, {
+      size: 13.5,
+      align: "center",
+      color: "#93c5fd",
+      outline: null
+    });
+  }
+
+  // --- AUTHENTIC ANIMATED HERO SUMMONS, MIRROR IMAGES, SPELL ZONES & SHAPED PROJECTILES (ZERO PLAIN BOXES!) ---
+  function drawSummonedUnit(ctx, sm, player, camX, time) {
+    const sx = sm.x - camX;
+    if (sx < -140 || sx > 1420) return;
+
+    // 1. BLADEMASTER MIRROR IMAGE & WARDEN SPIRIT CLONE: Exact Animated Mythic Hero Body + Weapon Slash!
+    if (sm.kind === "blade_clone" || sm.kind === "vengeance_clone") {
+      const p = player || {};
+      ctx.fillStyle = sm.kind === "vengeance_clone" ? "rgba(147, 51, 234, 0.32)" : "rgba(56, 189, 248, 0.28)";
+      ctx.strokeStyle = sm.kind === "vengeance_clone" ? "#c084fc" : "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(sx, sm.z - 2, 26, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      drawFighter(
+        ctx,
+        {
+          id: sm.id,
+          isPlayer: true,
+          isIllusion: true,
+          heroStyle: p.heroStyle || "blademaster",
+          x: sm.x,
+          z: sm.z,
+          y: sm.y || 0,
+          facing: sm.facing,
+          state: (sm.atkAnim || 0) > 0 ? "punch" : "walk",
+          stateTimer: sm.atkAnim || 0,
+          attackMaxTimer: 15,
+          comboStep: (sm.id % 3) + 1,
+          shirt: sm.kind === "vengeance_clone" ? "#1e1b4b" : p.shirt || "#991b1b",
+          pants: p.pants || "#1e293b",
+          skin: sm.kind === "vengeance_clone" ? "#a855f7" : p.skin || "#4ade80",
+          hair: p.hair || "#111827",
+          accent: sm.kind === "vengeance_clone" ? "#c084fc" : "#38bdf8",
+          scale: 0.96
+        },
+        camX,
+        time,
+        p.level || 1
+      );
+      return;
+    }
+
+    // 2. FAR SEER FERAL SPIRIT WOLF: Full Quadruped Wolf Sprite with Ghostly Spirit Aura!
+    if (sm.kind === "wolf") {
+      ctx.fillStyle = "rgba(125, 211, 252, 0.28)";
+      ctx.beginPath();
+      ctx.ellipse(sx, sm.z - 2, 24, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      drawFighter(
+        ctx,
+        {
+          id: sm.id,
+          isPlayer: false,
+          isBeast: true,
+          beastKind: "wolf",
+          x: sm.x,
+          z: sm.z,
+          y: sm.y || 0,
+          facing: sm.facing,
+          state: (sm.atkAnim || 0) > 0 ? "punch" : "walk",
+          hp: 0,
+          scale: 0.96
+        },
+        camX,
+        time,
+        1
+      );
+      return;
+    }
+
+    const bob = Math.sin(time * 0.01 + (sm.id || 0)) * 4;
+    const sy = sm.z - (sm.y || 0) + bob;
+
+    // Ground shadow
+    ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+    ctx.beginPath();
+    ctx.ellipse(sx, sm.z - 2, 22, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.scale(sm.facing || 1, 1);
+
+    if (sm.kind === "water_elemental") {
+      // Swirling Cresting Ocean Wave Elemental!
+      ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
+      ctx.beginPath();
+      ctx.ellipse(0, -4, 28, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#0284c7";
+      ctx.strokeStyle = "#bae6fd";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-20, -2);
+      ctx.quadraticCurveTo(-24, -32, -8, -54);
+      ctx.quadraticCurveTo(6, -66, 18, -50);
+      ctx.quadraticCurveTo(24, -26, 18, -2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // White Seafoam Crest & Bracers + Glowing Eyes
+      drawRoundedBox(ctx, -10, -60, 22, 9, 4, "#f0f9ff", "#38bdf8", 1.5);
+      drawRoundedBox(ctx, 12, -38, 16, 10, 5, "#38bdf8", "#f0f9ff", 2);
+      drawRect(ctx, 4, -44, 5, 4, "#fef08a");
+      drawRect(ctx, 11, -44, 5, 4, "#fef08a");
+    } else if (sm.kind === "treant") {
+      // Walking Gnarled Oak Treant with Leafy Canopy & Branch Fists!
+      const step = Math.sin(time * 0.015 + sm.id) * 4;
+      drawRoundedBox(ctx, -12 + step, -18, 9, 18, 3, "#5c3a21", "#090d16", 2);
+      drawRoundedBox(ctx, 3 - step, -18, 9, 18, 3, "#5c3a21", "#090d16", 2);
+      drawRoundedBox(ctx, -15, -46, 30, 30, 6, "#78350f", "#090d16", 2.5);
+      // Leafy Forest Crown
+      ctx.fillStyle = "#15803d";
+      ctx.beginPath();
+      ctx.arc(-10, -54, 16, 0, Math.PI * 2);
+      ctx.arc(10, -54, 16, 0, Math.PI * 2);
+      ctx.arc(0, -64, 18, 0, Math.PI * 2);
+      ctx.fill();
+      drawRect(ctx, 3, -38, 5, 4, "#fde047");
+      drawRect(ctx, 10, -38, 5, 4, "#fde047");
+      drawRoundedBox(ctx, 12, -34, 15, 9, 3, "#5c3a21", "#090d16", 2);
+    } else if (sm.kind === "serpent_ward") {
+      // Carved Tiki Stake + Coiled Hooded Fire-Cobra!
+      const sway = Math.sin(time * 0.012 + sm.id) * 3;
+      drawRoundedBox(ctx, -7, -28, 14, 28, 3, "#78350f", "#090d16", 2);
+      ctx.fillStyle = "#eab308";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(sway, -42, 16, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      drawRoundedBox(ctx, -6 + sway, -54, 16, 12, 5, "#16a34a", "#fde047", 2);
+      drawRect(ctx, 5 + sway, -50, 4, 3, "#ef4444");
+      drawRect(ctx, 10 + sway, -46, 7, 2, "#ef4444"); // Forked tongue!
+    } else if (sm.kind === "beetle") {
+      // 6-Legged Horned Armored Carrion Scarab!
+      const legWig = Math.sin(time * 0.03 + sm.id) * 3;
+      for (const lx of [-12, 0, 10]) {
+        drawRect(ctx, lx + legWig * 0.4, -8, 4, 8, "#1e1b4b");
+      }
+      drawRoundedBox(ctx, -18, -24, 34, 18, 9, "#312e81", "#a855f7", 2.2);
+      // Curved Golden Rhinoceros Beetle Horn!
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.moveTo(14, -16);
+      ctx.lineTo(27, -28);
+      ctx.lineTo(19, -12);
+      ctx.closePath();
+      ctx.fill();
+      drawRect(ctx, 11, -20, 4, 3, "#4ade80");
+    } else if (sm.kind === "phoenix") {
+      // Blazing Winged Fire-Phoenix Soaring Overhead!
+      const flap = Math.sin(time * 0.03) * 18;
+      ctx.fillStyle = "#f97316";
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2;
+      for (const sgn of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(0, -14);
+        ctx.lineTo(sgn * 34, -34 + flap);
+        ctx.lineTo(sgn * 22, -6 + flap * 0.4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      drawRoundedBox(ctx, -14, -22, 28, 16, 8, "#ef4444", "#fde047", 2);
+      drawRoundedBox(ctx, 10, -28, 14, 12, 6, "#fde047", "#ea580c", 1.8);
+      drawRect(ctx, 22, -23, 8, 4, "#ffffff"); // Beak
+      drawRect(ctx, -28, -18, 16, 5, "#fde047"); // Flame tail
+    } else if (sm.kind === "owl_companion") {
+      // Silver-Cyan Spectral Moon Owl!
+      const flap = Math.sin(time * 0.032) * 14;
+      ctx.fillStyle = "rgba(125, 211, 252, 0.85)";
+      ctx.strokeStyle = "#e0f2fe";
+      ctx.lineWidth = 2;
+      for (const sgn of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(0, -10);
+        ctx.lineTo(sgn * 26, -24 + flap);
+        ctx.lineTo(sgn * 16, -4 + flap * 0.3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      drawRoundedBox(ctx, -10, -18, 20, 14, 7, "#38bdf8", "#ffffff", 1.8);
+      drawRect(ctx, 4, -14, 4, 4, "#fde047");
+    } else if (sm.kind === "infernal") {
+      // Towering Obsidian & Neon-Green Fel Meteor Golem!
+      const step = Math.sin(time * 0.014 + sm.id) * 4;
+      drawRoundedBox(ctx, -16 + step, -24, 12, 24, 3, "#18181b", "#22c55e", 2.2);
+      drawRoundedBox(ctx, 4 - step, -24, 12, 24, 3, "#18181b", "#22c55e", 2.2);
+      drawRoundedBox(ctx, -22, -62, 44, 40, 8, "#18181b", "#4ade80", 3);
+      drawRoundedBox(ctx, -12, -76, 24, 18, 5, "#14532d", "#4ade80", 2.5);
+      drawRect(ctx, 2, -70, 7, 5, "#a3e635");
+      drawRoundedBox(ctx, 16, -52, 16, 18, 5, "#18181b", "#4ade80", 2.5);
+    } else if (sm.kind === "undead_knight") {
+      // Armored Skeletal Runeblade Death-Warrior!
+      const step = Math.sin(time * 0.018 + sm.id) * 4;
+      drawRoundedBox(ctx, -10 + step, -20, 8, 20, 2, "#1e293b", "#090d16", 2);
+      drawRoundedBox(ctx, 2 - step, -20, 8, 20, 2, "#1e293b", "#090d16", 2);
+      drawRoundedBox(ctx, -13, -46, 26, 28, 4, "#1e1b4b", "#38bdf8", 2.2);
+      drawRoundedBox(ctx, -10, -62, 20, 16, 5, "#e2e8f0", "#090d16", 2);
+      drawRect(ctx, 2, -57, 5, 4, "#38bdf8");
+      // Glowing Cyan Runeblade!
+      drawRoundedBox(ctx, 12, -48, 22, 6, 2, "#38bdf8", "#ffffff", 1.5);
+    }
+    ctx.restore();
+  }
+
+  function drawSpellZoneEffect(ctx, sz, camX, time) {
+    const sx = sz.x - camX;
+    if (sx < -220 || sx > 1500) return;
+
+    ctx.save();
+    if (sz.kind === "blizzard") {
+      ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
+      ctx.beginPath();
+      ctx.ellipse(sx, sz.z, sz.radius, 26, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Falling Crystalline Ice Shards from the Sky!
+      for (let i = 0; i < 9; i++) {
+        const dropProg = ((time * 0.38 + i * 31) % 180);
+        const ix = sx - sz.radius * 0.8 + ((i * 37) % Math.max(40, sz.radius * 1.6));
+        const iy = sz.z - 180 + dropProg;
+        ctx.fillStyle = i % 2 === 0 ? "#bae6fd" : "#38bdf8";
+        ctx.beginPath();
+        ctx.moveTo(ix, iy - 16);
+        ctx.lineTo(ix - 5, iy);
+        ctx.lineTo(ix, iy + 8);
+        ctx.lineTo(ix + 5, iy);
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else if (sz.kind === "flame_strike") {
+      ctx.fillStyle = "rgba(239, 68, 68, 0.30)";
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(sx, sz.z, sz.radius, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Roaring Rising Pillars of Fire!
+      for (let f = 0; f < 7; f++) {
+        const rise = ((time * 0.32 + f * 23) % 115);
+        const fx = sx + Math.sin(time * 0.01 + f * 1.3) * (sz.radius * 0.65);
+        const fy = sz.z - 8 - rise;
+        const r = Math.max(4, 18 - rise * 0.11);
+        ctx.fillStyle = f % 2 === 0 ? "rgba(239, 68, 68, 0.82)" : "rgba(250, 204, 21, 0.85)";
+        ctx.beginPath();
+        ctx.arc(fx, fy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (sz.kind === "impale") {
+      // Erupting Subterranean Stone Spikes!
+      const count = 6;
+      for (let s = 0; s < count; s++) {
+        const spX = sx + sz.dir * (s * 46);
+        const h = 48 + Math.sin((sz.timer / 24) * Math.PI) * 28;
+        ctx.fillStyle = "#57534e";
+        ctx.strokeStyle = "#a855f7";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(spX - 13, sz.z + 2);
+        ctx.lineTo(spX + sz.dir * 6, sz.z - h);
+        ctx.lineTo(spX + 13, sz.z + 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawSkillProjectile(ctx, orb, camX, time) {
+    const ox = orb.x - camX;
+    const oy = orb.z - (orb.y || 42);
+    if (ox < -80 || ox > 1360) return;
+
+    const dir = Math.sign(orb.vx || 1) || 1;
+    ctx.save();
+    ctx.translate(ox, oy);
+    if (orb.visualKind === "storm_bolt") {
+      ctx.rotate(time * 0.035 * dir);
+      drawRect(ctx, -3, -12, 6, 26, "#78350f");
+      drawRoundedBox(ctx, -14, -18, 28, 14, 3, "#93c5fd", "#ffffff", 2);
+    } else if (orb.visualKind === "arrow") {
+      ctx.scale(dir, 1);
+      drawRect(ctx, -20, -2, 34, 4, "#fde047");
+      ctx.fillStyle = "#f97316";
+      ctx.beginPath();
+      ctx.moveTo(14, -7);
+      ctx.lineTo(26, 0);
+      ctx.lineTo(14, 7);
+      ctx.closePath();
+      ctx.fill();
+      drawRect(ctx, -24, -5, 8, 10, "#ef4444");
+    } else if (orb.visualKind === "dagger" || orb.visualKind === "glaive") {
+      ctx.rotate(time * 0.04);
+      const col = orb.visualKind === "glaive" ? "#22c55e" : "#e2e8f0";
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, orb.visualKind === "glaive" ? 13 : 9, 0, Math.PI * 1.4);
+      ctx.stroke();
+    } else if (orb.visualKind === "bats") {
+      const flap = Math.sin(time * 0.04 + orb.id) * 9;
+      ctx.fillStyle = "#581c87";
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-16, -12 + flap);
+      ctx.lineTo(-8, 4);
+      ctx.lineTo(0, 2);
+      ctx.lineTo(16, -12 + flap);
+      ctx.lineTo(8, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (orb.visualKind === "shockwave") {
+      ctx.scale(dir, 1);
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.arc(-8, 4, 24, -0.9, 0.9);
+      ctx.stroke();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(0, 0, 17, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(168, 85, 247, 0.72)";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
+      ctx.fillStyle = orb.color || "#4ade80";
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // --- 10-SECOND HERO RESURRECTION CEREMONY (GOLDEN ALTAR CIRCLE, SKY PILLAR, WINGS & OVERLAY BANNER!) ---
+  function drawResurrectionCeremony(ctx, p, camX, time) {
+    if (!p || (p.resurrectTimer || 0) <= 0) return;
+    const maxT = p.resurrectMaxTimer || 600;
+    const progress = Math.max(0, Math.min(1, 1 - p.resurrectTimer / maxT));
+    const sx = p.x - camX;
+    const groundY = p.z - (p.supportY || 0);
+    const bodyY = p.z - (p.y || 0);
+    const pulse = Math.sin(time * 0.012) * 5;
+
+    ctx.save();
+
+    // 1. Sacred Golden Altar Rune Circle on the Pavement
+    const outerR = 68 + pulse;
+    ctx.fillStyle = "rgba(250, 204, 21, 0.24)";
+    ctx.beginPath();
+    ctx.ellipse(sx, groundY, outerR, 20, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.ellipse(sx, groundY, 44 - pulse * 0.5, 13, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Rotating 8-point Altar Runes around the ground circle
+    for (let i = 0; i < 8; i++) {
+      const ang = time * 0.003 + (i * Math.PI) / 4;
+      const rx = sx + Math.cos(ang) * 58;
+      const ry = groundY + Math.sin(ang) * 16;
+      drawRoundedBox(ctx, rx - 4, ry - 4, 8, 8, 2, i % 2 === 0 ? "#fde047" : "#38bdf8", "#ffffff", 1);
+    }
+
+    // 2. Towering Celestial Pillar of Light from Sky to Altar!
+    const beamAlpha = progress < 0.15 ? progress / 0.15 : progress > 0.92 ? (1 - progress) / 0.08 + 0.35 : 1;
+    const outerBeamW = 96 + Math.sin(time * 0.016) * 10;
+    const innerBeamW = 46 + Math.cos(time * 0.02) * 6;
+    ctx.fillStyle = `rgba(250, 204, 21, ${(0.22 * Math.min(1, beamAlpha)).toFixed(3)})`;
+    ctx.fillRect(sx - outerBeamW / 2, 0, outerBeamW, groundY + 6);
+    ctx.fillStyle = `rgba(254, 249, 195, ${(0.34 * Math.min(1, beamAlpha)).toFixed(3)})`;
+    ctx.fillRect(sx - innerBeamW / 2, 0, innerBeamW, groundY + 4);
+
+    // 3. Unfurling Radiant Golden Light-Wings behind Ascending Hero (3s -> 10s)!
+    if (progress >= 0.26) {
+      const wingSpan = 56 + Math.sin(time * 0.015) * 9;
+      const wingCenterY = bodyY - 46;
+      ctx.fillStyle = "rgba(253, 224, 71, 0.62)";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(sx, wingCenterY + 6);
+        ctx.quadraticCurveTo(sx + side * (wingSpan * 0.65), wingCenterY - 44, sx + side * wingSpan, wingCenterY - 18);
+        ctx.quadraticCurveTo(sx + side * (wingSpan * 0.72), wingCenterY + 12, sx, wingCenterY + 18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    } else {
+      // Early Phase (0s -> 3s): Translucent Golden Soul Rising Above Fallen Body!
+      const soulFloat = progress * 110;
+      ctx.globalAlpha = 0.55;
+      drawRoundedBox(ctx, sx - 13, groundY - 42 - soulFloat, 26, 36, 10, "#fde047", "#ffffff", 2);
+      ctx.globalAlpha = 1;
+    }
+
+    // 4. Spiraling Golden Light Orbs & Swiss Cross Motes Rising Up the Pillar!
+    for (let m = 0; m < 8; m++) {
+      const cycle = ((time * 0.0018 + m * 0.125) % 1);
+      const mx = sx + Math.sin(time * 0.008 + m * 1.4) * 38;
+      const my = groundY - cycle * 260;
+      const r = 4.5 + (1 - cycle) * 3.5;
+      ctx.fillStyle = m % 2 === 0 ? "#fde047" : "#ffffff";
+      ctx.beginPath();
+      ctx.arc(mx, my, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 5. Overhead World Countdown Badge Above Hero!
+    const remSec = (p.resurrectTimer / 60).toFixed(1);
+    const badgeY = Math.max(92, bodyY - 108);
+    drawRoundedBox(ctx, sx - 58, badgeY - 22, 116, 26, 8, "rgba(15, 23, 42, 0.92)", "#fde047", 2);
+    drawCrispText(ctx, `⚱️ ${remSec}s`, sx, badgeY - 4, {
+      size: 14,
+      align: "center",
+      family: FONT_MONO,
+      color: "#fde047",
+      outline: null
+    });
+
+    ctx.restore();
+  }
+
+  function drawResurrectionOverlayBanner(ctx, p, time) {
+    if (!p || (p.resurrectTimer || 0) <= 0) return;
+    const t = window.ZCR.t || ((k) => k);
+    const maxT = p.resurrectMaxTimer || 600;
+    const progress = Math.max(0, Math.min(1, 1 - p.resurrectTimer / maxT));
+    const remSec = (p.resurrectTimer / 60).toFixed(1);
+    const pct = Math.round(progress * 100);
+
+    // Subtle dramatic golden-twilight frame around the screen so player immediately notices resurrection!
+    ctx.save();
+    ctx.strokeStyle = `rgba(250, 204, 21, ${(0.45 + Math.sin(time * 0.012) * 0.2).toFixed(3)})`;
+    ctx.lineWidth = 8;
+    ctx.strokeRect(4, 68, 1272, 648);
+
+    // Center-Top Altar of Heroes Ceremony Banner + 10-Second Progress Bar
+    const bx = 230;
+    const by = 104;
+    const bw = 820;
+    const bh = 108;
+    drawRoundedBox(ctx, bx, by, bw, bh, 14, "rgba(15, 23, 42, 0.94)", "#fde047", 3);
+    drawRoundedBox(ctx, bx + 4, by + 4, bw - 8, 38, 10, "#7f1d1d");
+
+    drawCrispText(ctx, t("resurrectBannerTitle", { sec: remSec }), bx + bw / 2, by + 29, {
+      size: 18.5,
+      align: "center",
+      color: "#fde047"
+    });
+
+    const subText = p.resurrectFree
+      ? t("resurrectBannerSubFree")
+      : t("resurrectBannerSubPaid", { cost: p.resurrectCost || 0, chf: p.chf });
+    drawCrispText(ctx, subText, bx + bw / 2, by + 63, {
+      size: 14,
+      align: "center",
+      family: FONT_MONO,
+      color: "#f8fafc",
+      outline: null
+    });
+
+    // Animated Golden Recharge Bar (0% -> 100% over 10.0 seconds)
+    const barX = bx + 36;
+    const barY = by + 76;
+    const barW = bw - 72;
+    drawRoundedBox(ctx, barX, barY, barW, 20, 8, "#090d16", "#facc15", 1.8);
+    const fillW = Math.max(10, Math.round((barW - 4) * progress));
+    drawRoundedBox(ctx, barX + 2, barY + 2, fillW, 16, 6, progress > 0.8 ? "#4ade80" : "#eab308");
+    drawCrispText(ctx, `${pct}%`, bx + bw / 2, barY + 15, {
+      size: 12,
+      align: "center",
+      family: FONT_MONO,
+      color: "#ffffff"
+    });
+    ctx.restore();
+  }
+
   window.ZCR = window.ZCR || {};
   Object.assign(window.ZCR, {
     FONT_UI,
@@ -2533,14 +4645,29 @@
     drawRoundedBox,
     drawCrispText,
     drawSwissFlag,
+    drawCantonFlag,
     drawCountryFlag,
     getZoneCountryCode,
     drawSBBClock,
     drawWeaponSprite,
     drawCoin,
     drawFighter,
+    drawPlatformObject,
+    drawLadderObject,
+    drawTreasureChest,
+    drawMysteryBox,
+    drawBreakableCrate,
+    drawStreetHazard,
+    drawGroundShockwave,
+    drawWorldAtmosphereAndWeather,
+    drawSummonedUnit,
+    drawSpellZoneEffect,
+    drawSkillProjectile,
+    drawResurrectionCeremony,
+    drawResurrectionOverlayBanner,
     drawZoneWorld,
     drawCaptiveRoli,
-    drawShopInterior
+    drawShopInterior,
+    drawCantonsModal
   });
 })();

@@ -830,8 +830,8 @@
         const cy = 152 + cIdx * tabStep;
         const active = clampedTab === cIdx;
         rbox(ctx, 58, cy, 248, tabH, 9, active ? cg.tramColor : "#162033", active ? "#fde047" : "#334155", active ? 3 : 1.5);
-        text(ctx, `${cg.label} (${cg.zones.length})`, 182, cy + Math.min(23, Math.round(tabH * 0.46)), {
-          size: 14.5,
+        text(ctx, `${cg.label} (${cg.zones.length})`, 182, cy + (tabH < 42 ? Math.round(tabH * 0.64) : Math.min(23, Math.round(tabH * 0.46))), {
+          size: tabH < 42 ? 12.5 : 14,
           align: "center",
           color: "#ffffff"
         });
@@ -877,13 +877,23 @@
           selected ? 3 : 1.5
         );
 
-        if (window.ZCR.drawCountryFlag && window.ZCR.getZoneCountryCode) {
+        const zCanton = window.ZCR.getZoneCantonCode ? window.ZCR.getZoneCantonCode(z) : null;
+        const doneCantons = (window.ZCR.game && window.ZCR.game.completedCantons) || new Set();
+        if (zCanton && window.ZCR.drawCantonFlag) {
+          window.ZCR.drawCantonFlag(ctx, zCanton, 334, ry + Math.round((rowH - 24) / 2), 24);
+        } else if (window.ZCR.drawCountryFlag && window.ZCR.getZoneCountryCode) {
           window.ZCR.drawCountryFlag(ctx, window.ZCR.getZoneCountryCode(z), 334, ry + Math.round((rowH - 22) / 2), 22);
         }
 
-        text(ctx, `${selected ? "► " : ""}${z.shortName} (${z.city})`, 374, ry + (compact ? 20 : 24), {
-          size: compact ? 15.5 : 17.5,
-          color: selected ? "#fde047" : "#ffffff"
+        const cantonBadge = zCanton
+          ? doneCantons.has(zCanton)
+            ? `  ✓[${zCanton}]`
+            : `  🎯[${zCanton}]`
+          : "";
+
+        text(ctx, `${selected ? "► " : ""}${z.shortName} (${z.city})${cantonBadge}`, 374, ry + (compact ? 20 : 24), {
+          size: compact ? 15 : 17,
+          color: selected ? "#fde047" : zCanton && !doneCantons.has(zCanton) ? "#fef08a" : "#ffffff"
         });
         text(ctx, z.subtitle, 376, ry + (compact ? 38 : 44), {
           size: compact ? 11.5 : 12.5,

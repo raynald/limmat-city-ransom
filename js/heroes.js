@@ -11,13 +11,14 @@
       gameSub: "OPERATION EDELWEISS • 16 MYTHIC HEROES",
       headerSubtitle: "ZÜRICH • REGA ALPS • INTERLAKEN • MUNICH • LONDON • TORONTO / VANCOUVER • SEOUL • SINGAPORE",
       btnMission: "MISSION [B]",
+      btnCantons: "26 CANTONS [C]",
       btnStats: "STATS [TAB]",
       btnCrtOff: "CRT: OFF",
       btnCrtOn: "CRT: ON",
       btnSoundOn: "SOUND: ON [M]",
       btnSoundOff: "SOUND: OFF [M]",
-      ctrlMove: "Move",
-      ctrlCombat: "Punch / Kick / Jump",
+      ctrlMove: "Move / Climb",
+      ctrlCombat: "3-Hit Combo / Jump / ↓+J Slam",
       ctrlSkills: "Hero Skills (4 = Lv.6 Ult)",
       ctrlItem: "Use HP/MP Item",
       ctrlInteract: "Shop / Enter Station / Rega / Lift",
@@ -40,6 +41,8 @@
       hudPocketReady: "[U] USE ITEM",
       hudLockedLv: "LV.",
       hudCooldown: "CD",
+      hudPassiveAuto: "PASSIVE ✓",
+      hudPassiveToast: "✓ {skill} — PASSIVE (ACTIVE AUTOMATICALLY!)",
       hudNeedMp: "NEED {mp} MP! BUY POTIONS AT SHOP!",
       hudUnlockAt: "UNLOCKS AT LV.{lv}!",
       hudSkillCd: "COOLDOWN: {sec}s",
@@ -47,8 +50,42 @@
       hudCrit: "CRITICAL!",
       hudRooted: "ROOTED",
       hudStunned: "STUNNED",
+      hudDizzy: "DIZZY!",
+      hudPoisoned: "POISONED! (VERY SLOW)",
       hudHexed: "HEXED",
       hudSlept: "ASLEEP",
+      mysteryFullRestore: "❓ SERENDIPITY: FULL HP & MP!!",
+      mysteryJackpot: "❓ SERENDIPITY: +CHF {chf} JACKPOT!!",
+      mysteryAlly: "❓ SERENDIPITY: {ally} JOINS YOUR FIGHT!!",
+      mysteryDizzy: "❓ BAD LUCK: DIZZY TRAP! (3s)",
+      mysteryPoison: "❓ BAD LUCK: POISONED! (VERY SLOW)",
+      allyBadge: "★ ALLY",
+      ally_dog: "ST. BERNARD HOUND",
+      ally_wolf: "ALPINE WOLF",
+      ally_bear: "BERNESE BEAR",
+      ally_robodog: "ETH ROBO-HOUND",
+      timeDawn: "DAWN",
+      timeDay: "DAY",
+      timeDusk: "EVENING",
+      timeNight: "NIGHT ⚡",
+      weatherSunny: "SUNNY",
+      weatherRainy: "RAINY",
+      weatherSnowy: "SNOWY",
+      weatherIndoor: "INDOOR",
+      nightfallWarn: "🌙 NIGHTFALL! ENEMIES ARE FASTER & MUCH HARDER TO BEAT!",
+      daybreakMsg: "☀️ DAYBREAK! NOCTURNAL ENEMY FRENZY SUBSIDES!",
+      cantonsModalTitle: "🇨🇭 SWISS CONFEDERATION PASSPORT — ALL 26 CANTONS",
+      cantonsModalSub: "Complete the mission in ALL 26 Swiss Cantons via SBB to break Big Ueli's Final Shield!",
+      cantonsResume: "[C / ESC] RESUME   •   ENTER ANY SBB BAHNHOF [E] TO TRAVEL ACROSS ALL 26 CANTONS",
+      cantonDoneTag: "✓ DONE",
+      cantonTodoTag: "○ TODO",
+      cantonHereTag: "★ HERE",
+      cantonPostGuardWarn: "⚔️ DEFEAT NEARBY GUARDS TO SECURE CANTON {code}!",
+      cantonPostReady: "🛡️ [E] COMPLETE {name} ({code}) MISSION!",
+      cantonPostDone: "✓ CANTON {code} MISSION DONE ({done}/26)",
+      cantonSecuredToast: "🇨🇭 {name} ({code}) MISSION COMPLETE! +CHF 135 ({done}/26)",
+      allCantonsDoneBanner: "🏆 ALL 26 SWISS CANTONS COMPLETED (26/26)! FINAL SHIELD BROKEN!",
+      bossCantonShieldMsg: "🛡️ 26-CANTON SHIELD! COMPLETE ALL 26 CANTONS FIRST ({done}/26) — PRESS [C]!",
       needEnterStation: "🚉 WALK TO A STATION, STOP, OR REGA HELIPAD & PRESS [E] TO TRAVEL!",
       enterStationPrompt: "▲ ENTER STATION / HELIPAD [E]",
       shopLeave: "LEAVE (BACK OUTSIDE)",
@@ -90,8 +127,20 @@
       altarSwisslosBtn: "[L] TRY EMERGENCY SWISSLOS SCRATCH (CHF 10 — WIN UP TO CHF 600)",
       altarBailoutBtn: "[B] CONSULATE EMERGENCY BAILOUT TO BAHNHOFSTRASSE (COSTS ALL CHF & 50% XP)",
       altarRestartBtn: "[R] START A NEW CAMPAIGN",
-      altarRevivedMsg: "⚱️ RESURRECTED AT ALTAR (-CHF {cost})!",
-      altarBailoutMsg: "🏥 EMERGENCY BAILOUT TO BAHNHOFSTRASSE!"
+      altarRevivedMsg: "⚱️ RESURRECTING (-CHF {cost})...",
+      altarBailoutMsg: "🏥 EMERGENCY BAILOUT TO BAHNHOFSTRASSE!",
+      autoReviveToast: "⚱️ ALTAR RESURRECTION (-CHF {cost}) — 10s!",
+      resurrectBannerTitle: "⚱️ HERO FALLEN — ALTAR RESURRECTION IN PROGRESS ({sec}s)",
+      resurrectBannerSubPaid: "Paid CHF {cost}  •  Remaining Wallet: CHF {chf}  •  Recharging 100% HP & MP",
+      resurrectBannerSubFree: "🐂 ANCESTRAL REINCARNATION (FREE)  •  Recharging 100% HP & MP",
+      resurrectCompleteToast: "✨ HERO RESURRECTED! FULL HP & MP RESTORED!",
+      gameOverTitle: "💀 GAME OVER — HERO FALLEN!",
+      gameOverSub: "Not enough Swiss Francs (CHF) left to pay the Level {lv} Resurrection Fee!",
+      gameOverCantonsLine: "SWISS CANTONS COMPLETED:  {done} / 26",
+      gameOverRestartBtn: "CLICK OR PRESS [ENTER / SPACE / R] TO START A NEW GAME",
+      mapLegendDone: "Completed Canton",
+      mapLegendTodo: "Uncompleted Canton",
+      mapLegendHere: "Current Location"
     },
     zh: {
       langLabel: "语言: 中文",
@@ -99,13 +148,14 @@
       gameSub: "四大奇幻阵营 • 16位神话英雄",
       headerSubtitle: "苏黎世班霍夫大街 • REGA高山救援 • 因特拉肯 • 慕尼黑 • 伦敦 • 加拿大 • 首尔 • 新加坡",
       btnMission: "任务 [B]",
+      btnCantons: "瑞士26州 [C]",
       btnStats: "状态 [TAB]",
       btnCrtOff: "扫描线: 关",
       btnCrtOn: "扫描线: 开",
       btnSoundOn: "音效: 开 [M]",
       btnSoundOff: "音效: 关 [M]",
-      ctrlMove: "移动/游泳/滑雪",
-      ctrlCombat: "拳击 / 脚踢 / 跳跃",
+      ctrlMove: "移动 / 爬梯",
+      ctrlCombat: "三连击 / 跳跃 / ↓+J空砸",
       ctrlSkills: "英雄技能 (4键=6级大招)",
       ctrlItem: "使用红蓝补给",
       ctrlInteract: "进店 / 进车站 / Rega停机坪 / 电梯",
@@ -128,6 +178,8 @@
       hudPocketReady: "[U] 使用补给",
       hudLockedLv: "{lv}级解锁",
       hudCooldown: "冷却",
+      hudPassiveAuto: "被动常驻✓",
+      hudPassiveToast: "✓ {skill} —— 被动技能（自动生效，无需按键！）",
       hudNeedMp: "需要 {mp} 点魔法！请去商店购买补蓝药水！",
       hudUnlockAt: "需达到 {lv} 级解锁！",
       hudSkillCd: "技能冷却中: {sec}秒",
@@ -135,8 +187,42 @@
       hudCrit: "致命暴击！",
       hudRooted: "缠绕",
       hudStunned: "眩晕",
+      hudDizzy: "眼冒金星！",
+      hudPoisoned: "中毒迟缓！",
       hudHexed: "妖术变蛙",
       hudSlept: "催眠",
+      mysteryFullRestore: "❓ 奇遇问号箱：生命&魔法全满！！",
+      mysteryJackpot: "❓ 奇遇问号箱：暴富 +CHF {chf}！！",
+      mysteryAlly: "❓ 奇遇问号箱：{ally}出来帮你助战！！",
+      mysteryDizzy: "❓ 霉运问号箱：眩晕眼花！(3秒)",
+      mysteryPoison: "❓ 霉运问号箱：中毒减速！(步履维艰)",
+      allyBadge: "★ 助战动物",
+      ally_dog: "圣伯纳救援犬",
+      ally_wolf: "阿尔卑斯银狼",
+      ally_bear: "伯尔尼巨熊",
+      ally_robodog: "ETH机器猎犬",
+      timeDawn: "清晨",
+      timeDay: "白天",
+      timeDusk: "傍晚",
+      timeNight: "夜晚狂暴⚡",
+      weatherSunny: "晴朗",
+      weatherRainy: "降雨",
+      weatherSnowy: "飘雪",
+      weatherIndoor: "室内",
+      nightfallWarn: "🌙 夜幕降临！敌人移速暴增、更加凶猛难缠！",
+      daybreakMsg: "☀️ 黎明破晓！夜晚敌人狂暴消退！",
+      cantonsModalTitle: "🇨🇭 瑞士联邦通行证 —— 全境 26 州任务与州旗总览",
+      cantonsModalSub: "乘 SBB 列车完成瑞士全部 26 个州的任务，方可击破最终头目联邦护盾通关！",
+      cantonsResume: "按 [C / ESC] 返回街道   •   在任意 SBB 火车站按 [E] 乘车前往各州完成任务",
+      cantonDoneTag: "✓ 已完成",
+      cantonTodoTag: "○ 待完成",
+      cantonHereTag: "★ 当前",
+      cantonPostGuardWarn: "⚔️ 请先击败附近守卫以解放 {code} 州！",
+      cantonPostReady: "🛡️ [E] 完成【{name} ({code})】州任务！",
+      cantonPostDone: "✓ {code} 州任务已完成 ({done}/26)",
+      cantonSecuredToast: "🇨🇭 {name} ({code}) 任务完成！+CHF 135 (进度 {done}/26 州)",
+      allCantonsDoneBanner: "🏆 瑞士全境 26 州全部完成 (26/26)！最终头目护盾已破除！",
+      bossCantonShieldMsg: "🛡️ 26州联邦护盾！请先完成全部 26 个州任务 ({done}/26) —— 按 [C] 查看州旗进度！",
       needEnterStation: "🚉 请先走到车站 / 电车站 / Rega停机坪旁按 [E] 进站乘车！",
       enterStationPrompt: "▲ 进站乘车 / 登机 [E]",
       shopLeave: "离开商店（返回街道）",
@@ -178,8 +264,20 @@
       altarSwisslosBtn: "[L] 孤注一掷刮一张瑞士彩票 (CHF 10 — 最高赢 CHF 600)",
       altarBailoutBtn: "[B] 领事馆紧急救援回班霍夫大街（清空全部现金并损失50%经验）",
       altarRestartBtn: "[R] 重新开始新游戏",
-      altarRevivedMsg: "⚱️ 英雄祭坛买活成功 (-CHF {cost})！",
-      altarBailoutMsg: "🏥 领事馆紧急救援回班霍夫大街！"
+      altarRevivedMsg: "⚱️ 圣光祭坛复活中 (-CHF {cost})…",
+      altarBailoutMsg: "🏥 领事馆紧急救援回班霍夫大街！",
+      autoReviveToast: "⚱️ 自动扣除 CHF {cost} 开启10秒复活仪式！",
+      resurrectBannerTitle: "⚱️ 英雄阵亡 —— 圣光祭坛正在复活英雄 ({sec}秒)",
+      resurrectBannerSubPaid: "已自动扣除 CHF {cost}  •  剩余余额: CHF {chf}  •  正在充满100%生命与魔法",
+      resurrectBannerSubFree: "🐂 牛头人先祖重生（免费）  •  正在充满100%生命与魔法",
+      resurrectCompleteToast: "✨ 英雄满血满蓝复活归来！！",
+      gameOverTitle: "💀 游戏结束 (GAME OVER) —— 资金不足无法复活！",
+      gameOverSub: "当前剩余瑞士法郎不足以支付 {lv} 级英雄的复活费用！",
+      gameOverCantonsLine: "本局已完成瑞士州任务:  {done} / 26 州",
+      gameOverRestartBtn: "点击画面或按 [ENTER / 空格 / R] 重新开始新游戏",
+      mapLegendDone: "已完成该州任务",
+      mapLegendTodo: "未完成该州任务",
+      mapLegendHere: "当前所在州"
     },
     de: {
       langLabel: "SPRACHE: DE",
@@ -187,13 +285,14 @@
       gameSub: "OPERATION EDELWEISS • 16 MYTHISCHE HELDEN",
       headerSubtitle: "BAHNHOFSTRASSE • REGA ALPEN • INTERLAKEN • MÜNCHEN • LONDON • KANADA • SEOUL • SINGAPUR",
       btnMission: "MISSION [B]",
+      btnCantons: "26 KANTONE [C]",
       btnStats: "WERTE [TAB]",
       btnCrtOff: "CRT: AUS",
       btnCrtOn: "CRT: EIN",
       btnSoundOn: "TON: EIN [M]",
       btnSoundOff: "TON: AUS [M]",
-      ctrlMove: "Bewegen",
-      ctrlCombat: "Schlag / Tritt / Sprung",
+      ctrlMove: "Bewegen / Leiter",
+      ctrlCombat: "3er-Kombo / Sprung / ↓+J Slam",
       ctrlSkills: "Helden-Skills (4 = Lv.6 Ult)",
       ctrlItem: "HP/MP-Item nutzen",
       ctrlInteract: "Laden / Station / Rega / Lift",
@@ -216,6 +315,8 @@
       hudPocketReady: "[U] ITEM BEREIT",
       hudLockedLv: "ST.",
       hudCooldown: "CD",
+      hudPassiveAuto: "PASSIV ✓",
+      hudPassiveToast: "✓ {skill} — PASSIV (WIRKT AUTOMATISCH!)",
       hudNeedMp: "{mp} MP NÖTIG! KAUFE MANATRÄNKE IM LADEN!",
       hudUnlockAt: "FREIGESCHALTET AB STUFE {lv}!",
       hudSkillCd: "ABKLINGZEIT: {sec}s",
@@ -223,8 +324,42 @@
       hudCrit: "KRITISCH!",
       hudRooted: "GEWURZELT",
       hudStunned: "BETÄUBT",
+      hudDizzy: "SCHWINDLIG!",
+      hudPoisoned: "VERGIFTET! (SEHR LANGSAM)",
       hudHexed: "VERHEXT",
       hudSlept: "SCHLAF",
+      mysteryFullRestore: "❓ GLÜCKSBOX: VOLLE LP & MP!!",
+      mysteryJackpot: "❓ GLÜCKSBOX: +CHF {chf} JACKPOT!!",
+      mysteryAlly: "❓ GLÜCKSBOX: {ally} KÄMPFT FÜR DICH!!",
+      mysteryDizzy: "❓ PECHBOX: SCHWINDEL-FALLE! (3s)",
+      mysteryPoison: "❓ PECHBOX: VERGIFTET! (SEHR LANGSAM)",
+      allyBadge: "★ BEGLEITER",
+      ally_dog: "BERNHARDINER",
+      ally_wolf: "ALPENWOLF",
+      ally_bear: "BERNER BÄR",
+      ally_robodog: "ETH ROBO-HUND",
+      timeDawn: "MORGEN",
+      timeDay: "TAG",
+      timeDusk: "ABEND",
+      timeNight: "NACHT ⚡",
+      weatherSunny: "SONNIG",
+      weatherRainy: "REGEN",
+      weatherSnowy: "SCHNEE",
+      weatherIndoor: "INNEN",
+      nightfallWarn: "🌙 NACHTEINBRUCH! GEGNER SIND VIEL SCHNELLER & HÄRTER!",
+      daybreakMsg: "☀️ TAGESANBRUCH! DIE NACHTGEFAHR LÄSST NACH!",
+      cantonsModalTitle: "🇨🇭 EIDGENOSSENSCHAFTS-PASS — ALLE 26 SCHWEIZER KANTONE",
+      cantonsModalSub: "Schliesse in ALLEN 26 Schweizer Kantonen per SBB die Mission ab, um Big Uelis Schild zu brechen!",
+      cantonsResume: "[C / ESC] WEITER   •   AM SBB-BAHNHOF [E] IN ALLE 26 KANTONE REISEN",
+      cantonDoneTag: "✓ ERLEDIGT",
+      cantonTodoTag: "○ OFFEN",
+      cantonHereTag: "★ HIER",
+      cantonPostGuardWarn: "⚔️ BESIEGE NAHE WACHEN FÜR KANTON {code}!",
+      cantonPostReady: "🛡️ [E] MISSION {name} ({code}) ABSCHLIESSEN!",
+      cantonPostDone: "✓ KANTON {code} ERLEDIGT ({done}/26)",
+      cantonSecuredToast: "🇨🇭 {name} ({code}) BEFREIT! +CHF 135 ({done}/26 KANTONE)",
+      allCantonsDoneBanner: "🏆 ALLE 26 KANTONE ABGESCHLOSSEN (26/26)! FINALSCHILD GEBROCHEN!",
+      bossCantonShieldMsg: "🛡️ 26-KANTONE-SCHILD! ERST ALLE 26 KANTONE LÖSEN ({done}/26) — [C] DRÜCKEN!",
       needEnterStation: "🚉 GEHE ZUERST ZUR STATION / HALTESTELLE / REGA-HELIPAD & DRÜCKE [E]!",
       enterStationPrompt: "▲ STATION / HELIPAD BETRETEN [E]",
       shopLeave: "VERLASSEN (ZURÜCK AUF DIE STRASSE)",
@@ -266,8 +401,20 @@
       altarSwisslosBtn: "[L] NOTFALL-SWISSLOS RUBBELN (CHF 10 — BIS CHF 600 GEWINNEN)",
       altarBailoutBtn: "[B] NOTFALL-RÜCKTRANSPORT ZUR BAHNHOFSTRASSE (KOSTET ALLE CHF & 50% EP)",
       altarRestartBtn: "[R] NEUE KAMPAGNE STARTEN",
-      altarRevivedMsg: "⚱️ AM ALTAR WIEDERBELEBT (-CHF {cost})!",
-      altarBailoutMsg: "🏥 NOTFALL-RETTUNG ZUR BAHNHOFSTRASSE!"
+      altarRevivedMsg: "⚱️ WIEDERBELEBUNG LÄUFT (-CHF {cost})…",
+      altarBailoutMsg: "🏥 NOTFALL-RETTUNG ZUR BAHNHOFSTRASSE!",
+      autoReviveToast: "⚱️ ALTAR-WIEDERBELEBUNG (-CHF {cost}) — 10s!",
+      resurrectBannerTitle: "⚱️ HELD GEFALLEN — AUFERSTEHUNG AM ALTAR ({sec}s)",
+      resurrectBannerSubPaid: "CHF {cost} abgezogen  •  Restguthaben: CHF {chf}  •  100% LP & MP laden",
+      resurrectBannerSubFree: "🐂 AHNEN-REINKARNATION (GRATIS)  •  100% LP & MP laden",
+      resurrectCompleteToast: "✨ HELD WIEDERAUFERSTANDEN! VOLLE LP & MP!",
+      gameOverTitle: "💀 GAME OVER — NICHT GENUG CHF ZUR WIEDERBELEBUNG!",
+      gameOverSub: "Dein Guthaben reicht nicht für die Stufe-{lv}-Wiederbelebung!",
+      gameOverCantonsLine: "ABGESCHLOSSENE SCHWEIZER KANTONE:  {done} / 26",
+      gameOverRestartBtn: "KLICKEN ODER [ENTER / LEERTASTE / R] FÜR NEUES SPIEL",
+      mapLegendDone: "Kanton erledigt",
+      mapLegendTodo: "Kanton offen",
+      mapLegendHere: "Aktueller Ort"
     }
   };
 
@@ -300,7 +447,7 @@
     { id: "nightelf", color: "#15803d", border: "#86efac", name: { en: "MOONLIT WILDS", zh: "月影森灵", de: "MONDWALD-WESEN" } }
   ];
 
-  // --- ALL 16 MYTHIC HEROES (4 FACTIONS × 4 HEROES) ---
+  // --- ALL 16 MYTHIC HEROES (4 FACTIONS × 4 HEROES — TRUE PASSIVES & AUTHENTIC ACTIVE KITS!) ---
   const MYTHIC_HEROES = [
     // ==================== 1. RADIANT ARCHONS (4) ====================
     {
@@ -317,10 +464,10 @@
         { slot: 2, unlockLv: 2, mpCost: 22, cdTicks: 300, color: "#fef08a", kind: "divine_shield",
           name: { en: "Divine Shield", zh: "神圣护盾", de: "Gottesschild" },
           desc: { en: "4.5s Golden Invulnerability Shield!", zh: "4.5秒无敌圣盾，免疫一切伤害！", de: "4,5 Sek. unverwundbarer goldener Schild!" } },
-        { slot: 3, unlockLv: 4, mpCost: 20, cdTicks: 210, color: "#38bdf8", kind: "holy_slam",
-          name: { en: "Devotion Smite", zh: "专注圣锤", de: "Hingabe-Schmettern" },
-          desc: { en: "Passive +35% Armor & active holy warhammer shock!", zh: "被动提升35%护甲，主动挥锤震退周围敌人", de: "Passiv +35% Rüstung & heiliger Hammerschlag" } },
-        { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 1200, color: "#eab308", kind: "ult_resurrection",
+        { slot: 3, unlockLv: 4, mpCost: 0, cdTicks: 0, isPassive: true, passiveKind: "devotion", color: "#38bdf8", kind: "passive_devotion",
+          name: { en: "Devotion Aura", zh: "专注光环(被动)", de: "Hingabe-Aura" },
+          desc: { en: "[PASSIVE] Automatically grants +38% Holy Armor at all times!", zh: "【被动常驻】自动提升38%神圣护甲减伤，无需按键！", de: "[PASSIV] Gewährt dauerhaft automatisch +38% Rüstung!" } },
+        { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 10800, color: "#eab308", kind: "ult_resurrection",
           name: { en: "Avenging Resurrection", zh: "圣光天罚·复苏", de: "Auferstehung" },
           desc: { en: "Full HP heal + Golden Crusader form & sky light pillars!", zh: "生命回满，化身圣光十字军降下天罚光柱！", de: "Volle LP + Kreuzfahrer-Form & Himmelslicht!" } }
       ]
@@ -335,16 +482,16 @@
       skills: [
         { slot: 1, unlockLv: 1, mpCost: 18, cdTicks: 160, color: "#38bdf8", kind: "blizzard",
           name: { en: "Blizzard", zh: "暴风雪", de: "Blizzard" },
-          desc: { en: "Rains shards of ice onto enemies ahead & slows them", zh: "在前方降下暴风雪冰锥并减速敌人", de: "Eissplitter-Regen verlangsamt und trifft Gegner" } },
+          desc: { en: "Rains waves of falling ice shards ahead for 3.5s, chilling foes!", zh: "在前方持续降下多波暴风雪冰锥并冰缓敌人！", de: "Lässt 3,5s lang Eissplitter-Wellen herabregnen!" } },
         { slot: 2, unlockLv: 2, mpCost: 24, cdTicks: 280, color: "#0284c7", kind: "summon_water",
           name: { en: "Water Elemental", zh: "召唤水元素", de: "Wasserelementar" },
-          desc: { en: "Summons a Water Elemental shooting hydro-bolts!", zh: "召唤水元素持续发射水箭攻击敌人！", de: "Beschwört ein kämpfendes Wasserelementar!" } },
-        { slot: 3, unlockLv: 4, mpCost: 14, cdTicks: 190, color: "#7dd3fc", kind: "brilliance_nova",
-          name: { en: "Brilliance Aura", zh: "辉煌光环", de: "Brillanz-Aura" },
-          desc: { en: "Passive 2.5x MP Regen + active Arcane Frost Surge!", zh: "被动2.5倍回蓝速度，主动释放奥术冰环！", de: "Passiv 2,5x MP-Regeneration + Arkanwelle!" } },
-        { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 1150, color: "#60a5fa", kind: "ult_archmage",
+          desc: { en: "Summons a cresting Water Elemental shooting hydro-bolts!", zh: "召唤巨浪水元素持续发射水箭攻击敌人！", de: "Beschwört ein kämpfendes Wasserelementar!" } },
+        { slot: 3, unlockLv: 4, mpCost: 0, cdTicks: 0, isPassive: true, passiveKind: "brilliance", color: "#7dd3fc", kind: "passive_brilliance",
+          name: { en: "Brilliance Aura", zh: "辉煌光环(被动)", de: "Brillanz-Aura" },
+          desc: { en: "[PASSIVE] Automatically boosts Mana Regeneration by 3.2x!", zh: "【被动常驻】自动提供3.2倍高速魔法回复，无需按键！", de: "[PASSIV] Automatisch 3,2x schnellere MP-Regeneration!" } },
+        { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 10800, color: "#60a5fa", kind: "ult_archmage",
           name: { en: "Mass Teleport Storm", zh: "群体传送·奥术风暴", de: "Massenteleport-Sturm" },
-          desc: { en: "Blinks across battlefield & rains Arcane Comets for 10s!", zh: "瞬移闪现并召唤持续10秒的全屏奥术彗星雨！", de: "Teleportiert & ruft 10s Arkan-Kometen herab!" } }
+          desc: { en: "Teleports forward & rains Arcane Comets across screen (10s)!", zh: "瞬移闪现并召唤持续10秒的全屏奥术彗星雨！", de: "Teleportiert & ruft 10s Arkan-Kometen herab!" } }
       ]
     },
     {
@@ -357,14 +504,14 @@
       skills: [
         { slot: 1, unlockLv: 1, mpCost: 18, cdTicks: 165, color: "#60a5fa", kind: "storm_bolt",
           name: { en: "Storm Bolt", zh: "风暴之锤", de: "Sturmhammer" },
-          desc: { en: "Throws a lightning hammer dealing heavy damage + 3s Stun!", zh: "投掷雷神战锤造成高额伤害并眩晕3秒！", de: "Wirft Donnerhammer für Schaden & 3s Betäubung!" } },
-        { slot: 2, unlockLv: 2, mpCost: 22, cdTicks: 200, color: "#38bdf8", kind: "thunder_clap",
+          desc: { en: "Hurls a spinning lightning hammer dealing heavy dmg + 3s Stun!", zh: "投掷旋转雷神战锤造成高额伤害并眩晕3秒！", de: "Wirft Donnerhammer für Schaden & 3s Betäubung!" } },
+        { slot: 2, unlockLv: 2, mpCost: 20, cdTicks: 195, color: "#38bdf8", kind: "thunder_clap",
           name: { en: "Thunder Clap", zh: "雷霆一击", de: "Donnerschlag" },
-          desc: { en: "Slams the earth, blasting & slowing all nearby foes!", zh: "猛击地面震伤并大幅减速周围所有敌人！", de: "Erschüttert den Boden & verlangsamt Feinde!" } },
-        { slot: 3, unlockLv: 4, mpCost: 16, cdTicks: 180, color: "#fbbf24", kind: "bash_strike",
-          name: { en: "Dwarven Bash", zh: "重击", de: "Zwergenhieb" },
-          desc: { en: "Passive 25% stun on punches + active crushing blow!", zh: "被动普攻25%概率眩晕，主动打出碎甲重锤！", de: "Passiv 25% Betäubungschance + Wuchtschlag!" } },
-        { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 1300, color: "#cbd5e1", kind: "ult_avatar",
+          desc: { en: "Slams the ground with a shockwave ring, blasting & slowing foes!", zh: "猛击地面释放雷霆震波，重创并大幅减速周围敌人！", de: "Donnerwelle erschüttert & verlangsamt nahe Feinde!" } },
+        { slot: 3, unlockLv: 4, mpCost: 0, cdTicks: 0, isPassive: true, passiveKind: "bash", color: "#fbbf24", kind: "passive_bash",
+          name: { en: "Bash", zh: "重击(被动)", de: "Zwergenhieb" },
+          desc: { en: "[PASSIVE] Attacks automatically have 32% chance for +18 dmg & Stun!", zh: "【被动常驻】普通攻击自动有32%概率附加额外伤害并眩晕！", de: "[PASSIV] Angriffe haben automatisch 32% Betäubungschance!" } },
+        { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 10800, color: "#cbd5e1", kind: "ult_avatar",
           name: { en: "Avatar", zh: "天神下凡", de: "Avatar" },
           desc: { en: "Grows into a Giant Stone Colossus (+90 HP, Armor & Power)!", zh: "变身巨型石像战神（+90生命、超高护甲与攻击）！", de: "Wird zum riesigen Steinkoloss (+90 LP & Kraft)!" } }
       ]
@@ -379,20 +526,20 @@
       skills: [
         { slot: 1, unlockLv: 1, mpCost: 20, cdTicks: 175, color: "#ef4444", kind: "flame_strike",
           name: { en: "Flame Strike", zh: "烈焰风暴", de: "Flammenstoß" },
-          desc: { en: "Erupts a towering pillar of fel-crimson fire ahead!", zh: "召唤冲天烈焰火柱持续焚烧前方敌人！", de: "Entfesselt eine gewaltige Feuersäule!" } },
+          desc: { en: "Erupts a roaring pillar of fire burning foes ahead for 3.5s!", zh: "在地面燃起冲天烈焰火柱，持续焚烧区域内敌人！", de: "Entfesselt eine brennende Feuersäule für 3,5s!" } },
         { slot: 2, unlockLv: 2, mpCost: 16, cdTicks: 185, color: "#4ade80", kind: "banish",
           name: { en: "Banish", zh: "放逐", de: "Verbannen" },
-          desc: { en: "Turns foes ethereal, slowing them & amplifying spell dmg!", zh: "使敌人虚无减速并承受额外魔法爆发！", de: "Verlangsamt Gegner & verstärkt Magieschaden!" } },
+          desc: { en: "Turns foes emerald-ethereal, slowing them & amplifying spell dmg!", zh: "使敌人虚无减速并承受+50%额外魔法伤害！", de: "Verlangsamt Gegner & verstärkt Magieschaden!" } },
         { slot: 3, unlockLv: 4, mpCost: 10, cdTicks: 200, color: "#38bdf8", kind: "siphon_mana",
           name: { en: "Siphon Mana", zh: "法力虹吸", de: "Manasauger" },
-          desc: { en: "Drains enemy MP directly into your own Mana bar!", zh: "抽取敌人的魔法值直接补充自身MP！", de: "Entzieht Feinden MP und füllt eigenes Mana!" } },
-        { slot: 4, unlockLv: 6, mpCost: 65, cdTicks: 1280, color: "#f97316", kind: "ult_phoenix",
+          desc: { en: "Drains enemy MP via arcane tether directly into your Mana bar!", zh: "用奥术光束抽取敌人的魔法值补充自身MP！", de: "Entzieht Feinden MP und füllt eigenes Mana!" } },
+        { slot: 4, unlockLv: 6, mpCost: 65, cdTicks: 10800, color: "#f97316", kind: "ult_phoenix",
           name: { en: "Phoenix", zh: "召唤凤凰", de: "Phönix" },
-          desc: { en: "Summons an immortal blazing Phoenix bombarding enemies!", zh: "召唤浴火凤凰盘旋高空，疯狂投射烈焰弹！", de: "Ruft einen brennenden Phönix herbei!" } }
+          desc: { en: "Summons a blazing winged Phoenix soaring overhead & firing bolts!", zh: "召唤展翼浴火凤凰盘旋高空，持续投射烈焰弹！", de: "Ruft einen fliegenden Feuer-Phönix herbei!" } }
       ]
     },
 
-    // ==================== 2. ORC HORDE (4) ====================
+    // ==================== 2. SAVAGE CLAN (4) ====================
     {
       id: "blademaster",
       race: "orc",
@@ -401,18 +548,18 @@
       skin: "#4ade80", hair: "#111827", shirt: "#991b1b", pants: "#1e293b", accent: "#ef4444", style: "blademaster",
       baseHp: 88, baseMp: 65, passive: "crit",
       skills: [
-        { slot: 1, unlockLv: 1, mpCost: 16, cdTicks: 150, color: "#f87171", kind: "wind_walk",
+        { slot: 1, unlockLv: 1, mpCost: 16, cdTicks: 240, color: "#f87171", kind: "wind_walk",
           name: { en: "Wind Walk", zh: "疾风步", de: "Windlauf" },
-          desc: { en: "Shadow-sprint through foes with a massive backstab slash!", zh: "疾风隐身突袭穿过敌人并打出破隐暴击斩！", de: "Schattensprint mit kritischem Rückenschlag!" } },
-        { slot: 2, unlockLv: 2, mpCost: 18, cdTicks: 210, color: "#38bdf8", kind: "mirror_image",
+          desc: { en: "Stealth +60% Move Speed for 6s; next attack deals 2.5x Backstab!", zh: "进入半透明隐身并提升60%移动速度6秒，破隐首刀2.5倍暴击！", de: "Tarnung & +60% Lauftempo für 6s + 2,5x Schattenschlag!" } },
+        { slot: 2, unlockLv: 2, mpCost: 18, cdTicks: 260, color: "#38bdf8", kind: "mirror_image",
           name: { en: "Mirror Image", zh: "镜像分身", de: "Spiegelbild" },
-          desc: { en: "Spawns blade-illusion strikes & grants dodge window!", zh: "召唤剑圣幻象连斩并进入高闪避状态！", de: "Erzeugt Klingen-Abbilder & Ausweichschutz!" } },
-        { slot: 3, unlockLv: 4, mpCost: 20, cdTicks: 190, color: "#fde047", kind: "crit_slash",
-          name: { en: "Critical Strike", zh: "致命一击", de: "Kritischer Schlag" },
-          desc: { en: "Passive 28% 2.4x Red Crit + active crimson katana cleave!", zh: "被动28%概率2.4倍红字暴击，主动拔刀斩！", de: "Passiv 28% 2,4x Kritisch + Katana-Spalter!" } },
-        { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 1250, color: "#dc2626", kind: "ult_bladestorm",
+          desc: { en: "Creates 2 full Blademaster illusions that fight alongside you!", zh: "分出2个一模一样的剑圣幻象挥刀助战并解除负面状态！", de: "Erzeugt 2 echte Klingenmeister-Abbilder zum Kampf!" } },
+        { slot: 3, unlockLv: 4, mpCost: 0, cdTicks: 0, isPassive: true, passiveKind: "crit", color: "#fde047", kind: "passive_crit",
+          name: { en: "Critical Strike", zh: "致命一击(被动)", de: "Kritischer Schlag" },
+          desc: { en: "[PASSIVE] Attacks automatically have 30%+ chance for 2.5x Red Crit!", zh: "【被动常驻】普通攻击自动有30%+概率打出2.5倍红字暴击！", de: "[PASSIV] Automatisch 30%+ Chance auf 2,5x Krit-Treffer!" } },
+        { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 10800, color: "#dc2626", kind: "ult_bladestorm",
           name: { en: "Bladestorm", zh: "剑刃风暴", de: "Klingensturm" },
-          desc: { en: "Spins into a deadly steel cyclone shredding all foes (8s)!", zh: "化身为毁灭性的剑刃旋风，持续撕裂周围强敌！", de: "Tödlicher Klingenwirbel zerfetzt alle Gegner (8s)!" } }
+          desc: { en: "Spins into a deadly steel cyclone shredding all nearby foes (8s)!", zh: "化身为高速旋转的剑刃风暴，持续撕裂周围强敌！", de: "Tödlicher Klingenwirbel zerfetzt nahe Gegner (8s)!" } }
       ]
     },
     {
@@ -421,20 +568,20 @@
       attr: { en: "INT • Storm Shaman", zh: "智力 • 闪电狼魂", de: "INT • Schamane" },
       name: { en: "Far Seer", zh: "先知", de: "Scharfseher" },
       skin: "#22c55e", hair: "#f8fafc", shirt: "#7c2d12", pants: "#1e293b", accent: "#38bdf8", style: "farseer",
-      baseHp: 84, baseMp: 90, passive: "brilliance",
+      baseHp: 84, baseMp: 90, passive: null,
       skills: [
         { slot: 1, unlockLv: 1, mpCost: 18, cdTicks: 155, color: "#38bdf8", kind: "chain_lightning",
           name: { en: "Chain Lightning", zh: "闪电链", de: "Kettenblitz" },
           desc: { en: "Hurls arcing blue lightning jumping across 4 enemies!", zh: "释放跳跃4名敌人的高能连环闪电链！", de: "Schleudert Kettenblitz über bis zu 4 Feinde!" } },
-        { slot: 2, unlockLv: 2, mpCost: 16, cdTicks: 180, color: "#fde047", kind: "far_sight",
-          name: { en: "Storm Shield", zh: "风暴视界", de: "Sturmschild" },
-          desc: { en: "Static lightning orb zaps nearby attackers & restores MP", zh: "雷电护体电击靠近的敌人并回复少量魔法", de: "Blitzschild schockt nahe Angreifer" } },
-        { slot: 3, unlockLv: 4, mpCost: 26, cdTicks: 290, color: "#a8a29e", kind: "feral_spirit",
+        { slot: 2, unlockLv: 2, mpCost: 14, cdTicks: 180, color: "#fde047", kind: "far_sight",
+          name: { en: "Far Sight", zh: "透视/风暴之眼", de: "Fernsicht" },
+          desc: { en: "Reveals enemy weakpoints (+35% Crit for 6s) & zaps nearby foes!", zh: "洞察敌人弱点（6秒内暴击率+35%）并电击周围敌人！", de: "Deckt Schwachstellen auf (+35% Krit für 6s)!" } },
+        { slot: 3, unlockLv: 4, mpCost: 24, cdTicks: 290, color: "#a8a29e", kind: "feral_spirit",
           name: { en: "Feral Spirit", zh: "野性狼魂", de: "Wolfsgeist" },
-          desc: { en: "Summons twin Dire Wolves that maul enemies!", zh: "召唤两只幽灵座狼扑咬街道上的敌人！", de: "Beschwört zwei Geisterwölfe zum Angriff!" } },
-        { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 1260, color: "#d97706", kind: "ult_earthquake",
+          desc: { en: "Summons 2 Spirit Timber Wolves that pounce & maul enemies!", zh: "召唤2只真实的幽灵座狼扑咬街道上的敌人！", de: "Beschwört 2 echte Geisterwölfe zum Angriff!" } },
+        { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 10800, color: "#d97706", kind: "ult_earthquake",
           name: { en: "Earthquake", zh: "地震术", de: "Erdbeben" },
-          desc: { en: "Violently shakes the whole street, toppling & crushing foes!", zh: "引发全屏大地震，持续震倒并重创所有敌人！", de: "Erschüttert die ganze Straße & wirft Feinde um!" } }
+          desc: { en: "Violently shakes the whole street, slowing & toppling foes!", zh: "引发全屏大地震，持续震倒并重创所有敌人！", de: "Erschüttert die ganze Straße & wirft Feinde um!" } }
       ]
     },
     {
@@ -450,13 +597,13 @@
           desc: { en: "Fires a golden earth wave piercing ALL enemies in front!", zh: "挥动图腾发出贯穿前方的黄金大地冲击波！", de: "Goldene Erdwelle durchschlägt alle Feinde!" } },
         { slot: 2, unlockLv: 2, mpCost: 22, cdTicks: 210, color: "#fb923c", kind: "war_stomp",
           name: { en: "War Stomp", zh: "战争践踏", de: "Kriegsdonner" },
-          desc: { en: "Mighty hoof stomp stunning all nearby foes for 3.5s!", zh: "猛踏地面，将周围所有敌人震晕3.5秒！", de: "Donnernder Huftritt betäubt Feinde für 3,5s!" } },
-        { slot: 3, unlockLv: 4, mpCost: 16, cdTicks: 190, color: "#4ade80", kind: "endurance_roar",
-          name: { en: "Endurance Aura", zh: "耐久光环", de: "Ausdauer-Aura" },
-          desc: { en: "Passive +20% Move Speed + active Totem Smash!", zh: "被动提升20%移速，主动挥舞巨型图腾猛砸！", de: "Passiv +20% Tempo + aktiver Totem-Kracher!" } },
-        { slot: 4, unlockLv: 6, mpCost: 55, cdTicks: 1280, color: "#fde047", kind: "ult_reincarnation",
-          name: { en: "Reincarnation Rage", zh: "重生·先祖狂怒", de: "Reinkarnation" },
-          desc: { en: "Auto-revives on death + activates giant Ancestral Titan!", zh: "濒死自动满血重生，主动开启先祖狂暴战神！", de: "Automatische Wiedergeburt + Ahnen-Titanenwut!" } }
+          desc: { en: "Mighty hoof stomp shockwave stunning nearby foes for 3.5s!", zh: "猛踏地面释放震波，将周围所有敌人震晕3.5秒！", de: "Donnernder Huftritt betäubt Feinde für 3,5s!" } },
+        { slot: 3, unlockLv: 4, mpCost: 0, cdTicks: 0, isPassive: true, passiveKind: "endurance", color: "#4ade80", kind: "passive_endurance",
+          name: { en: "Endurance Aura", zh: "耐久光环(被动)", de: "Ausdauer-Aura" },
+          desc: { en: "[PASSIVE] Automatically boosts Move Speed (+24%) & Attack Speed!", zh: "【被动常驻】自动提升24%移动速度与出招速度，无需按键！", de: "[PASSIV] Automatisch +24% Lauf- & Angriffstempo!" } },
+        { slot: 4, unlockLv: 6, mpCost: 55, cdTicks: 10800, color: "#fde047", kind: "ult_reincarnation",
+          name: { en: "Reincarnation", zh: "重生·先祖之魂", de: "Reinkarnation" },
+          desc: { en: "Free auto-revive on death (3m CD) + Ancestral Titan empowerment!", zh: "阵亡免费满血重生(3分钟冷却)，亦可主动唤醒先祖战魂！", de: "Gratis-Wiedergeburt bei Tod (3m CD) + Ahnen-Titanenkraft!" } }
       ]
     },
     {
@@ -465,24 +612,24 @@
       attr: { en: "AGI • Voodoo Hexer", zh: "敏捷 • 妖术巫医", de: "AGI • Voodoo-Jäger" },
       name: { en: "Shadow Hunter", zh: "暗影猎手", de: "Schattenjäger" },
       skin: "#0d9488", hair: "#ef4444", shirt: "#7e22ce", pants: "#1e1b4b", accent: "#4ade80", style: "shadowhunter",
-      baseHp: 86, baseMp: 85, passive: "brilliance",
+      baseHp: 86, baseMp: 85, passive: null,
       skills: [
         { slot: 1, unlockLv: 1, mpCost: 18, cdTicks: 155, color: "#4ade80", kind: "healing_wave",
           name: { en: "Healing Wave", zh: "医疗波", de: "Heilwelle" },
-          desc: { en: "Emerald voodoo wave heals +48 HP & zaps nearby foes!", zh: "翠绿治疗波恢复自身48点生命并弹射伤敌！", de: "Smaragdwelle heilt +48 LP & schockt Gegner!" } },
+          desc: { en: "Emerald voodoo wave heals +48 HP & bounces across foes!", zh: "翠绿治疗波恢复自身48点生命并弹射伤敌！", de: "Smaragdwelle heilt +48 LP & schockt Gegner!" } },
         { slot: 2, unlockLv: 2, mpCost: 20, cdTicks: 215, color: "#a855f7", kind: "hex",
           name: { en: "Hex", zh: "妖术", de: "Verhexung" },
-          desc: { en: "Hexes enemies into helpless critters for 4 seconds!", zh: "将敌人变成毫无还手之力的小青蛙4秒！", de: "Verwandelt Gegner 4 Sek. in hilflose Frösche!" } },
+          desc: { en: "Hexes enemies into helpless hopping frogs for 4 seconds!", zh: "将敌人变成毫无还手之力的小青蛙4秒！", de: "Verwandelt Gegner 4 Sek. in hilflose Frösche!" } },
         { slot: 3, unlockLv: 4, mpCost: 22, cdTicks: 260, color: "#eab308", kind: "serpent_ward",
           name: { en: "Serpent Ward", zh: "毒蛇守卫(蛇棒)", de: "Schlangenzauber" },
-          desc: { en: "Plants a spitting Cobra Ward turret on the street!", zh: "在地面插下自动喷吐毒液火球的蛇棒守卫！", de: "Platziert einen feuerspeienden Schlangenschutz!" } },
-        { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 1250, color: "#facc15", kind: "ult_voodoo",
+          desc: { en: "Summons 2 Cobra Totem Wards spitting venom firebolts!", zh: "在地面插下2根眼镜蛇图腾守卫，自动喷射毒火攻击！", de: "Platziert 2 feuerspeiende Kobra-Totems!" } },
+        { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 10800, color: "#facc15", kind: "ult_voodoo",
           name: { en: "Big Bad Voodoo", zh: "大巫毒术", de: "Großer Böser Voodoo" },
-          desc: { en: "Invulnerable Voodoo Mask dance pulsing shadow bolts (9s)!", zh: "开启无敌巫毒狂舞并持续发射暗影飞弹（9秒）！", de: "Unverwundbarer Voodoo-Tanz mit Schattenblitzen!" } }
+          desc: { en: "Invulnerable Voodoo barrier pulsing spirit bolts (9s)!", zh: "开启无敌巫毒屏障并持续发射暗影灵弹（9秒）！", de: "Unverwundbarer Voodoo-Schild mit Schattenblitzen!" } }
       ]
     },
 
-    // ==================== 3. UNDEAD SCOURGE (4) ====================
+    // ==================== 3. UNDYING LEGION (4) ====================
     {
       id: "death_knight",
       race: "undead",
@@ -493,16 +640,16 @@
       skills: [
         { slot: 1, unlockLv: 1, mpCost: 16, cdTicks: 150, color: "#4ade80", kind: "death_coil",
           name: { en: "Death Coil", zh: "死亡缠绕", de: "Todesmantel" },
-          desc: { en: "Fires an unholy skull projectile that damages & heals +30 HP!", zh: "发射邪恶骷髅飞弹重创敌人并恢复30生命！", de: "Unheiliges Geschoss schadet & heilt +30 LP!" } },
+          desc: { en: "Fires an unholy skull projectile that damages foes & heals +30 HP!", zh: "发射邪恶骷髅飞弹重创敌人并恢复自身生命！", de: "Unheiliges Schädelgeschoss schadet & heilt +30 LP!" } },
         { slot: 2, unlockLv: 2, mpCost: 14, cdTicks: 190, color: "#a855f7", kind: "death_pact",
           name: { en: "Death Pact", zh: "死亡契约", de: "Todespakt" },
-          desc: { en: "Dark runeblade pact restoring +55 HP & boosting attack!", zh: "汲取暗影符文之力，恢复55生命并强化攻击！", de: "Runenpakt stellt +55 LP wieder her!" } },
-        { slot: 3, unlockLv: 4, mpCost: 18, cdTicks: 180, color: "#22c55e", kind: "unholy_lance",
-          name: { en: "Unholy Aura", zh: "邪恶光环", de: "Unheilige Aura" },
-          desc: { en: "Passive HP Regen & Speed + active Runeblade Charge!", zh: "被动持续回血与加速，主动发起霜之哀伤冲锋！", de: "Passiv LP-Regen & Tempo + Runenklingen-Sturm!" } },
-        { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 1260, color: "#10b981", kind: "ult_animate_dead",
+          desc: { en: "Dark runeblade pact restoring +55 HP & empowering strikes!", zh: "汲取暗影符文之力，瞬间恢复55生命并强化攻击！", de: "Runenpakt stellt +55 LP wieder her!" } },
+        { slot: 3, unlockLv: 4, mpCost: 0, cdTicks: 0, isPassive: true, passiveKind: "unholy", color: "#22c55e", kind: "passive_unholy",
+          name: { en: "Unholy Aura", zh: "邪恶光环(被动)", de: "Unheilige Aura" },
+          desc: { en: "[PASSIVE] Automatically grants +22% Move Speed & constant HP Regen!", zh: "【被动常驻】自动提升22%移速并持续恢复生命，无需按键！", de: "[PASSIV] Automatisch +22% Tempo & ständige LP-Heilung!" } },
+        { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 10800, color: "#10b981", kind: "ult_animate_dead",
           name: { en: "Animate Dead", zh: "操纵死尸", de: "Totenerweckung" },
-          desc: { en: "Summons Undead Runeblade Warriors & Wraith Form!", zh: "召唤不死符文军团横扫街道并进入亡灵形态！", de: "Ruft untote Krieger herbei & Geisterform!" } }
+          desc: { en: "Raises 2 Armored Skeletal Death-Knights to slash your foes!", zh: "召唤2名全副武装的不死骷髅骑士挥剑横扫强敌！", de: "Erweckt 2 gepanzerte Skelett-Ritter zum Kampf!" } }
       ]
     },
     {
@@ -511,20 +658,20 @@
       attr: { en: "INT • Frost Scourge", zh: "智力 • 冰霜巫妖", de: "INT • Frost-Lich" },
       name: { en: "Lich", zh: "巫妖", de: "Lich" },
       skin: "#bae6fd", hair: "#38bdf8", shirt: "#3b0764", pants: "#0f172a", accent: "#38bdf8", style: "lich",
-      baseHp: 80, baseMp: 98, passive: "frost_chill",
+      baseHp: 80, baseMp: 98, passive: null,
       skills: [
         { slot: 1, unlockLv: 1, mpCost: 18, cdTicks: 150, color: "#38bdf8", kind: "frost_nova",
           name: { en: "Frost Nova", zh: "霜冻新星", de: "Frostnova" },
-          desc: { en: "Detonates a freezing ice explosion damaging & chilling foes!", zh: "引爆刺骨冰霜新星，重创并冰缓范围内所有敌人！", de: "Eisexplosion schadet & unterkühlt alle Gegner!" } },
+          desc: { en: "Detonates a freezing ice ring damaging & chilling nearby foes!", zh: "引爆刺骨冰霜新星，重创并冰缓范围内所有敌人！", de: "Eisexplosion schadet & unterkühlt alle Gegner!" } },
         { slot: 2, unlockLv: 2, mpCost: 16, cdTicks: 210, color: "#7dd3fc", kind: "frost_armor",
           name: { en: "Frost Armor", zh: "霜甲术", de: "Frostrüstung" },
-          desc: { en: "Encases hero in icy armor reducing dmg & freezing attackers!", zh: "凝聚寒冰护甲大幅减伤并冻结近身攻击者！", de: "Eisrüstung senkt Schaden & friert Angreifer ein!" } },
+          desc: { en: "Encases Lich in icy crystal plates reducing dmg & freezing attackers!", zh: "凝聚寒冰护甲大幅减伤并冻结近身攻击者！", de: "Eisrüstung senkt Schaden & friert Angreifer ein!" } },
         { slot: 3, unlockLv: 4, mpCost: 0, cdTicks: 220, color: "#a855f7", kind: "dark_ritual",
           name: { en: "Dark Ritual", zh: "黑暗仪式", de: "Dunkles Ritual" },
-          desc: { en: "Sacrifices 14 HP to instantly restore +65 MP & blast foes!", zh: "献祭少量生命，瞬间恢复65点魔法并震退敌人！", de: "Opfert 14 LP für sofortige +65 MP!" } },
-        { slot: 4, unlockLv: 6, mpCost: 65, cdTicks: 1280, color: "#dc2626", kind: "ult_death_decay",
+          desc: { en: "Sacrifices 14 HP to instantly restore +65 MP & blast nearby foes!", zh: "献祭14点生命，瞬间恢复65点魔法并震退周围敌人！", de: "Opfert 14 LP für sofortige +65 MP!" } },
+        { slot: 4, unlockLv: 6, mpCost: 65, cdTicks: 10800, color: "#dc2626", kind: "ult_death_decay",
           name: { en: "Death and Decay", zh: "死亡凋零", de: "Tod und Verfall" },
-          desc: { en: "Crimson vortex drains % Max HP from ALL enemies on screen!", zh: "召唤死亡凋零漩涡，按百分比疯狂抽干全屏敌人生命！", de: "Todeswirbel entzieht allen Gegnern % Max-LP!" } }
+          desc: { en: "Crimson vortex drains % Max HP from ALL enemies on screen!", zh: "召唤死亡凋零漩涡，按百分比抽干全屏敌人生命！", de: "Todeswirbel entzieht allen Gegnern % Max-LP!" } }
       ]
     },
     {
@@ -537,16 +684,16 @@
       skills: [
         { slot: 1, unlockLv: 1, mpCost: 18, cdTicks: 155, color: "#a855f7", kind: "carrion_swarm",
           name: { en: "Carrion Swarm", zh: "腐臭蜂群", de: "Aasschwarm" },
-          desc: { en: "Sends a swarm of vampire bats tearing through enemies!", zh: "释放大群吸血蝙蝠冲击波穿透前方所有敌人！", de: "Fledermausschwarm durchdringt alle Gegner!" } },
+          desc: { en: "Launches a flying swarm of vampire bats tearing through foes!", zh: "释放成群振翅吸血蝙蝠穿透前方所有敌人！", de: "Fliegender Fledermausschwarm durchdringt Gegner!" } },
         { slot: 2, unlockLv: 2, mpCost: 16, cdTicks: 205, color: "#818cf8", kind: "sleep",
           name: { en: "Sleep", zh: "催眠术", de: "Schlaf" },
           desc: { en: "Puts nearby foes into deep Zzz slumber for 4s!", zh: "使周围敌人陷入4秒深度沉睡无法行动！", de: "Versetzt nahe Gegner 4 Sek. in Tiefschlaf!" } },
-        { slot: 3, unlockLv: 4, mpCost: 18, cdTicks: 185, color: "#ef4444", kind: "vampiric_claw",
-          name: { en: "Vampiric Aura", zh: "吸血光环", de: "Vampir-Aura" },
-          desc: { en: "Passive 25% melee lifesteal + active Blood Drain Claw!", zh: "被动普攻25%吸血，主动施展鲜血利爪回血！", de: "Passiv 25% Lebensraub + aktiver Blutklauenhieb!" } },
-        { slot: 4, unlockLv: 6, mpCost: 65, cdTicks: 1300, color: "#22c55e", kind: "ult_inferno",
+        { slot: 3, unlockLv: 4, mpCost: 0, cdTicks: 0, isPassive: true, passiveKind: "vampiric", color: "#ef4444", kind: "passive_vampiric",
+          name: { en: "Vampiric Aura", zh: "吸血光环(被动)", de: "Vampir-Aura" },
+          desc: { en: "[PASSIVE] Melee attacks automatically heal 35% of damage dealt!", zh: "【被动常驻】近战攻击自动吸取35%伤害转化为自身生命！", de: "[PASSIV] Nahkampf heilt automatisch 35% des Schadens!" } },
+        { slot: 4, unlockLv: 6, mpCost: 65, cdTicks: 10800, color: "#22c55e", kind: "ult_inferno",
           name: { en: "Inferno", zh: "地狱火", de: "Inferno" },
-          desc: { en: "Crashes a giant green Infernal Meteor stunning & burning all!", zh: "从天而降巨型绿色地狱火陨石，震晕全屏并召唤地狱火！", de: "Grüner Höllenmeteor betäubt & verbrennt alles!" } }
+          desc: { en: "Crashes a blazing Infernal Meteor stunning foes & summoning Golem!", zh: "天降绿色地狱火陨石震晕全屏，并召唤巨型地狱火石魔作战！", de: "Höllenmeteor betäubt alle & beschwört Höllenbestie!" } }
       ]
     },
     {
@@ -559,20 +706,20 @@
       skills: [
         { slot: 1, unlockLv: 1, mpCost: 18, cdTicks: 165, color: "#a855f7", kind: "impale",
           name: { en: "Impale", zh: "穿刺", de: "Aufspießen" },
-          desc: { en: "Spikes erupt underground, hurling enemies into the air + stun!", zh: "地刺破土而出，将一排敌人高高击飞并眩晕！", de: "Erdstacheln schleudern Gegner hoch & betäuben!" } },
-        { slot: 2, unlockLv: 2, mpCost: 16, cdTicks: 195, color: "#fbbf24", kind: "spiked_shell",
-          name: { en: "Spiked Carapace", zh: "尖刺外壳", de: "Stachelpanzer" },
-          desc: { en: "Passive 30% damage reflect + active chitinous ram!", zh: "被动反弹30%近战伤害，主动发起甲壳冲撞！", de: "Passiv 30% Schadensreflexion + Panzer-Rammstoß!" } },
+          desc: { en: "Jagged stone spikes erupt underground, launching & stunning foes!", zh: "一排巨型地刺破土而出，将敌人高高击飞并眩晕！", de: "Erdstacheln brechen hervor, schleudern hoch & betäuben!" } },
+        { slot: 2, unlockLv: 2, mpCost: 0, cdTicks: 0, isPassive: true, passiveKind: "thorns", color: "#fbbf24", kind: "passive_carapace",
+          name: { en: "Spiked Carapace", zh: "尖刺外壳(被动)", de: "Stachelpanzer" },
+          desc: { en: "[PASSIVE] Automatically grants +22% Armor & reflects 40% melee dmg!", zh: "【被动常驻】自动增加22%甲壳护甲并反弹40%近战伤害！", de: "[PASSIV] Automatisch +22% Rüstung & 40% Schadensreflexion!" } },
         { slot: 3, unlockLv: 4, mpCost: 22, cdTicks: 260, color: "#4ade80", kind: "carrion_beetles",
           name: { en: "Carrion Beetles", zh: "腐尸甲虫", de: "Aaskäfer" },
-          desc: { en: "Summons armored scarab beetles that swarm enemies!", zh: "召唤钻地腐尸圣甲虫持续围攻撕咬敌人！", de: "Ruft gepanzerte Skarabäus-Käfer herbei!" } },
-        { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 1260, color: "#84cc16", kind: "ult_locust",
+          desc: { en: "Summons 2 horned armored Scarab Beetles to maul enemies!", zh: "召唤2只长角重甲圣甲虫持续追击撕咬敌人！", de: "Ruft 2 gehörnte Skarabäus-Käfer zum Kampf!" } },
+        { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 10800, color: "#84cc16", kind: "ult_locust",
           name: { en: "Locust Swarm", zh: "蝗虫群", de: "Heuschreckenschwarm" },
-          desc: { en: "Swirling locust cloud devours enemies & heals you for 11s!", zh: "释放漫天食人蝗虫群撕咬周围敌人并源源不断为您回血！", de: "Heuschreckenschwarm frisst Feinde & heilt dich!" } }
+          desc: { en: "Orbiting locust cloud devours enemies & heals you for 11s!", zh: "释放环绕周身的食人蝗虫群撕咬强敌并持续为您回血！", de: "Heuschreckenschwarm frisst Feinde & heilt dich!" } }
       ]
     },
 
-    // ==================== 4. NIGHT ELF SENTINELS (4) ====================
+    // ==================== 4. MOONLIT WILDS (4) ====================
     {
       id: "demon_hunter",
       race: "nightelf",
@@ -584,13 +731,13 @@
         { slot: 1, unlockLv: 1, mpCost: 18, cdTicks: 165, color: "#a855f7", kind: "mana_burn",
           name: { en: "Mana Burn", zh: "法力燃烧(抽魔法)", de: "Manabrand" },
           desc: { en: "Fel beam drains enemy MP & deals bonus burn damage!", zh: "邪能射线抽干敌人MP并造成高额燃烧伤害！", de: "Entzieht Gegnern MP & fügt Brandschaden zu!" } },
-        { slot: 2, unlockLv: 2, mpCost: 14, cdTicks: 150, color: "#38bdf8", kind: "evasion_dash",
-          name: { en: "Evasion", zh: "闪避", de: "Ausweichen" },
-          desc: { en: "Passive 32% Dodge + active 100%-evasion shadow dash!", zh: "被动32%概率闪避攻击，主动施展无敌幻影冲刺！", de: "Passiv 32% Ausweichen + Schatten-Sprint!" } },
-        { slot: 3, unlockLv: 4, mpCost: 22, cdTicks: 210, color: "#4ade80", kind: "immolation",
+        { slot: 2, unlockLv: 2, mpCost: 20, cdTicks: 220, color: "#4ade80", kind: "immolation",
           name: { en: "Immolation", zh: "献祭", de: "Feuerbrand" },
-          desc: { en: "Wreathes your blades in fel green flames scorching nearby foes!", zh: "燃起翠绿献祭邪焰，灼烧身旁所有敌人！", de: "Hüllt dich in grüne Teufelsflammen!" } },
-        { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 1300, color: "#22c55e", kind: "ult_metamorphosis",
+          desc: { en: "Engulfs you in swirling green fel-flames burning nearby foes (6s)!", zh: "周身燃起翠绿献祭邪焰环，持续灼烧周围所有敌人(6秒)！", de: "Umhüllt dich 6s mit brennenden grünen Teufelsflammen!" } },
+        { slot: 3, unlockLv: 4, mpCost: 0, cdTicks: 0, isPassive: true, passiveKind: "evasion", color: "#38bdf8", kind: "passive_evasion",
+          name: { en: "Evasion", zh: "闪避(被动)", de: "Ausweichen" },
+          desc: { en: "[PASSIVE] Automatically dodges 35%+ of enemy attacks!", zh: "【被动常驻】自动拥有35%+概率完全闪避敌人攻击，无需按键！", de: "[PASSIV] Weicht automatisch 35%+ aller Angriffe aus!" } },
+        { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 10800, color: "#22c55e", kind: "ult_metamorphosis",
           name: { en: "Metamorphosis", zh: "恶魔变身", de: "Metamorphose" },
           desc: { en: "Winged Shadow Demon (+65 HP) hurling Ranged Chaos Fireballs!", zh: "变身双翼恶魔形态（+65生命），普攻发射远程混沌火球！", de: "Geflügelter Dämon (+65 LP) mit Chaos-Feuerbällen!" } }
       ]
@@ -608,13 +755,13 @@
           desc: { en: "Roots nearby enemies in place for 3.8s + Nature DoT!", zh: "召唤荆棘根须将敌人死死缠绕定身3.8秒并持续扣血！", de: "Wurzelt Feinde für 3,8s fest + Naturschaden!" } },
         { slot: 2, unlockLv: 2, mpCost: 24, cdTicks: 270, color: "#16a34a", kind: "force_nature",
           name: { en: "Force of Nature", zh: "自然之力(树人)", de: "Naturgewalt" },
-          desc: { en: "Summons Ancient Treant protectors to pummel foes!", zh: "召唤强壮的森林树人守卫冲撞痛击敌人！", de: "Beschwört Treant-Wächter zum Kampf!" } },
-        { slot: 3, unlockLv: 4, mpCost: 16, cdTicks: 190, color: "#84cc16", kind: "thorns_burst",
-          name: { en: "Thorns Aura", zh: "荆棘光环", de: "Dornen-Aura" },
-          desc: { en: "Passive 30% melee damage reflect + active bramble burst!", zh: "被动反弹30%伤害，主动爆发尖刺荆棘环！", de: "Passiv 30% Schadensreflexion + Dornenring!" } },
-        { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 1250, color: "#38bdf8", kind: "ult_tranquility",
+          desc: { en: "Summons 2 walking Forest Treants with bark fists to pummel foes!", zh: "召唤2棵真实的森林树人守卫迈步挥拳痛击敌人！", de: "Beschwört 2 echte Baumriesen-Treants zum Kampf!" } },
+        { slot: 3, unlockLv: 4, mpCost: 0, cdTicks: 0, isPassive: true, passiveKind: "thorns", color: "#84cc16", kind: "passive_thorns",
+          name: { en: "Thorns Aura", zh: "荆棘光环(被动)", de: "Dornen-Aura" },
+          desc: { en: "[PASSIVE] Automatically reflects 42% of melee damage onto attackers!", zh: "【被动常驻】自动将敌人42%的近战伤害反弹回去，无需按键！", de: "[PASSIV] Reflektiert automatisch 42% Nahkampfschaden!" } },
+        { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 10800, color: "#38bdf8", kind: "ult_tranquility",
           name: { en: "Tranquility", zh: "宁静", de: "Gelassenheit" },
-          desc: { en: "Rains healing emerald starlight restoring HP & purifying foes!", zh: "降下翡翠生命甘霖，持续大量回复生命并净化敌人！", de: "Heilender Sternenregen füllt LP rasch wieder auf!" } }
+          desc: { en: "Rains healing emerald droplets restoring HP rapidly across 9s!", zh: "降下翡翠生命甘霖，持续大量回复生命！", de: "Heilender Naturregen füllt LP rasch wieder auf!" } }
       ]
     },
     {
@@ -627,16 +774,16 @@
       skills: [
         { slot: 1, unlockLv: 1, mpCost: 16, cdTicks: 145, color: "#f97316", kind: "searing_arrows",
           name: { en: "Searing Arrows", zh: "灼热之箭", de: "Sengende Pfeile" },
-          desc: { en: "Shoots a blazing volley of lunar fire arrows across street!", zh: "连射三支烈焰月神箭贯穿远方敌人！", de: "Feuert eine Salve brennender Mondpfeile!" } },
+          desc: { en: "Shoots blazing feathered fire-arrows across the street!", zh: "连射燃烧的烈焰羽箭贯穿远方敌人！", de: "Feuert brennende Feuerpfeile über die Straße!" } },
         { slot: 2, unlockLv: 2, mpCost: 16, cdTicks: 185, color: "#7dd3fc", kind: "owl_scout",
-          name: { en: "Owl Strike", zh: "月神猫头鹰", de: "Eulen-Späher" },
-          desc: { en: "Spectral Moon Owl swoops across enemies & boosts crit!", zh: "召唤月神猫头鹰俯冲敌群并提升暴击！", de: "Geistereule stürzt auf Feinde herab!" } },
-        { slot: 3, unlockLv: 4, mpCost: 18, cdTicks: 180, color: "#fde047", kind: "trueshot_volley",
-          name: { en: "Trueshot Aura", zh: "强击光环", de: "Volltreffer-Aura" },
-          desc: { en: "Passive +25% Attack Power + active Silver Moon Volley!", zh: "被动提升25%攻击伤害，主动齐射银月箭雨！", de: "Passiv +25% Angriffskraft + Silberpfeil-Salve!" } },
-        { slot: 4, unlockLv: 6, mpCost: 65, cdTicks: 1280, color: "#e0f2fe", kind: "ult_starfall",
+          name: { en: "Scout Owl", zh: "猫头鹰侦察", de: "Eulen-Späher" },
+          desc: { en: "Summons a silver Moon Owl swooping overhead & boosting Crit!", zh: "召唤银月猫头鹰盘旋俯冲敌群，并大幅提升暴击率！", de: "Silbereule kreist über Feinden & erhöht Krit-Chance!" } },
+        { slot: 3, unlockLv: 4, mpCost: 0, cdTicks: 0, isPassive: true, passiveKind: "trueshot", color: "#fde047", kind: "passive_trueshot",
+          name: { en: "Trueshot Aura", zh: "强击光环(被动)", de: "Volltreffer-Aura" },
+          desc: { en: "[PASSIVE] Automatically boosts all Attack & Arrow Damage by +30%!", zh: "【被动常驻】自动提升30%所有攻击与箭矢伤害，无需按键！", de: "[PASSIV] Erhöht automatisch allen Schaden um +30%!" } },
+        { slot: 4, unlockLv: 6, mpCost: 65, cdTicks: 10800, color: "#e0f2fe", kind: "ult_starfall",
           name: { en: "Starfall", zh: "群星坠落(流星雨)", de: "Sternenregen" },
-          desc: { en: "Calls waves of radiant falling stars onto ALL enemies (9s)!", zh: "召唤璀璨流星雨连续9秒轰炸全屏所有敌人！", de: "Ruft 9s lang leuchtende Sternschnuppen auf alle Feinde!" } }
+          desc: { en: "Calls down visible shooting stars onto ALL enemies (9s)!", zh: "召唤璀璨流星雨连续9秒从天而降轰炸全屏敌人！", de: "Ruft 9s lang leuchtende Sternschnuppen auf alle Feinde!" } }
       ]
     },
     {
@@ -645,20 +792,20 @@
       attr: { en: "AGI • Shadow Blade", zh: "敏捷 • 暗影守望", de: "AGI • Schattenklinge" },
       name: { en: "Warden", zh: "守望者", de: "Wächterin" },
       skin: "#d8b4fe", hair: "#1e1b4b", shirt: "#14532d", pants: "#090d16", accent: "#a855f7", style: "warden",
-      baseHp: 88, baseMp: 80, passive: "evasion",
+      baseHp: 88, baseMp: 80, passive: null,
       skills: [
         { slot: 1, unlockLv: 1, mpCost: 18, cdTicks: 150, color: "#cbd5e1", kind: "fan_of_knives",
           name: { en: "Fan of Knives", zh: "刀扇", de: "Dolchfächer" },
-          desc: { en: "Hurls a 360° storm of silver daggers shredding nearby foes!", zh: "向四周极速旋射一圈锋利暗影飞刀重创群敌！", de: "Schleudert ringsum rasiermesserscharfe Dolche!" } },
-        { slot: 2, unlockLv: 2, mpCost: 10, cdTicks: 115, color: "#a855f7", kind: "blink",
+          desc: { en: "Hurls a radial 360° burst of spinning silver daggers!", zh: "向四周360°极速旋射一圈银色飞刀重创群敌！", de: "Schleudert ringsum 360° silberne Wurfdolche!" } },
+        { slot: 2, unlockLv: 2, mpCost: 12, cdTicks: 120, color: "#a855f7", kind: "blink",
           name: { en: "Blink", zh: "闪烁", de: "Teleport" },
-          desc: { en: "Instant low-cost 230px teleport with brief invulnerability!", zh: "超低蓝耗瞬间闪烁位移230距离并附带短暂无敌！", de: "Sofortiger Teleport nach vorn mit Kurzschutz!" } },
+          desc: { en: "Instant 230px shadow-teleport forward with portal burst!", zh: "瞬间向前闪烁瞬移230距离并解除束缚！", de: "Sofortiger 230px Schatten-Teleport nach vorn!" } },
         { slot: 3, unlockLv: 4, mpCost: 22, cdTicks: 195, color: "#22c55e", kind: "shadow_strike",
           name: { en: "Shadow Strike", zh: "暗影突袭(毒镖)", de: "Schattenschlag" },
-          desc: { en: "Poisoned glaive deals heavy burst + venomous DoT & slow!", zh: "投掷剧毒暗影飞镖，造成高额爆发与持续毒伤减速！", de: "Giftdolch verursacht hohen Sofort- & Giftschaden!" } },
-        { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 1280, color: "#9333ea", kind: "ult_vengeance",
+          desc: { en: "Hurls a poisoned crescent glaive dealing burst + venom slow!", zh: "投掷剧毒新月飞镖，造成高额爆发与持续毒伤减速！", de: "Giftgleve verursacht hohen Sofort- & Giftschaden!" } },
+        { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 10800, color: "#9333ea", kind: "ult_vengeance",
           name: { en: "Avatar of Vengeance", zh: "复仇天神", de: "Rachegeist" },
-          desc: { en: "Transforms into Obsidian Vengeance Spirit firing shadow blades!", zh: "化身黑曜复仇天神，普攻激射穿透暗影月轮！", de: "Wird zum Obsidian-Rachegeist mit Schattenklingen!" } }
+          desc: { en: "Transforms into Obsidian Vengeance Avatar + Shadow Clone!", zh: "化身黑曜复仇天神并召唤复仇之魂协同作战！", de: "Wird zum Obsidian-Rachegeist samt Schattenklon!" } }
       ]
     }
   ];
@@ -677,6 +824,7 @@
     setTxt("marquee-sub", t("headerSubtitle"));
     setTxt("btn-lang", t("langLabel"));
     setTxt("btn-mission", t("btnMission"));
+    setTxt("btn-cantons", t("btnCantons"));
     setTxt("btn-stats", t("btnStats"));
 
     const crtBtn = document.getElementById("btn-crt");
@@ -697,7 +845,7 @@
         `<div class="ctrl-group"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> ${t("ctrlSkills")}</div>` +
         `<div class="ctrl-group"><kbd>U</kbd> ${t("ctrlItem")}</div>` +
         `<div class="ctrl-group"><kbd>E</kbd> ${t("ctrlInteract")}</div>` +
-        `<div class="ctrl-group"><kbd>B</kbd>/<kbd>Tab</kbd> ${t("ctrlMenus")}</div>`;
+        `<div class="ctrl-group"><kbd>B</kbd>/<kbd>C</kbd>/<kbd>Tab</kbd> ${t("ctrlMenus")}</div>`;
     }
   }
 
@@ -864,11 +1012,19 @@
         color: "#fde047",
         outline: null
       });
-      drawCrispText(ctx, `${sk.mpCost} MP`, 1228, sy + 24, {
-        size: 12.5,
+      const cdTicksVal = computeSkillCooldownTicks(sk, idx);
+      const cdDisplay =
+        cdTicksVal >= 3600 && cdTicksVal % 3600 === 0
+          ? `${cdTicksVal / 3600}m`
+          : `${Math.round(cdTicksVal / 60)}s`;
+      const rightBadge = sk.isPassive
+        ? t("hudPassiveAuto")
+        : `${computeSkillMpCost(sk, Math.max(1, sk.unlockLv || 1))}+ MP • ${cdDisplay}`;
+      drawCrispText(ctx, rightBadge, 1228, sy + 24, {
+        size: 11.5,
         align: "right",
         family: FONT_MONO,
-        color: "#38bdf8",
+        color: sk.isPassive ? "#4ade80" : "#38bdf8",
         outline: null
       });
       const rawDesc = locText(sk.desc);
@@ -889,11 +1045,109 @@
     });
   }
 
-  // --- ALTAR OF HEROES LEVEL-SCALED RESURRECTION ---
+  // --- LEVEL-SCALED SKILL MP COST & LONG SKILL-4 ULTIMATE COOLDOWN + AUTO-REVIVE / GAME OVER ---
+  function computeSkillMpCost(sk, playerLevel = 1) {
+    if (!sk || sk.isPassive || sk.mpCost === 0) return 0;
+    const lvAbove = Math.max(0, (playerLevel || 1) - 1);
+    return Math.round(sk.mpCost * (1 + lvAbove * 0.18));
+  }
+
+  function computeSkillCooldownTicks(sk, slotIdx = 0) {
+    if (!sk || sk.isPassive) return 0;
+    // Skill 4 (Lv.6 Major Ultimate) has an exact 3-minute (180s = 10800 ticks) cooldown!
+    if (sk.slot === 4 || slotIdx === 3) {
+      return 10800;
+    }
+    return sk.cdTicks || 180;
+  }
+
   function computeAltarReviveCost(level) {
     const lv = Math.max(1, level || 1);
     const raw = 50 + (lv - 1) * 65 + Math.pow(lv - 1, 2) * 18;
     return Math.round(raw / 5) * 5;
+  }
+
+  function drawGameOverScreen(ctx, player, gameOverInfo, time) {
+    const W = 1280;
+    const H = 720;
+    const { drawRoundedBox, drawCrispText, drawFighter, FONT_MONO } = window.ZCR;
+    const lv = (player && player.level) || 1;
+    const cost = (gameOverInfo && gameOverInfo.neededCost) || computeAltarReviveCost(lv);
+    const chf = player ? player.chf : 0;
+    const cantonsDone = (gameOverInfo && gameOverInfo.cantonsDone) || 0;
+    const heroName = player && player.heroNameObj ? locText(player.heroNameObj) : (player && player.name) || "Hero";
+
+    ctx.fillStyle = "rgba(6, 4, 10, 0.94)";
+    ctx.fillRect(0, 0, W, H);
+
+    drawRoundedBox(ctx, 150, 62, W - 300, H - 124, 18, "#0f172a", "#ef4444", 3.5);
+    drawRoundedBox(ctx, 154, 66, W - 308, 82, 14, "#7f1d1d");
+
+    drawCrispText(ctx, t("gameOverTitle"), W / 2, 104, { size: 26, align: "center", color: "#fde047" });
+    drawCrispText(ctx, t("gameOverSub", { lv }), W / 2, 134, { size: 14.5, align: "center", color: "#fecaca", outline: null });
+
+    // Fallen Hero Pedestal
+    ctx.fillStyle = "rgba(239, 68, 68, 0.22)";
+    ctx.beginPath();
+    ctx.ellipse(640, 276, 92, 22, 0, 0, Math.PI * 2);
+    ctx.fill();
+    drawRoundedBox(ctx, 555, 268, 170, 20, 6, "#334155", "#ef4444", 2);
+
+    if (player && drawFighter) {
+      drawFighter(
+        ctx,
+        {
+          x: 640,
+          z: 270,
+          y: 0,
+          facing: 1,
+          state: "down",
+          isPlayer: true,
+          heroStyle: player.heroStyle,
+          shirt: player.shirt,
+          pants: player.pants,
+          skin: player.skin,
+          hair: player.hair,
+          accent: player.accent,
+          scale: 1.25
+        },
+        0,
+        time
+      );
+    }
+
+    drawCrispText(ctx, t("altarHeroLine", { hero: heroName, lv }), 640, 326, {
+      size: 21,
+      align: "center",
+      color: "#fca5a5"
+    });
+
+    drawRoundedBox(ctx, 240, 352, W - 480, 142, 12, "#162033", "#ef4444", 2.5);
+    drawCrispText(ctx, t("altarCostLine", { cost }), 640, 392, {
+      size: 22,
+      align: "center",
+      family: FONT_MONO,
+      color: "#fde047"
+    });
+    drawCrispText(ctx, t("altarWalletLine", { chf }), 640, 428, {
+      size: 19,
+      align: "center",
+      family: FONT_MONO,
+      color: "#f87171"
+    });
+    drawCrispText(ctx, t("gameOverCantonsLine", { done: cantonsDone }), 640, 468, {
+      size: 17,
+      align: "center",
+      family: FONT_MONO,
+      color: "#93c5fd"
+    });
+
+    drawRoundedBox(ctx, 230, 534, W - 460, 64, 12, "#dc2626", "#ffffff", 2.5);
+    drawCrispText(ctx, t("gameOverRestartBtn"), 640, 573, {
+      size: 18.5,
+      align: "center",
+      color: "#ffffff"
+    });
   }
 
   function drawAltarReviveScreen(ctx, player, altarState, time) {
@@ -1036,7 +1290,10 @@
     getHeroById,
     syncDOMLanguage,
     drawHeroSelectScreen,
+    computeSkillMpCost,
+    computeSkillCooldownTicks,
     computeAltarReviveCost,
-    drawAltarReviveScreen
+    drawAltarReviveScreen,
+    drawGameOverScreen
   });
 })();

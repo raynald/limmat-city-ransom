@@ -18,6 +18,16 @@
   const WATER_KO_QUOTES = ["BLUB BLUB! BARF!", "MY SNORKEL!!", "SINKING...", "CALL LIFEGUARD!"];
   const SKI_KO_QUOTES = ["YARD SALE! BARF!", "MY SKIS!!", "WIPEOUT!!", "APRÈS-SKI TIME..."];
   const PARA_KO_QUOTES = ["MAYDAY! BARF!", "MY CANOPY!!", "PULL RESERVE CHUTE!", "THERMAL LOST!!"];
+  const BEAST_KO_QUOTES = {
+    bat: "SCREEEECH!!",
+    dog: "YELP!! AWOOO!",
+    wolf: "AWOOOOO!!",
+    bear: "GRROOOAAR!!",
+    robodog: "BZZZT! SERVO FAULT!!",
+    boar: "SQUEEEAL!!",
+    swan: "HONK!! FLAP!!",
+    shark: "CHOMP... SPLASH!!"
+  };
 
   const TAUNT_QUOTES = [
     "YOU'LL NEVER SOLVE THE FOXTRAIL!",
@@ -27,35 +37,99 @@
     "SHOW YOUR ZVV ZONE 110 TICKET!"
   ];
 
-  // 8 Clean Region Tabs for [T] (Covering all 40 playable Swiss & Global zones!)
+  // Clean Region Tabs (Covering all 66 playable Zürich, 26-Canton Swiss SBB & Global zones!)
+  const SWISS_CANTONS = [
+    { code: "ZH", primaryZoneId: 0, station: "Zürich HB", name: { en: "Zürich", zh: "苏黎世州", de: "Zürich" } },
+    { code: "BE", primaryZoneId: 45, station: "Bern HB", name: { en: "Bern", zh: "伯尔尼州", de: "Bern" } },
+    { code: "LU", primaryZoneId: 6, station: "Luzern HB", name: { en: "Lucerne", zh: "卢塞恩州", de: "Luzern" } },
+    { code: "UR", primaryZoneId: 56, station: "Altdorf SBB", name: { en: "Uri", zh: "乌里州", de: "Uri" } },
+    { code: "SZ", primaryZoneId: 55, station: "Schwyz SBB", name: { en: "Schwyz", zh: "施维茨州", de: "Schwyz" } },
+    { code: "OW", primaryZoneId: 58, station: "Sarnen SBB", name: { en: "Obwalden", zh: "上瓦尔登州", de: "Obwalden" } },
+    { code: "NW", primaryZoneId: 57, station: "Stans Bhf", name: { en: "Nidwalden", zh: "下瓦尔登州", de: "Nidwalden" } },
+    { code: "GL", primaryZoneId: 64, station: "Glarus SBB", name: { en: "Glarus", zh: "格拉鲁斯州", de: "Glarus" } },
+    { code: "ZG", primaryZoneId: 54, station: "Zug Bhf", name: { en: "Zug", zh: "楚格州", de: "Zug" } },
+    { code: "FR", primaryZoneId: 48, station: "Fribourg CFF", name: { en: "Fribourg", zh: "弗里堡州", de: "Freiburg" } },
+    { code: "SO", primaryZoneId: 47, station: "Solothurn HB", name: { en: "Solothurn", zh: "索洛图恩州", de: "Solothurn" } },
+    { code: "BS", primaryZoneId: 10, station: "Basel SBB", name: { en: "Basel-Stadt", zh: "巴塞尔城市州", de: "Basel-Stadt" } },
+    { code: "BL", primaryZoneId: 49, station: "Liestal SBB", name: { en: "Basel-Landschaft", zh: "巴塞尔乡村州", de: "Basel-Landschaft" } },
+    { code: "SH", primaryZoneId: 59, station: "Schaffhausen SBB", name: { en: "Schaffhausen", zh: "沙夫豪森州", de: "Schaffhausen" } },
+    { code: "AR", primaryZoneId: 62, station: "Herisau Bhf", name: { en: "Appenzell A.Rh.", zh: "外阿彭策尔州", de: "Appenzell A.Rh." } },
+    { code: "AI", primaryZoneId: 63, station: "Appenzell Bhf", name: { en: "Appenzell I.Rh.", zh: "内阿彭策尔州", de: "Appenzell I.Rh." } },
+    { code: "SG", primaryZoneId: 61, station: "St. Gallen HB", name: { en: "St. Gallen", zh: "圣加仑州", de: "St. Gallen" } },
+    { code: "GR", primaryZoneId: 65, station: "Chur HB", name: { en: "Graubünden", zh: "格劳宾登州", de: "Graubünden" } },
+    { code: "AG", primaryZoneId: 46, station: "Aarau SBB", name: { en: "Aargau", zh: "阿尔高州", de: "Aargau" } },
+    { code: "TG", primaryZoneId: 60, station: "Frauenfeld SBB", name: { en: "Thurgau", zh: "图尔高州", de: "Thurgau" } },
+    { code: "TI", primaryZoneId: 16, station: "Lugano SBB", name: { en: "Ticino", zh: "提契诺州", de: "Tessin" } },
+    { code: "VD", primaryZoneId: 52, station: "Lausanne CFF", name: { en: "Vaud", zh: "沃州", de: "Waadt" } },
+    { code: "VS", primaryZoneId: 53, station: "Sion / Brig CFF", name: { en: "Valais", zh: "瓦莱州", de: "Wallis" } },
+    { code: "NE", primaryZoneId: 51, station: "Neuchâtel CFF", name: { en: "Neuchâtel", zh: "纳沙泰尔州", de: "Neuenburg" } },
+    { code: "GE", primaryZoneId: 13, station: "Genève CFF", name: { en: "Geneva", zh: "日内瓦州", de: "Genf" } },
+    { code: "JU", primaryZoneId: 50, station: "Delémont CFF", name: { en: "Jura", zh: "汝拉州", de: "Jura" } }
+  ];
+
   const CITY_GROUPS = [
     {
       id: "ZH_CENTER",
-      label: "ZÜRICH CENTER & ZOO",
+      label: "ZÜRICH ALTSTADT (ZH)",
       tramColor: "#005bbb",
-      tramAgency: "VBZ / S-BAHN",
-      filterFn: (z) => [0, 1, 28, 3, 29, 5].includes(z.id)
+      tramAgency: "VBZ / LIMMATSCHIFF",
+      filterFn: (z) => [0, 42, 1, 40, 41, 3].includes(z.id)
+    },
+    {
+      id: "ZH_CAMPUS",
+      label: "ETH / IRCHEL / ZOO (ZH)",
+      tramColor: "#1d4ed8",
+      tramAgency: "ETH LINK / VBZ",
+      filterFn: (z) => [5, 43, 44, 28, 29, 2].includes(z.id)
     },
     {
       id: "ZH_OUTER",
-      label: "OERLIKON / BAD / UETLI",
+      label: "OERLIKON / ZRH (ZH)",
       tramColor: "#ea580c",
       tramAgency: "S-BAHN / SZU",
-      filterFn: (z) => [31, 33, 30, 4, 32, 18, 2].includes(z.id)
+      filterFn: (z) => [31, 33, 30, 4, 32, 18].includes(z.id)
     },
     {
-      id: "INTERLAKEN_ALPS",
-      label: "INTERLAKEN & ALPS (5)",
-      tramColor: "#0284c7",
-      tramAgency: "SBB / BERGBAHN",
-      filterFn: (z) => z.city === "INTERLAKEN" || z.city === "LUZERN" || z.city === "SWISS ALPS"
+      id: "CH_MITTELLAND",
+      label: "BERN / AG / SO / FR",
+      tramColor: "#dc2626",
+      tramAgency: "SBB IC1 / IC5 / IC61",
+      filterFn: (z) => [45, 34, 46, 47, 48].includes(z.id)
     },
     {
-      id: "SWISS_WEST_SOUTH",
-      label: "BASEL / GENÈVE / LUG",
+      id: "CH_NORTHWEST",
+      label: "BS / BL / JU / NE",
       tramColor: "#16a34a",
-      tramAgency: "BVB / TPG / TPL",
-      filterFn: (z) => z.city === "BASEL" || z.city === "GENÈVE" || z.city === "LUGANO"
+      tramAgency: "SBB IC3 / IC51 / BVB",
+      filterFn: (z) => [10, 11, 12, 49, 50, 51].includes(z.id)
+    },
+    {
+      id: "CH_ROMANDIE",
+      label: "GE / VD / VS (WEST)",
+      tramColor: "#0284c7",
+      tramAgency: "SBB IC1 / IR90 / TPG",
+      filterFn: (z) => [13, 14, 15, 52, 53].includes(z.id)
+    },
+    {
+      id: "CH_CENTRAL",
+      label: "LU / ZG / SZ / ALPS",
+      tramColor: "#2563eb",
+      tramAgency: "SBB IR70 / BERGBAHN",
+      filterFn: (z) => [6, 7, 8, 9, 54, 55].includes(z.id)
+    },
+    {
+      id: "CH_GOTTHARD",
+      label: "UR / NW / OW / GL / TI",
+      tramColor: "#0d9488",
+      tramAgency: "SBB IC2 GOTTHARD / ZB",
+      filterFn: (z) => [56, 57, 58, 64, 16, 17].includes(z.id)
+    },
+    {
+      id: "CH_EAST",
+      label: "SH / TG / SG / AR / AI / GR",
+      tramColor: "#15803d",
+      tramAgency: "SBB IC1 / IC3 / AB",
+      filterFn: (z) => [59, 60, 61, 62, 63, 65].includes(z.id)
     },
     {
       id: "EUROPE",
@@ -125,26 +199,28 @@
     {
       slot: 2,
       key: "Digit2",
-      id: "evasion_dash",
-      name: { en: "Blur Dash", zh: "疾影闪避", de: "Schattensprint" },
-      short: "2:BLUR",
+      id: "immolation",
+      name: { en: "Immolation", zh: "献祭", de: "Feuerbrand" },
+      short: "2:FEL",
       unlockLv: 2,
-      mpCost: 14,
-      cdTicks: 150,
-      color: "#38bdf8",
-      desc: { en: "100%-evasion blink dash slicing through foes!", zh: "100%闪避瞬移冲刺并斩击沿途敌人！", de: "100%-Ausweich-Sprint durch Gegner!" }
+      mpCost: 20,
+      cdTicks: 220,
+      color: "#22c55e",
+      desc: { en: "Engulfs nearby enemies in emerald fel flames!", zh: "翠绿邪能烈焰灼烧周围所有敌人！", de: "Umhüllt nahe Gegner mit Teufelsflammen!" }
     },
     {
       slot: 3,
       key: "Digit3",
-      id: "immolation",
-      name: { en: "Immolation", zh: "献祭烈焰", de: "Feuerbrand" },
-      short: "3:FEL",
+      id: "passive_evasion",
+      isPassive: true,
+      passiveKind: "evasion",
+      name: { en: "Evasion", zh: "闪避(被动)", de: "Ausweichen" },
+      short: "3:PASSIVE",
       unlockLv: 4,
-      mpCost: 26,
-      cdTicks: 280,
-      color: "#22c55e",
-      desc: { en: "Engulfs nearby enemies in emerald fel flames!", zh: "翠绿邪能烈焰灼烧周围所有敌人！", de: "Umhüllt nahe Gegner mit Teufelsflammen!" }
+      mpCost: 0,
+      cdTicks: 0,
+      color: "#38bdf8",
+      desc: { en: "[PASSIVE] Automatically dodges 35%+ of enemy attacks!", zh: "【被动常驻】自动闪避35%+攻击，无需按键！", de: "[PASSIV] Weicht automatisch 35%+ Angriffen aus!" }
     },
     {
       slot: 4,
@@ -154,7 +230,7 @@
       short: "4:ULT",
       unlockLv: 6,
       mpCost: 60,
-      cdTicks: 1320,
+      cdTicks: 10800,
       color: "#ef4444",
       desc: { en: "Winged Demon Form + Ranged Chaos Fireballs!", zh: "化身为展翼恶魔形态，发射混乱火球！", de: "Geflügelte Dämonenform + Chaos-Feuerbälle!" }
     }
@@ -927,6 +1003,156 @@
         { id: "power_rosti", name: "❤️💙 CHAMPION RÖSTI & MANA POTION (FULL HP & MP!)", price: 15, desc: "FULL HP & FULL MP before fighting Big Ueli!", stats: { hp: 999, mp: 999, strength: 3 } },
         { id: "eth_mana_flask", name: "💙 ARCANE CLARITY FLASK (TAKEAWAY FULL MP!)", price: 12, takeaway: true, desc: "[TAKEAWAY] Press [U] during Big Ueli boss fight for FULL MP + 60 HP!", stats: { hp: 60, mp: 999 } }
       ]
+    },
+
+    grossmunster_guild: {
+      id: "grossmunster_guild",
+      country: "CH",
+      voiceLang: "de-CH",
+      voiceGreeting: "Grüezi am Grossmünster! Stiig uf de Karlsturm oder gnüss es Zürcher Gschnätzlets!",
+      name: "GROSSMÜNSTER KARLSTURM & ZUNFTHAUS (LIMMATQUAI)",
+      theme: "grill",
+      wallColor: "#4a2c20",
+      floorColor: "#78716c",
+      accentColor: "#dc2626",
+      keeperName: "ZUNFTMEISTER HEINRICH",
+      keeperHair: "#d6d3d1",
+      keeperApron: "#f8fafc",
+      keeperShirt: "#991b1b",
+      greeting: "Welcome beneath Grossmünster's twin towers! Climb the 187 Karlsturm steps or feast on Zürcher Geschnetzeltes!",
+      buyQuote: "Sackstarch! What a view over the Limmat & Old Town!",
+      poorQuote: "Need a few more Francs!",
+      dineIn: true,
+      items: [
+        { id: "karlsturm_climb", name: "KARLSTURM 187-STEP TOWER CLIMB (+1 SKILL LEVEL!)", price: 20, trainingId: "grossmunster_tower", grantLevels: 1, desc: "+1 SKILL LEVEL! +6 AGILITY, +5 KICK!", stats: { hp: 999, agility: 6, kick: 5 } },
+        { id: "zuri_geschnetzeltes", name: "❤️💙 ZÜRCHER GESCHNETZELTES & RÖSTI (FULL HP & MP!)", price: 16, desc: "Authentic guildhall veal & Rösti! FULL HP & MP, +8 MAX HP", stats: { hp: 999, mp: 999, maxHp: 8, strength: 3 } },
+        { id: "zuri_tirggel", name: "💙 ZÜRI TIRGGEL HONEY BISCUITS (+55 HP / +75 MP)", price: 10, takeaway: true, desc: "[TAKEAWAY] Traditional Zürich honey biscuits [U]!", stats: { hp: 55, mp: 75 } }
+      ]
+    },
+
+    opernhaus_foyer: {
+      id: "opernhaus_foyer",
+      country: "CH",
+      voiceLang: "de-CH",
+      voiceGreeting: "Willkomme im Opernhuus Züri am Sechselüüteplatz!",
+      name: "ZÜRICH OPERNHAUS GALA FOYER & BERNHARD CAFÉ",
+      theme: "pastry",
+      wallColor: "#450a0a",
+      floorColor: "#d6bfa1",
+      accentColor: "#facc15",
+      keeperName: "MAESTRO LORENZO",
+      keeperHair: "#e2e8f0",
+      keeperApron: "#fde047",
+      keeperShirt: "#1e1b4b",
+      greeting: "Bravo! Welcome to Opernhaus Zürich on Sechseläutenplatz! Train stage fencing & high-note mana resonance!",
+      buyQuote: "Bravissimo! Standing ovation at Sechseläutenplatz!",
+      poorQuote: "Need more CHF for Orchestra tickets!",
+      dineIn: true,
+      items: [
+        { id: "opera_fencing", name: "OPERNHAUS STAGE FENCING & ARIA (+1 SKILL LEVEL!)", price: 22, trainingId: "opernhaus_aria", grantLevels: 1, desc: "+1 SKILL LEVEL! +16 MAX MP, +6 WILL, +4 WEAPON!", stats: { hp: 999, mp: 999, maxMp: 16, will: 6, weapon: 4 } },
+        { id: "boogg_champagne", name: "❤️💙 SECHSELÄUTEN BÖÖGG GALA SUPPER (FULL HP & MP!)", price: 17, desc: "FULL HP & FULL MP, +10 MAX MP, +3 AGILITY", stats: { hp: 999, mp: 999, maxMp: 10, agility: 3 } },
+        { id: "encore_mana", name: "💙 ENCORE ARIA CHAMPAGNE (TAKEAWAY FULL MP!)", price: 12, takeaway: true, desc: "[TAKEAWAY] Instant FULL MP & +65 HP [U]!", stats: { hp: 65, mp: 999 } }
+      ]
+    },
+
+    landesmuseum_hall: {
+      id: "landesmuseum_hall",
+      country: "CH",
+      voiceLang: "de-CH",
+      voiceGreeting: "Grüezi im Schweizerische Landesmuseum am Platzspitz!",
+      name: "LANDESMUSEUM ZÜRICH — SWISS ARMORY & BISTRO",
+      theme: "books",
+      wallColor: "#334155",
+      floorColor: "#785338",
+      accentColor: "#38bdf8",
+      keeperName: "CURATOR DR. VOGEL",
+      keeperHair: "#94a3b8",
+      keeperApron: "#dc2626",
+      keeperShirt: "#f8fafc",
+      greeting: "Welcome to the Swiss National Museum (1898)! Study medieval Swiss halberd mastery or dine in the courtyard!",
+      buyQuote: "Eidgenössisch stark! History mastered!",
+      poorQuote: "Need more CHF!",
+      dineIn: true,
+      items: [
+        { id: "halberd_tactics", name: "OLD SWISS HALBERD &PIKE TACTICS (+1 SKILL LEVEL!)", price: 21, trainingId: "landesmuseum_armory", grantLevels: 1, desc: "+1 SKILL LEVEL! +6 WEAPON, +5 DEFENSE, +4 STR!", stats: { hp: 999, weapon: 6, defense: 5, strength: 4 } },
+        { id: "platzspitz_flamm", name: "❤️💙 PLATZSPITZ FLAMMKUCHEN & CIDER (FULL HP & MP!)", price: 15, desc: "FULL HP & FULL MP, +8 MAX HP, +3 DEFENSE", stats: { hp: 999, mp: 999, maxHp: 8, defense: 3 } },
+        { id: "tell_manual", name: "WILLIAM TELL PRECISION MANUAL (+5 THROW, +4 WEAPON)", price: 13, desc: "Permanent +5 THROW & +4 WEAPON mastery!", stats: { throw: 5, weapon: 4 } }
+      ]
+    },
+
+    eth_honggerberg_lab: {
+      id: "eth_honggerberg_lab",
+      country: "CH",
+      voiceLang: "de-CH",
+      voiceGreeting: "Willkomme uf em ETH Campus Hönggerberg! Bereit für Quante-Forschig?",
+      name: "ETH HÖNGGERBERG — QUANTUM LAB & FUSION COFFEE",
+      theme: "lab",
+      wallColor: "#0f172a",
+      floorColor: "#334155",
+      accentColor: "#38bdf8",
+      keeperName: "PROF. DR. MEIER (HCI)",
+      keeperHair: "#cbd5e1",
+      keeperApron: "#0284c7",
+      keeperShirt: "#f8fafc",
+      greeting: "Welcome to ETH Science City Hönggerberg! Calibrate your Quantum Exo-Core or refuel at FUSION Coffee!",
+      buyQuote: "Quantum coherence at 100%! Ride the ETH Link shuttle anytime!",
+      poorQuote: "Research grant short on CHF!",
+      dineIn: false,
+      items: [
+        { id: "honggerberg_quantum", name: "ETH HÖNGGERBERG QUANTUM EXO-LAB (+1 SKILL LEVEL!)", price: 24, trainingId: "eth_honggerberg", grantLevels: 1, desc: "+1 SKILL LEVEL! +18 MAX MP, +5 PUNCH, +5 STR!", stats: { hp: 999, mp: 999, maxMp: 18, punch: 5, strength: 5 } },
+        { id: "fusion_meal", name: "❤️💙 FUSION MENSA & ESPRESSO LAB (FULL HP & MP!)", price: 14, desc: "FULL HP & FULL MP, +10 MAX MP, +4 WILL", stats: { hp: 999, mp: 999, maxMp: 10, will: 4 } },
+        { id: "elink_espresso", name: "💙 ETH eLINK DOUBLE ESPRESSO (+60 HP / +85 MP)", price: 10, takeaway: true, desc: "[TAKEAWAY] Press [U] for +60 HP & +85 MP!", stats: { hp: 60, mp: 85, agility: 2 } }
+      ]
+    },
+
+    usz_irchel_clinic: {
+      id: "usz_irchel_clinic",
+      country: "CH",
+      voiceLang: "de-CH",
+      voiceGreeting: "Grüezi am USZ und Uni Campus Irchel! Mir stärched dini Regeneration!",
+      name: "USZ / UZH IRCHEL — BIOMEDICAL LAB & IRCHELPARK",
+      theme: "lab",
+      wallColor: "#0c4a6e",
+      floorColor: "#475569",
+      accentColor: "#2dd4bf",
+      keeperName: "DR. MED. WEBER (USZ IRCHEL)",
+      keeperHair: "#facc15",
+      keeperApron: "#0d9488",
+      keeperShirt: "#ffffff",
+      greeting: "Welcome to USZ & UZH Campus Irchel! Boost max stamina in our Biomedical Lab or grab a USZ Trauma Medkit!",
+      buyQuote: "Vital signs supercharged! Enjoy Irchelpark!",
+      poorQuote: "Need more CHF!",
+      dineIn: false,
+      items: [
+        { id: "usz_biomed", name: "USZ IRCHEL BIOMEDICAL CONDITIONING (+1 SKILL LV!)", price: 23, trainingId: "usz_irchel", grantLevels: 1, desc: "+1 SKILL LEVEL! +18 MAX HP, +5 DEFENSE, +5 AGILITY!", stats: { hp: 999, mp: 999, maxHp: 18, defense: 5, agility: 5 } },
+        { id: "irchel_bowl", name: "❤️💙 MENSA IRCHEL VITALITY BOWL (FULL HP & MP!)", price: 14, desc: "FULL HP & FULL MP, +10 MAX HP, +8 MAX MP", stats: { hp: 999, mp: 999, maxHp: 10, maxMp: 8 } },
+        { id: "usz_medkit", name: "❤️💙 USZ TRAUMA MEDKIT & SERUM (+95 HP / +95 MP!)", price: 13, takeaway: true, desc: "[TAKEAWAY] Medical-grade +95 HP & +95 MP field kit [U]!", stats: { hp: 95, mp: 95 } }
+      ]
+    },
+
+    canton_hall: {
+      id: "canton_hall",
+      country: "CH",
+      voiceLang: "de-CH",
+      voiceGreeting: "Grüezi mitenand! Willkomme i eusem Eidgenössische Kantons-Rathuus!",
+      name: "KANTONS-RATHAUS & EIDGENÖSSISCHE STUBE",
+      theme: "pastry",
+      wallColor: "#3b1d1d",
+      floorColor: "#8b5a2b",
+      accentColor: "#facc15",
+      keeperName: "CANTONAL ENVOY",
+      keeperHair: "#e2e8f0",
+      keeperApron: "#dc2626",
+      keeperShirt: "#1e293b",
+      greeting: "Welcome to our Cantonal Guildhall! Stamp your 26-Canton Confederation Seal or feast on local Swiss Rösti & Fondue!",
+      buyQuote: "Für d'Eidgenosseschaft! Canton Seal verified!",
+      poorQuote: "Need a few more CHF!",
+      dineIn: true,
+      items: [
+        { id: "canton_seal_dispatch", cantonMissionItem: true, name: "★ SECURE CANTON CONFEDERATION DISPATCH (CANTON MISSION!)", price: 10, desc: "Completes this Swiss Canton's Mission (+CHF 135 Bounty if new!) + FULL HP & MP!", stats: { hp: 999, mp: 999, strength: 2, defense: 2 } },
+        { id: "canton_fondue", name: "❤️💙 TRADITIONAL CANTONAL FONDUE & RÖSTI (FULL HP & MP!)", price: 14, desc: "FULL HP & FULL MP, +10 MAX HP, +8 MAX MP!", stats: { hp: 999, mp: 999, maxHp: 10, maxMp: 8 } },
+        { id: "canton_biberli", name: "❤️💙 SWISS ALPENKRÄUTER TONIC (TAKEAWAY +80 HP / +80 MP)", price: 11, takeaway: true, desc: "[TAKEAWAY] Pocket tonic for +80 HP & +80 MP [U]!", stats: { hp: 80, mp: 80 } }
+      ]
     }
   };
 
@@ -935,18 +1161,18 @@
     // 0..5: CORE ZÜRICH
     {
       id: 0, city: "ZÜRICH", name: "ZÜRICH HB (HAUPTBAHNHOF)", shortName: "ZÜRICH HB",
-      subtitle: "SBB, SZU S10 (Uetliberg), Tram 4/6/11, Bus 31 & TGV Lyria!",
-      width: 2150, theme: "hb", kmPos: [0, 0], isSBBHub: true, isZHMainStation: true, hasTGV: true, walkLeft: 2, walkRight: 1,
+      subtitle: "SBB, SZU S10 (Uetliberg), Tram 4/6/10/11 • Walk Left to Landesmuseum!",
+      width: 2150, theme: "hb", kmPos: [0, 0], isSBBHub: true, isZHMainStation: true, hasTGV: true, walkLeft: 42, walkRight: 1,
       localTram: true, localBus: true, skyTop: "#1e3a8a", skyBottom: "#60a5fa", groundTop: "#94a3b8", groundBottom: "#64748b", music: "street",
       doors: [{ x: 1020, shopId: "sbb_center", label: "SBB & FOXTRAIL START DESK", awning: "#dc2626" }],
-      transitStops: [{ x: 540, mode: "sbb", label: "SBB / SZU S10 / TGV" }, { x: 1620, mode: "tram", label: "BAHNHOFPLATZ TRAM 4/6/11 & BUS 31" }],
+      transitStops: [{ x: 540, mode: "sbb", label: "SBB / SZU S10 / TGV" }, { x: 1620, mode: "tram", label: "BAHNHOFPLATZ TRAM 4/6/10/11 & ETH LINK" }],
       props: [{ type: "sbb_clock", x: 760 }, { type: "flag", x: 1340 }],
       initialWeapons: [{ type: "toblerone", x: 820, z: 560 }], gangTypes: ["rowdy", "rowdy"]
     },
     {
       id: 1, city: "ZÜRICH", name: "ZÜRICH — BAHNHOFSTRASSE & PARADEPLATZ", shortName: "BAHNHOFSTRASSE",
-      subtitle: "VBZ Tram 6/11 • Sprüngli & Orell Füssli • Walk Right to Stadelhofen",
-      width: 2300, theme: "bahnhof", kmPos: [0.2, 1.4], walkLeft: 0, walkRight: 28, hasStreetTram: true, tramColor: "#005bbb", tramLabel: "11 OERLIKON", localTram: true,
+      subtitle: "VBZ Tram 6/11 • Sprüngli & Orell Füssli • Walk Right to Grossmünster!",
+      width: 2300, theme: "bahnhof", kmPos: [0.2, 1.4], walkLeft: 0, walkRight: 40, hasStreetTram: true, tramColor: "#005bbb", tramLabel: "11 OERLIKON", localTram: true,
       skyTop: "#2563eb", skyBottom: "#93c5fd", groundTop: "#9ca3af", groundBottom: "#6b7280", music: "street",
       doors: [{ x: 620, shopId: "sprungli", label: "CONFISERIE SPRÜNGLI", awning: "#881337" }, { x: 1680, shopId: "orell", label: "ORELL FÜSSLI BOOKS", awning: "#0f766e" }],
       transitStops: [{ x: 1150, mode: "tram", label: "PARADEPLATZ TRAM 6/11" }],
@@ -955,8 +1181,8 @@
     },
     {
       id: 2, city: "ZÜRICH", name: "ZÜRICH — GOOGLE CAMPUS (EUROPAALLEE)", shortName: "GOOGLE ZÜRICH",
-      subtitle: "Train Skill Level at Google! • Bus 31 to HB & Altstetten",
-      width: 2100, theme: "google", kmPos: [-1.2, 0.4], walkLeft: 18, walkRight: 0, localBus: true,
+      subtitle: "Train Skill Level at Google! • Walk Right to Landesmuseum & HB",
+      width: 2100, theme: "google", kmPos: [-1.2, 0.4], walkLeft: 18, walkRight: 42, localBus: true,
       skyTop: "#0f172a", skyBottom: "#38bdf8", groundTop: "#94a3b8", groundBottom: "#64748b", music: "street",
       doors: [{ x: 980, shopId: "google_zh", label: "GOOGLE ZÜRICH TRAINING", awning: "#16a34a" }],
       transitStops: [{ x: 1580, mode: "bus", label: "KANONENGASSE BUS 31" }],
@@ -965,8 +1191,8 @@
     },
     {
       id: 3, city: "ZÜRICH", name: "ZÜRICH — BÜRKLIPLATZ & LAKE ZURICH", shortName: "LAKE ZURICH",
-      subtitle: "Swimmable Lake • ZSG Ship & Tram 11",
-      width: 2250, theme: "lake", kmPos: [0.5, 2.5], walkLeft: 28, walkRight: 5, localTram: true, localShip: true, hasSwimmableLake: true, waterZStart: 590,
+      subtitle: "Swimmable Lake • Walk Left to Zürich Opernhaus • ZSG Ship & Tram 11",
+      width: 2250, theme: "lake", kmPos: [0.5, 2.5], walkLeft: 41, walkRight: 5, localTram: true, localShip: true, hasSwimmableLake: true, waterZStart: 590,
       skyTop: "#0369a1", skyBottom: "#bae6fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
       doors: [{ x: 1320, shopId: "zh_badi", label: "SEEBAD & SWIM SHOP", awning: "#0284c7" }],
       transitStops: [{ x: 660, mode: "ship", label: "ZÜRICHSEE SHIP PIER" }, { x: 1800, mode: "tram", label: "BÜRKLIPLATZ TRAM 11" }],
@@ -1227,8 +1453,8 @@
     {
       id: 28, city: "ZÜRICH", isZHSBahn: true,
       name: "ZÜRICH STADELHOFEN (CALATRAVA STATION)", shortName: "STADELHOFEN",
-      subtitle: "🦊 FOXTRAIL POST 1! • S-Bahn S16 (via HB) & Tram 4 / 11",
-      width: 2200, theme: "stadelhofen", kmPos: [1.1, 2.0], walkLeft: 1, walkRight: 3,
+      subtitle: "🦊 FOXTRAIL POST 1! • Walk Left to Grossmünster, Right to Opernhaus!",
+      width: 2200, theme: "stadelhofen", kmPos: [1.1, 2.0], walkLeft: 40, walkRight: 41,
       hasStreetTram: true, tramColor: "#005bbb", tramLabel: "11 REHALP", localTram: true,
       foxtrailPost: { id: 1, x: 1420, title: "FOXTRAIL POST 1: BRONZE FOUNTAIN DIAL" },
       skyTop: "#1d4ed8", skyBottom: "#bae6fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
@@ -1277,8 +1503,8 @@
     {
       id: 31, city: "ZÜRICH", isZHSBahn: true, isSBBHub: true,
       name: "ZÜRICH OERLIKON (MFO-PARK & BAHNHOF)", shortName: "BHF. OERLIKON",
-      subtitle: "Walk Right to Hallenbad Oerlikon! • S8/S16 & Tram 10/11",
-      width: 2250, theme: "oerlikon", kmPos: [1.2, -5.5], walkLeft: null, walkRight: 33, localTram: true, localBus: true,
+      subtitle: "Walk Left to USZ Irchel, Right to Hallenbad Oerlikon! • S8/S16, Tram 10/11 & Bus 80",
+      width: 2250, theme: "oerlikon", kmPos: [1.2, -5.5], walkLeft: 44, walkRight: 33, localTram: true, localBus: true,
       hasStreetTram: true, tramColor: "#005bbb", tramLabel: "10 FLUGHAFEN",
       skyTop: "#1e3a8a", skyBottom: "#93c5fd", groundTop: "#94a3b8", groundBottom: "#64748b", music: "street",
       doors: [{ x: 980, shopId: "oerlikon_kitchen", label: "OERLIKON KITCHEN & BOXING", awning: "#e11d48" }],
@@ -1413,6 +1639,320 @@
       props: [{ type: "lantern", x: 720 }, { type: "flag", x: 1440 }],
       initialWeapons: [{ type: "skipole", x: 880, z: 585 }],
       gangTypes: ["suit", "punk"]
+    },
+
+    // ==================== 40..44: FIVE ICONIC ZÜRICH LANDMARKS & UNIVERSITY CAMPUSES! ====================
+    {
+      id: 40, city: "ZÜRICH", country: "CH",
+      name: "ZÜRICH — GROSSMÜNSTER & LIMMATQUAI", shortName: "GROSSMÜNSTER",
+      subtitle: "Twin-Tower Romanesque Cathedral! • Tram 4 / 15 & Limmatschiff • Climb Karlsturm!",
+      width: 2250, theme: "grossmunster", kmPos: [0.6, 1.6], walkLeft: 1, walkRight: 28,
+      hasStreetTram: true, tramColor: "#005bbb", tramLabel: "4 ALTSTETTEN", localTram: true, localShip: true,
+      skyTop: "#1e3a8a", skyBottom: "#93c5fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 1040, shopId: "grossmunster_guild", label: "KARLSTURM & ZUNFTHAUS", awning: "#b91c1c" }],
+      transitStops: [
+        { x: 420, mode: "tram", label: "HELMHAUS / GROSSMÜNSTER TRAM 4 / 15" },
+        { x: 1740, mode: "ship", label: "LIMMATQUAI BOAT PIER" }
+      ],
+      props: [{ type: "fountain", x: 740 }, { type: "flag", x: 1420 }],
+      initialWeapons: [{ type: "cowbell", x: 880, z: 585 }],
+      gangTypes: ["rowdy", "suit"]
+    },
+
+    {
+      id: 41, city: "ZÜRICH", country: "CH",
+      name: "ZÜRICH OPERNHAUS & SECHSELÄUTENPLATZ", shortName: "ZÜRICH OPERNHAUS",
+      subtitle: "1891 Neo-Baroque Opera House at Bellevue! • Tram 2 / 4 / 11 • Stage Fencing!",
+      width: 2250, theme: "opernhaus", kmPos: [0.9, 2.3], walkLeft: 28, walkRight: 3,
+      hasStreetTram: true, tramColor: "#005bbb", tramLabel: "11 REHALP", localTram: true,
+      skyTop: "#1e1b4b", skyBottom: "#fda4af", groundTop: "#e5e5e5", groundBottom: "#a8a29e", music: "street",
+      doors: [{ x: 1060, shopId: "opernhaus_foyer", label: "OPERNHAUS GALA FOYER", awning: "#991b1b" }],
+      transitStops: [{ x: 420, mode: "tram", label: "OPERNHAUS / BELLEVUE TRAM 2 / 4 / 11" }],
+      props: [{ type: "fountain", x: 740 }, { type: "lantern", x: 1440 }, { type: "flag", x: 1760 }],
+      initialWeapons: [{ type: "toblerone", x: 860, z: 585 }],
+      gangTypes: ["suit", "punk"]
+    },
+
+    {
+      id: 42, city: "ZÜRICH", country: "CH",
+      name: "LANDESMUSEUM ZÜRICH (PLATZSPITZ & HB)", shortName: "LANDESMUSEUM",
+      subtitle: "Swiss National Museum Castle! • Walk Right to Zürich HB • Tram 4/11/14 & Limmatschiff!",
+      width: 2250, theme: "landesmuseum", kmPos: [-0.2, -0.5], walkLeft: 2, walkRight: 0,
+      localTram: true, localBus: true, localShip: true,
+      skyTop: "#0f172a", skyBottom: "#7dd3fc", groundTop: "#d6ccc2", groundBottom: "#a8a29e", music: "street",
+      doors: [{ x: 1040, shopId: "landesmuseum_hall", label: "LANDESMUSEUM ARMORY & BISTRO", awning: "#0369a1" }],
+      transitStops: [
+        { x: 420, mode: "tram", label: "BAHNHOFQUAI / LANDESMUSEUM TRAM 4 / 11 / 14" },
+        { x: 1740, mode: "ship", label: "LANDESMUSEUM LIMMATSCHIFF PIER" }
+      ],
+      props: [{ type: "tree", x: 720 }, { type: "flag", x: 1420 }],
+      initialWeapons: [{ type: "skipole", x: 880, z: 585 }],
+      gangTypes: ["rowdy", "suit"]
+    },
+
+    {
+      id: 43, city: "ZÜRICH", country: "CH",
+      name: "ETH HÖNGGERBERG (SCIENCE CITY CAMPUS)", shortName: "ETH HÖNGGERBERG",
+      subtitle: "★ ETH Quantum & Fusion Lab! • ETH Link Shuttle (to Irchel/Poly/HB) & Bus 69 / 80!",
+      width: 2250, theme: "honggerberg", kmPos: [-3.2, -4.4], walkLeft: null, walkRight: 44,
+      localBus: true,
+      skyTop: "#0f172a", skyBottom: "#38bdf8", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 1060, shopId: "eth_honggerberg_lab", label: "ETH QUANTUM LAB & FUSION", awning: "#0284c7" }],
+      transitStops: [{ x: 420, mode: "bus", label: "ETH HÖNGGERBERG (ETH LINK & BUS 69 / 80)" }],
+      props: [{ type: "pine", x: 740 }, { type: "flag", x: 1480 }],
+      initialWeapons: [{ type: "crate", x: 880, z: 585 }],
+      gangTypes: ["suit", "punk"]
+    },
+
+    {
+      id: 44, city: "ZÜRICH", country: "CH",
+      name: "USZ / UZH IRCHEL (CAMPUS & IRCHELPARK)", shortName: "USZ / UZH IRCHEL",
+      subtitle: "★ USZ Biomedical Lab & Irchelpark! • VBZ Tram 9 / 10, ETH Link & Bus 69 / 72!",
+      width: 2250, theme: "irchel", kmPos: [0.9, -2.8], walkLeft: 43, walkRight: 31,
+      hasStreetTram: true, tramColor: "#db2777", tramLabel: "10 FLUGHAFEN", localTram: true, localBus: true,
+      skyTop: "#0c4a6e", skyBottom: "#86efac", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 1040, shopId: "usz_irchel_clinic", label: "USZ IRCHEL BIOMED LAB & MENSA", awning: "#0d9488" }],
+      transitStops: [
+        { x: 420, mode: "tram", label: "UNIVERSITÄT IRCHEL TRAM 9 / 10" },
+        { x: 1720, mode: "bus", label: "IRCHEL / MILCHBUCK ETH LINK & BUS 69" }
+      ],
+      props: [{ type: "tree", x: 720 }, { type: "fountain", x: 1400 }],
+      initialWeapons: [{ type: "cowbell", x: 880, z: 585 }],
+      gangTypes: ["rowdy", "suit"]
+    },
+
+    // ==================== 45..65: ALL REMAINING SWISS CANTONS & SBB NATIONAL RAIL NETWORK! ====================
+    {
+      id: 45, city: "BERN", canton: "BE", country: "CH", isSBBHub: true, hasTGV: true,
+      name: "BERN HB — BUNDESHAUS & ZYTGLOGGE (CANTON BE)", shortName: "BERN HB (BE)",
+      subtitle: "🇨🇭 Canton Bern [BE] • Federal Capital SBB Mega-Hub (IC1 / IC6 / IC8)!",
+      width: 2250, theme: "canton_sbb", cantonLandmark: "bundeshaus", kmPos: [-95, 28],
+      hasStreetTram: true, tramColor: "#dc2626", tramLabel: "9 WABERN", localTram: true, localBus: true,
+      skyTop: "#1e3a8a", skyBottom: "#93c5fd", groundTop: "#b8b2a6", groundBottom: "#78716c", music: "street",
+      doors: [{ x: 1020, shopId: "canton_hall", label: "BUNDESPLATZ RATHAUS (BE)", awning: "#dc2626" }],
+      transitStops: [{ x: 420, mode: "sbb", label: "BERN HB (SBB IC1 / IC6 / IC61)" }],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "fountain", x: 1360 }, { type: "flag", x: 1760 }],
+      initialWeapons: [{ type: "cowbell", x: 860, z: 585 }], gangTypes: ["suit", "punk"]
+    },
+    {
+      id: 46, city: "AARAU", canton: "AG", country: "CH", isSBBHub: true,
+      name: "AARAU SBB & SCHLOSS HABSBURG (CANTON AG)", shortName: "AARAU SBB (AG)",
+      subtitle: "🇨🇭 Canton Aargau [AG] • SBB IC1 / IR16 West-East Mainline via Baden & Olten!",
+      width: 2150, theme: "canton_sbb", kmPos: [-38, -6], localBus: true,
+      skyTop: "#1d4ed8", skyBottom: "#bae6fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 980, shopId: "canton_hall", label: "AARGAUER RATHAUS & RÜEBLI", awning: "#1d4ed8" }],
+      transitStops: [{ x: 420, mode: "sbb", label: "AARAU SBB BAHNHOF" }],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1680 }],
+      initialWeapons: [{ type: "toblerone", x: 840, z: 585 }], gangTypes: ["rowdy", "suit"]
+    },
+    {
+      id: 47, city: "SOLOTHURN", canton: "SO", country: "CH", isSBBHub: true,
+      name: "SOLOTHURN HB — ST. URSEN & AARE (CANTON SO)", shortName: "SOLOTHURN HB (SO)",
+      subtitle: "🇨🇭 Canton Solothurn [SO] • SBB IC5 Jura Foot Line • Number-11 Baroque City!",
+      width: 2150, theme: "canton_sbb", kmPos: [-86, -4], localBus: true,
+      skyTop: "#7f1d1d", skyBottom: "#fecaca", groundTop: "#d6ccc2", groundBottom: "#a8a29e", music: "street",
+      doors: [{ x: 980, shopId: "canton_hall", label: "BASLER TOR GUILDHALL (SO)", awning: "#dc2626" }],
+      transitStops: [{ x: 420, mode: "sbb", label: "SOLOTHURN HB (SBB IC5)" }],
+      props: [{ type: "clock", x: 700 }, { type: "flag", x: 1680 }],
+      initialWeapons: [{ type: "cowbell", x: 840, z: 585 }], gangTypes: ["rowdy", "suit"]
+    },
+    {
+      id: 48, city: "FRIBOURG", canton: "FR", country: "CH", isSBBHub: true,
+      name: "FRIBOURG / FREIBURG CFF & GRUYÈRE (CANTON FR)", shortName: "FRIBOURG CFF (FR)",
+      subtitle: "🇨🇭 Canton Fribourg [FR] • SBB IC1 Bern–Lausanne Line • Bilingual Fondue Capital!",
+      width: 2150, theme: "canton_sbb", kmPos: [-124, 52], localBus: true,
+      skyTop: "#111827", skyBottom: "#94a3b8", groundTop: "#cbd5e1", groundBottom: "#64748b", music: "street",
+      doors: [{ x: 980, shopId: "canton_hall", label: "MAISON DU GRUYÈRE (FR)", awning: "#1e293b" }],
+      transitStops: [{ x: 420, mode: "sbb", label: "FRIBOURG / FREIBURG CFF" }],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1680 }],
+      initialWeapons: [{ type: "cowbell", x: 840, z: 585 }], gangTypes: ["suit", "punk"]
+    },
+    {
+      id: 49, city: "LIESTAL", canton: "BL", country: "CH", isSBBHub: true,
+      name: "LIESTAL SBB & AUGUSTA RAURICA (CANTON BL)", shortName: "LIESTAL SBB (BL)",
+      subtitle: "🇨🇭 Canton Basel-Landschaft [BL] • SBB IC3 / IR27 Hauenstein Rail Hub!",
+      width: 2150, theme: "canton_sbb", kmPos: [-64, -36], localBus: true,
+      skyTop: "#1e3a8a", skyBottom: "#fda4af", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 980, shopId: "canton_hall", label: "TÖRli RATHAUS LIESTAL (BL)", awning: "#dc2626" }],
+      transitStops: [{ x: 420, mode: "sbb", label: "LIESTAL SBB BAHNHOF" }],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1680 }],
+      initialWeapons: [{ type: "crate", x: 840, z: 585 }], gangTypes: ["rowdy", "suit"]
+    },
+    {
+      id: 50, city: "DELÉMONT", canton: "JU", country: "CH", isSBBHub: true,
+      name: "DELÉMONT CFF & ST-URSanne (CANTON JU)", shortName: "DELÉMONT CFF (JU)",
+      subtitle: "🇨🇭 Canton Jura [JU] • SBB IC51 Basel–Delémont–Biel Jura Line!",
+      width: 2150, theme: "canton_sbb", kmPos: [-102, -26], localBus: true,
+      skyTop: "#7f1d1d", skyBottom: "#93c5fd", groundTop: "#d6ccc2", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 980, shopId: "canton_hall", label: "HÔTEL DE VILLE JURA (JU)", awning: "#b91c1c" }],
+      transitStops: [{ x: 420, mode: "sbb", label: "DELÉMONT CFF GARE" }],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1680 }],
+      initialWeapons: [{ type: "skipole", x: 840, z: 585 }], gangTypes: ["suit", "punk"]
+    },
+    {
+      id: 51, city: "NEUCHÂTEL", canton: "NE", country: "CH", isSBBHub: true,
+      name: "NEUCHÂTEL CFF — WATCH VALLEY & LAC (CANTON NE)", shortName: "NEUCHÂTEL CFF (NE)",
+      subtitle: "🇨🇭 Canton Neuchâtel [NE] • SBB IC5 Jura-Lakes Line • Atomic Chronometer!",
+      width: 2200, theme: "canton_sbb", cantonLake: true, kmPos: [-138, 24], localBus: true,
+      skyTop: "#065f46", skyBottom: "#bae6fd", groundTop: "#e2e8f0", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 980, shopId: "canton_hall", label: "CHÂTEAU & HORLOGERIE (NE)", awning: "#15803d" }],
+      transitStops: [{ x: 420, mode: "sbb", label: "NEUCHÂTEL CFF GARE" }],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1680 }],
+      initialWeapons: [{ type: "toblerone", x: 840, z: 585 }], gangTypes: ["suit", "punk"]
+    },
+    {
+      id: 52, city: "LAUSANNE", canton: "VD", country: "CH", isSBBHub: true, hasTGV: true,
+      name: "LAUSANNE CFF — OLYMPIC QUAY & EPFL (CANTON VD)", shortName: "LAUSANNE CFF (VD)",
+      subtitle: "🇨🇭 Canton Vaud [VD] • SBB IC1 / IR90 Lake Geneva Hub & Lavaux Terraces!",
+      width: 2250, theme: "canton_sbb", cantonLake: true, kmPos: [-176, 108], localBus: true,
+      skyTop: "#0284c7", skyBottom: "#bbf7d0", groundTop: "#e2e8f0", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 1000, shopId: "canton_hall", label: "PALAIS DE RUMINE & EPFL (VD)", awning: "#16a34a" }],
+      transitStops: [{ x: 420, mode: "sbb", label: "LAUSANNE CFF / TGV LYRIA" }],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1700 }],
+      initialWeapons: [{ type: "skipole", x: 840, z: 585 }], gangTypes: ["suit", "punk"]
+    },
+    {
+      id: 53, city: "SION", canton: "VS", country: "CH", isSBBHub: true, isMountainZone: true,
+      name: "SION / BRIG CFF & MATTERHORN GATE (CANTON VS)", shortName: "SION / ZERMATT (VS)",
+      subtitle: "🇨🇭 Canton Valais [VS] • SBB IR90 Simplon / Lötschberg & Matterhorn Peak!",
+      width: 2250, theme: "canton_sbb", cantonAlps: true, cantonLandmark: "matterhorn", kmPos: [-112, 148], localBus: true,
+      skyTop: "#0f172a", skyBottom: "#7dd3fc", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "alps",
+      doors: [{ x: 1000, shopId: "canton_hall", label: "VALAIS RACLETTE & ALPINE POST (VS)", awning: "#dc2626" }],
+      transitStops: [{ x: 420, mode: "sbb", label: "SION / BRIG CFF (SIMPLON LINE)" }],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1700 }],
+      initialWeapons: [{ type: "skipole", x: 840, z: 585 }], gangTypes: ["suit", "punk"]
+    },
+    {
+      id: 54, city: "ZUG", canton: "ZG", country: "CH", isSBBHub: true,
+      name: "ZUG BAHNHOF — CRYPTO VALLEY & ZUGERSEE (CANTON ZG)", shortName: "ZUG BAHNHOF (ZG)",
+      subtitle: "🇨🇭 Canton Zug [ZG] • SBB EC / IR70 Express (22 min from Zürich HB)!",
+      width: 2150, theme: "canton_sbb", cantonLake: true, kmPos: [2, 26], localBus: true,
+      skyTop: "#0369a1", skyBottom: "#e0f2fe", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 980, shopId: "canton_hall", label: "ZUGER KIRSCHTORTE & VAULT (ZG)", awning: "#0284c7" }],
+      transitStops: [{ x: 420, mode: "sbb", label: "ZUG SBB BAHNHOF" }],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1680 }],
+      initialWeapons: [{ type: "toblerone", x: 840, z: 585 }], gangTypes: ["suit", "punk"]
+    },
+    {
+      id: 55, city: "SCHWYZ", canton: "SZ", country: "CH", isSBBHub: true, isMountainZone: true,
+      name: "SCHWYZ SBB & 1291 BUNDESBRIEF ARCHIVE (CANTON SZ)", shortName: "SCHWYZ SBB (SZ)",
+      subtitle: "🇨🇭 Canton Schwyz [SZ] • SBB Gotthard Line via Arth-Goldau • 1291 Charter!",
+      width: 2150, theme: "canton_sbb", cantonAlps: true, kmPos: [14, 44], localBus: true,
+      skyTop: "#7f1d1d", skyBottom: "#bae6fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "alps",
+      doors: [{ x: 980, shopId: "canton_hall", label: "BUNDESBRIEF MUSEUM (SZ)", awning: "#dc2626" }],
+      transitStops: [{ x: 420, mode: "sbb", label: "SCHWYZ / ARTH-GOLDAU SBB" }],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1680 }],
+      initialWeapons: [{ type: "cowbell", x: 840, z: 585 }], gangTypes: ["rowdy", "punk"]
+    },
+    {
+      id: 56, city: "ALTDORF", canton: "UR", country: "CH", isSBBHub: true, isMountainZone: true,
+      name: "ALTDORF SBB & WILHELM TELL MONUMENT (CANTON UR)", shortName: "ALTDORF SBB (UR)",
+      subtitle: "🇨🇭 Canton Uri [UR] • SBB IC2 Gotthard North Portal • Wilhelm Tell Crossbow!",
+      width: 2150, theme: "canton_sbb", cantonAlps: true, kmPos: [18, 68], localBus: true,
+      skyTop: "#1e293b", skyBottom: "#fde047", groundTop: "#cbd5e1", groundBottom: "#78716c", music: "alps",
+      doors: [{ x: 980, shopId: "canton_hall", label: "TELL-DENKMAL RATHAUS (UR)", awning: "#eab308" }],
+      transitStops: [{ x: 420, mode: "sbb", label: "ALTDORF CANTONAL BAHNHOF (IC2)" }],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1680 }],
+      initialWeapons: [{ type: "skipole", x: 840, z: 585 }], gangTypes: ["rowdy", "punk"]
+    },
+    {
+      id: 57, city: "STANS", canton: "NW", country: "CH", isSBBHub: true, isMountainZone: true,
+      name: "STANS BAHNHOF & STANSERHORN CABRIO (CANTON NW)", shortName: "STANS BHF (NW)",
+      subtitle: "🇨🇭 Canton Nidwalden [NW] • Zentralbahn S4 / Engelberg Express from Luzern!",
+      width: 2150, theme: "canton_sbb", cantonAlps: true, kmPos: [-2, 58], localBus: true,
+      skyTop: "#1e3a8a", skyBottom: "#93c5fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "alps",
+      doors: [{ x: 980, shopId: "canton_hall", label: "NIDWALDNER RATHAUS STANS (NW)", awning: "#dc2626" }],
+      transitStops: [{ x: 420, mode: "sbb", label: "STANS ZENTRALBAHN / SBB" }],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1680 }],
+      initialWeapons: [{ type: "cowbell", x: 840, z: 585 }], gangTypes: ["rowdy", "suit"]
+    },
+    {
+      id: 58, city: "SARNEN", canton: "OW", country: "CH", isSBBHub: true, isMountainZone: true,
+      name: "SARNEN BAHNHOF & BRÜNIG LINE (CANTON OW)", shortName: "SARNEN SBB (OW)",
+      subtitle: "🇨🇭 Canton Obwalden [OW] • Luzern–Interlaken Express & Sarnersee!",
+      width: 2150, theme: "canton_sbb", cantonAlps: true, cantonLake: true, kmPos: [-12, 64], localBus: true,
+      skyTop: "#991b1b", skyBottom: "#bae6fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "alps",
+      doors: [{ x: 980, shopId: "canton_hall", label: "HEXENTURM & LANDENBERG (OW)", awning: "#b91c1c" }],
+      transitStops: [{ x: 420, mode: "sbb", label: "SARNEN ZENTRALBAHN / SBB" }],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1680 }],
+      initialWeapons: [{ type: "skipole", x: 840, z: 585 }], gangTypes: ["rowdy", "suit"]
+    },
+    {
+      id: 59, city: "SCHAFFHAUSEN", canton: "SH", country: "CH", isSBBHub: true,
+      name: "SCHAFFHAUSEN SBB — RHINE FALLS & MUNOT (CANTON SH)", shortName: "SCHAFFHAUSEN (SH)",
+      subtitle: "🇨🇭 Canton Schaffhausen [SH] • SBB S9 / IC4 to Europe's Largest Waterfall!",
+      width: 2200, theme: "canton_sbb", cantonLake: true, kmPos: [6, -38], localBus: true,
+      skyTop: "#1e293b", skyBottom: "#fde047", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 980, shopId: "canton_hall", label: "MUNOT FORTRESS & IWC WATCH (SH)", awning: "#eab308" }],
+      transitStops: [{ x: 420, mode: "sbb", label: "SCHAFFHAUSEN SBB (IC4 / S9)" }],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1680 }],
+      initialWeapons: [{ type: "crate", x: 840, z: 585 }], gangTypes: ["suit", "punk"]
+    },
+    {
+      id: 60, city: "FRAUENFELD", canton: "TG", country: "CH", isSBBHub: true,
+      name: "FRAUENFELD SBB & BODENSEE ORCHARDS (CANTON TG)", shortName: "FRAUENFELD (TG)",
+      subtitle: "🇨🇭 Canton Thurgau [TG] • SBB IC8 / S24 via Winterthur to Lake Constance!",
+      width: 2150, theme: "canton_sbb", kmPos: [34, -22], localBus: true,
+      skyTop: "#15803d", skyBottom: "#fef08a", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 980, shopId: "canton_hall", label: "SCHLOSS FRAUENFELD CIDER (TG)", awning: "#16a34a" }],
+      transitStops: [{ x: 420, mode: "sbb", label: "FRAUENFELD SBB (IC8 / IR75)" }],
+      props: [{ type: "tree", x: 680 }, { type: "flag", x: 1680 }],
+      initialWeapons: [{ type: "cowbell", x: 840, z: 585 }], gangTypes: ["rowdy", "suit"]
+    },
+    {
+      id: 61, city: "ST. GALLEN", canton: "SG", country: "CH", isSBBHub: true,
+      name: "ST. GALLEN HB & UNESCO ABBEY LIBRARY (CANTON SG)", shortName: "ST. GALLEN HB (SG)",
+      subtitle: "🇨🇭 Canton St. Gallen [SG] • SBB IC1 / EC 196 Eastern Hub & Bratwurst!",
+      width: 2200, theme: "canton_sbb", kmPos: [64, -14], localBus: true,
+      skyTop: "#14532d", skyBottom: "#bbf7d0", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 980, shopId: "canton_hall", label: "STIFTSBIBLIOTHEK & OLMA (SG)", awning: "#15803d" }],
+      transitStops: [{ x: 420, mode: "sbb", label: "ST. GALLEN HB (SBB IC1 / IC5)" }],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1680 }],
+      initialWeapons: [{ type: "toblerone", x: 840, z: 585 }], gangTypes: ["suit", "punk"]
+    },
+    {
+      id: 62, city: "HERISAU", canton: "AR", country: "CH", isSBBHub: true, isMountainZone: true,
+      name: "HERISAU BAHNHOF & SÄNTIS VIEW (CANTON AR)", shortName: "HERISAU BHF (AR)",
+      subtitle: "🇨🇭 Appenzell Ausserrhoden [AR] • Voralpen-Express & Appenzeller Bahnen!",
+      width: 2150, theme: "canton_sbb", cantonAlps: true, kmPos: [58, -8], localBus: true,
+      skyTop: "#1e293b", skyBottom: "#e2e8f0", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "alps",
+      doors: [{ x: 980, shopId: "canton_hall", label: "OBSTDORF & ALPSTEIN HALL (AR)", awning: "#334155" }],
+      transitStops: [{ x: 420, mode: "sbb", label: "HERISAU SBB / VORALPEN-EXPRESS" }],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1680 }],
+      initialWeapons: [{ type: "cowbell", x: 840, z: 585 }], gangTypes: ["rowdy", "suit"]
+    },
+    {
+      id: 63, city: "APPENZELL", canton: "AI", country: "CH", isSBBHub: true, isMountainZone: true,
+      name: "APPENZELL BAHNHOF & EBENALP (CANTON AI)", shortName: "APPENZELL BHF (AI)",
+      subtitle: "🇨🇭 Appenzell Innerrhoden [AI] • Appenzeller Bahnen S23 & Cheese Vault!",
+      width: 2150, theme: "canton_sbb", cantonAlps: true, kmPos: [68, -4], localBus: true,
+      skyTop: "#0f172a", skyBottom: "#bae6fd", groundTop: "#cbd5e1", groundBottom: "#78716c", music: "alps",
+      doors: [{ x: 980, shopId: "canton_hall", label: "LANDSGEMEINDE & KÄSEREI (AI)", awning: "#dc2626" }],
+      transitStops: [{ x: 420, mode: "sbb", label: "APPENZELL BAHNHOF (AB / SBB)" }],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1680 }],
+      initialWeapons: [{ type: "cowbell", x: 840, z: 585 }], gangTypes: ["rowdy", "punk"]
+    },
+    {
+      id: 64, city: "GLARUS", canton: "GL", country: "CH", isSBBHub: true, isMountainZone: true,
+      name: "GLARUS SBB & TÖDI ALPINE RING (CANTON GL)", shortName: "GLARUS SBB (GL)",
+      subtitle: "🇨🇭 Canton Glarus [GL] • Direct SBB S25 from Zürich HB • Landsgemeinde Ring!",
+      width: 2150, theme: "canton_sbb", cantonAlps: true, kmPos: [44, 38], localBus: true,
+      skyTop: "#7f1d1d", skyBottom: "#fde047", groundTop: "#cbd5e1", groundBottom: "#78716c", music: "alps",
+      doors: [{ x: 980, shopId: "canton_hall", label: "GLARNER SCHABZIGER HALL (GL)", awning: "#dc2626" }],
+      transitStops: [{ x: 420, mode: "sbb", label: "GLARUS SBB BAHNHOF (S25)" }],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1680 }],
+      initialWeapons: [{ type: "skipole", x: 840, z: 585 }], gangTypes: ["rowdy", "punk"]
+    },
+    {
+      id: 65, city: "CHUR", canton: "GR", country: "CH", isSBBHub: true, isMountainZone: true,
+      name: "CHUR HB — GRAUBÜNDEN & BERNINA EXPRESS (CANTON GR)", shortName: "CHUR HB (GR)",
+      subtitle: "🇨🇭 Canton Graubünden [GR] • SBB IC3 Terminus & RhB Glacier / Bernina Viaduct!",
+      width: 2250, theme: "canton_sbb", cantonAlps: true, cantonLandmark: "viaduct", kmPos: [88, 66], localBus: true,
+      skyTop: "#0f172a", skyBottom: "#38bdf8", groundTop: "#cbd5e1", groundBottom: "#78716c", music: "alps",
+      doors: [{ x: 1000, shopId: "canton_hall", label: "BÜNDNER NÜSSLI & RHB HALL (GR)", awning: "#0284c7" }],
+      transitStops: [{ x: 420, mode: "sbb", label: "CHUR HB (SBB IC3 & RHB)" }],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1700 }],
+      initialWeapons: [{ type: "skipole", x: 840, z: 585 }], gangTypes: ["suit", "punk"]
     }
   ];
 
@@ -1423,9 +1963,311 @@
     skier: { type: "skier", name: "ALPS SKI ACE", level: 3, hp: 76, speed: 6.9, damage: 12, xp: 45, coins: [42, 68], shirt: "#e11d48", pants: "#0f172a", hair: "#38bdf8", skin: "#f4c29f", style: "skier", onSkis: true },
     paraglider: { type: "paraglider", name: "SKY PARAGLIDER ACE", level: 4, hp: 92, speed: 4.8, damage: 14, xp: 58, coins: [50, 80], shirt: "#f97316", pants: "#0f172a", hair: "#fde047", skin: "#f4c29f", style: "skier", isParagliding: true },
     diver: { type: "diver", name: "HARBOUR SCUBA GOON", level: 2, hp: 54, speed: 2.3, damage: 10, xp: 34, coins: [28, 48], shirt: "#0d9488", pants: "#115e59", hair: "#facc15", skin: "#f4c29f", style: "diver", inWaterOnly: true },
+    // --- ANIMAL, BEAST & ROBO-CREATURE ENEMIES! ---
+    bat: { type: "bat", isBeast: true, beastKind: "bat", isAerial: true, hoverY: 74, name: "SWOOPING NIGHT BAT", level: 2, hp: 40, speed: 3.3, damage: 9, xp: 28, coins: [22, 38], shirt: "#4c1d95", pants: "#1e1b4b", hair: "#ef4444", skin: "#6d28d9", style: "bat" },
+    dog: { type: "dog", isBeast: true, beastKind: "dog", lowProfile: true, name: "GUARD ROTTWEILER", level: 2, hp: 46, speed: 3.45, damage: 10, xp: 28, coins: [20, 38], shirt: "#291d18", pants: "#090d16", hair: "#b45309", skin: "#78350f", style: "dog" },
+    wolf: { type: "wolf", isBeast: true, beastKind: "wolf", lowProfile: true, name: "ALPINE TIMBER WOLF", level: 3, hp: 64, speed: 3.75, damage: 12, xp: 38, coins: [30, 52], shirt: "#64748b", pants: "#334155", hair: "#f8fafc", skin: "#94a3b8", style: "wolf" },
+    bear: { type: "bear", isBeast: true, beastKind: "bear", superArmor: true, name: "BERNESE GRIZZLY BEAR", level: 4, hp: 124, speed: 2.0, damage: 16, xp: 64, coins: [54, 90], shirt: "#78350f", pants: "#451a03", hair: "#92400e", skin: "#b45309", style: "bear", scale: 1.18 },
+    robodog: { type: "robodog", isBeast: true, beastKind: "robodog", lowProfile: true, name: "ETH QUAD ROBO-HOUND", level: 3, hp: 72, speed: 3.6, damage: 12, xp: 44, coins: [36, 62], shirt: "#eab308", pants: "#1e293b", hair: "#38bdf8", skin: "#facc15", style: "robodog" },
+    boar: { type: "boar", isBeast: true, beastKind: "boar", lowProfile: true, name: "KÄFERBERG WILD BOAR", level: 3, hp: 68, speed: 3.25, damage: 13, xp: 38, coins: [28, 50], shirt: "#57534e", pants: "#292524", hair: "#f8fafc", skin: "#78716c", style: "boar" },
+    swan: { type: "swan", isBeast: true, beastKind: "swan", inWaterOnly: true, name: "ANGRY LIMMAT SWAN", level: 2, hp: 50, speed: 2.85, damage: 11, xp: 34, coins: [26, 46], shirt: "#f8fafc", pants: "#e2e8f0", hair: "#f97316", skin: "#ffffff", style: "swan" },
+    shark: { type: "shark", isBeast: true, beastKind: "shark", inWaterOnly: true, name: "HARBOUR REEF SHARK", level: 4, hp: 88, speed: 3.45, damage: 15, xp: 54, coins: [44, 74], shirt: "#475569", pants: "#1e293b", hair: "#cbd5e1", skin: "#94a3b8", style: "shark" },
     fugitive: { type: "fugitive", name: "SYNDICATE STATION CHIEF", level: 4, hp: 130, speed: 3.0, damage: 15, xp: 90, coins: [95, 145], shirt: "#dc2626", pants: "#090d16", hair: "#f8fafc", skin: "#f2b895", style: "boss", scale: 1.15, isAirportCriminal: true },
     boss: { type: "boss", name: "BIG UELI", level: 6, hp: 350, speed: 2.75, damage: 20, xp: 250, coins: [120, 120], shirt: "#b91c1c", pants: "#111827", hair: "#facc15", skin: "#f2b895", style: "boss", scale: 1.3 }
   };
+
+  // --- REGIONAL BEAST ENEMY ROSTER & 2.5D PLATFORMS / LADDERS / CHESTS / CRATES PER ZONE! ---
+  function getZoneCantonCode(zone) {
+    if (!zone) return null;
+    if (zone.canton) return zone.canton;
+    if (zone.city === "ZÜRICH") return "ZH";
+    if (zone.city === "LUZERN") return "LU";
+    if (zone.id === 8) return "OW"; // Mount Titlis (Engelberg, Canton Obwalden!)
+    if (zone.id === 9 || zone.city === "INTERLAKEN") return "BE"; // Grindelwald First & Interlaken (Canton Bern!)
+    if (zone.city === "BASEL") return "BS";
+    if (zone.city === "GENÈVE") return "GE";
+    if (zone.city === "LUGANO") return "TI";
+    return null;
+  }
+
+  function getCantonInfo(code) {
+    return SWISS_CANTONS.find((c) => c.code === code) || null;
+  }
+
+  function getCantonPostX(zone) {
+    const cCode = getZoneCantonCode(zone);
+    if (!cCode || zone.towerFloor === 18) return null;
+    const avoidXs = [
+      ...(zone.doors || []).map((d) => d.x),
+      ...(zone.transitStops || []).map((s) => s.x),
+      ...(zone.elevators || []).map((e) => e.x),
+      zone.foxtrailPost ? zone.foxtrailPost.x : -999
+    ];
+    if (zone.isParaglideZone) {
+      const maxParaLand = (zone.cliffLaunchX || 740) - 95;
+      for (const cand of [360, 560, 290, 620]) {
+        if (cand <= maxParaLand && avoidXs.every((bx) => Math.abs(cand - bx) >= 110)) return cand;
+      }
+      return Math.min(maxParaLand, 350);
+    }
+    const preferred = Math.round(zone.width * 0.64);
+    for (const off of [0, 150, -150, 290, -290, 420, -420]) {
+      const cand = Math.max(260, Math.min(zone.width - 260, preferred + off));
+      if (avoidXs.every((bx) => Math.abs(cand - bx) >= 135)) return cand;
+    }
+    return preferred;
+  }
+
+  function getZoneBeastPool(zone) {
+    if (!zone) return ["dog", "bat"];
+    if (zone.isParaglideZone) return ["bat"];
+    if (zone.isSkiZone) return ["wolf", "bear"];
+    if (zone.cantonAlps) return ["wolf", "bear", "boar"];
+    const th = zone.theme || "";
+    if (["poly", "honggerberg", "google", "cern", "roche", "silicon_valley", "toronto", "prime_interior"].includes(th)) {
+      return th === "honggerberg" ? ["robodog", "boar", "bat"] : ["robodog", "bat"];
+    }
+    if (["zoo", "uetliberg", "interlaken", "luzern", "vancouver"].includes(th)) {
+      return ["bear", "wolf", "bat"];
+    }
+    if (["irchel"].includes(th)) {
+      return ["boar", "dog", "robodog"];
+    }
+    if (["grossmunster", "landesmuseum", "opernhaus", "munich", "london", "paris", "shanghai", "tokyo", "seoul"].includes(th)) {
+      return ["bat", "dog", "boar"];
+    }
+    if (th === "airport") {
+      return ["dog", "robodog"];
+    }
+    return ["dog", "bat", "boar"];
+  }
+
+  function getZoneWaterBeastPool(zone) {
+    if (!zone) return ["diver", "swan"];
+    if (["sydney", "vancouver", "singapore"].includes(zone.theme)) {
+      return ["shark", "diver"];
+    }
+    return ["swan", "diver", "shark"];
+  }
+
+  function getZoneVerticalLayout(zone) {
+    if (!zone || zone.isParaglideZone) {
+      return { platforms: [], ladders: [], chests: [], crates: [], mysteryBoxes: [], hazardKind: null };
+    }
+
+    const cPostX = getCantonPostX(zone);
+    const blockedXs = [
+      ...(zone.doors || []).map((d) => d.x),
+      ...(zone.transitStops || []).map((s) => s.x),
+      ...(zone.elevators || []).map((e) => e.x),
+      zone.foxtrailPost ? zone.foxtrailPost.x : -999,
+      cPostX !== null ? cPostX : -999
+    ];
+    const findClearX = (preferred, minGap = 135) => {
+      for (const offset of [0, 120, -120, 230, -230, 340, -340]) {
+        const cand = Math.max(240, Math.min(zone.width - 260, preferred + offset));
+        if (blockedXs.every((bx) => Math.abs(cand - bx) >= minGap)) {
+          return cand;
+        }
+      }
+      return Math.max(260, Math.min(zone.width - 260, preferred));
+    };
+
+    const th = zone.theme || "street";
+    const isLab = ["poly", "honggerberg", "irchel", "google", "cern", "roche", "silicon_valley", "prime_lobby", "prime_interior", "prime_top"].includes(th);
+    const isHistoric = ["grossmunster", "opernhaus", "landesmuseum", "munich", "london", "paris", "luzern", "basel"].includes(th);
+    const lowStyle = zone.isSkiZone
+      ? "ice_ledge"
+      : isLab
+      ? "tech_pod"
+      : isHistoric
+      ? "stone_ledge"
+      : th === "airport"
+      ? "cargo_pallet"
+      : "street_awning";
+    const highStyle = isLab ? "lab_catwalk" : isHistoric ? "stone_balcony" : "scaffold_deck";
+
+    const maxLandZ = zone.hasSwimmableLake ? Math.min(562, (zone.waterZStart || 590) - 24) : 605;
+    const catwalkZ = zone.hasSwimmableLake ? 516 : 520;
+    const midZ = Math.min(maxLandZ, 558);
+
+    const p1X = findClearX(Math.round(zone.width * 0.28), 115);
+    const highX = findClearX(Math.round(zone.width * 0.56), 135);
+    const p2X = findClearX(Math.round(zone.width * 0.78), 115);
+
+    const platforms = [
+      { id: `plat_low_1_${zone.id}`, x: p1X, z: midZ, w: 138, zHalf: 28, height: 52, style: lowStyle },
+      { id: `plat_low_2_${zone.id}`, x: p2X, z: Math.min(maxLandZ, 578), w: 142, zHalf: 28, height: 54, style: lowStyle }
+    ];
+    const ladders = [];
+    const chests = [];
+
+    if (!zone.isSkiZone) {
+      // High Upper Balcony / Scaffolding / Lab Catwalk + Climbable Ladder!
+      const deckW = 248;
+      const deckH = 128;
+      platforms.push({
+        id: `plat_high_${zone.id}`,
+        x: highX,
+        z: catwalkZ,
+        w: deckW,
+        zHalf: 30,
+        height: deckH,
+        style: highStyle,
+        isCatwalk: true
+      });
+
+      // Stepping-stone mid platform nearby so player can EITHER climb the ladder OR parkour-jump up!
+      const stepX = Math.max(210, Math.min(zone.width - 210, highX - 185));
+      platforms.push({
+        id: `plat_step_${zone.id}`,
+        x: stepX,
+        z: catwalkZ + 12,
+        w: 112,
+        zHalf: 26,
+        height: 64,
+        style: lowStyle
+      });
+
+      const ladX = highX + Math.round(deckW * 0.32);
+      ladders.push({
+        id: `ladder_${zone.id}`,
+        x: ladX,
+        z: catwalkZ,
+        bottomY: 0,
+        topY: deckH
+      });
+
+      chests.push({
+        id: `chest_${zone.id}`,
+        x: highX - 58,
+        z: catwalkZ,
+        y: deckH,
+        opened: false
+      });
+    }
+
+    const crates = [
+      { x: Math.max(200, p1X + 95), z: Math.min(maxLandZ, 592), y: 0, kind: isHistoric ? "barrel" : "crate" },
+      { x: p2X, z: Math.min(maxLandZ, 578), y: 54, kind: isLab ? "tech_crate" : "crate" }
+    ];
+
+    // ? SERENDIPITY MYSTERY BOXES (Floating overhead to jump-bonk + on street/platforms!)
+    const mb1X = findClearX(Math.round(zone.width * 0.37), 95);
+    const mb2X = findClearX(Math.round(zone.width * 0.68), 95);
+    const mysteryBoxes = [
+      {
+        id: `mbox_air_${zone.id}`,
+        x: mb1X,
+        z: Math.min(maxLandZ, 566),
+        y: 72,
+        floating: true
+      },
+      {
+        id: `mbox_plat_${zone.id}`,
+        x: p1X,
+        z: midZ,
+        y: 52,
+        floating: false
+      },
+      {
+        id: `mbox_late_${zone.id}`,
+        x: mb2X,
+        z: Math.min(maxLandZ, 584),
+        y: zone.isSkiZone ? 0 : 68,
+        floating: !zone.isSkiZone
+      }
+    ];
+
+    const hazardKind = zone.isSkiZone
+      ? "snowball"
+      : th === "airport" || th === "hb"
+      ? "luggage_cart"
+      : isLab
+      ? "laser_drone"
+      : "barrel";
+
+    return { platforms, ladders, chests, crates, mysteryBoxes, hazardKind };
+  }
+
+  // --- DAY / EVENING / NIGHT CLOCK & CITY-AUTHENTIC WEATHER PROFILES (SUNNY / RAINY / SNOWY)! ---
+  function getTimeOfDayInfo(worldMinutes = 630) {
+    const mins = ((Math.floor(worldMinutes) % 1440) + 1440) % 1440;
+    const hh = String(Math.floor(mins / 60)).padStart(2, "0");
+    const mm = String(mins % 60).padStart(2, "0");
+    const clockStr = `${hh}:${mm}`;
+
+    // Dawn: 05:30 (330) - 07:59 (479)
+    // Day:  08:00 (480) - 17:29 (1049)
+    // Dusk / Early Evening: 17:30 (1050) - 19:59 (1199)
+    // Night: 20:00 (1200) - 05:29 (329)
+    let phase = "day";
+    let darkness = 0;
+    if (mins >= 1200 || mins < 330) {
+      phase = "night";
+      darkness = 0.62;
+    } else if (mins >= 1050) {
+      phase = "dusk";
+      darkness = 0.22 + ((mins - 1050) / 150) * 0.32;
+    } else if (mins < 480) {
+      phase = "dawn";
+      darkness = 0.35 - ((mins - 330) / 150) * 0.3;
+    }
+
+    return {
+      minutes: mins,
+      clockStr,
+      phase,
+      isNight: phase === "night",
+      isEveningOrNight: phase === "dusk" || phase === "night",
+      darkness
+    };
+  }
+
+  function getCityWeatherWeights(zone) {
+    if (!zone) return { sunny: 0.6, rainy: 0.25, snowy: 0.15, indoor: false };
+    if (zone.theme === "hallenbad" || zone.theme === "prime_interior") {
+      return { sunny: 1, rainy: 0, snowy: 0, indoor: true };
+    }
+    if (zone.isSkiZone || zone.theme === "alps" || zone.theme === "cliff") {
+      // High Alps (Titlis 3,020m / First 2,450m): Heavy Alpine Snow or Crisp Sun!
+      return { sunny: 0.22, rainy: 0.0, snowy: 0.78, indoor: false };
+    }
+    if (zone.cantonAlps) {
+      // Alpine Cantons (VS, GR, UR, SZ, OW, NW, GL, AR, AI): Frequent Alpine Snow & Crisp Sun!
+      return { sunny: 0.38, rainy: 0.12, snowy: 0.50, indoor: false };
+    }
+    const city = zone.city || "ZÜRICH";
+    if (city === "LONDON" || city === "VANCOUVER") {
+      // Famous rainy maritime cities!
+      return { sunny: 0.25, rainy: 0.62, snowy: 0.13, indoor: false };
+    }
+    if (city === "TORONTO" || city === "MUNICH" || city === "SEOUL" || zone.theme === "uetliberg") {
+      // Crisp continental cities with frequent winter snow, sun & rain!
+      return { sunny: 0.36, rainy: 0.24, snowy: 0.40, indoor: false };
+    }
+    if (city === "SINGAPORE") {
+      // Equatorial tropics: Tropical Sun or Monsoon Rain (never snow!)
+      return { sunny: 0.54, rainy: 0.46, snowy: 0.0, indoor: false };
+    }
+    if (city === "SYDNEY" || city === "USA" || city === "LUGANO") {
+      // Sunny Mediterranean / Californian / Australian coast!
+      return { sunny: 0.74, rainy: 0.26, snowy: 0.0, indoor: false };
+    }
+    if (city === "PARIS" || city === "SHANGHAI" || city === "TOKYO" || city === "BASEL" || city === "GENÈVE") {
+      return { sunny: 0.46, rainy: 0.42, snowy: 0.12, indoor: false };
+    }
+    // Zürich, Luzern, Interlaken & Swiss Plateau: Balanced Sunny, Rainy & Snowy!
+    return { sunny: 0.46, rainy: 0.30, snowy: 0.24, indoor: false };
+  }
+
+  function rollZoneWeather(zone, randVal = Math.random()) {
+    const w = getCityWeatherWeights(zone);
+    if (w.indoor) return "indoor";
+    if (randVal < w.sunny) return "sunny";
+    if (randVal < w.sunny + w.rainy) return "rainy";
+    return "snowy";
+  }
 
   function computeRoadDistanceKm(fromZoneId, toZoneId) {
     if (fromZoneId === toZoneId) return 0;
@@ -1436,11 +2278,11 @@
   }
 
   function isSwissZone(z) {
-    return ["ZÜRICH", "INTERLAKEN", "LUZERN", "SWISS ALPS", "BASEL", "GENÈVE", "LUGANO"].includes(z.city);
+    return Boolean(z && (getZoneCantonCode(z) || z.country === "CH"));
   }
 
   const MOUNTAIN_REGA_ZONES = new Set([8, 9, 30, 34]);
-  const SWISS_CITY_REGA_TARGETS = new Set([0, 1, 4, 5, 6, 10, 13, 16, 18, 33, 34]);
+  const SWISS_CITY_REGA_TARGETS = new Set([0, 1, 4, 5, 6, 10, 13, 16, 18, 33, 34, 44, 45, 52, 53, 61, 65]);
 
   // --- REAL-LIFE ZÜRICH, SWISS, REGA HELICOPTER, EUROPEAN & GLOBAL ROUTING RULES ---
   function getRouteTransportInfo(fromZoneId, toZoneId) {
@@ -1594,7 +2436,8 @@
       if (fromZ.localBus && toZ.localBus) {
         modes.push("bus");
       }
-      if ((fromZoneId === 28 && toZoneId === 3) || (fromZoneId === 3 && toZoneId === 28)) {
+      const limmatShipSet = new Set([42, 40, 28, 3]); // Landesmuseum, Grossmünster/Limmatquai, Stadelhofen/Bellevue, Bürkliplatz/Lake
+      if (limmatShipSet.has(fromZoneId) && limmatShipSet.has(toZoneId)) {
         modes.push("ship");
       }
       if (modes.length === 0) modes.push("bus");
@@ -1798,17 +2641,45 @@
       return { lineBadge: lineName, badgeColor: "#b45309", stops: orient(chain, !toZoo) };
     }
 
-    // 3. REAL ZÜRICH VBZ TRAM LINES (Tram 4, Tram 10, Tram 11)!
+    // 3. REAL ZÜRICH VBZ TRAM LINES (Tram 4, Tram 9, Tram 10, Tram 11, Tram 15)!
     if (mode === "tram" && fZ.city === "ZÜRICH" && tZ.city === "ZÜRICH") {
-      // Tram 10 Glattalbahn: Oerlikon <-> ZRH Airport (or HB -> Oerlikon -> ZRH)
+      // Tram 10 Glattalbahn: HB <-> ETH/Unispital <-> USZ/UZH Irchel (44) <-> Oerlikon (31) <-> ZRH Airport (4)
       if (fromId === 4 || toId === 4) {
         const toAir = toId === 4;
-        const startStops = (toAir ? fromId : toId) === 31
-          ? ["Bhf. Oerlikon Ost", "Leutschenbach", "Glattpark", "Lindberghplatz", "Glattbrugg", "Zürich Flughafen"]
-          : ["Bahnhofplatz / HB", "ETH / Unispital", "Milchbuck", "Bhf. Oerlikon Ost", "Glattpark", "Zürich Flughafen"];
+        const other = toAir ? fromId : toId;
+        const startStops =
+          other === 31
+            ? ["Bhf. Oerlikon Ost", "Leutschenbach", "Glattpark", "Lindberghplatz", "Glattbrugg", "Zürich Flughafen"]
+            : other === 44
+            ? ["Universität Irchel", "Milchbuck", "Sternen Oerlikon", "Bhf. Oerlikon Ost", "Glattpark", "Zürich Flughafen"]
+            : ["Bahnhofplatz / HB", "ETH / Unispital", "Universität Irchel", "Milchbuck", "Bhf. Oerlikon Ost", "Zürich Flughafen"];
         return { lineBadge: "VBZ TRAM 10 (GLATTALBAHN)", badgeColor: "#db2777", stops: orient(startStops, !toAir) };
       }
-      // Tram 11: Lake/Stadelhofen/Bahnhofstr <-> HB <-> Oerlikon <-> Hallenbad Oerlikon (33)
+      // Tram 9 / Tram 10 serving USZ / UZH Irchel (44)!
+      if (fromId === 44 || toId === 44) {
+        const toIrchel = toId === 44;
+        const other = toIrchel ? fromId : toId;
+        if ([31, 33].includes(other)) {
+          return {
+            lineBadge: "VBZ TRAM 10 / 14",
+            badgeColor: "#db2777",
+            stops: orient(["Universität Irchel", "Milchbuck", "Sternen Oerlikon", other === 33 ? "Hallenbad Oerlikon" : "Bhf. Oerlikon"], toIrchel)
+          };
+        }
+        if ([28, 41, 40, 3].includes(other)) {
+          return {
+            lineBadge: "VBZ TRAM 9",
+            badgeColor: "#4f46e5",
+            stops: orient([toIrchel ? fZ.shortName : tZ.shortName, "Bellevue", "Kunsthaus", "ETH / Universitätsspital", "Haldenbach", "Universität Irchel"], !toIrchel)
+          };
+        }
+        return {
+          lineBadge: "VBZ TRAM 10",
+          badgeColor: "#db2777",
+          stops: orient([toIrchel ? fZ.shortName : tZ.shortName, "Central", "ETH / Universitätsspital", "Haldenbach", "Universität Irchel"], !toIrchel)
+        };
+      }
+      // Tram 11: Lake/Opernhaus/Stadelhofen/Bahnhofstr/Landesmuseum <-> HB <-> Oerlikon <-> Hallenbad Oerlikon (33)
       if ([31, 33].includes(fromId) || [31, 33].includes(toId)) {
         if ((fromId === 31 && toId === 33) || (fromId === 33 && toId === 31)) {
           return {
@@ -1823,46 +2694,105 @@
           lineBadge: "VBZ TRAM 11",
           badgeColor: "#15803d",
           stops: orient(
-            [toNorth ? fZ.shortName : tZ.shortName, "Zürich HB", "Stampfenbachplatz", "Schaffhauserplatz", "Bucheggplatz", "Sternen Oerlikon", endStop],
+            [toNorth ? fZ.shortName : tZ.shortName, "Zürich HB / Bahnhofquai", "Schaffhauserplatz", "Bucheggplatz", "Sternen Oerlikon", endStop],
             !toNorth
           )
         };
       }
-      // Tram 4: Stadelhofen <-> HB <-> Hardbrücke (Prime Tower) <-> Altstetten
-      if ([18, 32].includes(fromId) || [18, 32].includes(toId)) {
-        const ordered = [
-          { id: 28, name: "Bhf. Stadelhofen" },
-          { id: 3, name: "Bellevue" },
-          { id: 1, name: "Rathaus / Limmatquai" },
-          { id: 0, name: "Zürich HB" },
-          { id: 18, name: "Schiffbau / Bhf. Hardbrücke" },
-          { id: 32, name: "Bhf. Altstetten Nord" }
-        ];
-        const iA = ordered.findIndex((x) => x.id === fromId);
-        const iB = ordered.findIndex((x) => x.id === toId);
+      // Real VBZ Tram 4 Spine: Stadelhofen (28) <-> Opernhaus/Bellevue (41) <-> Helmhaus/Grossmünster (40) <-> Landesmuseum/Bahnhofquai (42) <-> HB (0) <-> Hardbrücke/Prime (18) <-> Altstetten (32)!
+      const tram4Ordered = [
+        { id: 28, name: "Bhf. Stadelhofen" },
+        { id: 41, name: "Opernhaus / Bellevue" },
+        { id: 3, name: "Bellevue / Bürkliplatz" },
+        { id: 40, name: "Helmhaus / Grossmünster" },
+        { id: 1, name: "Rathaus / Rennweg" },
+        { id: 42, name: "Bahnhofquai / Landesmuseum" },
+        { id: 0, name: "Zürich HB" },
+        { id: 18, name: "Schiffbau / Bhf. Hardbrücke" },
+        { id: 32, name: "Bhf. Altstetten Nord" }
+      ];
+      if ([18, 32, 40, 41, 42].includes(fromId) || [18, 32, 40, 41, 42].includes(toId)) {
+        const iA = tram4Ordered.findIndex((x) => x.id === fromId);
+        const iB = tram4Ordered.findIndex((x) => x.id === toId);
         if (iA !== -1 && iB !== -1) {
-          const slice = iA < iB ? ordered.slice(iA, iB + 1) : ordered.slice(iB, iA + 1).reverse();
-          if (slice.length === 2 && Math.abs(iA - iB) === 1) {
-            slice.splice(1, 0, { name: iA < iB ? "Escher-Wyss-Platz" : "Toni-Areal" });
+          const rawSlice = iA < iB ? tram4Ordered.slice(iA, iB + 1) : tram4Ordered.slice(iB, iA + 1).reverse();
+          // Keep start/end + true Tram 4 intermediate stops
+          const cleanSlice = rawSlice.filter((s, idx) => idx === 0 || idx === rawSlice.length - 1 || ![1, 3].includes(s.id));
+          if (cleanSlice.length === 2) {
+            cleanSlice.splice(1, 0, { name: "Rudolf-Brun-Brücke / Limmatquai" });
           }
-          return { lineBadge: "VBZ TRAM 4", badgeColor: "#1d4ed8", stops: slice.map((s) => s.name) };
+          return { lineBadge: "VBZ TRAM 4", badgeColor: "#1d4ed8", stops: cleanSlice.map((s) => s.name) };
         }
       }
-      // Tram 11 Central Zürich (HB <-> Bahnhofstr <-> Bürkliplatz <-> Bellevue <-> Stadelhofen)
+      // Tram 11 Central Zürich (HB <-> Bahnhofstr <-> Bürkliplatz <-> Opernhaus/Bellevue <-> Stadelhofen)
       return {
         lineBadge: "VBZ TRAM 11",
         badgeColor: "#15803d",
-        stops: [fZ.shortName, "Rennweg / Paradeplatz", "Bellevue", tZ.shortName]
+        stops: [fZ.shortName, "Rennweg / Paradeplatz", "Bellevue / Opernhaus", tZ.shortName]
       };
     }
 
-    // 4. REAL VBZ TROLLEYBUS 31 (Altstetten <-> Hardplatz <-> Europaallee/Google <-> HB)!
+    // 4. REAL ETH LINK SCIENCE CITY SHUTTLE, BUS 80, BUS 69 & TROLLEYBUS 31!
     if (mode === "bus" && fZ.city === "ZÜRICH" && tZ.city === "ZÜRICH") {
+      if (fromId === 43 || toId === 43) {
+        const toHongg = toId === 43;
+        const other = toHongg ? fromId : toId;
+        if ([0, 5, 44, 42].includes(other)) {
+          const eStops =
+            other === 44
+              ? ["USZ / UZH Irchel", "Bucheggplatz", "ETH Hönggerberg"]
+              : ["ETH Zentrum / Polyterrasse", "Haldenegg (Zürich HB)", "USZ / UZH Irchel", "ETH Hönggerberg"];
+          return { lineBadge: "ETH LINK • CAMPUS SHUTTLE", badgeColor: "#1d4ed8", stops: orient(eStops, !toHongg) };
+        }
+        if ([31, 33, 4].includes(other)) {
+          return {
+            lineBadge: "VBZ BUS 80",
+            badgeColor: "#0284c7",
+            stops: orient(["ETH Hönggerberg", "Glaubtenstrasse", "Birchdörfli", other === 33 ? "Hallenbad Oerlikon" : "Bhf. Oerlikon Nord"], toHongg)
+          };
+        }
+        if ([32, 18].includes(other)) {
+          return {
+            lineBadge: "VBZ BUS 80",
+            badgeColor: "#0284c7",
+            stops: orient(["ETH Hönggerberg", "Meierhofplatz", "Lindenplatz", other === 18 ? "Bhf. Hardbrücke" : "Bhf. Altstetten"], toHongg)
+          };
+        }
+        return {
+          lineBadge: "VBZ BUS 69 / ETH LINK",
+          badgeColor: "#1d4ed8",
+          stops: orient([toHongg ? fZ.shortName : tZ.shortName, "Milchbuck", "Bucheggplatz", "ETH Hönggerberg"], !toHongg)
+        };
+      }
+      if (fromId === 44 || toId === 44) {
+        return {
+          lineBadge: "VBZ BUS 69 / 72",
+          badgeColor: "#0284c7",
+          stops: [fZ.shortName, "Milchbuck", "Bucheggplatz", tZ.shortName]
+        };
+      }
       return {
         lineBadge: "VBZ TROLLEYBUS 31",
         badgeColor: "#0284c7",
         stops: [fZ.shortName, "Militär-/Langstrasse", "Limmatplatz", "Hardplatz", tZ.shortName]
       };
+    }
+
+    // 4b. ZSG LIMMATSCHIFF RIVER BOAT (Landesmuseum <-> Grossmünster/Limmatquai <-> Stadelhofen/Bellevue <-> Bürkliplatz)!
+    if (mode === "ship" && fZ.city === "ZÜRICH" && tZ.city === "ZÜRICH") {
+      const riverOrder = [
+        { id: 42, name: "Landesmuseum" },
+        { id: 40, name: "Limmatquai / Grossmünster" },
+        { id: 28, name: "Bellevue / Stadelhofen" },
+        { id: 3, name: "Bürkliplatz (Zürichsee)" }
+      ];
+      const rA = riverOrder.findIndex((x) => x.id === fromId);
+      const rB = riverOrder.findIndex((x) => x.id === toId);
+      if (rA !== -1 && rB !== -1) {
+        const rSlice = rA < rB ? riverOrder.slice(rA, rB + 1) : riverOrder.slice(rB, rA + 1).reverse();
+        if (rSlice.length === 2) rSlice.splice(1, 0, { name: "Storchen / Rathaus" });
+        return { lineBadge: "ZSG LIMMATSCHIFF", badgeColor: "#0d9488", stops: rSlice.map((s) => s.name) };
+      }
     }
 
     // 5. REAL ZÜRICH SBB S-BAHN (S8 / S16 / S5 / S12)!
@@ -1957,10 +2887,83 @@
           stops: orient(["Zürich HB", "Zug", "Arth-Goldau", "Altdorf", "Gotthard-Basistunnel", "Bellinzona", "Lugano"], fZ.city === "LUGANO")
         };
       }
+      // 26-Canton SBB National Corridors (IC1 / IC2 / IC3 / IC4 / IC5 / IC51 / IR90 / S25 / Zentralbahn / AB)!
+      const cA = getZoneCantonCode(fZ);
+      const cB = getZoneCantonCode(tZ);
+      if (cA === "GR" || cB === "GR") {
+        const toGR = cB === "GR";
+        return {
+          lineBadge: "SBB IC3 • GRAUBÜNDEN EXPRESS",
+          badgeColor: "#dc2626",
+          stops: orient([toGR ? fZ.shortName : tZ.shortName, "Zürich HB", "Pfäffikon SZ", "Sargans", "Landquart", "Chur HB"], !toGR)
+        };
+      }
+      if (cA === "GL" || cB === "GL") {
+        const toGL = cB === "GL";
+        return {
+          lineBadge: "SBB S25 • GLARNERLAND EXPRESS",
+          badgeColor: "#dc2626",
+          stops: orient([toGL ? fZ.shortName : tZ.shortName, "Wädenswil", "Ziegelbrücke", "Näfels-Mollis", "Glarus"], !toGL)
+        };
+      }
+      if (["SG", "TG", "AR", "AI"].includes(cA) || ["SG", "TG", "AR", "AI"].includes(cB)) {
+        const toEast = ["SG", "TG", "AR", "AI"].includes(cB);
+        const destC = toEast ? cB : cA;
+        const badge = ["AR", "AI"].includes(destC) ? "SBB IC1 + APPENZELLER BAHNEN" : "SBB IC1 / IC8 OSTSCHWEIZ";
+        const midStops =
+          destC === "TG"
+            ? ["Winterthur", "Frauenfeld"]
+            : destC === "AR"
+            ? ["Winterthur", "Wil SG", "Gossau SG", "Herisau"]
+            : destC === "AI"
+            ? ["St. Gallen", "Herisau", "Urnäsch", "Appenzell"]
+            : ["Winterthur", "Wil SG", "Gossau SG", "St. Gallen HB"];
+        return {
+          lineBadge: badge,
+          badgeColor: "#dc2626",
+          stops: orient([toEast ? fZ.shortName : tZ.shortName, ...midStops.slice(0, -1), toEast ? tZ.shortName : fZ.shortName], !toEast)
+        };
+      }
+      if (cA === "SH" || cB === "SH") {
+        const toSH = cB === "SH";
+        return {
+          lineBadge: "SBB IC4 • RHEINFALL EXPRESS",
+          badgeColor: "#dc2626",
+          stops: orient([toSH ? fZ.shortName : tZ.shortName, "Zürich Oerlikon", "Bülach", "Neuhausen Rheinfall", "Schaffhausen"], !toSH)
+        };
+      }
+      if (["ZG", "SZ", "UR"].includes(cA) || ["ZG", "SZ", "UR"].includes(cB)) {
+        return {
+          lineBadge: "SBB IC2 / IR46 • GOTTHARD LINE",
+          badgeColor: "#dc2626",
+          stops: [fZ.shortName, "Zug", "Arth-Goldau", "Schwyz / Brunnen", tZ.shortName]
+        };
+      }
+      if (["NW", "OW"].includes(cA) || ["NW", "OW"].includes(cB)) {
+        return {
+          lineBadge: "ZENTRALBAHN / SBB IR",
+          badgeColor: "#dc2626",
+          stops: [fZ.shortName, "Luzern", "Hergiswil", tZ.shortName]
+        };
+      }
+      if (["VS", "VD"].includes(cA) || ["VS", "VD"].includes(cB)) {
+        return {
+          lineBadge: cA === "VS" || cB === "VS" ? "SBB IR90 / IC8 • SIMPLON LINE" : "SBB IC1 • LÉMAN EXPRESS",
+          badgeColor: "#dc2626",
+          stops: [fZ.shortName, "Bern", "Lausanne", "Montreux / Visp", tZ.shortName]
+        };
+      }
+      if (["JU", "BL", "NE", "SO"].includes(cA) || ["JU", "BL", "NE", "SO"].includes(cB)) {
+        return {
+          lineBadge: cA === "JU" || cB === "JU" ? "SBB IC51 • JURA LINE" : "SBB IC5 • JURA-SÜDFUSS",
+          badgeColor: "#dc2626",
+          stops: [fZ.shortName, "Olten / Liestal", "Biel/Bienne", tZ.shortName]
+        };
+      }
       return {
-        lineBadge: "SBB INTERCITY",
+        lineBadge: "SBB INTERCITY IC1",
         badgeColor: "#dc2626",
-        stops: [fZ.shortName, "Olten", "Bern / Arth-Goldau", tZ.shortName]
+        stops: [fZ.shortName, "Aarau / Olten", "Bern", tZ.shortName]
       };
     }
 
@@ -2187,7 +3190,9 @@
     WATER_KO_QUOTES,
     SKI_KO_QUOTES,
     PARA_KO_QUOTES,
+    BEAST_KO_QUOTES,
     TAUNT_QUOTES,
+    SWISS_CANTONS,
     CITY_GROUPS,
     TRANSIT_MODES,
     WEAPON_TYPES,
@@ -2195,6 +3200,15 @@
     SHOPS,
     ZONES,
     ENEMY_TEMPLATES,
+    getZoneCantonCode,
+    getCantonInfo,
+    getCantonPostX,
+    getZoneBeastPool,
+    getZoneWaterBeastPool,
+    getZoneVerticalLayout,
+    getTimeOfDayInfo,
+    getCityWeatherWeights,
+    rollZoneWeather,
     computeRoadDistanceKm,
     isSwissZone,
     getRouteTransportInfo,

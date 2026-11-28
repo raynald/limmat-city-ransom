@@ -31,25 +31,25 @@
       },
       lines: {
         en: [
-          "Welcome to BAHNHOFSTRASSE! Solve our 3-stop ZÜRICH FOXTRAIL (+CHF 360!)",
-          "or play 🍀 SWISSLOS at SBB / k kiosk counters to build your travel fund:",
-          "• POST 1: Walk right or ride Tram 11 from Paradeplatz to STADELHOFEN [E]!",
+          "Welcome to BAHNHOFSTRASSE! Explore Grossmünster, Opernhaus, Landesmuseum,",
+          "ETH Hönggerberg & USZ Irchel, and solve our 3-stop ZÜRICH FOXTRAIL (+CHF 360!):",
+          "• POST 1: Walk right past GROSSMÜNSTER or ride Tram 11 to STADELHOFEN [E]!",
           "• POST 2: Ride VBZ TRAM 6 up Zürichberg to ZOO ZÜRICH & check the 🦊 Periscope!",
-          "• POST 3: From Zürich HB, ride SZU S10 to UETLIBERG (871m) for the Keycard!"
+          "• POST 3: From Zürich HB (next to LANDESMUSEUM), ride SZU S10 to UETLIBERG!"
         ],
         zh: [
-          "欢迎来到苏黎世【班霍夫大街】！完成三站 🦊 狐狸踪迹解谜（共奖 CHF 360！）",
-          "也可在车站亭购买 🍀 瑞士彩票 (Swisslos) 赢取高额旅费：",
-          "• 第1站：向右步行或乘 11路电车前往【施塔德尔霍芬站】调查橙色狐狸密码盘 [E]！",
+          "欢迎来到苏黎世【班霍夫大街】！畅游大教堂(Grossmünster)、歌剧院、国家博物馆、",
+          "ETH 洪格山与 USZ 伊尔歇尔校区，完成三站 🦊 狐狸踪迹解谜（共奖 CHF 360！）：",
+          "• 第1站：向右途经【苏黎世大教堂】步行或乘电车前往【施塔德尔霍芬站】[E]！",
           "• 第2站：乘 6路电车上山前往【苏黎世动物园】查看企鹅潜望镜 [E]！",
-          "• 第3站：从 HB 乘 SZU S10 登山火车登顶【玉特利山 871m】取得主门禁卡！"
+          "• 第3站：从瑞士国家博物馆旁的 HB 乘 SZU S10 登顶【玉特利山 871m】！"
         ],
         de: [
-          "Willkommen an der BAHNHOFSTRASSE! Löse den 3-teiligen ZÜRICH FOXTRAIL (+CHF 360!)",
-          "oder spiele 🍀 SWISSLOS am SBB / k kiosk Schalter für dein Reisebudget:",
-          "• POSTEN 1: Rechts gehen oder mit Tram 11 nach STADELHOFEN & 🦊 Scheibe prüfen!",
+          "Willkommen an der BAHNHOFSTRASSE! Entdecke Grossmünster, Opernhaus,",
+          "Landesmuseum, ETH Hönggerberg & USZ Irchel + den ZÜRICH FOXTRAIL (+CHF 360!):",
+          "• POSTEN 1: Rechts via GROSSMÜNSTER gehen oder Tram 11 nach STADELHOFEN [E]!",
           "• POSTEN 2: Mit VBZ TRAM 6 hoch zum ZOO ZÜRICH & das 🦊 Periskop prüfen!",
-          "• POSTEN 3: Ab Zürich HB mit SZU S10 auf den UETLIBERG (871m) zur Keycard!"
+          "• POSTEN 3: Ab Zürich HB (beim LANDESMUSEUM) mit SZU S10 auf den UETLIBERG!"
         ]
       },
       hudHint: (st) => {
@@ -520,39 +520,48 @@
         en: [
           "SEOUL CHIP + SINGAPORE MICROFILM COMBINED! Big Ueli is holding",
           "AMBASSADOR KELLER captive right above Zürich on ETH POLYTERRASSE!",
-          "1) Enter Airport Gate [E] & fly back to ZÜRICH AIRPORT (ZRH) (+CHF 1,650 received!).",
-          "2) Enter ZRH SBB / Tram 10 Station [E] & ride to ETH POLYTERRASSE.",
-          "3) Unleash your Lv.6 Mythic Ultimate & defeat BIG UELI!"
+          "1) Complete missions in ALL 26 SWISS CANTONS via SBB (Press [C] to check flags!).",
+          "2) Fly back to ZRH [E] (+CHF 1,650) & ride SBB across any remaining cantons.",
+          "3) With all 26/26 Canton Seals, storm ETH POLYTERRASSE & defeat BIG UELI!"
         ],
         zh: [
           "首尔芯片与新加坡胶片成功合体！总头目 Big Ueli 正将凯勒大使",
           "囚禁在俯瞰苏黎世全城的【ETH 联邦理工观景露台 (POLYTERRASSE)】！",
-          "1) 走到机场登机口按 [E] 飞回【苏黎世机场 ZRH】（已收到 CHF 1,650 返程经费！）。",
-          "2) 在机场电车/火车站按 [E] 乘车前往 ETH POLYTERRASSE。",
-          "3) 释放你的 6级神话英雄终极大招，击败 BIG UELI 解救大使！"
+          "1) 乘 SBB 火车完成瑞士全部 26 个州的任务（按 [C] 查看26州州旗与完成进度！）。",
+          "2) 飞回苏黎世机场 ZRH [E]（已发 CHF 1,650），乘 SBB 走遍尚未解放的州。",
+          "3) 集齐 26/26 州徽印章破除护盾，登上 ETH 露台击败 BIG UELI 救出大使！"
         ],
         de: [
           "SEOUL-CHIP + SINGAPUR-MIKROFILM KOMBINIERT! Big Ueli hält",
           "BOTSCHAFTER KELLER hoch über Zürich auf der ETH POLYTERRASSE gefangen!",
-          "1) Am Flughafen-Gate [E] zurück zum FLUGHAFEN ZÜRICH (ZRH) fliegen (+CHF 1'650!).",
-          "2) Ab ZRH-Station [E] mit Tram 10/6 zur ETH POLYTERRASSE fahren.",
-          "3) Zünde dein Stufe-6-Ultimate & besiege BIG UELI!"
+          "1) Löse per SBB die Missionen in ALLEN 26 SCHWEIZER KANTONEN ([C] für Wappen!).",
+          "2) Fliege zurück nach ZRH [E] (+CHF 1'650) & bereise offene Kantone per SBB.",
+          "3) Mit allen 26/26 Kantonswappen auf der ETH POLYTERRASSE BIG UELI besiegen!"
         ]
       },
-      hudHint: (st) =>
-        L(
+      hudHint: (st) => {
+        const cDone = st.cantonsDone || 0;
+        if (cDone < 26) {
+          return L({
+            en: `🇨🇭 CONFEDERATION QUEST (${cDone}/26 CANTONS): Ride SBB [E] to remaining Swiss Cantons & press [E] at Canton Posts ([C] Map)!`,
+            zh: `🇨🇭 瑞士26州任务 (${cDone}/26 州)：进入 SBB 火车站 [E] 前往未完成的州，在州旗柱按 [E] 解放（按 [C] 查看26州州旗）！`,
+            de: `🇨🇭 26-KANTONE-MISSION (${cDone}/26): Fahre per SBB [E] in offene Kantone & sichere den Kantonsposten ([C] Übersicht)!`
+          });
+        }
+        return L(
           st.zoneIndex === 5
             ? {
-                en: "FINAL MISSION: Defeat BIG UELI on ETH Polyterrasse to rescue Ambassador Keller!",
-                zh: "最终决战：在 ETH 露台击败总头目 BIG UELI，救出凯勒大使！",
-                de: "FINALE: Besiege BIG UELI auf der ETH Polyterrasse & rette Botschafter Keller!"
+                en: "🏆 ALL 26/26 CANTONS UNITED! Defeat BIG UELI on ETH Polyterrasse to rescue Ambassador Keller!",
+                zh: "🏆 26/26 州全部解放！在 ETH 露台击败总头目 BIG UELI，救出凯勒大使！",
+                de: "🏆 ALLE 26/26 KANTONE VEREINT! Besiege BIG UELI auf der ETH Polyterrasse!"
               }
             : {
-                en: "FINAL MISSION: Enter Station / Airport [E] -> ZÜRICH -> ETH POLYTERRASSE & rescue the Ambassador!",
-                zh: "最终决战：进入车站或机场 [E] 返回苏黎世【ETH POLYTERRASSE】解救大使！",
-                de: "FINALE: Station / Flughafen betreten [E] -> ZÜRICH -> ETH POLYTERRASSE!"
+                en: "🏆 ALL 26/26 CANTONS UNITED! Travel [E] -> ZÜRICH -> ETH POLYTERRASSE & defeat BIG UELI!",
+                zh: "🏆 26/26 州全部解放！进站 [E] 前往苏黎世【ETH POLYTERRASSE】击败 BIG UELI！",
+                de: "🏆 ALLE 26/26 KANTONE VEREINT! Station [E] -> ZÜRICH -> ETH POLYTERRASSE!"
               }
-        )
+        );
+      }
     }
   ];
 
@@ -680,12 +689,16 @@
         ? { en: "SCHWIIZERDÜTSCH: FLUENT ✓", zh: "瑞士德语: 精通 ✓", de: "SCHWIIZERDÜTSCH: FLIESSEND ✓" }
         : { en: "SCHWIIZERDÜTSCH: NOT YET", zh: "瑞士德语: 未学习", de: "SCHWIIZERDÜTSCH: NOCH NICHT" }
     );
+    const cantonsCount =
+      window.ZCR && window.ZCR.game && window.ZCR.game.completedCantons
+        ? window.ZCR.game.completedCantons.size
+        : 0;
     drawCrispText(
       ctx,
-      `LV.${player.level}  •  ${swissTag}  •  CHF ${player.chf}  •  APAC: ${story.apacCleared.size}/2`,
+      `LV.${player.level}  •  🇨🇭 CANTONS: ${cantonsCount}/26 [C]  •  ${swissTag}  •  CHF ${player.chf}  •  APAC: ${story.apacCleared.size}/2`,
       W / 2,
       524,
-      { size: 15.5, align: "center", color: "#4ade80", family: FONT_MONO }
+      { size: 15, align: "center", color: "#4ade80", family: FONT_MONO }
     );
 
     drawRoundedBox(ctx, 370, 566, 540, 54, 12, "#16a34a", "#ffffff", 2.5);
