@@ -51,10 +51,11 @@
     ctx.restore();
   }
 
-  // 1. REAL 3-CAR ARTICULATED SWISS TRAM
-  function drawVBZTramVehicle(ctx, x, y, routeLabel = "11 PARADEPLATZ", liveryColor = "#005bbb") {
+  // 1. REAL 3-CAR ARTICULATED SWISS TRAM (with Animated Automatic Boarding Doors!)
+  function drawVBZTramVehicle(ctx, x, y, routeLabel = "11 PARADEPLATZ", liveryColor = "#005bbb", doorOpen = 0) {
     ctx.save();
     ctx.translate(x, y);
+    const dOpen = Math.max(0, Math.min(1, doorOpen || 0));
 
     ctx.strokeStyle = "#dc2626";
     ctx.lineWidth = 3.5;
@@ -115,8 +116,16 @@
     text(ctx, routeLabel.split(" ")[0], 37, 85, { size: 12, align: "center", color: liveryColor, outline: null });
 
     rbox(ctx, 56, 20, 52, 42, 3, "#0f172a", "#94a3b8", 1.5);
-    rbox(ctx, 118, 18, 42, 78, 3, "#0f172a", "#facc15", 2.5);
-    rect(ctx, 138, 20, 2, 74, "#facc15");
+    // Front Double Boarding Door (118..160) — Slides Open to Reveal Warm Lit Tram Cabin!
+    rbox(ctx, 118, 18, 42, 78, 3, dOpen > 0.02 ? "#fef08a" : "#0f172a", "#facc15", 2.5);
+    if (dOpen > 0.02) {
+      rect(ctx, 120, 84, 38, 11, "#475569");
+      const leafW = Math.max(3, Math.round(20 * (1 - dOpen * 0.84)));
+      rbox(ctx, 118 - dOpen * 8, 18, leafW, 78, 2, "#0f172a", "#facc15", 1.8);
+      rbox(ctx, 160 - leafW + dOpen * 8, 18, leafW, 78, 2, "#0f172a", "#facc15", 1.8);
+    } else {
+      rect(ctx, 138, 20, 2, 74, "#facc15");
+    }
 
     rbox(ctx, 189, 2, 148, 102, 2, "#f8fafc", "#0f172a", 3);
     rect(ctx, 191, 4, 144, 8, liveryColor);
@@ -124,6 +133,12 @@
     rbox(ctx, 198, 13, 130, 18, 3, "#0f172a");
     text(ctx, routeLabel, 263, 27, { size: 10.5, align: "center", color: "#facc15", outline: null, family: FONT_MONO });
     rbox(ctx, 198, 34, 60, 28, 3, "#0f172a", "#94a3b8", 1.5);
+    if (dOpen === 0 && window.ZCR && window.ZCR.game && window.ZCR.game.player) {
+      const pCol = window.ZCR.game.player.shirt || "#dc2626";
+      const sCol = window.ZCR.game.player.skin || "#fed7aa";
+      rbox(ctx, 218, 40, 14, 12, 4, sCol);
+      rbox(ctx, 215, 51, 20, 10, 3, pCol);
+    }
     rbox(ctx, 268, 34, 60, 28, 3, "#0f172a", "#94a3b8", 1.5);
     text(ctx, "SWISS TRAM", 263, 88, { size: 12, align: "center", color: "#ffffff", outline: null });
 
@@ -165,10 +180,11 @@
     ctx.restore();
   }
 
-  // 2. WHEELED CITY BUS
-  function drawVBZBusVehicle(ctx, x, y, busLabel = "CITY BUS", stripeCol = "#0284c7") {
+  // 2. WHEELED CITY BUS (with Animated Folding/Sliding Boarding Doors!)
+  function drawVBZBusVehicle(ctx, x, y, busLabel = "CITY BUS", stripeCol = "#0284c7", doorOpen = 0) {
     ctx.save();
     ctx.translate(x, y);
+    const dOpen = Math.max(0, Math.min(1, doorOpen || 0));
     rbox(ctx, 88, -14, 155, 16, 8, "#cbd5e1", "#334155", 2);
     rbox(ctx, 0, 0, 348, 106, 10, "#f8fafc", "#0f172a", 3);
     rect(ctx, 3, 56, 342, 32, stripeCol);
@@ -185,8 +201,23 @@
     text(ctx, busLabel, 140, 22, { size: 11.5, align: "center", color: "#fb923c", outline: null, family: FONT_MONO });
 
     rbox(ctx, 58, 32, 66, 36, 4, "#1e293b", "#cbd5e1", 2);
-    rbox(ctx, 132, 28, 44, 68, 4, "#0f172a", "#38bdf8", 2);
+    // Double Bus Boarding Door (132..176) — Opens with Warm Interior Light & Low-Floor Step!
+    rbox(ctx, 132, 28, 44, 68, 4, dOpen > 0.02 ? "#fef08a" : "#0f172a", "#38bdf8", 2);
+    if (dOpen > 0.02) {
+      rect(ctx, 134, 86, 40, 9, "#475569");
+      const bLeafW = Math.max(3, Math.round(21 * (1 - dOpen * 0.82)));
+      rbox(ctx, 132 - dOpen * 6, 28, bLeafW, 68, 2, "#0f172a", "#38bdf8", 1.6);
+      rbox(ctx, 176 - bLeafW + dOpen * 6, 28, bLeafW, 68, 2, "#0f172a", "#38bdf8", 1.6);
+    } else {
+      rect(ctx, 153, 30, 2, 64, "#38bdf8");
+    }
     rbox(ctx, 186, 32, 72, 36, 4, "#1e293b", "#cbd5e1", 2);
+    if (dOpen === 0 && window.ZCR && window.ZCR.game && window.ZCR.game.player) {
+      const pCol = window.ZCR.game.player.shirt || "#dc2626";
+      const sCol = window.ZCR.game.player.skin || "#fed7aa";
+      rbox(ctx, 208, 40, 14, 13, 4, sCol);
+      rbox(ctx, 205, 52, 20, 14, 3, pCol);
+    }
     rbox(ctx, 266, 32, 68, 36, 4, "#1e293b", "#cbd5e1", 2);
 
     for (const wx of [78, 268]) {
@@ -648,10 +679,11 @@
     ctx.restore();
   }
 
-  // 5. SBB TRAIN, SZU S10 UETLIBERGBAHN & TGV LYRIA HIGH-SPEED DUPLEX TRAIN!
-  function drawSBBTrainVehicle(ctx, x, y, isTGV = false, isSZU = false) {
+  // 5. SBB TRAIN, SZU S10 UETLIBERGBAHN & TGV LYRIA HIGH-SPEED DUPLEX TRAIN (with Sliding Passenger Doors)!
+  function drawSBBTrainVehicle(ctx, x, y, isTGV = false, isSZU = false, doorOpen = 0) {
     ctx.save();
     ctx.translate(x, y);
+    const dOpen = Math.max(0, Math.min(1, doorOpen || 0));
     ctx.strokeStyle = "#334155";
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -699,9 +731,33 @@
     ctx.fillStyle = "#0f172a";
     ctx.fill();
 
-    for (let wx = 224; wx < 520; wx += 58) {
+    // SBB / SZU / TGV Automatic Sliding Double Passenger Doors (220..268)!
+    const doorFill = isTGV ? "#cbd5e1" : isSZU ? "#ea580c" : "#dc2626";
+    rbox(ctx, 220, 14, 48, 112, 4, dOpen > 0.02 ? "#fef08a" : "#0f172a", "#f8fafc", 2);
+    if (dOpen > 0.02) {
+      rect(ctx, 222, 112, 44, 13, "#475569");
+      rect(ctx, 218, 124, 52, 5, "#fde047"); // Extendable yellow-edged boarding step!
+      const tLeafW = Math.max(4, Math.round(23 * (1 - dOpen * 0.84)));
+      rbox(ctx, 220 - dOpen * 10, 14, tLeafW, 112, 3, doorFill, "#0f172a", 1.8);
+      rbox(ctx, 268 - tLeafW + dOpen * 10, 14, tLeafW, 112, 3, doorFill, "#0f172a", 1.8);
+    } else {
+      rbox(ctx, 221, 15, 22, 110, 2, doorFill, "#0f172a", 1.4);
+      rbox(ctx, 245, 15, 22, 110, 2, doorFill, "#0f172a", 1.4);
+      rbox(ctx, 226, 26, 12, 36, 2, "#0f172a");
+      rbox(ctx, 250, 26, 12, 36, 2, "#0f172a");
+      rbox(ctx, 239, 70, 4, 4, 2, "#4ade80"); // Iconic green SBB door-open button!
+      rbox(ctx, 245, 70, 4, 4, 2, "#4ade80");
+    }
+
+    for (let wx = 282; wx < 520; wx += 58) {
       rbox(ctx, wx, 12, 44, 26, 4, "#0f172a", "#cbd5e1", 1.5);
       if (!isTGV) rbox(ctx, wx, 54, 44, 30, 4, "#0f172a", "#64748b", 1.5);
+      if (wx === 282 && dOpen === 0 && window.ZCR && window.ZCR.game && window.ZCR.game.player) {
+        const pCol = window.ZCR.game.player.shirt || "#dc2626";
+        const sCol = window.ZCR.game.player.skin || "#fed7aa";
+        rbox(ctx, wx + 15, 60, 13, 12, 4, sCol);
+        rbox(ctx, wx + 12, 71, 19, 11, 3, pCol);
+      }
     }
     ctx.restore();
   }
@@ -1169,21 +1225,45 @@
     const totalT = ride.totalTimer || 480;
     const progress = Math.max(0, Math.min(0.9999, 1 - ride.timer / totalT));
 
+    const isBoarding = ride.phase === "boarding";
+    const isAlighting = ride.phase === "alighting";
+    const phaseProg =
+      isBoarding || isAlighting
+        ? Math.max(0, Math.min(1, 1 - (ride.phaseTimer || 0) / Math.max(1, ride.phaseMaxTimer || 54)))
+        : 0;
+    const transitDoorOpen = isBoarding
+      ? phaseProg < 0.22
+        ? phaseProg / 0.22
+        : phaseProg < 0.78
+        ? 1
+        : Math.max(0, 1 - (phaseProg - 0.78) / 0.22)
+      : isAlighting
+      ? phaseProg < 0.22
+        ? phaseProg / 0.22
+        : phaseProg < 0.82
+        ? 1
+        : Math.max(0, 1 - (phaseProg - 0.82) / 0.18)
+      : 0;
+
     // Give EVERY station an equal, unhurried dwell window (~2.3s per stop)!
-    const slotFloat = progress * stops.length;
-    const activeStopIdx = Math.min(stops.length - 1, Math.floor(slotFloat));
-    const localT = slotFloat - activeStopIdx; // 0..1 within this station's window
+    const rawSlotFloat = progress * stops.length;
+    const activeStopIdx = isBoarding
+      ? 0
+      : isAlighting
+      ? stops.length - 1
+      : Math.min(stops.length - 1, Math.floor(rawSlotFloat));
+    const localT = isBoarding || isAlighting ? 0.5 : rawSlotFloat - activeStopIdx; // 0..1 within this station's window
     const currentStopName = stops[activeStopIdx];
     const nextStopName = activeStopIdx < stops.length - 1 ? stops[activeStopIdx + 1] : null;
 
     // Station platform sign glides in (0..0.18), PAUSES STILL in center (0.18..0.82 = ~1.5s!), then glides out (0.82..1.0)
     let signOffsetPx = 0;
-    let motionSpeed = 0.12; // Gentle coast/stop at platform during dwell
-    if (localT < 0.18 && activeStopIdx > 0) {
+    let motionSpeed = isBoarding || isAlighting ? 0 : 0.12; // Stopped at platform during boarding & alighting!
+    if (!isBoarding && !isAlighting && localT < 0.18 && activeStopIdx > 0) {
       const u = 1 - localT / 0.18; // 1 -> 0
       signOffsetPx = u * u * 860;
       motionSpeed = 0.25 + u * 0.75;
-    } else if (localT > 0.82 && activeStopIdx < stops.length - 1) {
+    } else if (!isBoarding && !isAlighting && localT > 0.82 && activeStopIdx < stops.length - 1) {
       const u = (localT - 0.82) / 0.18; // 0 -> 1
       signOffsetPx = -u * u * 860;
       motionSpeed = 0.25 + u * 0.75;
@@ -1353,18 +1433,99 @@
         outline: null
       });
 
-      const scrollStep = (animClock * 0.28 * (0.3 + motionSpeed)) % 320;
+      const scrollStep = isBoarding || isAlighting ? 0 : (animClock * 0.28 * (0.3 + motionSpeed)) % 320;
+      let doorWorldX = 609;
+      let doorStepZ = 448;
+      let platformWalkZ = 486;
       if (ride.mode === "sbb" || ride.mode === "tgv") {
         rect(ctx, 0, 458, W, 8, "#cbd5e1");
         for (let px = W - scrollStep; px > -100; px -= 320) rect(ctx, px, 175, 10, 286, "#334155");
-        drawSBBTrainVehicle(ctx, 365, 322, ride.mode === "tgv", Boolean(ride.isSZU));
+        drawSBBTrainVehicle(ctx, 365, 322, ride.mode === "tgv", Boolean(ride.isSZU), transitDoorOpen);
+        doorWorldX = 609;
+        doorStepZ = 448;
+        platformWalkZ = 488;
       } else if (ride.mode === "tram") {
         rect(ctx, 0, 246, W, 3, "#1e293b");
         rect(ctx, 0, 434, W, 5, "#cbd5e1");
         const tLabel = ride.lineBadge ? ride.lineBadge.replace("VBZ ", "") : `11 ${destZone.shortName}`;
-        drawVBZTramVehicle(ctx, 375, 326, tLabel, ride.badgeColor || cityGroup.tramColor);
+        drawVBZTramVehicle(ctx, 375, 326, tLabel, ride.badgeColor || cityGroup.tramColor, transitDoorOpen);
+        doorWorldX = 516;
+        doorStepZ = 424;
+        platformWalkZ = 478;
       } else {
-        drawVBZBusVehicle(ctx, 460, 330, ride.lineBadge || `${cityGroup.tramAgency} BUS`, ride.badgeColor || cityGroup.tramColor);
+        drawVBZBusVehicle(
+          ctx,
+          460,
+          330,
+          ride.lineBadge || `${cityGroup.tramAgency} BUS`,
+          ride.badgeColor || cityGroup.tramColor,
+          transitDoorOpen
+        );
+        doorWorldX = 614;
+        doorStepZ = 428;
+        platformWalkZ = 480;
+      }
+
+      // Render Character Walking Across Platform INTO Open Train/Tram/Bus Door (Boarding) or OUT Onto Platform (Alighting)!
+      if ((isBoarding || isAlighting) && window.ZCR && typeof window.ZCR.drawFighter === "function") {
+        const liveP = (window.ZCR.game && window.ZCR.game.player) || {
+          isPlayer: true,
+          heroStyle: "blademaster",
+          shirt: "#dc2626",
+          pants: "#1e293b",
+          skin: "#fed7aa",
+          hair: "#0f172a",
+          level: 1
+        };
+        const walkU = isBoarding
+          ? Math.max(0, Math.min(1, (phaseProg - 0.10) / 0.68))
+          : Math.max(0, Math.min(1, (phaseProg - 0.14) / 0.70));
+        const px = isBoarding
+          ? doorWorldX - 132 + walkU * 132
+          : doorWorldX + walkU * 136;
+        const pz = isBoarding
+          ? platformWalkZ - walkU * (platformWalkZ - doorStepZ)
+          : doorStepZ + walkU * (platformWalkZ - doorStepZ);
+        const pScale = isBoarding ? 1.04 - walkU * 0.24 : 0.80 + walkU * 0.24;
+        const pAlpha = isBoarding
+          ? walkU > 0.76
+            ? Math.max(0, 1 - (walkU - 0.76) / 0.24)
+            : 1
+          : walkU < 0.20
+          ? walkU / 0.20
+          : 1;
+        if (pAlpha > 0.02) {
+          const paxClone = Object.assign({}, liveP, {
+            isPlayer: true,
+            x: px,
+            z: pz,
+            y: 0,
+            supportY: 0,
+            facing: 1,
+            state: "walk",
+            _forcePortalWalk: true,
+            _inDoorwayThreshold: true,
+            _portalAlpha: pAlpha,
+            inWater: false,
+            isHydroflying: false,
+            isParagliding: false,
+            onSkis: false,
+            inRobot: false,
+            inFighterJet: false,
+            microRide: null,
+            isIllusion: false,
+            windWalkTimer: 0,
+            ultTimer: 0,
+            demonTimer: 0,
+            dizzyTimer: 0,
+            stunTimer: 0,
+            poisonTimer: 0,
+            slowTimer: 0,
+            rootTimer: 0,
+            scale: pScale
+          });
+          window.ZCR.drawFighter(ctx, paxClone, 0, time || 120, paxClone.level || 1);
+        }
       }
     }
 
@@ -1377,16 +1538,19 @@
       color: "#fde047"
     });
 
-    const mainStopBanner =
-      activeStopIdx === 0
-        ? t("rideDeparting", { idx: activeStopIdx + 1, total: stops.length, stop: currentStopName })
-        : activeStopIdx === stops.length - 1
-        ? t("rideArriving", { idx: activeStopIdx + 1, total: stops.length, stop: currentStopName })
-        : t("rideAtStation", { idx: activeStopIdx + 1, total: stops.length, stop: currentStopName });
+    const mainStopBanner = isBoarding
+      ? t("rideBoarding", { stop: stops[0] })
+      : isAlighting
+      ? t("rideAlighting", { stop: stops[stops.length - 1] })
+      : activeStopIdx === 0
+      ? t("rideDeparting", { idx: activeStopIdx + 1, total: stops.length, stop: currentStopName })
+      : activeStopIdx === stops.length - 1
+      ? t("rideArriving", { idx: activeStopIdx + 1, total: stops.length, stop: currentStopName })
+      : t("rideAtStation", { idx: activeStopIdx + 1, total: stops.length, stop: currentStopName });
     text(ctx, mainStopBanner, 640, 89, {
       size: 23,
       align: "center",
-      color: activeStopIdx === stops.length - 1 ? "#4ade80" : "#ffffff"
+      color: isAlighting || activeStopIdx === stops.length - 1 ? "#4ade80" : isBoarding ? "#fde047" : "#ffffff"
     });
 
     const subBanner = ride.paused

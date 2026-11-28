@@ -318,6 +318,17 @@
       this.playTone(180, 0.14, "triangle", 0.1, 52, 0.04);
     }
 
+    sfxSlideDoor(opening = true) {
+      if (opening) {
+        this.playTone(659.25, 0.08, "triangle", 0.08, 880);
+        this.playTone(880, 0.1, "triangle", 0.07, null, 0.07);
+        this.playNoise(0.14, 0.08, 1750);
+      } else {
+        this.playTone(783.99, 0.07, "triangle", 0.07, 587.33);
+        this.playNoise(0.1, 0.07, 1300);
+      }
+    }
+
     sfxCrateBreak() {
       this.playNoise(0.12, 0.18, 1350);
       this.playTone(210, 0.08, "square", 0.09, 85);

@@ -5,6 +5,24 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.1.1] — Mouse-Targeted Hero Skills, All 16 Heroes Overhaul & Door/Transit Walk Animations
+
+### Added
+- **Interactive Mouse-Click Hero Skill Targeting (`[1–4]` + Left-Click to Cast, Right-Click/`Esc` to Cancel)**:
+  - Pressing `[1–4]` (or clicking a HUD skill slot) on targeted hero abilities enters live 2.5D mouse-aiming mode with mode-specific street reticles (`blink` portal + arc preview, `aoe` blast radius, `unit` enemy lock-on crosshair, and `line` directional corridor), a glowing `🖱️ CLICK` HUD badge, and trilingual (`EN` / `中文` / `DE`) aiming prompts — deducting `0 MP` until confirmed (`Right-Click` or `Esc` cancels cleanly; pressing the same `[1–4]` key a second time quick-casts).
+  - **Exact Mouse-Clicked Teleport & Blink**: **Archmage `[4]` Mass Teleport Storm** (bringing all friendly summons, animal companions, and drones along) and **Warden `[2]` Blink** now teleport directly to your clicked `(X, Z)` destination, including onto elevated 2.5D street platforms.
+- **Building, Shop, Elevator, Station, Train, Bus & Tram Door-Open + Walk-In / Walk-Out Animations**:
+  - Entering or exiting any shop, building, elevator, or transit station plays a live door-open sequence with your character visibly walking inside (`[E]`) and walking back out onto the street on exit.
+  - Taking any **SBB / SZU / TGV train**, **VBZ tram**, or **bus** renders animated sliding carriage doors opening at departure and arrival platforms as your character boards and alights.
+
+### Fixed
+- **All 16 Mythic Heroes (64 Skills) Overhaul & Combat Mechanics**:
+  - Upgraded ground AoEs (*Blizzard, Flame Strike, Earthquake, Death & Decay, Voodoo Spirits, Starfall*) and tactical summons (*Water Elemental, Phoenix, Feral Wolves, Serpent Ward, Animate Dead, Carrion Beetles, Inferno, Treants, Spirit of Vengeance*) to deploy at the exact mouse-clicked `(X, Z)`.
+  - Upgraded unit-targeted spells (*Storm Bolt, Holy Light, Chain Lightning, Hex, Death Coil, target-centered Frost Nova, Sleep, Entangling Roots, Shadow Strike, Mana Burn, Banish, Siphon Mana*) and 2.5D directional skillshots (*Shockwave, Carrion Swarm, progressive Impale, 8-dagger radial Fan of Knives*).
+  - Fixed **Blood Mage `Siphon Mana`** and **Demon Hunter `Mana Burn`** against `0-MP` street enemies so both extract spirit energy, deal bonus damage, and restore MP; added **`+50%` spell damage amplification** on `Banish`; and decoupled **Demon Hunter `Immolation`** from **`Metamorphosis`** so both run simultaneously.
+
+---
+
 ## [1.1.0] — Swiss Folklore Forests, Free Air Base Fighter Jet, Heidi & Cross-Scene Allies
 
 ### Added

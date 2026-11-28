@@ -19,6 +19,7 @@
     t,
     locText,
     getHeroById,
+    getSkillTargetSpec,
     syncDOMLanguage,
     drawHeroSelectScreen,
     computeSkillMpCost,
@@ -80,6 +81,7 @@
     drawResurrectionOverlayBanner,
     drawPlayerStatusTimerBadge,
     drawParkedMicromobility,
+    drawSkillTargetReticle,
     drawZoneWorld,
     drawCaptiveRoli,
     drawShopInterior,
@@ -209,11 +211,30 @@
     }
   });
 
+  // Live Mouse Tracking & Right-Click Cancel for Hero Skill Targeting!
+  canvas.addEventListener("mousemove", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect || !rect.width || !rect.height) return;
+    game.mouse.screenX = ((e.clientX - rect.left) / rect.width) * VIEW_W;
+    game.mouse.screenY = ((e.clientY - rect.top) / rect.height) * VIEW_H;
+    game.mouse.active = true;
+  });
+
+  canvas.addEventListener("contextmenu", (e) => {
+    if (game.mode === "street" && game.skillTarget) {
+      e.preventDefault();
+      cancelSkillTargeting(true);
+    }
+  });
+
   // Mouse Click Support across Screens!
   canvas.addEventListener("click", (e) => {
     const rect = canvas.getBoundingClientRect();
     const mx = ((e.clientX - rect.left) / rect.width) * VIEW_W;
     const my = ((e.clientY - rect.top) / rect.height) * VIEW_H;
+    game.mouse.screenX = mx;
+    game.mouse.screenY = my;
+    game.mouse.active = true;
 
     // Language Switcher Pills on Title & Hero Select Screens (top-right x: 936..1240, y: 18..68)
     if ((game.mode === "title" || game.mode === "hero_select") && my >= 18 && my <= 68 && mx >= 936 && mx <= 1248) {
@@ -307,10 +328,14 @@
         for (let i = 0; i < activeSkills.length; i++) {
           const sx = 520 + i * 114;
           if (mx >= sx && mx <= sx + 108) {
-            castHeroSkill(i);
+            triggerSkillSlot(i);
             return;
           }
         }
+      }
+      if (game.skillTarget && my > 64) {
+        confirmSkillTargetClick(mx, my);
+        return;
       }
     }
 
@@ -421,6 +446,8 @@
     shakeMag: 0,
     transitionAlpha: 0,
     tram: { x: -560, dir: 1, speed: 4.8, waitTimer: 80, bellPlayed: false },
+    mouse: { screenX: 640, screenY: 540, active: false },
+    skillTarget: null,
     shopState: { shopId: null, cursor: 0, message: "", talkTimer: 0, eatingAnim: 0 },
     transitState: { cityTab: 0, zoneRow: 0, selectedMode: "sbb", stationMode: null, message: "" },
     transitRide: { mode: "sbb", targetZoneId: 0, fareToBill: 0, usedEasyRide: false, receiptText: "", timer: 0 },
@@ -480,6 +507,8 @@
     p.frostArmorTimer = 0;
     p.searingTimer = 0;
     p.roarTimer = 0;
+    p.immolationTimer = 0;
+    game.skillTarget = null;
     if (!p.skillCds) p.skillCds = {};
     for (const sk of hero.skills) {
       const k = sk.kind || sk.id;
@@ -539,6 +568,7 @@
       frostArmorTimer: 0,
       searingTimer: 0,
       roarTimer: 0,
+      immolationTimer: 0,
       demonTimer: 0,
       demonMaxTimer: 900,
       ultTimer: 0,
@@ -1701,6 +1731,142 @@
     return best;
   }
 
+  // --- DOOR OPEN + CHARACTER WALK-IN / WALK-OUT PORTAL ANIMATIONS (SHOPS, BUILDINGS, ELEVATORS & STATIONS!) ---
+  function startPortalEnter(targetType, doorX, label, onComplete) {
+    const p = game.player;
+    if (!p) {
+      if (onComplete) onComplete();
+      return;
+    }
+    if (audio.sfxSlideDoor) audio.sfxSlideDoor(true);
+    else audio.sfxDoor();
+    p.vx = 0;
+    p.vz = 0;
+    p.vy = 0;
+    game.mode = "portal_anim";
+    game.portalAnim = {
+      phase: "enter",
+      targetType,
+      doorX,
+      label: label || "",
+      startX: p.x,
+      startZ: p.z,
+      endZ: 468,
+      timer: 0,
+      totalTicks: 40,
+      onComplete: onComplete || null
+    };
+  }
+
+  function startPortalExit(targetType, doorX, endZ = 550, onComplete = null) {
+    const p = game.player;
+    if (!p) {
+      game.mode = "street";
+      if (onComplete) onComplete();
+      return;
+    }
+    if (audio.sfxSlideDoor) audio.sfxSlideDoor(true);
+    else audio.sfxDoor();
+    p.x = doorX;
+    p.z = 468;
+    p.vx = 0;
+    p.vz = 0;
+    p.vy = 0;
+    p.facing = 1;
+    p.state = "walk";
+    p.scale = 0.78;
+    p._portalAlpha = 0.15;
+    p._forcePortalWalk = true;
+    p._inDoorwayThreshold = true;
+    const zone = ZONES[game.zoneIndex];
+    if (zone) {
+      game.camX = Math.max(0, Math.min(zone.width - VIEW_W, doorX - VIEW_W * 0.45));
+    }
+    game.mode = "portal_anim";
+    game.portalAnim = {
+      phase: "exit",
+      targetType,
+      doorX,
+      label: "",
+      startX: doorX,
+      startZ: 468,
+      endZ,
+      timer: 0,
+      totalTicks: 38,
+      onComplete: onComplete || null
+    };
+  }
+
+  function completePortalAnim() {
+    const pa = game.portalAnim;
+    const p = game.player;
+    game.portalAnim = null;
+    if (p) {
+      p.scale = 1;
+      p._portalAlpha = 1;
+      p._forcePortalWalk = false;
+      p._inDoorwayThreshold = false;
+      p.state = "idle";
+      if (pa && pa.phase === "exit") {
+        p.x = pa.doorX;
+        p.z = pa.endZ;
+      }
+    }
+    if (pa && pa.phase === "exit") {
+      game.mode = "street";
+    }
+    if (pa && typeof pa.onComplete === "function") {
+      pa.onComplete();
+    }
+  }
+
+  function updatePortalAnim() {
+    const pa = game.portalAnim;
+    const p = game.player;
+    if (!pa || !p) {
+      game.mode = "street";
+      return;
+    }
+    pa.timer++;
+    if (pa.timer % 10 === 4 && audio.sfxLadderStep) {
+      audio.sfxLadderStep();
+    }
+    if (pa.timer === Math.round(pa.totalTicks * 0.80) && audio.sfxSlideDoor) {
+      audio.sfxSlideDoor(false);
+    }
+
+    const u = Math.max(0, Math.min(1, pa.timer / pa.totalTicks));
+    p._forcePortalWalk = true;
+    p._inDoorwayThreshold = true;
+    p.state = "walk";
+
+    if (pa.phase === "enter") {
+      const walkU = Math.max(0, Math.min(1, (u - 0.12) / 0.68));
+      const dx = pa.doorX - pa.startX;
+      if (Math.abs(dx) > 3) p.facing = dx >= 0 ? 1 : -1;
+      p.x = pa.startX + dx * walkU;
+      p.z = pa.startZ + (pa.endZ - pa.startZ) * walkU;
+      p.scale = 1 - walkU * 0.24;
+      p._portalAlpha = walkU > 0.74 ? Math.max(0, 1 - (walkU - 0.74) / 0.26) : 1;
+    } else {
+      const walkU = Math.max(0, Math.min(1, (u - 0.14) / 0.72));
+      p.x = pa.doorX;
+      p.z = pa.startZ + (pa.endZ - pa.startZ) * walkU;
+      p.scale = 0.76 + walkU * 0.24;
+      p._portalAlpha = walkU < 0.22 ? walkU / 0.22 : 1;
+      if (walkU > 0.75) {
+        p._inDoorwayThreshold = false;
+      }
+    }
+
+    if (
+      pa.timer >= pa.totalTicks ||
+      (pa.timer >= 6 && (justPressed["Space"] || justPressed["Enter"] || justPressed["KeyJ"]))
+    ) {
+      completePortalAnim();
+    }
+  }
+
   // --- PRIME TOWER ELEVATOR RIDE ---
   function startElevatorRide(elev) {
     const enemiesLeft = game.enemies.filter((e) => e.state !== "ko").length;
@@ -1729,8 +1895,16 @@
     audio.sfxElevatorDing();
     const spawnX = er.toFloor > er.fromFloor ? 300 : 1480;
     loadZone(er.targetZoneId, spawnX);
-    game.mode = "street";
-    addBubble(`ARRIVED ON FLOOR ${er.toFloor}!`, game.player, 65);
+    const destZone = ZONES[er.targetZoneId];
+    const destElev = (destZone.elevators || []).find((el) => Math.abs(el.x - spawnX) <= 220) || (destZone.elevators || [])[0];
+    if (destElev) {
+      startPortalExit("elevator", destElev.x, 552, () => {
+        addBubble(`ARRIVED ON FLOOR ${er.toFloor}!`, game.player, 65);
+      });
+    } else {
+      game.mode = "street";
+      addBubble(`ARRIVED ON FLOOR ${er.toFloor}!`, game.player, 65);
+    }
   }
 
   function updateElevatorRide() {
@@ -1826,8 +2000,27 @@
   }
 
   function closeTransitBoard() {
-    game.mode = "street";
-    audio.sfxCursor();
+    const p = game.player;
+    const zone = ZONES[game.zoneIndex];
+    const ts = game.transitState;
+    if (ts && (ts.stationMode === "publibike" || ts.stationMode === "escooter")) {
+      game.mode = "street";
+      audio.sfxCursor();
+      return;
+    }
+    let exitStop = null;
+    if (zone && zone.transitStops && zone.transitStops.length > 0 && p) {
+      exitStop = zone.transitStops.reduce((best, st) =>
+        !best || Math.abs(st.x - p.x) < Math.abs(best.x - p.x) ? st : best
+      , null);
+      if (exitStop && Math.abs(exitStop.x - p.x) > 160) exitStop = null;
+    }
+    if (exitStop) {
+      startPortalExit("station", exitStop.x, zone.hasSwimmableLake ? 545 : 554);
+    } else {
+      game.mode = "street";
+      audio.sfxCursor();
+    }
   }
 
   function rollSwisslosTicket(ticketType) {
@@ -2020,6 +2213,7 @@
     // ~2.3 seconds (138 ticks @ 60fps) per station so every intermediate stop is easy to read!
     const rideDuration = Math.max(380, lineDetails.stops.length * 138);
 
+    const hasBoardingAnim = ["sbb", "tgv", "tram", "bus"].includes(actualMode);
     game.mode = "transit_ride";
     game.transitRide = {
       mode: actualMode,
@@ -2035,10 +2229,16 @@
       fareToBill: useEasy ? fare : 0,
       usedEasyRide: useEasy,
       receiptText: receipt,
+      phase: hasBoardingAnim ? "boarding" : "cruising",
+      phaseTimer: hasBoardingAnim ? 52 : 0,
+      phaseMaxTimer: 52,
       timer: rideDuration,
       totalTimer: rideDuration
     };
     if (useEasy) audio.sfxEasyRide();
+    if (hasBoardingAnim && audio.sfxSlideDoor) {
+      audio.sfxSlideDoor(true);
+    }
     if (actualMode === "publibike" || actualMode === "escooter") {
       // Arriving via short-distance PubliBike / E-Scooter also lets you keep riding on the street (or press [G] to leave)!
       const mMax = actualMode === "publibike" ? PUBLIBIKE_MAX_HP : ESCOOTER_MAX_HP;
@@ -2146,16 +2346,50 @@
     p.hp = Math.min(p.maxHp, p.hp + 12);
     p.mp = Math.min(p.maxMp, (p.mp || 0) + 18);
     loadZone(destZone.id, spawnX, true);
-    game.mode = "street";
     const voiceProf = audio.getCityVoiceProfile(destZone.city, destZone);
-    addBubble(voiceProf.arrivalBubble, p, 85);
+    if (stopMatch && !["publibike", "escooter"].includes(ride.mode)) {
+      startPortalExit("station", stopMatch.x, destZone.hasSwimmableLake ? 545 : 556, () => {
+        addBubble(voiceProf.arrivalBubble, p, 85);
+      });
+    } else {
+      game.mode = "street";
+      addBubble(voiceProf.arrivalBubble, p, 85);
+    }
   }
 
   function updateTransitRide() {
     const r = game.transitRide;
+    const skipPressed =
+      justPressed["Space"] || justPressed["Enter"] || justPressed["KeyJ"] || justPressed["KeyE"];
+
     if (justPressed["KeyP"]) {
       r.paused = !r.paused;
       audio.sfxCursor();
+    }
+
+    if (r.phase === "boarding") {
+      if (!r.paused) {
+        r.phaseTimer--;
+        if (r.phaseTimer % 11 === 5 && audio.sfxLadderStep) audio.sfxLadderStep();
+        if (r.phaseTimer === 11 && audio.sfxSlideDoor) audio.sfxSlideDoor(false);
+      }
+      if (r.phaseTimer <= 0 || skipPressed) {
+        r.phase = "cruising";
+        r.phaseTimer = 0;
+      }
+      return;
+    }
+
+    if (r.phase === "alighting") {
+      if (!r.paused) {
+        r.phaseTimer--;
+        if (r.phaseTimer % 11 === 5 && audio.sfxLadderStep) audio.sfxLadderStep();
+        if (r.phaseTimer === 10 && audio.sfxSlideDoor) audio.sfxSlideDoor(false);
+      }
+      if (r.phaseTimer <= 0 || skipPressed) {
+        finishTransitRide();
+      }
+      return;
     }
 
     if (!r.paused) {
@@ -2172,14 +2406,16 @@
       }
     }
 
-    if (
-      r.timer <= 0 ||
-      justPressed["Space"] ||
-      justPressed["Enter"] ||
-      justPressed["KeyJ"] ||
-      justPressed["KeyE"]
-    ) {
-      finishTransitRide();
+    if (r.timer <= 0 || skipPressed) {
+      if (["sbb", "tgv", "tram", "bus"].includes(r.mode)) {
+        r.phase = "alighting";
+        r.phaseTimer = 52;
+        r.phaseMaxTimer = 52;
+        r.timer = 0;
+        if (audio.sfxSlideDoor) audio.sfxSlideDoor(true);
+      } else {
+        finishTransitRide();
+      }
     }
   }
 
@@ -2241,25 +2477,35 @@
 
   function leaveShopToStreet() {
     const p = game.player;
-    audio.sfxDoor();
-    if (ZONES[game.zoneIndex].isSkiZone && p.skiGear && !p.inRobot && !p.isParagliding && !p.isHydroflying) {
+    const zone = ZONES[game.zoneIndex];
+    const shopId = game.shopState && game.shopState.shopId;
+    const doorMatch = zone && zone.doors ? zone.doors.find((d) => d.shopId === shopId) : null;
+    if (zone && zone.isSkiZone && p.skiGear && !p.inRobot && !p.isParagliding && !p.isHydroflying) {
       p.onSkis = true;
     }
-    game.mode = "street";
-    audio.playMusic(ZONES[game.zoneIndex].music);
-    if (p._pendingGearHint) {
-      const hintMap = {
-        paraglide: t("gearBuyHintPara"),
-        hydrofly: t("gearBuyHintHydro"),
-        swim: t("gearBuyHintSwim"),
-        robot: t("gearBuyHintRobot")
-      };
-      const msg = hintMap[p._pendingGearHint];
-      p._pendingGearHint = null;
-      if (msg) {
-        addBubble(msg, p, 155);
-        addFloatText(msg, Math.max(260, Math.min(VIEW_W - 260, p.x - game.camX)), p.z - Math.max(0, p.y) - 134, "#fde047");
+    audio.playMusic(zone ? zone.music : "street");
+    const showHintAfterExit = () => {
+      if (p._pendingGearHint) {
+        const hintMap = {
+          paraglide: t("gearBuyHintPara"),
+          hydrofly: t("gearBuyHintHydro"),
+          swim: t("gearBuyHintSwim"),
+          robot: t("gearBuyHintRobot")
+        };
+        const msg = hintMap[p._pendingGearHint];
+        p._pendingGearHint = null;
+        if (msg) {
+          addBubble(msg, p, 155);
+          addFloatText(msg, Math.max(260, Math.min(VIEW_W - 260, p.x - game.camX)), p.z - Math.max(0, p.y) - 134, "#fde047");
+        }
       }
+    };
+    if (doorMatch) {
+      startPortalExit("shop", doorMatch.x, zone.hasSwimmableLake ? 545 : 552, showHintAfterExit);
+    } else {
+      audio.sfxDoor();
+      game.mode = "street";
+      showHintAfterExit();
     }
   }
 
@@ -2646,18 +2892,31 @@
     addFloatText(summary, p.x - game.camX, p.z - p.y - 125, "#4ade80");
   }
 
-  function spawnHeroSummon(kind, count = 1, duration = 560) {
+  function spawnHeroSummon(kind, count = 1, duration = 560, customPos = null) {
     const p = game.player;
+    const zoneW = ZONES[game.zoneIndex].width;
+    const baseX = customPos && typeof customPos.x === "number" ? customPos.x : p.x;
+    const baseZ = customPos && typeof customPos.z === "number" ? customPos.z : p.z;
     for (let i = 0; i < count; i++) {
-      const offsetSide = count === 2 ? (i === 0 ? -44 : 44) : (48 + i * 36) * p.facing;
+      const offsetSide = customPos
+        ? count === 1
+          ? 0
+          : i === 0
+          ? -32
+          : 32
+        : count === 2
+        ? i === 0
+          ? -44
+          : 44
+        : (48 + i * 36) * p.facing;
       game.summons.push({
         id: uidCounter++,
         kind,
-        x: Math.max(60, Math.min(ZONES[game.zoneIndex].width - 60, p.x + offsetSide)),
-        z: Math.max(Z_MIN + 14, Math.min(Z_MAX - 14, p.z + (i % 2 === 0 ? -18 : 18))),
+        x: Math.max(60, Math.min(zoneW - 60, baseX + offsetSide)),
+        z: Math.max(Z_MIN + 14, Math.min(Z_MAX - 14, baseZ + (count > 1 ? (i % 2 === 0 ? -14 : 14) : 0))),
         y: kind === "phoenix" || kind === "owl_companion" ? 96 : 0,
         facing: p.facing,
-        atkCd: 10 + i * 8,
+        atkCd: 8 + i * 6,
         atkAnim: 0,
         timer: duration
       });
@@ -2674,8 +2933,190 @@
     return false;
   }
 
-  // --- ALL 16 MYTHIC HEROES × 4 ABILITIES = 64 SPELLS & LV.6 ULTIMATES! ---
-  function castHeroSkill(slotIdx) {
+  // --- MOUSE TARGET RESOLUTION & LIVE RETICLE CONTROLLER FOR ALL 16 MYTHIC HEROES! ---
+  function resolveMouseWorldTarget(screenX, screenY, forSkillTarget = null) {
+    const p = game.player;
+    const zone = ZONES[game.zoneIndex];
+    const st = forSkillTarget || game.skillTarget;
+    if (!p || !zone) {
+      return { worldX: 500, worldZ: 550, landingY: 0, onPlatform: false, lockedEnemy: null, selfTarget: false };
+    }
+
+    const rawWorldX = (typeof screenX === "number" ? screenX : 640) + game.camX;
+    const rawScreenY = typeof screenY === "number" ? screenY : 540;
+    const isBlink = st && st.mode === "blink";
+
+    const maxAllowedX =
+      isBlink && zone.isParaglideZone && !p.isParagliding
+        ? (zone.cliffLaunchX || 740) - 12
+        : zone.width - 52;
+    const worldX = Math.max(52, Math.min(maxAllowedX, rawWorldX));
+
+    // Check if mouse is pointing at an elevated 2.5D street platform / balcony!
+    let landingY = 0;
+    let onPlatform = false;
+    let worldZ = Math.max(Z_MIN + 8, Math.min(Z_MAX - 8, rawScreenY));
+
+    if (isBlink && Array.isArray(game.platforms)) {
+      for (const plat of game.platforms) {
+        const halfW = plat.w / 2 - 8;
+        const topScreenY = plat.z - plat.height;
+        if (Math.abs(worldX - plat.x) <= halfW && Math.abs(rawScreenY - topScreenY) <= 34) {
+          landingY = plat.height;
+          worldZ = plat.z;
+          onPlatform = true;
+          break;
+        }
+      }
+    }
+
+    if (
+      isBlink &&
+      !onPlatform &&
+      zone.hasSwimmableLake &&
+      !p.isParagliding &&
+      !p.waterGearMode
+    ) {
+      worldZ = Math.min(worldZ, (zone.waterZStart || 590) - 10);
+    }
+
+    // Unit-target lock-on: snap onto closest living enemy near mouse cursor (or self if allowSelf & near hero!)
+    let lockedEnemy = null;
+    let selfTarget = false;
+    if (st && st.mode === "unit") {
+      const pScreenX = p.x - game.camX;
+      const pScreenY = p.z - (p.y || 0) - 36;
+      const distToSelf = Math.hypot(rawWorldX - game.camX - pScreenX, rawScreenY - pScreenY);
+
+      let bestDist = 260;
+      for (const e of game.enemies) {
+        if (e.state === "ko" || e.hp <= 0) continue;
+        const ex = e.x;
+        const ey = e.z - (e.y || 0) - 34;
+        const d = Math.hypot(rawWorldX - ex, rawScreenY - ey);
+        if (d < bestDist) {
+          bestDist = d;
+          lockedEnemy = e;
+        }
+      }
+      if (st.allowSelf && distToSelf <= 52 && (!lockedEnemy || distToSelf < bestDist)) {
+        lockedEnemy = null;
+        selfTarget = true;
+      }
+      if (lockedEnemy) {
+        return {
+          worldX: lockedEnemy.x,
+          worldZ: lockedEnemy.z,
+          landingY: lockedEnemy.y || 0,
+          onPlatform: false,
+          lockedEnemy,
+          selfTarget: false
+        };
+      }
+      if (selfTarget) {
+        return {
+          worldX: p.x,
+          worldZ: p.z,
+          landingY: p.y || 0,
+          onPlatform: false,
+          lockedEnemy: null,
+          selfTarget: true
+        };
+      }
+    }
+
+    return { worldX, worldZ, landingY, onPlatform, lockedEnemy: null, selfTarget: false };
+  }
+
+  function cancelSkillTargeting(showToast = false) {
+    if (!game.skillTarget) return;
+    game.skillTarget = null;
+    audio.sfxCursor();
+    if (showToast && game.player) {
+      addFloatText(t("aimCanceledToast"), game.player.x - game.camX, game.player.z - (game.player.y || 0) - 96, "#94a3b8");
+    }
+  }
+
+  function confirmSkillTargetClick(screenX, screenY) {
+    if (!game.skillTarget || game.mode !== "street") return false;
+    const st = game.skillTarget;
+    const resolved = resolveMouseWorldTarget(screenX, screenY, st);
+    game.skillTarget = null;
+    castHeroSkill(st.slotIdx, resolved);
+    return true;
+  }
+
+  function triggerSkillSlot(slotIdx) {
+    const p = game.player;
+    if (!p || game.mode !== "street" || (p.resurrectTimer || 0) > 0) return;
+    const hSkills = p.heroSkills || HERO_SKILLS;
+    const sk = hSkills[slotIdx];
+    if (!sk) return;
+
+    const skKey = sk.kind || sk.id;
+    const skName = locText(sk.name);
+
+    if (p.level < sk.unlockLv) {
+      audio.sfxError();
+      addFloatText(`🔒 ${t("hudUnlockAt", { lv: sk.unlockLv })} (${skName})`, p.x - game.camX, p.z - p.y - 115, "#fca5a5");
+      return;
+    }
+    if (sk.isPassive) {
+      audio.sfxCursor();
+      addFloatText(t("hudPassiveToast", { skill: skName }), p.x - game.camX, p.z - p.y - 115, "#4ade80");
+      return;
+    }
+    if ((p.skillCds[skKey] || 0) > 0) {
+      audio.sfxError();
+      const remCd = p.skillCds[skKey] || 0;
+      const totalSec = Math.ceil(remCd / 60);
+      const secs =
+        remCd >= 3600
+          ? `${Math.floor(totalSec / 60)}:${String(totalSec % 60).padStart(2, "0")}`
+          : (remCd / 60).toFixed(1);
+      addFloatText(`${skName} — ${t("hudSkillCd", { sec: secs })}`, p.x - game.camX, p.z - p.y - 115, "#fca5a5");
+      return;
+    }
+    const reqMp = computeSkillMpCost ? computeSkillMpCost(sk, p.level) : sk.mpCost;
+    if (p.mp < reqMp) {
+      audio.sfxError();
+      addFloatText(t("hudNeedMp", { mp: reqMp }), p.x - game.camX, p.z - p.y - 115, "#7dd3fc");
+      return;
+    }
+
+    const spec = getSkillTargetSpec ? getSkillTargetSpec(skKey) : { mode: "none", radius: 0 };
+    if (!spec || spec.mode === "none") {
+      game.skillTarget = null;
+      castHeroSkill(slotIdx, null);
+      return;
+    }
+
+    // Pressing the SAME key a second time while already aiming quick-casts at mouse cursor (or smart-auto-target)!
+    if (game.skillTarget && game.skillTarget.slotIdx === slotIdx) {
+      const quickTarget = game.mouse.active
+        ? resolveMouseWorldTarget(game.mouse.screenX, game.mouse.screenY, game.skillTarget)
+        : null;
+      game.skillTarget = null;
+      castHeroSkill(slotIdx, quickTarget);
+      return;
+    }
+
+    // Enter Live Mouse-Click Targeting Mode!
+    game.skillTarget = {
+      slotIdx,
+      skKey,
+      mode: spec.mode,
+      radius: spec.radius || 110,
+      allowSelf: Boolean(spec.allowSelf),
+      color: sk.color || "#38bdf8",
+      icon: spec.icon || "🎯",
+      name: skName
+    };
+    audio.sfxCursor();
+  }
+
+  // --- ALL 16 MYTHIC HEROES × 4 ABILITIES = 64 SPELLS & LV.6 ULTIMATES (WITH FULL MOUSE-CLICK TARGETING)! ---
+  function castHeroSkill(slotIdx, targetOpts = null) {
     const p = game.player;
     const hSkills = p.heroSkills || HERO_SKILLS;
     const sk = hSkills[slotIdx];
@@ -2720,10 +3161,70 @@
 
     p.mp -= reqMp;
     p.skillCds[skKey] = cdDuration;
+    game.skillTarget = null;
+
     const zone = ZONES[game.zoneIndex];
     const sx = p.x - game.camX;
     const sy = p.z - p.y - 54;
     const spellPower = 26 + p.level * 7 + Math.round((p.stats.punch + p.stats.kick) * 0.45);
+
+    // Smart fallback target when quick-cast or invoked directly without mouse coordinates
+    const findClosestEnemyNear = (wx, wz, maxRange = 640) => {
+      let best = null;
+      let bestD = maxRange;
+      for (const e of game.enemies) {
+        if (e.state === "ko" || e.hp <= 0) continue;
+        const d = Math.hypot(e.x - wx, (e.z - wz) * 1.25);
+        if (d < bestD) {
+          bestD = d;
+          best = e;
+        }
+      }
+      return best;
+    };
+
+    const maxBlinkX = zone.isParaglideZone && !p.isParagliding ? (zone.cliffLaunchX || 740) - 12 : zone.width - 52;
+    const defaultTargetEnemy = findClosestEnemyNear(p.x + p.facing * 120, p.z, 540);
+    const tX =
+      targetOpts && typeof targetOpts.worldX === "number"
+        ? Math.max(52, Math.min(maxBlinkX, targetOpts.worldX))
+        : defaultTargetEnemy
+        ? Math.max(52, Math.min(maxBlinkX, defaultTargetEnemy.x))
+        : Math.max(52, Math.min(maxBlinkX, p.x + p.facing * 210));
+    const tZ =
+      targetOpts && typeof targetOpts.worldZ === "number"
+        ? Math.max(Z_MIN + 8, Math.min(Z_MAX - 8, targetOpts.worldZ))
+        : defaultTargetEnemy
+        ? defaultTargetEnemy.z
+        : p.z;
+    const tLandingY = targetOpts && typeof targetOpts.landingY === "number" ? targetOpts.landingY : 0;
+    const tSelf = Boolean(targetOpts && targetOpts.selfTarget);
+    const tEnemy =
+      tSelf
+        ? null
+        : (targetOpts && targetOpts.lockedEnemy && targetOpts.lockedEnemy.state !== "ko"
+            ? targetOpts.lockedEnemy
+            : findClosestEnemyNear(tX, tZ, 260) || defaultTargetEnemy);
+
+    if (!tSelf && Math.abs(tX - p.x) > 8) {
+      p.facing = tX >= p.x ? 1 : -1;
+    }
+
+    const hitEnemiesInRadius = (cx, cz, rad, dmg, knockDir, extraFn) => {
+      let count = 0;
+      for (const e of game.enemies) {
+        if (e.state === "ko") continue;
+        if (Math.hypot(e.x - cx, (e.z - cz) * 1.3) <= rad) {
+          count++;
+          if (extraFn) extraFn(e);
+          if (dmg > 0) {
+            const kSign = knockDir !== null ? knockDir : Math.sign(e.x - cx || p.facing) * 9;
+            damageEnemy(e, computePlayerScaledDamage(dmg, e), kSign, dmg >= 28);
+          }
+        }
+      }
+      return count;
+    };
 
     const hitEnemiesInBox = (minDx, maxDx, maxDz, dmg, knock, extraFn) => {
       let count = 0;
@@ -2740,18 +3241,59 @@
       return count;
     };
 
-    const clampDashX = (deltaX) => {
-      const maxX = zone.isParaglideZone && !p.isParagliding ? (zone.cliffLaunchX || 740) - 10 : zone.width - 52;
-      p.x = Math.max(52, Math.min(maxX, p.x + deltaX));
+    const computeAimVector = (speed) => {
+      const dx = tX - p.x;
+      const dz = tZ - p.z;
+      const len = Math.hypot(dx, dz);
+      if (len < 6) return { vx: p.facing * speed, vz: 0, dirX: p.facing, dirZ: 0 };
+      return {
+        vx: (dx / len) * speed,
+        vz: (dz / len) * speed * 0.72,
+        dirX: dx / len,
+        dirZ: dz / len
+      };
+    };
+
+    const executeTeleportTo = (destX, destZ, destSupportY, portalColor) => {
+      addHitSparks(p.x - game.camX, p.z - (p.y || 0) - 42, portalColor, 18);
+      game.groundWaves.push({ x: p.x, z: p.z, radius: 14, maxRadius: 95, life: 14, maxLife: 14, isPlayerWave: true });
+      p.x = destX;
+      p.z = destZ;
+      if (zone.hasSwimmableLake && !p.isParagliding) {
+        const wl = zone.waterZStart || 590;
+        if (!p.waterGearMode && p.z > wl - 8) p.z = wl - 10;
+        p.inWater = Boolean(p.waterGearMode && p.z >= wl + 4);
+      }
+      if (!p.inFighterJet && !p.isParagliding && !p.isHydroflying) {
+        p.supportY = destSupportY || 0;
+        p.y = p.supportY;
+        p.vy = 0;
+      }
+      p.rootTimer = 0;
+      p.slowTimer = 0;
+      p.stunTimer = 0;
+      p.invulnTimer = Math.max(p.invulnTimer, 32);
+      addHitSparks(p.x - game.camX, p.z - (p.y || 0) - 42, "#fde047", 20);
+      game.groundWaves.push({ x: p.x, z: p.z, radius: 16, maxRadius: 135, life: 16, maxLife: 16, isPlayerWave: true });
     };
 
     // ==================== 1. RADIANT ARCHONS ====================
     if (skKey === "holy_light") {
       audio.sfxBuyEat();
-      p.hp = Math.min(p.maxHp, p.hp + 45 + p.level * 4);
-      addHitSparks(sx, sy, "#fde047", 14);
-      hitEnemiesInBox(-60, 220, 80, spellPower * 0.85, p.facing * 9);
-      addFloatText(`✨ ${skName} (+HP)!`, sx, sy - 58, "#fde047");
+      if (tSelf || !tEnemy) {
+        p.hp = Math.min(p.maxHp, p.hp + 62 + p.level * 5);
+        addHitSparks(sx, sy, "#fde047", 18);
+        game.spellZones.push({ id: uidCounter++, kind: "holy_pillar", x: p.x, z: p.z, radius: 70, damage: 0, timer: 24, tickCd: 999 });
+        hitEnemiesInRadius(p.x, p.z, 155, spellPower * 0.85, null);
+        addFloatText(`✨ ${skName} (+HP)!`, sx, sy - 58, "#fde047");
+      } else {
+        p.hp = Math.min(p.maxHp, p.hp + 38 + p.level * 3);
+        game.spellZones.push({ id: uidCounter++, kind: "holy_pillar", x: tEnemy.x, z: tEnemy.z, radius: 75, damage: 0, timer: 26, tickCd: 999 });
+        addHitSparks(tEnemy.x - game.camX, tEnemy.z - (tEnemy.y || 0) - 42, "#fde047", 18);
+        damageEnemy(tEnemy, computePlayerScaledDamage(spellPower * 1.25, tEnemy), p.facing * 10, true);
+        hitEnemiesInRadius(tEnemy.x, tEnemy.z, 95, spellPower * 0.55, null);
+        addFloatText(`✨ ${skName}!`, tEnemy.x - game.camX, tEnemy.z - 86, "#fde047");
+      }
     } else if (skKey === "divine_shield") {
       audio.sfxLevelUp();
       p.invulnShieldTimer = 270;
@@ -2763,10 +3305,10 @@
       p.state = "punch";
       p.stateTimer = 15;
       triggerImpact(2, 8, 5);
-      game.groundWaves.push({ x: p.x, z: p.z, radius: 18, maxRadius: 175, life: 20, maxLife: 20, isPlayerWave: true });
+      game.groundWaves.push({ x: p.x, z: p.z, radius: 18, maxRadius: 185, life: 20, maxLife: 20, isPlayerWave: true });
       addHitSparks(sx, p.z - 10, "#38bdf8", 16);
-      hitEnemiesInBox(-175, 175, 105, spellPower, p.facing * 12, (e) => {
-        e.stunTimer = Math.max(e.stunTimer || 0, 50);
+      hitEnemiesInRadius(p.x, p.z, 185, spellPower * 1.05, null, (e) => {
+        e.stunTimer = Math.max(e.stunTimer || 0, 65);
       });
       addFloatText(`⚡ ${skName}!`, sx, sy - 58, sk.color);
     } else if (skKey === "ult_resurrection") {
@@ -2776,39 +3318,69 @@
       p.ultTimer = 540;
       p.ultMaxTimer = 540;
       p.invulnShieldTimer = 240;
-      hitEnemiesInBox(-360, 360, 140, spellPower * 1.4, p.facing * 14);
+      game.spellZones.push({ id: uidCounter++, kind: "holy_pillar", x: p.x, z: p.z, radius: 95, damage: 0, timer: 32, tickCd: 999 });
+      hitEnemiesInRadius(p.x, p.z, 360, spellPower * 1.4, null);
       addBubble(`✨ ${skName}!!`, p, 95);
     } else if (skKey === "blizzard" || skKey === "flame_strike") {
       audio.sfxChaosFireball();
       const isBlizz = skKey === "blizzard";
       const col = isBlizz ? "#38bdf8" : "#ef4444";
-      const zoneX = Math.max(90, Math.min(zone.width - 90, p.x + p.facing * 165));
+      // Immediate first-wave impact at mouse-clicked (tX, tZ) + persistent 3.8s AoE zone!
+      hitEnemiesInRadius(tX, tZ, 125, spellPower * 0.55, 0, (e) => {
+        if (isBlizz) e.stunTimer = Math.max(e.stunTimer || 0, 28);
+      });
       game.spellZones.push({
         id: uidCounter++,
         kind: skKey,
-        x: zoneX,
-        z: p.z,
-        radius: 115,
-        damage: Math.round(spellPower * 0.48),
-        timer: 210,
-        tickCd: 8
+        x: tX,
+        z: tZ,
+        radius: 125,
+        damage: Math.round(spellPower * 0.52),
+        timer: 228,
+        tickCd: 28
       });
-      addFloatText(`${isBlizz ? "❄️" : "🔥"} ${skName}!`, sx, sy - 58, col);
+      addFloatText(`${isBlizz ? "❄️" : "🔥"} ${skName}!`, tX - game.camX, tZ - 88, col);
     } else if (skKey === "summon_water") {
       audio.sfxSplash();
-      spawnHeroSummon("water_elemental", 1, 660);
-      addFloatText(`🌊 ${skName}!`, sx, sy - 58, "#38bdf8");
+      addHitSparks(tX - game.camX, tZ - 28, "#38bdf8", 16);
+      hitEnemiesInRadius(tX, tZ, 85, spellPower * 0.55, null);
+      spawnHeroSummon("water_elemental", 1, 660, { x: tX, z: tZ });
+      addFloatText(`🌊 ${skName}!`, tX - game.camX, tZ - 76, "#38bdf8");
     } else if (skKey === "frost_nova") {
+      // LICH FROST NOVA: Mouse-targeted icy detonation centered right on clicked enemy / spot!
       audio.sfxManaBurn();
-      game.groundWaves.push({ x: p.x, z: p.z, radius: 16, maxRadius: 185, life: 18, maxLife: 18, isPlayerWave: true });
-      addHitSparks(sx, sy, "#38bdf8", 18);
-      hitEnemiesInBox(-180, 220, 105, spellPower, p.facing * 10, (e) => {
-        e.stunTimer = Math.max(e.stunTimer || 0, 75);
+      const novaX = tEnemy ? tEnemy.x : tX;
+      const novaZ = tEnemy ? tEnemy.z : tZ;
+      game.groundWaves.push({ x: novaX, z: novaZ, radius: 16, maxRadius: 165, life: 18, maxLife: 18, isPlayerWave: true });
+      addHitSparks(novaX - game.camX, novaZ - 38, "#38bdf8", 20);
+      if (tEnemy) {
+        tEnemy.stunTimer = Math.max(tEnemy.stunTimer || 0, 95);
+        damageEnemy(tEnemy, computePlayerScaledDamage(spellPower * 1.2, tEnemy), p.facing * 8, true);
+      }
+      hitEnemiesInRadius(novaX, novaZ, 150, spellPower * 0.8, null, (e) => {
+        e.stunTimer = Math.max(e.stunTimer || 0, 80);
       });
-      addFloatText(`❄️ ${skName}!`, sx, sy - 58, "#7dd3fc");
+      addFloatText(`❄️ ${skName}!`, novaX - game.camX, novaZ - 86, "#7dd3fc");
     } else if (skKey === "ult_archmage") {
+      // ARCHMAGE MASS TELEPORT STORM: Teleports Archmage + ALL Allies/Summons/Drones to mouse-clicked (tX, tZ)!
       audio.sfxMetamorphosis();
-      clampDashX(p.facing * 180);
+      executeTeleportTo(tX, tZ, tLandingY, "#38bdf8");
+      // Mass-teleport all active summons, ?-box animal companions & escort drones to destination!
+      game.summons.forEach((sm, idx) => {
+        if (sm.kind !== "serpent_ward") {
+          sm.x = Math.max(58, Math.min(zone.width - 58, p.x + (idx % 2 === 0 ? -46 : 46)));
+          sm.z = Math.max(Z_MIN + 12, Math.min(Z_MAX - 12, p.z + (idx % 2 === 0 ? -14 : 14)));
+        }
+      });
+      if (p.drones) {
+        p.drones.forEach((dr, di) => {
+          dr.x = p.x + (di === 0 ? -42 : 42);
+          dr.z = p.z;
+        });
+      }
+      hitEnemiesInRadius(p.x, p.z, 165, spellPower * 1.15, null, (e) => {
+        e.stunTimer = Math.max(e.stunTimer || 0, 60);
+      });
       p.ultKind = "ult_archmage";
       p.ultTimer = 600;
       p.ultMaxTimer = 600;
@@ -2817,17 +3389,20 @@
       audio.sfxHeavyHit();
       p.state = "punch";
       p.stateTimer = 14;
+      const aim = computeAimVector(15.5);
       game.chaosOrbs.push({
         id: uidCounter++,
         visualKind: "storm_bolt",
+        targetEnemy: tEnemy || null,
         x: p.x + p.facing * 34,
         z: p.z,
-        y: 46,
-        vx: p.facing * 15,
+        y: (p.y || 0) + 46,
+        vx: aim.vx,
+        vz: aim.vz,
         color: "#60a5fa",
-        stunTicks: 180,
-        damage: Math.round(spellPower * 1.25),
-        life: 36
+        stunTicks: 185,
+        damage: Math.round(spellPower * 1.32),
+        life: 48
       });
       addFloatText(`🔨 ${skName}!`, sx, sy - 58, "#93c5fd");
     } else if (skKey === "ult_avatar") {
@@ -2840,30 +3415,51 @@
       addBubble(`🗿 ${skName}!!`, p, 100);
     } else if (skKey === "banish") {
       audio.sfxEntangle();
-      hitEnemiesInBox(-80, 280, 95, spellPower * 0.55, 0, (e) => {
-        e.rootTimer = 150;
-        e.banishTimer = 240;
+      const bx = tEnemy ? tEnemy.x : tX;
+      const bz = tEnemy ? tEnemy.z : tZ;
+      addHitSparks(bx - game.camX, bz - 38, "#4ade80", 16);
+      hitEnemiesInRadius(bx, bz, 95, spellPower * 0.6, 0, (e) => {
+        e.rootTimer = Math.max(e.rootTimer || 0, 150);
+        e.banishTimer = 300; // +50% amplified damage taken!
       });
-      addFloatText(`🟢 ${skName}!`, sx, sy - 58, "#4ade80");
+      addFloatText(`🟢 ${skName} (+50% DMG)!`, bx - game.camX, bz - 84, "#4ade80");
     } else if (skKey === "siphon_mana" || skKey === "mana_burn") {
       audio.sfxManaBurn();
       p.state = "punch";
       p.stateTimer = 14;
-      game.spellBeams.push({ x1: p.x + p.facing * 22, y1: p.z - p.y - 46, x2: p.x + p.facing * 280, y2: p.z - p.y - 46, color: sk.color, timer: 20 });
-      for (const e of game.enemies) {
-        if (e.state === "ko") continue;
-        const dx = (e.x - p.x) * p.facing;
-        if (dx >= -20 && dx <= 290 && Math.abs(e.z - p.z) <= 72) {
-          const drain = Math.min(e.mp || 0, 40 + p.level * 7);
-          e.mp = Math.max(0, (e.mp || 0) - drain);
-          if (skKey === "siphon_mana") p.mp = Math.min(p.maxMp, p.mp + Math.round(drain * 0.9));
-          damageEnemy(e, Math.round(spellPower + drain * 0.75), p.facing * 10, true);
-        }
+      const beamEndX = tEnemy ? tEnemy.x : tX;
+      const beamEndY = tEnemy ? tEnemy.z - (tEnemy.y || 0) - 42 : tZ - 42;
+      game.spellBeams.push({
+        x1: p.x + p.facing * 20,
+        y1: p.z - p.y - 46,
+        x2: beamEndX,
+        y2: beamEndY,
+        color: sk.color,
+        timer: 22
+      });
+      const victims = tEnemy
+        ? [tEnemy, ...game.enemies.filter((e) => e.id !== tEnemy.id && e.state !== "ko" && Math.hypot(e.x - tEnemy.x, e.z - tEnemy.z) <= 72)]
+        : game.enemies.filter((e) => e.state !== "ko" && Math.hypot(e.x - tX, e.z - tZ) <= 95);
+      let totalSiphoned = 0;
+      for (const e of victims) {
+        const manaBurned = Math.max(24 + p.level * 5, Math.min(e.mp || 0, 48 + p.level * 8));
+        e.mp = Math.max(0, (e.mp || 0) - manaBurned);
+        totalSiphoned += manaBurned;
+        addHitSparks(e.x - game.camX, e.z - (e.y || 0) - 42, sk.color, 10);
+        damageEnemy(e, computePlayerScaledDamage(spellPower * 0.95 + manaBurned * 0.55, e), p.facing * 10, true);
       }
-      addFloatText(`🔥 ${skName}!`, sx, sy - 58, sk.color);
+      if (skKey === "siphon_mana") {
+        const gainedMp = Math.max(28, Math.round(totalSiphoned * 0.85));
+        p.mp = Math.min(p.maxMp, p.mp + gainedMp);
+        addFloatText(`🔮 ${skName} (+${gainedMp} MP)!`, sx, sy - 58, "#38bdf8");
+      } else {
+        addFloatText(`🔥 ${skName}!`, beamEndX - game.camX, beamEndY - 36, sk.color);
+      }
     } else if (skKey === "ult_phoenix") {
       audio.sfxMetamorphosis();
-      spawnHeroSummon("phoenix", 1, 720);
+      addHitSparks(tX - game.camX, tZ - 36, "#f97316", 20);
+      hitEnemiesInRadius(tX, tZ, 130, spellPower * 1.15, null);
+      spawnHeroSummon("phoenix", 1, 720, { x: tX, z: tZ });
       p.ultKind = "ult_phoenix";
       p.ultTimer = 720;
       p.ultMaxTimer = 720;
@@ -2873,7 +3469,7 @@
     } else if (skKey === "wind_walk") {
       // TRUE BLADEMASTER WIND WALK: NO sudden teleport — Stealth + +60% Move Speed for 6s + 2.5x Backstab on next attack!
       audio.sfxEvasion();
-      p.windWalkTimer = 360; // 6.0 seconds of swift semi-transparent Wind Walk!
+      p.windWalkTimer = 360;
       p.evasionBuffTimer = 90;
       p.stunTimer = 0;
       p.rootTimer = 0;
@@ -2881,16 +3477,12 @@
       addHitSparks(sx, sy, "#e0f2fe", 14);
       addFloatText(`💨 ${skName} (+60% SPD)!`, sx, sy - 58, "#f87171");
     } else if (skKey === "blink") {
-      // WARDEN BLINK: Instant 230px shadow-teleport with origin & arrival portal bursts!
+      // WARDEN MOUSE-TARGETED SHADOW BLINK: Teleport to exact clicked (tX, tZ) / platform!
       audio.sfxEvasion();
-      addHitSparks(sx, sy, "#a855f7", 14);
-      p.invulnTimer = Math.max(p.invulnTimer, 28);
-      p.rootTimer = 0;
-      clampDashX(p.facing * 230);
-      addHitSparks(p.x - game.camX, sy, "#c084fc", 16);
-      addFloatText(`✨ ${skName}!`, p.x - game.camX, sy - 58, sk.color);
+      executeTeleportTo(tX, tZ, tLandingY, "#a855f7");
+      hitEnemiesInRadius(p.x, p.z, 95, spellPower * 0.65, null);
+      addFloatText(`✨ ${skName}!`, p.x - game.camX, p.z - (p.y || 0) - 96, sk.color);
     } else if (skKey === "mirror_image") {
-      // BLADEMASTER MIRROR IMAGE: Cleanses debuffs & spawns 2 FULL Blademaster Illusion Fighters!
       audio.sfxEvasion();
       p.evasionBuffTimer = 60;
       p.invulnTimer = Math.max(p.invulnTimer, 24);
@@ -2909,25 +3501,33 @@
       addBubble(`🌪️ ${skName}!!`, p, 95);
     } else if (skKey === "chain_lightning") {
       audio.sfxManaBurn();
+      const ordered = game.enemies
+        .filter((e) => e.state !== "ko" && e.hp > 0)
+        .sort((a, b) => {
+          if (tEnemy && a.id === tEnemy.id) return -1;
+          if (tEnemy && b.id === tEnemy.id) return 1;
+          return Math.hypot(a.x - tX, a.z - tZ) - Math.hypot(b.x - tX, b.z - tZ);
+        })
+        .slice(0, 4);
       let prevX = p.x;
-      let prevY = p.z - 48;
-      let jumps = 0;
-      for (const e of game.enemies) {
-        if (e.state === "ko" || jumps >= 4) continue;
-        if (Math.abs(e.x - p.x) <= 380) {
-          jumps++;
-          game.spellBeams.push({ x1: prevX, y1: prevY, x2: e.x, y2: e.z - 48, color: "#38bdf8", timer: 22 });
-          prevX = e.x;
-          prevY = e.z - 48;
-          damageEnemy(e, computePlayerScaledDamage(spellPower, e), p.facing * 9, true);
-        }
-      }
-      addFloatText(`⚡ ${skName}!`, sx, sy - 58, "#38bdf8");
+      let prevY = p.z - (p.y || 0) - 48;
+      ordered.forEach((e, idx) => {
+        game.spellBeams.push({ x1: prevX, y1: prevY, x2: e.x, y2: e.z - (e.y || 0) - 44, color: "#38bdf8", timer: 24 });
+        prevX = e.x;
+        prevY = e.z - (e.y || 0) - 44;
+        const falloff = Math.max(0.65, 1 - idx * 0.1);
+        damageEnemy(e, computePlayerScaledDamage(spellPower * 1.15 * falloff, e), p.facing * 9, idx === 0);
+      });
+      addFloatText(`⚡ ${skName}!`, (tEnemy ? tEnemy.x : tX) - game.camX, (tEnemy ? tEnemy.z : tZ) - 86, "#38bdf8");
     } else if (skKey === "far_sight") {
       audio.sfxManaBurn();
       p.searingTimer = 360;
-      hitEnemiesInBox(-220, 260, 105, spellPower * 0.75, p.facing * 8);
-      addFloatText(`👁️ ${skName} (+CRIT)!`, sx, sy - 58, "#fde047");
+      game.groundWaves.push({ x: tX, z: tZ, radius: 20, maxRadius: 155, life: 18, maxLife: 18, isPlayerWave: true });
+      addHitSparks(tX - game.camX, tZ - 32, "#fde047", 16);
+      hitEnemiesInRadius(tX, tZ, 160, spellPower * 0.85, 0, (e) => {
+        e.banishTimer = Math.max(e.banishTimer || 0, 180);
+      });
+      addFloatText(`👁️ ${skName} (+35% CRIT)!`, tX - game.camX, tZ - 86, "#fde047");
     } else if (skKey === "feral_spirit") {
       audio.sfxLevelUp();
       game.summons = game.summons.filter((s) => s.kind !== "wolf");
@@ -2935,7 +3535,20 @@
       addFloatText(`🐺 ${skName} (×2)!`, sx, sy - 58, "#e2e8f0");
     } else if (skKey === "ult_earthquake") {
       audio.sfxMetamorphosis();
-      triggerImpact(2, 24, 6);
+      triggerImpact(3, 24, 6);
+      game.spellZones.push({
+        id: uidCounter++,
+        kind: "earthquake",
+        x: tX,
+        z: tZ,
+        radius: 205,
+        damage: Math.round(spellPower * 0.65),
+        timer: 320,
+        tickCd: 24
+      });
+      hitEnemiesInRadius(tX, tZ, 210, spellPower * 1.1, null, (e) => {
+        e.stunTimer = Math.max(e.stunTimer || 0, 90);
+      });
       p.ultKind = "ult_earthquake";
       p.ultTimer = 540;
       p.ultMaxTimer = 540;
@@ -2945,29 +3558,32 @@
       p.state = "punch";
       p.stateTimer = 14;
       const isBats = skKey === "carrion_swarm";
+      const aim = computeAimVector(15);
       const count = isBats ? 3 : 1;
       for (let w = 0; w < count; w++) {
         game.chaosOrbs.push({
           id: uidCounter++,
           visualKind: isBats ? "bats" : "shockwave",
           pierce: true,
+          lifestealOnHit: isBats ? 8 : 0,
           hitSet: new Set(),
-          x: p.x + p.facing * (34 + w * 24),
-          z: p.z + (isBats ? (w - 1) * 16 : 0),
-          y: isBats ? 44 : 18,
-          vx: p.facing * 14.5,
+          x: p.x + p.facing * (30 + w * 18),
+          z: Math.max(Z_MIN + 8, Math.min(Z_MAX - 8, p.z + (isBats ? (w - 1) * 18 : 0))),
+          y: (p.y || 0) + (isBats ? 44 : 18),
+          vx: aim.vx,
+          vz: aim.vz,
           color: sk.color,
-          damage: isBats ? Math.round(spellPower * 0.65) : Math.round(spellPower * 1.2),
-          life: 44
+          damage: isBats ? Math.round(spellPower * 0.72) : Math.round(spellPower * 1.25),
+          life: 48
         });
       }
       addFloatText(`${isBats ? "🦇" : "🌊"} ${skName}!`, sx, sy - 58, sk.color);
     } else if (skKey === "war_stomp") {
       audio.sfxGroundSlam();
       triggerImpact(3, 10, 6);
-      game.groundWaves.push({ x: p.x, z: p.z, radius: 18, maxRadius: 185, life: 20, maxLife: 20, isPlayerWave: true });
+      game.groundWaves.push({ x: p.x, z: p.z, radius: 18, maxRadius: 190, life: 20, maxLife: 20, isPlayerWave: true });
       addHitSparks(sx, p.z - 8, "#fb923c", 18);
-      hitEnemiesInBox(-185, 185, 110, spellPower, p.facing * 10, (e) => {
+      hitEnemiesInRadius(p.x, p.z, 190, spellPower, null, (e) => {
         e.stunTimer = 210;
       });
       addFloatText(`🐂 ${skName}!`, sx, sy - 58, "#fb923c");
@@ -2981,20 +3597,34 @@
       addBubble(`🐂 ${skName}!!`, p, 95);
     } else if (skKey === "healing_wave") {
       audio.sfxBuyEat();
-      p.hp = Math.min(p.maxHp, p.hp + 48 + p.level * 4);
-      game.spellBeams.push({ x1: p.x, y1: p.z - 48, x2: p.x + p.facing * 200, y2: p.z - 48, color: "#4ade80", timer: 20 });
-      hitEnemiesInBox(-80, 220, 85, spellPower * 0.75, p.facing * 8);
-      addFloatText(`💚 ${skName}!`, sx, sy - 58, "#4ade80");
+      p.hp = Math.min(p.maxHp, p.hp + 52 + p.level * 5);
+      const bounceTargets = game.enemies
+        .filter((e) => e.state !== "ko" && e.hp > 0)
+        .sort((a, b) => Math.hypot(a.x - tX, a.z - tZ) - Math.hypot(b.x - tX, b.z - tZ))
+        .slice(0, 3);
+      let bx = p.x;
+      let by = p.z - (p.y || 0) - 46;
+      for (const e of bounceTargets) {
+        game.spellBeams.push({ x1: bx, y1: by, x2: e.x, y2: e.z - (e.y || 0) - 42, color: "#4ade80", timer: 22 });
+        bx = e.x;
+        by = e.z - (e.y || 0) - 42;
+        damageEnemy(e, computePlayerScaledDamage(spellPower * 0.82, e), p.facing * 8, false);
+      }
+      addFloatText(`💚 ${skName} (+HP)!`, sx, sy - 58, "#4ade80");
     } else if (skKey === "hex") {
       audio.sfxEntangle();
-      hitEnemiesInBox(-60, 280, 95, 8, 0, (e) => {
-        e.hexTimer = 240;
+      const hx = tEnemy ? tEnemy.x : tX;
+      const hz = tEnemy ? tEnemy.z : tZ;
+      addHitSparks(hx - game.camX, hz - 34, "#a855f7", 16);
+      hitEnemiesInRadius(hx, hz, 82, 12, 0, (e) => {
+        if (e.type === "boss") e.stunTimer = Math.max(e.stunTimer || 0, 80);
+        else e.hexTimer = 250;
       });
-      addFloatText(`🐸 ${skName}!`, sx, sy - 58, "#a855f7");
+      addFloatText(`🐸 ${skName}!`, hx - game.camX, hz - 82, "#a855f7");
     } else if (skKey === "serpent_ward") {
       audio.sfxDoor();
-      spawnHeroSummon("serpent_ward", 2, 600);
-      addFloatText(`🐍 ${skName}!`, sx, sy - 58, "#eab308");
+      spawnHeroSummon("serpent_ward", 2, 620, { x: tX, z: tZ });
+      addFloatText(`🐍 ${skName} (×2)!`, tX - game.camX, tZ - 76, "#eab308");
     } else if (skKey === "ult_voodoo") {
       audio.sfxMetamorphosis();
       p.ultKind = "ult_voodoo";
@@ -3006,27 +3636,34 @@
     // ==================== 3. UNDYING LEGION ====================
     } else if (skKey === "death_coil") {
       audio.sfxChaosFireball();
-      p.hp = Math.min(p.maxHp, p.hp + 30 + p.level * 3);
-      game.chaosOrbs.push({
-        id: uidCounter++,
-        x: p.x + p.facing * 38,
-        z: p.z,
-        y: 44,
-        vx: p.facing * 14,
-        color: "#4ade80",
-        damage: spellPower * 1.15,
-        life: 44
-      });
+      p.hp = Math.min(p.maxHp, p.hp + (tSelf ? 58 + p.level * 5 : 32 + p.level * 3));
+      if (!tSelf) {
+        const aim = computeAimVector(14.5);
+        game.chaosOrbs.push({
+          id: uidCounter++,
+          targetEnemy: tEnemy || null,
+          x: p.x + p.facing * 36,
+          z: p.z,
+          y: (p.y || 0) + 44,
+          vx: aim.vx,
+          vz: aim.vz,
+          color: "#4ade80",
+          damage: Math.round(spellPower * 1.25),
+          life: 48
+        });
+      }
       addFloatText(`💀 ${skName} (+HP)!`, sx, sy - 58, "#4ade80");
     } else if (skKey === "death_pact") {
       audio.sfxBuyEat();
-      p.hp = Math.min(p.maxHp, p.hp + 55 + p.level * 4);
-      p.roarTimer = 300;
+      p.hp = Math.min(p.maxHp, p.hp + 58 + p.level * 5);
+      p.roarTimer = 360;
       addHitSparks(sx, sy, "#a855f7", 14);
-      addFloatText(`💜 ${skName} (+55 HP)!`, sx, sy - 58, "#c084fc");
+      addFloatText(`💜 ${skName} (+HP & +ATK)!`, sx, sy - 58, "#c084fc");
     } else if (skKey === "ult_animate_dead") {
       audio.sfxMetamorphosis();
-      spawnHeroSummon("undead_knight", 2, 680);
+      addHitSparks(tX - game.camX, tZ - 26, "#10b981", 18);
+      hitEnemiesInRadius(tX, tZ, 120, spellPower * 0.9, null);
+      spawnHeroSummon("undead_knight", 2, 680, { x: tX, z: tZ });
       p.ultKind = "ult_animate_dead";
       p.ultTimer = 600;
       p.ultMaxTimer = 600;
@@ -3044,27 +3681,46 @@
         p.hp = Math.max(10, p.hp - 14);
       }
       p.mp = Math.min(p.maxMp, p.mp + 65);
-      hitEnemiesInBox(-110, 150, 80, spellPower * 0.7, p.facing * 10);
+      hitEnemiesInRadius(p.x, p.z, 155, spellPower * 0.75, null);
       addFloatText(`🔮 ${skName} (+65 MP)!`, sx, sy - 58, "#c084fc");
     } else if (skKey === "ult_death_decay") {
       audio.sfxMetamorphosis();
+      game.spellZones.push({
+        id: uidCounter++,
+        kind: "death_decay",
+        x: tX,
+        z: tZ,
+        radius: 190,
+        damage: Math.round(spellPower * 0.55),
+        timer: 340,
+        tickCd: 24
+      });
       p.ultKind = "ult_death_decay";
       p.ultTimer = 540;
       p.ultMaxTimer = 540;
       addBubble(`🩸 ${skName}!!`, p, 95);
     } else if (skKey === "sleep") {
       audio.sfxEntangle();
-      hitEnemiesInBox(-100, 290, 95, 6, 0, (e) => {
-        e.sleepTimer = 240;
+      const slX = tEnemy ? tEnemy.x : tX;
+      const slZ = tEnemy ? tEnemy.z : tZ;
+      addHitSparks(slX - game.camX, slZ - 42, "#c084fc", 14);
+      hitEnemiesInRadius(slX, slZ, 92, 8, 0, (e) => {
+        e.sleepTimer = 260;
       });
-      addFloatText(`💤 ${skName}!`, sx, sy - 58, "#c084fc");
+      addFloatText(`💤 ${skName}!`, slX - game.camX, slZ - 84, "#c084fc");
     } else if (skKey === "ult_inferno") {
+      // DREADLORD MOUSE-TARGETED INFERNO METEOR CRATER + INFERNAL GOLEM!
       audio.sfxGroundSlam();
       triggerImpact(4, 14, 7);
-      hitEnemiesInBox(-450, 450, 160, spellPower * 1.45, p.facing * 14, (e) => {
-        e.stunTimer = 180;
+      game.spellBeams.push({ x1: tX - 90, y1: 30, x2: tX, y2: tZ - 12, color: "#22c55e", timer: 24 });
+      game.groundWaves.push({ x: tX, z: tZ, radius: 22, maxRadius: 210, life: 22, maxLife: 22, isPlayerWave: true });
+      addHitSparks(tX - game.camX, tZ - 24, "#22c55e", 24);
+      hitEnemiesInRadius(tX, tZ, 210, spellPower * 1.5, null, (e) => {
+        e.stunTimer = 185;
+        e.vy = 10;
+        e.y = Math.max(e.y || 0, 5);
       });
-      spawnHeroSummon("infernal", 1, 680);
+      spawnHeroSummon("infernal", 1, 680, { x: tX, z: tZ });
       p.ultKind = "ult_inferno";
       p.ultTimer = 600;
       p.ultMaxTimer = 600;
@@ -3072,22 +3728,35 @@
     } else if (skKey === "impale") {
       audio.sfxGroundSlam();
       triggerImpact(2, 8, 5);
+      const aim = computeAimVector(48);
       game.spellZones.push({
         id: uidCounter++,
         kind: "impale",
-        x: p.x + p.facing * 45,
-        z: p.z,
+        x: p.x + aim.dirX * 42,
+        z: p.z + aim.dirZ * 26,
         dir: p.facing,
-        radius: 140,
+        stepX: aim.dirX * 48,
+        stepZ: aim.dirZ * 30,
+        radius: 150,
         damage: 0,
         timer: 26,
         tickCd: 999
       });
-      hitEnemiesInBox(-10, 310, 85, spellPower * 1.15, p.facing * 8, (e) => {
-        e.vy = 13.5;
-        e.y = 6;
-        e.stunTimer = 165;
-      });
+      // Strike & launch all enemies along the aimed 6-spike corridor!
+      for (const e of game.enemies) {
+        if (e.state === "ko") continue;
+        for (let s = 0; s < 6; s++) {
+          const sxPt = p.x + aim.dirX * (42 + s * 48);
+          const szPt = p.z + aim.dirZ * (26 + s * 30);
+          if (Math.hypot(e.x - sxPt, (e.z - szPt) * 1.25) <= 58) {
+            e.vy = 13.5;
+            e.y = Math.max(e.y || 0, 6);
+            e.stunTimer = 165;
+            damageEnemy(e, computePlayerScaledDamage(spellPower * 1.2, e), p.facing * 8, true);
+            break;
+          }
+        }
+      }
       addFloatText(`🦂 ${skName}!`, sx, sy - 58, "#a855f7");
     } else if (skKey === "carrion_beetles") {
       audio.sfxDoor();
@@ -3103,33 +3772,36 @@
     // ==================== 4. MOONLIT WILDS ====================
     } else if (skKey === "immolation") {
       audio.sfxChaosFireball();
-      p.ultKind = p.ultTimer > 0 && p.ultKind !== "immolation_aura" ? p.ultKind : "immolation_aura";
-      p.ultTimer = Math.max(p.ultTimer, 360);
-      p.ultMaxTimer = Math.max(p.ultMaxTimer, 360);
+      p.immolationTimer = 360; // Independent 6s Fel Flame Ring (works even during Metamorphosis!)
+      if (!p.ultTimer) {
+        p.ultKind = "immolation_aura";
+        p.ultTimer = 360;
+        p.ultMaxTimer = 360;
+      }
       addHitSparks(sx, sy, "#4ade80", 16);
-      hitEnemiesInBox(-165, 165, 95, spellPower * 0.9, p.facing * 8);
+      hitEnemiesInRadius(p.x, p.z, 165, spellPower * 0.9, null);
       addFloatText(`🔥 ${skName}!`, sx, sy - 58, "#4ade80");
     } else if (skKey === "fan_of_knives") {
-      // WARDEN FAN OF KNIVES: Radial 360° burst of spinning silver daggers!
+      // WARDEN FAN OF KNIVES: True 8-direction 360° radial burst of spinning silver daggers!
       audio.sfxSwing();
-      for (const dirSgn of [-1, 1]) {
-        for (const zOff of [-26, 0, 26]) {
-          game.chaosOrbs.push({
-            id: uidCounter++,
-            visualKind: "dagger",
-            pierce: true,
-            hitSet: new Set(),
-            x: p.x + dirSgn * 22,
-            z: Math.max(Z_MIN + 10, Math.min(Z_MAX - 10, p.z + zOff)),
-            y: 42,
-            vx: dirSgn * 15.5,
-            color: "#cbd5e1",
-            damage: Math.round(spellPower * 0.85),
-            life: 24
-          });
-        }
+      for (let k = 0; k < 8; k++) {
+        const ang = (k * Math.PI) / 4;
+        game.chaosOrbs.push({
+          id: uidCounter++,
+          visualKind: "dagger",
+          pierce: true,
+          hitSet: new Set(),
+          x: p.x + Math.cos(ang) * 24,
+          z: Math.max(Z_MIN + 10, Math.min(Z_MAX - 10, p.z + Math.sin(ang) * 18)),
+          y: (p.y || 0) + 42,
+          vx: Math.cos(ang) * 15,
+          vz: Math.sin(ang) * 9.5,
+          color: "#cbd5e1",
+          damage: Math.round(spellPower * 0.88),
+          life: 26
+        });
       }
-      hitEnemiesInBox(-180, 180, 95, spellPower * 0.55, p.facing * 9);
+      hitEnemiesInRadius(p.x, p.z, 185, spellPower * 0.55, null);
       addFloatText(`🗡️ ${skName}!`, sx, sy - 58, "#cbd5e1");
     } else if (skKey === "ult_metamorphosis") {
       audio.sfxMetamorphosis();
@@ -3143,17 +3815,23 @@
       addBubble(`😈 ${skName}!!`, p, 105);
     } else if (skKey === "entangle") {
       audio.sfxEntangle();
-      hitEnemiesInBox(-120, 320, 95, 10, 0, (e) => {
+      const ex = tEnemy ? tEnemy.x : tX;
+      const ez = tEnemy ? tEnemy.z : tZ;
+      addHitSparks(ex - game.camX, ez - 24, "#22c55e", 16);
+      hitEnemiesInRadius(ex, ez, 105, 14, 0, (e) => {
         e.rootTimer = 228;
-        e.rootDotTick = 28;
+        e.rootDotTick = 24;
       });
-      addFloatText(`🌿 ${skName}!`, sx, sy - 58, "#4ade80");
+      addFloatText(`🌿 ${skName}!`, ex - game.camX, ez - 82, "#4ade80");
     } else if (skKey === "force_nature") {
       audio.sfxEntangle();
-      spawnHeroSummon("treant", 2, 620);
-      addFloatText(`🌳 ${skName} (×2)!`, sx, sy - 58, "#22c55e");
+      addHitSparks(tX - game.camX, tZ - 26, "#16a34a", 16);
+      hitEnemiesInRadius(tX, tZ, 95, spellPower * 0.5, null);
+      spawnHeroSummon("treant", 2, 620, { x: tX, z: tZ });
+      addFloatText(`🌳 ${skName} (×2)!`, tX - game.camX, tZ - 78, "#22c55e");
     } else if (skKey === "ult_tranquility") {
       audio.sfxMetamorphosis();
+      p.hp = Math.min(p.maxHp, p.hp + 35);
       p.ultKind = "ult_tranquility";
       p.ultTimer = 540;
       p.ultMaxTimer = 540;
@@ -3161,27 +3839,35 @@
     } else if (skKey === "searing_arrows" || skKey === "shadow_strike") {
       audio.sfxChaosFireball();
       const isShadow = skKey === "shadow_strike";
-      const count = isShadow ? 1 : 2;
+      const aim = computeAimVector(16.5);
+      const count = isShadow ? 1 : 3;
       for (let a = 0; a < count; a++) {
+        const spreadZ = isShadow ? 0 : (a - 1) * 1.6;
         game.chaosOrbs.push({
           id: uidCounter++,
           visualKind: isShadow ? "glaive" : "arrow",
-          x: p.x + p.facing * (34 + a * 26),
-          z: p.z + (a === 1 ? -14 : 0),
-          y: 44,
-          vx: p.facing * 16.5,
+          targetEnemy: isShadow ? tEnemy || null : null,
+          x: p.x + p.facing * (32 + a * 18),
+          z: Math.max(Z_MIN + 8, Math.min(Z_MAX - 8, p.z + (isShadow ? 0 : (a - 1) * 12))),
+          y: (p.y || 0) + 44,
+          vx: aim.vx,
+          vz: aim.vz + spreadZ,
           color: sk.color,
-          damage: isShadow ? Math.round(spellPower * 1.35) : Math.round(spellPower * 0.9),
+          damage: isShadow ? Math.round(spellPower * 1.38) : Math.round(spellPower * 0.85),
           poisonRoot: isShadow,
-          life: 44
+          venomTicks: isShadow ? 220 : 0,
+          life: 48
         });
       }
       addFloatText(`${isShadow ? "🗡️" : "🏹"} ${skName}!`, sx, sy - 58, sk.color);
     } else if (skKey === "owl_scout") {
       audio.sfxEvasion();
       p.searingTimer = 360;
-      spawnHeroSummon("owl_companion", 1, 480);
-      addFloatText(`🦉 ${skName}!`, sx, sy - 58, "#7dd3fc");
+      hitEnemiesInRadius(tX, tZ, 115, spellPower * 0.55, 0, (e) => {
+        e.banishTimer = Math.max(e.banishTimer || 0, 180);
+      });
+      spawnHeroSummon("owl_companion", 1, 520, { x: tX, z: tZ });
+      addFloatText(`🦉 ${skName}!`, tX - game.camX, tZ - 88, "#7dd3fc");
     } else if (skKey === "ult_starfall") {
       audio.sfxMetamorphosis();
       p.ultKind = "ult_starfall";
@@ -3628,7 +4314,7 @@
     const robotTierMults = { mk1: 1.40, mk2: 1.65, mk3: 1.95, mk4: 2.40 };
     const robotBoost = p.inRobot && p.robotHp > 0 ? (robotTierMults[p.robotModel] || 1.40) : 1.0;
     const passiveBoost = hasUnlockedPassive(p, "trueshot") ? 1.30 : 1.0;
-    const banishMult = (enemy.banishTimer || 0) > 0 ? 1.35 : 1.0;
+    const banishMult = (enemy.banishTimer || 0) > 0 ? 1.50 : 1.0;
     const levelMult = (1 + (p.level - 1) * 0.21) * ultBoost * robotBoost * passiveBoost * banishMult;
     let dmg = rawBase * levelMult;
     const diff = (enemy.level || 1) - p.level;
@@ -4120,6 +4806,17 @@
     if (p.roarTimer > 0) p.roarTimer--;
     if (p.reincarnationCd > 0) p.reincarnationCd--;
     if (p.demonTimer > 0) p.demonTimer--;
+    if (p.immolationTimer > 0) {
+      p.immolationTimer--;
+      if (p.immolationTimer % 28 === 0) {
+        const immDmg = 16 + p.level * 4;
+        for (const e of game.enemies) {
+          if (e.state !== "ko" && Math.abs(e.x - p.x) <= 155 && Math.abs(e.z - p.z) <= 85) {
+            damageEnemy(e, computePlayerScaledDamage(immDmg, e), Math.sign(e.x - p.x || 1) * 6, false);
+          }
+        }
+      }
+    }
 
     if (p.ultTimer > 0) {
       p.ultTimer--;
@@ -4127,7 +4824,7 @@
       if (p.ultTimer % 28 === 0) {
         const uk = p.ultKind;
         const pulseDmg = 18 + p.level * 5;
-        if (uk === "ult_bladestorm" || uk === "immolation_aura") {
+        if (uk === "ult_bladestorm") {
           for (const e of game.enemies) {
             if (e.state !== "ko" && Math.abs(e.x - p.x) <= 155 && Math.abs(e.z - p.z) <= 85) {
               damageEnemy(e, computePlayerScaledDamage(pulseDmg, e), Math.sign(e.x - p.x || 1) * 7, false);
@@ -4136,6 +4833,16 @@
         } else if (uk === "ult_starfall" || uk === "ult_archmage" || uk === "ult_earthquake") {
           for (const e of game.enemies) {
             if (e.state !== "ko" && Math.abs(e.x - p.x) <= 520) {
+              if (uk === "ult_starfall" || uk === "ult_archmage") {
+                game.spellBeams.push({
+                  x1: e.x - 28,
+                  y1: 42,
+                  x2: e.x,
+                  y2: e.z - (e.y || 0) - 34,
+                  color: uk === "ult_starfall" ? "#e0f2fe" : "#38bdf8",
+                  timer: 14
+                });
+              }
               addHitSparks(e.x - game.camX, e.z - 80, uk === "ult_starfall" ? "#e0f2fe" : "#38bdf8", 7);
               damageEnemy(e, computePlayerScaledDamage(pulseDmg, e), 0, uk === "ult_earthquake");
             }
@@ -4153,13 +4860,31 @@
           for (const e of game.enemies) {
             if (e.state !== "ko" && Math.abs(e.x - p.x) <= 340) {
               bites++;
+              if (uk === "ult_voodoo") {
+                game.spellBeams.push({
+                  x1: p.x,
+                  y1: p.z - (p.y || 0) - 48,
+                  x2: e.x,
+                  y2: e.z - (e.y || 0) - 38,
+                  color: "#a855f7",
+                  timer: 12
+                });
+              }
               damageEnemy(e, computePlayerScaledDamage(pulseDmg * 0.85, e), 0, false);
             }
           }
           if (uk === "ult_locust") p.hp = Math.min(p.maxHp, p.hp + 6 + bites * 5);
         } else if (uk === "ult_tranquility" || uk === "ult_resurrection") {
-          p.hp = Math.min(p.maxHp, p.hp + 12);
-          addHitSparks(p.x - game.camX, p.z - 64, "#4ade80", 6);
+          p.hp = Math.min(p.maxHp, p.hp + 14);
+          addHitSparks(p.x - game.camX, p.z - 64, uk === "ult_resurrection" ? "#fde047" : "#4ade80", 6);
+          if (uk === "ult_resurrection") {
+            for (const e of game.enemies) {
+              if (e.state !== "ko" && Math.abs(e.x - p.x) <= 380) {
+                game.spellZones.push({ id: uidCounter++, kind: "holy_pillar", x: e.x, z: e.z, radius: 55, damage: 0, timer: 18, tickCd: 999 });
+                damageEnemy(e, computePlayerScaledDamage(pulseDmg * 0.85, e), 0, false);
+              }
+            }
+          }
         }
       }
       if (p.ultTimer === 0) p.ultKind = null;
@@ -4208,11 +4933,15 @@
       }
     }
 
-    // Cast Mythic Hero Abilities [1..4] (even Blink/Shield to break roots!)
-    if (justPressed["Digit1"]) castHeroSkill(0);
-    if (justPressed["Digit2"]) castHeroSkill(1);
-    if (justPressed["Digit3"]) castHeroSkill(2);
-    if (justPressed["Digit4"]) castHeroSkill(3);
+    // Cast / Aim Mythic Hero Abilities [1..4] (Left-Click on map confirms targeted skills; [ESC / RMB] cancels)!
+    if (game.skillTarget && justPressed["Escape"]) {
+      cancelSkillTargeting(true);
+      return;
+    }
+    if (justPressed["Digit1"]) triggerSkillSlot(0);
+    if (justPressed["Digit2"]) triggerSkillSlot(1);
+    if (justPressed["Digit3"]) triggerSkillSlot(2);
+    if (justPressed["Digit4"]) triggerSkillSlot(3);
 
     if (justPressed["KeyB"]) {
       game.mode = "dossier";
@@ -4505,19 +5234,24 @@
       return;
     }
 
-    // 2. Prime Tower Elevator Interaction!
+    // 2. Prime Tower Elevator Interaction (Sliding Doors Open -> Walk In)!
     if (nearElev && interactPressed) {
-      startElevatorRide(nearElev);
+      const enemiesLeft = game.enemies.filter((e) => e.state !== "ko").length;
+      if (nearElev.requireClear && enemiesLeft > 0) {
+        startElevatorRide(nearElev);
+      } else {
+        startPortalEnter("elevator", nearElev.x, `FL. ${nearElev.floorLabel}`, () => startElevatorRide(nearElev));
+      }
       return;
     }
 
-    // 3. Shop Doorway
+    // 3. Shop / Building Doorway (Double Doors Open -> Walk In)!
     if (nearDoor && interactPressed) {
-      enterShop(nearDoor.shopId);
+      startPortalEnter("shop", nearDoor.x, nearDoor.label, () => enterShop(nearDoor.shopId));
       return;
     }
 
-    // 4. Physical Station / Tram Stop / Gondola / Airport Gate / Rega Helipad Entry [E]!
+    // 4. Physical Station / Tram Stop / Gondola / Airport Gate / Rega Helipad Entry [E] (Doors Open -> Walk In)!
     if (nearTransit && interactPressed) {
       const directTarget =
         nearTransit.directTargetZone !== undefined
@@ -4527,7 +5261,9 @@
           : nearTransit.directTaxiZone !== undefined
           ? nearTransit.directTaxiZone
           : null;
-      openTransitBoard(nearTransit.mode, directTarget, nearTransit.mode);
+      startPortalEnter("station", nearTransit.x, nearTransit.label, () =>
+        openTransitBoard(nearTransit.mode, directTarget, nearTransit.mode)
+      );
       return;
     }
 
@@ -5006,10 +5742,25 @@
       if (tw.x < game.camX - 100 || tw.x > game.camX + VIEW_W + 100) game.thrownWeapons.splice(i, 1);
     }
 
-    // Update Skill Projectiles & Fighter Jet Nose Cannons / Guided Air-to-Air Missiles!
+    // Update Skill Projectiles (with 2.5D Vector Aiming & Homing Lock-On!) & Fighter Jet Missiles!
     for (let i = game.chaosOrbs.length - 1; i >= 0; i--) {
       const orb = game.chaosOrbs[i];
-      orb.x += orb.vx;
+      if (orb.targetEnemy && orb.targetEnemy.state !== "ko" && orb.targetEnemy.hp > 0) {
+        const tx = orb.targetEnemy.x;
+        const tz = orb.targetEnemy.z;
+        const ty = (orb.targetEnemy.y || 0) + (orb.targetEnemy.isAerial ? 14 : 38);
+        const dx = tx - orb.x;
+        const dz = tz - orb.z;
+        const dy = ty - (orb.y || 44);
+        const spd = Math.max(13.5, Math.hypot(orb.vx || 0, orb.vz || 0));
+        const dist = Math.max(1, Math.hypot(dx, dz));
+        orb.vx = (dx / dist) * spd;
+        orb.vz = (dz / dist) * spd * 0.85;
+        orb.y = (orb.y || 44) + dy * 0.24;
+      }
+      orb.x += orb.vx || 0;
+      if (orb.vz) orb.z = Math.max(Z_MIN, Math.min(Z_MAX, orb.z + orb.vz));
+      if (orb.vy) orb.y = Math.max(8, (orb.y || 44) + orb.vy);
       if (orb.homingJet) {
         let bestTarget = null;
         let bestDist = 720;
@@ -5034,7 +5785,10 @@
           const altOk = !orb.isJetWeapon || Math.abs((orb.y || 44) - ((e.y || 0) + (e.isAerial ? 12 : 38))) < 78;
           if (altOk && Math.abs(orb.x - e.x) < 54 && Math.abs(orb.z - e.z) < 52) {
             if (orb.hitSet) orb.hitSet.add(e.id);
-            damageEnemy(e, computePlayerScaledDamage(orb.damage, e), Math.sign(orb.vx) * 9, orb.visualKind === "shockwave");
+            if (orb.lifestealOnHit) {
+              p.hp = Math.min(p.maxHp, p.hp + orb.lifestealOnHit);
+            }
+            damageEnemy(e, computePlayerScaledDamage(orb.damage, e), Math.sign(orb.vx || 1) * 9, orb.visualKind === "shockwave");
           }
         }
         if (orb.life <= 0 || orb.x < 30 || orb.x > zone.width - 30) game.chaosOrbs.splice(i, 1);
@@ -5059,7 +5813,11 @@
           if (Math.hypot(orb.x - e.x, orb.z - e.z) <= blastR) {
             if (orb.stunTicks) e.stunTimer = Math.max(e.stunTimer || 0, orb.stunTicks);
             if (orb.poisonRoot) e.rootTimer = Math.max(e.rootTimer || 0, 150);
-            damageEnemy(e, computePlayerScaledDamage(orb.damage, e), Math.sign(orb.vx) * 14, true);
+            if (orb.venomTicks) {
+              e.rootTimer = Math.max(e.rootTimer || 0, 120);
+              e.rootDotTick = 22;
+            }
+            damageEnemy(e, computePlayerScaledDamage(orb.damage, e), Math.sign(orb.vx || 1) * 14, true);
           }
         }
         game.chaosOrbs.splice(i, 1);
@@ -5077,8 +5835,13 @@
           for (const e of game.enemies) {
             if (e.state === "ko") continue;
             if (Math.hypot(e.x - sz.x, (e.z - sz.z) * 1.35) <= sz.radius) {
-              if (sz.kind === "blizzard") e.stunTimer = Math.max(e.stunTimer || 0, 22);
-              damageEnemy(e, computePlayerScaledDamage(sz.damage, e), 0, false);
+              if (sz.kind === "blizzard") e.stunTimer = Math.max(e.stunTimer || 0, 24);
+              if (sz.kind === "earthquake") e.stunTimer = Math.max(e.stunTimer || 0, 32);
+              const zDmg =
+                sz.kind === "death_decay"
+                  ? Math.max(14, Math.round(e.maxHp * 0.08))
+                  : computePlayerScaledDamage(sz.damage, e);
+              damageEnemy(e, zDmg, 0, sz.kind === "earthquake");
             }
           }
         }
@@ -6084,9 +6847,14 @@
       const enoughMp = p.mp >= reqMp;
       const isUltSlotActive = idx === 3 && ultOn;
 
+      const isAimingThis = Boolean(game.skillTarget && game.skillTarget.slotIdx === idx);
+      const skSpec = getSkillTargetSpec ? getSkillTargetSpec(skKey) : null;
+      const isMouseTargetable = Boolean(skSpec && skSpec.mode !== "none");
       const isPassive = Boolean(sk.isPassive);
       const bg = !unlocked
         ? "#0f172a"
+        : isAimingThis
+        ? "#065f46"
         : isPassive
         ? "#064e3b"
         : isUltSlotActive
@@ -6096,6 +6864,8 @@
         : "#172554";
       const border = !unlocked
         ? "#334155"
+        : isAimingThis
+        ? "#fde047"
         : isPassive
         ? "#4ade80"
         : isUltSlotActive
@@ -6106,19 +6876,25 @@
         ? sk.color
         : "#0284c7";
 
-      drawRoundedBox(ctx, sx, 9, 108, 46, 8, bg, border, isUltSlotActive || (isPassive && unlocked) ? 2.5 : 2);
+      drawRoundedBox(ctx, sx, 9, 108, 46, 8, bg, border, isAimingThis ? 3 : isUltSlotActive || (isPassive && unlocked) ? 2.5 : 2);
       const rawName = locText(sk.name);
       const cleanName = rawName.replace(/\(.*\)/, "").trim();
       const shortTitle = `${idx + 1}:${cleanName.length > 9 ? cleanName.slice(0, 8) + "…" : cleanName}`;
       drawCrispText(ctx, shortTitle, sx + 54, 27, {
         size: 12.5,
         align: "center",
-        color: !unlocked ? "#64748b" : isPassive ? "#86efac" : isUltSlotActive ? "#4ade80" : "#ffffff",
+        color: !unlocked ? "#64748b" : isAimingThis ? "#fde047" : isPassive ? "#86efac" : isUltSlotActive ? "#4ade80" : "#ffffff",
         outline: null
       });
 
-      let subLabel = isPassive ? t("hudPassiveAuto") : `${reqMp} MP`;
-      let subCol = isPassive ? "#4ade80" : enoughMp ? "#7dd3fc" : "#f87171";
+      let subLabel = isPassive
+        ? t("hudPassiveAuto")
+        : isAimingThis
+        ? t("hudClickAim")
+        : isMouseTargetable
+        ? `🖱️ ${reqMp} MP`
+        : `${reqMp} MP`;
+      let subCol = isAimingThis ? "#4ade80" : isPassive ? "#4ade80" : enoughMp ? "#7dd3fc" : "#f87171";
       if (!unlocked) {
         subLabel = `🔒 Lv.${sk.unlockLv}`;
         subCol = "#64748b";
@@ -6762,6 +7538,10 @@
     for (const ft of game.floatTexts) drawCrispText(ctx, ft.text, ft.x, ft.y, { size: 20, align: "center", color: ft.color });
 
     ctx.restore();
+    if (game.mode === "street" && game.skillTarget && drawSkillTargetReticle) {
+      const liveResolved = resolveMouseWorldTarget(game.mouse.screenX, game.mouse.screenY, game.skillTarget);
+      drawSkillTargetReticle(ctx, game.skillTarget, liveResolved, game.player, game.camX, time);
+    }
     drawHUD();
     if ((game.player.resurrectTimer || 0) > 0 && drawResurrectionOverlayBanner) {
       drawResurrectionOverlayBanner(ctx, game.player, time);
@@ -7009,6 +7789,8 @@
       }
     } else if (game.mode === "street") {
       updateStreet();
+    } else if (game.mode === "portal_anim") {
+      updatePortalAnim();
     } else if (game.mode === "shop") {
       updateShop();
     } else if (game.mode === "transit_menu") {
@@ -7063,7 +7845,7 @@
     } else if (game.mode === "dossier") {
       drawStreetScene(now);
       drawMissionDossierModal(ctx, game.story, game.player, game.caughtAirports);
-    } else if (game.mode === "street") drawStreetScene(now);
+    } else if (game.mode === "street" || game.mode === "portal_anim") drawStreetScene(now);
     else if (game.mode === "shop") drawShopInterior(ctx, SHOPS[game.shopState.shopId], game.shopState, game.player, now, ZONES[game.zoneIndex]);
     else if (game.mode === "transit_menu") {
       drawStreetScene(now);
@@ -7101,6 +7883,10 @@
   window.ZCR.startElevatorRide = startElevatorRide;
   window.ZCR.loadZone = loadZone;
   window.ZCR.castHeroSkill = castHeroSkill;
+  window.ZCR.triggerSkillSlot = triggerSkillSlot;
+  window.ZCR.resolveMouseWorldTarget = resolveMouseWorldTarget;
+  window.ZCR.confirmSkillTargetClick = confirmSkillTargetClick;
+  window.ZCR.cancelSkillTargeting = cancelSkillTargeting;
   window.ZCR.applyHeroToPlayer = applyHeroToPlayer;
   window.ZCR.confirmHeroSelection = confirmHeroSelection;
   window.ZCR.startNewGame = startNewGame;

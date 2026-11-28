@@ -3,12 +3,12 @@
   "use strict";
 
   let currentLang = "en"; // "en" | "zh" | "de"
-  const GAME_VERSION = "1.1.0";
+  const GAME_VERSION = "1.1.1";
 
   const I18N = {
     en: {
       langLabel: "LANG: EN",
-      gameTitle: "LIMMAT CITY RANSOM v1.1",
+      gameTitle: "LIMMAT CITY RANSOM v1.1.1",
       gameSub: "OPERATION EDELWEISS • 16 MYTHIC HEROES",
       headerSubtitle: "ZÜRICH • REGA ALPS • INTERLAKEN • MUNICH • LONDON • TORONTO / VANCOUVER • SEOUL • SINGAPORE",
       btnMission: "MISSION [B]",
@@ -173,6 +173,16 @@
       hudHintRobotExit: "🤖 [F] EXIT ({hp} HP)",
       hudHintRobotEnter: "🤖 [F] ENTER ROBOT",
       statsShortcutsGuide: "SHORTCUTS: [F] Robot • [V] Rent Bike • [G] Leave/Ride Bike • [P] Paraglider • [H] Hydrofly/Swimsuit ([O] Swim)",
+      portalEntering: "🚪 DOOR OPEN — WALKING IN: {label}",
+      portalExiting: "🚪 DOOR OPEN — WALKING OUT",
+      rideBoarding: "🚪 DOORS OPEN AT {stop} — BOARDING...",
+      rideAlighting: "🟢 ARRIVED AT {stop} — DOORS OPEN, WALKING OUT!",
+      aimTeleportPrompt: "🎯 {skill}: LEFT-CLICK DESTINATION TO TELEPORT  •  [{key}] QUICK-CAST  •  [RMB / ESC] CANCEL",
+      aimAoePrompt: "🎯 {skill}: LEFT-CLICK TARGET AREA  •  [{key}] QUICK-CAST  •  [RMB / ESC] CANCEL",
+      aimUnitPrompt: "🎯 {skill}: LEFT-CLICK TARGET ENEMY  •  [{key}] QUICK-CAST  •  [RMB / ESC] CANCEL",
+      aimLinePrompt: "🎯 {skill}: LEFT-CLICK DIRECTION TO FIRE  •  [{key}] QUICK-CAST  •  [RMB / ESC] CANCEL",
+      aimCanceledToast: "✖ SKILL AIM CANCELED",
+      hudClickAim: "🖱️ CLICK",
       hydroNeedShopBubble: "🌊 BUY HYDRO-FLYBOARD AT WATERSPORTS SHOP TO HYDROFLY!",
       waterNeedGearBubble: "🌊 BUY SWIM OR HYDROFLY GEAR AT WATERSPORTS SHOP!",
       robotWaterWarnBubble: "🤖 PRESS [F] TO PARK ROBOT ON QUAY BEFORE ENTERING WATER!",
@@ -207,7 +217,7 @@
     },
     zh: {
       langLabel: "语言: 中文",
-      gameTitle: "利马特河物语 v1.1：雪绒花行动",
+      gameTitle: "利马特河物语 v1.1.1：雪绒花行动",
       gameSub: "四大奇幻阵营 • 16位神话英雄",
       headerSubtitle: "苏黎世班霍夫大街 • REGA高山救援 • 因特拉肯 • 慕尼黑 • 伦敦 • 加拿大 • 首尔 • 新加坡",
       btnMission: "任务 [B]",
@@ -372,6 +382,16 @@
       hudHintRobotExit: "🤖 [F] 下机甲 ({hp} HP)",
       hudHintRobotEnter: "🤖 [F] 驾驶机甲",
       statsShortcutsGuide: "装备快捷键: [F] 机甲 • [V] 租单车 • [G] 下车/骑车 • [P] 滑翔伞 • [H] 水上飞行/泳装 ([O] 泳装)",
+      portalEntering: "🚪 大门已开 —— 正在步入: {label}",
+      portalExiting: "🚪 大门已开 —— 正在走出",
+      rideBoarding: "🚪 {stop} 车门已开 —— 正在上车...",
+      rideAlighting: "🟢 已抵达 {stop} —— 车门打开，正在走出车厢！",
+      aimTeleportPrompt: "🎯 {skill}：鼠标左键点击目的地瞬移  •  再按 [{key}] 快施  •  [右键 / ESC] 取消",
+      aimAoePrompt: "🎯 {skill}：鼠标左键点击施法区域  •  再按 [{key}] 快施  •  [右键 / ESC] 取消",
+      aimUnitPrompt: "🎯 {skill}：鼠标左键点击目标敌人  •  再按 [{key}] 快施  •  [右键 / ESC] 取消",
+      aimLinePrompt: "🎯 {skill}：鼠标左键点击发射方向  •  再按 [{key}] 快施  •  [右键 / ESC] 取消",
+      aimCanceledToast: "✖ 已取消技能瞄准",
+      hudClickAim: "🖱️ 点地图",
       hydroNeedShopBubble: "🌊 去岸边水上运动店购买水上飞行器即可腾空飞驰！",
       waterNeedGearBubble: "🌊 请先去岸边商店购买泳装或水上飞行器装备！",
       robotWaterWarnBubble: "🤖 请先按 [F] 将重型机甲停在岸边再下水飞行！",
@@ -406,7 +426,7 @@
     },
     de: {
       langLabel: "SPRACHE: DE",
-      gameTitle: "LIMMAT CITY RANSOM v1.0",
+      gameTitle: "LIMMAT CITY RANSOM v1.1.1",
       gameSub: "OPERATION EDELWEISS • 16 MYTHISCHE HELDEN",
       headerSubtitle: "BAHNHOFSTRASSE • REGA ALPEN • INTERLAKEN • MÜNCHEN • LONDON • KANADA • SEOUL • SINGAPUR",
       btnMission: "MISSION [B]",
@@ -571,6 +591,16 @@
       hudHintRobotExit: "🤖 [F] AUSSTEIGEN ({hp} HP)",
       hudHintRobotEnter: "🤖 [F] ROBOTER START",
       statsShortcutsGuide: "TASTEN: [F] Roboter • [V] Velo mieten • [G] Ab-/Aufsteigen • [P] Gleitschirm • [H] Hydrofly/Bad ([O] Bad)",
+      portalEntering: "🚪 TÜR OFFEN — EINTRETEN: {label}",
+      portalExiting: "🚪 TÜR OFFEN — HINAUSGEHEN",
+      rideBoarding: "🚪 TÜREN OFFEN IN {stop} — EINSTEIGEN...",
+      rideAlighting: "🟢 ANKUNFT IN {stop} — TÜREN OFFEN, AUSSTEIGEN!",
+      aimTeleportPrompt: "🎯 {skill}: LINKSKLICK AUF ZIELORT ZUM TELEPORT  •  [{key}] SCHNELL  •  [RECHTSKLICK / ESC] ABBRUCH",
+      aimAoePrompt: "🎯 {skill}: LINKSKLICK AUF ZIELBEREICH  •  [{key}] SCHNELL  •  [RECHTSKLICK / ESC] ABBRUCH",
+      aimUnitPrompt: "🎯 {skill}: LINKSKLICK AUF ZIELGEGNER  •  [{key}] SCHNELL  •  [RECHTSKLICK / ESC] ABBRUCH",
+      aimLinePrompt: "🎯 {skill}: LINKSKLICK FÜR SCHUSSRICHTUNG  •  [{key}] SCHNELL  •  [RECHTSKLICK / ESC] ABBRUCH",
+      aimCanceledToast: "✖ ZIELEN ABGEBROCHEN",
+      hudClickAim: "🖱️ KLICK",
       hydroNeedShopBubble: "🌊 KAUFE DAS HYDRO-FLYBOARD IM WASSERSPORT-SHOP!",
       waterNeedGearBubble: "🌊 KAUFE SCHWIMM- ODER HYDROFLY-AUSRÜSTUNG IM SHOP!",
       robotWaterWarnBubble: "🤖 DRÜCKE [F], UM DEN ROBOTER AM UFER ZU PARKEN!",
@@ -678,7 +708,7 @@
           desc: { en: "[PASSIVE] Automatically boosts Mana Regeneration by 3.2x!", zh: "【被动常驻】自动提供3.2倍高速魔法回复，无需按键！", de: "[PASSIV] Automatisch 3,2x schnellere MP-Regeneration!" } },
         { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 10800, color: "#60a5fa", kind: "ult_archmage",
           name: { en: "Mass Teleport Storm", zh: "群体传送·奥术风暴", de: "Massenteleport-Sturm" },
-          desc: { en: "Teleports forward & rains Arcane Comets across screen (10s)!", zh: "瞬移闪现并召唤持续10秒的全屏奥术彗星雨！", de: "Teleportiert & ruft 10s Arkan-Kometen herab!" } }
+          desc: { en: "[MOUSE TARGET] Click destination to teleport you & allies + 10s Comet Storm!", zh: "【鼠标点选】点击任意位置群体瞬移并降下10秒奥术彗星雨！", de: "[MAUSZIEL] Klicke Zielort für Massenteleport & 10s Kometensturm!" } }
       ]
     },
     {
@@ -986,7 +1016,7 @@
           desc: { en: "Hurls a radial 360° burst of spinning silver daggers!", zh: "向四周360°极速旋射一圈银色飞刀重创群敌！", de: "Schleudert ringsum 360° silberne Wurfdolche!" } },
         { slot: 2, unlockLv: 2, mpCost: 12, cdTicks: 120, color: "#a855f7", kind: "blink",
           name: { en: "Blink", zh: "闪烁", de: "Teleport" },
-          desc: { en: "Instant 230px shadow-teleport forward with portal burst!", zh: "瞬间向前闪烁瞬移230距离并解除束缚！", de: "Sofortiger 230px Schatten-Teleport nach vorn!" } },
+          desc: { en: "[MOUSE TARGET] Click any spot on street/platform to shadow-teleport!", zh: "【鼠标点选】点击任意位置瞬间暗影闪烁并解除束缚！", de: "[MAUSZIEL] Klicke Zielpunkt für sofortigen Schatten-Teleport!" } },
         { slot: 3, unlockLv: 4, mpCost: 22, cdTicks: 195, color: "#22c55e", kind: "shadow_strike",
           name: { en: "Shadow Strike", zh: "暗影突袭(毒镖)", de: "Schattenschlag" },
           desc: { en: "Hurls a poisoned crescent glaive dealing burst + venom slow!", zh: "投掷剧毒新月飞镖，造成高额爆发与持续毒伤减速！", de: "Giftgleve verursacht hohen Sofort- & Giftschaden!" } },
@@ -996,6 +1026,51 @@
       ]
     }
   ];
+
+  const SKILL_TARGET_SPECS = {
+    // 1. Exact Destination Teleports (Click any spot / platform on screen!)
+    ult_archmage: { mode: "blink", radius: 115, icon: "☄️" },
+    blink: { mode: "blink", radius: 72, icon: "✨" },
+
+    // 2. Ground Area-of-Effect & Tactical Summon Placement Circles!
+    blizzard: { mode: "aoe", radius: 125, icon: "❄️" },
+    summon_water: { mode: "aoe", radius: 78, icon: "🌊" },
+    flame_strike: { mode: "aoe", radius: 125, icon: "🔥" },
+    ult_phoenix: { mode: "aoe", radius: 105, icon: "🔥" },
+    far_sight: { mode: "aoe", radius: 155, icon: "👁️" },
+    ult_earthquake: { mode: "aoe", radius: 205, icon: "🌋" },
+    serpent_ward: { mode: "aoe", radius: 82, icon: "🐍" },
+    ult_animate_dead: { mode: "aoe", radius: 105, icon: "💀" },
+    ult_death_decay: { mode: "aoe", radius: 190, icon: "🩸" },
+    ult_inferno: { mode: "aoe", radius: 175, icon: "☄️" },
+    force_nature: { mode: "aoe", radius: 95, icon: "🌳" },
+    owl_scout: { mode: "aoe", radius: 110, icon: "🦉" },
+
+    // 3. Unit / Enemy Lock-On Skills (Snaps onto closest enemy to mouse cursor, or self if allowSelf)!
+    holy_light: { mode: "unit", radius: 85, allowSelf: true, icon: "✨" },
+    storm_bolt: { mode: "unit", radius: 70, icon: "🔨" },
+    banish: { mode: "unit", radius: 90, icon: "🟢" },
+    siphon_mana: { mode: "unit", radius: 70, icon: "🔮" },
+    chain_lightning: { mode: "unit", radius: 75, icon: "⚡" },
+    healing_wave: { mode: "unit", radius: 80, allowSelf: true, icon: "💚" },
+    hex: { mode: "unit", radius: 75, icon: "🐸" },
+    death_coil: { mode: "unit", radius: 70, allowSelf: true, icon: "💀" },
+    frost_nova: { mode: "unit", radius: 145, icon: "❄️" },
+    sleep: { mode: "unit", radius: 85, icon: "💤" },
+    mana_burn: { mode: "unit", radius: 70, icon: "🔥" },
+    entangle: { mode: "unit", radius: 95, icon: "🌿" },
+    shadow_strike: { mode: "unit", radius: 70, icon: "🗡️" },
+
+    // 4. 2.5D Directional Skillshot Lines / Cones!
+    shockwave: { mode: "line", radius: 340, icon: "🌊" },
+    carrion_swarm: { mode: "line", radius: 340, icon: "🦇" },
+    impale: { mode: "line", radius: 310, icon: "🦂" },
+    searing_arrows: { mode: "line", radius: 360, icon: "🏹" }
+  };
+
+  function getSkillTargetSpec(skKey) {
+    return SKILL_TARGET_SPECS[skKey] || { mode: "none", radius: 0, icon: "★" };
+  }
 
   function getHeroById(heroId) {
     return MYTHIC_HEROES.find((h) => h.id === heroId) || MYTHIC_HEROES[12]; // default Demon Hunter
@@ -1477,6 +1552,7 @@
     t,
     locText,
     getHeroById,
+    getSkillTargetSpec,
     syncDOMLanguage,
     drawHeroSelectScreen,
     computeSkillMpCost,

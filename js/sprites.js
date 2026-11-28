@@ -2003,19 +2003,19 @@
   function drawFighter(ctx, f, camX, time, playerLevel = 1) {
     if (f.blinkHide) return;
 
-    if (f.isPlayer && f.inFighterJet && !f.isIllusion) {
+    if (f.isPlayer && f.inFighterJet && !f.isIllusion && !f._inDoorwayThreshold) {
       drawSwissFighterJet(ctx, f, f.x - camX, f.z - (f.y || 0), f.z, time);
       return;
     }
 
-    if (f.isPlayer && f.inRobot && (f.robotHp || 0) > 0 && !f.isIllusion) {
+    if (f.isPlayer && f.inRobot && (f.robotHp || 0) > 0 && !f.isIllusion && !f._inDoorwayThreshold) {
       drawZurichRobotMech(ctx, f, f.x - camX, f.z - (f.y || 0), f.z, time);
       return;
     }
 
     // 🚲🛴 STREET-MOUNTED PUBLIBIKE OR SWISS E-SCOOTER UNDERLAY (Hero sits on saddle / stands on deck)!
-    const onBike = Boolean(f.isPlayer && f.microRide === "publibike" && !f.inWater && !f.isIllusion);
-    const onScooter = Boolean(f.isPlayer && f.microRide === "escooter" && !f.inWater && !f.isIllusion);
+    const onBike = Boolean(f.isPlayer && f.microRide === "publibike" && !f.inWater && !f.isIllusion && !f._inDoorwayThreshold);
+    const onScooter = Boolean(f.isPlayer && f.microRide === "escooter" && !f.inWater && !f.isIllusion && !f._inDoorwayThreshold);
     const rideLiftY = onBike ? 16 : onScooter ? 10 : 0;
     if (onBike || onScooter) {
       const mSx = f.x - camX;
@@ -2215,7 +2215,7 @@
     ctx.fill();
 
     // 1b. RIVER, LAKE & STREET HYDROFLYING RIG (Over water: Surface Pump + Hose + Twin Water Columns; On street: Dorsal Tank + Mist Thrusters!)
-    if (f.isHydroflying && f.state !== "ko") {
+    if (f.isHydroflying && f.state !== "ko" && !f._inDoorwayThreshold) {
       const overWater = Boolean(f.inWater || !f.isPlayer);
       const pumpX = sx - (f.facing || 1) * 28;
       const foamR = 26 + Math.sin(time * 0.02 + (f.id || 0)) * 5;
@@ -2305,7 +2305,7 @@
     }
 
     // 2. PARAGLIDER WING CANOPY BILLOWING OVERHEAD!
-    if (f.isParagliding && f.state !== "ko") {
+    if (f.isParagliding && f.state !== "ko" && !f._inDoorwayThreshold) {
       const sway = Math.sin(time * 0.006 + (f.id || 0)) * 5;
       const wingY = sy - 168 + sway * 0.4;
       const wingMain = f.isPlayer ? "#dc2626" : "#f97316";
@@ -2388,7 +2388,9 @@
       ctx.fill();
     }
 
-    const walkCycle = onScooter
+    const walkCycle = f._forcePortalWalk
+      ? Math.sin(time * 0.024)
+      : onScooter
       ? 0
       : onBike
       ? Math.sin(time * (f.state === "walk" || f.state === "run" ? 0.03 : 0.015))
@@ -2396,7 +2398,13 @@
       ? Math.sin(time * (f.state === "run" ? 0.025 : 0.015))
       : 0;
     const legOffset = walkCycle * 4.2;
-    const bob = onBike || onScooter ? 0.5 : f.onSkis || f.isParagliding ? 1 : Math.abs(walkCycle * 1.5);
+    const bob = f._forcePortalWalk
+      ? Math.abs(walkCycle * 1.6)
+      : onBike || onScooter
+      ? 0.5
+      : f.onSkis || f.isParagliding
+      ? 1
+      : Math.abs(walkCycle * 1.5);
 
     // ALL 16 PLAYABLE HEROES (AND MIRROR IMAGE CLONES!) RENDER AS DISTINCT NON-HUMAN MYTHIC BEINGS!
     if (f.isPlayer && f.heroStyle) {
@@ -2405,6 +2413,9 @@
         ctx.globalAlpha = 0.44;
       } else if (f.isIllusion) {
         ctx.globalAlpha = 0.78;
+      }
+      if (typeof f._portalAlpha === "number" && f._portalAlpha < 1) {
+        ctx.globalAlpha *= Math.max(0, f._portalAlpha);
       }
       if (isBladestorm) {
         ctx.translate(0, -18);
@@ -2525,7 +2536,7 @@
         }
         ctx.restore();
       }
-      if (f.ultKind === "immolation_aura" && (f.ultTimer || 0) > 0) {
+      if ((f.immolationTimer || 0) > 0 || (f.ultKind === "immolation_aura" && (f.ultTimer || 0) > 0)) {
         ctx.save();
         for (let fi = 0; fi < 6; fi++) {
           const ang = time * 0.012 + (fi * Math.PI) / 3;
@@ -3952,7 +3963,17 @@
       }
     }
 
-    // 5. Enterable Shops & Training Campuses
+    // 5. Enterable Shops, Buildings & Training Campuses (with Animated Opening/Closing Double Doors!)
+    const portalAnim = (window.ZCR.game && window.ZCR.game.portalAnim) || null;
+    const getPortalOpenRatio = (pa) => {
+      if (!pa) return 0;
+      const u = Math.max(0, Math.min(1, (pa.timer || 0) / Math.max(1, pa.totalTicks || 40)));
+      if (pa.phase === "enter") {
+        return u < 0.24 ? u / 0.24 : u < 0.80 ? 1 : Math.max(0, 1 - (u - 0.80) / 0.20);
+      }
+      return u < 0.22 ? u / 0.22 : u < 0.82 ? 1 : Math.max(0, 1 - (u - 0.82) / 0.18);
+    };
+
     for (const door of zone.doors) {
       const dx = door.x - camX;
       if (dx < -220 || dx > W + 220) continue;
@@ -3969,22 +3990,53 @@
 
       drawRoundedBox(ctx, dx - 118, 316, 72, 76, 4, "#fef08a", "#0f172a", 3);
       drawRoundedBox(ctx, dx + 46, 316, 72, 76, 4, "#fef08a", "#0f172a", 3);
-      drawRoundedBox(ctx, dx - 30, 316, 60, 150, 4, "#090d16", "#eab308", 2.5);
 
-      if (nearDoor && nearDoor.shopId === door.shopId) {
+      const isActiveShopDoor = portalAnim && portalAnim.targetType === "shop" && Math.abs(portalAnim.doorX - door.x) <= 12;
+      const openAmt = isActiveShopDoor ? getPortalOpenRatio(portalAnim) : 0;
+
+      // Doorway Frame & Warm Lit Shop Interior Cavity (revealed as doors swing/slide open!)
+      drawRoundedBox(ctx, dx - 34, 314, 68, 152, 4, "#090d16", "#eab308", 2.5);
+      if (openAmt > 0.02) {
+        drawRect(ctx, dx - 30, 318, 60, 126, "#fef08a");
+        drawRect(ctx, dx - 30, 434, 60, 30, "#92400e");
+        // Warm golden shop light spilling onto the sidewalk!
+        ctx.fillStyle = `rgba(253, 224, 71, ${(0.36 * openAmt).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.moveTo(dx - 30, 466);
+        ctx.lineTo(dx + 30, 466);
+        ctx.lineTo(dx + 52, 504);
+        ctx.lineTo(dx - 52, 504);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Animated Double Shop Door Leaves (swing/slide apart when entering or exiting!)
+      const leafW = Math.max(5, Math.round(31 * (1 - openAmt * 0.82)));
+      drawRoundedBox(ctx, dx - 32, 317, leafW, 147, 2, "#1e293b", "#eab308", 1.5);
+      drawRoundedBox(ctx, dx + 32 - leafW, 317, leafW, 147, 2, "#1e293b", "#eab308", 1.5);
+      if (leafW >= 12) {
+        drawRect(ctx, dx - 28, 326, Math.max(4, leafW - 8), 54, "rgba(186, 230, 253, 0.45)");
+        drawRect(ctx, dx + 36 - leafW, 326, Math.max(4, leafW - 8), 54, "rgba(186, 230, 253, 0.45)");
+        drawRect(ctx, dx - 32 + leafW - 5, 392, 3, 14, "#facc15");
+        drawRect(ctx, dx + 34 - leafW, 392, 3, 14, "#facc15");
+      }
+
+      if (nearDoor && nearDoor.shopId === door.shopId && !portalAnim) {
         const floatY = Math.sin(time * 0.008) * 5;
         drawRoundedBox(ctx, dx - 116, 182 + floatY, 232, 38, 10, "#facc15", "#090d16", 3);
         drawCrispText(ctx, "▲ ENTER [E]", dx, 208 + floatY, { size: 18, align: "center", color: "#090d16", outline: null });
       }
     }
 
-    // 5b. PRIME TOWER SKYSCRAPER ELEVATORS!
+    // 5b. PRIME TOWER SKYSCRAPER ELEVATORS (with Animated Sliding Doors)!
     for (const elev of zone.elevators || []) {
       const ex = elev.x - camX;
       if (ex < -200 || ex > W + 200) continue;
 
       const enemiesLeft = (player && player._floorEnemiesLeft) || 0;
       const locked = elev.requireClear && enemiesLeft > 0;
+      const isActiveElev = portalAnim && portalAnim.targetType === "elevator" && Math.abs(portalAnim.doorX - elev.x) <= 12;
+      const elevOpen = isActiveElev ? getPortalOpenRatio(portalAnim) : 0;
 
       // Brushed Steel & Teal Glass Elevator Portal
       drawRoundedBox(ctx, ex - 76, 268, 152, 198, 8, "#0f172a", locked ? "#ef4444" : "#2dd4bf", 3.5);
@@ -3998,9 +4050,15 @@
         outline: null
       });
 
+      if (elevOpen > 0.02) {
+        drawRect(ctx, ex - 56, 288, 112, 172, "#e0f2fe");
+        drawRect(ctx, ex - 56, 434, 112, 26, "#475569");
+      }
+
       // Double Sliding Doors
-      drawRoundedBox(ctx, ex - 58, 286, 55, 176, 3, locked ? "#334155" : "#0d9488", "#cbd5e1", 2);
-      drawRoundedBox(ctx, ex + 3, 286, 55, 176, 3, locked ? "#334155" : "#0d9488", "#cbd5e1", 2);
+      const eLeafW = Math.max(7, Math.round(55 * (1 - elevOpen * 0.8)));
+      drawRoundedBox(ctx, ex - 58, 286, eLeafW, 176, 3, locked ? "#334155" : "#0d9488", "#cbd5e1", 2);
+      drawRoundedBox(ctx, ex + 58 - eLeafW, 286, eLeafW, 176, 3, locked ? "#334155" : "#0d9488", "#cbd5e1", 2);
 
       const statusMsg = locked
         ? `🔒 CLEAR ${enemiesLeft} GUARD${enemiesLeft > 1 ? "S" : ""}`
@@ -4171,11 +4229,14 @@
       }
     }
 
-    // 6. Transit / Rega Helipad / Mobility / Taxi Stops
+    // 6. Transit / Rega Helipad / Mobility / Taxi Stops (with Automatic Sliding Glass Station Doors!)
     const tLoc = window.ZCR.t || ((k) => k);
     for (const stop of zone.transitStops) {
       const sx = stop.x - camX;
       if (sx < -260 || sx > W + 260) continue;
+
+      const isActiveStation = portalAnim && portalAnim.targetType === "station" && Math.abs(portalAnim.doorX - stop.x) <= 16;
+      const stOpen = isActiveStation ? getPortalOpenRatio(portalAnim) : 0;
 
       const modeInfo = window.ZCR.TRANSIT_MODES[stop.mode];
       if (stop.mode === "rega") {
@@ -4190,16 +4251,38 @@
         if (window.ZCR.drawRegaHelicopter) {
           window.ZCR.drawRegaHelicopter(ctx, sx - 108, 366, time * 0.2, 0.58);
         }
+        if (stOpen > 0.02) {
+          drawRoundedBox(ctx, sx - 18, 392, Math.round(28 * stOpen), 38, 4, "#fef08a", "#dc2626", 2);
+        }
         drawRoundedBox(ctx, sx - 134, 290, 256, 36, 6, "#dc2626", "#ffffff", 2);
         drawCrispText(ctx, stop.label, sx - 6, 314, { size: 13, align: "center", color: "#ffffff", outlineWidth: 3 });
       } else {
-        drawRoundedBox(ctx, sx - 82, 336, 128, 128, 6, "rgba(30, 41, 59, 0.78)", "#cbd5e1", 2.5);
-        drawRect(ctx, sx - 86, 330, 136, 10, modeInfo.badgeColor);
-        drawRoundedBox(ctx, sx - 122, 290, 228, 36, 6, modeInfo.badgeColor, "#ffffff", 2);
-        drawCrispText(ctx, stop.label, sx - 8, 314, { size: 13, align: "center", color: "#ffffff", outlineWidth: 3 });
+        // Station / Terminal / Shelter Facade centered cleanly around stop.x (sx)!
+        drawRoundedBox(ctx, sx - 76, 336, 152, 128, 6, "rgba(30, 41, 59, 0.86)", "#cbd5e1", 2.5);
+        drawRect(ctx, sx - 80, 330, 160, 10, modeInfo.badgeColor);
+        drawRoundedBox(ctx, sx - 118, 290, 236, 36, 6, modeInfo.badgeColor, "#ffffff", 2);
+        drawCrispText(ctx, stop.label, sx, 314, { size: 13, align: "center", color: "#ffffff", outlineWidth: 3 });
+
+        // Station Automatic Sliding Glass Entrance Frame (sx - 34 .. sx + 34)
+        drawRoundedBox(ctx, sx - 36, 356, 72, 108, 4, "#090d16", "#94a3b8", 2);
+        if (stOpen > 0.02) {
+          drawRect(ctx, sx - 33, 359, 66, 82, "#fef9c3");
+          drawRect(ctx, sx - 33, 441, 66, 21, "#475569");
+          ctx.fillStyle = `rgba(186, 230, 253, ${(0.34 * stOpen).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.moveTo(sx - 33, 464);
+          ctx.lineTo(sx + 33, 464);
+          ctx.lineTo(sx + 54, 502);
+          ctx.lineTo(sx - 54, 502);
+          ctx.closePath();
+          ctx.fill();
+        }
+        const sLeafW = Math.max(5, Math.round(33 * (1 - stOpen * 0.82)));
+        drawRoundedBox(ctx, sx - 34, 358, sLeafW, 104, 2, "rgba(56, 189, 248, 0.45)", "#e2e8f0", 1.5);
+        drawRoundedBox(ctx, sx + 34 - sLeafW, 358, sLeafW, 104, 2, "rgba(56, 189, 248, 0.45)", "#e2e8f0", 1.5);
       }
 
-      if (nearTransit && nearTransit.label === stop.label) {
+      if (nearTransit && nearTransit.label === stop.label && !portalAnim) {
         const floatY = Math.sin(time * 0.008) * 5;
         drawRoundedBox(ctx, sx - 152, 198 + floatY, 304, 40, 10, "#38bdf8", "#090d16", 3);
         drawCrispText(ctx, tLoc("enterStationPrompt"), sx, 224 + floatY, {
@@ -4209,6 +4292,21 @@
           outline: null
         });
       }
+    }
+
+    if (portalAnim) {
+      const paSx = portalAnim.doorX - camX;
+      const paBanner =
+        portalAnim.phase === "enter"
+          ? tLoc("portalEntering", { label: portalAnim.label || "" })
+          : tLoc("portalExiting");
+      drawRoundedBox(ctx, paSx - 175, 182, 350, 36, 9, "#0f172a", "#4ade80", 2.4);
+      drawCrispText(ctx, paBanner, paSx, 206, {
+        size: 13.5,
+        align: "center",
+        color: "#4ade80",
+        outline: null
+      });
     }
 
     // 7. GROUND / SWIMMABLE LAKE / SKI SLOPE / PARAGLIDING CLIFF!
@@ -5599,22 +5697,67 @@
         ctx.fill();
       }
     } else if (sz.kind === "impale") {
-      // Erupting Subterranean Stone Spikes!
+      // Erupting 2.5D Subterranean Stone Spikes along aimed vector!
       const count = 6;
+      const stepX = typeof sz.stepX === "number" ? sz.stepX : (sz.dir || 1) * 46;
+      const stepZ = typeof sz.stepZ === "number" ? sz.stepZ : 0;
+      const dirSign = Math.sign(stepX || sz.dir || 1) || 1;
       for (let s = 0; s < count; s++) {
-        const spX = sx + sz.dir * (s * 46);
-        const h = 48 + Math.sin((sz.timer / 24) * Math.PI) * 28;
+        const spX = sx + stepX * s;
+        const spZ = sz.z + stepZ * s;
+        const h = 48 + Math.sin((sz.timer / 26) * Math.PI) * 28;
         ctx.fillStyle = "#57534e";
         ctx.strokeStyle = "#a855f7";
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(spX - 13, sz.z + 2);
-        ctx.lineTo(spX + sz.dir * 6, sz.z - h);
-        ctx.lineTo(spX + 13, sz.z + 2);
+        ctx.moveTo(spX - 13, spZ + 2);
+        ctx.lineTo(spX + dirSign * 6, spZ - h);
+        ctx.lineTo(spX + 13, spZ + 2);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
       }
+    } else if (sz.kind === "death_decay") {
+      // Lich Mouse-Targeted Swirling Crimson Death & Decay Vortex!
+      const spin = time * 0.012;
+      ctx.fillStyle = "rgba(153, 27, 27, 0.28)";
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(sx, sz.z, sz.radius, Math.max(28, sz.radius * 0.24), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      for (let r = 0; r < 6; r++) {
+        const ang = spin + (r * Math.PI) / 3;
+        const rx = sx + Math.cos(ang) * (sz.radius * 0.65);
+        const ry = sz.z + Math.sin(ang) * (sz.radius * 0.16);
+        drawRoundedBox(ctx, rx - 6, ry - 12 - ((time * 0.08 + r * 9) % 36), 12, 12, 6, "#dc2626", "#fca5a5", 1.2);
+      }
+    } else if (sz.kind === "earthquake") {
+      // Far Seer Mouse-Targeted Tectonic Fault Crater!
+      ctx.fillStyle = "rgba(180, 83, 9, 0.26)";
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(sx, sz.z, sz.radius, Math.max(30, sz.radius * 0.24), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "#fef08a";
+      ctx.lineWidth = 2.5;
+      for (let c = -2; c <= 2; c++) {
+        ctx.beginPath();
+        ctx.moveTo(sx + c * 52 - 18, sz.z - 10);
+        ctx.lineTo(sx + c * 52 + 4, sz.z + 2);
+        ctx.lineTo(sx + c * 52 + 22, sz.z + 11);
+        ctx.stroke();
+      }
+    } else if (sz.kind === "holy_pillar") {
+      // Paladin / Celestial Sky Light Pillar!
+      const alpha = Math.min(0.78, (sz.timer / 28) * 0.78);
+      ctx.fillStyle = `rgba(253, 224, 71, ${alpha.toFixed(2)})`;
+      ctx.fillRect(sx - 26, 64, 52, Math.max(40, sz.z - 64));
+      ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.85).toFixed(2)})`;
+      ctx.fillRect(sx - 10, 64, 20, Math.max(40, sz.z - 64));
     }
     ctx.restore();
   }
@@ -6031,6 +6174,144 @@
     });
   }
 
+  function drawSkillTargetReticle(ctx, skillTarget, resolved, player, camX, time = 0) {
+    if (!skillTarget || !resolved || !player) return;
+    const tFn = window.ZCR.t || ((k) => k);
+    const W = 1280;
+    const pSx = player.x - camX;
+    const pSy = player.z - (player.y || 0) - 36;
+    const tx = resolved.worldX - camX;
+    const ty = resolved.worldZ - (resolved.landingY || 0);
+    const col = skillTarget.color || "#38bdf8";
+    const pulse = 1 + Math.sin(time * 0.014) * 0.08;
+
+    ctx.save();
+
+    // 1. Dashed Trajectory Preview Line from Hero to Cursor Reticle
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    if (skillTarget.mode === "blink") {
+      const midX = (pSx + tx) * 0.5;
+      const midY = Math.min(pSy, ty) - 75;
+      ctx.moveTo(pSx, pSy);
+      ctx.quadraticCurveTo(midX, midY, tx, ty - 18);
+    } else {
+      ctx.moveTo(pSx, pSy);
+      ctx.lineTo(tx, ty - (skillTarget.mode === "unit" && resolved.lockedEnemy ? 38 : 6));
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 2. Mode-Specific Ground / Enemy / Line Reticle
+    if (skillTarget.mode === "blink") {
+      // Glowing Teleport Destination Portal Rings + Hero Landing Preview!
+      ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(tx, ty, 38 * pulse, 13 * pulse, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(tx, ty, 22, 8, (time * 0.01) % Math.PI, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Translucent Ghost Silhouette at Destination
+      drawRoundedBox(ctx, tx - 14, ty - 68, 28, 64, 8, "rgba(125, 211, 252, 0.34)", col, 2);
+      const tag = resolved.onPlatform ? "✨ CLICK: TELEPORT TO PLATFORM" : "✨ CLICK: TELEPORT HERE";
+      drawRoundedBox(ctx, tx - 98, ty - 96, 196, 22, 6, "#090d16", "#fde047", 1.6);
+      drawCrispText(ctx, tag, tx, ty - 81, { size: 10.5, align: "center", color: "#fde047", outline: null });
+    } else if (skillTarget.mode === "aoe") {
+      const rad = Math.max(60, skillTarget.radius || 120);
+      ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(tx, ty, rad * pulse, Math.max(22, rad * 0.25) * pulse, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner Crosshair Ring
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(tx - 18, ty);
+      ctx.lineTo(tx + 18, ty);
+      ctx.moveTo(tx, ty - 12);
+      ctx.lineTo(tx, ty + 12);
+      ctx.stroke();
+    } else if (skillTarget.mode === "unit") {
+      const le = resolved.lockedEnemy;
+      const ux = le ? le.x - camX : tx;
+      const uy = le ? le.z - (le.y || 0) - 38 : ty - 28;
+      ctx.strokeStyle = le ? "#4ade80" : "#fde047";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(ux, uy, 30 * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+      const label = le
+        ? `🎯 ${le.name || "TARGET"} (Lv.${le.level || 1})`
+        : resolved.selfTarget
+        ? "💚 SELF HEAL / CAST"
+        : "🎯 HOVER ENEMY & CLICK";
+      drawRoundedBox(ctx, ux - 86, uy - 54, 172, 22, 6, "#090d16", le ? "#4ade80" : "#fde047", 1.6);
+      drawCrispText(ctx, label, ux, uy - 39, {
+        size: 10.5,
+        align: "center",
+        color: le ? "#4ade80" : "#fde047",
+        outline: null
+      });
+    } else if (skillTarget.mode === "line") {
+      const dx = resolved.worldX - player.x;
+      const dz = resolved.worldZ - player.z;
+      const len = Math.max(1, Math.hypot(dx, dz));
+      const reach = skillTarget.radius || 320;
+      const endX = pSx + (dx / len) * reach;
+      const endY = (player.z - 12) + (dz / len) * Math.min(130, reach * 0.45);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 10;
+      ctx.globalAlpha = 0.35;
+      ctx.beginPath();
+      ctx.moveTo(pSx, player.z - 12);
+      ctx.lineTo(endX, endY);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(endX, endY, 14 * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 3. Top-Center Aiming Instruction Banner
+    const keyNum = (skillTarget.slotIdx || 0) + 1;
+    const promptKey =
+      skillTarget.mode === "blink"
+        ? "aimTeleportPrompt"
+        : skillTarget.mode === "aoe"
+        ? "aimAoePrompt"
+        : skillTarget.mode === "unit"
+        ? "aimUnitPrompt"
+        : "aimLinePrompt";
+    const bannerStr = tFn(promptKey, { skill: skillTarget.name || "SKILL", key: keyNum });
+    const bw = Math.min(820, Math.max(480, bannerStr.length * 8.6 + 40));
+    drawRoundedBox(ctx, (W - bw) / 2, 134, bw, 34, 9, "rgba(9, 13, 22, 0.95)", "#4ade80", 2.4);
+    drawCrispText(ctx, bannerStr, W / 2, 156, {
+      size: 13,
+      align: "center",
+      family: FONT_MONO,
+      color: "#4ade80",
+      outline: null
+    });
+
+    ctx.restore();
+  }
+
   window.ZCR = window.ZCR || {};
   Object.assign(window.ZCR, {
     FONT_UI,
@@ -6064,6 +6345,7 @@
     drawResurrectionOverlayBanner,
     drawPlayerStatusTimerBadge,
     drawParkedMicromobility,
+    drawSkillTargetReticle,
     drawZoneWorld,
     drawCaptiveRoli,
     drawShopInterior,

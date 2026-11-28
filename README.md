@@ -1,6 +1,6 @@
-# 🇨🇭 Limmat City Ransom: Operation Edelweiss (`v1.1.0`)
+# 🇨🇭 Limmat City Ransom: Operation Edelweiss (`v1.1.1`)
 
-> **Current Release: Version `1.1.0`** — See [`CHANGELOG.md`](./CHANGELOG.md) and [`VERSION`](./VERSION) for full release notes and version history.
+> **Current Release: Version `1.1.1`** — See [`CHANGELOG.md`](./CHANGELOG.md) and [`VERSION`](./VERSION) for full release notes and version history.
 
 A zero-dependency, high-resolution (`1280×720` Retina) HTML5 Canvas beat-'em-up RPG inspired by *Kunio-kun / River City Ransom* — set across **Zürich** (*Bahnhofstrasse, Grossmünster, Zürich Opernhaus, Landesmuseum, ETH Polyterrasse, ETH Hönggerberg, USZ / UZH Irchel, Stadelhofen, Zoo Zürich, Uetliberg, Sihlwald Forest, Hallenbad Oerlikon & Prime Tower*), **Heididorf Maienfeld (*Heidi & Alm-Öhi*)**, **Meiringen Swiss Air Force Base (*Free Fighter Jet*)**, **Swiss Folklore Forests**, **all 26 Swiss Cantons**, and **71 playable locations worldwide**.
 
@@ -23,7 +23,7 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
 | **`J`** or **`Z`** | **3-Hit Combo** / Pick Up Weapon / Smash Crates / Confirm |
 | **`K`** or **`X`** | **3-Hit Kick Combo** / Throw Held Weapon / Back |
 | **`Space`** | **Jump onto Platforms & Balconies** • **`Down + Space`** Drop Down • **`Down + J/K` (Air)** **Meteor Plunge Slam!** |
-| **`1` / `2` / `3` / `4`** | **Mythic Hero Skills**: `[1]` Lv.1 • `[2]` Lv.2 • `[3]` Lv.4 • `[4]` Lv.6 Ultimate |
+| **`1` / `2` / `3` / `4` + `Left-Click`** | **Mythic Hero Skills**: Press `[1–4]` then **Left-Click** map to aim Teleport / AoE / Unit / Line skills (`Right-Click`/`Esc` cancels, double-tap quick-casts!) |
 | **`F`** | **Enter / Exit Piloted Zürich Robot** *(or Free Meiringen Air Base Fighter Jet!)* |
 | **`V` / `G`** | **`[V]` Rent / Switch Swiss PubliBike (`65 HP`) or E-Scooter (`45 HP`)** at docks • **`[G]` Leave / Re-Mount Bike Anywhere** |
 | **`P`** | **Mount / Unmount Swiss Paraglider Wing** *(works on streets, cliffs & across scenes once owned!)* |
@@ -107,8 +107,8 @@ limmat-city-ransom/
 │   ├── vehicles.js   # Vector VBZ Cobra tram, Rega H145, PubliBike/E-Scooter riders, SBB/TGV & airliners
 │   ├── sprites.js    # Mythic hero, Exo-Mech, Fighter Jet, Folklore Forest, Drone & Hydrofly sprites + 26 flags
 │   └── game.js       # Core 60fps loop, physics, dynamic level scaling, combat & state machine
-├── CHANGELOG.md      # Version history & v1.1.0 / v1.0.0 release notes
-├── VERSION           # Current semantic version (1.1.0)
+├── CHANGELOG.md      # Version history & v1.1.1 / v1.1.0 / v1.0.0 release notes
+├── VERSION           # Current semantic version (1.1.1)
 └── README.md
 ```
 
