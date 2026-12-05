@@ -33,6 +33,9 @@
     HYDRO_KO_QUOTES,
     SKI_KO_QUOTES,
     PARA_KO_QUOTES,
+    MOTO_KO_QUOTES,
+    SWISS_WATCHES,
+    getWatchSpec,
     BEAST_KO_QUOTES,
     TAUNT_QUOTES,
     SWISS_CANTONS,
@@ -439,6 +442,8 @@
     clockTick: 0,
     timePhase: "day",
     isNight: false,
+    nocturnalEpochs: 0,
+    zoneRespawnState: {},
     weather: "sunny", // sunny | rainy | snowy | indoor
     weatherTimer: 2100,
     hitstopTimer: 0,
@@ -554,6 +559,8 @@
       isParagliding: false,
       paraglideMounted: false,
       waterGearMode: null, // "hydrofly" | "swim" | null
+      ownedWatches: [],
+      equippedWatch: null,
       _floorEnemiesLeft: 0,
       hp: 94,
       maxHp: 94,
@@ -806,6 +813,9 @@
     game.clockTick = 0;
     game.timePhase = "day";
     game.isNight = false;
+    game.nocturnalEpochs = 0;
+    game.zoneRespawnState = {};
+    game.zoneIndex = -1;
     game.weather = "sunny";
     game.weatherTimer = 2100;
     game.hitstopTimer = 0;
@@ -847,11 +857,13 @@
     ];
     const maxMp = 30 + scaledLv * 14;
 
-    // Assign Mythic Hero Abilities to Human Enemies or Beast Badges to Creatures!
-    let enemySkills = ["storm_bolt"];
-    let skillBadge = "⚡";
+    // Assign Tactical Squad Roles & Hero-Like Crowd-Control / Support Skill Kits to Enemies!
+    let enemySkills = ["storm_bolt", "dizzy_star"];
+    let skillBadge = "💫";
+    let squadRole = "vanguard";
     if (tpl.isBeast) {
       enemySkills = [];
+      squadRole = "beast";
       const bIcons = {
         bat: "🦇",
         dog: "🐕",
@@ -868,24 +880,34 @@
         sky_gunship: "🚁"
       };
       skillBadge = bIcons[tpl.beastKind] || "🐾";
+    } else if (tpl.isMotoGang) {
+      enemySkills = [];
+      squadRole = "flanker";
+      skillBadge = "🏍️";
     } else if (tpl.type === "boss") {
-      enemySkills = ["shockwave", "mana_burn", "storm_bolt", "healing_wave", "bladestorm", "avatar"];
+      enemySkills = ["dizzy_star", "cripple_slow", "storm_bolt", "squad_heal", "bladestorm", "avatar"];
+      squadRole = "boss";
       skillBadge = "👑";
     } else if (tpl.isAirportCriminal) {
-      enemySkills = scaledLv >= 4 ? ["wind_walk", "shockwave", "bladestorm"] : ["wind_walk", "shockwave"];
+      enemySkills = scaledLv >= 4 ? ["dizzy_star", "cripple_slow", "wind_walk", "squad_roar", "bladestorm"] : ["dizzy_star", "cripple_slow", "wind_walk"];
+      squadRole = "vanguard";
       skillBadge = "🌪️";
-    } else if (templateKey === "hydroflyer") {
-      enemySkills = ["shockwave", "frost_nova"];
-      skillBadge = "🌊";
+    } else if (templateKey === "hydroflyer" || templateKey === "skier") {
+      enemySkills = ["cripple_slow", "frost_nova", "shockwave"];
+      squadRole = "caster";
+      skillBadge = "❄️";
     } else if (templateKey === "suit" || templateKey === "diver") {
-      enemySkills = scaledLv >= 3 ? ["mana_burn", "frost_nova"] : ["mana_burn"];
-      skillBadge = "🔥";
+      enemySkills = scaledLv >= 3 ? ["cripple_slow", "frost_nova", "mana_burn", "dizzy_star"] : ["cripple_slow", "frost_nova", "mana_burn"];
+      squadRole = "caster";
+      skillBadge = "❄️";
     } else if (templateKey === "punk" || templateKey === "paraglider") {
-      enemySkills = scaledLv >= 3 ? ["entangle", "healing_wave", "chain_lightning"] : ["entangle", "healing_wave"];
+      enemySkills = scaledLv >= 3 ? ["dizzy_star", "entangle", "squad_heal", "chain_lightning"] : ["dizzy_star", "entangle", "squad_heal"];
+      squadRole = "support";
       skillBadge = "🌿";
     } else {
-      enemySkills = scaledLv >= 3 ? ["storm_bolt", "shockwave"] : ["storm_bolt"];
-      skillBadge = "⚡";
+      enemySkills = scaledLv >= 3 ? ["dizzy_star", "storm_bolt", "squad_roar", "shockwave"] : ["dizzy_star", "storm_bolt", "squad_roar"];
+      squadRole = "vanguard";
+      skillBadge = "💫";
     }
 
     const startY = isPara ? 78 + Math.random() * 30 : isHydro ? 68 + Math.random() * 14 : tpl.isAerial ? tpl.hoverY || 74 : 0;
@@ -896,6 +918,9 @@
       type: tpl.type,
       isBeast: Boolean(tpl.isBeast),
       beastKind: tpl.beastKind || null,
+      isMotoGang: Boolean(tpl.isMotoGang),
+      motoWindup: 0,
+      motoChargeTimer: 0,
       isAerial: Boolean(tpl.isAerial),
       hoverY: tpl.hoverY || 0,
       lowProfile: Boolean(tpl.lowProfile),
@@ -909,9 +934,13 @@
       level: scaledLv,
       xp: scaledXp,
       isAirportCriminal: Boolean(tpl.isAirportCriminal),
+      squadRole,
+      allyBuffTimer: 0,
+      collabRushTimer: 0,
+      spawnSlotKey: null,
       enemySkills,
       skillBadge,
-      skillCd: 55 + Math.floor(Math.random() * 55),
+      skillCd: 38 + Math.floor(Math.random() * 44),
       mpRegenTick: 0,
       enemyAvatarTimer: 0,
       enemyBladestormTimer: 0,
@@ -954,7 +983,14 @@
   }
 
   function loadZone(index, spawnX, speakArrival = false) {
-    const prevCity = game.zoneIndex !== undefined && ZONES[game.zoneIndex] ? ZONES[game.zoneIndex].city : null;
+    const prevZoneIndex = game.zoneIndex;
+    const prevCity = prevZoneIndex !== undefined && prevZoneIndex >= 0 && ZONES[prevZoneIndex] ? ZONES[prevZoneIndex].city : null;
+    if (prevZoneIndex !== undefined && prevZoneIndex >= 0 && prevZoneIndex !== index) {
+      const prevResp = game.zoneRespawnState && game.zoneRespawnState[prevZoneIndex];
+      if (prevResp && prevResp.killedSlots && prevResp.killedSlots.size > 0) {
+        prevResp.playerHasLeftSinceKill = true;
+      }
+    }
     game.zoneIndex = index;
     const zone = ZONES[index];
     const p = game.player;
@@ -1074,8 +1110,8 @@
       if (sm.isAnimalAlly) sm.timer = Math.max(sm.timer, 1200);
       const sideOff = idx % 2 === 0 ? -48 - idx * 16 : 48 + idx * 16;
       sm.x = Math.max(54, Math.min(zone.width - 54, p.x + sideOff));
-      sm.z = Math.max(Z_MIN + 8, Math.min(Z_MAX - 8, p.z + (idx % 2 === 0 ? -10 : 10)));
-      sm.y = sm.kind === "phoenix" || sm.kind === "owl_companion" ? 78 : 0;
+      sm.z = clampSummonZToDryLand(sm, p.z + (idx % 2 === 0 ? -10 : 10), zone);
+      sm.y = sm.isFlyingAlly || sm.beastKind === "war_hawk" || sm.kind === "phoenix" || sm.kind === "owl_companion" ? 88 : 0;
       sm.vy = 0;
       sm.facing = p.facing || 1;
     });
@@ -1109,46 +1145,91 @@
       return;
     }
 
+    // Zone Persistence & Nocturnal Regeneration:
+    // Killed enemies stay dead if you re-enter prematurely; they ONLY regenerate AFTER a nocturnal change
+    // AND after the character has left the scene and re-entered!
+    if (!game.zoneRespawnState) game.zoneRespawnState = {};
+    let zResp = game.zoneRespawnState[index];
+    let regeneratedAfterNocturnal = false;
+    if (zResp && zResp.killedSlots && zResp.killedSlots.size > 0) {
+      if (zResp.playerHasLeftSinceKill && (game.nocturnalEpochs || 0) > (zResp.lastKillEpoch || 0)) {
+        zResp.killedSlots.clear();
+        zResp.playerHasLeftSinceKill = false;
+        regeneratedAfterNocturnal = true;
+      }
+    } else if (!zResp) {
+      zResp = { killedSlots: new Set(), lastKillEpoch: game.nocturnalEpochs || 0, playerHasLeftSinceKill: false };
+      game.zoneRespawnState[index] = zResp;
+    }
+
+    const pushZoneSlotEnemy = (slotKey, templateKey, ex, ez, inWater = false) => {
+      if (zResp && zResp.killedSlots && zResp.killedSlots.has(slotKey)) return null;
+      const clampedEx = Math.max(120, Math.min(zone.width - 120, ex));
+      const foe = spawnEnemy(templateKey, clampedEx, ez, inWater);
+      foe.spawnSlotKey = slotKey;
+      game.enemies.push(foe);
+      return foe;
+    };
+
     const beastPool = getZoneBeastPool ? getZoneBeastPool(zone) : ["dog", "bat"];
 
     if (zone.isAirBaseZone) {
-      // Swiss Air Force Base Aerial Dogfight Squadron (Enemy Viper Fighter Jets & Rotor Gunships)!
-      [960, 1280, 1620, 1960, 2260].forEach((px, i) => {
+      // Swiss Air Force Base Aerial Dogfight Squadron (7 Enemy Viper Fighter Jets & Rotor Gunships)!
+      [880, 1120, 1360, 1600, 1840, 2060, 2280].forEach((px, i) => {
         const airType = i % 2 === 0 ? "enemy_jet" : "sky_gunship";
-        game.enemies.push(spawnEnemy(airType, px, 535 + (i % 3) * 42, false));
+        pushZoneSlotEnemy(`air_${i}`, airType, px, 530 + (i % 3) * 42, false);
       });
     } else if (zone.isForestZone) {
-      // Aggressive Swiss Primeval Forest Pack: Wild Lynx, Tatzelwurm Wyrms & Sennentuntschi Folklore Ghosts!
-      [580, 860, 1140, 1420, 1720, 2020].forEach((px, i) => {
-        if (Math.abs(px - p.x) < 150) return;
+      // Aggressive Swiss Primeval Forest Pack (8 Wild Lynx, Tatzelwurm Wyrms & Sennentuntschi Ghosts)!
+      [520, 740, 960, 1180, 1420, 1660, 1890, 2110].forEach((px, i) => {
+        if (Math.abs(px - p.x) < 145) return;
         const fType = beastPool[(i + index) % beastPool.length];
-        const pz = Z_MIN + 22 + ((i * 37) % Math.max(30, Z_MAX - Z_MIN - 44));
-        game.enemies.push(spawnEnemy(fType, px, pz, false));
+        const pz = Z_MIN + 20 + ((i * 33) % Math.max(30, Z_MAX - Z_MIN - 40));
+        pushZoneSlotEnemy(`forest_${i}`, fType, px, pz, false);
       });
     } else if (zone.isParaglideZone) {
-      [1080, 1520, 1980].forEach((px, i) => {
-        game.enemies.push(spawnEnemy(i === 1 ? "bat" : "paraglider", px, 540 + i * 45, false));
+      [980, 1260, 1540, 1820, 2100].forEach((px, i) => {
+        pushZoneSlotEnemy(`para_${i}`, i % 2 === 1 ? "bat" : "paraglider", px, 535 + (i % 3) * 38, false);
       });
     } else if (zone.isPrimeTower) {
-      // Prime Tower Floor-by-Floor Syndicate Squad + Security Robo-Hound!
-      const floorPositions = [680, 1020, 1340];
+      // Prime Tower Floor-by-Floor Coordinated Syndicate Squad (5 Guards + Robo-Hounds)!
+      const floorPositions = [580, 820, 1060, 1280, 1480];
       floorPositions.forEach((px, i) => {
-        const gType = i === 1 && zone.towerFloor === 18 ? "robodog" : zone.gangTypes[i % zone.gangTypes.length];
-        game.enemies.push(spawnEnemy(gType, px, 540 + (i % 2) * 55, false));
+        const gType = (i === 1 || i === 3) && zone.towerFloor === 18 ? "robodog" : zone.gangTypes[i % zone.gangTypes.length];
+        pushZoneSlotEnemy(`tower_${i}`, gType, px, 535 + (i % 3) * 38, false);
       });
     } else {
       const gangPool = zone.gangTypes;
-      const positions = zone.hasBoss ? [780, 1120, 1420, 1580] : [700, 980, 1340, 1680];
+      const canHaveBikers =
+        !zone.carFree &&
+        !zone.isSkiZone &&
+        !zone.isParaglideZone &&
+        !zone.isIndoorPool &&
+        !zone.cantonAlps &&
+        zone.theme !== "heididorf";
+      // Coordinated 7-Enemy Street Squads (Vanguards, Disablers/Casters, Motorcycle Bikers & Regional Beasts)!
+      const positions = zone.hasBoss
+        ? [640, 880, 1120, 1340, 1520, 1640]
+        : [540, 770, 1020, 1280, 1540, 1790, 2010];
+      const tacticalHumanCycle = ["rowdy", "suit", "punk"];
       positions.forEach((px, i) => {
-        if (Math.abs(px - p.x) < 170) return;
-        // Mix Human Gang Enforcers with Regional Beasts (Bats, Dogs, Wolves, Bears, Robo-Dogs, Boars)!
-        const useBeast = i === 1 || i === 3;
-        const gType = useBeast
-          ? beastPool[(i + index) % beastPool.length]
-          : gangPool[i % gangPool.length];
+        if (Math.abs(px - p.x) < 155) return;
+        const useBiker = canHaveBikers && (i === 2 || (i === 5 && (gangPool.includes("biker") || gangPool.includes("moto_captain"))));
+        const useBeast = i === 1 || i === 4;
+        let gType;
+        if (useBiker) {
+          gType = (i + index) % 3 === 0 ? "moto_captain" : "biker";
+        } else if (useBeast) {
+          gType = beastPool[(i + index) % beastPool.length];
+        } else if (zone.isSkiZone) {
+          gType = gangPool[i % gangPool.length];
+        } else {
+          // Ensure diverse squad mix (Vanguard + Slow/Frost Caster + Dizzy/Heal Support) so enemies collaborate!
+          gType = i % 2 === 0 ? gangPool[i % gangPool.length] : tacticalHumanCycle[(i + index) % tacticalHumanCycle.length];
+        }
         const maxLandZ = zone.hasSwimmableLake ? 572 : Z_MAX - 24;
-        const pz = Z_MIN + 20 + ((i * 41) % Math.max(30, maxLandZ - Z_MIN - 20));
-        game.enemies.push(spawnEnemy(gType, px, pz, false));
+        const pz = Z_MIN + 18 + ((i * 37) % Math.max(30, maxLandZ - Z_MIN - 18));
+        pushZoneSlotEnemy(`land_${i}`, gType, px, pz, false);
       });
     }
 
@@ -1162,16 +1243,20 @@
 
     if (zone.hasSwimmableLake && zone.waterEnemyCount) {
       const waterPool = getZoneWaterBeastPool ? getZoneWaterBeastPool(zone) : ["swan", "diver"];
-      const totalWater = !zone.isIndoorPool ? Math.max(3, zone.waterEnemyCount) : zone.waterEnemyCount;
+      const totalWater = !zone.isIndoorPool ? Math.max(4, zone.waterEnemyCount + 1) : zone.waterEnemyCount;
       for (let w = 0; w < totalWater; w++) {
         // Outdoor Rivers & Lakes always spawn both Aquatic Beasts/Divers AND soaring Hydroflyer Jet-Aces!
-        const wType = !zone.isIndoorPool && w === totalWater - 1 ? "hydroflyer" : waterPool[w % waterPool.length];
-        game.enemies.push(spawnEnemy(wType, 580 + w * 480, 622 + (w % 2) * 34, true));
+        const wType = !zone.isIndoorPool && w >= totalWater - 1 ? "hydroflyer" : waterPool[w % waterPool.length];
+        pushZoneSlotEnemy(`water_${w}`, wType, 520 + w * 410, 620 + (w % 2) * 34, true);
       }
     }
 
     if (zone.hasBoss && !game.bossDefeated) {
       game.enemies.push(spawnEnemy("boss", 1720, 590, false));
+    }
+
+    if (regeneratedAfterNocturnal && game.enemies.length > 0) {
+      addFloatText("🌙 NOCTURNAL SHIFT — GANGS REGENERATED!", VIEW_W / 2, 192, "#fca5a5");
     }
 
     p._floorEnemiesLeft = game.enemies.filter((e) => !e.inWater).length;
@@ -1204,10 +1289,16 @@
   // --- WORLD CLOCK (DAY / EVENING / NIGHT) & WEATHER CONTROLLERS ---
   function advanceWorldMinutes(deltaMinutes, announceTransition = true) {
     const prevPhase = game.timePhase || "day";
+    const prevIsNight = Boolean(game.isNight);
     game.worldMinutes = (((game.worldMinutes + deltaMinutes) % 1440) + 1440) % 1440;
     const info = getTimeOfDayInfo ? getTimeOfDayInfo(game.worldMinutes) : { phase: "day", isNight: false };
     game.timePhase = info.phase;
     game.isNight = info.isNight;
+
+    // Count a nocturnal shift whenever Day/Dusk <-> Night flips OR a >=12h journey crosses night!
+    if (prevIsNight !== Boolean(info.isNight) || Math.abs(deltaMinutes) >= 720) {
+      game.nocturnalEpochs = (game.nocturnalEpochs || 0) + 1;
+    }
 
     if (announceTransition && game.player && game.mode === "street") {
       if (prevPhase !== "night" && info.phase === "night") {
@@ -1222,8 +1313,25 @@
   }
 
   function setWorldTime(minutes, announce = false) {
-    game.worldMinutes = 0;
-    return advanceWorldMinutes(minutes, announce);
+    const prevPhase = game.timePhase || "day";
+    const prevIsNight = Boolean(game.isNight);
+    game.worldMinutes = (((minutes) % 1440) + 1440) % 1440;
+    const info = getTimeOfDayInfo ? getTimeOfDayInfo(game.worldMinutes) : { phase: "day", isNight: false };
+    game.timePhase = info.phase;
+    game.isNight = info.isNight;
+    if (prevIsNight !== Boolean(info.isNight)) {
+      game.nocturnalEpochs = (game.nocturnalEpochs || 0) + 1;
+    }
+    if (announce && game.player && game.mode === "street") {
+      if (prevPhase !== "night" && info.phase === "night") {
+        audio.sfxNightfall();
+        addFloatText(t("nightfallWarn"), VIEW_W / 2, 162, "#f87171");
+      } else if (prevPhase === "night" && info.phase !== "night") {
+        audio.sfxDaybreak();
+        addFloatText(t("daybreakMsg"), VIEW_W / 2, 162, "#fde047");
+      }
+    }
+    return info;
   }
 
   function setWeather(weatherKind) {
@@ -1360,30 +1468,39 @@
       triggerImpact(2, 7, 3.5);
       addHitSparks(sx, sy, "#fde047", 16);
       addFloatText(t("mysteryJackpot", { chf: cash }), sx, sy - 28, "#fde047");
-    } else if (outcome === "animal_ally") {
-      const allyPool = ["dog", "wolf", "bear", "robodog"];
-      const beastKind = allyPool[Math.floor(Math.random() * allyPool.length)];
+    } else if (outcome === "animal_ally" || (typeof outcome === "string" && outcome.startsWith("ally:"))) {
+      const allyPool = ["quillbeast", "war_hawk", "boar", "quillbeast", "war_hawk", "dog", "wolf", "bear", "robodog"];
+      const forcedBeast = typeof outcome === "string" && outcome.startsWith("ally:") ? outcome.slice(5) : null;
+      const beastKind = forcedBeast || allyPool[Math.floor(Math.random() * allyPool.length)];
+      const isFlying = beastKind === "war_hawk";
+      const zone = ZONES[game.zoneIndex];
       const allyName = t(`ally_${beastKind}`);
-      game.summons.push({
+      const newAlly = {
         id: uidCounter++,
         kind: "animal_ally",
         isAnimalAlly: true,
+        isFlyingAlly: isFlying,
         beastKind,
         allyName,
         x: mb.x,
         z: mb.z,
-        y: Math.max(0, mb.y || 0),
-        vy: 5.5,
+        y: isFlying ? 90 : Math.max(0, mb.y || 0),
+        vy: isFlying ? 0 : 5.5,
+        orbitAngle: Math.random() * Math.PI * 2,
+        diveTimer: 0,
         facing: p.facing,
         atkCd: 10,
         atkAnim: 0,
-        timer: 1320 // 22 seconds of loyal combat support!
-      });
+        timer: beastKind === "war_hawk" || beastKind === "quillbeast" ? 1560 : 1320
+      };
+      newAlly.z = clampSummonZToDryLand(newAlly, mb.z, zone);
+      game.summons.push(newAlly);
       audio.sfxMysteryAlly();
       triggerImpact(3, 8, 4);
-      addHitSparks(sx, sy, "#86efac", 15);
-      addFloatText(t("mysteryAlly", { ally: allyName }), sx, sy - 28, "#4ade80");
-      addBubble(`🐾 ${allyName}!`, p, 75);
+      addHitSparks(sx, sy, isFlying ? "#38bdf8" : "#86efac", 15);
+      addFloatText(t("mysteryAlly", { ally: allyName }), sx, sy - 28, isFlying ? "#38bdf8" : "#4ade80");
+      addBubble(`${isFlying ? "🦅" : beastKind === "quillbeast" ? "🦔" : beastKind === "boar" ? "🐗" : "🐾"} ${allyName}!`, p, 75);
+      outcome = "animal_ally";
     } else if (outcome === "dizzy") {
       // Bad Luck 1: Dizzy Trap for 3 seconds (spinning stars overhead!)
       p.dizzyTimer = 180;
@@ -2643,7 +2760,15 @@
     }
 
     // --- STORY MISSION SHOP TRIGGERS! ---
-    if (choice.storyTrigger === "heidi_blessing") {
+    if (choice.storyTrigger === "federer_blessing") {
+      applyItemStats(choice);
+      const firstTime = triggerFedererMissionBlessing();
+      ss.message = firstTime
+        ? "🎾 ROGER FEDERER'S GRAND SLAM BLESSING (+CHF 520, +1 LV & FREE ⌚ CHAMPION WATCH +20% SPD)!"
+        : "🎾 ALLEZ ROGER! Full HP & MP restored & Federer rally ally refreshed!";
+      ss.talkTimer = 145;
+      return;
+    } else if (choice.storyTrigger === "heidi_blessing") {
       applyItemStats(choice);
       if (!game.story.heidiDone) {
         game.story.heidiDone = true;
@@ -2814,6 +2939,14 @@
       p.hasHalbtax = true;
       applyItemStats(choice);
       ss.message = "SwissPass GA active!";
+    } else if (choice.grantWatch) {
+      const wSpec = grantAndEquipWatch(p, choice.grantWatch, false);
+      const boostText = applyItemStats(choice);
+      if (audio.sfxWatchTick) audio.sfxWatchTick();
+      const pct = Math.round(((wSpec && wSpec.speedBonus) || 0.14) * 100);
+      ss.message = `${wSpec ? wSpec.name : "⌚ SWISS WATCH"} EQUIPPED (+${pct}% MOVE SPEED! [Y] Switch/Off)${boostText ? " • " + boostText : ""}`;
+      ss.talkTimer = 135;
+      return;
     } else if (choice.grantGear) {
       p[choice.grantGear] = true;
       if (choice.grantGear === "hydroflyGear") {
@@ -2894,7 +3027,8 @@
 
   function spawnHeroSummon(kind, count = 1, duration = 560, customPos = null) {
     const p = game.player;
-    const zoneW = ZONES[game.zoneIndex].width;
+    const zone = ZONES[game.zoneIndex];
+    const zoneW = zone.width;
     const baseX = customPos && typeof customPos.x === "number" ? customPos.x : p.x;
     const baseZ = customPos && typeof customPos.z === "number" ? customPos.z : p.z;
     for (let i = 0; i < count; i++) {
@@ -2909,17 +3043,19 @@
           ? -44
           : 44
         : (48 + i * 36) * p.facing;
-      game.summons.push({
+      const smObj = {
         id: uidCounter++,
         kind,
         x: Math.max(60, Math.min(zoneW - 60, baseX + offsetSide)),
-        z: Math.max(Z_MIN + 14, Math.min(Z_MAX - 14, baseZ + (count > 1 ? (i % 2 === 0 ? -14 : 14) : 0))),
+        z: baseZ + (count > 1 ? (i % 2 === 0 ? -14 : 14) : 0),
         y: kind === "phoenix" || kind === "owl_companion" ? 96 : 0,
         facing: p.facing,
         atkCd: 8 + i * 6,
         atkAnim: 0,
         timer: duration
-      });
+      };
+      smObj.z = clampSummonZToDryLand(smObj, smObj.z, zone);
+      game.summons.push(smObj);
     }
   }
 
@@ -3369,7 +3505,7 @@
       game.summons.forEach((sm, idx) => {
         if (sm.kind !== "serpent_ward") {
           sm.x = Math.max(58, Math.min(zone.width - 58, p.x + (idx % 2 === 0 ? -46 : 46)));
-          sm.z = Math.max(Z_MIN + 12, Math.min(Z_MAX - 12, p.z + (idx % 2 === 0 ? -14 : 14)));
+          sm.z = clampSummonZToDryLand(sm, p.z + (idx % 2 === 0 ? -14 : 14), zone);
         }
       });
       if (p.drones) {
@@ -4427,14 +4563,16 @@
         p.hitTargets.add(e.id);
         let scaled = computePlayerScaledDamage(rawDmg, e);
         const hasCritPass = hasUnlockedPassive(p, "crit");
+        const hasHawkVision = game.summons.some((s) => s.isAnimalAlly && s.beastKind === "war_hawk" && s.timer > 0);
+        const hawkCritBonus = hasHawkVision ? 0.18 : 0;
         const critChance =
           p.windWalkTimer > 0
             ? 1.0
             : hasCritPass
-            ? Math.min(0.45, 0.30 + Math.max(0, p.level - 4) * 0.02)
+            ? Math.min(0.65, 0.30 + Math.max(0, p.level - 4) * 0.02 + hawkCritBonus)
             : p.searingTimer > 0
-            ? 0.35
-            : 0;
+            ? Math.min(0.65, 0.35 + hawkCritBonus)
+            : hawkCritBonus;
         let isCrit = false;
         if (critChance > 0 && Math.random() < critChance) {
           const wasWindWalk = p.windWalkTimer > 0;
@@ -4519,12 +4657,13 @@
       } else {
         const localProf = audio.getCityVoiceProfile(zone.city, zone);
         let quotePool = KO_QUOTES;
-        if (e.isHydroflying && HYDRO_KO_QUOTES) quotePool = HYDRO_KO_QUOTES;
+        if (e.isMotoGang && MOTO_KO_QUOTES) quotePool = MOTO_KO_QUOTES;
+        else if (e.isHydroflying && HYDRO_KO_QUOTES) quotePool = HYDRO_KO_QUOTES;
         else if (e.inWater) quotePool = WATER_KO_QUOTES;
         else if (e.onSkis) quotePool = SKI_KO_QUOTES;
         else if (e.isParagliding) quotePool = PARA_KO_QUOTES;
 
-        const useLocalBubble = !e.inWater && !e.onSkis && !e.isParagliding && Math.random() < 0.65;
+        const useLocalBubble = !e.isMotoGang && !e.inWater && !e.onSkis && !e.isParagliding && Math.random() < 0.65;
         const quote =
           e.type === "boss"
             ? "IMPOSSIBLE!! THE AMBASSADOR IS FREE!!"
@@ -4542,6 +4681,8 @@
       e.beastWindup = 0;
       e.bearSlamWindup = 0;
       e.beastChargeTimer = 0;
+      e.motoWindup = 0;
+      e.motoChargeTimer = 0;
       e.vy = e.inWater ? 2.0 : launchVy > 0 ? launchVy : 5.5;
       if (!e.isAerial) e.y = Math.max(e.y, (e.supportY || 0) + 4);
       audio.sfxHeavyHit();
@@ -5063,6 +5204,10 @@
     if (justPressed["KeyF"]) {
       toggleEnterExitRobot();
     }
+    // [Y] Shortcut: Cycle / Wear / Take Off Swiss Watch (+14% to +38% Move Speed)!
+    if (justPressed["KeyY"]) {
+      toggleOrCycleSwissWatch();
+    }
     // [V] Shortcut: Rent / Switch PubliBike or Swiss E-Scooter at Dock (or Leave away from Dock)!
     if (justPressed["KeyV"]) {
       toggleStreetMicromobility();
@@ -5171,8 +5316,18 @@
       return;
     }
 
-    // 1. Story NPC Interaction (Heidi in Maienfeld, Ambassador Keller at HB, or Agent Céline at ZRH!)
+    // 1. Story NPC Interaction (Roger Federer in Basel, Heidi in Maienfeld, Ambassador Keller at HB, or Agent Céline at ZRH!)
     if (nearNPC && (justPressed["KeyE"] || justPressed["Enter"])) {
+      if (nearNPC.id === "roger_federer") {
+        const firstTime = triggerFedererMissionBlessing();
+        if (firstTime) {
+          addBubble(t("federerMetBubble"), p, 130);
+          addFloatText("🎾 FEDERER BLESSING: +CHF 520 • +1 LV • ⌚ +20% SPD!", p.x - game.camX, p.z - 125, "#fde047");
+        } else {
+          addBubble("🎾 ALLEZ ROGER! FULL HP & MP + RALLY ALLY READY!", p, 100);
+        }
+        return;
+      }
       if (nearNPC.id === "heidi_alp") {
         if (!game.story.heidiDone) {
           game.story.heidiDone = true;
@@ -5387,6 +5542,7 @@
       if (canControl) {
         const isRunning = inputDx !== 0 && (keys["ShiftLeft"] || keys["ShiftRight"] || dashIntent === inputDx);
         const auraSpeedMult =
+          getEquippedWatchSpeedMult(p) *
           (p.windWalkTimer > 0 ? 1.60 : 1) *
           (p.demonTimer > 0 || p.ultTimer > 0 ? 1.2 : 1) *
           (hasUnlockedPassive(p, "endurance") ? 1.24 : hasUnlockedPassive(p, "unholy") ? 1.22 : 1) *
@@ -5807,17 +5963,29 @@
       }
       if (exploded) {
         addHitSparks(orb.x - game.camX, orb.z - orb.y, orb.color || "#4ade80", orb.homingJet ? 18 : 12);
-        const blastR = orb.homingJet ? 125 : 88;
+        const blastR = orb.homingJet ? 125 : orb.quillPoison ? 62 : 88;
         for (const e of game.enemies) {
           if (e.state === "ko") continue;
           if (Math.hypot(orb.x - e.x, orb.z - e.z) <= blastR) {
             if (orb.stunTicks) e.stunTimer = Math.max(e.stunTimer || 0, orb.stunTicks);
             if (orb.poisonRoot) e.rootTimer = Math.max(e.rootTimer || 0, 150);
+            if (orb.quillPoison) {
+              // 🦔 Quillbeast Passive Venom: Slows Enemy Movement Speed & Attack Speed!
+              e.quillPoisonTimer = Math.max(e.quillPoisonTimer || 0, 210);
+              e.quillPoisonTick = 40;
+              addHitSparks(e.x - game.camX, e.z - (e.y || 0) - 36, "#4ade80", 7);
+              addFloatText("☠️ QUILL VENOM (SLOW)!", e.x - game.camX, e.z - (e.y || 0) - 82, "#4ade80");
+            }
             if (orb.venomTicks) {
               e.rootTimer = Math.max(e.rootTimer || 0, 120);
               e.rootDotTick = 22;
             }
-            damageEnemy(e, computePlayerScaledDamage(orb.damage, e), Math.sign(orb.vx || 1) * 14, true);
+            damageEnemy(
+              e,
+              computePlayerScaledDamage(orb.damage, e),
+              Math.sign(orb.vx || 1) * (orb.quillPoison ? 4 : 14),
+              !orb.quillPoison
+            );
           }
         }
         game.chaosOrbs.splice(i, 1);
@@ -5849,7 +6017,7 @@
       if (sz.timer <= 0) game.spellZones.splice(zi, 1);
     }
 
-    // Update Summoned Companions & ?-Box Friendly Animal Allies!
+    // Update Summoned Companions, Blademaster Illusions & ?-Box Friendly Animal Allies!
     for (let i = game.summons.length - 1; i >= 0; i--) {
       const sm = game.summons[i];
       sm.timer--;
@@ -5859,7 +6027,89 @@
       }
       if (sm.atkCd > 0) sm.atkCd--;
       if (sm.atkAnim > 0) sm.atkAnim--;
-      if (sm.isAnimalAlly && (sm.y > 0 || (sm.vy || 0) !== 0)) {
+      if ((sm.diveTimer || 0) > 0) sm.diveTimer--;
+
+      const isWarHawk = Boolean(sm.isAnimalAlly && sm.beastKind === "war_hawk");
+      const isQuillbeast = Boolean(sm.isAnimalAlly && sm.beastKind === "quillbeast");
+      const isBoarAlly = Boolean(sm.isAnimalAlly && sm.beastKind === "boar");
+      const isBladeIllusion = sm.kind === "blade_clone";
+
+      // 🦅 1. THUNDER WAR HAWK (猛禽 / 战鹰): Orbits overhead, grants Aerial Vision, & Dive-Bombs with Lightning + Entangle!
+      // Prioritizes Bosses / Chiefs / Elite Heroes & scales attack frequency directly with Player Attack Speed!
+      if (isWarHawk) {
+        sm.orbitAngle = (sm.orbitAngle || 0) + 0.044;
+        const orbitX = Math.max(58, Math.min(zone.width - 58, p.x + Math.cos(sm.orbitAngle) * 82));
+        const orbitZ = Math.max(Z_MIN + 10, Math.min(Z_MAX - 10, p.z + Math.sin(sm.orbitAngle) * 26));
+        const hoverAlt = (sm.diveTimer || 0) > 0 ? 46 : 90 + Math.sin(performance.now() * 0.008 + sm.id) * 8;
+        sm.y += (hoverAlt - (sm.y || 88)) * 0.22;
+
+        // Prioritize Boss / Syndicate Chief / Elite Spellcaster Targets within Aerial Vision (560px)!
+        let priorityFoe = null;
+        let bestScore = -999999;
+        for (const e of game.enemies) {
+          if (e.state === "ko") continue;
+          const d = Math.hypot(e.x - p.x, e.z - p.z);
+          if (d > 560) continue;
+          const heroPri =
+            e.type === "boss"
+              ? 3000
+              : e.isAirportCriminal
+              ? 2200
+              : (e.enemySkills && e.enemySkills.length >= 3) || (e.level || 1) >= 4
+              ? 1100
+              : 0;
+          const score = heroPri - d;
+          if (score > bestScore) {
+            bestScore = score;
+            priorityFoe = e;
+          }
+        }
+
+        if (priorityFoe && sm.atkCd <= 0) {
+          // Attack-speed scaling: Faster player attack/haste -> Faster War Hawk dive-bomb bombardment!
+          const hasteMult = getPlayerAttackHasteMult(p);
+          sm.atkCd = Math.max(13, Math.round(54 / hasteMult));
+          sm.atkAnim = 16;
+          sm.diveTimer = 16;
+          sm.facing = priorityFoe.x >= sm.x ? 1 : -1;
+          sm.x += (priorityFoe.x - sm.x) * 0.52;
+          sm.z += (priorityFoe.z - sm.z) * 0.52;
+
+          // Crackling Sky-Lightning Strike + Entangle Effect (缠绕)!
+          if (audio.sfxChainLightning) audio.sfxChainLightning();
+          else audio.sfxManaBurn();
+          game.spellBeams.push({
+            x1: sm.x,
+            y1: sm.z - (sm.y || 72),
+            x2: priorityFoe.x,
+            y2: priorityFoe.z - (priorityFoe.y || 0) - 36,
+            color: "#38bdf8",
+            timer: 14
+          });
+          game.spellBeams.push({
+            x1: sm.x + 4,
+            y1: sm.z - (sm.y || 72),
+            x2: priorityFoe.x,
+            y2: priorityFoe.z - (priorityFoe.y || 0) - 36,
+            color: "#fde047",
+            timer: 10
+          });
+          priorityFoe.rootTimer = Math.max(priorityFoe.rootTimer || 0, 96);
+          priorityFoe.rootDotTick = 32;
+          addHitSparks(priorityFoe.x - game.camX, priorityFoe.z - (priorityFoe.y || 0) - 38, "#38bdf8", 10);
+          addFloatText("⚡🦅 HAWK LIGHTNING + ENTANGLE!", priorityFoe.x - game.camX, priorityFoe.z - (priorityFoe.y || 0) - 92, "#7dd3fc");
+          const hawkDmg = computePlayerScaledDamage(18 + p.level * 4, priorityFoe);
+          damageEnemy(priorityFoe, hawkDmg, sm.facing * 6, false);
+        } else {
+          const prevX = sm.x;
+          sm.x += (orbitX - sm.x) * 0.16;
+          sm.z += (orbitZ - sm.z) * 0.16;
+          if (Math.abs(sm.x - prevX) > 0.25) sm.facing = sm.x >= prevX ? 1 : -1;
+        }
+        continue;
+      }
+
+      if (sm.isAnimalAlly && !isFlyingOrWaterSummon(sm) && (sm.y > 0 || (sm.vy || 0) !== 0)) {
         sm.y += sm.vy || 0;
         sm.vy = (sm.vy || 0) - 0.8;
         if (sm.y <= 0) {
@@ -5868,10 +6118,24 @@
         }
       }
 
+      const isTurret = sm.kind === "serpent_ward";
+      const isFederer = sm.kind === "federer_ally";
+      const isRangedSummon =
+        isTurret ||
+        isFederer ||
+        isQuillbeast ||
+        sm.kind === "water_elemental" ||
+        sm.kind === "phoenix" ||
+        sm.kind === "owl_companion";
+      const canCrossWater = isFlyingOrWaterSummon(sm);
+      const waterLineZ = zone.hasSwimmableLake ? (zone.waterZStart || 590) : 9999;
+
       let nearest = null;
       let bestD = 580;
       for (const e of game.enemies) {
         if (e.state === "ko") continue;
+        // Ground-bound melee allies & Blademaster illusions CANNOT wade into rivers/lakes after deep-water enemies!
+        if (!canCrossWater && !isRangedSummon && e.inWater && e.z > waterLineZ + 12) continue;
         const d = Math.hypot(e.x - sm.x, e.z - sm.z);
         if (d < bestD) {
           bestD = d;
@@ -5881,21 +6145,99 @@
 
       if (nearest) {
         sm.facing = nearest.x >= sm.x ? 1 : -1;
-        const isTurret = sm.kind === "serpent_ward";
-        const isRangedSummon = isTurret || sm.kind === "water_elemental" || sm.kind === "phoenix" || sm.kind === "owl_companion";
-        const moveSpd = sm.isAnimalAlly ? (sm.beastKind === "bear" ? 3.8 : 5.4) : sm.kind === "wolf" || sm.kind === "blade_clone" ? 4.9 : 3.8;
-        if (!isTurret && bestD > (isRangedSummon ? 190 : 48)) {
-          sm.x += Math.sign(nearest.x - sm.x) * moveSpd;
-          sm.z += Math.sign(nearest.z - sm.z) * 2.5;
+        const moveSpd = isFederer
+          ? 5.2
+          : sm.isAnimalAlly
+          ? sm.beastKind === "bear"
+            ? 3.8
+            : isBoarAlly
+            ? 6.1
+            : isQuillbeast
+            ? 4.6
+            : 5.4
+          : sm.kind === "wolf" || isBladeIllusion
+          ? 4.9
+          : 3.8;
+        const desiredRange = isFederer ? 225 : isQuillbeast ? 210 : isRangedSummon ? 190 : 48;
+        if (!isTurret && bestD > desiredRange) {
+          sm.x = Math.max(54, Math.min(zone.width - 54, sm.x + Math.sign(nearest.x - sm.x) * moveSpd));
+          sm.z = clampSummonZToDryLand(sm, sm.z + Math.sign(nearest.z - sm.z) * 2.5, zone);
+        } else {
+          sm.z = clampSummonZToDryLand(sm, sm.z, zone);
         }
-        if (sm.atkCd <= 0 && bestD <= (isRangedSummon ? 360 : 78)) {
-          sm.atkCd = sm.kind === "phoenix" ? 26 : sm.kind === "blade_clone" ? 28 : sm.isAnimalAlly ? 30 : 38;
+        const maxAtkDist = isFederer ? 420 : isQuillbeast ? 310 : isRangedSummon ? 360 : 78;
+        if (sm.atkCd <= 0 && bestD <= maxAtkDist) {
+          sm.atkCd = isFederer
+            ? 28
+            : isQuillbeast
+            ? 32
+            : sm.kind === "phoenix"
+            ? 26
+            : isBladeIllusion
+            ? 30
+            : sm.isAnimalAlly
+            ? 28
+            : 38;
           sm.atkAnim = 15;
-          if (sm.isAnimalAlly && sm.beastKind !== "bear" && sm.y === 0) {
-            sm.vy = 4.2;
+          if (isFederer) {
+            const ang = Math.atan2(nearest.z - sm.z, nearest.x - sm.x);
+            if (audio.sfxTennisAce) audio.sfxTennisAce();
+            game.chaosOrbs.push({
+              id: uidCounter++,
+              x: sm.x + sm.facing * 24,
+              z: sm.z,
+              y: 38,
+              vx: Math.cos(ang) * 13.5,
+              vz: Math.sin(ang) * 13.5,
+              vy: 0,
+              damage: computePlayerScaledDamage(20 + p.level * 4, nearest),
+              visualKind: "tennis_ace",
+              color: "#bef264",
+              life: 36,
+              targetEnemy: nearest
+            });
+            continue;
           }
-          const isHeavyBearAlly = sm.isAnimalAlly && sm.beastKind === "bear";
-          const smDmg = isHeavyBearAlly ? 22 + p.level * 5 : sm.isAnimalAlly ? 17 + p.level * 4 : sm.kind === "blade_clone" ? 12 + p.level * 3 : 14 + p.level * 4;
+          if (isQuillbeast) {
+            // 🦔 QUILLBEAST / 刀背兽（豪猪）: Shoots Venom-Tipped Spine Quills that slow Move Speed & Attack Speed!
+            const ang = Math.atan2(nearest.z - sm.z, nearest.x - sm.x);
+            audio.sfxPunch();
+            game.chaosOrbs.push({
+              id: uidCounter++,
+              x: sm.x + sm.facing * 20,
+              z: sm.z,
+              y: 26,
+              vx: Math.cos(ang) * 12.2,
+              vz: Math.sin(ang) * 12.2,
+              vy: 0,
+              damage: 14 + p.level * 3,
+              quillPoison: true,
+              visualKind: "quill_venom",
+              color: "#4ade80",
+              life: 34,
+              targetEnemy: nearest
+            });
+            continue;
+          }
+          if (sm.isAnimalAlly && sm.beastKind !== "bear" && sm.y === 0) {
+            sm.vy = isBoarAlly ? 3.2 : 4.2;
+          }
+          if (isBladeIllusion) {
+            // 剑圣镜像分身 (Illusion Decoy): Deals ONLY tiny symbolic illusion chip damage (1–3 HP), NOT heavy real damage!
+            const illusionDmg = Math.max(1, Math.min(3, 1 + Math.floor(p.level / 3)));
+            addHitSparks(nearest.x - game.camX, nearest.z - (nearest.y || 0) - 36, "#7dd3fc", 5);
+            damageEnemy(nearest, illusionDmg, sm.facing * 1.5, false);
+            continue;
+          }
+          const isHeavyAlly = sm.isAnimalAlly && (sm.beastKind === "bear" || isBoarAlly);
+          const smDmg =
+            sm.isAnimalAlly && sm.beastKind === "bear"
+              ? 22 + p.level * 5
+              : isBoarAlly
+              ? 19 + p.level * 4
+              : sm.isAnimalAlly
+              ? 17 + p.level * 4
+              : 14 + p.level * 4;
           if (isRangedSummon) {
             game.spellBeams.push({
               x1: sm.x,
@@ -5905,24 +6247,29 @@
               color: sm.kind === "phoenix" ? "#f97316" : sm.kind === "serpent_ward" ? "#eab308" : "#38bdf8",
               timer: 12
             });
-          } else if (sm.isAnimalAlly || sm.kind === "blade_clone") {
-            addHitSparks(nearest.x - game.camX, nearest.z - (nearest.y || 0) - 36, sm.kind === "blade_clone" ? "#38bdf8" : "#4ade80", 7);
+          } else if (sm.isAnimalAlly) {
+            addHitSparks(nearest.x - game.camX, nearest.z - (nearest.y || 0) - 36, "#4ade80", 7);
           }
-          damageEnemy(nearest, computePlayerScaledDamage(smDmg, nearest), sm.facing * (isHeavyBearAlly ? 11 : 7), isHeavyBearAlly);
+          damageEnemy(nearest, computePlayerScaledDamage(smDmg, nearest), sm.facing * (isHeavyAlly ? 11 : 7), isHeavyAlly);
         }
       } else if (sm.kind !== "serpent_ward") {
         const followX = p.x - p.facing * 55;
         const dxFollow = followX - sm.x;
         const absDx = Math.abs(dxFollow);
         if (absDx > 820) {
-          sm.x = p.x - p.facing * 64;
-          sm.z = p.z;
+          sm.x = Math.max(54, Math.min(zone.width - 54, p.x - p.facing * 64));
+          sm.z = clampSummonZToDryLand(sm, p.z, zone);
         } else if (absDx > 32) {
           sm.facing = dxFollow >= 0 ? 1 : -1;
           const catchupSpd = absDx > 200 || p.inFighterJet || p.onSkis || p.isHydroflying ? 9.4 : 5.6;
-          sm.x += Math.sign(dxFollow) * Math.min(absDx, catchupSpd);
+          sm.x = Math.max(54, Math.min(zone.width - 54, sm.x + Math.sign(dxFollow) * Math.min(absDx, catchupSpd)));
         }
-        if (Math.abs(p.z - sm.z) > 18) sm.z += Math.sign(p.z - sm.z) * 2.8;
+        const targetFollowZ = clampSummonZToDryLand(sm, p.z, zone);
+        if (Math.abs(targetFollowZ - sm.z) > 14) {
+          sm.z = clampSummonZToDryLand(sm, sm.z + Math.sign(targetFollowZ - sm.z) * 2.8, zone);
+        } else {
+          sm.z = clampSummonZToDryLand(sm, sm.z, zone);
+        }
       }
     }
 
@@ -6055,20 +6402,51 @@
       }
     }
 
-    // Update Enemy Hero Skill Projectiles (Shockwave / Storm Bolt)!
+    // Helper: Broadcast Tactical Squad Follow-Up Rush when an Enemy Lands CC (Dizzy / Slow / Stun / Root)!
+    const broadcastSquadComboRush = (casterEnemy, calloutText) => {
+      let alerted = 0;
+      for (const mate of game.enemies) {
+        if (!mate || mate === casterEnemy || mate.state === "ko" || mate.hp <= 0) continue;
+        if (Math.abs(mate.x - p.x) <= 460) {
+          mate.collabRushTimer = Math.max(mate.collabRushTimer || 0, 150);
+          mate.aiCooldown = Math.min(mate.aiCooldown || 0, 8);
+          alerted++;
+        }
+      }
+      if (alerted > 0 && casterEnemy && calloutText) {
+        addBubble(calloutText, casterEnemy, 58, false);
+      }
+    };
+
+    // Update Enemy Hero Skill Projectiles (Dizzy Star / Cripple Slow / Storm Bolt / Shockwave — 2.5D Aimed)!
     for (let i = game.enemyOrbs.length - 1; i >= 0; i--) {
       const eo = game.enemyOrbs[i];
       eo.x += eo.vx;
+      eo.z = Math.max(Z_MIN, Math.min(Z_MAX, eo.z + (eo.vz || 0)));
       eo.life--;
       let hitP = false;
       if (Math.abs(eo.x - p.x) < 42 && Math.abs(eo.z - p.z) < 42 && Math.abs((eo.y || 42) - (p.y + 42)) < 46) {
         hitP = true;
       }
       if (hitP) {
-        if (eo.stun && p.ccImmuneTimer <= 0 && p.invulnTimer <= 0 && p.invulnShieldTimer <= 0) {
+        const canApplyCC = p.ccImmuneTimer <= 0 && p.invulnTimer <= 0 && p.invulnShieldTimer <= 0 && p.evasionBuffTimer <= 0;
+        if (eo.dizzy && canApplyCC) {
+          p.dizzyTimer = 96; // 1.6s Dizzy!
+          p.ccImmuneTimer = 185;
+          addHitSparks(p.x - game.camX, p.z - p.y - 64, "#f472b6", 10);
+          addFloatText(`💫 ${t("statusDizzyTimer", { sec: "1.6" })}`, p.x - game.camX, p.z - p.y - 98, "#f472b6");
+          broadcastSquadComboRush(eo.owner, "💫 DIZZIED! SURROUND NOW!");
+        } else if (eo.slow && canApplyCC) {
+          p.slowTimer = 135; // 2.25s Speed Slow!
+          p.ccImmuneTimer = 175;
+          addHitSparks(p.x - game.camX, p.z - p.y - 42, "#38bdf8", 10);
+          addFloatText(`❄️ ${t("statusFrozenTimer", { sec: "2.3" })}`, p.x - game.camX, p.z - p.y - 98, "#38bdf8");
+          broadcastSquadComboRush(eo.owner, "❄️ SPEED SLOWED! FLANK!");
+        } else if (eo.stun && canApplyCC) {
           p.stunTimer = 46;
           p.ccImmuneTimer = 190;
           addFloatText(`★ ${t("hudStunned")}!`, p.x - game.camX, p.z - p.y - 98, "#fde047");
+          broadcastSquadComboRush(eo.owner, "⚡ STUNNED! STRIKE TOGETHER!");
         }
         damagePlayer(eo.damage, Math.sign(eo.vx || 1), eo.owner || null);
         game.enemyOrbs.splice(i, 1);
@@ -6152,56 +6530,155 @@
       }
     }
 
-    // Helper: Enemy Casts Mythic Hero Skill using Enemy MP!
+    // Helper: Enemy Casts Collaborative Tactical & Hero-Like Skills (Dizzy, Speed-Slow, Root, Ally Heal, Squad Roar)!
     const tryCastEnemySkill = (e) => {
       if (!e.enemySkills || e.enemySkills.length === 0) return false;
-      if ((e.skillCd || 0) > 0 || (e.mp || 0) < 16 || game.mode !== "street") return false;
+      if ((e.skillCd || 0) > 0 || (e.mp || 0) < 14 || game.mode !== "street") return false;
       const dist = Math.abs(p.x - e.x);
       const dz = Math.abs(p.z - e.z);
-      if (dist > 340 || dz > 92) return false;
+      if (dist > 360 || dz > 110) return false;
 
-      // Pick appropriate skill from enemy's Hero Skill Kit
-      let chosen = e.enemySkills[Math.floor(Math.random() * e.enemySkills.length)];
-      if (chosen === "healing_wave" && e.hp > e.maxHp * 0.7) {
-        chosen = e.enemySkills[0];
+      // Smart Collaborative Skill Priority:
+      // 1) If an ally (or self) is wounded (<72% HP) and we know squad_heal / healing_wave -> Heal wounded teammate!
+      let woundedAlly = null;
+      if (e.enemySkills.includes("squad_heal") || e.enemySkills.includes("healing_wave")) {
+        for (const mate of game.enemies) {
+          if (mate.state === "ko" || mate.hp <= 0 || Math.abs(mate.x - e.x) > 360) continue;
+          if (mate.hp < mate.maxHp * 0.75 && (!woundedAlly || mate.hp / mate.maxHp < woundedAlly.hp / woundedAlly.maxHp)) {
+            woundedAlly = mate;
+          }
+        }
       }
-      const mpCost = chosen === "bladestorm" || chosen === "avatar" ? 28 : 16;
+
+      // 2) If squadmates are nearby without buff -> Squad Roar!
+      const nearbyUnbuffedMates = game.enemies.filter(
+        (m) => m !== e && m.state !== "ko" && m.hp > 0 && (m.allyBuffTimer || 0) <= 0 && Math.abs(m.x - e.x) <= 320
+      );
+
+      // 3) If player is moving freely without CC -> Prioritize Dizzy Star or Cripple Speed-Slow!
+      const playerUnimpaired = p.dizzyTimer <= 0 && p.slowTimer <= 0 && p.stunTimer <= 0 && p.rootTimer <= 0 && p.ccImmuneTimer <= 0;
+
+      let chosen = null;
+      if (woundedAlly) {
+        chosen = e.enemySkills.includes("squad_heal") ? "squad_heal" : "healing_wave";
+      } else if (e.enemySkills.includes("squad_roar") && nearbyUnbuffedMates.length >= 1 && Math.random() < 0.55) {
+        chosen = "squad_roar";
+      } else if (playerUnimpaired && e.enemySkills.includes("dizzy_star") && Math.random() < 0.58) {
+        chosen = "dizzy_star";
+      } else if (playerUnimpaired && e.enemySkills.includes("cripple_slow") && Math.random() < 0.62) {
+        chosen = "cripple_slow";
+      } else {
+        const usable = e.enemySkills.filter((sk) => sk !== "squad_heal" && sk !== "healing_wave");
+        chosen = usable.length > 0 ? usable[Math.floor(Math.random() * usable.length)] : e.enemySkills[0];
+      }
+
+      const mpCost = chosen === "bladestorm" || chosen === "avatar" ? 28 : 14;
       if (e.mp < mpCost) return false;
 
       e.mp -= mpCost;
-      e.skillCd = e.type === "boss" ? 135 : 195 + Math.floor(Math.random() * 65);
+      e.skillCd = e.type === "boss" ? 120 : 165 + Math.floor(Math.random() * 55);
       e.facing = p.x >= e.x ? 1 : -1;
       const sx = e.x - game.camX;
       const sy = e.z - e.y - 68;
       const spellLabels = {
-        storm_bolt: { en: "STORM BOLT!", zh: "风暴之锤！", de: "STURMHAMMER!" },
-        mana_burn: { en: "MANA BURN!", zh: "法力燃烧！", de: "MANABRAND!" },
-        frost_nova: { en: "FROST NOVA!", zh: "霜冻新星！", de: "FROSTNOVA!" },
-        entangle: { en: "ENTANGLE!", zh: "纠缠根须！", de: "WURZELN!" },
-        healing_wave: { en: "HEALING WAVE!", zh: "医疗波！", de: "HEILWELLE!" },
-        chain_lightning: { en: "CHAIN LIGHTNING!", zh: "闪电链！", de: "KETTENBLITZ!" },
-        shockwave: { en: "SHOCKWAVE!", zh: "冲击波！", de: "SCHOCKWELLE!" },
-        wind_walk: { en: "WIND WALK!", zh: "疾风步！", de: "WINDLAUF!" },
-        bladestorm: { en: "BLADESTORM!", zh: "剑刃风暴！", de: "KLINGENSTURM!" },
-        avatar: { en: "AVATAR!", zh: "天神下凡！", de: "AVATAR!" }
+        dizzy_star: { en: "💫 DIZZY CONCUSSION!", zh: "💫 眩晕震荡星！", de: "💫 SCHWINDEL-STERN!" },
+        cripple_slow: { en: "🐌 CRIPPLE SLOW!", zh: "🐌 残废减速咒！", de: "🐌 VERKRÜPPELN (LANGSAM)!" },
+        squad_heal: { en: "💚 SQUAD HEAL!", zh: "💚 团队治疗波！", de: "💚 TRUPP-HEILUNG!" },
+        squad_roar: { en: "🎺 PINCER WAR-CRY!", zh: "🎺 协同冲锋号角！", de: "🎺 TRUPP-SCHLACHTRUF!" },
+        storm_bolt: { en: "⚡ STORM BOLT!", zh: "⚡ 风暴之锤！", de: "⚡ STURMHAMMER!" },
+        mana_burn: { en: "🔥 MANA BURN!", zh: "🔥 法力燃烧！", de: "🔥 MANABRAND!" },
+        frost_nova: { en: "❄️ FROST NOVA!", zh: "❄️ 霜冻新星！", de: "❄️ FROSTNOVA!" },
+        entangle: { en: "🌿 ENTANGLE!", zh: "🌿 纠缠根须！", de: "🌿 WURZELN!" },
+        healing_wave: { en: "💚 HEALING WAVE!", zh: "💚 医疗波！", de: "💚 HEILWELLE!" },
+        chain_lightning: { en: "⚡ CHAIN LIGHTNING!", zh: "⚡ 闪电链！", de: "⚡ KETTENBLITZ!" },
+        shockwave: { en: "🌊 SHOCKWAVE!", zh: "🌊 冲击波！", de: "🌊 SCHOCKWELLE!" },
+        wind_walk: { en: "💨 WIND WALK!", zh: "💨 疾风步！", de: "💨 WINDLAUF!" },
+        bladestorm: { en: "🌪️ BLADESTORM!", zh: "🌪️ 剑刃风暴！", de: "🌪️ KLINGENSTURM!" },
+        avatar: { en: "🗿 AVATAR!", zh: "🗿 天神下凡！", de: "🗿 AVATAR!" }
       };
-      addFloatText(`⚡ ${locText(spellLabels[chosen] || spellLabels.storm_bolt)}`, sx, sy - 38, "#fca5a5");
+      addFloatText(`${locText(spellLabels[chosen] || spellLabels.storm_bolt)}`, sx, sy - 38, "#fca5a5");
 
-      if (chosen === "storm_bolt" || chosen === "shockwave") {
+      const aimAng = Math.atan2(p.z - e.z, p.x - (e.x + e.facing * 28));
+      if (chosen === "dizzy_star") {
         audio.sfxChaosFireball();
         e.state = "punch";
         e.stateTimer = 14;
+        const spd = 9.8;
+        game.enemyOrbs.push({
+          id: uidCounter++,
+          owner: e,
+          x: e.x + e.facing * 30,
+          z: e.z,
+          y: 42,
+          vx: Math.cos(aimAng) * spd,
+          vz: Math.sin(aimAng) * spd * 0.85,
+          color: "#f472b6",
+          dizzy: true,
+          damage: Math.round(e.damage * 0.95),
+          life: 44
+        });
+      } else if (chosen === "cripple_slow") {
+        audio.sfxManaBurn();
+        e.state = "punch";
+        e.stateTimer = 14;
+        const spd = 10.2;
+        game.enemyOrbs.push({
+          id: uidCounter++,
+          owner: e,
+          x: e.x + e.facing * 30,
+          z: e.z,
+          y: 42,
+          vx: Math.cos(aimAng) * spd,
+          vz: Math.sin(aimAng) * spd * 0.85,
+          color: "#38bdf8",
+          slow: true,
+          damage: Math.round(e.damage * 0.95),
+          life: 44
+        });
+      } else if (chosen === "squad_roar") {
+        audio.sfxGroundSlam();
+        e.allyBuffTimer = 220;
+        for (const mate of nearbyUnbuffedMates) {
+          mate.allyBuffTimer = 220;
+          mate.collabRushTimer = Math.max(mate.collabRushTimer || 0, 150);
+          addHitSparks(mate.x - game.camX, mate.z - (mate.y || 0) - 42, "#fb923c", 7);
+        }
+        addBubble("🎺 FLANK & SURROUND!", e, 60, false);
+      } else if (chosen === "squad_heal" || chosen === "healing_wave") {
+        audio.sfxBuyEat();
+        const targetMate = woundedAlly || e;
+        const healAmt = Math.round(26 + e.level * 9);
+        targetMate.hp = Math.min(targetMate.maxHp, targetMate.hp + healAmt);
+        if (targetMate !== e) {
+          game.spellBeams.push({
+            x1: e.x,
+            y1: e.z - 46,
+            x2: targetMate.x,
+            y2: targetMate.z - 46,
+            color: "#4ade80",
+            timer: 18
+          });
+          addBubble("💚 COVERING YOU!", e, 54, false);
+        }
+        addHitSparks(targetMate.x - game.camX, targetMate.z - (targetMate.y || 0) - 48, "#4ade80", 10);
+        addFloatText(`+${healAmt} HP`, targetMate.x - game.camX, targetMate.z - (targetMate.y || 0) - 82, "#4ade80");
+      } else if (chosen === "storm_bolt" || chosen === "shockwave") {
+        audio.sfxChaosFireball();
+        e.state = "punch";
+        e.stateTimer = 14;
+        const spd = chosen === "shockwave" ? 11.2 : 10.2;
         game.enemyOrbs.push({
           id: uidCounter++,
           owner: e,
           x: e.x + e.facing * 32,
           z: e.z,
           y: 42,
-          vx: e.facing * (chosen === "shockwave" ? 11.5 : 10.5),
+          vx: Math.cos(aimAng) * spd,
+          vz: Math.sin(aimAng) * spd * 0.85,
           color: chosen === "shockwave" ? "#facc15" : "#60a5fa",
           stun: chosen === "storm_bolt",
-          damage: Math.round(e.damage * 1.25),
-          life: 42
+          damage: Math.round(e.damage * 1.2),
+          life: 44
         });
       } else if (chosen === "mana_burn") {
         audio.sfxManaBurn();
@@ -6222,11 +6699,12 @@
           p.invulnTimer <= 0 &&
           p.invulnShieldTimer <= 0
         ) {
-          p.slowTimer = 120; // 2.0s Frost Chill (with 3.0s anti-chain-freeze immunity!)
+          p.slowTimer = 125; // Frost Chill slows speed + alerts squadmates!
           p.ccImmuneTimer = 180;
-          addFloatText(`❄️ ${t("statusFrozenTimer", { sec: "2.0" })}`, p.x - game.camX, p.z - p.y - 98, "#38bdf8");
+          addFloatText(`❄️ ${t("statusFrozenTimer", { sec: "2.1" })}`, p.x - game.camX, p.z - p.y - 98, "#38bdf8");
+          broadcastSquadComboRush(e, "❄️ CHILLED! CLOSE IN!");
         }
-        damagePlayer(Math.round(e.damage * 1.15), e.facing, e);
+        damagePlayer(Math.round(e.damage * 1.12), e.facing, e);
       } else if (chosen === "entangle") {
         audio.sfxEntangle();
         if (p.ccImmuneTimer <= 0 && p.invulnTimer <= 0 && p.invulnShieldTimer <= 0) {
@@ -6234,13 +6712,8 @@
           p.ccImmuneTimer = 190;
           addHitSparks(p.x - game.camX, p.z - 12, "#22c55e", 10);
           addFloatText(`🌿 ${t("hudRooted")}!`, p.x - game.camX, p.z - p.y - 98, "#4ade80");
+          broadcastSquadComboRush(e, "🌿 ROOTED! PINCER ATTACK!");
         }
-      } else if (chosen === "healing_wave") {
-        audio.sfxBuyEat();
-        const healAmt = Math.round(24 + e.level * 9);
-        e.hp = Math.min(e.maxHp, e.hp + healAmt);
-        addHitSparks(sx, sy, "#4ade80", 10);
-        addFloatText(`+${healAmt} HP`, sx, sy - 16, "#4ade80");
       } else if (chosen === "wind_walk") {
         audio.sfxEvasion();
         e.windWalkTimer = 45;
@@ -6262,15 +6735,64 @@
     // Enemy AI (Extra Aggressive in Swiss Forests & Air Base + Faster Movement at Night!)
     const nightSpdMult = getEnemyNightSpeedMult();
     const forestAggroMult = zone.isForestZone ? 1.25 : 1.0;
-    const maxSimultaneousAttackers = (game.timePhase === "night" ? 3 : 2) + (zone.isForestZone || zone.isAirBaseZone ? 2 : 0);
+    const playerCCActive = (p.dizzyTimer || 0) > 0 || (p.slowTimer || 0) > 0 || (p.stunTimer || 0) > 0 || (p.rootTimer || 0) > 0;
+    const maxSimultaneousAttackers =
+      (game.timePhase === "night" ? 4 : 3) +
+      (zone.isForestZone || zone.isAirBaseZone ? 2 : 0) +
+      (playerCCActive ? 1 : 0);
+
+    // Assign Coordinated Tactical Pincer Formations (Left/Right Surround + Vanguard vs Caster Standoff)!
+    const squadHumanEnemies = game.enemies
+      .filter((foe) => foe.state !== "ko" && !foe.isBeast && !foe.isMotoGang && foe.inWater === p.inWater && Math.hypot(p.x - foe.x, p.z - foe.z) <= 860)
+      .sort((a, b) => a.x - b.x || a.id - b.id);
+    const squadPlan = new Map();
+    if (squadHumanEnemies.length === 1) {
+      // Single lone survivor engages directly on its natural side
+      const solo = squadHumanEnemies[0];
+      squadPlan.set(solo.id, { side: solo.x >= p.x ? 1 : -1, zOff: 0, mode: "melee" });
+    } else if (squadHumanEnemies.length >= 2) {
+      const halfIdx = Math.floor(squadHumanEnemies.length / 2);
+      squadHumanEnemies.forEach((foe, sIdx) => {
+        // Left-sorted half takes Left Pincer (-1), Right-sorted half takes Right Pincer (+1) — zero crossing or oscillation!
+        const pSide = sIdx < halfIdx ? -1 : 1;
+        const zBand = ((sIdx % 3) - 1) * 18;
+        const isCasterBackline =
+          squadHumanEnemies.length >= 3 &&
+          (foe.squadRole === "caster" || foe.squadRole === "support") &&
+          (foe.collabRushTimer || 0) <= 0 &&
+          !playerCCActive &&
+          sIdx !== 0 &&
+          sIdx !== squadHumanEnemies.length - 1;
+        squadPlan.set(foe.id, {
+          side: pSide,
+          zOff: zBand,
+          mode: isCasterBackline ? "caster_flank" : sIdx < maxSimultaneousAttackers || (foe.collabRushTimer || 0) > 0 ? "melee" : "flank_wait"
+        });
+      });
+    }
+
     let attackersCount = 0;
     for (let i = game.enemies.length - 1; i >= 0; i--) {
       const e = game.enemies[i];
-      const effSpeed = e.speed * nightSpdMult * forestAggroMult;
+      if ((e.allyBuffTimer || 0) > 0) e.allyBuffTimer--;
+      if ((e.collabRushTimer || 0) > 0) e.collabRushTimer--;
+      const hasQuillVenom = (e.quillPoisonTimer || 0) > 0;
+      if (hasQuillVenom && e.state !== "ko") {
+        e.quillPoisonTimer--;
+        e.quillPoisonTick = (e.quillPoisonTick || 40) - 1;
+        if (e.quillPoisonTick <= 0) {
+          e.quillPoisonTick = 45;
+          damageEnemy(e, Math.max(3, Math.round(4 + p.level * 1.5)), 0, false);
+        }
+      }
+      const venomMoveMult = hasQuillVenom ? 0.52 : 1.0;
+      const venomAtkRateMult = hasQuillVenom ? 0.48 : 1.0;
+      const squadBuffMult = (e.allyBuffTimer || 0) > 0 ? 1.26 : (e.collabRushTimer || 0) > 0 ? 1.18 : 1.0;
+      const effSpeed = e.speed * nightSpdMult * forestAggroMult * squadBuffMult * venomMoveMult;
 
       if (e.windWalkTimer > 0) e.windWalkTimer--;
       if (e.enemyAvatarTimer > 0) e.enemyAvatarTimer--;
-      if (e.skillCd > 0) e.skillCd -= game.isNight ? 1.35 : 1;
+      if (e.skillCd > 0) e.skillCd -= (game.isNight ? 1.35 : 1) * venomAtkRateMult;
       e.mpRegenTick = (e.mpRegenTick || 0) + 1;
       if (e.mpRegenTick >= 85) {
         e.mpRegenTick = 0;
@@ -6339,6 +6861,20 @@
           }
 
           const wasBoss = e.type === "boss";
+          if (e.spawnSlotKey) {
+            if (!game.zoneRespawnState) game.zoneRespawnState = {};
+            if (!game.zoneRespawnState[game.zoneIndex]) {
+              game.zoneRespawnState[game.zoneIndex] = {
+                killedSlots: new Set(),
+                lastKillEpoch: game.nocturnalEpochs || 0,
+                playerHasLeftSinceKill: false
+              };
+            }
+            const zr = game.zoneRespawnState[game.zoneIndex];
+            zr.killedSlots.add(e.spawnSlotKey);
+            zr.lastKillEpoch = game.nocturnalEpochs || 0;
+            zr.playerHasLeftSinceKill = false;
+          }
           game.enemies.splice(i, 1);
 
           // Check if Prime Tower Floor was just cleared -> Unlock Elevator with a DING!
@@ -6438,23 +6974,40 @@
       }
 
       if (e.state === "punch" || e.state === "kick") {
-        e.stateTimer--;
-        if (e.stateTimer === 7) {
-          const dx = (p.x - e.x) * e.facing;
-          const dz = Math.abs(p.z - e.z);
-          const dy = Math.abs(p.y - e.y);
-          if (dx >= -10 && dx <= 68 && dz <= 38 && dy <= 55) {
-            let hitDmg = e.damage;
-            if ((e.mp || 0) >= 24) {
-              e.mp -= 14;
-              hitDmg = Math.round(hitDmg * 1.25);
+        if (!hasQuillVenom || e.quillPoisonTimer % 2 === 0) {
+          e.stateTimer--;
+        }
+        if (e.stateTimer === 7 && (!hasQuillVenom || e.quillPoisonTimer % 2 === 0)) {
+          // Check if a Blademaster Mirror Image Decoy (剑圣分身) intercepts the enemy swing!
+          const decoyClone = game.summons.find(
+            (s) =>
+              s.kind === "blade_clone" &&
+              s.timer > 0 &&
+              Math.abs(s.x - e.x) <= 68 &&
+              Math.abs(s.z - e.z) <= 36 &&
+              (p.windWalkTimer > 0 || Math.abs(s.x - e.x) < Math.abs(p.x - e.x))
+          );
+          if (decoyClone) {
+            decoyClone.timer = Math.max(0, decoyClone.timer - 40);
+            addHitSparks(decoyClone.x - game.camX, decoyClone.z - 42, "#38bdf8", 8);
+            addFloatText("💨 ILLUSION DECOY!", decoyClone.x - game.camX, decoyClone.z - 86, "#7dd3fc");
+          } else {
+            const dx = (p.x - e.x) * e.facing;
+            const dz = Math.abs(p.z - e.z);
+            const dy = Math.abs(p.y - e.y);
+            if (dx >= -10 && dx <= 68 && dz <= 38 && dy <= 55) {
+              let hitDmg = e.damage;
+              if ((e.mp || 0) >= 24) {
+                e.mp -= 14;
+                hitDmg = Math.round(hitDmg * 1.25);
+              }
+              damagePlayer(hitDmg, e.facing, e);
             }
-            damagePlayer(hitDmg, e.facing, e);
           }
         }
         if (e.stateTimer <= 0) {
           e.state = "idle";
-          const baseCd = 28 + Math.floor(Math.random() * 26);
+          const baseCd = Math.round((28 + Math.floor(Math.random() * 26)) * (hasQuillVenom ? 1.65 : 1));
           e.aiCooldown = game.isNight ? Math.max(12, Math.round(baseCd * 0.62)) : baseCd;
         }
         continue;
@@ -6467,7 +7020,7 @@
       }
 
       e.facing = p.x >= e.x ? 1 : -1;
-      if (e.aiCooldown > 0) e.aiCooldown -= (game.isNight ? 1.35 : 1) * (zone.isForestZone ? 1.45 : 1);
+      if (e.aiCooldown > 0) e.aiCooldown -= (game.isNight ? 1.35 : 1) * (zone.isForestZone ? 1.45 : 1) * venomAtkRateMult;
 
       // Enemy Bladestorm Cyclone Active!
       if (e.enemyBladestormTimer > 0) {
@@ -6478,6 +7031,41 @@
           damagePlayer(Math.round(e.damage * 0.95), e.facing, e);
         }
         continue;
+      }
+
+      // --- MOTORCYCLE GANG AI (Throttle Rev Telegraph -> Wheelie Nitro Charge & Heavy Chain Brawl)! ---
+      if (e.isMotoGang && !e.inWater) {
+        const isCaptain = e.type === "moto_captain";
+        if ((e.motoWindup || 0) > 0) {
+          e.motoWindup--;
+          e.vx = 0;
+          if (e.motoWindup === 0) {
+            e.motoChargeTimer = isCaptain ? 30 : 26;
+            e.vx = e.facing * (isCaptain ? 9.4 : 8.4) * nightSpdMult;
+          }
+          continue;
+        }
+        if ((e.motoChargeTimer || 0) > 0) {
+          e.motoChargeTimer--;
+          e.x = Math.max(95, Math.min(zone.width - 95, e.x + e.vx));
+          e.z = Math.max(Z_MIN, Math.min(Z_MAX, e.z + Math.sign(p.z - e.z) * 1.35));
+          if (e.motoChargeTimer % 4 === 0) {
+            addHitSparks(e.x - game.camX - e.facing * 36, e.z - 12, "#f97316", 2);
+          }
+          if (Math.abs(p.x - e.x) <= 56 && Math.abs(p.z - e.z) <= 38 && Math.abs(p.y - e.y) <= 34) {
+            damagePlayer(Math.round(e.damage * (isCaptain ? 1.25 : 1.15)), e.facing, e);
+            e.motoChargeTimer = 0;
+            e.aiCooldown = game.isNight ? 38 : 56;
+          }
+          continue;
+        }
+        if (e.aiCooldown <= 0 && Math.abs(p.x - e.x) >= 105 && Math.abs(p.x - e.x) <= 360 && Math.abs(p.z - e.z) <= 46) {
+          e.motoWindup = game.isNight ? 18 : 24;
+          e.aiCooldown = game.isNight ? 68 : 96;
+          if (audio.sfxMotoRoar) audio.sfxMotoRoar();
+          addFloatText("🏍️ BIKER CHARGE! [SPACE JUMP!]", e.x - game.camX, e.z - e.y - 96, "#fb923c");
+          continue;
+        }
       }
 
       // --- SPECIALIZED BEAST & CREATURE AI (Swooping Bats, Pouncing Dogs/Wolves/Robo-Dogs, Charging Boars, Shockwave Bears)! ---
@@ -6682,24 +7270,53 @@
         continue;
       }
 
-      if (attackersCount < maxSimultaneousAttackers || e.type === "boss" || e.onSkis || e.isParagliding || e.isHydroflying || e.isAirportCriminal) {
+      const plan = squadPlan.get(e.id);
+      const canEngageMelee =
+        (plan && plan.mode === "melee") ||
+        (!plan && attackersCount < maxSimultaneousAttackers) ||
+        e.type === "boss" ||
+        e.onSkis ||
+        e.isParagliding ||
+        e.isHydroflying ||
+        e.isAirportCriminal;
+
+      // Subtle Squad Anti-Clump Separation so collaborating enemies fan out cleanly!
+      let sepX = 0;
+      let sepZ = 0;
+      if (squadHumanEnemies.length >= 2) {
+        for (const other of game.enemies) {
+          if (other === e || other.state === "ko" || other.inWater !== e.inWater) continue;
+          const ox = e.x - other.x;
+          const oz = e.z - other.z;
+          if (Math.abs(ox) < 34 && Math.abs(oz) < 18) {
+            sepX += (ox >= 0 ? 1 : -1) * 0.85;
+            sepZ += (oz >= 0 ? 1 : -1) * 0.55;
+          }
+        }
+      }
+
+      if (canEngageMelee) {
         attackersCount++;
         if (e.isParagliding || e.isHydroflying) e.y += (Math.max(e.isHydroflying ? 48 : 0, p.y) - e.y) * 0.09;
-        const targetX = p.x - e.facing * 52;
+        const desiredSide = plan ? plan.side : -e.facing;
+        const rawTargetX = p.x + desiredSide * 52;
+        const targetX = Math.max(95, Math.min(zone.width - 95, rawTargetX));
+        const targetZ = p.z + (plan ? plan.zOff * 0.5 : 0);
         const dx = targetX - e.x;
-        const dz = p.z - e.z;
+        const dz = targetZ - e.z;
+        e.facing = p.x >= e.x ? 1 : -1;
 
-        if (Math.abs(dx) <= 26 && Math.abs(dz) <= 26) {
+        if (Math.abs(dx) <= 22 && Math.abs(dz) <= 24) {
           e.state = "idle";
           if (e.aiCooldown <= 0) {
-            e.state = Math.random() < 0.35 ? "kick" : "punch";
-            e.stateTimer = e.onSkis || e.isParagliding ? 12 : game.isNight ? 12 : 15;
+            e.state = Math.random() < 0.38 ? "kick" : "punch";
+            e.stateTimer = e.onSkis || e.isParagliding ? 12 : (e.allyBuffTimer || 0) > 0 || game.isNight ? 11 : 14;
           }
         } else {
           e.state = "walk";
-          e.x += Math.sign(dx) * Math.min(Math.abs(dx), effSpeed);
+          e.x = Math.max(85, Math.min(zone.width - 85, e.x + Math.sign(dx) * Math.min(Math.abs(dx), effSpeed) + sepX));
           if (e.isParagliding) e.x = Math.max(820, e.x);
-          let nextEZ = e.z + Math.sign(dz) * Math.min(Math.abs(dz), effSpeed * 0.72);
+          let nextEZ = e.z + Math.sign(dz) * Math.min(Math.abs(dz), effSpeed * 0.75) + sepZ;
           if (zone.hasSwimmableLake) {
             const wl = zone.waterZStart || 590;
             nextEZ = e.inWater ? Math.max(wl + 8, Math.min(Z_MAX, nextEZ)) : Math.max(Z_MIN, Math.min(wl - 8, nextEZ));
@@ -6709,28 +7326,33 @@
           e.z = nextEZ;
         }
       } else {
-        if (Math.abs(p.x - e.x) < 155) {
-          e.x -= e.facing * effSpeed * 0.6;
+        // Tactical Caster / Flanker Standoff Position: Maintain clear spell sightlines & flank readiness!
+        const flankSide = plan ? plan.side : e.x >= p.x ? 1 : -1;
+        const standoffDist = plan && plan.mode === "caster_flank" ? 175 : 118;
+        const desiredFlankX = Math.max(95, Math.min(zone.width - 95, p.x + flankSide * standoffDist));
+        const desiredFlankZ = p.z + (plan ? plan.zOff : 0);
+        const fDx = desiredFlankX - e.x;
+        const fDz = desiredFlankZ - e.z;
+        e.facing = p.x >= e.x ? 1 : -1;
+        if (Math.abs(fDx) > 14 || Math.abs(fDz) > 12) {
           e.state = "walk";
+          e.x = Math.max(85, Math.min(zone.width - 85, e.x + Math.sign(fDx) * Math.min(Math.abs(fDx), effSpeed * 0.85) + sepX));
+          let nextEZ = e.z + Math.sign(fDz) * Math.min(Math.abs(fDz), effSpeed * 0.68) + sepZ;
+          if (zone.hasSwimmableLake) {
+            const wl = zone.waterZStart || 590;
+            nextEZ = e.inWater ? Math.max(wl + 8, Math.min(Z_MAX, nextEZ)) : Math.max(Z_MIN, Math.min(wl - 8, nextEZ));
+          } else {
+            nextEZ = Math.max(Z_MIN, Math.min(Z_MAX, nextEZ));
+          }
+          e.z = nextEZ;
         } else {
           e.state = "idle";
         }
       }
     }
 
-    // Respawn straggler on non-Prime-Tower streets so player never runs out of CHF
-    if (game.enemies.length === 0 && !zone.hasBoss && !zone.isPrimeTower && Math.random() < 0.009) {
-      if (zone.isAirBaseZone) {
-        game.enemies.push(spawnEnemy("enemy_jet", 1600, 560, false));
-      } else if (zone.isParaglideZone) {
-        game.enemies.push(spawnEnemy("paraglider", 1600, 580, false));
-      } else {
-        const spawnSide = p.x > zone.width / 2 ? game.camX - 60 : game.camX + VIEW_W + 60;
-        const clampedX = Math.max(180, Math.min(zone.width - 180, spawnSide));
-        const gType = zone.gangTypes[Math.floor(Math.random() * zone.gangTypes.length)];
-        game.enemies.push(spawnEnemy(gType, clampedX, 550, false));
-      }
-    }
+    // NOTE: Random mid-scene enemy pop-ups removed!
+    // Once killed, enemies stay dead until BOTH a nocturnal change occurs AND the character leaves & re-enters the scene!
 
     for (let i = game.coins.length - 1; i >= 0; i--) {
       const c = game.coins[i];
@@ -7048,9 +7670,21 @@
       });
     }
 
+    if (Array.isArray(p.ownedWatches) && p.ownedWatches.length > 0) {
+      const wSpec = getEquippedWatchSpec(p);
+      const pct = Math.round(((wSpec && wSpec.speedBonus) || 0.14) * 100);
+      gearPills.push({
+        label: wSpec
+          ? t("hudWatchActive", { name: wSpec.shortName, pct })
+          : t("hudWatchOff"),
+        active: Boolean(wSpec),
+        border: "#facc15"
+      });
+    }
+
     if (gearPills.length > 0) {
       let curRightX = VIEW_W - 12;
-      let rowY = 98;
+      let rowY = 132;
       gearPills.forEach((gp) => {
         const pw = Math.max(154, Math.min(228, gp.label.length * 8.4 + 22));
         if (curRightX - pw < 262) {
@@ -7365,11 +7999,12 @@
         draw: () => {
           const sx = sm.x - game.camX;
           if (sm.isAnimalAlly && sm.beastKind) {
-            ctx.fillStyle = "rgba(34, 197, 94, 0.28)";
-            ctx.strokeStyle = "#4ade80";
+            const isHawk = sm.beastKind === "war_hawk";
+            ctx.fillStyle = isHawk ? "rgba(56, 189, 248, 0.24)" : "rgba(34, 197, 94, 0.28)";
+            ctx.strokeStyle = isHawk ? "#38bdf8" : "#4ade80";
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.ellipse(sx, sm.z - 2, sm.beastKind === "bear" ? 32 : 24, 7, 0, 0, Math.PI * 2);
+            ctx.ellipse(sx, sm.z - 2, sm.beastKind === "bear" ? 32 : 22, 6.5, 0, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
 
@@ -7380,20 +8015,21 @@
                 isPlayer: false,
                 isBeast: true,
                 beastKind: sm.beastKind,
+                diveTimer: sm.diveTimer || 0,
                 x: sm.x,
                 z: sm.z,
                 y: sm.y || 0,
                 facing: sm.facing,
                 state: (sm.atkAnim || 0) > 0 ? "punch" : "walk",
                 hp: 0,
-                scale: sm.beastKind === "bear" ? 1.05 : 0.96
+                scale: sm.beastKind === "bear" ? 1.05 : isHawk ? 1.04 : 0.96
               },
               game.camX,
               time,
               game.player.level
             );
 
-            const tagY = sm.z - (sm.y || 0) - (sm.beastKind === "bear" ? 72 : 56);
+            const tagY = sm.z - (sm.y || 0) - (sm.beastKind === "bear" ? 72 : isHawk ? 62 : 56);
             drawRoundedBox(ctx, sx - 36, tagY - 16, 72, 20, 6, "#14532d", "#fde047", 1.8);
             drawCrispText(ctx, t("allyBadge"), sx, tagY - 2, {
               size: 11,
@@ -7497,14 +8133,57 @@
         draw: () => {
           const ox = eo.x - game.camX;
           const oy = eo.z - (eo.y || 42);
-          ctx.beginPath();
-          ctx.arc(ox, oy, 16, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(239, 68, 68, 0.8)";
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(ox, oy, 9, 0, Math.PI * 2);
-          ctx.fillStyle = eo.color || "#facc15";
-          ctx.fill();
+          ctx.save();
+          ctx.translate(ox, oy);
+          if (eo.dizzy) {
+            // Spinning Pink-and-Gold 5-Point Concussion Dizzy Star!
+            ctx.rotate(time * 0.025);
+            ctx.fillStyle = "rgba(244, 114, 182, 0.45)";
+            ctx.beginPath();
+            ctx.arc(0, 0, 17, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#fde047";
+            ctx.strokeStyle = "#ec4899";
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            for (let k = 0; k < 5; k++) {
+              const aOuter = (k * Math.PI * 2) / 5 - Math.PI / 2;
+              const aInner = aOuter + Math.PI / 5;
+              if (k === 0) ctx.moveTo(Math.cos(aOuter) * 13, Math.sin(aOuter) * 13);
+              else ctx.lineTo(Math.cos(aOuter) * 13, Math.sin(aOuter) * 13);
+              ctx.lineTo(Math.cos(aInner) * 5.5, Math.sin(aInner) * 5.5);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else if (eo.slow) {
+            // Spinning 6-Shard Crippling Frost Crystal!
+            ctx.rotate(-time * 0.02);
+            ctx.fillStyle = "rgba(56, 189, 248, 0.45)";
+            ctx.beginPath();
+            ctx.arc(0, 0, 16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#e0f2fe";
+            ctx.lineWidth = 2.6;
+            for (let k = 0; k < 3; k++) {
+              const a = (k * Math.PI) / 3;
+              ctx.beginPath();
+              ctx.moveTo(-Math.cos(a) * 12, -Math.sin(a) * 12);
+              ctx.lineTo(Math.cos(a) * 12, Math.sin(a) * 12);
+              ctx.stroke();
+            }
+            drawRoundedBox(ctx, -5, -5, 10, 10, 3, "#38bdf8", "#ffffff", 1.2);
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, 16, 0, Math.PI * 2);
+            ctx.fillStyle = eo.stun ? "rgba(96, 165, 250, 0.72)" : "rgba(239, 68, 68, 0.8)";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(0, 0, 9, 0, Math.PI * 2);
+            ctx.fillStyle = eo.color || "#facc15";
+            ctx.fill();
+          }
+          ctx.restore();
         }
       });
     }
@@ -7583,15 +8262,23 @@
       ],
       [t("hudMp"), `${p.mp} / ${p.maxMp}`],
       [t("hudWallet"), `CHF ${p.chf}.00`],
+      [
+        "SWISS WATCH [Y]",
+        getEquippedWatchSpec(p)
+          ? `${getEquippedWatchSpec(p).shortName} (+${Math.round(getEquippedWatchSpec(p).speedBonus * 100)}% SPD)`
+          : p.ownedWatches && p.ownedWatches.length > 0
+          ? "OFF [PRESS Y]"
+          : "-"
+      ],
       ["SWISSPASS", p.hasGA ? "GA ✓" : p.hasHalbtax ? "HALBTAX ✓" : "-"],
       ["CANTONS [C]", `${game.completedCantons.size} / 26`],
       ["APAC", `${game.story.apacCleared.size} / 2`]
     ];
 
     statsList.forEach(([label, val], idx) => {
-      const sy = 148 + idx * 44;
-      drawCrispText(ctx, label, 102, sy, { size: 17, color: "#cbd5e1" });
-      drawCrispText(ctx, String(val), 495, sy, { size: 17, align: "right", color: "#4ade80", family: FONT_MONO });
+      const sy = 142 + idx * 39;
+      drawCrispText(ctx, label, 102, sy, { size: 16.5, color: "#cbd5e1" });
+      drawCrispText(ctx, String(val), 495, sy, { size: 16.5, align: "right", color: "#4ade80", family: FONT_MONO });
     });
 
     drawCrispText(ctx, skillStr, VIEW_W / 2, 526, { size: 14.5, align: "center", color: "#fde047" });
@@ -7903,7 +8590,133 @@
   window.ZCR.advanceWorldMinutes = advanceWorldMinutes;
   window.ZCR.completeCantonMission = completeCantonMission;
   window.ZCR.hasUnlockedPassive = hasUnlockedPassive;
+  function getEquippedWatchSpec(p) {
+    if (!p || !p.equippedWatch) return null;
+    return getWatchSpec ? getWatchSpec(p.equippedWatch) : (SWISS_WATCHES && SWISS_WATCHES[p.equippedWatch]) || null;
+  }
+
+  function getEquippedWatchSpeedMult(p) {
+    const spec = getEquippedWatchSpec(p);
+    return spec && spec.speedBonus ? 1 + spec.speedBonus : 1;
+  }
+
+  function grantAndEquipWatch(p, watchId, autoUpgradeOnly = false) {
+    if (!p || !watchId) return null;
+    if (!Array.isArray(p.ownedWatches)) p.ownedWatches = [];
+    if (!p.ownedWatches.includes(watchId)) {
+      p.ownedWatches.push(watchId);
+    }
+    const newSpec = getWatchSpec ? getWatchSpec(watchId) : (SWISS_WATCHES && SWISS_WATCHES[watchId]) || null;
+    const curSpec = getEquippedWatchSpec(p);
+    if (!autoUpgradeOnly || !curSpec || ((newSpec && newSpec.speedBonus) || 0) >= (curSpec.speedBonus || 0)) {
+      p.equippedWatch = watchId;
+    }
+    return newSpec;
+  }
+
+  function toggleOrCycleSwissWatch() {
+    const p = game.player;
+    if (!p) return;
+    if (!Array.isArray(p.ownedWatches) || p.ownedWatches.length === 0) {
+      audio.sfxError();
+      addBubble(t("watchNoneBubble"), p, 105);
+      return;
+    }
+    const cycle = [...p.ownedWatches, null];
+    const curIdx = cycle.indexOf(p.equippedWatch || null);
+    const nextWatch = cycle[(curIdx + 1) % cycle.length];
+    p.equippedWatch = nextWatch;
+    if (nextWatch) {
+      const spec = getEquippedWatchSpec(p);
+      const pct = Math.round(((spec && spec.speedBonus) || 0.14) * 100);
+      if (audio.sfxWatchTick) audio.sfxWatchTick();
+      else audio.sfxCursor();
+      addFloatText(`⌚ +${pct}% SPEED!`, p.x - game.camX, p.z - (p.y || 0) - 96, "#fde047");
+      addBubble(t("watchEquipBubble", { name: spec ? spec.shortName : "WATCH", pct }), p, 95);
+    } else {
+      audio.sfxCursor();
+      addBubble(t("watchOffBubble"), p, 90);
+    }
+  }
+
+  function spawnFedererRallyAlly(p) {
+    game.summons = game.summons.filter((s) => s.kind !== "federer_ally");
+    game.summons.push({
+      id: uidCounter++,
+      kind: "federer_ally",
+      x: p.x + (p.facing >= 0 ? -56 : 56),
+      z: Math.max(Z_MIN + 14, Math.min(Z_MAX - 14, p.z + 8)),
+      y: 0,
+      facing: p.facing || 1,
+      timer: 5400, // 90 seconds of cross-scene Grand Slam rally support!
+      atkCd: 12,
+      atkAnim: 0
+    });
+  }
+
+  function triggerFedererMissionBlessing() {
+    const p = game.player;
+    const firstTime = !game.story.federerDone;
+    p.hp = p.maxHp;
+    p.mp = p.maxMp;
+    grantAndEquipWatch(p, "federer_chrono", true);
+    spawnFedererRallyAlly(p);
+    completeCantonMission("BS");
+    if (firstTime) {
+      game.story.federerDone = true;
+      p.chf += 520;
+      grantPlayerLevelUp(1);
+      audio.sfxMissionComplete();
+      if (audio.sfxTennisAce) audio.sfxTennisAce();
+      if (audio.sfxWatchTick) audio.sfxWatchTick();
+      audio.speakText("Allez! Welcome to Basel! Take my Swiss Championship Chronometer Watch and let's serve an ace!", "en-GB", "de-CH");
+    } else {
+      audio.sfxBuyEat();
+      if (audio.sfxTennisAce) audio.sfxTennisAce();
+      audio.speakText("Hopp Schwiiz! Ready to rally together!", "de-CH", "en-GB");
+    }
+    return firstTime;
+  }
+
   window.ZCR.toggleEnterExitRobot = toggleEnterExitRobot;
+  window.ZCR.getEquippedWatchSpec = getEquippedWatchSpec;
+  window.ZCR.getEquippedWatchSpeedMult = getEquippedWatchSpeedMult;
+  window.ZCR.grantAndEquipWatch = grantAndEquipWatch;
+  window.ZCR.toggleOrCycleSwissWatch = toggleOrCycleSwissWatch;
+  function isFlyingOrWaterSummon(sm) {
+    if (!sm) return false;
+    return Boolean(
+      sm.isFlyingAlly ||
+        sm.beastKind === "war_hawk" ||
+        sm.kind === "phoenix" ||
+        sm.kind === "owl_companion" ||
+        sm.kind === "water_elemental"
+    );
+  }
+
+  function clampSummonZToDryLand(sm, rawZ, zone) {
+    const zVal = typeof rawZ === "number" ? rawZ : 560;
+    const activeZone = zone || (ZONES && ZONES[game.zoneIndex]);
+    if (activeZone && activeZone.hasSwimmableLake && !isFlyingOrWaterSummon(sm)) {
+      const maxDryZ = (activeZone.waterZStart || 590) - 10;
+      return Math.max(Z_MIN + 10, Math.min(maxDryZ, zVal));
+    }
+    return Math.max(Z_MIN + 10, Math.min(Z_MAX - 10, zVal));
+  }
+
+  function getPlayerAttackHasteMult(p) {
+    if (!p) return 1;
+    const agiFactor = 1 + Math.max(0, (p.stats && p.stats.agility) || 0) * 0.04;
+    const watchFactor = getEquippedWatchSpeedMult ? getEquippedWatchSpeedMult(p) : 1;
+    const passiveFactor = hasUnlockedPassive(p, "endurance") ? 1.24 : hasUnlockedPassive(p, "unholy") ? 1.20 : 1;
+    const buffFactor = (p.windWalkTimer || 0) > 0 || (p.demonTimer || 0) > 0 || (p.ultTimer || 0) > 0 ? 1.25 : 1;
+    return Math.max(0.75, agiFactor * watchFactor * passiveFactor * buffFactor);
+  }
+
+  window.ZCR.triggerFedererMissionBlessing = triggerFedererMissionBlessing;
+  window.ZCR.isFlyingOrWaterSummon = isFlyingOrWaterSummon;
+  window.ZCR.clampSummonZToDryLand = clampSummonZToDryLand;
+  window.ZCR.getPlayerAttackHasteMult = getPlayerAttackHasteMult;
 
   requestAnimationFrame(loop);
 })();

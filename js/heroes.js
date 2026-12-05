@@ -3,12 +3,12 @@
   "use strict";
 
   let currentLang = "en"; // "en" | "zh" | "de"
-  const GAME_VERSION = "1.1.1";
+  const GAME_VERSION = "1.1.2";
 
   const I18N = {
     en: {
       langLabel: "LANG: EN",
-      gameTitle: "LIMMAT CITY RANSOM v1.1.1",
+      gameTitle: "LIMMAT CITY RANSOM v1.1.2",
       gameSub: "OPERATION EDELWEISS • 16 MYTHIC HEROES",
       headerSubtitle: "ZÜRICH • REGA ALPS • INTERLAKEN • MUNICH • LONDON • TORONTO / VANCOUVER • SEOUL • SINGAPORE",
       btnMission: "MISSION [B]",
@@ -66,6 +66,9 @@
       ally_wolf: "ALPINE WOLF",
       ally_bear: "BERNESE BEAR",
       ally_robodog: "ETH ROBO-HOUND",
+      ally_boar: "TUSKED WAR-BOAR",
+      ally_quillbeast: "RAZORBACK QUILLBEAST",
+      ally_war_hawk: "THUNDER WAR HAWK",
       timeDawn: "DAWN",
       timeDay: "DAY",
       timeDusk: "EVENING",
@@ -189,6 +192,12 @@
       jetScrambleToast: "✈️ SWISS FIGHTER JET SCRAMBLED (FREE)! [J] CANNON • [K] MISSILE!",
       jetLandToast: "✈️ LANDED ON AIR BASE TARMAC!",
       heidiMetBubble: "🌼 GRÜEZI! HEIDI'S ALPINE EDELWEISS BLESSING (+CHF 480 & +1 LV)!",
+      federerMetBubble: "🎾 ALLEZ ROGER! +CHF 520, +1 LV & ⌚ CHAMPION SWISS WATCH (+20% SPD)!",
+      hudWatchActive: "⌚ {name} +{pct}% SPD [Y]",
+      hudWatchOff: "⌚ WATCH OFF [Y]",
+      watchEquipBubble: "⌚ WEARING {name} (+{pct}% MOVE SPEED)! [Y] SWITCH/OFF",
+      watchOffBubble: "⌚ TOOK WATCH OFF — PRESS [Y] TO WEAR SWISS WATCH AGAIN!",
+      watchNoneBubble: "⌚ BUY A SWISS WATCH ON BAHNHOFSTRASSE / GENÈVE OR MEET FEDERER IN BASEL!",
       allyFollowedToast: "🐾 ALLIES FOLLOWED YOU TO THIS SCENE!",
       publibikeRentToast: "🚲 PUBLIBIKE ({cost} • {hp} HP)! [G] LEAVE BIKE • [V] SWITCH/PARK!",
       escooterRentToast: "🛴 E-SCOOTER ({cost} • {hp} HP)! [G] LEAVE SCOOTER • [V] PARK!",
@@ -217,7 +226,7 @@
     },
     zh: {
       langLabel: "语言: 中文",
-      gameTitle: "利马特河物语 v1.1.1：雪绒花行动",
+      gameTitle: "利马特河物语 v1.1.2：雪绒花行动",
       gameSub: "四大奇幻阵营 • 16位神话英雄",
       headerSubtitle: "苏黎世班霍夫大街 • REGA高山救援 • 因特拉肯 • 慕尼黑 • 伦敦 • 加拿大 • 首尔 • 新加坡",
       btnMission: "任务 [B]",
@@ -275,6 +284,9 @@
       ally_wolf: "阿尔卑斯银狼",
       ally_bear: "伯尔尼巨熊",
       ally_robodog: "ETH机器猎犬",
+      ally_boar: "狂暴野猪",
+      ally_quillbeast: "刀背兽（豪猪）",
+      ally_war_hawk: "猛禽（战鹰）",
       timeDawn: "清晨",
       timeDay: "白天",
       timeDusk: "傍晚",
@@ -398,6 +410,12 @@
       jetScrambleToast: "✈️ 免费驾驶瑞士空军战斗机升空！[J] 机炮 • [K] 空对空导弹！",
       jetLandToast: "✈️ 战斗机已安全降落空军基地停机坪！",
       heidiMetBubble: "🌼 海蒂与阿尔卑斯爷爷的雪绒花祝福 (+CHF 480 & +1 等级)！",
+      federerMetBubble: "🎾 费德勒大满贯祝福 (+CHF 520、+1级 & 赠 ⌚ 冠军瑞士名表 +20%移速)！",
+      hudWatchActive: "⌚ {name} +{pct}%移速 [Y]",
+      hudWatchOff: "⌚ 手表已摘下 [Y]",
+      watchEquipBubble: "⌚ 已佩戴 {name}（移动速度 +{pct}%）！按 [Y] 切换/摘下",
+      watchOffBubble: "⌚ 已摘下瑞士名表 —— 按 [Y] 重新佩戴提速！",
+      watchNoneBubble: "⌚ 可在班霍夫大街/日内瓦名表店购买瑞士表，或去巴塞尔找费德勒获赠！",
       allyFollowedToast: "🐾 助战伙伴已跟随你进入新场景！",
       publibikeRentToast: "🚲 已租借 PubliBike ({cost} • {hp} HP)！按 [G] 下车 • [V] 换车/还车！",
       escooterRentToast: "🛴 已租借电动滑板车 ({cost} • {hp} HP)！按 [G] 下车 • [V] 还车！",
@@ -426,7 +444,7 @@
     },
     de: {
       langLabel: "SPRACHE: DE",
-      gameTitle: "LIMMAT CITY RANSOM v1.1.1",
+      gameTitle: "LIMMAT CITY RANSOM v1.1.2",
       gameSub: "OPERATION EDELWEISS • 16 MYTHISCHE HELDEN",
       headerSubtitle: "BAHNHOFSTRASSE • REGA ALPEN • INTERLAKEN • MÜNCHEN • LONDON • KANADA • SEOUL • SINGAPUR",
       btnMission: "MISSION [B]",
@@ -484,6 +502,9 @@
       ally_wolf: "ALPENWOLF",
       ally_bear: "BERNER BÄR",
       ally_robodog: "ETH ROBO-HUND",
+      ally_boar: "KRIEGSKEILER",
+      ally_quillbeast: "STACHELEBER",
+      ally_war_hawk: "DONNER-KRIEGSFALKE",
       timeDawn: "MORGEN",
       timeDay: "TAG",
       timeDusk: "ABEND",
@@ -607,6 +628,12 @@
       jetScrambleToast: "✈️ SCHWEIZER KAMPFJET GESTARTET (GRATIS)! [J] KANONE • [K] RAKETE!",
       jetLandToast: "✈️ AUF DEM FLIEGERHORST GELANDET!",
       heidiMetBubble: "🌼 GRÜEZI! HEIDIS EDELWEISS-SEGEN (+CHF 480 & +1 STUFE)!",
+      federerMetBubble: "🎾 ALLEZ ROGER! +CHF 520, +1 STUFE & ⌚ CHAMPION-UHR (+20% TEMPO)!",
+      hudWatchActive: "⌚ {name} +{pct}% TEMPO [Y]",
+      hudWatchOff: "⌚ UHR ABGELEGT [Y]",
+      watchEquipBubble: "⌚ TRÄGT {name} (+{pct}% TEMPO)! [Y] WECHSELN/ABLEGEN",
+      watchOffBubble: "⌚ SCHWEIZER UHR ABGELEGT — [Y] ZUM ANLEGEN!",
+      watchNoneBubble: "⌚ KAUFE EINE SCHWEIZER UHR AN DER BAHNHOFSTRASSE ODER TRIFF FEDERER IN BASEL!",
       allyFollowedToast: "🐾 VERBÜNDETE FOLGEN DIR IN DIE NÄCHSTE SZENE!",
       publibikeRentToast: "🚲 PUBLIBIKE ({cost} • {hp} HP)! [G] ABSTEIGEN • [V] WECHSELN!",
       escooterRentToast: "🛴 E-TROTTI ({cost} • {hp} HP)! [G] ABSTEIGEN • [V] PARKEN!",
@@ -770,7 +797,7 @@
           desc: { en: "Stealth +60% Move Speed for 6s; next attack deals 2.5x Backstab!", zh: "进入半透明隐身并提升60%移动速度6秒，破隐首刀2.5倍暴击！", de: "Tarnung & +60% Lauftempo für 6s + 2,5x Schattenschlag!" } },
         { slot: 2, unlockLv: 2, mpCost: 18, cdTicks: 260, color: "#38bdf8", kind: "mirror_image",
           name: { en: "Mirror Image", zh: "镜像分身", de: "Spiegelbild" },
-          desc: { en: "Creates 2 full Blademaster illusions that fight alongside you!", zh: "分出2个一模一样的剑圣幻象挥刀助战并解除负面状态！", de: "Erzeugt 2 echte Klingenmeister-Abbilder zum Kampf!" } },
+          desc: { en: "Creates 2 Blademaster illusion decoys that distract foes & deal light chip dmg!", zh: "分出2个剑圣幻象迷惑吸引敌人（幻象仅造成微量伤害）并解除负面状态！", de: "Erzeugt 2 täuschende Klingenmeister-Illusionen als Köder!" } },
         { slot: 3, unlockLv: 4, mpCost: 0, cdTicks: 0, isPassive: true, passiveKind: "crit", color: "#fde047", kind: "passive_crit",
           name: { en: "Critical Strike", zh: "致命一击(被动)", de: "Kritischer Schlag" },
           desc: { en: "[PASSIVE] Attacks automatically have 30%+ chance for 2.5x Red Crit!", zh: "【被动常驻】普通攻击自动有30%+概率打出2.5倍红字暴击！", de: "[PASSIV] Automatisch 30%+ Chance auf 2,5x Krit-Treffer!" } },
@@ -1189,15 +1216,23 @@
           selected ? 3 : 1.5
         );
 
-        // Mini Hero Portrait
+        // Illuminated Faction Pedestal + Mini Hero Portrait
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(cx + 3, hy + 3, 72, 100);
+        ctx.clip();
+        ctx.fillStyle = selected ? "rgba(250, 204, 21, 0.22)" : "rgba(56, 189, 248, 0.12)";
+        ctx.beginPath();
+        ctx.ellipse(cx + 40, hy + 90, 28, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
         drawFighter(
           ctx,
           {
             x: cx + 40,
-            z: hy + 88,
+            z: hy + 90,
             y: 0,
             facing: 1,
-            state: selected ? "punch" : "idle",
+            state: selected ? "walk" : "idle",
             isPlayer: true,
             heroStyle: hero.style,
             shirt: hero.shirt,
@@ -1205,11 +1240,12 @@
             skin: hero.skin,
             hair: hero.hair,
             accent: hero.accent,
-            scale: 0.72
+            scale: ["archmage", "farseer", "dk", "potm", "keeper", "cryptlord", "tauren"].includes(hero.style) ? 0.62 : 0.68
           },
           0,
           time
         );
+        ctx.restore();
 
         drawCrispText(ctx, locText(hero.name), cx + 76, hy + 34, {
           size: 15.5,
@@ -1243,15 +1279,35 @@
       outline: null
     });
 
-    // Animated Large Preview Fighter
+    // Spotlight Pedestal & Animated Large Showcase Hero Preview
+    const stagePhase = Math.floor(time / 900) % 3;
+    const previewState = stagePhase === 0 ? "walk" : stagePhase === 1 ? "punch" : "idle";
+    ctx.save();
+    const spotGrad = ctx.createRadialGradient(1076, 232, 10, 1076, 232, 86);
+    spotGrad.addColorStop(0, "rgba(56, 189, 248, 0.28)");
+    spotGrad.addColorStop(1, "rgba(15, 23, 42, 0)");
+    ctx.fillStyle = spotGrad;
+    ctx.fillRect(916, 150, 320, 125);
+    ctx.fillStyle = "rgba(250, 204, 21, 0.22)";
+    ctx.strokeStyle = selRace.border || "#fde047";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(1076, 260, 58, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
     drawFighter(
       ctx,
       {
         x: 1076,
-        z: 256,
+        z: 260,
         y: 0,
         facing: -1,
-        state: Math.floor(time / 550) % 2 === 0 ? "punch" : "idle",
+        state: previewState,
+        stateTimer: previewState === "punch" ? 8 : 0,
+        attackMaxTimer: 15,
+        comboStep: (Math.floor(time / 900) % 3) + 1,
         isPlayer: true,
         heroStyle: selHero.style,
         shirt: selHero.shirt,
@@ -1259,7 +1315,7 @@
         skin: selHero.skin,
         hair: selHero.hair,
         accent: selHero.accent,
-        scale: 1.25
+        scale: ["archmage", "farseer", "dk", "potm", "keeper", "cryptlord", "tauren"].includes(selHero.style) ? 1.16 : 1.28
       },
       0,
       time

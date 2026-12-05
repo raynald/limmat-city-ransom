@@ -1,6 +1,6 @@
-# 🇨🇭 Limmat City Ransom: Operation Edelweiss (`v1.1.1`)
+# 🇨🇭 Limmat City Ransom: Operation Edelweiss (`v1.1.2`)
 
-> **Current Release: Version `1.1.1`** — See [`CHANGELOG.md`](./CHANGELOG.md) and [`VERSION`](./VERSION) for full release notes and version history.
+> **Current Release: Version `1.1.2`** — See [`CHANGELOG.md`](./CHANGELOG.md) and [`VERSION`](./VERSION) for full release notes and version history.
 
 A zero-dependency, high-resolution (`1280×720` Retina) HTML5 Canvas beat-'em-up RPG inspired by *Kunio-kun / River City Ransom* — set across **Zürich** (*Bahnhofstrasse, Grossmünster, Zürich Opernhaus, Landesmuseum, ETH Polyterrasse, ETH Hönggerberg, USZ / UZH Irchel, Stadelhofen, Zoo Zürich, Uetliberg, Sihlwald Forest, Hallenbad Oerlikon & Prime Tower*), **Heididorf Maienfeld (*Heidi & Alm-Öhi*)**, **Meiringen Swiss Air Force Base (*Free Fighter Jet*)**, **Swiss Folklore Forests**, **all 26 Swiss Cantons**, and **71 playable locations worldwide**.
 
@@ -28,6 +28,7 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
 | **`V` / `G`** | **`[V]` Rent / Switch Swiss PubliBike (`65 HP`) or E-Scooter (`45 HP`)** at docks • **`[G]` Leave / Re-Mount Bike Anywhere** |
 | **`P`** | **Mount / Unmount Swiss Paraglider Wing** *(works on streets, cliffs & across scenes once owned!)* |
 | **`H` / `O`** | **`[H]` Mount / Switch / Unmount Hydro-Flyboard & Swimsuit** • **`[O]` Toggle Swimsuit Directly** |
+| **`Y`** | **Cycle / Wear / Take Off Owned Swiss Watches** *(+14% to +38% Move Speed!)* |
 | **`LANG` button** *(or `L` on Title / Hero Select)* | Switch UI Language cleanly between **English**, **中文**, and **Deutsch** |
 | **`E`** or **`↑`** | Talk to NPC / Inspect 🦊 Foxtrail Post / Ride Elevator / Enter Shop / **Enter Station, Helipad, or Airport Gate** |
 | **`U`** | Use Takeaway HP & MP Potion / Snack from Pocket |
@@ -107,8 +108,8 @@ limmat-city-ransom/
 │   ├── vehicles.js   # Vector VBZ Cobra tram, Rega H145, PubliBike/E-Scooter riders, SBB/TGV & airliners
 │   ├── sprites.js    # Mythic hero, Exo-Mech, Fighter Jet, Folklore Forest, Drone & Hydrofly sprites + 26 flags
 │   └── game.js       # Core 60fps loop, physics, dynamic level scaling, combat & state machine
-├── CHANGELOG.md      # Version history & v1.1.1 / v1.1.0 / v1.0.0 release notes
-├── VERSION           # Current semantic version (1.1.1)
+├── CHANGELOG.md      # Version history & v1.1.2 / v1.1.1 / v1.1.0 / v1.0.0 release notes
+├── VERSION           # Current semantic version (1.1.2)
 └── README.md
 ```
 

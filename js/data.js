@@ -19,6 +19,54 @@
   const HYDRO_KO_QUOTES = ["MY FLYBOARD HOSE!!", "WATER PRESSURE LOST!!", "SPLASH WIPEOUT!!", "JET NOZZLE CLOGGED!!"];
   const SKI_KO_QUOTES = ["YARD SALE! BARF!", "MY SKIS!!", "WIPEOUT!!", "APRÈS-SKI TIME..."];
   const PARA_KO_QUOTES = ["MAYDAY! BARF!", "MY CANOPY!!", "PULL RESERVE CHUTE!", "THERMAL LOST!!"];
+  const MOTO_KO_QUOTES = ["MY CHOPPER!! BARF!", "CLUTCH BURNED OUT!!", "WIPEOUT ON THE ASPHALT!!", "REV LIMITER BLOWN!!"];
+
+  const SWISS_WATCHES = {
+    sbb_mondaine: {
+      id: "sbb_mondaine",
+      name: "⌚ SBB RAILWAY CHRONOGRAPH",
+      shortName: "SBB CHRONO",
+      speedBonus: 0.14,
+      caseColor: "#e2e8f0",
+      dialColor: "#ffffff",
+      accentColor: "#dc2626",
+      strapColor: "#090d16"
+    },
+    federer_chrono: {
+      id: "federer_chrono",
+      name: "⌚ BASEL CHAMPION PERPETUAL",
+      shortName: "CHAMPION CHRONO",
+      speedBonus: 0.20,
+      caseColor: "#facc15",
+      dialColor: "#065f46",
+      accentColor: "#fef08a",
+      strapColor: "#ca8a04"
+    },
+    pilot_schaffhausen: {
+      id: "pilot_schaffhausen",
+      name: "⌚ SCHAFFHAUSEN AVIATOR CHRONO",
+      shortName: "AVIATOR CHRONO",
+      speedBonus: 0.28,
+      caseColor: "#94a3b8",
+      dialColor: "#1e3a8a",
+      accentColor: "#38bdf8",
+      strapColor: "#451a03"
+    },
+    geneva_tourbillon: {
+      id: "geneva_tourbillon",
+      name: "⌚ GENEVA ROYAL TOURBILLON",
+      shortName: "TOURBILLON",
+      speedBonus: 0.38,
+      caseColor: "#fbbf24",
+      dialColor: "#311042",
+      accentColor: "#f472b6",
+      strapColor: "#92400e"
+    }
+  };
+
+  function getWatchSpec(watchId) {
+    return watchId && SWISS_WATCHES[watchId] ? SWISS_WATCHES[watchId] : null;
+  }
   const BEAST_KO_QUOTES = {
     bat: "SCREEEECH!!",
     dog: "YELP!! AWOOO!",
@@ -273,6 +321,7 @@
         { id: "swisslos_euro", name: "💎 SWISSLOS 'EUROMILLIONS' SUPER-DRAW (WIN UP TO CHF 100,000!!)", price: 100, swisslosType: "euromillions", desc: "[HIGH-ROLLER] Win CHF 1,200, CHF 5,000, CHF 15,000, or CHF 100,000 ROBOT JACKPOT!" },
         { id: "halbtax", name: "SWISSPASS HALBTAX (-50% SBB/TGV/GONDOLA)", price: 95, grantPass: "halbtax", desc: "50% off SBB, SZU Uetlibergbahn, Trams, Gondolas & discounted TGV to Paris!", stats: { will: 2 } },
         { id: "ga_card", name: "SWISSPASS GA TRAVELCARD (FREE SWISS TRANSIT)", price: 350, grantPass: "ga", desc: "CHF 0 FREE SBB, SZU S10, PubliBike, Trams, Buses & Ships nationwide!", stats: { will: 4, agility: 2 } },
+        { id: "watch_sbb_hb", name: "⌚ SBB RAILWAY CHRONOGRAPH (+14% MOVE SPEED!)", price: 65, grantWatch: "sbb_mondaine", desc: "[SWISS WATCH] Official SBB red-hand wristwatch! Wear to move +14% faster ([Y] toggle)!", stats: { agility: 2 } },
         { id: "hb_birchermuesli", name: "🥣 ZÜRCHER BIRCHERMÜESLI & BUTTERBREZEL (+65 HP / +75 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY SWISS DISH] Invented in Zürich! Press [U] for +65 HP & +75 MP!", stats: { hp: 65, mp: 75, vitality: 2, defense: 1 } },
         { id: "ovomaltine", name: "🍫 HOT SWISS OVOMALTINE & NUSSGIPFEL (+55 HP / +65 MP)", price: 8, desc: "Classic Swiss malt cocoa & hazelnut croissant (+55 HP & +65 MP)!", stats: { hp: 55, mp: 65, defense: 1 } }
       ]
@@ -518,6 +567,7 @@
         { id: "air_subito", name: "🍀 SWISSLOS 'SUBITO!' SCRATCH CARD (WIN UP TO CHF 600)", price: 10, swisslosType: "subito", desc: "[REPEATABLE] Instant 3-symbol scratch card — win up to CHF 600!" },
         { id: "air_lotto", name: "🎰 SWISSLOS 'SWISS LOTTO 6/42' (WIN UP TO CHF 3,500!)", price: 25, swisslosType: "lotto", desc: "[REPEATABLE] Win CHF 60, 220, 850, or CHF 3,500 JACKPOT for global flights!" },
         { id: "air_euro", name: "💎 SWISSLOS 'EUROMILLIONS' SUPER-DRAW (WIN UP TO CHF 100,000!!)", price: 100, swisslosType: "euromillions", desc: "[HIGH-ROLLER] Win CHF 1,200, 5,000, 15,000, or CHF 100,000 MECH JACKPOT!" },
+        { id: "duty_watch_pilot", name: "⌚ SCHAFFHAUSEN AVIATOR CHRONO (+28% MOVE SPEED!)", price: 290, grantWatch: "pilot_schaffhausen", desc: "[TAX-FREE SWISS WATCH] Titanium pilot chronograph! Wear to move +28% faster ([Y] switch)!", stats: { agility: 6, defense: 3 } },
         { id: "duty_toblerone", name: "❤️💙 TAX-FREE GOLD REJUVENATION (+70 HP / +70 MP)", price: 11, takeaway: true, desc: "[TAKEAWAY] Press [U] (+70 HP & +70 MP!)", stats: { hp: 70, mp: 70, strength: 2 } },
         { id: "jet_espresso", name: "💙 LOUNGE CLARITY MANA POTION (FULL MP!)", price: 10, desc: "INSTANT FULL MP RESTORE + 45 HP!", stats: { hp: 45, mp: 999, agility: 2 } }
       ]
@@ -1266,7 +1316,36 @@
         { id: "canton_seal_dispatch", cantonMissionItem: true, name: "★ SECURE CANTON CONFEDERATION DISPATCH (CANTON MISSION!)", price: 10, desc: "Completes this Swiss Canton's Mission (+CHF 135 Bounty if new!) + FULL HP & MP!", stats: { hp: 999, mp: 999, strength: 2, defense: 2 } },
         { id: "canton_fondue", name: "🫕 SWISS CANTONAL FONDUE & GOLD-RÖSTI (FULL HP & MP!)", price: 14, desc: "[SWISS CLASSIC] FULL HP & FULL MP, +10 MAX HP, +8 MAX MP!", stats: { hp: 999, mp: 999, maxHp: 10, maxMp: 8 } },
         { id: "canton_raclette", name: "🧀 WALLISER RACLETTE & BÜNDNERFLEISCH PLATTER (FULL HP & MP!)", price: 15, desc: "[SWISS CLASSIC] Melted Raclette & air-dried Alpine beef! FULL HP & MP, +4 STR/DEF!", stats: { hp: 999, mp: 999, strength: 4, defense: 4 } },
+        { id: "canton_watch_pilot", name: "⌚ SWISS HOROLOGY AVIATOR CHRONO (+28% MOVE SPEED!)", price: 290, grantWatch: "pilot_schaffhausen", desc: "[SWISS WATCH] Precision Watch-Valley chronometer! Wear to move +28% faster ([Y] switch)!", stats: { agility: 6, defense: 3 } },
         { id: "canton_biberli", name: "🍲 BÜNDNER CAPUNS & APPENZELLER BIBERLI (TAKEAWAY +85 HP / +85 MP)", price: 11, takeaway: true, desc: "[TAKEAWAY SWISS DISH] Swiss chard rolls & spiced Biberli [U] (+85 HP & +85 MP)!", stats: { hp: 85, mp: 85 } }
+      ]
+    },
+
+    swiss_watch_boutique: {
+      id: "swiss_watch_boutique",
+      country: "CH",
+      voiceLang: "de-CH",
+      voiceGreeting: "Grüezi und Bienvenue! Willkomme i eusere Schweizer Uhren-Manufaktur! Jede Uhr macht dich schneller!",
+      name: "CHRONOMETRIE HELVETIA — SWISS WATCHES & CHAMPIONS SALON",
+      theme: "lab",
+      wallColor: "#271b12",
+      floorColor: "#785338",
+      accentColor: "#facc15",
+      keeperName: "MAÎTRE HORLOGER BREGUET",
+      keeperHair: "#e2e8f0",
+      keeperApron: "#78350f",
+      keeperShirt: "#fefce8",
+      greeting: "Welcome to Swiss Haute Horlogerie! Wear a Swiss Watch on your wrist to move up to +38% faster ([Y] to switch/toggle)!",
+      buyQuote: "Strapped onto your wrist! Feel Swiss chronometer speed!",
+      poorQuote: "Earn more CHF or meet Roger Federer in Basel for a FREE Champion Watch!",
+      dineIn: true,
+      items: [
+        { id: "boutique_sbb", name: "⌚ SBB RAILWAY CHRONOGRAPH (+14% MOVE SPEED!)", price: 65, grantWatch: "sbb_mondaine", desc: "[SWISS WATCH] Iconic white dial & red seconds paddle! +14% Move Speed & +2 AGI!", stats: { agility: 2 } },
+        { id: "boutique_federer", name: "⌚ BASEL CHAMPION PERPETUAL (+20% MOVE SPEED!)", price: 160, grantWatch: "federer_chrono", desc: "[SWISS WATCH] 18k gold & emerald championship chronometer! +20% Move Speed & +4 AGI!", stats: { agility: 4, punch: 2 } },
+        { id: "boutique_pilot", name: "⌚ SCHAFFHAUSEN AVIATOR CHRONO (+28% MOVE SPEED!)", price: 290, grantWatch: "pilot_schaffhausen", desc: "[SWISS WATCH] Midnight-blue titanium pilot's chronograph! +28% Move Speed & +6 AGI!", stats: { agility: 6, defense: 3 } },
+        { id: "boutique_tourbillon", name: "⌚ GENEVA ROYAL TOURBILLON (+38% MOVE SPEED!!)", price: 580, grantWatch: "geneva_tourbillon", desc: "[ULTIMATE SWISS WATCH] Rose-gold flying tourbillon! +38% Move Speed, +9 AGI & +5 WILL!", stats: { agility: 9, will: 5 } },
+        { id: "federer_salon_briefing", name: "🎾 ★ ROGER FEDERER'S CHAMPIONSHIP ESPRESSO & GRAND SLAM BRIEFING", price: 12, storyTrigger: "federer_blessing", desc: "[FEDERER MISSION] Unlocks Federer's Blessing (+CHF 520, +1 LV & FREE Champion Watch!) + FULL HP & MP!", stats: { hp: 999, mp: 999, agility: 4, punch: 3 } },
+        { id: "horology_pralines", name: "🍫 SWISS HAUTE HORLOGERIE PRALINÉS & RIVELLA (TAKEAWAY +70 HP / +85 MP)", price: 10, takeaway: true, desc: "[TAKEAWAY SWISS TREAT] Press [U] anytime (+70 HP & +85 MP)!", stats: { hp: 70, mp: 85, will: 2 } }
       ]
     },
 
@@ -1338,13 +1417,17 @@
     },
     {
       id: 1, city: "ZÜRICH", name: "ZÜRICH — BAHNHOFSTRASSE & PARADEPLATZ", shortName: "BAHNHOFSTRASSE",
-      subtitle: "VBZ Tram 6/11 • Sprüngli & Orell Füssli • Walk Right to Grossmünster!",
+      subtitle: "⌚ Swiss Watch Boutique (+Speed!) • Sprüngli & Orell Füssli • Walk Right to Grossmünster!",
       width: 2300, theme: "bahnhof", kmPos: [0.2, 1.4], walkLeft: 0, walkRight: 40, hasStreetTram: true, tramColor: "#005bbb", tramLabel: "11 OERLIKON", localTram: true,
       skyTop: "#2563eb", skyBottom: "#93c5fd", groundTop: "#9ca3af", groundBottom: "#6b7280", music: "street",
-      doors: [{ x: 620, shopId: "sprungli", label: "CONFISERIE SPRÜNGLI", awning: "#881337" }, { x: 1680, shopId: "orell", label: "ORELL FÜSSLI BOOKS", awning: "#0f766e" }],
-      transitStops: [{ x: 1150, mode: "tram", label: "PARADEPLATZ TRAM 6/11" }],
+      doors: [
+        { x: 620, shopId: "sprungli", label: "CONFISERIE SPRÜNGLI", awning: "#881337" },
+        { x: 1415, shopId: "swiss_watch_boutique", label: "⌚ SWISS WATCH BOUTIQUE", awning: "#b45309" },
+        { x: 1740, shopId: "orell", label: "ORELL FÜSSLI BOOKS", awning: "#0f766e" }
+      ],
+      transitStops: [{ x: 1120, mode: "tram", label: "PARADEPLATZ TRAM 6/11" }],
       props: [{ type: "tree", x: 340 }, { type: "clock", x: 900 }],
-      initialWeapons: [{ type: "cowbell", x: 840, z: 585 }], gangTypes: ["rowdy", "suit"]
+      initialWeapons: [{ type: "cowbell", x: 840, z: 585 }], gangTypes: ["rowdy", "suit", "biker"]
     },
     {
       id: 2, city: "ZÜRICH", name: "ZÜRICH — GOOGLE CAMPUS & DRONE LAB (EUROPAALLEE)", shortName: "GOOGLE ZÜRICH",
@@ -1357,7 +1440,7 @@
       ],
       transitStops: [{ x: 1800, mode: "bus", label: "KANONENGASSE BUS 31" }],
       props: [{ type: "tree", x: 480 }, { type: "fountain", x: 1580 }],
-      initialWeapons: [{ type: "crate", x: 640, z: 590 }], gangTypes: ["rowdy", "suit"]
+      initialWeapons: [{ type: "crate", x: 640, z: 590 }], gangTypes: ["biker", "suit"]
     },
     {
       id: 3, city: "ZÜRICH", name: "ZÜRICH — BÜRKLIPLATZ & LAKE ZURICH", shortName: "LAKE ZURICH",
@@ -1441,16 +1524,17 @@
       props: [{ type: "flag", x: 680 }], initialWeapons: [], gangTypes: ["paraglider", "paraglider"]
     },
     {
-      id: 10, city: "BASEL", name: "BASEL SBB, MÜNSTERPLATZ & RHINE RIVER", shortName: "BASEL SBB",
-      subtitle: "🌊 Rhine River Hydroflying! • SBB IC3 • BVB Tram 8 to Roche • TGV to Paris",
+      id: 10, city: "BASEL", name: "BASEL SBB, ROGER FEDERER COURT & RHINE RIVER", shortName: "BASEL (FEDERER)",
+      subtitle: "🎾 Meet ROGER FEDERER [E]! • ⌚ Swiss Watch Salon • 🌊 Rhine Hydroflying • SBB IC3",
       width: 2350, theme: "basel", kmPos: [-74, -44], isSBBHub: true, hasTGV: true, hasStreetTram: true, tramColor: "#16a34a", tramLabel: "8 ROCHE", localTram: true, localBus: true, hasSwimmableLake: true, isRiver: true, waterZStart: 592, walkLeft: null, walkRight: 11,
       skyTop: "#312e81", skyBottom: "#fda4af", groundTop: "#9ca3af", groundBottom: "#6b7280", music: "street",
       doors: [
-        { x: 860, shopId: "sbb_center", label: "BASEL SBB KIOSK", awning: "#16a34a" },
-        { x: 1360, shopId: "limmat_hydro_shop", label: "🌊 RHINE HYDROFLY DOCK", awning: "#0284c7" }
+        { x: 820, shopId: "sbb_center", label: "BASEL SBB KIOSK", awning: "#16a34a" },
+        { x: 1390, shopId: "limmat_hydro_shop", label: "🌊 RHINE HYDROFLY DOCK", awning: "#0284c7" },
+        { x: 1630, shopId: "swiss_watch_boutique", label: "⌚ BASEL WATCH & FEDERER SALON", awning: "#b45309" }
       ],
-      transitStops: [{ x: 410, mode: "sbb", label: "BASEL SBB / TGV" }, { x: 1840, mode: "tram", label: "BVB GREEN TRAM 8" }],
-      props: [{ type: "fountain", x: 620 }], initialWeapons: [{ type: "crate", x: 720, z: 560 }], gangTypes: ["punk", "suit"], waterEnemyCount: 3
+      transitStops: [{ x: 410, mode: "sbb", label: "BASEL SBB / TGV" }, { x: 1920, mode: "tram", label: "BVB GREEN TRAM 8" }],
+      props: [{ type: "fountain", x: 620 }], initialWeapons: [{ type: "crate", x: 720, z: 560 }], gangTypes: ["biker", "punk", "moto_captain"], waterEnemyCount: 3
     },
     {
       id: 11, city: "BASEL", name: "BASEL — ROCHE INNOVATION TOWERS", shortName: "ROCHE BASEL",
@@ -1471,13 +1555,16 @@
       props: [{ type: "sbb_clock", x: 640 }], initialWeapons: [{ type: "crate", x: 1120, z: 590 }], gangTypes: ["punk", "suit"]
     },
     {
-      id: 13, city: "GENÈVE", name: "GENÈVE CORNAVIN & JET D'EAU", shortName: "GENÈVE JET D'EAU",
-      subtitle: "SBB IC1 (via Bern & Lausanne) • TPG Tram 18 to CERN",
+      id: 13, city: "GENÈVE", name: "GENÈVE CORNAVIN, HAUTE HORLOGERIE & JET D'EAU", shortName: "GENÈVE JET D'EAU",
+      subtitle: "⌚ Geneva Luxury Tourbillon Watches! • SBB IC1 • TPG Tram 18 to CERN",
       width: 2300, theme: "geneva", kmPos: [-224, 152], isSBBHub: true, hasTGV: true, hasStreetTram: true, tramColor: "#ea580c", tramLabel: "18 CERN", localTram: true, localBus: true, hasSwimmableLake: true, waterZStart: 590, walkLeft: null, walkRight: 14,
       skyTop: "#0284c7", skyBottom: "#e0f2fe", groundTop: "#e2e8f0", groundBottom: "#cbd5e1", music: "street",
-      doors: [{ x: 1160, shopId: "geneva_shop", label: "BAINS DES PÂQUIS SWIM", awning: "#1d4ed8" }],
-      transitStops: [{ x: 430, mode: "sbb", label: "GENÈVE CORNAVIN SBB" }, { x: 1620, mode: "tram", label: "TPG TRAM 18 TO CERN" }],
-      props: [{ type: "flag", x: 780 }], initialWeapons: [{ type: "toblerone", x: 860, z: 545 }], gangTypes: ["suit", "punk"], waterEnemyCount: 2
+      doors: [
+        { x: 860, shopId: "swiss_watch_boutique", label: "⌚ GENÈVE HAUTE HORLOGERIE", awning: "#b45309" },
+        { x: 1210, shopId: "geneva_shop", label: "BAINS DES PÂQUIS SWIM", awning: "#1d4ed8" }
+      ],
+      transitStops: [{ x: 430, mode: "sbb", label: "GENÈVE CORNAVIN SBB" }, { x: 1660, mode: "tram", label: "TPG TRAM 18 TO CERN" }],
+      props: [{ type: "flag", x: 680 }], initialWeapons: [{ type: "toblerone", x: 1020, z: 545 }], gangTypes: ["biker", "suit", "moto_captain"], waterEnemyCount: 2
     },
     {
       id: 14, city: "GENÈVE", name: "GENÈVE — CERN (LARGE HADRON COLLIDER)", shortName: "CERN MEYRIN",
@@ -1690,7 +1777,7 @@
       ],
       props: [{ type: "sbb_clock", x: 610 }, { type: "tree", x: 1640 }],
       initialWeapons: [{ type: "crate", x: 700, z: 590 }],
-      gangTypes: ["rowdy", "punk"]
+      gangTypes: ["biker", "punk", "moto_captain"]
     },
 
     {
@@ -1706,7 +1793,7 @@
       ],
       props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1320 }],
       initialWeapons: [{ type: "skipole", x: 820, z: 585 }],
-      gangTypes: ["rowdy", "suit"]
+      gangTypes: ["biker", "rowdy", "moto_captain"]
     },
 
     // ==================== 33..39: HALLENBAD OERLIKON, INTERLAKEN, MUNICH, LONDON, CANADA & SEOUL! ====================
@@ -2214,7 +2301,9 @@
   const ENEMY_TEMPLATES = {
     rowdy: { type: "rowdy", name: "STREET ROWDY", level: 1, hp: 34, speed: 2.1, damage: 7, xp: 20, coins: [15, 28], shirt: "#2563eb", pants: "#1e293b", hair: "#854d0e", skin: "#f4c29f", style: "cap" },
     suit: { type: "suit", name: "SYNDICATE AGENT", level: 2, hp: 56, speed: 2.4, damage: 10, xp: 30, coins: [26, 45], shirt: "#334155", pants: "#0f172a", hair: "#eab308", skin: "#f6ccb0", style: "tie" },
-    punk: { type: "punk", name: "ELITE ENFORCER", level: 3, hp: 80, speed: 2.65, damage: 13, xp: 42, coins: [38, 62], shirt: "#9333ea", pants: "#18181b", hair: "#ef4444", skin: "#eab696", style: "mohawk" },
+    punk: { type: "punk", name: "ELITE ENFORCER", level: 3, hp: 80, speed: 2.65, damage: 13, xp: 42, coins: [38, 62], shirt: "#9333ea", pants: "#181827", hair: "#ef4444", skin: "#eab696", style: "mohawk" },
+    biker: { type: "biker", isMotoGang: true, name: "IRON CHOPPER BIKER", level: 3, hp: 86, speed: 4.35, damage: 14, xp: 52, coins: [42, 72], shirt: "#18181b", pants: "#090d16", hair: "#ef4444", skin: "#eab696", style: "biker" },
+    moto_captain: { type: "moto_captain", isMotoGang: true, superArmor: true, name: "HELLFIRE ROAD CAPTAIN", level: 4, hp: 118, speed: 4.75, damage: 17, xp: 68, coins: [56, 94], shirt: "#7f1d1d", pants: "#090d16", hair: "#facc15", skin: "#f4c29f", style: "moto_captain", scale: 1.08 },
     skier: { type: "skier", name: "ALPS SKI ACE", level: 3, hp: 76, speed: 6.9, damage: 12, xp: 45, coins: [42, 68], shirt: "#e11d48", pants: "#0f172a", hair: "#38bdf8", skin: "#f4c29f", style: "skier", onSkis: true },
     paraglider: { type: "paraglider", name: "SKY PARAGLIDER ACE", level: 4, hp: 92, speed: 4.8, damage: 14, xp: 58, coins: [50, 80], shirt: "#f97316", pants: "#0f172a", hair: "#fde047", skin: "#f4c29f", style: "skier", isParagliding: true },
     diver: { type: "diver", name: "HARBOUR SCUBA GOON", level: 2, hp: 54, speed: 2.3, damage: 10, xp: 34, coins: [28, 48], shirt: "#0d9488", pants: "#115e59", hair: "#facc15", skin: "#f4c29f", style: "diver", inWaterOnly: true },
@@ -3555,6 +3644,9 @@
     HYDRO_KO_QUOTES,
     SKI_KO_QUOTES,
     PARA_KO_QUOTES,
+    MOTO_KO_QUOTES,
+    SWISS_WATCHES,
+    getWatchSpec,
     BEAST_KO_QUOTES,
     TAUNT_QUOTES,
     SWISS_CANTONS,

@@ -192,74 +192,89 @@
     {
       chapter: 3,
       codeName: {
-        en: "OPERATION GLASS SKYSCRAPER",
-        zh: "玻璃摩天楼行动 (PRIME TOWER)",
-        de: "OPERATION GLAS-WOLKENKRATZER"
+        en: "🎾 OPERATION FEDERER & PRIME TOWER",
+        zh: "🎾 费德勒传奇与摩天楼行动",
+        de: "🎾 OPERATION FEDERER & PRIME TOWER"
       },
       title: {
-        en: "3. PRIME TOWER: FIGHT FLOOR-BY-FLOOR TO 35TH FL. CAFÉ",
-        zh: "3. 苏黎世第一高楼 PRIME TOWER：逐层激战至35楼云端餐厅",
-        de: "3. PRIME TOWER: STOCK FÜR STOCK BIS INS 35. OG CAFÉ"
+        en: "3. ROGER FEDERER IN BASEL -> STORM PRIME TOWER (35TH FL.)!",
+        zh: "3. 巴塞尔会见网球天王费德勒 -> 激战苏黎世第一高楼 35楼！",
+        de: "3. ROGER FEDERER IN BASEL -> PRIME TOWER (35. OG) STÜRMEN!"
       },
       giver: {
-        en: "ALPINE GUIDE HEIRI & AMBASSADOR KELLER",
-        zh: "高山向导海里 & 凯勒大使",
-        de: "BERGFÜHRER HEIRI & BOTSCHAFTER KELLER"
+        en: "ROGER FEDERER (BASEL) & AMBASSADOR KELLER",
+        zh: "网球传奇罗杰·费德勒（巴塞尔）& 凯勒大使",
+        de: "ROGER FEDERER (BASEL) & BOTSCHAFTER KELLER"
       },
       ambassadorStatus: {
-        en: "MONITORING FROM ZÜRICH",
-        zh: "苏黎世指挥部远程支援",
-        de: "ÜBERWACHUNG AUS ZÜRICH"
+        en: "ACTIVE IN BASEL & ZÜRICH",
+        zh: "联动巴塞尔主场与苏黎世指挥部",
+        de: "AKTIV IN BASEL & ZÜRICH"
       },
       lines: {
         en: [
-          "Heiri's Interlaken ledger unlocked PRIME TOWER (Bhf. Hardbrücke / Altstetten)!",
-          "1) Fly 🚁 REGA 1414 from Interlaken or ride SBB / Tram 4 [E] to PRIME TOWER (FL.1).",
-          "2) Clear ALL guards on Floor 1 & Floor 18 to unlock the Glass Elevators!",
-          "3) Ride the Elevator to FLOOR 35 and order the ★ SKY LUNCH at",
+          "1) Ride SBB IC3 [E] (BS/BL/JU/NE tab) to BASEL SBB & speak to Swiss tennis",
+          "   legend ★ ROGER FEDERER [E] (+CHF 520, +1 LV & FREE ⌚ Champion Watch +20% SPD)!",
+          "2) Travel [E] to PRIME TOWER (FL.1) & clear Floor 1 & Floor 18 to unlock the Lifts!",
+          "3) Ride the Glass Elevator to FLOOR 35 and order the ★ SKY LUNCH at",
           "   CLOUDS TOP-FLOOR CAFÉ to uncover Big Ueli's Munich & London trail!"
         ],
         zh: [
-          "因特拉肯账本已解锁苏黎世摩天大楼【PRIME TOWER】门禁权限！",
-          "1) 可乘 🚁 Rega 直升机或火车/4路电车进站 [E] 前往 PRIME TOWER (1楼大厅)。",
-          "2) 击败 1楼 与 18楼 全部守卫，解锁高速观景电梯 [E]！",
-          "3) 乘电梯直达 35楼顶层，进入 CLOUDS 云端餐厅享用 ★ 顶层午餐，",
+          "1) 进入 SBB 火车站 [E]（BS/BL/JU/NE 分页）前往故乡【巴塞尔 BASEL SBB】，与瑞士网球传奇",
+          "   ★ 罗杰·费德勒 (ROGER FEDERER) 对话 [E]（奖 CHF 520、+1级、免费赠 ⌚ 冠军瑞士名表 +20%移速）！",
+          "2) 乘火车/直升机前往苏黎世摩天大楼【PRIME TOWER】，击败 1楼与18楼守卫解锁电梯！",
+          "3) 乘观景电梯直达 35楼顶层，进入 CLOUDS 云端餐厅享用 ★ 顶层景观午餐，",
           "   获取大头目 Big Ueli 在慕尼黑与伦敦的欧洲密电！"
         ],
         de: [
-          "Heiris Hauptbuch aus Interlaken hat den PRIME TOWER freigeschaltet!",
-          "1) Per 🚁 REGA 1414, SBB oder Tram 4 [E] zum PRIME TOWER (1. OG) reisen.",
-          "2) Alle Wachen im 1. OG & 18. OG besiegen, um den Glaslift zu öffnen!",
-          "3) Mit dem Lift ins 35. OG fahren und im CLOUDS CAFÉ den ★ SKY LUNCH",
+          "1) Per SBB IC3 [E] (BS/BL/JU/NE) nach BASEL SBB fahren & Tennis-Legende",
+          "   ★ ROGER FEDERER [E] treffen (+CHF 520, +1 LV & GRATIS ⌚ Champion-Uhr +20% Tempo)!",
+          "2) Weiter zum PRIME TOWER (1. OG) & alle Wachen im 1. & 18. OG besiegen!",
+          "3) Mit dem Glaslift ins 35. OG fahren und im CLOUDS CAFÉ den ★ SKY LUNCH",
           "   bestellen, um Big Uelis Spur nach München & London aufzudecken!"
         ]
       },
       hudHint: (st) => {
         if (st.zoneIndex === 18) {
           return L({
-            en: "MISSION 3: Clear Floor 1 guards, then press [E] at the ELEVATOR -> Floor 18!",
-            zh: "任务 3：击败 1楼全部守卫，在高速电梯门前按 [E] 升至 18楼！",
-            de: "MISSION 3: Wachen im 1. OG besiegen, dann am LIFT [E] -> 18. OG!"
+            en: "MISSION 3B: Clear Floor 1 guards, then press [E] at the ELEVATOR -> Floor 18!",
+            zh: "任务 3B：击败 1楼全部守卫，在高速电梯门前按 [E] 升至 18楼！",
+            de: "MISSION 3B: Wachen im 1. OG besiegen, dann am LIFT [E] -> 18. OG!"
           });
         }
         if (st.zoneIndex === 19) {
           return L({
-            en: "MISSION 3: Clear Floor 18 guards, then press [E] at the ELEVATOR -> Floor 35!",
-            zh: "任务 3：击败 18楼全部守卫，在电梯门前按 [E] 升至 35楼顶层！",
-            de: "MISSION 3: Wachen im 18. OG besiegen, dann am LIFT [E] -> 35. OG!"
+            en: "MISSION 3B: Clear Floor 18 guards, then press [E] at the ELEVATOR -> Floor 35!",
+            zh: "任务 3B：击败 18楼全部守卫，在电梯门前按 [E] 升至 35楼顶层！",
+            de: "MISSION 3B: Wachen im 18. OG besiegen, dann am LIFT [E] -> 35. OG!"
           });
         }
         if (st.zoneIndex === 20) {
           return L({
-            en: "MISSION 3: Enter CLOUDS 35TH FLOOR CAFÉ [E] & order the ★ Sky Lunch!",
-            zh: "任务 3：按 [E] 进入 35楼 CLOUDS 云端餐厅，点选 ★ 顶层景观午餐！",
-            de: "MISSION 3: Im CLOUDS CAFÉ (35. OG) [E] den ★ Sky Lunch bestellen!"
+            en: "MISSION 3B: Enter CLOUDS 35TH FLOOR CAFÉ [E] & order the ★ Sky Lunch!",
+            zh: "任务 3B：按 [E] 进入 35楼 CLOUDS 云端餐厅，点选 ★ 顶层景观午餐！",
+            de: "MISSION 3B: Im CLOUDS CAFÉ (35. OG) [E] den ★ Sky Lunch bestellen!"
           });
         }
+        if (!st.federerDone) {
+          return L(
+            st.zoneIndex === 10
+              ? {
+                  en: "🎾 MISSION 3A: Speak to ROGER FEDERER [E] in Basel for his Grand Slam Blessing & ⌚ Swiss Watch!",
+                  zh: "🎾 任务 3A：在巴塞尔走到【罗杰·费德勒 ROGER FEDERER】身旁按 [E] 领取祝福与冠军瑞士表！",
+                  de: "🎾 MISSION 3A: Sprich mit ROGER FEDERER [E] in Basel für Champion-Segen & ⌚ Schweizer Uhr!"
+                }
+              : {
+                  en: "🎾 MISSION 3A: Enter SBB Hub [E] (BS/BL/JU/NE tab) -> BASEL SBB to meet ROGER FEDERER!",
+                  zh: "🎾 任务 3A：进入 SBB 火车站 [E]（BS/BL/JU/NE 分页）前往【巴塞尔 BASEL SBB】会见费德勒！",
+                  de: "🎾 MISSION 3A: SBB-Bahnhof [E] (BS/BL/JU/NE) -> BASEL SBB reisen & ROGER FEDERER treffen!"
+                }
+          );
+        }
         return L({
-          en: "MISSION 3: Enter a Station / 🚁 Rega Helipad [E] & travel to PRIME TOWER (FL.1)!",
-          zh: "任务 3：走到车站或 🚁 Rega 停机坪按 [E]，前往摩天楼【PRIME TOWER (FL.1)】！",
-          de: "MISSION 3: Station / 🚁 Rega betreten [E] & zum PRIME TOWER (1. OG) reisen!"
+          en: "MISSION 3B: Enter a Station / 🚁 Rega Helipad [E] & travel to PRIME TOWER (FL.1)!",
+          zh: "任务 3B：走到车站或 🚁 Rega 停机坪按 [E]，前往摩天楼【PRIME TOWER (FL.1)】！",
+          de: "MISSION 3B: Station / 🚁 Rega betreten [E] & zum PRIME TOWER (1. OG) reisen!"
         });
       }
     },
@@ -603,6 +618,7 @@
       chapter: 1, // 1..7, 8 = victory!
       foxStep: 0, // 0..3
       heidiDone: false,
+      federerDone: false,
       munichDone: false,
       parisDone: false,
       canadaDone: false,
@@ -619,6 +635,25 @@
   }
 
   function getZoneStoryNPC(zoneIndex, story) {
+    if (zoneIndex === 10) {
+      return {
+        id: "roger_federer",
+        name: L({ en: "ROGER FEDERER (20× SLAM)", zh: "罗杰·费德勒 (20冠传奇)", de: "ROGER FEDERER (20× SLAM)" }),
+        role: L(
+          story && story.federerDone
+            ? { en: "✓ SWISS TENNIS LEGEND [E]", zh: "✓ 瑞士网球天王盟友 [E]", de: "✓ TENNIS-LEGENDE [E]" }
+            : { en: "★ MISSION & SWISS WATCH [E]", zh: "★ 费德勒任务与名表 [E]", de: "★ MISSION & SCHWEIZER UHR [E]" }
+        ),
+        x: 1125,
+        z: 548,
+        shirt: "#dc2626",
+        pants: "#ffffff",
+        hair: "#451a03",
+        skin: "#f4c29f",
+        style: "federer"
+      };
+    }
+
     if (zoneIndex === 70) {
       return {
         id: "heidi_alp",
@@ -730,12 +765,17 @@
         : 0;
     const heidiTag = L(
       story.heidiDone
-        ? { en: "HEIDI: MET ✓", zh: "海蒂: 已会面 ✓", de: "HEIDI: GETROFFEN ✓" }
+        ? { en: "HEIDI: ✓", zh: "海蒂: ✓", de: "HEIDI: ✓" }
         : { en: "HEIDI: MAIENFELD", zh: "海蒂: 迈恩费尔德", de: "HEIDI: MAIENFELD" }
+    );
+    const federerTag = L(
+      story.federerDone
+        ? { en: "FEDERER: ✓", zh: "费德勒: ✓", de: "FEDERER: ✓" }
+        : { en: "FEDERER: BASEL", zh: "费德勒: 巴塞尔", de: "FEDERER: BASEL" }
     );
     drawCrispText(
       ctx,
-      `LV.${player.level}  •  🇨🇭 CANTONS: ${cantonsCount}/26 [C]  •  🌼 ${heidiTag}  •  ${swissTag}  •  CHF ${player.chf}`,
+      `LV.${player.level}  •  🇨🇭 ${cantonsCount}/26 [C]  •  🌼 ${heidiTag}  •  🎾 ${federerTag}  •  ${swissTag}  •  CHF ${player.chf}`,
       W / 2,
       524,
       { size: 14.5, align: "center", color: "#4ade80", family: FONT_MONO }

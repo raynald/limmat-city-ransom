@@ -5,6 +5,35 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.1.2] — Roger Federer Mission, Swiss Watches, Motorcycle Gangs, HD Hero Sprites, Tactical Squad AI & New Allies
+
+### Added
+- **Roger Federer in the Mission Campaign (`Zone 10: Basel`)**:
+  - Integrated **Roger Federer** into **Chapter 3 (`🎾 OPERATION FEDERER & PRIME TOWER`)** and the `[B]` Mission Dossier (`EN` / `中文` / `DE`).
+  - Meet **Roger Federer `[E]`** in Basel (`Zone 10`) for `+CHF 520` (+ Canton `BS` bounty), `+1 Skill Level`, a **FREE `⌚ Basel Champion Perpetual` Swiss Watch (`+20% Move Speed`)**, and **Roger Federer as a cross-scene Rally Ally** firing Golden Tennis Ace Volleys.
+- **Swiss Watches (`+14%` to `+38%` Character Movement Speed + `[Y]` Toggle)**:
+  - Added luxury **`⌚ SWISS WATCH BOUTIQUE`** salons on **Bahnhofstrasse Zürich (`Zone 1`)**, **Basel (`Zone 10`)**, and **Genève (`Zone 13`)**, plus watches at SBB Reisezentrum, Airport Duty Free, and Cantonal Guildhalls:
+    - `⌚ SBB Railway Chronograph` (`CHF 65` • `+14%` Speed), `⌚ Basel Champion Perpetual` (`CHF 160` / Free from Federer • `+20%` Speed), `⌚ Schaffhausen Aviator Chrono` (`CHF 290` • `+28%` Speed), and `⌚ Geneva Royal Tourbillon` (`CHF 580` • `+38%` Speed).
+  - Renders visibly on your hero's wrist with ticking second hand, sapphire crystal glint, and speed streaks (`[Y]` switches or removes watches).
+- **Outlaw Motorcycle Gangs (`Iron Chopper Biker` & `Hellfire Road Captain`)**:
+  - Added roaring V-Twin chopper & nitro superbike gangs across urban streets with throttle-rev headlight telegraphs (`🏍️ BIKER CHARGE! [SPACE JUMP!]`), nitro wheelie charges, and swinging steel chains.
+- **All 16 Mythic Heroes HD Visual Overhaul & Spotlight Stage**:
+  - Rebuilt all 16 playable heroes (`135–278` layered vector shapes per hero) with authentic mounts (**Archmage** armored stallion, **Far Seer** dire wolf, **Death Knight** skeletal deathcharger, **Priestess** striped frostsaber), capes, pauldrons, beards, horns, crowns, wings, 3D orbiting spheres, twin warglaives, X-crossed totems, and Hero Select spotlight pedestals.
+- **Collaborative Enemy Squad AI, Hero-Like CC Skills & Nocturnal Regeneration**:
+  - Enemies coordinate in **Left + Right Pincer formations** with backline casters/supports, casting **💫 Dizzy Concussion**, **🐌 Cripple Speed-Slow**, **❄️ Frost Nova**, **🌿 Entangle**, **💚 Teammate Squad Heal**, and **🎺 Pincer War-Cry**, plus synchronized combo rushes.
+  - Increased enemy counts across streets (`6–7`), forests (`7–8`), and air base (`7`); removed random mid-scene pop-ups so defeated enemies stay cleared until **both a nocturnal shift occurs AND your character leaves and re-enters the scene**.
+- **New `?` Serendipity Box Allies: 🦅 War Hawk (`猛禽/战鹰`), 🦔 Quillbeast (`刀背兽/豪猪`) & 🐗 War-Boar (`狂暴野猪`)**:
+  - **🦔 Razorback Quillbeast (`刀背兽/豪猪`)**: Fires venom-tipped spine quills that passively poison enemies, slowing **both enemy Movement Speed and Attack Speed**.
+  - **🦅 Thunder War Hawk (`猛禽/战鹰`)**: Orbits overhead granting **Aerial Vision (`+18%` Crit)**, prioritizes Bosses/Chiefs/Elite targets, dive-bombs with **Sky-Lightning + Entangle (`缠绕`)**, and scales bombardment frequency faster with your Attack Speed.
+  - **🐗 Tusked War-Boar (`狂暴野猪`)**: High-impact ground-charging companion.
+
+### Fixed
+- **Ground Allies & Blademaster Mirror Image (`镜像分身`) Water & Illusion Fixes**:
+  - Clamped all ground-bound `?`-box animal allies and `blade_clone` illusions strictly to dry land (`z <= waterZStart - 10`) so they never walk onto lakes, rivers, or pools.
+  - Adjusted Blademaster's `Mirror Image` shadows to deal light symbolic illusion chip damage (`1–3 HP`) while acting as tactical decoys that intercept close-range enemy swings.
+
+---
+
 ## [1.1.1] — Mouse-Targeted Hero Skills, All 16 Heroes Overhaul & Door/Transit Walk Animations
 
 ### Added

@@ -619,6 +619,28 @@
       this.playTone(220, 0.18, "triangle", 0.06, 480, 0.12);
     }
 
+    sfxWatchTick() {
+      // Precision Swiss Tourbillon mechanical escapement tick-tock + golden crown chime!
+      this.playTone(2637, 0.025, "square", 0.055, null, 0);
+      this.playTone(3136, 0.025, "square", 0.055, null, 0.07);
+      this.playTone(2637, 0.025, "square", 0.055, null, 0.14);
+      this.playTone(1567.98, 0.18, "sine", 0.085, 2093, 0.18);
+    }
+
+    sfxTennisAce() {
+      // Championship racquet string pop + blistering ace whoosh!
+      this.playNoise(0.05, 0.1, 2400, 0);
+      this.playTone(520, 0.08, "triangle", 0.09, 190, 0);
+      this.playTone(987.77, 0.11, "sine", 0.07, 1318.5, 0.06);
+    }
+
+    sfxMotoRoar() {
+      // Outlaw V-Twin Chopper Motorcycle throttle roar + exhaust crackle!
+      this.playTone(68, 0.24, "sawtooth", 0.11, 148, 0);
+      this.playTone(92, 0.22, "sawtooth", 0.09, 196, 0.12);
+      this.playNoise(0.18, 0.085, 620, 0.08);
+    }
+
     sfxElevatorDing() {
       // Classic skyscraper glass elevator arrival chime!
       this.playTone(987.77, 0.22, "sine", 0.1);
