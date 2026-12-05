@@ -973,12 +973,12 @@
           facing: 1,
           state: "idle",
           isPlayer: true,
-          heroStyle: gp.heroStyle || "demonhunter",
-          shirt: gp.shirt || "#3b0764",
-          pants: gp.pants || "#1e1b4b",
-          skin: gp.skin || "#d8b4fe",
-          hair: gp.hair || "#1e1b4b",
-          accent: gp.accent || "#4ade80",
+          heroStyle: gp.heroStyle || "paladin",
+          shirt: gp.shirt || "#e2e8f0",
+          pants: gp.pants || "#1d4ed8",
+          skin: gp.skin || "#f4c29f",
+          hair: gp.hair || "#eab308",
+          accent: gp.accent || "#facc15",
           scale: 1.25
         },
         0,
@@ -1470,11 +1470,11 @@
       if ((isBoarding || isAlighting) && window.ZCR && typeof window.ZCR.drawFighter === "function") {
         const liveP = (window.ZCR.game && window.ZCR.game.player) || {
           isPlayer: true,
-          heroStyle: "blademaster",
-          shirt: "#dc2626",
-          pants: "#1e293b",
-          skin: "#fed7aa",
-          hair: "#0f172a",
+          heroStyle: "paladin",
+          shirt: "#e2e8f0",
+          pants: "#1d4ed8",
+          skin: "#f4c29f",
+          hair: "#eab308",
           level: 1
         };
         const walkU = isBoarding

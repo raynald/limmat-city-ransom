@@ -3,12 +3,12 @@
   "use strict";
 
   let currentLang = "en"; // "en" | "zh" | "de"
-  const GAME_VERSION = "1.1.2";
+  const GAME_VERSION = "1.1.3";
 
   const I18N = {
     en: {
       langLabel: "LANG: EN",
-      gameTitle: "LIMMAT CITY RANSOM v1.1.2",
+      gameTitle: "LIMMAT CITY RANSOM v1.1.3",
       gameSub: "OPERATION EDELWEISS • 16 MYTHIC HEROES",
       headerSubtitle: "ZÜRICH • REGA ALPS • INTERLAKEN • MUNICH • LONDON • TORONTO / VANCOUVER • SEOUL • SINGAPORE",
       btnMission: "MISSION [B]",
@@ -33,7 +33,8 @@
       titleLine5: "5. SWITCH UI LANGUAGE ANYTIME: English • 中文 • Deutsch!",
       titleStartBtn: "CLICK OR PRESS [ENTER / SPACE] TO CHOOSE YOUR HERO!",
       heroSelectTitle: "CHOOSE YOUR STARTING MYTHIC HERO (LOCKED FOR THIS CAMPAIGN!)",
-      heroSelectHint: "[◄/►/▲/▼ or CLICK] Select Hero   •   [L] Switch Language   •   [ENTER / SPACE / J] Start at Bahnhofstrasse!",
+      heroSelectHint: "[◄/►/▲/▼ or CLICK] Select Hero   •   [R] Random   •   [L] Language   •   [ENTER / SPACE] Start!",
+      heroRandomBtn: "🎲 RANDOM [R]",
       primaryAttr: "CLASS",
       passiveTag: "PASSIVE",
       ultTag: "LV.6 ULT",
@@ -226,7 +227,7 @@
     },
     zh: {
       langLabel: "语言: 中文",
-      gameTitle: "利马特河物语 v1.1.2：雪绒花行动",
+      gameTitle: "利马特河物语 v1.1.3：雪绒花行动",
       gameSub: "四大奇幻阵营 • 16位神话英雄",
       headerSubtitle: "苏黎世班霍夫大街 • REGA高山救援 • 因特拉肯 • 慕尼黑 • 伦敦 • 加拿大 • 首尔 • 新加坡",
       btnMission: "任务 [B]",
@@ -251,7 +252,8 @@
       titleLine5: "5. 随时切换纯正界面语言：English • 中文 • Deutsch！",
       titleStartBtn: "点击画面或按 [ENTER / 空格] 选择你的初始神话英雄！",
       heroSelectTitle: "选择本局初始神话英雄（开局锁定，不可中途更换！）",
-      heroSelectHint: "[方向键 / 鼠标点击] 选择英雄   •   [L] 切换语言   •   [ENTER / 空格 / J] 从班霍夫大街出发！",
+      heroSelectHint: "[方向键 / 点击] 选择英雄   •   [R] 随机英雄   •   [L] 语言   •   [ENTER / 空格] 出发！",
+      heroRandomBtn: "🎲 随机 [R]",
       primaryAttr: "定位",
       passiveTag: "被动",
       ultTag: "6级大招",
@@ -444,7 +446,7 @@
     },
     de: {
       langLabel: "SPRACHE: DE",
-      gameTitle: "LIMMAT CITY RANSOM v1.1.2",
+      gameTitle: "LIMMAT CITY RANSOM v1.1.3",
       gameSub: "OPERATION EDELWEISS • 16 MYTHISCHE HELDEN",
       headerSubtitle: "BAHNHOFSTRASSE • REGA ALPEN • INTERLAKEN • MÜNCHEN • LONDON • KANADA • SEOUL • SINGAPUR",
       btnMission: "MISSION [B]",
@@ -469,7 +471,8 @@
       titleLine5: "5. SPRACHE JEDERZEIT WECHSELN: English • 中文 • Deutsch!",
       titleStartBtn: "KLICKEN ODER [ENTER / LEERTASTE] ZUR HELDENAUSWAHL!",
       heroSelectTitle: "WÄHLE DEINEN START-HELDEN (FÜR DIESE KAMPAGNE FESTGELEGT!)",
-      heroSelectHint: "[PFEILTASTEN / KLICK] Held wählen   •   [L] Sprache   •   [ENTER / LEERTASTE] Start Bahnhofstrasse!",
+      heroSelectHint: "[PFEILTASTEN / KLICK] Held wählen   •   [R] Zufall   •   [L] Sprache   •   [ENTER] Start!",
+      heroRandomBtn: "🎲 ZUFALL [R]",
       primaryAttr: "KLASSE",
       passiveTag: "PASSIV",
       ultTag: "ST.6 ULT",
@@ -787,9 +790,9 @@
     {
       id: "blademaster",
       race: "orc",
-      attr: { en: "AGI • Crit Assassin", zh: "敏捷 • 剑圣暴击", de: "AGI • Schwertmeister" },
+      attr: { en: "AGI • Snow-Blade Swordgod", zh: "敏捷 • 白衣剑神", de: "AGI • Schneeklingen-Meister" },
       name: { en: "Blademaster", zh: "剑圣", de: "Klingenmeister" },
-      skin: "#4ade80", hair: "#111827", shirt: "#991b1b", pants: "#1e293b", accent: "#ef4444", style: "blademaster",
+      skin: "#fde8d7", hair: "#090d16", shirt: "#f8fafc", pants: "#e2e8f0", accent: "#38bdf8", style: "blademaster",
       baseHp: 88, baseMp: 65, passive: "crit",
       skills: [
         { slot: 1, unlockLv: 1, mpCost: 16, cdTicks: 240, color: "#f87171", kind: "wind_walk",
@@ -1100,7 +1103,7 @@
   }
 
   function getHeroById(heroId) {
-    return MYTHIC_HEROES.find((h) => h.id === heroId) || MYTHIC_HEROES[12]; // default Demon Hunter
+    return MYTHIC_HEROES.find((h) => h.id === heroId) || MYTHIC_HEROES[0];
   }
 
   function syncDOMLanguage() {
@@ -1142,6 +1145,9 @@
   function setLang(lang) {
     if (I18N[lang]) {
       currentLang = lang;
+      if (window.ZCR && window.ZCR.game && window.ZCR.game.player && window.ZCR.game.player.heroNameObj) {
+        window.ZCR.game.player.name = locText(window.ZCR.game.player.heroNameObj);
+      }
       syncDOMLanguage();
     }
     return currentLang;
@@ -1355,10 +1361,16 @@
       });
     });
 
-    // Bottom Confirm Bar
-    drawRoundedBox(ctx, 24, 604, W - 48, 52, 12, "#16a34a", "#ffffff", 2.5);
-    drawCrispText(ctx, t("heroSelectHint"), W / 2, 636, {
-      size: 17,
+    // Bottom Random Hero Button + Confirm Start Bar
+    drawRoundedBox(ctx, 24, 604, 232, 52, 12, "#1d4ed8", "#fde047", 2.5);
+    drawCrispText(ctx, t("heroRandomBtn"), 140, 636, {
+      size: 16.5,
+      align: "center",
+      color: "#fde047"
+    });
+    drawRoundedBox(ctx, 268, 604, W - 292, 52, 12, "#16a34a", "#ffffff", 2.5);
+    drawCrispText(ctx, t("heroSelectHint"), 268 + (W - 292) / 2, 636, {
+      size: 16,
       align: "center",
       color: "#ffffff"
     });

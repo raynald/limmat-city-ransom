@@ -5,6 +5,29 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.1.3] — Full Codebase Bug Audit, Default Hero Fix & Sculpted Hero Redesign (剑神西门吹雪 & All 16 Heroes)
+
+### Changed
+- **Blademaster (`剑圣`) — Redesigned as 剑神西门吹雪 (Snow-Robed Young Sword-God)**:
+  - Completely redesigned Blademaster into a tall, poised, snow-robed young wuxia sword-god (`白衣胜雪`) wearing spotless snow-white flowing martial robes with ice-silver collar trim, crimson silk waist sash & white-jade pendant (`白玉佩`), long flowing raven-black hair bound in a silver-jade hair crown (`白玉银冠`) with fluttering silk ribbons, chiseled fair visage (`剑眉星目`) with sharp sword-brows & starlight eyes, wielding a snow-forged straight sword (`吹雪神剑`) with crimson tassel and drifting snow/plum-blossom petals (301 vector draw ops; matching snow-white Mirror Image clones).
+- **All Other 15 Mythic Heroes Elevated with Sculpted Proportions & Visages**:
+  - Rebuilt `drawMythicHeroBody` with sculpted V-taper jawlines, sharp eyebrows, layered starlight eyes with catchlights, athletic silhouettes, and flowing hair/capes across **Paladin**, **Archmage**, **Blood Mage**, **Death Knight**, **Demon Hunter**, **Priestess of the Moon**, **Keeper of the Grove**, **Far Seer**, **Dreadlord**, **Warden**, **Mountain King**, **Shadow Hunter**, **Tauren Chieftain**, **Lich**, and **Crypt Lord**.
+- **Hero Select Persistence & Random Hero Picker**:
+  - Removed all 8 hardcoded Demon Hunter defaults; Hero Select now starts cleanly at index `0` (**Paladin**), remembers your last chosen hero via `localStorage`, adds a clickable **`🎲 RANDOM [R]`** button & hotkey in `EN` / `中文` / `DE`, and supports clicking the showcase panel to confirm.
+
+### Fixed
+- **Input, Focus & Modal State Bugs**:
+  - Fixed accidental shop/station/elevator entry when walking upward with `W` / `ArrowUp` — interactions now require explicit **`[E]`** or **`[Enter]`**.
+  - Added `window.blur` and `document.visibilitychange` input resets so held keys never get stuck when switching windows/tabs.
+  - Blurred top header buttons after clicks so pressing `Space` to jump never re-triggers them; allowed direct modal switching (`MISSION` / `CANTONS` / `STATS`), clicking the top-left `CANTONS: X/26 [C]` HUD pill, and clicking to close `stats` and `victory`.
+- **Combat, Resurrection, Shops, HUD & Mission Hints**:
+  - Moved the 10-second Altar Resurrection guard above `[1–4]` skill casting and modal shortcuts so fallen heroes cannot cast abilities or open menus mid-ceremony; cleared `game.skillTarget` cleanly across all mode/zone/shop/portal transitions.
+  - Fixed Chapter 2 (`heidiDone`) and Chapter 3 (`federerDone`) HUD objective hints and Transit Board auto-focus.
+  - Fixed shop row clipping overflow on `sbb_center` (9 rows), `duty_free` (7 rows), and `swiss_watch_boutique` (7 rows) with shared `getShopRowLayout()` alignment; prevented duplicate Swiss Watch purchases and added owned Watch indicators.
+  - Fixed aerial fighter jet / gunship KO rewards (`e.isAirEnemy` → `e.isAerial || e.isHydroflying`), clamped HUD HP/MP/Robot/Bike/Boss bar widths (fixing Mountain King **Avatar** bar overflow), stacked overlapping HUD banners cleanly, grounded hovering Paragliders/Hydroflyers during doorway walk-in/out animations, dismounted ladders on `Blink`/`Mass Teleport`, decremented `e.banishTimer`, removed double-scaling on Roger Federer's rally aces, guarded delayed victory timers with `game.sessionId`, replaced hardcoded `"AGENT KUNIO"` in `drawCaptiveRoli`, and replaced the blinking Title Start button with a smooth continuous pulse.
+
+---
+
 ## [1.1.2] — Roger Federer Mission, Swiss Watches, Motorcycle Gangs, HD Hero Sprites, Tactical Squad AI & New Allies
 
 ### Added

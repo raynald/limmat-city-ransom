@@ -566,9 +566,9 @@
     }
   }
 
-  // --- NON-HUMAN MYTHIC SILHOUETTES FOR ALL 16 PLAYABLE HEROES! ---
+  // --- SCULPTED MYTHIC HERO SILHOUETTES FOR ALL 16 PLAYABLE HEROES! ---
   function drawMythicHeroBody(ctx, f, walkCycle, bob, time, isDemon, isAvatar, isVengeance) {
-    const hs = isDemon ? "demon_form" : f.heroStyle || "demonhunter";
+    const hs = isDemon ? "demon_form" : f.heroStyle || "paladin";
     const atk = f.state === "punch" || f.state === "kick" || f.state === "jumpkick" || f.state === "plungeslam";
     const maxT = f.attackMaxTimer || 15;
     const prog = atk ? Math.max(0, Math.min(1, 1 - (f.stateTimer || 0) / maxT)) : 0;
@@ -620,26 +620,165 @@
     const onMicro = Boolean(f.microRide);
     const capeWave = Math.sin(time * 0.008 + (f.id || 0)) * 2.2;
 
-    // =========================================================================
-    // 1. KEEPER OF THE GROVE — 4-Legged Antlered Forest Stag-Centaur Demigod!
-    // =========================================================================
-    if (hs === "keeper") {
-      const cy = -15.5 - bob * 0.6;
-      // Flowing Woodland Cloak & Fluffy Russet-White Stag Tail
-      ctx.fillStyle = "#14532d";
+    // --- SHARED HEROIC SCULPTED ARTISTRY HELPERS (Chiseled Jawlines, Starlight Eyes, Flowing Silk & Hair!) ---
+    const drawSculptedFace = (cx, hy, skinCol, shadeCol, eyeCol, opts = {}) => {
+      const browCol = opts.browCol || "#1e293b";
+      const lipCol = opts.lipCol || shadeCol;
+      const isNobleFem = Boolean(opts.feminine);
+      const w = isNobleFem ? 5.2 : 5.7;
+      const h = isNobleFem ? 11.2 : 11.8;
+
+      // Slender Neck with Subtle Collar Shadow
+      drawRoundedBox(ctx, cx - 2.1, hy + h - 2.2, 4.2, 4.2, 1.2, shadeCol, "#090d16", 0.65);
+
+      // Sculpted Anime / Wuxia V-Taper Jawline Path (Zero boxy square faces!)
+      ctx.fillStyle = skinCol;
       ctx.strokeStyle = "#090d16";
-      ctx.lineWidth = 0.9;
+      ctx.lineWidth = 0.85;
       ctx.beginPath();
-      ctx.moveTo(-5, cy - 13);
-      ctx.quadraticCurveTo(-18, cy - 8 + capeWave, -21, cy + 2);
-      ctx.lineTo(-10, cy - 2);
+      ctx.moveTo(cx - w, hy + 2.4);
+      ctx.quadraticCurveTo(cx - w, hy - 1.2, cx + 0.3, hy - 1.2);
+      ctx.quadraticCurveTo(cx + w + 0.4, hy - 1.2, cx + w + 0.2, hy + 2.8);
+      ctx.quadraticCurveTo(cx + w + 0.1, hy + 7.2, cx + 3.4, hy + 9.8);
+      ctx.quadraticCurveTo(cx + 1.4, hy + h, cx + 0.2, hy + h);
+      ctx.quadraticCurveTo(cx - 2.4, hy + h - 0.8, cx - w + 0.4, hy + 7.2);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      drawRoundedBox(ctx, -20.5, cy - 3.5, 6, 4.5, 2, "#92400e", "#090d16", 0.8);
-      drawRoundedBox(ctx, -21.5, cy - 2.5, 3.5, 3, 1.5, "#fef3c7");
 
-      // 4 Articulated Cervine Stag Legs (Back pair darker russet, front pair warm chestnut + white fetlocks & cloven hooves)
+      // Subtle Sculpted Cheekbone & Back-Jaw Rim Shadow
+      ctx.fillStyle = shadeCol;
+      ctx.beginPath();
+      ctx.moveTo(cx - w + 0.5, hy + 3.2);
+      ctx.quadraticCurveTo(cx - 3.6, hy + 7.6, cx - 0.5, hy + h - 0.9);
+      ctx.quadraticCurveTo(cx - 2.4, hy + h - 1.4, cx - w + 0.7, hy + 6.8);
+      ctx.closePath();
+      ctx.fill();
+
+      // Optional Long Swept Pointed Elven Ear
+      if (opts.elvenEar) {
+        ctx.fillStyle = skinCol;
+        ctx.strokeStyle = "#090d16";
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(cx - w + 0.6, hy + 4.4);
+        ctx.quadraticCurveTo(cx - w - 5.5, hy + 3.2, cx - w - 8.2, hy + 1.2);
+        ctx.quadraticCurveTo(cx - w - 4.2, hy + 5.8, cx - w + 0.5, hy + 6.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      if (opts.blindfold) {
+        // Sleek Silk Blindfold with Piercing Glowing Eye-Energy
+        drawRoundedBox(ctx, cx - w - 0.2, hy + 3.4, w * 2 + 0.8, 3.4, 0.9, "#090d16", "#1e293b", 0.6);
+        drawRect(ctx, cx + 0.2, hy + 4.2, 2.3, 1.5, eyeCol);
+        drawRect(ctx, cx + 3.4, hy + 4.2, 2.1, 1.5, eyeCol);
+      } else {
+        // Sharp Expressive Sword-Brows (剑眉)
+        ctx.strokeStyle = browCol;
+        ctx.lineWidth = isNobleFem ? 0.95 : 1.25;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(cx - 0.8, hy + 3.5);
+        ctx.lineTo(cx + 2.2, hy + 2.7);
+        ctx.moveTo(cx + 3.2, hy + 2.8);
+        ctx.lineTo(cx + 5.3, hy + 3.4);
+        ctx.stroke();
+
+        // Crisp Layered Luminous Eyes (Dark Lash + Sclera + Glowing Iris + Bright Catchlight!)
+        for (const [ex, ew] of [[cx + 0.1, 2.1], [cx + 3.4, 1.9]]) {
+          drawRect(ctx, ex - 0.2, hy + 4.2, ew + 0.3, 0.7, "#090d16"); // Upper lash line
+          drawRect(ctx, ex, hy + 4.8, ew, 1.8, opts.glowEyes ? eyeCol : "#ffffff");
+          drawRect(ctx, ex + 0.45, hy + 4.8, ew - 0.65, 1.7, eyeCol);
+          if (!opts.glowEyes) {
+            drawRect(ctx, ex + 0.8, hy + 5.1, 0.8, 1.1, "#090d16"); // Pupil
+          }
+          drawRect(ctx, ex + 0.35, hy + 4.85, 0.7, 0.65, "#ffffff"); // Specular sparkle!
+        }
+      }
+
+      // Subtle Nose Bridge & Composed Heroic Mouth / Subtle Smirk
+      ctx.strokeStyle = shadeCol;
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(cx + 2.7, hy + 5.8);
+      ctx.lineTo(cx + 3.0, hy + 7.5);
+      ctx.stroke();
+
+      ctx.strokeStyle = lipCol;
+      ctx.lineWidth = isNobleFem ? 1.05 : 0.95;
+      ctx.beginPath();
+      ctx.moveTo(cx + 1.0, hy + 9.2);
+      ctx.quadraticCurveTo(cx + 2.3, hy + (opts.smirk ? 9.7 : 9.4), cx + 3.6, hy + (opts.smirk ? 8.8 : 9.1));
+      ctx.stroke();
+
+      // Optional Subtle Cheek Markings / Fangs
+      if (opts.warPaint) {
+        drawRect(ctx, cx - 1.5, hy + 7.2, 2.2, 0.9, opts.warPaint);
+        drawRect(ctx, cx + 3.6, hy + 7.2, 1.8, 0.9, opts.warPaint);
+      }
+      if (opts.fangs) {
+        drawRect(ctx, cx + 1.3, hy + 9.3, 0.85, 1.6, "#ffffff");
+        drawRect(ctx, cx + 3.0, hy + 9.3, 0.85, 1.6, "#ffffff");
+      }
+    };
+
+    const drawFlowingCape = (x0, y0, spreadX, dropY, fillCol, trimCol, innerCol) => {
+      ctx.fillStyle = fillCol;
+      ctx.strokeStyle = trimCol || "#090d16";
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo(x0 - spreadX * 0.75, y0 + dropY * 0.48 + capeWave, x0 - spreadX, y0 + dropY);
+      ctx.quadraticCurveTo(x0 - spreadX * 0.45, y0 + dropY + 2.5 - capeWave * 0.4, x0 - 2.5, y0 + dropY - 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      if (innerCol) {
+        ctx.fillStyle = innerCol;
+        ctx.beginPath();
+        ctx.moveTo(x0 - 1, y0 + 2);
+        ctx.quadraticCurveTo(x0 - spreadX * 0.55, y0 + dropY * 0.55 + capeWave * 0.7, x0 - spreadX * 0.65, y0 + dropY - 1.5);
+        ctx.lineTo(x0 - 3, y0 + dropY - 3);
+        ctx.closePath();
+        ctx.fill();
+      }
+    };
+
+    const drawFlowingHairTail = (x0, y0, lenX, dropY, mainCol, hiCol) => {
+      ctx.fillStyle = mainCol;
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo(x0 - lenX * 0.65, y0 + dropY * 0.25 + capeWave * 0.8, x0 - lenX, y0 + dropY + capeWave * 0.6);
+      ctx.quadraticCurveTo(x0 - lenX * 0.52, y0 + dropY * 0.92, x0 - lenX * 0.12, y0 + dropY * 0.65);
+      ctx.quadraticCurveTo(x0 - lenX * 0.25, y0 + dropY * 0.4, x0 + 1.5, y0 + 2.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      if (hiCol) {
+        ctx.strokeStyle = hiCol;
+        ctx.lineWidth = 0.95;
+        ctx.beginPath();
+        ctx.moveTo(x0 - 1.5, y0 + 1.2);
+        ctx.quadraticCurveTo(x0 - lenX * 0.58, y0 + dropY * 0.35 + capeWave * 0.65, x0 - lenX * 0.84, y0 + dropY * 0.85 + capeWave * 0.45);
+        ctx.stroke();
+      }
+    };
+
+    // =========================================================================
+    // 1. KEEPER OF THE GROVE — Ethereal Woodland Stag-Prince Demigod!
+    // =========================================================================
+    if (hs === "keeper") {
+      const cy = -15.5 - bob * 0.6;
+      drawFlowingCape(-4.5, cy - 15, 16, 17, "#14532d", "#4ade80", "#166534");
+      // Graceful White-Tipped Stag Tail
+      drawRoundedBox(ctx, -20.5, cy - 3.5, 6, 4.2, 2, "#92400e", "#090d16", 0.75);
+      drawRoundedBox(ctx, -21.5, cy - 2.5, 3.5, 2.8, 1.4, "#fef3c7");
+
+      // 4 Graceful Articulated Cervine Stag Legs with Cream Fetlocks & Hooves
       for (const [lx, phase, col] of [
         [-14.5, -legA, "#713f12"],
         [1.5, -legA, "#713f12"],
@@ -647,91 +786,112 @@
         [7.5, legA, "#92400e"]
       ]) {
         const ox = lx + phase * 0.55;
-        drawRoundedBox(ctx, ox, -13, 4.2, 6.5, 1.4, col, "#090d16", 0.85);
-        drawRoundedBox(ctx, ox + 0.4, -7.2, 3.6, 5.2, 1.2, col, "#090d16", 0.8);
-        drawRect(ctx, ox, -3.5, 4, 1.6, "#fef3c7"); // Cream fetlock fur
-        drawRoundedBox(ctx, ox - 0.4, -2.2, 4.8, 2.4, 0.8, "#1c1917", "#090d16", 0.7);
+        drawRoundedBox(ctx, ox, -13, 3.8, 6.5, 1.4, col, "#090d16", 0.8);
+        drawRoundedBox(ctx, ox + 0.4, -7.2, 3.2, 5.2, 1.2, col, "#090d16", 0.75);
+        drawRect(ctx, ox, -3.5, 3.6, 1.5, "#fef3c7");
+        drawRoundedBox(ctx, ox - 0.3, -2.2, 4.4, 2.3, 0.8, "#1c1917", "#090d16", 0.7);
       }
 
-      // Muscular Dappled Stag Barrel Body, Cream Belly & Living Ivy-Blossom Saddle Garland
-      drawRoundedBox(ctx, -17, cy - 5, 28.5, 11.5, 5, "#9a3412", "#090d16", 1.05);
-      drawRoundedBox(ctx, -12, cy + 2.2, 19, 3.6, 1.8, "#fde68a"); // Cream stag belly
+      // Sleek Dappled Chestnut Stag Barrel, Cream Belly & Blooming Emerald Ivy Garland
+      drawRoundedBox(ctx, -17, cy - 5, 28, 11, 5, "#9a3412", "#090d16", 1);
+      drawRoundedBox(ctx, -12, cy + 2.2, 18.5, 3.4, 1.7, "#fde68a");
       for (const [dx, dy] of [[-13, -2], [-9, 0], [-5, -2.5], [-12, 1.2]]) {
-        drawRoundedBox(ctx, dx, cy + dy, 2.2, 1.8, 0.9, "#fef3c7"); // White fawn dapples!
+        drawRoundedBox(ctx, dx, cy + dy, 2.1, 1.7, 0.85, "#fef3c7");
       }
-      drawRoundedBox(ctx, -5, cy - 5.8, 15, 4.8, 2.2, "#15803d", "#090d16", 0.8);
-      drawRoundedBox(ctx, -1, cy - 4.8, 3.2, 3.2, 1.6, "#facc15"); // Golden forest blossom
-      drawRoundedBox(ctx, 5, cy - 4.5, 3, 3, 1.5, "#f472b6");
+      drawRoundedBox(ctx, -5, cy - 5.8, 15, 4.6, 2.2, "#15803d", "#86efac", 0.8);
+      drawRoundedBox(ctx, -1, cy - 4.8, 3, 3, 1.5, "#facc15");
+      drawRoundedBox(ctx, 5, cy - 4.5, 2.8, 2.8, 1.4, "#f472b6");
 
-      // Lavender-Violet Muscular Demigod Upper Torso + Living Bark Shoulder Guard & Vine Sash!
-      const ty = cy - 16.5;
-      drawRoundedBox(ctx, -3, ty, 13.5, 13.5, 3, "#a78bfa", "#090d16", 1);
-      ctx.strokeStyle = "#16a34a";
-      ctx.lineWidth = 2.2;
+      // Athletic Youthful Demigod Torso + Emerald Leaf-Gold Pauldron & Vine Sash!
+      const ty = cy - 17;
+      ctx.fillStyle = "#ddd6fe";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 0.95;
       ctx.beginPath();
-      ctx.moveTo(-2.5, ty + 1);
-      ctx.lineTo(9.5, ty + 11);
+      ctx.moveTo(-3.5, ty);
+      ctx.lineTo(10.5, ty);
+      ctx.lineTo(8.5, ty + 13);
+      ctx.lineTo(-1.5, ty + 13);
+      ctx.closePath();
+      ctx.fill();
       ctx.stroke();
-      // Asymmetrical Ancient Bark Pauldron with Sprouting Leaves (Left Shoulder)
-      drawRoundedBox(ctx, -6, ty - 1.5, 7, 7, 2.5, "#78350f", "#090d16", 0.95);
-      drawRoundedBox(ctx, -7.5, ty - 4, 4.5, 3.2, 1.5, "#22c55e", "#090d16", 0.7);
-      drawRoundedBox(ctx, -3.5, ty - 4.5, 4, 3, 1.5, "#4ade80", "#090d16", 0.7);
-
-      // Noble Bearded Cenarian Head + Swept Night-Elf Ears + Flowing Moss-Green Beard + 8-Point Leafy Antlers!
-      const hy = ty - 13;
-      drawRoundedBox(ctx, -6.5, hy - 1, 8, 12, 3, "#15803d", "#090d16", 0.85); // Flowing emerald mane
-      drawRoundedBox(ctx, -2.5, hy, 12.5, 11.8, 3, "#c4b5fd", "#090d16", 1);
-      drawRoundedBox(ctx, -10.5, hy + 3, 8.5, 2.8, 1.2, "#c4b5fd", "#090d16", 0.75); // Long Night-Elf Ear
-      drawRect(ctx, 2, hy + 3.2, 7.2, 1.6, "#14532d"); // Leafy Eyebrows
-      drawRect(ctx, 2.8, hy + 4.8, 2.6, 2.2, "#fef08a"); // Glowing Amber-Gold Demigod Eyes
-      drawRect(ctx, 6.8, hy + 4.8, 2.4, 2.2, "#fef08a");
-      // Lush Braided Forest-Green Beard
-      drawRoundedBox(ctx, 0.5, hy + 8, 10, 8.5, 2.5, "#15803d", "#090d16", 0.85);
-      drawRect(ctx, 3.5, hy + 13, 4.5, 1.6, "#facc15"); // Gold beard ring
-
-      // Majestic 8-Point Branching Stag Antlers with Budding Leaves!
-      ctx.strokeStyle = "#fde68a";
+      ctx.strokeStyle = "#16a34a";
       ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      ctx.moveTo(-2.5, ty + 1.2);
+      ctx.lineTo(8.5, ty + 11.5);
+      ctx.stroke();
+      // Living Gold-Bordered Leaf Pauldron
+      drawRoundedBox(ctx, -6, ty - 1.5, 6.5, 6.2, 2.5, "#15803d", "#facc15", 0.9);
+      drawRoundedBox(ctx, -7.2, ty - 3.8, 4.2, 2.8, 1.4, "#4ade80", "#090d16", 0.65);
+
+      // Handsome Youthful Woodland Prince Head + Flowing Emerald Hair + 8-Point Blossoming Antlers!
+      const hy = ty - 12.2;
+      drawFlowingHairTail(-1, hy + 1, 12.5, 13, "#047857", "#34d399");
+      drawSculptedFace(3.2, hy, "#e9d5ff", "#c4b5fd", "#facc15", {
+        browCol: "#065f46",
+        glowEyes: true,
+        elvenEar: true,
+        smirk: true
+      });
+      // Windswept Emerald Hair Fringe & Golden Laurel Circlet
+      ctx.fillStyle = "#059669";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(-3.2, hy + 3.2);
+      ctx.quadraticCurveTo(-2.5, hy - 3.5, 3.5, hy - 3.2);
+      ctx.quadraticCurveTo(9.5, hy - 2.5, 9.6, hy + 2.8);
+      ctx.lineTo(6.8, hy + 1.4);
+      ctx.lineTo(4.2, hy + 3.4);
+      ctx.lineTo(1.2, hy + 1.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      drawRect(ctx, -1.8, hy + 0.6, 10.5, 1.3, "#fde047"); // Golden forest circlet
+
+      // Majestic Curved 8-Point Ivory Stag Antlers with Glowing Blossoms!
+      ctx.strokeStyle = "#fef3c7";
+      ctx.lineWidth = 2.0;
       ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(0.5, hy + 0.5);
-      ctx.quadraticCurveTo(-6, hy - 7, -11, hy - 15);
-      ctx.moveTo(-5, hy - 6);
-      ctx.lineTo(-9, hy - 10);
-      ctx.moveTo(-7, hy - 10);
-      ctx.lineTo(-2, hy - 15);
-      ctx.moveTo(6.5, hy + 0.5);
-      ctx.quadraticCurveTo(12, hy - 7, 17, hy - 15);
-      ctx.moveTo(10, hy - 6);
-      ctx.lineTo(15, hy - 10);
-      ctx.moveTo(12, hy - 10);
-      ctx.lineTo(8, hy - 15);
+      ctx.moveTo(0.2, hy - 1.2);
+      ctx.quadraticCurveTo(-5.5, hy - 8, -10.5, hy - 15.5);
+      ctx.moveTo(-4.5, hy - 7);
+      ctx.lineTo(-9, hy - 10.5);
+      ctx.moveTo(-6.5, hy - 11);
+      ctx.lineTo(-1.5, hy - 15.5);
+      ctx.moveTo(6.2, hy - 1.2);
+      ctx.quadraticCurveTo(11.5, hy - 8, 16.5, hy - 15.5);
+      ctx.moveTo(9.5, hy - 7);
+      ctx.lineTo(14.5, hy - 10.5);
+      ctx.moveTo(11.5, hy - 11);
+      ctx.lineTo(7.5, hy - 15.5);
       ctx.stroke();
-      for (const [ax, ay] of [[-11, hy - 16], [-2, hy - 16], [17, hy - 16], [8, hy - 16]]) {
-        drawRoundedBox(ctx, ax - 1.5, ay - 1, 3.5, 2.5, 1.2, "#4ade80");
+      for (const [ax, ay, col] of [[-10.5, hy - 16, "#4ade80"], [-1.5, hy - 16, "#fde047"], [16.5, hy - 16, "#4ade80"], [7.5, hy - 16, "#f472b6"]]) {
+        drawRoundedBox(ctx, ax - 1.4, ay - 1.2, 3, 2.4, 1.2, col);
       }
 
-      // Iconic Oversized Gnarled Wooden Root-Claw Arm & Living Crescent Moon-Staff!
-      drawRoundedBox(ctx, 3.5 + swing * 0.75, ty + 2, 10.5, 5.2, 2, "#78350f", "#090d16", 0.9);
-      drawRoundedBox(ctx, 11.5 + swing * 0.75, ty + 0.5, 4, 2.5, 1, "#4ade80");
+      // Living Crescent Moon-Staff & Emerald Bracer Arm
+      drawRoundedBox(ctx, 4 + swing * 0.75, ty + 2, 9.5, 4.4, 2, "#ddd6fe", "#090d16", 0.85);
+      drawRoundedBox(ctx, 8.5 + swing * 0.75, ty + 1.6, 4, 5, 1.5, "#15803d", "#facc15", 0.8);
       if (!drawHeldItemIfAny(15 + swing, ty + 2)) {
-        drawRect(ctx, 12 + swing, ty - 14, 2.8, 26, "#713f12");
+        drawRect(ctx, 12.2 + swing, ty - 14.5, 2.5, 26.5, "#713f12");
         ctx.strokeStyle = "#fde047";
         ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.arc(13.4 + swing, ty - 16, 5.2, 0.2, Math.PI * 1.65);
+        ctx.arc(13.4 + swing, ty - 16.5, 5.2, 0.2, Math.PI * 1.65);
         ctx.stroke();
-        drawRoundedBox(ctx, 11.4 + swing, ty - 18, 4, 4, 2, "#4ade80", "#ffffff", 0.8);
+        drawRoundedBox(ctx, 11.4 + swing, ty - 18.5, 4, 4, 2, "#4ade80", "#ffffff", 0.85);
       }
       return;
     }
 
     // =========================================================================
-    // 2. CRYPT LORD — Colossal 6-Legged Nerubian Pharaoh-Scarab Behemoth!
+    // 2. CRYPT LORD — Imperial 6-Legged Pharaoh-Scarab Titan!
     // =========================================================================
     if (hs === "cryptlord") {
       const cy = -14.5 - bob * 0.5;
-      // 6 Segmented Armored Chitinous Arachnid-Scarab Legs (Back 3 + Front 3)
       for (let i = 0; i < 6; i++) {
         const side = i < 3 ? -1 : 1;
         const idx = i % 3;
@@ -748,14 +908,12 @@
         ctx.strokeStyle = side > 0 ? "#4c1d95" : "#2e1065";
         ctx.lineWidth = 2.6;
         ctx.stroke();
-        drawRect(ctx, baseX - 4.5 + sc, -9.5, 3, 2, "#facc15"); // Gold chitin knee-joint!
+        drawRect(ctx, baseX - 4.5 + sc, -9.5, 3, 2, "#facc15");
       }
 
-      // Massive Domed Spiked Royal-Indigo & Gold Scarab Carapace Abdomen!
       drawRoundedBox(ctx, -22, cy - 10, 26, 17, 8, "#312e81", "#090d16", 1.15);
       drawRoundedBox(ctx, -19, cy - 7.5, 20, 9, 4.5, "#4c1d95", "#facc15", 0.9);
-      drawRoundedBox(ctx, -14, cy - 5, 11, 4.5, 2, "#22c55e"); // Glowing emerald scarab rune
-      // Dorsal Spiked Carapace Thorns!
+      drawRoundedBox(ctx, -14, cy - 5, 11, 4.5, 2, "#22c55e", "#bbf7d0", 0.7);
       ctx.fillStyle = "#facc15";
       ctx.strokeStyle = "#090d16";
       ctx.lineWidth = 0.85;
@@ -769,25 +927,20 @@
         ctx.stroke();
       }
 
-      // Heavy Plated Thorax & Golden Wing-Casing Pauldrons
       drawRoundedBox(ctx, -4.5, cy - 13, 17, 19, 5.5, "#1e1b4b", "#facc15", 1.1);
       drawRoundedBox(ctx, -2, cy - 10, 11, 7, 2.5, "#581c87", "#fde047", 0.9);
 
-      // Ancient Pharaoh-Scarab Head + Gold-and-Lapis Nemes Crest + Beard-Plate + Mandibles + Giant Curved Horn!
       const hy = cy - 12.5;
-      // Striped Gold & Indigo Pharaoh Nemes Headdress Flaps
       drawRoundedBox(ctx, 4, hy - 3, 13.5, 14, 3, "#facc15", "#090d16", 1);
       for (let st = 0; st < 3; st++) drawRect(ctx, 5, hy + st * 4, 11.5, 1.8, "#1e3a8a");
       drawRoundedBox(ctx, 6.5, hy - 1, 11, 11.5, 3, "#1e1b4b", "#a855f7", 0.95);
-      // 4 Glowing Arachnid Eyes + Gold Pharaoh Chin-Spike + Serrated Mandibles
       drawRect(ctx, 10.5, hy + 2, 2.6, 2.2, "#ef4444");
       drawRect(ctx, 14, hy + 2.5, 2.4, 2, "#ef4444");
       drawRect(ctx, 11.5, hy + 5, 2, 1.8, "#fde047");
       drawRect(ctx, 14.5, hy + 5, 2, 1.8, "#fde047");
-      drawRoundedBox(ctx, 11, hy + 9.5, 3.5, 6, 1, "#facc15", "#090d16", 0.8); // Gold Pharaoh beard-plate!
-      drawRoundedBox(ctx, 15.5, hy + 7.5, 5.5, 2.8, 1, "#e2e8f0", "#090d16", 0.8); // Serrated Mandible
+      drawRoundedBox(ctx, 11, hy + 9.5, 3.5, 6, 1, "#facc15", "#090d16", 0.8);
+      drawRoundedBox(ctx, 15.5, hy + 7.5, 5.5, 2.8, 1, "#e2e8f0", "#090d16", 0.8);
 
-      // Colossal Upward-Sweeping Golden Rhinoceros-Scarab Horn!
       ctx.fillStyle = "#fbbf24";
       ctx.strokeStyle = "#090d16";
       ctx.lineWidth = 1.05;
@@ -799,7 +952,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Twin Raptorial Spiked Fore-Scythe Claws!
       if (!drawHeldItemIfAny(19 + swing, cy - 2)) {
         drawRoundedBox(ctx, 8 + swing * 0.8, cy - 3, 12, 5.5, 2, "#4c1d95", "#facc15", 0.95);
         ctx.fillStyle = "#e2e8f0";
@@ -817,12 +969,11 @@
     }
 
     // =========================================================================
-    // 3. LICH — Floating Ancient Skeletal Frost-Archon in Pharaoh Vestments!
+    // 3. LICH — Regal Floating Frost Arch-Lich Sovereign!
     // =========================================================================
     if (hs === "lich") {
       const floatY = Math.sin(time * 0.008) * 3.0;
-      const by = -26.5 + floatY;
-      // Swirling Freezing Ground Vortex & Ice Shards (Zero Legs — Pure Levitation!)
+      const by = -27 + floatY;
       ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
       ctx.beginPath();
       ctx.ellipse(0, -2.5, 14.5, 4, 0, 0, Math.PI * 2);
@@ -831,32 +982,28 @@
       ctx.lineWidth = 1.4;
       ctx.stroke();
 
-      // Tattered Layered Royal-Purple, Indigo & Gold-Trimmed Lich Skirt Sash + Hanging Iron Chains!
       ctx.fillStyle = "#1e1b4b";
       ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 0.9;
+      ctx.lineWidth = 0.95;
       ctx.beginPath();
       ctx.moveTo(-8, by + 10);
-      ctx.lineTo(-12, by + 24 + capeWave * 0.5);
-      ctx.lineTo(-4, by + 21);
-      ctx.lineTo(0, by + 26 - capeWave * 0.4);
-      ctx.lineTo(5, by + 21);
-      ctx.lineTo(10, by + 24 + capeWave * 0.5);
+      ctx.lineTo(-12.5, by + 25 + capeWave * 0.5);
+      ctx.lineTo(-4, by + 21.5);
+      ctx.lineTo(0, by + 27 - capeWave * 0.4);
+      ctx.lineTo(5, by + 21.5);
+      ctx.lineTo(10.5, by + 25 + capeWave * 0.5);
       ctx.lineTo(7.5, by + 10);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      drawRoundedBox(ctx, -2.8, by + 10, 5.6, 14.5, 1.2, "#581c87", "#facc15", 0.9); // Gold-bordered front stole
-      // Glowing Cyan Frost Phylactery Suspended on Chains!
-      drawRoundedBox(ctx, -2, by + 14, 4, 5, 1.5, "#38bdf8", "#ffffff", 0.85);
+      drawRoundedBox(ctx, -2.8, by + 10, 5.6, 15, 1.2, "#581c87", "#facc15", 0.9);
+      drawRoundedBox(ctx, -2, by + 14.5, 4, 5, 1.5, "#38bdf8", "#ffffff", 0.85);
 
-      // Exposed Bleached Bone Spine & Ribcage Filled with Soul-Frost + Floating Jagged Glacier Pauldrons!
-      drawRoundedBox(ctx, -7.5, by, 15, 11.5, 2.5, "#090d16", "#38bdf8", 0.95);
-      drawRect(ctx, -1, by + 1, 2, 9.5, "#cbd5e1"); // Vertebrae spine
+      drawRoundedBox(ctx, -7.2, by, 14.4, 11.5, 2.5, "#090d16", "#38bdf8", 0.95);
+      drawRect(ctx, -1, by + 1, 2, 9.5, "#cbd5e1");
       for (let r = 0; r < 3; r++) {
-        drawRoundedBox(ctx, -5.5, by + 1.8 + r * 3.1, 11, 2, 0.8, "#f1f5f9", "#090d16", 0.5);
+        drawRoundedBox(ctx, -5.2, by + 1.8 + r * 3.1, 10.4, 2, 0.8, "#f1f5f9", "#090d16", 0.5);
       }
-      // Massive Ornate Gold & Ice-Crystal Floating Pauldrons
       for (const side of [-1, 1]) {
         ctx.fillStyle = "#38bdf8";
         ctx.strokeStyle = "#facc15";
@@ -870,9 +1017,7 @@
         ctx.stroke();
       }
 
-      // Grim Skeletal Skull + Blazing Cyan Eye-Sockets + Tall Ornate Necropolis Pharaoh-Lich Crown!
       const hy = by - 13.5;
-      // Wide Flared Gold-and-Sapphire Necropolis Crown Collar
       ctx.fillStyle = "#1e3a8a";
       ctx.strokeStyle = "#facc15";
       ctx.lineWidth = 1.1;
@@ -885,32 +1030,30 @@
       ctx.fill();
       ctx.stroke();
 
-      drawRoundedBox(ctx, -6, hy, 12.5, 11.5, 3, "#f8fafc", "#090d16", 1);
-      drawRoundedBox(ctx, -3.5, hy + 8.8, 8.5, 3.8, 1, "#e2e8f0", "#090d16", 0.8); // Skeletal jaw & teeth
-      for (let tx = -2; tx <= 3.5; tx += 2) drawRect(ctx, tx, hy + 9.2, 1, 2.8, "#090d16");
-      drawRect(ctx, -1.5, hy + 3.2, 3.6, 3.4, "#090d16");
-      drawRect(ctx, 3.8, hy + 3.2, 3.6, 3.4, "#090d16");
-      drawRect(ctx, -0.5, hy + 4, 2.2, 2.2, "#38bdf8"); // Blazing Cyan Lich Eyes
-      drawRect(ctx, 4.6, hy + 4, 2.2, 2.2, "#38bdf8");
+      drawRoundedBox(ctx, -5.5, hy, 11.5, 11.2, 3.2, "#f8fafc", "#090d16", 0.95);
+      drawRoundedBox(ctx, -3.2, hy + 8.5, 7.6, 3.6, 1, "#e2e8f0", "#090d16", 0.8);
+      for (let tx = -2; tx <= 3; tx += 2) drawRect(ctx, tx, hy + 9, 1, 2.6, "#090d16");
+      drawRect(ctx, -1.2, hy + 3.2, 3.2, 3.2, "#090d16");
+      drawRect(ctx, 3.6, hy + 3.2, 3.2, 3.2, "#090d16");
+      drawRect(ctx, -0.4, hy + 4, 2, 2, "#38bdf8");
+      drawRect(ctx, 4.3, hy + 4, 2, 2, "#38bdf8");
 
-      // Towering Spiked Golden-Frost Lich Crown
       ctx.fillStyle = "#facc15";
       ctx.strokeStyle = "#090d16";
       ctx.lineWidth = 0.9;
       ctx.beginPath();
-      ctx.moveTo(-6.5, hy + 0.5);
+      ctx.moveTo(-6, hy + 0.5);
       ctx.lineTo(-8.5, hy - 10);
       ctx.lineTo(-3, hy - 5);
-      ctx.lineTo(0.5, hy - 14);
+      ctx.lineTo(0.5, hy - 14.5);
       ctx.lineTo(4, hy - 5);
       ctx.lineTo(9, hy - 10);
-      ctx.lineTo(6.5, hy + 0.5);
+      ctx.lineTo(6, hy + 0.5);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      drawRoundedBox(ctx, -1.2, hy - 9, 3.4, 4.5, 1.5, "#38bdf8", "#ffffff", 0.7); // Crown frost gem
+      drawRoundedBox(ctx, -1.2, hy - 9.5, 3.4, 4.5, 1.5, "#38bdf8", "#ffffff", 0.7);
 
-      // Bony Skeletal Claws & Orbiting Frost-Nova Ice Sphere!
       drawRect(ctx, 5, by + 3, 8 + swing * 0.7, 2.4, "#f1f5f9");
       if (!drawHeldItemIfAny(16 + swing, by + 2)) {
         const pulse = Math.sin(time * 0.015) * 1.2;
@@ -924,12 +1067,11 @@
     }
 
     // =========================================================================
-    // 4. DEATH KNIGHT — Fallen Runic Prince on Armored Skeletal Deathcharger!
+    // 4. DEATH KNIGHT — Hauntingly Handsome Fallen Ice-Prince on Deathcharger!
     // =========================================================================
     if (hs === "dk") {
       if (!onMicro) {
         const my = -13.5 - bob * 0.6;
-        // Spectral Flowing Tail & 4 Skeletal Charger Legs with Flaming Unholy-Cyan Hooves!
         drawRoundedBox(ctx, -22, my - 4, 6.5, 10, 2.5, "#312e81", "#38bdf8", 0.8);
         for (const [lx, ph, back] of [
           [-14, -legA, true],
@@ -938,18 +1080,16 @@
           [9, legA, false]
         ]) {
           const ox = lx + ph * 0.55;
-          drawRect(ctx, ox, -12, 3.2, 9.5, back ? "#94a3b8" : "#e2e8f0");
-          drawRoundedBox(ctx, ox - 0.8, -3, 5, 3, 1, "#38bdf8", "#e0f2fe", 0.7); // Flaming Frost-Unholy Hooves!
+          drawRect(ctx, ox, -12, 3.1, 9.5, back ? "#94a3b8" : "#e2e8f0");
+          drawRoundedBox(ctx, ox - 0.8, -3, 5, 3, 1, "#38bdf8", "#e0f2fe", 0.7);
         }
-        // Armored Skeletal Charger Body + Tattered Midnight Caparison + Exposed White Horse Ribs!
-        drawRoundedBox(ctx, -17, my - 5, 29.5, 11.5, 3.5, "#0f172a", "#38bdf8", 1);
-        drawRoundedBox(ctx, -15, my + 2, 24, 5, 1.5, "#312e81", "#94a3b8", 0.8); // Tattered Runic Caparison
+        drawRoundedBox(ctx, -17, my - 5, 29.5, 11.2, 3.8, "#0f172a", "#38bdf8", 1);
+        drawRoundedBox(ctx, -15, my + 2, 24, 5, 1.5, "#312e81", "#94a3b8", 0.8);
         for (let r = -10; r <= 2; r += 3.8) drawRect(ctx, r, my - 3, 2, 6.2, "#e2e8f0");
-        // Horned Steel-Barded Skeletal Horse Neck & Skull!
-        drawRoundedBox(ctx, 8.5, my - 12, 7.5, 9, 2, "#1e293b", "#94a3b8", 0.9);
-        drawRoundedBox(ctx, 11, my - 15.5, 10.5, 9.5, 2.5, "#f1f5f9", "#090d16", 1);
-        drawRoundedBox(ctx, 11, my - 16.5, 9, 4, 1.5, "#334155", "#38bdf8", 0.85); // Armored Chanfron
-        drawRect(ctx, 15.5, my - 13, 3, 2.4, "#4ade80"); // Blazing Unholy Steed Eye
+        drawRoundedBox(ctx, 8.5, my - 12, 7.2, 9, 2, "#1e293b", "#94a3b8", 0.9);
+        drawRoundedBox(ctx, 11, my - 15.5, 10.5, 9.2, 2.8, "#f1f5f9", "#090d16", 1);
+        drawRoundedBox(ctx, 11, my - 16.5, 9, 3.8, 1.5, "#334155", "#38bdf8", 0.85);
+        drawRect(ctx, 15.5, my - 13, 3, 2.2, "#38bdf8");
         ctx.fillStyle = "#cbd5e1";
         ctx.beginPath();
         ctx.moveTo(16, my - 16);
@@ -958,76 +1098,104 @@
         ctx.closePath();
         ctx.fill();
       } else {
-        drawRoundedBox(ctx, -6 - legA * 0.6, -11.5, 5.5, 10, 1.5, "#0f172a", "#94a3b8", 0.95);
-        drawRoundedBox(ctx, 1 + legA * 0.6, -11.5, 5.5, 10, 1.5, "#0f172a", "#94a3b8", 0.95);
+        drawRoundedBox(ctx, -5.5 - legA * 0.6, -13, 4.8, 12, 1.5, "#0f172a", "#94a3b8", 0.95);
+        drawRoundedBox(ctx, 1 + legA * 0.6, -13, 4.8, 12, 1.5, "#0f172a", "#94a3b8", 0.95);
       }
 
-      // Fallen Runic Rider: Tattered Cloak, Skull-Pauldron Obsidian Plate, Flowing Frost-White Hair & Jagged Runeblade!
-      const ry = (onMicro ? -25.5 : -30.5) - bob * 0.6;
-      ctx.fillStyle = "#1e1b4b";
-      ctx.strokeStyle = "#4c1d95";
-      ctx.lineWidth = 0.9;
+      const ry = (onMicro ? -27 : -31) - bob * 0.6;
+      drawFlowingCape(-4, ry + 1, 16, 18, "#1e1b4b", "#38bdf8", "#312e81");
+
+      // Sleek Sculpted Obsidian-Silver Gothic Cuirass & Spiked Pauldrons
+      ctx.fillStyle = "#0f172a";
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.05;
       ctx.beginPath();
-      ctx.moveTo(-4, ry + 1);
-      ctx.quadraticCurveTo(-15, ry + 7 + capeWave, -17, ry + 17);
-      ctx.lineTo(-6, ry + 14);
+      ctx.moveTo(-7, ry);
+      ctx.lineTo(7, ry);
+      ctx.lineTo(5.2, ry + 13.5);
+      ctx.lineTo(-5.2, ry + 13.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      drawRoundedBox(ctx, -2.5, ry + 2.5, 5, 5.5, 2, "#e2e8f0", "#38bdf8", 0.75);
+      drawRoundedBox(ctx, -9, ry - 1.5, 6.2, 6, 2.2, "#334155", "#e2e8f0", 0.95);
+      drawRoundedBox(ctx, 3.2, ry - 1.5, 6.2, 6, 2.2, "#334155", "#e2e8f0", 0.95);
+
+      // Hauntingly Handsome Pale Runic Prince Visage + Flowing Frost-Silver Hair + Dark Spiked Crown!
+      const hy = ry - 12.2;
+      drawFlowingHairTail(-3.5, hy + 0.5, 13, 14, "#e2e8f0", "#ffffff");
+      drawSculptedFace(0.8, hy, "#e2e8f0", "#cbd5e1", "#38bdf8", {
+        browCol: "#475569",
+        glowEyes: true,
+        smirk: true
+      });
+      // Swept Silver Prince Bangs & Dark Spiked Ice-Crown
+      ctx.fillStyle = "#f8fafc";
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 0.75;
+      ctx.beginPath();
+      ctx.moveTo(-5.2, hy + 4.5);
+      ctx.quadraticCurveTo(-5, hy - 3.2, 1.2, hy - 3.2);
+      ctx.quadraticCurveTo(7.2, hy - 2.6, 7.2, hy + 3.2);
+      ctx.lineTo(4.6, hy + 1.5);
+      ctx.lineTo(1.5, hy + 4.0);
+      ctx.lineTo(-1.5, hy + 2.2);
+      ctx.lineTo(-4.2, hy + 9.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Spiked Dark Runic Circlet Crown
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(-5.2, hy + 0.2);
+      ctx.lineTo(-5.8, hy - 4.8);
+      ctx.lineTo(-1.8, hy - 2.2);
+      ctx.lineTo(1.2, hy - 6.2);
+      ctx.lineTo(4.0, hy - 2.2);
+      ctx.lineTo(7.0, hy - 4.5);
+      ctx.lineTo(6.4, hy + 0.2);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      drawRoundedBox(ctx, -6.5, ry, 13.5, 13, 2.5, "#090d16", "#94a3b8", 1.05);
-      drawRoundedBox(ctx, -3, ry + 2.5, 6.5, 6, 2, "#cbd5e1", "#090d16", 0.8); // Skull breastplate emblem
-      // Spiked Ram-Skull Pauldron
-      drawRoundedBox(ctx, -8.5, ry - 1.5, 6.5, 6.5, 2, "#334155", "#e2e8f0", 0.95);
-      drawRoundedBox(ctx, 3.5, ry - 1.5, 6.5, 6.5, 2, "#334155", "#e2e8f0", 0.95);
-
-      // Pale Fallen-Prince Visage + Long Flowing Frost-Silver Locks + Dark Runic Crown!
-      const hy = ry - 12.5;
-      drawRoundedBox(ctx, -8.5, hy, 8, 14, 3, "#f1f5f9", "#090d16", 0.85); // Flowing silver-white hair behind
-      drawRoundedBox(ctx, -5, hy, 12, 11.5, 2.5, "#cbd5e1", "#090d16", 1);
-      drawRoundedBox(ctx, -6, hy - 2.5, 13.5, 4.5, 1.5, "#1e293b", "#94a3b8", 0.9); // Spiked Dark Crown
-      drawRect(ctx, 1, hy + 4, 2.6, 2.2, "#38bdf8"); // Glowing Icy Runic Eyes
-      drawRect(ctx, 5, hy + 4, 2.4, 2.2, "#38bdf8");
-      drawRoundedBox(ctx, -3, hy + 2, 3.5, 11, 1.5, "#f8fafc"); // Front silver hair lock!
-
-      // Iconic Jagged Skull-Hilted Frost Runeblade!
-      drawRoundedBox(ctx, 3.5 + swing * 0.65, ry + 2.5, 8.5, 4.5, 1.5, "#1e293b", "#94a3b8", 0.9);
+      // Iconic Gleaming Frost Runeblade!
+      drawRoundedBox(ctx, 3.5 + swing * 0.65, ry + 2.5, 8.5, 4.2, 1.5, "#1e293b", "#94a3b8", 0.9);
       if (!drawHeldItemIfAny(16 + swing, ry + 2)) {
         ctx.save();
         ctx.translate(11 + swing * 0.75, ry + 3);
         ctx.rotate(atk ? 0.25 : -0.38);
-        drawRect(ctx, -3, -1.5, 4, 3, "#475569"); // Pommel & grip
-        drawRoundedBox(ctx, 0.5, -5, 4.5, 10, 1.5, "#e2e8f0", "#090d16", 0.85); // Horned Skull Crossguard!
-        // Broad Notched Glowing Runeblade
-        ctx.fillStyle = "#bae6fd";
+        drawRect(ctx, -3, -1.4, 4, 2.8, "#475569");
+        drawRoundedBox(ctx, 0.5, -5, 4.2, 10, 1.5, "#e2e8f0", "#090d16", 0.85);
+        ctx.fillStyle = "#e0f2fe";
         ctx.strokeStyle = "#0284c7";
-        ctx.lineWidth = 1.1;
+        ctx.lineWidth = 1.05;
         ctx.beginPath();
-        ctx.moveTo(4.5, -3);
-        ctx.lineTo(14, -3.6);
-        ctx.lineTo(15.5, -1.8);
-        ctx.lineTo(22.5, 0);
-        ctx.lineTo(15.5, 1.8);
-        ctx.lineTo(14, 3.6);
-        ctx.lineTo(4.5, 3);
+        ctx.moveTo(4.5, -2.8);
+        ctx.lineTo(14.5, -3.4);
+        ctx.lineTo(16, -1.6);
+        ctx.lineTo(23.5, 0);
+        ctx.lineTo(16, 1.6);
+        ctx.lineTo(14.5, 3.4);
+        ctx.lineTo(4.5, 2.8);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-        drawRect(ctx, 6.5, -0.8, 11, 1.6, "#38bdf8"); // Glowing Frost-Rune Fuller!
+        drawRect(ctx, 6.5, -0.75, 12, 1.5, "#38bdf8");
         ctx.restore();
       }
       return;
     }
 
     // =========================================================================
-    // 5. PRIESTESS OF THE MOON — Sentinel Huntress on Armored White Frostsaber!
+    // 5. PRIESTESS OF THE MOON — Ethereal Moon-Elf Princess on White Frostsaber!
     // =========================================================================
     if (hs === "potm") {
       if (!onMicro) {
         const my = -13.5 - bob * 0.6;
-        // Long Striped Frostsaber Tail & 4 Powerful Padded Tiger Legs!
         ctx.strokeStyle = "#f8fafc";
-        ctx.lineWidth = 3.6;
+        ctx.lineWidth = 3.4;
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(-16, my - 2);
@@ -1040,63 +1208,83 @@
           [9.5, legA, false]
         ]) {
           const ox = lx + ph * 0.55;
-          drawRoundedBox(ctx, ox, -11.5, 4.4, 10.5, 1.8, back ? "#cbd5e1" : "#ffffff", "#090d16", 0.85);
-          drawRoundedBox(ctx, ox - 0.3, -2.5, 5.2, 2.5, 1.2, "#f1f5f9", "#090d16", 0.7);
+          drawRoundedBox(ctx, ox, -11.5, 4.2, 10.5, 1.8, back ? "#cbd5e1" : "#ffffff", "#090d16", 0.8);
+          drawRoundedBox(ctx, ox - 0.3, -2.5, 5, 2.4, 1.2, "#f1f5f9", "#090d16", 0.7);
         }
-        // Sleek Muscular Snow-White Frostsaber Body + Midnight Stripes + Silver Moon-Saddle Barding!
-        drawRoundedBox(ctx, -17, my - 5, 30, 11.5, 4.5, "#ffffff", "#090d16", 1);
+        drawRoundedBox(ctx, -17, my - 5, 30, 11.2, 4.8, "#ffffff", "#090d16", 0.95);
         for (const sxp of [-13, -9, -4, 1, 5]) {
-          drawRect(ctx, sxp, my - 3.8, 1.8, 7.2, "#1e293b");
+          drawRect(ctx, sxp, my - 3.8, 1.8, 7, "#1e293b");
         }
-        drawRoundedBox(ctx, -7, my - 6, 13, 5, 2, "#1e3a8a", "#e2e8f0", 0.9); // Silver-trimmed Sentinel Saddle
-        // Armored Frostsaber Head, Silver Crest, Ice-Blue Cat Eye & Long Ivory Sabertooth Fangs!
-        drawRoundedBox(ctx, 9.5, my - 12.5, 11.5, 10.5, 3.5, "#ffffff", "#090d16", 1);
-        drawRoundedBox(ctx, 10, my - 15, 4, 3.5, 1, "#f1f5f9", "#090d16", 0.8); // Tiger Ear
-        drawRoundedBox(ctx, 12, my - 13, 7, 3.2, 1.2, "#93c5fd", "#090d16", 0.75); // Silver Moon Headplate
-        drawRect(ctx, 15.5, my - 9, 3, 2.2, "#38bdf8");
+        drawRoundedBox(ctx, -7, my - 6, 13, 5, 2, "#1e3a8a", "#e2e8f0", 0.9);
+        drawRoundedBox(ctx, 9.5, my - 12.5, 11.2, 10.2, 3.6, "#ffffff", "#090d16", 0.95);
+        drawRoundedBox(ctx, 10, my - 15, 3.8, 3.4, 1, "#f1f5f9", "#090d16", 0.8);
+        drawRoundedBox(ctx, 12, my - 13, 7, 3, 1.2, "#93c5fd", "#090d16", 0.75);
+        drawRect(ctx, 15.5, my - 9, 2.8, 2, "#38bdf8");
         ctx.fillStyle = "#f8fafc";
         ctx.strokeStyle = "#090d16";
         ctx.lineWidth = 0.75;
         ctx.beginPath();
         ctx.moveTo(17.5, my - 2.5);
-        ctx.lineTo(19, my + 3.5);
+        ctx.lineTo(19, my + 3.2);
         ctx.lineTo(20.5, my - 2.5);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
       } else {
-        drawRoundedBox(ctx, -5.5 - legA * 0.6, -11.5, 5, 10, 1.5, "#1e3a8a", "#e2e8f0", 0.9);
-        drawRoundedBox(ctx, 1 + legA * 0.6, -11.5, 5, 10, 1.5, "#1e3a8a", "#e2e8f0", 0.9);
+        drawRoundedBox(ctx, -5 - legA * 0.6, -13, 4.4, 12, 1.5, "#1e3a8a", "#e2e8f0", 0.9);
+        drawRoundedBox(ctx, 1 + legA * 0.6, -13, 4.4, 12, 1.5, "#1e3a8a", "#e2e8f0", 0.9);
       }
 
-      // Priestess Rider: Starlight Cape, Silver Sentinel Pauldrons, Cascading Azure Hair, Crescent Diadem & Moon-Bow!
-      const ry = (onMicro ? -25.5 : -30) - bob * 0.6;
-      ctx.fillStyle = "#1d4ed8";
+      const ry = (onMicro ? -26.5 : -30.5) - bob * 0.6;
+      drawFlowingCape(-3.5, ry + 1, 15, 17, "#1d4ed8", "#bae6fd", "#38bdf8");
+
+      // Graceful Hourglass Silver-and-Midnight Sentinel Armor
+      ctx.fillStyle = "#1e3a8a";
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(-4, ry + 1);
-      ctx.quadraticCurveTo(-15, ry + 6 + capeWave, -16, ry + 15);
-      ctx.lineTo(-6, ry + 12);
+      ctx.moveTo(-5.5, ry);
+      ctx.lineTo(5.8, ry);
+      ctx.lineTo(4.2, ry + 12.5);
+      ctx.lineTo(-4.2, ry + 12.5);
       ctx.closePath();
       ctx.fill();
+      ctx.stroke();
+      drawRoundedBox(ctx, -7, ry - 1, 5.2, 4.8, 2, "#f8fafc", "#38bdf8", 0.85);
+      drawRoundedBox(ctx, 2.5, ry - 1, 5.2, 4.8, 2, "#f8fafc", "#38bdf8", 0.85);
 
-      drawRoundedBox(ctx, -5.5, ry, 11.5, 12.5, 2.5, "#1e3a8a", "#e2e8f0", 1);
-      drawRoundedBox(ctx, -7, ry - 1, 5.5, 5, 2, "#e2e8f0", "#38bdf8", 0.85); // Silver Moon Pauldron
-      drawRoundedBox(ctx, 2.5, ry - 1, 5.5, 5, 2, "#e2e8f0", "#38bdf8", 0.85);
-
-      const hy = ry - 12;
-      drawRoundedBox(ctx, -8.5, hy - 1, 9, 14, 3, "#0284c7", "#090d16", 0.85); // Cascading frost-blue hair
-      drawRoundedBox(ctx, -4.5, hy, 11, 11, 2.8, "#e9d5ff", "#090d16", 0.95); // Lavender Night-Elf face
-      drawRoundedBox(ctx, -12, hy + 3, 8, 2.6, 1, "#e9d5ff", "#090d16", 0.75); // Long Swept Night-Elf Ear!
-      drawRoundedBox(ctx, -5, hy - 2.5, 12, 4.5, 2, "#38bdf8", "#090d16", 0.8);
-      drawRect(ctx, 1, hy + 4.2, 5.5, 2.2, "#ffffff"); // Glowing Silver Elune Eyes
-      // Gleaming Silver Crescent-Moon Brow Diadem!
-      ctx.strokeStyle = "#fef08a";
-      ctx.lineWidth = 1.6;
+      // Gorgeous Sculpted Moon-Elf Huntress Visage + Cascading Azure-Silver Hair + Crescent Tiara!
+      const hy = ry - 11.8;
+      drawFlowingHairTail(-3.2, hy, 14.5, 15, "#0284c7", "#7dd3fc");
+      drawSculptedFace(0.8, hy, "#f3e8ff", "#d8b4fe", "#38bdf8", {
+        browCol: "#0369a1",
+        lipCol: "#f472b6",
+        feminine: true,
+        glowEyes: true,
+        elvenEar: true
+      });
+      // Swept Starlight Bangs + Gleaming Silver Crescent-Moon Tiara!
+      ctx.fillStyle = "#0ea5e9";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 0.75;
       ctx.beginPath();
-      ctx.arc(3.5, hy - 1, 3.2, Math.PI * 0.15, Math.PI * 0.85, true);
+      ctx.moveTo(-5, hy + 4);
+      ctx.quadraticCurveTo(-4.8, hy - 3.2, 1.2, hy - 3.0);
+      ctx.quadraticCurveTo(6.8, hy - 2.4, 6.6, hy + 2.5);
+      ctx.lineTo(3.8, hy + 1.2);
+      ctx.lineTo(0.8, hy + 3.2);
+      ctx.lineTo(-2.6, hy + 2.0);
+      ctx.lineTo(-4.4, hy + 9.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "#fef08a";
+      ctx.lineWidth = 1.65;
+      ctx.beginPath();
+      ctx.arc(2.5, hy - 1.5, 3.2, Math.PI * 0.15, Math.PI * 0.85, true);
       ctx.stroke();
 
-      // Ornate Silver Crescent-Moon Longbow + Glowing Nocked Moon-Arrow!
+      // Ornate Silver Crescent-Moon Longbow + Starlight Arrow!
       if (!drawHeldItemIfAny(16 + swing, ry + 2)) {
         const bx = 9.5 + swing * 0.6;
         ctx.strokeStyle = "#e0f2fe";
@@ -1111,9 +1299,8 @@
         ctx.lineTo(bx + 1, ry + 3);
         ctx.lineTo(bx + 3.5, ry + 12.8);
         ctx.stroke();
-        // Nocked Glowing Searing/Starlight Arrow!
-        drawRect(ctx, bx + 1, ry + 2.2, 12, 1.8, "#fde047");
-        drawRoundedBox(ctx, bx + 12, ry + 1, 4, 4, 1.5, "#38bdf8", "#ffffff", 0.7);
+        drawRect(ctx, bx + 1, ry + 2.2, 12.5, 1.8, "#fde047");
+        drawRoundedBox(ctx, bx + 12.5, ry + 1, 4, 4, 1.5, "#38bdf8", "#ffffff", 0.7);
       }
       return;
     }
@@ -1122,7 +1309,6 @@
     // 6. TAUREN CHIEFTAIN — Towering Minotaur Earth-Titan with X-Crossed Totems!
     // =========================================================================
     if (hs === "tauren") {
-      // Thick Shaggy Bovine Digitigrade Legs + Iron-Shod Cloven Hooves
       for (const [lx, ph] of [[-8, -legA * 0.7], [1.5, legA * 0.7]]) {
         drawRoundedBox(ctx, lx, -13, 7, 10.5, 2.2, "#451a03", "#090d16", 1);
         drawRect(ctx, lx + 0.5, -5, 6, 2, "#78350f");
@@ -1130,21 +1316,19 @@
       }
 
       const by = -29.5 - bob;
-      // ICONIC TWIN X-CROSSED CARVED REDWOOD TOTEM LOGS ON BACK!
       for (const tilt of [-0.26, 0.26]) {
         ctx.save();
         ctx.translate(-5, by + 3);
         ctx.rotate(tilt);
         drawRoundedBox(ctx, -3.5, -20, 7, 30, 1.8, "#92400e", "#090d16", 1);
-        drawRect(ctx, -3, -15, 6, 3.5, "#ef4444"); // Painted tribal spirit bands
+        drawRect(ctx, -3, -15, 6, 3.5, "#ef4444");
         drawRect(ctx, -3, -9, 6, 3.5, "#38bdf8");
         drawRect(ctx, -3, -3, 6, 3, "#facc15");
         ctx.restore();
       }
 
-      // Colossal Hunched Minotaur Chest, Dark Shoulder Mane, Leather War-Harness & Sun-Belt!
       drawRoundedBox(ctx, -11.5, by, 23, 17.5, 4.5, "#78350f", "#090d16", 1.15);
-      drawRoundedBox(ctx, -10.5, by - 4, 18.5, 8.5, 3.5, "#291d18", "#090d16", 0.95); // Massive hunched bull hump & mane
+      drawRoundedBox(ctx, -10.5, by - 4, 18.5, 8.5, 3.5, "#291d18", "#090d16", 0.95);
       ctx.strokeStyle = "#dc2626";
       ctx.lineWidth = 2.6;
       ctx.beginPath();
@@ -1154,26 +1338,23 @@
       ctx.lineTo(-9, by + 14);
       ctx.stroke();
       drawRoundedBox(ctx, -9.5, by + 13, 19, 4.2, 1.5, "#991b1b", "#facc15", 0.95);
-      drawRoundedBox(ctx, -2.5, by + 12.5, 5.5, 5, 2.5, "#facc15", "#090d16", 0.85); // Gold Sun-Buckle
-      drawRoundedBox(ctx, -3, by + 17, 6, 5.5, 1.2, "#dc2626", "#fde047", 0.8); // Tribal loincloth
+      drawRoundedBox(ctx, -2.5, by + 12.5, 5.5, 5, 2.5, "#facc15", "#090d16", 0.85);
+      drawRoundedBox(ctx, -3, by + 17, 6, 5.5, 1.2, "#dc2626", "#fde047", 0.8);
 
-      // Forward-Jutting Bull Snout, Feathered Headdress, Gold Nose-Ring, Braided Chin-Mane & Sweeping Ivory Horns!
       const hy = by - 11.5;
-      // Eagle-Feathered Chieftain Headdress Plumes
       for (const [fx, fy, col] of [[-6, -8, "#ef4444"], [-2, -10, "#facc15"], [2, -9, "#f8fafc"]]) {
         drawRoundedBox(ctx, fx, hy + fy, 3.2, 8.5, 1.5, col, "#090d16", 0.75);
       }
       drawRoundedBox(ctx, -4.5, hy, 16, 12.5, 3.2, "#5c3a21", "#090d16", 1.05);
-      drawRoundedBox(ctx, 6, hy + 2.8, 10.5, 9, 2.8, "#3b2313", "#090d16", 0.95); // Heavy Bovine Muzzle
-      drawRoundedBox(ctx, 7, hy + 11.2, 4.5, 6.5, 1.8, "#291d18", "#facc15", 0.8); // Braided chin-beard!
+      drawRoundedBox(ctx, 6, hy + 2.8, 10.5, 9, 2.8, "#3b2313", "#090d16", 0.95);
+      drawRoundedBox(ctx, 7, hy + 11.2, 4.5, 6.5, 1.8, "#291d18", "#facc15", 0.8);
       ctx.strokeStyle = "#facc15";
       ctx.lineWidth = 2.0;
       ctx.beginPath();
-      ctx.arc(14.5, hy + 11.2, 3.1, 0, Math.PI * 2); // Heavy Gold Bull Nose-Ring!
+      ctx.arc(14.5, hy + 11.2, 3.1, 0, Math.PI * 2);
       ctx.stroke();
-      drawRect(ctx, 3.2, hy + 3.2, 4.6, 2.6, "#fde047"); // Fierce Glowing Amber Eye
+      drawRect(ctx, 3.2, hy + 3.2, 4.6, 2.6, "#fde047");
 
-      // Wide Sweeping Gold-Banded Ivory Bull Horns!
       ctx.fillStyle = "#fef3c7";
       ctx.strokeStyle = "#090d16";
       ctx.lineWidth = 0.95;
@@ -1192,12 +1373,11 @@
       ctx.fill();
       ctx.stroke();
 
-      // Colossal Two-Handed Crescent Chieftain's Halberd!
       drawRoundedBox(ctx, 4 + swing * 0.65, by + 3, 11, 6.5, 2.2, "#5c3a21", "#090d16", 0.95);
       if (!drawHeldItemIfAny(17 + swing, by + 3)) {
         const hx = 12.5 + swing * 0.75;
         drawRect(ctx, hx, by - 17, 3.2, 33, "#78350f");
-        drawRoundedBox(ctx, hx + 1, by - 4, 4.5, 2.5, 1, "#dc2626"); // Red tassel
+        drawRoundedBox(ctx, hx + 1, by - 4, 4.5, 2.5, 1, "#dc2626");
         ctx.fillStyle = "#e2e8f0";
         ctx.strokeStyle = "#090d16";
         ctx.lineWidth = 1.05;
@@ -1215,20 +1395,19 @@
     }
 
     // =========================================================================
-    // 7. DREADLORD & DEMON METAMORPHOSIS — Nathrezim Vampire Lord / Fel Titan!
+    // 7. DREADLORD & DEMON METAMORPHOSIS — Aristocratic Vampire Prince / Fel Titan!
     // =========================================================================
     if (hs === "dreadlord" || hs === "demon_form") {
       const fel = hs === "demon_form";
       const flap = Math.sin(time * 0.016) * 4.5;
 
-      // Cloven Obsidian Hooves & Armored Greaves
-      for (const [lx, ph] of [[-7, -legA * 0.7], [1.5, legA * 0.7]]) {
-        drawRoundedBox(ctx, lx, -12.5, 6, 10, 1.6, fel ? "#090d16" : "#312e81", fel ? "#4ade80" : "#090d16", 0.95);
-        drawRoundedBox(ctx, lx - 0.5, -3.2, 7, 3.2, 1, "#090d16", fel ? "#22c55e" : "#94a3b8", 0.85);
+      for (const [lx, ph] of [[-6.2, -legA * 0.7], [1.2, legA * 0.7]]) {
+        drawRoundedBox(ctx, lx, -13.5, 5.2, 11.2, 1.6, fel ? "#090d16" : "#1e1b4b", fel ? "#4ade80" : "#facc15", 0.95);
+        drawRoundedBox(ctx, lx - 0.4, -3, 6, 3, 1, "#090d16", fel ? "#22c55e" : "#94a3b8", 0.85);
       }
 
-      const by = -27 - bob;
-      // Massive Ribbed Leathery Bat-Wings with Hooked Wing-Thumb Claws!
+      const by = -28 - bob;
+      // Massive Ribbed Bat-Wings with Hooked Wing-Claws
       for (const wSide of [-1, 1]) {
         const wSpan = wSide < 0 ? 27 : 21;
         ctx.fillStyle = fel ? "#14532d" : "#4c0519";
@@ -1244,14 +1423,27 @@
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-        // Hooked Bone/Fel Wing-Thumb Spike
         drawRect(ctx, wSide * wSpan - 1.5, by - 21 + flap, 3, 4, fel ? "#86efac" : "#fde047");
       }
 
-      // Ornate Gothic Vampire Cuirass (or Cracking Fel-Fire Shadow Torso in Metamorphosis!) + High Collar & Spiked Pauldrons!
-      drawRoundedBox(ctx, -9, by, 18, 15, 2.8, fel ? "#090d16" : "#4c1d95", fel ? "#4ade80" : "#facc15", 1.1);
+      if (!fel) {
+        // High-Collared Velvet Vampire Noble Mantle!
+        drawFlowingCape(-4.5, by - 2, 16, 22, "#4c0519", "#facc15", "#881337");
+      }
+
+      // Sculpted V-Taper Gothic Cuirass (or Cracking Fel-Fire Demon Chest!)
+      ctx.fillStyle = fel ? "#090d16" : "#3b0764";
+      ctx.strokeStyle = fel ? "#4ade80" : "#facc15";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-8.5, by);
+      ctx.lineTo(8.5, by);
+      ctx.lineTo(6.2, by + 14.8);
+      ctx.lineTo(-6.2, by + 14.8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
       if (fel) {
-        // Glowing Green Chaos Fissures Across Obsidian Demon Chest!
         ctx.strokeStyle = "#4ade80";
         ctx.lineWidth = 1.8;
         ctx.beginPath();
@@ -1262,44 +1454,58 @@
         ctx.lineTo(0, by + 13);
         ctx.stroke();
       } else {
-        // Aristocratic Crimson Gothic Plastron & Tassets
-        drawRoundedBox(ctx, -5.5, by + 2, 11, 10, 2, "#9f1239", "#facc15", 0.85);
-        drawRoundedBox(ctx, -3, by + 12, 6, 5.5, 1.2, "#881337", "#fde047", 0.8);
+        drawRoundedBox(ctx, -4.8, by + 2, 9.6, 10, 2, "#9f1239", "#facc15", 0.85);
+        drawRoundedBox(ctx, -2.5, by + 12, 5, 5.5, 1.2, "#881337", "#fde047", 0.8);
       }
-      // Oversized Spiked Bat-Pauldrons & Upturned Vampire Collar
-      drawRoundedBox(ctx, -12, by - 2, 6.5, 7, 2, fel ? "#1e1b4b" : "#881337", fel ? "#4ade80" : "#facc15", 0.95);
-      drawRoundedBox(ctx, 5.5, by - 2, 6.5, 7, 2, fel ? "#1e1b4b" : "#881337", fel ? "#4ade80" : "#facc15", 0.95);
+      drawRoundedBox(ctx, -11.5, by - 2.2, 6.2, 6.5, 2, fel ? "#1e1b4b" : "#881337", fel ? "#4ade80" : "#facc15", 0.95);
+      drawRoundedBox(ctx, 5.3, by - 2.2, 6.2, 6.5, 2, fel ? "#1e1b4b" : "#881337", fel ? "#4ade80" : "#facc15", 0.95);
 
-      // Pale Vampiric Nathrezim Visage + Swept Ridged Ram-Horns + Bat Ears + Fangs!
-      const hy = by - 13.5;
-      drawRoundedBox(ctx, -6.5, hy, 13.5, 12.5, 2.5, fel ? "#18181b" : "#a5b4fc", "#090d16", 1);
-      drawRoundedBox(ctx, -11.5, hy + 2.5, 5.5, 2.6, 1, fel ? "#18181b" : "#a5b4fc", "#090d16", 0.75); // Pointed bat ear
-      // Heavy Sweeping Ridged Demon Horns
+      const hy = by - 12.5;
+      if (!fel) {
+        drawFlowingHairTail(-3.5, hy, 11.5, 11.5, "#090d16", "#6366f1");
+      }
+      drawSculptedFace(0.6, hy, fel ? "#18181b" : "#e2e8f0", fel ? "#090d16" : "#cbd5e1", fel ? "#4ade80" : "#f43f5e", {
+        browCol: fel ? "#22c55e" : "#1e1b4b",
+        glowEyes: true,
+        elvenEar: !fel,
+        smirk: true,
+        fangs: true
+      });
+      if (!fel) {
+        // Swept Midnight Aristocratic Hair
+        ctx.fillStyle = "#090d16";
+        ctx.strokeStyle = "#4c1d95";
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(-5.4, hy + 2.5);
+        ctx.quadraticCurveTo(-4, hy - 4, 1.5, hy - 3.5);
+        ctx.quadraticCurveTo(6.5, hy - 2.8, 6.5, hy + 2.2);
+        ctx.lineTo(3.5, hy + 0.8);
+        ctx.lineTo(0.8, hy + 2.6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      // Sleek Sweeping Demon / Vampire-Lord Horns
       ctx.fillStyle = "#1e1b4b";
-      ctx.strokeStyle = fel ? "#4ade80" : "#94a3b8";
-      ctx.lineWidth = 0.9;
+      ctx.strokeStyle = fel ? "#4ade80" : "#cbd5e1";
+      ctx.lineWidth = 0.85;
       ctx.beginPath();
-      ctx.moveTo(-3.5, hy + 1);
-      ctx.quadraticCurveTo(-13, hy - 3, -14.5, hy - 12);
-      ctx.quadraticCurveTo(-8, hy - 6, -0.5, hy - 1);
+      ctx.moveTo(-3.2, hy - 0.5);
+      ctx.quadraticCurveTo(-12.5, hy - 3.5, -13.5, hy - 12);
+      ctx.quadraticCurveTo(-7.5, hy - 6, -0.8, hy - 1.8);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(4, hy + 1);
-      ctx.quadraticCurveTo(13, hy - 3, 14.5, hy - 12);
-      ctx.quadraticCurveTo(9, hy - 6, 7.5, hy - 1);
+      ctx.moveTo(4, hy - 0.5);
+      ctx.quadraticCurveTo(12.5, hy - 3.5, 13.5, hy - 12);
+      ctx.quadraticCurveTo(8.5, hy - 6, 6.5, hy - 1.8);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      drawRect(ctx, 0.5, hy + 4.2, 3, 2.5, "#4ade80"); // Blazing Nathrezim/Demon Eyes
-      drawRect(ctx, 4.8, hy + 4.2, 2.8, 2.5, "#4ade80");
-      drawRect(ctx, 2.2, hy + 9.5, 1.8, 3.2, "#ffffff"); // Gleaming Vampire Fangs!
-      drawRect(ctx, 6.2, hy + 9.5, 1.8, 3.2, "#ffffff");
-
-      // Elongated Razor-Taloned Gauntlets (or Chaos Fireball in Metamorphosis!)
-      drawRoundedBox(ctx, 4 + swing * 0.8, by + 3, 10.5, 5, 1.8, fel ? "#090d16" : "#881337", "#090d16", 0.95);
+      drawRoundedBox(ctx, 4 + swing * 0.8, by + 3, 10, 4.6, 1.8, fel ? "#090d16" : "#881337", "#090d16", 0.9);
       if (fel) {
         ctx.fillStyle = "rgba(74, 222, 128, 0.55)";
         ctx.beginPath();
@@ -1307,28 +1513,28 @@
         ctx.fill();
         drawRoundedBox(ctx, 13 + swing * 0.8, by + 1.5, 6, 6, 3, "#fde047", "#22c55e", 1);
       } else {
-        for (const cyOff of [1.5, 4.2, 6.8]) {
-          drawRect(ctx, 14 + swing * 0.8, by + cyOff, 6, 1.5, "#f43f5e");
+        for (const cyOff of [1.6, 4.1, 6.5]) {
+          drawRect(ctx, 13.5 + swing * 0.8, by + cyOff, 5.8, 1.4, "#f43f5e");
         }
       }
       return;
     }
 
     // =========================================================================
-    // 8. DEMON HUNTER — Blindfolded Fel-Tattooed Night Elf & Twin Warglaives!
+    // 8. DEMON HUNTER — Lean, Handsome Blindfolded Fel-Blade Antihero!
     // =========================================================================
     if (hs === "demonhunter") {
-      // Baggy Dark-Violet Hakama Pants + Gold Ankle-Wraps & Agile Sandals
-      for (const [lx, ph] of [[-6.5, -legA * 0.72], [1, legA * 0.72]]) {
-        drawRoundedBox(ctx, lx, -12, 6.2, 9.5, 2, "#2e1065", "#090d16", 0.95);
-        drawRect(ctx, lx + 0.5, -4.5, 5.2, 1.8, "#facc15"); // Gold cuff
-        drawRoundedBox(ctx, lx, -2.8, 6.2, 2.8, 1, "#1e1b4b", "#090d16", 0.8);
+      // Sleek Dark-Violet Hakama + Gold Ankle-Wraps & Agile Boots (Tall heroic legs!)
+      for (const [lx, ph] of [[-6.2, -legA * 0.72], [1, legA * 0.72]]) {
+        drawRoundedBox(ctx, lx, -13.5, 5.6, 11.2, 2, "#2e1065", "#090d16", 0.95);
+        drawRect(ctx, lx + 0.5, -4.5, 4.6, 1.7, "#facc15");
+        drawRoundedBox(ctx, lx, -2.6, 5.6, 2.6, 1, "#1e1b4b", "#090d16", 0.8);
       }
 
-      const by = -25.5 - bob;
+      const by = -27.5 - bob;
       // OFF-HAND TWIN CRESCENT WARGLAIVE (Swept Back Behind Body!)
       ctx.save();
-      ctx.translate(-7 - swing * 0.35, by + 5);
+      ctx.translate(-7.5 - swing * 0.35, by + 5);
       ctx.strokeStyle = "#090d16";
       ctx.lineWidth = 4.2;
       ctx.beginPath();
@@ -1337,53 +1543,75 @@
       ctx.strokeStyle = "#22c55e";
       ctx.lineWidth = 2.6;
       ctx.stroke();
-      drawRoundedBox(ctx, -11, -2.5, 4.5, 5, 1.5, "#facc15", "#090d16", 0.75); // Gold glaive handguard
+      ctx.strokeStyle = "#dcfce7";
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+      drawRoundedBox(ctx, -11, -2.5, 4.5, 5, 1.5, "#facc15", "#090d16", 0.75);
       ctx.restore();
 
-      // Lean Ripped Bare Lavender-Violet Torso + Glowing Symmetrical Neon-Green Fel Tattoos!
-      drawRoundedBox(ctx, -7.8, by, 15.6, 13.8, 2.8, "#c4b5fd", "#090d16", 1);
-      ctx.strokeStyle = "#22c55e";
-      ctx.lineWidth = 2.0;
+      // Athletic Sculpted V-Taper Bare Lavender Torso + Glowing Symmetrical Emerald Tattoos!
+      ctx.fillStyle = "#ddd6fe";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 0.95;
       ctx.beginPath();
-      ctx.moveTo(-6, by + 2.5);
-      ctx.quadraticCurveTo(-1, by + 5, -2, by + 10);
-      ctx.moveTo(6, by + 2.5);
-      ctx.quadraticCurveTo(2, by + 5, 3, by + 10);
+      ctx.moveTo(-7.8, by);
+      ctx.lineTo(7.8, by);
+      ctx.lineTo(5.6, by + 14);
+      ctx.lineTo(-5.6, by + 14);
+      ctx.closePath();
+      ctx.fill();
       ctx.stroke();
-      // Crimson-and-Gold Waist Sash
-      drawRoundedBox(ctx, -8, by + 10.5, 16, 3.8, 1.2, "#4c1d95", "#facc15", 0.9);
-      drawRoundedBox(ctx, -2, by + 13.5, 4.5, 5, 1, "#dc2626", "#090d16", 0.75);
+      ctx.strokeStyle = "#22c55e";
+      ctx.lineWidth = 1.85;
+      ctx.beginPath();
+      ctx.moveTo(-5.6, by + 2.2);
+      ctx.quadraticCurveTo(-1.2, by + 5, -2.0, by + 10.2);
+      ctx.moveTo(5.6, by + 2.2);
+      ctx.quadraticCurveTo(1.6, by + 5, 2.4, by + 10.2);
+      ctx.stroke();
+      // Royal-Violet & Gold Waist Sash + Flowing Crimson Belt Cloth
+      drawRoundedBox(ctx, -7, by + 11.2, 14, 3.6, 1.2, "#4c1d95", "#facc15", 0.9);
+      drawRoundedBox(ctx, -2, by + 14.2, 4.2, 5.5, 1, "#dc2626", "#fde047", 0.75);
 
-      // Swept Jet-Black Mane + Ultra-Long Night-Elf Ears + Streaming Blindfold + Fel Eye-Flames!
-      const hy = by - 13.5;
-      // Wild Flowing Midnight Hair Topknot & Mane
+      // Handsome Chiseled Blindfolded Visage + Windswept Jet-Black Hair + Streaming Silk Ribbons!
+      const hy = by - 12.2;
+      drawFlowingHairTail(-3.5, hy - 1, 14, 13.5, "#090d16", "#4f46e5");
+      // Trailing Black Silk Blindfold Ribbons
       ctx.fillStyle = "#090d16";
       ctx.beginPath();
-      ctx.moveTo(-6, hy + 2);
-      ctx.lineTo(-14, hy - 6 + capeWave * 0.4);
-      ctx.lineTo(-5, hy - 8);
-      ctx.lineTo(2, hy - 11);
-      ctx.lineTo(8, hy - 4);
+      ctx.moveTo(-5, hy + 4.4);
+      ctx.lineTo(-18.5, hy + 6.5 + capeWave);
+      ctx.lineTo(-16.5, hy + 9.2 + capeWave);
+      ctx.lineTo(-4.5, hy + 6.8);
       ctx.closePath();
       ctx.fill();
 
-      drawRoundedBox(ctx, -6, hy, 13, 12.2, 2.8, "#c4b5fd", "#090d16", 1);
-      drawRoundedBox(ctx, -14.5, hy + 3, 9, 2.6, 1, "#c4b5fd", "#090d16", 0.75); // Ultra-long Night-Elf Ear!
-      // Streaming Black Silk Blindfold + Trailing Ribbons + Blazing Emerald Eye-Glow!
+      drawSculptedFace(0.8, hy, "#ddd6fe", "#c4b5fd", "#4ade80", {
+        blindfold: true,
+        elvenEar: true,
+        smirk: true
+      });
+      // Sleek Windswept Anime Jet-Black Spiked Fringe
       ctx.fillStyle = "#090d16";
+      ctx.strokeStyle = "#312e81";
+      ctx.lineWidth = 0.7;
       ctx.beginPath();
-      ctx.moveTo(-6, hy + 4.5);
-      ctx.lineTo(-18, hy + 7 + capeWave);
-      ctx.lineTo(-16, hy + 10 + capeWave);
-      ctx.lineTo(-5, hy + 7.5);
+      ctx.moveTo(-5.5, hy + 3.2);
+      ctx.lineTo(-7.5, hy - 3.5);
+      ctx.lineTo(-2.5, hy - 5.2);
+      ctx.lineTo(1.5, hy - 7.0);
+      ctx.lineTo(4.2, hy - 3.5);
+      ctx.lineTo(7.4, hy + 0.5);
+      ctx.lineTo(5.8, hy + 3.2);
+      ctx.lineTo(2.4, hy + 1.2);
+      ctx.lineTo(-1.2, hy + 3.0);
       ctx.closePath();
       ctx.fill();
-      drawRect(ctx, -6.2, hy + 3.8, 13.5, 4, "#090d16");
-      drawRect(ctx, 0.8, hy + 4.5, 6.2, 2.4, "#4ade80"); // Blazing Fel-Fire Through Blindfold!
+      ctx.stroke();
 
       // MAIN-HAND MASSIVE TWIN-CRESCENT EMERALD WARGLAIVE!
-      drawRoundedBox(ctx, 3.5 + swing * 0.75, by + 2.8, 8.5, 4.5, 1.5, "#c4b5fd", "#090d16", 0.85);
-      drawRect(ctx, 8 + swing * 0.75, by + 2.8, 3.2, 4.5, "#1e1b4b"); // Bracer
+      drawRoundedBox(ctx, 3.5 + swing * 0.75, by + 2.8, 8.2, 4.2, 1.5, "#ddd6fe", "#090d16", 0.85);
+      drawRect(ctx, 7.8 + swing * 0.75, by + 2.8, 3.2, 4.2, "#1e1b4b");
       if (!drawHeldItemIfAny(16 + swing, by + 3)) {
         const gx = 13.5 + swing * 0.85;
         const gy = by + 4;
@@ -1398,25 +1626,23 @@
         ctx.strokeStyle = "#dcfce7";
         ctx.lineWidth = 1.1;
         ctx.stroke();
-        drawRoundedBox(ctx, gx + 8.5, gy - 3, 5, 6, 1.5, "#facc15", "#090d16", 0.85); // Golden shield-grip!
+        drawRoundedBox(ctx, gx + 8.5, gy - 3, 5, 6, 1.5, "#facc15", "#090d16", 0.85);
       }
       return;
     }
 
     // =========================================================================
-    // 9. WARDEN — Emerald-Obsidian Shadow Enforcer with Bladed Umbra-Cape & Chakram!
+    // 9. WARDEN — Sleek Emerald-Gold Shadow Huntress with Bladed Umbra-Cape!
     // =========================================================================
     if (hs === "warden" || isVengeance) {
       const veng = Boolean(isVengeance);
-      for (const [lx, ph] of [[-6, -legA * 0.65], [1, legA * 0.65]]) {
-        drawRoundedBox(ctx, lx, -12, 5.5, 10.5, 1.5, veng ? "#090d16" : "#064e3b", veng ? "#a855f7" : "#facc15", 0.95);
+      for (const [lx, ph] of [[-5.6, -legA * 0.65], [1, legA * 0.65]]) {
+        drawRoundedBox(ctx, lx, -13.5, 4.8, 12, 1.5, veng ? "#090d16" : "#064e3b", veng ? "#a855f7" : "#facc15", 0.95);
       }
 
-      const by = -25.5 - bob;
-      // ICONIC SEMICIRCULAR FAN-OF-KNIVES BLADED UMBRA-CLOAK!
+      const by = -27 - bob;
       ctx.save();
       ctx.translate(-1.5, by + 5);
-      // Sweeping Dark-Emerald / Void-Violet Mantle Drape
       ctx.fillStyle = veng ? "rgba(59, 7, 100, 0.9)" : "#022c22";
       ctx.strokeStyle = veng ? "#c084fc" : "#facc15";
       ctx.lineWidth = 1.3;
@@ -1425,7 +1651,6 @@
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // 7 Radiating Silver Crescent Fan-Daggers Around Cloak Rim!
       for (let k = 0; k < 7; k++) {
         const a = Math.PI * 0.72 + k * 0.26 + (atk ? Math.sin(time * 0.03) * 0.1 : 0);
         ctx.fillStyle = veng ? "#e9d5ff" : "#e2e8f0";
@@ -1433,7 +1658,7 @@
         ctx.lineWidth = 0.75;
         ctx.beginPath();
         ctx.moveTo(Math.cos(a - 0.08) * 14.5, Math.sin(a - 0.08) * 14.5);
-        ctx.lineTo(Math.cos(a) * 21.5, Math.sin(a) * 21.5);
+        ctx.lineTo(Math.cos(a) * 21.8, Math.sin(a) * 21.8);
         ctx.lineTo(Math.cos(a + 0.08) * 14.5, Math.sin(a + 0.08) * 14.5);
         ctx.closePath();
         ctx.fill();
@@ -1441,40 +1666,60 @@
       }
       ctx.restore();
 
-      // Segmented Emerald-and-Gold Sentinel Shadow Plate & Crescent Pauldrons!
-      drawRoundedBox(ctx, -7.5, by, 15, 14, 2.5, veng ? "#090d16" : "#065f46", veng ? "#a855f7" : "#facc15", 1.05);
-      drawRoundedBox(ctx, -3, by + 11, 6, 6, 1.5, veng ? "#581c87" : "#4c1d95", "#fde047", 0.85);
-      drawRoundedBox(ctx, -10, by - 1.5, 5.5, 5.5, 2, veng ? "#3b0764" : "#047857", "#facc15", 0.9);
-      drawRoundedBox(ctx, 4.5, by - 1.5, 5.5, 5.5, 2, veng ? "#3b0764" : "#047857", "#facc15", 0.9);
+      // Graceful Armored Hourglass Torso & Gold-Edged Sentinel Pauldrons
+      ctx.fillStyle = veng ? "#090d16" : "#065f46";
+      ctx.strokeStyle = veng ? "#a855f7" : "#facc15";
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.moveTo(-6.8, by);
+      ctx.lineTo(6.8, by);
+      ctx.lineTo(4.8, by + 13.8);
+      ctx.lineTo(-4.8, by + 13.8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      drawRoundedBox(ctx, -2.8, by + 11.2, 5.6, 6.2, 1.5, veng ? "#581c87" : "#4c1d95", "#fde047", 0.85);
+      drawRoundedBox(ctx, -9.5, by - 1.5, 5.2, 5.2, 2, veng ? "#3b0764" : "#047857", "#facc15", 0.9);
+      drawRoundedBox(ctx, 4.3, by - 1.5, 5.2, 5.2, 2, veng ? "#3b0764" : "#047857", "#facc15", 0.9);
 
-      // Iconic Angular Owl-Visage Greathelm + Tall Flowing Violet Plume + Glowing Eyes!
-      const hy = by - 13.5;
-      // Sweeping Royal-Purple Helmet Plume
+      // Sculpted Owl-Visage Sentinel Helm + Dramatic Flowing Violet Silk Crest!
+      const hy = by - 12.2;
       ctx.fillStyle = veng ? "#c084fc" : "#9333ea";
       ctx.strokeStyle = "#090d16";
       ctx.lineWidth = 0.85;
       ctx.beginPath();
       ctx.moveTo(0, hy - 3);
-      ctx.quadraticCurveTo(-10, hy - 14, -16, hy - 5 + capeWave * 0.5);
-      ctx.quadraticCurveTo(-8, hy - 5, -2, hy);
+      ctx.quadraticCurveTo(-10, hy - 14.5, -17, hy - 4 + capeWave * 0.6);
+      ctx.quadraticCurveTo(-8.5, hy - 5, -2, hy);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      drawRoundedBox(ctx, -6.5, hy, 13.5, 12.8, 2.5, veng ? "#1e1b4b" : "#065f46", "#facc15", 1.05);
-      drawRect(ctx, 0, hy + 4.5, 7, 2.4, veng ? "#c084fc" : "#bef264"); // Piercing Glowing Visor Eyes!
-      // Sweeping Gold Ear-Blades on Warden Helm
+      ctx.fillStyle = veng ? "#1e1b4b" : "#065f46";
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.moveTo(-5.8, hy + 2);
+      ctx.quadraticCurveTo(-5.8, hy - 2.2, 0.5, hy - 2.2);
+      ctx.quadraticCurveTo(6.8, hy - 2.2, 6.6, hy + 2.5);
+      ctx.quadraticCurveTo(6.2, hy + 8.8, 0.8, hy + 11.5);
+      ctx.quadraticCurveTo(-4.8, hy + 8.8, -5.8, hy + 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Piercing Slanted Visor Eyes + Gold Owl-Wings
+      drawRect(ctx, 0, hy + 4.2, 2.5, 1.8, veng ? "#e9d5ff" : "#bef264");
+      drawRect(ctx, 3.6, hy + 4.2, 2.3, 1.8, veng ? "#e9d5ff" : "#bef264");
       ctx.fillStyle = "#facc15";
       ctx.beginPath();
-      ctx.moveTo(-6, hy + 2);
-      ctx.lineTo(-14, hy - 5);
-      ctx.lineTo(-2, hy);
-      ctx.moveTo(6, hy + 2);
-      ctx.lineTo(13, hy - 5);
-      ctx.lineTo(3, hy);
+      ctx.moveTo(-5.5, hy + 2);
+      ctx.lineTo(-14, hy - 5.5);
+      ctx.lineTo(-1.8, hy);
+      ctx.moveTo(5.8, hy + 2);
+      ctx.lineTo(13, hy - 5.5);
+      ctx.lineTo(2.8, hy);
       ctx.fill();
 
-      // Signature Circular Razor-Edged Moon-Chakram (Umbraglaive)!
       if (!drawHeldItemIfAny(16 + swing, by + 3)) {
         const cxk = 13.5 + swing * 0.8;
         const cyk = by + 5;
@@ -1492,99 +1737,247 @@
     }
 
     // =========================================================================
-    // 10. BLADEMASTER — Bare-Chested Orc Samurai Master with Clan Banner & Katana!
+    // 10. BLADEMASTER — 剑神西门吹雪 (Snow-Robed Young Wuxia Sword-God!)
+    //     Spotless Snow-White Flowing Robes, Raven-Black Flowing Hair + Silver-Jade
+    //     Hair Crown, Chiseled Handsome Jade Visage (剑眉星目), Crimson Silk Sash,
+    //     Snow-Forged Straight Jian (吹雪神剑) & Drifting Snow / Plum Blossoms!
     // =========================================================================
     if (hs === "blademaster") {
-      // Baggy Samurai Hakama Trousers + Crimson-and-Gold Kusazuri Hip-Plates!
-      for (const [lx, ph] of [[-7, -legA * 0.72], [1, legA * 0.72]]) {
-        drawRoundedBox(ctx, lx, -12, 6.5, 9.5, 2, "#1e293b", "#090d16", 1);
-        drawRect(ctx, lx + 1, -4.5, 4.5, 2, "#cbd5e1"); // White shin-wraps
-        drawRoundedBox(ctx, lx, -2.5, 6.5, 2.5, 0.8, "#78350f", "#090d16", 0.8);
+      // 1. Tall Agile Stride + Sleek Obsidian-and-Silver Cloud-Stitched Wuxia Boots (云履长靴)
+      for (const [lx, ph] of [[-5.6, -legA * 0.72], [1.2, legA * 0.72]]) {
+        drawRoundedBox(ctx, lx, -13.5, 4.6, 11, 1.6, "#e2e8f0", "#475569", 0.75); // Flowing white robe trousers
+        drawRoundedBox(ctx, lx - 0.3, -6.5, 5.2, 6.5, 1.4, "#0f172a", "#090d16", 0.85); // Tall dark wuxia boot
+        drawRect(ctx, lx + 0.3, -5.8, 4, 1.2, "#cbd5e1"); // Silver cloud boot trim
       }
 
-      const by = -25.5 - bob;
-      // Tall Bamboo Sashimono Clan War-Banner Fluttering Behind Back!
-      drawRect(ctx, -9.5, by - 25, 2.2, 33, "#78350f");
-      drawRect(ctx, -19.5, by - 25, 11, 2, "#78350f"); // Top crossbar
-      ctx.fillStyle = "#dc2626";
-      ctx.strokeStyle = "#facc15";
-      ctx.lineWidth = 1.1;
+      const by = -28.5 - bob;
+      // 2. Billowing Snow-White Outer Wuxia Coat / Flowing Split Robe Tails (白衣胜雪!)
+      ctx.fillStyle = "#f8fafc";
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 0.95;
       ctx.beginPath();
-      ctx.moveTo(-19, by - 23.5);
-      ctx.lineTo(-9.5, by - 23.5);
-      ctx.lineTo(-9.5, by - 5);
-      ctx.lineTo(-14, by - 8);
-      ctx.lineTo(-19 + capeWave * 0.4, by - 4.5);
+      ctx.moveTo(-5.2, by + 1);
+      ctx.quadraticCurveTo(-15.5, by + 11 + capeWave, -18.5, by + 26.5);
+      ctx.quadraticCurveTo(-11, by + 27.5 - capeWave * 0.4, -3.5, by + 23.5);
+      ctx.lineTo(-2, by + 12);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      drawRoundedBox(ctx, -16.5, by - 19, 5, 5, 2.5, "#fde047"); // Golden Clan Flame Crest!
+      // Ice-Silver Inner Silk Shadow Fold on Back Robe
+      ctx.fillStyle = "#e0f2fe";
+      ctx.beginPath();
+      ctx.moveTo(-5.5, by + 6);
+      ctx.quadraticCurveTo(-12.5, by + 15 + capeWave * 0.7, -14, by + 24.5);
+      ctx.lineTo(-6.5, by + 22);
+      ctx.closePath();
+      ctx.fill();
 
-      // Sculpted Muscular Bare Emerald-Orc Torso + Giant Red Ojuzu Prayer Beads + Single Spiked Pauldron!
-      drawRoundedBox(ctx, -8.5, by, 17, 14, 3, "#22c55e", "#090d16", 1.05);
-      drawRect(ctx, -1, by + 2, 1.5, 8, "#15803d"); // Chest muscle definition
-      // Laced Crimson Samurai Kusazuri Waist-Tassets & Knotted Rope Belt
-      drawRoundedBox(ctx, -9, by + 10.5, 18, 4.2, 1.2, "#991b1b", "#facc15", 0.95);
-      drawRoundedBox(ctx, -8.5, by + 14, 6, 4.5, 1, "#7f1d1d", "#fde047", 0.8);
-      drawRoundedBox(ctx, 2.5, by + 14, 6, 4.5, 1, "#7f1d1d", "#fde047", 0.8);
-      // Asymmetric Spiked Steel Shoulder Guard (Left Shoulder)
-      drawRoundedBox(ctx, -10.5, by - 1.5, 6.5, 6, 2, "#475569", "#090d16", 0.95);
-      drawRect(ctx, -12, by - 4, 2.5, 3, "#e2e8f0");
-      // Giant Crimson Prayer-Bead Necklace (Ojuzu)
-      for (const [bxp, byp] of [[-5.5, 1.2], [-2.5, 2.8], [1, 3.2], [4.2, 2.2], [6.2, 0.8]]) {
-        drawRoundedBox(ctx, bxp, by + byp, 3.2, 3.2, 1.6, "#dc2626", "#090d16", 0.75);
-      }
+      // Long Flowing White Silk Ribbons Fluttering from Hair Crown Behind!
+      ctx.strokeStyle = "#e0f2fe";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-3.5, by - 14.5);
+      ctx.quadraticCurveTo(-14, by - 12 + capeWave * 1.1, -21, by - 4 + capeWave * 1.3);
+      ctx.moveTo(-3.5, by - 13.5);
+      ctx.quadraticCurveTo(-12, by - 8 + capeWave * 0.8, -18, by + 2 + capeWave);
+      ctx.stroke();
 
-      // Veteran Orc Swordmaster Head + White Samurai Topknot + Braided Mustache + Ivory Tusks!
-      const hy = by - 13.5;
-      // High Tied Snow-White Samurai Chonmage Topknot & Flowing Back-Hair
-      drawRoundedBox(ctx, -9, hy - 2, 7, 11, 2.5, "#f8fafc", "#090d16", 0.85);
-      drawRoundedBox(ctx, -5.5, hy - 8.5, 7, 7, 2.2, "#f8fafc", "#090d16", 0.9);
-      drawRect(ctx, -4, hy - 3.2, 4.5, 1.8, "#dc2626"); // Red topknot tie
+      // 3. Slender Poised Wuxia Cross-Collar White Martial Tunic (交领雪衣) + Wide Flowing Sleeves!
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 0.95;
+      ctx.beginPath();
+      ctx.moveTo(-7.2, by);
+      ctx.lineTo(7.4, by);
+      ctx.lineTo(5.6, by + 14.5);
+      ctx.lineTo(-5.6, by + 14.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
 
-      drawRoundedBox(ctx, -6, hy, 14, 12.5, 2.5, "#22c55e", "#090d16", 1);
-      drawRoundedBox(ctx, -10.5, hy + 3, 5, 2.5, 1, "#22c55e", "#090d16", 0.75); // Pointed Orc Ear
-      drawRect(ctx, 0, hy + 2, 7.5, 1.8, "#dc2626"); // Crimson Kabuki War-Paint Stripe!
-      drawRect(ctx, 1.5, hy + 4.5, 6, 2.2, "#ef4444"); // Fierce Blazing Red Eyes
-      // Flowing White Master Mustache/Goatee & Curved Ivory Orc Tusks!
-      drawRoundedBox(ctx, 2, hy + 9.5, 7.5, 5.5, 2, "#f8fafc", "#090d16", 0.75);
-      drawRect(ctx, 1.8, hy + 8, 2.2, 4.2, "#ffffff");
-      drawRect(ctx, 6.8, hy + 8, 2.2, 4.2, "#ffffff");
+      // Elegant Traditional Crossed Y-Collar Lapel with Silver-Slate Piping & Ice-Blue Inner Robe!
+      ctx.fillStyle = "#e0f2fe";
+      ctx.beginPath();
+      ctx.moveTo(-2.2, by);
+      ctx.lineTo(2.8, by);
+      ctx.lineTo(0.8, by + 5.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1.35;
+      ctx.beginPath();
+      ctx.moveTo(-3.2, by + 0.3);
+      ctx.lineTo(3.2, by + 10.8);
+      ctx.moveTo(3.6, by + 0.3);
+      ctx.lineTo(-0.5, by + 6.2);
+      ctx.stroke();
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(-2.5, by + 0.5);
+      ctx.lineTo(3.5, by + 10.2);
+      ctx.stroke();
 
-      // Long Curved Two-Handed Gleaming Katana / Nodachi!
-      drawRoundedBox(ctx, 3.5 + swing * 0.75, by + 3, 9.5, 5, 1.8, "#22c55e", "#090d16", 0.9);
-      drawRect(ctx, 8.5 + swing * 0.75, by + 3, 3.5, 5, "#991b1b"); // Armored kote bracer
+      // Flowing Snow-White Front Robe Skirt Panels (Split for Martial Arts Mobility!)
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(-5.6, by + 13.5);
+      ctx.lineTo(-7.6, by + 24.5);
+      ctx.lineTo(-1.2, by + 23);
+      ctx.lineTo(-0.4, by + 13.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0.8, by + 13.5);
+      ctx.lineTo(1.8, by + 23.2);
+      ctx.lineTo(7.6, by + 24.5);
+      ctx.lineTo(5.6, by + 13.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 4. Crimson-Scarlet Silk Waist Sash (红绸束腰), Silver Clasp & White-Jade Pendant (白玉佩)!
+      drawRoundedBox(ctx, -6.2, by + 11.2, 12.6, 3.3, 1.1, "#b91c1c", "#7f1d1d", 0.8);
+      drawRoundedBox(ctx, -1.6, by + 11.1, 3.6, 3.4, 1, "#f1f5f9", "#475569", 0.75); // Silver jade belt clasp
+      // Fluttering Crimson Sash Ribbon & White-Jade Waist Pendant
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-2.5, by + 14.5);
+      ctx.quadraticCurveTo(-4.8, by + 19 + capeWave * 0.5, -6.5, by + 23.5 + capeWave * 0.4);
+      ctx.stroke();
+      drawRoundedBox(ctx, 2.2, by + 14.8, 2.8, 3.4, 1.2, "#e0f2fe", "#38bdf8", 0.75); // Glowing white jade pendant!
+
+      // 5. Sleek Sculpted Snow-White Shoulder Mantle & Back Wide Sleeve
+      drawRoundedBox(ctx, -8.5, by - 0.5, 5.2, 4.8, 2, "#f8fafc", "#94a3b8", 0.8);
+
+      // 6. BREATHTAKINGLY HANDSOME YOUNG SWORD-GOD HEAD (剑眉星目 + 墨发长飘 + 白玉银冠!)
+      const hy = by - 12.4;
+      // Long Silky Raven-Black High Ponytail Streaming Dramatically Behind!
+      drawFlowingHairTail(-3.6, hy - 1.5, 16.5, 16.5, "#090d16", "#334155");
+
+      // Fair Porcelain-Jade Chiseled Visage with Sharp Sword-Brows & Piercing Silver-Ice Starlight Eyes!
+      drawSculptedFace(0.8, hy, "#fde8d7", "#f5cbb0", "#38bdf8", {
+        browCol: "#090d16",
+        lipCol: "#d98a7c",
+        glowEyes: false,
+        smirk: false
+      });
+
+      // Silky Raven-Black Hair Framing Forehead + Long Graceful Side-Locks Framing Cheekbones!
+      ctx.fillStyle = "#090d16";
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(-5.6, hy + 3.2);
+      ctx.quadraticCurveTo(-5.2, hy - 3.6, 1.0, hy - 3.6);
+      ctx.quadraticCurveTo(6.8, hy - 3.0, 6.8, hy + 2.5);
+      ctx.lineTo(4.8, hy + 1.0);
+      ctx.lineTo(2.4, hy + 3.2);
+      ctx.lineTo(0.2, hy + 1.4);
+      ctx.lineTo(-2.4, hy + 4.4);
+      ctx.lineTo(-4.8, hy + 10.5); // Long graceful front side-lock!
+      ctx.lineTo(-6.2, hy + 7.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Subtle Silky Hair Specular Gloss
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(-3.2, hy - 1.8);
+      ctx.quadraticCurveTo(0.5, hy - 2.6, 4.2, hy - 1.4);
+      ctx.stroke();
+
+      // Exquisite High Raven Hair-Bun Held by Gleaming Silver & White-Jade Hair Crown (白玉银冠)!
+      drawRoundedBox(ctx, -3.5, hy - 7.8, 6.2, 5.2, 2.2, "#090d16", "#1e293b", 0.75);
+      drawRoundedBox(ctx, -3.2, hy - 6.6, 5.8, 3.2, 1.1, "#e2e8f0", "#475569", 0.8); // Silver hair crown
+      drawRoundedBox(ctx, -1.2, hy - 6.2, 2.2, 2.4, 1, "#38bdf8", "#ffffff", 0.6); // Ice-jade jewel
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-5.5, hy - 5.2);
+      ctx.lineTo(4.2, hy - 5.2); // Silver hairpin (银簪)!
+      ctx.stroke();
+
+      // 7. Wide Flowing White Martial Sleeve + SNOW-FORGED STRAIGHT JIAN (吹雪神剑 + 红剑穗)!
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(3.2, by + 2.2);
+      ctx.lineTo(11.5 + swing * 0.72, by + 2.2);
+      ctx.lineTo(10.5 + swing * 0.72, by + 7.8);
+      ctx.lineTo(4.2, by + 6.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      drawRoundedBox(ctx, 10 + swing * 0.72, by + 2.8, 3.2, 3.2, 1.3, "#fde8d7", "#090d16", 0.7); // Fair sword hand
+
       if (!drawHeldItemIfAny(16 + swing, by + 2)) {
         ctx.save();
-        ctx.translate(11.5 + swing * 0.85, by + 4);
-        ctx.rotate(atk ? 0.35 : -0.58);
-        drawRect(ctx, -4, -1.4, 6, 2.8, "#1e293b"); // Tsuka wrapped hilt
-        drawRect(ctx, 1.5, -4, 2, 8, "#facc15"); // Gold Tsuba guard
-        // Long Sweeping Curved Silver Katana Blade + Bright Hamon Edge!
-        ctx.fillStyle = "#f8fafc";
-        ctx.strokeStyle = "#090d16";
-        ctx.lineWidth = 0.95;
+        ctx.translate(12.2 + swing * 0.85, by + 4.2);
+        ctx.rotate(atk ? 0.28 : -0.52);
+        // Dark-Silver Wrapped Jian Hilt + Fluttering Crimson Silk Sword-Tassel (红剑穗)!
+        drawRect(ctx, -5.2, -1.1, 6.2, 2.2, "#1e293b");
+        drawRoundedBox(ctx, -6.2, -1.6, 2.0, 3.2, 1, "#e2e8f0", "#334155", 0.65);
+        ctx.strokeStyle = "#dc2626";
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.moveTo(3.5, -1.8);
-        ctx.quadraticCurveTo(15, -2.5, 25, -4.5);
-        ctx.lineTo(26.5, -2);
-        ctx.quadraticCurveTo(15, 0.8, 3.5, 1.5);
+        ctx.moveTo(-5.8, 0);
+        ctx.quadraticCurveTo(-9.5, 3 + capeWave * 0.4, -12, 6.5 + capeWave * 0.5);
+        ctx.stroke();
+        // Ornate Silver Cloud-Scroll Crossguard (云纹剑格)
+        ctx.fillStyle = "#e2e8f0";
+        ctx.strokeStyle = "#090d16";
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(0.5, -4.4);
+        ctx.lineTo(3.2, -2.2);
+        ctx.lineTo(3.2, 2.2);
+        ctx.lineTo(0.5, 4.4);
+        ctx.lineTo(-0.4, 2.0);
+        ctx.lineTo(-0.4, -2.0);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+        // Gleaming Long Slender Straight Wuxia Sword Blade (吹雪长剑 + 寒光剑气!)
+        ctx.fillStyle = "#f8fafc";
+        ctx.strokeStyle = "#0284c7";
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(3.0, -1.55);
+        ctx.lineTo(24.5, -1.15);
+        ctx.lineTo(28.5, 0);
+        ctx.lineTo(24.5, 1.15);
+        ctx.lineTo(3.0, 1.55);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        drawRect(ctx, 4.2, -0.45, 19.5, 0.9, "#bae6fd"); // Luminous icy sword-qi fuller
         ctx.restore();
+      }
+
+      // 8. Poetic Drifting Snowflakes & Crimson Plum-Blossom Petals (雪落红梅!)
+      for (let sp = 0; sp < 3; sp++) {
+        const ang = time * 0.005 + sp * 2.1;
+        const px = Math.cos(ang) * 14;
+        const py = by + 4 + Math.sin(ang * 1.3) * 12;
+        drawRoundedBox(ctx, px - 1.1, py - 1.1, 2.2, 2.2, 1.1, sp === 1 ? "#fb7185" : "#ffffff");
       }
       return;
     }
 
     // =========================================================================
-    // 11. FAR SEER — Elder Orc Storm-Shaman Mounted on Massive Snarling Dire Wolf!
+    // 11. FAR SEER — Noble Young Storm-Wolf Seer on Snarling Silver Dire Wolf!
     // =========================================================================
     if (hs === "farseer") {
       if (!onMicro) {
         const my = -13.5 - bob * 0.6;
-        // Bushy Dire-Wolf Tail & 4 Powerful Clawed Timber-Wolf Legs!
-        drawRoundedBox(ctx, -23, my - 4.5, 8, 5, 2.5, "#475569", "#090d16", 0.85);
+        drawRoundedBox(ctx, -23, my - 4.5, 8, 4.8, 2.4, "#475569", "#090d16", 0.85);
         for (const [lx, ph, back] of [
           [-14, -legA, true],
           [3, -legA, true],
@@ -1592,279 +1985,304 @@
           [9.5, legA, false]
         ]) {
           const ox = lx + ph * 0.55;
-          drawRoundedBox(ctx, ox, -11.5, 4.8, 10.5, 1.8, back ? "#334155" : "#64748b", "#090d16", 0.9);
-          drawRoundedBox(ctx, ox - 0.4, -2.5, 5.6, 2.5, 1, "#94a3b8", "#090d16", 0.75);
+          drawRoundedBox(ctx, ox, -11.5, 4.5, 10.5, 1.8, back ? "#334155" : "#64748b", "#090d16", 0.85);
+          drawRoundedBox(ctx, ox - 0.3, -2.4, 5.2, 2.4, 1, "#94a3b8", "#090d16", 0.75);
         }
-        // Massive Shaggy Dire-Wolf Barrel Body, Spiked Saddle Harness & Snarling Fanged Wolf Head!
-        drawRoundedBox(ctx, -17, my - 5.5, 30, 12, 5, "#475569", "#090d16", 1.05);
-        drawRoundedBox(ctx, 2, my - 7.5, 11, 9, 4, "#334155", "#090d16", 0.9); // Thick wolf neck ruff
-        drawRoundedBox(ctx, -8, my - 6.5, 13, 5.5, 2, "#7c2d12", "#facc15", 0.95); // Shaman Saddle
-        // Snarling Dire-Wolf Head, Pointed Ears, Glowing Yellow Eye & White Fangs!
-        drawRoundedBox(ctx, 9.5, my - 12, 12.5, 10.5, 3, "#475569", "#090d16", 1);
-        drawRoundedBox(ctx, 10, my - 15.5, 4, 4.5, 1, "#334155", "#090d16", 0.85);
-        drawRect(ctx, 15.5, my - 9, 3, 2.2, "#facc15"); // Glowing Wolf Eye
-        drawRect(ctx, 20, my - 8, 2.2, 2.2, "#090d16"); // Black snout tip
-        drawRect(ctx, 16.5, my - 3, 2, 3, "#ffffff"); // Wolf Fangs!
-        drawRect(ctx, 19.5, my - 3, 1.8, 2.8, "#ffffff");
+        drawRoundedBox(ctx, -17, my - 5.5, 30, 11.6, 5, "#475569", "#090d16", 1);
+        drawRoundedBox(ctx, 2, my - 7.5, 11, 8.8, 4, "#334155", "#090d16", 0.9);
+        drawRoundedBox(ctx, -8, my - 6.5, 13, 5.2, 2, "#7c2d12", "#facc15", 0.95);
+        drawRoundedBox(ctx, 9.5, my - 12, 12.2, 10.2, 3.2, "#475569", "#090d16", 1);
+        drawRoundedBox(ctx, 10, my - 15.5, 3.8, 4.2, 1, "#334155", "#090d16", 0.85);
+        drawRect(ctx, 15.5, my - 9, 2.8, 2.1, "#38bdf8");
+        drawRect(ctx, 20, my - 8, 2.1, 2.1, "#090d16");
+        drawRect(ctx, 16.5, my - 3, 1.9, 2.8, "#ffffff");
+        drawRect(ctx, 19.5, my - 3, 1.7, 2.6, "#ffffff");
       } else {
-        drawRoundedBox(ctx, -6 - legA * 0.6, -11.5, 5.5, 10, 1.5, "#78350f", "#090d16", 0.95);
-        drawRoundedBox(ctx, 1 + legA * 0.6, -11.5, 5.5, 10, 1.5, "#78350f", "#090d16", 0.95);
+        drawRoundedBox(ctx, -5.5 - legA * 0.6, -13, 4.8, 12, 1.5, "#78350f", "#090d16", 0.9);
+        drawRoundedBox(ctx, 1 + legA * 0.6, -13, 4.8, 12, 1.5, "#78350f", "#090d16", 0.9);
       }
 
-      // Elder Orc Shaman Rider: Shaggy White Wolf-Pelt Cloak & Hood, Long Braided White Beard & Lightning Staff!
-      const ry = (onMicro ? -25.5 : -30) - bob * 0.6;
-      drawRoundedBox(ctx, -11.5, ry - 1, 9, 15, 3.5, "#e2e8f0", "#090d16", 0.9); // Flowing white wolf-fur mantle!
-      drawRoundedBox(ctx, -6.5, ry, 13.5, 12.5, 2.5, "#7c2d12", "#facc15", 1);
-      drawRect(ctx, -2, ry + 1.5, 4.5, 9.5, "#0284c7"); // Storm-rune tabard
+      // Proud Youthful Storm-Shaman Rider: Arctic Snow-Wolf Fur Cloak, Cobalt Rune Armor & Lightning Staff!
+      const ry = (onMicro ? -27 : -30.5) - bob * 0.6;
+      drawFlowingCape(-4, ry, 15, 17, "#f1f5f9", "#94a3b8", "#cbd5e1"); // Arctic snow-wolf fur mantle
+      ctx.fillStyle = "#1e3a8a";
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-6.8, ry);
+      ctx.lineTo(6.8, ry);
+      ctx.lineTo(5.2, ry + 13);
+      ctx.lineTo(-5.2, ry + 13);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      drawRect(ctx, -1.8, ry + 1.5, 3.8, 9.5, "#38bdf8");
+      drawRoundedBox(ctx, -8.5, ry - 1.5, 5.5, 5.2, 2, "#f8fafc", "#64748b", 0.85); // Fur shoulder trim
 
-      const hy = ry - 12.5;
-      drawRoundedBox(ctx, -5.5, hy, 13, 11.5, 2.5, "#22c55e", "#090d16", 1);
-      // Iconic White Frostwolf Head-Pelt Hood Atop Crown!
-      drawRoundedBox(ctx, -7.5, hy - 5.5, 16.5, 7.5, 3, "#f1f5f9", "#090d16", 0.95);
-      drawRect(ctx, -5.5, hy - 9.5, 3.8, 4.5, "#cbd5e1"); // Pelt wolf ears
-      drawRect(ctx, 3.5, hy - 9.5, 3.8, 4.5, "#cbd5e1");
-      drawRect(ctx, 5.5, hy - 0.5, 1.8, 2.6, "#ffffff"); // Pelt fangs over brow
-      drawRect(ctx, 1.5, hy + 4, 5.8, 2.2, "#e0f2fe"); // Glowing Storm-White Seer Eyes!
-      drawRect(ctx, 1.5, hy + 7.5, 2, 3.2, "#ffffff"); // Orc tusk
-      // Long Braided Elder White Shaman Beard with Gold Clasps!
-      drawRoundedBox(ctx, 1, hy + 8.8, 8.5, 9, 2.5, "#f8fafc", "#090d16", 0.85);
-      drawRect(ctx, 3.5, hy + 14, 4, 1.6, "#facc15");
+      const hy = ry - 12;
+      drawFlowingHairTail(-3.2, hy, 12.5, 13, "#1e293b", "#64748b");
+      drawSculptedFace(0.8, hy, "#86efac", "#4ade80", "#38bdf8", {
+        browCol: "#090d16",
+        glowEyes: true,
+        warPaint: "#0284c7",
+        smirk: true
+      });
+      // Dramatic Snow-Wolf Head-Pelt Hood Crowning His Forehead!
+      drawRoundedBox(ctx, -6.5, hy - 5.2, 14.5, 6.2, 2.8, "#f8fafc", "#334155", 0.9);
+      drawRoundedBox(ctx, -5, hy - 8.8, 3.4, 4.2, 1.2, "#cbd5e1", "#090d16", 0.75);
+      drawRoundedBox(ctx, 3.2, hy - 8.8, 3.4, 4.2, 1.2, "#cbd5e1", "#090d16", 0.75);
+      drawRect(ctx, 5.2, hy - 0.6, 1.6, 2.2, "#ffffff"); // Wolf pelt fangs
 
-      // Totemic Feather-Hung Storm Staff with Crackling Chain-Lightning Orb!
-      drawRoundedBox(ctx, 3.5 + swing * 0.65, ry + 2.5, 8.5, 4.5, 1.5, "#22c55e", "#090d16", 0.85);
+      drawRoundedBox(ctx, 3.5 + swing * 0.65, ry + 2.5, 8.2, 4.2, 1.5, "#86efac", "#090d16", 0.85);
       if (!drawHeldItemIfAny(16 + swing, ry + 2)) {
         const sxp = 11.5 + swing * 0.75;
-        drawRect(ctx, sxp, ry - 13, 2.6, 25, "#78350f");
-        drawRoundedBox(ctx, sxp - 3, ry - 8, 3, 5.5, 1, "#fde047"); // Hanging eagle feather
-        drawRoundedBox(ctx, sxp - 2.2, ry - 18.5, 7, 7, 3.5, "#38bdf8", "#ffffff", 1.05);
+        drawRect(ctx, sxp, ry - 13.5, 2.5, 25.5, "#78350f");
+        drawRoundedBox(ctx, sxp - 3, ry - 8, 3, 5.5, 1, "#fde047");
+        drawRoundedBox(ctx, sxp - 2.2, ry - 19, 7, 7, 3.5, "#38bdf8", "#ffffff", 1.05);
       }
       return;
     }
 
     // =========================================================================
-    // 12. SHADOW HUNTER — Lean Jungle Troll Witch-Doctor with Tusks, Crest & Glaive!
+    // 12. SHADOW HUNTER — Charismatic Agile Spirit Blade-Dancer!
     // =========================================================================
     if (hs === "shadowhunter") {
-      // Lean Three-Toed Jungle Troll Legs & Wooden Shin-Guards
-      for (const [lx, ph] of [[-6, -legA * 0.72], [1.5, legA * 0.72]]) {
-        drawRoundedBox(ctx, lx, -11.5, 5, 10, 1.5, "#0d9488", "#090d16", 0.95);
-        drawRoundedBox(ctx, lx - 0.3, -8, 5.4, 4.5, 1, "#78350f", "#facc15", 0.75);
+      for (const [lx, ph] of [[-5.6, -legA * 0.72], [1.2, legA * 0.72]]) {
+        drawRoundedBox(ctx, lx, -13, 4.6, 11.5, 1.5, "#0d9488", "#090d16", 0.9);
+        drawRoundedBox(ctx, lx - 0.2, -8, 5, 4.5, 1, "#78350f", "#facc15", 0.75);
       }
 
-      const by = -23.5 - bob; // Signature crouched lanky Darkspear posture!
-      // Back-Strapped Voodoo Fetish Totem Rack with Shrunken Skull & Feathers!
+      const by = -26 - bob;
       drawRect(ctx, -10.5, by - 14, 2.4, 24, "#92400e");
-      drawRoundedBox(ctx, -13.5, by - 18, 7, 6.5, 2.5, "#fef3c7", "#090d16", 0.85); // Voodoo skull
+      drawRoundedBox(ctx, -13.5, by - 18, 6.8, 6.2, 2.5, "#fef3c7", "#090d16", 0.85);
       drawRect(ctx, -11.5, by - 15.5, 1.8, 1.8, "#a855f7");
-      drawRoundedBox(ctx, -15, by - 12, 4, 6, 1.5, "#22c55e"); // Jungle plume
+      drawRoundedBox(ctx, -15, by - 12, 4, 6, 1.5, "#22c55e");
 
-      // Agile Indigo-Teal Troll Torso + Rattling Bone Necklace & Purple Loincloth!
-      drawRoundedBox(ctx, -7, by, 14.5, 13, 2.8, "#0d9488", "#090d16", 1);
-      drawRoundedBox(ctx, -7.5, by + 9.8, 15, 3.8, 1.2, "#7e22ce", "#facc15", 0.9);
-      for (const bx of [-4.2, -1, 2.2, 5.2]) {
-        drawRoundedBox(ctx, bx, by + 1.5, 2.4, 4.2, 1, "#fef3c7", "#090d16", 0.7); // Bone fetish necklace!
+      ctx.fillStyle = "#14b8a6";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 0.95;
+      ctx.beginPath();
+      ctx.moveTo(-7, by);
+      ctx.lineTo(7, by);
+      ctx.lineTo(5.2, by + 13.5);
+      ctx.lineTo(-5.2, by + 13.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      drawRoundedBox(ctx, -6.8, by + 10.2, 13.6, 3.8, 1.2, "#7e22ce", "#facc15", 0.9);
+      for (const bx of [-4.0, -1.0, 2.0, 4.8]) {
+        drawRoundedBox(ctx, bx, by + 1.5, 2.2, 3.8, 1, "#fef3c7", "#090d16", 0.7);
       }
 
-      // Swept Troll Ears + Carved Wooden Voodoo Jaw-Mask + Enormous Curved Ivory Tusks + Fiery Mohawk!
-      const hy = by - 14;
-      // Towering Fiery Crimson-and-Gold Troll Mohawk Crest!
+      const hy = by - 12.4;
+      // Sweeping Crimson-and-Gold Spirit Crest
       ctx.fillStyle = "#ef4444";
       ctx.strokeStyle = "#090d16";
-      ctx.lineWidth = 0.9;
+      ctx.lineWidth = 0.85;
       ctx.beginPath();
       ctx.moveTo(-4, hy + 1);
-      ctx.lineTo(-8, hy - 11);
-      ctx.lineTo(-1, hy - 8);
+      ctx.lineTo(-9, hy - 11);
+      ctx.lineTo(-1, hy - 7.5);
       ctx.lineTo(3, hy - 13);
-      ctx.lineTo(7, hy - 5);
+      ctx.lineTo(6.8, hy - 4.5);
       ctx.lineTo(5, hy + 1);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      drawRoundedBox(ctx, -5, hy, 12.5, 12.5, 2.5, "#14b8a6", "#090d16", 1);
-      drawRoundedBox(ctx, -13, hy + 3, 8.5, 2.8, 1, "#14b8a6", "#090d16", 0.75); // Long Swept Troll Ear!
-      // Carved Voodoo Rush'kah Mask Lower-Half + Glowing Yellow Eyes
-      drawRoundedBox(ctx, -3.5, hy + 5.5, 11.5, 7.5, 2, "#78350f", "#fde047", 0.9);
-      drawRect(ctx, 0.5, hy + 3, 2.8, 2.4, "#fef08a");
-      drawRect(ctx, 4.8, hy + 3, 2.6, 2.4, "#fef08a");
-      // Giant Upward-Curving Ivory Troll Tusks!
+      drawSculptedFace(0.8, hy, "#2dd4bf", "#0d9488", "#fef08a", {
+        browCol: "#090d16",
+        glowEyes: true,
+        elvenEar: true
+      });
+      // Carved Gold-and-Ebony Tribal Lower Half-Mask & Sleek Ivory Fangs
+      drawRoundedBox(ctx, -2.5, hy + 6.4, 8.6, 5.4, 1.8, "#78350f", "#facc15", 0.85);
       ctx.fillStyle = "#ffffff";
       ctx.strokeStyle = "#090d16";
-      ctx.lineWidth = 0.85;
+      ctx.lineWidth = 0.75;
       ctx.beginPath();
-      ctx.moveTo(-2, hy + 9.5);
-      ctx.quadraticCurveTo(-11, hy + 8, -12, hy + 2);
-      ctx.quadraticCurveTo(-8, hy + 10, -1, hy + 11.5);
+      ctx.moveTo(-1.5, hy + 9.2);
+      ctx.quadraticCurveTo(-8.5, hy + 7.8, -9.5, hy + 3.2);
+      ctx.quadraticCurveTo(-6, hy + 9.5, -0.5, hy + 10.8);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(6.5, hy + 9.5);
-      ctx.quadraticCurveTo(16, hy + 8, 17.5, hy + 2);
-      ctx.quadraticCurveTo(13, hy + 10, 6.5, hy + 11.5);
+      ctx.moveTo(5.8, hy + 9.2);
+      ctx.quadraticCurveTo(13, hy + 7.8, 14, hy + 3.2);
+      ctx.quadraticCurveTo(10.5, hy + 9.5, 5.5, hy + 10.8);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Double-Ended Curved Voodoo Moon-Glaive!
-      drawRoundedBox(ctx, 3 + swing * 0.75, by + 3, 8.5, 4.2, 1.5, "#14b8a6", "#090d16", 0.85);
+      drawRoundedBox(ctx, 3 + swing * 0.75, by + 3, 8.2, 4, 1.5, "#2dd4bf", "#090d16", 0.85);
       if (!drawHeldItemIfAny(15 + swing, by + 3)) {
         ctx.save();
         ctx.translate(11.5 + swing * 0.85, by + 4);
         ctx.rotate(atk ? 0.5 : -0.35);
-        drawRect(ctx, -10, -1.3, 20, 2.6, "#92400e");
-        drawRoundedBox(ctx, -14, -3, 6.5, 5.5, 2, "#e2e8f0", "#a855f7", 0.9);
-        drawRoundedBox(ctx, 7.5, -3, 6.5, 5.5, 2, "#e2e8f0", "#a855f7", 0.9);
+        drawRect(ctx, -10.5, -1.2, 21, 2.4, "#92400e");
+        drawRoundedBox(ctx, -14.5, -2.8, 6.5, 5.2, 2, "#e2e8f0", "#a855f7", 0.9);
+        drawRoundedBox(ctx, 8, -2.8, 6.5, 5.2, 2, "#e2e8f0", "#a855f7", 0.9);
         ctx.restore();
       }
       return;
     }
 
     // =========================================================================
-    // 13. PALADIN — Noble Bearded Silver-Hand Crusader with Lion Plate, Libram & Great-Hammer!
+    // 13. PALADIN — Dashing Radiant Silver-Hand Crown-Prince Knight!
     // =========================================================================
     if (hs === "paladin") {
       const crusaderUlt = (f.ultTimer || 0) > 0 || (f.invulnShieldTimer || 0) > 0;
-      // Billowing Royal-Blue & Gold-Trimmed Crusader Cloak (+ Luminous Seraph Wings during Divine/Ult!)
-      ctx.fillStyle = "#1e3a8a";
-      ctx.strokeStyle = "#facc15";
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(-5, -26 - bob);
-      ctx.quadraticCurveTo(-17, -18 - bob + capeWave, -19, -5);
-      ctx.lineTo(-7, -7);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      drawFlowingCape(-4.5, -28 - bob, 16.5, 23, "#1e3a8a", "#facc15", "#2563eb");
       if (crusaderUlt) {
         const wFlap = Math.sin(time * 0.014) * 3;
         ctx.fillStyle = "rgba(253, 224, 71, 0.85)";
         ctx.beginPath();
-        ctx.moveTo(-3, -25 - bob);
-        ctx.lineTo(-25, -42 - bob + wFlap);
-        ctx.lineTo(-19, -20 - bob);
+        ctx.moveTo(-3, -27 - bob);
+        ctx.lineTo(-26, -44 - bob + wFlap);
+        ctx.lineTo(-19, -21 - bob);
         ctx.closePath();
         ctx.fill();
       }
 
-      // Heavy Silver-Steel Plate Sabatons & Greaves with Gold Knee-Guards
-      for (const [lx, ph] of [[-7, -legA * 0.62], [1.2, legA * 0.62]]) {
-        drawRoundedBox(ctx, lx, -12, 6.2, 10.5, 1.6, "#cbd5e1", "#090d16", 1);
-        drawRect(ctx, lx + 0.5, -9, 5.2, 2.2, "#facc15"); // Gold knee-cop
-        drawRoundedBox(ctx, lx - 0.3, -2.8, 6.8, 2.8, 1, "#94a3b8", "#090d16", 0.85);
+      // Tall Heroic Silver-Steel Plate Greaves with Gold Knee-Guards
+      for (const [lx, ph] of [[-6.4, -legA * 0.62], [1.2, legA * 0.62]]) {
+        drawRoundedBox(ctx, lx, -13.5, 5.6, 11.8, 1.6, "#cbd5e1", "#090d16", 0.95);
+        drawRect(ctx, lx + 0.5, -9.5, 4.6, 2.0, "#facc15");
+        drawRoundedBox(ctx, lx - 0.2, -2.8, 6.2, 2.8, 1, "#94a3b8", "#090d16", 0.85);
       }
 
-      const by = -26.5 - bob;
-      // Ornate Silver-and-Gold Lion Cuirass + Royal-Blue Tabard + Chained Holy Libram Tome at Hip!
-      drawRoundedBox(ctx, -9, by, 18, 15, 2.8, "#e2e8f0", "#090d16", 1.1);
-      drawRoundedBox(ctx, -4.5, by + 1, 9, 17, 1.5, "#1d4ed8", "#facc15", 1); // Royal Blue & Gold Tabard!
-      drawRect(ctx, -1, by + 3, 2, 9, "#fde047"); // Golden Cross / Silver-Hand Emblem
+      const by = -28 - bob;
+      // Sculpted V-Taper Silver-and-Gold Royal Lion Cuirass + Cobalt Tabard + Holy Libram!
+      ctx.fillStyle = "#f1f5f9";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.moveTo(-8.5, by);
+      ctx.lineTo(8.5, by);
+      ctx.lineTo(6.4, by + 15);
+      ctx.lineTo(-6.4, by + 15);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      drawRoundedBox(ctx, -4.2, by + 1, 8.4, 17.5, 1.5, "#1d4ed8", "#facc15", 0.95);
+      drawRect(ctx, -1, by + 3, 2, 9, "#fde047");
       drawRect(ctx, -3, by + 5.5, 6, 2, "#fde047");
-      // Heavy Chained Holy Libram Tome Strapped at Waist!
-      drawRoundedBox(ctx, -9.5, by + 9.5, 6.5, 7.5, 1.2, "#991b1b", "#facc15", 1);
-      drawRect(ctx, -7, by + 11, 1.8, 4.5, "#fef08a");
+      drawRoundedBox(ctx, -9.5, by + 10, 6.2, 7.2, 1.2, "#991b1b", "#facc15", 0.95);
+      drawRect(ctx, -7, by + 11.5, 1.8, 4.2, "#fef08a");
 
-      // Signature Oversized Curved Gold-and-Silver Lion Pauldrons!
-      drawRoundedBox(ctx, -12.5, by - 2.5, 7.5, 8, 2.8, "#facc15", "#090d16", 1.05);
-      drawRoundedBox(ctx, -11, by - 1, 4.5, 5, 1.5, "#f8fafc");
-      drawRoundedBox(ctx, 5, by - 2.5, 7.5, 8, 2.8, "#facc15", "#090d16", 1.05);
-      drawRoundedBox(ctx, 6.5, by - 1, 4.5, 5, 1.5, "#f8fafc");
+      // Sculpted Winged Gold-and-Silver Royal Pauldrons
+      drawRoundedBox(ctx, -12, by - 2.4, 7, 7.4, 2.8, "#facc15", "#090d16", 1);
+      drawRoundedBox(ctx, -10.6, by - 1, 4.2, 4.6, 1.5, "#f8fafc");
+      drawRoundedBox(ctx, 5, by - 2.4, 7, 7.4, 2.8, "#facc15", "#090d16", 1);
+      drawRoundedBox(ctx, 6.4, by - 1, 4.2, 4.6, 1.5, "#f8fafc");
 
-      // Noble Bearded Lightbringer Visage + Flowing Golden Hair, Crown Circlet & Full Sculpted Beard!
-      const hy = by - 13;
-      drawRoundedBox(ctx, -8, hy - 1, 8, 12, 3, "#d97706", "#090d16", 0.85); // Flowing golden locks behind
-      drawRoundedBox(ctx, -5.5, hy, 12.5, 11.8, 2.8, "#f4c29f", "#090d16", 1);
-      drawRoundedBox(ctx, -6.5, hy - 2.8, 13.5, 5, 2, "#eab308", "#090d16", 0.9); // Swept golden hair
-      drawRect(ctx, -5.5, hy - 0.2, 12.5, 1.8, "#fef08a"); // Golden Paladin Circlet
-      drawRect(ctx, 1.2, hy + 4.2, 2.4, 2.2, "#1e3a8a"); // Noble eyes
-      drawRect(ctx, 5, hy + 4.2, 2.4, 2.2, "#1e3a8a");
-      // Thick Regal Golden Mustache & Beard!
-      drawRoundedBox(ctx, -1, hy + 7.5, 9.5, 6.5, 2.2, "#d97706", "#090d16", 0.85);
-      drawRect(ctx, 1, hy + 7.2, 6.5, 1.8, "#facc15");
+      // Dashing Young Golden-Haired Paladin Prince Visage (Clean Chiseled Jawline, Sapphire Eyes, Flowing Golden Locks!)
+      const hy = by - 12.2;
+      drawFlowingHairTail(-3.2, hy, 12, 12.5, "#eab308", "#fef08a");
+      drawSculptedFace(0.8, hy, "#fce0c8", "#e8b896", "#2563eb", {
+        browCol: "#b45309",
+        lipCol: "#d4967d",
+        smirk: true
+      });
+      // Windswept Royal Golden Hair & Gleaming Sun-Gold Circlet!
+      ctx.fillStyle = "#facc15";
+      ctx.strokeStyle = "#854d0e";
+      ctx.lineWidth = 0.75;
+      ctx.beginPath();
+      ctx.moveTo(-5.4, hy + 3.2);
+      ctx.quadraticCurveTo(-5, hy - 3.8, 1.2, hy - 3.6);
+      ctx.quadraticCurveTo(7.2, hy - 3.0, 7.2, hy + 2.4);
+      ctx.lineTo(4.8, hy + 1.2);
+      ctx.lineTo(2.0, hy + 3.4);
+      ctx.lineTo(-1.0, hy + 1.5);
+      ctx.lineTo(-4.4, hy + 7.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      drawRect(ctx, -4.4, hy - 0.2, 10.6, 1.4, "#fef08a");
+      drawRoundedBox(ctx, 1.0, hy - 1.2, 2.6, 2.6, 1.3, "#38bdf8", "#ffffff", 0.65);
 
-      // Colossal Two-Handed Gilded Silver-Hand Great-Warhammer!
-      drawRoundedBox(ctx, 4 + swing * 0.7, by + 3, 9.5, 5, 1.8, "#e2e8f0", "#facc15", 0.95);
+      // Gleaming Two-Handed Gilded Silver-Hand Great-Warhammer!
+      drawRoundedBox(ctx, 4 + swing * 0.7, by + 3, 9, 4.6, 1.8, "#f1f5f9", "#facc15", 0.95);
       if (!drawHeldItemIfAny(16 + swing, by + 2)) {
         const hx = 11.5 + swing * 0.8;
-        drawRect(ctx, hx, by - 14, 3, 27, "#78350f");
-        drawRect(ctx, hx - 1.5, by - 8, 6, 2.2, "#facc15"); // Winged crossguard
-        // Massive Bevelled Gold-and-Steel Hammerhead + Holy Sun Crest!
-        drawRoundedBox(ctx, hx - 4.5, by - 20, 12.5, 9, 2, "#cbd5e1", "#facc15", 1.2);
-        drawRoundedBox(ctx, hx - 1, by - 17.5, 5.5, 4, 2, "#38bdf8", "#fef08a", 0.85);
+        drawRect(ctx, hx, by - 14.5, 2.8, 27.5, "#78350f");
+        drawRect(ctx, hx - 1.6, by - 8, 6, 2.2, "#facc15");
+        drawRoundedBox(ctx, hx - 4.5, by - 20.5, 12.5, 9, 2, "#e2e8f0", "#facc15", 1.2);
+        drawRoundedBox(ctx, hx - 1, by - 18, 5.5, 4, 2, "#38bdf8", "#fef08a", 0.85);
       }
       return;
     }
 
     // =========================================================================
-    // 14. MOUNTAIN KING — Barrel-Chested Dwarven Thane (Dual Hammer + Axe & Stone Avatar!)
+    // 14. MOUNTAIN KING — Heroic Sculpted Storm-Thane Champion (+ Stone Avatar!)
     // =========================================================================
     if (hs === "mk" || isAvatar) {
       const stone = Boolean(isAvatar);
-      // Fur-Trimmed Royal Thane Cloak
-      ctx.fillStyle = stone ? "#475569" : "#1e3a8a";
-      ctx.beginPath();
-      ctx.moveTo(-6, -21 - bob * 0.7);
-      ctx.lineTo(-17, -6 + capeWave * 0.4);
-      ctx.lineTo(-7, -5);
-      ctx.closePath();
-      ctx.fill();
+      drawFlowingCape(-5.5, -23 - bob * 0.7, 14, 18, stone ? "#475569" : "#1e3a8a", "#facc15", stone ? "#64748b" : "#2563eb");
 
-      // Extra-Wide Heavy Runic Dwarven Iron Boots
-      for (const [lx, ph] of [[-8.5, -legA * 0.55], [1.5, legA * 0.55]]) {
-        drawRoundedBox(ctx, lx, -10, 7.2, 9, 1.6, stone ? "#64748b" : "#334155", stone ? "#38bdf8" : "#facc15", 1);
+      for (const [lx, ph] of [[-7.6, -legA * 0.55], [1.4, legA * 0.55]]) {
+        drawRoundedBox(ctx, lx, -11, 6.4, 9.8, 1.6, stone ? "#64748b" : "#334155", stone ? "#38bdf8" : "#facc15", 1);
       }
 
-      const by = -22 - bob * 0.7;
-      // Off-Hand Bearded Dwarven Runic War-Axe Ready at Back Side!
+      const by = -23.5 - bob * 0.7;
       ctx.save();
       ctx.translate(-8 - swing * 0.4, by + 4);
       drawRect(ctx, -6, -8, 2.4, 16, stone ? "#94a3b8" : "#78350f");
       drawRoundedBox(ctx, -11, -9, 6.5, 8.5, 1.8, stone ? "#cbd5e1" : "#e2e8f0", stone ? "#38bdf8" : "#090d16", 0.95);
       ctx.restore();
 
-      // Broad Barrel-Chested Runic Bronze-and-Steel Cuirass & Pauldrons!
-      drawRoundedBox(ctx, -11, by, 22, 13.5, 3.2, stone ? "#94a3b8" : "#475569", stone ? "#38bdf8" : "#facc15", 1.1);
-      drawRoundedBox(ctx, -12.5, by - 1.5, 6.5, 6.5, 2, stone ? "#cbd5e1" : "#b45309", "#090d16", 0.95);
-      drawRoundedBox(ctx, 6, by - 1.5, 6.5, 6.5, 2, stone ? "#cbd5e1" : "#b45309", "#090d16", 0.95);
+      drawRoundedBox(ctx, -10.2, by, 20.4, 13.5, 3.2, stone ? "#94a3b8" : "#475569", stone ? "#38bdf8" : "#facc15", 1.1);
+      drawRoundedBox(ctx, -12, by - 1.5, 6.2, 6.2, 2, stone ? "#cbd5e1" : "#b45309", "#facc15", 0.95);
+      drawRoundedBox(ctx, 5.8, by - 1.5, 6.2, 6.2, 2, stone ? "#cbd5e1" : "#b45309", "#facc15", 0.95);
 
-      // Rugged Dwarven Thane Visage + Horned/Winged Viking Greathelm + Magnificent Twin-Plaited Beard!
-      const hy = by - 12.5;
-      drawRoundedBox(ctx, -7, hy + 2, 14.5, 9.5, 2.5, stone ? "#cbd5e1" : "#eab696", "#090d16", 0.95);
-      // Domed Bronze-and-Iron Dwarven Helm + Nose-Guard + Sweeping Ivory Horns!
-      drawRoundedBox(ctx, -8.5, hy - 2, 17, 7, 3, stone ? "#94a3b8" : "#64748b", "#facc15", 1.05);
-      drawRect(ctx, 2.8, hy + 2, 2.5, 4.5, "#facc15"); // Gold nose-guard!
-      drawRect(ctx, 0, hy + 3.8, 2.5, 2.2, "#38bdf8"); // Glowing Storm-Runic Eyes
-      drawRect(ctx, 5.6, hy + 3.8, 2.5, 2.2, "#38bdf8");
-      // Curved Viking Bull-Horns on Helm
+      const hy = by - 11.8;
+      drawSculptedFace(0.5, hy, stone ? "#cbd5e1" : "#f3c7a6", stone ? "#94a3b8" : "#d9a37e", "#38bdf8", {
+        browCol: stone ? "#e2e8f0" : "#9a3412",
+        glowEyes: true
+      });
+      // Sculpted Winged-Horned Royal Storm-Helm + Gold Nasal-Guard
+      drawRoundedBox(ctx, -7.8, hy - 2.6, 16, 6.4, 3, stone ? "#94a3b8" : "#64748b", "#facc15", 1.05);
+      drawRect(ctx, 2.2, hy + 1.8, 2.0, 4.2, "#facc15");
       ctx.fillStyle = stone ? "#e2e8f0" : "#fef3c7";
       ctx.strokeStyle = "#090d16";
-      ctx.lineWidth = 0.9;
+      ctx.lineWidth = 0.85;
       ctx.beginPath();
-      ctx.moveTo(-7.5, hy + 1);
-      ctx.quadraticCurveTo(-15, hy - 1, -15, hy - 9);
-      ctx.quadraticCurveTo(-11, hy - 4, -6, hy - 1);
+      ctx.moveTo(-7, hy + 0.5);
+      ctx.quadraticCurveTo(-14.5, hy - 1.5, -14.5, hy - 9.5);
+      ctx.quadraticCurveTo(-10.5, hy - 4.5, -5.5, hy - 1.5);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(7.5, hy + 1);
-      ctx.quadraticCurveTo(15, hy - 1, 15, hy - 9);
-      ctx.quadraticCurveTo(11, hy - 4, 6, hy - 1);
+      ctx.moveTo(7.2, hy + 0.5);
+      ctx.quadraticCurveTo(14.5, hy - 1.5, 14.5, hy - 9.5);
+      ctx.quadraticCurveTo(10.5, hy - 4.5, 5.8, hy - 1.5);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Massive Twin-Braided Copper-Red Beard (Silver Granite in Avatar!) Bound with Gold Rings!
+      // Neatly Sculpted Twin-Braided Royal Copper-Gold Warrior Beard with Gold Clasps!
       const beardCol = stone ? "#cbd5e1" : "#c2410c";
-      drawRoundedBox(ctx, -4.5, hy + 6.8, 6.5, 14.5, 2.5, beardCol, "#090d16", 0.9);
-      drawRoundedBox(ctx, 2.5, hy + 6.8, 6.5, 14.5, 2.5, beardCol, "#090d16", 0.9);
-      drawRoundedBox(ctx, -3, hy + 6, 11, 4.5, 2, stone ? "#e2e8f0" : "#ea580c", "#090d16", 0.8); // Thick mustache
-      drawRect(ctx, -3.5, hy + 15.5, 4.5, 2, "#facc15"); // Gold beard clasps!
-      drawRect(ctx, 3.5, hy + 15.5, 4.5, 2, "#facc15");
+      ctx.fillStyle = beardCol;
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(-3.2, hy + 8.5);
+      ctx.lineTo(-4.4, hy + 18);
+      ctx.lineTo(-1.0, hy + 19.5);
+      ctx.lineTo(0.8, hy + 12.5);
+      ctx.lineTo(2.4, hy + 19.5);
+      ctx.lineTo(5.6, hy + 18);
+      ctx.lineTo(4.6, hy + 8.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      drawRect(ctx, -3.8, hy + 14.5, 3.6, 1.8, "#facc15");
+      drawRect(ctx, 2.0, hy + 14.5, 3.6, 1.8, "#facc15");
 
-      // Main-Hand Crackling Lightning Storm-Hammer!
-      drawRoundedBox(ctx, 4.5 + swing * 0.7, by + 2.5, 8.5, 5, 1.5, stone ? "#cbd5e1" : "#eab696", "#090d16", 0.9);
+      drawRoundedBox(ctx, 4.5 + swing * 0.7, by + 2.5, 8.2, 4.6, 1.5, stone ? "#cbd5e1" : "#f3c7a6", "#090d16", 0.9);
       if (!drawHeldItemIfAny(15 + swing, by + 2)) {
         const hx = 10.5 + swing * 0.8;
         drawRect(ctx, hx, by - 9, 2.8, 18, "#78350f");
@@ -1875,85 +2293,103 @@
     }
 
     // =========================================================================
-    // 15. BLOOD MAGE — Sun-Elf Magister in Phoenix-Wing Collar & 3D Verdant Spheres!
+    // 15. BLOOD MAGE — Aristocratic Golden-Haired Sun-Elven Phoenix Prince!
     // =========================================================================
     if (hs === "bloodmage") {
-      // Back-Orbiting Verdant Spheres (3D Depth Behind Cloak!)
+      // Back-Orbiting Verdant Spheres
       for (let s = 0; s < 3; s++) {
         const ang = time * 0.0055 + s * 2.094;
         if (Math.sin(ang) < 0) {
           const ox = Math.cos(ang) * 16;
-          const oy = -31 - bob + Math.sin(ang) * 4.5;
+          const oy = -32 - bob + Math.sin(ang) * 4.5;
           drawRoundedBox(ctx, ox - 2.4, oy - 2.4, 4.8, 4.8, 2.4, "#16a34a", "#bbf7d0", 0.8);
         }
       }
 
-      // Sweeping Floor-Length Crimson & Burnished-Gold Phoenix Cloak + Boots!
+      // Sweeping Floor-Length Crimson & Burnished-Gold Royal Phoenix Cape!
       ctx.fillStyle = "#991b1b";
       ctx.strokeStyle = "#facc15";
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.15;
       ctx.beginPath();
-      ctx.moveTo(-7, -26 - bob);
-      ctx.quadraticCurveTo(-18, -13 + capeWave, -15, -1);
+      ctx.moveTo(-6.5, -28 - bob);
+      ctx.quadraticCurveTo(-18, -14 + capeWave, -15.5, -1);
       ctx.lineTo(10, -1);
-      ctx.quadraticCurveTo(13, -12, 7, -26 - bob);
+      ctx.quadraticCurveTo(12.5, -13, 6.5, -28 - bob);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      for (const [lx, ph] of [[-5.5, -legA * 0.55], [1, legA * 0.55]]) {
-        drawRoundedBox(ctx, lx, -11, 5, 9.5, 1.5, "#450a0a", "#facc15", 0.9);
+      for (const [lx, ph] of [[-5.2, -legA * 0.55], [1, legA * 0.55]]) {
+        drawRoundedBox(ctx, lx, -13, 4.5, 11.5, 1.5, "#450a0a", "#facc15", 0.9);
       }
 
-      const by = -26 - bob;
-      // Towering Upturned Crimson-and-Gold Phoenix-Wing Shoulder Collars!
+      const by = -28 - bob;
+      // Dramatic Upturned Crimson-and-Gold Feathered Phoenix-Wing Collar!
       for (const side of [-1, 1]) {
         ctx.fillStyle = "#dc2626";
         ctx.strokeStyle = "#facc15";
-        ctx.lineWidth = 1.15;
+        ctx.lineWidth = 1.1;
         ctx.beginPath();
-        ctx.moveTo(side * 5, by + 2);
-        ctx.lineTo(side * 15.5, by - 12);
+        ctx.moveTo(side * 4.8, by + 2);
+        ctx.lineTo(side * 15.8, by - 12.5);
         ctx.lineTo(side * 11, by + 4);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
       }
 
-      // Ornate Gilded Crimson Phoenix Breastplate & Emerald Fel-Gem!
-      drawRoundedBox(ctx, -8, by, 16, 14, 2.5, "#dc2626", "#facc15", 1.1);
-      drawRoundedBox(ctx, -3, by + 2.5, 6, 9, 2, "#facc15", "#7f1d1d", 0.85);
-      drawRoundedBox(ctx, -1.8, by + 4, 3.6, 3.6, 1.8, "#22c55e", "#ffffff", 0.7);
-      drawRoundedBox(ctx, -3.5, by + 11.5, 7, 9, 1.5, "#b91c1c", "#fde047", 0.9); // Gold-trimmed front stole
-
-      // Refined Sun-Elf Sorcerer Visage + Flowing Golden Hair + Ultra-Long Swept Ears & Eyebrows + Emerald Eyes!
-      const hy = by - 13;
-      drawRoundedBox(ctx, -8.5, hy - 2, 10, 14, 3, "#eab308", "#090d16", 0.85); // Flowing golden hair
-      drawRoundedBox(ctx, -5, hy, 12, 11.8, 2.6, "#fde68a", "#090d16", 0.95);
-      drawRoundedBox(ctx, -12.5, hy + 2, 8, 2.5, 1, "#fde68a", "#090d16", 0.75); // Long upward Sun-Elf ear!
-      // Swept Golden Hair Crown
-      ctx.fillStyle = "#facc15";
-      ctx.strokeStyle = "#090d16";
-      ctx.lineWidth = 0.85;
+      // Slender Aristocratic Gilded Phoenix Cuirass & Emerald Gem
+      ctx.fillStyle = "#dc2626";
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 1.05;
       ctx.beginPath();
-      ctx.moveTo(-6, hy + 2);
-      ctx.lineTo(-5, hy - 7);
-      ctx.lineTo(1, hy - 4);
-      ctx.lineTo(4, hy - 8);
-      ctx.lineTo(8, hy);
+      ctx.moveTo(-7.2, by);
+      ctx.lineTo(7.2, by);
+      ctx.lineTo(5.2, by + 14);
+      ctx.lineTo(-5.2, by + 14);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      drawRect(ctx, 1.2, hy + 4.2, 5.8, 2.4, "#22c55e"); // Blazing Verdant Fel-Green Eyes!
+      drawRoundedBox(ctx, -2.6, by + 2.4, 5.2, 8.8, 2, "#facc15", "#7f1d1d", 0.8);
+      drawRoundedBox(ctx, -1.6, by + 4, 3.2, 3.2, 1.6, "#22c55e", "#ffffff", 0.7);
+      drawRoundedBox(ctx, -3, by + 12, 6, 9.5, 1.4, "#b91c1c", "#fde047", 0.9);
 
-      // Outstretched Magister Hand Channeling Living Phoenix Flame + Front-Orbiting Verdant Spheres!
-      drawRoundedBox(ctx, 4 + swing * 0.7, by + 3, 8, 4.2, 1.5, "#dc2626", "#facc15", 0.9);
+      // Breathtakingly Handsome Sun-Elven Prince Visage + Flowing Golden Hair + Emerald Eyes!
+      const hy = by - 12.2;
+      drawFlowingHairTail(-3.5, hy - 0.5, 14, 15, "#eab308", "#fef08a");
+      drawSculptedFace(0.8, hy, "#fef0d8", "#f3d5a5", "#22c55e", {
+        browCol: "#ca8a04",
+        glowEyes: true,
+        elvenEar: true,
+        smirk: true
+      });
+      // Swept Regal Golden Elven Hair Crown & Side-Locks
+      ctx.fillStyle = "#facc15";
+      ctx.strokeStyle = "#854d0e";
+      ctx.lineWidth = 0.75;
+      ctx.beginPath();
+      ctx.moveTo(-5.2, hy + 3.2);
+      ctx.lineTo(-4.8, hy - 6.8);
+      ctx.lineTo(0.8, hy - 3.6);
+      ctx.lineTo(4.2, hy - 7.5);
+      ctx.lineTo(7.2, hy + 1.5);
+      ctx.lineTo(4.6, hy + 0.8);
+      ctx.lineTo(1.8, hy + 3.0);
+      ctx.lineTo(-1.2, hy + 1.4);
+      ctx.lineTo(-4.4, hy + 9.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      drawRoundedBox(ctx, 1.0, hy - 1.2, 2.4, 2.4, 1.2, "#ef4444", "#fde047", 0.65);
+
+      // Living Phoenix Flame & Front-Orbiting Verdant Spheres!
+      drawRoundedBox(ctx, 4 + swing * 0.7, by + 3, 7.6, 4, 1.5, "#dc2626", "#facc15", 0.9);
       if (!drawHeldItemIfAny(15 + swing, by + 2)) {
         const fx = 13.5 + swing * 0.8;
         ctx.fillStyle = "#f97316";
         ctx.beginPath();
         ctx.moveTo(fx - 3.5, by + 4);
-        ctx.lineTo(fx, by - 5 - Math.abs(Math.sin(time * 0.02)) * 3);
+        ctx.lineTo(fx, by - 5.5 - Math.abs(Math.sin(time * 0.02)) * 3);
         ctx.lineTo(fx + 3.5, by + 4);
         ctx.closePath();
         ctx.fill();
@@ -1963,7 +2399,7 @@
         const ang = time * 0.0055 + s * 2.094;
         if (Math.sin(ang) >= 0) {
           const ox = Math.cos(ang) * 16;
-          const oy = -31 - bob + Math.sin(ang) * 4.5;
+          const oy = -32 - bob + Math.sin(ang) * 4.5;
           drawRoundedBox(ctx, ox - 2.8, oy - 2.8, 5.6, 5.6, 2.8, "#22c55e", "#dcfce7", 0.95);
         }
       }
@@ -1971,11 +2407,10 @@
     }
 
     // =========================================================================
-    // 16. ARCHMAGE — Bearded Elder Wizard Mounted on Armored Royal-Barded Steed!
+    // 16. ARCHMAGE — Regal Moonlight-Silver Arcane Prince on White Royal Warhorse!
     // =========================================================================
     if (!onMicro) {
       const my = -13.5 - bob * 0.6;
-      // Flowing White Stallion Tail & 4 Galloping Legs with Golden Horseshoes!
       drawRoundedBox(ctx, -22.5, my - 4.5, 7, 10, 3, "#f1f5f9", "#090d16", 0.85);
       for (const [lx, ph, back] of [
         [-14, -legA, true],
@@ -1984,78 +2419,82 @@
         [9.5, legA, false]
       ]) {
         const ox = lx + ph * 0.55;
-        drawRoundedBox(ctx, ox, -11.5, 4, 10, 1.4, back ? "#cbd5e1" : "#f8fafc", "#090d16", 0.85);
-        drawRoundedBox(ctx, ox - 0.3, -2.5, 4.6, 2.5, 0.8, "#facc15", "#090d16", 0.75); // Golden horseshoes!
+        drawRoundedBox(ctx, ox, -11.5, 3.8, 10, 1.4, back ? "#cbd5e1" : "#f8fafc", "#090d16", 0.8);
+        drawRoundedBox(ctx, ox - 0.3, -2.4, 4.4, 2.4, 0.8, "#facc15", "#090d16", 0.75);
       }
-      // Noble White Stallion Body Draped in Royal-Blue & Gold-Trimmed Wizard Caparison Barding!
-      drawRoundedBox(ctx, -17, my - 5, 29.5, 11.5, 4, "#f8fafc", "#090d16", 1);
-      drawRoundedBox(ctx, -15.5, my - 3.5, 25, 9, 2.5, "#1d4ed8", "#facc15", 1.05); // Royal Blue & Gold Barding!
-      drawRect(ctx, -6, my - 1, 8, 2, "#fde047"); // Arcane gold trim
-      // Proud Arched White Horse Neck, Gold Bridle & Gold-Plated Chanfron!
-      drawRoundedBox(ctx, 8.5, my - 12.5, 8, 9.5, 2.5, "#f8fafc", "#090d16", 0.95);
-      drawRoundedBox(ctx, 11, my - 16, 10.5, 9.5, 2.8, "#ffffff", "#090d16", 1);
-      drawRoundedBox(ctx, 12, my - 16.5, 8.5, 3.8, 1.5, "#1d4ed8", "#facc15", 0.9); // Gold-trimmed horse headplate
-      drawRect(ctx, 15.5, my - 13, 2.5, 2.2, "#1e3a8a");
+      drawRoundedBox(ctx, -17, my - 5, 29.5, 11.2, 4.2, "#f8fafc", "#090d16", 0.95);
+      drawRoundedBox(ctx, -15.5, my - 3.5, 25, 8.8, 2.5, "#1d4ed8", "#facc15", 1.05);
+      drawRect(ctx, -6, my - 1, 8, 2, "#fde047");
+      drawRoundedBox(ctx, 8.5, my - 12.5, 7.6, 9.5, 2.5, "#f8fafc", "#090d16", 0.9);
+      drawRoundedBox(ctx, 11, my - 16, 10.2, 9.2, 2.8, "#ffffff", "#090d16", 0.95);
+      drawRoundedBox(ctx, 12, my - 16.5, 8.5, 3.6, 1.5, "#1d4ed8", "#facc15", 0.9);
+      drawRect(ctx, 15.5, my - 13, 2.4, 2.1, "#1e3a8a");
       ctx.strokeStyle = "#b45309";
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(4, my - 9);
-      ctx.lineTo(18, my - 9.5); // Leather reins!
+      ctx.lineTo(18, my - 9.5);
       ctx.stroke();
     } else {
-      drawRoundedBox(ctx, -5.5 - legA * 0.6, -11.5, 5, 10, 1.5, "#1e3a8a", "#facc15", 0.9);
-      drawRoundedBox(ctx, 1 + legA * 0.6, -11.5, 5, 10, 1.5, "#1e3a8a", "#facc15", 0.9);
+      drawRoundedBox(ctx, -5.2 - legA * 0.6, -13, 4.5, 12, 1.5, "#1e3a8a", "#facc15", 0.9);
+      drawRoundedBox(ctx, 1 + legA * 0.6, -13, 4.5, 12, 1.5, "#1e3a8a", "#facc15", 0.9);
     }
 
-    // Elder Archmage Rider: Billowing Sapphire Cloak, Gold-Trimmed Robes, Long Flowing White Beard & Crystal Staff!
-    const ry = (onMicro ? -25.5 : -30) - bob * 0.6;
-    ctx.fillStyle = "#1e3a8a";
+    // Regal Moonlight-Silver Arcane Grand-Magus (Timeless Noble Visage — ZERO Shaggy Grandpa Beard!)
+    const ry = (onMicro ? -27 : -30.5) - bob * 0.6;
+    drawFlowingCape(-4, ry + 1, 16, 18, "#1e3a8a", "#facc15", "#2563eb");
+
+    ctx.fillStyle = "#1d4ed8";
     ctx.strokeStyle = "#facc15";
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 1.05;
     ctx.beginPath();
-    ctx.moveTo(-4.5, ry + 1);
-    ctx.quadraticCurveTo(-16, ry + 7 + capeWave, -17.5, ry + 16);
-    ctx.lineTo(-6, ry + 13);
+    ctx.moveTo(-6.5, ry);
+    ctx.lineTo(6.5, ry);
+    ctx.lineTo(5.0, ry + 13.2);
+    ctx.lineTo(-5.0, ry + 13.2);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    drawRect(ctx, -1.6, ry + 1.5, 3.2, 10, "#fde047"); // Gold arcane chest stole
+    drawRoundedBox(ctx, -8.2, ry - 1.5, 5.2, 5.2, 2, "#2563eb", "#fde047", 0.9);
+    drawRoundedBox(ctx, 3.0, ry - 1.5, 5.2, 5.2, 2, "#2563eb", "#fde047", 0.9);
 
-    drawRoundedBox(ctx, -6.5, ry, 13, 13, 2.5, "#1d4ed8", "#facc15", 1.05);
-    drawRoundedBox(ctx, -8, ry - 1.5, 5.5, 5.5, 2, "#2563eb", "#fde047", 0.95); // Gold-trimmed wizard Mantle
-    drawRoundedBox(ctx, 3, ry - 1.5, 5.5, 5.5, 2, "#2563eb", "#fde047", 0.95);
-
-    const hy = ry - 12.5;
-    drawRoundedBox(ctx, -5, hy, 12, 11.5, 2.5, "#f4c29f", "#090d16", 0.95);
-    // Royal Sapphire-and-Gold Archmage Hood / Crowned Circlet!
-    drawRoundedBox(ctx, -6.5, hy - 3.5, 13.5, 6, 2.5, "#1e3a8a", "#facc15", 1);
-    drawRoundedBox(ctx, 0.5, hy - 5, 4, 3.5, 1.5, "#38bdf8", "#ffffff", 0.8); // Sapphire crown gem
-    drawRect(ctx, 0.5, hy + 2.8, 6.5, 1.5, "#ffffff"); // Bushy white wizard eyebrows
-    drawRect(ctx, 1.5, hy + 4.4, 2.4, 2.2, "#38bdf8"); // Glowing Arcane Eyes
-    drawRect(ctx, 5.2, hy + 4.4, 2.2, 2.2, "#38bdf8");
-    // Magnificent Long Flowing Snow-White Wizard Beard Reaching Past Chest!
-    ctx.fillStyle = "#ffffff";
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.lineWidth = 0.85;
+    const hy = ry - 12.2;
+    drawFlowingHairTail(-3.2, hy, 14, 14.5, "#e2e8f0", "#ffffff");
+    drawSculptedFace(0.8, hy, "#fce0c8", "#e8b896", "#38bdf8", {
+      browCol: "#64748b",
+      glowEyes: true,
+      smirk: true
+    });
+    // Swept Moonlight-Silver Hair + Royal Sapphire-and-Gold Arcane Crown Diadem!
+    ctx.fillStyle = "#f8fafc";
+    ctx.strokeStyle = "#64748b";
+    ctx.lineWidth = 0.75;
     ctx.beginPath();
-    ctx.moveTo(-1, hy + 7.5);
-    ctx.lineTo(8.5, hy + 7.5);
-    ctx.quadraticCurveTo(10, hy + 15, 5.5, hy + 20);
-    ctx.quadraticCurveTo(0, hy + 17, -1, hy + 7.5);
+    ctx.moveTo(-5.4, hy + 3.2);
+    ctx.quadraticCurveTo(-5, hy - 3.6, 1.2, hy - 3.5);
+    ctx.quadraticCurveTo(7.2, hy - 2.8, 7.0, hy + 2.4);
+    ctx.lineTo(4.6, hy + 1.2);
+    ctx.lineTo(2.0, hy + 3.2);
+    ctx.lineTo(-1.2, hy + 1.6);
+    ctx.lineTo(-4.4, hy + 8.5);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    drawRoundedBox(ctx, -5.2, hy - 3.2, 12.2, 3.2, 1.4, "#1e3a8a", "#facc15", 0.9);
+    drawRoundedBox(ctx, 0.4, hy - 4.8, 3.4, 3.4, 1.6, "#38bdf8", "#ffffff", 0.8);
 
-    // Tall Gilded Crystal-Crowned Arcane Staff!
-    drawRoundedBox(ctx, 3.5 + swing * 0.65, ry + 2.5, 8, 4.5, 1.5, "#1d4ed8", "#facc15", 0.9);
+    // Tall Gilded Celestial Crescent Crystal Staff!
+    drawRoundedBox(ctx, 3.5 + swing * 0.65, ry + 2.5, 7.8, 4.2, 1.5, "#1d4ed8", "#facc15", 0.9);
     if (!drawHeldItemIfAny(16 + swing, ry + 2)) {
       const sxp = 11.5 + swing * 0.75;
-      drawRect(ctx, sxp, ry - 15, 2.6, 28, "#b45309");
+      drawRect(ctx, sxp, ry - 15.5, 2.5, 28.5, "#b45309");
       ctx.strokeStyle = "#facc15";
       ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(sxp + 1.3, ry - 17.5, 4.8, 0.25, Math.PI * 0.75, true);
+      ctx.arc(sxp + 1.3, ry - 18, 4.8, 0.25, Math.PI * 0.75, true);
       ctx.stroke();
-      drawRoundedBox(ctx, sxp - 1.5, ry - 21.5, 5.6, 6.5, 2.5, "#38bdf8", "#ffffff", 1.05);
+      drawRoundedBox(ctx, sxp - 1.5, ry - 22, 5.6, 6.5, 2.5, "#38bdf8", "#ffffff", 1.05);
     }
   }
 
@@ -5852,8 +6291,14 @@
       drawRect(ctx, sx - 20, z - 42, 40, 5, "#d97706");
     }
 
+    const activeHero =
+      window.ZCR && window.ZCR.game && window.ZCR.game.player
+        ? (window.ZCR.game.player.heroNameObj && window.ZCR.locText
+            ? window.ZCR.locText(window.ZCR.game.player.heroNameObj)
+            : window.ZCR.game.player.name) || "HERO"
+        : "HERO";
     const msg = rescued
-      ? "MERCI AGENT KUNIO!! AMBASSADOR KELLER IS RESCUED!"
+      ? `MERCI ${String(activeHero).toUpperCase()}!! AMBASSADOR KELLER IS RESCUED!`
       : ambassadorKidnapped
       ? "AMBASSADOR KELLER: 'DEFEAT BIG UELI TO FREE US!'"
       : "WATCH OUT! BIG UELI IS LEVEL 6!";
@@ -5864,6 +6309,16 @@
       color: rescued ? "#4ade80" : "#fde047",
       outline: null
     });
+  }
+
+  function getShopRowLayout(count) {
+    const safeCount = Math.max(1, count || 1);
+    const yTop = 430;
+    const availH = 216;
+    const rowStep = Math.min(40, Math.floor(availH / safeCount));
+    const fontSize = safeCount >= 8 ? 13.5 : safeCount >= 6 ? 15 : 17;
+    const textOffsetY = Math.round(rowStep * 0.68);
+    return { yTop, rowStep, fontSize, textOffsetY };
   }
 
   // --- SHOP & SKILL TRAINING LAB INTERIOR ---
@@ -6097,28 +6552,31 @@
 
     const t = window.ZCR.t || ((k) => k);
     const allChoices = [...shop.items, { id: "_exit", name: t("shopLeave"), price: 0, isExit: true }];
-    const rowStep = allChoices.length >= 6 ? 36 : 42;
+    const layout = getShopRowLayout(allChoices.length);
     allChoices.forEach((item, idx) => {
-      const iy = 448 + idx * rowStep;
+      const rowTop = layout.yTop + idx * layout.rowStep;
+      const iy = rowTop + layout.textOffsetY;
       const selected = idx === shopState.cursor;
       const owned =
         (item.skill && player.skills[item.skill]) ||
         (item.grantPass === "halbtax" && player.hasHalbtax) ||
         (item.grantPass === "ga" && player.hasGA) ||
-        (item.grantGear && player[item.grantGear]) ||
+        (item.grantWatch && Array.isArray(player.ownedWatches) && player.ownedWatches.includes(item.grantWatch)) ||
+        (item.grantGear && !item.storyTrigger && player[item.grantGear]) ||
+        (item.robotModel && player.robotModel === item.robotModel && player.robotHp >= player.robotMaxHp) ||
         (item.trainingId && player.completedTrainings.has(item.trainingId));
 
       if (selected) {
-        drawRoundedBox(ctx, 36, iy - 24, 760, rowStep - 4, 8, "#1d4ed8", "#fde047", 2);
+        drawRoundedBox(ctx, 36, rowTop, 760, Math.max(20, layout.rowStep - 2), 7, "#1d4ed8", "#fde047", 2);
       }
 
       const nameCol = item.isExit ? "#fca5a5" : owned ? "#94a3b8" : selected ? "#fde047" : "#f8fafc";
-      drawCrispText(ctx, (selected ? "►  " : "    ") + item.name, 48, iy, { size: allChoices.length >= 6 ? 16 : 17.5, color: nameCol });
+      drawCrispText(ctx, (selected ? "►  " : "    ") + item.name, 48, iy, { size: layout.fontSize, color: nameCol });
 
       if (!item.isExit) {
         const priceStr = owned ? t("shopCompleted") : `CHF ${item.price}`;
         drawCrispText(ctx, priceStr, 780, iy, {
-          size: allChoices.length >= 6 ? 16.5 : 18,
+          size: layout.fontSize,
           align: "right",
           family: FONT_MONO,
           color: owned ? "#38bdf8" : player.chf >= item.price ? "#4ade80" : "#f87171"
@@ -6148,6 +6606,7 @@
 
     const eq = [];
     if (player.robotModel && (player.robotHp || 0) > 0) eq.push("ROBOT [F]");
+    if (Array.isArray(player.ownedWatches) && player.ownedWatches.length > 0) eq.push("⌚ WATCH [Y]");
     if (player.hydroflyGear) eq.push("HYDROFLY [H]");
     if (player.swimGear) eq.push("SWIM [H/O]");
     if (player.skiGear) eq.push("SKIS");
@@ -6764,10 +7223,10 @@
           stateTimer: sm.atkAnim || 0,
           attackMaxTimer: 15,
           comboStep: (sm.id % 3) + 1,
-          shirt: sm.kind === "vengeance_clone" ? "#1e1b4b" : p.shirt || "#991b1b",
-          pants: p.pants || "#1e293b",
-          skin: sm.kind === "vengeance_clone" ? "#a855f7" : p.skin || "#4ade80",
-          hair: p.hair || "#111827",
+          shirt: sm.kind === "vengeance_clone" ? "#1e1b4b" : p.shirt || "#f8fafc",
+          pants: p.pants || "#e2e8f0",
+          skin: sm.kind === "vengeance_clone" ? "#a855f7" : p.skin || "#fde8d7",
+          hair: p.hair || "#090d16",
           accent: sm.kind === "vengeance_clone" ? "#c084fc" : "#38bdf8",
           scale: 0.96
         },
@@ -7662,7 +8121,7 @@
       ctx.stroke();
     }
 
-    // 3. Top-Center Aiming Instruction Banner
+    // 3. Bottom-Center Aiming Instruction Banner (Never overlaps top HUD, Boss Bar, CC Banner, or Gear Pills!)
     const keyNum = (skillTarget.slotIdx || 0) + 1;
     const promptKey =
       skillTarget.mode === "blink"
@@ -7673,9 +8132,9 @@
         ? "aimUnitPrompt"
         : "aimLinePrompt";
     const bannerStr = tFn(promptKey, { skill: skillTarget.name || "SKILL", key: keyNum });
-    const bw = Math.min(820, Math.max(480, bannerStr.length * 8.6 + 40));
-    drawRoundedBox(ctx, (W - bw) / 2, 134, bw, 34, 9, "rgba(9, 13, 22, 0.95)", "#4ade80", 2.4);
-    drawCrispText(ctx, bannerStr, W / 2, 156, {
+    const bw = Math.min(860, Math.max(480, bannerStr.length * 8.4 + 40));
+    drawRoundedBox(ctx, (W - bw) / 2, 668, bw, 34, 9, "rgba(9, 13, 22, 0.95)", "#4ade80", 2.4);
+    drawCrispText(ctx, bannerStr, W / 2, 690, {
       size: 13,
       align: "center",
       family: FONT_MONO,
@@ -7722,6 +8181,7 @@
     drawSkillTargetReticle,
     drawZoneWorld,
     drawCaptiveRoli,
+    getShopRowLayout,
     drawShopInterior,
     drawCantonsModal
   });

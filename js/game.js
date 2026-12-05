@@ -147,6 +147,42 @@
     if ((e.code === "ArrowRight" || e.code === "KeyD") && dashIntent === 1) dashIntent = 0;
   });
 
+  function clearAllHeldKeys() {
+    for (const k in keys) keys[k] = false;
+    for (const k in justPressed) delete justPressed[k];
+    dashIntent = 0;
+  }
+
+  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+    window.addEventListener("blur", clearAllHeldKeys);
+  }
+  if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) clearAllHeldKeys();
+    });
+  }
+
+  function syncHeaderButtonStates() {
+    if (btnMission) btnMission.classList.toggle("active", game.mode === "dossier");
+    if (btnCantons) btnCantons.classList.toggle("active", game.mode === "cantons");
+    if (btnStats) btnStats.classList.toggle("active", game.mode === "stats");
+  }
+
+  function toggleOverlayModal(targetMode) {
+    const canToggleFrom = ["street", "dossier", "cantons", "stats"];
+    if (!canToggleFrom.includes(game.mode)) return;
+    if (game.player && (game.player.resurrectTimer || 0) > 0) return;
+    game.skillTarget = null;
+    game.hitstopTimer = 0;
+    if (game.mode === targetMode) {
+      game.mode = "street";
+    } else {
+      game.mode = targetMode;
+    }
+    syncHeaderButtonStates();
+    audio.sfxCursor();
+  }
+
   // Header Buttons
   const btnLang = document.getElementById("btn-lang");
   const btnMission = document.getElementById("btn-mission");
@@ -159,59 +195,41 @@
   syncDOMLanguage();
 
   if (btnLang) {
-    btnLang.addEventListener("click", () => {
+    btnLang.addEventListener("click", (e) => {
+      if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
       cycleLang();
       audio.sfxCursor();
     });
   }
 
-  btnCrt.addEventListener("click", () => {
+  btnCrt.addEventListener("click", (e) => {
+    if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
     const active = screenWrapper.classList.toggle("crt");
     btnCrt.classList.toggle("active", active);
     btnCrt.textContent = active ? t("btnCrtOn") : t("btnCrtOff");
   });
 
-  btnMute.addEventListener("click", () => {
+  btnMute.addEventListener("click", (e) => {
+    if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
     const muted = audio.toggleMute();
     btnMute.textContent = muted ? t("btnSoundOff") : t("btnSoundOn");
   });
 
-  btnMission.addEventListener("click", () => {
-    if (game.mode === "street") {
-      game.mode = "dossier";
-      btnMission.classList.add("active");
-      audio.sfxCursor();
-    } else if (game.mode === "dossier") {
-      game.mode = "street";
-      btnMission.classList.remove("active");
-      audio.sfxCursor();
-    }
+  btnMission.addEventListener("click", (e) => {
+    if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+    toggleOverlayModal("dossier");
   });
 
   if (btnCantons) {
-    btnCantons.addEventListener("click", () => {
-      if (game.mode === "street") {
-        game.mode = "cantons";
-        btnCantons.classList.add("active");
-        audio.sfxCursor();
-      } else if (game.mode === "cantons") {
-        game.mode = "street";
-        btnCantons.classList.remove("active");
-        audio.sfxCursor();
-      }
+    btnCantons.addEventListener("click", (e) => {
+      if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+      toggleOverlayModal("cantons");
     });
   }
 
-  btnStats.addEventListener("click", () => {
-    if (game.mode === "street") {
-      game.mode = "stats";
-      btnStats.classList.add("active");
-      audio.sfxCursor();
-    } else if (game.mode === "stats") {
-      game.mode = "street";
-      btnStats.classList.remove("active");
-      audio.sfxCursor();
-    }
+  btnStats.addEventListener("click", (e) => {
+    if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+    toggleOverlayModal("stats");
   });
 
   // Live Mouse Tracking & Right-Click Cancel for Hero Skill Targeting!
@@ -274,7 +292,16 @@
         }
       }
       if (my >= 600 && my <= 662) {
+        if (mx >= 24 && mx <= 256) {
+          pickRandomHeroSelection();
+        } else {
+          confirmHeroSelection();
+        }
+        return;
+      }
+      if (mx >= 896 && mx <= 1256 && my >= 82 && my <= 588) {
         confirmHeroSelection();
+        return;
       }
       return;
     }
@@ -303,20 +330,45 @@
 
     if (game.mode === "dossier") {
       game.mode = "street";
-      btnMission.classList.remove("active");
+      syncHeaderButtonStates();
       audio.sfxCursor();
       return;
     }
 
     if (game.mode === "cantons") {
       game.mode = "street";
-      if (btnCantons) btnCantons.classList.remove("active");
+      syncHeaderButtonStates();
       audio.sfxCursor();
       return;
     }
 
+    if (game.mode === "stats") {
+      game.mode = "street";
+      syncHeaderButtonStates();
+      audio.sfxCursor();
+      return;
+    }
+
+    if (game.mode === "victory") {
+      game.mode = "street";
+      audio.playMusic("street");
+      return;
+    }
+
     if (game.mode === "transit_ride") {
-      finishTransitRide();
+      const r = game.transitRide;
+      if (r && r.phase === "boarding") {
+        r.phase = "cruising";
+        r.phaseTimer = 0;
+      } else if (r && r.phase === "cruising" && ["sbb", "tgv", "tram", "bus"].includes(r.mode)) {
+        r.phase = "alighting";
+        r.phaseTimer = 52;
+        r.phaseMaxTimer = 52;
+        r.timer = 0;
+        if (audio.sfxSlideDoor) audio.sfxSlideDoor(true);
+      } else {
+        finishTransitRide();
+      }
       return;
     }
 
@@ -326,6 +378,7 @@
     }
 
     if (game.mode === "street") {
+      if (game.player && (game.player.resurrectTimer || 0) > 0) return;
       const activeSkills = (game.player && game.player.heroSkills) || HERO_SKILLS;
       if (my >= 9 && my <= 55) {
         for (let i = 0; i < activeSkills.length; i++) {
@@ -335,6 +388,11 @@
             return;
           }
         }
+      }
+      // Clickable 26-Cantons Progress Pill (top-left x: 12..246, y: 98..128)
+      if (!game.skillTarget && mx >= 12 && mx <= 246 && my >= 98 && my <= 128) {
+        toggleOverlayModal("cantons");
+        return;
       }
       if (game.skillTarget && my > 64) {
         confirmSkillTargetClick(mx, my);
@@ -405,11 +463,14 @@
 
     if (game.mode === "shop") {
       const shop = SHOPS[game.shopState.shopId];
+      if (!shop) return;
       const count = shop.items.length + 1;
-      const rowStep = count >= 6 ? 36 : 42;
+      const layout = window.ZCR.getShopRowLayout
+        ? window.ZCR.getShopRowLayout(count)
+        : { yTop: 432, rowStep: Math.min(42, Math.floor(214 / Math.max(1, count))) };
       for (let idx = 0; idx < count; idx++) {
-        const iy = 448 + idx * rowStep;
-        if (mx >= 36 && mx <= 796 && my >= iy - 24 && my <= iy - 24 + (rowStep - 4)) {
+        const rowTop = layout.yTop + idx * layout.rowStep;
+        if (mx >= 36 && mx <= 796 && my >= rowTop && my <= rowTop + layout.rowStep - 2) {
           game.shopState.cursor = idx;
           confirmShopSelection();
           return;
@@ -421,9 +482,31 @@
   // --- GAME STATE ---
   let uidCounter = 1;
 
+  function loadSavedHeroSelectIndex() {
+    try {
+      if (typeof localStorage !== "undefined") {
+        const savedId = localStorage.getItem("zcr_last_hero_id");
+        if (savedId) {
+          const foundIdx = MYTHIC_HEROES.findIndex((h) => h.id === savedId);
+          if (foundIdx >= 0) return foundIdx;
+        }
+      }
+    } catch (_) {}
+    return 0; // Start cleanly at index 0 (Paladin — first hero in roster) instead of forcing Demon Hunter!
+  }
+
+  function saveHeroSelectId(heroId) {
+    try {
+      if (typeof localStorage !== "undefined" && heroId) {
+        localStorage.setItem("zcr_last_hero_id", heroId);
+      }
+    } catch (_) {}
+  }
+
   const game = {
+    sessionId: 0,
     mode: "title", // title | hero_select | altar_revive | dossier | street | shop | transit_menu | transit_ride | elevator_ride | stats | victory
-    heroSelectIndex: 12, // Default: Demon Hunter (index 12 in 16 Mythic Heroes)
+    heroSelectIndex: loadSavedHeroSelectIndex(),
     altarState: { message: "" },
     gameOverInfo: null,
     zoneIndex: 1,
@@ -507,6 +590,8 @@
     p.ultTimer = 0;
     p.ultKind = null;
     p.demonTimer = 0;
+    p.evasionBuffTimer = 0;
+    p.reincarnationCd = 0;
     p.invulnShieldTimer = 0;
     p.windWalkTimer = 0;
     p.frostArmorTimer = 0;
@@ -521,12 +606,12 @@
     }
   }
 
-  function createPlayer(heroId = "demon_hunter") {
+  function createPlayer(heroId = "paladin") {
     const p = {
       isPlayer: true,
-      name: "Demon Hunter",
+      name: "Paladin",
       heroId,
-      heroStyle: "demonhunter",
+      heroStyle: "paladin",
       level: 1,
       xp: 0,
       xpNext: 60,
@@ -664,11 +749,24 @@
   function openHeroSelectNewGame() {
     audio.ensureContext();
     audio.sfxCursor();
+    game.skillTarget = null;
+    game.hitstopTimer = 0;
     game.mode = "hero_select";
+    syncHeaderButtonStates();
+  }
+
+  function pickRandomHeroSelection() {
+    let nextIdx = Math.floor(Math.random() * MYTHIC_HEROES.length);
+    if (MYTHIC_HEROES.length > 1 && nextIdx === game.heroSelectIndex) {
+      nextIdx = (nextIdx + 1) % MYTHIC_HEROES.length;
+    }
+    game.heroSelectIndex = nextIdx;
+    audio.sfxCursor();
   }
 
   function confirmHeroSelection() {
-    const chosen = MYTHIC_HEROES[game.heroSelectIndex] || MYTHIC_HEROES[12];
+    const chosen = MYTHIC_HEROES[game.heroSelectIndex] || MYTHIC_HEROES[0];
+    saveHeroSelectId(chosen.id);
     startNewGame(chosen.id);
   }
 
@@ -695,6 +793,9 @@
       row = (row + 1) % 4;
       game.heroSelectIndex = col * 4 + row;
       audio.sfxCursor();
+    }
+    if (justPressed["KeyR"]) {
+      pickRandomHeroSelection();
     }
     if (justPressed["KeyL"]) {
       cycleLang();
@@ -794,13 +895,18 @@
     if (rewardLevels > 0) grantPlayerLevelUp(rewardLevels);
     audio.sfxMissionComplete();
     // Open the next Mission Impossible Dossier Briefing!
+    game.skillTarget = null;
     game.mode = "dossier";
-    btnMission.classList.add("active");
+    syncHeaderButtonStates();
   }
 
   function startNewGame(heroId) {
     audio.ensureContext();
-    const chosenHero = heroId || (MYTHIC_HEROES[game.heroSelectIndex] && MYTHIC_HEROES[game.heroSelectIndex].id) || "demon_hunter";
+    game.sessionId = (game.sessionId || 0) + 1;
+    const chosenHero = heroId || (MYTHIC_HEROES[game.heroSelectIndex] && MYTHIC_HEROES[game.heroSelectIndex].id) || "paladin";
+    const chosenIdx = MYTHIC_HEROES.findIndex((h) => h.id === chosenHero);
+    if (chosenIdx >= 0) game.heroSelectIndex = chosenIdx;
+    game.skillTarget = null;
     game.player = createPlayer(chosenHero);
     game.bossDefeated = false;
     game.story = createStoryState();
@@ -824,7 +930,7 @@
     // Start right on ZÜRICH BAHNHOFSTRASSE (Zone 1) next to Ambassador Keller & Paradeplatz!
     loadZone(1, 420);
     game.mode = "dossier"; // Present Chapter 1 Mission Briefing!
-    btnMission.classList.add("active");
+    syncHeaderButtonStates();
     audio.sfxMissionComplete();
     audio.playMusic("street");
   }
@@ -1065,6 +1171,7 @@
     game.transitionAlpha = 0.75;
     game.hitstopTimer = 0;
     game.shakeTimer = 0;
+    game.skillTarget = null;
 
     // Sync City-Authentic Weather (Sunny / Rainy / Snowy / Indoor) on city changes or Alpine peaks!
     const cityChanged = prevCity !== zone.city;
@@ -1851,6 +1958,7 @@
   // --- DOOR OPEN + CHARACTER WALK-IN / WALK-OUT PORTAL ANIMATIONS (SHOPS, BUILDINGS, ELEVATORS & STATIONS!) ---
   function startPortalEnter(targetType, doorX, label, onComplete) {
     const p = game.player;
+    game.skillTarget = null;
     if (!p) {
       if (onComplete) onComplete();
       return;
@@ -1860,7 +1968,12 @@
     p.vx = 0;
     p.vz = 0;
     p.vy = 0;
+    p.y = 0;
+    p.supportY = 0;
+    p.onLadder = false;
+    p.activeLadder = null;
     game.mode = "portal_anim";
+    syncHeaderButtonStates();
     game.portalAnim = {
       phase: "enter",
       targetType,
@@ -1877,8 +1990,10 @@
 
   function startPortalExit(targetType, doorX, endZ = 550, onComplete = null) {
     const p = game.player;
+    game.skillTarget = null;
     if (!p) {
       game.mode = "street";
+      syncHeaderButtonStates();
       if (onComplete) onComplete();
       return;
     }
@@ -1886,6 +2001,10 @@
     else audio.sfxDoor();
     p.x = doorX;
     p.z = 468;
+    p.y = 0;
+    p.supportY = 0;
+    p.onLadder = false;
+    p.activeLadder = null;
     p.vx = 0;
     p.vz = 0;
     p.vy = 0;
@@ -1900,6 +2019,7 @@
       game.camX = Math.max(0, Math.min(zone.width - VIEW_W, doorX - VIEW_W * 0.45));
     }
     game.mode = "portal_anim";
+    syncHeaderButtonStates();
     game.portalAnim = {
       phase: "exit",
       targetType,
@@ -1927,10 +2047,13 @@
       if (pa && pa.phase === "exit") {
         p.x = pa.doorX;
         p.z = pa.endZ;
+        if (p.isParagliding) p.y = 85;
+        else if (p.isHydroflying) p.y = 44;
       }
     }
     if (pa && pa.phase === "exit") {
       game.mode = "street";
+      syncHeaderButtonStates();
     }
     if (pa && typeof pa.onComplete === "function") {
       pa.onComplete();
@@ -2059,8 +2182,9 @@
 
   function openTransitBoard(defaultMode = "sbb", targetZoneOverride = null, stationMode = null) {
     audio.sfxDoor();
-    btnStats.classList.remove("active");
-    btnMission.classList.remove("active");
+    game.skillTarget = null;
+    game.hitstopTimer = 0;
+    syncHeaderButtonStates();
 
     const activeStationMode = stationMode || null;
     const reachableGroups = getReachableCityGroups(game.zoneIndex, activeStationMode);
@@ -2074,9 +2198,9 @@
         else if (game.story.foxStep === 1) focusZoneId = 29; // Zoo Zürich
         else focusZoneId = game.zoneIndex === 0 ? 30 : 0; // HB -> Uetliberg!
       } else if (chap === 2) {
-        focusZoneId = game.player.learnedSwiss ? 34 : 33; // Hallenbad Oerlikon -> Interlaken Ost
+        focusZoneId = !game.player.learnedSwiss ? 33 : !game.story.heidiDone ? 70 : 34; // Hallenbad -> Heididorf -> Interlaken Ost
       } else if (chap === 3) {
-        focusZoneId = 18; // Prime Tower Fl.1
+        focusZoneId = !game.story.federerDone ? 10 : 18; // Basel (Roger Federer) -> Prime Tower Fl.1
       } else if (chap === 4) {
         focusZoneId = game.story.munichDone ? 36 : 35; // Munich -> London
       } else if (chap === 5) {
@@ -2552,7 +2676,10 @@
     audio.sfxDoor();
     audio.playMusic("shop");
     audio.speakShopWelcome(shop, ZONES[game.zoneIndex]);
+    game.skillTarget = null;
+    game.hitstopTimer = 0;
     game.mode = "shop";
+    syncHeaderButtonStates();
     game.shopState = {
       shopId,
       cursor: 0,
@@ -2642,6 +2769,7 @@
       (choice.skill && p.skills[choice.skill]) ||
       (choice.grantPass === "halbtax" && p.hasHalbtax) ||
       (choice.grantPass === "ga" && p.hasGA) ||
+      (choice.grantWatch && Array.isArray(p.ownedWatches) && p.ownedWatches.includes(choice.grantWatch)) ||
       (choice.grantGear && !choice.storyTrigger && p[choice.grantGear]) ||
       (choice.robotModel && p.robotModel === choice.robotModel && p.robotHp >= p.robotMaxHp) ||
       (choice.trainingId && p.completedTrainings.has(choice.trainingId));
@@ -3395,6 +3523,8 @@
       game.groundWaves.push({ x: p.x, z: p.z, radius: 14, maxRadius: 95, life: 14, maxLife: 14, isPlayerWave: true });
       p.x = destX;
       p.z = destZ;
+      p.onLadder = false;
+      p.activeLadder = null;
       if (zone.hasSwimmableLake && !p.isParagliding) {
         const wl = zone.waterZStart || 590;
         if (!p.waterGearMode && p.z > wl - 8) p.z = wl - 10;
@@ -4704,6 +4834,7 @@
     const sy = p.z - p.y - 54;
 
     // 10.0-Second (600 ticks at 60fps) Dramatic Altar Resurrection Ceremony!
+    game.skillTarget = null;
     p.resurrectTimer = 600;
     p.resurrectMaxTimer = 600;
     p.resurrectCost = costPaid;
@@ -4892,7 +5023,9 @@
         finalChf: p.chf,
         cantonsDone: game.completedCantons ? game.completedCantons.size : 0
       };
+      game.skillTarget = null;
       game.mode = "game_over";
+      syncHeaderButtonStates();
       return;
     }
 
@@ -5074,36 +5207,9 @@
       }
     }
 
-    // Cast / Aim Mythic Hero Abilities [1..4] (Left-Click on map confirms targeted skills; [ESC / RMB] cancels)!
-    if (game.skillTarget && justPressed["Escape"]) {
-      cancelSkillTargeting(true);
-      return;
-    }
-    if (justPressed["Digit1"]) triggerSkillSlot(0);
-    if (justPressed["Digit2"]) triggerSkillSlot(1);
-    if (justPressed["Digit3"]) triggerSkillSlot(2);
-    if (justPressed["Digit4"]) triggerSkillSlot(3);
-
-    if (justPressed["KeyB"]) {
-      game.mode = "dossier";
-      btnMission.classList.add("active");
-      return audio.sfxCursor();
-    }
-
-    if (justPressed["KeyC"]) {
-      game.mode = "cantons";
-      if (btnCantons) btnCantons.classList.add("active");
-      return audio.sfxCursor();
-    }
-
-    if (justPressed["Tab"] || justPressed["KeyI"]) {
-      game.mode = "stats";
-      btnStats.classList.add("active");
-      return audio.sfxCursor();
-    }
-
-    // 10-SECOND (600-TICK) HERO RESURRECTION CEREMONY PROGRESSION!
+    // 10-SECOND (600-TICK) HERO RESURRECTION CEREMONY PROGRESSION (Blocks skills, modals & movement until reborn)!
     if ((p.resurrectTimer || 0) > 0) {
+      game.skillTarget = null;
       p.resurrectTimer--;
       const maxT = p.resurrectMaxTimer || 600;
       const progress = Math.max(0, Math.min(1, 1 - p.resurrectTimer / maxT));
@@ -5190,6 +5296,31 @@
           }
         }
       }
+      return;
+    }
+
+    // Cast / Aim Mythic Hero Abilities [1..4] (Left-Click on map confirms targeted skills; [ESC / RMB] cancels)!
+    if (game.skillTarget && justPressed["Escape"]) {
+      cancelSkillTargeting(true);
+      return;
+    }
+    if (justPressed["Digit1"]) triggerSkillSlot(0);
+    if (justPressed["Digit2"]) triggerSkillSlot(1);
+    if (justPressed["Digit3"]) triggerSkillSlot(2);
+    if (justPressed["Digit4"]) triggerSkillSlot(3);
+
+    if (justPressed["KeyB"]) {
+      toggleOverlayModal("dossier");
+      return;
+    }
+
+    if (justPressed["KeyC"]) {
+      toggleOverlayModal("cantons");
+      return;
+    }
+
+    if (justPressed["Tab"] || justPressed["KeyI"]) {
+      toggleOverlayModal("stats");
       return;
     }
 
@@ -5284,9 +5415,8 @@
       }
     }
 
-    const interactPressed =
-      !p.onLadder &&
-      (justPressed["KeyE"] || justPressed["Enter"] || ((justPressed["ArrowUp"] || justPressed["KeyW"]) && !nearLadder));
+    // Explicit [E] / [Enter] interaction — walking UP with [W / ↑] never accidentally sucks you into shops or stations!
+    const interactPressed = !p.onLadder && (justPressed["KeyE"] || justPressed["Enter"]);
 
     // 0b. 26-CANTON SWISS CONFEDERATION MISSION POST ([E])!
     const currCantonCode = getZoneCantonCode ? getZoneCantonCode(zone) : null;
@@ -6190,7 +6320,7 @@
               vx: Math.cos(ang) * 13.5,
               vz: Math.sin(ang) * 13.5,
               vy: 0,
-              damage: computePlayerScaledDamage(20 + p.level * 4, nearest),
+              damage: 20 + p.level * 4,
               visualKind: "tennis_ace",
               color: "#bef264",
               life: 36,
@@ -6776,6 +6906,7 @@
       const e = game.enemies[i];
       if ((e.allyBuffTimer || 0) > 0) e.allyBuffTimer--;
       if ((e.collabRushTimer || 0) > 0) e.collabRushTimer--;
+      if ((e.banishTimer || 0) > 0) e.banishTimer--;
       const hasQuillVenom = (e.quillPoisonTimer || 0) > 0;
       if (hasQuillVenom && e.state !== "ko") {
         e.quillPoisonTimer--;
@@ -6828,7 +6959,7 @@
 
         if (e.stateTimer <= 0) {
           const nightRewardMult = game.isNight ? 1.35 : 1.0;
-            if (e.isParagliding || e.isAirEnemy) {
+          if (e.isParagliding || e.isAerial || e.isHydroflying) {
             const paraCash = Math.round(52 * (1 + ((e.level || 1) - 1) * 0.65) * nightRewardMult);
             p.chf += paraCash;
             audio.sfxCoin();
@@ -6856,7 +6987,10 @@
             audio.sfxBountyArrest();
             addFloatText(`★ ${zone.apacBossId} CHIEF DEFEATED! +CHF ${cAmt}! ★`, p.x - game.camX, p.z - 140, "#4ade80");
             if (game.story.chapter === 6 && game.story.seoulDone && game.story.singaporeDone && game.story.apacCleared.size >= 2) {
-              setTimeout(() => checkAdvanceChapter6(), 900);
+              const sid = game.sessionId;
+              setTimeout(() => {
+                if (game.sessionId === sid) checkAdvanceChapter6();
+              }, 900);
             }
           }
 
@@ -6889,8 +7023,13 @@
             game.story.chapter = 8;
             audio.sfxVictory();
             addBubble("AMBASSADOR KELLER IS RESCUED!!", p, 140);
+            const sid = game.sessionId;
             setTimeout(() => {
-              if (game.bossDefeated) game.mode = "victory";
+              if (game.sessionId === sid && game.bossDefeated) {
+                game.skillTarget = null;
+                game.mode = "victory";
+                syncHeaderButtonStates();
+              }
             }, 2200);
           }
         }
@@ -7405,17 +7544,17 @@
     drawRect(ctx, 18, 42, 76, 6, "#090d16");
     drawRect(ctx, 18, 42, Math.round(76 * Math.min(1, p.xp / p.xpNext)), 6, "#38bdf8");
 
-    // 2. Dual Stacked HP (or Active Robot Armor HP / Mounted Bike HP!) & Hero MP Bars!
+    // 2. Dual Stacked HP (or Active Robot Armor HP / Mounted Bike HP!) & Hero MP Bars (strictly clamped to 0..1)!
     if (p.inRobot && (p.robotHp || 0) > 0) {
       drawRoundedBox(ctx, 108, 9, 158, 20, 5, "#0f172a", "#38bdf8", 1.8);
-      const rRatio = Math.max(0, p.robotHp / Math.max(1, p.robotMaxHp || 260));
+      const rRatio = Math.min(1, Math.max(0, p.robotHp / Math.max(1, p.robotMaxHp || 260)));
       const rCol = rRatio > 0.5 ? "#06b6d4" : rRatio > 0.25 ? "#eab308" : "#ef4444";
       if (rRatio > 0) drawRoundedBox(ctx, 110, 11, Math.max(6, Math.round(154 * rRatio)), 16, 4, rCol);
       drawCrispText(ctx, `🤖${p.robotHp}/${p.robotMaxHp}`, 270, 24, { size: 12, color: "#67e8f9", family: FONT_MONO });
     } else if (p.microRide && (p.microHp || 0) > 0) {
       const isBike = p.microRide === "publibike";
       const mMax = Math.max(1, p.microMaxHp || (isBike ? PUBLIBIKE_MAX_HP : ESCOOTER_MAX_HP));
-      const mRatio = Math.max(0, p.microHp / mMax);
+      const mRatio = Math.min(1, Math.max(0, p.microHp / mMax));
       const mCol = mRatio > 0.5 ? (isBike ? "#0284c7" : "#14b8a6") : mRatio > 0.25 ? "#eab308" : "#ef4444";
       drawRoundedBox(ctx, 108, 9, 158, 20, 5, "#0f172a", "#fde047", 1.8);
       if (mRatio > 0) drawRoundedBox(ctx, 110, 11, Math.max(6, Math.round(154 * mRatio)), 16, 4, mCol);
@@ -7426,7 +7565,7 @@
       });
     } else {
       drawRoundedBox(ctx, 108, 9, 158, 20, 5, "#1e293b", "#475569", 1.5);
-      const hpRatio = Math.max(0, p.hp / p.maxHp);
+      const hpRatio = Math.min(1, Math.max(0, p.hp / Math.max(1, p.maxHp)));
       const barCol = hpRatio > 0.5 ? "#22c55e" : hpRatio > 0.25 ? "#eab308" : "#ef4444";
       if (hpRatio > 0) drawRoundedBox(ctx, 110, 11, Math.max(6, Math.round(154 * hpRatio)), 16, 4, barCol);
       drawCrispText(
@@ -7443,7 +7582,7 @@
     }
 
     drawRoundedBox(ctx, 108, 34, 158, 20, 5, "#0f172a", "#0284c7", 1.5);
-    const mpRatio = Math.max(0, (p.mp || 0) / Math.max(1, p.maxMp || 65));
+    const mpRatio = Math.min(1, Math.max(0, (p.mp || 0) / Math.max(1, p.maxMp || 65)));
     if (mpRatio > 0) drawRoundedBox(ctx, 110, 36, Math.max(6, Math.round(154 * mpRatio)), 16, 4, "#0284c7");
     drawCrispText(ctx, `${t("hudMp")} ${p.mp}/${p.maxMp}`, 272, 49, { size: 12.5, color: "#7dd3fc", family: FONT_MONO });
 
@@ -7567,6 +7706,8 @@
         zoneIndex: game.zoneIndex,
         foxStep: game.story.foxStep,
         learnedSwiss: p.learnedSwiss,
+        heidiDone: Boolean(game.story.heidiDone),
+        federerDone: Boolean(game.story.federerDone),
         munichDone: game.story.munichDone,
         canadaDone: game.story.canadaDone,
         seoulDone: game.story.seoulDone,
@@ -7714,7 +7855,20 @@
       });
     }
 
-    // LIVE FREEZE / STUN / ROOT / DIZZY / POISON COUNTDOWN BANNER (TOP-CENTER SO PLAYER ALWAYS KNOWS DURATION!)
+    const boss = game.enemies.find((e) => e.type === "boss" && e.hp > 0);
+    if (boss) {
+      drawRoundedBox(ctx, 320, 100, 640, 38, 10, "#090d16", "#facc15", 2.5);
+      drawRoundedBox(ctx, 326, 106, 628, 26, 6, "#450a0a");
+      const bw = Math.max(6, Math.min(624, Math.round(624 * Math.max(0, boss.hp / Math.max(1, boss.maxHp)))));
+      drawRoundedBox(ctx, 328, 108, bw, 22, 5, "#dc2626");
+      drawCrispText(ctx, `LV.${boss.level} BOSS: BIG UELI — DEFEAT HIM TO RESCUE AMBASSADOR KELLER!`, 640, 125, {
+        size: 15,
+        align: "center",
+        color: "#fef08a"
+      });
+    }
+
+    // LIVE FREEZE / STUN / ROOT / DIZZY / POISON COUNTDOWN BANNER (Stacks cleanly below Boss bar when Boss is present!)
     if ((p.resurrectTimer || 0) <= 0) {
       let ccTicks = 0;
       let ccMax = 120;
@@ -7751,7 +7905,7 @@
         const secStr = (ccTicks / 60).toFixed(1);
         const boxW = 540;
         const boxX = Math.round((VIEW_W - boxW) / 2);
-        const boxY = 98;
+        const boxY = boss ? 144 : 98;
         drawRoundedBox(ctx, boxX, boxY, boxW, 48, 10, "rgba(15, 23, 42, 0.94)", ccCol, 2.5);
         drawCrispText(ctx, ccTitle, VIEW_W / 2, boxY + 19, {
           size: 14.5,
@@ -7817,19 +7971,6 @@
         outline: null
       }
     );
-
-    const boss = game.enemies.find((e) => e.type === "boss" && e.hp > 0);
-    if (boss) {
-      drawRoundedBox(ctx, 320, 100, 640, 38, 10, "#090d16", "#facc15", 2.5);
-      drawRoundedBox(ctx, 326, 106, 628, 26, 6, "#450a0a");
-      const bw = Math.max(6, Math.round(624 * (boss.hp / boss.maxHp)));
-      drawRoundedBox(ctx, 328, 108, bw, 22, 5, "#dc2626");
-      drawCrispText(ctx, `LV.${boss.level} BOSS: BIG UELI — DEFEAT HIM TO RESCUE AMBASSADOR KELLER!`, 640, 125, {
-        size: 15,
-        align: "center",
-        color: "#fef08a"
-      });
-    }
   }
 
   function drawSpeechBubbles() {
@@ -8388,14 +8529,24 @@
       color: "#fde047"
     });
 
-    if (Math.floor(time / 450) % 2 === 0) {
-      drawRoundedBox(ctx, 210, 568, 860, 62, 14, "#16a34a", "#ffffff", 3);
-      drawCrispText(ctx, t("titleStartBtn"), 640, 607, {
-        size: 21,
-        align: "center",
-        color: "#ffffff"
-      });
-    }
+    // Always-visible Start Button with smooth golden glow pulse (never vanishes!)
+    const startGlow = 0.5 + 0.5 * Math.sin(time * 0.007);
+    drawRoundedBox(
+      ctx,
+      210,
+      568,
+      860,
+      62,
+      14,
+      startGlow > 0.5 ? "#16a34a" : "#15803d",
+      startGlow > 0.5 ? "#fde047" : "#ffffff",
+      3 + startGlow * 1.5
+    );
+    drawCrispText(ctx, t("titleStartBtn"), 640, 607, {
+      size: 21,
+      align: "center",
+      color: "#ffffff"
+    });
   }
 
   function drawVictoryScreen(time) {
@@ -8471,7 +8622,7 @@
         justPressed["Escape"]
       ) {
         game.mode = "street";
-        btnMission.classList.remove("active");
+        syncHeaderButtonStates();
         audio.sfxCursor();
       }
     } else if (game.mode === "street") {
@@ -8496,13 +8647,13 @@
         justPressed["KeyX"]
       ) {
         game.mode = "street";
-        if (btnCantons) btnCantons.classList.remove("active");
+        syncHeaderButtonStates();
         audio.sfxCursor();
       }
     } else if (game.mode === "stats") {
       if (justPressed["Tab"] || justPressed["KeyI"] || justPressed["Escape"] || justPressed["KeyK"] || justPressed["KeyX"]) {
         game.mode = "street";
-        btnStats.classList.remove("active");
+        syncHeaderButtonStates();
         audio.sfxCursor();
       }
     } else if (game.mode === "victory") {
@@ -8641,17 +8792,19 @@
 
   function spawnFedererRallyAlly(p) {
     game.summons = game.summons.filter((s) => s.kind !== "federer_ally");
-    game.summons.push({
+    const fedSummon = {
       id: uidCounter++,
       kind: "federer_ally",
       x: p.x + (p.facing >= 0 ? -56 : 56),
-      z: Math.max(Z_MIN + 14, Math.min(Z_MAX - 14, p.z + 8)),
+      z: p.z + 8,
       y: 0,
       facing: p.facing || 1,
       timer: 5400, // 90 seconds of cross-scene Grand Slam rally support!
       atkCd: 12,
       atkAnim: 0
-    });
+    };
+    fedSummon.z = clampSummonZToDryLand(fedSummon, fedSummon.z, ZONES[game.zoneIndex]);
+    game.summons.push(fedSummon);
   }
 
   function triggerFedererMissionBlessing() {
