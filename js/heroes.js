@@ -3,15 +3,15 @@
   "use strict";
 
   let currentLang = "en"; // "en" | "zh" | "de"
-  const GAME_VERSION = "1.1.3";
+  const GAME_VERSION = "1.2.0";
 
   const I18N = {
     en: {
       langLabel: "LANG: EN",
-      gameTitle: "LIMMAT CITY RANSOM v1.1.3",
+      gameTitle: "LIMMAT CITY RANSOM v1.2.0",
       gameSub: "OPERATION EDELWEISS • 16 MYTHIC HEROES",
       headerSubtitle: "ZÜRICH • REGA ALPS • INTERLAKEN • MUNICH • LONDON • TORONTO / VANCOUVER • SEOUL • SINGAPORE",
-      btnMission: "MISSION [B]",
+      btnMission: "MISSION GUIDE [B]",
       btnCantons: "26 CANTONS [C]",
       btnStats: "STATS [TAB]",
       btnCrtOff: "CRT: OFF",
@@ -223,14 +223,21 @@
       gameOverRestartBtn: "CLICK OR PRESS [ENTER / SPACE / R] TO START A NEW GAME",
       mapLegendDone: "Completed Canton",
       mapLegendTodo: "Uncompleted Canton",
-      mapLegendHere: "Current Location"
+      mapLegendHere: "Current Location",
+      hudMissionGuidePill: "📋 MISSION GUIDE [B]",
+      tankBoardToast: "🛡️ SWISS PANZER 87 TANK BOARDED! [J / CLICK] 120MM CANNON • [K] COAX MG • [F] EXIT!",
+      tankExitToast: "🛡️ EXITED PANZER 87 TANK — PRESS [E / F] NEAR TANK TO RE-BOARD!",
+      tankBreakToast: "💥 PANZER 87 DAMAGED! RETURN TO TANK DEPOT [E] FOR RESERVE TANK!",
+      tankDeployToast: "🔧 RESERVE SWISS PANZER 87 DEPLOYED! FULL 650 ARMOR HP!",
+      hudHintTankExit: "🛡️ TANK {hp}HP [F] EXIT",
+      hudHintTankEnter: "🛡️ PANZER 87 [E/F] DRIVE"
     },
     zh: {
       langLabel: "语言: 中文",
-      gameTitle: "利马特河物语 v1.1.3：雪绒花行动",
+      gameTitle: "利马特河物语 v1.2.0：雪绒花行动",
       gameSub: "四大奇幻阵营 • 16位神话英雄",
       headerSubtitle: "苏黎世班霍夫大街 • REGA高山救援 • 因特拉肯 • 慕尼黑 • 伦敦 • 加拿大 • 首尔 • 新加坡",
-      btnMission: "任务 [B]",
+      btnMission: "任务指南 [B]",
       btnCantons: "瑞士26州 [C]",
       btnStats: "状态 [TAB]",
       btnCrtOff: "扫描线: 关",
@@ -442,14 +449,21 @@
       gameOverRestartBtn: "点击画面或按 [ENTER / 空格 / R] 重新开始新游戏",
       mapLegendDone: "已完成该州任务",
       mapLegendTodo: "未完成该州任务",
-      mapLegendHere: "当前所在州"
+      mapLegendHere: "当前所在州",
+      hudMissionGuidePill: "📋 任务指南 [B]",
+      tankBoardToast: "🛡️ 已驾驶瑞士豹2主战坦克！[J / 点击] 120mm主炮 • [K] 同轴机枪 • [F] 下车！",
+      tankExitToast: "🛡️ 已离开瑞士主战坦克 —— 靠近坦克按 [E / F] 重新驾驶！",
+      tankBreakToast: "💥 坦克装甲损毁！返回左侧坦克补给坪按 [E] 呼叫备用坦克！",
+      tankDeployToast: "🔧 备用瑞士87式豹2坦克已空投部署！满编 650 装甲！",
+      hudHintTankExit: "🛡️ 坦克 {hp}HP [F] 下车",
+      hudHintTankEnter: "🛡️ 87式坦克 [E/F] 驾驶"
     },
     de: {
       langLabel: "SPRACHE: DE",
-      gameTitle: "LIMMAT CITY RANSOM v1.1.3",
+      gameTitle: "LIMMAT CITY RANSOM v1.2.0",
       gameSub: "OPERATION EDELWEISS • 16 MYTHISCHE HELDEN",
       headerSubtitle: "BAHNHOFSTRASSE • REGA ALPEN • INTERLAKEN • MÜNCHEN • LONDON • KANADA • SEOUL • SINGAPUR",
-      btnMission: "MISSION [B]",
+      btnMission: "MISSIONS-GUIDE [B]",
       btnCantons: "26 KANTONE [C]",
       btnStats: "WERTE [TAB]",
       btnCrtOff: "CRT: AUS",
@@ -661,7 +675,14 @@
       gameOverRestartBtn: "KLICKEN ODER [ENTER / LEERTASTE / R] FÜR NEUES SPIEL",
       mapLegendDone: "Kanton erledigt",
       mapLegendTodo: "Kanton offen",
-      mapLegendHere: "Aktueller Ort"
+      mapLegendHere: "Aktueller Ort",
+      hudMissionGuidePill: "📋 MISSIONS-GUIDE [B]",
+      tankBoardToast: "🛡️ SCHWEIZER PANZER 87 ÜBERNOMMEN! [J / KLICK] 120MM KANONE • [K] MG • [F] AUSSTEIGEN!",
+      tankExitToast: "🛡️ PANZER 87 VERLASSEN — [E / F] BEIM PANZER ZUM EINSTEIGEN!",
+      tankBreakToast: "💥 PANZER 87 BESCHÄDIGT! AM DEPOT [E] RESERVEPANZER ANFORDERN!",
+      tankDeployToast: "🔧 RESERVE-PANZER 87 EINGESETZT! VOLLE 650 PANZERUNG!",
+      hudHintTankExit: "🛡️ PANZER {hp}HP [F] RAUS",
+      hudHintTankEnter: "🛡️ PANZER 87 [E/F] FAHREN"
     }
   };
 

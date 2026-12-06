@@ -57,6 +57,11 @@
     computeSwissFare,
     createStoryState,
     getCurrentMission,
+    getSpecialMissionById,
+    getGuideEntries,
+    getActiveMissionHudInfo,
+    getMissionTargetZoneForTransit,
+    GUIDE_LAYOUT,
     getZoneStoryNPC,
     drawMissionDossierModal,
     drawRect,
@@ -85,6 +90,7 @@
     drawPlayerStatusTimerBadge,
     drawParkedMicromobility,
     drawSkillTargetReticle,
+    drawMissionWaypointArrow,
     drawZoneWorld,
     drawCaptiveRoli,
     drawShopInterior,
@@ -329,6 +335,46 @@
     }
 
     if (game.mode === "dossier") {
+      const GL = GUIDE_LAYOUT;
+      const entries = getGuideEntries ? getGuideEntries(game.story) : [];
+      if (GL && entries.length > 0) {
+        // 1. Click a Mission Row in Left Sidebar
+        if (mx >= GL.listX && mx <= GL.listX + GL.listW) {
+          for (let i = 0; i < entries.length; i++) {
+            const ry = GL.listY + i * GL.rowStep;
+            if (my >= ry && my <= ry + GL.rowH) {
+              const alreadySel = game.story.guideSelectedIndex === i;
+              game.story.guideSelectedIndex = i;
+              if (alreadySel) {
+                game.story.trackedMissionId = entries[i].id;
+                audio.sfxMissionComplete();
+              } else {
+                audio.sfxCursor();
+              }
+              return;
+            }
+          }
+        }
+        // 2. Click "★ TRACK THIS MISSION [T]" Button
+        const tb = GL.trackBtn;
+        if (mx >= tb.x && mx <= tb.x + tb.w && my >= tb.y && my <= tb.y + tb.h) {
+          const selIdx = Math.max(0, Math.min(entries.length - 1, game.story.guideSelectedIndex || 0));
+          game.story.trackedMissionId = entries[selIdx].id;
+          audio.sfxMissionComplete();
+          return;
+        }
+        // 3. Click "► DEPLOY / RESUME" Button or Outside Panel -> Close Guide
+        const rb = GL.resumeBtn;
+        const inResume = mx >= rb.x && mx <= rb.x + rb.w && my >= rb.y && my <= rb.y + rb.h;
+        const outside =
+          mx < GL.panelX || mx > GL.panelX + GL.panelW || my < GL.panelY || my > GL.panelY + GL.panelH;
+        if (inResume || outside) {
+          game.mode = "street";
+          syncHeaderButtonStates();
+          audio.sfxCursor();
+        }
+        return;
+      }
       game.mode = "street";
       syncHeaderButtonStates();
       audio.sfxCursor();
@@ -389,13 +435,37 @@
           }
         }
       }
+      // Clickable Live Mission Objective Strip (y: 66..94) -> Open Mission Guide Immediately!
+      if (!game.skillTarget && my >= 66 && my <= 94) {
+        toggleOverlayModal("dossier");
+        return;
+      }
       // Clickable 26-Cantons Progress Pill (top-left x: 12..246, y: 98..128)
       if (!game.skillTarget && mx >= 12 && mx <= 246 && my >= 98 && my <= 128) {
         toggleOverlayModal("cantons");
         return;
       }
+      // Clickable Mission Guide HUD Pill (top-left x: 254..468, y: 98..128)
+      if (!game.skillTarget && mx >= 254 && mx <= 468 && my >= 98 && my <= 128) {
+        toggleOverlayModal("dossier");
+        return;
+      }
       if (game.skillTarget && my > 64) {
         confirmSkillTargetClick(mx, my);
+        return;
+      }
+      // Driving Swiss Panzer 87 Tank -> Left-Click Anywhere on Battlefield Aims Turret & Fires 120mm Cannon!
+      if (game.player && game.player.inTank && (game.player.tankHp || 0) > 0 && my > 128) {
+        const worldClickX = mx + game.camX;
+        const dxClick = worldClickX - game.player.x;
+        if (Math.abs(dxClick) > 12) {
+          game.player.facing = dxClick >= 0 ? 1 : -1;
+        }
+        const turretY = game.player.z - 55;
+        const dyClick = my - turretY;
+        const rawPitch = Math.atan2(dyClick, Math.max(45, Math.abs(dxClick)));
+        game.player.tankBarrelPitch = Math.max(-0.42, Math.min(0.18, rawPitch));
+        performPlayerAttack("punch", my);
         return;
       }
     }
@@ -708,6 +778,14 @@
       hitTargets: new Set(),
       inFighterJet: false,
       jetCannonToggle: 0,
+      inTank: false,
+      tankHp: 650,
+      tankMaxHp: 650,
+      tankRecoil: 0,
+      tankCannonCd: 0,
+      tankMgCd: 0,
+      tankBarrelPitch: 0,
+      parkedTank: null,
       microRide: null, // "publibike" | "escooter" | null
       microTimer: 0,
       microHp: 0,
@@ -921,6 +999,7 @@
     game.isNight = false;
     game.nocturnalEpochs = 0;
     game.zoneRespawnState = {};
+    game.bunkerGateAnims = { gate1: 0, gate2: 0 };
     game.zoneIndex = -1;
     game.weather = "sunny";
     game.weatherTimer = 2100;
@@ -983,13 +1062,32 @@
         tatzelwurm: "🐉",
         berggeist: "👻",
         enemy_jet: "✈️",
-        sky_gunship: "🚁"
+        sky_gunship: "🚁",
+        terrorist_tank: "🛡️",
+        heavy_tank: "🔥",
+        bunker_turret: "🎯"
       };
       skillBadge = bIcons[tpl.beastKind] || "🐾";
     } else if (tpl.isMotoGang) {
       enemySkills = [];
       squadRole = "flanker";
       skillBadge = "🏍️";
+    } else if (tpl.isNuclearBoss) {
+      enemySkills = ["dizzy_star", "cripple_slow", "storm_bolt", "squad_roar", "shockwave"];
+      squadRole = "boss";
+      skillBadge = "☢️";
+    } else if (tpl.isBunkerBoss) {
+      enemySkills = ["dizzy_star", "storm_bolt", "squad_roar", "bladestorm", "avatar"];
+      squadRole = "boss";
+      skillBadge = "🏔️";
+    } else if (tpl.type === "terrorist_heavy") {
+      enemySkills = ["dizzy_star", "shockwave", "squad_roar"];
+      squadRole = "vanguard";
+      skillBadge = "🛡️";
+    } else if (tpl.type === "terrorist_commando") {
+      enemySkills = ["cripple_slow", "dizzy_star"];
+      squadRole = "caster";
+      skillBadge = "🔫";
     } else if (tpl.type === "boss") {
       enemySkills = ["dizzy_star", "cripple_slow", "storm_bolt", "squad_heal", "bladestorm", "avatar"];
       squadRole = "boss";
@@ -1025,6 +1123,14 @@
       isBeast: Boolean(tpl.isBeast),
       beastKind: tpl.beastKind || null,
       isMotoGang: Boolean(tpl.isMotoGang),
+      isTerrorist: Boolean(tpl.isTerrorist),
+      isEnemyTank: Boolean(tpl.isEnemyTank),
+      isTurret: Boolean(tpl.isTurret),
+      isNuclearBoss: Boolean(tpl.isNuclearBoss),
+      isBunkerBoss: Boolean(tpl.isBunkerBoss),
+      tankTelegraph: 0,
+      tankRecoil: 0,
+      bunkerChamber: 0,
       motoWindup: 0,
       motoChargeTimer: 0,
       isAerial: Boolean(tpl.isAerial),
@@ -1113,6 +1219,17 @@
     p.vy = 0;
     p.inWater = false;
     p.inFighterJet = Boolean(zone.isAirBaseZone && p.x >= (zone.jetLaunchX || 620));
+    if (!zone.isNuclearPlantZone) {
+      p.inTank = false;
+      if (p.parkedTank && p.parkedTank.zoneId !== index) p.parkedTank = null;
+    } else if ((p.tankHp || 0) <= 0 && !p.parkedTank) {
+      p.tankMaxHp = 650;
+      p.tankHp = 650;
+    }
+    if (zone.isBunkerZone && game.story && game.story.specialOps && game.story.specialOps.bunker) {
+      const bOp = game.story.specialOps.bunker;
+      game.bunkerGateAnims = { gate1: bOp.gate1Open ? 1 : 0, gate2: bOp.gate2Open ? 1 : 0 };
+    }
     if (zone.isIndoorPool) {
       p.paraglideMounted = false;
       if (p.waterGearMode === "hydrofly") p.waterGearMode = p.swimGear ? "swim" : null;
@@ -1286,6 +1403,55 @@
         const airType = i % 2 === 0 ? "enemy_jet" : "sky_gunship";
         pushZoneSlotEnemy(`air_${i}`, airType, px, 530 + (i % 3) * 42, false);
       });
+    } else if (zone.isNuclearPlantZone) {
+      // KKW Leibstadt Nuclear Plant Crisis Garrison: 4 Armored Terrorist Tanks + Commandos + Commander Krypton!
+      const nucOp = game.story && game.story.specialOps ? game.story.specialOps.nuclear : null;
+      if (!nucOp || !nucOp.completed) {
+        const tankSpecs = [
+          { key: "nuc_tank_0", type: "terrorist_tank", x: 1020, z: 548 },
+          { key: "nuc_tank_1", type: "terrorist_tank", x: 1420, z: 590 },
+          { key: "nuc_tank_2", type: "terrorist_tank", x: 1840, z: 545 },
+          { key: "nuc_tank_3", type: "heavy_tank", x: 2220, z: 586 }
+        ];
+        tankSpecs.forEach((ts) => pushZoneSlotEnemy(ts.key, ts.type, ts.x, ts.z, false));
+        [1180, 1660, 2060].forEach((cx, ci) => {
+          pushZoneSlotEnemy(`nuc_cmd_${ci}`, "terrorist_commando", cx, 535 + (ci % 2) * 52, false);
+        });
+        if (!nucOp || !nucOp.bossDefeated) {
+          const bossFoe = spawnEnemy("nuclear_commander", 2480, 565, false);
+          bossFoe.spawnSlotKey = "nuc_boss";
+          game.enemies.push(bossFoe);
+        }
+      }
+    } else if (zone.isBunkerZone) {
+      // Gotthard Alpine Fortress Bunker 3-Chamber Garrison (Commandos, Breachers, Automated Turrets & Iron Kommandant)!
+      const bOp = game.story && game.story.specialOps ? game.story.specialOps.bunker : null;
+      if (!bOp || !bOp.completed) {
+        const addChamberEnemy = (slotKey, tplKey, ex, ez, chamber) => {
+          const foe = pushZoneSlotEnemy(slotKey, tplKey, ex, ez, false);
+          if (foe) foe.bunkerChamber = chamber;
+          return foe;
+        };
+        // Chamber 1: Airlock & Guard Barracks (x: 560..1290)
+        addChamberEnemy("bunk_c1_0", "terrorist_commando", 830, 540, 1);
+        addChamberEnemy("bunk_c1_1", "terrorist_commando", 1010, 592, 1);
+        addChamberEnemy("bunk_c1_t", "bunker_turret", 1145, 558, 1);
+        // Chamber 2: Subterranean Armory & Generator Hall (x: 1290..2040)
+        addChamberEnemy("bunk_c2_0", "terrorist_heavy", 1475, 546, 2);
+        addChamberEnemy("bunk_c2_1", "terrorist_commando", 1630, 596, 2);
+        addChamberEnemy("bunk_c2_2", "terrorist_heavy", 1775, 552, 2);
+        addChamberEnemy("bunk_c2_t1", "bunker_turret", 1560, 528, 2);
+        addChamberEnemy("bunk_c2_t2", "bunker_turret", 1895, 574, 2);
+        // Chamber 3: Deep Redoubt Command Vault (x: 2040..2880)
+        addChamberEnemy("bunk_c3_0", "terrorist_heavy", 2245, 542, 3);
+        addChamberEnemy("bunk_c3_1", "terrorist_commando", 2365, 594, 3);
+        if (!bOp || !bOp.bossDefeated) {
+          const bBoss = spawnEnemy("bunker_commander", 2500, 565, false);
+          bBoss.spawnSlotKey = "bunk_boss";
+          bBoss.bunkerChamber = 3;
+          game.enemies.push(bBoss);
+        }
+      }
     } else if (zone.isForestZone) {
       // Aggressive Swiss Primeval Forest Pack (8 Wild Lynx, Tatzelwurm Wyrms & Sennentuntschi Ghosts)!
       [520, 740, 960, 1180, 1420, 1660, 1890, 2110].forEach((px, i) => {
@@ -1360,6 +1526,12 @@
 
     if (zone.hasBoss && !game.bossDefeated) {
       game.enemies.push(spawnEnemy("boss", 1720, 590, false));
+    }
+
+    // OP ANTIMATTER: Terrorist Raid Guards at CERN LHC Containment Console (Zone 14)!
+    if (zone.id === 14 && game.story && game.story.specialOps && game.story.specialOps.cern && !game.story.specialOps.cern.completed) {
+      pushZoneSlotEnemy("cern_raider_0", "terrorist_commando", 1420, 548, false);
+      pushZoneSlotEnemy("cern_raider_1", "terrorist_heavy", 1560, 586, false);
     }
 
     if (regeneratedAfterNocturnal && game.enemies.length > 0) {
@@ -2189,33 +2361,10 @@
     const activeStationMode = stationMode || null;
     const reachableGroups = getReachableCityGroups(game.zoneIndex, activeStationMode);
 
-    // Smart auto-focus on the current Foxtrail / Mission target IF reachable from this station!
+    // Smart auto-focus on the current Tracked Mission (Special Ops OR Campaign Ch.1-7) IF reachable!
     let focusZoneId = targetZoneOverride;
-    if (focusZoneId === null) {
-      const chap = game.story.chapter;
-      if (chap === 1) {
-        if (game.story.foxStep === 0) focusZoneId = 28; // Stadelhofen
-        else if (game.story.foxStep === 1) focusZoneId = 29; // Zoo Zürich
-        else focusZoneId = game.zoneIndex === 0 ? 30 : 0; // HB -> Uetliberg!
-      } else if (chap === 2) {
-        focusZoneId = !game.player.learnedSwiss ? 33 : !game.story.heidiDone ? 70 : 34; // Hallenbad -> Heididorf -> Interlaken Ost
-      } else if (chap === 3) {
-        focusZoneId = !game.story.federerDone ? 10 : 18; // Basel (Roger Federer) -> Prime Tower Fl.1
-      } else if (chap === 4) {
-        focusZoneId = game.story.munichDone ? 36 : 35; // Munich -> London
-      } else if (chap === 5) {
-        focusZoneId = !game.story.canadaDone ? 38 : game.zoneIndex === 22 ? 23 : 22;
-      } else if (chap === 6) {
-        focusZoneId = !game.story.seoulDone ? 39 : 25;
-      } else {
-      // Focus next uncompleted Swiss Canton in Chapter 7 when < 26 cantons are done!
-      if (game.completedCantons && game.completedCantons.size < 26 && SWISS_CANTONS) {
-        const nextCanton = SWISS_CANTONS.find((ct) => !game.completedCantons.has(ct.code) && ct.primaryZoneId !== game.zoneIndex);
-        focusZoneId = nextCanton ? nextCanton.primaryZoneId : 5;
-      } else {
-        focusZoneId = 5; // ETH Polyterrasse
-      }
-      }
+    if (focusZoneId === null && getMissionTargetZoneForTransit) {
+      focusZoneId = getMissionTargetZoneForTransit(game.story, game.player, game.zoneIndex, game.completedCantons);
     }
 
     let cityTab = 0;
@@ -4152,10 +4301,67 @@
   }
 
   // --- COMBAT: 3-HIT COMBO CHAINS, MID-AIR PLUNGE SLAM & CRATE/CHEST SMASHING! ---
-  function performPlayerAttack(type) {
+  function performPlayerAttack(type, aimScreenY = null) {
     const p = game.player;
     if (p.onLadder) return;
     p.hitTargets.clear();
+
+    // 🛡️ SWISS ARMY PANZER 87 MAIN BATTLE TANK COMBAT ([J / CLICK] 120MM CANNON • [K] COAXIAL MG)!
+    if (p.inTank && (p.tankHp || 0) > 0) {
+      if (type === "kick") {
+        if ((p.tankMgCd || 0) > 0) return;
+        p.tankMgCd = 8;
+        p.state = "kick";
+        p.stateTimer = 9;
+        p.attackMaxTimer = 9;
+        if (audio.sfxTankMg) audio.sfxTankMg();
+        else audio.sfxSwing();
+        game.chaosOrbs.push({
+          id: uidCounter++,
+          visualKind: "tank_mg",
+          isTankMg: true,
+          pierce: true,
+          hitSet: new Set(),
+          x: p.x + p.facing * 62,
+          z: p.z,
+          y: 44,
+          vx: p.facing * 24.5,
+          color: "#fde047",
+          damage: 34 + p.level * 5 + Math.round(p.stats.weapon * 0.4),
+          life: 36
+        });
+      } else {
+        if ((p.tankCannonCd || 0) > 0) return;
+        p.tankCannonCd = 22;
+        p.tankRecoil = 14;
+        p.state = "punch";
+        p.stateTimer = 14;
+        p.attackMaxTimer = 14;
+        if (audio.sfxTankCannon) audio.sfxTankCannon();
+        else audio.sfxGroundSlam();
+        triggerImpact(2, 9, 5.5);
+        let shellVz = 0;
+        if (typeof aimScreenY === "number") {
+          const targetZ = Math.max(Z_MIN, Math.min(Z_MAX, aimScreenY));
+          shellVz = Math.max(-2.6, Math.min(2.6, (targetZ - p.z) * 0.045));
+        }
+        addHitSparks(p.x + p.facing * 88 - game.camX, p.z - 54, "#f97316", 12);
+        game.chaosOrbs.push({
+          id: uidCounter++,
+          visualKind: "tank_shell",
+          isTankShell: true,
+          x: p.x + p.facing * 86,
+          z: p.z,
+          y: 46,
+          vx: p.facing * 19.5,
+          vz: shellVz,
+          color: "#f97316",
+          damage: 108 + p.level * 12 + Math.round((p.stats.punch + p.stats.strength) * 0.6),
+          life: 58
+        });
+      }
+      return;
+    }
 
     // LV.6 DEMON METAMORPHOSIS or WARDEN AVATAR OF VENGEANCE: Ranged Chaos / Shadow Projectiles on [J] / [K]!
     const isRangedUlt = p.demonTimer > 0 || (p.ultTimer > 0 && (p.ultKind === "ult_metamorphosis" || p.ultKind === "ult_vengeance"));
@@ -4489,11 +4695,114 @@
     return true;
   }
 
-  // --- [F] SHORTCUT: ENTER OR EXIT YOUR ZÜRICH EXO-MECH ROBOT (OR FREE AIR BASE FIGHTER JET!) ---
+  // --- 🛡️ SWISS ARMY PANZER 87 (LEOPARD 2A4) TANK BOARDING / DEPLOYMENT / EXIT AT KKW LEIBSTADT! ---
+  function boardSwissTank(fromDepot = false) {
+    const p = game.player;
+    const zone = ZONES[game.zoneIndex];
+    if (!p || !zone || !zone.isNuclearPlantZone) return false;
+    if (p.inTank && (p.tankHp || 0) > 0) return true;
+
+    let deployedFresh = false;
+    if ((p.tankHp || 0) <= 0) {
+      if (!fromDepot && Math.abs(p.x - (zone.tankDepotX || 600)) > 170) {
+        audio.sfxError();
+        addFloatText(t("tankBreakToast"), p.x - game.camX, p.z - 96, "#fb923c");
+        return false;
+      }
+      p.tankMaxHp = 650;
+      p.tankHp = 650;
+      deployedFresh = true;
+    }
+
+    if (p.parkedTank && p.parkedTank.zoneId === game.zoneIndex && !deployedFresh) {
+      p.x = p.parkedTank.x;
+      p.z = p.parkedTank.z;
+      p.facing = p.parkedTank.facing || 1;
+    } else if (Math.abs(p.x - (zone.tankDepotX || 600)) <= 180) {
+      p.x = zone.tankDepotX || 600;
+    }
+
+    p.inTank = true;
+    p.parkedTank = null;
+    p.inRobot = false;
+    p.microRide = null;
+    p.microHp = 0;
+    p.microMaxHp = 0;
+    p.microTimer = 0;
+    p.isParagliding = false;
+    p.paraglideMounted = false;
+    p.isHydroflying = false;
+    p.waterGearMode = null;
+    p.inWater = false;
+    p.onSkis = false;
+    p.y = 0;
+    p.vy = 0;
+    p.vx = 0;
+    p.vz = 0;
+    p.state = "idle";
+    if (audio.sfxTankBoard) audio.sfxTankBoard();
+    else audio.sfxRobotBoard();
+    addHitSparks(p.x - game.camX, p.z - 40, "#4ade80", 16);
+    addFloatText(deployedFresh ? t("tankDeployToast") : t("tankBoardToast"), p.x - game.camX, p.z - 118, "#4ade80");
+    return true;
+  }
+
+  function exitSwissTank() {
+    const p = game.player;
+    if (!p || !p.inTank) return false;
+    p.inTank = false;
+    p.parkedTank = {
+      zoneId: game.zoneIndex,
+      x: p.x,
+      z: p.z,
+      facing: p.facing
+    };
+    p.vy = 5.6;
+    p.y = 4;
+    p.state = "jump";
+    if (audio.sfxRobotExit) audio.sfxRobotExit();
+    else audio.sfxCursor();
+    addFloatText(t("tankExitToast"), p.x - game.camX, p.z - 96, "#fde047");
+    return true;
+  }
+
+  function checkCompleteNuclearOp() {
+    const op = game.story && game.story.specialOps ? game.story.specialOps.nuclear : null;
+    if (!op || op.completed) return false;
+    if (op.tanksDestroyed >= op.tanksRequired && op.bossDefeated && op.consolesSecured.size >= 3) {
+      op.completed = true;
+      const p = game.player;
+      p.chf += 950;
+      p.hp = p.maxHp;
+      p.mp = p.maxMp;
+      grantPlayerLevelUp(1);
+      if (!game.completedCantons.has("AG")) {
+        completeCantonMission("AG");
+      }
+      audio.sfxMissionComplete();
+      audio.speakText("Nuclear plant secured! Swiss grid control restored at KKW Leibstadt!", "en-GB", "en");
+      addBubble("☢️✅ KKW LEIBSTADT RECLAIMED! +CHF 950 & +1 LV!", p, 145);
+      addFloatText("🏆 OP MELTDOWN COMPLETE! +CHF 950 • +1 LV • AG SECURED!", VIEW_W / 2, 180, "#4ade80");
+      return true;
+    }
+    return false;
+  }
+
+  // --- [F] SHORTCUT: ENTER OR EXIT YOUR ZÜRICH EXO-MECH ROBOT (OR FREE AIR BASE FIGHTER JET / PANZER 87 TANK!) ---
   function toggleEnterExitRobot() {
     const p = game.player;
     if (!p || game.mode !== "street" || (p.resurrectTimer || 0) > 0 || p.onLadder) return false;
     const zone = ZONES[game.zoneIndex];
+
+    if (zone && zone.isNuclearPlantZone) {
+      if (p.inTank) {
+        return exitSwissTank();
+      }
+      const tankX = p.parkedTank && p.parkedTank.zoneId === game.zoneIndex ? p.parkedTank.x : zone.tankDepotX || 600;
+      if (Math.abs(p.x - tankX) <= 185 || Math.abs(p.x - (zone.tankDepotX || 600)) <= 185) {
+        return boardSwissTank(Math.abs(p.x - (zone.tankDepotX || 600)) <= 185);
+      }
+    }
 
     if (zone && zone.isAirBaseZone) {
       if (!p.inFighterJet) {
@@ -4782,7 +5091,12 @@
 
       const zone = ZONES[game.zoneIndex];
       if (e.isBeast) {
-        const bQuote = (BEAST_KO_QUOTES && BEAST_KO_QUOTES[e.beastKind]) || "GRRR!!";
+        const bQuote =
+          e.isEnemyTank
+            ? "💥 ARMOR BREACHED!! BAIL OUT!!"
+            : e.isTurret
+            ? "⚡ TURRET OFFLINE!!"
+            : (BEAST_KO_QUOTES && BEAST_KO_QUOTES[e.beastKind]) || "GRRR!!";
         addBubble(bQuote, e, 70, true);
       } else {
         const localProf = audio.getCityVoiceProfile(zone.city, zone);
@@ -4805,7 +5119,7 @@
         addBubble(quote, e, 78, true);
         audio.speakEnemyKO(zone);
       }
-    } else if ((forceDown || dmg >= 22) && !e.isParagliding) {
+    } else if ((forceDown || dmg >= 22) && !e.isParagliding && !e.isTurret && !e.isEnemyTank) {
       e.state = "down";
       e.stateTimer = launchVy > 8 ? 44 : 36;
       e.beastWindup = 0;
@@ -4822,7 +5136,9 @@
       e.beastWindup = 0;
       audio.sfxPunch();
     } else {
-      // Heavy Bear Super-Armor: takes full damage & sparks without flinching on light jabs!
+      // Heavy Super-Armor (Bear / Tank / Turret): takes full damage & sparks without flinching on light jabs!
+      if (e.isTurret) e.vx = 0;
+      else if (e.isEnemyTank) e.vx *= 0.25;
       audio.sfxPunch();
     }
   }
@@ -4919,6 +5235,36 @@
 
     const sx = p.x - game.camX;
     const sy = p.z - p.y - 54;
+
+    // 🛡️ PILOTED SWISS PANZER 87 TANK: Heavy composite armor absorbs shells & gunfire! Safe eject at 0 HP!
+    if (p.inTank && (p.tankHp || 0) > 0) {
+      const tankDmg = Math.max(4, Math.round(reduced * 0.75));
+      p.tankHp = Math.max(0, p.tankHp - tankDmg);
+      p.vx = dir * 1.8;
+      if (p.tankHp <= 0) {
+        p.inTank = false;
+        p.tankHp = 0;
+        p.parkedTank = null;
+        p.invulnTimer = 85;
+        p.vy = 7.2;
+        p.y = 6;
+        p.state = "jump";
+        if (audio.sfxTankExplode) audio.sfxTankExplode();
+        else audio.sfxCrateBreak();
+        triggerImpact(4, 14, 7);
+        game.groundWaves.push({ x: p.x, z: p.z, radius: 22, maxRadius: 195, life: 22, maxLife: 22, isPlayerWave: true });
+        addHitSparks(sx, sy, "#f97316", 26);
+        addHitSparks(sx, sy - 12, "#fde047", 18);
+        addFloatText(t("tankBreakToast"), sx, sy - 86, "#fb923c");
+      } else {
+        p.invulnTimer = 20;
+        if (audio.sfxRobotHit) audio.sfxRobotHit();
+        else audio.sfxPunch();
+        addHitSparks(sx, sy - 14, "#fde047", 10);
+        addFloatText(`🛡️ -${tankDmg}`, sx, sy - 56, "#fde047");
+      }
+      return;
+    }
 
     // 🤖 PILOTED ZÜRICH ROBOT: Enemy attacks ONLY hit the Robot's HP! At 0 Robot HP, Robot breaks & Hero returns to normal!
     if (p.inRobot && (p.robotHp || 0) > 0) {
@@ -5048,6 +5394,30 @@
     if (game.transitionAlpha > 0) game.transitionAlpha = Math.max(0, game.transitionAlpha - 0.045);
     if (p.comboWindowTimer > 0) p.comboWindowTimer--;
     if (p.dropThroughTimer > 0) p.dropThroughTimer--;
+    if (p.tankRecoil > 0) p.tankRecoil--;
+    if (p.tankCannonCd > 0) p.tankCannonCd--;
+    if (p.tankMgCd > 0) p.tankMgCd--;
+
+    // Smoothly animate opened Gotthard Bunker Hydraulic Blast Doors & Tank Turret Pitch!
+    if (zone.isBunkerZone && game.story && game.story.specialOps && game.story.specialOps.bunker) {
+      const bOp = game.story.specialOps.bunker;
+      if (!game.bunkerGateAnims) game.bunkerGateAnims = { gate1: 0, gate2: 0 };
+      if (bOp.gate1Open && game.bunkerGateAnims.gate1 < 1) {
+        game.bunkerGateAnims.gate1 = Math.min(1, game.bunkerGateAnims.gate1 + 0.045);
+      }
+      if (bOp.gate2Open && game.bunkerGateAnims.gate2 < 1) {
+        game.bunkerGateAnims.gate2 = Math.min(1, game.bunkerGateAnims.gate2 + 0.045);
+      }
+    }
+    if (p.inTank && game.mouse && game.mouse.active) {
+      const mWorldX = game.mouse.screenX + game.camX;
+      const dxM = (mWorldX - p.x) * (p.facing || 1);
+      const dyM = game.mouse.screenY - (p.z - 55);
+      if (dxM > 15) {
+        const tgtP = Math.max(-0.42, Math.min(0.18, Math.atan2(dyM, Math.max(50, dxM))));
+        p.tankBarrelPitch = (p.tankBarrelPitch || 0) + (tgtP - (p.tankBarrelPitch || 0)) * 0.25;
+      }
+    }
 
     // Advance Dynamic Day/Evening/Night Clock (~1 in-game minute every 7 ticks) & Periodic Weather Shift!
     game.clockTick = (game.clockTick || 0) + 1;
@@ -5180,7 +5550,7 @@
 
     // Tick Player CC Timers (from Enemy Hero Skills & Bad-Luck Mystery Boxes!) & Cleanse on Shield/Blink/Ult
     if (p.ccImmuneTimer > 0) p.ccImmuneTimer--;
-    if (p.invulnShieldTimer > 0 || p.evasionBuffTimer > 0 || p.ultTimer > 0 || p.demonTimer > 0) {
+    if (p.invulnShieldTimer > 0 || p.evasionBuffTimer > 0 || p.ultTimer > 0 || p.demonTimer > 0 || (p.inTank && (p.tankHp || 0) > 0)) {
       p.stunTimer = 0;
       p.dizzyTimer = 0;
       p.poisonTimer = 0;
@@ -5309,7 +5679,7 @@
     if (justPressed["Digit3"]) triggerSkillSlot(2);
     if (justPressed["Digit4"]) triggerSkillSlot(3);
 
-    if (justPressed["KeyB"]) {
+    if (justPressed["KeyB"] || justPressed["KeyN"]) {
       toggleOverlayModal("dossier");
       return;
     }
@@ -5443,6 +5813,156 @@
     // 0c. FREE SWISS AIR FORCE FIGHTER JET HANGAR BOARDING ([E]) AT MEIRINGEN AIR BASE!
     if (zone.isAirBaseZone && !p.inFighterJet && !nearTransit && Math.abs(p.x - 515) <= 135 && interactPressed) {
       boardFreeFighterJet();
+      return;
+    }
+
+    // 0d. 🛡️ SWISS PANZER 87 TANK BOARDING & REACTOR CONSOLE OVERRIDE ([E]) AT KKW LEIBSTADT NUCLEAR PLANT!
+    if (zone.isNuclearPlantZone && interactPressed && !nearTransit) {
+      const tankX = p.parkedTank && p.parkedTank.zoneId === game.zoneIndex ? p.parkedTank.x : zone.tankDepotX || 600;
+      if (!p.inTank && (Math.abs(p.x - tankX) <= 155 || Math.abs(p.x - (zone.tankDepotX || 600)) <= 155)) {
+        boardSwissTank(Math.abs(p.x - (zone.tankDepotX || 600)) <= 155);
+        return;
+      }
+      const nucOp = game.story && game.story.specialOps ? game.story.specialOps.nuclear : null;
+      const consoles = zone.nuclearConsoles || [];
+      for (const con of consoles) {
+        if (Math.abs(p.x - con.x) <= 118) {
+          if (nucOp && (nucOp.completed || nucOp.consolesSecured.has(con.id))) {
+            addBubble(`✅ ${con.label} ALREADY SECURED!`, p, 70);
+            audio.sfxCursor();
+            return;
+          }
+          const nearHostiles = game.enemies.some((e) => e.state !== "ko" && Math.abs(e.x - con.x) <= 230);
+          if (nearHostiles) {
+            audio.sfxError();
+            addBubble("⚠️ CLEAR NEARBY TERRORISTS / TANKS BEFORE OVERRIDING CONSOLE!", p, 95);
+            return;
+          }
+          if (nucOp) {
+            nucOp.consolesSecured.add(con.id);
+            p.chf += 100;
+            if (audio.sfxConsoleHack) audio.sfxConsoleHack();
+            else audio.sfxMissionComplete();
+            addHitSparks(con.x - game.camX, 410, "#4ade80", 16);
+            addFloatText(
+              `☢️✅ ${con.label} SECURED (${nucOp.consolesSecured.size}/3)! +CHF 100!`,
+              con.x - game.camX,
+              340,
+              "#4ade80"
+            );
+            if (!checkCompleteNuclearOp()) {
+              if (nucOp.tanksDestroyed < nucOp.tanksRequired) {
+                addBubble(`CONSOLE OK! DESTROY REMAINING TERRORIST TANKS (${nucOp.tanksDestroyed}/${nucOp.tanksRequired})!`, p, 95);
+              } else if (!nucOp.bossDefeated) {
+                addBubble("CONSOLE OK! DEFEAT COMMANDER KRYPTON!", p, 95);
+              }
+            }
+          }
+          return;
+        }
+      }
+    }
+
+    // 0e. 🏔️ GOTTHARD ALPINE BUNKER: BLAST DOOR OVERRIDE & REDOUBT COMMAND TERMINAL ([E])!
+    if (zone.isBunkerZone && interactPressed && !nearTransit) {
+      const bOp = game.story && game.story.specialOps ? game.story.specialOps.bunker : null;
+      const gates = zone.bunkerGates || [];
+      for (const gt of gates) {
+        if (Math.abs(p.x - gt.consoleX) <= 105) {
+          const isOpen = Boolean(bOp && (gt.id === "gate1" ? bOp.gate1Open : bOp.gate2Open));
+          if (isOpen) {
+            addBubble(`🔓 ${gt.label} ALREADY OPEN!`, p, 65);
+            audio.sfxCursor();
+            return;
+          }
+          const chamberEnemiesLeft = game.enemies.some(
+            (e) => e.state !== "ko" && (e.bunkerChamber === gt.chamber || e.x < gt.x)
+          );
+          if (chamberEnemiesLeft) {
+            audio.sfxError();
+            addBubble(`⚠️ CLEAR ALL CHAMBER ${gt.chamber} TERRORISTS & TURRETS FIRST!`, p, 95);
+            return;
+          }
+          if (bOp) {
+            if (gt.id === "gate1") bOp.gate1Open = true;
+            else bOp.gate2Open = true;
+            if (audio.sfxBlastDoor) audio.sfxBlastDoor();
+            else audio.sfxDoor();
+            triggerImpact(2, 12, 5);
+            addHitSparks(gt.x - game.camX, 380, "#fde047", 18);
+            addFloatText(`🔓 ${gt.label} BREACHED! ADVANCE ►`, gt.x - game.camX, 300, "#4ade80");
+            addBubble(`BLAST DOOR #${gt.chamber} OPEN! MOVING IN!`, p, 85);
+          }
+          return;
+        }
+      }
+      const termX = zone.bunkerTerminalX || 2620;
+      if (Math.abs(p.x - termX) <= 120) {
+        if (bOp && bOp.completed) {
+          addBubble("✅ GOTTHARD REDOUBT BUNKER SECURED!", p, 70);
+          audio.sfxCursor();
+          return;
+        }
+        const vaultEnemiesLeft = game.enemies.some((e) => e.state !== "ko" && e.x > 1980);
+        if (vaultEnemiesLeft) {
+          audio.sfxError();
+          addBubble("⚠️ DEFEAT IRON KOMMANDANT & VAULT GUARDS FIRST!", p, 95);
+          return;
+        }
+        if (bOp) {
+          bOp.bossDefeated = true;
+          bOp.terminalSecured = true;
+          bOp.completed = true;
+          p.chf += 900;
+          p.stats.defense += 15;
+          p.hp = p.maxHp;
+          p.mp = p.maxMp;
+          grantPlayerLevelUp(1);
+          if (!game.completedCantons.has("UR")) {
+            completeCantonMission("UR");
+          }
+          if (audio.sfxConsoleHack) audio.sfxConsoleHack();
+          audio.sfxMissionComplete();
+          audio.speakText("Gotthard Alpine Fortress Bunker reclaimed! Schweizer Réduit secure!", "de-CH", "de-DE");
+          addHitSparks(termX - game.camX, 390, "#4ade80", 24);
+          addBubble("🏔️✅ GOTTHARD BUNKER RECLAIMED! +CHF 900 • +1 LV • +15 DEF!", p, 145);
+          addFloatText("🏆 OP REDUIT COMPLETE! +CHF 900 • +15 DEF • UR SECURED!", VIEW_W / 2, 180, "#4ade80");
+        }
+        return;
+      }
+    }
+
+    // 0f. ⚛️ CERN OP ANTIMATTER: LHC CONTAINMENT CONSOLE ([E]) IN ZONE 14!
+    if (zone.id === 14 && interactPressed && !nearTransit && Math.abs(p.x - 1580) <= 115) {
+      const cOp = game.story && game.story.specialOps ? game.story.specialOps.cern : null;
+      if (cOp && cOp.completed) {
+        addBubble("✅ CERN LHC ANTIMATTER VAULT ALREADY LOCKED!", p, 70);
+        audio.sfxCursor();
+        return;
+      }
+      const nearRaiders = game.enemies.some((e) => e.state !== "ko" && Math.abs(e.x - 1580) <= 280);
+      if (nearRaiders) {
+        audio.sfxError();
+        addBubble("⚠️ DEFEAT TERRORIST RAIDERS NEAR THE LHC CONSOLE FIRST!", p, 95);
+        return;
+      }
+      if (cOp) {
+        cOp.consoleSecured = true;
+        cOp.completed = true;
+        p.chf += 700;
+        p.maxMp += 25;
+        p.mp = p.maxMp;
+        p.hp = p.maxHp;
+        grantPlayerLevelUp(1);
+        if (!game.completedCantons.has("GE")) {
+          completeCantonMission("GE");
+        }
+        if (audio.sfxConsoleHack) audio.sfxConsoleHack();
+        audio.sfxMissionComplete();
+        addHitSparks(1580 - game.camX, 400, "#4ade80", 22);
+        addBubble("⚛️✅ CERN LHC VAULT LOCKED! +CHF 700 • +1 LV • +25 MAX MP!", p, 145);
+        addFloatText("🏆 OP ANTIMATTER COMPLETE! +CHF 700 • +25 MAX MP!", VIEW_W / 2, 180, "#4ade80");
+      }
       return;
     }
 
@@ -5667,7 +6187,7 @@
         p.state !== "hurt" &&
         p.state !== "down" &&
         p.state !== "plungeslam" &&
-        (!groundedOnSurface || p.inFighterJet || p.isParagliding || p.isHydroflying || (p.state !== "punch" && p.state !== "kick"));
+        (!groundedOnSurface || p.inFighterJet || p.inTank || p.isParagliding || p.isHydroflying || (p.state !== "punch" && p.state !== "kick"));
 
       if (canControl) {
         const isRunning = inputDx !== 0 && (keys["ShiftLeft"] || keys["ShiftRight"] || dashIntent === inputDx);
@@ -5679,6 +6199,7 @@
           (p.poisonTimer > 0 ? 0.36 : p.slowTimer > 0 ? 0.58 : 1);
         let baseSpd = (4.5 + p.stats.agility * 0.14) * auraSpeedMult;
         if (p.inFighterJet) baseSpd *= 1.82;
+        else if (p.inTank) baseSpd *= 1.18;
         else if (p.isParagliding) baseSpd *= 1.38;
         else if (p.isHydroflying) baseSpd *= 1.46;
         else if (p.microRide === "escooter") baseSpd *= 1.62;
@@ -5727,7 +6248,7 @@
           p.vz = inputDz * (baseSpd * 0.55);
         }
 
-        if (!p.inFighterJet && !p.isParagliding && !p.isHydroflying && (justPressed["Space"] || justPressed["KeyL"]) && groundedOnSurface) {
+        if (!p.inFighterJet && !p.inTank && !p.isParagliding && !p.isHydroflying && (justPressed["Space"] || justPressed["KeyL"]) && groundedOnSurface) {
           if (p.inWater && !zone.isIndoorPool && !p.hydroflyGear && game.warnCooldown <= 0) {
             game.warnCooldown = 110;
             addBubble(t("hydroNeedShopBubble"), p, 85);
@@ -5802,6 +6323,33 @@
             p,
             90
           );
+        }
+      }
+    }
+    // 🏔️ GOTTHARD BUNKER: Closed Armored Steel Blast Doors Physically Block Passage Until Breached [E]!
+    if (zone.isBunkerZone && zone.bunkerGates && game.story && game.story.specialOps && game.story.specialOps.bunker) {
+      const bOp = game.story.specialOps.bunker;
+      for (const gt of zone.bunkerGates) {
+        const isOpen = gt.id === "gate1" ? bOp.gate1Open : bOp.gate2Open;
+        if (!isOpen && nextX > gt.x - 44) {
+          nextX = gt.x - 44;
+          p.vx = 0;
+          if (game.warnCooldown <= 0 && inputDx > 0) {
+            game.warnCooldown = 75;
+            audio.sfxError();
+            addBubble(`🔒 BLAST DOOR #${gt.chamber} LOCKED! CLEAR CHAMBER & PRESS [E] AT CONSOLE!`, p, 85);
+          }
+          break;
+        }
+      }
+    }
+    // 🛡️ SWISS PANZER 87 TANK TREAD RAM: Driving Through Foot Terrorists Knocks Them Back!
+    if (p.inTank && (Math.abs(p.vx) > 2.2 || Math.abs(p.vz) > 1.8)) {
+      for (const e of game.enemies) {
+        if (e.state === "ko" || e.isEnemyTank || e.isTurret || e.state === "hurt" || e.state === "down") continue;
+        if (Math.abs(e.x - p.x) < 62 && Math.abs(e.z - p.z) < 36) {
+          damageEnemy(e, computePlayerScaledDamage(18 + p.level * 3, e), (p.facing || 1) * 14, true);
+          addHitSparks(e.x - game.camX, e.z - 28, "#fde047", 8);
         }
       }
     }
@@ -6092,8 +6640,9 @@
         }
       }
       if (exploded) {
-        addHitSparks(orb.x - game.camX, orb.z - orb.y, orb.color || "#4ade80", orb.homingJet ? 18 : 12);
-        const blastR = orb.homingJet ? 125 : orb.quillPoison ? 62 : 88;
+        addHitSparks(orb.x - game.camX, orb.z - orb.y, orb.color || "#4ade80", orb.isTankShell ? 24 : orb.homingJet ? 18 : 12);
+        const blastR = orb.isTankShell ? 138 : orb.homingJet ? 125 : orb.quillPoison ? 62 : 88;
+        let hitArmor = false;
         for (const e of game.enemies) {
           if (e.state === "ko") continue;
           if (Math.hypot(orb.x - e.x, orb.z - e.z) <= blastR) {
@@ -6110,13 +6659,20 @@
               e.rootTimer = Math.max(e.rootTimer || 0, 120);
               e.rootDotTick = 22;
             }
+            const armorBonus = orb.isTankShell && (e.isEnemyTank || e.isTurret) ? 1.55 : 1.0;
+            if (orb.isTankShell && (e.isEnemyTank || e.isTurret)) hitArmor = true;
             damageEnemy(
               e,
-              computePlayerScaledDamage(orb.damage, e),
-              Math.sign(orb.vx || 1) * (orb.quillPoison ? 4 : 14),
-              !orb.quillPoison
+              Math.round(computePlayerScaledDamage(orb.damage, e) * armorBonus),
+              e.isTurret ? 0 : Math.sign(orb.vx || 1) * (orb.quillPoison ? 4 : orb.isTankShell ? 16 : 14),
+              !orb.quillPoison && !e.isTurret && !e.isEnemyTank
             );
           }
+        }
+        if (orb.isTankShell) {
+          triggerImpact(2, 8, 5);
+          if (hitArmor && audio.sfxTankExplode) audio.sfxTankExplode();
+          game.groundWaves.push({ x: orb.x, z: orb.z, radius: 16, maxRadius: 115, life: 16, maxLife: 16, isPlayerWave: true });
         }
         game.chaosOrbs.splice(i, 1);
       }
@@ -6555,7 +7111,7 @@
       eo.z = Math.max(Z_MIN, Math.min(Z_MAX, eo.z + (eo.vz || 0)));
       eo.life--;
       let hitP = false;
-      if (Math.abs(eo.x - p.x) < 42 && Math.abs(eo.z - p.z) < 42 && Math.abs((eo.y || 42) - (p.y + 42)) < 46) {
+      if (Math.abs(eo.x - p.x) < (p.inTank ? 56 : 42) && Math.abs(eo.z - p.z) < (p.inTank ? 46 : 42) && Math.abs((eo.y || 42) - (p.y + 42)) < 46) {
         hitP = true;
       }
       if (hitP) {
@@ -6907,6 +7463,15 @@
       if ((e.allyBuffTimer || 0) > 0) e.allyBuffTimer--;
       if ((e.collabRushTimer || 0) > 0) e.collabRushTimer--;
       if ((e.banishTimer || 0) > 0) e.banishTimer--;
+      if ((e.tankRecoil || 0) > 0) e.tankRecoil--;
+      // 🏔️ GOTTHARD BUNKER: Enemies sealed behind closed Armored Blast Doors wait inside their chamber until breached!
+      if (zone.isBunkerZone && e.state !== "ko" && game.story && game.story.specialOps && game.story.specialOps.bunker) {
+        const bOp = game.story.specialOps.bunker;
+        if ((e.bunkerChamber === 2 && !bOp.gate1Open) || (e.bunkerChamber === 3 && !bOp.gate2Open)) {
+          e.state = "idle";
+          continue;
+        }
+      }
       const hasQuillVenom = (e.quillPoisonTimer || 0) > 0;
       if (hasQuillVenom && e.state !== "ko") {
         e.quillPoisonTimer--;
@@ -6995,6 +7560,55 @@
           }
 
           const wasBoss = e.type === "boss";
+
+          // 🎯 SWISS SPECIAL OPS KILL & OBJECTIVE TRACKING (NUCLEAR TANKS / BUNKER BOSS / AIR BASE JETS)!
+          if (game.story && game.story.specialOps) {
+            const ops = game.story.specialOps;
+            if (zone.isNuclearPlantZone && ops.nuclear && !ops.nuclear.completed) {
+              if (e.isEnemyTank) {
+                ops.nuclear.tanksDestroyed++;
+                if (audio.sfxTankExplode) audio.sfxTankExplode();
+                addHitSparks(e.x - game.camX, e.z - 28, "#f97316", 24);
+                addFloatText(
+                  `💥 TERRORIST TANK DESTROYED (${Math.min(ops.nuclear.tanksRequired, ops.nuclear.tanksDestroyed)}/${ops.nuclear.tanksRequired})!`,
+                  e.x - game.camX,
+                  e.z - 96,
+                  "#fde047"
+                );
+                checkCompleteNuclearOp();
+              } else if (e.isNuclearBoss) {
+                ops.nuclear.bossDefeated = true;
+                addFloatText("☢️ COMMANDER KRYPTON DEFEATED! SECURE 3 CONSOLES [E]!", e.x - game.camX, e.z - 105, "#4ade80");
+                checkCompleteNuclearOp();
+              }
+            }
+            if (zone.isBunkerZone && ops.bunker && !ops.bunker.completed && e.isBunkerBoss) {
+              ops.bunker.bossDefeated = true;
+              addFloatText("🏔️ IRON KOMMANDANT DEFEATED! PRESS [E] AT REDOUBT TERMINAL!", e.x - game.camX, e.z - 108, "#4ade80");
+            }
+            if (zone.isAirBaseZone && ops.airbase && !ops.airbase.completed && (e.beastKind === "enemy_jet" || e.beastKind === "sky_gunship")) {
+              ops.airbase.jetsDowned++;
+              if (ops.airbase.jetsDowned >= ops.airbase.jetsRequired) {
+                ops.airbase.completed = true;
+                p.chf += 750;
+                p.hp = p.maxHp;
+                p.mp = p.maxMp;
+                grantPlayerLevelUp(1);
+                if (!game.completedCantons.has("BE")) completeCantonMission("BE");
+                audio.sfxMissionComplete();
+                addBubble("✈️✅ SWISS AIRSPACE SECURED! +CHF 750 & +1 LV!", p, 140);
+                addFloatText("🏆 OP SKYSHIELD COMPLETE! +CHF 750 • +1 LV • BE SECURED!", VIEW_W / 2, 180, "#4ade80");
+              } else {
+                addFloatText(
+                  `✈️ HOSTILE AIRCRAFT DOWN (${ops.airbase.jetsDowned}/${ops.airbase.jetsRequired})!`,
+                  e.x - game.camX,
+                  e.z - (e.y || 95) - 36,
+                  "#38bdf8"
+                );
+              }
+            }
+          }
+
           if (e.spawnSlotKey) {
             if (!game.zoneRespawnState) game.zoneRespawnState = {};
             if (!game.zoneRespawnState[game.zoneIndex]) {
@@ -7402,6 +8016,89 @@
           }
           continue;
         }
+
+        // 7. TERRORIST BATTLE TANK & IRON GOLIATH SIEGE TANK WARFARE AI (KKW LEIBSTADT NUCLEAR PLANT)!
+        if (e.beastKind === "terrorist_tank" || e.beastKind === "heavy_tank") {
+          const isHeavy = e.beastKind === "heavy_tank";
+          e.facing = p.x >= e.x ? 1 : -1;
+          const distX = Math.abs(p.x - e.x);
+          const distZ = Math.abs(p.z - e.z);
+          if ((e.tankTelegraph || 0) > 0) {
+            e.tankTelegraph--;
+            e.state = "idle";
+            if (e.tankTelegraph === 0) {
+              e.aiCooldown = isHeavy ? 82 : 92;
+              e.tankRecoil = 12;
+              if (audio.sfxTankCannon) audio.sfxTankCannon();
+              else audio.sfxGroundSlam();
+              addHitSparks(e.x + e.facing * 52 - game.camX, e.z - 42, "#f97316", 10);
+              game.enemyOrbs.push({
+                id: uidCounter++,
+                owner: e,
+                isTankShell: true,
+                x: e.x + e.facing * 50,
+                z: e.z,
+                y: 42,
+                vx: e.facing * (isHeavy ? 12.6 : 11.4),
+                vz: Math.max(-1.6, Math.min(1.6, (p.z - e.z) * 0.03)),
+                color: isHeavy ? "#ef4444" : "#f97316",
+                stun: false,
+                damage: e.damage,
+                life: 58
+              });
+            }
+            continue;
+          }
+          // Roll into tank artillery firing standoff range (290..460px) and align Z-lane!
+          if (distX > 430) {
+            e.x = Math.max(760, Math.min(zone.width - 110, e.x + e.facing * effSpeed));
+            e.state = "walk";
+          } else if (distX < 230) {
+            e.x = Math.max(760, Math.min(zone.width - 110, e.x - e.facing * effSpeed * 0.72));
+            e.state = "walk";
+          } else {
+            e.state = "idle";
+          }
+          if (distZ > 18) {
+            e.z = Math.max(Z_MIN + 14, Math.min(Z_MAX - 14, e.z + Math.sign(p.z - e.z) * Math.min(distZ, effSpeed * 0.65)));
+          }
+          if (e.aiCooldown <= 0 && distX <= 540 && distZ <= 68) {
+            e.tankTelegraph = 28;
+            addFloatText(isHeavy ? "🔥 SIEGE SHELL INCOMING!" : "💥 TANK CANNON LOCK!", e.x - game.camX, e.z - 84, "#fb923c");
+          }
+          continue;
+        }
+
+        // 8. SWISS BUNKER AUTOMATED SENTRY TURRET AI (STATIONARY TWIN-LASER GUN POD)!
+        if (e.beastKind === "bunker_turret") {
+          e.vx = 0;
+          e.vz = 0;
+          e.facing = p.x >= e.x ? 1 : -1;
+          e.state = "idle";
+          const distX = Math.abs(p.x - e.x);
+          const distZ = Math.abs(p.z - e.z);
+          if (e.aiCooldown <= 0 && distX <= 520 && distZ <= 78) {
+            e.aiCooldown = 62;
+            if (audio.sfxTurretFire) audio.sfxTurretFire();
+            else audio.sfxDroneShot("mid");
+            addHitSparks(e.x + e.facing * 32 - game.camX, e.z - 38, "#ef4444", 6);
+            game.enemyOrbs.push({
+              id: uidCounter++,
+              owner: e,
+              isTurretBolt: true,
+              x: e.x + e.facing * 32,
+              z: e.z,
+              y: 38,
+              vx: e.facing * 14.2,
+              vz: Math.max(-1.8, Math.min(1.8, (p.z - e.z) * 0.035)),
+              color: "#ef4444",
+              stun: false,
+              damage: e.damage,
+              life: 44
+            });
+          }
+          continue;
+        }
       }
 
       // Cast Enemy Mythic Hero Skill when off cooldown!
@@ -7544,8 +8241,14 @@
     drawRect(ctx, 18, 42, 76, 6, "#090d16");
     drawRect(ctx, 18, 42, Math.round(76 * Math.min(1, p.xp / p.xpNext)), 6, "#38bdf8");
 
-    // 2. Dual Stacked HP (or Active Robot Armor HP / Mounted Bike HP!) & Hero MP Bars (strictly clamped to 0..1)!
-    if (p.inRobot && (p.robotHp || 0) > 0) {
+    // 2. Dual Stacked HP (or Active Tank Armor / Robot Armor / Mounted Bike HP!) & Hero MP Bars (strictly clamped to 0..1)!
+    if (p.inTank && (p.tankHp || 0) > 0) {
+      drawRoundedBox(ctx, 108, 9, 158, 20, 5, "#0f172a", "#4ade80", 1.8);
+      const tRatio = Math.min(1, Math.max(0, p.tankHp / Math.max(1, p.tankMaxHp || 650)));
+      const tCol = tRatio > 0.5 ? "#22c55e" : tRatio > 0.25 ? "#eab308" : "#ef4444";
+      if (tRatio > 0) drawRoundedBox(ctx, 110, 11, Math.max(6, Math.round(154 * tRatio)), 16, 4, tCol);
+      drawCrispText(ctx, `🛡️${p.tankHp}/${p.tankMaxHp}`, 270, 24, { size: 12, color: "#4ade80", family: FONT_MONO });
+    } else if (p.inRobot && (p.robotHp || 0) > 0) {
       drawRoundedBox(ctx, 108, 9, 158, 20, 5, "#0f172a", "#38bdf8", 1.8);
       const rRatio = Math.min(1, Math.max(0, p.robotHp / Math.max(1, p.robotMaxHp || 260)));
       const rCol = rRatio > 0.5 ? "#06b6d4" : rRatio > 0.25 ? "#eab308" : "#ef4444";
@@ -7699,27 +8402,40 @@
     ctx.fillStyle = "#ef4444";
     ctx.fill();
 
-    // LIVE MISSION OBJECTIVE STRIP RIGHT UNDER HUD!
+    // LIVE MISSION OBJECTIVE STRIP RIGHT UNDER HUD (CLICK ANYWHERE ON BAR TO OPEN MISSION GUIDE [B]!)
     if (!game.bossDefeated) {
-      const m = getCurrentMission(game.story);
-      const hintStr = m.hudHint({
-        zoneIndex: game.zoneIndex,
-        foxStep: game.story.foxStep,
-        learnedSwiss: p.learnedSwiss,
-        heidiDone: Boolean(game.story.heidiDone),
-        federerDone: Boolean(game.story.federerDone),
-        munichDone: game.story.munichDone,
-        canadaDone: game.story.canadaDone,
-        seoulDone: game.story.seoulDone,
-        singaporeDone: game.story.singaporeDone,
-        apacCleared: game.story.apacCleared,
-        cantonsDone: game.completedCantons.size
-      });
-      drawRect(ctx, 0, 66, VIEW_W, 28, "rgba(15, 23, 42, 0.86)");
-      drawCrispText(ctx, `🎯 ${hintStr}`, VIEW_W / 2, 85, {
-        size: 14.5,
+      const hudInfo = getActiveMissionHudInfo
+        ? getActiveMissionHudInfo(game.story, p, game.zoneIndex, game.completedCantons.size)
+        : null;
+      const hintStr = hudInfo
+        ? hudInfo.hintText
+        : getCurrentMission(game.story).hudHint({
+            zoneIndex: game.zoneIndex,
+            foxStep: game.story.foxStep,
+            learnedSwiss: p.learnedSwiss,
+            heidiDone: Boolean(game.story.heidiDone),
+            federerDone: Boolean(game.story.federerDone),
+            munichDone: game.story.munichDone,
+            canadaDone: game.story.canadaDone,
+            seoulDone: game.story.seoulDone,
+            singaporeDone: game.story.singaporeDone,
+            apacCleared: game.story.apacCleared,
+            cantonsDone: game.completedCantons.size
+          });
+      drawRect(ctx, 0, 66, VIEW_W, 28, hudInfo && hudInfo.isSpecialOp ? "rgba(69, 10, 10, 0.9)" : "rgba(15, 23, 42, 0.88)");
+      drawCrispText(ctx, `🎯 ${hintStr}`, (VIEW_W - 140) / 2, 85, {
+        size: 14,
         align: "center",
-        color: game.story.chapter >= 5 ? "#fca5a5" : "#fde047",
+        color: hudInfo && hudInfo.isSpecialOp ? "#fde047" : game.story.chapter >= 5 ? "#fca5a5" : "#fde047",
+        outline: null
+      });
+      // Bright Clickable "📖 GUIDE [B]" Pill Right Inside the Objective Bar!
+      drawRoundedBox(ctx, VIEW_W - 144, 69, 134, 22, 6, "#1d4ed8", "#fde047", 1.5);
+      drawCrispText(ctx, "📖 GUIDE [B]", VIEW_W - 77, 84, {
+        size: 11.5,
+        align: "center",
+        family: FONT_MONO,
+        color: "#ffffff",
         outline: null
       });
     }
@@ -7755,8 +8471,25 @@
       }
     );
 
+    // LIVE CLICKABLE MISSION GUIDE PILL RIGHT BESIDE CANTONS (x: 254..468, y: 98..128 — CLICK OR PRESS [B / N]!)
+    drawRoundedBox(ctx, 254, 98, 214, 30, 8, "rgba(153, 27, 27, 0.92)", "#fde047", 1.8);
+    drawCrispText(ctx, t("hudMissionGuidePill"), 361, 118, {
+      size: 12.5,
+      align: "center",
+      family: FONT_MONO,
+      color: "#fde047",
+      outline: null
+    });
+
     // LIVE OWNED GEAR & MOUNT SHORTCUT PILLS (TOP-RIGHT UNDER MISSION BAR — ALWAYS SHOWS EXACT KEYS!)
     const gearPills = [];
+    if (zone.isNuclearPlantZone) {
+      gearPills.push({
+        label: p.inTank ? t("hudHintTankExit", { hp: p.tankHp || 0 }) : t("hudHintTankEnter"),
+        active: Boolean(p.inTank),
+        border: "#4ade80"
+      });
+    }
     if (p.robotModel && (p.robotHp || 0) > 0) {
       gearPills.push({
         label: p.inRobot ? t("hudHintRobotExit", { hp: p.robotHp }) : t("hudHintRobotEnter"),
@@ -8314,6 +9047,22 @@
               ctx.stroke();
             }
             drawRoundedBox(ctx, -5, -5, 10, 10, 3, "#38bdf8", "#ffffff", 1.2);
+          } else if (eo.isTankShell) {
+            const eDir = Math.sign(eo.vx || 1);
+            ctx.scale(eDir, 1);
+            ctx.fillStyle = "rgba(239, 68, 68, 0.88)";
+            ctx.beginPath();
+            ctx.moveTo(-14, -6);
+            ctx.lineTo(-34, 0);
+            ctx.lineTo(-14, 6);
+            ctx.closePath();
+            ctx.fill();
+            drawRoundedBox(ctx, -12, -5.5, 24, 11, 4, "#fb923c", "#090d16", 1.8);
+            drawRect(ctx, 8, -4, 7, 8, "#fef08a");
+          } else if (eo.isTurretBolt) {
+            const eDir = Math.sign(eo.vx || 1);
+            ctx.scale(eDir, 1);
+            drawRoundedBox(ctx, -16, -3, 32, 6, 2, "#ef4444", "#fef08a", 1.2);
           } else {
             ctx.beginPath();
             ctx.arc(0, 0, 16, 0, Math.PI * 2);
@@ -8361,6 +9110,10 @@
     if (game.mode === "street" && game.skillTarget && drawSkillTargetReticle) {
       const liveResolved = resolveMouseWorldTarget(game.mouse.screenX, game.mouse.screenY, game.skillTarget);
       drawSkillTargetReticle(ctx, game.skillTarget, liveResolved, game.player, game.camX, time);
+    }
+    if (game.mode === "street" && !game.skillTarget && drawMissionWaypointArrow) {
+      const wp = computeActiveMissionWaypoint();
+      if (wp) drawMissionWaypointArrow(ctx, wp, game.camX, time);
     }
     drawHUD();
     if ((game.player.resurrectTimer || 0) > 0 && drawResurrectionOverlayBanner) {
@@ -8613,10 +9366,22 @@
     } else if (game.mode === "altar_revive") {
       updateAltarRevive();
     } else if (game.mode === "dossier") {
-      if (
+      const entries = getGuideEntries ? getGuideEntries(game.story) : [];
+      if (entries.length > 0 && (justPressed["ArrowUp"] || justPressed["KeyW"])) {
+        game.story.guideSelectedIndex = ((game.story.guideSelectedIndex || 0) - 1 + entries.length) % entries.length;
+        audio.sfxCursor();
+      } else if (entries.length > 0 && (justPressed["ArrowDown"] || justPressed["KeyS"])) {
+        game.story.guideSelectedIndex = ((game.story.guideSelectedIndex || 0) + 1) % entries.length;
+        audio.sfxCursor();
+      } else if (entries.length > 0 && justPressed["KeyT"]) {
+        const sel = entries[Math.max(0, Math.min(entries.length - 1, game.story.guideSelectedIndex || 0))];
+        game.story.trackedMissionId = sel.id;
+        audio.sfxMissionComplete();
+      } else if (
         justPressed["Enter"] ||
         justPressed["Space"] ||
         justPressed["KeyB"] ||
+        justPressed["KeyN"] ||
         justPressed["KeyJ"] ||
         justPressed["KeyE"] ||
         justPressed["Escape"]
@@ -8682,7 +9447,7 @@
       drawAltarReviveScreen(ctx, game.player, game.altarState, now);
     } else if (game.mode === "dossier") {
       drawStreetScene(now);
-      drawMissionDossierModal(ctx, game.story, game.player, game.caughtAirports);
+      drawMissionDossierModal(ctx, game.story, game.player, game.caughtAirports, game.zoneIndex);
     } else if (game.mode === "street" || game.mode === "portal_anim") drawStreetScene(now);
     else if (game.mode === "shop") drawShopInterior(ctx, SHOPS[game.shopState.shopId], game.shopState, game.player, now, ZONES[game.zoneIndex]);
     else if (game.mode === "transit_menu") {
@@ -8714,7 +9479,90 @@
     requestAnimationFrame(loop);
   }
 
+  function computeActiveMissionWaypoint() {
+    const p = game.player;
+    const zone = ZONES[game.zoneIndex];
+    if (!p || !zone || !game.story || !game.story.specialOps) return null;
+    const ops = game.story.specialOps;
+    let activeId = game.story.trackedMissionId || "main";
+    if (game.zoneIndex === 71 && !ops.nuclear.completed) activeId = "op_nuclear";
+    else if (game.zoneIndex === 72 && !ops.bunker.completed) activeId = "op_bunker";
+    else if (game.zoneIndex === 69 && !ops.airbase.completed) activeId = "op_airbase";
+    else if (game.zoneIndex === 14 && !ops.cern.completed) activeId = "op_cern";
+
+    if (activeId === "op_nuclear" && !ops.nuclear.completed) {
+      if (game.zoneIndex === 71) {
+        const tankX = p.parkedTank && p.parkedTank.zoneId === 71 ? p.parkedTank.x : zone.tankDepotX || 600;
+        if (!p.inTank && ops.nuclear.tanksDestroyed < ops.nuclear.tanksRequired) {
+          return { worldX: tankX, label: "BOARD PANZER 87 TANK [E/F]" };
+        }
+        const nextTank = game.enemies.find((e) => e.state !== "ko" && e.isEnemyTank);
+        if (nextTank) return { worldX: nextTank.x, label: `TERRORIST TANK (${ops.nuclear.tanksDestroyed}/${ops.nuclear.tanksRequired})` };
+        const bossN = game.enemies.find((e) => e.state !== "ko" && e.isNuclearBoss);
+        if (bossN) return { worldX: bossN.x, label: "COMMANDER KRYPTON" };
+        const nextCon = (zone.nuclearConsoles || []).find((c) => !ops.nuclear.consolesSecured.has(c.id));
+        if (nextCon) return { worldX: nextCon.x, label: `REACTOR CONSOLE [E] (${ops.nuclear.consolesSecured.size}/3)` };
+        return null;
+      }
+      if (zone.isSBBHub && zone.transitStops && zone.transitStops.length > 0) {
+        const sbb = zone.transitStops.find((s) => s.mode === "sbb") || zone.transitStops[0];
+        return { worldX: sbb.x, label: "SBB [E] -> KKW LEIBSTADT" };
+      }
+      if (zone.walkLeft === 0) return { edge: "left", label: "WALK LEFT TO ZÜRICH HB (SBB)" };
+      if (zone.transitStops && zone.transitStops.length > 0) return { worldX: zone.transitStops[0].x, label: "TRANSIT [E] -> ZÜRICH HB" };
+      return null;
+    }
+
+    if (activeId === "op_bunker" && !ops.bunker.completed) {
+      if (game.zoneIndex === 72) {
+        if (!ops.bunker.gate1Open) return { worldX: 1215, label: "BLAST DOOR #1 OVERRIDE [E]" };
+        if (!ops.bunker.gate2Open) return { worldX: 1965, label: "BLAST DOOR #2 OVERRIDE [E]" };
+        const bossB = game.enemies.find((e) => e.state !== "ko" && e.isBunkerBoss);
+        if (bossB) return { worldX: bossB.x, label: "IRON KOMMANDANT" };
+        return { worldX: zone.bunkerTerminalX || 2620, label: "REDOUBT COMMAND TERMINAL [E]" };
+      }
+      if (zone.isSBBHub && zone.transitStops && zone.transitStops.length > 0) {
+        const sbb = zone.transitStops.find((s) => s.mode === "sbb") || zone.transitStops[0];
+        return { worldX: sbb.x, label: "SBB [E] -> GOTTHARD BUNKER" };
+      }
+      if (zone.walkLeft === 0) return { edge: "left", label: "WALK LEFT TO ZÜRICH HB (SBB)" };
+      if (zone.transitStops && zone.transitStops.length > 0) return { worldX: zone.transitStops[0].x, label: "TRANSIT [E] -> ZÜRICH HB" };
+      return null;
+    }
+
+    if (activeId === "op_airbase" && !ops.airbase.completed) {
+      if (game.zoneIndex === 69) {
+        if (!p.inFighterJet) return { worldX: 515, label: "BOARD FREE FIGHTER JET [E/F]" };
+        const foeJet = game.enemies.find((e) => e.state !== "ko");
+        if (foeJet) return { worldX: foeJet.x, label: `ENEMY AIRCRAFT (${ops.airbase.jetsDowned}/${ops.airbase.jetsRequired})` };
+        return null;
+      }
+      if (zone.isSBBHub && zone.transitStops && zone.transitStops.length > 0) {
+        const sbb = zone.transitStops.find((s) => s.mode === "sbb") || zone.transitStops[0];
+        return { worldX: sbb.x, label: "SBB [E] -> MEIRINGEN AIR BASE" };
+      }
+      if (zone.walkLeft === 0) return { edge: "left", label: "WALK LEFT TO ZÜRICH HB (SBB)" };
+      return null;
+    }
+
+    if (activeId === "op_cern" && !ops.cern.completed) {
+      if (game.zoneIndex === 14) return { worldX: 1580, label: "LHC ANTIMATTER CONSOLE [E]" };
+      if (game.zoneIndex === 13) return { edge: "right", label: "WALK RIGHT TO CERN" };
+      if (zone.isSBBHub && zone.transitStops && zone.transitStops.length > 0) {
+        const sbb = zone.transitStops.find((s) => s.mode === "sbb") || zone.transitStops[0];
+        return { worldX: sbb.x, label: "SBB [E] -> GENÈVE -> CERN" };
+      }
+      if (zone.walkLeft === 0) return { edge: "left", label: "WALK LEFT TO ZÜRICH HB (SBB)" };
+      return null;
+    }
+
+    return null;
+  }
+
   window.ZCR.game = game;
+  window.ZCR.boardSwissTank = boardSwissTank;
+  window.ZCR.exitSwissTank = exitSwissTank;
+  window.ZCR.computeActiveMissionWaypoint = computeActiveMissionWaypoint;
   window.ZCR.enterShop = enterShop;
   window.ZCR.openTransitBoard = openTransitBoard;
   window.ZCR.startTransitJourney = startTransitJourney;

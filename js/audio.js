@@ -386,6 +386,52 @@
       this.playTone(290, 0.14, "square", 0.08, 880, 0.04);
     }
 
+    sfxTankCannon() {
+      // Heavy 120mm Leopard 2 / Panzer 87 smoothbore boom + breech clank!
+      this.playNoise(0.32, 0.28, 220);
+      this.playTone(118, 0.26, "sawtooth", 0.16, 36);
+      this.playTone(68, 0.34, "triangle", 0.15, 28, 0.02);
+    }
+
+    sfxTankMg() {
+      // Crisp rapid coaxial 7.62mm machine gun burst!
+      this.playNoise(0.04, 0.13, 1800);
+      this.playTone(390, 0.045, "square", 0.08, 155);
+    }
+
+    sfxTankBoard() {
+      // Armored hatch slam + diesel V12 turbine spool-up!
+      this.playNoise(0.14, 0.17, 420);
+      this.playTone(92, 0.28, "sawtooth", 0.11, 148);
+      this.playTone(210, 0.12, "square", 0.07, 160, 0.08);
+    }
+
+    sfxTankExplode() {
+      // Massive tank hull explosion!
+      this.playNoise(0.48, 0.3, 160);
+      this.playTone(95, 0.42, "sawtooth", 0.16, 24);
+      this.playTone(165, 0.24, "square", 0.1, 44, 0.06);
+    }
+
+    sfxBlastDoor() {
+      // Heavy Swiss bunker hydraulic blast gate sliding open!
+      this.playNoise(0.45, 0.2, 340);
+      this.playTone(140, 0.38, "sawtooth", 0.1, 82);
+      this.playTone(280, 0.16, "triangle", 0.08, 420, 0.24);
+    }
+
+    sfxConsoleHack() {
+      // Electronic Swiss safe-grid override chime!
+      [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+        this.playTone(n, 0.11, "triangle", 0.095, null, i * 0.055);
+      });
+    }
+
+    sfxTurretFire() {
+      this.playNoise(0.05, 0.12, 2200);
+      this.playTone(760, 0.07, "sawtooth", 0.09, 260);
+    }
+
     sfxGhostWisp() {
       this.playTone(698.46, 0.16, "sine", 0.09, 466.16);
       this.playTone(932.33, 0.2, "triangle", 0.07, 523.25, 0.05);

@@ -5,6 +5,27 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.2.0] — Swiss Special Operations Missions, Nuclear Plant Tank Warfare, Gotthard Alpine Bunker Siege & Interactive Mission Guide
+
+### Added
+- **Interactive Swiss Tactical Mission Guide (`[B]` / `[N]` / One-Click HUD Access) & Waypoint Compass**:
+  - Open the **Mission Guide** effortlessly by clicking the top **Live Mission Objective Bar** (`📖 GUIDE [B]`), clicking the new **`📋 MISSION GUIDE [B]`** HUD pill next to the Cantons pill, clicking the **`MISSION GUIDE [B]`** header button, or pressing **`[B]`** / **`[N]`**.
+  - Browse and track **4 Swiss Special Operations** alongside the **7-Chapter Main Campaign** (`[↑/↓]` or click left sidebar + **`★ TRACK THIS MISSION [T]`**), complete with live objective checklists (`✓` / `►`) and **step-by-step travel guidelines from Zürich (or your current location)** in **English**, **中文**, and **Deutsch**.
+  - Entering any SBB / Tram station (`[E]`) automatically selects your tracked mission's destination and highlights it with a **`★ MISSION TARGET`** badge; an on-screen pulsing **Waypoint Compass** points directly to your next station, tank, blast door, or console.
+- **☢️ OP MELTDOWN — KKW Leibstadt Nuclear Power Plant & Tank Warfare (`Zone 71`, Canton AG)**:
+  - Travel from Zürich HB via **SBB IR36 / S27** (or walk right from Aarau SBB) to **KKW Leibstadt Nuclear Power Plant**, featuring twin hyperbolic cooling towers with steam plumes, reactor containment dome, meltdown alert signage, Swiss Tank Depot, and 3 interactive Reactor Control Consoles.
+  - **Driveable Swiss Army Panzer 87 (Leopard 2A4) Tank**: Press **`[E]`** or **`[F]`** to climb in (`650` composite armor HP; safe ejection at `0 HP` with reserve tank deployment at the depot). Fire mouse-aimed **120mm HE Tank Shells (`[J]` / Left-Click)** with `+55%` anti-armor bonus against tanks/turrets, fire **Coaxial Heavy MG (`[K]`)**, and ram foot commandos while driving.
+  - Fight **4 Armored Terrorist Battle Tanks** (`Terrorist Battle Tank` & `Iron Goliath Siege Tank` with cannon telegraphs & artillery shells), Terrorist Commandos, and **Commander Krypton**, then press **`[E]`** at all **3 Reactor Control Consoles** to restore safe Swiss grid control (`+CHF 950`, `+1 LV`, Canton `AG` seal).
+- **🏔️ OP REDUIT — Gotthard Alpine Fortress Bunker Siege (`Zone 72`, Canton UR)**:
+  - Travel from Zürich HB via **SBB IC2 Gotthard Express** (or walk right from Altdorf SBB) to an authentic 3-chamber subterranean *Schweizer Réduit* mountain fortress bunker (`indoor` lighting, granite mountain tunnel entrance with *Zivilschutz* emblem, vaulted concrete ribs, rotating bunker emergency beacons, and **2 Hydraulic Steel Blast Bulkhead Doors**).
+  - Clear **Terrorist Commandos**, **Heavy Breachers**, and stationary **Automated Bunker Sentry Turrets** across Chamber 1 & Chamber 2, press **`[E]`** at the Blast Door Override Consoles to raise each steel bulkhead, defeat **Iron Kommandant** in the Deep Redoubt Command Vault, and secure the Redoubt Command Terminal (`+CHF 900`, `+1 LV`, `+15` permanent Defense, Canton `UR` seal).
+- **✈️ OP SKYSHIELD (`Zone 69`, Meiringen Air Base, BE) & ⚛️ OP ANTIMATTER (`Zone 14`, CERN, GE)**:
+  - Turned Meiringen Fighter Jet defense (down 5 hostile Viper Jets/Gunships; `+CHF 750`, `+1 LV`, Canton `BE`) and CERN Large Hadron Collider antimatter lockdown (`[E]` at the LHC Containment Console; `+CHF 700`, `+1 LV`, `+25 Max MP`, Canton `GE`) into full tracked Special Operations.
+- **New Synthesized Audio SFX**:
+  - Added 120mm tank cannon boom (`sfxTankCannon`), coaxial MG (`sfxTankMg`), tank hatch/turbine (`sfxTankBoard`), tank hull explosion (`sfxTankExplode`), hydraulic bunker blast gate (`sfxBlastDoor`), console override chime (`sfxConsoleHack`), and sentry turret laser fire (`sfxTurretFire`).
+
+---
+
 ## [1.1.3] — Full Codebase Bug Audit, Default Hero Fix & Sculpted Hero Redesign (剑神西门吹雪 & All 16 Heroes)
 
 ### Changed

@@ -2939,11 +2939,99 @@
       drawRoundedBox(ctx, 5, -20.5, 10, 6.5, 2, "#38bdf8", "#090d16", 0.9);
       drawRoundedBox(ctx, -4, -12, 11, 4.5, 1.5, "#ea580c", "#090d16", 0.8);
       drawRect(ctx, 14, -12, 8, 2.4, warn ? "#fde047" : "#94a3b8"); // Chin Autocannon!
+    } else if (kind === "terrorist_tank" || kind === "heavy_tank") {
+      // ARMORED TERRORIST BATTLE TANK / IRON GOLIATH SIEGE TANK!
+      const isHeavy = kind === "heavy_tank";
+      const treadOff = Math.floor(time * 0.04) % 4;
+      const hullCol = isHeavy ? "#450a0a" : "#27272a";
+      const hullHi = isHeavy ? "#7f1d1d" : "#3f3f46";
+      const accentCol = isHeavy ? "#f97316" : "#ef4444";
+      const telegraph = (f.tankTelegraph || 0) > 0;
+      const recoil = Math.min(5, (f.tankRecoil || 0) * 0.4);
+
+      // Heavy Caterpillar Tracks + Road Wheels
+      drawRoundedBox(ctx, -27, -11, 54, 11, 5, "#090d16", "#52525b", 1.2);
+      for (let wi = 0; wi < 6; wi++) {
+        const wx = -21 + wi * 8.4;
+        ctx.beginPath();
+        ctx.arc(wx, -5.5, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = wi % 2 === treadOff % 2 ? "#71717a" : "#3f3f46";
+        ctx.fill();
+        ctx.strokeStyle = "#090d16";
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+      // Sloped Composite Armor Chassis + Reactive Armor Skirts
+      ctx.fillStyle = hullCol;
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-25, -10);
+      ctx.lineTo(-22, -19);
+      ctx.lineTo(18, -19);
+      ctx.lineTo(27, -12);
+      ctx.lineTo(24, -10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // ERA Reactive Armor Side Plates & Crimson Terrorist Chevron
+      drawRoundedBox(ctx, -21, -15.5, 42, 4.5, 1, hullHi, "#090d16", 0.8);
+      drawRect(ctx, -12, -15, 6, 3.5, accentCol);
+      drawRect(ctx, -3, -15, 6, 3.5, accentCol);
+      if (isHeavy) drawRect(ctx, 6, -15, 6, 3.5, "#fde047");
+
+      // Armored Turret + Rotating Cannon Barrel
+      drawRoundedBox(ctx, -14, -27.5, 26, 9.5, 3, hullHi, "#090d16", 1.2);
+      drawRect(ctx, -8, -26, 12, 2.5, accentCol); // Terrorist Turret Stripe
+      drawRoundedBox(ctx, -6, -30, 8, 3, 1, "#18181b", "#090d16", 0.8); // Cupola Hatch
+      drawRect(ctx, 7, -25.5, 4, 2.5, telegraph ? "#fde047" : "#ef4444"); // Red Optic Visor!
+
+      // Main 120mm / 135mm Siege Gun Barrel
+      const bLen = isHeavy ? 25 : 21;
+      drawRoundedBox(ctx, 11 - recoil, -24.8, bLen, isHeavy ? 4.4 : 3.6, 1.2, "#52525b", "#090d16", 1);
+      drawRoundedBox(ctx, 11 + bLen - 3 - recoil, -25.6, 4.5, isHeavy ? 6 : 5.2, 1, "#18181b", "#090d16", 0.9);
+      // Glowing Telegraph Charge / Muzzle Flash right before firing!
+      if (telegraph || warn) {
+        const pulseR = 4.5 + Math.abs(Math.sin(time * 0.05)) * 3.5;
+        ctx.fillStyle = telegraph ? "rgba(239, 68, 68, 0.85)" : "rgba(250, 204, 21, 0.85)";
+        ctx.beginPath();
+        ctx.arc(13 + bLen - recoil, -23, pulseR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(13 + bLen - recoil, -23, pulseR * 0.48, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (kind === "bunker_turret") {
+      // SWISS BUNKER AUTOMATED SENTRY TURRET (Armored Tripod + Twin Gun Pod + Red Laser!)
+      drawRoundedBox(ctx, -14, -6, 28, 6, 2, "#27272a", "#090d16", 1.2);
+      drawRect(ctx, -10, -5, 4, 4, "#facc15");
+      drawRect(ctx, 6, -5, 4, 4, "#facc15");
+      // Armored Hydraulic Pedestal
+      drawRoundedBox(ctx, -5, -16, 10, 11, 2, "#52525b", "#090d16", 1.1);
+      // Rotating Twin-Barrel Gun Housing
+      drawRoundedBox(ctx, -11, -26, 22, 11, 3.5, "#3f3f46", "#090d16", 1.2);
+      drawRect(ctx, -6, -24, 9, 2.5, "#ef4444");
+      drawRoundedBox(ctx, 9, -24.5, 16, 2.8, 1, "#94a3b8", "#090d16", 0.9);
+      drawRoundedBox(ctx, 9, -20.5, 16, 2.8, 1, "#94a3b8", "#090d16", 0.9);
+      // Sweeping Red Targeting Laser Sightline
+      const laserAlpha = warn ? 0.85 : 0.38 + Math.abs(Math.sin(time * 0.015)) * 0.25;
+      ctx.strokeStyle = `rgba(239, 68, 68, ${laserAlpha})`;
+      ctx.lineWidth = warn ? 1.8 : 1.0;
+      ctx.beginPath();
+      ctx.moveTo(25, -22.5);
+      ctx.lineTo(96, -21 + Math.sin(time * 0.01) * 3);
+      ctx.stroke();
+      // Pulsing Top Sensor Beacon
+      ctx.fillStyle = warn ? "#fde047" : "#ef4444";
+      ctx.beginPath();
+      ctx.arc(0, -28.5, 2.8, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     ctx.restore();
     if (f.hp > 0) {
-      const hdrY = kind === "bear" && (f.bearSlamWindup || 0) > 0 ? sy - 118 : sy - 68;
+      const hdrY = kind === "bear" && (f.bearSlamWindup || 0) > 0 ? sy - 118 : kind === "terrorist_tank" || kind === "heavy_tank" ? sy - 96 : sy - 68;
       drawEnemyHeader(ctx, f, sx, hdrY, playerLevel);
     }
   }
@@ -3379,9 +3467,181 @@
     }
   }
 
+  // --- DRIVEABLE SWISS ARMY PANZER 87 (LEOPARD 2A4) MAIN BATTLE TANK! ---
+  function drawSwissPlayerTank(ctx, f, sx, sy, groundY, time) {
+    const isParked = Boolean(f.isParkedTank);
+    const moving = !isParked && (Math.abs(f.vx || 0) > 0.35 || Math.abs(f.vz || 0) > 0.35);
+    const rumbleY = moving ? Math.sin(time * 0.045) * 1.4 : 0;
+    const facing = f.facing || 1;
+    const recoil = Math.min(14, (f.tankRecoil || 0) * 1.15);
+    const wheelPhase = moving ? time * 0.035 * facing : 0;
+
+    // Ground Contact Shadow
+    ctx.fillStyle = "rgba(0,0,0,0.42)";
+    ctx.beginPath();
+    ctx.ellipse(sx, groundY + 4, 72, 15, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Exhaust Dust Plumes While Driving!
+    if (moving) {
+      for (let d = 0; d < 3; d++) {
+        const dx = sx - facing * (58 + ((time * 0.14 + d * 16) % 34));
+        const dy = sy - 8 - d * 5;
+        ctx.fillStyle = "rgba(148, 163, 184, 0.42)";
+        ctx.beginPath();
+        ctx.arc(dx, dy, 6 + d * 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    ctx.save();
+    ctx.translate(sx, sy + rumbleY);
+    ctx.scale(facing, 1);
+
+    // 1. Heavy Armored Caterpillar Tracks & 7 Road Wheels
+    drawRoundedBox(ctx, -64, -24, 128, 24, 11, "#18181b", "#090d16", 3);
+    drawRoundedBox(ctx, -58, -20, 116, 16, 8, "#27272a", "#52525b", 1.5);
+    for (let wi = 0; wi < 7; wi++) {
+      const wx = -48 + wi * 16;
+      ctx.beginPath();
+      ctx.arc(wx, -12, 7.2, 0, Math.PI * 2);
+      ctx.fillStyle = "#4d7c0f";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#090d16";
+      ctx.stroke();
+      // Rotating Lug Bolt Spoke
+      ctx.strokeStyle = "#bef264";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(wx + Math.cos(wheelPhase + wi) * 4.5, -12 + Math.sin(wheelPhase + wi) * 4.5);
+      ctx.lineTo(wx - Math.cos(wheelPhase + wi) * 4.5, -12 - Math.sin(wheelPhase + wi) * 4.5);
+      ctx.stroke();
+    }
+
+    // 2. Sloped Leopard 2A4 Alpine-Olive Hull & Composite Side Skirts
+    ctx.fillStyle = "#365314";
+    ctx.strokeStyle = "#090d16";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-62, -22);
+    ctx.lineTo(-56, -42);
+    ctx.lineTo(44, -42);
+    ctx.lineTo(66, -28);
+    ctx.lineTo(62, -20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Heavy Reactive Side Armor Panels + Rear Engine Grille + LED Headlights
+    for (let p = 0; p < 5; p++) {
+      drawRoundedBox(ctx, -52 + p * 21, -34, 18, 12, 2, "#4d7c0f", "#1a2e05", 1.4);
+    }
+    drawRoundedBox(ctx, -54, -40, 16, 6, 2, "#1e293b", "#090d16", 1.2); // Engine Vents
+    drawRoundedBox(ctx, 56, -33, 8, 5, 2, "#fef08a", "#090d16", 1.2); // Bright Headlight!
+
+    // 3. Angular Composite Turret + Swiss Red-White Cross Emblem
+    ctx.fillStyle = "#3f6212";
+    ctx.strokeStyle = "#090d16";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-36, -42);
+    ctx.lineTo(-30, -64);
+    ctx.lineTo(24, -64);
+    ctx.lineTo(36, -50);
+    ctx.lineTo(28, -42);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Red-White Swiss Army Cross Insignia on Turret Side!
+    drawRoundedBox(ctx, -18, -60, 16, 16, 2, "#dc2626", "#ffffff", 1.2);
+    drawRect(ctx, -14.5, -53.5, 9, 3, "#ffffff");
+    drawRect(ctx, -11.5, -56.5, 3, 9, "#ffffff");
+
+    // Commander Cupola, Whip Antenna & Hero Helmet (when inside!)
+    drawRoundedBox(ctx, -6, -71, 18, 8, 3, "#1a2e05", "#090d16", 1.6);
+    if (!isParked) {
+      drawRoundedBox(ctx, -1, -80, 11, 10, 4, f.skin || "#f4c29f", "#090d16", 1.3);
+      drawRoundedBox(ctx, -3, -83, 15, 6, 3, "#365314", "#090d16", 1.2);
+      drawRect(ctx, 4, -77, 5, 2.5, "#38bdf8"); // Tactical Visor!
+    }
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-28, -64);
+    ctx.lineTo(-34 + Math.sin(time * 0.02) * 3, -98);
+    ctx.stroke();
+
+    // 4. Aimable 120mm L/44 Smoothbore Cannon (Tracks Mouse Pitch + Firing Recoil!)
+    const rawPitch = typeof f.tankBarrelPitch === "number" ? f.tankBarrelPitch : 0;
+    const clampedPitch = Math.max(-0.42, Math.min(0.18, rawPitch));
+    ctx.save();
+    ctx.translate(22, -55);
+    ctx.rotate(clampedPitch);
+    // Thermal Sleeve + Bore Evacuator + Muzzle Reference Sensor
+    drawRoundedBox(ctx, -2 - recoil, -5, 64, 10, 3, "#4d7c0f", "#090d16", 2.2);
+    drawRoundedBox(ctx, 20 - recoil, -7, 16, 14, 4, "#365314", "#090d16", 1.8); // Bore Evacuator!
+    drawRoundedBox(ctx, 58 - recoil, -6, 8, 12, 2, "#1e293b", "#090d16", 1.6); // Muzzle Tip
+
+    // Explosive 120mm Muzzle Blast Flash on Fire!
+    if (!isParked && (f.tankRecoil || 0) > 6) {
+      ctx.fillStyle = "rgba(249, 115, 22, 0.85)";
+      ctx.beginPath();
+      ctx.moveTo(65 - recoil, -14);
+      ctx.lineTo(106 - recoil, 0);
+      ctx.lineTo(65 - recoil, 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.moveTo(66 - recoil, -7);
+      ctx.lineTo(88 - recoil, 0);
+      ctx.lineTo(66 - recoil, 7);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Coaxial Machine Gun Muzzle Flash on [K]
+    if (!isParked && f.state === "kick" && (f.stateTimer || 0) > 4) {
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.moveTo(36, -53);
+      ctx.lineTo(58, -50);
+      ctx.lineTo(36, -47);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.restore();
+
+    // Overhead Swiss Panzer 87 Armor Bar & Controls Tag
+    const maxThp = Math.max(1, f.tankMaxHp || 650);
+    const curThp = Math.max(0, Math.min(maxThp, f.tankHp !== undefined ? f.tankHp : maxThp));
+    const tRatio = curThp / maxThp;
+    const tBarCol = tRatio > 0.5 ? "#22c55e" : tRatio > 0.25 ? "#eab308" : "#ef4444";
+    if (!isParked) {
+      drawRoundedBox(ctx, sx - 104, sy - 118, 208, 30, 8, "rgba(15, 23, 42, 0.92)", "#4ade80", 1.8);
+      drawCrispText(ctx, `🛡️ PANZER 87  ${curThp}/${maxThp} • [J] 120MM • [F] EXIT`, sx, sy - 103, {
+        size: 9.5,
+        align: "center",
+        color: "#fde047",
+        outline: null
+      });
+      drawRect(ctx, sx - 94, sy - 95, 188, 5, "#090d16");
+      drawRect(ctx, sx - 94, sy - 95, Math.round(188 * tRatio), 5, tBarCol);
+    }
+  }
+
   // --- HD FIGHTER & MYTHIC HERO RENDERER: STREET, SKIING, LAKE SWIMMING & SKY PARAGLIDING! ---
   function drawFighter(ctx, f, camX, time, playerLevel = 1) {
     if (f.blinkHide) return;
+
+    if (f.isPlayer && f.inTank && (f.tankHp || 0) > 0 && !f.isIllusion && !f._inDoorwayThreshold) {
+      drawSwissPlayerTank(ctx, f, f.x - camX, f.z - (f.y || 0), f.z, time);
+      return;
+    }
 
     if (f.isPlayer && f.inFighterJet && !f.isIllusion && !f._inDoorwayThreshold) {
       drawSwissFighterJet(ctx, f, f.x - camX, f.z - (f.y || 0), f.z, time);
@@ -4215,6 +4475,23 @@
       drawRoundedBox(ctx, -3, headY - 6.5, 7, 7.5, 1, f.hair, "#090d16", 0.8);
     } else if (f.style === "cap" || f.style === "skier") {
       drawRoundedBox(ctx, -8, headY - 2.5, 16, 5.5, 1, f.style === "skier" ? "#e11d48" : "#1d4ed8", "#090d16", 0.8);
+    } else if (f.style === "terrorist_commando" || f.style === "terrorist_heavy") {
+      // Tactical Terrorist Balaclava Mask + Red Night-Vision Goggles + Armored Vest!
+      const isHvy = f.style === "terrorist_heavy";
+      drawRoundedBox(ctx, -8, headY - 2.5, 16.5, 15, 2.5, isHvy ? "#450a0a" : "#18181b", "#090d16", 1);
+      drawRoundedBox(ctx, 0, headY + 3.5, 8.5, 3.8, 1.2, isHvy ? "#f97316" : "#ef4444", "#090d16", 0.8);
+      drawRect(ctx, -6, bodyY + 2, 12, 7, isHvy ? "#7f1d1d" : "#27272a"); // Ballistic Plate
+      drawRect(ctx, -3, bodyY + 4, 6, 2.2, "#ef4444"); // Red Hazard Stripe
+      if (isHvy) {
+        drawRoundedBox(ctx, 7, bodyY + 1, 5.5, 15, 1.5, "#3f3f46", "#fde047", 0.9); // Breacher Shield!
+      }
+    } else if (f.style === "nuclear_commander" || f.style === "bunker_commander") {
+      // Terrorist Boss Commander: Armored Officer Beret/Peaked Cap, Glowing Visor & Pauldrons!
+      const isNuc = f.style === "nuclear_commander";
+      drawRoundedBox(ctx, -9.5, headY - 4.5, 19.5, 7, 2, isNuc ? "#b91c1c" : "#1e293b", "#fde047", 1);
+      drawRect(ctx, 0, headY + 3.5, 9, 3.4, isNuc ? "#4ade80" : "#ef4444"); // Glowing Tactical Visor
+      drawRoundedBox(ctx, -10, bodyY, 20, 4.5, 1.5, isNuc ? "#facc15" : "#dc2626", "#090d16", 0.9); // Armored Pauldrons
+      drawRect(ctx, -4, bodyY + 5, 8, 5, isNuc ? "#16a34a" : "#7f1d1d");
     } else if (f.style === "boss") {
       drawRoundedBox(ctx, -8.5, headY - 4.5, 18.5, 6.5, 1.5, f.hair, "#090d16", 0.8);
       drawRect(ctx, 0, headY + 3, 8.5, 3.2, "#090d16");
@@ -5134,6 +5411,29 @@
         align: "center",
         color: "#fde047"
       });
+      // OP ANTIMATTER: Interactive LHC Containment Vault Console (x = 1580)!
+      const cernOp = window.ZCR && window.ZCR.game && window.ZCR.game.story && window.ZCR.game.story.specialOps ? window.ZCR.game.story.specialOps.cern : null;
+      const cernSafe = Boolean(cernOp && (cernOp.consoleSecured || cernOp.completed));
+      const cSx = 1580 - camX;
+      if (cSx > -160 && cSx < W + 160) {
+        drawRoundedBox(ctx, cSx - 42, 378, 84, 88, 8, "#1e293b", cernSafe ? "#4ade80" : "#ef4444", 3);
+        drawRoundedBox(ctx, cSx - 32, 390, 64, 34, 4, cernSafe ? "#064e3b" : "#450a0a", cernSafe ? "#4ade80" : "#facc15", 1.8);
+        drawCrispText(ctx, cernSafe ? "SAFE ✓" : "LOCK!", cSx, 412, {
+          size: 12,
+          align: "center",
+          family: FONT_MONO,
+          color: cernSafe ? "#4ade80" : "#fde047",
+          outline: null
+        });
+        const bobC = Math.sin(time * 0.008) * 4;
+        drawRoundedBox(ctx, cSx - 120, 326 + bobC, 240, 34, 8, cernSafe ? "#14532d" : "#991b1b", "#fde047", 2);
+        drawCrispText(ctx, cernSafe ? "✅ LHC VAULT SECURED" : "⚛️ [E] LOCK LHC ANTIMATTER VAULT", cSx, 348 + bobC, {
+          size: 12,
+          align: "center",
+          color: "#ffffff",
+          outline: null
+        });
+      }
     } else if (zone.theme === "hb") {
       drawRect(ctx, 0, 120, W, 345, "#cfc5b4");
       for (let ax = (farX % 220) - 220; ax < W + 220; ax += 220) {
@@ -5547,6 +5847,286 @@
         const fx = ((fl * 190 - camX * 0.7) % (W + 140));
         const flowerX = fx < -40 ? fx + W + 140 : fx;
         drawRoundedBox(ctx, flowerX, 444 + (fl % 3) * 5, 8, 8, 4, "#ffffff", "#facc15", 1.5);
+      }
+    } else if (zone.theme === "nuclear_plant") {
+      // KKW LEIBSTADT SWISS NUCLEAR POWER PLANT: TWIN COOLING TOWERS, REACTOR DOME, PANZER 87 DEPOT & 3 CONTROL CONSOLES!
+      const nucOp = window.ZCR && window.ZCR.game && window.ZCR.game.story && window.ZCR.game.story.specialOps ? window.ZCR.game.story.specialOps.nuclear : null;
+      const nucSafe = Boolean(nucOp && nucOp.completed);
+      const alertPulse = 0.45 + Math.abs(Math.sin(time * 0.01)) * 0.45;
+
+      // Ambient Emergency Red Glow (turns safe sky-blue when recaptured!)
+      if (!nucSafe) {
+        ctx.fillStyle = `rgba(220, 38, 38, ${0.12 + alertPulse * 0.14})`;
+        ctx.fillRect(0, 0, W, 464);
+      } else {
+        ctx.fillStyle = "rgba(14, 165, 233, 0.28)";
+        ctx.fillRect(0, 0, W, 464);
+      }
+
+      // Twin Iconic Hyperbolic Concrete Cooling Towers (KKW Leibstadt)!
+      for (const ctOff of [360, 1080]) {
+        const tx = ctOff - camX * 0.42;
+        // Billowing Steam Plumes Above Cooling Tower!
+        for (let s = 0; s < 5; s++) {
+          const sxP = tx + 110 + Math.sin(time * 0.002 + s * 1.4) * 28 + s * 16;
+          const syP = 96 - s * 18 - ((time * 0.02 + s * 12) % 34);
+          ctx.fillStyle = nucSafe ? "rgba(248, 250, 252, 0.72)" : "rgba(254, 202, 202, 0.62)";
+          ctx.beginPath();
+          ctx.arc(sxP, syP, 34 + s * 7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Hyperbolic Concrete Cooling Tower Silhouette
+        ctx.fillStyle = "#94a3b8";
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(tx, 464);
+        ctx.quadraticCurveTo(tx + 46, 260, tx + 26, 112);
+        ctx.lineTo(tx + 194, 112);
+        ctx.quadraticCurveTo(tx + 174, 260, tx + 220, 464);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Red-White Aviation Warning Band & Swiss Cross Emblem
+        drawRect(ctx, tx + 26, 128, 168, 12, nucSafe ? "#16a34a" : "#dc2626");
+        drawSwissFlag(ctx, tx + 92, 212, 36);
+      }
+
+      // Reactor Containment Dome & Steel Turbine Hall (Right Wing!)
+      const domeX = 1620 - camX * 0.65;
+      ctx.fillStyle = "#cbd5e1";
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(domeX + 180, 260, 145, Math.PI, 0);
+      ctx.lineTo(domeX + 325, 464);
+      ctx.lineTo(domeX + 35, 464);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      drawRoundedBox(ctx, domeX - 180, 272, 680, 192, 8, "#334155", "#0f172a", 3.5);
+      // Giant Glowing Reactor Status Signboard!
+      drawRoundedBox(ctx, domeX - 130, 164, 590, 56, 10, "#090d16", nucSafe ? "#4ade80" : "#ef4444", 3);
+      drawCrispText(
+        ctx,
+        nucSafe
+          ? "✅ KKW LEIBSTADT SAFE • SWISS GRID CONTROL RESTORED!"
+          : "☢️ KKW LEIBSTADT ALERT • TERRORIST LOCKOUT — RECLAIM CONTROL!",
+        domeX + 165,
+        198,
+        { size: 17, align: "center", color: nucSafe ? "#4ade80" : "#fde047" }
+      );
+      // Yellow-Black Nuclear Hazard Stripes Along Perimeter Wall
+      for (let hx = -((camX * 1.0) % 48); hx < W + 48; hx += 48) {
+        drawRect(ctx, hx, 446, 24, 18, "#facc15");
+        drawRect(ctx, hx + 24, 446, 24, 18, "#090d16");
+      }
+
+      // Parked Swiss Panzer 87 Tank on Depot Pad (or Reserve Deploy Pad!)
+      const depotX = (zone.tankDepotX || 600) - camX;
+      if (depotX > -240 && depotX < W + 240) {
+        drawRoundedBox(ctx, depotX - 96, 360, 192, 104, 8, "#1e293b", "#4ade80", 2.5);
+        drawCrispText(ctx, "SWISS ARMY PANZER 87 DEPOT", depotX, 382, { size: 11.5, align: "center", color: "#4ade80", outline: null });
+        if (player && !player.inTank) {
+          const parkedX = player.parkedTank && player.parkedTank.zoneId === zone.id ? player.parkedTank.x : (zone.tankDepotX || 600);
+          const parkedZ = player.parkedTank && player.parkedTank.zoneId === zone.id ? player.parkedTank.z : 548;
+          const pTx = parkedX - camX;
+          const hasTankReady = (player.tankHp || 0) > 0 || !player.parkedTank;
+          if (hasTankReady) {
+            drawSwissPlayerTank(ctx, { facing: 1, isParkedTank: true, tankHp: player.tankHp || 650, tankMaxHp: player.tankMaxHp || 650 }, pTx, parkedZ - 4, parkedZ, time);
+          }
+          const bobT = Math.sin(time * 0.009) * 4;
+          drawRoundedBox(ctx, pTx - 175, parkedZ - 118 + bobT, 350, 38, 10, "#15803d", "#fde047", 2.6);
+          drawCrispText(
+            ctx,
+            hasTankReady
+              ? "🛡️ SWISS PANZER 87 TANK — PRESS [E / F] TO DRIVE!"
+              : "🔧 PRESS [E] AT DEPOT TO DEPLOY RESERVE PANZER 87!",
+            pTx,
+            parkedZ - 94 + bobT,
+            { size: 12.5, align: "center", color: "#ffffff", outline: null }
+          );
+        }
+      }
+
+      // 3 Interactive Nuclear Reactor Control Consoles!
+      const consoles = zone.nuclearConsoles || [];
+      const secSet = nucOp && nucOp.consolesSecured ? nucOp.consolesSecured : new Set();
+      consoles.forEach((con, ci) => {
+        const cx = con.x - camX;
+        if (cx < -160 || cx > W + 160) return;
+        const done = nucSafe || secSet.has(con.id);
+        drawRoundedBox(ctx, cx - 44, 376, 88, 88, 8, "#1e293b", done ? "#4ade80" : "#ef4444", 3);
+        drawRoundedBox(ctx, cx - 34, 388, 68, 34, 4, done ? "#052e16" : "#450a0a", done ? "#4ade80" : "#facc15", 1.8);
+        drawCrispText(ctx, done ? "SAFE ✓" : `CORE ${ci + 1}`, cx, 410, {
+          size: 12,
+          align: "center",
+          family: FONT_MONO,
+          color: done ? "#4ade80" : "#fde047",
+          outline: null
+        });
+        // Blinking Console Lamp
+        ctx.fillStyle = done ? "#4ade80" : Math.floor(time / 220) % 2 === 0 ? "#ef4444" : "#facc15";
+        ctx.beginPath();
+        ctx.arc(cx, 368, 7, 0, Math.PI * 2);
+        ctx.fill();
+        const bobCon = Math.sin(time * 0.008 + ci) * 3.5;
+        drawRoundedBox(ctx, cx - 122, 320 + bobCon, 244, 34, 8, done ? "#14532d" : "#991b1b", done ? "#4ade80" : "#fde047", 2);
+        drawCrispText(ctx, done ? `✅ ${con.label}` : `☢️ [E] ${con.label}`, cx, 342 + bobCon, {
+          size: 11,
+          align: "center",
+          color: "#ffffff",
+          outline: null
+        });
+      });
+    } else if (zone.theme === "swiss_bunker") {
+      // GOTTHARD ALPINE FORTRESS BUNKER (SCHWEIZER RÉDUIT): MOUNTAIN PORTAL, VAULTED CONCRETE TUNNELS, 2 BLAST DOORS & COMMAND VAULT!
+      const bOp = window.ZCR && window.ZCR.game && window.ZCR.game.story && window.ZCR.game.story.specialOps ? window.ZCR.game.story.specialOps.bunker : null;
+      const bSafe = Boolean(bOp && bOp.completed);
+      const portalEdgeX = 540 - camX;
+
+      // Exterior Alpine Granite Mountainside (Left of x=540)
+      if (portalEdgeX > 0) {
+        drawRect(ctx, 0, 0, Math.min(W, portalEdgeX), 464, "#1e293b");
+        ctx.fillStyle = "#475569";
+        ctx.beginPath();
+        ctx.moveTo(-40, 464);
+        ctx.lineTo(portalEdgeX * 0.45, 72);
+        ctx.lineTo(portalEdgeX + 60, 464);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.moveTo(portalEdgeX * 0.45 - 65, 190);
+        ctx.lineTo(portalEdgeX * 0.45, 72);
+        ctx.lineTo(portalEdgeX * 0.45 + 65, 190);
+        ctx.closePath();
+        ctx.fill();
+        // Camouflaged Reinforced Blast Tunnel Entrance Plaque
+        drawRoundedBox(ctx, portalEdgeX - 240, 148, 250, 316, 16, "#3f3f46", "#18181b", 4);
+        drawSwissFlag(ctx, portalEdgeX - 216, 174, 34);
+        // Swiss Civil Defense (Zivilschutz) Blue Triangle on Yellow Square!
+        drawRoundedBox(ctx, portalEdgeX - 66, 174, 34, 34, 3, "#facc15", "#090d16", 1.8);
+        ctx.fillStyle = "#1d4ed8";
+        ctx.beginPath();
+        ctx.moveTo(portalEdgeX - 49, 180);
+        ctx.lineTo(portalEdgeX - 61, 202);
+        ctx.lineTo(portalEdgeX - 37, 202);
+        ctx.closePath();
+        ctx.fill();
+        drawCrispText(ctx, "FESTUNG GOTTHARD", portalEdgeX - 116, 232, { size: 14, align: "center", color: "#fde047" });
+        drawCrispText(ctx, "SCHWEIZER RÉDUIT", portalEdgeX - 116, 252, { size: 11.5, align: "center", color: "#cbd5e1", outline: null });
+      }
+
+      // Underground Vaulted Concrete Subterranean Bunker Ceiling & Walls (Right of x=540)!
+      const bunkStart = Math.max(0, portalEdgeX);
+      if (bunkStart < W) {
+        drawRect(ctx, bunkStart, 0, W - bunkStart, 464, "#18181b");
+        // Overhead Vaulted Concrete Ribs & Industrial Ventilation Pipes
+        drawRect(ctx, bunkStart, 0, W - bunkStart, 92, "#27272a");
+        drawRect(ctx, bunkStart, 88, W - bunkStart, 14, "#52525b");
+        for (let bx = Math.max(560, Math.floor(camX / 220) * 220); bx < camX + W + 220; bx += 220) {
+          const sxB = bx - camX;
+          if (sxB < bunkStart - 30) continue;
+          drawRoundedBox(ctx, sxB, 68, 34, 396, 4, "#3f3f46", "#090d16", 2.5);
+          // Rotating Bunker Warning Light (Red/Amber -> Safe Green when secured!)
+          const lampOn = bSafe || Math.floor(time / 280 + bx) % 2 === 0;
+          ctx.fillStyle = bSafe ? "#22c55e" : lampOn ? "#ef4444" : "#f59e0b";
+          ctx.beginPath();
+          ctx.arc(sxB + 17, 114, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = bSafe ? "rgba(34, 197, 94, 0.09)" : lampOn ? "rgba(239, 68, 68, 0.12)" : "rgba(245, 158, 11, 0.07)";
+          ctx.beginPath();
+          ctx.moveTo(sxB + 17, 120);
+          ctx.lineTo(sxB - 64, 464);
+          ctx.lineTo(sxB + 98, 464);
+          ctx.closePath();
+          ctx.fill();
+        }
+        // Swiss Bunker Sector Stencils
+        const sectorSigns = [
+          { x: 880, title: "SEKTOR 01 • AIRLOCK BARRACKS" },
+          { x: 1640, title: "SEKTOR 02 • SUBTERRANEAN ARMORY" },
+          { x: 2420, title: "SEKTOR 03 • REDOUBT COMMAND VAULT" }
+        ];
+        sectorSigns.forEach((sg) => {
+          const sxS = sg.x - camX;
+          if (sxS > bunkStart && sxS < W + 160) {
+            drawRoundedBox(ctx, sxS - 155, 134, 310, 38, 6, "#090d16", bSafe ? "#4ade80" : "#facc15", 2);
+            drawCrispText(ctx, sg.title, sxS, 159, { size: 13.5, align: "center", family: FONT_MONO, color: bSafe ? "#4ade80" : "#fde047", outline: null });
+          }
+        });
+        // Yellow/Black Bunker Wall Trim
+        for (let hx = Math.max(bunkStart, -((camX * 1.0) % 48)); hx < W + 48; hx += 48) {
+          drawRect(ctx, hx, 448, 24, 16, "#eab308");
+          drawRect(ctx, hx + 24, 448, 24, 16, "#090d16");
+        }
+      }
+
+      // 2 Heavy Armored Steel Blast Bulkhead Doors + Override Consoles!
+      const bGates = zone.bunkerGates || [];
+      const gateAnims = (window.ZCR && window.ZCR.game && window.ZCR.game.bunkerGateAnims) || { gate1: 0, gate2: 0 };
+      bGates.forEach((gt, gi) => {
+        const gx = gt.x - camX;
+        const cx = gt.consoleX - camX;
+        const isOpen = Boolean(bOp && (gt.id === "gate1" ? bOp.gate1Open : bOp.gate2Open));
+        const animP = isOpen ? Math.max(0.1, gateAnims[gt.id] !== undefined ? gateAnims[gt.id] : 1) : 0;
+
+        // Blast Door Override Console
+        if (cx > -140 && cx < W + 140) {
+          drawRoundedBox(ctx, cx - 34, 382, 68, 82, 6, "#1e293b", isOpen ? "#4ade80" : "#facc15", 2.5);
+          drawRoundedBox(ctx, cx - 24, 392, 48, 28, 3, isOpen ? "#052e16" : "#450a0a", isOpen ? "#4ade80" : "#ef4444", 1.5);
+          drawCrispText(ctx, isOpen ? "OPEN" : "LOCK", cx, 411, { size: 11, align: "center", family: FONT_MONO, color: isOpen ? "#4ade80" : "#fde047", outline: null });
+          if (!isOpen) {
+            const bobG = Math.sin(time * 0.009 + gi) * 3.5;
+            drawRoundedBox(ctx, cx - 115, 336 + bobG, 230, 32, 7, "#991b1b", "#fde047", 2);
+            drawCrispText(ctx, `🔒 [E] OPEN BLAST DOOR #${gi + 1}`, cx, 357 + bobG, { size: 11.5, align: "center", color: "#ffffff", outline: null });
+          }
+        }
+
+        // Giant Hydraulic Ribbed Steel Blast Door Slab (Slides Upward when Open!)
+        if (gx > -120 && gx < W + 120) {
+          const slideUp = Math.round(animP * 260);
+          drawRoundedBox(ctx, gx - 26, 94, 52, 372, 4, "#27272a", "#090d16", 3); // Steel Frame
+          const doorH = Math.max(24, 350 - slideUp);
+          drawRoundedBox(ctx, gx - 20, 102, 40, doorH, 3, isOpen ? "#334155" : "#52525b", "#090d16", 2.8);
+          if (!isOpen) {
+            for (let ry = 132; ry < 420; ry += 56) {
+              drawRect(ctx, gx - 16, ry, 32, 8, "#facc15");
+            }
+            drawRoundedBox(ctx, gx - 14, 240, 28, 34, 4, "#991b1b", "#fde047", 2);
+            drawCrispText(ctx, `B${gi + 1}`, gx, 263, { size: 13, align: "center", family: FONT_MONO, color: "#fde047", outline: null });
+          }
+        }
+      });
+
+      // Deep Chamber 3 Redoubt Strategic Radar Wall & Command Terminal (x = 2620)!
+      const termX = (zone.bunkerTerminalX || 2620) - camX;
+      if (termX > -220 && termX < W + 220) {
+        drawRoundedBox(ctx, termX - 115, 198, 230, 124, 10, "#090d16", bSafe ? "#4ade80" : "#ef4444", 3);
+        drawCrispText(ctx, bSafe ? "🇨🇭 REDOUBT SECURE" : "🚨 BUNKER COMPROMISED", termX, 230, { size: 13, align: "center", family: FONT_MONO, color: bSafe ? "#4ade80" : "#ef4444", outline: null });
+        // Sweeping Tactical Radar Ring on Wall
+        ctx.strokeStyle = bSafe ? "#4ade80" : "#38bdf8";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(termX, 276, 32, 0, Math.PI * 2);
+        ctx.stroke();
+        const radA = time * 0.004;
+        ctx.beginPath();
+        ctx.moveTo(termX, 276);
+        ctx.lineTo(termX + Math.cos(radA) * 30, 276 + Math.sin(radA) * 30);
+        ctx.stroke();
+
+        // Interactive Redoubt Command Console Desk
+        drawRoundedBox(ctx, termX - 48, 376, 96, 88, 8, "#1e293b", bSafe ? "#4ade80" : "#facc15", 3);
+        const bobTerm = Math.sin(time * 0.009) * 4;
+        drawRoundedBox(ctx, termX - 134, 328 + bobTerm, 268, 34, 8, bSafe ? "#14532d" : "#991b1b", "#fde047", 2.2);
+        drawCrispText(ctx, bSafe ? "✅ GOTTHARD BUNKER RECLAIMED!" : "🏔️ [E] SECURE REDOUBT TERMINAL!", termX, 350 + bobTerm, {
+          size: 12,
+          align: "center",
+          color: "#ffffff",
+          outline: null
+        });
       }
     } else if (zone.theme === "honggerberg") {
       // ETH HÖNGGERBERG (SCIENCE CITY): HCI FIVE-FINGER LABS, HIL TOWER & ETH eLINK SHUTTLE!
@@ -6079,6 +6659,21 @@
           align: "left",
           color: "#4ade80"
         });
+      }
+    } else if (zone.isNuclearPlantZone) {
+      // Reinforced Concrete Nuclear Plant Tank Yard + Yellow Caution Lanes!
+      drawRect(ctx, 0, 464, W, 28, "#64748b");
+      drawRect(ctx, 0, 492, W, H - 492, "#334155");
+      for (let rx = -((camX * 1.0) % 130); rx < W + 130; rx += 130) {
+        drawRect(ctx, rx, 582, 58, 7, "#facc15");
+      }
+    } else if (zone.isBunkerZone) {
+      // Subterranean Reinforced Concrete Bunker Floor + Tactical Drainage Grates!
+      drawRect(ctx, 0, 464, W, 28, "#52525b");
+      drawRect(ctx, 0, 492, W, H - 492, "#27272a");
+      for (let rx = -((camX * 1.0) % 150); rx < W + 150; rx += 150) {
+        drawRoundedBox(ctx, rx + 20, 526, 46, 12, 2, "#18181b", "#52525b", 1.2);
+        drawRect(ctx, rx, 622, 62, 5, "#eab308");
       }
     } else if (zone.hasSwimmableLake) {
       drawRect(ctx, 0, 464, W, 32, "#cbd5e1");
@@ -7658,6 +8253,27 @@
       drawRoundedBox(ctx, -20, -4.5, 34, 9, 3, "#ffffff", "#090d16", 1.5);
       drawRect(ctx, 10, -4, 8, 8, "#dc2626");
       drawRect(ctx, -6, -3, 6, 6, "#dc2626");
+    } else if (orb.visualKind === "tank_shell") {
+      // High-Velocity 120mm Swiss Panzer 87 APFSDS / HE Cannon Shell!
+      ctx.scale(dir, 1);
+      ctx.fillStyle = "rgba(249, 115, 22, 0.88)";
+      ctx.beginPath();
+      ctx.moveTo(-18, -7);
+      ctx.lineTo(-42 - Math.abs(Math.sin(time * 0.09)) * 12, 0);
+      ctx.lineTo(-18, 7);
+      ctx.closePath();
+      ctx.fill();
+      drawRoundedBox(ctx, -16, -6, 30, 12, 5, "#fde047", "#090d16", 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(10, -5);
+      ctx.lineTo(24, 0);
+      ctx.lineTo(10, 5);
+      ctx.closePath();
+      ctx.fill();
+    } else if (orb.visualKind === "tank_mg") {
+      ctx.scale(dir, 1);
+      drawRoundedBox(ctx, -16, -2.5, 30, 5, 2, "#fde047", "#f97316", 1);
     } else if (orb.visualKind === "shockwave") {
       ctx.scale(dir, 1);
       ctx.strokeStyle = "#facc15";
@@ -8145,6 +8761,49 @@
     ctx.restore();
   }
 
+  // --- ON-SCREEN PULSING MISSION WAYPOINT COMPASS (GUIDES PLAYER TO STATION, TANK, CONSOLE OR BLAST DOOR!) ---
+  function drawMissionWaypointArrow(ctx, waypoint, camX, time) {
+    if (!waypoint || !waypoint.label) return;
+    const W = 1280;
+    const pulse = Math.sin(time * 0.009) * 5;
+    const targetScreenX = waypoint.worldX !== null && waypoint.worldX !== undefined ? waypoint.worldX - camX : null;
+
+    ctx.save();
+    if (waypoint.edge === "left" || (targetScreenX !== null && targetScreenX < 88)) {
+      const bw = Math.min(360, Math.max(195, waypoint.label.length * 7.8 + 42));
+      drawRoundedBox(ctx, 16 + Math.max(0, pulse), 166, bw, 34, 10, "rgba(185, 28, 28, 0.92)", "#fde047", 2.4);
+      drawCrispText(ctx, `◄ ${waypoint.label}`, 16 + Math.max(0, pulse) + bw / 2, 188, {
+        size: 12.5,
+        align: "center",
+        color: "#fde047",
+        outline: null
+      });
+    } else if (waypoint.edge === "right" || (targetScreenX !== null && targetScreenX > W - 88)) {
+      const bw = Math.min(360, Math.max(195, waypoint.label.length * 7.8 + 42));
+      const bx = W - 16 - bw - Math.max(0, pulse);
+      drawRoundedBox(ctx, bx, 166, bw, 34, 10, "rgba(185, 28, 28, 0.92)", "#fde047", 2.4);
+      drawCrispText(ctx, `${waypoint.label} ►`, bx + bw / 2, 188, {
+        size: 12.5,
+        align: "center",
+        color: "#fde047",
+        outline: null
+      });
+    } else if (targetScreenX !== null) {
+      // Target is right on screen! Bounce a crisp golden chevron marker directly above it!
+      const clampedX = Math.max(110, Math.min(W - 110, targetScreenX));
+      const markerY = 236 + pulse;
+      const bw = Math.min(300, Math.max(165, waypoint.label.length * 7.4 + 26));
+      drawRoundedBox(ctx, clampedX - bw / 2, markerY - 30, bw, 28, 8, "rgba(15, 23, 42, 0.92)", "#fde047", 2.2);
+      drawCrispText(ctx, `▼ ${waypoint.label}`, clampedX, markerY - 11, {
+        size: 11.5,
+        align: "center",
+        color: "#fde047",
+        outline: null
+      });
+    }
+    ctx.restore();
+  }
+
   window.ZCR = window.ZCR || {};
   Object.assign(window.ZCR, {
     FONT_UI,
@@ -8173,12 +8832,14 @@
     drawSkillProjectile,
     drawZurichRobotMech,
     drawSwissFighterJet,
+    drawSwissPlayerTank,
     drawPlayerDrone,
     drawResurrectionCeremony,
     drawResurrectionOverlayBanner,
     drawPlayerStatusTimerBadge,
     drawParkedMicromobility,
     drawSkillTargetReticle,
+    drawMissionWaypointArrow,
     drawZoneWorld,
     drawCaptiveRoli,
     getShopRowLayout,

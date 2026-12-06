@@ -187,10 +187,10 @@
     },
     {
       id: "CH_LEGENDS",
-      label: "FORESTS / AIR BASE / HEIDI",
-      tramColor: "#047857",
-      tramAgency: "SBB / LUFTWAFFE / POSTAUTO",
-      filterFn: (z) => [66, 67, 68, 69, 70].includes(z.id)
+      label: "★ SPECIAL OPS & LEGENDS",
+      tramColor: "#b91c1c",
+      tramAgency: "SBB CRISIS / ARMY / LUFTWAFFE",
+      filterFn: (z) => [71, 72, 69, 70, 66, 67, 68].includes(z.id)
     },
     {
       id: "EUROPE",
@@ -2011,8 +2011,8 @@
     {
       id: 46, city: "AARAU", canton: "AG", country: "CH", isSBBHub: true,
       name: "AARAU SBB & SCHLOSS HABSBURG (CANTON AG)", shortName: "AARAU SBB (AG)",
-      subtitle: "🇨🇭 Canton Aargau [AG] • SBB IC1 / IR16 West-East Mainline via Baden & Olten!",
-      width: 2150, theme: "canton_sbb", kmPos: [-38, -6], localBus: true,
+      subtitle: "🇨🇭 Canton Aargau [AG] • Walk Right to ☢️ KKW Leibstadt Nuclear Plant • SBB IC1 / IR36!",
+      width: 2150, theme: "canton_sbb", kmPos: [-38, -6], localBus: true, walkRight: 71,
       skyTop: "#1d4ed8", skyBottom: "#bae6fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
       doors: [{ x: 980, shopId: "canton_hall", label: "AARGAUER RATHAUS & RÜEBLI", awning: "#1d4ed8" }],
       transitStops: [{ x: 420, mode: "sbb", label: "AARAU SBB BAHNHOF" }],
@@ -2121,8 +2121,8 @@
     {
       id: 56, city: "ALTDORF", canton: "UR", country: "CH", isSBBHub: true, isMountainZone: true,
       name: "ALTDORF SBB & WILHELM TELL MONUMENT (CANTON UR)", shortName: "ALTDORF SBB (UR)",
-      subtitle: "🇨🇭 Canton Uri [UR] • SBB IC2 Gotthard North Portal • Wilhelm Tell Crossbow!",
-      width: 2150, theme: "canton_sbb", cantonAlps: true, kmPos: [18, 68], localBus: true,
+      subtitle: "🇨🇭 Canton Uri [UR] • Walk Right to 🏔️ Gotthard Alpine Bunker • SBB IC2 Gotthard!",
+      width: 2150, theme: "canton_sbb", cantonAlps: true, kmPos: [18, 68], localBus: true, walkRight: 72,
       skyTop: "#1e293b", skyBottom: "#fde047", groundTop: "#cbd5e1", groundBottom: "#78716c", music: "alps",
       doors: [{ x: 980, shopId: "canton_hall", label: "TELL-DENKMAL RATHAUS (UR)", awning: "#eab308" }],
       transitStops: [{ x: 420, mode: "sbb", label: "ALTDORF CANTONAL BAHNHOF (IC2)" }],
@@ -2295,6 +2295,46 @@
       props: [{ type: "pine", x: 620 }, { type: "pine", x: 1460 }, { type: "flag", x: 1640 }],
       initialWeapons: [{ type: "cowbell", x: 940, z: 585 }],
       gangTypes: ["rowdy", "wolf"]
+    },
+    {
+      id: 71, city: "LEIBSTADT", canton: "AG", country: "CH", isSBBHub: true, isNuclearPlantZone: true, tankDepotX: 600, noCantonPost: true,
+      name: "KKW LEIBSTADT NUCLEAR POWER PLANT — TANK WARFARE & REACTOR TAKEOVER (AG)", shortName: "☢️ KKW LEIBSTADT NUCLEAR",
+      subtitle: "🛡️ Board Swiss Panzer 87 Tank [E/F] & Smash Terrorist Tanks! • Secure 3 Reactor Consoles [E]!",
+      width: 2860, theme: "nuclear_plant", kmPos: [-28, -32], walkLeft: 46, localBus: true,
+      skyTop: "#1c1917", skyBottom: "#7f1d1d", groundTop: "#475569", groundBottom: "#334155", music: "boss",
+      doors: [],
+      transitStops: [
+        { x: 240, mode: "sbb", label: "LEIBSTADT SBB / PLANT RAIL SPUR" },
+        { x: 415, mode: "rega", label: "🚁 REGA NUCLEAR RESPONSE PAD" }
+      ],
+      props: [{ type: "flag", x: 515 }],
+      nuclearConsoles: [
+        { id: "cooling", x: 1620, label: "COOLING TOWER VALVE CONSOLE" },
+        { id: "turbine", x: 2100, label: "TURBINE HALL CONTROL DESK" },
+        { id: "reactor", x: 2560, label: "MAIN REACTOR CORE OVERRIDE" }
+      ],
+      initialWeapons: [],
+      gangTypes: ["terrorist_commando", "terrorist_tank", "heavy_tank"]
+    },
+    {
+      id: 72, city: "GOTTHARD", canton: "UR", country: "CH", isSBBHub: true, isBunkerZone: true, isMountainZone: true, noCantonPost: true,
+      name: "GOTTHARD ALPINE FORTRESS BUNKER — SCHWEIZER RÉDUIT SIEGE (UR)", shortName: "🏔️ GOTTHARD BUNKER",
+      subtitle: "🔒 Breach 2 Steel Blast Doors [E] • Clear Terrorists & Sentry Turrets • Reclaim Redoubt Vault!",
+      width: 2880, theme: "swiss_bunker", kmPos: [14, 102], walkLeft: 56, localBus: true,
+      skyTop: "#090d16", skyBottom: "#1e293b", groundTop: "#3f3f46", groundBottom: "#27272a", music: "boss",
+      doors: [],
+      transitStops: [
+        { x: 225, mode: "sbb", label: "GÖSCHENEN / GOTTHARD SBB PORTAL" },
+        { x: 390, mode: "rega", label: "🚁 REGA ALPINE BUNKER PAD" }
+      ],
+      props: [{ type: "flag", x: 500 }],
+      bunkerGates: [
+        { id: "gate1", x: 1290, consoleX: 1215, chamber: 1, label: "BLAST BULKHEAD #1 — ARMORY" },
+        { id: "gate2", x: 2040, consoleX: 1965, chamber: 2, label: "BLAST BULKHEAD #2 — COMMAND VAULT" }
+      ],
+      bunkerTerminalX: 2620,
+      initialWeapons: [{ type: "crate", x: 760, z: 585 }],
+      gangTypes: ["terrorist_commando", "terrorist_heavy", "bunker_turret"]
     }
   ];
 
@@ -2323,6 +2363,14 @@
     berggeist: { type: "berggeist", isBeast: true, beastKind: "berggeist", isAerial: true, hoverY: 44, isFolkloreGhost: true, name: "SENNENTUNTSCHI FOREST GHOST", level: 4, hp: 96, speed: 3.85, damage: 15, xp: 62, coins: [46, 82], shirt: "#38bdf8", pants: "#312e81", hair: "#e0f2fe", skin: "#bae6fd", style: "berggeist", scale: 1.08 },
     enemy_jet: { type: "enemy_jet", isBeast: true, beastKind: "enemy_jet", isAerial: true, hoverY: 118, isAirEnemy: true, name: "SYNDICATE VIPER JET", level: 4, hp: 112, speed: 5.25, damage: 15, xp: 68, coins: [58, 96], shirt: "#1e293b", pants: "#090d16", hair: "#ef4444", skin: "#475569", style: "enemy_jet", scale: 1.15 },
     sky_gunship: { type: "sky_gunship", isBeast: true, beastKind: "sky_gunship", isAerial: true, hoverY: 98, isAirEnemy: true, superArmor: true, name: "SYNDICATE ROTOR GUNSHIP", level: 4, hp: 136, speed: 3.65, damage: 17, xp: 76, coins: [64, 108], shirt: "#334155", pants: "#0f172a", hair: "#f97316", skin: "#64748b", style: "sky_gunship", scale: 1.18 },
+    // --- TERRORIST SPECIAL OPS FORCES: NUCLEAR PLANT ARMORED TANKS, COMMANDOS, BUNKER TURRETS & COMMANDERS! ---
+    terrorist_commando: { type: "terrorist_commando", isTerrorist: true, name: "TERRORIST COMMANDO", level: 3, hp: 82, speed: 2.95, damage: 13, xp: 48, coins: [38, 64], shirt: "#18181b", pants: "#27272a", hair: "#090d16", skin: "#eab696", style: "terrorist_commando" },
+    terrorist_heavy: { type: "terrorist_heavy", isTerrorist: true, superArmor: true, name: "BUNKER HEAVY BREACHER", level: 4, hp: 126, speed: 2.35, damage: 16, xp: 66, coins: [52, 86], shirt: "#450a0a", pants: "#18181b", hair: "#dc2626", skin: "#eab696", style: "terrorist_heavy", scale: 1.12 },
+    bunker_turret: { type: "bunker_turret", isBeast: true, beastKind: "bunker_turret", isTurret: true, isTerrorist: true, superArmor: true, name: "BUNKER SENTRY TURRET", level: 4, hp: 118, speed: 0, damage: 14, xp: 60, coins: [46, 76], shirt: "#3f3f46", pants: "#18181b", hair: "#ef4444", skin: "#71717a", style: "bunker_turret", scale: 1.1 },
+    terrorist_tank: { type: "terrorist_tank", isBeast: true, beastKind: "terrorist_tank", isEnemyTank: true, isTerrorist: true, superArmor: true, name: "TERRORIST BATTLE TANK", level: 4, hp: 195, speed: 2.15, damage: 22, xp: 98, coins: [86, 134], shirt: "#27272a", pants: "#090d16", hair: "#ef4444", skin: "#3f3f46", style: "terrorist_tank", scale: 1.25 },
+    heavy_tank: { type: "heavy_tank", isBeast: true, beastKind: "heavy_tank", isEnemyTank: true, isTerrorist: true, superArmor: true, name: "IRON GOLIATH SIEGE TANK", level: 5, hp: 255, speed: 1.8, damage: 26, xp: 135, coins: [112, 168], shirt: "#450a0a", pants: "#090d16", hair: "#f97316", skin: "#18181b", style: "heavy_tank", scale: 1.32 },
+    nuclear_commander: { type: "nuclear_commander", isTerrorist: true, isNuclearBoss: true, superArmor: true, name: "COMMANDER KRYPTON (REACTOR)", level: 5, hp: 270, speed: 3.1, damage: 20, xp: 185, coins: [165, 225], shirt: "#7f1d1d", pants: "#090d16", hair: "#facc15", skin: "#f4c29f", style: "nuclear_commander", scale: 1.22 },
+    bunker_commander: { type: "bunker_commander", isTerrorist: true, isBunkerBoss: true, superArmor: true, name: "IRON KOMMANDANT (REDOUBT)", level: 5, hp: 285, speed: 3.0, damage: 21, xp: 195, coins: [175, 235], shirt: "#1e293b", pants: "#090d16", hair: "#ef4444", skin: "#f4c29f", style: "bunker_commander", scale: 1.24 },
     fugitive: { type: "fugitive", name: "SYNDICATE STATION CHIEF", level: 4, hp: 130, speed: 3.0, damage: 15, xp: 90, coins: [95, 145], shirt: "#dc2626", pants: "#090d16", hair: "#f8fafc", skin: "#f2b895", style: "boss", scale: 1.15, isAirportCriminal: true },
     boss: { type: "boss", name: "BIG UELI", level: 6, hp: 350, speed: 2.75, damage: 20, xp: 250, coins: [120, 120], shirt: "#b91c1c", pants: "#111827", hair: "#facc15", skin: "#f2b895", style: "boss", scale: 1.3 }
   };
@@ -2378,6 +2426,8 @@
       zone.isSkiZone ||
       zone.isParaglideZone ||
       zone.isAirBaseZone ||
+      zone.isNuclearPlantZone ||
+      zone.isBunkerZone ||
       zone.isForestZone ||
       zone.isUetliberg ||
       zone.id === 8 ||
@@ -2409,6 +2459,8 @@
   function getZoneBeastPool(zone) {
     if (!zone) return ["dog", "bat"];
     if (zone.isAirBaseZone) return ["enemy_jet", "sky_gunship"];
+    if (zone.isNuclearPlantZone) return ["terrorist_commando", "terrorist_tank", "heavy_tank"];
+    if (zone.isBunkerZone) return ["terrorist_commando", "terrorist_heavy", "bunker_turret"];
     if (zone.isForestZone) return ["lynx", "berggeist", "tatzelwurm", "wolf", "bear", "boar"];
     if (zone.theme === "heididorf") return ["wolf", "bear", "lynx"];
     if (zone.isParaglideZone) return ["bat"];
@@ -2450,6 +2502,46 @@
           ]
         : [];
       return { platforms: [], ladders: [], chests: [], crates: [], mysteryBoxes: airBoxes, hazardKind: null };
+    }
+    if (zone.isNuclearPlantZone) {
+      return {
+        platforms: [],
+        ladders: [],
+        chests: [{ id: `chest_nuc_${zone.id}`, x: 2680, z: 536, y: 0, rewardChf: 180, rewardHp: 60, rewardMp: 50 }],
+        crates: [
+          { id: `crate_nuc_1_${zone.id}`, x: 960, z: 545, hp: 30, maxHp: 30, style: "ammo" },
+          { id: `crate_nuc_2_${zone.id}`, x: 2290, z: 545, hp: 30, maxHp: 30, style: "ammo" }
+        ],
+        mysteryBoxes: [
+          { id: `mbox_nuc_1_${zone.id}`, x: 1140, z: 585, y: 0, floating: false },
+          { id: `mbox_nuc_2_${zone.id}`, x: 1920, z: 580, y: 0, floating: false }
+        ],
+        hazardKind: null
+      };
+    }
+    if (zone.isBunkerZone) {
+      return {
+        platforms: [
+          { id: `plat_bunk_armory_${zone.id}`, x: 1620, z: 518, w: 230, zHalf: 28, height: 112, style: "lab_catwalk", isCatwalk: true }
+        ],
+        ladders: [
+          { id: `ladder_bunk_${zone.id}`, x: 1690, z: 518, bottomY: 0, topY: 112 }
+        ],
+        chests: [
+          { id: `chest_bunk_1_${zone.id}`, x: 1580, z: 518, y: 112, rewardChf: 160, rewardHp: 75, rewardMp: 60 },
+          { id: `chest_bunk_2_${zone.id}`, x: 2740, z: 540, y: 0, rewardChf: 200, rewardHp: 80, rewardMp: 60 }
+        ],
+        crates: [
+          { id: `crate_bunk_1_${zone.id}`, x: 890, z: 545, hp: 28, maxHp: 28, style: "ammo" },
+          { id: `crate_bunk_2_${zone.id}`, x: 1510, z: 585, hp: 28, maxHp: 28, style: "ammo" },
+          { id: `crate_bunk_3_${zone.id}`, x: 2320, z: 545, hp: 28, maxHp: 28, style: "ammo" }
+        ],
+        mysteryBoxes: [
+          { id: `mbox_bunk_1_${zone.id}`, x: 1020, z: 580, y: 0, floating: false },
+          { id: `mbox_bunk_2_${zone.id}`, x: 1780, z: 585, y: 0, floating: false }
+        ],
+        hazardKind: null
+      };
     }
 
     const cPostX = getCantonPostX(zone);
@@ -2625,7 +2717,7 @@
 
   function getCityWeatherWeights(zone) {
     if (!zone) return { sunny: 0.6, rainy: 0.25, snowy: 0.15, indoor: false };
-    if (zone.theme === "hallenbad" || zone.theme === "prime_interior") {
+    if (zone.theme === "hallenbad" || zone.theme === "prime_interior" || zone.theme === "swiss_bunker") {
       return { sunny: 1, rainy: 0, snowy: 0, indoor: true };
     }
     if (zone.isSkiZone || zone.theme === "alps" || zone.theme === "cliff") {
@@ -2680,8 +2772,8 @@
     return Boolean(z && (getZoneCantonCode(z) || z.country === "CH"));
   }
 
-  const MOUNTAIN_REGA_ZONES = new Set([8, 9, 30, 34, 69, 70]);
-  const SWISS_CITY_REGA_TARGETS = new Set([0, 1, 4, 5, 6, 10, 13, 16, 18, 33, 34, 44, 45, 52, 53, 61, 65, 69, 70]);
+  const MOUNTAIN_REGA_ZONES = new Set([8, 9, 30, 34, 69, 70, 71, 72]);
+  const SWISS_CITY_REGA_TARGETS = new Set([0, 1, 4, 5, 6, 10, 13, 16, 18, 33, 34, 44, 45, 52, 53, 61, 65, 69, 70, 71, 72]);
 
   // --- REAL-LIFE ZÜRICH, SWISS, REGA HELICOPTER, EUROPEAN & GLOBAL ROUTING RULES ---
   function getRouteTransportInfo(fromZoneId, toZoneId) {
@@ -3313,6 +3405,22 @@
           lineBadge: "SBB IC3 / IR13 • HEIDILAND & GRAUBÜNDEN",
           badgeColor: "#dc2626",
           stops: orient([toGR ? fZ.shortName : tZ.shortName, "Zürich HB", "Pfäffikon SZ", "Sargans", "Bad Ragaz", destGR], !toGR)
+        };
+      }
+      if (fZ.id === 71 || tZ.id === 71) {
+        const toNuc = tZ.id === 71;
+        return {
+          lineBadge: "SBB IR36 / S27 • NUCLEAR CRISIS LINE",
+          badgeColor: "#dc2626",
+          stops: orient([toNuc ? fZ.shortName : tZ.shortName, "Baden", "Turgi", "Koblenz (AG)", "KKW Leibstadt Nuclear Plant"], !toNuc)
+        };
+      }
+      if (fZ.id === 72 || tZ.id === 72) {
+        const toBunk = tZ.id === 72;
+        return {
+          lineBadge: "SBB IC2 • GOTTHARD REDOUBT EXPRESS",
+          badgeColor: "#b91c1c",
+          stops: orient([toBunk ? fZ.shortName : tZ.shortName, "Zug", "Arth-Goldau", "Altdorf (UR)", "Göschenen / Gotthard Bunker"], !toBunk)
         };
       }
       if (fZ.id === 69 || tZ.id === 69) {

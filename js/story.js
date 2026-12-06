@@ -613,6 +613,691 @@
     }
   };
 
+  const SPECIAL_MISSIONS = [
+    {
+      id: "op_nuclear",
+      opKey: "nuclear",
+      targetZoneId: 71,
+      canton: "AG",
+      rewardChf: 950,
+      rewardLevels: 1,
+      icon: "☢️",
+      shortTitle: {
+        en: "OP MELTDOWN: NUCLEAR PLANT",
+        zh: "核电站危机：坦克大战",
+        de: "OP MELTDOWN: KERNKRAFTWERK"
+      },
+      subTag: {
+        en: "KKW Leibstadt (AG) • Tank Warfare",
+        zh: "莱布施塔特核电站(AG) • 坦克作战",
+        de: "KKW Leibstadt (AG) • Panzerkampf"
+      },
+      codeName: {
+        en: "☢️ OP MELTDOWN: KKW LEIBSTADT",
+        zh: "☢️ 熔毁行动：夺回莱布施塔特核电站",
+        de: "☢️ OP MELTDOWN: KKW LEIBSTADT"
+      },
+      title: {
+        en: "RECLAIM SWISS NUCLEAR PLANT — PANZER 87 TANK WAR!",
+        zh: "夺回瑞士核电站控制权 —— 驾驶豹2坦克击溃恐怖分子装甲！",
+        de: "SCHWEIZER KERNKRAFTWERK BEFREIEN — PANZER-87-GEFECHT!"
+      },
+      giver: {
+        en: "SWISS FEDERAL CRISIS COMMAND (ZÜRICH -> AARGAU)",
+        zh: "瑞士联邦危机指挥部（苏黎世 → 阿尔高州）",
+        de: "EIDG. KRISENSTAB (ZÜRICH -> AARGAU)"
+      },
+      rewardLabel: {
+        en: "+CHF 950 • +1 LV • AG SEAL",
+        zh: "+CHF 950 • +1级 • AG州徽",
+        de: "+CHF 950 • +1 STUFE • AG-SIEGEL"
+      },
+      getChecklist: (story, player) => {
+        const op = story && story.specialOps ? story.specialOps.nuclear : null;
+        const tDone = op ? Math.min(op.tanksRequired, op.tanksDestroyed) : 0;
+        const tReq = op ? op.tanksRequired : 4;
+        const cDone = op && op.consolesSecured ? op.consolesSecured.size : 0;
+        const bossOk = Boolean(op && op.bossDefeated);
+        const allDone = Boolean(op && op.completed);
+        return [
+          {
+            done: allDone || Boolean(player && player.inTank) || tDone > 0,
+            text: L({
+              en: "Board Swiss Panzer 87 Tank [E/F] at KKW Leibstadt Depot (x=600) — [J/Click] 120mm Cannon, [K] MG!",
+              zh: "在核电站补给坪按 [E/F] 驾驶瑞士87式豹2坦克 —— [J/点击] 120mm主炮，[K] 同轴机枪！",
+              de: "Am KKW-Depot [E/F] in den Schweizer Panzer 87 steigen — [J/Klick] 120mm Kanone, [K] MG!"
+            })
+          },
+          {
+            done: allDone || tDone >= tReq,
+            text: L({
+              en: `Destroy Terrorist Battle Tanks defending the plant yard (${tDone}/${tReq} destroyed)`,
+              zh: `击毁占领核电站广场的恐怖分子武装坦克 (${tDone}/${tReq} 已摧毁)`,
+              de: `Terroristen-Kampfpanzer auf dem Werkgelände zerstören (${tDone}/${tReq})`
+            })
+          },
+          {
+            done: allDone || bossOk,
+            text: L({
+              en: "Defeat Terrorist Nuclear Boss COMMANDER KRYPTON guarding the Reactor Wing",
+              zh: "击败镇守反应堆控制区的恐怖头目【氪星指挥官 COMMANDER KRYPTON】",
+              de: "Terror-Kommandant KRYPTON am Reaktor-Trakt besiegen"
+            })
+          },
+          {
+            done: allDone || cDone >= 3,
+            text: L({
+              en: `Override all 3 Reactor Control Consoles [E] to regain safe Swiss control (${cDone}/3 secured)`,
+              zh: `按 [E] 接管全部 3 座反应堆控制台，解除熔毁警报夺回控制权 (${cDone}/3 已接管)`,
+              de: `Alle 3 Reaktor-Steuerkonsolen [E] übernehmen & Anlage sichern (${cDone}/3)`
+            })
+          }
+        ];
+      },
+      getRouteSteps: (zoneIndex) => {
+        if (zoneIndex === 71) {
+          return L({
+            en: [
+              "✓ ARRIVED AT KKW LEIBSTADT NUCLEAR PLANT (CANTON AG)!",
+              "• Walk right to the Swiss Panzer 87 Tank [E/F] to fight enemy tanks with 120mm Cannon [J / Click]!",
+              "• Clear Terrorist Tanks & Commander Krypton, then override 3 Reactor Consoles [E] on the right!"
+            ],
+            zh: [
+              "✓ 已抵达瑞士【莱布施塔特核电站 KKW LEIBSTADT (AG)】！",
+              "• 向右走到瑞士87式坦克旁按 [E/F] 登车驾驶，用 [J / 鼠标点击] 轰击敌军坦克！",
+              "• 击毁全部敌方坦克与指挥官后，向右按 [E] 依次接管 3 座反应堆控制台！"
+            ],
+            de: [
+              "✓ AM KERNKRAFTWERK KKW LEIBSTADT (KANTON AG) ANGEKOMMEN!",
+              "• Rechts zum Schweizer Panzer 87 [E/F] gehen & mit 120mm Kanone [J / Klick] Feindpanzer bekämpfen!",
+              "• Panzer & Kommandant Krypton besiegen, dann alle 3 Reaktorkonsolen [E] übernehmen!"
+            ]
+          });
+        }
+        if (zoneIndex === 0 || (window.ZCR && window.ZCR.ZONES && window.ZCR.ZONES[zoneIndex] && window.ZCR.ZONES[zoneIndex].isSBBHub)) {
+          return L({
+            en: [
+              "1) You are at an SBB Hub! Walk to the SBB Bahnhof sign & press [E] to open the Departure Board.",
+              "2) Select Tab [★ SPECIAL OPS & LEGENDS] -> [☢️ KKW LEIBSTADT NUCLEAR] (auto-highlighted!).",
+              "3) Board SBB IR36 / S27 (Zürich HB -> Baden -> Koblenz -> KKW Leibstadt) to deploy!"
+            ],
+            zh: [
+              "1) 你当前正位于 SBB 火车枢纽！走到 SBB 站牌按 [E] 打开出发时刻表。",
+              "2) 选择分页【★ SPECIAL OPS & LEGENDS】->【☢️ KKW LEIBSTADT NUCLEAR】（已自动高亮）。",
+              "3) 乘坐 SBB IR36/S27 列车（苏黎世HB → 巴登 → 科布伦茨 → 核电站）直达战场！"
+            ],
+            de: [
+              "1) Du bist am SBB-Bahnhof! Gehe zum SBB-Schild & drücke [E] für die Abfahrtstafel.",
+              "2) Wähle Tab [★ SPECIAL OPS & LEGENDS] -> [☢️ KKW LEIBSTADT NUCLEAR] (markiert!).",
+              "3) Mit SBB IR36 / S27 (Zürich HB -> Baden -> Koblenz -> KKW Leibstadt) anreisen!"
+            ]
+          });
+        }
+        return L({
+          en: [
+            "1) From Zürich Bahnhofstrasse: Walk LEFT ◄ to ZÜRICH HB (or ride Tram at Paradeplatz [E] -> HB).",
+            "2) At ZÜRICH HB SBB Station [E], choose [★ SPECIAL OPS & LEGENDS] -> [☢️ KKW LEIBSTADT NUCLEAR].",
+            "3) Ride SBB IR36 (or walk right from Aarau SBB) directly to the nuclear plant perimeter!"
+          ],
+          zh: [
+            "1) 从苏黎世班霍夫大街出发：向左步行 ◄ 前往【苏黎世中央车站 ZÜRICH HB】（或乘电车去 HB）。",
+            "2) 在苏黎世 HB 火车站按 [E] 进站，选择【★ SPECIAL OPS & LEGENDS】->【☢️ KKW LEIBSTADT NUCLEAR】。",
+            "3) 乘 SBB IR36 列车（或从阿劳 Aarau SBB 向右步行）直达核电站外围！"
+          ],
+          de: [
+            "1) Ab Bahnhofstrasse: Links ◄ zum ZÜRICH HB gehen (oder Tram ab Paradeplatz [E] -> HB).",
+            "2) Am ZÜRICH HB [E] Tab [★ SPECIAL OPS & LEGENDS] -> [☢️ KKW LEIBSTADT NUCLEAR] wählen.",
+            "3) Mit SBB IR36 (oder ab Aarau SBB rechts gehen) direkt zum Kernkraftwerk!"
+          ]
+        });
+      },
+      hudHint: (st) => {
+        const op = st.specialOps ? st.specialOps.nuclear : null;
+        if (op && op.completed) {
+          return L({
+            en: "✅ OP MELTDOWN COMPLETE! KKW Leibstadt safe! Open Mission Guide [B] to track another operation!",
+            zh: "✅ 核电站任务已完成！按 [B] 或点击此处打开【任务指南】追踪下一个任务！",
+            de: "✅ OP MELTDOWN ERLEDIGT! Öffne den Missions-Guide [B] für den nächsten Einsatz!"
+          });
+        }
+        if (st.zoneIndex === 71) {
+          const tDone = op ? Math.min(op.tanksRequired, op.tanksDestroyed) : 0;
+          const tReq = op ? op.tanksRequired : 4;
+          const cDone = op && op.consolesSecured ? op.consolesSecured.size : 0;
+          if (!st.inTank && tDone < tReq) {
+            return L({
+              en: `🛡️ OP MELTDOWN: Board Swiss Panzer 87 Tank [E/F] & destroy Terrorist Tanks (${tDone}/${tReq})!`,
+              zh: `🛡️ 核电站行动：靠近瑞士87式坦克按 [E/F] 驾驶，摧毁恐怖分子坦克 (${tDone}/${tReq})！`,
+              de: `🛡️ OP MELTDOWN: Schweizer Panzer 87 [E/F] übernehmen & Feindpanzer zerstören (${tDone}/${tReq})!`
+            });
+          }
+          if (tDone < tReq) {
+            return L({
+              en: `💥 TANK BATTLE: Fire 120mm Cannon [J / Click] & MG [K] — Terrorist Tanks (${tDone}/${tReq})!`,
+              zh: `💥 坦克大战：[J / 鼠标点击] 120mm主炮轰击 • [K] 机枪 — 击毁敌方坦克 (${tDone}/${tReq})！`,
+              de: `💥 PANZERKAMPF: 120mm Kanone [J / Klick] & MG [K] — Feindpanzer (${tDone}/${tReq})!`
+            });
+          }
+          if (!op || !op.bossDefeated) {
+            return L({
+              en: `☢️ OP MELTDOWN: Defeat COMMANDER KRYPTON & secure Reactor Consoles [E] (${cDone}/3)!`,
+              zh: `☢️ 核电站夺控：击败头目【氪星指挥官】并按 [E] 接管反应堆控制台 (${cDone}/3)！`,
+              de: `☢️ OP MELTDOWN: KOMMANDANT KRYPTON besiegen & Reaktorkonsolen [E] sichern (${cDone}/3)!`
+            });
+          }
+          return L({
+            en: `☢️ OVERRIDE REACTOR: Walk/Drive to Reactor Consoles & press [E] (${cDone}/3 secured)!`,
+            zh: `☢️ 接管核电站：前往发光的反应堆控制台按 [E] 解除锁定 (${cDone}/3 已接管)！`,
+            de: `☢️ REAKTOR ÜBERNEHMEN: An den Konsolen [E] drücken (${cDone}/3 gesichert)!`
+          });
+        }
+        const z = window.ZCR && window.ZCR.ZONES ? window.ZCR.ZONES[st.zoneIndex] : null;
+        if (z && z.isSBBHub) {
+          return L({
+            en: "☢️ OP MELTDOWN: Enter SBB Station [E] -> [★ SPECIAL OPS] -> KKW LEIBSTADT NUCLEAR PLANT!",
+            zh: "☢️ 核电站任务：走到 SBB 火车站按 [E] -> 【★ SPECIAL OPS】 -> 前往【莱布施塔特核电站】！",
+            de: "☢️ OP MELTDOWN: SBB-Bahnhof [E] -> [★ SPECIAL OPS] -> KKW LEIBSTADT KERNKRAFTWERK!"
+          });
+        }
+        return L({
+          en: "☢️ OP MELTDOWN: Walk LEFT ◄ to ZÜRICH HB (or Tram [E] -> HB), then SBB to KKW LEIBSTADT!",
+          zh: "☢️ 核电站任务：向左走 ◄ 前往【苏黎世 HB】（或乘电车去 HB），再乘 SBB 前往核电站！",
+          de: "☢️ OP MELTDOWN: Links ◄ zum ZÜRICH HB (oder Tram [E] -> HB), dann per SBB nach LEIBSTADT!"
+        });
+      }
+    },
+    {
+      id: "op_bunker",
+      opKey: "bunker",
+      targetZoneId: 72,
+      canton: "UR",
+      rewardChf: 900,
+      rewardLevels: 1,
+      icon: "🏔️",
+      shortTitle: {
+        en: "OP REDUIT: ALPINE BUNKER",
+        zh: "山体堡垒：地下碉堡激战",
+        de: "OP REDUIT: ALPEN-BUNKER"
+      },
+      subTag: {
+        en: "Gotthard Fortress (UR) • Underground",
+        zh: "圣哥达山体碉堡(UR) • 地下攻防",
+        de: "Festung Gotthard (UR) • Untergrund"
+      },
+      codeName: {
+        en: "🏔️ OP REDUIT: GOTTHARD BUNKER",
+        zh: "🏔️ 堡垒行动：激战瑞士圣哥达地下碉堡",
+        de: "🏔️ OP REDUIT: FESTUNG GOTTHARD"
+      },
+      title: {
+        en: "BREACH THE SWISS ALPINE FORTRESS BUNKER (SASSO SAN GOTTARDO)!",
+        zh: "突袭瑞士国家堡垒地下碉堡 —— 破拆防爆钢门清剿恐怖分子！",
+        de: "SCHWEIZER ALPEN-BUNKER (SCHWEIZER RÉDUIT) ZURÜCKEROBERN!"
+      },
+      giver: {
+        en: "SWISS ARMY FORTRESS GUARD (ZÜRICH -> GOTTHARD, UR)",
+        zh: "瑞士陆军要塞卫队（苏黎世 → 乌里州圣哥达）",
+        de: "SCHWEIZER FESTUNGSWACHTKORPS (ZÜRICH -> GOTTHARD, UR)"
+      },
+      rewardLabel: {
+        en: "+CHF 900 • +1 LV • +15 DEF",
+        zh: "+CHF 900 • +1级 • +15防御",
+        de: "+CHF 900 • +1 STUFE • +15 DEF"
+      },
+      getChecklist: (story) => {
+        const op = story && story.specialOps ? story.specialOps.bunker : null;
+        const g1 = Boolean(op && op.gate1Open);
+        const g2 = Boolean(op && op.gate2Open);
+        const bossOk = Boolean(op && op.bossDefeated);
+        const termOk = Boolean(op && (op.terminalSecured || op.completed));
+        return [
+          {
+            done: g1 || termOk,
+            text: L({
+              en: "Clear Chamber 1 Terrorists & Sentry Turret -> Press [E] at Blast Bulkhead Override #1",
+              zh: "清空第1舱室（营房气闸）恐怖分子与自动机枪塔 → 按 [E] 开启 1号防爆钢门",
+              de: "Sektor 1 (Kaserne) & Geschütz räumen -> [E] an Panzertor-Konsole #1"
+            })
+          },
+          {
+            done: g2 || termOk,
+            text: L({
+              en: "Storm Chamber 2 Subterranean Armory & Turrets -> Press [E] at Blast Bulkhead Override #2",
+              zh: "突破第2舱室（地下军械库与双机枪塔）→ 按 [E] 开启 2号防爆钢门",
+              de: "Sektor 2 (Munitionsdepot) & Geschütze räumen -> [E] an Panzertor-Konsole #2"
+            })
+          },
+          {
+            done: bossOk || termOk,
+            text: L({
+              en: "Defeat Bunker Boss IRON KOMMANDANT inside the Deep Redoubt Command Vault",
+              zh: "在深层地下指挥室击败碉堡头目【钢铁司令 IRON KOMMANDANT】",
+              de: "Bunker-Boss IRON KOMMANDANT in der tiefen Kommandozentrale besiegen"
+            })
+          },
+          {
+            done: termOk,
+            text: L({
+              en: "Activate the Redoubt Command Terminal [E] to restore Swiss Fortress control (+15 DEF!)",
+              zh: "按 [E] 启动国家堡垒指挥终端，夺回碉堡控制权（永久 +15 防御力！）",
+              de: "Réduit-Kommandoterminal [E] aktivieren & Festung sichern (+15 DEF!)"
+            })
+          }
+        ];
+      },
+      getRouteSteps: (zoneIndex) => {
+        if (zoneIndex === 72) {
+          return L({
+            en: [
+              "✓ INSIDE GOTTHARD ALPINE FORTRESS BUNKER (CANTON UR)!",
+              "• Fight through Chamber 1 & Chamber 2, pressing [E] at glowing Blast Door Consoles to breach!",
+              "• Defeat IRON KOMMANDANT in Chamber 3 & secure the Redoubt Command Terminal [E]!"
+            ],
+            zh: [
+              "✓ 已抵达【瑞士圣哥达山体碉堡 GOTTHARD BUNKER (UR)】！",
+              "• 逐一清空第1、第2地下舱室敌人与机枪塔，按 [E] 破解防爆门控制台推进！",
+              "• 在深层第3舱室击败钢铁司令，按 [E] 启动指挥终端夺回地下碉堡！"
+            ],
+            de: [
+              "✓ IN DER FESTUNG GOTTHARD (ALPEN-BUNKER, KANTON UR)!",
+              "• Sektor 1 & 2 räumen und an den Panzertor-Konsolen [E] drücken!",
+              "• IRON KOMMANDANT in Sektor 3 besiegen & Kommandoterminal [E] sichern!"
+            ]
+          });
+        }
+        if (zoneIndex === 0 || (window.ZCR && window.ZCR.ZONES && window.ZCR.ZONES[zoneIndex] && window.ZCR.ZONES[zoneIndex].isSBBHub)) {
+          return L({
+            en: [
+              "1) Walk to the SBB Bahnhof sign & press [E] to open the SBB Departure Board.",
+              "2) Pick Tab [★ SPECIAL OPS & LEGENDS] -> [🏔️ GOTTHARD BUNKER] (auto-highlighted!).",
+              "3) Board SBB IC2 Gotthard Express (Zürich HB -> Zug -> Altdorf -> Gotthard Bunker)!"
+            ],
+            zh: [
+              "1) 走到 SBB 火车站牌按 [E] 打开出发时刻表。",
+              "2) 选择分页【★ SPECIAL OPS & LEGENDS】->【🏔️ GOTTHARD BUNKER】（已自动高亮）。",
+              "3) 乘坐 SBB IC2 圣哥达快车（苏黎世HB → 楚格 → 阿尔特多夫 → 地下碉堡）直达！"
+            ],
+            de: [
+              "1) Am SBB-Bahnhof [E] drücken, um die Abfahrtstafel zu öffnen.",
+              "2) Tab [★ SPECIAL OPS & LEGENDS] -> [🏔️ GOTTHARD BUNKER] wählen (markiert!).",
+              "3) Mit SBB IC2 Gotthard Express direkt zum Bunker-Eingang fahren!"
+            ]
+          });
+        }
+        return L({
+          en: [
+            "1) From Zürich Bahnhofstrasse: Walk LEFT ◄ to ZÜRICH HB (or Tram [E] -> ZÜRICH HB).",
+            "2) Enter ZÜRICH HB SBB Station [E] -> [★ SPECIAL OPS & LEGENDS] -> [🏔️ GOTTHARD BUNKER].",
+            "3) Ride SBB IC2 south into the Gotthard Alps (or walk right from Altdorf SBB)!"
+          ],
+          zh: [
+            "1) 从苏黎世班霍夫大街出发：向左走 ◄ 到【苏黎世 HB】（或电车进站去 HB）。",
+            "2) 在苏黎世 HB 按 [E] 进站 -> 【★ SPECIAL OPS & LEGENDS】 -> 【🏔️ GOTTHARD BUNKER】。",
+            "3) 乘 SBB IC2 南下圣哥达山脉（或从阿尔特多夫 Altdorf SBB 向右步行）进入山体碉堡！"
+          ],
+          de: [
+            "1) Ab Bahnhofstrasse: Links ◄ zum ZÜRICH HB (oder Tram [E] -> ZÜRICH HB).",
+            "2) Am ZÜRICH HB [E] -> [★ SPECIAL OPS & LEGENDS] -> [🏔️ GOTTHARD BUNKER].",
+            "3) Mit SBB IC2 in den Gotthard (oder ab Altdorf SBB rechts gehen)!"
+          ]
+        });
+      },
+      hudHint: (st) => {
+        const op = st.specialOps ? st.specialOps.bunker : null;
+        if (op && op.completed) {
+          return L({
+            en: "✅ OP REDUIT COMPLETE! Gotthard Bunker reclaimed (+15 DEF)! Open Mission Guide [B]!",
+            zh: "✅ 圣哥达地下碉堡已收复（+15 永久防御）！按 [B] 打开任务指南选择下个行动！",
+            de: "✅ OP REDUIT ERLEDIGT! Gotthard-Bunker gesichert (+15 DEF)! Missions-Guide [B]!"
+          });
+        }
+        if (st.zoneIndex === 72) {
+          if (!op || !op.gate1Open) {
+            return L({
+              en: "🏔️ BUNKER SECTOR 1: Clear terrorists & sentry turret, then press [E] at Blast Door #1!",
+              zh: "🏔️ 碉堡第1舱室：清空恐怖分子与机枪塔，然后按 [E] 开启 1号防爆钢门！",
+              de: "🏔️ BUNKER SEKTOR 1: Gegner & Geschütz räumen, dann [E] an Panzertor #1!"
+            });
+          }
+          if (!op.gate2Open) {
+            return L({
+              en: "🏔️ BUNKER SECTOR 2: Clear Armory breachers & turrets, then press [E] at Blast Door #2!",
+              zh: "🏔️ 碉堡第2舱室（军械库）：清空重装敌人与机枪塔，按 [E] 开启 2号防爆钢门！",
+              de: "🏔️ BUNKER SEKTOR 2: Munitionsdepot räumen, dann [E] an Panzertor #2!"
+            });
+          }
+          if (!op.bossDefeated) {
+            return L({
+              en: "🏔️ BUNKER VAULT: Defeat IRON KOMMANDANT & guards in the Deep Command Vault!",
+              zh: "🏔️ 碉堡指挥室：击败头目【钢铁司令 IRON KOMMANDANT】及守卫！",
+              de: "🏔️ KOMMANDOBUNKER: IRON KOMMANDANT & Wachen besiegen!"
+            });
+          }
+          return L({
+            en: "🏔️ BUNKER VAULT: Press [E] at the Redoubt Command Terminal (right) to secure the bunker!",
+            zh: "🏔️ 碉堡指挥室：向右走到发光的【国家堡垒终端】按 [E] 完成收复！",
+            de: "🏔️ KOMMANDOBUNKER: Am Réduit-Terminal [E] drücken, um den Bunker zu sichern!"
+          });
+        }
+        const z = window.ZCR && window.ZCR.ZONES ? window.ZCR.ZONES[st.zoneIndex] : null;
+        if (z && z.isSBBHub) {
+          return L({
+            en: "🏔️ OP REDUIT: Enter SBB Station [E] -> [★ SPECIAL OPS] -> GOTTHARD ALPINE BUNKER!",
+            zh: "🏔️ 地下碉堡任务：进入 SBB 火车站 [E] -> 【★ SPECIAL OPS】 -> 【圣哥达地下碉堡】！",
+            de: "🏔️ OP REDUIT: SBB-Bahnhof [E] -> [★ SPECIAL OPS] -> GOTTHARD BUNKER!"
+          });
+        }
+        return L({
+          en: "🏔️ OP REDUIT: Walk LEFT ◄ to ZÜRICH HB (or Tram [E] -> HB), then SBB to GOTTHARD BUNKER!",
+          zh: "🏔️ 地下碉堡任务：向左走 ◄ 去【苏黎世 HB】（或乘电车去 HB），乘 SBB 前往圣哥达碉堡！",
+          de: "🏔️ OP REDUIT: Links ◄ zum ZÜRICH HB (oder Tram [E]), dann per SBB zum GOTTHARD BUNKER!"
+        });
+      }
+    },
+    {
+      id: "op_airbase",
+      opKey: "airbase",
+      targetZoneId: 69,
+      canton: "BE",
+      rewardChf: 750,
+      rewardLevels: 1,
+      icon: "✈️",
+      shortTitle: {
+        en: "OP SKYSHIELD: JET DOGFIGHT",
+        zh: "空战行动：迈林根战机拦截",
+        de: "OP SKYSHIELD: JET-LUFTKAMPF"
+      },
+      subTag: {
+        en: "Meiringen Air Base (BE) • Fighter Jet",
+        zh: "迈林根空军基地(BE) • 免费战斗机",
+        de: "Flugplatz Meiringen (BE) • Kampfjet"
+      },
+      codeName: {
+        en: "✈️ OP SKYSHIELD: MEIRINGEN",
+        zh: "✈️ 天盾行动：迈林根空军基地空战",
+        de: "✈️ OP SKYSHIELD: MEIRINGEN"
+      },
+      title: {
+        en: "SCRAMBLE SWISS FIGHTER JET — INTERCEPT HOSTILE SQUADRON!",
+        zh: "驾驶瑞士空军战斗机升空 —— 拦截击落敌军空袭机群！",
+        de: "SCHWEIZER KAMPFJET STARTEN — FEINDSTAFFEL ABFANGEN!"
+      },
+      giver: {
+        en: "SWISS AIR FORCE COMMAND (ZÜRICH -> MEIRINGEN, BE)",
+        zh: "瑞士空军防空司令部（苏黎世 → 迈林根）",
+        de: "SCHWEIZER LUFTWAFFE (ZÜRICH -> MEIRINGEN, BE)"
+      },
+      rewardLabel: {
+        en: "+CHF 750 • +1 LV • BE SEAL",
+        zh: "+CHF 750 • +1级 • BE州徽",
+        de: "+CHF 750 • +1 STUFE • BE-SIEGEL"
+      },
+      getChecklist: (story, player) => {
+        const op = story && story.specialOps ? story.specialOps.airbase : null;
+        const jDone = op ? Math.min(op.jetsRequired, op.jetsDowned) : 0;
+        const jReq = op ? op.jetsRequired : 5;
+        const allDone = Boolean(op && op.completed);
+        return [
+          {
+            done: allDone || Boolean(player && player.inFighterJet) || jDone > 0,
+            text: L({
+              en: "Scramble the FREE Swiss Air Force Fighter Jet [E/F] at Meiringen Cavern Hangar",
+              zh: "在迈林根岩洞机库按 [E/F] 免费驾驶瑞士空军战斗机升空",
+              de: "Am Kavernen-Hangar in Meiringen [E/F] gratis den Schweizer Kampfjet starten"
+            })
+          },
+          {
+            done: allDone || jDone >= jReq,
+            text: L({
+              en: `Shoot down hostile Viper Fighter Jets & Gunships with [J] Cannon & [K] Missile (${jDone}/${jReq})`,
+              zh: `使用 [J] 20mm机炮与 [K] 制导导弹击落敌方战机与武装直升机 (${jDone}/${jReq})`,
+              de: `Feindliche Jets & Gunships mit [J] Kanone & [K] Rakete abschiessen (${jDone}/${jReq})`
+            })
+          }
+        ];
+      },
+      getRouteSteps: (zoneIndex) => {
+        if (zoneIndex === 69) {
+          return L({
+            en: [
+              "✓ ARRIVED AT MEIRINGEN SWISS AIR FORCE BASE (CANTON BE)!",
+              "• Press [E / F] by the parked Swiss Fighter Jet (or walk right onto the runway) to take off!",
+              "• Use [WASD] to fly, [J] Vulcan Cannon & [K] Guided Missile to down 5 enemy aircraft!"
+            ],
+            zh: [
+              "✓ 已抵达【瑞士空军迈林根基地 MEIRINGEN AIR BASE (BE)】！",
+              "• 靠近停机坪战斗机按 [E / F]（或向右走上跑道）免费驾驶战机升空！",
+              "• 按 [WASD] 飞行，[J] 航炮 + [K] 导弹击落 5 架敌机即可通关！"
+            ],
+            de: [
+              "✓ AM MILITÄRFLUGPLATZ MEIRINGEN (KANTON BE) ANGEKOMMEN!",
+              "• Am Kampfjet [E / F] drücken (oder rechts auf die Piste gehen) zum Abheben!",
+              "• Mit [WASD] fliegen, [J] Bordkanone & [K] Rakete 5 Feindflugzeuge abschiessen!"
+            ]
+          });
+        }
+        return L({
+          en: [
+            "1) Walk LEFT ◄ to ZÜRICH HB SBB Station [E] (or use any Swiss SBB Hub).",
+            "2) Open Tab [★ SPECIAL OPS & LEGENDS] -> [MEIRINGEN AIR BASE] (auto-highlighted!).",
+            "3) Ride Zentralbahn / SBB Brünig Line directly to the Swiss Air Force rock cavern!"
+          ],
+          zh: [
+            "1) 向左前往【苏黎世 HB】火车站按 [E]（或任意瑞士 SBB 火车站）。",
+            "2) 打开分页【★ SPECIAL OPS & LEGENDS】->【MEIRINGEN AIR BASE】（已自动高亮）。",
+            "3) 乘瑞士铁路直达阿尔卑斯山岩洞空军基地，免费驾驶战斗机空战！"
+          ],
+          de: [
+            "1) Zum ZÜRICH HB [E] (oder jedem Schweizer SBB-Bahnhof) gehen.",
+            "2) Tab [★ SPECIAL OPS & LEGENDS] -> [MEIRINGEN AIR BASE] wählen (markiert!).",
+            "3) Per Zentralbahn direkt zur Schweizer Luftwaffen-Felskaverne fahren!"
+          ]
+        });
+      },
+      hudHint: (st) => {
+        const op = st.specialOps ? st.specialOps.airbase : null;
+        if (op && op.completed) {
+          return L({
+            en: "✅ OP SKYSHIELD COMPLETE! Swiss skies secured! Open Mission Guide [B]!",
+            zh: "✅ 迈林根空战拦截任务完成！按 [B] 打开任务指南选择下个任务！",
+            de: "✅ OP SKYSHIELD ERLEDIGT! Luftraum gesichert! Missions-Guide [B]!"
+          });
+        }
+        const jDone = op ? Math.min(op.jetsRequired, op.jetsDowned) : 0;
+        const jReq = op ? op.jetsRequired : 5;
+        if (st.zoneIndex === 69) {
+          return L(
+            st.inFighterJet
+              ? {
+                  en: `✈️ SKYSHIELD DOGFIGHT: [J] Cannon • [K] Guided Missile — Shoot down enemy jets (${jDone}/${jReq})!`,
+                  zh: `✈️ 阿尔卑斯空战：[J] 航炮 • [K] 导弹 — 击落敌机 (${jDone}/${jReq})！`,
+                  de: `✈️ LUFTKAMPF: [J] Kanone • [K] Rakete — Feindjets abschiessen (${jDone}/${jReq})!`
+                }
+              : {
+                  en: `✈️ OP SKYSHIELD: Press [E/F] at the FREE Swiss Fighter Jet (or walk ►) — (${jDone}/${jReq} downed)!`,
+                  zh: `✈️ 空战任务：走到免费战斗机旁按 [E/F] 或向右起飞 — 已击落 (${jDone}/${jReq})！`,
+                  de: `✈️ OP SKYSHIELD: Beim GRATIS Kampfjet [E/F] drücken oder rechts ► gehen (${jDone}/${jReq})!`
+                }
+          );
+        }
+        return L({
+          en: "✈️ OP SKYSHIELD: Enter ZÜRICH HB / SBB Station [E] -> [★ SPECIAL OPS] -> MEIRINGEN AIR BASE!",
+          zh: "✈️ 空战任务：进入苏黎世 HB / SBB 车站 [E] -> 【★ SPECIAL OPS】 -> 【迈林根空军基地】！",
+          de: "✈️ OP SKYSHIELD: ZÜRICH HB / SBB [E] -> [★ SPECIAL OPS] -> MEIRINGEN AIR BASE!"
+        });
+      }
+    },
+    {
+      id: "op_cern",
+      opKey: "cern",
+      targetZoneId: 14,
+      canton: "GE",
+      rewardChf: 700,
+      rewardLevels: 1,
+      icon: "⚛️",
+      shortTitle: {
+        en: "OP ANTIMATTER: CERN LAB",
+        zh: "反物质危机：保卫CERN对撞机",
+        de: "OP ANTIMATERIE: CERN-LABOR"
+      },
+      subTag: {
+        en: "CERN Meyrin (GE) • Collider Defense",
+        zh: "日内瓦CERN(GE) • 反物质封锁",
+        de: "CERN Meyrin (GE) • Teilchen-Tresor"
+      },
+      codeName: {
+        en: "⚛️ OP ANTIMATTER: CERN GENÈVE",
+        zh: "⚛️ 反物质行动：保卫日内瓦 CERN 粒子对撞机",
+        de: "⚛️ OP ANTIMATERIE: CERN GENF"
+      },
+      title: {
+        en: "STOP THE CERN ANTIMATTER RAID & LOCK DOWN THE LHC VAULT!",
+        zh: "粉碎日内瓦 CERN 恐怖突袭 —— 锁定大型强子对撞机反物质金库！",
+        de: "CERN ANTIMATERIE-ÜBERFALL STOPPEN & LHC-TRESOR SPERREN!"
+      },
+      giver: {
+        en: "CERN PHYSICS DIRECTORATE (ZÜRICH -> GENÈVE)",
+        zh: "欧洲核子研究中心 CERN 指挥部（苏黎世 → 日内瓦）",
+        de: "CERN DIREKTION (ZÜRICH -> GENF)"
+      },
+      rewardLabel: {
+        en: "+CHF 700 • +1 LV • +25 MAX MP",
+        zh: "+CHF 700 • +1级 • +25法力上限",
+        de: "+CHF 700 • +1 STUFE • +25 MAX MP"
+      },
+      getChecklist: (story) => {
+        const op = story && story.specialOps ? story.specialOps.cern : null;
+        const done = Boolean(op && (op.consoleSecured || op.completed));
+        return [
+          {
+            done,
+            text: L({
+              en: "Travel via SBB IC1 from Zürich HB -> Genève Cornavin, then Walk Right / Tram 18 -> CERN",
+              zh: "从苏黎世 HB 乘 SBB IC1 前往【日内瓦 GENÈVE CORNAVIN】，向右走或乘 18路电车赴【CERN】",
+              de: "Per SBB IC1 ab Zürich HB -> Genève Cornavin, dann rechts gehen / Tram 18 -> CERN"
+            })
+          },
+          {
+            done,
+            text: L({
+              en: "Defeat the Terrorist Raid Squad & Robo-Hounds near the Large Hadron Collider",
+              zh: "击败企图窃取反物质的恐怖分子突袭小队与机械猎犬",
+              de: "Terroristen-Kommando & Robo-Hunde am Large Hadron Collider besiegen"
+            })
+          },
+          {
+            done,
+            text: L({
+              en: "Press [E] at the glowing LHC Containment Console (x=1580) to lock the Antimatter Vault (+25 MP!)",
+              zh: "按 [E] 启动发光的【LHC 反物质封锁控制台】锁定金库（永久 +25 最大法力值！）",
+              de: "An der LHC-Konsole (x=1580) [E] drücken, um den Tresor zu sperren (+25 MAX MP!)"
+            })
+          }
+        ];
+      },
+      getRouteSteps: (zoneIndex) => {
+        if (zoneIndex === 14) {
+          return L({
+            en: [
+              "✓ ARRIVED AT CERN (LARGE HADRON COLLIDER, GENÈVE)!",
+              "• Defeat the Terrorist Raid Squad guarding the collider floor.",
+              "• Walk to the glowing LHC Containment Console (x=1580) & press [E] to lock down the vault!"
+            ],
+            zh: [
+              "✓ 已抵达【日内瓦 CERN 大型强子对撞机】！",
+              "• 击败实验室内的恐怖突袭小队与机械守卫。",
+              "• 走到发光的【LHC 反物质封锁控制台 (x=1580)】按 [E] 锁定反物质金库！"
+            ],
+            de: [
+              "✓ AM CERN (LARGE HADRON COLLIDER, GENF) ANGEKOMMEN!",
+              "• Besiege den Terroristen-Trupp in der Beschleunigerhalle.",
+              "• Drücke [E] an der LHC-Sicherheitskonsole (x=1580)!"
+            ]
+          });
+        }
+        if (zoneIndex === 13) {
+          return L({
+            en: [
+              "1) You are in GENÈVE CORNAVIN! Walk RIGHT ► directly to CERN (or board TPG Tram 18 [E]).",
+              "2) Clear the terrorist raid team & press [E] at the LHC Containment Console!",
+              "3) Reward: +CHF 700, +1 Level, +25 Max MP & Canton GE Liberation!"
+            ],
+            zh: [
+              "1) 你已在日内瓦科尔纳万！直接向右步行 ► 或乘 TPG 18路电车 [E] 前往【CERN】！",
+              "2) 清剿恐怖小队并在 LHC 封锁控制台按 [E] 锁定反物质！",
+              "3) 奖励：+CHF 700、+1等级、+25 法力上限与日内瓦州 GE 徽章！"
+            ],
+            de: [
+              "1) Du bist in GENÈVE CORNAVIN! Gehe RECHTS ► zum CERN (oder TPG Tram 18 [E]).",
+              "2) Räume die Halle & drücke [E] an der LHC-Konsole!",
+              "3) Belohnung: +CHF 700, +1 Stufe, +25 Max MP & Kanton GE!"
+            ]
+          });
+        }
+        return L({
+          en: [
+            "1) From Zürich HB SBB Station [E], pick [GE / VD / VS (WEST)] -> [GENÈVE CORNAVIN] (SBB IC1).",
+            "2) In Genève Cornavin, walk RIGHT ► (or ride TPG Tram 18 [E]) directly to CERN.",
+            "3) Clear terrorists & activate the LHC Containment Console [E]!"
+          ],
+          zh: [
+            "1) 在苏黎世 HB 火车站按 [E]，选【GE / VD / VS (WEST)】→【GENÈVE CORNAVIN】（SBB IC1）。",
+            "2) 抵达日内瓦后向右步行 ► 或乘 18路电车 [E] 直达【CERN 粒子对撞机】。",
+            "3) 击败突袭敌军并在 LHC 控制台按 [E] 完成封锁！"
+          ],
+          de: [
+            "1) Ab Zürich HB [E] -> Tab [GE / VD / VS (WEST)] -> [GENÈVE CORNAVIN] (SBB IC1).",
+            "2) In Genf RECHTS ► gehen oder TPG Tram 18 [E] zum CERN nehmen.",
+            "3) Gegner besiegen & LHC-Konsole [E] aktivieren!"
+          ]
+        });
+      },
+      hudHint: (st) => {
+        const op = st.specialOps ? st.specialOps.cern : null;
+        if (op && op.completed) {
+          return L({
+            en: "✅ OP ANTIMATTER COMPLETE! CERN vault locked (+25 Max MP)! Open Mission Guide [B]!",
+            zh: "✅ CERN 反物质封锁完成（+25 最大法力）！按 [B] 打开任务指南！",
+            de: "✅ OP ANTIMATERIE ERLEDIGT! CERN-Tresor gesichert (+25 Max MP)! Guide [B]!"
+          });
+        }
+        if (st.zoneIndex === 14) {
+          return L({
+            en: "⚛️ OP ANTIMATTER: Clear guards at CERN & press [E] at the glowing LHC Containment Console!",
+            zh: "⚛️ CERN 防卫战：清空周边敌军，然后走到发光的【LHC 控制台】按 [E] 锁定反物质！",
+            de: "⚛️ OP ANTIMATERIE: Wachen am CERN besiegen & an der LHC-Konsole [E] drücken!"
+          });
+        }
+        if (st.zoneIndex === 13) {
+          return L({
+            en: "⚛️ OP ANTIMATTER: Walk RIGHT ► from Genève Cornavin (or Tram 18 [E]) to CERN!",
+            zh: "⚛️ CERN 任务：从日内瓦向右走 ► 或乘 18路电车 [E] 前往【CERN 实验室】！",
+            de: "⚛️ OP ANTIMATERIE: Ab Genève Cornavin RECHTS ► (oder Tram 18 [E]) zum CERN!"
+          });
+        }
+        return L({
+          en: "⚛️ OP ANTIMATTER: At Zürich HB / SBB [E], ride SBB IC1 -> GENÈVE CORNAVIN -> CERN!",
+          zh: "⚛️ CERN 任务：在苏黎世 HB / SBB 车站 [E] 乘 SBB IC1 去【日内瓦】→【CERN】！",
+          de: "⚛️ OP ANTIMATERIE: Ab Zürich HB / SBB [E] per SBB IC1 -> GENÈVE CORNAVIN -> CERN!"
+        });
+      }
+    }
+  ];
+
+  const GUIDE_LAYOUT = {
+    panelX: 52,
+    panelY: 32,
+    panelW: 1176,
+    panelH: 656,
+    listX: 72,
+    listY: 148,
+    listW: 350,
+    rowH: 88,
+    rowStep: 98,
+    trackBtn: { x: 446, y: 594, w: 368, h: 52 },
+    resumeBtn: { x: 830, y: 594, w: 368, h: 52 }
+  };
+
   function createStoryState() {
     return {
       chapter: 1, // 1..7, 8 = victory!
@@ -625,6 +1310,33 @@
       seoulDone: false,
       singaporeDone: false,
       apacCleared: new Set(),
+      trackedMissionId: "main", // "main" | "op_nuclear" | "op_bunker" | "op_airbase" | "op_cern"
+      guideSelectedIndex: 1, // Highlights Nuclear Plant Crisis right away in Mission Guide!
+      specialOps: {
+        nuclear: {
+          completed: false,
+          tanksDestroyed: 0,
+          tanksRequired: 4,
+          bossDefeated: false,
+          consolesSecured: new Set()
+        },
+        bunker: {
+          completed: false,
+          gate1Open: false,
+          gate2Open: false,
+          bossDefeated: false,
+          terminalSecured: false
+        },
+        airbase: {
+          completed: false,
+          jetsDowned: 0,
+          jetsRequired: 5
+        },
+        cern: {
+          completed: false,
+          consoleSecured: false
+        }
+      },
       showDossier: true
     };
   }
@@ -632,6 +1344,139 @@
   function getCurrentMission(story) {
     const idx = Math.min(MISSIONS.length - 1, Math.max(0, story.chapter - 1));
     return MISSIONS[idx];
+  }
+
+  function getSpecialMissionById(id) {
+    return SPECIAL_MISSIONS.find((m) => m.id === id) || null;
+  }
+
+  function getGuideEntries(story) {
+    const mainM = getCurrentMission(story || { chapter: 1 });
+    return [
+      {
+        id: "main",
+        isMain: true,
+        icon: "📖",
+        shortTitle: {
+          en: `CAMPAIGN CH.${Math.min(7, (story && story.chapter) || 1)}/7`,
+          zh: `主线战役 第${Math.min(7, (story && story.chapter) || 1)}/7章`,
+          de: `KAMPAGNE KAP.${Math.min(7, (story && story.chapter) || 1)}/7`
+        },
+        subTag: mainM.codeName,
+        mission: mainM
+      },
+      ...SPECIAL_MISSIONS.map((sm) => ({
+        id: sm.id,
+        isMain: false,
+        icon: sm.icon,
+        shortTitle: sm.shortTitle,
+        subTag: sm.subTag,
+        mission: sm
+      }))
+    ];
+  }
+
+  function getCompletedSpecialOpsCount(story) {
+    if (!story || !story.specialOps) return 0;
+    let c = 0;
+    if (story.specialOps.nuclear && story.specialOps.nuclear.completed) c++;
+    if (story.specialOps.bunker && story.specialOps.bunker.completed) c++;
+    if (story.specialOps.airbase && story.specialOps.airbase.completed) c++;
+    if (story.specialOps.cern && story.specialOps.cern.completed) c++;
+    return c;
+  }
+
+  function getActiveMissionHudInfo(story, player, zoneIndex, cantonsDone = 0) {
+    const ops = story && story.specialOps ? story.specialOps : null;
+    // Context smart-switch: if player is physically inside an uncompleted Special Ops battlefield, show its live HUD tracker!
+    let activeId = (story && story.trackedMissionId) || "main";
+    if (zoneIndex === 71 && ops && ops.nuclear && !ops.nuclear.completed) activeId = "op_nuclear";
+    else if (zoneIndex === 72 && ops && ops.bunker && !ops.bunker.completed) activeId = "op_bunker";
+    else if (zoneIndex === 69 && ops && ops.airbase && !ops.airbase.completed) activeId = "op_airbase";
+    else if (zoneIndex === 14 && ops && ops.cern && !ops.cern.completed) activeId = "op_cern";
+
+    const stateArg = {
+      zoneIndex,
+      foxStep: story ? story.foxStep : 0,
+      learnedSwiss: Boolean(player && player.learnedSwiss),
+      heidiDone: Boolean(story && story.heidiDone),
+      federerDone: Boolean(story && story.federerDone),
+      munichDone: Boolean(story && story.munichDone),
+      canadaDone: Boolean(story && story.canadaDone),
+      seoulDone: Boolean(story && story.seoulDone),
+      singaporeDone: Boolean(story && story.singaporeDone),
+      apacCleared: (story && story.apacCleared) || new Set(),
+      cantonsDone,
+      specialOps: ops,
+      inTank: Boolean(player && player.inTank),
+      inFighterJet: Boolean(player && player.inFighterJet)
+    };
+
+    const sp = getSpecialMissionById(activeId);
+    if (sp) {
+      return {
+        missionId: sp.id,
+        isSpecialOp: true,
+        targetZoneId: sp.targetZoneId,
+        completed: Boolean(ops && ops[sp.opKey] && ops[sp.opKey].completed),
+        hintText: sp.hudHint(stateArg)
+      };
+    }
+
+    const m = getCurrentMission(story || { chapter: 1 });
+    return {
+      missionId: "main",
+      isSpecialOp: false,
+      targetZoneId: null,
+      completed: Boolean(story && story.chapter >= 8),
+      hintText: m.hudHint(stateArg)
+    };
+  }
+
+  function getMissionTargetZoneForTransit(story, player, currentZoneId, completedCantons) {
+    const ZONES = window.ZCR && window.ZCR.ZONES ? window.ZCR.ZONES : [];
+    const currZ = ZONES[currentZoneId];
+    const trackedId = (story && story.trackedMissionId) || "main";
+    const sp = getSpecialMissionById(trackedId);
+    if (sp) {
+      const opDone = Boolean(story && story.specialOps && story.specialOps[sp.opKey] && story.specialOps[sp.opKey].completed);
+      if (!opDone) {
+        if (sp.id === "op_cern") {
+          if (currentZoneId === 13) return 14;
+          if (currZ && currZ.isSBBHub) return 13;
+          return 0;
+        }
+        if (currZ && currZ.isSBBHub) return sp.targetZoneId;
+        return 0; // Hop to Zürich HB SBB first!
+      }
+    }
+    const chap = story ? story.chapter : 1;
+    if (chap === 1) {
+      if (story.foxStep === 0) return 28;
+      if (story.foxStep === 1) return 29;
+      return currentZoneId === 0 ? 30 : 0;
+    }
+    if (chap === 2) {
+      return !(player && player.learnedSwiss) ? 33 : !story.heidiDone ? 70 : 34;
+    }
+    if (chap === 3) {
+      return !story.federerDone ? 10 : 18;
+    }
+    if (chap === 4) {
+      return story.munichDone ? 36 : 35;
+    }
+    if (chap === 5) {
+      return !story.canadaDone ? 38 : currentZoneId === 22 ? 23 : 22;
+    }
+    if (chap === 6) {
+      return !story.seoulDone ? 39 : 25;
+    }
+    const SWISS_CANTONS = window.ZCR && window.ZCR.SWISS_CANTONS ? window.ZCR.SWISS_CANTONS : null;
+    if (completedCantons && completedCantons.size < 26 && SWISS_CANTONS) {
+      const nextCanton = SWISS_CANTONS.find((ct) => !completedCantons.has(ct.code) && ct.primaryZoneId !== currentZoneId);
+      return nextCanton ? nextCanton.primaryZoneId : 5;
+    }
+    return 5;
   }
 
   function getZoneStoryNPC(zoneIndex, story) {
@@ -677,7 +1522,7 @@
       return {
         id: "ambassador_hb",
         name: L({ en: "AMBASSADOR KELLER", zh: "凯勒大使", de: "BOTSCHAFTER KELLER" }),
-        role: L({ en: "MISSION BRIEFING [E]", zh: "任务简报 [E]", de: "MISSIONS-BRIEFING [E]" }),
+        role: L({ en: "MISSION GUIDE [E]", zh: "任务指南简报 [E]", de: "MISSIONS-GUIDE [E]" }),
         x: 270,
         z: 545,
         shirt: "#1e3a8a",
@@ -706,95 +1551,301 @@
     return null;
   }
 
-  function drawMissionDossierModal(ctx, story, player) {
+  function drawMissionDossierModal(ctx, story, player, caughtAirports, currentZoneId) {
     const W = 1280;
     const H = 720;
     const { drawRoundedBox, drawCrispText, drawSwissFlag, t, FONT_MONO } = window.ZCR;
-    const m = getCurrentMission(story);
+    const entries = getGuideEntries(story);
+    const selIdx = Math.max(0, Math.min(entries.length - 1, story.guideSelectedIndex !== undefined ? story.guideSelectedIndex : 0));
+    const selectedEntry = entries[selIdx];
+    const trackedId = (story && story.trackedMissionId) || "main";
+    const zoneIdx = currentZoneId !== undefined ? currentZoneId : (window.ZCR.game ? window.ZCR.game.zoneIndex : 1);
+    const opsDone = getCompletedSpecialOpsCount(story);
 
-    ctx.fillStyle = "rgba(5, 8, 16, 0.9)";
+    ctx.fillStyle = "rgba(5, 8, 16, 0.92)";
     ctx.fillRect(0, 0, W, H);
 
-    drawRoundedBox(ctx, 110, 56, W - 220, H - 112, 18, "#0f172a", "#facc15", 3.5);
-    drawRoundedBox(ctx, 114, 60, W - 228, 76, 14, story.chapter === 1 ? "#ea580c" : "#991b1b");
+    const GL = GUIDE_LAYOUT;
+    drawRoundedBox(ctx, GL.panelX, GL.panelY, GL.panelW, GL.panelH, 18, "#0f172a", "#facc15", 3.5);
+    drawRoundedBox(
+      ctx,
+      GL.panelX + 4,
+      GL.panelY + 4,
+      GL.panelW - 8,
+      66,
+      14,
+      selectedEntry.isMain ? "#1e3a8a" : "#991b1b"
+    );
 
-    drawSwissFlag(ctx, 144, 78, 42);
-    drawCrispText(ctx, `${t("dossierHeader")}  •  ${L(m.codeName)}`, 204, 96, {
-      size: 21,
-      color: "#fde047"
-    });
-    drawCrispText(ctx, L(m.ambassadorStatus), 204, 122, {
-      size: 14.5,
-      color: "#ffffff",
-      outline: null
-    });
+    drawSwissFlag(ctx, 78, 49, 40);
+    drawCrispText(
+      ctx,
+      L({
+        en: "SWISS TACTICAL MISSION GUIDE  •  SELECT & TRACK OPERATIONS",
+        zh: "瑞士特别行动任务指南  •  自由选择并追踪剧情与战术任务",
+        de: "SCHWEIZER MISSIONS-GUIDE  •  EINSÄTZE WÄHLEN & VERFOLGEN"
+      }),
+      132,
+      67,
+      { size: 20, color: "#fde047" }
+    );
+    drawCrispText(
+      ctx,
+      L({
+        en: `SPECIAL OPS: ${opsDone}/4  •  CAMPAIGN CH.${Math.min(7, story.chapter)}/7  •  [↑↓ / CLICK] BROWSE   [T] TRACK   [B / ESC] CLOSE`,
+        zh: `特别行动: ${opsDone}/4  •  主线第${Math.min(7, story.chapter)}/7章  •  [↑↓ / 点击] 浏览任务   [T] 追踪   [B / ESC] 关闭`,
+        de: `SPEZIAL-OPS: ${opsDone}/4  •  KAP.${Math.min(7, story.chapter)}/7  •  [↑↓ / KLICK] WÄHLEN   [T] TRACK   [B / ESC] ZU`
+      }),
+      132,
+      91,
+      { size: 12.5, color: "#e2e8f0", outline: null }
+    );
 
-    drawCrispText(ctx, t("dossierChapter", { c: Math.min(7, story.chapter) }), W - 144, 106, {
-      size: 20,
-      align: "right",
-      family: FONT_MONO,
-      color: "#fef08a"
-    });
+    // LEFT PANE: MISSION ROSTER LIST (5 Clickable Cards!)
+    drawCrispText(
+      ctx,
+      L({ en: "OPERATIONS ROSTER", zh: "行动任务清单 (点击切换)", de: "EINSATZ-ÜBERSICHT" }),
+      GL.listX + 4,
+      134,
+      { size: 13.5, color: "#94a3b8", family: FONT_MONO, outline: null }
+    );
 
-    drawCrispText(ctx, L(m.title), 152, 182, { size: 22, color: "#38bdf8" });
-    drawCrispText(ctx, `${t("dossierFrom")}: ${L(m.giver)}`, 152, 214, {
-      size: 15.5,
-      color: "#fca5a5",
-      outline: null
-    });
+    entries.forEach((ent, idx) => {
+      const ry = GL.listY + idx * GL.rowStep;
+      const isSelected = idx === selIdx;
+      const isTracked = trackedId === ent.id;
+      const isDone = ent.isMain
+        ? story.chapter >= 8
+        : Boolean(story.specialOps && story.specialOps[ent.mission.opKey] && story.specialOps[ent.mission.opKey].completed);
 
-    drawRoundedBox(ctx, 148, 232, W - 296, 254, 12, "#162033", "#334155", 2);
-    const lines = L(m.lines);
-    (Array.isArray(lines) ? lines : [String(lines)]).forEach((line, idx) => {
-      drawCrispText(ctx, line, 174, 274 + idx * 40, {
-        size: 17,
-        weight: "600",
-        color: "#f8fafc",
+      const bgCol = isSelected ? "#1e3a8a" : isDone ? "#052e16" : "#162033";
+      const borderCol = isSelected ? "#fde047" : isTracked ? "#38bdf8" : isDone ? "#22c55e" : "#334155";
+      drawRoundedBox(ctx, GL.listX, ry, GL.listW, GL.rowH, 10, bgCol, borderCol, isSelected ? 3 : 1.6);
+
+      drawCrispText(ctx, `${ent.icon} ${L(ent.shortTitle)}`, GL.listX + 14, ry + 28, {
+        size: 14.5,
+        color: isSelected ? "#fde047" : "#f8fafc",
+        outline: null
+      });
+      drawCrispText(ctx, L(ent.subTag), GL.listX + 14, ry + 51, {
+        size: 11.5,
+        color: "#cbd5e1",
+        outline: null
+      });
+
+      const statusText = isDone
+        ? L({ en: "✓ COMPLETED", zh: "✓ 已完成", de: "✓ ERLEDIGT" })
+        : isTracked
+        ? L({ en: "★ TRACKING ON HUD", zh: "★ 当前追踪中", de: "★ AKTIV AUF HUD" })
+        : ent.isMain
+        ? L({ en: "MAIN STORY", zh: "主线剧情", de: "HAUPTSTORY" })
+        : L({ en: "🚨 SPECIAL OP READY", zh: "🚨 紧急行动可接取", de: "🚨 EINSATZ BEREIT" });
+      const statusCol = isDone ? "#4ade80" : isTracked ? "#38bdf8" : ent.isMain ? "#facc15" : "#fca5a5";
+      drawCrispText(ctx, statusText, GL.listX + 14, ry + 74, {
+        size: 11.5,
+        family: FONT_MONO,
+        color: statusCol,
         outline: null
       });
     });
 
-    const swissTag = L(
-      player.learnedSwiss
-        ? { en: "SCHWIIZERDÜTSCH: FLUENT ✓", zh: "瑞士德语: 精通 ✓", de: "SCHWIIZERDÜTSCH: FLIESSEND ✓" }
-        : { en: "SCHWIIZERDÜTSCH: NOT YET", zh: "瑞士德语: 未学习", de: "SCHWIIZERDÜTSCH: NOCH NICHT" }
-    );
+    // RIGHT PANE: SELECTED MISSION BRIEFING, CHECKLIST & STEP-BY-STEP TRAVEL GUIDE FROM ZÜRICH!
+    const rx = 446;
+    const rw = 752;
+    drawRoundedBox(ctx, rx, 118, rw, 464, 12, "#111b2e", "#334155", 2);
+
+    if (selectedEntry.isMain) {
+      const m = selectedEntry.mission;
+      drawCrispText(ctx, L(m.title), rx + 20, 152, { size: 19, color: "#38bdf8" });
+      drawCrispText(ctx, `${t("dossierFrom")}: ${L(m.giver)}   •   ${L(m.ambassadorStatus)}`, rx + 20, 178, {
+        size: 13.5,
+        color: "#fca5a5",
+        outline: null
+      });
+
+      drawRoundedBox(ctx, rx + 16, 194, rw - 32, 206, 10, "#162033", "#334155", 1.5);
+      const lines = L(m.lines);
+      (Array.isArray(lines) ? lines : [String(lines)]).forEach((line, idx) => {
+        drawCrispText(ctx, line, rx + 30, 224 + idx * 34, {
+          size: 14.5,
+          weight: "600",
+          color: "#f8fafc",
+          outline: null
+        });
+      });
+
+      // Current Objective / Travel Guidance Box for Main Story
+      const liveMainHint = m.hudHint({
+        zoneIndex: zoneIdx,
+        foxStep: story.foxStep,
+        learnedSwiss: Boolean(player && player.learnedSwiss),
+        heidiDone: Boolean(story.heidiDone),
+        federerDone: Boolean(story.federerDone),
+        munichDone: Boolean(story.munichDone),
+        canadaDone: Boolean(story.canadaDone),
+        seoulDone: Boolean(story.seoulDone),
+        singaporeDone: Boolean(story.singaporeDone),
+        apacCleared: story.apacCleared || new Set(),
+        cantonsDone:
+          window.ZCR && window.ZCR.game && window.ZCR.game.completedCantons
+            ? window.ZCR.game.completedCantons.size
+            : 0
+      });
+      drawRoundedBox(ctx, rx + 16, 412, rw - 32, 114, 10, "#0c1f3a", "#38bdf8", 1.8);
+      drawCrispText(
+        ctx,
+        L({
+          en: "📍 NEXT STEP & TRAVEL GUIDELINE (FROM YOUR LOCATION)",
+          zh: "📍 下一步目标与路线指引（从当前所在位置出发）",
+          de: "📍 NÄCHSTER SCHRITT & REISE-ROUTE (AB AKTUELLEM ORT)"
+        }),
+        rx + 30,
+        438,
+        { size: 13, family: FONT_MONO, color: "#38bdf8", outline: null }
+      );
+      drawCrispText(ctx, liveMainHint, rx + 30, 472, {
+        size: 14.5,
+        color: "#fde047",
+        outline: null
+      });
+      drawCrispText(
+        ctx,
+        L({
+          en: "Tip: Walk to any SBB / Tram sign & press [E] — your tracked mission stop is auto-selected!",
+          zh: "提示：走到任意 SBB / 电车站牌按 [E] —— 时刻表会自动高亮并选中当前追踪的任务目的地！",
+          de: "Tipp: Am SBB / Tram-Schild [E] drücken — dein Missionsziel ist automatisch ausgewählt!"
+        }),
+        rx + 30,
+        506,
+        { size: 12.5, color: "#cbd5e1", outline: null }
+      );
+    } else {
+      const sp = selectedEntry.mission;
+      const isOpDone = Boolean(story.specialOps && story.specialOps[sp.opKey] && story.specialOps[sp.opKey].completed);
+      drawCrispText(ctx, `${sp.icon} ${L(sp.title)}`, rx + 20, 152, { size: 17.5, color: isOpDone ? "#4ade80" : "#fde047" });
+      drawCrispText(ctx, `${L(sp.giver)}`, rx + 20, 178, { size: 13, color: "#fca5a5", outline: null });
+
+      drawRoundedBox(ctx, rx + rw - 236, 160, 220, 26, 7, "#14532d", "#4ade80", 1.5);
+      drawCrispText(ctx, L(sp.rewardLabel), rx + rw - 126, 178, {
+        size: 11.5,
+        align: "center",
+        family: FONT_MONO,
+        color: "#fde047",
+        outline: null
+      });
+
+      // Mission Objectives Checklist
+      drawRoundedBox(ctx, rx + 16, 196, rw - 32, 196, 10, "#162033", isOpDone ? "#22c55e" : "#475569", 1.6);
+      drawCrispText(
+        ctx,
+        L({ en: "MISSION OBJECTIVES CHECKLIST", zh: "任务阶段目标清单", de: "MISSIONS-CHECKLISTE" }),
+        rx + 30,
+        220,
+        { size: 12.5, family: FONT_MONO, color: "#38bdf8", outline: null }
+      );
+      const checklist = sp.getChecklist(story, player);
+      checklist.forEach((item, idx) => {
+        const mark = item.done ? "✓ " : "► ";
+        drawCrispText(ctx, `${mark}${item.text}`, rx + 30, 250 + idx * 35, {
+          size: 13.5,
+          weight: "600",
+          color: item.done ? "#4ade80" : "#f8fafc",
+          outline: null
+        });
+      });
+
+      // Travel Route Guidelines from Zürich / Current Location
+      drawRoundedBox(ctx, rx + 16, 404, rw - 32, 124, 10, "#0c1f3a", "#facc15", 2);
+      drawCrispText(
+        ctx,
+        L({
+          en: "🚆 HOW TO TRAVEL THERE FROM ZÜRICH / CURRENT LOCATION",
+          zh: "🚆 从苏黎世 / 当前所在位置前往任务地点的路线指南",
+          de: "🚆 REISE-ROUTE AB ZÜRICH / AKTUELLEM STANDORT"
+        }),
+        rx + 30,
+        429,
+        { size: 13, family: FONT_MONO, color: "#fde047", outline: null }
+      );
+      const routeLines = sp.getRouteSteps(zoneIdx);
+      (Array.isArray(routeLines) ? routeLines : [String(routeLines)]).forEach((rl, idx) => {
+        drawCrispText(ctx, rl, rx + 30, 458 + idx * 25, {
+          size: 13,
+          color: idx === 0 && rl.startsWith("✓") ? "#4ade80" : "#f8fafc",
+          outline: null
+        });
+      });
+    }
+
+    // Status Summary Strip inside Right Pane
     const cantonsCount =
       window.ZCR && window.ZCR.game && window.ZCR.game.completedCantons
         ? window.ZCR.game.completedCantons.size
         : 0;
-    const heidiTag = L(
-      story.heidiDone
-        ? { en: "HEIDI: ✓", zh: "海蒂: ✓", de: "HEIDI: ✓" }
-        : { en: "HEIDI: MAIENFELD", zh: "海蒂: 迈恩费尔德", de: "HEIDI: MAIENFELD" }
+    drawCrispText(
+      ctx,
+      `LV.${player.level}  •  🇨🇭 ${cantonsCount}/26 CANTONS [C]  •  🎯 OPS ${opsDone}/4  •  CHF ${player.chf}`,
+      rx + rw / 2,
+      562,
+      { size: 13.5, align: "center", color: "#4ade80", family: FONT_MONO, outline: null }
     );
-    const federerTag = L(
-      story.federerDone
-        ? { en: "FEDERER: ✓", zh: "费德勒: ✓", de: "FEDERER: ✓" }
-        : { en: "FEDERER: BASEL", zh: "费德勒: 巴塞尔", de: "FEDERER: BASEL" }
+
+    // Bottom Action Buttons: TRACK MISSION [T] & RESUME / DEPLOY [ENTER / B]
+    const alreadyTracked = trackedId === selectedEntry.id;
+    drawRoundedBox(
+      ctx,
+      GL.trackBtn.x,
+      GL.trackBtn.y,
+      GL.trackBtn.w,
+      GL.trackBtn.h,
+      11,
+      alreadyTracked ? "#0f766e" : "#d97706",
+      "#fde047",
+      2.5
     );
     drawCrispText(
       ctx,
-      `LV.${player.level}  •  🇨🇭 ${cantonsCount}/26 [C]  •  🌼 ${heidiTag}  •  🎾 ${federerTag}  •  ${swissTag}  •  CHF ${player.chf}`,
-      W / 2,
-      524,
-      { size: 14.5, align: "center", color: "#4ade80", family: FONT_MONO }
+      alreadyTracked
+        ? L({ en: "✓ TRACKED ON HUD & SBB MAP", zh: "✓ 已设为当前追踪任务", de: "✓ AKTIV AUF HUD & SBB" })
+        : L({ en: "★ TRACK THIS MISSION [T]", zh: "★ 追踪此任务（导航+地图）[T]", de: "★ MISSION VERFOLGEN [T]" }),
+      GL.trackBtn.x + GL.trackBtn.w / 2,
+      GL.trackBtn.y + 32,
+      { size: 16, align: "center", color: "#ffffff" }
     );
 
-    drawRoundedBox(ctx, 370, 566, 540, 54, 12, "#16a34a", "#ffffff", 2.5);
-    drawCrispText(ctx, t("dossierAccept"), 640, 600, {
-      size: 18.5,
-      align: "center",
-      color: "#ffffff"
-    });
+    drawRoundedBox(
+      ctx,
+      GL.resumeBtn.x,
+      GL.resumeBtn.y,
+      GL.resumeBtn.w,
+      GL.resumeBtn.h,
+      11,
+      "#16a34a",
+      "#ffffff",
+      2.5
+    );
+    drawCrispText(
+      ctx,
+      L({ en: "► DEPLOY / RESUME [ENTER / B]", zh: "► 立即行动 / 返回游戏 [ENTER / B]", de: "► LOS / WEITER [ENTER / B]" }),
+      GL.resumeBtn.x + GL.resumeBtn.w / 2,
+      GL.resumeBtn.y + 32,
+      { size: 16, align: "center", color: "#ffffff" }
+    );
   }
 
   window.ZCR = window.ZCR || {};
   Object.assign(window.ZCR, {
     MISSIONS,
+    SPECIAL_MISSIONS,
+    GUIDE_LAYOUT,
     FOXTRAIL_CLUES,
     createStoryState,
     getCurrentMission,
+    getSpecialMissionById,
+    getGuideEntries,
+    getCompletedSpecialOpsCount,
+    getActiveMissionHudInfo,
+    getMissionTargetZoneForTransit,
     getZoneStoryNPC,
     drawMissionDossierModal
   });

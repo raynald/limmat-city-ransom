@@ -1155,10 +1155,20 @@
             ? `  ✓[${zCanton}]`
             : `  🎯[${zCanton}]`
           : "";
+        const missionFocusId =
+          window.ZCR && window.ZCR.getMissionTargetZoneForTransit && window.ZCR.game
+            ? window.ZCR.getMissionTargetZoneForTransit(
+                window.ZCR.game.story,
+                player,
+                currentZoneId,
+                doneCantons
+              )
+            : null;
+        const missionTag = missionFocusId === z.id ? "  ★ MISSION TARGET" : "";
 
-        text(ctx, `${selected ? "► " : ""}${z.shortName} (${z.city})${cantonBadge}`, 374, ry + (compact ? 20 : 24), {
+        text(ctx, `${selected ? "► " : ""}${z.shortName} (${z.city})${cantonBadge}${missionTag}`, 374, ry + (compact ? 20 : 24), {
           size: compact ? 15 : 17,
-          color: selected ? "#fde047" : zCanton && !doneCantons.has(zCanton) ? "#fef08a" : "#ffffff"
+          color: missionFocusId === z.id ? "#4ade80" : selected ? "#fde047" : zCanton && !doneCantons.has(zCanton) ? "#fef08a" : "#ffffff"
         });
         text(ctx, z.subtitle, 376, ry + (compact ? 38 : 44), {
           size: compact ? 11.5 : 12.5,

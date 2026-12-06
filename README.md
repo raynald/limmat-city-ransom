@@ -1,8 +1,8 @@
-# 🇨🇭 Limmat City Ransom: Operation Edelweiss (`v1.1.3`)
+# 🇨🇭 Limmat City Ransom: Operation Edelweiss (`v1.2.0`)
 
-> **Current Release: Version `1.1.3`** — See [`CHANGELOG.md`](./CHANGELOG.md) and [`VERSION`](./VERSION) for full release notes and version history.
+> **Current Release: Version `1.2.0`** — See [`CHANGELOG.md`](./CHANGELOG.md) and [`VERSION`](./VERSION) for full release notes and version history.
 
-A zero-dependency, high-resolution (`1280×720` Retina) HTML5 Canvas beat-'em-up RPG inspired by *Kunio-kun / River City Ransom* — set across **Zürich** (*Bahnhofstrasse, Grossmünster, Zürich Opernhaus, Landesmuseum, ETH Polyterrasse, ETH Hönggerberg, USZ / UZH Irchel, Stadelhofen, Zoo Zürich, Uetliberg, Sihlwald Forest, Hallenbad Oerlikon & Prime Tower*), **Heididorf Maienfeld (*Heidi & Alm-Öhi*)**, **Meiringen Swiss Air Force Base (*Free Fighter Jet*)**, **Swiss Folklore Forests**, **all 26 Swiss Cantons**, and **71 playable locations worldwide**.
+A zero-dependency, high-resolution (`1280×720` Retina) HTML5 Canvas beat-'em-up RPG inspired by *Kunio-kun / River City Ransom* — set across **Zürich** (*Bahnhofstrasse, Grossmünster, Zürich Opernhaus, Landesmuseum, ETH Polyterrasse, ETH Hönggerberg, USZ / UZH Irchel, Stadelhofen, Zoo Zürich, Uetliberg, Sihlwald Forest, Hallenbad Oerlikon & Prime Tower*), **KKW Leibstadt Nuclear Power Plant (*Panzer 87 Tank Warfare*)**, **Gotthard Alpine Fortress Bunker (*Schweizer Réduit Siege*)**, **Heididorf Maienfeld (*Heidi & Alm-Öhi*)**, **Meiringen Swiss Air Force Base (*Free Fighter Jet*)**, **Swiss Folklore Forests**, **all 26 Swiss Cantons**, and **73 playable locations worldwide**.
 
 Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich Foxtrail**, learn *Schwiizerdütsch* in **Hallenbad Oerlikon**, ride **real-life ZVV trams, SBB trains, EuroCity, TGV Lyria, Eurostar, VIA Rail & international flights** (with live intermediate station stops!), scratch **🍀 Swisslos** tickets, ski 3,020m Alpine peaks, paraglide over Interlaken, and rescue the kidnapped Swiss Ambassador!
 
@@ -24,16 +24,16 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
 | **`K`** or **`X`** | **3-Hit Kick Combo** / Throw Held Weapon / Back |
 | **`Space`** | **Jump onto Platforms & Balconies** • **`Down + Space`** Drop Down • **`Down + J/K` (Air)** **Meteor Plunge Slam!** |
 | **`1` / `2` / `3` / `4` + `Left-Click`** | **Mythic Hero Skills**: Press `[1–4]` then **Left-Click** map to aim Teleport / AoE / Unit / Line skills (`Right-Click`/`Esc` cancels, double-tap quick-casts!) |
-| **`F`** | **Enter / Exit Piloted Zürich Robot** *(or Free Meiringen Air Base Fighter Jet!)* |
+| **`F`** | **Enter / Exit Swiss Panzer 87 Tank**, Piloted Zürich Robot, or Free Meiringen Air Base Fighter Jet |
 | **`V` / `G`** | **`[V]` Rent / Switch Swiss PubliBike (`65 HP`) or E-Scooter (`45 HP`)** at docks • **`[G]` Leave / Re-Mount Bike Anywhere** |
 | **`P`** | **Mount / Unmount Swiss Paraglider Wing** *(works on streets, cliffs & across scenes once owned!)* |
 | **`H` / `O`** | **`[H]` Mount / Switch / Unmount Hydro-Flyboard & Swimsuit** • **`[O]` Toggle Swimsuit Directly** |
 | **`Y`** | **Cycle / Wear / Take Off Owned Swiss Watches** *(+14% to +38% Move Speed!)* |
 | **`LANG` button** *(or `L` on Title / Hero Select)* | Switch UI Language cleanly between **English**, **中文**, and **Deutsch** |
-| **`E`** or **`Enter`** | Talk to NPC / Inspect 🦊 Foxtrail Post / Ride Elevator / Enter Shop / **Enter Station, Helipad, or Airport Gate** |
+| **`E`** or **`Enter`** | Talk to NPC / Board Tank / Override Reactor & Blast Door Consoles / Enter Shop / **Enter Station, Helipad, or Airport Gate** |
 | **`U`** | Use Takeaway HP & MP Potion / Snack from Pocket |
 | **`C`** *(or `26 CANTONS [C]` button)* | Open **🇨🇭 26 Swiss Cantons Passport** (Heraldic Canton Flags & Completion Progress) |
-| **`B`** | Open / Close **Top-Secret Mission Dossier** |
+| **`B`** or **`N`** *(or click HUD Objective Bar / `📋 MISSION GUIDE [B]` pill)* | Open / Close **Interactive Swiss Tactical Mission Guide** (`[↑↓]` browse, `[T]` track mission & route from Zürich!) |
 | **`L`** *(in Transit Menu)* | Quick-Scratch a **🍀 Swisslos "Subito!"** Card (`CHF 10`) |
 | **`H` / `G` / `R`** *(in Transit Menu)* | Buy **Halbtax**, Buy **GA Travelcard**, or Toggle **EasyRide** |
 | **`P`** *(during Transit)* | Pause / Resume Ride to Read Intermediate Stations |
@@ -44,7 +44,12 @@ Follow a **7-Chapter Mission-Impossible spy storyline**, solve a **🦊 Zürich 
 
 ## ✨ Highlights & Features
 
-- **All 26 Swiss Cantons, Heraldic Canton Flags & SBB Nationwide Rail Network (`66 Total Zones`)**:
+- **4 Swiss Special Operations Missions, Interactive Mission Guide, Tank Warfare & Alpine Bunker Siege (`73 Total Zones`)**:
+  - **One-Click Interactive Mission Guide (`[B]` / `[N]` / HUD Mission Bar / `📋 MISSION GUIDE [B]` Pill)**: Browse & track **4 Swiss Special Operations** alongside the **7-Chapter Main Campaign**, view live stage checklists, read **step-by-step travel routes from Zürich (or your current zone)** in `EN` / `中文` / `DE`, get automatic **`★ MISSION TARGET`** SBB Departure Board focus, and follow an on-screen pulsing **Waypoint Compass**.
+  - **☢️ OP MELTDOWN — KKW Leibstadt Nuclear Power Plant (`Zone 71`, Canton AG)**: Travel from Zürich HB via SBB IR36/S27 to reclaim Switzerland's iconic cooling-tower nuclear plant from terrorists. Board the **Swiss Army Panzer 87 (Leopard 2A4) Tank (`[E]` / `[F]`)**, aim & fire **120mm HE Shells (`[J]` / Left-Click)** and **Coaxial MG (`[K]`)** to destroy **4 Armored Terrorist Tanks**, defeat **Commander Krypton**, and override all **3 Reactor Control Consoles (`[E]`)**!
+  - **🏔️ OP REDUIT — Gotthard Alpine Fortress Bunker (`Zone 72`, Canton UR)**: Travel via SBB IC2 Gotthard to storm a 3-chamber subterranean *Schweizer Réduit* mountain bunker, battle Terrorist Commandos, Heavy Breachers & automated **Bunker Sentry Turrets**, breach **2 Hydraulic Steel Blast Bulkhead Doors (`[E]`)**, defeat **Iron Kommandant**, and secure the Redoubt Command Terminal (`+15 Permanent DEF`)!
+  - **✈️ OP SKYSHIELD (`Meiringen Air Base`, BE)** & **⚛️ OP ANTIMATTER (`CERN`, GE)**: Tracked fighter-jet airspace defense and CERN Large Hadron Collider antimatter vault defense missions!
+- **All 26 Swiss Cantons, Heraldic Canton Flags & SBB Nationwide Rail Network**:
   - **Every Single Swiss Canton (`26 / 26`)**: Travel by SBB across **Zürich (`ZH`), Bern (`BE`), Lucerne (`LU`), Uri (`UR` — Altdorf), Schwyz (`SZ`), Obwalden (`OW` — Sarnen & Titlis), Nidwalden (`NW` — Stans), Glarus (`GL`), Zug (`ZG`), Fribourg (`FR`), Solothurn (`SO`), Basel-Stadt (`BS`), Basel-Landschaft (`BL` — Liestal), Schaffhausen (`SH` — Rhine Falls), Appenzell Ausserrhoden (`AR` — Herisau), Appenzell Innerrhoden (`AI` — Appenzell), St. Gallen (`SG`), Graubünden (`GR` — Chur), Aargau (`AG` — Aarau), Thurgau (`TG` — Frauenfeld), Ticino (`TI` — Lugano), Vaud (`VD` — Lausanne), Valais (`VS` — Sion / Matterhorn), Neuchâtel (`NE`), Geneva (`GE`), and Jura (`JU` — Delémont)**!
   - **26 Authentic Heraldic Canton Flags & Geographic Map of Switzerland (`[C]`)**: Press **`C`** (or click **`26 CANTONS [C]`**) to open the **Geographic Map of Switzerland** displaying all 26 cantons in their real borders with each canton's Coat-of-Arms flag — **completed cantons light up in emerald green** while remaining cantons appear in slate blue. Completing all **26/26 Canton Missions** is required to shatter Big Ueli's Confederation Shield and beat the game!
 - **Dynamic Day / Evening / Night Cycle & City-Authentic Weather (`☀️ Sunny` • `🌧️ Rainy` • `❄️ Snowy`)**:
