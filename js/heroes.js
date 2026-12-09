@@ -3,12 +3,12 @@
   "use strict";
 
   let currentLang = "en"; // "en" | "zh" | "de"
-  const GAME_VERSION = "1.2.0";
+  const GAME_VERSION = "1.2.1";
 
   const I18N = {
     en: {
       langLabel: "LANG: EN",
-      gameTitle: "LIMMAT CITY RANSOM v1.2.0",
+      gameTitle: "LIMMAT CITY RANSOM v1.2.1",
       gameSub: "OPERATION EDELWEISS • 16 MYTHIC HEROES",
       headerSubtitle: "ZÜRICH • REGA ALPS • INTERLAKEN • MUNICH • LONDON • TORONTO / VANCOUVER • SEOUL • SINGAPORE",
       btnMission: "MISSION GUIDE [B]",
@@ -234,7 +234,7 @@
     },
     zh: {
       langLabel: "语言: 中文",
-      gameTitle: "利马特河物语 v1.2.0：雪绒花行动",
+      gameTitle: "利马特河物语 v1.2.1：雪绒花行动",
       gameSub: "四大奇幻阵营 • 16位神话英雄",
       headerSubtitle: "苏黎世班霍夫大街 • REGA高山救援 • 因特拉肯 • 慕尼黑 • 伦敦 • 加拿大 • 首尔 • 新加坡",
       btnMission: "任务指南 [B]",
@@ -460,7 +460,7 @@
     },
     de: {
       langLabel: "SPRACHE: DE",
-      gameTitle: "LIMMAT CITY RANSOM v1.2.0",
+      gameTitle: "LIMMAT CITY RANSOM v1.2.1",
       gameSub: "OPERATION EDELWEISS • 16 MYTHISCHE HELDEN",
       headerSubtitle: "BAHNHOFSTRASSE • REGA ALPEN • INTERLAKEN • MÜNCHEN • LONDON • KANADA • SEOUL • SINGAPUR",
       btnMission: "MISSIONS-GUIDE [B]",
@@ -711,7 +711,7 @@
   const HERO_FACTIONS = [
     { id: "human", color: "#2563eb", border: "#93c5fd", name: { en: "RADIANT ARCHONS", zh: "圣光神裔", de: "LICHT-ARCHONTEN" } },
     { id: "orc", color: "#dc2626", border: "#fca5a5", name: { en: "SAVAGE CLAN", zh: "狂野兽裔", de: "WILDE HORDE" } },
-    { id: "undead", color: "#7e22ce", border: "#d8b4fe", name: { en: "UNDYING LEGION", zh: "亡灵天灾", de: "UNTOTE LEGION" } },
+    { id: "undead", color: "#7e22ce", border: "#d8b4fe", name: { en: "UNDYING LEGION", zh: "永夜军团", de: "UNTOTE LEGION" } },
     { id: "nightelf", color: "#15803d", border: "#86efac", name: { en: "MOONLIT WILDS", zh: "月影森灵", de: "MONDWALD-WESEN" } }
   ];
 
@@ -721,8 +721,8 @@
     {
       id: "paladin",
       race: "human",
-      attr: { en: "STR • Holy Tank", zh: "力量 • 圣光肉盾", de: "STR • Heiliger Tank" },
-      name: { en: "Paladin", zh: "圣骑士", de: "Paladin" },
+      attr: { en: "STR • Radiant Bastion", zh: "力量 • 圣光壁垒", de: "STR • Licht-Bastion" },
+      name: { en: "Dawn Knight", zh: "黎明圣卫", de: "Morgenritter" },
       skin: "#f4c29f", hair: "#eab308", shirt: "#e2e8f0", pants: "#1d4ed8", accent: "#facc15", style: "paladin",
       baseHp: 98, baseMp: 65, passive: "devotion",
       skills: [
@@ -743,8 +743,8 @@
     {
       id: "archmage",
       race: "human",
-      attr: { en: "INT • Frost Mage", zh: "智力 • 暴雪法师", de: "INT • Erzmagier" },
-      name: { en: "Archmage", zh: "大法师", de: "Erzmagier" },
+      attr: { en: "INT • Glacial Conjurer", zh: "智力 • 极寒秘术", de: "INT • Eismagier" },
+      name: { en: "Frost Magus", zh: "冰霜大贤", de: "Frostmagus" },
       skin: "#f4c29f", hair: "#f8fafc", shirt: "#1d4ed8", pants: "#1e3a8a", accent: "#38bdf8", style: "archmage",
       baseHp: 80, baseMp: 95, passive: "brilliance",
       skills: [
@@ -765,8 +765,8 @@
     {
       id: "mountain_king",
       race: "human",
-      attr: { en: "STR • Stun Brawler", zh: "力量 • 眩晕战神", de: "STR • Zwergenkönig" },
-      name: { en: "Mountain King", zh: "山丘之王", de: "Bergkönig" },
+      attr: { en: "STR • Thunder Brawler", zh: "力量 • 震岳战神", de: "STR • Donnerkrieger" },
+      name: { en: "Alpine Thane", zh: "雷锤岩王", de: "Alpen-Than" },
       skin: "#eab696", hair: "#b45309", shirt: "#475569", pants: "#1e293b", accent: "#93c5fd", style: "mk",
       baseHp: 104, baseMp: 60, passive: "bash",
       skills: [
@@ -787,8 +787,8 @@
     {
       id: "blood_mage",
       race: "human",
-      attr: { en: "INT • Fire & Mana", zh: "智力 • 烈焰抽蓝", de: "INT • Feuermagier" },
-      name: { en: "Blood Mage", zh: "血法师", de: "Blutmagier" },
+      attr: { en: "INT • Flame & Arcana", zh: "智力 • 炽焰秘法", de: "INT • Feuermagier" },
+      name: { en: "Solar Mage", zh: "烈阳炎尊", de: "Sonnenmagier" },
       skin: "#fde68a", hair: "#facc15", shirt: "#b91c1c", pants: "#450a0a", accent: "#4ade80", style: "bloodmage",
       baseHp: 82, baseMp: 92, passive: "siphon",
       skills: [
@@ -811,9 +811,9 @@
     {
       id: "blademaster",
       race: "orc",
-      attr: { en: "AGI • Snow-Blade Swordgod", zh: "敏捷 • 白衣剑神", de: "AGI • Schneeklingen-Meister" },
-      name: { en: "Blademaster", zh: "剑圣", de: "Klingenmeister" },
-      skin: "#fde8d7", hair: "#090d16", shirt: "#f8fafc", pants: "#e2e8f0", accent: "#38bdf8", style: "blademaster",
+      attr: { en: "AGI • Steel Swordmaster", zh: "敏捷 • 疾风剑侠", de: "AGI • Sturm-Fechter" },
+      name: { en: "Crimson Ronin", zh: "绯刃剑豪", de: "Stahl-Ronin" },
+      skin: "#fce0c8", hair: "#0f172a", shirt: "#b91c1c", pants: "#1e293b", accent: "#facc15", style: "blademaster",
       baseHp: 88, baseMp: 65, passive: "crit",
       skills: [
         { slot: 1, unlockLv: 1, mpCost: 16, cdTicks: 240, color: "#f87171", kind: "wind_walk",
@@ -821,7 +821,7 @@
           desc: { en: "Stealth +60% Move Speed for 6s; next attack deals 2.5x Backstab!", zh: "进入半透明隐身并提升60%移动速度6秒，破隐首刀2.5倍暴击！", de: "Tarnung & +60% Lauftempo für 6s + 2,5x Schattenschlag!" } },
         { slot: 2, unlockLv: 2, mpCost: 18, cdTicks: 260, color: "#38bdf8", kind: "mirror_image",
           name: { en: "Mirror Image", zh: "镜像分身", de: "Spiegelbild" },
-          desc: { en: "Creates 2 Blademaster illusion decoys that distract foes & deal light chip dmg!", zh: "分出2个剑圣幻象迷惑吸引敌人（幻象仅造成微量伤害）并解除负面状态！", de: "Erzeugt 2 täuschende Klingenmeister-Illusionen als Köder!" } },
+          desc: { en: "Creates 2 Crimson Ronin illusion decoys that distract foes & deal light chip dmg!", zh: "分出2个绯刃剑豪幻象迷惑吸引敌人（幻象仅造成微量伤害）并解除负面状态！", de: "Erzeugt 2 täuschende Stahl-Ronin-Illusionen als Köder!" } },
         { slot: 3, unlockLv: 4, mpCost: 0, cdTicks: 0, isPassive: true, passiveKind: "crit", color: "#fde047", kind: "passive_crit",
           name: { en: "Critical Strike", zh: "致命一击(被动)", de: "Kritischer Schlag" },
           desc: { en: "[PASSIVE] Attacks automatically have 30%+ chance for 2.5x Red Crit!", zh: "【被动常驻】普通攻击自动有30%+概率打出2.5倍红字暴击！", de: "[PASSIV] Automatisch 30%+ Chance auf 2,5x Krit-Treffer!" } },
@@ -833,8 +833,8 @@
     {
       id: "far_seer",
       race: "orc",
-      attr: { en: "INT • Storm Shaman", zh: "智力 • 闪电狼魂", de: "INT • Schamane" },
-      name: { en: "Far Seer", zh: "先知", de: "Scharfseher" },
+      attr: { en: "INT • Wolf-Rider Mystic", zh: "智力 • 风暴狼魂", de: "INT • Wolfs-Seher" },
+      name: { en: "Storm Oracle", zh: "雷狼祭司", de: "Sturm-Orakel" },
       skin: "#22c55e", hair: "#f8fafc", shirt: "#7c2d12", pants: "#1e293b", accent: "#38bdf8", style: "farseer",
       baseHp: 84, baseMp: 90, passive: null,
       skills: [
@@ -855,8 +855,8 @@
     {
       id: "tauren_chieftain",
       race: "orc",
-      attr: { en: "STR • Earth Titan", zh: "力量 • 撼地牛头", de: "STR • Tauren-Titan" },
-      name: { en: "Tauren Chieftain", zh: "牛头人酋长", de: "Tauren-Häuptling" },
+      attr: { en: "STR • Earthshaker Titan", zh: "力量 • 巨斧图腾", de: "STR • Erdbeben-Titan" },
+      name: { en: "Earth Titan", zh: "撼地蛮尊", de: "Erd-Titan" },
       skin: "#78350f", hair: "#451a03", shirt: "#b91c1c", pants: "#292524", accent: "#facc15", style: "tauren",
       baseHp: 112, baseMp: 60, passive: "endurance",
       skills: [
@@ -877,8 +877,8 @@
     {
       id: "shadow_hunter",
       race: "orc",
-      attr: { en: "AGI • Voodoo Hexer", zh: "敏捷 • 妖术巫医", de: "AGI • Voodoo-Jäger" },
-      name: { en: "Shadow Hunter", zh: "暗影猎手", de: "Schattenjäger" },
+      attr: { en: "AGI • Spirit Witchdoctor", zh: "敏捷 • 灵蛇秘术", de: "AGI • Geister-Schamane" },
+      name: { en: "Hex Stalker", zh: "咒灵萨满", de: "Fluch-Pirscher" },
       skin: "#0d9488", hair: "#ef4444", shirt: "#7e22ce", pants: "#1e1b4b", accent: "#4ade80", style: "shadowhunter",
       baseHp: 86, baseMp: 85, passive: null,
       skills: [
@@ -892,8 +892,8 @@
           name: { en: "Serpent Ward", zh: "毒蛇守卫(蛇棒)", de: "Schlangenzauber" },
           desc: { en: "Summons 2 Cobra Totem Wards spitting venom firebolts!", zh: "在地面插下2根眼镜蛇图腾守卫，自动喷射毒火攻击！", de: "Platziert 2 feuerspeiende Kobra-Totems!" } },
         { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 10800, color: "#facc15", kind: "ult_voodoo",
-          name: { en: "Big Bad Voodoo", zh: "大巫毒术", de: "Großer Böser Voodoo" },
-          desc: { en: "Invulnerable Voodoo barrier pulsing spirit bolts (9s)!", zh: "开启无敌巫毒屏障并持续发射暗影灵弹（9秒）！", de: "Unverwundbarer Voodoo-Schild mit Schattenblitzen!" } }
+          name: { en: "Spirit Totem Barrier", zh: "灵界巫盾", de: "Geister-Barriere" },
+          desc: { en: "Invulnerable spirit barrier pulsing hex bolts (9s)!", zh: "开启无敌灵界屏障并持续发射暗影灵弹（9秒）！", de: "Unverwundbare Geister-Barriere mit Schattenblitzen!" } }
       ]
     },
 
@@ -901,8 +901,8 @@
     {
       id: "death_knight",
       race: "undead",
-      attr: { en: "STR • Unholy Rider", zh: "力量 • 邪恶死骑", de: "STR • Todesritter" },
-      name: { en: "Death Knight", zh: "死亡骑士", de: "Todesritter" },
+      attr: { en: "STR • Dread Rider", zh: "力量 • 暗影铁骑", de: "STR • Schattenreiter" },
+      name: { en: "Runic Knight", zh: "符文黑骑", de: "Runenritter" },
       skin: "#cbd5e1", hair: "#f8fafc", shirt: "#1e1b4b", pants: "#090d16", accent: "#4ade80", style: "dk",
       baseHp: 98, baseMp: 72, passive: "unholy",
       skills: [
@@ -923,8 +923,8 @@
     {
       id: "lich",
       race: "undead",
-      attr: { en: "INT • Frost Scourge", zh: "智力 • 冰霜巫妖", de: "INT • Frost-Lich" },
-      name: { en: "Lich", zh: "巫妖", de: "Lich" },
+      attr: { en: "INT • Cryo Necromancer", zh: "智力 • 永冻冥法", de: "INT • Eis-Phantom" },
+      name: { en: "Glacier Wraith", zh: "霜骨冰灵", de: "Frostphantom" },
       skin: "#bae6fd", hair: "#38bdf8", shirt: "#3b0764", pants: "#0f172a", accent: "#38bdf8", style: "lich",
       baseHp: 80, baseMp: 98, passive: null,
       skills: [
@@ -933,25 +933,25 @@
           desc: { en: "Detonates a freezing ice ring damaging & chilling nearby foes!", zh: "引爆刺骨冰霜新星，重创并冰缓范围内所有敌人！", de: "Eisexplosion schadet & unterkühlt alle Gegner!" } },
         { slot: 2, unlockLv: 2, mpCost: 16, cdTicks: 210, color: "#7dd3fc", kind: "frost_armor",
           name: { en: "Frost Armor", zh: "霜甲术", de: "Frostrüstung" },
-          desc: { en: "Encases Lich in icy crystal plates reducing dmg & freezing attackers!", zh: "凝聚寒冰护甲大幅减伤并冻结近身攻击者！", de: "Eisrüstung senkt Schaden & friert Angreifer ein!" } },
+          desc: { en: "Encases hero in icy crystal plates reducing dmg & freezing attackers!", zh: "凝聚寒冰护甲大幅减伤并冻结近身攻击者！", de: "Eisrüstung senkt Schaden & friert Angreifer ein!" } },
         { slot: 3, unlockLv: 4, mpCost: 0, cdTicks: 220, color: "#a855f7", kind: "dark_ritual",
           name: { en: "Dark Ritual", zh: "黑暗仪式", de: "Dunkles Ritual" },
           desc: { en: "Sacrifices 14 HP to instantly restore +65 MP & blast nearby foes!", zh: "献祭14点生命，瞬间恢复65点魔法并震退周围敌人！", de: "Opfert 14 LP für sofortige +65 MP!" } },
         { slot: 4, unlockLv: 6, mpCost: 65, cdTicks: 10800, color: "#dc2626", kind: "ult_death_decay",
-          name: { en: "Death and Decay", zh: "死亡凋零", de: "Tod und Verfall" },
-          desc: { en: "Crimson vortex drains % Max HP from ALL enemies on screen!", zh: "召唤死亡凋零漩涡，按百分比抽干全屏敌人生命！", de: "Todeswirbel entzieht allen Gegnern % Max-LP!" } }
+          name: { en: "Abyssal Decay", zh: "深渊凋零", de: "Abgrund-Verfall" },
+          desc: { en: "Crimson vortex drains % Max HP from ALL enemies on screen!", zh: "召唤深渊凋零漩涡，按百分比抽干全屏敌人生命！", de: "Todeswirbel entzieht allen Gegnern % Max-LP!" } }
       ]
     },
     {
       id: "dreadlord",
       race: "undead",
-      attr: { en: "STR • Vampire Lord", zh: "力量 • 吸血魔王", de: "STR • Vampirfürst" },
-      name: { en: "Dreadlord", zh: "恐惧魔王", de: "Schreckenslord" },
+      attr: { en: "STR • Vampire Sovereign", zh: "力量 • 暗夜蝠王", de: "STR • Nacht-Souverän" },
+      name: { en: "Blood Baron", zh: "猩红血爵", de: "Blutbaron" },
       skin: "#94a3b8", hair: "#090d16", shirt: "#4c1d95", pants: "#111827", accent: "#ef4444", style: "dreadlord",
       baseHp: 96, baseMp: 74, passive: "vampiric",
       skills: [
         { slot: 1, unlockLv: 1, mpCost: 18, cdTicks: 155, color: "#a855f7", kind: "carrion_swarm",
-          name: { en: "Carrion Swarm", zh: "腐臭蜂群", de: "Aasschwarm" },
+          name: { en: "Crimson Bats", zh: "血蝠狂潮", de: "Blutfledermäuse" },
           desc: { en: "Launches a flying swarm of vampire bats tearing through foes!", zh: "释放成群振翅吸血蝙蝠穿透前方所有敌人！", de: "Fliegender Fledermausschwarm durchdringt Gegner!" } },
         { slot: 2, unlockLv: 2, mpCost: 16, cdTicks: 205, color: "#818cf8", kind: "sleep",
           name: { en: "Sleep", zh: "催眠术", de: "Schlaf" },
@@ -967,8 +967,8 @@
     {
       id: "crypt_lord",
       race: "undead",
-      attr: { en: "STR • Scarab Tank", zh: "力量 • 甲虫领主", de: "STR • Gruftpanzer" },
-      name: { en: "Crypt Lord", zh: "地穴领主", de: "Gruftlord" },
+      attr: { en: "STR • Chitin Colossus", zh: "力量 • 铁壳战虫", de: "STR • Panzer-Titan" },
+      name: { en: "Scarab Titan", zh: "圣甲巨擘", de: "Skarabäus-Lord" },
       skin: "#4338ca", hair: "#1e1b4b", shirt: "#312e81", pants: "#090d16", accent: "#fbbf24", style: "cryptlord",
       baseHp: 114, baseMp: 64, passive: "thorns",
       skills: [
@@ -991,8 +991,8 @@
     {
       id: "demon_hunter",
       race: "nightelf",
-      attr: { en: "AGI • Fel Slayer", zh: "敏捷 • 恶魔猎手", de: "AGI • Dämonenjäger" },
-      name: { en: "Demon Hunter", zh: "恶魔猎手", de: "Dämonenjäger" },
+      attr: { en: "AGI • Emerald Duelist", zh: "敏捷 • 幽焰游侠", de: "AGI • Smaragd-Duellant" },
+      name: { en: "Veiled Glaive", zh: "盲眼双刃", de: "Schleier-Klinge" },
       skin: "#c4b5fd", hair: "#090d16", shirt: "#3b0764", pants: "#1e1b4b", accent: "#4ade80", style: "demonhunter",
       baseHp: 90, baseMp: 70, passive: "evasion",
       skills: [
@@ -1013,8 +1013,8 @@
     {
       id: "keeper",
       race: "nightelf",
-      attr: { en: "INT • Nature Druid", zh: "智力 • 丛林缠绕", de: "INT • Naturdruide" },
-      name: { en: "Keeper of the Grove", zh: "丛林守护者", de: "Hüter des Hains" },
+      attr: { en: "INT • Ancient Forest Druid", zh: "智力 • 古林德鲁伊", de: "INT • Urwald-Hüter" },
+      name: { en: "Stag Druid", zh: "森冠鹿灵", de: "Hirschdruide" },
       skin: "#a78bfa", hair: "#15803d", shirt: "#166534", pants: "#78350f", accent: "#4ade80", style: "keeper",
       baseHp: 86, baseMp: 92, passive: "thorns",
       skills: [
@@ -1022,7 +1022,7 @@
           name: { en: "Entangling Roots", zh: "纠缠根须(缠绕)", de: "Wucherwurzeln" },
           desc: { en: "Roots nearby enemies in place for 3.8s + Nature DoT!", zh: "召唤荆棘根须将敌人死死缠绕定身3.8秒并持续扣血！", de: "Wurzelt Feinde für 3,8s fest + Naturschaden!" } },
         { slot: 2, unlockLv: 2, mpCost: 24, cdTicks: 270, color: "#16a34a", kind: "force_nature",
-          name: { en: "Force of Nature", zh: "自然之力(树人)", de: "Naturgewalt" },
+          name: { en: "Awaken Treants", zh: "古树唤醒", de: "Baumwächter" },
           desc: { en: "Summons 2 walking Forest Treants with bark fists to pummel foes!", zh: "召唤2棵真实的森林树人守卫迈步挥拳痛击敌人！", de: "Beschwört 2 echte Baumriesen-Treants zum Kampf!" } },
         { slot: 3, unlockLv: 4, mpCost: 0, cdTicks: 0, isPassive: true, passiveKind: "thorns", color: "#84cc16", kind: "passive_thorns",
           name: { en: "Thorns Aura", zh: "荆棘光环(被动)", de: "Dornen-Aura" },
@@ -1035,8 +1035,8 @@
     {
       id: "priestess",
       race: "nightelf",
-      attr: { en: "AGI • Lunar Archer", zh: "敏捷 • 月神射手", de: "AGI • Mondschützin" },
-      name: { en: "Priestess of the Moon", zh: "月之女祭司", de: "Mondpriesterin" },
+      attr: { en: "AGI • Starlight Archer", zh: "敏捷 • 星辉射手", de: "AGI • Sternenschützin" },
+      name: { en: "Lunar Huntress", zh: "银月游弓", de: "Mond-Jägerin" },
       skin: "#e9d5ff", hair: "#38bdf8", shirt: "#1e3a8a", pants: "#312e81", accent: "#e0f2fe", style: "potm",
       baseHp: 84, baseMp: 86, passive: "trueshot",
       skills: [
@@ -1057,8 +1057,8 @@
     {
       id: "warden",
       race: "nightelf",
-      attr: { en: "AGI • Shadow Blade", zh: "敏捷 • 暗影守望", de: "AGI • Schattenklinge" },
-      name: { en: "Warden", zh: "守望者", de: "Wächterin" },
+      attr: { en: "AGI • Dusk Assassin", zh: "敏捷 • 影刃刺客", de: "AGI • Nacht-Assassine" },
+      name: { en: "Umbra Sentinel", zh: "暮影哨卫", de: "Schatten-Wache" },
       skin: "#d8b4fe", hair: "#1e1b4b", shirt: "#14532d", pants: "#090d16", accent: "#a855f7", style: "warden",
       baseHp: 88, baseMp: 80, passive: null,
       skills: [
@@ -1072,8 +1072,8 @@
           name: { en: "Shadow Strike", zh: "暗影突袭(毒镖)", de: "Schattenschlag" },
           desc: { en: "Hurls a poisoned crescent glaive dealing burst + venom slow!", zh: "投掷剧毒新月飞镖，造成高额爆发与持续毒伤减速！", de: "Giftgleve verursacht hohen Sofort- & Giftschaden!" } },
         { slot: 4, unlockLv: 6, mpCost: 60, cdTicks: 10800, color: "#9333ea", kind: "ult_vengeance",
-          name: { en: "Avatar of Vengeance", zh: "复仇天神", de: "Rachegeist" },
-          desc: { en: "Transforms into Obsidian Vengeance Avatar + Shadow Clone!", zh: "化身黑曜复仇天神并召唤复仇之魂协同作战！", de: "Wird zum Obsidian-Rachegeist samt Schattenklon!" } }
+          name: { en: "Dusk Revenant", zh: "暮影化身", de: "Nacht-Avatar" },
+          desc: { en: "Transforms into Obsidian Dusk Revenant + Shadow Clone!", zh: "化身黑曜暮影神灵并召唤暗影分身协同作战！", de: "Wird zum Obsidian-Nachtavatar samt Schattenklon!" } }
       ]
     }
   ];
@@ -1274,8 +1274,9 @@
         );
         ctx.restore();
 
-        drawCrispText(ctx, locText(hero.name), cx + 76, hy + 34, {
-          size: 15.5,
+        const heroCardName = locText(hero.name);
+        drawCrispText(ctx, heroCardName, cx + 76, hy + 34, {
+          size: heroCardName.length >= 14 ? 13.5 : 15,
           color: selected ? "#fde047" : "#f8fafc",
           outline: null
         });

@@ -679,7 +679,7 @@
   function createPlayer(heroId = "paladin") {
     const p = {
       isPlayer: true,
-      name: "Paladin",
+      name: "Dawn Knight",
       heroId,
       heroStyle: "paladin",
       level: 1,

@@ -5,6 +5,16 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.2.1] — Unified Armored Swordsman Redesign (`Crimson Ronin` / `绯刃剑豪`) & Original 16-Hero Roster Renaming
+
+### Changed
+- **Unified Swordsman Visual Redesign (`Crimson Ronin` / `绯刃剑豪`)**:
+  - Rebuilt the swordsman sprite in `drawMythicHeroBody` to match the exact heroic armored format, proportions, bold `#090d16` outlines, and card framing of all other heroes: crimson-and-gold flowing cape, visibly animated slate-steel greaves with gold knee-guards, V-taper lamellar cuirass with gold-trimmed surcoat, matched crimson-and-gold layered shoulder pauldrons, sculpted visage with swept dark hair & crimson-gold headband, and an armored gauntlet wielding a silver-steel curved katana (with matching Mirror Image clones).
+- **100% Original Copyright-Safe 16-Hero Roster (`EN` / `中文` / `Deutsch`)**:
+  - Renamed all 16 playable heroes across all three languages (`Dawn Knight / 黎明圣卫`, `Frost Magus / 冰霜大贤`, `Alpine Thane / 雷锤岩王`, `Solar Mage / 烈阳炎尊`, `Crimson Ronin / 绯刃剑豪`, `Storm Oracle / 雷狼祭司`, `Earth Titan / 撼地蛮尊`, `Hex Stalker / 咒灵萨满`, `Runic Knight / 符文黑骑`, `Glacier Wraith / 霜骨冰灵`, `Blood Baron / 猩红血爵`, `Scarab Titan / 圣甲巨擘`, `Veiled Glaive / 盲眼双刃`, `Stag Druid / 森冠鹿灵`, `Lunar Huntress / 银月游弓`, and `Umbra Sentinel / 暮影哨卫`), updated the Undying Legion Chinese faction title (`永夜军团`), freshened 5 ability titles/descriptions, and added automatic Hero Select card font-fitting for crisp layout.
+
+---
+
 ## [1.2.0] — Swiss Special Operations Missions, Nuclear Plant Tank Warfare, Gotthard Alpine Bunker Siege & Interactive Mission Guide
 
 ### Added

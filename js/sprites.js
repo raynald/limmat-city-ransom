@@ -1737,236 +1737,112 @@
     }
 
     // =========================================================================
-    // 10. BLADEMASTER — 剑神西门吹雪 (Snow-Robed Young Wuxia Sword-God!)
-    //     Spotless Snow-White Flowing Robes, Raven-Black Flowing Hair + Silver-Jade
-    //     Hair Crown, Chiseled Handsome Jade Visage (剑眉星目), Crimson Silk Sash,
-    //     Snow-Forged Straight Jian (吹雪神剑) & Drifting Snow / Plum Blossoms!
+    // 10. CRIMSON RONIN — Sleek Armored Red-and-Gold Heroic Swordmaster!
+    //     Matches the exact heroic proportions, bold outlines, flowing cape,
+    //     armored pauldrons, animated greaves & sculpted visage of all heroes!
     // =========================================================================
     if (hs === "blademaster") {
-      // 1. Tall Agile Stride + Sleek Obsidian-and-Silver Cloud-Stitched Wuxia Boots (云履长靴)
-      for (const [lx, ph] of [[-5.6, -legA * 0.72], [1.2, legA * 0.72]]) {
-        drawRoundedBox(ctx, lx, -13.5, 4.6, 11, 1.6, "#e2e8f0", "#475569", 0.75); // Flowing white robe trousers
-        drawRoundedBox(ctx, lx - 0.3, -6.5, 5.2, 6.5, 1.4, "#0f172a", "#090d16", 0.85); // Tall dark wuxia boot
-        drawRect(ctx, lx + 0.3, -5.8, 4, 1.2, "#cbd5e1"); // Silver cloud boot trim
+      // 1. Flowing Crimson & Burnished-Gold Heroic Cape (Same format as Dawn Knight!)
+      drawFlowingCape(-4.5, -28 - bob, 16, 22, "#991b1b", "#facc15", "#dc2626");
+
+      // 2. Tall Animated Steel-Slate Greaves with Gold Knee-Guards (Clean visible stride!)
+      for (const [lx, ph] of [[-6.4, -legA * 0.65], [1.2, legA * 0.65]]) {
+        const ox = lx + ph * 0.42;
+        drawRoundedBox(ctx, ox, -13.5, 5.5, 11.8, 1.6, "#334155", "#090d16", 0.95);
+        drawRect(ctx, ox + 0.5, -9.5, 4.5, 2.0, "#facc15");
+        drawRoundedBox(ctx, ox - 0.2, -2.8, 6.1, 2.8, 1, "#1e293b", "#090d16", 0.85);
       }
 
-      const by = -28.5 - bob;
-      // 2. Billowing Snow-White Outer Wuxia Coat / Flowing Split Robe Tails (白衣胜雪!)
-      ctx.fillStyle = "#f8fafc";
-      ctx.strokeStyle = "#64748b";
-      ctx.lineWidth = 0.95;
+      const by = -28 - bob;
+      // 3. Sculpted V-Taper Steel-and-Crimson Lamellar Cuirass + Gold-Trimmed Center Tabard!
+      ctx.fillStyle = "#334155";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 1.05;
       ctx.beginPath();
-      ctx.moveTo(-5.2, by + 1);
-      ctx.quadraticCurveTo(-15.5, by + 11 + capeWave, -18.5, by + 26.5);
-      ctx.quadraticCurveTo(-11, by + 27.5 - capeWave * 0.4, -3.5, by + 23.5);
-      ctx.lineTo(-2, by + 12);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      // Ice-Silver Inner Silk Shadow Fold on Back Robe
-      ctx.fillStyle = "#e0f2fe";
-      ctx.beginPath();
-      ctx.moveTo(-5.5, by + 6);
-      ctx.quadraticCurveTo(-12.5, by + 15 + capeWave * 0.7, -14, by + 24.5);
-      ctx.lineTo(-6.5, by + 22);
-      ctx.closePath();
-      ctx.fill();
-
-      // Long Flowing White Silk Ribbons Fluttering from Hair Crown Behind!
-      ctx.strokeStyle = "#e0f2fe";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(-3.5, by - 14.5);
-      ctx.quadraticCurveTo(-14, by - 12 + capeWave * 1.1, -21, by - 4 + capeWave * 1.3);
-      ctx.moveTo(-3.5, by - 13.5);
-      ctx.quadraticCurveTo(-12, by - 8 + capeWave * 0.8, -18, by + 2 + capeWave);
-      ctx.stroke();
-
-      // 3. Slender Poised Wuxia Cross-Collar White Martial Tunic (交领雪衣) + Wide Flowing Sleeves!
-      ctx.fillStyle = "#ffffff";
-      ctx.strokeStyle = "#334155";
-      ctx.lineWidth = 0.95;
-      ctx.beginPath();
-      ctx.moveTo(-7.2, by);
-      ctx.lineTo(7.4, by);
-      ctx.lineTo(5.6, by + 14.5);
-      ctx.lineTo(-5.6, by + 14.5);
+      ctx.moveTo(-8.4, by);
+      ctx.lineTo(8.4, by);
+      ctx.lineTo(6.3, by + 15);
+      ctx.lineTo(-6.3, by + 15);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Elegant Traditional Crossed Y-Collar Lapel with Silver-Slate Piping & Ice-Blue Inner Robe!
-      ctx.fillStyle = "#e0f2fe";
+      // Crimson Martial Surcoat, Diagonal Gold Chest Trim & Belt Clasp
+      drawRoundedBox(ctx, -4.4, by + 1, 8.8, 17.5, 1.5, "#b91c1c", "#facc15", 0.95);
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
-      ctx.moveTo(-2.2, by);
-      ctx.lineTo(2.8, by);
-      ctx.lineTo(0.8, by + 5.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "#334155";
-      ctx.lineWidth = 1.35;
-      ctx.beginPath();
-      ctx.moveTo(-3.2, by + 0.3);
-      ctx.lineTo(3.2, by + 10.8);
-      ctx.moveTo(3.6, by + 0.3);
-      ctx.lineTo(-0.5, by + 6.2);
+      ctx.moveTo(-3.4, by + 2.5);
+      ctx.lineTo(3.4, by + 9.5);
+      ctx.moveTo(3.4, by + 2.5);
+      ctx.lineTo(-3.4, by + 9.5);
       ctx.stroke();
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 0.7;
-      ctx.beginPath();
-      ctx.moveTo(-2.5, by + 0.5);
-      ctx.lineTo(3.5, by + 10.2);
-      ctx.stroke();
+      drawRoundedBox(ctx, -7.2, by + 11.4, 14.4, 3.2, 1.1, "#1e293b", "#facc15", 0.9);
+      drawRoundedBox(ctx, -2.0, by + 11.0, 4.0, 4.0, 1.2, "#facc15", "#090d16", 0.8);
 
-      // Flowing Snow-White Front Robe Skirt Panels (Split for Martial Arts Mobility!)
-      ctx.fillStyle = "#ffffff";
-      ctx.strokeStyle = "#64748b";
-      ctx.lineWidth = 0.85;
-      ctx.beginPath();
-      ctx.moveTo(-5.6, by + 13.5);
-      ctx.lineTo(-7.6, by + 24.5);
-      ctx.lineTo(-1.2, by + 23);
-      ctx.lineTo(-0.4, by + 13.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(0.8, by + 13.5);
-      ctx.lineTo(1.8, by + 23.2);
-      ctx.lineTo(7.6, by + 24.5);
-      ctx.lineTo(5.6, by + 13.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      // 4. Matched Sculpted Crimson-and-Gold Layered Samurai Shoulder Pauldrons!
+      drawRoundedBox(ctx, -11.8, by - 2.4, 6.8, 7.2, 2.6, "#b91c1c", "#090d16", 1);
+      drawRoundedBox(ctx, -10.5, by - 1.0, 4.4, 4.4, 1.4, "#475569", "#facc15", 0.75);
+      drawRoundedBox(ctx, 5.0, by - 2.4, 6.8, 7.2, 2.6, "#b91c1c", "#090d16", 1);
+      drawRoundedBox(ctx, 6.1, by - 1.0, 4.4, 4.4, 1.4, "#475569", "#facc15", 0.75);
 
-      // 4. Crimson-Scarlet Silk Waist Sash (红绸束腰), Silver Clasp & White-Jade Pendant (白玉佩)!
-      drawRoundedBox(ctx, -6.2, by + 11.2, 12.6, 3.3, 1.1, "#b91c1c", "#7f1d1d", 0.8);
-      drawRoundedBox(ctx, -1.6, by + 11.1, 3.6, 3.4, 1, "#f1f5f9", "#475569", 0.75); // Silver jade belt clasp
-      // Fluttering Crimson Sash Ribbon & White-Jade Waist Pendant
-      ctx.strokeStyle = "#dc2626";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(-2.5, by + 14.5);
-      ctx.quadraticCurveTo(-4.8, by + 19 + capeWave * 0.5, -6.5, by + 23.5 + capeWave * 0.4);
-      ctx.stroke();
-      drawRoundedBox(ctx, 2.2, by + 14.8, 2.8, 3.4, 1.2, "#e0f2fe", "#38bdf8", 0.75); // Glowing white jade pendant!
-
-      // 5. Sleek Sculpted Snow-White Shoulder Mantle & Back Wide Sleeve
-      drawRoundedBox(ctx, -8.5, by - 0.5, 5.2, 4.8, 2, "#f8fafc", "#94a3b8", 0.8);
-
-      // 6. BREATHTAKINGLY HANDSOME YOUNG SWORD-GOD HEAD (剑眉星目 + 墨发长飘 + 白玉银冠!)
-      const hy = by - 12.4;
-      // Long Silky Raven-Black High Ponytail Streaming Dramatically Behind!
-      drawFlowingHairTail(-3.6, hy - 1.5, 16.5, 16.5, "#090d16", "#334155");
-
-      // Fair Porcelain-Jade Chiseled Visage with Sharp Sword-Brows & Piercing Silver-Ice Starlight Eyes!
-      drawSculptedFace(0.8, hy, "#fde8d7", "#f5cbb0", "#38bdf8", {
-        browCol: "#090d16",
-        lipCol: "#d98a7c",
-        glowEyes: false,
-        smirk: false
+      // 5. Handsome Sculpted Swordsman Visage + Windswept Raven Hair + Crimson-Gold Headband!
+      const hy = by - 12.2;
+      drawFlowingHairTail(-3.2, hy, 12.5, 12.5, "#0f172a", "#475569");
+      drawSculptedFace(0.8, hy, "#fce0c8", "#e8b896", "#38bdf8", {
+        browCol: "#0f172a",
+        lipCol: "#d4967d",
+        smirk: true
       });
-
-      // Silky Raven-Black Hair Framing Forehead + Long Graceful Side-Locks Framing Cheekbones!
-      ctx.fillStyle = "#090d16";
-      ctx.strokeStyle = "#1e293b";
-      ctx.lineWidth = 0.7;
+      // Sleek Swept Dark Hair (Exact same height envelope as Dawn Knight — zero portrait clipping!)
+      ctx.fillStyle = "#0f172a";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 0.75;
       ctx.beginPath();
-      ctx.moveTo(-5.6, hy + 3.2);
-      ctx.quadraticCurveTo(-5.2, hy - 3.6, 1.0, hy - 3.6);
-      ctx.quadraticCurveTo(6.8, hy - 3.0, 6.8, hy + 2.5);
-      ctx.lineTo(4.8, hy + 1.0);
-      ctx.lineTo(2.4, hy + 3.2);
-      ctx.lineTo(0.2, hy + 1.4);
-      ctx.lineTo(-2.4, hy + 4.4);
-      ctx.lineTo(-4.8, hy + 10.5); // Long graceful front side-lock!
-      ctx.lineTo(-6.2, hy + 7.5);
+      ctx.moveTo(-5.4, hy + 3.2);
+      ctx.quadraticCurveTo(-5.0, hy - 3.8, 1.2, hy - 3.6);
+      ctx.quadraticCurveTo(7.2, hy - 3.0, 7.2, hy + 2.4);
+      ctx.lineTo(4.8, hy + 1.2);
+      ctx.lineTo(2.0, hy + 3.4);
+      ctx.lineTo(-1.0, hy + 1.5);
+      ctx.lineTo(-4.4, hy + 7.5);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // Subtle Silky Hair Specular Gloss
-      ctx.strokeStyle = "#475569";
-      ctx.lineWidth = 0.8;
-      ctx.beginPath();
-      ctx.moveTo(-3.2, hy - 1.8);
-      ctx.quadraticCurveTo(0.5, hy - 2.6, 4.2, hy - 1.4);
-      ctx.stroke();
+      // Crisp Crimson-and-Gold Ronin Headband & Center Gem
+      drawRect(ctx, -4.6, hy - 0.3, 11.0, 1.8, "#dc2626");
+      drawRoundedBox(ctx, 1.0, hy - 1.2, 2.8, 2.8, 1.2, "#facc15", "#090d16", 0.65);
 
-      // Exquisite High Raven Hair-Bun Held by Gleaming Silver & White-Jade Hair Crown (白玉银冠)!
-      drawRoundedBox(ctx, -3.5, hy - 7.8, 6.2, 5.2, 2.2, "#090d16", "#1e293b", 0.75);
-      drawRoundedBox(ctx, -3.2, hy - 6.6, 5.8, 3.2, 1.1, "#e2e8f0", "#475569", 0.8); // Silver hair crown
-      drawRoundedBox(ctx, -1.2, hy - 6.2, 2.2, 2.4, 1, "#38bdf8", "#ffffff", 0.6); // Ice-jade jewel
-      ctx.strokeStyle = "#f8fafc";
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(-5.5, hy - 5.2);
-      ctx.lineTo(4.2, hy - 5.2); // Silver hairpin (银簪)!
-      ctx.stroke();
-
-      // 7. Wide Flowing White Martial Sleeve + SNOW-FORGED STRAIGHT JIAN (吹雪神剑 + 红剑穗)!
-      ctx.fillStyle = "#ffffff";
-      ctx.strokeStyle = "#475569";
-      ctx.lineWidth = 0.85;
-      ctx.beginPath();
-      ctx.moveTo(3.2, by + 2.2);
-      ctx.lineTo(11.5 + swing * 0.72, by + 2.2);
-      ctx.lineTo(10.5 + swing * 0.72, by + 7.8);
-      ctx.lineTo(4.2, by + 6.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      drawRoundedBox(ctx, 10 + swing * 0.72, by + 2.8, 3.2, 3.2, 1.3, "#fde8d7", "#090d16", 0.7); // Fair sword hand
-
+      // 6. Armored Gauntlet + Gleaming Heroic Curved Katana / Odachi Greatblade!
+      drawRoundedBox(ctx, 4 + swing * 0.7, by + 3, 8.8, 4.5, 1.8, "#334155", "#facc15", 0.95);
       if (!drawHeldItemIfAny(16 + swing, by + 2)) {
         ctx.save();
-        ctx.translate(12.2 + swing * 0.85, by + 4.2);
-        ctx.rotate(atk ? 0.28 : -0.52);
-        // Dark-Silver Wrapped Jian Hilt + Fluttering Crimson Silk Sword-Tassel (红剑穗)!
-        drawRect(ctx, -5.2, -1.1, 6.2, 2.2, "#1e293b");
-        drawRoundedBox(ctx, -6.2, -1.6, 2.0, 3.2, 1, "#e2e8f0", "#334155", 0.65);
-        ctx.strokeStyle = "#dc2626";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(-5.8, 0);
-        ctx.quadraticCurveTo(-9.5, 3 + capeWave * 0.4, -12, 6.5 + capeWave * 0.5);
-        ctx.stroke();
-        // Ornate Silver Cloud-Scroll Crossguard (云纹剑格)
+        ctx.translate(11.6 + swing * 0.8, by + 3.6);
+        ctx.rotate(atk ? 0.32 : -0.44);
+        // Crimson-Wrapped Hilt & Golden Pommel + Tsuba Guard
+        drawRoundedBox(ctx, -6.5, -1.6, 7.5, 3.2, 1, "#7f1d1d", "#090d16", 0.8);
+        drawRoundedBox(ctx, -7.5, -2.0, 2.4, 4.0, 1, "#facc15", "#090d16", 0.75);
+        drawRoundedBox(ctx, 0.2, -5.2, 3.4, 10.4, 1.3, "#facc15", "#090d16", 0.9);
+        // Broad Gleaming Curved Silver-Steel Katana Blade (Bold dark outline + icy edge sheen!)
         ctx.fillStyle = "#e2e8f0";
         ctx.strokeStyle = "#090d16";
-        ctx.lineWidth = 0.8;
+        ctx.lineWidth = 1.05;
         ctx.beginPath();
-        ctx.moveTo(0.5, -4.4);
-        ctx.lineTo(3.2, -2.2);
-        ctx.lineTo(3.2, 2.2);
-        ctx.lineTo(0.5, 4.4);
-        ctx.lineTo(-0.4, 2.0);
-        ctx.lineTo(-0.4, -2.0);
+        ctx.moveTo(3.4, -2.4);
+        ctx.quadraticCurveTo(14.5, -3.2, 23.5, -1.4);
+        ctx.lineTo(27.2, 0.4);
+        ctx.quadraticCurveTo(15.5, 1.6, 3.4, 2.2);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-        // Gleaming Long Slender Straight Wuxia Sword Blade (吹雪长剑 + 寒光剑气!)
-        ctx.fillStyle = "#f8fafc";
-        ctx.strokeStyle = "#0284c7";
-        ctx.lineWidth = 0.9;
+        // Crisp Bright Edge Highlight & Subtle Crimson/Sky Combat Glow
+        ctx.strokeStyle = atk ? "#fde047" : "#ffffff";
+        ctx.lineWidth = 1.1;
         ctx.beginPath();
-        ctx.moveTo(3.0, -1.55);
-        ctx.lineTo(24.5, -1.15);
-        ctx.lineTo(28.5, 0);
-        ctx.lineTo(24.5, 1.15);
-        ctx.lineTo(3.0, 1.55);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(4.4, -1.6);
+        ctx.quadraticCurveTo(14.5, -2.3, 24.8, -0.4);
         ctx.stroke();
-        drawRect(ctx, 4.2, -0.45, 19.5, 0.9, "#bae6fd"); // Luminous icy sword-qi fuller
         ctx.restore();
-      }
-
-      // 8. Poetic Drifting Snowflakes & Crimson Plum-Blossom Petals (雪落红梅!)
-      for (let sp = 0; sp < 3; sp++) {
-        const ang = time * 0.005 + sp * 2.1;
-        const px = Math.cos(ang) * 14;
-        const py = by + 4 + Math.sin(ang * 1.3) * 12;
-        drawRoundedBox(ctx, px - 1.1, py - 1.1, 2.2, 2.2, 1.1, sp === 1 ? "#fb7185" : "#ffffff");
       }
       return;
     }
@@ -7818,11 +7694,11 @@
           stateTimer: sm.atkAnim || 0,
           attackMaxTimer: 15,
           comboStep: (sm.id % 3) + 1,
-          shirt: sm.kind === "vengeance_clone" ? "#1e1b4b" : p.shirt || "#f8fafc",
-          pants: p.pants || "#e2e8f0",
-          skin: sm.kind === "vengeance_clone" ? "#a855f7" : p.skin || "#fde8d7",
-          hair: p.hair || "#090d16",
-          accent: sm.kind === "vengeance_clone" ? "#c084fc" : "#38bdf8",
+          shirt: sm.kind === "vengeance_clone" ? "#1e1b4b" : p.shirt || "#b91c1c",
+          pants: p.pants || "#1e293b",
+          skin: sm.kind === "vengeance_clone" ? "#a855f7" : p.skin || "#fce0c8",
+          hair: p.hair || "#0f172a",
+          accent: sm.kind === "vengeance_clone" ? "#c084fc" : "#facc15",
           scale: 0.96
         },
         camX,
