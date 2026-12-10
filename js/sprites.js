@@ -4125,6 +4125,51 @@
         });
       }
 
+      // 🎅 FESTIVE CHRISTMAS SANTA HAT ON HEROES (When Holiday Theme is ON!)
+      const holHatOn =
+        f.isPlayer &&
+        !f.isIllusion &&
+        !f._inDoorwayThreshold &&
+        !isDemon &&
+        !isAvatar &&
+        !isVengeance &&
+        f.state !== "down" &&
+        f.state !== "ko" &&
+        window.ZCR &&
+        window.ZCR.isHolidayMode &&
+        window.ZCR.isHolidayMode();
+      if (holHatOn) {
+        const isMountedHero = ["archmage", "farseer", "dk", "potm", "keeper"].includes(f.heroStyle);
+        const hatTopY = sy - (isMountedHero && !onBike && !onScooter ? 104 : f.heroStyle === "mk" ? 84 : 96) * (f.scale || 1);
+        const hatSway = Math.sin(time * 0.008 + (f.id || 0)) * 2.2;
+        ctx.save();
+        ctx.translate(sx, hatTopY);
+        ctx.scale((f.facing || 1) * (f.scale || 1), f.scale || 1);
+        // Crimson Tilted Santa Cap
+        ctx.fillStyle = "#dc2626";
+        ctx.strokeStyle = "#090d16";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-12, 2);
+        ctx.quadraticCurveTo(-2, -16, 13, -10 + hatSway * 0.4);
+        ctx.quadraticCurveTo(18, -5 + hatSway * 0.6, 17, 3 + hatSway);
+        ctx.lineTo(9, -3);
+        ctx.lineTo(12, 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Fluffy White Fur Brim & Swaying Pom-Pom!
+        drawRoundedBox(ctx, -13.5, 0, 27, 6.2, 3, "#ffffff", "#cbd5e1", 1.2);
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(17.5, 4 + hatSway, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
       if ((f.windWalkTimer || 0) > 0) {
         ctx.save();
         ctx.strokeStyle = "rgba(224, 242, 254, 0.75)";
@@ -6209,6 +6254,11 @@
         drawRect(ctx, dx + 34 - leafW, 392, 3, 14, "#facc15");
       }
 
+      // 🎄 Christmas Holly Wreath & Red Silk Bow Above Every Shop Doorway in Holiday Mode!
+      if (window.ZCR && window.ZCR.isHolidayMode && window.ZCR.isHolidayMode()) {
+        drawHolidayWreath(ctx, dx, 314, time);
+      }
+
       if (nearDoor && nearDoor.shopId === door.shopId && !portalAnim) {
         const floatY = Math.sin(time * 0.008) * 5;
         drawRoundedBox(ctx, dx - 116, 182 + floatY, 232, 38, 10, "#facc15", "#090d16", 3);
@@ -6680,13 +6730,17 @@
         ctx.arc(px, 322, 46, 0, Math.PI * 2);
         ctx.fill();
       } else if (prop.type === "pine") {
-        drawRect(ctx, px - 7, 415, 14, 58, "#451a03");
-        ctx.fillStyle = "#14532d";
-        ctx.beginPath();
-        ctx.moveTo(px - 44, 420);
-        ctx.lineTo(px, 305);
-        ctx.lineTo(px + 44, 420);
-        ctx.fill();
+        if (window.ZCR && window.ZCR.isHolidayMode && window.ZCR.isHolidayMode()) {
+          drawHolidayTree(ctx, px, 472, 1.0, time);
+        } else {
+          drawRect(ctx, px - 7, 415, 14, 58, "#451a03");
+          ctx.fillStyle = "#14532d";
+          ctx.beginPath();
+          ctx.moveTo(px - 44, 420);
+          ctx.lineTo(px, 305);
+          ctx.lineTo(px + 44, 420);
+          ctx.fill();
+        }
       } else if (prop.type === "palm") {
         drawRect(ctx, px - 6, 338, 12, 134, "#78350f");
         for (const ang of [-2.4, -1.8, -1.2, -0.6, 0]) {
@@ -6713,6 +6767,41 @@
         if (nearFountain && nearFountain.x === prop.x) {
           drawRoundedBox(ctx, px - 108, 314, 216, 34, 8, "#0f172a", "#7dd3fc", 2);
           drawCrispText(ctx, "[E] SIP WATER", px, 337, { size: 15, align: "center", color: "#7dd3fc", outline: null });
+        }
+      }
+    }
+
+    // 10. 🎄 SWISS CHRISTMAS & NEW YEAR FEATURED TREE (Zürich HB Swarovski Tree / Festive Plaza Trees!)
+    if (
+      window.ZCR &&
+      window.ZCR.isHolidayMode &&
+      window.ZCR.isHolidayMode() &&
+      !zone.isIndoorPool &&
+      !zone.isBunkerZone &&
+      !zone.isParaglideZone &&
+      zone.towerFloor !== 18
+    ) {
+      const hasPineProp = (zone.props || []).some((pr) => pr.type === "pine");
+      if (!hasPineProp) {
+        const treeSpots = zone.id === 0 ? [840] : [Math.round(zone.width * 0.47)];
+        const avoidXs = [
+          ...(zone.doors || []).map((d) => d.x),
+          ...(zone.transitStops || []).map((s) => s.x),
+          ...(zone.elevators || []).map((e) => e.x)
+        ];
+        for (const baseSpot of treeSpots) {
+          let chosenX = baseSpot;
+          for (const off of [0, 160, -160, 310, -310]) {
+            const cand = Math.max(200, Math.min(zone.width - 200, baseSpot + off));
+            if (avoidXs.every((ax) => Math.abs(cand - ax) >= 125)) {
+              chosenX = cand;
+              break;
+            }
+          }
+          const tsx = chosenX - camX;
+          if (tsx > -130 && tsx < W + 130) {
+            drawHolidayTree(ctx, tsx, 470, zone.id === 0 ? 1.24 : 1.05, time);
+          }
         }
       }
     }
@@ -7247,11 +7336,33 @@
     }
 
     // Glowing Serendipity Aura!
+    const isHolidayGift = Boolean(window.ZCR && window.ZCR.isHolidayMode && window.ZCR.isHolidayMode());
     const pulse = 0.26 + Math.abs(Math.sin(time * 0.008)) * 0.32;
-    ctx.fillStyle = `rgba(250, 204, 21, ${pulse})`;
+    ctx.fillStyle = isHolidayGift ? `rgba(239, 68, 68, ${pulse})` : `rgba(250, 204, 21, ${pulse})`;
     ctx.beginPath();
     ctx.arc(sx, sy - 19, 30, 0, Math.PI * 2);
     ctx.fill();
+
+    if (isHolidayGift) {
+      // 🎁 Festive Red-and-Gold Gift-Wrapped Christmas Present Mystery Box!
+      drawRoundedBox(ctx, sx - 21, sy - 40, 42, 40, 6, "#dc2626", "#090d16", 2.8);
+      drawRoundedBox(ctx, sx - 23, sy - 43, 46, 11, 4, "#ef4444", "#090d16", 2.2);
+      // Golden Ribbon Cross & Festive Bow on Top
+      drawRect(ctx, sx - 4, sy - 42, 8, 41, "#facc15");
+      drawRect(ctx, sx - 20, sy - 23, 40, 7, "#facc15");
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(sx - 8, sy - 47, 7, 4.2, -0.45, 0, Math.PI * 2);
+      ctx.ellipse(sx + 8, sy - 47, 7, 4.2, 0.45, 0, Math.PI * 2);
+      ctx.stroke();
+      drawCrispText(ctx, "?", sx, sy - 11, {
+        size: 24,
+        align: "center",
+        color: "#ffffff"
+      });
+      return;
+    }
 
     const borderCol = Math.floor(time / 180) % 2 === 0 ? "#fde047" : "#e879f9";
     drawRoundedBox(ctx, sx - 21, sy - 40, 42, 40, 7, "#d97706", "#090d16", 2.8);
@@ -7479,6 +7590,228 @@
       }
       ctx.restore();
     }
+
+    // 3. 🎄🎆 CHRISTMAS & NEW YEAR OVERLAY: Overhead Zürich "Lucy" Fairy Lights, Gentle Flurries & New Year Fireworks!
+    if (window.ZCR && window.ZCR.isHolidayMode && window.ZCR.isHolidayMode() && zone.theme !== "swiss_bunker") {
+      // Overhead Festive Fairy-Light Garlands Across Street Sky (never blocks HUD or fighters!)
+      drawHolidayGarland(ctx, W, 94, time);
+
+      // Gentle Magical Winter Snowflakes on Clear / Sunny Days (preserves native game.weather state!)
+      if (weather !== "snowy" && weather !== "rainy") {
+        ctx.save();
+        for (let i = 0; i < 28; i++) {
+          const speedY = 0.055 + (i % 3) * 0.025;
+          const drift = Math.sin(time * 0.0018 + i * 1.1) * 22;
+          const sx = ((i * 109 + Math.floor(drift) + 50000) % (W + 40)) - 20;
+          const sy = ((i * 71 + Math.floor(time * speedY)) % (H + 30)) - 15;
+          ctx.fillStyle = i % 4 === 0 ? "rgba(254, 240, 138, 0.7)" : "rgba(255, 255, 255, 0.75)";
+          ctx.beginPath();
+          ctx.arc(sx, sy, i % 3 === 0 ? 2.8 : 2.0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Sparkling New Year 2027 Fireworks in the Sky at Dusk & Night!
+      if (phase === "night" || phase === "dusk") {
+        drawHolidayFireworks(ctx, W, 270, time, phase === "night" ? 1.0 : 0.65);
+      }
+    }
+  }
+
+  // --- 🎄🎆 CHRISTMAS & NEW YEAR HOLIDAY ART HELPERS (Trees, Wreaths, Bahnhofstrasse Lights & Fireworks!) ---
+  function drawHolidayTree(ctx, tx, baseY, scale = 1.0, time = 0) {
+    ctx.save();
+    ctx.translate(tx, baseY);
+    ctx.scale(scale, scale);
+
+    // Trunk + Snow Mound Base
+    ctx.fillStyle = "rgba(241, 245, 249, 0.85)";
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 46, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    drawRoundedBox(ctx, -9, -30, 18, 32, 3, "#5c3a21", "#090d16", 2);
+
+    // 3 Lush Layered Alpine Pine Tiers
+    const tiers = [
+      { yBot: -24, yTop: -82, halfW: 52 },
+      { yBot: -62, yTop: -120, halfW: 41 },
+      { yBot: -102, yTop: -158, halfW: 28 }
+    ];
+    tiers.forEach((tr, ti) => {
+      ctx.fillStyle = ti === 1 ? "#15803d" : "#14532d";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-tr.halfW, tr.yBot);
+      ctx.lineTo(0, tr.yTop);
+      ctx.lineTo(tr.halfW, tr.yBot);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Golden Tinsel Swoop Across Tier
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-tr.halfW * 0.72, tr.yBot - 12);
+      ctx.quadraticCurveTo(0, tr.yBot - 2, tr.halfW * 0.72, tr.yBot - 14);
+      ctx.stroke();
+    });
+
+    // Twinkling Colorful Bauble Ornaments
+    const ornSpots = [
+      [-24, -40, "#ef4444"], [18, -36, "#fde047"], [0, -54, "#38bdf8"],
+      [-18, -76, "#fde047"], [16, -80, "#ef4444"], [-8, -112, "#4ade80"],
+      [10, -118, "#f472b6"], [0, -134, "#fde047"]
+    ];
+    ornSpots.forEach(([ox, oy, col], oi) => {
+      const lit = Math.floor(time / 280 + oi) % 2 === 0;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(ox, oy, lit ? 4.8 : 3.6, 0, Math.PI * 2);
+      ctx.fill();
+      if (lit) {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+        ctx.beginPath();
+        ctx.arc(ox - 1.2, oy - 1.2, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+
+    // Radiant Golden 5-Point Star Topper!
+    const starGlow = 0.32 + Math.abs(Math.sin(time * 0.008)) * 0.35;
+    ctx.fillStyle = `rgba(253, 224, 71, ${starGlow})`;
+    ctx.beginPath();
+    ctx.arc(0, -162, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fde047";
+    ctx.strokeStyle = "#b45309";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let k = 0; k < 5; k++) {
+      const aO = (k * Math.PI * 2) / 5 - Math.PI / 2;
+      const aI = aO + Math.PI / 5;
+      if (k === 0) ctx.moveTo(Math.cos(aO) * 11, -162 + Math.sin(aO) * 11);
+      else ctx.lineTo(Math.cos(aO) * 11, -162 + Math.sin(aO) * 11);
+      ctx.lineTo(Math.cos(aI) * 4.8, -162 + Math.sin(aI) * 4.8);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 3 Wrapped Christmas Gift Boxes Nestled Under the Tree!
+    drawRoundedBox(ctx, -36, -16, 18, 16, 2, "#dc2626", "#090d16", 1.6);
+    drawRect(ctx, -29, -16, 4, 16, "#fde047");
+    drawRoundedBox(ctx, 16, -18, 20, 18, 2, "#2563eb", "#090d16", 1.6);
+    drawRect(ctx, 24, -18, 4, 18, "#facc15");
+    drawRoundedBox(ctx, -10, -13, 16, 13, 2, "#16a34a", "#090d16", 1.5);
+    drawRect(ctx, -4, -13, 4, 13, "#ef4444");
+
+    ctx.restore();
+  }
+
+  function drawHolidayWreath(ctx, wx, wy, time = 0) {
+    ctx.save();
+    ctx.translate(wx, wy);
+    ctx.strokeStyle = "#15803d";
+    ctx.lineWidth = 6.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 11, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = "#4ade80";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(0, 0, 11, 0, Math.PI * 2);
+    ctx.stroke();
+    // Red Bow & Twinkling Gold Berries
+    drawRoundedBox(ctx, -7, -14, 14, 6, 2.5, "#dc2626", "#090d16", 1.2);
+    const berryLit = Math.floor(time / 300) % 2 === 0;
+    for (const [bx, by] of [[-9, 3], [9, 3], [0, 10]]) {
+      ctx.fillStyle = berryLit ? "#fde047" : "#ef4444";
+      ctx.beginPath();
+      ctx.arc(bx, by, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawHolidayGarland(ctx, W = 1280, topY = 94, time = 0) {
+    const segW = 214;
+    const bulbCols = ["#fde047", "#ef4444", "#4ade80", "#38bdf8", "#f472b6"];
+    ctx.save();
+    // Draped Evergreen Garland Wire Across Top Sky
+    ctx.strokeStyle = "rgba(20, 83, 45, 0.82)";
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    for (let gx = 0; gx < W; gx += segW) {
+      ctx.moveTo(gx, topY);
+      ctx.quadraticCurveTo(gx + segW / 2, topY + 26, gx + segW, topY);
+    }
+    ctx.stroke();
+
+    // Twinkling Bahnhofstrasse "Lucy" Fairy Bulbs Along Every Scallop!
+    let bulbIdx = 0;
+    for (let gx = 0; gx < W; gx += segW) {
+      for (let k = 1; k <= 5; k++) {
+        const u = k / 6;
+        const bx = gx + u * segW;
+        const by = topY + 4 * u * (1 - u) * 26;
+        const col = bulbCols[bulbIdx % bulbCols.length];
+        const glow = 0.52 + 0.48 * Math.sin(time * 0.006 + bulbIdx * 1.15);
+        ctx.fillStyle = col;
+        ctx.globalAlpha = glow * 0.32;
+        ctx.beginPath();
+        ctx.arc(bx, by + 3, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.55 + glow * 0.45;
+        ctx.beginPath();
+        ctx.arc(bx, by + 3, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+        bulbIdx++;
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  function drawHolidayFireworks(ctx, W = 1280, maxY = 260, time = 0, alphaMult = 1.0) {
+    const bursts = [
+      { cx: W * 0.20, cy: maxY * 0.52, period: 2600, offset: 0, col: "#fde047", col2: "#f97316" },
+      { cx: W * 0.52, cy: maxY * 0.40, period: 3100, offset: 950, col: "#38bdf8", col2: "#e0f2fe" },
+      { cx: W * 0.80, cy: maxY * 0.56, period: 2800, offset: 1750, col: "#f43f5e", col2: "#fde047" },
+      { cx: W * 0.36, cy: maxY * 0.62, period: 3400, offset: 2200, col: "#4ade80", col2: "#fef08a" }
+    ];
+    ctx.save();
+    for (const b of bursts) {
+      const p = ((time + b.offset) % b.period) / b.period;
+      if (p < 0.12 || p > 0.86) continue;
+      const tExp = (p - 0.12) / 0.74;
+      const radius = 14 + tExp * 62;
+      const fade = Math.max(0, 1 - tExp) * alphaMult;
+      const rays = 14;
+      for (let r = 0; r < rays; r++) {
+        const ang = (r * Math.PI * 2) / rays + tExp * 0.15;
+        const rx = b.cx + Math.cos(ang) * radius;
+        const ry = b.cy + Math.sin(ang) * radius + tExp * tExp * 16;
+        const tx = b.cx + Math.cos(ang) * Math.max(4, radius - 16);
+        const ty = b.cy + Math.sin(ang) * Math.max(4, radius - 16) + tExp * tExp * 12;
+        ctx.strokeStyle = r % 2 === 0 ? b.col : b.col2;
+        ctx.globalAlpha = fade * 0.78;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(rx, ry);
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.globalAlpha = fade;
+        ctx.beginPath();
+        ctx.arc(rx, ry, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
   }
 
   // --- GEOGRAPHIC MAP OF SWITZERLAND SHOWING ALL 26 CANTONS & COLORED COMPLETION ([C])! ---
@@ -8703,6 +9036,10 @@
     drawStreetHazard,
     drawGroundShockwave,
     drawWorldAtmosphereAndWeather,
+    drawHolidayTree,
+    drawHolidayWreath,
+    drawHolidayGarland,
+    drawHolidayFireworks,
     drawSummonedUnit,
     drawSpellZoneEffect,
     drawSkillProjectile,

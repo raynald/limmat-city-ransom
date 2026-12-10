@@ -39,6 +39,25 @@ body {
   border-bottom: 3px solid #090d16;
 }
 
+#cabinet.holiday-mode {
+  border-color: #facc15;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.8),
+    0 0 28px rgba(250, 204, 21, 0.18),
+    inset 0 1px 0 rgba(254, 240, 138, 0.25);
+}
+
+#cabinet.holiday-mode #marquee {
+  background: linear-gradient(90deg, #991b1b 0%, #b91c1c 34%, #14532d 68%, #0f172a 100%);
+  border-bottom: 3px solid #facc15;
+}
+
+#btn-holiday.active {
+  background: linear-gradient(135deg, #15803d, #166534);
+  color: #fef08a;
+  border-color: #fde047;
+}
+
 .swiss-cross {
   width: 30px;
   height: 30px;

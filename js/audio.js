@@ -432,6 +432,22 @@
       this.playTone(760, 0.07, "sawtooth", 0.09, 260);
     }
 
+    sfxHolidayBells() {
+      // Sparkling Swiss Christmas sleigh bells & festive major triad!
+      const notes = [659.25, 659.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, i) => {
+        this.playTone(n, 0.12, "triangle", 0.09, null, i * 0.07);
+      });
+      this.playNoise(0.06, 0.055, 5200);
+    }
+
+    sfxFireworkPop() {
+      // Festive New Year firework rocket whistle + sparkling burst!
+      this.playTone(420, 0.14, "sine", 0.06, 1320);
+      this.playNoise(0.18, 0.14, 1400);
+      this.playTone(1046.5, 0.12, "triangle", 0.06, 1567.98, 0.12);
+    }
+
     sfxGhostWisp() {
       this.playTone(698.46, 0.16, "sine", 0.09, 466.16);
       this.playTone(932.33, 0.2, "triangle", 0.07, 523.25, 0.05);
@@ -781,15 +797,22 @@
       this.currentTrack = null;
     }
 
-    playMusic(trackName) {
+    playMusic(trackName, forceRestart = false) {
       this.desiredTrack = trackName;
       if (this.muted) return;
-      if (this.currentTrack === trackName && this.timer) return;
+      const isHol = Boolean(window.ZCR && window.ZCR.isHolidayMode && window.ZCR.isHolidayMode());
+      const resolvedTrack =
+        isHol && trackName === "street"
+          ? "holiday_street"
+          : isHol && trackName === "shop"
+          ? "holiday_shop"
+          : trackName;
+      if (!forceRestart && this.currentTrack === resolvedTrack && this.timer) return;
 
       this.stopMusic();
       if (!this.ensureContext()) return;
 
-      this.currentTrack = trackName;
+      this.currentTrack = resolvedTrack;
       this.stepIndex = 0;
 
       const tracks = {
@@ -864,10 +887,54 @@
             73, 82, 87, 98, 110, 110, 110, 0
           ],
           drums: true
+        },
+        holiday_street: {
+          // Upbeat Swiss Christmas & New Year Chiptune Medley (Jingle Bells + We Wish You a Merry Christmas!)
+          tempoMs: 155,
+          lead: [
+            659, 659, 659, 0, 659, 659, 659, 0,
+            659, 784, 523, 587, 659, 0, 0, 0,
+            698, 698, 698, 698, 698, 659, 659, 659,
+            659, 587, 587, 659, 587, 0, 784, 0,
+            392, 523, 523, 587, 523, 494, 440, 440,
+            440, 587, 587, 659, 587, 523, 494, 392,
+            392, 659, 659, 698, 659, 587, 523, 440,
+            392, 392, 440, 587, 494, 523, 0, 0
+          ],
+          bass: [
+            131, 0, 196, 0, 131, 0, 196, 0,
+            131, 0, 196, 0, 131, 147, 165, 196,
+            175, 0, 131, 0, 131, 0, 196, 0,
+            147, 0, 196, 0, 196, 175, 147, 196,
+            131, 0, 196, 0, 131, 0, 175, 0,
+            147, 0, 196, 0, 196, 0, 147, 0,
+            165, 0, 220, 0, 175, 0, 147, 0,
+            196, 0, 147, 0, 196, 131, 0, 0
+          ],
+          drums: true,
+          sleighBells: true
+        },
+        holiday_shop: {
+          // Warm Festive Christmas Music-Box & New Year Chime (Auld Lang Syne motif!)
+          tempoMs: 210,
+          lead: [
+            392, 523, 0, 494, 523, 659, 587, 0,
+            523, 587, 659, 523, 523, 659, 784, 880,
+            880, 784, 659, 0, 659, 523, 587, 0,
+            523, 587, 659, 523, 440, 440, 392, 523
+          ],
+          bass: [
+            131, 0, 196, 0, 131, 0, 196, 0,
+            147, 0, 196, 0, 131, 0, 196, 0,
+            175, 0, 131, 0, 131, 0, 147, 0,
+            196, 0, 147, 0, 175, 0, 196, 131
+          ],
+          drums: false,
+          sleighBells: true
         }
       };
 
-      const song = tracks[trackName];
+      const song = tracks[resolvedTrack];
       if (!song) return;
 
       this.timer = setInterval(() => {
@@ -877,11 +944,12 @@
         const bassNote = song.bass[i];
 
         if (leadNote > 0) {
+          const isSoft = resolvedTrack === "shop" || resolvedTrack === "holiday_shop" || resolvedTrack === "transit";
           this.playTone(
             leadNote,
             (song.tempoMs / 1000) * 0.85,
-            trackName === "shop" || trackName === "transit" ? "triangle" : "square",
-            trackName === "shop" || trackName === "transit" ? 0.048 : 0.03
+            isSoft || resolvedTrack === "holiday_street" ? "triangle" : "square",
+            isSoft ? 0.048 : resolvedTrack === "holiday_street" ? 0.044 : 0.03
           );
         }
         if (bassNote > 0) {
@@ -889,7 +957,9 @@
         }
         if (song.drums) {
           if (i % 4 === 0) this.playTone(95, 0.05, "sine", 0.055, 40);
-          else if (i % 4 === 2) this.playNoise(0.045, 0.032, 2200);
+          else if (i % 4 === 2) this.playNoise(0.045, 0.032, song.sleighBells ? 4800 : 2200);
+        } else if (song.sleighBells && i % 4 === 2) {
+          this.playNoise(0.035, 0.02, 5600);
         }
         this.stepIndex++;
       }, song.tempoMs);

@@ -1,6 +1,6 @@
-# 🇨🇭 Limmat City Ransom: Operation Edelweiss (`v1.2.1`)
+# 🇨🇭 Limmat City Ransom: Operation Edelweiss (`v1.2.2`)
 
-> **Current Release: Version `1.2.1`** — See [`CHANGELOG.md`](./CHANGELOG.md) and [`VERSION`](./VERSION) for full release notes and version history.
+> **Current Release: Version `1.2.2`** — See [`CHANGELOG.md`](./CHANGELOG.md) and [`VERSION`](./VERSION) for full release notes and version history.
 
 A zero-dependency, high-resolution (`1280×720` Retina) HTML5 Canvas beat-'em-up RPG inspired by *Kunio-kun / River City Ransom* — set across **Zürich** (*Bahnhofstrasse, Grossmünster, Zürich Opernhaus, Landesmuseum, ETH Polyterrasse, ETH Hönggerberg, USZ / UZH Irchel, Stadelhofen, Zoo Zürich, Uetliberg, Sihlwald Forest, Hallenbad Oerlikon & Prime Tower*), **KKW Leibstadt Nuclear Power Plant (*Panzer 87 Tank Warfare*)**, **Gotthard Alpine Fortress Bunker (*Schweizer Réduit Siege*)**, **Heididorf Maienfeld (*Heidi & Alm-Öhi*)**, **Meiringen Swiss Air Force Base (*Free Fighter Jet*)**, **Swiss Folklore Forests**, **all 26 Swiss Cantons**, and **73 playable locations worldwide**.
 

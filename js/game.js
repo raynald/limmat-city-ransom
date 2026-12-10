@@ -16,6 +16,8 @@
     getLang,
     setLang,
     cycleLang,
+    isHolidayMode,
+    toggleHolidayMode,
     t,
     locText,
     getHeroById,
@@ -80,6 +82,9 @@
     drawStreetHazard,
     drawGroundShockwave,
     drawWorldAtmosphereAndWeather,
+    drawHolidayTree,
+    drawHolidayGarland,
+    drawHolidayFireworks,
     drawSummonedUnit,
     drawSpellZoneEffect,
     drawSkillProjectile,
@@ -190,6 +195,7 @@
   }
 
   // Header Buttons
+  const btnHoliday = document.getElementById("btn-holiday");
   const btnLang = document.getElementById("btn-lang");
   const btnMission = document.getElementById("btn-mission");
   const btnCantons = document.getElementById("btn-cantons");
@@ -199,6 +205,18 @@
   const screenWrapper = document.getElementById("screen-wrapper");
 
   syncDOMLanguage();
+
+  if (btnHoliday) {
+    btnHoliday.addEventListener("click", (e) => {
+      if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+      const on = toggleHolidayMode ? toggleHolidayMode() : false;
+      if (on && audio.sfxHolidayBells) audio.sfxHolidayBells();
+      else audio.sfxCursor();
+      if (audio.desiredTrack) {
+        audio.playMusic(audio.desiredTrack, true);
+      }
+    });
+  }
 
   if (btnLang) {
     btnLang.addEventListener("click", (e) => {
@@ -1008,6 +1026,11 @@
     game.summons = [];
     // Start right on ZÜRICH BAHNHOFSTRASSE (Zone 1) next to Ambassador Keller & Paradeplatz!
     loadZone(1, 420);
+    if (isHolidayMode && isHolidayMode()) {
+      game.player.chf += 50;
+      addFloatText(t("holidayGiftToast"), VIEW_W / 2, 185, "#fde047");
+      if (audio.sfxHolidayBells) audio.sfxHolidayBells();
+    }
     game.mode = "dossier"; // Present Chapter 1 Mission Briefing!
     syncHeaderButtonStates();
     audio.sfxMissionComplete();
@@ -9204,12 +9227,29 @@
   }
 
   function drawTitleScreen(time) {
+    const holOn = Boolean(isHolidayMode && isHolidayMode());
     const grad = ctx.createLinearGradient(0, 0, 0, VIEW_H);
-    grad.addColorStop(0, "#090d16");
-    grad.addColorStop(0.55, "#991b1b");
-    grad.addColorStop(1, "#0f172a");
+    grad.addColorStop(0, holOn ? "#071024" : "#090d16");
+    grad.addColorStop(0.55, holOn ? "#7f1d1d" : "#991b1b");
+    grad.addColorStop(1, holOn ? "#064e3b" : "#0f172a");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+    if (holOn) {
+      // Sparkling New Year 2027 Fireworks, Winter Snowfall & Overhead Christmas Garland!
+      if (drawHolidayFireworks) drawHolidayFireworks(ctx, VIEW_W, 250, time, 0.9);
+      ctx.save();
+      for (let i = 0; i < 48; i++) {
+        const sx = ((i * 97 + Math.sin(time * 0.002 + i) * 26 + 5000) % (VIEW_W + 40)) - 20;
+        const sy = ((i * 63 + Math.floor(time * (0.055 + (i % 3) * 0.025))) % (VIEW_H + 30)) - 15;
+        ctx.fillStyle = i % 4 === 0 ? "rgba(254, 240, 138, 0.78)" : "rgba(255, 255, 255, 0.78)";
+        ctx.beginPath();
+        ctx.arc(sx, sy, i % 3 === 0 ? 3.2 : 2.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      if (drawHolidayGarland) drawHolidayGarland(ctx, VIEW_W, 4, time);
+    }
 
     // Top-Right Clickable Language Selector Pills (ENGLISH | 中文 | DEUTSCH)
     const langs = [
@@ -9240,7 +9280,16 @@
       outline: null
     });
     drawCrispText(ctx, t("gameSub"), 156, 126, { size: 20, color: "#ffffff", outlineWidth: 4 });
-    drawCrispText(ctx, t("headerSubtitle"), 640, 156, { size: 14, align: "center", color: "#fef08a" });
+
+    if (holOn) {
+      drawRoundedBox(ctx, 315, 136, 650, 32, 10, "rgba(20, 83, 45, 0.92)", "#fde047", 2);
+      drawCrispText(ctx, t("holidayGreeting"), 640, 158, {
+        size: 15.5,
+        align: "center",
+        color: "#fde047",
+        outline: null
+      });
+    }
 
     drawRoundedBox(ctx, 76, 178, 865, 312, 16, "rgba(15, 23, 42, 0.94)", "#facc15", 3);
     drawCrispText(ctx, t("titleBanner"), 508, 216, {
@@ -9253,6 +9302,10 @@
     lines.forEach((line, idx) => {
       drawCrispText(ctx, line, 100, 256 + idx * 42, { size: 16.5, weight: "600", color: "#f1f5f9" });
     });
+
+    if (holOn && drawHolidayTree) {
+      drawHolidayTree(ctx, 1188, 508, 0.96, time);
+    }
 
     // Live Showcase Cycling Through All 16 Mythic Heroes on Title Screen!
     const showcaseHero = MYTHIC_HEROES[Math.floor(time / 1800) % MYTHIC_HEROES.length];
@@ -9307,6 +9360,10 @@
     ctx.fillStyle = "rgba(9, 13, 22, 0.9)";
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
+    if (isHolidayMode && isHolidayMode() && drawHolidayFireworks) {
+      drawHolidayFireworks(ctx, VIEW_W, 320, time, 1.0);
+    }
+
     drawRoundedBox(ctx, 140, 86, VIEW_W - 280, 548, 18, "#0f172a", "#fde047", 4);
     drawSwissFlag(ctx, 608, 114, 64);
     drawCrispText(ctx, t("victoryTitle"), 640, 220, {
@@ -9314,6 +9371,13 @@
       align: "center",
       color: "#fde047"
     });
+    if (isHolidayMode && isHolidayMode()) {
+      drawCrispText(ctx, t("holidayGreeting"), 640, 260, {
+        size: 18,
+        align: "center",
+        color: "#4ade80"
+      });
+    }
 
     const p = game.player;
     const lines = [

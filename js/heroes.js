@@ -2,15 +2,45 @@
 (function () {
   "use strict";
 
-  let currentLang = "en"; // "en" | "zh" | "de"
-  const GAME_VERSION = "1.2.1";
+  let currentLang = "en";
+  let holidayModeEnabled = true;
+  try {
+    if (typeof localStorage !== "undefined") {
+      const savedHol = localStorage.getItem("zcr_holiday_theme");
+      if (savedHol === "0" || savedHol === "false") holidayModeEnabled = false;
+    }
+  } catch (e) {}
+
+  function isHolidayMode() {
+    return Boolean(holidayModeEnabled);
+  }
+
+  function setHolidayMode(val) {
+    holidayModeEnabled = Boolean(val);
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem("zcr_holiday_theme", holidayModeEnabled ? "1" : "0");
+      }
+    } catch (e) {}
+    syncDOMLanguage();
+    return holidayModeEnabled;
+  }
+
+  function toggleHolidayMode() {
+    return setHolidayMode(!holidayModeEnabled);
+  } // "en" | "zh" | "de"
+  const GAME_VERSION = "1.2.2";
 
   const I18N = {
     en: {
       langLabel: "LANG: EN",
-      gameTitle: "LIMMAT CITY RANSOM v1.2.1",
+      gameTitle: "LIMMAT CITY RANSOM v1.2.2",
       gameSub: "OPERATION EDELWEISS • 16 MYTHIC HEROES",
-      headerSubtitle: "ZÜRICH • REGA ALPS • INTERLAKEN • MUNICH • LONDON • TORONTO / VANCOUVER • SEOUL • SINGAPORE",
+      headerSubtitle: "",
+      holidayGreeting: "🎄 MERRY CHRISTMAS & HAPPY NEW YEAR 2027 🎆",
+      btnHolidayOn: "🎄 HOLIDAY: ON",
+      btnHolidayOff: "🎄 HOLIDAY: OFF",
+      holidayGiftToast: "🎁 MERRY CHRISTMAS & HAPPY NEW YEAR! +CHF 50 HOLIDAY GIFT!",
       btnMission: "MISSION GUIDE [B]",
       btnCantons: "26 CANTONS [C]",
       btnStats: "STATS [TAB]",
@@ -234,9 +264,13 @@
     },
     zh: {
       langLabel: "语言: 中文",
-      gameTitle: "利马特河物语 v1.2.1：雪绒花行动",
+      gameTitle: "利马特河物语 v1.2.2：雪绒花行动",
       gameSub: "四大奇幻阵营 • 16位神话英雄",
-      headerSubtitle: "苏黎世班霍夫大街 • REGA高山救援 • 因特拉肯 • 慕尼黑 • 伦敦 • 加拿大 • 首尔 • 新加坡",
+      headerSubtitle: "",
+      holidayGreeting: "🎄 圣诞快乐 · 2027 新年大吉 🎆",
+      btnHolidayOn: "🎄 节日主题: 开",
+      btnHolidayOff: "🎄 节日主题: 关",
+      holidayGiftToast: "🎁 圣诞快乐 · 新年大吉！获赠节日红包 +CHF 50！",
       btnMission: "任务指南 [B]",
       btnCantons: "瑞士26州 [C]",
       btnStats: "状态 [TAB]",
@@ -460,9 +494,13 @@
     },
     de: {
       langLabel: "SPRACHE: DE",
-      gameTitle: "LIMMAT CITY RANSOM v1.2.1",
+      gameTitle: "LIMMAT CITY RANSOM v1.2.2",
       gameSub: "OPERATION EDELWEISS • 16 MYTHISCHE HELDEN",
-      headerSubtitle: "BAHNHOFSTRASSE • REGA ALPEN • INTERLAKEN • MÜNCHEN • LONDON • KANADA • SEOUL • SINGAPUR",
+      headerSubtitle: "",
+      holidayGreeting: "🎄 FROHE WEIHNACHTEN & EIN GUTES NEUES JAHR 2027 🎆",
+      btnHolidayOn: "🎄 FESTTAG: EIN",
+      btnHolidayOff: "🎄 FESTTAG: AUS",
+      holidayGiftToast: "🎁 FROHE FESTTAGE & GUTES NEUES JAHR! +CHF 50 GESCHENK!",
       btnMission: "MISSIONS-GUIDE [B]",
       btnCantons: "26 KANTONE [C]",
       btnStats: "WERTE [TAB]",
@@ -1134,11 +1172,20 @@
       if (el) el.textContent = val;
     };
     setTxt("marquee-h1", t("gameTitle"));
-    setTxt("marquee-sub", t("headerSubtitle"));
     setTxt("btn-lang", t("langLabel"));
     setTxt("btn-mission", t("btnMission"));
     setTxt("btn-cantons", t("btnCantons"));
     setTxt("btn-stats", t("btnStats"));
+
+    const cabEl = document.getElementById("cabinet");
+    if (cabEl && cabEl.classList) {
+      cabEl.classList.toggle("holiday-mode", isHolidayMode());
+    }
+    const holBtn = document.getElementById("btn-holiday");
+    if (holBtn) {
+      holBtn.textContent = isHolidayMode() ? t("btnHolidayOn") : t("btnHolidayOff");
+      if (holBtn.classList) holBtn.classList.toggle("active", isHolidayMode());
+    }
 
     const crtBtn = document.getElementById("btn-crt");
     if (crtBtn) {
@@ -1194,8 +1241,36 @@
     ctx.fillRect(0, 0, W, H);
 
     // Header + Language Switcher Pills (EN / 中文 / DE)
-    drawRoundedBox(ctx, 24, 14, W - 48, 56, 12, "#1e293b", "#facc15", 2.5);
-    drawCrispText(ctx, t("heroSelectTitle"), 46, 49, { size: 22, color: "#fde047" });
+    const holOn = isHolidayMode();
+    if (holOn) {
+      // Gentle Festive Winter Snowfall on Hero Select!
+      ctx.save();
+      for (let i = 0; i < 34; i++) {
+        const sx = ((i * 97 + Math.sin(time * 0.002 + i) * 24 + 5000) % (W + 40)) - 20;
+        const sy = ((i * 59 + Math.floor(time * (0.045 + (i % 3) * 0.02))) % (H + 20)) - 10;
+        ctx.fillStyle = i % 3 === 0 ? "rgba(254, 240, 138, 0.55)" : "rgba(255, 255, 255, 0.55)";
+        ctx.beginPath();
+        ctx.arc(sx, sy, i % 3 === 0 ? 2.6 : 2.0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    drawRoundedBox(ctx, 24, 14, W - 48, 56, 12, holOn ? "#14532d" : "#1e293b", "#facc15", 2.5);
+    drawCrispText(ctx, holOn ? `🎄 ${t("heroSelectTitle")}` : t("heroSelectTitle"), 46, 49, { size: 22, color: "#fde047" });
+    if (holOn) {
+      // Twinkling Christmas Fairy-Light String along top edge of Hero Select header!
+      const bulbCols = ["#ef4444", "#fde047", "#4ade80", "#38bdf8"];
+      for (let bx = 48; bx < 920; bx += 44) {
+        const idxB = Math.floor(bx / 44);
+        const lit = Math.floor(time / 320 + idxB) % 2 === 0;
+        ctx.fillStyle = bulbCols[idxB % bulbCols.length];
+        ctx.globalAlpha = lit ? 0.95 : 0.4;
+        ctx.beginPath();
+        ctx.arc(bx, 16, lit ? 4 : 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
 
     const langs = [
       { id: "en", label: "ENGLISH" },
@@ -1639,6 +1714,9 @@
     getLang,
     setLang,
     cycleLang,
+    isHolidayMode,
+    setHolidayMode,
+    toggleHolidayMode,
     t,
     locText,
     getHeroById,

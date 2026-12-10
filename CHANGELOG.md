@@ -5,6 +5,21 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.2.2] — Christmas & New Year Holiday Theme & Cleaner Header
+
+### Added
+- **Toggleable Christmas & New Year Holiday Theme (`🎄 HOLIDAY: ON / OFF`)**:
+  - Enabled by default and persisted via `localStorage` (`zcr_holiday_theme`), with a trilingual header toggle button (`EN` / `中文` / `Deutsch`) and a festive crimson-emerald-gold arcade cabinet marquee frame.
+  - **Festive World Decorations**: Decorated Swiss Christmas trees with golden star toppers & wrapped presents across outdoor plazas, Zürich HB, and alpine pine zones; Bahnhofstrasse *"Lucy"* twinkling overhead fairy-light garlands; Christmas holly wreaths above shop doors; gift-wrapped `?` Mystery Boxes; swaying Santa hats on active heroes; gentle winter snowfall flurries; and animated New Year 2027 fireworks bursting across dusk/night skies (without mutating the dynamic weather system).
+  - **Holiday Screens & Welcome Gift**: Festive snow, fairy lights, Christmas tree showcase, New Year fireworks, and trilingual holiday greetings (`🎄 MERRY CHRISTMAS & HAPPY NEW YEAR 2027 🎆`) across Title, Hero Select, and Victory screens, plus a **`+CHF 50` Holiday Welcome Gift** on starting a new game while Holiday Mode is enabled.
+  - **Holiday Chiptune Music & SFX**: Added an 8-bit *Jingle Bells + We Wish You a Merry Christmas* street medley (`holiday_street`), a warm *Auld Lang Syne* shop chime (`holiday_shop`) that switches live when toggled, plus `sfxHolidayBells()` and `sfxFireworkPop()`.
+
+### Changed
+- **Removed Cluttered City-List Subtitle**:
+  - Removed the long city-list subtitle (`"ZÜRICH • REGA ALPS • INTERLAKEN • MUNICH • LONDON • TORONTO / VANCOUVER • SEOUL • SINGAPORE"`) from the HTML marquee header, trilingual i18n strings, and Title Screen for a cleaner layout.
+
+---
+
 ## [1.2.1] — Unified Armored Swordsman Redesign (`Crimson Ronin` / `绯刃剑豪`) & Original 16-Hero Roster Renaming
 
 ### Changed
