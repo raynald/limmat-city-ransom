@@ -5,26 +5,28 @@
   user-select: none;
 }
 
+html,
 body {
-  background: radial-gradient(circle at 50% 20%, #1e293b 0%, #090d16 85%);
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: #05070c;
   color: #f8fafc;
   font-family: -apple-system, BlinkMacSystemFont, "Avenir Next", "Segoe UI", Roboto, sans-serif;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px;
   overflow: hidden;
 }
 
 #cabinet {
-  width: min(1240px, 98vw);
-  background: #111827;
-  border: 3px solid #334155;
-  border-radius: 14px;
-  box-shadow:
-    0 24px 64px rgba(0, 0, 0, 0.78),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: #0b0f19;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -33,23 +35,21 @@ body {
 #marquee {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 10px 18px;
+  gap: 10px;
+  padding: 6px 14px;
   background: linear-gradient(90deg, #b91c1c 0%, #dc2626 38%, #005bbb 100%);
-  border-bottom: 3px solid #090d16;
+  border-bottom: 2px solid #090d16;
+  flex-shrink: 0;
 }
 
 #cabinet.holiday-mode {
-  border-color: #facc15;
-  box-shadow:
-    0 24px 64px rgba(0, 0, 0, 0.8),
-    0 0 28px rgba(250, 204, 21, 0.18),
-    inset 0 1px 0 rgba(254, 240, 138, 0.25);
+  border: none;
+  box-shadow: none;
 }
 
 #cabinet.holiday-mode #marquee {
   background: linear-gradient(90deg, #991b1b 0%, #b91c1c 34%, #14532d 68%, #0f172a 100%);
-  border-bottom: 3px solid #facc15;
+  border-bottom: 2px solid #facc15;
 }
 
 #btn-holiday.active {
@@ -96,9 +96,10 @@ body {
 }
 
 .marquee-titles h1 {
-  font-size: 1.25rem;
-  letter-spacing: 1.5px;
+  font-size: 1.05rem;
+  letter-spacing: 1px;
   font-weight: 800;
+  white-space: nowrap;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
 }
 
@@ -112,19 +113,27 @@ body {
 
 .header-buttons {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+@media (max-width: 1140px) {
+  .header-buttons {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
 }
 
 .header-buttons button {
   background: #0f172a;
   color: #f8fafc;
-  border: 2px solid #cbd5e1;
+  border: 1.5px solid #cbd5e1;
   border-radius: 6px;
-  padding: 6px 11px;
+  padding: 4px 9px;
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
   transition: background 0.12s ease, transform 0.08s ease;
 }
@@ -142,8 +151,10 @@ body {
 
 #screen-wrapper {
   position: relative;
+  flex: 1 1 auto;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  min-height: 0;
+  container-type: size;
   background: #05070c;
   display: flex;
   align-items: center;
@@ -152,9 +163,10 @@ body {
 }
 
 #game-canvas {
-  width: 100%;
-  height: 100%;
+  width: min(100cqw, calc(100cqh * 16 / 9));
+  height: min(100cqh, calc(100cqw * 9 / 16));
   display: block;
+  box-shadow: 0 0 32px rgba(0, 0, 0, 0.75);
 }
 
 #screen-wrapper.crt::after {
@@ -174,13 +186,14 @@ body {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px 20px;
-  padding: 10px 16px;
+  gap: 4px 14px;
+  padding: 5px 12px;
   background: #0b0f19;
   border-top: 2px solid #1e293b;
-  font-size: 0.85rem;
+  font-size: 0.76rem;
   font-weight: 500;
   color: #e2e8f0;
+  flex-shrink: 0;
 }
 
 .ctrl-group kbd {

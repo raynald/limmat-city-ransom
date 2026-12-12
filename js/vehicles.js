@@ -57,6 +57,25 @@
     ctx.translate(x, y);
     const dOpen = Math.max(0, Math.min(1, doorOpen || 0));
 
+    // 3D Grounded Undercarriage Cast Shadow Beneath Tram
+    ctx.fillStyle = "rgba(4, 9, 20, 0.36)";
+    ctx.beginPath();
+    ctx.ellipse(264, 113, 256, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3D Perspective Sloped Roof Plane (gives unmistakable 2.5D volume to the VBZ Tram!)
+    ctx.fillStyle = "#e2e8f0";
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(24, 2);
+    ctx.lineTo(42, -10);
+    ctx.lineTo(516, -10);
+    ctx.lineTo(500, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
     ctx.strokeStyle = "#dc2626";
     ctx.lineWidth = 3.5;
     ctx.beginPath();
@@ -185,7 +204,23 @@
     ctx.save();
     ctx.translate(x, y);
     const dOpen = Math.max(0, Math.min(1, doorOpen || 0));
-    rbox(ctx, 88, -14, 155, 16, 8, "#cbd5e1", "#334155", 2);
+    // 3D Undercarriage Cast Shadow & Perspective Roof Plane!
+    ctx.fillStyle = "rgba(4, 9, 20, 0.34)";
+    ctx.beginPath();
+    ctx.ellipse(174, 118, 174, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#e2e8f0";
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(10, 2);
+    ctx.lineTo(26, -10);
+    ctx.lineTo(358, -10);
+    ctx.lineTo(342, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    rbox(ctx, 88, -17, 155, 14, 7, "#cbd5e1", "#334155", 2);
     rbox(ctx, 0, 0, 348, 106, 10, "#f8fafc", "#0f172a", 3);
     rect(ctx, 3, 56, 342, 32, stripeCol);
     rect(ctx, 3, 88, 342, 15, "#1e293b");
@@ -240,6 +275,23 @@
   function drawMobilityCar(ctx, x, y) {
     ctx.save();
     ctx.translate(x, y);
+    // 3D Ground Shadow & Oblique Roof Plane
+    ctx.fillStyle = "rgba(4, 9, 20, 0.34)";
+    ctx.beginPath();
+    ctx.ellipse(106, 84, 104, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fb7185";
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(66, 4);
+    ctx.lineTo(78, -4);
+    ctx.lineTo(168, -4);
+    ctx.lineTo(158, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
     ctx.beginPath();
     ctx.moveTo(28, 34);
     ctx.lineTo(66, 4);
@@ -277,7 +329,24 @@
   function drawSwissTaxi(ctx, x, y, yellowCab = false) {
     ctx.save();
     ctx.translate(x, y);
-    rbox(ctx, 92, -12, 52, 16, 4, "#facc15", "#0f172a", 2);
+    // 3D Ground Shadow & Oblique Roof Plane
+    ctx.fillStyle = "rgba(4, 9, 20, 0.34)";
+    ctx.beginPath();
+    ctx.ellipse(112, 84, 110, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = yellowCab ? "#fde047" : "#475569";
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(64, 4);
+    ctx.lineTo(76, -4);
+    ctx.lineTo(174, -4);
+    ctx.lineTo(164, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    rbox(ctx, 92, -14, 52, 16, 4, "#facc15", "#0f172a", 2);
     text(ctx, "TAXI", 118, 0, { size: 11, align: "center", color: "#0f172a", outline: null });
 
     ctx.beginPath();
@@ -684,6 +753,23 @@
     ctx.save();
     ctx.translate(x, y);
     const dOpen = Math.max(0, Math.min(1, doorOpen || 0));
+    // 3D Undercarriage Rail Shadow & Perspective Sloped Train Roof Plane!
+    ctx.fillStyle = "rgba(4, 9, 20, 0.38)";
+    ctx.beginPath();
+    ctx.ellipse(278, 138, 272, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = isTGV ? "#f8fafc" : isSZU ? "#fb923c" : "#f87171";
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(isTGV ? 68 : 32, 0);
+    ctx.lineTo((isTGV ? 68 : 32) + 20, -11);
+    ctx.lineTo(566, -11);
+    ctx.lineTo(548, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
     ctx.strokeStyle = "#334155";
     ctx.lineWidth = 3;
     ctx.beginPath();

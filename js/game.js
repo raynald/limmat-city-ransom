@@ -21,6 +21,7 @@
     t,
     locText,
     getHeroById,
+    getHeroSelectTileRect,
     getSkillTargetSpec,
     syncDOMLanguage,
     drawHeroSelectScreen,
@@ -110,18 +111,22 @@
 
   const VIEW_W = 1280;
   const VIEW_H = 720;
-  const Z_MIN = 492;
-  const Z_MAX = 692;
+  const Z_MIN = 416;
+  const Z_MAX = 696;
+  const DOOR_THRESHOLD_Z = 394;
 
   function syncRetinaResolution() {
     const dpr = Math.min(2.5, window.devicePixelRatio || 1);
-    const targetW = Math.round(VIEW_W * dpr);
-    const targetH = Math.round(VIEW_H * dpr);
+    const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
+    const cssW = rect && rect.width >= 320 ? rect.width : VIEW_W;
+    const cssH = rect && rect.height >= 200 ? rect.height : VIEW_H;
+    const targetW = Math.round(cssW * dpr);
+    const targetH = Math.round(cssH * dpr);
     if (canvas.width !== targetW || canvas.height !== targetH) {
       canvas.width = targetW;
       canvas.height = targetH;
     }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(canvas.width / VIEW_W, 0, 0, canvas.height / VIEW_H, 0, 0);
   }
   syncRetinaResolution();
   window.addEventListener("resize", syncRetinaResolution);
@@ -202,9 +207,40 @@
   const btnStats = document.getElementById("btn-stats");
   const btnCrt = document.getElementById("btn-crt");
   const btnMute = document.getElementById("btn-mute");
+  const btnFullscreen = document.getElementById("btn-fullscreen");
   const screenWrapper = document.getElementById("screen-wrapper");
 
   syncDOMLanguage();
+
+  if (btnFullscreen) {
+    const updateFsLabel = () => {
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      btnFullscreen.textContent = isFs ? "⛶ EXIT" : "⛶ FULL";
+      btnFullscreen.classList.toggle("active", isFs);
+    };
+    btnFullscreen.addEventListener("click", (e) => {
+      if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      try {
+        if (!isFs) {
+          const el = document.documentElement;
+          if (el.requestFullscreen) el.requestFullscreen();
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        } else {
+          if (document.exitFullscreen) document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        }
+      } catch (_) {}
+      setTimeout(() => {
+        updateFsLabel();
+        syncRetinaResolution();
+      }, 120);
+    });
+    document.addEventListener("fullscreenchange", () => {
+      updateFsLabel();
+      syncRetinaResolution();
+    });
+  }
 
   if (btnHoliday) {
     btnHoliday.addEventListener("click", (e) => {
@@ -296,36 +332,40 @@
     }
 
     if (game.mode === "hero_select") {
-      for (let col = 0; col < HERO_FACTIONS.length; col++) {
-        const cx = 24 + col * 216;
-        if (mx >= cx && mx <= cx + 206) {
-          const raceHeroes = MYTHIC_HEROES.filter((h) => h.race === HERO_FACTIONS[col].id);
-          for (let row = 0; row < raceHeroes.length; row++) {
-            const hy = 130 + row * 116;
-            if (my >= hy && my <= hy + 106) {
-              const gIdx = MYTHIC_HEROES.indexOf(raceHeroes[row]);
-              if (game.heroSelectIndex === gIdx) {
-                confirmHeroSelection();
-              } else {
-                game.heroSelectIndex = gIdx;
-                audio.sfxCursor();
-              }
-              return;
-            }
+      for (let i = 0; i < MYTHIC_HEROES.length; i++) {
+        const r = getHeroSelectTileRect ? getHeroSelectTileRect(i) : { x: 20 + (i % 4) * 218, y: 76 + Math.floor(i / 4) * 74, w: 210, h: 68 };
+        if (mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h) {
+          if (game.heroSelectIndex === i) {
+            confirmHeroSelection();
+          } else {
+            game.heroSelectIndex = i;
+            audio.sfxCursor();
           }
+          return;
         }
       }
-      if (my >= 600 && my <= 662) {
-        if (mx >= 24 && mx <= 256) {
+      if (my >= 596 && my <= 662) {
+        if (mx >= 20 && mx <= 256) {
           pickRandomHeroSelection();
         } else {
           confirmHeroSelection();
         }
         return;
       }
-      if (mx >= 896 && mx <= 1256 && my >= 82 && my <= 588) {
+      if (mx >= 896 && mx <= 1260 && my >= 76 && my <= 588) {
         confirmHeroSelection();
         return;
+      }
+      return;
+    }
+
+    if (game.mode === "dialogue") {
+      const rects = (game.rpg && game.rpg._uiRects && game.rpg._uiRects.dialogueChoices) || [];
+      for (const r of rects) {
+        if (mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h) {
+          selectDialogueChoice(r.idx);
+          return;
+        }
       }
       return;
     }
@@ -353,6 +393,36 @@
     }
 
     if (game.mode === "dossier") {
+      // Clean 2-Tab RPG Story & Special Ops Board click handling!
+      if (game.rpg && window.ZCR && window.ZCR.drawStoryAndCareerBoard && game.rpg._uiRects) {
+        const ur = game.rpg._uiRects;
+        for (const tb of ur.tabs || []) {
+          if (mx >= tb.x && mx <= tb.x + tb.w && my >= tb.y && my <= tb.y + tb.h) {
+            game.rpg.boardTab = tb.idx;
+            audio.sfxCursor();
+            return;
+          }
+        }
+        if (ur.failActiveBtn && mx >= ur.failActiveBtn.x && mx <= ur.failActiveBtn.x + ur.failActiveBtn.w && my >= ur.failActiveBtn.y && my <= ur.failActiveBtn.y + ur.failActiveBtn.h) {
+          resolveActiveRpgMission(false, "retreat");
+          return;
+        }
+        for (const sb of ur.storyButtons || []) {
+          if (mx >= sb.x && mx <= sb.x + sb.w && my >= sb.y && my <= sb.y + sb.h) {
+            acceptRpgStoryMission(sb.missionId);
+            game.mode = "street";
+            syncHeaderButtonStates();
+            return;
+          }
+        }
+        if (ur.closeBtn && mx >= ur.closeBtn.x && mx <= ur.closeBtn.x + ur.closeBtn.w && my >= ur.closeBtn.y && my <= ur.closeBtn.y + ur.closeBtn.h) {
+          game.mode = "street";
+          syncHeaderButtonStates();
+          audio.sfxCursor();
+          return;
+        }
+        return;
+      }
       const GL = GUIDE_LAYOUT;
       const entries = getGuideEntries ? getGuideEntries(game.story) : [];
       if (GL && entries.length > 0) {
@@ -454,22 +524,18 @@
         }
       }
       // Clickable Live Mission Objective Strip (y: 66..94) -> Open Mission Guide Immediately!
-      if (!game.skillTarget && my >= 66 && my <= 94) {
+      if (my >= 66 && my <= 94) {
         toggleOverlayModal("dossier");
         return;
       }
       // Clickable 26-Cantons Progress Pill (top-left x: 12..246, y: 98..128)
-      if (!game.skillTarget && mx >= 12 && mx <= 246 && my >= 98 && my <= 128) {
+      if (mx >= 12 && mx <= 246 && my >= 98 && my <= 128) {
         toggleOverlayModal("cantons");
         return;
       }
       // Clickable Mission Guide HUD Pill (top-left x: 254..468, y: 98..128)
-      if (!game.skillTarget && mx >= 254 && mx <= 468 && my >= 98 && my <= 128) {
+      if (mx >= 254 && mx <= 468 && my >= 98 && my <= 128) {
         toggleOverlayModal("dossier");
-        return;
-      }
-      if (game.skillTarget && my > 64) {
-        confirmSkillTargetClick(mx, my);
         return;
       }
       // Driving Swiss Panzer 87 Tank -> Left-Click Anywhere on Battlefield Aims Turret & Fires 120mm Cannon!
@@ -575,12 +641,13 @@
       if (typeof localStorage !== "undefined") {
         const savedId = localStorage.getItem("zcr_last_hero_id");
         if (savedId) {
-          const foundIdx = MYTHIC_HEROES.findIndex((h) => h.id === savedId);
+          const resolved = getHeroById(savedId);
+          const foundIdx = MYTHIC_HEROES.findIndex((h) => h.id === resolved.id);
           if (foundIdx >= 0) return foundIdx;
         }
       }
     } catch (_) {}
-    return 0; // Start cleanly at index 0 (Paladin — first hero in roster) instead of forcing Demon Hunter!
+    return 0; // Start cleanly at index 0 (Zürich ZH — first Swiss Canton in roster)!
   }
 
   function saveHeroSelectId(heroId) {
@@ -593,8 +660,10 @@
 
   const game = {
     sessionId: 0,
-    mode: "title", // title | hero_select | altar_revive | dossier | street | shop | transit_menu | transit_ride | elevator_ride | stats | victory
+    mode: "title", // title | hero_select | job_select | dialogue | altar_revive | dossier | street | shop | transit_menu | transit_ride | elevator_ride | stats | victory
     heroSelectIndex: loadSavedHeroSelectIndex(),
+    jobSelectIndex: 0,
+    rpg: null,
     altarState: { message: "" },
     gameOverInfo: null,
     zoneIndex: 1,
@@ -656,6 +725,10 @@
     const hero = getHeroById(heroId);
     p.heroId = hero.id;
     p.heroStyle = hero.style;
+    p.cantonCode = hero.canton || "ZH";
+    p.flagDress = hero.flagDress || null;
+    p.cantonNameObj = hero.cantonName || null;
+    p.homeZoneId = typeof hero.homeZoneId === "number" ? hero.homeZoneId : 0;
     p.heroNameObj = hero.name;
     p.name = locText(hero.name);
     p.shirt = hero.shirt;
@@ -665,6 +738,8 @@
     p.accent = hero.accent;
     p.passive = hero.passive;
     p.heroSkills = hero.skills;
+    p.starlightShieldTimer = 0;
+    p.orchardHasteTimer = 0;
 
     const lvBonusHp = Math.max(0, p.level - 1) * 12;
     const lvBonusMp = Math.max(0, p.level - 1) * 18;
@@ -863,31 +938,31 @@
   function confirmHeroSelection() {
     const chosen = MYTHIC_HEROES[game.heroSelectIndex] || MYTHIC_HEROES[0];
     saveHeroSelectId(chosen.id);
-    startNewGame(chosen.id);
+    startNewGame(chosen.id, null, { openPrologue: true });
   }
 
   function updateHeroSelect() {
-    // 4 columns (Human=0..3, Orc=4..7, Undead=8..11, NightElf=12..15)
-    let col = Math.floor(game.heroSelectIndex / 4);
-    let row = game.heroSelectIndex % 4;
+    // 4 cols × 7 rows across all 26 Swiss Canton Heroes!
+    const total = MYTHIC_HEROES.length;
+    let idx = game.heroSelectIndex || 0;
     if (justPressed["ArrowLeft"] || justPressed["KeyA"]) {
-      col = (col + 3) % 4;
-      game.heroSelectIndex = col * 4 + row;
+      idx = (idx - 1 + total) % total;
+      game.heroSelectIndex = idx;
       audio.sfxCursor();
     }
     if (justPressed["ArrowRight"] || justPressed["KeyD"]) {
-      col = (col + 1) % 4;
-      game.heroSelectIndex = col * 4 + row;
+      idx = (idx + 1) % total;
+      game.heroSelectIndex = idx;
       audio.sfxCursor();
     }
     if (justPressed["ArrowUp"] || justPressed["KeyW"]) {
-      row = (row + 3) % 4;
-      game.heroSelectIndex = col * 4 + row;
+      idx = idx - 4 >= 0 ? idx - 4 : total - 1;
+      game.heroSelectIndex = idx;
       audio.sfxCursor();
     }
     if (justPressed["ArrowDown"] || justPressed["KeyS"]) {
-      row = (row + 1) % 4;
-      game.heroSelectIndex = col * 4 + row;
+      idx = idx + 4 < total ? idx + 4 : idx % 4;
+      game.heroSelectIndex = idx;
       audio.sfxCursor();
     }
     if (justPressed["KeyR"]) {
@@ -899,6 +974,95 @@
     }
     if (justPressed["Enter"] || justPressed["Space"] || justPressed["KeyJ"] || justPressed["KeyZ"]) {
       confirmHeroSelection();
+    }
+  }
+
+  function acceptRpgStoryMission(missionId) {
+    if (!game.rpg || !window.ZCR || !window.ZCR.startStoryMission) return false;
+    const ok = window.ZCR.startStoryMission(game.rpg, missionId);
+    if (ok) {
+      audio.sfxMissionComplete();
+      const c = game.rpg.activeContract;
+      if (game.player && c) {
+        addFloatText(`📜 ${locText(c.title)}`, VIEW_W / 2, 165, "#fde047");
+      }
+    }
+    return ok;
+  }
+
+  function resolveActiveRpgMission(succeeded, reason) {
+    if (!game.rpg || !game.rpg.activeContract || !window.ZCR || !window.ZCR.resolveContractOutcome) return null;
+    const res = window.ZCR.resolveContractOutcome(game.rpg, game.player, succeeded, reason);
+    if (!res) return null;
+    if (res.kind === "shift") {
+      if (res.succeeded) {
+        audio.sfxMissionComplete();
+        addFloatText(`💼 SHIFT DONE! +CHF ${res.pay}${res.promoted ? " ★ PROMOTED!" : ""}`, VIEW_W / 2, 168, "#4ade80");
+      } else {
+        audio.sfxError();
+        addFloatText(`💼 SHIFT FAILED (-6 CIVIC REP)`, VIEW_W / 2, 168, "#f87171");
+      }
+    } else if (res.kind === "story") {
+      if (res.rewardXp) gainCombatXP(res.rewardXp);
+      if (res.succeeded) {
+        audio.sfxMissionComplete();
+        addFloatText(`📜 STORY MISSION SUCCEEDED!`, VIEW_W / 2, 168, "#4ade80");
+      } else {
+        audio.sfxError();
+        addFloatText(`🚨 STORY MISSION FAILED — TIMELINE BRANCHED!`, VIEW_W / 2, 168, "#f87171");
+      }
+      if (res.dialogue && game.mode !== "game_over") {
+        game.skillTarget = null;
+        game.mode = "dialogue";
+        syncHeaderButtonStates();
+      }
+    }
+    return res;
+  }
+
+  function selectDialogueChoice(choiceIdx) {
+    if (!game.rpg || !game.rpg.activeDialogue || !window.ZCR || !window.ZCR.applyDialogueChoice) return null;
+    const res = window.ZCR.applyDialogueChoice(game.rpg, game.player, choiceIdx);
+    if (res && res.eff && res.eff.xp) {
+      gainCombatXP(res.eff.xp);
+    }
+    audio.sfxMissionComplete();
+    if (res && res.triggerVictory) {
+      game.bossDefeated = true;
+      game.mode = "victory";
+      syncHeaderButtonStates();
+      audio.playMusic("victory");
+      return res;
+    }
+    game.mode = "street";
+    syncHeaderButtonStates();
+    if (game.rpg && game.rpg.activeContract) {
+      addFloatText(`🎯 ${locText(game.rpg.activeContract.title)}`, VIEW_W / 2, 146, "#fde047");
+    }
+    return res;
+  }
+
+  function updateDialogueMode() {
+    if (!game.rpg || !game.rpg.activeDialogue) {
+      game.mode = "street";
+      return;
+    }
+    const choices = game.rpg.activeDialogue.choices || [];
+    const total = Math.max(1, choices.length);
+    if (justPressed["ArrowUp"] || justPressed["KeyW"]) {
+      game.rpg.dialogueCursor = ((game.rpg.dialogueCursor || 0) - 1 + total) % total;
+      audio.sfxCursor();
+    } else if (justPressed["ArrowDown"] || justPressed["KeyS"]) {
+      game.rpg.dialogueCursor = ((game.rpg.dialogueCursor || 0) + 1) % total;
+      audio.sfxCursor();
+    } else if (justPressed["Digit1"] && choices[0]) {
+      selectDialogueChoice(0);
+    } else if (justPressed["Digit2"] && choices[1]) {
+      selectDialogueChoice(1);
+    } else if (justPressed["Digit3"] && choices[2]) {
+      selectDialogueChoice(2);
+    } else if (justPressed["Enter"] || justPressed["Space"] || justPressed["KeyJ"]) {
+      selectDialogueChoice(game.rpg.dialogueCursor || 0);
     }
   }
 
@@ -977,7 +1141,8 @@
 
   function gainCombatXP(amount) {
     const p = game.player;
-    p.xp += amount;
+    const boosted = Math.max(1, Math.round(amount * (p.jobXpGainMult || 1)));
+    p.xp += boosted;
     while (p.xp >= p.xpNext) {
       p.xp -= p.xpNext;
       grantPlayerLevelUp(1);
@@ -996,17 +1161,39 @@
     syncHeaderButtonStates();
   }
 
-  function startNewGame(heroId) {
+  function startNewGame(heroId, jobId = null, opts = null) {
     audio.ensureContext();
     game.sessionId = (game.sessionId || 0) + 1;
-    const chosenHero = heroId || (MYTHIC_HEROES[game.heroSelectIndex] && MYTHIC_HEROES[game.heroSelectIndex].id) || "paladin";
-    const chosenIdx = MYTHIC_HEROES.findIndex((h) => h.id === chosenHero);
+    const rawChosenHero = heroId || (MYTHIC_HEROES[game.heroSelectIndex] && MYTHIC_HEROES[game.heroSelectIndex].id) || "zh";
+    const resolvedHero = getHeroById(rawChosenHero);
+    const chosenIdx = MYTHIC_HEROES.findIndex((h) => h.id === resolvedHero.id);
     if (chosenIdx >= 0) game.heroSelectIndex = chosenIdx;
     game.skillTarget = null;
-    game.player = createPlayer(chosenHero);
+    game.player = createPlayer(resolvedHero.id);
     game.bossDefeated = false;
     game.story = createStoryState();
-    game.visitedCities = new Set(["ZÜRICH"]);
+
+    const startZoneId =
+      resolvedHero.canton === "ZH"
+        ? 1
+        : typeof resolvedHero.homeZoneId === "number" && ZONES[resolvedHero.homeZoneId]
+        ? resolvedHero.homeZoneId
+        : 1;
+
+    // Initialize Branching Swiss Canton Story RPG State (when js/rpg.js is loaded)!
+    if (window.ZCR && window.ZCR.createRpgState) {
+      game.rpg = window.ZCR.createRpgState(resolvedHero.canton || "ZH", null, {
+        canton: resolvedHero.canton || "ZH",
+        cantonName: resolvedHero.cantonName,
+        homeStation: resolvedHero.canton === "ZH" ? "Bahnhofstrasse / Zürich HB" : resolvedHero.homeStation,
+        homeZoneId: startZoneId
+      });
+    } else {
+      game.rpg = null;
+    }
+
+    const startCity = (ZONES[startZoneId] && ZONES[startZoneId].city) || "ZÜRICH";
+    game.visitedCities = new Set([startCity]);
     game.completedCantons = new Set();
     game.caughtAirports = new Set();
     game.clearedPrimeFloors = new Set();
@@ -1024,14 +1211,20 @@
     game.hitstopTimer = 0;
     game.shakeTimer = 0;
     game.summons = [];
-    // Start right on ZÜRICH BAHNHOFSTRASSE (Zone 1) next to Ambassador Keller & Paradeplatz!
-    loadZone(1, 420);
+    // Start each Canton Hero right in their own Home Canton!
+    loadZone(startZoneId, 420);
     if (isHolidayMode && isHolidayMode()) {
       game.player.chf += 50;
       addFloatText(t("holidayGiftToast"), VIEW_W / 2, 185, "#fde047");
       if (audio.sfxHolidayBells) audio.sfxHolidayBells();
     }
-    game.mode = "dossier"; // Present Chapter 1 Mission Briefing!
+    if (game.rpg && opts && opts.openPrologue && window.ZCR && window.ZCR.buildDialogue) {
+      game.rpg.activeDialogue = window.ZCR.buildDialogue("dlg_prologue", game.rpg, game.player);
+      game.rpg.dialogueCursor = 0;
+      game.mode = "dialogue";
+    } else {
+      game.mode = "dossier"; // Present Mission / Story Board!
+    }
     syncHeaderButtonStates();
     audio.sfxMissionComplete();
     audio.playMusic("street");
@@ -1235,7 +1428,7 @@
       audio.speakZoneArrival(zone);
     }
     p.x = zone.isParaglideZone ? Math.min(spawnX, 580) : spawnX;
-    p.z = zone.hasSwimmableLake ? 545 : 580;
+    p.z = zone.isIndoorPool ? 454 : zone.hasSwimmableLake ? 484 : 556;
     p.y = 0;
     p.vx = 0;
     p.vz = 0;
@@ -1344,6 +1537,15 @@
       hp: 16,
       hitShake: 0
     }));
+    // Ensure the player never spawns inside a solid street blockage (platform, crate, mystery box, or ladder)!
+    if (!p.inFighterJet && !p.isParagliding && !p.isHydroflying && !p.inWater) {
+      const safeP = pushOutOfSolidObstacles(p.x, p.z, p.y || 0, {
+        extraPadX: p.inTank ? 26 : p.inRobot ? 12 : 0,
+        maxZ: zone.hasSwimmableLake && !p.waterGearMode ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) - 6 : Z_MAX
+      });
+      p.x = safeP.x;
+      p.z = safeP.z;
+    }
     game.hazards = [];
     game.groundWaves = [];
     game.hazardKind = vLayout.hazardKind || "barrel";
@@ -1413,6 +1615,14 @@
       if (zResp && zResp.killedSlots && zResp.killedSlots.has(slotKey)) return null;
       const clampedEx = Math.max(120, Math.min(zone.width - 120, ex));
       const foe = spawnEnemy(templateKey, clampedEx, ez, inWater);
+      if (!inWater && !foe.isAerial && !foe.isParagliding && !foe.isHydroflying) {
+        const safeE = pushOutOfSolidObstacles(foe.x, foe.z, foe.y || 0, {
+          extraPadX: foe.isEnemyTank ? 22 : 0,
+          maxZ: zone.hasSwimmableLake ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) - 8 : Z_MAX
+        });
+        foe.x = safeE.x;
+        foe.z = safeE.z;
+      }
       foe.spawnSlotKey = slotKey;
       game.enemies.push(foe);
       return foe;
@@ -1523,7 +1733,7 @@
           // Ensure diverse squad mix (Vanguard + Slow/Frost Caster + Dizzy/Heal Support) so enemies collaborate!
           gType = i % 2 === 0 ? gangPool[i % gangPool.length] : tacticalHumanCycle[(i + index) % tacticalHumanCycle.length];
         }
-        const maxLandZ = zone.hasSwimmableLake ? 572 : Z_MAX - 24;
+        const maxLandZ = zone.hasSwimmableLake ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) - 18 : Z_MAX - 24;
         const pz = Z_MIN + 18 + ((i * 37) % Math.max(30, maxLandZ - Z_MIN - 18));
         pushZoneSlotEnemy(`land_${i}`, gType, px, pz, false);
       });
@@ -1531,19 +1741,22 @@
 
     // Spawn Airport Criminals (ZRH/BSL/GVA) OR Asia-Pacific Station Chiefs (Shanghai/Singapore/Tokyo/Sydney)!
     if (zone.airportCode && ["ZRH", "BSL", "GVA"].includes(zone.airportCode) && !game.caughtAirports.has(zone.airportCode)) {
-      game.enemies.push(spawnEnemy("fugitive", 1780, 585, false));
+      game.enemies.push(spawnEnemy("fugitive", 1780, 560, false));
     }
     if (zone.apacBossId && !game.story.apacCleared.has(zone.apacBossId)) {
-      game.enemies.push(spawnEnemy("fugitive", 1720, 585, false));
+      game.enemies.push(spawnEnemy("fugitive", 1720, zone.hasSwimmableLake ? 486 : 560, false));
     }
 
     if (zone.hasSwimmableLake && zone.waterEnemyCount) {
       const waterPool = getZoneWaterBeastPool ? getZoneWaterBeastPool(zone) : ["swan", "diver"];
       const totalWater = !zone.isIndoorPool ? Math.max(4, zone.waterEnemyCount + 1) : zone.waterEnemyCount;
+      const wl = zone.waterZStart || (zone.isIndoorPool ? 492 : 536);
+      const waterBand = Math.max(50, Z_MAX - wl - 38);
       for (let w = 0; w < totalWater; w++) {
         // Outdoor Rivers & Lakes always spawn both Aquatic Beasts/Divers AND soaring Hydroflyer Jet-Aces!
         const wType = !zone.isIndoorPool && w >= totalWater - 1 ? "hydroflyer" : waterPool[w % waterPool.length];
-        pushZoneSlotEnemy(`water_${w}`, wType, 520 + w * 410, 620 + (w % 2) * 34, true);
+        const wz = Math.min(Z_MAX - 14, Math.round(wl + 22 + ((w % 3) / 2.2) * waterBand));
+        pushZoneSlotEnemy(`water_${w}`, wType, 520 + w * 430, wz, true);
       }
     }
 
@@ -1679,13 +1892,19 @@
     return true;
   }
 
-  // --- 2.5D PLATFORM SURFACE & LADDER HELPERS ---
+  // --- 2.5D PLATFORM SURFACE, SOLID STREET BLOCKAGE & LADDER HELPERS ---
+  function getPlatformSolidHalfZ(plat) {
+    return Math.min((plat && plat.zHalf) || 24, 20);
+  }
+
   function getSupportingPlatformY(x, z, currY, prevY = currY, dropThrough = false) {
-    if (dropThrough) return 0;
     let bestH = 0;
     for (const plat of game.platforms) {
-      const halfW = plat.w / 2 - 4;
-      if (Math.abs(x - plat.x) <= halfW && Math.abs(z - plat.z) <= plat.zHalf) {
+      // Only allow ↓+Space drop-through on open elevated catwalks, NEVER inside solid ground blocks!
+      if (dropThrough && plat.isCatwalk) continue;
+      const halfW = plat.w / 2 + 4;
+      const halfZ = getPlatformSolidHalfZ(plat);
+      if (Math.abs(x - plat.x) <= halfW && Math.abs(z - plat.z) <= halfZ) {
         if (prevY >= plat.height - 10 && plat.height > bestH) {
           bestH = plat.height;
         }
@@ -1699,7 +1918,7 @@
     if (!p || p.inWater || p.isParagliding) return null;
     for (const lad of game.ladders) {
       if (
-        Math.abs(p.x - lad.x) <= 28 &&
+        Math.abs(p.x - lad.x) <= 36 &&
         Math.abs(p.z - lad.z) <= 34 &&
         p.y >= (lad.bottomY || 0) - 8 &&
         p.y <= lad.topY + 14
@@ -1708,6 +1927,170 @@
       }
     }
     return null;
+  }
+
+  function resolveSingleObstacleAABB(prevX, prevZ, rx, rz, cx, cz, halfW, halfZ, minZ, maxZ, minX, maxX) {
+    if (Math.abs(rx - cx) >= halfW || Math.abs(rz - cz) >= halfZ) {
+      return { x: rx, z: rz, blockedX: false, blockedZ: false, hit: false };
+    }
+    const wasOutsideX = Math.abs(prevX - cx) >= halfW - 0.5;
+    const wasOutsideZ = Math.abs(prevZ - cz) >= halfZ - 0.5;
+    let outX = rx;
+    let outZ = rz;
+    let blockedX = false;
+    let blockedZ = false;
+    if (wasOutsideX && !wasOutsideZ) {
+      outX = prevX < cx ? cx - halfW : cx + halfW;
+      blockedX = true;
+    } else if (wasOutsideZ && !wasOutsideX) {
+      const candZ = prevZ < cz ? cz - halfZ : cz + halfZ;
+      if (candZ >= minZ && candZ <= maxZ) {
+        outZ = candZ;
+        blockedZ = true;
+      } else {
+        outX = prevX < cx ? cx - halfW : cx + halfW;
+        blockedX = true;
+      }
+    } else {
+      const penX = halfW - Math.abs(rx - cx);
+      const penZ = halfZ - Math.abs(rz - cz);
+      const candZ = rz <= cz ? cz - halfZ : cz + halfZ;
+      if (penX <= penZ || candZ < minZ || candZ > maxZ) {
+        outX = rx <= cx ? cx - halfW : cx + halfW;
+        blockedX = true;
+      } else {
+        outZ = candZ;
+        blockedZ = true;
+      }
+    }
+    outX = Math.max(minX, Math.min(maxX, outX));
+    outZ = Math.max(minZ, Math.min(maxZ, outZ));
+    return { x: outX, z: outZ, blockedX, blockedZ, hit: true };
+  }
+
+  function resolveLadderCollision(prevX, prevZ, nextX, nextZ, yVal, extraPadX = 0) {
+    if (!game.ladders || game.ladders.length === 0) {
+      return { x: nextX, z: nextZ, blockedX: false, blockedZ: false };
+    }
+    const zone = ZONES[game.zoneIndex];
+    const maxX = zone ? zone.width - 42 : 2400;
+    let rx = nextX;
+    let rz = nextZ;
+    let blockedX = false;
+    let blockedZ = false;
+    const halfW = 24 + extraPadX; // Solid ladder rail width + shoulder clearance
+    const halfZ = 15;             // Solid depth footprint around lad.z
+    for (const lad of game.ladders) {
+      const botY = lad.bottomY || 0;
+      // Clear when standing/walking atop the upper catwalk or jumping above the ladder!
+      if (yVal >= lad.topY - 8 || yVal + 72 < botY) continue;
+      const res = resolveSingleObstacleAABB(prevX, prevZ, rx, rz, lad.x, lad.z, halfW, halfZ, Z_MIN, Z_MAX, 42, maxX);
+      if (res.hit) {
+        rx = res.x;
+        rz = res.z;
+        if (res.blockedX) blockedX = true;
+        if (res.blockedZ) blockedZ = true;
+      }
+    }
+    return { x: rx, z: rz, blockedX, blockedZ };
+  }
+
+  // Unified Solid 3D Street Blockage Collision (Solid Platforms, Catwalk Pillars, Breakable Crates, Grounded Mystery Boxes & Ladders!)
+  function resolveWorldObstacleCollision(prevX, prevZ, nextX, nextZ, yVal, opts = {}) {
+    const zone = ZONES[game.zoneIndex];
+    const minX = 42;
+    const maxX = zone ? zone.width - 42 : 2400;
+    const minZ = typeof opts.minZ === "number" ? opts.minZ : Z_MIN;
+    const maxZ = typeof opts.maxZ === "number" ? opts.maxZ : Z_MAX;
+    const extraPadX = opts.extraPadX || 0;
+    const includeLadders = opts.includeLadders !== false;
+    const crushCrates = Boolean(opts.crushCrates);
+
+    let rx = nextX;
+    let rz = nextZ;
+    let blockedX = false;
+    let blockedZ = false;
+    let hitBox = null;
+
+    const applyBox = (cx, cz, halfW, halfZ) => {
+      const res = resolveSingleObstacleAABB(prevX, prevZ, rx, rz, cx, cz, halfW, halfZ, minZ, maxZ, minX, maxX);
+      if (res.hit) {
+        rx = res.x;
+        rz = res.z;
+        if (res.blockedX) {
+          blockedX = true;
+          hitBox = { cx, cz, halfW, halfZ };
+        }
+        if (res.blockedZ) {
+          blockedZ = true;
+          if (!hitBox) hitBox = { cx, cz, halfW, halfZ };
+        }
+      }
+    };
+
+    // Two solver passes ensure adjacent obstacles cleanly separate without tunneling!
+    for (let pass = 0; pass < 2; pass++) {
+      // 1. Solid Street Platforms & Elevated Catwalk Support Pillars
+      if (game.platforms && game.platforms.length > 0) {
+        for (const plat of game.platforms) {
+          if (yVal >= plat.height - 8) continue; // Cleared the top surface (jumping/standing on top)!
+          if (plat.isCatwalk) {
+            // Elevated catwalk archway is open in the middle; twin outer support pillars are solid!
+            const leftPilX = plat.x - plat.w / 2 + 15;
+            const rightPilX = plat.x + plat.w / 2 - 15;
+            applyBox(leftPilX, plat.z, 12 + extraPadX, 14);
+            applyBox(rightPilX, plat.z, 12 + extraPadX, 14);
+          } else {
+            // Solid ground-resting 3D block (wooden crate deck, stone ledge, tech pod, cargo pallet, ice block)!
+            applyBox(plat.x, plat.z, plat.w / 2 + 12 + extraPadX, getPlatformSolidHalfZ(plat));
+          }
+        }
+      }
+
+      // 2. Breakable Street Crates & Barrels (Solid until smashed — or crushed by Panzer 87 Tank!)
+      if (game.crates && game.crates.length > 0) {
+        for (let ci = game.crates.length - 1; ci >= 0; ci--) {
+          const cr = game.crates[ci];
+          const cMinY = cr.y || 0;
+          const cTopY = cMinY + 38;
+          if (yVal >= cTopY - 4 || yVal + 62 <= cMinY) continue;
+          const halfW = 24 + extraPadX;
+          const halfZ = 16;
+          if (crushCrates && Math.abs(rx - cr.x) < halfW && Math.abs(rz - cr.z) < halfZ) {
+            if (damageBreakableCrate(cr, 999)) game.crates.splice(ci, 1);
+            continue;
+          }
+          applyBox(cr.x, cr.z, halfW, halfZ);
+        }
+      }
+
+      // 3. Grounded / Platform-Level ? Mystery Boxes (Floating overhead boxes remain freely jump-bonkable from below!)
+      if (game.mysteryBoxes && game.mysteryBoxes.length > 0) {
+        for (const mb of game.mysteryBoxes) {
+          if (mb.floating) continue;
+          const mbY = mb.y || 0;
+          const mbTopY = mbY + 40;
+          if (yVal >= mbTopY - 4 || yVal + 54 <= mbY) continue;
+          applyBox(mb.x, mb.z, 24 + extraPadX, 16);
+        }
+      }
+
+      // 4. Solid Ladder Rails (when not actively climbing)
+      if (includeLadders && game.ladders && game.ladders.length > 0) {
+        for (const lad of game.ladders) {
+          const botY = lad.bottomY || 0;
+          if (yVal >= lad.topY - 8 || yVal + 72 < botY) continue;
+          applyBox(lad.x, lad.z, 24 + extraPadX, 15);
+        }
+      }
+    }
+
+    return { x: rx, z: rz, blockedX, blockedZ, hitBox };
+  }
+
+  function pushOutOfSolidObstacles(x, z, yVal = 0, opts = {}) {
+    const res = resolveWorldObstacleCollision(x, z, x, z, yVal, opts);
+    return { x: res.x, z: res.z };
   }
 
   function openTreasureChest(ch) {
@@ -1933,7 +2316,7 @@
     const p = game.player;
     const npc = getZoneStoryNPC(game.zoneIndex, game.story, game.bossDefeated);
     if (!npc || p.inWater) return null;
-    if (Math.abs(p.x - npc.x) <= 88 && Math.abs(p.z - npc.z) <= 75) return npc;
+    if (Math.abs(p.x - npc.x) <= 92 && Math.abs(p.z - npc.z) <= 95) return npc;
     return null;
   }
 
@@ -2176,14 +2559,14 @@
       label: label || "",
       startX: p.x,
       startZ: p.z,
-      endZ: 468,
+      endZ: DOOR_THRESHOLD_Z,
       timer: 0,
       totalTicks: 40,
       onComplete: onComplete || null
     };
   }
 
-  function startPortalExit(targetType, doorX, endZ = 550, onComplete = null) {
+  function startPortalExit(targetType, doorX, endZ = null, onComplete = null) {
     const p = game.player;
     game.skillTarget = null;
     if (!p) {
@@ -2194,8 +2577,19 @@
     }
     if (audio.sfxSlideDoor) audio.sfxSlideDoor(true);
     else audio.sfxDoor();
+    const zone = ZONES[game.zoneIndex];
+    const safeEndZ =
+      endZ !== null && endZ !== undefined
+        ? zone && zone.hasSwimmableLake
+          ? Math.min(endZ, (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) - 18)
+          : endZ
+        : zone && zone.isIndoorPool
+        ? 454
+        : zone && zone.hasSwimmableLake
+        ? 474
+        : 484;
     p.x = doorX;
-    p.z = 468;
+    p.z = DOOR_THRESHOLD_Z;
     p.y = 0;
     p.supportY = 0;
     p.onLadder = false;
@@ -2209,7 +2603,6 @@
     p._portalAlpha = 0.15;
     p._forcePortalWalk = true;
     p._inDoorwayThreshold = true;
-    const zone = ZONES[game.zoneIndex];
     if (zone) {
       game.camX = Math.max(0, Math.min(zone.width - VIEW_W, doorX - VIEW_W * 0.45));
     }
@@ -2221,8 +2614,8 @@
       doorX,
       label: "",
       startX: doorX,
-      startZ: 468,
-      endZ,
+      startZ: DOOR_THRESHOLD_Z,
+      endZ: safeEndZ,
       timer: 0,
       totalTicks: 38,
       onComplete: onComplete || null
@@ -3348,7 +3741,7 @@
         kind,
         x: Math.max(60, Math.min(zoneW - 60, baseX + offsetSide)),
         z: baseZ + (count > 1 ? (i % 2 === 0 ? -14 : 14) : 0),
-        y: kind === "phoenix" || kind === "owl_companion" ? 96 : 0,
+        y: kind === "phoenix" || kind === "owl_companion" || kind === "gold_drone" ? 96 : 0,
         facing: p.facing,
         atkCd: 8 + i * 6,
         atkAnim: 0,
@@ -3485,73 +3878,11 @@
   function triggerSkillSlot(slotIdx) {
     const p = game.player;
     if (!p || game.mode !== "street" || (p.resurrectTimer || 0) > 0) return;
-    const hSkills = p.heroSkills || HERO_SKILLS;
-    const sk = hSkills[slotIdx];
-    if (!sk) return;
-
-    const skKey = sk.kind || sk.id;
-    const skName = locText(sk.name);
-
-    if (p.level < sk.unlockLv) {
-      audio.sfxError();
-      addFloatText(`🔒 ${t("hudUnlockAt", { lv: sk.unlockLv })} (${skName})`, p.x - game.camX, p.z - p.y - 115, "#fca5a5");
-      return;
-    }
-    if (sk.isPassive) {
-      audio.sfxCursor();
-      addFloatText(t("hudPassiveToast", { skill: skName }), p.x - game.camX, p.z - p.y - 115, "#4ade80");
-      return;
-    }
-    if ((p.skillCds[skKey] || 0) > 0) {
-      audio.sfxError();
-      const remCd = p.skillCds[skKey] || 0;
-      const totalSec = Math.ceil(remCd / 60);
-      const secs =
-        remCd >= 3600
-          ? `${Math.floor(totalSec / 60)}:${String(totalSec % 60).padStart(2, "0")}`
-          : (remCd / 60).toFixed(1);
-      addFloatText(`${skName} — ${t("hudSkillCd", { sec: secs })}`, p.x - game.camX, p.z - p.y - 115, "#fca5a5");
-      return;
-    }
-    const reqMp = computeSkillMpCost ? computeSkillMpCost(sk, p.level) : sk.mpCost;
-    if (p.mp < reqMp) {
-      audio.sfxError();
-      addFloatText(t("hudNeedMp", { mp: reqMp }), p.x - game.camX, p.z - p.y - 115, "#7dd3fc");
-      return;
-    }
-
-    const spec = getSkillTargetSpec ? getSkillTargetSpec(skKey) : { mode: "none", radius: 0 };
-    if (!spec || spec.mode === "none") {
-      game.skillTarget = null;
-      castHeroSkill(slotIdx, null);
-      return;
-    }
-
-    // Pressing the SAME key a second time while already aiming quick-casts at mouse cursor (or smart-auto-target)!
-    if (game.skillTarget && game.skillTarget.slotIdx === slotIdx) {
-      const quickTarget = game.mouse.active
-        ? resolveMouseWorldTarget(game.mouse.screenX, game.mouse.screenY, game.skillTarget)
-        : null;
-      game.skillTarget = null;
-      castHeroSkill(slotIdx, quickTarget);
-      return;
-    }
-
-    // Enter Live Mouse-Click Targeting Mode!
-    game.skillTarget = {
-      slotIdx,
-      skKey,
-      mode: spec.mode,
-      radius: spec.radius || 110,
-      allowSelf: Boolean(spec.allowSelf),
-      color: sk.color || "#38bdf8",
-      icon: spec.icon || "🎯",
-      name: skName
-    };
-    audio.sfxCursor();
+    game.skillTarget = null;
+    castHeroSkill(slotIdx, null);
   }
 
-  // --- ALL 16 MYTHIC HEROES × 4 ABILITIES = 64 SPELLS & LV.6 ULTIMATES (WITH FULL MOUSE-CLICK TARGETING)! ---
+  // --- ALL 26 SWISS CANTON HEROES × 4 ABILITIES = 104 SPELLS & LV.6 ULTIMATES (INSTANT NEARBY-ENEMY AUTO-TARGET)! ---
   function castHeroSkill(slotIdx, targetOpts = null) {
     const p = game.player;
     const hSkills = p.heroSkills || HERO_SKILLS;
@@ -3587,7 +3918,8 @@
     }
 
     const reqMp = computeSkillMpCost ? computeSkillMpCost(sk, p.level) : sk.mpCost;
-    const cdDuration = computeSkillCooldownTicks ? computeSkillCooldownTicks(sk, slotIdx) : sk.cdTicks;
+    const rawCdDuration = computeSkillCooldownTicks ? computeSkillCooldownTicks(sk, slotIdx) : sk.cdTicks;
+    const cdDuration = hasUnlockedPassive(p, "precision_gear") ? Math.max(20, Math.round(rawCdDuration * 0.75)) : rawCdDuration;
 
     if (p.mp < reqMp) {
       audio.sfxError();
@@ -3602,7 +3934,9 @@
     const zone = ZONES[game.zoneIndex];
     const sx = p.x - game.camX;
     const sy = p.z - p.y - 54;
-    const spellPower = 26 + p.level * 7 + Math.round((p.stats.punch + p.stats.kick) * 0.45);
+    const hydroCoreMult = hasUnlockedPassive(p, "hydro_core") ? 1.20 : 1.0;
+    const jobSpellMult = p.jobSkillDmgMult || 1.0;
+    const spellPower = Math.round((26 + p.level * 7 + Math.round((p.stats.punch + p.stats.kick) * 0.45)) * hydroCoreMult * jobSpellMult);
 
     // Smart fallback target when quick-cast or invoked directly without mouse coordinates
     const findClosestEnemyNear = (wx, wz, maxRange = 640) => {
@@ -3620,7 +3954,7 @@
     };
 
     const maxBlinkX = zone.isParaglideZone && !p.isParagliding ? (zone.cliffLaunchX || 740) - 12 : zone.width - 52;
-    const defaultTargetEnemy = findClosestEnemyNear(p.x + p.facing * 120, p.z, 540);
+    const defaultTargetEnemy = findClosestEnemyNear(p.x + p.facing * 45, p.z, 620);
     const tX =
       targetOpts && typeof targetOpts.worldX === "number"
         ? Math.max(52, Math.min(maxBlinkX, targetOpts.worldX))
@@ -3706,6 +4040,12 @@
         p.supportY = destSupportY || 0;
         p.y = p.supportY;
         p.vy = 0;
+        const safeTele = pushOutOfSolidObstacles(p.x, p.z, p.y, {
+          extraPadX: p.inTank ? 26 : p.inRobot ? 12 : 0,
+          maxZ: zone.hasSwimmableLake && !p.waterGearMode ? (zone.waterZStart || 590) - 6 : Z_MAX
+        });
+        p.x = safeTele.x;
+        p.z = safeTele.z;
       }
       p.rootTimer = 0;
       p.slowTimer = 0;
@@ -4320,6 +4660,574 @@
       p.ultMaxTimer = 780;
       p.hp = Math.min(p.maxHp, p.hp + 55);
       addBubble(`🗡️ ${skName}!!`, p, 95);
+
+    // ==================== 5. 10 BRAND-NEW SWISS CANTON HERO SKILL KITS (OW, NW, ZG, BL, SH, AR, GR, AG, TG, NE) ====================
+    // --- OBWALDEN (OW): VAULT KEYKEEPER ---
+    } else if (skKey === "key_seal") {
+      audio.sfxHeavyHit();
+      p.state = "punch";
+      p.stateTimer = 14;
+      const aim = computeAimVector(15.5);
+      game.chaosOrbs.push({
+        id: uidCounter++,
+        visualKind: "heraldic_key",
+        targetEnemy: tEnemy || null,
+        x: p.x + p.facing * 32,
+        z: p.z,
+        y: (p.y || 0) + 44,
+        vx: aim.vx,
+        vz: aim.vz,
+        color: "#dc2626",
+        stunTicks: 180,
+        damage: Math.round(spellPower * 1.32),
+        life: 48
+      });
+      addFloatText(`🗝️ ${skName}!`, sx, sy - 58, "#fca5a5");
+    } else if (skKey === "sanctuary_ward") {
+      audio.sfxBuyEat();
+      const healAmt = Math.round((46 + p.level * 5) * (p.jobHealMult || 1));
+      p.hp = Math.min(p.maxHp, p.hp + healAmt);
+      const wardX = targetOpts && typeof targetOpts.worldX === "number" ? tX : p.x;
+      const wardZ = targetOpts && typeof targetOpts.worldZ === "number" ? tZ : p.z;
+      hitEnemiesInRadius(wardX, wardZ, 135, spellPower * 0.85, null, (e) => {
+        e.stunTimer = Math.max(e.stunTimer || 0, 50);
+      });
+      game.spellZones.push({
+        id: uidCounter++,
+        kind: "sanctuary_ward",
+        x: wardX,
+        z: wardZ,
+        radius: 125,
+        damage: Math.round(spellPower * 0.35),
+        healPlayer: 8,
+        timer: 240,
+        tickCd: 34
+      });
+      addFloatText(`🔑 ${skName} (+${healAmt} HP)!`, wardX - game.camX, wardZ - 84, "#fde047");
+    } else if (skKey === "ult_citadel_gate") {
+      audio.sfxGroundSlam();
+      triggerImpact(3, 12, 6);
+      hitEnemiesInRadius(tX, tZ, 165, spellPower * 1.45, null, (e) => {
+        e.stunTimer = 160;
+      });
+      game.spellZones.push({
+        id: uidCounter++,
+        kind: "citadel_gate",
+        x: tX,
+        z: tZ,
+        radius: 155,
+        damage: Math.round(spellPower * 0.5),
+        timer: 240,
+        tickCd: 36
+      });
+      spawnHeroSummon("key_sentinel", 2, 680, { x: tX, z: tZ });
+      p.ultKind = "ult_citadel_gate";
+      p.ultTimer = 540;
+      p.ultMaxTimer = 540;
+      addBubble(`🏰 ${skName}!!`, p, 95);
+
+    // --- NIDWALDEN (NW): DOUBLE-KEY MARKSMAN ---
+    } else if (skKey === "twin_bolt") {
+      audio.sfxSwing();
+      const aim = computeAimVector(17.5);
+      for (let b = 0; b < 2; b++) {
+        game.chaosOrbs.push({
+          id: uidCounter++,
+          visualKind: "twin_bolt",
+          pierce: true,
+          hitSet: new Set(),
+          x: p.x + p.facing * (28 + b * 22),
+          z: Math.max(Z_MIN + 8, Math.min(Z_MAX - 8, p.z + (b === 0 ? -9 : 9))),
+          y: (p.y || 0) + 44,
+          vx: aim.vx,
+          vz: aim.vz,
+          color: "#f8fafc",
+          damage: Math.round(spellPower * 0.85),
+          life: 44
+        });
+      }
+      addFloatText(`🏹 ${skName}!`, sx, sy - 58, "#f8fafc");
+    } else if (skKey === "grappling_vault") {
+      audio.sfxEvasion();
+      const startX = p.x;
+      const startZ = p.z;
+      game.spellBeams.push({ x1: startX, y1: startZ - 42, x2: tX, y2: tZ - 42, color: "#e2e8f0", timer: 18 });
+      executeTeleportTo(tX, tZ, tLandingY, "#dc2626");
+      // Slash foes near midpoint and landing point!
+      hitEnemiesInRadius((startX + tX) * 0.5, (startZ + tZ) * 0.5, 105, spellPower * 0.85, null);
+      hitEnemiesInRadius(p.x, p.z, 115, spellPower * 0.95, null, (e) => {
+        e.stunTimer = Math.max(e.stunTimer || 0, 55);
+      });
+      addFloatText(`🪝 ${skName}!`, p.x - game.camX, p.z - 88, "#fca5a5");
+    } else if (skKey === "ult_alpine_barrage") {
+      audio.sfxMetamorphosis();
+      hitEnemiesInRadius(tX, tZ, 165, spellPower * 0.9, 0, (e) => {
+        e.rootTimer = Math.max(e.rootTimer || 0, 120);
+      });
+      game.spellZones.push({
+        id: uidCounter++,
+        kind: "alpine_barrage",
+        x: tX,
+        z: tZ,
+        radius: 165,
+        damage: Math.round(spellPower * 0.62),
+        timer: 480,
+        tickCd: 26
+      });
+      p.ultKind = "ult_alpine_barrage";
+      p.ultTimer = 480;
+      p.ultMaxTimer = 480;
+      addBubble(`🏹 ${skName}!!`, p, 95);
+
+    // --- ZUG (ZG): CRYPTO-GOLD SOVEREIGN ---
+    } else if (skKey === "gold_barrage") {
+      audio.sfxCoin();
+      const aim = computeAimVector(16);
+      for (let g = -1; g <= 1; g++) {
+        game.chaosOrbs.push({
+          id: uidCounter++,
+          visualKind: "gold_bullion",
+          pierce: true,
+          hitSet: new Set(),
+          bonusChfOnHit: 8,
+          x: p.x + p.facing * 30,
+          z: Math.max(Z_MIN + 8, Math.min(Z_MAX - 8, p.z + g * 16)),
+          y: (p.y || 0) + 42,
+          vx: aim.vx,
+          vz: aim.vz + g * 1.5,
+          color: "#facc15",
+          damage: Math.round(spellPower * 0.78),
+          life: 44
+        });
+      }
+      addFloatText(`🪙 ${skName}!`, sx, sy - 58, "#facc15");
+    } else if (skKey === "market_freeze") {
+      audio.sfxManaBurn();
+      hitEnemiesInRadius(tX, tZ, 135, spellPower * 0.85, 0, (e) => {
+        e.stunTimer = Math.max(e.stunTimer || 0, 140);
+        e.banishTimer = Math.max(e.banishTimer || 0, 240);
+      });
+      game.spellZones.push({
+        id: uidCounter++,
+        kind: "market_freeze",
+        x: tX,
+        z: tZ,
+        radius: 135,
+        damage: Math.round(spellPower * 0.42),
+        timer: 240,
+        tickCd: 34
+      });
+      addFloatText(`❄️ ${skName}!`, tX - game.camX, tZ - 84, "#38bdf8");
+    } else if (skKey === "ult_sovereign_vault") {
+      audio.sfxGroundSlam();
+      audio.sfxCoin();
+      triggerImpact(3, 12, 6);
+      p.chf += 200;
+      hitEnemiesInRadius(tX, tZ, 175, spellPower * 1.5, null, (e) => {
+        e.stunTimer = 170;
+      });
+      game.spellZones.push({
+        id: uidCounter++,
+        kind: "sovereign_vault",
+        x: tX,
+        z: tZ,
+        radius: 160,
+        damage: Math.round(spellPower * 0.5),
+        timer: 260,
+        tickCd: 34
+      });
+      spawnHeroSummon("gold_drone", 1, 720, { x: tX, z: tZ });
+      p.ultKind = "ult_sovereign_vault";
+      p.ultTimer = 540;
+      p.ultMaxTimer = 540;
+      addBubble(`🪙 ${skName} (+CHF 200)!!`, p, 95);
+
+    // --- BASEL-LANDSCHAFT (BL): ALCHEMICAL CHEMIST ---
+    } else if (skKey === "acid_flask") {
+      audio.sfxSplash();
+      hitEnemiesInRadius(tX, tZ, 125, spellPower * 0.72, 0, (e) => {
+        e.banishTimer = Math.max(e.banishTimer || 0, 200);
+        e.quillPoisonTimer = Math.max(e.quillPoisonTimer || 0, 240);
+      });
+      game.spellZones.push({
+        id: uidCounter++,
+        kind: "acid_flask",
+        x: tX,
+        z: tZ,
+        radius: 125,
+        damage: Math.round(spellPower * 0.5),
+        timer: 240,
+        tickCd: 30
+      });
+      addFloatText(`🧪 ${skName}!`, tX - game.camX, tZ - 84, "#4ade80");
+    } else if (skKey === "remedy_mist") {
+      audio.sfxBuyEat();
+      const brewMult = (hasUnlockedPassive(p, "potent_brew") ? 1.5 : 1.0) * (p.jobHealMult || 1.0);
+      const healAmt = Math.round((55 + p.level * 5) * brewMult);
+      p.hp = Math.min(p.maxHp, p.hp + healAmt);
+      p.poisonTimer = 0;
+      p.dizzyTimer = 0;
+      p.slowTimer = 0;
+      p.rootTimer = 0;
+      p.orchardHasteTimer = Math.max(p.orchardHasteTimer || 0, 240);
+      const mistX = targetOpts && typeof targetOpts.worldX === "number" ? tX : p.x;
+      const mistZ = targetOpts && typeof targetOpts.worldZ === "number" ? tZ : p.z;
+      game.spellZones.push({
+        id: uidCounter++,
+        kind: "remedy_mist",
+        x: mistX,
+        z: mistZ,
+        radius: 130,
+        damage: 0,
+        healPlayer: 10,
+        timer: 180,
+        tickCd: 40
+      });
+      addFloatText(`💊 ${skName} (+${healAmt} HP & CLEANSE)!`, mistX - game.camX, mistZ - 84, "#fca5a5");
+    } else if (skKey === "ult_panacea_nova") {
+      audio.sfxMetamorphosis();
+      p.hp = p.maxHp;
+      p.poisonTimer = 0;
+      p.dizzyTimer = 0;
+      p.slowTimer = 0;
+      hitEnemiesInRadius(tX, tZ, 210, spellPower * 1.25, null, (e) => {
+        e.quillPoisonTimer = 360;
+      });
+      game.spellZones.push({
+        id: uidCounter++,
+        kind: "panacea_nova",
+        x: tX,
+        z: tZ,
+        radius: 185,
+        damage: Math.round(spellPower * 0.58),
+        healPlayer: 14,
+        timer: 480,
+        tickCd: 30
+      });
+      p.ultKind = "ult_panacea_nova";
+      p.ultTimer = 480;
+      p.ultMaxTimer = 480;
+      addBubble(`✨ ${skName}!!`, p, 95);
+
+    // --- SCHAFFHAUSEN (SH): RHEINFALL RAM VANGUARD ---
+    } else if (skKey === "ram_charge") {
+      audio.sfxGroundSlam();
+      triggerImpact(2, 8, 5);
+      const aim = computeAimVector(1);
+      const destX = Math.max(54, Math.min(maxBlinkX, p.x + aim.dirX * 220));
+      const destZ = Math.max(Z_MIN + 10, Math.min(Z_MAX - 10, p.z + aim.dirZ * 120));
+      const midX = (p.x + destX) * 0.5;
+      const midZ = (p.z + destZ) * 0.5;
+      executeTeleportTo(destX, destZ, tLandingY, "#facc15");
+      hitEnemiesInRadius(midX, midZ, 115, spellPower * 1.1, p.facing * 12, (e) => {
+        e.stunTimer = Math.max(e.stunTimer || 0, 125);
+      });
+      hitEnemiesInRadius(p.x, p.z, 125, spellPower * 1.15, p.facing * 14, (e) => {
+        e.stunTimer = Math.max(e.stunTimer || 0, 145);
+      });
+      addFloatText(`🐏 ${skName}!`, p.x - game.camX, p.z - 88, "#facc15");
+    } else if (skKey === "rhine_torrent") {
+      audio.sfxSplash();
+      const aim = computeAimVector(15.5);
+      game.chaosOrbs.push({
+        id: uidCounter++,
+        visualKind: "rhine_wave",
+        pierce: true,
+        hitSet: new Set(),
+        x: p.x + p.facing * 32,
+        z: p.z,
+        y: (p.y || 0) + 22,
+        vx: aim.vx,
+        vz: aim.vz,
+        color: "#38bdf8",
+        stunTicks: 75,
+        damage: Math.round(spellPower * 1.28),
+        life: 46
+      });
+      addFloatText(`🌊 ${skName}!`, sx, sy - 58, "#38bdf8");
+    } else if (skKey === "ult_rheinfall_deluge") {
+      audio.sfxSplash();
+      triggerImpact(3, 12, 6);
+      hitEnemiesInRadius(tX, tZ, 195, spellPower * 1.2, null, (e) => {
+        e.stunTimer = Math.max(e.stunTimer || 0, 110);
+      });
+      game.spellZones.push({
+        id: uidCounter++,
+        kind: "rheinfall_deluge",
+        x: tX,
+        z: tZ,
+        radius: 185,
+        damage: Math.round(spellPower * 0.62),
+        timer: 540,
+        tickCd: 28
+      });
+      p.ultKind = "ult_rheinfall_deluge";
+      p.ultTimer = 540;
+      p.ultMaxTimer = 540;
+      addBubble(`🌊 ${skName}!!`, p, 95);
+
+    // --- APPENZELL AUSSERRHODEN (AR): SÄNTIS YODEL RANGER ---
+    } else if (skKey === "alpine_yodel") {
+      audio.sfxLevelUp();
+      game.groundWaves.push({ x: tX, z: tZ, radius: 20, maxRadius: 165, life: 20, maxLife: 20, isPlayerWave: true });
+      hitEnemiesInRadius(tX, tZ, 160, spellPower * 1.0, null, (e) => {
+        e.stunTimer = Math.max(e.stunTimer || 0, 155);
+      });
+      game.spellZones.push({
+        id: uidCounter++,
+        kind: "alpine_yodel",
+        x: tX,
+        z: tZ,
+        radius: 155,
+        damage: Math.round(spellPower * 0.35),
+        timer: 130,
+        tickCd: 34
+      });
+      addFloatText(`📣 ${skName}!`, tX - game.camX, tZ - 84, "#38bdf8");
+    } else if (skKey === "edelweiss_trap") {
+      audio.sfxEntangle();
+      hitEnemiesInRadius(tX, tZ, 125, spellPower * 0.72, 0, (e) => {
+        e.rootTimer = Math.max(e.rootTimer || 0, 240);
+      });
+      game.spellZones.push({
+        id: uidCounter++,
+        kind: "edelweiss_trap",
+        x: tX,
+        z: tZ,
+        radius: 120,
+        damage: Math.round(spellPower * 0.35),
+        timer: 200,
+        tickCd: 42
+      });
+      spawnHeroSummon("wolf", 1, 560, { x: tX, z: tZ });
+      addFloatText(`🌼 ${skName}!`, tX - game.camX, tZ - 84, "#86efac");
+    } else if (skKey === "ult_santis_avalanche") {
+      audio.sfxGroundSlam();
+      triggerImpact(3, 14, 7);
+      hitEnemiesInRadius(tX, tZ, 210, spellPower * 1.35, null, (e) => {
+        e.stunTimer = 180;
+      });
+      game.spellZones.push({
+        id: uidCounter++,
+        kind: "santis_avalanche",
+        x: tX,
+        z: tZ,
+        radius: 190,
+        damage: Math.round(spellPower * 0.62),
+        timer: 480,
+        tickCd: 28
+      });
+      p.ultKind = "ult_santis_avalanche";
+      p.ultTimer = 480;
+      p.ultMaxTimer = 480;
+      addBubble(`🏔️ ${skName}!!`, p, 95);
+
+    // --- GRAUBÜNDEN (GR): TRI-LEAGUE IBEX GUARDIAN ---
+    } else if (skKey === "tri_canton_bolt") {
+      audio.sfxChaosFireball();
+      const aim = computeAimVector(15.5);
+      const triCols = ["#111827", "#0284c7", "#facc15"];
+      for (let i = 0; i < 3; i++) {
+        game.chaosOrbs.push({
+          id: uidCounter++,
+          visualKind: "tri_orb",
+          pierce: true,
+          hitSet: new Set(),
+          x: p.x + p.facing * (28 + i * 10),
+          z: Math.max(Z_MIN + 8, Math.min(Z_MAX - 8, p.z + (i - 1) * 18)),
+          y: (p.y || 0) + 42,
+          vx: aim.vx,
+          vz: aim.vz + (i - 1) * 1.8,
+          color: triCols[i],
+          stunTicks: i === 1 ? 65 : 0,
+          damage: Math.round(spellPower * 0.8),
+          life: 46
+        });
+      }
+      addFloatText(`🔱 ${skName}!`, sx, sy - 58, "#facc15");
+    } else if (skKey === "ibex_leap") {
+      audio.sfxGroundSlam();
+      triggerImpact(3, 10, 6);
+      executeTeleportTo(tX, tZ, tLandingY, "#0284c7");
+      hitEnemiesInRadius(p.x, p.z, 145, spellPower * 1.2, null, (e) => {
+        e.vy = 11;
+        e.y = Math.max(e.y || 0, 5);
+        e.stunTimer = 140;
+      });
+      addFloatText(`🐐 ${skName}!`, p.x - game.camX, p.z - 88, "#38bdf8");
+    } else if (skKey === "ult_alpine_cataclysm") {
+      audio.sfxMetamorphosis();
+      triggerImpact(4, 16, 7);
+      hitEnemiesInRadius(tX, tZ, 215, spellPower * 1.35, null, (e) => {
+        e.stunTimer = 150;
+      });
+      game.spellZones.push({
+        id: uidCounter++,
+        kind: "alpine_cataclysm",
+        x: tX,
+        z: tZ,
+        radius: 195,
+        damage: Math.round(spellPower * 0.68),
+        timer: 540,
+        tickCd: 26
+      });
+      p.ultKind = "ult_alpine_cataclysm";
+      p.ultTimer = 540;
+      p.ultMaxTimer = 540;
+      addBubble(`⚡ ${skName}!!`, p, 95);
+
+    // --- AARGAU (AG): THREE-RIVERS WAVECASTER ---
+    } else if (skKey === "reuss_geyser") {
+      audio.sfxSplash();
+      hitEnemiesInRadius(tX, tZ, 135, spellPower * 1.08, null, (e) => {
+        e.vy = 11.5;
+        e.y = Math.max(e.y || 0, 6);
+        e.stunTimer = Math.max(e.stunTimer || 0, 85);
+      });
+      game.spellZones.push({
+        id: uidCounter++,
+        kind: "reuss_geyser",
+        x: tX,
+        z: tZ,
+        radius: 130,
+        damage: Math.round(spellPower * 0.45),
+        timer: 180,
+        tickCd: 34
+      });
+      addFloatText(`💦 ${skName}!`, tX - game.camX, tZ - 88, "#38bdf8");
+    } else if (skKey === "starlight_shield") {
+      audio.sfxLevelUp();
+      p.starlightShieldTimer = 420;
+      p.invulnTimer = Math.max(p.invulnTimer, 24);
+      hitEnemiesInRadius(p.x, p.z, 130, spellPower * 0.65, null);
+      addFloatText(`⭐ ${skName} (7s)!`, sx, sy - 58, "#e0f2fe");
+    } else if (skKey === "ult_three_river_maelstrom") {
+      audio.sfxSplash();
+      triggerImpact(3, 12, 6);
+      game.spellZones.push({
+        id: uidCounter++,
+        kind: "three_river_maelstrom",
+        x: tX,
+        z: tZ,
+        radius: 180,
+        damage: Math.round(spellPower * 0.65),
+        pullCenter: true,
+        timer: 540,
+        tickCd: 26
+      });
+      p.ultKind = "ult_three_river_maelstrom";
+      p.ultTimer = 540;
+      p.ultMaxTimer = 540;
+      addBubble(`🌀 ${skName}!!`, p, 95);
+
+    // --- THURGAU (TG): TWIN-LION BRAWLER ---
+    } else if (skKey === "twin_lion_fang") {
+      audio.sfxComboFinisher();
+      const aim = computeAimVector(16.5);
+      for (let i = 0; i < 2; i++) {
+        game.chaosOrbs.push({
+          id: uidCounter++,
+          visualKind: "lion_claw",
+          pierce: true,
+          hitSet: new Set(),
+          x: p.x + p.facing * (28 + i * 24),
+          z: Math.max(Z_MIN + 8, Math.min(Z_MAX - 8, p.z + (i === 0 ? -12 : 12))),
+          y: (p.y || 0) + 36,
+          vx: aim.vx,
+          vz: aim.vz,
+          color: "#facc15",
+          damage: Math.round(spellPower * 1.02),
+          life: 38
+        });
+      }
+      addFloatText(`🦁 ${skName}!`, sx, sy - 58, "#facc15");
+    } else if (skKey === "apple_orchard_feast") {
+      audio.sfxBuyEat();
+      const healAmt = Math.round((48 + p.level * 4) * (p.jobHealMult || 1));
+      p.hp = Math.min(p.maxHp, p.hp + healAmt);
+      p.slowTimer = 0;
+      p.poisonTimer = 0;
+      p.orchardHasteTimer = 360;
+      p.roarTimer = Math.max(p.roarTimer || 0, 360);
+      addFloatText(`🍎 ${skName} (+${healAmt} HP & +30% SPD)!`, sx, sy - 58, "#4ade80");
+    } else if (skKey === "ult_golden_lions") {
+      audio.sfxMetamorphosis();
+      hitEnemiesInRadius(tX, tZ, 150, spellPower * 1.0, null, (e) => {
+        e.stunTimer = 110;
+      });
+      spawnHeroSummon("golden_lion", 2, 1080, { x: tX, z: tZ });
+      p.ultKind = "ult_golden_lions";
+      p.ultTimer = 600;
+      p.ultMaxTimer = 600;
+      addBubble(`🦁 ${skName} (×2)!!`, p, 95);
+
+    // --- NEUCHÂTEL (NE): HOROLOGY CHRONOMANCER ---
+    } else if (skKey === "chrono_slow") {
+      audio.sfxManaBurn();
+      hitEnemiesInRadius(tX, tZ, 150, spellPower * 0.8, 0, (e) => {
+        e.stunTimer = Math.max(e.stunTimer || 0, 120);
+        e.quillPoisonTimer = Math.max(e.quillPoisonTimer || 0, 270);
+      });
+      game.spellZones.push({
+        id: uidCounter++,
+        kind: "chrono_slow",
+        x: tX,
+        z: tZ,
+        radius: 150,
+        damage: Math.round(spellPower * 0.45),
+        timer: 270,
+        tickCd: 34
+      });
+      addFloatText(`⌚ ${skName}!`, tX - game.camX, tZ - 84, "#fde047");
+    } else if (skKey === "clockwork_blink") {
+      audio.sfxEvasion();
+      const oldX = p.x;
+      const oldZ = p.z;
+      p.hp = Math.min(p.maxHp, p.hp + 22 + p.level * 2);
+      // Leave behind a spinning golden gear explosion!
+      hitEnemiesInRadius(oldX, oldZ, 125, spellPower * 0.95, null, (e) => {
+        e.stunTimer = Math.max(e.stunTimer || 0, 70);
+      });
+      game.chaosOrbs.push({
+        id: uidCounter++,
+        visualKind: "chrono_gear",
+        pierce: true,
+        hitSet: new Set(),
+        x: oldX,
+        z: oldZ,
+        y: 38,
+        vx: (tX >= oldX ? -1 : 1) * 8,
+        vz: 0,
+        color: "#facc15",
+        damage: Math.round(spellPower * 0.75),
+        life: 32
+      });
+      executeTeleportTo(tX, tZ, tLandingY, "#facc15");
+      addFloatText(`⏱️ ${skName} (+HP)!`, p.x - game.camX, p.z - 88, "#fde047");
+    } else if (skKey === "ult_grand_tourbillon") {
+      audio.sfxMetamorphosis();
+      triggerImpact(3, 12, 6);
+      // Freeze ALL enemies on screen in time for 5s!
+      for (const e of game.enemies) {
+        if (e.state !== "ko") {
+          e.stunTimer = Math.max(e.stunTimer || 0, 300);
+          damageEnemy(e, computePlayerScaledDamage(spellPower * 1.15, e), 0, true);
+        }
+      }
+      game.spellZones.push({
+        id: uidCounter++,
+        kind: "grand_tourbillon",
+        x: tX,
+        z: tZ,
+        radius: 210,
+        damage: Math.round(spellPower * 0.65),
+        timer: 320,
+        tickCd: 26
+      });
+      p.ultKind = "ult_grand_tourbillon";
+      p.ultTimer = 320;
+      p.ultMaxTimer = 320;
+      addBubble(`⚙️ ${skName} — TIME STOP!!`, p, 100);
     }
   }
 
@@ -4911,7 +5819,14 @@
     const ultBoost = ultActive ? 1.65 : p.roarTimer > 0 ? 1.28 : 1.0;
     const robotTierMults = { mk1: 1.40, mk2: 1.65, mk3: 1.95, mk4: 2.40 };
     const robotBoost = p.inRobot && p.robotHp > 0 ? (robotTierMults[p.robotModel] || 1.40) : 1.0;
-    const passiveBoost = hasUnlockedPassive(p, "trueshot") ? 1.30 : 1.0;
+    const hornedBonus =
+      hasUnlockedPassive(p, "horned_fury")
+        ? 1 + Math.max(0, Math.min(0.4, (1 - (p.hp || 1) / Math.max(1, p.maxHp || 100)) * 0.55))
+        : 1.0;
+    const passiveBoost =
+      (hasUnlockedPassive(p, "trueshot") ? 1.30 : 1.0) *
+      (hasUnlockedPassive(p, "eagle_eye") ? 1.18 : 1.0) *
+      hornedBonus;
     const banishMult = (enemy.banishTimer || 0) > 0 ? 1.50 : 1.0;
     const levelMult = (1 + (p.level - 1) * 0.21) * ultBoost * robotBoost * passiveBoost * banishMult;
     let dmg = rawBase * levelMult;
@@ -5025,16 +5940,19 @@
         p.hitTargets.add(e.id);
         let scaled = computePlayerScaledDamage(rawDmg, e);
         const hasCritPass = hasUnlockedPassive(p, "crit");
+        const extraCritBonus =
+          (hasUnlockedPassive(p, "eagle_eye") ? 0.24 : 0) +
+          (hasUnlockedPassive(p, "twin_pride") ? 0.25 : 0);
         const hasHawkVision = game.summons.some((s) => s.isAnimalAlly && s.beastKind === "war_hawk" && s.timer > 0);
         const hawkCritBonus = hasHawkVision ? 0.18 : 0;
         const critChance =
           p.windWalkTimer > 0
             ? 1.0
             : hasCritPass
-            ? Math.min(0.65, 0.30 + Math.max(0, p.level - 4) * 0.02 + hawkCritBonus)
+            ? Math.min(0.68, 0.30 + Math.max(0, p.level - 4) * 0.02 + hawkCritBonus + extraCritBonus)
             : p.searingTimer > 0
-            ? Math.min(0.65, 0.35 + hawkCritBonus)
-            : hawkCritBonus;
+            ? Math.min(0.68, 0.35 + hawkCritBonus + extraCritBonus)
+            : Math.min(0.65, hawkCritBonus + extraCritBonus);
         let isCrit = false;
         if (critChance > 0 && Math.random() < critChance) {
           const wasWindWalk = p.windWalkTimer > 0;
@@ -5065,6 +5983,13 @@
         }
         if (hasUnlockedPassive(p, "vampiric")) {
           p.hp = Math.min(p.maxHp, p.hp + Math.max(3, Math.round(scaled * 0.35)));
+        }
+        if (hasUnlockedPassive(p, "potent_brew")) {
+          e.quillPoisonTimer = Math.max(e.quillPoisonTimer || 0, 120);
+        }
+        if (combo === 3 && hasUnlockedPassive(p, "twin_pride")) {
+          game.groundWaves.push({ x: e.x, z: e.z, radius: 14, maxRadius: 115, life: 16, maxLife: 16, isPlayerWave: true });
+          scaled = Math.round(scaled * 1.25);
         }
         damageEnemy(e, scaled, p.facing * knockback, knockdown, launchVy);
       }
@@ -5227,9 +6152,14 @@
     const p = game.player;
     if ((p.resurrectTimer || 0) > 0 || p.invulnTimer > 0 || p.invulnShieldTimer > 0 || game.mode !== "street") return;
 
-    // Demon Hunter / Passive EVASION (Automatic once unlocked at Lv.4 — no button needed)!
+    // Demon Hunter / Passive EVASION & Appenzell Mountain Stride Dodge!
     const hasEvasionPassive = hasUnlockedPassive(p, "evasion");
-    const passiveDodgeChance = hasEvasionPassive ? Math.min(0.45, 0.35 + Math.max(0, p.level - 4) * 0.02) : 0;
+    const hasStrideDodge = hasUnlockedPassive(p, "mountain_stride");
+    const passiveDodgeChance = hasEvasionPassive
+      ? Math.min(0.45, 0.35 + Math.max(0, p.level - 4) * 0.02)
+      : hasStrideDodge
+      ? 0.18
+      : 0;
     if (p.evasionBuffTimer > 0 || (passiveDodgeChance > 0 && Math.random() < passiveDodgeChance)) {
       audio.sfxEvasion();
       p.invulnTimer = 16;
@@ -5238,10 +6168,17 @@
       return;
     }
 
-    // Crypt Lord Spiked Carapace / Keeper Thorns Aura / Lich Frost Armor Reflect!
+    // Obwalden Vault Armor Passive: Restores +4 MP whenever taking a hit!
+    if (hasUnlockedPassive(p, "vault_armor")) {
+      p.mp = Math.min(p.maxMp, p.mp + 4);
+    }
+
+    // Crypt Lord Spiked Carapace / Keeper Thorns Aura / Graubünden Stone Hide / Lich Frost Armor Reflect!
     if (attackerEnemy && attackerEnemy.hp > 0) {
       if (hasUnlockedPassive(p, "thorns")) {
         damageEnemy(attackerEnemy, Math.max(5, Math.round(rawDmg * 0.40)), -dir * 6, false);
+      } else if (hasUnlockedPassive(p, "stone_hide")) {
+        damageEnemy(attackerEnemy, Math.max(4, Math.round(rawDmg * 0.25)), -dir * 5, false);
       }
       if (p.frostArmorTimer > 0) {
         attackerEnemy.stunTimer = Math.max(attackerEnemy.stunTimer || 0, 55);
@@ -5251,7 +6188,11 @@
     const armorMult =
       (p.demonTimer > 0 || (p.ultTimer > 0 && p.ultKind === "ult_avatar") ? 0.58 : 1.0) *
       (hasUnlockedPassive(p, "devotion") ? 0.62 : 1.0) *
-      (p.heroId === "crypt_lord" && hasUnlockedPassive(p, "thorns") ? 0.78 : 1.0) *
+      (hasUnlockedPassive(p, "vault_armor") ? 0.72 : 1.0) *
+      (hasUnlockedPassive(p, "horned_fury") ? 0.80 : 1.0) *
+      (hasUnlockedPassive(p, "stone_hide") ? 0.70 : 1.0) *
+      ((p.starlightShieldTimer || 0) > 0 ? 0.65 : 1.0) *
+      ((p.heroId === "ju" || p.heroId === "crypt_lord") && hasUnlockedPassive(p, "thorns") ? 0.78 : 1.0) *
       (p.frostArmorTimer > 0 ? 0.68 : 1.0);
     const nightEnemyMult = attackerEnemy ? getEnemyNightDamageMult() : 1.0;
     const reduced = Math.max(2, Math.round((rawDmg * nightEnemyMult - Math.floor(p.stats.defense * 0.35)) * armorMult));
@@ -5368,8 +6309,12 @@
     addFloatText(`-${reduced}`, sx, sy - 18, "#f87171");
 
     if (p.hp <= 0) {
-      // Tauren Chieftain Lv.6 REINCARNATION Auto-Revive (3-minute = 10800-tick Cooldown, 10s Ceremony)!
-      if (p.heroId === "tauren_chieftain" && p.level >= 6 && (p.reincarnationCd || 0) <= 0) {
+      // Branching RPG Consequence: Falling in battle during an active Story Mission / Work Shift FAILS it & branches the story!
+      if (game.rpg && game.rpg.activeContract) {
+        resolveActiveRpgMission(false, "ko");
+      }
+      // Bern Bear Titan / Tauren Lv.6 REINCARNATION Auto-Revive (3-minute = 10800-tick Cooldown, 10s Ceremony)!
+      if ((p.heroId === "be" || p.heroId === "tauren_chieftain") && p.level >= 6 && (p.reincarnationCd || 0) <= 0) {
         p.reincarnationCd = 10800;
         p.skillCds["ult_reincarnation"] = 10800;
         beginHeroResurrection(0, true);
@@ -5410,6 +6355,14 @@
     const zone = ZONES[game.zoneIndex];
 
     if (game.shakeTimer > 0) game.shakeTimer--;
+
+    // Live Branching RPG Mission / Work Shift Countdown Timer (Timeout triggers FAILURE & Story Branch!)
+    if (game.rpg && game.rpg.activeContract) {
+      game.rpg.activeContract.timerTicks--;
+      if (game.rpg.activeContract.timerTicks <= 0) {
+        resolveActiveRpgMission(false, "timeout");
+      }
+    }
 
     if (game.bannerTimer > 0) game.bannerTimer--;
     if (game.fountainCooldown > 0) game.fountainCooldown--;
@@ -5557,8 +6510,9 @@
       if (p.ultTimer === 0) p.ultKind = null;
     }
 
-    // Brilliance Aura (3.2x Automatic MP Regen) & Unholy Aura (Automatic HP Regen)!
-    p.mpRegenTick = (p.mpRegenTick || 0) + (hasUnlockedPassive(p, "brilliance") ? 3.2 : 1);
+    // Brilliance Aura (3.2x), Aargau Hydro-Core (2.6x) & Unholy Aura (Automatic HP Regen)!
+    const mpRegenRate = hasUnlockedPassive(p, "brilliance") ? 3.2 : hasUnlockedPassive(p, "hydro_core") ? 2.6 : 1;
+    p.mpRegenTick = (p.mpRegenTick || 0) + mpRegenRate;
     if (p.mpRegenTick >= 70) {
       p.mpRegenTick = 0;
       p.mp = Math.min(p.maxMp, p.mp + 1);
@@ -5568,6 +6522,18 @@
       if (p.hpRegenTick >= 80) {
         p.hpRegenTick = 0;
         p.hp = Math.min(p.maxHp, p.hp + 2);
+      }
+    }
+    // Aargau Three-Star Orbiting Shield & Thurgau Orchard Haste Timers!
+    if ((p.orchardHasteTimer || 0) > 0) p.orchardHasteTimer--;
+    if ((p.starlightShieldTimer || 0) > 0) {
+      p.starlightShieldTimer--;
+      if (p.starlightShieldTimer % 28 === 0) {
+        for (const e of game.enemies) {
+          if (e.state !== "ko" && Math.hypot(e.x - p.x, (e.z - p.z) * 1.25) <= 125) {
+            damageEnemy(e, computePlayerScaledDamage(14 + p.level * 3, e), Math.sign(e.x - p.x || 1) * 5, false);
+          }
+        }
       }
     }
 
@@ -6170,6 +7136,7 @@
       } else if (justPressed["Space"] || justPressed["KeyL"]) {
         p.onLadder = false;
         p.activeLadder = null;
+        p.ladderPassThroughTimer = 14;
         p.vy = 11.5;
         p.vx = inputDx * 5.2;
         if (inputDx !== 0) p.facing = inputDx;
@@ -6198,6 +7165,8 @@
         } else if (p.y <= (lad.bottomY || 0)) {
           p.y = lad.bottomY || 0;
           p.supportY = 0;
+          // Step cleanly onto the ground right in front of the ladder so rails don't clip the hero!
+          p.z = Math.min(Z_MAX, lad.z + 18);
           p.onLadder = false;
           p.activeLadder = null;
           p.state = "idle";
@@ -6216,10 +7185,18 @@
         const isRunning = inputDx !== 0 && (keys["ShiftLeft"] || keys["ShiftRight"] || dashIntent === inputDx);
         const auraSpeedMult =
           getEquippedWatchSpeedMult(p) *
+          (1 + (p.jobMoveSpeedBonus || 0)) *
+          ((p.orchardHasteTimer || 0) > 0 ? 1.30 : 1) *
           (p.windWalkTimer > 0 ? 1.60 : 1) *
           (p.demonTimer > 0 || p.ultTimer > 0 ? 1.2 : 1) *
-          (hasUnlockedPassive(p, "endurance") ? 1.24 : hasUnlockedPassive(p, "unholy") ? 1.22 : 1) *
-          (p.poisonTimer > 0 ? 0.36 : p.slowTimer > 0 ? 0.58 : 1);
+          (hasUnlockedPassive(p, "endurance")
+            ? 1.24
+            : hasUnlockedPassive(p, "unholy") || hasUnlockedPassive(p, "mountain_stride")
+            ? 1.22
+            : hasUnlockedPassive(p, "precision_gear")
+            ? 1.16
+            : 1) *
+          (p.poisonTimer > 0 ? 0.36 : p.slowTimer > 0 && !hasUnlockedPassive(p, "mountain_stride") ? 0.58 : 1);
         let baseSpd = (4.5 + p.stats.agility * 0.14) * auraSpeedMult;
         if (p.inFighterJet) baseSpd *= 1.82;
         else if (p.inTank) baseSpd *= 1.18;
@@ -6278,11 +7255,30 @@
           }
           // Hold Down + Space on an elevated platform/catwalk to drop down!
           if ((p.supportY || 0) > 0 && inputDz > 0) {
-            p.dropThroughTimer = 15;
-            p.supportY = 0;
-            p.vy = -2.5;
-            p.state = "jump";
-            audio.sfxSwing();
+            const standingPlat = game.platforms.find(
+              (pl) =>
+                Math.abs(p.x - pl.x) <= pl.w / 2 + 6 &&
+                Math.abs(p.z - pl.z) <= getPlatformSolidHalfZ(pl) + 2 &&
+                Math.abs((p.supportY || 0) - pl.height) <= 6
+            );
+            if (standingPlat && !standingPlat.isCatwalk) {
+              // Hop cleanly in front of (or behind, if near water) a solid ground block instead of dropping inside it!
+              const solidHZ = getPlatformSolidHalfZ(standingPlat);
+              const maxDryZ = zone.hasSwimmableLake && !p.waterGearMode ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) - 6 : Z_MAX;
+              const frontZ = standingPlat.z + solidHZ + 4;
+              const backZ = standingPlat.z - solidHZ - 4;
+              p.z = frontZ <= maxDryZ ? frontZ : Math.max(Z_MIN, backZ);
+              p.supportY = 0;
+              p.vy = 3.8;
+              p.state = "jump";
+              audio.sfxSwing();
+            } else {
+              p.dropThroughTimer = 15;
+              p.supportY = 0;
+              p.vy = -2.5;
+              p.state = "jump";
+              audio.sfxSwing();
+            }
           } else {
             const jumpBase = p.onSkis ? 16.0 : zone.isSkiZone ? 9.5 : p.inWater ? 11.5 : 13.8;
             p.vy = jumpBase + p.stats.agility * 0.15;
@@ -6428,6 +7424,22 @@
       p.isHydroflying = false;
     }
 
+    if ((p.ladderPassThroughTimer || 0) > 0) p.ladderPassThroughTimer--;
+    // Solid 3D Street Blockage Collision: Platforms, Catwalk Pillars, Breakable Crates, Mystery Boxes & Ladders!
+    if (!p.onLadder && !p.inFighterJet && !p.isParagliding && !p.inWater) {
+      const maxWalkZ = zone.hasSwimmableLake && !p.waterGearMode ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) - 5 : Z_MAX;
+      const obsCol = resolveWorldObstacleCollision(p.x, p.z, nextX, nextZ, p.y, {
+        extraPadX: p.inTank ? 26 : p.inRobot ? 12 : 0,
+        includeLadders: (p.ladderPassThroughTimer || 0) <= 0,
+        crushCrates: Boolean(p.inTank),
+        maxZ: maxWalkZ
+      });
+      nextX = obsCol.x;
+      nextZ = obsCol.z;
+      if (obsCol.blockedX) p.vx = 0;
+      if (obsCol.blockedZ) p.vz = 0;
+    }
+
     p.x = nextX;
     p.z = nextZ;
 
@@ -6554,9 +7566,14 @@
     }
 
     p.x = Math.max(42, Math.min(zone.width - 42, p.x));
-    const targetCam = p.x - VIEW_W * 0.44;
-    game.camX += (targetCam - game.camX) * 0.16;
-    game.camX = Math.max(0, Math.min(zone.width - VIEW_W, game.camX));
+    const maxCamX = Math.max(0, zone.width - VIEW_W);
+    const targetCam = Math.max(0, Math.min(maxCamX, p.x - VIEW_W * 0.46));
+    if (!Number.isFinite(game.camX)) game.camX = targetCam;
+    game.camX += (targetCam - game.camX) * 0.24;
+    // Hard safety envelope: guarantee the hero NEVER walks off-screen!
+    if (p.x - game.camX < 180) game.camX = p.x - 180;
+    else if (p.x - game.camX > VIEW_W - 180) game.camX = p.x - (VIEW_W - 180);
+    game.camX = Math.max(0, Math.min(maxCamX, game.camX));
 
     if (zone.hasStreetTram) {
       const t = game.tram;
@@ -6645,6 +7662,13 @@
             if (orb.lifestealOnHit) {
               p.hp = Math.min(p.maxHp, p.hp + orb.lifestealOnHit);
             }
+            if (orb.bonusChfOnHit) {
+              p.chf += orb.bonusChfOnHit;
+              addFloatText(`+CHF ${orb.bonusChfOnHit}`, e.x - game.camX, e.z - 86, "#facc15");
+            }
+            if (orb.stunTicks) {
+              e.stunTimer = Math.max(e.stunTimer || 0, orb.stunTicks);
+            }
             damageEnemy(e, computePlayerScaledDamage(orb.damage, e), Math.sign(orb.vx || 1) * 9, orb.visualKind === "shockwave");
           }
         }
@@ -6701,24 +7725,40 @@
       }
     }
 
-    // Update Persistent Ground / Sky Spell Zones (Blizzard, Flame Strike & Impale)!
+    // Update Persistent Ground / Sky Spell Zones (Classic + All New Swiss Canton Skill Zones!)
     for (let zi = game.spellZones.length - 1; zi >= 0; zi--) {
       const sz = game.spellZones[zi];
       sz.timer--;
-      if (sz.damage > 0) {
+      if (sz.damage > 0 || sz.healPlayer > 0) {
         sz.tickCd--;
         if (sz.tickCd <= 0) {
           sz.tickCd = 38;
-          for (const e of game.enemies) {
-            if (e.state === "ko") continue;
-            if (Math.hypot(e.x - sz.x, (e.z - sz.z) * 1.35) <= sz.radius) {
-              if (sz.kind === "blizzard") e.stunTimer = Math.max(e.stunTimer || 0, 24);
-              if (sz.kind === "earthquake") e.stunTimer = Math.max(e.stunTimer || 0, 32);
-              const zDmg =
-                sz.kind === "death_decay"
-                  ? Math.max(14, Math.round(e.maxHp * 0.08))
-                  : computePlayerScaledDamage(sz.damage, e);
-              damageEnemy(e, zDmg, 0, sz.kind === "earthquake");
+          if (sz.healPlayer > 0 && Math.hypot(p.x - sz.x, (p.z - sz.z) * 1.35) <= sz.radius + 35) {
+            p.hp = Math.min(p.maxHp, p.hp + sz.healPlayer);
+          }
+          if (sz.damage > 0) {
+            for (const e of game.enemies) {
+              if (e.state === "ko") continue;
+              if (Math.hypot(e.x - sz.x, (e.z - sz.z) * 1.35) <= sz.radius) {
+                if (sz.kind === "blizzard" || sz.kind === "market_freeze" || sz.kind === "santis_avalanche") {
+                  e.stunTimer = Math.max(e.stunTimer || 0, 28);
+                }
+                if (sz.kind === "earthquake" || sz.kind === "alpine_cataclysm" || sz.kind === "grand_tourbillon") {
+                  e.stunTimer = Math.max(e.stunTimer || 0, 36);
+                }
+                if (sz.kind === "acid_flask" || sz.kind === "chrono_slow") {
+                  e.quillPoisonTimer = Math.max(e.quillPoisonTimer || 0, 90);
+                }
+                if (sz.pullCenter) {
+                  e.x += Math.sign(sz.x - e.x) * 14;
+                  e.z += Math.sign(sz.z - e.z) * 6;
+                }
+                const zDmg =
+                  sz.kind === "death_decay"
+                    ? Math.max(14, Math.round(e.maxHp * 0.08))
+                    : computePlayerScaledDamage(sz.damage, e);
+                damageEnemy(e, zDmg, 0, sz.kind === "earthquake" || sz.kind === "santis_avalanche");
+              }
             }
           }
         }
@@ -6811,8 +7851,16 @@
           damageEnemy(priorityFoe, hawkDmg, sm.facing * 6, false);
         } else {
           const prevX = sm.x;
-          sm.x += (orbitX - sm.x) * 0.16;
-          sm.z += (orbitZ - sm.z) * 0.16;
+          const dxH = orbitX - sm.x;
+          const dzH = orbitZ - sm.z;
+          const distH = Math.hypot(dxH, dzH);
+          // Fixed intrinsic War Hawk flight speed (NEVER sped up by the hero's Swiss Watch!)
+          const hawkSpd = p.inFighterJet ? 11.5 : getSummonIntrinsicMoveSpeed(sm);
+          if (distH > 0.5) {
+            const stepH = Math.min(distH * 0.22, hawkSpd);
+            sm.x += (dxH / distH) * stepH;
+            sm.z += (dzH / distH) * stepH;
+          }
           if (Math.abs(sm.x - prevX) > 0.25) sm.facing = sm.x >= prevX ? 1 : -1;
         }
         continue;
@@ -6835,7 +7883,8 @@
         isQuillbeast ||
         sm.kind === "water_elemental" ||
         sm.kind === "phoenix" ||
-        sm.kind === "owl_companion";
+        sm.kind === "owl_companion" ||
+        sm.kind === "gold_drone";
       const canCrossWater = isFlyingOrWaterSummon(sm);
       const waterLineZ = zone.hasSwimmableLake ? (zone.waterZStart || 590) : 9999;
 
@@ -6854,23 +7903,25 @@
 
       if (nearest) {
         sm.facing = nearest.x >= sm.x ? 1 : -1;
-        const moveSpd = isFederer
-          ? 5.2
-          : sm.isAnimalAlly
-          ? sm.beastKind === "bear"
-            ? 3.8
-            : isBoarAlly
-            ? 6.1
-            : isQuillbeast
-            ? 4.6
-            : 5.4
-          : sm.kind === "wolf" || isBladeIllusion
-          ? 4.9
-          : 3.8;
+        const moveSpd = getSummonIntrinsicMoveSpeed(sm);
         const desiredRange = isFederer ? 225 : isQuillbeast ? 210 : isRangedSummon ? 190 : 48;
         if (!isTurret && bestD > desiredRange) {
-          sm.x = Math.max(54, Math.min(zone.width - 54, sm.x + Math.sign(nearest.x - sm.x) * moveSpd));
-          sm.z = clampSummonZToDryLand(sm, sm.z + Math.sign(nearest.z - sm.z) * 2.5, zone);
+          const prevSX = sm.x;
+          const prevSZ = sm.z;
+          let nextSX = Math.max(54, Math.min(zone.width - 54, sm.x + Math.sign(nearest.x - sm.x) * moveSpd));
+          let nextSZ = clampSummonZToDryLand(sm, sm.z + Math.sign(nearest.z - sm.z) * 2.5, zone);
+          if (!canCrossWater) {
+            const maxDryZ = zone.hasSwimmableLake ? Math.min(Z_MAX, (zone.waterZStart || 590) - 8) : Z_MAX;
+            const sObs = resolveWorldObstacleCollision(prevSX, prevSZ, nextSX, nextSZ, sm.y || 0, { maxZ: maxDryZ });
+            nextSX = sObs.x;
+            nextSZ = sObs.z;
+            if (sObs.blockedX && sObs.hitBox) {
+              const detourDir = nearest.z >= sObs.hitBox.cz ? 1 : -1;
+              nextSZ = clampSummonZToDryLand(sm, nextSZ + detourDir * 2.8, zone);
+            }
+          }
+          sm.x = nextSX;
+          sm.z = nextSZ;
         } else {
           sm.z = clampSummonZToDryLand(sm, sm.z, zone);
         }
@@ -6965,20 +8016,37 @@
         const followX = p.x - p.facing * 55;
         const dxFollow = followX - sm.x;
         const absDx = Math.abs(dxFollow);
-        if (absDx > 820) {
-          sm.x = Math.max(54, Math.min(zone.width - 54, p.x - p.facing * 64));
-          sm.z = clampSummonZToDryLand(sm, p.z, zone);
+        // Allies always walk at their own fixed intrinsic speed — wearing a Swiss Watch ONLY speeds up the hero!
+        const allyWalkSpd = p.inFighterJet ? 11.0 : getSummonIntrinsicMoveSpeed(sm);
+        const prevSX = sm.x;
+        const prevSZ = sm.z;
+        let nextSX = sm.x;
+        let nextSZ = sm.z;
+        if (absDx > 1350) {
+          nextSX = Math.max(54, Math.min(zone.width - 54, p.x - p.facing * 64));
+          nextSZ = clampSummonZToDryLand(sm, p.z, zone);
         } else if (absDx > 32) {
           sm.facing = dxFollow >= 0 ? 1 : -1;
-          const catchupSpd = absDx > 200 || p.inFighterJet || p.onSkis || p.isHydroflying ? 9.4 : 5.6;
-          sm.x = Math.max(54, Math.min(zone.width - 54, sm.x + Math.sign(dxFollow) * Math.min(absDx, catchupSpd)));
+          nextSX = Math.max(54, Math.min(zone.width - 54, sm.x + Math.sign(dxFollow) * Math.min(absDx, allyWalkSpd)));
         }
         const targetFollowZ = clampSummonZToDryLand(sm, p.z, zone);
-        if (Math.abs(targetFollowZ - sm.z) > 14) {
-          sm.z = clampSummonZToDryLand(sm, sm.z + Math.sign(targetFollowZ - sm.z) * 2.8, zone);
+        if (Math.abs(targetFollowZ - nextSZ) > 14) {
+          nextSZ = clampSummonZToDryLand(sm, nextSZ + Math.sign(targetFollowZ - nextSZ) * 2.8, zone);
         } else {
-          sm.z = clampSummonZToDryLand(sm, sm.z, zone);
+          nextSZ = clampSummonZToDryLand(sm, nextSZ, zone);
         }
+        if (!canCrossWater) {
+          const maxDryZ = zone.hasSwimmableLake ? Math.min(Z_MAX, (zone.waterZStart || 590) - 8) : Z_MAX;
+          const sObs = resolveWorldObstacleCollision(prevSX, prevSZ, nextSX, nextSZ, sm.y || 0, { maxZ: maxDryZ });
+          nextSX = sObs.x;
+          nextSZ = sObs.z;
+          if (sObs.blockedX && sObs.hitBox) {
+            const detourDir = p.z >= sObs.hitBox.cz ? 1 : -1;
+            nextSZ = clampSummonZToDryLand(sm, nextSZ + detourDir * 2.8, zone);
+          }
+        }
+        sm.x = nextSX;
+        sm.z = nextSZ;
       }
     }
 
@@ -7101,8 +8169,11 @@
             dr.facing = dxHome >= 0 ? 1 : -1;
           } else {
             dr.mode = "escort";
-            dr.x += dxHome * 0.24;
-            dr.z += dzHome * 0.24;
+            const escStep = distHome > 0.5 ? Math.min(distHome * 0.24, flySpd) : 0;
+            if (escStep > 0) {
+              dr.x += (dxHome / distHome) * escStep;
+              dr.z += (dzHome / distHome) * escStep;
+            }
             dr.y += (homeY - (dr.y || 96)) * 0.2;
             dr.vx = dr.x - prevDrX;
             dr.facing = p.facing;
@@ -7202,7 +8273,7 @@
       } else if (game.hazards.length < 1) {
         game.hazardSpawnCd = 420 + Math.floor(Math.random() * 180);
         const fromRight = Math.random() < 0.55;
-        const maxHZ = zone.hasSwimmableLake ? Math.min(572, (zone.waterZStart || 590) - 18) : Z_MAX - 24;
+        const maxHZ = zone.hasSwimmableLake ? Math.min(516, (zone.waterZStart || 536) - 18) : Z_MAX - 24;
         const hzZ = Math.max(Z_MIN + 24, Math.min(maxHZ, p.z + (Math.random() * 44 - 22)));
         game.hazards.push({
           id: uidCounter++,
@@ -7547,16 +8618,30 @@
 
         if (e.stateTimer <= 0) {
           const nightRewardMult = game.isNight ? 1.35 : 1.0;
+          const lootMult =
+            (p.jobChfLootMult || 1.0) * (hasUnlockedPassive(p, "dividend") ? 1.35 : 1.0);
+          if (hasUnlockedPassive(p, "dividend")) {
+            p.hp = Math.min(p.maxHp, p.hp + 8);
+            p.mp = Math.min(p.maxMp, p.mp + 8);
+          }
           if (e.isParagliding || e.isAerial || e.isHydroflying) {
-            const paraCash = Math.round(52 * (1 + ((e.level || 1) - 1) * 0.65) * nightRewardMult);
+            const paraCash = Math.round(52 * (1 + ((e.level || 1) - 1) * 0.65) * nightRewardMult * lootMult);
             p.chf += paraCash;
             audio.sfxCoin();
             addFloatText(`+CHF ${paraCash}`, e.x - game.camX, e.z - (e.y || 95), "#4ade80");
           } else {
-            dropCoins(e.x, e.z, Math.round(e.coins[0] * nightRewardMult), Math.round(e.coins[1] * nightRewardMult), e.inWater);
+            dropCoins(e.x, e.z, Math.round(e.coins[0] * nightRewardMult * lootMult), Math.round(e.coins[1] * nightRewardMult * lootMult), e.inWater);
           }
 
           gainCombatXP(Math.round((e.xp || 22) * nightRewardMult));
+
+          // Track active Branching Story RPG Mission / Career Shift kill progress!
+          if (game.rpg && game.rpg.activeContract) {
+            game.rpg.activeContract.progress = (game.rpg.activeContract.progress || 0) + 1;
+            if (game.rpg.activeContract.progress >= game.rpg.activeContract.goalKills) {
+              resolveActiveRpgMission(true, "cleared");
+            }
+          }
 
           const bountyMult = 1 + Math.max(0, p.level - 3) * 0.15;
           if (e.isAirportCriminal && zone.airportCode && ["ZRH", "BSL", "GVA"].includes(zone.airportCode)) {
@@ -7675,7 +8760,18 @@
 
       if (e.state === "down" || e.state === "hurt") {
         const minX = e.isParagliding ? 800 : 90;
-        e.x = Math.max(minX, Math.min(zone.width - 90, e.x + e.vx));
+        const prevEX = e.x;
+        let nextEX = Math.max(minX, Math.min(zone.width - 90, e.x + e.vx));
+        if (!e.isAerial && !e.isParagliding && !e.inWater) {
+          const maxDryZ = zone.hasSwimmableLake ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) - 8 : Z_MAX;
+          const eObs = resolveWorldObstacleCollision(prevEX, e.z, nextEX, e.z, e.y || 0, {
+            extraPadX: e.isEnemyTank ? 22 : 0,
+            maxZ: maxDryZ
+          });
+          nextEX = eObs.x;
+          if (eObs.blockedX) e.vx = 0;
+        }
+        e.x = nextEX;
         e.vx *= 0.82;
         e.stateTimer--;
         if (e.stateTimer <= 0) e.state = "idle";
@@ -8173,15 +9269,35 @@
           }
         } else {
           e.state = "walk";
-          e.x = Math.max(85, Math.min(zone.width - 85, e.x + Math.sign(dx) * Math.min(Math.abs(dx), effSpeed) + sepX));
-          if (e.isParagliding) e.x = Math.max(820, e.x);
+          const prevEX = e.x;
+          const prevEZ = e.z;
+          let nextEX = Math.max(85, Math.min(zone.width - 85, e.x + Math.sign(dx) * Math.min(Math.abs(dx), effSpeed) + sepX));
+          if (e.isParagliding) nextEX = Math.max(820, nextEX);
           let nextEZ = e.z + Math.sign(dz) * Math.min(Math.abs(dz), effSpeed * 0.75) + sepZ;
           if (zone.hasSwimmableLake) {
-            const wl = zone.waterZStart || 590;
+            const wl = zone.waterZStart || (zone.isIndoorPool ? 492 : 536);
             nextEZ = e.inWater ? Math.max(wl + 8, Math.min(Z_MAX, nextEZ)) : Math.max(Z_MIN, Math.min(wl - 8, nextEZ));
           } else {
             nextEZ = Math.max(Z_MIN, Math.min(Z_MAX, nextEZ));
           }
+          if (!e.isAerial && !e.isParagliding && !e.inWater) {
+            const maxDryZ = zone.hasSwimmableLake ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) - 8 : Z_MAX;
+            const eObs = resolveWorldObstacleCollision(prevEX, prevEZ, nextEX, nextEZ, e.y || 0, {
+              extraPadX: e.isEnemyTank ? 22 : 0,
+              maxZ: maxDryZ
+            });
+            nextEX = eObs.x;
+            nextEZ = eObs.z;
+            if (eObs.blockedX && eObs.hitBox) {
+              // Steer intelligently around the street blockage instead of stalling against it!
+              const preferDown = p.z >= eObs.hitBox.cz;
+              const canDown = eObs.hitBox.cz + eObs.hitBox.halfZ + 8 <= maxDryZ;
+              const canUp = eObs.hitBox.cz - eObs.hitBox.halfZ - 8 >= Z_MIN;
+              const detourDir = preferDown ? (canDown ? 1 : -1) : canUp ? -1 : 1;
+              nextEZ = Math.max(Z_MIN, Math.min(maxDryZ, nextEZ + detourDir * Math.max(1.8, effSpeed * 0.85)));
+            }
+          }
+          e.x = nextEX;
           e.z = nextEZ;
         }
       } else {
@@ -8195,14 +9311,34 @@
         e.facing = p.x >= e.x ? 1 : -1;
         if (Math.abs(fDx) > 14 || Math.abs(fDz) > 12) {
           e.state = "walk";
-          e.x = Math.max(85, Math.min(zone.width - 85, e.x + Math.sign(fDx) * Math.min(Math.abs(fDx), effSpeed * 0.85) + sepX));
+          const prevEX = e.x;
+          const prevEZ = e.z;
+          let nextEX = Math.max(85, Math.min(zone.width - 85, e.x + Math.sign(fDx) * Math.min(Math.abs(fDx), effSpeed * 0.85) + sepX));
           let nextEZ = e.z + Math.sign(fDz) * Math.min(Math.abs(fDz), effSpeed * 0.68) + sepZ;
           if (zone.hasSwimmableLake) {
-            const wl = zone.waterZStart || 590;
+            const wl = zone.waterZStart || (zone.isIndoorPool ? 492 : 536);
             nextEZ = e.inWater ? Math.max(wl + 8, Math.min(Z_MAX, nextEZ)) : Math.max(Z_MIN, Math.min(wl - 8, nextEZ));
           } else {
             nextEZ = Math.max(Z_MIN, Math.min(Z_MAX, nextEZ));
           }
+          if (!e.isAerial && !e.isParagliding && !e.inWater) {
+            const maxDryZ = zone.hasSwimmableLake ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) - 8 : Z_MAX;
+            const eObs = resolveWorldObstacleCollision(prevEX, prevEZ, nextEX, nextEZ, e.y || 0, {
+              extraPadX: e.isEnemyTank ? 22 : 0,
+              maxZ: maxDryZ
+            });
+            nextEX = eObs.x;
+            nextEZ = eObs.z;
+            if (eObs.blockedX && eObs.hitBox) {
+              // Steer intelligently around the street blockage instead of stalling against it!
+              const preferDown = p.z >= eObs.hitBox.cz;
+              const canDown = eObs.hitBox.cz + eObs.hitBox.halfZ + 8 <= maxDryZ;
+              const canUp = eObs.hitBox.cz - eObs.hitBox.halfZ - 8 >= Z_MIN;
+              const detourDir = preferDown ? (canDown ? 1 : -1) : canUp ? -1 : 1;
+              nextEZ = Math.max(Z_MIN, Math.min(maxDryZ, nextEZ + detourDir * Math.max(1.8, effSpeed * 0.85)));
+            }
+          }
+          e.x = nextEX;
           e.z = nextEZ;
         } else {
           e.state = "idle";
@@ -8258,9 +9394,14 @@
     drawRect(ctx, 0, 0, VIEW_W, 64, "rgba(9, 13, 22, 0.93)");
     drawRect(ctx, 0, 64, VIEW_W, 2, "#334155");
 
-    // 1. Hero Name & Skill Level Pill
+    // 1. Hero Canton Flag + Skill Level Pill
     drawRoundedBox(ctx, 10, 10, 92, 44, 8, ultOn ? "#581c87" : "#1e3a8a", ultOn ? "#4ade80" : "#fde047", 2);
-    drawCrispText(ctx, `LV.${p.level}`, 56, 30, { size: 17.5, align: "center", color: "#fde047" });
+    if (p.cantonCode && drawCantonFlag) {
+      drawCantonFlag(ctx, p.cantonCode, 15, 14, 24);
+      drawCrispText(ctx, `LV.${p.level}`, 68, 31, { size: 15.5, align: "center", color: "#fde047" });
+    } else {
+      drawCrispText(ctx, `LV.${p.level}`, 56, 30, { size: 17.5, align: "center", color: "#fde047" });
+    }
     drawRect(ctx, 18, 42, 76, 6, "#090d16");
     drawRect(ctx, 18, 42, Math.round(76 * Math.min(1, p.xp / p.xpNext)), 6, "#38bdf8");
 
@@ -8334,14 +9475,9 @@
       const enoughMp = p.mp >= reqMp;
       const isUltSlotActive = idx === 3 && ultOn;
 
-      const isAimingThis = Boolean(game.skillTarget && game.skillTarget.slotIdx === idx);
-      const skSpec = getSkillTargetSpec ? getSkillTargetSpec(skKey) : null;
-      const isMouseTargetable = Boolean(skSpec && skSpec.mode !== "none");
       const isPassive = Boolean(sk.isPassive);
       const bg = !unlocked
         ? "#0f172a"
-        : isAimingThis
-        ? "#065f46"
         : isPassive
         ? "#064e3b"
         : isUltSlotActive
@@ -8351,8 +9487,6 @@
         : "#172554";
       const border = !unlocked
         ? "#334155"
-        : isAimingThis
-        ? "#fde047"
         : isPassive
         ? "#4ade80"
         : isUltSlotActive
@@ -8363,25 +9497,19 @@
         ? sk.color
         : "#0284c7";
 
-      drawRoundedBox(ctx, sx, 9, 108, 46, 8, bg, border, isAimingThis ? 3 : isUltSlotActive || (isPassive && unlocked) ? 2.5 : 2);
+      drawRoundedBox(ctx, sx, 9, 108, 46, 8, bg, border, isUltSlotActive || (isPassive && unlocked) ? 2.5 : 2);
       const rawName = locText(sk.name);
       const cleanName = rawName.replace(/\(.*\)/, "").trim();
       const shortTitle = `${idx + 1}:${cleanName.length > 9 ? cleanName.slice(0, 8) + "…" : cleanName}`;
       drawCrispText(ctx, shortTitle, sx + 54, 27, {
         size: 12.5,
         align: "center",
-        color: !unlocked ? "#64748b" : isAimingThis ? "#fde047" : isPassive ? "#86efac" : isUltSlotActive ? "#4ade80" : "#ffffff",
+        color: !unlocked ? "#64748b" : isPassive ? "#86efac" : isUltSlotActive ? "#4ade80" : "#ffffff",
         outline: null
       });
 
-      let subLabel = isPassive
-        ? t("hudPassiveAuto")
-        : isAimingThis
-        ? t("hudClickAim")
-        : isMouseTargetable
-        ? `🖱️ ${reqMp} MP`
-        : `${reqMp} MP`;
-      let subCol = isAimingThis ? "#4ade80" : isPassive ? "#4ade80" : enoughMp ? "#7dd3fc" : "#f87171";
+      let subLabel = isPassive ? t("hudPassiveAuto") : `${reqMp} MP`;
+      let subCol = isPassive ? "#4ade80" : enoughMp ? "#7dd3fc" : "#f87171";
       if (!unlocked) {
         subLabel = `🔒 Lv.${sk.unlockLv}`;
         subCol = "#64748b";
@@ -8425,36 +9553,47 @@
     ctx.fillStyle = "#ef4444";
     ctx.fill();
 
-    // LIVE MISSION OBJECTIVE STRIP RIGHT UNDER HUD (CLICK ANYWHERE ON BAR TO OPEN MISSION GUIDE [B]!)
+    // LIVE MISSION OBJECTIVE STRIP RIGHT UNDER HUD (Shows Active RPG Story/Shift Contract OR Classic Mission!)
     if (!game.bossDefeated) {
+      const activeRpgC = game.rpg && game.rpg.activeContract ? game.rpg.activeContract : null;
       const hudInfo = getActiveMissionHudInfo
         ? getActiveMissionHudInfo(game.story, p, game.zoneIndex, game.completedCantons.size)
         : null;
-      const hintStr = hudInfo
-        ? hudInfo.hintText
-        : getCurrentMission(game.story).hudHint({
-            zoneIndex: game.zoneIndex,
-            foxStep: game.story.foxStep,
-            learnedSwiss: p.learnedSwiss,
-            heidiDone: Boolean(game.story.heidiDone),
-            federerDone: Boolean(game.story.federerDone),
-            munichDone: game.story.munichDone,
-            canadaDone: game.story.canadaDone,
-            seoulDone: game.story.seoulDone,
-            singaporeDone: game.story.singaporeDone,
-            apacCleared: game.story.apacCleared,
-            cantonsDone: game.completedCantons.size
-          });
-      drawRect(ctx, 0, 66, VIEW_W, 28, hudInfo && hudInfo.isSpecialOp ? "rgba(69, 10, 10, 0.9)" : "rgba(15, 23, 42, 0.88)");
+      let hintStr = "";
+      if (activeRpgC) {
+        const secLeft = Math.max(0, Math.ceil((activeRpgC.timerTicks || 0) / 60));
+        hintStr = `📜 ${locText(activeRpgC.title)} (${activeRpgC.progress}/${activeRpgC.goalKills}) • ⏱️ ${secLeft}s • 🌍 ${game.rpg.worldState.toUpperCase()}`;
+      } else {
+        hintStr = hudInfo
+          ? hudInfo.hintText
+          : getCurrentMission(game.story).hudHint({
+              zoneIndex: game.zoneIndex,
+              foxStep: game.story.foxStep,
+              learnedSwiss: p.learnedSwiss,
+              heidiDone: Boolean(game.story.heidiDone),
+              federerDone: Boolean(game.story.federerDone),
+              munichDone: game.story.munichDone,
+              canadaDone: game.story.canadaDone,
+              seoulDone: game.story.seoulDone,
+              singaporeDone: game.story.singaporeDone,
+              apacCleared: game.story.apacCleared,
+              cantonsDone: game.completedCantons.size
+            });
+      }
+      const isAlertState = Boolean(
+        (game.rpg && (game.rpg.worldState === "lockdown" || game.rpg.worldState === "blackout")) ||
+        (hudInfo && hudInfo.isSpecialOp)
+      );
+      drawRect(ctx, 0, 66, VIEW_W, 28, isAlertState ? "rgba(69, 10, 10, 0.9)" : "rgba(15, 23, 42, 0.88)");
       drawCrispText(ctx, `🎯 ${hintStr}`, (VIEW_W - 140) / 2, 85, {
-        size: 14,
+        size: 13.5,
         align: "center",
-        color: hudInfo && hudInfo.isSpecialOp ? "#fde047" : game.story.chapter >= 5 ? "#fca5a5" : "#fde047",
+        color: isAlertState ? "#fde047" : game.story.chapter >= 5 ? "#fca5a5" : "#fde047",
         outline: null
       });
-      // Bright Clickable "📖 GUIDE [B]" Pill Right Inside the Objective Bar!
+      // Bright Clickable "📖 STORY [B]" Pill Right Inside the Objective Bar!
       drawRoundedBox(ctx, VIEW_W - 144, 69, 134, 22, 6, "#1d4ed8", "#fde047", 1.5);
-      drawCrispText(ctx, "📖 GUIDE [B]", VIEW_W - 77, 84, {
+      drawCrispText(ctx, "📖 STORY [B]", VIEW_W - 77, 84, {
         size: 11.5,
         align: "center",
         family: FONT_MONO,
@@ -8750,6 +9889,12 @@
   function drawStoryNPC(npc, time) {
     const sx = npc.x - game.camX;
     if (sx < -120 || sx > VIEW_W + 120) return;
+    const p = game.player;
+    const occludingPlayer = Boolean(
+      p && p.z < npc.z && Math.abs(p.x - npc.x) <= 56 && (p.y || 0) < 88
+    );
+    ctx.save();
+    if (occludingPlayer) ctx.globalAlpha = 0.45;
     drawFighter(
       ctx,
       {
@@ -8784,6 +9929,7 @@
       color: "#991b1b",
       outline: null
     });
+    ctx.restore();
   }
 
   function drawStreetScene(time) {
@@ -8810,10 +9956,27 @@
     const renderables = [];
 
     // 2.5D Jumpable Platforms, Climbable Ladders, Rooftop Chests, Breakable Crates & Street Hazards!
+    // Automatically fade foreground 3D blocks/crates when the player walks directly behind them so the hero is NEVER hidden!
+    const pRef = game.player;
     for (const plat of game.platforms) {
       renderables.push({
         z: plat.z - 1,
-        draw: () => drawPlatformObject(ctx, plat, game.camX)
+        draw: () => {
+          const behindPlat = Boolean(
+            pRef &&
+              pRef.z < plat.z - 1 &&
+              Math.abs(pRef.x - plat.x) <= plat.w / 2 + 28 &&
+              (pRef.y || 0) < plat.height
+          );
+          if (behindPlat) {
+            ctx.save();
+            ctx.globalAlpha = 0.42;
+            drawPlatformObject(ctx, plat, game.camX);
+            ctx.restore();
+          } else {
+            drawPlatformObject(ctx, plat, game.camX);
+          }
+        }
       });
     }
     for (const lad of game.ladders) {
@@ -8831,13 +9994,43 @@
     for (const mb of game.mysteryBoxes) {
       renderables.push({
         z: mb.z + 0.7,
-        draw: () => drawMysteryBox(ctx, mb, game.camX, time)
+        draw: () => {
+          const behindMb = Boolean(
+            pRef &&
+              pRef.z < mb.z &&
+              Math.abs(pRef.x - mb.x) <= 34 &&
+              Math.abs((pRef.y || 0) - (mb.y || 0)) < 48
+          );
+          if (behindMb) {
+            ctx.save();
+            ctx.globalAlpha = 0.45;
+            drawMysteryBox(ctx, mb, game.camX, time);
+            ctx.restore();
+          } else {
+            drawMysteryBox(ctx, mb, game.camX, time);
+          }
+        }
       });
     }
     for (const cr of game.crates) {
       renderables.push({
         z: cr.z,
-        draw: () => drawBreakableCrate(ctx, cr, game.camX)
+        draw: () => {
+          const behindCr = Boolean(
+            pRef &&
+              pRef.z < cr.z &&
+              Math.abs(pRef.x - cr.x) <= 32 &&
+              (pRef.y || 0) < (cr.y || 0) + 46
+          );
+          if (behindCr) {
+            ctx.save();
+            ctx.globalAlpha = 0.42;
+            drawBreakableCrate(ctx, cr, game.camX);
+            ctx.restore();
+          } else {
+            drawBreakableCrate(ctx, cr, game.camX);
+          }
+        }
       });
     }
     for (const hz of game.hazards) {
@@ -9130,11 +10323,7 @@
     for (const ft of game.floatTexts) drawCrispText(ctx, ft.text, ft.x, ft.y, { size: 20, align: "center", color: ft.color });
 
     ctx.restore();
-    if (game.mode === "street" && game.skillTarget && drawSkillTargetReticle) {
-      const liveResolved = resolveMouseWorldTarget(game.mouse.screenX, game.mouse.screenY, game.skillTarget);
-      drawSkillTargetReticle(ctx, game.skillTarget, liveResolved, game.player, game.camX, time);
-    }
-    if (game.mode === "street" && !game.skillTarget && drawMissionWaypointArrow) {
+    if (game.mode === "street" && drawMissionWaypointArrow) {
       const wp = computeActiveMissionWaypoint();
       if (wp) drawMissionWaypointArrow(ctx, wp, game.camX, time);
     }
@@ -9364,32 +10553,76 @@
       drawHolidayFireworks(ctx, VIEW_W, 320, time, 1.0);
     }
 
-    drawRoundedBox(ctx, 140, 86, VIEW_W - 280, 548, 18, "#0f172a", "#fde047", 4);
-    drawSwissFlag(ctx, 608, 114, 64);
-    drawCrispText(ctx, t("victoryTitle"), 640, 220, {
-      size: 30,
+    drawRoundedBox(ctx, 110, 66, VIEW_W - 220, 588, 18, "#0f172a", (game.rpg && game.rpg.ending && game.rpg.ending.color) || "#fde047", 4);
+    const p = game.player;
+    if (p && p.cantonCode && drawCantonFlag) {
+      drawCantonFlag(ctx, p.cantonCode, 566, 96, 56);
+      drawSwissFlag(ctx, 646, 96, 56);
+    } else {
+      drawSwissFlag(ctx, 608, 96, 60);
+    }
+    const endingObj =
+      game.rpg && game.rpg.ending
+        ? game.rpg.ending
+        : game.rpg && window.ZCR && window.ZCR.computeBranchingEnding
+        ? window.ZCR.computeBranchingEnding(game.rpg, p)
+        : null;
+    drawCrispText(ctx, endingObj ? `${endingObj.badge}: ${locText(endingObj.title)}` : t("victoryTitle"), 640, 198, {
+      size: 27,
       align: "center",
-      color: "#fde047"
+      color: (endingObj && endingObj.color) || "#fde047"
     });
     if (isHolidayMode && isHolidayMode()) {
-      drawCrispText(ctx, t("holidayGreeting"), 640, 260, {
-        size: 18,
+      drawCrispText(ctx, t("holidayGreeting"), 640, 236, {
+        size: 16.5,
         align: "center",
         color: "#4ade80"
       });
     }
 
-    const p = game.player;
-    const lines = [
-      `${p.heroNameObj ? locText(p.heroNameObj) : p.name}  •  LV.${p.level}`,
-      `${Array.from(game.visitedCities).join(" • ")}`
-    ];
-    lines.forEach((l, i) => {
-      drawCrispText(ctx, l, 640, 310 + i * 48, { size: 20, weight: "600", align: "center", color: "#f8fafc" });
-    });
+    if (endingObj) {
+      const epi = locText(endingObj.epilogue);
+      drawCrispText(ctx, epi.slice(0, 74), 640, 286, { size: 16.5, align: "center", color: "#f8fafc", outline: null });
+      if (epi.length > 74) {
+        drawCrispText(ctx, epi.slice(74, 154), 640, 314, { size: 16.5, align: "center", color: "#f8fafc", outline: null });
+      }
+      if (epi.length > 154) {
+        drawCrispText(ctx, epi.slice(154), 640, 342, { size: 16.5, align: "center", color: "#f8fafc", outline: null });
+      }
+      drawRoundedBox(ctx, 180, 376, VIEW_W - 360, 132, 12, "#162033", "#38bdf8", 2);
+      drawCrispText(
+        ctx,
+        `${p.heroNameObj ? locText(p.heroNameObj) : p.name} (${p.cantonCode || "ZH"}) • LV.${p.level} • 📍 ${game.rpg.homeStation || "Switzerland"}`,
+        640,
+        412,
+        { size: 17, align: "center", color: "#fde047", outline: null }
+      );
+      drawCrispText(
+        ctx,
+        `🇨🇭 Trust: ${game.rpg.trust}  •  🤝 Civic Rep: ${game.rpg.civic}  •  🚨 Heat: ${game.rpg.heat}`,
+        640,
+        452,
+        { size: 16, align: "center", family: FONT_MONO, color: "#93c5fd", outline: null }
+      );
+      drawCrispText(
+        ctx,
+        `Story Missions: ✓ ${game.rpg.succeededCount} Won • ✗ ${game.rpg.failedCount} Failed  •  Cantons: ${game.completedCantons.size}/26  •  Wallet: CHF ${p.chf}`,
+        640,
+        488,
+        { size: 14.5, align: "center", family: FONT_MONO, color: "#86efac", outline: null }
+      );
+    } else {
+      const lines = [
+        `${p.heroNameObj ? locText(p.heroNameObj) : p.name}  •  LV.${p.level}`,
+        `${Array.from(game.visitedCities).join(" • ")}`
+      ];
+      lines.forEach((l, i) => {
+        drawCrispText(ctx, l, 640, 310 + i * 48, { size: 20, weight: "600", align: "center", color: "#f8fafc" });
+      });
+    }
 
-    drawCrispText(ctx, "[J / ENTER]   •   [R]", 640, 568, {
-      size: 20,
+    drawCrispText(ctx, "[J / ENTER] Continue Exploring   •   [R] New Canton Story", 640, 588, {
+      size: 18,
       align: "center",
       color: "#4ade80"
     });
@@ -9410,6 +10643,14 @@
     // Freeze-frame hitstop with arcade input buffering (preserves justPressed for the next active frame!)
     if (game.mode === "street" && game.hitstopTimer > 0) {
       if (game.shakeTimer > 0) game.shakeTimer--;
+
+    // Live Branching RPG Mission / Work Shift Countdown Timer (Timeout triggers FAILURE & Story Branch!)
+    if (game.rpg && game.rpg.activeContract) {
+      game.rpg.activeContract.timerTicks--;
+      if (game.rpg.activeContract.timerTicks <= 0) {
+        resolveActiveRpgMission(false, "timeout");
+      }
+    }
       game.hitstopTimer--;
       return;
     }
@@ -9423,6 +10664,8 @@
       }
     } else if (game.mode === "hero_select") {
       updateHeroSelect();
+    } else if (game.mode === "dialogue") {
+      updateDialogueMode();
     } else if (game.mode === "game_over") {
       if (justPressed["Enter"] || justPressed["Space"] || justPressed["KeyR"] || justPressed["KeyJ"] || justPressed["KeyZ"]) {
         openHeroSelectNewGame();
@@ -9430,29 +10673,51 @@
     } else if (game.mode === "altar_revive") {
       updateAltarRevive();
     } else if (game.mode === "dossier") {
-      const entries = getGuideEntries ? getGuideEntries(game.story) : [];
-      if (entries.length > 0 && (justPressed["ArrowUp"] || justPressed["KeyW"])) {
-        game.story.guideSelectedIndex = ((game.story.guideSelectedIndex || 0) - 1 + entries.length) % entries.length;
-        audio.sfxCursor();
-      } else if (entries.length > 0 && (justPressed["ArrowDown"] || justPressed["KeyS"])) {
-        game.story.guideSelectedIndex = ((game.story.guideSelectedIndex || 0) + 1) % entries.length;
-        audio.sfxCursor();
-      } else if (entries.length > 0 && justPressed["KeyT"]) {
-        const sel = entries[Math.max(0, Math.min(entries.length - 1, game.story.guideSelectedIndex || 0))];
-        game.story.trackedMissionId = sel.id;
-        audio.sfxMissionComplete();
-      } else if (
-        justPressed["Enter"] ||
-        justPressed["Space"] ||
-        justPressed["KeyB"] ||
-        justPressed["KeyN"] ||
-        justPressed["KeyJ"] ||
-        justPressed["KeyE"] ||
-        justPressed["Escape"]
-      ) {
-        game.mode = "street";
-        syncHeaderButtonStates();
-        audio.sfxCursor();
+      if (game.rpg && window.ZCR && window.ZCR.drawStoryAndCareerBoard) {
+        if (justPressed["Digit1"]) {
+          game.rpg.boardTab = 0;
+          audio.sfxCursor();
+        } else if (justPressed["Digit2"]) {
+          game.rpg.boardTab = 1;
+          audio.sfxCursor();
+        } else if (justPressed["KeyB"] || justPressed["KeyN"] || justPressed["Escape"]) {
+          game.mode = "street";
+          syncHeaderButtonStates();
+          audio.sfxCursor();
+        } else if (justPressed["Enter"] || justPressed["Space"]) {
+          // Quick-accept first available story mission on Tab 0!
+          if (game.rpg.boardTab === 0 && !game.rpg.activeContract && game.rpg.availableMissionIds.length > 0) {
+            acceptRpgStoryMission(game.rpg.availableMissionIds[0]);
+          }
+          game.mode = "street";
+          syncHeaderButtonStates();
+          audio.sfxCursor();
+        }
+      } else {
+        const entries = getGuideEntries ? getGuideEntries(game.story) : [];
+        if (entries.length > 0 && (justPressed["ArrowUp"] || justPressed["KeyW"])) {
+          game.story.guideSelectedIndex = ((game.story.guideSelectedIndex || 0) - 1 + entries.length) % entries.length;
+          audio.sfxCursor();
+        } else if (entries.length > 0 && (justPressed["ArrowDown"] || justPressed["KeyS"])) {
+          game.story.guideSelectedIndex = ((game.story.guideSelectedIndex || 0) + 1) % entries.length;
+          audio.sfxCursor();
+        } else if (entries.length > 0 && justPressed["KeyT"]) {
+          const sel = entries[Math.max(0, Math.min(entries.length - 1, game.story.guideSelectedIndex || 0))];
+          game.story.trackedMissionId = sel.id;
+          audio.sfxMissionComplete();
+        } else if (
+          justPressed["Enter"] ||
+          justPressed["Space"] ||
+          justPressed["KeyB"] ||
+          justPressed["KeyN"] ||
+          justPressed["KeyJ"] ||
+          justPressed["KeyE"] ||
+          justPressed["Escape"]
+        ) {
+          game.mode = "street";
+          syncHeaderButtonStates();
+          audio.sfxCursor();
+        }
       }
     } else if (game.mode === "street") {
       updateStreet();
@@ -9503,7 +10768,10 @@
 
     if (game.mode === "title") drawTitleScreen(now);
     else if (game.mode === "hero_select") drawHeroSelectScreen(ctx, game.heroSelectIndex, now);
-    else if (game.mode === "game_over") {
+    else if (game.mode === "dialogue" && window.ZCR && window.ZCR.drawDialogueModal) {
+      drawStreetScene(now);
+      window.ZCR.drawDialogueModal(ctx, game.rpg, game.player, now);
+    } else if (game.mode === "game_over") {
       drawStreetScene(now);
       drawGameOverScreen(ctx, game.player, game.gameOverInfo, now);
     } else if (game.mode === "altar_revive") {
@@ -9511,7 +10779,11 @@
       drawAltarReviveScreen(ctx, game.player, game.altarState, now);
     } else if (game.mode === "dossier") {
       drawStreetScene(now);
-      drawMissionDossierModal(ctx, game.story, game.player, game.caughtAirports, game.zoneIndex);
+      if (game.rpg && window.ZCR && window.ZCR.drawStoryAndCareerBoard) {
+        window.ZCR.drawStoryAndCareerBoard(ctx, game.rpg, game.player, game, now);
+      } else {
+        drawMissionDossierModal(ctx, game.story, game.player, game.caughtAirports, game.zoneIndex);
+      }
     } else if (game.mode === "street" || game.mode === "portal_anim") drawStreetScene(now);
     else if (game.mode === "shop") drawShopInterior(ctx, SHOPS[game.shopState.shopId], game.shopState, game.player, now, ZONES[game.zoneIndex]);
     else if (game.mode === "transit_menu") {
@@ -9632,6 +10904,9 @@
   window.ZCR.startTransitJourney = startTransitJourney;
   window.ZCR.startElevatorRide = startElevatorRide;
   window.ZCR.loadZone = loadZone;
+  window.ZCR.resolveLadderCollision = resolveLadderCollision;
+  window.ZCR.resolveWorldObstacleCollision = resolveWorldObstacleCollision;
+  window.ZCR.pushOutOfSolidObstacles = pushOutOfSolidObstacles;
   window.ZCR.castHeroSkill = castHeroSkill;
   window.ZCR.triggerSkillSlot = triggerSkillSlot;
   window.ZCR.resolveMouseWorldTarget = resolveMouseWorldTarget;
@@ -9639,6 +10914,9 @@
   window.ZCR.cancelSkillTargeting = cancelSkillTargeting;
   window.ZCR.applyHeroToPlayer = applyHeroToPlayer;
   window.ZCR.confirmHeroSelection = confirmHeroSelection;
+  window.ZCR.selectDialogueChoice = selectDialogueChoice;
+  window.ZCR.resolveActiveRpgMission = resolveActiveRpgMission;
+  window.ZCR.acceptRpgStoryMission = acceptRpgStoryMission;
   window.ZCR.startNewGame = startNewGame;
   window.ZCR.payAltarRevive = payAltarRevive;
   window.ZCR.useAltarEmergencyBailout = useAltarEmergencyBailout;
@@ -9755,6 +11033,7 @@
         sm.beastKind === "war_hawk" ||
         sm.kind === "phoenix" ||
         sm.kind === "owl_companion" ||
+        sm.kind === "gold_drone" ||
         sm.kind === "water_elemental"
     );
   }
@@ -9769,18 +11048,34 @@
     return Math.max(Z_MIN + 10, Math.min(Z_MAX - 10, zVal));
   }
 
+  function getSummonIntrinsicMoveSpeed(sm) {
+    if (!sm) return 4.6;
+    if (sm.kind === "federer_ally") return 5.2;
+    if (sm.isAnimalAlly) {
+      if (sm.beastKind === "war_hawk") return 5.6;
+      if (sm.beastKind === "bear") return 3.8;
+      if (sm.beastKind === "boar") return 5.8;
+      if (sm.beastKind === "quillbeast") return 4.6;
+      return 5.4;
+    }
+    if (sm.kind === "wolf" || sm.kind === "blade_clone" || sm.kind === "vengeance_clone" || sm.kind === "golden_lion") return 4.9;
+    if (sm.kind === "phoenix" || sm.kind === "owl_companion" || sm.kind === "gold_drone") return 5.4;
+    if (sm.kind === "key_sentinel") return 4.2;
+    return 3.8;
+  }
+
   function getPlayerAttackHasteMult(p) {
     if (!p) return 1;
     const agiFactor = 1 + Math.max(0, (p.stats && p.stats.agility) || 0) * 0.04;
-    const watchFactor = getEquippedWatchSpeedMult ? getEquippedWatchSpeedMult(p) : 1;
     const passiveFactor = hasUnlockedPassive(p, "endurance") ? 1.24 : hasUnlockedPassive(p, "unholy") ? 1.20 : 1;
     const buffFactor = (p.windWalkTimer || 0) > 0 || (p.demonTimer || 0) > 0 || (p.ultTimer || 0) > 0 ? 1.25 : 1;
-    return Math.max(0.75, agiFactor * watchFactor * passiveFactor * buffFactor);
+    return Math.max(0.75, agiFactor * passiveFactor * buffFactor);
   }
 
   window.ZCR.triggerFedererMissionBlessing = triggerFedererMissionBlessing;
   window.ZCR.isFlyingOrWaterSummon = isFlyingOrWaterSummon;
   window.ZCR.clampSummonZToDryLand = clampSummonZToDryLand;
+  window.ZCR.getSummonIntrinsicMoveSpeed = getSummonIntrinsicMoveSpeed;
   window.ZCR.getPlayerAttackHasteMult = getPlayerAttackHasteMult;
 
   requestAnimationFrame(loop);

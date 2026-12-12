@@ -147,8 +147,8 @@
       id: "CH_MITTELLAND",
       label: "BERN / AG / SO / FR",
       tramColor: "#dc2626",
-      tramAgency: "SBB IC1 / IC5 / IC61",
-      filterFn: (z) => [45, 34, 46, 47, 48].includes(z.id)
+      tramAgency: "SBB IC1 / IC5 / IC61 / TPF",
+      filterFn: (z) => [45, 76, 77, 34, 46, 47, 48, 84].includes(z.id)
     },
     {
       id: "CH_NORTHWEST",
@@ -161,29 +161,29 @@
       id: "CH_ROMANDIE",
       label: "GE / VD / VS (WEST)",
       tramColor: "#0284c7",
-      tramAgency: "SBB IC1 / IR90 / TPG",
-      filterFn: (z) => [13, 14, 15, 52, 53].includes(z.id)
+      tramAgency: "SBB IC1 / IR90 / MGB / CGN",
+      filterFn: (z) => [13, 14, 15, 52, 79, 53, 78].includes(z.id)
     },
     {
       id: "CH_CENTRAL",
       label: "LU / ZG / SZ / ALPS",
       tramColor: "#2563eb",
-      tramAgency: "SBB IR70 / BERGBAHN",
-      filterFn: (z) => [6, 7, 8, 9, 54, 55].includes(z.id)
+      tramAgency: "SBB / SOB / RIGI / STOOS",
+      filterFn: (z) => [6, 7, 8, 9, 54, 86, 55, 73, 74, 75].includes(z.id)
     },
     {
       id: "CH_GOTTHARD",
       label: "UR / NW / OW / GL / TI",
       tramColor: "#0d9488",
-      tramAgency: "SBB IC2 GOTTHARD / ZB",
-      filterFn: (z) => [56, 57, 58, 64, 16, 17].includes(z.id)
+      tramAgency: "SBB IC2 / MGB / TILO / ZB",
+      filterFn: (z) => [56, 85, 57, 58, 64, 81, 16, 17].includes(z.id)
     },
     {
       id: "CH_EAST",
       label: "SH / TG / SG / AR / AI / GR",
       tramColor: "#15803d",
-      tramAgency: "SBB IC1 / IC3 / AB",
-      filterFn: (z) => [59, 60, 61, 62, 63, 65].includes(z.id)
+      tramAgency: "SBB / SOB / RHB / AB",
+      filterFn: (z) => [59, 82, 60, 61, 83, 62, 63, 65, 80].includes(z.id)
     },
     {
       id: "CH_LEGENDS",
@@ -1405,7 +1405,7 @@
     {
       id: 0, city: "ZÜRICH", name: "ZÜRICH HB (HAUPTBAHNHOF & DRONE HUB)", shortName: "ZÜRICH HB",
       subtitle: "🚁 Zürich Drone Shop! • SBB, SZU S10 (Uetliberg), Tram 4/6/10/11 • Walk Left to Landesmuseum!",
-      width: 2300, theme: "hb", kmPos: [0, 0], isSBBHub: true, isZHMainStation: true, hasTGV: true, walkLeft: 42, walkRight: 1,
+      width: 2650, theme: "hb", kmPos: [0, 0], isSBBHub: true, isZHMainStation: true, hasTGV: true, walkLeft: 42, walkRight: 1,
       localTram: true, localBus: true, skyTop: "#1e3a8a", skyBottom: "#60a5fa", groundTop: "#94a3b8", groundBottom: "#64748b", music: "street",
       doors: [
         { x: 900, shopId: "sbb_center", label: "SBB & FOXTRAIL START DESK", awning: "#dc2626" },
@@ -1418,7 +1418,7 @@
     {
       id: 1, city: "ZÜRICH", name: "ZÜRICH — BAHNHOFSTRASSE & PARADEPLATZ", shortName: "BAHNHOFSTRASSE",
       subtitle: "⌚ Swiss Watch Boutique (+Speed!) • Sprüngli & Orell Füssli • Walk Right to Grossmünster!",
-      width: 2300, theme: "bahnhof", kmPos: [0.2, 1.4], walkLeft: 0, walkRight: 40, hasStreetTram: true, tramColor: "#005bbb", tramLabel: "11 OERLIKON", localTram: true,
+      width: 2700, theme: "bahnhof", kmPos: [0.2, 1.4], walkLeft: 0, walkRight: 40, hasStreetTram: true, tramColor: "#005bbb", tramLabel: "11 OERLIKON", localTram: true,
       skyTop: "#2563eb", skyBottom: "#93c5fd", groundTop: "#9ca3af", groundBottom: "#6b7280", music: "street",
       doors: [
         { x: 620, shopId: "sprungli", label: "CONFISERIE SPRÜNGLI", awning: "#881337" },
@@ -1445,7 +1445,7 @@
     {
       id: 3, city: "ZÜRICH", name: "ZÜRICH — BÜRKLIPLATZ & LAKE ZURICH", shortName: "LAKE ZURICH",
       subtitle: "🌊 Hydroflying & Swimmable Lake! • Walk Left to Opernhaus • ZSG Ship & Tram 11",
-      width: 2250, theme: "lake", kmPos: [0.5, 2.5], walkLeft: 41, walkRight: 5, localTram: true, localShip: true, hasSwimmableLake: true, waterZStart: 590,
+      width: 2700, theme: "lake", kmPos: [0.5, 2.5], walkLeft: 41, walkRight: 5, localTram: true, localShip: true, hasSwimmableLake: true, waterZStart: 536,
       skyTop: "#0369a1", skyBottom: "#bae6fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
       doors: [{ x: 1320, shopId: "zh_badi", label: "🌊 SEEBAD & HYDROFLY SHOP", awning: "#0284c7" }],
       transitStops: [{ x: 660, mode: "ship", label: "ZÜRICHSEE SHIP PIER" }, { x: 1800, mode: "tram", label: "BÜRKLIPLATZ TRAM 11" }],
@@ -1526,7 +1526,7 @@
     {
       id: 10, city: "BASEL", name: "BASEL SBB, ROGER FEDERER COURT & RHINE RIVER", shortName: "BASEL (FEDERER)",
       subtitle: "🎾 Meet ROGER FEDERER [E]! • ⌚ Swiss Watch Salon • 🌊 Rhine Hydroflying • SBB IC3",
-      width: 2350, theme: "basel", kmPos: [-74, -44], isSBBHub: true, hasTGV: true, hasStreetTram: true, tramColor: "#16a34a", tramLabel: "8 ROCHE", localTram: true, localBus: true, hasSwimmableLake: true, isRiver: true, waterZStart: 592, walkLeft: null, walkRight: 11,
+      width: 2700, theme: "basel", kmPos: [-74, -44], isSBBHub: true, hasTGV: true, hasStreetTram: true, tramColor: "#16a34a", tramLabel: "8 ROCHE", localTram: true, localBus: true, hasSwimmableLake: true, isRiver: true, waterZStart: 536, walkLeft: null, walkRight: 11,
       skyTop: "#312e81", skyBottom: "#fda4af", groundTop: "#9ca3af", groundBottom: "#6b7280", music: "street",
       doors: [
         { x: 820, shopId: "sbb_center", label: "BASEL SBB KIOSK", awning: "#16a34a" },
@@ -1557,7 +1557,7 @@
     {
       id: 13, city: "GENÈVE", name: "GENÈVE CORNAVIN, HAUTE HORLOGERIE & JET D'EAU", shortName: "GENÈVE JET D'EAU",
       subtitle: "⌚ Geneva Luxury Tourbillon Watches! • SBB IC1 • TPG Tram 18 to CERN",
-      width: 2300, theme: "geneva", kmPos: [-224, 152], isSBBHub: true, hasTGV: true, hasStreetTram: true, tramColor: "#ea580c", tramLabel: "18 CERN", localTram: true, localBus: true, hasSwimmableLake: true, waterZStart: 590, walkLeft: null, walkRight: 14,
+      width: 2700, theme: "geneva", kmPos: [-224, 152], isSBBHub: true, hasTGV: true, hasStreetTram: true, tramColor: "#ea580c", tramLabel: "18 CERN", localTram: true, localBus: true, hasSwimmableLake: true, waterZStart: 536, walkLeft: null, walkRight: 14,
       skyTop: "#0284c7", skyBottom: "#e0f2fe", groundTop: "#e2e8f0", groundBottom: "#cbd5e1", music: "street",
       doors: [
         { x: 860, shopId: "swiss_watch_boutique", label: "⌚ GENÈVE HAUTE HORLOGERIE", awning: "#b45309" },
@@ -1596,7 +1596,7 @@
     {
       id: 17, city: "LUGANO", name: "LUGANO — PARCO CIANI & LAGO", shortName: "LAKE LUGANO",
       subtitle: "Palm Promenade & Swimmable Lake Lugano!",
-      width: 2250, theme: "lugano", kmPos: [29, 200.5], localBus: true, hasSwimmableLake: true, waterZStart: 590, walkLeft: 16, walkRight: null,
+      width: 2650, theme: "lugano", kmPos: [29, 200.5], localBus: true, hasSwimmableLake: true, waterZStart: 536, walkLeft: 16, walkRight: null,
       skyTop: "#0d9488", skyBottom: "#fde68a", groundTop: "#d6ccc2", groundBottom: "#a89f91", music: "street",
       doors: [{ x: 1140, shopId: "lugano_lido", label: "GROTTO & LIDO SWIM", awning: "#15803d" }],
       transitStops: [{ x: 460, mode: "bus", label: "TPL BUS 2" }],
@@ -1702,7 +1702,7 @@
       id: 27, city: "SYDNEY", country: "AU", region: "APAC", apacBossId: "SYDNEY",
       name: "SYDNEY — OPERA HOUSE & HARBOUR", shortName: "SYDNEY",
       subtitle: "Defeat the Sydney Syndicate Chief • Swimmable Harbour!",
-      width: 2300, theme: "sydney", isIntlAirport: true, hasSwimmableLake: true, waterZStart: 590, kmPos: [16500, 4200],
+      width: 2650, theme: "sydney", isIntlAirport: true, hasSwimmableLake: true, waterZStart: 536, kmPos: [16500, 4200],
       skyTop: "#0284c7", skyBottom: "#fde047", groundTop: "#e2e8f0", groundBottom: "#cbd5e1", music: "boss",
       doors: [{ x: 1020, shopId: "sydney_shop", label: "CIRCULAR QUAY SURF & PIE", awning: "#0369a1" }],
       transitStops: [{ x: 420, mode: "flight", label: "SYDNEY KINGSFORD INT'L (SYD)" }],
@@ -1801,8 +1801,8 @@
       id: 33, city: "ZÜRICH", country: "CH",
       name: "HALLENBAD OERLIKON — 50M POOL & LEARN SWISS!", shortName: "HALLENBAD OERLIKON",
       subtitle: "★ Learn 'Schwiizerdütsch' & 50m Olympic Swim! • Tram 11 / Walk Left to Bhf. Oerlikon",
-      width: 2200, theme: "hallenbad", kmPos: [2.1, -5.3], walkLeft: 31, walkRight: null, localTram: true, localBus: true,
-      hasSwimmableLake: true, isIndoorPool: true, waterZStart: 588,
+      width: 2850, theme: "hallenbad", kmPos: [2.1, -5.3], walkLeft: 31, walkRight: null, localTram: true, localBus: true,
+      hasSwimmableLake: true, isIndoorPool: true, waterZStart: 492,
       skyTop: "#0c4a6e", skyBottom: "#7dd3fc", groundTop: "#e2e8f0", groundBottom: "#94a3b8", music: "street",
       doors: [{ x: 980, shopId: "hallenbad_oerlikon", label: "SWISS-GERMAN & SWIM DESK", awning: "#0284c7" }],
       transitStops: [{ x: 400, mode: "tram", label: "MESSE / HALLENBAD TRAM 11" }],
@@ -1879,7 +1879,7 @@
       id: 38, city: "CANADA", country: "CA", isIntlAirport: true, isUnitedHub: true,
       name: "VANCOUVER — CANADA PLACE & STANLEY PARK", shortName: "VANCOUVER",
       subtitle: "★ Decrypt Pacific Relay -> Fly United to SFO! • Swimmable Inlet!",
-      width: 2300, theme: "vancouver", kmPos: [-8500, -450], walkLeft: 37, walkRight: null, hasSwimmableLake: true, waterZStart: 590,
+      width: 2650, theme: "vancouver", kmPos: [-8500, -450], walkLeft: 37, walkRight: null, hasSwimmableLake: true, waterZStart: 536,
       skyTop: "#0369a1", skyBottom: "#bae6fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
       doors: [{ x: 1040, shopId: "vancouver_shop", label: "GASTOWN MAPLE & RELAY", awning: "#15803d" }],
       transitStops: [
@@ -1909,9 +1909,9 @@
       id: 40, city: "ZÜRICH", country: "CH",
       name: "ZÜRICH — GROSSMÜNSTER & LIMMAT RIVER", shortName: "GROSSMÜNSTER",
       subtitle: "🌊 Limmat River Hydroflying! • Twin-Tower Cathedral • Tram 4 / 15 & Limmatschiff!",
-      width: 2350, theme: "grossmunster", kmPos: [0.6, 1.6], walkLeft: 1, walkRight: 28,
+      width: 2700, theme: "grossmunster", kmPos: [0.6, 1.6], walkLeft: 1, walkRight: 28,
       hasStreetTram: true, tramColor: "#005bbb", tramLabel: "4 ALTSTETTEN", localTram: true, localShip: true,
-      hasSwimmableLake: true, isRiver: true, waterZStart: 592,
+      hasSwimmableLake: true, isRiver: true, waterZStart: 536,
       skyTop: "#1e3a8a", skyBottom: "#93c5fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
       doors: [
         { x: 880, shopId: "grossmunster_guild", label: "KARLSTURM & ZUNFTHAUS", awning: "#b91c1c" },
@@ -1930,7 +1930,7 @@
       id: 41, city: "ZÜRICH", country: "CH",
       name: "ZÜRICH OPERNHAUS & SECHSELÄUTENPLATZ", shortName: "ZÜRICH OPERNHAUS",
       subtitle: "1891 Neo-Baroque Opera House at Bellevue! • Tram 2 / 4 / 11 • Stage Fencing!",
-      width: 2250, theme: "opernhaus", kmPos: [0.9, 2.3], walkLeft: 28, walkRight: 3,
+      width: 2600, theme: "opernhaus", kmPos: [0.9, 2.3], walkLeft: 28, walkRight: 3,
       hasStreetTram: true, tramColor: "#005bbb", tramLabel: "11 REHALP", localTram: true,
       skyTop: "#1e1b4b", skyBottom: "#fda4af", groundTop: "#e5e5e5", groundBottom: "#a8a29e", music: "street",
       doors: [{ x: 1060, shopId: "opernhaus_foyer", label: "OPERNHAUS GALA FOYER", awning: "#991b1b" }],
@@ -1944,9 +1944,9 @@
       id: 42, city: "ZÜRICH", country: "CH",
       name: "LANDESMUSEUM ZÜRICH (PLATZSPITZ & LIMMAT)", shortName: "LANDESMUSEUM",
       subtitle: "🌊 Limmat & Sihl River Hydroflying! • Walk Right to Zürich HB • Tram 4/11/14 & Ship!",
-      width: 2350, theme: "landesmuseum", kmPos: [-0.2, -0.5], walkLeft: 2, walkRight: 0,
+      width: 2700, theme: "landesmuseum", kmPos: [-0.2, -0.5], walkLeft: 2, walkRight: 0,
       localTram: true, localBus: true, localShip: true,
-      hasSwimmableLake: true, isRiver: true, waterZStart: 592,
+      hasSwimmableLake: true, isRiver: true, waterZStart: 536,
       skyTop: "#0f172a", skyBottom: "#7dd3fc", groundTop: "#d6ccc2", groundBottom: "#a8a29e", music: "street",
       doors: [
         { x: 880, shopId: "landesmuseum_hall", label: "LANDESMUSEUM ARMORY & BISTRO", awning: "#0369a1" },
@@ -1995,237 +1995,300 @@
       gangTypes: ["rowdy", "suit"]
     },
 
-    // ==================== 45..65: ALL REMAINING SWISS CANTONS & SBB NATIONAL RAIL NETWORK! ====================
+    // ==================== 45..65: ALL REMAINING SWISS CANTONS & MULTI-MODAL LOCAL HUBS! ====================
     {
-      id: 45, city: "BERN", canton: "BE", country: "CH", isSBBHub: true, hasTGV: true,
+      id: 45, city: "BERN", canton: "BE", country: "CH", isSBBHub: true, hasTGV: true, walkRight: 76,
       name: "BERN HB — BUNDESHAUS & ZYTGLOGGE (CANTON BE)", shortName: "BERN HB (BE)",
-      subtitle: "🇨🇭 Canton Bern [BE] • Federal Capital SBB Mega-Hub (IC1 / IC6 / IC8)!",
-      width: 2250, theme: "canton_sbb", cantonLandmark: "bundeshaus", kmPos: [-95, 28],
+      subtitle: "🇨🇭 Canton Bern [BE] • Walk Right to Bärenpark • Bernmobil Tram 9 & SBB IC1 / IC6 / IC61!",
+      width: 2350, theme: "canton_sbb", cantonLandmark: "bundeshaus", kmPos: [-95, 28],
       hasStreetTram: true, tramColor: "#dc2626", tramLabel: "9 WABERN", localTram: true, localBus: true,
       skyTop: "#1e3a8a", skyBottom: "#93c5fd", groundTop: "#b8b2a6", groundBottom: "#78716c", music: "street",
       doors: [{ x: 1020, shopId: "canton_hall", label: "BUNDESPLATZ RATHAUS (BE)", awning: "#dc2626" }],
-      transitStops: [{ x: 420, mode: "sbb", label: "BERN HB (SBB IC1 / IC6 / IC61)" }],
-      props: [{ type: "sbb_clock", x: 680 }, { type: "fountain", x: 1360 }, { type: "flag", x: 1760 }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "BERN HB (SBB IC1 / IC6 / IC61)" },
+        { x: 1620, mode: "tram", label: "BUNDESPLATZ BERNMOBIL TRAM 9 / BUS 12" }
+      ],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "fountain", x: 1360 }, { type: "flag", x: 1880 }],
       initialWeapons: [{ type: "cowbell", x: 860, z: 585 }], gangTypes: ["suit", "punk"]
     },
     {
       id: 46, city: "AARAU", canton: "AG", country: "CH", isSBBHub: true,
       name: "AARAU SBB & SCHLOSS HABSBURG (CANTON AG)", shortName: "AARAU SBB (AG)",
-      subtitle: "🇨🇭 Canton Aargau [AG] • Walk Right to ☢️ KKW Leibstadt Nuclear Plant • SBB IC1 / IR36!",
-      width: 2150, theme: "canton_sbb", kmPos: [-38, -6], localBus: true, walkRight: 71,
+      subtitle: "🇨🇭 Canton Aargau [AG] • Walk Right to ☢️ KKW Leibstadt • SBB IC1 & BBA / WSB Local Hub!",
+      width: 2250, theme: "canton_sbb", kmPos: [-38, -6], localBus: true, walkRight: 71,
       skyTop: "#1d4ed8", skyBottom: "#bae6fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
       doors: [{ x: 980, shopId: "canton_hall", label: "AARGAUER RATHAUS & RÜEBLI", awning: "#1d4ed8" }],
-      transitStops: [{ x: 420, mode: "sbb", label: "AARAU SBB BAHNHOF" }],
-      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1680 }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "AARAU SBB BAHNHOF (IC1 / IR36)" },
+        { x: 1620, mode: "bus", label: "AARAU WSB & BBA POSTAUTO HUB" }
+      ],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1860 }],
       initialWeapons: [{ type: "toblerone", x: 840, z: 585 }], gangTypes: ["rowdy", "suit"]
     },
     {
       id: 47, city: "SOLOTHURN", canton: "SO", country: "CH", isSBBHub: true,
       name: "SOLOTHURN HB — ST. URSEN & AARE (CANTON SO)", shortName: "SOLOTHURN HB (SO)",
-      subtitle: "🇨🇭 Canton Solothurn [SO] • SBB IC5 Jura Foot Line • Number-11 Baroque City!",
-      width: 2150, theme: "canton_sbb", kmPos: [-86, -4], localBus: true,
+      subtitle: "🇨🇭 Canton Solothurn [SO] • SBB IC5, RBS Bern-Solothurn & BSU Bus / Aare Pier!",
+      width: 2250, theme: "canton_sbb", kmPos: [-86, -4], localBus: true,
       skyTop: "#7f1d1d", skyBottom: "#fecaca", groundTop: "#d6ccc2", groundBottom: "#a8a29e", music: "street",
       doors: [{ x: 980, shopId: "canton_hall", label: "BASLER TOR GUILDHALL (SO)", awning: "#dc2626" }],
-      transitStops: [{ x: 420, mode: "sbb", label: "SOLOTHURN HB (SBB IC5)" }],
-      props: [{ type: "clock", x: 700 }, { type: "flag", x: 1680 }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "SOLOTHURN HB (SBB IC5 & RBS)" },
+        { x: 1620, mode: "bus", label: "ST. URSEN BSU BUS & AARE PIER" }
+      ],
+      props: [{ type: "clock", x: 700 }, { type: "flag", x: 1860 }],
       initialWeapons: [{ type: "cowbell", x: 840, z: 585 }], gangTypes: ["rowdy", "suit"]
     },
     {
-      id: 48, city: "FRIBOURG", canton: "FR", country: "CH", isSBBHub: true,
-      name: "FRIBOURG / FREIBURG CFF & GRUYÈRE (CANTON FR)", shortName: "FRIBOURG CFF (FR)",
-      subtitle: "🇨🇭 Canton Fribourg [FR] • SBB IC1 Bern–Lausanne Line • Bilingual Fondue Capital!",
-      width: 2150, theme: "canton_sbb", kmPos: [-124, 52], localBus: true,
+      id: 48, city: "FRIBOURG", canton: "FR", country: "CH", isSBBHub: true, walkRight: 84,
+      name: "FRIBOURG / FREIBURG CFF & SARINE (CANTON FR)", shortName: "FRIBOURG CFF (FR)",
+      subtitle: "🇨🇭 Canton Fribourg [FR] • Walk Right or Ride TPF Bus to Gruyères Castle!",
+      width: 2250, theme: "canton_sbb", kmPos: [-124, 52], localBus: true,
       skyTop: "#111827", skyBottom: "#94a3b8", groundTop: "#cbd5e1", groundBottom: "#64748b", music: "street",
       doors: [{ x: 980, shopId: "canton_hall", label: "MAISON DU GRUYÈRE (FR)", awning: "#1e293b" }],
-      transitStops: [{ x: 420, mode: "sbb", label: "FRIBOURG / FREIBURG CFF" }],
-      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1680 }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "FRIBOURG / FREIBURG CFF (IC1)" },
+        { x: 1620, mode: "bus", label: "TPF FUNICULAIRE & BUS TO GRUYÈRES" }
+      ],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1860 }],
       initialWeapons: [{ type: "cowbell", x: 840, z: 585 }], gangTypes: ["suit", "punk"]
     },
     {
       id: 49, city: "LIESTAL", canton: "BL", country: "CH", isSBBHub: true,
       name: "LIESTAL SBB & AUGUSTA RAURICA (CANTON BL)", shortName: "LIESTAL SBB (BL)",
-      subtitle: "🇨🇭 Canton Basel-Landschaft [BL] • SBB IC3 / IR27 Hauenstein Rail Hub!",
-      width: 2150, theme: "canton_sbb", kmPos: [-64, -36], localBus: true,
+      subtitle: "🇨🇭 Canton Basel-Landschaft [BL] • SBB IC3, BLT Waldenburgerbahn & Augusta Raurica Bus!",
+      width: 2250, theme: "canton_sbb", kmPos: [-64, -36], localBus: true,
       skyTop: "#1e3a8a", skyBottom: "#fda4af", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
-      doors: [{ x: 980, shopId: "canton_hall", label: "TÖRli RATHAUS LIESTAL (BL)", awning: "#dc2626" }],
-      transitStops: [{ x: 420, mode: "sbb", label: "LIESTAL SBB BAHNHOF" }],
-      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1680 }],
+      doors: [{ x: 980, shopId: "canton_hall", label: "TÖRLI RATHAUS LIESTAL (BL)", awning: "#dc2626" }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "LIESTAL SBB BAHNHOF (IC3 / IR27)" },
+        { x: 1620, mode: "bus", label: "BLT WALDENBURGERBAHN & AUGUSTA BUS" }
+      ],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1860 }],
       initialWeapons: [{ type: "crate", x: 840, z: 585 }], gangTypes: ["rowdy", "suit"]
     },
     {
       id: 50, city: "DELÉMONT", canton: "JU", country: "CH", isSBBHub: true,
-      name: "DELÉMONT CFF & ST-URSanne (CANTON JU)", shortName: "DELÉMONT CFF (JU)",
-      subtitle: "🇨🇭 Canton Jura [JU] • Walk Right to Haunted Jura Forest • SBB IC51!",
-      width: 2150, theme: "canton_sbb", kmPos: [-102, -26], localBus: true, walkRight: 67,
+      name: "DELÉMONT CFF & ST-URSANNE (CANTON JU)", shortName: "DELÉMONT CFF (JU)",
+      subtitle: "🇨🇭 Canton Jura [JU] • Walk Right to Jura Forest • SBB IC51 & PostAuto St-Ursanne!",
+      width: 2250, theme: "canton_sbb", kmPos: [-102, -26], localBus: true, walkRight: 67,
       skyTop: "#7f1d1d", skyBottom: "#93c5fd", groundTop: "#d6ccc2", groundBottom: "#94a3b8", music: "street",
       doors: [{ x: 980, shopId: "canton_hall", label: "HÔTEL DE VILLE JURA (JU)", awning: "#b91c1c" }],
-      transitStops: [{ x: 420, mode: "sbb", label: "DELÉMONT CFF GARE" }],
-      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1680 }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "DELÉMONT CFF GARE (IC51)" },
+        { x: 1620, mode: "bus", label: "POSTAUTO JURA (ST-URSANNE / PORRENTRUY)" }
+      ],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1860 }],
       initialWeapons: [{ type: "skipole", x: 840, z: 585 }], gangTypes: ["suit", "punk"]
     },
     {
-      id: 51, city: "NEUCHÂTEL", canton: "NE", country: "CH", isSBBHub: true,
+      id: 51, city: "NEUCHÂTEL", canton: "NE", country: "CH", isSBBHub: true, localShip: true,
       name: "NEUCHÂTEL CFF — WATCH VALLEY & LAC (CANTON NE)", shortName: "NEUCHÂTEL CFF (NE)",
-      subtitle: "🇨🇭 Canton Neuchâtel [NE] • SBB IC5 Jura-Lakes Line • Atomic Chronometer!",
-      width: 2200, theme: "canton_sbb", cantonLake: true, kmPos: [-138, 24], localBus: true,
+      subtitle: "🇨🇭 Canton Neuchâtel [NE] • SBB IC5, TransN Trolleybus & Lac de Neuchâtel Pier!",
+      width: 2250, theme: "canton_sbb", cantonLake: true, kmPos: [-138, 24], localBus: true,
       skyTop: "#065f46", skyBottom: "#bae6fd", groundTop: "#e2e8f0", groundBottom: "#94a3b8", music: "street",
       doors: [{ x: 980, shopId: "canton_hall", label: "CHÂTEAU & HORLOGERIE (NE)", awning: "#15803d" }],
-      transitStops: [{ x: 420, mode: "sbb", label: "NEUCHÂTEL CFF GARE" }],
-      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1680 }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "NEUCHÂTEL CFF GARE (IC5)" },
+        { x: 1620, mode: "bus", label: "TRANSN FUNICULAIRE & PORT DU LAC" }
+      ],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1860 }],
       initialWeapons: [{ type: "toblerone", x: 840, z: 585 }], gangTypes: ["suit", "punk"]
     },
     {
-      id: 52, city: "LAUSANNE", canton: "VD", country: "CH", isSBBHub: true, hasTGV: true,
+      id: 52, city: "LAUSANNE", canton: "VD", country: "CH", isSBBHub: true, hasTGV: true, localShip: true, walkRight: 79,
       name: "LAUSANNE CFF — OLYMPIC QUAY & EPFL (CANTON VD)", shortName: "LAUSANNE CFF (VD)",
-      subtitle: "🇨🇭 Canton Vaud [VD] • SBB IC1 / IR90 Lake Geneva Hub & Lavaux Terraces!",
-      width: 2250, theme: "canton_sbb", cantonLake: true, kmPos: [-176, 108], localBus: true,
+      subtitle: "🇨🇭 Canton Vaud [VD] • Walk Right or Sail CGN Ship from Ouchy Pier to Montreux & Chillon!",
+      width: 2350, theme: "canton_sbb", cantonLake: true, kmPos: [-176, 108], localBus: true,
       skyTop: "#0284c7", skyBottom: "#bbf7d0", groundTop: "#e2e8f0", groundBottom: "#94a3b8", music: "street",
       doors: [{ x: 1000, shopId: "canton_hall", label: "PALAIS DE RUMINE & EPFL (VD)", awning: "#16a34a" }],
-      transitStops: [{ x: 420, mode: "sbb", label: "LAUSANNE CFF / TGV LYRIA" }],
-      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1700 }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "LAUSANNE CFF / TGV LYRIA / MÉTRO M2" },
+        { x: 1640, mode: "ship", label: "OUCHY CGN LAKE GENEVA PIER (TO MONTREUX)" }
+      ],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1900 }],
       initialWeapons: [{ type: "skipole", x: 840, z: 585 }], gangTypes: ["suit", "punk"]
     },
     {
       id: 53, city: "SION", canton: "VS", country: "CH", isSBBHub: true, isMountainZone: true,
-      name: "SION / BRIG CFF & MATTERHORN GATE (CANTON VS)", shortName: "SION / ZERMATT (VS)",
-      subtitle: "🇨🇭 Canton Valais [VS] • Walk Right to Pfynwald Forest • SBB IR90!",
-      width: 2250, theme: "canton_sbb", cantonAlps: true, cantonLandmark: "matterhorn", kmPos: [-112, 148], localBus: true, walkRight: 68,
+      name: "SION / BRIG CFF & MATTERHORN GATE (CANTON VS)", shortName: "SION / BRIG (VS)",
+      subtitle: "🇨🇭 Canton Valais [VS] • Board MGB Railway to ZERMATT & MATTERHORN • Walk Right to Pfynwald!",
+      width: 2350, theme: "canton_sbb", cantonAlps: true, cantonLandmark: "matterhorn", kmPos: [-112, 148], localBus: true, walkRight: 68,
       skyTop: "#0f172a", skyBottom: "#7dd3fc", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "alps",
       doors: [{ x: 1000, shopId: "canton_hall", label: "VALAIS RACLETTE & ALPINE POST (VS)", awning: "#dc2626" }],
-      transitStops: [{ x: 420, mode: "sbb", label: "SION / BRIG CFF (SIMPLON LINE)" }],
-      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1700 }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "SION / BRIG CFF (SIMPLON & MGB TO ZERMATT)" },
+        { x: 1640, mode: "bus", label: "POSTAUTO VALAIS (VAL D'ANNIVIERS / VERBIER)" }
+      ],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1900 }],
       initialWeapons: [{ type: "skipole", x: 840, z: 585 }], gangTypes: ["suit", "punk"]
     },
     {
-      id: 54, city: "ZUG", canton: "ZG", country: "CH", isSBBHub: true,
+      id: 54, city: "ZUG", canton: "ZG", country: "CH", isSBBHub: true, localShip: true, walkRight: 86,
       name: "ZUG BAHNHOF — CRYPTO VALLEY & ZUGERSEE (CANTON ZG)", shortName: "ZUG BAHNHOF (ZG)",
-      subtitle: "🇨🇭 Canton Zug [ZG] • SBB EC / IR70 Express (22 min from Zürich HB)!",
-      width: 2150, theme: "canton_sbb", cantonLake: true, kmPos: [2, 26], localBus: true,
+      subtitle: "🇨🇭 Canton Zug [ZG] • Walk Right to Baar / Zugersee Promenade • SBB IR70 & ZVB Bus!",
+      width: 2250, theme: "canton_sbb", cantonLake: true, kmPos: [2, 26], localBus: true,
       skyTop: "#0369a1", skyBottom: "#e0f2fe", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
       doors: [{ x: 980, shopId: "canton_hall", label: "ZUGER KIRSCHTORTE & VAULT (ZG)", awning: "#0284c7" }],
-      transitStops: [{ x: 420, mode: "sbb", label: "ZUG SBB BAHNHOF" }],
-      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1680 }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "ZUG SBB BAHNHOF (IR70 / STADTBAHN S1)" },
+        { x: 1620, mode: "bus", label: "ZUG METALLI ZVB BUS & ZUGERSEE PIER" }
+      ],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1860 }],
       initialWeapons: [{ type: "toblerone", x: 840, z: 585 }], gangTypes: ["suit", "punk"]
     },
     {
-      id: 55, city: "SCHWYZ", canton: "SZ", country: "CH", isSBBHub: true, isMountainZone: true,
+      id: 55, city: "SCHWYZ", canton: "SZ", country: "CH", isSBBHub: true, isMountainZone: true, walkLeft: 73, walkRight: 74,
       name: "SCHWYZ SBB & 1291 BUNDESBRIEF ARCHIVE (CANTON SZ)", shortName: "SCHWYZ SBB (SZ)",
-      subtitle: "🇨🇭 Canton Schwyz [SZ] • SBB Gotthard Line via Arth-Goldau • 1291 Charter!",
-      width: 2150, theme: "canton_sbb", cantonAlps: true, kmPos: [14, 44], localBus: true,
+      subtitle: "🇨🇭 Canton Schwyz [SZ] • Walk Left -> Arth-Goldau / Rigi • Walk Right -> Einsiedeln & Brunnen/Stoos!",
+      width: 2350, theme: "canton_sbb", cantonAlps: true, kmPos: [14, 44], localBus: true,
       skyTop: "#7f1d1d", skyBottom: "#bae6fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "alps",
-      doors: [{ x: 980, shopId: "canton_hall", label: "BUNDESBRIEF MUSEUM (SZ)", awning: "#dc2626" }],
-      transitStops: [{ x: 420, mode: "sbb", label: "SCHWYZ / ARTH-GOLDAU SBB" }],
-      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1680 }],
+      doors: [{ x: 1000, shopId: "canton_hall", label: "BUNDESBRIEF MUSEUM (SZ)", awning: "#dc2626" }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "SCHWYZ SBB / GOTTHARD LINE (TO ARTH-GOLDAU)" },
+        { x: 1640, mode: "bus", label: "AUTO AG SCHWYZ BUS 1/2 (BRUNNEN / STOOS / EINSIEDELN)" }
+      ],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1900 }],
       initialWeapons: [{ type: "cowbell", x: 840, z: 585 }], gangTypes: ["rowdy", "punk"]
     },
     {
       id: 56, city: "ALTDORF", canton: "UR", country: "CH", isSBBHub: true, isMountainZone: true,
       name: "ALTDORF SBB & WILHELM TELL MONUMENT (CANTON UR)", shortName: "ALTDORF SBB (UR)",
-      subtitle: "🇨🇭 Canton Uri [UR] • Walk Right to 🏔️ Gotthard Alpine Bunker • SBB IC2 Gotthard!",
-      width: 2150, theme: "canton_sbb", cantonAlps: true, kmPos: [18, 68], localBus: true, walkRight: 72,
+      subtitle: "🇨🇭 Canton Uri [UR] • Walk Right -> 🏔️ Gotthard Bunker • Bus/Rail -> Andermatt & Flüelen Pier!",
+      width: 2250, theme: "canton_sbb", cantonAlps: true, kmPos: [18, 68], localBus: true, walkRight: 72,
       skyTop: "#1e293b", skyBottom: "#fde047", groundTop: "#cbd5e1", groundBottom: "#78716c", music: "alps",
       doors: [{ x: 980, shopId: "canton_hall", label: "TELL-DENKMAL RATHAUS (UR)", awning: "#eab308" }],
-      transitStops: [{ x: 420, mode: "sbb", label: "ALTDORF CANTONAL BAHNHOF (IC2)" }],
-      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1680 }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "ALTDORF CANTONAL BAHNHOF (IC2 GOTTHARD)" },
+        { x: 1620, mode: "bus", label: "AUTO AG URI & FLÜELEN PIER (TO ANDERMATT)" }
+      ],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1860 }],
       initialWeapons: [{ type: "skipole", x: 840, z: 585 }], gangTypes: ["rowdy", "punk"]
     },
     {
       id: 57, city: "STANS", canton: "NW", country: "CH", isSBBHub: true, isMountainZone: true,
       name: "STANS BAHNHOF & STANSERHORN CABRIO (CANTON NW)", shortName: "STANS BHF (NW)",
-      subtitle: "🇨🇭 Canton Nidwalden [NW] • Zentralbahn S4 / Engelberg Express from Luzern!",
-      width: 2150, theme: "canton_sbb", cantonAlps: true, kmPos: [-2, 58], localBus: true,
+      subtitle: "🇨🇭 Canton Nidwalden [NW] • Zentralbahn S4, Stanserhorn CabriO Bergbahn & PostAuto!",
+      width: 2250, theme: "canton_sbb", cantonAlps: true, kmPos: [-2, 58], localBus: true,
       skyTop: "#1e3a8a", skyBottom: "#93c5fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "alps",
       doors: [{ x: 980, shopId: "canton_hall", label: "NIDWALDNER RATHAUS STANS (NW)", awning: "#dc2626" }],
-      transitStops: [{ x: 420, mode: "sbb", label: "STANS ZENTRALBAHN / SBB" }],
-      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1680 }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "STANS ZENTRALBAHN (LUZERN–ENGELBERG)" },
+        { x: 1620, mode: "bus", label: "STANSERHORN CABRIO & POSTAUTO NW" }
+      ],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1860 }],
       initialWeapons: [{ type: "cowbell", x: 840, z: 585 }], gangTypes: ["rowdy", "suit"]
     },
     {
       id: 58, city: "SARNEN", canton: "OW", country: "CH", isSBBHub: true, isMountainZone: true,
       name: "SARNEN BAHNHOF & BRÜNIG LINE (CANTON OW)", shortName: "SARNEN SBB (OW)",
-      subtitle: "🇨🇭 Canton Obwalden [OW] • Walk Right to Meiringen Air Force Base • Zentralbahn!",
-      width: 2150, theme: "canton_sbb", cantonAlps: true, cantonLake: true, kmPos: [-12, 64], localBus: true, walkRight: 69,
+      subtitle: "🇨🇭 Canton Obwalden [OW] • Walk Right -> Meiringen Air Base • Zentralbahn & PostAuto Melchsee!",
+      width: 2250, theme: "canton_sbb", cantonAlps: true, cantonLake: true, kmPos: [-12, 64], localBus: true, walkRight: 69,
       skyTop: "#991b1b", skyBottom: "#bae6fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "alps",
       doors: [{ x: 980, shopId: "canton_hall", label: "HEXENTURM & LANDENBERG (OW)", awning: "#b91c1c" }],
-      transitStops: [{ x: 420, mode: "sbb", label: "SARNEN ZENTRALBAHN / SBB" }],
-      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1680 }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "SARNEN ZENTRALBAHN (BRÜNIG EXPRESS)" },
+        { x: 1620, mode: "bus", label: "POSTAUTO OBWALDEN (MELCHSEE / SARNERSEE)" }
+      ],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1860 }],
       initialWeapons: [{ type: "skipole", x: 840, z: 585 }], gangTypes: ["rowdy", "suit"]
     },
     {
-      id: 59, city: "SCHAFFHAUSEN", canton: "SH", country: "CH", isSBBHub: true,
-      name: "SCHAFFHAUSEN SBB — RHINE FALLS & MUNOT (CANTON SH)", shortName: "SCHAFFHAUSEN (SH)",
-      subtitle: "🇨🇭 Canton Schaffhausen [SH] • SBB S9 / IC4 to Europe's Largest Waterfall!",
-      width: 2200, theme: "canton_sbb", cantonLake: true, kmPos: [6, -38], localBus: true,
+      id: 59, city: "SCHAFFHAUSEN", canton: "SH", country: "CH", isSBBHub: true, walkRight: 82,
+      name: "SCHAFFHAUSEN SBB — MUNOT & IWC (CANTON SH)", shortName: "SCHAFFHAUSEN (SH)",
+      subtitle: "🇨🇭 Canton Schaffhausen [SH] • Walk Right or Ride VBSH Bus 1 to NEUHAUSEN RHEINFALL!",
+      width: 2250, theme: "canton_sbb", cantonLake: true, kmPos: [6, -38], localBus: true,
       skyTop: "#1e293b", skyBottom: "#fde047", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
       doors: [{ x: 980, shopId: "canton_hall", label: "MUNOT FORTRESS & IWC WATCH (SH)", awning: "#eab308" }],
-      transitStops: [{ x: 420, mode: "sbb", label: "SCHAFFHAUSEN SBB (IC4 / S9)" }],
-      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1680 }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "SCHAFFHAUSEN SBB (IC4 / S9)" },
+        { x: 1620, mode: "bus", label: "VBSH TROLLEYBUS 1 (TO RHEINFALL)" }
+      ],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1860 }],
       initialWeapons: [{ type: "crate", x: 840, z: 585 }], gangTypes: ["suit", "punk"]
     },
     {
       id: 60, city: "FRAUENFELD", canton: "TG", country: "CH", isSBBHub: true,
       name: "FRAUENFELD SBB & BODENSEE ORCHARDS (CANTON TG)", shortName: "FRAUENFELD (TG)",
-      subtitle: "🇨🇭 Canton Thurgau [TG] • SBB IC8 / S24 via Winterthur to Lake Constance!",
-      width: 2150, theme: "canton_sbb", kmPos: [34, -22], localBus: true,
+      subtitle: "🇨🇭 Canton Thurgau [TG] • SBB IC8, Frauenfeld-Wil-Bahn & PostAuto Bodensee!",
+      width: 2250, theme: "canton_sbb", kmPos: [34, -22], localBus: true,
       skyTop: "#15803d", skyBottom: "#fef08a", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
       doors: [{ x: 980, shopId: "canton_hall", label: "SCHLOSS FRAUENFELD CIDER (TG)", awning: "#16a34a" }],
-      transitStops: [{ x: 420, mode: "sbb", label: "FRAUENFELD SBB (IC8 / IR75)" }],
-      props: [{ type: "tree", x: 680 }, { type: "flag", x: 1680 }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "FRAUENFELD SBB (IC8 / IR75)" },
+        { x: 1620, mode: "bus", label: "FWB BAHN & POSTAUTO KREUZLINGEN / BODENSEE" }
+      ],
+      props: [{ type: "tree", x: 680 }, { type: "flag", x: 1860 }],
       initialWeapons: [{ type: "cowbell", x: 840, z: 585 }], gangTypes: ["rowdy", "suit"]
     },
     {
       id: 61, city: "ST. GALLEN", canton: "SG", country: "CH", isSBBHub: true,
       name: "ST. GALLEN HB & UNESCO ABBEY LIBRARY (CANTON SG)", shortName: "ST. GALLEN HB (SG)",
-      subtitle: "🇨🇭 Canton St. Gallen [SG] • SBB IC1 / EC 196 Eastern Hub & Bratwurst!",
-      width: 2200, theme: "canton_sbb", kmPos: [64, -14], localBus: true,
+      subtitle: "🇨🇭 Canton St. Gallen [SG] • SBB IC1 / SOB Voralpen-Express to Rapperswil & Appenzeller Bahnen!",
+      width: 2250, theme: "canton_sbb", kmPos: [64, -14], localBus: true,
       skyTop: "#14532d", skyBottom: "#bbf7d0", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
       doors: [{ x: 980, shopId: "canton_hall", label: "STIFTSBIBLIOTHEK & OLMA (SG)", awning: "#15803d" }],
-      transitStops: [{ x: 420, mode: "sbb", label: "ST. GALLEN HB (SBB IC1 / IC5)" }],
-      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1680 }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "ST. GALLEN HB (IC1 / SOB VORALPEN-EXPRESS)" },
+        { x: 1620, mode: "bus", label: "VBSG TROLLEYBUS & APPENZELLER BAHNEN" }
+      ],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1860 }],
       initialWeapons: [{ type: "toblerone", x: 840, z: 585 }], gangTypes: ["suit", "punk"]
     },
     {
       id: 62, city: "HERISAU", canton: "AR", country: "CH", isSBBHub: true, isMountainZone: true,
       name: "HERISAU BAHNHOF & SÄNTIS VIEW (CANTON AR)", shortName: "HERISAU BHF (AR)",
-      subtitle: "🇨🇭 Appenzell Ausserrhoden [AR] • Voralpen-Express & Appenzeller Bahnen!",
-      width: 2150, theme: "canton_sbb", cantonAlps: true, kmPos: [58, -8], localBus: true,
+      subtitle: "🇨🇭 Appenzell Ausserrhoden [AR] • SOB Voralpen-Express & PostAuto Säntis / Schwägalp!",
+      width: 2250, theme: "canton_sbb", cantonAlps: true, kmPos: [58, -8], localBus: true,
       skyTop: "#1e293b", skyBottom: "#e2e8f0", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "alps",
       doors: [{ x: 980, shopId: "canton_hall", label: "OBSTDORF & ALPSTEIN HALL (AR)", awning: "#334155" }],
-      transitStops: [{ x: 420, mode: "sbb", label: "HERISAU SBB / VORALPEN-EXPRESS" }],
-      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1680 }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "HERISAU SOB / VORALPEN-EXPRESS" },
+        { x: 1620, mode: "bus", label: "POSTAUTO SÄNTIS / SCHWÄGALP & AB" }
+      ],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1860 }],
       initialWeapons: [{ type: "cowbell", x: 840, z: 585 }], gangTypes: ["rowdy", "suit"]
     },
     {
       id: 63, city: "APPENZELL", canton: "AI", country: "CH", isSBBHub: true, isMountainZone: true,
       name: "APPENZELL BAHNHOF & EBENALP (CANTON AI)", shortName: "APPENZELL BHF (AI)",
-      subtitle: "🇨🇭 Appenzell Innerrhoden [AI] • Appenzeller Bahnen S23 & Cheese Vault!",
-      width: 2150, theme: "canton_sbb", cantonAlps: true, kmPos: [68, -4], localBus: true,
+      subtitle: "🇨🇭 Appenzell Innerrhoden [AI] • Appenzeller Bahnen S23 & Wasserauen–Ebenalp Bergbahn!",
+      width: 2250, theme: "canton_sbb", cantonAlps: true, kmPos: [68, -4], localBus: true,
       skyTop: "#0f172a", skyBottom: "#bae6fd", groundTop: "#cbd5e1", groundBottom: "#78716c", music: "alps",
       doors: [{ x: 980, shopId: "canton_hall", label: "LANDSGEMEINDE & KÄSEREI (AI)", awning: "#dc2626" }],
-      transitStops: [{ x: 420, mode: "sbb", label: "APPENZELL BAHNHOF (AB / SBB)" }],
-      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1680 }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "APPENZELL BAHNHOF (AB S23)" },
+        { x: 1620, mode: "bus", label: "WASSERAUEN-EBENALP & POSTAUTO AI" }
+      ],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1860 }],
       initialWeapons: [{ type: "cowbell", x: 840, z: 585 }], gangTypes: ["rowdy", "punk"]
     },
     {
       id: 64, city: "GLARUS", canton: "GL", country: "CH", isSBBHub: true, isMountainZone: true,
       name: "GLARUS SBB & TÖDI ALPINE RING (CANTON GL)", shortName: "GLARUS SBB (GL)",
-      subtitle: "🇨🇭 Canton Glarus [GL] • Direct SBB S25 from Zürich HB • Landsgemeinde Ring!",
-      width: 2150, theme: "canton_sbb", cantonAlps: true, kmPos: [44, 38], localBus: true,
+      subtitle: "🇨🇭 Canton Glarus [GL] • Direct SBB S25 from Zürich HB & Glarnerbus Klöntalersee / Braunwald!",
+      width: 2250, theme: "canton_sbb", cantonAlps: true, kmPos: [44, 38], localBus: true,
       skyTop: "#7f1d1d", skyBottom: "#fde047", groundTop: "#cbd5e1", groundBottom: "#78716c", music: "alps",
       doors: [{ x: 980, shopId: "canton_hall", label: "GLARNER SCHABZIGER HALL (GL)", awning: "#dc2626" }],
-      transitStops: [{ x: 420, mode: "sbb", label: "GLARUS SBB BAHNHOF (S25)" }],
-      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1680 }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "GLARUS SBB BAHNHOF (S25)" },
+        { x: 1620, mode: "bus", label: "GLARNERBUS (KLÖNTALERSEE / BRAUNWALD)" }
+      ],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1860 }],
       initialWeapons: [{ type: "skipole", x: 840, z: 585 }], gangTypes: ["rowdy", "punk"]
     },
     {
       id: 65, city: "CHUR", canton: "GR", country: "CH", isSBBHub: true, isMountainZone: true,
-      name: "CHUR HB — GRAUBÜNDEN & BERNINA EXPRESS (CANTON GR)", shortName: "CHUR HB (GR)",
-      subtitle: "🇨🇭 Canton Graubünden [GR] • Walk Right to Heididorf Maienfeld • SBB IC3 & RhB!",
-      width: 2250, theme: "canton_sbb", cantonAlps: true, cantonLandmark: "viaduct", kmPos: [88, 66], localBus: true, walkRight: 70,
+      name: "CHUR HB — GRAUBÜNDEN & RHB HUB (CANTON GR)", shortName: "CHUR HB (GR)",
+      subtitle: "🇨🇭 Canton Graubünden [GR] • Walk Right -> Heididorf • Board RhB Bernina Express -> ST. MORITZ!",
+      width: 2350, theme: "canton_sbb", cantonAlps: true, cantonLandmark: "viaduct", kmPos: [88, 66], localBus: true, walkRight: 70,
       skyTop: "#0f172a", skyBottom: "#38bdf8", groundTop: "#cbd5e1", groundBottom: "#78716c", music: "alps",
       doors: [{ x: 1000, shopId: "canton_hall", label: "BÜNDNER NÜSSLI & RHB HALL (GR)", awning: "#0284c7" }],
-      transitStops: [{ x: 420, mode: "sbb", label: "CHUR HB (SBB IC3 & RHB)" }],
-      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1700 }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "CHUR HB (SBB IC3 & RHB TO ST. MORITZ)" },
+        { x: 1640, mode: "bus", label: "POSTAUTO GRAUBÜNDEN (AROSA / LENZERHEIDE)" }
+      ],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1900 }],
       initialWeapons: [{ type: "skipole", x: 840, z: 585 }], gangTypes: ["suit", "punk"]
     },
 
@@ -2335,6 +2398,208 @@
       bunkerTerminalX: 2620,
       initialWeapons: [{ type: "crate", x: 760, z: 585 }],
       gangTypes: ["terrorist_commando", "terrorist_heavy", "bunker_turret"]
+    },
+
+    // ==================== 73..86: 14 NEW LOCAL CANTONAL TRANSPORT HUBS & ICONIC SWISS LANDMARKS! ====================
+    {
+      id: 73, city: "SCHWYZ", canton: "SZ", country: "CH", isSBBHub: true, isMountainZone: true, noCantonPost: true,
+      name: "ARTH-GOLDAU SBB & RIGI BAHNEN HUB (CANTON SZ)", shortName: "ARTH-GOLDAU (SZ)",
+      subtitle: "🇨🇭 Major Gotthard Rail Junction & Arth-Rigi-Bahn! • Walk Right -> Schwyz SBB • SOB Voralpen-Express!",
+      width: 2350, theme: "canton_sbb", cantonAlps: true, cantonLandmark: "funicular", kmPos: [8, 36], localBus: true, walkRight: 55,
+      skyTop: "#7f1d1d", skyBottom: "#93c5fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "alps",
+      doors: [{ x: 1020, shopId: "canton_hall", label: "RIGI BAHNEN & TIERPARK HALL (SZ)", awning: "#b91c1c" }],
+      transitStops: [
+        { x: 400, mode: "sbb", label: "ARTH-GOLDAU SBB / SOB GOTTHARD JUNCTION" },
+        { x: 1640, mode: "bus", label: "ARTH-RIGI-BAHN & AUTO AG SCHWYZ" }
+      ],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "pine", x: 1380 }, { type: "flag", x: 1920 }],
+      initialWeapons: [{ type: "cowbell", x: 840, z: 585 }], gangTypes: ["rowdy", "suit"]
+    },
+    {
+      id: 74, city: "SCHWYZ", canton: "SZ", country: "CH", isSBBHub: true, isMountainZone: true, noCantonPost: true,
+      name: "EINSIEDELN BAROQUE ABBEY & SOB BAHNHOF (CANTON SZ)", shortName: "EINSIEDELN ABBEY (SZ)",
+      subtitle: "🇨🇭 Iconic Kloster Einsiedeln & SOB S13! • Walk Left -> Schwyz SBB • Walk Right -> Brunnen & Stoos!",
+      width: 2350, theme: "canton_sbb", cantonAlps: true, cantonLandmark: "abbey", kmPos: [26, 28], localBus: true, walkLeft: 55, walkRight: 75,
+      skyTop: "#1e3a8a", skyBottom: "#fef08a", groundTop: "#e2e8f0", groundBottom: "#94a3b8", music: "alps",
+      doors: [{ x: 1040, shopId: "canton_hall", label: "KLOSTER EINSIEDELN & GINGERBREAD (SZ)", awning: "#dc2626" }],
+      transitStops: [
+        { x: 400, mode: "sbb", label: "EINSIEDELN SOB BAHNHOF (S13 / S40)" },
+        { x: 1640, mode: "bus", label: "KLOSTERPLATZ POSTAUTO (TO SATELL / PFÄFFIKON)" }
+      ],
+      props: [{ type: "fountain", x: 740 }, { type: "flag", x: 1920 }],
+      initialWeapons: [{ type: "toblerone", x: 860, z: 585 }], gangTypes: ["suit", "punk"]
+    },
+    {
+      id: 75, city: "SCHWYZ", canton: "SZ", country: "CH", isSBBHub: true, isMountainZone: true, localShip: true, hasSwimmableLake: true, waterZStart: 540, noCantonPost: true,
+      name: "BRUNNEN LAKE LUCERNE PIER & STOOSBAHN (CANTON SZ)", shortName: "BRUNNEN / STOOS (SZ)",
+      subtitle: "🇨🇭 SGV Lake Lucerne Ship Pier + World's Steepest Stoosbahn Funicular! • Walk Left -> Einsiedeln!",
+      width: 2650, theme: "canton_sbb", cantonAlps: true, cantonLake: true, cantonLandmark: "funicular", kmPos: [12, 52], localBus: true, walkLeft: 74,
+      skyTop: "#0369a1", skyBottom: "#bae6fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "alps",
+      doors: [
+        { x: 960, shopId: "canton_hall", label: "VICTORINOX SWISS KNIFE & STOOS HALL (SZ)", awning: "#dc2626" },
+        { x: 1400, shopId: "limmat_hydro_shop", label: "🌊 VIERWALDSTÄTTERSEE BOAT & HYDRO DOCK", awning: "#0284c7" }
+      ],
+      transitStops: [
+        { x: 380, mode: "sbb", label: "BRUNNEN SBB / STOOSBAHN VALLEY HUB" },
+        { x: 1860, mode: "ship", label: "BRUNNEN SGV LAKE LUCERNE PIER & BUS 2" }
+      ],
+      props: [{ type: "pine", x: 660 }, { type: "flag", x: 2140 }],
+      initialWeapons: [{ type: "skipole", x: 780, z: 520 }], gangTypes: ["rowdy", "punk"], waterEnemyCount: 2
+    },
+    {
+      id: 76, city: "BERN", canton: "BE", country: "CH", localTram: true, localBus: true, hasSwimmableLake: true, isRiver: true, waterZStart: 540, noCantonPost: true,
+      name: "BERN BÄRENPARK, ZYTGLOGGE & AARE RIVER (CANTON BE)", shortName: "BERN BÄRENPARK (BE)",
+      subtitle: "🐻 Iconic Bernese Bear Park & Swimmable Aare! • Walk Left -> Bern HB • Bernmobil Tram 9 & Bus 12!",
+      width: 2600, theme: "canton_sbb", cantonLandmark: "bundeshaus", kmPos: [-92, 29], walkLeft: 45,
+      hasStreetTram: true, tramColor: "#dc2626", tramLabel: "9 BÄRENPARK",
+      skyTop: "#1e3a8a", skyBottom: "#fde68a", groundTop: "#d6ccc2", groundBottom: "#a8a29e", music: "street",
+      doors: [{ x: 1020, shopId: "canton_hall", label: "BÄRENGRABEN & ZYTGLOGGE PAVILION (BE)", awning: "#b91c1c" }],
+      transitStops: [
+        { x: 400, mode: "tram", label: "ZYTGLOGGE / NYDEGG BERNMOBIL TRAM 9" },
+        { x: 1760, mode: "bus", label: "BÄRENPARK BUS 12 & AARE SWIM QUAY" }
+      ],
+      props: [{ type: "clock", x: 700 }, { type: "fountain", x: 1420 }, { type: "flag", x: 2080 }],
+      initialWeapons: [{ type: "cowbell", x: 840, z: 520 }], gangTypes: ["rowdy", "suit", "bear"], waterEnemyCount: 2
+    },
+    {
+      id: 77, city: "THUN", canton: "BE", country: "CH", isSBBHub: true, localShip: true, localBus: true, noCantonPost: true,
+      name: "THUN BAHNHOF, SCHLOSS & THUNERSEE PIER (CANTON BE)", shortName: "THUN / SCHLOSS (BE)",
+      subtitle: "🇨🇭 Gateway to Berner Oberland! • SBB IC6/IC61/IC8, BLS Lake Thun Ship Pier & Schloss Thun!",
+      width: 2300, theme: "canton_sbb", cantonAlps: true, cantonLake: true, cantonLandmark: "castle", kmPos: [-74, 54],
+      skyTop: "#0369a1", skyBottom: "#bae6fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 1000, shopId: "canton_hall", label: "SCHLOSS THUN & OBERE HAUPTGASSE (BE)", awning: "#dc2626" }],
+      transitStops: [
+        { x: 400, mode: "sbb", label: "THUN SBB / BLS BAHNHOF (IC6 / IC61)" },
+        { x: 1640, mode: "ship", label: "THUN BLS LAKE THUN SHIP PIER (TO INTERLAKEN)" }
+      ],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1920 }],
+      initialWeapons: [{ type: "toblerone", x: 840, z: 585 }], gangTypes: ["suit", "punk"]
+    },
+    {
+      id: 78, city: "ZERMATT", canton: "VS", country: "CH", isSBBHub: true, isMountainZone: true, noCantonPost: true,
+      name: "ZERMATT BAHNHOF & MATTERHORN GORNERGRAT (CANTON VS)", shortName: "ZERMATT MATTERHORN (VS)",
+      subtitle: "🏔️ Car-Free Alpine Icon! • Matterhorn Gotthard Bahn (MGB), Gornergrat Bahn & 🚁 Rega Pad!",
+      width: 2450, theme: "canton_sbb", cantonAlps: true, cantonLandmark: "matterhorn", kmPos: [-86, 178], localBus: true,
+      skyTop: "#0f172a", skyBottom: "#7dd3fc", groundTop: "#f1f5f9", groundBottom: "#cbd5e1", music: "alps",
+      doors: [{ x: 1020, shopId: "canton_hall", label: "MATTERHORN MUSEUM & RACLETTE CHALET (VS)", awning: "#dc2626" }],
+      transitStops: [
+        { x: 380, mode: "sbb", label: "ZERMATT MGB BAHNHOF (GLACIER EXPRESS)" },
+        { x: 1620, mode: "rega", label: "🚁 AIR ZERMATT / REGA 1414 HELIPAD" }
+      ],
+      props: [{ type: "pine", x: 680 }, { type: "pine", x: 1340 }, { type: "flag", x: 1980 }],
+      initialWeapons: [{ type: "skipole", x: 840, z: 585 }], gangTypes: ["skier", "punk", "wolf"]
+    },
+    {
+      id: 79, city: "MONTREUX", canton: "VD", country: "CH", isSBBHub: true, localShip: true, localBus: true, hasSwimmableLake: true, waterZStart: 540, noCantonPost: true,
+      name: "MONTREUX CFF, CHÂTEAU DE CHILLON & LAC LÉMAN (CANTON VD)", shortName: "MONTREUX / CHILLON (VD)",
+      subtitle: "🏰 Lakeside Fortress & Riviera! • Walk Left -> Lausanne • GoldenPass Express & CGN Ship Pier!",
+      width: 2600, theme: "canton_sbb", cantonAlps: true, cantonLake: true, cantonLandmark: "castle", kmPos: [-152, 122], walkLeft: 52,
+      skyTop: "#0284c7", skyBottom: "#fde68a", groundTop: "#e2e8f0", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 1020, shopId: "canton_hall", label: "CHÂTEAU DE CHILLON & JAZZ HALL (VD)", awning: "#16a34a" }],
+      transitStops: [
+        { x: 380, mode: "sbb", label: "MONTREUX CFF / GOLDENPASS EXPRESS" },
+        { x: 1760, mode: "ship", label: "MONTREUX CGN LAKE PIER & VMCV BUS 201" }
+      ],
+      props: [{ type: "fountain", x: 700 }, { type: "flag", x: 2100 }],
+      initialWeapons: [{ type: "toblerone", x: 840, z: 520 }], gangTypes: ["suit", "punk"], waterEnemyCount: 2
+    },
+    {
+      id: 80, city: "ST. MORITZ", canton: "GR", country: "CH", isSBBHub: true, isMountainZone: true, noCantonPost: true,
+      name: "ST. MORITZ RHB & BERNINA EXPRESS (CANTON GR)", shortName: "ST. MORITZ RHB (GR)",
+      subtitle: "🏔️ Top of the World Engadin! • Rhätische Bahn Bernina & Glacier Express + 🚁 Rega Helipad!",
+      width: 2450, theme: "canton_sbb", cantonAlps: true, cantonLake: true, cantonLandmark: "viaduct", kmPos: [112, 118], localBus: true,
+      skyTop: "#0c4a6e", skyBottom: "#bae6fd", groundTop: "#f1f5f9", groundBottom: "#cbd5e1", music: "alps",
+      doors: [{ x: 1020, shopId: "canton_hall", label: "ENGADINER NUSTORTE & CORVIGLIA LODGE (GR)", awning: "#0284c7" }],
+      transitStops: [
+        { x: 380, mode: "sbb", label: "ST. MORITZ RHB (BERNINA / GLACIER EXPRESS)" },
+        { x: 1640, mode: "rega", label: "🚁 REGA ENGADIN / SAMEDAN HELIPAD" }
+      ],
+      props: [{ type: "pine", x: 680 }, { type: "sbb_clock", x: 1320 }, { type: "flag", x: 1980 }],
+      initialWeapons: [{ type: "skipole", x: 840, z: 585 }], gangTypes: ["skier", "suit", "wolf"]
+    },
+    {
+      id: 81, city: "BELLINZONA", canton: "TI", country: "CH", isSBBHub: true, localBus: true, noCantonPost: true,
+      name: "BELLINZONA SBB & THREE UNESCO CASTLES (CANTON TI)", shortName: "BELLINZONA CASTLES (TI)",
+      subtitle: "🏰 Capital of Ticino & Gotthard Rail Hub! • SBB IC2 / TILO to Lugano & Locarno + Castelgrande!",
+      width: 2350, theme: "canton_sbb", cantonAlps: true, cantonLandmark: "castle", kmPos: [42, 134],
+      skyTop: "#1d4ed8", skyBottom: "#fca5a5", groundTop: "#d6ccc2", groundBottom: "#a8a29e", music: "street",
+      doors: [{ x: 1020, shopId: "canton_hall", label: "CASTELGRANDE & MERLOT GROTTO (TI)", awning: "#dc2626" }],
+      transitStops: [
+        { x: 400, mode: "sbb", label: "BELLINZONA SBB / TILO GOTTHARD HUB" },
+        { x: 1640, mode: "bus", label: "AUTOPOSTALE TICINO (TO LOCARNO / LUGANO)" }
+      ],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 1920 }],
+      initialWeapons: [{ type: "toblerone", x: 840, z: 585 }], gangTypes: ["suit", "punk"]
+    },
+    {
+      id: 82, city: "SCHAFFHAUSEN", canton: "SH", country: "CH", isSBBHub: true, localBus: true, localShip: true, hasSwimmableLake: true, isRiver: true, waterZStart: 540, noCantonPost: true,
+      name: "NEUHAUSEN RHEINFALL — EUROPE'S LARGEST WATERFALL (SH)", shortName: "RHEINFALL FALLS (SH)",
+      subtitle: "🌊 Roaring Rhine Falls & Schloss Laufen! • Walk Left -> Schaffhausen SBB • SBB S9 & Boat Pier!",
+      width: 2600, theme: "canton_sbb", cantonLake: true, cantonLandmark: "waterfall", kmPos: [5, -34], walkLeft: 59,
+      skyTop: "#0369a1", skyBottom: "#fde047", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 1020, shopId: "canton_hall", label: "SCHLOSS LAUFEN & RHEINFALL DECK (SH)", awning: "#eab308" }],
+      transitStops: [
+        { x: 380, mode: "sbb", label: "NEUHAUSEN RHEINFALL SBB (S9 / S16)" },
+        { x: 1760, mode: "ship", label: "RHEINFALL BOAT PIER & VBSH BUS 1" }
+      ],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 2080 }],
+      initialWeapons: [{ type: "crate", x: 840, z: 520 }], gangTypes: ["rowdy", "suit"], waterEnemyCount: 2
+    },
+    {
+      id: 83, city: "RAPPERSWIL", canton: "SG", country: "CH", isSBBHub: true, localShip: true, localBus: true, hasSwimmableLake: true, waterZStart: 540, noCantonPost: true,
+      name: "RAPPERSWIL-JONA SBB, ROSE CASTLE & ZÜRICHSEE (CANTON SG)", shortName: "RAPPERSWIL CASTLE (SG)",
+      subtitle: "🌹 Rose City Rail & Ship Hub! • SBB S5/S7/SOB Voralpen-Express & ZSG Lake Zürich Steamers!",
+      width: 2600, theme: "canton_sbb", cantonLake: true, cantonLandmark: "castle", kmPos: [28, 18],
+      skyTop: "#14532d", skyBottom: "#bae6fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 1020, shopId: "canton_hall", label: "SCHLOSS RAPPERSWIL & KNIES KINDERZOO (SG)", awning: "#16a34a" }],
+      transitStops: [
+        { x: 380, mode: "sbb", label: "RAPPERSWIL SBB / SOB VORALPEN-EXPRESS" },
+        { x: 1760, mode: "ship", label: "RAPPERSWIL ZSG ZÜRICHSEE STEAMER PIER" }
+      ],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 2080 }],
+      initialWeapons: [{ type: "cowbell", x: 840, z: 520 }], gangTypes: ["rowdy", "suit"], waterEnemyCount: 2
+    },
+    {
+      id: 84, city: "GRUYÈRES", canton: "FR", country: "CH", isSBBHub: true, isMountainZone: true, localBus: true, noCantonPost: true,
+      name: "GRUYÈRES CASTLE & TPF VILLAGE STATION (CANTON FR)", shortName: "GRUYÈRES CASTLE (FR)",
+      subtitle: "🧀 Iconic Medieval Cheese Castle! • Walk Left -> Fribourg CFF • TPF Train & PostAuto!",
+      width: 2300, theme: "canton_sbb", cantonAlps: true, cantonLandmark: "castle", kmPos: [-134, 78], walkLeft: 48,
+      skyTop: "#111827", skyBottom: "#e2e8f0", groundTop: "#d6ccc2", groundBottom: "#78716c", music: "alps",
+      doors: [{ x: 1020, shopId: "canton_hall", label: "CHÂTEAU DE GRUYÈRES & FONDUE DAIRY (FR)", awning: "#1e293b" }],
+      transitStops: [
+        { x: 400, mode: "sbb", label: "GRUYÈRES TPF GARE (BULLE / FRIBOURG)" },
+        { x: 1640, mode: "bus", label: "TPF POSTAUTO MOLÉSON & BROC CHOCOLAT" }
+      ],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1920 }],
+      initialWeapons: [{ type: "cowbell", x: 840, z: 585 }], gangTypes: ["rowdy", "punk"]
+    },
+    {
+      id: 85, city: "ANDERMATT", canton: "UR", country: "CH", isSBBHub: true, isMountainZone: true, localBus: true, noCantonPost: true,
+      name: "ANDERMATT MGB, TEUFELSBRÜCKE & OBERALP (CANTON UR)", shortName: "ANDERMATT MGB (UR)",
+      subtitle: "🏔️ Alpine Rail Crossroads! • Matterhorn Gotthard Bahn (Glacier Express), Teufelsbrücke & 🚁 Rega!",
+      width: 2400, theme: "canton_sbb", cantonAlps: true, cantonLandmark: "viaduct", kmPos: [14, 96],
+      skyTop: "#0f172a", skyBottom: "#fde047", groundTop: "#f1f5f9", groundBottom: "#94a3b8", music: "alps",
+      doors: [{ x: 1020, shopId: "canton_hall", label: "TEUFELSBRÜCKE & GOTTHARD PASS LODGE (UR)", awning: "#eab308" }],
+      transitStops: [
+        { x: 380, mode: "sbb", label: "ANDERMATT MGB (GLACIER EXPRESS / OBERALP)" },
+        { x: 1640, mode: "rega", label: "🚁 REGA GOTTHARD-ANDERMATT HELIPAD" }
+      ],
+      props: [{ type: "pine", x: 680 }, { type: "flag", x: 1940 }],
+      initialWeapons: [{ type: "skipole", x: 840, z: 585 }], gangTypes: ["skier", "punk", "wolf"]
+    },
+    {
+      id: 86, city: "ZUG", canton: "ZG", country: "CH", isSBBHub: true, localBus: true, localShip: true, hasSwimmableLake: true, waterZStart: 540, noCantonPost: true,
+      name: "BAAR / ZUGERSEE PROMENADE & CRYPTO VALLEY (CANTON ZG)", shortName: "ZUGERSEE / BAAR (ZG)",
+      subtitle: "🌊 Sunset Lake Zug Pier & Crypto Valley! • Walk Left -> Zug Bahnhof • Stadtbahn S1 & SGZ Ship!",
+      width: 2550, theme: "canton_sbb", cantonLake: true, kmPos: [4, 23], walkLeft: 54,
+      skyTop: "#0284c7", skyBottom: "#fde68a", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 1000, shopId: "canton_hall", label: "CRYPTO VALLEY HUB & ZUGERSEE BISTRO (ZG)", awning: "#0284c7" }],
+      transitStops: [
+        { x: 380, mode: "bus", label: "BAAR / ZUG STADTBAHN S1 & ZVB BUS 3" },
+        { x: 1740, mode: "ship", label: "ZUGERSEE SGZ SHIP PIER (TO ARTH / WALCHWIL)" }
+      ],
+      props: [{ type: "sbb_clock", x: 680 }, { type: "flag", x: 2040 }],
+      initialWeapons: [{ type: "toblerone", x: 840, z: 520 }], gangTypes: ["suit", "punk"], waterEnemyCount: 2
     }
   ];
 
@@ -2578,9 +2843,9 @@
       : "street_awning";
     const highStyle = isLab ? "lab_catwalk" : isHistoric ? "stone_balcony" : "scaffold_deck";
 
-    const maxLandZ = zone.hasSwimmableLake ? Math.min(562, (zone.waterZStart || 590) - 24) : 605;
-    const catwalkZ = zone.hasSwimmableLake ? 516 : 520;
-    const midZ = Math.min(maxLandZ, 558);
+    const maxLandZ = zone.hasSwimmableLake ? Math.min(514, (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) - 22) : 642;
+    const catwalkZ = zone.hasSwimmableLake ? Math.min(maxLandZ - 14, zone.isIndoorPool ? 444 : 454) : 464;
+    const midZ = Math.min(maxLandZ, zone.hasSwimmableLake ? (zone.isIndoorPool ? 464 : 492) : 548);
 
     const p1X = findClearX(Math.round(zone.width * 0.28), 115);
     const highX = findClearX(Math.round(zone.width * 0.56), 135);
@@ -2588,7 +2853,7 @@
 
     const platforms = [
       { id: `plat_low_1_${zone.id}`, x: p1X, z: midZ, w: 138, zHalf: 28, height: 52, style: lowStyle },
-      { id: `plat_low_2_${zone.id}`, x: p2X, z: Math.min(maxLandZ, 578), w: 142, zHalf: 28, height: 54, style: lowStyle }
+      { id: `plat_low_2_${zone.id}`, x: p2X, z: Math.min(maxLandZ, zone.hasSwimmableLake ? 506 : 604), w: 142, zHalf: 28, height: 54, style: lowStyle }
     ];
     const ladders = [];
     const chests = [];
@@ -2639,13 +2904,34 @@
     }
 
     const crates = [
-      { x: Math.max(200, p1X + 95), z: Math.min(maxLandZ, 592), y: 0, kind: isHistoric ? "barrel" : "crate" },
-      { x: p2X, z: Math.min(maxLandZ, 578), y: 54, kind: isLab ? "tech_crate" : "crate" }
+      { x: Math.max(200, p1X + 95), z: Math.min(maxLandZ, zone.hasSwimmableLake ? 500 : 592), y: 0, kind: isHistoric ? "barrel" : "crate" },
+      { x: p2X, z: platforms[1].z, y: 54, kind: isLab ? "tech_crate" : "crate" }
     ];
 
-    // ? SERENDIPITY MYSTERY BOXES (Floating overhead to jump-bonk + on street/platforms!)
-    const mb1X = findClearX(Math.round(zone.width * 0.37), 95);
-    const mb2X = findClearX(Math.round(zone.width * 0.68), 95);
+    // ? SERENDIPITY MYSTERY BOXES (Floating overhead to jump-bonk + on street/platforms — strictly spaced away from platforms!)
+    const mbBlocked = [...blockedXs, p1X, p2X, highX];
+    const mbOwnXs = [p1X, p2X, highX];
+    const findClearMbX = (preferred, minGap = 130) => {
+      const candidates = [];
+      for (let x = 220; x <= zone.width - 220; x += 55) candidates.push(x);
+      candidates.sort((a, b) => Math.abs(a - preferred) - Math.abs(b - preferred));
+      for (const cand of candidates) {
+        if (mbBlocked.every((bx) => Math.abs(cand - bx) >= minGap)) {
+          mbBlocked.push(cand);
+          mbOwnXs.push(cand);
+          return cand;
+        }
+      }
+      for (const cand of candidates) {
+        if (mbOwnXs.every((bx) => Math.abs(cand - bx) >= 120)) {
+          mbOwnXs.push(cand);
+          return cand;
+        }
+      }
+      return Math.max(220, Math.min(zone.width - 220, preferred));
+    };
+    const mb1X = findClearMbX(Math.round(zone.width * 0.42), 125);
+    const mb2X = findClearMbX(Math.round(zone.width * 0.68), 125);
     const mysteryBoxes = [
       {
         id: `mbox_air_${zone.id}`,
@@ -2772,8 +3058,8 @@
     return Boolean(z && (getZoneCantonCode(z) || z.country === "CH"));
   }
 
-  const MOUNTAIN_REGA_ZONES = new Set([8, 9, 30, 34, 69, 70, 71, 72]);
-  const SWISS_CITY_REGA_TARGETS = new Set([0, 1, 4, 5, 6, 10, 13, 16, 18, 33, 34, 44, 45, 52, 53, 61, 65, 69, 70, 71, 72]);
+  const MOUNTAIN_REGA_ZONES = new Set([8, 9, 30, 34, 69, 70, 71, 72, 78, 80, 85]);
+  const SWISS_CITY_REGA_TARGETS = new Set([0, 1, 4, 5, 6, 10, 13, 16, 18, 33, 34, 44, 45, 52, 53, 55, 61, 65, 69, 70, 71, 72, 73, 75, 78, 80, 81, 83, 85]);
 
   // --- REAL-LIFE ZÜRICH, SWISS, REGA HELICOPTER, EUROPEAN & GLOBAL ROUTING RULES ---
   function getRouteTransportInfo(fromZoneId, toZoneId) {
@@ -2898,9 +3184,27 @@
       if (roadKm <= 12) microModes.push("escooter");
     }
 
-    if (fromZ.city !== toZ.city) {
+    // Inter-cantonal Lake Steamers (Luzern <-> Brunnen, Lausanne <-> Montreux, Thun <-> Interlaken, Rapperswil <-> Lake Zürich)!
+    const shipPairs = new Set([
+      "6-75", "75-6",
+      "52-79", "79-52",
+      "77-34", "34-77",
+      "83-3", "3-83",
+      "54-86", "86-54",
+      "59-82", "82-59"
+    ]);
+    const sameCanton = getZoneCantonCode(fromZ) && getZoneCantonCode(fromZ) === getZoneCantonCode(toZ);
+
+    if (fromZ.city !== toZ.city && !sameCanton) {
       if (fromZ.isSBBHub && toZ.isSBBHub) {
-        modes.push("sbb", ...microModes, "mobility", "taxi");
+        modes.push("sbb");
+        if (shipPairs.has(`${fromZoneId}-${toZoneId}`)) modes.push("ship");
+        modes.push(...microModes, "mobility", "taxi");
+        if (canFlyRega) modes.push("rega");
+        return { validModes: modes, roadKm, blockedReason: null };
+      }
+      if (shipPairs.has(`${fromZoneId}-${toZoneId}`)) {
+        modes.push("ship", ...microModes, "mobility", "taxi");
         if (canFlyRega) modes.push("rega");
         return { validModes: modes, roadKm, blockedReason: null };
       }
@@ -2917,6 +3221,18 @@
         roadKm,
         blockedReason: "Go to your city's main SBB Bahnhof first for InterCity travel (PubliBike/E-Scooter is for short distance <= 18 km)!"
       };
+    }
+
+    // Intra-Canton Local Swiss Transport (SBB / SOB / MGB / RhB / TPF / Bernmobil / Auto AG Schwyz / Lake Ship)!
+    if (sameCanton && fromZ.city !== "ZÜRICH") {
+      if (fromZ.isSBBHub && toZ.isSBBHub) modes.push("sbb");
+      if (fromZ.localTram && toZ.localTram) modes.push("tram");
+      if (fromZ.localBus && toZ.localBus) modes.push("bus");
+      if (shipPairs.has(`${fromZoneId}-${toZoneId}`) || (fromZ.localShip && toZ.localShip)) modes.push("ship");
+      if (modes.length === 0) modes.push("bus");
+      modes.push(...microModes, "mobility", "taxi");
+      if (canFlyRega) modes.push("rega");
+      return { validModes: modes, roadKm, blockedReason: null };
     }
 
     // 7. Real-Life Zürich S-Bahn + VBZ Tram / Bus / ZSG Ship + Short-Distance PubliBike & E-Scooter!
@@ -3399,12 +3715,56 @@
       const cA = getZoneCantonCode(fZ);
       const cB = getZoneCantonCode(tZ);
       if (cA === "GR" || cB === "GR") {
+        if (fZ.id === 80 || tZ.id === 80) {
+          const toStM = tZ.id === 80;
+          return {
+            lineBadge: "RHB • BERNINA & GLACIER EXPRESS",
+            badgeColor: "#dc2626",
+            stops: orient([toStM ? fZ.shortName : tZ.shortName, "Chur HB", "Thusis", "Landwasser Viaduct", "Samedan", "St. Moritz"], !toStM)
+          };
+        }
         const toGR = cB === "GR";
         const destGR = (toGR ? tZ : fZ).id === 70 ? "Maienfeld (Heididorf)" : "Chur HB";
         return {
           lineBadge: "SBB IC3 / IR13 • HEIDILAND & GRAUBÜNDEN",
           badgeColor: "#dc2626",
           stops: orient([toGR ? fZ.shortName : tZ.shortName, "Zürich HB", "Pfäffikon SZ", "Sargans", "Bad Ragaz", destGR], !toGR)
+        };
+      }
+      if (fZ.id === 78 || tZ.id === 78 || fZ.id === 85 || tZ.id === 85) {
+        const destName = tZ.shortName;
+        return {
+          lineBadge: "MGB • MATTERHORN GOTTHARD / GLACIER EXPRESS",
+          badgeColor: "#b91c1c",
+          stops: [fZ.shortName, "Visp / Brig", "Andermatt / Täsch", destName]
+        };
+      }
+      if (cA === "SZ" && cB === "SZ") {
+        return {
+          lineBadge: "SOB VORALPEN-EXPRESS / S13 • CANTON SCHWYZ",
+          badgeColor: "#dc2626",
+          stops: [fZ.shortName, "Arth-Goldau / Rothenthurm", "Schwyz / Biberbrugg", tZ.shortName]
+        };
+      }
+      if (fZ.id === 83 || tZ.id === 83) {
+        return {
+          lineBadge: "SOB VORALPEN-EXPRESS / SBB S5 • RAPPERSWIL",
+          badgeColor: "#15803d",
+          stops: [fZ.shortName, "Pfäffikon SZ", "Seedamm", tZ.shortName]
+        };
+      }
+      if (fZ.id === 81 || tZ.id === 81) {
+        return {
+          lineBadge: "SBB IC2 / TILO • TICINO GOTTHARD LINE",
+          badgeColor: "#0284c7",
+          stops: [fZ.shortName, "Bellinzona Castles", "Giubiasco", tZ.shortName]
+        };
+      }
+      if (fZ.id === 84 || tZ.id === 84) {
+        return {
+          lineBadge: "TPF • GRUYÈRE CHEESE & CASTLE LINE",
+          badgeColor: "#1e293b",
+          stops: [fZ.shortName, "Bulle", "Broc-Fabrique", tZ.shortName]
         };
       }
       if (fZ.id === 71 || tZ.id === 71) {
@@ -3512,7 +3872,42 @@
       };
     }
 
-    // 7. BASEL BVB, GENÈVE TPG, LUZERN VBL & LUGANO TPL!
+    // 7. BASEL BVB, GENÈVE TPG, LUZERN VBL, BERNMOBIL, AUTO AG SCHWYZ & SWISS LAKE SHIPS!
+    if (mode === "ship" && (fZ.id === 75 || tZ.id === 75)) {
+      return {
+        lineBadge: "SGV • VIERWALDSTÄTTERSEE PADDLE STEAMER",
+        badgeColor: "#0284c7",
+        stops: [fZ.shortName, "Weggis", "Vitznau (Rigi)", "Treib / Rütli", tZ.shortName]
+      };
+    }
+    if (mode === "ship" && (fZ.id === 79 || tZ.id === 79)) {
+      return {
+        lineBadge: "CGN • LAC LÉMAN BELLE ÉPOQUE STEAMER",
+        badgeColor: "#0284c7",
+        stops: [fZ.shortName, "Vevey-Marché", "Clarens", "Château de Chillon", tZ.shortName]
+      };
+    }
+    if (mode === "ship" && (fZ.id === 77 || tZ.id === 77)) {
+      return {
+        lineBadge: "BLS • THUNERSEE ALPINE STEAMER",
+        badgeColor: "#0284c7",
+        stops: [fZ.shortName, "Oberhofen Castle", "Spiez Bay", "Beatenbucht", tZ.shortName]
+      };
+    }
+    if (mode === "bus" && getZoneCantonCode(fZ) === "SZ" && getZoneCantonCode(tZ) === "SZ") {
+      return {
+        lineBadge: "AUTO AG SCHWYZ • BUS 1 / 2 (STOOS & EINSIEDELN)",
+        badgeColor: "#dc2626",
+        stops: [fZ.shortName, "Schwyz Post", "Seewen / Ibach", tZ.shortName]
+      };
+    }
+    if ((fZ.id === 45 && tZ.id === 76) || (fZ.id === 76 && tZ.id === 45)) {
+      return {
+        lineBadge: mode === "tram" ? "BERNMOBIL TRAM 9 • ZYTGLOGGE" : "BERNMOBIL BUS 12 • BÄRENPARK",
+        badgeColor: "#dc2626",
+        stops: orient(["Bern HB", "Bärenplatz", "Zytglogge", "Nydegg", "Bärenpark"], fZ.id === 76)
+      };
+    }
     if (fZ.city === "BASEL" && tZ.city === "BASEL") {
       if (mode === "tram") {
         return {

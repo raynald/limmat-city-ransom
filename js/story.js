@@ -1490,7 +1490,7 @@
             : { en: "★ MISSION & SWISS WATCH [E]", zh: "★ 费德勒任务与名表 [E]", de: "★ MISSION & SCHWEIZER UHR [E]" }
         ),
         x: 1125,
-        z: 548,
+        z: 480,
         shirt: "#dc2626",
         pants: "#ffffff",
         hair: "#451a03",
@@ -1509,7 +1509,7 @@
             : { en: "★ ALPINE MISSION [E]", zh: "★ 海蒂任务与祝福 [E]", de: "★ HEIDI-MISSION [E]" }
         ),
         x: 790,
-        z: 548,
+        z: 454,
         shirt: "#dc2626",
         pants: "#7c2d12",
         hair: "#451a03",
@@ -1518,13 +1518,17 @@
       };
     }
 
-    if (zoneIndex === 1 && story.chapter <= 4) {
+    const homeRpgZone =
+      window.ZCR && window.ZCR.game && window.ZCR.game.rpg && typeof window.ZCR.game.rpg.homeZoneId === "number"
+        ? window.ZCR.game.rpg.homeZoneId
+        : 1;
+    if ((zoneIndex === 1 || zoneIndex === homeRpgZone) && story.chapter <= 4) {
       return {
         id: "ambassador_hb",
         name: L({ en: "AMBASSADOR KELLER", zh: "凯勒大使", de: "BOTSCHAFTER KELLER" }),
         role: L({ en: "MISSION GUIDE [E]", zh: "任务指南简报 [E]", de: "MISSIONS-GUIDE [E]" }),
         x: 270,
-        z: 545,
+        z: 446,
         shirt: "#1e3a8a",
         pants: "#0f172a",
         hair: "#e2e8f0",
@@ -1539,7 +1543,7 @@
         name: L({ en: "AGENT CÉLINE", zh: "特工塞琳娜", de: "AGENTIN CÉLINE" }),
         role: L({ en: "ZRH COURIER BONUS [E]", zh: "机场信使奖励 [E]", de: "ZRH KURIER-BONUS [E]" }),
         x: 1360,
-        z: 552,
+        z: 454,
         shirt: "#dc2626",
         pants: "#1e293b",
         hair: "#fde047",

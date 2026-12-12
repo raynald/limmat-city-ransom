@@ -27,6 +27,509 @@
     ctx.restore();
   }
 
+  // --- 2.5D ISOMETRIC / OBLIQUE VOLUMETRIC SHADING & PERSPECTIVE DEPTH ENGINE ---
+  const WORLD_HORIZON_Y = 388; // Spacious wide-angle horizon (gives +76px deeper streets, lakes & Olympic pool!)
+  const WORLD_BG_SHIFT = WORLD_HORIZON_Y - 464;
+
+  function getDepthPerspectiveScale(z) {
+    if (typeof z !== "number" || z < 395) return 1.0;
+    const t = Math.max(0, Math.min(1, (z - 416) / 290));
+    return 0.91 + t * 0.17;
+  }
+
+  function getDirectionalShadowVec() {
+    const phase = window.ZCR && window.ZCR.game ? window.ZCR.game.timePhase || "day" : "day";
+    if (phase === "dawn") return { dx: 24, dy: 5, alpha: 0.25 };
+    if (phase === "dusk") return { dx: -22, dy: 5, alpha: 0.26 };
+    if (phase === "night") return { dx: 11, dy: 5, alpha: 0.22 };
+    return { dx: 16, dy: 5, alpha: 0.28 };
+  }
+
+  function drawCastShadow(ctx, x, y, w, depth = 16, skewX = null, alpha = null) {
+    const sv = getDirectionalShadowVec();
+    const sx = skewX !== null ? skewX : sv.dx;
+    const a = alpha !== null ? alpha : sv.alpha;
+    ctx.save();
+    ctx.fillStyle = `rgba(5, 10, 22, ${a.toFixed(2)})`;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + w, y);
+    ctx.lineTo(x + w + sx, y + depth);
+    ctx.lineTo(x + sx, y + depth);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawUnitShadow3D(ctx, sx, groundY, rx, ry, heightLift = 0, opts = {}) {
+    const sv = getDirectionalShadowVec();
+    const lift = Math.max(0, heightLift || 0);
+    const liftFade = Math.max(0.28, 1 - lift / 220);
+    const liftScale = Math.max(0.45, 1 - lift / 320);
+    const dirOffX = sv.dx * 0.72 + lift * (sv.dx >= 0 ? 0.14 : -0.14);
+    const dirOffY = sv.dy * 0.55;
+    ctx.save();
+    // 1. Directional Projected Cast Shadow (gives unmistakable 3D ground elevation!)
+    ctx.fillStyle = `rgba(4, 9, 20, ${(sv.alpha * 0.78 * liftFade).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.ellipse(
+      sx + dirOffX,
+      groundY + dirOffY,
+      rx * 1.12 * liftScale,
+      Math.max(3, ry * 0.85 * liftScale),
+      sv.dx >= 0 ? -0.12 : 0.12,
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
+    // 2. Tight Dark Contact Ambient Occlusion directly under feet / treads / wheels
+    if (!opts.noContact) {
+      const aoAlpha = (opts.contactAlpha || 0.42) * liftFade;
+      ctx.fillStyle = `rgba(2, 6, 16, ${aoAlpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.ellipse(sx, groundY + 1, rx * 0.92 * liftScale, Math.max(2.5, ry * 0.72 * liftScale), 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawGroundTacticalRing(ctx, sx, groundY, rx, ry, color = "#4ade80", opts = {}) {
+    const facing = opts.facing || 1;
+    const isBoss = Boolean(opts.isBoss);
+    const pulse = opts.time ? Math.sin(opts.time * 0.008) * 1.4 : 0;
+    const rX = rx + pulse;
+    const rY = ry + pulse * 0.25;
+    ctx.save();
+    // Soft translucent ground projection fill
+    ctx.fillStyle = opts.fill || (isBoss ? "rgba(239, 68, 68, 0.14)" : "rgba(74, 222, 128, 0.13)");
+    ctx.beginPath();
+    ctx.ellipse(sx, groundY + 1, rX, rY, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Crisp dark base halo + bright tactical inner ring
+    ctx.strokeStyle = "rgba(9, 13, 22, 0.65)";
+    ctx.lineWidth = isBoss ? 3.8 : 3.2;
+    ctx.beginPath();
+    ctx.ellipse(sx, groundY + 1, rX, rY, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = isBoss ? 2.1 : 1.7;
+    ctx.beginPath();
+    ctx.ellipse(sx, groundY + 1, rX, rY, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Subtle 4-quadrant tactical bracket notches + facing chevron
+    ctx.strokeStyle = "#fef08a";
+    ctx.lineWidth = 1.6;
+    for (const ang of [0.35, Math.PI - 0.35, Math.PI + 0.35, -0.35]) {
+      const ix = sx + Math.cos(ang) * (rX - 3);
+      const iy = groundY + 1 + Math.sin(ang) * (rY - 1);
+      const ox = sx + Math.cos(ang) * (rX + 3.5);
+      const oy = groundY + 1 + Math.sin(ang) * (rY + 1.4);
+      ctx.beginPath();
+      ctx.moveTo(ix, iy);
+      ctx.lineTo(ox, oy);
+      ctx.stroke();
+    }
+    if (opts.showChevron) {
+      const tipX = sx + facing * (rX + 8);
+      ctx.fillStyle = color;
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(tipX, groundY + 1);
+      ctx.lineTo(sx + facing * (rX + 1), groundY - 3.2);
+      ctx.lineTo(sx + facing * (rX + 1), groundY + 5.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawIsoBox(ctx, x, y, w, h, dx, dy, frontCol, topCol, sideCol, opts = {}) {
+    const strokeCol = opts.stroke !== undefined ? opts.stroke : "#090d16";
+    const lw = opts.lineWidth !== undefined ? opts.lineWidth : 2;
+    const bevel = opts.bevel !== false;
+    ctx.save();
+    if (opts.shadow) {
+      const sDepth = typeof opts.shadow === "number" ? opts.shadow : Math.max(8, Math.min(26, dy + 8));
+      drawCastShadow(ctx, x, y + h, w + dx * 0.75, sDepth, opts.shadowSkew !== undefined ? opts.shadowSkew : null, opts.shadowAlpha !== undefined ? opts.shadowAlpha : null);
+    }
+
+    // 1. Top Sunlit Roof Face
+    if (dy > 0) {
+      ctx.fillStyle = topCol;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + dx, y - dy);
+      ctx.lineTo(x + w + dx, y - dy);
+      ctx.lineTo(x + w, y);
+      ctx.closePath();
+      ctx.fill();
+      // Subtle top-left sunlight sheen
+      const topGrad = ctx.createLinearGradient(x, y - dy, x + w + dx, y);
+      topGrad.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+      topGrad.addColorStop(1, "rgba(0, 0, 0, 0.08)");
+      ctx.fillStyle = topGrad;
+      ctx.fill();
+      if (strokeCol) {
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = lw;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+      }
+    }
+
+    // 2. Right Shaded Side Depth Wall
+    if (dx > 0) {
+      ctx.fillStyle = sideCol;
+      ctx.beginPath();
+      ctx.moveTo(x + w, y);
+      ctx.lineTo(x + w + dx, y - dy);
+      ctx.lineTo(x + w + dx, y + h - dy);
+      ctx.lineTo(x + w, y + h);
+      ctx.closePath();
+      ctx.fill();
+      const sideGrad = ctx.createLinearGradient(x + w, y - dy, x + w + dx, y + h);
+      sideGrad.addColorStop(0, "rgba(0, 0, 0, 0.06)");
+      sideGrad.addColorStop(1, "rgba(0, 0, 0, 0.28)");
+      ctx.fillStyle = sideGrad;
+      ctx.fill();
+      if (strokeCol) {
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = lw;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+      }
+    }
+
+    // 3. Front Lit Face with Vertical Volumetric Gradient + Crisp Top-Left Specular Bevel
+    ctx.fillStyle = frontCol;
+    ctx.fillRect(x, y, w, h);
+    const fGrad = ctx.createLinearGradient(x, y, x, y + h);
+    fGrad.addColorStop(0, "rgba(255, 255, 255, 0.14)");
+    fGrad.addColorStop(0.55, "rgba(255, 255, 255, 0.0)");
+    fGrad.addColorStop(1, "rgba(0, 0, 0, 0.20)");
+    ctx.fillStyle = fGrad;
+    ctx.fillRect(x, y, w, h);
+
+    if (bevel && w > 6 && h > 6) {
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.34)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(x + 1.5, y + h - 2);
+      ctx.lineTo(x + 1.5, y + 1.5);
+      ctx.lineTo(x + w - 1.5, y + 1.5);
+      ctx.stroke();
+    }
+
+    if (strokeCol) {
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = lw;
+      ctx.strokeRect(x, y, w, h);
+    }
+    ctx.restore();
+  }
+
+  function drawIsoCylinder(ctx, cx, bottomY, rx, ry, h, bodyCol, lightCol, darkCol, topCol, opts = {}) {
+    const strokeCol = opts.stroke !== undefined ? opts.stroke : "#090d16";
+    const lw = opts.lineWidth !== undefined ? opts.lineWidth : 2;
+    const topY = bottomY - h;
+    ctx.save();
+    if (opts.shadow !== false) {
+      drawUnitShadow3D(ctx, cx, bottomY, rx * 1.15, Math.max(4, ry * 0.95), 0, { contactAlpha: 0.34 });
+    }
+
+    // Cylindrical curved body with 4-stop horizontal volumetric light gradient
+    const cGrad = ctx.createLinearGradient(cx - rx, 0, cx + rx, 0);
+    cGrad.addColorStop(0, bodyCol);
+    cGrad.addColorStop(0.28, lightCol);
+    cGrad.addColorStop(0.65, bodyCol);
+    cGrad.addColorStop(1, darkCol);
+    ctx.fillStyle = cGrad;
+    ctx.beginPath();
+    ctx.moveTo(cx - rx, topY);
+    ctx.lineTo(cx - rx, bottomY);
+    ctx.ellipse(cx, bottomY, rx, ry, 0, Math.PI, 0, true);
+    ctx.lineTo(cx + rx, topY);
+    ctx.closePath();
+    ctx.fill();
+    if (strokeCol) {
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = lw;
+      ctx.stroke();
+    }
+
+    // Top 3D Elliptical Cap with Beveled Inner Rim
+    ctx.fillStyle = topCol;
+    ctx.beginPath();
+    ctx.ellipse(cx, topY, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (strokeCol) {
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = lw;
+      ctx.stroke();
+    }
+    if (opts.innerRim !== false && rx >= 8) {
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(cx, topY, rx * 0.76, ry * 0.72, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawFacetedMountain(ctx, leftX, baseY, width, peakY, leftCol, rightCol, snowLeftCol = "#ffffff", snowRightCol = "#cbd5e1", peakOff = 0) {
+    const px = leftX + width * 0.5 + peakOff;
+    const midBaseX = leftX + width * 0.54 + peakOff * 0.35;
+    const rightX = leftX + width;
+    ctx.save();
+    // Sunlit Left Slope Facet
+    ctx.fillStyle = leftCol;
+    ctx.beginPath();
+    ctx.moveTo(leftX, baseY);
+    ctx.lineTo(px, peakY);
+    ctx.lineTo(midBaseX, baseY);
+    ctx.closePath();
+    ctx.fill();
+    // Shaded Cool Right Slope Facet
+    ctx.fillStyle = rightCol;
+    ctx.beginPath();
+    ctx.moveTo(px, peakY);
+    ctx.lineTo(rightX, baseY);
+    ctx.lineTo(midBaseX, baseY);
+    ctx.closePath();
+    ctx.fill();
+
+    // 2-Tone Glacial Snow Cap (Sunlit Left + Blue-Shaded Right!)
+    if (snowLeftCol) {
+      const snowFrac = 0.38;
+      const sY = peakY + (baseY - peakY) * snowFrac;
+      const sLX = px - (px - leftX) * snowFrac;
+      const sMX = px + (midBaseX - px) * (snowFrac * 1.08);
+      const sRX = px + (rightX - px) * snowFrac;
+      ctx.fillStyle = snowLeftCol;
+      ctx.beginPath();
+      ctx.moveTo(px, peakY);
+      ctx.lineTo(sLX, sY);
+      ctx.lineTo(sMX, sY + 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = snowRightCol || "#cbd5e1";
+      ctx.beginPath();
+      ctx.moveTo(px, peakY);
+      ctx.lineTo(sMX, sY + 12);
+      ctx.lineTo(sRX, sY + 2);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // Crisp Ridge Highlight Line
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(px, peakY);
+    ctx.lineTo(midBaseX, baseY);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPerspectiveStreetSurface(ctx, zone, camX, time, W = 1280, H = 720) {
+    if (zone.isParaglideZone) return;
+    ctx.save();
+
+    const hy = WORLD_HORIZON_Y; // 388
+    const waterStart = zone.hasSwimmableLake ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) : H;
+    const quayEdgeY = waterStart - 10;
+
+    // 1. Deep Wall-to-Sidewalk Ambient Occlusion Crease (y = hy..hy+16)
+    const wallAo = ctx.createLinearGradient(0, hy, 0, hy + 16);
+    wallAo.addColorStop(0, "rgba(2, 6, 18, 0.44)");
+    wallAo.addColorStop(0.5, "rgba(2, 6, 18, 0.14)");
+    wallAo.addColorStop(1, "rgba(2, 6, 18, 0)");
+    ctx.fillStyle = wallAo;
+    ctx.fillRect(0, hy, W, 16);
+
+    // 2. Sidewalk Flagstone Slabs & 3D Beveled Granite Curb Stones (y = hy..curbY+6)
+    const isIndustrial = Boolean(zone.isNuclearPlantZone || zone.isBunkerZone || zone.isAirBaseZone);
+    const curbY = isIndustrial ? hy + 26 : hy + 30;
+    const slabW = isIndustrial ? 120 : 88;
+    const slabOff = ((camX % slabW) + slabW) % slabW;
+
+    // Perspective sidewalk joint lines slanting subtly outward
+    ctx.strokeStyle = isIndustrial ? "rgba(15, 23, 42, 0.45)" : zone.isSkiZone ? "rgba(147, 197, 253, 0.42)" : "rgba(51, 65, 85, 0.34)";
+    ctx.lineWidth = 1.5;
+    for (let sx = -slabOff - slabW; sx < W + slabW; sx += slabW) {
+      const skew = ((sx - W * 0.5) / W) * 18;
+      ctx.beginPath();
+      ctx.moveTo(sx, hy);
+      ctx.lineTo(sx + skew, curbY);
+      ctx.stroke();
+    }
+    // 3D Beveled Curb Top Specular Lip + Shaded Vertical Curb Drop Shadow
+    ctx.fillStyle = isIndustrial ? "rgba(226, 232, 240, 0.25)" : "rgba(255, 255, 255, 0.48)";
+    ctx.fillRect(0, curbY - 2, W, 2);
+    const curbShadow = ctx.createLinearGradient(0, curbY + 5, 0, curbY + 18);
+    curbShadow.addColorStop(0, "rgba(2, 6, 18, 0.38)");
+    curbShadow.addColorStop(1, "rgba(2, 6, 18, 0)");
+    ctx.fillStyle = curbShadow;
+    ctx.fillRect(0, curbY + 5, W, 13);
+
+    // 3. True Perspective Converging Floor Grid / Paver / Slab Plane (curbY+6 .. roadBot)
+    const roadTop = curbY + 6;
+    const roadBot = zone.hasSwimmableLake ? quayEdgeY : H;
+    const roadH = Math.max(20, roadBot - roadTop);
+
+    if (zone.isSkiZone) {
+      // Groomed 3D Corduroy Alpine Snow Lanes Receding in Depth
+      ctx.strokeStyle = "rgba(147, 197, 253, 0.36)";
+      ctx.lineWidth = 1.4;
+      for (let row = 1; row <= 6; row++) {
+        const u = Math.pow(row / 6.5, 1.25);
+        const ry = roadTop + u * roadH;
+        ctx.beginPath();
+        ctx.moveTo(0, ry);
+        ctx.lineTo(W, ry);
+        ctx.stroke();
+      }
+      const pStep = 140;
+      const pOff = ((camX % pStep) + pStep) % pStep;
+      for (let gx = -pOff - pStep; gx < W + pStep * 2; gx += pStep) {
+        const botX = gx + ((gx - W * 0.5) / W) * 240;
+        ctx.beginPath();
+        ctx.moveTo(gx, roadTop);
+        ctx.lineTo(botX, roadBot);
+        ctx.stroke();
+      }
+    } else if (isIndustrial) {
+      // Heavy Reinforced Concrete Armor Plates with Bolted Corner Seams & Perspective Lines!
+      const pStep = 136;
+      const pOff = ((camX % pStep) + pStep) % pStep;
+      ctx.strokeStyle = "rgba(9, 13, 22, 0.48)";
+      ctx.lineWidth = 1.8;
+      const rows = [0.20, 0.44, 0.70, 0.90];
+      for (const rf of rows) {
+        const ry = roadTop + rf * roadH;
+        ctx.beginPath();
+        ctx.moveTo(0, ry);
+        ctx.lineTo(W, ry);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(226, 232, 240, 0.14)";
+        ctx.beginPath();
+        ctx.moveTo(0, ry + 1.8);
+        ctx.lineTo(W, ry + 1.8);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(9, 13, 22, 0.48)";
+      }
+      for (let gx = -pOff - pStep; gx < W + pStep * 2; gx += pStep) {
+        const botX = gx + ((gx - W * 0.5) / W) * 260;
+        ctx.beginPath();
+        ctx.moveTo(gx, roadTop);
+        ctx.lineTo(botX, roadBot);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(148, 163, 184, 0.32)";
+        const midX = gx + (botX - gx) * 0.44;
+        ctx.fillRect(midX + 6, roadTop + roadH * 0.44 + 5, 3, 3);
+        ctx.fillRect(midX - 9, roadTop + roadH * 0.44 + 5, 3, 3);
+      }
+    } else {
+      // Swiss City Cobblestone / Paved Boulevard Perspective Grid + Recessed Road Center Texture & Drain Grates!
+      const pStep = 112;
+      const pOff = ((camX % pStep) + pStep) % pStep;
+      const depthRows = zone.hasSwimmableLake ? [0.38, 0.74] : [0.16, 0.36, 0.60, 0.84];
+      for (const rf of depthRows) {
+        const ry = roadTop + rf * roadH;
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.20)";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(0, ry);
+        ctx.lineTo(W, ry);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.09)";
+        ctx.beginPath();
+        ctx.moveTo(0, ry + 1.5);
+        ctx.lineTo(W, ry + 1.5);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.18)";
+      ctx.lineWidth = 1.4;
+      for (let gx = -pOff - pStep; gx < W + pStep * 2; gx += pStep) {
+        const botX = gx + ((gx - W * 0.5) / W) * 250;
+        ctx.beginPath();
+        ctx.moveTo(gx, roadTop);
+        ctx.lineTo(botX, roadBot);
+        ctx.stroke();
+      }
+      if (!zone.hasSwimmableLake && zone.theme !== "swiss_forest" && zone.theme !== "heididorf") {
+        const grateStep = 440;
+        const gOff = ((camX % grateStep) + grateStep) % grateStep;
+        for (let mx = -gOff + 140; mx < W + 120; mx += grateStep) {
+          ctx.fillStyle = "rgba(15, 23, 42, 0.42)";
+          ctx.beginPath();
+          ctx.ellipse(mx, roadTop + 18, 22, 6.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.38)";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+      }
+    }
+
+    // 4. 3D Granite Quay / Ceramic Pool Coping Rim & Shimmering Perspective Water Depth!
+    if (zone.hasSwimmableLake) {
+      ctx.fillStyle = zone.isIndoorPool ? "rgba(255, 255, 255, 0.85)" : "rgba(255, 255, 255, 0.45)";
+      ctx.fillRect(0, quayEdgeY - 1, W, 2.5);
+      const quayGrad = ctx.createLinearGradient(0, quayEdgeY, 0, waterStart + 2);
+      if (zone.isIndoorPool) {
+        quayGrad.addColorStop(0, "#e2e8f0");
+        quayGrad.addColorStop(0.55, "#94a3b8");
+        quayGrad.addColorStop(1, "#0284c7");
+      } else {
+        quayGrad.addColorStop(0, "#78716c");
+        quayGrad.addColorStop(0.6, "#44403c");
+        quayGrad.addColorStop(1, "#1c1917");
+      }
+      ctx.fillStyle = quayGrad;
+      ctx.fillRect(0, quayEdgeY, W, 12);
+      const qStep = zone.isIndoorPool ? 48 : 64;
+      const qOff = ((camX % qStep) + qStep) % qStep;
+      ctx.strokeStyle = zone.isIndoorPool ? "rgba(51, 65, 85, 0.32)" : "rgba(9, 13, 22, 0.45)";
+      ctx.lineWidth = 1.5;
+      for (let qx = -qOff; qx < W + qStep; qx += qStep) {
+        ctx.beginPath();
+        ctx.moveTo(qx, quayEdgeY);
+        ctx.lineTo(qx, quayEdgeY + 12);
+        ctx.stroke();
+      }
+      // Deep Quay Reflection Shadow on Water Edge + Perspective Animated Caustic Shimmer Lines!
+      const wAo = ctx.createLinearGradient(0, waterStart + 2, 0, waterStart + 28);
+      wAo.addColorStop(0, "rgba(2, 20, 42, 0.46)");
+      wAo.addColorStop(1, "rgba(2, 20, 42, 0)");
+      ctx.fillStyle = wAo;
+      ctx.fillRect(0, waterStart + 2, W, 26);
+
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.34)";
+      const waterH = Math.max(40, H - waterStart);
+      const rippleRows = Math.min(8, Math.max(5, Math.floor(waterH / 26)));
+      for (let row = 0; row < rippleRows; row++) {
+        const wy = waterStart + 14 + row * 25;
+        if (wy > H - 6) break;
+        const len = 34 + row * 10;
+        const waveShift = Math.sin(time * 0.0028 + row * 1.4) * 24 - ((camX * (1 + row * 0.05)) % 150);
+        ctx.lineWidth = 1.3 + row * 0.25;
+        for (let wx = waveShift - 150; wx < W + 150; wx += 150) {
+          ctx.beginPath();
+          ctx.moveTo(wx, wy);
+          ctx.lineTo(wx + len, wy);
+          ctx.stroke();
+        }
+      }
+    }
+
+    ctx.restore();
+  }
+
   function drawCrispText(ctx, text, x, y, opts = {}) {
     const {
       size = 18,
@@ -566,7 +1069,138 @@
     }
   }
 
-  // --- SCULPTED MYTHIC HERO SILHOUETTES FOR ALL 16 PLAYABLE HEROES! ---
+  // --- 26 SWISS CANTON FLAG COSTUME RENDERER (FLOWING CANTON CAPE + TAILORED HERALDIC SURCOAT & CREST!) ---
+  function getCantonTorsoAnchor(f, bob) {
+    const hs = f.heroStyle || "paladin";
+    const onMicro = Boolean(f.microRide);
+    if (hs === "dk" || hs === "potm" || hs === "farseer" || hs === "archmage") {
+      return { cx: 0.4, ty: (onMicro ? -26.5 : -30.5) - bob * 0.6, tw: 10.2, th: 10.6, isMounted: true };
+    }
+    if (hs === "tauren" || hs === "mk" || hs === "keeper" || hs === "cryptlord") {
+      return { cx: 0.5, ty: -27.5 - bob * 0.85, tw: 11.8, th: 11.2, isMounted: false };
+    }
+    return { cx: 0.5, ty: -25.2 - bob * 0.9, tw: 10.6, th: 11.0, isMounted: false };
+  }
+
+  function drawCantonFlagBackCape(ctx, f, walkCycle, bob, time) {
+    if (!f || !f.cantonCode) return;
+    const fd = f.flagDress || { c1: f.shirt || "#dc2626", c2: f.pants || "#ffffff", trim: "#facc15" };
+    const anc = getCantonTorsoAnchor(f, bob);
+    const wave = Math.sin(time * 0.0085 + (f.id || 0)) * 2.2 + walkCycle * 1.6;
+    const topY = anc.ty - 0.8;
+    const botY = Math.min(-2.5, topY + (anc.isMounted ? 20 : 21.5));
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(anc.cx - 4.2, topY);
+    ctx.quadraticCurveTo(anc.cx - 11.5 - wave * 0.5, (topY + botY) * 0.52, anc.cx - 14.5 - wave, botY);
+    ctx.lineTo(anc.cx - 2.5 - wave * 0.3, botY + 1.4);
+    ctx.quadraticCurveTo(anc.cx - 1.2, (topY + botY) * 0.5, anc.cx + 1.2, topY + 0.8);
+    ctx.closePath();
+    ctx.fillStyle = fd.c1 || "#dc2626";
+    ctx.fill();
+    if (ctx.clip) {
+      ctx.save();
+      ctx.clip();
+      const c2 = fd.c2 || "#ffffff";
+      const c3 = fd.c3 || c2;
+      const p = fd.pattern || "horiz_split";
+      if (p === "diag_tl_br" || p === "diag_lions" || p === "bern_diag") {
+        ctx.fillStyle = c2;
+        ctx.beginPath();
+        ctx.moveTo(anc.cx - 18, topY);
+        ctx.lineTo(anc.cx + 4, botY + 3);
+        ctx.lineTo(anc.cx - 18, botY + 3);
+        ctx.closePath();
+        ctx.fill();
+      } else if (p === "triband_h") {
+        drawRect(ctx, anc.cx - 18, topY + (botY - topY) * 0.34, 24, (botY - topY) * 0.32, c2);
+      } else if (p === "ne_tricolor") {
+        drawRect(ctx, anc.cx - 17, topY, 6, botY - topY + 3, "#15803d");
+        drawRect(ctx, anc.cx - 11, topY, 5.5, botY - topY + 3, "#ffffff");
+        drawRect(ctx, anc.cx - 5.5, topY, 6, botY - topY + 3, "#dc2626");
+      } else if (p === "ju_stripes") {
+        const sh = (botY - topY) / 7;
+        for (let i = 0; i < 7; i++) {
+          drawRect(ctx, anc.cx - 17, topY + i * sh, 19, sh + 0.3, i % 2 === 0 ? "#dc2626" : "#ffffff");
+        }
+      } else if (p === "vert_split" || p === "ag_rivers_stars" || p === "valais_stars" || p === "ge_eagle_key") {
+        drawRect(ctx, anc.cx - 17, topY, 8.5, botY - topY + 3, fd.c1);
+        drawRect(ctx, anc.cx - 8.5, topY, 10, botY - topY + 3, c2);
+      } else if (p === "gr_tripart") {
+        drawRect(ctx, anc.cx - 17, topY, 9, (botY - topY) * 0.45, "#090d16");
+        drawRect(ctx, anc.cx - 8, topY, 10, (botY - topY) * 0.45, "#0284c7");
+        drawRect(ctx, anc.cx - 17, topY + (botY - topY) * 0.45, 19, (botY - topY) * 0.6, "#ffffff");
+      } else {
+        drawRect(ctx, anc.cx - 17, topY + (botY - topY) * 0.5, 22, (botY - topY) * 0.55, c2);
+      }
+      // Hem accent trim
+      ctx.strokeStyle = fd.trim || "#facc15";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(anc.cx - 15 - wave, botY - 0.6);
+      ctx.lineTo(anc.cx - 2 - wave * 0.3, botY + 0.8);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.strokeStyle = "#090d16";
+    ctx.lineWidth = 0.85;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCantonFlagSurcoat(ctx, f, walkCycle, bob, time) {
+    if (!f || !f.cantonCode) return;
+    const fd = f.flagDress || { c1: f.shirt || "#dc2626", c2: f.pants || "#ffffff", trim: "#facc15" };
+    const anc = getCantonTorsoAnchor(f, bob);
+    const sx = anc.cx - anc.tw * 0.5;
+    const sy = anc.ty;
+    const sw = anc.tw;
+    const sh = anc.th;
+
+    ctx.save();
+    // 1. Tailored Heraldic Surcoat / Tabard Plate bearing the EXACT Canton Flag Coat-of-Arms!
+    drawCantonFlag(ctx, f.cantonCode, sx + 0.5, sy + 0.8, Math.min(sw - 1, sh - 1));
+
+    // Crisp Metallic / Gilded Shoulder Pauldron & Collar Clasps matching Canton Trim
+    drawRoundedBox(ctx, sx - 1.3, sy - 0.6, 3.8, 3.2, 1.3, fd.c1 || "#dc2626", fd.trim || "#facc15", 0.75);
+    drawRoundedBox(ctx, sx + sw - 2.4, sy - 0.6, 3.8, 3.2, 1.3, fd.c2 || "#ffffff", fd.trim || "#facc15", 0.75);
+
+    // Tapered Heraldic Tabard Skirt Flap hanging cleanly below Belt!
+    const flapWave = walkCycle * 0.8;
+    ctx.fillStyle = fd.c2 || "#ffffff";
+    ctx.strokeStyle = fd.trim || "#facc15";
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(anc.cx - 3.6, sy + sh - 0.4);
+    ctx.lineTo(anc.cx + 3.8, sy + sh - 0.4);
+    ctx.lineTo(anc.cx + 2.6 + flapWave * 0.4, sy + sh + 4.2);
+    ctx.lineTo(anc.cx + flapWave * 0.5, sy + sh + 5.6);
+    ctx.lineTo(anc.cx - 2.6 + flapWave * 0.4, sy + sh + 4.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Belt sash in Canton accent
+    drawRoundedBox(ctx, sx - 0.2, sy + sh - 1.5, sw + 0.4, 2.0, 0.7, "#090d16", fd.trim || "#facc15", 0.65);
+
+    // 2. Aargau Three-Star Orbiting Shield VFX when active!
+    if ((f.starlightShieldTimer || 0) > 0) {
+      for (let i = 0; i < 3; i++) {
+        const ang = time * 0.009 + (i * Math.PI * 2) / 3;
+        const ox = anc.cx + Math.cos(ang) * 14.5;
+        const oy = sy + sh * 0.5 + Math.sin(ang) * 7.5;
+        ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
+        ctx.beginPath();
+        ctx.arc(ox, oy, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+        drawStar5(ctx, ox, oy, 3.2, "#ffffff");
+      }
+    }
+    ctx.restore();
+  }
+
+  // --- SCULPTED MYTHIC HERO SILHOUETTES FOR ALL 26 SWISS CANTON HEROES! ---
   function drawMythicHeroBody(ctx, f, walkCycle, bob, time, isDemon, isAvatar, isVengeance) {
     const hs = isDemon ? "demon_form" : f.heroStyle || "paladin";
     const atk = f.state === "punch" || f.state === "kick" || f.state === "jumpkick" || f.state === "plungeslam";
@@ -2432,12 +3066,22 @@
       return;
     }
 
-    // Ground Shadow (at f.supportY if over a platform, else groundY)
+    // 3D Dual-Layer Directional Shadow + RTS Tactical Ring for Heavy Armor/Bosses!
     const shadowBaseY = groundY - (f.supportY || 0);
-    ctx.fillStyle = kind === "bat" ? "rgba(0,0,0,0.2)" : "rgba(0,0,0,0.35)";
-    ctx.beginPath();
-    ctx.ellipse(sx, shadowBaseY - 2, kind === "bear" ? 30 : 21, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
+    const isArmoredTank = kind === "terrorist_tank" || kind === "heavy_tank";
+    const isTurret = kind === "bunker_turret";
+    const shRx = isArmoredTank ? 62 : kind === "bear" ? 32 : isTurret ? 28 : 22;
+    const shRy = isArmoredTank ? 14 : kind === "bear" ? 8 : 5.5;
+    drawUnitShadow3D(ctx, sx, shadowBaseY - 1, shRx, shRy, (f.y || 0) + (kind === "bat" ? 26 : 0), {
+      contactAlpha: kind === "bat" ? 0.2 : 0.4
+    });
+    if ((isArmoredTank || isTurret || f.isBoss || f.isElite) && !isKO) {
+      drawGroundTacticalRing(ctx, sx, shadowBaseY - 1, shRx * 1.05, Math.max(7, shRy * 1.15), "#ef4444", {
+        isBoss: true,
+        time,
+        facing: f.facing || -1
+      });
+    }
 
     // Telegraph Warning Glow Ring when Beast winds up a Dive / Pounce / Charge / Bear Slam!
     if (warn && !isKO) {
@@ -2448,9 +3092,10 @@
       ctx.stroke();
     }
 
+    const beastDepthScale = getDepthPerspectiveScale(groundY);
     ctx.save();
     ctx.translate(sx, sy);
-    ctx.scale(f.facing * unit, unit);
+    ctx.scale(f.facing * unit * beastDepthScale, unit * beastDepthScale);
     if (isKO) {
       ctx.translate(0, -4);
       ctx.rotate(-0.55);
@@ -2837,7 +3482,19 @@
         ctx.lineWidth = 0.8;
         ctx.stroke();
       }
-      // Sloped Composite Armor Chassis + Reactive Armor Skirts
+      // 3D Sloped Composite Armor Chassis + Visible Sunlit Top Hull Deck + Reactive Armor Skirts
+      const topHullCol = isHeavy ? "#991b1b" : "#52525b";
+      ctx.fillStyle = topHullCol;
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(-22, -19);
+      ctx.lineTo(-17, -23);
+      ctx.lineTo(22, -23);
+      ctx.lineTo(18, -19);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
       ctx.fillStyle = hullCol;
       ctx.strokeStyle = "#090d16";
       ctx.lineWidth = 1.2;
@@ -2856,15 +3513,30 @@
       drawRect(ctx, -3, -15, 6, 3.5, accentCol);
       if (isHeavy) drawRect(ctx, 6, -15, 6, 3.5, "#fde047");
 
-      // Armored Turret + Rotating Cannon Barrel
+      // 3D Beveled Armored Turret (Sunlit Top Roof + Shaded Side Cheek) + Rotating Cannon Barrel
+      ctx.fillStyle = isHeavy ? "#b91c1c" : "#71717a";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(-14, -27.5);
+      ctx.lineTo(-10, -31);
+      ctx.lineTo(15, -31);
+      ctx.lineTo(12, -27.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
       drawRoundedBox(ctx, -14, -27.5, 26, 9.5, 3, hullHi, "#090d16", 1.2);
       drawRect(ctx, -8, -26, 12, 2.5, accentCol); // Terrorist Turret Stripe
-      drawRoundedBox(ctx, -6, -30, 8, 3, 1, "#18181b", "#090d16", 0.8); // Cupola Hatch
+      drawRoundedBox(ctx, -6, -32.5, 8, 3, 1, "#18181b", "#090d16", 0.8); // Cupola Hatch
       drawRect(ctx, 7, -25.5, 4, 2.5, telegraph ? "#fde047" : "#ef4444"); // Red Optic Visor!
 
-      // Main 120mm / 135mm Siege Gun Barrel
+      // Cylindrical Shaded Main 120mm / 135mm Siege Gun Barrel
       const bLen = isHeavy ? 25 : 21;
-      drawRoundedBox(ctx, 11 - recoil, -24.8, bLen, isHeavy ? 4.4 : 3.6, 1.2, "#52525b", "#090d16", 1);
+      const bGrad = ctx.createLinearGradient(0, -25.5, 0, -20.5);
+      bGrad.addColorStop(0, "#cbd5e1");
+      bGrad.addColorStop(0.45, "#52525b");
+      bGrad.addColorStop(1, "#18181b");
+      drawRoundedBox(ctx, 11 - recoil, -24.8, bLen, isHeavy ? 4.4 : 3.6, 1.2, bGrad, "#090d16", 1);
       drawRoundedBox(ctx, 11 + bLen - 3 - recoil, -25.6, 4.5, isHeavy ? 6 : 5.2, 1, "#18181b", "#090d16", 0.9);
       // Glowing Telegraph Charge / Muzzle Flash right before firing!
       if (telegraph || warn) {
@@ -2879,16 +3551,16 @@
         ctx.fill();
       }
     } else if (kind === "bunker_turret") {
-      // SWISS BUNKER AUTOMATED SENTRY TURRET (Armored Tripod + Twin Gun Pod + Red Laser!)
-      drawRoundedBox(ctx, -14, -6, 28, 6, 2, "#27272a", "#090d16", 1.2);
-      drawRect(ctx, -10, -5, 4, 4, "#facc15");
-      drawRect(ctx, 6, -5, 4, 4, "#facc15");
-      // Armored Hydraulic Pedestal
-      drawRoundedBox(ctx, -5, -16, 10, 11, 2, "#52525b", "#090d16", 1.1);
-      // Rotating Twin-Barrel Gun Housing
-      drawRoundedBox(ctx, -11, -26, 22, 11, 3.5, "#3f3f46", "#090d16", 1.2);
+      // SWISS BUNKER 3D AUTOMATED SENTRY TURRET (Cylindrical Pedestal + 3D Beveled Gun Pod + Red Laser!)
+      drawIsoCylinder(ctx, 0, -1, 14, 4.5, 6, "#3f3f46", "#71717a", "#18181b", "#52525b", { shadow: false, lineWidth: 1.1 });
+      drawRect(ctx, -10, -5, 4, 3.5, "#facc15");
+      drawRect(ctx, 6, -5, 4, 3.5, "#facc15");
+      // 3D Cylindrical Hydraulic Pedestal
+      drawIsoCylinder(ctx, 0, -6, 5.2, 2, 11, "#52525b", "#cbd5e1", "#27272a", "#94a3b8", { shadow: false, innerRim: false, lineWidth: 1.0 });
+      // 3D Isometric Rotating Twin-Barrel Gun Housing
+      drawIsoBox(ctx, -11, -26, 22, 11, 5, 3.5, "#3f3f46", "#71717a", "#18181b", { stroke: "#090d16", lineWidth: 1.1 });
       drawRect(ctx, -6, -24, 9, 2.5, "#ef4444");
-      drawRoundedBox(ctx, 9, -24.5, 16, 2.8, 1, "#94a3b8", "#090d16", 0.9);
+      drawRoundedBox(ctx, 9, -24.5, 16, 2.8, 1, "#cbd5e1", "#090d16", 0.9);
       drawRoundedBox(ctx, 9, -20.5, 16, 2.8, 1, "#94a3b8", "#090d16", 0.9);
       // Sweeping Red Targeting Laser Sightline
       const laserAlpha = warn ? 0.85 : 0.38 + Math.abs(Math.sin(time * 0.015)) * 0.25;
@@ -2985,25 +3657,28 @@
     const isAttacking = !isParked && (f.state === "punch" || f.state === "kick" || f.state === "jumpkick" || f.state === "plungeslam");
     const airborne = !isParked && (f.y || 0) > (f.supportY || 0) + 4;
 
-    // Wide Heavy Mech Ground Shadow
+    // Wide 3D Heavy Mech Directional Shadow + Sleek RTS Tactical Exo-Mech Ring
+    const mechDepth = f.inShopPreview ? 1.0 : getDepthPerspectiveScale(groundY);
+    const effScale = scale * mechDepth;
     const shadowY = groundY - (f.supportY || 0) - 2;
-    ctx.fillStyle = "rgba(0, 0, 0, 0.44)";
-    ctx.beginPath();
-    ctx.ellipse(sx, shadowY, 44 * scale, 11 * scale, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Active Ultimate / Shield / Standby Ground Halo under Mech
-    if (isParked || f.ultTimer > 0 || f.demonTimer > 0 || f.invulnShieldTimer > 0) {
-      ctx.strokeStyle = isParked ? "#fde047" : f.invulnShieldTimer > 0 ? "#fde047" : "#38bdf8";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.ellipse(sx, shadowY, 52 * scale, 13 * scale, 0, 0, Math.PI * 2);
-      ctx.stroke();
+    drawUnitShadow3D(ctx, sx, shadowY, 46 * effScale, 11 * effScale, Math.max(0, (f.y || 0) - (f.supportY || 0)), {
+      contactAlpha: 0.46
+    });
+    if (!f.inShopPreview) {
+      drawGroundTacticalRing(
+        ctx,
+        sx,
+        shadowY,
+        52 * effScale,
+        13 * effScale,
+        isParked ? "#fde047" : f.invulnShieldTimer > 0 ? "#fde047" : "#38bdf8",
+        { facing: f.facing || 1, time, showChevron: !isParked }
+      );
     }
 
     ctx.save();
     ctx.translate(sx, sy - bob);
-    ctx.scale((f.facing || 1) * scale, scale);
+    ctx.scale((f.facing || 1) * effScale, effScale);
 
     const hullMain = isMk4 ? "#f8fafc" : isMk3 ? "#1e293b" : isMk2 ? "#1e3a8a" : "#e2e8f0";
     const hullTrim = isMk4 ? "#dc2626" : isMk3 ? "#16a34a" : isMk2 ? "#facc15" : "#dc2626";
@@ -3352,11 +4027,15 @@
     const recoil = Math.min(14, (f.tankRecoil || 0) * 1.15);
     const wheelPhase = moving ? time * 0.035 * facing : 0;
 
-    // Ground Contact Shadow
-    ctx.fillStyle = "rgba(0,0,0,0.42)";
-    ctx.beginPath();
-    ctx.ellipse(sx, groundY + 4, 72, 15, 0, 0, Math.PI * 2);
-    ctx.fill();
+    // Dual-Layer 3D Ground Contact & Directional Shadow + Sleek RTS Armored Unit Selection Ring!
+    drawUnitShadow3D(ctx, sx, groundY + 3, 74, 15, 0, { contactAlpha: 0.48 });
+    if (!isParked) {
+      drawGroundTacticalRing(ctx, sx, groundY + 3, 78, 16, "#4ade80", {
+        facing,
+        time,
+        showChevron: true
+      });
+    }
 
     // Exhaust Dust Plumes While Driving!
     if (moving) {
@@ -3370,11 +4049,12 @@
       }
     }
 
+    const tankDepthScale = getDepthPerspectiveScale(groundY);
     ctx.save();
     ctx.translate(sx, sy + rumbleY);
-    ctx.scale(facing, 1);
+    ctx.scale(facing * tankDepthScale, tankDepthScale);
 
-    // 1. Heavy Armored Caterpillar Tracks & 7 Road Wheels
+    // 1. Heavy Armored 3D Caterpillar Tracks & 7 Road Wheels (with Upper Track Return Shelf!)
     drawRoundedBox(ctx, -64, -24, 128, 24, 11, "#18181b", "#090d16", 3);
     drawRoundedBox(ctx, -58, -20, 116, 16, 8, "#27272a", "#52525b", 1.5);
     for (let wi = 0; wi < 7; wi++) {
@@ -3395,8 +4075,27 @@
       ctx.stroke();
     }
 
-    // 2. Sloped Leopard 2A4 Alpine-Olive Hull & Composite Side Skirts
-    ctx.fillStyle = "#365314";
+    // 2. 3D Sloped Leopard 2A4 Alpine-Olive Hull (Sunlit Upper Glacis Deck + Shaded Side Skirts!)
+    const hullTopGrad = ctx.createLinearGradient(-56, -50, 56, -42);
+    hullTopGrad.addColorStop(0, "#65a30d");
+    hullTopGrad.addColorStop(1, "#4d7c0f");
+    ctx.fillStyle = hullTopGrad;
+    ctx.strokeStyle = "#090d16";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-56, -42);
+    ctx.lineTo(-42, -51);
+    ctx.lineTo(54, -51);
+    ctx.lineTo(66, -28);
+    ctx.lineTo(44, -42);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    const hullSideGrad = ctx.createLinearGradient(0, -42, 0, -20);
+    hullSideGrad.addColorStop(0, "#4d7c0f");
+    hullSideGrad.addColorStop(1, "#1a2e05");
+    ctx.fillStyle = hullSideGrad;
     ctx.strokeStyle = "#090d16";
     ctx.lineWidth = 2.6;
     ctx.beginPath();
@@ -3409,15 +4108,30 @@
     ctx.fill();
     ctx.stroke();
 
-    // Heavy Reactive Side Armor Panels + Rear Engine Grille + LED Headlights
+    // Heavy Beveled Reactive Side Armor Panels + Rear Engine Grille + LED Headlights
     for (let p = 0; p < 5; p++) {
-      drawRoundedBox(ctx, -52 + p * 21, -34, 18, 12, 2, "#4d7c0f", "#1a2e05", 1.4);
+      drawIsoBox(ctx, -52 + p * 21, -34, 18, 12, 3, 2, "#4d7c0f", "#84cc16", "#1a2e05", { stroke: "#1a2e05", lineWidth: 1.2 });
     }
-    drawRoundedBox(ctx, -54, -40, 16, 6, 2, "#1e293b", "#090d16", 1.2); // Engine Vents
+    drawRoundedBox(ctx, -44, -49, 22, 6, 2, "#1e293b", "#090d16", 1.2); // Top Engine Deck Vents
     drawRoundedBox(ctx, 56, -33, 8, 5, 2, "#fef08a", "#090d16", 1.2); // Bright Headlight!
 
-    // 3. Angular Composite Turret + Swiss Red-White Cross Emblem
-    ctx.fillStyle = "#3f6212";
+    // 3. 3D Angular Composite Turret (Sunlit Top Roof Deck + Shaded Side Armor + Swiss Cross Emblem!)
+    ctx.fillStyle = "#65a30d";
+    ctx.strokeStyle = "#090d16";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-30, -64);
+    ctx.lineTo(-20, -72);
+    ctx.lineTo(32, -72);
+    ctx.lineTo(24, -64);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    const turGrad = ctx.createLinearGradient(0, -64, 0, -42);
+    turGrad.addColorStop(0, "#4d7c0f");
+    turGrad.addColorStop(1, "#273e09");
+    ctx.fillStyle = turGrad;
     ctx.strokeStyle = "#090d16";
     ctx.lineWidth = 2.6;
     ctx.beginPath();
@@ -3430,33 +4144,45 @@
     ctx.fill();
     ctx.stroke();
 
+    // Specular Upper Turret Rim Highlight
+    ctx.strokeStyle = "rgba(217, 249, 157, 0.55)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-29, -62.5);
+    ctx.lineTo(23, -62.5);
+    ctx.stroke();
+
     // Red-White Swiss Army Cross Insignia on Turret Side!
     drawRoundedBox(ctx, -18, -60, 16, 16, 2, "#dc2626", "#ffffff", 1.2);
     drawRect(ctx, -14.5, -53.5, 9, 3, "#ffffff");
     drawRect(ctx, -11.5, -56.5, 3, 9, "#ffffff");
 
     // Commander Cupola, Whip Antenna & Hero Helmet (when inside!)
-    drawRoundedBox(ctx, -6, -71, 18, 8, 3, "#1a2e05", "#090d16", 1.6);
+    drawIsoCylinder(ctx, 3, -68, 10, 3.5, 6, "#365314", "#65a30d", "#1a2e05", "#4d7c0f", { shadow: false, lineWidth: 1.5 });
     if (!isParked) {
-      drawRoundedBox(ctx, -1, -80, 11, 10, 4, f.skin || "#f4c29f", "#090d16", 1.3);
-      drawRoundedBox(ctx, -3, -83, 15, 6, 3, "#365314", "#090d16", 1.2);
-      drawRect(ctx, 4, -77, 5, 2.5, "#38bdf8"); // Tactical Visor!
+      drawRoundedBox(ctx, -1, -83, 11, 10, 4, f.skin || "#f4c29f", "#090d16", 1.3);
+      drawRoundedBox(ctx, -3, -86, 15, 6, 3, "#365314", "#090d16", 1.2);
+      drawRect(ctx, 4, -80, 5, 2.5, "#38bdf8"); // Tactical Visor!
     }
     ctx.strokeStyle = "#cbd5e1";
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(-28, -64);
-    ctx.lineTo(-34 + Math.sin(time * 0.02) * 3, -98);
+    ctx.moveTo(-22, -70);
+    ctx.lineTo(-28 + Math.sin(time * 0.02) * 3, -104);
     ctx.stroke();
 
-    // 4. Aimable 120mm L/44 Smoothbore Cannon (Tracks Mouse Pitch + Firing Recoil!)
+    // 4. Cylindrically Shaded Aimable 120mm L/44 Smoothbore Cannon (Tracks Mouse Pitch + Firing Recoil!)
     const rawPitch = typeof f.tankBarrelPitch === "number" ? f.tankBarrelPitch : 0;
     const clampedPitch = Math.max(-0.42, Math.min(0.18, rawPitch));
     ctx.save();
     ctx.translate(22, -55);
     ctx.rotate(clampedPitch);
+    const barGrad = ctx.createLinearGradient(0, -6, 0, 6);
+    barGrad.addColorStop(0, "#a3e635");
+    barGrad.addColorStop(0.35, "#4d7c0f");
+    barGrad.addColorStop(1, "#1a2e05");
     // Thermal Sleeve + Bore Evacuator + Muzzle Reference Sensor
-    drawRoundedBox(ctx, -2 - recoil, -5, 64, 10, 3, "#4d7c0f", "#090d16", 2.2);
+    drawRoundedBox(ctx, -2 - recoil, -5, 64, 10, 3, barGrad, "#090d16", 2.2);
     drawRoundedBox(ctx, 20 - recoil, -7, 16, 14, 4, "#365314", "#090d16", 1.8); // Bore Evacuator!
     drawRoundedBox(ctx, 58 - recoil, -6, 8, 12, 2, "#1e293b", "#090d16", 1.6); // Muzzle Tip
 
@@ -3623,7 +4349,8 @@
     const hs = f.heroStyle || "";
 
     const sizeMult = isAvatar ? 1.38 : isDemon || isVengeance ? 1.28 : hs === "tauren" || hs === "cryptlord" ? 1.14 : 1;
-    const unit = 2.45 * (f.scale || 1) * sizeMult;
+    const depthPersp = !f._inDoorwayThreshold ? getDepthPerspectiveScale(f.z) : 1.0;
+    const unit = 2.45 * (f.scale || 1) * sizeMult * depthPersp;
     const sx = f.x - camX;
     const groundY = f.z;
     const sy = f.z - f.y - rideLiftY;
@@ -3661,7 +4388,7 @@
       ctx.save();
       ctx.strokeStyle = (f.allyBuffTimer || 0) > 0 ? "#fb923c" : "#f43f5e";
       ctx.lineWidth = 2.2;
-      ctx.setLineDash([6, 4]);
+      if (ctx.setLineDash) ctx.setLineDash([6, 4]);
       ctx.beginPath();
       ctx.ellipse(sx, groundY - 2, 29 + Math.sin(time * 0.02) * 3, 8, 0, 0, Math.PI * 2);
       ctx.stroke();
@@ -3733,20 +4460,27 @@
       return;
     }
 
-    // Shadow (anchored on supporting platform surface if standing/jumping over a platform!)
-    const shadowY = groundY - (f.supportY || 0) - 2;
-    ctx.fillStyle = f.isParagliding ? "rgba(0, 0, 0, 0.16)" : "rgba(0, 0, 0, 0.34)";
-    ctx.beginPath();
-    ctx.ellipse(
-      sx,
-      shadowY,
-      (f.onSkis ? 34 : f.isParagliding ? 16 : 22) * (f.scale || 1),
-      5 * (f.scale || 1),
-      0,
-      0,
-      Math.PI * 2
-    );
-    ctx.fill();
+    // 3D Directional Cast Shadow + Crisp Contact AO + Classic RTS Tactical Ground Ring!
+    const shadowY = groundY - (f.supportY || 0) - 1;
+    const shRadX = (f.onSkis ? 34 : f.isParagliding ? 18 : 23) * (f.scale || 1) * depthPersp;
+    const shRadY = 6 * (f.scale || 1) * depthPersp;
+    const airHeight = Math.max(0, (f.y || 0) - (f.supportY || 0));
+    drawUnitShadow3D(ctx, sx, shadowY, shRadX, shRadY, airHeight, {
+      contactAlpha: f.isParagliding ? 0.16 : 0.42
+    });
+    if (f.isPlayer && !f.isIllusion && !f._inDoorwayThreshold && !f.isParagliding && f.state !== "ko" && f.z >= 440) {
+      drawGroundTacticalRing(ctx, sx, shadowY, shRadX * 1.16, shRadY * 1.22, f.accent || "#4ade80", {
+        facing: f.facing || 1,
+        time,
+        showChevron: true
+      });
+    } else if (!f.isPlayer && (f.isBoss || f.isElite) && f.state !== "ko" && f.hp > 0 && f.z >= 440) {
+      drawGroundTacticalRing(ctx, sx, shadowY, shRadX * 1.18, shRadY * 1.22, "#ef4444", {
+        isBoss: true,
+        time,
+        facing: f.facing || -1
+      });
+    }
 
     // 1b. RIVER, LAKE & STREET HYDROFLYING RIG (Over water: Surface Pump + Hose + Twin Water Columns; On street: Dorsal Tank + Mist Thrusters!)
     if (f.isHydroflying && f.state !== "ko" && !f._inDoorwayThreshold) {
@@ -3956,7 +4690,13 @@
         ctx.rotate((time * 0.045) % (Math.PI * 2));
         ctx.translate(0, 18);
       }
+      if (f.cantonCode && !isDemon && !isAvatar) {
+        drawCantonFlagBackCape(ctx, f, walkCycle, bob, time);
+      }
       drawMythicHeroBody(ctx, f, walkCycle, bob, time, isDemon, isAvatar, isVengeance);
+      if (f.cantonCode && !isDemon && !isAvatar) {
+        drawCantonFlagSurcoat(ctx, f, walkCycle, bob, time);
+      }
       ctx.restore();
 
       // Foreground PubliBike / Swiss E-Scooter Handlebars, Basket, Pedaling Crank & Rider Steering Arm!
@@ -4521,15 +5261,22 @@
     const wheelSpin = (time * (isCharging ? 0.065 : 0.032)) % (Math.PI * 2);
     const engineVib = isKO ? 0 : Math.sin(time * (isCharging || isRevving ? 0.09 : 0.045)) * 1.4;
 
-    // Wide Chopper Ground Shadow
-    ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
-    ctx.beginPath();
-    ctx.ellipse(sx, groundY - 2, 46 * (f.scale || 1), 8 * (f.scale || 1), 0, 0, Math.PI * 2);
-    ctx.fill();
+    // Wide 3D Chopper Directional Cast Shadow + Boss Captain Ring
+    const motoDepth = getDepthPerspectiveScale(groundY);
+    drawUnitShadow3D(ctx, sx, groundY - 1, 48 * (f.scale || 1) * motoDepth, 9 * (f.scale || 1) * motoDepth, f.y || 0, {
+      contactAlpha: 0.42
+    });
+    if ((isCaptain || f.isElite || f.isBoss) && !isKO) {
+      drawGroundTacticalRing(ctx, sx, groundY - 1, 52 * (f.scale || 1) * motoDepth, 10 * (f.scale || 1) * motoDepth, "#ef4444", {
+        isBoss: true,
+        time,
+        facing: dir
+      });
+    }
 
     ctx.save();
     ctx.translate(sx, sy + engineVib);
-    ctx.scale(dir * (f.scale || 1), f.scale || 1);
+    ctx.scale(dir * (f.scale || 1) * motoDepth, (f.scale || 1) * motoDepth);
 
     if (isKO) {
       ctx.translate(0, -8);
@@ -4867,21 +5614,25 @@
 
     const farX = -camX * 0.22;
 
+    // Shift background architecture/landmarks up to WORLD_HORIZON_Y (388) so streets, lakes & pools are much wider!
+    ctx.save();
+    ctx.translate(0, WORLD_BG_SHIFT);
+
     // 2. SPECIALIZED SWISS LANDMARKS!
     if (zone.theme === "airport") {
       // ZÜRICH (ZRH) / GENÈVE (GVA) / BASEL (BSL) INTERNATIONAL AIRPORT!
-      // Control Tower
+      // Control Tower (3D Cylindrical Shaft + Extruded Observation Deck)
       const twX = 520 + farX;
-      drawRect(ctx, twX, 110, 28, 220, "#cbd5e1");
-      drawRoundedBox(ctx, twX - 24, 78, 76, 38, 6, "#1e293b", "#f8fafc", 3);
+      drawIsoCylinder(ctx, twX + 14, 330, 15, 5, 220, "#cbd5e1", "#f8fafc", "#64748b", "#e2e8f0", { shadow: false, innerRim: false });
+      drawIsoBox(ctx, twX - 24, 78, 76, 38, 12, 8, "#1e293b", "#64748b", "#0f172a", { stroke: "#f8fafc", lineWidth: 2.4 });
       drawRect(ctx, twX - 4, 48, 4, 30, "#ef4444");
 
       // Runway + Parked Real Home-Carrier Jetliner!
       drawRect(ctx, 0, 315, W, 150, "#475569");
       drawSwissAirplane(ctx, 1080 - camX * 0.65, 240, zone.city === "USA" ? "united" : "swiss");
 
-      // Modern Glass Airport Terminal Building
-      drawRoundedBox(ctx, 160 - camX, 145, 1650, 320, 8, "rgba(30, 41, 59, 0.9)", "#94a3b8", 3);
+      // Modern 3D Extruded Glass Airport Terminal Building
+      drawIsoBox(ctx, 160 - camX, 145, 1650, 320, 26, 16, "rgba(30, 41, 59, 0.92)", "#64748b", "#0f172a", { stroke: "#94a3b8", lineWidth: 2.6 });
       const gateTitle =
         zone.city === "USA"
           ? `✈ SAN FRANCISCO INT'L (${zone.airportCode})  •  UNITED INTERNATIONAL GATES`
@@ -4894,9 +5645,9 @@
     } else if (zone.theme === "prime_lobby" || zone.theme === "prime_interior" || zone.theme === "prime_top") {
       // PRIME TOWER ZÜRICH (126m Teal Faceted Glass Skyscraper — Floors 1, 18 & 35!)
       if (zone.theme === "prime_lobby") {
-        // TECHNOPARK ZÜRICH (Zürich-West Startup Hub) + PRIME TOWER (35 Floors)!
+        // TECHNOPARK ZÜRICH (Zürich-West Startup Hub) + PRIME TOWER (35 Floors — 3D Faceted Teal Glass Prism)!
         const tpX = 210 - camX * 0.45;
-        drawRoundedBox(ctx, tpX, 152, 390, 314, 6, "#1e293b", "#38bdf8", 3);
+        drawIsoBox(ctx, tpX, 152, 390, 314, 24, 14, "#1e293b", "#475569", "#0f172a", { stroke: "#38bdf8", lineWidth: 2.6 });
         for (let wy = 188; wy < 430; wy += 44) {
           drawRect(ctx, tpX + 20, wy, 350, 20, "rgba(56, 189, 248, 0.28)");
         }
@@ -4907,7 +5658,7 @@
         });
 
         const ptX = 660 - camX * 0.45;
-        drawRoundedBox(ctx, ptX, 18, 420, 450, 6, "#0d9488", "#2dd4bf", 3.5);
+        drawIsoBox(ctx, ptX, 18, 420, 450, 38, 16, "#0d9488", "#5eead4", "#115e59", { stroke: "#2dd4bf", lineWidth: 3 });
         for (let gy = 36; gy < 430; gy += 36) {
           drawRect(ctx, ptX + 12, gy, 396, 3, "rgba(15, 23, 42, 0.4)");
         }
@@ -5113,19 +5864,25 @@
       });
     } else if (zone.theme === "hallenbad") {
       // HALLENBAD OERLIKON: ICONIC GLASS OLYMPIC 50M INDOOR POOL & 10M DIVING TOWER!
-      drawRoundedBox(ctx, 80 - camX * 0.35, 72, 1620, 392, 8, "rgba(15, 23, 42, 0.55)", "#e2e8f0", 4);
-      for (let gx = 160 - camX * 0.35; gx < 1660; gx += 150) {
+      const hallWallW = Math.max(2280, Math.round(zone.width * 0.85));
+      drawRoundedBox(ctx, 80 - camX * 0.35, 72, hallWallW, 392, 8, "rgba(15, 23, 42, 0.55)", "#e2e8f0", 4);
+      for (let gx = 160 - camX * 0.35; gx < 80 - camX * 0.35 + hallWallW - 40; gx += 150) {
+        if (gx < -20 || gx > W + 20) continue;
         drawRect(ctx, gx, 74, 6, 388, "#cbd5e1");
       }
       // Concrete 5m & 10m Olympic Diving Platforms!
-      const dtX = 1360 - camX * 0.5;
-      drawRect(ctx, dtX, 145, 22, 320, "#cbd5e1");
-      drawRoundedBox(ctx, dtX - 54, 152, 82, 16, 4, "#f8fafc", "#475569", 2);
-      drawRoundedBox(ctx, dtX - 44, 235, 72, 14, 4, "#f8fafc", "#475569", 2);
-      drawCrispText(ctx, "HALLENBAD OERLIKON • 50M OLYMPIC POOL & SCHWIIZERDÜTSCH", 640, 118, {
-        size: 20,
+      const dtX = 1480 - camX * 0.5;
+      drawIsoBox(ctx, dtX, 145, 22, 320, 10, 6, "#cbd5e1", "#f8fafc", "#64748b", { stroke: "#334155", lineWidth: 2 });
+      drawIsoBox(ctx, dtX - 54, 152, 82, 16, 10, 6, "#f8fafc", "#ffffff", "#94a3b8", { stroke: "#475569", lineWidth: 1.8 });
+      drawIsoBox(ctx, dtX - 44, 235, 72, 14, 10, 6, "#f8fafc", "#ffffff", "#94a3b8", { stroke: "#475569", lineWidth: 1.8 });
+      // Crisp Hall Title Badge positioned cleanly below HUD buttons!
+      const hTitleX = Math.max(360, Math.min(W - 360, 1180 - camX * 0.35));
+      drawRoundedBox(ctx, hTitleX - 275, 200, 550, 32, 8, "rgba(15, 23, 42, 0.78)", "#38bdf8", 1.8);
+      drawCrispText(ctx, "HALLENBAD OERLIKON • 50M OLYMPIC POOL", hTitleX, 222, {
+        size: 16.5,
         align: "center",
-        color: "#fde047"
+        color: "#fde047",
+        outline: null
       });
     } else if (zone.theme === "interlaken") {
       // INTERLAKEN OST: SNOW-CAPPED EIGER, MÖNCH & JUNGFRAU + TURQUOISE LAKES + PARAGLIDE MEADOW!
@@ -5251,7 +6008,7 @@
       valleyGrad.addColorStop(0.55, "#0d9488");
       valleyGrad.addColorStop(1, "#14532d");
       ctx.fillStyle = valleyGrad;
-      ctx.fillRect(0, 420, W, H - 420);
+      ctx.fillRect(0, 420, W, H - 420 + Math.abs(WORLD_BG_SHIFT) + 20);
 
       // Snow-capped Eiger, Mönch & Jungfrau Peaks!
       for (let i = -1; i < 6; i++) {
@@ -5318,26 +6075,43 @@
         color: "#38bdf8"
       });
     } else if (zone.theme === "cern") {
-      // CERN GLOBE OF SCIENCE & LARGE HADRON COLLIDER!
+      // CERN 3D SPHERICAL GLOBE OF SCIENCE & LARGE HADRON COLLIDER!
       const cx = 720 - camX * 0.5;
+      const gGrad = ctx.createRadialGradient(cx - 42, 236, 16, cx, 285, 130);
+      gGrad.addColorStop(0, "#fbbf24");
+      gGrad.addColorStop(0.45, "#b45309");
+      gGrad.addColorStop(1, "#451a03");
       ctx.beginPath();
       ctx.arc(cx, 285, 125, 0, Math.PI * 2);
-      ctx.fillStyle = "#b45309";
+      ctx.fillStyle = gGrad;
       ctx.fill();
       ctx.lineWidth = 4;
       ctx.strokeStyle = "#fde047";
       ctx.stroke();
+      // Wooden latitude ribs giving spherical 3D curvature
+      ctx.strokeStyle = "rgba(253, 224, 71, 0.26)";
+      ctx.lineWidth = 1.8;
+      for (const ryOff of [-60, -20, 20, 60]) {
+        const wRib = Math.sqrt(Math.max(1, 125 * 125 - ryOff * ryOff));
+        ctx.beginPath();
+        ctx.ellipse(cx, 285 + ryOff, wRib, 14, 0, 0, Math.PI);
+        ctx.stroke();
+      }
       drawCrispText(ctx, "CERN • LARGE HADRON COLLIDER", cx, 138, {
         size: 20,
         align: "center",
         color: "#fde047"
       });
-      // OP ANTIMATTER: Interactive LHC Containment Vault Console (x = 1580)!
+      // OP ANTIMATTER: 3D Isometric Interactive LHC Containment Vault Console (x = 1580)!
       const cernOp = window.ZCR && window.ZCR.game && window.ZCR.game.story && window.ZCR.game.story.specialOps ? window.ZCR.game.story.specialOps.cern : null;
       const cernSafe = Boolean(cernOp && (cernOp.consoleSecured || cernOp.completed));
       const cSx = 1580 - camX;
       if (cSx > -160 && cSx < W + 160) {
-        drawRoundedBox(ctx, cSx - 42, 378, 84, 88, 8, "#1e293b", cernSafe ? "#4ade80" : "#ef4444", 3);
+        drawIsoBox(ctx, cSx - 42, 378, 84, 88, 14, 10, "#1e293b", "#475569", "#0f172a", {
+          stroke: cernSafe ? "#4ade80" : "#ef4444",
+          lineWidth: 2.6,
+          shadow: 12
+        });
         drawRoundedBox(ctx, cSx - 32, 390, 64, 34, 4, cernSafe ? "#064e3b" : "#450a0a", cernSafe ? "#4ade80" : "#facc15", 1.8);
         drawCrispText(ctx, cernSafe ? "SAFE ✓" : "LOCK!", cSx, 412, {
           size: 12,
@@ -5365,17 +6139,12 @@
     } else if (zone.theme === "luzern") {
       for (let i = -1; i < 5; i++) {
         const mx = farX + i * 350;
-        ctx.fillStyle = "#475569";
-        ctx.beginPath();
-        ctx.moveTo(mx, 310);
-        ctx.lineTo(mx + 175, 95);
-        ctx.lineTo(mx + 350, 310);
-        ctx.fill();
+        drawFacetedMountain(ctx, mx, 310, 350, 95, "#64748b", "#334155", "#f8fafc", "#cbd5e1");
       }
       drawRect(ctx, 0, 310, W, 155, "#0284c7");
       const kbX = 480 - camX * 0.55;
-      drawRoundedBox(ctx, kbX, 325, 520, 42, 4, "#92400e", "#451a03", 2.5);
-      drawRoundedBox(ctx, kbX + 220, 215, 78, 162, 6, "#d6ccc2", "#57534e", 3);
+      drawIsoBox(ctx, kbX, 325, 520, 42, 16, 10, "#92400e", "#b45309", "#451a03", { stroke: "#451a03", lineWidth: 2.2 });
+      drawIsoBox(ctx, kbX + 220, 215, 78, 162, 14, 10, "#d6ccc2", "#f5f5f4", "#78716c", { stroke: "#57534e", lineWidth: 2.5 });
       if (zone.id === 7) {
         ctx.strokeStyle = "#1e293b";
         ctx.lineWidth = 4;
@@ -5388,28 +6157,28 @@
     } else if (zone.theme === "alps") {
       for (let i = -1; i < 6; i++) {
         const mx = farX + i * 300;
-        ctx.fillStyle = "#cbd5e1";
-        ctx.beginPath();
-        ctx.moveTo(mx, 465);
-        ctx.lineTo(mx + 150, 110 + (i % 2) * 45);
-        ctx.lineTo(mx + 300, 465);
-        ctx.fill();
+        drawFacetedMountain(ctx, mx, 465, 300, 110 + (i % 2) * 45, "#e2e8f0", "#94a3b8", "#ffffff", "#cbd5e1");
       }
       drawAlpineGondola(ctx, 290 - camX * 0.4, 225);
     } else if (zone.theme === "basel") {
       const bmX = farX + 520;
-      drawRoundedBox(ctx, bmX, 130, 52, 195, 4, "#991b1b", "#450a0a", 2.5);
-      drawRoundedBox(ctx, bmX + 76, 130, 52, 195, 4, "#991b1b", "#450a0a", 2.5);
+      drawIsoBox(ctx, bmX, 130, 52, 195, 14, 8, "#991b1b", "#dc2626", "#450a0a", { stroke: "#450a0a", lineWidth: 2.2 });
+      drawIsoBox(ctx, bmX + 76, 130, 52, 195, 14, 8, "#991b1b", "#dc2626", "#450a0a", { stroke: "#450a0a", lineWidth: 2.2 });
       drawRect(ctx, 0, 315, W, 150, "#0369a1");
     } else if (zone.theme === "lake" || zone.theme === "geneva" || zone.theme === "lugano" || zone.theme === "lugano_staz") {
       for (let i = -1; i < 6; i++) {
         const mx = farX + i * 310;
-        ctx.fillStyle = zone.city === "LUGANO" ? "#15803d" : "#94a3b8";
-        ctx.beginPath();
-        ctx.moveTo(mx, 285);
-        ctx.lineTo(mx + 155, 118 + (i % 2) * 32);
-        ctx.lineTo(mx + 310, 285);
-        ctx.fill();
+        drawFacetedMountain(
+          ctx,
+          mx,
+          285,
+          310,
+          118 + (i % 2) * 32,
+          zone.city === "LUGANO" ? "#16a34a" : "#94a3b8",
+          zone.city === "LUGANO" ? "#14532d" : "#475569",
+          zone.city === "LUGANO" ? null : "#ffffff",
+          "#cbd5e1"
+        );
       }
       drawRect(ctx, 0, 280, W, 185, "#0284c7");
       if (zone.theme === "geneva") {
@@ -5473,9 +6242,9 @@
         ctx.closePath();
         ctx.fill();
       }
-      // Monumental Sandstone GROSSMÜNSTER Cathedral & Twin Neo-Gothic Copper-Domed Towers!
+      // Monumental 3D Sandstone GROSSMÜNSTER Cathedral & Twin Neo-Gothic Copper-Domed Towers!
       const gmX = 640 - camX * 0.42;
-      drawRoundedBox(ctx, gmX + 58, 196, 184, 240, 4, "#d6ccc2", "#57534e", 3);
+      drawIsoBox(ctx, gmX + 58, 196, 184, 240, 18, 12, "#d6ccc2", "#e7e5e4", "#9ca3af", { stroke: "#57534e", lineWidth: 2.6 });
       // Glowing Sigmar Polke Agate Stained-Glass Nave Windows
       const agateCols = ["#38bdf8", "#f59e0b", "#10b981", "#ec4899"];
       for (let w = 0; w < 4; w++) {
@@ -5483,8 +6252,8 @@
       }
       for (const tOff of [0, 212]) {
         const tx = gmX + tOff;
-        // 3-Stage Romanesque Sandstone Tower Shaft
-        drawRoundedBox(ctx, tx, 98, 88, 340, 3, "#d6bfa1", "#57534e", 3);
+        // 3D Extruded 3-Stage Romanesque Sandstone Tower Shaft
+        drawIsoBox(ctx, tx, 98, 88, 340, 16, 10, "#d6bfa1", "#e7e5e4", "#9c8265", { stroke: "#57534e", lineWidth: 2.6 });
         drawRect(ctx, tx - 4, 166, 96, 7, "#a8a29e");
         drawRect(ctx, tx - 4, 242, 96, 7, "#a8a29e");
         // Arched Belfry Windows
@@ -5523,8 +6292,8 @@
       ctx.strokeStyle = "#5eead4";
       ctx.lineWidth = 2.5;
       ctx.stroke();
-      // Cream-White Sculpted Sandstone Neo-Baroque Facade
-      drawRoundedBox(ctx, opX, 132, 540, 334, 6, "#f5f5f4", "#78716c", 3.5);
+      // Cream-White 3D Sculpted Sandstone Neo-Baroque Facade
+      drawIsoBox(ctx, opX, 132, 540, 334, 24, 14, "#f5f5f4", "#ffffff", "#a8a29e", { stroke: "#78716c", lineWidth: 3 });
       // Classical Triangular Tympanum Pediment + Golden Apollo Lyre Crest
       ctx.fillStyle = "#e7e5e4";
       ctx.strokeStyle = "#57534e";
@@ -5559,8 +6328,8 @@
       // LANDESMUSEUM ZÜRICH: 1898 FAIRY-TALE CASTLE + MODERN CONCRETE BRIDGE WING AT PLATZSPITZ!
       drawRect(ctx, 0, 355, W, 110, "#0284c7"); // Confluence of Limmat & Sihl
       const lmX = 360 - camX * 0.42;
-      // Historicist Sandstone Castle Wings & Steep Slate Roofs
-      drawRoundedBox(ctx, lmX, 196, 520, 268, 4, "#d6ccc2", "#57534e", 3);
+      // Historicist 3D Sandstone Castle Wings & Steep Slate Roofs
+      drawIsoBox(ctx, lmX, 196, 520, 268, 22, 12, "#d6ccc2", "#e7e5e4", "#948977", { stroke: "#57534e", lineWidth: 2.6 });
       ctx.fillStyle = "#334155";
       ctx.beginPath();
       ctx.moveTo(lmX - 12, 198);
@@ -5676,27 +6445,14 @@
         color: "#fde047"
       });
     } else if (zone.theme === "air_base") {
-      // MEIRINGEN SWISS AIR FORCE BASE: BERNESE ALPS ROCK CAVERN HANGAR & FREE FIGHTER JET RUNWAY!
+      // MEIRINGEN SWISS AIR FORCE BASE: 3D FACETED BERNESE ALPS, ROCK CAVERN HANGAR & FREE FIGHTER JET RUNWAY!
       for (let i = -1; i < 6; i++) {
         const mx = farX + i * 320;
-        ctx.fillStyle = "#64748b";
-        ctx.beginPath();
-        ctx.moveTo(mx, 464);
-        ctx.lineTo(mx + 160, 95 + (i % 2) * 38);
-        ctx.lineTo(mx + 320, 464);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = "#f8fafc";
-        ctx.beginPath();
-        ctx.moveTo(mx + 104, 225);
-        ctx.lineTo(mx + 160, 95 + (i % 2) * 38);
-        ctx.lineTo(mx + 216, 225);
-        ctx.closePath();
-        ctx.fill();
+        drawFacetedMountain(ctx, mx, 464, 320, 95 + (i % 2) * 38, "#7c8ea3", "#475569", "#ffffff", "#cbd5e1");
       }
       // Famous Swiss Air Force Alpine Mountain Cavern Hangar ("Fliegerkaverne") on Left Apron!
       const cavX = 120 - camX;
-      drawRoundedBox(ctx, cavX, 165, 430, 300, 26, "#475569", "#1e293b", 4);
+      drawIsoBox(ctx, cavX, 165, 430, 300, 26, 16, "#475569", "#64748b", "#1e293b", { stroke: "#1e293b", lineWidth: 3.5 });
       drawRoundedBox(ctx, cavX + 48, 252, 310, 212, 110, "#090d16", "#facc15", 4);
       drawSwissFlag(ctx, cavX + 64, 188, 38);
       drawCrispText(ctx, "SCHWEIZER LUFTWAFFE • MEIRINGEN", cavX + 232, 214, {
@@ -5704,10 +6460,10 @@
         align: "center",
         color: "#ffffff"
       });
-      // Control Tower & Windsock at Launch Threshold (x=620)
+      // 3D Extruded Control Tower & Windsock at Launch Threshold (x=620)
       const twX = (zone.jetLaunchX || 620) - 45 - camX;
-      drawRoundedBox(ctx, twX - 28, 210, 56, 254, 4, "#cbd5e1", "#334155", 2.5);
-      drawRoundedBox(ctx, twX - 42, 176, 84, 42, 6, "#0ea5e9", "#090d16", 2.5);
+      drawIsoBox(ctx, twX - 28, 210, 56, 254, 14, 8, "#cbd5e1", "#f8fafc", "#64748b", { stroke: "#334155", lineWidth: 2.2 });
+      drawIsoBox(ctx, twX - 42, 176, 84, 42, 14, 9, "#0ea5e9", "#7dd3fc", "#0369a1", { stroke: "#090d16", lineWidth: 2.4 });
       // Parked FREE Swiss Air Force Fighter Jet on Tarmac When Player Not Yet Airborne!
       if (player && !player.inFighterJet) {
         const pjx = 515 - camX;
@@ -5722,29 +6478,16 @@
         });
       }
     } else if (zone.theme === "heididorf") {
-      // HEIDIDORF MAIENFELD (GRAUBÜNDEN): FALKNIS ALPS, WILDFLOWER EDELWEISS MEADOW & ALM-ÖHI'S WOODEN HUT!
+      // HEIDIDORF MAIENFELD (GRAUBÜNDEN): 3D FACETED FALKNIS ALPS, EDELWEISS MEADOW & 3D TIMBER ALM-ÖHI HUT!
       for (let i = -1; i < 6; i++) {
         const mx = farX + i * 310;
-        ctx.fillStyle = "#94a3b8";
-        ctx.beginPath();
-        ctx.moveTo(mx, 430);
-        ctx.lineTo(mx + 155, 92 + (i % 2) * 34);
-        ctx.lineTo(mx + 310, 430);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.moveTo(mx + 98, 218);
-        ctx.lineTo(mx + 155, 92 + (i % 2) * 34);
-        ctx.lineTo(mx + 212, 218);
-        ctx.closePath();
-        ctx.fill();
+        drawFacetedMountain(ctx, mx, 430, 310, 92 + (i % 2) * 34, "#94a3b8", "#64748b", "#ffffff", "#dbeafe");
       }
       ctx.fillStyle = "#16a34a";
       ctx.fillRect(0, 350, W, 118);
-      // Grandfather Alm-Öhi's Authentic Sun-Weathered Timber Chalet & Stone Roof!
+      // Grandfather Alm-Öhi's 3D Extruded Sun-Weathered Timber Chalet & Sloped Stone Roof!
       const hutX = 965 - camX * 0.85;
-      drawRoundedBox(ctx, hutX, 232, 310, 232, 6, "#78350f", "#451a03", 3.5);
+      drawIsoBox(ctx, hutX, 232, 310, 232, 26, 14, "#78350f", "#92400e", "#451a03", { stroke: "#451a03", lineWidth: 3 });
       ctx.fillStyle = "#57534e";
       ctx.strokeStyle = "#292524";
       ctx.lineWidth = 3;
@@ -5796,10 +6539,15 @@
           ctx.arc(sxP, syP, 34 + s * 7, 0, Math.PI * 2);
           ctx.fill();
         }
-        // Hyperbolic Concrete Cooling Tower Silhouette
-        ctx.fillStyle = "#94a3b8";
-        ctx.strokeStyle = "#1e293b";
-        ctx.lineWidth = 3.5;
+        // 3D Cylindrically Shaded Hyperbolic Concrete Cooling Tower Silhouette (KKW Leibstadt)!
+        const ctGrad = ctx.createLinearGradient(tx, 0, tx + 220, 0);
+        ctGrad.addColorStop(0, "#64748b");
+        ctGrad.addColorStop(0.28, "#e2e8f0");
+        ctGrad.addColorStop(0.62, "#94a3b8");
+        ctGrad.addColorStop(1, "#334155");
+        ctx.fillStyle = ctGrad;
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 3.2;
         ctx.beginPath();
         ctx.moveTo(tx, 464);
         ctx.quadraticCurveTo(tx + 46, 260, tx + 26, 112);
@@ -5808,14 +6556,26 @@
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+        // Dark 3D Open Top Exhaust Rim Ellipse
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.ellipse(tx + 110, 112, 84, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 2;
+        ctx.stroke();
         // Red-White Aviation Warning Band & Swiss Cross Emblem
         drawRect(ctx, tx + 26, 128, 168, 12, nucSafe ? "#16a34a" : "#dc2626");
         drawSwissFlag(ctx, tx + 92, 212, 36);
       }
 
-      // Reactor Containment Dome & Steel Turbine Hall (Right Wing!)
+      // 3D Spherical-Shaded Reactor Containment Dome & Extruded Steel Turbine Hall (Right Wing!)
       const domeX = 1620 - camX * 0.65;
-      ctx.fillStyle = "#cbd5e1";
+      const dGrad = ctx.createRadialGradient(domeX + 125, 200, 20, domeX + 180, 260, 165);
+      dGrad.addColorStop(0, "#f8fafc");
+      dGrad.addColorStop(0.5, "#cbd5e1");
+      dGrad.addColorStop(1, "#475569");
+      ctx.fillStyle = dGrad;
       ctx.strokeStyle = "#1e293b";
       ctx.lineWidth = 3.5;
       ctx.beginPath();
@@ -5825,7 +6585,7 @@
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      drawRoundedBox(ctx, domeX - 180, 272, 680, 192, 8, "#334155", "#0f172a", 3.5);
+      drawIsoBox(ctx, domeX - 180, 272, 680, 192, 28, 16, "#334155", "#64748b", "#0f172a", { stroke: "#090d16", lineWidth: 3 });
       // Giant Glowing Reactor Status Signboard!
       drawRoundedBox(ctx, domeX - 130, 164, 590, 56, 10, "#090d16", nucSafe ? "#4ade80" : "#ef4444", 3);
       drawCrispText(
@@ -5843,41 +6603,46 @@
         drawRect(ctx, hx + 24, 446, 24, 18, "#090d16");
       }
 
-      // Parked Swiss Panzer 87 Tank on Depot Pad (or Reserve Deploy Pad!)
+      // Parked Swiss Panzer 87 Tank on 3D Armored Depot Bay!
       const depotX = (zone.tankDepotX || 600) - camX;
       if (depotX > -240 && depotX < W + 240) {
-        drawRoundedBox(ctx, depotX - 96, 360, 192, 104, 8, "#1e293b", "#4ade80", 2.5);
+        drawIsoBox(ctx, depotX - 96, 360, 192, 104, 20, 12, "#1e293b", "#475569", "#0f172a", { stroke: "#4ade80", lineWidth: 2.4, shadow: 14 });
         drawCrispText(ctx, "SWISS ARMY PANZER 87 DEPOT", depotX, 382, { size: 11.5, align: "center", color: "#4ade80", outline: null });
         if (player && !player.inTank) {
           const parkedX = player.parkedTank && player.parkedTank.zoneId === zone.id ? player.parkedTank.x : (zone.tankDepotX || 600);
-          const parkedZ = player.parkedTank && player.parkedTank.zoneId === zone.id ? player.parkedTank.z : 548;
+          const parkedZ = player.parkedTank && player.parkedTank.zoneId === zone.id ? player.parkedTank.z : 520;
+          const drawTankZ = parkedZ - WORLD_BG_SHIFT;
           const pTx = parkedX - camX;
           const hasTankReady = (player.tankHp || 0) > 0 || !player.parkedTank;
           if (hasTankReady) {
-            drawSwissPlayerTank(ctx, { facing: 1, isParkedTank: true, tankHp: player.tankHp || 650, tankMaxHp: player.tankMaxHp || 650 }, pTx, parkedZ - 4, parkedZ, time);
+            drawSwissPlayerTank(ctx, { facing: 1, isParkedTank: true, tankHp: player.tankHp || 650, tankMaxHp: player.tankMaxHp || 650 }, pTx, drawTankZ - 4, drawTankZ, time);
           }
           const bobT = Math.sin(time * 0.009) * 4;
-          drawRoundedBox(ctx, pTx - 175, parkedZ - 118 + bobT, 350, 38, 10, "#15803d", "#fde047", 2.6);
+          drawRoundedBox(ctx, pTx - 175, drawTankZ - 118 + bobT, 350, 38, 10, "#15803d", "#fde047", 2.6);
           drawCrispText(
             ctx,
             hasTankReady
               ? "🛡️ SWISS PANZER 87 TANK — PRESS [E / F] TO DRIVE!"
               : "🔧 PRESS [E] AT DEPOT TO DEPLOY RESERVE PANZER 87!",
             pTx,
-            parkedZ - 94 + bobT,
+            drawTankZ - 94 + bobT,
             { size: 12.5, align: "center", color: "#ffffff", outline: null }
           );
         }
       }
 
-      // 3 Interactive Nuclear Reactor Control Consoles!
+      // 3 Interactive 3D Isometric Nuclear Reactor Control Consoles!
       const consoles = zone.nuclearConsoles || [];
       const secSet = nucOp && nucOp.consolesSecured ? nucOp.consolesSecured : new Set();
       consoles.forEach((con, ci) => {
         const cx = con.x - camX;
         if (cx < -160 || cx > W + 160) return;
         const done = nucSafe || secSet.has(con.id);
-        drawRoundedBox(ctx, cx - 44, 376, 88, 88, 8, "#1e293b", done ? "#4ade80" : "#ef4444", 3);
+        drawIsoBox(ctx, cx - 44, 376, 88, 88, 16, 11, "#1e293b", "#475569", "#0f172a", {
+          stroke: done ? "#4ade80" : "#ef4444",
+          lineWidth: 2.6,
+          shadow: 14
+        });
         drawRoundedBox(ctx, cx - 34, 388, 68, 34, 4, done ? "#052e16" : "#450a0a", done ? "#4ade80" : "#facc15", 1.8);
         drawCrispText(ctx, done ? "SAFE ✓" : `CORE ${ci + 1}`, cx, 410, {
           size: 12,
@@ -5906,25 +6671,12 @@
       const bSafe = Boolean(bOp && bOp.completed);
       const portalEdgeX = 540 - camX;
 
-      // Exterior Alpine Granite Mountainside (Left of x=540)
+      // Exterior 3D Faceted Alpine Granite Mountainside (Left of x=540)
       if (portalEdgeX > 0) {
         drawRect(ctx, 0, 0, Math.min(W, portalEdgeX), 464, "#1e293b");
-        ctx.fillStyle = "#475569";
-        ctx.beginPath();
-        ctx.moveTo(-40, 464);
-        ctx.lineTo(portalEdgeX * 0.45, 72);
-        ctx.lineTo(portalEdgeX + 60, 464);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = "#e2e8f0";
-        ctx.beginPath();
-        ctx.moveTo(portalEdgeX * 0.45 - 65, 190);
-        ctx.lineTo(portalEdgeX * 0.45, 72);
-        ctx.lineTo(portalEdgeX * 0.45 + 65, 190);
-        ctx.closePath();
-        ctx.fill();
-        // Camouflaged Reinforced Blast Tunnel Entrance Plaque
-        drawRoundedBox(ctx, portalEdgeX - 240, 148, 250, 316, 16, "#3f3f46", "#18181b", 4);
+        drawFacetedMountain(ctx, -40, 464, portalEdgeX + 100, 72, "#64748b", "#334155", "#f8fafc", "#cbd5e1");
+        // Camouflaged 3D Reinforced Blast Tunnel Entrance Massif
+        drawIsoBox(ctx, portalEdgeX - 240, 148, 250, 316, 20, 14, "#3f3f46", "#71717a", "#18181b", { stroke: "#090d16", lineWidth: 3.5 });
         drawSwissFlag(ctx, portalEdgeX - 216, 174, 34);
         // Swiss Civil Defense (Zivilschutz) Blue Triangle on Yellow Square!
         drawRoundedBox(ctx, portalEdgeX - 66, 174, 34, 34, 3, "#facc15", "#090d16", 1.8);
@@ -5949,7 +6701,8 @@
         for (let bx = Math.max(560, Math.floor(camX / 220) * 220); bx < camX + W + 220; bx += 220) {
           const sxB = bx - camX;
           if (sxB < bunkStart - 30) continue;
-          drawRoundedBox(ctx, sxB, 68, 34, 396, 4, "#3f3f46", "#090d16", 2.5);
+          // 3D Extruded Concrete Bunker Arch Buttress Pillar
+          drawIsoBox(ctx, sxB, 68, 34, 396, 14, 8, "#3f3f46", "#71717a", "#18181b", { stroke: "#090d16", lineWidth: 2.2 });
           // Rotating Bunker Warning Light (Red/Amber -> Safe Green when secured!)
           const lampOn = bSafe || Math.floor(time / 280 + bx) % 2 === 0;
           ctx.fillStyle = bSafe ? "#22c55e" : lampOn ? "#ef4444" : "#f59e0b";
@@ -5993,9 +6746,13 @@
         const isOpen = Boolean(bOp && (gt.id === "gate1" ? bOp.gate1Open : bOp.gate2Open));
         const animP = isOpen ? Math.max(0.1, gateAnims[gt.id] !== undefined ? gateAnims[gt.id] : 1) : 0;
 
-        // Blast Door Override Console
+        // 3D Isometric Blast Door Override Console
         if (cx > -140 && cx < W + 140) {
-          drawRoundedBox(ctx, cx - 34, 382, 68, 82, 6, "#1e293b", isOpen ? "#4ade80" : "#facc15", 2.5);
+          drawIsoBox(ctx, cx - 34, 382, 68, 82, 12, 9, "#1e293b", "#475569", "#0f172a", {
+            stroke: isOpen ? "#4ade80" : "#facc15",
+            lineWidth: 2.4,
+            shadow: 12
+          });
           drawRoundedBox(ctx, cx - 24, 392, 48, 28, 3, isOpen ? "#052e16" : "#450a0a", isOpen ? "#4ade80" : "#ef4444", 1.5);
           drawCrispText(ctx, isOpen ? "OPEN" : "LOCK", cx, 411, { size: 11, align: "center", family: FONT_MONO, color: isOpen ? "#4ade80" : "#fde047", outline: null });
           if (!isOpen) {
@@ -6005,15 +6762,15 @@
           }
         }
 
-        // Giant Hydraulic Ribbed Steel Blast Door Slab (Slides Upward when Open!)
+        // Giant 3D Extruded Hydraulic Ribbed Steel Blast Door Slab (Slides Upward when Open!)
         if (gx > -120 && gx < W + 120) {
           const slideUp = Math.round(animP * 260);
-          drawRoundedBox(ctx, gx - 26, 94, 52, 372, 4, "#27272a", "#090d16", 3); // Steel Frame
+          drawIsoBox(ctx, gx - 26, 94, 52, 372, 18, 10, "#27272a", "#52525b", "#090d16", { stroke: "#090d16", lineWidth: 2.8, shadow: 16 });
           const doorH = Math.max(24, 350 - slideUp);
-          drawRoundedBox(ctx, gx - 20, 102, 40, doorH, 3, isOpen ? "#334155" : "#52525b", "#090d16", 2.8);
+          drawIsoBox(ctx, gx - 20, 102, 40, doorH, 10, 6, isOpen ? "#334155" : "#52525b", "#94a3b8", "#1e293b", { stroke: "#090d16", lineWidth: 2.4 });
           if (!isOpen) {
             for (let ry = 132; ry < 420; ry += 56) {
-              drawRect(ctx, gx - 16, ry, 32, 8, "#facc15");
+              drawIsoBox(ctx, gx - 16, ry, 32, 8, 5, 3, "#facc15", "#fef08a", "#b45309", { stroke: "#090d16", lineWidth: 1.2 });
             }
             drawRoundedBox(ctx, gx - 14, 240, 28, 34, 4, "#991b1b", "#fde047", 2);
             drawCrispText(ctx, `B${gi + 1}`, gx, 263, { size: 13, align: "center", family: FONT_MONO, color: "#fde047", outline: null });
@@ -6038,8 +6795,12 @@
         ctx.lineTo(termX + Math.cos(radA) * 30, 276 + Math.sin(radA) * 30);
         ctx.stroke();
 
-        // Interactive Redoubt Command Console Desk
-        drawRoundedBox(ctx, termX - 48, 376, 96, 88, 8, "#1e293b", bSafe ? "#4ade80" : "#facc15", 3);
+        // Interactive 3D Isometric Redoubt Command Console Desk
+        drawIsoBox(ctx, termX - 48, 376, 96, 88, 16, 11, "#1e293b", "#475569", "#0f172a", {
+          stroke: bSafe ? "#4ade80" : "#facc15",
+          lineWidth: 2.8,
+          shadow: 14
+        });
         const bobTerm = Math.sin(time * 0.009) * 4;
         drawRoundedBox(ctx, termX - 134, 328 + bobTerm, 268, 34, 8, bSafe ? "#14532d" : "#991b1b", "#fde047", 2.2);
         drawCrispText(ctx, bSafe ? "✅ GOTTHARD BUNKER RECLAIMED!" : "🏔️ [E] SECURE REDOUBT TERMINAL!", termX, 350 + bobTerm, {
@@ -6115,24 +6876,22 @@
       // 26-CANTON SWISS SBB STATION & REGIONAL LANDMARK ARCHITECTURE (Bern Bundeshaus, Matterhorn, Chur Viaduct, Lakes & Guildhalls)!
       const cCode = (window.ZCR.getZoneCantonCode && window.ZCR.getZoneCantonCode(zone)) || zone.canton || "BE";
       if (zone.cantonAlps) {
-        // Towering Alpine Peaks (including iconic Matterhorn pyramid in Valais!)
-        ctx.fillStyle = "#475569";
+        // 3D Faceted Towering Alpine Peaks (including iconic Matterhorn pyramid in Valais!)
         for (let m = 0; m < 5; m++) {
           const mx = m * 360 + farX;
-          ctx.beginPath();
-          ctx.moveTo(mx - 160, 440);
-          ctx.lineTo(mx + (zone.cantonLandmark === "matterhorn" && m === 2 ? 25 : 0), zone.cantonLandmark === "matterhorn" && m === 2 ? 78 : 145 + (m % 2) * 35);
-          ctx.lineTo(mx + 185, 440);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = "#f8fafc";
-          ctx.beginPath();
-          ctx.moveTo(mx - 58, 250);
-          ctx.lineTo(mx + (zone.cantonLandmark === "matterhorn" && m === 2 ? 25 : 0), zone.cantonLandmark === "matterhorn" && m === 2 ? 78 : 145 + (m % 2) * 35);
-          ctx.lineTo(mx + 64, 250);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = "#475569";
+          const isMh = zone.cantonLandmark === "matterhorn" && m === 2;
+          drawFacetedMountain(
+            ctx,
+            mx - 160,
+            440,
+            345,
+            isMh ? 78 : 145 + (m % 2) * 35,
+            "#64748b",
+            "#334155",
+            "#ffffff",
+            "#cbd5e1",
+            isMh ? 25 : 0
+          );
         }
       }
       if (zone.cantonLake) {
@@ -6152,35 +6911,158 @@
         ctx.fill();
         drawRect(ctx, bhX - 4, 94, 8, 26, "#facc15");
       } else if (zone.cantonLandmark === "viaduct") {
-        // Graubünden RhB Stone Arch Railway Viaduct!
+        // Graubünden / Andermatt Stone Arch Railway Viaduct!
         const vdX = 780 - camX * 0.38;
         drawRect(ctx, vdX - 260, 224, 520, 22, "#a8a29e");
         for (let p = -220; p <= 220; p += 110) {
           drawRect(ctx, vdX + p - 14, 244, 28, 210, "#78716c");
         }
+      } else if (zone.cantonLandmark === "abbey") {
+        // Kloster Einsiedeln (Schwyz) Iconic Twin-Tower Baroque Abbey!
+        const abX = 820 - camX * 0.36;
+        drawRoundedBox(ctx, abX - 250, 210, 500, 235, 6, "#f5f5f4", "#a8a29e", 2.5);
+        // Twin Baroque Bell Towers & Onion Domes
+        for (const off of [-64, 64]) {
+          drawRoundedBox(ctx, abX + off - 24, 126, 48, 220, 4, "#fafaf9", "#78716c", 2);
+          ctx.fillStyle = "#475569";
+          ctx.beginPath();
+          ctx.moveTo(abX + off - 26, 128);
+          ctx.quadraticCurveTo(abX + off, 72, abX + off + 26, 128);
+          ctx.closePath();
+          ctx.fill();
+          drawRect(ctx, abX + off - 3, 78, 6, 18, "#facc15");
+        }
+        drawRoundedBox(ctx, abX - 36, 184, 72, 260, 4, "#e7e5e4", "#78716c", 2);
+      } else if (zone.cantonLandmark === "castle") {
+        // Swiss Medieval Fortress (Château de Chillon, Bellinzona Castles, Gruyères, Schloss Thun, Rapperswil)!
+        const csX = 820 - camX * 0.38;
+        drawRoundedBox(ctx, csX - 200, 230, 400, 210, 4, "#a8a29e", "#44403c", 2.5);
+        // Battlements + Twin Stone Keeps with Steep Red Swiss Roofs
+        for (let b = -180; b <= 160; b += 40) {
+          drawRect(ctx, csX + b, 216, 22, 16, "#d6d3d1");
+        }
+        for (const [tx, tw, th] of [[-120, 58, 120], [100, 66, 145]]) {
+          drawRoundedBox(ctx, csX + tx, 230 - th, tw, th + 120, 3, "#d6d3d1", "#44403c", 2);
+          ctx.fillStyle = "#b91c1c";
+          ctx.beginPath();
+          ctx.moveTo(csX + tx - 8, 230 - th);
+          ctx.lineTo(csX + tx + tw / 2, 174 - th);
+          ctx.lineTo(csX + tx + tw + 8, 230 - th);
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else if (zone.cantonLandmark === "waterfall") {
+        // Rheinfall (Schaffhausen) Thundering Cascades + Central Cliff Rock + Mist Plumes!
+        const wfX = 820 - camX * 0.35;
+        drawRect(ctx, wfX - 280, 210, 560, 230, "#0284c7");
+        for (let i = 0; i < 12; i++) {
+          const drop = (time * 0.25 + i * 24) % 180;
+          const fx = wfX - 260 + i * 46;
+          drawRect(ctx, fx, 212, 22, 220, "rgba(224, 242, 254, 0.72)");
+          ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+          ctx.beginPath();
+          ctx.arc(fx + 11, 220 + drop, 10 + (i % 3) * 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Iconic Rheinfallfelsen Rock in the Center with Swiss Flag!
+        drawRoundedBox(ctx, wfX - 38, 250, 76, 140, 14, "#57534e", "#292524", 2.5);
+        drawSwissFlag(ctx, wfX - 10, 226, 20);
+      } else if (zone.cantonLandmark === "funicular") {
+        // Stoosbahn (World's Steepest Funicular) / Arth-Rigi-Bahn Mountain Cogwheel Track!
+        const fnX = 820 - camX * 0.34;
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(fnX - 220, 420);
+        ctx.lineTo(fnX + 210, 118);
+        ctx.stroke();
+        ctx.strokeStyle = "#dc2626";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        // Animated Yellow/Blue Cylindrical Stoosbahn Cabin Climbing the Track!
+        const tProg = (Math.sin(time * 0.0008) + 1) * 0.5;
+        const cx = fnX - 160 + tProg * 300;
+        const cy = 378 - tProg * 212;
+        drawRoundedBox(ctx, cx - 24, cy - 16, 48, 24, 10, "#facc15", "#090d16", 2);
+        drawRect(ctx, cx - 16, cy - 11, 32, 9, "#38bdf8");
       }
-      // Modern SBB Bahnhof Canopy + Parked Red-White SBB InterCity Train!
+      // Modern 3D SBB Bahnhof Canopy + Parked Red-White SBB InterCity Train!
       const stX = 280 - camX * 0.55;
-      drawRoundedBox(ctx, stX, 206, 520, 252, 6, "#1e293b", "#cbd5e1", 3);
+      drawIsoBox(ctx, stX, 206, 520, 252, 22, 14, "#1e293b", "#475569", "#0f172a", { stroke: "#cbd5e1", lineWidth: 2.6 });
       drawRect(ctx, stX + 12, 218, 496, 28, "#dc2626");
       drawCrispText(ctx, `SBB CFF FFS • ${zone.shortName}`, stX + 260, 238, { size: 16, align: "center", color: "#ffffff", outline: null });
       drawSBBTrainVehicle(ctx, stX + 35, 316, `IC • ${cCode}`, false);
       drawCantonFlag(ctx, cCode, stX + 462, 258, 34);
     }
 
-    // 3. Townhouses on Bahnhofstrasse
+    // 3. 3D-Extruded Swiss Townhouses on Bahnhofstrasse (Sloped Slate Mansard Roofs, Pilasters & Recessed Windows!)
     if (zone.theme === "bahnhof") {
       const numBlocks = Math.ceil(zone.width / 380) + 1;
       for (let b = 0; b < numBlocks; b++) {
         const bx = b * 380 - camX;
-        if (bx > W + 50 || bx + 380 < -50) continue;
-        drawRect(ctx, bx, 76, 376, 388, "#e5ded2");
-        drawRect(ctx, bx - 2, 52, 380, 26, "#334155");
+        if (bx > W + 70 || bx + 380 < -70) continue;
+        const wallBase = b % 2 === 0 ? "#e5ded2" : "#dfd6c7";
+        const wallDark = b % 2 === 0 ? "#bdb4a5" : "#b5aa98";
+        // Main Facade with Vertical Light Gradient & 3D Right-Side Stone Pilaster Depth
+        const fGrad = ctx.createLinearGradient(0, 76, 0, 464);
+        fGrad.addColorStop(0, wallBase);
+        fGrad.addColorStop(0.82, wallBase);
+        fGrad.addColorStop(1, wallDark);
+        ctx.fillStyle = fGrad;
+        ctx.fillRect(bx, 76, 366, 388);
+        // Shaded Recessed Alley / Side Pilaster Depth Seam Between Townhouses
+        drawRect(ctx, bx + 366, 76, 14, 388, "#948c7e");
+        drawRect(ctx, bx + 375, 76, 5, 388, "#475569");
+        // Sunlit Left Stone Quoin Highlight
+        drawRect(ctx, bx, 76, 5, 388, "rgba(255, 255, 255, 0.32)");
+
+        // 3D Sloped Slate Mansard Roof with Sunlit Slope & Dormer Pediments!
+        ctx.fillStyle = "#334155";
+        ctx.beginPath();
+        ctx.moveTo(bx - 4, 78);
+        ctx.lineTo(bx + 14, 42);
+        ctx.lineTo(bx + 366, 42);
+        ctx.lineTo(bx + 380, 78);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(bx + 14, 42, 352, 8);
+        // Overhanging 3D Cornice Ledge + Cast Shadow Beneath Roof
+        drawIsoBox(ctx, bx - 4, 72, 376, 10, 6, 4, "#cbd5e1", "#f8fafc", "#64748b", { stroke: "#1e293b", lineWidth: 1.5 });
+        drawRect(ctx, bx, 82, 368, 9, "rgba(15, 23, 42, 0.24)");
+
+        // Floor Stringcourse Molding
+        drawRect(ctx, bx + 2, 192, 362, 6, "#f8fafc");
+        drawRect(ctx, bx + 2, 198, 362, 4, "rgba(15, 23, 42, 0.2)");
+
         for (let wy = 108; wy <= 210; wy += 96) {
           for (let wx = bx + 38; wx < bx + 330; wx += 96) {
-            drawRoundedBox(ctx, wx, wy, 52, 62, 3, "#1e293b", "#64748b", 3);
-            drawRect(ctx, wx - 4, wy + 56, 60, 10, "#5c3a21");
-            drawRect(ctx, wx + 10, wy + 50, 14, 8, "#ef4444");
+            // Deep Recessed 3D Window Alcove + Specular Diagonal Glass Glint
+            drawRect(ctx, wx - 4, wy - 4, 60, 68, "rgba(15, 23, 42, 0.22)");
+            drawRoundedBox(ctx, wx, wy, 52, 62, 3, "#0f172a", "#64748b", 3);
+            // Inner window jamb depth shadow (top + left)
+            drawRect(ctx, wx + 3, wy + 3, 46, 8, "rgba(2, 6, 18, 0.55)");
+            drawRect(ctx, wx + 3, wy + 3, 6, 56, "rgba(2, 6, 18, 0.4)");
+            // Diagonal Glass Reflection Sheen
+            ctx.fillStyle = "rgba(186, 230, 253, 0.20)";
+            ctx.beginPath();
+            ctx.moveTo(wx + 8, wy + 52);
+            ctx.lineTo(wx + 32, wy + 8);
+            ctx.lineTo(wx + 44, wy + 8);
+            ctx.lineTo(wx + 20, wy + 52);
+            ctx.closePath();
+            ctx.fill();
+            // Crisp Window Mullion Cross
+            drawRect(ctx, wx + 25, wy + 3, 2, 56, "#94a3b8");
+            drawRect(ctx, wx + 3, wy + 30, 46, 2, "#94a3b8");
+            // 3D Extruded Flowerbox + Cast Shadow Underneath!
+            drawRect(ctx, wx - 2, wy + 66, 62, 6, "rgba(15, 23, 42, 0.28)");
+            drawIsoBox(ctx, wx - 5, wy + 56, 60, 10, 5, 4, "#6b4226", "#92400e", "#451a03", { stroke: "#090d16", lineWidth: 1.4 });
+            // Lush 3D Geranium Blooms
+            drawRoundedBox(ctx, wx + 4, wy + 49, 14, 9, 4, "#15803d");
+            drawRoundedBox(ctx, wx + 22, wy + 48, 16, 10, 4, "#16a34a");
+            drawRoundedBox(ctx, wx + 9, wy + 49, 10, 7, 3, "#ef4444");
+            drawRoundedBox(ctx, wx + 32, wy + 49, 12, 7, 3, "#f43f5e");
           }
         }
       }
@@ -6209,20 +7091,82 @@
 
     for (const door of zone.doors) {
       const dx = door.x - camX;
-      if (dx < -220 || dx > W + 220) continue;
+      if (dx < -240 || dx > W + 240) continue;
 
-      drawRoundedBox(ctx, dx - 142, 272, 284, 194, 8, "#1e293b", "#0f172a", 4);
-      drawRect(ctx, dx - 132, 284, 264, 180, "#334155");
-      drawRoundedBox(ctx, dx - 154, 232, 308, 42, 8, door.awning, "#ffffff", 2.5);
+      // 3D Extruded Storefront Structure (Front Facade + Shaded Right Depth Wall + Roof Cornice + Cast Sidewalk Shadow!)
+      drawIsoBox(ctx, dx - 142, 272, 284, 194, 18, 12, "#1e293b", "#475569", "#0f172a", {
+        stroke: "#090d16",
+        lineWidth: 3,
+        shadow: 16,
+        shadowAlpha: 0.30
+      });
+      // Recessed Stone/Brick Inner Facade Panel with Vertical Lighting
+      const innerGrad = ctx.createLinearGradient(0, 284, 0, 464);
+      innerGrad.addColorStop(0, "#475569");
+      innerGrad.addColorStop(1, "#273449");
+      ctx.fillStyle = innerGrad;
+      ctx.fillRect(dx - 132, 284, 264, 180);
+
+      // 3D Extruded Illuminated Shop Signboard Box
+      drawIsoBox(ctx, dx - 154, 232, 308, 42, 12, 8, door.awning, "#ffffff", "#0f172a", {
+        stroke: "#090d16",
+        lineWidth: 2.2
+      });
+      drawRoundedBox(ctx, dx - 152, 234, 304, 38, 6, door.awning, "rgba(255,255,255,0.65)", 1.6);
       drawCrispText(ctx, door.label, dx, 260, { size: 17.5, align: "center", color: "#ffffff" });
 
+      // 3D Forward-Sloping Striped Canvas Awning + Cast Drop Shadow Over Display Windows!
+      drawRect(ctx, dx - 136, 298, 278, 12, "rgba(2, 6, 18, 0.36)");
+      ctx.save();
       for (let s = -135; s < 135; s += 27) {
-        drawRect(ctx, dx + s, 276, 14, 24, door.awning);
-        drawRect(ctx, dx + s + 14, 276, 13, 24, "#f8fafc");
+        // Sloped top awning stripe
+        ctx.fillStyle = door.awning;
+        ctx.beginPath();
+        ctx.moveTo(dx + s, 274);
+        ctx.lineTo(dx + s + 14, 274);
+        ctx.lineTo(dx + s + 18, 294);
+        ctx.lineTo(dx + s + 4, 294);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.moveTo(dx + s + 14, 274);
+        ctx.lineTo(dx + s + 27, 274);
+        ctx.lineTo(dx + s + 31, 294);
+        ctx.lineTo(dx + s + 18, 294);
+        ctx.closePath();
+        ctx.fill();
+        // Front vertical scalloped valance lip
+        drawRect(ctx, dx + s + 4, 294, 14, 7, door.awning);
+        drawRect(ctx, dx + s + 18, 294, 13, 7, "#e2e8f0");
+      }
+      ctx.restore();
+
+      // Recessed 3D Illuminated Shop Display Windows with Glass Glare & Protruding Sills!
+      for (const wxWin of [dx - 118, dx + 46]) {
+        const wGrad = ctx.createLinearGradient(wxWin, 316, wxWin, 392);
+        wGrad.addColorStop(0, "#fef9c3");
+        wGrad.addColorStop(0.55, "#fde047");
+        wGrad.addColorStop(1, "#ca8a04");
+        drawRoundedBox(ctx, wxWin, 316, 72, 76, 4, wGrad, "#0f172a", 3);
+        // Inner window top recess shadow & interior shelf silhouette
+        drawRect(ctx, wxWin + 3, 319, 66, 9, "rgba(15, 23, 42, 0.25)");
+        drawRect(ctx, wxWin + 8, 366, 56, 4, "rgba(120, 53, 15, 0.45)");
+        // Specular diagonal glass glare
+        ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
+        ctx.beginPath();
+        ctx.moveTo(wxWin + 8, 386);
+        ctx.lineTo(wxWin + 38, 322);
+        ctx.lineTo(wxWin + 52, 322);
+        ctx.lineTo(wxWin + 22, 386);
+        ctx.closePath();
+        ctx.fill();
+        // Extruded Stone Window Sill Ledge
+        drawIsoBox(ctx, wxWin - 4, 390, 80, 8, 5, 3, "#cbd5e1", "#f8fafc", "#64748b", { stroke: "#090d16", lineWidth: 1.4 });
       }
 
-      drawRoundedBox(ctx, dx - 118, 316, 72, 76, 4, "#fef08a", "#0f172a", 3);
-      drawRoundedBox(ctx, dx + 46, 316, 72, 76, 4, "#fef08a", "#0f172a", 3);
+      // 3D Granite Entrance Step Slab at Threshold
+      drawIsoBox(ctx, dx - 42, 462, 84, 7, 8, 5, "#94a3b8", "#e2e8f0", "#475569", { stroke: "#090d16", lineWidth: 1.5 });
 
       const isActiveShopDoor = portalAnim && portalAnim.targetType === "shop" && Math.abs(portalAnim.doorX - door.x) <= 12;
       const openAmt = isActiveShopDoor ? getPortalOpenRatio(portalAnim) : 0;
@@ -6276,10 +7220,14 @@
       const isActiveElev = portalAnim && portalAnim.targetType === "elevator" && Math.abs(portalAnim.doorX - elev.x) <= 12;
       const elevOpen = isActiveElev ? getPortalOpenRatio(portalAnim) : 0;
 
-      // Brushed Steel & Teal Glass Elevator Portal
-      drawRoundedBox(ctx, ex - 76, 268, 152, 198, 8, "#0f172a", locked ? "#ef4444" : "#2dd4bf", 3.5);
+      // Brushed Steel & Teal Glass 3D Extruded Elevator Portal
+      drawIsoBox(ctx, ex - 76, 268, 152, 198, 14, 10, "#0f172a", "#334155", "#020617", {
+        stroke: locked ? "#ef4444" : "#2dd4bf",
+        lineWidth: 3,
+        shadow: 12
+      });
       // Digital Floor Counter Header
-      drawRoundedBox(ctx, ex - 56, 232, 112, 32, 6, "#090d16", "#facc15", 2);
+      drawIsoBox(ctx, ex - 56, 232, 112, 32, 8, 6, "#090d16", "#334155", "#020617", { stroke: "#facc15", lineWidth: 2 });
       drawCrispText(ctx, `FL. ${elev.floorLabel}`, ex, 254, {
         size: 16,
         align: "center",
@@ -6326,9 +7274,13 @@
       const fx = fp.x - camX;
       if (fx > -180 && fx < W + 180) {
         const solved = player && player._foxStep >= fp.id;
-        // Official Orange & White Foxtrail Post Pedestal!
-        drawRect(ctx, fx - 6, 392, 12, 78, "#475569");
-        drawRoundedBox(ctx, fx - 34, 338, 68, 58, 10, solved ? "#15803d" : "#ea580c", "#ffffff", 3);
+        // Official Orange & White 3D Foxtrail Post Pedestal!
+        drawUnitShadow3D(ctx, fx, 470, 24, 6, 0, { contactAlpha: 0.34 });
+        drawIsoCylinder(ctx, fx, 470, 6.5, 3, 78, "#475569", "#94a3b8", "#1e293b", "#cbd5e1", { shadow: false, innerRim: false });
+        drawIsoBox(ctx, fx - 34, 338, 68, 58, 10, 7, solved ? "#15803d" : "#ea580c", solved ? "#4ade80" : "#fb923c", solved ? "#052e16" : "#9a3412", {
+          stroke: "#ffffff",
+          lineWidth: 2.4
+        });
         // Cute Fox Ears Silhouette
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
@@ -6382,10 +7334,13 @@
           Array.isArray(gRef.enemies) &&
           gRef.enemies.some((e) => e.state !== "ko" && !e.inWater && Math.abs(e.x - cantonPostX) <= 250);
 
-        // Granite Confederation Pedestal + Heraldic Canton Flag Shield!
-        drawRoundedBox(ctx, cpx - 22, 412, 44, 58, 5, "#64748b", "#090d16", 2.5);
-        drawRect(ctx, cpx - 4, 304, 8, 110, "#e2e8f0");
-        drawRoundedBox(ctx, cpx - 30, 326, 60, 60, 10, isDone ? "#14532d" : "#1e293b", isDone ? "#4ade80" : "#facc15", 3);
+        // 3D Granite Confederation Pedestal + Heraldic Canton Flag Shield!
+        drawIsoBox(ctx, cpx - 22, 412, 44, 58, 10, 7, "#64748b", "#cbd5e1", "#334155", { stroke: "#090d16", lineWidth: 2.4, shadow: 12 });
+        drawIsoCylinder(ctx, cpx, 412, 4.5, 2.2, 108, "#cbd5e1", "#ffffff", "#64748b", "#f8fafc", { shadow: false, innerRim: false });
+        drawIsoBox(ctx, cpx - 30, 326, 60, 60, 8, 6, isDone ? "#14532d" : "#1e293b", isDone ? "#4ade80" : "#64748b", "#090d16", {
+          stroke: isDone ? "#4ade80" : "#facc15",
+          lineWidth: 2.5
+        });
         drawCantonFlag(ctx, cantonCode, cpx - 22, 334, 44);
 
         const floatY = Math.sin(time * 0.008) * 4;
@@ -6413,9 +7368,9 @@
       const mx = microX - camX;
       if (mx > -210 && mx < W + 210) {
         const tFn = window.ZCR.t || ((k) => k);
-        // Sidewalk Docking Baseplate + Cobalt-Blue & Lime-Yellow PubliBike Totem Kiosk!
-        drawRoundedBox(ctx, mx - 68, 452, 136, 16, 4, "#334155", "#94a3b8", 2);
-        drawRoundedBox(ctx, mx - 62, 356, 28, 98, 5, "#005bbb", "#ffffff", 2.2);
+        // 3D Sidewalk Docking Baseplate + Cobalt-Blue & Lime-Yellow PubliBike Totem Kiosk!
+        drawIsoBox(ctx, mx - 68, 452, 136, 14, 12, 8, "#334155", "#64748b", "#1e293b", { stroke: "#090d16", lineWidth: 2, shadow: 10 });
+        drawIsoBox(ctx, mx - 62, 356, 28, 98, 9, 6, "#005bbb", "#38bdf8", "#003570", { stroke: "#ffffff", lineWidth: 2 });
         drawRect(ctx, mx - 59, 362, 22, 18, "#fde047");
         drawCrispText(ctx, "P", mx - 48, 376, { size: 13, align: "center", color: "#005bbb", outline: null });
 
@@ -6478,28 +7433,49 @@
 
       const modeInfo = window.ZCR.TRANSIT_MODES[stop.mode];
       if (stop.mode === "rega") {
-        // Swiss Alpine Concrete [ H ] Helipad + Parked Rega 1414 Helicopter!
-        drawRoundedBox(ctx, sx - 118, 434, 224, 34, 14, "#334155", "#f8fafc", 2.5);
+        // 3D Raised Swiss Alpine Concrete [ H ] Helipad Platform + Parked Rega 1414 Helicopter!
+        drawIsoBox(ctx, sx - 118, 444, 224, 22, 16, 12, "#334155", "#64748b", "#1e293b", { stroke: "#090d16", lineWidth: 2.4, shadow: 14 });
         ctx.strokeStyle = "#ef4444";
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.ellipse(sx - 6, 451, 74, 11, 0, 0, Math.PI * 2);
+        ctx.ellipse(sx - 2, 439, 76, 10, 0, 0, Math.PI * 2);
         ctx.stroke();
-        drawCrispText(ctx, "H", sx - 6, 456, { size: 15, align: "center", color: "#fde047", outline: null });
+        drawCrispText(ctx, "H", sx - 2, 444, { size: 15, align: "center", color: "#fde047", outline: null });
+        // Corner Helipad Perimeter Beacon Lights
+        const bBlink = Math.floor(time / 300) % 2 === 0;
+        for (const [bxOff, byOff] of [[-110, 444], [98, 444], [-98, 434], [108, 434]]) {
+          ctx.fillStyle = bBlink ? "#fde047" : "#f97316";
+          ctx.beginPath();
+          ctx.arc(sx + bxOff, byOff, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
         if (window.ZCR.drawRegaHelicopter) {
-          window.ZCR.drawRegaHelicopter(ctx, sx - 108, 366, time * 0.2, 0.58);
+          window.ZCR.drawRegaHelicopter(ctx, sx - 108, 364, time * 0.2, 0.58);
         }
         if (stOpen > 0.02) {
           drawRoundedBox(ctx, sx - 18, 392, Math.round(28 * stOpen), 38, 4, "#fef08a", "#dc2626", 2);
         }
-        drawRoundedBox(ctx, sx - 134, 290, 256, 36, 6, "#dc2626", "#ffffff", 2);
+        drawIsoBox(ctx, sx - 134, 290, 256, 36, 10, 7, "#dc2626", "#f87171", "#7f1d1d", { stroke: "#ffffff", lineWidth: 2 });
         drawCrispText(ctx, stop.label, sx - 6, 314, { size: 13, align: "center", color: "#ffffff", outlineWidth: 3 });
       } else {
-        // Station / Terminal / Shelter Facade centered cleanly around stop.x (sx)!
-        drawRoundedBox(ctx, sx - 76, 336, 152, 128, 6, "rgba(30, 41, 59, 0.86)", "#cbd5e1", 2.5);
-        drawRect(ctx, sx - 80, 330, 160, 10, modeInfo.badgeColor);
-        drawRoundedBox(ctx, sx - 118, 290, 236, 36, 6, modeInfo.badgeColor, "#ffffff", 2);
-        drawCrispText(ctx, stop.label, sx, 314, { size: 13, align: "center", color: "#ffffff", outlineWidth: 3 });
+        // 3D Cantilevered Station / Terminal / Shelter Facade centered cleanly around stop.x (sx)!
+        drawIsoBox(ctx, sx - 76, 336, 152, 128, 16, 11, "rgba(30, 41, 59, 0.90)", "#475569", "#0f172a", {
+          stroke: "#cbd5e1",
+          lineWidth: 2.2,
+          shadow: 14
+        });
+        // Extruded 3D Cantilevered Canopy Roof Overhang
+        drawIsoBox(ctx, sx - 84, 328, 168, 12, 18, 10, modeInfo.badgeColor, "#f8fafc", "#0f172a", {
+          stroke: "#090d16",
+          lineWidth: 2
+        });
+        drawIsoBox(ctx, sx - 118, 290, 236, 34, 10, 7, modeInfo.badgeColor, "#e2e8f0", "#0f172a", {
+          stroke: "#ffffff",
+          lineWidth: 1.8
+        });
+        drawCrispText(ctx, stop.label, sx, 313, { size: 13, align: "center", color: "#ffffff", outlineWidth: 3 });
+        // 3D Granite Station Threshold Step
+        drawIsoBox(ctx, sx - 42, 461, 84, 6, 8, 4, "#94a3b8", "#e2e8f0", "#475569", { stroke: "#090d16", lineWidth: 1.4 });
 
         // Station Automatic Sliding Glass Entrance Frame (sx - 34 .. sx + 34)
         drawRoundedBox(ctx, sx - 36, 356, 72, 108, 4, "#090d16", "#94a3b8", 2);
@@ -6547,79 +7523,116 @@
       });
     }
 
-    // 7. GROUND / SWIMMABLE LAKE / SKI SLOPE / PARAGLIDING CLIFF!
+    // Restore unshifted screen coordinates for the wider Ground, Olympic Pool, Lakes & Crosswalks!
+    ctx.restore();
+
+    const hy = WORLD_HORIZON_Y; // 388
+    // 7. WIDE GROUND / MASSIVE 50M OLYMPIC POOL / SWIMMABLE LAKES / SKI SLOPE / PARAGLIDING CLIFF!
     if (zone.isParaglideZone) {
       // Left Wooden Cliff Launch Deck (x: 0..740), Right Open Sky Drop-off!
       const cliffScreenX = zone.cliffLaunchX - camX;
       if (cliffScreenX > 0) {
-        drawRect(ctx, 0, 464, cliffScreenX, 34, "#a8a29e");
-        drawRect(ctx, 0, 498, cliffScreenX, H - 498, "#15803d");
+        drawRect(ctx, 0, hy, cliffScreenX, 34, "#a8a29e");
+        drawRect(ctx, 0, hy + 34, cliffScreenX, H - (hy + 34), "#15803d");
         // Wooden Paragliding Takeoff Ramp at x=740!
-        drawRoundedBox(ctx, cliffScreenX - 110, 495, 118, 210, 6, "#92400e", "#451a03", 3);
+        drawRoundedBox(ctx, cliffScreenX - 110, hy + 30, 118, H - hy - 42, 6, "#92400e", "#451a03", 3);
         const launchMsg = player.isParagliding
           ? "🪂 PARAGLIDING ([P] OFF) ►"
           : player.paraglideGear
           ? "🪂 PRESS [P] TO MOUNT WING ►"
           : "🔒 BUY WING AT SHOP!";
-        drawCrispText(ctx, launchMsg, cliffScreenX - 55, 485, {
+        drawCrispText(ctx, launchMsg, cliffScreenX - 55, hy + 20, {
           size: 15,
           align: "center",
           color: player.isParagliding || player.paraglideGear ? "#4ade80" : "#fde047"
         });
       }
     } else if (zone.isAirBaseZone) {
-      // Swiss Air Force Asphalt Runway + Glowing Scramble Threshold & Centerline Lights!
-      drawRect(ctx, 0, 464, W, 28, "#64748b");
-      drawRect(ctx, 0, 492, W, H - 492, "#1e293b");
-      // White Dashed Runway Centerline & Glowing Scramble Lights!
+      // Wide Swiss Air Force Asphalt Runway + Glowing Scramble Threshold & Centerline Lights!
+      drawRect(ctx, 0, hy, W, 28, "#64748b");
+      drawRect(ctx, 0, hy + 28, W, H - (hy + 28), "#1e293b");
       for (let rx = -((camX * 1.0) % 120); rx < W + 120; rx += 120) {
-        drawRect(ctx, rx, 582, 64, 8, "#f8fafc");
-        drawRoundedBox(ctx, rx + 26, 506, 10, 6, 3, "#4ade80");
-        drawRoundedBox(ctx, rx + 26, 668, 10, 6, 3, "#facc15");
+        drawRect(ctx, rx, 560, 64, 9, "#f8fafc");
+        drawRoundedBox(ctx, rx + 26, hy + 40, 10, 6, 3, "#4ade80");
+        drawRoundedBox(ctx, rx + 26, 686, 10, 6, 3, "#facc15");
       }
       const jetLineX = (zone.jetLaunchX || 620) - camX;
       if (jetLineX > -80 && jetLineX < W + 80) {
-        drawRect(ctx, jetLineX - 4, 494, 8, H - 494, "#facc15");
-        drawCrispText(ctx, "✈️ SCRAMBLE RUNWAY (FREE JET ►)", jetLineX + 12, 524, {
+        drawRect(ctx, jetLineX - 4, hy + 30, 8, H - (hy + 30), "#facc15");
+        drawCrispText(ctx, "✈️ SCRAMBLE RUNWAY (FREE JET ►)", jetLineX + 12, hy + 60, {
           size: 14,
           align: "left",
           color: "#4ade80"
         });
       }
     } else if (zone.isNuclearPlantZone) {
-      // Reinforced Concrete Nuclear Plant Tank Yard + Yellow Caution Lanes!
-      drawRect(ctx, 0, 464, W, 28, "#64748b");
-      drawRect(ctx, 0, 492, W, H - 492, "#334155");
+      // Wide Reinforced Concrete Nuclear Plant Tank Yard + Yellow Caution Lanes!
+      drawRect(ctx, 0, hy, W, 28, "#64748b");
+      drawRect(ctx, 0, hy + 28, W, H - (hy + 28), "#334155");
       for (let rx = -((camX * 1.0) % 130); rx < W + 130; rx += 130) {
-        drawRect(ctx, rx, 582, 58, 7, "#facc15");
+        drawRect(ctx, rx, 560, 58, 7, "#facc15");
       }
     } else if (zone.isBunkerZone) {
-      // Subterranean Reinforced Concrete Bunker Floor + Tactical Drainage Grates!
-      drawRect(ctx, 0, 464, W, 28, "#52525b");
-      drawRect(ctx, 0, 492, W, H - 492, "#27272a");
+      // Wide Subterranean Reinforced Concrete Bunker Floor + Tactical Drainage Grates!
+      drawRect(ctx, 0, hy, W, 28, "#52525b");
+      drawRect(ctx, 0, hy + 28, W, H - (hy + 28), "#27272a");
       for (let rx = -((camX * 1.0) % 150); rx < W + 150; rx += 150) {
-        drawRoundedBox(ctx, rx + 20, 526, 46, 12, 2, "#18181b", "#52525b", 1.2);
-        drawRect(ctx, rx, 622, 62, 5, "#eab308");
+        drawRoundedBox(ctx, rx + 20, 488, 46, 12, 2, "#18181b", "#52525b", 1.2);
+        drawRect(ctx, rx, 616, 62, 5, "#eab308");
       }
     } else if (zone.hasSwimmableLake) {
-      drawRect(ctx, 0, 464, W, 32, "#cbd5e1");
-      drawRect(ctx, 0, 494, W, 6, "#64748b");
-      drawRect(ctx, 0, 500, W, 88, zone.groundTop);
-      drawRect(ctx, 0, 584, W, 10, "#78350f");
+      const waterStart = zone.waterZStart || (zone.isIndoorPool ? 492 : 536);
+      const quayEdgeY = waterStart - 10;
+      drawRect(ctx, 0, hy, W, 32, "#cbd5e1");
+      drawRect(ctx, 0, hy + 30, W, 6, "#64748b");
+      drawRect(ctx, 0, hy + 36, W, Math.max(20, quayEdgeY - (hy + 36)), zone.groundTop);
+      drawRect(ctx, 0, quayEdgeY, W, 12, zone.isIndoorPool ? "#cbd5e1" : "#78350f");
 
-      const waterGrad = ctx.createLinearGradient(0, 594, 0, H);
+      const waterGrad = ctx.createLinearGradient(0, waterStart, 0, H);
       waterGrad.addColorStop(0, zone.isIndoorPool ? "#06b6d4" : "#0284c7");
-      waterGrad.addColorStop(1, zone.isIndoorPool ? "#0284c7" : "#0369a1");
+      waterGrad.addColorStop(0.6, zone.isIndoorPool ? "#0284c7" : "#0369a1");
+      waterGrad.addColorStop(1, zone.isIndoorPool ? "#0369a1" : "#075985");
       ctx.fillStyle = waterGrad;
-      ctx.fillRect(0, 594, W, H - 594);
+      ctx.fillRect(0, waterStart, W, H - waterStart);
 
       if (zone.isIndoorPool) {
-        // Floating Olympic 50m Red-White-Blue Lane Ropes in Hallenbad Oerlikon!
-        for (const ly of [624, 668, 706]) {
+        // MASSIVE 5-LANE HALLENBAD OERLIKON 50M OLYMPIC SWIMMING POOL!
+        // Scrolling Underwater Ceramic Tile Grid & Navy Lane Centerlines with T-Turn Markers!
+        ctx.strokeStyle = "rgba(224, 242, 254, 0.16)";
+        ctx.lineWidth = 1.2;
+        const tStep = 96;
+        const tOff = ((camX % tStep) + tStep) % tStep;
+        for (let tx = -tOff - tStep; tx < W + tStep * 2; tx += tStep) {
+          ctx.beginPath();
+          ctx.moveTo(tx, waterStart);
+          ctx.lineTo(tx + ((tx - W * 0.5) / W) * 140, H);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "rgba(15, 23, 42, 0.30)";
+        const leftWallX = 140 - camX;
+        const rightWallX = zone.width - 140 - camX;
+        for (const laneMidY of [514, 554, 594, 634, 676]) {
+          const lineStart = Math.max(0, leftWallX);
+          const lineEnd = Math.min(W, rightWallX);
+          if (lineEnd > lineStart) {
+            ctx.fillRect(lineStart, laneMidY, lineEnd - lineStart, 5);
+          }
+          if (leftWallX > -20 && leftWallX < W + 20) ctx.fillRect(leftWallX, laneMidY - 8, 6, 21);
+          if (rightWallX > -20 && rightWallX < W + 20) ctx.fillRect(rightWallX - 6, laneMidY - 8, 6, 21);
+        }
+        // 5 Floating Olympic Red-White-Blue Buoy Lane Ropes!
+        for (const ly of [532, 572, 612, 654, 696]) {
           for (let rx = -((camX % 36)); rx < W + 36; rx += 36) {
             drawRoundedBox(ctx, rx, ly, 16, 6, 3, "#ef4444");
             drawRoundedBox(ctx, rx + 18, ly, 16, 6, 3, "#f8fafc");
           }
+        }
+        // 3D Poolside Olympic Starting Diving Blocks along the tiled pool edge!
+        for (let bWorld = 340; bWorld < zone.width - 200; bWorld += 340) {
+          const bx = bWorld - camX;
+          if (bx < -60 || bx > W + 60) continue;
+          drawIsoBox(ctx, bx - 14, quayEdgeY - 14, 28, 14, 6, 5, "#f8fafc", "#ffffff", "#94a3b8", { stroke: "#0f172a", lineWidth: 1.6 });
+          drawRect(ctx, bx - 12, quayEdgeY - 13, 24, 3, "#dc2626");
         }
       }
 
@@ -6627,23 +7640,24 @@
         // Animated Flowing Swiss River Current Streaks (Limmat / Rhine)!
         ctx.strokeStyle = "rgba(186, 230, 253, 0.42)";
         ctx.lineWidth = 2;
-        for (let ry = 608; ry <= 704; ry += 24) {
+        for (let ry = waterStart + 16; ry <= H - 14; ry += 26) {
           const shift = ((Math.floor(time * 0.14) + ry * 7) % 140);
           for (let rx = -140 + shift; rx < W + 140; rx += 140) {
             ctx.beginPath();
             ctx.moveTo(rx, ry);
-            ctx.lineTo(rx + 46, ry);
+            ctx.lineTo(rx + 48, ry);
             ctx.stroke();
           }
         }
       }
 
-      for (const lxWorld of [580, 1180, 1780]) {
+      const ladderSpots = zone.width >= 2600 ? [580, 1180, 1780, 2380] : [580, 1180, 1780];
+      for (const lxWorld of ladderSpots) {
         const lx = lxWorld - camX;
         if (lx < -80 || lx > W + 80) continue;
-        drawRect(ctx, lx - 14, 578, 5, 36, "#e2e8f0");
-        drawRect(ctx, lx + 14, 578, 5, 36, "#e2e8f0");
-        drawRect(ctx, lx - 14, 590, 33, 4, "#cbd5e1");
+        drawRect(ctx, lx - 14, quayEdgeY - 6, 5, 36, "#e2e8f0");
+        drawRect(ctx, lx + 14, quayEdgeY - 6, 5, 36, "#e2e8f0");
+        drawRect(ctx, lx - 14, quayEdgeY + 6, 33, 4, "#cbd5e1");
         const waterPrompt = zone.isIndoorPool
           ? player.waterGearMode === "swim"
             ? "▼ SWIM 50M LAPS ([H] OFF)"
@@ -6657,25 +7671,49 @@
           : player.hydroflyGear || player.swimGear
           ? "🌊 PRESS [H] TO MOUNT WATER GEAR"
           : "🔒 BUY SWIM / HYDROFLY GEAR";
-        drawCrispText(ctx, waterPrompt, lx, 574, {
+        drawCrispText(ctx, waterPrompt, lx, quayEdgeY - 10, {
           size: 13,
           align: "center",
           color: player.waterGearMode ? "#4ade80" : player.hydroflyGear || player.swimGear ? "#7dd3fc" : "#fde047"
         });
       }
     } else {
-      drawRect(ctx, 0, 464, W, 32, zone.isSkiZone ? "#f1f5f9" : "#cbd5e1");
-      drawRect(ctx, 0, 494, W, 6, zone.isSkiZone ? "#93c5fd" : "#64748b");
+      drawRect(ctx, 0, hy, W, 32, zone.isSkiZone ? "#f1f5f9" : "#cbd5e1");
+      drawRect(ctx, 0, hy + 30, W, 6, zone.isSkiZone ? "#93c5fd" : "#64748b");
 
-      const streetGrad = ctx.createLinearGradient(0, 500, 0, H);
+      const streetGrad = ctx.createLinearGradient(0, hy + 36, 0, H);
       streetGrad.addColorStop(0, zone.groundTop);
       streetGrad.addColorStop(1, zone.groundBottom);
       ctx.fillStyle = streetGrad;
-      ctx.fillRect(0, 500, W, H - 500);
+      ctx.fillRect(0, hy + 36, W, H - (hy + 36));
 
       if (zone.isSkiZone) {
         for (const ramp of zone.skiRamps || []) {
           const rx = ramp.x - camX;
+          // 3D Extruded Snow Ski-Jump Wedge (Cast Shadow + Sunlit Top Ramp Deck + Shaded Side Wall!)
+          drawCastShadow(ctx, rx - 46, ramp.z + 8, 94, 12, 18, 0.24);
+          // Top Sloped Sunlit Snow Deck
+          ctx.fillStyle = "#f0f9ff";
+          ctx.beginPath();
+          ctx.moveTo(rx - 48, ramp.z + 8);
+          ctx.lineTo(rx - 32, ramp.z - 4);
+          ctx.lineTo(rx + 56, ramp.z - 38);
+          ctx.lineTo(rx + 42, ramp.z - 28);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          // Shaded Right Back Edge Face
+          ctx.fillStyle = "#0284c7";
+          ctx.beginPath();
+          ctx.moveTo(rx + 42, ramp.z - 28);
+          ctx.lineTo(rx + 56, ramp.z - 38);
+          ctx.lineTo(rx + 60, ramp.z - 2);
+          ctx.lineTo(rx + 46, ramp.z + 8);
+          ctx.closePath();
+          ctx.fill();
+          // Front Wedge Facet
           ctx.fillStyle = "#bae6fd";
           ctx.beginPath();
           ctx.moveTo(rx - 48, ramp.z + 8);
@@ -6684,7 +7722,7 @@
           ctx.closePath();
           ctx.fill();
           ctx.strokeStyle = "#0284c7";
-          ctx.lineWidth = 3;
+          ctx.lineWidth = 2.5;
           ctx.stroke();
           drawCrispText(ctx, "SKI JUMP ►", rx, ramp.z + 24, {
             size: 13,
@@ -6697,14 +7735,34 @@
       }
     }
 
-    // 8. Crosswalk Signs
+    // 7b. 2.5D PERSPECTIVE PAVERS, GRANITE CURB BEVELS, WALL AO & WATER CAUSTICS!
+    drawPerspectiveStreetSurface(ctx, zone, camX, time, W, H);
+
+    // 8. 3D Perspective Crosswalk Stripes & Beveled Swiss Direction Signs (Anchored to Wide Street!)
+    const cwMaxY = zone.hasSwimmableLake ? (zone.waterZStart || 536) - 24 : 660;
     if (zone.walkLeft !== null && zone.walkLeft !== undefined) {
       const prevZone = allZones[zone.walkLeft];
       const lx = 70 - camX;
       if (lx > -160 && lx < W) {
-        for (let zy = 512; zy < 582; zy += 28) drawRoundedBox(ctx, lx - 48, zy, 96, 16, 3, "#facc15");
-        drawRoundedBox(ctx, Math.max(16, lx - 52), 418, 255, 44, 8, "#005bbb", "#ffffff", 3);
-        drawCrispText(ctx, `◄ ${prevZone.shortName}`, Math.max(143, lx + 75), 447, { size: 17, align: "center", color: "#ffffff" });
+        for (let zi = 0; zi < 5; zi++) {
+          const zy = hy + 46 + zi * 34;
+          if (zy > cwMaxY) break;
+          const halfW = 42 + zi * 6;
+          ctx.fillStyle = "#facc15";
+          ctx.beginPath();
+          ctx.moveTo(lx - halfW + 4, zy);
+          ctx.lineTo(lx + halfW - 4, zy);
+          ctx.lineTo(lx + halfW, zy + 16);
+          ctx.lineTo(lx - halfW, zy + 16);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "rgba(180, 83, 9, 0.45)";
+          ctx.fillRect(lx - halfW, zy + 16, halfW * 2, 2.5);
+        }
+        const sLx = Math.max(16, lx - 52);
+        drawIsoCylinder(ctx, sLx + 22, hy + 8, 4, 2, 18, "#64748b", "#cbd5e1", "#1e293b", "#e2e8f0", { shadow: true, innerRim: false });
+        drawIsoBox(ctx, sLx, hy - 46, 255, 44, 8, 6, "#005bbb", "#38bdf8", "#003570", { stroke: "#ffffff", lineWidth: 2.4 });
+        drawCrispText(ctx, `◄ ${prevZone.shortName}`, Math.max(143, lx + 75), hy - 17, { size: 17, align: "center", color: "#ffffff" });
       }
     }
 
@@ -6712,58 +7770,152 @@
       const nextZone = allZones[zone.walkRight];
       const rx = zone.width - 70 - camX;
       if (rx > 0 && rx < W + 160) {
-        for (let zy = 512; zy < 582; zy += 28) drawRoundedBox(ctx, rx - 48, zy, 96, 16, 3, "#facc15");
+        for (let zi = 0; zi < 5; zi++) {
+          const zy = hy + 46 + zi * 34;
+          if (zy > cwMaxY) break;
+          const halfW = 42 + zi * 6;
+          ctx.fillStyle = "#facc15";
+          ctx.beginPath();
+          ctx.moveTo(rx - halfW + 4, zy);
+          ctx.lineTo(rx + halfW - 4, zy);
+          ctx.lineTo(rx + halfW, zy + 16);
+          ctx.lineTo(rx - halfW, zy + 16);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "rgba(180, 83, 9, 0.45)";
+          ctx.fillRect(rx - halfW, zy + 16, halfW * 2, 2.5);
+        }
         const signX = Math.min(W - 271, rx - 200);
-        drawRoundedBox(ctx, signX, 418, 255, 44, 8, "#005bbb", "#ffffff", 3);
-        drawCrispText(ctx, `${nextZone.shortName} ►`, signX + 127, 447, { size: 17, align: "center", color: "#ffffff" });
+        drawIsoCylinder(ctx, signX + 233, hy + 8, 4, 2, 18, "#64748b", "#cbd5e1", "#1e293b", "#e2e8f0", { shadow: true, innerRim: false });
+        drawIsoBox(ctx, signX, hy - 46, 255, 44, 8, 6, "#005bbb", "#38bdf8", "#003570", { stroke: "#ffffff", lineWidth: 2.4 });
+        drawCrispText(ctx, `${nextZone.shortName} ►`, signX + 127, hy - 17, { size: 17, align: "center", color: "#ffffff" });
       }
     }
 
-    // 9. Props
+    // Re-apply horizon shift for sidewalk-mounted Street Props & Featured Holiday Trees!
+    ctx.save();
+    ctx.translate(0, WORLD_BG_SHIFT);
+
+    // 9. Volumetric 3D Street Props (Multi-Lobe Trees, 2-Facet Pines, 3D Stone Fountains, Metallic Clocks & Flagpoles!)
     for (const prop of zone.props) {
       const px = prop.x - camX;
       if (px < -120 || px > W + 120) continue;
       if (prop.type === "tree") {
-        drawRect(ctx, px - 8, 355, 16, 118, "#5c3a21");
+        // Directional Ground Shadow + 3D Cylindrical Shaded Trunk + Multi-Sphere Volumetric Canopy!
+        drawUnitShadow3D(ctx, px, 473, 46, 11, 0, { contactAlpha: 0.36 });
+        drawIsoCylinder(ctx, px, 472, 9, 4, 118, "#6b4226", "#9a5d34", "#3b2313", "#5c3a21", { shadow: false, innerRim: false });
+        // Deep Shaded Lower Foliage Lobes
+        ctx.fillStyle = "#14532d";
+        ctx.beginPath();
+        ctx.arc(px + 12, 336, 36, 0, Math.PI * 2);
+        ctx.arc(px - 18, 338, 32, 0, Math.PI * 2);
+        ctx.fill();
+        // Mid Rich Emerald Canopy
         ctx.fillStyle = "#15803d";
         ctx.beginPath();
-        ctx.arc(px, 322, 46, 0, Math.PI * 2);
+        ctx.arc(px, 322, 44, 0, Math.PI * 2);
+        ctx.arc(px + 20, 324, 28, 0, Math.PI * 2);
+        ctx.fill();
+        // Sunlit Upper-Left Lime Foliage Highlights!
+        ctx.fillStyle = "#22c55e";
+        ctx.beginPath();
+        ctx.arc(px - 14, 306, 26, 0, Math.PI * 2);
+        ctx.arc(px + 6, 302, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(187, 247, 208, 0.38)";
+        ctx.beginPath();
+        ctx.arc(px - 20, 297, 13, 0, Math.PI * 2);
         ctx.fill();
       } else if (prop.type === "pine") {
         if (window.ZCR && window.ZCR.isHolidayMode && window.ZCR.isHolidayMode()) {
           drawHolidayTree(ctx, px, 472, 1.0, time);
         } else {
-          drawRect(ctx, px - 7, 415, 14, 58, "#451a03");
-          ctx.fillStyle = "#14532d";
-          ctx.beginPath();
-          ctx.moveTo(px - 44, 420);
-          ctx.lineTo(px, 305);
-          ctx.lineTo(px + 44, 420);
-          ctx.fill();
+          // 2-Facet 3D Conical Layered Alpine Spruce with Cast Shadow!
+          drawUnitShadow3D(ctx, px, 473, 42, 10, 0, { contactAlpha: 0.36 });
+          drawIsoCylinder(ctx, px, 472, 7.5, 3.2, 58, "#5c3a21", "#854d27", "#2e190c", "#451a03", { shadow: false, innerRim: false });
+          const pTiers = [
+            { bot: 424, top: 360, hw: 46 },
+            { bot: 382, top: 326, hw: 36 },
+            { bot: 344, top: 294, hw: 25 }
+          ];
+          for (const tr of pTiers) {
+            // Sunlit Left Conical Facet
+            ctx.fillStyle = "#166534";
+            ctx.beginPath();
+            ctx.moveTo(px - tr.hw, tr.bot);
+            ctx.lineTo(px, tr.top);
+            ctx.lineTo(px, tr.bot + 4);
+            ctx.closePath();
+            ctx.fill();
+            // Shaded Deep-Forest Right Facet
+            ctx.fillStyle = "#052e16";
+            ctx.beginPath();
+            ctx.moveTo(px, tr.top);
+            ctx.lineTo(px + tr.hw, tr.bot);
+            ctx.lineTo(px, tr.bot + 4);
+            ctx.closePath();
+            ctx.fill();
+          }
         }
       } else if (prop.type === "palm") {
-        drawRect(ctx, px - 6, 338, 12, 134, "#78350f");
+        drawUnitShadow3D(ctx, px, 473, 34, 8, 0, { contactAlpha: 0.32 });
+        drawIsoCylinder(ctx, px, 472, 6.5, 3, 134, "#78350f", "#b45309", "#451a03", "#78350f", { shadow: false, innerRim: false });
         for (const ang of [-2.4, -1.8, -1.2, -0.6, 0]) {
           ctx.save();
           ctx.translate(px, 338);
           ctx.rotate(ang);
-          drawRoundedBox(ctx, 0, -6, 56, 12, 6, "#16a34a");
+          drawRoundedBox(ctx, 0, -6, 56, 12, 6, ang < -1.2 ? "#22c55e" : "#15803d", "#052e16", 1.2);
+          drawRect(ctx, 4, -2, 46, 2.5, "rgba(187, 247, 208, 0.45)");
           ctx.restore();
         }
       } else if (prop.type === "flag") {
-        drawRect(ctx, px - 3, 280, 6, 192, "#cbd5e1");
+        drawUnitShadow3D(ctx, px, 473, 16, 4.5, 0, { contactAlpha: 0.3 });
+        drawIsoCylinder(ctx, px, 472, 3.8, 1.8, 192, "#94a3b8", "#f8fafc", "#475569", "#fde047", { shadow: false, innerRim: false });
         drawCountryFlag(ctx, getZoneCountryCode(zone), px + 4, 284, 38);
         const propCanton = window.ZCR.getZoneCantonCode ? window.ZCR.getZoneCantonCode(zone) : null;
         if (propCanton) {
           drawCantonFlag(ctx, propCanton, px + 4, 330, 36);
         }
       } else if (prop.type === "clock" || prop.type === "sbb_clock") {
-        drawRect(ctx, px - 4, 318, 8, 154, "#1e293b");
-        drawSBBClock(ctx, px, 305, prop.type === "sbb_clock" ? 30 : 22, time);
+        drawUnitShadow3D(ctx, px, 473, 18, 5, 0, { contactAlpha: 0.34 });
+        drawIsoCylinder(ctx, px, 472, 4.8, 2.2, 154, "#334155", "#94a3b8", "#0f172a", "#475569", { shadow: false, innerRim: false });
+        // 3D Clock Side Bezel Thickness
+        const cRad = prop.type === "sbb_clock" ? 30 : 22;
+        ctx.fillStyle = "#334155";
+        ctx.beginPath();
+        ctx.arc(px + 4, 304, cRad + 2, 0, Math.PI * 2);
+        ctx.fill();
+        drawSBBClock(ctx, px, 305, cRad, time);
       } else if (prop.type === "fountain") {
-        drawRoundedBox(ctx, px - 36, 434, 72, 40, 6, "#94a3b8", "#334155", 2.5);
-        drawRect(ctx, px - 30, 440, 60, 14, "#38bdf8");
-        drawRect(ctx, px - 7, 372, 14, 64, "#cbd5e1");
+        // 3D Extruded Granite Swiss Drinking Fountain Basin + Shimmering Water + Animated Parabolic Spout!
+        drawIsoBox(ctx, px - 38, 434, 76, 38, 14, 10, "#94a3b8", "#e2e8f0", "#475569", { stroke: "#1e293b", lineWidth: 2.2, shadow: 12 });
+        // Sparkling Recessed Water Basin on Top Face
+        ctx.fillStyle = "#0284c7";
+        ctx.beginPath();
+        ctx.moveTo(px - 31, 433);
+        ctx.lineTo(px - 20, 426);
+        ctx.lineTo(px + 44, 426);
+        ctx.lineTo(px + 33, 433);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "rgba(186, 230, 253, 0.72)";
+        ctx.fillRect(px - 20 + Math.sin(time * 0.008) * 6, 428, 34, 2.5);
+        // 3D Cylindrical Marble Fountain Column + Brass Spout + Arcing Water Stream!
+        drawIsoCylinder(ctx, px - 14, 434, 8, 3.5, 62, "#cbd5e1", "#ffffff", "#64748b", "#f8fafc", { shadow: false, innerRim: true });
+        drawRect(ctx, px - 7, 392, 14, 4, "#eab308");
+        ctx.strokeStyle = "#7dd3fc";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(px + 7, 394);
+        ctx.quadraticCurveTo(px + 20, 396, px + 22, 430);
+        ctx.stroke();
+        // Animated Splash Ring
+        const spR = 4 + (Math.floor(time * 0.03) % 6);
+        ctx.strokeStyle = "rgba(224, 242, 254, 0.85)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.ellipse(px + 22, 430, spR, spR * 0.35, 0, 0, Math.PI * 2);
+        ctx.stroke();
         if (nearFountain && nearFountain.x === prop.x) {
           drawRoundedBox(ctx, px - 108, 314, 216, 34, 8, "#0f172a", "#7dd3fc", 2);
           drawCrispText(ctx, "[E] SIP WATER", px, 337, { size: 15, align: "center", color: "#7dd3fc", outline: null });
@@ -6805,6 +7957,7 @@
         }
       }
     }
+    ctx.restore();
   }
 
   function drawCaptiveRoli(ctx, x, z, camX, rescued, time, ambassadorKidnapped = false) {
@@ -7195,20 +8348,28 @@
     const topY = plat.z - plat.height;
     const deckThick = plat.isCatwalk ? 16 : plat.height;
     const st = plat.style || "street_awning";
+    const isoDx = 16;
+    const isoDy = 11;
 
-    // Ground Shadow under platform
-    ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
-    ctx.beginPath();
-    ctx.ellipse(sx, plat.z + 2, halfW * 0.96, 8, 0, 0, Math.PI * 2);
-    ctx.fill();
+    // Ground Contact & Directional Cast Shadow under 3D Platform
+    drawCastShadow(ctx, sx - halfW, plat.z, plat.w + isoDx * 0.7, plat.isCatwalk ? 18 : 14, null, 0.28);
 
     if (plat.isCatwalk) {
-      // High Balcony / Scaffolding / Lab Catwalk Pillars & Safety Back-Railing!
-      const pillarCol = st === "lab_catwalk" ? "#334155" : st === "stone_balcony" ? "#78716c" : "#78350f";
-      drawRect(ctx, sx - halfW + 10, topY + 12, 10, plat.height - 12, pillarCol);
-      drawRect(ctx, sx + halfW - 20, topY + 12, 10, plat.height - 12, pillarCol);
+      // High 3D Balcony / Scaffolding / Lab Catwalk: 4-Corner Depth Pillars + Extruded Deck + 3D Railing!
+      const pillarFront = st === "lab_catwalk" ? "#475569" : st === "stone_balcony" ? "#a8a29e" : "#92400e";
+      const pillarSide = st === "lab_catwalk" ? "#1e293b" : st === "stone_balcony" ? "#57534e" : "#451a03";
+      const pillarRear = st === "lab_catwalk" ? "#1e293b" : st === "stone_balcony" ? "#78716c" : "#5c2d0c";
+
+      // Rear Recessed Support Pillars (at +isoDx, -isoDy)
+      drawRect(ctx, sx - halfW + 10 + isoDx, topY + 12 - isoDy, 9, plat.height - 12, pillarRear);
+      drawRect(ctx, sx + halfW - 19 + isoDx, topY + 12 - isoDy, 9, plat.height - 12, pillarRear);
+
+      // Front 3D Extruded Support Pillars
+      drawIsoBox(ctx, sx - halfW + 10, topY + 12, 10, plat.height - 12, 5, 3, pillarFront, "#cbd5e1", pillarSide, { stroke: "#090d16", lineWidth: 1.5 });
+      drawIsoBox(ctx, sx + halfW - 20, topY + 12, 10, plat.height - 12, 5, 3, pillarFront, "#cbd5e1", pillarSide, { stroke: "#090d16", lineWidth: 1.5 });
+
       // Cross-bracing on scaffolding/lab catwalks
-      ctx.strokeStyle = st === "lab_catwalk" ? "#38bdf8" : "rgba(148, 163, 184, 0.55)";
+      ctx.strokeStyle = st === "lab_catwalk" ? "#38bdf8" : "rgba(148, 163, 184, 0.65)";
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(sx - halfW + 15, topY + 16);
@@ -7217,45 +8378,66 @@
       ctx.lineTo(sx - halfW + 15, plat.z - 6);
       ctx.stroke();
 
-      // Back Safety Handrail
-      const railCol = st === "lab_catwalk" ? "#38bdf8" : st === "stone_balcony" ? "#d6ccc2" : "#facc15";
-      drawRect(ctx, sx - halfW + 4, topY - 22, plat.w - 8, 4, railCol);
+      // 3D Back Safety Handrail (Positioned along rear top edge of catwalk deck!)
+      const railCol = st === "lab_catwalk" ? "#38bdf8" : st === "stone_balcony" ? "#e7e5e4" : "#facc15";
+      drawRect(ctx, sx - halfW + 4 + isoDx, topY - 22 - isoDy, plat.w - 8, 4, railCol);
       for (let rx = sx - halfW + 14; rx <= sx + halfW - 14; rx += 46) {
-        drawRect(ctx, rx, topY - 22, 4, 22, railCol);
+        drawRect(ctx, rx + isoDx, topY - 22 - isoDy, 4, 22, railCol);
       }
+      // Side Depth Handrail Connecting Rear & Front Right Corner
+      ctx.strokeStyle = railCol;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(sx + halfW - 4, topY - 20);
+      ctx.lineTo(sx + halfW - 4 + isoDx, topY - 20 - isoDy);
+      ctx.stroke();
 
+      // 3D Isometric Extruded Catwalk Deck Slab
       const deckFill = st === "lab_catwalk" ? "#1e293b" : st === "stone_balcony" ? "#a8a29e" : "#92400e";
-      const deckTop = st === "lab_catwalk" ? "#475569" : st === "stone_balcony" ? "#e7e5e4" : "#b45309";
-      drawRoundedBox(ctx, sx - halfW, topY, plat.w, deckThick, 4, deckFill, "#090d16", 2.5);
-      drawRoundedBox(ctx, sx - halfW + 2, topY - 5, plat.w - 4, 9, 3, deckTop, "#090d16", 1.5);
+      const deckTop = st === "lab_catwalk" ? "#64748b" : st === "stone_balcony" ? "#f5f5f4" : "#d97706";
+      const deckSide = st === "lab_catwalk" ? "#0f172a" : st === "stone_balcony" ? "#57534e" : "#451a03";
+      drawIsoBox(ctx, sx - halfW, topY, plat.w, deckThick, isoDx, isoDy, deckFill, deckTop, deckSide, { stroke: "#090d16", lineWidth: 2.2 });
+      // Tread Grip Grooves on Front Lip
+      drawRect(ctx, sx - halfW + 6, topY + 5, plat.w - 12, 3, st === "lab_catwalk" ? "#38bdf8" : "#fde047");
       return;
     }
 
-    // Low/Mid Jumpable Street Props (Crates/Pallets, Stone Ledges, Tech Pods, Bistro Planters, Ice Ledges!)
+    // Low/Mid Jumpable 3D Isometric Street Blocks (Crates/Pallets, Stone Ledges, Tech Pods, Ice Ledges!)
     let frontCol = "#78350f";
-    let topCol = "#b45309";
+    let topCol = "#d97706";
+    let sideCol = "#451a03";
     let trimCol = "#fde047";
     if (st === "stone_ledge") {
       frontCol = "#78716c";
-      topCol = "#d6d3d1";
+      topCol = "#e7e5e4";
+      sideCol = "#44403c";
       trimCol = "#f5f5f4";
     } else if (st === "tech_pod") {
       frontCol = "#1e293b";
-      topCol = "#334155";
+      topCol = "#475569";
+      sideCol = "#0f172a";
       trimCol = "#38bdf8";
     } else if (st === "cargo_pallet") {
       frontCol = "#1d4ed8";
-      topCol = "#3b82f6";
+      topCol = "#60a5fa";
+      sideCol = "#1e3a8a";
       trimCol = "#facc15";
     } else if (st === "ice_ledge") {
       frontCol = "#38bdf8";
-      topCol = "#e0f2fe";
+      topCol = "#f0f9ff";
+      sideCol = "#0369a1";
       trimCol = "#ffffff";
     }
 
-    drawRoundedBox(ctx, sx - halfW, topY, plat.w, plat.height, 6, frontCol, "#090d16", 2.5);
-    drawRoundedBox(ctx, sx - halfW + 2, topY - 6, plat.w - 4, 14, 4, topCol, "#090d16", 2);
-    drawRect(ctx, sx - halfW + 10, topY + 12, plat.w - 20, 4, trimCol);
+    drawIsoBox(ctx, sx - halfW, topY, plat.w, plat.height, isoDx, isoDy, frontCol, topCol, sideCol, {
+      stroke: "#090d16",
+      lineWidth: 2.3
+    });
+    // Panel Trim Stripe & Recessed Corner Rivets
+    drawRect(ctx, sx - halfW + 10, topY + 11, plat.w - 20, 4, trimCol);
+    if (plat.height >= 28) {
+      drawRect(ctx, sx - halfW + 8, topY + plat.height - 9, plat.w - 16, 3, "rgba(0, 0, 0, 0.25)");
+    }
   }
 
   function drawLadderObject(ctx, lad, camX, nearLadder, time) {
@@ -7264,16 +8446,18 @@
 
     const botScreenY = lad.z - (lad.bottomY || 0);
     const topScreenY = lad.z - lad.topY;
+    const ladH = botScreenY - topScreenY + 10;
 
-    // Twin Steel/Wood Side Rails
-    drawRect(ctx, sx - 15, topScreenY - 8, 5, botScreenY - topScreenY + 10, "#cbd5e1");
-    drawRect(ctx, sx + 10, topScreenY - 8, 5, botScreenY - topScreenY + 10, "#cbd5e1");
-    drawRect(ctx, sx - 16, topScreenY - 8, 1.5, botScreenY - topScreenY + 10, "#090d16");
-    drawRect(ctx, sx + 15, topScreenY - 8, 1.5, botScreenY - topScreenY + 10, "#090d16");
+    // Ground & Wall Cast Shadow for 3D Depth
+    drawRect(ctx, sx - 10, topScreenY - 6, 32, ladH, "rgba(2, 6, 18, 0.22)");
 
-    // Horizontal Rungs Every 16px
+    // Twin 3D Extruded Brushed-Steel Side Rails
+    drawIsoBox(ctx, sx - 15, topScreenY - 8, 5, ladH, 4, 2, "#cbd5e1", "#ffffff", "#475569", { stroke: "#090d16", lineWidth: 1.4 });
+    drawIsoBox(ctx, sx + 10, topScreenY - 8, 5, ladH, 4, 2, "#cbd5e1", "#ffffff", "#475569", { stroke: "#090d16", lineWidth: 1.4 });
+
+    // 3D Beveled Horizontal Rungs Every 16px
     for (let ry = botScreenY - 12; ry >= topScreenY; ry -= 16) {
-      drawRoundedBox(ctx, sx - 13, ry, 26, 4.5, 1.5, "#facc15", "#090d16", 1);
+      drawIsoBox(ctx, sx - 12, ry, 24, 4.5, 3, 2, "#eab308", "#fef08a", "#a16207", { stroke: "#090d16", lineWidth: 1 });
     }
 
     if (nearLadder) {
@@ -7293,22 +8477,29 @@
     const sy = ch.z - (ch.y || 0);
     if (sx < -90 || sx > 1370) return;
 
+    drawUnitShadow3D(ctx, sx + 4, ch.z, 28, 7, ch.y || 0, { contactAlpha: 0.36 });
+
     if (ch.opened) {
-      drawRoundedBox(ctx, sx - 22, sy - 20, 44, 20, 4, "#78350f", "#090d16", 2);
-      drawRoundedBox(ctx, sx - 24, sy - 32, 48, 12, 4, "#92400e", "#facc15", 2);
+      drawIsoBox(ctx, sx - 22, sy - 20, 44, 20, 10, 8, "#78350f", "#451a03", "#3b1806", { stroke: "#090d16", lineWidth: 2 });
+      drawIsoBox(ctx, sx - 22, sy - 33, 44, 10, 10, 7, "#92400e", "#d97706", "#451a03", { stroke: "#facc15", lineWidth: 1.8 });
       return;
     }
 
     const glow = 0.25 + Math.abs(Math.sin(time * 0.006)) * 0.3;
     ctx.fillStyle = `rgba(250, 204, 21, ${glow})`;
     ctx.beginPath();
-    ctx.ellipse(sx, sy - 14, 30, 14, 0, 0, Math.PI * 2);
+    ctx.ellipse(sx + 4, sy - 16, 34, 16, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    drawRoundedBox(ctx, sx - 22, sy - 28, 44, 28, 5, "#92400e", "#090d16", 2.5);
+    // 3D Isometric Reinforced Swiss Gold Vault Chest
+    drawIsoBox(ctx, sx - 22, sy - 28, 44, 28, 12, 9, "#92400e", "#d97706", "#451a03", { stroke: "#090d16", lineWidth: 2.2 });
+    // Golden Iron Straps Wrapping Front & Top!
     drawRect(ctx, sx - 22, sy - 18, 44, 5, "#facc15");
-    drawRoundedBox(ctx, sx - 6, sy - 21, 12, 11, 3, "#fef08a", "#090d16", 1.5);
-    drawCrispText(ctx, "★ CHEST", sx, sy - 35, { size: 11.5, align: "center", color: "#fde047" });
+    drawRect(ctx, sx - 14, sy - 28, 4, 28, "#facc15");
+    drawRect(ctx, sx + 10, sy - 28, 4, 28, "#facc15");
+    // Protruding 3D Brass Clasp
+    drawIsoBox(ctx, sx - 6, sy - 21, 12, 11, 3, 2, "#fde047", "#fef9c3", "#b45309", { stroke: "#090d16", lineWidth: 1.4 });
+    drawCrispText(ctx, "★ CHEST", sx + 4, sy - 42, { size: 11.5, align: "center", color: "#fde047" });
   }
 
   function drawMysteryBox(ctx, mb, camX, time) {
@@ -7318,16 +8509,14 @@
     const bob = !mb.opened && mb.floating ? Math.sin(time * 0.007 + (mb.x || 0) * 0.02) * 5 : 0;
     const bonk = mb.bonkOffset || 0;
     const sy = mb.z - (mb.y || 0) + bob - bonk;
+    const liftH = Math.max(0, (mb.y || 0) - bob + bonk);
 
-    // Ground Shadow beneath floating or grounded Mystery Box
-    ctx.fillStyle = mb.opened ? "rgba(0, 0, 0, 0.18)" : "rgba(168, 85, 247, 0.28)";
-    ctx.beginPath();
-    ctx.ellipse(sx, mb.z - 2, 20, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
+    // Ground 3D Shadow beneath floating or grounded Mystery Box
+    drawUnitShadow3D(ctx, sx + 4, mb.z - 2, 22, 6, liftH, { contactAlpha: mb.opened ? 0.22 : 0.34 });
 
     if (mb.opened) {
-      // Spent Bronze Mystery Block
-      drawRoundedBox(ctx, sx - 20, sy - 38, 40, 38, 6, "#475569", "#090d16", 2.5);
+      // Spent 3D Isometric Iron/Bronze Mystery Block
+      drawIsoBox(ctx, sx - 20, sy - 38, 40, 38, 11, 9, "#475569", "#94a3b8", "#1e293b", { stroke: "#090d16", lineWidth: 2.2 });
       drawRoundedBox(ctx, sx - 16, sy - 34, 32, 30, 4, "#334155", "#1e293b", 1.5);
       for (const [rx, ry] of [[-13, -31], [10, -31], [-13, -9], [10, -9]]) {
         drawRect(ctx, sx + rx, sy + ry, 3, 3, "#94a3b8");
@@ -7340,21 +8529,41 @@
     const pulse = 0.26 + Math.abs(Math.sin(time * 0.008)) * 0.32;
     ctx.fillStyle = isHolidayGift ? `rgba(239, 68, 68, ${pulse})` : `rgba(250, 204, 21, ${pulse})`;
     ctx.beginPath();
-    ctx.arc(sx, sy - 19, 30, 0, Math.PI * 2);
+    ctx.arc(sx + 5, sy - 22, 33, 0, Math.PI * 2);
     ctx.fill();
 
     if (isHolidayGift) {
-      // 🎁 Festive Red-and-Gold Gift-Wrapped Christmas Present Mystery Box!
-      drawRoundedBox(ctx, sx - 21, sy - 40, 42, 40, 6, "#dc2626", "#090d16", 2.8);
-      drawRoundedBox(ctx, sx - 23, sy - 43, 46, 11, 4, "#ef4444", "#090d16", 2.2);
-      // Golden Ribbon Cross & Festive Bow on Top
+      // 🎁 True 3D Isometric Red-and-Gold Gift-Wrapped Christmas Present Mystery Cube!
+      drawIsoBox(ctx, sx - 21, sy - 40, 42, 40, 12, 10, "#dc2626", "#f87171", "#991b1b", { stroke: "#090d16", lineWidth: 2.4 });
+      // Overhanging 3D Gift Box Lid
+      drawIsoBox(ctx, sx - 23, sy - 43, 46, 10, 12, 9, "#ef4444", "#fca5a5", "#b91c1c", { stroke: "#090d16", lineWidth: 2 });
+      // Golden Ribbon Cross Wrapping Front, Top & Right Depth Face!
       drawRect(ctx, sx - 4, sy - 42, 8, 41, "#facc15");
       drawRect(ctx, sx - 20, sy - 23, 40, 7, "#facc15");
+      // Top Face Ribbon Crossing
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.moveTo(sx - 4, sy - 43);
+      ctx.lineTo(sx + 4, sy - 43);
+      ctx.lineTo(sx + 16, sy - 52);
+      ctx.lineTo(sx + 8, sy - 52);
+      ctx.closePath();
+      ctx.fill();
+      // Right Side Face Ribbon
+      ctx.fillStyle = "#eab308";
+      ctx.beginPath();
+      ctx.moveTo(sx + 21, sy - 23);
+      ctx.lineTo(sx + 33, sy - 33);
+      ctx.lineTo(sx + 33, sy - 26);
+      ctx.lineTo(sx + 21, sy - 16);
+      ctx.closePath();
+      ctx.fill();
+      // Festive Silk Ribbon Bow on Top Center
       ctx.strokeStyle = "#fde047";
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.ellipse(sx - 8, sy - 47, 7, 4.2, -0.45, 0, Math.PI * 2);
-      ctx.ellipse(sx + 8, sy - 47, 7, 4.2, 0.45, 0, Math.PI * 2);
+      ctx.ellipse(sx - 2, sy - 52, 7, 4.2, -0.45, 0, Math.PI * 2);
+      ctx.ellipse(sx + 14, sy - 52, 7, 4.2, 0.45, 0, Math.PI * 2);
       ctx.stroke();
       drawCrispText(ctx, "?", sx, sy - 11, {
         size: 24,
@@ -7364,9 +8573,10 @@
       return;
     }
 
+    // 3D Floating Isometric Golden Serendipity Cube!
     const borderCol = Math.floor(time / 180) % 2 === 0 ? "#fde047" : "#e879f9";
-    drawRoundedBox(ctx, sx - 21, sy - 40, 42, 40, 7, "#d97706", "#090d16", 2.8);
-    drawRoundedBox(ctx, sx - 17, sy - 36, 34, 32, 5, "#facc15", borderCol, 2);
+    drawIsoBox(ctx, sx - 21, sy - 40, 42, 40, 12, 10, "#d97706", "#fef08a", "#92400e", { stroke: "#090d16", lineWidth: 2.5 });
+    drawRoundedBox(ctx, sx - 17, sy - 36, 34, 32, 4, "#facc15", borderCol, 2);
 
     // 4 Corner Arcade Rivets
     for (const [rx, ry] of [[-14, -33], [11, -33], [-14, -9], [11, -9]]) {
@@ -7392,28 +8602,67 @@
     const sy = cr.z - (cr.y || 0);
     if (sx < -80 || sx > 1360) return;
 
-    ctx.fillStyle = "rgba(0,0,0,0.28)";
-    ctx.beginPath();
-    ctx.ellipse(sx, sy, 22, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    const shakeX = (cr.hitShake || 0) > 0 ? ((cr.hitShake % 2 === 0 ? -3 : 3)) : 0;
+    const shakeX = (cr.hitShake || 0) > 0 ? (cr.hitShake % 2 === 0 ? -3 : 3) : 0;
     if (cr.kind === "barrel") {
-      drawRoundedBox(ctx, sx - 18 + shakeX, sy - 38, 36, 38, 10, "#92400e", "#090d16", 2.5);
-      drawRect(ctx, sx - 18 + shakeX, sy - 29, 36, 4, "#475569");
-      drawRect(ctx, sx - 18 + shakeX, sy - 13, 36, 4, "#475569");
+      // True 3D Cylindrical Shaded Oak/Steel Barrel with Curved Iron Hoops!
+      drawIsoCylinder(ctx, sx + shakeX, sy - 2, 18, 6.5, 36, "#92400e", "#d97706", "#451a03", "#b45309", {
+        stroke: "#090d16",
+        lineWidth: 2.2
+      });
+      // Curved Steel Hoops Wrapping Around Cylinder
+      ctx.save();
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 4;
+      for (const hy of [sy - 29, sy - 12]) {
+        ctx.beginPath();
+        ctx.ellipse(sx + shakeX, hy, 18, 5, 0, 0, Math.PI);
+        ctx.stroke();
+      }
+      ctx.restore();
     } else if (cr.kind === "tech_crate") {
-      drawRoundedBox(ctx, sx - 20 + shakeX, sy - 36, 40, 36, 5, "#1e293b", "#38bdf8", 2.5);
-      drawRect(ctx, sx - 12 + shakeX, sy - 22, 24, 6, "#4ade80");
+      // 3D Isometric Armored Tactical Supply Crate (Beveled Alloy + Glowing Status LEDs + Side Vents!)
+      drawIsoBox(ctx, sx - 20 + shakeX, sy - 36, 40, 36, 12, 10, "#1e293b", "#475569", "#0f172a", {
+        stroke: "#38bdf8",
+        lineWidth: 2.2,
+        shadow: 12
+      });
+      // Recessed Top Lid Handle & Front Status LED Bar
+      drawRect(ctx, sx - 13 + shakeX, sy - 23, 26, 7, "#090d16");
+      drawRect(ctx, sx - 11 + shakeX, sy - 21, 22, 3.5, "#4ade80");
+      // Shaded Side Cooling Louvers
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.4;
+      for (let vy = -28; vy <= -12; vy += 7) {
+        ctx.beginPath();
+        ctx.moveTo(sx + 23 + shakeX, sy + vy);
+        ctx.lineTo(sx + 29 + shakeX, sy + vy - 4);
+        ctx.stroke();
+      }
     } else {
-      drawRoundedBox(ctx, sx - 20 + shakeX, sy - 36, 40, 36, 4, "#b45309", "#090d16", 2.5);
+      // True 3D Isometric X-Braced Wooden Supply Crate!
+      drawIsoBox(ctx, sx - 20 + shakeX, sy - 36, 40, 36, 12, 10, "#b45309", "#f59e0b", "#78350f", {
+        stroke: "#090d16",
+        lineWidth: 2.3,
+        shadow: 12
+      });
+      // Recessed Front Frame & Diagonal Timber Cross-Brace
       ctx.strokeStyle = "#78350f";
       ctx.lineWidth = 3;
+      ctx.strokeRect(sx - 16 + shakeX, sy - 32, 32, 28);
       ctx.beginPath();
       ctx.moveTo(sx - 16 + shakeX, sy - 32);
       ctx.lineTo(sx + 16 + shakeX, sy - 4);
       ctx.moveTo(sx + 16 + shakeX, sy - 32);
       ctx.lineTo(sx - 16 + shakeX, sy - 4);
+      ctx.stroke();
+      // Sunlit Plank Grain Lines on Top Face
+      ctx.strokeStyle = "rgba(120, 53, 15, 0.45)";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(sx - 7 + shakeX, sy - 36);
+      ctx.lineTo(sx + 5 + shakeX, sy - 46);
+      ctx.moveTo(sx + 7 + shakeX, sy - 36);
+      ctx.lineTo(sx + 19 + shakeX, sy - 46);
       ctx.stroke();
     }
   }
@@ -7423,44 +8672,69 @@
     const sy = hz.z;
     if (sx < -120 || sx > 1400) return;
 
-    ctx.fillStyle = "rgba(239, 68, 68, 0.28)";
+    drawUnitShadow3D(ctx, sx, sy, 28, 7, hz.kind === "laser_drone" ? 18 : 0, { contactAlpha: 0.32 });
+    // Subtle Red Ground Danger Ring
+    ctx.strokeStyle = "rgba(239, 68, 68, 0.55)";
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(sx, sy, 28, 8, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.ellipse(sx, sy, 30, 8, 0, 0, Math.PI * 2);
+    ctx.stroke();
 
     ctx.save();
     ctx.translate(sx, sy - 18);
     if (hz.kind === "luggage_cart") {
-      drawRoundedBox(ctx, -24, -14, 48, 22, 4, "#eab308", "#090d16", 2.5);
-      drawRoundedBox(ctx, -16, -28, 30, 16, 3, "#dc2626", "#090d16", 2);
-      ctx.fillStyle = "#090d16";
-      ctx.beginPath();
-      ctx.arc(-14, 12, 6, 0, Math.PI * 2);
-      ctx.arc(14, 12, 6, 0, Math.PI * 2);
-      ctx.fill();
+      drawIsoBox(ctx, -24, -14, 48, 20, 10, 7, "#eab308", "#fef08a", "#a16207", { stroke: "#090d16", lineWidth: 2.2 });
+      drawIsoBox(ctx, -16, -30, 30, 16, 8, 6, "#dc2626", "#f87171", "#7f1d1d", { stroke: "#090d16", lineWidth: 1.8 });
+      for (const wx of [-14, 14]) {
+        ctx.fillStyle = "#090d16";
+        ctx.beginPath();
+        ctx.arc(wx, 12, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#cbd5e1";
+        ctx.beginPath();
+        ctx.arc(wx, 12, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
     } else if (hz.kind === "laser_drone") {
-      drawRoundedBox(ctx, -22, -8, 44, 16, 8, "#0f172a", "#ef4444", 2.5);
+      // Hovering 3D Metallic Dome Patrol Drone with Glowing Thruster Ring
+      const dGrad = ctx.createRadialGradient(-6, -6, 2, 0, 0, 22);
+      dGrad.addColorStop(0, "#64748b");
+      dGrad.addColorStop(0.55, "#1e293b");
+      dGrad.addColorStop(1, "#020617");
+      drawRoundedBox(ctx, -22, -9, 44, 18, 9, dGrad, "#ef4444", 2.4);
       drawRect(ctx, -14, -2, 28, 4, "#38bdf8");
+      ctx.fillStyle = "rgba(56, 189, 248, 0.45)";
+      ctx.beginPath();
+      ctx.ellipse(0, 11, 14, 3.5, 0, 0, Math.PI * 2);
+      ctx.fill();
     } else if (hz.kind === "snowball") {
       ctx.rotate(hz.angle || 0);
-      ctx.fillStyle = "#f8fafc";
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 3;
+      const sGrad = ctx.createRadialGradient(-7, -7, 3, 0, 0, 21);
+      sGrad.addColorStop(0, "#ffffff");
+      sGrad.addColorStop(0.6, "#e0f2fe");
+      sGrad.addColorStop(1, "#7dd3fc");
+      ctx.fillStyle = sGrad;
+      ctx.strokeStyle = "#0284c7";
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.arc(0, 0, 20, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     } else {
-      // Rolling Wooden Barrel!
+      // Rolling 3D Shaded Wooden Barrel!
       ctx.rotate(hz.angle || 0);
-      drawRoundedBox(ctx, -19, -19, 38, 38, 12, "#92400e", "#090d16", 2.5);
+      const bGrad = ctx.createRadialGradient(-6, -6, 3, 0, 0, 22);
+      bGrad.addColorStop(0, "#d97706");
+      bGrad.addColorStop(0.65, "#92400e");
+      bGrad.addColorStop(1, "#451a03");
+      drawRoundedBox(ctx, -19, -19, 38, 38, 12, bGrad, "#090d16", 2.4);
       drawRect(ctx, -18, -5, 36, 4, "#facc15");
       drawRect(ctx, -5, -18, 4, 36, "#475569");
     }
     ctx.restore();
 
     if (Math.floor(time / 140) % 2 === 0) {
-      drawCrispText(ctx, "⚠️ JUMP!", sx, sy - 46, { size: 13, align: "center", color: "#fde047" });
+      drawCrispText(ctx, "⚠️ JUMP!", sx, sy - 48, { size: 13, align: "center", color: "#fde047" });
     }
   }
 
@@ -7625,29 +8899,46 @@
     ctx.translate(tx, baseY);
     ctx.scale(scale, scale);
 
-    // Trunk + Snow Mound Base
-    ctx.fillStyle = "rgba(241, 245, 249, 0.85)";
+    // Directional Ground Shadow + Snow Mound Base + Cylindrical Shaded Trunk
+    drawUnitShadow3D(ctx, 0, 4, 52, 12, 0, { contactAlpha: 0.34 });
+    ctx.fillStyle = "rgba(241, 245, 249, 0.88)";
     ctx.beginPath();
     ctx.ellipse(0, 2, 46, 10, 0, 0, Math.PI * 2);
     ctx.fill();
-    drawRoundedBox(ctx, -9, -30, 18, 32, 3, "#5c3a21", "#090d16", 2);
+    drawIsoCylinder(ctx, 0, 2, 9.5, 4, 32, "#6b4226", "#9a5d34", "#3b2313", "#5c3a21", { shadow: false, innerRim: false });
 
-    // 3 Lush Layered Alpine Pine Tiers
+    // 3 Lush 2-Facet 3D Layered Alpine Pine Tiers (Sunlit Left + Shaded Deep-Forest Right!)
     const tiers = [
       { yBot: -24, yTop: -82, halfW: 52 },
       { yBot: -62, yTop: -120, halfW: 41 },
       { yBot: -102, yTop: -158, halfW: 28 }
     ];
     tiers.forEach((tr, ti) => {
-      ctx.fillStyle = ti === 1 ? "#15803d" : "#14532d";
+      // Sunlit Left Conical Half
+      ctx.fillStyle = ti === 1 ? "#16a34a" : "#15803d";
+      ctx.beginPath();
+      ctx.moveTo(-tr.halfW, tr.yBot);
+      ctx.lineTo(0, tr.yTop);
+      ctx.lineTo(0, tr.yBot + 5);
+      ctx.closePath();
+      ctx.fill();
+      // Shaded Right Conical Half
+      ctx.fillStyle = ti === 1 ? "#14532d" : "#052e16";
+      ctx.beginPath();
+      ctx.moveTo(0, tr.yTop);
+      ctx.lineTo(tr.halfW, tr.yBot);
+      ctx.lineTo(0, tr.yBot + 5);
+      ctx.closePath();
+      ctx.fill();
+      // Crisp Outer Silhouette Outline
       ctx.strokeStyle = "#090d16";
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.moveTo(-tr.halfW, tr.yBot);
       ctx.lineTo(0, tr.yTop);
       ctx.lineTo(tr.halfW, tr.yBot);
+      ctx.quadraticCurveTo(0, tr.yBot + 6, -tr.halfW, tr.yBot);
       ctx.closePath();
-      ctx.fill();
       ctx.stroke();
 
       // Golden Tinsel Swoop Across Tier
@@ -7700,12 +8991,12 @@
     ctx.fill();
     ctx.stroke();
 
-    // 3 Wrapped Christmas Gift Boxes Nestled Under the Tree!
-    drawRoundedBox(ctx, -36, -16, 18, 16, 2, "#dc2626", "#090d16", 1.6);
-    drawRect(ctx, -29, -16, 4, 16, "#fde047");
-    drawRoundedBox(ctx, 16, -18, 20, 18, 2, "#2563eb", "#090d16", 1.6);
+    // 3 True 3D Isometric Wrapped Christmas Gift Boxes Nestled Under the Tree!
+    drawIsoBox(ctx, -38, -16, 18, 16, 6, 5, "#dc2626", "#f87171", "#991b1b", { stroke: "#090d16", lineWidth: 1.5 });
+    drawRect(ctx, -31, -16, 4, 16, "#fde047");
+    drawIsoBox(ctx, 16, -18, 20, 18, 6, 5, "#2563eb", "#60a5fa", "#1e3a8a", { stroke: "#090d16", lineWidth: 1.5 });
     drawRect(ctx, 24, -18, 4, 18, "#facc15");
-    drawRoundedBox(ctx, -10, -13, 16, 13, 2, "#16a34a", "#090d16", 1.5);
+    drawIsoBox(ctx, -10, -13, 16, 13, 5, 4, "#16a34a", "#4ade80", "#14532d", { stroke: "#090d16", lineWidth: 1.4 });
     drawRect(ctx, -4, -13, 4, 13, "#ef4444");
 
     ctx.restore();
@@ -8245,6 +9536,43 @@
       drawRect(ctx, 2, -57, 5, 4, "#38bdf8");
       // Glowing Cyan Runeblade!
       drawRoundedBox(ctx, 12, -48, 22, 6, 2, "#38bdf8", "#ffffff", 1.5);
+    } else if (sm.kind === "key_sentinel") {
+      // Obwalden Red-White Heraldic Key Sentinel Knight!
+      const step = Math.sin(time * 0.018 + sm.id) * 4;
+      drawRoundedBox(ctx, -10 + step, -20, 8, 20, 2, "#ffffff", "#090d16", 2);
+      drawRoundedBox(ctx, 2 - step, -20, 8, 20, 2, "#dc2626", "#090d16", 2);
+      drawRoundedBox(ctx, -13, -46, 26, 28, 4, "#dc2626", "#facc15", 2.2);
+      drawRect(ctx, -12, -32, 24, 13, "#ffffff");
+      drawRoundedBox(ctx, -9, -60, 18, 15, 5, "#f8fafc", "#dc2626", 2);
+      drawRoundedBox(ctx, 12, -46, 24, 7, 2, "#facc15", "#ffffff", 1.5);
+    } else if (sm.kind === "golden_lion") {
+      // Thurgau Golden Heraldic Lion Summon!
+      const step = Math.sin(time * 0.022 + sm.id) * 5;
+      drawRoundedBox(ctx, -18 + step, -16, 8, 16, 3, "#ca8a04", "#090d16", 2);
+      drawRoundedBox(ctx, 8 - step, -16, 8, 16, 3, "#ca8a04", "#090d16", 2);
+      drawRoundedBox(ctx, -20, -34, 38, 20, 8, "#facc15", "#92400e", 2.2);
+      // Radiant Golden Mane & Head
+      ctx.fillStyle = "#b45309";
+      ctx.beginPath();
+      ctx.arc(16, -34, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.arc(18, -34, 10, 0, Math.PI * 2);
+      ctx.fill();
+      drawRect(ctx, 21, -37, 4, 3, "#dc2626");
+      drawRoundedBox(ctx, -30, -34 + step * 0.5, 12, 4, 2, "#facc15", "#92400e", 1.2);
+    } else if (sm.kind === "gold_drone") {
+      // Zug Sovereign Bullion Security Drone!
+      const hover = Math.sin(time * 0.015 + sm.id) * 6;
+      drawRoundedBox(ctx, -18, -58 + hover, 36, 16, 6, "#facc15", "#0284c7", 2.5);
+      drawRect(ctx, -14, -52 + hover, 28, 5, "#0284c7");
+      drawRect(ctx, -26, -63 + hover, 18, 3, "#e2e8f0");
+      drawRect(ctx, 8, -63 + hover, 18, 3, "#e2e8f0");
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(0, -49 + hover, 4.5, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
   }
@@ -8354,6 +9682,153 @@
       ctx.fillRect(sx - 26, 64, 52, Math.max(40, sz.z - 64));
       ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.85).toFixed(2)})`;
       ctx.fillRect(sx - 10, 64, 20, Math.max(40, sz.z - 64));
+    } else if (sz.kind === "sanctuary_ward" || sz.kind === "citadel_gate") {
+      // Obwalden Red-White Heraldic Sanctuary Ward / Citadel Gate!
+      ctx.fillStyle = sz.kind === "citadel_gate" ? "rgba(220, 38, 38, 0.28)" : "rgba(250, 204, 21, 0.22)";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(sx, sz.z, sz.radius, Math.max(24, sz.radius * 0.24), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      if (sz.kind === "citadel_gate") {
+        drawRoundedBox(ctx, sx - 44, sz.z - 108, 88, 108, 12, "#dc2626", "#facc15", 3);
+        drawRect(ctx, sx - 42, sz.z - 54, 84, 52, "#ffffff");
+        drawRoundedBox(ctx, sx - 16, sz.z - 86, 32, 64, 6, "#090d16", "#facc15", 2);
+      } else {
+        drawRect(ctx, sx - 6, sz.z - 36, 12, 34, "#dc2626");
+        drawRect(ctx, sx - 18, sz.z - 34, 36, 10, "#ffffff");
+      }
+    } else if (sz.kind === "alpine_barrage") {
+      // Nidwalden Silver Crossbow Volley Storm!
+      ctx.fillStyle = "rgba(220, 38, 38, 0.18)";
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(sx, sz.z, sz.radius, 28, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      for (let i = 0; i < 10; i++) {
+        const drop = (time * 0.55 + i * 29) % 190;
+        const bx = sx - sz.radius * 0.78 + ((i * 39) % Math.max(40, sz.radius * 1.55));
+        const by = sz.z - 190 + drop;
+        ctx.strokeStyle = "#f8fafc";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(bx - 10, by - 22);
+        ctx.lineTo(bx + 4, by);
+        ctx.stroke();
+      }
+    } else if (sz.kind === "market_freeze" || sz.kind === "sovereign_vault") {
+      // Zug Crypto-Blue Freeze / Sovereign Gold Vault!
+      ctx.fillStyle = sz.kind === "sovereign_vault" ? "rgba(250, 204, 21, 0.26)" : "rgba(2, 132, 199, 0.28)";
+      ctx.strokeStyle = sz.kind === "sovereign_vault" ? "#fde047" : "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(sx, sz.z, sz.radius, 28, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      if (sz.kind === "sovereign_vault") {
+        drawRoundedBox(ctx, sx - 42, sz.z - 72, 84, 68, 8, "#facc15", "#090d16", 3);
+        drawRoundedBox(ctx, sx - 20, sz.z - 52, 40, 28, 14, "#0284c7", "#ffffff", 2.5);
+      }
+    } else if (sz.kind === "acid_flask" || sz.kind === "remedy_mist" || sz.kind === "panacea_nova") {
+      // Basel-Landschaft Alchemical Acid / Pharma Remedy / Panacea Nova!
+      const isAcid = sz.kind === "acid_flask";
+      ctx.fillStyle = isAcid ? "rgba(74, 222, 128, 0.30)" : "rgba(248, 113, 113, 0.25)";
+      ctx.strokeStyle = isAcid ? "#22c55e" : "#ffffff";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.ellipse(sx, sz.z, sz.radius, 26, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      for (let b = 0; b < 7; b++) {
+        const rise = (time * 0.22 + b * 19) % 58;
+        const bx = sx + Math.sin(time * 0.008 + b * 1.6) * (sz.radius * 0.65);
+        ctx.fillStyle = isAcid ? "#86efac" : b % 2 === 0 ? "#ffffff" : "#ef4444";
+        ctx.beginPath();
+        ctx.arc(bx, sz.z - 6 - rise, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (sz.kind === "rheinfall_deluge" || sz.kind === "reuss_geyser" || sz.kind === "three_river_maelstrom") {
+      // Schaffhausen Rheinfall & Aargau Three-River Hydro Zones!
+      ctx.fillStyle = "rgba(14, 165, 233, 0.28)";
+      ctx.strokeStyle = "#e0f2fe";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(sx, sz.z, sz.radius, 28, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      const cols = sz.kind === "reuss_geyser" ? 3 : 5;
+      for (let g = 0; g < cols; g++) {
+        const gx = sx + (g - (cols - 1) / 2) * (sz.radius * 0.45);
+        const gh = 78 + Math.sin(time * 0.025 + g) * 26;
+        ctx.fillStyle = "rgba(186, 230, 253, 0.72)";
+        ctx.fillRect(gx - 12, sz.z - gh, 24, gh);
+        if (sz.kind === "three_river_maelstrom" && g < 3) {
+          const ang = time * 0.015 + g * 2.1;
+          drawStar5(ctx, sx + Math.cos(ang) * (sz.radius * 0.62), sz.z - 26 + Math.sin(ang) * 14, 10, "#ffffff");
+        }
+      }
+    } else if (sz.kind === "alpine_yodel" || sz.kind === "edelweiss_trap" || sz.kind === "santis_avalanche") {
+      // Appenzell Yodel Rings / Edelweiss Snare / Säntis Avalanche!
+      const ringR = sz.kind === "alpine_yodel" ? (sz.radius * ((time * 0.008) % 1)) : sz.radius;
+      ctx.fillStyle = sz.kind === "santis_avalanche" ? "rgba(224, 242, 254, 0.34)" : "rgba(74, 222, 128, 0.20)";
+      ctx.strokeStyle = sz.kind === "alpine_yodel" ? "#38bdf8" : "#ffffff";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(sx, sz.z, Math.max(18, ringR), Math.max(12, ringR * 0.26), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      if (sz.kind === "santis_avalanche") {
+        for (let k = 0; k < 8; k++) {
+          const drop = (time * 0.42 + k * 27) % 170;
+          const ax = sx - sz.radius * 0.75 + ((k * 43) % Math.max(40, sz.radius * 1.5));
+          ctx.fillStyle = "#f8fafc";
+          ctx.beginPath();
+          ctx.arc(ax, sz.z - 170 + drop, 11 + (k % 3) * 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    } else if (sz.kind === "alpine_cataclysm") {
+      // Graubünden Tri-League Cataclysm (Black Rock + Blue Frost + Gold Lightning)!
+      ctx.fillStyle = "rgba(2, 132, 199, 0.26)";
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(sx, sz.z, sz.radius, 30, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      for (let i = 0; i < 4; i++) {
+        const lx = sx - sz.radius * 0.6 + i * (sz.radius * 0.4);
+        ctx.strokeStyle = i % 2 === 0 ? "#fde047" : "#38bdf8";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(lx, 70);
+        ctx.lineTo(lx + 10, sz.z * 0.55);
+        ctx.lineTo(lx - 8, sz.z);
+        ctx.stroke();
+      }
+    } else if (sz.kind === "chrono_slow" || sz.kind === "grand_tourbillon") {
+      // Neuchâtel Horology Golden Swiss Watch Dial & Tourbillon Gears!
+      ctx.fillStyle = sz.kind === "grand_tourbillon" ? "rgba(250, 204, 21, 0.24)" : "rgba(21, 128, 61, 0.22)";
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.ellipse(sx, sz.z, sz.radius, Math.max(26, sz.radius * 0.28), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Rotating Clock Hands
+      const hAng = time * 0.004;
+      const mAng = time * 0.025;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(sx, sz.z);
+      ctx.lineTo(sx + Math.cos(hAng) * sz.radius * 0.52, sz.z + Math.sin(hAng) * sz.radius * 0.14);
+      ctx.moveTo(sx, sz.z);
+      ctx.lineTo(sx + Math.cos(mAng) * sz.radius * 0.82, sz.z + Math.sin(mAng) * sz.radius * 0.22);
+      ctx.stroke();
     }
     ctx.restore();
   }
@@ -8493,6 +9968,75 @@
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 2.5;
       ctx.stroke();
+    } else if (orb.visualKind === "heraldic_key") {
+      // Obwalden Spinning Counterchanged Red-White Key!
+      ctx.rotate(time * 0.03 * dir);
+      drawRoundedBox(ctx, -16, -4, 26, 8, 3, "#dc2626", "#ffffff", 1.8);
+      drawRect(ctx, 4, -10, 8, 20, "#ffffff");
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(-18, 0, 7, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (orb.visualKind === "twin_bolt") {
+      // Nidwalden Silver Double-Bitted Crossbow Bolt!
+      ctx.scale(dir, 1);
+      drawRoundedBox(ctx, -20, -3, 36, 6, 2, "#f8fafc", "#dc2626", 1.5);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.beginPath();
+      ctx.moveTo(14, -7);
+      ctx.lineTo(27, 0);
+      ctx.lineTo(14, 7);
+      ctx.closePath();
+      ctx.fill();
+    } else if (orb.visualKind === "gold_bullion") {
+      // Zug Spinning Swiss Gold Bullion Bar!
+      ctx.rotate(time * 0.038 * dir);
+      drawRoundedBox(ctx, -14, -7, 28, 14, 3, "#facc15", "#ffffff", 2);
+      drawRect(ctx, -8, -3, 16, 6, "#ca8a04");
+    } else if (orb.visualKind === "rhine_wave") {
+      // Schaffhausen Foaming Rheinfall Torrent Crest!
+      ctx.scale(dir, 1);
+      ctx.strokeStyle = "#0284c7";
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.arc(-8, 4, 26, -0.95, 0.95);
+      ctx.stroke();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+    } else if (orb.visualKind === "tri_orb") {
+      // Graubünden Tri-League Elemental Orb!
+      ctx.fillStyle = orb.color || "#0284c7";
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (orb.visualKind === "lion_claw") {
+      // Thurgau Golden Twin Lion Claw Wave!
+      ctx.scale(dir, 1);
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(-10, -4, 22, -0.8, 0.8);
+      ctx.stroke();
+      ctx.strokeStyle = "#16a34a";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(-4, 6, 20, -0.75, 0.75);
+      ctx.stroke();
+    } else if (orb.visualKind === "chrono_gear") {
+      // Neuchâtel Spinning Golden Horology Gear!
+      ctx.rotate(time * 0.04);
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 12, 0, Math.PI * 2);
+      ctx.stroke();
+      drawRect(ctx, -16, -2, 32, 4, "#fde047");
+      drawRect(ctx, -2, -16, 4, 32, "#fde047");
     } else {
       ctx.beginPath();
       ctx.arc(0, 0, 17, 0, Math.PI * 2);
@@ -9019,6 +10563,15 @@
     FONT_MONO,
     drawRect,
     drawRoundedBox,
+    getDepthPerspectiveScale,
+    getDirectionalShadowVec,
+    drawCastShadow,
+    drawUnitShadow3D,
+    drawGroundTacticalRing,
+    drawIsoBox,
+    drawIsoCylinder,
+    drawFacetedMountain,
+    drawPerspectiveStreetSurface,
     drawCrispText,
     drawSwissFlag,
     drawCantonFlag,
