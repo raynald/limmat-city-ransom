@@ -29,7 +29,7 @@
   function toggleHolidayMode() {
     return setHolidayMode(!holidayModeEnabled);
   } // "en" | "zh" | "de"
-  const GAME_VERSION = "2.0.0";
+  const GAME_VERSION = "2.1.0";
 
   const I18N = {
     en: {
@@ -57,7 +57,7 @@
       ctrlMenus: "Mission / Stats",
       titleBanner: "=== SWISS 26-CANTON STORY RPG — CHOOSE YOUR CANTON & FATE ===",
       titleLine1: "1. SELECT YOUR SWISS CANTON HERO (26 Flag-Dressed Canton Champions, 104 Skills)!",
-      titleLine2: "2. BEGIN RIGHT IN YOUR HOME CANTON — explore 87 Swiss Zones & local cantonal hubs!",
+      titleLine2: "2. BEGIN IN YOUR HOME CANTON — explore 140 Zones across Switzerland, 25 Countries & Silicon Valley!",
       titleLine3: "3. CHOOSE MISSIONS & DIALOGUE — Success OR Failure dynamically branches Switzerland's story!",
       titleLine4: "4. RIDE SBB, Trams, Lake Ships, Mountain Railways & Rega — unlock 4 Distinct Story Endings!",
       titleLine5: "5. SWITCH UI LANGUAGE ANYTIME: English • 中文 • Deutsch!",
@@ -301,7 +301,7 @@
       ctrlMenus: "任务 / 状态",
       titleBanner: "=== 瑞士 26 州剧情向 RPG —— 选州英雄、游全瑞、定命运 ===",
       titleLine1: "1. 从瑞士全部 26 个州挑选专属【州旗服饰英雄】（共 104 个特色技能）！",
-      titleLine2: "2. 直接从你的家乡州启程 —— 畅游全瑞士 87 个特色场景与各州地方交通枢纽！",
+      titleLine2: "2. 直接从你的家乡州启程 —— 畅游全瑞士、25国国际大都会与旧金山硅谷共 140 个特色场景！",
       titleLine3: "3. 自由接取剧情任务与分支抉择 —— 任务【成功】或【失败】都会真正改变剧情走向！",
       titleLine4: "4. 搭乘 SBB 列车、湖船、登山缆车与 Rega 直升机，解锁 4 种截然不同的多分支结局！",
       titleLine5: "5. 随时切换纯正界面语言：English • 中文 • Deutsch！",
@@ -545,7 +545,7 @@
       ctrlMenus: "Mission / Werte",
       titleBanner: "=== SCHWEIZER 26-KANTONE STORY-RPG — KANTON WÄHLEN & SCHICKSAL FORMEN ===",
       titleLine1: "1. WÄHLE DEINEN KANTONSHELDEN aus allen 26 Schweizer Kantonen (104 Skills & Kantonsflaggen)!",
-      titleLine2: "2. STARTE DIREKT IM HEIMATKANTON — 87 Schweizer Zonen, Bergbahnen & lokale Hubs!",
+      titleLine2: "2. STARTE IM HEIMATKANTON — 140 Zonen in der Schweiz, 25 Ländern & im Silicon Valley!",
       titleLine3: "3. WÄHLE MISSIONEN & DIALOGE — Erfolg ODER Scheitern verändert den gesamten Story-Verlauf!",
       titleLine4: "4. FAHRE MIT SBB, Tram, Schiff & Rega — schalte 4 verschiedene Story-Enden frei!",
       titleLine5: "5. SPRACHE JEDERZEIT WECHSELN: English • 中文 • Deutsch!",
@@ -1729,10 +1729,10 @@
         : "🎭 BRANCHING STORY RPG: PICK CANTON → START AT HOME → SHAPE FATE!";
     const rpgCardSub =
       currentLang === "zh"
-        ? "全瑞 87 个特色场景与地方交通枢纽 • 任务成功与失败均可解锁 4 种结局"
+        ? "全瑞 + 25国 + 硅谷 140 个场景、VIA铁路与a16z创投 • 任务成败解锁 4 种结局"
         : currentLang === "de"
-        ? "87 Schweizer Zonen & lokale Hubs • Erfolg & Scheitern formen 4 Enden"
-        : "87 Swiss Zones & Local Hubs • Mission Success OR Failure Branches 4 Endings";
+        ? "140 Zonen (Schweiz, 25 Länder & Silicon Valley) • Erfolg & Scheitern formen 4 Enden"
+        : "140 Zones (26 Swiss Cantons, 25 Countries & Silicon Valley) • 4 Branching Endings";
     drawCrispText(ctx, rpgCardTitle, 670, 545, { size: 12.5, align: "center", color: "#fde047", outline: null });
     drawCrispText(ctx, rpgCardSub, 670, 570, { size: 11.5, align: "center", color: "#bae6fd", outline: null });
 

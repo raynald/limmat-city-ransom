@@ -357,13 +357,13 @@
     {
       chapter: 5,
       codeName: {
-        en: "RED ALERT: CANADA & SILICON VALLEY",
-        zh: "红色警报：加拿大与硅谷 AI 峰会",
+        en: "CODE CRIMSON: CANADA & SILICON VALLEY",
+        zh: "紧急行动：加拿大与硅谷 AI 硅谷中心",
         de: "ALARMSTUFE ROT: KANADA & SILICON VALLEY"
       },
       title: {
         en: "5. TORONTO & VANCOUVER -> UNITED SFO -> SILICON VALLEY!",
-        zh: "5. 多伦多 & 温哥华 -> 美联航飞旧金山 -> 出租车赴硅谷！",
+        zh: "5. 多伦多 & 温哥华 -> 美联航飞旧金山 -> BART/Caltrain/Waymo 赴硅谷！",
         de: "5. TORONTO & VANCOUVER -> UNITED SFO -> SILICON VALLEY!"
       },
       giver: {
@@ -380,32 +380,32 @@
         en: [
           "🚨 MI6 FLASH: Big Ueli KIDNAPPED AMBASSADOR KELLER! (+CHF 1,500 Wired!)",
           "1) Enter Heathrow / Int'l Airport [E] to fly to TORONTO or VANCOUVER,",
-          "   ride VIA Rail west, & decrypt the Pacific Relay at VANCOUVER GASTOWN!",
+          "   ride VIA Rail Canada west, & decrypt the Pacific Relay at VANCOUVER GASTOWN!",
           "2) Enter YVR Airport Gate [E] to fly UNITED AIRLINES (CHF 290) to SFO,",
-          "   walk to the SFO TAXI STAND [E] (42 km) -> SILICON VALLEY ★ AI KEYNOTE!"
+          "   ride BART/Caltrain/Waymo [E] -> CUPERTINO RING ★ AI KEYNOTE (plus a16z & AI Labs)!"
         ],
         zh: [
           "🚨 紧急警报：凯勒大使遭 Big Ueli 绑架！（已汇入 CHF 1,500 跨洋行动经费！）",
-          "1) 走到国际机场登机口按 [E] 飞往【多伦多】或【温哥华】，可体验 VIA 铁路，",
+          "1) 走到国际机场登机口按 [E] 飞往【多伦多】或【温哥华】，可乘加拿大 VIA Rail 铁路，",
           "   在温哥华煤气镇 (GASTOWN) 破译太平洋中继信号！",
-          "2) 在温哥华机场按 [E] 乘美联航飞抵【旧金山机场 SFO】，走到出租车站 [E]",
-          "   乘车（42公里）前往【硅谷 SILICON VALLEY】参加全球 ★ AI 大会主题演讲！"
+          "2) 在温哥华机场按 [E] 乘美联航飞抵【旧金山机场 SFO】，乘 BART/Caltrain/Waymo [E]",
+          "   前往【库比蒂诺环形总部】参加 ★ AI 主题演讲（还可顺路解锁硅谷前沿AI与a16z剧情）！"
         ],
         de: [
           "🚨 MI6-ALARM: Big Ueli hat BOTSCHAFTER KELLER ENTFÜHRT! (+CHF 1'500 überwiesen!)",
-          "1) Am Flughafen [E] nach TORONTO oder VANCOUVER fliegen, mit VIA Rail",
+          "1) Am Flughafen [E] nach TORONTO oder VANCOUVER fliegen, mit VIA Rail Canada",
           "   westwärts fahren & das Signal in VANCOUVER GASTOWN entschlüsseln!",
-          "2) Am YVR-Gate [E] mit UNITED nach SFO fliegen, am TAXISTAND [E] (42 km)",
-          "   ins SILICON VALLEY fahren & die ★ AI KEYNOTE besuchen!"
+          "2) Am YVR-Gate [E] mit UNITED nach SFO fliegen, per BART/Caltrain/Waymo [E]",
+          "   nach CUPERTINO RING fahren & die ★ AI KEYNOTE besuchen (plus a16z & AI Labs)!"
         ]
       },
       hudHint: (st) => {
         if (!st.canadaDone) {
           if (st.zoneIndex === 37) {
             return L({
-              en: "MISSION 5A: In Toronto! Train at CN Tower Lab or enter Union Station [E] / walk right to VANCOUVER!",
-              zh: "任务 5A：已抵多伦多！可在 CN塔特训，或进火车站 [E] / 向右前往【温哥华】！",
-              de: "MISSION 5A: In Toronto! Am CN Tower trainieren oder ab Union Station [E] nach VANCOUVER!"
+              en: "MISSION 5A: In Toronto! Train at CN Tower Lab or enter Union Station [E] (VIA Rail) -> VANCOUVER!",
+              zh: "任务 5A：已抵多伦多！可在 CN塔特训，或进联合车站 [E] 乘加拿大 VIA Rail 赴【温哥华】！",
+              de: "MISSION 5A: In Toronto! Am CN Tower trainieren oder ab Union Station [E] (VIA Rail) nach VANCOUVER!"
             });
           }
           if (st.zoneIndex === 38) {
@@ -423,16 +423,16 @@
         }
         if (st.zoneIndex === 22) {
           return L({
-            en: "MISSION 5B: At SFO! Walk right to the YELLOW CAB STAND [E] (42 km) -> SILICON VALLEY!",
-            zh: "MISSION 5B：已抵旧金山机场 SFO！向右走到黄色出租车站按 [E] 前往【硅谷】！",
-            de: "MISSION 5B: Am SFO! Rechts zum TAXISTAND gehen [E] (42 km) -> SILICON VALLEY!"
+            en: "MISSION 5B: At SFO! Board CALTRAIN / WAYMO [E] -> CUPERTINO RING (or BART -> SF Frontier AI Labs)!",
+            zh: "MISSION 5B：已抵旧金山机场 SFO！乘 Caltrain / Waymo [E] 赴【库比蒂诺环形总部】（或 BART 去 AI 实验室）！",
+            de: "MISSION 5B: Am SFO! Mit CALTRAIN / WAYMO [E] -> CUPERTINO RING (oder BART -> SF AI Labs)!"
           });
         }
         if (st.zoneIndex === 23) {
           return L({
-            en: "MISSION 5B: Enter GLOBAL AI CONFERENCE HALL [E] & attend the ★ AI Keynote!",
-            zh: "任务 5B：按 [E] 进入硅谷全球 AI 峰会大厅参加 ★ AI 主题演讲！",
-            de: "MISSION 5B: In der GLOBAL AI CONFERENCE HALL [E] die ★ AI Keynote besuchen!"
+            en: "MISSION 5B: Enter INFINITE RING • GLOBAL AI SUMMIT [E] & attend the ★ AI Keynote!",
+            zh: "任务 5B：按 [E] 进入库比蒂诺环形总部全球 AI 峰会参加 ★ AI 主题演讲！",
+            de: "MISSION 5B: Im INFINITE RING • GLOBAL AI SUMMIT [E] die ★ AI Keynote besuchen!"
           });
         }
         return L({
@@ -1281,6 +1281,194 @@
           de: "⚛️ OP ANTIMATERIE: Ab Zürich HB / SBB [E] per SBB IC1 -> GENÈVE CORNAVIN -> CERN!"
         });
       }
+    },
+    {
+      id: "op_silicon_valley",
+      opKey: "siliconValley",
+      targetZoneId: 133,
+      canton: "US",
+      rewardChf: 3650,
+      rewardLevels: 2,
+      icon: "💻",
+      shortTitle: {
+        en: "OP CEREBRAL VALLEY: AI & a16z",
+        zh: "硅谷风云：前沿AI、独角兽与a16z风投",
+        de: "OP CEREBRAL VALLEY: KI & a16z"
+      },
+      subTag: {
+        en: "SF Bay Area & Silicon Valley • 4 Stages",
+        zh: "旧金山湾区与硅谷 • 4大主线+天使投资",
+        de: "SF Bay Area & Silicon Valley • 4 Etappen"
+      },
+      codeName: {
+        en: "💻 OP CEREBRAL VALLEY: SILICON VALLEY",
+        zh: "💻 硅谷脑谷行动：前沿AI实验室、YC与a16z创投",
+        de: "💻 OP CEREBRAL VALLEY: SILICON VALLEY"
+      },
+      title: {
+        en: "CONQUER SILICON VALLEY: FRONTIER AI -> DEMO DAY -> a16z -> GPU FORGE!",
+        zh: "称霸硅谷：守卫前沿AI权重 → YC路演 → 沙丘路a16z风投 → 锁定GPU晶圆库！",
+        de: "SILICON VALLEY EROBERN: KI-LABS -> DEMO DAY -> a16z -> GPU-TRESOR!"
+      },
+      giver: {
+        en: "DR. MAYA LIN (CEREBRAL VALLEY) & a16z SAND HILL RD",
+        zh: "林博士（旧金山前沿AI）& 沙丘路 a16z 顶级风投",
+        de: "DR. MAYA LIN (SF KI-LABS) & a16z SAND HILL ROAD"
+      },
+      rewardLabel: {
+        en: "+CHF 3,650 • ANGEL VC • DRONE",
+        zh: "+CHF 3,650 • 天使投资 • 战机无人机",
+        de: "+CHF 3'650 • ANGEL-VC • DROHNE"
+      },
+      getChecklist: (story) => {
+        const op = story && story.specialOps ? story.specialOps.siliconValley : null;
+        const s1 = Boolean(op && op.aiLabDone);
+        const s2 = Boolean(op && op.demoDayDone);
+        const s3 = Boolean(op && op.a16zDone);
+        const s4 = Boolean(op && (op.gpuVaultDone || op.completed));
+        const angels = (op && op.angelInvestments) || 0;
+        return [
+          {
+            done: s1,
+            text: L({
+              en: "Stage 1 (SF Frontier AI Labs #133): Secure 100K-GPU Model Weights [E] (+CHF 350)",
+              zh: "第1站（旧金山前沿AI实验室 #133）：保护10万卡模型权重 [E] (+CHF 350)",
+              de: "Etappe 1 (SF Frontier AI Labs #133): 100K-GPU Gewichte sichern [E] (+CHF 350)"
+            })
+          },
+          {
+            done: s2,
+            text: L({
+              en: "Stage 2 (SoMa Incubator #134): Pitch at Startup Demo Day [E] (+CHF 600 Seed Round)",
+              zh: "第2站（SoMa 孵化器 #134）：参加创业 Demo Day 路演 [E] (+CHF 600 种子轮)",
+              de: "Etappe 2 (SoMa Incubator #134): Demo Day Pitch [E] (+CHF 600 Seed-Runde)"
+            })
+          },
+          {
+            done: s3,
+            text: L({
+              en: `Stage 3 (Sand Hill Rd a16z #135): Close a16z Series A (+CHF 1,200) & Angel Invest (${angels} deals)`,
+              zh: `第3站（门洛帕克沙丘路 a16z #135）：拿下A轮融资 (+CHF 1,200) 并体验天使投资（已投${angels}笔）`,
+              de: `Etappe 3 (Sand Hill Rd a16z #135): a16z Series A (+CHF 1'200) & Angel-Invest (${angels} Deals)`
+            })
+          },
+          {
+            done: s4,
+            text: L({
+              en: "Stage 4 (Santa Clara GPU Forge #138): Lock Exascale GPU Vault [E] (+CHF 1,500 + Free Drone!)",
+              zh: "第4站（圣克拉拉 GPU 铸造厂 #138）：锁定百亿亿次 GPU 晶圆金库 [E] (+CHF 1,500 + 无人机！)",
+              de: "Etappe 4 (Santa Clara GPU Forge #138): Exascale GPU-Tresor sperren [E] (+CHF 1'500 + Drohne!)"
+            })
+          }
+        ];
+      },
+      getRouteSteps: (zoneIndex) => {
+        const bayIds = new Set([22, 23, 132, 133, 134, 135, 136, 137, 138, 139]);
+        if (bayIds.has(zoneIndex)) {
+          return L({
+            en: [
+              "✓ IN SF BAY AREA & SILICON VALLEY! Use BART, Caltrain Electric, Waymo or walk street-to-street!",
+              "• Walk/Ride East-South: SFO (22) -> Golden Gate (132) -> AI Labs (133) -> SoMa YC (134) -> Palo Alto (136)",
+              "• -> a16z Sand Hill Rd (135) -> Mountain View Big Tech (137) -> Cupertino (23) -> Santa Clara GPU (138)!"
+            ],
+            zh: [
+              "✓ 已抵达【旧金山湾区与硅谷】！可自由乘坐 BART、Caltrain、Waymo 无人车或跨街步行！",
+              "• 全线打通：SFO机场(22) → 金门大桥(132) → 前沿AI(133) → SoMa孵化器(134) → 斯坦福(136)",
+              "• → 沙丘路 a16z(135) → 山景城大厂(137) → 库比蒂诺(23) → 圣克拉拉 GPU 晶圆库(138)！"
+            ],
+            de: [
+              "✓ IN DER SF BAY AREA & IM SILICON VALLEY! Nutze BART, Caltrain, Waymo oder geh zu Fuss!",
+              "• Korridor: SFO (22) -> Golden Gate (132) -> AI Labs (133) -> SoMa YC (134) -> Palo Alto (136)",
+              "• -> a16z Sand Hill Rd (135) -> Mountain View Big Tech (137) -> Cupertino (23) -> Santa Clara GPU (138)!"
+            ]
+          });
+        }
+        return L({
+          en: [
+            "1) From Zürich HB [E], take SBB S16 -> FLUGHAFEN ZÜRICH (ZRH) (or any Int'l Airport).",
+            "2) At ZRH Airport Gate [E], select [SF BAY & SILICON VALLEY] -> SFO AIRPORT (United Airlines).",
+            "3) At SFO, board BART -> SF Frontier AI Labs (133) or Caltrain -> a16z Sand Hill Rd (135)!"
+          ],
+          zh: [
+            "1) 从苏黎世 HB [E] 乘 SBB S16 前往【苏黎世机场 FLUGHAFEN ZÜRICH (ZRH)】（或任意国际机场）。",
+            "2) 在机场登机口按 [E]，选择【SF BAY & SILICON VALLEY】分页飞往【旧金山 SFO】（美联航）。",
+            "3) 抵达 SFO 后乘 BART 直达前沿 AI 实验室 (133)，或乘 Caltrain 直达沙丘路 a16z (135)！"
+          ],
+          de: [
+            "1) Ab Zürich HB [E] per SBB S16 -> FLUGHAFEN ZÜRICH (ZRH) (oder anderer Int'l Airport).",
+            "2) Am Airport-Gate [E] Tab [SF BAY & SILICON VALLEY] -> SFO AIRPORT (United Airlines).",
+            "3) Ab SFO per BART -> SF Frontier AI Labs (133) oder Caltrain -> a16z Sand Hill Rd (135)!"
+          ]
+        });
+      },
+      hudHint: (st) => {
+        const op = st.specialOps ? st.specialOps.siliconValley : null;
+        if (op && op.completed) {
+          return L({
+            en: "✅ OP CEREBRAL VALLEY COMPLETE! Visit a16z Sand Hill Rd (#135) anytime to Angel Invest!",
+            zh: "✅ 硅谷脑谷战役全通关！随时可回沙丘路 a16z (#135) 进行独角兽天使投资赚取巨额回报！",
+            de: "✅ OP CEREBRAL VALLEY ERLEDIGT! Besuche a16z Sand Hill Rd (#135) jederzeit für Angel-Deals!"
+          });
+        }
+        if (!op || !op.aiLabDone) {
+          return L(
+            st.zoneIndex === 133
+              ? {
+                  en: "🧠 SV 1/4: Talk to DR. MAYA LIN [E] or enter FRONTIER AI LAB HQ [E] to secure Model Weights!",
+                  zh: "🧠 硅谷 1/4：与林博士对话 [E] 或进入【前沿AI实验室总部】保护10万卡模型权重！",
+                  de: "🧠 SV 1/4: Sprich mit DR. MAYA LIN [E] oder betritt FRONTIER AI LAB HQ [E]!"
+                }
+              : {
+                  en: "🧠 SV 1/4: Fly to SFO (22) & ride BART [E] to SF FRONTIER AI LABS (Cerebral Valley)!",
+                  zh: "🧠 硅谷 1/4：飞抵旧金山 SFO (22)，乘 BART [E] 前往【旧金山前沿AI实验室】！",
+                  de: "🧠 SV 1/4: Flieg nach SFO (22) & fahr per BART [E] zu SF FRONTIER AI LABS!"
+                }
+          );
+        }
+        if (!op.demoDayDone) {
+          return L(
+            st.zoneIndex === 134
+              ? {
+                  en: "🚀 SV 2/4: Enter SOUTH PARK INCUBATOR [E] & pitch at ★ Demo Day (+CHF 600 Seed Round)!",
+                  zh: "🚀 硅谷 2/4：进入【SoMa 创业孵化器】[E] 参加 ★ Demo Day 路演拿下种子轮 (+CHF 600)！",
+                  de: "🚀 SV 2/4: Im SOUTH PARK INCUBATOR [E] beim ★ Demo Day pitchen (+CHF 600)!"
+                }
+              : {
+                  en: "🚀 SV 2/4: Walk RIGHT ► or take BART/Caltrain [E] to SOMA STARTUPS / YC (#134)!",
+                  zh: "🚀 硅谷 2/4：向右步行 ► 或乘 BART/Caltrain [E] 前往【SoMa 创业孵化器 YC】！",
+                  de: "🚀 SV 2/4: Rechts ► gehen oder per BART/Caltrain [E] zu SOMA STARTUPS / YC!"
+                }
+          );
+        }
+        if (!op.a16zDone) {
+          return L(
+            st.zoneIndex === 135
+              ? {
+                  en: "💎 SV 3/4: Meet a16z PARTNERS [E] or enter SAND HILL RD VENTURE SALON [E] (+CHF 1,200 & Angel VC)!",
+                  zh: "💎 硅谷 3/4：与 a16z 合伙人对话 [E] 或进沙丘路风投沙龙拿下 A 轮融资与天使投资！",
+                  de: "💎 SV 3/4: Triff die a16z PARTNER [E] oder betritt den SAND HILL RD SALON [E]!"
+                }
+              : {
+                  en: "💎 SV 3/4: Ride CALTRAIN / WAYMO [E] south to a16z / SAND HILL RD (Menlo Park #135)!",
+                  zh: "💎 硅谷 3/4：乘 Caltrain 或 Waymo [E] 南下门洛帕克【沙丘路 a16z 风投大道】！",
+                  de: "💎 SV 3/4: Per CALTRAIN / WAYMO [E] nach a16z / SAND HILL RD (Menlo Park)!"
+                }
+          );
+        }
+        return L(
+          st.zoneIndex === 138
+            ? {
+                en: "⚡ SV 4/4: Enter SANTA CLARA EXASCALE GPU VAULT [E] to lock the foundry (+CHF 1,500 + Drone)!",
+                zh: "⚡ 硅谷 4/4：进入【圣克拉拉 GPU 铸造金库】[E] 完成封锁（+CHF 1,500 + 免费无人机）！",
+                de: "⚡ SV 4/4: Im SANTA CLARA GPU VAULT [E] den Tresor sperren (+CHF 1'500 + Drohne)!"
+              }
+            : {
+                en: "⚡ SV 4/4: Ride CALTRAIN / WAYMO [E] (past Big Tech & Cupertino) to SANTA CLARA GPU FORGE (#138)!",
+                zh: "⚡ 硅谷 4/4：乘 Caltrain / Waymo [E] 经山景城大厂与库比蒂诺赴【圣克拉拉 GPU 铸造厂】！",
+                de: "⚡ SV 4/4: Per CALTRAIN / WAYMO [E] weiter zur SANTA CLARA GPU FORGE (#138)!"
+              }
+        );
+      }
     }
   ];
 
@@ -1290,10 +1478,10 @@
     panelW: 1176,
     panelH: 656,
     listX: 72,
-    listY: 148,
+    listY: 146,
     listW: 350,
-    rowH: 88,
-    rowStep: 98,
+    rowH: 76,
+    rowStep: 84,
     trackBtn: { x: 446, y: 594, w: 368, h: 52 },
     resumeBtn: { x: 830, y: 594, w: 368, h: 52 }
   };
@@ -1335,6 +1523,14 @@
         cern: {
           completed: false,
           consoleSecured: false
+        },
+        siliconValley: {
+          completed: false,
+          aiLabDone: false,
+          demoDayDone: false,
+          a16zDone: false,
+          gpuVaultDone: false,
+          angelInvestments: 0
         }
       },
       showDossier: true
@@ -1383,6 +1579,7 @@
     if (story.specialOps.bunker && story.specialOps.bunker.completed) c++;
     if (story.specialOps.airbase && story.specialOps.airbase.completed) c++;
     if (story.specialOps.cern && story.specialOps.cern.completed) c++;
+    if (story.specialOps.siliconValley && story.specialOps.siliconValley.completed) c++;
     return c;
   }
 
@@ -1394,6 +1591,9 @@
     else if (zoneIndex === 72 && ops && ops.bunker && !ops.bunker.completed) activeId = "op_bunker";
     else if (zoneIndex === 69 && ops && ops.airbase && !ops.airbase.completed) activeId = "op_airbase";
     else if (zoneIndex === 14 && ops && ops.cern && !ops.cern.completed) activeId = "op_cern";
+    else if ([132, 133, 134, 135, 136, 137, 138, 139].includes(zoneIndex) && ops && ops.siliconValley && !ops.siliconValley.completed) {
+      activeId = "op_silicon_valley";
+    }
 
     const stateArg = {
       zoneIndex,
@@ -1441,6 +1641,13 @@
     if (sp) {
       const opDone = Boolean(story && story.specialOps && story.specialOps[sp.opKey] && story.specialOps[sp.opKey].completed);
       if (!opDone) {
+        if (sp.id === "op_silicon_valley") {
+          const svOp = story && story.specialOps ? story.specialOps.siliconValley : null;
+          const nextSvZone = !svOp || !svOp.aiLabDone ? 133 : !svOp.demoDayDone ? 134 : !svOp.a16zDone ? 135 : 138;
+          if (currZ && currZ.city === "USA") return nextSvZone;
+          if (currZ && currZ.isIntlAirport) return 22; // Fly directly to SFO!
+          return 4; // Head to Flughafen Zürich (ZRH) first!
+        }
         if (sp.id === "op_cern") {
           if (currentZoneId === 13) return 14;
           if (currZ && currZ.isSBBHub) return 13;
@@ -1552,6 +1759,46 @@
       };
     }
 
+    if (zoneIndex === 133) {
+      const svOp = story && story.specialOps ? story.specialOps.siliconValley : null;
+      return {
+        id: "dr_maya_lin",
+        name: L({ en: "DR. MAYA LIN (CHIEF AI SCIENTIST)", zh: "林玛雅博士（前沿AI首席科学家）", de: "DR. MAYA LIN (KI-FORSCHERIN)" }),
+        role: L(
+          svOp && svOp.aiLabDone
+            ? { en: "✓ AGI WEIGHTS SECURED [E]", zh: "✓ 前沿模型权重已加密 [E]", de: "✓ KI-GEWICHTE GESICHERT [E]" }
+            : { en: "🧠 STAGE 1: AI LAB BRIEFING [E]", zh: "🧠 第1站：前沿AI实验室简报 [E]", de: "🧠 ETAPPE 1: KI-LAB BRIEFING [E]" }
+        ),
+        x: 780,
+        z: 462,
+        shirt: "#0284c7",
+        pants: "#0f172a",
+        hair: "#1e1b4b",
+        skin: "#f6ccb0",
+        style: "tie"
+      };
+    }
+
+    if (zoneIndex === 135) {
+      const svOp = story && story.specialOps ? story.specialOps.siliconValley : null;
+      return {
+        id: "a16z_partners",
+        name: L({ en: "MARC & BEN (a16z PARTNERS)", zh: "马克与本（a16z 沙丘路风投合伙人）", de: "MARC & BEN (a16z PARTNER)" }),
+        role: L(
+          svOp && svOp.a16zDone
+            ? { en: "💎 ANGEL INVESTING SALON [E]", zh: "💎 独角兽天使投资沙龙 [E]", de: "💎 ANGEL-INVESTING SALON [E]" }
+            : { en: "💎 STAGE 3: a16z SERIES A PITCH [E]", zh: "💎 第3站：a16z A轮风投路演 [E]", de: "💎 ETAPPE 3: a16z SERIES-A PITCH [E]" }
+        ),
+        x: 790,
+        z: 462,
+        shirt: "#ca8a04",
+        pants: "#0f172a",
+        hair: "#475569",
+        skin: "#f4c29f",
+        style: "tie"
+      };
+    }
+
     return null;
   }
 
@@ -1596,9 +1843,9 @@
     drawCrispText(
       ctx,
       L({
-        en: `SPECIAL OPS: ${opsDone}/4  •  CAMPAIGN CH.${Math.min(7, story.chapter)}/7  •  [↑↓ / CLICK] BROWSE   [T] TRACK   [B / ESC] CLOSE`,
-        zh: `特别行动: ${opsDone}/4  •  主线第${Math.min(7, story.chapter)}/7章  •  [↑↓ / 点击] 浏览任务   [T] 追踪   [B / ESC] 关闭`,
-        de: `SPEZIAL-OPS: ${opsDone}/4  •  KAP.${Math.min(7, story.chapter)}/7  •  [↑↓ / KLICK] WÄHLEN   [T] TRACK   [B / ESC] ZU`
+        en: `SPECIAL OPS: ${opsDone}/5  •  CAMPAIGN CH.${Math.min(7, story.chapter)}/7  •  [↑↓ / CLICK] BROWSE   [T] TRACK   [B / ESC] CLOSE`,
+        zh: `特别行动: ${opsDone}/5  •  主线第${Math.min(7, story.chapter)}/7章  •  [↑↓ / 点击] 浏览任务   [T] 追踪   [B / ESC] 关闭`,
+        de: `SPEZIAL-OPS: ${opsDone}/5  •  KAP.${Math.min(7, story.chapter)}/7  •  [↑↓ / KLICK] WÄHLEN   [T] TRACK   [B / ESC] ZU`
       }),
       132,
       91,
@@ -1626,13 +1873,13 @@
       const borderCol = isSelected ? "#fde047" : isTracked ? "#38bdf8" : isDone ? "#22c55e" : "#334155";
       drawRoundedBox(ctx, GL.listX, ry, GL.listW, GL.rowH, 10, bgCol, borderCol, isSelected ? 3 : 1.6);
 
-      drawCrispText(ctx, `${ent.icon} ${L(ent.shortTitle)}`, GL.listX + 14, ry + 28, {
-        size: 14.5,
+      drawCrispText(ctx, `${ent.icon} ${L(ent.shortTitle)}`, GL.listX + 14, ry + 24, {
+        size: 14,
         color: isSelected ? "#fde047" : "#f8fafc",
         outline: null
       });
-      drawCrispText(ctx, L(ent.subTag), GL.listX + 14, ry + 51, {
-        size: 11.5,
+      drawCrispText(ctx, L(ent.subTag), GL.listX + 14, ry + 45, {
+        size: 11,
         color: "#cbd5e1",
         outline: null
       });
@@ -1645,8 +1892,8 @@
         ? L({ en: "MAIN STORY", zh: "主线剧情", de: "HAUPTSTORY" })
         : L({ en: "🚨 SPECIAL OP READY", zh: "🚨 紧急行动可接取", de: "🚨 EINSATZ BEREIT" });
       const statusCol = isDone ? "#4ade80" : isTracked ? "#38bdf8" : ent.isMain ? "#facc15" : "#fca5a5";
-      drawCrispText(ctx, statusText, GL.listX + 14, ry + 74, {
-        size: 11.5,
+      drawCrispText(ctx, statusText, GL.listX + 14, ry + 64, {
+        size: 11,
         family: FONT_MONO,
         color: statusCol,
         outline: null
@@ -1788,7 +2035,7 @@
         : 0;
     drawCrispText(
       ctx,
-      `LV.${player.level}  •  🇨🇭 ${cantonsCount}/26 CANTONS [C]  •  🎯 OPS ${opsDone}/4  •  CHF ${player.chf}`,
+      `LV.${player.level}  •  🇨🇭 ${cantonsCount}/26 CANTONS [C]  •  🎯 OPS ${opsDone}/5  •  CHF ${player.chf}`,
       rx + rw / 2,
       562,
       { size: 13.5, align: "center", color: "#4ade80", family: FONT_MONO, outline: null }

@@ -159,7 +159,12 @@
       rbox(ctx, 215, 51, 20, 10, 3, pCol);
     }
     rbox(ctx, 268, 34, 60, 28, 3, "#0f172a", "#94a3b8", 1.5);
-    text(ctx, "SWISS TRAM", 263, 88, { size: 12, align: "center", color: "#ffffff", outline: null });
+    const tramBanner = routeLabel.includes("CABLE")
+      ? "SF CABLE CAR"
+      : routeLabel.includes("VTA")
+      ? "VTA LIGHT RAIL"
+      : "TRAMWAY";
+    text(ctx, tramBanner, 263, 88, { size: 12, align: "center", color: "#ffffff", outline: null });
 
     ctx.beginPath();
     ctx.moveTo(353, 2);
@@ -326,7 +331,7 @@
     ctx.restore();
   }
 
-  function drawSwissTaxi(ctx, x, y, yellowCab = false) {
+  function drawSwissTaxi(ctx, x, y, isWaymoUS = false) {
     ctx.save();
     ctx.translate(x, y);
     // 3D Ground Shadow & Oblique Roof Plane
@@ -334,7 +339,7 @@
     ctx.beginPath();
     ctx.ellipse(112, 84, 110, 8, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = yellowCab ? "#fde047" : "#475569";
+    ctx.fillStyle = isWaymoUS ? "#e2e8f0" : "#475569";
     ctx.strokeStyle = "#0f172a";
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -346,8 +351,15 @@
     ctx.fill();
     ctx.stroke();
 
-    rbox(ctx, 92, -14, 52, 16, 4, "#facc15", "#0f172a", 2);
-    text(ctx, "TAXI", 118, 0, { size: 11, align: "center", color: "#0f172a", outline: null });
+    if (isWaymoUS) {
+      // Autonomous Waymo LiDAR Sensor Dome + Cyan Telemetry Ring!
+      rbox(ctx, 98, -22, 40, 18, 7, "#0f172a", "#38bdf8", 2.2);
+      rect(ctx, 104, -15, 28, 4, "#38bdf8");
+      rbox(ctx, 186, 20, 10, 10, 5, "#0f172a", "#38bdf8", 1.5); // Front bumper LiDAR
+    } else {
+      rbox(ctx, 92, -14, 52, 16, 4, "#facc15", "#0f172a", 2);
+      text(ctx, "TAXI", 118, 0, { size: 11, align: "center", color: "#0f172a", outline: null });
+    }
 
     ctx.beginPath();
     ctx.moveTo(26, 34);
@@ -359,15 +371,20 @@
     ctx.lineTo(4, 74);
     ctx.lineTo(4, 42);
     ctx.closePath();
-    ctx.fillStyle = yellowCab ? "#eab308" : "#1e293b";
+    ctx.fillStyle = isWaymoUS ? "#f8fafc" : "#1e293b";
     ctx.fill();
     ctx.lineWidth = 3;
-    ctx.strokeStyle = yellowCab ? "#0f172a" : "#facc15";
+    ctx.strokeStyle = isWaymoUS ? "#0284c7" : "#facc15";
     ctx.stroke();
 
     rbox(ctx, 68, 10, 44, 24, 4, "#090d16", "#94a3b8", 1.5);
     rbox(ctx, 118, 10, 46, 24, 4, "#090d16", "#94a3b8", 1.5);
-    rect(ctx, 18, 46, 184, 7, yellowCab ? "#0f172a" : "#facc15");
+    if (isWaymoUS) {
+      rect(ctx, 18, 44, 184, 6, "#0284c7");
+      text(ctx, "WAYMO • AI TAXI", 114, 65, { size: 12, align: "center", color: "#0f172a", outline: null });
+    } else {
+      rect(ctx, 18, 46, 184, 7, "#facc15");
+    }
 
     for (const wx of [48, 176]) {
       ctx.beginPath();
@@ -376,7 +393,7 @@
       ctx.fill();
       ctx.beginPath();
       ctx.arc(wx, 74, 8, 0, Math.PI * 2);
-      ctx.fillStyle = "#fde047";
+      ctx.fillStyle = isWaymoUS ? "#38bdf8" : "#fde047";
       ctx.fill();
     }
     ctx.restore();
@@ -600,14 +617,28 @@
       swiss: { tail: "#dc2626", body: "#f8fafc", belly: "#e2e8f0", stripe: null, engine: "#e2e8f0", title: "+ SWISS INTERNATIONAL", titleCol: "#dc2626" },
       united: { tail: "#1d4ed8", body: "#f8fafc", belly: "#cbd5e1", stripe: "#0284c7", engine: "#1d4ed8", title: "UNITED AIRLINES", titleCol: "#1d4ed8" },
       korean: { tail: "#38bdf8", body: "#7dd3fc", belly: "#f8fafc", stripe: "#cbd5e1", engine: "#38bdf8", title: "KOREAN AIR 대한항공", titleCol: "#0f172a" },
-      china_eastern: { tail: "#f8fafc", body: "#f8fafc", belly: "#e2e8f0", stripe: "#dc2626", engine: "#1d4ed8", title: "CHINA EASTERN 東方航空", titleCol: "#b91c1c" },
+      china_eastern: { tail: "#f8fafc", body: "#f8fafc", belly: "#e2e8f0", stripe: "#dc2626", engine: "#1d4ed8", title: "CHINA EASTERN / AIR CHINA", titleCol: "#b91c1c" },
+      cathay: { tail: "#0f766e", body: "#f8fafc", belly: "#e2e8f0", stripe: "#14b8a6", engine: "#0f766e", title: "CATHAY PACIFIC 國泰航空", titleCol: "#0f766e" },
       singapore: { tail: "#172554", body: "#f8fafc", belly: "#e2e8f0", stripe: "#d97706", engine: "#172554", title: "SINGAPORE AIRLINES", titleCol: "#1e3a8a" },
       ana: { tail: "#1d4ed8", body: "#f8fafc", belly: "#e2e8f0", stripe: "#0284c7", engine: "#1d4ed8", title: "ANA • INSPIRATION OF JAPAN", titleCol: "#1e3a8a" },
       qantas: { tail: "#dc2626", body: "#f8fafc", belly: "#e2e8f0", stripe: "#dc2626", engine: "#dc2626", title: "QANTAS AIRWAYS", titleCol: "#0f172a" },
+      air_nz: { tail: "#090d16", body: "#f8fafc", belly: "#0f172a", stripe: "#14b8a6", engine: "#090d16", title: "AIR NEW ZEALAND", titleCol: "#0f172a" },
       air_canada: { tail: "#090d16", body: "#f8fafc", belly: "#090d16", stripe: "#dc2626", engine: "#090d16", title: "AIR CANADA", titleCol: "#090d16" },
       ba: { tail: "#1e3a8a", body: "#f8fafc", belly: "#172554", stripe: "#dc2626", engine: "#172554", title: "BRITISH AIRWAYS", titleCol: "#1e3a8a" },
       lufthansa: { tail: "#172554", body: "#f8fafc", belly: "#e2e8f0", stripe: "#facc15", engine: "#f8fafc", title: "LUFTHANSA", titleCol: "#172554" },
-      air_france: { tail: "#f8fafc", body: "#f8fafc", belly: "#e2e8f0", stripe: "#1d4ed8", engine: "#f8fafc", title: "AIR FRANCE", titleCol: "#1e3a8a" }
+      air_france: { tail: "#f8fafc", body: "#f8fafc", belly: "#e2e8f0", stripe: "#1d4ed8", engine: "#f8fafc", title: "AIR FRANCE", titleCol: "#1e3a8a" },
+      ita: { tail: "#0284c7", body: "#0369a1", belly: "#0284c7", stripe: "#22c55e", engine: "#0284c7", title: "ITA AIRWAYS • ITALIA", titleCol: "#ffffff" },
+      iberia: { tail: "#dc2626", body: "#f8fafc", belly: "#e2e8f0", stripe: "#eab308", engine: "#dc2626", title: "IBERIA • ESPAÑA", titleCol: "#dc2626" },
+      tap: { tail: "#15803d", body: "#f8fafc", belly: "#e2e8f0", stripe: "#dc2626", engine: "#15803d", title: "TAP AIR PORTUGAL", titleCol: "#15803d" },
+      sas: { tail: "#1e3a8a", body: "#f8fafc", belly: "#e2e8f0", stripe: "#0284c7", engine: "#1e3a8a", title: "SAS SCANDINAVIAN", titleCol: "#1e3a8a" },
+      icelandair: { tail: "#0369a1", body: "#f8fafc", belly: "#e2e8f0", stripe: "#facc15", engine: "#0369a1", title: "ICELANDAIR • ÍSLAND", titleCol: "#0369a1" },
+      aer_lingus: { tail: "#15803d", body: "#f8fafc", belly: "#15803d", stripe: "#22c55e", engine: "#15803d", title: "AER LINGUS • ÉIRE", titleCol: "#15803d" },
+      finnair: { tail: "#f8fafc", body: "#f8fafc", belly: "#e2e8f0", stripe: "#1e3a8a", engine: "#f8fafc", title: "FINNAIR • SUOMI", titleCol: "#1e3a8a" },
+      austrian: { tail: "#dc2626", body: "#f8fafc", belly: "#dc2626", stripe: "#f8fafc", engine: "#dc2626", title: "AUSTRIAN AIRLINES", titleCol: "#dc2626" },
+      klm: { tail: "#0284c7", body: "#38bdf8", belly: "#f8fafc", stripe: "#1e3a8a", engine: "#0284c7", title: "KLM ROYAL DUTCH", titleCol: "#ffffff" },
+      luxair: { tail: "#0ea5e9", body: "#f8fafc", belly: "#e2e8f0", stripe: "#dc2626", engine: "#0ea5e9", title: "LUXAIR • LUXEMBOURG", titleCol: "#0284c7" },
+      brussels: { tail: "#1e3a8a", body: "#f8fafc", belly: "#e2e8f0", stripe: "#dc2626", engine: "#1e3a8a", title: "BRUSSELS AIRLINES", titleCol: "#1e3a8a" },
+      emirates: { tail: "#dc2626", body: "#f8fafc", belly: "#e2e8f0", stripe: "#ca8a04", engine: "#f8fafc", title: "Emirates • طيران الإمارات", titleCol: "#b45309" }
     };
     const lv = liveries[airline] || liveries.swiss;
 
@@ -712,6 +743,70 @@
       rect(ctx, 20, -42, 12, 68, "#1d4ed8");
       rect(ctx, 35, -42, 10, 68, "#ffffff");
       rect(ctx, 48, -42, 14, 68, "#dc2626");
+    } else if (airline === "emirates") {
+      // Iconic UAE Tricolore Tail on Emirates A380!
+      rect(ctx, 18, -46, 12, 74, "#dc2626");
+      rect(ctx, 30, -46, 30, 24, "#15803d");
+      rect(ctx, 30, -22, 30, 24, "#ffffff");
+      rect(ctx, 30, 2, 30, 26, "#090d16");
+    } else if (airline === "ita") {
+      rect(ctx, 22, -44, 11, 70, "#16a34a");
+      rect(ctx, 33, -44, 11, 70, "#ffffff");
+      rect(ctx, 44, -44, 11, 70, "#dc2626");
+    } else if (airline === "iberia") {
+      rect(ctx, 16, -24, 48, 18, "#facc15");
+    } else if (airline === "tap") {
+      rect(ctx, 16, -46, 48, 36, "#dc2626");
+      text(ctx, "TP", 42, -12, { size: 15, align: "center", color: "#ffffff", outline: null });
+    } else if (airline === "sas") {
+      text(ctx, "SAS", 42, -10, { size: 15, align: "center", color: "#ffffff", outline: null });
+    } else if (airline === "icelandair") {
+      rect(ctx, 18, -32, 46, 12, "#22d3ee");
+      rect(ctx, 18, -16, 46, 10, "#facc15");
+    } else if (airline === "aer_lingus") {
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(36, -18, 7, 0, Math.PI * 2);
+      ctx.arc(48, -18, 7, 0, Math.PI * 2);
+      ctx.arc(42, -28, 7, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (airline === "finnair") {
+      text(ctx, "F", 42, -6, { size: 28, align: "center", color: "#1e3a8a", outline: null });
+    } else if (airline === "austrian") {
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(22, 4);
+      ctx.lineTo(44, -36);
+      ctx.lineTo(62, -10);
+      ctx.lineTo(44, -14);
+      ctx.closePath();
+      ctx.fill();
+    } else if (airline === "cathay") {
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(20, 4);
+      ctx.quadraticCurveTo(42, -32, 62, -28);
+      ctx.stroke();
+    } else if (airline === "air_nz") {
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(42, -16, 14, 0.3, Math.PI * 1.65);
+      ctx.stroke();
+    } else if (airline === "klm") {
+      text(ctx, "KLM", 42, -10, { size: 14, align: "center", color: "#ffffff", outline: null });
+      rect(ctx, 30, -32, 24, 5, "#facc15");
+    } else if (airline === "luxair") {
+      rect(ctx, 18, -22, 46, 12, "#dc2626");
+      rect(ctx, 18, -10, 46, 8, "#ffffff");
+    } else if (airline === "brussels") {
+      for (const [dx, dy] of [[32, -26], [42, -26], [52, -26], [37, -14], [47, -14], [42, -2]]) {
+        ctx.beginPath();
+        ctx.arc(dx, dy, 4, 0, Math.PI * 2);
+        ctx.fillStyle = "#ef4444";
+        ctx.fill();
+      }
     } else {
       // SWISS White Cross on Red Tail
       rect(ctx, 28, -28, 22, 7, "#ffffff");
@@ -720,7 +815,7 @@
 
     // Main Fuselage + Belly + Airline Cheatline Stripe
     rbox(ctx, 16, 36, 445, 64, 28, lv.body, "#0f172a", 2.5);
-    if (airline === "korean" || airline === "ba" || airline === "air_canada") {
+    if (airline === "korean" || airline === "ba" || airline === "air_canada" || airline === "klm" || airline === "air_nz" || airline === "aer_lingus" || airline === "austrian") {
       rbox(ctx, 24, 76, 428, 22, 10, lv.belly);
     }
     if (lv.stripe) {
@@ -748,55 +843,103 @@
     ctx.restore();
   }
 
-  // 5. SBB TRAIN, SZU S10 UETLIBERGBAHN & TGV LYRIA HIGH-SPEED DUPLEX TRAIN (with Sliding Passenger Doors)!
-  function drawSBBTrainVehicle(ctx, x, y, isTGV = false, isSZU = false, doorOpen = 0) {
+  // 5. RAIL VEHICLES: SBB CFF FFS, SZU S10, TGV LYRIA, CANADA VIA RAIL, SF BART, CALTRAIN ELECTRIC & EURO HIGH-SPEED RAIL!
+  function drawSBBTrainVehicle(ctx, x, y, isTGV = false, isSZU = false, doorOpen = 0, trainVariant = null) {
     ctx.save();
     ctx.translate(x, y);
     const dOpen = Math.max(0, Math.min(1, doorOpen || 0));
+    const variant = trainVariant || (isTGV ? "tgv" : isSZU ? "szu" : "sbb");
+    const isAerodynamic = variant === "tgv" || variant === "euro_rail";
+    const isViaRail = variant === "via_rail";
+    const isBart = variant === "bart";
+    const isCaltrain = variant === "caltrain";
+    const isEuroRail = variant === "euro_rail";
+
     // 3D Undercarriage Rail Shadow & Perspective Sloped Train Roof Plane!
     ctx.fillStyle = "rgba(4, 9, 20, 0.38)";
     ctx.beginPath();
     ctx.ellipse(278, 138, 272, 11, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = isTGV ? "#f8fafc" : isSZU ? "#fb923c" : "#f87171";
+    const roofCol =
+      isViaRail ? "#cbd5e1" : isBart ? "#e2e8f0" : isCaltrain ? "#f8fafc" : isEuroRail ? "#f8fafc" : isTGV ? "#f8fafc" : isSZU ? "#fb923c" : "#f87171";
+    ctx.fillStyle = roofCol;
     ctx.strokeStyle = "#0f172a";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(isTGV ? 68 : 32, 0);
-    ctx.lineTo((isTGV ? 68 : 32) + 20, -11);
+    ctx.moveTo(isAerodynamic ? 68 : 32, 0);
+    ctx.lineTo((isAerodynamic ? 68 : 32) + 20, -11);
     ctx.lineTo(566, -11);
     ctx.lineTo(548, 0);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    ctx.strokeStyle = "#334155";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(115, 2);
-    ctx.lineTo(95, -36);
-    ctx.lineTo(135, -66);
-    ctx.stroke();
-    rect(ctx, 115, -68, 38, 4, "#1e293b");
+    // Overhead Electric Pantograph (Electric trains only — VIA Rail Canada diesel-electric & BART 3rd-rail omit overhead wire!)
+    if (!isViaRail && !isBart) {
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(115, 2);
+      ctx.lineTo(95, -36);
+      ctx.lineTo(135, -66);
+      ctx.stroke();
+      rect(ctx, 115, -68, 38, 4, "#1e293b");
+    }
 
+    const bodyCol =
+      isViaRail ? "#e2e8f0" : isBart ? "#f1f5f9" : isCaltrain ? "#f8fafc" : isEuroRail ? "#f8fafc" : isTGV ? "#e2e8f0" : isSZU ? "#ea580c" : "#dc2626";
     ctx.beginPath();
-    ctx.moveTo(isTGV ? 68 : 32, 0);
+    ctx.moveTo(isAerodynamic ? 68 : 32, 0);
     ctx.lineTo(548, 0);
     ctx.lineTo(548, 134);
     ctx.lineTo(8, 134);
-    ctx.lineTo(0, isTGV ? 98 : 86);
+    ctx.lineTo(0, isAerodynamic ? 98 : 86);
     ctx.closePath();
-    ctx.fillStyle = isTGV ? "#e2e8f0" : isSZU ? "#ea580c" : "#dc2626";
+    ctx.fillStyle = bodyCol;
     ctx.fill();
     ctx.lineWidth = 3;
     ctx.strokeStyle = "#0f172a";
     ctx.stroke();
 
-    if (isTGV) {
+    if (isViaRail) {
+      // Authentic VIA Rail Canada "The Canadian" Stainless-Steel + Gold & Navy Livery (ZERO SBB!)
+      rect(ctx, 8, 80, 537, 20, "#0f172a");
+      rect(ctx, 24, 54, 521, 26, "#eab308");
+      rect(ctx, 30, 8, 515, 8, "#0284c7");
+      rbox(ctx, 56, 56, 152, 22, 4, "#0f172a");
+      text(ctx, "VIA RAIL CANADA", 132, 72, { size: 12.5, align: "center", color: "#fde047", outline: null });
+      text(ctx, "THE CANADIAN", 404, 72, { size: 12.5, align: "center", color: "#0f172a", outline: null });
+    } else if (isBart) {
+      // Authentic SF Bay Area BART Silver & Cyan/Navy Rapid Transit Train!
+      rect(ctx, 14, 50, 531, 18, "#0284c7");
+      rect(ctx, 12, 68, 533, 24, "#1e3a8a");
+      rbox(ctx, 64, 54, 144, 28, 4, "#0f172a", "#38bdf8", 1.5);
+      text(ctx, "ba  BART", 136, 73, { size: 15, align: "center", color: "#38bdf8", outline: null });
+    } else if (isCaltrain) {
+      // Authentic Caltrain Electric (Stadler KISS) Crimson Nose + Glossy Silver-White Double-Deck!
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath();
+      ctx.moveTo(32, 0);
+      ctx.lineTo(106, 0);
+      ctx.lineTo(106, 114);
+      ctx.lineTo(8, 114);
+      ctx.lineTo(0, 86);
+      ctx.closePath();
+      ctx.fill();
+      rect(ctx, 104, 48, 441, 22, "#dc2626");
+      rect(ctx, 104, 72, 441, 16, "#1e293b");
+      rbox(ctx, 110, 50, 104, 20, 3, "#ffffff");
+      text(ctx, "Caltrain", 162, 65, { size: 13.5, align: "center", color: "#dc2626", outline: null });
+    } else if (isEuroRail) {
+      // European High-Speed Rail (ICE / Frecciarossa / AVE / ÖBB Railjet)!
+      rect(ctx, 26, 48, 519, 26, "#dc2626");
+      rect(ctx, 18, 76, 527, 22, "#1e3a8a");
+      text(ctx, "EURO RAIL HIGH-SPEED", 185, 67, { size: 14, color: "#ffffff", outline: null });
+    } else if (variant === "tgv") {
       rect(ctx, 32, 48, 513, 38, "#dc2626");
       rect(ctx, 18, 86, 527, 26, "#6b21a8");
-      text(ctx, "TGV LYRIA • ZÜRICH — PARIS", 185, 73, { size: 15, color: "#ffffff", outline: null });
-    } else if (isSZU) {
+      text(ctx, "TGV LYRIA • EUROSTAR", 185, 73, { size: 15, color: "#ffffff", outline: null });
+    } else if (variant === "szu") {
       // Iconic Orange-Red & White SZU S10 Uetlibergbahn!
       rect(ctx, 28, 50, 517, 42, "#ffffff");
       rbox(ctx, 68, 56, 152, 28, 4, "#ea580c");
@@ -809,7 +952,7 @@
     rect(ctx, 10, 114, 535, 17, "#334155");
 
     ctx.beginPath();
-    ctx.moveTo(isTGV ? 68 : 32, 12);
+    ctx.moveTo(isAerodynamic ? 68 : 32, 12);
     ctx.lineTo(96, 12);
     ctx.lineTo(96, 46);
     ctx.lineTo(16, 46);
@@ -817,8 +960,9 @@
     ctx.fillStyle = "#0f172a";
     ctx.fill();
 
-    // SBB / SZU / TGV Automatic Sliding Double Passenger Doors (220..268)!
-    const doorFill = isTGV ? "#cbd5e1" : isSZU ? "#ea580c" : "#dc2626";
+    // Automatic Sliding Double Passenger Doors (220..268)!
+    const doorFill =
+      isViaRail ? "#eab308" : isBart ? "#0284c7" : isCaltrain ? "#dc2626" : isEuroRail ? "#dc2626" : variant === "tgv" ? "#cbd5e1" : variant === "szu" ? "#ea580c" : "#dc2626";
     rbox(ctx, 220, 14, 48, 112, 4, dOpen > 0.02 ? "#fef08a" : "#0f172a", "#f8fafc", 2);
     if (dOpen > 0.02) {
       rect(ctx, 222, 112, 44, 13, "#475569");
@@ -848,7 +992,7 @@
     ctx.restore();
   }
 
-  function drawLakeShipVehicle(ctx, x, y, time) {
+  function drawLakeShipVehicle(ctx, x, y, time, boatName = "MS HELVETIA") {
     const rock = Math.sin(time * 0.003) * 3;
     ctx.save();
     ctx.translate(x, y + rock);
@@ -865,8 +1009,8 @@
     ctx.lineWidth = 3;
     ctx.strokeStyle = "#0f172a";
     ctx.stroke();
-    rect(ctx, 22, 38, 360, 8, "#dc2626");
-    text(ctx, "MS HELVETIA", 205, 28, { size: 15, align: "center", color: "#0f172a", outline: "#ffffff", outlineWidth: 3 });
+    rect(ctx, 22, 38, 360, 8, boatName.includes("SF") ? "#0284c7" : "#dc2626");
+    text(ctx, boatName, 205, 28, { size: 15, align: "center", color: "#0f172a", outline: "#ffffff", outlineWidth: 3 });
     ctx.restore();
   }
 
@@ -1205,12 +1349,20 @@
         ? transitState.selectedMode
         : validModes[0] || null;
 
-      const rowStep = cityZones.length >= 7 ? Math.floor(408 / cityZones.length) : 64;
+      const MAX_VISIBLE_ROWS = 7;
+      const visibleCount = Math.min(MAX_VISIBLE_ROWS, cityZones.length);
+      const scrollStart =
+        cityZones.length > MAX_VISIBLE_ROWS
+          ? Math.max(0, Math.min(cityZones.length - MAX_VISIBLE_ROWS, clampedIdx - Math.floor(MAX_VISIBLE_ROWS / 2)))
+          : 0;
+      const visibleZones = cityZones.slice(scrollStart, scrollStart + MAX_VISIBLE_ROWS);
+      const rowStep = visibleCount >= 7 ? 57 : 64;
       const rowH = rowStep - 5;
-      const compact = cityZones.length >= 7;
+      const compact = visibleCount >= 7;
 
-      cityZones.forEach((z, rIdx) => {
-        const ry = 152 + rIdx * rowStep;
+      visibleZones.forEach((z, vIdx) => {
+        const rIdx = scrollStart + vIdx;
+        const ry = 152 + vIdx * rowStep;
         const selected = rIdx === clampedIdx;
         const zModes = getModesFor(z.id);
         const mForPrice = zModes.includes(activeMode) ? activeMode : zModes[0];
@@ -1252,11 +1404,11 @@
             : null;
         const missionTag = missionFocusId === z.id ? "  ★ MISSION TARGET" : "";
 
-        text(ctx, `${selected ? "► " : ""}${z.shortName} (${z.city})${cantonBadge}${missionTag}`, 374, ry + (compact ? 20 : 24), {
+        text(ctx, `${selected ? "► " : ""}${z.shortName} (${z.city})${cantonBadge}${missionTag}`, 374, ry + (compact ? 21 : 24), {
           size: compact ? 15 : 17,
           color: missionFocusId === z.id ? "#4ade80" : selected ? "#fde047" : zCanton && !doneCantons.has(zCanton) ? "#fef08a" : "#ffffff"
         });
-        text(ctx, z.subtitle, 376, ry + (compact ? 38 : 44), {
+        text(ctx, z.subtitle, 376, ry + (compact ? 40 : 44), {
           size: compact ? 11.5 : 12.5,
           weight: "600",
           color: "#cbd5e1",
@@ -1264,7 +1416,7 @@
         });
 
         const modeSummary = zModes.map((m) => TRANSIT_MODES[m].short).join(" / ");
-        text(ctx, modeSummary, 1052, ry + (compact ? 20 : 24), { size: 11.5, align: "right", color: "#7dd3fc", outline: null });
+        text(ctx, modeSummary, 1072, ry + (compact ? 21 : 24), { size: 11.5, align: "right", color: "#7dd3fc", outline: null });
 
         const priceStr = fare === 0 ? t("transitFree") : `CHF ${fare}`;
         text(ctx, priceStr, 1206, ry + Math.round(rowH * 0.62), {
@@ -1274,6 +1426,20 @@
           color: fare === 0 ? "#4ade80" : "#fde047"
         });
       });
+
+      // Scroll Position Indicator Pill when Region Has > 7 Destinations!
+      if (cityZones.length > MAX_VISIBLE_ROWS) {
+        const upTxt = scrollStart > 0 ? "▲ " : "";
+        const dnTxt = scrollStart + MAX_VISIBLE_ROWS < cityZones.length ? " ▼" : "";
+        rbox(ctx, 1084, 548, 138, 18, 5, "#1e293b", "#facc15", 1.2);
+        text(ctx, `${upTxt}${clampedIdx + 1}/${cityZones.length} [▲/▼]${dnTxt}`, 1153, 561, {
+          size: 10.5,
+          align: "center",
+          family: FONT_MONO,
+          color: "#fde047",
+          outline: null
+        });
+      }
 
       // MODE SELECTOR BAR AT BOTTOM RIGHT
       rbox(ctx, 322, 566, 900, 64, 10, "#090d16", "#475569", 2);
@@ -1491,19 +1657,20 @@
     } else if (ride.mode === "ship") {
       rect(ctx, 0, 0, W, 340, "#0284c7");
       rect(ctx, 0, 340, W, 380, "#0369a1");
-      drawLakeShipVehicle(ctx, 430, 355, animClock);
+      drawLakeShipVehicle(ctx, 430, 355, animClock, destZone.city === "USA" ? "SF BAY FERRY" : "MS HELVETIA");
     } else {
+      const isRailMode = ["sbb", "tgv", "via_rail", "bart", "caltrain", "euro_rail"].includes(ride.mode);
       const sky = ctx.createLinearGradient(0, 0, 0, 410);
-      sky.addColorStop(0, ride.mode === "tgv" ? "#4c1d95" : "#1e3a8a");
+      sky.addColorStop(0, ride.mode === "tgv" ? "#4c1d95" : ride.mode === "via_rail" ? "#0f172a" : ride.mode === "bart" ? "#0369a1" : "#1e3a8a");
       sky.addColorStop(1, "#93c5fd");
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, W, 410);
 
       // Station platform & shelter backdrop
-      rect(ctx, 0, 335, W, 120, ride.mode === "sbb" || ride.mode === "tgv" ? "#15803d" : "#cbd5e1");
+      rect(ctx, 0, 335, W, 120, isRailMode ? (ride.mode === "bart" || ride.mode === "caltrain" ? "#334155" : "#15803d") : "#cbd5e1");
       rect(ctx, 0, 442, W, 278, "#475569");
 
-      // Physical Swiss Station Sign — pauses STILL in the center at each stop so it is effortless to read!
+      // Physical Station Sign — pauses STILL in the center at each stop so it is effortless to read!
       const boardW = 390;
       const boardX = Math.round((W - boardW) / 2 + signOffsetPx);
       // Platform canopy & posts
@@ -1511,6 +1678,16 @@
       rect(ctx, boardX + 64, 218, 8, 148, "#64748b");
       rect(ctx, boardX + boardW - 72, 218, 8, 148, "#64748b");
       const isYellowSign = ride.mode === "tram" || ride.mode === "bus";
+      const signFill =
+        ride.mode === "via_rail"
+          ? "#0f172a"
+          : ride.mode === "bart"
+          ? "#0284c7"
+          : ride.mode === "caltrain"
+          ? "#dc2626"
+          : isYellowSign
+          ? "#fde047"
+          : "#005bbb";
       rbox(
         ctx,
         boardX,
@@ -1518,14 +1695,14 @@
         boardW,
         58,
         8,
-        isYellowSign ? "#fde047" : "#005bbb",
-        "#ffffff",
+        signFill,
+        ride.mode === "via_rail" ? "#eab308" : "#ffffff",
         3
       );
       text(ctx, currentStopName, boardX + boardW / 2, 203, {
         size: 22,
         align: "center",
-        color: isYellowSign ? "#003380" : "#ffffff",
+        color: isYellowSign ? "#003380" : ride.mode === "via_rail" ? "#fde047" : "#ffffff",
         outline: null
       });
 
@@ -1533,10 +1710,11 @@
       let doorWorldX = 609;
       let doorStepZ = 448;
       let platformWalkZ = 486;
-      if (ride.mode === "sbb" || ride.mode === "tgv") {
+      if (isRailMode) {
         rect(ctx, 0, 458, W, 8, "#cbd5e1");
         for (let px = W - scrollStep; px > -100; px -= 320) rect(ctx, px, 175, 10, 286, "#334155");
-        drawSBBTrainVehicle(ctx, 365, 322, ride.mode === "tgv", Boolean(ride.isSZU), transitDoorOpen);
+        const trainVariant = ride.isSZU ? "szu" : ride.mode;
+        drawSBBTrainVehicle(ctx, 365, 322, ride.mode === "tgv", Boolean(ride.isSZU), transitDoorOpen, trainVariant);
         doorWorldX = 609;
         doorStepZ = 448;
         platformWalkZ = 488;

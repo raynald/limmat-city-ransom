@@ -93,6 +93,8 @@
     drawPlayerDrone,
     drawResurrectionCeremony,
     drawResurrectionOverlayBanner,
+    drawLevelUpCeremony,
+    drawLevelUpOverlayBanner,
     drawPlayerStatusTimerBadge,
     drawParkedMicromobility,
     drawSkillTargetReticle,
@@ -301,12 +303,16 @@
     game.mouse.active = true;
   });
 
-  canvas.addEventListener("contextmenu", (e) => {
-    if (game.mode === "street" && game.skillTarget) {
-      e.preventDefault();
-      cancelSkillTargeting(true);
-    }
-  });
+  canvas.addEventListener("wheel", (e) => {
+    if (game.mode !== "transit_menu" || !game.transitState) return;
+    const cityZones = getZonesInSelectedGroup();
+    if (!cityZones || cityZones.length <= 1) return;
+    e.preventDefault();
+    const dir = e.deltaY >= 0 ? 1 : -1;
+    game.transitState.zoneRow = Math.max(0, Math.min(cityZones.length - 1, (game.transitState.zoneRow || 0) + dir));
+    syncValidTransitMode();
+    audio.sfxCursor();
+  }, { passive: false });
 
   // Mouse Click Support across Screens!
   canvas.addEventListener("click", (e) => {
@@ -324,6 +330,25 @@
       setLang(langIds[lIdx]);
       audio.sfxCursor();
       return;
+    }
+
+    // Tick Hero Level-Up Celebration Timer Across Street / Shop / Dialogue + Trigger Pending Street Pillar on Return!
+    if (game.player) {
+      if (game.mode === "street" && game.player.levelUpPendingStreetBurst) {
+        game.player.levelUpPendingStreetBurst = false;
+        game.player.levelUpMaxTimer = Math.max(game.player.levelUpMaxTimer || 210, 150);
+        game.player.levelUpTimer = Math.max(game.player.levelUpTimer || 0, 150);
+        game.shakeTimer = Math.max(game.shakeTimer || 0, 10);
+        game.shakeMag = Math.max(game.shakeMag || 0, 4.5);
+        game.groundWaves.push({ x: game.player.x, z: game.player.z, radius: 18, maxRadius: 175, life: 22, maxLife: 22, isPlayerWave: true });
+        addHitSparks(game.player.x - game.camX, game.player.z - game.player.y - 44, "#fde047", 18);
+      }
+      if ((game.player.levelUpTimer || 0) > 0 && ["street", "portal_anim", "shop", "dialogue", "dossier"].includes(game.mode)) {
+        game.player.levelUpTimer--;
+        if (game.mode === "street" && game.player.levelUpTimer > 45 && game.player.levelUpTimer % 12 === 0) {
+          addHitSparks(game.player.x - game.camX, game.player.z - game.player.y - 52, "#fde047", 3);
+        }
+      }
     }
 
     if (game.mode === "title") {
@@ -494,7 +519,7 @@
       if (r && r.phase === "boarding") {
         r.phase = "cruising";
         r.phaseTimer = 0;
-      } else if (r && r.phase === "cruising" && ["sbb", "tgv", "tram", "bus"].includes(r.mode)) {
+      } else if (r && r.phase === "cruising" && ["sbb", "tgv", "via_rail", "bart", "caltrain", "euro_rail", "tram", "bus"].includes(r.mode)) {
         r.phase = "alighting";
         r.phaseTimer = 52;
         r.phaseMaxTimer = 52;
@@ -583,10 +608,18 @@
       }
 
       const cityZones = getZonesInSelectedGroup();
-      const rowStep = cityZones.length >= 7 ? Math.floor(408 / cityZones.length) : 64;
+      const MAX_VISIBLE_ROWS = 7;
+      const clampedRow = Math.min(ts.zoneRow || 0, Math.max(0, cityZones.length - 1));
+      const scrollStart =
+        cityZones.length > MAX_VISIBLE_ROWS
+          ? Math.max(0, Math.min(cityZones.length - MAX_VISIBLE_ROWS, clampedRow - Math.floor(MAX_VISIBLE_ROWS / 2)))
+          : 0;
+      const visibleCount = Math.min(MAX_VISIBLE_ROWS, cityZones.length);
+      const rowStep = visibleCount >= 7 ? 57 : 64;
       const rowH = rowStep - 5;
-      for (let rIdx = 0; rIdx < cityZones.length; rIdx++) {
-        const ry = 152 + rIdx * rowStep;
+      for (let vIdx = 0; vIdx < visibleCount; vIdx++) {
+        const rIdx = scrollStart + vIdx;
+        const ry = 152 + vIdx * rowStep;
         if (mx >= 322 && mx <= 1222 && my >= ry && my <= ry + rowH) {
           const already = ts.zoneRow === rIdx;
           ts.zoneRow = rIdx;
@@ -834,6 +867,10 @@
       resurrectMaxTimer: 600,
       resurrectCost: 0,
       resurrectFree: false,
+      levelUpTimer: 0,
+      levelUpMaxTimer: 210,
+      levelUpInfo: null,
+      levelUpPendingStreetBurst: false,
       inRobot: false,
       robotModel: null,
       robotScale: 1.2,
@@ -892,7 +929,8 @@
   function grantPlayerLevelUp(levelsGained = 1) {
     const p = game.player;
     const prevLv = p.level;
-    for (let i = 0; i < levelsGained; i++) {
+    const gainCount = Math.max(1, levelsGained || 1);
+    for (let i = 0; i < gainCount; i++) {
       p.level++;
       p.maxHp += 12;
       p.hp = p.maxHp;
@@ -906,13 +944,41 @@
     }
     audio.sfxLevelUp();
     const hSkills = p.heroSkills || HERO_SKILLS;
-    let unlockMsg = `★ LV.${p.level} (+18 MAX MP)! ★`;
+    let unlockedSkill = null;
+    let unlockMsg = `★ LV.${p.level} (+${gainCount * 18} MAX MP)! ★`;
     if (prevLv < 6 && p.level >= 6 && hSkills[3]) {
-      unlockMsg = `★ LV.${p.level}! [4] ${locText(hSkills[3].name)}! ★`;
+      unlockedSkill = `[4] ${locText(hSkills[3].name)}`;
+      unlockMsg = `★ LV.${p.level}! ${unlockedSkill}! ★`;
     } else if (prevLv < 4 && p.level >= 4 && hSkills[2]) {
-      unlockMsg = `★ LV.${p.level}! [3] ${locText(hSkills[2].name)}! ★`;
+      unlockedSkill = `[3] ${locText(hSkills[2].name)}`;
+      unlockMsg = `★ LV.${p.level}! ${unlockedSkill}! ★`;
     } else if (prevLv < 2 && p.level >= 2 && hSkills[1]) {
-      unlockMsg = `★ LV.${p.level}! [2] ${locText(hSkills[1].name)}! ★`;
+      unlockedSkill = `[2] ${locText(hSkills[1].name)}`;
+      unlockMsg = `★ LV.${p.level}! ${unlockedSkill}! ★`;
+    }
+
+    // Dramatic Ascension Visual Ceremony (Golden Sky Pillar, Ground Shockwaves, Wings, Stars & Crest Banner!)
+    p.levelUpMaxTimer = 210;
+    p.levelUpTimer = 210;
+    p.levelUpInfo = {
+      prevLv,
+      newLv: p.level,
+      levelsGained: gainCount,
+      hpGain: gainCount * 12,
+      mpGain: gainCount * 18,
+      statGain: gainCount,
+      unlockedSkill
+    };
+    if (game.mode !== "street") {
+      // Carry over a fresh street-pillar burst as soon as player exits a shop/dialogue back to the street!
+      p.levelUpPendingStreetBurst = true;
+    } else {
+      p.levelUpPendingStreetBurst = false;
+      game.shakeTimer = Math.max(game.shakeTimer || 0, 12);
+      game.shakeMag = Math.max(game.shakeMag || 0, 5);
+      game.groundWaves.push({ x: p.x, z: p.z, radius: 18, maxRadius: 175, life: 22, maxLife: 22, isPlayerWave: true });
+      addHitSparks(p.x - game.camX, p.z - p.y - 44, "#fde047", 20);
+      addHitSparks(p.x - game.camX, p.z - p.y - 68, "#ffffff", 12);
     }
     addFloatText(unlockMsg, p.x - game.camX, p.z - p.y - 128, "#fde047");
   }
@@ -3019,7 +3085,7 @@
     // ~2.3 seconds (138 ticks @ 60fps) per station so every intermediate stop is easy to read!
     const rideDuration = Math.max(380, lineDetails.stops.length * 138);
 
-    const hasBoardingAnim = ["sbb", "tgv", "tram", "bus"].includes(actualMode);
+    const hasBoardingAnim = ["sbb", "tgv", "via_rail", "bart", "caltrain", "euro_rail", "tram", "bus"].includes(actualMode);
     game.mode = "transit_ride";
     game.transitRide = {
       mode: actualMode,
@@ -3053,14 +3119,14 @@
       p.microHp = mMax;
       p.microTimer = 3600;
       p.parkedMicro = null;
-    } else if (["flight", "united", "tgv", "rega", "gondola"].includes(actualMode) || rInfo.roadKm > 20) {
+    } else if (["flight", "united", "tgv", "via_rail", "euro_rail", "rega", "gondola"].includes(actualMode) || rInfo.roadKm > 20) {
       p.microRide = null;
       p.microHp = 0;
       p.microMaxHp = 0;
       p.microTimer = 0;
       p.parkedMicro = null;
     }
-    advanceWorldMinutes(actualMode === "flight" ? 195 : actualMode === "sbb" ? 55 : 25, false);
+    advanceWorldMinutes(actualMode === "flight" || actualMode === "united" ? 195 : ["sbb", "via_rail", "euro_rail", "tgv"].includes(actualMode) ? 55 : 25, false);
     audio.sfxTransitDepart(actualMode);
     audio.playMusic("transit");
   }
@@ -3213,7 +3279,7 @@
     }
 
     if (r.timer <= 0 || skipPressed) {
-      if (["sbb", "tgv", "tram", "bus"].includes(r.mode)) {
+      if (["sbb", "tgv", "via_rail", "bart", "caltrain", "euro_rail", "tram", "bus"].includes(r.mode)) {
         r.phase = "alighting";
         r.phaseTimer = 52;
         r.phaseMaxTimer = 52;
@@ -3391,14 +3457,15 @@
       return;
     }
 
-    // --- 🚁 ZÜRICH AUTONOMOUS DRONE SHOP: DEPLOY WEAK / MEDIUM / STRONG COMBAT DRONES (CHF 1k – 3k)! ---
-    if (choice.droneTier) {
+    // --- 🚁 ZÜRICH & SILICON VALLEY AUTONOMOUS DRONE SHOP: DEPLOY WEAK / MEDIUM / STRONG COMBAT DRONES! ---
+    const droneTierReq = choice.droneTier || choice.grantDrone;
+    if (droneTierReq) {
       const specs = {
         weak: { tier: "weak", label: "LIMMAT-BEE MK-I", fireEvery: 52, dmg: 16, flySpeed: 7.4, engageRange: 145, radarRange: 860, maxShots: 150, scale: 0.92, color: "#38bdf8" },
         medium: { tier: "medium", label: "GLATTAL-FALCON MK-II", fireEvery: 40, dmg: 30, flySpeed: 8.8, engageRange: 155, radarRange: 900, maxShots: 220, scale: 1.14, color: "#facc15" },
         strong: { tier: "strong", label: "ALPINE-VALKYRIE MK-III", fireEvery: 30, dmg: 54, flySpeed: 10.4, engageRange: 165, radarRange: 960, maxShots: 300, scale: 1.36, color: "#ef4444", isGunship: true }
       };
-      const sp = specs[choice.droneTier] || specs.weak;
+      const sp = specs[droneTierReq] || specs.weak;
       const newDrone = {
         id: uidCounter++,
         ...sp,
@@ -3596,6 +3663,148 @@
         ss.message = shop.buyQuote;
       }
       ss.talkTimer = 135;
+      return;
+    } else if (choice.storyTrigger === "sv_ai_lab") {
+      if (choice.trainingId) p.completedTrainings.add(choice.trainingId);
+      applyItemStats(choice);
+      const svOp = game.story.specialOps && game.story.specialOps.siliconValley;
+      if (svOp && !svOp.aiLabDone) {
+        svOp.aiLabDone = true;
+        p.chf += 350;
+        grantPlayerLevelUp(choice.grantLevels || 1);
+        audio.sfxMissionComplete();
+        audio.speakText("Frontier AI weights locked in Cerebral Valley! Head to SoMa Startup Incubator for Demo Day!", "en-US", "en");
+        ss.message = "🧠 STAGE 1/4 DONE (+CHF 350, +1 LV, +25 MAX MP)! Next: Walk ► or BART to SoMa Startup Demo Day (#134)!";
+        addFloatText("🧠 FRONTIER AI WEIGHTS SECURED! +CHF 350", VIEW_W / 2, 180, "#38bdf8");
+      } else {
+        audio.sfxBuyEat();
+        ss.message = shop.buyQuote;
+      }
+      ss.talkTimer = 145;
+      return;
+    } else if (choice.storyTrigger === "sv_demo_day") {
+      if (choice.trainingId) p.completedTrainings.add(choice.trainingId);
+      applyItemStats(choice);
+      const svOp = game.story.specialOps && game.story.specialOps.siliconValley;
+      if (svOp && !svOp.demoDayDone) {
+        svOp.demoDayDone = true;
+        p.chf += 600;
+        grantPlayerLevelUp(choice.grantLevels || 1);
+        audio.sfxMissionComplete();
+        audio.speakText("Standing ovation at Demo Day! Seed round oversubscribed! Take Caltrain south to a16z on Sand Hill Road!", "en-US", "en");
+        ss.message = "🚀 STAGE 2/4 SEED ROUND CLOSED (+CHF 600, +1 LV)! Next: Caltrain to Sand Hill Road a16z (#135)!";
+        addFloatText("🚀 DEMO DAY SEED ROUND! +CHF 600", VIEW_W / 2, 180, "#fb923c");
+      } else {
+        audio.sfxBuyEat();
+        ss.message = shop.buyQuote;
+      }
+      ss.talkTimer = 145;
+      return;
+    } else if (choice.storyTrigger === "sv_a16z_pitch") {
+      if (choice.trainingId) p.completedTrainings.add(choice.trainingId);
+      applyItemStats(choice);
+      const svOp = game.story.specialOps && game.story.specialOps.siliconValley;
+      if (svOp && !svOp.a16zDone) {
+        svOp.a16zDone = true;
+        p.chf += 1200;
+        grantPlayerLevelUp(choice.grantLevels || 1);
+        audio.sfxMissionComplete();
+        audio.speakText("Term sheet signed at Andreessen Horowitz! Software is eating the world! Next stop: Santa Clara Exascale GPU Forge!", "en-US", "en");
+        ss.message = "💎 STAGE 3/4 a16z SERIES A CLOSED (+CHF 1,200, +1 LV)! Also try Angel Investing or ride Caltrain to Santa Clara GPU Forge (#138)!";
+        addFloatText("💎 a16z SERIES A TERM SHEET! +CHF 1,200", VIEW_W / 2, 180, "#fde047");
+      } else {
+        audio.sfxBuyEat();
+        ss.message = shop.buyQuote;
+      }
+      ss.talkTimer = 150;
+      return;
+    } else if (choice.storyTrigger === "sv_angel_invest") {
+      applyItemStats(choice);
+      const svOp = game.story.specialOps && game.story.specialOps.siliconValley;
+      if (svOp) svOp.angelInvestments = (svOp.angelInvestments || 0) + 1;
+      const roll = Math.random();
+      if (roll < 0.20) {
+        p.chf += 1400;
+        audio.sfxMissionComplete();
+        audio.speakText("Ten X AI Unicorn Exit! Legendary angel investment!", "en-US", "en");
+        ss.message = `🦄 10X UNICORN EXIT!! Your Bay Area AI startup IPO'd (+CHF 1,400 payout! Deal #${svOp ? svOp.angelInvestments : 1})!`;
+        addFloatText("🦄 10X UNICORN EXIT! +CHF 1,400!!", VIEW_W / 2, 175, "#fde047");
+      } else if (roll < 0.54) {
+        p.chf += 550;
+        audio.sfxMissionComplete();
+        audio.speakText("Series B markup! Great Silicon Valley angel return!", "en-US", "en");
+        ss.message = `🚀 SERIES B MARKUP! Startup valued at $500M (+CHF 550 return! Deal #${svOp ? svOp.angelInvestments : 1})!`;
+        addFloatText("🚀 SERIES B MARKUP! +CHF 550!", VIEW_W / 2, 175, "#4ade80");
+      } else if (roll < 0.82) {
+        p.chf += 280;
+        audio.sfxBuyEat();
+        ss.message = `🤝 BIG TECH ACQUI-HIRE! Mountain View acquired the team (+CHF 280 return! Deal #${svOp ? svOp.angelInvestments : 1})!`;
+        addFloatText("🤝 ACQUI-HIRE! +CHF 280", VIEW_W / 2, 175, "#38bdf8");
+      } else {
+        p.will = (p.will || 0) + 3;
+        p.xp = (p.xp || 0) + 180;
+        audio.sfxBuyEat();
+        ss.message = `🔄 STARTUP PIVOT! Founder lesson learned (+180 XP & +3 WILL! Try another deal at a16z!)`;
+        addFloatText("🔄 FOUNDER PIVOT! +180 XP & +3 WILL", VIEW_W / 2, 175, "#c084fc");
+      }
+      ss.talkTimer = 150;
+      return;
+    } else if (choice.storyTrigger === "sv_bigtech_tpu") {
+      if (choice.trainingId) p.completedTrainings.add(choice.trainingId);
+      const boostText = applyItemStats(choice);
+      grantPlayerLevelUp(choice.grantLevels || 1);
+      audio.sfxMissionComplete();
+      audio.speakText("Mountain View Cloud TPU training complete!", "en-US", "en");
+      ss.message = `💻 BIG TECH CLOUD TPU SYNCED (+1 LV! ${boostText})`;
+      ss.talkTimer = 135;
+      return;
+    } else if (choice.storyTrigger === "sv_gpu_vault") {
+      if (choice.trainingId) p.completedTrainings.add(choice.trainingId);
+      applyItemStats(choice);
+      const svOp = game.story.specialOps && game.story.specialOps.siliconValley;
+      if (svOp && !svOp.completed) {
+        svOp.gpuVaultDone = true;
+        svOp.completed = true;
+        p.chf += 1500;
+        grantPlayerLevelUp(choice.grantLevels || 2);
+        // Deploy FREE Silicon Valley Exascale Combat Drone!
+        const exaDrone = {
+          id: uidCounter++,
+          tier: "strong",
+          label: "EXASCALE-GPU VALKYRIE",
+          fireEvery: 28,
+          dmg: 56,
+          flySpeed: 10.6,
+          engageRange: 170,
+          radarRange: 980,
+          maxShots: 320,
+          shotsLeft: 320,
+          scale: 1.36,
+          color: "#22c55e",
+          isGunship: true,
+          fireCd: 10,
+          muzzleTimer: 0,
+          mode: "escort",
+          targetId: null,
+          vx: 0,
+          vz: 0,
+          x: p.x,
+          z: p.z,
+          y: 104,
+          facing: p.facing
+        };
+        p.drones = p.drones || [];
+        if (p.drones.length >= 3) p.drones[0] = exaDrone;
+        else p.drones.push(exaDrone);
+        audio.sfxMissionComplete();
+        audio.speakText("Exascale GPU Foundry locked down! Operation Cerebral Valley complete! Enjoy your autonomous combat drone!", "en-US", "en");
+        ss.message = "🏆 OP CEREBRAL VALLEY COMPLETE!! +CHF 1,500, +2 LV & FREE EXASCALE-GPU COMBAT DRONE DEPLOYED!";
+        addFloatText("🏆 OP CEREBRAL VALLEY COMPLETE! +CHF 1,500 & GPU DRONE!", VIEW_W / 2, 175, "#4ade80");
+      } else {
+        audio.sfxBuyEat();
+        ss.message = shop.buyQuote;
+      }
+      ss.talkTimer = 155;
       return;
     }
 
@@ -6986,6 +7195,29 @@
         }
         return;
       }
+      if (nearNPC.id === "dr_maya_lin") {
+        p.hp = p.maxHp;
+        p.mp = p.maxMp;
+        if (!p.mayaBriefed) {
+          p.mayaBriefed = true;
+          p.chf += 150;
+          audio.sfxMissionComplete();
+          audio.speakText("Welcome to Cerebral Valley! Enter our Frontier AI Lab HQ to secure the 100K-GPU weights!", "en-US", "en");
+          addBubble("🧠 DR. MAYA LIN (+CHF 150 GRANT): ENTER FRONTIER AI LAB HQ [E]!", p, 125);
+        } else {
+          audio.sfxBuyEat();
+          addBubble("🧠 DR. MAYA LIN: FULL HP/MP! SECURE AI LAB -> SOMA -> a16z -> GPU FORGE!", p, 110);
+        }
+        return;
+      }
+      if (nearNPC.id === "a16z_partners") {
+        p.hp = p.maxHp;
+        p.mp = p.maxMp;
+        audio.sfxCursor();
+        audio.speakText("Welcome to Sand Hill Road and Andreessen Horowitz! Enter our Venture Salon to pitch Series A or angel invest!", "en-US", "en");
+        addBubble("💎 MARC & BEN (a16z): ENTER SAND HILL SALON [E] FOR SERIES A & ANGEL DEALS!", p, 125);
+        return;
+      }
       if (nearNPC.id === "agent_celine" && !p.zrhCourierMet) {
         p.zrhCourierMet = true;
         p.chf += 350;
@@ -9394,13 +9626,16 @@
     drawRect(ctx, 0, 0, VIEW_W, 64, "rgba(9, 13, 22, 0.93)");
     drawRect(ctx, 0, 64, VIEW_W, 2, "#334155");
 
-    // 1. Hero Canton Flag + Skill Level Pill
-    drawRoundedBox(ctx, 10, 10, 92, 44, 8, ultOn ? "#581c87" : "#1e3a8a", ultOn ? "#4ade80" : "#fde047", 2);
+    // 1. Hero Canton Flag + Skill Level Pill (Pulses Radiant Gold on Level Up!)
+    const lvGlow = (p.levelUpTimer || 0) > 0;
+    const lvBg = lvGlow ? "#ca8a04" : ultOn ? "#581c87" : "#1e3a8a";
+    const lvBorder = lvGlow ? "#ffffff" : ultOn ? "#4ade80" : "#fde047";
+    drawRoundedBox(ctx, 10, 10, 92, 44, 8, lvBg, lvBorder, lvGlow ? 3.2 : 2);
     if (p.cantonCode && drawCantonFlag) {
       drawCantonFlag(ctx, p.cantonCode, 15, 14, 24);
-      drawCrispText(ctx, `LV.${p.level}`, 68, 31, { size: 15.5, align: "center", color: "#fde047" });
+      drawCrispText(ctx, `LV.${p.level}`, 68, 31, { size: lvGlow ? 16.5 : 15.5, align: "center", color: lvGlow ? "#ffffff" : "#fde047" });
     } else {
-      drawCrispText(ctx, `LV.${p.level}`, 56, 30, { size: 17.5, align: "center", color: "#fde047" });
+      drawCrispText(ctx, `LV.${p.level}`, 56, 30, { size: lvGlow ? 18.5 : 17.5, align: "center", color: lvGlow ? "#ffffff" : "#fde047" });
     }
     drawRect(ctx, 18, 42, 76, 6, "#090d16");
     drawRect(ctx, 18, 42, Math.round(76 * Math.min(1, p.xp / p.xpNext)), 6, "#38bdf8");
@@ -10188,6 +10423,8 @@
       draw: () => {
         if ((game.player.resurrectTimer || 0) > 0 && drawResurrectionCeremony) {
           drawResurrectionCeremony(ctx, game.player, game.camX, time);
+        } else if ((game.player.levelUpTimer || 0) > 0 && drawLevelUpCeremony) {
+          drawLevelUpCeremony(ctx, game.player, game.camX, time);
         }
         drawFighter(ctx, game.player, game.camX, time, game.player.level);
         if (drawPlayerStatusTimerBadge) {
@@ -10655,6 +10892,25 @@
       return;
     }
 
+    // Tick Hero Level-Up Celebration Timer Across Street / Shop / Dialogue + Trigger Pending Street Pillar on Return!
+    if (game.player) {
+      if (game.mode === "street" && game.player.levelUpPendingStreetBurst) {
+        game.player.levelUpPendingStreetBurst = false;
+        game.player.levelUpMaxTimer = Math.max(game.player.levelUpMaxTimer || 210, 150);
+        game.player.levelUpTimer = Math.max(game.player.levelUpTimer || 0, 150);
+        game.shakeTimer = Math.max(game.shakeTimer || 0, 10);
+        game.shakeMag = Math.max(game.shakeMag || 0, 4.5);
+        game.groundWaves.push({ x: game.player.x, z: game.player.z, radius: 18, maxRadius: 175, life: 22, maxLife: 22, isPlayerWave: true });
+        addHitSparks(game.player.x - game.camX, game.player.z - game.player.y - 44, "#fde047", 18);
+      }
+      if ((game.player.levelUpTimer || 0) > 0 && ["street", "portal_anim", "shop", "dialogue", "dossier"].includes(game.mode)) {
+        game.player.levelUpTimer--;
+        if (game.mode === "street" && game.player.levelUpTimer > 45 && game.player.levelUpTimer % 12 === 0) {
+          addHitSparks(game.player.x - game.camX, game.player.z - game.player.y - 52, "#fde047", 3);
+        }
+      }
+    }
+
     if (game.mode === "title") {
       if (justPressed["KeyL"]) {
         cycleLang();
@@ -10801,6 +11057,16 @@
     } else if (game.mode === "victory") {
       drawVictoryScreen(now);
     }
+
+    if (
+      game.player &&
+      (game.player.levelUpTimer || 0) > 0 &&
+      (game.player.resurrectTimer || 0) <= 0 &&
+      ["street", "portal_anim", "shop", "dialogue", "dossier"].includes(game.mode) &&
+      drawLevelUpOverlayBanner
+    ) {
+      drawLevelUpOverlayBanner(ctx, game.player, now);
+    }
   }
 
   function loop(now) {
@@ -10825,6 +11091,9 @@
     else if (game.zoneIndex === 72 && !ops.bunker.completed) activeId = "op_bunker";
     else if (game.zoneIndex === 69 && !ops.airbase.completed) activeId = "op_airbase";
     else if (game.zoneIndex === 14 && !ops.cern.completed) activeId = "op_cern";
+    else if ([132, 133, 134, 135, 136, 137, 138, 139].includes(game.zoneIndex) && ops.siliconValley && !ops.siliconValley.completed) {
+      activeId = "op_silicon_valley";
+    }
 
     if (activeId === "op_nuclear" && !ops.nuclear.completed) {
       if (game.zoneIndex === 71) {
@@ -10878,6 +11147,34 @@
         return { worldX: sbb.x, label: "SBB [E] -> MEIRINGEN AIR BASE" };
       }
       if (zone.walkLeft === 0) return { edge: "left", label: "WALK LEFT TO ZÜRICH HB (SBB)" };
+      return null;
+    }
+
+    if (activeId === "op_silicon_valley" && ops.siliconValley && !ops.siliconValley.completed) {
+      const sv = ops.siliconValley;
+      const targetId = !sv.aiLabDone ? 133 : !sv.demoDayDone ? 134 : !sv.a16zDone ? 135 : 138;
+      if (game.zoneIndex === targetId && zone.doors && zone.doors[0]) {
+        const lbl =
+          targetId === 133
+            ? "🧠 FRONTIER AI LAB HQ [E]"
+            : targetId === 134
+            ? "🚀 SOMA DEMO DAY [E]"
+            : targetId === 135
+            ? "💎 a16z SAND HILL SALON [E]"
+            : "⚡ EXASCALE GPU VAULT [E]";
+        return { worldX: zone.doors[0].x, label: lbl };
+      }
+      if (zone.city === "USA" && zone.transitStops && zone.transitStops.length > 0) {
+        const stop = zone.transitStops.find((s) => s.mode === "caltrain" || s.mode === "bart") || zone.transitStops[0];
+        return { worldX: stop.x, label: `BART/CALTRAIN [E] -> ${ZONES[targetId].shortName}` };
+      }
+      if (zone.isIntlAirport && zone.transitStops && zone.transitStops.length > 0) {
+        const air = zone.transitStops.find((s) => s.mode === "flight" || s.mode === "united") || zone.transitStops[0];
+        return { worldX: air.x, label: "FLY UNITED [E] -> SFO SILICON VALLEY" };
+      }
+      if (zone.transitStops && zone.transitStops.length > 0) {
+        return { worldX: zone.transitStops[0].x, label: "TRANSIT [E] -> FLUGHAFEN ZÜRICH (ZRH)" };
+      }
       return null;
     }
 

@@ -779,15 +779,36 @@
     if (zone.country) return zone.country;
     const byCity = {
       "SHANGHAI": "CN",
+      "BEIJING": "CN",
+      "HONG KONG": "HK",
       "SINGAPORE": "SG",
       "TOKYO": "JP",
       "SYDNEY": "AU",
+      "AUCKLAND": "NZ",
       "PARIS": "FR",
       "USA": "US",
+      "NEW YORK": "US",
       "MUNICH": "DE",
+      "BERLIN": "DE",
       "LONDON": "GB",
       "CANADA": "CA",
-      "SEOUL": "KR"
+      "SEOUL": "KR",
+      "ROME": "IT",
+      "MILAN": "IT",
+      "MADRID": "ES",
+      "BARCELONA": "ES",
+      "LISBON": "PT",
+      "OSLO": "NO",
+      "STOCKHOLM": "SE",
+      "COPENHAGEN": "DK",
+      "REYKJAVÍK": "IS",
+      "DUBLIN": "IE",
+      "HELSINKI": "FI",
+      "VIENNA": "AT",
+      "AMSTERDAM": "NL",
+      "LUXEMBOURG": "LU",
+      "BRUSSELS": "BE",
+      "DUBAI": "AE"
     };
     return byCity[zone.city] || "CH";
   }
@@ -924,6 +945,117 @@
       drawStar5(ctx, x + w * 0.74, y + h * 0.28, h * 0.08, "#ffffff");
       drawStar5(ctx, x + w * 0.74, y + h * 0.72, h * 0.08, "#ffffff");
       drawStar5(ctx, x + w * 0.85, y + h * 0.46, h * 0.07, "#ffffff");
+    } else if (code === "NZ") {
+      // New Zealand — Navy Blue + Canton + 4 Red-Edged White Southern Cross Stars
+      drawRect(ctx, x + 1, y + 1, w - 2, h - 2, "#00247d");
+      drawRect(ctx, x + 1, y + 1, w * 0.45, h * 0.48, "#1e3a8a");
+      drawRect(ctx, x + 1, y + h * 0.20, w * 0.45, h * 0.10, "#cc142b");
+      drawRect(ctx, x + w * 0.19, y + 1, w * 0.08, h * 0.48, "#cc142b");
+      for (const [sx, sy] of [[0.74, 0.22], [0.74, 0.76], [0.63, 0.48], [0.85, 0.44]]) {
+        drawStar5(ctx, x + w * sx, y + h * sy, h * 0.10, "#ffffff");
+        drawStar5(ctx, x + w * sx, y + h * sy, h * 0.06, "#cc142b");
+      }
+    } else if (code === "IT") {
+      // Italy — Green, White, Red vertical tricolor
+      const sw = (w - 2) / 3;
+      drawRect(ctx, x + 1, y + 1, sw, h - 2, "#009246");
+      drawRect(ctx, x + 1 + sw, y + 1, sw, h - 2, "#ffffff");
+      drawRect(ctx, x + 1 + sw * 2, y + 1, sw, h - 2, "#ce2b37");
+    } else if (code === "IE") {
+      // Ireland — Green, White, Orange vertical tricolor
+      const sw = (w - 2) / 3;
+      drawRect(ctx, x + 1, y + 1, sw, h - 2, "#169b62");
+      drawRect(ctx, x + 1 + sw, y + 1, sw, h - 2, "#ffffff");
+      drawRect(ctx, x + 1 + sw * 2, y + 1, sw, h - 2, "#ff883e");
+    } else if (code === "BE") {
+      // Belgium — Black, Yellow, Red vertical tricolor
+      const sw = (w - 2) / 3;
+      drawRect(ctx, x + 1, y + 1, sw, h - 2, "#111827");
+      drawRect(ctx, x + 1 + sw, y + 1, sw, h - 2, "#facc15");
+      drawRect(ctx, x + 1 + sw * 2, y + 1, sw, h - 2, "#dc2626");
+    } else if (code === "ES") {
+      // Spain — Red, Gold (double), Red horizontal with emblem
+      drawRect(ctx, x + 1, y + 1, w - 2, h - 2, "#aa151b");
+      drawRect(ctx, x + 1, y + h * 0.25, w - 2, h * 0.5, "#f1bf00");
+      drawRect(ctx, x + w * 0.24, y + h * 0.36, w * 0.14, h * 0.28, "#aa151b");
+    } else if (code === "PT") {
+      // Portugal — Green (40%) / Red (60%) + Golden Sphere Shield
+      drawRect(ctx, x + 1, y + 1, w * 0.40, h - 2, "#006600");
+      drawRect(ctx, x + 1 + w * 0.40, y + 1, w * 0.60 - 2, h - 2, "#ff0000");
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.arc(x + w * 0.40, y + h * 0.5, h * 0.20, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (code === "NO") {
+      // Norway — Crimson + White-Fimbriated Navy Nordic Cross
+      drawRect(ctx, x + 1, y + 1, w - 2, h - 2, "#ba0c2f");
+      drawRect(ctx, x + 1, y + h * 0.36, w - 2, h * 0.28, "#ffffff");
+      drawRect(ctx, x + w * 0.27, y + 1, w * 0.20, h - 2, "#ffffff");
+      drawRect(ctx, x + 1, y + h * 0.42, w - 2, h * 0.16, "#00205b");
+      drawRect(ctx, x + w * 0.31, y + 1, w * 0.12, h - 2, "#00205b");
+    } else if (code === "SE") {
+      // Sweden — Nordic Blue + Yellow Nordic Cross
+      drawRect(ctx, x + 1, y + 1, w - 2, h - 2, "#006aa7");
+      drawRect(ctx, x + 1, y + h * 0.40, w - 2, h * 0.20, "#fecc00");
+      drawRect(ctx, x + w * 0.30, y + 1, w * 0.14, h - 2, "#fecc00");
+    } else if (code === "DK") {
+      // Denmark — Dannebrog Red + White Nordic Cross
+      drawRect(ctx, x + 1, y + 1, w - 2, h - 2, "#c60c30");
+      drawRect(ctx, x + 1, y + h * 0.41, w - 2, h * 0.18, "#ffffff");
+      drawRect(ctx, x + w * 0.30, y + 1, w * 0.13, h - 2, "#ffffff");
+    } else if (code === "IS") {
+      // Iceland — Deep Blue + White-Fimbriated Red Nordic Cross
+      drawRect(ctx, x + 1, y + 1, w - 2, h - 2, "#02529c");
+      drawRect(ctx, x + 1, y + h * 0.36, w - 2, h * 0.28, "#ffffff");
+      drawRect(ctx, x + w * 0.27, y + 1, w * 0.20, h - 2, "#ffffff");
+      drawRect(ctx, x + 1, y + h * 0.42, w - 2, h * 0.16, "#dc1e35");
+      drawRect(ctx, x + w * 0.31, y + 1, w * 0.12, h - 2, "#dc1e35");
+    } else if (code === "FI") {
+      // Finland — Snow White + Nordic Blue Cross
+      drawRect(ctx, x + 1, y + 1, w - 2, h - 2, "#ffffff");
+      drawRect(ctx, x + 1, y + h * 0.38, w - 2, h * 0.24, "#003580");
+      drawRect(ctx, x + w * 0.28, y + 1, w * 0.16, h - 2, "#003580");
+    } else if (code === "AT") {
+      // Austria — Red, White, Red horizontal
+      const sh = (h - 2) / 3;
+      drawRect(ctx, x + 1, y + 1, w - 2, sh, "#ed2939");
+      drawRect(ctx, x + 1, y + 1 + sh, w - 2, sh, "#ffffff");
+      drawRect(ctx, x + 1, y + 1 + sh * 2, w - 2, sh, "#ed2939");
+    } else if (code === "NL") {
+      // Netherlands — Red, White, Blue horizontal
+      const sh = (h - 2) / 3;
+      drawRect(ctx, x + 1, y + 1, w - 2, sh, "#ae1c28");
+      drawRect(ctx, x + 1, y + 1 + sh, w - 2, sh, "#ffffff");
+      drawRect(ctx, x + 1, y + 1 + sh * 2, w - 2, sh, "#21468b");
+    } else if (code === "LU") {
+      // Luxembourg — Red, White, Light-Blue horizontal
+      const sh = (h - 2) / 3;
+      drawRect(ctx, x + 1, y + 1, w - 2, sh, "#ef3340");
+      drawRect(ctx, x + 1, y + 1 + sh, w - 2, sh, "#ffffff");
+      drawRect(ctx, x + 1, y + 1 + sh * 2, w - 2, sh, "#00a3e0");
+    } else if (code === "HK") {
+      // Hong Kong — Crimson + 5-Petal White Bauhinia Flower
+      drawRect(ctx, x + 1, y + 1, w - 2, h - 2, "#de2910");
+      const cx = x + w / 2;
+      const cy = y + h / 2;
+      ctx.fillStyle = "#ffffff";
+      for (let p = 0; p < 5; p++) {
+        const ang = (p * Math.PI * 2) / 5 - Math.PI / 2;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(ang) * h * 0.17, cy + Math.sin(ang) * h * 0.17, h * 0.11, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = "#de2910";
+      ctx.beginPath();
+      ctx.arc(cx, cy, h * 0.06, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (code === "AE") {
+      // United Arab Emirates — Red vertical hoist + Green, White, Black horizontal bars
+      const sh = (h - 2) / 3;
+      drawRect(ctx, x + 1 + w * 0.26, y + 1, w * 0.74 - 2, sh, "#00732f");
+      drawRect(ctx, x + 1 + w * 0.26, y + 1 + sh, w * 0.74 - 2, sh, "#ffffff");
+      drawRect(ctx, x + 1 + w * 0.26, y + 1 + sh * 2, w * 0.74 - 2, sh, "#090d16");
+      drawRect(ctx, x + 1, y + 1, w * 0.26, h - 2, "#ff0000");
     }
     ctx.restore();
   }
@@ -5703,13 +5835,350 @@
       drawRoundedBox(ctx, arcX, 245, 170, 220, 6, "#d6ccc2", "#78716c", 3);
       drawRoundedBox(ctx, arcX + 52, 320, 66, 145, 33, "#1e3a8a");
     } else if (zone.theme === "silicon_valley") {
-      // SILICON VALLEY RING CAMPUS & AI SUMMIT DOME!
-      const svX = 680 - camX * 0.4;
-      drawRoundedBox(ctx, svX, 185, 580, 280, 90, "rgba(15, 23, 42, 0.88)", "#38bdf8", 4);
-      drawCrispText(ctx, "SILICON VALLEY FRONTIER AI SUMMIT", svX + 290, 245, {
-        size: 22,
+      // CUPERTINO INFINITE RING CAMPUS & AI SUMMIT DOME!
+      const svX = 520 - camX * 0.36;
+      // Silicon Valley Santa Cruz Foothills
+      drawFacetedMountain(ctx, 40 - camX * 0.14, 465, 560, 295, "#4d7c0f", "#365314", null, null);
+      drawFacetedMountain(ctx, 640 - camX * 0.14, 465, 620, 275, "#3f6212", "#1a2e05", null, null);
+      // Curved Glass Spaceship Ring Main Structure
+      drawRoundedBox(ctx, svX, 238, 660, 226, 84, "#0f172a", "#38bdf8", 4);
+      drawRoundedBox(ctx, svX + 36, 266, 588, 174, 62, "#1e293b", "#7dd3fc", 2);
+      for (let gx = svX + 76; gx < svX + 584; gx += 46) {
+        drawRect(ctx, gx, 278, 30, 56, "rgba(56, 189, 248, 0.35)");
+        drawRect(ctx, gx, 348, 30, 56, "rgba(186, 230, 253, 0.25)");
+      }
+      // Inner Green Courtyard Tree Canopy
+      drawRoundedBox(ctx, svX + 230, 392, 200, 68, 22, "#15803d", "#22c55e", 2);
+      drawCrispText(ctx, "CUPERTINO INFINITE RING • GLOBAL AI SUMMIT", svX + 330, 224, {
+        size: 19,
         align: "center",
         color: "#38bdf8"
+      });
+    } else if (zone.theme === "sf_golden_gate") {
+      // SAN FRANCISCO: ICONIC GOLDEN GATE BRIDGE, TRANSAMERICA PYRAMID & FERRY BUILDING!
+      const brX = 120 - camX * 0.24;
+      // Marin Headlands behind bridge
+      drawFacetedMountain(ctx, brX - 80, 465, 420, 265, "#92400e", "#78350f", null, null);
+      drawFacetedMountain(ctx, brX + 820, 465, 420, 290, "#78350f", "#451a03", null, null);
+      // SF Downtown Skyline + Transamerica Pyramid on right
+      const sfX = 880 - camX * 0.34;
+      drawIsoBox(ctx, sfX, 210, 84, 255, 16, 10, "#475569", "#94a3b8", "#334155");
+      ctx.fillStyle = "#e2e8f0";
+      ctx.beginPath();
+      ctx.moveTo(sfX + 108, 465);
+      ctx.lineTo(sfX + 150, 128);
+      ctx.lineTo(sfX + 192, 465);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      // Golden Gate Bridge International Orange Twin Art-Deco Towers & Suspension Cables!
+      const t1 = brX + 220;
+      const t2 = brX + 660;
+      for (const tx of [t1, t2]) {
+        drawRect(ctx, tx, 130, 26, 335, "#c2410c");
+        drawRect(ctx, tx + 42, 130, 26, 335, "#9a3412");
+        for (const cy of [158, 214, 272, 332]) {
+          drawRect(ctx, tx, cy, 68, 16, "#ea580c");
+        }
+      }
+      // Road Deck & Suspension Parabolic Cables
+      drawRect(ctx, brX - 40, 352, 980, 18, "#c2410c");
+      ctx.strokeStyle = "#ea580c";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(brX - 40, 352);
+      ctx.quadraticCurveTo(t1 - 60, 295, t1 + 34, 136);
+      ctx.quadraticCurveTo((t1 + t2) / 2 + 34, 345, t2 + 34, 136);
+      ctx.quadraticCurveTo(t2 + 120, 295, brX + 940, 352);
+      ctx.stroke();
+      drawCrispText(ctx, "SAN FRANCISCO • GOLDEN GATE & EMBARCADERO", brX + 474, 114, {
+        size: 19,
+        align: "center",
+        color: "#fed7aa"
+      });
+    } else if (zone.theme === "sf_ai_labs") {
+      // SF CEREBRAL VALLEY — FRONTIER AI LABS & 100K-GPU NEURAL COMPUTE CLUSTER!
+      const aiX = 280 - camX * 0.35;
+      for (let i = 0; i < 4; i++) {
+        const bx = aiX + i * 240;
+        const bh = 240 + (i % 2) * 58;
+        drawIsoBox(ctx, bx, 465 - bh, 175, bh, 22, 12, "#0f172a", "#1e293b", "#020617", { stroke: "#38bdf8" });
+        // Glowing Cyan/Violet GPU Rack LEDs
+        for (let ry = 465 - bh + 22; ry < 448; ry += 22) {
+          drawRect(ctx, bx + 16, ry, 142, 10, "#1e293b");
+          const pulse = (Math.sin(time * 0.008 + ry + i) + 1) * 0.5;
+          drawRect(ctx, bx + 20, ry + 2, 40 + pulse * 60, 6, i % 2 === 0 ? "#38bdf8" : "#a855f7");
+        }
+      }
+      // Holographic Neural Transformer Billboard
+      drawRoundedBox(ctx, aiX + 250, 124, 460, 82, 12, "rgba(9, 13, 22, 0.9)", "#38bdf8", 3);
+      drawCrispText(ctx, "🧠 CEREBRAL VALLEY • FRONTIER AI LABS", aiX + 480, 160, { size: 19, align: "center", color: "#38bdf8" });
+      drawCrispText(ctx, "100,000-GPU CLUSTER • AGI ALIGNMENT HQ", aiX + 480, 188, { size: 13.5, align: "center", color: "#c084fc", outline: null });
+    } else if (zone.theme === "sf_soma") {
+      // SF SOMA & SOUTH PARK — STARTUP INCUBATOR, DEMO DAY & SALESFORCE TOWER!
+      const smX = 220 - camX * 0.36;
+      // Salesforce Tower Spire in Background
+      drawRoundedBox(ctx, smX + 760, 86, 94, 378, 42, "#334155", "#94a3b8", 2.5);
+      drawRoundedBox(ctx, smX + 774, 100, 66, 36, 18, "#38bdf8");
+      // Red-Brick SoMa Loft Startup Buildings
+      for (let i = 0; i < 3; i++) {
+        const bx = smX + i * 255;
+        drawIsoBox(ctx, bx, 232, 210, 233, 20, 12, "#9a3412", "#c2410c", "#7c2d12");
+        for (let wy = 258; wy < 410; wy += 44) {
+          for (let wx = bx + 20; wx < bx + 185; wx += 48) {
+            drawRect(ctx, wx, wy, 32, 28, "#fef08a");
+          }
+        }
+      }
+      // Iconic Orange Startup Incubator & Demo Day Banner!
+      drawRoundedBox(ctx, smX + 266, 152, 430, 66, 10, "#ea580c", "#fde047", 3);
+      drawCrispText(ctx, "🚀 SOMA INCUBATOR • DEMO DAY STAGE", smX + 481, 192, { size: 19, align: "center", color: "#ffffff" });
+    } else if (zone.theme === "sv_sandhill") {
+      // MENLO PARK — SAND HILL ROAD & a16z VENTURE CAPITAL CAMPUS!
+      const shX = 240 - camX * 0.34;
+      drawFacetedMountain(ctx, shX - 140, 465, 560, 278, "#65a30d", "#3f6212", null, null);
+      drawFacetedMountain(ctx, shX + 640, 465, 560, 265, "#4d7c0f", "#365314", null, null);
+      // Architectural Glass & Redwood Timber Venture Pavilions
+      for (let i = 0; i < 3; i++) {
+        const px = shX + i * 310;
+        drawIsoBox(ctx, px, 250, 255, 215, 24, 14, "#1e293b", "#b45309", "#0f172a", { stroke: "#eab308" });
+        drawRect(ctx, px + 18, 276, 218, 128, "rgba(254, 240, 138, 0.22)");
+        for (let gx = px + 56; gx < px + 220; gx += 46) drawRect(ctx, gx, 276, 4, 128, "#eab308");
+      }
+      // Iconic a16z Venture Monolith Sign!
+      drawRoundedBox(ctx, shX + 265, 144, 420, 86, 12, "#0f172a", "#facc15", 3.5);
+      drawCrispText(ctx, "💎 a16z • SAND HILL ROAD VENTURE ROW", shX + 475, 182, { size: 19, align: "center", color: "#fde047" });
+      drawCrispText(ctx, "SEED • SERIES A • ANGEL INVESTING • MENLO PARK", shX + 475, 210, { size: 12.5, align: "center", color: "#cbd5e1", outline: null });
+    } else if (zone.theme === "sv_palo_alto") {
+      // PALO ALTO & STANFORD UNIVERSITY HOOVER TOWER!
+      const paX = 260 - camX * 0.35;
+      // Iconic Sandstone Hoover Tower Spire
+      drawIsoBox(ctx, paX + 440, 108, 76, 357, 16, 10, "#e7e5e4", "#dc2626", "#a8a29e");
+      drawRoundedBox(ctx, paX + 450, 124, 56, 34, 6, "#991b1b");
+      // Stanford Main Quad Sandstone Arches & Red Terracotta Roofs
+      for (let i = 0; i < 3; i++) {
+        const qx = paX + i * 310;
+        if (i === 1) continue;
+        drawIsoBox(ctx, qx, 265, 240, 200, 18, 12, "#d6ccc2", "#b91c1c", "#a8a29e");
+        for (let ax = qx + 22; ax < qx + 206; ax += 48) {
+          drawRoundedBox(ctx, ax, 355, 34, 110, 17, "#451a03");
+        }
+      }
+      drawCrispText(ctx, "🎓 PALO ALTO • STANFORD UNIVERSITY & UNIVERSITY AVE", paX + 478, 92, { size: 18, align: "center", color: "#fef08a" });
+    } else if (zone.theme === "sv_bigtech") {
+      // MOUNTAIN VIEW — BIG TECH CAMPUS, GOOGLEPLEX CANOPIES & CLOUD TPU LAB!
+      const btX = 220 - camX * 0.36;
+      const techCols = ["#2563eb", "#dc2626", "#eab308", "#16a34a"];
+      for (let i = 0; i < 4; i++) {
+        const bx = btX + i * 240;
+        drawIsoBox(ctx, bx, 244, 198, 221, 20, 14, "#f8fafc", techCols[i], "#cbd5e1");
+        drawRect(ctx, bx + 14, 268, 170, 12, techCols[i]);
+        for (let wy = 292; wy < 430; wy += 38) {
+          drawRect(ctx, bx + 18, wy, 162, 24, "#0ea5e9");
+        }
+      }
+      drawRoundedBox(ctx, btX + 240, 148, 480, 68, 14, "rgba(15, 23, 42, 0.88)", "#22c55e", 3);
+      drawCrispText(ctx, "💻 MOUNTAIN VIEW • BIG TECH & CLOUD TPU CAMPUS", btX + 480, 189, { size: 18.5, align: "center", color: "#ffffff" });
+    } else if (zone.theme === "sv_gpu_forge") {
+      // SANTA CLARA — EXASCALE GPU FORGE & SILICON WAFER FOUNDRY!
+      const gpX = 220 - camX * 0.35;
+      for (let i = 0; i < 3; i++) {
+        const fx = gpX + i * 315;
+        drawIsoBox(ctx, fx, 210, 260, 255, 24, 14, "#0f172a", "#16a34a", "#020617", { stroke: "#4ade80" });
+        // Neon Emerald Silicon Wafer Circuit Lines!
+        ctx.strokeStyle = "#22c55e";
+        ctx.lineWidth = 2.5;
+        for (let cy = 246; cy < 430; cy += 34) {
+          ctx.beginPath();
+          ctx.moveTo(fx + 22, cy);
+          ctx.lineTo(fx + 236, cy);
+          ctx.stroke();
+        }
+        drawRoundedBox(ctx, fx + 88, 286, 84, 84, 8, "#052e16", "#4ade80", 3);
+        drawCrispText(ctx, "GPU", fx + 130, 336, { size: 22, align: "center", color: "#4ade80" });
+      }
+      drawRoundedBox(ctx, gpX + 240, 118, 480, 74, 12, "#052e16", "#4ade80", 3.5);
+      drawCrispText(ctx, "⚡ SANTA CLARA • EXASCALE GPU FORGE", gpX + 480, 163, { size: 20, align: "center", color: "#4ade80" });
+    } else if (zone.theme === "global_metro") {
+      // ALL 16 WORLD LANDMARK BACKDROPS (25 COUNTRIES)!
+      const lm = zone.cityLandmark || "nyc_skyline";
+      const gx = 320 - camX * 0.34;
+      if (lm === "colosseum") {
+        // Rome Colosseum Arched Amphitheatre
+        drawRoundedBox(ctx, gx + 120, 200, 520, 265, 24, "#d6ccc2", "#78716c", 3.5);
+        for (let row = 0; row < 3; row++) {
+          for (let col = 0; col < 8; col++) {
+            drawRoundedBox(ctx, gx + 148 + col * 58, 224 + row * 74, 38, 56, 18, "#44403c");
+          }
+        }
+      } else if (lm === "duomo") {
+        // Milan Gothic Cathedral Spires
+        drawIsoBox(ctx, gx + 170, 235, 420, 230, 20, 12, "#f8fafc", "#e2e8f0", "#cbd5e1");
+        for (let sp = 0; sp < 7; sp++) {
+          const sx = gx + 195 + sp * 60;
+          const sh = sp === 3 ? 115 : 70;
+          ctx.fillStyle = "#f8fafc";
+          ctx.beginPath();
+          ctx.moveTo(sx - 18, 235);
+          ctx.lineTo(sx, 235 - sh);
+          ctx.lineTo(sx + 18, 235);
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else if (lm === "brandenburg") {
+        // Berlin Brandenburg Gate
+        drawIsoBox(ctx, gx + 150, 210, 440, 42, 18, 10, "#d6ccc2", "#e7e5e4", "#a8a29e");
+        drawRoundedBox(ctx, gx + 315, 164, 110, 46, 8, "#15803d", "#0f172a", 2); // Quadriga
+        for (let c = 0; c < 6; c++) {
+          drawIsoBox(ctx, gx + 172 + c * 74, 252, 28, 213, 8, 4, "#e7e5e4", "#f5f5f4", "#a8a29e");
+        }
+      } else if (lm === "sagrada") {
+        // Barcelona Sagrada Família / Spanish Monumental Towers
+        for (let t = 0; t < 4; t++) {
+          const tx = gx + 180 + t * 110;
+          const th = t === 1 || t === 2 ? 320 : 255;
+          drawIsoBox(ctx, tx, 465 - th, 64, th, 14, 10, "#d97706", "#f59e0b", "#92400e");
+          drawRoundedBox(ctx, tx + 10, 465 - th - 26, 44, 30, 18, "#fde047", "#92400e", 2);
+        }
+      } else if (lm === "belem") {
+        // Lisbon Belém Tower & Terracotta Alfama Roofs
+        drawIsoBox(ctx, gx + 230, 175, 220, 290, 22, 12, "#fef3c7", "#f59e0b", "#d6ccc2");
+        for (let b = 0; b < 5; b++) drawRect(ctx, gx + 236 + b * 44, 155, 24, 24, "#fef3c7");
+      } else if (lm === "aurora") {
+        // Reykjavík Northern Lights Aurora Curtain & Hallgrímskirkja Organ Pipes!
+        const aur = ctx.createLinearGradient(0, 60, W, 240);
+        aur.addColorStop(0, "rgba(34, 211, 238, 0.0)");
+        aur.addColorStop(0.35, "rgba(74, 222, 128, 0.55)");
+        aur.addColorStop(0.68, "rgba(168, 85, 247, 0.45)");
+        aur.addColorStop(1, "rgba(34, 211, 238, 0.0)");
+        ctx.fillStyle = aur;
+        ctx.fillRect(0, 56, W, 175);
+        for (let step = -4; step <= 4; step++) {
+          const h = 300 - Math.abs(step) * 38;
+          drawIsoBox(ctx, gx + 360 + step * 34, 465 - h, 30, h, 8, 5, "#e2e8f0", "#ffffff", "#94a3b8");
+        }
+      } else if (lm === "dublin_spire") {
+        // Dublin Spire & Georgian Brick Facades
+        drawIsoBox(ctx, gx + 120, 260, 200, 205, 16, 10, "#9a3412", "#b45309", "#7c2d12");
+        drawIsoBox(ctx, gx + 480, 260, 200, 205, 16, 10, "#15803d", "#16a34a", "#14532d");
+        ctx.fillStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.moveTo(gx + 392, 465);
+        ctx.lineTo(gx + 400, 68);
+        ctx.lineTo(gx + 408, 465);
+        ctx.closePath();
+        ctx.fill();
+      } else if (lm === "vienna_palace") {
+        // Vienna Schönbrunn Imperial Palace (Habsburg Yellow + Green Copper Dome)
+        drawIsoBox(ctx, gx + 110, 240, 540, 225, 22, 12, "#fde047", "#15803d", "#eab308");
+        drawRoundedBox(ctx, gx + 310, 170, 140, 74, 48, "#15803d", "#0f172a", 2.5);
+        for (let wx = gx + 140; wx < gx + 620; wx += 54) {
+          drawRect(ctx, wx, 280, 26, 48, "#ffffff");
+          drawRect(ctx, wx, 360, 26, 56, "#ffffff");
+        }
+      } else if (lm === "forbidden_city") {
+        // Beijing Forbidden City Crimson Gate & Golden Imperial Roof!
+        drawIsoBox(ctx, gx + 110, 265, 540, 200, 22, 12, "#b91c1c", "#eab308", "#7f1d1d");
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.moveTo(gx + 80, 265);
+        ctx.lineTo(gx + 190, 175);
+        ctx.lineTo(gx + 570, 175);
+        ctx.lineTo(gx + 680, 265);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#78350f";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        drawRoundedBox(ctx, gx + 334, 345, 92, 120, 44, "#0f172a");
+      } else if (lm === "hk_victoria") {
+        // Hong Kong Victoria Harbour Neon Skyline + Bank of China Geometric Tower!
+        const towers = [[110, 290, "#1e3a8a"], [225, 360, "#0f172a"], [350, 395, "#38bdf8"], [470, 320, "#312e81"], [590, 270, "#1e293b"]];
+        for (const [tx, th, col] of towers) {
+          drawIsoBox(ctx, gx + tx, 465 - th, 92, th, 16, 10, col, "#7dd3fc", "#020617", { stroke: "#f472b6" });
+        }
+        // Bank of China X-brace diagonals
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(gx + 350, 465);
+        ctx.lineTo(gx + 442, 70);
+        ctx.moveTo(gx + 442, 465);
+        ctx.lineTo(gx + 350, 150);
+        ctx.stroke();
+      } else if (lm === "sky_tower") {
+        // Auckland Sky Tower Needle & Observation Pod
+        drawRect(ctx, gx + 372, 105, 32, 360, "#e2e8f0");
+        drawRoundedBox(ctx, gx + 332, 175, 112, 46, 18, "#0284c7", "#ffffff", 3);
+        drawRect(ctx, gx + 385, 42, 6, 68, "#dc2626");
+      } else if (lm === "amsterdam_canals") {
+        // Amsterdam Narrow Stepped-Gable Canal Houses!
+        const houseCols = ["#991b1b", "#1e3a8a", "#14532d", "#78350f", "#334155", "#b45309"];
+        for (let i = 0; i < 6; i++) {
+          const hx = gx + 95 + i * 96;
+          drawIsoBox(ctx, hx, 240 + (i % 2) * 18, 86, 225 - (i % 2) * 18, 12, 8, houseCols[i], "#f8fafc", "#0f172a");
+          drawRect(ctx, hx + 18, 220 + (i % 2) * 18, 50, 22, houseCols[i]);
+          for (let wy = 274; wy < 410; wy += 44) {
+            drawRect(ctx, hx + 16, wy, 20, 28, "#fef08a");
+            drawRect(ctx, hx + 48, wy, 20, 28, "#fef08a");
+          }
+        }
+      } else if (lm === "atomium") {
+        // Brussels Atomium & Grand-Place / Luxembourg Fortress Viaduct
+        drawIsoBox(ctx, gx + 120, 280, 220, 185, 18, 10, "#d6ccc2", "#eab308", "#a8a29e");
+        const nodes = [[480, 160], [415, 235], [545, 235], [480, 275], [415, 345], [545, 345]];
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 6;
+        for (let i = 0; i < nodes.length - 1; i++) {
+          ctx.beginPath();
+          ctx.moveTo(gx + nodes[i][0], nodes[i][1]);
+          ctx.lineTo(gx + nodes[i + 1][0], nodes[i + 1][1]);
+          ctx.stroke();
+        }
+        for (const [nx, ny] of nodes) {
+          ctx.fillStyle = "#f8fafc";
+          ctx.beginPath();
+          ctx.arc(gx + nx, ny, 22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#475569";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+      } else if (lm === "burj_khalifa") {
+        // Dubai Burj Khalifa Stepped Megatall Spire (828m)!
+        const tiers = [[140, 120], [112, 180], [84, 245], [56, 315], [30, 385], [10, 428]];
+        for (const [tw, th] of tiers) {
+          drawIsoBox(ctx, gx + 390 - tw / 2, 465 - th, tw, th, 10, 6, "#cbd5e1", "#ffffff", "#64748b", { stroke: "#0284c7" });
+        }
+        drawIsoBox(ctx, gx + 120, 270, 110, 195, 16, 10, "#1e293b", "#fbbf24", "#0f172a");
+        drawIsoBox(ctx, gx + 540, 240, 115, 225, 16, 10, "#0f172a", "#38bdf8", "#020617");
+      } else if (lm === "nyc_skyline") {
+        // New York Manhattan Skyline (Empire State Building, Chrysler & Times Square Neon!)
+        drawIsoBox(ctx, gx + 100, 230, 110, 235, 18, 10, "#334155", "#64748b", "#1e293b");
+        drawIsoBox(ctx, gx + 250, 145, 120, 320, 20, 12, "#475569", "#94a3b8", "#1e293b");
+        drawIsoBox(ctx, gx + 282, 95, 56, 52, 10, 6, "#cbd5e1", "#ffffff", "#64748b");
+        drawRect(ctx, gx + 307, 46, 6, 52, "#e2e8f0"); // Empire State Antenna
+        drawIsoBox(ctx, gx + 430, 190, 125, 275, 18, 10, "#1e293b", "#f97316", "#0f172a");
+        drawRoundedBox(ctx, gx + 446, 232, 94, 62, 6, "#dc2626", "#fde047", 2.5);
+        drawCrispText(ctx, "NYC", gx + 493, 272, { size: 22, align: "center", color: "#fde047" });
+      } else {
+        // Nordic Opera House / Nyhavn Waterfront / Helsinki Cathedral
+        drawIsoBox(ctx, gx + 140, 270, 480, 195, 24, 14, "#f8fafc", "#ffffff", "#cbd5e1");
+        ctx.fillStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.moveTo(gx + 120, 465);
+        ctx.lineTo(gx + 340, 245);
+        ctx.lineTo(gx + 640, 275);
+        ctx.lineTo(gx + 640, 465);
+        ctx.closePath();
+        ctx.fill();
+      }
+      drawCrispText(ctx, `${zone.shortName} • ${zone.city}`, gx + 390, 104, {
+        size: 19,
+        align: "center",
+        color: "#fde047"
       });
     } else if (zone.theme === "shanghai") {
       // SHANGHAI PUDONG SKYLINE & ORIENTAL PEARL TOWER!
@@ -6968,7 +7437,7 @@
         drawRoundedBox(ctx, wfX - 38, 250, 76, 140, 14, "#57534e", "#292524", 2.5);
         drawSwissFlag(ctx, wfX - 10, 226, 20);
       } else if (zone.cantonLandmark === "funicular") {
-        // Stoosbahn (World's Steepest Funicular) / Arth-Rigi-Bahn Mountain Cogwheel Track!
+        // Stoosbahn (World's Steepest Funicular) / Arth-Rigi-Bahn / Säntis / Stanserhorn / Braunwald Cableway!
         const fnX = 820 - camX * 0.34;
         ctx.strokeStyle = "#cbd5e1";
         ctx.lineWidth = 7;
@@ -6979,20 +7448,154 @@
         ctx.strokeStyle = "#dc2626";
         ctx.lineWidth = 3;
         ctx.stroke();
-        // Animated Yellow/Blue Cylindrical Stoosbahn Cabin Climbing the Track!
+        // Animated Yellow/Blue Cylindrical Swiss Mountain Cabin Climbing the Track!
         const tProg = (Math.sin(time * 0.0008) + 1) * 0.5;
         const cx = fnX - 160 + tProg * 300;
         const cy = 378 - tProg * 212;
         drawRoundedBox(ctx, cx - 24, cy - 16, 48, 24, 10, "#facc15", "#090d16", 2);
         drawRect(ctx, cx - 16, cy - 11, 32, 9, "#38bdf8");
+      } else if (zone.cantonLandmark === "harbor") {
+        // Swiss Lake & River Ferry Harbor (Bodensee, Lake Lucerne, Ouchy, Locarno, Flüelen): Lighthouse + Pier + Paddle Steamer!
+        const hbX = 840 - camX * 0.36;
+        // Harbor Breakwater & Red-White Striped Lighthouse
+        drawRoundedBox(ctx, hbX - 240, 342, 480, 22, 4, "#94a3b8", "#334155", 2);
+        drawIsoBox(ctx, hbX + 150, 214, 34, 130, 8, 5, "#f8fafc", "#ffffff", "#cbd5e1", { stroke: "#090d16", lineWidth: 2 });
+        drawRect(ctx, hbX + 150, 244, 34, 18, "#dc2626");
+        drawRect(ctx, hbX + 150, 286, 34, 18, "#dc2626");
+        drawRoundedBox(ctx, hbX + 146, 198, 42, 18, 4, "#fde047", "#090d16", 2);
+        // Animated Swiss Belle-Époque Paddle Steamer / Lake Ferry Gliding Past Harbor!
+        const shipX = hbX - 180 + ((time * 0.025) % 280);
+        const bob = Math.sin(time * 0.005) * 2.5;
+        drawRoundedBox(ctx, shipX, 340 + bob, 118, 20, 6, "#f8fafc", "#0f172a", 2);
+        drawRect(ctx, shipX + 6, 353 + bob, 106, 5, "#dc2626");
+        drawRoundedBox(ctx, shipX + 18, 322 + bob, 76, 19, 4, "#ffffff", "#475569", 1.8);
+        for (let wx = 0; wx < 5; wx++) drawRect(ctx, shipX + 24 + wx * 13, 327 + bob, 9, 8, "#38bdf8");
+        drawRect(ctx, shipX + 52, 304 + bob, 12, 18, "#facc15");
+        drawRect(ctx, shipX + 52, 304 + bob, 12, 5, "#090d16");
+        drawSwissFlag(ctx, shipX + 102, 314 + bob, 14);
+      } else if (zone.cantonLandmark === "clocktower") {
+        // Historic Swiss Clock Tower (Zug Zytturm, La Chaux-de-Fonds Watch Tower, Olten/Liestal/Altdorf)!
+        const ctX = 830 - camX * 0.36;
+        drawIsoBox(ctx, ctX - 46, 162, 92, 278, 16, 10, "#e7e5e4", "#fafaf9", "#a8a29e", { stroke: "#44403c", lineWidth: 2.4 });
+        // Steep Red Swiss Roof Spire & Golden Finial
+        ctx.fillStyle = "#b91c1c";
+        ctx.beginPath();
+        ctx.moveTo(ctX - 54, 164);
+        ctx.lineTo(ctX, 74);
+        ctx.lineTo(ctX + 54, 164);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#450a0a";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        drawRect(ctx, ctX - 2, 56, 4, 20, "#facc15");
+        // Ornate Astronomical Clock Dial with Live Hands!
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.arc(ctX, 224, 30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+        const ang = time * 0.0012;
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(ctX, 224);
+        ctx.lineTo(ctX + Math.cos(ang) * 20, 224 + Math.sin(ang) * 20);
+        ctx.moveTo(ctX, 224);
+        ctx.lineTo(ctX + Math.cos(ang * 0.15) * 14, 224 + Math.sin(ang * 0.15) * 14);
+        ctx.stroke();
+        // Stone Town Archway at Base
+        drawRoundedBox(ctx, ctX - 24, 356, 48, 84, 22, "#1e293b", "#57534e", 2.5);
+      } else if (zone.cantonLandmark === "roman") {
+        // Augusta Raurica (BL) 2,000-Year-Old Roman Stone Amphitheatre & Classical Temple Columns!
+        const rmX = 830 - camX * 0.36;
+        // Stepped Curved Amphitheatre Tiers
+        for (let t = 0; t < 4; t++) {
+          drawRoundedBox(ctx, rmX - 220 + t * 24, 270 + t * 32, 440 - t * 48, 34, 10, t % 2 === 0 ? "#d6d3d1" : "#a8a29e", "#57534e", 2);
+        }
+        // Classical Roman Temple Pediment & Fluted Marble Columns
+        ctx.fillStyle = "#e7e5e4";
+        ctx.beginPath();
+        ctx.moveTo(rmX - 120, 174);
+        ctx.lineTo(rmX, 118);
+        ctx.lineTo(rmX + 120, 174);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#57534e";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        drawRect(ctx, rmX - 116, 174, 232, 12, "#d6d3d1");
+        for (let c = -90; c <= 90; c += 45) {
+          drawIsoBox(ctx, rmX + c - 9, 186, 18, 92, 5, 3, "#f5f5f4", "#ffffff", "#a8a29e", { stroke: "#57534e", lineWidth: 1.5 });
+        }
+      } else if (zone.cantonLandmark === "jetdeau") {
+        // Genève Rade — Iconic 140m Animated Jet d'Eau Water Plume over Lac Léman!
+        const jdX = 830 - camX * 0.34;
+        // Stone Jetty Pier extending into Lake Geneva
+        drawRect(ctx, jdX - 200, 368, 220, 12, "#cbd5e1");
+        // Towering Animated Jet d'Eau Water Plume
+        const sway = Math.sin(time * 0.003) * 14;
+        const plumeGrad = ctx.createLinearGradient(jdX, 370, jdX + sway, 68);
+        plumeGrad.addColorStop(0, "rgba(255, 255, 255, 0.96)");
+        plumeGrad.addColorStop(0.65, "rgba(224, 242, 254, 0.85)");
+        plumeGrad.addColorStop(1, "rgba(186, 230, 253, 0.25)");
+        ctx.fillStyle = plumeGrad;
+        ctx.beginPath();
+        ctx.moveTo(jdX - 9, 372);
+        ctx.quadraticCurveTo(jdX - 18 + sway * 0.4, 210, jdX - 38 + sway, 72);
+        ctx.quadraticCurveTo(jdX + sway, 46, jdX + 38 + sway, 72);
+        ctx.quadraticCurveTo(jdX + 18 + sway * 0.4, 210, jdX + 9, 372);
+        ctx.closePath();
+        ctx.fill();
+        for (let sp = 0; sp < 7; sp++) {
+          const dropY = 82 + ((time * 0.12 + sp * 38) % 250);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+          ctx.beginPath();
+          ctx.arc(jdX + sway * 0.8 + (sp - 3) * 12, dropY, 7 + (sp % 3) * 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
-      // Modern 3D SBB Bahnhof Canopy + Parked Red-White SBB InterCity Train!
+
+      // Regional Foreground Architecture: SBB/CFF/FFS Station Canopy on Rail Hubs OR Cantonal Altstadt Pavilion on Non-Rail Landmark Scenes!
       const stX = 280 - camX * 0.55;
-      drawIsoBox(ctx, stX, 206, 520, 252, 22, 14, "#1e293b", "#475569", "#0f172a", { stroke: "#cbd5e1", lineWidth: 2.6 });
-      drawRect(ctx, stX + 12, 218, 496, 28, "#dc2626");
-      drawCrispText(ctx, `SBB CFF FFS • ${zone.shortName}`, stX + 260, 238, { size: 16, align: "center", color: "#ffffff", outline: null });
-      drawSBBTrainVehicle(ctx, stX + 35, 316, `IC • ${cCode}`, false);
-      drawCantonFlag(ctx, cCode, stX + 462, 258, 34);
+      if (zone.isSBBHub) {
+        const railBrand = ["GE", "VD", "NE", "JU", "FR"].includes(cCode) || zone.id === 53
+          ? "CFF • GARE"
+          : cCode === "TI"
+          ? "FFS • STAZIONE"
+          : cCode === "GR"
+          ? "RhB / SBB"
+          : "SBB • BAHNHOF";
+        drawIsoBox(ctx, stX, 206, 520, 252, 22, 14, "#1e293b", "#475569", "#0f172a", { stroke: "#cbd5e1", lineWidth: 2.6 });
+        drawRect(ctx, stX + 12, 218, 496, 28, "#dc2626");
+        drawCrispText(ctx, `${railBrand} • ${zone.shortName}`, stX + 260, 238, { size: 16, align: "center", color: "#ffffff", outline: null });
+        drawSBBTrainVehicle(ctx, stX + 35, 316, `IC • ${cCode}`, false);
+        drawCantonFlag(ctx, cCode, stX + 462, 258, 34);
+      } else {
+        // Charming Swiss Altstadt Guildhall / Lakeside Promenade Facade (keeps Abbeys, Piers & Old Towns looking authentic!)
+        drawIsoBox(ctx, stX + 20, 224, 420, 234, 18, 12, "#e5ded2", "#f5f5f4", "#a8a29e", { stroke: "#44403c", lineWidth: 2.4 });
+        // Pitched Terracotta Swiss Old-Town Roof
+        ctx.fillStyle = "#991b1b";
+        ctx.beginPath();
+        ctx.moveTo(stX + 10, 226);
+        ctx.lineTo(stX + 58, 178);
+        ctx.lineTo(stX + 412, 178);
+        ctx.lineTo(stX + 452, 226);
+        ctx.closePath();
+        ctx.fill();
+        drawRect(ctx, stX + 34, 236, 392, 24, "#1e293b");
+        drawCrispText(ctx, `${zone.shortName}`, stX + 230, 253, { size: 14.5, align: "center", color: "#fde047", outline: null });
+        for (let wy = 280; wy <= 356; wy += 62) {
+          for (let wx = stX + 52; wx <= stX + 360; wx += 74) {
+            drawRoundedBox(ctx, wx, wy, 42, 44, 3, "#1e293b", "#78350f", 2);
+            drawRect(ctx, wx + 4, wy + 4, 34, 36, "#fef08a");
+            drawRect(ctx, wx + 19, wy + 4, 3, 36, "#78350f");
+          }
+        }
+        drawCantonFlag(ctx, cCode, stX + 392, 188, 32);
+      }
     }
 
     // 3. 3D-Extruded Swiss Townhouses on Bahnhofstrasse (Sloped Slate Mansard Roofs, Pilasters & Recessed Windows!)
@@ -10201,6 +10804,256 @@
     ctx.restore();
   }
 
+  // --- HERO LEVEL-UP ASCENSION CEREMONY (GOLDEN SKY PILLAR, SHOCKWAVES, WINGS, RISING STARS & OVERHEAD CREST!) ---
+  function drawLevelUpCeremony(ctx, p, camX, time) {
+    if (!p || (p.levelUpTimer || 0) <= 0 || (p.resurrectTimer || 0) > 0) return;
+    const maxT = p.levelUpMaxTimer || 210;
+    const progress = Math.max(0, Math.min(1, 1 - p.levelUpTimer / maxT));
+    const fadeIn = Math.min(1, progress / 0.08);
+    const fadeOut = progress > 0.72 ? Math.max(0, 1 - (progress - 0.72) / 0.28) : 1;
+    const env = fadeIn * fadeOut;
+    if (env <= 0.01) return;
+
+    const sx = p.x - camX;
+    const groundY = p.z - (p.supportY || 0);
+    const bodyY = p.z - (p.y || 0);
+    const pulse = Math.sin(time * 0.018) * 5;
+
+    ctx.save();
+
+    // 1. Two Staggered Expanding Golden Shockwave Rings Rippling Across the Street!
+    for (let ringIdx = 0; ringIdx < 2; ringIdx++) {
+      const rp = Math.max(0, Math.min(1, (progress - ringIdx * 0.14) / 0.55));
+      if (rp > 0 && rp < 1) {
+        const ringR = 26 + rp * 155;
+        const ringAlpha = (1 - rp) * 0.85 * fadeOut;
+        ctx.strokeStyle = ringIdx === 0 ? `rgba(253, 224, 71, ${ringAlpha.toFixed(3)})` : `rgba(255, 255, 255, ${(ringAlpha * 0.9).toFixed(3)})`;
+        ctx.lineWidth = (1 - rp) * 5 + 1.5;
+        ctx.beginPath();
+        ctx.ellipse(sx, groundY, ringR, ringR * 0.28, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    // 2. Sacred Golden-Cyan Ground Ascension Rune Circle under Hero's Feet!
+    const discR = 66 + pulse;
+    ctx.fillStyle = `rgba(250, 204, 21, ${(0.26 * env).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.ellipse(sx, groundY, discR, 19, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = `rgba(253, 224, 71, ${(0.95 * env).toFixed(3)})`;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.strokeStyle = `rgba(255, 255, 255, ${(0.85 * env).toFixed(3)})`;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.ellipse(sx, groundY, 42 - pulse * 0.4, 12, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 8 Rotating Golden & Cyan Ascension Runes Around the Ground Circle
+    ctx.globalAlpha = env;
+    for (let i = 0; i < 8; i++) {
+      const ang = time * 0.0055 + (i * Math.PI) / 4;
+      const rx = sx + Math.cos(ang) * 56;
+      const ry = groundY + Math.sin(ang) * 15;
+      drawRoundedBox(ctx, rx - 4, ry - 4, 8, 8, 2, i % 2 === 0 ? "#fde047" : "#38bdf8", "#ffffff", 1.1);
+    }
+    ctx.globalAlpha = 1;
+
+    // 3. Towering Celestial Golden Pillar of Light Dropping from the Sky!
+    const outerBeamW = (114 + Math.sin(time * 0.022) * 10) * (0.75 + 0.25 * fadeIn);
+    const innerBeamW = (52 + Math.cos(time * 0.026) * 6) * (0.75 + 0.25 * fadeIn);
+    const beamGrad = ctx.createLinearGradient(0, 0, 0, groundY + 10);
+    beamGrad.addColorStop(0, `rgba(254, 249, 195, ${(0.08 * env).toFixed(3)})`);
+    beamGrad.addColorStop(0.55, `rgba(250, 204, 21, ${(0.28 * env).toFixed(3)})`);
+    beamGrad.addColorStop(1, `rgba(253, 224, 71, ${(0.44 * env).toFixed(3)})`);
+    ctx.fillStyle = beamGrad;
+    ctx.fillRect(sx - outerBeamW / 2, 0, outerBeamW, groundY + 6);
+
+    ctx.fillStyle = `rgba(254, 249, 195, ${(0.38 * env).toFixed(3)})`;
+    ctx.fillRect(sx - innerBeamW / 2, 0, innerBeamW, groundY + 4);
+
+    // Dazzling initial white core lightning-flash bolt on first 0.55s!
+    if (progress < 0.22) {
+      const flashA = 1 - progress / 0.22;
+      ctx.fillStyle = `rgba(255, 255, 255, ${(0.72 * flashA).toFixed(3)})`;
+      ctx.fillRect(sx - 12, 0, 24, groundY + 4);
+    }
+
+    // 4. Radiant Sunburst Halo & Unfurling Golden Ascension Wings Behind Hero!
+    const wingCenterY = bodyY - 46;
+    ctx.save();
+    ctx.translate(sx, wingCenterY);
+    ctx.globalAlpha = 0.45 * env;
+    for (let r = 0; r < 10; r++) {
+      const rayA = time * 0.0025 + (r * Math.PI * 2) / 10;
+      ctx.fillStyle = r % 2 === 0 ? "#fde047" : "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(rayA - 0.07) * 76, Math.sin(rayA - 0.07) * 76);
+      ctx.lineTo(Math.cos(rayA + 0.07) * 76, Math.sin(rayA + 0.07) * 76);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    const wingSpread = (58 + Math.sin(time * 0.02) * 8) * Math.min(1, progress / 0.16);
+    ctx.fillStyle = `rgba(253, 224, 71, ${(0.62 * env).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(255, 255, 255, ${(0.92 * env).toFixed(3)})`;
+    ctx.lineWidth = 2;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(sx, wingCenterY + 6);
+      ctx.quadraticCurveTo(sx + side * (wingSpread * 0.65), wingCenterY - 46, sx + side * wingSpread, wingCenterY - 20);
+      ctx.quadraticCurveTo(sx + side * (wingSpread * 0.72), wingCenterY + 12, sx, wingCenterY + 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // 5. 12 Spiraling Rising Golden Stars & Cyan Energy Motes Ascending the Pillar!
+    ctx.globalAlpha = env;
+    for (let m = 0; m < 12; m++) {
+      const cycle = (time * 0.0024 + m * 0.0833) % 1;
+      const mx = sx + Math.sin(time * 0.01 + m * 1.3) * (44 - cycle * 16);
+      const my = groundY - cycle * 290;
+      const sz = 5.5 + (1 - cycle) * 4;
+      if (m % 3 === 0) {
+        drawStar5(ctx, mx, my, sz, "#fde047");
+      } else {
+        ctx.fillStyle = m % 2 === 0 ? "#ffffff" : "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(mx, my, sz * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 6. Floating Overhead Elastic Emblem Badge right above Hero!
+    const bounce = progress < 0.14 ? 1.32 - (progress / 0.14) * 0.32 : 1.0 + Math.sin(time * 0.016) * 0.04;
+    const badgeY = Math.max(96, bodyY - 114 - progress * 24);
+    ctx.save();
+    ctx.translate(sx, badgeY);
+    ctx.scale(bounce, bounce);
+    drawRoundedBox(ctx, -78, -22, 156, 30, 10, "rgba(15, 23, 42, 0.94)", "#fde047", 2.6);
+    drawCrispText(ctx, `▲ LEVEL UP! LV.${p.level}`, 0, -2, {
+      size: 14,
+      align: "center",
+      family: FONT_MONO,
+      color: "#fde047",
+      outline: null
+    });
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawLevelUpOverlayBanner(ctx, p, time) {
+    if (!p || (p.levelUpTimer || 0) <= 0 || (p.resurrectTimer || 0) > 0) return;
+    const maxT = p.levelUpMaxTimer || 210;
+    const progress = Math.max(0, Math.min(1, 1 - p.levelUpTimer / maxT));
+    const fadeIn = Math.min(1, progress / 0.10);
+    const fadeOut = progress > 0.78 ? Math.max(0, 1 - (progress - 0.78) / 0.22) : 1;
+    const alpha = fadeIn * fadeOut;
+    if (alpha <= 0.01) return;
+
+    const info = p.levelUpInfo || {
+      prevLv: Math.max(1, (p.level || 2) - 1),
+      newLv: p.level || 2,
+      hpGain: 12,
+      mpGain: 18,
+      statGain: 1,
+      unlockedSkill: null
+    };
+    const lang = window.ZCR && window.ZCR.getLang ? window.ZCR.getLang() : "en";
+
+    ctx.save();
+
+    // 1. Opening Radiant Golden Screen Flash (first 0.45s) + Pulsing Golden Viewport Border!
+    if (progress < 0.14) {
+      const flash = (1 - progress / 0.14) * 0.24;
+      ctx.fillStyle = `rgba(254, 240, 138, ${flash.toFixed(3)})`;
+      ctx.fillRect(0, 0, 1280, 720);
+    }
+    const borderA = (0.48 + Math.sin(time * 0.018) * 0.22) * alpha;
+    ctx.strokeStyle = `rgba(250, 204, 21, ${borderA.toFixed(3)})`;
+    ctx.lineWidth = 7;
+    ctx.strokeRect(4, 68, 1272, 648);
+
+    // 2. Center-Top Animated Slide-In Royal Gold Celebration Crest Banner!
+    const slideOff = (1 - fadeIn) * -32 + (1 - fadeOut) * -22;
+    const hasSkill = Boolean(info.unlockedSkill);
+    const bw = 688;
+    const bh = hasSkill ? 114 : 84;
+    const bx = Math.round((1280 - bw) / 2);
+    const by = Math.round(78 + slideOff);
+
+    ctx.globalAlpha = alpha;
+    drawRoundedBox(ctx, bx, by, bw, bh, 14, "rgba(15, 23, 42, 0.95)", "#fde047", 3.2);
+
+    // Gold-Crimson Header Ribbon with Animated Shimmer Sweep
+    const ribGrad = ctx.createLinearGradient(bx + 4, by + 4, bx + bw - 4, by + 44);
+    ribGrad.addColorStop(0, "#92400e");
+    ribGrad.addColorStop(0.5, "#ca8a04");
+    ribGrad.addColorStop(1, "#92400e");
+    drawRoundedBox(ctx, bx + 4, by + 4, bw - 8, 40, 10, ribGrad);
+
+    const sweepX = bx + 16 + ((time * 0.42) % (bw - 64));
+    ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+    ctx.fillRect(sweepX, by + 6, 44, 36);
+
+    // Pulsing Twin 5-Point Gold Stars Flanking the Title!
+    const starR = 11 + Math.sin(time * 0.022) * 2;
+    drawStar5(ctx, bx + 34, by + 24, starR, "#fef08a");
+    drawStar5(ctx, bx + bw - 34, by + 24, starR, "#fef08a");
+
+    const titleStr =
+      lang === "zh"
+        ? `★ 英雄升级！   LV.${info.prevLv}  ➜  LV.${info.newLv} ★`
+        : lang === "de"
+        ? `★ LEVEL UP!   STUFE ${info.prevLv}  ➜  ${info.newLv} ★`
+        : `★ LEVEL UP!   LV.${info.prevLv}  ➜  LV.${info.newLv} ★`;
+    drawCrispText(ctx, titleStr, bx + bw / 2, by + 31, {
+      size: 22,
+      align: "center",
+      color: "#fef08a"
+    });
+
+    // Stat Boost Pill Row
+    const statsLine =
+      lang === "zh"
+        ? `+${info.hpGain} 生命上限  •  +${info.mpGain} 法力上限  •  +${info.statGain} 全属性  •  满血复活状态！`
+        : lang === "de"
+        ? `+${info.hpGain} MAX HP  •  +${info.mpGain} MAX MP  •  +${info.statGain} ALLE WERTE  •  VOLL HEILUNG!`
+        : `+${info.hpGain} MAX HP  •  +${info.mpGain} MAX MP  •  +${info.statGain} ALL STATS  •  FULL HP RESTORED!`;
+    drawCrispText(ctx, statsLine, bx + bw / 2, by + 68, {
+      size: 14,
+      align: "center",
+      family: FONT_MONO,
+      color: "#4ade80",
+      outline: null
+    });
+
+    // Optional Glowing New Skill Unlocked Ribbon!
+    if (hasSkill) {
+      drawRoundedBox(ctx, bx + 28, by + 78, bw - 56, 28, 7, "#064e3b", "#38bdf8", 1.8);
+      const skBanner =
+        lang === "zh"
+          ? `⚡ 解锁新英雄技能：${info.unlockedSkill}`
+          : lang === "de"
+          ? `⚡ NEUE HELDEN-FÄHIGKEIT: ${info.unlockedSkill}`
+          : `⚡ NEW HERO SKILL UNLOCKED: ${info.unlockedSkill}`;
+      drawCrispText(ctx, skBanner, bx + bw / 2, by + 97, {
+        size: 13.5,
+        align: "center",
+        color: "#7dd3fc",
+        outline: null
+      });
+    }
+
+    ctx.restore();
+  }
+
   // --- VISIBLE OVERHEAD FREEZE / STUN / ROOT / CHILL / DIZZY / POISON COUNTDOWN TIMER FOR PLAYER! ---
   function drawPlayerStatusTimerBadge(ctx, p, camX, time) {
     if (!p || (p.resurrectTimer || 0) > 0) return;
@@ -10602,6 +11455,8 @@
     drawPlayerDrone,
     drawResurrectionCeremony,
     drawResurrectionOverlayBanner,
+    drawLevelUpCeremony,
+    drawLevelUpOverlayBanner,
     drawPlayerStatusTimerBadge,
     drawParkedMicromobility,
     drawSkillTargetReticle,

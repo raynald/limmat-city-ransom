@@ -52,7 +52,123 @@
       return this.muted;
     }
 
-    // --- MULTILINGUAL LOCAL VOICE-OVER (WEB SPEECH SYNTHESIS) ---
+    // --- MULTILINGUAL LOCAL VOICE-OVER (WEB SPEECH SYNTHESIS — AUTHENTIC 26-CANTON SWISS LANGUAGES!) ---
+    getCantonVoiceRegion(zone) {
+      if (!zone) return null;
+      const c =
+        zone.canton ||
+        (typeof window !== "undefined" && window.ZCR && window.ZCR.getZoneCantonCode
+          ? window.ZCR.getZoneCantonCode(zone)
+          : null);
+      if (!c) return null;
+      // Bilingual / Trilingual Cantons resolved by exact zone/city!
+      if (c === "VS") {
+        // Upper Valais (Zermatt, Brig, Pfynwald) -> Walliserdeutsch; Lower Valais (Sion) -> French!
+        return zone.voiceLang === "de-CH" || [68, 78, 110].includes(zone.id) ? "de_ch_vs" : "fr_ch";
+      }
+      if (c === "FR") {
+        if (zone.id === 96) return "fr_ch_bilingual"; // Murten / Morat (bilingual FR/DE)
+        return "fr_ch"; // Fribourg & Gruyères
+      }
+      if (["GE", "VD", "NE", "JU"].includes(c)) return "fr_ch";
+      if (c === "TI") return "it_ch";
+      if (c === "GR") return "rm_de_ch";
+      if (["BS", "BL"].includes(c)) return "de_ch_bs";
+      if (c === "BE") return "de_ch_be";
+      if (["SG", "AR", "AI", "GL"].includes(c)) return "de_ch_east";
+      return "de_ch";
+    }
+
+    getNativeSwissPlaceLabel(zone, voiceRegion) {
+      if (!zone) return "Zürich";
+      if (zone.voicePlace) return zone.voicePlace;
+      const id = zone.id;
+      const nativeById = {
+        0: "am Zürich Hauptbahnhof",
+        1: "an der Bahnhofstrasse und am Paradeplatz",
+        2: "an der Europaallee in Zürich",
+        3: "am Bürkliplatz am Zürichsee",
+        4: "am Flughafen Zürich",
+        5: "auf der ETH Polyterrasse",
+        6: "in Luzern bei der Kapellbrücke",
+        7: "in Kriens bei Luzern",
+        8: "auf dem Titlis",
+        9: "auf dem First in Grindelwald",
+        10: "in Basel am Rhein",
+        11: "bei den Roche-Türmen in Basel",
+        12: "am EuroAirport Basel",
+        13: "à Genève Cornavin",
+        14: "au CERN à Genève",
+        15: "à l'Aéroport de Genève",
+        16: "a Lugano",
+        17: "al Parco Ciani di Lugano",
+        18: "beim Prime Tower in Zürich",
+        19: "im Prime Tower Zürich",
+        20: "im Prime Tower Zürich",
+        28: "am Bahnhof Stadelhofen",
+        29: "im Zoo Zürich",
+        30: "auf dem Uetliberg",
+        31: "in Zürich Oerlikon",
+        32: "in Zürich Altstetten",
+        33: "im Hallenbad Oerlikon",
+        34: "in Interlaken Ost",
+        40: "beim Grossmünster an der Limmat",
+        41: "beim Opernhaus Zürich",
+        42: "beim Landesmuseum Zürich",
+        43: "auf der ETH Hönggerberg",
+        44: "auf dem Campus Irchel",
+        45: "in Bern beim Bundeshaus",
+        46: "in Aarau im Aargau",
+        47: "in Solothurn an der Aare",
+        48: "à Fribourg",
+        49: "in Liestal im Baselbiet",
+        50: "à Delémont dans le Jura",
+        51: "à Neuchâtel",
+        52: "à Lausanne",
+        53: "à Sion en Valais",
+        54: "in Zug am Zugersee",
+        55: "in Schwyz",
+        56: "in Altdorf im Kanton Uri",
+        57: "in Stans in Nidwalden",
+        58: "in Sarnen in Obwalden",
+        59: "in Schaffhausen beim Munot",
+        60: "in Frauenfeld im Thurgau",
+        61: "am Bahnhof St. Gallen",
+        62: "in Herisau im Appenzellerland",
+        63: "in Appenzell",
+        64: "in Glarus",
+        65: "in Chur in Graubünden",
+        66: "im Sihlwald",
+        67: "dans la forêt du Jura et du Creux du Van",
+        68: "im Pfynwald im Wallis",
+        69: "auf dem Flugplatz Meiringen",
+        70: "im Heididorf Maienfeld",
+        71: "beim Kernkraftwerk Leibstadt",
+        72: "im Gotthard-Bunker",
+        73: "in Arth-Goldau bei der Rigi",
+        74: "beim Kloster Einsiedeln",
+        75: "in Brunnen am Vierwaldstättersee",
+        76: "beim Bärenpark in Bern",
+        77: "in Thun am Thunersee",
+        78: "in Zermatt am Matterhorn",
+        79: "à Montreux et au Château de Chillon",
+        80: "in St. Moritz im Engadin",
+        81: "a Bellinzona, città dei castelli",
+        82: "am Rheinfall bei Neuhausen",
+        83: "in Rapperswil am Zürichsee",
+        84: "à Gruyères",
+        85: "in Andermatt am Gotthard",
+        86: "in Baar am Zugersee"
+      };
+      if (nativeById[id]) return nativeById[id];
+      const cleanCity = (zone.city || zone.shortName || "Schweiz")
+        .replace(/\s*\([A-Z]{2}\)\s*/g, "")
+        .trim();
+      if (voiceRegion === "fr_ch" || voiceRegion === "fr_ch_bilingual") return `à ${cleanCity}`;
+      if (voiceRegion === "it_ch") return `a ${cleanCity}`;
+      return `in ${cleanCity}`;
+    }
+
     getCityVoiceProfile(city, zone) {
       if (zone && zone.theme === "hallenbad") {
         return {
@@ -64,62 +180,110 @@
           koBubble: "GOPFERDECKEL!! SPLASH!!"
         };
       }
+
+      // Authentic 26-Canton Swiss Linguistic Profiles (French / Italian / Romansh-German / Swiss-German dialects)!
+      const swRegion = this.getCantonVoiceRegion(zone);
+      if (swRegion) {
+        const place = this.getNativeSwissPlaceLabel(zone, swRegion);
+        const placeUpper = place.toUpperCase();
+        if (swRegion === "fr_ch") {
+          return {
+            lang: "fr-CH",
+            fallback: "fr-FR",
+            arrivalVoice: `Bonjour et bienvenue ${place}!`,
+            arrivalBubble: `BIENVENUE ${placeUpper}!`,
+            koVoice: "Sapristi! Quelle force!",
+            koBubble: "SAPRISTI!! QUELLE FORCE!!"
+          };
+        }
+        if (swRegion === "fr_ch_bilingual") {
+          return {
+            lang: "fr-CH",
+            fallback: "fr-FR",
+            arrivalVoice: `Bonjour et Grüezi! Bienvenue ${place}!`,
+            arrivalBubble: `BIENVENUE / GRÜEZI ${placeUpper}!`,
+            koVoice: "Sapristi! Magnifique!",
+            koBubble: "SAPRISTI!! SUPER!!"
+          };
+        }
+        if (swRegion === "it_ch") {
+          return {
+            lang: "it-CH",
+            fallback: "it-IT",
+            arrivalVoice: `Buongiorno! Benvenuti ${place}!`,
+            arrivalBubble: `BENVENUTI ${placeUpper}!`,
+            koVoice: "Mamma mia! Che colpo!",
+            koBubble: "MAMMA MIA!! AHI!!"
+          };
+        }
+        if (swRegion === "rm_de_ch") {
+          return {
+            lang: "de-CH",
+            fallback: "de-DE",
+            arrivalVoice: `Allegra! Grüezi wohl ${place}!`,
+            arrivalBubble: `ALLEGRA! GRÜEZI ${placeUpper}!`,
+            koVoice: "Allegra! Was für en Schlag!",
+            koBubble: "ALLEGRA!! BÜNDNER POWER!!"
+          };
+        }
+        if (swRegion === "de_ch_bs") {
+          return {
+            lang: "de-CH",
+            fallback: "de-DE",
+            arrivalVoice: `Sali zämme! Willkommen ${place}!`,
+            arrivalBubble: `SALI ZÄMME! WILLKOMMEN ${placeUpper}!`,
+            koVoice: "Jä sowieso nit!",
+            koBubble: "SALI MERCI!!"
+          };
+        }
+        if (swRegion === "de_ch_be") {
+          return {
+            lang: "de-CH",
+            fallback: "de-DE",
+            arrivalVoice: `Grüezi wohl! Willkommen ${place}!`,
+            arrivalBubble: `GRÜEZI WOHL ${placeUpper}!`,
+            koVoice: "Potz Holzöpfel und Zipfelchappe!",
+            koBubble: "POTZ HOLZÖPFEL!!"
+          };
+        }
+        if (swRegion === "de_ch_vs") {
+          return {
+            lang: "de-CH",
+            fallback: "de-DE",
+            arrivalVoice: `Grüezi wohl! Willkommen ${place}!`,
+            arrivalBubble: `GRÜEZI WOHL ${placeUpper}!`,
+            koVoice: "Hopp Wallis! Jesses Gott!",
+            koBubble: "HOPP WALLIS!!"
+          };
+        }
+        if (swRegion === "de_ch_east") {
+          return {
+            lang: "de-CH",
+            fallback: "de-DE",
+            arrivalVoice: `Hoi zäme! Willkommen ${place}!`,
+            arrivalBubble: `HOI ZÄME! WILLKOMMEN ${placeUpper}!`,
+            koVoice: "Potz Blitz! Was für e Chraft!",
+            koBubble: "HOI ZÄME!! POTZ BLITZ!!"
+          };
+        }
+        return {
+          lang: "de-CH",
+          fallback: "de-DE",
+          arrivalVoice: `Grüezi mitenand! Willkommen ${place}!`,
+          arrivalBubble: `GRÜEZI! WILLKOMMEN ${placeUpper}!`,
+          koVoice: "Gopferdeckel nomal!",
+          koBubble: "GOPFERDECKEL NOMAL!!"
+        };
+      }
+
       const profiles = {
         "ZÜRICH": {
           lang: "de-CH",
           fallback: "de-DE",
-          arrivalVoice: `Grüezi mitenand! Willkommen in ${zone ? zone.shortName : "Zürich"}!`,
-          arrivalBubble: `GRÜEZI IN ${zone ? zone.shortName : "ZÜRICH"}!`,
+          arrivalVoice: "Grüezi mitenand! Willkommen in Zürich!",
+          arrivalBubble: "GRÜEZI IN ZÜRICH!",
           koVoice: "Gopferdeckel nomal!",
           koBubble: "GOPFERDECKEL NOMAL!!"
-        },
-        "INTERLAKEN": {
-          lang: "de-CH",
-          fallback: "de-DE",
-          arrivalVoice: "Grüezi wohl in Interlaken! Blick uf Eiger, Mönch und Jungfrau!",
-          arrivalBubble: "GRÜEZI IN INTERLAKEN OST!",
-          koVoice: "Potz Holzöpfel und Zipfelchappe!",
-          koBubble: "POTZ HOLZÖPFEL!!"
-        },
-        "LUZERN": {
-          lang: "de-CH",
-          fallback: "de-DE",
-          arrivalVoice: "Grüezi mitenand in Luzern!",
-          arrivalBubble: "GRÜEZI IN LUZERN!",
-          koVoice: "Rüüdige Siech!",
-          koBubble: "RÜÜDIGE SIECH!!"
-        },
-        "SWISS ALPS": {
-          lang: "de-CH",
-          fallback: "de-DE",
-          arrivalVoice: "Hopp Schwiiz uf em Gipfel!",
-          arrivalBubble: "HOPP SCHWIIZ UF EM GIPFEL!",
-          koVoice: "Jesses Gott im Schnee!",
-          koBubble: "LAWINE!! BARF!!"
-        },
-        "BASEL": {
-          lang: "de-CH",
-          fallback: "de-DE",
-          arrivalVoice: "Sali zämme in Basel am Rhy!",
-          arrivalBubble: "SALI ZÄMME IN BASEL!",
-          koVoice: "Jä sowieso nit!",
-          koBubble: "SALI MERCI!!"
-        },
-        "GENÈVE": {
-          lang: "fr-CH",
-          fallback: "fr-FR",
-          arrivalVoice: "Bonjour et bienvenue à Genève!",
-          arrivalBubble: "BIENVENUE À GENÈVE!",
-          koVoice: "Sapristi! Quelle force!",
-          koBubble: "SAPRISTI!! ZUT ALORS!!"
-        },
-        "LUGANO": {
-          lang: "it-CH",
-          fallback: "it-IT",
-          arrivalVoice: "Buongiorno! Benvenuti a Lugano!",
-          arrivalBubble: "BENVENUTI A LUGANO!",
-          koVoice: "Mamma mia! Che colpo!",
-          koBubble: "MAMMA MIA!! AHI!!"
         },
         "MUNICH": {
           lang: "de-DE",
@@ -156,10 +320,187 @@
         "USA": {
           lang: "en-US",
           fallback: "en",
-          arrivalVoice: `Welcome to ${zone ? zone.shortName : "California"}!`,
-          arrivalBubble: `WELCOME TO ${zone ? zone.shortName : "CALIFORNIA"}!`,
-          koVoice: "Whoa dude, gnarly punch!",
-          koBubble: "WHOA DUDE!! GNARLY!!"
+          arrivalVoice:
+            zone && zone.id === 133
+              ? "Welcome to Cerebral Valley Frontier AI Labs in San Francisco!"
+              : zone && zone.id === 135
+              ? "Welcome to Sand Hill Road and a16z Venture Row in Menlo Park!"
+              : zone && zone.id === 134
+              ? "Welcome to SoMa Startup Incubator and Demo Day!"
+              : zone && zone.id === 138
+              ? "Welcome to Santa Clara Exascale GPU Forge!"
+              : `Welcome to ${zone ? zone.shortName : "Silicon Valley, California"}!`,
+          arrivalBubble: `WELCOME TO ${zone ? zone.shortName : "SILICON VALLEY"}!`,
+          koVoice: "Whoa dude, disrupted!",
+          koBubble: "WHOA DUDE!! 10X DISRUPTED!!"
+        },
+        "NEW YORK": {
+          lang: "en-US",
+          fallback: "en",
+          arrivalVoice: "Ey! Welcome to New York City, Manhattan!",
+          arrivalBubble: "WELCOME TO NEW YORK CITY!",
+          koVoice: "Fuhgeddaboudit! What a punch!",
+          koBubble: "FUHGEDDABOUDIT!!"
+        },
+        "ROME": {
+          lang: "it-IT",
+          fallback: "it",
+          arrivalVoice: "Buongiorno! Benvenuti a Roma al Colosseo!",
+          arrivalBubble: "BENVENUTI A ROMA!",
+          koVoice: "Mamma mia! Che botta!",
+          koBubble: "MAMMA MIA!! CHE BOTTA!!"
+        },
+        "MILAN": {
+          lang: "it-IT",
+          fallback: "it",
+          arrivalVoice: "Ciao! Benvenuti a Milano al Duomo!",
+          arrivalBubble: "BENVENUTI A MILANO!",
+          koVoice: "Madonna! Che colpo!",
+          koBubble: "CHE COLPO!! MILANO!!"
+        },
+        "BERLIN": {
+          lang: "de-DE",
+          fallback: "de",
+          arrivalVoice: "Tach! Willkommen in Berlin am Brandenburger Tor!",
+          arrivalBubble: "WILLKOMMEN IN BERLIN!",
+          koVoice: "Ick glaub et hackt! Autsch!",
+          koBubble: "DIT IS BERLIN!! AUTSCH!!"
+        },
+        "MADRID": {
+          lang: "es-ES",
+          fallback: "es",
+          arrivalVoice: "¡Hola! ¡Bienvenidos a Madrid!",
+          arrivalBubble: "¡BIENVENIDOS A MADRID!",
+          koVoice: "¡Madre mía! ¡Qué golpe!",
+          koBubble: "¡MADRE MÍA!! ¡QUÉ GOLPE!!"
+        },
+        "BARCELONA": {
+          lang: "es-ES",
+          fallback: "ca-ES",
+          arrivalVoice: "¡Hola y Benvinguts a Barcelona!",
+          arrivalBubble: "BENVINGUTS A BARCELONA!",
+          koVoice: "¡Ostres! ¡Quin cop!",
+          koBubble: "¡OSTRES!! BARCELONA!!"
+        },
+        "LISBON": {
+          lang: "pt-PT",
+          fallback: "pt",
+          arrivalVoice: "Olá! Bem-vindos a Lisboa!",
+          arrivalBubble: "BEM-VINDOS A LISBOA!",
+          koVoice: "Ai meu Deus! Que murro!",
+          koBubble: "AI MEU DEUS!! LISBOA!!"
+        },
+        "OSLO": {
+          lang: "nb-NO",
+          fallback: "no",
+          arrivalVoice: "Hei! Velkommen til Oslo og Oslofjorden!",
+          arrivalBubble: "VELKOMMEN TIL OSLO!",
+          koVoice: "Uff da! For et slag!",
+          koBubble: "UFF DA!! VIKING PUNCH!!"
+        },
+        "STOCKHOLM": {
+          lang: "sv-SE",
+          fallback: "sv",
+          arrivalVoice: "Hej! Välkommen till Stockholm!",
+          arrivalBubble: "VÄLKOMMEN TILL STOCKHOLM!",
+          koVoice: "Oj då! Vilken smäll!",
+          koBubble: "OJ DÅ!! STOCKHOLM!!"
+        },
+        "COPENHAGEN": {
+          lang: "da-DK",
+          fallback: "da",
+          arrivalVoice: "Hej! Velkommen til København og Nyhavn!",
+          arrivalBubble: "VELKOMMEN TIL KØBENHAVN!",
+          koVoice: "Av for pokker! Hvilket slag!",
+          koBubble: "AV FOR POKKER!!"
+        },
+        "REYKJAVÍK": {
+          lang: "is-IS",
+          fallback: "en-GB",
+          arrivalVoice: "Halló! Velkomin til Reykjavíkur á Íslandi!",
+          arrivalBubble: "VELKOMIN TIL REYKJAVÍKUR!",
+          koVoice: "Vá! Þvílíkt högg!",
+          koBubble: "VÁ!! AURORA KNOCKOUT!!"
+        },
+        "DUBLIN": {
+          lang: "en-IE",
+          fallback: "en-GB",
+          arrivalVoice: "Céad míle fáilte! Top of the morning, welcome to Dublin!",
+          arrivalBubble: "CÉAD MÍLE FÁILTE! WELCOME TO DUBLIN!",
+          koVoice: "Jaysus! What a wallop!",
+          koBubble: "WHAT A WALLOP!! DUBLIN!!"
+        },
+        "HELSINKI": {
+          lang: "fi-FI",
+          fallback: "fi",
+          arrivalVoice: "Moi! Tervetuloa Helsinkiin!",
+          arrivalBubble: "TERVETULOA HELSINKIIN!",
+          koVoice: "Perhana! Mikä isku!",
+          koBubble: "SISU!! MIKÄ ISKU!!"
+        },
+        "VIENNA": {
+          lang: "de-AT",
+          fallback: "de-DE",
+          arrivalVoice: "Servus und Grüß Gott! Willkommen in Wien!",
+          arrivalBubble: "SERVUS! WILLKOMMEN IN WIEN!",
+          koVoice: "Oida! Wos für a Watschn!",
+          koBubble: "OIDA!! WIENER WATSCHEN!!"
+        },
+        "BEIJING": {
+          lang: "zh-CN",
+          fallback: "zh",
+          arrivalVoice: "您好！欢迎来到北京！",
+          arrivalBubble: "欢迎来到北京! WELCOME TO BEIJING!",
+          koVoice: "哎哟！好功夫！",
+          koBubble: "好功夫!! GREAT KUNG FU!!"
+        },
+        "HONG KONG": {
+          lang: "zh-HK",
+          fallback: "zh-TW",
+          arrivalVoice: "你好！歡迎嚟到香港維多利亞港！",
+          arrivalBubble: "歡迎來到香港! WELCOME TO HONG KONG!",
+          koVoice: "嘩！好勁嘅功夫！",
+          koBubble: "嘩!! WING CHUN POWER!!"
+        },
+        "AUCKLAND": {
+          lang: "en-NZ",
+          fallback: "en-AU",
+          arrivalVoice: "Kia ora! Welcome to Auckland, Aotearoa New Zealand!",
+          arrivalBubble: "KIA ORA! WELCOME TO AUCKLAND!",
+          koVoice: "Sweet as! Choice knockout, bro!",
+          koBubble: "KIA ORA!! CHOICE HIT!!"
+        },
+        "AMSTERDAM": {
+          lang: "nl-NL",
+          fallback: "nl",
+          arrivalVoice: "Hoi! Welkom in Amsterdam aan de grachten!",
+          arrivalBubble: "WELKOM IN AMSTERDAM!",
+          koVoice: "Auw! Wat een klap!",
+          koBubble: "WAT EEN KLAP!! AMSTERDAM!!"
+        },
+        "LUXEMBOURG": {
+          lang: "fr-LU",
+          fallback: "fr-FR",
+          arrivalVoice: "Moien! Bienvenue à Luxembourg-Ville!",
+          arrivalBubble: "MOIEN! BIENVENUE À LUXEMBOURG!",
+          koVoice: "Oh là là! Moien Power!",
+          koBubble: "MOIEN!! OH LÀ LÀ!!"
+        },
+        "BRUSSELS": {
+          lang: "fr-BE",
+          fallback: "nl-BE",
+          arrivalVoice: "Bonjour! Welkom in Brussel! Bienvenue à Bruxelles!",
+          arrivalBubble: "BIENVENUE À BRUXELLES / BRUSSEL!",
+          koVoice: "Saperlipopette! Quelle frappe!",
+          koBubble: "BRUXELLES!! QUELLE FRAPPE!!"
+        },
+        "DUBAI": {
+          lang: "ar-AE",
+          fallback: "en-GB",
+          arrivalVoice: "Marhaba! Ahlan wa Sahlan! Welcome to Dubai!",
+          arrivalBubble: "MARHABA! WELCOME TO DUBAI!",
+          koVoice: "Yalla! What a legendary strike!",
+          koBubble: "YALLA!! DUBAI KNOCKOUT!!"
         },
         "SHANGHAI": {
           lang: "zh-CN",
@@ -242,6 +583,36 @@
     speakShopWelcome(shop, zone) {
       if (!shop) return;
       const prof = this.getCityVoiceProfile(zone ? zone.city : "ZÜRICH", zone);
+      const swRegion = this.getCantonVoiceRegion(zone);
+      // Shared Swiss shops (Canton Guildhall, Watch Boutique, Forest Lodge) adapt to the canton's authentic language!
+      if (swRegion && (shop.id === "canton_hall" || shop.id === "swiss_forest_lodge" || shop.id === "swiss_watch_boutique")) {
+        let localizedLine = shop.voiceGreeting || prof.arrivalVoice;
+        if (swRegion === "fr_ch" || swRegion === "fr_ch_bilingual") {
+          localizedLine =
+            shop.id === "swiss_watch_boutique"
+              ? "Bonjour et bienvenue dans notre manufacture horlogère suisse!"
+              : shop.id === "swiss_forest_lodge"
+              ? "Bonjour! Bienvenue à la cabane forestière du Jura!"
+              : "Bonjour et bienvenue à l'Hôtel de Ville cantonal!";
+        } else if (swRegion === "it_ch") {
+          localizedLine =
+            shop.id === "swiss_watch_boutique"
+              ? "Buongiorno! Benvenuti nella nostra manifattura di orologi svizzeri!"
+              : "Buongiorno e benvenuti al Municipio cantonale del Ticino!";
+        } else if (swRegion === "rm_de_ch") {
+          localizedLine = "Allegra und Grüezi! Willkommen im Bündner Rathaus!";
+        } else if (swRegion === "de_ch_bs") {
+          localizedLine = "Sali zämme! Willkommen im Basler Zunfthaus!";
+        } else if (swRegion === "de_ch_east") {
+          localizedLine = "Hoi zäme! Willkommen im Kantons-Rathaus!";
+        }
+        this.speakText(localizedLine, prof.lang, prof.fallback, 1.02, 1.03);
+        return;
+      }
+      if (shop.id === "world_metro_bistro") {
+        this.speakText(prof.arrivalVoice, prof.lang, prof.fallback, 1.02, 1.03);
+        return;
+      }
       const line = shop.voiceGreeting || prof.arrivalVoice;
       const lang = shop.voiceLang || prof.lang;
       this.speakText(line, lang, prof.fallback, 1.02, 1.03);
@@ -578,11 +949,15 @@
     }
 
     sfxLevelUp() {
-      // Epic RPG Skill Level Up fanfare!
+      // Epic RPG Skill Level Up fanfare with radiant golden final chord shimmer!
       const notes = [440, 554.37, 659.25, 880, 1108.73, 1318.5];
       notes.forEach((n, i) => {
-        this.playTone(n, 0.12, "square", 0.09, null, i * 0.075);
+        this.playTone(n, i === notes.length - 1 ? 0.34 : 0.13, "square", 0.09, null, i * 0.072);
       });
+      // Triumphant harmonic chord on peak note
+      this.playTone(880, 0.36, "triangle", 0.07, null, 0.36);
+      this.playTone(1108.73, 0.36, "triangle", 0.06, null, 0.36);
+      this.playTone(1760, 0.32, "sine", 0.055, null, 0.38);
     }
 
     sfxBountyArrest() {
@@ -729,7 +1104,7 @@
       else if (mode === "publibike") this.sfxBikeBell();
       else if (mode === "escooter") this.sfxScooterZip();
       else if (mode === "bus") this.sfxBusDoor();
-      else if (mode === "sbb" || mode === "tgv") this.sfxTrainWhistle();
+      else if (mode === "sbb" || mode === "tgv" || mode === "via_rail" || mode === "bart" || mode === "caltrain" || mode === "euro_rail") this.sfxTrainWhistle();
       else if (mode === "ship") this.sfxShipHorn();
       else if (mode === "gondola") this.sfxGondola();
       else if (mode === "rega") this.sfxRegaRotor();
