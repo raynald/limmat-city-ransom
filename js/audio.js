@@ -930,6 +930,17 @@
       this.playTone(320, 0.06, "triangle", 0.07, 130);
     }
 
+    sfxThrow() {
+      this.playTone(460, 0.08, "triangle", 0.06, 210);
+      this.playNoise(0.05, 0.04, 1800, 0.02);
+    }
+
+    sfxChainLightning() {
+      this.playTone(1180, 0.08, "sawtooth", 0.07, 420, 0);
+      this.playTone(1480, 0.09, "square", 0.06, 520, 0.045);
+      this.playNoise(0.07, 0.05, 3200, 0.02);
+    }
+
     sfxJump() {
       this.playTone(190, 0.12, "square", 0.07, 460);
     }

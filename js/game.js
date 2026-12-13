@@ -50,12 +50,16 @@
     getZoneMicromobilityDockX,
     getZoneBeastPool,
     getZoneWaterBeastPool,
+    getZoneEnemySquadPlan,
+    getZoneOutfitVariant,
     getZoneVerticalLayout,
     getTimeOfDayInfo,
     rollZoneWeather,
     getRouteTransportInfo,
     getStationFilteredModes,
     getReachableCityGroups,
+    getUnvisitedEligibleZones,
+    pickRandomUnvisitedDestination,
     getLineRouteDetails,
     computeSwissFare,
     createStoryState,
@@ -588,6 +592,7 @@
         if (mx >= 936 && mx <= 1222) return buyTransitSwisslos();
       }
 
+      if (mx >= 58 && mx <= 306 && my >= 566 && my <= 630) return travelToRandomUnvisitedDestination();
       if (mx >= 1006 && mx <= 1222 && my >= 644 && my <= 682) return closeTransitBoard();
 
       const reachableGroups = getReachableCityGroups(game.zoneIndex, ts.stationMode);
@@ -707,6 +712,7 @@
     bossDefeated: false,
     story: createStoryState(),
     visitedCities: new Set(),
+    visitedZones: new Set(),
     completedCantons: new Set(),
     caughtAirports: new Set(),
     clearedPrimeFloors: new Set(),
@@ -1260,6 +1266,7 @@
 
     const startCity = (ZONES[startZoneId] && ZONES[startZoneId].city) || "ZÜRICH";
     game.visitedCities = new Set([startCity]);
+    game.visitedZones = new Set([startZoneId]);
     game.completedCantons = new Set();
     game.caughtAirports = new Set();
     game.clearedPrimeFloors = new Set();
@@ -1296,8 +1303,9 @@
     audio.playMusic("street");
   }
 
-  function spawnEnemy(templateKey, x, z, inWater = false) {
-    const tpl = ENEMY_TEMPLATES[templateKey];
+  function spawnEnemy(templateKey, x, z, inWater = false, zoneForOutfit = null) {
+    const tpl = ENEMY_TEMPLATES[templateKey] || ENEMY_TEMPLATES.rowdy;
+    const outfit = getZoneOutfitVariant ? getZoneOutfitVariant(zoneForOutfit || ZONES[game.zoneIndex], templateKey) : null;
     const isPara = Boolean(tpl.isParagliding);
     const isHydro = Boolean(tpl.isHydroflying);
     const pLv = game.player ? game.player.level : 1;
@@ -1345,6 +1353,7 @@
         berggeist: "👻",
         enemy_jet: "✈️",
         sky_gunship: "🚁",
+        enemy_drone: "🛸",
         terrorist_tank: "🛡️",
         heavy_tank: "🔥",
         bunker_turret: "🎯"
@@ -1354,6 +1363,30 @@
       enemySkills = [];
       squadRole = "flanker";
       skillBadge = "🏍️";
+    } else if (tpl.isKarate) {
+      enemySkills = ["karate_kiai", "karate_jumpkick", "dizzy_star"];
+      squadRole = "vanguard";
+      skillBadge = "🥋";
+    } else if (tpl.isSoldier) {
+      enemySkills = ["rifle_burst", "cripple_slow", "dizzy_star"];
+      squadRole = "caster";
+      skillBadge = "🎖️";
+    } else if (tpl.isGymBro) {
+      enemySkills = ["gym_slam", "squad_roar", "shockwave"];
+      squadRole = "vanguard";
+      skillBadge = "💪";
+    } else if (tpl.isMatrixAgent) {
+      enemySkills = ["matrix_dash", "mana_burn", "dizzy_star"];
+      squadRole = "flanker";
+      skillBadge = "🕶️";
+    } else if (tpl.isAxeGang) {
+      enemySkills = ["axe_throw", "bladestorm", "squad_roar"];
+      squadRole = "vanguard";
+      skillBadge = "🪓";
+    } else if (tpl.isMechBot) {
+      enemySkills = ["mech_laser", "shockwave", "cripple_slow"];
+      squadRole = "vanguard";
+      skillBadge = "🤖";
     } else if (tpl.isNuclearBoss) {
       enemySkills = ["dizzy_star", "cripple_slow", "storm_bolt", "squad_roar", "shockwave"];
       squadRole = "boss";
@@ -1405,6 +1438,12 @@
       isBeast: Boolean(tpl.isBeast),
       beastKind: tpl.beastKind || null,
       isMotoGang: Boolean(tpl.isMotoGang),
+      isKarate: Boolean(tpl.isKarate),
+      isSoldier: Boolean(tpl.isSoldier),
+      isGymBro: Boolean(tpl.isGymBro),
+      isMatrixAgent: Boolean(tpl.isMatrixAgent),
+      isAxeGang: Boolean(tpl.isAxeGang),
+      isMechBot: Boolean(tpl.isMechBot),
       isTerrorist: Boolean(tpl.isTerrorist),
       isEnemyTank: Boolean(tpl.isEnemyTank),
       isTurret: Boolean(tpl.isTurret),
@@ -1460,10 +1499,18 @@
       speed: tpl.speed,
       damage: scaledDmg,
       coins: scaledCoins,
-      shirt: tpl.shirt,
-      pants: tpl.pants,
-      hair: tpl.hair,
-      skin: tpl.skin,
+      shirt: (outfit && outfit.shirt) || tpl.shirt,
+      pants: (outfit && outfit.pants) || tpl.pants,
+      hair: (outfit && outfit.hair) || tpl.hair,
+      skin: (outfit && outfit.skin) || tpl.skin,
+      beltColor: (outfit && outfit.beltColor) || tpl.beltColor || null,
+      bandColor: (outfit && outfit.bandColor) || tpl.bandColor || null,
+      camoAccent: (outfit && outfit.camoAccent) || tpl.camoAccent || null,
+      visorColor: (outfit && outfit.visorColor) || tpl.visorColor || null,
+      tieColor: (outfit && outfit.tieColor) || tpl.tieColor || null,
+      shadeGlint: (outfit && outfit.shadeGlint) || tpl.shadeGlint || null,
+      hatRibbon: (outfit && outfit.hatRibbon) || tpl.hatRibbon || null,
+      outfitTag: (outfit && outfit.tag) || null,
       style: tpl.style,
       scale: tpl.scale || 1,
       onSkis: Boolean(tpl.onSkis),
@@ -1490,6 +1537,8 @@
     const p = game.player;
 
     game.visitedCities.add(zone.city);
+    if (!game.visitedZones) game.visitedZones = new Set();
+    game.visitedZones.add(index);
     if (speakArrival || (prevCity && prevCity !== zone.city) || zone.theme === "hallenbad") {
       audio.speakZoneArrival(zone);
     }
@@ -1680,7 +1729,12 @@
     const pushZoneSlotEnemy = (slotKey, templateKey, ex, ez, inWater = false) => {
       if (zResp && zResp.killedSlots && zResp.killedSlots.has(slotKey)) return null;
       const clampedEx = Math.max(120, Math.min(zone.width - 120, ex));
-      const foe = spawnEnemy(templateKey, clampedEx, ez, inWater);
+      const foe = spawnEnemy(templateKey, clampedEx, ez, inWater, zone);
+      // On regular street zones (outside the Nuclear Plant tank-vs-tank stage), tune patrol tanks so foot heroes can beat them cleanly!
+      if (!zone.isNuclearPlantZone && foe.isEnemyTank) {
+        foe.maxHp = Math.round(foe.maxHp * 0.72);
+        foe.hp = foe.maxHp;
+      }
       if (!inWater && !foe.isAerial && !foe.isParagliding && !foe.isHydroflying) {
         const safeE = pushOutOfSolidObstacles(foe.x, foe.z, foe.y || 0, {
           extraPadX: foe.isEnemyTank ? 22 : 0,
@@ -1696,34 +1750,34 @@
 
     const beastPool = getZoneBeastPool ? getZoneBeastPool(zone) : ["dog", "bat"];
 
+    const squadPlan = getZoneEnemySquadPlan ? getZoneEnemySquadPlan(zone) : { squadName: "KARATE SQUAD", enemyType: "karate", roster: ["karate"] };
+    const pureType = squadPlan.enemyType || (squadPlan.roster && squadPlan.roster[0]) || "karate";
+    const pureTpl = ENEMY_TEMPLATES[pureType] || ENEMY_TEMPLATES.karate;
+
     if (zone.isAirBaseZone) {
-      // Swiss Air Force Base Aerial Dogfight Squadron (7 Enemy Viper Fighter Jets & Rotor Gunships)!
+      // Swiss Air Force Base Pure Fighter Jet Squadron (7 Viper Fighter Jets — 1 pure enemy type!)
       [880, 1120, 1360, 1600, 1840, 2060, 2280].forEach((px, i) => {
-        const airType = i % 2 === 0 ? "enemy_jet" : "sky_gunship";
-        pushZoneSlotEnemy(`air_${i}`, airType, px, 530 + (i % 3) * 42, false);
+        pushZoneSlotEnemy(`air_${i}`, "enemy_jet", px, 530 + (i % 3) * 42, false);
       });
     } else if (zone.isNuclearPlantZone) {
-      // KKW Leibstadt Nuclear Plant Crisis Garrison: 4 Armored Terrorist Tanks + Commandos + Commander Krypton!
+      // KKW Leibstadt Nuclear Plant Crisis: Pure Armored Battle Tank Division (4 Tanks + Commander Krypton Boss)!
       const nucOp = game.story && game.story.specialOps ? game.story.specialOps.nuclear : null;
       if (!nucOp || !nucOp.completed) {
         const tankSpecs = [
           { key: "nuc_tank_0", type: "terrorist_tank", x: 1020, z: 548 },
           { key: "nuc_tank_1", type: "terrorist_tank", x: 1420, z: 590 },
           { key: "nuc_tank_2", type: "terrorist_tank", x: 1840, z: 545 },
-          { key: "nuc_tank_3", type: "heavy_tank", x: 2220, z: 586 }
+          { key: "nuc_tank_3", type: "terrorist_tank", x: 2220, z: 586 }
         ];
         tankSpecs.forEach((ts) => pushZoneSlotEnemy(ts.key, ts.type, ts.x, ts.z, false));
-        [1180, 1660, 2060].forEach((cx, ci) => {
-          pushZoneSlotEnemy(`nuc_cmd_${ci}`, "terrorist_commando", cx, 535 + (ci % 2) * 52, false);
-        });
         if (!nucOp || !nucOp.bossDefeated) {
-          const bossFoe = spawnEnemy("nuclear_commander", 2480, 565, false);
+          const bossFoe = spawnEnemy("nuclear_commander", 2480, 565, false, zone);
           bossFoe.spawnSlotKey = "nuc_boss";
           game.enemies.push(bossFoe);
         }
       }
     } else if (zone.isBunkerZone) {
-      // Gotthard Alpine Fortress Bunker 3-Chamber Garrison (Commandos, Breachers, Automated Turrets & Iron Kommandant)!
+      // Gotthard Alpine Fortress Bunker 3-Chamber Pure Military Soldier Garrison (+ Iron Kommandant Boss)!
       const bOp = game.story && game.story.specialOps ? game.story.specialOps.bunker : null;
       if (!bOp || !bOp.completed) {
         const addChamberEnemy = (slotKey, tplKey, ex, ez, chamber) => {
@@ -1732,108 +1786,83 @@
           return foe;
         };
         // Chamber 1: Airlock & Guard Barracks (x: 560..1290)
-        addChamberEnemy("bunk_c1_0", "terrorist_commando", 830, 540, 1);
-        addChamberEnemy("bunk_c1_1", "terrorist_commando", 1010, 592, 1);
-        addChamberEnemy("bunk_c1_t", "bunker_turret", 1145, 558, 1);
+        addChamberEnemy("bunk_c1_0", "soldier", 830, 540, 1);
+        addChamberEnemy("bunk_c1_1", "soldier", 1010, 592, 1);
+        addChamberEnemy("bunk_c1_2", "soldier", 1145, 558, 1);
         // Chamber 2: Subterranean Armory & Generator Hall (x: 1290..2040)
-        addChamberEnemy("bunk_c2_0", "terrorist_heavy", 1475, 546, 2);
-        addChamberEnemy("bunk_c2_1", "terrorist_commando", 1630, 596, 2);
-        addChamberEnemy("bunk_c2_2", "terrorist_heavy", 1775, 552, 2);
-        addChamberEnemy("bunk_c2_t1", "bunker_turret", 1560, 528, 2);
-        addChamberEnemy("bunk_c2_t2", "bunker_turret", 1895, 574, 2);
+        addChamberEnemy("bunk_c2_0", "soldier", 1475, 546, 2);
+        addChamberEnemy("bunk_c2_1", "soldier", 1630, 596, 2);
+        addChamberEnemy("bunk_c2_2", "soldier", 1775, 552, 2);
+        addChamberEnemy("bunk_c2_3", "soldier", 1895, 574, 2);
         // Chamber 3: Deep Redoubt Command Vault (x: 2040..2880)
-        addChamberEnemy("bunk_c3_0", "terrorist_heavy", 2245, 542, 3);
-        addChamberEnemy("bunk_c3_1", "terrorist_commando", 2365, 594, 3);
+        addChamberEnemy("bunk_c3_0", "soldier", 2245, 542, 3);
+        addChamberEnemy("bunk_c3_1", "soldier", 2365, 594, 3);
         if (!bOp || !bOp.bossDefeated) {
-          const bBoss = spawnEnemy("bunker_commander", 2500, 565, false);
+          const bBoss = spawnEnemy("bunker_commander", 2500, 565, false, zone);
           bBoss.spawnSlotKey = "bunk_boss";
           bBoss.bunkerChamber = 3;
           game.enemies.push(bBoss);
         }
       }
     } else if (zone.isForestZone) {
-      // Aggressive Swiss Primeval Forest Pack (8 Wild Lynx, Tatzelwurm Wyrms & Sennentuntschi Ghosts)!
+      // Swiss Primeval Forest: Pure Single-Species Wild Animal Pack (e.g. All Boars, All Lynx, or All Wolves)!
       [520, 740, 960, 1180, 1420, 1660, 1890, 2110].forEach((px, i) => {
         if (Math.abs(px - p.x) < 145) return;
-        const fType = beastPool[(i + index) % beastPool.length];
         const pz = Z_MIN + 20 + ((i * 33) % Math.max(30, Z_MAX - Z_MIN - 40));
-        pushZoneSlotEnemy(`forest_${i}`, fType, px, pz, false);
+        pushZoneSlotEnemy(`forest_${i}`, pureType, px, pz, false);
       });
     } else if (zone.isParaglideZone) {
+      // Pure Paraglider Squadron (100% paragliders — zero mixed bats!)
       [980, 1260, 1540, 1820, 2100].forEach((px, i) => {
-        pushZoneSlotEnemy(`para_${i}`, i % 2 === 1 ? "bat" : "paraglider", px, 535 + (i % 3) * 38, false);
+        pushZoneSlotEnemy(`para_${i}`, "paraglider", px, 535 + (i % 3) * 38, false);
       });
     } else if (zone.isPrimeTower) {
-      // Prime Tower Floor-by-Floor Coordinated Syndicate Squad (5 Guards + Robo-Hounds)!
+      // Prime Tower Floor-by-Floor Pure 1-Type Security Squad!
       const floorPositions = [580, 820, 1060, 1280, 1480];
       floorPositions.forEach((px, i) => {
-        const gType = (i === 1 || i === 3) && zone.towerFloor === 18 ? "robodog" : zone.gangTypes[i % zone.gangTypes.length];
-        pushZoneSlotEnemy(`tower_${i}`, gType, px, 535 + (i % 3) * 38, false);
+        pushZoneSlotEnemy(`tower_${i}`, pureType, px, 535 + (i % 3) * 38, false);
       });
+    } else if (pureTpl.inWaterOnly && zone.hasSwimmableLake) {
+      // Pure 1-Type Aquatic Battle Zone (e.g. 100% Hydroflyers, 100% Divers, 100% Sharks, or 100% Swans!)
+      const totalWater = Math.max(5, (zone.waterEnemyCount || 3) + 2);
+      const wl = zone.waterZStart || (zone.isIndoorPool ? 492 : 536);
+      const waterBand = Math.max(50, Z_MAX - wl - 38);
+      for (let w = 0; w < totalWater; w++) {
+        const wz = Math.min(Z_MAX - 14, Math.round(wl + 22 + ((w % 3) / 2.2) * waterBand));
+        pushZoneSlotEnemy(`water_${w}`, pureType, 480 + w * 360, wz, true);
+      }
     } else {
-      const gangPool = zone.gangTypes;
-      const canHaveBikers =
-        !zone.carFree &&
-        !zone.isSkiZone &&
-        !zone.isParaglideZone &&
-        !zone.isIndoorPool &&
-        !zone.cantonAlps &&
-        zone.theme !== "heididorf";
-      // Coordinated 7-Enemy Street Squads (Vanguards, Disablers/Casters, Motorcycle Bikers & Regional Beasts)!
-      const positions = zone.hasBoss
-        ? [640, 880, 1120, 1340, 1520, 1640]
-        : [540, 770, 1020, 1280, 1540, 1790, 2010];
-      const tacticalHumanCycle = ["rowdy", "suit", "punk"];
+      // Pure Single-Type Scene Squad (100% ONE enemy type per scene — never mixed!)
+      const positions =
+        pureType === "terrorist_tank"
+          ? [680, 1040, 1420, 1780, 2060]
+          : zone.hasBoss
+          ? [640, 880, 1120, 1340, 1520, 1640]
+          : [540, 770, 1020, 1280, 1540, 1790, 2010];
       positions.forEach((px, i) => {
         if (Math.abs(px - p.x) < 155) return;
-        const useBiker = canHaveBikers && (i === 2 || (i === 5 && (gangPool.includes("biker") || gangPool.includes("moto_captain"))));
-        const useBeast = i === 1 || i === 4;
-        let gType;
-        if (useBiker) {
-          gType = (i + index) % 3 === 0 ? "moto_captain" : "biker";
-        } else if (useBeast) {
-          gType = beastPool[(i + index) % beastPool.length];
-        } else if (zone.isSkiZone) {
-          gType = gangPool[i % gangPool.length];
-        } else {
-          // Ensure diverse squad mix (Vanguard + Slow/Frost Caster + Dizzy/Heal Support) so enemies collaborate!
-          gType = i % 2 === 0 ? gangPool[i % gangPool.length] : tacticalHumanCycle[(i + index) % tacticalHumanCycle.length];
-        }
         const maxLandZ = zone.hasSwimmableLake ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) - 18 : Z_MAX - 24;
         const pz = Z_MIN + 18 + ((i * 37) % Math.max(30, maxLandZ - Z_MIN - 18));
-        pushZoneSlotEnemy(`land_${i}`, gType, px, pz, false);
+        pushZoneSlotEnemy(`land_${i}`, pureType, px, pz, false);
       });
     }
 
     // Spawn Airport Criminals (ZRH/BSL/GVA) OR Asia-Pacific Station Chiefs (Shanghai/Singapore/Tokyo/Sydney)!
     if (zone.airportCode && ["ZRH", "BSL", "GVA"].includes(zone.airportCode) && !game.caughtAirports.has(zone.airportCode)) {
-      game.enemies.push(spawnEnemy("fugitive", 1780, 560, false));
+      game.enemies.push(spawnEnemy("fugitive", 1780, 560, false, zone));
     }
     if (zone.apacBossId && !game.story.apacCleared.has(zone.apacBossId)) {
-      game.enemies.push(spawnEnemy("fugitive", 1720, zone.hasSwimmableLake ? 486 : 560, false));
-    }
-
-    if (zone.hasSwimmableLake && zone.waterEnemyCount) {
-      const waterPool = getZoneWaterBeastPool ? getZoneWaterBeastPool(zone) : ["swan", "diver"];
-      const totalWater = !zone.isIndoorPool ? Math.max(4, zone.waterEnemyCount + 1) : zone.waterEnemyCount;
-      const wl = zone.waterZStart || (zone.isIndoorPool ? 492 : 536);
-      const waterBand = Math.max(50, Z_MAX - wl - 38);
-      for (let w = 0; w < totalWater; w++) {
-        // Outdoor Rivers & Lakes always spawn both Aquatic Beasts/Divers AND soaring Hydroflyer Jet-Aces!
-        const wType = !zone.isIndoorPool && w >= totalWater - 1 ? "hydroflyer" : waterPool[w % waterPool.length];
-        const wz = Math.min(Z_MAX - 14, Math.round(wl + 22 + ((w % 3) / 2.2) * waterBand));
-        pushZoneSlotEnemy(`water_${w}`, wType, 520 + w * 430, wz, true);
-      }
+      game.enemies.push(spawnEnemy("fugitive", 1720, zone.hasSwimmableLake ? 486 : 560, false, zone));
     }
 
     if (zone.hasBoss && !game.bossDefeated) {
-      game.enemies.push(spawnEnemy("boss", 1720, 590, false));
+      game.enemies.push(spawnEnemy("boss", 1720, 590, false, zone));
     }
 
-    // OP ANTIMATTER: Terrorist Raid Guards at CERN LHC Containment Console (Zone 14)!
+    // OP ANTIMATTER: Additional CERN Robots Guarding the LHC Containment Console (Zone 14 — keeps Zone 14 100% pure Robots!)
     if (zone.id === 14 && game.story && game.story.specialOps && game.story.specialOps.cern && !game.story.specialOps.cern.completed) {
-      pushZoneSlotEnemy("cern_raider_0", "terrorist_commando", 1420, 548, false);
-      pushZoneSlotEnemy("cern_raider_1", "terrorist_heavy", 1560, 586, false);
+      pushZoneSlotEnemy("cern_raider_0", "mech_bot", 1420, 548, false);
+      pushZoneSlotEnemy("cern_raider_1", "mech_bot", 1560, 586, false);
     }
 
     if (regeneratedAfterNocturnal && game.enemies.length > 0) {
@@ -3028,11 +3057,12 @@
       : "EasyRide switched OFF.";
   }
 
-  function startTransitJourney(destZoneId, chosenMode) {
+  function startTransitJourney(destZoneId, chosenMode, opts = {}) {
     const p = game.player;
+    const isMysteryRandom = Boolean(opts && opts.isMysteryRandom);
     const rInfo = getRouteTransportInfo(game.zoneIndex, destZoneId);
 
-    if (rInfo.validModes.length === 0) {
+    if (rInfo.validModes.length === 0 && !isMysteryRandom) {
       if (game.mode === "transit_menu") {
         game.transitState.message = rInfo.blockedReason || "Transfer required!";
       } else {
@@ -3042,11 +3072,21 @@
       return;
     }
 
-    const actualMode = rInfo.validModes.includes(chosenMode) ? chosenMode : rInfo.validModes[0];
-    const fare = computeSwissFare(game.zoneIndex, destZoneId, actualMode, p);
+    const actualMode =
+      rInfo.validModes.includes(chosenMode)
+        ? chosenMode
+        : isMysteryRandom && chosenMode && TRANSIT_MODES[chosenMode]
+        ? chosenMode
+        : rInfo.validModes[0] || "flight";
+    const normalFare = computeSwissFare(game.zoneIndex, destZoneId, actualMode, p);
+    const fare = isMysteryRandom
+      ? p.hasGA
+        ? 0
+        : Math.min(normalFare, Math.min(18, Math.max(0, p.chf)))
+      : normalFare;
     const isDirectPay = ["mobility", "taxi", "flight", "united", "rega", "escooter"].includes(actualMode);
 
-    if (p.chf < fare) {
+    if (!isMysteryRandom && p.chf < fare) {
       if (game.mode === "transit_menu") {
         game.transitState.message = `Need CHF ${fare} for ${TRANSIT_MODES[actualMode].name}! Defeat enemies or complete missions for CHF.`;
       } else {
@@ -3056,13 +3096,15 @@
       return;
     }
 
-    const useEasy = p.easyRide && !isDirectPay;
-    if (!useEasy) p.chf -= fare;
+    const useEasy = !isMysteryRandom && p.easyRide && !isDirectPay;
+    if (!useEasy) p.chf = Math.max(0, p.chf - fare);
 
     const lineDetails = getLineRouteDetails(game.zoneIndex, destZoneId, actualMode);
 
     let receipt = "";
-    if (actualMode === "rega") {
+    if (isMysteryRandom) {
+      receipt = fare === 0 ? "🎲 MYSTERY NEW DESTINATION: FREE" : `🎲 MYSTERY NEW PASS: CHF ${fare}`;
+    } else if (actualMode === "rega") {
       receipt = `🚁 REGA 1414 AIRLIFT: CHF ${fare}`;
     } else if (actualMode === "united" || actualMode === "flight") {
       receipt = `${lineDetails.airlineName || "BOARDING PASS"}: CHF ${fare}`;
@@ -3131,6 +3173,22 @@
     audio.playMusic("transit");
   }
 
+  function travelToRandomUnvisitedDestination() {
+    const ts = game.transitState;
+    if (!game.visitedZones) game.visitedZones = new Set([game.zoneIndex]);
+    game.visitedZones.add(game.zoneIndex);
+    const pick = pickRandomUnvisitedDestination
+      ? pickRandomUnvisitedDestination(game.zoneIndex, ts.stationMode, game.visitedZones)
+      : null;
+    if (!pick) {
+      ts.message = "🏆 ALL 138 DESTINATIONS VISITED! Zero unvisited places remain!";
+      audio.sfxMissionComplete();
+      return null;
+    }
+    startTransitJourney(pick.zoneId, pick.mode, { isMysteryRandom: true });
+    return pick;
+  }
+
   function confirmTransitSelection() {
     const cityZones = getZonesInSelectedGroup();
     const targetZ = cityZones[Math.min(game.transitState.zoneRow, cityZones.length - 1)];
@@ -3151,6 +3209,7 @@
     if (justPressed["KeyG"]) return buySwissPassCard("ga");
     if (justPressed["KeyR"]) return toggleEasyRide();
     if (justPressed["KeyL"]) return buyTransitSwisslos();
+    if (justPressed["KeyT"] || justPressed["KeyF"]) return travelToRandomUnvisitedDestination();
 
     if (justPressed["Escape"] || justPressed["KeyK"] || justPressed["KeyX"]) {
       closeTransitBoard();
@@ -8606,7 +8665,14 @@
         shockwave: { en: "🌊 SHOCKWAVE!", zh: "🌊 冲击波！", de: "🌊 SCHOCKWELLE!" },
         wind_walk: { en: "💨 WIND WALK!", zh: "💨 疾风步！", de: "💨 WINDLAUF!" },
         bladestorm: { en: "🌪️ BLADESTORM!", zh: "🌪️ 剑刃风暴！", de: "🌪️ KLINGENSTURM!" },
-        avatar: { en: "🗿 AVATAR!", zh: "🗿 天神下凡！", de: "🗿 AVATAR!" }
+        avatar: { en: "🗿 AVATAR!", zh: "🗿 天神下凡！", de: "🗿 AVATAR!" },
+        karate_kiai: { en: "🥋 KIAI! KARATE WAVE!", zh: "🥋 喝！空手道气功波！", de: "🥋 KIAI! KARATE-WELLE!" },
+        karate_jumpkick: { en: "🥋 FLYING TOBI-GERI!", zh: "🥋 空手道飞踢！", de: "🥋 SPRUNG-KARATEKICK!" },
+        rifle_burst: { en: "🎖️ TACTICAL RIFLE BURST!", zh: "🎖️ 战术步枪三连发！", de: "🎖️ TAKTISCHE SALVE!" },
+        gym_slam: { en: "💪 PROTEIN POWER SLAM!", zh: "💪 猛男蛋白重锤震地！", de: "💪 MUSKEL-SCHOCKWELLE!" },
+        matrix_dash: { en: "🕶️ BULLET-TIME DASH!", zh: "🕶️ 黑客帝国子弹时间闪现！", de: "🕶️ BULLET-TIME SPRINT!" },
+        axe_throw: { en: "🪓 AXE GANG HATCHET!", zh: "🪓 斧头帮飞斧斩！", de: "🪓 AXTGANG-WURFAXT!" },
+        mech_laser: { en: "🤖 MECH PLASMA BEAM!", zh: "🤖 机器人等离子射线！", de: "🤖 MECH-PLASMASTRAHL!" }
       };
       addFloatText(`${locText(spellLabels[chosen] || spellLabels.storm_bolt)}`, sx, sy - 38, "#fca5a5");
 
@@ -8740,6 +8806,122 @@
         audio.sfxMetamorphosis();
         e.enemyAvatarTimer = 240;
         e.hp = Math.min(e.maxHp, e.hp + 45);
+      } else if (chosen === "karate_kiai") {
+        audio.sfxChaosFireball();
+        e.state = "punch";
+        e.stateTimer = 15;
+        game.enemyOrbs.push({
+          id: uidCounter++,
+          owner: e,
+          isKiai: true,
+          x: e.x + e.facing * 28,
+          z: e.z,
+          y: 40,
+          vx: Math.cos(aimAng) * 11.4,
+          vz: Math.sin(aimAng) * 9.5,
+          color: "#fde047",
+          damage: Math.round(e.damage * 1.1),
+          life: 40
+        });
+      } else if (chosen === "karate_jumpkick") {
+        audio.sfxJump();
+        e.state = "jumpkick";
+        e.stateTimer = 18;
+        e.vy = 7.4;
+        e.y = (e.supportY || 0) + 4;
+        e.x = Math.max(90, Math.min(zone.width - 90, e.x + e.facing * 56));
+        if (Math.abs(p.x - e.x) <= 78 && Math.abs(p.z - e.z) <= 44) {
+          damagePlayer(Math.round(e.damage * 1.15), e.facing, e);
+        }
+      } else if (chosen === "rifle_burst") {
+        if (audio.sfxTurretFire) audio.sfxTurretFire();
+        else audio.sfxChaosFireball();
+        e.state = "punch";
+        e.stateTimer = 16;
+        for (let b = 0; b < 3; b++) {
+          const spread = (b - 1) * 0.08;
+          const spd = 13.8;
+          game.enemyOrbs.push({
+            id: uidCounter++,
+            owner: e,
+            isBullet: true,
+            x: e.x + e.facing * (30 + b * 14),
+            z: e.z,
+            y: 40,
+            vx: Math.cos(aimAng + spread) * spd,
+            vz: Math.sin(aimAng + spread) * spd * 0.65,
+            color: "#fde047",
+            damage: Math.round(e.damage * 0.55),
+            life: 40
+          });
+        }
+      } else if (chosen === "gym_slam") {
+        audio.sfxGroundSlam();
+        e.state = "punch";
+        e.stateTimer = 16;
+        game.groundWaves.push({
+          x: e.x + e.facing * 24,
+          z: e.z,
+          radius: 18,
+          maxRadius: 175,
+          life: 24,
+          maxLife: 24,
+          damage: Math.round(e.damage * 1.12),
+          owner: e,
+          isPlayerWave: false
+        });
+        addHitSparks(sx, e.z - 8, "#fb923c", 12);
+      } else if (chosen === "matrix_dash") {
+        audio.sfxEvasion();
+        addHitSparks(sx, sy, e.shadeGlint || "#4ade80", 12);
+        e.windWalkTimer = 32;
+        e.x = Math.max(90, Math.min(zone.width - 90, p.x - e.facing * 48));
+        e.z = p.z;
+        e.facing = p.x >= e.x ? 1 : -1;
+        e.state = "kick";
+        e.stateTimer = 13;
+        addHitSparks(e.x - game.camX, e.z - 46, e.shadeGlint || "#4ade80", 12);
+        if (Math.abs(p.x - e.x) <= 72 && Math.abs(p.z - e.z) <= 36) {
+          damagePlayer(Math.round(e.damage * 1.08), e.facing, e);
+        }
+      } else if (chosen === "axe_throw") {
+        if (audio.sfxThrow) audio.sfxThrow();
+        else audio.sfxSwing();
+        e.state = "punch";
+        e.stateTimer = 14;
+        const spd = 11.8;
+        game.enemyOrbs.push({
+          id: uidCounter++,
+          owner: e,
+          isAxe: true,
+          x: e.x + e.facing * 28,
+          z: e.z,
+          y: 44,
+          vx: Math.cos(aimAng) * spd,
+          vz: Math.sin(aimAng) * spd * 0.78,
+          color: "#e2e8f0",
+          damage: Math.round(e.damage * 1.15),
+          life: 44
+        });
+      } else if (chosen === "mech_laser") {
+        if (audio.sfxTurretFire) audio.sfxTurretFire();
+        else audio.sfxManaBurn();
+        e.state = "punch";
+        e.stateTimer = 15;
+        const spd = 13.6;
+        game.enemyOrbs.push({
+          id: uidCounter++,
+          owner: e,
+          isDroneLaser: true,
+          x: e.x + e.facing * 32,
+          z: e.z,
+          y: 44,
+          vx: Math.cos(aimAng) * spd,
+          vz: Math.sin(aimAng) * spd * 0.72,
+          color: e.visorColor || "#38bdf8",
+          damage: Math.round(e.damage * 1.1),
+          life: 44
+        });
       }
       return true;
     };
@@ -9420,6 +9602,38 @@
           continue;
         }
 
+        // 8b. HUNTER COMBAT DRONE AI (Hovering Aerial Strafe + Rapid Twin Plasma Laser Bolts!)
+        if (e.beastKind === "enemy_drone") {
+          const hoverT = (e.hoverY || 84) + Math.sin(performance.now() * 0.008 + e.id) * 12;
+          e.y += (hoverT - e.y) * 0.14;
+          e.facing = p.x >= e.x ? 1 : -1;
+          const desiredX = Math.max(95, Math.min(zone.width - 95, p.x - e.facing * 185));
+          const dDx = desiredX - e.x;
+          const dDz = p.z - e.z;
+          e.x += Math.sign(dDx) * Math.min(Math.abs(dDx), effSpeed);
+          e.z = Math.max(Z_MIN, Math.min(Z_MAX, e.z + Math.sign(dDz) * Math.min(Math.abs(dDz), effSpeed * 0.8)));
+          if (e.aiCooldown <= 0 && Math.abs(p.x - e.x) <= 440 && Math.abs(p.z - e.z) <= 68) {
+            e.aiCooldown = 54;
+            if (audio.sfxDroneShot) audio.sfxDroneShot("mid");
+            const dAng = Math.atan2(p.z - e.z, p.x - e.x);
+            addHitSparks(e.x + e.facing * 18 - game.camX, e.z - e.y, e.skin || "#ef4444", 5);
+            game.enemyOrbs.push({
+              id: uidCounter++,
+              owner: e,
+              isDroneLaser: true,
+              x: e.x + e.facing * 20,
+              z: e.z,
+              y: e.y - 6,
+              vx: Math.cos(dAng) * 13.2,
+              vz: Math.sin(dAng) * 9.5,
+              color: e.skin || "#ef4444",
+              damage: e.damage,
+              life: 44
+            });
+          }
+          continue;
+        }
+
         // 8. SWISS BUNKER AUTOMATED SENTRY TURRET AI (STATIONARY TWIN-LASER GUN POD)!
         if (e.beastKind === "bunker_turret") {
           e.vx = 0;
@@ -9496,8 +9710,22 @@
         if (Math.abs(dx) <= 22 && Math.abs(dz) <= 24) {
           e.state = "idle";
           if (e.aiCooldown <= 0) {
-            e.state = Math.random() < 0.38 ? "kick" : "punch";
-            e.stateTimer = e.onSkis || e.isParagliding ? 12 : (e.allyBuffTimer || 0) > 0 || game.isNight ? 11 : 14;
+            if (e.isKarate) {
+              // Authentic Karate Black Belt: predominantly crisp high kicks & flying jump-kicks mixed with reverse knife-hand chops!
+              const rK = Math.random();
+              e.state = rK < 0.56 ? "kick" : rK < 0.72 ? "jumpkick" : "punch";
+              if (e.state === "jumpkick" && e.y <= (e.supportY || 0) + 2) {
+                e.vy = 6.2;
+                e.y = (e.supportY || 0) + 2;
+              }
+            } else if (e.isMatrixAgent) {
+              e.state = Math.random() < 0.52 ? "kick" : "punch";
+            } else if (e.isAxeGang || e.isSoldier || e.isGymBro || e.isMechBot) {
+              e.state = Math.random() < 0.22 ? "kick" : "punch";
+            } else {
+              e.state = Math.random() < 0.38 ? "kick" : "punch";
+            }
+            e.stateTimer = e.onSkis || e.isParagliding || e.isKarate || e.isMatrixAgent ? 12 : (e.allyBuffTimer || 0) > 0 || game.isNight ? 11 : 14;
           }
         } else {
           e.state = "walk";
@@ -10516,6 +10744,43 @@
             const eDir = Math.sign(eo.vx || 1);
             ctx.scale(eDir, 1);
             drawRoundedBox(ctx, -16, -3, 32, 6, 2, "#ef4444", "#fef08a", 1.2);
+          } else if (eo.isAxe) {
+            // Spinning Axe Gang Silver Hatchet!
+            ctx.rotate(time * 0.045 * Math.sign(eo.vx || 1));
+            drawRoundedBox(ctx, -3, -15, 6, 28, 2, "#92400e", "#090d16", 1.6);
+            ctx.fillStyle = "#e2e8f0";
+            ctx.strokeStyle = "#090d16";
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(2, -15);
+            ctx.lineTo(16, -18);
+            ctx.quadraticCurveTo(20, -9, 15, -1);
+            ctx.lineTo(2, -4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else if (eo.isBullet) {
+            const eDir = Math.sign(eo.vx || 1);
+            ctx.scale(eDir, 1);
+            drawRoundedBox(ctx, -14, -2.5, 24, 5, 2, "#fde047", "#f97316", 1.2);
+            drawRect(ctx, 4, -1.5, 7, 3, "#ffffff");
+          } else if (eo.isKiai) {
+            const eDir = Math.sign(eo.vx || 1);
+            ctx.scale(eDir, 1);
+            ctx.strokeStyle = "#fde047";
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.arc(-4, 0, 18, -0.95, 0.95);
+            ctx.stroke();
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(-2, 0, 14, -0.8, 0.8);
+            ctx.stroke();
+          } else if (eo.isDroneLaser) {
+            const eDir = Math.sign(eo.vx || 1);
+            ctx.scale(eDir, 1);
+            drawRoundedBox(ctx, -18, -3.5, 34, 7, 3, eo.color || "#38bdf8", "#ffffff", 1.4);
           } else {
             ctx.beginPath();
             ctx.arc(0, 0, 16, 0, Math.PI * 2);
@@ -11070,15 +11335,25 @@
   }
 
   function loop(now) {
-    const delta = Math.min(100, now - lastStep);
-    lastStep = now;
-    accumulator += delta;
-    while (accumulator >= STEP_MS) {
-      tick();
-      accumulator -= STEP_MS;
-    }
-    render(now);
     requestAnimationFrame(loop);
+    try {
+      const delta = Math.min(100, Math.max(0, now - lastStep));
+      lastStep = now;
+      accumulator += delta;
+      let steps = 0;
+      while (accumulator >= STEP_MS && steps < 5) {
+        tick();
+        accumulator -= STEP_MS;
+        steps++;
+      }
+      if (steps >= 5) accumulator = 0;
+      render(now);
+    } catch (err) {
+      console.error("[Limmat City Ransom] Loop recovered from frame error:", err);
+      try {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+      } catch (_) {}
+    }
   }
 
   function computeActiveMissionWaypoint() {

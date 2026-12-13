@@ -1402,11 +1402,14 @@
                 doneCantons
               )
             : null;
-        const missionTag = missionFocusId === z.id ? "  ★ MISSION TARGET" : "";
+        const visitedSet = (window.ZCR.game && window.ZCR.game.visitedZones) || new Set();
+        const isVisited = visitedSet.has(z.id);
+        const visitTag = isVisited ? "  ✓" : "  ✨NEW";
+        const missionTag = missionFocusId === z.id ? "  ★ MISSION TARGET" : visitTag;
 
         text(ctx, `${selected ? "► " : ""}${z.shortName} (${z.city})${cantonBadge}${missionTag}`, 374, ry + (compact ? 21 : 24), {
           size: compact ? 15 : 17,
-          color: missionFocusId === z.id ? "#4ade80" : selected ? "#fde047" : zCanton && !doneCantons.has(zCanton) ? "#fef08a" : "#ffffff"
+          color: missionFocusId === z.id ? "#4ade80" : selected ? "#fde047" : !isVisited ? "#fef08a" : "#cbd5e1"
         });
         text(ctx, z.subtitle, 376, ry + (compact ? 40 : 44), {
           size: compact ? 11.5 : 12.5,
@@ -1466,6 +1469,57 @@
       const msg = transitState.message || routePreview;
       text(ctx, msg, 518, 668, { size: 13.5, align: "center", color: transitState.message ? "#fde047" : "#7dd3fc", outline: null });
     }
+
+    // RANDOM UNVISITED DESTINATION BUTTON AT BOTTOM LEFT (x: 58..306, y: 566..630) — GUARANTEED NEVER VISITED!
+    const visitedSetAll = (window.ZCR.game && window.ZCR.game.visitedZones) || new Set([currentZoneId]);
+    const unvisitedLeft = window.ZCR.getUnvisitedEligibleZones
+      ? window.ZCR.getUnvisitedEligibleZones(currentZoneId, visitedSetAll).length
+      : 0;
+    const langNow = window.ZCR.getLang ? window.ZCR.getLang() : "en";
+    const randTitle =
+      unvisitedLeft === 0
+        ? langNow === "zh"
+          ? "🏆 全部地点已探索！"
+          : langNow === "de"
+          ? "🏆 ALLE ORTE BESUCHT!"
+          : "🏆 ALL ZONES EXPLORED!"
+        : langNow === "zh"
+        ? "🎲 [T] 随机新地点"
+        : langNow === "de"
+        ? "🎲 [T] ZUFALLSZIEL (NEU)"
+        : "🎲 [T] RANDOM NEW PLACE";
+    const randSub =
+      unvisitedLeft === 0
+        ? langNow === "zh"
+          ? "无未访问站点"
+          : "No unvisited places left"
+        : langNow === "zh"
+        ? `剩余 ${unvisitedLeft} 个未去过 • 绝不重复!`
+        : langNow === "de"
+        ? `${unvisitedLeft} unbesucht • garantiert neu!`
+        : `${unvisitedLeft} unvisited • never repeats!`;
+    rbox(
+      ctx,
+      58,
+      566,
+      248,
+      64,
+      10,
+      unvisitedLeft > 0 ? "#6d28d9" : "#1e293b",
+      unvisitedLeft > 0 ? "#fde047" : "#475569",
+      unvisitedLeft > 0 ? 3 : 1.5
+    );
+    text(ctx, randTitle, 182, 594, {
+      size: 14.5,
+      align: "center",
+      color: unvisitedLeft > 0 ? "#fef08a" : "#94a3b8"
+    });
+    text(ctx, randSub, 182, 616, {
+      size: 11,
+      align: "center",
+      color: unvisitedLeft > 0 ? "#e9d5ff" : "#64748b",
+      outline: null
+    });
 
     rbox(ctx, 1006, 644, 216, 38, 8, "#334155", "#94a3b8", 1.5);
     text(ctx, t("transitClose"), 1114, 669, { size: 15, align: "center", color: "#fca5a5", outline: null });

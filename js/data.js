@@ -3625,6 +3625,14 @@
     heavy_tank: { type: "heavy_tank", isBeast: true, beastKind: "heavy_tank", isEnemyTank: true, isTerrorist: true, superArmor: true, name: "IRON GOLIATH SIEGE TANK", level: 5, hp: 255, speed: 1.8, damage: 26, xp: 135, coins: [112, 168], shirt: "#450a0a", pants: "#090d16", hair: "#f97316", skin: "#18181b", style: "heavy_tank", scale: 1.32 },
     nuclear_commander: { type: "nuclear_commander", isTerrorist: true, isNuclearBoss: true, superArmor: true, name: "COMMANDER KRYPTON (REACTOR)", level: 5, hp: 270, speed: 3.1, damage: 20, xp: 185, coins: [165, 225], shirt: "#7f1d1d", pants: "#090d16", hair: "#facc15", skin: "#f4c29f", style: "nuclear_commander", scale: 1.22 },
     bunker_commander: { type: "bunker_commander", isTerrorist: true, isBunkerBoss: true, superArmor: true, name: "IRON KOMMANDANT (REDOUBT)", level: 5, hp: 285, speed: 3.0, damage: 21, xp: 195, coins: [175, 235], shirt: "#1e293b", pants: "#090d16", hair: "#ef4444", skin: "#f4c29f", style: "bunker_commander", scale: 1.24 },
+    // --- NEW DISTINCT ARCHETYPES: KARATE, MILITARY SOLDIER, GYM BRO, MATRIX AGENT, AXE GANG, COMBAT DRONE & SECURITY ROBOT! ---
+    karate: { type: "karate", isKarate: true, name: "KARATE BLACK BELT", level: 3, hp: 78, speed: 3.15, damage: 13, xp: 48, coins: [38, 66], shirt: "#f8fafc", pants: "#f1f5f9", hair: "#111827", skin: "#f4c29f", style: "karate", beltColor: "#111827", bandColor: "#dc2626" },
+    soldier: { type: "soldier", isSoldier: true, name: "TACTICAL SOLDIER", level: 3, hp: 90, speed: 2.7, damage: 14, xp: 52, coins: [42, 72], shirt: "#3f6212", pants: "#365314", hair: "#1e293b", skin: "#eab696", style: "soldier", camoAccent: "#65a30d", visorColor: "#38bdf8" },
+    gym_bro: { type: "gym_bro", isGymBro: true, superArmor: true, name: "IRON GYM BRO", level: 3, hp: 122, speed: 2.45, damage: 16, xp: 58, coins: [46, 78], shirt: "#ea580c", pants: "#1e293b", hair: "#78350f", skin: "#f2b895", style: "gym_bro", bandColor: "#facc15", scale: 1.18 },
+    matrix_agent: { type: "matrix_agent", isMatrixAgent: true, name: "MATRIX AGENT", level: 4, hp: 96, speed: 3.35, damage: 15, xp: 62, coins: [54, 88], shirt: "#090d16", pants: "#090d16", hair: "#1e293b", skin: "#f6ccb0", style: "matrix_agent", tieColor: "#111827", shadeGlint: "#4ade80" },
+    axe_gang: { type: "axe_gang", isAxeGang: true, name: "AXE GANG ENFORCER", level: 3, hp: 86, speed: 2.95, damage: 15, xp: 56, coins: [48, 82], shirt: "#111827", pants: "#090d16", hair: "#111827", skin: "#f4c29f", style: "axe_gang", hatRibbon: "#dc2626" },
+    enemy_drone: { type: "enemy_drone", isBeast: true, beastKind: "enemy_drone", isAerial: true, hoverY: 84, name: "HUNTER COMBAT DRONE", level: 3, hp: 72, speed: 3.9, damage: 13, xp: 50, coins: [44, 74], shirt: "#1e293b", pants: "#0f172a", hair: "#ef4444", skin: "#38bdf8", style: "enemy_drone", scale: 1.06 },
+    mech_bot: { type: "mech_bot", isMechBot: true, superArmor: true, name: "AUTONOMOUS MECH BOT", level: 4, hp: 136, speed: 2.35, damage: 17, xp: 72, coins: [62, 102], shirt: "#64748b", pants: "#334155", hair: "#38bdf8", skin: "#94a3b8", style: "mech_bot", visorColor: "#38bdf8", scale: 1.16 },
     fugitive: { type: "fugitive", name: "SYNDICATE STATION CHIEF", level: 4, hp: 130, speed: 3.0, damage: 15, xp: 90, coins: [95, 145], shirt: "#dc2626", pants: "#090d16", hair: "#f8fafc", skin: "#f2b895", style: "boss", scale: 1.15, isAirportCriminal: true },
     boss: { type: "boss", name: "BIG UELI", level: 6, hp: 350, speed: 2.75, damage: 20, xp: 250, coins: [120, 120], shirt: "#b91c1c", pants: "#111827", hair: "#facc15", skin: "#f2b895", style: "boss", scale: 1.3 }
   };
@@ -3745,6 +3753,223 @@
       return ["shark", "diver"];
     }
     return ["swan", "diver", "shark"];
+  }
+
+  // --- PER-SCENE PURE SINGLE-TYPE ENEMY SQUAD PLANNER & REGIONAL OUTFIT VARIATIONS ACROSS ALL 140 ZONES! ---
+  // Strict rule: EVERY scene contains ONLY ONE enemy type (zero mixing!), with distinct outfits per scene!
+  const SCENE_ENEMY_PRESETS = {
+    // Zürich Core (each adjacent scene has a completely different pure 1-type enemy squad!)
+    0: { squadName: "ZÜRICH HB KARATE DOJO", enemyType: "karate" },
+    1: { squadName: "PARADEPLATZ MATRIX AGENTS", enemyType: "matrix_agent" },
+    2: { squadName: "GOOGLE ZÜRICH SECURITY ROBOTS", enemyType: "mech_bot" },
+    3: { squadName: "BÜRKLIPLATZ IRON GYM BROS", enemyType: "gym_bro" },
+    4: { squadName: "FLUGHAFEN ZÜRICH MILITARY GARRISON", enemyType: "soldier" },
+    5: { squadName: "ETH POLYTERRASSE AUTONOMOUS ROBOTS", enemyType: "mech_bot" },
+    6: { squadName: "LUZERN AXE GANG (斧头帮)", enemyType: "axe_gang" },
+    7: { squadName: "KRIENS ALPINE SOLDIERS", enemyType: "soldier" },
+    8: { squadName: "TITLIS ALPINE SKI SQUAD", enemyType: "skier" },
+    9: { squadName: "GRINDELWALD SKY PARAGLIDERS", enemyType: "paraglider" },
+    10: { squadName: "BASEL RHINE IRON GYM BROS", enemyType: "gym_bro" },
+    11: { squadName: "ROCHE BIOTECH HUNTER DRONES", enemyType: "enemy_drone" },
+    12: { squadName: "EUROAIRPORT MILITARY PATROL", enemyType: "soldier" },
+    13: { squadName: "GENÈVE DIPLOMATIC MATRIX AGENTS", enemyType: "matrix_agent" },
+    14: { squadName: "CERN AUTONOMOUS SECURITY ROBOTS", enemyType: "mech_bot" },
+    15: { squadName: "GVA AIRSPACE FIGHTER JETS", enemyType: "enemy_jet" },
+    16: { squadName: "LUGANO TICINO AXE GANG", enemyType: "axe_gang" },
+    17: { squadName: "PARCO CIANI SCUBA SQUAD", enemyType: "diver" },
+    18: { squadName: "PRIME TOWER FL.1 MATRIX AGENTS", enemyType: "matrix_agent" },
+    19: { squadName: "PRIME TOWER FL.18 SECURITY ROBOTS", enemyType: "mech_bot" },
+    20: { squadName: "PRIME TOWER FL.35 AXE GANG", enemyType: "axe_gang" },
+    21: { squadName: "PARIS CHAMPS-ÉLYSÉES AXE GANG", enemyType: "axe_gang" },
+    22: { squadName: "SFO AIRPORT MILITARY SECURITY", enemyType: "soldier" },
+    23: { squadName: "CUPERTINO INFINITE RING ROBOTS", enemyType: "mech_bot" },
+    24: { squadName: "SHANGHAI BUND AXE GANG (斧头帮)", enemyType: "axe_gang" },
+    25: { squadName: "SINGAPORE MARINA BAY AXE GANG", enemyType: "axe_gang" },
+    26: { squadName: "TOKYO SHIBUYA KARATE DOJO", enemyType: "karate" },
+    27: { squadName: "SYDNEY HARBOUR MUSCLE GYM BROS", enemyType: "gym_bro" },
+    28: { squadName: "STADELHOFEN MOTORCYCLE GANG", enemyType: "biker" },
+    29: { squadName: "ZOO ZÜRICH GRIZZLY BEARS", enemyType: "bear" },
+    30: { squadName: "UETLIBERG TIMBER WOLVES", enemyType: "wolf" },
+    31: { squadName: "OERLIKON ROBOTICS AUTONOMOUS MECHS", enemyType: "mech_bot" },
+    32: { squadName: "ALTSTETTEN MOTORCYCLE GANG", enemyType: "biker" },
+    33: { squadName: "HALLENBAD OERLIKON IRON GYM BROS", enemyType: "gym_bro" },
+    34: { squadName: "INTERLAKEN SKY PARAGLIDERS", enemyType: "paraglider" },
+    35: { squadName: "MUNICH AUTOBAHN MOTORCYCLE GANG", enemyType: "biker" },
+    36: { squadName: "LONDON WHITEHALL MATRIX AGENTS", enemyType: "matrix_agent" },
+    37: { squadName: "TORONTO UNION MOTORCYCLE GANG", enemyType: "biker" },
+    38: { squadName: "VANCOUVER STANLEY PARK BEARS", enemyType: "bear" },
+    39: { squadName: "SEOUL MYEONGDONG KARATE DOJO", enemyType: "karate" },
+    40: { squadName: "GROSSMÜNSTER LIMMAT HYDROFLYERS", enemyType: "hydroflyer" },
+    41: { squadName: "OPERNHAUS TUXEDO AXE GANG", enemyType: "axe_gang" },
+    42: { squadName: "LANDESMUSEUM MILITARY GUARD", enemyType: "soldier" },
+    43: { squadName: "ETH HÖNGGERBERG AUTONOMOUS ROBOTS", enemyType: "mech_bot" },
+    44: { squadName: "USZ IRCHEL HUNTER COMBAT DRONES", enemyType: "enemy_drone" },
+    66: { squadName: "SIHLWALD WILD BOAR PACK", enemyType: "boar" },
+    67: { squadName: "JURA FOREST SHADOW LYNX PACK", enemyType: "lynx" },
+    68: { squadName: "PFYNWALD ALPINE WOLF PACK", enemyType: "wolf" },
+    69: { squadName: "MEIRINGEN FIGHTER JET SQUADRON", enemyType: "enemy_jet" },
+    70: { squadName: "HEIDIDORF ALPINE TIMBER WOLVES", enemyType: "wolf" },
+    71: { squadName: "KKW LEIBSTADT ARMORED TANK DIVISION", enemyType: "terrorist_tank" },
+    72: { squadName: "GOTTHARD BUNKER MILITARY GARRISON", enemyType: "soldier" },
+    76: { squadName: "BERN BÄRENPARK GRIZZLY BEARS", enemyType: "bear" },
+    77: { squadName: "THUN ARMORED BATTLE TANKS", enemyType: "terrorist_tank" },
+    78: { squadName: "ZERMATT MATTERHORN SKI SQUAD", enemyType: "skier" },
+    80: { squadName: "ST. MORITZ ALPINE SKI SQUAD", enemyType: "skier" },
+    88: { squadName: "RORSCHACH BODENSEE ANGRY SWANS", enemyType: "swan" },
+    111: { squadName: "ROME COLOSSEUM IRON GYM BROS", enemyType: "gym_bro" },
+    112: { squadName: "MILAN DUOMO MATRIX AGENTS", enemyType: "matrix_agent" },
+    113: { squadName: "BERLIN ARMORED BATTLE TANKS", enemyType: "terrorist_tank" },
+    114: { squadName: "MADRID ROYAL MILITARY GARRISON", enemyType: "soldier" },
+    115: { squadName: "BARCELONA BARCELONETA GYM BROS", enemyType: "gym_bro" },
+    116: { squadName: "LISBON ALFAMA KARATE DOJO", enemyType: "karate" },
+    117: { squadName: "OSLO FJORD VIKING GYM BROS", enemyType: "gym_bro" },
+    118: { squadName: "STOCKHOLM AUTONOMOUS ROBOTS", enemyType: "mech_bot" },
+    119: { squadName: "COPENHAGEN MOTORCYCLE GANG", enemyType: "biker" },
+    120: { squadName: "REYKJAVÍK ARCTIC TIMBER WOLVES", enemyType: "wolf" },
+    121: { squadName: "DUBLIN MOTORCYCLE GANG", enemyType: "biker" },
+    122: { squadName: "HELSINKI ARCTIC SOLDIERS", enemyType: "soldier" },
+    123: { squadName: "VIENNA IMPERIAL MATRIX AGENTS", enemyType: "matrix_agent" },
+    124: { squadName: "BEIJING FORBIDDEN CITY KARATE DOJO", enemyType: "karate" },
+    125: { squadName: "HONG KONG VICTORIA AXE GANG (斧头帮)", enemyType: "axe_gang" },
+    126: { squadName: "AUCKLAND HARBOUR REEF SHARKS", enemyType: "shark" },
+    127: { squadName: "AMSTERDAM CANAL MOTORCYCLE GANG", enemyType: "biker" },
+    128: { squadName: "LUXEMBOURG VAULT MATRIX AGENTS", enemyType: "matrix_agent" },
+    129: { squadName: "BRUSSELS MILITARY GARRISON", enemyType: "soldier" },
+    130: { squadName: "DUBAI AIRSPACE FIGHTER JETS", enemyType: "enemy_jet" },
+    131: { squadName: "NYC MANHATTAN MATRIX AGENTS", enemyType: "matrix_agent" },
+    // SF Bay Area & Silicon Valley (each scene = 1 pure, unmistakable enemy type!)
+    132: { squadName: "SF GOLDEN GATE MOTORCYCLE GANG", enemyType: "biker" },
+    133: { squadName: "CEREBRAL VALLEY HUNTER COMBAT DRONES", enemyType: "enemy_drone" },
+    134: { squadName: "SOMA STARTUP KARATE DOJO", enemyType: "karate" },
+    135: { squadName: "SAND HILL ROAD a16z MATRIX AGENTS", enemyType: "matrix_agent" },
+    136: { squadName: "STANFORD CAMPUS IRON GYM BROS", enemyType: "gym_bro" },
+    137: { squadName: "MOUNTAIN VIEW BIG TECH ROBOTS", enemyType: "mech_bot" },
+    138: { squadName: "SANTA CLARA EXASCALE BATTLE TANKS", enemyType: "terrorist_tank" },
+    139: { squadName: "SAN JOSE AIRFIELD FIGHTER JETS", enemyType: "enemy_jet" }
+  };
+
+  // Pure single-type rotating themes for all remaining Swiss Canton towns & hubs (each scene = 1 pure type + unique outfit!)
+  const CANTON_THEME_ROSTERS = [
+    { squadName: "CANTONAL KARATE DOJO", enemyType: "karate" },
+    { squadName: "SWISS MILITARY GARRISON", enemyType: "soldier" },
+    { squadName: "CANTONAL IRON GYM BROS", enemyType: "gym_bro" },
+    { squadName: "ALPINE AXE GANG", enemyType: "axe_gang" },
+    { squadName: "CANTONAL MATRIX AGENTS", enemyType: "matrix_agent" },
+    { squadName: "PASS ROAD MOTORCYCLE GANG", enemyType: "biker" },
+    { squadName: "AUTONOMOUS SECURITY ROBOTS", enemyType: "mech_bot" },
+    { squadName: "HUNTER COMBAT DRONES", enemyType: "enemy_drone" },
+    { squadName: "ALPINE TIMBER WOLVES", enemyType: "wolf" },
+    { squadName: "BERNESE GRIZZLY BEARS", enemyType: "bear" },
+    { squadName: "SWISS WILD BOARS", enemyType: "boar" },
+    { squadName: "ARMORED TANK DIVISION", enemyType: "terrorist_tank" }
+  ];
+
+  function getZoneEnemySquadPlan(zone) {
+    if (!zone) return { squadName: "KARATE SQUAD", enemyType: "karate", roster: ["karate"] };
+    if (SCENE_ENEMY_PRESETS[zone.id]) {
+      const p = SCENE_ENEMY_PRESETS[zone.id];
+      return { squadName: p.squadName, enemyType: p.enemyType, roster: [p.enemyType] };
+    }
+    if (zone.isSkiZone) {
+      return { squadName: "ALPINE SKI SQUAD", enemyType: "skier", roster: ["skier"] };
+    }
+    if (zone.cantonAlps && zone.id % 3 === 0) {
+      const beastTypes = ["wolf", "bear", "lynx", "boar"];
+      const bt = beastTypes[zone.id % beastTypes.length];
+      return { squadName: "HIGH ALPS WILDLIFE PACK", enemyType: bt, roster: [bt] };
+    }
+    const preset = CANTON_THEME_ROSTERS[(zone.id * 5 + (zone.city ? zone.city.charCodeAt(0) : 0)) % CANTON_THEME_ROSTERS.length];
+    return { squadName: preset.squadName, enemyType: preset.enemyType, roster: [preset.enemyType] };
+  }
+
+  // Per-Scene Outfit & Uniform Palette Generator: even if 2 scenes share an enemy type, their outfits look visibly distinct!
+  function getZoneOutfitVariant(zone, templateKey) {
+    const zId = zone ? zone.id : 0;
+    const cCode = zone ? getZoneCantonCode(zone) : null;
+    const seed = (zId * 7 + (zone && zone.city ? zone.city.charCodeAt(0) : 13)) >>> 0;
+
+    if (templateKey === "karate") {
+      const gis = [
+        { tag: "DOJO WHITE", shirt: "#f8fafc", pants: "#f1f5f9", beltColor: "#111827", bandColor: "#dc2626" },
+        { tag: "COBRA BLACK", shirt: "#18181b", pants: "#090d16", beltColor: "#facc15", bandColor: "#facc15" },
+        { tag: "CRIMSON DRAGON", shirt: "#991b1b", pants: "#7f1d1d", beltColor: "#f8fafc", bandColor: "#fde047" },
+        { tag: "OKINAWA INDIGO", shirt: "#1e3a8a", pants: "#172554", beltColor: "#ef4444", bandColor: "#ffffff" },
+        { tag: "JADE TIGER", shirt: "#065f46", pants: "#064e3b", beltColor: "#facc15", bandColor: "#fef08a" },
+        { tag: "ROYAL GOLD", shirt: "#fef3c7", pants: "#fde68a", beltColor: "#b91c1c", bandColor: "#1e3a8a" }
+      ];
+      return gis[seed % gis.length];
+    }
+    if (templateKey === "soldier") {
+      if (zone && (zone.city === "DUBAI" || zone.city === "MADRID" || zone.city === "ROME")) {
+        return { tag: "DESERT OPS", shirt: "#a16207", pants: "#713f12", camoAccent: "#fde047", visorColor: "#f97316" };
+      }
+      if (zone && (zone.cantonAlps || zone.isSkiZone || ["OSLO", "STOCKHOLM", "HELSINKI", "REYKJAVÍK"].includes(zone.city))) {
+        return { tag: "ARCTIC CAMO", shirt: "#cbd5e1", pants: "#94a3b8", camoAccent: "#f8fafc", visorColor: "#38bdf8" };
+      }
+      const unis = [
+        { tag: "WOODLAND", shirt: "#3f6212", pants: "#365314", camoAccent: "#65a30d", visorColor: "#38bdf8" },
+        { tag: "URBAN SWAT", shirt: "#1e293b", pants: "#0f172a", camoAccent: "#475569", visorColor: "#4ade80" },
+        { tag: "SWISS GUARD", shirt: "#7f1d1d", pants: "#1e293b", camoAccent: "#dc2626", visorColor: "#fde047" },
+        { tag: "NAVY RECON", shirt: "#1e3a8a", pants: "#0f172a", camoAccent: "#3b82f6", visorColor: "#22d3ee" }
+      ];
+      return unis[seed % unis.length];
+    }
+    if (templateKey === "gym_bro") {
+      const tanks = [
+        { tag: "NEON ORANGE", shirt: "#ea580c", pants: "#1e293b", bandColor: "#fde047" },
+        { tag: "ELECTRIC CYAN", shirt: "#0284c7", pants: "#0f172a", bandColor: "#38bdf8" },
+        { tag: "HOT MAGENTA", shirt: "#db2777", pants: "#18181b", bandColor: "#facc15" },
+        { tag: "GOLD LIFTER", shirt: "#ca8a04", pants: "#111827", bandColor: "#ffffff" },
+        { tag: "CRIMSON IRON", shirt: "#dc2626", pants: "#0f172a", bandColor: "#ffffff" },
+        { tag: "LIME PUMP", shirt: "#16a34a", pants: "#1e293b", bandColor: "#bef264" }
+      ];
+      return tanks[seed % tanks.length];
+    }
+    if (templateKey === "matrix_agent") {
+      const suits = [
+        { tag: "OBSIDIAN", shirt: "#090d16", pants: "#090d16", tieColor: "#111827", shadeGlint: "#4ade80" },
+        { tag: "CHARCOAL", shirt: "#1e293b", pants: "#0f172a", tieColor: "#dc2626", shadeGlint: "#38bdf8" },
+        { tag: "MIDNIGHT NAVY", shirt: "#172554", pants: "#090d16", tieColor: "#eab308", shadeGlint: "#fde047" },
+        { tag: "GRAPHITE", shirt: "#27272a", pants: "#18181b", tieColor: "#0f766e", shadeGlint: "#2dd4bf" }
+      ];
+      return suits[seed % suits.length];
+    }
+    if (templateKey === "axe_gang") {
+      const tuxes = [
+        { tag: "SHANGHAI BLACK", shirt: "#111827", pants: "#090d16", hatRibbon: "#dc2626" },
+        { tag: "VICTORIA NAVY", shirt: "#1e3a8a", pants: "#0f172a", hatRibbon: "#facc15" },
+        { tag: "CRIMSON TRIAD", shirt: "#450a0a", pants: "#090d16", hatRibbon: "#fde047" },
+        { tag: "EMERALD TUX", shirt: "#064e3b", pants: "#090d16", hatRibbon: "#34d399" }
+      ];
+      return tuxes[seed % tuxes.length];
+    }
+    if (templateKey === "mech_bot" || templateKey === "enemy_drone") {
+      const chassis = [
+        { tag: "SILICON CYAN", shirt: "#64748b", pants: "#334155", visorColor: "#38bdf8", skin: "#38bdf8" },
+        { tag: "SWISS RED", shirt: "#e2e8f0", pants: "#94a3b8", visorColor: "#ef4444", skin: "#ef4444" },
+        { tag: "GOLD DUBAI", shirt: "#b45309", pants: "#78350f", visorColor: "#fde047", skin: "#fde047" },
+        { tag: "STEALTH OPS", shirt: "#18181b", pants: "#090d16", visorColor: "#22c55e", skin: "#22c55e" },
+        { tag: "NEON TOKYO", shirt: "#312e81", pants: "#1e1b4b", visorColor: "#f472b6", skin: "#f472b6" }
+      ];
+      return chassis[seed % chassis.length];
+    }
+    if (templateKey === "biker" || templateKey === "moto_captain") {
+      const jackets = [
+        { shirt: "#18181b", hair: "#ef4444" },
+        { shirt: "#7f1d1d", hair: "#facc15" },
+        { shirt: "#1e3a8a", hair: "#38bdf8" },
+        { shirt: "#14532d", hair: "#4ade80" },
+        { shirt: "#581c87", hair: "#f472b6" }
+      ];
+      return jackets[seed % jackets.length];
+    }
+    if (cCode && ["rowdy", "suit", "punk"].includes(templateKey)) {
+      const cInfo = getCantonInfo(cCode);
+      if (cInfo && cInfo.colors) {
+        return { shirt: cInfo.colors[0] || "#2563eb", hair: cInfo.colors[1] || "#facc15" };
+      }
+    }
+    return null;
   }
 
   function getZoneVerticalLayout(zone) {
@@ -5605,6 +5830,66 @@
     return groups;
   }
 
+  function getUnvisitedEligibleZones(fromZoneId, visitedZones) {
+    const seen = visitedZones instanceof Set ? visitedZones : new Set(visitedZones || []);
+    return ZONES.filter((z) => z.id !== fromZoneId && !seen.has(z.id) && !(z.towerFloor > 1));
+  }
+
+  // Picks a guaranteed-UNVISITED random destination (prefers directly reachable unvisited stops from current station,
+  // then falls back to any remaining unvisited world destination; NEVER picks a previously visited zone!).
+  function pickRandomUnvisitedDestination(fromZoneId, stationMode = null, visitedZones = new Set(), randFn = Math.random) {
+    const seen = visitedZones instanceof Set ? visitedZones : new Set(visitedZones || []);
+    const allUnvisited = getUnvisitedEligibleZones(fromZoneId, seen);
+    if (allUnvisited.length === 0) return null;
+
+    // Tier 1: Directly reachable unvisited destinations from this station
+    const directCandidates = [];
+    for (const z of allUnvisited) {
+      const modes = getStationFilteredModes(fromZoneId, z.id, stationMode);
+      if (modes.length > 0) {
+        directCandidates.push({ zone: z, mode: modes[0], isGlobalCharter: false });
+      }
+    }
+    if (directCandidates.length > 0) {
+      const pick = directCandidates[Math.floor(randFn() * directCandidates.length)];
+      return {
+        zoneId: pick.zone.id,
+        zone: pick.zone,
+        mode: pick.mode,
+        isGlobalCharter: false,
+        remainingCount: allUnvisited.length
+      };
+    }
+
+    // Tier 2: Every local stop at this hub was already visited -> Global Mystery Charter to a guaranteed unvisited zone!
+    const target = allUnvisited[Math.floor(randFn() * allUnvisited.length)];
+    const fromZ = ZONES[fromZoneId];
+    const rInfo = getRouteTransportInfo(fromZoneId, target.id);
+    let charterMode = rInfo.validModes && rInfo.validModes.length > 0 ? rInfo.validModes[0] : null;
+    if (!charterMode) {
+      if (fromZ && isSwissZone(fromZ) && isSwissZone(target)) {
+        charterMode = target.carFree ? "gondola" : "sbb";
+      } else if (fromZ && fromZ.city === "USA" && target.city === "USA") {
+        charterMode = target.hasCaltrain ? "caltrain" : "bart";
+      } else if (fromZ && fromZ.city === "CANADA" && target.city === "CANADA") {
+        charterMode = "via_rail";
+      } else if (fromZ && target.hasEuroRail && (fromZ.hasEuroRail || isSwissZone(fromZ))) {
+        charterMode = "euro_rail";
+      } else if (target.country === "US" || (fromZ && fromZ.country === "US")) {
+        charterMode = "united";
+      } else {
+        charterMode = "flight";
+      }
+    }
+    return {
+      zoneId: target.id,
+      zone: target,
+      mode: charterMode,
+      isGlobalCharter: true,
+      remainingCount: allUnvisited.length
+    };
+  }
+
   Object.assign(window.ZCR, {
     KO_QUOTES,
     WATER_KO_QUOTES,
@@ -5631,6 +5916,8 @@
     getZoneMicromobilityDockX,
     getZoneBeastPool,
     getZoneWaterBeastPool,
+    getZoneEnemySquadPlan,
+    getZoneOutfitVariant,
     getZoneVerticalLayout,
     getTimeOfDayInfo,
     getCityWeatherWeights,
@@ -5640,6 +5927,8 @@
     getRouteTransportInfo,
     getStationFilteredModes,
     getReachableCityGroups,
+    getUnvisitedEligibleZones,
+    pickRandomUnvisitedDestination,
     getRealAirlineInfo,
     getLineRouteDetails,
     computeSwissFare
