@@ -1363,16 +1363,20 @@
       enemySkills = [];
       squadRole = "flanker";
       skillBadge = "🏍️";
+    } else if (tpl.isBoxer) {
+      enemySkills = ["boxer_dash_straight", "boxer_uppercut", "boxer_flurry"];
+      squadRole = "vanguard";
+      skillBadge = "🥊";
     } else if (tpl.isKarate) {
-      enemySkills = ["karate_kiai", "karate_jumpkick", "dizzy_star"];
+      enemySkills = ["karate_hadou", "karate_dragon_uppercut", "karate_hurricane"];
       squadRole = "vanguard";
       skillBadge = "🥋";
     } else if (tpl.isSoldier) {
-      enemySkills = ["rifle_burst", "cripple_slow", "dizzy_star"];
+      enemySkills = ["sonic_blade", "flash_kick", "dizzy_star"];
       squadRole = "caster";
       skillBadge = "🎖️";
     } else if (tpl.isGymBro) {
-      enemySkills = ["gym_slam", "squad_roar", "shockwave"];
+      enemySkills = ["cyclone_lariat", "gym_slam", "squad_roar"];
       squadRole = "vanguard";
       skillBadge = "💪";
     } else if (tpl.isMatrixAgent) {
@@ -1438,9 +1442,17 @@
       isBeast: Boolean(tpl.isBeast),
       beastKind: tpl.beastKind || null,
       isMotoGang: Boolean(tpl.isMotoGang),
+      isBoxer: Boolean(tpl.isBoxer),
       isKarate: Boolean(tpl.isKarate),
       isSoldier: Boolean(tpl.isSoldier),
       isGymBro: Boolean(tpl.isGymBro),
+      boxerMove: null,
+      boxerMoveTimer: 0,
+      karateMove: null,
+      karateMoveTimer: 0,
+      soldierMove: null,
+      soldierMoveTimer: 0,
+      lariatTimer: 0,
       isMatrixAgent: Boolean(tpl.isMatrixAgent),
       isAxeGang: Boolean(tpl.isAxeGang),
       isMechBot: Boolean(tpl.isMechBot),
@@ -1510,6 +1522,8 @@
       tieColor: (outfit && outfit.tieColor) || tpl.tieColor || null,
       shadeGlint: (outfit && outfit.shadeGlint) || tpl.shadeGlint || null,
       hatRibbon: (outfit && outfit.hatRibbon) || tpl.hatRibbon || null,
+      gloveColor: (outfit && outfit.gloveColor) || tpl.gloveColor || null,
+      trimColor: (outfit && outfit.trimColor) || tpl.trimColor || null,
       outfitTag: (outfit && outfit.tag) || null,
       style: tpl.style,
       scale: tpl.scale || 1,
@@ -8632,6 +8646,29 @@
       let chosen = null;
       if (woundedAlly) {
         chosen = e.enemySkills.includes("squad_heal") ? "squad_heal" : "healing_wave";
+      } else if (e.isBoxer) {
+        chosen = dist > 115 ? "boxer_dash_straight" : Math.random() < 0.56 ? "boxer_uppercut" : "boxer_flurry";
+      } else if (e.isKarate) {
+        if (dist > 145) {
+          chosen = Math.random() < 0.74 ? "karate_hadou" : "karate_hurricane";
+        } else {
+          const rK = Math.random();
+          chosen = rK < 0.48 ? "karate_dragon_uppercut" : rK < 0.84 ? "karate_hurricane" : "karate_hadou";
+        }
+      } else if (e.isSoldier) {
+        if (dist <= 118) {
+          chosen = Math.random() < 0.72 ? "flash_kick" : "sonic_blade";
+        } else {
+          chosen = playerUnimpaired && Math.random() < 0.34 ? "dizzy_star" : "sonic_blade";
+        }
+      } else if (e.isGymBro) {
+        if (nearbyUnbuffedMates.length >= 1 && dist > 140 && Math.random() < 0.42) {
+          chosen = "squad_roar";
+        } else if (dist <= 135) {
+          chosen = Math.random() < 0.64 ? "cyclone_lariat" : "gym_slam";
+        } else {
+          chosen = Math.random() < 0.55 ? "gym_slam" : "cyclone_lariat";
+        }
       } else if (e.enemySkills.includes("squad_roar") && nearbyUnbuffedMates.length >= 1 && Math.random() < 0.55) {
         chosen = "squad_roar";
       } else if (playerUnimpaired && e.enemySkills.includes("dizzy_star") && Math.random() < 0.58) {
@@ -8666,6 +8703,15 @@
         wind_walk: { en: "💨 WIND WALK!", zh: "💨 疾风步！", de: "💨 WINDLAUF!" },
         bladestorm: { en: "🌪️ BLADESTORM!", zh: "🌪️ 剑刃风暴！", de: "🌪️ KLINGENSTURM!" },
         avatar: { en: "🗿 AVATAR!", zh: "🗿 天神下凡！", de: "🗿 AVATAR!" },
+        boxer_dash_straight: { en: "🥊 DASH STRAIGHT!", zh: "🥊 冲刺重直拳！", de: "🥊 RUSH-GERADE!" },
+        boxer_uppercut: { en: "🥊 TURN UPPERCUT!", zh: "🥊 升龙重勾拳！", de: "🥊 K.O.-AUFWÄRTSHAKEN!" },
+        boxer_flurry: { en: "🥊 CHAMPIONSHIP FLURRY!", zh: "🥊 冠军组合连击拳！", de: "🥊 KOMBO-SCHLAGHAGEL!" },
+        karate_hadou: { en: "🔥 ENERGY FIREBALL!", zh: "🔥 波动气功弹！", de: "🔥 CHI-FEUERBALL!" },
+        karate_dragon_uppercut: { en: "🐉 RISING DRAGON FIST!", zh: "🐉 烈焰升龙拳！", de: "🐉 DRACHEN-AUFWÄRTSHAKEN!" },
+        karate_hurricane: { en: "🌪️ HURRICANE SPIN KICK!", zh: "🌪️ 龙卷旋风腿！", de: "🌪️ WIRBELSTURM-KICK!" },
+        sonic_blade: { en: "⚡ SONIC BLADE!", zh: "⚡ 音速十字手刀！", de: "⚡ SCHALLKLINGE!" },
+        flash_kick: { en: "🌟 SOMERSAULT FLASH KICK!", zh: "🌟 倒挂金钩脚刀！", de: "🌟 SALTO-BLITZKICK!" },
+        cyclone_lariat: { en: "🌀 CYCLONE LARIAT!", zh: "🌀 旋风双臂大回环！", de: "🌀 ZYKLON-LARIAT!" },
         karate_kiai: { en: "🥋 KIAI! KARATE WAVE!", zh: "🥋 喝！空手道气功波！", de: "🥋 KIAI! KARATE-WELLE!" },
         karate_jumpkick: { en: "🥋 FLYING TOBI-GERI!", zh: "🥋 空手道飞踢！", de: "🥋 SPRUNG-KARATEKICK!" },
         rifle_burst: { en: "🎖️ TACTICAL RIFLE BURST!", zh: "🎖️ 战术步枪三连发！", de: "🎖️ TAKTISCHE SALVE!" },
@@ -8675,6 +8721,17 @@
         mech_laser: { en: "🤖 MECH PLASMA BEAM!", zh: "🤖 机器人等离子射线！", de: "🤖 MECH-PLASMASTRAHL!" }
       };
       addFloatText(`${locText(spellLabels[chosen] || spellLabels.storm_bolt)}`, sx, sy - 38, "#fca5a5");
+
+      const stepEnemyLungeX = (deltaX) => {
+        const prevX = e.x;
+        let nextX = Math.max(90, Math.min(zone.width - 90, e.x + deltaX));
+        if (!e.isAerial && !e.isParagliding && !e.inWater) {
+          const maxDryZ = zone.hasSwimmableLake ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) - 8 : Z_MAX;
+          const obs = resolveWorldObstacleCollision(prevX, e.z, nextX, e.z, e.y || 0, { maxZ: maxDryZ });
+          nextX = obs.x;
+        }
+        e.x = nextX;
+      };
 
       const aimAng = Math.atan2(p.z - e.z, p.x - (e.x + e.facing * 28));
       if (chosen === "dizzy_star") {
@@ -8806,6 +8863,123 @@
         audio.sfxMetamorphosis();
         e.enemyAvatarTimer = 240;
         e.hp = Math.min(e.maxHp, e.hp + 45);
+      } else if (chosen === "boxer_dash_straight") {
+        audio.sfxHeavyHit();
+        e.boxerMove = "dash_straight";
+        e.boxerMoveTimer = 22;
+        e.state = "punch";
+        e.stateTimer = 16;
+        addHitSparks(sx, sy + 16, "#f97316", 10);
+        stepEnemyLungeX(e.facing * 92);
+        addHitSparks(e.x - game.camX + e.facing * 26, e.z - (e.y || 0) - 44, "#fde047", 10);
+        if (Math.abs(p.x - e.x) <= 86 && Math.abs(p.z - e.z) <= 44 && Math.abs(p.y - e.y) <= 58) {
+          damagePlayer(Math.round(e.damage * 1.24), e.facing, e);
+        }
+      } else if (chosen === "boxer_uppercut") {
+        audio.sfxComboFinisher();
+        e.boxerMove = "uppercut";
+        e.boxerMoveTimer = 22;
+        e.state = "punch";
+        e.stateTimer = 18;
+        e.vy = 7.4;
+        e.y = (e.supportY || 0) + 4;
+        stepEnemyLungeX(e.facing * 26);
+        addHitSparks(e.x - game.camX + e.facing * 18, e.z - e.y - 62, "#facc15", 12);
+        if (Math.abs(p.x - e.x) <= 78 && Math.abs(p.z - e.z) <= 44 && Math.abs(p.y - e.y) <= 88) {
+          damagePlayer(Math.round(e.damage * 1.22), e.facing, e);
+        }
+      } else if (chosen === "boxer_flurry") {
+        audio.sfxPunch();
+        e.boxerMove = null;
+        e.state = "punch";
+        e.stateTimer = 16;
+        addHitSparks(sx + e.facing * 26, sy + 14, "#fb923c", 8);
+        addHitSparks(sx + e.facing * 36, sy + 24, "#fde047", 7);
+        if (Math.abs(p.x - e.x) <= 76 && Math.abs(p.z - e.z) <= 42 && Math.abs(p.y - e.y) <= 56) {
+          damagePlayer(Math.round(e.damage * 1.15), e.facing, e);
+        }
+      } else if (chosen === "karate_hadou") {
+        audio.sfxChaosFireball();
+        e.karateMove = "hadou";
+        e.karateMoveTimer = 22;
+        e.state = "punch";
+        e.stateTimer = 16;
+        addHitSparks(sx + e.facing * 24, sy + 18, "#38bdf8", 10);
+        game.enemyOrbs.push({
+          id: uidCounter++,
+          owner: e,
+          isHadou: true,
+          x: e.x + e.facing * 32,
+          z: e.z,
+          y: 42,
+          vx: Math.cos(aimAng) * 11.2,
+          vz: Math.sin(aimAng) * 8.6,
+          color: "#38bdf8",
+          damage: Math.round(e.damage * 1.16),
+          life: 48
+        });
+      } else if (chosen === "karate_dragon_uppercut") {
+        audio.sfxComboFinisher();
+        e.karateMove = "uppercut";
+        e.karateMoveTimer = 24;
+        e.state = "punch";
+        e.stateTimer = 18;
+        e.vy = 8.4;
+        e.y = (e.supportY || 0) + 4;
+        stepEnemyLungeX(e.facing * 28);
+        addHitSparks(e.x - game.camX + e.facing * 14, e.z - e.y - 68, "#f97316", 14);
+        if (Math.abs(p.x - e.x) <= 78 && Math.abs(p.z - e.z) <= 46 && Math.abs(p.y - e.y) <= 95) {
+          damagePlayer(Math.round(e.damage * 1.26), e.facing, e);
+        }
+      } else if (chosen === "karate_hurricane") {
+        audio.sfxJump();
+        e.karateMove = "hurricane";
+        e.karateMoveTimer = 26;
+        e.state = "jumpkick";
+        e.stateTimer = 20;
+        e.vy = 4.8;
+        e.y = (e.supportY || 0) + 6;
+        stepEnemyLungeX(e.facing * 78);
+        addHitSparks(e.x - game.camX, e.z - e.y - 46, "#7dd3fc", 12);
+        if (Math.abs(p.x - e.x) <= 84 && Math.abs(p.z - e.z) <= 48 && Math.abs(p.y - e.y) <= 68) {
+          damagePlayer(Math.round(e.damage * 1.18), e.facing, e);
+        }
+      } else if (chosen === "sonic_blade") {
+        audio.sfxSwing();
+        e.soldierMove = "sonic_blade";
+        e.soldierMoveTimer = 20;
+        e.state = "punch";
+        e.stateTimer = 15;
+        addHitSparks(sx + e.facing * 24, sy + 18, "#fde047", 9);
+        game.enemyOrbs.push({
+          id: uidCounter++,
+          owner: e,
+          isSonicBlade: true,
+          x: e.x + e.facing * 32,
+          z: e.z,
+          y: 42,
+          vx: Math.cos(aimAng) * 12.6,
+          vz: Math.sin(aimAng) * 8.2,
+          color: "#fde047",
+          damage: Math.round(e.damage * 1.14),
+          life: 46
+        });
+      } else if (chosen === "flash_kick") {
+        audio.sfxComboFinisher();
+        e.soldierMove = "flash_kick";
+        e.soldierMoveTimer = 22;
+        e.state = "jumpkick";
+        e.stateTimer = 18;
+        e.vy = 8.2;
+        e.y = (e.supportY || 0) + 4;
+        addHitSparks(e.x - game.camX + e.facing * 12, e.z - e.y - 68, "#fde047", 14);
+        if (Math.abs(p.x - e.x) <= 86 && Math.abs(p.z - e.z) <= 46 && Math.abs(p.y - e.y) <= 98) {
+          damagePlayer(Math.round(e.damage * 1.24), e.facing, e);
+        }
+      } else if (chosen === "cyclone_lariat") {
+        audio.sfxMetamorphosis();
+        e.lariatTimer = 58;
+        addHitSparks(sx, sy + 14, "#fb923c", 12);
       } else if (chosen === "karate_kiai") {
         audio.sfxChaosFireball();
         e.state = "punch";
@@ -8972,6 +9146,18 @@
       if ((e.collabRushTimer || 0) > 0) e.collabRushTimer--;
       if ((e.banishTimer || 0) > 0) e.banishTimer--;
       if ((e.tankRecoil || 0) > 0) e.tankRecoil--;
+      if ((e.boxerMoveTimer || 0) > 0) {
+        e.boxerMoveTimer--;
+        if (e.boxerMoveTimer <= 0) e.boxerMove = null;
+      }
+      if ((e.karateMoveTimer || 0) > 0) {
+        e.karateMoveTimer--;
+        if (e.karateMoveTimer <= 0) e.karateMove = null;
+      }
+      if ((e.soldierMoveTimer || 0) > 0) {
+        e.soldierMoveTimer--;
+        if (e.soldierMoveTimer <= 0) e.soldierMove = null;
+      }
       // 🏔️ GOTTHARD BUNKER: Enemies sealed behind closed Armored Blast Doors wait inside their chamber until breached!
       if (zone.isBunkerZone && e.state !== "ko" && game.story && game.story.specialOps && game.story.specialOps.bunker) {
         const bOp = game.story.specialOps.bunker;
@@ -9259,7 +9445,7 @@
         continue;
       }
 
-      if (e.state === "punch" || e.state === "kick") {
+      if (e.state === "punch" || e.state === "kick" || e.state === "jumpkick") {
         if (!hasQuillVenom || e.quillPoisonTimer % 2 === 0) {
           e.stateTimer--;
         }
@@ -9315,6 +9501,30 @@
         e.z += Math.sign(p.z - e.z) * (effSpeed * 0.7);
         if (e.enemyBladestormTimer % 24 === 0 && Math.abs(p.x - e.x) <= 92 && Math.abs(p.z - e.z) <= 52) {
           damagePlayer(Math.round(e.damage * 0.95), e.facing, e);
+        }
+        continue;
+      }
+
+      // Cyclone Wrestler Spinning Lariat Active!
+      if ((e.lariatTimer || 0) > 0) {
+        e.lariatTimer--;
+        e.state = "idle";
+        if (e.lariatTimer % 4 === 0) e.facing *= -1;
+        const prevLX = e.x;
+        const prevLZ = e.z;
+        let nextLX = Math.max(85, Math.min(zone.width - 85, e.x + Math.sign(p.x - e.x) * (effSpeed * 0.95)));
+        let nextLZ = Math.max(Z_MIN, Math.min(Z_MAX, e.z + Math.sign(p.z - e.z) * (effSpeed * 0.6)));
+        if (!e.inWater) {
+          const maxDryZ = zone.hasSwimmableLake ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) - 8 : Z_MAX;
+          const lObs = resolveWorldObstacleCollision(prevLX, prevLZ, nextLX, nextLZ, e.y || 0, { maxZ: maxDryZ });
+          nextLX = lObs.x;
+          nextLZ = lObs.z;
+        }
+        e.x = nextLX;
+        e.z = nextLZ;
+        if (e.lariatTimer % 18 === 0 && Math.abs(p.x - e.x) <= 94 && Math.abs(p.z - e.z) <= 50 && Math.abs(p.y - e.y) <= 60) {
+          addHitSparks(p.x - game.camX, p.z - p.y - 46, "#fb923c", 8);
+          damagePlayer(Math.round(e.damage * 0.88), p.x >= e.x ? 1 : -1, e);
         }
         continue;
       }
@@ -9710,8 +9920,11 @@
         if (Math.abs(dx) <= 22 && Math.abs(dz) <= 24) {
           e.state = "idle";
           if (e.aiCooldown <= 0) {
-            if (e.isKarate) {
-              // Authentic Karate Black Belt: predominantly crisp high kicks & flying jump-kicks mixed with reverse knife-hand chops!
+            if (e.isBoxer) {
+              // Pure Heavyweight Championship Boxer: snappy jabs, crosses & hooks ONLY — never kicks!
+              e.state = "punch";
+            } else if (e.isKarate) {
+              // Authentic Shotokan Karateka: crisp high kicks & flying jump-kicks mixed with reverse chops!
               const rK = Math.random();
               e.state = rK < 0.56 ? "kick" : rK < 0.72 ? "jumpkick" : "punch";
               if (e.state === "jumpkick" && e.y <= (e.supportY || 0) + 2) {
@@ -9725,7 +9938,7 @@
             } else {
               e.state = Math.random() < 0.38 ? "kick" : "punch";
             }
-            e.stateTimer = e.onSkis || e.isParagliding || e.isKarate || e.isMatrixAgent ? 12 : (e.allyBuffTimer || 0) > 0 || game.isNight ? 11 : 14;
+            e.stateTimer = e.isBoxer ? 11 : e.onSkis || e.isParagliding || e.isKarate || e.isMatrixAgent ? 12 : (e.allyBuffTimer || 0) > 0 || game.isNight ? 11 : 14;
           }
         } else {
           e.state = "walk";
@@ -10764,6 +10977,50 @@
             ctx.scale(eDir, 1);
             drawRoundedBox(ctx, -14, -2.5, 24, 5, 2, "#fde047", "#f97316", 1.2);
             drawRect(ctx, 4, -1.5, 7, 3, "#ffffff");
+          } else if (eo.isHadou) {
+            // Iconic Two-Handed Blue-White Energy Fireball Wave!
+            const eDir = Math.sign(eo.vx || 1);
+            ctx.scale(eDir, 1);
+            const pulse = 1 + Math.sin(time * 0.03) * 0.12;
+            ctx.fillStyle = "rgba(56, 189, 248, 0.32)";
+            ctx.beginPath();
+            ctx.moveTo(-36, -12);
+            ctx.quadraticCurveTo(-18, 0, -36, 12);
+            ctx.lineTo(6, 16 * pulse);
+            ctx.arc(6, 0, 16 * pulse, Math.PI / 2, -Math.PI / 2, true);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = "rgba(14, 165, 233, 0.78)";
+            ctx.beginPath();
+            ctx.ellipse(2, 0, 16 * pulse, 13 * pulse, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#e0f2fe";
+            ctx.beginPath();
+            ctx.ellipse(6, 0, 10 * pulse, 8 * pulse, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(8, 0, 5.5 * pulse, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (eo.isSonicBlade) {
+            // Spinning Horizontal Golden Sonic Crescent Boomerang!
+            const eDir = Math.sign(eo.vx || 1);
+            ctx.scale(eDir, 1);
+            const wobble = Math.cos(time * 0.045) * 0.22;
+            ctx.scale(1, 0.56 + Math.abs(wobble));
+            ctx.fillStyle = "rgba(250, 204, 21, 0.45)";
+            ctx.beginPath();
+            ctx.arc(0, 0, 22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#fde047";
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(-4, 0, 20, -1.15, 1.15);
+            ctx.quadraticCurveTo(6, 0, -4 + Math.cos(-1.15) * 20, Math.sin(-1.15) * 20);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
           } else if (eo.isKiai) {
             const eDir = Math.sign(eo.vx || 1);
             ctx.scale(eDir, 1);

@@ -3625,10 +3625,11 @@
     heavy_tank: { type: "heavy_tank", isBeast: true, beastKind: "heavy_tank", isEnemyTank: true, isTerrorist: true, superArmor: true, name: "IRON GOLIATH SIEGE TANK", level: 5, hp: 255, speed: 1.8, damage: 26, xp: 135, coins: [112, 168], shirt: "#450a0a", pants: "#090d16", hair: "#f97316", skin: "#18181b", style: "heavy_tank", scale: 1.32 },
     nuclear_commander: { type: "nuclear_commander", isTerrorist: true, isNuclearBoss: true, superArmor: true, name: "COMMANDER KRYPTON (REACTOR)", level: 5, hp: 270, speed: 3.1, damage: 20, xp: 185, coins: [165, 225], shirt: "#7f1d1d", pants: "#090d16", hair: "#facc15", skin: "#f4c29f", style: "nuclear_commander", scale: 1.22 },
     bunker_commander: { type: "bunker_commander", isTerrorist: true, isBunkerBoss: true, superArmor: true, name: "IRON KOMMANDANT (REDOUBT)", level: 5, hp: 285, speed: 3.0, damage: 21, xp: 195, coins: [175, 235], shirt: "#1e293b", pants: "#090d16", hair: "#ef4444", skin: "#f4c29f", style: "bunker_commander", scale: 1.24 },
-    // --- NEW DISTINCT ARCHETYPES: KARATE, MILITARY SOLDIER, GYM BRO, MATRIX AGENT, AXE GANG, COMBAT DRONE & SECURITY ROBOT! ---
-    karate: { type: "karate", isKarate: true, name: "KARATE BLACK BELT", level: 3, hp: 78, speed: 3.15, damage: 13, xp: 48, coins: [38, 66], shirt: "#f8fafc", pants: "#f1f5f9", hair: "#111827", skin: "#f4c29f", style: "karate", beltColor: "#111827", bandColor: "#dc2626" },
-    soldier: { type: "soldier", isSoldier: true, name: "TACTICAL SOLDIER", level: 3, hp: 90, speed: 2.7, damage: 14, xp: 52, coins: [42, 72], shirt: "#3f6212", pants: "#365314", hair: "#1e293b", skin: "#eab696", style: "soldier", camoAccent: "#65a30d", visorColor: "#38bdf8" },
-    gym_bro: { type: "gym_bro", isGymBro: true, superArmor: true, name: "IRON GYM BRO", level: 3, hp: 122, speed: 2.45, damage: 16, xp: 58, coins: [46, 78], shirt: "#ea580c", pants: "#1e293b", hair: "#78350f", skin: "#f2b895", style: "gym_bro", bandColor: "#facc15", scale: 1.18 },
+    // --- NEW DISTINCT ARCHETYPES (ARCADE WORLD-WARRIOR INSPIRED): BOXER, KARATE, SOLDIER, GYM BRO, MATRIX AGENT, AXE GANG, DRONE & MECH! ---
+    boxer: { type: "boxer", isBoxer: true, name: "HEAVYWEIGHT BOXER", level: 3, hp: 108, speed: 3.15, damage: 16, xp: 58, coins: [46, 78], shirt: "#1d4ed8", pants: "#1d4ed8", hair: "#111827", skin: "#8d5524", style: "boxer", gloveColor: "#dc2626", trimColor: "#fde047", scale: 1.14 },
+    karate: { type: "karate", isKarate: true, name: "SHOTOKAN KARATEKA", level: 3, hp: 82, speed: 3.15, damage: 14, xp: 50, coins: [38, 66], shirt: "#f8fafc", pants: "#f1f5f9", hair: "#111827", skin: "#f4c29f", style: "karate", beltColor: "#111827", bandColor: "#dc2626", gloveColor: "#dc2626" },
+    soldier: { type: "soldier", isSoldier: true, name: "COMMANDO FIGHTER", level: 3, hp: 92, speed: 2.75, damage: 14, xp: 54, coins: [42, 72], shirt: "#3f6212", pants: "#365314", hair: "#fde047", skin: "#eab696", style: "soldier", camoAccent: "#65a30d", visorColor: "#38bdf8" },
+    gym_bro: { type: "gym_bro", isGymBro: true, superArmor: true, name: "CYCLONE GYM WRESTLER", level: 3, hp: 124, speed: 2.45, damage: 16, xp: 60, coins: [46, 78], shirt: "#dc2626", pants: "#b91c1c", hair: "#78350f", skin: "#f2b895", style: "gym_bro", bandColor: "#facc15", scale: 1.18 },
     matrix_agent: { type: "matrix_agent", isMatrixAgent: true, name: "MATRIX AGENT", level: 4, hp: 96, speed: 3.35, damage: 15, xp: 62, coins: [54, 88], shirt: "#090d16", pants: "#090d16", hair: "#1e293b", skin: "#f6ccb0", style: "matrix_agent", tieColor: "#111827", shadeGlint: "#4ade80" },
     axe_gang: { type: "axe_gang", isAxeGang: true, name: "AXE GANG ENFORCER", level: 3, hp: 86, speed: 2.95, damage: 15, xp: 56, coins: [48, 82], shirt: "#111827", pants: "#090d16", hair: "#111827", skin: "#f4c29f", style: "axe_gang", hatRibbon: "#dc2626" },
     enemy_drone: { type: "enemy_drone", isBeast: true, beastKind: "enemy_drone", isAerial: true, hoverY: 84, name: "HUNTER COMBAT DRONE", level: 3, hp: 72, speed: 3.9, damage: 13, xp: 50, coins: [44, 74], shirt: "#1e293b", pants: "#0f172a", hair: "#ef4444", skin: "#38bdf8", style: "enemy_drone", scale: 1.06 },
@@ -3769,7 +3770,7 @@
     7: { squadName: "KRIENS ALPINE SOLDIERS", enemyType: "soldier" },
     8: { squadName: "TITLIS ALPINE SKI SQUAD", enemyType: "skier" },
     9: { squadName: "GRINDELWALD SKY PARAGLIDERS", enemyType: "paraglider" },
-    10: { squadName: "BASEL RHINE IRON GYM BROS", enemyType: "gym_bro" },
+    10: { squadName: "BASEL RHINE HEAVYWEIGHT BOXERS", enemyType: "boxer" },
     11: { squadName: "ROCHE BIOTECH HUNTER DRONES", enemyType: "enemy_drone" },
     12: { squadName: "EUROAIRPORT MILITARY PATROL", enemyType: "soldier" },
     13: { squadName: "GENÈVE DIPLOMATIC MATRIX AGENTS", enemyType: "matrix_agent" },
@@ -3790,7 +3791,7 @@
     28: { squadName: "STADELHOFEN MOTORCYCLE GANG", enemyType: "biker" },
     29: { squadName: "ZOO ZÜRICH GRIZZLY BEARS", enemyType: "bear" },
     30: { squadName: "UETLIBERG TIMBER WOLVES", enemyType: "wolf" },
-    31: { squadName: "OERLIKON ROBOTICS AUTONOMOUS MECHS", enemyType: "mech_bot" },
+    31: { squadName: "OERLIKON CHAMPIONSHIP BOXING CLUB", enemyType: "boxer" },
     32: { squadName: "ALTSTETTEN MOTORCYCLE GANG", enemyType: "biker" },
     33: { squadName: "HALLENBAD OERLIKON IRON GYM BROS", enemyType: "gym_bro" },
     34: { squadName: "INTERLAKEN SKY PARAGLIDERS", enemyType: "paraglider" },
@@ -3826,7 +3827,7 @@
     118: { squadName: "STOCKHOLM AUTONOMOUS ROBOTS", enemyType: "mech_bot" },
     119: { squadName: "COPENHAGEN MOTORCYCLE GANG", enemyType: "biker" },
     120: { squadName: "REYKJAVÍK ARCTIC TIMBER WOLVES", enemyType: "wolf" },
-    121: { squadName: "DUBLIN MOTORCYCLE GANG", enemyType: "biker" },
+    121: { squadName: "DUBLIN CHAMPIONSHIP BOXERS", enemyType: "boxer" },
     122: { squadName: "HELSINKI ARCTIC SOLDIERS", enemyType: "soldier" },
     123: { squadName: "VIENNA IMPERIAL MATRIX AGENTS", enemyType: "matrix_agent" },
     124: { squadName: "BEIJING FORBIDDEN CITY KARATE DOJO", enemyType: "karate" },
@@ -3836,13 +3837,13 @@
     128: { squadName: "LUXEMBOURG VAULT MATRIX AGENTS", enemyType: "matrix_agent" },
     129: { squadName: "BRUSSELS MILITARY GARRISON", enemyType: "soldier" },
     130: { squadName: "DUBAI AIRSPACE FIGHTER JETS", enemyType: "enemy_jet" },
-    131: { squadName: "NYC MANHATTAN MATRIX AGENTS", enemyType: "matrix_agent" },
+    131: { squadName: "NYC MADISON SQUARE BOXERS", enemyType: "boxer" },
     // SF Bay Area & Silicon Valley (each scene = 1 pure, unmistakable enemy type!)
     132: { squadName: "SF GOLDEN GATE MOTORCYCLE GANG", enemyType: "biker" },
     133: { squadName: "CEREBRAL VALLEY HUNTER COMBAT DRONES", enemyType: "enemy_drone" },
     134: { squadName: "SOMA STARTUP KARATE DOJO", enemyType: "karate" },
     135: { squadName: "SAND HILL ROAD a16z MATRIX AGENTS", enemyType: "matrix_agent" },
-    136: { squadName: "STANFORD CAMPUS IRON GYM BROS", enemyType: "gym_bro" },
+    136: { squadName: "STANFORD HEAVYWEIGHT BOXING CLUB", enemyType: "boxer" },
     137: { squadName: "MOUNTAIN VIEW BIG TECH ROBOTS", enemyType: "mech_bot" },
     138: { squadName: "SANTA CLARA EXASCALE BATTLE TANKS", enemyType: "terrorist_tank" },
     139: { squadName: "SAN JOSE AIRFIELD FIGHTER JETS", enemyType: "enemy_jet" }
@@ -3851,8 +3852,9 @@
   // Pure single-type rotating themes for all remaining Swiss Canton towns & hubs (each scene = 1 pure type + unique outfit!)
   const CANTON_THEME_ROSTERS = [
     { squadName: "CANTONAL KARATE DOJO", enemyType: "karate" },
-    { squadName: "SWISS MILITARY GARRISON", enemyType: "soldier" },
-    { squadName: "CANTONAL IRON GYM BROS", enemyType: "gym_bro" },
+    { squadName: "HEAVYWEIGHT BOXING CLUB", enemyType: "boxer" },
+    { squadName: "SWISS COMMANDO GARRISON", enemyType: "soldier" },
+    { squadName: "CANTONAL CYCLONE GYM BROS", enemyType: "gym_bro" },
     { squadName: "ALPINE AXE GANG", enemyType: "axe_gang" },
     { squadName: "CANTONAL MATRIX AGENTS", enemyType: "matrix_agent" },
     { squadName: "PASS ROAD MOTORCYCLE GANG", enemyType: "biker" },
@@ -3888,29 +3890,40 @@
     const cCode = zone ? getZoneCantonCode(zone) : null;
     const seed = (zId * 7 + (zone && zone.city ? zone.city.charCodeAt(0) : 13)) >>> 0;
 
+    if (templateKey === "boxer") {
+      const rings = [
+        { tag: "VEGAS SAPPHIRE", shirt: "#1d4ed8", pants: "#1d4ed8", gloveColor: "#dc2626", trimColor: "#fde047", skin: "#8d5524" },
+        { tag: "CRIMSON CHAMP", shirt: "#b91c1c", pants: "#dc2626", gloveColor: "#facc15", trimColor: "#ffffff", skin: "#c68642" },
+        { tag: "EMERALD KNOCKOUT", shirt: "#15803d", pants: "#166534", gloveColor: "#ef4444", trimColor: "#fef08a", skin: "#f4c29f" },
+        { tag: "OBSIDIAN GOLD", shirt: "#111827", pants: "#090d16", gloveColor: "#eab308", trimColor: "#facc15", skin: "#8d5524" },
+        { tag: "SWISS TITLE", shirt: "#dc2626", pants: "#dc2626", gloveColor: "#ffffff", trimColor: "#ffffff", skin: "#f2b895" },
+        { tag: "ROYAL VELVET", shirt: "#6b21a8", pants: "#581c87", gloveColor: "#f97316", trimColor: "#fde047", skin: "#a16207" }
+      ];
+      return rings[seed % rings.length];
+    }
     if (templateKey === "karate") {
       const gis = [
-        { tag: "DOJO WHITE", shirt: "#f8fafc", pants: "#f1f5f9", beltColor: "#111827", bandColor: "#dc2626" },
-        { tag: "COBRA BLACK", shirt: "#18181b", pants: "#090d16", beltColor: "#facc15", bandColor: "#facc15" },
-        { tag: "CRIMSON DRAGON", shirt: "#991b1b", pants: "#7f1d1d", beltColor: "#f8fafc", bandColor: "#fde047" },
-        { tag: "OKINAWA INDIGO", shirt: "#1e3a8a", pants: "#172554", beltColor: "#ef4444", bandColor: "#ffffff" },
-        { tag: "JADE TIGER", shirt: "#065f46", pants: "#064e3b", beltColor: "#facc15", bandColor: "#fef08a" },
-        { tag: "ROYAL GOLD", shirt: "#fef3c7", pants: "#fde68a", beltColor: "#b91c1c", bandColor: "#1e3a8a" }
+        { tag: "WANDERING WHITE", shirt: "#f8fafc", pants: "#f1f5f9", beltColor: "#111827", bandColor: "#dc2626", gloveColor: "#dc2626" },
+        { tag: "BLAZING CRIMSON", shirt: "#dc2626", pants: "#b91c1c", beltColor: "#111827", bandColor: "#fde047", gloveColor: "#facc15" },
+        { tag: "DARK SHADOW", shirt: "#18181b", pants: "#090d16", beltColor: "#facc15", bandColor: "#ef4444", gloveColor: "#ef4444" },
+        { tag: "OKINAWA INDIGO", shirt: "#1e3a8a", pants: "#172554", beltColor: "#ef4444", bandColor: "#ffffff", gloveColor: "#f97316" },
+        { tag: "JADE TIGER", shirt: "#065f46", pants: "#064e3b", beltColor: "#facc15", bandColor: "#fef08a", gloveColor: "#dc2626" },
+        { tag: "ROYAL GOLD", shirt: "#fef3c7", pants: "#fde68a", beltColor: "#b91c1c", bandColor: "#1e3a8a", gloveColor: "#b91c1c" }
       ];
       return gis[seed % gis.length];
     }
     if (templateKey === "soldier") {
       if (zone && (zone.city === "DUBAI" || zone.city === "MADRID" || zone.city === "ROME")) {
-        return { tag: "DESERT OPS", shirt: "#a16207", pants: "#713f12", camoAccent: "#fde047", visorColor: "#f97316" };
+        return { tag: "DESERT COMMANDO", shirt: "#a16207", pants: "#713f12", hair: "#fde047", camoAccent: "#fde047", visorColor: "#f97316" };
       }
       if (zone && (zone.cantonAlps || zone.isSkiZone || ["OSLO", "STOCKHOLM", "HELSINKI", "REYKJAVÍK"].includes(zone.city))) {
-        return { tag: "ARCTIC CAMO", shirt: "#cbd5e1", pants: "#94a3b8", camoAccent: "#f8fafc", visorColor: "#38bdf8" };
+        return { tag: "ARCTIC COMMANDO", shirt: "#cbd5e1", pants: "#94a3b8", hair: "#f8fafc", camoAccent: "#f8fafc", visorColor: "#38bdf8" };
       }
       const unis = [
-        { tag: "WOODLAND", shirt: "#3f6212", pants: "#365314", camoAccent: "#65a30d", visorColor: "#38bdf8" },
-        { tag: "URBAN SWAT", shirt: "#1e293b", pants: "#0f172a", camoAccent: "#475569", visorColor: "#4ade80" },
-        { tag: "SWISS GUARD", shirt: "#7f1d1d", pants: "#1e293b", camoAccent: "#dc2626", visorColor: "#fde047" },
-        { tag: "NAVY RECON", shirt: "#1e3a8a", pants: "#0f172a", camoAccent: "#3b82f6", visorColor: "#22d3ee" }
+        { tag: "AIR FORCE FLAT-TOP", shirt: "#3f6212", pants: "#365314", hair: "#fde047", camoAccent: "#65a30d", visorColor: "#38bdf8" },
+        { tag: "URBAN SWAT", shirt: "#1e293b", pants: "#0f172a", hair: "#e2e8f0", camoAccent: "#475569", visorColor: "#4ade80" },
+        { tag: "SWISS GUARD", shirt: "#7f1d1d", pants: "#1e293b", hair: "#fde047", camoAccent: "#dc2626", visorColor: "#fde047" },
+        { tag: "NAVY RECON", shirt: "#1e3a8a", pants: "#0f172a", hair: "#f59e0b", camoAccent: "#3b82f6", visorColor: "#22d3ee" }
       ];
       return unis[seed % unis.length];
     }

@@ -5162,46 +5162,170 @@
       return;
     }
 
-    // ==================== CUSTOM DISTINCT SCENE ENEMY ARCHETYPES (KARATE, GYM BRO, MATRIX AGENT, AXE GANG, SOLDIER, MECH BOT!) ====================
+    // ==================== CUSTOM DISTINCT SCENE ENEMY ARCHETYPES (ARCADE WORLD-WARRIOR INSPIRED!) ====================
+    if (!f.isPlayer && f.style === "boxer") {
+      // HEAVYWEIGHT CHAMPIONSHIP BOXER — Satin Trunks, Gold Waistband, Sleeveless Vest, High-Top Laced Boots, Oversized Boxing Gloves, Peek-a-Boo Bob & Weave, Dash Straight & Turn Uppercut!
+      const vestCol = f.shirt || "#1d4ed8";
+      const trunkCol = f.pants || "#1d4ed8";
+      const gloveCol = f.gloveColor || "#dc2626";
+      const trimCol = f.trimColor || "#fde047";
+      const weaveX = Math.sin(time * 0.016 + f.id) * 2.2;
+      const bodyY = -24 - bob;
+      const headY = bodyY - 14.5;
+      const isDash = f.boxerMove === "dash_straight" && (f.boxerMoveTimer || 0) > 0;
+      const isUpper = f.boxerMove === "uppercut" && (f.boxerMoveTimer || 0) > 0;
+
+      // Blazing Rush Speed-Lines Behind Heavyweight Dash Straight!
+      if (isDash) {
+        ctx.save();
+        ctx.strokeStyle = "#f97316";
+        ctx.lineWidth = 2.6;
+        for (const ly of [-34, -22, -12]) {
+          ctx.beginPath();
+          ctx.moveTo(-12, ly);
+          ctx.lineTo(-34, ly);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Muscular Calves + High-Top Laced Championship Boxing Boots!
+      drawRoundedBox(ctx, -8 - legOffset * 0.85, -11, 6.2, 8.5, 1.3, f.skin, "#090d16", 1);
+      drawRoundedBox(ctx, 2 + legOffset * 0.85, -11, 6.2, 8.5, 1.3, f.skin, "#090d16", 1);
+      drawRoundedBox(ctx, -8.8 - legOffset * 0.85, -6.5, 7.6, 6.6, 1.3, "#f8fafc", "#090d16", 1); // Laced High-Top Boot
+      drawRect(ctx, -7 - legOffset * 0.85, -5.5, 4.5, 1.4, gloveCol);
+      drawRoundedBox(ctx, 1.8 + legOffset * 0.85, -6.5, 7.6, 6.6, 1.3, "#f8fafc", "#090d16", 1);
+      drawRect(ctx, 3.2 + legOffset * 0.85, -5.5, 4.5, 1.4, gloveCol);
+
+      // Glossy Satin Boxing Trunks + Thick Gold Championship Waistband + Vertical Trim!
+      drawRoundedBox(ctx, -9.5, -17.5, 19.5, 9.5, 1.8, trunkCol, "#090d16", 1.05);
+      drawRect(ctx, -9.5, -17.5, 19.5, 2.8, trimCol); // Thick Gold Waistband
+      drawRect(ctx, -8.5, -14.5, 2.2, 6, "#ffffff"); // Side Satin Stripe
+      drawRect(ctx, 6.8, -14.5, 2.2, 6, "#ffffff");
+
+      // Broad Muscular Torso + Sleeveless Satin Boxing Tank with White Trim!
+      ctx.save();
+      ctx.translate(weaveX, 0);
+      drawRoundedBox(ctx, -10.5, bodyY - 0.5, 21, 14, 2.5, f.skin, "#090d16", 1.1); // Heavyweight Shoulders
+      drawRoundedBox(ctx, -8.5, bodyY + 0.5, 17, 12.5, 2, vestCol, "#090d16", 1);
+      drawRect(ctx, -6.5, bodyY + 0.5, 2, 12, "#ffffff"); // Classic Championship Tank Stripes
+      drawRect(ctx, 4.5, bodyY + 0.5, 2, 12, "#ffffff");
+
+      // Heavyweight Flat-Top Fade, Intense Scowl & Mouthguard!
+      drawRoundedBox(ctx, -7.2, headY, 14.8, 14, 2.2, f.skin, "#090d16", 1);
+      drawRoundedBox(ctx, -7.8, headY - 3.5, 15.8, 5.2, 1.2, f.hair || "#111827", "#090d16", 0.9);
+      drawRect(ctx, 1, headY + 4.8, 2.4, 2.2, "#090d16");
+      drawRect(ctx, 5.2, headY + 4.8, 2.4, 2.2, "#090d16");
+      // Fierce Furrowed Brow + White Mouthguard!
+      drawRect(ctx, 0.5, headY + 3.6, 7.8, 1.3, "#090d16");
+      drawRect(ctx, 2, headY + 9.6, 4.4, 2, "#ffffff");
+
+      // ICONIC OVERSIZED LACED BOXING GLOVES (Peek-a-Boo Guard / Dash Straight / Corkscrew Uppercut!)
+      if (isUpper) {
+        // Rising Corkscrew Turn Uppercut Skyward with Blazing Gold Arc!
+        drawRoundedBox(ctx, -11, bodyY + 4, 6, 7.5, 2, f.skin, "#090d16", 0.9);
+        drawRoundedBox(ctx, -12, bodyY + 8, 7.5, 7, 3, gloveCol, "#090d16", 1);
+        drawRoundedBox(ctx, 3, headY - 6, 6.2, 14, 2, f.skin, "#090d16", 1);
+        drawRoundedBox(ctx, 1.5, headY - 14.5, 10, 9.5, 4, gloveCol, "#090d16", 1.15); // Huge Uppercut Glove!
+        drawRect(ctx, 3, headY - 6.5, 7, 2.4, "#ffffff"); // Glove Wrist Cuff
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.arc(4, headY - 2, 14, -Math.PI * 0.85, -Math.PI * 0.05);
+        ctx.stroke();
+      } else if (isDash || f.state === "punch") {
+        // Guarding Rear Glove + Exploding Straight Heavyweight Punch!
+        drawRoundedBox(ctx, -7, bodyY + 1, 7.5, 7, 3, gloveCol, "#090d16", 1);
+        drawRoundedBox(ctx, 3, bodyY + 2, 13.5, 5.8, 2, f.skin, "#090d16", 1);
+        drawRect(ctx, 13.5, bodyY + 2, 2.8, 5.6, "#ffffff"); // Taped Wrist Cuff
+        drawRoundedBox(ctx, 15.5, bodyY - 0.5, 10.5, 9.8, 4.2, gloveCol, "#090d16", 1.15); // Giant Laced Boxing Glove!
+        drawRect(ctx, 18.5, bodyY + 1.5, 3, 2, "#ffffff"); // Glossy Leather Shine
+        if (isDash) {
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(24, bodyY + 4.5, 8.5, -1.1, 1.1);
+          ctx.stroke();
+        }
+      } else {
+        // Authentic Peek-a-Boo Boxing Guard: Both Oversized Gloves Held High Protecting the Chin!
+        const gb = Math.sin(time * 0.02 + f.id) * 1.5;
+        // Back shoulder & high guard glove
+        drawRoundedBox(ctx, -10.5, bodyY + 2, 5.8, 7.5, 2, f.skin, "#090d16", 0.9);
+        drawRoundedBox(ctx, -4.5, headY + 7 + gb, 8.2, 7.6, 3.4, gloveCol, "#090d16", 1.05);
+        drawRect(ctx, -3, headY + 13.2 + gb, 5.5, 1.8, "#ffffff");
+        // Lead jab glove bobbing forward!
+        drawRoundedBox(ctx, 6.5, bodyY + 1 - gb, 5.8, 7.5, 2, f.skin, "#090d16", 0.9);
+        drawRoundedBox(ctx, 7.5, headY + 6 - gb, 8.8, 8.2, 3.6, gloveCol, "#090d16", 1.1);
+        drawRect(ctx, 9, headY + 12.6 - gb, 6, 1.8, "#ffffff");
+        drawRect(ctx, 11.5, headY + 7.5 - gb, 2.5, 1.6, "#ffffff");
+      }
+      ctx.restore(); // restore weaveX
+      ctx.restore(); // restore main fighter transform
+      if (f.hp > 0) drawEnemyHeader(ctx, f, sx, sy - 118, playerLevel);
+      return;
+    }
+
     if (!f.isPlayer && f.style === "karate") {
-      // KARATE BLACK BELT — Authentic Karate Horse Stance, Folded Gi, Knotted Obi Belt, Fluttering Hachimaki, High Side-Kick & Reverse Knife-Hand Chop!
+      // SHOTOKAN KARATE WARRIOR — Torn Sleeveless Gi, Fingerless Sparring Gloves, Long Flowing Headband, Hadou Blast, Fiery Rising Dragon Uppercut & Spinning Hurricane Kick!
       const giCol = f.shirt || "#f8fafc";
       const giPants = f.pants || "#f1f5f9";
       const beltCol = f.beltColor || "#111827";
       const bandCol = f.bandColor || "#dc2626";
+      const gloveCol = f.gloveColor || "#dc2626";
       const bodyY = -23 - bob;
       const headY = bodyY - 14.5;
-      const ribbonWave = Math.sin(time * 0.02 + f.id) * 2.4;
+      const ribbonWave = Math.sin(time * 0.024 + f.id) * 2.8;
+      const isUpper = f.karateMove === "uppercut" && (f.karateMoveTimer || 0) > 0;
+      const isHadou = f.karateMove === "hadou" && (f.karateMoveTimer || 0) > 0;
+      const isHurricane = f.karateMove === "hurricane" && (f.karateMoveTimer || 0) > 0;
 
-      if (f.state === "kick" || f.state === "jumpkick") {
-        // Authentic Karate High Side-Kick (Yoko-Geri / Mawashi-Geri) — Torso leaned back, leg extended high at head height!
+      if (isHurricane) {
+        // Spinning Horizontal Hurricane Kick Vortex!
         ctx.save();
-        ctx.rotate(-0.24);
-        drawRoundedBox(ctx, -6.5, -12, 5.5, 11.5, 1.2, giPants, "#090d16", 1); // Grounded pivot leg
-        drawRoundedBox(ctx, -6.5, -2.5, 6.2, 2.8, 1, f.skin, "#090d16", 0.8); // Barefoot!
-        // High Extended Karate Side-Kick Leg!
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(0, -16, 22, 6, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(0, -24, 18, 5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const tiltedKick = !isUpper && (isHurricane || f.state === "kick" || f.state === "jumpkick");
+      if (tiltedKick) {
+        ctx.save();
+        ctx.rotate(isHurricane ? -0.1 : -0.24);
+        drawRoundedBox(ctx, -6.5, -12, 5.5, 11.5, 1.2, giPants, "#090d16", 1);
+        drawRoundedBox(ctx, -6.5, -2.5, 6.2, 2.8, 1, f.skin, "#090d16", 0.8);
         ctx.save();
         ctx.translate(1, -15);
-        ctx.rotate(-0.42);
-        drawRoundedBox(ctx, 0, -3, 17, 5.5, 1.5, giPants, "#090d16", 1);
-        drawRoundedBox(ctx, 16, -3.5, 5.5, 5, 1.2, f.skin, "#090d16", 0.9); // Barefoot blade edge!
-        // Crisp Karate Wind Slash Arc!
-        ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 2.2;
+        ctx.rotate(isHurricane ? -0.05 : -0.42);
+        drawRoundedBox(ctx, 0, -3, 18, 5.5, 1.5, giPants, "#090d16", 1);
+        drawRoundedBox(ctx, 17, -3.5, 5.5, 5, 1.2, f.skin, "#090d16", 0.9);
+        ctx.strokeStyle = isHurricane ? "#38bdf8" : "#fde047";
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.arc(14, 0, 11, -0.8, 0.8);
+        ctx.arc(15, 0, 11, -0.85, 0.85);
         ctx.stroke();
         ctx.restore();
       } else {
-        // Wide Balanced Karate Horse/Fighting Stance (Zenkutsu-Dachi) + Bare Feet!
+        // Wide Balanced Karate Fighting Stance + Bare Feet!
         drawRoundedBox(ctx, -8.5 - legOffset * 0.8, -11.5, 6.2, 10, 1.2, giPants, "#090d16", 1);
         drawRoundedBox(ctx, -9 - legOffset * 0.8, -2.6, 6.8, 2.8, 1, f.skin, "#090d16", 0.8);
         drawRoundedBox(ctx, 2 + legOffset * 0.8, -11.5, 6.2, 10, 1.2, giPants, "#090d16", 1);
         drawRoundedBox(ctx, 2 + legOffset * 0.8, -2.6, 6.8, 2.8, 1, f.skin, "#090d16", 0.8);
       }
 
-      // Traditional Folded V-Neck Karate Gi + Knotted Black/Gold Obi Belt + Hanging Belt Tails!
-      drawRoundedBox(ctx, -8, bodyY, 16, 13.5, 1.6, giCol, "#090d16", 1);
+      // Classic Sleeveless Torn-Shoulder Karate Gi (Showing Muscular Bare Arms!) + Knotted Black Obi Belt!
+      drawRoundedBox(ctx, -8.5, bodyY, 17, 13.5, 1.6, giCol, "#090d16", 1);
+      // Tattered sleeveless gi shoulder fringes
+      drawRect(ctx, -9.2, bodyY + 0.5, 2.2, 5.5, giCol);
+      drawRect(ctx, 7.2, bodyY + 0.5, 2.2, 5.5, giCol);
       // Exposed V-neck chest & folded collar lapel
       ctx.fillStyle = f.skin;
       ctx.beginPath();
@@ -5219,80 +5343,122 @@
       ctx.lineTo(-0.5, bodyY + 7);
       ctx.stroke();
       // Obi Belt & Hanging Knotted Tails
-      drawRect(ctx, -8, bodyY + 9.2, 16, 3.2, beltCol);
+      drawRect(ctx, -8.5, bodyY + 9.2, 17, 3.2, beltCol);
       drawRoundedBox(ctx, 0.5, bodyY + 8.8, 3.8, 3.8, 1, beltCol, "#090d16", 0.7);
       drawRect(ctx, -1, bodyY + 12, 2.4, 5.5, beltCol);
       drawRect(ctx, 2.5, bodyY + 12, 2.4, 4.8, beltCol);
 
-      // Head + Determined Brow + Fluttering Hachimaki Headband!
+      // Head + Determined Brow + Long Flowing Martial Headband!
       drawRoundedBox(ctx, -7.5, headY, 15.5, 14, 2.2, f.skin, "#090d16", 1);
-      drawRoundedBox(ctx, -8, headY - 2.5, 16.5, 5.2, 1.5, f.hair || "#111827", "#090d16", 0.9);
-      // Headband + Fluttering Tails Behind Head!
-      drawRect(ctx, -7.8, headY + 1.5, 16, 2.8, bandCol);
+      drawRoundedBox(ctx, -8, headY - 3, 16.5, 5.6, 1.5, f.hair || "#111827", "#090d16", 0.9);
+      drawRect(ctx, -7.8, headY + 1.5, 16, 3, bandCol);
       ctx.strokeStyle = bandCol;
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.moveTo(-7.5, headY + 2.8);
-      ctx.quadraticCurveTo(-13, headY + 2 + ribbonWave, -17, headY + 5.5 + ribbonWave);
-      ctx.moveTo(-7.5, headY + 3.2);
-      ctx.quadraticCurveTo(-12, headY + 5 - ribbonWave * 0.5, -15.5, headY + 8.5 - ribbonWave * 0.5);
+      ctx.quadraticCurveTo(-14, headY + 1.5 + ribbonWave, -20, headY + 5.5 + ribbonWave);
+      ctx.moveTo(-7.5, headY + 3.4);
+      ctx.quadraticCurveTo(-13, headY + 6 - ribbonWave * 0.5, -18, headY + 9.5 - ribbonWave * 0.5);
       ctx.stroke();
-      // Focused Martial Eyes & Kiai Mouth
       drawRect(ctx, 1, headY + 5.5, 2.4, 2.4, "#090d16");
       drawRect(ctx, 5.2, headY + 5.5, 2.4, 2.4, "#090d16");
-      drawRect(ctx, 2.2, headY + 10, 4.2, f.state === "punch" || f.state === "kick" ? 2.8 : 1.2, "#7f1d1d");
+      drawRect(ctx, 2.2, headY + 10, 4.2, isUpper || isHadou || f.state === "punch" || f.state === "kick" ? 2.8 : 1.2, "#7f1d1d");
 
-      // Authentic Karate Arms: Gyaku-Zuki Straight Reverse-Punch / Knife-Hand Chop + Hikite Chambered Rear Fist!
-      if (f.state === "punch") {
-        // Rear fist chambered tight at hip (Hikite)
-        drawRoundedBox(ctx, -8.5, bodyY + 6.5, 5.5, 4.5, 1.2, f.skin, "#090d16", 0.9);
-        // Snapping Straight Forward Karate Punch / Shuto Knife-Hand Chop!
-        drawRoundedBox(ctx, 2, bodyY + 2, 14, 4.8, 1.2, giCol, "#090d16", 0.95);
-        drawRoundedBox(ctx, 15, bodyY + 1.4, 7.5, 5.2, 1.5, f.skin, "#090d16", 1);
-        // KIAI Impact Burst Ring!
+      // Iconic Arcade Shotokan Special Move & Combat Arm Poses (Bare Muscular Forearms + Red/Gold Sparring Gloves!)
+      if (isUpper) {
+        // BLAZING RISING DRAGON UPPERCUT SKYWARD!
+        drawRoundedBox(ctx, 2, headY - 12, 5.8, 17, 1.5, f.skin, "#090d16", 1);
+        drawRoundedBox(ctx, 1, headY - 17, 7.8, 6.8, 2, gloveCol, "#090d16", 1);
+        // Blazing Flame Vortex Wrapping the Rising Fist!
+        ctx.fillStyle = "rgba(249, 115, 22, 0.72)";
+        ctx.beginPath();
+        ctx.ellipse(5, headY - 12, 9, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(5, headY - 15, 5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (isHadou) {
+        // TWO-HANDED OUTSTRETCHED ENERGY FIREBALL BLAST STANCE!
+        drawRoundedBox(ctx, 2, bodyY + 1, 14, 4.4, 1.2, f.skin, "#090d16", 0.9);
+        drawRoundedBox(ctx, 2, bodyY + 5.6, 14, 4.4, 1.2, f.skin, "#090d16", 0.9);
+        drawRoundedBox(ctx, 14, bodyY + 0.8, 5, 9.4, 1.5, gloveCol, "#090d16", 0.95);
+        // Glowing Blue-White Energy Sphere Between Outstretched Palms!
+        ctx.fillStyle = "rgba(56, 189, 248, 0.75)";
+        ctx.beginPath();
+        ctx.arc(23, bodyY + 5.5, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(23, bodyY + 5.5, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (f.state === "punch") {
+        // Chambered Rear Fist (Hikite) + Straight Bare-Arm Gloved Reverse-Punch!
+        drawRoundedBox(ctx, -8.5, bodyY + 6.5, 5.5, 4.5, 1.2, gloveCol, "#090d16", 0.9);
+        drawRoundedBox(ctx, 2, bodyY + 2, 13.5, 4.8, 1.2, f.skin, "#090d16", 0.95);
+        drawRoundedBox(ctx, 14.5, bodyY + 1.2, 6.8, 5.6, 1.5, gloveCol, "#090d16", 1);
         ctx.strokeStyle = "#fde047";
         ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.arc(22, bodyY + 4, 5.5, 0, Math.PI * 2);
         ctx.stroke();
       } else {
-        // Classic Karate Combat Guard: Front hand raised forward in open Shuto knife-hand, rear fist chambered at ribs!
-        const guardBob = Math.sin(time * 0.015 + f.id) * 1.4;
-        drawRoundedBox(ctx, -7.5, bodyY + 6, 5.5, 4.8, 1.2, giCol, "#090d16", 0.9);
-        drawRoundedBox(ctx, -4.5, bodyY + 7.5, 4.2, 3.8, 1.2, f.skin, "#090d16", 0.8);
-        drawRoundedBox(ctx, 3, bodyY + 1 + guardBob, 7.5, 4.5, 1.2, giCol, "#090d16", 0.9);
-        drawRoundedBox(ctx, 9.5, bodyY - 2 + guardBob, 4.2, 6.2, 1.2, f.skin, "#090d16", 0.9); // Vertical Knife-Hand Guard!
+        // Classic Shotokan Ready Stance (Gloved Front Hand Forward, Rear Fist Tight at Ribs)
+        const guardBob = Math.sin(time * 0.016 + f.id) * 1.4;
+        drawRoundedBox(ctx, -7.5, bodyY + 6, 5.2, 4.8, 1.2, f.skin, "#090d16", 0.9);
+        drawRoundedBox(ctx, -4.5, bodyY + 7.2, 4.6, 4.2, 1.2, gloveCol, "#090d16", 0.85);
+        drawRoundedBox(ctx, 3, bodyY + 1 + guardBob, 7.5, 4.5, 1.2, f.skin, "#090d16", 0.9);
+        drawRoundedBox(ctx, 9.5, bodyY - 1.5 + guardBob, 5, 5.8, 1.4, gloveCol, "#090d16", 0.95);
       }
-      if (f.state === "kick" || f.state === "jumpkick") ctx.restore();
+      if (tiltedKick) ctx.restore();
       ctx.restore();
       if (f.hp > 0) drawEnemyHeader(ctx, f, sx, sy - 110, playerLevel);
       return;
     }
 
     if (!f.isPlayer && f.style === "gym_bro") {
-      // IRON GYM BRO — Massive Broad-Shouldered Muscular Silhouette, Tank Top, Bulging Biceps & Sweatband!
-      const tankCol = f.shirt || "#ea580c";
+      // CYCLONE GYM WRESTLER — Massive Broad-Shouldered Muscular Silhouette, Championship Belt, Mohawk/Beard & Spinning Double Cyclone Lariat!
+      const tankCol = f.shirt || "#dc2626";
       const bandCol = f.bandColor || "#facc15";
       const bodyY = -25 - bob;
       const headY = bodyY - 13.5;
+      const isLariat = (f.lariatTimer || 0) > 0;
 
-      // Muscular Legs + Athletic Gym Shorts & Sneakers
+      // Spinning Cyclone Tornado Rings During Double Lariat!
+      if (isLariat) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.85)";
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.ellipse(0, bodyY + 5, 28, 7, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(249, 115, 22, 0.72)";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(0, bodyY + 12, 23, 5.5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Muscular Legs + Wrestling Trunks & High Boots
       if (f.state === "kick" || f.state === "jumpkick") {
         drawRoundedBox(ctx, -7, -11.5, 6.5, 10.5, 1.5, f.skin, "#090d16", 1);
         drawRoundedBox(ctx, 1, -16, 15, 6.5, 1.8, f.skin, "#090d16", 1);
-        drawRoundedBox(ctx, 14, -17, 6.5, 7, 1.5, "#f8fafc", "#090d16", 1);
+        drawRoundedBox(ctx, 14, -17, 6.5, 7, 1.5, tankCol, "#090d16", 1);
       } else {
         drawRoundedBox(ctx, -7.5 - legOffset, -11, 6.8, 9.5, 1.4, f.skin, "#090d16", 1);
         drawRoundedBox(ctx, 1.5 + legOffset, -11, 6.8, 9.5, 1.4, f.skin, "#090d16", 1);
-        drawRoundedBox(ctx, -8.5 - legOffset, -3.5, 8, 3.6, 1.2, "#f8fafc", "#090d16", 0.9);
-        drawRoundedBox(ctx, 1.5 + legOffset, -3.5, 8, 3.6, 1.2, "#f8fafc", "#090d16", 0.9);
+        drawRoundedBox(ctx, -8.5 - legOffset, -5, 8, 5.2, 1.2, tankCol, "#090d16", 0.9);
+        drawRoundedBox(ctx, 1.5 + legOffset, -5, 8, 5.2, 1.2, tankCol, "#090d16", 0.9);
       }
-      drawRoundedBox(ctx, -8.5, -14.5, 17.5, 6.5, 1.5, f.pants || "#1e293b", "#090d16", 1); // Gym Shorts
+      // Wrestling Trunks + Thick Gold Championship Belt!
+      drawRoundedBox(ctx, -9, -15, 18.5, 7, 1.5, f.pants || tankCol, "#090d16", 1);
+      drawRect(ctx, -9, -15.5, 18.5, 2.8, bandCol);
+      drawRoundedBox(ctx, -2.5, -16.2, 5.5, 4.2, 1, "#fde047", "#090d16", 0.8); // Gold Belt Buckle!
 
-      // MASSIVE V-Taper Muscular Torso & Fitted Sleeveless Stringer Tank Top!
-      drawRoundedBox(ctx, -11.5, bodyY - 1, 23, 15.5, 3, f.skin, "#090d16", 1.1); // Broad Muscular Deltoids & Traps!
-      drawRoundedBox(ctx, -9, bodyY + 0.5, 18, 13.5, 2.2, tankCol, "#090d16", 1); // Fitted Tank Top
-      // Deep Sculpted Pec & Ab Lines
+      // MASSIVE V-Taper Muscular Torso & Fitted Sleeveless Tank Top!
+      drawRoundedBox(ctx, -12, bodyY - 1, 24, 15.5, 3, f.skin, "#090d16", 1.1);
+      drawRoundedBox(ctx, -9, bodyY + 0.5, 18, 13, 2.2, tankCol, "#090d16", 1);
       ctx.strokeStyle = "rgba(9, 13, 22, 0.45)";
       ctx.lineWidth = 1.1;
       ctx.beginPath();
@@ -5302,27 +5468,30 @@
       ctx.lineTo(0, bodyY + 11);
       ctx.stroke();
 
-      // Thick Muscular Neck + Head + Athletic Sweatband!
+      // Thick Muscular Neck + Mohawk/Beard + Athletic Sweatband!
       drawRect(ctx, -4, headY + 11, 8, 4, f.skin);
       drawRoundedBox(ctx, -7, headY, 14.5, 13.5, 2.2, f.skin, "#090d16", 1);
-      drawRoundedBox(ctx, -7.5, headY - 3, 15.5, 5, 1.6, f.hair || "#78350f", "#090d16", 0.9);
-      drawRect(ctx, -7.2, headY + 1.2, 15, 2.6, bandCol); // Gym Sweatband
+      drawRoundedBox(ctx, -3.5, headY - 5.5, 7.5, 6, 1.4, f.hair || "#78350f", "#090d16", 0.9); // Wrestler Mohawk!
+      drawRect(ctx, -7.2, headY + 1.2, 15, 2.5, bandCol);
       drawRect(ctx, 1, headY + 5, 2.2, 2.5, "#090d16");
       drawRect(ctx, 5, headY + 5, 2.2, 2.5, "#090d16");
-      drawRect(ctx, 1.8, headY + 9.6, 4.4, 1.6, "#ffffff"); // Confident Gym-Bro Grin!
+      drawRoundedBox(ctx, -1.5, headY + 8.5, 9, 5, 1.4, f.hair || "#78350f", "#090d16", 0.8); // Full Powerhouse Beard!
+      drawRect(ctx, 2, headY + 9.8, 3.8, 1.4, "#ffffff");
 
-      // GIGANTIC Bulging Bare Muscular Arms & Wrist Wraps!
-      if (f.state === "punch") {
-        // Heavy Double-Arm Power Haymaker Smash!
+      // GIGANTIC Bare Muscular Arms (Outstretched Double Lariat Spin / Heavy Haymaker / Flexing!)
+      if (isLariat) {
+        drawRoundedBox(ctx, -24, bodyY + 2, 14, 6.2, 2.4, f.skin, "#090d16", 1.1);
+        drawRoundedBox(ctx, 10, bodyY + 2, 14, 6.2, 2.4, f.skin, "#090d16", 1.1);
+        drawRect(ctx, -21, bodyY + 2.2, 3, 5.8, bandCol);
+        drawRect(ctx, 18, bodyY + 2.2, 3, 5.8, bandCol);
+      } else if (f.state === "punch") {
         drawRoundedBox(ctx, 4, bodyY + 1, 14, 7.5, 2.8, f.skin, "#090d16", 1.1);
-        drawRect(ctx, 13, bodyY + 1.5, 3, 6.5, bandCol); // Wrist Wrap
+        drawRect(ctx, 13, bodyY + 1.5, 3, 6.5, bandCol);
         drawRoundedBox(ctx, 16.5, bodyY, 7.5, 8.2, 2.5, f.skin, "#090d16", 1.1);
       } else {
         const flex = Math.sin(time * 0.012 + f.id) * 1.2;
-        // Back Bulging Bicep
         drawRoundedBox(ctx, -14.5, bodyY + 1 + flex, 6.5, 10.5, 2.8, f.skin, "#090d16", 1);
         drawRect(ctx, -14, bodyY + 9 + flex, 5.5, 2.2, bandCol);
-        // Front Flexed Bicep & Forearm
         drawRoundedBox(ctx, 8, bodyY + 0.5 - flex, 7, 10.5, 2.8, f.skin, "#090d16", 1);
         drawRect(ctx, 8.5, bodyY + 8.5 - flex, 6, 2.2, bandCol);
       }
@@ -5468,59 +5637,96 @@
     }
 
     if (!f.isPlayer && f.style === "soldier") {
-      // TACTICAL MILITARY SOLDIER — Camo Fatigues, Kevlar Helmet + Goggles, Combat Vest & Assault Rifle!
+      // CLASSIC ARCADE COMMANDO SOLDIER — Tall Golden Flat-Top Hair, Sleeveless Camo Combat Tank, Dog Tags, Somersault Golden Flash Kick & Crossed-Arm Sonic Blade!
       const camoCol = f.shirt || "#3f6212";
       const camoDark = f.pants || "#365314";
       const camoSpot = f.camoAccent || "#65a30d";
-      const visorCol = f.visorColor || "#38bdf8";
+      const hairCol = f.hair || "#fde047";
       const bodyY = -24 - bob;
       const headY = bodyY - 15;
+      const isFlash = f.soldierMove === "flash_kick" && (f.soldierMoveTimer || 0) > 0;
+      const isSonic = f.soldierMove === "sonic_blade" && (f.soldierMoveTimer || 0) > 0;
 
-      // Camo Combat Trousers & Heavy Boots
-      if (f.state === "kick" || f.state === "jumpkick") {
-        drawRoundedBox(ctx, -6, -11, 5.8, 10, 1, camoDark, "#090d16", 1);
-        drawRoundedBox(ctx, 1, -15.5, 14.5, 5.8, 1, camoDark, "#090d16", 1);
-        drawRoundedBox(ctx, 14, -16.5, 6, 6.2, 1.2, "#18181b", "#090d16", 1);
-      } else {
-        drawRoundedBox(ctx, -6.5 - legOffset, -11, 6, 9.5, 1, camoDark, "#090d16", 1);
-        drawRoundedBox(ctx, 1 + legOffset, -11, 6, 9.5, 1, camoDark, "#090d16", 1);
-        drawRoundedBox(ctx, -7 - legOffset, -3.5, 7, 3.6, 1, "#18181b", "#090d16", 0.9);
-        drawRoundedBox(ctx, 1 + legOffset, -3.5, 7, 3.6, 1, "#18181b", "#090d16", 0.9);
+      if (isFlash) {
+        // BLAZING GOLDEN SOMERSAULT FLASH KICK CRESCENT!
+        ctx.save();
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(4, -22, 24, -Math.PI * 0.9, Math.PI * 0.25);
+        ctx.stroke();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(4, -22, 19, -Math.PI * 0.85, Math.PI * 0.15);
+        ctx.stroke();
+        ctx.restore();
       }
 
-      // Camo Uniform + Ballistic Tactical Plate Carrier + Ammo Pouches
-      drawRoundedBox(ctx, -8.2, bodyY, 16.4, 14, 1.6, camoCol, "#090d16", 1);
-      drawRect(ctx, -6.5, bodyY + 2, 4, 3.5, camoSpot);
-      drawRect(ctx, 2, bodyY + 7, 4.5, 3.5, camoSpot);
-      drawRoundedBox(ctx, -6.5, bodyY + 1.5, 13, 9.5, 1.4, "#1e293b", "#090d16", 0.9); // Ballistic Vest
-      drawRect(ctx, -5, bodyY + 7.5, 3.2, 3, "#475569");
-      drawRect(ctx, 0.5, bodyY + 7.5, 3.2, 3, "#475569");
+      // Camo Combat Fatigues & Heavy Boots
+      if (isFlash || f.state === "kick" || f.state === "jumpkick") {
+        drawRoundedBox(ctx, -6, -11, 5.8, 10, 1, camoDark, "#090d16", 1);
+        drawRoundedBox(ctx, 1, -16.5, 15.5, 5.8, 1, camoDark, "#090d16", 1);
+        drawRoundedBox(ctx, 15, -17.5, 6, 6.2, 1.2, "#18181b", "#090d16", 1);
+      } else {
+        drawRoundedBox(ctx, -6.8 - legOffset, -11, 6.2, 9.5, 1, camoDark, "#090d16", 1);
+        drawRoundedBox(ctx, 1 + legOffset, -11, 6.2, 9.5, 1, camoDark, "#090d16", 1);
+        drawRect(ctx, -5.5 - legOffset, -8, 3.2, 2.8, camoSpot);
+        drawRect(ctx, 2.5 + legOffset, -7, 3.2, 2.8, camoSpot);
+        drawRoundedBox(ctx, -7.2 - legOffset, -3.6, 7.2, 3.6, 1, "#18181b", "#090d16", 0.9);
+        drawRoundedBox(ctx, 1 + legOffset, -3.6, 7.2, 3.6, 1, "#18181b", "#090d16", 0.9);
+      }
 
-      // Head + Kevlar Combat Helmet + Tactical Goggles!
-      drawRoundedBox(ctx, -7.5, headY, 15.5, 14, 2, f.skin, "#090d16", 1);
-      drawRoundedBox(ctx, -9.2, headY - 4.5, 18.8, 8.2, 3.2, camoCol, "#090d16", 1.1); // Kevlar Dome Helmet
-      drawRect(ctx, -5, headY - 3, 4.5, 2.5, camoSpot);
-      drawRoundedBox(ctx, -1, headY + 2.5, 9.5, 4, 1.2, visorCol, "#090d16", 0.9); // Tactical Goggles
-      drawRect(ctx, 1.8, headY + 9.5, 4.5, 1.6, "#3f3f46");
+      // Sleeveless Commando Combat Tank (Muscular Bare Shoulders) + Hanging Silver Dog Tags!
+      drawRoundedBox(ctx, -9.8, bodyY, 19.6, 14, 2, f.skin, "#090d16", 1);
+      drawRoundedBox(ctx, -7.6, bodyY + 0.5, 15.2, 13.5, 1.5, camoCol, "#090d16", 1);
+      drawRect(ctx, -5.8, bodyY + 3, 4, 3, camoSpot);
+      drawRect(ctx, 1.8, bodyY + 7.5, 4, 3, camoSpot);
+      // Silver Dog Tags on Chest
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(-2, bodyY + 0.5);
+      ctx.lineTo(0.5, bodyY + 5);
+      ctx.lineTo(3, bodyY + 0.5);
+      ctx.stroke();
+      drawRect(ctx, -0.8, bodyY + 4.8, 2.6, 3.6, "#cbd5e1");
 
-      // Tactical Assault Rifle Held Forward (+ Bright Muzzle Flash on Attack!)
-      drawRoundedBox(ctx, 2, bodyY + 4, 9, 4.2, 1.2, camoCol, "#090d16", 0.9);
-      drawRoundedBox(ctx, 4, bodyY + 4.5, 16, 3.6, 1, "#18181b", "#475569", 0.9); // Rifle Receiver & Barrel
-      drawRect(ctx, 10, bodyY + 8, 2.6, 4.5, "#334155"); // Curved Magazine
-      drawRect(ctx, 18.5, bodyY + 5.3, 4.5, 1.8, "#64748b"); // Suppressor / Muzzle
-      if (f.state === "punch") {
-        // Muzzle Flash Burst!
-        ctx.fillStyle = "#fde047";
+      // Head + ICONIC TALL SCULPTED FLAT-TOP HAIRCUT!
+      drawRoundedBox(ctx, -7.2, headY, 15, 14, 2, f.skin, "#090d16", 1);
+      ctx.fillStyle = hairCol;
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-7.5, headY + 2);
+      ctx.lineTo(-10.5, headY - 9.5);
+      ctx.lineTo(10.5, headY - 9.5);
+      ctx.lineTo(7.8, headY + 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      drawRect(ctx, 1, headY + 4.8, 2.4, 2.4, "#090d16");
+      drawRect(ctx, 5.2, headY + 4.8, 2.4, 2.4, "#090d16");
+      drawRect(ctx, 1.8, headY + 9.8, 4.5, 1.4, "#7f1d1d");
+
+      // Commando Arms: Crossed-Arm Sonic Blade Whip OR Heavy Bare-Armed Combat Punch!
+      if (isSonic) {
+        drawRoundedBox(ctx, 2, bodyY + 2, 14, 4.8, 1.4, f.skin, "#090d16", 1);
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 2.6;
         ctx.beginPath();
-        ctx.moveTo(23, bodyY + 6.2);
-        ctx.lineTo(31, bodyY + 2.5);
-        ctx.lineTo(28, bodyY + 6.2);
-        ctx.lineTo(31, bodyY + 10);
-        ctx.closePath();
-        ctx.fill();
+        ctx.ellipse(20, bodyY + 4.5, 9, 4.5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (f.state === "punch") {
+        drawRoundedBox(ctx, 3, bodyY + 2, 13.5, 5.2, 1.5, f.skin, "#090d16", 1);
+        drawRoundedBox(ctx, 15.5, bodyY + 1.2, 6, 6, 1.6, f.skin, "#090d16", 1);
+      } else {
+        const gBob = Math.sin(time * 0.015 + f.id) * 1.2;
+        drawRoundedBox(ctx, -11.5, bodyY + 2 + gBob, 5, 9, 1.5, f.skin, "#090d16", 0.9);
+        drawRoundedBox(ctx, 6.5, bodyY + 1 - gBob, 5.5, 9, 1.5, f.skin, "#090d16", 0.9);
       }
       ctx.restore();
-      if (f.hp > 0) drawEnemyHeader(ctx, f, sx, sy - 115, playerLevel);
+      if (f.hp > 0) drawEnemyHeader(ctx, f, sx, sy - 118, playerLevel);
       return;
     }
 
