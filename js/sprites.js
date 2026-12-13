@@ -6306,7 +6306,7 @@
 
     // 1. Sky (Dynamic Day / Sunset / Starry Night + Sunny / Rainy / Snowy Overcast!)
     const env = window.ZCR && window.ZCR.game ? window.ZCR.game : null;
-    const isIndoorZone = zone.theme === "hallenbad" || zone.theme === "prime_interior";
+    const isIndoorZone = zone.theme === "hallenbad" || zone.theme === "prime_interior" || Boolean(zone.isUnderground);
     const tPhase = !isIndoorZone && env ? env.timePhase || "day" : "day";
     const wKind = !isIndoorZone && env ? env.weather || "sunny" : "indoor";
 
@@ -6402,8 +6402,299 @@
     ctx.save();
     ctx.translate(0, WORLD_BG_SHIFT);
 
-    // 2. SPECIALIZED SWISS LANDMARKS!
-    if (zone.theme === "airport") {
+    // 2. SPECIALIZED SWISS LANDMARKS & 3-LAYER VERTICAL SCENES (UPPER ROOFTOPS / SKYBRIDGES / UNDERGROUND)!
+    if (zone.theme === "upper_rooftop" || zone.theme === "upper_skybridge" || zone.theme === "upper_ridge") {
+      // HIGH-ALTITUDE PANORAMA: Clouds Below the Roofline + Distant Alps/City Skyline + 3D Rooftop Parapet!
+      const isSky = zone.theme === "upper_skybridge";
+      const isRidge = zone.theme === "upper_ridge";
+      // Drifting High-Altitude Cloud Banks Below the Parapet
+      ctx.fillStyle = tPhase === "night" ? "rgba(30, 41, 59, 0.55)" : "rgba(255, 255, 255, 0.42)";
+      for (let ci = 0; ci < 8; ci++) {
+        const cx = ((ci * 220 + Math.floor(time * 0.012) - Math.floor(camX * 0.14)) % 1560 + 1560) % 1560 - 120;
+        const cy = 278 + (ci % 3) * 28;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 92, 22, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx + 50, cy + 5, 68, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Distant Alpine Peaks & Panoramic City Towers Peeking Above the Parapet!
+      for (let m = 0; m < 6; m++) {
+        const mx = m * 310 - ((camX * 0.16) % 310);
+        const mh = isRidge ? 195 + (m % 3) * 35 : 135 + (m % 2) * 32;
+        drawFacetedMountain(ctx, mx, 398, 250, mh, {
+          leftCol: tPhase === "night" ? "#1e293b" : "#64748b",
+          rightCol: tPhase === "night" ? "#0f172a" : "#475569",
+          snowRatio: isRidge ? 0.52 : 0.34
+        });
+      }
+      if (!isRidge) {
+        for (let t = 0; t < 11; t++) {
+          const tx = t * 145 - ((camX * 0.28) % 145);
+          const th = 95 + ((t * 47 + zone.id * 13) % 115);
+          const tw = 66 + (t % 3) * 18;
+          const bCol = isSky ? "#1e293b" : t % 2 === 0 ? "#334155" : "#475569";
+          drawIsoBox(ctx, tx, 404 - th, tw, th, 10, 7, bCol, "#64748b", "#0f172a", { stroke: "#090d16", lineWidth: 1.4 });
+          // Lit Skyline Windows
+          for (let wy = 404 - th + 14; wy < 386; wy += 18) {
+            for (let wx = tx + 10; wx < tx + tw - 12; wx += 14) {
+              const lit = (wx + wy + t) % 3 !== 0;
+              drawRect(ctx, wx, wy, 7, 9, lit ? (isSky ? "#38bdf8" : "#fef08a") : "#0f172a");
+            }
+          }
+        }
+      }
+
+      // 3D Rooftop Concrete/Glass Safety Parapet Running Across Entire Arena!
+      const paraBase = isSky ? "#1e293b" : isRidge ? "#57534e" : "#64748b";
+      const paraTop = isSky ? "#38bdf8" : isRidge ? "#a8a29e" : "#94a3b8";
+      drawIsoBox(ctx, -40, 396, W + 80, 68, 0, 12, paraBase, paraTop, "#1e293b", { stroke: "#090d16", lineWidth: 2 });
+      // Metallic Safety Guardrail Along Parapet Top
+      drawRect(ctx, 0, 366, W, 5, isSky ? "#7dd3fc" : "#cbd5e1");
+      drawRect(ctx, 0, 381, W, 3, isSky ? "#38bdf8" : "#94a3b8");
+      for (let rx = -(camX % 96); rx < W + 96; rx += 96) {
+        drawRect(ctx, rx, 364, 5, 34, isSky ? "#0284c7" : "#475569");
+        if (isSky) {
+          ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
+          ctx.fillRect(rx + 5, 369, 91, 27);
+        }
+      }
+
+      // World-Anchored 3D Rooftop Features (Water Tower, Spinning HVAC Fans, Rooftop Billboard, Solar Panels, Helipad)!
+      const numUnits = Math.ceil(zone.width / 520);
+      for (let u = 0; u < numUnits; u++) {
+        const ux = 260 + u * 520 - camX;
+        if (ux < -220 || ux > W + 220) continue;
+        if (isRidge) {
+          // Alpine Summit Cairn & Pine Tops Peeking Over Cliff
+          drawIsoBox(ctx, ux - 28, 358, 56, 42, 12, 8, "#78716c", "#d6d3d1", "#44403c", { stroke: "#090d16", lineWidth: 1.8 });
+          if (u % 2 === 1) {
+            drawIsoBox(ctx, ux - 6, 260, 12, 102, 5, 3, "#78350f", "#b45309", "#451a03", { stroke: "#090d16", lineWidth: 1.4 });
+            drawIsoBox(ctx, ux - 52, 286, 104, 24, 6, 4, "#facc15", "#fef08a", "#ca8a04", { stroke: "#090d16", lineWidth: 1.8 });
+            drawCrispText(ctx, `▲ ${zone.shortName}`, ux, 303, { size: 11.5, align: "center", color: "#090d16", outline: null });
+          }
+        } else if (isSky) {
+          // Glowing Holographic Skybridge Arch & Tilted Solar Panels
+          drawIsoBox(ctx, ux - 74, 332, 148, 66, 14, 10, "#0f172a", "#38bdf8", "#0284c7", { stroke: "#7dd3fc", lineWidth: 2 });
+          drawRect(ctx, ux - 64, 342, 128, 44, "rgba(14, 165, 233, 0.28)");
+          drawCrispText(ctx, u % 2 === 0 ? `SKYBRIDGE • 2F` : `${zone.city} LABS`, ux, 368, { size: 12.5, align: "center", color: "#7dd3fc", outline: null });
+        } else {
+          if (u % 3 === 0) {
+            // Classic Arcade 3D Rooftop Water Tower on Steel Stilts!
+            drawRect(ctx, ux - 26, 326, 6, 74, "#334155");
+            drawRect(ctx, ux + 20, 326, 6, 74, "#334155");
+            drawIsoCylinder(ctx, ux, 328, 36, 10, 68, "#92400e", "#d97706", "#451a03", "#b45309", { shadow: false, innerRim: false });
+            ctx.fillStyle = "#475569";
+            ctx.beginPath();
+            ctx.moveTo(ux - 38, 260);
+            ctx.lineTo(ux, 230);
+            ctx.lineTo(ux + 38, 260);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = "#090d16";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          } else if (u % 3 === 1) {
+            // Glowing Neon Rooftop Billboard!
+            drawRect(ctx, ux - 86, 338, 8, 62, "#334155");
+            drawRect(ctx, ux + 78, 338, 8, 62, "#334155");
+            drawIsoBox(ctx, ux - 104, 266, 208, 72, 10, 6, "#0f172a", "#475569", "#020617", { stroke: "#38bdf8", lineWidth: 2.4 });
+            drawCrispText(ctx, `${zone.city} • 2F ROOFTOP`, ux, 298, { size: 14, align: "center", color: "#fde047", outline: null });
+            drawCrispText(ctx, "★ UPPER FIGHT ARENA ★", ux, 320, { size: 11.5, align: "center", color: "#38bdf8", outline: null });
+          } else {
+            // 3D Industrial HVAC Unit with Spinning Fan Blades!
+            drawIsoBox(ctx, ux - 52, 344, 104, 54, 14, 10, "#475569", "#94a3b8", "#1e293b", { stroke: "#090d16", lineWidth: 2 });
+            ctx.fillStyle = "#0f172a";
+            ctx.beginPath();
+            ctx.arc(ux, 372, 19, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 3;
+            const fAng = time * 0.012 + u;
+            for (let b = 0; b < 4; b++) {
+              const ba = fAng + (b * Math.PI) / 2;
+              ctx.beginPath();
+              ctx.moveTo(ux, 372);
+              ctx.lineTo(ux + Math.cos(ba) * 16, 372 + Math.sin(ba) * 16);
+              ctx.stroke();
+            }
+          }
+        }
+      }
+      // Painted Rooftop Helipad Circle on Deck Center (visible after WORLD_BG_SHIFT restore below via subtle marking)
+    } else if (
+      zone.theme === "under_subway" ||
+      zone.theme === "under_vault" ||
+      zone.theme === "under_catacomb" ||
+      zone.theme === "under_server" ||
+      zone.theme === "under_cavern"
+    ) {
+      // SUBTERRANEAN UNDERGROUND ARENA: Vaulted Arches, Overhead Tube/Torch Lighting & Theme Architecture!
+      const isVault = zone.theme === "under_vault";
+      const isCatacomb = zone.theme === "under_catacomb";
+      const isServer = zone.theme === "under_server";
+      const isCavern = zone.theme === "under_cavern";
+      const wallBack = isCatacomb ? "#1c1917" : isCavern ? "#0f172a" : isServer ? "#020617" : "#111827";
+      const pillarFace = isCatacomb ? "#44403c" : isCavern ? "#334155" : isVault ? "#475569" : "#334155";
+      const pillarTop = isCatacomb ? "#78716c" : isServer ? "#0ea5e9" : "#64748b";
+      const accentGlow = isServer ? "#22d3ee" : isCavern ? "#38bdf8" : isCatacomb ? "#f97316" : isVault ? "#facc15" : "#fef08a";
+
+      // Solid Subterranean Ceiling & Back Tunnel Wall
+      drawRect(ctx, 0, 56, W, 412, wallBack);
+      // Heavy Ceiling Cross-Beams
+      drawRect(ctx, 0, 56, W, 38, "#090d16");
+      drawRect(ctx, 0, 92, W, 6, isServer ? "#0284c7" : "#334155");
+
+      // Repeating 3D Tunnel Arches, Pillars & Overhead Lighting Cones
+      const bayW = 340;
+      const numBays = Math.ceil(zone.width / bayW) + 1;
+      for (let bi = 0; bi < numBays; bi++) {
+        const bx = bi * bayW - camX;
+        if (bx > W + 80 || bx + bayW < -80) continue;
+
+        // Recessed Arch Interior
+        ctx.fillStyle = isCatacomb ? "#292524" : isCavern ? "#164e63" : isServer ? "#0f172a" : "#1e293b";
+        ctx.beginPath();
+        ctx.moveTo(bx + 36, 464);
+        ctx.lineTo(bx + 36, 185);
+        ctx.quadraticCurveTo(bx + bayW / 2, 108, bx + bayW - 36, 185);
+        ctx.lineTo(bx + bayW - 36, 464);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#090d16";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Theme-Specific Subterranean Interior Details!
+        const cx = bx + bayW / 2;
+        if (isVault) {
+          // Massive Circular 3D Armored Swiss Bank Vault Door!
+          if (bi % 2 === 0) {
+            ctx.fillStyle = "#64748b";
+            ctx.beginPath();
+            ctx.arc(cx, 310, 82, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#090d16";
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            ctx.fillStyle = "#334155";
+            ctx.beginPath();
+            ctx.arc(cx, 310, 66, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#facc15";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            // Spoked Vault Locking Wheel
+            for (let sp = 0; sp < 6; sp++) {
+              const sa = (sp * Math.PI) / 3 + Math.sin(time * 0.001 + bi) * 0.08;
+              ctx.beginPath();
+              ctx.moveTo(cx, 310);
+              ctx.lineTo(cx + Math.cos(sa) * 32, 310 + Math.sin(sa) * 32);
+              ctx.stroke();
+            }
+            ctx.fillStyle = "#facc15";
+            ctx.beginPath();
+            ctx.arc(cx, 310, 12, 0, Math.PI * 2);
+            ctx.fill();
+            drawCrispText(ctx, `SWISS VAULT #${bi + 1}`, cx, 212, { size: 12, align: "center", color: "#fde047", outline: null });
+          } else {
+            // Stacked Gold Bullion Bars behind Security Grate!
+            for (let r = 0; r < 4; r++) {
+              for (let c = 0; c < 4 - r; c++) {
+                drawIsoBox(ctx, cx - 58 + c * 28 + r * 14, 392 - r * 16, 24, 14, 6, 4, "#eab308", "#fef08a", "#a16207", { stroke: "#090d16", lineWidth: 1.2 });
+              }
+            }
+            for (let gx = cx - 72; gx <= cx + 72; gx += 18) {
+              drawRect(ctx, gx, 250, 3, 180, "rgba(148, 163, 184, 0.55)");
+            }
+          }
+        } else if (isServer) {
+          // Glowing AI Compute Server Racks & Fiber Pipes!
+          for (let rk = -1; rk <= 1; rk++) {
+            const rx = cx + rk * 72 - 26;
+            drawIsoBox(ctx, rx, 224, 52, 226, 8, 5, "#0f172a", "#334155", "#020617", { stroke: "#0ea5e9", lineWidth: 1.6 });
+            for (let ly = 238; ly < 430; ly += 16) {
+              const on = Math.floor(time * 0.006 + ly + rk * 7 + bi) % 3 !== 0;
+              drawRect(ctx, rx + 8, ly, 26, 5, "#1e293b");
+              drawRect(ctx, rx + 38, ly, 6, 5, on ? (ly % 32 === 0 ? "#4ade80" : "#22d3ee") : "#334155");
+            }
+          }
+        } else if (isCavern) {
+          // Glowing Glacial Quartz/Ice Crystals & Timber Mine Supports!
+          const crCols = ["#38bdf8", "#7dd3fc", "#0284c7"];
+          for (let cr = -2; cr <= 2; cr++) {
+            const cxh = cx + cr * 34;
+            const ch = 48 + ((Math.abs(cr) * 19 + bi * 13) % 44);
+            ctx.fillStyle = crCols[Math.abs(cr) % 3];
+            ctx.beginPath();
+            ctx.moveTo(cxh - 12, 444);
+            ctx.lineTo(cxh, 444 - ch);
+            ctx.lineTo(cxh + 12, 444);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = "#e0f2fe";
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+          }
+          drawRect(ctx, bx + 42, 190, 14, 270, "#78350f");
+          drawRect(ctx, bx + bayW - 56, 190, 14, 270, "#78350f");
+          drawRect(ctx, bx + 38, 184, bayW - 76, 16, "#92400e");
+        } else if (isCatacomb) {
+          // Medieval Stonework Courses & Iron Portcullis Cellar Grate!
+          for (let sy = 220; sy < 450; sy += 26) {
+            drawRect(ctx, bx + 44, sy, bayW - 88, 2, "rgba(12, 10, 9, 0.55)");
+          }
+          drawRoundedBox(ctx, cx - 54, 270, 108, 178, 18, "#0c0a09", "#78716c", 3);
+          for (let gx = cx - 42; gx <= cx + 42; gx += 16) {
+            drawRect(ctx, gx, 274, 4, 170, "#57534e");
+          }
+          for (let gy = 304; gy <= 424; gy += 30) {
+            drawRect(ctx, cx - 50, gy, 100, 4, "#57534e");
+          }
+        } else {
+          // Classic Urban Underground Subway Concourse: Ceramic Tiles, Metro Sign & Rail Pit!
+          for (let ty = 210; ty < 420; ty += 28) {
+            drawRect(ctx, bx + 40, ty, bayW - 80, 1.5, "rgba(148, 163, 184, 0.14)");
+          }
+          // Illuminated Metro Station Nameplate
+          drawIsoBox(ctx, cx - 98, 224, 196, 36, 6, 4, "#1d4ed8", "#3b82f6", "#1e3a8a", { stroke: "#ffffff", lineWidth: 2 });
+          drawCrispText(ctx, `U • B1 ${zone.shortName.replace(/ B1.*$/i, "")}`, cx, 248, { size: 13.5, align: "center", color: "#ffffff", outline: null });
+          // Recessed Metro Track Bed & Steel Rails
+          drawRect(ctx, bx + 38, 396, bayW - 76, 68, "#090d16");
+          drawRect(ctx, bx + 38, 412, bayW - 76, 4, "#94a3b8");
+          drawRect(ctx, bx + 38, 434, bayW - 76, 4, "#94a3b8");
+          drawRect(ctx, bx + 38, 456, bayW - 76, 8, "#facc15");
+        }
+
+        // Overhead Glowing Light Tube / Torch Sconce + Volumetric Light Cone!
+        const lx = cx;
+        const ly = 132;
+        const coneGrad = ctx.createLinearGradient(lx, ly, lx, 464);
+        coneGrad.addColorStop(0, isServer ? "rgba(34, 211, 238, 0.24)" : isCatacomb ? "rgba(251, 146, 60, 0.24)" : "rgba(254, 240, 138, 0.18)");
+        coneGrad.addColorStop(1, "rgba(254, 240, 138, 0.0)");
+        ctx.fillStyle = coneGrad;
+        ctx.beginPath();
+        ctx.moveTo(lx - 26, ly);
+        ctx.lineTo(lx - 115, 464);
+        ctx.lineTo(lx + 115, 464);
+        ctx.lineTo(lx + 26, ly);
+        ctx.closePath();
+        ctx.fill();
+        drawRoundedBox(ctx, lx - 34, ly - 8, 68, 12, 4, accentGlow, "#090d16", 1.8);
+
+        // Thick 3D Support Column Between Tunnel Bays
+        drawIsoBox(ctx, bx - 18, 94, 48, 372, 12, 8, pillarFace, pillarTop, "#090d16", { stroke: "#090d16", lineWidth: 2 });
+        if (!isCatacomb && !isCavern) {
+          // Hazard Yellow-Black Stripe at Pillar Base
+          drawRect(ctx, bx - 14, 424, 40, 16, "#facc15");
+          for (let hs = 0; hs < 4; hs++) {
+            drawRect(ctx, bx - 10 + hs * 10, 424, 5, 16, "#090d16");
+          }
+        }
+      }
+      // Horizontal Industrial Conduit Pipes Along Upper Wall
+      drawRect(ctx, 0, 106, W, 7, isServer ? "#0ea5e9" : "#475569");
+      drawRect(ctx, 0, 118, W, 5, isVault ? "#eab308" : "#334155");
+    } else if (zone.theme === "airport") {
       // ZÜRICH (ZRH) / GENÈVE (GVA) / BASEL (BSL) INTERNATIONAL AIRPORT!
       // Control Tower (3D Cylindrical Shaft + Extruded Observation Deck)
       const twX = 520 + farX;
@@ -9015,9 +9306,13 @@
           ctx.fillRect(lx - halfW, zy + 16, halfW * 2, 2.5);
         }
         const sLx = Math.max(16, lx - 52);
+        const edgeFill = zone.isUpperFloor ? "#0284c7" : zone.isUnderground ? "#b45309" : "#005bbb";
+        const edgeTop = zone.isUpperFloor ? "#7dd3fc" : zone.isUnderground ? "#facc15" : "#38bdf8";
+        const edgeDark = zone.isUpperFloor ? "#0369a1" : zone.isUnderground ? "#78350f" : "#003570";
+        const edgeTag = zone.isUpperFloor ? `◄ SKYBRIDGE: ${prevZone.shortName}` : zone.isUnderground ? `◄ TUNNEL: ${prevZone.shortName}` : `◄ ${prevZone.shortName}`;
         drawIsoCylinder(ctx, sLx + 22, hy + 8, 4, 2, 18, "#64748b", "#cbd5e1", "#1e293b", "#e2e8f0", { shadow: true, innerRim: false });
-        drawIsoBox(ctx, sLx, hy - 46, 255, 44, 8, 6, "#005bbb", "#38bdf8", "#003570", { stroke: "#ffffff", lineWidth: 2.4 });
-        drawCrispText(ctx, `◄ ${prevZone.shortName}`, Math.max(143, lx + 75), hy - 17, { size: 17, align: "center", color: "#ffffff" });
+        drawIsoBox(ctx, sLx, hy - 46, 275, 44, 8, 6, edgeFill, edgeTop, edgeDark, { stroke: "#ffffff", lineWidth: 2.4 });
+        drawCrispText(ctx, edgeTag, Math.max(153, lx + 85), hy - 17, { size: 15.5, align: "center", color: "#ffffff" });
       }
     }
 
@@ -9040,10 +9335,14 @@
           ctx.fillStyle = "rgba(180, 83, 9, 0.45)";
           ctx.fillRect(rx - halfW, zy + 16, halfW * 2, 2.5);
         }
-        const signX = Math.min(W - 271, rx - 200);
-        drawIsoCylinder(ctx, signX + 233, hy + 8, 4, 2, 18, "#64748b", "#cbd5e1", "#1e293b", "#e2e8f0", { shadow: true, innerRim: false });
-        drawIsoBox(ctx, signX, hy - 46, 255, 44, 8, 6, "#005bbb", "#38bdf8", "#003570", { stroke: "#ffffff", lineWidth: 2.4 });
-        drawCrispText(ctx, `${nextZone.shortName} ►`, signX + 127, hy - 17, { size: 17, align: "center", color: "#ffffff" });
+        const signX = Math.min(W - 291, rx - 210);
+        const edgeFillR = zone.isUpperFloor ? "#0284c7" : zone.isUnderground ? "#b45309" : "#005bbb";
+        const edgeTopR = zone.isUpperFloor ? "#7dd3fc" : zone.isUnderground ? "#facc15" : "#38bdf8";
+        const edgeDarkR = zone.isUpperFloor ? "#0369a1" : zone.isUnderground ? "#78350f" : "#003570";
+        const edgeTagR = zone.isUpperFloor ? `SKYBRIDGE: ${nextZone.shortName} ►` : zone.isUnderground ? `TUNNEL: ${nextZone.shortName} ►` : `${nextZone.shortName} ►`;
+        drawIsoCylinder(ctx, signX + 253, hy + 8, 4, 2, 18, "#64748b", "#cbd5e1", "#1e293b", "#e2e8f0", { shadow: true, innerRim: false });
+        drawIsoBox(ctx, signX, hy - 46, 275, 44, 8, 6, edgeFillR, edgeTopR, edgeDarkR, { stroke: "#ffffff", lineWidth: 2.4 });
+        drawCrispText(ctx, edgeTagR, signX + 137, hy - 17, { size: 15.5, align: "center", color: "#ffffff" });
       }
     }
 
@@ -9186,6 +9485,7 @@
       !zone.isIndoorPool &&
       !zone.isBunkerZone &&
       !zone.isParaglideZone &&
+      !zone.isUnderground &&
       zone.towerFloor !== 18
     ) {
       const hasPineProp = (zone.props || []).some((pr) => pr.type === "pine");
@@ -9727,6 +10027,184 @@
     }
   }
 
+  // --- 3D VERTICAL SCENE PORTALS (ROOFTOP LADDERS, UPPER FLOOR STAIRCASES, SUBWAY STAIRWELLS & OPEN MANHOLES!) ---
+  function drawVerticalPortal(ctx, portal, camX, isNear, time) {
+    if (!portal) return;
+    const sx = portal.x - camX;
+    if (sx < -160 || sx > 1440) return;
+
+    const pulse = 0.55 + Math.abs(Math.sin(time * 0.006)) * 0.45;
+    const floatY = Math.sin(time * 0.01) * 4;
+    const isUp = portal.dir === "up";
+    const baseY = portal.z;
+
+    if (isUp && portal.style === "ladder") {
+      // TALL 3D ROOFTOP / CEILING SHAFT LADDER WITH GLOWING UPPER HATCH!
+      const topY = baseY - (portal.topY || 168);
+      const ladH = baseY - topY + 8;
+
+      // Structural 3D Vertical Access Column & Open Glowing Upper Hatch
+      drawIsoBox(ctx, sx - 32, topY - 22, 64, ladH + 18, 12, 8, "#334155", "#64748b", "#0f172a", { stroke: "#090d16", lineWidth: 2 });
+      // Bright Open Hatchway at the Top Leading to Next Scene!
+      const hatchCol = portal.isUnderExit ? "#fef08a" : "#7dd3fc";
+      drawRoundedBox(ctx, sx - 26, topY - 18, 52, 26, 6, "#090d16", hatchCol, 2.2);
+      ctx.fillStyle = portal.isUnderExit ? `rgba(254, 240, 138, ${0.32 + pulse * 0.28})` : `rgba(56, 189, 248, ${0.28 + pulse * 0.25})`;
+      ctx.beginPath();
+      ctx.moveTo(sx - 22, topY + 6);
+      ctx.lineTo(sx - 34, topY + 64);
+      ctx.lineTo(sx + 34, topY + 64);
+      ctx.lineTo(sx + 22, topY + 6);
+      ctx.closePath();
+      ctx.fill();
+
+      // Twin 3D Brushed-Steel Side Rails + Golden Rungs
+      drawIsoBox(ctx, sx - 17, topY - 4, 5, ladH, 4, 2, "#e2e8f0", "#ffffff", "#475569", { stroke: "#090d16", lineWidth: 1.4 });
+      drawIsoBox(ctx, sx + 12, topY - 4, 5, ladH, 4, 2, "#e2e8f0", "#ffffff", "#475569", { stroke: "#090d16", lineWidth: 1.4 });
+      for (let ry = baseY - 10; ry >= topY + 4; ry -= 16) {
+        drawIsoBox(ctx, sx - 13, ry, 26, 4.5, 3, 2, "#facc15", "#fef08a", "#a16207", { stroke: "#090d16", lineWidth: 1 });
+      }
+
+      // Signboard above the Ladder Hatch
+      drawIsoBox(ctx, sx - 64, topY - 50, 128, 26, 6, 4, "#0284c7", "#38bdf8", "#0369a1", { stroke: "#ffffff", lineWidth: 2 });
+      drawCrispText(ctx, portal.label || "▲ 2F ROOFTOP", sx, topY - 32, { size: 12, align: "center", color: "#ffffff", outline: null });
+
+      if (isNear) {
+        drawRoundedBox(ctx, sx - 96, topY - 84 + floatY, 192, 28, 8, "#fde047", "#090d16", 2.5);
+        drawCrispText(ctx, portal.prompt || "▲ CLIMB UP [W / ↑ or E]", sx, topY - 65 + floatY, { size: 12.5, align: "center", color: "#090d16", outline: null });
+      }
+    } else if (isUp && portal.style === "stairs") {
+      // 3D EXTERIOR UPPER-FLOOR / SUBWAY EXIT ASCENDING STAIRCASE!
+      const steps = 8;
+      const stepW = 54;
+      const stepRise = 15;
+      const stepRun = 10;
+      const topX = sx + 28;
+      const topY = baseY - steps * stepRise;
+
+      // Upper Landing Platform & Glowing Entry Archway
+      drawIsoBox(ctx, topX - 30, topY - 62, 76, 66, 12, 8, "#1e293b", "#475569", "#090d16", { stroke: "#7dd3fc", lineWidth: 2 });
+      drawRoundedBox(ctx, topX - 18, topY - 52, 52, 54, 6, "#090d16", "#38bdf8", 2);
+      ctx.fillStyle = portal.isUnderExit ? `rgba(254, 240, 138, ${0.35 + pulse * 0.25})` : `rgba(56, 189, 248, ${0.32 + pulse * 0.25})`;
+      ctx.fillRect(topX - 15, topY - 49, 46, 49);
+
+      // 8 Ascending 3D Isometric Steps (Back-to-Front!)
+      for (let i = steps - 1; i >= 0; i--) {
+        const stX = sx - 44 + i * stepRun;
+        const stY = baseY - (i + 1) * stepRise;
+        const shade = i % 2 === 0 ? "#94a3b8" : "#cbd5e1";
+        drawIsoBox(ctx, stX, stY, stepW, stepRise + 2, 10, 7, shade, "#f8fafc", "#475569", { stroke: "#090d16", lineWidth: 1.4 });
+      }
+      // Diagonal Brushed-Steel Handrail
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(sx - 44, baseY - 26);
+      ctx.lineTo(sx - 44 + steps * stepRun, baseY - steps * stepRise - 26);
+      ctx.stroke();
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Overhead Sign Plate
+      drawIsoBox(ctx, topX - 58, topY - 92, 132, 26, 6, 4, "#0284c7", "#38bdf8", "#0369a1", { stroke: "#ffffff", lineWidth: 2 });
+      drawCrispText(ctx, portal.label || "▲ 2F ROOFTOP", topX + 8, topY - 74, { size: 12, align: "center", color: "#ffffff", outline: null });
+
+      if (isNear) {
+        drawRoundedBox(ctx, sx - 94, topY - 124 + floatY, 206, 28, 8, "#fde047", "#090d16", 2.5);
+        drawCrispText(ctx, portal.prompt || "▲ UPSTAIRS [W / ↑ or E]", sx + 9, topY - 105 + floatY, { size: 12.5, align: "center", color: "#090d16", outline: null });
+      }
+    } else if (!isUp && portal.style === "stairs") {
+      // 3D RECESSED UNDERGROUND SUBWAY / VAULT / ROOFTOP DESCENDING STAIRWELL!
+      const pitW = 104;
+      const pitH = 44;
+
+      // Ground Shadow & Recessed Dark Stairwell Pit
+      drawRoundedBox(ctx, sx - pitW / 2, baseY - pitH, pitW, pitH + 6, 6, "#090d16", "#facc15", 2.2);
+      // 5 Visible Descending Steps Going Down into Underground Light!
+      for (let si = 0; si < 5; si++) {
+        const sy = baseY - pitH + 6 + si * 7;
+        const inset = si * 4;
+        const stepCol = si === 4 ? "#1e293b" : si % 2 === 0 ? "#64748b" : "#475569";
+        drawRect(ctx, sx - pitW / 2 + 8 + inset, sy, pitW - 16 - inset * 2, 5.5, stepCol);
+      }
+      // Subtle Subterranean Glow Rising Out of Stairwell
+      ctx.fillStyle = `rgba(250, 204, 21, ${0.14 + pulse * 0.14})`;
+      ctx.fillRect(sx - pitW / 2 + 10, baseY - pitH + 4, pitW - 20, pitH - 6);
+
+      // Left & Right Protective Steel Balustrade Walls + Overhead Subway/Stairs Canopy Arch
+      drawIsoBox(ctx, sx - pitW / 2 - 8, baseY - pitH - 22, 10, pitH + 26, 5, 4, "#475569", "#94a3b8", "#1e293b", { stroke: "#090d16", lineWidth: 1.4 });
+      drawIsoBox(ctx, sx + pitW / 2 - 2, baseY - pitH - 22, 10, pitH + 26, 5, 4, "#475569", "#94a3b8", "#1e293b", { stroke: "#090d16", lineWidth: 1.4 });
+
+      // Illuminated Underground Entrance Sign Arch!
+      drawRect(ctx, sx - pitW / 2 - 4, baseY - pitH - 64, 5, 44, "#94a3b8");
+      drawRect(ctx, sx + pitW / 2, baseY - pitH - 64, 5, 44, "#94a3b8");
+      const signBg = portal.targetLevel === 0 ? "#0284c7" : "#b45309";
+      const signTop = portal.targetLevel === 0 ? "#38bdf8" : "#facc15";
+      const signDark = portal.targetLevel === 0 ? "#0369a1" : "#78350f";
+      drawIsoBox(ctx, sx - 68, baseY - pitH - 86, 136, 28, 6, 4, signBg, signTop, signDark, { stroke: "#ffffff", lineWidth: 2 });
+      drawCrispText(ctx, portal.label || "▼ B1 SUBWAY", sx, baseY - pitH - 67, { size: 12, align: "center", color: "#ffffff", outline: null });
+
+      if (isNear) {
+        drawRoundedBox(ctx, sx - 96, baseY - pitH - 120 + floatY, 192, 28, 8, "#fde047", "#090d16", 2.5);
+        drawCrispText(ctx, portal.prompt || "▼ GO DOWN [S / ↓ or E]", sx, baseY - pitH - 101 + floatY, { size: 12.5, align: "center", color: "#090d16", outline: null });
+      }
+    } else {
+      // 3D OPEN STEEL MANHOLE / ROOFTOP HATCH WITH DESCENDING LADDER!
+      const isRoof = Boolean(portal.isRoofHatch);
+
+      // Yellow-Black Safety Hazard Border Pad
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.ellipse(sx, baseY - 2, 42, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // Dark Open Circular Shaft with Soft Internal Glow
+      ctx.fillStyle = "#090d16";
+      ctx.beginPath();
+      ctx.ellipse(sx, baseY - 2, 33, 12.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = isRoof ? `rgba(56, 189, 248, ${0.22 + pulse * 0.2})` : `rgba(250, 204, 21, ${0.2 + pulse * 0.2})`;
+      ctx.beginPath();
+      ctx.ellipse(sx, baseY - 1, 25, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Top Protruding Steel Ladder Rails & 3 Golden Rungs Descending into the Shaft!
+      drawRect(ctx, sx - 12, baseY - 22, 4, 24, "#cbd5e1");
+      drawRect(ctx, sx + 8, baseY - 22, 4, 24, "#cbd5e1");
+      drawRect(ctx, sx - 10, baseY - 18, 20, 3.5, "#facc15");
+      drawRect(ctx, sx - 10, baseY - 10, 20, 3.5, "#facc15");
+      drawRect(ctx, sx - 10, baseY - 2, 20, 3.5, "#eab308");
+
+      // Heavy Ribbed Steel Hatch Lid Propped Open Beside the Hole!
+      drawIsoBox(ctx, sx + 26, baseY - 24, 24, 20, 6, 4, "#475569", "#94a3b8", "#1e293b", { stroke: "#090d16", lineWidth: 1.8 });
+      // Orange Safety Cone on Left Side
+      ctx.fillStyle = "#f97316";
+      ctx.beginPath();
+      ctx.moveTo(sx - 44, baseY + 2);
+      ctx.lineTo(sx - 36, baseY - 20);
+      ctx.lineTo(sx - 28, baseY + 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      drawRect(ctx, sx - 40, baseY - 10, 8, 4, "#ffffff");
+
+      // Floating Label Badge
+      const mBg = isRoof ? "#0284c7" : "#b45309";
+      drawRoundedBox(ctx, sx - 58, baseY - 56, 116, 22, 6, mBg, "#ffffff", 1.8);
+      drawCrispText(ctx, portal.label || "▼ B1 TUNNEL", sx, baseY - 41, { size: 11.5, align: "center", color: "#ffffff", outline: null });
+
+      if (isNear) {
+        drawRoundedBox(ctx, sx - 96, baseY - 90 + floatY, 192, 28, 8, "#fde047", "#090d16", 2.5);
+        drawCrispText(ctx, portal.prompt || "▼ CLIMB DOWN [S / ↓ or E]", sx, baseY - 71 + floatY, { size: 12.5, align: "center", color: "#090d16", outline: null });
+      }
+    }
+  }
+
   function drawTreasureChest(ctx, ch, camX, time) {
     const sx = ch.x - camX;
     const sy = ch.z - (ch.y || 0);
@@ -10016,7 +10494,7 @@
     if (!zone || !gameEnv) return;
     const W = 1280;
     const H = 720;
-    const isIndoor = zone.theme === "hallenbad" || zone.theme === "prime_interior";
+    const isIndoor = zone.theme === "hallenbad" || zone.theme === "prime_interior" || Boolean(zone.isUnderground);
     if (isIndoor) return;
 
     const phase = gameEnv.timePhase || "day";
@@ -12088,6 +12566,7 @@
     drawFighter,
     drawPlatformObject,
     drawLadderObject,
+    drawVerticalPortal,
     drawTreasureChest,
     drawMysteryBox,
     drawBreakableCrate,

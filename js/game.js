@@ -53,6 +53,9 @@
     getZoneEnemySquadPlan,
     getZoneOutfitVariant,
     getZoneVerticalLayout,
+    zoneSupportsVerticalScenes,
+    buildSubLevelZone,
+    getZoneVerticalPortals,
     getTimeOfDayInfo,
     rollZoneWeather,
     getRouteTransportInfo,
@@ -81,6 +84,7 @@
     drawFighter,
     drawPlatformObject,
     drawLadderObject,
+    drawVerticalPortal,
     drawTreasureChest,
     drawMysteryBox,
     drawBreakableCrate,
@@ -145,6 +149,10 @@
 
   window.addEventListener("keydown", (e) => {
     const code = e.code;
+    if (e.metaKey || code === "MetaLeft" || code === "MetaRight") {
+      clearAllHeldKeys();
+      return;
+    }
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "Tab"].includes(code)) {
       e.preventDefault();
     }
@@ -164,6 +172,10 @@
   });
 
   window.addEventListener("keyup", (e) => {
+    if (e.code === "MetaLeft" || e.code === "MetaRight") {
+      clearAllHeldKeys();
+      return;
+    }
     keys[e.code] = false;
     if ((e.code === "ArrowLeft" || e.code === "KeyA") && dashIntent === -1) dashIntent = 0;
     if ((e.code === "ArrowRight" || e.code === "KeyD") && dashIntent === 1) dashIntent = 0;
@@ -177,6 +189,7 @@
 
   if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
     window.addEventListener("blur", clearAllHeldKeys);
+    window.addEventListener("contextmenu", clearAllHeldKeys);
   }
   if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
     document.addEventListener("visibilitychange", () => {
@@ -705,6 +718,9 @@
     altarState: { message: "" },
     gameOverInfo: null,
     zoneIndex: 1,
+    verticalLevel: 0,
+    activeZoneObj: null,
+    verticalPortals: [],
     camX: 0,
     bannerTimer: 0,
     fountainCooldown: 0,
@@ -1303,15 +1319,24 @@
     audio.playMusic("street");
   }
 
+  function getActiveZone() {
+    return game.activeZoneObj || ZONES[game.zoneIndex];
+  }
+
+  function getRespawnKey(zIdx, vLvl = 0) {
+    return vLvl ? `${zIdx}_${vLvl}` : zIdx;
+  }
+
   function spawnEnemy(templateKey, x, z, inWater = false, zoneForOutfit = null) {
     const tpl = ENEMY_TEMPLATES[templateKey] || ENEMY_TEMPLATES.rowdy;
-    const outfit = getZoneOutfitVariant ? getZoneOutfitVariant(zoneForOutfit || ZONES[game.zoneIndex], templateKey) : null;
+    const outfitZone = zoneForOutfit || getActiveZone();
+    const outfit = getZoneOutfitVariant ? getZoneOutfitVariant(outfitZone, templateKey) : null;
     const isPara = Boolean(tpl.isParagliding);
     const isHydro = Boolean(tpl.isHydroflying);
     const pLv = game.player ? game.player.level : 1;
 
     // Challenging Enemy Level, Tougher HP/Attack, Enemy MP, and Steeper Level-Scaled XP & Dropped CHF!
-    let scaledLv = tpl.level || 1;
+    let scaledLv = (tpl.level || 1) + (outfitZone && outfitZone.levelBonus ? outfitZone.levelBonus : 0);
     if (tpl.type === "boss") {
       scaledLv = Math.max(tpl.level, pLv + 3);
     } else if (tpl.isAirportCriminal) {
@@ -1537,26 +1562,32 @@
     };
   }
 
-  function loadZone(index, spawnX, speakArrival = false) {
+  function loadZone(index, spawnX, speakArrival = false, verticalLevel = 0) {
     const prevZoneIndex = game.zoneIndex;
+    const prevVerticalLevel = game.verticalLevel || 0;
     const prevCity = prevZoneIndex !== undefined && prevZoneIndex >= 0 && ZONES[prevZoneIndex] ? ZONES[prevZoneIndex].city : null;
-    if (prevZoneIndex !== undefined && prevZoneIndex >= 0 && prevZoneIndex !== index) {
-      const prevResp = game.zoneRespawnState && game.zoneRespawnState[prevZoneIndex];
+    const resolvedLevel = verticalLevel || 0;
+    if (prevZoneIndex !== undefined && prevZoneIndex >= 0 && (prevZoneIndex !== index || prevVerticalLevel !== resolvedLevel)) {
+      const prevKey = getRespawnKey(prevZoneIndex, prevVerticalLevel);
+      const prevResp = game.zoneRespawnState && game.zoneRespawnState[prevKey];
       if (prevResp && prevResp.killedSlots && prevResp.killedSlots.size > 0) {
         prevResp.playerHasLeftSinceKill = true;
       }
     }
+    const baseZone = ZONES[index];
+    const zone = resolvedLevel && buildSubLevelZone ? buildSubLevelZone(baseZone, resolvedLevel) : baseZone;
     game.zoneIndex = index;
-    const zone = ZONES[index];
+    game.verticalLevel = zone.verticalLevel || 0;
+    game.activeZoneObj = zone;
     const p = game.player;
 
     game.visitedCities.add(zone.city);
     if (!game.visitedZones) game.visitedZones = new Set();
     game.visitedZones.add(index);
-    if (speakArrival || (prevCity && prevCity !== zone.city) || zone.theme === "hallenbad") {
+    if (!zone.isSubScene && (speakArrival || (prevCity && prevCity !== zone.city) || zone.theme === "hallenbad")) {
       audio.speakZoneArrival(zone);
     }
-    p.x = zone.isParaglideZone ? Math.min(spawnX, 580) : spawnX;
+    p.x = Math.max(80, Math.min(zone.width - 80, zone.isParaglideZone ? Math.min(spawnX, 580) : spawnX));
     p.z = zone.isIndoorPool ? 454 : zone.hasSwimmableLake ? 484 : 556;
     p.y = 0;
     p.vx = 0;
@@ -1608,6 +1639,7 @@
     p.activeLadder = null;
     p.supportY = 0;
     p.dropThroughTimer = 0;
+    p.vPortalCooldown = 0;
     p.comboStep = 1;
     p.comboWindowTimer = 0;
     if (p.drones && p.drones.length > 0) {
@@ -1637,7 +1669,7 @@
 
     // Sync City-Authentic Weather (Sunny / Rainy / Snowy / Indoor) on city changes or Alpine peaks!
     const cityChanged = prevCity !== zone.city;
-    const isIndoor = zone.theme === "hallenbad" || zone.theme === "prime_interior";
+    const isIndoor = zone.theme === "hallenbad" || zone.theme === "prime_interior" || Boolean(zone.isUnderground);
     if (isIndoor) {
       game.weather = "indoor";
     } else if (cityChanged || game.weather === "indoor" || zone.isSkiZone || game.weatherTimer <= 0) {
@@ -1651,6 +1683,7 @@
     const vLayout = getZoneVerticalLayout ? getZoneVerticalLayout(zone) : { platforms: [], ladders: [], chests: [], crates: [], hazardKind: "barrel" };
     game.platforms = vLayout.platforms || [];
     game.ladders = vLayout.ladders || [];
+    game.verticalPortals = getZoneVerticalPortals ? getZoneVerticalPortals(zone) : [];
     game.chests = (vLayout.chests || []).map((ch) => ({
       ...ch,
       opened: game.openedChests.has(ch.id)
@@ -1727,7 +1760,8 @@
     // Killed enemies stay dead if you re-enter prematurely; they ONLY regenerate AFTER a nocturnal change
     // AND after the character has left the scene and re-entered!
     if (!game.zoneRespawnState) game.zoneRespawnState = {};
-    let zResp = game.zoneRespawnState[index];
+    const respKey = getRespawnKey(index, game.verticalLevel || 0);
+    let zResp = game.zoneRespawnState[respKey];
     let regeneratedAfterNocturnal = false;
     if (zResp && zResp.killedSlots && zResp.killedSlots.size > 0) {
       if (zResp.playerHasLeftSinceKill && (game.nocturnalEpochs || 0) > (zResp.lastKillEpoch || 0)) {
@@ -1737,7 +1771,7 @@
       }
     } else if (!zResp) {
       zResp = { killedSlots: new Set(), lastKillEpoch: game.nocturnalEpochs || 0, playerHasLeftSinceKill: false };
-      game.zoneRespawnState[index] = zResp;
+      game.zoneRespawnState[respKey] = zResp;
     }
 
     const pushZoneSlotEnemy = (slotKey, templateKey, ex, ez, inWater = false) => {
@@ -1861,20 +1895,20 @@
       });
     }
 
-    // Spawn Airport Criminals (ZRH/BSL/GVA) OR Asia-Pacific Station Chiefs (Shanghai/Singapore/Tokyo/Sydney)!
-    if (zone.airportCode && ["ZRH", "BSL", "GVA"].includes(zone.airportCode) && !game.caughtAirports.has(zone.airportCode)) {
+    // Spawn Airport Criminals (ZRH/BSL/GVA) OR Asia-Pacific Station Chiefs (Shanghai/Singapore/Tokyo/Sydney) on Street level!
+    if (!zone.isSubScene && zone.airportCode && ["ZRH", "BSL", "GVA"].includes(zone.airportCode) && !game.caughtAirports.has(zone.airportCode)) {
       game.enemies.push(spawnEnemy("fugitive", 1780, 560, false, zone));
     }
-    if (zone.apacBossId && !game.story.apacCleared.has(zone.apacBossId)) {
+    if (!zone.isSubScene && zone.apacBossId && !game.story.apacCleared.has(zone.apacBossId)) {
       game.enemies.push(spawnEnemy("fugitive", 1720, zone.hasSwimmableLake ? 486 : 560, false, zone));
     }
 
-    if (zone.hasBoss && !game.bossDefeated) {
+    if (!zone.isSubScene && zone.hasBoss && !game.bossDefeated) {
       game.enemies.push(spawnEnemy("boss", 1720, 590, false, zone));
     }
 
-    // OP ANTIMATTER: Additional CERN Robots Guarding the LHC Containment Console (Zone 14 — keeps Zone 14 100% pure Robots!)
-    if (zone.id === 14 && game.story && game.story.specialOps && game.story.specialOps.cern && !game.story.specialOps.cern.completed) {
+    // OP ANTIMATTER: Additional CERN Robots Guarding the LHC Containment Console (Zone 14 Street — keeps Zone 14 100% pure Robots!)
+    if (!zone.isSubScene && zone.id === 14 && game.story && game.story.specialOps && game.story.specialOps.cern && !game.story.specialOps.cern.completed) {
       pushZoneSlotEnemy("cern_raider_0", "mech_bot", 1420, 548, false);
       pushZoneSlotEnemy("cern_raider_1", "mech_bot", 1560, 586, false);
     }
@@ -2011,7 +2045,7 @@
     for (const plat of game.platforms) {
       // Only allow ↓+Space drop-through on open elevated catwalks, NEVER inside solid ground blocks!
       if (dropThrough && plat.isCatwalk) continue;
-      const halfW = plat.w / 2 + 4;
+      const halfW = plat.w / 2 + 10;
       const halfZ = getPlatformSolidHalfZ(plat);
       if (Math.abs(x - plat.x) <= halfW && Math.abs(z - plat.z) <= halfZ) {
         if (prevY >= plat.height - 10 && plat.height > bestH) {
@@ -2024,7 +2058,7 @@
 
   function findNearbyLadder() {
     const p = game.player;
-    if (!p || p.inWater || p.isParagliding) return null;
+    if (!p || p.inWater || p.isParagliding || p.inFighterJet || p.inTank) return null;
     for (const lad of game.ladders) {
       if (
         Math.abs(p.x - lad.x) <= 36 &&
@@ -2035,7 +2069,41 @@
         return lad;
       }
     }
+    if (game.verticalPortals && game.verticalPortals.length > 0) {
+      for (const vp of game.verticalPortals) {
+        if (
+          vp.dir === "up" &&
+          vp.style === "ladder" &&
+          Math.abs(p.x - vp.x) <= 44 &&
+          Math.abs(p.z - vp.z) <= 42 &&
+          p.y >= (vp.bottomY || 0) - 8 &&
+          p.y <= (vp.topY || 168) + 14
+        ) {
+          return vp;
+        }
+      }
+    }
     return null;
+  }
+
+  function findNearbyVerticalPortal() {
+    const p = game.player;
+    if (!p || !game.verticalPortals || game.verticalPortals.length === 0) return null;
+    if (p.inWater || p.inFighterJet || p.inTank || p.isParagliding || p.isHydroflying || p.y > 42) return null;
+    let best = null;
+    let bestDist = 72;
+    for (const vp of game.verticalPortals) {
+      const dx = Math.abs(p.x - vp.x);
+      const dz = Math.abs(p.z - vp.z);
+      if (dx <= 60 && dz <= 48) {
+        const d = Math.hypot(dx, dz);
+        if (d < bestDist) {
+          bestDist = d;
+          best = vp;
+        }
+      }
+    }
+    return best;
   }
 
   function resolveSingleObstacleAABB(prevX, prevZ, rx, rz, cx, cz, halfW, halfZ, minZ, maxZ, minX, maxX) {
@@ -2081,7 +2149,7 @@
     if (!game.ladders || game.ladders.length === 0) {
       return { x: nextX, z: nextZ, blockedX: false, blockedZ: false };
     }
-    const zone = ZONES[game.zoneIndex];
+    const zone = getActiveZone();
     const maxX = zone ? zone.width - 42 : 2400;
     let rx = nextX;
     let rz = nextZ;
@@ -2106,7 +2174,7 @@
 
   // Unified Solid 3D Street Blockage Collision (Solid Platforms, Catwalk Pillars, Breakable Crates, Grounded Mystery Boxes & Ladders!)
   function resolveWorldObstacleCollision(prevX, prevZ, nextX, nextZ, yVal, opts = {}) {
-    const zone = ZONES[game.zoneIndex];
+    const zone = getActiveZone();
     const minX = 42;
     const maxX = zone ? zone.width - 42 : 2400;
     const minZ = typeof opts.minZ === "number" ? opts.minZ : Z_MIN;
@@ -2151,7 +2219,7 @@
             applyBox(rightPilX, plat.z, 12 + extraPadX, 14);
           } else {
             // Solid ground-resting 3D block (wooden crate deck, stone ledge, tech pod, cargo pallet, ice block)!
-            applyBox(plat.x, plat.z, plat.w / 2 + 12 + extraPadX, getPlatformSolidHalfZ(plat));
+            applyBox(plat.x, plat.z, plat.w / 2 + 10 + extraPadX, getPlatformSolidHalfZ(plat));
           }
         }
       }
@@ -2162,7 +2230,7 @@
           const cr = game.crates[ci];
           const cMinY = cr.y || 0;
           const cTopY = cMinY + 38;
-          if (yVal >= cTopY - 4 || yVal + 62 <= cMinY) continue;
+          if (yVal >= cTopY - 4 || yVal + 42 <= cMinY) continue;
           const halfW = 24 + extraPadX;
           const halfZ = 16;
           if (crushCrates && Math.abs(rx - cr.x) < halfW && Math.abs(rz - cr.z) < halfZ) {
@@ -2173,13 +2241,13 @@
         }
       }
 
-      // 3. Grounded / Platform-Level ? Mystery Boxes (Floating overhead boxes remain freely jump-bonkable from below!)
+      // 3. Grounded ? Mystery Boxes (Floating overhead & platform-top boxes never trap or snag ground/platform movement!)
       if (game.mysteryBoxes && game.mysteryBoxes.length > 0) {
         for (const mb of game.mysteryBoxes) {
-          if (mb.floating) continue;
+          if (mb.floating || (mb.y || 0) >= 24) continue;
           const mbY = mb.y || 0;
           const mbTopY = mbY + 40;
-          if (yVal >= mbTopY - 4 || yVal + 54 <= mbY) continue;
+          if (yVal >= mbTopY - 4 || yVal + 42 <= mbY) continue;
           applyBox(mb.x, mb.z, 24 + extraPadX, 16);
         }
       }
@@ -2207,10 +2275,12 @@
     ch.opened = true;
     game.openedChests.add(ch.id);
     const p = game.player;
-    const cash = 95 + p.level * 25;
+    const cash = ch.rewardChf || 95 + p.level * 25;
+    const hpGain = ch.rewardHp || 50;
+    const mpGain = ch.rewardMp || 65;
     p.chf += cash;
-    p.hp = Math.min(p.maxHp, p.hp + 50);
-    p.mp = Math.min(p.maxMp, p.mp + 65);
+    p.hp = Math.min(p.maxHp, p.hp + hpGain);
+    p.mp = Math.min(p.maxMp, p.mp + mpGain);
     gainCombatXP(35 + p.level * 8);
     audio.sfxChestOpen();
     triggerImpact(3, 9, 4);
@@ -2267,7 +2337,7 @@
       const forcedBeast = typeof outcome === "string" && outcome.startsWith("ally:") ? outcome.slice(5) : null;
       const beastKind = forcedBeast || allyPool[Math.floor(Math.random() * allyPool.length)];
       const isFlying = beastKind === "war_hawk";
-      const zone = ZONES[game.zoneIndex];
+      const zone = getActiveZone();
       const allyName = t(`ally_${beastKind}`);
       const newAlly = {
         id: uidCounter++,
@@ -2296,9 +2366,9 @@
       addBubble(`${isFlying ? "🦅" : beastKind === "quillbeast" ? "🦔" : beastKind === "boar" ? "🐗" : "🐾"} ${allyName}!`, p, 75);
       outcome = "animal_ally";
     } else if (outcome === "dizzy") {
-      // Bad Luck 1: Dizzy Trap for 3 seconds (spinning stars overhead!)
-      p.dizzyTimer = 180;
-      p.stunTimer = 180;
+      // Bad Luck 1: Brief Dizzy Stagger (0.85s — mash movement/attack/jump to shake free even faster!)
+      p.dizzyTimer = 64;
+      p.stunTimer = 52;
       p.ccImmuneTimer = 240;
       p.vx = 0;
       p.vz = 0;
@@ -2401,7 +2471,7 @@
 
   function findNearbyDoor() {
     const p = game.player;
-    const zone = ZONES[game.zoneIndex];
+    const zone = getActiveZone();
     const streetHover = isHoveringOnStreet(p, zone);
     if (p.z > 605 || (p.y > 12 && !streetHover) || p.inWater || (p.isParagliding && !streetHover)) return null;
     for (const door of zone.doors) {
@@ -2412,7 +2482,7 @@
 
   function findNearbyElevator() {
     const p = game.player;
-    const zone = ZONES[game.zoneIndex];
+    const zone = getActiveZone();
     const streetHover = isHoveringOnStreet(p, zone);
     if (!zone.elevators || p.z > 615 || (p.y > 12 && !streetHover)) return null;
     for (const elev of zone.elevators) {
@@ -2422,6 +2492,7 @@
   }
 
   function findNearbyStoryNPC() {
+    if (game.verticalLevel && game.verticalLevel !== 0) return null;
     const p = game.player;
     const npc = getZoneStoryNPC(game.zoneIndex, game.story, game.bossDefeated);
     if (!npc || p.inWater) return null;
@@ -2431,7 +2502,7 @@
 
   function findNearbyFoxtrailPost() {
     const p = game.player;
-    const zone = ZONES[game.zoneIndex];
+    const zone = getActiveZone();
     const streetHover = isHoveringOnStreet(p, zone);
     if (!zone.foxtrailPost || p.z > 615 || (p.y > 12 && !streetHover)) return null;
     if (Math.abs(p.x - zone.foxtrailPost.x) <= 88) return zone.foxtrailPost;
@@ -2440,7 +2511,7 @@
 
   function findNearbyTransitStop() {
     const p = game.player;
-    const zone = ZONES[game.zoneIndex];
+    const zone = getActiveZone();
     const streetHover = isHoveringOnStreet(p, zone);
     if (p.z > 608 || (p.y > 12 && !streetHover) || p.inWater || (p.isParagliding && !streetHover)) return null;
     for (const stop of zone.transitStops) {
@@ -2451,9 +2522,9 @@
 
   function findNearbyMicroDock() {
     const p = game.player;
-    const zone = ZONES[game.zoneIndex];
+    const zone = getActiveZone();
     const streetHover = isHoveringOnStreet(p, zone);
-    if (!zone || !getZoneMicromobilityDockX || p.z > 608 || (p.y > 14 && !streetHover) || p.inWater || p.inFighterJet) {
+    if (!zone || zone.isSubScene || !getZoneMicromobilityDockX || p.z > 608 || (p.y > 14 && !streetHover) || p.inWater || p.inFighterJet) {
       return null;
     }
     const dx = getZoneMicromobilityDockX(zone);
@@ -2619,7 +2690,7 @@
 
   function findNearbyFountain() {
     const p = game.player;
-    const zone = ZONES[game.zoneIndex];
+    const zone = getActiveZone();
     if (p.z > 565 || p.y > 12 || p.inWater || p.isParagliding) return null;
     for (const prop of zone.props) {
       if (prop.type === "fountain" && Math.abs(p.x - prop.x) <= 66) return prop;
@@ -2686,7 +2757,7 @@
     }
     if (audio.sfxSlideDoor) audio.sfxSlideDoor(true);
     else audio.sfxDoor();
-    const zone = ZONES[game.zoneIndex];
+    const zone = getActiveZone();
     const safeEndZ =
       endZ !== null && endZ !== undefined
         ? zone && zone.hasSwimmableLake
@@ -2731,6 +2802,129 @@
     };
   }
 
+  function enterVerticalFloorNow(vp) {
+    const p = game.player;
+    if (!vp || !p) return;
+    const targetLevel = vp.targetLevel || 0;
+    const spawnX = typeof vp.pairX === "number" ? vp.pairX : p.x;
+    loadZone(game.zoneIndex, spawnX, false, targetLevel);
+
+    // Match the corresponding return portal in the destination scene so the hero emerges smoothly from it!
+    const destZone = getActiveZone();
+    const arrivalPortal =
+      (game.verticalPortals || []).find((pt) => Math.abs(pt.x - spawnX) <= 120) ||
+      (game.verticalPortals && game.verticalPortals[0]) ||
+      null;
+    const arriveX = arrivalPortal ? arrivalPortal.x : spawnX;
+    const arriveZ = arrivalPortal ? arrivalPortal.z : 510;
+    const maxDryZ =
+      destZone && destZone.hasSwimmableLake
+        ? (destZone.waterZStart || (destZone.isIndoorPool ? 492 : 536)) - 18
+        : Z_MAX - 16;
+    const endZ = Math.min(maxDryZ, arriveZ + 28);
+    const cameFromBelow = vp.dir === "up";
+    const isLadderArrive = arrivalPortal ? arrivalPortal.style === "ladder" || arrivalPortal.style === "manhole" : vp.style !== "stairs";
+
+    p.x = arriveX;
+    p.z = arriveZ;
+    p.vx = 0;
+    p.vz = 0;
+    p.vy = 0;
+    p.y = cameFromBelow ? -42 : isLadderArrive ? 118 : 88;
+    p.supportY = 0;
+    p.onLadder = isLadderArrive;
+    p.activeLadder = null;
+    p.facing = 1;
+    p.state = "walk";
+    p._portalAlpha = 0.2;
+    p._forcePortalWalk = true;
+    p.ladderPassThroughTimer = 18;
+    if (destZone) {
+      game.camX = Math.max(0, Math.min(destZone.width - VIEW_W, arriveX - VIEW_W * 0.45));
+    }
+
+    const arriveBanner =
+      targetLevel > 0
+        ? `🏢 ${destZone.shortName}`
+        : targetLevel < 0
+        ? `🚇 ${destZone.shortName}`
+        : `🏙️ ${destZone.shortName} (1F STREET)`;
+    addFloatText(arriveBanner, arriveX - game.camX, arriveZ - 115, targetLevel > 0 ? "#7dd3fc" : targetLevel < 0 ? "#fde047" : "#4ade80");
+
+    game.mode = "portal_anim";
+    syncHeaderButtonStates();
+    game.portalAnim = {
+      phase: "vertical_exit",
+      verticalKind: cameFromBelow ? "emerge_from_below" : "emerge_from_above",
+      isLadder: isLadderArrive,
+      doorX: arriveX,
+      startX: arriveX,
+      endX: arriveX,
+      startZ: arriveZ,
+      endZ,
+      startY: p.y,
+      endY: 0,
+      timer: 0,
+      totalTicks: 24,
+      onComplete: null
+    };
+  }
+
+  function startVerticalPortalTransition(vp) {
+    const p = game.player;
+    if (!vp || !p) return;
+    game.skillTarget = null;
+    if (p.microRide && (p.microHp || 0) > 0) {
+      p.parkedMicro = {
+        kind: p.microRide,
+        hp: p.microHp,
+        maxHp: p.microMaxHp || (p.microRide === "publibike" ? PUBLIBIKE_MAX_HP : ESCOOTER_MAX_HP),
+        timer: Math.max(300, p.microTimer || 3600),
+        zoneId: game.zoneIndex,
+        x: p.x,
+        z: p.z,
+        facing: p.facing
+      };
+      p.microRide = null;
+      p.microHp = 0;
+      p.microMaxHp = 0;
+      p.microTimer = 0;
+    }
+    if (audio.sfxLadderStep) audio.sfxLadderStep();
+    p.vx = 0;
+    p.vz = 0;
+    p.vy = 0;
+    p.supportY = 0;
+    p.activeLadder = null;
+    const isUp = vp.dir === "up";
+    const isStairs = vp.style === "stairs";
+    const vKind = isUp ? (isStairs ? "stairs_up" : "climb_up") : isStairs ? "stairs_down" : "climb_down";
+    p.onLadder = !isStairs;
+    p.x = isStairs && isUp ? vp.x - 42 : vp.x;
+    p.z = vp.z;
+    p.y = 0;
+    p.facing = 1;
+    p.state = "walk";
+
+    game.mode = "portal_anim";
+    syncHeaderButtonStates();
+    game.portalAnim = {
+      phase: "vertical_enter",
+      verticalKind: vKind,
+      isLadder: !isStairs,
+      doorX: vp.x,
+      startX: p.x,
+      endX: isStairs && isUp ? vp.x + 28 : vp.x,
+      startZ: vp.z,
+      endZ: vp.z,
+      startY: 0,
+      endY: isUp ? (isStairs ? 118 : vp.topY || 168) : isStairs ? -46 : -58,
+      timer: 0,
+      totalTicks: 28,
+      onComplete: () => enterVerticalFloorNow(vp)
+    };
+  }
+
   function completePortalAnim() {
     const pa = game.portalAnim;
     const p = game.player;
@@ -2740,15 +2934,31 @@
       p._portalAlpha = 1;
       p._forcePortalWalk = false;
       p._inDoorwayThreshold = false;
+      p.onLadder = false;
+      p.activeLadder = null;
       p.state = "idle";
       if (pa && pa.phase === "exit") {
         p.x = pa.doorX;
         p.z = pa.endZ;
         if (p.isParagliding) p.y = 85;
         else if (p.isHydroflying) p.y = 44;
+      } else if (pa && pa.phase === "vertical_exit") {
+        p.x = pa.endX !== undefined ? pa.endX : pa.doorX;
+        p.z = pa.endZ;
+        p.y = 0;
+        p.supportY = 0;
+        p.ladderPassThroughTimer = 18;
+        p.vPortalCooldown = 12;
+        const az = getActiveZone();
+        const safeP = pushOutOfSolidObstacles(p.x, p.z, 0, {
+          includeLadders: false,
+          maxZ: az && az.hasSwimmableLake ? (az.waterZStart || 536) - 10 : Z_MAX
+        });
+        p.x = safeP.x;
+        p.z = safeP.z;
       }
     }
-    if (pa && pa.phase === "exit") {
+    if (pa && (pa.phase === "exit" || pa.phase === "vertical_exit")) {
       game.mode = "street";
       syncHeaderButtonStates();
     }
@@ -2765,19 +2975,39 @@
       return;
     }
     pa.timer++;
-    if (pa.timer % 10 === 4 && audio.sfxLadderStep) {
+    if (pa.timer % 7 === 3 && audio.sfxLadderStep) {
       audio.sfxLadderStep();
     }
-    if (pa.timer === Math.round(pa.totalTicks * 0.80) && audio.sfxSlideDoor) {
+    if ((pa.phase === "enter" || pa.phase === "exit") && pa.timer === Math.round(pa.totalTicks * 0.80) && audio.sfxSlideDoor) {
       audio.sfxSlideDoor(false);
     }
 
     const u = Math.max(0, Math.min(1, pa.timer / pa.totalTicks));
     p._forcePortalWalk = true;
-    p._inDoorwayThreshold = true;
     p.state = "walk";
 
-    if (pa.phase === "enter") {
+    if (pa.phase === "vertical_enter") {
+      p._inDoorwayThreshold = false;
+      p.onLadder = Boolean(pa.isLadder);
+      p.x = pa.startX + (pa.endX - pa.startX) * u;
+      p.z = pa.startZ;
+      p.y = pa.startY + (pa.endY - pa.startY) * u;
+      p.scale = pa.verticalKind === "stairs_down" || pa.verticalKind === "climb_down" ? 1 - u * 0.16 : 1;
+      p._portalAlpha = u > 0.72 ? Math.max(0, 1 - (u - 0.72) / 0.28) : 1;
+      game.transitionAlpha = Math.max(game.transitionAlpha || 0, u > 0.65 ? (u - 0.65) * 2.1 : 0);
+    } else if (pa.phase === "vertical_exit") {
+      p._inDoorwayThreshold = false;
+      const moveU = Math.min(1, u / 0.78);
+      const stepOutU = Math.max(0, (u - 0.72) / 0.28);
+      p.onLadder = Boolean(pa.isLadder && u < 0.72);
+      p.x = pa.endX;
+      p.z = pa.startZ + (pa.endZ - pa.startZ) * stepOutU;
+      p.y = pa.startY + (pa.endY - pa.startY) * moveU;
+      p.scale = 0.86 + u * 0.14;
+      p._portalAlpha = u < 0.24 ? Math.max(0.2, u / 0.24) : 1;
+      if (game.transitionAlpha > 0) game.transitionAlpha = Math.max(0, game.transitionAlpha - 0.06);
+    } else if (pa.phase === "enter") {
+      p._inDoorwayThreshold = true;
       const walkU = Math.max(0, Math.min(1, (u - 0.12) / 0.68));
       const dx = pa.doorX - pa.startX;
       if (Math.abs(dx) > 3) p.facing = dx >= 0 ? 1 : -1;
@@ -2786,6 +3016,7 @@
       p.scale = 1 - walkU * 0.24;
       p._portalAlpha = walkU > 0.74 ? Math.max(0, 1 - (walkU - 0.74) / 0.26) : 1;
     } else {
+      p._inDoorwayThreshold = true;
       const walkU = Math.max(0, Math.min(1, (u - 0.14) / 0.72));
       p.x = pa.doorX;
       p.z = pa.startZ + (pa.endZ - pa.startZ) * walkU;
@@ -2798,7 +3029,7 @@
 
     if (
       pa.timer >= pa.totalTicks ||
-      (pa.timer >= 6 && (justPressed["Space"] || justPressed["Enter"] || justPressed["KeyJ"]))
+      (pa.timer >= 6 && (justPressed["Space"] || justPressed["Enter"] || justPressed["KeyJ"] || justPressed["Escape"]))
     ) {
       completePortalAnim();
     }
@@ -4002,7 +4233,7 @@
 
   function spawnHeroSummon(kind, count = 1, duration = 560, customPos = null) {
     const p = game.player;
-    const zone = ZONES[game.zoneIndex];
+    const zone = getActiveZone();
     const zoneW = zone.width;
     const baseX = customPos && typeof customPos.x === "number" ? customPos.x : p.x;
     const baseZ = customPos && typeof customPos.z === "number" ? customPos.z : p.z;
@@ -4047,7 +4278,7 @@
   // --- MOUSE TARGET RESOLUTION & LIVE RETICLE CONTROLLER FOR ALL 16 MYTHIC HEROES! ---
   function resolveMouseWorldTarget(screenX, screenY, forSkillTarget = null) {
     const p = game.player;
-    const zone = ZONES[game.zoneIndex];
+    const zone = getActiveZone();
     const st = forSkillTarget || game.skillTarget;
     if (!p || !zone) {
       return { worldX: 500, worldZ: 550, landingY: 0, onPlatform: false, lockedEnemy: null, selfTarget: false };
@@ -4213,7 +4444,7 @@
     p.skillCds[skKey] = cdDuration;
     game.skillTarget = null;
 
-    const zone = ZONES[game.zoneIndex];
+    const zone = getActiveZone();
     const sx = p.x - game.camX;
     const sy = p.z - p.y - 54;
     const hydroCoreMult = hasUnlockedPassive(p, "hydro_core") ? 1.20 : 1.0;
@@ -5730,7 +5961,7 @@
   function toggleParaglideMount() {
     const p = game.player;
     if (!p || game.mode !== "street" || (p.resurrectTimer || 0) > 0 || p.onLadder) return false;
-    const zone = ZONES[game.zoneIndex];
+    const zone = getActiveZone();
 
     if (p.paraglideMounted || p.isParagliding) {
       if (zone && zone.isParaglideZone && p.x >= (zone.cliffLaunchX || 740)) {
@@ -5796,7 +6027,7 @@
   function toggleWaterGearMount(preferMode = null) {
     const p = game.player;
     if (!p || game.mode !== "street" || (p.resurrectTimer || 0) > 0 || p.onLadder) return false;
-    const zone = ZONES[game.zoneIndex];
+    const zone = getActiveZone();
 
     if (!p.swimGear && !p.hydroflyGear) {
       audio.sfxError();
@@ -5911,7 +6142,7 @@
   // --- 🛡️ SWISS ARMY PANZER 87 (LEOPARD 2A4) TANK BOARDING / DEPLOYMENT / EXIT AT KKW LEIBSTADT! ---
   function boardSwissTank(fromDepot = false) {
     const p = game.player;
-    const zone = ZONES[game.zoneIndex];
+    const zone = getActiveZone();
     if (!p || !zone || !zone.isNuclearPlantZone) return false;
     if (p.inTank && (p.tankHp || 0) > 0) return true;
 
@@ -6005,7 +6236,7 @@
   function toggleEnterExitRobot() {
     const p = game.player;
     if (!p || game.mode !== "street" || (p.resurrectTimer || 0) > 0 || p.onLadder) return false;
-    const zone = ZONES[game.zoneIndex];
+    const zone = getActiveZone();
 
     if (zone && zone.isNuclearPlantZone) {
       if (p.inTank) {
@@ -6319,7 +6550,7 @@
       audio.sfxKO();
       triggerImpact(3, 7, 4.5);
 
-      const zone = ZONES[game.zoneIndex];
+      const zone = getActiveZone();
       if (e.isBeast) {
         const bQuote =
           e.isEnemyTank
@@ -6375,7 +6606,7 @@
 
   function beginHeroResurrection(costPaid, isFreeReincarnation = false) {
     const p = game.player;
-    const zone = ZONES[game.zoneIndex];
+    const zone = getActiveZone();
     const sx = p.x - game.camX;
     const sy = p.z - p.y - 54;
 
@@ -6634,7 +6865,7 @@
   // --- STREET UPDATE ---
   function updateStreet() {
     const p = game.player;
-    const zone = ZONES[game.zoneIndex];
+    const zone = getActiveZone();
 
     if (game.shakeTimer > 0) game.shakeTimer--;
 
@@ -6652,6 +6883,7 @@
     if (game.transitionAlpha > 0) game.transitionAlpha = Math.max(0, game.transitionAlpha - 0.045);
     if (p.comboWindowTimer > 0) p.comboWindowTimer--;
     if (p.dropThroughTimer > 0) p.dropThroughTimer--;
+    if ((p.vPortalCooldown || 0) > 0) p.vPortalCooldown--;
     if (p.tankRecoil > 0) p.tankRecoil--;
     if (p.tankCannonCd > 0) p.tankCannonCd--;
     if (p.tankMgCd > 0) p.tankMgCd--;
@@ -6828,6 +7060,25 @@
       p.rootTimer = 0;
       p.slowTimer = 0;
     } else {
+      const mashBreak =
+        (p.stunTimer > 0 || p.rootTimer > 0 || p.dizzyTimer > 0) &&
+        (justPressed["Space"] ||
+          justPressed["KeyJ"] ||
+          justPressed["KeyK"] ||
+          justPressed["KeyA"] ||
+          justPressed["KeyD"] ||
+          justPressed["ArrowLeft"] ||
+          justPressed["ArrowRight"]);
+      if (mashBreak) {
+        const hadLock = p.stunTimer > 0 || p.rootTimer > 0;
+        p.stunTimer = Math.max(0, (p.stunTimer || 0) - 14);
+        p.rootTimer = Math.max(0, (p.rootTimer || 0) - 14);
+        p.dizzyTimer = Math.max(0, (p.dizzyTimer || 0) - 14);
+        if (hadLock && p.stunTimer === 0 && p.rootTimer === 0) {
+          addHitSparks(p.x - game.camX, p.z - (p.y || 0) - 48, "#fde047", 8);
+          addFloatText("⚡ SHAKE FREE!", p.x - game.camX, p.z - (p.y || 0) - 96, "#4ade80");
+        }
+      }
       if (p.stunTimer > 0) p.stunTimer--;
       if (p.dizzyTimer > 0) p.dizzyTimer--;
       if (p.rootTimer > 0) p.rootTimer--;
@@ -7019,6 +7270,7 @@
     const nearMicroDock = findNearbyMicroDock();
     const nearFountain = findNearbyFountain();
     const nearLadder = findNearbyLadder();
+    const nearVPortal = findNearbyVerticalPortal();
 
     // Open Rooftop Treasure Chest or Ground/Platform ? Mystery Box via [E]!
     for (const ch of game.chests) {
@@ -7038,10 +7290,25 @@
       }
     }
 
-    // Grab Ladder with [W / ↑] (climb up) or [S / ↓] at top of catwalk (climb down)!
-    if (!p.onLadder && nearLadder && p.stunTimer <= 0 && p.rootTimer <= 0) {
-      const wantUp = (keys["ArrowUp"] || keys["KeyW"]) && p.y < nearLadder.topY - 6 && !nearDoor && !nearTransit && !nearElev && !nearFox;
-      const wantDown = (keys["ArrowDown"] || keys["KeyS"]) && Math.abs(p.y - nearLadder.topY) <= 12;
+    // Grab Ladder with pure [W / ↑] (never accidentally glues you while walking diagonally W+A/W+D!) or [S / ↓] at top of catwalk!
+    const pressingHorizontal = Boolean(keys["ArrowLeft"] || keys["KeyA"] || keys["ArrowRight"] || keys["KeyD"]);
+    if (!p.onLadder && nearLadder && (p.vPortalCooldown || 0) <= 0 && p.stunTimer <= 0 && p.rootTimer <= 0) {
+      const alignedWithLadder = Math.abs(p.x - nearLadder.x) <= 28;
+      const wantUp =
+        (keys["ArrowUp"] || keys["KeyW"]) &&
+        !pressingHorizontal &&
+        alignedWithLadder &&
+        p.y < nearLadder.topY - 6 &&
+        !nearDoor &&
+        !nearTransit &&
+        !nearElev &&
+        !nearFox;
+      const wantDown =
+        nearLadder.targetLevel === undefined &&
+        (keys["ArrowDown"] || keys["KeyS"]) &&
+        !pressingHorizontal &&
+        alignedWithLadder &&
+        Math.abs(p.y - nearLadder.topY) <= 12;
       if (wantUp || wantDown) {
         p.onLadder = true;
         p.activeLadder = nearLadder;
@@ -7059,8 +7326,30 @@
     // Explicit [E] / [Enter] interaction — walking UP with [W / ↑] never accidentally sucks you into shops or stations!
     const interactPressed = !p.onLadder && (justPressed["KeyE"] || justPressed["Enter"]);
 
-    // 0b. 26-CANTON SWISS CONFEDERATION MISSION POST ([E])!
-    const currCantonCode = getZoneCantonCode ? getZoneCantonCode(zone) : null;
+    // 0a. VERTICAL SCENE PORTALS (CLIMB UP LADDER/STAIRS TO UPPER FLOOR OR DESCEND STAIRS/MANHOLE TO UNDERGROUND)!
+    if (!p.onLadder && nearVPortal && p.stunTimer <= 0 && p.rootTimer <= 0) {
+      const canAutoDir = (p.vPortalCooldown || 0) <= 0;
+      const centeredOnPortal = Math.abs(p.x - nearVPortal.x) <= 32 && Math.abs(p.z - nearVPortal.z) <= 22;
+      const wantStairsUp =
+        nearVPortal.dir === "up" &&
+        nearVPortal.style === "stairs" &&
+        !nearDoor &&
+        !nearTransit &&
+        !nearElev &&
+        !nearFox &&
+        (interactPressed || (canAutoDir && centeredOnPortal && (justPressed["ArrowUp"] || justPressed["KeyW"])));
+      const wantLadderUpByE = nearVPortal.dir === "up" && nearVPortal.style === "ladder" && interactPressed;
+      const wantGoDown =
+        nearVPortal.dir === "down" &&
+        (interactPressed || (canAutoDir && centeredOnPortal && (justPressed["ArrowDown"] || justPressed["KeyS"])));
+      if (wantStairsUp || wantLadderUpByE || wantGoDown) {
+        startVerticalPortalTransition(nearVPortal);
+        return;
+      }
+    }
+
+    // 0b. 26-CANTON SWISS CONFEDERATION MISSION POST ([E]) — Street level only!
+    const currCantonCode = !zone.isSubScene && getZoneCantonCode ? getZoneCantonCode(zone) : null;
     const currCantonPostX = currCantonCode && getCantonPostX ? getCantonPostX(zone) : null;
     if (currCantonCode && currCantonPostX !== null && Math.abs(p.x - currCantonPostX) <= 78 && interactPressed) {
       if (game.completedCantons.has(currCantonCode)) {
@@ -7203,8 +7492,8 @@
       }
     }
 
-    // 0f. ⚛️ CERN OP ANTIMATTER: LHC CONTAINMENT CONSOLE ([E]) IN ZONE 14!
-    if (zone.id === 14 && interactPressed && !nearTransit && Math.abs(p.x - 1580) <= 115) {
+    // 0f. ⚛️ CERN OP ANTIMATTER: LHC CONTAINMENT CONSOLE ([E]) IN ZONE 14 (Street level)!
+    if (!zone.isSubScene && zone.id === 14 && interactPressed && !nearTransit && Math.abs(p.x - 1580) <= 115) {
       const cOp = game.story && game.story.specialOps ? game.story.specialOps.cern : null;
       if (cOp && cOp.completed) {
         addBubble("✅ CERN LHC ANTIMATTER VAULT ALREADY LOCKED!", p, 70);
@@ -7388,12 +7677,18 @@
       p.blinkHide = false;
     }
 
-    // Safety Guard: Never leave a living non-resurrecting player stuck in "down" or airborne "plungeslam" over water/flight!
+    // Safety Guards: Never leave a living hero stuck in stale action/ladder/plungeslam states!
+    if (p.onLadder && !p.activeLadder) {
+      p.onLadder = false;
+    }
     if ((p.resurrectTimer || 0) <= 0 && p.hp > 0 && p.state === "down") {
       p.state = "idle";
       p.stateTimer = 0;
     }
-    if (p.state === "plungeslam" && (p.isHydroflying || p.isParagliding || p.inFighterJet || p.inWater)) {
+    if (
+      p.state === "plungeslam" &&
+      (p.isHydroflying || p.isParagliding || p.inFighterJet || p.inWater || (p.stateTimer || 0) <= 0 || (p.y <= (p.supportY || 0) + 1 && p.vy === 0))
+    ) {
       p.state = "idle";
       p.stateTimer = 0;
     }
@@ -7416,6 +7711,11 @@
           p.acroSpin = false;
         }
       }
+    } else if (p.state === "hurt" || p.state === "punch" || p.state === "kick" || p.state === "down") {
+      p.state = "idle";
+      p.stoneHandsFx = false;
+      p.dragonFeetFx = false;
+      p.acroSpin = false;
     }
 
     let inputDx = 0;
@@ -7438,6 +7738,7 @@
       if (p.stunTimer > 0 || p.state === "hurt" || p.state === "down") {
         p.onLadder = false;
         p.activeLadder = null;
+        p.ladderPassThroughTimer = 16;
       } else if (justPressed["Space"] || justPressed["KeyL"]) {
         p.onLadder = false;
         p.activeLadder = null;
@@ -7447,9 +7748,33 @@
         if (inputDx !== 0) p.facing = inputDx;
         p.state = "jump";
         audio.sfxJump();
+      } else if (
+        (inputDx !== 0 && inputDz === 0 && p.y <= (lad.bottomY || 0) + 36) ||
+        justPressed["KeyJ"] ||
+        justPressed["KeyK"] ||
+        justPressed["KeyZ"] ||
+        justPressed["KeyX"]
+      ) {
+        // Instantly step off the ladder if pressing Left/Right near the ground OR pressing Attack — NEVER feel glued/frozen!
+        p.onLadder = false;
+        p.activeLadder = null;
+        p.ladderPassThroughTimer = 18;
+        p.vPortalCooldown = 14;
+        if (p.y <= (lad.bottomY || 0) + 36) {
+          p.y = lad.bottomY || 0;
+          p.supportY = 0;
+          p.z = Math.min(Z_MAX, lad.z + 18);
+        }
+        if (inputDx !== 0) {
+          p.facing = inputDx;
+          p.vx = inputDx * 4.5;
+          p.state = "walk";
+        } else {
+          p.state = "idle";
+        }
       } else {
         if (inputDx !== 0) p.facing = inputDx;
-        const climbDelta = -inputDz * 3.9;
+        const climbDelta = -inputDz * 4.4;
         if (climbDelta !== 0) {
           p.y += climbDelta;
           p.state = "walk";
@@ -7462,6 +7787,13 @@
           p.state = "idle";
         }
         if (p.y >= lad.topY) {
+          if (lad.targetLevel !== undefined) {
+            // Reached the top of a Vertical Scene Ladder -> Transition straight into the Upper Floor / Street!
+            p.onLadder = false;
+            p.activeLadder = null;
+            enterVerticalFloorNow(lad);
+            return;
+          }
           p.y = lad.topY;
           p.supportY = lad.topY;
           p.onLadder = false;
@@ -7844,7 +8176,7 @@
       }
     }
 
-    // Crosswalk Street Transitions
+    // Crosswalk / Skybridge / Underground Tunnel Horizontal Transitions (preserves current verticalLevel!)
     if (
       zone.walkRight !== null &&
       zone.walkRight !== undefined &&
@@ -7853,7 +8185,7 @@
         (p.x >= zone.width - 155 && (justPressed["KeyE"] || justPressed["Enter"])))
     ) {
       audio.sfxDoor();
-      loadZone(zone.walkRight, 145);
+      loadZone(zone.walkRight, 145, false, game.verticalLevel || 0);
       return;
     }
 
@@ -7866,7 +8198,9 @@
     ) {
       audio.sfxDoor();
       const prevId = zone.walkLeft;
-      loadZone(prevId, ZONES[prevId].width - 145);
+      const vLvl = game.verticalLevel || 0;
+      const targetPrev = vLvl && buildSubLevelZone ? buildSubLevelZone(ZONES[prevId], vLvl) : ZONES[prevId];
+      loadZone(prevId, targetPrev.width - 145, false, vLvl);
       return;
     }
 
@@ -9319,14 +9653,15 @@
 
           if (e.spawnSlotKey) {
             if (!game.zoneRespawnState) game.zoneRespawnState = {};
-            if (!game.zoneRespawnState[game.zoneIndex]) {
-              game.zoneRespawnState[game.zoneIndex] = {
+            const rKey = getRespawnKey(game.zoneIndex, game.verticalLevel || 0);
+            if (!game.zoneRespawnState[rKey]) {
+              game.zoneRespawnState[rKey] = {
                 killedSlots: new Set(),
                 lastKillEpoch: game.nocturnalEpochs || 0,
                 playerHasLeftSinceKill: false
               };
             }
-            const zr = game.zoneRespawnState[game.zoneIndex];
+            const zr = game.zoneRespawnState[rKey];
             zr.killedSlots.add(e.spawnSlotKey);
             zr.lastKillEpoch = game.nocturnalEpochs || 0;
             zr.playerHasLeftSinceKill = false;
@@ -10061,7 +10396,7 @@
   // --- HUD WITH TRILINGUAL LABELS & ALL 16 MYTHIC HERO ABILITY BARS! ---
   function drawHUD() {
     const p = game.player;
-    const zone = ZONES[game.zoneIndex];
+    const zone = getActiveZone();
     const ultOn = p.demonTimer > 0 || p.ultTimer > 0;
 
     drawRect(ctx, 0, 0, VIEW_W, 64, "rgba(9, 13, 22, 0.93)");
@@ -10542,6 +10877,36 @@
         outline: null
       }
     );
+
+    // LIVE VERTICAL FLOOR INDICATOR (2F UPPER ROOFTOP / 1F STREET / B1 UNDERGROUND)!
+    const baseZ = ZONES[game.zoneIndex];
+    const vSpec = zoneSupportsVerticalScenes ? zoneSupportsVerticalScenes(baseZ) : null;
+    if (vSpec && (vSpec.hasUpper || vSpec.hasUnderground)) {
+      const vLvl = game.verticalLevel || 0;
+      const fBg =
+        vLvl > 0
+          ? "rgba(3, 105, 161, 0.90)"
+          : vLvl < 0
+          ? "rgba(120, 53, 15, 0.92)"
+          : "rgba(15, 23, 42, 0.86)";
+      const fBorder = vLvl > 0 ? "#38bdf8" : vLvl < 0 ? "#facc15" : "#64748b";
+      const fText =
+        vLvl > 0
+          ? "🏢 2F UPPER FLOOR  •  ▼ 1F STREET"
+          : vLvl < 0
+          ? "🚇 B1 UNDERGROUND  •  ▲ 1F STREET"
+          : vSpec.hasUpper && vSpec.hasUnderground
+          ? "🏙️ 1F STREET  •  ▲ 2F LADDER/STAIRS  ▼ B1"
+          : "🏙️ 1F STREET  •  ▼ B1 CAVERN";
+      drawRoundedBox(ctx, VIEW_W - 298, 132, 286, 26, 7, fBg, fBorder, 1.8);
+      drawCrispText(ctx, fText, VIEW_W - 155, 149, {
+        size: 11.2,
+        align: "center",
+        family: FONT_MONO,
+        color: vLvl > 0 ? "#e0f2fe" : vLvl < 0 ? "#fef08a" : "#cbd5e1",
+        outline: null
+      });
+    }
   }
 
   function drawSpeechBubbles() {
@@ -10609,12 +10974,13 @@
   }
 
   function drawStreetScene(time) {
-    const zone = ZONES[game.zoneIndex];
+    const zone = getActiveZone();
     const nearDoor = findNearbyDoor();
     const nearTransit = findNearbyTransitStop();
     const nearFountain = findNearbyFountain();
     const nearLadder = findNearbyLadder();
-    const storyNPC = getZoneStoryNPC(game.zoneIndex, game.story, game.bossDefeated);
+    const nearVPortal = findNearbyVerticalPortal();
+    const storyNPC = game.verticalLevel ? null : getZoneStoryNPC(game.zoneIndex, game.story, game.bossDefeated);
 
     ctx.save();
     if (game.shakeTimer > 0) {
@@ -10660,6 +11026,21 @@
         z: lad.z + 0.5,
         draw: () => drawLadderObject(ctx, lad, game.camX, Boolean(nearLadder && nearLadder.id === lad.id && !game.player.onLadder), time)
       });
+    }
+    if (game.verticalPortals && game.verticalPortals.length > 0 && drawVerticalPortal) {
+      for (const vp of game.verticalPortals) {
+        renderables.push({
+          z: vp.dir === "down" ? vp.z - 1.5 : vp.z - 0.5,
+          draw: () =>
+            drawVerticalPortal(
+              ctx,
+              vp,
+              game.camX,
+              Boolean(nearVPortal && nearVPortal.id === vp.id && !game.player.onLadder && game.mode === "street"),
+              time
+            )
+        });
+      }
     }
     for (const ch of game.chests) {
       renderables.push({
@@ -11607,6 +11988,20 @@
       render(now);
     } catch (err) {
       console.error("[Limmat City Ransom] Loop recovered from frame error:", err);
+      accumulator = 0;
+      for (const k in justPressed) delete justPressed[k];
+      if (game.mode === "portal_anim") {
+        game.portalAnim = null;
+        game.mode = "street";
+        if (game.player) {
+          game.player.onLadder = false;
+          game.player.activeLadder = null;
+          game.player._portalAlpha = 1;
+          game.player._forcePortalWalk = false;
+          game.player.scale = 1;
+          game.player.state = "idle";
+        }
+      }
       try {
         ctx.setTransform(1, 0, 0, 1, 0, 0);
       } catch (_) {}
@@ -11615,7 +12010,7 @@
 
   function computeActiveMissionWaypoint() {
     const p = game.player;
-    const zone = ZONES[game.zoneIndex];
+    const zone = getActiveZone();
     if (!p || !zone || !game.story || !game.story.specialOps) return null;
     const ops = game.story.specialOps;
     let activeId = game.story.trackedMissionId || "main";
@@ -11822,7 +12217,7 @@
       atkCd: 12,
       atkAnim: 0
     };
-    fedSummon.z = clampSummonZToDryLand(fedSummon, fedSummon.z, ZONES[game.zoneIndex]);
+    fedSummon.z = clampSummonZToDryLand(fedSummon, fedSummon.z, getActiveZone());
     game.summons.push(fedSummon);
   }
 
@@ -11869,7 +12264,7 @@
 
   function clampSummonZToDryLand(sm, rawZ, zone) {
     const zVal = typeof rawZ === "number" ? rawZ : 560;
-    const activeZone = zone || (ZONES && ZONES[game.zoneIndex]);
+    const activeZone = zone || getActiveZone();
     if (activeZone && activeZone.hasSwimmableLake && !isFlyingOrWaterSummon(sm)) {
       const maxDryZ = (activeZone.waterZStart || 590) - 10;
       return Math.max(Z_MIN + 10, Math.min(maxDryZ, zVal));
@@ -11901,6 +12296,9 @@
     return Math.max(0.75, agiFactor * passiveFactor * buffFactor);
   }
 
+  window.ZCR.getActiveZone = getActiveZone;
+  window.ZCR.startVerticalPortalTransition = startVerticalPortalTransition;
+  window.ZCR.enterVerticalFloorNow = enterVerticalFloorNow;
   window.ZCR.triggerFedererMissionBlessing = triggerFedererMissionBlessing;
   window.ZCR.isFlyingOrWaterSummon = isFlyingOrWaterSummon;
   window.ZCR.clampSummonZToDryLand = clampSummonZToDryLand;

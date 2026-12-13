@@ -3866,8 +3866,453 @@
     { squadName: "ARMORED TANK DIVISION", enemyType: "terrorist_tank" }
   ];
 
+  function zoneSupportsVerticalScenes(zone) {
+    if (
+      !zone ||
+      zone.isParaglideZone ||
+      zone.isAirBaseZone ||
+      zone.isNuclearPlantZone ||
+      zone.isBunkerZone ||
+      zone.isIndoorPool ||
+      (zone.towerFloor && zone.towerFloor > 1)
+    ) {
+      return {
+        hasUpper: false,
+        hasUnderground: false,
+        upperKind: null,
+        upperEntryStyle: null,
+        underKind: null,
+        underEntryStyle: null
+      };
+    }
+    if (zone.isSkiZone) {
+      return {
+        hasUpper: false,
+        hasUnderground: true,
+        upperKind: null,
+        upperEntryStyle: null,
+        underKind: "cavern",
+        underEntryStyle: "stairs"
+      };
+    }
+    const th = zone.theme || "street";
+    const isTech = [
+      "poly",
+      "honggerberg",
+      "irchel",
+      "google",
+      "cern",
+      "roche",
+      "silicon_valley",
+      "sf_ai_labs",
+      "sf_soma",
+      "sv_bigtech",
+      "sv_gpu_forge",
+      "sv_sandhill",
+      "prime_lobby",
+      "airport"
+    ].includes(th);
+    const isAlpine =
+      ["swiss_forest", "alps", "heididorf", "uetliberg", "interlaken", "zoo"].includes(th) ||
+      Boolean(zone.cantonAlps);
+    const isHistoric = [
+      "grossmunster",
+      "opernhaus",
+      "landesmuseum",
+      "munich",
+      "london",
+      "paris",
+      "luzern",
+      "basel",
+      "global_metro"
+    ].includes(th);
+    const isFinance =
+      zone.id === 1 || zone.id === 2 || zone.id === 128 || th === "bahnhof" || th === "sv_sandhill";
+
+    const upperKind = isTech ? "skybridge" : isAlpine ? "cliff_ridge" : "rooftop";
+    const upperEntryStyle = isAlpine ? "ladder" : zone.id % 2 === 0 ? "ladder" : "stairs";
+    const underKind = isTech
+      ? "server_under"
+      : isAlpine
+      ? "cavern"
+      : isFinance
+      ? "vault"
+      : isHistoric
+      ? "catacomb"
+      : "subway";
+    const underEntryStyle =
+      isTech || isAlpine
+        ? zone.id % 2 === 0
+          ? "manhole"
+          : "stairs"
+        : zone.id % 3 === 0
+        ? "manhole"
+        : "stairs";
+
+    return {
+      hasUpper: true,
+      hasUnderground: true,
+      upperKind,
+      upperEntryStyle,
+      underKind,
+      underEntryStyle
+    };
+  }
+
+  function getZoneVerticalPortalAnchors(baseZone) {
+    const spec = zoneSupportsVerticalScenes(baseZone);
+    if (!baseZone || (!spec.hasUpper && !spec.hasUnderground)) {
+      return { spec, upX: null, downX: null, upZ: 458, downZ: 468 };
+    }
+    const cPostX = getCantonPostX(baseZone);
+    const microDockX = getZoneMicromobilityDockX(baseZone);
+    const blockedXs = [
+      ...(baseZone.doors || []).map((d) => d.x),
+      ...(baseZone.transitStops || []).map((s) => s.x),
+      ...(baseZone.elevators || []).map((e) => e.x),
+      baseZone.foxtrailPost ? baseZone.foxtrailPost.x : -999,
+      cPostX !== null ? cPostX : -999,
+      microDockX !== null ? microDockX : -999
+    ];
+    const findPortalX = (preferred, extraBlocked = [], minGap = 135) => {
+      const allBlocked = [...blockedXs, ...extraBlocked];
+      for (const offset of [0, 125, -125, 240, -240, 360, -360, 480, -480]) {
+        const cand = Math.max(250, Math.min(baseZone.width - 250, preferred + offset));
+        if (allBlocked.every((bx) => Math.abs(cand - bx) >= minGap)) {
+          return cand;
+        }
+      }
+      return Math.max(250, Math.min(baseZone.width - 250, preferred));
+    };
+
+    const upX = spec.hasUpper ? findPortalX(Math.round(baseZone.width * 0.56), [], 130) : null;
+    const downX = spec.hasUnderground
+      ? findPortalX(Math.round(baseZone.width * 0.34), upX !== null ? [upX] : [], 165)
+      : null;
+    const maxDryZ = baseZone.hasSwimmableLake
+      ? Math.min(502, (baseZone.waterZStart || (baseZone.isIndoorPool ? 492 : 536)) - 26)
+      : 610;
+    const upZ = Math.min(maxDryZ - 14, baseZone.hasSwimmableLake ? 452 : 458);
+    const downZ =
+      spec.underEntryStyle === "manhole"
+        ? Math.min(maxDryZ, baseZone.hasSwimmableLake ? 486 : 546)
+        : Math.min(maxDryZ - 8, baseZone.hasSwimmableLake ? 458 : 466);
+
+    return { spec, upX, downX, upZ, downZ };
+  }
+
+  function buildSubLevelZone(baseZone, verticalLevel) {
+    if (!baseZone || !verticalLevel) return baseZone;
+    const spec = zoneSupportsVerticalScenes(baseZone);
+    if (verticalLevel > 0 && !spec.hasUpper) return baseZone;
+    if (verticalLevel < 0 && !spec.hasUnderground) return baseZone;
+
+    const subWidth = Math.max(1920, Math.min(2400, Math.round((baseZone.width || 2200) * 0.85)));
+    const checkNeighbor = (nId) => {
+      if (nId === null || nId === undefined || !ZONES[nId]) return null;
+      const nSpec = zoneSupportsVerticalScenes(ZONES[nId]);
+      if (verticalLevel > 0 && nSpec.hasUpper) return nId;
+      if (verticalLevel < 0 && nSpec.hasUnderground) return nId;
+      return null;
+    };
+
+    if (verticalLevel > 0) {
+      const upperMeta = {
+        rooftop: {
+          theme: "upper_rooftop",
+          tag: "2F ROOFTOP",
+          titleSuffix: "ROOFTOP TERRACE (2F)",
+          subtitle: "High-Altitude Rooftop Arena • Skybridge & Ladder Access",
+          skyTop: "#0c4a6e",
+          skyBottom: "#7dd3fc",
+          streetColor: "#475569",
+          sidewalkColor: "#64748b"
+        },
+        skybridge: {
+          theme: "upper_skybridge",
+          tag: "2F SKYBRIDGE",
+          titleSuffix: "SKYBRIDGE DECK (2F)",
+          subtitle: "Upper Glass-and-Steel Lab Terrace • Skyline Panorama",
+          skyTop: "#0f172a",
+          skyBottom: "#38bdf8",
+          streetColor: "#334155",
+          sidewalkColor: "#475569"
+        },
+        cliff_ridge: {
+          theme: "upper_ridge",
+          tag: "UPPER RIDGE",
+          titleSuffix: "ALPINE CLIFF RIDGE (UPPER)",
+          subtitle: "High Mountain Cliff Ledge • Panoramic Peak Vista",
+          skyTop: "#0369a1",
+          skyBottom: "#bae6fd",
+          streetColor: "#64748b",
+          sidewalkColor: "#78716c"
+        }
+      }[spec.upperKind || "rooftop"];
+
+      return {
+        ...baseZone,
+        verticalLevel: 1,
+        parentZoneId: baseZone.id,
+        isSubScene: true,
+        isUpperFloor: true,
+        isUnderground: false,
+        width: subWidth,
+        name: `${baseZone.shortName} • ${upperMeta.titleSuffix}`,
+        shortName: `${baseZone.shortName} ${upperMeta.tag}`,
+        subtitle: upperMeta.subtitle,
+        theme: upperMeta.theme,
+        parentTheme: baseZone.theme,
+        skyTop: upperMeta.skyTop,
+        skyBottom: upperMeta.skyBottom,
+        streetColor: upperMeta.streetColor,
+        sidewalkColor: upperMeta.sidewalkColor,
+        hasSwimmableLake: false,
+        isIndoorPool: false,
+        isSkiZone: false,
+        hasStreetTram: false,
+        doors: [],
+        transitStops: [],
+        elevators: [],
+        props: [],
+        foxtrailPost: null,
+        walkLeft: checkNeighbor(baseZone.walkLeft),
+        walkRight: checkNeighbor(baseZone.walkRight),
+        levelBonus: 1,
+        initialWeapons: [
+          { type: "pipe", x: Math.round(subWidth * 0.28), z: 540 },
+          { type: "chain", x: Math.round(subWidth * 0.72), z: 575 }
+        ]
+      };
+    }
+
+    const underMeta = {
+      subway: {
+        theme: "under_subway",
+        tag: "B1 METRO",
+        titleSuffix: "UNDERGROUND METRO (B1)",
+        subtitle: "Subterranean Rail Concourse • Tunnel Passage & Vault Loot",
+        skyTop: "#090d16",
+        skyBottom: "#1e293b",
+        streetColor: "#1f2937",
+        sidewalkColor: "#334155"
+      },
+      vault: {
+        theme: "under_vault",
+        tag: "B1 VAULT",
+        titleSuffix: "SWISS GOLD VAULT (B1)",
+        subtitle: "Armored Subterranean Bank Vaults • High-Security Tunnel",
+        skyTop: "#090d16",
+        skyBottom: "#1e1b4b",
+        streetColor: "#1e293b",
+        sidewalkColor: "#475569"
+      },
+      catacomb: {
+        theme: "under_catacomb",
+        tag: "B1 CATACOMBS",
+        titleSuffix: "OLD TOWN CATACOMBS (B1)",
+        subtitle: "Vaulted Stone Cellar & Underground Smuggler Passage",
+        skyTop: "#0c0a09",
+        skyBottom: "#292524",
+        streetColor: "#292524",
+        sidewalkColor: "#44403c"
+      },
+      server_under: {
+        theme: "under_server",
+        tag: "B1 SERVER TUNNEL",
+        titleSuffix: "SUBTERRANEAN AI VAULT (B1)",
+        subtitle: "Underground Fiber Conduit & Liquid-Cooled Server Bunker",
+        skyTop: "#020617",
+        skyBottom: "#0f172a",
+        streetColor: "#0f172a",
+        sidewalkColor: "#1e293b"
+      },
+      cavern: {
+        theme: "under_cavern",
+        tag: "B1 CAVERN",
+        titleSuffix: "ALPINE CRYSTAL CAVERN (B1)",
+        subtitle: "Subterranean Glacial Mine Shaft & Smuggler Grotto",
+        skyTop: "#020617",
+        skyBottom: "#164e63",
+        streetColor: "#1e293b",
+        sidewalkColor: "#334155"
+      }
+    }[spec.underKind || "subway"];
+
+    return {
+      ...baseZone,
+      verticalLevel: -1,
+      parentZoneId: baseZone.id,
+      isSubScene: true,
+      isUpperFloor: false,
+      isUnderground: true,
+      width: subWidth,
+      name: `${baseZone.shortName} • ${underMeta.titleSuffix}`,
+      shortName: `${baseZone.shortName} ${underMeta.tag}`,
+      subtitle: underMeta.subtitle,
+      theme: underMeta.theme,
+      parentTheme: baseZone.theme,
+      skyTop: underMeta.skyTop,
+      skyBottom: underMeta.skyBottom,
+      streetColor: underMeta.streetColor,
+      sidewalkColor: underMeta.sidewalkColor,
+      hasSwimmableLake: false,
+      isIndoorPool: false,
+      isSkiZone: false,
+      hasStreetTram: false,
+      doors: [],
+      transitStops: [],
+      elevators: [],
+      props: [],
+      foxtrailPost: null,
+      walkLeft: checkNeighbor(baseZone.walkLeft),
+      walkRight: checkNeighbor(baseZone.walkRight),
+      levelBonus: 1,
+      initialWeapons: [
+        { type: "bat", x: Math.round(subWidth * 0.26), z: 552 },
+        { type: "pipe", x: Math.round(subWidth * 0.74), z: 572 }
+      ]
+    };
+  }
+
+  function getZoneVerticalPortals(zone) {
+    if (!zone) return [];
+    const baseZone = ZONES[zone.parentZoneId !== undefined ? zone.parentZoneId : zone.id] || zone;
+    const { spec, upX, downX, upZ, downZ } = getZoneVerticalPortalAnchors(baseZone);
+    const vLvl = zone.verticalLevel || 0;
+    const portals = [];
+    const subWidth = Math.max(1920, Math.min(2400, Math.round((baseZone.width || 2200) * 0.85)));
+    const mapToSubX = (streetX) =>
+      Math.max(250, Math.min(subWidth - 250, Math.round((streetX / (baseZone.width || 2200)) * subWidth)));
+
+    if (vLvl === 0) {
+      if (spec.hasUpper && upX !== null) {
+        const upLabel =
+          spec.upperKind === "skybridge"
+            ? "2F SKYBRIDGE"
+            : spec.upperKind === "cliff_ridge"
+            ? "UPPER RIDGE"
+            : "2F ROOFTOP";
+        portals.push({
+          id: `vport_up_${baseZone.id}`,
+          dir: "up",
+          style: spec.upperEntryStyle || "ladder",
+          targetLevel: 1,
+          x: upX,
+          z: upZ,
+          bottomY: 0,
+          topY: 168,
+          label: `▲ ${upLabel}`,
+          prompt: spec.upperEntryStyle === "stairs" ? "▲ UPSTAIRS [W / ↑ or E]" : "▲ CLIMB UP [W / ↑ or E]",
+          pairX: mapToSubX(upX)
+        });
+      }
+      if (spec.hasUnderground && downX !== null) {
+        const downLabel =
+          spec.underKind === "vault"
+            ? "B1 VAULT"
+            : spec.underKind === "catacomb"
+            ? "B1 CATACOMBS"
+            : spec.underKind === "server_under"
+            ? "B1 AI TUNNEL"
+            : spec.underKind === "cavern"
+            ? "B1 CAVERN"
+            : "B1 SUBWAY";
+        portals.push({
+          id: `vport_down_${baseZone.id}`,
+          dir: "down",
+          style: spec.underEntryStyle || "stairs",
+          targetLevel: -1,
+          x: downX,
+          z: downZ,
+          bottomY: 0,
+          topY: 0,
+          label: `▼ ${downLabel}`,
+          prompt: spec.underEntryStyle === "manhole" ? "▼ CLIMB DOWN [S / ↓ or E]" : "▼ GO DOWN [S / ↓ or E]",
+          isSubwayStairs: spec.underEntryStyle !== "manhole",
+          pairX: mapToSubX(downX)
+        });
+      }
+    } else if (vLvl > 0 && upX !== null) {
+      const retX = mapToSubX(upX);
+      const isLadder = spec.upperEntryStyle === "ladder";
+      portals.push({
+        id: `vport_ret_down_${baseZone.id}`,
+        dir: "down",
+        style: isLadder ? "manhole" : "stairs",
+        isRoofHatch: isLadder,
+        targetLevel: 0,
+        x: retX,
+        z: isLadder ? 506 : 466,
+        bottomY: 0,
+        topY: 0,
+        label: "▼ 1F STREET",
+        prompt: isLadder ? "▼ LADDER DOWN [S / ↓ or E]" : "▼ STAIRS DOWN [S / ↓ or E]",
+        pairX: upX
+      });
+    } else if (vLvl < 0 && downX !== null) {
+      const retX = mapToSubX(downX);
+      const isLadder = spec.underEntryStyle === "manhole";
+      portals.push({
+        id: `vport_ret_up_${baseZone.id}`,
+        dir: "up",
+        style: isLadder ? "ladder" : "stairs",
+        isUnderExit: true,
+        targetLevel: 0,
+        x: retX,
+        z: 458,
+        bottomY: 0,
+        topY: 168,
+        label: "▲ 1F STREET",
+        prompt: isLadder ? "▲ CLIMB TO STREET [W / ↑ or E]" : "▲ STAIRS TO STREET [W / ↑ or E]",
+        pairX: downX
+      });
+    }
+    return portals;
+  }
+
   function getZoneEnemySquadPlan(zone) {
     if (!zone) return { squadName: "KARATE SQUAD", enemyType: "karate", roster: ["karate"] };
+    if (zone.verticalLevel && zone.verticalLevel !== 0) {
+      const baseZone = ZONES[zone.parentZoneId !== undefined ? zone.parentZoneId : zone.id];
+      const streetPlan = baseZone ? getZoneEnemySquadPlan(baseZone) : { enemyType: "karate" };
+      if (zone.verticalLevel > 0) {
+        const upperPool = [
+          { enemyType: "boxer", squadName: "ROOFTOP HEAVYWEIGHT BOXERS" },
+          { enemyType: "karate", squadName: "SKYLINE SHOTOKAN KARATEKA" },
+          { enemyType: "enemy_drone", squadName: "ROOFTOP HUNTER DRONES" },
+          { enemyType: "matrix_agent", squadName: "SKYBRIDGE MATRIX AGENTS" },
+          { enemyType: "soldier", squadName: "ROOFTOP COMMANDO SQUAD" },
+          { enemyType: "gym_bro", squadName: "ROOFTOP CYCLONE WRESTLERS" },
+          { enemyType: "axe_gang", squadName: "PENTHOUSE AXE GANG" },
+          { enemyType: "mech_bot", squadName: "SKY-DECK SECURITY ROBOTS" }
+        ].filter((p) => p.enemyType !== streetPlan.enemyType);
+        const pick = upperPool[(zone.id * 3 + 1) % upperPool.length];
+        return { squadName: pick.squadName, enemyType: pick.enemyType, roster: [pick.enemyType] };
+      }
+      const underBasePool =
+        zone.theme === "under_cavern"
+          ? [
+              { enemyType: "wolf", squadName: "CAVERN TIMBER WOLVES" },
+              { enemyType: "bear", squadName: "CAVERN GRIZZLY BEARS" },
+              { enemyType: "boar", squadName: "MINE TUNNEL WILD BOARS" },
+              { enemyType: "axe_gang", squadName: "SMUGGLER AXE GANG" },
+              { enemyType: "boxer", squadName: "UNDERGROUND RING BOXERS" },
+              { enemyType: "soldier", squadName: "TUNNEL COMMANDO UNIT" }
+            ]
+          : [
+              { enemyType: "axe_gang", squadName: "UNDERGROUND AXE SYNDICATE" },
+              { enemyType: "boxer", squadName: "SUBWAY RING BOXERS" },
+              { enemyType: "soldier", squadName: "UNDERGROUND COMMANDO UNIT" },
+              { enemyType: "gym_bro", squadName: "METRO CYCLONE WRESTLERS" },
+              { enemyType: "mech_bot", squadName: "VAULT GUARD ROBOTS" },
+              { enemyType: "karate", squadName: "SUBTERRANEAN KARATE CLAN" },
+              { enemyType: "matrix_agent", squadName: "VAULT MATRIX AGENTS" }
+            ];
+      const underPool = underBasePool.filter((p) => p.enemyType !== streetPlan.enemyType);
+      const pick = underPool[(zone.id * 5 + 2) % underPool.length];
+      return { squadName: pick.squadName, enemyType: pick.enemyType, roster: [pick.enemyType] };
+    }
     if (SCENE_ENEMY_PRESETS[zone.id]) {
       const p = SCENE_ENEMY_PRESETS[zone.id];
       return { squadName: p.squadName, enemyType: p.enemyType, roster: [p.enemyType] };
@@ -3888,7 +4333,8 @@
   function getZoneOutfitVariant(zone, templateKey) {
     const zId = zone ? zone.id : 0;
     const cCode = zone ? getZoneCantonCode(zone) : null;
-    const seed = (zId * 7 + (zone && zone.city ? zone.city.charCodeAt(0) : 13)) >>> 0;
+    const vSeedOff = zone && zone.verticalLevel ? (zone.verticalLevel > 0 ? 19 : 37) : 0;
+    const seed = (zId * 7 + vSeedOff + (zone && zone.city ? zone.city.charCodeAt(0) : 13)) >>> 0;
 
     if (templateKey === "boxer") {
       const rings = [
@@ -4036,15 +4482,58 @@
       };
     }
 
+    if (zone.isSubScene) {
+      const isUp = (zone.verticalLevel || 0) > 0;
+      const portals = getZoneVerticalPortals(zone);
+      const pBlocked = portals.map((pt) => pt.x);
+      const findSubX = (preferred, minGap = 155) => {
+        for (const off of [0, 140, -140, 260, -260, 380, -380]) {
+          const cand = Math.max(220, Math.min(zone.width - 220, preferred + off));
+          if (pBlocked.every((bx) => Math.abs(cand - bx) >= minGap)) return cand;
+        }
+        return Math.max(220, Math.min(zone.width - 220, preferred));
+      };
+      const sp1 = findSubX(Math.round(zone.width * 0.25), 145);
+      const sp2 = findSubX(Math.round(zone.width * 0.74), 145);
+      const ch1 = findSubX(Math.round(zone.width * 0.84), 155);
+      const ch2 = findSubX(Math.round(zone.width * 0.16), 155);
+      const mb1 = findSubX(Math.round(zone.width * 0.48), 140);
+      const pStyle = isUp ? "tech_pod" : "cargo_pallet";
+      const tag = isUp ? "up" : "sub";
+      return {
+        platforms: [
+          { id: `plat_${tag}_1_${zone.id}`, x: sp1, z: 530, w: 136, zHalf: 26, height: 52, style: pStyle },
+          { id: `plat_${tag}_2_${zone.id}`, x: sp2, z: 590, w: 136, zHalf: 26, height: 52, style: pStyle }
+        ],
+        ladders: [],
+        chests: [
+          { id: `chest_${tag}_1_${zone.id}`, x: ch1, z: 520, y: 0, rewardChf: isUp ? 210 : 240, rewardHp: 70, rewardMp: 60 },
+          { id: `chest_${tag}_2_${zone.id}`, x: ch2, z: 575, y: 0, rewardChf: isUp ? 175 : 195, rewardHp: 60, rewardMp: 50 }
+        ],
+        crates: [
+          { x: Math.max(200, sp1 + 98), z: 584, y: 0, kind: isUp ? "tech_crate" : "barrel" },
+          { x: sp2, z: 590, y: 52, kind: isUp ? "tech_crate" : "crate" }
+        ],
+        mysteryBoxes: [
+          { id: `mbox_${tag}_1_${zone.id}`, x: mb1, z: 560, y: 74, floating: true },
+          { id: `mbox_${tag}_2_${zone.id}`, x: sp1, z: 530, y: 52, floating: false }
+        ],
+        hazardKind: isUp ? "laser_drone" : "barrel"
+      };
+    }
+
     const cPostX = getCantonPostX(zone);
     const microDockX = getZoneMicromobilityDockX(zone);
+    const vAnchors = getZoneVerticalPortalAnchors(zone);
     const blockedXs = [
       ...(zone.doors || []).map((d) => d.x),
       ...(zone.transitStops || []).map((s) => s.x),
       ...(zone.elevators || []).map((e) => e.x),
       zone.foxtrailPost ? zone.foxtrailPost.x : -999,
       cPostX !== null ? cPostX : -999,
-      microDockX !== null ? microDockX : -999
+      microDockX !== null ? microDockX : -999,
+      vAnchors.upX !== null ? vAnchors.upX : -999,
+      vAnchors.downX !== null ? vAnchors.downX : -999
     ];
     const findClearX = (preferred, minGap = 135) => {
       for (const offset of [0, 120, -120, 230, -230, 340, -340]) {
@@ -4085,8 +4574,8 @@
     const ladders = [];
     const chests = [];
 
-    if (!zone.isSkiZone) {
-      // High Upper Balcony / Scaffolding / Lab Catwalk + Climbable Ladder!
+    if (!zone.isSkiZone && !vAnchors.spec.hasUpper) {
+      // Fallback elevated catwalk + ladder ONLY for special non-vertical-scene zones (e.g. indoor pool / tower upper floors)
       const deckW = 248;
       const deckH = 128;
       platforms.push({
@@ -4100,7 +4589,6 @@
         isCatwalk: true
       });
 
-      // Stepping-stone mid platform nearby so player can EITHER climb the ladder OR parkour-jump up!
       const stepX = Math.max(210, Math.min(zone.width - 210, highX - 185));
       platforms.push({
         id: `plat_step_${zone.id}`,
@@ -4128,11 +4616,20 @@
         y: deckH,
         opened: false
       });
+    } else if (!zone.isSkiZone) {
+      // Street-level reward chest perched cleanly on the left side of platform 2 (main 2F chests live upstairs!)
+      chests.push({
+        id: `chest_${zone.id}`,
+        x: p2X - 36,
+        z: platforms[1].z,
+        y: 54,
+        opened: false
+      });
     }
 
     const crates = [
       { x: Math.max(200, p1X + 95), z: Math.min(maxLandZ, zone.hasSwimmableLake ? 500 : 592), y: 0, kind: isHistoric ? "barrel" : "crate" },
-      { x: p2X, z: platforms[1].z, y: 54, kind: isLab ? "tech_crate" : "crate" }
+      { x: p2X + 36, z: platforms[1].z, y: 54, kind: isLab ? "tech_crate" : "crate" }
     ];
 
     // ? SERENDIPITY MYSTERY BOXES (Floating overhead to jump-bonk + on street/platforms — strictly spaced away from platforms!)
@@ -5932,6 +6429,9 @@
     getZoneEnemySquadPlan,
     getZoneOutfitVariant,
     getZoneVerticalLayout,
+    zoneSupportsVerticalScenes,
+    buildSubLevelZone,
+    getZoneVerticalPortals,
     getTimeOfDayInfo,
     getCityWeatherWeights,
     rollZoneWeather,
