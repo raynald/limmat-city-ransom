@@ -29,7 +29,7 @@
   function toggleHolidayMode() {
     return setHolidayMode(!holidayModeEnabled);
   } // "en" | "zh" | "de"
-  const GAME_VERSION = "2.3.0";
+  const GAME_VERSION = "3.0.0";
 
   const I18N = {
     en: {
@@ -55,13 +55,18 @@
       ctrlItem: "Use HP/MP Item",
       ctrlInteract: "Shop / Enter Station / Rega / Lift",
       ctrlMenus: "Mission / Stats",
-      titleBanner: "=== SWISS 26-CANTON STORY RPG — CHOOSE YOUR CANTON & FATE ===",
-      titleLine1: "1. SELECT YOUR SWISS CANTON HERO (26 Flag-Dressed Canton Champions, 104 Skills)!",
-      titleLine2: "2. BEGIN IN YOUR HOME CANTON — explore 140 Zones across Switzerland, 25 Countries & Silicon Valley!",
-      titleLine3: "3. CHOOSE MISSIONS & DIALOGUE — Success OR Failure dynamically branches Switzerland's story!",
-      titleLine4: "4. RIDE SBB, Trams, Lake Ships, Mountain Railways & Rega — unlock 4 Distinct Story Endings!",
+      titleBanner: "=== WORLD & SWISS OPEN-WORLD RPG — CHOOSE YOUR START CITY! ===",
+      titleLine1: "1. PICK ANY START CITY WORLDWIDE (Shanghai, Zürich, SF Silicon Valley, Tokyo, London, Paris & more)!",
+      titleLine2: "2. A RANDOM CHAMPION (from 26 Heroes & 104 Skills) is automatically assigned at start!",
+      titleLine3: "3. EXPLORE REAL 3D STREETS — Elevated Rings, Maglev 431, Metro Lines 1–18, SBB, BART & Landmarks!",
+      titleLine4: "4. COMPLETE MISSIONS & SPECIAL OPS — Success OR Failure dynamically branches the story!",
       titleLine5: "5. SWITCH UI LANGUAGE ANYTIME: English • 中文 • Deutsch!",
-      titleStartBtn: "CLICK OR PRESS [ENTER / SPACE] TO CHOOSE YOUR SWISS CANTON HERO!",
+      titleStartBtn: "CLICK OR PRESS [ENTER / SPACE] TO CHOOSE YOUR START CITY (RANDOM HERO)!",
+      citySelectTitle: "CHOOSE YOUR START CITY (26 COUNTRIES • 1 CITY PER COUNTRY • RANDOM HERO!)",
+      citySelectHint: "[◄/►/▲/▼ or CLICK] Pick Start City   •   [R] Random City   •   [ENTER] Launch with Random Hero!",
+      cityRandomBtn: "🎲 RANDOM CITY [R]",
+      cityRandomHeroLabel: "🎲 RANDOM HERO AT LAUNCH",
+      cityRandomHeroSub: "Auto-assigned from 26 Heroes (104 Skills)!",
       heroSelectTitle: "CHOOSE YOUR SWISS CANTON HERO (26 CANTON FLAG CHAMPIONS!)",
       heroSelectHint: "[◄/►/▲/▼ or CLICK] Pick Canton   •   [R] Random   •   [ENTER] Start Story in Home Canton!",
       heroRandomBtn: "🎲 RANDOM CANTON [R]",
@@ -299,13 +304,18 @@
       ctrlItem: "使用红蓝补给",
       ctrlInteract: "进店 / 进车站 / Rega停机坪 / 电梯",
       ctrlMenus: "任务 / 状态",
-      titleBanner: "=== 瑞士 26 州剧情向 RPG —— 选州英雄、游全瑞、定命运 ===",
-      titleLine1: "1. 从瑞士全部 26 个州挑选专属【州旗服饰英雄】（共 104 个特色技能）！",
-      titleLine2: "2. 直接从你的家乡州启程 —— 畅游全瑞士、25国国际大都会与旧金山硅谷共 140 个特色场景！",
-      titleLine3: "3. 自由接取剧情任务与分支抉择 —— 任务【成功】或【失败】都会真正改变剧情走向！",
-      titleLine4: "4. 搭乘 SBB 列车、湖船、登山缆车与 Rega 直升机，解锁 4 种截然不同的多分支结局！",
+      titleBanner: "=== 全球与瑞士实景开放世界 RPG —— 自由选择出发城市！ ===",
+      titleLine1: "1. 自由选择全球 28 座出发城市（上海、苏黎世、旧金山硅谷、北京、香港、东京、伦敦、巴黎等）！",
+      titleLine2: "2. 开局自动随机分配 1 名英雄（26位特色英雄 · 104个技能），无需繁琐选人直接开玩！",
+      titleLine3: "3. 畅游真实 3D 城市街景 —— 上海磁浮431/1-18号线/外中内环、瑞士SBB/VBZ、硅谷湾区！",
+      titleLine4: "4. 自由接取剧情任务与特别行动 —— 任务【成功】或【失败】都会真正改变剧情走向！",
       titleLine5: "5. 随时切换纯正界面语言：English • 中文 • Deutsch！",
-      titleStartBtn: "点击画面或按 [ENTER / 空格] 选择你的瑞士州英雄！",
+      titleStartBtn: "点击画面或按 [ENTER / 空格] 选择出发城市（开局随机英雄）！",
+      citySelectTitle: "选择你的出发城市（全球 26 国 · 一国一城 · 开局随机英雄！）",
+      citySelectHint: "[方向键 / 点击] 选择出发城市   •   [R] 随机城市   •   [ENTER] 随机英雄立即启程！",
+      cityRandomBtn: "🎲 随机城市 [R]",
+      cityRandomHeroLabel: "🎲 开局随机分配英雄",
+      cityRandomHeroSub: "从 26 位英雄 (104 技能) 中随机出战！",
       heroSelectTitle: "选择你的瑞士州代表英雄（26州州旗服饰 · 104技能 · 家乡州开局！）",
       heroSelectHint: "[方向键 / 点击] 选择瑞士州   •   [R] 随机州   •   [ENTER] 直接在家乡州开启剧情！",
       heroRandomBtn: "🎲 随机瑞士州 [R]",
@@ -539,17 +549,22 @@
       ctrlMove: "Bewegen / Leiter",
       ctrlCombat: "3er-Kombo / Sprung / ↓+J Slam",
       ctrlSkills: "Helden-Skills (4 = Lv.6 Ult)",
-      ctrlRobot: "Roboter Ein/Aus",
+      ctrlRobot: "Roboter [F] / Velo [V]",
       ctrlItem: "HP/MP-Item nutzen",
       ctrlInteract: "Laden / Station / Rega / Lift",
       ctrlMenus: "Mission / Werte",
-      titleBanner: "=== SCHWEIZER 26-KANTONE STORY-RPG — KANTON WÄHLEN & SCHICKSAL FORMEN ===",
-      titleLine1: "1. WÄHLE DEINEN KANTONSHELDEN aus allen 26 Schweizer Kantonen (104 Skills & Kantonsflaggen)!",
-      titleLine2: "2. STARTE IM HEIMATKANTON — 140 Zonen in der Schweiz, 25 Ländern & im Silicon Valley!",
-      titleLine3: "3. WÄHLE MISSIONEN & DIALOGE — Erfolg ODER Scheitern verändert den gesamten Story-Verlauf!",
-      titleLine4: "4. FAHRE MIT SBB, Tram, Schiff & Rega — schalte 4 verschiedene Story-Enden frei!",
+      titleBanner: "=== WELT- & SCHWEIZ OPEN-WORLD RPG — STARTSTADT WÄHLEN! ===",
+      titleLine1: "1. WÄHLE DEINE STARTSTADT WELTWEIT (Shanghai, Zürich, SF Silicon Valley, Tokio, London, Paris u.v.m.)!",
+      titleLine2: "2. EIN ZUFÄLLIGER HELD (aus 26 Helden & 104 Skills) wird beim Start automatisch zugewiesen!",
+      titleLine3: "3. ERLEBE ECHTE 3D-STÄDTE — Maglev 431, Metro 1–18, SBB, VBZ, BART & ikonische Wahrzeichen!",
+      titleLine4: "4. WÄHLE MISSIONEN & DIALOGE — Erfolg ODER Scheitern verändert den Story-Verlauf!",
       titleLine5: "5. SPRACHE JEDERZEIT WECHSELN: English • 中文 • Deutsch!",
-      titleStartBtn: "KLICKEN ODER [ENTER / LEERTASTE] ZUR 26-KANTONE HELDENAUSWAHL!",
+      titleStartBtn: "KLICKEN ODER [ENTER / LEERTASTE] ZUR STARTSTADT-AUSWAHL (ZUFALLSHELD)!",
+      citySelectTitle: "WÄHLE DEINE STARTSTADT (26 LÄNDER • 1 STADT PRO LAND • ZUFALLSHELD!)",
+      citySelectHint: "[PFEILTASTEN / KLICK] Stadt wählen   •   [R] Zufall   •   [ENTER] Mit Zufallsheld starten!",
+      cityRandomBtn: "🎲 ZUFALLSSTADT [R]",
+      cityRandomHeroLabel: "🎲 ZUFALLSHELD BEIM START",
+      cityRandomHeroSub: "Automatisch aus 26 Helden (104 Skills)!",
       heroSelectTitle: "WÄHLE DEINEN SCHWEIZER KANTONSHELDEN (26 KANTONE · START IM HEIMATKANTON!)",
       heroSelectHint: "[PFEILTASTEN / KLICK] Kanton wählen   •   [R] Zufall   •   [ENTER] Story im Heimatkanton starten!",
       heroRandomBtn: "🎲 ZUFALLS-KANTON [R]",
@@ -1423,6 +1438,46 @@
     }
   ];
 
+  // Complete Audit of ALL 26 Swiss Canton Heroes: Authentic Ranged (远程 — Archers, Mages, Druids, Shamans, Alchemists, Chronomancers) vs Melee (近战 — Knights, Titans, Blademasters, Duelists, Sentinels, Colossi)!
+  const HERO_COMBAT_PROFILES = {
+    // 13 RANGED HEROES (远程): fire visible arrows, elemental bolts, alchemical flasks, spirit darts & chrono-gears on [J] & [K]!
+    ai: { combatRange: "ranged", projKind: "hero_arrow",          projColor: "#f8fafc", projTrail: "#dc2626", projSpeed: 18.0 }, // Alpstein Bear Huntress (弓箭!)
+    nw: { combatRange: "ranged", projKind: "hero_arrow",          projColor: "#fde047", projTrail: "#dc2626", projSpeed: 18.0 }, // Stans Doublekey Ranger (弓箭!)
+    ar: { combatRange: "ranged", projKind: "hero_arrow",          projColor: "#f8fafc", projTrail: "#38bdf8", projSpeed: 17.8 }, // Säntis V-R Ranger (弓箭!)
+    lu: { combatRange: "ranged", projKind: "hero_frost_bolt",     projColor: "#38bdf8", projTrail: "#e0f2fe", projSpeed: 16.0 }, // Pilatus Frost Magus (冰霜法弹)
+    ag: { combatRange: "ranged", projKind: "hero_arcane_bolt",    projColor: "#38bdf8", projTrail: "#fde047", projSpeed: 16.2 }, // Aarau Three-River Mage (奥术法弹)
+    so: { combatRange: "ranged", projKind: "hero_fire_bolt",      projColor: "#f97316", projTrail: "#fde047", projSpeed: 16.0 }, // Baroque Flame Magus (烈焰火球)
+    zg: { combatRange: "ranged", projKind: "hero_gold_bolt",      projColor: "#facc15", projTrail: "#38bdf8", projSpeed: 16.4 }, // Zugersee Gold Broker (金策法弹)
+    bl: { combatRange: "ranged", projKind: "hero_alch_bolt",      projColor: "#ef4444", projTrail: "#4ade80", projSpeed: 15.6 }, // Liestal Red-Stab Alchemist (炼金魔药弹)
+    vs: { combatRange: "ranged", projKind: "hero_frost_bolt",     projColor: "#7dd3fc", projTrail: "#dc2626", projSpeed: 16.2 }, // Matterhorn 13-Star Wraith (寒冰星弹)
+    gl: { combatRange: "ranged", projKind: "hero_spirit_bolt",    projColor: "#fbbf24", projTrail: "#ef4444", projSpeed: 16.4 }, // Fridolin Pilgrim Sage (萨满灵弹)
+    vd: { combatRange: "ranged", projKind: "hero_lightning_bolt", projColor: "#4ade80", projTrail: "#fde047", projSpeed: 17.2 }, // Léman Liberté Oracle (雷霆法球)
+    sg: { combatRange: "ranged", projKind: "hero_nature_bolt",    projColor: "#22c55e", projTrail: "#bbf7d0", projSpeed: 16.0 }, // Abbey Fasces Druid (自然林弹)
+    ne: { combatRange: "ranged", projKind: "hero_chrono_disc",    projColor: "#facc15", projTrail: "#16a34a", projSpeed: 17.4 }, // La Chaux Chronomancer (时光齿轮飞刃)
+    // 13 MELEE HEROES (近战): close-quarters swords, hammers, axes, halberds, warglaives & crescent blades!
+    zh: { combatRange: "melee" },
+    be: { combatRange: "melee" },
+    ur: { combatRange: "melee" },
+    sz: { combatRange: "melee" },
+    ow: { combatRange: "melee" },
+    fr: { combatRange: "melee" },
+    bs: { combatRange: "melee" },
+    sh: { combatRange: "melee" },
+    gr: { combatRange: "melee" },
+    tg: { combatRange: "melee" },
+    ti: { combatRange: "melee" },
+    ge: { combatRange: "melee" },
+    ju: { combatRange: "melee" }
+  };
+  for (const h of MYTHIC_HEROES) {
+    const prof = HERO_COMBAT_PROFILES[h.id] || { combatRange: "melee" };
+    h.combatRange = prof.combatRange;
+    h.projKind = prof.projKind || null;
+    h.projColor = prof.projColor || h.accent || "#fde047";
+    h.projTrail = prof.projTrail || "#fde047";
+    h.projSpeed = prof.projSpeed || 16.5;
+  }
+
   // Legacy hero ID mapping (so old save/test calls like startNewGame("paladin") still map to their Canton Hero!)
   const LEGACY_HERO_ID_MAP = {
     paladin: "zh",
@@ -1711,10 +1766,22 @@
         color: "#93c5fd",
         outline: null
       });
+      const isRangedTile = hero.combatRange === "ranged";
+      const rngTag = isRangedTile
+        ? (currentLang === "zh" ? "远程" : currentLang === "de" ? "FERN" : "RNG")
+        : (currentLang === "zh" ? "近战" : currentLang === "de" ? "NAH" : "MEL");
       drawCrispText(ctx, `HP ${hero.baseHp} • MP ${hero.baseMp}`, rect.x + 54, rect.y + 59, {
-        size: 10,
+        size: 9.8,
         family: FONT_MONO,
         color: "#86efac",
+        outline: null
+      });
+      drawRoundedBox(ctx, rect.x + rect.w - 44, rect.y + 48, 38, 15, 4, isRangedTile ? "#0c4a6e" : "#7f1d1d", isRangedTile ? "#38bdf8" : "#f97316", 1);
+      drawCrispText(ctx, rngTag, rect.x + rect.w - 25, rect.y + 59, {
+        size: 9.2,
+        align: "center",
+        family: FONT_MONO,
+        color: isRangedTile ? "#7dd3fc" : "#fed7aa",
         outline: null
       });
     });
@@ -1753,7 +1820,19 @@
       128,
       { size: 11.5, color: "#93c5fd", outline: null }
     );
-    drawCrispText(ctx, locText(selHero.attr), 964, 144, { size: 11, color: "#86efac", outline: null });
+    const selIsRanged = selHero.combatRange === "ranged";
+    const selRangeLabel = selIsRanged
+      ? (currentLang === "zh"
+          ? (selHero.projKind === "hero_arrow" ? "🏹 远程弓箭" : "✨ 远程法术")
+          : currentLang === "de"
+          ? (selHero.projKind === "hero_arrow" ? "🏹 FERNKAMPF (BOGEN)" : "✨ FERNKAMPF (MAGIE)")
+          : (selHero.projKind === "hero_arrow" ? "🏹 RANGED (BOW)" : "✨ RANGED (MAGIC)"))
+      : (currentLang === "zh" ? "⚔️ 近战" : currentLang === "de" ? "⚔️ NAHKAMPF" : "⚔️ MELEE");
+    drawCrispText(ctx, `${locText(selHero.attr)}  •  ${selRangeLabel}`, 964, 144, {
+      size: 10.8,
+      color: selIsRanged ? "#7dd3fc" : "#86efac",
+      outline: null
+    });
 
     // Spotlight Pedestal & Animated Large Canton-Flag-Dressed Showcase Hero (strictly clipped below header!)
     const stagePhase = Math.floor(time / 900) % 3;
@@ -1857,6 +1936,293 @@
       size: 15.5,
       align: "center",
       color: "#ffffff"
+    });
+  }
+
+  // --- 26 PLAYABLE START CITIES WORLDWIDE — STRICTLY 1 CITY PER COUNTRY (ZERO DUPLICATE COUNTRIES! RANDOM HERO AT LAUNCH!) ---
+  const START_CITIES = [
+    // Row 1: Flagship Multi-District Open Worlds & Asia
+    { id: "zurich", zoneId: 0, country: "CH", isSwiss: true, regionTag: "SWITZERLAND", accent: "#dc2626",
+      name: { en: "Zürich", zh: "苏黎世", de: "Zürich" },
+      sub: { en: "Zürich HB • VBZ • SBB", zh: "苏黎世总站 • 利马特河", de: "Zürich HB • VBZ • SBB" },
+      desc: { en: "91-Hub Unified Switzerland Map — SBB Rail, VBZ Trams, Limmat & Alps!", zh: "91枢纽全瑞士大地图 —— SBB国铁、VBZ电车、苏黎世湖与雪山！", de: "Gesamte Schweiz-Karte — SBB, VBZ Tram, Limmat & Alpen!" } },
+    { id: "shanghai", zoneId: 24, shDistrictId: "lujiazui", country: "CN", isSwiss: false, regionTag: "CHINA • 11 DISTRICTS", accent: "#0284c7",
+      name: { en: "Shanghai", zh: "上海", de: "Shanghai" },
+      sub: { en: "632m Tower • Metro 1-18 • Maglev", zh: "632m上海中心 • 地铁1-18 • 磁浮", de: "632m Tower • Metro 1-18 • Maglev" },
+      desc: { en: "11 Real Districts • Outer/Middle/Inner Rings (外/中/内环) • Maglev 431 & Metro 1–18!", zh: "11大实景城区 • 外环/中环/内环高架 • 磁浮431与地铁1-18号线全网！", de: "11 Bezirke • Außen-/Mittel-/Innenring • Maglev 431 & Metro 1–18!" } },
+    { id: "sf_bay", zoneId: 132, country: "US", isSwiss: false, regionTag: "USA • BAY AREA", accent: "#ea580c",
+      name: { en: "San Francisco", zh: "旧金山", de: "San Francisco" },
+      sub: { en: "Golden Gate • Silicon Valley", zh: "金门大桥 • 硅谷湾区", de: "Golden Gate • Silicon Valley" },
+      desc: { en: "Unified SF Bay Area & Silicon Valley — Golden Gate, SFO, US-101, Caltrain & Waymo!", zh: "旧金山湾区与硅谷全图 —— 金门大桥、SFO、101高速、Caltrain与Waymo！", de: "SF Bay Area & Silicon Valley — Golden Gate, SFO, US-101 & Waymo!" } },
+    { id: "toronto", zoneId: 37, country: "CA", isSwiss: false, regionTag: "CANADA", accent: "#dc2626",
+      name: { en: "Toronto", zh: "多伦多", de: "Toronto" },
+      sub: { en: "CN Tower • TTC Streetcar", zh: "CN塔 • TTC街车", de: "CN Tower • TTC Tram" },
+      desc: { en: "CN Tower, Gardiner Expressway, TTC Streetcars & VIA Rail Canada!", zh: "加拿大国家电视塔、加德纳高架、TTC街车与VIA铁路！", de: "CN Tower, Gardiner Expressway, TTC Tram & VIA Rail!" } },
+
+    // Row 2: Asia-Pacific & Oceania
+    { id: "tokyo", zoneId: 26, country: "JP", isSwiss: false, regionTag: "JAPAN", accent: "#ec4899",
+      name: { en: "Tokyo", zh: "东京", de: "Tokio" },
+      sub: { en: "Tokyo Tower • Shibuya • JR", zh: "东京塔 • 涩谷 • 山手线", de: "Tokyo Tower • Shibuya • JR" },
+      desc: { en: "Tokyo Tower, Marunouchi JR Station, Shuto Expressway & Neon Shibuya Streets!", zh: "东京塔、东京站丸之内红砖站房、首都高速与涩谷霓虹街景！", de: "Tokyo Tower, JR Bahnhof, Shuto-Autobahn & Shibuya!" } },
+    { id: "seoul", zoneId: 39, country: "KR", isSwiss: false, regionTag: "SOUTH KOREA", accent: "#0ea5e9",
+      name: { en: "Seoul", zh: "首尔", de: "Seoul" },
+      sub: { en: "N Seoul Tower • Gangnam", zh: "南山塔 • 江南地铁", de: "N Seoul Tower • Gangnam" },
+      desc: { en: "Namsan N Seoul Tower, Han River Bridges, Gangnam Glass Towers & Seoul Metro!", zh: "N首尔塔、汉江大桥、江南摩天楼与首尔地铁！", de: "N Seoul Tower, Han-Fluss, Gangnam & Seoul Metro!" } },
+    { id: "singapore", zoneId: 25, country: "SG", isSwiss: false, regionTag: "SINGAPORE", accent: "#15803d",
+      name: { en: "Singapore", zh: "新加坡", de: "Singapur" },
+      sub: { en: "Marina Bay Sands • MRT", zh: "滨海湾金沙 • 新加坡地铁", de: "Marina Bay Sands • MRT" },
+      desc: { en: "Marina Bay Sands SkyPark, Tropical Palms, MRT Express & Hawker Centre!", zh: "滨海湾金沙空中花园、热带棕榈、新加坡MRT与美食中心！", de: "Marina Bay Sands, Palmen, MRT & Hawker Centre!" } },
+    { id: "sydney", zoneId: 27, country: "AU", isSwiss: false, regionTag: "AUSTRALIA", accent: "#0284c7",
+      name: { en: "Sydney", zh: "悉尼", de: "Sydney" },
+      sub: { en: "Opera House • Harbour", zh: "悉尼歌剧院 • 港湾", de: "Opernhaus • Hafen" },
+      desc: { en: "Sydney Opera House Sails on Sydney Harbour, Harbour Bridge & Light Rail!", zh: "悉尼歌剧院白帆、悉尼港湾与轻轨电车！", de: "Sydney Opera House, Hafenbrücke & Stadtbahn!" } },
+
+    // Row 3: New Zealand, Middle East & Western Europe
+    { id: "auckland", zoneId: 126, country: "NZ", isSwiss: false, regionTag: "NEW ZEALAND", accent: "#0369a1",
+      name: { en: "Auckland", zh: "奥克兰", de: "Auckland" },
+      sub: { en: "Sky Tower • Waitematā", zh: "天空塔 • 帆船之都", de: "Sky Tower • Hafen" },
+      desc: { en: "328m Sky Tower, Waitematā Harbour Ferries & Auckland Waterfront!", zh: "328米奥克兰天空塔、怀特玛塔海港渡轮与帆船之都！", de: "328m Sky Tower, Waitematā-Fähren & Hafenfront!" } },
+    { id: "dubai", zoneId: 130, country: "AE", isSwiss: false, regionTag: "UAE", accent: "#d97706",
+      name: { en: "Dubai", zh: "迪拜", de: "Dubai" },
+      sub: { en: "Burj Khalifa • Dubai Metro", zh: "哈利法塔 • 迪拜地铁", de: "Burj Khalifa • Metro" },
+      desc: { en: "828m Burj Khalifa Spire, Sheikh Zayed Elevated Highway & Driverless Dubai Metro!", zh: "828米哈利法塔、谢赫扎耶德高架高速与迪拜无人地铁！", de: "828m Burj Khalifa, Sheikh Zayed Highway & Dubai Metro!" } },
+    { id: "london", zoneId: 36, country: "GB", isSwiss: false, regionTag: "UNITED KINGDOM", accent: "#b91c1c",
+      name: { en: "London", zh: "伦敦", de: "London" },
+      sub: { en: "Big Ben • Tube • Red Bus", zh: "大本钟 • 伦敦地铁 • 红巴士", de: "Big Ben • Tube • Bus" },
+      desc: { en: "Big Ben Clock Tower, St Pancras Tube Roundel, Thames & Double-Decker Buses!", zh: "大本钟、圣潘克拉斯红砖站、泰晤士河与红色双层巴士！", de: "Big Ben, St Pancras Underground, Themse & Doppeldecker!" } },
+    { id: "paris", zoneId: 21, country: "FR", isSwiss: false, regionTag: "FRANCE", accent: "#1d4ed8",
+      name: { en: "Paris", zh: "巴黎", de: "Paris" },
+      sub: { en: "Tour Eiffel • Métro • TGV", zh: "埃菲尔铁塔 • 巴黎地铁", de: "Eiffelturm • Métro • TGV" },
+      desc: { en: "Eiffel Tower, Haussmann Boulevards, River Seine, Art-Nouveau Métro & TGV!", zh: "埃菲尔铁塔、奥斯曼林荫大道、塞纳河、巴黎地铁与TGV！", de: "Eiffelturm, Seine, Haussmann-Boulevards, Métro & TGV!" } },
+
+    // Row 4: Central & Southern Europe
+    { id: "munich", zoneId: 35, country: "DE", isSwiss: false, regionTag: "GERMANY", accent: "#0284c7",
+      name: { en: "Munich", zh: "慕尼黑", de: "München" },
+      sub: { en: "Frauenkirche • MVG • ICE", zh: "圣母教堂 • 巴伐利亚", de: "Frauenkirche • MVG • ICE" },
+      desc: { en: "Twin-Domed Frauenkirche, Bavarian Beer Hall, MVG Tram & DB ICE Express!", zh: "慕尼黑圣母教堂双圆顶、巴伐利亚电车与德国ICE高铁！", de: "Frauenkirche, Marienplatz, MVG-Tram & DB ICE!" } },
+    { id: "vienna", zoneId: 123, country: "AT", isSwiss: false, regionTag: "AUSTRIA", accent: "#b91c1c",
+      name: { en: "Vienna", zh: "维也纳", de: "Wien" },
+      sub: { en: "Stephansdom • ÖBB Railjet", zh: "圣斯蒂芬大教堂 • 红电车", de: "Stephansdom • Railjet" },
+      desc: { en: "Gothic Stephansdom Spire, Ringstraße Trams & ÖBB Railjet Express!", zh: "哥特式圣斯蒂芬大教堂尖塔、环城电车与奥地利Railjet高铁！", de: "Stephansdom, Wiener Ringstraßen-Tram & ÖBB Railjet!" } },
+    { id: "rome", zoneId: 111, country: "IT", isSwiss: false, regionTag: "ITALY", accent: "#c2410c",
+      name: { en: "Rome", zh: "罗马", de: "Rom" },
+      sub: { en: "Colosseum • Tiber • Termini", zh: "罗马斗兽场 • 提伯河", de: "Kolosseum • Rom Termini" },
+      desc: { en: "Ancient Roman Colosseum, Ochre Palazzos, Frecciarossa HSR & Tiber River!", zh: "古罗马斗兽场、暖黄古典宫殿与意大利红箭高铁！", de: "Kolosseum, Palazzi, Tiber & Frecciarossa-Hochgeschwindigkeitszug!" } },
+    { id: "barcelona", zoneId: 115, country: "ES", isSwiss: false, regionTag: "SPAIN", accent: "#ea580c",
+      name: { en: "Barcelona", zh: "巴塞罗那", de: "Barcelona" },
+      sub: { en: "Sagrada Família • TMB", zh: "圣家堂 • 地中海风情", de: "Sagrada Família • TMB" },
+      desc: { en: "Gaudí's Sagrada Família Spires, Mediterranean Palms & Barcelona Metro!", zh: "高迪圣家堂尖塔、地中海棕榈大道与巴塞罗那地铁！", de: "Gaudís Sagrada Família, Palmen & Barcelona Metro!" } },
+
+    // Row 5: Iberia, Benelux & Ireland
+    { id: "lisbon", zoneId: 116, country: "PT", isSwiss: false, regionTag: "PORTUGAL", accent: "#15803d",
+      name: { en: "Lisbon", zh: "里斯本", de: "Lissabon" },
+      sub: { en: "Belém Tower • Tram 28", zh: "贝伦塔 • 28路黄电车", de: "Torre de Belém • Tram 28" },
+      desc: { en: "Torre de Belém on the Tagus River, Terracotta Hills & Yellow Tram 28!", zh: "特茹河畔贝伦塔、红瓦山城与经典28路复古黄电车！", de: "Torre de Belém am Tejo & legendäre gelbe Tram 28!" } },
+    { id: "amsterdam", zoneId: 127, country: "NL", isSwiss: false, regionTag: "NETHERLANDS", accent: "#ea580c",
+      name: { en: "Amsterdam", zh: "阿姆斯特丹", de: "Amsterdam" },
+      sub: { en: "Canals • Fietspad • GVB", zh: "运河山形墙 • 自行车道", de: "Grachten • Fietspad • GVB" },
+      desc: { en: "Herengracht Canal Houses, Brick-Red Dutch Fietspad Bike Lanes & GVB Trams!", zh: "绅士运河山形墙建筑、经典砖红自行车道与GVB电车！", de: "Grachtenhäuser, rote Radwege (Fietspad) & GVB-Tram!" } },
+    { id: "brussels", zoneId: 129, country: "BE", isSwiss: false, regionTag: "BELGIUM", accent: "#ca8a04",
+      name: { en: "Brussels", zh: "布鲁塞尔", de: "Brüssel" },
+      sub: { en: "Atomium • STIB Tram", zh: "原子球塔 • STIB电车", de: "Atomium • STIB Tram" },
+      desc: { en: "Chrome Atomium Spheres, Grand-Place Guildhalls & Eurostar/Thalys Hub!", zh: "银色原子球塔、大广场行会建筑与欧洲之星枢纽！", de: "Atomium, Grand-Place & Eurostar/Thalys-Knotenpunkt!" } },
+    { id: "luxembourg", zoneId: 128, country: "LU", isSwiss: false, regionTag: "LUXEMBOURG", accent: "#0ea5e9",
+      name: { en: "Luxembourg", zh: "卢森堡", de: "Luxemburg" },
+      sub: { en: "Adolphe Bridge • Free Tram", zh: "阿道夫桥 • 免费电车", de: "Adolphe-Brücke • Gratis-Tram" },
+      desc: { en: "Pont Adolphe Stone Arches, Fortress Gorge & Nationwide Free Public Transit!", zh: "阿道夫石拱大桥、古堡峡谷与全国免费电车！", de: "Adolphe-Brücke, Bock-Kasematten & kostenloser ÖPNV!" } },
+
+    // Row 6: Ireland & Nordic Capitals
+    { id: "dublin", zoneId: 121, country: "IE", isSwiss: false, regionTag: "IRELAND", accent: "#16a34a",
+      name: { en: "Dublin", zh: "都柏林", de: "Dublin" },
+      sub: { en: "The Spire • Luas Tram", zh: "都柏林尖塔 • Luas轻轨", de: "The Spire • Luas Tram" },
+      desc: { en: "O'Connell Street Spire, Georgian Brick Streets & Emerald Luas Light Rail!", zh: "奥康奈尔街银色尖塔、乔治亚红砖街区与Luas轻轨！", de: "The Spire, Georgianische Straßen & Luas-Stadtbahn!" } },
+    { id: "oslo", zoneId: 117, country: "NO", isSwiss: false, regionTag: "NORWAY", accent: "#b91c1c",
+      name: { en: "Oslo", zh: "奥斯陆", de: "Oslo" },
+      sub: { en: "Opera House • Oslofjord", zh: "歌剧院 • 奥斯陆峡湾", de: "Opernhaus • Oslofjord" },
+      desc: { en: "White Marble Oslo Opera House on the Fjord & Blue Trikk Trams!", zh: "峡湾白色大理石奥斯陆歌剧院与北欧蓝电车！", de: "Weißes Opernhaus am Oslofjord & blaue Trikk-Tram!" } },
+    { id: "stockholm", zoneId: 118, country: "SE", isSwiss: false, regionTag: "SWEDEN", accent: "#0284c7",
+      name: { en: "Stockholm", zh: "斯德哥尔摩", de: "Stockholm" },
+      sub: { en: "City Hall • Archipelago", zh: "市政厅 • 北欧群岛水城", de: "Stadshuset • Schären" },
+      desc: { en: "Golden Three-Crowns City Hall, Gamla Stan Islands & Tunnelbana Metro!", zh: "三王冠市政厅、老城群岛运河与斯德哥尔摩地铁！", de: "Stadshuset, Gamla Stan Inseln & Tunnelbana U-Bahn!" } },
+    { id: "copenhagen", zoneId: 119, country: "DK", isSwiss: false, regionTag: "DENMARK", accent: "#dc2626",
+      name: { en: "Copenhagen", zh: "哥本哈根", de: "Kopenhagen" },
+      sub: { en: "Nyhavn • Cycle Superhwy", zh: "新港彩色屋 • 自行车之都", de: "Nyhavn • Radwege" },
+      desc: { en: "Colorful Nyhavn Harbour Gables, Nordic Bike Superhighways & Driverless Metro!", zh: "新港彩色山形墙港口、北欧自行车高速道与无人地铁！", de: "Bunte Nyhavn-Giebel, Radschnellwege & Metro!" } },
+
+    // Row 7: Finland & Iceland (26 Countries Total — Strictly 1 City Per Country!)
+    { id: "helsinki", zoneId: 122, country: "FI", isSwiss: false, regionTag: "FINLAND", accent: "#1d4ed8",
+      name: { en: "Helsinki", zh: "赫尔辛基", de: "Helsinki" },
+      sub: { en: "White Cathedral • HSL", zh: "白色大教堂 • 绿黄电车", de: "Dom von Helsinki • HSL" },
+      desc: { en: "Neoclassical White Cathedral, Baltic Harbour Ferries & Green HSL Trams!", zh: "新古典主义白色大教堂、波罗的海渡轮与HSL绿电车！", de: "Weißer Dom, Ostsee-Fähren & grüne HSL-Tram!" } },
+    { id: "reykjavik", zoneId: 120, country: "IS", isSwiss: false, regionTag: "ICELAND", accent: "#0ea5e9",
+      name: { en: "Reykjavík", zh: "雷克雅未克", de: "Reykjavík" },
+      sub: { en: "Hallgrímskirkja • Atlantic", zh: "哈尔格林姆教堂 • 北大西洋", de: "Hallgrímskirkja • Atlantik" },
+      desc: { en: "Basalt-Column Hallgrímskirkja Spire, North Atlantic Coast & Arctic Skies!", zh: "玄武岩管风琴大教堂、北大西洋海岸与极光天际！", de: "Hallgrímskirkja, Nordatlantik-Küste & Nordlichter!" } }
+  ];
+
+  function getCitySelectTileRect(idx) {
+    const col = idx % 4;
+    const row = Math.floor(idx / 4);
+    return {
+      x: 20 + col * 218,
+      y: 76 + row * 74,
+      w: 210,
+      h: 68
+    };
+  }
+
+  // --- START CITY SELECTION SCREEN (28 WORLD & SWISS CITIES • RANDOM HERO AUTO-ASSIGNED AT LAUNCH!) ---
+  function drawCitySelectScreen(ctx, selIndex, time) {
+    const W = 1280;
+    const H = 720;
+    const { drawRoundedBox, drawCrispText, drawFighter, drawCantonFlag, drawCountryFlag, FONT_MONO } = window.ZCR;
+
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, "#050811");
+    grad.addColorStop(0.5, "#0f172a");
+    grad.addColorStop(1, "#090d16");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    const holOn = isHolidayMode();
+    if (holOn) {
+      ctx.save();
+      for (let i = 0; i < 34; i++) {
+        const sx = ((i * 97 + Math.sin(time * 0.002 + i) * 24 + 5000) % (W + 40)) - 20;
+        const sy = ((i * 59 + Math.floor(time * (0.045 + (i % 3) * 0.02))) % (H + 20)) - 10;
+        ctx.fillStyle = i % 3 === 0 ? "rgba(254, 240, 138, 0.55)" : "rgba(255, 255, 255, 0.55)";
+        ctx.beginPath();
+        ctx.arc(sx, sy, i % 3 === 0 ? 2.6 : 2.0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Header + Language Switcher Pills (EN / 中文 / DE)
+    drawRoundedBox(ctx, 20, 12, W - 40, 54, 12, holOn ? "#14532d" : "#1e293b", "#facc15", 2.5);
+    drawCrispText(ctx, `🌍 ${t("citySelectTitle")}`, 40, 46, { size: 19.5, color: "#fde047" });
+    const langs = [
+      { id: "en", label: "ENGLISH" },
+      { id: "zh", label: "中文" },
+      { id: "de", label: "DEUTSCH" }
+    ];
+    langs.forEach((lg, idx) => {
+      const lx = 936 + idx * 104;
+      const active = currentLang === lg.id;
+      drawRoundedBox(ctx, lx, 19, 96, 40, 8, active ? "#16a34a" : "#0f172a", active ? "#fde047" : "#475569", 2);
+      drawCrispText(ctx, lg.label, lx + 48, 44, {
+        size: 14, align: "center", color: active ? "#ffffff" : "#cbd5e1", outline: null
+      });
+    });
+
+    // 28 Start City Tiles (4 cols × 7 rows, x: 20..884, y: 76..588)
+    const clampedSel = Math.max(0, Math.min(START_CITIES.length - 1, selIndex || 0));
+    START_CITIES.forEach((city, idx) => {
+      const rect = getCitySelectTileRect(idx);
+      const selected = idx === clampedSel;
+      drawRoundedBox(
+        ctx,
+        rect.x,
+        rect.y,
+        rect.w,
+        rect.h,
+        9,
+        selected ? "#1e3a8a" : "#0f172a",
+        selected ? "#fde047" : city.accent || "#334155",
+        selected ? 3 : 1.4
+      );
+      if (city.canton && drawCantonFlag) {
+        drawCantonFlag(ctx, city.canton, rect.x + 8, rect.y + 10, 34);
+      } else if (drawCountryFlag) {
+        drawCountryFlag(ctx, city.country || "CH", rect.x + 8, rect.y + 11, 34);
+      }
+      const cCode = city.canton || city.country || "CH";
+      drawRoundedBox(ctx, rect.x + 10, rect.y + 49, 30, 14, 4, selected ? "#facc15" : "#1e293b", "#475569", 1);
+      drawCrispText(ctx, cCode, rect.x + 25, rect.y + 59.5, {
+        size: 9.8, align: "center", family: FONT_MONO, color: selected ? "#090d16" : "#e2e8f0", outline: null
+      });
+      const cName = locText(city.name);
+      drawCrispText(ctx, cName, rect.x + 50, rect.y + 25, {
+        size: cName.length > 12 ? 13 : 14.5, color: selected ? "#fde047" : "#f8fafc", outline: null
+      });
+      const cSub = locText(city.sub);
+      drawCrispText(ctx, cSub.length > 22 ? cSub.slice(0, 21) + "…" : cSub, rect.x + 50, rect.y + 44, {
+        size: 10.2, color: "#93c5fd", outline: null
+      });
+      drawCrispText(ctx, city.regionTag, rect.x + 50, rect.y + 60, {
+        size: 8.8, family: FONT_MONO, color: "#86efac", outline: null
+      });
+    });
+
+    // Right Showcase Panel (x: 896..1260, y: 76..588) — Selected Start City + Animated Random Hero Card!
+    const selCity = START_CITIES[clampedSel] || START_CITIES[0];
+    drawRoundedBox(ctx, 896, 76, 364, 512, 12, "#0b1220", "#facc15", 2.5);
+    if (selCity.canton && drawCantonFlag) {
+      drawCantonFlag(ctx, selCity.canton, 914, 94, 48);
+    } else if (drawCountryFlag) {
+      drawCountryFlag(ctx, selCity.country || "CH", 914, 96, 48);
+    }
+    drawCrispText(ctx, locText(selCity.name), 974, 122, { size: 22, color: "#fde047" });
+    drawCrispText(ctx, selCity.regionTag, 974, 144, { size: 11.5, family: FONT_MONO, color: "#38bdf8", outline: null });
+
+    drawRoundedBox(ctx, 912, 160, 332, 92, 9, "#111b2e", selCity.accent || "#38bdf8", 1.8);
+    drawCrispText(ctx, locText(selCity.sub), 926, 184, { size: 13.5, color: "#fef08a", outline: null });
+    const descStr = locText(selCity.desc);
+    const wrapMid = Math.ceil(descStr.length / 2);
+    const splitAt = descStr.indexOf(" ", Math.max(12, wrapMid - 6));
+    if (descStr.length > 32 && splitAt > 0 && splitAt < descStr.length - 4) {
+      drawCrispText(ctx, descStr.slice(0, splitAt), 926, 208, { size: 11.2, color: "#e2e8f0", outline: null });
+      drawCrispText(ctx, descStr.slice(splitAt + 1), 926, 228, { size: 11.2, color: "#e2e8f0", outline: null });
+    } else if (descStr.length > 22) {
+      drawCrispText(ctx, descStr.slice(0, 22), 926, 208, { size: 11.2, color: "#e2e8f0", outline: null });
+      drawCrispText(ctx, descStr.slice(22, 46), 926, 228, { size: 11.2, color: "#e2e8f0", outline: null });
+    } else {
+      drawCrispText(ctx, descStr, 926, 212, { size: 11.5, color: "#e2e8f0", outline: null });
+    }
+
+    // Animated Random Hero Assignment Preview Card!
+    drawRoundedBox(ctx, 912, 266, 332, 306, 10, "#101a2d", "#4ade80", 2.0);
+    drawCrispText(ctx, t("cityRandomHeroLabel"), 1078, 294, { size: 14.5, align: "center", color: "#4ade80", outline: null });
+    drawCrispText(ctx, t("cityRandomHeroSub"), 1078, 314, { size: 11.2, align: "center", color: "#cbd5e1", outline: null });
+
+    const rollingHero = MYTHIC_HEROES[Math.floor((time || 0) / 700) % MYTHIC_HEROES.length];
+    if (drawFighter && rollingHero) {
+      drawFighter(
+        ctx,
+        {
+          x: 1078,
+          z: 492,
+          y: 0,
+          facing: 1,
+          state: Math.floor((time || 0) / 480) % 2 === 0 ? "punch" : "walk",
+          isPlayer: true,
+          heroStyle: rollingHero.style,
+          shirt: rollingHero.shirt,
+          pants: rollingHero.pants,
+          skin: rollingHero.skin,
+          hair: rollingHero.hair,
+          accent: rollingHero.accent,
+          scale: 1.48
+        },
+        0,
+        time || 0
+      );
+      drawCrispText(ctx, `🎲 ${locText(rollingHero.name)}`, 1078, 534, {
+        size: 14.5, align: "center", color: "#fde047", outline: null
+      });
+      drawCrispText(ctx, `HP ${rollingHero.baseHp} • MP ${rollingHero.baseMp} • ${rollingHero.combatRange === "ranged" ? "RANGED" : "MELEE"}`, 1078, 556, {
+        size: 10.5, align: "center", family: FONT_MONO, color: "#86efac", outline: null
+      });
+    }
+
+    // Bottom Random City Button + Launch Start City Bar
+    drawRoundedBox(ctx, 20, 600, 236, 52, 12, "#1d4ed8", "#fde047", 2.5);
+    drawCrispText(ctx, t("cityRandomBtn"), 138, 632, {
+      size: 15.5, align: "center", color: "#fde047"
+    });
+    drawRoundedBox(ctx, 268, 600, W - 288, 52, 12, "#16a34a", "#ffffff", 2.5);
+    drawCrispText(ctx, t("citySelectHint"), 268 + (W - 288) / 2, 632, {
+      size: 15.0, align: "center", color: "#ffffff"
     });
   }
 
@@ -2112,11 +2478,14 @@
     locText,
     getHeroById,
     getHeroByCanton,
+    START_CITIES,
     getHeroSelectTileRect,
+    getCitySelectTileRect,
     LEGACY_HERO_ID_MAP,
     getSkillTargetSpec,
     syncDOMLanguage,
     drawHeroSelectScreen,
+    drawCitySelectScreen,
     computeSkillMpCost,
     computeSkillCooldownTicks,
     computeAltarReviveCost,

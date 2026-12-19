@@ -574,57 +574,19 @@
       } catch (_) {}
     }
 
-    speakZoneArrival(zone) {
-      if (!zone) return;
-      const prof = this.getCityVoiceProfile(zone.city, zone);
-      this.speakText(prof.arrivalVoice, prof.lang, prof.fallback, 1.02, 1.0);
+    speakZoneArrival(_zone) {
+      // Silenced: continuous Open-World exploration stays crisp without repetitive "Grüezi..." TTS voice spam!
+      try {
+        if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
+      } catch (_) {}
     }
 
-    speakShopWelcome(shop, zone) {
-      if (!shop) return;
-      const prof = this.getCityVoiceProfile(zone ? zone.city : "ZÜRICH", zone);
-      const swRegion = this.getCantonVoiceRegion(zone);
-      // Shared Swiss shops (Canton Guildhall, Watch Boutique, Forest Lodge) adapt to the canton's authentic language!
-      if (swRegion && (shop.id === "canton_hall" || shop.id === "swiss_forest_lodge" || shop.id === "swiss_watch_boutique")) {
-        let localizedLine = shop.voiceGreeting || prof.arrivalVoice;
-        if (swRegion === "fr_ch" || swRegion === "fr_ch_bilingual") {
-          localizedLine =
-            shop.id === "swiss_watch_boutique"
-              ? "Bonjour et bienvenue dans notre manufacture horlogère suisse!"
-              : shop.id === "swiss_forest_lodge"
-              ? "Bonjour! Bienvenue à la cabane forestière du Jura!"
-              : "Bonjour et bienvenue à l'Hôtel de Ville cantonal!";
-        } else if (swRegion === "it_ch") {
-          localizedLine =
-            shop.id === "swiss_watch_boutique"
-              ? "Buongiorno! Benvenuti nella nostra manifattura di orologi svizzeri!"
-              : "Buongiorno e benvenuti al Municipio cantonale del Ticino!";
-        } else if (swRegion === "rm_de_ch") {
-          localizedLine = "Allegra und Grüezi! Willkommen im Bündner Rathaus!";
-        } else if (swRegion === "de_ch_bs") {
-          localizedLine = "Sali zämme! Willkommen im Basler Zunfthaus!";
-        } else if (swRegion === "de_ch_east") {
-          localizedLine = "Hoi zäme! Willkommen im Kantons-Rathaus!";
-        }
-        this.speakText(localizedLine, prof.lang, prof.fallback, 1.02, 1.03);
-        return;
-      }
-      if (shop.id === "world_metro_bistro") {
-        this.speakText(prof.arrivalVoice, prof.lang, prof.fallback, 1.02, 1.03);
-        return;
-      }
-      const line = shop.voiceGreeting || prof.arrivalVoice;
-      const lang = shop.voiceLang || prof.lang;
-      this.speakText(line, lang, prof.fallback, 1.02, 1.03);
+    speakShopWelcome(_shop, _zone) {
+      // Silenced: avoid repetitive browser TTS "Grüezi..." chatter on shop entry; crisp SFX & on-screen dialogue remain active!
     }
 
-    speakEnemyKO(zone) {
-      if (!zone) return;
-      const now = Date.now();
-      if (this._lastKOVoiceAt && now - this._lastKOVoiceAt < 5500) return;
-      this._lastKOVoiceAt = now;
-      const prof = this.getCityVoiceProfile(zone.city, zone);
-      this.speakText(prof.koVoice, prof.lang, prof.fallback, 1.08, 0.92);
+    speakEnemyKO(_zone) {
+      // Silenced: keep combat audio crisp without TTS voice spam!
     }
 
     playTone(freq, duration, type = "square", gainVal = 0.08, slideTo = null, delay = 0) {

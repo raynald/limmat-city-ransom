@@ -27,35 +27,75 @@
     ctx.restore();
   }
 
-  // --- 2.5D ISOMETRIC / OBLIQUE VOLUMETRIC SHADING & PERSPECTIVE DEPTH ENGINE ---
-  const WORLD_HORIZON_Y = 388; // Spacious wide-angle horizon (gives +76px deeper streets, lakes & Olympic pool!)
+  // --- TRUE 45° OBLIQUE TOP-DOWN ISOMETRIC 2.5D PROJECTION ENGINE (热血传奇 / WARCRAFT III VIEW!) ---
+  const CLASSIC_HORIZON_Y = 388; // Classic wide-angle side-2.5D horizon
+  const ISO_HORIZON_Y = 276;     // Elevated 45° top-down isometric horizon (62% of 720p viewport = deep battlefield!)
+  const ISO_Z_TOP = 308;         // Mapped screen Y for north walkable edge (Z_MIN = 416)
+  const ISO_Z_SPAN = 388;        // Mapped vertical screen span for Z_MIN..Z_MAX (416..696 -> 308..696 = 1.386x deeper!)
+  const ISO_Z_SCALE = ISO_Z_SPAN / 280;
+  const WORLD_HORIZON_Y = CLASSIC_HORIZON_Y;
   const WORLD_BG_SHIFT = WORLD_HORIZON_Y - 464;
 
+  function isIso45View() {
+    return !window.ZCR || !window.ZCR.game || window.ZCR.game.cameraView !== "classic";
+  }
+
+  function getWorldHorizonY() {
+    return isIso45View() ? ISO_HORIZON_Y : CLASSIC_HORIZON_Y;
+  }
+
+  function worldZToScreenY(z) {
+    if (typeof z !== "number") return z;
+    if (!isIso45View()) return z;
+    return ISO_Z_TOP + (z - 416) * ISO_Z_SCALE;
+  }
+
+  function screenYToWorldZ(sy) {
+    if (typeof sy !== "number") return sy;
+    if (!isIso45View()) return sy;
+    return 416 + (sy - ISO_Z_TOP) / ISO_Z_SCALE;
+  }
+
+  function getIsoZShift(z) {
+    if (typeof z !== "number" || !isIso45View()) return 0;
+    return worldZToScreenY(z) - z;
+  }
+
   function getDepthPerspectiveScale(z) {
-    if (typeof z !== "number" || z < 395) return 1.0;
-    const t = Math.max(0, Math.min(1, (z - 416) / 290));
+    if (window.ZCR && (window.ZCR.projectIso || (window.ZCR.isTrueIsoView && window.ZCR.isTrueIsoView()))) {
+      // Unified orthographic 3D Isometric & Classic 2.5D Front View uniform warrior proportions!
+      return 1.0;
+    }
+    if (typeof z !== "number" || z < 385) return 1.0;
+    const t = Math.max(0, Math.min(1, (z - 416) / 280));
+    if (isIso45View()) {
+      return 0.84 + t * 0.27;
+    }
     return 0.91 + t * 0.17;
   }
 
   function getDirectionalShadowVec() {
     const phase = window.ZCR && window.ZCR.game ? window.ZCR.game.timePhase || "day" : "day";
-    if (phase === "dawn") return { dx: 24, dy: 5, alpha: 0.25 };
-    if (phase === "dusk") return { dx: -22, dy: 5, alpha: 0.26 };
-    if (phase === "night") return { dx: 11, dy: 5, alpha: 0.22 };
-    return { dx: 16, dy: 5, alpha: 0.28 };
+    const iso = isIso45View();
+    if (phase === "dawn") return { dx: iso ? 28 : 24, dy: iso ? 12 : 5, alpha: 0.26 };
+    if (phase === "dusk") return { dx: iso ? -26 : -22, dy: iso ? 12 : 5, alpha: 0.27 };
+    if (phase === "night") return { dx: iso ? 14 : 11, dy: iso ? 9 : 5, alpha: 0.23 };
+    return { dx: iso ? 22 : 16, dy: iso ? 11 : 5, alpha: iso ? 0.30 : 0.28 };
   }
 
   function drawCastShadow(ctx, x, y, w, depth = 16, skewX = null, alpha = null) {
     const sv = getDirectionalShadowVec();
+    const iso = isIso45View();
     const sx = skewX !== null ? skewX : sv.dx;
+    const effDepth = iso ? Math.round(depth * 1.38) : depth;
     const a = alpha !== null ? alpha : sv.alpha;
     ctx.save();
     ctx.fillStyle = `rgba(5, 10, 22, ${a.toFixed(2)})`;
     ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.lineTo(x + w, y);
-    ctx.lineTo(x + w + sx, y + depth);
-    ctx.lineTo(x + sx, y + depth);
+    ctx.lineTo(x + w + sx, y + effDepth);
+    ctx.lineTo(x + sx, y + effDepth);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
@@ -63,21 +103,23 @@
 
   function drawUnitShadow3D(ctx, sx, groundY, rx, ry, heightLift = 0, opts = {}) {
     const sv = getDirectionalShadowVec();
+    const iso = isIso45View();
+    const isoRy = iso ? ry * 1.65 : ry;
     const lift = Math.max(0, heightLift || 0);
     const liftFade = Math.max(0.28, 1 - lift / 220);
     const liftScale = Math.max(0.45, 1 - lift / 320);
     const dirOffX = sv.dx * 0.72 + lift * (sv.dx >= 0 ? 0.14 : -0.14);
-    const dirOffY = sv.dy * 0.55;
+    const dirOffY = sv.dy * 0.62;
     ctx.save();
-    // 1. Directional Projected Cast Shadow (gives unmistakable 3D ground elevation!)
-    ctx.fillStyle = `rgba(4, 9, 20, ${(sv.alpha * 0.78 * liftFade).toFixed(2)})`;
+    // 1. Directional 45° Projected Cast Shadow (gives unmistakable 3D ground elevation!)
+    ctx.fillStyle = `rgba(4, 9, 20, ${(sv.alpha * 0.80 * liftFade).toFixed(2)})`;
     ctx.beginPath();
     ctx.ellipse(
       sx + dirOffX,
       groundY + dirOffY,
-      rx * 1.12 * liftScale,
-      Math.max(3, ry * 0.85 * liftScale),
-      sv.dx >= 0 ? -0.12 : 0.12,
+      rx * 1.14 * liftScale,
+      Math.max(3.5, isoRy * 0.88 * liftScale),
+      sv.dx >= 0 ? -0.18 : 0.18,
       0,
       Math.PI * 2
     );
@@ -87,7 +129,7 @@
       const aoAlpha = (opts.contactAlpha || 0.42) * liftFade;
       ctx.fillStyle = `rgba(2, 6, 16, ${aoAlpha.toFixed(2)})`;
       ctx.beginPath();
-      ctx.ellipse(sx, groundY + 1, rx * 0.92 * liftScale, Math.max(2.5, ry * 0.72 * liftScale), 0, 0, Math.PI * 2);
+      ctx.ellipse(sx, groundY + 1, rx * 0.92 * liftScale, Math.max(3, isoRy * 0.74 * liftScale), 0, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -96,50 +138,78 @@
   function drawGroundTacticalRing(ctx, sx, groundY, rx, ry, color = "#4ade80", opts = {}) {
     const facing = opts.facing || 1;
     const isBoss = Boolean(opts.isBoss);
-    const pulse = opts.time ? Math.sin(opts.time * 0.008) * 1.4 : 0;
-    const rX = rx + pulse;
-    const rY = ry + pulse * 0.25;
+    const subtle = Boolean(opts.subtle);
+    const iso = isIso45View();
+    const pulse = opts.time && !subtle ? Math.sin(opts.time * 0.008) * 1.4 : 0;
+    const rX = rx * (iso ? 1.06 : 1.0) + pulse;
+    const rY = (iso ? ry * 1.65 : ry) + pulse * 0.38;
     ctx.save();
+    if (subtle) {
+      // Sleek Warcraft III / Mir-2 Enemy Ground Base Ring (anchors units cleanly to 45° diamond floor)
+      ctx.fillStyle = "rgba(239, 68, 68, 0.08)";
+      ctx.beginPath();
+      ctx.ellipse(sx, groundY + 1, rX * 0.94, rY * 0.94, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(239, 68, 68, 0.56)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(sx, groundY + 1, rX * 0.94, rY * 0.94, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
     // Soft translucent ground projection fill
-    ctx.fillStyle = opts.fill || (isBoss ? "rgba(239, 68, 68, 0.14)" : "rgba(74, 222, 128, 0.13)");
+    ctx.fillStyle = opts.fill || (isBoss ? "rgba(239, 68, 68, 0.16)" : "rgba(74, 222, 128, 0.15)");
     ctx.beginPath();
     ctx.ellipse(sx, groundY + 1, rX, rY, 0, 0, Math.PI * 2);
     ctx.fill();
     // Crisp dark base halo + bright tactical inner ring
-    ctx.strokeStyle = "rgba(9, 13, 22, 0.65)";
-    ctx.lineWidth = isBoss ? 3.8 : 3.2;
+    ctx.strokeStyle = "rgba(9, 13, 22, 0.68)";
+    ctx.lineWidth = isBoss ? 4.0 : 3.2;
     ctx.beginPath();
     ctx.ellipse(sx, groundY + 1, rX, rY, 0, 0, Math.PI * 2);
     ctx.stroke();
 
     ctx.strokeStyle = color;
-    ctx.lineWidth = isBoss ? 2.1 : 1.7;
+    ctx.lineWidth = isBoss ? 2.2 : 1.85;
     ctx.beginPath();
     ctx.ellipse(sx, groundY + 1, rX, rY, 0, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Subtle 4-quadrant tactical bracket notches + facing chevron
+    // Warcraft III / 热血传奇 Rotating Inner Arcane Halo Ring (in 45° ISO view!)
+    if (iso) {
+      ctx.strokeStyle = isBoss ? "rgba(254, 202, 202, 0.55)" : "rgba(254, 240, 138, 0.45)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.ellipse(sx, groundY + 1, rX * 0.78, rY * 0.78, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Rotating 4-quadrant Warcraft III / Mir-2 tactical rune bracket notches + facing chevron
+    const rot = iso && opts.time ? opts.time * (isBoss ? -0.0012 : 0.001) : 0;
     ctx.strokeStyle = "#fef08a";
-    ctx.lineWidth = 1.6;
-    for (const ang of [0.35, Math.PI - 0.35, Math.PI + 0.35, -0.35]) {
-      const ix = sx + Math.cos(ang) * (rX - 3);
-      const iy = groundY + 1 + Math.sin(ang) * (rY - 1);
-      const ox = sx + Math.cos(ang) * (rX + 3.5);
-      const oy = groundY + 1 + Math.sin(ang) * (rY + 1.4);
+    ctx.lineWidth = 1.7;
+    for (let qi = 0; qi < 4; qi++) {
+      const ang = 0.35 + qi * (Math.PI / 2) + rot;
+      const ix = sx + Math.cos(ang) * (rX - 3.2);
+      const iy = groundY + 1 + Math.sin(ang) * (rY - 1.5);
+      const ox = sx + Math.cos(ang) * (rX + 4.0);
+      const oy = groundY + 1 + Math.sin(ang) * (rY + 2.0);
       ctx.beginPath();
       ctx.moveTo(ix, iy);
       ctx.lineTo(ox, oy);
       ctx.stroke();
     }
     if (opts.showChevron) {
-      const tipX = sx + facing * (rX + 8);
+      const tipX = sx + facing * (rX + 9);
       ctx.fillStyle = color;
       ctx.strokeStyle = "#090d16";
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(tipX, groundY + 1);
-      ctx.lineTo(sx + facing * (rX + 1), groundY - 3.2);
-      ctx.lineTo(sx + facing * (rX + 1), groundY + 5.2);
+      ctx.lineTo(sx + facing * (rX + 1), groundY - 4.0);
+      ctx.lineTo(sx + facing * (rX + 1), groundY + 6.0);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -151,25 +221,28 @@
     const strokeCol = opts.stroke !== undefined ? opts.stroke : "#090d16";
     const lw = opts.lineWidth !== undefined ? opts.lineWidth : 2;
     const bevel = opts.bevel !== false;
+    const isoBoost = isIso45View() && !opts.noIsoBoost;
+    const effDx = isoBoost ? Math.min(34, dx * 1.38) : dx;
+    const effDy = isoBoost ? Math.min(28, dy * 1.55) : dy;
     ctx.save();
     if (opts.shadow) {
-      const sDepth = typeof opts.shadow === "number" ? opts.shadow : Math.max(8, Math.min(26, dy + 8));
-      drawCastShadow(ctx, x, y + h, w + dx * 0.75, sDepth, opts.shadowSkew !== undefined ? opts.shadowSkew : null, opts.shadowAlpha !== undefined ? opts.shadowAlpha : null);
+      const sDepth = typeof opts.shadow === "number" ? opts.shadow : Math.max(8, Math.min(28, effDy + 8));
+      drawCastShadow(ctx, x, y + h, w + effDx * 0.75, sDepth, opts.shadowSkew !== undefined ? opts.shadowSkew : null, opts.shadowAlpha !== undefined ? opts.shadowAlpha : null);
     }
 
-    // 1. Top Sunlit Roof Face
-    if (dy > 0) {
+    // 1. Top Sunlit Roof Face (Bold 45° Top-Down Surface!)
+    if (effDy > 0) {
       ctx.fillStyle = topCol;
       ctx.beginPath();
       ctx.moveTo(x, y);
-      ctx.lineTo(x + dx, y - dy);
-      ctx.lineTo(x + w + dx, y - dy);
+      ctx.lineTo(x + effDx, y - effDy);
+      ctx.lineTo(x + w + effDx, y - effDy);
       ctx.lineTo(x + w, y);
       ctx.closePath();
       ctx.fill();
       // Subtle top-left sunlight sheen
-      const topGrad = ctx.createLinearGradient(x, y - dy, x + w + dx, y);
-      topGrad.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+      const topGrad = ctx.createLinearGradient(x, y - effDy, x + w + effDx, y);
+      topGrad.addColorStop(0, "rgba(255, 255, 255, 0.25)");
       topGrad.addColorStop(1, "rgba(0, 0, 0, 0.08)");
       ctx.fillStyle = topGrad;
       ctx.fill();
@@ -182,18 +255,18 @@
     }
 
     // 2. Right Shaded Side Depth Wall
-    if (dx > 0) {
+    if (effDx > 0) {
       ctx.fillStyle = sideCol;
       ctx.beginPath();
       ctx.moveTo(x + w, y);
-      ctx.lineTo(x + w + dx, y - dy);
-      ctx.lineTo(x + w + dx, y + h - dy);
+      ctx.lineTo(x + w + effDx, y - effDy);
+      ctx.lineTo(x + w + effDx, y + h - effDy);
       ctx.lineTo(x + w, y + h);
       ctx.closePath();
       ctx.fill();
-      const sideGrad = ctx.createLinearGradient(x + w, y - dy, x + w + dx, y + h);
-      sideGrad.addColorStop(0, "rgba(0, 0, 0, 0.06)");
-      sideGrad.addColorStop(1, "rgba(0, 0, 0, 0.28)");
+      const sideGrad = ctx.createLinearGradient(x + w, y - effDy, x + w + effDx, y + h);
+      sideGrad.addColorStop(0, "rgba(0, 0, 0, 0.08)");
+      sideGrad.addColorStop(1, "rgba(0, 0, 0, 0.32)");
       ctx.fillStyle = sideGrad;
       ctx.fill();
       if (strokeCol) {
@@ -339,49 +412,220 @@
     if (zone.isParaglideZone) return;
     ctx.save();
 
-    const hy = WORLD_HORIZON_Y; // 388
-    const waterStart = zone.hasSwimmableLake ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) : H;
+    const iso = isIso45View();
+    const hy = getWorldHorizonY();
+    const rawWaterStart = zone.hasSwimmableLake ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) : H;
+    const waterStart = zone.hasSwimmableLake ? worldZToScreenY(rawWaterStart) : H;
     const quayEdgeY = waterStart - 10;
 
-    // 1. Deep Wall-to-Sidewalk Ambient Occlusion Crease (y = hy..hy+16)
-    const wallAo = ctx.createLinearGradient(0, hy, 0, hy + 16);
-    wallAo.addColorStop(0, "rgba(2, 6, 18, 0.44)");
-    wallAo.addColorStop(0.5, "rgba(2, 6, 18, 0.14)");
+    // 1. Deep Wall-to-Sidewalk Ambient Occlusion Crease + 45° Diagonal Building Cast Shadows!
+    const wallAo = ctx.createLinearGradient(0, hy, 0, hy + (iso ? 26 : 16));
+    wallAo.addColorStop(0, iso ? "rgba(2, 6, 18, 0.52)" : "rgba(2, 6, 18, 0.44)");
+    wallAo.addColorStop(0.5, "rgba(2, 6, 18, 0.16)");
     wallAo.addColorStop(1, "rgba(2, 6, 18, 0)");
     ctx.fillStyle = wallAo;
-    ctx.fillRect(0, hy, W, 16);
+    ctx.fillRect(0, hy, W, iso ? 26 : 16);
+
+    if (iso && !zone.isAirBaseZone) {
+      // Rhythmic 45° Diagonal Building Shadows Spilling Southeast Across the Isometric Promenade!
+      const bStep = 260;
+      const bStart = Math.floor(camX / bStep) - 1;
+      ctx.fillStyle = "rgba(4, 9, 22, 0.18)";
+      for (let bi = bStart; bi <= bStart + 7; bi++) {
+        const bx = bi * bStep - camX;
+        const bw = 148 + ((Math.abs(bi * 37 + (zone.id || 0) * 11)) % 70);
+        const sLen = 34 + ((Math.abs(bi * 19)) % 22);
+        ctx.beginPath();
+        ctx.moveTo(bx, hy);
+        ctx.lineTo(bx + bw, hy);
+        ctx.lineTo(bx + bw + sLen * 1.15, hy + sLen);
+        ctx.lineTo(bx + sLen * 1.15, hy + sLen);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
 
     // 2. Sidewalk Flagstone Slabs & 3D Beveled Granite Curb Stones (y = hy..curbY+6)
-    const isIndustrial = Boolean(zone.isNuclearPlantZone || zone.isBunkerZone || zone.isAirBaseZone);
+    const isIndustrial = Boolean(zone.isNuclearPlantZone || zone.isBunkerZone || zone.isAirBaseZone || zone.isTankBattleZone);
     const curbY = isIndustrial ? hy + 26 : hy + 30;
     const slabW = isIndustrial ? 120 : 88;
     const slabOff = ((camX % slabW) + slabW) % slabW;
 
-    // Perspective sidewalk joint lines slanting subtly outward
-    ctx.strokeStyle = isIndustrial ? "rgba(15, 23, 42, 0.45)" : zone.isSkiZone ? "rgba(147, 197, 253, 0.42)" : "rgba(51, 65, 85, 0.34)";
+    // Perspective / 45° Oblique Sidewalk Joint Lines
+    ctx.strokeStyle = isIndustrial ? "rgba(15, 23, 42, 0.45)" : zone.isSkiZone ? "rgba(147, 197, 253, 0.42)" : "rgba(51, 65, 85, 0.36)";
     ctx.lineWidth = 1.5;
-    for (let sx = -slabOff - slabW; sx < W + slabW; sx += slabW) {
-      const skew = ((sx - W * 0.5) / W) * 18;
+    for (let sx = -slabOff - slabW; sx < W + slabW * 2; sx += slabW) {
+      const skew = iso ? 36 : ((sx - W * 0.5) / W) * 18;
       ctx.beginPath();
       ctx.moveTo(sx, hy);
       ctx.lineTo(sx + skew, curbY);
       ctx.stroke();
     }
     // 3D Beveled Curb Top Specular Lip + Shaded Vertical Curb Drop Shadow
-    ctx.fillStyle = isIndustrial ? "rgba(226, 232, 240, 0.25)" : "rgba(255, 255, 255, 0.48)";
+    ctx.fillStyle = isIndustrial ? "rgba(226, 232, 240, 0.28)" : "rgba(255, 255, 255, 0.52)";
     ctx.fillRect(0, curbY - 2, W, 2);
-    const curbShadow = ctx.createLinearGradient(0, curbY + 5, 0, curbY + 18);
-    curbShadow.addColorStop(0, "rgba(2, 6, 18, 0.38)");
+    const curbShadow = ctx.createLinearGradient(0, curbY + 5, 0, curbY + 20);
+    curbShadow.addColorStop(0, "rgba(2, 6, 18, 0.40)");
     curbShadow.addColorStop(1, "rgba(2, 6, 18, 0)");
     ctx.fillStyle = curbShadow;
-    ctx.fillRect(0, curbY + 5, W, 13);
+    ctx.fillRect(0, curbY + 5, W, 15);
 
-    // 3. True Perspective Converging Floor Grid / Paver / Slab Plane (curbY+6 .. roadBot)
+    // 3. GROUND SURFACE: TRUE 45° 2:1 ISOMETRIC DIAMOND TERRAIN (热血传奇 / WARCRAFT III) vs. CLASSIC PERSPECTIVE!
     const roadTop = curbY + 6;
     const roadBot = zone.hasSwimmableLake ? quayEdgeY : H;
     const roadH = Math.max(20, roadBot - roadTop);
 
-    if (zone.isSkiZone) {
+    if (iso) {
+      // === TRUE 45° 2:1 ISOMETRIC DIAMOND LATTICE (tileW = 96, tileH = 48 -> exact 26.57° 2:1 dimetric tiles!) ===
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, roadTop, W, roadH);
+      ctx.clip();
+
+      const tw = zone.isTankBattleZone ? 88 : zone.isZombieLawnZone ? 96 : 96;
+      const th = Math.round(tw * 0.5); // Exact 2:1 isometric diamond aspect ratio!
+      const halfW = tw * 0.5;
+      const halfH = th * 0.5;
+      const isNature = Boolean(zone.theme === "swiss_forest" || zone.theme === "heididorf" || zone.theme === "zoo_zurich" || zone.theme === "alps");
+      const isLawn = Boolean(zone.isZombieLawnZone);
+      const isTank = Boolean(zone.isTankBattleZone);
+      const isBunk = Boolean(zone.isBunkerZone || zone.isUnderground);
+      const colMin = Math.floor(camX / tw) - 2;
+      const colMax = colMin + Math.ceil(W / tw) + 5;
+      const rowMax = Math.ceil(roadH / halfH) + 2;
+
+      for (let row = -1; row <= rowMax; row++) {
+        const cy = roadTop + row * halfH;
+        const stagger = (row & 1) !== 0 ? halfW : 0;
+        for (let col = colMin; col <= colMax; col++) {
+          const cx = col * tw + stagger - camX;
+          const hVal = Math.abs(((col * 73856093) ^ (row * 19349663) ^ ((zone.id || 1) * 83492791)) % 100);
+          const worldTileX = col * tw + stagger;
+
+          // Biome-Specific 45° Diamond Fill Accent
+          let fillCol = null;
+          let hiEdge = "rgba(255, 255, 255, 0.14)";
+          let shEdge = "rgba(9, 13, 22, 0.28)";
+
+          if (isLawn) {
+            // Subtle sunlit emerald diamond sheen over the 5 lawn defense lanes (porch & graveyard get stone/moss bevels)
+            if (worldTileX < 440) {
+              fillCol = hVal % 2 === 0 ? "rgba(255, 255, 255, 0.12)" : "rgba(41, 37, 36, 0.10)";
+              hiEdge = "rgba(255, 255, 255, 0.22)";
+              shEdge = "rgba(28, 25, 23, 0.30)";
+            } else if (worldTileX >= 2620) {
+              fillCol = hVal < 35 ? "rgba(15, 23, 42, 0.24)" : "rgba(132, 204, 22, 0.08)";
+              hiEdge = "rgba(163, 230, 53, 0.12)";
+              shEdge = "rgba(9, 13, 22, 0.34)";
+            } else {
+              fillCol = hVal < 40 ? "rgba(187, 247, 208, 0.10)" : hVal > 75 ? "rgba(5, 46, 22, 0.10)" : null;
+              hiEdge = "rgba(187, 247, 208, 0.22)";
+              shEdge = "rgba(5, 46, 22, 0.22)";
+            }
+          } else if (isTank) {
+            // Heavy Battle-City Beveled Armored Steel Diamond Plates!
+            fillCol = (col + row) % 2 === 0 ? "rgba(255, 255, 255, 0.05)" : "rgba(0, 0, 0, 0.16)";
+            hiEdge = "rgba(148, 163, 184, 0.22)";
+            shEdge = "rgba(0, 0, 0, 0.52)";
+          } else if (zone.isSkiZone) {
+            fillCol = hVal < 45 ? "rgba(255, 255, 255, 0.24)" : "rgba(125, 211, 252, 0.16)";
+            hiEdge = "rgba(255, 255, 255, 0.55)";
+            shEdge = "rgba(56, 189, 248, 0.28)";
+          } else if (isNature) {
+            // Warcraft III Lordaeron / 热血传奇 比奇野外: Lush Emerald Meadow + Warm Winding Ochre Trail!
+            const trailRow = Math.round(rowMax * 0.45 + Math.sin(col * 0.45) * 1.1);
+            const onTrail = Math.abs(row - trailRow) <= 1;
+            if (onTrail) {
+              fillCol = hVal < 50 ? "rgba(180, 83, 9, 0.34)" : "rgba(217, 119, 6, 0.28)";
+              hiEdge = "rgba(253, 224, 71, 0.18)";
+              shEdge = "rgba(69, 26, 3, 0.32)";
+            } else {
+              fillCol = hVal < 36 ? "rgba(34, 197, 94, 0.18)" : hVal > 72 ? "rgba(20, 83, 45, 0.24)" : "rgba(22, 163, 74, 0.10)";
+              hiEdge = "rgba(134, 239, 172, 0.16)";
+              shEdge = "rgba(5, 46, 22, 0.26)";
+            }
+          } else if (isIndustrial || isBunk) {
+            fillCol = (col + row) % 2 === 0 ? "rgba(226, 232, 240, 0.06)" : "rgba(9, 13, 22, 0.18)";
+            hiEdge = "rgba(203, 213, 225, 0.18)";
+            shEdge = "rgba(9, 13, 22, 0.46)";
+          } else {
+            // Historic Swiss Cobblestone & Courtyard 45° Flagstone Diamonds (热血传奇 比奇城 / WC3 Dalaran feel!)
+            const isCenterLane = row >= Math.floor(rowMax * 0.34) && row <= Math.ceil(rowMax * 0.62);
+            if (isCenterLane && !zone.hasSwimmableLake) {
+              fillCol = (col + row) % 2 === 0 ? "rgba(255, 255, 255, 0.09)" : "rgba(15, 23, 42, 0.11)";
+            } else {
+              fillCol = hVal < 30 ? "rgba(255, 255, 255, 0.07)" : hVal > 74 ? "rgba(15, 23, 42, 0.14)" : null;
+            }
+            hiEdge = "rgba(255, 255, 255, 0.16)";
+            shEdge = "rgba(15, 23, 42, 0.28)";
+          }
+
+          if (fillCol) {
+            ctx.fillStyle = fillCol;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - halfH);
+            ctx.lineTo(cx + halfW, cy);
+            ctx.lineTo(cx, cy + halfH);
+            ctx.lineTo(cx - halfW, cy);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Top-Left Sunlit 45° Bevel Seam (NW & NE edges)
+          ctx.strokeStyle = hiEdge;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(cx - halfW, cy);
+          ctx.lineTo(cx, cy - halfH);
+          ctx.lineTo(cx + halfW, cy);
+          ctx.stroke();
+
+          // Bottom-Right Shaded 45° Mortar Crevice (SE & SW edges)
+          ctx.strokeStyle = shEdge;
+          ctx.lineWidth = 1.35;
+          ctx.beginPath();
+          ctx.moveTo(cx + halfW, cy);
+          ctx.lineTo(cx, cy + halfH);
+          ctx.lineTo(cx - halfW, cy);
+          ctx.stroke();
+
+          // Micro Environmental Details Anchored to Diamond Centers (Rivets, Grass Tufts, Cobble Stones!)
+          if ((isTank || isIndustrial) && hVal % 4 === 0) {
+            ctx.fillStyle = "rgba(148, 163, 184, 0.36)";
+            ctx.fillRect(cx - 2, cy - halfH + 6, 3, 3);
+            ctx.fillRect(cx - 2, cy + halfH - 9, 3, 3);
+          } else if (isNature && hVal < 22) {
+            ctx.strokeStyle = "rgba(187, 247, 208, 0.42)";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(cx - 4, cy + 2);
+            ctx.lineTo(cx - 7, cy - 5);
+            ctx.moveTo(cx, cy + 2);
+            ctx.lineTo(cx + 2, cy - 6);
+            ctx.stroke();
+          } else if (!isNature && !isLawn && !zone.isSkiZone && !isIndustrial && hVal === 17) {
+            // Subtle Cracked Stone Accent on Occasional Courtyard Diamonds
+            ctx.strokeStyle = "rgba(15, 23, 42, 0.24)";
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(cx - 10, cy - 2);
+            ctx.lineTo(cx - 2, cy + 3);
+            ctx.lineTo(cx + 8, cy - 1);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Warm Top-Left 45° Sunlight Wash + Subtle Bottom Diorama Depth Frame!
+      const isoLight = ctx.createLinearGradient(0, roadTop, W * 0.35, roadBot);
+      isoLight.addColorStop(0, "rgba(254, 249, 195, 0.08)");
+      isoLight.addColorStop(0.55, "rgba(255, 255, 255, 0)");
+      isoLight.addColorStop(1, "rgba(2, 6, 23, 0.20)");
+      ctx.fillStyle = isoLight;
+      ctx.fillRect(0, roadTop, W, roadH);
+
+      ctx.restore();
+    } else if (zone.isSkiZone) {
       // Groomed 3D Corduroy Alpine Snow Lanes Receding in Depth
       ctx.strokeStyle = "rgba(147, 197, 253, 0.36)";
       ctx.lineWidth = 1.4;
@@ -476,7 +720,7 @@
       }
     }
 
-    // 4. 3D Granite Quay / Ceramic Pool Coping Rim & Shimmering Perspective Water Depth!
+    // 4. 3D Granite Quay / Ceramic Pool Coping Rim & Shimmering 45° Isometric Water Caustics!
     if (zone.hasSwimmableLake) {
       ctx.fillStyle = zone.isIndoorPool ? "rgba(255, 255, 255, 0.85)" : "rgba(255, 255, 255, 0.45)";
       ctx.fillRect(0, quayEdgeY - 1, W, 2.5);
@@ -499,21 +743,42 @@
       for (let qx = -qOff; qx < W + qStep; qx += qStep) {
         ctx.beginPath();
         ctx.moveTo(qx, quayEdgeY);
-        ctx.lineTo(qx, quayEdgeY + 12);
+        ctx.lineTo(qx + (iso ? 8 : 0), quayEdgeY + 12);
         ctx.stroke();
       }
-      // Deep Quay Reflection Shadow on Water Edge + Perspective Animated Caustic Shimmer Lines!
-      const wAo = ctx.createLinearGradient(0, waterStart + 2, 0, waterStart + 28);
-      wAo.addColorStop(0, "rgba(2, 20, 42, 0.46)");
+      // Deep Quay Reflection Shadow on Water Edge + Animated 45° Diamond Water Caustics!
+      const wAo = ctx.createLinearGradient(0, waterStart + 2, 0, waterStart + 32);
+      wAo.addColorStop(0, "rgba(2, 20, 42, 0.48)");
       wAo.addColorStop(1, "rgba(2, 20, 42, 0)");
       ctx.fillStyle = wAo;
-      ctx.fillRect(0, waterStart + 2, W, 26);
+      ctx.fillRect(0, waterStart + 2, W, 30);
 
-      ctx.strokeStyle = "rgba(224, 242, 254, 0.34)";
+      if (iso) {
+        // Shimmering 45° Isometric Diamond Water Caustic Mesh (Warcraft III Coastal Water!)
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, waterStart, W, H - waterStart);
+        ctx.clip();
+        ctx.strokeStyle = "rgba(186, 230, 253, 0.16)";
+        ctx.lineWidth = 1.25;
+        const wStep = 96;
+        const wShift = ((camX + Math.sin(time * 0.0018) * 18) % wStep + wStep) % wStep;
+        for (let wx = -wShift - 360; wx < W + 360; wx += wStep) {
+          ctx.beginPath();
+          ctx.moveTo(wx, waterStart);
+          ctx.lineTo(wx + 240, H);
+          ctx.moveTo(wx + 240, waterStart);
+          ctx.lineTo(wx, H);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.36)";
       const waterH = Math.max(40, H - waterStart);
-      const rippleRows = Math.min(8, Math.max(5, Math.floor(waterH / 26)));
+      const rippleRows = Math.min(10, Math.max(5, Math.floor(waterH / 26)));
       for (let row = 0; row < rippleRows; row++) {
-        const wy = waterStart + 14 + row * 25;
+        const wy = waterStart + 14 + row * 26;
         if (wy > H - 6) break;
         const len = 34 + row * 10;
         const waveShift = Math.sin(time * 0.0028 + row * 1.4) * 24 - ((camX * (1 + row * 0.05)) % 150);
@@ -4627,24 +4892,30 @@
       return;
     }
 
-    // 3D Directional Cast Shadow + Crisp Contact AO + Classic RTS Tactical Ground Ring!
+    // 3D Directional Cast Shadow + Crisp Contact AO + Classic Warcraft III / 热血传奇 Tactical Ground Ring!
     const shadowY = groundY - (f.supportY || 0) - 1;
     const shRadX = (f.onSkis ? 34 : f.isParagliding ? 18 : 23) * (f.scale || 1) * depthPersp;
-    const shRadY = 6 * (f.scale || 1) * depthPersp;
+    const shRadY = 6.2 * (f.scale || 1) * depthPersp;
     const airHeight = Math.max(0, (f.y || 0) - (f.supportY || 0));
     drawUnitShadow3D(ctx, sx, shadowY, shRadX, shRadY, airHeight, {
-      contactAlpha: f.isParagliding ? 0.16 : 0.42
+      contactAlpha: f.isParagliding ? 0.16 : 0.44
     });
-    if (f.isPlayer && !f.isIllusion && !f._inDoorwayThreshold && !f.isParagliding && f.state !== "ko" && f.z >= 440) {
-      drawGroundTacticalRing(ctx, sx, shadowY, shRadX * 1.16, shRadY * 1.22, f.accent || "#4ade80", {
+    const minRingZ = isIso45View() ? 410 : 440;
+    if (f.isPlayer && !f.isIllusion && !f._inDoorwayThreshold && !f.isParagliding && f.state !== "ko" && f.z >= minRingZ) {
+      drawGroundTacticalRing(ctx, sx, shadowY, shRadX * 1.18, shRadY * 1.24, f.accent || "#4ade80", {
         facing: f.facing || 1,
         time,
         showChevron: true
       });
-    } else if (!f.isPlayer && (f.isBoss || f.isElite) && f.state !== "ko" && f.hp > 0 && f.z >= 440) {
-      drawGroundTacticalRing(ctx, sx, shadowY, shRadX * 1.18, shRadY * 1.22, "#ef4444", {
+    } else if (!f.isPlayer && (f.isBoss || f.isElite) && f.state !== "ko" && f.hp > 0 && f.z >= minRingZ) {
+      drawGroundTacticalRing(ctx, sx, shadowY, shRadX * 1.20, shRadY * 1.24, "#ef4444", {
         isBoss: true,
         time,
+        facing: f.facing || -1
+      });
+    } else if (!f.isPlayer && isIso45View() && f.state !== "ko" && f.hp > 0 && f.z >= minRingZ && !f.isAerial) {
+      drawGroundTacticalRing(ctx, sx, shadowY, shRadX * 1.06, shRadY * 1.12, "#ef4444", {
+        subtle: true,
         facing: f.facing || -1
       });
     }
@@ -5730,6 +6001,130 @@
       return;
     }
 
+    if (!f.isPlayer && f.style === "zombie") {
+      // GARDEN ZOMBIE (植物大战僵尸) — Outstretched Shambling Arms, Torn Suit, Crooked Tie & 4 Iconic Variants (Classic / Cone / Bucket / Flag)!
+      const zVar = f.zombieVariant || "classic";
+      const isChilled = (f.frostSlowTimer || 0) > 0;
+      const skinCol = isChilled ? "#38bdf8" : f.skin || "#84cc16";
+      const coatCol = isChilled ? "#1e3a8a" : f.shirt || "#57534e";
+      const pantCol = f.pants || "#292524";
+      const tieCol = f.tieColor || "#dc2626";
+      const lurch = Math.sin(time * 0.008 + f.id) * 2.4;
+      const bodyY = -24 - bob;
+      const headY = bodyY - 14.5;
+
+      // Shambling Uneven Legs & Scuffed Shoes
+      drawRoundedBox(ctx, -7 - legOffset * 0.7, -12, 5.2, 10, 1.4, pantCol, "#090d16", 1);
+      drawRoundedBox(ctx, 1.8 + legOffset * 0.7, -12, 5.2, 10, 1.4, pantCol, "#090d16", 1);
+      drawRoundedBox(ctx, -7.8 - legOffset * 0.7, -3.5, 6.4, 3.5, 1.2, "#1c1917", "#090d16", 1);
+      drawRoundedBox(ctx, 1.4 + legOffset * 0.7, -3.5, 6.4, 3.5, 1.2, "#1c1917", "#090d16", 1);
+
+      // Hunched Torn Suit Jacket + Crooked Red Tie
+      ctx.save();
+      ctx.rotate(0.1 + lurch * 0.025);
+      drawRoundedBox(ctx, -8.5, bodyY, 17.5, 14.5, 2, coatCol, "#090d16", 1.1);
+      drawRect(ctx, -2.5, bodyY + 1, 5.5, 11, "#e7e5e4"); // Ragged undershirt
+      // Crooked Red Tie
+      ctx.fillStyle = tieCol;
+      ctx.beginPath();
+      ctx.moveTo(0, bodyY + 1.5);
+      ctx.lineTo(3.4, bodyY + 10.5);
+      ctx.lineTo(0.8, bodyY + 13);
+      ctx.lineTo(-1.2, bodyY + 10);
+      ctx.closePath();
+      ctx.fill();
+
+      // Zombie Pale Sage-Green Head + Unequal Goofy Eyes + Moaning Jaw!
+      drawRoundedBox(ctx, -7.2, headY, 14.8, 14.2, 3.2, skinCol, "#090d16", 1.1);
+      // Unequal Wide Undead Eyes
+      ctx.fillStyle = "#fef9c3";
+      ctx.beginPath();
+      ctx.arc(1.2, headY + 5.2, 2.7, 0, Math.PI * 2);
+      ctx.arc(5.4, headY + 5.6, 2.0, 0, Math.PI * 2);
+      ctx.fill();
+      drawRect(ctx, 1.0, headY + 4.7, 1.4, 1.4, "#090d16");
+      drawRect(ctx, 5.1, headY + 5.2, 1.2, 1.2, "#090d16");
+      // Open Moaning Jaw & Crooked Tooth
+      drawRoundedBox(ctx, 0.2, headY + 9.2, 6.2, 3.6, 1, "#450a0a", "#090d16", 0.9);
+      drawRect(ctx, 1.8, headY + 9.4, 1.6, 1.5, "#fef9c3");
+      drawRect(ctx, 4.4, headY + 9.4, 1.4, 1.4, "#fef9c3");
+
+      // 4 Iconic Zombie Headgear / Flag Variants!
+      if (zVar === "cone") {
+        // 3D Bright Orange Traffic Cone Helmet!
+        ctx.fillStyle = "#f97316";
+        ctx.strokeStyle = "#090d16";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-8.5, headY + 1);
+        ctx.lineTo(1.5, headY - 14.5);
+        ctx.lineTo(9.5, headY + 1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        drawRect(ctx, -4.2, headY - 5.2, 9.5, 2.4, "#f8fafc");
+        drawRoundedBox(ctx, -9.5, headY - 0.5, 19.5, 3, 1, "#ea580c", "#090d16", 1);
+      } else if (zVar === "bucket") {
+        // Dented Galvanized Metal Bucket Helmet + Paint Splatter!
+        drawRoundedBox(ctx, -8.8, headY - 11, 17.6, 13.5, 2.2, "#94a3b8", "#090d16", 1.2);
+        drawRect(ctx, -7, headY - 9.2, 14, 2.8, "#cbd5e1");
+        drawRect(ctx, 2, headY - 6, 4.5, 5, "#dc2626"); // Red paint drip
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(0, headY - 3, 9.5, 0.15, Math.PI - 0.15);
+        ctx.stroke();
+      } else {
+        // Wispy Disheveled Hair Strands
+        ctx.strokeStyle = "#18181b";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-4, headY);
+        ctx.lineTo(-6, headY - 4.5);
+        ctx.moveTo(0, headY);
+        ctx.lineTo(1, headY - 5);
+        ctx.moveTo(4, headY);
+        ctx.lineTo(6.5, headY - 3.8);
+        ctx.stroke();
+      }
+
+      // Flag Bearer Pole & Tattered Red Brain Banner!
+      if (zVar === "flag") {
+        drawRect(ctx, -10, headY - 26, 2.4, 40, "#78350f");
+        const wave = Math.sin(time * 0.015 + f.id) * 2.5;
+        ctx.fillStyle = "#dc2626";
+        ctx.strokeStyle = "#090d16";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(-8, headY - 25);
+        ctx.lineTo(10, headY - 22 + wave);
+        ctx.lineTo(6, headY - 16 + wave);
+        ctx.lineTo(11, headY - 11 + wave);
+        ctx.lineTo(-8, headY - 11);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Little Pink Brain Emblem on Flag
+        ctx.fillStyle = "#f9a8d4";
+        ctx.beginPath();
+        ctx.arc(0, headY - 18 + wave * 0.5, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Outstretched Stiff Shambling Zombie Arms Reaching Forward (Lunging Bite/Claw when attacking!)
+      const reach = f.state === "punch" || f.state === "kick" ? 5.5 : 0;
+      const armWave = Math.sin(time * 0.011 + f.id) * 1.8;
+      drawRoundedBox(ctx, 2, bodyY + 1 + armWave, 14 + reach, 4.2, 1.4, coatCol, "#090d16", 1);
+      drawRoundedBox(ctx, 14 + reach, bodyY + 0.8 + armWave, 4.6, 4.4, 1.4, skinCol, "#090d16", 0.9);
+      drawRoundedBox(ctx, 3, bodyY + 5.6 - armWave, 13 + reach, 4.0, 1.4, coatCol, "#090d16", 1);
+      drawRoundedBox(ctx, 14 + reach, bodyY + 5.4 - armWave, 4.4, 4.2, 1.4, skinCol, "#090d16", 0.9);
+      ctx.restore();
+
+      ctx.restore();
+      if (f.hp > 0) drawEnemyHeader(ctx, f, sx, sy - (zVar === "cone" || zVar === "bucket" ? 124 : 114), playerLevel);
+      return;
+    }
+
     if (!f.isPlayer && f.style === "mech_bot") {
       // AUTONOMOUS SECURITY ROBOT / HUMANOID MECH — Metallic Chassis, Scanning Visor, Reactor Core & Plasma Cannon!
       const chassisCol = f.shirt || "#64748b";
@@ -6397,10 +6792,20 @@
     }
 
     const farX = -camX * 0.22;
+    const iso45 = isIso45View();
+    const hy = getWorldHorizonY();
+    const zShortFn = (zObj) => (window.ZCR && window.ZCR.getZoneShortName ? window.ZCR.getZoneShortName(zObj) : (zObj && zObj.shortName) || "");
+    const locFn = window.ZCR && window.ZCR.locText ? window.ZCR.locText : (o) => (o && o.en) || "";
 
-    // Shift background architecture/landmarks up to WORLD_HORIZON_Y (388) so streets, lakes & pools are much wider!
+    // In 45° Oblique Top-Down Isometric View, foreshorten background architecture vertically (cos 45° ≈ 0.68) anchored flush at hy=276!
     ctx.save();
-    ctx.translate(0, WORLD_BG_SHIFT);
+    if (iso45) {
+      ctx.translate(0, hy);
+      ctx.scale(1, 0.68);
+      ctx.translate(0, -464);
+    } else {
+      ctx.translate(0, WORLD_BG_SHIFT);
+    }
 
     // 2. SPECIALIZED SWISS LANDMARKS & 3-LAYER VERTICAL SCENES (UPPER ROOFTOPS / SKYBRIDGES / UNDERGROUND)!
     if (zone.theme === "upper_rooftop" || zone.theme === "upper_skybridge" || zone.theme === "upper_ridge") {
@@ -7415,12 +7820,12 @@
     } else if (zone.theme === "paraglide") {
       // 2,450M PARAGLIDING SKY ARENA OVER INTERLAKEN / ALPS!
       // Deep Valley & Turquoise Lake 1,800m Below!
-      const valleyGrad = ctx.createLinearGradient(0, 420, 0, H);
+      const valleyGrad = ctx.createLinearGradient(0, 420, 0, H + 420);
       valleyGrad.addColorStop(0, "#0284c7");
       valleyGrad.addColorStop(0.55, "#0d9488");
       valleyGrad.addColorStop(1, "#14532d");
       ctx.fillStyle = valleyGrad;
-      ctx.fillRect(0, 420, W, H - 420 + Math.abs(WORLD_BG_SHIFT) + 20);
+      ctx.fillRect(0, 420, W, H + 440);
 
       // Snow-capped Eiger, Mönch & Jungfrau Peaks!
       for (let i = -1; i < 6; i++) {
@@ -7857,25 +8262,75 @@
         color: "#fde047"
       });
     } else if (zone.theme === "air_base") {
-      // MEIRINGEN SWISS AIR FORCE BASE: 3D FACETED BERNESE ALPS, ROCK CAVERN HANGAR & FREE FIGHTER JET RUNWAY!
-      for (let i = -1; i < 6; i++) {
-        const mx = farX + i * 320;
-        drawFacetedMountain(ctx, mx, 464, 320, 95 + (i % 2) * 38, "#7c8ea3", "#475569", "#ffffff", "#cbd5e1");
+      // MEIRINGEN SWISS AIR FORCE BASE — LONG 6.8KM 3-SECTOR ALPINE FIGHTER JET GAUNTLET!
+      const sectorIdx = camX < 2100 ? 1 : camX < 4400 ? 2 : 3;
+      // Sector 3 Sunset Crimson-Gold Sky Wash at Summit Airspace!
+      if (sectorIdx === 3) {
+        const s3Grad = ctx.createLinearGradient(0, 0, 0, 420);
+        s3Grad.addColorStop(0, "rgba(127, 29, 29, 0.35)");
+        s3Grad.addColorStop(1, "rgba(251, 146, 60, 0.25)");
+        ctx.fillStyle = s3Grad;
+        ctx.fillRect(0, 0, W, 420);
+      }
+      // Endless Repeating High-Altitude Alpine Peaks Across All 6,800px!
+      const peakSpan = 320;
+      const startM = Math.floor((camX * 0.22) / peakSpan) - 1;
+      for (let m = startM; m < startM + 7; m++) {
+        const mx = m * peakSpan - camX * 0.22;
+        const pH = 95 + (Math.abs(m * 37) % 72) + (sectorIdx === 3 ? 28 : 0);
+        drawFacetedMountain(
+          ctx,
+          mx,
+          464,
+          peakSpan,
+          pH,
+          sectorIdx === 3 ? "#9a3412" : "#7c8ea3",
+          sectorIdx === 3 ? "#450a0a" : "#475569",
+          "#ffffff",
+          "#cbd5e1"
+        );
+      }
+      // Drifting High-Speed Canyon Clouds (Multi-Parallax Depth!)
+      ctx.fillStyle = sectorIdx === 3 ? "rgba(254, 215, 170, 0.35)" : "rgba(255, 255, 255, 0.38)";
+      for (let ci = 0; ci < 9; ci++) {
+        const cx = (((ci * 290 - Math.floor(camX * 0.45) - Math.floor(time * 0.03)) % 1620) + 1620) % 1620 - 160;
+        const cy = 110 + (ci % 3) * 58;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 88, 22, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx + 46, cy + 5, 62, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
       }
       // Famous Swiss Air Force Alpine Mountain Cavern Hangar ("Fliegerkaverne") on Left Apron!
       const cavX = 120 - camX;
-      drawIsoBox(ctx, cavX, 165, 430, 300, 26, 16, "#475569", "#64748b", "#1e293b", { stroke: "#1e293b", lineWidth: 3.5 });
-      drawRoundedBox(ctx, cavX + 48, 252, 310, 212, 110, "#090d16", "#facc15", 4);
-      drawSwissFlag(ctx, cavX + 64, 188, 38);
-      drawCrispText(ctx, "SCHWEIZER LUFTWAFFE • MEIRINGEN", cavX + 232, 214, {
-        size: 15.5,
-        align: "center",
-        color: "#ffffff"
-      });
+      if (cavX > -520 && cavX < W + 120) {
+        drawIsoBox(ctx, cavX, 165, 430, 300, 26, 16, "#475569", "#64748b", "#1e293b", { stroke: "#1e293b", lineWidth: 3.5 });
+        drawRoundedBox(ctx, cavX + 48, 252, 310, 212, 110, "#090d16", "#facc15", 4);
+        drawSwissFlag(ctx, cavX + 64, 188, 38);
+        drawCrispText(ctx, "SCHWEIZER LUFTWAFFE • MEIRINGEN", cavX + 232, 214, {
+          size: 15.5,
+          align: "center",
+          color: "#ffffff"
+        });
+      }
       // 3D Extruded Control Tower & Windsock at Launch Threshold (x=620)
       const twX = (zone.jetLaunchX || 620) - 45 - camX;
-      drawIsoBox(ctx, twX - 28, 210, 56, 254, 14, 8, "#cbd5e1", "#f8fafc", "#64748b", { stroke: "#334155", lineWidth: 2.2 });
-      drawIsoBox(ctx, twX - 42, 176, 84, 42, 14, 9, "#0ea5e9", "#7dd3fc", "#0369a1", { stroke: "#090d16", lineWidth: 2.4 });
+      if (twX > -120 && twX < W + 120) {
+        drawIsoBox(ctx, twX - 28, 210, 56, 254, 14, 8, "#cbd5e1", "#f8fafc", "#64748b", { stroke: "#334155", lineWidth: 2.2 });
+        drawIsoBox(ctx, twX - 42, 176, 84, 42, 14, 9, "#0ea5e9", "#7dd3fc", "#0369a1", { stroke: "#090d16", lineWidth: 2.4 });
+      }
+      // Sector Radar Beacons & Canyon Waypoint Arches Along the 6.8km Corridor!
+      const secMarks = [
+        { x: 2250, title: "SECTOR 2 • EIGER ALPINE CANYON", col: "#38bdf8" },
+        { x: 4550, title: "SECTOR 3 • SUMMIT ACE BOSS ZONE!", col: "#f97316" }
+      ];
+      for (const sm of secMarks) {
+        const smx = sm.x - camX;
+        if (smx > -240 && smx < W + 240) {
+          drawIsoBox(ctx, smx - 16, 268, 32, 196, 10, 6, "#334155", "#64748b", "#0f172a", { stroke: sm.col, lineWidth: 2 });
+          drawIsoBox(ctx, smx - 142, 224, 284, 42, 8, 5, "#0f172a", "#1e293b", "#020617", { stroke: sm.col, lineWidth: 2.4 });
+          drawCrispText(ctx, sm.title, smx, 250, { size: 13.5, align: "center", color: sm.col, outline: null });
+        }
+      }
       // Parked FREE Swiss Air Force Fighter Jet on Tarmac When Player Not Yet Airborne!
       if (player && !player.inFighterJet) {
         const pjx = 515 - camX;
@@ -7888,6 +8343,136 @@
           color: "#ffffff",
           outline: null
         });
+      }
+    } else if (zone.theme === "tank_battle") {
+      // 🛡️ 坦克大战 (CLASSIC BATTLE CITY TANK ARENA) — Armored Fortress Wall, Eagle Command HQ, Camo Bushes & Radar Towers!
+      const wallSpan = 360;
+      const startW = Math.floor(camX / wallSpan) - 1;
+      for (let wi = startW; wi < startW + 6; wi++) {
+        const wx = wi * wallSpan - camX;
+        // Classic Battle City Armored Brick + Steel Perimeter Fortress Wall
+        drawIsoBox(ctx, wx, 244, wallSpan - 12, 220, 14, 10, "#7c2d12", "#c2410c", "#431407", { stroke: "#090d16", lineWidth: 2.2 });
+        // Brick Mortar Lines
+        for (let by = 264; by < 456; by += 22) {
+          drawRect(ctx, wx + 4, by, wallSpan - 20, 2.5, "#1c1917");
+          const off = (by / 22) % 2 === 0 ? 0 : 22;
+          for (let bx = wx + 18 + off; bx < wx + wallSpan - 22; bx += 44) {
+            drawRect(ctx, bx, by, 2.5, 22, "#1c1917");
+          }
+        }
+        // Steel Turret Battlement Pillars Between Brick Sections
+        drawIsoBox(ctx, wx - 16, 198, 44, 266, 12, 8, "#64748b", "#cbd5e1", "#1e293b", { stroke: "#090d16", lineWidth: 2.4 });
+        drawRect(ctx, wx - 6, 214, 24, 10, wi % 2 === 0 ? "#ef4444" : "#facc15");
+      }
+      // Iconic Golden EAGLE HQ Base Emblem on Left Side (x=560)!
+      const hqX = 560 - camX;
+      if (hqX > -220 && hqX < W + 220) {
+        drawIsoBox(ctx, hqX - 66, 272, 132, 188, 16, 10, "#1e293b", "#475569", "#0f172a", { stroke: "#facc15", lineWidth: 3 });
+        // Golden Winged Eagle Emblem
+        ctx.fillStyle = "#facc15";
+        ctx.strokeStyle = "#090d16";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(hqX, 316);
+        ctx.lineTo(hqX - 46, 336);
+        ctx.lineTo(hqX - 30, 368);
+        ctx.lineTo(hqX - 10, 358);
+        ctx.lineTo(hqX, 396);
+        ctx.lineTo(hqX + 10, 358);
+        ctx.lineTo(hqX + 30, 368);
+        ctx.lineTo(hqX + 46, 336);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        drawCrispText(
+          ctx,
+          locFn({ en: "🦅 EAGLE HQ • TANK BATTLE", de: "🦅 ADLER-HQ • PANZERSCHLACHT", zh: "🦅 金鹰总部 • 坦克大战" }),
+          hqX,
+          298,
+          { size: 13, align: "center", color: "#fde047", outline: null }
+        );
+      }
+      // Classic Battle City Camo Green Forest Bushes Lining Upper Edge!
+      for (let bi = 1; bi <= 9; bi++) {
+        const bx = bi * 350 + 180 - camX;
+        if (bx < -100 || bx > W + 100) continue;
+        ctx.fillStyle = "#14532d";
+        ctx.beginPath();
+        ctx.arc(bx, 452, 34, 0, Math.PI * 2);
+        ctx.arc(bx - 24, 456, 24, 0, Math.PI * 2);
+        ctx.arc(bx + 24, 456, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#22c55e";
+        ctx.beginPath();
+        ctx.arc(bx - 6, 444, 18, 0, Math.PI * 2);
+        ctx.arc(bx + 14, 446, 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (zone.theme === "zombie_lawn") {
+      // 🌻 植物大战僵尸 (GARDEN LAWN VS. ZOMBIES) — Swiss Chalet House, White Picket Fence, Hedges & Foggy Zombie Graveyard!
+      // Distant Green Rolling Hills & Trees
+      ctx.fillStyle = "#15803d";
+      for (let h = -1; h < 6; h++) {
+        const hx = h * 340 - ((camX * 0.18) % 340);
+        ctx.beginPath();
+        ctx.ellipse(hx + 160, 430, 230, 95, 0, Math.PI, 0);
+        ctx.fill();
+      }
+      // Left-Side Charming Swiss Garden Chalet House + Red Tiled Roof + Porch!
+      const chX = 50 - camX;
+      if (chX > -460 && chX < W + 120) {
+        drawIsoBox(ctx, chX, 200, 355, 265, 24, 14, "#fef3c7", "#ffffff", "#d6d3d1", { stroke: "#78350f", lineWidth: 3 });
+        // Pitched Terracotta Roof
+        ctx.fillStyle = "#b91c1c";
+        ctx.strokeStyle = "#450a0a";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(chX - 24, 206);
+        ctx.lineTo(chX + 178, 118);
+        ctx.lineTo(chX + 382, 206);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Warm Lit Chalet Windows & Front Door
+        drawRoundedBox(ctx, chX + 48, 250, 64, 58, 4, "#fef08a", "#78350f", 3);
+        drawRoundedBox(ctx, chX + 244, 250, 64, 58, 4, "#fef08a", "#78350f", 3);
+        drawRoundedBox(ctx, chX + 146, 328, 66, 134, 6, "#92400e", "#451a03", 3);
+        drawRoundedBox(ctx, chX + 54, 152, 250, 34, 8, "#16a34a", "#fde047", 2.4);
+        drawCrispText(
+          ctx,
+          locFn({ en: "🏡 PROTECT THE CHALET • LAWN DEFENSE", de: "🏡 CHALET SCHÜTZEN • GARTEN-DEFENSE", zh: "🏡 守护木屋 • 植物大战僵尸" }),
+          chX + 179,
+          174,
+          { size: 12.5, align: "center", color: "#ffffff", outline: null }
+        );
+      }
+      // Trimmed Garden Hedge & Crisp White Picket Fence Running Along the Lawn (x: 420..2560)!
+      const fenceStart = Math.max(420, Math.floor(camX / 32) * 32 - 64);
+      const fenceEnd = Math.min(2560, camX + W + 96);
+      if (fenceEnd > fenceStart) {
+        drawRect(ctx, fenceStart - camX, 345, fenceEnd - fenceStart, 118, "#166534");
+        drawRect(ctx, fenceStart - camX, 384, fenceEnd - fenceStart, 10, "#f8fafc");
+        drawRect(ctx, fenceStart - camX, 424, fenceEnd - fenceStart, 10, "#f8fafc");
+        for (let px = fenceStart; px < fenceEnd; px += 32) {
+          const sxp = px - camX;
+          drawRoundedBox(ctx, sxp, 356, 18, 106, 4, "#ffffff", "#94a3b8", 1.5);
+        }
+      }
+      // Right-Side Eerie Foggy Zombie Graveyard & Crooked Headstones (x: 2560..3200)!
+      const gyX = 2560 - camX;
+      if (gyX < W + 120) {
+        const fogGrad = ctx.createLinearGradient(Math.max(0, gyX), 0, Math.min(W, gyX + 640), 0);
+        fogGrad.addColorStop(0, "rgba(88, 28, 135, 0.0)");
+        fogGrad.addColorStop(0.5, "rgba(88, 28, 135, 0.36)");
+        fogGrad.addColorStop(1, "rgba(30, 27, 75, 0.72)");
+        ctx.fillStyle = fogGrad;
+        ctx.fillRect(Math.max(0, gyX), 110, W, 360);
+        for (let gi = 0; gi < 6; gi++) {
+          const tx = gyX + 55 + gi * 96;
+          if (tx < -80 || tx > W + 80) continue;
+          drawRoundedBox(ctx, tx, 382 + (gi % 2) * 14, 46, 76, 16, "#475569", "#0f172a", 2.4);
+          drawCrispText(ctx, "R.I.P", tx + 23, 418 + (gi % 2) * 14, { size: 11, align: "center", color: "#cbd5e1", outline: null });
+        }
       }
     } else if (zone.theme === "heididorf") {
       // HEIDIDORF MAIENFELD (GRAUBÜNDEN): 3D FACETED FALKNIS ALPS, EDELWEISS MEADOW & 3D TIMBER ALM-ÖHI HUT!
@@ -8015,32 +8600,11 @@
         drawRect(ctx, hx + 24, 446, 24, 18, "#090d16");
       }
 
-      // Parked Swiss Panzer 87 Tank on 3D Armored Depot Bay!
+      // Parked Swiss Panzer 87 Depot Bay (Tank itself renders un-squashed on ground plane after architectural restore!)
       const depotX = (zone.tankDepotX || 600) - camX;
       if (depotX > -240 && depotX < W + 240) {
         drawIsoBox(ctx, depotX - 96, 360, 192, 104, 20, 12, "#1e293b", "#475569", "#0f172a", { stroke: "#4ade80", lineWidth: 2.4, shadow: 14 });
         drawCrispText(ctx, "SWISS ARMY PANZER 87 DEPOT", depotX, 382, { size: 11.5, align: "center", color: "#4ade80", outline: null });
-        if (player && !player.inTank) {
-          const parkedX = player.parkedTank && player.parkedTank.zoneId === zone.id ? player.parkedTank.x : (zone.tankDepotX || 600);
-          const parkedZ = player.parkedTank && player.parkedTank.zoneId === zone.id ? player.parkedTank.z : 520;
-          const drawTankZ = parkedZ - WORLD_BG_SHIFT;
-          const pTx = parkedX - camX;
-          const hasTankReady = (player.tankHp || 0) > 0 || !player.parkedTank;
-          if (hasTankReady) {
-            drawSwissPlayerTank(ctx, { facing: 1, isParkedTank: true, tankHp: player.tankHp || 650, tankMaxHp: player.tankMaxHp || 650 }, pTx, drawTankZ - 4, drawTankZ, time);
-          }
-          const bobT = Math.sin(time * 0.009) * 4;
-          drawRoundedBox(ctx, pTx - 175, drawTankZ - 118 + bobT, 350, 38, 10, "#15803d", "#fde047", 2.6);
-          drawCrispText(
-            ctx,
-            hasTankReady
-              ? "🛡️ SWISS PANZER 87 TANK — PRESS [E / F] TO DRIVE!"
-              : "🔧 PRESS [E] AT DEPOT TO DEPLOY RESERVE PANZER 87!",
-            pTx,
-            drawTankZ - 94 + bobT,
-            { size: 12.5, align: "center", color: "#ffffff", outline: null }
-          );
-        }
       }
 
       // 3 Interactive 3D Isometric Nuclear Reactor Control Consoles!
@@ -8415,7 +8979,7 @@
         for (let wx = 0; wx < 5; wx++) drawRect(ctx, shipX + 24 + wx * 13, 327 + bob, 9, 8, "#38bdf8");
         drawRect(ctx, shipX + 52, 304 + bob, 12, 18, "#facc15");
         drawRect(ctx, shipX + 52, 304 + bob, 12, 5, "#090d16");
-        drawSwissFlag(ctx, shipX + 102, 314 + bob, 14);
+        drawCountryFlag(ctx, getZoneCountryCode(zone), shipX + 102, 314 + bob, 14);
       } else if (zone.cantonLandmark === "clocktower") {
         // Historic Swiss Clock Tower (Zug Zytturm, La Chaux-de-Fonds Watch Tower, Olten/Liestal/Altdorf)!
         const ctX = 830 - camX * 0.36;
@@ -9072,8 +9636,7 @@
     // Restore unshifted screen coordinates for the wider Ground, Olympic Pool, Lakes & Crosswalks!
     ctx.restore();
 
-    const hy = WORLD_HORIZON_Y; // 388
-    // 7. WIDE GROUND / MASSIVE 50M OLYMPIC POOL / SWIMMABLE LAKES / SKI SLOPE / PARAGLIDING CLIFF!
+    // 7. WIDE 45° ISOMETRIC GROUND / MASSIVE 50M OLYMPIC POOL / SWIMMABLE LAKES / SKI SLOPE / PARAGLIDING CLIFF!
     if (zone.isParaglideZone) {
       // Left Wooden Cliff Launch Deck (x: 0..740), Right Open Sky Drop-off!
       const cliffScreenX = zone.cliffLaunchX - camX;
@@ -9094,13 +9657,21 @@
         });
       }
     } else if (zone.isAirBaseZone) {
-      // Wide Swiss Air Force Asphalt Runway + Glowing Scramble Threshold & Centerline Lights!
+      // Wide Swiss Air Force Asphalt Runway & Alpine Canyon Floor + Kilometer Markers!
       drawRect(ctx, 0, hy, W, 28, "#64748b");
       drawRect(ctx, 0, hy + 28, W, H - (hy + 28), "#1e293b");
+      const rwMidY = worldZToScreenY(560);
       for (let rx = -((camX * 1.0) % 120); rx < W + 120; rx += 120) {
-        drawRect(ctx, rx, 560, 64, 9, "#f8fafc");
+        drawRect(ctx, rx, rwMidY, 64, 9, "#f8fafc");
         drawRoundedBox(ctx, rx + 26, hy + 40, 10, 6, 3, "#4ade80");
         drawRoundedBox(ctx, rx + 26, 686, 10, 6, 3, "#facc15");
+      }
+      for (let km = 1; km <= 6; km++) {
+        const kmx = km * 1000 - camX;
+        if (kmx > -80 && kmx < W + 80) {
+          drawRoundedBox(ctx, kmx - 36, hy + 48, 72, 22, 4, "#0f172a", "#38bdf8", 1.5);
+          drawCrispText(ctx, `${km} KM ►`, kmx, hy + 64, { size: 11.5, align: "center", color: "#7dd3fc", outline: null });
+        }
       }
       const jetLineX = (zone.jetLaunchX || 620) - camX;
       if (jetLineX > -80 && jetLineX < W + 80) {
@@ -9111,23 +9682,72 @@
           color: "#4ade80"
         });
       }
+    } else if (zone.isTankBattleZone) {
+      // Tactical Armored Steel Battlefield Base (45° diamond armor plating overlays via drawPerspectiveStreetSurface!)
+      drawRect(ctx, 0, hy, W, 28, "#3f3f46");
+      drawRect(ctx, 0, hy + 28, W, H - (hy + 28), "#18181b");
+      if (!iso45) {
+        const tileW = 72;
+        const startTile = Math.floor(camX / tileW);
+        for (let tx = startTile; tx <= startTile + 20; tx++) {
+          const sx = tx * tileW - camX;
+          for (let row = 0; row < 5; row++) {
+            const ry = hy + 32 + row * 60;
+            drawRect(ctx, sx, ry, tileW - 2, 58, (tx + row) % 2 === 0 ? "#27272a" : "#1f2024");
+          }
+        }
+      }
+      const depX = (zone.tankDepotX || 460) + 165 - camX;
+      if (depX > -80 && depX < W + 80) {
+        drawRect(ctx, depX - 4, hy + 30, 8, H - (hy + 30), "#facc15");
+        drawCrispText(
+          ctx,
+          locFn({ en: "🛡️ BATTLE LINE — ROLL OUT ►", de: "🛡️ KAMPFLINIE — AUSRÜCKEN ►", zh: "🛡️ 装甲战线 — 驶出出击 ►" }),
+          depX + 12,
+          hy + 56,
+          { size: 13.5, align: "left", color: "#fde047" }
+        );
+      }
+    } else if (zone.isZombieLawnZone) {
+      // Checkerboard Mowed Green Grass Lawn (5 Combat Lanes — 45° diamond turf bevels overlay cleanly!)
+      drawRect(ctx, 0, hy, W, 26, "#78350f"); // Garden wood border curb
+      const laneH = Math.ceil((H - (hy + 26)) / 5);
+      const colW = 96;
+      const startCol = Math.floor(camX / colW);
+      for (let row = 0; row < 5; row++) {
+        const ry = hy + 26 + row * laneH;
+        for (let col = startCol; col <= startCol + 16; col++) {
+          const sx = col * colW - camX;
+          const worldTileX = col * colW;
+          const isPorch = worldTileX < 440;
+          const isGrave = worldTileX >= 2620;
+          let tileCol = (row + col) % 2 === 0 ? "#22c55e" : "#16a34a";
+          if (isPorch) tileCol = (row + col) % 2 === 0 ? "#d6d3d1" : "#a8a29e";
+          else if (isGrave) tileCol = (row + col) % 2 === 0 ? "#3f6212" : "#365314";
+          drawRect(ctx, sx, ry, colW + 1, laneH + 1, tileCol);
+        }
+      }
     } else if (zone.isNuclearPlantZone) {
       // Wide Reinforced Concrete Nuclear Plant Tank Yard + Yellow Caution Lanes!
       drawRect(ctx, 0, hy, W, 28, "#64748b");
       drawRect(ctx, 0, hy + 28, W, H - (hy + 28), "#334155");
+      const nucLaneY = worldZToScreenY(560);
       for (let rx = -((camX * 1.0) % 130); rx < W + 130; rx += 130) {
-        drawRect(ctx, rx, 560, 58, 7, "#facc15");
+        drawRect(ctx, rx, nucLaneY, 58, 7, "#facc15");
       }
     } else if (zone.isBunkerZone) {
       // Wide Subterranean Reinforced Concrete Bunker Floor + Tactical Drainage Grates!
       drawRect(ctx, 0, hy, W, 28, "#52525b");
       drawRect(ctx, 0, hy + 28, W, H - (hy + 28), "#27272a");
+      const grY = worldZToScreenY(488);
+      const lnY = worldZToScreenY(616);
       for (let rx = -((camX * 1.0) % 150); rx < W + 150; rx += 150) {
-        drawRoundedBox(ctx, rx + 20, 488, 46, 12, 2, "#18181b", "#52525b", 1.2);
-        drawRect(ctx, rx, 616, 62, 5, "#eab308");
+        drawRoundedBox(ctx, rx + 20, grY, 46, 12, 2, "#18181b", "#52525b", 1.2);
+        drawRect(ctx, rx, lnY, 62, 5, "#eab308");
       }
     } else if (zone.hasSwimmableLake) {
-      const waterStart = zone.waterZStart || (zone.isIndoorPool ? 492 : 536);
+      const rawWaterStart = zone.waterZStart || (zone.isIndoorPool ? 492 : 536);
+      const waterStart = worldZToScreenY(rawWaterStart);
       const quayEdgeY = waterStart - 10;
       drawRect(ctx, 0, hy, W, 32, "#cbd5e1");
       drawRect(ctx, 0, hy + 30, W, 6, "#64748b");
@@ -9157,7 +9777,8 @@
         ctx.fillStyle = "rgba(15, 23, 42, 0.30)";
         const leftWallX = 140 - camX;
         const rightWallX = zone.width - 140 - camX;
-        for (const laneMidY of [514, 554, 594, 634, 676]) {
+        for (const rawLaneY of [514, 554, 594, 634, 676]) {
+          const laneMidY = worldZToScreenY(rawLaneY);
           const lineStart = Math.max(0, leftWallX);
           const lineEnd = Math.min(W, rightWallX);
           if (lineEnd > lineStart) {
@@ -9167,7 +9788,8 @@
           if (rightWallX > -20 && rightWallX < W + 20) ctx.fillRect(rightWallX - 6, laneMidY - 8, 6, 21);
         }
         // 5 Floating Olympic Red-White-Blue Buoy Lane Ropes!
-        for (const ly of [532, 572, 612, 654, 696]) {
+        for (const rawLy of [532, 572, 612, 654, 696]) {
+          const ly = worldZToScreenY(rawLy);
           for (let rx = -((camX % 36)); rx < W + 36; rx += 36) {
             drawRoundedBox(ctx, rx, ly, 16, 6, 3, "#ef4444");
             drawRoundedBox(ctx, rx + 18, ly, 16, 6, 3, "#f8fafc");
@@ -9236,15 +9858,16 @@
       if (zone.isSkiZone) {
         for (const ramp of zone.skiRamps || []) {
           const rx = ramp.x - camX;
+          const rY = worldZToScreenY(ramp.z);
           // 3D Extruded Snow Ski-Jump Wedge (Cast Shadow + Sunlit Top Ramp Deck + Shaded Side Wall!)
-          drawCastShadow(ctx, rx - 46, ramp.z + 8, 94, 12, 18, 0.24);
+          drawCastShadow(ctx, rx - 46, rY + 8, 94, 12, 18, 0.24);
           // Top Sloped Sunlit Snow Deck
           ctx.fillStyle = "#f0f9ff";
           ctx.beginPath();
-          ctx.moveTo(rx - 48, ramp.z + 8);
-          ctx.lineTo(rx - 32, ramp.z - 4);
-          ctx.lineTo(rx + 56, ramp.z - 38);
-          ctx.lineTo(rx + 42, ramp.z - 28);
+          ctx.moveTo(rx - 48, rY + 8);
+          ctx.lineTo(rx - 32, rY - 4);
+          ctx.lineTo(rx + 56, rY - 38);
+          ctx.lineTo(rx + 42, rY - 28);
           ctx.closePath();
           ctx.fill();
           ctx.strokeStyle = "#38bdf8";
@@ -9253,24 +9876,24 @@
           // Shaded Right Back Edge Face
           ctx.fillStyle = "#0284c7";
           ctx.beginPath();
-          ctx.moveTo(rx + 42, ramp.z - 28);
-          ctx.lineTo(rx + 56, ramp.z - 38);
-          ctx.lineTo(rx + 60, ramp.z - 2);
-          ctx.lineTo(rx + 46, ramp.z + 8);
+          ctx.moveTo(rx + 42, rY - 28);
+          ctx.lineTo(rx + 56, rY - 38);
+          ctx.lineTo(rx + 60, rY - 2);
+          ctx.lineTo(rx + 46, rY + 8);
           ctx.closePath();
           ctx.fill();
           // Front Wedge Facet
           ctx.fillStyle = "#bae6fd";
           ctx.beginPath();
-          ctx.moveTo(rx - 48, ramp.z + 8);
-          ctx.lineTo(rx + 42, ramp.z - 28);
-          ctx.lineTo(rx + 46, ramp.z + 8);
+          ctx.moveTo(rx - 48, rY + 8);
+          ctx.lineTo(rx + 42, rY - 28);
+          ctx.lineTo(rx + 46, rY + 8);
           ctx.closePath();
           ctx.fill();
           ctx.strokeStyle = "#0284c7";
           ctx.lineWidth = 2.5;
           ctx.stroke();
-          drawCrispText(ctx, "SKI JUMP ►", rx, ramp.z + 24, {
+          drawCrispText(ctx, "SKI JUMP ►", rx, rY + 24, {
             size: 13,
             align: "center",
             color: "#0284c7",
@@ -9281,17 +9904,66 @@
       }
     }
 
-    // 7b. 2.5D PERSPECTIVE PAVERS, GRANITE CURB BEVELS, WALL AO & WATER CAUSTICS!
+    // 7b. 45° ISOMETRIC DIAMOND TERRAIN / PERSPECTIVE PAVERS, GRANITE CURB BEVELS, WALL AO & WATER CAUSTICS!
     drawPerspectiveStreetSurface(ctx, zone, camX, time, W, H);
 
+    // 7c. UN-SQUASHED PARKED PLAYER TANK ON GROUND PLANE (Tank Battle Arena & KKW Leibstadt Nuclear Plant!)
+    if ((zone.isTankBattleZone || zone.isNuclearPlantZone) && player && !player.inTank) {
+      const parkedX =
+        player.parkedTank && player.parkedTank.zoneId === zone.id
+          ? player.parkedTank.x
+          : zone.tankDepotX || (zone.isTankBattleZone ? 460 : 600);
+      const parkedZ = player.parkedTank && player.parkedTank.zoneId === zone.id ? player.parkedTank.z : 520;
+      const pTx = parkedX - camX;
+      if (pTx > -220 && pTx < W + 220) {
+        const drawTankY = worldZToScreenY(parkedZ);
+        const hasTankReady = (player.tankHp || 0) > 0 || !player.parkedTank;
+        if (hasTankReady) {
+          drawSwissPlayerTank(
+            ctx,
+            {
+              facing: 1,
+              isParkedTank: true,
+              tankHp: player.tankHp || (zone.isTankBattleZone ? 750 : 650),
+              tankMaxHp: player.tankMaxHp || (zone.isTankBattleZone ? 750 : 650),
+              tankBarrelPitch: 0,
+              tankRecoil: 0
+            },
+            pTx,
+            drawTankY - 4,
+            drawTankY,
+            time
+          );
+        }
+        const bobT = Math.sin(time * 0.009) * 4;
+        const tankBanner = zone.isTankBattleZone
+          ? locFn({
+              en: "🛡️ FREE BATTLE TANK — [E / F] OR ROLL ►",
+              de: "🛡️ GRATIS KAMPFPANZER — [E / F] ODER VOR ►",
+              zh: "🛡️ 免费重型坦克 — 按 [E / F] 或向右驶出 ►"
+            })
+          : hasTankReady
+          ? "🛡️ SWISS PANZER 87 TANK — PRESS [E / F] TO DRIVE!"
+          : "🔧 PRESS [E] AT DEPOT TO DEPLOY RESERVE PANZER 87!";
+        drawRoundedBox(ctx, pTx - 175, drawTankY - 118 + bobT, 350, 38, 10, "#15803d", "#fde047", 2.6);
+        drawCrispText(ctx, tankBanner, pTx, drawTankY - 94 + bobT, {
+          size: 12.5,
+          align: "center",
+          color: "#ffffff",
+          outline: null
+        });
+      }
+    }
+
     // 8. 3D Perspective Crosswalk Stripes & Beveled Swiss Direction Signs (Anchored to Wide Street!)
-    const cwMaxY = zone.hasSwimmableLake ? (zone.waterZStart || 536) - 24 : 660;
+    const cwMaxY = zone.hasSwimmableLake ? worldZToScreenY(zone.waterZStart || 536) - 24 : 660;
     if (zone.walkLeft !== null && zone.walkLeft !== undefined) {
       const prevZone = allZones[zone.walkLeft];
+      const prevShort = zShortFn(prevZone);
       const lx = 70 - camX;
       if (lx > -160 && lx < W) {
         for (let zi = 0; zi < 5; zi++) {
-          const zy = hy + 46 + zi * 34;
+          const zy = hy + 46 + zi * (iso45 ? 46 : 34);
           if (zy > cwMaxY) break;
           const halfW = 42 + zi * 6;
           ctx.fillStyle = "#facc15";
@@ -9309,7 +9981,7 @@
         const edgeFill = zone.isUpperFloor ? "#0284c7" : zone.isUnderground ? "#b45309" : "#005bbb";
         const edgeTop = zone.isUpperFloor ? "#7dd3fc" : zone.isUnderground ? "#facc15" : "#38bdf8";
         const edgeDark = zone.isUpperFloor ? "#0369a1" : zone.isUnderground ? "#78350f" : "#003570";
-        const edgeTag = zone.isUpperFloor ? `◄ SKYBRIDGE: ${prevZone.shortName}` : zone.isUnderground ? `◄ TUNNEL: ${prevZone.shortName}` : `◄ ${prevZone.shortName}`;
+        const edgeTag = zone.isUpperFloor ? `◄ SKYBRIDGE: ${prevShort}` : zone.isUnderground ? `◄ TUNNEL: ${prevShort}` : `◄ ${prevShort}`;
         drawIsoCylinder(ctx, sLx + 22, hy + 8, 4, 2, 18, "#64748b", "#cbd5e1", "#1e293b", "#e2e8f0", { shadow: true, innerRim: false });
         drawIsoBox(ctx, sLx, hy - 46, 275, 44, 8, 6, edgeFill, edgeTop, edgeDark, { stroke: "#ffffff", lineWidth: 2.4 });
         drawCrispText(ctx, edgeTag, Math.max(153, lx + 85), hy - 17, { size: 15.5, align: "center", color: "#ffffff" });
@@ -9318,10 +9990,11 @@
 
     if (zone.walkRight !== null && zone.walkRight !== undefined) {
       const nextZone = allZones[zone.walkRight];
+      const nextShort = zShortFn(nextZone);
       const rx = zone.width - 70 - camX;
       if (rx > 0 && rx < W + 160) {
         for (let zi = 0; zi < 5; zi++) {
-          const zy = hy + 46 + zi * 34;
+          const zy = hy + 46 + zi * (iso45 ? 46 : 34);
           if (zy > cwMaxY) break;
           const halfW = 42 + zi * 6;
           ctx.fillStyle = "#facc15";
@@ -9339,16 +10012,16 @@
         const edgeFillR = zone.isUpperFloor ? "#0284c7" : zone.isUnderground ? "#b45309" : "#005bbb";
         const edgeTopR = zone.isUpperFloor ? "#7dd3fc" : zone.isUnderground ? "#facc15" : "#38bdf8";
         const edgeDarkR = zone.isUpperFloor ? "#0369a1" : zone.isUnderground ? "#78350f" : "#003570";
-        const edgeTagR = zone.isUpperFloor ? `SKYBRIDGE: ${nextZone.shortName} ►` : zone.isUnderground ? `TUNNEL: ${nextZone.shortName} ►` : `${nextZone.shortName} ►`;
+        const edgeTagR = zone.isUpperFloor ? `SKYBRIDGE: ${nextShort} ►` : zone.isUnderground ? `TUNNEL: ${nextShort} ►` : `${nextShort} ►`;
         drawIsoCylinder(ctx, signX + 253, hy + 8, 4, 2, 18, "#64748b", "#cbd5e1", "#1e293b", "#e2e8f0", { shadow: true, innerRim: false });
         drawIsoBox(ctx, signX, hy - 46, 275, 44, 8, 6, edgeFillR, edgeTopR, edgeDarkR, { stroke: "#ffffff", lineWidth: 2.4 });
         drawCrispText(ctx, edgeTagR, signX + 137, hy - 17, { size: 15.5, align: "center", color: "#ffffff" });
       }
     }
 
-    // Re-apply horizon shift for sidewalk-mounted Street Props & Featured Holiday Trees!
+    // Re-apply un-squashed horizon shift for sidewalk-mounted Street Props & Featured Holiday Trees!
     ctx.save();
-    ctx.translate(0, WORLD_BG_SHIFT);
+    ctx.translate(0, hy - 464);
 
     // 9. Volumetric 3D Street Props (Multi-Lobe Trees, 2-Facet Pines, 3D Stone Fountains, Metallic Clocks & Flagpoles!)
     for (const prop of zone.props) {
@@ -9700,7 +10373,7 @@
         { size: 18, align: "center", color: "#4ade80" }
       );
     } else {
-      drawSwissFlag(ctx, 110, 96, 56);
+      drawCountryFlag(ctx, shop.country || getZoneCountryCode(currentZone), 110, 96, 56);
       drawRoundedBox(ctx, 140, 216, 450, 102, 6, "#78350f", "#291d18", 3);
     }
 
@@ -9982,6 +10655,12 @@
       topCol = "#f0f9ff";
       sideCol = "#0369a1";
       trimCol = "#ffffff";
+    } else if (st === "steel_block") {
+      // Classic Battle City Indestructible White-Silver Steel Armor Tile!
+      frontCol = "#94a3b8";
+      topCol = "#f8fafc";
+      sideCol = "#475569";
+      trimCol = "#e2e8f0";
     }
 
     drawIsoBox(ctx, sx - halfW, topY, plat.w, plat.height, isoDx, isoDy, frontCol, topCol, sideCol, {
@@ -10330,6 +11009,255 @@
     });
   }
 
+  // --- 🌻 植物大战僵尸: GARDEN DEFENSE PLANTS, SUN ORBS, LAWNMOWERS & ✈️ AERIAL BOOST RINGS! ---
+  function drawLawnPlant(ctx, pl, camX, isNear, time) {
+    if (!pl) return;
+    const sx = pl.x - camX;
+    const sy = pl.z;
+    if (sx < -100 || sx > 1380) return;
+
+    const bob = Math.sin(time * 0.008 + pl.x * 0.03) * 3;
+    const recoil = (pl.shootAnim || 0) > 0 ? Math.sin((pl.shootAnim / 12) * Math.PI) * 5 : 0;
+
+    // Garden Soil Mulch Ring Base
+    ctx.fillStyle = "#78350f";
+    ctx.beginPath();
+    ctx.ellipse(sx, sy + 2, 26, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = pl.kind === "empty" ? "#facc15" : "#451a03";
+    ctx.lineWidth = pl.kind === "empty" ? 2.2 : 1.6;
+    ctx.stroke();
+
+    if (pl.kind === "empty") {
+      const pulse = 0.25 + Math.abs(Math.sin(time * 0.007)) * 0.35;
+      ctx.fillStyle = `rgba(250, 204, 21, ${pulse})`;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy + 1, 20, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      drawCrispText(ctx, "🌱", sx, sy - 4 + bob * 0.5, { size: 15, align: "center", outline: null });
+      if (isNear) {
+        drawRoundedBox(ctx, sx - 88, sy - 48 + bob, 176, 26, 7, "#fde047", "#090d16", 2.2);
+        drawCrispText(ctx, pl.prompt || "[E] 🌱 PLANT (50 ☀️)", sx, sy - 31 + bob, { size: 11.5, align: "center", color: "#090d16", outline: null });
+      }
+      return;
+    }
+
+    if (pl.kind === "sunflower") {
+      // Swaying Green Stem & Leaves
+      ctx.strokeStyle = "#16a34a";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo(sx + bob * 0.6, sy - 18, sx + bob * 0.8, sy - 34);
+      ctx.stroke();
+      ctx.fillStyle = "#22c55e";
+      ctx.beginPath();
+      ctx.ellipse(sx - 12, sy - 10, 11, 5, -0.3, 0, Math.PI * 2);
+      ctx.ellipse(sx + 12, sy - 10, 11, 5, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      // 10 Radiant Golden Petals Around Happy Smiling Brown Face!
+      const hx = sx + bob * 0.8;
+      const hy = sy - 42;
+      const sunGlow = (pl.sunCharge || 0) > 150 ? 1.15 : 1;
+      for (let pi = 0; pi < 10; pi++) {
+        const pa = (pi * Math.PI * 2) / 10 + time * 0.0015;
+        ctx.fillStyle = pi % 2 === 0 ? "#facc15" : "#fde047";
+        ctx.beginPath();
+        ctx.ellipse(hx + Math.cos(pa) * 16 * sunGlow, hy + Math.sin(pa) * 16 * sunGlow, 7, 4.5, pa, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = "#92400e";
+      ctx.strokeStyle = "#451a03";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 12.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Cute Smiling Face
+      drawRect(ctx, hx - 5, hy - 4, 2.8, 3.2, "#090d16");
+      drawRect(ctx, hx + 2.5, hy - 4, 2.8, 3.2, "#090d16");
+      ctx.strokeStyle = "#fef08a";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(hx, hy + 1, 5.5, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+    } else if (pl.kind === "peashooter" || pl.kind === "snowpea") {
+      const isIce = pl.kind === "snowpea";
+      const mainCol = isIce ? "#38bdf8" : "#22c55e";
+      const darkCol = isIce ? "#0284c7" : "#15803d";
+      const lightCol = isIce ? "#bae6fd" : "#86efac";
+      // Leafy Base + Curved Stem
+      ctx.fillStyle = "#16a34a";
+      ctx.beginPath();
+      ctx.ellipse(sx - 13, sy - 4, 12, 5.5, -0.2, 0, Math.PI * 2);
+      ctx.ellipse(sx + 13, sy - 4, 12, 5.5, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#15803d";
+      ctx.lineWidth = 6.5;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - 2);
+      ctx.quadraticCurveTo(sx - 5 - recoil * 0.5, sy - 18, sx - recoil, sy - 34);
+      ctx.stroke();
+      const hx = sx - recoil;
+      const hy = sy - 42 + bob * 0.4;
+      // Ice Crystal Spikes on Back of Snow Pea Head!
+      if (isIce) {
+        ctx.fillStyle = "#e0f2fe";
+        ctx.beginPath();
+        ctx.moveTo(hx - 12, hy - 6);
+        ctx.lineTo(hx - 24, hy - 14);
+        ctx.lineTo(hx - 14, hy + 2);
+        ctx.lineTo(hx - 23, hy + 6);
+        ctx.lineTo(hx - 10, hy + 8);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Bulbous Head + Round Pea Cannon Snout Pointing Right!
+      ctx.fillStyle = mainCol;
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      drawRoundedBox(ctx, hx + 8, hy - 7, 15, 14, 5, mainCol, "#090d16", 2);
+      ctx.fillStyle = darkCol;
+      ctx.beginPath();
+      ctx.ellipse(hx + 22, hy, 4.5, 6.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Determined Eyes + Highlight
+      ctx.fillStyle = lightCol;
+      ctx.beginPath();
+      ctx.arc(hx - 5, hy - 6, 4, 0, Math.PI * 2);
+      ctx.fill();
+      drawRect(ctx, hx + 2, hy - 5, 3.6, 4.4, "#090d16");
+      drawRect(ctx, hx + 3.2, hy - 4.4, 1.5, 1.5, "#ffffff");
+    } else if (pl.kind === "wallnut") {
+      // Plump Tough Smiling Wall-Nut Barricade!
+      const hpPct = Math.max(0.1, (pl.hp || 180) / Math.max(1, pl.maxHp || 180));
+      ctx.fillStyle = "#b45309";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy - 24, 19, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#d97706";
+      ctx.beginPath();
+      ctx.ellipse(sx - 5, sy - 30, 8, 11, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      // Expressive Big Eyes
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(sx - 6, sy - 28, 4.8, 0, Math.PI * 2);
+      ctx.arc(sx + 6, sy - 28, 4.8, 0, Math.PI * 2);
+      ctx.fill();
+      drawRect(ctx, sx - 5, sy - 29, 2.4, 2.6, "#090d16");
+      drawRect(ctx, sx + 7, sy - 29, 2.4, 2.6, "#090d16");
+      // Crack When Damaged
+      if (hpPct < 0.6) {
+        ctx.strokeStyle = "#451a03";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(sx - 12, sy - 40);
+        ctx.lineTo(sx - 4, sy - 34);
+        ctx.lineTo(sx - 8, sy - 26);
+        ctx.stroke();
+      }
+      // Small Plant HP Bar
+      drawRect(ctx, sx - 18, sy - 54, 36, 4.5, "#090d16");
+      drawRect(ctx, sx - 17, sy - 53, Math.round(34 * hpPct), 2.5, "#4ade80");
+    }
+  }
+
+  function drawLawnmower(ctx, mw, camX, time) {
+    if (!mw || mw.done) return;
+    const sx = mw.x - camX;
+    const sy = mw.z;
+    if (sx < -100 || sx > 1380) return;
+    const vib = mw.active ? Math.sin(time * 0.12) * 2 : 0;
+    // Handlebar Frame
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(sx - 18, sy - 16 + vib);
+    ctx.lineTo(sx - 34, sy - 40 + vib);
+    ctx.lineTo(sx - 42, sy - 38 + vib);
+    ctx.stroke();
+    // Red 3D Mower Chassis + Engine Block
+    drawIsoBox(ctx, sx - 20, sy - 22 + vib, 44, 16, 10, 7, "#dc2626", "#f87171", "#7f1d1d", { stroke: "#090d16", lineWidth: 2 });
+    drawIsoBox(ctx, sx - 8, sy - 32 + vib, 22, 12, 6, 4, "#334155", "#94a3b8", "#0f172a", { stroke: "#090d16", lineWidth: 1.5 });
+    // Wheels
+    for (const wx of [-12, 16]) {
+      ctx.fillStyle = "#090d16";
+      ctx.beginPath();
+      ctx.arc(sx + wx, sy - 4, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.arc(sx + wx, sy - 4, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (mw.active) {
+      // Flying Green Grass Clippings!
+      ctx.fillStyle = "#4ade80";
+      for (let g = 0; g < 4; g++) {
+        drawRect(ctx, sx - 26 - ((time * 0.2 + g * 11) % 24), sy - 10 - (g % 3) * 8, 5, 3, "#4ade80");
+      }
+    }
+  }
+
+  function drawSunOrb(ctx, sun, camX, time) {
+    if (!sun) return;
+    const sx = sun.x - camX;
+    const sy = sun.z - (sun.y || 24) + Math.sin(time * 0.009 + sun.id) * 4;
+    if (sx < -60 || sx > 1340) return;
+    const pulse = 1 + Math.sin(time * 0.012 + sun.id) * 0.1;
+    ctx.fillStyle = "rgba(250, 204, 21, 0.35)";
+    ctx.beginPath();
+    ctx.arc(sx, sy, 22 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#facc15";
+    ctx.strokeStyle = "#f97316";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 13 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#fef9c3";
+    ctx.beginPath();
+    ctx.arc(sx - 3, sy - 3, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    drawCrispText(ctx, "+25☀️", sx, sy - 20, { size: 10.5, align: "center", color: "#fef08a" });
+  }
+
+  function drawAirBoostRing(ctx, ring, camX, time) {
+    if (!ring) return;
+    const sx = ring.x - camX;
+    const sy = ring.z - (ring.y || 118);
+    if (sx < -90 || sx > 1370) return;
+    const used = Boolean(ring.passed);
+    const col = used ? "#4ade80" : "#facc15";
+    const glow = used ? "rgba(74, 222, 128, 0.22)" : "rgba(250, 204, 21, 0.34)";
+    ctx.save();
+    ctx.strokeStyle = glow;
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, 24, 58, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, 24, 58, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    drawCrispText(ctx, used ? "✓ BOOST!" : "⚡ SPEED RING ►", sx, sy - 66, {
+      size: 12,
+      align: "center",
+      color: col
+    });
+    ctx.restore();
+  }
+
   function drawBreakableCrate(ctx, cr, camX) {
     const sx = cr.x - camX;
     const sy = cr.z - (cr.y || 0);
@@ -10352,7 +11280,34 @@
         ctx.stroke();
       }
       ctx.restore();
-    } else if (cr.kind === "tech_crate") {
+    } else if (cr.kind === "brick_wall") {
+      // Classic 坦克大战 Destructible 3D Red-Brick Fortress Wall (visibly crumbles as HP drops!)
+      const hpRatio = Math.max(0.25, (cr.hp || 45) / Math.max(1, cr.maxHp || 45));
+      const wallH = Math.round(48 * (0.45 + hpRatio * 0.55));
+      drawIsoBox(ctx, sx - 26 + shakeX, sy - wallH, 52, wallH, 12, 9, "#c2410c", "#ea580c", "#7c2d12", {
+        stroke: "#090d16",
+        lineWidth: 2.2,
+        shadow: 12
+      });
+      // Crisp Classic Brick Courses & Mortar Lines
+      for (let by = sy - wallH + 10; by < sy - 3; by += 11) {
+        drawRect(ctx, sx - 24 + shakeX, by, 48, 2, "#1c1917");
+        const bOff = Math.round((by - (sy - wallH)) / 11) % 2 === 0 ? 0 : 12;
+        for (let bx = sx - 16 + bOff + shakeX; bx < sx + 22 + shakeX; bx += 22) {
+          drawRect(ctx, bx, by, 2, 11, "#1c1917");
+        }
+      }
+      if (hpRatio < 0.72) {
+        // Battle-Damage Crack Lines!
+        ctx.strokeStyle = "#090d16";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(sx - 8 + shakeX, sy - wallH + 4);
+        ctx.lineTo(sx + 2 + shakeX, sy - wallH * 0.55);
+        ctx.lineTo(sx - 5 + shakeX, sy - wallH * 0.25);
+        ctx.stroke();
+      }
+    } else if (cr.kind === "tech_crate" || cr.kind === "ammo") {
       // 3D Isometric Armored Tactical Supply Crate (Beveled Alloy + Glowing Status LEDs + Side Vents!)
       drawIsoBox(ctx, sx - 20 + shakeX, sy - 36, 40, 36, 12, 10, "#1e293b", "#475569", "#0f172a", {
         stroke: "#38bdf8",
@@ -10474,17 +11429,18 @@
   function drawGroundShockwave(ctx, gw, camX) {
     const sx = gw.x - camX;
     const alpha = Math.max(0.15, gw.life / gw.maxLife);
+    const ryRatio = isIso45View() ? 0.45 : 0.28;
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = gw.isPlayerWave ? "#38bdf8" : "#ef4444";
     ctx.lineWidth = 6;
     ctx.beginPath();
-    ctx.ellipse(sx, gw.z, gw.radius, Math.max(10, gw.radius * 0.28), 0, 0, Math.PI * 2);
+    ctx.ellipse(sx, gw.z, gw.radius, Math.max(12, gw.radius * ryRatio), 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.strokeStyle = "#fde047";
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.ellipse(sx, gw.z, gw.radius * 0.88, Math.max(8, gw.radius * 0.24), 0, 0, Math.PI * 2);
+    ctx.ellipse(sx, gw.z, gw.radius * 0.88, Math.max(10, gw.radius * (ryRatio * 0.88)), 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
   }
@@ -10512,6 +11468,8 @@
       ctx.fillRect(0, 0, W, H);
 
       // Warm Golden Streetlamp Light Cones & Lit Pavement Pools every 420px!
+      const lampY = getWorldHorizonY() - 50;
+      const coneBot = lampY + 250;
       ctx.save();
       for (let wx = 220; wx < zone.width - 120; wx += 420) {
         const lx = wx - camX;
@@ -10519,23 +11477,23 @@
         // Glowing Lamp Bulb Halo
         ctx.fillStyle = "rgba(254, 240, 138, 0.32)";
         ctx.beginPath();
-        ctx.arc(lx, 338, 22, 0, Math.PI * 2);
+        ctx.arc(lx, lampY, 22, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = "#fef08a";
         ctx.beginPath();
-        ctx.arc(lx, 338, 6.5, 0, Math.PI * 2);
+        ctx.arc(lx, lampY, 6.5, 0, Math.PI * 2);
         ctx.fill();
 
         // Warm Light Cone onto Street
-        const coneGrad = ctx.createLinearGradient(lx, 340, lx, 590);
+        const coneGrad = ctx.createLinearGradient(lx, lampY + 2, lx, coneBot);
         coneGrad.addColorStop(0, "rgba(253, 224, 71, 0.18)");
         coneGrad.addColorStop(1, "rgba(253, 224, 71, 0.02)");
         ctx.fillStyle = coneGrad;
         ctx.beginPath();
-        ctx.moveTo(lx - 10, 340);
-        ctx.lineTo(lx - 92, 590);
-        ctx.lineTo(lx + 92, 590);
-        ctx.lineTo(lx + 10, 340);
+        ctx.moveTo(lx - 10, lampY + 2);
+        ctx.lineTo(lx - 96, coneBot);
+        ctx.lineTo(lx + 96, coneBot);
+        ctx.lineTo(lx + 10, lampY + 2);
         ctx.closePath();
         ctx.fill();
       }
@@ -10570,15 +11528,16 @@
       }
       ctx.stroke();
 
-      // Street Pavement Raindrop Splash Ripples!
+      // Street Pavement Raindrop Splash Ripples (45° Isometric Ovals in ISO45 View)!
       ctx.strokeStyle = "rgba(224, 242, 254, 0.48)";
       ctx.lineWidth = 1.5;
+      const isoRain = isIso45View();
       for (let s = 0; s < 14; s++) {
         const prog = ((time * 0.005 + s * 0.37) % 1);
         const px = ((s * 163 + Math.floor(camX * -0.3) + 50000) % W);
-        const pz = 505 + (s % 6) * 28;
+        const pz = worldZToScreenY(455 + (s % 7) * 34);
         ctx.beginPath();
-        ctx.ellipse(px, pz, 4 + prog * 14, 1.5 + prog * 4, 0, 0, Math.PI * 2);
+        ctx.ellipse(px, pz, 4 + prog * 14, (isoRain ? 2.6 : 1.5) + prog * (isoRain ? 6.2 : 4), 0, 0, Math.PI * 2);
         ctx.stroke();
       }
       ctx.restore();
@@ -11314,12 +12273,17 @@
     const sx = sz.x - camX;
     if (sx < -220 || sx > 1500) return;
 
+    const isoSpell = isIso45View();
+    const ellMult = isoSpell ? 1.62 : 1.0;
     ctx.save();
     if (sz.kind === "blizzard") {
-      ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
+      ctx.fillStyle = "rgba(56, 189, 248, 0.24)";
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.55)";
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.ellipse(sx, sz.z, sz.radius, 26, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx, sz.z, sz.radius, 26 * ellMult, 0, 0, Math.PI * 2);
       ctx.fill();
+      if (isoSpell) ctx.stroke();
       // Falling Crystalline Ice Shards from the Sky!
       for (let i = 0; i < 9; i++) {
         const dropProg = ((time * 0.38 + i * 31) % 180);
@@ -11339,7 +12303,7 @@
       ctx.strokeStyle = "#fde047";
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.ellipse(sx, sz.z, sz.radius, 24, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx, sz.z, sz.radius, 24 * ellMult, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       // Roaring Rising Pillars of Fire!
@@ -11381,7 +12345,7 @@
       ctx.strokeStyle = "#ef4444";
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.ellipse(sx, sz.z, sz.radius, Math.max(28, sz.radius * 0.24), 0, 0, Math.PI * 2);
+      ctx.ellipse(sx, sz.z, sz.radius, Math.max(28, sz.radius * 0.24) * ellMult, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       for (let r = 0; r < 6; r++) {
@@ -11574,7 +12538,25 @@
     const dir = Math.sign(orb.vx || 1) || 1;
     ctx.save();
     ctx.translate(ox, oy);
-    if (orb.visualKind === "storm_bolt") {
+    if (orb.visualKind === "plant_pea" || orb.visualKind === "frost_pea") {
+      // 🌱 植物大战僵尸: Classic Round Bouncy Green Pea / Icy Frost Pea Projectile!
+      const isIce = orb.visualKind === "frost_pea";
+      ctx.fillStyle = isIce ? "rgba(56, 189, 248, 0.35)" : "rgba(74, 222, 128, 0.32)";
+      ctx.beginPath();
+      ctx.arc(-4 * dir, 0, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = isIce ? "#38bdf8" : "#22c55e";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = isIce ? "#e0f2fe" : "#bbf7d0";
+      ctx.beginPath();
+      ctx.arc(-2.5, -3, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (orb.visualKind === "storm_bolt") {
       ctx.rotate(time * 0.035 * dir);
       drawRect(ctx, -3, -12, 6, 26, "#78350f");
       drawRoundedBox(ctx, -14, -18, 28, 14, 3, "#93c5fd", "#ffffff", 2);
@@ -11619,6 +12601,189 @@
       ctx.lineWidth = 2;
       ctx.strokeStyle = "#ffffff";
       ctx.stroke();
+    } else if (orb.visualKind === "hero_arrow") {
+      // 🏹 Crisp Swiss Alpine Hunting Arrow (弓箭): Glinting Steel Broadhead, Wooden Shaft, Swiss Feathered Fletching & Wind Contrail!
+      const ang = Math.atan2((orb.vz || 0) * 0.45, orb.vx || dir);
+      ctx.rotate(ang);
+      const isPower = Boolean(orb.isPowerShot || orb.pierce);
+      // Luminous wind / starlight flight contrail behind the arrow
+      const trGrad = ctx.createLinearGradient(-46, 0, 14, 0);
+      trGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
+      trGrad.addColorStop(0.55, orb.trailColor || "rgba(254, 240, 138, 0.52)");
+      trGrad.addColorStop(1, "rgba(255, 255, 255, 0.88)");
+      ctx.strokeStyle = trGrad;
+      ctx.lineWidth = isPower ? 6.5 : 3.8;
+      ctx.beginPath();
+      ctx.moveTo(isPower ? -52 : -38, 0);
+      ctx.lineTo(14, 0);
+      ctx.stroke();
+      // Sleek wooden / silver arrow shaft
+      drawRoundedBox(ctx, -24, -1.8, 38, 3.6, 1.4, "#fef3c7", "#090d16", 1.0);
+      // Red-and-White Feathered Fletching at the tail
+      ctx.fillStyle = orb.trailColor || "#dc2626";
+      ctx.beginPath();
+      ctx.moveTo(-26, -1.5);
+      ctx.lineTo(-17, -7.5);
+      ctx.lineTo(-12, -1.5);
+      ctx.moveTo(-26, 1.5);
+      ctx.lineTo(-17, 7.5);
+      ctx.lineTo(-12, 1.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(-21, -2.5, 4, 5);
+      // Razor-Sharp Glinting Steel Broadhead Tip!
+      ctx.fillStyle = isPower ? "#fde047" : (orb.color || "#f8fafc");
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(12, isPower ? -7.5 : -5.5);
+      ctx.lineTo(isPower ? 29 : 25, 0);
+      ctx.lineTo(12, isPower ? 7.5 : 5.5);
+      ctx.lineTo(15, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (orb.visualKind === "hero_frost_bolt") {
+      // ❄️ Faceted Alpine Glacial Ice Lance!
+      const ang = Math.atan2((orb.vz || 0) * 0.45, orb.vx || dir);
+      ctx.rotate(ang);
+      ctx.fillStyle = "rgba(56, 189, 248, 0.34)";
+      ctx.beginPath();
+      ctx.ellipse(-10, 0, 26, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = orb.color || "#38bdf8";
+      ctx.strokeStyle = "#e0f2fe";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-20, 0);
+      ctx.lineTo(2, -7.5);
+      ctx.lineTo(24, 0);
+      ctx.lineTo(2, 7.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(8, 0, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (orb.visualKind === "hero_fire_bolt") {
+      // 🔥 Blazing Baroque Fireball Orb!
+      const ang = Math.atan2((orb.vz || 0) * 0.45, orb.vx || dir);
+      ctx.rotate(ang);
+      ctx.fillStyle = "rgba(249, 115, 22, 0.45)";
+      ctx.beginPath();
+      ctx.moveTo(-34, 0);
+      ctx.quadraticCurveTo(-8, -14, 14, 0);
+      ctx.quadraticCurveTo(-8, 14, -34, 0);
+      ctx.fill();
+      ctx.fillStyle = "#f97316";
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(4, 0, 10.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(7, 0, 5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (orb.visualKind === "hero_arcane_bolt" || orb.visualKind === "hero_gold_bolt" || orb.visualKind === "hero_nature_bolt") {
+      // ✨ Swirling Arcane / Gold / Emerald Nature Magic Bolt!
+      ctx.rotate(time * 0.03 * dir);
+      const mainC = orb.color || "#38bdf8";
+      const trailC = orb.trailColor || "#fde047";
+      ctx.fillStyle = mainC;
+      ctx.strokeStyle = trailC;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let k = 0; k < 8; k++) {
+        const a = (k * Math.PI) / 4;
+        const r = k % 2 === 0 ? 13 : 6;
+        if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (orb.visualKind === "hero_lightning_bolt") {
+      // ⚡ Crackling Thunder-Wolf Lightning Orb!
+      ctx.scale(dir, 1);
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(-24, -4);
+      ctx.lineTo(-9, 4);
+      ctx.lineTo(2, -5);
+      ctx.lineTo(18, 2);
+      ctx.stroke();
+      ctx.fillStyle = orb.color || "#4ade80";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(10, 0, 8.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (orb.visualKind === "hero_alch_bolt") {
+      // 🧪 Spinning Red-Stab Alchemical Potion Flask!
+      ctx.rotate(time * 0.045 * dir);
+      ctx.fillStyle = orb.color || "#ef4444";
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(0, 3, 8.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      drawRoundedBox(ctx, -3.5, -10, 7, 7, 1.5, "#cbd5e1", "#090d16", 1.2);
+      ctx.fillStyle = orb.trailColor || "#4ade80";
+      ctx.beginPath();
+      ctx.arc(-2, 4, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (orb.visualKind === "hero_spirit_bolt") {
+      // 🪶 Pilgrim Shaman Spirit Dart!
+      const ang = Math.atan2((orb.vz || 0) * 0.45, orb.vx || dir);
+      ctx.rotate(ang);
+      ctx.strokeStyle = orb.trailColor || "#ef4444";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-28, Math.sin(time * 0.05) * 4);
+      ctx.lineTo(8, 0);
+      ctx.stroke();
+      ctx.fillStyle = orb.color || "#fbbf24";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-6, -5.5);
+      ctx.lineTo(20, 0);
+      ctx.lineTo(-6, 5.5);
+      ctx.lineTo(-1, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (orb.visualKind === "hero_chrono_disc") {
+      // ⚙️ Swiss Watchmaker Spinning Golden Chrono-Gear Blade!
+      ctx.rotate(time * 0.06 * dir);
+      ctx.fillStyle = orb.color || "#facc15";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let k = 0; k < 12; k++) {
+        const a = (k * Math.PI) / 6;
+        const r = k % 2 === 0 ? 13.5 : 9;
+        if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = orb.trailColor || "#16a34a";
+      ctx.beginPath();
+      ctx.arc(0, 0, 4.8, 0, Math.PI * 2);
+      ctx.fill();
     } else if (orb.visualKind === "arrow") {
       ctx.scale(dir, 1);
       drawRect(ctx, -20, -2, 34, 4, "#fde047");
@@ -11893,11 +13058,11 @@
     ctx.lineWidth = 8;
     ctx.strokeRect(4, 68, 1272, 648);
 
-    // Center-Top Altar of Heroes Ceremony Banner + 10-Second Progress Bar
+    // Center-Top Altar of Heroes Ceremony Banner + 10-Second Progress Bar (clear of top HUD buttons!)
     const bx = 230;
-    const by = 104;
+    const by = 148;
     const bw = 820;
-    const bh = 108;
+    const bh = 104;
     drawRoundedBox(ctx, bx, by, bw, bh, 14, "rgba(15, 23, 42, 0.94)", "#fde047", 3);
     drawRoundedBox(ctx, bx + 4, by + 4, bw - 8, 38, 10, "#7f1d1d");
 
@@ -12090,8 +13255,8 @@
     const info = p.levelUpInfo || {
       prevLv: Math.max(1, (p.level || 2) - 1),
       newLv: p.level || 2,
-      hpGain: 12,
-      mpGain: 18,
+      hpGain: 24,
+      mpGain: 36,
       statGain: 1,
       unlockedSkill: null
     };
@@ -12502,7 +13667,20 @@
     if (!waypoint || !waypoint.label) return;
     const W = 1280;
     const pulse = Math.sin(time * 0.009) * 5;
-    const targetScreenX = waypoint.worldX !== null && waypoint.worldX !== undefined ? waypoint.worldX - camX : null;
+    let targetScreenX = waypoint.worldX !== null && waypoint.worldX !== undefined ? waypoint.worldX - camX : null;
+    const Z = window.ZCR;
+    if (
+      targetScreenX !== null &&
+      Z &&
+      Z.projectIso &&
+      Z.game
+    ) {
+      const gEnv = Z.game;
+      const isoX = typeof gEnv.isoCamX === "number" ? gEnv.isoCamX : (gEnv.player ? gEnv.player.x : camX + 640);
+      const isoZ = typeof gEnv.isoCamZ === "number" ? gEnv.isoCamZ : (gEnv.player ? gEnv.player.z : 556);
+      const wz = typeof waypoint.worldZ === "number" ? waypoint.worldZ : (gEnv.player ? gEnv.player.z : 540);
+      targetScreenX = Z.projectIso(waypoint.worldX, wz, 40, isoX, isoZ).sx;
+    }
 
     ctx.save();
     if (waypoint.edge === "left" || (targetScreenX !== null && targetScreenX < 88)) {
@@ -12541,9 +13719,428 @@
   }
 
   window.ZCR = window.ZCR || {};
+  // --- WARCRAFT III / 热血传奇 CORNER TACTICAL MINIMAP RADAR (WITH [0] 3D / CLASSIC CAMERA SWITCHER!) ---
+  function drawIso45TacticalMinimap(ctx, zone, gameEnv, time) {
+    if (!zone || !gameEnv || !gameEnv.player) return;
+    const W = 1280;
+    const H = 720;
+    const boxW = 216;
+    const boxH = 86;
+    const bx = W - boxW - 12;
+    const by = H - boxH - 12;
+    const padX = 8;
+    const mapX = bx + padX;
+    const mapY = by + 22;
+    const mapW = boxW - padX * 2;
+    const mapH = boxH - 28;
+    const zW = Math.max(1280, zone.width || 2400);
+    const zMin = 416;
+    const zMax = 696;
+    const toMx = (wx) => mapX + Math.max(2, Math.min(mapW - 2, (wx / zW) * mapW));
+    const toMy = (wz) => mapY + Math.max(2, Math.min(mapH - 2, ((wz - zMin) / (zMax - zMin)) * mapH));
+
+    ctx.save();
+    // Ornate Dark Obsidian & Gold Warcraft III / Mir-2 Minimap Frame
+    drawRoundedBox(ctx, bx, by, boxW, boxH, 9, "rgba(9, 13, 22, 0.86)", "#ca8a04", 2.2);
+    drawRoundedBox(ctx, bx + 2, by + 2, boxW - 4, 17, 6, "rgba(30, 41, 59, 0.92)", null, 0);
+
+    const loc = window.ZCR.locText || ((o) => (o && o.en) || "");
+    const iso = isIso45View();
+    const camLabel = iso
+      ? loc({ en: "📐 45° 3D VIEW [0]", de: "📐 45° 3D [0]", zh: "📐 45° 3D视角 [0]" })
+      : loc({ en: "🎞️ CLASSIC 2.5D [0]", de: "🎞️ KLASSIK 2.5D [0]", zh: "🎞️ 经典2.5D [0]" });
+    drawCrispText(ctx, camLabel, bx + boxW / 2, by + 14, {
+      size: 10.5,
+      align: "center",
+      family: FONT_MONO,
+      color: iso ? "#fde047" : "#cbd5e1",
+      outline: null
+    });
+
+    // Terrain Minimap Fill
+    let bgFill = "#334155";
+    if (zone.isZombieLawnZone || zone.theme === "swiss_forest" || zone.theme === "heididorf") bgFill = "#14532d";
+    else if (zone.isSkiZone) bgFill = "#cbd5e1";
+    else if (zone.isTankBattleZone || zone.isBunkerZone) bgFill = "#27272a";
+    else if (zone.isAirBaseZone) bgFill = "#0c4a6e";
+    drawRoundedBox(ctx, mapX, mapY, mapW, mapH, 4, bgFill, "#475569", 1.2);
+
+    // Subtle 45° Diamond Hatch Inside Minimap
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(mapX, mapY, mapW, mapH);
+    ctx.clip();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+    ctx.lineWidth = 1;
+    for (let dx = -mapH; dx < mapW + mapH; dx += 16) {
+      ctx.beginPath();
+      ctx.moveTo(mapX + dx, mapY);
+      ctx.lineTo(mapX + dx + mapH, mapY + mapH);
+      ctx.moveTo(mapX + dx + mapH, mapY);
+      ctx.lineTo(mapX + dx, mapY + mapH);
+      ctx.stroke();
+    }
+    if (zone.hasSwimmableLake) {
+      const wy = toMy(zone.waterZStart || (zone.isIndoorPool ? 492 : 536));
+      ctx.fillStyle = "rgba(14, 165, 233, 0.55)";
+      ctx.fillRect(mapX, wy, mapW, mapY + mapH - wy);
+    }
+
+    // Shops (Gold), Transit Stops (Cyan), Vertical Portals (Amber)
+    for (const d of zone.doors || []) {
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(toMx(d.x) - 2, mapY + 1, 4, 4);
+    }
+    for (const s of zone.transitStops || []) {
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(toMx(s.x) - 2, mapY + 1, 4, 4);
+    }
+    for (const vp of gameEnv.verticalPortals || []) {
+      ctx.fillStyle = "#fb923c";
+      ctx.fillRect(toMx(vp.x) - 2, toMy(vp.z) - 2, 4, 4);
+    }
+
+    // Friendly Lawn Plants & Summoned Allies (Emerald/Cyan)
+    for (const pl of gameEnv.lawnPlants || []) {
+      if (pl.kind === "empty") continue;
+      ctx.fillStyle = "#4ade80";
+      ctx.fillRect(toMx(pl.x) - 1.5, toMy(pl.z) - 1.5, 3, 3);
+    }
+    for (const sm of gameEnv.summons || []) {
+      ctx.fillStyle = "#22d3ee";
+      ctx.beginPath();
+      ctx.arc(toMx(sm.x), toMy(sm.z), 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Enemies (Red Dots, Pulsing Gold-Crimson for Bosses)
+    for (const en of gameEnv.enemies || []) {
+      if (en.state === "ko" || en.hp <= 0) continue;
+      const ex = toMx(en.x);
+      const ey = toMy(en.z);
+      ctx.fillStyle = en.isBoss ? "#facc15" : "#ef4444";
+      ctx.beginPath();
+      ctx.arc(ex, ey, en.isBoss ? 3.5 : 2.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Active Camera Viewport Box
+    const camLeft = mapX + (Math.max(0, gameEnv.camX || 0) / zW) * mapW;
+    const camBoxW = Math.min(mapW, (W / zW) * mapW);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(camLeft, mapY + 1, camBoxW, mapH - 2);
+
+    // Player Hero Marker (Glowing Gold Diamond!)
+    const px = toMx(gameEnv.player.x);
+    const py = toMy(gameEnv.player.z);
+    const pulse = 1 + Math.sin(time * 0.012) * 0.22;
+    ctx.fillStyle = "#4ade80";
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(px, py - 4.5 * pulse);
+    ctx.lineTo(px + 4.5 * pulse, py);
+    ctx.lineTo(px, py + 4.5 * pulse);
+    ctx.lineTo(px - 4.5 * pulse, py);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+    ctx.restore();
+
+    // Save clickable rect on gameEnv so clicking the badge toggles 45° ISO <-> CLASSIC!
+    gameEnv._cameraToggleRect = { x: bx, y: by, w: boxW, h: 22 };
+  }
+
+  // --- HARMLESS INVULNERABLE SWISS PEDESTRIANS (STREETS, PARKS, MEADOWS & LAKE SWIMMERS!) ---
+  // Strictly civilian atmosphere: NO red HP bar, NO hostile indicator, 100% untargetable & unharmable!
+  function drawSwissPedestrian(ctx, ped, camX, time, isNearPlayer) {
+    if (!ped) return;
+    const sx = ped.x - camX;
+    const sy = ped.z;
+    const facing = ped.facing >= 0 ? 1 : -1;
+    const kind = ped.kind || "commuter";
+    const moving = Math.abs(ped.vx || 0) > 0.05 || Math.abs(ped.vz || 0) > 0.05;
+    const phase = (time || 0) * (kind === "jogger" ? 0.015 : 0.0085) + (ped.phase || 0);
+    const stride = moving ? Math.sin(phase) : 0;
+    const bob = moving ? Math.abs(Math.sin(phase)) * (kind === "jogger" ? 3.8 : 2.1) : Math.sin((time || 0) * 0.003 + (ped.phase || 0)) * 0.6;
+
+    ctx.save();
+    ctx.translate(sx, sy);
+
+    // 1. PEACEFUL SWISS LAKE SWIMMER (Submerged waist-deep with rippling turquoise water rings & breaststroke arms!)
+    if (kind === "swimmer") {
+      const ripple = ((time || 0) * 0.0022 + (ped.phase || 0)) % 1;
+      const stroke = Math.sin((time || 0) * 0.007 + (ped.phase || 0));
+      const bobW = Math.sin((time || 0) * 0.005 + (ped.phase || 0)) * 2.2;
+
+      // Concentric water ripple rings
+      ctx.strokeStyle = `rgba(224, 242, 254, ${(0.72 * (1 - ripple)).toFixed(2)})`;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 16 + ripple * 22, 6 + ripple * 9, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.55)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(-facing * 12, 3, 14, 5.2, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.scale(facing, 1);
+
+      // Torso & shoulders gliding just at the water surface
+      drawRoundedBox(ctx, -12, -8 + bobW, 20, 10, 4, ped.shirt || "#0ea5e9", "#0f172a", 1.5);
+      // Animated breaststroke / freestyle arm with splash droplet
+      ctx.strokeStyle = ped.skin || "#f3c7a6";
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(4, -4 + bobW);
+      ctx.lineTo(13 + stroke * 7, -5 - Math.max(0, stroke) * 8 + bobW);
+      ctx.stroke();
+      if (stroke > 0.35) {
+        ctx.fillStyle = "rgba(240, 249, 255, 0.85)";
+        ctx.beginPath();
+        ctx.arc(17 + stroke * 5, -2 + bobW, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Head & colorful Swiss swim cap + goggles
+      ctx.fillStyle = ped.skin || "#f3c7a6";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(8, -14 + bobW, 8.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = ped.accent || "#ef4444";
+      ctx.beginPath();
+      ctx.arc(8, -16 + bobW, 8.0, Math.PI, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Swim goggles
+      drawRoundedBox(ctx, 9, -15 + bobW, 6.5, 3.6, 1.5, "#38bdf8", "#0f172a", 1.1);
+      // Front water foam wave clipping waist cleanly into the lake
+      ctx.fillStyle = "rgba(186, 230, 253, 0.78)";
+      ctx.beginPath();
+      ctx.ellipse(2, 2, 18, 4.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else {
+      // 2. LAND PEDESTRIANS (Commuter, Shopper, Tourist, Jogger, Alpine Hiker, Dog Walker!)
+      // Subtle soft ground shadow (NO combat ring!)
+      ctx.fillStyle = "rgba(9, 13, 22, 0.28)";
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 15, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cute trotting Swiss Dog beside Dog Walker!
+      if (kind === "dogwalker") {
+        const dogOffX = facing * 26;
+        const dogBob = moving ? Math.abs(Math.sin(phase * 1.45)) * 2.6 : 0;
+        const tailWag = Math.sin((time || 0) * 0.022 + (ped.phase || 0)) * 3.5;
+        // Leash from walker's hand to dog collar
+        ctx.strokeStyle = "#78350f";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(facing * 9, -31 - bob);
+        ctx.quadraticCurveTo(facing * 18, -18, dogOffX - facing * 4, -14 - dogBob);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(dogOffX, 0);
+        ctx.scale(facing, 1);
+        ctx.fillStyle = "rgba(9, 13, 22, 0.24)";
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 10, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Little paws
+        ctx.strokeStyle = "#f8fafc";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-6, -6 - dogBob); ctx.lineTo(-6 - stride * 3.5, 0);
+        ctx.moveTo(5, -6 - dogBob); ctx.lineTo(5 + stride * 3.5, 0);
+        ctx.stroke();
+        // Wagging tail
+        ctx.strokeStyle = "#92400e";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-8, -12 - dogBob);
+        ctx.lineTo(-14, -17 - dogBob + tailWag * 0.5);
+        ctx.stroke();
+        // Warm Bernese/Appenzeller brown-white pup body & head
+        drawRoundedBox(ctx, -9, -15 - dogBob, 17, 10, 4, "#92400e", "#090d16", 1.3);
+        drawRoundedBox(ctx, 2, -13 - dogBob, 6, 6, 2, "#f8fafc", null, 0);
+        drawRoundedBox(ctx, 5, -21 - dogBob, 9, 8.5, 3.5, "#78350f", "#090d16", 1.3);
+        // Cute floppy ear & red Swiss collar
+        drawRect(ctx, 4, -15 - dogBob, 4, 2.2, "#dc2626");
+        drawRoundedBox(ctx, 6, -19 - dogBob, 3, 5, 1.5, "#451a03", null, 0);
+        ctx.fillStyle = "#090d16";
+        ctx.beginPath();
+        ctx.arc(11.5, -18 - dogBob, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.scale(facing, 1);
+
+      const legSwing = stride * (kind === "jogger" ? 9.5 : 6.2);
+      const armSwing = -stride * (kind === "jogger" ? 8.5 : 5.2);
+      const pantsCol = ped.pants || "#1e293b";
+      const shirtCol = ped.shirt || "#2563eb";
+      const skinCol = ped.skin || "#f3c7a6";
+      const hairCol = ped.hair || "#451a03";
+      const accentCol = ped.accent || "#facc15";
+
+      // Back Leg & Shoe
+      ctx.strokeStyle = pantsCol;
+      ctx.lineWidth = 5.4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-3, -22 - bob);
+      ctx.lineTo(-3 - legSwing, -3);
+      ctx.stroke();
+      drawRoundedBox(ctx, -6 - legSwing, -5, 8, 4.5, 2, "#1f2937", "#090d16", 1.1);
+
+      // Front Leg & Shoe
+      ctx.beginPath();
+      ctx.moveTo(3, -22 - bob);
+      ctx.lineTo(3 + legSwing, -3);
+      ctx.stroke();
+      drawRoundedBox(ctx, 0 + legSwing, -5, 8.5, 4.5, 2, kind === "hiker" ? "#78350f" : "#334155", "#090d16", 1.1);
+
+      // Alpine Hiker Red Swiss Backpack (behind torso!)
+      if (kind === "hiker") {
+        drawRoundedBox(ctx, -14, -44 - bob, 10, 20, 3, "#dc2626", "#090d16", 1.4);
+        drawRect(ctx, -10.2, -37 - bob, 2.4, 7.5, "#ffffff");
+        drawRect(ctx, -12.6, -34.5 - bob, 7.2, 2.4, "#ffffff");
+      }
+
+      // Torso / Jacket / Coat
+      drawRoundedBox(ctx, -9, -45 - bob, 18, 24, 5, shirtCol, "#090d16", 1.7);
+      if (kind === "commuter") {
+        // Crisp white shirt collar & tie
+        drawRect(ctx, -2, -44 - bob, 5, 11, "#f8fafc");
+        drawRect(ctx, 0, -42 - bob, 2, 9, accentCol);
+      } else if (kind === "jogger") {
+        // Sporty stripe
+        drawRect(ctx, -8, -36 - bob, 16, 3.2, accentCol);
+      } else if (kind === "tourist") {
+        // Camera strap + black SLR camera on chest!
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-4, -45 - bob);
+        ctx.lineTo(3, -34 - bob);
+        ctx.lineTo(6, -45 - bob);
+        ctx.stroke();
+        drawRoundedBox(ctx, -1, -35 - bob, 9, 6.5, 1.5, "#1e293b", "#090d16", 1.1);
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(3.5, -31.8 - bob, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Front Arm & Carried Prop
+      ctx.strokeStyle = shirtCol;
+      ctx.lineWidth = 4.8;
+      ctx.beginPath();
+      ctx.moveTo(2, -41 - bob);
+      ctx.lineTo(4 + armSwing, -28 - bob);
+      ctx.stroke();
+      ctx.fillStyle = skinCol;
+      ctx.beginPath();
+      ctx.arc(4 + armSwing, -27 - bob, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (kind === "commuter") {
+        // Leather briefcase
+        drawRoundedBox(ctx, 0 + armSwing, -25 - bob, 12, 9, 2, "#78350f", "#090d16", 1.3);
+        drawRect(ctx, 4 + armSwing, -22 - bob, 4, 2, "#facc15");
+      } else if (kind === "shopper") {
+        // Two colorful Bahnhofstrasse shopping bags!
+        drawRoundedBox(ctx, 1 + armSwing, -25 - bob, 9.5, 11, 1.5, accentCol, "#090d16", 1.2);
+        drawRoundedBox(ctx, -7 - armSwing * 0.5, -24 - bob, 8.5, 10, 1.5, "#f43f5e", "#090d16", 1.2);
+      } else if (kind === "hiker") {
+        // Metallic Alpine trekking pole!
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(5 + armSwing, -28 - bob);
+        ctx.lineTo(11 + armSwing * 0.6, -1);
+        ctx.stroke();
+      }
+
+      // Head, Hair / Hat & Friendly Smile
+      ctx.fillStyle = skinCol;
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, -54 - bob, 8.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (kind === "tourist") {
+        // Wide straw sunhat
+        drawRoundedBox(ctx, -12, -62 - bob, 24, 3.6, 1.8, "#fde68a", "#92400e", 1.1);
+        drawRoundedBox(ctx, -7.5, -67 - bob, 15, 6, 2.5, "#fde68a", "#92400e", 1.1);
+        drawRect(ctx, -7.5, -63 - bob, 15, 2, "#ef4444");
+      } else if (kind === "hiker" || kind === "jogger") {
+        // Sporty cap
+        ctx.fillStyle = accentCol;
+        ctx.beginPath();
+        ctx.arc(0, -56 - bob, 8.5, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        drawRoundedBox(ctx, 2, -57.5 - bob, 9, 2.6, 1, accentCol, "#090d16", 1.0);
+      } else {
+        // Neat hair crown
+        ctx.fillStyle = hairCol;
+        ctx.beginPath();
+        ctx.arc(-0.5, -56.5 - bob, 8.4, Math.PI * 0.92, Math.PI * 2.05);
+        ctx.fill();
+      }
+
+      // Friendly Eye
+      ctx.fillStyle = "#090d16";
+      ctx.beginPath();
+      ctx.arc(3.6, -54.5 - bob, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // 3. Charming Peaceful Swiss Greeting Bubble when Hero Strolls Close (100% Friendly Civilian Cue!)
+    if (isNearPlayer && ped.greeting && drawRoundedBox && drawCrispText) {
+      const floatY = (kind === "swimmer" ? -34 : -76) + Math.sin((time || 0) * 0.008 + (ped.phase || 0)) * 2.5;
+      const bw = Math.max(66, ped.greeting.length * 6.8 + 16);
+      drawRoundedBox(ctx, -bw * 0.5, floatY - 12, bw, 20, 7, "rgba(255, 255, 255, 0.92)", "#38bdf8", 1.4);
+      drawCrispText(ctx, ped.greeting, 0, floatY + 2, {
+        size: 10.5,
+        align: "center",
+        family: FONT_MONO,
+        color: "#0f172a",
+        outline: null
+      });
+    }
+
+    ctx.restore();
+  }
+
   Object.assign(window.ZCR, {
     FONT_UI,
     FONT_MONO,
+    isIso45View,
+    getWorldHorizonY,
+    worldZToScreenY,
+    screenYToWorldZ,
+    getIsoZShift,
+    drawIso45TacticalMinimap,
+    drawSwissPedestrian,
     drawRect,
     drawRoundedBox,
     getDepthPerspectiveScale,
@@ -12570,6 +14167,10 @@
     drawTreasureChest,
     drawMysteryBox,
     drawBreakableCrate,
+    drawLawnPlant,
+    drawLawnmower,
+    drawSunOrb,
+    drawAirBoostRing,
     drawStreetHazard,
     drawGroundShockwave,
     drawWorldAtmosphereAndWeather,

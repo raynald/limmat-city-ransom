@@ -1028,14 +1028,14 @@
         de: "SCHWEIZER LUFTWAFFE (ZÜRICH -> MEIRINGEN, BE)"
       },
       rewardLabel: {
-        en: "+CHF 750 • +1 LV • BE SEAL",
-        zh: "+CHF 750 • +1级 • BE州徽",
-        de: "+CHF 750 • +1 STUFE • BE-SIEGEL"
+        en: "+CHF 1,200 • +1 LV • BE SEAL",
+        zh: "+CHF 1,200 • +1级 • BE州徽",
+        de: "+CHF 1'200 • +1 STUFE • BE-SIEGEL"
       },
       getChecklist: (story, player) => {
         const op = story && story.specialOps ? story.specialOps.airbase : null;
         const jDone = op ? Math.min(op.jetsRequired, op.jetsDowned) : 0;
-        const jReq = op ? op.jetsRequired : 5;
+        const jReq = op ? op.jetsRequired : 12;
         const allDone = Boolean(op && op.completed);
         return [
           {
@@ -1049,9 +1049,9 @@
           {
             done: allDone || jDone >= jReq,
             text: L({
-              en: `Shoot down hostile Viper Fighter Jets & Gunships with [J] Cannon & [K] Missile (${jDone}/${jReq})`,
-              zh: `使用 [J] 20mm机炮与 [K] 制导导弹击落敌方战机与武装直升机 (${jDone}/${jReq})`,
-              de: `Feindliche Jets & Gunships mit [J] Kanone & [K] Rakete abschiessen (${jDone}/${jReq})`
+              en: `Fly through the 3-Sector Alpine Canyon & Boost Rings, downing Viper Jets (${jDone}/${jReq})`,
+              zh: `飞越三段阿尔卑斯峡谷与加速环，用 [J] 机炮与 [K] 导弹击落敌机 (${jDone}/${jReq})`,
+              de: `Durch alle 3 Alpen-Sektoren & Boost-Ringe fliegen & Jets abschiessen (${jDone}/${jReq})`
             })
           }
         ];
@@ -1060,19 +1060,19 @@
         if (zoneIndex === 69) {
           return L({
             en: [
-              "✓ ARRIVED AT MEIRINGEN SWISS AIR FORCE BASE (CANTON BE)!",
+              "✓ ARRIVED AT MEIRINGEN SWISS AIR FORCE BASE (3-SECTOR 6.8KM ALPINE CORRIDOR)!",
               "• Press [E / F] by the parked Swiss Fighter Jet (or walk right onto the runway) to take off!",
-              "• Use [WASD] to fly, [J] Vulcan Cannon & [K] Guided Missile to down 5 enemy aircraft!"
+              "• Fly through golden Boost Rings, grab aerial ? supply drops & down 12 enemy jets + Ace Boss!"
             ],
             zh: [
-              "✓ 已抵达【瑞士空军迈林根基地 MEIRINGEN AIR BASE (BE)】！",
-              "• 靠近停机坪战斗机按 [E / F]（或向右走上跑道）免费驾驶战机升空！",
-              "• 按 [WASD] 飞行，[J] 航炮 + [K] 导弹击落 5 架敌机即可通关！"
+              "✓ 已抵达【瑞士空军迈林根基地 — 三段 6.8km 超长阿尔卑斯空战走廊】！",
+              "• 靠近战斗机按 [E / F]（或向右走上跑道）免费起飞！",
+              "• 穿过金色空中加速环、撞击空中 ? 补给箱，击落 12 架敌机与王牌队长！"
             ],
             de: [
-              "✓ AM MILITÄRFLUGPLATZ MEIRINGEN (KANTON BE) ANGEKOMMEN!",
+              "✓ AM MILITÄRFLUGPLATZ MEIRINGEN (3-SEKTOREN ALPEN-KORRIDOR) ANGEKOMMEN!",
               "• Am Kampfjet [E / F] drücken (oder rechts auf die Piste gehen) zum Abheben!",
-              "• Mit [WASD] fliegen, [J] Bordkanone & [K] Rakete 5 Feindflugzeuge abschiessen!"
+              "• Durch Boost-Ringe fliegen & 12 Feindjets + Ace-Boss mit [J]/[K] abschiessen!"
             ]
           });
         }
@@ -1124,6 +1124,258 @@
           en: "✈️ OP SKYSHIELD: Enter ZÜRICH HB / SBB Station [E] -> [★ SPECIAL OPS] -> MEIRINGEN AIR BASE!",
           zh: "✈️ 空战任务：进入苏黎世 HB / SBB 车站 [E] -> 【★ SPECIAL OPS】 -> 【迈林根空军基地】！",
           de: "✈️ OP SKYSHIELD: ZÜRICH HB / SBB [E] -> [★ SPECIAL OPS] -> MEIRINGEN AIR BASE!"
+        });
+      }
+    },
+    {
+      id: "op_tank_battle",
+      opKey: "tankBattle",
+      targetZoneId: 140,
+      canton: "BE",
+      rewardChf: 1100,
+      rewardLevels: 1,
+      icon: "🛡️",
+      shortTitle: {
+        en: "TANK BATTLE ARENA",
+        zh: "坦克大战 • 装甲阵地决战",
+        de: "PANZERSCHLACHT-ARENA"
+      },
+      subTag: {
+        en: "Thun Tank Arena (BE) • 12 Enemy Tanks",
+        zh: "图恩装甲演习场(BE) • 12辆敌军坦克",
+        de: "Thun Panzer-Arena (BE) • 12 Panzer"
+      },
+      codeName: {
+        en: "🛡️ OPERATION TANK BATTLE",
+        zh: "🛡️ 经典坦克大战：图恩红砖碉堡装甲阵地",
+        de: "🛡️ OPERATION PANZERSCHLACHT THUN"
+      },
+      title: {
+        en: "ROLL OUT IN YOUR BATTLE TANK — BLAST BRICK WALLS & 12 ENEMY TANKS!",
+        zh: "驾驶免费装甲坦克 —— 轰碎红砖碉堡、守卫金鹰基地并全歼12辆敌军坦克！",
+        de: "MIT DEM PANZER AUSFAHREN — ZIEGELMAUERN & 12 FEINDPANZER ZERSTÖREN!"
+      },
+      giver: {
+        en: "SWISS ARMORED CORPS (THUN PROVING GROUND)",
+        zh: "瑞士陆军图恩装甲旅指挥部",
+        de: "SCHWEIZER PANZERTRUPPEN (THUN)"
+      },
+      rewardLabel: {
+        en: "+CHF 1,100 • +1 LEVEL • TANK ACE MEDAL",
+        zh: "+CHF 1,100 • +1级 • 装甲王牌勋章",
+        de: "+CHF 1'100 • +1 STUFE • PANZER-ASS"
+      },
+      getChecklist: (story) => {
+        const op = story && story.specialOps ? story.specialOps.tankBattle : null;
+        const doneT = op ? Math.min(op.tanksRequired, op.tanksDestroyed) : 0;
+        const reqT = op ? op.tanksRequired : 12;
+        return [
+          {
+            done: Boolean(op && op.completed),
+            text: L({
+              en: "Travel via SBB / Rega [E] -> [★ SPECIAL OPS & ARCADE] -> 🛡️ TANK BATTLE ARENA (or walk right from Thun)",
+              zh: "在任意 SBB 车站 / 🚁 Rega 按 [E] -> 【★ 特战任务与街机副本】 -> 【🛡️ 坦克大战 • 装甲要塞】",
+              de: "Per SBB / Rega [E] -> [★ SPEZIAL-OPS & ARCADE] -> 🛡️ PANZERSCHLACHT-ARENA reisen"
+            })
+          },
+          {
+            done: doneT >= reqT || Boolean(op && op.completed),
+            text: L({
+              en: `Board the FREE Battle Tank [E/F] and destroy all enemy tanks (${doneT}/${reqT}) while blasting brick walls!`,
+              zh: `按 [E/F] 或向右直接驾驶免费坦克，轰穿红砖碉堡并击毁全部敌军坦克 (${doneT}/${reqT})！`,
+              de: `GRATIS Kampfpanzer besteigen [E/F] & alle Feindpanzer zerstören (${doneT}/${reqT})!`
+            })
+          }
+        ];
+      },
+      getRouteSteps: (zoneIndex) => {
+        if (zoneIndex === 140) {
+          return L({
+            en: [
+              "✓ ARRIVED AT THUN BATTLE CITY TANK ARENA!",
+              "• Press [E/F] or walk RIGHT ► to deploy in your FREE Armored Battle Tank!",
+              "• [J / Left-Click] 120mm Cannon (blasts red brick walls & enemy tanks) • [K] Coaxial MG!"
+            ],
+            zh: [
+              "✓ 已抵达【坦克大战 • 图恩红砖装甲要塞】！",
+              "• 按 [E/F] 或向右驶出即免费驾驶【重装主战坦克】！",
+              "• [J / 左键] 120mm 穿甲主炮（轰碎红砖墙与敌军坦克）• [K] 并列机枪扫射！"
+            ],
+            de: [
+              "✓ IN DER PANZERSCHLACHT-ARENA THUN ANGEKOMMEN!",
+              "• [E/F] drücken oder RECHTS ► rollen für den GRATIS Kampfpanzer!",
+              "• [J / Linksklick] 120mm-Kanone (sprengt Ziegelmauern & Panzer) • [K] MG!"
+            ]
+          });
+        }
+        return L({
+          en: [
+            "1) Enter any SBB Station or 🚁 Rega Helipad [E].",
+            "2) Open tab [★ SPECIAL OPS & ARCADE] -> select [🛡️ TANK BATTLE ARENA].",
+            "3) Or walk RIGHT ► directly from Thun / Schloss (Zone 77)!"
+          ],
+          zh: [
+            "1) 进入任意 SBB 火车站或 🚁 Rega 停机坪 [E]。",
+            "2) 切换到【★ 特战任务与街机副本】分页，选择【🛡️ 坦克大战 • 装甲要塞】。",
+            "3) 也可从【图恩城堡 THUN (77)】直接向右步行进入！"
+          ],
+          de: [
+            "1) Beliebigen SBB-Bahnhof oder 🚁 Rega-Landeplatz betreten [E].",
+            "2) Tab [★ SPEZIAL-OPS & ARCADE] -> [🛡️ PANZERSCHLACHT-ARENA] wählen."
+          ]
+        });
+      },
+      hudHint: (st) => {
+        const op = st.specialOps ? st.specialOps.tankBattle : null;
+        if (op && op.completed) {
+          return L({
+            en: "✅ TANK BATTLE COMPLETE! All 12 enemy tanks destroyed (+CHF 1,100)! Open Mission Guide [B]!",
+            zh: "✅ 坦克大战全胜通关！12辆敌军坦克全歼 (+CHF 1,100)！按 [B] 打开任务指南！",
+            de: "✅ PANZERSCHLACHT GEWONNEN! Alle 12 Panzer besiegt (+CHF 1'100)!"
+          });
+        }
+        const tDone = op ? Math.min(op.tanksRequired, op.tanksDestroyed) : 0;
+        const tReq = op ? op.tanksRequired : 12;
+        if (st.zoneIndex === 140) {
+          return L(
+            st.inTank
+              ? {
+                  en: `🛡️ TANK BATTLE: [J] 120mm Cannon • [K] MG — Blast brick walls & enemy tanks (${tDone}/${tReq})!`,
+                  zh: `🛡️ 坦克大战：[J] 120mm主炮 • [K] 机枪 — 轰碎红砖碉堡、全歼敌坦 (${tDone}/${tReq})！`,
+                  de: `🛡️ PANZERSCHLACHT: [J] Kanone • [K] MG — Feindpanzer zerstören (${tDone}/${tReq})!`
+                }
+              : {
+                  en: `🛡️ TANK BATTLE: Board FREE Battle Tank [E/F] or walk ► — (${tDone}/${tReq} destroyed)!`,
+                  zh: `🛡️ 坦克大战：按 [E/F] 驾驶免费坦克或向右驶入战场 — 已击毁 (${tDone}/${tReq})！`,
+                  de: `🛡️ PANZERSCHLACHT: GRATIS Panzer besteigen [E/F] oder rechts ► (${tDone}/${tReq})!`
+                }
+          );
+        }
+        return L({
+          en: "🛡️ TANK BATTLE: Enter SBB / Rega [E] -> [★ SPECIAL OPS & ARCADE] -> 🛡️ TANK BATTLE ARENA!",
+          zh: "🛡️ 坦克大战：进入 SBB 车站 / Rega [E] -> 【★ 特战任务与街机副本】 -> 【🛡️ 坦克大战 • 装甲要塞】！",
+          de: "🛡️ PANZERSCHLACHT: SBB / Rega [E] -> [★ SPEZIAL-OPS & ARCADE] -> 🛡️ PANZERSCHLACHT-ARENA!"
+        });
+      }
+    },
+    {
+      id: "op_zombie_lawn",
+      opKey: "zombieLawn",
+      targetZoneId: 141,
+      canton: "ZH",
+      rewardChf: 1200,
+      rewardLevels: 1,
+      icon: "🌻",
+      shortTitle: {
+        en: "BOTANICAL LAWN DEFENSE",
+        zh: "植物大战僵尸 • 花园草坪保卫战",
+        de: "GARTEN-VERTEIDIGUNG VS. ZOMBIES"
+      },
+      subTag: {
+        en: "Zürich Botanical Lawn (ZH) • 18 Zombies",
+        zh: "苏黎世植物园草坪(ZH) • 18只僵尸",
+        de: "Zürich Botanischer Garten • 18 Zombies"
+      },
+      codeName: {
+        en: "🌻 BOTANICAL LAWN VS. ZOMBIES",
+        zh: "🌻 植物大战僵尸：苏黎世植物园草坪尸潮防卫战",
+        de: "🌻 BOTANISCHER GARTEN VS. ZOMBIES"
+      },
+      title: {
+        en: "DEFEND THE CHALET LAWN! FIGHT 18 ZOMBIES WITH PEASHOOTERS, SUNFLOWERS & LAWNMOWERS!",
+        zh: "守卫瑞士木屋草坪！收集阳光种植豌豆射手/寒冰射手/坚果墙，亲手痛击18只僵尸！",
+        de: "VERTEIDIGE DEN RASEN! BESIEGE 18 ZOMBIES MIT ERBSENKANONEN & RASENMÄHERN!"
+      },
+      giver: {
+        en: "CRAZY HEIRI • ZÜRICH BOTANICAL GARDENER",
+        zh: "疯狂老海里 • 苏黎世植物园园丁",
+        de: "GÄRTNER HEIRI • BOTANISCHER GARTEN ZÜRICH"
+      },
+      rewardLabel: {
+        en: "+CHF 1,200 • +1 LEVEL • GOLDEN SUNFLOWER",
+        zh: "+CHF 1,200 • +1级 • 黄金向日葵勋章",
+        de: "+CHF 1'200 • +1 STUFE • SONNENBLUME"
+      },
+      getChecklist: (story) => {
+        const op = story && story.specialOps ? story.specialOps.zombieLawn : null;
+        const doneZ = op ? Math.min(op.zombiesRequired, op.zombiesDefeated) : 0;
+        const reqZ = op ? op.zombiesRequired : 18;
+        return [
+          {
+            done: Boolean(op && op.completed),
+            text: L({
+              en: "Travel via Tram / SBB / Rega [E] -> [★ SPECIAL OPS & ARCADE] -> 🌻 BOTANICAL LAWN DEFENSE (or walk right from Zoo Zürich!)",
+              zh: "在任意车站按 [E] -> 【★ 特战任务与街机副本】 -> 【🌻 植物大战僵尸 • 植物园】（或从苏黎世动物园向右直走！）",
+              de: "Per Tram / SBB [E] -> [★ SPEZIAL-OPS & ARCADE] -> 🌻 GARTEN-VERTEIDIGUNG (oder rechts ab Zoo Zürich!)"
+            })
+          },
+          {
+            done: doneZ >= reqZ || Boolean(op && op.completed),
+            text: L({
+              en: `Collect ☀️ Sun Orbs, plant Peashooters/Frost Peas/Wall-Nuts [E], and defeat all 18 zombies (${doneZ}/${reqZ})!`,
+              zh: `收集草坪 ☀️ 阳光，在土坑按 [E] 种下豌豆射手/寒冰射手/坚果墙，亲手击败全部僵尸 (${doneZ}/${reqZ})！`,
+              de: `Sammle ☀️ Sonne, pflanze Erbsenkanonen [E] & besiege alle 18 Zombies (${doneZ}/${reqZ})!`
+            })
+          }
+        ];
+      },
+      getRouteSteps: (zoneIndex) => {
+        if (zoneIndex === 141) {
+          return L({
+            en: [
+              "✓ ARRIVED AT ZÜRICH BOTANICAL LAWN DEFENSE!",
+              "• Walk over glowing ☀️ Sun Orbs to harvest Sun Energy + MP!",
+              "• Stand on glowing garden plots & press [E] to plant Peashooters / Frost Peas / Wall-Nuts — and fight zombies directly!"
+            ],
+            zh: [
+              "✓ 已抵达【植物大战僵尸 • 苏黎世植物园草坪】！",
+              "• 走过发光的 ☀️ 阳光球收集阳光能量与法力！",
+              "• 站在发光花盆土坑旁按 [E] 种下豌豆射手 / 寒冰射手 / 坚果墙，同时用英雄招式痛击僵尸群！"
+            ],
+            de: [
+              "✓ IM BOTANISCHEN GARTEN ZÜRICH ANGEKOMMEN!",
+              "• Sammle ☀️ Sonnenkugeln ein & pflanze Verteidiger auf den Beeten [E]!",
+              "• Kämpfe direkt gegen die 18 Zombies — Rasenmäher sichern die Veranda!"
+            ]
+          });
+        }
+        return L({
+          en: [
+            "1) Enter any Tram / SBB Station [E] -> tab [★ SPECIAL OPS & ARCADE] -> [🌻 BOTANICAL LAWN DEFENSE].",
+            "2) Or walk RIGHT ► straight out of Zoo Zürich (Zone 29)!"
+          ],
+          zh: [
+            "1) 进入任意电车/火车站 [E] -> 【★ 特战任务与街机副本】 -> 【🌻 植物大战僵尸 • 植物园】。",
+            "2) 也可从【苏黎世动物园 ZOO ZÜRICH (29)】直接向右步行进入！"
+          ],
+          de: [
+            "1) Tram / SBB [E] -> Tab [★ SPEZIAL-OPS & ARCADE] -> [🌻 GARTEN-VERTEIDIGUNG].",
+            "2) Oder direkt ab Zoo Zürich (29) RECHTS ► gehen!"
+          ]
+        });
+      },
+      hudHint: (st) => {
+        const op = st.specialOps ? st.specialOps.zombieLawn : null;
+        if (op && op.completed) {
+          return L({
+            en: "✅ BOTANICAL LAWN DEFENSE COMPLETE! Lawn saved & all 18 zombies defeated (+CHF 1,200)! Open Guide [B]!",
+            zh: "✅ 植物大战僵尸大获全胜！草坪守卫成功、18只僵尸全灭 (+CHF 1,200)！按 [B] 打开任务指南！",
+            de: "✅ GARTEN GERETTET! Alle 18 Zombies besiegt (+CHF 1'200)! Guide [B]!"
+          });
+        }
+        const zDone = op ? Math.min(op.zombiesRequired, op.zombiesDefeated) : 0;
+        const zReq = op ? op.zombiesRequired : 18;
+        if (st.zoneIndex === 141) {
+          return L({
+            en: `🌻 LAWN DEFENSE: Fight Zombies (${zDone}/${zReq}) • Collect ☀️ Sun • Stand on soil plots & press [E] to Plant!`,
+            zh: `🌻 植物大战僵尸：痛击僵尸 (${zDone}/${zReq}) • 拾取 ☀️ 阳光 • 站在发光土坑按 [E] 种植豌豆/寒冰/坚果！`,
+            de: `🌻 GARTEN VS. ZOMBIES: Zombies besiegen (${zDone}/${zReq}) • ☀️ Sonne sammeln • [E] Pflanzen!`
+          });
+        }
+        return L({
+          en: "🌻 LAWN DEFENSE: Enter Station [E] -> [★ SPECIAL OPS & ARCADE] -> 🌻 BOTANICAL LAWN DEFENSE!",
+          zh: "🌻 植物大战僵尸：进入车站 [E] -> 【★ 特战任务与街机副本】 -> 【🌻 植物大战僵尸 • 植物园】！",
+          de: "🌻 GARTEN VS. ZOMBIES: Station [E] -> [★ SPEZIAL-OPS & ARCADE] -> 🌻 GARTEN-VERTEIDIGUNG!"
         });
       }
     },
@@ -1480,8 +1732,8 @@
     listX: 72,
     listY: 146,
     listW: 350,
-    rowH: 76,
-    rowStep: 84,
+    rowH: 58,
+    rowStep: 64,
     trackBtn: { x: 446, y: 594, w: 368, h: 52 },
     resumeBtn: { x: 830, y: 594, w: 368, h: 52 }
   };
@@ -1518,7 +1770,17 @@
         airbase: {
           completed: false,
           jetsDowned: 0,
-          jetsRequired: 5
+          jetsRequired: 12
+        },
+        tankBattle: {
+          completed: false,
+          tanksDestroyed: 0,
+          tanksRequired: 12
+        },
+        zombieLawn: {
+          completed: false,
+          zombiesDefeated: 0,
+          zombiesRequired: 18
         },
         cern: {
           completed: false,
@@ -1578,6 +1840,8 @@
     if (story.specialOps.nuclear && story.specialOps.nuclear.completed) c++;
     if (story.specialOps.bunker && story.specialOps.bunker.completed) c++;
     if (story.specialOps.airbase && story.specialOps.airbase.completed) c++;
+    if (story.specialOps.tankBattle && story.specialOps.tankBattle.completed) c++;
+    if (story.specialOps.zombieLawn && story.specialOps.zombieLawn.completed) c++;
     if (story.specialOps.cern && story.specialOps.cern.completed) c++;
     if (story.specialOps.siliconValley && story.specialOps.siliconValley.completed) c++;
     return c;
@@ -1590,6 +1854,8 @@
     if (zoneIndex === 71 && ops && ops.nuclear && !ops.nuclear.completed) activeId = "op_nuclear";
     else if (zoneIndex === 72 && ops && ops.bunker && !ops.bunker.completed) activeId = "op_bunker";
     else if (zoneIndex === 69 && ops && ops.airbase && !ops.airbase.completed) activeId = "op_airbase";
+    else if (zoneIndex === 140 && ops && ops.tankBattle && !ops.tankBattle.completed) activeId = "op_tank_battle";
+    else if (zoneIndex === 141 && ops && ops.zombieLawn && !ops.zombieLawn.completed) activeId = "op_zombie_lawn";
     else if (zoneIndex === 14 && ops && ops.cern && !ops.cern.completed) activeId = "op_cern";
     else if ([132, 133, 134, 135, 136, 137, 138, 139].includes(zoneIndex) && ops && ops.siliconValley && !ops.siliconValley.completed) {
       activeId = "op_silicon_valley";
@@ -1843,9 +2109,9 @@
     drawCrispText(
       ctx,
       L({
-        en: `SPECIAL OPS: ${opsDone}/5  •  CAMPAIGN CH.${Math.min(7, story.chapter)}/7  •  [↑↓ / CLICK] BROWSE   [T] TRACK   [B / ESC] CLOSE`,
-        zh: `特别行动: ${opsDone}/5  •  主线第${Math.min(7, story.chapter)}/7章  •  [↑↓ / 点击] 浏览任务   [T] 追踪   [B / ESC] 关闭`,
-        de: `SPEZIAL-OPS: ${opsDone}/5  •  KAP.${Math.min(7, story.chapter)}/7  •  [↑↓ / KLICK] WÄHLEN   [T] TRACK   [B / ESC] ZU`
+        en: `SPECIAL OPS: ${opsDone}/7  •  CAMPAIGN CH.${Math.min(7, story.chapter)}/7  •  [↑↓ / CLICK] BROWSE   [T] TRACK   [B / ESC] CLOSE`,
+        zh: `特别行动: ${opsDone}/7  •  主线第${Math.min(7, story.chapter)}/7章  •  [↑↓ / 点击] 浏览任务   [T] 追踪   [B / ESC] 关闭`,
+        de: `SPEZIAL-OPS: ${opsDone}/7  •  KAP.${Math.min(7, story.chapter)}/7  •  [↑↓ / KLICK] WÄHLEN   [T] TRACK   [B / ESC] ZU`
       }),
       132,
       91,

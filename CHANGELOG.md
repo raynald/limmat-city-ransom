@@ -5,6 +5,23 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [3.0.0] — True 45° Isometric 2.5D Open World, Global City Networks, Multi-Tile Open-Air Airports & Sweeping Curved Rail/Tram Tracks
+
+### Added
+- **Seamless 45° Isometric 2.5D Open World (`js/iso_world.js`, `js/open_world.js`)**:
+  - Replaced linear zone transitions with a continuous walkable 2.5D isometric open world featuring authentic regional architecture, landmarks (Zürich HB, Basel, Luzern, Bern, St. Gallen, Geneva, SF Bay Area & Silicon Valley US-101, Shanghai Outer/Middle/Inner Ring + Maglev + Metro + skyscrapers, Oslo, and major cities across 25+ countries), realistic geographically shaped city minimaps, alpine mountains, lakes, rivers, bridges, and region-accurate local flags and street signage.
+  - **2-Layer Elevated Highways & Viaducts (*高架桥*)**: True dual-elevation physics (`resolveViaductLayerMovement`) separating ground streets beneath concrete bridge piers from upper highway traffic decks, plus city-appropriate ground-level tunnels and regionally adapted road widths (narrow European streets vs. wider US/Chinese avenues).
+- **Live Open-World Transit, Curved Tracks & Zero-Deadlock Traffic**:
+  - Real on-map **SBB trains, ZVV/VBG trams, local buses, Shanghai Maglev & Metro lines, Rega helicopters, self-driven PubliBike/Mobility rentals, civilian traffic, traffic lights, traffic islands, and *Kreisel* roundabouts** with strict boarding at proper stations and anti-deadlock traffic flow.
+  - **Large Sweeping Curved Train & Tram Tracks**: `R = 136px` (city) / `R = 228px` (countryside) heavy-rail curves, station-throat S-curve turnouts (*Gleisvorfeld*) with curve chevron markers, and `R = 128px` grooved street tram curves with smooth 360° articulated vehicle bending.
+- **Giant Multi-Tile Open-Air International Airports**:
+  - Expanded airports into **2–4 full `1,280×1,040` open-air airfield tiles** (e.g. Zürich Airport ZRH spans 4 tiles) with strictly separated Flight Terminal, Airport Bus Station, and Rail/Tram/Metro Station entrances, 3 parked widebody airliners at open concrete gates, a live rolling/climbing takeoff jet on full-width runways, 3D aviation maintenance hangars, runway minimap overlays, and automatic **`0.72×` panoramic wide-angle camera zoom** inside airfields.
+- **New Modes, RPG Balance & Gameplay Polish**:
+  - Added **Tank Battle (*坦克大战*)** and **Zombies Siege (*植物大战僵尸*)** scenes plus extended Fighter Jet missions with trilingual (`EN` / `中文` / `Deutsch`) naming.
+  - Start Screen picks a random hero and lets players select a starting city (guaranteed unique countries), doubles total HP/MP linearly per level, grounds Serendipity Mystery Boxes for easy hits, audits true ranged projectile attacks across heroes, and fixes character/summon facing and unreachable coin drops.
+
+---
+
 ## [1.2.2] — Christmas & New Year Holiday Theme & Cleaner Header
 
 ### Added

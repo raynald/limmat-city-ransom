@@ -1963,29 +1963,88 @@
       }
     }
 
-    // ==================== TAB 1: TACTICAL SPECIAL OPS & CLASSIC MISSIONS ====================
+    // ==================== TAB 1: TACTICAL SPECIAL OPS & ARCADE CAMPAIGNS ====================
     if (activeTab === 1) {
+      rpg._uiRects.specialOpButtons = [];
       drawRoundedBox(ctx, 62, 158, W - 124, H - 236, 12, "#111b2e", "#ef4444", 2);
-      drawCrispText(ctx, "⚔️ SWISS TACTICAL SPECIAL OPS & GLOBAL CAMPAIGN MISSIONS", 84, 192, { size: 17, color: "#fde047" });
-      const ops = (window.ZCR && window.ZCR.SPECIAL_OPS_GUIDE) || [];
-      ops.forEach((op, idx) => {
-        const oy = 212 + idx * 140;
-        const done = op.id === "nuclear_plant" ? Boolean(game && game.nuclearPlantDone) : Boolean(game && game.gotthardBunkerDone);
-        drawRoundedBox(ctx, 84, oy, W - 168, 124, 10, done ? "#052e16" : "#162033", done ? "#4ade80" : "#ef4444", 2);
-        drawCrispText(ctx, `${done ? "✅" : "🎯"} ${L(op.title)}`, 104, oy + 32, { size: 16, color: "#fde047", outline: null });
-        drawCrispText(ctx, L(op.briefing).slice(0, 96), 104, oy + 62, { size: 13, color: "#e2e8f0", outline: null });
-        const steps = op.steps ? L(op.steps) : [];
-        if (Array.isArray(steps) && steps[0]) {
-          drawCrispText(ctx, `▶ ${steps[0]}`, 104, oy + 92, { size: 12.5, color: "#7dd3fc", outline: null });
-        }
-      });
-      const st = game && game.missionState ? game.missionState : {};
       drawCrispText(
         ctx,
-        `🌍 Classic Global Progress: Foxtrail ${st.foxStep || 0}/3 • Swiss ${st.learnedSwiss ? "✓" : "○"} • Heidi ${st.heidiDone ? "✓" : "○"} • Federer ${st.federerDone ? "✓" : "○"} • 26 Cantons ${(game && game.completedCantons ? game.completedCantons.length : 0)}/26`,
+        L({
+          en: "⚔️ SWISS SPECIAL OPS & ARCADE OPERATIONS (CLICK DEPLOY TO PLAY)",
+          de: "⚔️ SCHWEIZER SPEZIAL-OPS & ARCADE-EINSÄTZE (KLICKEN ZUM STARTEN)",
+          zh: "⚔️ 瑞士特战任务与街机副本（点击右侧按钮立即前往）"
+        }),
         84,
-        H - 102,
-        { size: 13, family: FONT_MONO, color: "#86efac", outline: null }
+        190,
+        { size: 16.5, color: "#fde047" }
+      );
+      const ops = (window.ZCR && window.ZCR.SPECIAL_MISSIONS) || [];
+      const spState = (game && game.story && game.story.specialOps) || {};
+      const colW = 548;
+      const rowH = 92;
+      const rowGap = 100;
+      ops.forEach((op, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const ox = 82 + col * (colW + 20);
+        const oy = 206 + row * rowGap;
+        const opObj = op.opKey && spState[op.opKey] ? spState[op.opKey] : null;
+        const done = Boolean(opObj && opObj.completed);
+        const isTracked = Boolean(game && game.story && game.story.trackedMissionId === op.id);
+        drawRoundedBox(
+          ctx,
+          ox,
+          oy,
+          colW,
+          rowH,
+          9,
+          done ? "#052e16" : isTracked ? "#1e3a5f" : "#162033",
+          done ? "#4ade80" : isTracked ? "#fde047" : "#475569",
+          isTracked ? 2.4 : 1.6
+        );
+        drawCrispText(ctx, `${done ? "✅" : op.icon || "🎯"} ${L(op.shortTitle || op.codeName)}`, ox + 14, oy + 26, {
+          size: 14.5,
+          color: done ? "#86efac" : "#fde047",
+          outline: null
+        });
+        drawCrispText(ctx, L(op.subTag || op.rewardLabel), ox + 14, oy + 48, {
+          size: 11.5,
+          color: "#cbd5e1",
+          outline: null
+        });
+        drawCrispText(ctx, L(op.rewardLabel), ox + 14, oy + 72, {
+          size: 11,
+          family: FONT_MONO,
+          color: "#4ade80",
+          outline: null
+        });
+
+        const btn = { x: ox + colW - 134, y: oy + 24, w: 122, h: 42, opId: op.id, targetZoneId: op.targetZoneId };
+        rpg._uiRects.specialOpButtons.push(btn);
+        drawRoundedBox(ctx, btn.x, btn.y, btn.w, btn.h, 8, done ? "#14532d" : "#dc2626", "#fde047", 1.8);
+        drawCrispText(
+          ctx,
+          L(done ? { en: "▶ REPLAY", de: "▶ ERNEUT", zh: "▶ 重玩" } : { en: "▶ DEPLOY", de: "▶ START", zh: "▶ 前往" }),
+          btn.x + btn.w / 2,
+          btn.y + 26,
+          { size: 12.5, align: "center", color: "#ffffff", outline: null }
+        );
+      });
+
+      const doneCantons = game && game.completedCantons ? game.completedCantons.size : 0;
+      const doneOps = window.ZCR && window.ZCR.getCompletedSpecialOpsCount && game && game.story
+        ? window.ZCR.getCompletedSpecialOpsCount(game.story)
+        : 0;
+      drawCrispText(
+        ctx,
+        L({
+          en: `🌍 Progress: Special Ops ${doneOps}/${ops.length}  •  26 Swiss Cantons: ${doneCantons}/26  •  Tip: Also available at any Station [E] -> ★ SPECIAL OPS`,
+          de: `🌍 Fortschritt: Spezial-Ops ${doneOps}/${ops.length}  •  26 Kantone: ${doneCantons}/26  •  Tipp: Auch am Bahnhof [E] -> ★ SPEZIAL-OPS`,
+          zh: `🌍 进度：特战任务 ${doneOps}/${ops.length}  •  瑞士26州徽：${doneCantons}/26  •  提示：也可在任意车站 [E] -> ★ 特战任务与街机副本 前往`
+        }),
+        84,
+        H - 96,
+        { size: 12.2, family: FONT_MONO, color: "#86efac", outline: null }
       );
     }
 

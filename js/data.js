@@ -187,10 +187,16 @@
     },
     {
       id: "CH_LEGENDS",
-      label: "★ SPECIAL OPS & LEGENDS",
+      label: "★ SPECIAL OPS & ARCADE",
+      labelI18n: { en: "★ SPECIAL OPS & ARCADE", de: "★ SPEZIAL-OPS & ARCADE", zh: "★ 特战任务与街机副本" },
       tramColor: "#b91c1c",
-      tramAgency: "SBB CRISIS / ARMY / LUFTWAFFE",
-      filterFn: (z) => [71, 72, 69, 70, 66, 67, 68].includes(z.id)
+      tramAgency: "JET / TANK BATTLE / LAWN DEFENSE",
+      tramAgencyI18n: {
+        en: "JET / TANK BATTLE / LAWN DEFENSE",
+        de: "JET / PANZERSCHLACHT / GARTEN-DEFENSE",
+        zh: "战斗机 / 坦克大战 / 植物大战僵尸"
+      },
+      filterFn: (z) => [69, 140, 141, 71, 72, 70, 66, 67, 68].includes(z.id)
     },
     {
       id: "EUROPE_WEST",
@@ -235,6 +241,95 @@
       filterFn: (z) => [130, 24, 124, 125, 26, 39, 25, 27, 126].includes(z.id)
     }
   ];
+
+  // STRICT AIRPORT-ONLY FLIGHT GROUPS (NEVER mixes Swiss S-Bahn/Tram/Canton rail stations or Shanghai Metro stations!)
+  const AIRPORT_FLIGHT_GROUPS = [
+    {
+      id: "AIR_APAC",
+      label: "✈ ASIA-PACIFIC & UAE",
+      labelI18n: { en: "✈ ASIA-PACIFIC & UAE", de: "✈ ASIEN-PAZIFIK & VAE", zh: "✈ 亚太与中东国际机场" },
+      tramColor: "#e11d48",
+      tramAgency: "INT'L AIRPORTS • FLIGHTS ONLY",
+      tramAgencyI18n: { en: "INT'L AIRPORTS • FLIGHTS ONLY", de: "INT. FLUGHÄFEN • NUR FLÜGE", zh: "国际机场 • 仅限国际航班" },
+      isAirportFlightGroup: true,
+      filterFn: (z) => Boolean(z.isIntlAirport) && [24, 124, 125, 26, 39, 25, 27, 126, 130].includes(z.id)
+    },
+    {
+      id: "AIR_EUROPE_HUB",
+      label: "✈ EUROPE INT'L AIRPORTS",
+      labelI18n: { en: "✈ EUROPE INT'L AIRPORTS", de: "✈ EUROPA FLUGHÄFEN", zh: "✈ 欧洲国际机场" },
+      tramColor: "#1d4ed8",
+      tramAgency: "INT'L AIRPORTS • FLIGHTS ONLY",
+      tramAgencyI18n: { en: "INT'L AIRPORTS • FLIGHTS ONLY", de: "INT. FLUGHÄFEN • NUR FLÜGE", zh: "国际机场 • 仅限国际航班" },
+      isAirportFlightGroup: true,
+      filterFn: (z) => Boolean(z.isIntlAirport) && [36, 21, 35, 113, 127, 129, 128, 121, 123, 4, 15, 12].includes(z.id)
+    },
+    {
+      id: "AIR_EUROPE_SN",
+      label: "✈ SOUTH & NORDIC AIRPORTS",
+      labelI18n: { en: "✈ SOUTH & NORDIC AIRPORTS", de: "✈ SÜD- & NORD-FLUGHÄFEN", zh: "✈ 南欧与北欧国际机场" },
+      tramColor: "#0284c7",
+      tramAgency: "INT'L AIRPORTS • FLIGHTS ONLY",
+      tramAgencyI18n: { en: "INT'L AIRPORTS • FLIGHTS ONLY", de: "INT. FLUGHÄFEN • NUR FLÜGE", zh: "国际机场 • 仅限国际航班" },
+      isAirportFlightGroup: true,
+      filterFn: (z) => Boolean(z.isIntlAirport) && [111, 112, 114, 115, 116, 117, 118, 119, 122, 120].includes(z.id)
+    },
+    {
+      id: "AIR_AMERICAS",
+      label: "✈ AMERICAS AIRPORTS",
+      labelI18n: { en: "✈ AMERICAS AIRPORTS", de: "✈ AMERIKA FLUGHÄFEN", zh: "✈ 美洲国际机场" },
+      tramColor: "#b91c1c",
+      tramAgency: "UNITED / AIR CANADA • AIRPORTS",
+      tramAgencyI18n: { en: "UNITED / AIR CANADA • AIRPORTS", de: "UNITED / AIR CANADA • FLUGHÄFEN", zh: "国际机场 • 美联航 / 加航" },
+      isAirportFlightGroup: true,
+      filterFn: (z) => Boolean(z.isIntlAirport) && [22, 139, 131, 37, 38].includes(z.id)
+    }
+  ];
+
+  // Clean IATA Airport Display Names & Flight-Only Subtitles (so Airport Flight Boards NEVER show SBB / Tram / BART / Caltrain station labels!)
+  const AIRPORT_DISPLAY_INFO = {
+    4:   { code: "ZRH", name: "✈ ZÜRICH INT'L AIRPORT (ZRH)",          subtitle: "SWISS Int'l Direct Flight • Terminal E / Gates A–E" },
+    12:  { code: "BSL", name: "✈ EUROAIRPORT BASEL-MULHOUSE (BSL)",    subtitle: "Int'l Flight • Basel-Mulhouse-Freiburg Terminal" },
+    15:  { code: "GVA", name: "✈ GENÈVE AÉROPORT (GVA)",               subtitle: "Int'l Flight • Geneva International Terminal" },
+    21:  { code: "CDG", name: "✈ PARIS CHARLES DE GAULLE (CDG)",       subtitle: "Air France / Int'l Flight • Terminal 2E" },
+    22:  { code: "SFO", name: "✈ SAN FRANCISCO INT'L AIRPORT (SFO)",   subtitle: "United Airlines Int'l Hub • International Terminal G" },
+    24:  { code: "PVG", name: "✈ SHANGHAI PUDONG INT'L (PVG)",         subtitle: "China Eastern / Int'l Flight • Terminal 1 & 2" },
+    25:  { code: "SIN", name: "✈ SINGAPORE CHANGI INT'L (SIN)",        subtitle: "Singapore Airlines • Jewel Terminal 3" },
+    26:  { code: "HND", name: "✈ TOKYO HANEDA INT'L (HND)",            subtitle: "ANA / JAL Int'l Flight • Terminal 3" },
+    27:  { code: "SYD", name: "✈ SYDNEY KINGSFORD SMITH (SYD)",        subtitle: "Qantas Int'l Flight • Terminal 1" },
+    35:  { code: "MUC", name: "✈ MUNICH INT'L AIRPORT (MUC)",          subtitle: "Lufthansa Hub • Terminal 2" },
+    36:  { code: "LHR", name: "✈ LONDON HEATHROW (LHR)",               subtitle: "British Airways • Terminal 5" },
+    37:  { code: "YYZ", name: "✈ TORONTO PEARSON INT'L (YYZ)",         subtitle: "Air Canada Hub • Terminal 1" },
+    38:  { code: "YVR", name: "✈ VANCOUVER INT'L AIRPORT (YVR)",       subtitle: "Air Canada / United • Int'l Terminal" },
+    39:  { code: "ICN", name: "✈ SEOUL INCHEON INT'L (ICN)",           subtitle: "Korean Air / Asiana • Terminal 2" },
+    111: { code: "FCO", name: "✈ ROME FIUMICINO INT'L (FCO)",          subtitle: "ITA Airways • Terminal 3" },
+    112: { code: "MXP", name: "✈ MILAN MALPENSA INT'L (MXP)",          subtitle: "ITA Airways / Int'l Flight • Terminal 1" },
+    113: { code: "BER", name: "✈ BERLIN BRANDENBURG (BER)",            subtitle: "Lufthansa / Int'l Flight • Terminal 1" },
+    114: { code: "MAD", name: "✈ MADRID BARAJAS INT'L (MAD)",          subtitle: "Iberia Hub • Terminal 4S" },
+    115: { code: "BCN", name: "✈ BARCELONA EL PRAT (BCN)",             subtitle: "Iberia / Vueling • Terminal 1" },
+    116: { code: "LIS", name: "✈ LISBON HUMBERTO DELGADO (LIS)",       subtitle: "TAP Air Portugal • Terminal 1" },
+    117: { code: "OSL", name: "✈ OSLO GARDERMOEN (OSL)",               subtitle: "SAS Scandinavian • Int'l Terminal" },
+    118: { code: "ARN", name: "✈ STOCKHOLM ARLANDA (ARN)",             subtitle: "SAS Scandinavian • Terminal 5" },
+    119: { code: "CPH", name: "✈ COPENHAGEN KASTRUP (CPH)",            subtitle: "SAS Hub • Terminal 3" },
+    120: { code: "KEF", name: "✈ REYKJAVÍK KEFLAVÍK (KEF)",            subtitle: "Icelandair Transatlantic Hub" },
+    121: { code: "DUB", name: "✈ DUBLIN INT'L AIRPORT (DUB)",          subtitle: "Aer Lingus • Terminal 2" },
+    122: { code: "HEL", name: "✈ HELSINKI VANTAA INT'L (HEL)",         subtitle: "Finnair Polar Hub • Terminal 2" },
+    123: { code: "VIE", name: "✈ VIENNA INT'L AIRPORT (VIE)",          subtitle: "Austrian Airlines • Terminal 3" },
+    124: { code: "PEK", name: "✈ BEIJING CAPITAL INT'L (PEK)",         subtitle: "Air China Hub • Terminal 3" },
+    125: { code: "HKG", name: "✈ HONG KONG INT'L (HKG)",               subtitle: "Cathay Pacific Hub • Terminal 1" },
+    126: { code: "AKL", name: "✈ AUCKLAND INT'L AIRPORT (AKL)",        subtitle: "Air New Zealand • Int'l Terminal" },
+    127: { code: "AMS", name: "✈ AMSTERDAM SCHIPHOL (AMS)",            subtitle: "KLM Royal Dutch Hub • Lounge 2" },
+    128: { code: "LUX", name: "✈ LUXEMBOURG FINDEL (LUX)",             subtitle: "Luxair • Int'l Terminal A" },
+    129: { code: "BRU", name: "✈ BRUSSELS INT'L AIRPORT (BRU)",        subtitle: "Brussels Airlines • Pier B" },
+    130: { code: "DXB", name: "✈ DUBAI INT'L AIRPORT (DXB)",           subtitle: "Emirates A380 Hub • Terminal 3" },
+    131: { code: "JFK", name: "✈ NEW YORK JFK INT'L (JFK)",            subtitle: "United / Swiss Transatlantic • Terminal 4" },
+    139: { code: "SJC", name: "✈ SAN JOSE MINETA INT'L (SJC)",         subtitle: "Silicon Valley Int'l Airport • Terminal A & B" }
+  };
+
+  function getAirportFlightDisplay(z) {
+    if (!z) return null;
+    return AIRPORT_DISPLAY_INFO[z.id] || null;
+  }
 
   const TRANSIT_MODES = {
     sbb: { id: "sbb", name: "SBB / SZU S-BAHN & IC", short: "S-BAHN / SBB", badgeColor: "#dc2626", baseFare: 5 },
@@ -1940,7 +2035,7 @@
       id: 29, city: "ZÜRICH",
       name: "ZOO ZÜRICH & MASOALA RAINFOREST HALL", shortName: "ZOO ZÜRICH",
       subtitle: "🦊 FOXTRAIL POST 2! • Real VBZ Tram 6 up Zürichberg!",
-      width: 2250, theme: "zoo", kmPos: [3.6, -0.4], walkLeft: 5, walkRight: null,
+      width: 2250, theme: "zoo", kmPos: [3.6, -0.4], walkLeft: 5, walkRight: 141,
       hasStreetTram: true, tramColor: "#005bbb", tramLabel: "6 ZOO", localTram: true, localBus: true,
       foxtrailPost: { id: 2, x: 1560, title: "FOXTRAIL POST 2: PENGUIN PERISCOPE" },
       skyTop: "#0369a1", skyBottom: "#86efac", groundTop: "#a8a29e", groundBottom: "#78716c", music: "street",
@@ -2548,9 +2643,26 @@
     },
     {
       id: 69, city: "MEIRINGEN", canton: "BE", country: "CH", isSBBHub: true, isMountainZone: true, cantonAlps: true, isAirBaseZone: true, jetLaunchX: 620, noCantonPost: true,
-      name: "MEIRINGEN SWISS AIR FORCE BASE — FREE FIGHTER JET DOGFIGHT!", shortName: "MEIRINGEN AIR BASE",
-      subtitle: "✈️ Ride the Swiss Air Force Fighter Jet for FREE (CHF 0)! • [J] Nose Cannon • [K] Guided Missile!",
-      width: 2550, theme: "air_base", kmPos: [-26, 82], walkLeft: 58, localBus: true,
+      name: "MEIRINGEN SWISS AIR FORCE BASE — 3-SECTOR ALPINE FIGHTER JET GAUNTLET!",
+      nameI18n: {
+        en: "MEIRINGEN SWISS AIR FORCE BASE — 3-SECTOR FIGHTER JET GAUNTLET",
+        de: "FLUGPLATZ MEIRINGEN — 3-SEKTOREN KAMPFJET-EINSATZ",
+        zh: "迈林根瑞士空军基地 — 三大战区战斗机空战长廊"
+      },
+      shortName: "✈️ MEIRINGEN AIR BASE",
+      shortNameI18n: {
+        en: "✈️ MEIRINGEN AIR BASE",
+        de: "✈️ FLUGPLATZ MEIRINGEN",
+        zh: "✈️ 迈林根空军基地"
+      },
+      subtitle: "✈️ LONG 3-SECTOR ALPINE AIR CORRIDOR! FREE Fighter Jet (CHF 0) • [J] Cannon • [K] Guided Missile • Fly Boost Rings!",
+      subtitleI18n: {
+        en: "✈️ 3-Sector Alpine Air Corridor! FREE Fighter Jet • [J] Cannon • [K] Guided Missile • Fly Golden Boost Rings!",
+        de: "✈️ 3-Sektoren Alpen-Luftkorridor! GRATIS Kampfjet • [J] Bordkanone • [K] Lenkrakete • Goldene Boost-Ringe!",
+        zh: "✈️ 超长三大战区阿尔卑斯空战长廊！免费驾驶战斗机 • [J] 航炮 • [K] 制导导弹 • 穿越金色加速环！"
+      },
+      width: 6800, theme: "air_base", kmPos: [-26, 82], walkLeft: 58, localBus: true,
+      airBoostRings: [1480, 2580, 3680, 4780, 5680],
       skyTop: "#090d16", skyBottom: "#0284c7", groundTop: "#475569", groundBottom: "#334155", music: "boss",
       doors: [],
       transitStops: [
@@ -2559,7 +2671,7 @@
       ],
       props: [{ type: "flag", x: 540 }],
       initialWeapons: [],
-      gangTypes: ["enemy_jet", "sky_gunship"]
+      gangTypes: ["enemy_jet"]
     },
     {
       id: 70, city: "MAIENFELD", canton: "GR", country: "CH", isSBBHub: true, isMountainZone: true, cantonAlps: true, noCantonPost: true,
@@ -2682,7 +2794,7 @@
       id: 77, city: "THUN", canton: "BE", country: "CH", isSBBHub: true, localShip: true, localBus: true, noCantonPost: true,
       name: "THUN BAHNHOF, SCHLOSS & THUNERSEE PIER (CANTON BE)", shortName: "THUN / SCHLOSS (BE)",
       subtitle: "🇨🇭 Gateway to Berner Oberland! • SBB IC6/IC61/IC8, BLS Lake Thun Ship Pier & Schloss Thun!",
-      width: 2300, theme: "canton_sbb", cantonAlps: true, cantonLake: true, cantonLandmark: "castle", kmPos: [-74, 54],
+      width: 2300, theme: "canton_sbb", cantonAlps: true, cantonLake: true, cantonLandmark: "castle", kmPos: [-74, 54], walkRight: 140,
       skyTop: "#0369a1", skyBottom: "#bae6fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
       doors: [{ x: 1000, shopId: "canton_hall", label: "SCHLOSS THUN & OBERE HAUPTGASSE (BE)", awning: "#dc2626" }],
       transitStops: [
@@ -3589,6 +3701,68 @@
       ],
       props: [{ type: "palm", x: 680 }, { type: "flag", x: 1460 }],
       initialWeapons: [{ type: "crate", x: 840, z: 585 }], gangTypes: ["suit", "punk"]
+    },
+    {
+      id: 140, city: "THUN", canton: "BE", country: "CH", isSBBHub: true, isTankBattleZone: true, tankDepotX: 460, noCantonPost: true,
+      name: "THUN BATTLE CITY TANK ARENA (BE)",
+      nameI18n: {
+        en: "THUN BATTLE CITY TANK ARENA (BE)",
+        de: "THUN PANZERSCHLACHT-ARENA (BE)",
+        zh: "坦克大战 • 图恩红砖装甲要塞 (BE)"
+      },
+      shortName: "🛡️ TANK BATTLE ARENA",
+      shortNameI18n: {
+        en: "🛡️ TANK BATTLE ARENA",
+        de: "🛡️ PANZERSCHLACHT-ARENA",
+        zh: "🛡️ 坦克大战 • 装甲要塞"
+      },
+      subtitle: "🛡️ TANK BATTLE! Board Free Battle Tank [E/F] or Roll ► • Blast Red Brick Walls & 12 Enemy Tanks • Protect Eagle HQ!",
+      subtitleI18n: {
+        en: "🛡️ TANK BATTLE! Board Free Battle Tank [E/F] or Roll ► • Blast Red Brick Walls & 12 Enemy Tanks • Protect Eagle HQ!",
+        de: "🛡️ PANZERSCHLACHT! Gratis-Panzer besteigen [E/F] oder vorrollen ► • Ziegelmauern & 12 Feindpanzer sprengen!",
+        zh: "🛡️ 坦克大战！按 [E/F] 或向右越线免费驾驶重型坦克 • 轰碎红砖掩体、全歼12辆敌军坦克 • 守卫金鹰基地！"
+      },
+      width: 3600, theme: "tank_battle", kmPos: [-68, 56], walkLeft: 77, localBus: true,
+      skyTop: "#090d16", skyBottom: "#1e293b", groundTop: "#27272a", groundBottom: "#18181b", music: "boss",
+      doors: [],
+      transitStops: [
+        { x: 190, mode: "sbb", label: "THUN ARMOR RAIL SPUR (SBB)" },
+        { x: 340, mode: "rega", label: "🚁 REGA TANK ARENA HELIPAD" }
+      ],
+      props: [{ type: "flag", x: 520 }],
+      initialWeapons: [],
+      gangTypes: ["terrorist_tank"]
+    },
+    {
+      id: 141, city: "ZÜRICH", canton: "ZH", country: "CH", isSBBHub: true, isZHSBahn: true, localTram: true, isZombieLawnZone: true, noCantonPost: true,
+      name: "ZÜRICH BOTANICAL LAWN DEFENSE (ZH)",
+      nameI18n: {
+        en: "ZÜRICH BOTANICAL LAWN DEFENSE (ZH)",
+        de: "ZÜRICH BOTANISCHER GARTEN VS. ZOMBIES (ZH)",
+        zh: "植物大战僵尸 • 苏黎世植物园草坪保卫战 (ZH)"
+      },
+      shortName: "🌻 BOTANICAL LAWN DEFENSE",
+      shortNameI18n: {
+        en: "🌻 BOTANICAL LAWN DEFENSE",
+        de: "🌻 GARTEN-VERTEIDIGUNG",
+        zh: "🌻 植物大战僵尸 • 植物园"
+      },
+      subtitle: "🌻 LAWN DEFENSE VS. ZOMBIES! Fight 18 Zombies • Collect ☀️ Sun Orbs • Plant Peashooters, Frost Peas & Wall-Nuts [E]!",
+      subtitleI18n: {
+        en: "🌻 LAWN DEFENSE VS. ZOMBIES! Fight 18 Zombies • Collect ☀️ Sun Orbs • Plant Peashooters, Frost Peas & Wall-Nuts [E]!",
+        de: "🌻 GARTEN VS. ZOMBIES! 18 Zombies stoppen • ☀️ Sonnen sammeln • Erbsenkanonen, Eis-Erbsen & Walnüsse pflanzen [E]!",
+        zh: "🌻 植物大战僵尸！迎战18只草坪僵尸 • 收集 ☀️ 阳光能量 • 按 [E] 种植豌豆射手、寒冰射手与坚果墙！"
+      },
+      width: 3200, theme: "zombie_lawn", kmPos: [5, -1], walkLeft: 29, localBus: true,
+      skyTop: "#0369a1", skyBottom: "#86efac", groundTop: "#22c55e", groundBottom: "#15803d", music: "boss",
+      doors: [],
+      transitStops: [
+        { x: 145, mode: "tram", label: "VBZ TRAM 6 BOTANICAL LAWN" },
+        { x: 295, mode: "sbb", label: "ZÜRICH LAWN SBB / 🚁 REGA" }
+      ],
+      props: [{ type: "flag", x: 420 }],
+      initialWeapons: [{ type: "bat", x: 640, z: 545 }],
+      gangTypes: ["zombie"]
     }
   ];
 
@@ -3632,6 +3806,7 @@
     gym_bro: { type: "gym_bro", isGymBro: true, superArmor: true, name: "CYCLONE GYM WRESTLER", level: 3, hp: 124, speed: 2.45, damage: 16, xp: 60, coins: [46, 78], shirt: "#dc2626", pants: "#b91c1c", hair: "#78350f", skin: "#f2b895", style: "gym_bro", bandColor: "#facc15", scale: 1.18 },
     matrix_agent: { type: "matrix_agent", isMatrixAgent: true, name: "MATRIX AGENT", level: 4, hp: 96, speed: 3.35, damage: 15, xp: 62, coins: [54, 88], shirt: "#090d16", pants: "#090d16", hair: "#1e293b", skin: "#f6ccb0", style: "matrix_agent", tieColor: "#111827", shadeGlint: "#4ade80" },
     axe_gang: { type: "axe_gang", isAxeGang: true, name: "AXE GANG ENFORCER", level: 3, hp: 86, speed: 2.95, damage: 15, xp: 56, coins: [48, 82], shirt: "#111827", pants: "#090d16", hair: "#111827", skin: "#f4c29f", style: "axe_gang", hatRibbon: "#dc2626" },
+    zombie: { type: "zombie", isZombie: true, name: "GARDEN ZOMBIE", level: 3, hp: 92, speed: 1.55, damage: 13, xp: 52, coins: [38, 68], shirt: "#57534e", pants: "#292524", hair: "#3f3f46", skin: "#84cc16", style: "zombie", scale: 1.04 },
     enemy_drone: { type: "enemy_drone", isBeast: true, beastKind: "enemy_drone", isAerial: true, hoverY: 84, name: "HUNTER COMBAT DRONE", level: 3, hp: 72, speed: 3.9, damage: 13, xp: 50, coins: [44, 74], shirt: "#1e293b", pants: "#0f172a", hair: "#ef4444", skin: "#38bdf8", style: "enemy_drone", scale: 1.06 },
     mech_bot: { type: "mech_bot", isMechBot: true, superArmor: true, name: "AUTONOMOUS MECH BOT", level: 4, hp: 136, speed: 2.35, damage: 17, xp: 72, coins: [62, 102], shirt: "#64748b", pants: "#334155", hair: "#38bdf8", skin: "#94a3b8", style: "mech_bot", visorColor: "#38bdf8", scale: 1.16 },
     fugitive: { type: "fugitive", name: "SYNDICATE STATION CHIEF", level: 4, hp: 130, speed: 3.0, damage: 15, xp: 90, coins: [95, 145], shirt: "#dc2626", pants: "#090d16", hair: "#f8fafc", skin: "#f2b895", style: "boss", scale: 1.15, isAirportCriminal: true },
@@ -3846,7 +4021,9 @@
     136: { squadName: "STANFORD HEAVYWEIGHT BOXING CLUB", enemyType: "boxer" },
     137: { squadName: "MOUNTAIN VIEW BIG TECH ROBOTS", enemyType: "mech_bot" },
     138: { squadName: "SANTA CLARA EXASCALE BATTLE TANKS", enemyType: "terrorist_tank" },
-    139: { squadName: "SAN JOSE AIRFIELD FIGHTER JETS", enemyType: "enemy_jet" }
+    139: { squadName: "SAN JOSE AIRFIELD FIGHTER JETS", enemyType: "enemy_jet" },
+    140: { squadName: "ARMORED TANK BRIGADE", enemyType: "terrorist_tank" },
+    141: { squadName: "BOTANICAL GRAVEYARD ZOMBIE HORDE", enemyType: "zombie" }
   };
 
   // Pure single-type rotating themes for all remaining Swiss Canton towns & hubs (each scene = 1 pure type + unique outfit!)
@@ -3873,6 +4050,8 @@
       zone.isAirBaseZone ||
       zone.isNuclearPlantZone ||
       zone.isBunkerZone ||
+      zone.isTankBattleZone ||
+      zone.isZombieLawnZone ||
       zone.isIndoorPool ||
       (zone.towerFloor && zone.towerFloor > 1)
     ) {
@@ -3931,27 +4110,43 @@
 
     const upperKind = isTech ? "skybridge" : isAlpine ? "cliff_ridge" : "rooftop";
     const upperEntryStyle = isAlpine ? "ladder" : zone.id % 2 === 0 ? "ladder" : "stairs";
-    const underKind = isTech
-      ? "server_under"
-      : isAlpine
-      ? "cavern"
-      : isFinance
-      ? "vault"
-      : isHistoric
-      ? "catacomb"
-      : "subway";
-    const underEntryStyle =
-      isTech || isAlpine
-        ? zone.id % 2 === 0
-          ? "manhole"
-          : "stairs"
-        : zone.id % 3 === 0
+
+    // Authentic Underground / Tunnel Eligibility — NOT every city or town has a subway/tunnel!
+    // Only major cities with real underground subways/metros, subterranean Swiss bank vaults,
+    // famous historic catacombs, deep underground physics/AI tunnels, or alpine glacier caverns get B1 tunnels.
+    // Cities without underground subways (Reykjavik, Dublin, Auckland, Luxembourg) and small/rural Swiss towns,
+    // lakeside villages, forests, parks & Silicon Valley suburbs cleanly have ZERO tunnels!
+    const VAULT_ZONES = new Set([1]); // Zürich Bahnhofstrasse / Paradeplatz Swiss Bank Gold Vaults
+    const CATACOMB_ZONES = new Set([40, 21, 111, 123]); // Zürich Grossmünster Crypt, Paris, Rome, Vienna Catacombs
+    const SERVER_TUNNEL_ZONES = new Set([2, 11, 14, 43, 133]); // Google ZH, Roche Basel, CERN LHC Ring, ETH Hönggerberg, SF AI Labs
+    const CAVERN_ZONES = new Set([78, 85]); // Zermatt Matterhorn Glacier Cavern, Andermatt Gotthard Alpine Cavern
+    const SUBWAY_TUNNEL_ZONES = new Set([
+      // Switzerland real underground rail/metro hubs (Zürich HB/Stadelhofen/Oerlikon/ZRH, Basel, Bern, Genève, Lausanne M1/M2)
+      0, 4, 10, 13, 28, 31, 45, 52, 106,
+      // SF Bay Area real underground BART / Muni Metro hubs (SFO, SF SoMa)
+      22, 134,
+      // Global cities with real underground Metro / Subway systems (excludes Reykjavík 120, Dublin 121, Auckland 126, Luxembourg 128!)
+      24, 25, 26, 27, 35, 36, 37, 38, 39,
+      112, 113, 114, 115, 116, 117, 118, 119, 122, 124, 125, 127, 129, 130, 131
+    ]);
+
+    let underKind = null;
+    if (VAULT_ZONES.has(zone.id)) underKind = "vault";
+    else if (CATACOMB_ZONES.has(zone.id)) underKind = "catacomb";
+    else if (SERVER_TUNNEL_ZONES.has(zone.id)) underKind = "server_under";
+    else if (CAVERN_ZONES.has(zone.id)) underKind = "cavern";
+    else if (SUBWAY_TUNNEL_ZONES.has(zone.id)) underKind = "subway";
+
+    const hasUnderground = underKind !== null;
+    const underEntryStyle = hasUnderground
+      ? zone.id === 0 || underKind === "server_under"
         ? "manhole"
-        : "stairs";
+        : "stairs"
+      : null;
 
     return {
       hasUpper: true,
-      hasUnderground: true,
+      hasUnderground,
       upperKind,
       upperEntryStyle,
       underKind,
@@ -4402,6 +4597,14 @@
       ];
       return tuxes[seed % tuxes.length];
     }
+    if (templateKey === "zombie") {
+      const coats = [
+        { tag: "GRAVEYARD SUIT", shirt: "#57534e", pants: "#292524", tieColor: "#dc2626", skin: "#84cc16" },
+        { tag: "MOSSY BLAZER", shirt: "#3f6212", pants: "#1c1917", tieColor: "#facc15", skin: "#a3e635" },
+        { tag: "MIDNIGHT COAT", shirt: "#312e81", pants: "#18181b", tieColor: "#ef4444", skin: "#65a30d" }
+      ];
+      return coats[seed % coats.length];
+    }
     if (templateKey === "mech_bot" || templateKey === "enemy_drone") {
       const chassis = [
         { tag: "SILICON CYAN", shirt: "#64748b", pants: "#334155", visorColor: "#38bdf8", skin: "#38bdf8" },
@@ -4435,11 +4638,75 @@
     if (!zone || zone.isParaglideZone || zone.isAirBaseZone) {
       const airBoxes = zone && zone.isAirBaseZone
         ? [
-            { id: `mbox_jet_1_${zone.id}`, x: 1180, z: 565, y: 112, floating: true },
-            { id: `mbox_jet_2_${zone.id}`, x: 1840, z: 575, y: 118, floating: true }
+            { id: `mbox_jet_1_${zone.id}`, x: 1180, z: 545, y: 112, floating: true },
+            { id: `mbox_jet_2_${zone.id}`, x: 2180, z: 590, y: 122, floating: true },
+            { id: `mbox_jet_3_${zone.id}`, x: 3180, z: 530, y: 116, floating: true },
+            { id: `mbox_jet_4_${zone.id}`, x: 4180, z: 585, y: 124, floating: true },
+            { id: `mbox_jet_5_${zone.id}`, x: 5180, z: 540, y: 118, floating: true },
+            { id: `mbox_jet_6_${zone.id}`, x: 5980, z: 570, y: 120, floating: true }
           ]
         : [];
       return { platforms: [], ladders: [], chests: [], crates: [], mysteryBoxes: airBoxes, hazardKind: null };
+    }
+    if (zone.isTankBattleZone) {
+      // Classic 坦克大战 (Battle City) Destructible Red-Brick Fortifications, Armored Cover & Battlefield Power-Ups!
+      const brickWalls = [
+        { x: 690, z: 485, y: 0, kind: "brick_wall", hp: 50, maxHp: 50 },
+        { x: 690, z: 555, y: 0, kind: "brick_wall", hp: 50, maxHp: 50 },
+        { x: 690, z: 625, y: 0, kind: "brick_wall", hp: 50, maxHp: 50 },
+        { x: 1080, z: 495, y: 0, kind: "brick_wall", hp: 42, maxHp: 42 },
+        { x: 1080, z: 605, y: 0, kind: "brick_wall", hp: 42, maxHp: 42 },
+        { x: 1460, z: 545, y: 0, kind: "brick_wall", hp: 45, maxHp: 45 },
+        { x: 1460, z: 625, y: 0, kind: "brick_wall", hp: 45, maxHp: 45 },
+        { x: 1920, z: 480, y: 0, kind: "brick_wall", hp: 48, maxHp: 48 },
+        { x: 1920, z: 565, y: 0, kind: "brick_wall", hp: 48, maxHp: 48 },
+        { x: 2320, z: 510, y: 0, kind: "brick_wall", hp: 48, maxHp: 48 },
+        { x: 2320, z: 615, y: 0, kind: "brick_wall", hp: 48, maxHp: 48 },
+        { x: 2780, z: 495, y: 0, kind: "brick_wall", hp: 52, maxHp: 52 },
+        { x: 2780, z: 590, y: 0, kind: "brick_wall", hp: 52, maxHp: 52 },
+        { x: 3140, z: 540, y: 0, kind: "brick_wall", hp: 52, maxHp: 52 },
+        { x: 1260, z: 550, y: 0, kind: "ammo", hp: 28, maxHp: 28 },
+        { x: 2120, z: 590, y: 0, kind: "ammo", hp: 28, maxHp: 28 },
+        { x: 2960, z: 545, y: 0, kind: "ammo", hp: 28, maxHp: 28 }
+      ];
+      return {
+        platforms: [
+          { id: `steel_tb_1_${zone.id}`, x: 1700, z: 515, w: 84, zHalf: 24, height: 54, style: "steel_block" },
+          { id: `steel_tb_2_${zone.id}`, x: 2560, z: 575, w: 84, zHalf: 24, height: 54, style: "steel_block" }
+        ],
+        ladders: [],
+        chests: [
+          { id: `chest_tb_1_${zone.id}`, x: 1680, z: 628, y: 0, rewardChf: 220, rewardHp: 80, rewardMp: 60 },
+          { id: `chest_tb_2_${zone.id}`, x: 3420, z: 550, y: 0, rewardChf: 300, rewardHp: 100, rewardMp: 80 }
+        ],
+        crates: brickWalls,
+        mysteryBoxes: [
+          { id: `mbox_tb_1_${zone.id}`, x: 1280, z: 478, y: 0, floating: false },
+          { id: `mbox_tb_2_${zone.id}`, x: 2140, z: 486, y: 0, floating: false },
+          { id: `mbox_tb_3_${zone.id}`, x: 2980, z: 618, y: 0, floating: false }
+        ],
+        hazardKind: null
+      };
+    }
+    if (zone.isZombieLawnZone) {
+      return {
+        platforms: [],
+        ladders: [],
+        chests: [
+          { id: `chest_zmb_1_${zone.id}`, x: 1520, z: 468, y: 0, rewardChf: 180, rewardHp: 75, rewardMp: 65 },
+          { id: `chest_zmb_2_${zone.id}`, x: 2960, z: 560, y: 0, rewardChf: 260, rewardHp: 90, rewardMp: 75 }
+        ],
+        crates: [
+          { x: 1220, z: 618, y: 0, kind: "barrel", hp: 18, maxHp: 18 },
+          { x: 2160, z: 490, y: 0, kind: "crate", hp: 18, maxHp: 18 }
+        ],
+        mysteryBoxes: [
+          { id: `mbox_zmb_1_${zone.id}`, x: 1120, z: 540, y: 0, floating: false },
+          { id: `mbox_zmb_2_${zone.id}`, x: 1880, z: 565, y: 0, floating: false },
+          { id: `mbox_zmb_3_${zone.id}`, x: 2560, z: 545, y: 0, floating: false }
+        ],
+        hazardKind: null
+      };
     }
     if (zone.isNuclearPlantZone) {
       return {
@@ -4515,10 +4782,10 @@
           { x: sp2, z: 590, y: 52, kind: isUp ? "tech_crate" : "crate" }
         ],
         mysteryBoxes: [
-          { id: `mbox_${tag}_1_${zone.id}`, x: mb1, z: 560, y: 74, floating: true },
-          { id: `mbox_${tag}_2_${zone.id}`, x: sp1, z: 530, y: 52, floating: false }
+          { id: `mbox_${tag}_1_${zone.id}`, x: mb1, z: 560, y: 0, floating: false },
+          { id: `mbox_${tag}_2_${zone.id}`, x: sp1, z: 530, y: 0, floating: false }
         ],
-        hazardKind: isUp ? "laser_drone" : "barrel"
+        hazardKind: null
       };
     }
 
@@ -4661,32 +4928,26 @@
         id: `mbox_air_${zone.id}`,
         x: mb1X,
         z: Math.min(maxLandZ, 566),
-        y: 72,
-        floating: true
+        y: 0,
+        floating: false
       },
       {
         id: `mbox_plat_${zone.id}`,
         x: p1X,
         z: midZ,
-        y: 52,
+        y: 0,
         floating: false
       },
       {
         id: `mbox_late_${zone.id}`,
         x: mb2X,
         z: Math.min(maxLandZ, 584),
-        y: zone.isSkiZone ? 0 : 68,
-        floating: !zone.isSkiZone
+        y: 0,
+        floating: false
       }
     ];
 
-    const hazardKind = zone.isSkiZone
-      ? "snowball"
-      : th === "airport" || th === "hb"
-      ? "luggage_cart"
-      : isLab
-      ? "laser_drone"
-      : "barrel";
+    const hazardKind = null;
 
     return { platforms, ladders, chests, crates, mysteryBoxes, hazardKind };
   }
@@ -5029,21 +5290,36 @@
       return { validModes: modes, roadKm, blockedReason: null };
     }
 
-    // 7. Real-Life Zürich S-Bahn + VBZ Tram / Bus / ZSG Ship + Short-Distance PubliBike & E-Scooter!
+    // 7. Real-Life Zürich ZVV Network: SBB S-Bahn + VBZ Trams (4/6/9/10/11) + VBZ/VBG Buses (31/69/80/ETH Link/768) + ZSG Ships!
     if (fromZ.city === "ZÜRICH") {
-      const sBahnSet = new Set([0, 28, 31, 4, 32, 18, 3, 66]); // HB, Stadelhofen, Oerlikon, ZRH Airport, Altstetten, Hardbrücke/Prime, Enge/Lake, Sihlwald SZU S4!
+      // Real Zürich S-Bahn Stations ONLY (HB, Stadelhofen, Oerlikon, Flughafen ZRH, Altstetten, Hardbrücke/Prime Tower, Sihlwald SZU S4!)
+      // NOTE: Bürkliplatz (3), Bahnhofstrasse (1), ETH (5), Zoo (29), Grossmünster (40) & Google (2) do NOT have SBB stations!
+      const sBahnSet = new Set([0, 28, 31, 4, 32, 18, 66]);
       if (sBahnSet.has(fromZoneId) && sBahnSet.has(toZoneId)) {
         modes.push("sbb");
       }
-      // Real VBZ Tram network (Tram 6 to Zoo/ETH, Tram 11 to Stadelhofen/Oerlikon, Tram 10 Oerlikon-ZRH, Tram 4 HB-Stadelhofen-Hardbrücke-Altstetten)
+      // Real VBZ Tram network (Tram 4, 6, 9, 10 Glattalbahn, 11, 15) — connects actual Zürich tram stops!
       if (fromZ.localTram && toZ.localTram) {
-        // Tram 10 only runs to ZRH Airport via Oerlikon/HB/Bahnhofstr, not direct from Altstetten/Zoo without transfer, or keep realistic connections:
         modes.push("tram");
       }
-      if (fromZ.localBus && toZ.localBus) {
+      // Real ZVV Bus Corridors ONLY (NO fake direct bus from Zürich HB -> Flughafen Zürich or HB -> Zoo!)
+      // - VBZ Trolleybus 31: Zürich HB (0) <-> Landesmuseum/Central (42) <-> Google/Kanonengasse (2) <-> Hardbrücke (18) <-> Altstetten (32)
+      // - ETH Link & VBZ Bus 69/80: Zürich HB (0) <-> ETH Zentrum (5) <-> Irchel (44) <-> ETH Hönggerberg (43) <-> Oerlikon (31/33) <-> Hardbrücke (18) <-> Altstetten (32)
+      // - VBG Glattalbus 768: Bhf. Oerlikon (31) <-> Messe/Hallenbad Oerlikon (33) <-> Flughafen Zürich (4)
+      // - Zürichberg Bus 39 / 751: ETH (5) <-> Zoo Zürich (29) <-> Irchel (44)
+      // - Sihltal Regional Bus: Zürich HB (0) <-> Sihlwald (66)
+      const zvvBusLines = [
+        [0, 2, 18, 32, 42],
+        [0, 5, 43, 44, 42],
+        [43, 44, 31, 33, 32, 18],
+        [31, 33, 4],
+        [5, 29, 44],
+        [0, 66]
+      ];
+      if (fromZ.localBus && toZ.localBus && zvvBusLines.some((line) => line.includes(fromZoneId) && line.includes(toZoneId))) {
         modes.push("bus");
       }
-      const limmatShipSet = new Set([42, 40, 28, 3]); // Landesmuseum, Grossmünster/Limmatquai, Stadelhofen/Bellevue, Bürkliplatz/Lake
+      const limmatShipSet = new Set([42, 40, 28, 3]); // ZSG Limmatschiff & Zürichsee Pier: Landesmuseum, Grossmünster, Bellevue/Stadelhofen, Bürkliplatz
       if (limmatShipSet.has(fromZoneId) && limmatShipSet.has(toZoneId)) {
         modes.push("ship");
       }
@@ -5485,8 +5761,32 @@
       };
     }
 
-    // 4. REAL ETH LINK SCIENCE CITY SHUTTLE, BUS 80, BUS 69 & TROLLEYBUS 31!
+    // 4. REAL ETH LINK SCIENCE CITY SHUTTLE, BUS 80, BUS 69, VBG GLATTALBUS 768, BUS 39/751 & TROLLEYBUS 31!
     if (mode === "bus" && fZ.city === "ZÜRICH" && tZ.city === "ZÜRICH") {
+      if (fromId === 4 || toId === 4) {
+        const toAir = toId === 4;
+        const other = toAir ? fromId : toId;
+        return {
+          lineBadge: "VBG GLATTALBUS 768",
+          badgeColor: "#0284c7",
+          stops: orient(
+            [other === 33 ? "Messe / Hallenbad Oerlikon" : "Bhf. Oerlikon Nord", "Glattpark", "Glattbrugg", "Zürich Flughafen (ZRH)"],
+            !toAir
+          )
+        };
+      }
+      if (fromId === 29 || toId === 29) {
+        const toZoo = toId === 29;
+        const other = toZoo ? fromId : toId;
+        return {
+          lineBadge: "VBZ BUS 39 / 751",
+          badgeColor: "#0284c7",
+          stops: orient(
+            [other === 44 ? "Universität Irchel" : "ETH / Universitätsspital", "Toblerplatz", "Kirche Fluntern", "Zoo Zürich"],
+            !toZoo
+          )
+        };
+      }
       if (fromId === 43 || toId === 43) {
         const toHongg = toId === 43;
         const other = toHongg ? fromId : toId;
@@ -5548,38 +5848,37 @@
       }
     }
 
-    // 5. REAL ZÜRICH SBB S-BAHN (S8 / S16 / S5 / S12)!
+    // 5. REAL ZÜRICH SBB S-BAHN (S2 / S5 / S8 / S11 / S12 / S16 / IR36)!
     if (mode === "sbb" && fZ.city === "ZÜRICH" && tZ.city === "ZÜRICH") {
       if ((fromId === 0 && toId === 28) || (fromId === 28 && toId === 0)) {
         return {
-          lineBadge: "SBB S16 (HIRSCHENGRABENTUNNEL)",
+          lineBadge: "SBB S16 (HIRSCHENGRABEN)",
           badgeColor: "#dc2626",
           stops: orient(["Zürich HB (Gleis 43)", "Hirschengrabentunnel", "Zürich Stadelhofen"], fromId === 28)
         };
       }
       if ([31, 4].includes(fromId) || [31, 4].includes(toId)) {
-        const line = [4].includes(fromId) || [4].includes(toId) ? "SBB S16 • AIRPORT LINE" : "SBB S8";
+        const involvesAir = fromId === 4 || toId === 4;
+        const line = involvesAir ? "SBB S2 / S16 / IR36 • ZRH" : "SBB S8 / S14 • OERLIKON";
         const stops = [];
+        if (fromId === 32 || toId === 32) stops.push("Zürich Altstetten");
+        if (fromId === 18 || toId === 18) stops.push("Zürich Hardbrücke");
         if (fromId === 28 || toId === 28) stops.push("Zürich Stadelhofen");
         if (![31, 4].every((x) => x === fromId || x === toId)) stops.push("Zürich HB (Weinbergtunnel)");
         stops.push("Zürich Oerlikon");
-        if (fromId === 4 || toId === 4) {
-          stops.push("Opfikon");
+        if (involvesAir) {
           stops.push("Zürich Flughafen (ZRH)");
         }
         if (fromId === 4 || (fromId === 31 && toId !== 4)) stops.reverse();
         return { lineBadge: line, badgeColor: "#dc2626", stops };
       }
       if ([18, 32].includes(fromId) || [18, 32].includes(toId)) {
-        const stops = ["Zürich HB", "Zürich Hardbrücke (Prime Tower)", "Zürich Altstetten"];
-        if (fromId === 32 || (fromId === 18 && toId === 0)) stops.reverse();
-        const filtered =
-          (fromId === 0 && toId === 18) || (fromId === 18 && toId === 0)
-            ? stops.slice(0, 2)
-            : (fromId === 18 && toId === 32) || (fromId === 32 && toId === 18)
-            ? stops.slice(1)
-            : stops;
-        return { lineBadge: "SBB S5 / S11", badgeColor: "#dc2626", stops: filtered };
+        const stops = [];
+        if (fromId === 28 || toId === 28) stops.push("Zürich Stadelhofen");
+        stops.push("Zürich HB", "Zürich Hardbrücke (Prime Tower)");
+        if (fromId === 32 || toId === 32) stops.push("Zürich Altstetten");
+        if (fromId === 32 || (fromId === 18 && (toId === 0 || toId === 28))) stops.reverse();
+        return { lineBadge: "SBB S5 / S11 / S12", badgeColor: "#dc2626", stops };
       }
     }
 
@@ -6287,11 +6586,32 @@
   }
 
   function getStationFilteredModes(fromZoneId, toZoneId, stationMode = null) {
+    // Shanghai Metro & Maglev stations ONLY serve intra-Shanghai Metro/Maglev routes — NEVER international flights or Swiss rail stations!
+    // Dedicated Intra-City Metro / Airport Express Stations strictly serve ONLY local city districts — NEVER flights or foreign rail!
+    if (stationMode === "sh_metro" || stationMode === "city_metro") return [];
+
     const raw = getRouteTransportInfo(fromZoneId, toZoneId).validModes;
     if (!stationMode || raw.length === 0) return raw;
 
     const fromZ = ZONES[fromZoneId];
     const stopModes = new Set((fromZ.transitStops || []).map((s) => s.mode));
+
+    if (stationMode === "city_rail") {
+      return raw.filter((m) => ["euro_rail", "tgv", "via_rail", "sbb"].includes(m));
+    }
+    // Strictly separated Airport Rail/Tram Station (ZERO flights, ZERO buses!) & Airport Bus Station (ONLY buses!)
+    if (stationMode === "sbb_tram") {
+      return raw.filter((m) => ["sbb", "tram", "euro_rail", "tgv", "via_rail"].includes(m));
+    }
+    if (stationMode === "bus") {
+      return raw.filter((m) => m === "bus");
+    }
+    if (stationMode === "tram") {
+      return raw.filter((m) => m === "tram");
+    }
+    if (stationMode === "bart") {
+      return raw.filter((m) => m === "bart" || m === "caltrain" || m === "ferry");
+    }
 
     if (stationMode === "micromobility") {
       return raw.filter((m) => m === "publibike" || m === "escooter");
@@ -6301,6 +6621,10 @@
     }
     if (stationMode === "gondola") {
       return raw.filter((m) => m === "gondola");
+    }
+    // Airport Flight Gates strictly return ONLY flights — NEVER trains, trams, buses, or metro!
+    if (stationMode === "flight" || stationMode === "united") {
+      return raw.filter((m) => m === "flight" || m === "united");
     }
 
     // If the zone has a dedicated Rega helipad, Gondola terminal, or PubliBike/E-Scooter Dock, other boards stay focused!
@@ -6312,19 +6636,178 @@
       return true;
     });
 
-    const hasDedicatedRailOrBus = ["sbb", "via_rail", "bart", "caltrain", "euro_rail", "tgv", "tram", "bus", "ship"].some((m) => stopModes.has(m));
+    // Non-flight rail/metro/tram/bus stations NEVER mix in airport flights!
     const hasDedicatedAirGate = stopModes.has("flight") || stopModes.has("united");
-
-    if ((stationMode === "flight" || stationMode === "united") && hasDedicatedRailOrBus) {
-      return filtered.filter((m) => m === "flight" || m === "united");
-    }
-    if (stationMode !== "flight" && stationMode !== "united" && hasDedicatedAirGate) {
+    if (hasDedicatedAirGate || fromZ.isIntlAirport) {
       filtered = filtered.filter((m) => m !== "flight" && m !== "united");
     }
     return filtered;
   }
 
+  function buildCityMetroGroup(zoneId) {
+    if (!window.ZCR || !window.ZCR.getCitySubDistricts) return null;
+    const allSubs = window.ZCR.getCitySubDistricts(zoneId);
+    if (!allSubs || allSubs.length <= 1) return null;
+    const zObj = ZONES[zoneId];
+    const meta = window.ZCR.getCityMetroMeta ? window.ZCR.getCityMetroMeta(zoneId) : null;
+    const g = window.ZCR.game;
+    const curSub =
+      g && g.player && window.ZCR.getExactCityCellAt
+        ? window.ZCR.getExactCityCellAt(g.player.x, g.player.z) ||
+          (window.ZCR.getDistrictAt && window.ZCR.getDistrictAt(g.player.x, g.player.z))
+        : null;
+    const curSubId = curSub && curSub.zoneId === zoneId && curSub.subDistrict ? curSub.subDistrict.id : null;
+    const cityZones = allSubs
+      .filter((d) => d.subDistrict && d.subDistrict.id !== curSubId)
+      .map((d) => {
+        const sp = d.subDistrict;
+        const lineList = Array.isArray(sp.metroLines) ? sp.metroLines.join(" / ") : sp.metroLineCode || "M1";
+        return {
+          id: zoneId,
+          shDistrictId: sp.id,
+          city: (zObj && zObj.city) || (meta && meta.cityName) || "CITY",
+          country: (zObj && zObj.country) || "INTL",
+          metroLines: sp.metroLines || ["M1"],
+          linePreview: lineList,
+          shortName: sp.shortLabel,
+          subtitle: `${sp.ringZone || sp.enName}  •  🚇 ${lineList}${sp.landmarkLabel ? "  •  " + sp.landmarkLabel : ""}`
+        };
+      });
+    if (cityZones.length === 0) return null;
+    const isSh = zoneId === 24;
+    return {
+      id: isSh ? "shanghai_metro" : `city_metro_${zoneId}`,
+      isCityMetroGroup: true,
+      label: isSh ? "🇨🇳 SHANGHAI METRO & MAGLEV" : (meta && meta.title) || "🚇 LOCAL CITY METRO",
+      tramAgency: isSh ? "磁浮431 • 1-18号线 • 机场线" : (meta && meta.agency) || "METRO • EXPRESS",
+      tramColor: isSh ? "#0284c7" : (meta && meta.color) || "#0284c7",
+      zones: cityZones
+    };
+  }
+
+  function buildShanghaiMetroGroup() {
+    return buildCityMetroGroup(24);
+  }
+
+  function buildAirportFlightGroups(fromZoneId, modeFilter = "flight") {
+    const airGroups = [];
+    for (const ag of AIRPORT_FLIGHT_GROUPS) {
+      const reachableAirports = ZONES.filter(
+        (z) =>
+          ag.filterFn(z) &&
+          z.id !== fromZoneId &&
+          getStationFilteredModes(fromZoneId, z.id, modeFilter).length > 0
+      );
+      if (reachableAirports.length > 0) {
+        airGroups.push({
+          ...ag,
+          zones: reachableAirports
+        });
+      }
+    }
+    return airGroups;
+  }
+
   function getReachableCityGroups(fromZoneId, stationMode = null) {
+    // 1. STRICT INTRA-CITY METRO & AIRPORT EXPRESS BOARD: ONLY that city's local stations — ZERO flights, ZERO Swiss destinations!
+    if (stationMode === "sh_metro" || stationMode === "city_metro") {
+      const cityGrp = buildCityMetroGroup(fromZoneId);
+      return cityGrp ? [cityGrp] : [];
+    }
+
+    // 1b. STRICT AIRPORT BUS STATION inside any Multi-District World City: Local Airport Shuttle Bus ONLY (ZERO flights, ZERO metro/rail!)
+    if (stationMode === "bus" && window.ZCR && window.ZCR.getCitySubDistricts && window.ZCR.getCitySubDistricts(fromZoneId).length > 1) {
+      const cityGrp = buildCityMetroGroup(fromZoneId);
+      if (cityGrp) {
+        return [{ ...cityGrp, id: `${cityGrp.id}_bus`, label: `🚌 ${ZONES[fromZoneId].city} AIRPORT BUS`, tramAgency: "AIRPORT SHUTTLE BUS", tramColor: "#ca8a04", busOnlyGroup: true }];
+      }
+    }
+
+    // 2. STRICT INTERNATIONAL AIRPORT FLIGHT BOARD: ONLY International Airports (AIRPORT_FLIGHT_GROUPS) —
+    //    NEVER mixes local Metro stations or Swiss S-Bahn / BVB / TPG / Bay Area BART rail tabs!
+    if (stationMode === "flight" || stationMode === "united") {
+      return buildAirportFlightGroups(fromZoneId, stationMode);
+    }
+
+    // 2b. MULTI-DISTRICT CENTRAL RAIL HUB (Oslo S, Paris, London, Munich, Berlin, Toronto Union, etc.):
+    //     Tab 0 = Local City Metro & Express + Tab 1+ = Regional Intercity Rail ONLY (ZERO flights mixed in!).
+    if (stationMode === "city_rail") {
+      const groups = [];
+      const cityGrp = buildCityMetroGroup(fromZoneId);
+      if (cityGrp) groups.push(cityGrp);
+      for (const cg of CITY_GROUPS) {
+        const reachableZones = ZONES.filter(
+          (z) => cg.filterFn(z) && z.id !== fromZoneId && getStationFilteredModes(fromZoneId, z.id, "city_rail").length > 0
+        );
+        if (reachableZones.length > 0) {
+          groups.push({ ...cg, zones: reachableZones });
+        }
+      }
+      return groups;
+    }
+
+    // 3. MULTI-DISTRICT WORLD CITY DEFAULT (stationMode === null): NEVER mix Airport Flights & Local Metro!
+    //    - Standing at that city's Airport Terminal -> ONLY International Airport Flights!
+    //    - Standing at a downtown/neighborhood Metro/Rail station -> Local City Metro (+ Regional Rail ONLY if Euro/Canada hub)!
+    const hasCitySubs = Boolean(
+      window.ZCR && window.ZCR.getCitySubDistricts && window.ZCR.getCitySubDistricts(fromZoneId).length > 1
+    );
+    if (hasCitySubs) {
+      const g = window.ZCR && window.ZCR.game;
+      const curSub =
+        g && g.player && window.ZCR.getExactCityCellAt
+          ? window.ZCR.getExactCityCellAt(g.player.x, g.player.z) ||
+            (window.ZCR.getDistrictAt && window.ZCR.getDistrictAt(g.player.x, g.player.z))
+          : null;
+      const atSameZoneSub = Boolean(curSub && curSub.zoneId === fromZoneId && curSub.subDistrict);
+      const isAtCityAirport =
+        fromZoneId === 24
+          ? Boolean(!atSameZoneSub || curSub.subDistrict.isAirport)
+          : Boolean(atSameZoneSub && curSub.subDistrict.isAirport);
+      if (isAtCityAirport) {
+        return buildAirportFlightGroups(fromZoneId, "flight");
+      }
+      const fromZNow = ZONES[fromZoneId];
+      const cityGrp = buildCityMetroGroup(fromZoneId);
+      const hasIntercityRail = Boolean(
+        fromZoneId !== 24 &&
+          fromZNow &&
+          (fromZNow.hasEuroRail || fromZNow.hasTGV || fromZNow.hasEurostar || fromZNow.city === "CANADA")
+      );
+      if (hasIntercityRail) {
+        const groups = cityGrp ? [cityGrp] : [];
+        for (const cg of CITY_GROUPS) {
+          const reachableZones = ZONES.filter(
+            (z) => cg.filterFn(z) && z.id !== fromZoneId && getStationFilteredModes(fromZoneId, z.id, "city_rail").length > 0
+          );
+          if (reachableZones.length > 0) {
+            groups.push({ ...cg, zones: reachableZones });
+          }
+        }
+        return groups;
+      }
+      return cityGrp ? [cityGrp] : [];
+    }
+
+    // 4. GLOBAL FLIGHT-ONLY AIRPORTS (Tokyo, Beijing, HK, Seoul, Singapore, Sydney, Auckland, Dubai, NYC, Dublin, etc.):
+    //    If EVERY reachable destination from this zone is strictly flight/united, use clean AIRPORT_FLIGHT_GROUPS
+    //    so foreign airports NEVER display Swiss S-Bahn/BVB/TPG or Bay Area BART rail group headers!
+    const fromZ = ZONES[fromZoneId];
+    if (fromZ && fromZ.isIntlAirport && !isSwissZone(fromZ) && fromZ.city !== "USA") {
+      let hasAnyNonFlight = false;
+      for (const z of ZONES) {
+        if (z.id === fromZoneId) continue;
+        const ms = getStationFilteredModes(fromZoneId, z.id, stationMode);
+        if (ms.some((m) => m !== "flight" && m !== "united")) {
+          hasAnyNonFlight = true;
+          break;
+        }
+      }
+      if (!hasAnyNonFlight) {
+        return buildAirportFlightGroups(fromZoneId, "flight");
+      }
+    }
+
     const groups = [];
     for (const cg of CITY_GROUPS) {
       const reachableZones = ZONES.filter(
@@ -6372,6 +6855,10 @@
     }
 
     // Tier 2: Every local stop at this hub was already visited -> Global Mystery Charter to a guaranteed unvisited zone!
+    // (Strict Airport Flight Boards & Local City Metro Boards NEVER charter to non-airport Swiss rail stations!)
+    if (stationMode === "flight" || stationMode === "united" || stationMode === "sh_metro" || stationMode === "city_metro") {
+      return null;
+    }
     const target = allUnvisited[Math.floor(randFn() * allUnvisited.length)];
     const fromZ = ZONES[fromZoneId];
     const rInfo = getRouteTransportInfo(fromZoneId, target.id);
@@ -6400,7 +6887,36 @@
     };
   }
 
+  function getZoneLocalizedField(obj, i18nKey, fallbackKey) {
+    if (!obj) return "";
+    const lang = window.ZCR && window.ZCR.getLang ? window.ZCR.getLang() : "en";
+    if (obj[i18nKey]) {
+      return obj[i18nKey][lang] || obj[i18nKey].en || obj[fallbackKey] || "";
+    }
+    return obj[fallbackKey] || "";
+  }
+  function getZoneShortName(zone) {
+    return getZoneLocalizedField(zone, "shortNameI18n", "shortName");
+  }
+  function getZoneName(zone) {
+    return getZoneLocalizedField(zone, "nameI18n", "name");
+  }
+  function getZoneSubtitle(zone) {
+    return getZoneLocalizedField(zone, "subtitleI18n", "subtitle");
+  }
+  function getGroupLabel(cg) {
+    return getZoneLocalizedField(cg, "labelI18n", "label");
+  }
+  function getGroupAgency(cg) {
+    return getZoneLocalizedField(cg, "tramAgencyI18n", "tramAgency");
+  }
+
   Object.assign(window.ZCR, {
+    getZoneShortName,
+    getZoneName,
+    getZoneSubtitle,
+    getGroupLabel,
+    getGroupAgency,
     KO_QUOTES,
     WATER_KO_QUOTES,
     HYDRO_KO_QUOTES,
@@ -6413,6 +6929,8 @@
     TAUNT_QUOTES,
     SWISS_CANTONS,
     CITY_GROUPS,
+    AIRPORT_FLIGHT_GROUPS,
+    getAirportFlightDisplay,
     TRANSIT_MODES,
     WEAPON_TYPES,
     HERO_SKILLS,
