@@ -138,9 +138,9 @@
     },
     {
       id: "ZH_OUTER",
-      label: "OERLIKON / ZRH (ZH)",
+      label: "KLOTEN (ZRH) / OERLIKON",
       tramColor: "#ea580c",
-      tramAgency: "S-BAHN / SZU",
+      tramAgency: "S-BAHN / VBG / SZU",
       filterFn: (z) => [31, 33, 30, 4, 32, 18].includes(z.id)
     },
     {
@@ -424,16 +424,14 @@
       keeperHair: "#1e1b2e",
       keeperApron: "#dc2626",
       keeperShirt: "#f8fafc",
-      greeting: "Grüezi! Buy Halbtax/GA, or try your luck on SWISSLOS Subito & Swiss Lotto (up to CHF 3,500)!",
-      buyQuote: "Loaded onto your SwissPass!",
+      greeting: "Grüezi! Try your luck on SWISSLOS Subito & Swiss Lotto (up to CHF 100,000), or grab Swiss snacks!",
+      buyQuote: "Merci vielmal! Good luck!",
       poorQuote: "Not enough CHF! Complete missions, catch airport fugitives, or defeat street gangs!",
       dineIn: false,
       items: [
         { id: "swisslos_subito", name: "🍀 SWISSLOS 'SUBITO!' SCRATCH CARD (WIN UP TO CHF 600)", price: 10, swisslosType: "subito", desc: "[REPEATABLE] Scratch 3 symbols! Win CHF 20, 50, 150, or CHF 600 JACKPOT!" },
         { id: "swisslos_lotto", name: "🎰 SWISSLOS 'SWISS LOTTO 6/42' (WIN UP TO CHF 3,500!)", price: 25, swisslosType: "lotto", desc: "[REPEATABLE] Official Swiss Lotto draw! Win CHF 60, 220, 850, or CHF 3,500 JACKPOT!" },
         { id: "swisslos_euro", name: "💎 SWISSLOS 'EUROMILLIONS' SUPER-DRAW (WIN UP TO CHF 100,000!!)", price: 100, swisslosType: "euromillions", desc: "[HIGH-ROLLER] Win CHF 1,200, CHF 5,000, CHF 15,000, or CHF 100,000 ROBOT JACKPOT!" },
-        { id: "halbtax", name: "SWISSPASS HALBTAX (-50% SBB/TGV/GONDOLA)", price: 95, grantPass: "halbtax", desc: "50% off SBB, SZU Uetlibergbahn, Trams, Gondolas & discounted TGV to Paris!", stats: { will: 2 } },
-        { id: "ga_card", name: "SWISSPASS GA TRAVELCARD (FREE SWISS TRANSIT)", price: 350, grantPass: "ga", desc: "CHF 0 FREE SBB, SZU S10, PubliBike, Trams, Buses & Ships nationwide!", stats: { will: 4, agility: 2 } },
         { id: "watch_sbb_hb", name: "⌚ SBB RAILWAY CHRONOGRAPH (+14% MOVE SPEED!)", price: 65, grantWatch: "sbb_mondaine", desc: "[SWISS WATCH] Official SBB red-hand wristwatch! Wear to move +14% faster ([Y] toggle)!", stats: { agility: 2 } },
         { id: "hb_birchermuesli", name: "🥣 ZÜRCHER BIRCHERMÜESLI & BUTTERBREZEL (+65 HP / +75 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY SWISS DISH] Invented in Zürich! Press [U] for +65 HP & +75 MP!", stats: { hp: 65, mp: 75, vitality: 2, defense: 1 } },
         { id: "ovomaltine", name: "🍫 HOT SWISS OVOMALTINE & NUSSGIPFEL (+55 HP / +65 MP)", price: 8, desc: "Classic Swiss malt cocoa & hazelnut croissant (+55 HP & +65 MP)!", stats: { hp: 55, mp: 65, defense: 1 } }
@@ -914,23 +912,322 @@
       id: "shanghai_shop",
       country: "CN",
       voiceLang: "zh-CN",
-      voiceGreeting: "欢迎光临上海外滩小笼包武馆！",
-      name: "THE BUND XIAOLONGBAO & WUSHU (SHANGHAI)",
-      theme: "grill",
-      wallColor: "#5c1616",
+      voiceGreeting: "欢迎光临上海外滩和平饭店爵士廊与南京路老字号！",
+      name: "PEACE HOTEL JAZZ LOUNGE & NANJING RD (THE BUND)",
+      theme: "luxury",
+      wallColor: "#1f2937",
       floorColor: "#78716c",
       accentColor: "#facc15",
-      keeperName: "MASTER WEI",
+      keeperName: "CONCIERGE WEI (和平饭店)",
       keeperHair: "#111827",
-      keeperApron: "#dc2626",
-      keeperShirt: "#fde047",
-      greeting: "欢迎光临! Welcome to Shanghai! Steamed Xiaolongbao & Bund Wushu (+1 Lv)!",
-      buyQuote: "好极了! Hao! Bund Kung Fu power!",
+      keeperApron: "#064e3b",
+      keeperShirt: "#f8fafc",
+      greeting: "欢迎光临外滩! Welcome to Fairmont Peace Hotel & Nanjing Rd! Art Deco Jasmine Tea, Bund Wushu & Old-City bites!",
+      buyQuote: "好极了! Enjoy The Bund — classic Shanghai Art Deco elegance!",
       poorQuote: "Need more CHF!",
       dineIn: true,
       items: [
-        { id: "xiaolongbao", name: "❤️💙 BUND XIAOLONGBAO & JASMINE TEA (FULL HP & MP!)", price: 15, desc: "FULL HP & FULL MP, +4 PUNCH, +8 MAX MP", stats: { hp: 999, mp: 999, maxHp: 8, maxMp: 8, punch: 4 } },
-        { id: "sh_wushu", name: "BUND WUSHU TRAINING (+1 SKILL LEVEL!)", price: 24, trainingId: "sh_wushu", grantLevels: 1, desc: "+1 SKILL LEVEL! +5 PUNCH, +5 KICK", stats: { hp: 999, punch: 5, kick: 5 } }
+        { id: "peace_jazz_tea", name: "🎷 PEACE HOTEL JAZZ TEA & CONCESSION PASTRY (FULL HP & MP!)", price: 15, desc: "FULL HP & FULL MP, +4 PUNCH, +8 MAX MP", stats: { hp: 999, mp: 999, maxHp: 8, maxMp: 8, punch: 4 } },
+        { id: "sh_wushu", name: "🥋 BUND JINGWU WUSHU TRAINING (+1 SKILL LEVEL!)", price: 24, trainingId: "sh_wushu", grantLevels: 1, desc: "+1 SKILL LEVEL! +5 PUNCH, +5 KICK", stats: { hp: 999, punch: 5, kick: 5 } },
+        { id: "xiaolongbao", name: "🥟 YU GARDEN NANXIANG DIM SUM BOX (+65 HP / +75 MP)", price: 10, takeaway: true, desc: "[TAKEAWAY OLD-CITY CLASSIC] +65 HP & +75 MP [U]", stats: { hp: 65, mp: 75, will: 2 } }
+      ]
+    },
+
+    sh_ifc_mall: {
+      id: "sh_ifc_mall",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎光临陆家嘴上海国金中心！",
+      name: "SHANGHAI IFC MALL & % ARABICA (LUJIAZUI)",
+      theme: "luxury",
+      wallColor: "#0f172a",
+      floorColor: "#cbd5e1",
+      accentColor: "#38bdf8",
+      keeperName: "BARISTA LIN (陆家嘴 IFC)",
+      keeperHair: "#1e293b",
+      keeperApron: "#0f172a",
+      keeperShirt: "#ffffff",
+      greeting: "Welcome to Shanghai IFC Mall beneath the 632m Shanghai Tower! Specialty Kyoto Latte, Apple Flagship & Executive Suit!",
+      buyQuote: "陆家嘴金融城效率拉满! Charged up for Pudong!",
+      poorQuote: "Need more CHF!",
+      dineIn: true,
+      items: [
+        { id: "ifc_arabica", name: "☕ % ARABICA SPANISH LATTE & CANELÉ (FULL HP & MP!)", price: 14, desc: "FULL HP & FULL MP, +6 MAX MP, +4 AGILITY", stats: { hp: 999, mp: 999, maxMp: 6, agility: 4 } },
+        { id: "ifc_watch_training", name: "⌚ LUJIAZUI SKY-OBSERVATORY FOCUS (+1 SKILL LEVEL!)", price: 24, trainingId: "sh_ifc_focus", grantLevels: 1, desc: "+1 SKILL LEVEL! +5 WILL, +5 DEFENSE", stats: { hp: 999, will: 5, defense: 5 } },
+        { id: "ifc_manner", name: "💙 MANNER OAT FLAT WHITE (+55 HP / +85 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY SHANGHAI COFFEE] +55 HP & +85 MP [U]", stats: { hp: 55, mp: 85, agility: 2 } }
+      ]
+    },
+
+    sh_jingan_kerry: {
+      id: "sh_jingan_kerry",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎光临南京西路恒隆广场与静安嘉里中心！",
+      name: "PLAZA 66 & JING'AN KERRY CENTRE (NANJING W. RD)",
+      theme: "luxury",
+      wallColor: "#292524",
+      floorColor: "#d6d3d1",
+      accentColor: "#eab308",
+      keeperName: "STYLIST CHLOE (恒隆广场)",
+      keeperHair: "#1c1917",
+      keeperApron: "#78350f",
+      keeperShirt: "#fef3c7",
+      greeting: "欢迎来到南京西路! Plaza 66 Luxury Flagships, Reserve Roastery Cold Brew & Jing'an Temple Zen!",
+      buyQuote: "时尚静安! Looking sharp on West Nanjing Road!",
+      poorQuote: "Need more CHF!",
+      dineIn: true,
+      items: [
+        { id: "roastery_flight", name: "☕ RESERVE ROASTERY BARREL-AGED BREW (FULL HP & MP!)", price: 15, desc: "FULL HP & FULL MP, +8 MAX HP, +5 WILL", stats: { hp: 999, mp: 999, maxHp: 8, will: 5 } },
+        { id: "plaza66_couture", name: "💎 PLAZA 66 ARMORED COUTURE (+1 SKILL LEVEL!)", price: 24, trainingId: "sh_jingan_style", grantLevels: 1, desc: "+1 SKILL LEVEL! +6 DEFENSE, +4 AGILITY", stats: { hp: 999, defense: 6, agility: 4 } },
+        { id: "seesaw_dirty", name: "💙 SEESAW DIRTY COFFEE (+60 HP / +80 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY SHANGHAI SPECIALTY] +60 HP & +80 MP [U]", stats: { hp: 60, mp: 80, will: 2 } }
+      ]
+    },
+
+    sh_xuhui_wukang: {
+      id: "sh_xuhui_wukang",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎光临武康路梧桐咖啡馆与徐家汇书院！",
+      name: "WUKANG RD CAFÉ & ZIKAWEI LIBRARY (XUHUI)",
+      theme: "books",
+      wallColor: "#451a03",
+      floorColor: "#78350f",
+      accentColor: "#fb923c",
+      keeperName: "CURATOR MEI (武康路书院)",
+      keeperHair: "#292524",
+      keeperApron: "#b45309",
+      keeperShirt: "#fef9c3",
+      greeting: "梧桐树下的徐汇! French Concession plane-tree pour-over coffee, Anfu Rd bakery & Zikawei Library manuscripts!",
+      buyQuote: "满满的书香与咖啡香! Ready for Xuhui & Metro City!",
+      poorQuote: "Need more CHF!",
+      dineIn: true,
+      items: [
+        { id: "anfu_croissant", name: "🥐 ANFU RD ARTISAN CROISSANT & POUR-OVER (FULL HP & MP!)", price: 14, desc: "FULL HP & FULL MP, +6 MAX MP, +4 WILL", stats: { hp: 999, mp: 999, maxMp: 6, will: 4 } },
+        { id: "zikawei_manual", name: "📚 ZIKAWEI LIBRARY STRATEGY CODEX (+1 SKILL LEVEL!)", price: 24, trainingId: "sh_xuhui_books", grantLevels: 1, desc: "+1 SKILL LEVEL! +6 WILL, +4 WEAPON", stats: { hp: 999, will: 6, weapon: 4 } },
+        { id: "wukang_gelato", name: "🍦 WUKANG MANSION SEA-SALT GELATO (+55 HP / +75 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY] +55 HP & +75 MP [U]", stats: { hp: 55, mp: 75, agility: 3 } }
+      ]
+    },
+
+    sh_north_bund: {
+      id: "sh_north_bund",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎光临北外滩来福士与白玉兰广场！",
+      name: "RAFFLES CITY NORTH BUND & MAGNOLIA PLAZA (HONGKOU)",
+      theme: "luxury",
+      wallColor: "#0c4a6e",
+      floorColor: "#64748b",
+      accentColor: "#38bdf8",
+      keeperName: "CAPTAIN ZHOU (北外滩)",
+      keeperHair: "#1e293b",
+      keeperApron: "#0369a1",
+      keeperShirt: "#e0f2fe",
+      greeting: "北外滩江景! Welcome to Raffles City North Bund & International Cruise Terminal — waterfront dining & river gear!",
+      buyQuote: "乘风破浪! Smooth sailing along Suzhou Creek & Huangpu River!",
+      poorQuote: "Need more CHF!",
+      dineIn: true,
+      items: [
+        { id: "northbund_bistro", name: "🍽️ MAGNOLIA SKYLINE BISTRO & OOLONG (FULL HP & MP!)", price: 14, desc: "FULL HP & FULL MP, +6 MAX HP, +4 STRENGTH", stats: { hp: 999, mp: 999, maxHp: 6, strength: 4 } },
+        { id: "huangpu_swim", name: "🏊 HUANGPU HARBOUR SWIM & RESCUE GEAR", price: 14, grantGear: "swimGear", desc: "Swim across Suzhou Creek & Huangpu waterfronts!", stats: { agility: 4, defense: 3 } },
+        { id: "heytea_grape", name: "🧋 HEYTEA SUCCULENT GRAPE CHEESE TEA (+60 HP / +80 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY] +60 HP & +80 MP [U]", stats: { hp: 60, mp: 80 } }
+      ]
+    },
+
+    sh_yangpu_fudan: {
+      id: "sh_yangpu_fudan",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到杨浦五角场大学路与复旦书局！",
+      name: "DAXUE RD KIC PLAZA & FUDAN BOOKSTORE (YANGPU)",
+      theme: "books",
+      wallColor: "#1e3a8a",
+      floorColor: "#94a3b8",
+      accentColor: "#60a5fa",
+      keeperName: "PROF. CHEN (复旦大学路)",
+      keeperHair: "#334155",
+      keeperApron: "#1d4ed8",
+      keeperShirt: "#ffffff",
+      greeting: "博学而笃志! Welcome to Daxue Rd (大学路) beside Fudan & Tongji Universities — KIC indie cafés & academic workshops!",
+      buyQuote: "学霸加成! Knowledge + Energy maxed out!",
+      poorQuote: "Need more CHF!",
+      dineIn: true,
+      items: [
+        { id: "fudan_seminar", name: "🎓 FUDAN & KIC INNOVATION SEMINAR (+1 SKILL LEVEL!)", price: 22, trainingId: "sh_yangpu_fudan", grantLevels: 1, desc: "+1 SKILL LEVEL! +6 WILL, +5 AGILITY", stats: { hp: 999, will: 6, agility: 5 } },
+        { id: "daxue_brunch", name: "🍳 DAXUE RD INDIE CAFÉ BRUNCH & MATCHA (FULL HP & MP!)", price: 13, desc: "FULL HP & FULL MP, +8 MAX MP, +4 KICK", stats: { hp: 999, mp: 999, maxMp: 8, kick: 4 } },
+        { id: "chagee_tea", name: "🧋 CHAGEE BOYA JASMINE MILK TEA (+55 HP / +85 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY] +55 HP & +85 MP [U]", stats: { hp: 55, mp: 85, will: 2 } }
+      ]
+    },
+
+    sh_zhangjiang_lab: {
+      id: "sh_zhangjiang_lab",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎进入张江科学城人工智能岛与芯片实验室！",
+      name: "ZHANGJIANG AI ISLAND & SEMICONDUCTOR LAB (PUDONG)",
+      theme: "lab",
+      wallColor: "#0f172a",
+      floorColor: "#334155",
+      accentColor: "#22d3ee",
+      keeperName: "DR. ZHANG (张江科学城)",
+      keeperHair: "#0f172a",
+      keeperApron: "#0891b2",
+      keeperShirt: "#f0f9ff",
+      greeting: "张江科学城欢迎您! China's Silicon Valley — Frontier AI Island, 3nm Semiconductor Fab & Autonomous Drone Lab!",
+      buyQuote: "算力全开! Zhangjiang Science City neural overclock complete!",
+      poorQuote: "Need more CHF!",
+      dineIn: false,
+      items: [
+        { id: "zj_ai_overclock", name: "🔬 ZHANGJIANG AI & CHIP NEURAL CALIBRATION (+1 LV!)", price: 24, trainingId: "sh_zj_ai", grantLevels: 1, desc: "+1 SKILL LEVEL! +6 WEAPON, +6 WILL!", stats: { hp: 999, weapon: 6, will: 6 } },
+        { id: "zj_espresso", name: "⚡ AI ISLAND NITRO COLD BREW (FULL HP & MP!)", price: 14, desc: "FULL HP & FULL MP, +10 MAX MP, +4 AGILITY", stats: { hp: 999, mp: 999, maxMp: 10, agility: 4 } },
+        { id: "zj_electrolyte", name: "💙 FAB-LAB BIO-ELECTROLYTE PACK (+60 HP / +90 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY] +60 HP & +90 MP [U]", stats: { hp: 60, mp: 90 } }
+      ]
+    },
+
+    sh_longyang_plaza: {
+      id: "sh_longyang_plaza",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到浦东嘉里城与世纪公园运动中心！",
+      name: "KERRY PARKSIDE & CENTURY PARK SPORTS (LONGYANG)",
+      theme: "spa",
+      wallColor: "#14532d",
+      floorColor: "#cbd5e1",
+      accentColor: "#4ade80",
+      keeperName: "COACH YANG (世纪公园)",
+      keeperHair: "#1e293b",
+      keeperApron: "#16a34a",
+      keeperShirt: "#ffffff",
+      greeting: "龙阳路与世纪公园! Right beside Maglev 431 & SNIEC Expo — Kerry Parkside Brewery, Marathon Gear & Sports Recovery!",
+      buyQuote: "活力满满! Ready to outrun the 431 km/h Maglev!",
+      poorQuote: "Need more CHF!",
+      dineIn: true,
+      items: [
+        { id: "kerry_craft", name: "🥗 KERRY PARKSIDE ATHLETE BOWL & CRAFT SODA (FULL HP & MP!)", price: 14, desc: "FULL HP & FULL MP, +8 MAX HP, +5 AGILITY", stats: { hp: 999, mp: 999, maxHp: 8, agility: 5 } },
+        { id: "century_sprint", name: "🏃 CENTURY PARK 5KM SPRINT TRAINING (+1 SKILL LEVEL!)", price: 23, trainingId: "sh_longyang_run", grantLevels: 1, desc: "+1 SKILL LEVEL! +6 AGILITY, +5 KICK", stats: { hp: 999, agility: 6, kick: 5 } },
+        { id: "maglev_energy", name: "⚡ MAGLEV 431 ELECTRO-TONIC (+60 HP / +80 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY] +60 HP & +80 MP [U]", stats: { hp: 60, mp: 80 } }
+      ]
+    },
+
+    sh_qiantan_taikooli: {
+      id: "sh_qiantan_taikooli",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎光临前滩太古里与茑屋书店！",
+      name: "QIANTAN TAIKOO LI & TSUTAYA BOOKS (EXPO)",
+      theme: "luxury",
+      wallColor: "#1c1917",
+      floorColor: "#e7e5e4",
+      accentColor: "#f59e0b",
+      keeperName: "CURATOR YUKI (前滩太古里)",
+      keeperHair: "#18181b",
+      keeperApron: "#92400e",
+      keeperShirt: "#fafaf9",
+      greeting: "前滩太古里! Open-air wellness architecture beside China Art Museum & Mercedes-Benz Arena — Tsutaya Books & Sky Loop!",
+      buyQuote: "品质生活! Wellness & focus restored in Qiantan!",
+      poorQuote: "Need more CHF!",
+      dineIn: true,
+      items: [
+        { id: "tsutaya_matcha", name: "🍵 TSUTAYA ART LOUNGE MATCHA & WAGASHI (FULL HP & MP!)", price: 15, desc: "FULL HP & FULL MP, +8 MAX MP, +4 DEFENSE", stats: { hp: 999, mp: 999, maxMp: 8, defense: 4 } },
+        { id: "qiantan_skytrack", name: "🌟 TAIKOO LI SKY-LOOP WELLNESS (+1 SKILL LEVEL!)", price: 24, trainingId: "sh_qiantan_sky", grantLevels: 1, desc: "+1 SKILL LEVEL! +5 DEFENSE, +5 WILL", stats: { hp: 999, defense: 5, will: 5 } },
+        { id: "expo_oolong", name: "💙 PEACH OOLONG COLD BREW (+55 HP / +80 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY] +55 HP & +80 MP [U]", stats: { hp: 55, mp: 80 } }
+      ]
+    },
+
+    sh_hongqiao_hub: {
+      id: "sh_hongqiao_hub",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到虹桥天地与虹桥综合交通枢纽！",
+      name: "HONGQIAO THE HUB & HSR EXPRESS LOUNGE (SHA)",
+      theme: "luxury",
+      wallColor: "#1e293b",
+      floorColor: "#cbd5e1",
+      accentColor: "#0ea5e9",
+      keeperName: "MANAGER SUN (虹桥天地)",
+      keeperHair: "#1e293b",
+      keeperApron: "#0369a1",
+      keeperShirt: "#f8fafc",
+      greeting: "虹桥国际枢纽! Connected directly to Hongqiao HSR, SHA Airport & NECC Four-Leaf Clover — Express Lounge & Travel Gear!",
+      buyQuote: "一路顺风! Express service at Hongqiao Hub!",
+      poorQuote: "Need more CHF!",
+      dineIn: true,
+      items: [
+        { id: "hsr_lounge_meal", name: "🚄 FUXING HSR FIRST-CLASS BENTO & TEA (FULL HP & MP!)", price: 14, desc: "FULL HP & FULL MP, +6 MAX HP, +4 PUNCH", stats: { hp: 999, mp: 999, maxHp: 6, punch: 4 } },
+        { id: "luckin_coconut", name: "🥥 LUCKIN RAW COCONUT LATTE (+60 HP / +85 MP)", price: 7, takeaway: true, desc: "[TAKEAWAY SHANGHAI FAVORITE] +60 HP & +85 MP [U]", stats: { hp: 60, mp: 85, agility: 2 } }
+      ]
+    },
+
+    sh_pvg_dutyfree: {
+      id: "sh_pvg_dutyfree",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎光临浦东国际机场日上免税行与东航贵宾室！",
+      name: "SUNRISE DUTY FREE & CHINA EASTERN LOUNGE (PVG)",
+      theme: "luxury",
+      wallColor: "#0f172a",
+      floorColor: "#e2e8f0",
+      accentColor: "#f43f5e",
+      keeperName: "AGENT LIU (日上免税行)",
+      keeperHair: "#111827",
+      keeperApron: "#be123c",
+      keeperShirt: "#ffffff",
+      greeting: "欢迎抵达上海浦东国际机场 PVG! Sunrise Duty Free (日上免税行) & China Eastern VIP Lounge — recharge before riding Maglev 431!",
+      buyQuote: "旅途愉快! Ready for Shanghai Maglev & downtown!",
+      poorQuote: "Need more CHF!",
+      dineIn: true,
+      items: [
+        { id: "mu_vip_noodle", name: "✈️ CHINA EASTERN VIP LOUNGE BUFFET (FULL HP & MP!)", price: 15, desc: "FULL HP & FULL MP, +8 MAX HP, +8 MAX MP", stats: { hp: 999, mp: 999, maxHp: 8, maxMp: 8 } },
+        { id: "sunrise_tea_gift", name: "🎁 SUNRISE DUTY-FREE LONGJING TEA SET (+65 HP / +90 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY DUTY FREE] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90, will: 3 } }
+      ]
+    },
+
+    sh_zhongshan_mall: {
+      id: "sh_zhongshan_mall",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到中山公园龙之梦购物中心！",
+      name: "CLOUD NINE MALL • ZHONGSHAN PARK (龙之梦)",
+      theme: "luxury",
+      wallColor: "#1e1b4b",
+      floorColor: "#cbd5e1",
+      accentColor: "#eab308",
+      keeperName: "HOSTESS QIAN (中山公园龙之梦)",
+      keeperHair: "#1e293b",
+      keeperApron: "#a16207",
+      keeperShirt: "#fef9c3",
+      greeting: "欢迎来到长宁中山公园龙之梦! Connected straight to Elevated Lines 3/4 & Underground Line 2 — Lifestyle Plaza & Tea House!",
+      buyQuote: "逛龙之梦真开心! Charged up for Changning!",
+      poorQuote: "Need more CHF!",
+      dineIn: true,
+      items: [
+        { id: "cloud9_teaset", name: "🍵 CHANGNING MATCHA & SOUFFLÉ SET (FULL HP & MP!)", price: 13, desc: "FULL HP & FULL MP, +6 MAX HP, +5 AGILITY", stats: { hp: 999, mp: 999, maxHp: 6, agility: 5 } },
+        { id: "zhongshan_running", name: "👟 ZHONGSHAN PARK MORNING SPRINT PASS (+1 SKILL LEVEL!)", price: 22, trainingId: "sh_zhongshan_run", grantLevels: 1, desc: "+1 SKILL LEVEL! +5 AGILITY, +5 KICK", stats: { hp: 999, agility: 5, kick: 5 } },
+        { id: "changning_tea", name: "🧋 AH MA HANDMADE TARO MILK TEA (+55 HP / +80 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY] +55 HP & +80 MP [U]", stats: { hp: 55, mp: 80 } }
+      ]
+    },
+
+    sh_century_link: {
+      id: "sh_century_link",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎光临浦东世纪大道世纪汇广场！",
+      name: "CENTURY LINK MALL • 4-LINE MEGA HUB (世纪汇)",
+      theme: "luxury",
+      wallColor: "#0f172a",
+      floorColor: "#e2e8f0",
+      accentColor: "#db2777",
+      keeperName: "CONCIERGE XU (世纪汇广场)",
+      keeperHair: "#111827",
+      keeperApron: "#9d174d",
+      keeperShirt: "#ffffff",
+      greeting: "浦东世纪大道四线换乘枢纽 (M2/M4/M6/M9)! Century Link Mall & 1192 Old Shanghai Street Atrium right overhead!",
+      buyQuote: "四线畅行浦东! All 4 Metro lines energized!",
+      poorQuote: "Need more CHF!",
+      dineIn: true,
+      items: [
+        { id: "century_atrium_meal", name: "🍱 1192 ATRIUM SHANGHAI BISTRO FEAST (FULL HP & MP!)", price: 14, desc: "FULL HP & FULL MP, +7 MAX MP, +5 STRENGTH", stats: { hp: 999, mp: 999, maxMp: 7, strength: 5 } },
+        { id: "century_transit_guide", name: "🚇 PUDONG 4-LINE COMMUTER MASTERY (+1 SKILL LEVEL!)", price: 22, trainingId: "sh_century_hub", grantLevels: 1, desc: "+1 SKILL LEVEL! +5 WILL, +5 DEFENSE", stats: { hp: 999, will: 5, defense: 5 } },
+        { id: "century_coffee", name: "☕ M STAND OAT ESPRESSO (+60 HP / +85 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY] +60 HP & +85 MP [U]", stats: { hp: 60, mp: 85 } }
       ]
     },
 
@@ -1439,16 +1736,17 @@
       country: "CH",
       voiceLang: "de-CH",
       voiceGreeting: "Grüezi und Bienvenue! Willkomme i eusere Schweizer Uhren-Manufaktur! Jede Uhr macht dich schneller!",
-      name: "CHRONOMETRIE HELVETIA — SWISS WATCHES & CHAMPIONS SALON",
-      theme: "lab",
-      wallColor: "#271b12",
-      floorColor: "#785338",
+      name: "BUCHERER & CHRONOMÉTRIE HELVETIA — HAUTE HORLOGERIE",
+      theme: "luxury",
+      luxuryKind: "watches",
+      wallColor: "#14261f",
+      floorColor: "#d6c8b4",
       accentColor: "#facc15",
       keeperName: "MAÎTRE HORLOGER BREGUET",
       keeperHair: "#e2e8f0",
-      keeperApron: "#78350f",
+      keeperApron: "#064e3b",
       keeperShirt: "#fefce8",
-      greeting: "Welcome to Swiss Haute Horlogerie! Wear a Swiss Watch on your wrist to move up to +38% faster ([Y] to switch/toggle)!",
+      greeting: "Welcome to Bahnhofstrasse Haute Horlogerie! Wear a Swiss Watch on your wrist to move up to +38% faster ([Y] to switch/toggle)!",
       buyQuote: "Strapped onto your wrist! Feel Swiss chronometer speed!",
       poorQuote: "Earn more CHF or meet Roger Federer in Basel for a FREE Champion Watch!",
       dineIn: true,
@@ -1459,6 +1757,60 @@
         { id: "boutique_tourbillon", name: "⌚ GENEVA ROYAL TOURBILLON (+38% MOVE SPEED!!)", price: 580, grantWatch: "geneva_tourbillon", desc: "[ULTIMATE SWISS WATCH] Rose-gold flying tourbillon! +38% Move Speed, +9 AGI & +5 WILL!", stats: { agility: 9, will: 5 } },
         { id: "federer_salon_briefing", name: "🎾 ★ ROGER FEDERER'S CHAMPIONSHIP ESPRESSO & GRAND SLAM BRIEFING", price: 12, storyTrigger: "federer_blessing", desc: "[FEDERER MISSION] Unlocks Federer's Blessing (+CHF 520, +1 LV & FREE Champion Watch!) + FULL HP & MP!", stats: { hp: 999, mp: 999, agility: 4, punch: 3 } },
         { id: "horology_pralines", name: "🍫 SWISS HAUTE HORLOGERIE PRALINÉS & RIVELLA (TAKEAWAY +70 HP / +85 MP)", price: 10, takeaway: true, desc: "[TAKEAWAY SWISS TREAT] Press [U] anytime (+70 HP & +85 MP)!", stats: { hp: 70, mp: 85, will: 2 } }
+      ]
+    },
+
+    bahnhof_couture: {
+      id: "bahnhof_couture",
+      country: "CH",
+      voiceLang: "de-CH",
+      voiceGreeting: "Grüezi und Bonjour! Willkommen im Maison Valois Flagship an der Bahnhofstrasse Zürich!",
+      name: "MAISON VALOIS • HAUTE COUTURE (BAHNHOFSTRASSE 32)",
+      theme: "luxury",
+      luxuryKind: "couture",
+      wallColor: "#1c1917",
+      floorColor: "#e7ddd0",
+      accentColor: "#f5d08a",
+      keeperName: "MADAME CÉLINE VALOIS",
+      keeperHair: "#451a03",
+      keeperApron: "#0f172a",
+      keeperShirt: "#fef3c7",
+      greeting: "Bienvenue to Bahnhofstrasse 32! Dress in bespoke Swiss-Parisian Haute Couture for lasting armor, agility & style!",
+      buyQuote: "Magnifique! Tailored to perfection for the Bahnhofstrasse!",
+      poorQuote: "Haute Couture demands a few more Swiss Francs, cherie!",
+      dineIn: true,
+      items: [
+        { id: "couture_trench", name: "🧥 CASHMERE BAHNHOFSTRASSE TRENCH (+6 DEF, +10 MAX HP & FULL HP!)", price: 145, desc: "[HAUTE COUTURE] Double-faced Swiss cashmere! +6 DEF, +3 WILL, +10 MAX HP & FULL HP!", stats: { hp: 999, maxHp: 10, defense: 6, will: 3 } },
+        { id: "couture_tuxedo", name: "🤵 PARADEPLATZ BESPOKE SILK SUIT (+5 PUNCH, +5 KICK, +4 DEF!)", price: 185, desc: "[HAUTE COUTURE] Hand-stitched Savile/Zürich tailoring! +5 PUNCH, +5 KICK, +4 DEF!", stats: { punch: 5, kick: 5, defense: 4 } },
+        { id: "couture_boots", name: "👢 ATELIER ALPINE CALFSKIN BOOTS (+6 AGI, +4 KICK, +3 DEF!)", price: 165, desc: "[MAROQUINERIE] Handcrafted calfskin leather boots! +6 AGILITY, +4 KICK, +3 DEF!", stats: { agility: 6, kick: 4, defense: 3 } },
+        { id: "couture_champagne", name: "🥂 VIP SALON CHAMPAGNE & MACARON GIFT BOX (TAKEAWAY +80 HP / +90 MP)", price: 16, takeaway: true, desc: "[TAKEAWAY LUXURY] Press [U] anytime (+80 HP & +90 MP, +2 WILL)!", stats: { hp: 80, mp: 90, will: 2 } }
+      ]
+    },
+
+    bahnhof_joaillerie: {
+      id: "bahnhof_joaillerie",
+      country: "CH",
+      voiceLang: "de-CH",
+      voiceGreeting: "Grüezi wohl! Willkommen bei Maison Aurum Haute Joaillerie am Paradeplatz!",
+      name: "MAISON AURUM & BEYER • HAUTE JOAILLERIE (BAHNHOFSTRASSE 18)",
+      theme: "luxury",
+      luxuryKind: "jewelry",
+      wallColor: "#131c31",
+      floorColor: "#dcd3c4",
+      accentColor: "#fde047",
+      keeperName: "HERR DIREKTOR BEYER",
+      keeperHair: "#cbd5e1",
+      keeperApron: "#1e293b",
+      keeperShirt: "#f8fafc",
+      greeting: "Welcome to Maison Aurum Haute Joaillerie! Rare Zürich diamonds, sapphires & heirloom gold empower your Hero Skills!",
+      buyQuote: "Exquisite choice — wrapped in velvet with a Swiss vault certificate!",
+      poorQuote: "Fine diamonds require more CHF from the streets of Zürich!",
+      dineIn: true,
+      items: [
+        { id: "jewel_sapphire_ring", name: "💍 ZÜRICHSEE SAPPHIRE SIGNET RING (FULL MP, +18 MAX MP, +6 WILL!)", price: 190, desc: "[HAUTE JOAILLERIE] Deep alpine sapphire! FULL MP, +18 MAX MP & +6 WILLPOWER!", stats: { mp: 999, maxMp: 18, will: 6 } },
+        { id: "jewel_edelweiss_brooch", name: "💎 EDELWEISS DIAMOND BROOCH (+8 PUNCH, +6 WEAPON, +4 WILL!)", price: 260, desc: "[HAUTE JOAILLERIE] Platinum & VVS diamond star! +8 PUNCH, +6 WEAPON & +4 WILL!", stats: { punch: 8, weapon: 6, will: 4 } },
+        { id: "jewel_gold_cufflinks", name: "✨ 18K PARADEPLATZ BULLION CUFFLINKS (+6 DEF, +6 AGI, +12 MAX HP!)", price: 220, desc: "[HAUTE JOAILLERIE] Minted Swiss 999.9 gold! +6 DEF, +6 AGI & +12 MAX HP!", stats: { maxHp: 12, hp: 120, defense: 6, agility: 6 } },
+        { id: "jewel_velvet_truffles", name: "🎁 GOLD-LEAF PRALINÉ VELVET COFFRET (TAKEAWAY +90 HP / +100 MP)", price: 18, takeaway: true, desc: "[TAKEAWAY LUXURY] Press [U] anytime (+90 HP & +100 MP)!", stats: { hp: 90, mp: 100, will: 3 } }
       ]
     },
 
@@ -1664,7 +2016,8 @@
 
     world_metro_bistro: {
       id: "world_metro_bistro",
-      country: "CH",
+      country: null,
+      dynamicLocal: true,
       voiceLang: "en-GB",
       voiceGreeting: "Welcome traveler! Enjoy local specialties and martial training!",
       name: "GRAND INTERNATIONAL TRAVELER'S HALL & BISTRO",
@@ -1678,15 +2031,217 @@
       keeperShirt: "#f8fafc",
       greeting: "Welcome to our Global Landmark Hall! Refuel with regional specialties, train local martial arts, or grab takeaway supplies!",
       buyQuote: "Bon voyage, Champion! Safe travels around the world!",
-      poorQuote: "Need a few more CHF!",
+      poorQuote: "Not enough local currency!",
       dineIn: true,
       items: [
-        { id: "world_feast", name: "❤️💙 SIGNATURE REGIONAL CHEF FEAST (FULL HP & MP!)", price: 15, desc: "Authentic local cuisine! FULL HP & FULL MP, +8 MAX HP, +4 STR/DEF!", stats: { hp: 999, mp: 999, maxHp: 8, strength: 4, defense: 4 } },
-        { id: "world_dojo", name: "🥋 GLOBAL MARTIAL ARTS & ENDURANCE CLINIC (+1 SKILL LEVEL!)", price: 28, trainingId: "global_dojo_train", grantLevels: 1, desc: "+1 SKILL LEVEL! +12 MAX HP, +12 MAX MP, +5 PUNCH/KICK!", stats: { hp: 999, mp: 999, maxHp: 12, maxMp: 12, punch: 5, kick: 5 } },
-        { id: "world_espresso", name: "☕ ARTISANAL TRAVELER'S ESPRESSO PACK (TAKEAWAY +85 HP / +90 MP)", price: 10, takeaway: true, desc: "[TAKEAWAY] Press [U] anytime (+85 HP & +90 MP)!", stats: { hp: 85, mp: 90, agility: 2 } }
+        { id: "world_feast", name: "❤️💙 SIGNATURE REGIONAL CHEF FEAST (FULL HP & MP!)", price: 32, desc: "Authentic local cuisine! FULL HP & FULL MP, +8 MAX HP, +4 STR/DEF!", stats: { hp: 999, mp: 999, maxHp: 8, strength: 4, defense: 4 } },
+        { id: "world_dojo", name: "🥋 GLOBAL MARTIAL ARTS & ENDURANCE CLINIC (+1 SKILL LEVEL!)", price: 78, trainingId: "global_dojo_train", grantLevels: 1, desc: "+1 SKILL LEVEL! +12 MAX HP, +12 MAX MP, +5 PUNCH/KICK!", stats: { hp: 999, mp: 999, maxHp: 12, maxMp: 12, punch: 5, kick: 5 } },
+        { id: "world_espresso", name: "☕ ARTISANAL TRAVELER'S ESPRESSO PACK (TAKEAWAY +85 HP / +90 MP)", price: 12, takeaway: true, desc: "[TAKEAWAY] Press [U] anytime (+85 HP & +90 MP)!", stats: { hp: 85, mp: 90, agility: 2 } }
       ]
     }
   };
+
+  // =========================================================================
+  // GLOBAL LOCAL CURRENCY ENGINE (ALL 27 COUNTRIES & REGIONS) + REAL LOCAL
+  // COST-OF-LIVING SHOP PRICING CALIBRATION!
+  // Canonical player wealth is stored in player.chf (1.0 CHF base) so cross-
+  // border travel never fragments wallets; every HUD, shop, fare, bounty, and
+  // wealth display converts live into the active country's real local currency!
+  // =========================================================================
+  const WORLD_CURRENCIES = {
+    CH: { code: "CHF", symbol: "CHF ", rate: 1.00, decimals: 2, roundStep: 1,   colMult: 1.44, name: "Swiss Franc" },
+    US: { code: "USD", symbol: "$",    rate: 1.14, decimals: 2, roundStep: 1,   colMult: 1.30, name: "US Dollar" },
+    CN: { code: "CNY", symbol: "CN¥",  rate: 8.20, decimals: 0, roundStep: 1,   colMult: 0.78, name: "Chinese Yuan" },
+    HK: { code: "HKD", symbol: "HK$",  rate: 8.90, decimals: 0, roundStep: 5,   colMult: 1.24, name: "Hong Kong Dollar" },
+    JP: { code: "JPY", symbol: "JP¥",  rate: 174,  decimals: 0, roundStep: 100, colMult: 0.90, name: "Japanese Yen" },
+    KR: { code: "KRW", symbol: "₩",    rate: 1580, decimals: 0, roundStep: 500, colMult: 0.92, name: "South Korean Won" },
+    SG: { code: "SGD", symbol: "S$",   rate: 1.52, decimals: 2, roundStep: 1,   colMult: 1.26, name: "Singapore Dollar" },
+    AU: { code: "AUD", symbol: "A$",   rate: 1.74, decimals: 2, roundStep: 1,   colMult: 1.14, name: "Australian Dollar" },
+    NZ: { code: "NZD", symbol: "NZ$",  rate: 1.92, decimals: 2, roundStep: 1,   colMult: 1.08, name: "New Zealand Dollar" },
+    AE: { code: "AED", symbol: "AED ", rate: 4.18, decimals: 0, roundStep: 5,   colMult: 1.28, name: "UAE Dirham" },
+    GB: { code: "GBP", symbol: "£",    rate: 0.89, decimals: 2, roundStep: 1,   colMult: 1.24, name: "British Pound" },
+    CA: { code: "CAD", symbol: "C$",   rate: 1.58, decimals: 2, roundStep: 1,   colMult: 1.12, name: "Canadian Dollar" },
+    FR: { code: "EUR", symbol: "€",    rate: 1.07, decimals: 2, roundStep: 1,   colMult: 1.16, name: "Euro" },
+    DE: { code: "EUR", symbol: "€",    rate: 1.07, decimals: 2, roundStep: 1,   colMult: 1.04, name: "Euro" },
+    IT: { code: "EUR", symbol: "€",    rate: 1.07, decimals: 2, roundStep: 1,   colMult: 0.98, name: "Euro" },
+    ES: { code: "EUR", symbol: "€",    rate: 1.07, decimals: 2, roundStep: 1,   colMult: 0.92, name: "Euro" },
+    PT: { code: "EUR", symbol: "€",    rate: 1.07, decimals: 2, roundStep: 1,   colMult: 0.80, name: "Euro" },
+    NL: { code: "EUR", symbol: "€",    rate: 1.07, decimals: 2, roundStep: 1,   colMult: 1.14, name: "Euro" },
+    BE: { code: "EUR", symbol: "€",    rate: 1.07, decimals: 2, roundStep: 1,   colMult: 1.08, name: "Euro" },
+    LU: { code: "EUR", symbol: "€",    rate: 1.07, decimals: 2, roundStep: 1,   colMult: 1.28, name: "Euro" },
+    AT: { code: "EUR", symbol: "€",    rate: 1.07, decimals: 2, roundStep: 1,   colMult: 1.06, name: "Euro" },
+    IE: { code: "EUR", symbol: "€",    rate: 1.07, decimals: 2, roundStep: 1,   colMult: 1.18, name: "Euro" },
+    FI: { code: "EUR", symbol: "€",    rate: 1.07, decimals: 2, roundStep: 1,   colMult: 1.12, name: "Euro" },
+    NO: { code: "NOK", symbol: "NOK ", rate: 12.4, decimals: 0, roundStep: 5,   colMult: 1.38, name: "Norwegian Krone" },
+    SE: { code: "SEK", symbol: "SEK ", rate: 12.1, decimals: 0, roundStep: 5,   colMult: 1.15, name: "Swedish Krona" },
+    DK: { code: "DKK", symbol: "DKK ", rate: 8.00, decimals: 0, roundStep: 5,   colMult: 1.28, name: "Danish Krone" },
+    IS: { code: "ISK", symbol: "ISK ", rate: 158,  decimals: 0, roundStep: 100, colMult: 1.46, name: "Icelandic Króna" }
+  };
+
+  function resolveCurrencyCountry(zoneOrCode) {
+    if (!zoneOrCode) return "CH";
+    if (typeof zoneOrCode === "string") {
+      const up = zoneOrCode.toUpperCase();
+      return WORLD_CURRENCIES[up] ? up : "CH";
+    }
+    if (typeof zoneOrCode === "object") {
+      if (zoneOrCode.country && WORLD_CURRENCIES[zoneOrCode.country]) return zoneOrCode.country;
+      if (window.ZCR && window.ZCR.getZoneCountryCode) {
+        const c = window.ZCR.getZoneCountryCode(zoneOrCode);
+        if (c && WORLD_CURRENCIES[c]) return c;
+      }
+    }
+    return "CH";
+  }
+
+  function getCurrencyForCountry(countryCode) {
+    const code = resolveCurrencyCountry(countryCode);
+    return WORLD_CURRENCIES[code] || WORLD_CURRENCIES.CH;
+  }
+
+  function getCurrencyForZone(zoneOrCode) {
+    return getCurrencyForCountry(resolveCurrencyCountry(zoneOrCode));
+  }
+
+  function getCityCostOfLivingMultiplier(zoneOrCode) {
+    const cur = getCurrencyForZone(zoneOrCode);
+    let mult = cur.colMult || 1.0;
+    if (zoneOrCode && typeof zoneOrCode === "object") {
+      const zid = zoneOrCode.id;
+      if (zid === 131 || zid === 132 || zid === 134) mult = 1.38; // NYC & SF Downtown
+      else if (zid === 0 || zid === 1 || zid === 13 || zid === 18) mult = 1.48; // Zürich & Genève
+      else if (zid === 130) mult = 1.32; // Dubai
+      else if (zid === 120) mult = 1.48; // Reykjavík
+      else if (zid === 117) mult = 1.40; // Oslo
+      else if (zid === 116 || zid === 24 || zid === 124) mult = 0.80; // Lisbon / Shanghai / Beijing
+    }
+    return mult;
+  }
+
+  function convertChfToLocalAmount(chfAmount, zoneOrCode, opts = {}) {
+    const cur = getCurrencyForZone(zoneOrCode);
+    const num = Number(chfAmount) || 0;
+    const raw = num * cur.rate;
+    if (opts && opts.prettyPrice && cur.roundStep > 1 && Math.abs(raw) >= cur.roundStep) {
+      return Math.round(raw / cur.roundStep) * cur.roundStep;
+    }
+    if (cur.decimals === 0 || Math.abs(raw) >= 100 || !opts.showCents) {
+      return Math.round(raw);
+    }
+    return Math.round(raw * 100) / 100;
+  }
+
+  function formatLocalMoney(chfAmount, zoneOrCode, opts = {}) {
+    const cur = getCurrencyForZone(zoneOrCode);
+    const num = Number(chfAmount) || 0;
+    const sign = num < 0 ? "-" : opts.signed && num > 0 ? "+" : "";
+    const absChf = Math.abs(num);
+    const val = convertChfToLocalAmount(absChf, zoneOrCode, opts);
+
+    if (opts.compact && val >= 100000) {
+      const k = Math.round(val / 1000);
+      return `${sign}${cur.symbol}${k.toLocaleString("en-US")}k`;
+    }
+    if (opts.showCents && cur.decimals > 0 && val < 10000) {
+      return `${sign}${cur.symbol}${val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+    return `${sign}${cur.symbol}${Math.round(val).toLocaleString("en-US")}`;
+  }
+
+  // Authentic real-world local shop item costs (in canonical CHF base — displayed in local currency!)
+  const REAL_LOCAL_SHOP_PRICES = {
+    // --- SWITZERLAND (Zürich / Geneva / Basel / Alps — Authentic Swiss Prices!) ---
+    watch_sbb_hb: 220, hb_birchermuesli: 16, ovomaltine: 11,
+    fondue_chuchi: 38, luxemburgerli: 24, truffles: 28,
+    book_stone_hands: 38, book_dragon_feet: 42, book_acro_circus: 38, book_grand_slam: 36, mana_tome_potion: 32,
+    bratwurst: 16, sternen_raclette: 30, rivella: 10,
+    masoala_bowl: 28, penguin_pop: 12,
+    uto_rosti: 36, punsch: 14,
+    oerlikon_box: 75, berner_platte_oerl: 36, momos: 22,
+    zsc_check: 68, arena_fries: 14,
+    train_google_1: 85, microkitchen: 16,
+    gear_hydro_zh: 680, gear_swim_zh: 48, thermal_soak: 42, badi_cervelat: 15,
+    clouds_menu: 48, sky_truffle: 22,
+    duty_watch_pilot: 760, duty_toblerone: 28, jet_espresso: 12,
+    gear_ski_lu: 85, chugelipastete: 36, lu_birnenweggen: 14,
+    gear_ski_top: 90, alplermagronen: 32, titlis_nuss: 16,
+    gear_para: 165, thermal_tea: 22, para_ovo: 13,
+    train_roche: 90, basler_mehlsuppe: 28, laeckerli: 18,
+    gear_hydro_ge: 680, leman_swim: 48, fondue_paquis: 36, perche_leman: 32,
+    train_cern_lhc: 120, cern_papet: 32,
+    train_cscs: 85, risotto_ticino: 34,
+    gear_hydro_ti: 680, lido_swim: 48, polenta: 32, vermicelli_ti: 18,
+    learn_swiss_course: 65, badi_pommes: 14,
+    interlaken_pass: 42, interlaken_para: 165, meiringen_meringue: 16,
+    eth_train: 85, power_rosti: 28, eth_mana_flask: 22,
+    karlsturm_climb: 75, zuri_geschnetzeltes: 44, zuri_tirggel: 18,
+    opera_fencing: 88, boogg_champagne: 42, encore_mana: 24,
+    halberd_tactics: 82, platzspitz_flamm: 32, tell_manual: 34,
+    honggerberg_quantum: 90, fusion_meal: 28, elink_espresso: 12,
+    usz_biomed: 85, irchel_bowl: 26, usz_medkit: 28,
+    mech_mana_cell: 38, drone_ai_train: 95,
+    gear_hydro_river: 680, gear_swim_river: 48, limmat_egli: 36, river_spray_mana: 18,
+    canton_seal_dispatch: 28, canton_fondue: 34, canton_raclette: 32, canton_watch_pilot: 760, canton_biberli: 18,
+    // Bahnhofstrasse Flagship Luxury Boutiques (sum of 5 first items = 38+240+320+380+38 = 1,016 <= 1,200)
+    boutique_sbb: 240, boutique_federer: 480, boutique_pilot: 780, boutique_tourbillon: 2400, federer_salon_briefing: 45, horology_pralines: 32,
+    couture_trench: 320, couture_tuxedo: 540, couture_boots: 420, couture_champagne: 42,
+    jewel_sapphire_ring: 380, jewel_edelweiss_brooch: 680, jewel_gold_cufflinks: 520, jewel_velvet_truffles: 38,
+    forest_ranger_train: 75, forest_chanterelle: 32, forest_tonic: 22,
+    heidi_edelweiss_meal: 28, schwanli_milk: 16,
+
+    // --- SAN FRANCISCO & SILICON VALLEY (USD — Authentic Bay Area Prices!) ---
+    sf_chowder: 26, sf_pour_over: 12, sf_bay_hydro: 290,
+    sv_ai_audit: 65, sv_ai_drone: 580, sv_matcha: 11,
+    sv_demo_pitch: 55, sv_founder_hoodie: 210, sv_cold_brew: 11,
+    sv_a16z_series_a: 75, sv_angel_ticket: 480, sv_philz_coffee: 12,
+    sv_microkitchen: 18, sv_tpu_training: 95, sv_campus_boba: 11,
+    sv_gpu_lockdown: 80, sv_leather_jacket: 850, sv_wafer_cell: 36,
+    ai_keynote: 145, boba_sv: 11,
+
+    // --- SHANGHAI (CNY CN¥ — Authentic Shanghai Luxury Mall vs Local Coffee Pricing!) ---
+    peace_jazz_tea: 34, sh_wushu: 58, xiaolongbao: 14,
+    ifc_arabica: 16, ifc_watch_training: 68, ifc_manner: 5,
+    roastery_flight: 24, plaza66_couture: 185, seesaw_dirty: 6,
+    anfu_croissant: 18, zikawei_manual: 55, wukang_gelato: 6,
+    northbund_bistro: 32, huangpu_swim: 42, heytea_grape: 5,
+    fudan_seminar: 52, daxue_brunch: 16, chagee_tea: 5,
+    zj_ai_overclock: 65, zj_espresso: 15, zj_electrolyte: 8,
+    kerry_craft: 22, century_sprint: 56, maglev_energy: 8,
+    tsutaya_matcha: 20, qiantan_skytrack: 62, expo_oolong: 5,
+    hsr_lounge_meal: 22, luckin_coconut: 4,
+    mu_vip_noodle: 42, sunrise_tea_gift: 26,
+    cloud9_teaset: 18, zhongshan_running: 50, changning_tea: 5,
+    century_atrium_meal: 24, century_transit_guide: 52, century_coffee: 6,
+
+    // --- DEDICATED GLOBAL CITY SHOPS (Local Real Cost!) ---
+    paris_drop: 16, steak_frites: 34,
+    munich_brezn: 26, apfelschorle: 9,
+    london_mi6: 32, savile_suit: 520,
+    toronto_quantum: 82, poutine: 18,
+    van_salmon: 28, gear_hydro_van: 640, van_swim: 42,
+    chilli_crab: 46, kopi_kaya: 9,
+    tokyo_dojo: 72, tonkotsu: 14,
+    syd_swim: 42, gear_hydro_syd: 660, meat_pie: 16,
+    seoul_kbbq: 26, seoul_tkd: 64, seoul_ginseng: 14
+  };
+
+  for (const shop of Object.values(SHOPS)) {
+    if (!shop || !Array.isArray(shop.items)) continue;
+    for (const item of shop.items) {
+      if (Object.prototype.hasOwnProperty.call(REAL_LOCAL_SHOP_PRICES, item.id)) {
+        item.price = REAL_LOCAL_SHOP_PRICES[item.id];
+      }
+    }
+  }
+
+  function getEffectiveShopItemPriceChf(shop, item, zone) {
+    if (!item || item.isExit) return 0;
+    const base = Number(item.price) || 0;
+    if (shop && shop.dynamicLocal && zone) {
+      return Math.max(6, Math.round(base * getCityCostOfLivingMultiplier(zone)));
+    }
+    return base;
+  }
 
   // --- 33 ZONES (IDs 0..32) ---
   const ZONES = [
@@ -1706,13 +2261,15 @@
     },
     {
       id: 1, city: "ZÜRICH", name: "ZÜRICH — BAHNHOFSTRASSE & PARADEPLATZ", shortName: "BAHNHOFSTRASSE",
-      subtitle: "⌚ Swiss Watch Boutique (+Speed!) • Sprüngli & Orell Füssli • Walk Right to Grossmünster!",
+      subtitle: "💎 Luxury Boutiques: Sprüngli • Bucherer Watches • Maison Valois Couture • Maison Aurum Jewelry • Orell Füssli!",
       width: 2700, theme: "bahnhof", kmPos: [0.2, 1.4], walkLeft: 0, walkRight: 40, hasStreetTram: true, tramColor: "#005bbb", tramLabel: "11 OERLIKON", localTram: true,
       skyTop: "#2563eb", skyBottom: "#93c5fd", groundTop: "#9ca3af", groundBottom: "#6b7280", music: "street",
       doors: [
         { x: 620, shopId: "sprungli", label: "CONFISERIE SPRÜNGLI", awning: "#881337" },
-        { x: 1415, shopId: "swiss_watch_boutique", label: "⌚ SWISS WATCH BOUTIQUE", awning: "#b45309" },
-        { x: 1740, shopId: "orell", label: "ORELL FÜSSLI BOOKS", awning: "#0f766e" }
+        { x: 940, shopId: "bahnhof_couture", label: "👗 MAISON VALOIS COUTURE", awning: "#18181b" },
+        { x: 1415, shopId: "swiss_watch_boutique", label: "⌚ BUCHERER HAUTE HORLOGERIE", awning: "#065f46" },
+        { x: 1740, shopId: "orell", label: "ORELL FÜSSLI BOOKS", awning: "#0f766e" },
+        { x: 2140, shopId: "bahnhof_joaillerie", label: "💎 MAISON AURUM JOAILLERIE", awning: "#1e3a8a" }
       ],
       transitStops: [{ x: 1120, mode: "tram", label: "PARADEPLATZ TRAM 6/11" }],
       props: [{ type: "tree", x: 340 }, { type: "clock", x: 900 }],
@@ -1742,12 +2299,12 @@
       initialWeapons: [{ type: "cowbell", x: 920, z: 545 }], gangTypes: ["suit", "punk"], waterEnemyCount: 3
     },
     {
-      id: 4, city: "ZÜRICH", name: "FLUGHAFEN ZÜRICH (ZRH)", shortName: "FLUGHAFEN ZÜRICH", voicePlace: "am Flughafen Zürich",
-      subtitle: "SBB S2/S16 & Glattalbahn Tram 10 via Oerlikon • Int'l Flights!",
+      id: 4, city: "KLOTEN", canton: "ZH", name: "FLUGHAFEN ZÜRICH — KLOTEN (ZRH)", shortName: "FLUGHAFEN ZÜRICH", voicePlace: "am Flughafen Zürich in Kloten",
+      subtitle: "Kloten (ZH) • SBB S2/S16/IR36 & VBG Glattalbahn Tram 10/12 • Int'l Flights!",
       width: 2300, theme: "airport", airportCode: "ZRH", isIntlAirport: true, kmPos: [2.0, -11.0], isSBBHub: true, isZHSBahn: true, localTram: true, localBus: true,
       skyTop: "#0f172a", skyBottom: "#7dd3fc", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "boss",
-      doors: [{ x: 920, shopId: "duty_free", label: "ZRH DUTY FREE & GATES", awning: "#dc2626" }],
-      transitStops: [{ x: 420, mode: "flight", label: "INT'L FLIGHTS (UNITED / SWISS)" }, { x: 1540, mode: "sbb", label: "ZRH SBB S16 & TRAM 10" }],
+      doors: [{ x: 920, shopId: "duty_free", label: "KLOTEN ZRH DUTY FREE & GATES", awning: "#dc2626" }],
+      transitStops: [{ x: 420, mode: "flight", label: "INT'L FLIGHTS (UNITED / SWISS)" }, { x: 1540, mode: "sbb", label: "KLOTEN ZRH • SBB S16 & VBG TRAM 10" }],
       props: [{ type: "sbb_clock", x: 660 }, { type: "flag", x: 1240 }],
       initialWeapons: [{ type: "crate", x: 1160, z: 590 }], gangTypes: ["rowdy", "suit"]
     },
@@ -1977,7 +2534,21 @@
       subtitle: "Defeat the Shanghai Syndicate Chief • Bund Wushu!",
       width: 2250, theme: "shanghai", isIntlAirport: true, kmPos: [9100, 200],
       skyTop: "#1e1b4b", skyBottom: "#f472b6", groundTop: "#94a3b8", groundBottom: "#64748b", music: "boss",
-      doors: [{ x: 960, shopId: "shanghai_shop", label: "BUND XIAOLONGBAO & WUSHU", awning: "#dc2626" }],
+      doors: [
+        { x: 960, shopId: "shanghai_shop", label: "PEACE HOTEL & NANJING RD", awning: "#065f46" },
+        { x: 960, shopId: "sh_ifc_mall", label: "IFC MALL • % ARABICA", awning: "#0284c7" },
+        { x: 960, shopId: "sh_jingan_kerry", label: "PLAZA 66 • KERRY CENTRE", awning: "#b45309" },
+        { x: 960, shopId: "sh_xuhui_wukang", label: "WUKANG CAFÉ • ZIKAWEI", awning: "#9a3412" },
+        { x: 960, shopId: "sh_north_bund", label: "RAFFLES CITY NORTH BUND", awning: "#0369a1" },
+        { x: 960, shopId: "sh_yangpu_fudan", label: "DAXUE RD KIC • FUDAN", awning: "#1d4ed8" },
+        { x: 960, shopId: "sh_zhangjiang_lab", label: "ZHANGJIANG AI & CHIP LAB", awning: "#0891b2" },
+        { x: 960, shopId: "sh_longyang_plaza", label: "KERRY PARKSIDE • CENTURY PK", awning: "#15803d" },
+        { x: 960, shopId: "sh_qiantan_taikooli", label: "QIANTAN TAIKOO LI • TSUTAYA", awning: "#78350f" },
+        { x: 960, shopId: "sh_hongqiao_hub", label: "HONGQIAO THE HUB MALL", awning: "#0369a1" },
+        { x: 960, shopId: "sh_pvg_dutyfree", label: "SUNRISE DUTY FREE PVG", awning: "#be123c" },
+        { x: 960, shopId: "sh_zhongshan_mall", label: "CLOUD NINE MALL 龙之梦", awning: "#a16207" },
+        { x: 960, shopId: "sh_century_link", label: "CENTURY LINK 世纪汇", awning: "#db2777" }
+      ],
       transitStops: [{ x: 420, mode: "flight", label: "PUDONG INT'L AIRPORT (PVG)" }],
       props: [{ type: "lantern", x: 700 }, { type: "flag", x: 1380 }], initialWeapons: [{ type: "crate", x: 1160, z: 590 }], gangTypes: ["suit", "punk"]
     },
@@ -3817,7 +4388,7 @@
   function getZoneCantonCode(zone) {
     if (!zone) return null;
     if (zone.canton) return zone.canton;
-    if (zone.city === "ZÜRICH") return "ZH";
+    if (zone.city === "ZÜRICH" || zone.city === "KLOTEN") return "ZH";
     if (zone.city === "LUZERN") return "LU";
     if (zone.id === 8) return "OW"; // Mount Titlis (Engelberg, Canton Obwalden!)
     if (zone.id === 9 || zone.city === "INTERLAKEN") return "BE"; // Grindelwald First & Interlaken (Canton Bern!)
@@ -5055,6 +5626,54 @@
   const SWISS_CITY_REGA_TARGETS = new Set([0, 1, 4, 5, 6, 10, 13, 16, 18, 33, 34, 44, 45, 51, 52, 53, 55, 61, 65, 69, 70, 71, 72, 73, 75, 78, 80, 81, 83, 85, 87, 88, 91, 92, 93, 98, 101, 105, 106, 107, 109, 110]);
 
   // --- REAL-LIFE ZÜRICH, SWISS, REGA HELICOPTER, EUROPEAN & GLOBAL ROUTING RULES ---
+  // Authentic Real-World Direct Commercial Flight Network:
+  // Regional airports (EuroAirport Basel BSL, Geneva GVA, Luxembourg LUX, San Jose SJC, etc.) do NOT operate unrealistic direct intercontinental routes!
+  const EUROPE_AIRPORT_IDS = new Set([4, 12, 15, 21, 35, 36, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 127, 128, 129]);
+  const AMERICAS_AIRPORT_IDS = new Set([22, 37, 38, 131, 139]);
+  const SECONDARY_EU_NO_PVG_OCEANIA = new Set([113, 116, 117, 120, 121, 128]);
+
+  function hasDirectCommercialFlight(fromZoneId, toZoneId) {
+    if (fromZoneId === toZoneId) return false;
+    const fromZ = ZONES[fromZoneId];
+    const toZ = ZONES[toZoneId];
+    if (!fromZ || !toZ || !fromZ.isIntlAirport || !toZ.isIntlAirport) return false;
+    const a = Math.min(fromZoneId, toZoneId);
+    const b = Math.max(fromZoneId, toZoneId);
+    const has = (id) => a === id || b === id;
+    const other = (id) => (a === id ? b : a);
+
+    // No domestic Swiss commercial flights between ZRH / GVA / BSL (take SBB IC / IR!)
+    if (isSwissZone(fromZ) && isSwissZone(toZ)) return false;
+
+    // 1. EuroAirport Basel-Mulhouse (BSL, 12): Strictly European short/medium-haul direct flights ONLY!
+    //    NO direct flights to Shanghai (PVG), Asia-Pacific, Middle East, or the Americas!
+    if (has(12)) {
+      return EUROPE_AIRPORT_IDS.has(other(12));
+    }
+
+    // 2. Genève Aéroport (GVA, 15): All Europe + DXB (130), JFK (131), YYZ (37), PEK (124) — NO direct PVG, HKG, HND, ICN, SIN, SYD, AKL, SFO, SJC, YVR!
+    if (has(15)) {
+      const o = other(15);
+      return EUROPE_AIRPORT_IDS.has(o) || o === 130 || o === 131 || o === 37 || o === 124;
+    }
+
+    // 3. San Jose Mineta Int'l (SJC, 139): North America + Tokyo HND (26) + London LHR (36) ONLY!
+    if (has(139)) {
+      const o = other(139);
+      return AMERICAS_AIRPORT_IDS.has(o) || o === 26 || o === 36;
+    }
+
+    // 4. Secondary European airports (BER, LIS, OSL, KEF, DUB, LUX): No direct Shanghai PVG (24) or Oceania (SYD 27 / AKL 126)!
+    if (
+      (SECONDARY_EU_NO_PVG_OCEANIA.has(a) && (b === 24 || b === 27 || b === 126)) ||
+      (SECONDARY_EU_NO_PVG_OCEANIA.has(b) && (a === 24 || a === 27 || a === 126))
+    ) {
+      return false;
+    }
+
+    return true;
+  }
+
   function getRouteTransportInfo(fromZoneId, toZoneId) {
     if (fromZoneId === toZoneId) {
       return { validModes: [], roadKm: 0, blockedReason: "You are already here!" };
@@ -5180,10 +5799,18 @@
         return { validModes: euModes, roadKm, blockedReason: null };
       }
 
-      // 4e. International Flights between ALL 25-Country Int'l Airports (United Hub at SFO/JFK/SJC, Flagship Carriers worldwide!)
+      // 4e. International Flights between Real-World Connected Int'l Airports (NO fake direct flights like PVG <-> BSL!)
       if (fromZ.isIntlAirport && toZ.isIntlAirport) {
-        const useUnited = fromZ.id === 22 || toZ.id === 22 || fromZ.id === 131 || toZ.id === 131 || fromZ.id === 139 || toZ.id === 139;
-        return { validModes: [useUnited ? "united" : "flight"], roadKm, blockedReason: null };
+        if (hasDirectCommercialFlight(fromZoneId, toZoneId)) {
+          const useUnited = fromZ.id === 22 || toZ.id === 22 || fromZ.id === 131 || toZ.id === 131 || fromZ.id === 139 || toZ.id === 139;
+          return { validModes: [useUnited ? "united" : "flight"], roadKm, blockedReason: null };
+        }
+        const viaHub = fromZoneId === 12 || toZoneId === 12 ? "ZÜRICH (ZRH) + SBB IR36 to Basel" : "a major hub (ZRH / LHR / CDG / SFO)";
+        return {
+          validModes: [],
+          roadKm,
+          blockedReason: `No direct flight ${fromZ.shortName} ↔ ${toZ.shortName}! Connect via ${viaHub}.`
+        };
       }
 
       if (toZ.city === "USA") {
@@ -5279,7 +5906,8 @@
     }
 
     // Intra-Canton Local Swiss Transport (SBB / SOB / MGB / RhB / TPF / Trams / Local Buses / Ferries)!
-    if (sameCanton && fromZ.city !== "ZÜRICH") {
+    const isZurichMetro = (z) => Boolean(z && (z.city === "ZÜRICH" || z.city === "KLOTEN"));
+    if (sameCanton && !(isZurichMetro(fromZ) && isZurichMetro(toZ))) {
       if (fromZ.isSBBHub && toZ.isSBBHub) modes.push("sbb");
       if (fromZ.localTram && toZ.localTram) modes.push("tram");
       if (fromZ.localBus && toZ.localBus) modes.push("bus");
@@ -5290,8 +5918,8 @@
       return { validModes: modes, roadKm, blockedReason: null };
     }
 
-    // 7. Real-Life Zürich ZVV Network: SBB S-Bahn + VBZ Trams (4/6/9/10/11) + VBZ/VBG Buses (31/69/80/ETH Link/768) + ZSG Ships!
-    if (fromZ.city === "ZÜRICH") {
+    // 7. Real-Life Zürich / Kloten ZVV Network: SBB S-Bahn + VBZ/VBG Trams (4/6/9/10/11) + VBZ/VBG Buses (31/69/80/ETH Link/768) + ZSG Ships!
+    if (isZurichMetro(fromZ) && isZurichMetro(toZ)) {
       // Real Zürich S-Bahn Stations ONLY (HB, Stadelhofen, Oerlikon, Flughafen ZRH, Altstetten, Hardbrücke/Prime Tower, Sihlwald SZU S4!)
       // NOTE: Bürkliplatz (3), Bahnhofstrasse (1), ETH (5), Zoo (29), Grossmünster (40) & Google (2) do NOT have SBB stations!
       const sBahnSet = new Set([0, 28, 31, 4, 32, 18, 66]);
@@ -5670,19 +6298,20 @@
       return { lineBadge: lineName, badgeColor: "#b45309", stops: orient(chain, !toZoo) };
     }
 
-    // 3. REAL ZÜRICH VBZ TRAM LINES (Tram 4, Tram 9, Tram 10, Tram 11, Tram 15)!
-    if (mode === "tram" && fZ.city === "ZÜRICH" && tZ.city === "ZÜRICH") {
-      // Tram 10 Glattalbahn: HB <-> ETH/Unispital <-> USZ/UZH Irchel (44) <-> Oerlikon (31) <-> ZRH Airport (4)
+    // 3. REAL ZÜRICH / KLOTEN VBZ & VBG TRAM LINES (Tram 4, Tram 9, Tram 10 Glattalbahn, Tram 11, Tram 15)!
+    const isZvvCity = (z) => Boolean(z && (z.city === "ZÜRICH" || z.city === "KLOTEN"));
+    if (mode === "tram" && isZvvCity(fZ) && isZvvCity(tZ)) {
+      // Tram 10 Glattalbahn: HB <-> ETH/Unispital <-> USZ/UZH Irchel (44) <-> Oerlikon (31) <-> Kloten Balsberg <-> ZRH Airport (4)
       if (fromId === 4 || toId === 4) {
         const toAir = toId === 4;
         const other = toAir ? fromId : toId;
         const startStops =
           other === 31
-            ? ["Bhf. Oerlikon Ost", "Leutschenbach", "Glattpark", "Lindberghplatz", "Glattbrugg", "Zürich Flughafen"]
+            ? ["Bhf. Oerlikon Ost", "Leutschenbach", "Glattpark", "Glattbrugg", "Kloten Balsberg", "Zürich Flughafen (Kloten)"]
             : other === 44
-            ? ["Universität Irchel", "Milchbuck", "Sternen Oerlikon", "Bhf. Oerlikon Ost", "Glattpark", "Zürich Flughafen"]
-            : ["Bahnhofplatz / HB", "ETH / Unispital", "Universität Irchel", "Milchbuck", "Bhf. Oerlikon Ost", "Zürich Flughafen"];
-        return { lineBadge: "VBZ TRAM 10 (GLATTALBAHN)", badgeColor: "#db2777", stops: orient(startStops, !toAir) };
+            ? ["Universität Irchel", "Milchbuck", "Bhf. Oerlikon Ost", "Glattbrugg", "Kloten Balsberg", "Zürich Flughafen (Kloten)"]
+            : ["Bahnhofplatz / HB", "ETH / Unispital", "Universität Irchel", "Bhf. Oerlikon Ost", "Kloten Balsberg", "Zürich Flughafen (Kloten)"];
+        return { lineBadge: "VBG / VBZ TRAM 10 (GLATTALBAHN)", badgeColor: "#db2777", stops: orient(startStops, !toAir) };
       }
       // Tram 9 / Tram 10 serving USZ / UZH Irchel (44)!
       if (fromId === 44 || toId === 44) {
@@ -5762,15 +6391,15 @@
     }
 
     // 4. REAL ETH LINK SCIENCE CITY SHUTTLE, BUS 80, BUS 69, VBG GLATTALBUS 768, BUS 39/751 & TROLLEYBUS 31!
-    if (mode === "bus" && fZ.city === "ZÜRICH" && tZ.city === "ZÜRICH") {
+    if (mode === "bus" && isZvvCity(fZ) && isZvvCity(tZ)) {
       if (fromId === 4 || toId === 4) {
         const toAir = toId === 4;
         const other = toAir ? fromId : toId;
         return {
-          lineBadge: "VBG GLATTALBUS 768",
+          lineBadge: "VBG GLATTALBUS 768 • KLOTEN",
           badgeColor: "#0284c7",
           stops: orient(
-            [other === 33 ? "Messe / Hallenbad Oerlikon" : "Bhf. Oerlikon Nord", "Glattpark", "Glattbrugg", "Zürich Flughafen (ZRH)"],
+            [other === 33 ? "Messe / Hallenbad Oerlikon" : "Bhf. Oerlikon Nord", "Glattpark", "Glattbrugg", "Kloten Balsberg", "Zürich Flughafen (Kloten)"],
             !toAir
           )
         };
@@ -5848,8 +6477,8 @@
       }
     }
 
-    // 5. REAL ZÜRICH SBB S-BAHN (S2 / S5 / S8 / S11 / S12 / S16 / IR36)!
-    if (mode === "sbb" && fZ.city === "ZÜRICH" && tZ.city === "ZÜRICH") {
+    // 5. REAL ZÜRICH / KLOTEN SBB S-BAHN (S2 / S5 / S8 / S11 / S12 / S16 / IR36)!
+    if (mode === "sbb" && isZvvCity(fZ) && isZvvCity(tZ)) {
       if ((fromId === 0 && toId === 28) || (fromId === 28 && toId === 0)) {
         return {
           lineBadge: "SBB S16 (HIRSCHENGRABEN)",
@@ -5859,7 +6488,7 @@
       }
       if ([31, 4].includes(fromId) || [31, 4].includes(toId)) {
         const involvesAir = fromId === 4 || toId === 4;
-        const line = involvesAir ? "SBB S2 / S16 / IR36 • ZRH" : "SBB S8 / S14 • OERLIKON";
+        const line = involvesAir ? "SBB S2 / S16 / IR36 • KLOTEN ZRH" : "SBB S8 / S14 • OERLIKON";
         const stops = [];
         if (fromId === 32 || toId === 32) stops.push("Zürich Altstetten");
         if (fromId === 18 || toId === 18) stops.push("Zürich Hardbrücke");
@@ -5867,7 +6496,7 @@
         if (![31, 4].every((x) => x === fromId || x === toId)) stops.push("Zürich HB (Weinbergtunnel)");
         stops.push("Zürich Oerlikon");
         if (involvesAir) {
-          stops.push("Zürich Flughafen (ZRH)");
+          stops.push("Zürich Flughafen (Kloten • ZRH)");
         }
         if (fromId === 4 || (fromId === 31 && toId !== 4)) stops.reverse();
         return { lineBadge: line, badgeColor: "#dc2626", stops };
@@ -6436,7 +7065,9 @@
     // 9. REGA HELICOPTER, FLIGHTS (REAL-WORLD AIRLINES BY ROUTE!), ROAD & GONDOLA
     if (mode === "rega") {
       const midHospital =
-        tZ.city === "ZÜRICH"
+        tZ.id === 4 || tZ.city === "KLOTEN"
+          ? "Rega-Center Zürich-Flughafen (Kloten)"
+          : tZ.city === "ZÜRICH"
           ? "USZ Unispital Roof Helipad"
           : `${tZ.city} Rega Base / Kantonsspital`;
       return {
@@ -6452,8 +7083,8 @@
       const cycleVia =
         fZ.city === "USA"
           ? "SF Embarcadero / Bay Trail"
-          : fZ.city === "ZÜRICH"
-          ? "Züri Veloweg / Limmatufer"
+          : fZ.city === "ZÜRICH" || fZ.city === "KLOTEN"
+          ? "Züri / Glattal Veloweg"
           : fZ.city === "BASEL"
           ? "Rhein-Veloweg Basel"
           : fZ.city === "GENÈVE"
@@ -6496,18 +7127,18 @@
 
     // Rega Swiss Air-Rescue (1414) Helicopter Airlift from Mountains to Cities!
     if (mode === "rega") {
-      return player.hasGA ? 45 : player.hasHalbtax ? 95 : 165;
+      return 120;
     }
 
     // Realistic TGV / Eurostar / VIA Rail / EuroCity & Airline Ticket Prices!
     if (mode === "tgv") {
       if (toZ.city === "LONDON" || fromZ.city === "LONDON") {
-        return player.hasHalbtax || player.hasGA ? 78 : 115; // Eurostar Channel Tunnel
+        return 115; // Eurostar Channel Tunnel
       }
       if (toZ.city === "MUNICH" || fromZ.city === "MUNICH") {
-        return player.hasHalbtax || player.hasGA ? 64 : 96; // DB ICE / TGV Munich <-> Paris
+        return 96; // DB ICE / TGV Munich <-> Paris
       }
-      return player.hasHalbtax || player.hasGA ? 54 : 88; // TGV Lyria
+      return 88; // TGV Lyria
     }
     if (mode === "via_rail") {
       return 145; // VIA Rail Canada "The Canadian" (Toronto <-> Vancouver)
@@ -6519,8 +7150,7 @@
       return Math.min(13, Math.max(6, Math.round(5 + km * 0.14)));
     }
     if (mode === "euro_rail") {
-      const baseEu = Math.min(118, Math.max(46, Math.round(38 + km * 0.08)));
-      return player.hasHalbtax || player.hasGA ? Math.round(baseEu * 0.72) : baseEu;
+      return Math.min(118, Math.max(46, Math.round(38 + km * 0.08)));
     }
     if (mode === "united") {
       if ((fromZ.city === "USA" && toZ.city === "NEW YORK") || (fromZ.city === "NEW YORK" && toZ.city === "USA")) return 340;
@@ -6559,30 +7189,26 @@
       return 1180; // Intercontinental long-haul
     }
     if (mode === "publibike") {
-      if (player.hasGA) return 0; // GA / Velo-Pass bonus!
-      const rawBike = Math.min(7, 3 + Math.ceil(km * 0.2));
-      return player.hasHalbtax ? Math.ceil(rawBike * 0.5) : rawBike;
+      return Math.min(7, 3 + Math.ceil(km * 0.2));
     }
     if (mode === "escooter") {
       return Math.min(7, 2 + Math.ceil(km * 0.35)); // CHF 3..7 short-distance e-scooter hop!
     }
     if (mode === "mobility") {
-      const raw = 6 + km * 0.55;
-      return Math.max(10, Math.round(player.hasHalbtax || player.hasGA ? raw * 0.8 : raw));
+      return Math.max(10, Math.round(6 + km * 0.55));
     }
     if (mode === "taxi") return Math.max(15, Math.round(8 + km * 1.6)); // e.g. SFO -> Silicon Valley (42 km) = CHF 75
-    if (mode === "gondola") return player.hasGA || player.hasHalbtax ? 18 : 36;
+    if (mode === "gondola") return 28;
 
     // Rail SBB EuroCity to Munich
     if (mode === "sbb" && (toZ.city === "MUNICH" || fromZ.city === "MUNICH")) {
-      return player.hasHalbtax || player.hasGA ? 44 : 68; // SBB EuroCity EC 196
+      return 68; // SBB EuroCity EC 196
     }
 
-    if (player.hasGA) return 0;
     let full = TRANSIT_MODES[mode].baseFare;
     if (toZ.isUetliberg || fromZ.isUetliberg) full = 9; // ZVV 3-Zone Uetliberg ticket
     else if (mode === "sbb" && km > 15) full = Math.max(22, Math.round(8 + km * 0.28)); // Realistic SBB InterCity fare
-    return player.hasHalbtax ? Math.ceil(full * 0.5) : full;
+    return full;
   }
 
   function getStationFilteredModes(fromZoneId, toZoneId, stationMode = null) {
@@ -6661,16 +7287,19 @@
       .filter((d) => d.subDistrict && d.subDistrict.id !== curSubId)
       .map((d) => {
         const sp = d.subDistrict;
-        const lineList = Array.isArray(sp.metroLines) ? sp.metroLines.join(" / ") : sp.metroLineCode || "M1";
+        const rawLines = Array.isArray(sp.metroLines) ? sp.metroLines : [sp.metroLineCode || "M1"];
+        const lineList = rawLines.join(" / ");
+        const compactList = rawLines.length > 5 ? `${rawLines.slice(0, 5).join("/")} +${rawLines.length - 5}` : rawLines.join("/");
         return {
           id: zoneId,
           shDistrictId: sp.id,
           city: (zObj && zObj.city) || (meta && meta.cityName) || "CITY",
           country: (zObj && zObj.country) || "INTL",
-          metroLines: sp.metroLines || ["M1"],
+          metroLines: rawLines,
           linePreview: lineList,
+          shortLinePreview: compactList,
           shortName: sp.shortLabel,
-          subtitle: `${sp.ringZone || sp.enName}  •  🚇 ${lineList}${sp.landmarkLabel ? "  •  " + sp.landmarkLabel : ""}`
+          subtitle: `${sp.ringZone || sp.enName}  •  🚇 ${compactList}${sp.landmarkLabel ? "  •  " + sp.landmarkLabel : ""}`
         };
       });
     if (cityZones.length === 0) return null;
@@ -6935,6 +7564,13 @@
     WEAPON_TYPES,
     HERO_SKILLS,
     SHOPS,
+    WORLD_CURRENCIES,
+    getCurrencyForCountry,
+    getCurrencyForZone,
+    getCityCostOfLivingMultiplier,
+    convertChfToLocalAmount,
+    formatLocalMoney,
+    getEffectiveShopItemPriceChf,
     ZONES,
     ENEMY_TEMPLATES,
     getZoneCantonCode,
@@ -6955,6 +7591,7 @@
     rollZoneWeather,
     computeRoadDistanceKm,
     isSwissZone,
+    hasDirectCommercialFlight,
     getRouteTransportInfo,
     getStationFilteredModes,
     getReachableCityGroups,

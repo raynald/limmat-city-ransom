@@ -29,20 +29,20 @@
   function toggleHolidayMode() {
     return setHolidayMode(!holidayModeEnabled);
   } // "en" | "zh" | "de"
-  const GAME_VERSION = "3.0.0";
+  const GAME_VERSION = "3.1.0";
 
   const I18N = {
     en: {
       langLabel: "LANG: EN",
-      gameTitle: "LIMMAT CITY RANSOM",
-      gameSub: "26 SWISS CANTON HEROES • BRANCHING STORY RPG",
+      gameTitle: "GLOBAL CITY RANSOM",
+      gameSub: "26 WORLD HEROES • 27-COUNTRY OPEN-WORLD RPG",
       headerSubtitle: "",
       holidayGreeting: "🎄 MERRY CHRISTMAS & HAPPY NEW YEAR 2027 🎆",
       btnHolidayOn: "🎄 HOLIDAY: ON",
       btnHolidayOff: "🎄 HOLIDAY: OFF",
       holidayGiftToast: "🎁 MERRY CHRISTMAS & HAPPY NEW YEAR! +CHF 50 HOLIDAY GIFT!",
       btnMission: "MISSION GUIDE [B]",
-      btnCantons: "26 CANTONS [C]",
+      btnCantons: "WORLD MISSIONS [C]",
       btnStats: "STATS [TAB]",
       btnCrtOff: "CRT: OFF",
       btnCrtOn: "CRT: ON",
@@ -62,14 +62,14 @@
       titleLine4: "4. COMPLETE MISSIONS & SPECIAL OPS — Success OR Failure dynamically branches the story!",
       titleLine5: "5. SWITCH UI LANGUAGE ANYTIME: English • 中文 • Deutsch!",
       titleStartBtn: "CLICK OR PRESS [ENTER / SPACE] TO CHOOSE YOUR START CITY (RANDOM HERO)!",
-      citySelectTitle: "CHOOSE YOUR START CITY (26 COUNTRIES • 1 CITY PER COUNTRY • RANDOM HERO!)",
-      citySelectHint: "[◄/►/▲/▼ or CLICK] Pick Start City   •   [R] Random City   •   [ENTER] Launch with Random Hero!",
+      citySelectTitle: "CHOOSE YOUR START CITY (27 COUNTRIES & REGIONS • WORLD HEROES!)",
+      citySelectHint: "[◄/►/▲/▼ or CLICK] Pick Start City   •   [R] Random City   •   [ENTER] Launch with Random World Hero!",
       cityRandomBtn: "🎲 RANDOM CITY [R]",
-      cityRandomHeroLabel: "🎲 RANDOM HERO AT LAUNCH",
-      cityRandomHeroSub: "Auto-assigned from 26 Heroes (104 Skills)!",
-      heroSelectTitle: "CHOOSE YOUR SWISS CANTON HERO (26 CANTON FLAG CHAMPIONS!)",
-      heroSelectHint: "[◄/►/▲/▼ or CLICK] Pick Canton   •   [R] Random   •   [ENTER] Start Story in Home Canton!",
-      heroRandomBtn: "🎲 RANDOM CANTON [R]",
+      cityRandomHeroLabel: "🎲 RANDOM WORLD HERO",
+      cityRandomHeroSub: "Auto-assigned from 26 World Heroes (104 Skills)!",
+      heroSelectTitle: "CHOOSE YOUR WORLD HERO (26 MYTHIC HEROES • 104 SKILLS!)",
+      heroSelectHint: "[◄/►/▲/▼ or CLICK] Pick World Hero   •   [R] Random   •   [ENTER] Launch World Campaign!",
+      heroRandomBtn: "🎲 RANDOM HERO [R]",
       primaryAttr: "CLASS",
       passiveTag: "PASSIVE",
       ultTag: "LV.6 ULT",
@@ -93,7 +93,7 @@
       hudHexed: "HEXED",
       hudSlept: "ASLEEP",
       mysteryFullRestore: "❓ SERENDIPITY: FULL HP & MP!!",
-      mysteryJackpot: "❓ SERENDIPITY: +CHF {chf} JACKPOT!!",
+      mysteryJackpot: "❓ SERENDIPITY: +{chf} JACKPOT!!",
       mysteryAlly: "❓ SERENDIPITY: {ally} JOINS YOUR FIGHT!!",
       mysteryDizzy: "❓ BAD LUCK: DIZZY TRAP! (3s)",
       mysteryPoison: "❓ BAD LUCK: POISONED! (VERY SLOW)",
@@ -115,9 +115,9 @@
       weatherIndoor: "INDOOR",
       nightfallWarn: "🌙 NIGHTFALL! ENEMIES ARE FASTER & MUCH HARDER TO BEAT!",
       daybreakMsg: "☀️ DAYBREAK! NOCTURNAL ENEMY FRENZY SUBSIDES!",
-      cantonsModalTitle: "🇨🇭 SWISS CONFEDERATION PASSPORT — ALL 26 CANTONS",
-      cantonsModalSub: "Complete the mission in ALL 26 Swiss Cantons via SBB to break Big Ueli's Final Shield!",
-      cantonsResume: "[C / ESC] RESUME   •   ENTER ANY SBB BAHNHOF [E] TO TRAVEL ACROSS ALL 26 CANTONS",
+      cantonsModalTitle: "🌍 WORLD MISSIONS PASSPORT — ALL 27 COUNTRIES & REGIONS",
+      cantonsModalSub: "Every country has its own local story mission! Defeat local squads, Scene Leaders & explore each city!",
+      cantonsResume: "[C / ESC] RESUME   •   FLY OR RIDE RAIL [E] TO COMPLETE MISSIONS WORLDWIDE",
       cantonDoneTag: "✓ DONE",
       cantonTodoTag: "○ TODO",
       cantonHereTag: "★ HERE",
@@ -159,20 +159,20 @@
       statsResume: "PRESS [TAB / ESC] TO RESUME   •   [B] MISSION BRIEFING",
       victoryTitle: "MISSION ACCOMPLISHED! AMBASSADOR RESCUED!",
       altarTitle: "⚱️ ALTAR OF HEROES — YOUR HERO HAS FALLEN!",
-      altarSub: "Higher Hero Levels require more Swiss Francs (CHF) to resurrect!",
+      altarSub: "Higher Hero Levels require more local funds to resurrect!",
       altarHeroLine: "{hero}  •  LEVEL {lv}",
-      altarCostLine: "RESURRECTION COST:  CHF {cost}",
-      altarWalletLine: "YOUR WALLET:  CHF {chf}",
-      altarReviveBtn: "[ENTER / SPACE / J]  PAY CHF {cost} TO RESURRECT AT FULL HP & MP!",
-      altarBrokeWarn: "⚠️ INSUFFICIENT FUNDS! You need CHF {cost} (short by CHF {short})!",
-      altarSwisslosBtn: "[L] TRY EMERGENCY SWISSLOS SCRATCH (CHF 10 — WIN UP TO CHF 600)",
-      altarBailoutBtn: "[B] CONSULATE EMERGENCY BAILOUT TO BAHNHOFSTRASSE (COSTS ALL CHF & 50% XP)",
+      altarCostLine: "RESURRECTION COST:  {cost}",
+      altarWalletLine: "YOUR WEALTH:  {chf}",
+      altarReviveBtn: "[ENTER / SPACE / J]  PAY {cost} TO RESURRECT AT FULL HP & MP!",
+      altarBrokeWarn: "⚠️ INSUFFICIENT FUNDS! You need {cost} (short by {short})!",
+      altarSwisslosBtn: "[L] TRY EMERGENCY LUCKY SCRATCH ({ticket} — WIN UP TO {jackpot})",
+      altarBailoutBtn: "[B] CONSULATE EMERGENCY BAILOUT (COSTS ALL FUNDS & 50% XP)",
       altarRestartBtn: "[R] START A NEW CAMPAIGN",
-      altarRevivedMsg: "⚱️ RESURRECTING (-CHF {cost})...",
+      altarRevivedMsg: "⚱️ RESURRECTING (-{cost})...",
       altarBailoutMsg: "🏥 EMERGENCY BAILOUT TO BAHNHOFSTRASSE!",
-      autoReviveToast: "⚱️ ALTAR RESURRECTION (-CHF {cost}) — 10s!",
+      autoReviveToast: "⚱️ ALTAR RESURRECTION (-{cost}) — 10s!",
       resurrectBannerTitle: "⚱️ HERO FALLEN — ALTAR RESURRECTION IN PROGRESS ({sec}s)",
-      resurrectBannerSubPaid: "Paid CHF {cost}  •  Remaining Wallet: CHF {chf}  •  Recharging 100% HP & MP",
+      resurrectBannerSubPaid: "Paid {cost}  •  Remaining Wealth: {chf}  •  Recharging 100% HP & MP",
       resurrectBannerSubFree: "🐂 ANCESTRAL REINCARNATION (FREE)  •  Recharging 100% HP & MP",
       resurrectCompleteToast: "✨ HERO RESURRECTED! FULL HP & MP RESTORED!",
       hudRobotHp: "BOT",
@@ -283,15 +283,15 @@
     },
     zh: {
       langLabel: "语言: 中文",
-      gameTitle: "利马特河物语：瑞士26州剧情RPG",
-      gameSub: "瑞士26州旗帜英雄 • 多分支命运剧情RPG",
+      gameTitle: "全球城市物语：Global City Ransom",
+      gameSub: "26位世界英雄 • 27国专属剧情与实景城市RPG",
       headerSubtitle: "",
       holidayGreeting: "🎄 圣诞快乐 · 2027 新年大吉 🎆",
       btnHolidayOn: "🎄 节日主题: 开",
       btnHolidayOff: "🎄 节日主题: 关",
       holidayGiftToast: "🎁 圣诞快乐 · 新年大吉！获赠节日红包 +CHF 50！",
       btnMission: "任务指南 [B]",
-      btnCantons: "瑞士26州 [C]",
+      btnCantons: "全球任务 [C]",
       btnStats: "状态 [TAB]",
       btnCrtOff: "扫描线: 关",
       btnCrtOn: "扫描线: 开",
@@ -311,14 +311,14 @@
       titleLine4: "4. 自由接取剧情任务与特别行动 —— 任务【成功】或【失败】都会真正改变剧情走向！",
       titleLine5: "5. 随时切换纯正界面语言：English • 中文 • Deutsch！",
       titleStartBtn: "点击画面或按 [ENTER / 空格] 选择出发城市（开局随机英雄）！",
-      citySelectTitle: "选择你的出发城市（全球 26 国 · 一国一城 · 开局随机英雄！）",
-      citySelectHint: "[方向键 / 点击] 选择出发城市   •   [R] 随机城市   •   [ENTER] 随机英雄立即启程！",
+      citySelectTitle: "选择你的出发城市（全球 27 国与地区 · 专属国家剧情 · 随机世界英雄！）",
+      citySelectHint: "[方向键 / 点击] 选择出发城市   •   [R] 随机城市   •   [ENTER] 随机世界英雄立即启程！",
       cityRandomBtn: "🎲 随机城市 [R]",
-      cityRandomHeroLabel: "🎲 开局随机分配英雄",
-      cityRandomHeroSub: "从 26 位英雄 (104 技能) 中随机出战！",
-      heroSelectTitle: "选择你的瑞士州代表英雄（26州州旗服饰 · 104技能 · 家乡州开局！）",
-      heroSelectHint: "[方向键 / 点击] 选择瑞士州   •   [R] 随机州   •   [ENTER] 直接在家乡州开启剧情！",
-      heroRandomBtn: "🎲 随机瑞士州 [R]",
+      cityRandomHeroLabel: "🎲 开局随机世界英雄",
+      cityRandomHeroSub: "从 26 位世界英雄 (104 技能) 中随机出战！",
+      heroSelectTitle: "选择你的世界英雄（26位神话英雄 · 104技能！）",
+      heroSelectHint: "[方向键 / 点击] 选择世界英雄   •   [R] 随机英雄   •   [ENTER] 开启全球剧情！",
+      heroRandomBtn: "🎲 随机英雄 [R]",
       primaryAttr: "定位",
       passiveTag: "被动",
       ultTag: "6级大招",
@@ -342,7 +342,7 @@
       hudHexed: "妖术变蛙",
       hudSlept: "催眠",
       mysteryFullRestore: "❓ 奇遇问号箱：生命&魔法全满！！",
-      mysteryJackpot: "❓ 奇遇问号箱：暴富 +CHF {chf}！！",
+      mysteryJackpot: "❓ 奇遇问号箱：暴富 +{chf}！！",
       mysteryAlly: "❓ 奇遇问号箱：{ally}出来帮你助战！！",
       mysteryDizzy: "❓ 霉运问号箱：眩晕眼花！(3秒)",
       mysteryPoison: "❓ 霉运问号箱：中毒减速！(步履维艰)",
@@ -364,9 +364,9 @@
       weatherIndoor: "室内",
       nightfallWarn: "🌙 夜幕降临！敌人移速暴增、更加凶猛难缠！",
       daybreakMsg: "☀️ 黎明破晓！夜晚敌人狂暴消退！",
-      cantonsModalTitle: "🇨🇭 瑞士联邦通行证 —— 全境 26 州任务与州旗总览",
-      cantonsModalSub: "乘 SBB 列车完成瑞士全部 26 个州的任务，方可击破最终头目联邦护盾通关！",
-      cantonsResume: "按 [C / ESC] 返回街道   •   在任意 SBB 火车站按 [E] 乘车前往各州完成任务",
+      cantonsModalTitle: "🌍 全球 27 国任务护照 —— 各国专属剧情与通关进度",
+      cantonsModalSub: "全球每个国家与地区均拥有专属任务！击败当地敌人、场景首领并探索地标即可通关！",
+      cantonsResume: "按 [C / ESC] 返回街道   •   乘航班或跨国高铁 [E] 环游全球完成 27 国任务",
       cantonDoneTag: "✓ 已完成",
       cantonTodoTag: "○ 待完成",
       cantonHereTag: "★ 当前",
@@ -408,20 +408,20 @@
       statsResume: "按 [TAB / ESC] 返回游戏   •   [B] 任务简报",
       victoryTitle: "任务圆满完成！成功解救瑞士大使！",
       altarTitle: "⚱️ 英雄祭坛 — 你的英雄已阵亡！",
-      altarSub: "英雄等级越高，在祭坛买活复活所需的瑞士法郎 (CHF) 越昂贵！",
+      altarSub: "英雄等级越高，在祭坛买活复活所需的当地货币越昂贵！",
       altarHeroLine: "{hero}  •  当前等级 LV.{lv}",
-      altarCostLine: "祭坛买活费用:  CHF {cost}",
-      altarWalletLine: "当前钱包余额:  CHF {chf}",
-      altarReviveBtn: "[ENTER / 空格 / J]  支付 CHF {cost} 立即满血满蓝复活！",
-      altarBrokeWarn: "⚠️ 余额不足以买活！需要 CHF {cost}（还差 CHF {short}）！",
-      altarSwisslosBtn: "[L] 孤注一掷刮一张瑞士彩票 (CHF 10 — 最高赢 CHF 600)",
-      altarBailoutBtn: "[B] 领事馆紧急救援回班霍夫大街（清空全部现金并损失50%经验）",
+      altarCostLine: "祭坛买活费用:  {cost}",
+      altarWalletLine: "当前总财富:  {chf}",
+      altarReviveBtn: "[ENTER / 空格 / J]  支付 {cost} 立即满血满蓝复活！",
+      altarBrokeWarn: "⚠️ 余额不足以买活！需要 {cost}（还差 {short}）！",
+      altarSwisslosBtn: "[L] 孤注一掷刮一张幸运彩票 ({ticket} — 最高赢 {jackpot})",
+      altarBailoutBtn: "[B] 领事馆紧急救援（清空全部现金并损失50%经验）",
       altarRestartBtn: "[R] 重新开始新游戏",
-      altarRevivedMsg: "⚱️ 圣光祭坛复活中 (-CHF {cost})…",
+      altarRevivedMsg: "⚱️ 圣光祭坛复活中 (-{cost})…",
       altarBailoutMsg: "🏥 领事馆紧急救援回班霍夫大街！",
-      autoReviveToast: "⚱️ 自动扣除 CHF {cost} 开启10秒复活仪式！",
+      autoReviveToast: "⚱️ 自动扣除 {cost} 开启10秒复活仪式！",
       resurrectBannerTitle: "⚱️ 英雄阵亡 —— 圣光祭坛正在复活英雄 ({sec}秒)",
-      resurrectBannerSubPaid: "已自动扣除 CHF {cost}  •  剩余余额: CHF {chf}  •  正在充满100%生命与魔法",
+      resurrectBannerSubPaid: "已自动扣除 {cost}  •  剩余总财富: {chf}  •  正在充满100%生命与魔法",
       resurrectBannerSubFree: "🐂 牛头人先祖重生（免费）  •  正在充满100%生命与魔法",
       resurrectCompleteToast: "✨ 英雄满血满蓝复活归来！！",
       hudRobotHp: "机甲",
@@ -532,15 +532,15 @@
     },
     de: {
       langLabel: "SPRACHE: DE",
-      gameTitle: "LIMMAT CITY RANSOM",
-      gameSub: "26 SCHWEIZER KANTONSHELDEN • STORY-RPG",
+      gameTitle: "GLOBAL CITY RANSOM",
+      gameSub: "26 WELTHELDEN • 27-LÄNDER OPEN-WORLD RPG",
       headerSubtitle: "",
       holidayGreeting: "🎄 FROHE WEIHNACHTEN & EIN GUTES NEUES JAHR 2027 🎆",
       btnHolidayOn: "🎄 FESTTAG: EIN",
       btnHolidayOff: "🎄 FESTTAG: AUS",
       holidayGiftToast: "🎁 FROHE FESTTAGE & GUTES NEUES JAHR! +CHF 50 GESCHENK!",
       btnMission: "MISSIONS-GUIDE [B]",
-      btnCantons: "26 KANTONE [C]",
+      btnCantons: "WELTMISSIONEN [C]",
       btnStats: "WERTE [TAB]",
       btnCrtOff: "CRT: AUS",
       btnCrtOn: "CRT: EIN",
@@ -560,14 +560,14 @@
       titleLine4: "4. WÄHLE MISSIONEN & DIALOGE — Erfolg ODER Scheitern verändert den Story-Verlauf!",
       titleLine5: "5. SPRACHE JEDERZEIT WECHSELN: English • 中文 • Deutsch!",
       titleStartBtn: "KLICKEN ODER [ENTER / LEERTASTE] ZUR STARTSTADT-AUSWAHL (ZUFALLSHELD)!",
-      citySelectTitle: "WÄHLE DEINE STARTSTADT (26 LÄNDER • 1 STADT PRO LAND • ZUFALLSHELD!)",
+      citySelectTitle: "WÄHLE DEINE STARTSTADT (27 LÄNDER & REGIONEN • WELTHELDEN!)",
       citySelectHint: "[PFEILTASTEN / KLICK] Stadt wählen   •   [R] Zufall   •   [ENTER] Mit Zufallsheld starten!",
       cityRandomBtn: "🎲 ZUFALLSSTADT [R]",
-      cityRandomHeroLabel: "🎲 ZUFALLSHELD BEIM START",
-      cityRandomHeroSub: "Automatisch aus 26 Helden (104 Skills)!",
-      heroSelectTitle: "WÄHLE DEINEN SCHWEIZER KANTONSHELDEN (26 KANTONE · START IM HEIMATKANTON!)",
-      heroSelectHint: "[PFEILTASTEN / KLICK] Kanton wählen   •   [R] Zufall   •   [ENTER] Story im Heimatkanton starten!",
-      heroRandomBtn: "🎲 ZUFALLS-KANTON [R]",
+      cityRandomHeroLabel: "🎲 ZUFÄLLIGER WELTHELD",
+      cityRandomHeroSub: "Automatisch aus 26 Welthelden (104 Skills)!",
+      heroSelectTitle: "WÄHLE DEINEN WELTHELDEN (26 MYTHISCHE HELDEN • 104 SKILLS!)",
+      heroSelectHint: "[PFEILTASTEN / KLICK] Weltheld wählen   •   [R] Zufall   •   [ENTER] Welt-Kampagne starten!",
+      heroRandomBtn: "🎲 ZUFALLSHELD [R]",
       primaryAttr: "KLASSE",
       passiveTag: "PASSIV",
       ultTag: "ST.6 ULT",
@@ -591,7 +591,7 @@
       hudHexed: "VERHEXT",
       hudSlept: "SCHLAF",
       mysteryFullRestore: "❓ GLÜCKSBOX: VOLLE LP & MP!!",
-      mysteryJackpot: "❓ GLÜCKSBOX: +CHF {chf} JACKPOT!!",
+      mysteryJackpot: "❓ GLÜCKSBOX: +{chf} JACKPOT!!",
       mysteryAlly: "❓ GLÜCKSBOX: {ally} KÄMPFT FÜR DICH!!",
       mysteryDizzy: "❓ PECHBOX: SCHWINDEL-FALLE! (3s)",
       mysteryPoison: "❓ PECHBOX: VERGIFTET! (SEHR LANGSAM)",
@@ -613,9 +613,9 @@
       weatherIndoor: "INNEN",
       nightfallWarn: "🌙 NACHTEINBRUCH! GEGNER SIND VIEL SCHNELLER & HÄRTER!",
       daybreakMsg: "☀️ TAGESANBRUCH! DIE NACHTGEFAHR LÄSST NACH!",
-      cantonsModalTitle: "🇨🇭 EIDGENOSSENSCHAFTS-PASS — ALLE 26 SCHWEIZER KANTONE",
-      cantonsModalSub: "Schliesse in ALLEN 26 Schweizer Kantonen per SBB die Mission ab, um Big Uelis Schild zu brechen!",
-      cantonsResume: "[C / ESC] WEITER   •   AM SBB-BAHNHOF [E] IN ALLE 26 KANTONE REISEN",
+      cantonsModalTitle: "🌍 WELTMISSIONS-PASS — ALLE 27 LÄNDER & REGIONEN",
+      cantonsModalSub: "Jedes Land hat eine eigene lokale Story-Mission! Besiege Gegner, Anführer & erkunde die Stadt!",
+      cantonsResume: "[C / ESC] WEITER   •   PER FLUG ODER ZUG [E] MISSIONEN WELTWEIT ABSCHLIESSEN",
       cantonDoneTag: "✓ ERLEDIGT",
       cantonTodoTag: "○ OFFEN",
       cantonHereTag: "★ HIER",
@@ -657,20 +657,20 @@
       statsResume: "[TAB / ESC] WEITER   •   [B] MISSIONS-BRIEFING",
       victoryTitle: "MISSION ERFÜLLT! BOTSCHAFTER GERETTET!",
       altarTitle: "⚱️ ALTAR DER HELDEN — DEIN HELD IST GEFALLEN!",
-      altarSub: "Je höher die Heldenstufe, desto teurer ist die Wiederbelebung in CHF!",
+      altarSub: "Je höher die Heldenstufe, desto teurer ist die Wiederbelebung!",
       altarHeroLine: "{hero}  •  STUFE {lv}",
-      altarCostLine: "WIEDERBELEBUNGSKOSTEN:  CHF {cost}",
-      altarWalletLine: "DEIN GUTHABEN:  CHF {chf}",
-      altarReviveBtn: "[ENTER / LEERTASTE / J]  CHF {cost} ZAHLEN & VOLL WIEDERBELEBEN!",
-      altarBrokeWarn: "⚠️ NICHT GENUG CHF! Du brauchst CHF {cost} (es fehlen CHF {short})!",
-      altarSwisslosBtn: "[L] NOTFALL-SWISSLOS RUBBELN (CHF 10 — BIS CHF 600 GEWINNEN)",
-      altarBailoutBtn: "[B] NOTFALL-RÜCKTRANSPORT ZUR BAHNHOFSTRASSE (KOSTET ALLE CHF & 50% EP)",
+      altarCostLine: "WIEDERBELEBUNGSKOSTEN:  {cost}",
+      altarWalletLine: "DEIN VERMÖGEN:  {chf}",
+      altarReviveBtn: "[ENTER / LEERTASTE / J]  {cost} ZAHLEN & VOLL WIEDERBELEBEN!",
+      altarBrokeWarn: "⚠️ NICHT GENUG GELD! Du brauchst {cost} (es fehlen {short})!",
+      altarSwisslosBtn: "[L] NOTFALL-GLÜCKSLOS RUBBELN ({ticket} — BIS {jackpot} GEWINNEN)",
+      altarBailoutBtn: "[B] NOTFALL-RÜCKTRANSPORT (KOSTET ALLES GELD & 50% EP)",
       altarRestartBtn: "[R] NEUE KAMPAGNE STARTEN",
-      altarRevivedMsg: "⚱️ WIEDERBELEBUNG LÄUFT (-CHF {cost})…",
+      altarRevivedMsg: "⚱️ WIEDERBELEBUNG LÄUFT (-{cost})…",
       altarBailoutMsg: "🏥 NOTFALL-RETTUNG ZUR BAHNHOFSTRASSE!",
-      autoReviveToast: "⚱️ ALTAR-WIEDERBELEBUNG (-CHF {cost}) — 10s!",
+      autoReviveToast: "⚱️ ALTAR-WIEDERBELEBUNG (-{cost}) — 10s!",
       resurrectBannerTitle: "⚱️ HELD GEFALLEN — AUFERSTEHUNG AM ALTAR ({sec}s)",
-      resurrectBannerSubPaid: "CHF {cost} abgezogen  •  Restguthaben: CHF {chf}  •  100% LP & MP laden",
+      resurrectBannerSubPaid: "{cost} abgezogen  •  Restvermögen: {chf}  •  100% LP & MP laden",
       resurrectBannerSubFree: "🐂 AHNEN-REINKARNATION (GRATIS)  •  100% LP & MP laden",
       resurrectCompleteToast: "✨ HELD WIEDERAUFERSTANDEN! VOLLE LP & MP!",
       hudRobotHp: "MECH",
@@ -1606,6 +1606,9 @@
       if (el) el.textContent = val;
     };
     setTxt("marquee-h1", t("gameTitle"));
+    if (document.title !== undefined) {
+      document.title = `${t("gameTitle")}: ${t("gameSub")}`;
+    }
     setTxt("btn-lang", t("langLabel"));
     setTxt("btn-mission", t("btnMission"));
     setTxt("btn-cantons", t("btnCantons"));
@@ -1790,16 +1793,16 @@
     drawRoundedBox(ctx, 456, 520, 428, 68, 10, "#14263d", "#38bdf8", 1.8);
     const rpgCardTitle =
       currentLang === "zh"
-        ? "🎭 剧情向 RPG：选州英雄 → 家乡州直接开局 → 任务成败改写命运！"
+        ? "🎭 全球城市开放世界 RPG：27 国专属剧情 • 任务成败改写命运！"
         : currentLang === "de"
-        ? "🎭 STORY-RPG: KANTON → START IM HEIMATKANTON → VERZWEIGTE STORY!"
-        : "🎭 BRANCHING STORY RPG: PICK CANTON → START AT HOME → SHAPE FATE!";
+        ? "🎭 GLOBALES OPEN-WORLD RPG: 27 LÄNDER-MISSIONEN • VERZWEIGTE STORY!"
+        : "🎭 GLOBAL OPEN-WORLD RPG: 27 COUNTRY MISSIONS • SHAPE YOUR FATE!";
     const rpgCardSub =
       currentLang === "zh"
-        ? "全瑞 + 25国 + 硅谷 140 个场景、VIA铁路与a16z创投 • 任务成败解锁 4 种结局"
+        ? "26 位世界英雄 × 104 技能 • 真实城市建筑高度与全网地铁/高铁 • 4 种结局"
         : currentLang === "de"
-        ? "140 Zonen (Schweiz, 25 Länder & Silicon Valley) • Erfolg & Scheitern formen 4 Enden"
-        : "140 Zones (26 Swiss Cantons, 25 Countries & Silicon Valley) • 4 Branching Endings";
+        ? "26 Welthelden × 104 Skills • Echte Stadtskylines & Metro-Netze • 4 Enden"
+        : "26 World Heroes × 104 Skills • Real City Skylines & Metro Networks • 4 Endings";
     drawCrispText(ctx, rpgCardTitle, 670, 545, { size: 12.5, align: "center", color: "#fde047", outline: null });
     drawCrispText(ctx, rpgCardSub, 670, 570, { size: 11.5, align: "center", color: "#bae6fd", outline: null });
 
@@ -1939,9 +1942,9 @@
     });
   }
 
-  // --- 26 PLAYABLE START CITIES WORLDWIDE — STRICTLY 1 CITY PER COUNTRY (ZERO DUPLICATE COUNTRIES! RANDOM HERO AT LAUNCH!) ---
+  // --- 27 PLAYABLE START CITIES WORLDWIDE (26 COUNTRIES + HONG KONG SAR • RANDOM HERO AT LAUNCH!) ---
   const START_CITIES = [
-    // Row 1: Flagship Multi-District Open Worlds & Asia
+    // Row 1: Flagship Multi-District Open Worlds & Asia Hubs
     { id: "zurich", zoneId: 0, country: "CH", isSwiss: true, regionTag: "SWITZERLAND", accent: "#dc2626",
       name: { en: "Zürich", zh: "苏黎世", de: "Zürich" },
       sub: { en: "Zürich HB • VBZ • SBB", zh: "苏黎世总站 • 利马特河", de: "Zürich HB • VBZ • SBB" },
@@ -1950,16 +1953,20 @@
       name: { en: "Shanghai", zh: "上海", de: "Shanghai" },
       sub: { en: "632m Tower • Metro 1-18 • Maglev", zh: "632m上海中心 • 地铁1-18 • 磁浮", de: "632m Tower • Metro 1-18 • Maglev" },
       desc: { en: "11 Real Districts • Outer/Middle/Inner Rings (外/中/内环) • Maglev 431 & Metro 1–18!", zh: "11大实景城区 • 外环/中环/内环高架 • 磁浮431与地铁1-18号线全网！", de: "11 Bezirke • Außen-/Mittel-/Innenring • Maglev 431 & Metro 1–18!" } },
+    { id: "hongkong", zoneId: 125, country: "HK", isSwiss: false, regionTag: "HONG KONG • MTR", accent: "#de2910",
+      name: { en: "Hong Kong", zh: "香港", de: "Hongkong" },
+      sub: { en: "Victoria Harbour • MTR 10 Lines", zh: "维多利亚港 • 港铁全线 • 叮叮车", de: "Victoria Harbour • MTR 10 Linien" },
+      desc: { en: "Central, Tsim Sha Tsui, Mong Kok, Victoria Peak & ALL 10 MTR Rail Lines + Ding Ding Tram!", zh: "中环、尖沙咀、旺角、太平山与维港 —— 港铁10大线路、机场快线与叮叮车！", de: "Central, Kowloon, Victoria Peak & alle 10 MTR-Linien + Ding-Ding-Tram!" } },
     { id: "sf_bay", zoneId: 132, country: "US", isSwiss: false, regionTag: "USA • BAY AREA", accent: "#ea580c",
       name: { en: "San Francisco", zh: "旧金山", de: "San Francisco" },
       sub: { en: "Golden Gate • Silicon Valley", zh: "金门大桥 • 硅谷湾区", de: "Golden Gate • Silicon Valley" },
       desc: { en: "Unified SF Bay Area & Silicon Valley — Golden Gate, SFO, US-101, Caltrain & Waymo!", zh: "旧金山湾区与硅谷全图 —— 金门大桥、SFO、101高速、Caltrain与Waymo！", de: "SF Bay Area & Silicon Valley — Golden Gate, SFO, US-101 & Waymo!" } },
+
+    // Row 2: North America & Asia-Pacific
     { id: "toronto", zoneId: 37, country: "CA", isSwiss: false, regionTag: "CANADA", accent: "#dc2626",
       name: { en: "Toronto", zh: "多伦多", de: "Toronto" },
-      sub: { en: "CN Tower • TTC Streetcar", zh: "CN塔 • TTC街车", de: "CN Tower • TTC Tram" },
-      desc: { en: "CN Tower, Gardiner Expressway, TTC Streetcars & VIA Rail Canada!", zh: "加拿大国家电视塔、加德纳高架、TTC街车与VIA铁路！", de: "CN Tower, Gardiner Expressway, TTC Tram & VIA Rail!" } },
-
-    // Row 2: Asia-Pacific & Oceania
+      sub: { en: "CN Tower • TTC Subway & Streetcar", zh: "CN塔 • TTC地铁与街车", de: "CN Tower • TTC U-Bahn & Tram" },
+      desc: { en: "CN Tower, Gardiner Expressway, TTC Subway Lines 1–6, Streetcars & VIA Rail!", zh: "加拿大国家电视塔、加德纳高架、TTC地铁全线、街车与VIA铁路！", de: "CN Tower, Gardiner Expressway, TTC Linien 1–6 & VIA Rail!" } },
     { id: "tokyo", zoneId: 26, country: "JP", isSwiss: false, regionTag: "JAPAN", accent: "#ec4899",
       name: { en: "Tokyo", zh: "东京", de: "Tokio" },
       sub: { en: "Tokyo Tower • Shibuya • JR", zh: "东京塔 • 涩谷 • 山手线", de: "Tokyo Tower • Shibuya • JR" },
@@ -2098,9 +2105,14 @@
       ctx.restore();
     }
 
-    // Header + Language Switcher Pills (EN / 中文 / DE)
+    // Header + Global City Ransom Emblem + Language Switcher Pills (EN / 中文 / DE)
     drawRoundedBox(ctx, 20, 12, W - 40, 54, 12, holOn ? "#14532d" : "#1e293b", "#facc15", 2.5);
-    drawCrispText(ctx, `🌍 ${t("citySelectTitle")}`, 40, 46, { size: 19.5, color: "#fde047" });
+    if (window.ZCR && window.ZCR.drawGlobalCityLogo) {
+      window.ZCR.drawGlobalCityLogo(ctx, 32, 19, 40, time);
+      drawCrispText(ctx, t("citySelectTitle"), 84, 46, { size: 19.5, color: "#fde047" });
+    } else {
+      drawCrispText(ctx, `🌍 ${t("citySelectTitle")}`, 40, 46, { size: 19.5, color: "#fde047" });
+    }
     const langs = [
       { id: "en", label: "ENGLISH" },
       { id: "zh", label: "中文" },
@@ -2305,14 +2317,16 @@
       color: "#fca5a5"
     });
 
+    const activeZ = window.ZCR && window.ZCR.getActiveZone ? window.ZCR.getActiveZone() : null;
+    const fmtM = (v) => (window.ZCR && window.ZCR.formatLocalMoney ? window.ZCR.formatLocalMoney(v, activeZ) : `CHF ${v}`);
     drawRoundedBox(ctx, 240, 352, W - 480, 142, 12, "#162033", "#ef4444", 2.5);
-    drawCrispText(ctx, t("altarCostLine", { cost }), 640, 392, {
+    drawCrispText(ctx, t("altarCostLine", { cost: fmtM(cost) }), 640, 392, {
       size: 22,
       align: "center",
       family: FONT_MONO,
       color: "#fde047"
     });
-    drawCrispText(ctx, t("altarWalletLine", { chf }), 640, 428, {
+    drawCrispText(ctx, t("altarWalletLine", { chf: fmtM(chf) }), 640, 428, {
       size: 19,
       align: "center",
       family: FONT_MONO,
@@ -2390,24 +2404,26 @@
       color: "#38bdf8"
     });
 
-    // Level-Scaled Fee Table Preview
+    // Level-Scaled Fee Table Preview (in Active Local Currency!)
+    const activeZ = window.ZCR && window.ZCR.getActiveZone ? window.ZCR.getActiveZone() : null;
+    const fmtM = (v) => (window.ZCR && window.ZCR.formatLocalMoney ? window.ZCR.formatLocalMoney(v, activeZ, { compact: true }) : `CHF ${v}`);
     drawCrispText(
       ctx,
-      "Lv.1: CHF 50  •  Lv.2: CHF 135  •  Lv.3: CHF 250  •  Lv.4: CHF 405  •  Lv.5: CHF 600  •  Lv.6: CHF 825+",
+      `Lv.1: ${fmtM(50)}  •  Lv.2: ${fmtM(135)}  •  Lv.3: ${fmtM(250)}  •  Lv.4: ${fmtM(405)}  •  Lv.5: ${fmtM(600)}  •  Lv.6: ${fmtM(825)}+`,
       640,
       350,
-      { size: 12.5, align: "center", family: FONT_MONO, color: "#94a3b8", outline: null }
+      { size: 12.2, align: "center", family: FONT_MONO, color: "#94a3b8", outline: null }
     );
 
     // Cost vs Wallet Box
     drawRoundedBox(ctx, 250, 368, W - 500, 88, 12, "#162033", canAfford ? "#4ade80" : "#ef4444", 2.5);
-    drawCrispText(ctx, t("altarCostLine", { cost }), 640, 404, {
+    drawCrispText(ctx, t("altarCostLine", { cost: fmtM(cost) }), 640, 404, {
       size: 23,
       align: "center",
       family: FONT_MONO,
       color: "#fde047"
     });
-    drawCrispText(ctx, t("altarWalletLine", { chf: player.chf }), 640, 438, {
+    drawCrispText(ctx, t("altarWalletLine", { chf: fmtM(player.chf) }), 640, 438, {
       size: 19,
       align: "center",
       family: FONT_MONO,
@@ -2425,20 +2441,20 @@
 
     if (canAfford) {
       drawRoundedBox(ctx, 230, 496, W - 460, 58, 12, "#16a34a", "#ffffff", 2.5);
-      drawCrispText(ctx, t("altarReviveBtn", { cost }), 640, 532, {
+      drawCrispText(ctx, t("altarReviveBtn", { cost: fmtM(cost) }), 640, 532, {
         size: 19,
         align: "center",
         color: "#ffffff"
       });
     } else {
-      drawCrispText(ctx, t("altarBrokeWarn", { cost, short: cost - player.chf }), 640, 504, {
+      drawCrispText(ctx, t("altarBrokeWarn", { cost: fmtM(cost), short: fmtM(cost - player.chf) }), 640, 504, {
         size: 16.5,
         align: "center",
         color: "#fca5a5"
       });
       if (player.chf >= 10) {
         drawRoundedBox(ctx, 230, 518, W - 460, 40, 9, "#15803d", "#fde047", 2);
-        drawCrispText(ctx, t("altarSwisslosBtn"), 640, 544, {
+        drawCrispText(ctx, t("altarSwisslosBtn", { ticket: fmtM(10), jackpot: fmtM(600) }), 640, 544, {
           size: 14.5,
           align: "center",
           color: "#fde047",

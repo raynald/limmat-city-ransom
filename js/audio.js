@@ -1,4 +1,4 @@
-// Chiptune Synthesizer & Sound Effects for Swiss City Ransom HD
+// Chiptune Synthesizer & Sound Effects for Global City Ransom HD
 (function () {
   "use strict";
 
@@ -88,7 +88,7 @@
         1: "an der Bahnhofstrasse und am Paradeplatz",
         2: "an der Europaallee in Zürich",
         3: "am Bürkliplatz am Zürichsee",
-        4: "am Flughafen Zürich",
+        4: "am Flughafen Zürich in Kloten",
         5: "auf der ETH Polyterrasse",
         6: "in Luzern bei der Kapellbrücke",
         7: "in Kriens bei Luzern",
@@ -1057,11 +1057,194 @@
       this.playTone(783.99, 0.32, "sine", 0.09, null, 0.18);
     }
 
+    sfxPlaneTakeoff() {
+      // 1. Classic warm airline cabin departure chime ("Ding-Dong!")
+      this.playTone(783.99, 0.22, "sine", 0.085, null, 0);
+      this.playTone(1567.98, 0.14, "sine", 0.025, null, 0);
+      this.playTone(622.25, 0.30, "sine", 0.085, null, 0.22);
+      if (!this.ensureContext() || !this.noiseBuffer) return;
+      const now = this.ctx.currentTime + 0.16;
+
+      // 2. Twin high-bypass turbofan spool-up whine (118Hz -> 540Hz)
+      const fanOsc = this.ctx.createOscillator();
+      const fanFilter = this.ctx.createBiquadFilter();
+      const fanGain = this.ctx.createGain();
+      fanOsc.type = "sawtooth";
+      fanOsc.frequency.setValueAtTime(118, now);
+      fanOsc.frequency.exponentialRampToValueAtTime(540, now + 1.55);
+      fanOsc.frequency.exponentialRampToValueAtTime(420, now + 2.25);
+      fanFilter.type = "lowpass";
+      fanFilter.frequency.setValueAtTime(420, now);
+      fanFilter.frequency.exponentialRampToValueAtTime(1800, now + 1.45);
+      fanGain.gain.setValueAtTime(0.004, now);
+      fanGain.gain.linearRampToValueAtTime(0.068, now + 0.95);
+      fanGain.gain.exponentialRampToValueAtTime(0.001, now + 2.30);
+      fanOsc.connect(fanFilter);
+      fanFilter.connect(fanGain);
+      fanGain.connect(this.ctx.destination);
+      fanOsc.start(now);
+      fanOsc.stop(now + 2.34);
+
+      // 3. Harmonic turbine compressor buzz (240Hz -> 1080Hz)
+      this.playTone(240, 1.65, "triangle", 0.032, 1080, 0.22);
+
+      // 4. Sweeping jet exhaust thrust roar (looped noise buffer with swelling envelope)
+      const roarSrc = this.ctx.createBufferSource();
+      roarSrc.buffer = this.noiseBuffer;
+      roarSrc.loop = true;
+      const roarFilter = this.ctx.createBiquadFilter();
+      roarFilter.type = "bandpass";
+      roarFilter.Q.value = 0.75;
+      roarFilter.frequency.setValueAtTime(280, now);
+      roarFilter.frequency.exponentialRampToValueAtTime(1450, now + 1.35);
+      roarFilter.frequency.exponentialRampToValueAtTime(640, now + 2.25);
+      const roarGain = this.ctx.createGain();
+      roarGain.gain.setValueAtTime(0.006, now);
+      roarGain.gain.linearRampToValueAtTime(0.155, now + 1.05);
+      roarGain.gain.exponentialRampToValueAtTime(0.001, now + 2.30);
+      roarSrc.connect(roarFilter);
+      roarFilter.connect(roarGain);
+      roarGain.connect(this.ctx.destination);
+      roarSrc.start(now);
+      roarSrc.stop(now + 2.34);
+    }
+
+    sfxPlaneLanding() {
+      // Final approach turbine glide-down -> smooth airframe descent whoosh!
+      if (!this.ensureContext() || !this.noiseBuffer) return;
+      const now = this.ctx.currentTime;
+
+      const appOsc = this.ctx.createOscillator();
+      const appFilter = this.ctx.createBiquadFilter();
+      const appGain = this.ctx.createGain();
+      appOsc.type = "triangle";
+      appOsc.frequency.setValueAtTime(420, now);
+      appOsc.frequency.exponentialRampToValueAtTime(145, now + 1.35);
+      appFilter.type = "lowpass";
+      appFilter.frequency.setValueAtTime(1100, now);
+      appFilter.frequency.exponentialRampToValueAtTime(360, now + 1.35);
+      appGain.gain.setValueAtTime(0.01, now);
+      appGain.gain.linearRampToValueAtTime(0.055, now + 0.35);
+      appGain.gain.exponentialRampToValueAtTime(0.001, now + 1.40);
+      appOsc.connect(appFilter);
+      appFilter.connect(appGain);
+      appGain.connect(this.ctx.destination);
+      appOsc.start(now);
+      appOsc.stop(now + 1.44);
+
+      const windSrc = this.ctx.createBufferSource();
+      windSrc.buffer = this.noiseBuffer;
+      windSrc.loop = true;
+      const windFilter = this.ctx.createBiquadFilter();
+      windFilter.type = "bandpass";
+      windFilter.Q.value = 0.85;
+      windFilter.frequency.setValueAtTime(920, now);
+      windFilter.frequency.exponentialRampToValueAtTime(320, now + 1.35);
+      const windGain = this.ctx.createGain();
+      windGain.gain.setValueAtTime(0.015, now);
+      windGain.gain.linearRampToValueAtTime(0.095, now + 0.45);
+      windGain.gain.exponentialRampToValueAtTime(0.001, now + 1.40);
+      windSrc.connect(windFilter);
+      windFilter.connect(windGain);
+      windGain.connect(this.ctx.destination);
+      windSrc.start(now);
+      windSrc.stop(now + 1.44);
+    }
+
+    sfxPlaneTouchdown() {
+      // Wheel contact tire chirp + landing gear suspension thump + reverse-thrust rollout + arrival cabin chime!
+      this.playTone(2350, 0.085, "sine", 0.055, 1480, 0);
+      this.playTone(94, 0.16, "triangle", 0.13, 38, 0.01);
+      this.playNoise(0.11, 0.12, 2200, 0);
+      if (this.ensureContext() && this.noiseBuffer) {
+        const now = this.ctx.currentTime + 0.08;
+        const revSrc = this.ctx.createBufferSource();
+        revSrc.buffer = this.noiseBuffer;
+        revSrc.loop = true;
+        const revFilter = this.ctx.createBiquadFilter();
+        revFilter.type = "bandpass";
+        revFilter.Q.value = 0.65;
+        revFilter.frequency.setValueAtTime(680, now);
+        revFilter.frequency.exponentialRampToValueAtTime(195, now + 1.25);
+        const revGain = this.ctx.createGain();
+        revGain.gain.setValueAtTime(0.015, now);
+        revGain.gain.linearRampToValueAtTime(0.145, now + 0.22);
+        revGain.gain.exponentialRampToValueAtTime(0.001, now + 1.32);
+        revSrc.connect(revFilter);
+        revFilter.connect(revGain);
+        revGain.connect(this.ctx.destination);
+        revSrc.start(now);
+        revSrc.stop(now + 1.36);
+      }
+      // Warm arrival cabin chime ("Welcome to your destination!")
+      this.playTone(659.25, 0.18, "sine", 0.075, null, 0.92);
+      this.playTone(880.0, 0.28, "sine", 0.085, null, 1.12);
+    }
+
     sfxJetTakeoff() {
-      // Commercial jet turbine roar + cabin chime!
-      this.playTone(659.25, 0.18, "sine", 0.08);
-      this.playTone(523.25, 0.24, "sine", 0.08, null, 0.18);
-      this.playNoise(0.45, 0.12, 950, 0.1);
+      this.sfxPlaneTakeoff();
+    }
+
+    sfxCrossBorderTrainDepart(mode = "euro_rail") {
+      // 1. Authentic European / Swiss Railway Station Departure Chime (SNCF TGV 4-note vs SBB 3-tone!)
+      if (mode === "tgv") {
+        this.playTone(523.25, 0.14, "sine", 0.08, null, 0);
+        this.playTone(783.99, 0.14, "sine", 0.08, null, 0.14);
+        this.playTone(830.61, 0.14, "sine", 0.08, null, 0.28);
+        this.playTone(622.25, 0.26, "sine", 0.085, null, 0.42);
+      } else {
+        this.playTone(698.46, 0.15, "triangle", 0.08, null, 0);
+        this.playTone(880.0, 0.15, "triangle", 0.08, null, 0.16);
+        this.playTone(1046.5, 0.24, "triangle", 0.085, null, 0.32);
+      }
+      // 2. Pneumatic train door-close hiss + brass two-tone train horn
+      this.playNoise(0.22, 0.075, 2100, 0.36);
+      this.playTone(293.66, 0.36, "sawtooth", 0.055, null, 0.56);
+      this.playTone(369.99, 0.36, "sawtooth", 0.05, null, 0.56);
+      // 3. Electric high-speed traction inverter ramp (145Hz -> 480Hz) + rhythmic rail clickety-clack!
+      if (this.ensureContext() && this.noiseBuffer) {
+        const now = this.ctx.currentTime + 0.58;
+        const tracOsc = this.ctx.createOscillator();
+        const tracFilter = this.ctx.createBiquadFilter();
+        const tracGain = this.ctx.createGain();
+        tracOsc.type = "triangle";
+        tracOsc.frequency.setValueAtTime(145, now);
+        tracOsc.frequency.exponentialRampToValueAtTime(480, now + 1.35);
+        tracFilter.type = "lowpass";
+        tracFilter.frequency.setValueAtTime(950, now);
+        tracGain.gain.setValueAtTime(0.005, now);
+        tracGain.gain.linearRampToValueAtTime(0.065, now + 0.65);
+        tracGain.gain.exponentialRampToValueAtTime(0.001, now + 1.48);
+        tracOsc.connect(tracFilter);
+        tracFilter.connect(tracGain);
+        tracGain.connect(this.ctx.destination);
+        tracOsc.start(now);
+        tracOsc.stop(now + 1.52);
+      }
+      for (let k = 0; k < 4; k++) {
+        this.playNoise(0.04, 0.055, 850 + k * 110, 0.72 + k * 0.19);
+      }
+    }
+
+    sfxCrossBorderTrainArrive() {
+      // Regenerative braking electric inverter glide-down + pneumatic air-brake release hiss + warm arrival bell!
+      if (this.ensureContext() && this.noiseBuffer) {
+        const now = this.ctx.currentTime;
+        const brkOsc = this.ctx.createOscillator();
+        const brkGain = this.ctx.createGain();
+        brkOsc.type = "triangle";
+        brkOsc.frequency.setValueAtTime(440, now);
+        brkOsc.frequency.exponentialRampToValueAtTime(120, now + 1.05);
+        brkGain.gain.setValueAtTime(0.045, now);
+        brkGain.gain.exponentialRampToValueAtTime(0.001, now + 1.12);
+        brkOsc.connect(brkGain);
+        brkGain.connect(this.ctx.destination);
+        brkOsc.start(now);
+        brkOsc.stop(now + 1.15);
+      }
+      this.playNoise(0.32, 0.095, 2400, 0.85);
+      this.playTone(783.99, 0.16, "sine", 0.075, null, 1.15);
+      this.playTone(1046.5, 0.26, "sine", 0.085, null, 1.32);
     }
 
     sfxMissionComplete() {
@@ -1145,6 +1328,205 @@
       this.currentTrack = null;
     }
 
+    // Play a rich, warm, genre-appropriate synthesized voice note (Mandopop e-piano/Guzheng, Paris accordion, Flamenco guitar, Arabian oud, Vienna strings, etc.)
+    playInstrumentNote(freq, dur, style = "epiano", vol = 0.04) {
+      if (!freq || freq <= 0 || this.muted || !this.ensureContext()) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      let filter = null;
+
+      if (style === "epiano" || style === "guzheng") {
+        osc.type = style === "guzheng" ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur * (style === "guzheng" ? 1.15 : 1.35));
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur * 1.4 + 0.02);
+        // Subtle bell-like octave / shimmer harmonic (gives authentic DX7 Mandopop / Rhodes City Pop / Guzheng pluck!)
+        const ov = this.ctx.createOscillator();
+        const og = this.ctx.createGain();
+        ov.type = "triangle";
+        ov.frequency.setValueAtTime(freq * 2, now);
+        og.gain.setValueAtTime(0.0008, now);
+        og.gain.linearRampToValueAtTime(vol * (style === "guzheng" ? 0.42 : 0.24), now + 0.008);
+        og.gain.exponentialRampToValueAtTime(0.0004, now + dur * 0.55);
+        ov.connect(og);
+        og.connect(this.ctx.destination);
+        ov.start(now);
+        ov.stop(now + dur * 0.6 + 0.02);
+        return;
+      }
+
+      if (style === "accordion") {
+        // Warm musette / alpine accordion reed (gentle detuned pair through warm lowpass filter)
+        filter = this.ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1450, now);
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, now);
+        const osc2 = this.ctx.createOscillator();
+        osc2.type = "triangle";
+        osc2.frequency.setValueAtTime(freq * 1.0045, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol * 0.72, now + 0.022);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur * 1.05);
+        osc.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc2.start(now);
+        osc.stop(now + dur * 1.08 + 0.02);
+        osc2.stop(now + dur * 1.08 + 0.02);
+        return;
+      }
+
+      if (style === "guitar" || style === "oud" || style === "mandolin") {
+        filter = this.ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        const cutStart = style === "mandolin" ? 2800 : style === "oud" ? 1750 : 2300;
+        filter.frequency.setValueAtTime(cutStart, now);
+        filter.frequency.exponentialRampToValueAtTime(520, now + dur * 0.9);
+        osc.type = style === "oud" ? "triangle" : "sawtooth";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol * (style === "oud" ? 1.05 : 0.78), now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur * 1.1);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur * 1.15 + 0.02);
+        return;
+      }
+
+      if (style === "strings" || style === "flute") {
+        osc.type = style === "flute" ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + (style === "strings" ? 0.045 : 0.018));
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur * 1.25);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur * 1.3 + 0.02);
+        return;
+      }
+
+      if (style === "synth" || style === "jazz_brass") {
+        filter = this.ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(style === "jazz_brass" ? 1350 : 2100, now);
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol * 0.7, now + 0.014);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+        return;
+      }
+
+      // Default warm chiptune tone
+      this.playTone(freq, dur, style === "square" ? "square" : "triangle", vol);
+    }
+
+    // Resolve the authentic local regional music genre for EVERY city & Swiss linguistic region!
+    getMusicTrackForZone(zone) {
+      if (!zone) return "ch_swiss_folk";
+      // Dedicated combat / action / boss arenas keep intense boss or alpine music!
+      if (zone.hasBoss || zone.isFighterJetZone || zone.isTankBattleZone || zone.isNuclearPlantZone || zone.isGotthardBunkerZone) {
+        return "boss";
+      }
+      if (zone.isSkiZone || zone.isParaglidingZone) {
+        return "alps";
+      }
+      const id = zone.id;
+      const city = String(zone.city || "").toUpperCase();
+      const country = String(zone.country || "").toUpperCase();
+
+      // Asia-Pacific & Middle East Local Music!
+      if (id === 24 || city === "SHANGHAI" || id === 124 || city === "BEIJING") return "cn_mandopop";
+      if (id === 125 || city === "HONG KONG" || country === "HK") return "hk_cantopop";
+      if (id === 26 || city === "TOKYO" || country === "JP") return "jp_citypop";
+      if (id === 39 || city === "SEOUL" || country === "KR") return "kr_kpop";
+      if (id === 25 || city === "SINGAPORE" || country === "SG") return "sg_nanyang";
+      if (id === 27 || id === 126 || city === "SYDNEY" || city === "AUCKLAND" || country === "AU" || country === "NZ") return "au_surfrock";
+      if (id === 130 || city === "DUBAI" || country === "AE") return "ae_khaleeji";
+
+      // Americas Local Music!
+      if (id === 131 || city === "NEW YORK") return "us_nyc_jazz";
+      if (city === "USA" || country === "US" || (id >= 132 && id <= 139) || id === 22) return "us_westcoast";
+      if (city === "CANADA" || country === "CA" || id === 37 || id === 38) return "ca_indiefolk";
+
+      // Europe Local Music!
+      if (id === 21 || city === "PARIS" || country === "FR") return "fr_chanson";
+      if (id === 36 || city === "LONDON" || country === "GB") return "uk_britpop";
+      if (id === 121 || city === "DUBLIN" || country === "IE") return "ie_celtic";
+      if (id === 111 || id === 112 || city === "ROME" || city === "MILAN" || country === "IT") return "it_canzone";
+      if (id === 114 || id === 115 || city === "MADRID" || city === "BARCELONA" || country === "ES") return "es_flamenco";
+      if (id === 116 || city === "LISBON" || country === "PT") return "pt_fado";
+      if (id === 35 || city === "MUNICH") return "de_bavarian";
+      if (id === 113 || city === "BERLIN" || country === "DE") return "de_berlin_electro";
+      if (id === 123 || city === "VIENNA" || country === "AT") return "at_waltz";
+      if (id === 127 || id === 128 || id === 129 || city === "AMSTERDAM" || city === "BRUSSELS" || city === "LUXEMBOURG" || ["NL", "BE", "LU"].includes(country)) {
+        return "eu_electrohouse";
+      }
+      if (id === 117 || id === 118 || id === 119 || id === 120 || id === 122 || ["NO", "SE", "DK", "IS", "FI"].includes(country)) {
+        return "nordic_synth";
+      }
+
+      // Switzerland 3-Language Local Regional Music (Alpine Peaks / Romandie FR / Ticino IT / Swiss-German Ländler!)
+      if (zone.music === "alps") return "alps";
+      const swReg = this.getCantonVoiceRegion(zone);
+      if (swReg === "fr_ch" || swReg === "fr_ch_bilingual") return "ch_romandie";
+      if (swReg === "it_ch") return "ch_ticino";
+      return "ch_swiss_folk";
+    }
+
+    getTrackDisplayLabel(trackName) {
+      const labels = {
+        cn_mandopop: "♪ MANDOPOP • 华语流行",
+        hk_cantopop: "♪ CANTOPOP • 港乐霓虹",
+        jp_citypop: "♪ TOKYO CITY POP",
+        kr_kpop: "♪ SEOUL K-POP",
+        sg_nanyang: "♪ NANYANG POP",
+        au_surfrock: "♪ HARBOUR SURF INDIE",
+        ae_khaleeji: "♪ DUBAI KHALEEJI OUD",
+        us_westcoast: "♪ CALIFORNIA SYNTHWAVE",
+        us_nyc_jazz: "♪ MANHATTAN JAZZ",
+        ca_indiefolk: "♪ CANADIAN INDIE FOLK",
+        fr_chanson: "♪ PARISIAN MUSETTE",
+        uk_britpop: "♪ LONDON BRITPOP",
+        ie_celtic: "♪ DUBLIN CELTIC REEL",
+        it_canzone: "♪ ITALIAN MANDOLIN",
+        es_flamenco: "♪ SPANISH FLAMENCO",
+        pt_fado: "♪ LISBON FADO",
+        de_bavarian: "♪ BAVARIAN BRASS",
+        de_berlin_electro: "♪ BERLIN ELECTRO",
+        at_waltz: "♪ VIENNESE WALTZ",
+        eu_electrohouse: "♪ BENELUX EURO-HOUSE",
+        nordic_synth: "♪ NORDIC SYNTH-POP",
+        ch_swiss_folk: "♪ SWISS LÄNDLER",
+        ch_romandie: "♪ ROMANDIE CHANSON",
+        ch_ticino: "♪ TICINO MANDOLIN",
+        alps: "♪ ALPINE HORNS",
+        boss: "♪ BOSS BATTLE",
+        shop: "♪ LOUNGE",
+        transit: "♪ IN TRANSIT",
+        holiday_street: "♪ SWISS HOLIDAY",
+        street: "♪ SWISS LÄNDLER"
+      };
+      return labels[trackName] || "♪ LOCAL BGM";
+    }
+
     playMusic(trackName, forceRestart = false) {
       this.desiredTrack = trackName;
       if (this.muted) return;
@@ -1164,24 +1546,726 @@
       this.stepIndex = 0;
 
       const tracks = {
-        street: {
-          tempoMs: 135,
+        // === 1. SHANGHAI & BEIJING: LUSH MANDOPOP / C-POP (华语流行 — Pentatonic C-Pop Ballad-Groove: I–V–vi–iii–IV–I–ii–V!) ===
+        cn_mandopop: {
+          tempoMs: 162,
+          leadStyle: "guzheng",
+          arpStyle: "epiano",
+          groove: "pop",
           lead: [
-            330, 0, 392, 440, 0, 440, 392, 330,
-            294, 0, 330, 392, 0, 330, 294, 247,
-            330, 0, 392, 440, 523, 0, 494, 440,
-            392, 0, 330, 294, 330, 0, 0, 0
+            659, 0, 587, 523, 0, 587, 659, 784,
+            784, 0, 659, 587, 0, 0, 440, 523,
+            587, 0, 659, 523, 0, 440, 392, 440,
+            523, 0, 587, 659, 0, 0, 784, 880,
+            880, 0, 784, 659, 0, 587, 659, 523,
+            587, 0, 523, 440, 0, 392, 440, 523,
+            659, 784, 880, 0, 784, 659, 587, 523,
+            587, 0, 659, 587, 523, 0, 0, 0
+          ],
+          arp: [
+            523, 659, 784, 659, 494, 587, 784, 587,
+            440, 523, 659, 523, 392, 494, 659, 494,
+            349, 440, 523, 440, 392, 523, 659, 523,
+            294, 440, 587, 440, 392, 494, 587, 784,
+            349, 440, 523, 659, 392, 494, 587, 784,
+            330, 494, 659, 494, 440, 523, 659, 523,
+            349, 440, 523, 440, 392, 494, 587, 494,
+            523, 659, 784, 523, 523, 0, 392, 0
           ],
           bass: [
-            110, 110, 165, 110, 110, 110, 165, 147,
-            98, 98, 147, 98, 98, 123, 147, 123,
-            110, 110, 165, 110, 131, 131, 196, 131,
-            98, 98, 147, 98, 110, 0, 110, 0
+            131, 0, 131, 196, 123, 0, 123, 196,
+            110, 0, 110, 165, 82, 0, 82, 165,
+            87, 0, 87, 131, 131, 0, 131, 196,
+            147, 0, 147, 220, 98, 0, 98, 196,
+            87, 0, 87, 175, 98, 0, 98, 196,
+            165, 0, 165, 247, 110, 0, 110, 220,
+            87, 0, 147, 0, 98, 0, 196, 0,
+            131, 0, 196, 0, 131, 0, 98, 0
+          ]
+        },
+        // === 2. HONG KONG: 90s NEON CANTOPOP (港乐经典 — Lush Victoria Harbour Synth-Ballad!) ===
+        hk_cantopop: {
+          tempoMs: 158,
+          leadStyle: "epiano",
+          arpStyle: "guzheng",
+          groove: "pop",
+          lead: [
+            784, 0, 740, 659, 0, 587, 659, 784,
+            880, 0, 784, 659, 0, 587, 494, 0,
+            587, 659, 784, 0, 659, 587, 494, 440,
+            494, 0, 587, 659, 587, 0, 0, 0,
+            988, 0, 880, 784, 0, 659, 784, 880,
+            784, 0, 659, 587, 0, 587, 659, 784,
+            659, 587, 494, 0, 440, 494, 587, 659,
+            587, 0, 494, 392, 392, 0, 0, 0
+          ],
+          arp: [
+            392, 494, 587, 784, 370, 494, 587, 740,
+            330, 494, 659, 784, 294, 494, 587, 740,
+            262, 392, 523, 659, 294, 440, 587, 740,
+            392, 494, 587, 784, 294, 440, 587, 0,
+            392, 494, 587, 784, 330, 494, 659, 784,
+            262, 392, 523, 659, 294, 440, 587, 740,
+            330, 494, 659, 494, 262, 392, 523, 392,
+            294, 440, 587, 440, 392, 0, 0, 0
+          ],
+          bass: [
+            98, 0, 196, 0, 92, 0, 185, 0,
+            82, 0, 165, 0, 147, 0, 196, 0,
+            131, 0, 196, 0, 147, 0, 220, 0,
+            98, 0, 147, 0, 147, 0, 196, 0,
+            98, 0, 196, 0, 82, 0, 165, 0,
+            131, 0, 196, 0, 147, 0, 220, 0,
+            82, 0, 165, 0, 131, 0, 196, 0,
+            147, 0, 220, 0, 98, 0, 0, 0
+          ]
+        },
+        // === 3. TOKYO: 80s TOKYO CITY POP / SHIBUYA-KEI (Funky Rhodes Maj7 + Octave Slap Bass!) ===
+        jp_citypop: {
+          tempoMs: 130,
+          leadStyle: "epiano",
+          arpStyle: "synth",
+          groove: "citypop",
+          lead: [
+            698, 0, 659, 523, 0, 587, 659, 0,
+            784, 880, 784, 659, 0, 587, 523, 0,
+            659, 0, 587, 523, 440, 0, 523, 587,
+            659, 0, 784, 659, 587, 0, 0, 0,
+            880, 0, 784, 698, 0, 659, 587, 659,
+            784, 0, 659, 523, 0, 494, 523, 587,
+            659, 698, 784, 0, 880, 784, 659, 587,
+            523, 0, 659, 0, 523, 0, 0, 0
+          ],
+          arp: [
+            349, 440, 523, 659, 349, 0, 523, 659,
+            330, 392, 494, 587, 330, 0, 494, 587,
+            294, 349, 440, 523, 392, 494, 587, 698,
+            262, 330, 392, 494, 262, 0, 392, 494,
+            349, 440, 523, 659, 330, 392, 494, 587,
+            294, 349, 440, 523, 392, 494, 587, 698,
+            262, 330, 392, 494, 440, 523, 659, 784,
+            294, 392, 494, 587, 262, 0, 392, 0
+          ],
+          bass: [
+            87, 175, 0, 87, 175, 0, 87, 131,
+            82, 165, 0, 82, 165, 0, 82, 123,
+            147, 294, 0, 147, 98, 196, 0, 98,
+            131, 262, 0, 131, 131, 165, 196, 220,
+            87, 175, 0, 87, 82, 165, 0, 82,
+            147, 294, 0, 147, 98, 196, 0, 98,
+            131, 262, 0, 131, 110, 220, 0, 110,
+            147, 0, 98, 0, 131, 0, 196, 0
+          ]
+        },
+        // === 4. SEOUL: ENERGETIC MODERN K-POP SYNTH-DANCE (128 BPM Hook & 4-on-the-floor!) ===
+        kr_kpop: {
+          tempoMs: 118,
+          leadStyle: "synth",
+          arpStyle: "epiano",
+          groove: "kpop",
+          lead: [
+            659, 659, 0, 523, 587, 0, 659, 784,
+            880, 0, 784, 659, 587, 0, 523, 0,
+            440, 523, 659, 0, 784, 0, 659, 587,
+            523, 587, 659, 0, 587, 0, 0, 0,
+            880, 880, 0, 784, 659, 0, 784, 880,
+            1047, 0, 880, 784, 659, 0, 587, 0,
+            659, 784, 880, 0, 784, 659, 587, 523,
+            440, 0, 523, 587, 440, 0, 0, 0
+          ],
+          arp: [
+            440, 0, 523, 0, 659, 0, 523, 0,
+            349, 0, 440, 0, 523, 0, 440, 0,
+            523, 0, 659, 0, 784, 0, 659, 0,
+            392, 0, 494, 0, 587, 0, 494, 0,
+            440, 0, 659, 0, 880, 0, 659, 0,
+            349, 0, 523, 0, 698, 0, 523, 0,
+            523, 0, 659, 0, 392, 0, 587, 0,
+            440, 0, 523, 0, 440, 0, 0, 0
+          ],
+          bass: [
+            110, 0, 110, 220, 110, 0, 110, 165,
+            87, 0, 87, 175, 87, 0, 87, 131,
+            131, 0, 131, 262, 131, 0, 131, 196,
+            98, 0, 98, 196, 98, 123, 147, 196,
+            110, 0, 110, 220, 110, 0, 110, 165,
+            87, 0, 87, 175, 87, 0, 87, 131,
+            131, 0, 131, 0, 98, 0, 98, 0,
+            110, 0, 165, 0, 110, 0, 0, 0
+          ]
+        },
+        // === 5. SINGAPORE: TROPICAL NANYANG / MARINA BAY POP ===
+        sg_nanyang: {
+          tempoMs: 145,
+          leadStyle: "guzheng",
+          arpStyle: "epiano",
+          groove: "pop",
+          lead: [
+            587, 0, 659, 740, 0, 880, 740, 659,
+            587, 0, 494, 440, 0, 494, 587, 0,
+            740, 0, 880, 988, 0, 880, 740, 659,
+            587, 659, 740, 0, 659, 0, 0, 0
+          ],
+          arp: [
+            294, 370, 440, 587, 370, 440, 587, 440,
+            247, 370, 494, 587, 370, 494, 587, 494,
+            392, 494, 587, 740, 440, 554, 659, 880,
+            294, 370, 440, 587, 294, 0, 440, 0
+          ],
+          bass: [
+            147, 0, 220, 0, 147, 0, 185, 0,
+            123, 0, 185, 0, 123, 0, 147, 0,
+            98, 0, 196, 0, 110, 0, 220, 0,
+            147, 0, 220, 0, 147, 0, 110, 0
+          ]
+        },
+        // === 6. SYDNEY & AUCKLAND: COASTAL HARBOUR SURF-INDIE ROCK ===
+        au_surfrock: {
+          tempoMs: 126,
+          leadStyle: "guitar",
+          arpStyle: "epiano",
+          groove: "rock",
+          lead: [
+            659, 659, 784, 880, 0, 784, 659, 587,
+            523, 587, 659, 0, 587, 523, 440, 0,
+            392, 494, 587, 659, 0, 784, 659, 587,
+            659, 0, 523, 0, 523, 0, 0, 0
+          ],
+          arp: [
+            523, 659, 784, 659, 523, 659, 784, 659,
+            440, 523, 659, 523, 349, 440, 523, 440,
+            392, 494, 587, 494, 392, 494, 587, 494,
+            523, 659, 784, 659, 523, 0, 0, 0
+          ],
+          bass: [
+            131, 131, 196, 131, 131, 131, 196, 165,
+            110, 110, 165, 110, 87, 87, 131, 87,
+            98, 98, 147, 98, 98, 123, 147, 196,
+            131, 131, 196, 131, 131, 0, 0, 0
+          ]
+        },
+        // === 7. DUBAI: MODERN ARABIAN / KHALEEJI ELECTRO-OUD (D Hijaz Scale: D–Eb–F#–G–A–Bb–C#!) ===
+        ae_khaleeji: {
+          tempoMs: 140,
+          leadStyle: "oud",
+          arpStyle: "synth",
+          groove: "house",
+          lead: [
+            587, 0, 622, 740, 784, 740, 622, 587,
+            466, 0, 554, 587, 0, 622, 587, 0,
+            740, 784, 880, 0, 932, 880, 784, 740,
+            622, 587, 466, 554, 587, 0, 0, 0
+          ],
+          arp: [
+            294, 370, 440, 587, 294, 370, 440, 587,
+            311, 392, 466, 622, 294, 370, 440, 587,
+            392, 466, 587, 784, 370, 440, 587, 740,
+            311, 370, 466, 554, 294, 0, 440, 0
+          ],
+          bass: [
+            147, 0, 147, 220, 147, 0, 147, 220,
+            156, 0, 156, 233, 147, 0, 147, 220,
+            196, 0, 196, 294, 147, 0, 147, 220,
+            156, 0, 110, 0, 147, 0, 147, 0
+          ]
+        },
+        // === 8. SF BAY AREA & SILICON VALLEY: CALIFORNIA SYNTHWAVE / WEST-COAST GROOVE ===
+        us_westcoast: {
+          tempoMs: 136,
+          leadStyle: "synth",
+          arpStyle: "epiano",
+          groove: "citypop",
+          lead: [
+            523, 0, 659, 784, 0, 659, 587, 523,
+            440, 0, 523, 659, 0, 587, 523, 440,
+            349, 0, 440, 523, 659, 0, 587, 523,
+            587, 0, 659, 784, 659, 0, 0, 0
+          ],
+          arp: [
+            262, 330, 392, 523, 262, 330, 392, 523,
+            220, 262, 330, 440, 220, 262, 330, 440,
+            175, 220, 262, 349, 196, 247, 294, 392,
+            262, 330, 392, 523, 196, 247, 294, 392
+          ],
+          bass: [
+            131, 0, 131, 196, 131, 0, 196, 165,
+            110, 0, 110, 165, 110, 0, 165, 147,
+            87, 0, 87, 131, 98, 0, 98, 147,
+            131, 0, 196, 0, 98, 0, 147, 0
+          ]
+        },
+        // === 9. NEW YORK CITY: MANHATTAN COOL JAZZ & WALKING BASS ===
+        us_nyc_jazz: {
+          tempoMs: 152,
+          leadStyle: "jazz_brass",
+          arpStyle: "epiano",
+          groove: "jazz",
+          lead: [
+            466, 0, 587, 698, 0, 659, 587, 523,
+            466, 523, 554, 587, 0, 466, 392, 0,
+            523, 0, 622, 698, 0, 784, 698, 622,
+            587, 0, 523, 466, 466, 0, 0, 0
+          ],
+          arp: [
+            466, 0, 0, 587, 0, 0, 523, 0,
+            392, 0, 0, 466, 0, 0, 440, 0,
+            523, 0, 0, 622, 0, 0, 587, 0,
+            466, 0, 0, 523, 466, 0, 0, 0
+          ],
+          bass: [
+            117, 131, 147, 156, 175, 165, 156, 147,
+            131, 147, 156, 175, 196, 175, 156, 131,
+            117, 147, 175, 196, 175, 156, 147, 131,
+            117, 131, 147, 175, 117, 0, 175, 0
+          ]
+        },
+        // === 10. TORONTO & VANCOUVER: CANADIAN INDIE FOLK-POP ===
+        ca_indiefolk: {
+          tempoMs: 142,
+          leadStyle: "guitar",
+          arpStyle: "epiano",
+          groove: "rock",
+          lead: [
+            587, 0, 659, 740, 0, 659, 587, 494,
+            440, 0, 494, 587, 0, 659, 587, 0,
+            740, 0, 880, 740, 659, 0, 587, 494,
+            587, 0, 494, 440, 587, 0, 0, 0
+          ],
+          arp: [
+            294, 370, 440, 587, 294, 370, 440, 587,
+            220, 277, 330, 440, 247, 370, 494, 587,
+            196, 247, 294, 392, 220, 277, 330, 440,
+            294, 370, 440, 587, 294, 0, 0, 0
+          ],
+          bass: [
+            147, 0, 147, 220, 147, 0, 147, 185,
+            110, 0, 110, 165, 123, 0, 123, 185,
+            98, 0, 98, 147, 110, 0, 110, 165,
+            147, 0, 220, 0, 147, 0, 0, 0
+          ]
+        },
+        // === 11. PARIS: CLASSIC PARISIAN MUSETTE / FRENCH CHANSON (3/4 Accordion Waltz!) ===
+        fr_chanson: {
+          tempoMs: 168,
+          leadStyle: "accordion",
+          arpStyle: "epiano",
+          groove: "waltz",
+          lead: [
+            659, 0, 587, 523, 494, 523,
+            659, 0, 784, 880, 0, 659,
+            587, 0, 523, 494, 440, 494,
+            523, 0, 0, 440, 0, 0,
+            659, 0, 784, 880, 784, 659,
+            587, 0, 659, 784, 659, 587,
+            523, 587, 659, 494, 523, 587,
+            440, 0, 0, 0, 0, 0
+          ],
+          arp: [
+            0, 440, 523, 0, 440, 523,
+            0, 440, 523, 0, 440, 523,
+            0, 392, 494, 0, 415, 494,
+            0, 440, 523, 0, 440, 523,
+            0, 349, 440, 0, 349, 440,
+            0, 392, 494, 0, 392, 494,
+            0, 440, 523, 0, 415, 494,
+            0, 440, 523, 0, 0, 0
+          ],
+          bass: [
+            110, 0, 0, 165, 0, 0,
+            110, 0, 0, 165, 0, 0,
+            147, 0, 0, 165, 0, 0,
+            110, 0, 0, 165, 0, 0,
+            175, 0, 0, 131, 0, 0,
+            196, 0, 0, 147, 0, 0,
+            131, 0, 0, 165, 0, 0,
+            110, 0, 0, 110, 0, 0
+          ]
+        },
+        // === 12. LONDON: DRIVING BRITPOP / ABBEY ROAD INDIE ROCK ===
+        uk_britpop: {
+          tempoMs: 132,
+          leadStyle: "guitar",
+          arpStyle: "epiano",
+          groove: "rock",
+          lead: [
+            587, 0, 587, 659, 740, 0, 587, 494,
+            587, 0, 659, 784, 0, 740, 659, 587,
+            494, 0, 587, 659, 740, 0, 659, 587,
+            494, 440, 392, 0, 494, 0, 0, 0
+          ],
+          arp: [
+            392, 494, 587, 494, 392, 494, 587, 494,
+            294, 370, 440, 370, 294, 370, 440, 370,
+            330, 392, 494, 392, 262, 330, 392, 330,
+            392, 494, 587, 494, 392, 0, 0, 0
+          ],
+          bass: [
+            98, 98, 196, 98, 98, 98, 147, 98,
+            147, 147, 220, 147, 147, 147, 185, 147,
+            82, 82, 165, 82, 131, 131, 196, 131,
+            98, 98, 147, 196, 98, 0, 0, 0
+          ]
+        },
+        // === 13. DUBLIN: SPIRITED IRISH CELTIC REEL / TIN-WHISTLE JIG (6/8!) ===
+        ie_celtic: {
+          tempoMs: 122,
+          leadStyle: "flute",
+          arpStyle: "guitar",
+          groove: "jig",
+          lead: [
+            587, 659, 740, 880, 740, 659,
+            587, 494, 440, 494, 587, 659,
+            740, 880, 988, 880, 740, 659,
+            587, 659, 587, 494, 440, 0,
+            880, 740, 659, 587, 659, 740,
+            494, 587, 659, 440, 494, 587,
+            740, 659, 587, 494, 440, 494,
+            587, 0, 0, 587, 0, 0
+          ],
+          arp: [
+            294, 0, 440, 294, 0, 440,
+            247, 0, 370, 220, 0, 330,
+            294, 0, 440, 392, 0, 494,
+            294, 0, 440, 220, 0, 0,
+            294, 0, 440, 370, 0, 440,
+            196, 0, 294, 220, 0, 330,
+            294, 0, 440, 220, 0, 330,
+            294, 0, 440, 294, 0, 0
+          ],
+          bass: [
+            147, 0, 0, 220, 0, 0,
+            123, 0, 0, 110, 0, 0,
+            147, 0, 0, 196, 0, 0,
+            147, 0, 0, 110, 0, 0,
+            147, 0, 0, 185, 0, 0,
+            98, 0, 0, 110, 0, 0,
+            147, 0, 0, 110, 0, 0,
+            147, 0, 0, 147, 0, 0
+          ]
+        },
+        // === 14. ROME & MILAN: SUNNY ITALIAN MANDOLIN CANZONE / TARANTELLA ===
+        it_canzone: {
+          tempoMs: 132,
+          leadStyle: "mandolin",
+          arpStyle: "guitar",
+          groove: "jig",
+          lead: [
+            659, 659, 784, 659, 587, 523,
+            587, 587, 659, 587, 523, 494,
+            523, 587, 659, 784, 880, 784,
+            659, 0, 587, 523, 0, 0,
+            784, 784, 880, 784, 659, 587,
+            659, 659, 784, 659, 587, 523,
+            587, 659, 784, 659, 587, 494,
+            523, 0, 0, 523, 0, 0
+          ],
+          arp: [
+            0, 523, 659, 0, 523, 659,
+            0, 494, 587, 0, 494, 587,
+            0, 523, 659, 0, 440, 523,
+            0, 494, 587, 0, 523, 659,
+            0, 523, 659, 0, 440, 523,
+            0, 523, 659, 0, 440, 523,
+            0, 494, 587, 0, 494, 587,
+            0, 523, 659, 0, 0, 0
+          ],
+          bass: [
+            131, 0, 0, 196, 0, 0,
+            196, 0, 0, 147, 0, 0,
+            131, 0, 0, 175, 0, 0,
+            196, 0, 0, 131, 0, 0,
+            131, 0, 0, 110, 0, 0,
+            175, 0, 0, 131, 0, 0,
+            147, 0, 0, 196, 0, 0,
+            131, 0, 0, 131, 0, 0
+          ]
+        },
+        // === 15. MADRID & BARCELONA: FIERY SPANISH FLAMENCO (Andalusian Cadence Am–G–F–E + Palmas!) ===
+        es_flamenco: {
+          tempoMs: 134,
+          leadStyle: "guitar",
+          arpStyle: "mandolin",
+          groove: "flamenco",
+          lead: [
+            659, 659, 698, 659, 587, 523, 494, 523,
+            587, 0, 659, 587, 523, 494, 440, 0,
+            523, 587, 659, 587, 523, 494, 440, 415,
+            494, 523, 587, 659, 659, 0, 0, 0
+          ],
+          arp: [
+            220, 330, 440, 523, 220, 330, 440, 523,
+            196, 294, 392, 494, 196, 294, 392, 494,
+            175, 262, 349, 440, 175, 262, 349, 440,
+            165, 247, 330, 415, 165, 247, 330, 415
+          ],
+          bass: [
+            110, 0, 165, 110, 110, 0, 165, 110,
+            98, 0, 147, 98, 98, 0, 147, 98,
+            87, 0, 131, 87, 87, 0, 131, 87,
+            82, 0, 123, 82, 82, 123, 165, 0
+          ]
+        },
+        // === 16. LISBON: SOULFUL PORTUGUESE FADO GUITARRA ===
+        pt_fado: {
+          tempoMs: 164,
+          leadStyle: "guitar",
+          arpStyle: "mandolin",
+          groove: "waltz",
+          lead: [
+            587, 0, 659, 698, 659, 587,
+            554, 0, 587, 659, 0, 440,
+            466, 0, 523, 587, 523, 466,
+            440, 0, 0, 0, 0, 0
+          ],
+          arp: [
+            294, 349, 440, 587, 440, 349,
+            220, 277, 330, 440, 330, 277,
+            233, 294, 349, 466, 349, 294,
+            220, 277, 330, 440, 0, 0
+          ],
+          bass: [
+            147, 0, 0, 220, 0, 0,
+            110, 0, 0, 165, 0, 0,
+            117, 0, 0, 175, 0, 0,
+            110, 0, 0, 147, 0, 0
+          ]
+        },
+        // === 17. MUNICH: CHEERFUL BAVARIAN BRASS POLKA ===
+        de_bavarian: {
+          tempoMs: 136,
+          leadStyle: "accordion",
+          arpStyle: "jazz_brass",
+          groove: "polka",
+          lead: [
+            523, 659, 784, 0, 659, 784, 880, 0,
+            784, 698, 659, 587, 659, 0, 523, 0,
+            587, 698, 784, 0, 698, 659, 587, 0,
+            659, 587, 523, 494, 523, 0, 0, 0
+          ],
+          arp: [
+            0, 523, 0, 659, 0, 523, 0, 659,
+            0, 587, 0, 698, 0, 523, 0, 659,
+            0, 494, 0, 587, 0, 494, 0, 587,
+            0, 523, 0, 659, 523, 0, 0, 0
+          ],
+          bass: [
+            131, 0, 196, 0, 131, 0, 196, 0,
+            147, 0, 196, 0, 131, 0, 196, 0,
+            196, 0, 147, 0, 196, 0, 147, 0,
+            131, 0, 196, 0, 131, 0, 0, 0
+          ]
+        },
+        // === 18. BERLIN: SLEEK BERLIN ELECTRO / MINIMAL SYNTH-TECHNO ===
+        de_berlin_electro: {
+          tempoMs: 118,
+          leadStyle: "synth",
+          arpStyle: "synth",
+          groove: "techno",
+          lead: [
+            440, 0, 0, 523, 0, 440, 0, 392,
+            440, 0, 659, 0, 587, 0, 523, 0,
+            349, 0, 0, 440, 0, 392, 0, 330,
+            392, 0, 494, 0, 440, 0, 0, 0
+          ],
+          arp: [
+            220, 262, 330, 440, 220, 262, 330, 440,
+            220, 262, 330, 440, 196, 247, 294, 392,
+            175, 220, 262, 349, 175, 220, 262, 349,
+            196, 247, 294, 392, 220, 0, 330, 0
+          ],
+          bass: [
+            110, 110, 0, 110, 110, 0, 110, 165,
+            110, 110, 0, 110, 98, 98, 0, 98,
+            87, 87, 0, 87, 87, 0, 87, 131,
+            98, 98, 0, 98, 110, 0, 110, 0
+          ]
+        },
+        // === 19. VIENNA: ELEGANT VIENNESE CLASSICAL WALTZ (3/4 Strings & Harp!) ===
+        at_waltz: {
+          tempoMs: 165,
+          leadStyle: "strings",
+          arpStyle: "epiano",
+          groove: "waltz",
+          lead: [
+            523, 0, 659, 784, 0, 784,
+            1047, 0, 0, 784, 0, 0,
+            523, 0, 659, 784, 0, 784,
+            880, 0, 0, 698, 0, 0,
+            587, 0, 698, 880, 0, 880,
+            988, 0, 0, 784, 0, 0,
+            659, 587, 523, 587, 659, 784,
+            523, 0, 0, 0, 0, 0
+          ],
+          arp: [
+            0, 523, 659, 0, 523, 659,
+            0, 523, 659, 0, 523, 659,
+            0, 523, 659, 0, 523, 659,
+            0, 587, 698, 0, 587, 698,
+            0, 587, 698, 0, 587, 698,
+            0, 494, 587, 0, 494, 587,
+            0, 523, 659, 0, 494, 587,
+            0, 523, 659, 0, 0, 0
+          ],
+          bass: [
+            131, 0, 0, 196, 0, 0,
+            131, 0, 0, 196, 0, 0,
+            131, 0, 0, 196, 0, 0,
+            147, 0, 0, 196, 0, 0,
+            147, 0, 0, 196, 0, 0,
+            196, 0, 0, 147, 0, 0,
+            131, 0, 0, 196, 0, 0,
+            131, 0, 0, 131, 0, 0
+          ]
+        },
+        // === 20. AMSTERDAM, BRUSSELS & LUXEMBOURG: UPLIFTING BENELUX EURO-HOUSE ===
+        eu_electrohouse: {
+          tempoMs: 124,
+          leadStyle: "synth",
+          arpStyle: "epiano",
+          groove: "house",
+          lead: [
+            659, 0, 784, 880, 0, 784, 659, 587,
+            659, 0, 523, 587, 0, 659, 0, 0,
+            784, 0, 880, 1047, 0, 880, 784, 659,
+            587, 0, 659, 523, 523, 0, 0, 0
+          ],
+          arp: [
+            523, 0, 659, 784, 494, 0, 587, 784,
+            440, 0, 523, 659, 349, 0, 440, 523,
+            523, 0, 659, 784, 392, 0, 494, 587,
+            349, 0, 440, 523, 523, 0, 0, 0
+          ],
+          bass: [
+            131, 0, 131, 262, 123, 0, 123, 247,
+            110, 0, 110, 220, 87, 0, 87, 175,
+            131, 0, 131, 262, 98, 0, 98, 196,
+            87, 0, 98, 0, 131, 0, 0, 0
+          ]
+        },
+        // === 21. OSLO, STOCKHOLM, COPENHAGEN, HELSINKI & REYKJAVÍK: CRYSTALLINE NORDIC SYNTH-POP ===
+        nordic_synth: {
+          tempoMs: 132,
+          leadStyle: "epiano",
+          arpStyle: "flute",
+          groove: "pop",
+          lead: [
+            659, 0, 587, 659, 784, 0, 880, 784,
+            659, 0, 523, 587, 0, 494, 440, 0,
+            523, 0, 587, 659, 784, 0, 659, 587,
+            523, 0, 494, 440, 440, 0, 0, 0
+          ],
+          arp: [
+            440, 523, 659, 880, 392, 494, 587, 784,
+            349, 440, 523, 698, 330, 440, 523, 659,
+            262, 330, 392, 523, 294, 392, 494, 587,
+            349, 440, 523, 659, 440, 0, 0, 0
+          ],
+          bass: [
+            110, 0, 220, 110, 98, 0, 196, 98,
+            87, 0, 175, 87, 82, 0, 165, 82,
+            131, 0, 262, 131, 147, 0, 196, 147,
+            87, 0, 98, 0, 110, 0, 0, 0
+          ]
+        },
+        // === 22. SWITZERLAND (GERMAN CANTONS): CHEERFUL SWISS LÄNDLER / ALPINE FOLK-POP ===
+        ch_swiss_folk: {
+          tempoMs: 138,
+          leadStyle: "accordion",
+          arpStyle: "flute",
+          groove: "polka",
+          lead: [
+            523, 0, 659, 784, 880, 784, 659, 523,
+            587, 0, 698, 784, 698, 587, 494, 0,
+            523, 659, 784, 1047, 880, 784, 659, 587,
+            659, 587, 523, 0, 523, 0, 0, 0
+          ],
+          arp: [
+            0, 523, 659, 0, 523, 659, 784, 0,
+            0, 494, 587, 0, 494, 587, 698, 0,
+            0, 523, 659, 0, 440, 523, 659, 0,
+            0, 494, 587, 0, 523, 0, 0, 0
+          ],
+          bass: [
+            131, 0, 196, 0, 131, 0, 196, 0,
+            196, 0, 147, 0, 196, 0, 147, 0,
+            131, 0, 196, 0, 175, 0, 131, 0,
+            196, 0, 147, 0, 131, 0, 196, 0
+          ]
+        },
+        // === 23. SWITZERLAND (ROMANDIE: GENÈVE, LAUSANNE, NEUCHÂTEL, FRIBOURG, MONTREUX): ACOUSTIC CHANSON ===
+        ch_romandie: {
+          tempoMs: 158,
+          leadStyle: "accordion",
+          arpStyle: "guitar",
+          groove: "waltz",
+          lead: [
+            587, 0, 659, 740, 659, 587,
+            494, 0, 587, 659, 0, 494,
+            523, 0, 587, 659, 587, 523,
+            494, 0, 440, 392, 0, 0
+          ],
+          arp: [
+            0, 392, 494, 0, 392, 494,
+            0, 330, 494, 0, 330, 494,
+            0, 330, 523, 0, 370, 440,
+            0, 392, 494, 0, 392, 0
+          ],
+          bass: [
+            98, 0, 0, 147, 0, 0,
+            165, 0, 0, 123, 0, 0,
+            131, 0, 0, 147, 0, 0,
+            98, 0, 0, 147, 0, 0
+          ]
+        },
+        // === 24. SWITZERLAND (TICINO: LUGANO, BELLINZONA): SUNNY TICINESE MANDOLIN FOLK ===
+        ch_ticino: {
+          tempoMs: 138,
+          leadStyle: "mandolin",
+          arpStyle: "guitar",
+          groove: "jig",
+          lead: [
+            659, 740, 784, 880, 784, 740,
+            659, 587, 494, 587, 659, 0,
+            784, 880, 988, 880, 784, 659,
+            587, 659, 587, 494, 392, 0
+          ],
+          arp: [
+            0, 392, 494, 0, 392, 494,
+            0, 440, 587, 0, 392, 494,
+            0, 523, 659, 0, 440, 587,
+            0, 392, 494, 0, 392, 0
+          ],
+          bass: [
+            98, 0, 0, 147, 0, 0,
+            147, 0, 0, 98, 0, 0,
+            131, 0, 0, 147, 0, 0,
+            98, 0, 0, 98, 0, 0
+          ]
+        },
+        street: {
+          tempoMs: 138,
+          leadStyle: "accordion",
+          arpStyle: "flute",
+          groove: "polka",
+          lead: [
+            523, 0, 659, 784, 880, 784, 659, 523,
+            587, 0, 698, 784, 698, 587, 494, 0,
+            523, 659, 784, 1047, 880, 784, 659, 587,
+            659, 587, 523, 0, 523, 0, 0, 0
+          ],
+          bass: [
+            131, 0, 196, 0, 131, 0, 196, 0,
+            196, 0, 147, 0, 196, 0, 147, 0,
+            131, 0, 196, 0, 175, 0, 131, 0,
+            196, 0, 147, 0, 131, 0, 196, 0
           ],
           drums: true
         },
         alps: {
-          tempoMs: 120,
+          tempoMs: 126,
+          leadStyle: "flute",
+          arpStyle: "accordion",
+          groove: "polka",
           lead: [
             523, 659, 784, 0, 880, 784, 659, 523,
             587, 740, 880, 0, 988, 880, 740, 587
@@ -1194,6 +2278,7 @@
         },
         shop: {
           tempoMs: 185,
+          leadStyle: "epiano",
           lead: [
             523, 0, 659, 0, 784, 659, 523, 0,
             587, 0, 698, 0, 784, 698, 587, 0,
@@ -1210,6 +2295,7 @@
         },
         transit: {
           tempoMs: 150,
+          leadStyle: "epiano",
           lead: [
             392, 494, 587, 0, 659, 587, 494, 0,
             440, 523, 659, 0, 784, 659, 523, 0
@@ -1222,6 +2308,8 @@
         },
         boss: {
           tempoMs: 115,
+          leadStyle: "square",
+          groove: "rock",
           lead: [
             440, 440, 0, 466, 440, 0, 392, 0,
             440, 440, 0, 523, 494, 466, 440, 0,
@@ -1239,6 +2327,8 @@
         holiday_street: {
           // Upbeat Swiss Christmas & New Year Chiptune Medley (Jingle Bells + We Wish You a Merry Christmas!)
           tempoMs: 155,
+          leadStyle: "epiano",
+          groove: "polka",
           lead: [
             659, 659, 659, 0, 659, 659, 659, 0,
             659, 784, 523, 587, 659, 0, 0, 0,
@@ -1265,6 +2355,7 @@
         holiday_shop: {
           // Warm Festive Christmas Music-Box & New Year Chime (Auld Lang Syne motif!)
           tempoMs: 210,
+          leadStyle: "epiano",
           lead: [
             392, 523, 0, 494, 523, 659, 587, 0,
             523, 587, 659, 523, 523, 659, 784, 880,
@@ -1282,30 +2373,59 @@
         }
       };
 
-      const song = tracks[resolvedTrack];
+      const song = tracks[resolvedTrack] || tracks.ch_swiss_folk;
       if (!song) return;
 
       this.timer = setInterval(() => {
         if (this.muted || !this.ctx) return;
         const i = this.stepIndex % song.lead.length;
         const leadNote = song.lead[i];
-        const bassNote = song.bass[i];
+        const arpNote = song.arp ? song.arp[i % song.arp.length] : 0;
+        const bassNote = song.bass[i % song.bass.length];
+        const stepSec = song.tempoMs / 1000;
 
         if (leadNote > 0) {
-          const isSoft = resolvedTrack === "shop" || resolvedTrack === "holiday_shop" || resolvedTrack === "transit";
-          this.playTone(
-            leadNote,
-            (song.tempoMs / 1000) * 0.85,
-            isSoft || resolvedTrack === "holiday_street" ? "triangle" : "square",
-            isSoft ? 0.048 : resolvedTrack === "holiday_street" ? 0.044 : 0.03
-          );
+          const lStyle = song.leadStyle || (resolvedTrack === "shop" || resolvedTrack === "holiday_shop" || resolvedTrack === "transit" ? "epiano" : "square");
+          const lVol = lStyle === "square" ? 0.028 : lStyle === "accordion" ? 0.036 : 0.046;
+          this.playInstrumentNote(leadNote, stepSec * 0.92, lStyle, lVol);
+        }
+        if (arpNote > 0) {
+          this.playInstrumentNote(arpNote, stepSec * 0.85, song.arpStyle || "epiano", 0.022);
         }
         if (bassNote > 0) {
-          this.playTone(bassNote, (song.tempoMs / 1000) * 0.9, "triangle", 0.045);
+          this.playTone(bassNote, stepSec * 0.92, "triangle", 0.044);
         }
-        if (song.drums) {
-          if (i % 4 === 0) this.playTone(95, 0.05, "sine", 0.055, 40);
-          else if (i % 4 === 2) this.playNoise(0.045, 0.032, song.sleighBells ? 4800 : 2200);
+
+        // Genre-Authentic Local Percussion Grooves!
+        const gr = song.groove || (song.drums ? "rock" : "none");
+        if (gr === "pop") {
+          if (i % 8 === 0 || i % 8 === 6) this.playTone(88, 0.06, "sine", 0.052, 38);
+          if (i % 8 === 4) this.playNoise(0.055, 0.028, 2400);
+          if (i % 2 === 0) this.playNoise(0.022, 0.014, 6200);
+        } else if (gr === "citypop") {
+          if (i % 8 === 0 || i % 8 === 5) this.playTone(92, 0.055, "sine", 0.054, 40);
+          if (i % 8 === 4) this.playNoise(0.05, 0.032, 2800);
+          this.playNoise(0.018, i % 2 === 1 ? 0.018 : 0.011, 6800);
+        } else if (gr === "kpop" || gr === "house" || gr === "techno") {
+          if (i % 4 === 0) this.playTone(98, 0.055, "sine", 0.058, 36);
+          if (i % 8 === 4) this.playNoise(0.05, 0.03, gr === "techno" ? 3400 : 2500);
+          if (i % 4 === 2) this.playNoise(0.026, 0.018, 6500);
+        } else if (gr === "waltz") {
+          if (i % 6 === 0) this.playTone(84, 0.06, "sine", 0.038, 42);
+          else if (i % 6 === 2 || i % 6 === 4) this.playNoise(0.028, 0.014, 4200);
+        } else if (gr === "jig") {
+          if (i % 6 === 0) this.playTone(105, 0.05, "sine", 0.048, 48);
+          else if (i % 6 === 3) this.playTone(135, 0.04, "triangle", 0.032, 70);
+          if (i % 6 === 2 || i % 6 === 5) this.playNoise(0.024, 0.014, 3800);
+        } else if (gr === "flamenco") {
+          if (i % 8 === 0 || i % 8 === 3 || i % 8 === 6) this.playNoise(0.025, 0.034, 3100);
+          if (i % 8 === 0) this.playTone(95, 0.05, "sine", 0.045, 45);
+        } else if (gr === "jazz") {
+          if (i % 4 === 0) this.playTone(82, 0.05, "sine", 0.036, 42);
+          if (i % 4 === 0 || i % 4 === 2 || i % 4 === 3) this.playNoise(0.024, i % 4 === 2 ? 0.02 : 0.012, 7400);
+        } else if (gr === "polka" || gr === "rock") {
+          if (i % 4 === 0) this.playTone(95, 0.05, "sine", 0.052, 40);
+          else if (i % 4 === 2) this.playNoise(0.045, 0.03, song.sleighBells ? 4800 : 2200);
         } else if (song.sleighBells && i % 4 === 2) {
           this.playNoise(0.035, 0.02, 5600);
         }
@@ -1316,4 +2436,5 @@
 
   window.ZCR = window.ZCR || {};
   window.ZCR.audio = new ChiptuneAudio();
+  window.ZCR.getMusicTrackForZone = (z) => window.ZCR.audio.getMusicTrackForZone(z);
 })();

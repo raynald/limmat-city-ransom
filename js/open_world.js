@@ -13,6 +13,7 @@
   const TILE_W = 1280;
   const TILE_H = 1040;
   const VIADUCT_DECK_H = 44;     // True 3D Elevated High Bridge (高架桥) deck height above ground & railway tracks!
+  const SH_METRO_VIADUCT_H = 56; // Authentic Shanghai Elevated Rail / Maglev Concrete Viaduct (轨交高架桥 / 磁浮高架梁) deck height!
   const VIADUCT_RAMP_LEN = 220;  // Smooth 3D concrete on/off ramp length transitioning between ground (0) & viaduct deck (44)!
   const SWISS_GRID_COLS = 19;
   const SWISS_GRID_ROWS = 12;
@@ -762,7 +763,7 @@
     if (BAY_AREA_ZONE_IDS.has(zone.id)) return BAY_TRAM_ZONES.has(zone.id);
     if (zone.id === 2 || zone.id === 43 || zone.id === 30 || zone.id === 66) return false;
     const city = String(zone.city || "").toUpperCase();
-    return city.includes("ZÜRICH") || city.includes("ZURICH") || city.includes("BASEL") || city.includes("GENÈVE") || zone.id === 45 || zone.id === 76;
+    return zone.id === 4 || city.includes("ZÜRICH") || city.includes("ZURICH") || city.includes("KLOTEN") || city.includes("BASEL") || city.includes("GENÈVE") || zone.id === 45 || zone.id === 76;
   }
 
   // Authentic Heavy-Rail / S-Bahn / BART / Caltrain Stations ONLY!
@@ -1005,7 +1006,7 @@
     1:   { ew: "Uraniastrasse", ns: "Bahnhofstrasse", stop: "Paradeplatz" },
     2:   { ew: "Europaallee", ns: "Brandschenkestr.", stop: "Sihlpost / Europaallee" },
     3:   { ew: "General-Guisan-Quai", ns: "Quaibrücke", stop: "Bürkliplatz" },
-    4:   { ew: "Flughafenstrasse", ns: "Butzenbüelring", stop: "Zürich Flughafen" },
+    4:   { ew: "Flughafenstrasse (Kloten)", ns: "Butzenbüelring (Kloten)", stop: "Zürich Flughafen • Kloten" },
     5:   { ew: "Rämistrasse", ns: "Tannenstrasse", stop: "ETH / Universitätsspital" },
     6:   { ew: "Pilatusstrasse", ns: "Seebrücke", stop: "Luzern Bahnhof" },
     7:   { ew: "Luzernerstrasse", ns: "Schlossweg", stop: "Kriens Zentrum Pilatus" },
@@ -1453,9 +1454,11 @@
       ],
       metroLines: [
         { code: "FLY", num: "FLY", name: "FLYTOGET AIRPORT EXPRESS 210 km/h", color: "#ea580c", isExpress: true, districts: ["nationaltheatret", "oslo_s", "osl_airport"] },
-        { code: "T1", num: "T1", name: "T-BANE 1 HOLMENKOLLBANEN", color: "#38bdf8", districts: ["holmenkollen", "majorstuen", "nationaltheatret", "oslo_s", "bjorvika"] },
-        { code: "T4", num: "T4", name: "T-BANE 4 RINGBANEN", color: "#1d4ed8", districts: ["majorstuen", "nationaltheatret", "oslo_s", "bjorvika"] },
-        { code: "T5", num: "T5", name: "T-BANE 5 SOGNSVANN–VESTLI", color: "#16a34a", districts: ["majorstuen", "nationaltheatret", "oslo_s", "grunerlokka"] },
+        { code: "T1", num: "T1", name: "T-BANE 1 FROGNERSETEREN–BERGKRISTALLEN", color: "#38bdf8", districts: ["holmenkollen", "majorstuen", "nationaltheatret", "oslo_s", "bjorvika"] },
+        { code: "T2", num: "T2", name: "T-BANE 2 ØSTERÅS–ELLINGSRUDÅSEN", color: "#ea580c", districts: ["majorstuen", "nationaltheatret", "oslo_s"] },
+        { code: "T3", num: "T3", name: "T-BANE 3 KOLSÅS–MORTENSRUD", color: "#7c3aed", districts: ["majorstuen", "nationaltheatret", "oslo_s"] },
+        { code: "T4", num: "T4", name: "T-BANE 4 VESTLI–BERGKRISTALLEN (RING)", color: "#1d4ed8", districts: ["majorstuen", "nationaltheatret", "oslo_s", "bjorvika"] },
+        { code: "T5", num: "T5", name: "T-BANE 5 SOGNSVANN–RINGEN–VESTLI", color: "#16a34a", districts: ["majorstuen", "nationaltheatret", "oslo_s", "grunerlokka"] },
         { code: "TR12", num: "12", name: "OSLO TRIKK 12 (MAJORSTUEN–AKER–OPERA)", color: "#0284c7", districts: ["majorstuen", "aker_brygge", "oslo_s", "bjorvika", "grunerlokka"] }
       ],
       mapGeo: {
@@ -1470,26 +1473,42 @@
       }
     },
     124: { // BEIJING — Square 2nd/3rd/4th Rings, Chang'an Ave, Central Axis, Capital Airport PEK NE
-      transitTitle: "🇨🇳 BEIJING SUBWAY 北京地铁", transitAgency: "地铁1/2/4/8/10号线 • 首都机场线", transitColor: "#b91c1c",
+      transitTitle: "🇨🇳 BEIJING SUBWAY 北京地铁全网", transitAgency: "地铁1–19号线 • 昌平/亦庄 • 首都/大兴机场线", transitColor: "#b91c1c",
       waterCells: [],
       ring: { c0: 1, c1: 5, r0: 1, r1: 3, label: "三环 3RD RING" },
       arterials: [{ ew: [0, 6, 2] }, { ns: [3, 0, 4] }, { ew: [3, 6, 0] }],
       districts: [
-        { id: "tiananmen", col: 3, row: 2, code: "天安门", isPrimary: true, shortLabel: "天安门 TIANANMEN", enName: "TIANANMEN • WANGFUJING", streets: { ew: "长安街 Chang'an Ave", ns: "王府井 Wangfujing", stop: "天安门东 • 地铁1号线" }, stationLabel: "天安门 • 地铁1/8号线", metroLines: ["L1", "L2", "L8"], water: null },
-        { id: "guomao", col: 5, row: 2, code: "国贸", shortLabel: "国贸 CBD", enName: "GUOMAO CBD • CHINA ZUN", streets: { ew: "建国门外大街", ns: "东三环中路", stop: "国贸站 (1/10号线)" }, stationLabel: "国贸 CBD • 1/10号线", metroLines: ["L1", "L10", "AEX"], water: null },
-        { id: "xidan", col: 2, row: 2, code: "西单", shortLabel: "西单金融街", enName: "XIDAN • FINANCIAL STREET", streets: { ew: "西长安街", ns: "西单北大街", stop: "西单站 (1/4号线)" }, stationLabel: "西单 • 1/4号线", metroLines: ["L1", "L2", "L4"], water: null },
-        { id: "zhongguancun", col: 1, row: 1, code: "中关村", shortLabel: "中关村 ZGC", enName: "ZHONGGUANCUN • TSINGHUA / PKU", streets: { ew: "北四环西路", ns: "中关村大街", stop: "中关村站 (4/10号线)" }, stationLabel: "中关村 • 4/10号线", metroLines: ["L4", "L10"], water: null },
-        { id: "olympic", col: 3, row: 0, code: "鸟巢", shortLabel: "奥林匹克公园", enName: "OLYMPIC PARK • BIRD'S NEST", streets: { ew: "北辰东路", ns: "中轴北路", stop: "奥林匹克公园站 (8/15号线)" }, stationLabel: "鸟巢 • 地铁8号线", metroLines: ["L8", "L10"], water: null },
-        { id: "tiantan", col: 3, row: 4, code: "天坛", shortLabel: "天坛 TEMPLE", enName: "TEMPLE OF HEAVEN • SOUTH AXIS", streets: { ew: "天坛东路", ns: "前门大街", stop: "天坛东门 (5/8号线)" }, stationLabel: "天坛 • 地铁8号线", metroLines: ["L8", "L2"], water: null },
-        { id: "pek_airport", col: 6, row: 0, code: "PEK", isAirport: true, shortLabel: "首都机场 PEK", enName: "BEIJING CAPITAL INT'L (PEK)", streets: { ew: "机场高速", ns: "首都机场路", stop: "首都机场 T3" }, stationLabel: "✈ 北京首都国际机场 PEK • 国际航班", expressBadge: "首都机场线", metroLines: ["AEX"], water: null }
+        { id: "tiananmen", col: 3, row: 2, code: "天安门", isPrimary: true, shortLabel: "天安门 TIANANMEN", enName: "TIANANMEN • WANGFUJING", streets: { ew: "长安街 Chang'an Ave", ns: "王府井 Wangfujing", stop: "天安门东 • 地铁1/2/5/6/8号线" }, stationLabel: "天安门 • 1/2/5/6/8号线", metroLines: ["L1", "L2", "L5", "L6", "L8"], water: null },
+        { id: "guomao", col: 5, row: 2, code: "国贸", shortLabel: "国贸 CBD", enName: "GUOMAO CBD • CHINA ZUN", streets: { ew: "建国门外大街", ns: "东三环中路", stop: "国贸站 (1/6/10/14/17号线)" }, stationLabel: "国贸 CBD • 1/3/10/14/17号线", metroLines: ["AEX", "L1", "L3", "L6", "L10", "L14", "L17", "YZ"], water: null },
+        { id: "xidan", col: 2, row: 2, code: "西单", shortLabel: "西单金融街", enName: "XIDAN • FINANCIAL STREET", streets: { ew: "西长安街", ns: "西单北大街", stop: "西单站 (1/2/4/7/9/11/19号线)" }, stationLabel: "西单 • 1/2/4/7/9/19号线", metroLines: ["L1", "L2", "L4", "L7", "L9", "L11", "L19"], water: null },
+        { id: "zhongguancun", col: 1, row: 1, code: "中关村", shortLabel: "中关村 ZGC", enName: "ZHONGGUANCUN • TSINGHUA / PKU", streets: { ew: "北四环西路", ns: "中关村大街", stop: "中关村站 (4/10/12/13/16/昌平)" }, stationLabel: "中关村 • 4/10/12/13/16号线", metroLines: ["L4", "L9", "L10", "L12", "L13", "L16", "CP"], water: null },
+        { id: "olympic", col: 3, row: 0, code: "鸟巢", shortLabel: "奥林匹克公园", enName: "OLYMPIC PARK • BIRD'S NEST", streets: { ew: "北辰东路", ns: "中轴北路", stop: "奥林匹克公园站 (5/8/10/12/15/17)" }, stationLabel: "鸟巢 • 8/10/15/17/昌平线", metroLines: ["L5", "L8", "L10", "L12", "L13", "L15", "L17", "CP"], water: null },
+        { id: "tiantan", col: 3, row: 4, code: "天坛", shortLabel: "天坛 TEMPLE", enName: "TEMPLE OF HEAVEN • SOUTH AXIS", streets: { ew: "天坛东路", ns: "前门大街", stop: "天坛东门 (2/5/7/8/14/大兴)" }, stationLabel: "天坛 • 2/5/7/8/14/大兴线", metroLines: ["DAX", "L2", "L5", "L7", "L8", "L14", "L19", "YZ"], water: null },
+        { id: "pek_airport", col: 6, row: 0, code: "PEK", isAirport: true, shortLabel: "首都机场 PEK", enName: "BEIJING CAPITAL INT'L (PEK)", streets: { ew: "机场高速", ns: "首都机场路", stop: "首都机场 T3" }, stationLabel: "✈ 北京首都国际机场 PEK • 国际航班", expressBadge: "首都机场线", metroLines: ["AEX", "L15"], water: null }
       ],
       metroLines: [
-        { code: "AEX", num: "机场", name: "CAPITAL AIRPORT EXPRESS 首都机场线", color: "#a855f7", isExpress: true, districts: ["guomao", "tiananmen", "pek_airport"] },
-        { code: "L1", num: "1", name: "BEIJING LINE 1 地铁1号线(长安街)", color: "#b91c1c", districts: ["xidan", "tiananmen", "guomao"] },
-        { code: "L2", num: "2", name: "BEIJING LINE 2 地铁2号线(二环)", color: "#0284c7", districts: ["xidan", "tiananmen", "tiantan"] },
-        { code: "L4", num: "4", name: "BEIJING LINE 4 地铁4号线(中关村)", color: "#0d9488", districts: ["zhongguancun", "xidan"] },
-        { code: "L8", num: "8", name: "BEIJING LINE 8 地铁8号线(中轴线)", color: "#15803d", districts: ["olympic", "tiananmen", "tiantan"] },
-        { code: "L10", num: "10", name: "BEIJING LINE 10 地铁10号线(三环)", color: "#38bdf8", districts: ["zhongguancun", "olympic", "guomao"] }
+        { code: "AEX", num: "首都", name: "CAPITAL AIRPORT EXPRESS 首都机场线", color: "#a855f7", isExpress: true, districts: ["guomao", "tiananmen", "pek_airport"] },
+        { code: "DAX", num: "大兴", name: "DAXING AIRPORT EXPRESS 大兴机场线", color: "#0284c7", isExpress: true, districts: ["tiantan", "xidan"] },
+        { code: "L1", num: "1", name: "BEIJING LINE 1 / BATONG 地铁1号线八通线", color: "#b91c1c", districts: ["xidan", "tiananmen", "guomao"] },
+        { code: "L2", num: "2", name: "BEIJING LINE 2 LOOP 地铁2号线(二环)", color: "#004b87", districts: ["xidan", "tiananmen", "tiantan"] },
+        { code: "L3", num: "3", name: "BEIJING LINE 3 地铁3号线", color: "#f59e0b", districts: ["tiananmen", "guomao"] },
+        { code: "L4", num: "4", name: "BEIJING LINE 4 / DAXING 地铁4号线(中关村)", color: "#008c95", districts: ["zhongguancun", "xidan"] },
+        { code: "L5", num: "5", name: "BEIJING LINE 5 地铁5号线", color: "#aa0061", districts: ["olympic", "tiananmen", "tiantan"] },
+        { code: "L6", num: "6", name: "BEIJING LINE 6 地铁6号线", color: "#d29700", districts: ["xidan", "tiananmen", "guomao"] },
+        { code: "L7", num: "7", name: "BEIJING LINE 7 地铁7号线", color: "#ffc56e", districts: ["xidan", "tiantan"] },
+        { code: "L8", num: "8", name: "BEIJING LINE 8 地铁8号线(中轴线)", color: "#009b77", districts: ["olympic", "tiananmen", "tiantan"] },
+        { code: "L9", num: "9", name: "BEIJING LINE 9 地铁9号线", color: "#97d700", districts: ["zhongguancun", "xidan"] },
+        { code: "L10", num: "10", name: "BEIJING LINE 10 LOOP 地铁10号线(三环)", color: "#0092bc", districts: ["zhongguancun", "olympic", "guomao"] },
+        { code: "L11", num: "11", name: "BEIJING LINE 11 地铁11号线(首钢冬奥)", color: "#ff8674", districts: ["xidan"] },
+        { code: "L12", num: "12", name: "BEIJING LINE 12 地铁12号线(北三环)", color: "#9c4f21", districts: ["zhongguancun", "olympic", "guomao"] },
+        { code: "L13", num: "13", name: "BEIJING LINE 13 地铁13号线", color: "#f4da40", districts: ["zhongguancun", "olympic"] },
+        { code: "L14", num: "14", name: "BEIJING LINE 14 地铁14号线", color: "#d592aa", districts: ["tiantan", "guomao"] },
+        { code: "L15", num: "15", name: "BEIJING LINE 15 地铁15号线", color: "#653279", districts: ["olympic", "pek_airport"] },
+        { code: "L16", num: "16", name: "BEIJING LINE 16 地铁16号线", color: "#6ba539", districts: ["zhongguancun", "xidan"] },
+        { code: "L17", num: "17", name: "BEIJING LINE 17 地铁17号线", color: "#00a9a9", districts: ["olympic", "guomao"] },
+        { code: "L19", num: "19", name: "BEIJING LINE 19 EXPRESS 地铁19号线", color: "#d6abc1", districts: ["xidan", "tiantan"] },
+        { code: "CP", num: "昌平", name: "CHANGPING LINE 昌平线", color: "#e87722", districts: ["zhongguancun", "olympic"] },
+        { code: "YZ", num: "亦庄", name: "YIZHUANG LINE 亦庄线", color: "#d0006f", districts: ["tiantan", "guomao"] }
       ],
       mapGeo: {
         bg: "land", landCol: "#2b4731",
@@ -1504,24 +1523,31 @@
       }
     },
     125: { // HONG KONG — Victoria Harbour dividing Kowloon (N) & HK Island (S) + Lantau HKG Airport (W)
-      transitTitle: "🇭🇰 HONG KONG MTR 港铁", transitAgency: "机场快线 • 港岛线 • 荃湾线 • 叮叮车", transitColor: "#0f766e",
+      transitTitle: "🇭🇰 HONG KONG MTR 港铁全线", transitAgency: "机场快线 • 港岛/荃湾/观塘/东铁/屯马/东涌/将军澳/南港岛", transitColor: "#0f766e",
       waterCells: ["1_2", "2_2", "3_2", "4_2", "5_2"],
       ring: { c0: 1, c1: 5, r0: 1, r1: 3, label: "RT 4" },
       arterials: [{ ew: [0, 6, 3] }, { ew: [0, 6, 1] }, { ns: [3, 0, 4] }],
       districts: [
-        { id: "central", col: 3, row: 3, code: "中环", isPrimary: true, shortLabel: "中环 CENTRAL", enName: "CENTRAL • BANK OF CHINA TOWER", streets: { ew: "Des Voeux Rd 德辅道中", ns: "Queen's Rd 皇后大道中", stop: "Central 中环站" }, stationLabel: "中环 CENTRAL • 港岛/荃湾线", metroLines: ["AEL", "ISL", "TWL"], water: { name: "VICTORIA HARBOUR 维多利亚港", color: "#0284c7", bridgeName: "🌉 CROSS-HARBOUR LINK" } },
-        { id: "causeway", col: 5, row: 3, code: "铜锣湾", shortLabel: "铜锣湾 CWB", enName: "CAUSEWAY BAY • WAN CHAI", streets: { ew: "Hennessy Rd 轩尼诗道", ns: "Percival St 波斯富街", stop: "Causeway Bay 铜锣湾" }, stationLabel: "铜锣湾 • 港岛线 / 叮叮车", metroLines: ["ISL"], water: { name: "VICTORIA HARBOUR 维多利亚港", color: "#0284c7", bridgeName: "🌉 EASTERN HARBOUR" } },
-        { id: "peak", col: 2, row: 4, code: "太平山", shortLabel: "太平山 PEAK", enName: "VICTORIA PEAK • MID-LEVELS", streets: { ew: "Peak Rd 山顶道", ns: "Garden Rd 花园道", stop: "Peak Tram 山顶缆车" }, stationLabel: "太平山顶 • 山顶缆车", metroLines: ["ISL"], water: null },
-        { id: "tst", col: 3, row: 1, code: "尖沙咀", shortLabel: "尖沙咀 TST", enName: "TSIM SHA TSUI • KOWLOON PIER", streets: { ew: "Salisbury Rd 梳士巴利道", ns: "Nathan Rd 弥敦道", stop: "Tsim Sha Tsui 尖沙咀" }, stationLabel: "尖沙咀 • 荃湾/屯马线", metroLines: ["TWL", "EAL"], water: { name: "VICTORIA HARBOUR 维多利亚港", color: "#0284c7", bridgeName: "🌉 STAR FERRY PIER" } },
-        { id: "mongkok", col: 3, row: 0, code: "旺角", shortLabel: "旺角 MONG KOK", enName: "MONG KOK • KOWLOON", streets: { ew: "Argyle St 亚皆老街", ns: "Nathan Rd 弥敦道", stop: "Mong Kok 旺角站" }, stationLabel: "旺角 • 荃湾/观塘线", metroLines: ["TWL", "EAL"], water: null },
-        { id: "west_kowloon", col: 2, row: 1, code: "西九龙", shortLabel: "西九龙 W.KOWLOON", enName: "WEST KOWLOON HSR • ICC", streets: { ew: "Austin Rd W 柯士甸道", ns: "Canton Rd 广东道", stop: "Kowloon 九龙站 (机场快线)" }, stationLabel: "西九龙 • 高铁/机场快线", metroLines: ["AEL", "TCL"], water: { name: "VICTORIA HARBOUR 维多利亚港", color: "#0284c7", bridgeName: "🌉 WESTERN HARBOUR" } },
-        { id: "hkg_airport", col: 0, row: 2, code: "HKG", isAirport: true, shortLabel: "香港机场 HKG", enName: "HONG KONG INT'L (HKG • LANTAU)", streets: { ew: "Airport Rd 机场路", ns: "Chek Lap Kok 赤鱲角", stop: "Airport 机场站" }, stationLabel: "✈ 香港国际机场 HKG • 国际航班", expressBadge: "机场快线 AEL", metroLines: ["AEL", "TCL"], water: { name: "LANTAU CHANNEL", color: "#0284c7", bridgeName: "🌉 TSING MA BRIDGE 青马大桥" } }
+        { id: "central", col: 3, row: 3, code: "中环", isPrimary: true, shortLabel: "中环 CENTRAL • 金钟", enName: "CENTRAL • ADMIRALTY • BOC TOWER", streets: { ew: "Des Voeux Rd 德辅道中", ns: "Queen's Rd 皇后大道中", stop: "Central / Admiralty 中环金钟" }, stationLabel: "中环/金钟 • 港岛/荃湾/东铁/南港岛", metroLines: ["AEL", "ISL", "TWL", "EAL", "TCL", "SIL", "TRM"], water: { name: "VICTORIA HARBOUR 维多利亚港", color: "#0284c7", bridgeName: "🌉 CROSS-HARBOUR LINK" } },
+        { id: "causeway", col: 5, row: 3, code: "铜锣湾", shortLabel: "铜锣湾 CWB • 北角", enName: "CAUSEWAY BAY • WAN CHAI • QUARRY BAY", streets: { ew: "Hennessy Rd 轩尼诗道", ns: "Percival St 波斯富街", stop: "Causeway Bay / North Point" }, stationLabel: "铜锣湾 • 港岛/将军澳/东铁/叮叮", metroLines: ["ISL", "TKL", "EAL", "KTL", "TRM"], water: { name: "VICTORIA HARBOUR 维多利亚港", color: "#0284c7", bridgeName: "🌉 EASTERN HARBOUR" } },
+        { id: "peak", col: 2, row: 4, code: "太平山", shortLabel: "太平山 PEAK • 南区", enName: "VICTORIA PEAK • OCEAN PARK SOUTH", streets: { ew: "Peak Rd 山顶道", ns: "Garden Rd 花园道", stop: "Peak Tram / Admiralty SIL" }, stationLabel: "太平山/南区 • 南港岛线 / 缆车", metroLines: ["SIL", "ISL"], water: null },
+        { id: "tst", col: 3, row: 1, code: "尖沙咀", shortLabel: "尖沙咀 TST • 红磡", enName: "TSIM SHA TSUI • HUNG HOM PIER", streets: { ew: "Salisbury Rd 梳士巴利道", ns: "Nathan Rd 弥敦道", stop: "Tsim Sha Tsui / East TST" }, stationLabel: "尖沙咀/红磡 • 荃湾/屯马/东铁", metroLines: ["TWL", "TML", "EAL", "KTL"], water: { name: "VICTORIA HARBOUR 维多利亚港", color: "#0284c7", bridgeName: "🌉 STAR FERRY PIER" } },
+        { id: "mongkok", col: 3, row: 0, code: "旺角", shortLabel: "旺角 MONG KOK • 观塘", enName: "MONG KOK • KOWLOON TONG", streets: { ew: "Argyle St 亚皆老街", ns: "Nathan Rd 弥敦道", stop: "Mong Kok / Kowloon Tong" }, stationLabel: "旺角 • 荃湾/观塘/东铁/屯马", metroLines: ["TWL", "KTL", "EAL", "TML"], water: null },
+        { id: "west_kowloon", col: 2, row: 1, code: "西九龙", shortLabel: "西九龙 W.KOWLOON", enName: "WEST KOWLOON HSR • ICC • AUSTIN", streets: { ew: "Austin Rd W 柯士甸道", ns: "Canton Rd 广东道", stop: "Kowloon / Austin 九龙站" }, stationLabel: "西九龙 • 机场快线/东涌/屯马", metroLines: ["AEL", "TCL", "TML", "DRL"], water: { name: "VICTORIA HARBOUR 维多利亚港", color: "#0284c7", bridgeName: "🌉 WESTERN HARBOUR" } },
+        { id: "hkg_airport", col: 0, row: 2, code: "HKG", isAirport: true, shortLabel: "香港机场 HKG • 大屿山", enName: "HONG KONG INT'L (HKG • LANTAU)", streets: { ew: "Airport Rd 机场路", ns: "Chek Lap Kok 赤鱲角", stop: "Airport / Sunny Bay 机场站" }, stationLabel: "✈ 香港国际机场 HKG • 国际航班", expressBadge: "机场快线 AEL", metroLines: ["AEL", "TCL", "DRL"], water: { name: "LANTAU CHANNEL", color: "#0284c7", bridgeName: "🌉 TSING MA BRIDGE 青马大桥" } }
       ],
       metroLines: [
         { code: "AEL", num: "机场", name: "MTR AIRPORT EXPRESS 机场快线", color: "#0f766e", isExpress: true, districts: ["hkg_airport", "west_kowloon", "central"] },
-        { code: "ISL", num: "港岛", name: "MTR ISLAND LINE 港岛线", color: "#0284c7", districts: ["peak", "central", "causeway"] },
-        { code: "TWL", num: "荃湾", name: "MTR TSUEN WAN LINE 荃湾线", color: "#dc2626", districts: ["central", "tst", "mongkok"] },
-        { code: "TCL", num: "东涌", name: "MTR TUNG CHUNG LINE 东涌线", color: "#f97316", districts: ["hkg_airport", "west_kowloon", "central"] }
+        { code: "ISL", num: "港岛", name: "MTR ISLAND LINE 港岛线", color: "#0075c2", districts: ["peak", "central", "causeway"] },
+        { code: "TWL", num: "荃湾", name: "MTR TSUEN WAN LINE 荃湾线", color: "#e60012", districts: ["central", "tst", "mongkok"] },
+        { code: "KTL", num: "观塘", name: "MTR KWUN TONG LINE 观塘线", color: "#00ab4e", districts: ["mongkok", "tst", "causeway"] },
+        { code: "TCL", num: "东涌", name: "MTR TUNG CHUNG LINE 东涌线", color: "#f7943e", districts: ["hkg_airport", "west_kowloon", "central"] },
+        { code: "EAL", num: "东铁", name: "MTR EAST RAIL LINE 东铁线(过海)", color: "#5eb7e8", districts: ["mongkok", "tst", "causeway", "central"] },
+        { code: "TML", num: "屯马", name: "MTR TUEN MA LINE 屯马线", color: "#9a3b26", districts: ["west_kowloon", "tst", "mongkok"] },
+        { code: "TKL", num: "将澳", name: "MTR TSEUNG KWAN O LINE 将军澳线", color: "#7d499d", districts: ["causeway", "central"] },
+        { code: "SIL", num: "南港", name: "MTR SOUTH ISLAND LINE 南港岛线", color: "#b5bd00", districts: ["central", "peak"] },
+        { code: "DRL", num: "迪士", name: "MTR DISNEYLAND RESORT LINE 迪士尼线", color: "#f173ac", districts: ["hkg_airport", "west_kowloon"] },
+        { code: "TRM", num: "叮叮", name: "HK TRAMWAYS DING DING 叮叮车", color: "#15803d", districts: ["central", "causeway"] }
       ],
       mapGeo: {
         bg: "sea", landCol: "#265134",
@@ -1536,26 +1562,38 @@
       }
     },
     26: { // TOKYO — Tokyo Bay SE, Odaiba Island, Sumida River, Yamanote Loop, Haneda Airport HND South Bay
-      transitTitle: "🇯🇵 TOKYO JR & METRO 東京メトロ", transitAgency: "JR山手線 • 銀座線 • 丸ノ内線 • 京急羽田", transitColor: "#16a34a",
+      transitTitle: "🇯🇵 TOKYO METRO & TOEI 東京地下鉄全線", transitAgency: "東京メトロ9線(G/M/H/T/C/Y/Z/N/F) • 都営4線(A/I/S/E) • 山手線", transitColor: "#16a34a",
       waterCells: ["6_2", "6_3", "5_4", "6_4"],
       ring: { c0: 1, c1: 5, r0: 1, r1: 3, label: "首都高 C1" },
       arterials: [{ ew: [1, 5, 2] }, { ns: [4, 1, 4] }, { ew: [2, 5, 3] }],
       districts: [
-        { id: "shibuya", col: 2, row: 3, code: "渋谷", isPrimary: true, shortLabel: "SHIBUYA 渋谷", enName: "SHIBUYA CROSSING • HARAJUKU", streets: { ew: "渋谷センター街 Shibuya", ns: "明治通り Meiji-dori", stop: "渋谷駅 Shibuya Sta." }, stationLabel: "渋谷駅 SHIBUYA • 山手/銀座線", metroLines: ["JY", "G", "Z"], water: null },
-        { id: "tokyo_sta", col: 4, row: 2, code: "東京", shortLabel: "TOKYO STA 東京駅", enName: "MARUNOUCHI • IMPERIAL PALACE", streets: { ew: "丸の内仲通り Marunouchi", ns: "中央通り Chuo-dori", stop: "東京駅 Tokyo Sta." }, stationLabel: "東京駅 MARUNOUCHI • JR/丸ノ内", metroLines: ["JY", "M", "KK"], water: null },
-        { id: "shinjuku", col: 1, row: 2, code: "新宿", shortLabel: "SHINJUKU 新宿", enName: "SHINJUKU • KABUKICHO", streets: { ew: "新宿通り Shinjuku-dori", ns: "明治通り Meiji-dori", stop: "新宿駅 Shinjuku Sta." }, stationLabel: "新宿駅 SHINJUKU • 山手/丸ノ内", metroLines: ["JY", "M"], water: null },
-        { id: "ginza", col: 5, row: 2, code: "銀座", shortLabel: "GINZA 銀座", enName: "GINZA • TSUKIJI BAYFRONT", streets: { ew: "晴海通り Harumi-dori", ns: "中央通り Chuo-dori", stop: "銀座駅 Ginza Sta." }, stationLabel: "銀座駅 GINZA • 銀座/丸ノ内線", metroLines: ["G", "M"], water: { name: "TOKYO BAY 東京湾", color: "#0369a1", bridgeName: "🌉 TSUKIJI BRIDGE" } },
-        { id: "akihabara", col: 4, row: 1, code: "秋葉原", shortLabel: "AKIHABARA 秋葉原", enName: "AKIHABARA • UENO PARK", streets: { ew: "中央通り Chuo-dori", ns: "昭和通り Showa-dori", stop: "秋葉原駅 Akihabara" }, stationLabel: "秋葉原 • 山手線 / 日比谷線", metroLines: ["JY", "G"], water: null },
-        { id: "asakusa", col: 5, row: 1, code: "浅草", shortLabel: "ASAKUSA 浅草", enName: "ASAKUSA SENSO-JI • SKYTREE", streets: { ew: "雷門通り Kaminarimon", ns: "江戸通り Edo-dori", stop: "浅草駅 Asakusa Sta." }, stationLabel: "浅草駅 ASAKUSA • 銀座線", metroLines: ["G"], water: { name: "SUMIDA RIVER 隅田川", color: "#0369a1", bridgeName: "🌉 AZUMA BRIDGE 吾妻橋" } },
-        { id: "odaiba", col: 5, row: 3, code: "お台場", shortLabel: "ODAIBA お台場", enName: "ODAIBA ISLAND • RAINBOW BRIDGE", streets: { ew: "台場通り Daiba", ns: "レインボーブリッジ", stop: "お台場海浜公園" }, stationLabel: "お台場 ODAIBA • ゆりかもめ", metroLines: ["MO", "Z"], water: { name: "TOKYO BAY 東京湾", color: "#0369a1", bridgeName: "🌉 RAINBOW BRIDGE" } },
-        { id: "hnd_airport", col: 4, row: 4, code: "HND", isAirport: true, shortLabel: "HANEDA 羽田 HND", enName: "TOKYO HANEDA INT'L (HND)", streets: { ew: "環八通り Kanpachi", ns: "空港通り Airport", stop: "羽田空港 HND" }, stationLabel: "✈ 東京羽田国際空港 HND • 国際線", expressBadge: "京急/モノレール", metroLines: ["KK", "MO"], water: { name: "TOKYO BAY 東京湾", color: "#0369a1", bridgeName: "🌉 HANEDA SKY BRIDGE" } }
+        { id: "shibuya", col: 2, row: 3, code: "渋谷", isPrimary: true, shortLabel: "SHIBUYA 渋谷", enName: "SHIBUYA CROSSING • HARAJUKU", streets: { ew: "渋谷センター街 Shibuya", ns: "明治通り Meiji-dori", stop: "渋谷駅 Shibuya Sta." }, stationLabel: "渋谷駅 SHIBUYA • JY/G/Z/F/C", metroLines: ["JY", "G", "Z", "F", "C"], water: null },
+        { id: "tokyo_sta", col: 4, row: 2, code: "東京", shortLabel: "TOKYO STA 東京駅", enName: "MARUNOUCHI • OTEMACHI • IMPERIAL", streets: { ew: "丸の内仲通り Marunouchi", ns: "中央通り Chuo-dori", stop: "東京/大手町駅 Tokyo Sta." }, stationLabel: "東京/大手町 • JY/M/T/C/Z/I/N", metroLines: ["JY", "M", "T", "C", "Z", "I", "N", "KK"], water: null },
+        { id: "shinjuku", col: 1, row: 2, code: "新宿", shortLabel: "SHINJUKU 新宿", enName: "SHINJUKU • KABUKICHO • TOCHO", streets: { ew: "新宿通り Shinjuku-dori", ns: "明治通り Meiji-dori", stop: "新宿駅 Shinjuku Sta." }, stationLabel: "新宿駅 SHINJUKU • JY/M/F/S/E", metroLines: ["JY", "M", "F", "S", "E"], water: null },
+        { id: "ginza", col: 5, row: 2, code: "銀座", shortLabel: "GINZA 銀座 • 日比谷", enName: "GINZA • YURAKUCHO • TSUKIJI", streets: { ew: "晴海通り Harumi-dori", ns: "中央通り Chuo-dori", stop: "銀座駅 Ginza Sta." }, stationLabel: "銀座駅 GINZA • G/M/H/Y/A/E", metroLines: ["G", "M", "H", "Y", "A", "E"], water: { name: "TOKYO BAY 東京湾", color: "#0369a1", bridgeName: "🌉 TSUKIJI BRIDGE" } },
+        { id: "akihabara", col: 4, row: 1, code: "秋葉原", shortLabel: "AKIHABARA 秋葉原", enName: "AKIHABARA • UENO • IIDA", streets: { ew: "中央通り Chuo-dori", ns: "昭和通り Showa-dori", stop: "秋葉原駅 Akihabara" }, stationLabel: "秋葉原 • JY/H/G/S/N/I", metroLines: ["JY", "H", "G", "S", "N", "I"], water: null },
+        { id: "asakusa", col: 5, row: 1, code: "浅草", shortLabel: "ASAKUSA 浅草", enName: "ASAKUSA SENSO-JI • SKYTREE", streets: { ew: "雷門通り Kaminarimon", ns: "江戸通り Edo-dori", stop: "浅草駅 Asakusa Sta." }, stationLabel: "浅草駅 ASAKUSA • G/A/Z/T", metroLines: ["G", "A", "Z", "T"], water: { name: "SUMIDA RIVER 隅田川", color: "#0369a1", bridgeName: "🌉 AZUMA BRIDGE 吾妻橋" } },
+        { id: "odaiba", col: 5, row: 3, code: "お台場", shortLabel: "ODAIBA お台場", enName: "ODAIBA ISLAND • RAINBOW BRIDGE", streets: { ew: "台場通り Daiba", ns: "レインボーブリッジ", stop: "お台場海浜公園" }, stationLabel: "お台場 ODAIBA • ゆりかもめ U", metroLines: ["U", "MO", "Y"], water: { name: "TOKYO BAY 東京湾", color: "#0369a1", bridgeName: "🌉 RAINBOW BRIDGE" } },
+        { id: "hnd_airport", col: 4, row: 4, code: "HND", isAirport: true, shortLabel: "HANEDA 羽田 HND", enName: "TOKYO HANEDA INT'L (HND)", streets: { ew: "環八通り Kanpachi", ns: "空港通り Airport", stop: "羽田空港 HND" }, stationLabel: "✈ 東京羽田国際空港 HND • 国際線", expressBadge: "京急/モノレール", metroLines: ["KK", "MO", "A"], water: { name: "TOKYO BAY 東京湾", color: "#0369a1", bridgeName: "🌉 HANEDA SKY BRIDGE" } }
       ],
       metroLines: [
-        { code: "JY", num: "JY", name: "JR YAMANOTE LOOP 山手線", color: "#22c55e", districts: ["shinjuku", "shibuya", "tokyo_sta", "akihabara"] },
-        { code: "G", num: "G", name: "TOKYO METRO GINZA 銀座線", color: "#f97316", districts: ["shibuya", "ginza", "akihabara", "asakusa"] },
-        { code: "M", num: "M", name: "MARUNOUCHI LINE 丸ノ内線", color: "#dc2626", districts: ["shinjuku", "tokyo_sta", "ginza"] },
-        { code: "KK", num: "KK", name: "KEIKYU HANEDA EXPRESS 京急空港線", color: "#e11d48", isExpress: true, districts: ["tokyo_sta", "hnd_airport"] },
-        { code: "MO", num: "MO", name: "TOKYO MONORAIL モノレール", color: "#0284c7", isExpress: true, districts: ["odaiba", "hnd_airport"] }
+        { code: "KK", num: "京急", name: "KEIKYU HANEDA EXPRESS 京急空港線", color: "#e11d48", isExpress: true, districts: ["tokyo_sta", "ginza", "hnd_airport"] },
+        { code: "MO", num: "モノ", name: "TOKYO MONORAIL 東京モノレール", color: "#0284c7", isExpress: true, districts: ["odaiba", "hnd_airport"] },
+        { code: "JY", num: "JY", name: "JR YAMANOTE LOOP 山手線", color: "#80c241", districts: ["shinjuku", "shibuya", "tokyo_sta", "akihabara"] },
+        { code: "G", num: "G", name: "TOKYO METRO GINZA 銀座線", color: "#ff9500", districts: ["shibuya", "ginza", "akihabara", "asakusa"] },
+        { code: "M", num: "M", name: "TOKYO METRO MARUNOUCHI 丸ノ内線", color: "#f62e36", districts: ["shinjuku", "tokyo_sta", "ginza"] },
+        { code: "H", num: "H", name: "TOKYO METRO HIBIYA 日比谷線", color: "#9ca3af", districts: ["ginza", "akihabara"] },
+        { code: "T", num: "T", name: "TOKYO METRO TOZAI 東西線", color: "#009bbf", districts: ["tokyo_sta", "asakusa"] },
+        { code: "C", num: "C", name: "TOKYO METRO CHIYODA 千代田線", color: "#00bb85", districts: ["shibuya", "tokyo_sta"] },
+        { code: "Y", num: "Y", name: "TOKYO METRO YURAKUCHO 有楽町線", color: "#c1a470", districts: ["ginza", "odaiba"] },
+        { code: "Z", num: "Z", name: "TOKYO METRO HANZOMON 半蔵門線", color: "#8f76d6", districts: ["shibuya", "tokyo_sta", "asakusa"] },
+        { code: "N", num: "N", name: "TOKYO METRO NAMBOKU 南北線", color: "#00ac9b", districts: ["tokyo_sta", "akihabara"] },
+        { code: "F", num: "F", name: "TOKYO METRO FUKUTOSHIN 副都心線", color: "#9c5e31", districts: ["shinjuku", "shibuya"] },
+        { code: "A", num: "A", name: "TOEI ASAKUSA LINE 都営浅草線", color: "#ec6e65", districts: ["hnd_airport", "ginza", "asakusa"] },
+        { code: "I", num: "I", name: "TOEI MITA LINE 都営三田線", color: "#006cb6", districts: ["tokyo_sta", "akihabara"] },
+        { code: "S", num: "S", name: "TOEI SHINJUKU LINE 都営新宿線", color: "#6cbb5a", districts: ["shinjuku", "akihabara"] },
+        { code: "E", num: "E", name: "TOEI OEDO LINE 都営大江戸線", color: "#b6007a", districts: ["shinjuku", "ginza"] },
+        { code: "U", num: "U", name: "YURIKAMOME ゆりかもめ (お台場)", color: "#0ea5e9", districts: ["ginza", "odaiba"] }
       ],
       mapGeo: {
         bg: "sea", landCol: "#264d36",
@@ -1569,25 +1607,33 @@
       }
     },
     39: { // SEOUL — S-curving Han River dividing Gangbuk (N) & Gangnam (S), Yeouido Island, Incheon ICN West
-      transitTitle: "🇰🇷 SEOUL METRO & AREX 서울지하철", transitAgency: "AREX 공항철도 • 1/2/4/9호선", transitColor: "#1d4ed8",
+      transitTitle: "🇰🇷 SEOUL METRO 서울지하철 1–9호선", transitAgency: "AREX • 1–9호선 • 신분당선 • 수인분당 • GTX-A", transitColor: "#1d4ed8",
       waterCells: ["1_2", "3_2", "4_2", "5_2"],
       ring: { c0: 1, c1: 5, r0: 1, r1: 3, label: "강변북로" },
       arterials: [{ ew: [0, 6, 1] }, { ew: [2, 6, 3] }, { ns: [3, 0, 3] }],
       districts: [
-        { id: "seoul_sta", col: 3, row: 1, code: "서울역", isPrimary: true, shortLabel: "SEOUL STA 서울역", enName: "SEOUL STA • MYEONGDONG • NAMSAN", streets: { ew: "세종대로 Sejong-daero", ns: "퇴계로 Toegye-ro", stop: "서울역 Seoul Sta." }, stationLabel: "서울역 SEOUL • 1/4호선/AREX", metroLines: ["AREX", "L1", "L4"], water: null },
-        { id: "gwanghwamun", col: 3, row: 0, code: "광화문", shortLabel: "GWANGHWAMUN 광화문", enName: "GYEONGBOKGUNG PALACE • BUKCHON", streets: { ew: "사직로 Sajik-ro", ns: "세종대로 Sejong-daero", stop: "광화문역 Gwanghwamun" }, stationLabel: "광화문 • 경복궁", metroLines: ["L1", "L4"], water: null },
-        { id: "hongdae", col: 1, row: 1, code: "홍대", shortLabel: "HONGDAE 홍대", enName: "HONGDAE • SINCHON", streets: { ew: "양화로 Yanghwa-ro", ns: "홍익로 Hongik-ro", stop: "홍대입구역 Hongdae" }, stationLabel: "홍대입구 • 2호선/AREX", metroLines: ["AREX", "L2"], water: null },
-        { id: "yeouido", col: 2, row: 2, code: "여의도", shortLabel: "YEOUIDO 여의도", enName: "YEOUIDO FINANCIAL ISLAND • HAN RIVER", streets: { ew: "여의대로 Yeoui-daero", ns: "국제금융로", stop: "여의도역 Yeouido" }, stationLabel: "여의도 • 5/9호선", metroLines: ["L9", "L2"], water: { name: "HAN RIVER 한강", color: "#0284c7", bridgeName: "🌉 MAPO BRIDGE 마포대교" } },
-        { id: "gangnam", col: 4, row: 3, code: "강남", shortLabel: "GANGNAM 강남", enName: "GANGNAM • TEHERAN-RO", streets: { ew: "테헤란로 Teheran-ro", ns: "강남대로 Gangnam-daero", stop: "강남역 Gangnam Sta." }, stationLabel: "강남역 GANGNAM • 2호선", metroLines: ["L2", "L9"], water: null },
-        { id: "jamsil", col: 6, row: 3, code: "잠실", shortLabel: "JAMSIL 잠실", enName: "JAMSIL • LOTTE WORLD TOWER 555m", streets: { ew: "올림픽로 Olympic-ro", ns: "송파대로 Songpa-daero", stop: "잠실역 Jamsil Sta." }, stationLabel: "잠실 • 2/8/9호선", metroLines: ["L2", "L9"], water: null },
+        { id: "seoul_sta", col: 3, row: 1, code: "서울역", isPrimary: true, shortLabel: "SEOUL STA 서울역", enName: "SEOUL STA • MYEONGDONG • NAMSAN", streets: { ew: "세종대로 Sejong-daero", ns: "퇴계로 Toegye-ro", stop: "서울역 Seoul Sta." }, stationLabel: "서울역 SEOUL • 1/4/AREX/GTX-A", metroLines: ["AREX", "L1", "L4", "GTXA"], water: null },
+        { id: "gwanghwamun", col: 3, row: 0, code: "광화문", shortLabel: "GWANGHWAMUN 광화문", enName: "GYEONGBOKGUNG PALACE • BUKCHON", streets: { ew: "사직로 Sajik-ro", ns: "세종대로 Sejong-daero", stop: "광화문역 Gwanghwamun" }, stationLabel: "광화문 • 1/3/4/5호선", metroLines: ["L1", "L3", "L4", "L5"], water: null },
+        { id: "hongdae", col: 1, row: 1, code: "홍대", shortLabel: "HONGDAE 홍대", enName: "HONGDAE • SINCHON • HAPJEONG", streets: { ew: "양화로 Yanghwa-ro", ns: "홍익로 Hongik-ro", stop: "홍대입구역 Hongdae" }, stationLabel: "홍대입구 • 2/6호선/AREX", metroLines: ["AREX", "L2", "L6"], water: null },
+        { id: "yeouido", col: 2, row: 2, code: "여의도", shortLabel: "YEOUIDO 여의도", enName: "YEOUIDO FINANCIAL ISLAND • HAN RIVER", streets: { ew: "여의대로 Yeoui-daero", ns: "국제금융로", stop: "여의도역 Yeouido" }, stationLabel: "여의도 • 5/9호선", metroLines: ["L5", "L9", "L2"], water: { name: "HAN RIVER 한강", color: "#0284c7", bridgeName: "🌉 MAPO BRIDGE 마포대교" } },
+        { id: "gangnam", col: 4, row: 3, code: "강남", shortLabel: "GANGNAM 강남", enName: "GANGNAM • TEHERAN-RO • COEX", streets: { ew: "테헤란로 Teheran-ro", ns: "강남대로 Gangnam-daero", stop: "강남역 Gangnam Sta." }, stationLabel: "강남역 GANGNAM • 2/3/7/9/신분당", metroLines: ["L2", "L3", "L7", "L9", "DX", "K", "GTXA"], water: null },
+        { id: "jamsil", col: 6, row: 3, code: "잠실", shortLabel: "JAMSIL 잠실", enName: "JAMSIL • LOTTE WORLD TOWER 555m", streets: { ew: "올림픽로 Olympic-ro", ns: "송파대로 Songpa-daero", stop: "잠실역 Jamsil Sta." }, stationLabel: "잠실 • 2/8/9호선/수인분당", metroLines: ["L2", "L7", "L8", "L9", "K"], water: null },
         { id: "icn_airport", col: 0, row: 2, code: "ICN", isAirport: true, shortLabel: "INCHEON 인천 ICN", enName: "INCHEON INT'L AIRPORT (ICN)", streets: { ew: "공항로 Airport Rd", ns: "영종대로 Yeongjong", stop: "인천공항 ICN" }, stationLabel: "✈ 인천국제공항 ICN • 국제선", expressBadge: "AREX 공항철도", metroLines: ["AREX"], water: { name: "YELLOW SEA 서해", color: "#0369a1", bridgeName: "🌉 INCHEON BRIDGE" } }
       ],
       metroLines: [
-        { code: "AREX", num: "AREX", name: "AREX AIRPORT RAILROAD 공항철도", color: "#0284c7", isExpress: true, districts: ["icn_airport", "hongdae", "seoul_sta"] },
-        { code: "L1", num: "1", name: "SEOUL LINE 1 1호선", color: "#1d4ed8", districts: ["gwanghwamun", "seoul_sta"] },
-        { code: "L2", num: "2", name: "SEOUL LINE 2 CIRCLE 2호선", color: "#16a34a", districts: ["hongdae", "yeouido", "gangnam", "jamsil"] },
-        { code: "L4", num: "4", name: "SEOUL LINE 4 4호선", color: "#38bdf8", districts: ["gwanghwamun", "seoul_sta"] },
-        { code: "L9", num: "9", name: "SEOUL LINE 9 EXPRESS 9호선", color: "#ca8a04", districts: ["yeouido", "gangnam", "jamsil"] }
+        { code: "AREX", num: "AREX", name: "AREX AIRPORT RAILROAD 공항철도", color: "#0090d2", isExpress: true, districts: ["icn_airport", "hongdae", "seoul_sta"] },
+        { code: "L1", num: "1", name: "SEOUL LINE 1 1호선", color: "#0052a4", districts: ["gwanghwamun", "seoul_sta"] },
+        { code: "L2", num: "2", name: "SEOUL LINE 2 CIRCLE 2호선", color: "#00a84d", districts: ["hongdae", "yeouido", "gangnam", "jamsil"] },
+        { code: "L3", num: "3", name: "SEOUL LINE 3 3호선(경복궁–강남)", color: "#ef7c1c", districts: ["gwanghwamun", "gangnam"] },
+        { code: "L4", num: "4", name: "SEOUL LINE 4 4호선", color: "#00a5de", districts: ["gwanghwamun", "seoul_sta"] },
+        { code: "L5", num: "5", name: "SEOUL LINE 5 5호선(광화문–여의도)", color: "#996cac", districts: ["gwanghwamun", "yeouido"] },
+        { code: "L6", num: "6", name: "SEOUL LINE 6 6호선(합정–이태원)", color: "#cd7c2f", districts: ["hongdae", "seoul_sta"] },
+        { code: "L7", num: "7", name: "SEOUL LINE 7 7호선(강남구청)", color: "#747f00", districts: ["gangnam", "jamsil"] },
+        { code: "L8", num: "8", name: "SEOUL LINE 8 8호선(잠실)", color: "#e6186c", districts: ["jamsil"] },
+        { code: "L9", num: "9", name: "SEOUL LINE 9 EXPRESS 9호선", color: "#bdb092", districts: ["yeouido", "gangnam", "jamsil"] },
+        { code: "DX", num: "신분당", name: "SHINBUNDANG LINE 신분당선", color: "#d4003b", districts: ["seoul_sta", "gangnam"] },
+        { code: "K", num: "수인", name: "SUIN-BUNDANG LINE 수인분당선", color: "#f5a200", districts: ["gangnam", "jamsil"] },
+        { code: "GTXA", num: "GTX", name: "GTX-A EXPRESS 수도권광역급행철도", color: "#9a6292", isExpress: true, districts: ["seoul_sta", "gangnam"] }
       ],
       mapGeo: {
         bg: "land", landCol: "#284c35",
@@ -1598,25 +1644,27 @@
       }
     },
     25: { // SINGAPORE — Diamond Island surrounded by Straits, Marina Bay S-center, Sentosa S, Changi Airport SIN East
-      transitTitle: "🇸🇬 SINGAPORE SMRT • MRT", transitAgency: "EAST-WEST • NORTH-SOUTH • CIRCLE • DOWNTOWN", transitColor: "#15803d",
+      transitTitle: "🇸🇬 SINGAPORE SMRT • ALL 6 MRT LINES", transitAgency: "EWL • NSL • NEL • CCL • DTL • TEL • SENTOSA", transitColor: "#15803d",
       waterCells: ["0_4", "1_4", "4_4", "5_4", "6_4"],
       ring: { c0: 1, c1: 5, r0: 1, r1: 3, label: "ECP / PIE" },
       arterials: [{ ew: [1, 6, 2] }, { ew: [2, 5, 3] }, { ns: [3, 1, 4] }],
       districts: [
-        { id: "marina_bay", col: 4, row: 3, code: "MBS", isPrimary: true, shortLabel: "MARINA BAY", enName: "MARINA BAY SANDS • GARDENS", streets: { ew: "Bayfront Ave", ns: "Marina Blvd", stop: "Bayfront MRT" }, stationLabel: "BAYFRONT MRT • CIRCLE/DTL", metroLines: ["CCL", "DTL", "NSL"], water: { name: "MARINA BAY", color: "#0891b2", bridgeName: "🌉 HELIX BRIDGE" } },
-        { id: "raffles", col: 3, row: 3, code: "CBD", shortLabel: "RAFFLES PLACE", enName: "MERLION PARK • RAFFLES CBD", streets: { ew: "Fullerton Rd", ns: "Raffles Quay", stop: "Raffles Place MRT" }, stationLabel: "RAFFLES PLACE • EWL/NSL", metroLines: ["EWL", "NSL"], water: { name: "SINGAPORE RIVER", color: "#0891b2", bridgeName: "🌉 ESPLANADE BRIDGE" } },
-        { id: "orchard", col: 3, row: 2, code: "ORCH", shortLabel: "ORCHARD ROAD", enName: "ORCHARD RD • SHOPPING BELT", streets: { ew: "Orchard Road", ns: "Scotts Road", stop: "Orchard MRT" }, stationLabel: "ORCHARD MRT • NORTH-SOUTH", metroLines: ["NSL", "DTL"], water: null },
-        { id: "chinatown", col: 2, row: 3, code: "CTWN", shortLabel: "CHINATOWN", enName: "CHINATOWN • CLARKE QUAY", streets: { ew: "New Bridge Rd", ns: "Eu Tong Sen St", stop: "Chinatown MRT" }, stationLabel: "CHINATOWN • NEL/DTL", metroLines: ["NEL", "DTL"], water: null },
-        { id: "sentosa", col: 3, row: 4, code: "SENT", shortLabel: "SENTOSA", enName: "SENTOSA ISLAND • HARBOURFRONT", streets: { ew: "Sentosa Gateway", ns: "Beach View", stop: "HarbourFront / Sentosa" }, stationLabel: "SENTOSA • HARBOURFRONT", metroLines: ["NEL", "CCL"], water: { name: "SINGAPORE STRAIT", color: "#0284c7", bridgeName: "🌉 SENTOSA BOARDWALK" } },
+        { id: "marina_bay", col: 4, row: 3, code: "MBS", isPrimary: true, shortLabel: "MARINA BAY", enName: "MARINA BAY SANDS • GARDENS", streets: { ew: "Bayfront Ave", ns: "Marina Blvd", stop: "Bayfront / Marina Bay MRT" }, stationLabel: "MARINA BAY • NSL/CCL/DTL/TEL", metroLines: ["NSL", "CCL", "DTL", "TEL"], water: { name: "MARINA BAY", color: "#0891b2", bridgeName: "🌉 HELIX BRIDGE" } },
+        { id: "raffles", col: 3, row: 3, code: "CBD", shortLabel: "RAFFLES PLACE", enName: "MERLION PARK • RAFFLES CBD", streets: { ew: "Fullerton Rd", ns: "Raffles Quay", stop: "Raffles Place MRT" }, stationLabel: "RAFFLES PLACE • EWL/NSL/TEL", metroLines: ["EWL", "NSL", "TEL"], water: { name: "SINGAPORE RIVER", color: "#0891b2", bridgeName: "🌉 ESPLANADE BRIDGE" } },
+        { id: "orchard", col: 3, row: 2, code: "ORCH", shortLabel: "ORCHARD ROAD", enName: "ORCHARD RD • SHOPPING BELT", streets: { ew: "Orchard Road", ns: "Scotts Road", stop: "Orchard MRT NSL/TEL" }, stationLabel: "ORCHARD MRT • NSL/TEL/DTL", metroLines: ["NSL", "TEL", "DTL"], water: null },
+        { id: "chinatown", col: 2, row: 3, code: "CTWN", shortLabel: "CHINATOWN", enName: "CHINATOWN • CLARKE QUAY • OUTRAM", streets: { ew: "New Bridge Rd", ns: "Eu Tong Sen St", stop: "Chinatown / Outram MRT" }, stationLabel: "CHINATOWN • NEL/DTL/TEL", metroLines: ["NEL", "DTL", "TEL"], water: null },
+        { id: "sentosa", col: 3, row: 4, code: "SENT", shortLabel: "SENTOSA", enName: "SENTOSA ISLAND • HARBOURFRONT", streets: { ew: "Sentosa Gateway", ns: "Beach View", stop: "HarbourFront / Sentosa" }, stationLabel: "SENTOSA • NEL/CCL/SENTOSA", metroLines: ["NEL", "CCL", "SNT"], water: { name: "SINGAPORE STRAIT", color: "#0284c7", bridgeName: "🌉 SENTOSA BOARDWALK" } },
         { id: "jurong", col: 1, row: 2, code: "JUR", shortLabel: "JURONG EAST", enName: "JURONG LAKE DISTRICT (WEST)", streets: { ew: "Jurong Gateway Rd", ns: "Boon Lay Way", stop: "Jurong East MRT" }, stationLabel: "JURONG EAST • EWL/NSL", metroLines: ["EWL", "NSL"], water: null },
-        { id: "sin_airport", col: 6, row: 2, code: "SIN", isAirport: true, shortLabel: "CHANGI SIN", enName: "CHANGI INT'L AIRPORT (SIN • JEWEL)", streets: { ew: "Airport Blvd", ns: "ECP East Coast", stop: "Changi Airport MRT" }, stationLabel: "✈ CHANGI INT'L (SIN) • FLIGHTS", expressBadge: "EWL CHANGI", metroLines: ["EWL"], water: null }
+        { id: "sin_airport", col: 6, row: 2, code: "SIN", isAirport: true, shortLabel: "CHANGI SIN", enName: "CHANGI INT'L AIRPORT (SIN • JEWEL)", streets: { ew: "Airport Blvd", ns: "ECP East Coast", stop: "Changi Airport MRT" }, stationLabel: "✈ CHANGI INT'L (SIN) • FLIGHTS", expressBadge: "EWL CHANGI", metroLines: ["EWL", "TEL"], water: null }
       ],
       metroLines: [
-        { code: "EWL", num: "EW", name: "EAST-WEST LINE (CHANGI–CBD–JURONG)", color: "#16a34a", isExpress: true, districts: ["jurong", "raffles", "sin_airport"] },
-        { code: "NSL", num: "NS", name: "NORTH-SOUTH LINE", color: "#dc2626", districts: ["jurong", "orchard", "raffles", "marina_bay"] },
-        { code: "CCL", num: "CC", name: "CIRCLE LINE", color: "#f97316", districts: ["sentosa", "marina_bay"] },
-        { code: "DTL", num: "DT", name: "DOWNTOWN LINE", color: "#1d4ed8", districts: ["orchard", "chinatown", "marina_bay"] },
-        { code: "NEL", num: "NE", name: "NORTH-EAST LINE", color: "#7c3aed", districts: ["sentosa", "chinatown"] }
+        { code: "EWL", num: "EW", name: "EAST-WEST LINE (CHANGI–CBD–JURONG)", color: "#009645", isExpress: true, districts: ["jurong", "raffles", "sin_airport"] },
+        { code: "NSL", num: "NS", name: "NORTH-SOUTH LINE", color: "#d42e12", districts: ["jurong", "orchard", "raffles", "marina_bay"] },
+        { code: "NEL", num: "NE", name: "NORTH-EAST LINE", color: "#9900aa", districts: ["sentosa", "chinatown"] },
+        { code: "CCL", num: "CC", name: "CIRCLE LINE", color: "#fa9e0d", districts: ["sentosa", "marina_bay"] },
+        { code: "DTL", num: "DT", name: "DOWNTOWN LINE", color: "#005ec4", districts: ["orchard", "chinatown", "marina_bay"] },
+        { code: "TEL", num: "TE", name: "THOMSON–EAST COAST LINE (ORCHARD–MBS–EAST)", color: "#9d5b25", districts: ["orchard", "chinatown", "raffles", "marina_bay", "sin_airport"] },
+        { code: "SNT", num: "SNT", name: "SENTOSA EXPRESS MONORAIL", color: "#0284c7", districts: ["sentosa"] }
       ],
       mapGeo: {
         bg: "sea", landCol: "#225335",
@@ -1630,25 +1678,31 @@
       }
     },
     27: { // SYDNEY — Port Jackson branching Harbour, North Shore across Harbour Bridge, Bondi East, Botany Bay SYD South
-      transitTitle: "🇦🇺 SYDNEY TRAINS & METRO", transitAgency: "T8 AIRPORT • T1 NORTH SHORE • METRO M1 • L2", transitColor: "#ea580c",
+      transitTitle: "🇦🇺 SYDNEY METRO & TRAINS NETWORK", transitAgency: "METRO M1 • T1–T9 • LIGHT RAIL L1–L3 • F1 FERRY", transitColor: "#ea580c",
       waterCells: ["2_1", "3_1", "4_1", "5_1", "6_1", "6_2"],
       ring: { c0: 1, c1: 5, r0: 2, r1: 3, label: "M1" },
       arterials: [{ ew: [1, 6, 2] }, { ew: [3, 6, 3] }, { ns: [4, 0, 2] }, { ns: [3, 2, 4] }],
       districts: [
-        { id: "circular_quay", col: 4, row: 2, code: "QUAY", isPrimary: true, shortLabel: "CIRCULAR QUAY", enName: "SYDNEY OPERA HOUSE • THE ROCKS", streets: { ew: "Alfred St / Quay", ns: "Macquarie Street", stop: "Circular Quay Sta." }, stationLabel: "CIRCULAR QUAY • T8/L2/FERRY", metroLines: ["T8", "L2", "M1"], water: { name: "SYDNEY HARBOUR", color: "#0284c7", bridgeName: "🌉 SYDNEY HARBOUR BRIDGE" } },
-        { id: "darling", col: 3, row: 2, code: "DARL", shortLabel: "DARLING HARBOUR", enName: "BARANGAROO • DARLING HARBOUR", streets: { ew: "Sussex Street", ns: "George Street", stop: "Wynyard / Barangaroo" }, stationLabel: "BARANGAROO • METRO M1", metroLines: ["M1", "T1"], water: { name: "DARLING HARBOUR", color: "#0284c7", bridgeName: "🌉 PYRMONT BRIDGE" } },
-        { id: "central_syd", col: 3, row: 3, code: "CENT", shortLabel: "CENTRAL STA", enName: "SYDNEY CENTRAL • SURRY HILLS", streets: { ew: "Eddy Ave", ns: "George Street", stop: "Central Station" }, stationLabel: "CENTRAL • T1/T4/T8/M1", metroLines: ["T8", "T1", "T4", "M1", "L2"], water: null },
-        { id: "north_sydney", col: 4, row: 0, code: "N.SYD", shortLabel: "NORTH SYDNEY", enName: "NORTH SYDNEY • MILSONS POINT", streets: { ew: "Pacific Hwy", ns: "Miller Street", stop: "North Sydney Sta." }, stationLabel: "NORTH SYDNEY • T1/METRO", metroLines: ["T1", "M1"], water: { name: "SYDNEY HARBOUR", color: "#0284c7", bridgeName: "🌉 HARBOUR BRIDGE N." } },
-        { id: "bondi", col: 6, row: 3, code: "BONDI", shortLabel: "BONDI BEACH", enName: "BONDI JUNCTION • TASMAN COAST", streets: { ew: "Campbell Parade", ns: "Oxford Street", stop: "Bondi Junction T4" }, stationLabel: "BONDI • T4 EASTERN SUBURBS", metroLines: ["T4"], water: { name: "TASMAN SEA", color: "#0284c7", bridgeName: "🌉 BONDI PROMENADE" } },
-        { id: "parramatta", col: 1, row: 2, code: "PARR", shortLabel: "PARRAMATTA", enName: "PARRAMATTA • WESTERN SYDNEY", streets: { ew: "Church Street", ns: "Argyle Street", stop: "Parramatta T1" }, stationLabel: "PARRAMATTA • T1 WESTERN", metroLines: ["T1"], water: null },
+        { id: "circular_quay", col: 4, row: 2, code: "QUAY", isPrimary: true, shortLabel: "CIRCULAR QUAY", enName: "SYDNEY OPERA HOUSE • THE ROCKS", streets: { ew: "Alfred St / Quay", ns: "Macquarie Street", stop: "Circular Quay Sta." }, stationLabel: "CIRCULAR QUAY • T2/T3/T8/L2/L3/F1", metroLines: ["T8", "T2", "T3", "L2", "L3", "M1", "F1"], water: { name: "SYDNEY HARBOUR", color: "#0284c7", bridgeName: "🌉 SYDNEY HARBOUR BRIDGE" } },
+        { id: "darling", col: 3, row: 2, code: "DARL", shortLabel: "DARLING HARBOUR", enName: "BARANGAROO • DARLING HARBOUR", streets: { ew: "Sussex Street", ns: "George Street", stop: "Wynyard / Barangaroo" }, stationLabel: "BARANGAROO • M1/T1/L1", metroLines: ["M1", "T1", "T9", "L1"], water: { name: "DARLING HARBOUR", color: "#0284c7", bridgeName: "🌉 PYRMONT BRIDGE" } },
+        { id: "central_syd", col: 3, row: 3, code: "CENT", shortLabel: "CENTRAL STA", enName: "SYDNEY CENTRAL • SURRY HILLS", streets: { ew: "Eddy Ave", ns: "George Street", stop: "Central Station" }, stationLabel: "CENTRAL • M1/T1/T2/T3/T4/T8/T9", metroLines: ["T8", "M1", "T1", "T2", "T3", "T4", "T9", "L1", "L2", "L3"], water: null },
+        { id: "north_sydney", col: 4, row: 0, code: "N.SYD", shortLabel: "NORTH SYDNEY", enName: "NORTH SYDNEY • MILSONS POINT", streets: { ew: "Pacific Hwy", ns: "Miller Street", stop: "North Sydney Sta." }, stationLabel: "NORTH SYDNEY • T1/T9/M1/F1", metroLines: ["T1", "T9", "M1", "F1"], water: { name: "SYDNEY HARBOUR", color: "#0284c7", bridgeName: "🌉 HARBOUR BRIDGE N." } },
+        { id: "bondi", col: 6, row: 3, code: "BONDI", shortLabel: "BONDI BEACH", enName: "BONDI JUNCTION • TASMAN COAST", streets: { ew: "Campbell Parade", ns: "Oxford Street", stop: "Bondi Junction T4" }, stationLabel: "BONDI • T4 EASTERN / L3", metroLines: ["T4", "L3"], water: { name: "TASMAN SEA", color: "#0284c7", bridgeName: "🌉 BONDI PROMENADE" } },
+        { id: "parramatta", col: 1, row: 2, code: "PARR", shortLabel: "PARRAMATTA", enName: "PARRAMATTA • WESTERN SYDNEY", streets: { ew: "Church Street", ns: "Argyle Street", stop: "Parramatta T1/T2" }, stationLabel: "PARRAMATTA • T1/T2/T3", metroLines: ["T1", "T2", "T3"], water: null },
         { id: "syd_airport", col: 3, row: 4, code: "SYD", isAirport: true, shortLabel: "SYDNEY INT'L SYD", enName: "SYDNEY KINGSFORD SMITH (SYD)", streets: { ew: "Airport Drive", ns: "M1 Southern Cross", stop: "International T8" }, stationLabel: "✈ SYDNEY INT'L (SYD) • FLIGHTS", expressBadge: "T8 AIRPORT", metroLines: ["T8"], water: { name: "BOTANY BAY", color: "#0284c7", bridgeName: "🌉 BOTANY BAY CAUSEWAY" } }
       ],
       metroLines: [
-        { code: "T8", num: "T8", name: "SYDNEY TRAINS T8 AIRPORT LINE", color: "#16a34a", isExpress: true, districts: ["syd_airport", "central_syd", "circular_quay"] },
-        { code: "M1", num: "M1", name: "SYDNEY METRO M1", color: "#0d9488", districts: ["north_sydney", "darling", "central_syd", "circular_quay"] },
-        { code: "T1", num: "T1", name: "T1 NORTH SHORE & WESTERN", color: "#facc15", districts: ["parramatta", "darling", "central_syd", "north_sydney"] },
-        { code: "T4", num: "T4", name: "T4 EASTERN SUBURBS (BONDI)", color: "#0284c7", districts: ["central_syd", "bondi"] },
-        { code: "L2", num: "L2", name: "SYDNEY LIGHT RAIL L2", color: "#dc2626", districts: ["circular_quay", "central_syd"] }
+        { code: "T8", num: "T8", name: "SYDNEY TRAINS T8 AIRPORT & SOUTH", color: "#00954c", isExpress: true, districts: ["syd_airport", "central_syd", "circular_quay"] },
+        { code: "M1", num: "M1", name: "SYDNEY METRO M1 NORTH WEST & BANKSTOWN", color: "#168388", districts: ["north_sydney", "darling", "central_syd", "circular_quay"] },
+        { code: "T1", num: "T1", name: "T1 NORTH SHORE & WESTERN", color: "#f99d1c", districts: ["parramatta", "darling", "central_syd", "north_sydney"] },
+        { code: "T2", num: "T2", name: "T2 INNER WEST & LEPPINGTON", color: "#0098cd", districts: ["parramatta", "central_syd", "circular_quay"] },
+        { code: "T3", num: "T3", name: "T3 LIVERPOOL & INNER WEST", color: "#f37021", districts: ["parramatta", "central_syd", "circular_quay"] },
+        { code: "T4", num: "T4", name: "T4 EASTERN SUBURBS & ILLAWARRA", color: "#005aa3", districts: ["central_syd", "bondi"] },
+        { code: "T9", num: "T9", name: "T9 NORTHERN LINE", color: "#d11f2f", districts: ["north_sydney", "darling", "central_syd"] },
+        { code: "L1", num: "L1", name: "LIGHT RAIL L1 DULWICH HILL", color: "#be1622", districts: ["darling", "central_syd"] },
+        { code: "L2", num: "L2", name: "LIGHT RAIL L2 RANDWICK", color: "#dd1e25", districts: ["circular_quay", "central_syd"] },
+        { code: "L3", num: "L3", name: "LIGHT RAIL L3 KINGSFORD", color: "#781140", districts: ["circular_quay", "central_syd", "bondi"] },
+        { code: "F1", num: "F1", name: "SYDNEY FERRIES F1 MANLY", color: "#5ab031", districts: ["circular_quay", "north_sydney"] }
       ],
       mapGeo: {
         bg: "sea", landCol: "#2f5737",
@@ -1726,25 +1780,43 @@
       }
     },
     131: { // NEW YORK — Manhattan Island between Hudson (W) & East River (E), Brooklyn SE, Queens E, JFK Far SE
-      transitTitle: "🇺🇸 NYC MTA SUBWAY & AIRTRAIN", transitAgency: "A/C/E • 1/2/3 • 4/5/6 • 7 • AIRTRAIN JFK", transitColor: "#1d4ed8",
+      transitTitle: "🇺🇸 NYC MTA SUBWAY • ALL LINES", transitAgency: "1–7 • A/C/E • B/D/F/M • G • J/Z • L • N/Q/R/W • S • JFK", transitColor: "#1d4ed8",
       waterCells: ["1_0", "1_1", "1_2", "1_3", "1_4", "4_1", "4_3"],
       ring: { c0: 2, c1: 5, r0: 1, r1: 3, label: "FDR / I-95" },
       arterials: [{ ns: [3, 0, 4] }, { ew: [2, 5, 2] }, { ew: [3, 6, 4] }],
       districts: [
-        { id: "midtown", col: 3, row: 2, code: "MIDT", isPrimary: true, shortLabel: "MIDTOWN • ESB", enName: "EMPIRE STATE • GRAND CENTRAL", streets: { ew: "E 42nd Street", ns: "5th Avenue", stop: "Grand Central 42 St" }, stationLabel: "GRAND CENTRAL • 4/5/6/7", metroLines: ["456", "7", "AIR"], water: null },
-        { id: "times_sq", col: 2, row: 2, code: "TSQ", shortLabel: "TIMES SQUARE", enName: "TIMES SQUARE • BROADWAY", streets: { ew: "W 42nd Street", ns: "Broadway / 7th Ave", stop: "Times Sq 42 St" }, stationLabel: "TIMES SQ 42 ST • 1/A/7", metroLines: ["1", "A", "7"], water: null },
-        { id: "central_park", col: 3, row: 0, code: "PARK", shortLabel: "CENTRAL PARK", enName: "CENTRAL PARK • UPPER EAST/WEST", streets: { ew: "W 72nd Street", ns: "Central Park West", stop: "Columbus Cir / 59 St" }, stationLabel: "CENTRAL PARK • 1/A/4/5/6", metroLines: ["1", "A", "456"], water: null },
-        { id: "wall_st", col: 3, row: 4, code: "WALL", shortLabel: "WALL ST • WTC", enName: "WALL STREET • ONE WTC • BATTERY", streets: { ew: "Wall Street", ns: "Broadway", stop: "Fulton St / WTC" }, stationLabel: "FULTON / WTC • A/1/4/5", metroLines: ["A", "1", "456"], water: { name: "NEW YORK HARBOR", color: "#0369a1", bridgeName: "🌉 BATTERY PROMENADE" } },
-        { id: "brooklyn", col: 4, row: 4, code: "BKLYN", shortLabel: "BROOKLYN", enName: "DUMBO • BROOKLYN BRIDGE", streets: { ew: "Fulton Street", ns: "Flatbush Ave", stop: "Jay St-MetroTech" }, stationLabel: "BROOKLYN • A/F/4/5", metroLines: ["A", "F", "AIR"], water: { name: "EAST RIVER", color: "#0369a1", bridgeName: "🌉 BROOKLYN BRIDGE" } },
-        { id: "queens", col: 5, row: 2, code: "QNS", shortLabel: "QUEENS • LIC", enName: "LONG ISLAND CITY • QUEENS", streets: { ew: "Queens Blvd", ns: "Jackson Ave", stop: "Court Sq 7 / E" }, stationLabel: "QUEENS • 7 / LIRR", metroLines: ["7", "F", "AIR"], water: null },
-        { id: "jfk_airport", col: 6, row: 4, code: "JFK", isAirport: true, shortLabel: "JFK AIRPORT", enName: "JOHN F. KENNEDY INT'L (JFK)", streets: { ew: "Van Wyck Expy", ns: "JFK Access Rd", stop: "JFK AirTrain" }, stationLabel: "✈ NEW YORK JFK INT'L • FLIGHTS", expressBadge: "AIRTRAIN JFK", metroLines: ["AIR", "A"], water: null }
+        { id: "midtown", col: 3, row: 2, code: "MIDT", isPrimary: true, shortLabel: "MIDTOWN • ESB", enName: "EMPIRE STATE • GRAND CENTRAL • HERALD SQ", streets: { ew: "E 42nd Street", ns: "5th Avenue", stop: "Grand Central / Herald Sq" }, stationLabel: "GRAND CENTRAL • 4/5/6/7/B/D/F/M/S", metroLines: ["4", "5", "6", "7", "B", "D", "F", "M", "S", "AIR"], water: null },
+        { id: "times_sq", col: 2, row: 2, code: "TSQ", shortLabel: "TIMES SQUARE", enName: "TIMES SQUARE • PORT AUTHORITY • BROADWAY", streets: { ew: "W 42nd Street", ns: "Broadway / 7th Ave", stop: "Times Sq–42 St" }, stationLabel: "TIMES SQ 42 ST • 1/2/3/7/A/C/E/N/Q/R/W/S", metroLines: ["1", "2", "3", "7", "A", "C", "E", "N", "Q", "R", "W", "S"], water: null },
+        { id: "central_park", col: 3, row: 0, code: "PARK", shortLabel: "CENTRAL PARK", enName: "COLUMBUS CIR • UPPER EAST & WEST", streets: { ew: "W 59th Street", ns: "Central Park West", stop: "59 St–Columbus Cir" }, stationLabel: "CENTRAL PARK • 1/A/B/C/D/4/5/6/Q", metroLines: ["1", "2", "3", "A", "B", "C", "D", "4", "5", "6", "Q"], water: null },
+        { id: "wall_st", col: 3, row: 4, code: "WALL", shortLabel: "WALL ST • WTC", enName: "WALL STREET • ONE WTC • FULTON", streets: { ew: "Wall Street", ns: "Broadway", stop: "Fulton St / WTC" }, stationLabel: "FULTON / WTC • 1/2/3/4/5/A/C/E/J/Z/R/W", metroLines: ["1", "2", "3", "4", "5", "A", "C", "E", "JZ", "R", "W", "L"], water: { name: "NEW YORK HARBOR", color: "#0369a1", bridgeName: "🌉 BATTERY PROMENADE" } },
+        { id: "brooklyn", col: 4, row: 4, code: "BKLYN", shortLabel: "BROOKLYN", enName: "DUMBO • BROOKLYN BRIDGE • WILLIAMSBURG", streets: { ew: "Fulton Street", ns: "Flatbush Ave", stop: "Jay St / Atlantic" }, stationLabel: "BROOKLYN • A/C/F/G/J/L/N/Q/R/2/3/4/5", metroLines: ["A", "C", "B", "D", "F", "G", "JZ", "L", "N", "Q", "R", "2", "3", "4", "5", "AIR"], water: { name: "EAST RIVER", color: "#0369a1", bridgeName: "🌉 BROOKLYN BRIDGE" } },
+        { id: "queens", col: 5, row: 2, code: "QNS", shortLabel: "QUEENS • LIC", enName: "LONG ISLAND CITY • ASTORIA • QUEENS", streets: { ew: "Queens Blvd", ns: "Jackson Ave", stop: "Court Sq / Queensboro" }, stationLabel: "QUEENS • 7/E/F/G/M/N/W/R", metroLines: ["7", "E", "F", "G", "M", "N", "R", "W", "AIR"], water: null },
+        { id: "jfk_airport", col: 6, row: 4, code: "JFK", isAirport: true, shortLabel: "JFK AIRPORT", enName: "JOHN F. KENNEDY INT'L (JFK)", streets: { ew: "Van Wyck Expy", ns: "JFK Access Rd", stop: "JFK AirTrain" }, stationLabel: "✈ NEW YORK JFK INT'L • FLIGHTS", expressBadge: "AIRTRAIN JFK", metroLines: ["AIR", "A", "E", "JZ"], water: null }
       ],
       metroLines: [
         { code: "AIR", num: "JFK", name: "AIRTRAIN JFK & LIRR EXPRESS", color: "#eab308", isExpress: true, districts: ["midtown", "queens", "brooklyn", "jfk_airport"] },
-        { code: "A", num: "A", name: "MTA A TRAIN (8TH AVE–BKLYN–JFK)", color: "#1d4ed8", districts: ["central_park", "times_sq", "wall_st", "brooklyn", "jfk_airport"] },
-        { code: "1", num: "1", name: "MTA 1 TRAIN (BROADWAY–7TH AVE)", color: "#dc2626", districts: ["central_park", "times_sq", "wall_st"] },
-        { code: "456", num: "456", name: "MTA 4/5/6 LEXINGTON EXPRESS", color: "#15803d", districts: ["central_park", "midtown", "wall_st"] },
-        { code: "7", num: "7", name: "MTA 7 FLUSHING LINE", color: "#9333ea", districts: ["times_sq", "midtown", "queens"] }
+        { code: "1", num: "1", name: "MTA 1 BROADWAY–7TH AVE LOCAL", color: "#ee352e", districts: ["central_park", "times_sq", "wall_st"] },
+        { code: "2", num: "2", name: "MTA 2 7TH AVE EXPRESS", color: "#ee352e", districts: ["central_park", "times_sq", "wall_st", "brooklyn"] },
+        { code: "3", num: "3", name: "MTA 3 7TH AVE EXPRESS", color: "#ee352e", districts: ["central_park", "times_sq", "wall_st", "brooklyn"] },
+        { code: "4", num: "4", name: "MTA 4 LEXINGTON AVE EXPRESS", color: "#00933c", districts: ["central_park", "midtown", "wall_st", "brooklyn"] },
+        { code: "5", num: "5", name: "MTA 5 LEXINGTON AVE EXPRESS", color: "#00933c", districts: ["central_park", "midtown", "wall_st", "brooklyn"] },
+        { code: "6", num: "6", name: "MTA 6 LEXINGTON AVE LOCAL", color: "#00933c", districts: ["central_park", "midtown", "wall_st"] },
+        { code: "7", num: "7", name: "MTA 7 FLUSHING EXPRESS", color: "#b933ad", districts: ["times_sq", "midtown", "queens"] },
+        { code: "A", num: "A", name: "MTA A 8TH AVE EXPRESS (TO JFK)", color: "#0039a6", districts: ["central_park", "times_sq", "wall_st", "brooklyn", "jfk_airport"] },
+        { code: "C", num: "C", name: "MTA C 8TH AVE LOCAL", color: "#0039a6", districts: ["central_park", "times_sq", "wall_st", "brooklyn"] },
+        { code: "E", num: "E", name: "MTA E 8TH AVE–QUEENS–JFK", color: "#0039a6", districts: ["times_sq", "wall_st", "queens", "jfk_airport"] },
+        { code: "B", num: "B", name: "MTA B 6TH AVE EXPRESS", color: "#ff6319", districts: ["central_park", "midtown", "brooklyn"] },
+        { code: "D", num: "D", name: "MTA D 6TH AVE EXPRESS", color: "#ff6319", districts: ["central_park", "midtown", "brooklyn"] },
+        { code: "F", num: "F", name: "MTA F 6TH AVE–QUEENS–BROOKLYN", color: "#ff6319", districts: ["queens", "midtown", "brooklyn"] },
+        { code: "M", num: "M", name: "MTA M 6TH AVE LOCAL", color: "#ff6319", districts: ["queens", "midtown"] },
+        { code: "G", num: "G", name: "MTA G BROOKLYN–QUEENS CROSSTOWN", color: "#6cbe45", districts: ["queens", "brooklyn"] },
+        { code: "JZ", num: "J/Z", name: "MTA J/Z NASSAU ST EXPRESS", color: "#996633", districts: ["wall_st", "brooklyn", "jfk_airport"] },
+        { code: "L", num: "L", name: "MTA L 14TH ST–CANARSIE", color: "#a7a9ac", districts: ["wall_st", "brooklyn"] },
+        { code: "N", num: "N", name: "MTA N BROADWAY EXPRESS", color: "#fccc0a", districts: ["queens", "times_sq", "brooklyn"] },
+        { code: "Q", num: "Q", name: "MTA Q 2ND AVE–BROADWAY EXPRESS", color: "#fccc0a", districts: ["central_park", "times_sq", "brooklyn"] },
+        { code: "R", num: "R", name: "MTA R BROADWAY LOCAL", color: "#fccc0a", districts: ["queens", "times_sq", "wall_st", "brooklyn"] },
+        { code: "W", num: "W", name: "MTA W BROADWAY LOCAL", color: "#fccc0a", districts: ["queens", "times_sq", "wall_st"] },
+        { code: "S", num: "S", name: "MTA S 42 ST SHUTTLE (TSQ–GCT)", color: "#808183", districts: ["times_sq", "midtown"] }
       ],
       mapGeo: {
         bg: "sea", landCol: "#264935",
@@ -1759,24 +1831,28 @@
       }
     },
     37: { // TORONTO — Lake Ontario South + Islands, Yonge St N-S spine, Pearson Airport YYZ NW
-      transitTitle: "🇨🇦 TORONTO TTC & UP EXPRESS", transitAgency: "LINE 1 • LINE 2 • 504 KING • UP EXPRESS YYZ", transitColor: "#dc2626",
+      transitTitle: "🇨🇦 TORONTO TTC SUBWAY & UPX", transitAgency: "LINE 1 • LINE 2 • LINE 4 • LINE 5 • LINE 6 • 504 • UPX", transitColor: "#dc2626",
       waterCells: ["0_4", "1_4", "2_4", "4_4", "5_4", "6_4"],
       ring: { c0: 1, c1: 5, r0: 1, r1: 3, label: "HWY 401" },
       arterials: [{ ew: [0, 5, 1] }, { ew: [2, 5, 3] }, { ns: [3, 1, 4] }],
       districts: [
-        { id: "union_to", col: 3, row: 3, code: "UNION", isPrimary: true, shortLabel: "UNION • CN TOWER", enName: "UNION STATION • CN TOWER", streets: { ew: "Front Street W", ns: "Bay Street", stop: "Union Station TTC" }, stationLabel: "UNION STATION • L1/UPX", metroLines: ["UPX", "L1", "504"], water: null },
+        { id: "union_to", col: 3, row: 3, code: "UNION", isPrimary: true, shortLabel: "UNION • CN TOWER", enName: "UNION STATION • CN TOWER", streets: { ew: "Front Street W", ns: "Bay Street", stop: "Union Station TTC" }, stationLabel: "UNION STATION • L1/UPX/GO", metroLines: ["UPX", "L1", "504", "GO"], water: null },
         { id: "harbourfront", col: 3, row: 4, code: "LAKE", shortLabel: "HARBOURFRONT", enName: "LAKE ONTARIO • TORONTO ISLANDS", streets: { ew: "Queens Quay W", ns: "York Street", stop: "Harbourfront 509" }, stationLabel: "HARBOURFRONT • QUEENS QUAY", metroLines: ["504", "L1"], water: { name: "LAKE ONTARIO", color: "#0284c7", bridgeName: "🌉 GARDINER WATERFRONT" } },
         { id: "financial", col: 4, row: 3, code: "KING", shortLabel: "FINANCIAL DIST", enName: "KING & BAY • PATH", streets: { ew: "King Street W", ns: "Yonge Street", stop: "King Station L1" }, stationLabel: "KING / BAY • L1/504", metroLines: ["L1", "504"], water: null },
-        { id: "bloor_yonge", col: 3, row: 1, code: "BLOOR", shortLabel: "BLOOR-YONGE", enName: "YORKVILLE • ROYAL ONTARIO MUSEUM", streets: { ew: "Bloor Street", ns: "Yonge Street", stop: "Bloor-Yonge L1/L2" }, stationLabel: "BLOOR-YONGE • L1/L2", metroLines: ["L1", "L2"], water: null },
-        { id: "spadina", col: 2, row: 2, code: "SPAD", shortLabel: "SPADINA • UofT", enName: "KENSINGTON MARKET • CHINATOWN", streets: { ew: "Dundas St W", ns: "Spadina Ave", stop: "Spadina Sta. L1/L2" }, stationLabel: "SPADINA • L1/L2", metroLines: ["L1", "L2", "504"], water: null },
-        { id: "distillery", col: 5, row: 3, code: "DIST", shortLabel: "DISTILLERY", enName: "DISTILLERY DISTRICT • EAST BAY", streets: { ew: "Mill Street", ns: "Parliament St", stop: "Distillery Loop" }, stationLabel: "DISTILLERY • 504 KING", metroLines: ["504"], water: null },
-        { id: "yyz_airport", col: 0, row: 1, code: "YYZ", isAirport: true, shortLabel: "PEARSON YYZ", enName: "TORONTO PEARSON INT'L (YYZ)", streets: { ew: "Silver Dart Dr", ns: "Hwy 427 / 401", stop: "Pearson T1 UPX" }, stationLabel: "✈ TORONTO PEARSON (YYZ) • FLIGHTS", expressBadge: "UP EXPRESS", metroLines: ["UPX"], water: null }
+        { id: "bloor_yonge", col: 3, row: 1, code: "BLOOR", shortLabel: "BLOOR-YONGE", enName: "YORKVILLE • MIDTOWN • SHEPPARD", streets: { ew: "Bloor Street", ns: "Yonge Street", stop: "Bloor-Yonge L1/L2/L4/L5" }, stationLabel: "BLOOR-YONGE • L1/L2/L4/L5", metroLines: ["L1", "L2", "L4", "L5"], water: null },
+        { id: "spadina", col: 2, row: 2, code: "SPAD", shortLabel: "SPADINA • UofT", enName: "KENSINGTON MARKET • CHINATOWN", streets: { ew: "Dundas St W", ns: "Spadina Ave", stop: "Spadina Sta. L1/L2/L5/L6" }, stationLabel: "SPADINA • L1/L2/L5/L6", metroLines: ["L1", "L2", "L5", "L6", "504"], water: null },
+        { id: "distillery", col: 5, row: 3, code: "DIST", shortLabel: "DISTILLERY", enName: "DISTILLERY DISTRICT • EAST BAY", streets: { ew: "Mill Street", ns: "Parliament St", stop: "Distillery Loop" }, stationLabel: "DISTILLERY • 504/GO", metroLines: ["504", "GO"], water: null },
+        { id: "yyz_airport", col: 0, row: 1, code: "YYZ", isAirport: true, shortLabel: "PEARSON YYZ", enName: "TORONTO PEARSON INT'L (YYZ)", streets: { ew: "Silver Dart Dr", ns: "Hwy 427 / 401", stop: "Pearson T1 UPX" }, stationLabel: "✈ TORONTO PEARSON (YYZ) • FLIGHTS", expressBadge: "UP EXPRESS", metroLines: ["UPX", "L6"], water: null }
       ],
       metroLines: [
         { code: "UPX", num: "UPX", name: "UP EXPRESS (UNION–PEARSON YYZ)", color: "#15803d", isExpress: true, districts: ["yyz_airport", "union_to"] },
         { code: "L1", num: "L1", name: "TTC LINE 1 YONGE–UNIVERSITY", color: "#facc15", districts: ["bloor_yonge", "spadina", "union_to", "financial", "harbourfront"] },
-        { code: "L2", num: "L2", name: "TTC LINE 2 BLOOR–DANFORTH", color: "#16a34a", districts: ["spadina", "bloor_yonge"] },
-        { code: "504", num: "504", name: "TTC 504 KING STREETCAR", color: "#dc2626", districts: ["spadina", "union_to", "financial", "distillery", "harbourfront"] }
+        { code: "L2", num: "L2", name: "TTC LINE 2 BLOOR–DANFORTH", color: "#00923f", districts: ["spadina", "bloor_yonge"] },
+        { code: "L4", num: "L4", name: "TTC LINE 4 SHEPPARD", color: "#a21a68", districts: ["bloor_yonge"] },
+        { code: "L5", num: "L5", name: "TTC LINE 5 EGLINTON CROSSTOWN", color: "#f07c00", districts: ["spadina", "bloor_yonge"] },
+        { code: "L6", num: "L6", name: "TTC LINE 6 FINCH WEST", color: "#64748b", districts: ["yyz_airport", "spadina"] },
+        { code: "504", num: "504", name: "TTC 504 KING / 509 STREETCAR", color: "#dc2626", districts: ["spadina", "union_to", "financial", "distillery", "harbourfront"] },
+        { code: "GO", num: "GO", name: "GO TRANSIT LAKESHORE RAIL", color: "#166534", districts: ["union_to", "distillery"] }
       ],
       mapGeo: {
         bg: "sea", landCol: "#2b5036",
@@ -1822,27 +1898,42 @@
       }
     },
     21: { // PARIS — Curving Seine + Île de la Cité, Oval Boulevard Périphérique, La Défense West, CDG Far NE
-      transitTitle: "🇫🇷 PARIS RATP MÉTRO & RER", transitAgency: "MÉTRO M1/M4/M6/M14 • RER A • RER B CDG", transitColor: "#1d4ed8",
+      transitTitle: "🇫🇷 PARIS RATP • ALL 16 MÉTRO & RER A–E", transitAgency: "MÉTRO 1–14 (3bis/7bis) • RER A/B/C/D/E", transitColor: "#1d4ed8",
       waterCells: [],
       ring: { c0: 1, c1: 5, r0: 1, r1: 3, label: "PÉRIPH" },
       arterials: [{ ew: [0, 5, 2] }, { ns: [3, 1, 3] }, { ew: [4, 6, 0] }],
       districts: [
-        { id: "chatelet", col: 3, row: 2, code: "LOUVRE", isPrimary: true, shortLabel: "CHÂTELET • LOUVRE", enName: "LOUVRE • ÎLE DE LA CITÉ • NOTRE-DAME", streets: { ew: "Rue de Rivoli", ns: "Blvd de Sébastopol", stop: "Châtelet–Les Halles" }, stationLabel: "CHÂTELET • M1/M4/M14/RER", metroLines: ["M1", "M4", "M14", "RERA", "RERB"], water: { name: "LA SEINE", color: "#0369a1", bridgeName: "🌉 PONT NEUF" } },
-        { id: "eiffel", col: 2, row: 3, code: "EIFFEL", shortLabel: "TOUR EIFFEL", enName: "TOUR EIFFEL • CHAMP DE MARS", streets: { ew: "Quai Branly", ns: "Av. de la Bourdonnais", stop: "Bir-Hakeim M6" }, stationLabel: "TOUR EIFFEL • MÉTRO M6", metroLines: ["M6", "RERB"], water: { name: "LA SEINE", color: "#0369a1", bridgeName: "🌉 PONT D'IÉNA" } },
-        { id: "champs_elysees", col: 2, row: 2, code: "ARC", shortLabel: "CHAMPS-ÉLYSÉES", enName: "ARC DE TRIOMPHE • ÉTOILE", streets: { ew: "Av. Champs-Élysées", ns: "Av. Montaigne", stop: "Charles de Gaulle–Étoile" }, stationLabel: "ÉTOILE • M1/M6/RER A", metroLines: ["M1", "M6", "RERA"], water: null },
-        { id: "montmartre", col: 3, row: 1, code: "SACRÉ", shortLabel: "MONTMARTRE", enName: "SACRÉ-CŒUR • PIGALLE", streets: { ew: "Blvd de Clichy", ns: "Rue des Abbesses", stop: "Abbesses / Pigalle" }, stationLabel: "MONTMARTRE • MÉTRO M4", metroLines: ["M4"], water: null },
-        { id: "gare_du_nord", col: 4, row: 1, code: "NORD", shortLabel: "GARE DU NORD", enName: "GARE DU NORD • EUROSTAR • RER B", streets: { ew: "Rue de Dunkerque", ns: "Blvd Magenta", stop: "Gare du Nord RER B" }, stationLabel: "GARE DU NORD • M4/RER B", metroLines: ["RERB", "M4"], water: null },
-        { id: "gare_de_lyon", col: 4, row: 3, code: "LYON", shortLabel: "GARE DE LYON", enName: "GARE DE LYON • BASTILLE • TGV", streets: { ew: "Rue de Lyon", ns: "Blvd Diderot", stop: "Gare de Lyon M1/M14" }, stationLabel: "GARE DE LYON • M1/M14/RER A", metroLines: ["M1", "M14", "RERA"], water: { name: "LA SEINE", color: "#0369a1", bridgeName: "🌉 PONT D'AUSTERLITZ" } },
-        { id: "la_defense", col: 0, row: 2, code: "DÉF", shortLabel: "LA DÉFENSE", enName: "LA DÉFENSE • GRANDE ARCHE", streets: { ew: "Espl. La Défense", ns: "Cours Valmy", stop: "La Défense M1/RER A" }, stationLabel: "LA DÉFENSE • M1/RER A", metroLines: ["M1", "RERA"], water: null },
+        { id: "chatelet", col: 3, row: 2, code: "LOUVRE", isPrimary: true, shortLabel: "CHÂTELET • LOUVRE", enName: "LOUVRE • ÎLE DE LA CITÉ • NOTRE-DAME", streets: { ew: "Rue de Rivoli", ns: "Blvd de Sébastopol", stop: "Châtelet–Les Halles" }, stationLabel: "CHÂTELET • M1/4/7/11/14/RER A/B/D", metroLines: ["M1", "M4", "M7", "M11", "M14", "M3", "M3B", "RERA", "RERB", "RERD"], water: { name: "LA SEINE", color: "#0369a1", bridgeName: "🌉 PONT NEUF" } },
+        { id: "eiffel", col: 2, row: 3, code: "EIFFEL", shortLabel: "TOUR EIFFEL", enName: "TOUR EIFFEL • CHAMP DE MARS • INVALIDES", streets: { ew: "Quai Branly", ns: "Av. de la Bourdonnais", stop: "Bir-Hakeim / Invalides" }, stationLabel: "TOUR EIFFEL • M6/M8/M10/M13/RER C", metroLines: ["M6", "M8", "M10", "M13", "RERC", "RERB"], water: { name: "LA SEINE", color: "#0369a1", bridgeName: "🌉 PONT D'IÉNA" } },
+        { id: "champs_elysees", col: 2, row: 2, code: "ARC", shortLabel: "CHAMPS-ÉLYSÉES", enName: "ARC DE TRIOMPHE • ÉTOILE • CONCORDE", streets: { ew: "Av. Champs-Élysées", ns: "Av. Montaigne", stop: "Charles de Gaulle–Étoile" }, stationLabel: "ÉTOILE • M1/M2/M6/M8/M9/M12/M13/RER A", metroLines: ["M1", "M2", "M6", "M8", "M9", "M12", "M13", "RERA"], water: null },
+        { id: "montmartre", col: 3, row: 1, code: "SACRÉ", shortLabel: "MONTMARTRE", enName: "SACRÉ-CŒUR • PIGALLE • SAINT-LAZARE", streets: { ew: "Blvd de Clichy", ns: "Rue des Abbesses", stop: "Abbesses / Pigalle / St-Lazare" }, stationLabel: "MONTMARTRE • M2/M3/M4/M12/M13/RER E", metroLines: ["M2", "M3", "M4", "M12", "M13", "RERE"], water: null },
+        { id: "gare_du_nord", col: 4, row: 1, code: "NORD", shortLabel: "GARE DU NORD", enName: "GARE DU NORD / EST • EUROSTAR", streets: { ew: "Rue de Dunkerque", ns: "Blvd Magenta", stop: "Gare du Nord / Est" }, stationLabel: "GARE DU NORD • M2/M4/M5/M7/7b/RER B/D/E", metroLines: ["RERB", "RERD", "RERE", "M2", "M4", "M5", "M7", "M7B", "M11"], water: null },
+        { id: "gare_de_lyon", col: 4, row: 3, code: "LYON", shortLabel: "GARE DE LYON", enName: "GARE DE LYON • BASTILLE • NATION • TGV", streets: { ew: "Rue de Lyon", ns: "Blvd Diderot", stop: "Gare de Lyon / Bastille" }, stationLabel: "GARE DE LYON • M1/M5/M6/M8/M9/M10/M14/RER", metroLines: ["M1", "M5", "M6", "M8", "M9", "M10", "M14", "RERA", "RERC", "RERD"], water: { name: "LA SEINE", color: "#0369a1", bridgeName: "🌉 PONT D'AUSTERLITZ" } },
+        { id: "la_defense", col: 0, row: 2, code: "DÉF", shortLabel: "LA DÉFENSE", enName: "LA DÉFENSE • GRANDE ARCHE", streets: { ew: "Espl. La Défense", ns: "Cours Valmy", stop: "La Défense M1/RER A/E" }, stationLabel: "LA DÉFENSE • M1/RER A/RER E", metroLines: ["M1", "RERA", "RERE"], water: null },
         { id: "cdg_airport", col: 6, row: 0, code: "CDG", isAirport: true, shortLabel: "PARIS CDG", enName: "PARIS CHARLES DE GAULLE (CDG)", streets: { ew: "Autoroute A1", ns: "Roissypôle CDG", stop: "Aéroport CDG 2" }, stationLabel: "✈ PARIS CDG • INT'L FLIGHTS", expressBadge: "RER B CDG", metroLines: ["RERB"], water: null }
       ],
       metroLines: [
-        { code: "RERB", num: "RER B", name: "RER B (CDG–GARE DU NORD–CHÂTELET)", color: "#38bdf8", isExpress: true, districts: ["cdg_airport", "gare_du_nord", "chatelet", "eiffel"] },
-        { code: "RERA", num: "RER A", name: "RER A (LA DÉFENSE–ÉTOILE–LYON)", color: "#dc2626", districts: ["la_defense", "champs_elysees", "chatelet", "gare_de_lyon"] },
-        { code: "M1", num: "M1", name: "MÉTRO 1 (LA DÉFENSE–LOUVRE–LYON)", color: "#facc15", districts: ["la_defense", "champs_elysees", "chatelet", "gare_de_lyon"] },
-        { code: "M4", num: "M4", name: "MÉTRO 4 (MONTMARTRE–CHÂTELET)", color: "#a855f7", districts: ["montmartre", "gare_du_nord", "chatelet"] },
-        { code: "M6", num: "M6", name: "MÉTRO 6 (ÉTOILE–TOUR EIFFEL)", color: "#22c55e", districts: ["champs_elysees", "eiffel"] },
-        { code: "M14", num: "M14", name: "MÉTRO 14 EXPRESS", color: "#7e22ce", districts: ["chatelet", "gare_de_lyon"] }
+        { code: "RERB", num: "RER B", name: "RER B (CDG–GARE DU NORD–CHÂTELET)", color: "#5291ce", isExpress: true, districts: ["cdg_airport", "gare_du_nord", "chatelet", "eiffel"] },
+        { code: "RERA", num: "RER A", name: "RER A (LA DÉFENSE–ÉTOILE–LYON)", color: "#e3051c", districts: ["la_defense", "champs_elysees", "chatelet", "gare_de_lyon"] },
+        { code: "RERC", num: "RER C", name: "RER C (TOUR EIFFEL–SEINE–AUSTERLITZ)", color: "#ffce00", districts: ["eiffel", "gare_de_lyon"] },
+        { code: "RERD", num: "RER D", name: "RER D (GARE DU NORD–CHÂTELET–LYON)", color: "#00814f", districts: ["gare_du_nord", "chatelet", "gare_de_lyon"] },
+        { code: "RERE", num: "RER E", name: "RER E (LA DÉFENSE–ST-LAZARE–NORD)", color: "#e37fb0", districts: ["la_defense", "montmartre", "gare_du_nord"] },
+        { code: "M1", num: "1", name: "MÉTRO 1 (LA DÉFENSE–LOUVRE–LYON)", color: "#ffcd00", districts: ["la_defense", "champs_elysees", "chatelet", "gare_de_lyon"] },
+        { code: "M2", num: "2", name: "MÉTRO 2 (ÉTOILE–MONTMARTRE–NORD)", color: "#003ca6", districts: ["champs_elysees", "montmartre", "gare_du_nord"] },
+        { code: "M3", num: "3", name: "MÉTRO 3 (ST-LAZARE–OPÉRA–CHÂTELET)", color: "#837902", districts: ["montmartre", "chatelet"] },
+        { code: "M3B", num: "3b", name: "MÉTRO 3bis (GAMBETTA–PORTE DES LILAS)", color: "#6ec4e8", districts: ["chatelet"] },
+        { code: "M4", num: "4", name: "MÉTRO 4 (MONTMARTRE–NORD–CHÂTELET)", color: "#cf009e", districts: ["montmartre", "gare_du_nord", "chatelet"] },
+        { code: "M5", num: "5", name: "MÉTRO 5 (GARE DU NORD–BASTILLE–LYON)", color: "#ff7e2e", districts: ["gare_du_nord", "gare_de_lyon"] },
+        { code: "M6", num: "6", name: "MÉTRO 6 (ÉTOILE–TOUR EIFFEL–BERCY)", color: "#6eca97", districts: ["champs_elysees", "eiffel", "gare_de_lyon"] },
+        { code: "M7", num: "7", name: "MÉTRO 7 (GARE DE L'EST–LOUVRE)", color: "#fa9aba", districts: ["gare_du_nord", "chatelet"] },
+        { code: "M7B", num: "7b", name: "MÉTRO 7bis (LOUIS BLANC–PRÉ ST-GERVAIS)", color: "#6eca97", districts: ["gare_du_nord"] },
+        { code: "M8", num: "8", name: "MÉTRO 8 (INVALIDES–CONCORDE–BASTILLE)", color: "#e19bdf", districts: ["champs_elysees", "eiffel", "gare_de_lyon"] },
+        { code: "M9", num: "9", name: "MÉTRO 9 (CHAMPS-ÉLYSÉES–NATION)", color: "#b6bd00", districts: ["champs_elysees", "gare_de_lyon"] },
+        { code: "M10", num: "10", name: "MÉTRO 10 (EIFFEL–LEFT BANK–AUSTERLITZ)", color: "#c9910d", districts: ["eiffel", "gare_de_lyon"] },
+        { code: "M11", num: "11", name: "MÉTRO 11 (CHÂTELET–RÉPUBLIQUE)", color: "#704b1c", districts: ["chatelet", "gare_du_nord"] },
+        { code: "M12", num: "12", name: "MÉTRO 12 (ABBESSES MONTMARTRE–CONCORDE)", color: "#007852", districts: ["montmartre", "champs_elysees"] },
+        { code: "M13", num: "13", name: "MÉTRO 13 (MONTMARTRE–CHAMPS–INVALIDES)", color: "#6ec4e8", districts: ["montmartre", "champs_elysees", "eiffel"] },
+        { code: "M14", num: "14", name: "MÉTRO 14 EXPRESS (CHÂTELET–GARE DE LYON)", color: "#62259d", districts: ["chatelet", "gare_de_lyon"] }
       ],
       mapGeo: {
         bg: "land", landCol: "#2a4e36",
@@ -1853,26 +1944,34 @@
       }
     },
     36: { // LONDON — Iconic winding River Thames (Isle of Dogs loop!), Central London, Canary Wharf E, Heathrow LHR West
-      transitTitle: "🇬🇧 LONDON UNDERGROUND & ELIZABETH", transitAgency: "ELIZABETH LHR • PICCADILLY • CIRCLE • JUBILEE", transitColor: "#7c3aed",
+      transitTitle: "🇬🇧 LONDON UNDERGROUND • ALL 11 TUBE LINES", transitAgency: "ELIZABETH • ALL 11 TUBE LINES • DLR • OVERGROUND", transitColor: "#7c3aed",
       waterCells: ["5_3"],
       ring: { c0: 1, c1: 5, r0: 1, r1: 3, label: "M4 / A40" },
       arterials: [{ ew: [0, 6, 2] }, { ns: [3, 1, 3] }, { ew: [3, 6, 3] }],
       districts: [
-        { id: "westminster", col: 3, row: 2, code: "WESTM", isPrimary: true, shortLabel: "WESTMINSTER", enName: "BIG BEN • PARLIAMENT • WHITEHALL", streets: { ew: "Whitehall / Strand", ns: "Parliament St", stop: "Westminster Tube" }, stationLabel: "WESTMINSTER • JUBILEE/CIRCLE", metroLines: ["CIR", "JUB"], water: { name: "RIVER THAMES", color: "#0369a1", bridgeName: "🌉 WESTMINSTER BRIDGE" } },
-        { id: "soho", col: 2, row: 2, code: "SOHO", shortLabel: "SOHO • OXFORD", enName: "PICCADILLY CIRCUS • OXFORD ST", streets: { ew: "Oxford Street", ns: "Regent Street", stop: "Piccadilly / Bond St" }, stationLabel: "BOND ST / SOHO • ELZ/PIC", metroLines: ["ELZ", "PIC", "CEN"], water: null },
-        { id: "stpancras", col: 3, row: 1, code: "KGX", shortLabel: "KING'S CROSS", enName: "ST PANCRAS INT'L • EUROSTAR", streets: { ew: "Euston Road", ns: "Pancras Road", stop: "King's Cross St Pancras" }, stationLabel: "ST PANCRAS • PIC/CIR/NOR", metroLines: ["PIC", "CIR", "NOR"], water: null },
-        { id: "city_lon", col: 4, row: 2, code: "CITY", shortLabel: "CITY • TOWER", enName: "TOWER BRIDGE • ST PAUL'S • BANK", streets: { ew: "Fleet St / Cheapside", ns: "Bishopsgate", stop: "Liverpool St / Bank" }, stationLabel: "CITY / LIVERPOOL ST • ELZ/CEN", metroLines: ["ELZ", "CIR", "CEN", "NOR"], water: { name: "RIVER THAMES", color: "#0369a1", bridgeName: "🌉 TOWER BRIDGE" } },
-        { id: "southbank", col: 3, row: 3, code: "WATER", shortLabel: "SOUTH BANK", enName: "LONDON EYE • WATERLOO", streets: { ew: "York Road", ns: "Waterloo Road", stop: "Waterloo Tube" }, stationLabel: "WATERLOO • JUBILEE/NOR", metroLines: ["JUB", "NOR"], water: { name: "RIVER THAMES", color: "#0369a1", bridgeName: "🌉 WATERLOO BRIDGE" } },
-        { id: "canary_wharf", col: 6, row: 3, code: "CWRF", shortLabel: "CANARY WHARF", enName: "CANARY WHARF • DOCKLANDS", streets: { ew: "North Colonnade", ns: "Cabot Square", stop: "Canary Wharf ELZ/JUB" }, stationLabel: "CANARY WHARF • ELZ/JUB", metroLines: ["ELZ", "JUB"], water: { name: "THAMES DOCKS", color: "#0369a1", bridgeName: "🌉 MILLENNIUM FOOTBRIDGE" } },
+        { id: "westminster", col: 3, row: 2, code: "WESTM", isPrimary: true, shortLabel: "WESTMINSTER", enName: "BIG BEN • PARLIAMENT • VICTORIA", streets: { ew: "Whitehall / Strand", ns: "Parliament St", stop: "Westminster / Victoria Tube" }, stationLabel: "WESTMINSTER • CIR/DIS/JUB/VIC/BAK", metroLines: ["CIR", "DIS", "JUB", "VIC", "BAK"], water: { name: "RIVER THAMES", color: "#0369a1", bridgeName: "🌉 WESTMINSTER BRIDGE" } },
+        { id: "soho", col: 2, row: 2, code: "SOHO", shortLabel: "SOHO • OXFORD", enName: "PICCADILLY CIRCUS • OXFORD CIRCUS • BOND ST", streets: { ew: "Oxford Street", ns: "Regent Street", stop: "Oxford Circus / Bond St" }, stationLabel: "OXFORD / SOHO • ELZ/BAK/CEN/JUB/PIC/VIC", metroLines: ["ELZ", "BAK", "CEN", "JUB", "PIC", "VIC", "NOR"], water: null },
+        { id: "stpancras", col: 3, row: 1, code: "KGX", shortLabel: "KING'S CROSS", enName: "ST PANCRAS INT'L • EUROSTAR • EUSTON", streets: { ew: "Euston Road", ns: "Pancras Road", stop: "King's Cross St Pancras" }, stationLabel: "ST PANCRAS • CIR/H&C/MET/NOR/PIC/VIC", metroLines: ["CIR", "HAC", "MET", "NOR", "PIC", "VIC", "OVG"], water: null },
+        { id: "city_lon", col: 4, row: 2, code: "CITY", shortLabel: "CITY • TOWER", enName: "TOWER BRIDGE • BANK • LIVERPOOL ST", streets: { ew: "Fleet St / Cheapside", ns: "Bishopsgate", stop: "Bank / Liverpool St" }, stationLabel: "CITY / BANK • ELZ/CEN/CIR/DIS/H&C/MET/NOR/W&C/DLR", metroLines: ["ELZ", "CEN", "CIR", "DIS", "HAC", "MET", "NOR", "WAC", "DLR", "OVG"], water: { name: "RIVER THAMES", color: "#0369a1", bridgeName: "🌉 TOWER BRIDGE" } },
+        { id: "southbank", col: 3, row: 3, code: "WATER", shortLabel: "SOUTH BANK", enName: "LONDON EYE • WATERLOO", streets: { ew: "York Road", ns: "Waterloo Road", stop: "Waterloo Tube" }, stationLabel: "WATERLOO • BAK/JUB/NOR/W&C", metroLines: ["BAK", "JUB", "NOR", "WAC"], water: { name: "RIVER THAMES", color: "#0369a1", bridgeName: "🌉 WATERLOO BRIDGE" } },
+        { id: "canary_wharf", col: 6, row: 3, code: "CWRF", shortLabel: "CANARY WHARF", enName: "CANARY WHARF • DOCKLANDS", streets: { ew: "North Colonnade", ns: "Cabot Square", stop: "Canary Wharf ELZ/JUB/DLR" }, stationLabel: "CANARY WHARF • ELZ/JUB/DLR/OVG", metroLines: ["ELZ", "JUB", "DLR", "OVG"], water: { name: "THAMES DOCKS", color: "#0369a1", bridgeName: "🌉 MILLENNIUM FOOTBRIDGE" } },
         { id: "lhr_airport", col: 0, row: 2, code: "LHR", isAirport: true, shortLabel: "HEATHROW LHR", enName: "LONDON HEATHROW INT'L (LHR)", streets: { ew: "M4 Spur Road", ns: "Bath Road", stop: "Heathrow T5" }, stationLabel: "✈ LONDON HEATHROW (LHR) • FLIGHTS", expressBadge: "ELIZABETH LHR", metroLines: ["ELZ", "PIC"], water: null }
       ],
       metroLines: [
-        { code: "ELZ", num: "ELZ", name: "ELIZABETH LINE (HEATHROW–CITY–CANARY WHARF)", color: "#7c3aed", isExpress: true, districts: ["lhr_airport", "soho", "city_lon", "canary_wharf"] },
-        { code: "PIC", num: "PIC", name: "PICCADILLY LINE (HEATHROW–SOHO–KGX)", color: "#1d4ed8", districts: ["lhr_airport", "soho", "stpancras"] },
-        { code: "JUB", num: "JUB", name: "JUBILEE LINE (WESTMINSTER–CANARY WHARF)", color: "#64748b", districts: ["westminster", "southbank", "canary_wharf"] },
-        { code: "CIR", num: "CIR", name: "CIRCLE LINE", color: "#facc15", districts: ["westminster", "stpancras", "city_lon"] },
-        { code: "CEN", num: "CEN", name: "CENTRAL LINE", color: "#dc2626", districts: ["soho", "city_lon"] },
-        { code: "NOR", num: "NOR", name: "NORTHERN LINE", color: "#0f172a", districts: ["stpancras", "city_lon", "southbank"] }
+        { code: "ELZ", num: "ELZ", name: "ELIZABETH LINE (HEATHROW–CITY–CANARY WHARF)", color: "#6950a1", isExpress: true, districts: ["lhr_airport", "soho", "city_lon", "canary_wharf"] },
+        { code: "BAK", num: "BAK", name: "BAKERLOO LINE", color: "#b36305", districts: ["soho", "westminster", "southbank"] },
+        { code: "CEN", num: "CEN", name: "CENTRAL LINE", color: "#e32017", districts: ["soho", "city_lon"] },
+        { code: "CIR", num: "CIR", name: "CIRCLE LINE", color: "#ffd300", districts: ["westminster", "stpancras", "city_lon"] },
+        { code: "DIS", num: "DIS", name: "DISTRICT LINE", color: "#00782a", districts: ["westminster", "city_lon"] },
+        { code: "HAC", num: "H&C", name: "HAMMERSMITH & CITY LINE", color: "#f3a9bb", districts: ["stpancras", "city_lon"] },
+        { code: "JUB", num: "JUB", name: "JUBILEE LINE (BOND ST–WESTMINSTER–CANARY WHARF)", color: "#a0a5a9", districts: ["soho", "westminster", "southbank", "canary_wharf"] },
+        { code: "MET", num: "MET", name: "METROPOLITAN LINE", color: "#9b0056", districts: ["stpancras", "city_lon"] },
+        { code: "NOR", num: "NOR", name: "NORTHERN LINE", color: "#111827", districts: ["stpancras", "soho", "city_lon", "southbank"] },
+        { code: "PIC", num: "PIC", name: "PICCADILLY LINE (HEATHROW–SOHO–KGX)", color: "#003688", districts: ["lhr_airport", "soho", "stpancras"] },
+        { code: "VIC", num: "VIC", name: "VICTORIA LINE", color: "#0098d4", districts: ["stpancras", "soho", "westminster"] },
+        { code: "WAC", num: "W&C", name: "WATERLOO & CITY LINE", color: "#95cdba", districts: ["southbank", "city_lon"] },
+        { code: "DLR", num: "DLR", name: "DOCKLANDS LIGHT RAILWAY (BANK–CANARY WHARF)", color: "#00a4a7", districts: ["city_lon", "canary_wharf"] },
+        { code: "OVG", num: "OVG", name: "LONDON OVERGROUND", color: "#ee7c0e", districts: ["stpancras", "city_lon", "canary_wharf"] }
       ],
       mapGeo: {
         bg: "land", landCol: "#254c33",
@@ -1883,24 +1982,35 @@
       }
     },
     35: { // MUNICH — SW-to-NE Isar River, Englischer Garten, Mittlerer Ring, Olympiapark NW, MUC Airport NE
-      transitTitle: "🇩🇪 MÜNCHEN MVV • U-BAHN & S-BAHN", transitAgency: "S8 FLUGHAFEN MUC • U3/U6 • MVG TRAM 19", transitColor: "#1d4ed8",
+      transitTitle: "🇩🇪 MÜNCHEN MVV • U1–U8 & S-BAHN", transitAgency: "U-BAHN U1–U8 • S-BAHN S1–S8 (MUC) • TRAM 19", transitColor: "#1d4ed8",
       waterCells: [],
       ring: { c0: 1, c1: 5, r0: 1, r1: 3, label: "MITTL. RING" },
       arterials: [{ ew: [2, 5, 2] }, { ns: [2, 0, 3] }, { ew: [4, 6, 0] }],
       districts: [
-        { id: "marienplatz", col: 3, row: 2, code: "MARIEN", isPrimary: true, shortLabel: "MARIENPLATZ", enName: "FRAUENKIRCHE • ALTSTADT", streets: { ew: "Kaufingerstraße", ns: "Dienerstraße", stop: "Marienplatz S/U" }, stationLabel: "MARIENPLATZ • U3/U6/S8", metroLines: ["S8", "U3", "U6", "T19"], water: null },
-        { id: "muenchen_hbf", col: 2, row: 2, code: "HBF", shortLabel: "MÜNCHEN HBF", enName: "HAUPTBAHNHOF • STACHUS", streets: { ew: "Bayerstraße", ns: "Bahnhofplatz", stop: "München Hbf" }, stationLabel: "MÜNCHEN HBF • S1/S8/TRAM 19", metroLines: ["S8", "S1", "T19"], water: null },
-        { id: "odeonsplatz", col: 4, row: 1, code: "ENGL", shortLabel: "ENGL. GARTEN", enName: "ODEONSPLATZ • ENGLISCHER GARTEN", streets: { ew: "Prinzregentenstr.", ns: "Ludwigstraße", stop: "Odeonsplatz U3/U6" }, stationLabel: "ODEONSPLATZ • U3/U6", metroLines: ["U3", "U6"], water: null },
-        { id: "olympiapark", col: 2, row: 0, code: "OLYMP", shortLabel: "OLYMPIAPARK", enName: "OLYMPIAPARK • BMW WELT", streets: { ew: "Spiridon-Louis-Ring", ns: "Lerchenauer Str.", stop: "Olympiazentrum U3" }, stationLabel: "OLYMPIAPARK • U-BAHN U3", metroLines: ["U3", "S1"], water: null },
-        { id: "theresienwiese", col: 2, row: 3, code: "WIESN", shortLabel: "THERESIENWIESE", enName: "OKTOBERFEST • BAVARIA STATUE", streets: { ew: "Bavariaring", ns: "Schwanthalerstr.", stop: "Theresienwiese U4/U5" }, stationLabel: "THERESIENWIESE • U4/U5", metroLines: ["U6", "T19"], water: null },
-        { id: "ostbahnhof", col: 5, row: 2, code: "OST", shortLabel: "OSTBAHNHOF", enName: "HAIDHAUSEN • EAST OF ISAR", streets: { ew: "Rosenheimer Str.", ns: "Orleansplatz", stop: "Ostbahnhof S8" }, stationLabel: "OSTBAHNHOF • S8/TRAM 19", metroLines: ["S8", "T19"], water: null },
-        { id: "muc_airport", col: 6, row: 0, code: "MUC", isAirport: true, shortLabel: "FLUGHAFEN MUC", enName: "MUNICH INT'L AIRPORT (MUC)", streets: { ew: "Nordallee MUC", ns: "Autobahn A92", stop: "Flughafen München S8" }, stationLabel: "✈ FLUGHAFEN MÜNCHEN (MUC) • FLÜGE", expressBadge: "S-BAHN S8 MUC", metroLines: ["S8", "S1"], water: null }
+        { id: "marienplatz", col: 3, row: 2, code: "MARIEN", isPrimary: true, shortLabel: "MARIENPLATZ", enName: "FRAUENKIRCHE • ALTSTADT", streets: { ew: "Kaufingerstraße", ns: "Dienerstraße", stop: "Marienplatz S/U" }, stationLabel: "MARIENPLATZ • U3/U6/S1–S8", metroLines: ["S8", "S1", "S2", "S3", "S4", "S6", "S7", "U3", "U6", "T19"], water: null },
+        { id: "muenchen_hbf", col: 2, row: 2, code: "HBF", shortLabel: "MÜNCHEN HBF", enName: "HAUPTBAHNHOF • STACHUS", streets: { ew: "Bayerstraße", ns: "Bahnhofplatz", stop: "München Hbf" }, stationLabel: "MÜNCHEN HBF • U1/U2/U4/U5/U7/U8/S1–S8", metroLines: ["S8", "S1", "S2", "S3", "S4", "S6", "S7", "U1", "U2", "U4", "U5", "U7", "U8", "T19"], water: null },
+        { id: "odeonsplatz", col: 4, row: 1, code: "ENGL", shortLabel: "ENGL. GARTEN", enName: "ODEONSPLATZ • ENGLISCHER GARTEN", streets: { ew: "Prinzregentenstr.", ns: "Ludwigstraße", stop: "Odeonsplatz U3/U4/U5/U6" }, stationLabel: "ODEONSPLATZ • U3/U4/U5/U6", metroLines: ["U3", "U4", "U5", "U6"], water: null },
+        { id: "olympiapark", col: 2, row: 0, code: "OLYMP", shortLabel: "OLYMPIAPARK", enName: "OLYMPIAPARK • BMW WELT", streets: { ew: "Spiridon-Louis-Ring", ns: "Lerchenauer Str.", stop: "Olympiazentrum U3/U8" }, stationLabel: "OLYMPIAPARK • U1/U3/U8/S1", metroLines: ["U1", "U3", "U8", "S1"], water: null },
+        { id: "theresienwiese", col: 2, row: 3, code: "WIESN", shortLabel: "THERESIENWIESE", enName: "OKTOBERFEST • BAVARIA STATUE", streets: { ew: "Bavariaring", ns: "Schwanthalerstr.", stop: "Theresienwiese U4/U5" }, stationLabel: "THERESIENWIESE • U4/U5/U6/S7", metroLines: ["U4", "U5", "U6", "S7", "T19"], water: null },
+        { id: "ostbahnhof", col: 5, row: 2, code: "OST", shortLabel: "OSTBAHNHOF", enName: "HAIDHAUSEN • EAST OF ISAR", streets: { ew: "Rosenheimer Str.", ns: "Orleansplatz", stop: "Ostbahnhof U5/S8" }, stationLabel: "OSTBAHNHOF • U2/U5/U7/S1–S8", metroLines: ["S8", "S1", "S2", "S3", "S4", "S6", "U2", "U5", "U7", "T19"], water: null },
+        { id: "muc_airport", col: 6, row: 0, code: "MUC", isAirport: true, shortLabel: "FLUGHAFEN MUC", enName: "MUNICH INT'L AIRPORT (MUC)", streets: { ew: "Nordallee MUC", ns: "Autobahn A92", stop: "Flughafen München S8/S1" }, stationLabel: "✈ FLUGHAFEN MÜNCHEN (MUC) • FLÜGE", expressBadge: "S-BAHN S8 MUC", metroLines: ["S8", "S1"], water: null }
       ],
       metroLines: [
         { code: "S8", num: "S8", name: "S-BAHN S8 (HBF–MARIENPLATZ–MUC)", color: "#facc15", isExpress: true, districts: ["muenchen_hbf", "marienplatz", "ostbahnhof", "muc_airport"] },
-        { code: "S1", num: "S1", name: "S-BAHN S1 (HBF–OLYMP–MUC)", color: "#38bdf8", isExpress: true, districts: ["muenchen_hbf", "olympiapark", "muc_airport"] },
-        { code: "U3", num: "U3", name: "U-BAHN U3 (OLYMPIA–MARIENPLATZ)", color: "#f97316", districts: ["olympiapark", "odeonsplatz", "marienplatz"] },
-        { code: "U6", num: "U6", name: "U-BAHN U6", color: "#1d4ed8", districts: ["odeonsplatz", "marienplatz", "theresienwiese"] },
+        { code: "S1", num: "S1", name: "S-BAHN S1 (HBF–OLYMP–MUC)", color: "#38bdf8", isExpress: true, districts: ["muenchen_hbf", "olympiapark", "marienplatz", "ostbahnhof", "muc_airport"] },
+        { code: "U1", num: "U1", name: "U-BAHN U1 (OLYMPIA–HBF)", color: "#3b7e48", districts: ["olympiapark", "muenchen_hbf"] },
+        { code: "U2", num: "U2", name: "U-BAHN U2 (HBF–MESSE/OST)", color: "#c20031", districts: ["muenchen_hbf", "ostbahnhof"] },
+        { code: "U3", num: "U3", name: "U-BAHN U3 (OLYMPIA–ODEONS–MARIENPLATZ)", color: "#ec6726", districts: ["olympiapark", "odeonsplatz", "marienplatz"] },
+        { code: "U4", num: "U4", name: "U-BAHN U4 (WIESN–HBF–ODEONSPLATZ)", color: "#00a682", districts: ["theresienwiese", "muenchen_hbf", "odeonsplatz"] },
+        { code: "U5", num: "U5", name: "U-BAHN U5 (WIESN–HBF–ODEONS–OSTBHF)", color: "#b78730", districts: ["theresienwiese", "muenchen_hbf", "odeonsplatz", "ostbahnhof"] },
+        { code: "U6", num: "U6", name: "U-BAHN U6 (ODEONSPLATZ–MARIENPLATZ)", color: "#0065ae", districts: ["odeonsplatz", "marienplatz", "theresienwiese"] },
+        { code: "U7", num: "U7", name: "U-BAHN U7 (HBF–OSTBAHNHOF)", color: "#9c3b36", districts: ["muenchen_hbf", "ostbahnhof"] },
+        { code: "U8", num: "U8", name: "U-BAHN U8 (OLYMPIAZENTRUM–HBF)", color: "#d9532f", districts: ["olympiapark", "muenchen_hbf"] },
+        { code: "S2", num: "S2", name: "S-BAHN S2 STAMMSTRECKE", color: "#76b82a", districts: ["muenchen_hbf", "marienplatz", "ostbahnhof"] },
+        { code: "S3", num: "S3", name: "S-BAHN S3 STAMMSTRECKE", color: "#951b81", districts: ["muenchen_hbf", "marienplatz", "ostbahnhof"] },
+        { code: "S4", num: "S4", name: "S-BAHN S4 STAMMSTRECKE", color: "#e30613", districts: ["muenchen_hbf", "marienplatz", "ostbahnhof"] },
+        { code: "S6", num: "S6", name: "S-BAHN S6 STARNBERG–OST", color: "#00965e", districts: ["muenchen_hbf", "marienplatz", "ostbahnhof"] },
+        { code: "S7", num: "S7", name: "S-BAHN S7 WOLFRATSHAUSEN", color: "#963833", districts: ["theresienwiese", "muenchen_hbf", "marienplatz"] },
         { code: "T19", num: "19", name: "MVG TRAM 19", color: "#0284c7", districts: ["muenchen_hbf", "marienplatz", "ostbahnhof", "theresienwiese"] }
       ],
       mapGeo: {
@@ -1912,25 +2022,37 @@
       }
     },
     113: { // BERLIN — Winding Spree River, Hundekopf S-Bahn Ring, Mitte/Hbf/Alex/Ku'damm/Kreuzberg, BER SE
-      transitTitle: "🇩🇪 BERLIN BVG • U-BAHN & S-BAHN", transitAgency: "FEX BER • RINGBAHN S41 • U2 • U5 • S5", transitColor: "#eab308",
+      transitTitle: "🇩🇪 BERLIN BVG • ALL U1–U9 & S-BAHN", transitAgency: "FEX BER • U-BAHN U1–U9 • RING S41/42 • STADTBAHN", transitColor: "#eab308",
       waterCells: [],
       ring: { c0: 1, c1: 5, r0: 1, r1: 3, label: "S-RING" },
       arterials: [{ ew: [1, 5, 2] }, { ns: [3, 1, 3] }, { ew: [4, 6, 4] }],
       districts: [
-        { id: "mitte", col: 3, row: 2, code: "MITTE", isPrimary: true, shortLabel: "BRANDENBURGER TOR", enName: "MITTE • UNTER DEN LINDEN", streets: { ew: "Unter den Linden", ns: "Friedrichstraße", stop: "Brandenburger Tor U5" }, stationLabel: "BRANDENBURGER TOR • U5", metroLines: ["U5", "S5"], water: null },
-        { id: "berlin_hbf", col: 2, row: 1, code: "HBF", shortLabel: "BERLIN HBF", enName: "HAUPTBAHNHOF • TIERGARTEN", streets: { ew: "Invalidenstraße", ns: "Europaplatz", stop: "Berlin Hbf FEX/S5" }, stationLabel: "BERLIN HBF • FEX/S5/U5", metroLines: ["FEX", "U5", "S5"], water: { name: "SPREE", color: "#0d9488", bridgeName: "🌉 MOLTKEBRÜCKE" } },
-        { id: "alexanderplatz", col: 4, row: 2, code: "ALEX", shortLabel: "ALEXANDERPLATZ", enName: "FERNSEHTURM TV TOWER • ALEX", streets: { ew: "Karl-Liebknecht-Str.", ns: "Alexanderstraße", stop: "Alexanderplatz U2/U5" }, stationLabel: "ALEXANDERPLATZ • U2/U5/FEX", metroLines: ["FEX", "U2", "U5", "S5"], water: null },
-        { id: "kudamm", col: 1, row: 3, code: "ZOO", shortLabel: "KU'DAMM • ZOO", enName: "CHARLOTTENBURG • KURFÜRSTENDAMM", streets: { ew: "Kurfürstendamm", ns: "Tauentzienstraße", stop: "Zoologischer Garten" }, stationLabel: "ZOO / KU'DAMM • U2/S5/S41", metroLines: ["U2", "S5", "S41"], water: null },
-        { id: "potsdamer", col: 3, row: 3, code: "POTSD", shortLabel: "POTSDAMER PL.", enName: "POTSDAMER PLATZ • KULTURFORUM", streets: { ew: "Leipziger Straße", ns: "Potsdamer Platz", stop: "Potsdamer Platz U2" }, stationLabel: "POTSDAMER PLATZ • U2", metroLines: ["U2"], water: null },
-        { id: "kreuzberg", col: 5, row: 3, code: "KREUZ", shortLabel: "KREUZBERG", enName: "OBERBAUMBRÜCKE • EAST SIDE GALLERY", streets: { ew: "Skalitzer Straße", ns: "Warschauer Straße", stop: "Warschauer Str. S41" }, stationLabel: "KREUZBERG • S41/U1", metroLines: ["S41", "FEX"], water: { name: "SPREE", color: "#0d9488", bridgeName: "🌉 OBERBAUMBRÜCKE" } },
-        { id: "ber_airport", col: 6, row: 4, code: "BER", isAirport: true, shortLabel: "FLUGHAFEN BER", enName: "BERLIN BRANDENBURG INT'L (BER)", streets: { ew: "Willy-Brandt-Platz", ns: "Autobahn A113", stop: "Flughafen BER FEX" }, stationLabel: "✈ FLUGHAFEN BERLIN (BER) • FLÜGE", expressBadge: "FEX BER", metroLines: ["FEX"], water: null }
+        { id: "mitte", col: 3, row: 2, code: "MITTE", isPrimary: true, shortLabel: "BRANDENBURGER TOR", enName: "MITTE • FRIEDRICHSTRASSE • UNTER DEN LINDEN", streets: { ew: "Unter den Linden", ns: "Friedrichstraße", stop: "Brandenburger Tor / Friedrichstr." }, stationLabel: "MITTE • U5/U6/S1/S2/S3/S5/S7/S9", metroLines: ["U5", "U6", "S1", "S2", "S3", "S5", "S7", "S9"], water: null },
+        { id: "berlin_hbf", col: 2, row: 1, code: "HBF", shortLabel: "BERLIN HBF", enName: "HAUPTBAHNHOF • TIERGARTEN", streets: { ew: "Invalidenstraße", ns: "Europaplatz", stop: "Berlin Hbf FEX/U5/S-Bahn" }, stationLabel: "BERLIN HBF • FEX/U5/S3/S5/S7/S9", metroLines: ["FEX", "U5", "S3", "S5", "S7", "S9"], water: { name: "SPREE", color: "#0d9488", bridgeName: "🌉 MOLTKEBRÜCKE" } },
+        { id: "alexanderplatz", col: 4, row: 2, code: "ALEX", shortLabel: "ALEXANDERPLATZ", enName: "FERNSEHTURM TV TOWER • ALEX", streets: { ew: "Karl-Liebknecht-Str.", ns: "Alexanderstraße", stop: "Alexanderplatz U2/U5/U8" }, stationLabel: "ALEXANDERPLATZ • FEX/U2/U5/U8/S3/S5/S7/S9", metroLines: ["FEX", "U2", "U5", "U8", "S3", "S5", "S7", "S9"], water: null },
+        { id: "kudamm", col: 1, row: 3, code: "ZOO", shortLabel: "KU'DAMM • ZOO", enName: "CHARLOTTENBURG • KURFÜRSTENDAMM", streets: { ew: "Kurfürstendamm", ns: "Tauentzienstraße", stop: "Zoologischer Garten / Ku'damm" }, stationLabel: "ZOO / KU'DAMM • U1/U2/U3/U4/U7/U9/S41", metroLines: ["U1", "U2", "U3", "U4", "U7", "U9", "S3", "S5", "S7", "S9", "S41"], water: null },
+        { id: "potsdamer", col: 3, row: 3, code: "POTSD", shortLabel: "POTSDAMER PL.", enName: "POTSDAMER PLATZ • KULTURFORUM", streets: { ew: "Leipziger Straße", ns: "Potsdamer Platz", stop: "Potsdamer Platz U2/S1/S2" }, stationLabel: "POTSDAMER PLATZ • U2/U4/U6/S1/S2", metroLines: ["U2", "U4", "U6", "S1", "S2"], water: null },
+        { id: "kreuzberg", col: 5, row: 3, code: "KREUZ", shortLabel: "KREUZBERG", enName: "OBERBAUMBRÜCKE • WARSCHAUER STR.", streets: { ew: "Skalitzer Straße", ns: "Warschauer Straße", stop: "Warschauer Str. / Kottbusser" }, stationLabel: "KREUZBERG • U1/U3/U7/U8/S41/FEX", metroLines: ["U1", "U3", "U7", "U8", "S41", "FEX"], water: { name: "SPREE", color: "#0d9488", bridgeName: "🌉 OBERBAUMBRÜCKE" } },
+        { id: "ber_airport", col: 6, row: 4, code: "BER", isAirport: true, shortLabel: "FLUGHAFEN BER", enName: "BERLIN BRANDENBURG INT'L (BER)", streets: { ew: "Willy-Brandt-Platz", ns: "Autobahn A113", stop: "Flughafen BER FEX/S9" }, stationLabel: "✈ FLUGHAFEN BERLIN (BER) • FLÜGE", expressBadge: "FEX BER", metroLines: ["FEX", "S9"], water: null }
       ],
       metroLines: [
         { code: "FEX", num: "FEX", name: "FLUGHAFEN-EXPRESS FEX (HBF–ALEX–BER)", color: "#dc2626", isExpress: true, districts: ["berlin_hbf", "alexanderplatz", "kreuzberg", "ber_airport"] },
-        { code: "S41", num: "RING", name: "S-BAHN RINGBAHN S41/S42", color: "#a16207", districts: ["kudamm", "berlin_hbf", "kreuzberg"] },
-        { code: "U2", num: "U2", name: "U-BAHN U2 (ZOO–POTSDAMER–ALEX)", color: "#ea580c", districts: ["kudamm", "potsdamer", "alexanderplatz"] },
-        { code: "U5", num: "U5", name: "U-BAHN U5 (HBF–BRANDENBURGER–ALEX)", color: "#7c2d12", districts: ["berlin_hbf", "mitte", "alexanderplatz"] },
-        { code: "S5", num: "S5", name: "STADTBAHN S5", color: "#f97316", districts: ["kudamm", "berlin_hbf", "mitte", "alexanderplatz"] }
+        { code: "U1", num: "U1", name: "U-BAHN U1 (KU'DAMM–KREUZBERG)", color: "#62ad2d", districts: ["kudamm", "kreuzberg"] },
+        { code: "U2", num: "U2", name: "U-BAHN U2 (ZOO–POTSDAMER–ALEX)", color: "#da421e", districts: ["kudamm", "potsdamer", "alexanderplatz"] },
+        { code: "U3", num: "U3", name: "U-BAHN U3 (WITTENBERGPL–KREUZBERG)", color: "#007a5b", districts: ["kudamm", "kreuzberg"] },
+        { code: "U4", num: "U4", name: "U-BAHN U4 (NOLLENDORFPLATZ)", color: "#f0d722", districts: ["kudamm", "potsdamer"] },
+        { code: "U5", num: "U5", name: "U-BAHN U5 (HBF–BRANDENBURGER–ALEX)", color: "#7e5330", districts: ["berlin_hbf", "mitte", "alexanderplatz"] },
+        { code: "U6", num: "U6", name: "U-BAHN U6 (FRIEDRICHSTR–MITTE)", color: "#8c6dab", districts: ["mitte", "potsdamer"] },
+        { code: "U7", num: "U7", name: "U-BAHN U7 (CHARLOTTENBURG–KREUZBERG)", color: "#528dba", districts: ["kudamm", "kreuzberg"] },
+        { code: "U8", num: "U8", name: "U-BAHN U8 (ALEXANDERPLATZ–KREUZBERG)", color: "#224f86", districts: ["alexanderplatz", "kreuzberg"] },
+        { code: "U9", num: "U9", name: "U-BAHN U9 (ZOO / KU'DAMM)", color: "#f3791d", districts: ["kudamm"] },
+        { code: "S41", num: "S41", name: "S-BAHN RINGBAHN S41/S42", color: "#ad5937", districts: ["kudamm", "berlin_hbf", "kreuzberg"] },
+        { code: "S1", num: "S1", name: "S-BAHN S1 NORD-SÜD", color: "#da6ba2", districts: ["mitte", "potsdamer"] },
+        { code: "S2", num: "S2", name: "S-BAHN S2 NORD-SÜD", color: "#007734", districts: ["mitte", "potsdamer"] },
+        { code: "S3", num: "S3", name: "S-BAHN S3 STADTBAHN", color: "#0066ad", districts: ["kudamm", "berlin_hbf", "mitte", "alexanderplatz"] },
+        { code: "S5", num: "S5", name: "S-BAHN S5 STADTBAHN", color: "#eb7405", districts: ["kudamm", "berlin_hbf", "mitte", "alexanderplatz"] },
+        { code: "S7", num: "S7", name: "S-BAHN S7 STADTBAHN", color: "#816da6", districts: ["kudamm", "berlin_hbf", "mitte", "alexanderplatz"] },
+        { code: "S9", num: "S9", name: "S-BAHN S9 (STADTBAHN–BER AIRPORT)", color: "#992746", districts: ["kudamm", "berlin_hbf", "mitte", "alexanderplatz", "ber_airport"] }
       ],
       mapGeo: {
         bg: "land", landCol: "#2b4d34",
@@ -1941,24 +2063,27 @@
       }
     },
     123: { // VIENNA — NW-to-SE Danube + Donaukanal, Ringstraße Inner Loop, Schönbrunn SW, VIE SE
-      transitTitle: "🇦🇹 WIENER LINIEN • U-BAHN & CAT", transitAgency: "CAT FLUGHAFEN VIE • U1/U3/U4 • RING TRAM 1", transitColor: "#dc2626",
+      transitTitle: "🇦🇹 WIENER LINIEN • U1/U2/U3/U4/U6 & CAT", transitAgency: "CAT & S7 VIE • ALL U-BAHN U1/U2/U3/U4/U6 • TRAM 1", transitColor: "#dc2626",
       waterCells: ["4_0", "5_2"],
       ring: { c0: 2, c1: 4, r0: 1, r1: 3, label: "RINGSTRASSE" },
       arterials: [{ ew: [1, 5, 2] }, { ns: [3, 1, 3] }, { ew: [3, 6, 4] }],
       districts: [
-        { id: "stephansplatz", col: 3, row: 2, code: "DOM", isPrimary: true, shortLabel: "STEPHANSPLATZ", enName: "STEPHANSDOM • INNERE STADT", streets: { ew: "Ringstraße", ns: "Kärntner Straße", stop: "Stephansplatz U1/U3" }, stationLabel: "STEPHANSPLATZ • U1/U3", metroLines: ["U1", "U3", "TR1"], water: null },
-        { id: "wien_hbf", col: 3, row: 3, code: "HBF", shortLabel: "WIEN HBF", enName: "HAUPTBAHNHOF • BELVEDERE", streets: { ew: "Wiedner Gürtel", ns: "Favoritenstraße", stop: "Wien Hbf U1/Railjet" }, stationLabel: "WIEN HBF • U1/CAT", metroLines: ["U1", "CAT"], water: null },
-        { id: "prater", col: 4, row: 1, code: "PRAT", shortLabel: "PRATER • WIEN MITTE", enName: "RIESENRAD • DONAUKANAL", streets: { ew: "Praterstraße", ns: "Ausstellungsstr.", stop: "Praterstern / Wien Mitte" }, stationLabel: "PRATER / MITTE • U1/CAT", metroLines: ["CAT", "U1", "TR1"], water: { name: "DONAUKANAL", color: "#0284c7", bridgeName: "🌉 SCHWEDENBRÜCKE" } },
-        { id: "schoenbrunn", col: 1, row: 3, code: "SCHÖN", shortLabel: "SCHÖNBRUNN", enName: "SCHLOSS SCHÖNBRUNN PALACE", streets: { ew: "Schönbrunner Str.", ns: "Grünbergstraße", stop: "Schönbrunn U4" }, stationLabel: "SCHÖNBRUNN • U-BAHN U4", metroLines: ["U4"], water: null },
-        { id: "westbahnhof", col: 2, row: 2, code: "WEST", shortLabel: "MUSEUMSQUARTIER", enName: "WESTBAHNHOF • MARIAHILF", streets: { ew: "Mariahilfer Str.", ns: "Neubaugürtel", stop: "Westbahnhof U3" }, stationLabel: "WESTBAHNHOF • U3/U4", metroLines: ["U3", "U4", "TR1"], water: null },
-        { id: "donaucity", col: 5, row: 1, code: "DONAU", shortLabel: "DONAUCITY • UNO", enName: "DONAUINSEL • UNO CITY", streets: { ew: "Wagramer Straße", ns: "Donau-City-Str.", stop: "Kaisermühlen U1" }, stationLabel: "DONAUCITY • U-BAHN U1", metroLines: ["U1"], water: { name: "DONAU (DANUBE)", color: "#0284c7", bridgeName: "🌉 REICHSBRÜCKE" } },
-        { id: "vie_airport", col: 6, row: 4, code: "VIE", isAirport: true, shortLabel: "FLUGHAFEN VIE", enName: "VIENNA INT'L AIRPORT (VIE)", streets: { ew: "Flughafenstraße", ns: "Ostautobahn A4", stop: "Flughafen Wien CAT" }, stationLabel: "✈ FLUGHAFEN WIEN (VIE) • FLÜGE", expressBadge: "CAT AIRPORT", metroLines: ["CAT"], water: null }
+        { id: "stephansplatz", col: 3, row: 2, code: "DOM", isPrimary: true, shortLabel: "STEPHANSPLATZ", enName: "STEPHANSDOM • INNERE STADT", streets: { ew: "Ringstraße", ns: "Kärntner Straße", stop: "Stephansplatz U1/U3" }, stationLabel: "STEPHANSPLATZ • U1/U2/U3/U4", metroLines: ["U1", "U2", "U3", "U4", "TR1"], water: null },
+        { id: "wien_hbf", col: 3, row: 3, code: "HBF", shortLabel: "WIEN HBF", enName: "HAUPTBAHNHOF • BELVEDERE", streets: { ew: "Wiedner Gürtel", ns: "Favoritenstraße", stop: "Wien Hbf U1/Railjet" }, stationLabel: "WIEN HBF • U1/CAT/S7", metroLines: ["U1", "CAT", "S7"], water: null },
+        { id: "prater", col: 4, row: 1, code: "PRAT", shortLabel: "PRATER • WIEN MITTE", enName: "RIESENRAD • DONAUKANAL", streets: { ew: "Praterstraße", ns: "Ausstellungsstr.", stop: "Praterstern / Wien Mitte" }, stationLabel: "PRATER / MITTE • U1/U2/U3/U4/CAT/S7", metroLines: ["CAT", "S7", "U1", "U2", "U3", "U4", "TR1"], water: { name: "DONAUKANAL", color: "#0284c7", bridgeName: "🌉 SCHWEDENBRÜCKE" } },
+        { id: "schoenbrunn", col: 1, row: 3, code: "SCHÖN", shortLabel: "SCHÖNBRUNN", enName: "SCHLOSS SCHÖNBRUNN PALACE", streets: { ew: "Schönbrunner Str.", ns: "Grünbergstraße", stop: "Schönbrunn U4/U6" }, stationLabel: "SCHÖNBRUNN • U4/U6", metroLines: ["U4", "U6"], water: null },
+        { id: "westbahnhof", col: 2, row: 2, code: "WEST", shortLabel: "MUSEUMSQUARTIER", enName: "WESTBAHNHOF • MARIAHILF", streets: { ew: "Mariahilfer Str.", ns: "Neubaugürtel", stop: "Westbahnhof U3/U6" }, stationLabel: "WESTBAHNHOF • U2/U3/U4/U6", metroLines: ["U2", "U3", "U4", "U6", "TR1"], water: null },
+        { id: "donaucity", col: 5, row: 1, code: "DONAU", shortLabel: "DONAUCITY • UNO", enName: "DONAUINSEL • UNO CITY", streets: { ew: "Wagramer Straße", ns: "Donau-City-Str.", stop: "Kaisermühlen U1/U2" }, stationLabel: "DONAUCITY • U1/U2", metroLines: ["U1", "U2"], water: { name: "DONAU (DANUBE)", color: "#0284c7", bridgeName: "🌉 REICHSBRÜCKE" } },
+        { id: "vie_airport", col: 6, row: 4, code: "VIE", isAirport: true, shortLabel: "FLUGHAFEN VIE", enName: "VIENNA INT'L AIRPORT (VIE)", streets: { ew: "Flughafenstraße", ns: "Ostautobahn A4", stop: "Flughafen Wien CAT/S7" }, stationLabel: "✈ FLUGHAFEN WIEN (VIE) • FLÜGE", expressBadge: "CAT AIRPORT", metroLines: ["CAT", "S7"], water: null }
       ],
       metroLines: [
         { code: "CAT", num: "CAT", name: "CITY AIRPORT TRAIN (WIEN–VIE)", color: "#16a34a", isExpress: true, districts: ["prater", "wien_hbf", "vie_airport"] },
-        { code: "U1", num: "U1", name: "U-BAHN U1 (DONAUCITY–DOM–HBF)", color: "#dc2626", districts: ["donaucity", "prater", "stephansplatz", "wien_hbf"] },
-        { code: "U3", num: "U3", name: "U-BAHN U3 (WESTBHF–STEPHANSPLATZ)", color: "#f97316", districts: ["westbahnhof", "stephansplatz"] },
-        { code: "U4", num: "U4", name: "U-BAHN U4 (SCHÖNBRUNN–WEST)", color: "#15803d", districts: ["schoenbrunn", "westbahnhof"] },
+        { code: "S7", num: "S7", name: "S-BAHN S7 FLUGHAFEN WIEN", color: "#38bdf8", isExpress: true, districts: ["prater", "wien_hbf", "vie_airport"] },
+        { code: "U1", num: "U1", name: "U-BAHN U1 (DONAUCITY–DOM–HBF)", color: "#e30613", districts: ["donaucity", "prater", "stephansplatz", "wien_hbf"] },
+        { code: "U2", num: "U2", name: "U-BAHN U2 (MUSEUMSQUARTIER–PRATER–DONAU)", color: "#9333ea", districts: ["westbahnhof", "stephansplatz", "prater", "donaucity"] },
+        { code: "U3", num: "U3", name: "U-BAHN U3 (WESTBHF–STEPHANSPLATZ–MITTE)", color: "#f97316", districts: ["westbahnhof", "stephansplatz", "prater"] },
+        { code: "U4", num: "U4", name: "U-BAHN U4 (SCHÖNBRUNN–MITTE)", color: "#009640", districts: ["schoenbrunn", "westbahnhof", "stephansplatz", "prater"] },
+        { code: "U6", num: "U6", name: "U-BAHN U6 GÜRTEL (WESTBHF–SCHÖNBRUNN)", color: "#9d6233", districts: ["westbahnhof", "schoenbrunn"] },
         { code: "TR1", num: "1", name: "WIENER RINGSTRASSE TRAM 1", color: "#b91c1c", districts: ["westbahnhof", "stephansplatz", "prater"] }
       ],
       mapGeo: {
@@ -1988,8 +2113,10 @@
       ],
       metroLines: [
         { code: "LEO", num: "LEO", name: "LEONARDO EXPRESS (TERMINI–FCO)", color: "#dc2626", isExpress: true, districts: ["termini", "trastevere", "fco_airport"] },
+        { code: "FL1", num: "FL1", name: "FL1 REGIONAL (FCO–TRASTEVERE)", color: "#0284c7", isExpress: true, districts: ["fco_airport", "trastevere"] },
         { code: "MA", num: "M A", name: "METRO A (VATICAN–PANTHEON–TERMINI)", color: "#f97316", districts: ["vatican", "pantheon", "termini"] },
         { code: "MB", num: "M B", name: "METRO B (TERMINI–COLOSSEO–EUR)", color: "#1d4ed8", districts: ["termini", "colosseo", "eur"] },
+        { code: "MB1", num: "MB1", name: "METRO B1 BRANCH (COLOSSEO–TERMINI)", color: "#2563eb", districts: ["termini", "colosseo", "eur"] },
         { code: "MC", num: "M C", name: "METRO C (COLOSSEO–PANTHEON)", color: "#16a34a", districts: ["colosseo", "pantheon", "trastevere"] }
       ],
       mapGeo: {
@@ -2001,24 +2128,26 @@
       }
     },
     112: { // MILAN — Concentric City Rings around Duomo, Navigli SW, Porta Nuova/Centrale NE, MXP NW
-      transitTitle: "🇮🇹 MILANO ATM METRO & MXP", transitAgency: "MALPENSA EXP • M1 RED • M2 GREEN • M3 YELLOW", transitColor: "#dc2626",
+      transitTitle: "🇮🇹 MILANO ATM • ALL M1–M5 & MXP", transitAgency: "MALPENSA EXP • M1 RED • M2 GRN • M3 YEL • M4 BLU • M5 LILAC", transitColor: "#dc2626",
       waterCells: [],
       ring: { c0: 1, c1: 5, r0: 1, r1: 3, label: "TANGENZIALE" },
       arterials: [{ ew: [1, 4, 2] }, { ns: [3, 1, 3] }, { ew: [0, 3, 0] }],
       districts: [
-        { id: "duomo", col: 3, row: 2, code: "DUOMO", isPrimary: true, shortLabel: "DUOMO • GALLERIA", enName: "DUOMO DI MILANO • LA SCALA", streets: { ew: "Corso Vittorio Em.", ns: "Via Torino", stop: "Duomo M1/M3" }, stationLabel: "DUOMO • M1/M3/TRAM 1", metroLines: ["M1", "M3"], water: null },
+        { id: "duomo", col: 3, row: 2, code: "DUOMO", isPrimary: true, shortLabel: "DUOMO • GALLERIA", enName: "DUOMO DI MILANO • SAN BABILA • LA SCALA", streets: { ew: "Corso Vittorio Em.", ns: "Via Torino", stop: "Duomo / San Babila M1/M3/M4" }, stationLabel: "DUOMO • M1/M3/M4/TRAM 1", metroLines: ["M1", "M3", "M4"], water: null },
         { id: "centrale", col: 4, row: 1, code: "CENTR", shortLabel: "MILANO CENTRALE", enName: "MILANO CENTRALE • FRECCIAROSSA", streets: { ew: "Piazza Duca d'Aosta", ns: "Via Vittor Pisani", stop: "Centrale FS M2/M3" }, stationLabel: "MILANO CENTRALE • MXP/M2/M3", metroLines: ["MXP", "M2", "M3"], water: null },
-        { id: "castello", col: 2, row: 2, code: "CAST", shortLabel: "CASTELLO • CADORNA", enName: "CASTELLO SFORZESCO • PARCO SEMPIONE", streets: { ew: "Foro Buonaparte", ns: "Via Dante", stop: "Cadorna FN M1/M2" }, stationLabel: "CADORNA • MXP/M1/M2", metroLines: ["MXP", "M1", "M2"], water: null },
-        { id: "porta_nuova", col: 3, row: 1, code: "GARIB", shortLabel: "PORTA NUOVA", enName: "BOSCO VERTICALE • GARIBALDI", streets: { ew: "Corso Como", ns: "Via Melchiorre Gioia", stop: "Garibaldi FS M2/M5" }, stationLabel: "GARIBALDI • MXP/M2", metroLines: ["MXP", "M2"], water: null },
-        { id: "navigli", col: 2, row: 3, code: "NAVIG", shortLabel: "NAVIGLI CANALS", enName: "NAVIGLIO GRANDE • DARSENA", streets: { ew: "Alzaia Naviglio Gr.", ns: "Corso Porta Ticinese", stop: "Porta Genova M2" }, stationLabel: "NAVIGLI • METRO M2", metroLines: ["M2"], water: { name: "NAVIGLI CANALS", color: "#0d9488", bridgeName: "🌉 PONTE DI FERRO" } },
-        { id: "san_siro", col: 1, row: 2, code: "SIRO", shortLabel: "SAN SIRO", enName: "STADIO SAN SIRO • LOTTO", streets: { ew: "Via Federico Tesio", ns: "Piazzale Lotto", stop: "San Siro Stadio M5" }, stationLabel: "SAN SIRO • M1/M5", metroLines: ["M1"], water: null },
+        { id: "castello", col: 2, row: 2, code: "CAST", shortLabel: "CASTELLO • CADORNA", enName: "CASTELLO SFORZESCO • SANT'AMBROGIO", streets: { ew: "Foro Buonaparte", ns: "Via Dante", stop: "Cadorna FN M1/M2/M4" }, stationLabel: "CADORNA • MXP/M1/M2/M4", metroLines: ["MXP", "M1", "M2", "M4"], water: null },
+        { id: "porta_nuova", col: 3, row: 1, code: "GARIB", shortLabel: "PORTA NUOVA", enName: "BOSCO VERTICALE • GARIBALDI", streets: { ew: "Corso Como", ns: "Via Melchiorre Gioia", stop: "Garibaldi FS M2/M5" }, stationLabel: "GARIBALDI • MXP/M2/M5", metroLines: ["MXP", "M2", "M5"], water: null },
+        { id: "navigli", col: 2, row: 3, code: "NAVIG", shortLabel: "NAVIGLI CANALS", enName: "NAVIGLIO GRANDE • DARSENA", streets: { ew: "Alzaia Naviglio Gr.", ns: "Corso Porta Ticinese", stop: "Porta Genova M2/M4" }, stationLabel: "NAVIGLI • M2/M4", metroLines: ["M2", "M4"], water: { name: "NAVIGLI CANALS", color: "#0d9488", bridgeName: "🌉 PONTE DI FERRO" } },
+        { id: "san_siro", col: 1, row: 2, code: "SIRO", shortLabel: "SAN SIRO", enName: "STADIO SAN SIRO • LOTTO", streets: { ew: "Via Federico Tesio", ns: "Piazzale Lotto", stop: "San Siro Stadio M5/M1" }, stationLabel: "SAN SIRO • M1/M5", metroLines: ["M1", "M5"], water: null },
         { id: "mxp_airport", col: 0, row: 0, code: "MXP", isAirport: true, shortLabel: "MALPENSA MXP", enName: "MILAN MALPENSA INT'L (MXP)", streets: { ew: "SS336 Malpensa", ns: "Terminal 1 MXP", stop: "Malpensa T1 Express" }, stationLabel: "✈ MILANO MALPENSA (MXP) • VOLI", expressBadge: "MALPENSA EXP", metroLines: ["MXP"], water: null }
       ],
       metroLines: [
         { code: "MXP", num: "MXP", name: "MALPENSA EXPRESS (CENTRALE–CADORNA–MXP)", color: "#b91c1c", isExpress: true, districts: ["centrale", "porta_nuova", "castello", "mxp_airport"] },
         { code: "M1", num: "M1", name: "METRO M1 ROSSA (DUOMO–CASTELLO–SIRO)", color: "#dc2626", districts: ["san_siro", "castello", "duomo"] },
         { code: "M2", num: "M2", name: "METRO M2 VERDE (CENTRALE–NAVIGLI)", color: "#16a34a", districts: ["centrale", "porta_nuova", "castello", "navigli"] },
-        { code: "M3", num: "M3", name: "METRO M3 GIALLA (CENTRALE–DUOMO)", color: "#facc15", districts: ["centrale", "duomo"] }
+        { code: "M3", num: "M3", name: "METRO M3 GIALLA (CENTRALE–DUOMO)", color: "#facc15", districts: ["centrale", "duomo"] },
+        { code: "M4", num: "M4", name: "METRO M4 BLU (SAN BABILA–NAVIGLI–LINATE)", color: "#1d4ed8", districts: ["duomo", "castello", "navigli"] },
+        { code: "M5", num: "M5", name: "METRO M5 LILLA (GARIBALDI–SAN SIRO)", color: "#a855f7", districts: ["porta_nuova", "san_siro"] }
       ],
       mapGeo: {
         bg: "land", landCol: "#2e5235",
@@ -2032,25 +2161,33 @@
       }
     },
     114: { // MADRID — Castellana N-S Spine, Retiro Park E, Manzanares W, Oval M-30 Ring, Barajas MAD NE
-      transitTitle: "🇪🇸 METRO DE MADRID", transitAgency: "L8 BARAJAS MAD • L1 • L2 • L6 CIRCULAR • L10", transitColor: "#1d4ed8",
+      transitTitle: "🇪🇸 METRO DE MADRID • ALL L1–L12 & R", transitAgency: "L8 BARAJAS • ALL 12 METRO LINES (L1–L12) • RAMAL R", transitColor: "#1d4ed8",
       waterCells: [],
       ring: { c0: 1, c1: 5, r0: 1, r1: 3, label: "M-30 RING" },
       arterials: [{ ew: [2, 5, 2] }, { ns: [3, 0, 3] }, { ew: [3, 6, 1] }],
       districts: [
-        { id: "sol", col: 3, row: 2, code: "SOL", isPrimary: true, shortLabel: "PUERTA DEL SOL", enName: "GRAN VÍA • PLAZA MAYOR", streets: { ew: "Gran Vía", ns: "Calle de Alcalá", stop: "Sol / Gran Vía" }, stationLabel: "SOL • L1/L2/L3", metroLines: ["L1", "L2"], water: null },
-        { id: "atocha", col: 4, row: 3, code: "ATOCH", shortLabel: "ATOCHA AVE", enName: "MADRID ATOCHA • PRADO SOUTH", streets: { ew: "Paseo del Prado", ns: "Ronda de Atocha", stop: "Estación del Arte / Atocha" }, stationLabel: "ATOCHA AVE • L1", metroLines: ["L1"], water: null },
-        { id: "retiro", col: 4, row: 2, code: "RETIR", shortLabel: "RETIRO • PRADO", enName: "PARQUE DEL RETIRO • PUERTA ALCALÁ", streets: { ew: "Calle de Alcalá", ns: "Paseo del Prado", stop: "Retiro L2" }, stationLabel: "RETIRO • METRO L2", metroLines: ["L2"], water: null },
-        { id: "palacio", col: 2, row: 2, code: "PALAC", shortLabel: "PALACIO REAL", enName: "ROYAL PALACE • ÓPERA", streets: { ew: "Calle Mayor", ns: "Calle de Bailén", stop: "Ópera L2/L5" }, stationLabel: "PALACIO REAL • L2/L6", metroLines: ["L2", "L6"], water: null },
-        { id: "chamartin", col: 3, row: 0, code: "BERN", shortLabel: "CHAMARTÍN", enName: "SANTIAGO BERNABÉU • CASTELLANA", streets: { ew: "Concha Espina", ns: "Paseo Castellana", stop: "Nuevos Ministerios L8/L10" }, stationLabel: "CHAMARTÍN • L8/L10", metroLines: ["L8", "L10", "L6"], water: null },
-        { id: "salamanca", col: 5, row: 2, code: "SALAM", shortLabel: "SALAMANCA", enName: "BARRIO DE SALAMANCA • GOYA", streets: { ew: "Calle de Goya", ns: "Calle de Serrano", stop: "Goya / Avenida América" }, stationLabel: "SALAMANCA • L2/L6", metroLines: ["L2", "L6"], water: null },
+        { id: "sol", col: 3, row: 2, code: "SOL", isPrimary: true, shortLabel: "PUERTA DEL SOL", enName: "GRAN VÍA • PLAZA MAYOR", streets: { ew: "Gran Vía", ns: "Calle de Alcalá", stop: "Sol / Gran Vía" }, stationLabel: "SOL / GRAN VÍA • L1/L2/L3/L5/L10", metroLines: ["L1", "L2", "L3", "L5", "L10"], water: null },
+        { id: "atocha", col: 4, row: 3, code: "ATOCH", shortLabel: "ATOCHA AVE", enName: "MADRID ATOCHA • PRADO SOUTH", streets: { ew: "Paseo del Prado", ns: "Ronda de Atocha", stop: "Estación del Arte / Atocha" }, stationLabel: "ATOCHA AVE • L1/L3/L11/L12", metroLines: ["L1", "L3", "L11", "L12"], water: null },
+        { id: "retiro", col: 4, row: 2, code: "RETIR", shortLabel: "RETIRO • PRADO", enName: "PARQUE DEL RETIRO • PUERTA ALCALÁ", streets: { ew: "Calle de Alcalá", ns: "Paseo del Prado", stop: "Retiro / Príncipe de Vergara" }, stationLabel: "RETIRO • L2/L4/L9", metroLines: ["L2", "L4", "L9"], water: null },
+        { id: "palacio", col: 2, row: 2, code: "PALAC", shortLabel: "PALACIO REAL", enName: "ROYAL PALACE • ÓPERA • PL. ESPAÑA", streets: { ew: "Calle Mayor", ns: "Calle de Bailén", stop: "Ópera / Pl. España" }, stationLabel: "PALACIO / ÓPERA • L2/L3/L5/L6/L10/R", metroLines: ["L2", "L3", "L5", "L6", "L10", "R"], water: null },
+        { id: "chamartin", col: 3, row: 0, code: "BERN", shortLabel: "CHAMARTÍN", enName: "SANTIAGO BERNABÉU • CASTELLANA", streets: { ew: "Concha Espina", ns: "Paseo Castellana", stop: "Nuevos Ministerios / Chamartín" }, stationLabel: "CHAMARTÍN • L1/L6/L7/L8/L9/L10", metroLines: ["L8", "L1", "L6", "L7", "L9", "L10"], water: null },
+        { id: "salamanca", col: 5, row: 2, code: "SALAM", shortLabel: "SALAMANCA", enName: "BARRIO DE SALAMANCA • GOYA • AV. AMÉRICA", streets: { ew: "Calle de Goya", ns: "Calle de Serrano", stop: "Goya / Avenida América" }, stationLabel: "SALAMANCA • L2/L4/L6/L7/L9", metroLines: ["L2", "L4", "L6", "L7", "L9"], water: null },
         { id: "mad_airport", col: 6, row: 1, code: "MAD", isAirport: true, shortLabel: "BARAJAS MAD", enName: "MADRID BARAJAS INT'L (MAD • T4)", streets: { ew: "Autovía M-11", ns: "Terminal T4 MAD", stop: "Aeropuerto T4 L8" }, stationLabel: "✈ MADRID BARAJAS (MAD) • VUELOS", expressBadge: "METRO L8 MAD", metroLines: ["L8"], water: null }
       ],
       metroLines: [
         { code: "L8", num: "L8", name: "METRO L8 (CHAMARTÍN–BARAJAS MAD)", color: "#ec4899", isExpress: true, districts: ["chamartin", "mad_airport"] },
         { code: "L1", num: "L1", name: "METRO L1 (CHAMARTÍN–SOL–ATOCHA)", color: "#38bdf8", districts: ["chamartin", "sol", "atocha"] },
         { code: "L2", num: "L2", name: "METRO L2 (PALACIO–SOL–RETIRO–SALAMANCA)", color: "#dc2626", districts: ["palacio", "sol", "retiro", "salamanca"] },
+        { code: "L3", num: "L3", name: "METRO L3 YELLOW (PL. ESPAÑA–SOL–ATOCHA)", color: "#facc15", districts: ["palacio", "sol", "atocha"] },
+        { code: "L4", num: "L4", name: "METRO L4 BROWN (RETIRO–SALAMANCA)", color: "#92400e", districts: ["retiro", "salamanca"] },
+        { code: "L5", num: "L5", name: "METRO L5 GREEN (ÓPERA–GRAN VÍA)", color: "#84cc16", districts: ["palacio", "sol"] },
         { code: "L6", num: "L6", name: "METRO L6 CIRCULAR", color: "#64748b", districts: ["palacio", "chamartin", "salamanca"] },
-        { code: "L10", num: "L10", name: "METRO L10 CASTELLANA", color: "#1d4ed8", districts: ["chamartin", "sol"] }
+        { code: "L7", num: "L7", name: "METRO L7 ORANGE (CASTELLANA–SALAMANCA)", color: "#f97316", districts: ["chamartin", "salamanca"] },
+        { code: "L9", num: "L9", name: "METRO L9 PURPLE (CHAMARTÍN–RETIRO–SALAMANCA)", color: "#9333ea", districts: ["chamartin", "retiro", "salamanca"] },
+        { code: "L10", num: "L10", name: "METRO L10 CASTELLANA", color: "#1d4ed8", districts: ["chamartin", "sol", "palacio"] },
+        { code: "L11", num: "L11", name: "METRO L11 SOUTH (ATOCHA–PLAZA ELÍPTICA)", color: "#15803d", districts: ["atocha"] },
+        { code: "L12", num: "L12", name: "METRO L12 METROSUR", color: "#a16207", districts: ["atocha"] },
+        { code: "R", num: "R", name: "METRO RAMAL (ÓPERA–PRÍNCIPE PÍO)", color: "#0284c7", districts: ["palacio"] }
       ],
       mapGeo: {
         bg: "land", landCol: "#4e5332",
@@ -2061,25 +2198,33 @@
       }
     },
     115: { // BARCELONA — Diagonal SW-to-NE Mediterranean Coast (SE), Collserola NW, Eixample Grid, El Prat BCN SW
-      transitTitle: "🇪🇸 BARCELONA TMB METRO", transitAgency: "L9 SUD BCN • L1 RED • L2 PURPLE • L3 GREEN • L5", transitColor: "#dc2626",
+      transitTitle: "🇪🇸 BARCELONA TMB/FGC • ALL L1–L11", transitAgency: "L9 SUD BCN • ALL METRO LINES L1–L11 (L9N/L10N/S)", transitColor: "#dc2626",
       waterCells: ["5_3", "6_2", "6_3", "4_4", "5_4", "6_4"],
       ring: { c0: 1, c1: 4, r0: 1, r1: 3, label: "B-10 RONDA" },
       arterials: [{ ew: [2, 4, 2] }, { ew: [0, 4, 3] }, { ns: [3, 1, 3] }],
       districts: [
-        { id: "catalunya", col: 3, row: 2, code: "CATAL", isPrimary: true, shortLabel: "PL. CATALUNYA", enName: "LAS RAMBLAS • EIXAMPLE • GÒTIC", streets: { ew: "Gran Via / Diagonal", ns: "Passeig de Gràcia", stop: "Plaça Catalunya L1/L3" }, stationLabel: "PLAÇA CATALUNYA • L1/L3", metroLines: ["L1", "L2", "L3"], water: null },
-        { id: "sagrada", col: 4, row: 1, code: "SAGRA", shortLabel: "SAGRADA FAMÍLIA", enName: "GAUDÍ SAGRADA FAMÍLIA • EIXAMPLE", streets: { ew: "Carrer de Mallorca", ns: "Av. Gaudí", stop: "Sagrada Família L2/L5" }, stationLabel: "SAGRADA FAMÍLIA • L2/L5", metroLines: ["L2", "L5"], water: null },
-        { id: "barceloneta", col: 4, row: 3, code: "PORT", shortLabel: "BARCELONETA", enName: "PORT VELL • MEDITERRANEAN BEACH", streets: { ew: "Passeig Marítim", ns: "Passeig Joan de Borbó", stop: "Barceloneta L4" }, stationLabel: "BARCELONETA • MED COAST", metroLines: ["L3"], water: { name: "MEDITERRANEAN SEA", color: "#0284c7", bridgeName: "🌉 PORT VELL BRIDGE" } },
-        { id: "sants", col: 2, row: 2, code: "SANTS", shortLabel: "BARCELONA SANTS", enName: "SANTS ESTACIÓ • AVE HIGH-SPEED", streets: { ew: "Av. Roma", ns: "Carrer Tarragona", stop: "Sants Estació L3/L5" }, stationLabel: "SANTS AVE • L3/L5/L9S", metroLines: ["L3", "L5", "L9S"], water: null },
-        { id: "montjuic", col: 2, row: 3, code: "MONTJ", shortLabel: "MONTJUÏC", enName: "PLAÇA ESPANYA • MAGIC FOUNTAIN", streets: { ew: "Av. Paral·lel", ns: "Av. Reina Maria Cr.", stop: "Espanya L1/L3" }, stationLabel: "PLAÇA ESPANYA • L1/L3", metroLines: ["L1", "L3", "L9S"], water: null },
-        { id: "gracia", col: 3, row: 1, code: "GÜELL", shortLabel: "PARK GÜELL", enName: "GRÀCIA • PARK GÜELL HILLS", streets: { ew: "Travessera de Dalt", ns: "Carrer Gran de Gràcia", stop: "Lesseps / Fontana L3" }, stationLabel: "GRÀCIA • METRO L3", metroLines: ["L3"], water: null },
-        { id: "bcn_airport", col: 0, row: 4, code: "BCN", isAirport: true, shortLabel: "EL PRAT BCN", enName: "BARCELONA EL PRAT INT'L (BCN)", streets: { ew: "Autovia C-31", ns: "Terminal T1 BCN", stop: "Aeroport T1 L9 Sud" }, stationLabel: "✈ BARCELONA EL PRAT (BCN) • VUELOS", expressBadge: "METRO L9 BCN", metroLines: ["L9S"], water: { name: "MEDITERRANEAN SEA", color: "#0284c7", bridgeName: "🌉 EL PRAT COAST" } }
+        { id: "catalunya", col: 3, row: 2, code: "CATAL", isPrimary: true, shortLabel: "PL. CATALUNYA", enName: "LAS RAMBLAS • EIXAMPLE • GÒTIC", streets: { ew: "Gran Via / Diagonal", ns: "Passeig de Gràcia", stop: "Plaça Catalunya L1/L3/L6/L7" }, stationLabel: "PLAÇA CATALUNYA • L1/L2/L3/L4/L6/L7", metroLines: ["L1", "L2", "L3", "L4", "L6", "L7"], water: null },
+        { id: "sagrada", col: 4, row: 1, code: "SAGRA", shortLabel: "SAGRADA FAMÍLIA", enName: "GAUDÍ SAGRADA FAMÍLIA • EIXAMPLE", streets: { ew: "Carrer de Mallorca", ns: "Av. Gaudí", stop: "Sagrada Família L2/L5" }, stationLabel: "SAGRADA FAMÍLIA • L2/L5/L9N/L10N/L11", metroLines: ["L2", "L5", "L9N", "L10N", "L11"], water: null },
+        { id: "barceloneta", col: 4, row: 3, code: "PORT", shortLabel: "BARCELONETA", enName: "PORT VELL • MEDITERRANEAN BEACH", streets: { ew: "Passeig Marítim", ns: "Passeig Joan de Borbó", stop: "Barceloneta L4" }, stationLabel: "BARCELONETA • L4 YELLOW / L3", metroLines: ["L4", "L3"], water: { name: "MEDITERRANEAN SEA", color: "#0284c7", bridgeName: "🌉 PORT VELL BRIDGE" } },
+        { id: "sants", col: 2, row: 2, code: "SANTS", shortLabel: "BARCELONA SANTS", enName: "SANTS ESTACIÓ • AVE HIGH-SPEED", streets: { ew: "Av. Roma", ns: "Carrer Tarragona", stop: "Sants Estació L3/L5/L9S" }, stationLabel: "SANTS AVE • L3/L5/L9S/L10S", metroLines: ["L3", "L5", "L9S", "L10S"], water: null },
+        { id: "montjuic", col: 2, row: 3, code: "MONTJ", shortLabel: "MONTJUÏC", enName: "PLAÇA ESPANYA • MAGIC FOUNTAIN", streets: { ew: "Av. Paral·lel", ns: "Av. Reina Maria Cr.", stop: "Espanya L1/L3/L8" }, stationLabel: "PLAÇA ESPANYA • L1/L3/L8/L9S/L10S", metroLines: ["L1", "L3", "L8", "L9S", "L10S"], water: null },
+        { id: "gracia", col: 3, row: 1, code: "GÜELL", shortLabel: "PARK GÜELL", enName: "GRÀCIA • PARK GÜELL HILLS", streets: { ew: "Travessera de Dalt", ns: "Carrer Gran de Gràcia", stop: "Gràcia / Lesseps L3/L6/L7" }, stationLabel: "GRÀCIA • L3/L6/L7/L11", metroLines: ["L3", "L6", "L7", "L11"], water: null },
+        { id: "bcn_airport", col: 0, row: 4, code: "BCN", isAirport: true, shortLabel: "EL PRAT BCN", enName: "BARCELONA EL PRAT INT'L (BCN)", streets: { ew: "Autovia C-31", ns: "Terminal T1 BCN", stop: "Aeroport T1 L9 Sud" }, stationLabel: "✈ BARCELONA EL PRAT (BCN) • VUELOS", expressBadge: "METRO L9 BCN", metroLines: ["L9S", "L10S"], water: { name: "MEDITERRANEAN SEA", color: "#0284c7", bridgeName: "🌉 EL PRAT COAST" } }
       ],
       metroLines: [
         { code: "L9S", num: "L9S", name: "METRO L9 SUD (BCN AIRPORT–SANTS)", color: "#f97316", isExpress: true, districts: ["bcn_airport", "montjuic", "sants"] },
-        { code: "L1", num: "L1", name: "METRO L1 RED", color: "#dc2626", districts: ["montjuic", "catalunya"] },
-        { code: "L2", num: "L2", name: "METRO L2 PURPLE", color: "#9333ea", districts: ["catalunya", "sagrada"] },
-        { code: "L3", num: "L3", name: "METRO L3 GREEN (GRÀCIA–RAMBLAS–SANTS)", color: "#16a34a", districts: ["gracia", "catalunya", "barceloneta", "montjuic", "sants"] },
-        { code: "L5", num: "L5", name: "METRO L5 BLUE (SANTS–SAGRADA)", color: "#1d4ed8", districts: ["sants", "sagrada"] }
+        { code: "L1", num: "L1", name: "METRO L1 RED (ESPANYA–CATALUNYA)", color: "#e2231a", districts: ["montjuic", "catalunya"] },
+        { code: "L2", num: "L2", name: "METRO L2 PURPLE (CATALUNYA–SAGRADA)", color: "#9c4099", districts: ["catalunya", "sagrada"] },
+        { code: "L3", num: "L3", name: "METRO L3 GREEN (GRÀCIA–RAMBLAS–SANTS)", color: "#3aaa35", districts: ["gracia", "catalunya", "barceloneta", "montjuic", "sants"] },
+        { code: "L4", num: "L4", name: "METRO L4 YELLOW (PASSEIG GRÀCIA–BARCELONETA)", color: "#facc15", districts: ["catalunya", "barceloneta"] },
+        { code: "L5", num: "L5", name: "METRO L5 BLUE (SANTS–SAGRADA)", color: "#0075c9", districts: ["sants", "sagrada"] },
+        { code: "L6", num: "L6", name: "FGC L6 SARRIÀ (CATALUNYA–GRÀCIA)", color: "#7986cb", districts: ["catalunya", "gracia"] },
+        { code: "L7", num: "L7", name: "FGC L7 TIBIDABO (CATALUNYA–GRÀCIA)", color: "#9a4c28", districts: ["catalunya", "gracia"] },
+        { code: "L8", num: "L8", name: "FGC L8 LLOBREGAT (PL. ESPANYA)", color: "#e91e63", districts: ["montjuic"] },
+        { code: "L9N", num: "L9N", name: "METRO L9 NORD (LA SAGRERA–SAGRADA)", color: "#fb923c", districts: ["sagrada"] },
+        { code: "L10N", num: "10N", name: "METRO L10 NORD (GORG–SAGRERA)", color: "#00a0df", districts: ["sagrada"] },
+        { code: "L10S", num: "10S", name: "METRO L10 SUD (ZONA FRANCA–SANTS)", color: "#38bdf8", districts: ["bcn_airport", "montjuic", "sants"] },
+        { code: "L11", num: "L11", name: "METRO L11 LIGHT METRO (TRINITAT NOVA)", color: "#a3e635", districts: ["gracia", "sagrada"] }
       ],
       mapGeo: {
         bg: "sea", landCol: "#3f5734",
@@ -2119,23 +2264,26 @@
       }
     },
     127: { // AMSTERDAM — IJ Waterfront (N), Concentric Semi-Circular Canal Belt, Amstel SE, Ring A10, Schiphol AMS SW
-      transitTitle: "🇳🇱 AMSTERDAM GVB METRO & NS", transitAgency: "NS SCHIPHOL AMS • M52 NOORD/ZUID • TRAM 2", transitColor: "#1d4ed8",
+      transitTitle: "🇳🇱 AMSTERDAM GVB • ALL M50–M54 & NS", transitAgency: "NS SCHIPHOL • ALL METRO M50/M51/M52/M53/M54 • TRAM 2", transitColor: "#1d4ed8",
       waterCells: ["0_0", "1_0", "2_0", "4_0", "5_0", "6_0"],
       ring: { c0: 1, c1: 5, r0: 1, r1: 3, label: "RING A10" },
       arterials: [{ ns: [3, 0, 4] }, { ew: [2, 4, 2] }, { ew: [0, 3, 4] }],
       districts: [
-        { id: "centraal", col: 3, row: 1, code: "AMS C", isPrimary: true, shortLabel: "CENTRAAL", enName: "AMSTERDAM CENTRAAL • IJ HARBOUR", streets: { ew: "Prins Hendrikkade", ns: "Damrak", stop: "Amsterdam Centraal" }, stationLabel: "CENTRAAL • NS/M52/TRAM 2", metroLines: ["NS", "M52", "M51", "T2"], water: { name: "HET IJ WATERFRONT", color: "#0369a1", bridgeName: "🌉 IJ FERRY PIER" } },
-        { id: "dam", col: 3, row: 2, code: "DAM", shortLabel: "DAM • GRACHTEN", enName: "DAM SQUARE • HERENGRACHT CANALS", streets: { ew: "Herengracht", ns: "Rokin", stop: "Rokin M52" }, stationLabel: "DAM / ROKIN • M52/TRAM 2", metroLines: ["M52", "T2"], water: { name: "GRACHTENGORDEL", color: "#0369a1", bridgeName: "🌉 MAGERE BRUG" } },
-        { id: "jordaan", col: 2, row: 2, code: "JORD", shortLabel: "JORDAAN", enName: "ANNE FRANK HOUSE • PRINSENGRACHT", streets: { ew: "Rozengracht", ns: "Prinsengracht", stop: "Westermarkt Tram 13" }, stationLabel: "JORDAAN • CANAL TRAM", metroLines: ["T2", "M51"], water: { name: "PRINSENGRACHT", color: "#0369a1", bridgeName: "🌉 LELIEGRACHT BRIDGE" } },
-        { id: "museumplein", col: 3, row: 3, code: "MUSEU", shortLabel: "MUSEUMPLEIN", enName: "RIJKSMUSEUM • VAN GOGH MUSEUM", streets: { ew: "Stadhouderskade", ns: "Vijzelgracht", stop: "Vijzelgracht M52" }, stationLabel: "MUSEUMPLEIN • M52/TRAM 2", metroLines: ["M52", "T2"], water: null },
+        { id: "centraal", col: 3, row: 1, code: "AMS C", isPrimary: true, shortLabel: "CENTRAAL", enName: "AMSTERDAM CENTRAAL • IJ HARBOUR", streets: { ew: "Prins Hendrikkade", ns: "Damrak", stop: "Amsterdam Centraal" }, stationLabel: "CENTRAAL • NS/M51/M52/M53/M54/T2", metroLines: ["NS", "M51", "M52", "M53", "M54", "T2"], water: { name: "HET IJ WATERFRONT", color: "#0369a1", bridgeName: "🌉 IJ FERRY PIER" } },
+        { id: "dam", col: 3, row: 2, code: "DAM", shortLabel: "DAM • GRACHTEN", enName: "DAM SQUARE • HERENGRACHT • WATERLOOPLEIN", streets: { ew: "Herengracht", ns: "Rokin", stop: "Rokin / Nieuwmarkt" }, stationLabel: "DAM / ROKIN • M51/M52/M53/M54/T2", metroLines: ["M51", "M52", "M53", "M54", "T2"], water: { name: "GRACHTENGORDEL", color: "#0369a1", bridgeName: "🌉 MAGERE BRUG" } },
+        { id: "jordaan", col: 2, row: 2, code: "JORD", shortLabel: "JORDAAN", enName: "ANNE FRANK HOUSE • PRINSENGRACHT", streets: { ew: "Rozengracht", ns: "Prinsengracht", stop: "Westermarkt Tram 13" }, stationLabel: "JORDAAN • M50/M51/TRAM 2", metroLines: ["T2", "M50", "M51"], water: { name: "PRINSENGRACHT", color: "#0369a1", bridgeName: "🌉 LELIEGRACHT BRIDGE" } },
+        { id: "museumplein", col: 3, row: 3, code: "MUSEU", shortLabel: "MUSEUMPLEIN", enName: "RIJKSMUSEUM • VAN GOGH MUSEUM", streets: { ew: "Stadhouderskade", ns: "Vijzelgracht", stop: "Vijzelgracht M52" }, stationLabel: "MUSEUMPLEIN • M52/M53/M54/T2", metroLines: ["M52", "M53", "M54", "T2"], water: null },
         { id: "noord", col: 3, row: 0, code: "NOORD", shortLabel: "AMSTERDAM NOORD", enName: "A'DAM LOOKOUT • NDSM WHARF", streets: { ew: "IJplein", ns: "Johan van Hasseltweg", stop: "Noorderpark M52" }, stationLabel: "NOORD • M52 / IJ FERRY", metroLines: ["M52"], water: { name: "HET IJ", color: "#0369a1", bridgeName: "🌉 IJ FREE FERRY" } },
-        { id: "zuidas", col: 3, row: 4, code: "ZUID", shortLabel: "ZUIDAS", enName: "AMSTERDAM ZUID • WTC", streets: { ew: "Strawinskylaan", ns: "Parnassusweg", stop: "Amsterdam Zuid NS/M52" }, stationLabel: "ZUIDAS • NS/M52/M51", metroLines: ["NS", "M52", "M51"], water: null },
+        { id: "zuidas", col: 3, row: 4, code: "ZUID", shortLabel: "ZUIDAS", enName: "AMSTERDAM ZUID • WTC • ARENA", streets: { ew: "Strawinskylaan", ns: "Parnassusweg", stop: "Amsterdam Zuid NS/M50/M51/M52" }, stationLabel: "ZUIDAS • NS/M50/M51/M52/M54", metroLines: ["NS", "M50", "M51", "M52", "M54"], water: null },
         { id: "ams_airport", col: 0, row: 4, code: "AMS", isAirport: true, shortLabel: "SCHIPHOL AMS", enName: "AMSTERDAM SCHIPHOL INT'L (AMS)", streets: { ew: "Ceintuurbaan", ns: "A4 Schiphol", stop: "Schiphol Airport NS" }, stationLabel: "✈ AMSTERDAM SCHIPHOL (AMS) • FLIGHTS", expressBadge: "NS SCHIPHOL", metroLines: ["NS"], water: null }
       ],
       metroLines: [
         { code: "NS", num: "NS", name: "NS INTERCITY (CENTRAAL–ZUID–SCHIPHOL AMS)", color: "#facc15", isExpress: true, districts: ["centraal", "zuidas", "ams_airport"] },
-        { code: "M52", num: "M52", name: "NOORD/ZUIDLIJN M52", color: "#0284c7", districts: ["noord", "centraal", "dam", "museumplein", "zuidas"] },
-        { code: "M51", num: "M51", name: "RINGLIJN M51", color: "#f97316", districts: ["centraal", "jordaan", "zuidas"] },
+        { code: "M50", num: "M50", name: "GVB METRO M50 RINGLIJN (GREEN)", color: "#16a34a", districts: ["jordaan", "zuidas"] },
+        { code: "M51", num: "M51", name: "GVB METRO M51 RINGLIJN (ORANGE)", color: "#f97316", districts: ["centraal", "dam", "jordaan", "zuidas"] },
+        { code: "M52", num: "M52", name: "GVB METRO M52 NOORD/ZUIDLIJN (BLUE)", color: "#0284c7", districts: ["noord", "centraal", "dam", "museumplein", "zuidas"] },
+        { code: "M53", num: "M53", name: "GVB METRO M53 GAASPERPLASLIJN (RED)", color: "#dc2626", districts: ["centraal", "dam", "museumplein"] },
+        { code: "M54", num: "M54", name: "GVB METRO M54 GEINLIJN (YELLOW)", color: "#eab308", districts: ["centraal", "dam", "museumplein", "zuidas"] },
         { code: "T2", num: "T2", name: "GVB TRAM 2 (CANAL BELT)", color: "#1d4ed8", districts: ["centraal", "dam", "jordaan", "museumplein"] }
       ],
       mapGeo: {
@@ -2152,25 +2300,27 @@
       }
     },
     129: { // BRUSSELS — Pentagon Inner Ring (Petite Ceinture), Atomium NW, EU Quarter E, Midi SW, BRU NE
-      transitTitle: "🇧🇪 BRUSSELS STIB/MIVB & SNCB", transitAgency: "SNCB AIRPORT BRU • M1 • M2 PENTAGON • M6", transitColor: "#eab308",
+      transitTitle: "🇧🇪 BRUSSELS STIB/MIVB • M1/M2/M5/M6", transitAgency: "SNCB BRU • ALL METRO M1/M2/M5/M6 • PREMETRO T3/T4", transitColor: "#eab308",
       waterCells: [],
       ring: { c0: 1, c1: 5, r0: 1, r1: 3, label: "RING R0" },
       arterials: [{ ew: [2, 5, 2] }, { ns: [3, 1, 3] }, { ew: [3, 6, 0] }],
       districts: [
-        { id: "grand_place", col: 3, row: 2, code: "CENTR", isPrimary: true, shortLabel: "GRAND-PLACE", enName: "GRAND-PLACE • BRUXELLES-CENTRAL", streets: { ew: "Rue du Marché", ns: "Blvd Anspach", stop: "Gare Centrale M1/M5" }, stationLabel: "BRUXELLES-CENTRAL • M1/AIR", metroLines: ["AIR", "M1", "M2"], water: null },
-        { id: "midi", col: 2, row: 3, code: "MIDI", shortLabel: "BRUXELLES-MIDI", enName: "MIDI / ZUID • EUROSTAR • THALYS", streets: { ew: "Av. Fonsny", ns: "Rue de France", stop: "Gare du Midi M2/M6" }, stationLabel: "BRUXELLES-MIDI • M2/M6/AIR", metroLines: ["AIR", "M2", "M6"], water: null },
-        { id: "eu_quarter", col: 4, row: 2, code: "EU", shortLabel: "EU QUARTER", enName: "SCHUMAN • EUROPEAN PARLIAMENT", streets: { ew: "Rue de la Loi", ns: "Rond-Point Schuman", stop: "Schuman M1/M5" }, stationLabel: "SCHUMAN EU • M1/AIR", metroLines: ["M1", "AIR"], water: null },
+        { id: "grand_place", col: 3, row: 2, code: "CENTR", isPrimary: true, shortLabel: "GRAND-PLACE", enName: "GRAND-PLACE • BRUXELLES-CENTRAL", streets: { ew: "Rue du Marché", ns: "Blvd Anspach", stop: "Gare Centrale M1/M5" }, stationLabel: "BRUXELLES-CENTRAL • M1/M5/T3/AIR", metroLines: ["AIR", "M1", "M5", "M2", "T3"], water: null },
+        { id: "midi", col: 2, row: 3, code: "MIDI", shortLabel: "BRUXELLES-MIDI", enName: "MIDI / ZUID • EUROSTAR • THALYS", streets: { ew: "Av. Fonsny", ns: "Rue de France", stop: "Gare du Midi M2/M6/T3" }, stationLabel: "BRUXELLES-MIDI • M2/M6/T3/AIR", metroLines: ["AIR", "M2", "M6", "T3"], water: null },
+        { id: "eu_quarter", col: 4, row: 2, code: "EU", shortLabel: "EU QUARTER", enName: "SCHUMAN • EUROPEAN PARLIAMENT", streets: { ew: "Rue de la Loi", ns: "Rond-Point Schuman", stop: "Schuman M1/M5" }, stationLabel: "SCHUMAN EU • M1/M5/AIR", metroLines: ["M1", "M5", "AIR"], water: null },
         { id: "atomium", col: 2, row: 0, code: "ATOM", shortLabel: "ATOMIUM • HEYSEL", enName: "ATOMIUM • MINI-EUROPE (NW)", streets: { ew: "Blvd du Centenaire", ns: "Av. de Madrid", stop: "Heysel / Heizel M6" }, stationLabel: "ATOMIUM • METRO M6", metroLines: ["M6"], water: null },
-        { id: "louise", col: 3, row: 3, code: "LOUIS", shortLabel: "LOUISE • SABLON", enName: "AVENUE LOUISE • PALAIS DE JUSTICE", streets: { ew: "Av. de la Toison d'Or", ns: "Av. Louise", stop: "Louise M2/M6/T92" }, stationLabel: "LOUISE • M2/TRAM 92", metroLines: ["M2", "T92"], water: null },
-        { id: "nord", col: 3, row: 1, code: "NORD", shortLabel: "GARE DU NORD", enName: "BRUXELLES-NORD • ROGIER", streets: { ew: "Blvd du Jardin Bot.", ns: "Rue du Progrès", stop: "Gare du Nord / Rogier" }, stationLabel: "GARE DU NORD • M2/AIR", metroLines: ["AIR", "M2", "T92"], water: null },
+        { id: "louise", col: 3, row: 3, code: "LOUIS", shortLabel: "LOUISE • SABLON", enName: "AVENUE LOUISE • PALAIS DE JUSTICE", streets: { ew: "Av. de la Toison d'Or", ns: "Av. Louise", stop: "Louise M2/M6/T92" }, stationLabel: "LOUISE • M2/M6/TRAM 92", metroLines: ["M2", "M6", "T92"], water: null },
+        { id: "nord", col: 3, row: 1, code: "NORD", shortLabel: "GARE DU NORD", enName: "BRUXELLES-NORD • ROGIER", streets: { ew: "Blvd du Jardin Bot.", ns: "Rue du Progrès", stop: "Gare du Nord / Rogier" }, stationLabel: "GARE DU NORD • M2/M6/T3/AIR", metroLines: ["AIR", "M2", "M6", "T3", "T92"], water: null },
         { id: "bru_airport", col: 6, row: 0, code: "BRU", isAirport: true, shortLabel: "BRUSSELS BRU", enName: "BRUSSELS INT'L AIRPORT (BRU • ZAVENTEM)", streets: { ew: "Leopoldlaan", ns: "A201 Zaventem", stop: "Brussels Airport SNCB" }, stationLabel: "✈ BRUSSELS AIRPORT (BRU) • FLIGHTS", expressBadge: "SNCB AIR BRU", metroLines: ["AIR"], water: null }
       ],
       metroLines: [
         { code: "AIR", num: "AIR", name: "SNCB AIRPORT EXPRESS (MIDI–CENTRAL–NORD–BRU)", color: "#1d4ed8", isExpress: true, districts: ["midi", "grand_place", "nord", "eu_quarter", "bru_airport"] },
-        { code: "M1", num: "M1", name: "METRO M1 (CENTRAL–EU SCHUMAN)", color: "#7c3aed", districts: ["grand_place", "eu_quarter"] },
+        { code: "M1", num: "M1", name: "METRO M1 (CENTRAL–EU SCHUMAN–STOCKEL)", color: "#7c3aed", districts: ["grand_place", "eu_quarter"] },
         { code: "M2", num: "M2", name: "METRO M2 PENTAGON RING", color: "#f97316", districts: ["midi", "louise", "grand_place", "nord"] },
-        { code: "M6", num: "M6", name: "METRO M6 (MIDI–ATOMIUM)", color: "#0284c7", districts: ["midi", "atomium"] },
-        { code: "T92", num: "92", name: "STIB TRAM 92", color: "#eab308", districts: ["louise", "nord"] }
+        { code: "M5", num: "M5", name: "METRO M5 (ERASME–CENTRAL–EU SCHUMAN)", color: "#eab308", districts: ["grand_place", "eu_quarter"] },
+        { code: "M6", num: "M6", name: "METRO M6 (MIDI–LOUISE–NORD–ATOMIUM)", color: "#0284c7", districts: ["midi", "louise", "nord", "atomium"] },
+        { code: "T3", num: "T3/4", name: "PREMETRO NORTH-SOUTH AXIS T3/T4", color: "#a3e635", districts: ["midi", "grand_place", "nord"] },
+        { code: "T92", num: "92", name: "STIB TRAM 92", color: "#dc2626", districts: ["louise", "nord"] }
       ],
       mapGeo: {
         bg: "land", landCol: "#284d35",
@@ -2242,24 +2392,29 @@
       }
     },
     118: { // STOCKHOLM — 14-Island Archipelago (Lake Mälaren W <-> Baltic E), Gamla Stan Center, Arlanda ARN North
-      transitTitle: "🇸🇪 STOCKHOLM SL TUNNELBANA & ARLANDA", transitAgency: "ARLANDA EXP • RED • GREEN • BLUE • SPÅRVÄG 7", transitColor: "#0284c7",
+      transitTitle: "🇸🇪 STOCKHOLM SL TUNNELBANA T10–T19", transitAgency: "ARLANDA EXP • T10/11 BLU • T13/14 RED • T17/18/19 GRN • SP7", transitColor: "#0284c7",
       waterCells: ["0_2", "1_2", "6_1", "6_2", "6_3"],
       ring: { c0: 2, c1: 5, r0: 1, r1: 3, label: "E4" },
       arterials: [{ ns: [3, 0, 3] }, { ew: [2, 5, 2] }, { ew: [3, 5, 1] }],
       districts: [
-        { id: "gamla_stan", col: 3, row: 2, code: "GAMLA", isPrimary: true, shortLabel: "GAMLA STAN", enName: "OLD TOWN ISLAND • ROYAL PALACE", streets: { ew: "Västerlånggatan", ns: "Skeppsbron", stop: "Gamla Stan T-Bana" }, stationLabel: "GAMLA STAN • T-RED/GREEN", metroLines: ["T_RED", "T_GRN"], water: { name: "RIDDARFJÄRDEN", color: "#0369a1", bridgeName: "🌉 CENTRALBRON" } },
-        { id: "t_centralen", col: 3, row: 1, code: "CENTR", shortLabel: "T-CENTRALEN", enName: "STOCKHOLM C • NORRMALM • SERGELS", streets: { ew: "Klarabergsgatan", ns: "Drottninggatan", stop: "T-Centralen / Arlanda Exp" }, stationLabel: "T-CENTRALEN • ARN/T-BANA", metroLines: ["ARN", "T_RED", "T_GRN", "T_BLU", "SP7"], water: null },
-        { id: "kungsholmen", col: 2, row: 2, code: "STADS", shortLabel: "KUNGSHOLMEN", enName: "STADSHUSET CITY HALL • THREE CROWNS", streets: { ew: "Hantverkargatan", ns: "Norr Mälarstrand", stop: "Rådhuset T-Blue" }, stationLabel: "STADSHUSET • T-BLUE", metroLines: ["T_BLU"], water: { name: "LAKE MÄLAREN", color: "#0369a1", bridgeName: "🌉 STADSHUSBRON" } },
-        { id: "sodermalm", col: 3, row: 3, code: "SÖDER", shortLabel: "SÖDERMALM", enName: "SLUSSEN • SÖDERMALM ISLAND", streets: { ew: "Hornsgatan", ns: "Götgatan", stop: "Slussen / Medborgarpl." }, stationLabel: "SÖDERMALM • T-RED/GREEN", metroLines: ["T_RED", "T_GRN"], water: { name: "SALTSJÖN", color: "#0369a1", bridgeName: "🌉 SLUSSEN BRIDGE" } },
-        { id: "ostermalm", col: 4, row: 1, code: "ÖSTER", shortLabel: "ÖSTERMALM", enName: "STRANDVÄGEN • NYBROPLAN", streets: { ew: "Strandvägen", ns: "Birger Jarlsgatan", stop: "Östermalmstorg" }, stationLabel: "ÖSTERMALM • T-RED/SP7", metroLines: ["T_RED", "SP7"], water: { name: "NYBROVIKEN", color: "#0369a1", bridgeName: "🌉 DJURGÅRDSBRON" } },
+        { id: "gamla_stan", col: 3, row: 2, code: "GAMLA", isPrimary: true, shortLabel: "GAMLA STAN", enName: "OLD TOWN ISLAND • ROYAL PALACE", streets: { ew: "Västerlånggatan", ns: "Skeppsbron", stop: "Gamla Stan T-Bana" }, stationLabel: "GAMLA STAN • T13/T14/T17/T18/T19", metroLines: ["T13", "T14", "T17", "T18", "T19"], water: { name: "RIDDARFJÄRDEN", color: "#0369a1", bridgeName: "🌉 CENTRALBRON" } },
+        { id: "t_centralen", col: 3, row: 1, code: "CENTR", shortLabel: "T-CENTRALEN", enName: "STOCKHOLM C • NORRMALM • SERGELS", streets: { ew: "Klarabergsgatan", ns: "Drottninggatan", stop: "T-Centralen / Arlanda Exp" }, stationLabel: "T-CENTRALEN • ARN/T10–T19/J/SP7", metroLines: ["ARN", "T10", "T11", "T13", "T14", "T17", "T18", "T19", "J", "SP7"], water: null },
+        { id: "kungsholmen", col: 2, row: 2, code: "STADS", shortLabel: "KUNGSHOLMEN", enName: "STADSHUSET CITY HALL • THREE CROWNS", streets: { ew: "Hantverkargatan", ns: "Norr Mälarstrand", stop: "Rådhuset T10/T11" }, stationLabel: "STADSHUSET • T10/T11 BLUE", metroLines: ["T10", "T11"], water: { name: "LAKE MÄLAREN", color: "#0369a1", bridgeName: "🌉 STADSHUSBRON" } },
+        { id: "sodermalm", col: 3, row: 3, code: "SÖDER", shortLabel: "SÖDERMALM", enName: "SLUSSEN • SÖDERMALM ISLAND", streets: { ew: "Hornsgatan", ns: "Götgatan", stop: "Slussen / Medborgarpl." }, stationLabel: "SÖDERMALM • T13/14/17/18/19/J", metroLines: ["T13", "T14", "T17", "T18", "T19", "J"], water: { name: "SALTSJÖN", color: "#0369a1", bridgeName: "🌉 SLUSSEN BRIDGE" } },
+        { id: "ostermalm", col: 4, row: 1, code: "ÖSTER", shortLabel: "ÖSTERMALM", enName: "STRANDVÄGEN • NYBROPLAN", streets: { ew: "Strandvägen", ns: "Birger Jarlsgatan", stop: "Östermalmstorg T13/T14" }, stationLabel: "ÖSTERMALM • T13/T14/SP7", metroLines: ["T13", "T14", "SP7"], water: { name: "NYBROVIKEN", color: "#0369a1", bridgeName: "🌉 DJURGÅRDSBRON" } },
         { id: "djurgarden", col: 5, row: 2, code: "DJURG", shortLabel: "DJURGÅRDEN", enName: "VASA MUSEUM • ROYAL ISLAND", streets: { ew: "Djurgårdsvägen", ns: "Allmänna Gränd", stop: "Nordiska / Vasa SP7" }, stationLabel: "DJURGÅRDEN • SPÅRVÄG 7", metroLines: ["SP7"], water: { name: "SALTSJÖN ARCHIPELAGO", color: "#0369a1", bridgeName: "🌉 DJURGÅRDSBRON" } },
-        { id: "arn_airport", col: 3, row: 0, code: "ARN", isAirport: true, shortLabel: "ARLANDA ARN", enName: "STOCKHOLM ARLANDA INT'L (ARN)", streets: { ew: "SkyCity Arlanda", ns: "E4 Arlanda", stop: "Arlanda Express" }, stationLabel: "✈ STOCKHOLM ARLANDA (ARN) • FLIGHTS", expressBadge: "ARLANDA EXP", metroLines: ["ARN"], water: null }
+        { id: "arn_airport", col: 3, row: 0, code: "ARN", isAirport: true, shortLabel: "ARLANDA ARN", enName: "STOCKHOLM ARLANDA INT'L (ARN)", streets: { ew: "SkyCity Arlanda", ns: "E4 Arlanda", stop: "Arlanda Express / Pendeltåg" }, stationLabel: "✈ STOCKHOLM ARLANDA (ARN) • FLIGHTS", expressBadge: "ARLANDA EXP", metroLines: ["ARN", "J"], water: null }
       ],
       metroLines: [
         { code: "ARN", num: "ARN", name: "ARLANDA EXPRESS (STOCKHOLM C–ARN)", color: "#facc15", isExpress: true, districts: ["t_centralen", "arn_airport"] },
-        { code: "T_RED", num: "RED", name: "TUNNELBANA RED LINE", color: "#dc2626", districts: ["ostermalm", "t_centralen", "gamla_stan", "sodermalm"] },
-        { code: "T_GRN", num: "GRN", name: "TUNNELBANA GREEN LINE", color: "#16a34a", districts: ["t_centralen", "gamla_stan", "sodermalm"] },
-        { code: "T_BLU", num: "BLU", name: "TUNNELBANA BLUE LINE", color: "#1d4ed8", districts: ["kungsholmen", "t_centralen"] },
+        { code: "T10", num: "T10", name: "TUNNELBANA T10 BLUE LINE", color: "#007bc4", districts: ["kungsholmen", "t_centralen"] },
+        { code: "T11", num: "T11", name: "TUNNELBANA T11 BLUE LINE", color: "#1d4ed8", districts: ["kungsholmen", "t_centralen"] },
+        { code: "T13", num: "T13", name: "TUNNELBANA T13 RED LINE", color: "#e11d48", districts: ["ostermalm", "t_centralen", "gamla_stan", "sodermalm"] },
+        { code: "T14", num: "T14", name: "TUNNELBANA T14 RED LINE", color: "#dc2626", districts: ["ostermalm", "t_centralen", "gamla_stan", "sodermalm"] },
+        { code: "T17", num: "T17", name: "TUNNELBANA T17 GREEN LINE", color: "#16a34a", districts: ["t_centralen", "gamla_stan", "sodermalm"] },
+        { code: "T18", num: "T18", name: "TUNNELBANA T18 GREEN LINE", color: "#15803d", districts: ["t_centralen", "gamla_stan", "sodermalm"] },
+        { code: "T19", num: "T19", name: "TUNNELBANA T19 GREEN LINE", color: "#22c55e", districts: ["t_centralen", "gamla_stan", "sodermalm"] },
+        { code: "J", num: "J40", name: "SL PENDELTÅG COMMUTER RAIL", color: "#ec4899", districts: ["arn_airport", "t_centralen", "sodermalm"] },
         { code: "SP7", num: "SP7", name: "SPÅRVÄG CITY TRAM 7", color: "#0284c7", districts: ["t_centralen", "ostermalm", "djurgarden"] }
       ],
       mapGeo: {
@@ -2294,7 +2449,12 @@
         { code: "M2", num: "M2", name: "METRO M2 (NØRREPORT–NYHAVN–CPH AIRPORT)", color: "#facc15", isExpress: true, districts: ["norreport", "nyhavn", "christianshavn", "cph_airport"] },
         { code: "M1", num: "M1", name: "METRO M1 (NØRREPORT–ØRESTAD)", color: "#16a34a", districts: ["norreport", "nyhavn", "christianshavn", "orestad"] },
         { code: "M3", num: "M3", name: "METRO M3 CITYRINGEN LOOP", color: "#dc2626", districts: ["norreport", "nyhavn", "kobenhavn_h", "vesterbro"] },
-        { code: "M4", num: "M4", name: "METRO M4 HARBOUR LINE", color: "#0284c7", districts: ["kobenhavn_h", "nyhavn"] }
+        { code: "M4", num: "M4", name: "METRO M4 HARBOUR LINE", color: "#0284c7", districts: ["kobenhavn_h", "nyhavn"] },
+        { code: "SA", num: "S-A", name: "DSB S-TOG LINE A", color: "#00a6d6", districts: ["norreport", "kobenhavn_h", "vesterbro"] },
+        { code: "SB", num: "S-B", name: "DSB S-TOG LINE B", color: "#55ab26", districts: ["norreport", "kobenhavn_h", "vesterbro"] },
+        { code: "SC", num: "S-C", name: "DSB S-TOG LINE C", color: "#f39200", districts: ["norreport", "kobenhavn_h"] },
+        { code: "SE", num: "S-E", name: "DSB S-TOG LINE E", color: "#7030a0", districts: ["norreport", "kobenhavn_h"] },
+        { code: "SF", num: "S-F", name: "DSB S-TOG RING LINE F", color: "#eab308", districts: ["vesterbro", "norreport"] }
       ],
       mapGeo: {
         bg: "sea", landCol: "#2b5537",
@@ -2339,23 +2499,25 @@
       }
     },
     122: { // HELSINKI — Baltic Cape Peninsula jutting South, Suomenlinna Fortress Islands (S), Helsinki Airport HEL North
-      transitTitle: "🇫🇮 HELSINKI HSL • METRO & TRAM", transitAgency: "RING RAIL I/P HEL • METRO M1 • TRAM 2 • FERRY", transitColor: "#15803d",
+      transitTitle: "🇫🇮 HELSINKI HSL • METRO M1/M2 & TRAM", transitAgency: "RING RAIL I/P HEL • METRO M1 & M2 • TRAM 2/4 • FERRY", transitColor: "#15803d",
       waterCells: ["0_3", "0_4", "1_4", "2_4", "5_4", "6_3", "6_4"],
       ring: { c0: 2, c1: 5, r0: 1, r1: 3, label: "KEHÄ I" },
       arterials: [{ ns: [3, 0, 3] }, { ew: [2, 4, 2] }, { ns: [4, 1, 4] }],
       districts: [
-        { id: "rautatientori", col: 3, row: 2, code: "CENTR", isPrimary: true, shortLabel: "HELSINKI CENTRAL", enName: "RAUTATIENTORI • CATHEDRAL", streets: { ew: "Kaivokatu", ns: "Mannerheimintie", stop: "Rautatientori HSL" }, stationLabel: "HELSINKI CENTRAL • I/P/M1", metroLines: ["I_P", "M1", "T2"], water: null },
-        { id: "kauppatori", col: 4, row: 3, code: "HARB", shortLabel: "MARKET SQ • SENATE", enName: "KAUPPATORI • SOUTH HARBOUR", streets: { ew: "Esplanadi", ns: "Unioninkatu", stop: "Kauppatori Tram 2/Ferry" }, stationLabel: "KAUPPATORI • TRAM 2/FERRY", metroLines: ["T2", "FRY"], water: { name: "BALTIC SEA • HARBOUR", color: "#0369a1", bridgeName: "🌉 MARKET SQ PIER" } },
-        { id: "kamppi", col: 2, row: 2, code: "KAMP", shortLabel: "KAMPPI", enName: "KAMPPI • AMOS REX • WEST HARBOUR", streets: { ew: "Fredrikinkatu", ns: "Runeberginkatu", stop: "Kamppi Metro M1" }, stationLabel: "KAMPPI • METRO M1/TRAM 2", metroLines: ["M1", "T2"], water: null },
-        { id: "hakaniemi", col: 4, row: 1, code: "KALL", shortLabel: "HAKANIEMI • KALLIO", enName: "PITKÄSILTA BRIDGE • KALLIO", streets: { ew: "Siltasaarenkatu", ns: "Hämeentie", stop: "Hakaniemi M1" }, stationLabel: "HAKANIEMI • M1/TRAM 2", metroLines: ["M1", "T2"], water: { name: "SILTAVUORENSALMI", color: "#0369a1", bridgeName: "🌉 PITKÄSILTA BRIDGE" } },
-        { id: "pasila", col: 3, row: 1, code: "PASIL", shortLabel: "PASILA HUB", enName: "PASILA • TRIPLA RAIL JUNCTION", streets: { ew: "Pasilansilta", ns: "Ratapihantie", stop: "Pasila I/P Train" }, stationLabel: "PASILA • RING RAIL I/P", metroLines: ["I_P"], water: null },
+        { id: "rautatientori", col: 3, row: 2, code: "CENTR", isPrimary: true, shortLabel: "HELSINKI CENTRAL", enName: "RAUTATIENTORI • CATHEDRAL", streets: { ew: "Kaivokatu", ns: "Mannerheimintie", stop: "Rautatientori HSL" }, stationLabel: "HELSINKI CENTRAL • I/P/M1/M2", metroLines: ["I_P", "M1", "M2", "T2", "T4"], water: null },
+        { id: "kauppatori", col: 4, row: 3, code: "HARB", shortLabel: "MARKET SQ • SENATE", enName: "KAUPPATORI • SOUTH HARBOUR", streets: { ew: "Esplanadi", ns: "Unioninkatu", stop: "Kauppatori Tram 2/4/Ferry" }, stationLabel: "KAUPPATORI • TRAM 2/4/FERRY", metroLines: ["T2", "T4", "FRY"], water: { name: "BALTIC SEA • HARBOUR", color: "#0369a1", bridgeName: "🌉 MARKET SQ PIER" } },
+        { id: "kamppi", col: 2, row: 2, code: "KAMP", shortLabel: "KAMPPI", enName: "KAMPPI • AMOS REX • WEST HARBOUR", streets: { ew: "Fredrikinkatu", ns: "Runeberginkatu", stop: "Kamppi Metro M1/M2" }, stationLabel: "KAMPPI • METRO M1/M2/TRAM 2", metroLines: ["M1", "M2", "T2"], water: null },
+        { id: "hakaniemi", col: 4, row: 1, code: "KALL", shortLabel: "HAKANIEMI • KALLIO", enName: "PITKÄSILTA BRIDGE • KALLIO", streets: { ew: "Siltasaarenkatu", ns: "Hämeentie", stop: "Hakaniemi M1/M2" }, stationLabel: "HAKANIEMI • M1/M2/TRAM 2", metroLines: ["M1", "M2", "T2"], water: { name: "SILTAVUORENSALMI", color: "#0369a1", bridgeName: "🌉 PITKÄSILTA BRIDGE" } },
+        { id: "pasila", col: 3, row: 1, code: "PASIL", shortLabel: "PASILA HUB", enName: "PASILA • TRIPLA RAIL JUNCTION", streets: { ew: "Pasilansilta", ns: "Ratapihantie", stop: "Pasila I/P Train" }, stationLabel: "PASILA • RING RAIL I/P", metroLines: ["I_P", "T2"], water: null },
         { id: "suomenlinna", col: 4, row: 4, code: "SUOM", shortLabel: "SUOMENLINNA", enName: "UNESCO SEA FORTRESS ISLANDS", streets: { ew: "Susisaari", ns: "Iso Mustasaari", stop: "Suomenlinna HSL Ferry" }, stationLabel: "SUOMENLINNA • HSL FERRY", metroLines: ["FRY"], water: { name: "GULF OF FINLAND", color: "#0369a1", bridgeName: "🌉 SUOMENLINNA BRIDGE" } },
         { id: "hel_airport", col: 3, row: 0, code: "HEL", isAirport: true, shortLabel: "HELSINKI HEL", enName: "HELSINKI-VANTAA INT'L (HEL)", streets: { ew: "Lentoasemantie", ns: "Kehä III / E18", stop: "Lentoasema I/P" }, stationLabel: "✈ HELSINKI-VANTAA (HEL) • FLIGHTS", expressBadge: "RING RAIL HEL", metroLines: ["I_P"], water: null }
       ],
       metroLines: [
         { code: "I_P", num: "I/P", name: "HSL RING RAIL (CENTRAL–PASILA–HEL AIRPORT)", color: "#7c3aed", isExpress: true, districts: ["rautatientori", "pasila", "hel_airport"] },
-        { code: "M1", num: "M1", name: "HELSINKI METRO M1 (KAMPPI–CENTRAL–HAKANIEMI)", color: "#f97316", districts: ["kamppi", "rautatientori", "hakaniemi"] },
-        { code: "T2", num: "T2", name: "HSL GREEN TRAM 2", color: "#15803d", districts: ["kamppi", "rautatientori", "kauppatori", "hakaniemi"] },
+        { code: "M1", num: "M1", name: "HELSINKI METRO M1 (KIVENLAHTI–VUOSAARI)", color: "#f97316", districts: ["kamppi", "rautatientori", "hakaniemi"] },
+        { code: "M2", num: "M2", name: "HELSINKI METRO M2 (TAPIOLA–MELLUNMÄKI)", color: "#ea580c", districts: ["kamppi", "rautatientori", "hakaniemi"] },
+        { code: "T2", num: "T2", name: "HSL GREEN TRAM 2", color: "#15803d", districts: ["kamppi", "rautatientori", "kauppatori", "hakaniemi", "pasila"] },
+        { code: "T4", num: "T4", name: "HSL GREEN TRAM 4 (SENATE–KATAJANOKKA)", color: "#16a34a", districts: ["rautatientori", "kauppatori"] },
         { code: "FRY", num: "FRY", name: "HSL SUOMENLINNA FERRY", color: "#0284c7", districts: ["kauppatori", "suomenlinna"] }
       ],
       mapGeo: {
@@ -2370,6 +2532,313 @@
       }
     }
   };
+
+  // =========================================================================
+  // GLOBAL METROPOLIS STATION & MAJOR TRANSIT LINE EXPANSIONS
+  // Expands every major global city (30 WORLD_CITY_ATLAS metropolises) with
+  // iconic missing stations, commuter rail, light rail, ferries & full lines!
+  // =========================================================================
+  const WORLD_CITY_EXPANSIONS = {
+    131: { // NEW YORK CITY -> 10 stations, 25 lines (+LIRR, PATH)
+      addDistricts: [
+        { id: "grand_central", col: 4, row: 2, code: "GCT", shortLabel: "GRAND CENTRAL", enName: "GRAND CENTRAL TERMINAL • 42ND ST", streets: { ew: "E 42nd St", ns: "Park Ave", stop: "Grand Central–42 St (4/5/6/7/S/LIRR)" }, stationLabel: "GRAND CENTRAL • 4/5/6/7/S/LIRR", metroLines: ["4", "5", "6", "7", "S", "LIRR"], water: null },
+        { id: "soho", col: 2, row: 3, code: "SOHO", shortLabel: "SOHO • CANAL", enName: "SOHO CAST-IRON • CANAL ST", streets: { ew: "Canal St", ns: "Broadway", stop: "Canal St (A/C/E/N/Q/R/W/6/JZ)" }, stationLabel: "SOHO / CANAL ST • N/Q/R/W/6/A/C/E", metroLines: ["A", "C", "E", "N", "Q", "R", "W", "6", "JZ", "PATH"], water: null },
+        { id: "harlem", col: 3, row: 1, code: "125TH", shortLabel: "HARLEM 125TH", enName: "HARLEM • 125TH ST APOLLO HUB", streets: { ew: "W 125th St", ns: "Lenox Ave", stop: "125 St (2/3/4/5/6/A/B/C/D)" }, stationLabel: "HARLEM 125TH ST • 2/3/A/B/C/D", metroLines: ["2", "3", "4", "5", "6", "A", "B", "C", "D"], water: null }
+      ],
+      addLines: [
+        { code: "LIRR", num: "LIRR", name: "LONG ISLAND RAIL ROAD (PENN / GRAND CENTRAL–JAMAICA)", color: "#0039a6", isExpress: true, districts: ["midtown", "grand_central", "queens", "jfk_airport"] },
+        { code: "PATH", num: "PATH", name: "PATH HUDSON RAPID TRANSIT (WTC–33RD ST)", color: "#0284c7", districts: ["wall_st", "soho", "midtown"] }
+      ]
+    },
+    36: { // LONDON -> 10 stations, 16 lines (+Heathrow Express, Thameslink)
+      addDistricts: [
+        { id: "paddington", col: 1, row: 2, code: "PAD", shortLabel: "PADDINGTON", enName: "PADDINGTON • LITTLE VENICE", streets: { ew: "Praed St", ns: "Bishop's Bridge Rd", stop: "Paddington (Elizabeth / HXP / Bakerloo)" }, stationLabel: "PADDINGTON • ELZ/HXP/BAK/CIR/DIS", metroLines: ["ELZ", "HXP", "BAK", "CIR", "DIS", "HAC"], water: null },
+        { id: "kensington", col: 1, row: 3, code: "SKEN", shortLabel: "KENSINGTON", enName: "SOUTH KENSINGTON • MUSEUMS & HYDE PARK", streets: { ew: "Cromwell Rd", ns: "Exhibition Rd", stop: "South Kensington (Piccadilly/Circle/District)" }, stationLabel: "SOUTH KENSINGTON • PIC/CIR/DIS", metroLines: ["PIC", "CIR", "DIS"], water: null },
+        { id: "camden", col: 2, row: 1, code: "CAMD", shortLabel: "CAMDEN TOWN", enName: "CAMDEN TOWN • REGENT'S CANAL", streets: { ew: "Camden High St", ns: "Chalk Farm Rd", stop: "Camden Town (Northern / Overground)" }, stationLabel: "CAMDEN TOWN • NORTHERN / OVG", metroLines: ["NOR", "OVG", "TLK"], water: null }
+      ],
+      addLines: [
+        { code: "HXP", num: "HXP", name: "HEATHROW EXPRESS 15-MIN NONSTOP (PAD–LHR)", color: "#4c1d95", isExpress: true, districts: ["paddington", "lhr_airport"] },
+        { code: "TLK", num: "TLK", name: "THAMESLINK CROSS-LONDON RAIL (ST PANCRAS–CITY)", color: "#db2777", districts: ["camden", "stpancras", "city_lon", "southbank"] }
+      ]
+    },
+    21: { // PARIS -> 11 stations (all 21 RATP Metro + RER A-E lines!)
+      addDistricts: [
+        { id: "louvre", col: 2, row: 1, code: "LOUV", shortLabel: "LOUVRE • OPÉRA", enName: "LOUVRE PYRAMID • PALAIS GARNIER", streets: { ew: "Rue de Rivoli", ns: "Avenue de l'Opéra", stop: "Palais Royal – Musée du Louvre (M1/M7)" }, stationLabel: "LOUVRE / OPÉRA • M1/M3/M7/M8/RERA", metroLines: ["M1", "M3", "M7", "M8", "RERA"], water: null },
+        { id: "bastille", col: 4, row: 2, code: "BAST", shortLabel: "BASTILLE • MARAIS", enName: "PLACE DE LA BASTILLE • LE MARAIS", streets: { ew: "Rue Saint-Antoine", ns: "Bd Beaumarchais", stop: "Bastille (M1/M5/M8)" }, stationLabel: "BASTILLE • M1/M5/M8", metroLines: ["M1", "M5", "M8"], water: null },
+        { id: "montparnasse", col: 3, row: 3, code: "MTP", shortLabel: "MONTPARNASSE", enName: "GARE MONTPARNASSE • TOUR 210m", streets: { ew: "Bd du Montparnasse", ns: "Rue de Rennes", stop: "Montparnasse – Bienvenüe (M4/M6/M12/M13)" }, stationLabel: "MONTPARNASSE • M4/M6/M12/M13/TGV", metroLines: ["M4", "M6", "M12", "M13"], water: null }
+      ]
+    },
+    26: { // TOKYO -> 11 stations, 20 lines (+JR Chuo, Keihin-Tohoku, Tokaido Shinkansen)
+      addDistricts: [
+        { id: "roppongi", col: 3, row: 3, code: "六本木", shortLabel: "ROPPONGI 六本木", enName: "ROPPONGI HILLS • TOKYO MIDTOWN", streets: { ew: "六本木通り Roppongi-dori", ns: "外苑東通り Gaien-Higashi", stop: "六本木駅 (H/E/N)" }, stationLabel: "六本木 ROPPONGI • H/E/N", metroLines: ["H", "E", "N"], water: null },
+        { id: "ikebukuro", col: 2, row: 1, code: "池袋", shortLabel: "IKEBUKURO 池袋", enName: "IKEBUKURO • SUNSHINE CITY", streets: { ew: "明治通り Meiji-dori", ns: "グリーン大通り", stop: "池袋駅 (JY/M/Y/F)" }, stationLabel: "池袋駅 IKEBUKURO • JY/M/Y/F", metroLines: ["JY", "M", "Y", "F"], water: null },
+        { id: "ueno", col: 3, row: 1, code: "上野", shortLabel: "UENO 上野公園", enName: "UENO PARK • AMEYOKO • SHINKANSEN", streets: { ew: "中央通り Chuo-dori", ns: "昭和通り Showa-dori", stop: "上野駅 (JY/G/H/JK/SHK)" }, stationLabel: "上野駅 UENO • JY/G/H/JK/新幹線", metroLines: ["JY", "G", "H", "JK", "SHK"], water: null }
+      ],
+      addLines: [
+        { code: "JC", num: "JC", name: "JR CHUO RAPID LINE 中央線快速", color: "#f97316", districts: ["shinjuku", "tokyo_sta"] },
+        { code: "JK", num: "JK", name: "JR KEIHIN-TOHOKU LINE 京浜東北線", color: "#0284c7", districts: ["ueno", "akihabara", "tokyo_sta", "hnd_airport"] },
+        { code: "SHK", num: "新幹線", name: "SHINKANSEN BULLET TRAIN 東海道・東北新幹線", color: "#1d4ed8", isExpress: true, districts: ["ueno", "tokyo_sta"] }
+      ]
+    },
+    125: { // HONG KONG -> 10 stations, 13 lines (+Star Ferry, Peak Tram)
+      addDistricts: [
+        { id: "wan_chai", col: 4, row: 3, code: "灣仔", shortLabel: "WAN CHAI 灣仔", enName: "WAN CHAI • HKCEC HARBOURFRONT", streets: { ew: "軒尼詩道 Hennessy Rd", ns: "菲林明道 Fleming Rd", stop: "灣仔站 / 會展站 (ISL/EAL/TRM)" }, stationLabel: "灣仔 WAN CHAI • ISL/EAL/TRM", metroLines: ["ISL", "EAL", "TRM", "SF"], water: { name: "VICTORIA HARBOUR 維多利亞港", color: "#0369a1", bridgeName: "🌉 WAN CHAI PIER 灣仔碼頭" } },
+        { id: "kwun_tong", col: 5, row: 1, code: "觀塘", shortLabel: "KWUN TONG 觀塘", enName: "KWUN TONG • KOWLOON EAST CBD2", streets: { ew: "觀塘道 Kwun Tong Rd", ns: "開源道 Hoi Yuen Rd", stop: "觀塘站 (KTL/TKL)" }, stationLabel: "觀塘 KWUN TONG • KTL/TKL", metroLines: ["KTL", "TKL"], water: null },
+        { id: "shatin", col: 4, row: 0, code: "沙田", shortLabel: "SHA TIN 沙田", enName: "SHA TIN • NEW TERRITORIES HUB", streets: { ew: "沙田正街 Sha Tin Ctr St", ns: "大埔公路 Tai Po Rd", stop: "沙田站 / 大圍站 (EAL/TML)" }, stationLabel: "沙田 SHA TIN • EAL/TML", metroLines: ["EAL", "TML"], water: null }
+      ],
+      addLines: [
+        { code: "SF", num: "天星", name: "STAR FERRY 天星小輪 (CENTRAL–WAN CHAI–TST)", color: "#15803d", districts: ["central", "wan_chai", "tst"] },
+        { code: "PKT", num: "山頂", name: "THE PEAK TRAM 山頂纜車 (CENTRAL–VICTORIA PEAK)", color: "#b91c1c", districts: ["central", "peak"] }
+      ]
+    },
+    124: { // BEIJING -> 10 stations (all 22 Beijing Subway lines!)
+      addDistricts: [
+        { id: "sanlitun", col: 4, row: 1, code: "三里屯", shortLabel: "三里屯 SANLITUN", enName: "SANLITUN • TAIKOO LI • EMBASSY", streets: { ew: "工人体育场北路", ns: "三里屯路", stop: "团结湖 / 工人体育场 (L3/L10/L17)" }, stationLabel: "三里屯 • 3/10/17号线", metroLines: ["L3", "L10", "L17"], water: null },
+        { id: "beijing_south", col: 2, row: 4, code: "北京南", shortLabel: "北京南站 HSR", enName: "BEIJING SOUTH RAILWAY STATION • FUXING", streets: { ew: "永定门外大街", ns: "开阳路", stop: "北京南站 (L4/L14/京沪高铁)" }, stationLabel: "北京南站 • 4/14号线 / 高铁", metroLines: ["L4", "L14", "DAX"], water: null },
+        { id: "summer_palace", col: 0, row: 0, code: "颐和园", shortLabel: "颐和园 SUMMER PALACE", enName: "SUMMER PALACE • KUNMING LAKE", streets: { ew: "新建宫门路", ns: "颐和园路", stop: "北宫门 / 西苑站 (L4/L16)" }, stationLabel: "颐和园 • 4/16号线", metroLines: ["L4", "L16"], water: { name: "KUNMING LAKE 昆明湖", color: "#0284c7", bridgeName: "🌉 17-ARCH BRIDGE 十七孔桥" } }
+      ]
+    },
+    39: { // SEOUL -> 10 stations, 14 lines (+KTX High-Speed)
+      addDistricts: [
+        { id: "itaewon", col: 3, row: 3, code: "이태원", shortLabel: "ITAEWON 이태원", enName: "ITAEWON • HANNAM-DONG • NAMSAN", streets: { ew: "이태원로 Itaewon-ro", ns: "녹사평대로", stop: "이태원역 (6호선)" }, stationLabel: "이태원 ITAEWON • 6호선", metroLines: ["L6"], water: null },
+        { id: "dongdaemun", col: 4, row: 1, code: "동대문", shortLabel: "DONGDAEMUN DDP", enName: "DONGDAEMUN DESIGN PLAZA • MARKET", streets: { ew: "을지로 Euljiro", ns: "장충단로", stop: "동대문역사문화공원 (1/2/4/5호선)" }, stationLabel: "동대문 DDP • 1/2/4/5호선", metroLines: ["L1", "L2", "L4", "L5"], water: null },
+        { id: "seongsu", col: 5, row: 1, code: "성수", shortLabel: "SEONGSU 성수동", enName: "SEONGSU-DONG • SEOUL FOREST", streets: { ew: "아차산로 Achasan-ro", ns: "연무장길", stop: "성수역 (2호선 / 수인분당)" }, stationLabel: "성수 SEONGSU • 2호선 / 분당선", metroLines: ["L2", "K"], water: null }
+      ],
+      addLines: [
+        { code: "KTX", num: "KTX", name: "KORAIL KTX HIGH-SPEED 305 km/h (SEOUL–GANGNAM)", color: "#1d4ed8", isExpress: true, districts: ["seoul_sta", "yeouido", "gangnam"] }
+      ]
+    },
+    25: { // SINGAPORE -> 9 stations, 9 lines (+Bukit Panjang & Sengkang LRT)
+      addDistricts: [
+        { id: "dhoby_ghaut", col: 2, row: 2, code: "DHOBY", shortLabel: "DHOBY GHAUT", enName: "DHOBY GHAUT • 3-LINE INTERCHANGE", streets: { ew: "Orchard Rd", ns: "Bras Basah Rd", stop: "Dhoby Ghaut MRT (NSL/NEL/CCL)" }, stationLabel: "DHOBY GHAUT • NSL/NEL/CCL", metroLines: ["NSL", "NEL", "CCL"], water: null },
+        { id: "bugis", col: 4, row: 2, code: "BUGIS", shortLabel: "BUGIS • KAMPONG GLAM", enName: "BUGIS JUNCTION • HAJI LANE", streets: { ew: "Victoria St", ns: "Rochor Rd", stop: "Bugis MRT (EWL/DTL)" }, stationLabel: "BUGIS • EWL/DTL", metroLines: ["EWL", "DTL"], water: null }
+      ],
+      addLines: [
+        { code: "BPL", num: "BPL", name: "BUKIT PANJANG LRT (JURONG–NORTHWEST)", color: "#64748b", districts: ["jurong", "dhoby_ghaut"] },
+        { code: "SKL", num: "SKL", name: "SENGKANG–PUNGGOL LRT & HARBOUR LINK", color: "#0ea5e9", districts: ["bugis", "marina_bay"] }
+      ]
+    },
+    130: { // DUBAI -> 10 stations, 6 lines (+Blue Line, Dubai Ferry)
+      addDistricts: [
+        { id: "difc", col: 4, row: 1, code: "DIFC", shortLabel: "DIFC • GATE", enName: "DUBAI INT'L FINANCIAL CENTRE • MUSEUM OF FUTURE", streets: { ew: "Sheikh Zayed Rd", ns: "Al Mustaqbal St", stop: "Emirates Towers / Financial Centre (RED)" }, stationLabel: "DIFC • RED / BLUE LINE", metroLines: ["RED", "BLU"], water: null },
+        { id: "creek", col: 5, row: 2, code: "CREEK", shortLabel: "DUBAI CREEK", enName: "DUBAI CREEK HARBOUR • AL SEEF", streets: { ew: "Ras Al Khor Rd", ns: "Baniyas Rd", stop: "Creek Metro (GRN/BLU/FRY)" }, stationLabel: "DUBAI CREEK • GRN/BLU/FERRY", metroLines: ["GRN", "BLU", "FRY"], water: { name: "DUBAI CREEK", color: "#0284c7", bridgeName: "🌉 AL GARHOUD BRIDGE" } },
+        { id: "expo_city", col: 3, row: 4, code: "EXPO", shortLabel: "EXPO CITY", enName: "EXPO CITY DUBAI • AL WASL DOME", streets: { ew: "Expo Rd", ns: "Sheikh Mohammed Bin Zayed", stop: "Expo 2020 Metro (RED Route 2020)" }, stationLabel: "EXPO CITY • RED ROUTE 2020", metroLines: ["RED"], water: null }
+      ],
+      addLines: [
+        { code: "BLU", num: "BLU", name: "DUBAI METRO BLUE LINE (CREEK–DIFC–DXB)", color: "#1d4ed8", districts: ["difc", "creek", "dxb_airport"] },
+        { code: "FRY", num: "FRY", name: "RTA DUBAI FERRY (MARINA–PALM–CREEK)", color: "#0891b2", districts: ["marina", "palm", "creek"] }
+      ]
+    },
+    27: { // SYDNEY -> 9 stations
+      addDistricts: [
+        { id: "barangaroo", col: 2, row: 2, code: "BARG", shortLabel: "BARANGAROO", enName: "BARANGAROO TOWERS • SYDNEY METRO M1", streets: { ew: "Hickson Rd", ns: "Barangaroo Ave", stop: "Barangaroo Metro M1 / Ferry F1" }, stationLabel: "BARANGAROO • METRO M1 / F1", metroLines: ["M1", "F1", "L2"], water: { name: "DARLING HARBOUR", color: "#0369a1", bridgeName: "🌉 BARANGAROO WHARF" } },
+        { id: "surry_hills", col: 4, row: 3, code: "SURR", shortLabel: "SURRY HILLS", enName: "SURRY HILLS • CROWN ST LIGHT RAIL", streets: { ew: "Devonshire St", ns: "Crown St", stop: "Surry Hills Light Rail (L2/L3)" }, stationLabel: "SURRY HILLS • L2/L3 LIGHT RAIL", metroLines: ["L2", "L3", "T4"], water: null }
+      ]
+    },
+    37: { // TORONTO -> 9 stations
+      addDistricts: [
+        { id: "yorkville", col: 3, row: 2, code: "YORK", shortLabel: "YORKVILLE • ROM", enName: "YORKVILLE • ROYAL ONTARIO MUSEUM", streets: { ew: "Bloor St W", ns: "Avenue Rd", stop: "Museum / Bay Station (L1/L2)" }, stationLabel: "YORKVILLE / BAY • L1/L2", metroLines: ["L1", "L2"], water: null },
+        { id: "kensington", col: 2, row: 3, code: "KENS", shortLabel: "KENSINGTON MKT", enName: "KENSINGTON MARKET • CHINATOWN", streets: { ew: "Dundas St W", ns: "Spadina Ave", stop: "Spadina & Dundas Streetcar (504/L1)" }, stationLabel: "KENSINGTON • 504 STREETCAR", metroLines: ["504", "L1"], water: null }
+      ]
+    },
+    38: { // VANCOUVER -> 9 stations, 6 lines (+West Coast Express, R4 RapidBus)
+      addDistricts: [
+        { id: "granville", col: 2, row: 2, code: "GRAN", shortLabel: "GRANVILLE • ROBSON", enName: "GRANVILLE ST • ROBSON SQUARE", streets: { ew: "Robson St", ns: "Granville St", stop: "Granville / City Centre (EXP/CAN)" }, stationLabel: "GRANVILLE • EXPO / CANADA LINE", metroLines: ["EXP", "CAN"], water: null },
+        { id: "metrotown", col: 5, row: 3, code: "MTRW", shortLabel: "METROTOWN", enName: "METROTOWN • BURNABY SKYLINE", streets: { ew: "Kingsway", ns: "Willingdon Ave", stop: "Metrotown SkyTrain (EXP/R4)" }, stationLabel: "METROTOWN • EXPO LINE / R4", metroLines: ["EXP", "MIL", "R4"], water: null }
+      ],
+      addLines: [
+        { code: "WCE", num: "WCE", name: "WEST COAST EXPRESS COMMUTER RAIL", color: "#7c3aed", isExpress: true, districts: ["waterfront_yvr", "burnaby"] },
+        { code: "R4", num: "R4", name: "TRANSLINK R4 41ST AVE RAPIDBUS (UBC–METROTOWN)", color: "#15803d", districts: ["kitsilano", "metrotown"] }
+      ]
+    },
+    113: { // BERLIN -> 9 stations
+      addDistricts: [
+        { id: "charlottenburg", col: 1, row: 2, code: "CHAR", shortLabel: "CHARLOTTENBURG", enName: "SCHLOSS CHARLOTTENBURG • WESTEND", streets: { ew: "Spandauer Damm", ns: "Otto-Suhr-Allee", stop: "Richard-Wagner-Platz / S Charlottenburg" }, stationLabel: "CHARLOTTENBURG • U7/S3/S5/S7/S9", metroLines: ["U2", "U7", "S3", "S5", "S7", "S9"], water: null },
+        { id: "friedrichshain", col: 5, row: 2, code: "FSHN", shortLabel: "FRIEDRICHSHAIN", enName: "EAST SIDE GALLERY • WARSCHAUER STR.", streets: { ew: "Karl-Marx-Allee", ns: "Warschauer Str.", stop: "Warschauer Str. (U1/U3/S3/S5/S7/S9)" }, stationLabel: "WARSCHAUER STR. • U1/U3/U5/S-BAHN", metroLines: ["U1", "U3", "U5", "S3", "S5", "S7", "S9"], water: null }
+      ]
+    },
+    35: { // MUNICH -> 9 stations
+      addDistricts: [
+        { id: "sendlinger_tor", col: 3, row: 3, code: "SEND", shortLabel: "SENDLINGER TOR", enName: "SENDLINGER TOR • GLOCKENBACH", streets: { ew: "Sonnenstraße", ns: "Lindwurmstraße", stop: "Sendlinger Tor (U1/U2/U3/U6/U7/U8)" }, stationLabel: "SENDLINGER TOR • U1/U2/U3/U6", metroLines: ["U1", "U2", "U3", "U6", "U7", "U8", "T19"], water: null },
+        { id: "schwabing", col: 3, row: 1, code: "SCHW", shortLabel: "SCHWABING • LMU", enName: "MÜNCHNER FREIHEIT • ENGLISCHER GARTEN", streets: { ew: "Leopoldstraße", ns: "Feilitzschstraße", stop: "Münchner Freiheit (U3/U6)" }, stationLabel: "MÜNCHNER FREIHEIT • U3/U6", metroLines: ["U3", "U6"], water: null }
+      ]
+    },
+    111: { // ROME -> 9 stations, 8 lines (+Tram 8, Regional FL)
+      addDistricts: [
+        { id: "spagna", col: 3, row: 1, code: "SPAG", shortLabel: "PIAZZA DI SPAGNA", enName: "SPANISH STEPS • VILLA BORGHESE", streets: { ew: "Via Condotti", ns: "Via del Corso", stop: "Spagna Metro A" }, stationLabel: "SPAGNA • METRO A", metroLines: ["MA"], water: null },
+        { id: "testaccio", col: 3, row: 3, code: "TEST", shortLabel: "OSTIENSE • PIRAMIDE", enName: "PIRAMIDE • TESTACCIO • OSTIENSE", streets: { ew: "Via Marmorata", ns: "Via Ostiense", stop: "Piramide / Roma Ostiense (MB/FL1)" }, stationLabel: "PIRAMIDE / OSTIENSE • MB/FL1/T8", metroLines: ["MB", "FL1", "T8", "FRM"], water: null }
+      ],
+      addLines: [
+        { code: "T8", num: "T8", name: "ATAC TRAM 8 (PIAZZA VENEZIA–TRASTEVERE)", color: "#16a34a", districts: ["pantheon", "trastevere", "testaccio"] },
+        { code: "FRM", num: "FL3", name: "TRENITALIA LAZIO REGIONAL RAIL (VATICAN–OSTIENSE)", color: "#0284c7", districts: ["vatican", "trastevere", "testaccio", "termini"] }
+      ]
+    },
+    112: { // MILAN -> 9 stations, 8 lines (+Passante S9, Historic Tram 1)
+      addDistricts: [
+        { id: "brera", col: 2, row: 1, code: "BRER", shortLabel: "BRERA • MOSCOVA", enName: "PINACOTECA DI BRERA • DESIGN DISTRICT", streets: { ew: "Via Brera", ns: "Corso Garibaldi", stop: "Lanza / Moscova (M2/T1)" }, stationLabel: "BRERA / LANZA • M2 / TRAM 1", metroLines: ["M2", "T1"], water: null },
+        { id: "garibaldi", col: 4, row: 2, code: "GARI", shortLabel: "PORTA GARIBALDI", enName: "MILANO PORTA GARIBALDI • CORSO COMO", streets: { ew: "Corso Como", ns: "Viale Don Sturzo", stop: "Garibaldi FS (M2/M5/S9/MXP)" }, stationLabel: "GARIBALDI FS • M2/M5/S9/MXP", metroLines: ["M2", "M5", "S9", "MXP"], water: null }
+      ],
+      addLines: [
+        { code: "S9", num: "S9", name: "TRENORD PASSANTE S-BAHN (GARIBALDI–CENTRALE)", color: "#15803d", districts: ["porta_nuova", "garibaldi", "centrale"] },
+        { code: "T1", num: "T1", name: "ATM HISTORIC TRAM 1 (CASTELLO–BRERA–DUOMO)", color: "#ea580c", districts: ["castello", "brera", "duomo"] }
+      ]
+    },
+    114: { // MADRID -> 9 stations, 14 lines (+Cercanías C3)
+      addDistricts: [
+        { id: "gran_via", col: 3, row: 1, code: "GVIA", shortLabel: "GRAN VÍA", enName: "GRAN VÍA • CALLAO • CHUECA", streets: { ew: "Gran Vía", ns: "Calle de Fuencarral", stop: "Gran Vía (L1/L5/C3)" }, stationLabel: "GRAN VÍA • L1/L5/CERCANÍAS", metroLines: ["L1", "L5", "C3"], water: null },
+        { id: "malasana", col: 2, row: 1, code: "MALA", shortLabel: "MALASAÑA • BILBAO", enName: "MALASAÑA • TRIBUNAL • BILBAO", streets: { ew: "Calle de Fuencarral", ns: "Calle de San Bernardo", stop: "Tribunal / Bilbao (L1/L4/L10)" }, stationLabel: "MALASAÑA • L1/L4/L10", metroLines: ["L1", "L4", "L10"], water: null }
+      ],
+      addLines: [
+        { code: "C3", num: "C3", name: "RENFE CERCANÍAS MADRID (CHAMARTÍN–SOL–ATOCHA)", color: "#7c3aed", isExpress: true, districts: ["chamartin", "gran_via", "sol", "atocha"] }
+      ]
+    },
+    115: { // BARCELONA -> 9 stations, 15 lines (+Rodalies R2, Tram T4)
+      addDistricts: [
+        { id: "passeig_gracia", col: 4, row: 2, code: "PDG", shortLabel: "PASSEIG DE GRÀCIA", enName: "CASA BATLLÓ • LA PEDRERA • EIXAMPLE", streets: { ew: "C/ d'Aragó", ns: "Passeig de Gràcia", stop: "Passeig de Gràcia (L2/L3/L4/R2)" }, stationLabel: "PASSEIG DE GRÀCIA • L2/L3/L4/R2", metroLines: ["L2", "L3", "L4", "R2"], water: null },
+        { id: "poblenou", col: 5, row: 2, code: "22@", shortLabel: "POBLENOU • GLÒRIES", enName: "TORRE GLÒRIES • 22@ INNOVATION", streets: { ew: "Av. Diagonal", ns: "Rambla del Poblenou", stop: "Glòries / Poblenou (L1/L4/T4)" }, stationLabel: "GLÒRIES / 22@ • L1/L4/TRAM T4", metroLines: ["L1", "L4", "T4"], water: null }
+      ],
+      addLines: [
+        { code: "R2", num: "R2", name: "RODALIES R2 NORD AEROPORT (BCN–SANTS–PDG)", color: "#15803d", isExpress: true, districts: ["bcn_airport", "sants", "passeig_gracia"] },
+        { code: "T4", num: "T4", name: "TRAMBESÒS T4 (BARCELONETA–GLÒRIES–POBLENOU)", color: "#0d9488", districts: ["barceloneta", "poblenou"] }
+      ]
+    },
+    127: { // AMSTERDAM -> 9 stations, 9 lines (+IJ Ferry F3, Tram 4)
+      addDistricts: [
+        { id: "de_pijp", col: 4, row: 3, code: "PIJP", shortLabel: "DE PIJP • ALBERT CUYP", enName: "DE PIJP • ALBERT CUYP MARKET", streets: { ew: "Ceintuurbaan", ns: "Ferdinand Bolstraat", stop: "De Pijp Metro M52 / Tram 4" }, stationLabel: "DE PIJP • M52 / TRAM 4", metroLines: ["M52", "T4"], water: null },
+        { id: "sloterdijk", col: 1, row: 1, code: "SLOT", shortLabel: "SLOTERDIJK", enName: "AMSTERDAM SLOTERDIJK RAIL HUB", streets: { ew: "Haarlemmerweg", ns: "Orlyplein", stop: "Sloterdijk (M50/M51/NS)" }, stationLabel: "SLOTERDIJK • M50/M51/NS", metroLines: ["M50", "M51", "NS"], water: null }
+      ],
+      addLines: [
+        { code: "F3", num: "F3", name: "GVB FREE IJ FERRY (CENTRAAL–NOORD)", color: "#0284c7", districts: ["centraal", "noord"] },
+        { code: "T4", num: "T4", name: "GVB TRAM 4 (CENTRAAL–DAM–DE PIJP–ZUIDAS)", color: "#1d4ed8", districts: ["centraal", "dam", "de_pijp", "zuidas"] }
+      ]
+    },
+    123: { // VIENNA -> 9 stations, 9 lines (+U5 Ring/Karlsplatz)
+      addDistricts: [
+        { id: "karlsplatz", col: 4, row: 2, code: "KARL", shortLabel: "KARLSPLATZ • OPER", enName: "KARLSPLATZ • STAATSOPER • MUSIKVEREIN", streets: { ew: "Kärntner Ring", ns: "Wiedner Hauptstr.", stop: "Karlsplatz (U1/U2/U4/U5/Tram 1)" }, stationLabel: "KARLSPLATZ • U1/U2/U4/U5", metroLines: ["U1", "U2", "U4", "U5", "TR1"], water: null },
+        { id: "naschmarkt", col: 2, row: 3, code: "NASC", shortLabel: "NASCHMARKT • MQ", enName: "MUSEUMSQUARTIER • NASCHMARKT", streets: { ew: "Wienzeile", ns: "Mariahilfer Str.", stop: "Kettenbrückengasse / MQ (U2/U4)" }, stationLabel: "NASCHMARKT / MQ • U2/U4", metroLines: ["U2", "U4"], water: null }
+      ],
+      addLines: [
+        { code: "U5", num: "U5", name: "WIENER LINIEN U5 TURQUOISE (KARLSPLATZ–RING)", color: "#0d9488", districts: ["karlsplatz", "stephansplatz", "westbahnhof"] }
+      ]
+    },
+    116: { // LISBON -> 9 stations, 7 lines (+Tram 15E, CP Cascais)
+      addDistricts: [
+        { id: "chiado", col: 2, row: 2, code: "CHIA", shortLabel: "CHIADO • ROSSIO", enName: "BAIXA-CHIADO • ROSSIO STATION", streets: { ew: "Rua Garrett", ns: "Rua do Carmo", stop: "Baixa-Chiado (AZ/VD/T28)" }, stationLabel: "BAIXA-CHIADO • AZ/VD/T28", metroLines: ["AZ", "VD", "T28"], water: null },
+        { id: "cais_sodre", col: 1, row: 3, code: "CAIS", shortLabel: "CAIS DO SODRÉ", enName: "CAIS DO SODRÉ • TIME OUT MARKET", streets: { ew: "Av. 24 de Julho", ns: "Praça Duque Terceira", stop: "Cais do Sodré (VD/T15/CP)" }, stationLabel: "CAIS DO SODRÉ • VD/T15/CP", metroLines: ["VD", "T15", "CP"], water: { name: "TAGUS RIVER TEJO", color: "#0284c7", bridgeName: "🌉 CAIS DO SODRÉ PIER" } }
+      ],
+      addLines: [
+        { code: "T15", num: "15E", name: "CARRIS TRAM 15E (BAIXA–CAIS DO SODRÉ–BELÉM)", color: "#ca8a04", districts: ["baixa", "cais_sodre", "belem"] },
+        { code: "CP", num: "CP", name: "CP LINHA DE CASCAIS COASTAL RAIL", color: "#15803d", districts: ["cais_sodre", "belem"] }
+      ]
+    },
+    129: { // BRUSSELS -> 9 stations, 8 lines (+SNCB S1)
+      addDistricts: [
+        { id: "sablon", col: 2, row: 2, code: "SABL", shortLabel: "SABLON • ROYAL", enName: "PLACE DU GRAND SABLON • MONT DES ARTS", streets: { ew: "Rue de la Régence", ns: "Rue Haute", stop: "Petit Sablon / Porte de Namur (M2/M6/T92)" }, stationLabel: "SABLON • M2/M6/TRAM 92", metroLines: ["M2", "M6", "T92"], water: null },
+        { id: "ixelles", col: 4, row: 3, code: "IXEL", shortLabel: "IXELLES • FLAGEY", enName: "IXELLES PONDS • PLACE FLAGEY", streets: { ew: "Ch. d'Ixelles", ns: "Av. Louise", stop: "Flagey / Germoir (S1/T92)" }, stationLabel: "IXELLES FLAGEY • S1/T92", metroLines: ["S1", "T92"], water: null }
+      ],
+      addLines: [
+        { code: "S1", num: "S1", name: "SNCB/NMBS S-TRAIN S1 (NORD–MIDI–IXELLES)", color: "#0284c7", districts: ["nord", "grand_place", "midi", "ixelles"] }
+      ]
+    },
+    128: { // LUXEMBOURG -> 9 stations, 5 lines (+RGTR Bus, Pfaffenthal Funicular)
+      addDistricts: [
+        { id: "pfaffenthal", col: 3, row: 1, code: "PFAF", shortLabel: "PFAFFENTHAL", enName: "PFAFFENTHAL PANORAMIC LIFT • FUNICULAR", streets: { ew: "Rue Laurent Menager", ns: "Pont Grande-Duchesse", stop: "Pfaffenthal-Kirchberg (CFL/FUN/T1)" }, stationLabel: "PFAFFENTHAL • CFL / FUNICULAR", metroLines: ["CFL", "FUN", "T1"], water: null },
+        { id: "belval", col: 1, row: 4, code: "BELV", shortLabel: "BELVAL • UNI.LU", enName: "ESCH-BELVAL • UNIVERSITY & BLAST FURNACES", streets: { ew: "Av. du Rock'n'Roll", ns: "Av. de l'Université", stop: "Belval-Université (CFL/RGTR)" }, stationLabel: "BELVAL UNI • CFL / RGTR FREE", metroLines: ["CFL", "RGTR"], water: null }
+      ],
+      addLines: [
+        { code: "FUN", num: "FUN", name: "PFAFFENTHAL–KIRCHBERG FREE FUNICULAR", color: "#dc2626", districts: ["pfaffenthal", "kirchberg"] },
+        { code: "RGTR", num: "RGTR", name: "RGTR NATIONAL FREE EXPRESS BUS", color: "#0284c7", districts: ["gare_lux", "cloche_dor", "belval", "lux_airport"] }
+      ]
+    },
+    121: { // DUBLIN -> 9 stations, 6 lines (+Irish Rail Commuter, Dublin Bus Spine)
+      addDistricts: [
+        { id: "trinity", col: 4, row: 3, code: "TCD", shortLabel: "TRINITY • GRAFTON", enName: "TRINITY COLLEGE • GRAFTON ST", streets: { ew: "Nassau St", ns: "Grafton St", stop: "Trinity / Dawson Luas (GRN/DART)" }, stationLabel: "TRINITY / GRAFTON • LUAS GRN / DART", metroLines: ["GRN", "DART", "BUS"], water: null },
+        { id: "smithfield", col: 2, row: 2, code: "SMTH", shortLabel: "SMITHFIELD", enName: "SMITHFIELD SQUARE • JAMESON DISTILLERY", streets: { ew: "Benburb St", ns: "Smithfield Plaza", stop: "Smithfield Luas Red Line" }, stationLabel: "SMITHFIELD • LUAS RED / COMM", metroLines: ["RED", "COMM"], water: null }
+      ],
+      addLines: [
+        { code: "COMM", num: "COMM", name: "IRISH RAIL DUBLIN COMMUTER (HEUSTON–CONNOLLY)", color: "#15803d", districts: ["heuston", "smithfield", "connolly"] },
+        { code: "BUS", num: "C1", name: "DUBLIN BUS SPINE (O'CONNELL–TRINITY–HEUSTON)", color: "#eab308", districts: ["heuston", "oconnell", "trinity", "stephens_green"] }
+      ]
+    },
+    117: { // OSLO -> 9 stations, 9 lines (+F1 Nesodden Ferry, Trikk 19)
+      addDistricts: [
+        { id: "toeyen", col: 4, row: 2, code: "TØYN", shortLabel: "TØYEN • MUNCH", enName: "TØYEN BOTANICAL • ALL 5 T-BANE LINES", streets: { ew: "Økernveien", ns: "Tøyengata", stop: "Tøyen T-Bane (T1–T5)" }, stationLabel: "TØYEN • T1/T2/T3/T4/T5", metroLines: ["T1", "T2", "T3", "T4", "T5", "TR19"], water: null }
+      ],
+      addLines: [
+        { code: "F1", num: "B10", name: "RUTER ELECTRIC FJORD FERRY (AKER BRYGGE–OPERA)", color: "#0369a1", districts: ["aker_brygge", "bjorvika"] },
+        { code: "TR19", num: "19", name: "OSLO TRIKK 19 (MAJORSTUEN–OSLO S–TØYEN)", color: "#0284c7", districts: ["majorstuen", "nationaltheatret", "oslo_s", "toeyen"] }
+      ]
+    },
+    118: { // STOCKHOLM -> 9 stations
+      addDistricts: [
+        { id: "slussen", col: 4, row: 3, code: "SLUS", shortLabel: "SLUSSEN", enName: "SLUSSEN WATERFRONT • SÖDERMALM LOCK", streets: { ew: "Hornsgatan", ns: "Götgatan", stop: "Slussen (T13/T14/T17/T18/T19)" }, stationLabel: "SLUSSEN • RED & GREEN T-BANA", metroLines: ["T13", "T14", "T17", "T18", "T19"], water: { name: "LAKE MÄLAREN / SALTSJÖN", color: "#0284c7", bridgeName: "🌉 SLUSSEN GOLDEN BRIDGE" } },
+        { id: "odenplan", col: 2, row: 1, code: "ODEN", shortLabel: "ODENPLAN • VASASTAN", enName: "ODENPLAN • STOCKHOLM CITY LIBRARY", streets: { ew: "Odengatan", ns: "Sveavägen", stop: "Odenplan (T17/T18/T19/Pendeltåg J)" }, stationLabel: "ODENPLAN • GREEN T-BANA / J", metroLines: ["T17", "T18", "T19", "J"], water: null }
+      ]
+    },
+    119: { // COPENHAGEN -> 9 stations
+      addDistricts: [
+        { id: "frederiksberg", col: 2, row: 2, code: "FRBG", shortLabel: "FREDERIKSBERG", enName: "FREDERIKSBERG GARDENS • M1/M2/M3 HUB", streets: { ew: "Gammel Kongevej", ns: "Falkoner Allé", stop: "Frederiksberg Metro (M1/M2/M3)" }, stationLabel: "FREDERIKSBERG • M1/M2/M3", metroLines: ["M1", "M2", "M3"], water: null },
+        { id: "nordhavn", col: 4, row: 1, code: "NORD", shortLabel: "NORDHAVN", enName: "NORDHAVN HARBOURFRONT • M4 & S-TOG", streets: { ew: "Århusgade", ns: "Kalkbrænderiløbskaj", stop: "Nordhavn (M4/SA/SB/SC/SE)" }, stationLabel: "NORDHAVN • M4 / S-TOG", metroLines: ["M4", "SA", "SB", "SC", "SE"], water: { name: "ØRESUND HARBOUR", color: "#0284c7", bridgeName: "🌉 NORDHAVN QUAY" } }
+      ]
+    },
+    122: { // HELSINKI -> 9 stations, 7 lines (+Jokeri Light Rail 15)
+      addDistricts: [
+        { id: "kallio", col: 4, row: 2, code: "KALL", shortLabel: "KALLIO • SÖRNÄINEN", enName: "KALLIO CHURCH • SÖRNÄINEN METRO", streets: { ew: "Helsinginkatu", ns: "Hämeentie", stop: "Sörnäinen Metro (M1/M2/T4)" }, stationLabel: "KALLIO / SÖRNÄINEN • M1/M2", metroLines: ["M1", "M2", "T4", "T15"], water: null },
+        { id: "espoo", col: 1, row: 2, code: "AALT", shortLabel: "AALTO • OTANIEMI", enName: "OTANIEMI • AALTO UNIVERSITY TECH HUB", streets: { ew: "Otaniementie", ns: "Tietotie", stop: "Aalto-yliopisto (M1/M2/T15)" }, stationLabel: "AALTO UNI • M1/M2 / JOKERI 15", metroLines: ["M1", "M2", "T15"], water: null }
+      ],
+      addLines: [
+        { code: "T15", num: "15", name: "RAIDE-JOKERI LIGHT RAIL 15 (AALTO–PASILA–EAST)", color: "#0d9488", districts: ["espoo", "pasila", "kallio"] }
+      ]
+    },
+    120: { // REYKJAVÍK -> 9 stations, 5 lines (+Strætó 6)
+      addDistricts: [
+        { id: "hallgrimskirkja", col: 4, row: 3, code: "HALL", shortLabel: "HALLGRÍMSKIRKJA", enName: "HALLGRÍMSKIRKJA • SKÓLAVÖRÐUSTÍGUR", streets: { ew: "Skólavörðustígur", ns: "Eiríksgata", stop: "Hallgrímskirkja (S1/S3/S6)" }, stationLabel: "HALLGRÍMSKIRKJA • STRÆTÓ 1/6", metroLines: ["S1", "S3", "S6"], water: null },
+        { id: "grotta", col: 1, row: 2, code: "GROT", shortLabel: "GRÓTTA LIGHTHOUSE", enName: "GRÓTTA PENINSULA • NORTHERN LIGHTS", streets: { ew: "Suðurströnd", ns: "Norðurströnd", stop: "Seltjarnarnes / Grótta (S14/S6)" }, stationLabel: "GRÓTTA • STRÆTÓ 6/14", metroLines: ["S14", "S6"], water: { name: "FAXAFLÓI BAY", color: "#0c4a6e", bridgeName: "🌉 GRÓTTA CAUSEWAY" } }
+      ],
+      addLines: [
+        { code: "S6", num: "6", name: "STRÆTÓ LINE 6 (GRÓTTA–DOWNTOWN–HALLGRÍMSKIRKJA)", color: "#0284c7", districts: ["grotta", "laugavegur", "hallgrimskirkja", "hlemmur"] }
+      ]
+    },
+    126: { // AUCKLAND -> 9 stations, 7 lines (+Northern Express NX1, Devonport Ferry)
+      addDistricts: [
+        { id: "viaduct", col: 4, row: 2, code: "VIAD", shortLabel: "VIADUCT • SKY TOWER", enName: "VIADUCT HARBOUR • WYNYARD QUARTER", streets: { ew: "Quay St", ns: "Customs St W", stop: "Downtown Ferry / Britomart (FRY/CRL/NX1)" }, stationLabel: "VIADUCT • FERRY / CRL / NX1", metroLines: ["CRL", "FRY", "NX1"], water: { name: "WAITEMATĀ HARBOUR", color: "#0284c7", bridgeName: "🌉 WYNYARD CROSSING" } },
+        { id: "mt_eden", col: 2, row: 1, code: "EDEN", shortLabel: "MAUNGAWHAU • MT EDEN", enName: "MT EDEN CRATER • CRL MAUNGAWHAU STA", streets: { ew: "Mt Eden Rd", ns: "Dominion Rd", stop: "Maungawhau CRL Station (CRL/WST)" }, stationLabel: "MAUNGAWHAU • CRL / WESTERN", metroLines: ["CRL", "WST"], water: null }
+      ],
+      addLines: [
+        { code: "NX1", num: "NX1", name: "AT NORTHERN EXPRESS NX1 (HARBOUR BRIDGE)", color: "#1d4ed8", isExpress: true, districts: ["britomart", "viaduct", "devonport"] },
+        { code: "FRY", num: "FRY", name: "FULLERS WAITEMATĀ HARBOUR FERRY", color: "#0891b2", districts: ["britomart", "viaduct", "devonport"] }
+      ]
+    }
+  };
+
+  for (const [zidStr, exp] of Object.entries(WORLD_CITY_EXPANSIONS)) {
+    const atlas = WORLD_CITY_ATLAS[parseInt(zidStr, 10)];
+    if (!atlas) continue;
+    const usedCells = new Set(atlas.districts.map((d) => `${d.col}_${d.row}`));
+    const usedIds = new Set(atlas.districts.map((d) => d.id));
+    for (const nd of exp.addDistricts || []) {
+      const ck = `${nd.col}_${nd.row}`;
+      if (usedCells.has(ck) || usedIds.has(nd.id)) continue;
+      atlas.districts.push(nd);
+      usedCells.add(ck);
+      usedIds.add(nd.id);
+    }
+    const existingLineCodes = new Set((atlas.metroLines || []).map((l) => l.code));
+    for (const nl of exp.addLines || []) {
+      if (existingLineCodes.has(nl.code)) continue;
+      atlas.metroLines.push(nl);
+      existingLineCodes.add(nl.code);
+    }
+    // Sync each newly added station's metroLines codes back into atlas.metroLines[].districts
+    for (const nd of exp.addDistricts || []) {
+      for (const lCode of nd.metroLines || []) {
+        const lineObj = (atlas.metroLines || []).find((l) => l.code === lCode);
+        if (lineObj && Array.isArray(lineObj.districts) && !lineObj.districts.includes(nd.id)) {
+          lineObj.districts.push(nd.id);
+        }
+      }
+    }
+  }
 
   // Build a Real-Geography Multi-District Open-World Metropolitan City Map for ANY Global World City (7x5 Grid = 8,960 x 5,200)!
   function buildWorldCityRegion(cfg) {
@@ -2545,14 +3014,14 @@
       { code: "MAG",  num: "磁浮",   name: "SHANGHAI MAGLEV 磁浮线 431 km/h",  color: "#06b6d4", dark: "#0e7490", isMaglev: true,  districts: ["longyang", "pvg"] },
       { code: "APX",  num: "机场",   name: "AIRPORT LINK 市域机场线 160 km/h", color: "#0284c7", dark: "#0c4a6e", isExpress: true, districts: ["hongqiao", "pvg"] },
       { code: "M1",   num: "1",     name: "METRO LINE 1 地铁1号线",           color: "#e4002b", dark: "#7f1d1d", districts: ["hongkou", "bund", "xuhui"] },
-      { code: "M2",   num: "2",     name: "METRO LINE 2 地铁2号线",           color: "#16a34a", dark: "#14532d", districts: ["hongqiao", "jingan", "bund", "lujiazui", "longyang", "zhangjiang", "pvg"] },
-      { code: "M3",   num: "3",     name: "METRO LINE 3 地铁3号线",           color: "#eab308", dark: "#854d0e", districts: ["hongkou", "xuhui"] },
-      { code: "M4",   num: "4",     name: "METRO LINE 4 地铁4号线(环线)",      color: "#7e22ce", dark: "#4c1d95", districts: ["hongkou", "lujiazui", "xuhui", "jingan"] },
+      { code: "M2",   num: "2",     name: "METRO LINE 2 地铁2号线",           color: "#16a34a", dark: "#14532d", districts: ["hongqiao", "zhongshan_park", "jingan", "bund", "lujiazui", "century_ave", "longyang", "zhangjiang", "pvg"] },
+      { code: "M3",   num: "3",     name: "METRO LINE 3 地铁3号线",           color: "#eab308", dark: "#854d0e", districts: ["hongkou", "zhongshan_park", "xuhui"] },
+      { code: "M4",   num: "4",     name: "METRO LINE 4 地铁4号线(环线)",      color: "#7e22ce", dark: "#4c1d95", districts: ["hongkou", "zhongshan_park", "lujiazui", "century_ave", "xuhui", "jingan"] },
       { code: "M5",   num: "5",     name: "METRO LINE 5 地铁5号线",           color: "#a855f7", dark: "#581c87", districts: ["xuhui"] },
-      { code: "M6",   num: "6",     name: "METRO LINE 6 地铁6号线",           color: "#db2777", dark: "#831843", districts: ["lujiazui", "expo"] },
+      { code: "M6",   num: "6",     name: "METRO LINE 6 地铁6号线",           color: "#db2777", dark: "#831843", districts: ["lujiazui", "century_ave", "expo"] },
       { code: "M7",   num: "7",     name: "METRO LINE 7 地铁7号线",           color: "#f97316", dark: "#9a3412", districts: ["jingan", "expo", "longyang"] },
       { code: "M8",   num: "8",     name: "METRO LINE 8 地铁8号线",           color: "#0ea5e9", dark: "#0369a1", districts: ["yangpu", "hongkou", "bund", "expo"] },
-      { code: "M9",   num: "9",     name: "METRO LINE 9 地铁9号线",           color: "#38bdf8", dark: "#0369a1", districts: ["xuhui", "lujiazui"] },
+      { code: "M9",   num: "9",     name: "METRO LINE 9 地铁9号线",           color: "#38bdf8", dark: "#0369a1", districts: ["xuhui", "lujiazui", "century_ave"] },
       { code: "M10",  num: "10",    name: "METRO LINE 10 地铁10号线",         color: "#c084fc", dark: "#6b21a8", districts: ["hongqiao", "xuhui", "bund", "hongkou", "yangpu"] },
       { code: "M11",  num: "11",    name: "METRO LINE 11 地铁11号线(迪士尼)",  color: "#881337", dark: "#4c0519", districts: ["xuhui", "expo"] },
       { code: "M12",  num: "12",    name: "METRO LINE 12 地铁12号线",         color: "#0f766e", dark: "#134e4a", districts: ["xuhui", "jingan", "hongkou"] },
@@ -2571,9 +3040,19 @@
         id: "pvg", shortLabel: "浦东机场 PVG", enName: "PUDONG INT'L AIRPORT PVG (OUTSIDE S20)", zhName: "浦东国际机场 (外环外 • 东海之滨)",
         ringZone: "外环外 • S1 迎宾高速",
         metroLines: ["MAG", "M2", "APX"],
+        metroStationKind: "elevated",
         landmarkStyle: "shanghai_pvg", landmarkLabel: "✈️ SHANGHAI PUDONG INT'L (PVG)",
         stationStyle: "intl_shanghai_pvg", stationLabel: "✈ 浦东国际机场 PVG • 国际航站楼", metroLineCode: "M2", metroLineColor: "#16a34a",
-        streets: { ew: "迎宾大道 Yingbin Ave", ns: "启航路 Qihang Rd", stop: "浦东机场站 (磁浮431/M2/市域机场线)" },
+        shopDoor: { shopId: "sh_pvg_dutyfree", label: "🛍️ 日上免税行 SUNRISE DUTY FREE", awning: "#be123c", storeColor: "#0f172a", displayKind: "luxury" },
+        storefronts: {
+          nwSign: "🛍️ 日上免税行 • SUNRISE DUTY FREE",
+          nwAccent: "#be123c",
+          swLeft: { label: "✈️ 中国东方航空 VIP", color: "#1d4ed8", kind: "glass" },
+          swRight: { label: "☕ MANNER • T2 航站楼", color: "#0f172a", kind: "cafe" },
+          seLeft: { label: "🛍️ T1/T2 免税精品廊", color: "#be123c", kind: "mall" },
+          seRight: { label: "🚄 磁浮431高架站厅", color: "#0284c7", kind: "glass" }
+        },
+        streets: { ew: "迎宾大道 Yingbin Ave", ns: "启航路 Qihang Rd", stop: "浦东机场站 (高架磁浮431 / 地下M2 / 市域机场线)" },
         water: { name: "EAST CHINA SEA 东海", color: "#0c4a6e", bridgeName: "🌉 S1 AIRPORT CAUSEWAY" },
         highway: SH_HW_S1, profile: SH_TECH_PROF
       },
@@ -2582,20 +3061,40 @@
         id: "lujiazui", shortLabel: "陆家嘴 LUJIAZUI", enName: "LUJIAZUI • PUDONG (INNER RING)", zhName: "陆家嘴金融城 (内环内 • 632m上海中心)",
         ringZone: "内环内 • 浦东滨江",
         metroLines: ["M2", "M4", "M6", "M9", "M14"],
+        metroStationKind: "underground",
         landmarkStyle: "shanghai_lujiazui", landmarkLabel: "🏙️ SHANGHAI TOWER 632m • 陆家嘴三件套",
-        stationStyle: "intl_shanghai_metro", stationLabel: "陆家嘴 • M2/M14/M4/M6/M9", metroLineCode: "M2", metroLineColor: "#16a34a",
-        streets: { ew: "世纪大道 Century Ave", ns: "陆家嘴环路 Lujiazui Ring", stop: "陆家嘴 / 世纪大道站 (M2/M4/M6/M9/M14)" },
+        stationStyle: "intl_shanghai_metro", stationLabel: "陆家嘴 地下站 • M2/M14", metroLineCode: "M2", metroLineColor: "#16a34a",
+        shopDoor: { shopId: "sh_ifc_mall", label: "🏬 国金中心 IFC MALL • % ARABICA", awning: "#0284c7", storeColor: "#0f172a", displayKind: "mall" },
+        storefronts: {
+          nwSign: "🏬 上海国金中心 • SHANGHAI IFC MALL",
+          nwAccent: "#0284c7",
+          swLeft: { label: "🏦 汇丰 HSBC • 中国银行", color: "#1e3a8a", kind: "glass" },
+          swRight: { label: "☕ % ARABICA • MANNER", color: "#18181b", kind: "cafe" },
+          seLeft: { label: "🏬 正大广场 SUPER BRAND", color: "#0369a1", kind: "mall" },
+          seRight: { label: "🍎 APPLE 浦东旗舰店", color: "#334155", kind: "glass" }
+        },
+        streets: { ew: "世纪大道 Century Ave", ns: "陆家嘴环路 Lujiazui Ring", stop: "陆家嘴地下站 (M2/M14 地下出入口)" },
         water: { name: "HUANGPU RIVER 黄浦江", color: "#0369a1", bridgeName: "🌉 LUJIAZUI RIVERSIDE 滨江" },
         highway: SH_HW_YANAN, profile: SH_GLASS_PROF
       },
       {
         col: 4, row: 3, code: "BUND", major: true,
-        id: "bund", shortLabel: "外滩 THE BUND", enName: "THE BUND • HUANGPU (INNER RING)", zhName: "外滩 • 黄浦区 (内环内)",
+        id: "bund", shortLabel: "外滩 THE BUND", enName: "THE BUND • HUANGPU (INNER RING)", zhName: "外滩 • 南京东路 (内环内)",
         ringZone: "内环内 • 浦西外滩",
         metroLines: ["M1", "M2", "M8", "M10", "M14"],
+        metroStationKind: "underground",
         landmarkStyle: "shanghai_bund", landmarkLabel: "🏛️ THE BUND • 和平饭店 & 海关大楼",
-        stationStyle: "intl_shanghai_metro", stationLabel: "南京东路 • 人民广场 M1/M2/M8/M10", metroLineCode: "M2", metroLineColor: "#16a34a",
-        streets: { ew: "南京东路 Nanjing E. Rd", ns: "中山东一路 The Bund", stop: "南京东路 / 人民广场 (M1/M2/M8/M10/M14)" },
+        stationStyle: "intl_shanghai_metro", stationLabel: "南京东路 地下站 • M2/M10", metroLineCode: "M2", metroLineColor: "#16a34a",
+        shopDoor: { shopId: "shanghai_shop", label: "🏛️ 和平饭店爵士廊 • 南京路", awning: "#065f46", storeColor: "#1f2937", displayKind: "heritage" },
+        storefronts: {
+          nwSign: "🏛️ 和平饭店 • PEACE HOTEL & NANJING RD",
+          nwAccent: "#065f46",
+          swLeft: { label: "🏬 永安百货 WING ON 1918", color: "#78350f", kind: "heritage" },
+          swRight: { label: "🛍️ 南京路步行街 NANJING RD", color: "#991b1b", kind: "mall" },
+          seLeft: { label: "🏦 浦发银行 • 外滩12号", color: "#1e3a8a", kind: "heritage" },
+          seRight: { label: "🎷 老爵士酒吧 JAZZ BAR", color: "#064e3b", kind: "cafe" }
+        },
+        streets: { ew: "南京东路 Nanjing E. Rd", ns: "中山东一路 The Bund", stop: "南京东路 / 人民广场地下站 (M1/M2/M8/M10)" },
         water: { name: "HUANGPU RIVER 黄浦江", color: "#0369a1", bridgeName: "🌉 YAN'AN TUNNEL 外滩江畔" },
         highway: SH_HW_YANAN, profile: SH_BUND_PROF
       },
@@ -2604,20 +3103,40 @@
         id: "jingan", shortLabel: "静安 JING'AN", enName: "JING'AN • NANJING W. (INNER RING)", zhName: "静安寺 • 南京西路 (内环内)",
         ringZone: "内环内 • 静安寺",
         metroLines: ["M2", "M4", "M7", "M12", "M13", "M14"],
+        metroStationKind: "underground",
         landmarkStyle: "shanghai_jingan", landmarkLabel: "⛩️ JING'AN TEMPLE • 静安寺",
-        stationStyle: "intl_shanghai_metro", stationLabel: "静安寺 • M2/M7/M12/M13/M14", metroLineCode: "M7", metroLineColor: "#f97316",
-        streets: { ew: "南京西路 Nanjing W. Rd", ns: "常德路 Changde Rd", stop: "静安寺枢纽站 (M2/M7/M12/M13/M14)" },
+        stationStyle: "intl_shanghai_metro", stationLabel: "静安寺 地下枢纽 • M2/M7/M14", metroLineCode: "M7", metroLineColor: "#f97316",
+        shopDoor: { shopId: "sh_jingan_kerry", label: "💎 恒隆广场 PLAZA 66 • 嘉里中心", awning: "#b45309", storeColor: "#292524", displayKind: "luxury" },
+        storefronts: {
+          nwSign: "💎 恒隆广场 PLAZA 66 • 静安嘉里中心",
+          nwAccent: "#b45309",
+          swLeft: { label: "☕ 星巴克臻选烘焙工坊 ROASTERY", color: "#78350f", kind: "cafe" },
+          swRight: { label: "🛍️ 兴业太古汇 HKRI TAIKOO HUI", color: "#1c1917", kind: "mall" },
+          seLeft: { label: "🏨 静安香格里拉 SHANGRI-LA", color: "#0f172a", kind: "glass" },
+          seRight: { label: "🏬 芮欧百货 RÉEL • 久光百货", color: "#92400e", kind: "mall" }
+        },
+        streets: { ew: "南京西路 Nanjing W. Rd", ns: "常德路 Changde Rd", stop: "静安寺地下枢纽站 (M2/M7/M14)" },
         water: null,
         highway: SH_HW_YANAN, profile: SH_JINGAN_PROF
       },
       {
         col: 3, row: 4, code: "XH", major: true,
-        id: "xuhui", shortLabel: "徐汇 XUHUI", enName: "XUHUI • FRENCH CONC. (INNER RING)", zhName: "徐家汇 • 法租界 (内环西南)",
+        id: "xuhui", shortLabel: "徐汇 XUHUI", enName: "XUHUI • FRENCH CONC. (INNER RING)", zhName: "徐家汇 • 衡复梧桐区 (内环西南)",
         ringZone: "内环内 • 徐家汇",
         metroLines: ["M1", "M3", "M4", "M5", "M9", "M10", "M11", "M12", "M15"],
+        metroStationKind: "underground",
         landmarkStyle: "shanghai_xuhui", landmarkLabel: "⛪ XUJIAHUI CATHEDRAL • 徐家汇",
-        stationStyle: "intl_shanghai_metro", stationLabel: "徐家汇 • M1/M3/M4/M9/M11/M15", metroLineCode: "M1", metroLineColor: "#e4002b",
-        streets: { ew: "淮海中路 Huaihai M. Rd", ns: "衡山路 Hengshan Rd", stop: "徐家汇站 (M1/M3/M4/M5/M9/M11/M15)" },
+        stationStyle: "intl_shanghai_metro", stationLabel: "徐家汇 地下站 • M1/M9/M11", metroLineCode: "M1", metroLineColor: "#e4002b",
+        shopDoor: { shopId: "sh_xuhui_wukang", label: "☕ 武康路咖啡 • 徐家汇书院", awning: "#9a3412", storeColor: "#451a03", displayKind: "books" },
+        storefronts: {
+          nwSign: "☕ 武康路梧桐咖啡 • 徐家汇书院 ZIKAWEI",
+          nwAccent: "#9a3412",
+          swLeft: { label: "📚 徐家汇书院 ZIKAWEI LIBRARY", color: "#7c2d12", kind: "books" },
+          swRight: { label: "🥐 安福路手作烘焙 ANFU CAFÉ", color: "#b45309", kind: "cafe" },
+          seLeft: { label: "🏬 港汇恒隆 GRAND GATEWAY 66", color: "#1e3a8a", kind: "mall" },
+          seRight: { label: "🔮 美罗城 METRO CITY", color: "#0284c7", kind: "glass" }
+        },
+        streets: { ew: "淮海中路 Huaihai M. Rd", ns: "衡山路 Hengshan Rd", stop: "徐家汇地下站 (M1/M9/M11)" },
         water: null,
         highway: SH_HW_INNER, profile: SH_XUHUI_PROF
       },
@@ -2626,9 +3145,19 @@
         id: "hongkou", shortLabel: "虹口 HONGKOU", enName: "HONGKOU • NORTH BUND (INNER RING)", zhName: "虹口 • 北外滩 (内环北)",
         ringZone: "内环内 • 虹口北外滩",
         metroLines: ["M1", "M3", "M4", "M8", "M10", "M12"],
+        metroStationKind: "elevated",
         landmarkStyle: "shanghai_hongkou", landmarkLabel: "🌉 NORTH BUND • 白玉兰广场 & 外白渡桥",
-        stationStyle: "intl_shanghai_metro", stationLabel: "北外滩 • M3/M4/M8/M10/M12", metroLineCode: "M12", metroLineColor: "#0f766e",
-        streets: { ew: "东大名路 E. Daming Rd", ns: "四川北路 N. Sichuan Rd", stop: "北外滩 • 国际客运中心 (M3/M4/M8/M10/M12)" },
+        stationStyle: "intl_shanghai_metro", stationLabel: "虹口高架站 • M3明珠线 / M12", metroLineCode: "M3", metroLineColor: "#eab308",
+        shopDoor: { shopId: "sh_north_bund", label: "🏬 北外滩来福士 • 白玉兰广场", awning: "#0369a1", storeColor: "#0c4a6e", displayKind: "mall" },
+        storefronts: {
+          nwSign: "🏬 北外滩来福士 • RAFFLES CITY NORTH BUND",
+          nwAccent: "#0369a1",
+          swLeft: { label: "🏢 白玉兰广场 MAGNOLIA PLAZA", color: "#0284c7", kind: "glass" },
+          swRight: { label: "🎭 1933老场坊 ART HUB", color: "#475569", kind: "heritage" },
+          seLeft: { label: "🧋 喜茶 HEYTEA • 滨江咖啡", color: "#0f172a", kind: "cafe" },
+          seRight: { label: "⛵ 北外滩国际客运中心", color: "#0369a1", kind: "glass" }
+        },
+        streets: { ew: "东大名路 E. Daming Rd", ns: "四川北路 N. Sichuan Rd", stop: "虹口高架站 (M3高架明珠线 / M12地下)" },
         water: { name: "SUZHOU CREEK 苏州河", color: "#0369a1", bridgeName: "🌉 WAIBAIDU BRIDGE 外白渡桥" },
         highway: SH_HW_INNER, profile: SH_BUND_PROF
       },
@@ -2637,9 +3166,19 @@
         id: "yangpu", shortLabel: "杨浦 YANGPU", enName: "YANGPU • WUJIAOCHANG (MIDDLE RING)", zhName: "杨浦 • 五角场复旦 (中环东北)",
         ringZone: "中环高架 • 浦西杨浦",
         metroLines: ["M8", "M10", "M18"],
+        metroStationKind: "underground",
         landmarkStyle: "shanghai_yangpu", landmarkLabel: "🥚 WUJIAOCHANG & FUDAN • 五角场彩蛋",
-        stationStyle: "intl_shanghai_metro", stationLabel: "五角场 • 复旦 M8/M10/M18", metroLineCode: "M10", metroLineColor: "#c084fc",
-        streets: { ew: "邯郸路 Handan Rd", ns: "淞沪路 Songhu Rd", stop: "五角场 / 复旦站 (M8/M10/M18)" },
+        stationStyle: "intl_shanghai_metro", stationLabel: "五角场 地下站 • M10/M18", metroLineCode: "M10", metroLineColor: "#c084fc",
+        shopDoor: { shopId: "sh_yangpu_fudan", label: "📚 大学路创智天地 • 复旦书局", awning: "#1d4ed8", storeColor: "#1e3a8a", displayKind: "books" },
+        storefronts: {
+          nwSign: "📚 大学路创智天地 KIC • 复旦书局",
+          nwAccent: "#1d4ed8",
+          swLeft: { label: "🎓 复旦大学 FUDAN UNIV", color: "#1e3a8a", kind: "books" },
+          swRight: { label: "🧋 霸王茶姬 CHAGEE • 大学路", color: "#991b1b", kind: "cafe" },
+          seLeft: { label: "🏬 五角场合生汇 HOPSON ONE", color: "#0284c7", kind: "mall" },
+          seRight: { label: "💡 哔哩哔哩 / KIC 科创中心", color: "#ec4899", kind: "glass" }
+        },
+        streets: { ew: "邯郸路 Handan Rd", ns: "淞沪路 Songhu Rd", stop: "五角场 / 江湾体育场地下站 (M10/M18)" },
         water: null,
         highway: SH_HW_MIDDLE, profile: SH_JINGAN_PROF
       },
@@ -2648,9 +3187,19 @@
         id: "hongqiao", shortLabel: "虹桥 HONGQIAO", enName: "HONGQIAO HSR • SHA (OUTSIDE S20)", zhName: "虹桥枢纽 • 四叶草 (外环西)",
         ringZone: "外环外 • 虹桥商务区",
         metroLines: ["M2", "M10", "M15", "M17", "APX"],
+        metroStationKind: "underground",
         landmarkStyle: "shanghai_hongqiao", landmarkLabel: "🍀 HONGQIAO HUB • 四叶草 & 虹桥高铁",
         stationStyle: "intl_shanghai_hub", stationLabel: "✈ 虹桥国际机场 SHA • 航站楼", metroLineCode: "M17", metroLineColor: "#b45309",
-        streets: { ew: "申长路 Shenchang Rd", ns: "虹桥路 Hongqiao Rd", stop: "虹桥火车站 (M2/M10/M17/市域机场线)" },
+        shopDoor: { shopId: "sh_hongqiao_hub", label: "🏬 虹桥天地 THE HUB • 高铁廊", awning: "#0369a1", storeColor: "#1e293b", displayKind: "mall" },
+        storefronts: {
+          nwSign: "🏬 虹桥天地 THE HUB • 商务购物中心",
+          nwAccent: "#0369a1",
+          swLeft: { label: "🍀 国家会展中心 NECC", color: "#047857", kind: "glass" },
+          swRight: { label: "☕ 瑞幸咖啡 LUCKIN • 高铁站", color: "#1d4ed8", kind: "cafe" },
+          seLeft: { label: "🚄 虹桥火车站 HSR HUB", color: "#0f172a", kind: "glass" },
+          seRight: { label: "🛍️ 龙湖虹桥天街", color: "#0284c7", kind: "mall" }
+        },
+        streets: { ew: "申长路 Shenchang Rd", ns: "虹桥路 Hongqiao Rd", stop: "虹桥火车站地下换乘 (M2/M10/M17/机场线)" },
         water: null,
         highway: SH_HW_OUTER, profile: SH_TECH_PROF
       },
@@ -2659,9 +3208,19 @@
         id: "zhangjiang", shortLabel: "张江 ZHANGJIANG", enName: "ZHANGJIANG SCIENCE CITY (MIDDLE RING)", zhName: "张江科学城 (中环东 • 浦东)",
         ringZone: "中环高架 • 张江科学城",
         metroLines: ["M2", "M13", "M16"],
+        metroStationKind: "elevated",
         landmarkStyle: "shanghai_zhangjiang", landmarkLabel: "🔬 ZHANGJIANG SCIENCE GATE • 张江科学之门",
-        stationStyle: "intl_shanghai_metro", stationLabel: "张江高科 • 科学城 M2/M13/M16", metroLineCode: "M13", metroLineColor: "#ec4899",
-        streets: { ew: "祖冲之路 Zuchongzhi Rd", ns: "科苑路 Keyuan Rd", stop: "张江高科站 (M2/M13/M16)" },
+        stationStyle: "intl_shanghai_metro", stationLabel: "张江高科 高架站 • M2/M16", metroLineCode: "M16", metroLineColor: "#14b8a6",
+        shopDoor: { shopId: "sh_zhangjiang_lab", label: "🔬 张江人工智能岛 • 芯片实验室", awning: "#0891b2", storeColor: "#0f172a", displayKind: "tech" },
+        storefronts: {
+          nwSign: "🔬 张江人工智能岛 • AI & CHIP LAB",
+          nwAccent: "#0891b2",
+          swLeft: { label: "🧬 张江科学会堂 SCIENCE HALL", color: "#0e7490", kind: "glass" },
+          swRight: { label: "💻 半导体芯片研发园 FAB LAB", color: "#1e293b", kind: "tech" },
+          seLeft: { label: "🏬 长泰广场 CHAMTIME PLAZA", color: "#0369a1", kind: "mall" },
+          seRight: { label: "☕ 纳贤路科技咖啡 TECH CAFÉ", color: "#0f172a", kind: "cafe" }
+        },
+        streets: { ew: "祖冲之路 Zuchongzhi Rd", ns: "科苑路 Keyuan Rd", stop: "张江高科高架站 (高架M16/M2 / 地下M13)" },
         water: null,
         highway: SH_HW_MIDDLE, profile: SH_TECH_PROF
       },
@@ -2670,22 +3229,84 @@
         id: "longyang", shortLabel: "龙阳磁浮 MAGLEV", enName: "LONGYANG RD • MAGLEV 431 (INNER RING SE)", zhName: "龙阳路磁浮总站 (内环东南)",
         ringZone: "内环高架 • 龙阳路磁浮",
         metroLines: ["MAG", "M2", "M7", "M16", "M18"],
+        metroStationKind: "elevated",
         landmarkStyle: "shanghai_longyang", landmarkLabel: "🚄 MAGLEV 431 km/h • 龙阳路磁浮总站",
-        stationStyle: "intl_shanghai_maglev", stationLabel: "🚄 龙阳路 • 磁浮/M2/M7/M16/M18", metroLineCode: "MAG", metroLineColor: "#06b6d4",
-        streets: { ew: "龙阳路 Longyang Rd", ns: "白杨路 Baiyang Rd", stop: "龙阳路磁浮总站 (磁浮431/M2/M7/M16/M18)" },
+        stationStyle: "intl_shanghai_maglev", stationLabel: "🚄 龙阳路高架站 • 磁浮431/M16", metroLineCode: "MAG", metroLineColor: "#06b6d4",
+        shopDoor: { shopId: "sh_longyang_plaza", label: "🏬 浦东嘉里城 • 世纪公园运动馆", awning: "#15803d", storeColor: "#14532d", displayKind: "mall" },
+        storefronts: {
+          nwSign: "🏬 浦东嘉里城 KERRY PARKSIDE • 世纪公园",
+          nwAccent: "#15803d",
+          swLeft: { label: "🏢 新国际博览中心 SNIEC", color: "#0369a1", kind: "glass" },
+          swRight: { label: "🌳 世纪公园 CENTURY PARK", color: "#166534", kind: "cafe" },
+          seLeft: { label: "🚄 上海磁浮展示馆 MAGLEV", color: "#0e7490", kind: "tech" },
+          seRight: { label: "🏬 龙阳广场 LONGYANG PLAZA", color: "#1e3a8a", kind: "mall" }
+        },
+        streets: { ew: "龙阳路 Longyang Rd", ns: "白杨路 Baiyang Rd", stop: "龙阳路高架磁浮/M16枢纽站 (地下M2/M7/M18)" },
         water: null,
         highway: SH_HW_INNER, profile: SH_TECH_PROF
       },
       {
         col: 5, row: 5, code: "EXPO", major: true,
-        id: "expo", shortLabel: "世博 EXPO", enName: "EXPO • QIANTAN (INNER RING SOUTH)", zhName: "世博园 • 中华艺术宫 (内环南)",
+        id: "expo", shortLabel: "世博 EXPO", enName: "EXPO • QIANTAN (INNER RING SOUTH)", zhName: "世博园 • 前滩太古里 (内环南)",
         ringZone: "内环高架 • 世博滨江",
         metroLines: ["M6", "M7", "M8", "M11", "M13", "PJ"],
+        metroStationKind: "underground",
         landmarkStyle: "shanghai_expo", landmarkLabel: "🏯 CHINA ART MUSEUM • 中华艺术宫 (世博)",
-        stationStyle: "intl_shanghai_metro", stationLabel: "中华艺术宫 • M6/M7/M8/M11/M13/浦江", metroLineCode: "M8", metroLineColor: "#0ea5e9",
-        streets: { ew: "世博大道 Expo Ave", ns: "上南路 Shangnan Rd", stop: "中华艺术宫 / 东方体育中心 (M6/M7/M8/M11/M13/浦江)" },
+        stationStyle: "intl_shanghai_metro", stationLabel: "中华艺术宫 地下站 • M8/M7", metroLineCode: "M8", metroLineColor: "#0ea5e9",
+        shopDoor: { shopId: "sh_qiantan_taikooli", label: "🛍️ 前滩太古里 • 茑屋书店", awning: "#78350f", storeColor: "#1c1917", displayKind: "luxury" },
+        storefronts: {
+          nwSign: "🛍️ 前滩太古里 QIANTAN TAIKOO LI • 茑屋书店",
+          nwAccent: "#92400e",
+          swLeft: { label: "🏟️ 梅赛德斯奔驰文化中心 ARENA", color: "#0284c7", kind: "glass" },
+          swRight: { label: "📚 茑屋书店 TSUTAYA BOOKS", color: "#78350f", kind: "books" },
+          seLeft: { label: "🏛️ 世博源 EXPO PLACE", color: "#991b1b", kind: "mall" },
+          seRight: { label: "☕ 滨江咖啡慢跑道 RIVERSIDE", color: "#1c1917", kind: "cafe" }
+        },
+        streets: { ew: "世博大道 Expo Ave", ns: "上南路 Shangnan Rd", stop: "中华艺术宫 / 东方体育中心地下站 (M6/M7/M8/M11)" },
         water: { name: "HUANGPU RIVER 黄浦江", color: "#0369a1", bridgeName: "🌉 LUPU BRIDGE 卢浦大桥" },
         highway: SH_HW_INNER, profile: SH_EXPO_PROF
+      },
+      {
+        col: 2, row: 3, code: "ZS", major: true,
+        id: "zhongshan_park", shortLabel: "中山公园 ZHONGSHAN", enName: "ZHONGSHAN PARK • CLOUD NINE (CHANGNING)", zhName: "中山公园 • 龙之梦枢纽 (长宁内/中环)",
+        ringZone: "中环/内环 • 长宁中山公园",
+        metroLines: ["M2", "M3", "M4"],
+        metroStationKind: "elevated",
+        landmarkStyle: "shanghai_jingan", landmarkLabel: "🌳 ZHONGSHAN PARK • 龙之梦 M2/M3/M4",
+        stationStyle: "intl_shanghai_metro", stationLabel: "中山公园 高架/地下站 • M2/M3/M4", metroLineCode: "M3", metroLineColor: "#eab308",
+        shopDoor: { shopId: "sh_zhongshan_mall", label: "🏬 龙之梦购物中心 CLOUD NINE MALL", awning: "#a16207", storeColor: "#1e1b4b", displayKind: "mall" },
+        storefronts: {
+          nwSign: "🏬 龙之梦城市生活中心 • CLOUD NINE MALL",
+          nwAccent: "#a16207",
+          swLeft: { label: "🏬 长宁来福士 RAFFLES CHANGNING", color: "#0369a1", kind: "mall" },
+          swRight: { label: "🌳 中山公园 ZHONGSHAN PARK", color: "#15803d", kind: "cafe" },
+          seLeft: { label: "🚇 M3/M4 高架双线站厅", color: "#eab308", kind: "glass" },
+          seRight: { label: "🧋 阿嬷手作 • 愚园路咖啡", color: "#92400e", kind: "cafe" }
+        },
+        streets: { ew: "长宁路 Changning Rd", ns: "凯旋路 Kaixuan Rd", stop: "中山公园高架站 (M3/M4高架 / M2地下)" },
+        water: null,
+        highway: SH_HW_INNER, profile: SH_JINGAN_PROF
+      },
+      {
+        col: 5, row: 4, code: "SJD", major: true,
+        id: "century_ave", shortLabel: "世纪大道 CENTURY AVE", enName: "CENTURY AVE • 4-LINE MEGA HUB (PUDONG)", zhName: "世纪大道四线换乘枢纽 (浦东内环)",
+        ringZone: "内环内 • 浦东世纪大道",
+        metroLines: ["M2", "M4", "M6", "M9"],
+        metroStationKind: "underground",
+        landmarkStyle: "shanghai_lujiazui", landmarkLabel: "🚇 CENTURY AVE • 4-LINE MEGA HUB (M2/M4/M6/M9)",
+        stationStyle: "intl_shanghai_metro", stationLabel: "世纪大道 四线地下枢纽 • M2/M4/M6/M9", metroLineCode: "M4", metroLineColor: "#7e22ce",
+        shopDoor: { shopId: "sh_century_link", label: "🏬 世纪汇广场 CENTURY LINK • 1192弄", awning: "#db2777", storeColor: "#0f172a", displayKind: "mall" },
+        storefronts: {
+          nwSign: "🏬 世纪汇广场 CENTURY LINK • 1192弄老上海风情街",
+          nwAccent: "#db2777",
+          swLeft: { label: "🏢 浦东竹园金融贸易区", color: "#1e3a8a", kind: "glass" },
+          swRight: { label: "☕ M STAND • SEESAW 咖啡", color: "#18181b", kind: "cafe" },
+          seLeft: { label: "🏬 九六广场 96 PLAZA", color: "#db2777", kind: "mall" },
+          seRight: { label: "🚇 M2/M4/M6/M9 四线换乘大厅", color: "#7e22ce", kind: "glass" }
+        },
+        streets: { ew: "世纪大道 Century Ave", ns: "东方路 Dongfang Rd", stop: "世纪大道四线换乘站 (M2/M4/M6/M9)" },
+        water: null,
+        highway: SH_HW_INNER, profile: SH_GLASS_PROF
       }
     ];
 
@@ -2814,6 +3435,113 @@
     };
   }
 
+  // --- 10 SPECIAL ARENA OPEN-WORLD REGIONS (Fighter Jet Gauntlet, Tank Battle, Zombie Lawn, Nuclear Plant, Gotthard Bunker, Ski Peak, Paraglide Cliff, Hallenbad 50m Pool, Prime Tower 18F/35F) ---
+  // Upgrades EVERY remaining legacy scene into a first-class 45° Isometric Open-World Map so ALL 142/142 zones run on the modern Open-World engine!
+  const SPECIAL_ARENA_CONFIGS = [
+    {
+      zoneId: 69, kind: "air_base", width: 6800, minZ: 340, maxZ: 740, wallZ: 340,
+      zoomGround: 0.86, zoomAir: 0.74, flag: "🇨🇭",
+      title: "MEIRINGEN AIR BASE • F/A-18", subTitle: "3-SECTOR ALPINE GAUNTLET",
+      accent: "#38bdf8", bg: "#1d4e6b"
+    },
+    {
+      zoneId: 71, kind: "nuclear_plant", width: 2860, minZ: 380, maxZ: 710, wallZ: 380,
+      zoomGround: 0.88, zoomAir: 0.82, flag: "🇨🇭",
+      title: "KKW LEIBSTADT • REACTOR", subTitle: "AARGAU RHINE NUCLEAR DEFENSE",
+      accent: "#eab308", bg: "#3b4a54"
+    },
+    {
+      zoneId: 72, kind: "swiss_bunker", width: 2880, minZ: 396, maxZ: 696, wallZ: 396,
+      zoomGround: 0.90, zoomAir: 0.86, flag: "🇨🇭",
+      title: "GOTTHARD RÉDUIT • BUNKER", subTitle: "URI GRANITE ALPINE FORTRESS",
+      accent: "#f59e0b", bg: "#1e2430"
+    },
+    {
+      zoneId: 140, kind: "tank_battle", width: 3600, minZ: 380, maxZ: 716, wallZ: 380,
+      zoomGround: 0.86, zoomAir: 0.82, flag: "🇨🇭",
+      title: "THUN ARMORED PROVING GROUND", subTitle: "SWISS BATTLE CITY • PANZER 87",
+      accent: "#f97316", bg: "#49693d"
+    },
+    {
+      zoneId: 141, kind: "zombie_lawn", width: 3200, minZ: 396, maxZ: 706, wallZ: 396,
+      zoomGround: 0.88, zoomAir: 0.84, flag: "🇨🇭",
+      title: "ZÜRICH BOTANICAL LAWN", subTitle: "5-LANE CHALET DEFENSE",
+      accent: "#22c55e", bg: "#3d6b35"
+    },
+    {
+      zoneId: 8, kind: "ski_peak", width: 2450, minZ: 376, maxZ: 716, wallZ: 376,
+      zoomGround: 0.88, zoomAir: 0.82, flag: "🇨🇭",
+      title: "MOUNT TITLIS 3,020M • SKI", subTitle: "OBWALDEN GLACIER PISTE",
+      accent: "#38bdf8", bg: "#c8e0f4"
+    },
+    {
+      zoneId: 9, kind: "paraglide", width: 2450, minZ: 376, maxZ: 726, wallZ: 376,
+      zoomGround: 0.86, zoomAir: 0.76, flag: "🇨🇭",
+      title: "FIRST CLIFF 2,450M • FLY", subTitle: "GRINDELWALD ALPINE VALLEY",
+      accent: "#0ea5e9", bg: "#1e6b8a"
+    },
+    {
+      zoneId: 33, kind: "hallenbad", width: 2850, minZ: 396, maxZ: 700, wallZ: 396,
+      zoomGround: 0.90, zoomAir: 0.88, flag: "🇨🇭",
+      title: "HALLENBAD OERLIKON • 50M", subTitle: "ZÜRICH OLYMPIC AQUATIC ARENA",
+      accent: "#06b6d4", bg: "#0e4d66"
+    },
+    {
+      zoneId: 19, kind: "prime_cyber", width: 1850, minZ: 396, maxZ: 696, wallZ: 396,
+      zoomGround: 0.92, zoomAir: 0.90, flag: "🇨🇭",
+      title: "PRIME TOWER 18F • CYBER", subTitle: "ZÜRICH WEST SKYLINE DECK",
+      accent: "#22d3ee", bg: "#0f172a"
+    },
+    {
+      zoneId: 20, kind: "prime_clouds", width: 1850, minZ: 396, maxZ: 696, wallZ: 396,
+      zoomGround: 0.90, zoomAir: 0.88, flag: "🇨🇭",
+      title: "PRIME TOWER 35F • CLOUDS", subTitle: "ZÜRICH PANORAMIC OBSERVATORY",
+      accent: "#fbbf24", bg: "#1e3a5f"
+    }
+  ];
+
+  const SPECIAL_ARENA_BY_ZONE = {};
+  function buildSpecialArenaWorldRegion(cfg) {
+    const regId = `arena_${cfg.zoneId}`;
+    const cols = Math.max(2, Math.ceil(cfg.width / TILE_W));
+    const rows = 1;
+    const dist = {
+      zoneId: cfg.zoneId,
+      region: regId,
+      col: 0,
+      row: 0,
+      code: cfg.kind.toUpperCase().slice(0, 6),
+      ox: 0,
+      oz: 0,
+      cx: Math.min(340, cfg.width * 0.2),
+      cz: cfg.kind === "hallenbad" ? 454 : 556,
+      isSpecialArena: true,
+      arenaCfg: cfg
+    };
+    const districtByCell = {};
+    for (let c = 0; c < cols; c++) districtByCell[`${c}_0`] = dist;
+    return {
+      id: regId,
+      cols,
+      rows,
+      worldW: cfg.width,
+      worldH: TILE_H,
+      countrysideLakes: {},
+      hasRoundabouts: false,
+      isSpecialArena: true,
+      arenaCfg: cfg,
+      districtByZone: { [cfg.zoneId]: dist },
+      districtByCell,
+      allDistricts: [dist],
+      corridorAdj: {},
+      cellEwRoad: {},
+      cellNsRoad: {},
+      cellHighwayEw: {},
+      cellHighwayNs: {},
+      zoneHighways: {}
+    };
+  }
+
   const WORLD_REGIONS = { switzerland: SWISS_WORLD, bay_area: BAY_AREA_WORLD };
   const ALL_DISTRICT_BY_ZONE = { ...SWISS_WORLD.districtByZone, ...BAY_AREA_WORLD.districtByZone };
   for (const cfg of Object.values(WORLD_CITY_CONFIGS)) {
@@ -2823,6 +3551,163 @@
     if (cfg.mountain && !MOUNTAIN_BACKDROP_BY_ZONE[cfg.zoneId]) {
       MOUNTAIN_BACKDROP_BY_ZONE[cfg.zoneId] = cfg.mountain;
     }
+  }
+  for (const aCfg of SPECIAL_ARENA_CONFIGS) {
+    const aReg = buildSpecialArenaWorldRegion(aCfg);
+    WORLD_REGIONS[aReg.id] = aReg;
+    ALL_DISTRICT_BY_ZONE[aCfg.zoneId] = aReg.districtByZone[aCfg.zoneId];
+    SPECIAL_ARENA_BY_ZONE[aCfg.zoneId] = aCfg;
+  }
+
+  // Physical 3D Building Entrance/Exit Portals linking EVERY Interior & Special Arena cleanly to its Host Open-World Swiss City!
+  const SPECIAL_ARENA_HOST_MAP = {
+    33: {
+      hostZoneId: 31, isIndoor: true,
+      ox: 334, oz: 732, exitOffZ: 684, side: "south",
+      entryLabel: "🏊 HALLENBAD OERLIKON • 50M",
+      exitLabel: "🚪 EXIT TO OERLIKON STREETS",
+      exitDoorX: 145, wallZ: 396,
+      accentColor: "#0284c7", carpetColor: "#0891b2"
+    },
+    19: {
+      hostZoneId: 18, isIndoor: true,
+      ox: 332, oz: 270, exitOffZ: 318, side: "north",
+      entryLabel: "🏢 PRIME TOWER • FL.18 LOBBY",
+      exitLabel: "🚪 EXIT TO PRIME TOWER STREET",
+      exitDoorX: 110, wallZ: 396,
+      accentColor: "#0ea5e9", carpetColor: "#0369a1"
+    },
+    20: {
+      hostZoneId: 18, isIndoor: true,
+      ox: 1148, oz: 732, exitOffZ: 684, side: "south",
+      entryLabel: "☁️ CLOUDS TOP CAFÉ • 35F LIFT",
+      exitLabel: "🚪 EXIT TO PRIME TOWER STREET",
+      exitDoorX: 115, wallZ: 396,
+      accentColor: "#d97706", carpetColor: "#b45309"
+    },
+    72: {
+      hostZoneId: 56, isIndoor: true,
+      ox: 334, oz: 732, exitOffZ: 684, side: "south",
+      entryLabel: "🏔️ GOTTHARD RÉDUIT BUNKER",
+      exitLabel: "🚪 EXIT TO ALTDORF STREETS",
+      exitDoorX: 105, wallZ: 396,
+      accentColor: "#d97706", carpetColor: "#78350f"
+    },
+    71: {
+      hostZoneId: 104, isIndoor: false,
+      ox: 1146, oz: 270, exitOffZ: 318, side: "north",
+      entryLabel: "☢️ KKW LEIBSTADT PLANT GATE",
+      exitLabel: "🚪 EXIT TO BADEN / AARGAU",
+      exitDoorX: 105, wallZ: 380,
+      accentColor: "#ca8a04", carpetColor: "#854d0e"
+    },
+    69: {
+      hostZoneId: 58, isIndoor: false,
+      ox: 1146, oz: 270, exitOffZ: 318, side: "north",
+      entryLabel: "✈️ MEIRINGEN AIR BASE • F/A-18",
+      exitLabel: "🚪 EXIT TO SARNEN / OBWALDEN",
+      exitDoorX: 105, wallZ: 340,
+      accentColor: "#dc2626", carpetColor: "#991b1b"
+    },
+    140: {
+      hostZoneId: 77, isIndoor: false,
+      ox: 1146, oz: 270, exitOffZ: 318, side: "north",
+      entryLabel: "🛡️ THUN TANK PROVING GROUND",
+      exitLabel: "🚪 EXIT TO THUN STREETS",
+      exitDoorX: 85, wallZ: 380,
+      accentColor: "#ea580c", carpetColor: "#9a3412"
+    },
+    141: {
+      hostZoneId: 29, isIndoor: false,
+      ox: 334, oz: 732, exitOffZ: 684, side: "south",
+      entryLabel: "🌻 BOTANICAL LAWN CONSERVATORY",
+      exitLabel: "🚪 EXIT TO ZOO ZÜRICH",
+      exitDoorX: 70, wallZ: 396,
+      accentColor: "#16a34a", carpetColor: "#15803d"
+    },
+    8: {
+      hostZoneId: 7, isIndoor: false,
+      ox: 334, oz: 732, exitOffZ: 684, side: "south",
+      entryLabel: "🚡 TITLIS 3,020M SKI CABLEWAY",
+      exitLabel: "🚡 EXIT TO KRIENS / LUZERN",
+      exitDoorX: 140, wallZ: 376,
+      accentColor: "#0284c7", carpetColor: "#0369a1"
+    },
+    9: {
+      hostZoneId: 7, isIndoor: false,
+      ox: 1148, oz: 732, exitOffZ: 684, side: "south",
+      entryLabel: "🪂 FIRST CLIFF 2,450M GONDOLA",
+      exitLabel: "🚡 EXIT TO KRIENS / LUZERN",
+      exitDoorX: 95, wallZ: 376,
+      accentColor: "#0ea5e9", carpetColor: "#0369a1"
+    }
+  };
+
+  function getSwissOpenWorldHostZone(zoneId) {
+    const meta = SPECIAL_ARENA_HOST_MAP[zoneId];
+    return meta ? meta.hostZoneId : null;
+  }
+
+  function getSpecialArenaHostMeta(zoneId) {
+    return SPECIAL_ARENA_HOST_MAP[zoneId] || null;
+  }
+
+  function getOpenWorldBuildingPortals(dist, zone) {
+    if (!dist || !zone) return [];
+    // 1. Inside any Interior / Special Arena -> Dedicated Exit Building Door back to its Host Swiss Open-World City!
+    if (dist.isSpecialArena) {
+      const meta = SPECIAL_ARENA_HOST_MAP[zone.id];
+      if (!meta) return [];
+      const wz = meta.wallZ || (dist.arenaCfg && dist.arenaCfg.wallZ) || 396;
+      return [
+        {
+          id: `exit_arena_${zone.id}`,
+          kind: "exit_arena",
+          arenaZoneId: zone.id,
+          targetZoneId: meta.hostZoneId,
+          x: meta.exitDoorX,
+          z: wz,
+          exitX: meta.exitDoorX,
+          exitZ: zone.isIndoorPool ? 454 : wz + 56,
+          side: "north",
+          label: meta.exitLabel,
+          accentColor: meta.accentColor,
+          carpetColor: meta.carpetColor
+        }
+      ];
+    }
+    // 2. On a Host Swiss Open-World City street -> Physical 3D Building Entrance Door(s) into its linked Interior / Special Arena(s)!
+    const out = [];
+    for (const [aidStr, meta] of Object.entries(SPECIAL_ARENA_HOST_MAP)) {
+      if (meta.hostZoneId !== zone.id) continue;
+      const arenaId = Number(aidStr);
+      out.push({
+        id: `enter_arena_${arenaId}`,
+        kind: "enter_arena",
+        arenaZoneId: arenaId,
+        targetZoneId: arenaId,
+        x: dist.ox + meta.ox,
+        z: dist.oz + meta.oz,
+        exitX: dist.ox + meta.ox,
+        exitZ: dist.oz + meta.exitOffZ,
+        side: meta.side,
+        label: meta.entryLabel,
+        accentColor: meta.accentColor,
+        carpetColor: meta.carpetColor
+      });
+    }
+    return out;
+  }
+
+  function isSpecialArenaZone(zoneId) {
+    return Boolean(SPECIAL_ARENA_BY_ZONE[zoneId]);
+  }
+  function isSpecialArenaActive() {
+    return Boolean(ACTIVE_WORLD && ACTIVE_WORLD.isSpecialArena);
+  }
+  function getSpecialArenaConfig(zoneId) {
+    if (typeof zoneId === "number") return SPECIAL_ARENA_BY_ZONE[zoneId] || null;
+    return ACTIVE_WORLD && ACTIVE_WORLD.isSpecialArena ? ACTIVE_WORLD.arenaCfg : null;
   }
 
   // Active Region Live References (default: Switzerland!)
@@ -2889,8 +3774,30 @@
     };
   }
 
-  // Regional Metadata for Active Open-World Map (Switzerland, SF Bay Area, Shanghai 11-District Metro, or ANY Global World City!)
+  // Regional Metadata for Active Open-World Map (Switzerland, SF Bay Area, Shanghai 11-District Metro, ALL 30 Global World Cities, OR ALL 10 Special Arena Open Worlds!)
   function getOpenWorldRegionMeta(wx, wz) {
+    if (ACTIVE_WORLD && ACTIVE_WORLD.isSpecialArena && ACTIVE_WORLD.arenaCfg) {
+      const ac = ACTIVE_WORLD.arenaCfg;
+      return {
+        id: ACTIVE_REGION_ID,
+        isSwiss: true,
+        isBay: false,
+        isWorldCity: false,
+        isSpecialArena: true,
+        arenaCfg: ac,
+        flag: ac.flag || "🇨🇭",
+        cityName: ac.title,
+        mapSub: ac.subTitle,
+        streetTag: ac.title,
+        regionTheme: "ch",
+        roadStyle: "ch",
+        isImperial: false,
+        speedLimit: 50,
+        bikeShare: null,
+        carShare: null,
+        worldCity: null
+      };
+    }
     const wc = ACTIVE_WORLD && ACTIVE_WORLD.worldCity;
     if (wc) {
       let subDist = null;
@@ -2997,6 +3904,43 @@
     if (hwEW && isHighAlps && (hwEW.code === "A2" || hwEW.code === "A13" || hwEW.code === "A8")) return true;
     if (hwNS && ((hwNS.code === "A2" && r >= 9) || (hwNS.code === "A13" && r >= 8))) return true;
     return false;
+  }
+
+  // Returns true when Shanghai cell (c, r) carries a REAL Elevated Rail / Maglev Viaduct (高架轨交桥 / 磁浮高架梁)!
+  // In real Shanghai, Metro NEVER runs at street level like a tram:
+  //   - ELEVATED VIADUCTS (wy = 56): Maglev 431 (Longyang 6,4 <-> PVG 10,4), Line 16 / Outer Line 2 Pudong (6..8,3 & 6,3..4),
+  //     and Line 3 / Line 4 Shared Elevated Northern Loop (Hongkou 4,2 <-> Yangpu 4,1 <-> North Inner Ring 3..6,2)!
+  //   - COMPLETELY UNDERGROUND (wy < 0): ALL central city lines (The Bund, Lujiazui, Jing'an, Xuhui, Expo, Hongqiao & Huangpu River tunnels)!
+  function isShanghaiElevatedRailCorridor(c, r, axis) {
+    if (!ACTIVE_WORLD || !ACTIVE_WORLD.isShanghaiMetro) return false;
+    if (c < 0 || c >= GRID_COLS || r < 0 || r >= GRID_ROWS) return false;
+    if (axis === "x") {
+      if (r === 4 && c >= 6 && c <= 10) return true; // Maglev 431 Elevated Guideway (Longyang <-> PVG)
+      if (r === 3 && c >= 6 && c <= 8) return true;  // Pudong Elevated Line 16 / Outer M2 (Inner Ring <-> Zhangjiang <-> S20)
+      if (r === 2 && c >= 3 && c <= 6) return true;  // Line 3 / Line 4 Elevated Northern Corridor (North Hongkou)
+      return false;
+    }
+    if (axis === "z") {
+      if (c === 4 && r >= 0 && r <= 2) return true;  // Line 3 (明珠线) Elevated Hongkou <-> Yangpu Viaduct
+      if (c === 6 && r >= 3 && r <= 4) return true;  // Line 16 Elevated Connector (Zhangjiang/Inner Ring <-> Longyang)
+      return false;
+    }
+    return isShanghaiElevatedRailCorridor(c, r, "x") || isShanghaiElevatedRailCorridor(c, r, "z");
+  }
+
+  // Returns { mode: "elevated" | "underground", altY } for any Shanghai Metro / Maglev train (NEVER ground level 0!).
+  function getShanghaiMetroElevationAt(wx, wz, tr) {
+    if (!ACTIVE_WORLD || !ACTIVE_WORLD.isShanghaiMetro) return null;
+    if (!tr || tr.kind !== "train") return null;
+    if (tr.subKind === "maglev" || tr.metroLevel === "elevated") {
+      return { mode: "elevated", altY: SH_METRO_VIADUCT_H };
+    }
+    const c = Math.max(0, Math.min(GRID_COLS - 1, Math.floor((wx || 0) / TILE_W)));
+    const r = Math.max(0, Math.min(GRID_ROWS - 1, Math.floor((wz || 0) / TILE_H)));
+    if (tr._isExpressPlayer && isShanghaiElevatedRailCorridor(c, r, tr.axis || "x")) {
+      return { mode: "elevated", altY: SH_METRO_VIADUCT_H };
+    }
+    return { mode: "underground", altY: -24 };
   }
 
   // Returns true when countryside grid cell (c, r) carries a 3D Elevated High Bridge (高架桥: Swiss Autobahn / Bay Area Freeway)!
@@ -3566,7 +4510,7 @@
   function getAirportRunwayTag(zone, dist) {
     const id = zone ? zone.id : -1;
     const subId = dist && dist.subDistrict ? dist.subDistrict.id : "";
-    if (id === 4) return { left: "16", right: "34", label: "RWY 16 / 34 • ZÜRICH INT'L (ZRH)" };
+    if (id === 4) return { left: "16", right: "34", label: "RWY 16 / 34 • ZÜRICH-KLOTEN INT'L (ZRH)" };
     if (id === 12) return { left: "15", right: "33", label: "RWY 15 / 33 • EUROAIRPORT (BSL)" };
     if (id === 15) return { left: "04", right: "22", label: "RWY 04 / 22 • GENÈVE INT'L (GVA)" };
     if (id === 22) return { left: "28L", right: "10R", label: "RWY 28L / 28R • SAN FRANCISCO (SFO)" };
@@ -3610,30 +4554,411 @@
     return null;
   }
 
+  // REAL-WORLD CITY & DISTRICT BUILDING HEIGHT PROFILES!
+  // Reflects actual urban skylines: supertall CBDs (Dubai, NYC Midtown/Wall St, HK Central, Shanghai Lujiazui,
+  // Paris La Défense, London Canary Wharf, Beijing Guomao, Seoul Jamsil/Gangnam) soar to 250–326px,
+  // modern CBDs (Tokyo Shinjuku, Singapore Marina Bay, SF Downtown, Toronto, Sydney, Basel Roche, Zürich Prime) reach 198–268px,
+  // classic European capitals (Paris Haussmann 6-story, London Westminster, Berlin Traufhöhe, Vienna Ring, Swiss Altstadt) stay 124–156px,
+  // while low-rise Silicon Valley tech campuses, Amsterdam canal houses, historic Rome, Dublin, Reykjavík & Alpine villages stay 86–124px!
+  function getCityRealBuildingHeightProfile(zone, dist) {
+    const isAir = isAirportDistrictCell(dist, zone);
+    if (isAir) {
+      return { nw: 88, ne: 118, sw: 88, se: 96, tier: "airport", approxMeters: 16, roofOverride: "flat" };
+    }
+    const zid = zone ? zone.id : -1;
+    const subId = dist && dist.subDistrict ? String(dist.subDistrict.id || "") : "";
+
+    // 1. DUBAI (Z130): World's tallest skyline (Burj Khalifa 828m / Dubai Marina / DIFC) vs Heritage Deira Creek
+    if (zid === 130) {
+      if (subId === "downtown_dxb" || subId === "marina" || subId === "difc" || subId === "") {
+        return { nw: 280, ne: 292, sw: 312, se: 326, tier: "supertall", approxMeters: 390, roofOverride: "flat" };
+      }
+      if (subId === "deira" || subId === "creek") {
+        return { nw: 146, ne: 158, sw: 150, se: 162, tier: "midrise", approxMeters: 36, roofOverride: "flat" };
+      }
+      return { nw: 224, ne: 238, sw: 254, se: 268, tier: "highrise", approxMeters: 210, roofOverride: "flat" };
+    }
+
+    // 2. NEW YORK CITY (Z131): Manhattan Supertalls vs SoHo Cast-Iron Lofts & Outer Boroughs
+    if (zid === 131) {
+      if (["midtown", "times_sq", "wall_st", "grand_central", "hudson_yards", ""].includes(subId)) {
+        return { nw: 268, ne: 278, sw: 296, se: 310, tier: "supertall", approxMeters: 340, roofOverride: "flat" };
+      }
+      if (subId === "soho") {
+        return { nw: 142, ne: 152, sw: 140, se: 150, tier: "midrise", approxMeters: 28, roofOverride: "flat" };
+      }
+      return { nw: 192, ne: 204, sw: 202, se: 214, tier: "highrise", approxMeters: 135, roofOverride: "flat" };
+    }
+
+    // 3. HONG KONG (Z125): World's densest vertical supertall skyline vs Victoria Peak hillside villas
+    if (zid === 125) {
+      if (subId === "peak") {
+        return { nw: 108, ne: 120, sw: 104, se: 114, tier: "lowrise", approxMeters: 16, roofOverride: null };
+      }
+      if (["central", "west_kowloon", "causeway", "wan_chai", "tst", ""].includes(subId)) {
+        return { nw: 264, ne: 274, sw: 292, se: 304, tier: "supertall", approxMeters: 320, roofOverride: "flat" };
+      }
+      return { nw: 224, ne: 236, sw: 246, se: 258, tier: "highrise", approxMeters: 190, roofOverride: "flat" };
+    }
+
+    // 4. SHANGHAI (Z24): Lujiazui Supertalls (632m) vs Modern CBD vs Art Deco Bund vs Low-Rise Xuhui Concession!
+    if (zid === 24) {
+      if (subId === "lujiazui") {
+        return { nw: 274, ne: 286, sw: 304, se: 318, tier: "supertall", approxMeters: 420, roofOverride: "flat" };
+      }
+      if (subId === "xuhui") {
+        return { nw: 118, ne: 130, sw: 116, se: 128, tier: "lowrise", approxMeters: 18, roofOverride: null };
+      }
+      if (subId === "bund") {
+        return { nw: 158, ne: 170, sw: 160, se: 174, tier: "midrise", approxMeters: 48, roofOverride: "flat" };
+      }
+      return { nw: 214, ne: 228, sw: 234, se: 248, tier: "highrise", approxMeters: 195, roofOverride: "flat" };
+    }
+
+    // 5. PARIS (Z21): Strict 6-story Haussmann Center (24m) vs Towering La Défense Glass Skyscrapers (231m)!
+    if (zid === 21) {
+      if (subId === "la_defense") {
+        return { nw: 252, ne: 264, sw: 274, se: 286, tier: "supertall", approxMeters: 230, roofOverride: "flat" };
+      }
+      if (subId === "montparnasse") {
+        return { nw: 176, ne: 198, sw: 166, se: 188, tier: "highrise", approxMeters: 110, roofOverride: "flat" };
+      }
+      return { nw: 134, ne: 142, sw: 132, se: 138, tier: "midrise", approxMeters: 24, roofOverride: null };
+    }
+
+    // 6. LONDON (Z36): Canary Wharf & City Skyscrapers (310m) vs Classic Westminster / Soho / Kensington (28m)!
+    if (zid === 36) {
+      if (subId === "canary_wharf" || subId === "city_lon") {
+        return { nw: 248, ne: 260, sw: 272, se: 284, tier: "supertall", approxMeters: 245, roofOverride: "flat" };
+      }
+      return { nw: 142, ne: 154, sw: 138, se: 150, tier: "midrise", approxMeters: 28, roofOverride: null };
+    }
+
+    // 7. TOKYO (Z26): Shinjuku/Marunouchi/Shibuya/Roppongi High-Rises vs Historic Low-Rise Asakusa/Ueno!
+    if (zid === 26) {
+      if (subId === "asakusa" || subId === "ueno") {
+        return { nw: 118, ne: 132, sw: 114, se: 126, tier: "lowrise", approxMeters: 18, roofOverride: null };
+      }
+      if (subId === "akihabara") {
+        return { nw: 192, ne: 204, sw: 202, se: 216, tier: "highrise", approxMeters: 120, roofOverride: "flat" };
+      }
+      return { nw: 234, ne: 246, sw: 258, se: 270, tier: "highrise", approxMeters: 225, roofOverride: "flat" };
+    }
+
+    // 8. SINGAPORE (Z25): Marina Bay / Raffles / Orchard Skyscrapers vs 3-Story Heritage Chinatown Shophouses!
+    if (zid === 25) {
+      if (subId === "chinatown" || subId === "sentosa") {
+        return { nw: 112, ne: 124, sw: 108, se: 118, tier: "lowrise", approxMeters: 16, roofOverride: null };
+      }
+      return { nw: 236, ne: 248, sw: 258, se: 270, tier: "highrise", approxMeters: 240, roofOverride: "flat" };
+    }
+
+    // 9. SEOUL (Z39): Lotte World Tower Jamsil (555m) / Gangnam / Yeouido vs Historic Gwanghwamun / Hongdae!
+    if (zid === 39) {
+      if (["jamsil", "gangnam", "yeouido", "seoul_sta", ""].includes(subId)) {
+        return { nw: 238, ne: 250, sw: 264, se: 278, tier: "supertall", approxMeters: 280, roofOverride: "flat" };
+      }
+      return { nw: 152, ne: 164, sw: 154, se: 168, tier: "midrise", approxMeters: 42, roofOverride: "flat" };
+    }
+
+    // 10. BEIJING (Z124): Guomao CBD Supertalls (China Zun 528m) vs Strict Historic Central Axis (Tiananmen/Tiantan)!
+    if (zid === 124) {
+      if (subId === "guomao") {
+        return { nw: 254, ne: 266, sw: 282, se: 294, tier: "supertall", approxMeters: 320, roofOverride: "flat" };
+      }
+      if (["tiananmen", "xidan", "tiantan", "summer_palace"].includes(subId)) {
+        return { nw: 126, ne: 138, sw: 122, se: 134, tier: "midrise", approxMeters: 24, roofOverride: null };
+      }
+      return { nw: 196, ne: 210, sw: 214, se: 226, tier: "highrise", approxMeters: 145, roofOverride: "flat" };
+    }
+
+    // 11. SAN FRANCISCO vs SILICON VALLEY CAMPUSES!
+    if (zid === 132 || zid === 134) {
+      // SF Embarcadero / SoMa / Salesforce Tower (326m)
+      return { nw: 236, ne: 248, sw: 258, se: 270, tier: "highrise", approxMeters: 240, roofOverride: "flat" };
+    }
+    if (zid === 133) {
+      // SF Mission & Dogpatch Frontier AI Labs
+      return { nw: 156, ne: 168, sw: 154, se: 164, tier: "midrise", approxMeters: 36, roofOverride: "flat" };
+    }
+    if ([23, 135, 136, 137, 138].includes(zid)) {
+      // Authentic Low-Rise 2–4 Story Silicon Valley Tech Campuses (Apple Park, Googleplex, Stanford, Sand Hill Rd, NVIDIA!)
+      return { nw: 96, ne: 106, sw: 92, se: 102, tier: "lowrise", approxMeters: 14, roofOverride: "flat" };
+    }
+
+    // 12. TORONTO (Z37), VANCOUVER (Z38), SYDNEY (Z27), AUCKLAND (Z126)
+    if (zid === 37) {
+      if (["financial", "union_to", "harbourfront", "bloor_yonge", ""].includes(subId)) {
+        return { nw: 232, ne: 244, sw: 256, se: 268, tier: "highrise", approxMeters: 240, roofOverride: "flat" };
+      }
+      return { nw: 146, ne: 158, sw: 142, se: 154, tier: "midrise", approxMeters: 34, roofOverride: null };
+    }
+    if (zid === 38) {
+      if (["stanley_park", "kitsilano", "north_van"].includes(subId)) {
+        return { nw: 116, ne: 128, sw: 112, se: 122, tier: "lowrise", approxMeters: 18, roofOverride: null };
+      }
+      return { nw: 204, ne: 218, sw: 222, se: 234, tier: "highrise", approxMeters: 165, roofOverride: "flat" };
+    }
+    if (zid === 27) {
+      if (subId === "bondi" || subId === "surry_hills") {
+        return { nw: 116, ne: 128, sw: 112, se: 122, tier: "lowrise", approxMeters: 18, roofOverride: null };
+      }
+      return { nw: 218, ne: 230, sw: 240, se: 252, tier: "highrise", approxMeters: 200, roofOverride: "flat" };
+    }
+    if (zid === 126) {
+      if (["britomart", "newmarket", "viaduct", ""].includes(subId)) {
+        return { nw: 196, ne: 210, sw: 214, se: 226, tier: "highrise", approxMeters: 155, roofOverride: "flat" };
+      }
+      return { nw: 106, ne: 118, sw: 102, se: 112, tier: "lowrise", approxMeters: 14, roofOverride: null };
+    }
+
+    // 13. EUROPEAN METROPOLISES WITH DISTINCT MODERN TOWER DISTRICTS vs HISTORIC CENTERS
+    if (zid === 112) {
+      // Milan: Porta Nuova (UniCredit 231m) vs Historic Duomo / Brera / Navigli
+      return subId === "porta_nuova"
+        ? { nw: 216, ne: 228, sw: 236, se: 248, tier: "highrise", approxMeters: 195, roofOverride: "flat" }
+        : { nw: 136, ne: 148, sw: 134, se: 144, tier: "midrise", approxMeters: 26, roofOverride: null };
+    }
+    if (zid === 111) {
+      // Rome: Strict dome-preserving low historic center vs EUR
+      return subId === "eur"
+        ? { nw: 158, ne: 170, sw: 160, se: 172, tier: "midrise", approxMeters: 42, roofOverride: "flat" }
+        : { nw: 118, ne: 130, sw: 116, se: 126, tier: "lowrise", approxMeters: 20, roofOverride: null };
+    }
+    if (zid === 113) {
+      // Berlin: Potsdamer Platz / Alexanderplatz vs Classic 22m Traufhöhe
+      return subId === "potsdamer" || subId === "alexanderplatz"
+        ? { nw: 196, ne: 208, sw: 212, se: 224, tier: "highrise", approxMeters: 135, roofOverride: "flat" }
+        : { nw: 134, ne: 146, sw: 132, se: 142, tier: "midrise", approxMeters: 23, roofOverride: null };
+    }
+    if (zid === 35) {
+      // Munich: Frauenkirche height preservation (classic Bavarian mid-rise)
+      return { nw: 128, ne: 140, sw: 126, se: 136, tier: "midrise", approxMeters: 22, roofOverride: null };
+    }
+    if (zid === 114) {
+      // Madrid: Chamartín Cuatro Torres (250m) vs Classic Sol / Retiro / Salamanca
+      return subId === "chamartin"
+        ? { nw: 224, ne: 236, sw: 246, se: 258, tier: "highrise", approxMeters: 225, roofOverride: "flat" }
+        : { nw: 140, ne: 152, sw: 138, se: 148, tier: "midrise", approxMeters: 28, roofOverride: null };
+    }
+    if (zid === 115) {
+      // Barcelona: Barceloneta / Poblenou modern towers vs Eixample 6-story blocks
+      return subId === "barceloneta" || subId === "poblenou"
+        ? { nw: 184, ne: 196, sw: 194, se: 206, tier: "highrise", approxMeters: 125, roofOverride: "flat" }
+        : { nw: 138, ne: 148, sw: 136, se: 146, tier: "midrise", approxMeters: 25, roofOverride: null };
+    }
+    if (zid === 127) {
+      // Amsterdam: Zuidas Financial Mile vs 4-Story Historic Canal Ring Gable Houses!
+      return subId === "zuidas"
+        ? { nw: 204, ne: 216, sw: 222, se: 234, tier: "highrise", approxMeters: 130, roofOverride: "flat" }
+        : { nw: 112, ne: 122, sw: 108, se: 118, tier: "lowrise", approxMeters: 16, roofOverride: null };
+    }
+    if (zid === 123) {
+      // Vienna: Donau City (DC Tower 250m) vs Imperial Ringstrasse
+      return subId === "donaucity"
+        ? { nw: 214, ne: 226, sw: 234, se: 246, tier: "highrise", approxMeters: 200, roofOverride: "flat" }
+        : { nw: 138, ne: 150, sw: 136, se: 146, tier: "midrise", approxMeters: 26, roofOverride: null };
+    }
+    if (zid === 129) {
+      // Brussels: Nord Manhattan Quarter & EU Quarter vs Grand Place
+      return subId === "nord" || subId === "eu_quarter"
+        ? { nw: 192, ne: 206, sw: 208, se: 220, tier: "highrise", approxMeters: 125, roofOverride: "flat" }
+        : { nw: 130, ne: 142, sw: 128, se: 138, tier: "midrise", approxMeters: 24, roofOverride: null };
+    }
+    if (zid === 128) {
+      // Luxembourg: Kirchberg EU Plateau vs Old Town Ville Haute / Grund
+      return subId === "kirchberg" || subId === "cloche_dor"
+        ? { nw: 174, ne: 186, sw: 182, se: 194, tier: "highrise", approxMeters: 85, roofOverride: "flat" }
+        : { nw: 120, ne: 132, sw: 118, se: 128, tier: "lowrise", approxMeters: 20, roofOverride: null };
+    }
+    if (zid === 116) {
+      // Lisbon: Oriente Parque das Nações vs Historic Baixa / Alfama
+      return subId === "oriente"
+        ? { nw: 172, ne: 184, sw: 180, se: 192, tier: "highrise", approxMeters: 90, roofOverride: "flat" }
+        : { nw: 114, ne: 126, sw: 112, se: 122, tier: "lowrise", approxMeters: 17, roofOverride: null };
+    }
+    if (zid === 121) {
+      // Dublin: Silicon Docks vs Low-Rise Georgian Center
+      return subId === "docklands"
+        ? { nw: 156, ne: 168, sw: 162, se: 174, tier: "midrise", approxMeters: 52, roofOverride: "flat" }
+        : { nw: 112, ne: 124, sw: 110, se: 120, tier: "lowrise", approxMeters: 16, roofOverride: null };
+    }
+
+    // 14. NORDIC CAPITALS: Oslo Barcode, Stockholm, Copenhagen Ørestad, Helsinki Pasila, Low-Rise Reykjavík!
+    if (zid === 117) {
+      if (subId === "bjorvika") return { nw: 178, ne: 190, sw: 188, se: 200, tier: "highrise", approxMeters: 75, roofOverride: "flat" };
+      if (subId === "holmenkollen") return { nw: 98, ne: 110, sw: 94, se: 104, tier: "lowrise", approxMeters: 12, roofOverride: null };
+      return { nw: 124, ne: 136, sw: 120, se: 132, tier: "midrise", approxMeters: 22, roofOverride: null };
+    }
+    if (zid === 118) {
+      return { nw: 132, ne: 144, sw: 128, se: 140, tier: "midrise", approxMeters: 24, roofOverride: null };
+    }
+    if (zid === 119) {
+      return subId === "orestad"
+        ? { nw: 168, ne: 180, sw: 174, se: 186, tier: "midrise", approxMeters: 70, roofOverride: "flat" }
+        : { nw: 120, ne: 132, sw: 118, se: 128, tier: "lowrise", approxMeters: 20, roofOverride: null };
+    }
+    if (zid === 122) {
+      return subId === "pasila"
+        ? { nw: 174, ne: 186, sw: 182, se: 194, tier: "highrise", approxMeters: 95, roofOverride: "flat" }
+        : { nw: 126, ne: 138, sw: 124, se: 134, tier: "midrise", approxMeters: 22, roofOverride: null };
+    }
+    if (zid === 120) {
+      // Reykjavík: Authentic 2–3 story colorful corrugated Nordic houses!
+      return { nw: 88, ne: 100, sw: 86, se: 96, tier: "lowrise", approxMeters: 11, roofOverride: null };
+    }
+
+    // 15. SWITZERLAND: Basel Roche Towers (205m!), Zürich Prime Tower (126m!) vs Swiss Cities (24m) vs Alpine Villages (12m)!
+    if (zid === 11) {
+      // Roche Basel Bau 1 & Bau 2 (Tallest skyscrapers in Switzerland — 205m!)
+      return { nw: 226, ne: 240, sw: 244, se: 258, tier: "highrise", approxMeters: 205, roofOverride: "flat" };
+    }
+    if (zid === 18 || zid === 2 || zid === 31) {
+      // Zürich Prime Tower / Hardbrücke (126m) & Zürich West / Oerlikon Business Towers
+      return { nw: 196, ne: 210, sw: 212, se: 226, tier: "highrise", approxMeters: 126, roofOverride: "flat" };
+    }
+    if (
+      zone &&
+      (zone.theme === "alps" ||
+        zone.theme === "glacier" ||
+        zone.theme === "village" ||
+        zone.theme === "forest" ||
+        zone.music === "alps" ||
+        [52, 53, 54, 57, 63, 64, 65, 66, 68, 74, 75, 77, 78, 79, 80, 81, 86, 94, 95, 101].includes(zid))
+    ) {
+      return { nw: 98, ne: 110, sw: 94, se: 104, tier: "lowrise", approxMeters: 12, roofOverride: null };
+    }
+    return { nw: 134, ne: 146, sw: 132, se: 142, tier: "midrise", approxMeters: 24, roofOverride: null };
+  }
+
   // Returns the solid 3D City Block footprints inside a given district (4 grand corner blocks, cleanly clear of the segregated [6..62] SBB Heavy-Rail Corridor!)
   // - Rail cities pull NW block north edge cleanly to oz+114 so sweeping R=136px curved rail turnouts sit in 100% unobstructed view!
   // - Open-Air Airport districts NEVER enclose the southern apron — SW & SE blocks are replaced by a MASSIVE open-air Gate Apron + International Runway!
   function getDistrictCityBlocks(dist, zone) {
-    if (!dist || !zone) return [];
+    if (!dist || !zone || dist.isSpecialArena) return [];
     const ox = dist.ox;
     const oz = dist.oz;
     const blocks = [];
     const isAir = isAirportDistrictCell(dist, zone);
     const isRailC = !isAir && hasSbbHeavyRail(zone);
+    const hProf = getCityRealBuildingHeightProfile(zone, dist);
 
     // NW Block (holds vaulted shop entrance at ox+245, oz+270; slimmer on open-air airports & shifted slightly south on rail cities for open curved tracks!)
     const nwZ = isAir ? oz + 122 : isRailC ? oz + 114 : oz + 66;
     const nwD = oz + 270 - nwZ;
-    blocks.push({ id: `${dist.col}_${dist.row}_nw`, x: ox + 66, z: nwZ, w: 358, d: nwD, h: isAir ? 96 : 164, corner: "nw", hasDoor: true });
+    blocks.push({
+      id: `${dist.col}_${dist.row}_nw`,
+      x: ox + 66,
+      z: nwZ,
+      w: 358,
+      d: nwD,
+      h: hProf.nw,
+      tier: hProf.tier,
+      approxMeters: hProf.approxMeters,
+      roofOverride: hProf.roofOverride,
+      corner: "nw",
+      hasDoor: true
+    });
     // NE Block (holds Iconic City Landmark & Flight Terminal / Station entrance at ox+976, oz+270; backs directly onto Rail Platform!)
-    blocks.push({ id: `${dist.col}_${dist.row}_ne`, x: ox + 856, z: isAir ? oz + 96 : oz + 66, w: 388, d: isAir ? 174 : 204, h: isAir ? 124 : 176, corner: "ne", hasLandmark: true, hasStop: true });
+    blocks.push({
+      id: `${dist.col}_${dist.row}_ne`,
+      x: ox + 856,
+      z: isAir ? oz + 96 : oz + 66,
+      w: 388,
+      d: isAir ? 174 : 204,
+      h: hProf.ne,
+      tier: hProf.tier,
+      approxMeters: hProf.approxMeters,
+      roofOverride: hProf.roofOverride,
+      corner: "ne",
+      hasLandmark: true,
+      hasStop: true
+    });
 
     // South Blocks (skip on Open-Air Airports AND waterfront lakes/rivers so parked airliners & open tarmac are 100% visible!)
     if (!isAir && !getDistrictWaterInfo(zone, dist)) {
-      blocks.push({ id: `${dist.col}_${dist.row}_sw`, x: ox + 66, z: oz + 736, w: 358, d: 256, h: 152, corner: "sw", isSouth: true });
-      blocks.push({ id: `${dist.col}_${dist.row}_se`, x: ox + 856, z: oz + 736, w: 388, d: 256, h: 158, corner: "se", isSouth: true });
+      blocks.push({
+        id: `${dist.col}_${dist.row}_sw`,
+        x: ox + 66,
+        z: oz + 736,
+        w: 358,
+        d: 256,
+        h: hProf.sw,
+        tier: hProf.tier,
+        approxMeters: hProf.approxMeters,
+        roofOverride: hProf.roofOverride,
+        corner: "sw",
+        isSouth: true
+      });
+      blocks.push({
+        id: `${dist.col}_${dist.row}_se`,
+        x: ox + 856,
+        z: oz + 736,
+        w: 388,
+        d: 256,
+        h: hProf.se,
+        tier: hProf.tier,
+        approxMeters: hProf.approxMeters,
+        roofOverride: hProf.roofOverride,
+        corner: "se",
+        isSouth: true
+      });
     }
     return blocks;
+  }
+
+  // Returns ALL enterable Open-World Shop / Boutique Doors for a district tile.
+  // - Standard districts: single shop entrance at (ox + SHOP_DOOR_OX, oz + SHOP_DOOR_OZ).
+  // - Zürich Bahnhofstrasse (Zone 1): ALL 5 iconic luxury flagship boutiques along both sides of the promenade!
+  function getOpenWorldShopDoors(dist, zone) {
+    if (!dist || !zone || !zone.doors || zone.doors.length === 0) return [];
+    if (dist.isSpecialArena) {
+      const wz = (dist.arenaCfg && dist.arenaCfg.wallZ) || 396;
+      return zone.doors.map((d) => ({
+        ...d,
+        x: d.x,
+        z: wz,
+        exitX: d.x,
+        exitZ: zone.isIndoorPool ? 454 : wz + 56,
+        side: "north"
+      }));
+    }
+    const ox = dist.ox;
+    const oz = dist.oz;
+    if (zone.id === 1) {
+      const findDoor = (sid, fallbackIdx) =>
+        zone.doors.find((d) => d.shopId === sid) || zone.doors[fallbackIdx] || zone.doors[0];
+      const dSprungli = findDoor("sprungli", 0);
+      const dWatches = findDoor("swiss_watch_boutique", 2);
+      const dCouture = findDoor("bahnhof_couture", 1);
+      const dJewelry = findDoor("bahnhof_joaillerie", 4);
+      const dOrell = findDoor("orell", 3);
+      return [
+        { ...dSprungli, x: ox + SHOP_DOOR_OX, z: oz + SHOP_DOOR_OZ, exitX: ox + SHOP_DOOR_OX, exitZ: oz + SHOP_DOOR_OZ + 48, side: "north" },
+        { ...dWatches, x: ox + 1146, z: oz + SHOP_DOOR_OZ, exitX: ox + 1146, exitZ: oz + SHOP_DOOR_OZ + 48, side: "north" },
+        { ...dCouture, x: ox + 334, z: oz + 732, exitX: ox + 334, exitZ: oz + 684, side: "south" },
+        { ...dJewelry, x: ox + 852, z: oz + 845, exitX: ox + 802, exitZ: oz + 845, side: "west" },
+        { ...dOrell, x: ox + 1148, z: oz + 732, exitX: ox + 1148, exitZ: oz + 684, side: "south" }
+      ];
+    }
+    if (dist.subDistrict && dist.subDistrict.shopDoor) {
+      const sd = dist.subDistrict.shopDoor;
+      return [
+        {
+          shopId: sd.shopId,
+          label: sd.label,
+          awning: sd.awning || "#0284c7",
+          x: ox + SHOP_DOOR_OX,
+          z: oz + SHOP_DOOR_OZ,
+          exitX: ox + SHOP_DOOR_OX,
+          exitZ: oz + SHOP_DOOR_OZ + 48,
+          side: "north"
+        }
+      ];
+    }
+    return [
+      { ...zone.doors[0], x: ox + SHOP_DOOR_OX, z: oz + SHOP_DOOR_OZ, exitX: ox + SHOP_DOOR_OX, exitZ: oz + SHOP_DOOR_OZ + 48, side: "north" }
+    ];
   }
 
   // Returns the solid 3D Swiss Street Furniture Colliders (Roundabout Central Islands + Traffic Island Raised Curb Wings + Tram Guard Island) for any cell!
@@ -3641,6 +4966,7 @@
   function getCellStreetObstacles(c, r, zones) {
     const boxes = [];
     const circles = [];
+    if (ACTIVE_WORLD && ACTIVE_WORLD.isSpecialArena) return { boxes, circles };
     const cellKey = `${c}_${r}`;
     const ox = c * TILE_W;
     const oz = r * TILE_H;
@@ -3690,6 +5016,13 @@
 
   // Smooth Sliding AABB + Circular Collision Around All Nearby 3D City Blocks, Traffic Islands (Verkehrsinseln) & Roundabouts (Kreisel)!
   function resolveOpenWorldBuildingCollision(prevX, prevZ, nextX, nextZ, zones, pad = 24, opts = null) {
+    if (ACTIVE_WORLD && ACTIVE_WORLD.isSpecialArena && ACTIVE_WORLD.arenaCfg) {
+      const ac = ACTIVE_WORLD.arenaCfg;
+      return {
+        x: Math.max(48, Math.min(ac.width - 48, nextX)),
+        z: Math.max(ac.minZ, Math.min(ac.maxZ, nextZ))
+      };
+    }
     let rx = Math.max(55, Math.min(WORLD_W - 55, nextX));
     let rz = Math.max(55, Math.min(WORLD_H - 55, nextZ));
     const airY = opts && typeof opts.airY === "number" ? opts.airY : 0;
@@ -3882,6 +5215,10 @@
 
   // Check if a point in Open World is inside open Swiss lake/river water (100% exact match with rendered lakes & dry 3D bridges!)
   function isOpenWorldWater(wx, wz, zones) {
+    if (ACTIVE_WORLD && ACTIVE_WORLD.isSpecialArena && ACTIVE_WORLD.arenaCfg) {
+      if (ACTIVE_WORLD.arenaCfg.zoneId === 33) return wz >= 492;
+      return false;
+    }
     const col = Math.max(0, Math.min(GRID_COLS - 1, Math.floor(wx / TILE_W)));
     const row = Math.max(0, Math.min(GRID_ROWS - 1, Math.floor(wz / TILE_H)));
     const cellKey = `${col}_${row}`;
@@ -3918,18 +5255,24 @@
   function createOpenWorldTrams(regionId) {
     const reg = regionId || ACTIVE_REGION_ID || "switzerland";
     const targetWorld = WORLD_REGIONS[reg];
+    if (targetWorld && targetWorld.isSpecialArena) return [];
     if (targetWorld && targetWorld.isShanghaiMetro) {
-      // === SHANGHAI METROPOLITAN MULTI-MODAL TRANSIT FLEET (MAGLEV 431 km/h + METRO LINES 1/2/10 + BUS 71/82/AIRPORT + DAZHONG & QIANGSHENG TAXIS!) ===
+      // === SHANGHAI METROPOLITAN MULTI-MODAL TRANSIT FLEET ===
+      // Real Shanghai Grade Separation:
+      //   - ELEVATED CONCRETE VIADUCTS (metroLevel="elevated", wy=56): Maglev 431 (Longyang<->PVG), Line 3 明珠线 (Hongkou<->Yangpu), Line 4 North Loop & Line 16 Pudong (Zhangjiang)!
+      //   - COMPLETELY UNDERGROUND (metroLevel="underground"): Downtown Metro Lines M1, M2, M7, M8, M10, M14, M18 (NEVER rolling on the street like a tram!)
+      //   - SURFACE STREET TRANSIT: Bus 71 Trolleybus, Pudong Airport Express Bus, Dazhong & Qiangsheng Taxis!
       const shFleet = [
-        // 1. SHANGHAI MAGLEV (上海磁浮 • 431 km/h): Pudong Int'l Airport PVG (10,4, 外环外!) <-> S20 外环 <-> 中环 <-> Longyang Rd Maglev Hub (6,4, 内环SE)!
+        // 1. SHANGHAI MAGLEV (上海磁浮 • 431 km/h • ELEVATED GUIDEWAY VIADUCT!): Pudong Int'l Airport PVG (10,4) <-> Longyang Rd Maglev Hub (6,4)!
         {
           id: "sh_maglev",
           kind: "train",
           subKind: "maglev",
+          metroLevel: "elevated",
           agency: "MAGLEV",
           network: "SH",
           lineNum: "431",
-          name: "SHANGHAI MAGLEV 磁浮 431 km/h",
+          name: "SHANGHAI MAGLEV 磁浮 431 km/h (高架)",
           livery: "#0284c7",
           liveryDark: "#0c4a6e",
           upper: "#f8fafc",
@@ -3945,11 +5288,62 @@
           atStationStop: true,
           bellCooldown: 0
         },
-        // 2. SHANGHAI METRO LINE 2 (上海地铁2号线 • 绿色横贯线): Hongqiao (0,3, 外环西) <-> Jing'an (3,3) <-> The Bund (4,3) <-> Lujiazui (5,3) <-> Zhangjiang (7,3)!
+        // 1b. SHANGHAI METRO LINE 3 (上海地铁3号线 • 明珠线高架黄线 • ELEVATED VIADUCT!): Hongkou (4,2) <-> Yangpu (4,1) <-> Baoshan North (4,0)!
+        {
+          id: "sh_metro_3",
+          kind: "train",
+          subKind: "sh_metro",
+          metroLevel: "elevated",
+          agency: "SH-METRO",
+          network: "M3",
+          lineNum: "M3",
+          name: "SHANGHAI METRO LINE 3 地铁3号线(高架)",
+          livery: "#eab308",
+          liveryDark: "#854d0e",
+          upper: "#e2e8f0",
+          zvvBadge: "#eab308",
+          axis: "z",
+          x: 4 * TILE_W + LANE_NS.trainS,
+          z: 2 * TILE_H + 300,
+          minPos: 0 * TILE_H + 220,
+          maxPos: 2 * TILE_H + 860,
+          dir: -1,
+          speed: 6.4,
+          waitTimer: 0,
+          atStationStop: false,
+          bellCooldown: 0
+        },
+        // 1c. SHANGHAI METRO LINE 16 (上海地铁16号线 • 浦东高架快线 • ELEVATED VIADUCT!): East Inner Ring (6,3) <-> Zhangjiang (7,3) <-> S20 (8,3)!
+        {
+          id: "sh_metro_16",
+          kind: "train",
+          subKind: "sh_metro",
+          metroLevel: "elevated",
+          agency: "SH-METRO",
+          network: "M16",
+          lineNum: "M16",
+          name: "SHANGHAI METRO LINE 16 地铁16号线(高架)",
+          livery: "#14b8a6",
+          liveryDark: "#115e59",
+          upper: "#e2e8f0",
+          zvvBadge: "#14b8a6",
+          axis: "x",
+          x: 7 * TILE_W + STATION_DOOR_OX,
+          z: 3 * TILE_H + LANE_EW.trainE,
+          minPos: 6 * TILE_W + 220,
+          maxPos: 8 * TILE_W + 960,
+          dir: 1,
+          speed: 6.8,
+          waitTimer: 0,
+          atStationStop: false,
+          bellCooldown: 0
+        },
+        // 2. SHANGHAI METRO LINE 2 (上海地铁2号线 • 绿色横贯地下动脉): Hongqiao (0,3) <-> Jing'an (3,3) <-> The Bund (4,3) <-> Lujiazui (5,3) <-> Zhangjiang (7,3)!
         {
           id: "sh_metro_2",
           kind: "train",
           subKind: "sh_metro",
+          metroLevel: "underground",
           agency: "SH-METRO",
           network: "M2",
           lineNum: "M2",
@@ -3969,11 +5363,12 @@
           atStationStop: false,
           bellCooldown: 0
         },
-        // 3. SHANGHAI METRO LINE 1 (上海地铁1号线 • 红色南北动脉): Yangpu (4,1) <-> Hongkou (4,2) <-> The Bund (4,3) <-> Nanpu/Lupu (4,6)!
+        // 3. SHANGHAI METRO LINE 1 (上海地铁1号线 • 红色南北地下动脉): Yangpu (4,1) <-> Hongkou (4,2) <-> The Bund (4,3) <-> Nanpu/Lupu (4,6)!
         {
           id: "sh_metro_1",
           kind: "train",
           subKind: "sh_metro",
+          metroLevel: "underground",
           agency: "SH-METRO",
           network: "M1",
           lineNum: "M1",
@@ -3993,11 +5388,12 @@
           atStationStop: false,
           bellCooldown: 0
         },
-        // 4. SHANGHAI METRO LINE 8 (上海地铁8号线 • 天蓝色杨浦-外滩-世博中华艺术宫线)
+        // 4. SHANGHAI METRO LINE 8 (上海地铁8号线 • 天蓝色地下线)
         {
           id: "sh_metro_8",
           kind: "train",
           subKind: "sh_metro",
+          metroLevel: "underground",
           agency: "SH-METRO",
           network: "M8",
           lineNum: "M8",
@@ -4017,11 +5413,12 @@
           atStationStop: false,
           bellCooldown: 0
         },
-        // 4b. SHANGHAI METRO LINE 10 (上海地铁10号线 • 淡紫色虹桥-外滩-虹口-五角场线)
+        // 4b. SHANGHAI METRO LINE 10 (上海地铁10号线 • 淡紫色地下线)
         {
           id: "sh_metro_10",
           kind: "train",
           subKind: "sh_metro",
+          metroLevel: "underground",
           agency: "SH-METRO",
           network: "M10",
           lineNum: "M10",
@@ -4041,11 +5438,12 @@
           atStationStop: false,
           bellCooldown: 0
         },
-        // 4c. SHANGHAI METRO LINE 7 (上海地铁7号线 • 活力橙色静安寺-徐汇-龙阳路线)
+        // 4c. SHANGHAI METRO LINE 7 (上海地铁7号线 • 活力橙色地下线)
         {
           id: "sh_metro_7",
           kind: "train",
           subKind: "sh_metro",
+          metroLevel: "underground",
           agency: "SH-METRO",
           network: "M7",
           lineNum: "M7",
@@ -4065,11 +5463,12 @@
           atStationStop: false,
           bellCooldown: 0
         },
-        // 4d. SHANGHAI METRO LINE 14 (上海地铁14号线 • 橄榄金静安寺-外滩-陆家嘴快线)
+        // 4d. SHANGHAI METRO LINE 14 (上海地铁14号线 • 橄榄金地下快线)
         {
           id: "sh_metro_14",
           kind: "train",
           subKind: "sh_metro",
+          metroLevel: "underground",
           agency: "SH-METRO",
           network: "M14",
           lineNum: "M14",
@@ -4089,11 +5488,12 @@
           atStationStop: false,
           bellCooldown: 0
         },
-        // 4e. SHANGHAI METRO LINE 18 (上海地铁18号线 • 暖铜色杨浦复旦-龙阳路线)
+        // 4e. SHANGHAI METRO LINE 18 (上海地铁18号线 • 暖铜色地下线)
         {
           id: "sh_metro_18",
           kind: "train",
           subKind: "sh_metro",
+          metroLevel: "underground",
           agency: "SH-METRO",
           network: "M18",
           lineNum: "M18",
@@ -4113,26 +5513,27 @@
           atStationStop: false,
           bellCooldown: 0
         },
-        // 4f. SHANGHAI METRO LINE 4 CIRCLE (上海地铁4号线环线 • 皇室紫内环地铁环线)
+        // 4f. SHANGHAI METRO LINE 4 CIRCLE (上海地铁4号线环线 • 皇室紫北内环高架段 — shares elevated corridor with Line 3!)
         {
           id: "sh_metro_4",
           kind: "train",
           subKind: "sh_metro",
+          metroLevel: "elevated",
           agency: "SH-METRO",
           network: "M4",
           lineNum: "M4",
-          name: "SHANGHAI METRO LINE 4 地铁4号线环线",
+          name: "SHANGHAI METRO LINE 4 地铁4号线(高架)",
           livery: "#7e22ce",
           liveryDark: "#4c1d95",
           upper: "#e2e8f0",
           zvvBadge: "#7e22ce",
-          axis: "z",
-          x: 3 * TILE_W + LANE_NS.trainN,
-          z: 4 * TILE_H + 400,
-          minPos: 2 * TILE_H + 220,
-          maxPos: 5 * TILE_H + 820,
-          dir: -1,
-          speed: 6.2,
+          axis: "x",
+          x: 4 * TILE_W + STATION_DOOR_OX,
+          z: 2 * TILE_H + LANE_EW.trainW,
+          minPos: 3 * TILE_W + 240,
+          maxPos: 6 * TILE_W + 960,
+          dir: 1,
+          speed: 6.3,
           waitTimer: 0,
           atStationStop: false,
           bellCooldown: 0
@@ -5197,6 +6598,8 @@
   }
 
   function hasPersonInVehiclePath(tr, moveAxis, moveDir, player, enemies, summons, isPlayerOnThis, allowNudgeEnemy) {
+    // Shanghai Metro & Maglev are 100% grade-separated (either high on 56px elevated viaduct bridges OR completely underground!) — NEVER stop for street walkers!
+    if (getShanghaiMetroElevationAt(tr.x, tr.z, tr)) return false;
     const fp = getVehicleFootprint(tr);
     const latMargin = fp.halfWid + 18;
     const trElev = tr.kind === "train" ? 0 : getOpenWorldRoadElevation(tr.x, tr.z);
@@ -5241,7 +6644,8 @@
     // Active deadlock-release grace allows a stalled vehicle to cleanly clear the crossing without re-locking!
     if ((tr.clearCrossingGrace || 0) > 0) return false;
     const fpA = getVehicleFootprint(tr);
-    const elevA = tr.kind === "train" ? 0 : getOpenWorldRoadElevation(tr.x, tr.z);
+    const shElA = getShanghaiMetroElevationAt(tr.x, tr.z, tr);
+    const elevA = shElA ? shElA.altY : tr.kind === "train" ? 0 : getOpenWorldRoadElevation(tr.x, tr.z);
     const nx = tr.x + (moveAxis === "x" ? moveDir * stepDist : 0);
     const nz = tr.z + (moveAxis === "z" ? moveDir * stepDist : 0);
     const pad = 16;
@@ -5257,8 +6661,9 @@
       if (!other || other.id === tr.id) continue;
       // Heavy-rail trains run on segregated corridors and NEVER block or collide with street trams/buses/cars!
       if ((tr.kind === "train") !== (other.kind === "train")) continue;
-      // Separate vertical layers (high bridge vs ground road) never conflict!
-      const elevB = other.kind === "train" ? 0 : getOpenWorldRoadElevation(other.x, other.z);
+      // Separate vertical layers (high bridge vs ground road vs underground subway tunnel) never conflict!
+      const shElB = getShanghaiMetroElevationAt(other.x, other.z, other);
+      const elevB = shElB ? shElB.altY : other.kind === "train" ? 0 : getOpenWorldRoadElevation(other.x, other.z);
       if (Math.abs(elevA - elevB) >= 22) continue;
 
       // Same-axis vehicles on SEPARATE parallel double-tracks (trainW vs trainE, tramW vs tramE, busW vs busE, carW vs carE) glide cleanly past each other with ZERO stops!
@@ -6032,13 +7437,60 @@
     const camZoom = Z.getCameraZoom ? Z.getCameraZoom() : 1.0;
     const isX = tr.axis === "x";
     const kind = tr.kind || "tram";
-    const roadAlt = kind === "train" ? 0 : getOpenWorldRoadElevation(tr.x, tr.z);
+    const shRailEl = getShanghaiMetroElevationAt(tr.x, tr.z, tr);
+    const isShUndergroundRide = Boolean(shRailEl && shRailEl.mode === "underground" && isRiding);
+    const isShElevated = Boolean(shRailEl && shRailEl.mode === "elevated");
+    const roadAlt = isShElevated ? shRailEl.altY : kind === "train" ? 0 : getOpenWorldRoadElevation(tr.x, tr.z);
     const winCol = isRiding ? "#fde047" : "#38bdf8";
     const doorsOpen = Boolean(tr.atStationStop && (tr.waitTimer || 0) > 0 && kind !== "car");
     let labelAlt = 112;
 
     ctx.save();
     if (roadAlt > 0) ctx.translate(0, -roadAlt);
+
+    // SUBTERRANEAN X-RAY SUBWAY TUNNEL CUTAWAY when riding an Underground Shanghai Metro line (NEVER looks like a street tram!)
+    if (isShUndergroundRide) {
+      const tHalfL = 330;
+      const tHalfW = 46;
+      const x0 = isX ? tr.x - tHalfL : tr.x - tHalfW;
+      const x1 = isX ? tr.x + tHalfL : tr.x + tHalfW;
+      const z0 = isX ? tr.z - tHalfW : tr.z - tHalfL;
+      const z1 = isX ? tr.z + tHalfW : tr.z + tHalfL;
+      const p00 = Z.projectIso(x0, z0, 0, camX, camZ);
+      const p10 = Z.projectIso(x1, z0, 0, camX, camZ);
+      const p11 = Z.projectIso(x1, z1, 0, camX, camZ);
+      const p01 = Z.projectIso(x0, z1, 0, camX, camZ);
+      ctx.save();
+      // Deep Subterranean Concrete Shield-Tunnel Bore Cutaway (-18m underground)
+      ctx.fillStyle = "rgba(9, 13, 22, 0.88)";
+      ctx.beginPath();
+      ctx.moveTo(p00.sx, p00.sy); ctx.lineTo(p10.sx, p10.sy); ctx.lineTo(p11.sx, p11.sy); ctx.lineTo(p01.sx, p01.sy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.72)";
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([10, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // Concrete Tunnel Ribs (盾构管片环) & Underground Track Rails
+      for (let off = -260; off <= 260; off += 65) {
+        const ra = isX ? Z.projectIso(tr.x + off, z0 + 4, 2, camX, camZ) : Z.projectIso(x0 + 4, tr.z + off, 2, camX, camZ);
+        const rb = isX ? Z.projectIso(tr.x + off, z1 - 4, 2, camX, camZ) : Z.projectIso(x1 - 4, tr.z + off, 2, camX, camZ);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.34)";
+        ctx.lineWidth = 3.0;
+        ctx.beginPath(); ctx.moveTo(ra.sx, ra.sy); ctx.lineTo(rb.sx, rb.sy); ctx.stroke();
+        ctx.fillStyle = tr.livery || "#38bdf8";
+        ctx.beginPath(); ctx.arc(ra.sx, ra.sy, 2.4, 0, Math.PI * 2); ctx.fill();
+      }
+      for (const rOff of [-9, 9]) {
+        const ta = isX ? Z.projectIso(x0 + 14, tr.z + rOff, 1.5, camX, camZ) : Z.projectIso(tr.x + rOff, z0 + 14, 1.5, camX, camZ);
+        const tb = isX ? Z.projectIso(x1 - 14, tr.z + rOff, 1.5, camX, camZ) : Z.projectIso(tr.x + rOff, z1 - 14, 1.5, camX, camZ);
+        ctx.strokeStyle = "rgba(226, 232, 240, 0.55)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(ta.sx, ta.sy); ctx.lineTo(tb.sx, tb.sy); ctx.stroke();
+      }
+      ctx.restore();
+    }
 
     // During zoomed-out scenic movie shots, highlight the player's red-and-white SBB Express train with a crisp aerial golden beacon ring!
     if (isRiding && kind === "train" && camZoom < 0.78) {
@@ -6739,9 +8191,23 @@
         : "";
       let txt;
       if (kind === "train") {
-        txt = isRiding
-          ? locFn({ en: `🚆 ${tr.name} • [SPACE] STATION ARRIVAL`, de: `🚆 ${tr.name} • [LEERTASTE] BAHNHOF`, zh: `🚆 ${tr.name} • [空格] 抵达车站` })
-          : `🚆 ${tr.name}${stopTag}`;
+        if (isShUndergroundRide) {
+          txt = locFn({
+            en: `🚇 UNDERGROUND (-18m) • ${tr.name} • [SPACE] ARRIVE`,
+            de: `🚇 U-BAHN-TUNNEL (-18m) • ${tr.name} • [LEERTASTE] ANKUNFT`,
+            zh: `🚇 地下隧道 (-18m) • ${tr.name} • [空格] 抵达车站`
+          });
+        } else if (isShElevated && isRiding) {
+          txt = locFn({
+            en: `🌉 ELEVATED (+14m) • ${tr.name} • [SPACE] ARRIVE`,
+            de: `🌉 HOCHBAHN (+14m) • ${tr.name} • [LEERTASTE] ANKUNFT`,
+            zh: `🌉 高架轨交 (+14m) • ${tr.name} • [空格] 抵达车站`
+          });
+        } else {
+          txt = isRiding
+            ? locFn({ en: `🚆 ${tr.name} • [SPACE] STATION ARRIVAL`, de: `🚆 ${tr.name} • [LEERTASTE] BAHNHOF`, zh: `🚆 ${tr.name} • [空格] 抵达车站` })
+            : `🚆 ${tr.name}${stopTag}`;
+        }
       } else if (isRiding) {
         txt = locFn({ en: `${icon} ${tr.name} • [E] HOP OFF`, de: `${icon} ${tr.name} • [E] AUSSTEIGEN`, zh: `${icon} ${tr.name} • [E] 立即下车` });
       } else if (canShowYellowBoard) {
@@ -6771,8 +8237,835 @@
     ctx.restore();
   }
 
+  // --- BESPOKE 45° ISOMETRIC OPEN-WORLD RENDERER FOR ALL 10 SPECIAL ARENAS (Fighter Jet, Tank Battle, PvZ Lawn, Nuclear, Bunker, Ski, Paraglide, Hallenbad, Prime 18F/35F) ---
+  function drawSpecialArenaOpenWorldGround(ctx, zones, camX, camZ, time) {
+    const Z = window.ZCR;
+    if (!Z || !Z.projectIso || !ACTIVE_WORLD || !ACTIVE_WORLD.arenaCfg) return;
+    const ac = ACTIVE_WORLD.arenaCfg;
+    const zone = zones && zones[ac.zoneId];
+    const kind = ac.kind;
+    const W = ac.width;
+    const camZoom = Z.getCameraZoom ? Z.getCameraZoom() : 1.0;
+    const padScreenX = camZoom < 0.99 ? Math.ceil(640 * (1 / camZoom - 1)) + 220 : 120;
+    const padScreenY = camZoom < 0.99 ? Math.ceil(360 * (1 / camZoom - 1)) + 220 : 120;
+
+    ctx.fillStyle = ac.bg || "#2e5430";
+    ctx.fillRect(-padScreenX, -padScreenY, 1280 + padScreenX * 2, 720 + padScreenY * 2);
+
+    const drawQuad = (wx, wz, lx, lz, wy, color, strokeCol = null, lw = 1.2) => {
+      const p0 = Z.projectIso(wx, wz, wy, camX, camZ);
+      const p1 = Z.projectIso(wx + lx, wz, wy, camX, camZ);
+      const p2 = Z.projectIso(wx + lx, wz + lz, wy, camX, camZ);
+      const p3 = Z.projectIso(wx, wz + lz, wy, camX, camZ);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      if (strokeCol) {
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = lw;
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+    const drawLine = (x1, z1, x2, z2, wy, color, width, dash = null) => {
+      const pA = Z.projectIso(x1, z1, wy, camX, camZ);
+      const pB = Z.projectIso(x2, z2, wy, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      if (dash) ctx.setLineDash(dash);
+      ctx.beginPath();
+      ctx.moveTo(pA.sx, pA.sy);
+      ctx.lineTo(pB.sx, pB.sy);
+      ctx.stroke();
+      ctx.restore();
+    };
+    const drawIsoLabel = (wx, wz, wy, txt, size = 14, color = "#fde047") => {
+      const pt = Z.projectIso(wx, wz, wy, camX, camZ);
+      if (pt.sx < -420 || pt.sx > 1700 || pt.sy < -260 || pt.sy > 980) return;
+      if (Z.drawCrispText) {
+        Z.drawCrispText(ctx, txt, pt.sx, pt.sy, { size, align: "center", color, outline: "#090d16", outlineWidth: 3 });
+      }
+    };
+
+    const tSec = (time || 0) * 0.001;
+    const minVisX = Math.max(-400, camX - 1800);
+    const maxVisX = Math.min(W + 500, camX + 1800);
+
+    if (kind === "air_base") {
+      // SECTOR 1 (0..2200): Meiringen Military Airfield Valley & RWY 10/28
+      if (minVisX < 2350) {
+        drawQuad(-380, -420, 2600, 1700, 0, "#47753c");
+        // Concrete North Hangar Apron & SBB/Rega Platform
+        drawQuad(-60, 150, 2240, 200, 1, "#94a3b8", "#64748b", 1.5);
+        // Main Military Asphalt Runway RWY 10/28
+        drawQuad(-40, 350, 2240, 390, 2, "#334155", "#cbd5e1", 2);
+        // Parallel Yellow Taxiway Edge Lines
+        drawLine(0, 366, 2190, 366, 3, "#facc15", 2.6);
+        drawLine(0, 724, 2190, 724, 3, "#facc15", 2.6);
+        // White Centerline Runway Dashes
+        drawLine(640, 545, 2180, 545, 3, "#f8fafc", 4.5, [48, 34]);
+        // Piano-Key Runway Threshold Stripes at x = 660
+        for (let k = 0; k < 7; k++) {
+          drawQuad(660, 386 + k * 46, 95, 24, 3, "#f8fafc");
+        }
+        // Bright Yellow/Black JET LAUNCH Bar at x = 620
+        drawQuad(606, 352, 26, 386, 3, "#facc15", "#090d16", 1.6);
+        drawIsoLabel(592, 545, 6, "✈ JET LAUNCH • RWY 10", 14, "#fde047");
+        drawIsoLabel(1260, 545, 4, "MEIRINGEN AIR BASE • RWY 10 / 28", 15, "#e2e8f0");
+        // Helipad H marking for Rega 1414 stop at x = 430
+        const hp = Z.projectIso(430, 442, 4, camX, camZ);
+        ctx.save();
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(hp.sx, hp.sy, 44, 22, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        drawIsoLabel(430, 446, 5, "H", 16, "#fef08a");
+      }
+      // SECTOR 2 (2200..4500): Sparkling Turquoise Brienzersee Glacial Lake
+      if (maxVisX > 2100 && minVisX < 4620) {
+        drawQuad(2180, -420, 2340, 1700, -4, "#0e7490");
+        drawQuad(2220, -280, 2260, 1420, -3, "#0891b2");
+        // Pebble alpine shoreline bands at east & west ends of Brienzersee
+        drawQuad(2175, -360, 46, 1600, 0, "#cbd5e1");
+        drawQuad(4485, -360, 46, 1600, 0, "#cbd5e1");
+        // Shimmering turquoise wave streaks
+        for (let wx = 2280; wx <= 4420; wx += 180) {
+          if (wx < minVisX - 200 || wx > maxVisX + 200) continue;
+          for (let wz = 140; wz <= 920; wz += 130) {
+            const drift = Math.sin(tSec * 2.2 + wx * 0.01 + wz * 0.02) * 26;
+            drawLine(wx + drift, wz, wx + 86 + drift, wz, -2, "rgba(186, 230, 253, 0.55)", 2.2);
+          }
+        }
+        drawIsoLabel(3350, 540, 4, "🌊 SECTOR 2 • BRIENZERSEE GLACIAL LAKE", 16, "#bae6fd");
+      }
+      // SECTOR 3 (4500..6800): High-Altitude Bernese Glacier Snowfield
+      if (maxVisX > 4400) {
+        drawQuad(4500, -420, 2720, 1700, 0, "#dbeafe");
+        drawQuad(4540, 180, 2600, 740, 1, "#f1f5f9");
+        // Dramatic turquoise glacial ice crevasses
+        for (let gx = 4680; gx <= 6640; gx += 260) {
+          if (gx < minVisX - 240 || gx > maxVisX + 240) continue;
+          drawLine(gx, 260, gx + 140, 460, 2, "#38bdf8", 3.5);
+          drawLine(gx + 55, 580, gx + 200, 790, 2, "#0ea5e9", 3.2);
+        }
+        drawIsoLabel(5680, 540, 4, "🏔️ SECTOR 3 • BERNESE HIGH-ALPS GLACIER", 16, "#0369a1");
+      }
+    } else if (kind === "nuclear_plant") {
+      // Aargau Rhine Valley Meadow + Concrete Nuclear Complex + Rhine Cooling Canal
+      drawQuad(-340, -340, W + 720, 720, 0, "#4b7740");
+      drawQuad(-60, 356, W + 160, 368, 1, "#64748b", "#334155", 2);
+      // Expansion concrete grid joints
+      for (let gx = 0; gx <= W; gx += 180) {
+        drawLine(gx, 358, gx, 722, 2, "rgba(15, 23, 42, 0.28)", 1.2);
+      }
+      // Yellow/black nuclear safety perimeter borders
+      drawLine(0, 384, W, 384, 3, "#facc15", 4, [24, 18]);
+      drawLine(0, 710, W, 710, 3, "#facc15", 4, [24, 18]);
+      // Armored Swiss Panzer 87 Depot Pad
+      const dX = (zone && zone.tankDepotX) || 600;
+      drawQuad(dX - 90, 450, 180, 175, 2, "#475569", "#facc15", 2.4);
+      drawIsoLabel(dX, 646, 4, "🛡️ PANZER 87 DEPOT", 13, "#fde047");
+      // Flowing Rhine Cooling Canal on South Bank (z >= 724)
+      drawQuad(-340, 724, W + 720, 520, -4, "#0369a1");
+      drawQuad(-340, 724, W + 720, 22, 0, "#94a3b8");
+      for (let rx = 80; rx < W; rx += 220) {
+        const sh = Math.sin(tSec * 2 + rx * 0.01) * 18;
+        drawLine(rx + sh, 790, rx + 95 + sh, 790, -2, "rgba(125, 211, 252, 0.55)", 2.2);
+      }
+    } else if (kind === "swiss_bunker") {
+      // Deep Carved Gotthard Granite Cavern + Illuminated Concrete Tactical Floor
+      drawQuad(-320, -340, W + 680, 1520, 0, "#1e2430");
+      drawQuad(-80, 160, W + 180, 230, 0, "#2f3848");
+      drawQuad(-60, 384, W + 140, 326, 1, "#475569", "#1e293b", 2);
+      // Heavy Industrial Tactical Floor Plates + Hazard Edge Stripes
+      for (let bx = 0; bx <= W; bx += 160) {
+        drawLine(bx, 386, bx, 708, 2, "rgba(15, 23, 42, 0.35)", 1.3);
+      }
+      drawLine(0, 400, W, 400, 3, "#f59e0b", 3.5, [22, 16]);
+      drawLine(0, 694, W, 694, 3, "#f59e0b", 3.5, [22, 16]);
+      drawLine(0, 548, W, 548, 2, "rgba(250, 204, 21, 0.38)", 2.4, [34, 24]);
+      drawIsoLabel(540, 548, 4, "CHAMBER I • RÉDUIT ENTRY", 13, "#fde68a");
+      drawIsoLabel(1420, 548, 4, "CHAMBER II • ARMORY GALLERY", 13, "#fde68a");
+      drawIsoLabel(2340, 548, 4, "CHAMBER III • GOTTHARD CORE", 13, "#fca5a5");
+      // Steel floor tracks under each armored blast door
+      if (zone && Array.isArray(zone.bunkerGates)) {
+        for (const gt of zone.bunkerGates) {
+          drawQuad(gt.x - 16, 384, 32, 326, 2, "#1e293b", "#f59e0b", 2);
+        }
+      }
+    } else if (kind === "tank_battle") {
+      // Thun Bernese Foothills Meadow + Armored Proving Ground Grid
+      drawQuad(-360, -360, W + 760, 1600, 0, "#4b733e");
+      // Eagle Command HQ Concrete Terrace (0..560)
+      drawQuad(-40, 360, 610, 370, 1, "#64748b", "#cbd5e1", 2);
+      // Main Battle City Tactical Armored Arena (570..3600)
+      drawQuad(570, 368, W - 530, 360, 1, "#52524c", "#a8a29e", 2);
+      for (let gx = 600; gx <= W; gx += 160) {
+        drawLine(gx, 370, gx, 726, 2, "rgba(255,255,255,0.12)", 1.2);
+      }
+      for (let gz = 440; gz <= 680; gz += 80) {
+        drawLine(572, gz, W, gz, 2, "rgba(255,255,255,0.10)", 1.2);
+      }
+      // Yellow BATTLE LINE • AUTO-DEPLOY TANK Stripe at x = 585
+      const bLine = ((zone && zone.tankDepotX) || 460) + 125;
+      drawQuad(bLine - 8, 368, 16, 360, 3, "#facc15", "#090d16", 1.5);
+      drawIsoLabel(bLine + 16, 548, 5, "🛡️ BATTLE LINE • PANZER 87 DEPLOY", 14, "#fde047");
+    } else if (kind === "zombie_lawn") {
+      // Zürich Botanical Garden Meadow + Stone Patio + Checkered 5-Lane Emerald Lawn + Twilight Crypt
+      drawQuad(-340, -340, W + 720, 1560, 0, "#3b6634");
+      // West Swiss Chalet Flagstone Patio (0..440)
+      drawQuad(-40, 370, 480, 354, 1, "#cbd5e1", "#94a3b8", 2);
+      // Iconic Checkered 5-Lane Botanical Defense Lawn (440..2640, z=416..696)
+      drawQuad(432, 408, 2216, 296, 1, "#e2e8f0");
+      const laneH = 56;
+      const colW = 220;
+      for (let row = 0; row < 5; row++) {
+        for (let col = 0; col < 10; col++) {
+          const lx = 440 + col * colW;
+          if (lx + colW < minVisX || lx > maxVisX) continue;
+          const isLight = (row + col) % 2 === 0;
+          drawQuad(lx, 416 + row * laneH, colW, laneH, 2, isLight ? "#22c55e" : "#16a34a");
+        }
+      }
+      // East Twilight Graveyard Moor (2640..3200)
+      drawQuad(2648, 340, 620, 420, 1, "#334155", "#1e293b", 2);
+      drawQuad(2660, 420, 540, 270, 2, "#3f4c5e");
+      drawIsoLabel(2920, 550, 4, "⚰️ ZOMBIE CRYPT MOOR", 14, "#c084fc");
+    } else if (kind === "ski_peak") {
+      // Sunlit Mount Titlis Glacier Snowfields + Corduroy Ski Piste
+      drawQuad(-340, -340, W + 720, 1560, 0, "#dbeafe");
+      drawQuad(-60, 360, W + 140, 370, 1, "#f8fafc", "#93c5fd", 2);
+      // Groomed corduroy snow tracks
+      for (let sz = 408; sz <= 688; sz += 48) {
+        drawLine(0, sz, W, sz, 2, "rgba(147, 197, 253, 0.55)", 2, [40, 24]);
+      }
+      // Warm timber chalet terrace around Summit Hütte (x=640)
+      drawQuad(520, 348, 240, 74, 2, "#92400e", "#78350f", 1.5);
+      // 3D Ski Ramp ground markers
+      if (zone && Array.isArray(zone.skiRamps)) {
+        for (const rmp of zone.skiRamps) {
+          drawQuad(rmp.x - 38, rmp.z - 22, 76, 44, 3, "#38bdf8", "#0284c7", 2);
+          drawIsoLabel(rmp.x, rmp.z - 32, 6, "⛷️ JUMP", 12, "#0369a1");
+        }
+      }
+    } else if (kind === "paraglide") {
+      // Emerald Grindelwald Launch Plateau (0..740) -> Steep Cliff Escarpment -> Sparkling Alpine Valley (740..2450)
+      const cliffX = (zone && zone.cliffLaunchX) || 740;
+      // Vast turquoise alpine valley & Bachalpsee far below (x >= cliffX)
+      drawQuad(cliffX - 10, -440, W - cliffX + 600, 1740, -48, "#0284c7");
+      drawQuad(cliffX + 60, 160, W - cliffX + 260, 820, -44, "#0ea5e9");
+      // Shimmering alpine lake & drifting sunlit valley clouds
+      for (let vx = cliffX + 140; vx < W; vx += 260) {
+        const drift = Math.sin(tSec * 1.4 + vx * 0.01) * 30;
+        drawQuad(vx + drift, 240 + ((vx * 3) % 340), 140, 48, -28, "rgba(255,255,255,0.34)");
+      }
+      // Steep Shadowed 3D Cliff Wall Drop-off at x = cliffX
+      drawQuad(cliffX - 8, -320, 56, 1480, -18, "#475569", "#1e293b", 2);
+      // High Grindelwald Launch Meadow Plateau (0..cliffX)
+      drawQuad(-340, -340, cliffX + 340, 1520, 0, "#4d7c3f");
+      drawQuad(-40, 360, cliffX + 38, 370, 1, "#65a34e", "#3f6212", 1.5);
+      // Gravel launch run-up chevrons
+      drawQuad(120, 480, cliffX - 132, 130, 2, "#a8a29e");
+      drawLine(cliffX - 10, 370, cliffX - 10, 720, 3, "#facc15", 4, [18, 12]);
+      drawIsoLabel(cliffX - 90, 545, 5, "🪂 PARAGLIDE LAUNCH ([P])", 13, "#fde047");
+    } else if (kind === "hallenbad") {
+      // Sunlit Hallenbad Oerlikon Aquatic Center: Ceramic Deck (z=360..492) + 50m Olympic Pool (z=492..710)
+      drawQuad(-280, -280, W + 600, 1440, 0, "#cbd5e1");
+      // Warm Ivory Non-Slip Ceramic Pool Deck (z=356..492)
+      drawQuad(-40, 356, W + 100, 136, 2, "#f1f5f9", "#94a3b8", 1.8);
+      for (let tx = 0; tx <= W; tx += 120) {
+        drawLine(tx, 358, tx, 490, 3, "rgba(148, 163, 184, 0.35)", 1);
+      }
+      // Stepped Pool Coping Edge
+      drawQuad(-40, 486, W + 100, 12, 3, "#e2e8f0", "#64748b", 1.2);
+      // Deep Sparkling Cyan 50m Olympic Pool Basin (z=492..712)
+      drawQuad(-40, 492, W + 100, 224, -6, "#06b6d4", "#0284c7", 2);
+      drawQuad(-30, 502, W + 80, 204, -5, "#0891b2");
+      // Animated bright water caustic shimmer lines + 4 Competition Floating Lane Ropes
+      const laneZs = [536, 580, 624, 668];
+      for (let li = 0; li < laneZs.length; li++) {
+        const lz = laneZs[li];
+        drawLine(20, lz, W - 20, lz, -2, li % 2 === 0 ? "#ef4444" : "#facc15", 3.2, [18, 12]);
+        drawLine(20, lz + 2, W - 20, lz + 2, -2, "#ffffff", 1.6, [12, 18]);
+      }
+      for (let sx = 90; sx < W; sx += 220) {
+        const wv = Math.sin(tSec * 2.6 + sx * 0.015) * 20;
+        drawLine(sx + wv, 558, sx + 82 + wv, 558, -3, "rgba(224, 242, 254, 0.52)", 2);
+        drawLine(sx - wv, 646, sx + 74 - wv, 646, -3, "rgba(224, 242, 254, 0.45)", 2);
+      }
+      // Starting Blocks along Pool Edge (z=484)
+      for (let bx = 240; bx <= W - 200; bx += 380) {
+        drawQuad(bx - 16, 470, 32, 22, 5, "#ffffff", "#0284c7", 1.5);
+      }
+      drawIsoLabel(1420, 600, 0, "🏊 HALLENBAD OERLIKON • 50M OLYMPIC POOL", 15, "#e0f2fe");
+    } else if (kind === "prime_cyber" || kind === "prime_clouds") {
+      // High-Altitude Zürich Skyline & Lake Zürich far below (wy = -110)!
+      const isCyber = kind === "prime_cyber";
+      drawQuad(-420, -440, W + 920, 1740, -110, isCyber ? "#0b132b" : "#1e3a5f");
+      // Sparkling Lake Zürich far below south horizon
+      drawQuad(-420, 640, W + 920, 680, -108, isCyber ? "#0e3b5c" : "#0284c7");
+      // Distant miniature city block glow lights below
+      for (let cx = -120; cx <= W + 220; cx += 210) {
+        drawQuad(cx, -120, 130, 110, -102, isCyber ? "rgba(34, 211, 238, 0.16)" : "rgba(253, 224, 71, 0.16)");
+        drawQuad(cx + 60, 140, 120, 100, -102, isCyber ? "rgba(56, 189, 248, 0.14)" : "rgba(248, 250, 252, 0.16)");
+      }
+      // Elevated Skyscraper Observation Deck (z=384..708)
+      drawQuad(-40, 384, W + 80, 324, 0, isCyber ? "#0f172a" : "#f5f0e6", isCyber ? "#22d3ee" : "#d97706", 2.8);
+      if (isCyber) {
+        for (let gx = 0; gx <= W; gx += 120) {
+          drawLine(gx, 386, gx, 706, 1, "rgba(34, 211, 238, 0.28)", 1.3);
+        }
+        for (let gz = 436; gz <= 676; gz += 60) {
+          drawLine(0, gz, W, gz, 1, "rgba(34, 211, 238, 0.24)", 1.3);
+        }
+        drawIsoLabel(W * 0.5, 548, 3, "⚡ PRIME TOWER 18F • CYBER DECK", 15, "#67e8f9");
+      } else {
+        // Warm marble tile inlay + wood deck strip for Clouds Top Café 35F
+        for (let gx = 0; gx <= W; gx += 140) {
+          drawLine(gx, 386, gx, 706, 1, "rgba(180, 83, 9, 0.20)", 1.2);
+        }
+        drawQuad(340, 446, W - 680, 190, 1, "#efe3cc", "#d97706", 1.5);
+        drawIsoLabel(W * 0.5, 548, 3, "☁️ PRIME TOWER 35F • CLOUDS TOP CAFÉ", 15, "#b45309");
+      }
+    }
+  }
+
+  function pushSpecialArenaOpenWorldRenderables(renderables, ctx, zones, gameEnv, camX, camZ, time, nearDoor, nearTransit) {
+    const Z = window.ZCR;
+    if (!Z || !ACTIVE_WORLD || !ACTIVE_WORLD.arenaCfg) return;
+    const ac = ACTIVE_WORLD.arenaCfg;
+    const zone = zones && zones[ac.zoneId];
+    if (!zone) return;
+    const kind = ac.kind;
+    const W = ac.width;
+    const wallZ = ac.wallZ || 396;
+    const isNight = Boolean(gameEnv && gameEnv.timePhase === "night");
+    const p = gameEnv && gameEnv.player;
+    const loc = Z.locText || ((o) => (typeof o === "string" ? o : (o && o.en) || ""));
+
+    const pushBox = (wx, wz, wy, lx, lz, h, opts) => {
+      if (Math.abs(wx + lx * 0.5 - camX) > 1950) return;
+      renderables.push({
+        wx: wx + lx * 0.5,
+        wz: wz + lz * 0.5,
+        z: wz + lz * 0.5,
+        nativeIso: true,
+        draw: () => Z.drawIsoTexturedBox(ctx, wx, wz, wy, lx, lz, h, opts, camX, camZ)
+      });
+    };
+    const pushPeak = (wx, wz, bw, bd, ph, style) => {
+      if (Math.abs(wx - camX) > 2200 || !Z.drawIsoMountainPeak3D) return;
+      renderables.push({
+        wx,
+        wz,
+        z: wz,
+        nativeIso: true,
+        draw: () => Z.drawIsoMountainPeak3D(ctx, wx, wz, bw, bd, ph, { style, isNight }, camX, camZ, time)
+      });
+    };
+    const pushTree = (wx, wz, tk = "pine") => {
+      if (Math.abs(wx - camX) > 1750 || !Z.drawIsoTree3D) return;
+      renderables.push({
+        wx,
+        wz,
+        z: wz,
+        nativeIso: true,
+        draw: () => Z.drawIsoTree3D(ctx, wx, wz, tk, camX, camZ, time)
+      });
+    };
+
+    // 1. BESPOKE 3D ARENA LANDMARKS & ENVIRONMENT SCENERY
+    if (kind === "air_base") {
+      // Swiss Mountain Cavern Hangar + ATC Tower + 2 Parked Swiss Air Force Jets
+      if (Z.drawIsoAirportHangar3D) {
+        renderables.push({
+          wx: 340, wz: 225, z: 225, nativeIso: true,
+          draw: () => Z.drawIsoAirportHangar3D(ctx, 340, 225, { w: 340, d: 148, h: 112, accentColor: "#dc2626", label: "MEIRINGEN KAVERNE • F/A-18" }, camX, camZ, time)
+        });
+        renderables.push({
+          wx: 1380, wz: 210, z: 210, nativeIso: true,
+          draw: () => Z.drawIsoAirportHangar3D(ctx, 1380, 210, { w: 300, d: 140, h: 102, accentColor: "#dc2626", label: "FLIEGERSTAFFEL 11 • CH" }, camX, camZ, time)
+        });
+      }
+      // Control Tower
+      pushBox(820, 175, 0, 74, 74, 152, { topMat: "#e2e8f0", wallUMat: "#cbd5e1", wallVMat: "#94a3b8", shadow: true });
+      pushBox(804, 159, 152, 106, 106, 38, { topMat: "#1e293b", wallUMat: "#0284c7", wallVMat: "#0369a1", shadow: false });
+      if (Z.drawIsoParkedAirliner3D) {
+        renderables.push({
+          wx: 1020, wz: 274, z: 274, nativeIso: true,
+          draw: () => Z.drawIsoParkedAirliner3D(ctx, 1020, 274, { country: "CH", facing: 1, scale: 0.72 }, camX, camZ, time)
+        });
+        renderables.push({
+          wx: 1740, wz: 274, z: 274, nativeIso: true,
+          draw: () => Z.drawIsoParkedAirliner3D(ctx, 1740, 274, { country: "CH", facing: -1, scale: 0.72 }, camX, camZ, time)
+        });
+      }
+      // Towering Bernese Alps flanking north & south across all 3 sectors!
+      for (let mx = 160; mx <= 6650; mx += 640) {
+        const st = mx >= 4500 ? "matterhorn" : mx >= 2200 ? "jungfrau" : "pilatus";
+        pushPeak(mx, -80, 440, 260, mx >= 4500 ? 310 : 250, st);
+        if (mx < 2100 || mx > 4550) {
+          pushPeak(mx + 260, 1040, 400, 240, mx >= 4500 ? 270 : 210, "alpine");
+        }
+      }
+      // Alpine pines along Sector 1 meadow flanks
+      for (let tx = 110; tx <= 2120; tx += 280) {
+        pushTree(tx, 96, "pine");
+        pushTree(tx + 90, 815, "pine");
+      }
+      // Scenic Lake Boats on Brienzersee (Sector 2)
+      if (Z.drawIsoSwissLakePierAndBoat3D) {
+        for (const bx of [2680, 3420, 4120]) {
+          if (Math.abs(bx - camX) > 1800) continue;
+          renderables.push({
+            wx: bx, wz: 860, z: 860, nativeIso: true,
+            draw: () => Z.drawIsoSwissLakePierAndBoat3D(ctx, null, null, bx, 860, { country: "CH" }, camX, camZ, time)
+          });
+        }
+      }
+    } else if (kind === "nuclear_plant") {
+      // Twin Monumental 3D Hyperbolic Cooling Towers + Reactor Containment Dome!
+      const drawCoolingTower = (tx, tz) => {
+        if (Math.abs(tx - camX) > 1900) return;
+        renderables.push({
+          wx: tx, wz: tz, z: tz, nativeIso: true,
+          draw: () => {
+            const base = Z.projectIso(tx, tz, 0, camX, camZ);
+            const waist = Z.projectIso(tx, tz, 118, camX, camZ);
+            const top = Z.projectIso(tx, tz, 210, camX, camZ);
+            ctx.save();
+            ctx.fillStyle = "#cbd5e1";
+            ctx.strokeStyle = "#334155";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(base.sx - 86, base.sy);
+            ctx.quadraticCurveTo(waist.sx - 48, waist.sy, top.sx - 64, top.sy);
+            ctx.lineTo(top.sx + 64, top.sy);
+            ctx.quadraticCurveTo(waist.sx + 48, waist.sy, base.sx + 86, base.sy);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            // Red-white aviation warning bands
+            ctx.fillStyle = "#dc2626";
+            ctx.fillRect(top.sx - 61, top.sy + 8, 122, 12);
+            // Rim ellipse
+            ctx.beginPath();
+            ctx.ellipse(top.sx, top.sy, 64, 18, 0, 0, Math.PI * 2);
+            ctx.fillStyle = "#475569";
+            ctx.fill();
+            ctx.stroke();
+            // Animated rising white steam puffs
+            const tSec = (time || 0) * 0.001;
+            for (let s = 0; s < 3; s++) {
+              const pAge = (tSec * 0.45 + s * 0.33) % 1;
+              ctx.globalAlpha = (1 - pAge) * 0.55;
+              ctx.fillStyle = "#f8fafc";
+              ctx.beginPath();
+              ctx.arc(top.sx + Math.sin(tSec + s * 2) * 16 + pAge * 36, top.sy - 18 - pAge * 95, 24 + pAge * 28, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        });
+      };
+      drawCoolingTower(1040, 210);
+      drawCoolingTower(2160, 210);
+      // Central Reactor Containment Hall + Dome
+      pushBox(1450, 170, 0, 320, 165, 118, { topMat: "#e2e8f0", wallUMat: "#cbd5e1", wallVMat: "#94a3b8", shadow: true });
+      // Interactive 3D Reactor Control Consoles!
+      const nucOp = gameEnv && gameEnv.story && gameEnv.story.specialOps && gameEnv.story.specialOps.nuclear;
+      for (const con of zone.nuclearConsoles || []) {
+        const secured = Boolean(nucOp && (nucOp.completed || (nucOp.consolesSecured && nucOp.consolesSecured.has(con.id))));
+        renderables.push({
+          wx: con.x, wz: wallZ + 12, z: wallZ + 12, nativeIso: true,
+          draw: () => {
+            Z.drawIsoTexturedBox(ctx, con.x - 28, wallZ - 16, 0, 56, 36, 56, {
+              topMat: secured ? "#22c55e" : "#f59e0b",
+              wallUMat: "#334155",
+              wallVMat: "#1e293b",
+              shadow: true
+            }, camX, camZ);
+            const pt = Z.projectIso(con.x, wallZ, 84, camX, camZ);
+            if (Z.drawCrispText) {
+              Z.drawCrispText(ctx, secured ? `✅ ${con.label}` : `☢️ [E] ${con.label}`, pt.sx, pt.sy, {
+                size: 12, align: "center", color: secured ? "#4ade80" : "#fde047", outline: "#090d16", outlineWidth: 3
+              });
+            }
+          }
+        });
+      }
+      for (let tx = 140; tx <= W - 120; tx += 360) pushTree(tx, 90, "pine");
+    } else if (kind === "swiss_bunker") {
+      // Monumental Carved Granite North Fortress Wall + Reinforced Arch Ribs
+      for (let bx = 0; bx < W; bx += 480) {
+        pushBox(bx, 180, 0, 480, 200, 168, { topMat: "#334155", wallUMat: "#475569", wallVMat: "#1e293b", shadow: true });
+      }
+      // Animated 3D Armored Steel Blast Doors!
+      const bOp = gameEnv && gameEnv.story && gameEnv.story.specialOps && gameEnv.story.specialOps.bunker;
+      const gAnim = (gameEnv && gameEnv.bunkerGateAnims) || { gate1: 0, gate2: 0 };
+      for (const gt of zone.bunkerGates || []) {
+        const isOpen = Boolean(bOp && (gt.id === "gate1" ? bOp.gate1Open : bOp.gate2Open));
+        const openPct = gt.id === "gate1" ? (gAnim.gate1 || 0) : (gAnim.gate2 || 0);
+        const liftY = openPct * 145;
+        renderables.push({
+          wx: gt.x, wz: 545, z: 545, nativeIso: true,
+          draw: () => {
+            // Left/Right Heavy Blast Door Frame Pillars
+            Z.drawIsoTexturedBox(ctx, gt.x - 18, 382, 0, 36, 36, 154, { topMat: "#475569", wallUMat: "#64748b", wallVMat: "#334155" }, camX, camZ);
+            Z.drawIsoTexturedBox(ctx, gt.x - 18, 678, 0, 36, 36, 154, { topMat: "#475569", wallUMat: "#64748b", wallVMat: "#334155" }, camX, camZ);
+            if (openPct < 0.96) {
+              Z.drawIsoTexturedBox(ctx, gt.x - 12, 418, liftY, 24, 260, Math.max(12, 138 - liftY * 0.7), {
+                topMat: "#f59e0b", wallUMat: "#64748b", wallVMat: "#334155", shadow: true
+              }, camX, camZ);
+            }
+            const pt = Z.projectIso(gt.x, 548, 168, camX, camZ);
+            if (Z.drawCrispText) {
+              Z.drawCrispText(ctx, isOpen ? `🔓 BLAST DOOR #${gt.chamber} OPEN` : `🔒 BLAST DOOR #${gt.chamber} • [E] BREACH`, pt.sx, pt.sy, {
+                size: 12.5, align: "center", color: isOpen ? "#4ade80" : "#fde047", outline: "#090d16", outlineWidth: 3
+              });
+            }
+          }
+        });
+      }
+    } else if (kind === "tank_battle") {
+      // 3D Eagle Command HQ Fortress + Bernese Alps Ridge + Pines
+      pushBox(80, 176, 0, 320, 180, 132, { topMat: "#475569", wallUMat: "#64748b", wallVMat: "#334155", shadow: true });
+      renderables.push({
+        wx: 240, wz: 340, z: 340, nativeIso: true,
+        draw: () => {
+          const pt = Z.projectIso(240, 266, 152, camX, camZ);
+          if (Z.drawCrispText) {
+            Z.drawCrispText(ctx, "🦅 SWISS EAGLE COMMAND HQ", pt.sx, pt.sy, { size: 13.5, align: "center", color: "#fde047", outline: "#090d16", outlineWidth: 3 });
+          }
+        }
+      });
+      for (let mx = 320; mx <= W; mx += 720) pushPeak(mx, -90, 440, 250, 240, "jungfrau");
+      for (let tx = 480; tx <= W - 120; tx += 340) {
+        pushTree(tx, 270, "pine");
+        pushTree(tx + 120, 815, "pine");
+      }
+    } else if (kind === "zombie_lawn") {
+      // 3D Swiss Botanical Timber Chalet (West) + Gothic Crypt Archway (East) + Trimmed Hedges
+      pushBox(40, 190, 0, 310, 180, 128, { topMat: "#991b1b", wallUMat: "#92400e", wallVMat: "#78350f", shadow: true });
+      renderables.push({
+        wx: 195, wz: 350, z: 350, nativeIso: true,
+        draw: () => {
+          const pt = Z.projectIso(195, 280, 150, camX, camZ);
+          if (Z.drawCrispText) {
+            Z.drawCrispText(ctx, "🏡 PROTECT THE BOTANICAL CHALET!", pt.sx, pt.sy, { size: 13.5, align: "center", color: "#4ade80", outline: "#090d16", outlineWidth: 3 });
+          }
+        }
+      });
+      // East Gothic Crypt Mausoleum
+      pushBox(2840, 220, 0, 220, 140, 118, { topMat: "#334155", wallUMat: "#475569", wallVMat: "#1e293b", shadow: true });
+      for (let hx = 480; hx <= 2520; hx += 340) {
+        pushTree(hx, 326, "tree");
+        pushTree(hx + 160, 775, "tree");
+      }
+    } else if (kind === "ski_peak") {
+      // 3D Mount Titlis Summit Hütte + Towering Glacier Peaks + Snow Pines + Slalom Poles
+      pushBox(530, 196, 0, 220, 160, 110, { topMat: "#f8fafc", wallUMat: "#92400e", wallVMat: "#78350f", shadow: true });
+      for (let mx = 220; mx <= W; mx += 580) pushPeak(mx, -80, 420, 240, 290, "matterhorn");
+      for (let tx = 140; tx <= W - 120; tx += 360) {
+        if (Math.abs(tx - 640) > 180) pushTree(tx, 300, "pine");
+        pushTree(tx + 120, 790, "pine");
+      }
+    } else if (kind === "paraglide") {
+      // 3D Grindelwald First Paraglide Lodge + Animated Windsock + Monumental Bernese Alps
+      pushBox(380, 196, 0, 220, 160, 108, { topMat: "#b91c1c", wallUMat: "#92400e", wallVMat: "#78350f", shadow: true });
+      // Animated Red/White Aviation Windsock at cliff edge (x=710)
+      renderables.push({
+        wx: 710, wz: 392, z: 392, nativeIso: true,
+        draw: () => {
+          const b = Z.projectIso(710, 392, 0, camX, camZ);
+          const t = Z.projectIso(710, 392, 74, camX, camZ);
+          const wag = Math.sin((time || 0) * 0.008) * 6;
+          ctx.save();
+          ctx.strokeStyle = "#e2e8f0";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(b.sx, b.sy);
+          ctx.lineTo(t.sx, t.sy);
+          ctx.stroke();
+          ctx.fillStyle = "#ef4444";
+          ctx.beginPath();
+          ctx.moveTo(t.sx, t.sy - 6);
+          ctx.lineTo(t.sx + 38, t.sy - 2 + wag);
+          ctx.lineTo(t.sx + 38, t.sy + 8 + wag);
+          ctx.lineTo(t.sx, t.sy + 8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      });
+      for (let mx = 360; mx <= W + 240; mx += 620) pushPeak(mx, -120, 440, 260, 290, "jungfrau");
+      for (const tx of [120, 290, 620]) pushTree(tx, 310, "pine");
+    } else if (kind === "hallenbad") {
+      // 3D Hallenbad Oerlikon Glass Aquatic Pavilion + 5m Diving Tower
+      pushBox(820, 190, 0, 320, 180, 120, { topMat: "#e0f2fe", wallUMat: "#f8fafc", wallVMat: "#cbd5e1", shadow: true });
+      pushBox(180, 210, 0, 440, 160, 108, { topMat: "#cbd5e1", wallUMat: "#e2e8f0", wallVMat: "#94a3b8", shadow: true });
+      pushBox(1620, 210, 0, 480, 160, 108, { topMat: "#cbd5e1", wallUMat: "#e2e8f0", wallVMat: "#94a3b8", shadow: true });
+      // 5m Diving Tower on East Deck
+      pushBox(2460, 412, 0, 54, 48, 96, { topMat: "#38bdf8", wallUMat: "#e2e8f0", wallVMat: "#94a3b8", shadow: true });
+      pushBox(2446, 448, 96, 82, 56, 8, { topMat: "#0284c7", wallUMat: "#0369a1", wallVMat: "#0c4a6e" });
+    } else if (kind === "prime_cyber" || kind === "prime_clouds") {
+      const isCyber = kind === "prime_cyber";
+      // Glass Curtain Skyscraper Wall North
+      for (let bx = 0; bx < W; bx += 460) {
+        pushBox(bx, 220, 0, 440, 160, 134, {
+          topMat: isCyber ? "#0ea5e9" : "#fbbf24",
+          wallUMat: isCyber ? "#1e293b" : "#334155",
+          wallVMat: isCyber ? "#0f172a" : "#1e293b",
+          shadow: true
+        });
+      }
+      if (!isCyber && Z.drawIsoCafeTerrace3D) {
+        for (const cx of [560, 880, 1480]) {
+          renderables.push({
+            wx: cx, wz: 448, z: 448, nativeIso: true,
+            draw: () => Z.drawIsoCafeTerrace3D(ctx, cx, 448, { umbrellaColor: "#d97706" }, camX, camZ, time)
+          });
+        }
+      }
+    }
+
+    // 2. PARKED SWISS PANZER 87 BATTLE TANK (Zone 71 Nuclear Plant & Zone 140 Battle City when on foot!)
+    if ((zone.isTankBattleZone || zone.isNuclearPlantZone) && p && !p.inTank && Z.drawSwissPlayerTank) {
+      const depX = p.parkedTank && p.parkedTank.zoneId === zone.id ? p.parkedTank.x : (zone.tankDepotX || (zone.isTankBattleZone ? 460 : 600));
+      const depZ = p.parkedTank && p.parkedTank.zoneId === zone.id ? p.parkedTank.z : 540;
+      renderables.push({
+        wx: depX, wz: depZ, z: depZ, nativeIso: true,
+        draw: () => {
+          const pt = Z.projectIso(depX, depZ, 0, camX, camZ);
+          ctx.save();
+          ctx.translate(pt.sx - (depX - (gameEnv.camX || 0)), pt.sy - depZ);
+          Z.drawSwissPlayerTank(
+            ctx,
+            {
+              x: depX, z: depZ, y: 0, facing: 1, vx: 0, vz: 0,
+              tankHp: p.tankHp || (zone.isTankBattleZone ? 750 : 650),
+              tankMaxHp: p.tankMaxHp || (zone.isTankBattleZone ? 750 : 650),
+              tankRecoil: 0
+            },
+            gameEnv.camX || 0,
+            time
+          );
+          ctx.restore();
+          const lp = Z.projectIso(depX, depZ, 94, camX, camZ);
+          if (Z.drawCrispText) {
+            Z.drawCrispText(ctx, "🛡️ [E] BOARD SWISS PANZER 87", lp.sx, lp.sy, { size: 12.5, align: "center", color: "#fde047", outline: "#090d16", outlineWidth: 3 });
+          }
+        }
+      });
+    }
+
+    // 3. ENTERABLE 3D SHOP DOORS, TRANSIT STOPS, ELEVATORS & SMOOTH EXIT BUILDING DOOR ALONG NORTH WALL
+    if (Z.drawIsoArchedEntrance) {
+      const exitPortals = getOpenWorldBuildingPortals(ACTIVE_WORLD.allDistricts && ACTIVE_WORLD.allDistricts[0], zone);
+      for (const bp of exitPortals) {
+        const isNearBp = Boolean(p && Math.hypot(p.x - bp.x, p.z - bp.z) <= 102);
+        renderables.push({
+          wx: bp.x, wz: wallZ, z: wallZ + 1.2, nativeIso: true,
+          draw: () => Z.drawIsoArchedEntrance(ctx, bp.x, wallZ, 82, 90, {
+            isNear: isNearBp,
+            label: bp.label,
+            badgeColor: bp.accentColor || "#0284c7",
+            prompt: "▲ EXIT BUILDING [E]",
+            time
+          }, camX, camZ)
+        });
+      }
+      for (const door of zone.doors || []) {
+        const isNear = Boolean(nearDoor && nearDoor.shopId === door.shopId && Math.abs(nearDoor.x - door.x) < 30);
+        renderables.push({
+          wx: door.x, wz: wallZ, z: wallZ + 1, nativeIso: true,
+          draw: () => Z.drawIsoArchedEntrance(ctx, door.x, wallZ, 78, 86, {
+            isNear,
+            label: loc(door.label) || "SHOP",
+            accentColor: "#facc15",
+            isShop: true
+          }, camX, camZ)
+        });
+      }
+      for (const stop of zone.transitStops || []) {
+        const isNear = Boolean(nearTransit && Math.abs((nearTransit.x || 0) - stop.x) < 35);
+        renderables.push({
+          wx: stop.x, wz: wallZ, z: wallZ + 1, nativeIso: true,
+          draw: () => Z.drawIsoArchedEntrance(ctx, stop.x, wallZ, 82, 86, {
+            isNear,
+            label: loc(stop.label) || "TRANSIT",
+            accentColor: "#38bdf8",
+            isStation: true
+          }, camX, camZ)
+        });
+      }
+      for (const el of zone.elevators || []) {
+        renderables.push({
+          wx: el.x, wz: wallZ, z: wallZ + 1, nativeIso: true,
+          draw: () => Z.drawIsoArchedEntrance(ctx, el.x, wallZ, 76, 92, {
+            isNear: Boolean(p && Math.abs(p.x - el.x) <= 88 && p.z <= 615),
+            label: loc(el.label) || "🛗 ELEVATOR",
+            accentColor: "#fbbf24"
+          }, camX, camZ)
+        });
+      }
+    }
+
+    // 4. WESTERN OPEN-WORLD EXIT ARCHWAY (walkLeft -> Parent Swiss City!)
+    if (zone.walkLeft !== null && zone.walkLeft !== undefined && zones[zone.walkLeft] && Z.drawIsoZoneBoundaryGate) {
+      renderables.push({
+        wx: 46, wz: 540, z: 540, nativeIso: true,
+        draw: () => Z.drawIsoZoneBoundaryGate(ctx, "left", zone, zones[zone.walkLeft], camX, camZ, time, p, null)
+      });
+    }
+  }
+
+  function drawSpecialArenaOpenWorldMinimap(ctx, zones, gameEnv, time) {
+    const Z = window.ZCR;
+    if (!Z || !gameEnv || !gameEnv.player || !ACTIVE_WORLD || !ACTIVE_WORLD.arenaCfg) return;
+    const ac = ACTIVE_WORLD.arenaCfg;
+    const zone = zones && zones[ac.zoneId];
+    const p = gameEnv.player;
+    const W = 1280;
+    const H = 720;
+    const boxW = 316;
+    const boxH = 198;
+    const bx = W - boxW - 10;
+    const by = H - boxH - 10;
+    const mapX = bx + 10;
+    const mapY = by + 26;
+    const mapW = boxW - 20;
+    const mapH = boxH - 52;
+    const toMx = (wx) => mapX + Math.max(4, Math.min(mapW - 4, (wx / ac.width) * mapW));
+    const toMy = (wz) => {
+      const spanZ = Math.max(120, ac.maxZ - ac.minZ);
+      const frac = (wz - ac.minZ) / spanZ;
+      return mapY + Math.max(6, Math.min(mapH - 6, 0.14 * mapH + frac * 0.72 * mapH));
+    };
+
+    ctx.save();
+    Z.drawRoundedBox(ctx, bx, by, boxW, boxH, 9, "rgba(9, 13, 22, 0.90)", ac.accent || "#38bdf8", 2.2);
+    Z.drawRoundedBox(ctx, bx + 2, by + 2, boxW - 4, 19, 6, "rgba(30, 41, 59, 0.96)", null, 0);
+    Z.drawCrispText(ctx, `${ac.flag || "🇨🇭"} ${ac.title}`, bx + 10, by + 15, {
+      size: 10.5, align: "left", color: "#fde047", outline: null
+    });
+
+    // Sector Terrain Backdrop inside Minimap
+    Z.drawRoundedBox(ctx, mapX, mapY, mapW, mapH, 6, "rgba(15, 23, 42, 0.88)", "#334155", 1.2);
+    if (ac.kind === "air_base") {
+      const s1W = (2200 / ac.width) * mapW;
+      const s2W = (2300 / ac.width) * mapW;
+      ctx.fillStyle = "#334155"; ctx.fillRect(mapX + 2, mapY + 2, s1W, mapH - 4);
+      ctx.fillStyle = "#0891b2"; ctx.fillRect(mapX + 2 + s1W, mapY + 2, s2W, mapH - 4);
+      ctx.fillStyle = "#cbd5e1"; ctx.fillRect(mapX + 2 + s1W + s2W, mapY + 2, mapW - s1W - s2W - 4, mapH - 4);
+      // Runway centerline
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(mapX + 10, mapY + mapH * 0.5); ctx.lineTo(mapX + s1W - 4, mapY + mapH * 0.5); ctx.stroke();
+    } else if (ac.kind === "zombie_lawn") {
+      const pW = (440 / ac.width) * mapW;
+      const lW = (2200 / ac.width) * mapW;
+      ctx.fillStyle = "#92400e"; ctx.fillRect(mapX + 2, mapY + 2, pW, mapH - 4);
+      ctx.fillStyle = "#15803d"; ctx.fillRect(mapX + 2 + pW, mapY + 2, lW, mapH - 4);
+      ctx.fillStyle = "#334155"; ctx.fillRect(mapX + 2 + pW + lW, mapY + 2, mapW - pW - lW - 4, mapH - 4);
+    } else if (ac.kind === "paraglide") {
+      const cW = (740 / ac.width) * mapW;
+      ctx.fillStyle = "#4d7c3f"; ctx.fillRect(mapX + 2, mapY + 2, cW, mapH - 4);
+      ctx.fillStyle = "#0284c7"; ctx.fillRect(mapX + 2 + cW, mapY + 2, mapW - cW - 4, mapH - 4);
+    } else if (ac.kind === "hallenbad") {
+      ctx.fillStyle = "#cbd5e1"; ctx.fillRect(mapX + 2, mapY + 2, mapW - 4, mapH * 0.34);
+      ctx.fillStyle = "#0891b2"; ctx.fillRect(mapX + 2, mapY + mapH * 0.36, mapW - 4, mapH * 0.62);
+    } else if (ac.kind === "tank_battle") {
+      const hW = (570 / ac.width) * mapW;
+      ctx.fillStyle = "#475569"; ctx.fillRect(mapX + 2, mapY + 2, hW, mapH - 4);
+      ctx.fillStyle = "#52524c"; ctx.fillRect(mapX + 2 + hW, mapY + 2, mapW - hW - 4, mapH - 4);
+    } else if (ac.kind === "nuclear_plant") {
+      ctx.fillStyle = "#475569"; ctx.fillRect(mapX + 2, mapY + 2, mapW - 4, mapH * 0.72);
+      ctx.fillStyle = "#0369a1"; ctx.fillRect(mapX + 2, mapY + mapH * 0.74, mapW - 4, mapH * 0.24);
+    } else if (ac.kind === "ski_peak") {
+      ctx.fillStyle = "#e2e8f0"; ctx.fillRect(mapX + 2, mapY + 2, mapW - 4, mapH - 4);
+    } else {
+      ctx.fillStyle = "#1e293b"; ctx.fillRect(mapX + 2, mapY + 2, mapW - 4, mapH - 4);
+    }
+
+    // Plot Boost Rings / Consoles / Blast Doors / Shops / Transit Stops
+    for (const r of gameEnv.airRings || []) {
+      if (r.passed) continue;
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(toMx(r.x), toMy(r.z), 4.5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    for (const d of (zone && zone.doors) || []) {
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(toMx(d.x) - 3, mapY + 5, 6, 6);
+    }
+    for (const s of (zone && zone.transitStops) || []) {
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(toMx(s.x) - 3, mapY + 5, 6, 6);
+    }
+    for (const gt of (zone && zone.bunkerGates) || []) {
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(toMx(gt.x), mapY + 4);
+      ctx.lineTo(toMx(gt.x), mapY + mapH - 4);
+      ctx.stroke();
+    }
+
+    // Live Enemy Red Blips + Golden-Haloed Hero Scene Leader Blips!
+    let aliveCount = 0;
+    for (const e of gameEnv.enemies || []) {
+      if (!e || e.state === "ko") continue;
+      aliveCount++;
+      const ex = toMx(e.x);
+      const ey = toMy(e.z);
+      if (e.isSceneLeader) {
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath(); ctx.arc(ex, ey, 4.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath(); ctx.arc(ex, ey, 2.6, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = e.isBoss || e.scale >= 1.3 ? "#f97316" : "#ef4444";
+        ctx.beginPath();
+        ctx.arc(ex, ey, e.isBoss || e.scale >= 1.3 ? 4.2 : 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Live Player Pulsing Beacon
+    const px = toMx(p.x);
+    const py = toMy(p.z);
+    const pulse = 5.5 + Math.sin((time || 0) * 0.008) * 1.8;
+    ctx.strokeStyle = "#4ade80";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(px, py, pulse, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "#22c55e";
+    ctx.beginPath();
+    ctx.arc(px, py, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Footer Status Strip
+    Z.drawCrispText(ctx, `${ac.subTitle}  •  HOSTILES: ${aliveCount}`, bx + boxW * 0.5, by + boxH - 8, {
+      size: 9.8, align: "center", color: "#cbd5e1", outline: null
+    });
+    ctx.restore();
+  }
+
   // --- SEAMLESS MULTI-LANE 2D OPEN-WORLD GROUND (E-BIKE LANES, BUS LANES, TRAM/RAIL TRACKS, CAR LANES & LAKES!) ---
   function drawOpenWorldGround(ctx, zones, camX, camZ, time) {
+    if (ACTIVE_WORLD && ACTIVE_WORLD.isSpecialArena) {
+      drawSpecialArenaOpenWorldGround(ctx, zones, camX, camZ, time);
+      return;
+    }
     const Z = window.ZCR;
     if (!Z || !Z.projectIso || !Z.getZoneCityProfile) return;
 
@@ -7231,15 +9524,63 @@
             : "#8f949c";
         drawQuad(ox, oz, TILE_W, TILE_H, 0, baseCol, "rgba(255,255,255,0.05)");
 
-        // Granite Sidewalk Aprons around all 4 Corner Blocks — dynamically wider in Narrow European cities & crisp urban curbs in Wide US/Chinese avenues!
+        // Granite Sidewalk Aprons around all 4 Corner Blocks — adapted to REAL Street-View Pavements (Lisbon Calçada, Barcelona Panot, Amsterdam Klinker, Rome Travertine, Dubai Sandstone, Seoul Brick, etc.!)
+        const svProf = Z.getCityStreetViewProfile ? Z.getCityStreetViewProfile(zone, dist) : null;
         const rwCity = getLocalRoadWidthSpec(ACTIVE_REGION_ID, zone);
         const ewZ0 = rwCity.ewZ0;
         const ewZ1 = rwCity.ewZ1;
         const nsX0 = rwCity.nsX0;
         const nsX1 = rwCity.nsX1;
-        const walkCol = prof.isNature ? "#7c8d6a" : rwCity.tier === "narrow_eu" ? "#c7cbd3" : "#b8bec8";
+        const walkCol = prof.isNature
+          ? "#7c8d6a"
+          : (svProf && svProf.walkCol) || (rwCity.tier === "narrow_eu" ? "#c7cbd3" : "#b8bec8");
         drawQuad(ox, oz + 270, TILE_W, 466, 4.2, walkCol, "rgba(255, 255, 255, 0.16)");
         drawQuad(ox + 424, oz, 432, TILE_H, 4.2, walkCol, "rgba(255, 255, 255, 0.16)");
+        // Authentic Street-View Sidewalk Surface Motifs (Lisbon Calçada Waves, Barcelona Panot Tiles, Amsterdam Klinker Brick, HK Yellow Tactile, Seoul LED Curb!)
+        if (svProf && svProf.sidewalkPattern && !prof.isNature) {
+          const swPat = svProf.sidewalkPattern;
+          if (swPat === "calcada") {
+            // Iconic Lisbon Calçada Portuguesa Black & White Mosaic Wave Diamonds along Sidewalks!
+            for (const swZ of [oz + 286, oz + 308, oz + 694, oz + 716]) {
+              for (let px = ox + 28; px < ox + TILE_W - 24; px += 48) {
+                drawQuad(px, swZ, 18, 12, 4.28, "#334155");
+                drawQuad(px + 22, swZ + 6, 14, 10, 4.28, "#475569");
+              }
+            }
+          } else if (swPat === "panot") {
+            // Iconic Barcelona Hexagonal Panot Flower Tile Sidewalk Grid!
+            for (let px = ox + 36; px < ox + TILE_W - 20; px += 64) {
+              drawIsoLine(px, oz + 272, px, oz + ewZ0, 4.26, "rgba(100, 116, 139, 0.28)", 1.1);
+              drawIsoLine(px, oz + ewZ1, px, oz + 734, 4.26, "rgba(100, 116, 139, 0.28)", 1.1);
+              drawQuad(px + 22, oz + 286, 12, 12, 4.28, "rgba(148, 163, 184, 0.45)", "rgba(71, 85, 105, 0.35)");
+              drawQuad(px + 22, oz + 706, 12, 12, 4.28, "rgba(148, 163, 184, 0.45)", "rgba(71, 85, 105, 0.35)");
+            }
+          } else if (swPat === "klinker" || swPat === "pave") {
+            // Amsterdam Brick Klinkers & Brussels Pavé Sidewalk Joints
+            const jCol = swPat === "klinker" ? "rgba(92, 42, 28, 0.30)" : "rgba(71, 85, 105, 0.28)";
+            for (let px = ox + 28; px < ox + TILE_W - 12; px += 40) {
+              drawIsoLine(px, oz + 272, px, oz + ewZ0, 4.26, jCol, 1.0);
+              drawIsoLine(px, oz + ewZ1, px, oz + 734, 4.26, jCol, 1.0);
+            }
+          } else if (swPat === "hk_tactile") {
+            // Hong Kong Bright Yellow Non-Slip Tactile Sidewalk Guiding Strip!
+            drawQuad(ox + 16, oz + ewZ0 - 10, nsX0 - 24, 5, 4.30, "#eab308");
+            drawQuad(ox + nsX1 + 12, oz + ewZ0 - 10, TILE_W - nsX1 - 24, 5, 4.30, "#eab308");
+            drawQuad(ox + 16, oz + ewZ1 + 5, nsX0 - 24, 5, 4.30, "#eab308");
+            drawQuad(ox + nsX1 + 12, oz + ewZ1 + 5, TILE_W - nsX1 - 24, 5, 4.30, "#eab308");
+          } else if (swPat === "seoul_brick") {
+            // Iconic Seoul Smartphone-Safety LED Curb Strips Glowing Red/Green Synced to Crosswalk Signals!
+            const sSig = getSwissTrafficLightState(time, dist.col, dist.row);
+            const ledEW = sSig.pedEW === "green" ? "#22c55e" : "#ef4444";
+            const ledNS = sSig.pedNS === "green" ? "#22c55e" : "#ef4444";
+            drawQuad(ox + 356, oz + ewZ0 - 9, 52, 6, 4.34, ledNS);
+            drawQuad(ox + 868, oz + ewZ0 - 9, 52, 6, 4.34, ledNS);
+            drawQuad(ox + 356, oz + ewZ1 + 3, 52, 6, 4.34, ledNS);
+            drawQuad(ox + 868, oz + ewZ1 + 3, 52, 6, 4.34, ledNS);
+            drawQuad(ox + nsX0 - 9, oz + 228, 6, 44, 4.34, ledEW);
+            drawQuad(ox + nsX1 + 3, oz + 228, 6, 44, 4.34, ledEW);
+          }
+        }
         if (Z.fillIsoWallU && Z.fillIsoWallV) {
           // Crisp 3D Vertical Granite Curb Risers hugging the exact local road edges (narrow EU curbs vs wide US/CN boulevards)!
           Z.fillIsoWallU(ctx, ox, oz + ewZ0, 0.8, nsX0, 3.8, "#64748b", camX, camZ, "rgba(15, 23, 42, 0.25)", null);
@@ -7275,34 +9616,68 @@
         }
 
         if (isPedTram) {
-          // --- REAL ZÜRICH BAHNHOFSTRASSE: NARROW CAR-FREE EUROPEAN GRANITE PROMENADE + EMBEDDED VBZ TRAM 6/11 TRACKS ONLY! ---
-          drawQuad(ox, oz + ewZ0, TILE_W, ewZ1 - ewZ0, 0.9, "#c4c7ce", "rgba(255,255,255,0.18)");
-          drawQuad(ox + nsX0, oz, nsX1 - nsX0, TILE_H, 0.95, "#c4c7ce", "rgba(255,255,255,0.18)");
-          drawQuad(ox, oz + 418, TILE_W, 100, 0.98, "#8c939e");
-          drawQuad(ox + 566, oz, 88, TILE_H, 0.98, "#8c939e");
+          // --- REAL ZÜRICH BAHNHOFSTRASSE: GRAND CAR-FREE GRANITE LUXURY PROMENADE + PARADEPLATZ MEDALLION + EMBEDDED VBZ TRAM 6/11 TRACKS ONLY! ---
+          drawQuad(ox, oz + ewZ0, TILE_W, ewZ1 - ewZ0, 0.9, "#d6d3cb", "rgba(255,255,255,0.24)");
+          drawQuad(ox + nsX0, oz, nsX1 - nsX0, TILE_H, 0.95, "#d6d3cb", "rgba(255,255,255,0.24)");
+          // Dressed dark-granite European promenade runner bands flanking both boutique sidewalks
+          drawQuad(ox, oz + ewZ0, TILE_W, 18, 0.96, "#b6b1a6");
+          drawQuad(ox, oz + ewZ1 - 18, TILE_W, 18, 0.96, "#b6b1a6");
+          drawQuad(ox + nsX0, oz, 18, TILE_H, 0.97, "#b6b1a6");
+          drawQuad(ox + nsX1 - 18, oz, 18, TILE_H, 0.97, "#b6b1a6");
+          // Subtle architectural granite paving slabs along E-W & N-S promenade
+          for (let px = 64; px < TILE_W; px += 96) {
+            drawIsoLine(ox + px, oz + ewZ0 + 18, ox + px, oz + ewZ1 - 18, 1.02, "rgba(120, 113, 108, 0.22)", 1.1);
+          }
+          for (let pz = 64; pz < TILE_H; pz += 96) {
+            drawIsoLine(ox + nsX0 + 18, oz + pz, ox + nsX1 - 18, oz + pz, 1.02, "rgba(120, 113, 108, 0.22)", 1.1);
+          }
+          // Recessed charcoal-cobble VBZ Tram 6/11 corridor with champagne-gold granite border strips
+          drawQuad(ox, oz + 418, TILE_W, 100, 1.04, "#7e8692");
+          drawQuad(ox + 566, oz, 88, TILE_H, 1.05, "#7e8692");
+          drawIsoLine(ox, oz + 417, ox + TILE_W, oz + 417, 1.25, "#e5c158", 1.8);
+          drawIsoLine(ox, oz + 519, ox + TILE_W, oz + 519, 1.25, "#e5c158", 1.8);
+          drawIsoLine(ox + 565, oz, ox + 565, oz + TILE_H, 1.25, "#e5c158", 1.8);
+          drawIsoLine(ox + 655, oz, ox + 655, oz + TILE_H, 1.25, "#e5c158", 1.8);
+          // Paradeplatz Grand Inlaid Granite Plaza Mosaic at the heart of Bahnhofstrasse
+          drawQuad(ox + nsX0 + 16, oz + ewZ0 + 16, nsX1 - nsX0 - 32, ewZ1 - ewZ0 - 32, 1.01, "rgba(231, 226, 214, 0.55)", "rgba(180, 145, 72, 0.45)");
           drawIsoLine(ox, oz + ewZ0, ox + TILE_W, oz + ewZ0, 1.4, "#f8fafc", 1.8);
           drawIsoLine(ox, oz + ewZ1, ox + TILE_W, oz + ewZ1, 1.4, "#f8fafc", 1.8);
           drawIsoLine(ox + nsX0, oz, ox + nsX0, oz + TILE_H, 1.4, "#f8fafc", 1.8);
           drawIsoLine(ox + nsX1, oz, ox + nsX1, oz + TILE_H, 1.4, "#f8fafc", 1.8);
-          drawLaneLabel(ox + 220, oz + 382, "🚶 CAR-FREE", "rgba(30, 41, 59, 0.85)");
-          drawLaneLabel(ox + 1040, oz + 382, "🚶 FUSSGÄNGER", "rgba(30, 41, 59, 0.85)");
-          drawLaneLabel(ox + 220, oz + 610, "🚋 VBZ TRAM ONLY", "rgba(0, 91, 187, 0.92)");
+          drawLaneLabel(ox + 220, oz + 382, "💎 BAHNHOFSTRASSE • FUSSGÄNGER", "rgba(30, 41, 59, 0.88)");
+          drawLaneLabel(ox + 1040, oz + 382, "💎 LUXUSMEILE • PARADEPLATZ", "rgba(30, 41, 59, 0.88)");
+          drawLaneLabel(ox + 220, oz + 610, "🚋 VBZ TRAM 6 / 11 ONLY", "rgba(0, 91, 187, 0.92)");
           drawLaneLabel(ox + 1040, oz + 610, "🚋 BAHNHOFSTRASSE", "rgba(0, 91, 187, 0.92)");
         } else {
-          // --- AUTHENTIC LOCALLY-WIDTH-ADAPTED CITY ROAD (NARROW EUROPEAN STREETS vs WIDE 6–8 LANE US/CHINESE BOULEVARDS!) ---
+          // --- AUTHENTIC LOCALLY-WIDTH-ADAPTED CITY ROAD (NARROW EU KLINKER/SAMPIETRINI vs WIDE 6–8 LANE US/CHINESE BOULEVARDS!) ---
           const hasTramHere = hasCityStreetTrams(zone);
-          drawQuad(ox, oz + ewZ0, TILE_W, ewZ1 - ewZ0, 0.9, "#373e49");
-          drawQuad(ox + nsX0, oz, nsX1 - nsX0, TILE_H, 0.92, "#373e49");
-          drawQuad(ox, oz + ewZ0, TILE_W, 6, 0.96, rStyle === "uk" ? "#eab308" : "#64748b");
-          drawQuad(ox, oz + ewZ1 - 6, TILE_W, 6, 0.96, rStyle === "uk" ? "#eab308" : "#64748b");
-          drawQuad(ox + nsX0, oz, 6, TILE_H, 0.96, rStyle === "uk" ? "#eab308" : "#64748b");
-          drawQuad(ox + nsX1 - 6, oz, 6, TILE_H, 0.96, rStyle === "uk" ? "#eab308" : "#64748b");
+          const roadBaseCol =
+            svProf && svProf.roadSurface === "klinker_road"
+              ? "#5e362c" // Authentic Amsterdam Red-Brown Klinker Brick Road!
+              : svProf && svProf.roadSurface === "sampietrini"
+              ? "#433f3b" // Authentic Rome Basalt Sampietrini Cobblestone Road!
+              : "#373e49";
+          const curbEdgeCol = (svProf && svProf.curbCol) || (rStyle === "uk" ? "#eab308" : "#64748b");
+          drawQuad(ox, oz + ewZ0, TILE_W, ewZ1 - ewZ0, 0.9, roadBaseCol);
+          drawQuad(ox + nsX0, oz, nsX1 - nsX0, TILE_H, 0.92, roadBaseCol);
+          if (svProf && (svProf.roadSurface === "klinker_road" || svProf.roadSurface === "sampietrini")) {
+            const cLine = svProf.roadSurface === "klinker_road" ? "rgba(254, 215, 170, 0.14)" : "rgba(226, 232, 240, 0.13)";
+            for (let rx = ox + 36; rx < ox + TILE_W; rx += 54) {
+              drawIsoLine(rx, oz + ewZ0 + 8, rx, oz + ewZ1 - 8, 0.95, cLine, 1.1);
+            }
+            for (let rz = oz + 36; rz < oz + TILE_H; rz += 54) {
+              drawIsoLine(ox + nsX0 + 8, rz, ox + nsX1 - 8, rz, 0.95, cLine, 1.1);
+            }
+          }
+          drawQuad(ox, oz + ewZ0, TILE_W, 6, 0.96, curbEdgeCol);
+          drawQuad(ox, oz + ewZ1 - 6, TILE_W, 6, 0.96, curbEdgeCol);
+          drawQuad(ox + nsX0, oz, 6, TILE_H, 0.96, curbEdgeCol);
+          drawQuad(ox + nsX1 - 6, oz, 6, TILE_H, 0.96, curbEdgeCol);
 
-          // 2. Authentic Regional Bike Lane Surface:
-          //    - Narrow European cities: Raised Sidewalk-Level European Cycle Track (Radweg / Fietspad, brick-red in NL/DK, warm slate in CH/EU) flanking the narrow asphalt!
-          //    - Wide US/CN & Medium cities: Full painted on-street bike lanes (Green in US/CN, Teal in Asia!)
+          // 2. Authentic Regional Bike Lane Surface (Copenhagen Supercykelsti Blue, Amsterdam/Berlin Brick-Red, US/CN Green, Swiss Radweg!)
           const bikeCol =
-            rStyle === "us" || rStyle === "cn"
+            (svProf && svProf.bikeColOverride) ||
+            (rStyle === "us" || rStyle === "cn"
               ? "#15803d"
               : rStyle === "nl"
               ? "#9a3412"
@@ -7310,7 +9685,7 @@
               ? "#0f766e"
               : rwCity.bikeOutsideRoad
               ? "#7f5539"
-              : "#424854";
+              : "#424854");
           if (rwCity.bikeOutsideRoad) {
             // Raised European sidewalk-edge Radweg/Fietspad (wy = 4.35, outside narrow motor roadbed!)
             drawQuad(ox, oz + 322, nsX0 - 16, 24, 4.35, bikeCol);
@@ -7412,8 +9787,73 @@
             }
             drawIsoLine(ox + nsX1 - 6, oz, ox + nsX1 - 6, oz + TILE_H, 1.4, "#f8fafc", 1.8);
             if (rStyle === "uk") {
-              drawLaneLabel(ox + 398, oz + 622, "LOOK RIGHT ►", "#f8fafc");
-              drawLaneLabel(ox + 882, oz + 550, "◄ LOOK RIGHT", "#f8fafc");
+              drawLaneLabel(ox + 398, oz + 622, svProf && svProf.id === "hongkong" ? "望右 LOOK RIGHT ►" : "LOOK RIGHT ►", "#f8fafc");
+              drawLaneLabel(ox + 882, oz + 550, svProf && svProf.id === "hongkong" ? "◄ 慢駛 SLOW" : "◄ LOOK RIGHT", "#f8fafc");
+            }
+            // Authentic Global Street-View Intersection & Asphalt Specialties (Tokyo Scramble, Seoul Pink/Cyan Guides, HK/SG Yellow Box, London Zigzag, SF Box, Copenhagen Blue Bike, Reykjavík Rainbow, Dubai Salik, Sydney/Auckland Give Way!)
+            if (svProf && svProf.roadSpecial) {
+              const rsp = svProf.roadSpecial;
+              if (rsp === "tokyo_scramble") {
+                // Iconic Tokyo Shibuya Diagonal Scramble X-Crosswalk + "止まれ" Stop Stencil!
+                for (let s = 0; s < 5; s++) {
+                  const t = (s + 0.5) / 5;
+                  const xA = ox + nsX0 + 24 + t * (nsX1 - nsX0 - 48);
+                  const zA = oz + ewZ0 + 24 + t * (ewZ1 - ewZ0 - 48);
+                  const zB = oz + ewZ1 - 24 - t * (ewZ1 - ewZ0 - 48);
+                  drawIsoLine(xA - 18, zA + 12, xA + 18, zA - 12, 1.55, "#f8fafc", 5.5);
+                  drawIsoLine(xA - 18, zB - 12, xA + 18, zB + 12, 1.55, "#f8fafc", 5.5);
+                }
+                drawLaneLabel(ox + 312, oz + 622, "止まれ", "#f8fafc");
+                drawLaneLabel(ox + 952, oz + 552, "止まれ", "#f8fafc");
+              } else if (rsp === "seoul_led_guides") {
+                // Iconic Seoul Pink & Sky-Blue Painted Multi-Lane Intersection Navigation Guide Bands!
+                drawIsoLine(ox + 260, oz + 552, ox + 980, oz + 552, 1.48, "rgba(236, 72, 153, 0.84)", 7.5);
+                drawIsoLine(ox + 260, oz + 620, ox + 980, oz + 620, 1.48, "rgba(56, 189, 248, 0.84)", 7.5);
+                drawIsoLine(ox + 686, oz + 180, ox + 686, oz + 810, 1.48, "rgba(56, 189, 248, 0.72)", 6.5);
+              } else if (rsp === "hk_box_junction" || rsp === "sg_box_junction") {
+                // Iconic Hong Kong & Singapore Yellow Crisscross Box Junction!
+                const bx0 = ox + nsX0 + 20, bx1 = ox + nsX1 - 20;
+                const bz0 = oz + ewZ0 + 20, bz1 = oz + ewZ1 - 20;
+                drawIsoLine(bx0, bz0, bx1, bz0, 1.52, "#facc15", 2.4);
+                drawIsoLine(bx1, bz0, bx1, bz1, 1.52, "#facc15", 2.4);
+                drawIsoLine(bx1, bz1, bx0, bz1, 1.52, "#facc15", 2.4);
+                drawIsoLine(bx0, bz1, bx0, bz0, 1.52, "#facc15", 2.4);
+                for (let k = 0; k < 4; k++) {
+                  const f = (k + 0.5) / 4;
+                  drawIsoLine(bx0, bz0 + f * (bz1 - bz0), bx0 + f * (bx1 - bx0), bz0, 1.50, "rgba(250, 204, 21, 0.78)", 1.8);
+                  drawIsoLine(bx0 + f * (bx1 - bx0), bz1, bx1, bz0 + f * (bz1 - bz0), 1.50, "rgba(250, 204, 21, 0.78)", 1.8);
+                  drawIsoLine(bx0, bz0 + f * (bz1 - bz0), bx1 - f * (bx1 - bx0), bz1, 1.50, "rgba(250, 204, 21, 0.78)", 1.8);
+                }
+              } else if (rsp === "uk_zigzag") {
+                // Classic London / Dublin White Zigzag Zebra Crossing Approach Lines!
+                for (const [xa, xb] of [[ox + 286, ox + 362], [ox + 912, ox + 988]]) {
+                  drawIsoLine(xa, oz + 526, (xa + xb) * 0.5, oz + 538, 1.5, "#f8fafc", 2.2);
+                  drawIsoLine((xa + xb) * 0.5, oz + 538, xb, oz + 526, 1.5, "#f8fafc", 2.2);
+                  drawIsoLine(xa, oz + 642, (xa + xb) * 0.5, oz + 630, 1.5, "#f8fafc", 2.2);
+                  drawIsoLine((xa + xb) * 0.5, oz + 630, xb, oz + 642, 1.5, "#f8fafc", 2.2);
+                }
+              } else if (rsp === "cph_blue_bike") {
+                // Iconic Copenhagen Bright-Blue Painted Supercykelsti Cycle Track Crossing the Intersection!
+                drawQuad(ox + nsX0, oz + 324, nsX1 - nsX0, 24, 1.48, "rgba(2, 132, 199, 0.82)");
+                drawQuad(ox + nsX0, oz + 656, nsX1 - nsX0, 24, 1.48, "rgba(2, 132, 199, 0.82)");
+              } else if (rsp === "is_rainbow") {
+                // Iconic Reykjavík 6-Color Skólavörðustígur Rainbow Street Stripes!
+                const rCols = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#3b82f6", "#8b5cf6"];
+                for (let ri = 0; ri < rCols.length; ri++) {
+                  drawQuad(ox + nsX0 + 18, oz + ewZ0 + 48 + ri * 34, nsX1 - nsX0 - 36, 32, 1.46, rCols[ri]);
+                }
+              } else if (rsp === "sf_red_curb" || rsp === "nyc_box") {
+                if (rsp === "sf_red_curb") {
+                  drawIsoLine(ox + nsX0 + 24, oz + ewZ0 + 24, ox + nsX1 - 24, oz + ewZ1 - 24, 1.48, "rgba(248, 250, 252, 0.52)", 2.2);
+                  drawIsoLine(ox + nsX1 - 24, oz + ewZ0 + 24, ox + nsX0 + 24, oz + ewZ1 - 24, 1.48, "rgba(248, 250, 252, 0.52)", 2.2);
+                }
+                drawLaneLabel(ox + 312, oz + 622, "SLOW", "#facc15");
+              } else if (rsp === "dubai_salik") {
+                drawIsoLine(ox, oz + 492, ox + TILE_W, oz + 492, 1.48, "#38bdf8", 3.4);
+                drawLaneLabel(ox + 640, oz + 488, "SALIK • شارع", "#bae6fd");
+              } else if (rsp === "au_giveway") {
+                drawLaneLabel(ox + 398, oz + 622, "KEEP LEFT ►", "#f8fafc");
+              }
             }
           } else {
             // --- CRISP AUTHENTIC NARROW SWISS ROAD STRIPING (E-W: White Randlinien, Raised Veloweg, Yellow BUS Lane & White Car Divider!) ---
@@ -7544,10 +9984,12 @@
         const waterInfo = getDistrictWaterInfo(zone, dist);
         if (isAirGround) {
           const rwyTag = getAirportRunwayTag(zone, dist);
+          const apProfG = Z.getAirportTerminalProfile ? Z.getAirportTerminalProfile(zone, dist) : null;
+          const gLbls = (apProfG && apProfG.gateLabels && apProfG.gateLabels.length >= 3) ? apProfG.gateLabels : ["GATE A1", "GATE A2", "GATE B1"];
           // 1. Massive Sunlit Concrete Gate Apron (ox..ox+1280, oz+530..798) — ZERO enclosing walls or cramped city blocks!
           drawQuad(ox, oz + 530, TILE_W, 270, 1.15, "#cbd5e1", "#64748b");
           drawIsoLine(ox, oz + 532, ox + TILE_W, oz + 532, 2.2, "#facc15", 3.6, [20, 14]); // Yellow Airside Apron Perimeter Stripe
-          for (const [gx, gLbl] of [[ox + 228, "GATE A1"], [ox + 640, "GATE A2"], [ox + 1052, "GATE B1"]]) {
+          for (const [gx, gLbl] of [[ox + 228, gLbls[0]], [ox + 640, gLbls[1]], [ox + 1052, gLbls[2]]]) {
             drawIsoLine(gx - 155, oz + 648, gx + 155, oz + 648, 1.5, "#facc15", 3.4);
             drawIsoLine(gx, oz + 548, gx, oz + 792, 1.5, "#facc15", 2.8, [16, 12]);
             drawIsoLine(gx - 148, oz + 554, gx + 148, oz + 554, 1.5, "#ef4444", 2.2, [14, 10]);
@@ -7767,6 +10209,8 @@
     };
 
     // Pass 2-Ballast: Trimmed Straight Heavy-Rail Gravel Beds + Curved Turnout Ballast Fillets (ZERO square corners or stub crosses!)
+    // SHANGHAI GRADE SEPARATION: Shanghai Metro & Maglev NEVER run on ground-level gravel tracks like a street tram — skip surface ballast completely in Shanghai!
+    if (!(ACTIVE_WORLD && ACTIVE_WORLD.isShanghaiMetro)) {
     for (let r = rRow0; r <= rRow1; r++) {
       for (let c = rCol0; c <= rCol1; c++) {
         const topo = getTopo(c, r);
@@ -7809,6 +10253,7 @@
           drawCurvedBallastArc(arc.cx, arc.cz, arc.R, arc.a0, arc.a1, balWy);
         }
       }
+    }
     }
 
     // Pass 2-Rails: Street Tram Tracks + Curved Tram Turnouts + Heavy-Rail Straight & Curved Turnout Tracks!
@@ -7922,6 +10367,9 @@
     }
 
     // 2b. Trimmed Straight Heavy-Rail Double Tracks + Sweeping Curved Railway Turnouts + Terminal Buffer Stops!
+    // SHANGHAI GRADE SEPARATION: NEVER draw ground-level railway tracks or surface Platform-2 sidings in Shanghai —
+    // Shanghai Metro runs strictly on 56px Elevated Concrete Viaducts OR completely Underground!
+    if (!(ACTIVE_WORLD && ACTIVE_WORLD.isShanghaiMetro)) {
     for (let r = rRow0; r <= rRow1; r++) {
       for (let c = rCol0; c <= rCol1; c++) {
         const topo = getTopo(c, r);
@@ -8093,6 +10541,7 @@
         }
       }
     }
+    }
     ctx.restore();
 
     // Pass 3a: ELEVATED HIGH-BRIDGE CAST GROUND SHADOWS & CONCRETE PIERS (桥墩) — Drawn BEFORE Ground-Layer Entities
@@ -8138,21 +10587,58 @@
         }
       }
     }
+
+    // Pass 3a-Shanghai: ELEVATED SHANGHAI METRO & MAGLEV RAIL VIADUCT GROUND SHADOWS & CONCRETE T-PIERS (轨交高架桥墩)!
+    // Drawn BEFORE ground-layer entities so pedestrians, cars, buses & the hero pass cleanly UNDERNEATH the 56px elevated rail bridge!
+    if (ACTIVE_WORLD && ACTIVE_WORLD.isShanghaiMetro) {
+      const shPierTop = SH_METRO_VIADUCT_H - 12;
+      const shShadowCol = "rgba(9, 13, 22, 0.30)";
+      const drawShRailPier = (px, pz, baseY) => {
+        const hCol = Math.max(8, shPierTop - baseY);
+        if (Z.drawIsoTexturedBox) {
+          Z.drawIsoTexturedBox(ctx, px - 12, pz - 12, baseY, 24, 24, Math.max(4, hCol - 8), {
+            topMat: "#cbd5e1", wallUMat: "#e2e8f0", wallVMat: "#94a3b8", shadow: baseY >= 0, strokeU: "#475569", strokeV: "#334155"
+          }, camX, camZ);
+          Z.drawIsoTexturedBox(ctx, px - 22, pz - 22, shPierTop - 8, 44, 44, 8, {
+            topMat: "#f1f5f9", wallUMat: "#cbd5e1", wallVMat: "#94a3b8", shadow: false, strokeU: "#475569", strokeV: "#334155"
+          }, camX, camZ);
+        }
+      };
+      for (let r = rRow0; r <= rRow1; r++) {
+        for (let c = rCol1; c >= rCol0; c--) {
+          const hasEwEl = isShanghaiElevatedRailCorridor(c, r, "x");
+          const hasNsEl = isShanghaiElevatedRailCorridor(c, r, "z");
+          if (!hasEwEl && !hasNsEl) continue;
+          const ox = c * TILE_W;
+          const oz = r * TILE_H;
+          const lake = COUNTRYSIDE_LAKES[`${c}_${r}`];
+          const pBase = lake ? -10 : 0;
+          if (hasEwEl) {
+            drawQuad(ox + 34, oz + 34, TILE_W, 52, 1.08, shShadowCol);
+            // Place concrete T-piers cleanly outside the central N-S roadway (ox+430..880) so cars/buses flow unobstructed below!
+            for (const lx of [140, 360, 940, 1160]) {
+              drawShRailPier(ox + lx, oz + 34, pBase);
+            }
+          }
+          if (hasNsEl) {
+            drawQuad(ox + 34, oz + 34, 52, TILE_H, 1.08, shShadowCol);
+            // Place concrete T-piers cleanly outside the central E-W roadway (oz+270..750) so street traffic flows unobstructed below!
+            for (const lz of [160, 820, 980]) {
+              drawShRailPier(ox + 34, oz + lz, pBase);
+            }
+          }
+        }
+      }
+    }
   }
 
-  // Pass 3b: TRUE 3D ELEVATED HIGH-BRIDGE DECKS (高架桥面) — Drawn AFTER Ground-Layer Entities (Hero/Trains/Pedestrians underneath)
-  // and BEFORE Elevated Viaduct-Layer Entities (Cars/Gantries/Hero driving on top of the 44px bridge deck)!
-  function drawOpenWorldViaductDecks(ctx, zones, camX, camZ, time) {
+  // Pass 3b: TRUE 3D ELEVATED HIGH-BRIDGE DECKS (高架桥面) — Per-Cell Depth-Sorted!
+  // Ensures elevated highways behind skyscrapers (North/East) NEVER clip over taller city towers/landmarks,
+  // while STILL cleanly roofing over ground-layer entities walking underneath and supporting upper-layer cars on top!
+  function createViaductDeckDrawer(ctx, camX, camZ, time) {
     const Z = window.ZCR;
-    if (!Z || !Z.projectIso) return;
-    const camZoom = Z.getCameraZoom ? Z.getCameraZoom() : 1.0;
+    if (!Z || !Z.projectIso) return null;
     const zp = Z.getZoomCullPad ? Z.getZoomCullPad() : { x: 0, y: 0 };
-    const spanX = Math.ceil(1550 / camZoom);
-    const spanZ = Math.ceil(1250 / camZoom);
-    const col0 = Math.max(0, Math.floor((camX - spanX) / TILE_W));
-    const col1 = Math.min(GRID_COLS - 1, Math.floor((camX + spanX) / TILE_W));
-    const row0 = Math.max(0, Math.floor((camZ - spanZ) / TILE_H));
-    const row1 = Math.min(GRID_ROWS - 1, Math.floor((camZ + spanZ) / TILE_H));
 
     const drawLaneLabel = (wx, wz, txt, color, big = false, altY = 1.6) => {
       const pt = Z.projectIso(wx, wz, altY, camX, camZ);
@@ -8321,116 +10807,334 @@
       drawViaductParapetV(ox + vx1 - 10, ox + vx1, z0, z1, y0, y1, isUS);
     };
 
+    const drawHighwayCell = (c, r) => {
+      if (!isElevatedViaductCell(c, r)) return;
+      const ck = `${c}_${r}`;
+      const ox = c * TILE_W;
+      const oz = r * TILE_H;
+      const conn = getCellRoadConnections(c, r);
+      const hwEW = CELL_HIGHWAY_EW[ck];
+      const hwNS = CELL_HIGHWAY_NS[ck];
+      const hwMain = hwEW || hwNS;
+      const isUS = Boolean(hwMain && hwMain.usStyle);
+      const H = VIADUCT_DECK_H;
+      const R = VIADUCT_RAMP_LEN;
+
+      if (conn.connN) {
+        if (conn.rampN) {
+          drawViaductNSSegment(ox, oz, oz + R, 0, H, true, hwNS || hwMain, true);
+          drawViaductNSSegment(ox, oz + R, oz + vz0, H, H, false, hwNS || hwMain, true);
+        } else {
+          drawViaductNSSegment(ox, oz, oz + vz0, H, H, false, hwNS || hwMain, true);
+        }
+      }
+      if (conn.connE) {
+        if (conn.rampE) {
+          drawViaductEWSegment(ox + vx1, ox + TILE_W - R, oz, H, H, false, hwEW || hwMain, true);
+          drawViaductEWSegment(ox + TILE_W - R, ox + TILE_W, oz, H, 0, true, hwEW || hwMain, true);
+        } else {
+          drawViaductEWSegment(ox + vx1, ox + TILE_W, oz, H, H, false, hwEW || hwMain, true);
+        }
+      }
+
+      if (!conn.connS) {
+        drawPoly3D([[ox + vx0, oz + vz1, H - 12], [ox + vx1, oz + vz1, H - 12], [ox + vx1, oz + vz1, H], [ox + vx0, oz + vz1, H]], "#cbd5e1", "#475569", 1.3);
+        drawPoly3D([[ox + vx0, oz + vz1, H - 12], [ox + vx1, oz + vz1, H - 12], [ox + vx1, oz + vz1, H - 7.5], [ox + vx0, oz + vz1, H - 7.5]], "#64748b", null);
+      }
+      if (!conn.connW) {
+        drawPoly3D([[ox + vx0, oz + vz0, H - 12], [ox + vx0, oz + vz1, H - 12], [ox + vx0, oz + vz1, H], [ox + vx0, oz + vz0, H]], "#94a3b8", "#334155", 1.3);
+        drawPoly3D([[ox + vx0, oz + vz0, H - 12], [ox + vx0, oz + vz1, H - 12], [ox + vx0, oz + vz1, H - 7.5], [ox + vx0, oz + vz0, H - 7.5]], "#475569", null);
+      }
+      drawPoly3D(
+        [[ox + vx0, oz + vz0, H], [ox + vx1, oz + vz0, H], [ox + vx1, oz + vz1, H], [ox + vx0, oz + vz1, H]],
+        "#2d3440", "#1e293b", 0.9
+      );
+      if (!conn.connN && !conn.connS && (conn.connW || conn.connE)) {
+        drawLine3D(ox + vx0, oz + vz0 + 16, H + 0.7, ox + vx1, oz + vz0 + 16, H + 0.7, "#f8fafc", 2.2);
+        drawLine3D(ox + vx0, oz + vz1 - 16, H + 0.7, ox + vx1, oz + vz1 - 16, H + 0.7, "#f8fafc", 2.2);
+        if (conn.connW && conn.connE) {
+          drawPoly3D([[ox + vx0, oz + 592, H], [ox + vx1, oz + 592, H], [ox + vx1, oz + 592, H + 6], [ox + vx0, oz + 592, H + 6]], "#94a3b8", "#475569", 0.9);
+          drawPoly3D([[ox + vx0, oz + 580, H + 6], [ox + vx1, oz + 580, H + 6], [ox + vx1, oz + 592, H + 6], [ox + vx0, oz + 592, H + 6]], "#e2e8f0", "#64748b", 0.9);
+          drawLine3D(ox + vx0, oz + 586, H + 6.5, ox + vx1, oz + 586, H + 6.5, isUS || isWideVia ? "#facc15" : "#ffffff", 1.6, [14, 20]);
+        }
+      } else if (!conn.connW && !conn.connE && (conn.connN || conn.connS)) {
+        drawLine3D(ox + vx0 + 16, oz + vz0, H + 0.7, ox + vx0 + 16, oz + vz1, H + 0.7, "#f8fafc", 2.2);
+        drawLine3D(ox + vx1 - 16, oz + vz0, H + 0.7, ox + vx1 - 16, oz + vz1, H + 0.7, "#f8fafc", 2.2);
+        if (conn.connN && conn.connS) {
+          drawPoly3D([[ox + 710, oz + vz0, H], [ox + 710, oz + vz1, H], [ox + 710, oz + vz1, H + 6], [ox + 710, oz + vz0, H + 6]], "#64748b", "#334155", 0.9);
+          drawPoly3D([[ox + 710, oz + vz0, H + 6], [ox + 722, oz + vz0, H + 6], [ox + 722, oz + vz1, H + 6], [ox + 710, oz + vz1, H + 6]], "#e2e8f0", "#64748b", 0.9);
+          drawLine3D(ox + 716, oz + vz0, H + 6.5, ox + 716, oz + vz1, H + 6.5, isUS || isWideVia ? "#facc15" : "#ffffff", 1.6, [14, 20]);
+        }
+      }
+      if (!conn.connN) drawViaductParapetU(ox + vx0, ox + vx1, oz + vz0, oz + vz0 + 10, H, H, isUS);
+      if (!conn.connE) drawViaductParapetV(ox + vx1 - 10, ox + vx1, oz + vz0, oz + vz1, H, H, isUS);
+      if (!conn.connS) drawViaductParapetU(ox + vx0, ox + vx1, oz + vz1 - 10, oz + vz1, H, H, isUS);
+      if (!conn.connW) drawViaductParapetV(ox + vx0, ox + vx0 + 10, oz + vz0, oz + vz1, H, H, isUS);
+
+      if (conn.connW) {
+        if (conn.rampW) {
+          drawViaductEWSegment(ox, ox + R, oz, 0, H, true, hwEW || hwMain, true);
+          drawViaductEWSegment(ox + R, ox + vx0, oz, H, H, false, hwEW || hwMain, true);
+        } else {
+          drawViaductEWSegment(ox, ox + vx0, oz, H, H, false, hwEW || hwMain, true);
+        }
+      }
+      if (conn.connS) {
+        if (conn.rampS) {
+          drawViaductNSSegment(ox, oz + vz1, oz + TILE_H - R, H, H, false, hwNS || hwMain, true);
+          drawViaductNSSegment(ox, oz + TILE_H - R, oz + TILE_H, H, 0, true, hwNS || hwMain, true);
+        } else {
+          drawViaductNSSegment(ox, oz + vz1, oz + TILE_H, H, H, false, hwNS || hwMain, true);
+        }
+      }
+
+      const spdTag = hwMain.usStyle ? `${hwMain.speedMph || 65} MPH` : `${hwMain.speedKmh || 120}`;
+      const labelCol = hwMain.usStyle ? "#fef08a" : "#bbf7d0";
+      if (conn.connW) {
+        const sxW = ox + (conn.rampW ? 340 : 240);
+        drawLaneLabel(sxW, oz + LANE_EW.carW, `◄ ${hwMain.code}  ${spdTag}`, labelCol, true, H + 1.2);
+        drawLaneLabel(sxW, oz + LANE_EW.carE, `${hwMain.code}  ${spdTag} ►`, labelCol, true, H + 1.2);
+      }
+      if (conn.connE) {
+        const sxE = ox + (conn.rampE ? 940 : 1020);
+        drawLaneLabel(sxE, oz + LANE_EW.carW, `◄ ${hwMain.code}  ${spdTag}`, labelCol, true, H + 1.2);
+        drawLaneLabel(sxE, oz + LANE_EW.carE, `${hwMain.code}  ${spdTag} ►`, labelCol, true, H + 1.2);
+      }
+      if (conn.connN && !conn.rampN) {
+        drawLaneLabel(ox + LANE_NS.carN, oz + 175, `▲ ${hwMain.code}`, labelCol, true, H + 1.2);
+      }
+      if (conn.connS && !conn.rampS) {
+        drawLaneLabel(ox + LANE_NS.carS, oz + 855, `${hwMain.code} ▼`, labelCol, true, H + 1.2);
+      }
+    };
+
+    const MH = SH_METRO_VIADUCT_H;
+    const gH = 12;
+    const drawShElevatedRailEW = (ox, oz, isMaglev) => {
+      const z0 = oz + 8;
+      const z1 = oz + 60;
+      const x0 = ox;
+      const x1 = ox + TILE_W;
+      drawPoly3D([[x0, z1, MH - gH], [x1, z1, MH - gH], [x1, z1, MH], [x0, z1, MH]], "#cbd5e1", "#475569", 1.2);
+      drawPoly3D([[x0, z1, MH - gH], [x1, z1, MH - gH], [x1, z1, MH - gH + 4], [x0, z1, MH - gH + 4]], "#64748b", null);
+      drawPoly3D([[x0, z0, MH], [x1, z0, MH], [x1, z1, MH], [x0, z1, MH]], isMaglev ? "#e2e8f0" : "#475569", "#1e293b", 1.0);
+      drawPoly3D([[x0, z0, MH], [x1, z0, MH], [x1, z0, MH + 11], [x0, z0, MH + 11]], isMaglev ? "rgba(14, 165, 233, 0.38)" : "rgba(148, 163, 184, 0.56)", "#475569", 1.0);
+      for (const trackOff of [LANE_EW.trainW, LANE_EW.trainE]) {
+        const rz = oz + trackOff;
+        if (isMaglev) {
+          drawLine3D(x0, rz, MH + 1.2, x1, rz, MH + 1.2, "#0284c7", 6.0);
+          drawLine3D(x0, rz, MH + 1.8, x1, rz, MH + 1.8, "#38bdf8", 2.4);
+        } else {
+          for (const rOff of [-7, 7]) {
+            drawLine3D(x0, rz + rOff, MH + 1.2, x1, rz + rOff, MH + 1.2, "#0f172a", 3.4);
+            drawLine3D(x0, rz + rOff, MH + 1.5, x1, rz + rOff, MH + 1.5, "#f8fafc", 1.5);
+          }
+        }
+      }
+      drawPoly3D([[x0, z1, MH], [x1, z1, MH], [x1, z1, MH + 10], [x0, z1, MH + 10]], isMaglev ? "rgba(56, 189, 248, 0.34)" : "rgba(186, 230, 253, 0.42)", "#334155", 1.0);
+      if (!isMaglev) {
+        for (let px = ox + 160; px < ox + TILE_W; px += 320) {
+          drawLine3D(px, z0 + 2, MH + 10, px, z0 + 2, MH + 42, "#94a3b8", 2.0);
+          drawLine3D(px, z1 - 2, MH + 10, px, z1 - 2, MH + 42, "#94a3b8", 2.0);
+          drawLine3D(px, z0 + 2, MH + 42, px, z1 - 2, MH + 42, "#cbd5e1", 2.0);
+        }
+        drawLaneLabel(ox + 640, oz + 34, "🚇 高架轨交桥 ELEVATED METRO", "#bae6fd", false, MH + 3.0);
+      } else {
+        drawLaneLabel(ox + 640, oz + 34, "🚄 MAGLEV 431 磁浮高架专道", "#e0f2fe", false, MH + 3.0);
+      }
+    };
+    const drawShElevatedRailNS = (ox, oz) => {
+      const x0 = ox + 8;
+      const x1 = ox + 60;
+      const z0 = oz;
+      const z1 = oz + TILE_H;
+      drawPoly3D([[x0, z0, MH - gH], [x0, z1, MH - gH], [x0, z1, MH], [x0, z0, MH]], "#94a3b8", "#334155", 1.2);
+      drawPoly3D([[x0, z0, MH - gH], [x0, z1, MH - gH], [x0, z1, MH - gH + 4], [x0, z0, MH - gH + 4]], "#475569", null);
+      drawPoly3D([[x0, z0, MH], [x1, z0, MH], [x1, z1, MH], [x0, z1, MH]], "#475569", "#1e293b", 1.0);
+      drawPoly3D([[x1, z0, MH], [x1, z1, MH], [x1, z1, MH + 11], [x1, z0, MH + 11]], "rgba(148, 163, 184, 0.56)", "#475569", 1.0);
+      for (const trackOff of [LANE_NS.trainN, LANE_NS.trainS]) {
+        const rx = ox + trackOff;
+        for (const rOff of [-7, 7]) {
+          drawLine3D(rx + rOff, z0, MH + 1.2, rx + rOff, z1, MH + 1.2, "#0f172a", 3.4);
+          drawLine3D(rx + rOff, z0, MH + 1.5, rx + rOff, z1, MH + 1.5, "#f8fafc", 1.5);
+        }
+      }
+      drawPoly3D([[x0, z0, MH], [x0, z1, MH], [x0, z1, MH + 10], [x0, z0, MH + 10]], "rgba(186, 230, 253, 0.42)", "#334155", 1.0);
+      for (let pz = oz + 160; pz < oz + TILE_H; pz += 320) {
+        drawLine3D(x0 + 2, pz, MH + 10, x0 + 2, pz, MH + 42, "#94a3b8", 2.0);
+        drawLine3D(x1 - 2, pz, MH + 10, x1 - 2, pz, MH + 42, "#94a3b8", 2.0);
+        drawLine3D(x0 + 2, pz, MH + 42, x1 - 2, pz, MH + 42, "#cbd5e1", 2.0);
+      }
+      drawLaneLabel(ox + 34, oz + 520, "🚇 M3 高架", "#fde047", false, MH + 3.0);
+    };
+
+    return { drawHighwayCell, drawShElevatedRailEW, drawShElevatedRailNS };
+  }
+
+  function drawOpenWorldViaductDecks(ctx, zones, camX, camZ, time) {
+    const Z = window.ZCR;
+    if (!Z || !Z.projectIso) return;
+    const drawer = createViaductDeckDrawer(ctx, camX, camZ, time);
+    if (!drawer) return;
+    const camZoom = Z.getCameraZoom ? Z.getCameraZoom() : 1.0;
+    const spanX = Math.ceil(1550 / camZoom);
+    const spanZ = Math.ceil(1250 / camZoom);
+    const col0 = Math.max(0, Math.floor((camX - spanX) / TILE_W));
+    const col1 = Math.min(GRID_COLS - 1, Math.floor((camX + spanX) / TILE_W));
+    const row0 = Math.max(0, Math.floor((camZ - spanZ) / TILE_H));
+    const row1 = Math.min(GRID_ROWS - 1, Math.floor((camZ + spanZ) / TILE_H));
     for (let r = row0; r <= row1; r++) {
       for (let c = col1; c >= col0; c--) {
-        if (!isElevatedViaductCell(c, r)) continue;
-        const ck = `${c}_${r}`;
-        const ox = c * TILE_W;
-        const oz = r * TILE_H;
-        const conn = getCellRoadConnections(c, r);
-        const hwEW = CELL_HIGHWAY_EW[ck];
-        const hwNS = CELL_HIGHWAY_NS[ck];
-        const hwMain = hwEW || hwNS;
-        const isUS = Boolean(hwMain && hwMain.usStyle);
-        const H = VIADUCT_DECK_H;
-        const R = VIADUCT_RAMP_LEN;
-
-        // Connected North & East Arms (farther in 45° Iso, drawn first!)
-        if (conn.connN) {
-          if (conn.rampN) {
-            drawViaductNSSegment(ox, oz, oz + R, 0, H, true, hwNS || hwMain, true);
-            drawViaductNSSegment(ox, oz + R, oz + vz0, H, H, false, hwNS || hwMain, true);
-          } else {
-            drawViaductNSSegment(ox, oz, oz + vz0, H, H, false, hwNS || hwMain, true);
-          }
-        }
-        if (conn.connE) {
-          if (conn.rampE) {
-            drawViaductEWSegment(ox + vx1, ox + TILE_W - R, oz, H, H, false, hwEW || hwMain, true);
-            drawViaductEWSegment(ox + TILE_W - R, ox + TILE_W, oz, H, 0, true, hwEW || hwMain, true);
-          } else {
-            drawViaductEWSegment(ox + vx1, ox + TILE_W, oz, H, H, false, hwEW || hwMain, true);
-          }
-        }
-
-        // Central Elevated High-Bridge Deck Hub [vx0..vx1] x [vz0..vz1] at wy = H (44)!
-        if (!conn.connS) {
-          drawPoly3D([[ox + vx0, oz + vz1, H - 12], [ox + vx1, oz + vz1, H - 12], [ox + vx1, oz + vz1, H], [ox + vx0, oz + vz1, H]], "#cbd5e1", "#475569", 1.3);
-          drawPoly3D([[ox + vx0, oz + vz1, H - 12], [ox + vx1, oz + vz1, H - 12], [ox + vx1, oz + vz1, H - 7.5], [ox + vx0, oz + vz1, H - 7.5]], "#64748b", null);
-        }
-        if (!conn.connW) {
-          drawPoly3D([[ox + vx0, oz + vz0, H - 12], [ox + vx0, oz + vz1, H - 12], [ox + vx0, oz + vz1, H], [ox + vx0, oz + vz0, H]], "#94a3b8", "#334155", 1.3);
-          drawPoly3D([[ox + vx0, oz + vz0, H - 12], [ox + vx0, oz + vz1, H - 12], [ox + vx0, oz + vz1, H - 7.5], [ox + vx0, oz + vz0, H - 7.5]], "#475569", null);
-        }
-        drawPoly3D(
-          [[ox + vx0, oz + vz0, H], [ox + vx1, oz + vz0, H], [ox + vx1, oz + vz1, H], [ox + vx0, oz + vz1, H]],
-          "#2d3440", "#1e293b", 0.9
-        );
-        if (!conn.connN && !conn.connS && (conn.connW || conn.connE)) {
-          drawLine3D(ox + vx0, oz + vz0 + 16, H + 0.7, ox + vx1, oz + vz0 + 16, H + 0.7, "#f8fafc", 2.2);
-          drawLine3D(ox + vx0, oz + vz1 - 16, H + 0.7, ox + vx1, oz + vz1 - 16, H + 0.7, "#f8fafc", 2.2);
-          if (conn.connW && conn.connE) {
-            drawPoly3D([[ox + vx0, oz + 592, H], [ox + vx1, oz + 592, H], [ox + vx1, oz + 592, H + 6], [ox + vx0, oz + 592, H + 6]], "#94a3b8", "#475569", 0.9);
-            drawPoly3D([[ox + vx0, oz + 580, H + 6], [ox + vx1, oz + 580, H + 6], [ox + vx1, oz + 592, H + 6], [ox + vx0, oz + 592, H + 6]], "#e2e8f0", "#64748b", 0.9);
-            drawLine3D(ox + vx0, oz + 586, H + 6.5, ox + vx1, oz + 586, H + 6.5, isUS || isWideVia ? "#facc15" : "#ffffff", 1.6, [14, 20]);
-          }
-        } else if (!conn.connW && !conn.connE && (conn.connN || conn.connS)) {
-          drawLine3D(ox + vx0 + 16, oz + vz0, H + 0.7, ox + vx0 + 16, oz + vz1, H + 0.7, "#f8fafc", 2.2);
-          drawLine3D(ox + vx1 - 16, oz + vz0, H + 0.7, ox + vx1 - 16, oz + vz1, H + 0.7, "#f8fafc", 2.2);
-          if (conn.connN && conn.connS) {
-            drawPoly3D([[ox + 710, oz + vz0, H], [ox + 710, oz + vz1, H], [ox + 710, oz + vz1, H + 6], [ox + 710, oz + vz0, H + 6]], "#64748b", "#334155", 0.9);
-            drawPoly3D([[ox + 710, oz + vz0, H + 6], [ox + 722, oz + vz0, H + 6], [ox + 722, oz + vz1, H + 6], [ox + 710, oz + vz1, H + 6]], "#e2e8f0", "#64748b", 0.9);
-            drawLine3D(ox + 716, oz + vz0, H + 6.5, ox + 716, oz + vz1, H + 6.5, isUS || isWideVia ? "#facc15" : "#ffffff", 1.6, [14, 20]);
-          }
-        }
-        if (!conn.connN) drawViaductParapetU(ox + vx0, ox + vx1, oz + vz0, oz + vz0 + 10, H, H, isUS);
-        if (!conn.connE) drawViaductParapetV(ox + vx1 - 10, ox + vx1, oz + vz0, oz + vz1, H, H, isUS);
-        if (!conn.connS) drawViaductParapetU(ox + vx0, ox + vx1, oz + vz1 - 10, oz + vz1, H, H, isUS);
-        if (!conn.connW) drawViaductParapetV(ox + vx0, ox + vx0 + 10, oz + vz0, oz + vz1, H, H, isUS);
-
-        // Connected West & South Arms (closer in 45° Iso, drawn last!)
-        if (conn.connW) {
-          if (conn.rampW) {
-            drawViaductEWSegment(ox, ox + R, oz, 0, H, true, hwEW || hwMain, true);
-            drawViaductEWSegment(ox + R, ox + vx0, oz, H, H, false, hwEW || hwMain, true);
-          } else {
-            drawViaductEWSegment(ox, ox + vx0, oz, H, H, false, hwEW || hwMain, true);
-          }
-        }
-        if (conn.connS) {
-          if (conn.rampS) {
-            drawViaductNSSegment(ox, oz + vz1, oz + TILE_H - R, H, H, false, hwNS || hwMain, true);
-            drawViaductNSSegment(ox, oz + TILE_H - R, oz + TILE_H, H, 0, true, hwNS || hwMain, true);
-          } else {
-            drawViaductNSSegment(ox, oz + vz1, oz + TILE_H, H, H, false, hwNS || hwMain, true);
-          }
-        }
-
-        // Painted Elevated Highway Route Stencils Right on the High-Bridge Asphalt Deck (wy = H + 1.2)!
-        const spdTag = hwMain.usStyle ? `${hwMain.speedMph || 65} MPH` : `${hwMain.speedKmh || 120}`;
-        const labelCol = hwMain.usStyle ? "#fef08a" : "#bbf7d0";
-        if (conn.connW) {
-          const sxW = ox + (conn.rampW ? 340 : 240);
-          drawLaneLabel(sxW, oz + LANE_EW.carW, `◄ ${hwMain.code}  ${spdTag}`, labelCol, true, H + 1.2);
-          drawLaneLabel(sxW, oz + LANE_EW.carE, `${hwMain.code}  ${spdTag} ►`, labelCol, true, H + 1.2);
-        }
-        if (conn.connE) {
-          const sxE = ox + (conn.rampE ? 940 : 1020);
-          drawLaneLabel(sxE, oz + LANE_EW.carW, `◄ ${hwMain.code}  ${spdTag}`, labelCol, true, H + 1.2);
-          drawLaneLabel(sxE, oz + LANE_EW.carE, `${hwMain.code}  ${spdTag} ►`, labelCol, true, H + 1.2);
-        }
-        if (conn.connN && !conn.rampN) {
-          drawLaneLabel(ox + LANE_NS.carN, oz + 175, `▲ ${hwMain.code}`, labelCol, true, H + 1.2);
-        }
-        if (conn.connS && !conn.rampS) {
-          drawLaneLabel(ox + LANE_NS.carS, oz + 855, `${hwMain.code} ▼`, labelCol, true, H + 1.2);
+        drawer.drawHighwayCell(c, r);
+      }
+    }
+    if (ACTIVE_WORLD && ACTIVE_WORLD.isShanghaiMetro) {
+      for (let r = row0; r <= row1; r++) {
+        for (let c = col1; c >= col0; c--) {
+          const ox = c * TILE_W;
+          const oz = r * TILE_H;
+          if (isShanghaiElevatedRailCorridor(c, r, "x")) drawer.drawShElevatedRailEW(ox, oz, r === 4 && c >= 6);
+          if (isShanghaiElevatedRailCorridor(c, r, "z")) drawer.drawShElevatedRailNS(ox, oz);
         }
       }
     }
   }
 
+  // Unified 3D Depth-Sorted Open-World Layer Renderer:
+  // Each elevated highway viaduct cell & Shanghai elevated rail viaduct is depth-sorted by its true 3D cell position
+  // alongside ALL city skyscrapers & landmarks — so highways NORTH/EAST of downtown NEVER chop off tall towers,
+  // while entities walking underneath a viaduct draw BEFORE its deck and vehicles riding on top draw AFTER its deck!
+  function renderOpenWorldLayeredRenderables(ctx, zones, renderables, sortIsoList, drawIsoList, camX, camZ, time) {
+    const Z = window.ZCR;
+    const drawer = createViaductDeckDrawer(ctx, camX, camZ, time);
+    if (!drawer) {
+      sortIsoList(renderables);
+      drawIsoList(renderables);
+      return;
+    }
+    const camZoom = Z && Z.getCameraZoom ? Z.getCameraZoom() : 1.0;
+    const spanX = Math.ceil(1550 / camZoom);
+    const spanZ = Math.ceil(1250 / camZoom);
+    const col0 = Math.max(0, Math.floor((camX - spanX) / TILE_W));
+    const col1 = Math.min(GRID_COLS - 1, Math.floor((camX + spanX) / TILE_W));
+    const row0 = Math.max(0, Math.floor((camZ - spanZ) / TILE_H));
+    const row1 = Math.min(GRID_ROWS - 1, Math.floor((camZ + spanZ) / TILE_H));
+
+    const hwBuckets = new Map();
+    const shRailEWBuckets = new Map();
+    const shRailNSBuckets = new Map();
+    const isShMetro = Boolean(ACTIVE_WORLD && ACTIVE_WORLD.isShanghaiMetro);
+
+    for (let r = row0; r <= row1; r++) {
+      for (let c = col0; c <= col1; c++) {
+        const ck = `${c}_${r}`;
+        if (isElevatedViaductCell(c, r)) {
+          hwBuckets.set(ck, { c, r, ox: c * TILE_W, oz: r * TILE_H, under: [], over: [] });
+        }
+        if (isShMetro && isShanghaiElevatedRailCorridor(c, r, "x")) {
+          shRailEWBuckets.set(ck, { c, r, ox: c * TILE_W, oz: r * TILE_H, isMaglev: r === 4 && c >= 6, over: [] });
+        }
+        if (isShMetro && isShanghaiElevatedRailCorridor(c, r, "z")) {
+          shRailNSBuckets.set(ck, { c, r, ox: c * TILE_W, oz: r * TILE_H, over: [] });
+        }
+      }
+    }
+
+    const unified = [];
+    for (const item of renderables) {
+      const ix = typeof item.wx === "number" ? item.wx : camX;
+      const iz = typeof item.wz === "number" ? item.wz : (typeof item.z === "number" ? item.z : camZ);
+      const ic = Math.floor(ix / TILE_W);
+      const ir = Math.floor(iz / TILE_H);
+      const ck = `${ic}_${ir}`;
+      const localX = ix - ic * TILE_W;
+      const localZ = iz - ir * TILE_H;
+
+      // 1) Upper-layer Shanghai elevated Metro / Maglev trains sit on top of their 56px elevated rail viaduct!
+      if (item.roadLayer === 1 && isShMetro) {
+        const ewRail = shRailEWBuckets.get(ck);
+        if (ewRail && localZ <= 110) {
+          ewRail.over.push(item);
+          continue;
+        }
+        const nsRail = shRailNSBuckets.get(ck);
+        if (nsRail && localX <= 110) {
+          nsRail.over.push(item);
+          continue;
+        }
+      }
+      // 2) Entities inside an elevated highway viaduct cell partition cleanly into UNDER (roadLayer 0) vs OVER (roadLayer 1)!
+      const hb = hwBuckets.get(ck);
+      if (hb && !item.isCityStructure) {
+        if (item.roadLayer === 1) hb.over.push(item);
+        else hb.under.push(item);
+        continue;
+      }
+      unified.push(item);
+    }
+
+    // Push each elevated highway cell as ONE depth-sorted composite (under -> deck -> over) at its true 3D cell center!
+    for (const hb of hwBuckets.values()) {
+      unified.push({
+        wx: hb.ox + TILE_W * 0.5,
+        wz: hb.oz + TILE_H * 0.5,
+        z: hb.oz + TILE_H * 0.5,
+        nativeIso: true,
+        draw: () => {
+          if (hb.under.length > 0) {
+            sortIsoList(hb.under);
+            drawIsoList(hb.under);
+          }
+          drawer.drawHighwayCell(hb.c, hb.r);
+          if (hb.over.length > 0) {
+            sortIsoList(hb.over);
+            drawIsoList(hb.over);
+          }
+        }
+      });
+    }
+    // Push Shanghai elevated rail viaduct segments at their true north/west strip positions (NEVER occluding city blocks behind/in front!)
+    for (const rb of shRailEWBuckets.values()) {
+      unified.push({
+        wx: rb.ox + TILE_W * 0.5,
+        wz: rb.oz + 34,
+        z: rb.oz + 34,
+        nativeIso: true,
+        draw: () => {
+          drawer.drawShElevatedRailEW(rb.ox, rb.oz, rb.isMaglev);
+          if (rb.over.length > 0) {
+            sortIsoList(rb.over);
+            drawIsoList(rb.over);
+          }
+        }
+      });
+    }
+    for (const rb of shRailNSBuckets.values()) {
+      unified.push({
+        wx: rb.ox + 34,
+        wz: rb.oz + TILE_H * 0.5,
+        z: rb.oz + TILE_H * 0.5,
+        nativeIso: true,
+        draw: () => {
+          drawer.drawShElevatedRailNS(rb.ox, rb.oz);
+          if (rb.over.length > 0) {
+            sortIsoList(rb.over);
+            drawIsoList(rb.over);
+          }
+        }
+      });
+    }
+
+    sortIsoList(unified);
+    drawIsoList(unified);
+  }
+
   // Push all visible 3D Open-World City Blocks, Landmarks, Shop Archways, Trees & ALL Live Multi-Modal Vehicles into Unified Depth Sort!
   function pushOpenWorldRenderables(renderables, ctx, zones, gameEnv, camX, camZ, time, nearDoor, nearTransit) {
+    if (ACTIVE_WORLD && ACTIVE_WORLD.isSpecialArena) {
+      pushSpecialArenaOpenWorldRenderables(renderables, ctx, zones, gameEnv, camX, camZ, time, nearDoor, nearTransit);
+      return;
+    }
     const Z = window.ZCR;
     if (!Z || !Z.drawIsoTexturedBox || !Z.getZoneCityProfile) return;
     const p = gameEnv.player;
@@ -8563,7 +11267,19 @@
             const airfieldExpR = getAirportAirfieldExpansion(c, r, zones);
             if (airfieldExpR) {
               // === GIANT MULTI-TILE OPEN-AIR AIRPORT AIRFIELD EXPANSION 3D FACILITIES ===
-              // Massive Curved-Arch Steel Aviation Maintenance Hangar + 2 Remote Widebody Jets + Live Takeoff Airliner!
+              // Multi-Terminal Satellite Concourse (e.g., ZRH Dock E, PVG S1/S2 Magnolia, DXB Concourse A, SIN T4, LHR T5B, PEK T3E!) + Aviation Maintenance Hangar + Remote Widebody Jets!
+              const apProfExp = Z.getAirportTerminalProfile ? Z.getAirportTerminalProfile(airfieldExpR.parentZone, airfieldExpR.parentDist) : null;
+              const hasSatTerm = Boolean(apProfExp && apProfExp.satelliteTerm && Z.drawIsoAirportSatelliteTerminal3D);
+              if (hasSatTerm) {
+                renderables.push({
+                  wx: ox + 400,
+                  wz: oz + 235,
+                  z: oz + 235,
+                  nativeIso: true,
+                  isCityStructure: true,
+                  draw: () => Z.drawIsoAirportSatelliteTerminal3D(ctx, ox + 400, oz + 235, apProfExp, isNight, camX, camZ, time)
+                });
+              }
               if (Z.drawIsoAirportHangar3D) {
                 const hLbl =
                   airfieldExpR.country === "CH"
@@ -8574,12 +11290,14 @@
                     ? "✈ INT'L AVIATION HANGAR"
                     : `✈ ${airfieldExpR.rwy.left}/${airfieldExpR.rwy.right} HANGAR`;
                 const hAcc = airfieldExpR.country === "CH" ? "#dc2626" : airfieldExpR.country === "US" ? "#1d4ed8" : "#0284c7";
+                const hx = hasSatTerm ? ox + 995 : ox + 640;
+                const hw = hasSatTerm ? 245 : 280;
                 renderables.push({
-                  wx: ox + 640,
+                  wx: hx,
                   wz: oz + 235,
                   z: oz + 235,
                   nativeIso: true,
-                  draw: () => Z.drawIsoAirportHangar3D(ctx, ox + 640, oz + 235, { label: hLbl, accentColor: hAcc }, camX, camZ, time)
+                  draw: () => Z.drawIsoAirportHangar3D(ctx, hx, oz + 235, { w: hw, label: hLbl, accentColor: hAcc }, camX, camZ, time)
                 });
               }
               if (Z.drawIsoParkedAirliner3D) {
@@ -8961,24 +11679,184 @@
             wz: b.z + b.d * 0.5,
             z: b.z + b.d * 0.5,
             nativeIso: true,
+            isCityStructure: true,
             draw: () => {
+              const fadeBehindZ = Math.max(160, Math.round((b.h || 160) * 0.96));
               const heroBehind = Boolean(
                 p &&
                   p.z < b.z + b.d &&
-                  p.z > b.z - 160 &&
-                  p.x > b.x - 90 &&
-                  p.x < b.x + b.w + 90 &&
+                  p.z > b.z - fadeBehindZ &&
+                  p.x > b.x - 105 &&
+                  p.x < b.x + b.w + 105 &&
                   Z.getIsoDepth(p.x, p.z) < Z.getIsoDepth(b.x + b.w * 0.5, b.z + b.d * 0.5)
               );
               ctx.save();
               if (heroBehind) ctx.globalAlpha = 0.36;
 
-              if (b.hasStop && Z.drawRealSwissStation3D && Z.getZoneStationStyle) {
+              const isBahnhofLuxury = Boolean(zone.id === 1 && Z.drawIsoBahnhofstrasseBoutique3D);
+              const loc = Z.locText || ((o) => (o && o.en) || "");
+              const enterPrompt = loc({ en: "▲ ENTER BOUTIQUE [E]", de: "▲ BOUTIQUE BETRETEN [E]", zh: "▲ 进入精品店 [E]" });
+
+              if (isBahnhofLuxury && b.corner === "nw") {
+                // === BAHNHOFSTRASSE NW BLOCK: CONFISERIE SPRÜNGLI 1836 FLAGSHIP + FRAUMÜNSTER SPIRE ===
+                const lmSlotW = 136;
+                const shopW = b.w - lmSlotW;
+                const dSprungli = zone.doors && zone.doors[0];
+                const isNSpr = Boolean(nearDoor && dSprungli && nearDoor.shopId === dSprungli.shopId);
+                Z.drawIsoBahnhofstrasseBoutique3D(ctx, b.x + lmSlotW, b.z, shopW, b.d, b.h + 8, {
+                  brand: "CONFISERIE SPRÜNGLI • 1836",
+                  storeColor: "#581124",
+                  awningColor: "#881337",
+                  carpetColor: "#881337",
+                  displayKind: "patisserie",
+                  roofMat: "slate_roof",
+                  hasDome: true,
+                  doorCenterX: dist.ox + SHOP_DOOR_OX,
+                  doorLabel: "",
+                  badgeColor: "#881337",
+                  isNear: isNSpr,
+                  prompt: enterPrompt,
+                  signY: 102,
+                  isNight
+                }, camX, camZ, time);
+                if (lmSpec && Z.drawCityLandmarkTower) {
+                  Z.drawCityLandmarkTower(ctx, lmSpec.style, b.x + 6, b.z + b.d - 6, camX, camZ, time, lmSpec.label);
+                }
+              } else if (isBahnhofLuxury && b.corner === "ne") {
+                // === BAHNHOFSTRASSE NE BLOCK: BUCHERER HAUTE HORLOGERIE (EAST) + GLOBUS PARADEPLATZ PALAIS & VBZ TRAM 6/11 HALTESTELLE (WEST) ===
+                const splitW = 192;
+                const eastW = b.w - splitW;
+                const isNWatch = Boolean(nearDoor && nearDoor.shopId === "swiss_watch_boutique");
+                // 1) East Flagship FIRST (+wx): Bucherer & Chronométrie Helvetia — Enterable Swiss Watch Boutique!
+                Z.drawIsoBahnhofstrasseBoutique3D(ctx, b.x + splitW, b.z, eastW, b.d, b.h + 6, {
+                  brand: "⌚ BUCHERER • HORLOGERIE",
+                  storeColor: "#064e3b",
+                  awningColor: "#065f46",
+                  carpetColor: "#065f46",
+                  displayKind: "watches",
+                  roofMat: "slate_roof",
+                  hasWatchClock: true,
+                  doorCenterX: dist.ox + 1146,
+                  doorLabel: "",
+                  badgeColor: "#065f46",
+                  isNear: isNWatch,
+                  prompt: enterPrompt,
+                  signY: 102,
+                  isNight
+                }, camX, camZ, time);
+                // 2) West Flagship SECOND (-wx): Globus & Paradeplatz Palais with Copper Cupola + N-S Avenue Vitrines!
+                Z.drawIsoBahnhofstrasseBoutique3D(ctx, b.x, b.z, splitW, b.d, b.h + 14, {
+                  brand: "🏛️ GLOBUS • PARADEPLATZ",
+                  westBrand: "🏛️ BAHNHOFSTRASSE PALAIS",
+                  storeColor: "#6b5539",
+                  awningColor: "#1e3a8a",
+                  westAwning: true,
+                  displayKind: "dept",
+                  roofMat: "copper_roof",
+                  hasDome: true,
+                  signY: 142,
+                  isNight
+                }, camX, camZ, time);
+                // 3) Authentic Blue-White VBZ / ZVV Paradeplatz Tram 6/11 Glass Shelter Canopy in front of Globus!
+                const st = (zone.transitStops && zone.transitStops[0]) || { label: "PARADEPLATZ TRAM 6/11" };
+                const sX = dist.ox + STATION_DOOR_OX;
+                const sZ = b.z + b.d;
+                const isNTr = Boolean(nearTransit && nearTransit.portalType !== "metro" && Math.abs(nearTransit.x - sX) < 105);
+                if (Z.drawIsoTexturedBox) {
+                  Z.drawIsoTexturedBox(ctx, sX - 66, sZ - 8, 52, 132, 26, 7, {
+                    topMat: "#005bbb", wallUMat: "#e0f2fe", wallVMat: "#003d82", strokeU: "#0f172a", strokeV: "#0f172a", shadow: false
+                  }, camX, camZ);
+                }
+                const totemPt = Z.projectIso(sX - 78, sZ + 8, 44, camX, camZ);
+                ctx.save();
+                ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 3.2;
+                ctx.beginPath(); ctx.moveTo(totemPt.sx, totemPt.sy + 34); ctx.lineTo(totemPt.sx, totemPt.sy - 14); ctx.stroke();
+                if (Z.drawRoundedBox && Z.drawCrispText) {
+                  Z.drawRoundedBox(ctx, totemPt.sx - 22, totemPt.sy - 30, 44, 22, 4, "#005bbb", "#ffffff", 1.6);
+                  Z.drawCrispText(ctx, "VBZ", totemPt.sx, totemPt.sy - 15, { size: 9.8, align: "center", family: Z.FONT_MONO, color: "#ffffff", outline: null });
+                }
+                ctx.restore();
+                if (Z.drawIsoArchedEntrance) {
+                  Z.drawIsoArchedEntrance(ctx, sX, sZ, 84, 78, {
+                    label: "",
+                    doorColor: "rgba(0, 91, 187, 0.72)",
+                    isNear: isNTr,
+                    prompt: loc({ en: "🚋 PARADEPLATZ TRAM [E]", de: "🚋 PARADEPLATZ TRAM [E]", zh: "🚋 阅兵广场电车站 [E]" }),
+                    time
+                  }, camX, camZ);
+                }
+                if (Z.drawRoundedBox && Z.drawCrispText) {
+                  const sPt = Z.projectIso(sX, sZ + 4, 110, camX, camZ);
+                  const bw = Math.max(150, st.label.length * 7.5 + 24);
+                  Z.drawRoundedBox(ctx, sPt.sx - bw * 0.5, sPt.sy - 13, bw, 24, 5, "#005bbb", isNTr ? "#fde047" : "#ffffff", isNTr ? 2.4 : 1.8);
+                  Z.drawCrispText(ctx, st.label, sPt.sx, sPt.sy + 4, { size: 11, align: "center", family: Z.FONT_MONO, color: "#ffffff", outline: null });
+                  const ledPt = Z.projectIso(sX, sZ + 8, 66, camX, camZ);
+                  Z.drawRoundedBox(ctx, ledPt.sx - 56, ledPt.sy - 8, 112, 16, 3, "#090d16", "#334155", 1.2);
+                  Z.drawCrispText(ctx, "ZVV  6 • 11  2'", ledPt.sx, ledPt.sy + 3, { size: 9.0, align: "center", family: Z.FONT_MONO, color: "#fb923c", outline: null });
+                }
+              } else if (isBahnhofLuxury && b.corner === "sw") {
+                // === BAHNHOFSTRASSE SW BLOCK: MAISON VALOIS HAUTE COUTURE (EAST) + MAISON LÉMAN MAROQUINERIE & SILK (WEST) ===
+                const splitW = 178;
+                const eastW = b.w - splitW;
+                const isNCouture = Boolean(nearDoor && nearDoor.shopId === "bahnhof_couture");
+                // East Flagship FIRST (+wx): Maison Valois Haute Couture
+                Z.drawIsoBahnhofstrasseBoutique3D(ctx, b.x + splitW, b.z + 8, eastW, b.d - 8, b.h + 18, {
+                  brand: "👗 MAISON VALOIS • COUTURE",
+                  storeColor: "#111827",
+                  awningColor: "#18181b",
+                  displayKind: "couture",
+                  roofMat: "slate_roof",
+                  isNear: isNCouture,
+                  isNight
+                }, camX, camZ, time);
+                // West Flagship SECOND (-wx): Maison Léman Maroquinerie & Silk
+                Z.drawIsoBahnhofstrasseBoutique3D(ctx, b.x, b.z, splitW, b.d, b.h + 6, {
+                  brand: "👜 MAISON LÉMAN • SILK",
+                  storeColor: "#7c2d12",
+                  awningColor: "#c2410c",
+                  displayKind: "leather",
+                  roofMat: "terracotta_roof",
+                  isNight
+                }, camX, camZ, time);
+              } else if (isBahnhofLuxury && b.corner === "se") {
+                // === BAHNHOFSTRASSE SE BLOCK: ORELL FÜSSLI BAHNHOFSTRASSE (EAST) + MAISON AURUM HAUTE JOAILLERIE (WEST, N-S AVENUE ENTRANCE!) ===
+                const splitW = 198;
+                const eastW = b.w - splitW;
+                const isNOrell = Boolean(nearDoor && nearDoor.shopId === "orell");
+                const isNJewel = Boolean(nearDoor && nearDoor.shopId === "bahnhof_joaillerie");
+                // East Flagship FIRST (+wx): Orell Füssli Bahnhofstrasse Heritage Bookstore
+                Z.drawIsoBahnhofstrasseBoutique3D(ctx, b.x + splitW, b.z + 8, eastW, b.d - 8, b.h + 12, {
+                  brand: "📚 ORELL FÜSSLI • BOOKS",
+                  storeColor: "#115e59",
+                  awningColor: "#0f766e",
+                  displayKind: "books",
+                  roofMat: "slate_roof",
+                  isNear: isNOrell,
+                  isNight
+                }, camX, camZ, time);
+                // West Flagship SECOND (-wx): Maison Aurum & Beyer Haute Joaillerie — Prominent West Wall + Enterable Avenue Door!
+                Z.drawIsoBahnhofstrasseBoutique3D(ctx, b.x, b.z, splitW, b.d, b.h + 22, {
+                  brand: "💎 MAISON AURUM • ZÜRICH",
+                  westBrand: "💎 MAISON AURUM • JOAILLERIE",
+                  storeColor: "#172554",
+                  awningColor: "#1e3a8a",
+                  carpetColor: "#1e3a8a",
+                  westAwning: true,
+                  displayKind: "jewelry",
+                  roofMat: "copper_roof",
+                  hasDome: true,
+                  doorWestZ: dist.oz + 845,
+                  isNear: isNJewel,
+                  prompt: enterPrompt,
+                  isNight
+                }, camX, camZ, time);
+              } else if (b.hasStop && Z.drawRealSwissStation3D && Z.getZoneStationStyle) {
                 const st = (zone.transitStops && zone.transitStops[0]) || { label: zone.shortName };
                 const wcSt = WORLD_CITY_CONFIGS[zone.id];
                 const subD = dist.subDistrict;
                 const sX = dist.ox + STATION_DOOR_OX;
                 const isN = Boolean(nearTransit && nearTransit.portalType !== "metro" && Math.abs(nearTransit.x - sX) < 105);
+                const apProfSt = isAirCellEarly && Z.getAirportTerminalProfile ? Z.getAirportTerminalProfile(zone, dist) : null;
                 Z.drawRealSwissStation3D(
                   ctx,
                   Z.getZoneStationStyle(zone, dist),
@@ -8991,45 +11869,144 @@
                     doorX: sX,
                     isNear: isN,
                     isNight,
+                    airportProfile: apProfSt,
                     stationLabel: (subD && subD.stationLabel) || (wcSt && wcSt.stationLabel) || st.label,
                     metroLineCode: subD && subD.metroLineCode,
-                    metroLineColor: subD && subD.metroLineColor
+                    metroLineColor: subD && subD.metroLineColor,
+                    isElevatedMetro: Boolean(subD && subD.metroStationKind === "elevated"),
+                    metroLines: (subD && subD.metroLines) || null
                   },
                   camX,
                   camZ,
                   time
                 );
               } else {
-                // MULTI-WING STEPPED 3D SWISS TOWNHOUSE ARCHITECTURE + 100% UNOCCLUDED CITY LANDMARK MONUMENTS!
+                // MULTI-WING STEPPED 3D SWISS TOWNHOUSE / AUTHENTIC SHANGHAI METROPOLIS ARCHITECTURE + 100% UNOCCLUDED CITY LANDMARK MONUMENTS!
                 // Painter's order in 45° Iso (+wx = NE/back, -wx = SW/front): ALWAYS draw East wing FIRST, West wing/Landmark SECOND!
                 const baseRoofH = prof.roofStyle === "chalet" ? 42 : 50;
                 const altRoofMat = prof.roofMat === "terracotta_roof" ? "slate_roof" : prof.roofMat === "slate_roof" ? "copper_roof" : "terracotta_roof";
+                const distDoors = getOpenWorldShopDoors(dist, zone);
+                const primaryDoor = distDoors[0] || (zone.doors && zone.doors[0]) || null;
                 const hasFrontLandmark = Boolean(b.hasDoor && lmSpec && lmSpec.placement === "nw_front" && Z.drawCityLandmarkTower);
+                const shSf = zone.id === 24 && dist.subDistrict && dist.subDistrict.storefronts ? dist.subDistrict.storefronts : null;
+                // Preserve dedicated regional skyscraper textures (Dubai gold glass, NYC cast-iron/limestone, HK pastel mosaic, Tokyo concrete, Seoul granite, Sydney sandstone) instead of flattening tall towers to generic blue glass!
+                const KEEP_TALL_WALL_MATS = {
+                  modern_glass: true,
+                  dubai_gold_glass: true,
+                  nyc_soho_castiron: true,
+                  hk_pastel_mosaic: true,
+                  tokyo_tile_concrete: true,
+                  seoul_granite_brick: true,
+                  bern_sandstone: true,
+                  london_stock_brick: true,
+                  red_brick: true,
+                  singapore_peranakan: true
+                };
+                const resolveTallWallMat = (mat, isFlatTall) => {
+                  if (!isFlatTall) return mat;
+                  return KEEP_TALL_WALL_MATS[mat] ? mat : "modern_glass";
+                };
 
-                if (hasFrontLandmark) {
-                  // 1) East Heritage Shop Wing (ox+202..424, w=222, holds Vaulted Shop Entrance centered cleanly at ox+245!) — drawn FIRST (back)!
+                const apProfNw = isAirCellEarly && b.hasDoor && Z.getAirportTerminalProfile ? Z.getAirportTerminalProfile(zone, dist) : null;
+                if (apProfNw && Z.drawIsoAirportSisterTerminal3D) {
+                  // === AUTHENTIC REAL-WORLD SISTER TERMINAL ON NW AIRPORT BLOCK (T1/T2/T4/HARVEY MILK/THE CIRCLE/DOMESTIC/SKYPARK!) ===
+                  Z.drawIsoAirportSisterTerminal3D(ctx, apProfNw, b.x, b.z, b.w, b.d, b.h, { isNight }, camX, camZ, time);
+                  if (primaryDoor && Z.drawIsoArchedEntrance) {
+                    const dX = dist.ox + SHOP_DOOR_OX;
+                    const dZ = dist.oz + SHOP_DOOR_OZ;
+                    const isN = Boolean(nearDoor && nearDoor.shopId === primaryDoor.shopId);
+                    Z.drawIsoArchedEntrance(ctx, dX, dZ, 82, 82, {
+                      label: primaryDoor.label,
+                      modernAirport: true,
+                      accentColor: apProfNw.trimCol || apProfNw.accentCol || "#0284c7",
+                      badgeColor: primaryDoor.awning || apProfNw.accentCol || "#0f172a",
+                      openRatio: 0,
+                      isNear: isN,
+                      prompt: loc({ en: "▲ ENTER TERMINAL SHOP [E]", de: "▲ TERMINAL-SHOP [E]", zh: "▲ 进入航站楼免税店 [E]" }),
+                      time
+                    }, camX, camZ);
+                  }
+                } else if (shSf && Z.drawIsoShanghaiBuilding3D && b.hasDoor) {
+                  // === AUTHENTIC SHANGHAI DISTRICT NW FLAGSHIP BLOCK (IFC / PEACE HOTEL / PLAZA 66 / WUKANG CAFÉ / ZHANGJIANG AI LAB / SUNRISE DUTY FREE!) ===
+                  const shDoor = primaryDoor;
+                  const shKind = (dist.subDistrict.shopDoor && dist.subDistrict.shopDoor.displayKind) || "mall";
+                  const lmSlotW = hasFrontLandmark ? 136 : 0;
+                  const shopW = b.w - lmSlotW;
+                  Z.drawIsoShanghaiBuilding3D(ctx, b.x + lmSlotW, b.z, shopW, b.d, b.h + (shKind === "mall" || shKind === "tech" ? 28 : 12), {
+                    label: "",
+                    accentColor: shSf.nwAccent || (shDoor && shDoor.awning) || "#0284c7",
+                    kind: shKind,
+                    wallMat: prof.wallMat,
+                    doorCenterX: shDoor ? dist.ox + SHOP_DOOR_OX : null,
+                    isNight
+                  }, camX, camZ, time);
+                  if (shDoor && Z.drawIsoArchedEntrance) {
+                    const dX = dist.ox + SHOP_DOOR_OX;
+                    const dZ = dist.oz + SHOP_DOOR_OZ;
+                    const isN = Boolean(nearDoor && nearDoor.shopId === shDoor.shopId);
+                    Z.drawIsoArchedEntrance(ctx, dX, dZ, 82, 88, {
+                      label: shDoor.label,
+                      badgeColor: shDoor.awning || "#0284c7",
+                      openRatio: 0,
+                      isNear: isN,
+                      prompt: loc({ en: "▲ ENTER VENUE [E]", de: "▲ BETRETEN [E]", zh: "▲ 进入商铺 [E]" }),
+                      time
+                    }, camX, camZ);
+                  }
+                  if (hasFrontLandmark) {
+                    Z.drawCityLandmarkTower(ctx, lmSpec.style, b.x + 6, b.z + b.d - 6, camX, camZ, time, lmSpec.label);
+                  }
+                } else if (shSf && Z.drawIsoShanghaiBuilding3D && b.isSouth) {
+                  // === AUTHENTIC SHANGHAI DISTRICT SW & SE COMMERCIAL BLOCKS (REAL MALLS, BANKS, CAFÉS, BOOKSTORES & TECH HUBS!) ===
+                  const splitLeft = b.corner === "sw" ? Math.round(b.w * 0.52) : Math.round(b.w * 0.48);
+                  const splitRight = b.w - splitLeft;
+                  const sfLeft = b.corner === "sw" ? shSf.swLeft : shSf.seLeft;
+                  const sfRight = b.corner === "sw" ? shSf.swRight : shSf.seRight;
+                  const hLeft = b.corner === "sw" ? b.h + 46 : b.h + 16;
+                  const hRight = b.corner === "sw" ? b.h + 14 : b.h + 52;
+                  // East Wing FIRST (+wx), West Wing SECOND (-wx) for crisp 45° Iso Painter's Order!
+                  Z.drawIsoShanghaiBuilding3D(ctx, b.x + splitLeft, b.z + 10, splitRight, b.d - 10, hRight, {
+                    label: sfRight && sfRight.label,
+                    accentColor: (sfRight && sfRight.color) || "#0284c7",
+                    kind: (sfRight && sfRight.kind) || "mall",
+                    wallMat: sfRight && (sfRight.kind === "heritage" || sfRight.kind === "books") ? prof.wallMat : undefined,
+                    isNight
+                  }, camX, camZ, time);
+                  Z.drawIsoShanghaiBuilding3D(ctx, b.x, b.z, splitLeft, b.d, hLeft, {
+                    label: sfLeft && sfLeft.label,
+                    accentColor: (sfLeft && sfLeft.color) || "#0369a1",
+                    kind: (sfLeft && sfLeft.kind) || "glass",
+                    wallMat: sfLeft && (sfLeft.kind === "heritage" || sfLeft.kind === "books") ? prof.wallMat : undefined,
+                    isNight
+                  }, camX, camZ, time);
+                } else if (hasFrontLandmark) {
+                  // 1) East Shop Wing (ox+202..424, w=222, holds Vaulted Shop Entrance centered cleanly at ox+245!) — drawn FIRST (back)!
                   const lmSlotW = 136;
                   const shopW = b.w - lmSlotW;
+                  const effRoofStyle = b.roofOverride || (b.h >= 205 ? "flat" : prof.roofStyle);
+                  const isFlatTall = b.roofOverride === "flat" && b.h >= 205;
+                  const effWallMat = resolveTallWallMat(prof.wallMat, isFlatTall);
                   Z.drawIsoTexturedBox(ctx, b.x + lmSlotW, b.z, 0, shopW, b.d, b.h, {
-                    topMat: prof.roofMat,
-                    wallMat: prof.wallMat,
-                    roofStyle: prof.roofStyle,
-                    roofMat: prof.roofMat,
-                    roofH: baseRoofH,
+                    topMat: effRoofStyle === "flat" ? "slate_roof" : prof.roofMat,
+                    wallMat: effWallMat,
+                    roofStyle: effRoofStyle,
+                    roofMat: effRoofStyle === "flat" ? "slate_roof" : prof.roofMat,
+                    roofH: effRoofStyle === "flat" ? 0 : baseRoofH,
                     windows: true,
-                    groundArcade: Boolean(prof.groundArcade),
-                    hasErker: Boolean(prof.hasErker),
-                    shutterColor: prof.shutterColor,
-                    flowerBoxes: Boolean(prof.flowerBoxes),
+                    groundArcade: Boolean(prof.groundArcade && effRoofStyle !== "flat"),
+                    hasErker: Boolean(prof.hasErker && effRoofStyle !== "flat"),
+                    shutterColor: effRoofStyle === "flat" ? null : prof.shutterColor,
+                    flowerBoxes: Boolean(prof.flowerBoxes && effRoofStyle !== "flat"),
+                    facadeStyle: prof.facadeStyle || null,
                     awningColor: prof.awningColor,
-                    doorCenterX: zone.doors && zone.doors[0] ? dist.ox + SHOP_DOOR_OX : null,
+                    doorCenterX: primaryDoor ? dist.ox + SHOP_DOOR_OX : null,
                     isNight,
                     shadow: true
                   }, camX, camZ);
 
                   // Vaulted Shop Entrance drawn cleanly on the East Shop Wing BEFORE the West Landmark so depth never clips!
-                  if (zone.doors && zone.doors.length > 0 && Z.drawIsoArchedEntrance) {
-                    const door = zone.doors[0];
+                  if (primaryDoor && Z.drawIsoArchedEntrance) {
+                    const door = primaryDoor;
                     const dX = dist.ox + SHOP_DOOR_OX;
                     const dZ = dist.oz + SHOP_DOOR_OZ;
                     const isN = Boolean(nearDoor && nearDoor.shopId === door.shopId);
@@ -9047,77 +12024,175 @@
                   // 2) ICONIC 3D SWISS CITY LANDMARK MONUMENT on the unobstructed West Street-Front Corner Plot (ox+72..198, oz+264) — drawn SECOND (100% UNOCCLUDED)!
                   Z.drawCityLandmarkTower(ctx, lmSpec.style, b.x + 6, b.z + b.d - 6, camX, camZ, time, lmSpec.label);
                 } else if (b.hasDoor && !prof.isFortress) {
-                  // NW Shop Block without front tower (Airports / Waterfront-landmark cities): East Taller Corner Wing FIRST, West Shop Wing SECOND!
+                  // NW Shop Block without front tower (Airports / Waterfront-landmark cities / Modern CBDs): East Taller Corner Wing FIRST, West Shop Wing SECOND!
+                  const effRoofStyle = b.roofOverride || (b.h >= 205 ? "flat" : prof.roofStyle);
+                  const isFlatTall = b.roofOverride === "flat" && b.h >= 205;
+                  const effWallMat = resolveTallWallMat(prof.wallMat, isFlatTall);
+                  const effAccentMat = resolveTallWallMat(prof.accentWallMat || prof.wallMat, isFlatTall);
                   const wMain = 246;
                   const wWing = b.w - wMain;
-                  const wingH = b.h + (prof.roofStyle === "flat" ? 64 : 36);
+                  const wingAdd = b.tier === "supertall" ? 44 : b.tier === "highrise" ? 30 : b.tier === "lowrise" ? 8 : 22;
+                  const wingH = b.h + wingAdd;
                   Z.drawIsoTexturedBox(ctx, b.x + wMain, b.z + 10, 0, wWing, b.d - 10, wingH, {
-                    topMat: altRoofMat,
-                    wallMat: prof.accentWallMat || prof.wallMat,
-                    roofStyle: prof.roofStyle === "chalet" ? "chalet" : prof.roofStyle === "flat" ? "flat" : "mansard",
+                    topMat: effRoofStyle === "flat" ? "slate_roof" : altRoofMat,
+                    wallMat: effAccentMat,
+                    roofStyle: effRoofStyle === "chalet" ? "chalet" : effRoofStyle === "flat" ? "flat" : "mansard",
                     roofMat: altRoofMat,
-                    roofH: prof.roofStyle === "flat" ? 0 : 44,
+                    roofH: effRoofStyle === "flat" ? 0 : 40,
                     windows: true,
-                    groundArcade: Boolean(prof.groundArcade),
-                    shutterColor: prof.shutterColor,
-                    flowerBoxes: Boolean(prof.flowerBoxes),
+                    groundArcade: Boolean(prof.groundArcade && effRoofStyle !== "flat"),
+                    shutterColor: effRoofStyle === "flat" ? null : prof.shutterColor,
+                    flowerBoxes: Boolean(prof.flowerBoxes && effRoofStyle !== "flat"),
+                    facadeStyle: prof.facadeStyle || null,
                     isNight,
                     shadow: true
                   }, camX, camZ);
                   Z.drawIsoTexturedBox(ctx, b.x, b.z, 0, wMain, b.d, b.h, {
-                    topMat: prof.roofMat,
-                    wallMat: prof.wallMat,
-                    roofStyle: prof.roofStyle,
+                    topMat: effRoofStyle === "flat" ? "slate_roof" : prof.roofMat,
+                    wallMat: effWallMat,
+                    roofStyle: effRoofStyle,
                     roofMat: prof.roofMat,
-                    roofH: prof.roofStyle === "flat" ? 0 : baseRoofH,
+                    roofH: effRoofStyle === "flat" ? 0 : baseRoofH,
                     windows: true,
-                    groundArcade: Boolean(prof.groundArcade),
-                    hasErker: Boolean(prof.hasErker),
-                    shutterColor: prof.shutterColor,
-                    flowerBoxes: Boolean(prof.flowerBoxes),
+                    groundArcade: Boolean(prof.groundArcade && effRoofStyle !== "flat"),
+                    hasErker: Boolean(prof.hasErker && effRoofStyle !== "flat"),
+                    shutterColor: effRoofStyle === "flat" ? null : prof.shutterColor,
+                    flowerBoxes: Boolean(prof.flowerBoxes && effRoofStyle !== "flat"),
+                    facadeStyle: prof.facadeStyle || null,
                     awningColor: prof.awningColor,
-                    doorCenterX: zone.doors && zone.doors[0] ? dist.ox + SHOP_DOOR_OX : null,
+                    doorCenterX: primaryDoor ? dist.ox + SHOP_DOOR_OX : null,
                     isNight,
                     shadow: true
                   }, camX, camZ);
+                  if (effRoofStyle === "flat" && wingH >= 225) {
+                    const cX = b.x + wMain + Math.round(wWing * 0.16);
+                    const cZ = b.z + 10 + Math.round((b.d - 10) * 0.18);
+                    const cW = Math.max(36, Math.round(wWing * 0.68));
+                    const cD = Math.max(36, Math.round((b.d - 10) * 0.64));
+                    const cH = b.tier === "supertall" ? 48 : 28;
+                    Z.drawIsoTexturedBox(ctx, cX, cZ, wingH, cW, cD, cH, {
+                      topMat: "#0f172a",
+                      wallMat: effAccentMat,
+                      roofStyle: "flat",
+                      windows: true,
+                      isNight,
+                      shadow: false,
+                      relief: false
+                    }, camX, camZ);
+                    // Aviation red beacon spire on supertall towers
+                    if (b.tier === "supertall") {
+                      const spBase = Z.projectIso(cX + cW * 0.5, cZ + cD * 0.5, wingH + cH, camX, camZ);
+                      const spTip = Z.projectIso(cX + cW * 0.5, cZ + cD * 0.5, wingH + cH + 34, camX, camZ);
+                      ctx.save();
+                      ctx.strokeStyle = "#cbd5e1";
+                      ctx.lineWidth = 2;
+                      ctx.beginPath();
+                      ctx.moveTo(spBase.sx, spBase.sy);
+                      ctx.lineTo(spTip.sx, spTip.sy);
+                      ctx.stroke();
+                      if (Math.sin((time || 0) * 0.008 + b.x) > -0.15) {
+                        ctx.fillStyle = "#ef4444";
+                        ctx.beginPath();
+                        ctx.arc(spTip.sx, spTip.sy, 3.2, 0, Math.PI * 2);
+                        ctx.fill();
+                      }
+                      ctx.restore();
+                    }
+                  }
                 } else if (b.isSouth && !prof.isFortress) {
-                  // SW & SE South Blocks: Stepped Twin Architectural Wings (Tall Skyscraper Stepped Towers for Flat Modern Cities, Pitched Townhouses for Historic Cities!)
+                  // SW & SE South Blocks: Stepped Twin Architectural Wings Reflecting Real City Skyline Heights!
+                  const effRoofStyle = b.roofOverride || (b.h >= 205 ? "flat" : prof.roofStyle);
+                  const isFlatTall = b.roofOverride === "flat" && b.h >= 205;
+                  const effWallMat = resolveTallWallMat(prof.wallMat, isFlatTall);
+                  const effAccentMat = resolveTallWallMat(prof.accentWallMat || prof.wallMat, isFlatTall);
                   const splitLeft = b.corner === "sw" ? Math.round(b.w * 0.56) : Math.round(b.w * 0.44);
                   const splitRight = b.w - splitLeft;
-                  const tallAdd = prof.roofStyle === "flat" ? 56 : 30;
-                  const hLeft = b.corner === "sw" ? b.h + tallAdd : b.h - 10;
-                  const hRight = b.corner === "sw" ? b.h - 12 : b.h + tallAdd + 6;
-                  const wingRoofStyle = prof.roofStyle === "chalet" ? "chalet" : prof.roofStyle === "flat" ? "flat" : "gable";
+                  const tallAdd = b.tier === "supertall" ? 44 : b.tier === "highrise" ? 32 : b.tier === "lowrise" ? 8 : 18;
+                  const hLeft = b.corner === "sw" ? b.h + tallAdd : Math.max(76, b.h - 10);
+                  const hRight = b.corner === "sw" ? Math.max(76, b.h - 12) : b.h + tallAdd + 6;
+                  const wingRoofStyle = effRoofStyle === "chalet" ? "chalet" : effRoofStyle === "flat" ? "flat" : "gable";
                   Z.drawIsoTexturedBox(ctx, b.x + splitLeft, b.z + 12, 0, splitRight, b.d - 12, hRight, {
-                    topMat: altRoofMat,
-                    wallMat: b.corner === "sw" ? prof.wallMat : prof.accentWallMat,
+                    topMat: effRoofStyle === "flat" ? "slate_roof" : altRoofMat,
+                    wallMat: b.corner === "sw" ? effWallMat : effAccentMat,
                     roofStyle: wingRoofStyle,
                     roofMat: altRoofMat,
-                    roofH: prof.roofStyle === "flat" ? 0 : 46,
+                    roofH: effRoofStyle === "flat" ? 0 : 42,
                     windows: true,
-                    groundArcade: Boolean(prof.groundArcade),
-                    hasErker: Boolean(prof.hasErker && b.corner === "se"),
-                    shutterColor: prof.shutterColor,
-                    flowerBoxes: Boolean(prof.flowerBoxes),
+                    groundArcade: Boolean(prof.groundArcade && effRoofStyle !== "flat"),
+                    hasErker: Boolean(prof.hasErker && b.corner === "se" && effRoofStyle !== "flat"),
+                    shutterColor: effRoofStyle === "flat" ? null : prof.shutterColor,
+                    flowerBoxes: Boolean(prof.flowerBoxes && effRoofStyle !== "flat"),
+                    facadeStyle: prof.facadeStyle || null,
                     awningColor: b.corner === "se" ? prof.awningColor : null,
                     isNight,
                     shadow: true
                   }, camX, camZ);
+                  if (effRoofStyle === "flat" && hRight >= 225) {
+                    const cX = b.x + splitLeft + Math.round(splitRight * 0.16);
+                    const cZ = b.z + 12 + Math.round((b.d - 12) * 0.18);
+                    const cW = Math.max(40, Math.round(splitRight * 0.68));
+                    const cD = Math.max(40, Math.round((b.d - 12) * 0.64));
+                    const cH = b.tier === "supertall" ? 54 : 30;
+                    Z.drawIsoTexturedBox(ctx, cX, cZ, hRight, cW, cD, cH, {
+                      topMat: "#0f172a",
+                      wallMat: b.corner === "sw" ? effWallMat : effAccentMat,
+                      roofStyle: "flat",
+                      windows: true,
+                      isNight,
+                      shadow: false,
+                      relief: false
+                    }, camX, camZ);
+                    if (b.tier === "supertall") {
+                      const spBase = Z.projectIso(cX + cW * 0.5, cZ + cD * 0.5, hRight + cH, camX, camZ);
+                      const spTip = Z.projectIso(cX + cW * 0.5, cZ + cD * 0.5, hRight + cH + 38, camX, camZ);
+                      ctx.save();
+                      ctx.strokeStyle = "#cbd5e1";
+                      ctx.lineWidth = 2.2;
+                      ctx.beginPath();
+                      ctx.moveTo(spBase.sx, spBase.sy);
+                      ctx.lineTo(spTip.sx, spTip.sy);
+                      ctx.stroke();
+                      if (Math.sin((time || 0) * 0.008 + b.z) > -0.15) {
+                        ctx.fillStyle = "#ef4444";
+                        ctx.beginPath();
+                        ctx.arc(spTip.sx, spTip.sy, 3.2, 0, Math.PI * 2);
+                        ctx.fill();
+                      }
+                      ctx.restore();
+                    }
+                  }
                   Z.drawIsoTexturedBox(ctx, b.x, b.z, 0, splitLeft, b.d, hLeft, {
-                    topMat: prof.roofMat,
-                    wallMat: b.corner === "sw" ? prof.accentWallMat : prof.wallMat,
-                    roofStyle: prof.roofStyle,
+                    topMat: effRoofStyle === "flat" ? "slate_roof" : prof.roofMat,
+                    wallMat: b.corner === "sw" ? effAccentMat : effWallMat,
+                    roofStyle: effRoofStyle,
                     roofMat: prof.roofMat,
-                    roofH: prof.roofStyle === "flat" ? 0 : baseRoofH,
+                    roofH: effRoofStyle === "flat" ? 0 : baseRoofH,
                     windows: true,
-                    groundArcade: Boolean(prof.groundArcade),
-                    hasErker: Boolean(prof.hasErker && b.corner === "sw"),
-                    shutterColor: prof.shutterColor,
-                    flowerBoxes: Boolean(prof.flowerBoxes),
+                    groundArcade: Boolean(prof.groundArcade && effRoofStyle !== "flat"),
+                    hasErker: Boolean(prof.hasErker && b.corner === "sw" && effRoofStyle !== "flat"),
+                    shutterColor: effRoofStyle === "flat" ? null : prof.shutterColor,
+                    flowerBoxes: Boolean(prof.flowerBoxes && effRoofStyle !== "flat"),
+                    facadeStyle: prof.facadeStyle || null,
                     awningColor: b.corner === "se" ? prof.awningColor : null,
                     isNight,
                     shadow: true
                   }, camX, camZ);
+                  if (effRoofStyle === "flat" && hLeft >= 225) {
+                    const cX = b.x + Math.round(splitLeft * 0.16);
+                    const cZ = b.z + Math.round(b.d * 0.18);
+                    const cW = Math.max(40, Math.round(splitLeft * 0.68));
+                    const cD = Math.max(40, Math.round(b.d * 0.64));
+                    const cH = b.tier === "supertall" ? 50 : 28;
+                    Z.drawIsoTexturedBox(ctx, cX, cZ, hLeft, cW, cD, cH, {
+                      topMat: "#0f172a",
+                      wallMat: b.corner === "sw" ? effAccentMat : effWallMat,
+                      roofStyle: "flat",
+                      windows: true,
+                      isNight,
+                      shadow: false,
+                      relief: false
+                    }, camX, camZ);
+                  }
                 } else {
                   const wMat = b.corner === "sw" ? prof.accentWallMat : prof.wallMat;
                   Z.drawIsoTexturedBox(ctx, b.x, b.z, 0, b.w, b.d, b.h, {
@@ -9131,16 +12206,17 @@
                     hasErker: Boolean(prof.hasErker),
                     shutterColor: prof.shutterColor,
                     flowerBoxes: Boolean(prof.flowerBoxes),
+                    facadeStyle: prof.facadeStyle || null,
                     awningColor: b.corner === "nw" || b.corner === "se" ? prof.awningColor : null,
-                    doorCenterX: b.hasDoor && zone.doors && zone.doors[0] ? dist.ox + SHOP_DOOR_OX : null,
+                    doorCenterX: b.hasDoor && primaryDoor ? dist.ox + SHOP_DOOR_OX : null,
                     isNight,
                     shadow: true
                   }, camX, camZ);
                 }
 
-                // Vaulted Shop Entrance on NW Block (when not already drawn in the hasFrontLandmark branch above)
-                if (!hasFrontLandmark && b.hasDoor && zone.doors && zone.doors.length > 0 && Z.drawIsoArchedEntrance) {
-                  const door = zone.doors[0];
+                // Vaulted Shop Entrance on NW Block (when not already drawn in the airport sister terminal, hasFrontLandmark or Shanghai branch above)
+                if (!apProfNw && !(shSf && Z.drawIsoShanghaiBuilding3D) && !hasFrontLandmark && b.hasDoor && primaryDoor && Z.drawIsoArchedEntrance) {
+                  const door = primaryDoor;
                   const dX = dist.ox + SHOP_DOOR_OX;
                   const dZ = dist.oz + SHOP_DOOR_OZ;
                   const isN = Boolean(nearDoor && nearDoor.shopId === door.shopId);
@@ -9161,17 +12237,176 @@
           });
         }
 
-        // OPEN-AIR AIRPORT FACILITIES: 3 GIANT Parked 3D Widebody Airliners IMMEDIATELY Visible at Gates A1/A2/B1 + Live Takeoff Jet on Runway + Dedicated Bus Station + Separate Tram/Rail/Metro Pavilion!
+        // PHYSICAL 3D BUILDING ENTRANCE PORTALS FOR LINKED INTERIORS & SPECIAL ARENAS (Hallenbad Oerlikon, Prime Tower 18F/35F, Gotthard Bunker, KKW Leibstadt, Meiringen Air Base, Thun Tank Arena, Botanical Lawn, Titlis & First Cableways!)
+        const bldgPortals = getOpenWorldBuildingPortals(dist, zone);
+        if (bldgPortals.length > 0) {
+          const locBp = Z.locText || ((o) => (o && o.en) || "");
+          const bpPrompt = locBp({ en: "▲ ENTER BUILDING [E]", de: "▲ GEBÄUDE BETRETEN [E]", zh: "▲ 进入建筑场景 [E]" });
+          for (const bp of bldgPortals) {
+            const isNearBp = Boolean(p && Math.hypot(p.x - bp.x, p.z - bp.z) <= 104);
+            if (bp.side === "south" && Z.drawIsoBoutiquePromenadeEntry3D) {
+              renderables.push({
+                wx: bp.x,
+                wz: bp.z - 6,
+                z: bp.z - 6,
+                nativeIso: true,
+                draw: () =>
+                  Z.drawIsoBoutiquePromenadeEntry3D(
+                    ctx,
+                    bp.x,
+                    bp.z,
+                    { label: bp.label, color: bp.accentColor || "#0284c7", carpetColor: bp.carpetColor || "#0369a1", isNear: isNearBp, prompt: bpPrompt },
+                    camX,
+                    camZ,
+                    time
+                  )
+              });
+            } else if (Z.drawIsoArchedEntrance) {
+              renderables.push({
+                wx: bp.x,
+                wz: bp.z + 1,
+                z: bp.z + 1,
+                nativeIso: true,
+                draw: () =>
+                  Z.drawIsoArchedEntrance(
+                    ctx,
+                    bp.x,
+                    bp.z,
+                    82,
+                    90,
+                    { label: bp.label, badgeColor: bp.accentColor || "#0284c7", isNear: isNearBp, prompt: bpPrompt, time },
+                    camX,
+                    camZ
+                  )
+              });
+            }
+          }
+        }
+
+        // BAHNHOFSTRASSE LUXURY PROMENADE ENHANCEMENTS: South-Curb Flagship Entrances, Sprüngli Sidewalk Café Terrace, Zürcher Brunnen, Linden Boulevard Trees & Overhead "Lucy" Fairy-Light Canopies!
+        if (zone.id === 1) {
+          const locBhf = Z.locText || ((o) => (o && o.en) || "");
+          const bhfPrompt = locBhf({ en: "▲ ENTER BOUTIQUE [E]", de: "▲ BOUTIQUE BETRETEN [E]", zh: "▲ 进入精品店 [E]" });
+          // 1) South Promenade Enterable Luxury Flagship Entrances (Maison Valois Couture & Orell Füssli Books!)
+          if (Z.drawIsoBoutiquePromenadeEntry3D) {
+            const southBoutiques = [
+              { x: dist.ox + 334, z: dist.oz + 732, shopId: "bahnhof_couture", label: "👗 MAISON VALOIS COUTURE", color: "#111827", carpetColor: "#881337" },
+              { x: dist.ox + 1148, z: dist.oz + 732, shopId: "orell", label: "📚 ORELL FÜSSLI BOOKS", color: "#115e59", carpetColor: "#0f766e" }
+            ];
+            for (const sb of southBoutiques) {
+              const isN = Boolean(nearDoor && nearDoor.shopId === sb.shopId);
+              renderables.push({
+                wx: sb.x,
+                wz: sb.z - 6,
+                z: sb.z - 6,
+                nativeIso: true,
+                draw: () => Z.drawIsoBoutiquePromenadeEntry3D(ctx, sb.x, sb.z, { label: sb.label, color: sb.color, carpetColor: sb.carpetColor, isNear: isN, prompt: bhfPrompt }, camX, camZ, time)
+              });
+            }
+          }
+          // 2) Confiserie Sprüngli Outdoor Sidewalk Café Terrace (Burgundy-Cream Parasols & Luxemburgerli Bistro Tables!)
+          if (Z.drawIsoCafeTerrace3D) {
+            const cTx = dist.ox + 314;
+            const cTz = dist.oz + 324;
+            renderables.push({
+              wx: cTx,
+              wz: cTz,
+              z: cTz,
+              nativeIso: true,
+              draw: () => Z.drawIsoCafeTerrace3D(ctx, cTx, cTz, { parasolColor: "#881337" }, camX, camZ, time)
+            });
+          }
+          // 3) Historic Zürich Cast-Iron & Granite Drinking Fountain (Zürcher Brunnen) at Paradeplatz Corner!
+          if (Z.drawIsoZurichFountain3D) {
+            const fX = dist.ox + 462;
+            const fZ = dist.oz + 694;
+            renderables.push({
+              wx: fX,
+              wz: fZ,
+              z: fZ,
+              nativeIso: true,
+              draw: () => Z.drawIsoZurichFountain3D(ctx, fX, fZ, {}, camX, camZ, time)
+            });
+          }
+          // 4) Manicured Bahnhofstrasse Linden Trees (Lindenbäume) lining BOTH sides of the Luxury Promenade!
+          if (Z.drawIsoTree3D) {
+            const lindenCoords = [
+              [dist.ox + 126, dist.oz + 340],
+              [dist.ox + 848, dist.oz + 340],
+              [dist.ox + 1222, dist.oz + 340],
+              [dist.ox + 126, dist.oz + 676],
+              [dist.ox + 236, dist.oz + 676],
+              [dist.ox + 952, dist.oz + 676],
+              [dist.ox + 1228, dist.oz + 676],
+              [dist.ox + 474, dist.oz + 168],
+              [dist.ox + 798, dist.oz + 168],
+              [dist.ox + 474, dist.oz + 884],
+              [dist.ox + 798, dist.oz + 942]
+            ];
+            for (const [lx, lz] of lindenCoords) {
+              renderables.push({
+                wx: lx,
+                wz: lz,
+                z: lz,
+                nativeIso: true,
+                draw: () => Z.drawIsoTree3D(ctx, lx, lz, "tree", camX, camZ, time)
+              });
+            }
+          }
+          // 5) Iconic Overhead Zürich Bahnhofstrasse "Lucy" Crystalline Fairy-Light Canopies spanning above the promenade!
+          if (Z.drawIsoBahnhofLucyLights3D) {
+            const isHol = Boolean(Z.isHolidayMode && Z.isHolidayMode());
+            const lucySpans = [
+              [dist.ox + 185, dist.oz + 278, dist.ox + 185, dist.oz + 732, 18],
+              [dist.ox + 385, dist.oz + 278, dist.ox + 385, dist.oz + 732, 18],
+              [dist.ox + 895, dist.oz + 278, dist.ox + 895, dist.oz + 732, 18],
+              [dist.ox + 1110, dist.oz + 278, dist.ox + 1110, dist.oz + 732, 18],
+              [dist.ox + 430, dist.oz + 180, dist.ox + 850, dist.oz + 180, 16],
+              [dist.ox + 430, dist.oz + 845, dist.ox + 850, dist.oz + 845, 16]
+            ];
+            for (const [x0, z0, x1, z1, stCnt] of lucySpans) {
+              renderables.push({
+                wx: (x0 + x1) * 0.5,
+                wz: Math.max(z0, z1) + 40,
+                z: Math.max(z0, z1) + 40,
+                nativeIso: true,
+                draw: () => Z.drawIsoBahnhofLucyLights3D(ctx, x0, z0, x1, z1, { isNight, isHoliday: isHol, strands: stCnt, wy: 140 }, camX, camZ, time)
+              });
+            }
+          }
+        }
+
+        // OPEN-AIR AIRPORT FACILITIES: Elevated Inter-Terminal Skybridge/APM + 3 GIANT Parked 3D Widebody Airliners with Authentic Gate Numbers + Live Takeoff Jet + Dedicated Bus Station + Separate Tram/Rail/Metro Pavilion!
         const isAirDistNow = isAirportDistrictCell(dist, zone);
         if (isAirDistNow) {
           const airCountry = (Z.getZoneCountryCode ? Z.getZoneCountryCode(zone) : zone.country) || "CH";
           const airRwy = getAirportRunwayTag(zone, dist);
-          // 1) 3 BIG Parked 3D Widebody Commercial Airliners at Gates A1, A2, B1 (oz+648 — IMMEDIATELY visible on arrival!)
+          const apProfNow = Z.getAirportTerminalProfile ? Z.getAirportTerminalProfile(zone, dist) : null;
+          const gateTagsNow = (apProfNow && apProfNow.gateLabels && apProfNow.gateLabels.length >= 3) ? apProfNow.gateLabels : ["GATE A1", "GATE A2", "GATE B1"];
+          // 0) Elevated Inter-Terminal Skybridge / People-Mover (APM / AirTrain / Skytrain / CDGVAL / Skymetro) spanning NW Sister Terminal <-> NE Flagship Terminal!
+          if (apProfNow && apProfNow.hasSkybridge && Z.drawIsoAirportSkybridge3D) {
+            const sbZ = dist.oz + 188;
+            renderables.push({
+              wx: dist.ox + 640,
+              wz: sbZ,
+              z: sbZ,
+              nativeIso: true,
+              isCityStructure: true,
+              draw: () => {
+                const heroUnder = Boolean(p && p.z < sbZ + 38 && p.z > sbZ - 75 && p.x > dist.ox + 410 && p.x < dist.ox + 870);
+                ctx.save();
+                if (heroUnder) ctx.globalAlpha = 0.42;
+                Z.drawIsoAirportSkybridge3D(ctx, dist.ox + 422, dist.ox + 858, sbZ, apProfNow, isNight, camX, camZ, time);
+                ctx.restore();
+              }
+            });
+          }
+          // 1) 3 BIG Parked 3D Widebody Commercial Airliners at Authentic Terminal Gates (oz+648 — IMMEDIATELY visible on arrival!)
           if (Z.drawIsoParkedAirliner3D) {
             const standList = [
-              [dist.ox + 228, dist.oz + 648, 1, "GATE A1"],
-              [dist.ox + 640, dist.oz + 648, 1, "GATE A2"],
-              [dist.ox + 1052, dist.oz + 648, -1, "GATE B1"]
+              [dist.ox + 228, dist.oz + 648, 1, gateTagsNow[0]],
+              [dist.ox + 640, dist.oz + 648, 1, gateTagsNow[1]],
+              [dist.ox + 1052, dist.oz + 648, -1, gateTagsNow[2]]
             ];
             for (const [px, pz, pf, glbl] of standList) {
               renderables.push({
@@ -9210,7 +12445,7 @@
             const nearBus = Boolean(nearTransit && nearTransit.portalType === "bus_bay" && Math.hypot(nearTransit.x - bx, nearTransit.z - bz) < 110);
             const busTitle =
               zone.id === 4
-                ? "VBG BUS 768 • BUS STATION"
+                ? "KLOTEN ZRH • VBG BUS 768"
                 : zone.id === 12 || zone.id === 15
                 ? "AIRPORT BUS TERMINAL"
                 : "AIRPORT BUS STATION";
@@ -9240,7 +12475,7 @@
               : isShAir
               ? "地铁M2•M10"
               : zone.id === 4
-              ? "SBB • TRAM 10"
+              ? "KLOTEN • SBB/TRAM 10"
               : isSwissAir
               ? "SBB RAIL•TRAM"
               : isBayAir
@@ -9264,6 +12499,8 @@
               }, camX, camZ);
               Z.drawIsoArchedEntrance(ctx, mX, mZ, 76, 74, {
                 label: "",
+                modernAirport: true,
+                accentColor: expCol,
                 doorColor: isPvg ? "rgba(6, 182, 212, 0.86)" : isSwissAir ? "rgba(220, 38, 38, 0.84)" : "rgba(2, 132, 199, 0.84)",
                 isNear: nearMetro,
                 prompt: loc(
@@ -9357,10 +12594,11 @@
         const rwFurn = getLocalRoadWidthSpec(ACTIVE_REGION_ID, zone);
         const cornerW = Math.min(438, rwFurn.nsX0 - 12);
         const cornerE = Math.max(840, rwFurn.nsX1 + 14);
+        const svHere = Z.getCityStreetViewProfile ? Z.getCityStreetViewProfile(zone, dist) : null;
         const cornerN = Math.max(276, rwFurn.ewZ0 - 14);
         const cornerS = wInfo ? Math.min(712, rwFurn.ewZ1 + 10) : Math.min(726, rwFurn.ewZ1 + 14);
         if (Z.drawIsoTree3D && !prof.isFortress) {
-          const tk = prof.treeKind || "tree";
+          const tk = (svHere && svHere.treeKind) || prof.treeKind || "tree";
           for (const [tx, tz] of [
             [dist.ox + cornerW, dist.oz + Math.min(290, cornerN)],
             [dist.ox + cornerE, dist.oz + Math.min(290, cornerN)]
@@ -9374,12 +12612,13 @@
             });
           }
         }
-        // Ornate 3D Boulevard Street Lamps flanking the 4 Local Sidewalk Corners (hugging narrow EU curbs OR outer US/CN boulevards!)
+        // Authentic 3D Regional Street Lamps (Paris Green Iron, London Victorian, Tokyo/Shanghai LED Mast, NYC Cobra-Head, Dubai Arch, Swiss Heritage!)
         if (Z.drawIsoStreetLamp3D && !prof.isFortress) {
           const lampW = rwFurn.tier === "narrow_eu" ? dist.ox + 452 : dist.ox + 412;
           const lampE = rwFurn.tier === "narrow_eu" ? dist.ox + 826 : dist.ox + 868;
           const lampN = rwFurn.tier === "narrow_eu" ? dist.oz + 314 : dist.oz + Math.max(276, rwFurn.ewZ0 - 4);
           const lampSouthZ = wInfo ? dist.oz + Math.min(716, rwFurn.ewZ1 + 8) : dist.oz + Math.min(726, rwFurn.ewZ1 + 14);
+          const lStyle = (svHere && svHere.lampStyle) || "swiss";
           for (const [lx, lz] of [
             [lampW, lampN],
             [lampE, lampN],
@@ -9391,7 +12630,24 @@
               wz: lz,
               z: lz,
               nativeIso: true,
-              draw: () => Z.drawIsoStreetLamp3D(ctx, lx, lz, isNight, camX, camZ, time)
+              draw: () => Z.drawIsoStreetLamp3D(ctx, lx, lz, isNight, camX, camZ, time, lStyle)
+            });
+          }
+        }
+        // Iconic Real Street-View Sidewalk Furniture per Global City (London K6 Phone Box, Paris Morris Column & Wallace Fountain, Tokyo Vending Machines, NYC Steam Chimney, Amsterdam Bikes & XXX Bollards, Rome Nasone & Vespa, Dubai A/C Shelter, Seoul Pocha, Lisbon Quiosque, etc.!)
+        if (Z.drawIsoCityStreetProp3D && !prof.isFortress && !isAirDistNow && svHere && svHere.streetProps && svHere.streetProps.length > 0) {
+          const propSpots = [
+            [dist.ox + 332, dist.oz + Math.max(280, rwFurn.ewZ0 - 12), svHere.streetProps[0]],
+            [dist.ox + 926, wInfo ? dist.oz + Math.min(712, rwFurn.ewZ1 + 8) : dist.oz + Math.min(724, rwFurn.ewZ1 + 12), svHere.streetProps[1] || svHere.streetProps[0]]
+          ];
+          for (const [px, pz, pKind] of propSpots) {
+            if (!pKind) continue;
+            renderables.push({
+              wx: px,
+              wz: pz,
+              z: pz,
+              nativeIso: true,
+              draw: () => Z.drawIsoCityStreetProp3D(ctx, px, pz, pKind, isNight, camX, camZ, time)
             });
           }
         }
@@ -9438,6 +12694,7 @@
                   isPedestrianZone: isPedBlvd,
                   isUS: isBayDist || Boolean(wcDistObj && wcDistObj.isImperial),
                   regionTheme: wcDistObj ? wcDistObj.regionTheme : isBayDist ? "us" : "ch",
+                  signStyle: svHere ? svHere.signStyle : "ch",
                   isNight
                 },
                 camX,
@@ -9470,6 +12727,7 @@
                     isPedestrianZone: isPedBlvd,
                     isUS: isBayDist || Boolean(wcDistObj && wcDistObj.isImperial),
                     regionTheme: wcDistObj ? wcDistObj.regionTheme : isBayDist ? "us" : "ch",
+                    signStyle: svHere ? svHere.signStyle : "ch",
                     isNight
                   },
                   camX,
@@ -9676,7 +12934,7 @@
                     ctx,
                     ls.wx,
                     ls.wz,
-                    { state: ls.state, pedState: ls.pedState, armDirX: ls.armDirX, armDirZ: ls.armDirZ, hasTramSignal: ls.hasTramSignal, isUS: isBayDist, isNight },
+                    { state: ls.state, pedState: ls.pedState, armDirX: ls.armDirX, armDirZ: ls.armDirZ, hasTramSignal: ls.hasTramSignal, isUS: isBayDist || zone.id === 131, isBerlin: Boolean(svHere && svHere.isBerlin), isNight },
                     camX,
                     camZ,
                     time
@@ -9691,6 +12949,22 @@
     // Push All Live 3D Street Trams, Segregated SBB Trains, PostAuto Buses, Mobility Cars, Taxis & E-Bikes!
     for (const tr of gameEnv.openWorldTrams || []) {
       const isRiding = Boolean(p && p.ridingTramId === tr.id);
+      const shEl = getShanghaiMetroElevationAt(tr.x, tr.z, tr);
+      if (shEl) {
+        // Real Shanghai Grade Separation:
+        // - Underground Shanghai Metro lines run COMPLETELY UNDERGROUND (NEVER rendered on surface streets when ambient!)
+        // - Elevated Shanghai Metro & Maglev lines soar high on the 56px concrete viaduct bridge (roadLayer = 1)!
+        if (shEl.mode === "underground" && !isRiding) continue;
+        renderables.push({
+          wx: tr.x,
+          wz: tr.z,
+          z: tr.z,
+          roadLayer: 1,
+          nativeIso: true,
+          draw: () => drawOpenWorldTram3D(ctx, tr, camX, camZ, time, false, isRiding)
+        });
+        continue;
+      }
       // Heavy SBB trains travel underground in the Weinberg / Hirschengraben tunnels when passing beneath non-SBB urban districts (Irchel, Landesmuseum, Grossmünster)!
       if (tr.kind === "train" && !isRiding) {
         const curCell = getExactCityCellAt(tr.x, tr.z);
@@ -9755,6 +13029,10 @@
 
   // --- LIVE GEOGRAPHICALLY ACCURATE OPEN-WORLD MINIMAP (SWITZERLAND 91-HUB MAP + SF BAY AREA & SILICON VALLEY MAP!) ---
   function drawOpenWorldMinimap(ctx, zones, gameEnv, time) {
+    if (ACTIVE_WORLD && ACTIVE_WORLD.isSpecialArena) {
+      drawSpecialArenaOpenWorldMinimap(ctx, zones, gameEnv, time);
+      return;
+    }
     const Z = window.ZCR;
     if (!Z || !gameEnv || !gameEnv.player) return;
     const isBay = ACTIVE_REGION_ID === "bay_area";
@@ -10600,11 +13878,20 @@
       ctx.fillRect(tx - (tr.axis === "x" ? rw * 0.5 : 1.5), ty - (tr.axis === "z" ? rw * 0.5 : 1.5), tr.axis === "x" ? rw : 3, tr.axis === "z" ? rw : 3);
     }
 
-    // 8. Enemies (Red Dots)
+    // 8. Enemies (Red Dots + Gold-Haloed Scene Leaders!)
     for (const en of gameEnv.enemies || []) {
       if (en.state === "ko" || en.hp <= 0) continue;
-      ctx.fillStyle = en.isBoss ? "#facc15" : "#ef4444";
-      ctx.fillRect(toMx(en.x) - 1.5, toMy(en.z) - 1.5, 3, 3);
+      const enx = toMx(en.x);
+      const eny = toMy(en.z);
+      if (en.isSceneLeader) {
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath(); ctx.arc(enx, eny, 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#dc2626";
+        ctx.fillRect(enx - 1.5, eny - 1.5, 3, 3);
+      } else {
+        ctx.fillStyle = en.isBoss ? "#facc15" : "#ef4444";
+        ctx.fillRect(enx - 1.5, eny - 1.5, 3, 3);
+      }
     }
 
     // 9. Pulsing Hero Emerald-White Diamond Marker
@@ -10639,6 +13926,11 @@
     if (kind === "swimmer") return seed % 2 === 0 ? "🏊 Ahh!" : "🌊 Cool!";
     if (kind === "dogwalker") return "🐶 Woof!";
     if (kind === "tourist") return "📸 Wow!";
+    if (ACTIVE_REGION_ID === "city_24" || (zone && zone.id === 24)) {
+      if (kind === "jogger") return "滨江夜跑! 🏃";
+      if (kind === "shopper") return seed % 2 === 0 ? "Citywalk! ☕" : "南京路逛街! 🛍️";
+      return seed % 3 === 0 ? "早安上海! ☕" : seed % 3 === 1 ? "你好! 🌆" : "魔都日常! ✨";
+    }
     if (ACTIVE_REGION_ID === "bay_area" || (zone && BAY_AREA_ZONE_IDS.has(zone.id))) {
       if (kind === "hiker") return "Sunny Bay! ☀️";
       if (kind === "jogger") return "Run 101! 🏃";
@@ -10715,9 +14007,11 @@
       }
 
       if (isCarFree) {
-        // Extra Bahnhofstrasse Car-Free Promenade Strollers!
-        out.push(makePedestrian(cellKey, idx++, "tourist", "street", ox + 340, oz + 344, ox + 95, ox + 462, oz + 344, oz + 344, 0.76, zone));
+        // Extra Bahnhofstrasse Car-Free Promenade Luxury Shoppers & Strollers!
+        out.push(makePedestrian(cellKey, idx++, "shopper", "street", ox + 340, oz + 356, ox + 95, ox + 462, oz + 356, oz + 356, 0.76, zone));
         out.push(makePedestrian(cellKey, idx++, "shopper", "street", ox + 910, oz + 592, ox + 808, ox + 1180, oz + 592, oz + 592, 0.84, zone));
+        out.push(makePedestrian(cellKey, idx++, "shopper", "street", ox + 220, oz + 650, ox + 95, ox + 445, oz + 650, oz + 650, 0.74, zone));
+        out.push(makePedestrian(cellKey, idx++, "tourist", "street", ox + 1060, oz + 356, ox + 845, ox + 1190, oz + 356, oz + 356, 0.72, zone));
       }
       return out;
     }
@@ -10739,6 +14033,10 @@
 
   function syncAndUpdateOpenWorldPedestrians(peds, zones, player, time) {
     if (!Array.isArray(peds) || !player) return;
+    if (ACTIVE_WORLD && ACTIVE_WORLD.isSpecialArena) {
+      if (peds.length > 0) peds.length = 0;
+      return;
+    }
     const pCol = Math.max(0, Math.min(GRID_COLS - 1, Math.floor(player.x / TILE_W)));
     const pRow = Math.max(0, Math.min(GRID_ROWS - 1, Math.floor(player.z / TILE_H)));
 
@@ -10978,6 +14276,10 @@
 
   function syncAndUpdateOpenWorldTraffic(civs, zones, player, trams, peds, enemies, summons, time) {
     if (!Array.isArray(civs) || !player) return;
+    if (ACTIVE_WORLD && ACTIVE_WORLD.isSpecialArena) {
+      if (civs.length > 0) civs.length = 0;
+      return;
+    }
     const pCol = Math.max(0, Math.min(GRID_COLS - 1, Math.floor(player.x / TILE_W)));
     const pRow = Math.max(0, Math.min(GRID_ROWS - 1, Math.floor(player.z / TILE_H)));
     const heroCellKey = `${pCol}_${pRow}`;
@@ -11779,6 +15081,1001 @@
     return pickBestCityMetroLine(24, fromSubId, toSubId);
   }
 
+  // =========================================================================
+  // OPEN-WORLD COMMERCIAL AIR FLIGHT & INTERACTIVE SATELLITE WORLD MAP ENGINE
+  // (3D Runway Takeoff -> Zoom-Out to World Map Great-Circle Path -> 3D Approach, Touchdown & Zoom-In!)
+  // =========================================================================
+  const WORLD_AIRPORT_COORDS = {
+    4:   { lat: 47.46, lon: 8.55,    iata: "ZRH", name: "ZÜRICH-KLOTEN", country: "CH" },
+    12:  { lat: 47.59, lon: 7.53,    iata: "BSL", name: "BASEL",         country: "CH" },
+    15:  { lat: 46.23, lon: 6.11,    iata: "GVA", name: "GENÈVE",        country: "CH" },
+    21:  { lat: 49.01, lon: 2.55,    iata: "CDG", name: "PARIS",         country: "FR" },
+    22:  { lat: 37.62, lon: -122.38, iata: "SFO", name: "SAN FRANCISCO", country: "US" },
+    24:  { lat: 31.14, lon: 121.81,  iata: "PVG", name: "SHANGHAI",      country: "CN" },
+    25:  { lat: 1.36,  lon: 103.99,  iata: "SIN", name: "SINGAPORE",     country: "SG" },
+    26:  { lat: 35.77, lon: 140.39,  iata: "NRT", name: "TOKYO",         country: "JP" },
+    27:  { lat: -33.95,lon: 151.18,  iata: "SYD", name: "SYDNEY",        country: "AU" },
+    35:  { lat: 48.35, lon: 11.78,   iata: "MUC", name: "MUNICH",        country: "DE" },
+    36:  { lat: 51.47, lon: -0.45,   iata: "LHR", name: "LONDON",        country: "GB" },
+    37:  { lat: 43.68, lon: -79.63,  iata: "YYZ", name: "TORONTO",       country: "CA" },
+    38:  { lat: 49.19, lon: -123.18, iata: "YVR", name: "VANCOUVER",     country: "CA" },
+    39:  { lat: 37.46, lon: 126.44,  iata: "ICN", name: "SEOUL",         country: "KR" },
+    111: { lat: 41.80, lon: 12.24,   iata: "FCO", name: "ROME",          country: "IT" },
+    112: { lat: 45.63, lon: 8.72,    iata: "MXP", name: "MILAN",         country: "IT" },
+    113: { lat: 52.36, lon: 13.50,   iata: "BER", name: "BERLIN",        country: "DE" },
+    114: { lat: 40.47, lon: -3.57,   iata: "MAD", name: "MADRID",        country: "ES" },
+    115: { lat: 41.30, lon: 2.08,    iata: "BCN", name: "BARCELONA",     country: "ES" },
+    116: { lat: 38.77, lon: -9.13,   iata: "LIS", name: "LISBON",        country: "PT" },
+    117: { lat: 60.19, lon: 11.10,   iata: "OSL", name: "OSLO",          country: "NO" },
+    118: { lat: 59.65, lon: 17.92,   iata: "ARN", name: "STOCKHOLM",     country: "SE" },
+    119: { lat: 55.62, lon: 12.65,   iata: "CPH", name: "COPENHAGEN",    country: "DK" },
+    120: { lat: 63.99, lon: -22.62,  iata: "KEF", name: "REYKJAVÍK",     country: "IS" },
+    121: { lat: 53.42, lon: -6.27,   iata: "DUB", name: "DUBLIN",        country: "IE" },
+    122: { lat: 60.32, lon: 24.96,   iata: "HEL", name: "HELSINKI",      country: "FI" },
+    123: { lat: 48.11, lon: 16.57,   iata: "VIE", name: "VIENNA",        country: "AT" },
+    124: { lat: 40.08, lon: 116.60,  iata: "PEK", name: "BEIJING",       country: "CN" },
+    125: { lat: 22.31, lon: 113.92,  iata: "HKG", name: "HONG KONG",     country: "HK" },
+    126: { lat: -37.01,lon: 174.79,  iata: "AKL", name: "AUCKLAND",      country: "NZ" },
+    127: { lat: 52.31, lon: 4.76,    iata: "AMS", name: "AMSTERDAM",     country: "NL" },
+    128: { lat: 49.62, lon: 6.20,    iata: "LUX", name: "LUXEMBOURG",    country: "LU" },
+    129: { lat: 50.90, lon: 4.48,    iata: "BRU", name: "BRUSSELS",      country: "BE" },
+    130: { lat: 25.25, lon: 55.36,   iata: "DXB", name: "DUBAI",         country: "AE" },
+    131: { lat: 40.64, lon: -73.78,  iata: "JFK", name: "NEW YORK",      country: "US" },
+    139: { lat: 37.36, lon: -121.93, iata: "SJC", name: "SAN JOSE",      country: "US" }
+  };
+
+  function getZoneGeoCoord(zoneId, zones) {
+    if (WORLD_AIRPORT_COORDS[zoneId]) return WORLD_AIRPORT_COORDS[zoneId];
+    if (BAY_AREA_ZONE_IDS && BAY_AREA_ZONE_IDS.has(zoneId)) return WORLD_AIRPORT_COORDS[22];
+    const z = zones && zones[zoneId];
+    if (z) {
+      const c = String(z.city || "").toUpperCase();
+      if (c.includes("GENÈVE") || c.includes("GENEVA") || c.includes("LAUSANNE") || c.includes("MONTREUX") || c.includes("NEUCHÂTEL")) {
+        return WORLD_AIRPORT_COORDS[15];
+      }
+      if (c.includes("BASEL") || c.includes("LIESTAL") || c.includes("DELÉMONT")) {
+        return WORLD_AIRPORT_COORDS[12];
+      }
+      if (c.includes("BERN") || c.includes("THUN") || c.includes("INTERLAKEN") || c.includes("FRIBOURG")) {
+        return { lat: 46.95, lon: 7.44, iata: "BRN", name: "BERN", country: "CH" };
+      }
+      if (c.includes("LUGANO") || c.includes("BELLINZONA") || c.includes("LOCARNO")) {
+        return { lat: 46.00, lon: 8.95, iata: "LUG", name: "LUGANO", country: "CH" };
+      }
+      if (c.includes("LUZERN") || c.includes("ZUG") || c.includes("ALTDORF")) {
+        return { lat: 47.05, lon: 8.31, iata: "LUZ", name: "LUZERN", country: "CH" };
+      }
+      if (c.includes("ST. GALLEN") || c.includes("CHUR") || c.includes("ST. MORITZ")) {
+        return { lat: 47.42, lon: 9.37, iata: "SG", name: "ST. GALLEN", country: "CH" };
+      }
+      if (c.includes("ZÜRICH") || c.includes("ZURICH")) {
+        return { lat: 47.38, lon: 8.54, iata: "ZRH", name: "ZÜRICH", country: "CH" };
+      }
+    }
+    return WORLD_AIRPORT_COORDS[4];
+  }
+
+  function computeGeoDistanceKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = ((lat2 - lat1) * Math.PI) / 180;
+    const dLon = ((lon2 - lon1) * Math.PI) / 180;
+    const a =
+      Math.sin(dLat * 0.5) * Math.sin(dLat * 0.5) +
+      Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon * 0.5) * Math.sin(dLon * 0.5);
+    return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a))));
+  }
+
+  function sampleGreatCircleRoute(fromC, toC, steps = 72) {
+    const toVec = (lat, lon) => {
+      const p = (lat * Math.PI) / 180;
+      const l = (lon * Math.PI) / 180;
+      return [Math.cos(p) * Math.cos(l), Math.cos(p) * Math.sin(l), Math.sin(p)];
+    };
+    const v0 = toVec(fromC.lat, fromC.lon);
+    const v1 = toVec(toC.lat, toC.lon);
+    const dot = Math.max(-1, Math.min(1, v0[0] * v1[0] + v0[1] * v1[1] + v0[2] * v1[2]));
+    const omega = Math.acos(dot);
+    const sinO = Math.sin(omega);
+    const pts = [];
+    let prevLon = fromC.lon;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      let vx, vy, vz;
+      if (omega < 0.0001 || sinO < 0.0001) {
+        vx = v0[0] + (v1[0] - v0[0]) * t;
+        vy = v0[1] + (v1[1] - v0[1]) * t;
+        vz = v0[2] + (v1[2] - v0[2]) * t;
+      } else {
+        const w0 = Math.sin((1 - t) * omega) / sinO;
+        const w1 = Math.sin(t * omega) / sinO;
+        vx = v0[0] * w0 + v1[0] * w1;
+        vy = v0[1] * w0 + v1[1] * w1;
+        vz = v0[2] * w0 + v1[2] * w1;
+      }
+      const len = Math.hypot(vx, vy, vz) || 1;
+      const lat = (Math.asin(Math.max(-1, Math.min(1, vz / len))) * 180) / Math.PI;
+      let lon = (Math.atan2(vy, vx) * 180) / Math.PI;
+      while (lon - prevLon > 180) lon -= 360;
+      while (lon - prevLon < -180) lon += 360;
+      prevLon = lon;
+      pts.push({ lat, lon });
+    }
+    return pts;
+  }
+
+  // Stylized Geographically Accurate World Continents ([lon, lat] polygons for Seamless Global Flight Map!)
+  const WORLD_CONTINENT_POLYS = [
+    // North & Central America
+    [[-166,65],[-156,71],[-138,70],[-124,70],[-108,68],[-94,69],[-84,65],[-78,62],[-64,58],[-55,52],[-60,46],[-67,45],[-71,42],[-75,38],[-80,32],[-81,25],[-83,29],[-90,29],[-97,26],[-97,19],[-88,21],[-84,11],[-78,8],[-82,9],[-88,13],[-93,15],[-105,19],[-111,24],[-117,32],[-122,37],[-124,42],[-124,49],[-132,54],[-141,60],[-152,59],[-162,55],[-166,60]],
+    // Greenland
+    [[-52,60],[-42,60],[-34,68],[-20,76],[-22,82],[-42,83],[-62,81],[-70,76],[-56,70]],
+    // South America
+    [[-78,9],[-72,12],[-62,10],[-50,2],[-35,-6],[-38,-14],[-42,-23],[-49,-28],[-54,-34],[-62,-40],[-67,-54],[-73,-53],[-75,-46],[-71,-34],[-71,-18],[-81,-5],[-79,2]],
+    // Mainland Europe (Iberia, France, Alps, Italy, Balkans, Eastern Europe)
+    [[-9,37],[-9,43],[-2,43],[-5,48],[2,51],[8,54],[10,57],[14,54],[20,55],[28,60],[36,64],[44,66],[58,68],[60,55],[52,47],[42,45],[36,46],[29,42],[24,38],[19,40],[16,44],[14,45],[18,40],[15,38],[12,42],[8,44],[4,43],[0,39],[-5,36]],
+    // Scandinavia (Norway, Sweden, Finland)
+    [[5,60],[7,62],[11,65],[17,69],[26,71],[31,70],[29,65],[22,60],[18,59],[15,56],[11,58],[8,58]],
+    // Great Britain & Ireland
+    [[-5,50],[1,51],[1,54],[-2,58],[-5,58],[-4,54],[-5,51]],
+    [[-10,52],[-6,52],[-6,55],[-9,55]],
+    // Iceland
+    [[-24,64],[-14,64],[-14,66],[-23,66]],
+    // Africa
+    [[-17,15],[-13,28],[-6,36],[10,37],[15,32],[25,31],[33,31],[38,22],[43,12],[51,11],[41,-2],[40,-14],[35,-24],[28,-33],[18,-34],[14,-22],[12,-6],[9,4],[2,6],[-8,5],[-15,11]],
+    // Madagascar
+    [[44,-25],[47,-25],[50,-15],[48,-12],[44,-18]],
+    // Asia & Middle East (Arabia, India, China, Siberia, SE Asia)
+    [[26,40],[36,37],[35,31],[40,21],[45,13],[56,22],[59,25],[67,25],[72,21],[77,8],[81,13],[88,22],[92,20],[98,16],[100,6],[104,2],[104,10],[109,13],[107,20],[114,22],[121,25],[122,31],[120,36],[122,40],[126,38],[129,35],[129,40],[135,44],[141,53],[156,51],[162,60],[178,66],[160,70],[130,72],[102,75],[74,72],[60,68],[56,54],[48,46],[40,42]],
+    // Japan
+    [[130,31],[136,34],[141,36],[142,41],[145,44],[141,45],[139,39],[134,35],[130,33]],
+    // Taiwan & Philippines
+    [[120,22],[122,25],[121,25],[120,23]],
+    [[120,18],[123,14],[126,7],[122,6],[120,13]],
+    // Maritime SE Asia (Sumatra, Java, Borneo)
+    [[96,5],[105,-5],[104,-6],[95,3]],
+    [[106,-6],[114,-8],[114,-7],[106,-5]],
+    [[109,1],[118,5],[118,-3],[110,-3]],
+    // Australia & Tasmania
+    [[114,-22],[122,-17],[131,-12],[136,-12],[142,-11],[146,-18],[153,-27],[150,-37],[141,-38],[135,-34],[124,-34],[115,-34],[113,-26]],
+    [[145,-41],[148,-41],[147,-43]],
+    // New Zealand
+    [[173,-35],[178,-38],[175,-41],[174,-39]],
+    [[167,-46],[171,-44],[174,-41],[171,-42],[168,-45]]
+  ];
+
+  const AIRLINE_LIVERIES_OW = {
+    swiss:      { name: "SWISS INT'L",     code: "LX", body: "#f8fafc", tail: "#dc2626", stripe: "#dc2626", accent: "#ffffff", cross: true },
+    united:     { name: "UNITED",          code: "UA", body: "#f8fafc", tail: "#1d4ed8", stripe: "#0284c7", accent: "#fbbf24" },
+    airchina:   { name: "AIR CHINA",       code: "CA", body: "#f8fafc", tail: "#b91c1c", stripe: "#0284c7", accent: "#fbbf24" },
+    cathay:     { name: "CATHAY PACIFIC",  code: "CX", body: "#f8fafc", tail: "#006564", stripe: "#0d9488", accent: "#e2e8f0" },
+    ana:        { name: "ANA JAPAN",       code: "NH", body: "#f8fafc", tail: "#1e3a8a", stripe: "#2563eb", accent: "#38bdf8" },
+    singapore:  { name: "SINGAPORE AIR",   code: "SQ", body: "#f8fafc", tail: "#1e3a8a", stripe: "#f59e0b", accent: "#fbbf24" },
+    emirates:   { name: "EMIRATES",        code: "EK", body: "#f8fafc", tail: "#dc2626", stripe: "#d97706", accent: "#16a34a" },
+    lufthansa:  { name: "LUFTHANSA",       code: "LH", body: "#f8fafc", tail: "#1e293b", stripe: "#facc15", accent: "#facc15" },
+    airfrance:  { name: "AIR FRANCE",      code: "AF", body: "#f8fafc", tail: "#1d4ed8", stripe: "#dc2626", accent: "#ffffff" },
+    ba:         { name: "BRITISH AIRWAYS", code: "BA", body: "#f8fafc", tail: "#1e3a8a", stripe: "#dc2626", accent: "#ef4444" },
+    qantas:     { name: "QANTAS",          code: "QF", body: "#f8fafc", tail: "#dc2626", stripe: "#dc2626", accent: "#ffffff" },
+    klm:        { name: "KLM ROYAL DUTCH", code: "KL", body: "#e0f2fe", tail: "#0284c7", stripe: "#0369a1", accent: "#ffffff" },
+    korean:     { name: "KOREAN AIR",      code: "KE", body: "#e0f2fe", tail: "#38bdf8", stripe: "#0284c7", accent: "#dc2626" },
+    aircanada:  { name: "AIR CANADA",      code: "AC", body: "#f8fafc", tail: "#0f172a", stripe: "#dc2626", accent: "#ef4444" },
+    sas:        { name: "SAS SCANDINAVIAN",code: "SK", body: "#f8fafc", tail: "#1d4ed8", stripe: "#38bdf8", accent: "#ffffff" }
+  };
+
+  function getAirlineLiveryForFlight(airlineKey, destCountry) {
+    if (airlineKey && AIRLINE_LIVERIES_OW[airlineKey]) return AIRLINE_LIVERIES_OW[airlineKey];
+    const byCtry = {
+      US: "united", CN: "airchina", HK: "cathay", JP: "ana", SG: "singapore",
+      AE: "emirates", DE: "lufthansa", FR: "airfrance", GB: "ba", AU: "qantas",
+      NL: "klm", KR: "korean", CA: "aircanada", NO: "sas", SE: "sas", DK: "sas"
+    };
+    const key = byCtry[String(destCountry || "").toUpperCase()] || "swiss";
+    return AIRLINE_LIVERIES_OW[key] || AIRLINE_LIVERIES_OW.swiss;
+  }
+
+  // True 3D Widebody Airliner for Open-World Runway Takeoff, Climb, Final Approach & Touchdown!
+  function drawIsoFlyingAirliner3D(ctx, wx, wz, altY, opts, camX, camZ, time) {
+    const Z = window.ZCR;
+    if (!Z || !Z.projectIso) return;
+    const o = opts || {};
+    const liv = getAirlineLiveryForFlight(o.airlineKey, o.destCountry);
+    const dir = o.facing === -1 ? -1 : 1;
+    const pitch = o.pitch || 0; // radians: positive = nose up!
+    const gPt = Z.projectIso(wx, wz, 0, camX, camZ);
+    const aPt = Z.projectIso(wx, wz, altY || 0, camX, camZ);
+    const s = o.scale || 1.05;
+
+    ctx.save();
+    // 1. Dynamic Runway Ground Shadow directly beneath airliner (shrinks & softens with altitude!)
+    const shScale = Math.max(0.35, 1 - (altY || 0) / 360);
+    const shAlpha = Math.max(0.08, 0.38 - (altY || 0) / 760);
+    ctx.fillStyle = `rgba(9, 13, 22, ${shAlpha.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.ellipse(gPt.sx, gPt.sy, 84 * s * shScale, 24 * s * shScale, -0.34, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Tire-Smoke Touchdown Puffs on Runway Contact!
+    if ((o.touchdownFlash || 0) > 0) {
+      const puff = o.touchdownFlash;
+      for (let k = 0; k < 4; k++) {
+        ctx.fillStyle = `rgba(241, 245, 249, ${(puff * 0.65).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(gPt.sx - dir * (14 + k * 20), gPt.sy - k * 3, 12 + (1 - puff) * 18 + k * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 3. Widebody Jet Airframe aligned along 45° isometric runway axis (-24° climb-east / +24° west)
+    ctx.translate(aPt.sx, aPt.sy);
+    if (dir < 0) ctx.scale(-1, 1);
+    ctx.rotate(-0.28 - pitch);
+    ctx.scale(s, s);
+
+    // Exhaust contrail / jet thrust plume behind engines
+    if (o.engineThrust) {
+      const flick = 0.85 + Math.sin((time || 0) * 0.04) * 0.15;
+      ctx.fillStyle = "rgba(253, 224, 71, 0.42)";
+      ctx.beginPath();
+      ctx.moveTo(-22, 16);
+      ctx.lineTo(-96 * flick, 26);
+      ctx.lineTo(-22, 24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "rgba(248, 250, 252, 0.34)";
+      ctx.beginPath();
+      ctx.moveTo(-36, -6);
+      ctx.lineTo(-148 * flick, 12);
+      ctx.lineTo(-148 * flick, 22);
+      ctx.lineTo(-36, 4);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Far (Port) Swept Wing
+    ctx.fillStyle = "#cbd5e1";
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(14, -6);
+    ctx.lineTo(-26, -54);
+    ctx.lineTo(-42, -52);
+    ctx.lineTo(-16, -6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Horizontal Tailplane
+    ctx.fillStyle = "#cbd5e1";
+    ctx.beginPath();
+    ctx.moveTo(-54, -4);
+    ctx.lineTo(-76, -24);
+    ctx.lineTo(-86, -22);
+    ctx.lineTo(-72, -4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Vertical Stabilizer Tailfin (Airline Livery!)
+    ctx.fillStyle = liv.tail;
+    ctx.beginPath();
+    ctx.moveTo(-48, -10);
+    ctx.lineTo(-74, -44);
+    ctx.lineTo(-88, -42);
+    ctx.lineTo(-78, -6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    if (liv.cross) {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(-74, -31, 12, 4);
+      ctx.fillRect(-70, -35, 4, 12);
+    } else {
+      ctx.fillStyle = liv.accent;
+      ctx.fillRect(-76, -32, 12, 4);
+    }
+
+    // Main Cylindrical Widebody Fuselage
+    ctx.fillStyle = liv.body;
+    ctx.beginPath();
+    ctx.moveTo(-78, -6);
+    ctx.lineTo(54, -12);
+    ctx.quadraticCurveTo(88, -10, 92, 2);
+    ctx.quadraticCurveTo(84, 12, 50, 12);
+    ctx.lineTo(-72, 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Belly shading & Airline Cheatline Stripe
+    ctx.fillStyle = liv.stripe;
+    ctx.fillRect(-68, 2, 134, 4);
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillRect(-66, 6, 120, 4);
+
+    // Cockpit Windshield + Passenger Window Row
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.moveTo(64, -10);
+    ctx.lineTo(80, -6);
+    ctx.lineTo(74, -2);
+    ctx.lineTo(62, -4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#38bdf8";
+    for (let wxI = -44; wxI <= 46; wxI += 8) {
+      ctx.fillRect(wxI, -5, 4, 3.5);
+    }
+
+    // Near (Starboard) Swept Wing + High-Bypass Turbofan Engine Pod
+    ctx.fillStyle = "#e2e8f0";
+    ctx.beginPath();
+    ctx.moveTo(16, 4);
+    ctx.lineTo(-34, 54);
+    ctx.lineTo(-50, 50);
+    ctx.lineTo(-14, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Under-wing Turbofan Nacelle
+    ctx.fillStyle = "#334155";
+    ctx.beginPath();
+    ctx.roundRect(-14, 16, 26, 12, 5);
+    ctx.fill();
+    ctx.fillStyle = "#94a3b8";
+    ctx.beginPath();
+    ctx.ellipse(12, 22, 3.5, 5.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Landing Gear (extended below altY < 65!)
+    if ((altY || 0) < 65) {
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(56, 10); ctx.lineTo(56, 21);
+      ctx.moveTo(-4, 11); ctx.lineTo(-4, 22);
+      ctx.stroke();
+      ctx.fillStyle = "#090d16";
+      ctx.beginPath();
+      ctx.arc(56, 22, 3.8, 0, Math.PI * 2);
+      ctx.arc(-4, 23, 4.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Pulsing Wingtip Nav Lights & Strobe
+    const strobe = Math.sin((time || 0) * 0.018) > 0.65;
+    ctx.fillStyle = "#ef4444";
+    ctx.beginPath(); ctx.arc(-34, -52, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#22c55e";
+    ctx.beginPath(); ctx.arc(-42, 52, 3.2, 0, Math.PI * 2); ctx.fill();
+    if (strobe) {
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(-84, -42, 5.2, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  // Interactive Zooming Satellite World Map Overlay (Zoom-Out from Origin -> Animated Great-Circle Flight Path -> Zoom-In to Destination!)
+  function drawOpenWorldGlobalFlightMap(ctx, flight, zones, time) {
+    const Z = window.ZCR;
+    if (!Z || !flight) return;
+    const alpha = Math.max(0, Math.min(1, flight.worldMapAlpha || 0));
+    if (alpha <= 0.01) return;
+
+    const W = 1280;
+    const H = 720;
+    const fromC = flight.fromGeo || getZoneGeoCoord(flight.fromZoneId, zones);
+    const toC = flight.toGeo || getZoneGeoCoord(flight.targetZoneId, zones);
+    const routePts = flight.routePts || sampleGreatCircleRoute(fromC, toC, 72);
+    const liv = getAirlineLiveryForFlight(flight.airlineKey, toC.country);
+    const progress = Math.max(0, Math.min(1, flight.cruiseProgress || 0));
+
+    // Exact current plane position & heading along the curved Great-Circle route!
+    const exactIdx = progress * (routePts.length - 1);
+    const i0 = Math.min(routePts.length - 2, Math.floor(exactIdx));
+    const frac = exactIdx - i0;
+    const curLat = routePts[i0].lat + (routePts[i0 + 1].lat - routePts[i0].lat) * frac;
+    const curLon = routePts[i0].lon + (routePts[i0 + 1].lon - routePts[i0].lon) * frac;
+
+    // Compute route bounding box for optimal mid-flight world-framing zoom!
+    let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+    for (const pt of routePts) {
+      if (pt.lon < minLon) minLon = pt.lon;
+      if (pt.lon > maxLon) maxLon = pt.lon;
+      if (pt.lat < minLat) minLat = pt.lat;
+      if (pt.lat > maxLat) maxLat = pt.lat;
+    }
+    const midLon = (minLon + maxLon) * 0.5;
+    const midLat = Math.max(-42, Math.min(58, (minLat + maxLat) * 0.5));
+    const spanLon = Math.max(18, maxLon - minLon);
+    const spanLat = Math.max(14, maxLat - minLat);
+    const fitScale = Math.max(1.06, Math.min(2.85, Math.min(235 / spanLon, 108 / spanLat)));
+
+    // Smooth Google-Earth style Zoom-Out (from Departure 5.2x -> Global Fit) & Zoom-In (to Destination 5.4x)!
+    const zoomOutEase = Math.min(1, progress / 0.22);
+    const zoomInEase = Math.min(1, (1 - progress) / 0.22);
+    const smoothOut = zoomOutEase * zoomOutEase * (3 - 2 * zoomOutEase);
+    const smoothIn = zoomInEase * zoomInEase * (3 - 2 * zoomInEase);
+    const env = Math.min(smoothOut, smoothIn);
+    const closeScale = progress < 0.5 ? 5.2 : 5.4;
+    const mapScale = closeScale - env * (closeScale - fitScale);
+
+    // Smooth camera pan: locks onto Origin during early zoom-out -> Route Center at cruise -> Destination during final zoom-in!
+    const anchorLon = progress < 0.5 ? fromC.lon : routePts[routePts.length - 1].lon;
+    const anchorLat = progress < 0.5 ? fromC.lat : routePts[routePts.length - 1].lat;
+    const camLon = anchorLon + (midLon - anchorLon) * env;
+    const camLat = anchorLat + (midLat - anchorLat) * env;
+
+    const pxPerDegX = (W / 360) * mapScale;
+    const pxPerDegY = (H / 168) * mapScale;
+    const proj = (lat, lon) => ({
+      x: W * 0.5 + (lon - camLon) * pxPerDegX,
+      y: H * 0.51 - (lat - camLat) * pxPerDegY
+    });
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    // 1. Deep Atmospheric Ocean Bathymetry Gradient
+    const oceanGrad = ctx.createLinearGradient(0, 0, 0, H);
+    oceanGrad.addColorStop(0, "#061b33");
+    oceanGrad.addColorStop(0.5, "#0b3154");
+    oceanGrad.addColorStop(1, "#06203a");
+    ctx.fillStyle = oceanGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. Subtle Latitude / Longitude Graticule Lines
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.12)";
+    ctx.lineWidth = 1;
+    for (let lat = -60; lat <= 75; lat += 15) {
+      const pL = proj(lat, camLon - 260);
+      const pR = proj(lat, camLon + 260);
+      if (pL.y >= -20 && pL.y <= H + 20) {
+        ctx.beginPath(); ctx.moveTo(0, pL.y); ctx.lineTo(W, pR.y); ctx.stroke();
+      }
+    }
+    for (let lon = -360; lon <= 540; lon += 30) {
+      const pT = proj(85, lon);
+      if (pT.x >= -20 && pT.x <= W + 20) {
+        ctx.beginPath(); ctx.moveTo(pT.x, 0); ctx.lineTo(pT.x, H); ctx.stroke();
+      }
+    }
+
+    // 3. Vector Continents & Islands (with -360 / 0 / +360 seamless world wrap for Pacific & Atlantic flights!)
+    ctx.fillStyle = "#1f4f3c";
+    ctx.strokeStyle = "#4ade80";
+    ctx.lineWidth = 1.15;
+    for (const wrapOff of [-360, 0, 360]) {
+      for (const poly of WORLD_CONTINENT_POLYS) {
+        ctx.beginPath();
+        for (let k = 0; k < poly.length; k++) {
+          const pt = proj(poly[k][1], poly[k][0] + wrapOff);
+          if (k === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    // 4. Plot Global Airport Network Hub Dots (all 36 major world airports!)
+    for (const [zIdStr, ap] of Object.entries(WORLD_AIRPORT_COORDS)) {
+      const zId = Number(zIdStr);
+      const isEndpoint = zId === flight.fromZoneId || zId === flight.targetZoneId || ap.iata === fromC.iata || ap.iata === toC.iata;
+      for (const wrapOff of [-360, 0, 360]) {
+        const pAp = proj(ap.lat, ap.lon + wrapOff);
+        if (pAp.x < -30 || pAp.x > W + 30 || pAp.y < 60 || pAp.y > H - 60) continue;
+        if (!isEndpoint) {
+          ctx.fillStyle = "rgba(186, 230, 253, 0.55)";
+          ctx.beginPath();
+          ctx.arc(pAp.x, pAp.y, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          if (mapScale >= 1.7) {
+            Z.drawCrispText(ctx, ap.iata, pAp.x, pAp.y - 6, { size: 9, align: "center", color: "rgba(203, 213, 225, 0.72)", outline: null });
+          }
+        }
+      }
+    }
+
+    // 5. Planned Great-Circle Route (Dashed Cyan/Gold Arc)
+    ctx.save();
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.65)";
+    ctx.lineWidth = 2.8;
+    ctx.setLineDash([10, 8]);
+    ctx.beginPath();
+    for (let i = 0; i < routePts.length; i++) {
+      const pR = proj(routePts[i].lat, routePts[i].lon);
+      if (i === 0) ctx.moveTo(pR.x, pR.y);
+      else ctx.lineTo(pR.x, pR.y);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // 6. Glowing Flown Path Trail behind the Aircraft
+    if (progress > 0.005) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.32)";
+      ctx.lineWidth = 9;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      for (let i = 0; i <= i0; i++) {
+        const pF = proj(routePts[i].lat, routePts[i].lon);
+        if (i === 0) ctx.moveTo(pF.x, pF.y);
+        else ctx.lineTo(pF.x, pF.y);
+      }
+      const pCur0 = proj(curLat, curLon);
+      ctx.lineTo(pCur0.x, pCur0.y);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 3.4;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 7. Pulsing Departure & Arrival Airport Radar Pins + Crisp IATA Badges
+    const pStart = proj(routePts[0].lat, routePts[0].lon);
+    const pEnd = proj(routePts[routePts.length - 1].lat, routePts[routePts.length - 1].lon);
+    const pulseR = 11 + Math.sin((time || 0) * 0.008) * 3.5;
+
+    const drawPin = (pt, ap, col, tagPrefix) => {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, pulseR, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 2.4, 0, Math.PI * 2); ctx.fill();
+      const lbl = `${tagPrefix} ${ap.iata} • ${ap.name}`;
+      const bw = Math.max(106, lbl.length * 7.2 + 18);
+      const bx = Math.max(12, Math.min(W - bw - 12, pt.x - bw * 0.5));
+      const by = pt.y > 125 ? pt.y - 36 : pt.y + 16;
+      Z.drawRoundedBox(ctx, bx, by, bw, 22, 6, "rgba(9, 13, 22, 0.88)", col, 1.6);
+      Z.drawCrispText(ctx, lbl, bx + bw * 0.5, by + 15, { size: 11, align: "center", color: "#ffffff", outline: null });
+    };
+    drawPin(pStart, fromC, "#38bdf8", "🛫");
+    drawPin(pEnd, toC, "#4ade80", "🛬");
+
+    // 8. Top-Down Widebody Airliner Gliding Along the Great-Circle Tangent!
+    const pNow = proj(curLat, curLon);
+    const nextIdx = Math.min(routePts.length - 1, i0 + 1);
+    const pAhead = proj(routePts[nextIdx].lat, routePts[nextIdx].lon);
+    const hdg = Math.atan2(pAhead.y - pNow.y, pAhead.x - pNow.x);
+    ctx.save();
+    ctx.translate(pNow.x, pNow.y);
+    ctx.rotate(hdg);
+    // Soft shadow under high-altitude jet
+    ctx.fillStyle = "rgba(0, 0, 0, 0.32)";
+    ctx.beginPath(); ctx.ellipse(-4, 14, 18, 8, 0, 0, Math.PI * 2); ctx.fill();
+    // Swept Wings
+    ctx.fillStyle = "#e2e8f0";
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(6, 0); ctx.lineTo(-10, -24); ctx.lineTo(-16, -22); ctx.lineTo(-6, 0);
+    ctx.lineTo(-16, 22); ctx.lineTo(-10, 24);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Tailplane
+    ctx.fillStyle = liv.tail;
+    ctx.beginPath();
+    ctx.moveTo(-14, 0); ctx.lineTo(-22, -10); ctx.lineTo(-25, -9); ctx.lineTo(-20, 0);
+    ctx.lineTo(-25, 9); ctx.lineTo(-22, 10);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Fuselage
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 22, 4.2, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // Cockpit glass + strobe
+    ctx.fillStyle = "#0284c7";
+    ctx.fillRect(14, -2, 4, 4);
+    ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(-13, -23, 2.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.arc(-13, 23, 2.4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // 9. Sleek Aviation Telemetry Top & Bottom Glass Panels
+    const distKm = flight.distanceKm || computeGeoDistanceKm(fromC.lat, fromC.lon, toC.lat, toC.lon);
+    const phaseTxt =
+      flight.phase === "takeoff"
+        ? "🛫 DEPARTING • CLIMBING TO CRUISE"
+        : flight.phase === "approach_land"
+        ? "🛬 FINAL APPROACH • DESCENDING TO RUNWAY"
+        : `✈️ CRUISING  •  ${Math.round(35000 + Math.sin(progress * Math.PI) * 4000).toLocaleString()} FT  •  910 KM/H`;
+
+    Z.drawRoundedBox(ctx, 20, 14, W - 40, 52, 11, "rgba(9, 13, 22, 0.88)", liv.tail, 2.2);
+    Z.drawRoundedBox(ctx, 30, 23, 180, 34, 7, liv.tail, "#ffffff", 1.2);
+    Z.drawCrispText(ctx, `✈ ${flight.flightNo || liv.code + " 142"}  •  ${liv.name}`, 120, 45, {
+      size: 11.5, align: "center", color: "#ffffff", outline: null
+    });
+    Z.drawCrispText(ctx, `${fromC.iata} (${fromC.name})   ➔   ${toC.iata} (${toC.name})   •   ${distKm.toLocaleString()} KM`, W * 0.5 + 42, 37, {
+      size: 16, align: "center", color: "#fde047", outline: "#090d16", outlineWidth: 3
+    });
+    Z.drawCrispText(ctx, phaseTxt, W * 0.5 + 42, 57, {
+      size: 11.5, align: "center", color: "#bae6fd", outline: null
+    });
+
+    // Bottom Flight Progress Bar & [SPACE] Fast-Land Hint
+    Z.drawRoundedBox(ctx, 180, H - 56, W - 360, 40, 10, "rgba(9, 13, 22, 0.88)", "#38bdf8", 1.8);
+    const barX = 204;
+    const barW = W - 580;
+    Z.drawRoundedBox(ctx, barX, H - 41, barW, 11, 5, "#1e293b", "#475569", 1);
+    Z.drawRoundedBox(ctx, barX, H - 41, Math.max(10, barW * progress), 11, 5, "#facc15", null, 0);
+    Z.drawCrispText(ctx, `${Math.round(progress * 100)}%`, barX + barW + 26, H - 31, {
+      size: 12.5, align: "center", color: "#fde047", outline: null
+    });
+    Z.drawRoundedBox(ctx, W - 352, H - 48, 158, 24, 6, "#1e3a8a", "#38bdf8", 1.2);
+    Z.drawCrispText(ctx, "[SPACE] FAST LAND", W - 273, H - 32, {
+      size: 11, align: "center", color: "#ffffff", outline: null
+    });
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // OPEN-WORLD CROSS-BORDER EXPRESS RAIL & REGIONAL/WORLD RAIL MAP ENGINE
+  // (3D Station Departure -> Zoom-Out to World/Continental Rail Map -> 3D Station Arrival & Zoom-In!)
+  // =========================================================================
+  function getRailOperatorLivery(mode, lineBadge, destCountry) {
+    const b = String(lineBadge || "").toUpperCase();
+    const c = String(destCountry || "").toUpperCase();
+    if (b.includes("EUROSTAR")) {
+      return { name: "EUROSTAR", body: "#1e3a8a", roof: "#facc15", stripe: "#facc15", badge: "#1e3a8a", speedKmh: 300 };
+    }
+    if (mode === "tgv" || b.includes("TGV")) {
+      return { name: "TGV LYRIA", body: "#f8fafc", roof: "#9f1239", stripe: "#dc2626", badge: "#9f1239", speedKmh: 320 };
+    }
+    if (mode === "via_rail" || b.includes("VIA RAIL")) {
+      return { name: "VIA RAIL", body: "#334155", roof: "#eab308", stripe: "#facc15", badge: "#1e293b", speedKmh: 160 };
+    }
+    if (b.includes("FRECCIAROSSA") || c === "IT") {
+      return { name: "EC / FRECCIAROSSA", body: "#dc2626", roof: "#991b1b", stripe: "#f8fafc", badge: "#b91c1c", speedKmh: 250 };
+    }
+    if (b.includes("RAILJET") || c === "AT") {
+      return { name: "ÖBB RAILJET", body: "#991b1b", roof: "#cbd5e1", stripe: "#ef4444", badge: "#991b1b", speedKmh: 230 };
+    }
+    if (b.includes("ICE") || c === "DE") {
+      return { name: "DB ICE / SBB EC", body: "#f8fafc", roof: "#e2e8f0", stripe: "#dc2626", badge: "#dc2626", speedKmh: 280 };
+    }
+    if (b.includes("AVE") || c === "ES") {
+      return { name: "RENFE AVE", body: "#f8fafc", roof: "#7e22ce", stripe: "#9333ea", badge: "#7e22ce", speedKmh: 310 };
+    }
+    if (b.includes("SJ") || c === "SE" || c === "NO" || c === "DK") {
+      return { name: "NORDIC EXPRESS", body: "#0f172a", roof: "#38bdf8", stripe: "#0ea5e9", badge: "#0369a1", speedKmh: 200 };
+    }
+    return { name: "SBB EUROCITY", body: "#f8fafc", roof: "#dc2626", stripe: "#dc2626", badge: "#dc2626", speedKmh: 250 };
+  }
+
+  function sampleRailRoutePoints(fromC, toC, steps = 64) {
+    // Smooth gently curved overland railway corridor between origin & destination cities
+    const pts = [];
+    let dLon = toC.lon - fromC.lon;
+    while (dLon > 180) dLon -= 360;
+    while (dLon < -180) dLon += 360;
+    const dLat = toC.lat - fromC.lat;
+    const dist = Math.hypot(dLon, dLat) || 1;
+    // Gentle scenic corridor bow perpendicular to straight line (looks like real alpine/continental rail tracks!)
+    const bow = Math.min(2.4, dist * 0.14);
+    const nx = -dLat / dist;
+    const ny = dLon / dist;
+    const ctrlLon = fromC.lon + dLon * 0.5 + nx * bow;
+    const ctrlLat = fromC.lat + dLat * 0.5 + ny * bow;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const omt = 1 - t;
+      const lon = omt * omt * fromC.lon + 2 * omt * t * ctrlLon + t * t * (fromC.lon + dLon);
+      const lat = omt * omt * fromC.lat + 2 * omt * t * ctrlLat + t * t * toC.lat;
+      pts.push({ lat, lon });
+    }
+    return pts;
+  }
+
+  // Interactive Zooming Continental/World Rail Map Overlay (Zoom-Out a Bit -> Animated Express Train + Railway Track + Stops -> Zoom-In!)
+  function drawOpenWorldGlobalRailMap(ctx, trip, zones, time) {
+    const Z = window.ZCR;
+    if (!Z || !trip) return;
+    const alpha = Math.max(0, Math.min(1, trip.worldMapAlpha || 0));
+    if (alpha <= 0.01) return;
+
+    const W = 1280;
+    const H = 720;
+    const fromC = trip.fromGeo || getZoneGeoCoord(trip.fromZoneId, zones);
+    const toC = trip.toGeo || getZoneGeoCoord(trip.targetZoneId, zones);
+    const routePts = trip.routePts || sampleRailRoutePoints(fromC, toC, 64);
+    const liv = trip.livery || getRailOperatorLivery(trip.mode, trip.lineBadge, toC.country);
+    const progress = Math.max(0, Math.min(1, trip.cruiseProgress || 0));
+
+    const exactIdx = progress * (routePts.length - 1);
+    const i0 = Math.min(routePts.length - 2, Math.floor(exactIdx));
+    const frac = exactIdx - i0;
+    const curLat = routePts[i0].lat + (routePts[i0 + 1].lat - routePts[i0].lat) * frac;
+    const curLon = routePts[i0].lon + (routePts[i0 + 1].lon - routePts[i0].lon) * frac;
+
+    let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+    for (const pt of routePts) {
+      if (pt.lon < minLon) minLon = pt.lon;
+      if (pt.lon > maxLon) maxLon = pt.lon;
+      if (pt.lat < minLat) minLat = pt.lat;
+      if (pt.lat > maxLat) maxLat = pt.lat;
+    }
+    const midLon = (minLon + maxLon) * 0.5;
+    const midLat = Math.max(-42, Math.min(62, (minLat + maxLat) * 0.5));
+    const spanLon = Math.max(5.5, maxLon - minLon);
+    const spanLat = Math.max(3.8, maxLat - minLat);
+    // Closer continental/regional rail framing (e.g. ~5.2x for Zürich->Milan Alps, ~4.2x for Zürich->Paris, ~2.3x for Toronto->Vancouver!)
+    const fitScale = Math.max(1.85, Math.min(5.6, Math.min(205 / spanLon, 92 / spanLat)));
+
+    const zoomOutEase = Math.min(1, progress / 0.22);
+    const zoomInEase = Math.min(1, (1 - progress) / 0.22);
+    const smoothOut = zoomOutEase * zoomOutEase * (3 - 2 * zoomOutEase);
+    const smoothIn = zoomInEase * zoomInEase * (3 - 2 * zoomInEase);
+    const env = Math.min(smoothOut, smoothIn);
+    const closeScale = Math.max(fitScale + 1.8, progress < 0.5 ? 6.8 : 7.0);
+    const mapScale = closeScale - env * (closeScale - fitScale);
+
+    const anchorLon = progress < 0.5 ? fromC.lon : routePts[routePts.length - 1].lon;
+    const anchorLat = progress < 0.5 ? fromC.lat : routePts[routePts.length - 1].lat;
+    const camLon = anchorLon + (midLon - anchorLon) * env;
+    const camLat = anchorLat + (midLat - anchorLat) * env;
+
+    const pxPerDegX = (W / 360) * mapScale;
+    const pxPerDegY = (H / 168) * mapScale;
+    const proj = (lat, lon) => ({
+      x: W * 0.5 + (lon - camLon) * pxPerDegX,
+      y: H * 0.51 - (lat - camLat) * pxPerDegY
+    });
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    // 1. Crisp Regional Cartographic Ocean & Continental Terrain Backdrop
+    const oceanGrad = ctx.createLinearGradient(0, 0, 0, H);
+    oceanGrad.addColorStop(0, "#0b2948");
+    oceanGrad.addColorStop(0.5, "#0e3a5e");
+    oceanGrad.addColorStop(1, "#09233d");
+    ctx.fillStyle = oceanGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle railway-atlas coordinate grid
+    ctx.strokeStyle = "rgba(125, 211, 252, 0.11)";
+    ctx.lineWidth = 1;
+    for (let lat = -60; lat <= 75; lat += 5) {
+      const pL = proj(lat, camLon - 180);
+      if (pL.y >= -10 && pL.y <= H + 10) {
+        ctx.beginPath(); ctx.moveTo(0, pL.y); ctx.lineTo(W, pL.y); ctx.stroke();
+      }
+    }
+    for (let lon = -360; lon <= 540; lon += 10) {
+      const pT = proj(80, lon);
+      if (pT.x >= -10 && pT.x <= W + 10) {
+        ctx.beginPath(); ctx.moveTo(pT.x, 0); ctx.lineTo(pT.x, H); ctx.stroke();
+      }
+    }
+
+    // 2. Continents & Alpine Landmasses
+    ctx.fillStyle = "#265941";
+    ctx.strokeStyle = "#86efac";
+    ctx.lineWidth = 1.25;
+    for (const wrapOff of [-360, 0, 360]) {
+      for (const poly of WORLD_CONTINENT_POLYS) {
+        ctx.beginPath();
+        for (let k = 0; k < poly.length; k++) {
+          const pt = proj(poly[k][1], poly[k][0] + wrapOff);
+          if (k === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    // Alpine Snow-Ridge Highlight across Swiss/Italian/Austrian Alps when viewing Europe!
+    const alpC = proj(46.55, 8.8);
+    if (alpC.x > -240 && alpC.x < W + 240 && alpC.y > -160 && alpC.y < H + 160) {
+      ctx.save();
+      ctx.fillStyle = "rgba(226, 232, 240, 0.22)";
+      ctx.beginPath();
+      ctx.ellipse(alpC.x, alpC.y, 4.6 * pxPerDegX, 1.15 * pxPerDegY, -0.14, 0, Math.PI * 2);
+      ctx.fill();
+      if (mapScale >= 3.2) {
+        Z.drawCrispText(ctx, "🏔️ ALPS / GOTTHARD CORRIDOR", alpC.x, alpC.y + 4, {
+          size: 10.5, align: "center", color: "rgba(241, 245, 249, 0.72)", outline: null
+        });
+      }
+      ctx.restore();
+    }
+
+    // 3. Nearby Regional Cities on the Rail Atlas
+    for (const ap of Object.values(WORLD_AIRPORT_COORDS)) {
+      if (ap.name === fromC.name || ap.name === toC.name) continue;
+      for (const wrapOff of [-360, 0, 360]) {
+        const pAp = proj(ap.lat, ap.lon + wrapOff);
+        if (pAp.x < -20 || pAp.x > W + 20 || pAp.y < 70 || pAp.y > H - 64) continue;
+        ctx.fillStyle = "rgba(226, 232, 240, 0.55)";
+        ctx.beginPath(); ctx.arc(pAp.x, pAp.y, 2.8, 0, Math.PI * 2); ctx.fill();
+        if (mapScale >= 2.6) {
+          Z.drawCrispText(ctx, ap.name, pAp.x, pAp.y - 7, { size: 9.5, align: "center", color: "rgba(226, 232, 240, 0.72)", outline: null });
+        }
+      }
+    }
+
+    // 4. Authentic Railway Track Bed (Ballast + Cross-Tie Sleepers + Steel Rails!)
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    for (let i = 0; i < routePts.length; i++) {
+      const pR = proj(routePts[i].lat, routePts[i].lon);
+      if (i === 0) ctx.moveTo(pR.x, pR.y);
+      else ctx.lineTo(pR.x, pR.y);
+    }
+    ctx.stroke();
+
+    // Cross-tie sleepers along track
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 7.5;
+    ctx.setLineDash([2.5, 7]);
+    ctx.stroke();
+
+    // Twin Steel Rail Core
+    ctx.setLineDash([]);
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+    ctx.restore();
+
+    // 5. Electrified Completed Rail Trail behind the Express Train!
+    if (progress > 0.005) {
+      ctx.save();
+      ctx.strokeStyle = liv.badge || "#dc2626";
+      ctx.lineWidth = 5.0;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      for (let i = 0; i <= i0; i++) {
+        const pF = proj(routePts[i].lat, routePts[i].lon);
+        if (i === 0) ctx.moveTo(pF.x, pF.y);
+        else ctx.lineTo(pF.x, pF.y);
+      }
+      const pCur0 = proj(curLat, curLon);
+      ctx.lineTo(pCur0.x, pCur0.y);
+      ctx.stroke();
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 6. Intermediate Rail Stops plotted cleanly along the track (lighting green as passed!)
+    const stops = Array.isArray(trip.stops) ? trip.stops : [];
+    const midStops = stops.length > 2 ? stops.slice(1, stops.length - 1) : [];
+    let currentStopLabel = stops.length > 0 ? stops[Math.min(stops.length - 1, Math.floor(progress * stops.length))] : toC.name;
+    midStops.forEach((stName, idx) => {
+      const stFrac = (idx + 1) / (midStops.length + 1);
+      const rIdx = Math.min(routePts.length - 1, Math.round(stFrac * (routePts.length - 1)));
+      const pSt = proj(routePts[rIdx].lat, routePts[rIdx].lon);
+      const passed = progress >= stFrac;
+      ctx.fillStyle = passed ? "#4ade80" : "#f8fafc";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(pSt.x, pSt.y, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (mapScale >= 2.2) {
+        Z.drawCrispText(ctx, stName, pSt.x, pSt.y + 15, {
+          size: 9.8, align: "center", color: passed ? "#86efac" : "#e2e8f0", outline: "#090d16", outlineWidth: 2.5
+        });
+      }
+    });
+
+    // 7. Origin & Destination Railway Station Pins
+    const pStart = proj(routePts[0].lat, routePts[0].lon);
+    const pEnd = proj(routePts[routePts.length - 1].lat, routePts[routePts.length - 1].lon);
+    const pulseR = 11 + Math.sin((time || 0) * 0.008) * 3.2;
+    const drawRailPin = (pt, cityName, col, icon) => {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, pulseR, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 5.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2); ctx.fill();
+      const lbl = `${icon} ${cityName} STATION`;
+      const bw = Math.max(118, lbl.length * 7.1 + 18);
+      const bx = Math.max(12, Math.min(W - bw - 12, pt.x - bw * 0.5));
+      const by = pt.y > 125 ? pt.y - 36 : pt.y + 16;
+      Z.drawRoundedBox(ctx, bx, by, bw, 22, 6, "rgba(9, 13, 22, 0.88)", col, 1.6);
+      Z.drawCrispText(ctx, lbl, bx + bw * 0.5, by + 15, { size: 11, align: "center", color: "#ffffff", outline: null });
+    };
+    drawRailPin(pStart, fromC.name, "#38bdf8", "🚉");
+    drawRailPin(pEnd, toC.name, "#4ade80", "🏁");
+
+    // 8. Top-Down Articulated High-Speed Express Train Gliding Along the Track Tangent!
+    const pNow = proj(curLat, curLon);
+    const nextIdx = Math.min(routePts.length - 1, i0 + 1);
+    const pAhead = proj(routePts[nextIdx].lat, routePts[nextIdx].lon);
+    const hdg = Math.atan2(pAhead.y - pNow.y, pAhead.x - pNow.x);
+    ctx.save();
+    ctx.translate(pNow.x, pNow.y);
+    ctx.rotate(hdg);
+    // Warm Dual Headlight Beam Cone ahead on the rails
+    ctx.fillStyle = "rgba(254, 240, 138, 0.34)";
+    ctx.beginPath();
+    ctx.moveTo(22, -3);
+    ctx.lineTo(64, -14);
+    ctx.lineTo(64, 14);
+    ctx.lineTo(22, 3);
+    ctx.closePath();
+    ctx.fill();
+    // 3 Articulated High-Speed Coaches (Rear, Mid, Aerodynamic Nose!)
+    const cars = [-26, -7, 12];
+    for (let ci = 0; ci < cars.length; ci++) {
+      const cx = cars[ci];
+      ctx.fillStyle = liv.body;
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      if (ci === 2) {
+        ctx.moveTo(cx - 8, -5.2);
+        ctx.lineTo(cx + 6, -5.2);
+        ctx.quadraticCurveTo(cx + 15, 0, cx + 6, 5.2);
+        ctx.lineTo(cx - 8, 5.2);
+        ctx.closePath();
+      } else {
+        ctx.roundRect(cx - 8, -5.2, 16, 10.4, 2.5);
+      }
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = liv.stripe;
+      ctx.fillRect(cx - 6.5, -1.6, ci === 2 ? 12 : 13, 3.2);
+    }
+    // Cockpit Windshield
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(18, -3.5, 4, 7);
+    ctx.restore();
+
+    // 9. Sleek Rail Telemetry Top & Bottom Glass Panels
+    const distKm = trip.distanceKm || computeGeoDistanceKm(fromC.lat, fromC.lon, toC.lat, toC.lon);
+    const curSpd = Math.round((liv.speedKmh || 250) * Math.min(1, 0.35 + Math.sin(progress * Math.PI) * 0.85));
+    const phaseTxt =
+      trip.phase === "depart"
+        ? `🚉 DEPARTING ${fromC.name} CENTRAL STATION • ACCELERATING`
+        : trip.phase === "arrive"
+        ? `🏁 APPROACHING ${toC.name} CENTRAL STATION • BRAKING`
+        : `🚄 ${curSpd} KM/H  •  PASSING: ${currentStopLabel}`;
+
+    Z.drawRoundedBox(ctx, 20, 14, W - 40, 52, 11, "rgba(9, 13, 22, 0.88)", liv.badge, 2.2);
+    Z.drawRoundedBox(ctx, 30, 23, 210, 34, 7, liv.badge, "#ffffff", 1.2);
+    Z.drawCrispText(ctx, `🚆 ${String(trip.lineBadge || liv.name).slice(0, 22)}`, 135, 45, {
+      size: 11, align: "center", color: "#ffffff", outline: null
+    });
+    Z.drawCrispText(ctx, `${fromC.name}   ➔   ${toC.name}   •   ${distKm.toLocaleString()} KM RAIL`, W * 0.5 + 56, 37, {
+      size: 16, align: "center", color: "#fde047", outline: "#090d16", outlineWidth: 3
+    });
+    Z.drawCrispText(ctx, phaseTxt, W * 0.5 + 56, 57, {
+      size: 11.5, align: "center", color: "#bae6fd", outline: null
+    });
+
+    // Bottom Progress Bar & [SPACE] Fast Arrive Hint
+    Z.drawRoundedBox(ctx, 180, H - 56, W - 360, 40, 10, "rgba(9, 13, 22, 0.88)", "#facc15", 1.8);
+    const barX = 204;
+    const barW = W - 580;
+    Z.drawRoundedBox(ctx, barX, H - 41, barW, 11, 5, "#1e293b", "#475569", 1);
+    Z.drawRoundedBox(ctx, barX, H - 41, Math.max(10, barW * progress), 11, 5, liv.badge || "#ef4444", null, 0);
+    Z.drawCrispText(ctx, `${Math.round(progress * 100)}%`, barX + barW + 26, H - 31, {
+      size: 12.5, align: "center", color: "#fde047", outline: null
+    });
+    Z.drawRoundedBox(ctx, W - 352, H - 48, 158, 24, 6, "#991b1b", "#fde047", 1.2);
+    Z.drawCrispText(ctx, "[SPACE] FAST ARRIVE", W - 273, H - 32, {
+      size: 11, align: "center", color: "#ffffff", outline: null
+    });
+
+    ctx.restore();
+  }
+
   window.ZCR = window.ZCR || {};
   Object.assign(window.ZCR, {
     getCitySubDistricts,
@@ -11835,6 +16132,9 @@
     getLocalRoadWidthSpec,
     ROAD_WIDTH_TIERS,
     VIADUCT_DECK_H,
+    SH_METRO_VIADUCT_H,
+    isShanghaiElevatedRailCorridor,
+    getShanghaiMetroElevationAt,
     getCellRoadConnections,
     getCellRailTopology,
     getCellTramTopology,
@@ -11842,6 +16142,7 @@
     getViaductPierPositions,
     resolveViaductLayerMovement,
     drawOpenWorldViaductDecks,
+    renderOpenWorldLayeredRenderables,
     hasCityStreetTrams,
     hasSbbHeavyRail,
     isPedestrianTramBoulevard,
@@ -11853,11 +16154,20 @@
     getLaneOffsetForKind,
     getVehicleFootprint,
     isOpenWorldZone,
+    isSpecialArenaZone,
+    isSpecialArenaActive,
+    getSpecialArenaConfig,
+    SPECIAL_ARENA_HOST_MAP,
+    getSwissOpenWorldHostZone,
+    getSpecialArenaHostMeta,
+    getOpenWorldBuildingPortals,
     getDistrictByZoneId,
     getExactCityCellAt,
     getDistrictAt,
     buildOpenWorldRouteWaypoints,
+    getCityRealBuildingHeightProfile,
     getDistrictCityBlocks,
+    getOpenWorldShopDoors,
     getCellStreetObstacles,
     resolveOpenWorldBuildingCollision,
     resolveOpenWorldVehicleCollision,
@@ -11868,6 +16178,15 @@
     drawOpenWorldGround,
     pushOpenWorldRenderables,
     drawOpenWorldMinimap,
+    WORLD_AIRPORT_COORDS,
+    getZoneGeoCoord,
+    computeGeoDistanceKm,
+    sampleGreatCircleRoute,
+    drawIsoFlyingAirliner3D,
+    drawOpenWorldGlobalFlightMap,
+    getRailOperatorLivery,
+    sampleRailRoutePoints,
+    drawOpenWorldGlobalRailMap,
     syncAndUpdateOpenWorldPedestrians,
     syncAndUpdateOpenWorldTraffic
   });

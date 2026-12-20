@@ -3,22 +3,75 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LIMMAT CITY RANSOM: 26 Swiss Canton Heroes &amp; Branching Story RPG</title>
+  <title>GLOBAL CITY RANSOM: World Heroes &amp; Global City RPG</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='55%25' stop-color='%231d4ed8'/%3E%3Cstop offset='100%25' stop-color='%230b1220'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='28' fill='url(%23g)' stroke='%23fde047' stroke-width='3.5'/%3E%3Cellipse cx='32' cy='32' rx='14' ry='27' fill='none' stroke='%237dd3fc' stroke-opacity='0.45' stroke-width='1.5'/%3E%3Cline x1='5' y1='32' x2='59' y2='32' stroke='%237dd3fc' stroke-opacity='0.45' stroke-width='1.5'/%3E%3Cpath d='M12 46 V32 H16 V24 L18 18 L20 24 V34 H24 V22 H29 V12 L32 8 L35 12 V22 H40 V29 H44 V20 H49 V35 H52 V46 Z' fill='%230f172a' stroke='%23fde047' stroke-width='1.4'/%3E%3Cpath d='M8 42 Q32 54 57 22' fill='none' stroke='%23ef4444' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='55' cy='23' r='3.2' fill='%23fde047'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <div id="cabinet">
     <header id="marquee">
-      <div class="swiss-cross" aria-hidden="true"></div>
+      <div class="gcr-logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="34" height="34" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="gcrGlobeGrad" cx="34%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="52%" stop-color="#1d4ed8" />
+              <stop offset="100%" stop-color="#091326" />
+            </radialGradient>
+            <linearGradient id="gcrGoldRim" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fef08a" />
+              <stop offset="55%" stop-color="#facc15" />
+              <stop offset="100%" stop-color="#d97706" />
+            </linearGradient>
+            <linearGradient id="gcrOrbit" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ef4444" />
+              <stop offset="60%" stop-color="#f97316" />
+              <stop offset="100%" stop-color="#fde047" />
+            </linearGradient>
+            <clipPath id="gcrGlobeClip">
+              <circle cx="32" cy="32" r="26.5" />
+            </clipPath>
+          </defs>
+          <!-- Outer Illuminated Globe Sphere -->
+          <circle cx="32" cy="32" r="27.5" fill="url(#gcrGlobeGrad)" stroke="url(#gcrGoldRim)" stroke-width="3.2" />
+          <!-- Latitude & Longitude Meridians -->
+          <g clip-path="url(#gcrGlobeClip)" stroke="#7dd3fc" stroke-opacity="0.42" fill="none" stroke-width="1.3">
+            <ellipse cx="32" cy="32" rx="13" ry="26.5" />
+            <ellipse cx="32" cy="32" rx="22" ry="26.5" />
+            <path d="M5 23 Q32 27 59 23" />
+            <path d="M5 37 Q32 41 59 37" />
+          </g>
+          <!-- Global City Skyline Silhouette (Eiffel + Supertall Spire + Financial Towers) -->
+          <g clip-path="url(#gcrGlobeClip)">
+            <path d="M6 58 V37 H11 V31 L14 23 L17 31 V36 H21 V25 H27 V18 L32 10 L37 18 V24 H42 V29 H47 V21 H52 V35 H58 V58 Z" fill="#0b1220" stroke="#fde047" stroke-width="1.35" stroke-linejoin="round" />
+            <!-- Glowing Skyscraper Windows -->
+            <g fill="#fef08a">
+              <rect x="23" y="28" width="2.2" height="2.4" rx="0.5" />
+              <rect x="23" y="33" width="2.2" height="2.4" rx="0.5" />
+              <rect x="30.5" y="19" width="3" height="2.5" rx="0.5" />
+              <rect x="30.5" y="24" width="3" height="2.5" rx="0.5" />
+              <rect x="30.5" y="29" width="3" height="2.5" rx="0.5" />
+              <rect x="30.5" y="34" width="3" height="2.5" rx="0.5" />
+              <rect x="48.5" y="25" width="2.2" height="2.4" rx="0.5" />
+              <rect x="48.5" y="30" width="2.2" height="2.4" rx="0.5" />
+            </g>
+          </g>
+          <!-- Sweeping Global Express Flight & Transit Orbit Arc -->
+          <path d="M6 42 Q32 56 58 20" fill="none" stroke="url(#gcrOrbit)" stroke-width="3.2" stroke-linecap="round" />
+          <polygon points="59,17 52,21 56,22 57,26" fill="#fef08a" />
+          <!-- Top-Left Glass Specular Shine -->
+          <ellipse cx="22" cy="17" rx="7" ry="3.4" transform="rotate(-28 22 17)" fill="#ffffff" fill-opacity="0.32" />
+        </svg>
+      </div>
       <div class="marquee-titles">
-        <h1 id="marquee-h1">LIMMAT CITY RANSOM</h1>
+        <h1 id="marquee-h1">GLOBAL CITY RANSOM</h1>
       </div>
       <div class="header-buttons">
         <button id="btn-holiday" type="button" class="active" title="Toggle Christmas &amp; New Year Holiday Theme">🎄 HOLIDAY: ON</button>
         <button id="btn-lang" type="button" title="Switch Language: English / 中文 / Deutsch">LANG: EN</button>
-        <button id="btn-mission" type="button" title="Open Interactive Swiss Tactical Mission Guide (B / N)">MISSION GUIDE [B]</button>
-        <button id="btn-cantons" type="button" title="View All 26 Swiss Cantons &amp; Flags Progress (C)">CANTONS [C]</button>
-        <button id="btn-stats" type="button" title="Skill Level, Hero Skills, SwissPass &amp; Gear (Tab)">STATS [TAB]</button>
+        <button id="btn-mission" type="button" title="Open Interactive World &amp; Local Country Mission Guide (B / N)">MISSION GUIDE [B]</button>
+        <button id="btn-cantons" type="button" title="View All 27 Country Missions &amp; World Passport (C)">WORLD MISSIONS [C]</button>
+        <button id="btn-stats" type="button" title="Skill Level, Hero Skills, Swiss Watch &amp; Gear (Tab)">STATS [TAB]</button>
         <button id="btn-crt" type="button" title="Toggle Scanlines">CRT: OFF</button>
         <button id="btn-mute" type="button" title="Toggle Audio (M)">SOUND: ON [M]</button>
         <button id="btn-fullscreen" type="button" title="Toggle Browser Fullscreen">⛶ FULL</button>
@@ -36,7 +89,7 @@
       <div class="ctrl-group"><kbd>F</kbd> Robot / Tank / Jet &bull; <kbd>V</kbd>/<kbd>G</kbd> Bike &bull; <kbd>P</kbd> Paraglide &bull; <kbd>H</kbd> Swim/Hydrofly &bull; <kbd>Y</kbd> Watch</div>
       <div class="ctrl-group"><kbd>U</kbd> Use HP/MP Item</div>
       <div class="ctrl-group"><kbd>E</kbd> Shop / Station / Tank / Console</div>
-      <div class="ctrl-group"><kbd>B</kbd>/<kbd>N</kbd> Mission Guide <kbd>C</kbd> 26 Cantons <kbd>Tab</kbd> Stats</div>
+      <div class="ctrl-group"><kbd>B</kbd>/<kbd>N</kbd> Mission Guide <kbd>C</kbd> World Missions <kbd>Tab</kbd> Stats</div>
     </footer>
   </div>
 

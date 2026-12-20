@@ -1,7 +1,27 @@
 # Changelog
 
-All notable changes to **Limmat City Ransom: Operation Edelweiss** are documented in this file.
+All notable changes to **Global City Ransom** are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/).
+
+---
+
+## [3.1.0] — Global City Ransom Rebrand, 37 Real Multi-Terminal Airports, Global Street-View Streetscapes, Open-World Flights/Rail & 27 Country Missions
+
+### Added
+- **Global City Ransom Rebrand & New World Emblem (`index.html`, `js/game.js`, `js/sprites.js`, `js/heroes.js`)**:
+  - Officially renamed from *Limmat City Ransom* to **Global City Ransom** with a brand-new custom global emblem/logo replacing the Swiss-only flag icon, plus **Hong Kong** added as a front-page selectable starting city.
+- **37 Bespoke Real-World Multi-Terminal International Airports (`js/iso_world.js`, `js/open_world.js`)**:
+  - Replaced identical generic airport boxes with **37 unique real-life 3D terminal architectures** — including **Dubai DXB T3** titanium wing & gold ribs, **Shanghai PVG T1/T2** double gull-wing beam-string roof + magnolia **S1/S2 Satellite**, **Singapore Changi Jewel** toroidal diagrid glass dome with animated 40m Rain Vortex waterfall, **Beijing PEK T3** Foster crimson-gold dragon roof with triangular dragon-scale skylights, **Hong Kong HKG T1** Foster parallel barrel vaults, **London Heathrow T5** Rogers single-span wave & 87m mast ATC, **Paris CDG T1** circular brutalist *Camembert* drum with glass escalator tubes, **Madrid Barajas T4** undulating bamboo roof & rainbow Y-columns, **New York JFK TWA Flight Center / T5**, **SFO** SOM winged steel truss & Torch ATC, **Zürich-Kloten ZRH** Airside Center / The Circle / Midfield Dock E, **Genève GVA Aile Est** steel exoskeleton & solar roof, **Munich MAC Forum** PTFE tent, **Berlin BER** Prussian colonnade, **Stockholm Arlanda** twin terrazzo raven-cab ATC, **Vienna VIE** twisting spire ATC, **Amsterdam Schiphol**, **Oslo/Helsinki/Copenhagen/Dublin/Toronto/Vancouver/Sydney/Auckland** & more.
+  - Added **multi-terminal complexes** (NE Flagship Terminal + NW Sister Terminal + animated elevated **Inter-Terminal Skybridge / APM / AirTrain / Skytrain / Skymetro** + **18 Midfield Satellite Concourses** on adjacent airfield expansion tiles), authentic tarmac gate numbers, modern automatic sliding glass vestibules, and Swiss Mondaine clocks restricted strictly to Swiss airports.
+- **Real Google Street-View Global Streetscapes & 77 Bespoke 3D Landmarks (`js/iso_world.js`, `js/open_world.js`)**:
+  - Added **32 global city street-view profiles** with authentic local pavements (*Calçada Portuguesa*, Barcelona *Panot*, Amsterdam *klinkers*, Rome *sampietrini*, Seoul animated LED pedestrian curbs), road markings (Tokyo Shibuya diagonal scramble + `止まれ`, HK/SG yellow boxes & `望右 LOOK RIGHT`, London zigzags, Copenhagen blue bike carpets, Reykjavík rainbow street, Dubai `SALIK`), **8 regional street-lamp styles**, **Berlin `Ampelmännchen`** traffic signals, **5 new local street tree species**, and **25+ iconic 3D sidewalk props** (London K6 phone boxes, Paris *Colonnes Morris*, Tokyo vending machines, NYC steaming ConEdison chimneys, Seoul *Pocha* stalls, Dubai A/C bus shelters, Amsterdam `XXX` bollards, Rome *Nasoni* & Vespas, etc.).
+  - Audited **21 regional building facade textures**, fixed **per-cell 3D viaduct-behind-skyscraper depth sorting** so elevated highways never clip taller skyscrapers, rebuilt **Shanghai Lujiazui** (*Shanghai Tower*, *SWFC*, *Jin Mao*, *Oriental Pearl*) and 14+ other iconic landmarks, relocated **Zürich Airport (ZRH)** accurately to **Kloten (ZH)**, and added **Zürich Bahnhofstrasse** luxury boutiques, café terraces, fountains & overhead *Lucy* lights.
+- **Open-World Commercial Flights, Cross-Border Rail & Complete Global Transit (`js/open_world.js`, `js/game.js`, `js/audio.js`)**:
+  - Converted **international flights** and **cross-border express trains** into animated open-world journeys with takeoff/landing/rail SFX, map zoom-out to a live World Map trajectory, and smooth zoom-in on arrival.
+  - Expanded all **24 major global metro networks** (complete multi-line coverage), upgraded **Shanghai** with authentic local venues & strict grade-separated elevated/underground metro, enforced realistic direct flight routes (removing invalid direct PVG↔BSL), and unified all **142 zones** into the open world with smooth 3D building entrance portals.
+- **27 Country Missions, Local Currencies, 24-Genre Local Music & Hero-Class Scene Leaders (`js/story.js`, `js/data.js`, `js/rpg.js`, `js/audio.js`, `js/game.js`)**:
+  - Added dedicated missions for **all 27 countries** (*World Heroes*), real **local currencies & realistic cost-of-living shop pricing** across all 27 countries (including HUD wealth display), and **24 regional local BGM styles** matched to each city.
+  - Added **Hero-Class Scene Leaders** (distinct color, higher level, 4 hero skills, and tactical squad-coordination AI), scoped early-game `Lv-1..Lv+1` enemy balancing to `Lv < 6`, removed unused Halbtax/GA/EasyRide passes, and removed noisy level-up banners.
 
 ---
 

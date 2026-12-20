@@ -91,9 +91,9 @@
       halfFare: true,
       gaPass: false,
       perkSummary: {
-        en: "+12% Move Speed • 50% Half-Fare SBB Transit • [📮 DIPLOMATIC POUCH] Story Choices",
-        zh: "+12%移速 • 瑞士交通半价卡 • 解锁【📮 外交邮袋密道】专属剧情选项",
-        de: "+12% Tempo • Halbtax SBB-Rabatt • [📮 DIPLOMATENPOST] Story-Optionen"
+        en: "+12% Move Speed • Express Courier Bonus • [📮 DIPLOMATIC POUCH] Story Choices",
+        zh: "+12%移速 • 邮政特快加成 • 解锁【📮 外交邮袋密道】专属剧情选项",
+        de: "+12% Tempo • Express-Kurier Bonus • [📮 DIPLOMATENPOST] Story-Optionen"
       },
       shiftTitle: {
         en: "Express Federal Mail Escort",
@@ -1342,7 +1342,7 @@
         },
         epilogue: {
           en: `Elected by citizens from ${cnEn} to Bern, ${heroName} (${canton}) strengthened Switzerland's 26-Canton Direct Democracy and ended Syndicate corruption with enduring civic pride!`,
-          zh: `在从【${cnZh}】到伯尔尼全民的拥护下，${canton} 州英雄 ${heroName} 推动了瑞士 26 州直接民主改革，以卓越民意彻底根除了黑帮腐败！`,
+          zh: `在从【${cnZh}】到伯尔尼全民的拥护下，世界英雄 ${heroName} 推动了瑞士 26 州直接民主改革，以卓越民意彻底根除了黑帮腐败！`,
           de: `Gewählt von den Bürgern von ${cnDe} bis Bern stärkte ${heroName} (${canton}) die direkte Demokratie aller 26 Kantone und beendete die Krise mit bürgerlichem Stolz!`
         }
       };
@@ -1360,7 +1360,7 @@
         },
         epilogue: {
           en: `Despite setbacks, lockdown & blackout, ${heroName} (${canton}) refused to surrender. Leading the citizens out of the rubble, you forged a tougher, more resilient 26-Canton Confederation!`,
-          zh: `纵然历经任务失利、全城戒严与全国大停电，${canton} 州英雄 ${heroName} 始终没有放弃。你带领瑞士市民从废墟中浴火重生，铸就了更加坚韧的联邦！`,
+          zh: `纵然历经任务失利、全城戒严与全国大停电，世界英雄 ${heroName} 始终没有放弃。你带领瑞士市民从废墟中浴火重生，铸就了更加坚韧的联邦！`,
           de: `Trotz Lockdown und Blackout gab ${heroName} (${canton}) niemals auf und führte alle 26 Kantone aus der Asche in eine stärkere Zukunft!`
         }
       };
@@ -1916,9 +1916,14 @@
           sumLines.forEach((sl, si) => {
             drawCrispText(ctx, sl, 98, my + 46 + si * 16, { size: 11.5, color: "#e2e8f0", outline: null });
           });
+          const curRpgZone = game && window.ZCR && window.ZCR.ZONES ? window.ZCR.ZONES[game.zoneIndex || 0] : null;
+          const mRewTxt =
+            window.ZCR && window.ZCR.formatLocalMoney
+              ? window.ZCR.formatLocalMoney(m.rewardChf, curRpgZone, { signed: true, prettyPrice: true })
+              : `+CHF ${m.rewardChf}`;
           drawCrispText(
             ctx,
-            `🎯 Defeat ${m.goalKills} foes • ⏱️ ${m.timerSec}s • Reward: +CHF ${m.rewardChf} & +${m.rewardXp} XP`,
+            `🎯 Defeat ${m.goalKills} foes • ⏱️ ${m.timerSec}s • Reward: ${mRewTxt} & +${m.rewardXp} XP`,
             98,
             my + 86,
             { size: 11.5, family: FONT_MONO, color: "#86efac", outline: null }
@@ -1935,26 +1940,100 @@
         });
       }
 
-      // Right Column: Branching Fate Log (Shows every Success/Failure & How it Changed the Story!)
-      drawRoundedBox(ctx, 724, topY, 494, H - topY - 82, 12, "#111b2e", "#facc15", 1.8);
-      drawCrispText(ctx, `📖 STORY FATE LOG (✓ ${rpg.succeededCount} Won • ✗ ${rpg.failedCount} Failed)`, 744, topY + 28, {
+      // Right Column: Active Local Country Mission Card + Branching Fate Log
+      const curZoneObj = game && window.ZCR && window.ZCR.ZONES ? window.ZCR.ZONES[game.zoneIndex || 0] : null;
+      const localCm =
+        curZoneObj && window.ZCR && window.ZCR.getCountryMissionForZone
+          ? window.ZCR.getCountryMissionForZone(curZoneObj)
+          : null;
+      const localCmSt =
+        localCm && game && game.story && window.ZCR && window.ZCR.getCountryMissionState
+          ? window.ZCR.getCountryMissionState(game.story, localCm.country)
+          : null;
+      const doneCountries =
+        game && game.story && window.ZCR && window.ZCR.getCompletedCountryMissionsCount
+          ? window.ZCR.getCompletedCountryMissionsCount(game.story)
+          : 0;
+      const totalCountries = window.ZCR && window.ZCR.COUNTRY_MISSIONS ? window.ZCR.COUNTRY_MISSIONS.length : 27;
+
+      const cardH = localCm ? 156 : 0;
+      if (localCm && localCmSt) {
+        drawRoundedBox(
+          ctx,
+          724,
+          topY,
+          494,
+          cardH - 8,
+          12,
+          localCmSt.completed ? "#052e16" : "#111b2e",
+          localCmSt.completed ? "#4ade80" : "#38bdf8",
+          2
+        );
+        if (window.ZCR && window.ZCR.drawCountryFlag) {
+          window.ZCR.drawCountryFlag(ctx, localCm.country, 742, topY + 12, 22);
+        }
+        drawCrispText(
+          ctx,
+          fitSingleLine(
+            ctx,
+            `${localCm.flag} ${L(localCm.countryName).toUpperCase()} • ${L(localCm.title)}`,
+            426,
+            13.5
+          ),
+          782,
+          topY + 28,
+          { size: 13.5, color: localCmSt.completed ? "#86efac" : "#fde047" }
+        );
+        const cmLines = wrapCanvasText(ctx, L(localCm.briefing), 456, 11.2, 2);
+        cmLines.forEach((bl, bi) => {
+          drawCrispText(ctx, bl, 742, topY + 52 + bi * 16, { size: 11.2, color: "#cbd5e1", outline: null });
+        });
+        const kNow = Math.min(localCm.killTarget || 4, localCmSt.kills || 0);
+        const kReq = localCm.killTarget || 4;
+        const stepStr =
+          `${kNow >= kReq ? "✅" : "⚔️"} ${kNow}/${kReq}  •  ` +
+          `${localCmSt.leaderDefeated ? "✅" : "👑"} Leader  •  ` +
+          `${localCmSt.exploredLocal ? "✅" : "🚇"} Hub/Shop`;
+        drawCrispText(ctx, stepStr, 742, topY + 104, {
+          size: 12,
+          family: FONT_MONO,
+          color: localCmSt.completed ? "#4ade80" : "#7dd3fc",
+          outline: null
+        });
+        const localRewStr =
+          window.ZCR && window.ZCR.formatLocalMoney
+            ? window.ZCR.formatLocalMoney(localCm.rewardChf, localCm.country, { signed: true, prettyPrice: true })
+            : `+CHF ${localCm.rewardChf}`;
+        drawCrispText(
+          ctx,
+          `🌍 ${doneCountries}/${totalCountries} Countries [C]  •  Reward: ${localRewStr} & +1 LV`,
+          742,
+          topY + 128,
+          { size: 11.2, family: FONT_MONO, color: "#fde047", outline: null }
+        );
+      }
+
+      const logY = topY + cardH;
+      drawRoundedBox(ctx, 724, logY, 494, H - logY - 82, 12, "#111b2e", "#facc15", 1.8);
+      drawCrispText(ctx, `📖 STORY FATE LOG (✓ ${rpg.succeededCount} Won • ✗ ${rpg.failedCount} Failed)`, 744, logY + 28, {
         size: 15,
         color: "#fde047"
       });
       if (rpg.completedMissions.length === 0) {
-        drawCrispText(ctx, "No story outcomes logged yet.", 744, topY + 66, { size: 13.5, color: "#94a3b8", outline: null });
-        drawCrispText(ctx, "Accept an Act 1 mission on the left!", 744, topY + 94, { size: 13, color: "#cbd5e1", outline: null });
-        drawCrispText(ctx, "Both SUCCESS and FAILURE change Switzerland's path.", 744, topY + 122, { size: 12.5, color: "#7dd3fc", outline: null });
+        drawCrispText(ctx, "No story outcomes logged yet.", 744, logY + 62, { size: 13.5, color: "#94a3b8", outline: null });
+        drawCrispText(ctx, "Accept an Act 1 mission on the left or fight locally!", 744, logY + 88, { size: 13, color: "#cbd5e1", outline: null });
+        drawCrispText(ctx, "Every country has its own local mission — press [C] for Passport.", 744, logY + 114, { size: 12, color: "#7dd3fc", outline: null });
       } else {
-        rpg.completedMissions.slice(0, 5).forEach((entry, i) => {
-          const ey = topY + 46 + i * 68;
-          drawRoundedBox(ctx, 740, ey, 462, 60, 8, entry.succeeded ? "#052e16" : "#450a0a", entry.succeeded ? "#4ade80" : "#f87171", 1.5);
-          drawCrispText(ctx, `${entry.succeeded ? "✓" : "✗"} ${L(entry.title)}`, 754, ey + 23, {
+        const maxRows = localCm ? 3 : 5;
+        rpg.completedMissions.slice(0, maxRows).forEach((entry, i) => {
+          const ey = logY + 44 + i * 64;
+          drawRoundedBox(ctx, 740, ey, 462, 56, 8, entry.succeeded ? "#052e16" : "#450a0a", entry.succeeded ? "#4ade80" : "#f87171", 1.5);
+          drawCrispText(ctx, `${entry.succeeded ? "✓" : "✗"} ${L(entry.title)}`, 754, ey + 22, {
             size: 12.5,
             color: entry.succeeded ? "#86efac" : "#fca5a5",
             outline: null
           });
-          drawCrispText(ctx, L(entry.note).slice(0, 56), 754, ey + 45, {
+          drawCrispText(ctx, L(entry.note).slice(0, 56), 754, ey + 42, {
             size: 11,
             color: "#e2e8f0",
             outline: null
@@ -2032,15 +2111,20 @@
       });
 
       const doneCantons = game && game.completedCantons ? game.completedCantons.size : 0;
+      const doneCountries =
+        game && game.story && window.ZCR && window.ZCR.getCompletedCountryMissionsCount
+          ? window.ZCR.getCompletedCountryMissionsCount(game.story)
+          : 0;
+      const totalCountries = window.ZCR && window.ZCR.COUNTRY_MISSIONS ? window.ZCR.COUNTRY_MISSIONS.length : 27;
       const doneOps = window.ZCR && window.ZCR.getCompletedSpecialOpsCount && game && game.story
         ? window.ZCR.getCompletedSpecialOpsCount(game.story)
         : 0;
       drawCrispText(
         ctx,
         L({
-          en: `🌍 Progress: Special Ops ${doneOps}/${ops.length}  •  26 Swiss Cantons: ${doneCantons}/26  •  Tip: Also available at any Station [E] -> ★ SPECIAL OPS`,
-          de: `🌍 Fortschritt: Spezial-Ops ${doneOps}/${ops.length}  •  26 Kantone: ${doneCantons}/26  •  Tipp: Auch am Bahnhof [E] -> ★ SPEZIAL-OPS`,
-          zh: `🌍 进度：特战任务 ${doneOps}/${ops.length}  •  瑞士26州徽：${doneCantons}/26  •  提示：也可在任意车站 [E] -> ★ 特战任务与街机副本 前往`
+          en: `🌍 World Missions: ${doneCountries}/${totalCountries} [C]  •  Special Ops: ${doneOps}/${ops.length}  •  🇨🇭 Swiss Cantons: ${doneCantons}/26`,
+          de: `🌍 Weltmissionen: ${doneCountries}/${totalCountries} [C]  •  Spezial-Ops: ${doneOps}/${ops.length}  •  🇨🇭 Kantone: ${doneCantons}/26`,
+          zh: `🌍 全球任务: ${doneCountries}/${totalCountries} [C]  •  特战副本: ${doneOps}/${ops.length}  •  🇨🇭 瑞士州徽: ${doneCantons}/26`
         }),
         84,
         H - 96,
@@ -2052,7 +2136,7 @@
     const closeBtn = { x: 62, y: H - 68, w: W - 124, h: 36 };
     rpg._uiRects.closeBtn = closeBtn;
     drawRoundedBox(ctx, closeBtn.x, closeBtn.y, closeBtn.w, closeBtn.h, 8, "#1e293b", "#64748b", 1.5);
-    drawCrispText(ctx, "[1/2] Switch Tabs   •   [B / ESC] Resume Adventure   •   Success & Failure both branch Switzerland's story!", W / 2, H - 45, {
+    drawCrispText(ctx, "[1/2] Switch Tabs   •   [C] 27-Country Passport   •   [B / ESC] Resume Adventure!", W / 2, H - 45, {
       size: 13.5,
       align: "center",
       color: "#cbd5e1",

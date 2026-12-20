@@ -1,4 +1,4 @@
-// Swiss City Ransom: Global Mission Impossible HD — Main Gameplay, Story Chapters, Elevators, TGV/United Flights & Combat
+// Global City Ransom: World Heroes & Open-World Global City RPG — Main Gameplay, Story Chapters, Elevators, Transit & Combat
 (function () {
   "use strict";
 
@@ -11,6 +11,9 @@
     getZoneName,
     getZoneSubtitle,
     SHOPS,
+    formatLocalMoney,
+    getCurrencyForZone,
+    getEffectiveShopItemPriceChf,
     TRANSIT_MODES,
     WEAPON_TYPES,
     HERO_SKILLS,
@@ -72,6 +75,11 @@
     getLineRouteDetails,
     computeSwissFare,
     createStoryState,
+    COUNTRY_MISSIONS,
+    getCountryMissionByCode,
+    getCountryMissionForZone,
+    getCountryMissionState,
+    getCompletedCountryMissionsCount,
     getCurrentMission,
     getSpecialMissionById,
     getGuideEntries,
@@ -84,6 +92,7 @@
     drawRoundedBox,
     drawCrispText,
     drawSwissFlag,
+    drawGlobalCityLogo,
     drawCantonFlag,
     drawWeaponSprite,
     drawCoin,
@@ -168,14 +177,22 @@
     getOpenWorldRoadElevation,
     resolveViaductLayerMovement,
     drawOpenWorldViaductDecks,
+    renderOpenWorldLayeredRenderables,
     getCityTransitAgency,
     getDistrictStreetNames,
     isVehicleAtStationStop,
     getLaneOffsetForKind,
     isOpenWorldZone,
+    isSpecialArenaZone,
+    isSpecialArenaActive,
+    getSpecialArenaConfig,
+    getSwissOpenWorldHostZone,
+    getSpecialArenaHostMeta,
+    getOpenWorldBuildingPortals,
     getDistrictByZoneId,
     getExactCityCellAt,
     getDistrictAt,
+    getOpenWorldShopDoors,
     setOpenWorldRegionForZone,
     getOpenWorldRegion,
     getOpenWorldRegionMeta,
@@ -187,9 +204,18 @@
     isOpenWorldWater,
     createOpenWorldTrams,
     updateOpenWorldTrams,
+    drawOpenWorldTram3D,
     drawOpenWorldGround,
     pushOpenWorldRenderables,
     drawOpenWorldMinimap,
+    getZoneGeoCoord,
+    computeGeoDistanceKm,
+    sampleGreatCircleRoute,
+    drawIsoFlyingAirliner3D,
+    drawOpenWorldGlobalFlightMap,
+    getRailOperatorLivery,
+    sampleRailRoutePoints,
+    drawOpenWorldGlobalRailMap,
     syncAndUpdateOpenWorldPedestrians,
     syncAndUpdateOpenWorldTraffic,
     drawCaptiveRoli,
@@ -218,10 +244,21 @@
   function isBayAreaOpenWorld() {
     return Boolean(game.openWorldMode && getOpenWorldRegion && getOpenWorldRegion() === "bay_area");
   }
+  function isSpecialArenaOpenWorld() {
+    return Boolean(game.openWorldMode && isSpecialArenaActive && isSpecialArenaActive());
+  }
   function getWorldMinZ() {
+    if (isSpecialArenaOpenWorld()) {
+      const ac = getSpecialArenaConfig ? getSpecialArenaConfig() : null;
+      return ac ? ac.minZ : Z_MIN;
+    }
     return game.openWorldMode ? 55 : Z_MIN;
   }
   function getWorldMaxZ() {
+    if (isSpecialArenaOpenWorld()) {
+      const ac = getSpecialArenaConfig ? getSpecialArenaConfig() : null;
+      return ac ? ac.maxZ : Z_MAX;
+    }
     return game.openWorldMode ? getCurOpenWorldH() - 55 : Z_MAX;
   }
   // Computes exact on-screen horizontal facing (+1 Right / -1 Left) for ANY (dx, dz) motion vector!
@@ -257,6 +294,10 @@
     }
   }
   function getWorldMaxX(zone) {
+    if (isSpecialArenaOpenWorld()) {
+      const ac = getSpecialArenaConfig ? getSpecialArenaConfig() : null;
+      return ((ac && ac.width) || (zone && zone.width) || 2400) - 42;
+    }
     return game.openWorldMode ? getCurOpenWorldW() - 55 : ((zone && zone.width) || 2400) - 42;
   }
 
@@ -649,7 +690,7 @@
         return;
       }
       const GL = GUIDE_LAYOUT;
-      const entries = getGuideEntries ? getGuideEntries(game.story) : [];
+      const entries = getGuideEntries ? getGuideEntries(game.story, game.zoneIndex) : [];
       if (GL && entries.length > 0) {
         // 1. Click a Mission Row in Left Sidebar
         if (mx >= GL.listX && mx <= GL.listX + GL.listW) {
@@ -710,7 +751,7 @@
 
     if (game.mode === "victory") {
       game.mode = "street";
-      audio.playMusic("street");
+      audio.playMusic(getZoneLocalMusic(ZONES[game.zoneIndex]));
       return;
     }
 
@@ -813,9 +854,6 @@
     if (game.mode === "transit_menu") {
       const ts = game.transitState;
       if (my >= 90 && my <= 140) {
-        if (mx >= 58 && mx <= 336) return buySwissPassCard("halbtax");
-        if (mx >= 348 && mx <= 626) return buySwissPassCard("ga");
-        if (mx >= 638 && mx <= 924) return toggleEasyRide();
         if (mx >= 936 && mx <= 1222) return buyTransitSwisslos();
       }
 
@@ -969,6 +1007,8 @@
     openWorldTrams: createOpenWorldTrams ? createOpenWorldTrams() : [],
     openWorldExpressRide: null,
     openWorldRegaFlight: null,
+    openWorldAirFlight: null,
+    openWorldRailTrip: null,
     selfDriveNav: null,
     openWorldSpawnedDistricts: new Set(),
     hitstopTimer: 0,
@@ -1156,7 +1196,7 @@
       rootTimer: 0,
       slowTimer: 0,
       ccImmuneTimer: 0,
-      chf: 65,
+      chf: 180,
       shirt: "#3b0764",
       pants: "#1e1b4b",
       skin: "#d8b4fe",
@@ -1255,7 +1295,6 @@
       addHitSparks(p.x - game.camX, p.z - p.y - 44, "#fde047", 20);
       addHitSparks(p.x - game.camX, p.z - p.y - 68, "#ffffff", 12);
     }
-    addFloatText(unlockMsg, p.x - game.camX, p.z - p.y - 128, "#fde047");
   }
 
   function openCitySelectNewGame() {
@@ -1640,6 +1679,9 @@
         game.isoCamX = game.player.x;
         game.isoCamZ = game.player.z;
         game.camX = Math.max(0, Math.min(getCurOpenWorldW() - VIEW_W, game.player.x - VIEW_W * 0.5));
+        game.openWorldSpawnedDistricts = new Set();
+        game.enemies = [];
+        game.currentSubDistrictKey = getOpenWorldDistrictKey(subD);
         spawnOpenWorldDistrictEnemies(subD);
         // Ensure a grounded Serendipity ? Box sits cleanly right on this district's safe north sidewalk plaza!
         if (Array.isArray(game.mysteryBoxes) && !game.mysteryBoxes.some((mb) => Math.hypot(mb.x - (subD.ox + 848), mb.z - (subD.oz + 312)) < 400)) {
@@ -1665,7 +1707,12 @@
     }
     syncHeaderButtonStates();
     audio.sfxMissionComplete();
-    audio.playMusic("street");
+    audio.playMusic(getZoneLocalMusic(ZONES[game.zoneIndex]));
+  }
+
+  function getZoneLocalMusic(z) {
+    if (audio && audio.getMusicTrackForZone) return audio.getMusicTrackForZone(z);
+    return (z && z.music) || "street";
   }
 
   function getActiveZone() {
@@ -1684,27 +1731,52 @@
     const isHydro = Boolean(tpl.isHydroflying);
     const pLv = game.player ? game.player.level : 1;
 
-    // Challenging Enemy Level, Tougher HP/Attack, Enemy MP, and Steeper Level-Scaled XP & Dropped CHF!
-    let scaledLv = (tpl.level || 1) + (outfitZone && outfitZone.levelBonus ? outfitZone.levelBonus : 0);
-    if (tpl.type === "boss") {
-      scaledLv = Math.max(tpl.level, pLv + 3);
-    } else if (tpl.isAirportCriminal) {
-      scaledLv = Math.max(tpl.level, pLv + 2);
-    } else if (pLv >= 2) {
-      const tierBonus = tpl.level >= 3 ? 1 : 0;
-      scaledLv = Math.max(tpl.level, pLv + tierBonus);
+    // Dynamic Level Scaling:
+    // - Beginner / Early Game (player.level < 6): STRICTLY keep ALL enemies in [max(1, pLv - 1) .. pLv + 1]!
+    // - Veteran / Endgame (player.level >= 6): LIFT the ±1 cap so tougher zones, archetypes, Scene Leaders & bosses
+    //   scale well above player.level (pLv+1 .. pLv+5+) to truly challenge Lv.6+ Ultimates, gear & stats!
+    const minEnemyLv = Math.max(1, pLv - 1);
+    const baseTplLv = Math.max(1, tpl.level || 1);
+    const isBossClass = Boolean(tpl.type === "boss" || tpl.isAirportCriminal || tpl.isNuclearBoss || tpl.isBunkerBoss);
+    let scaledLv;
+    if (pLv < 6) {
+      if (isBossClass) {
+        scaledLv = pLv + 1;
+      } else if (pLv <= 1) {
+        scaledLv = 1;
+      } else {
+        // Lighter templates & early zones sit at player.level - 1; tougher archetypes sit at player.level
+        const isLighter = baseTplLv <= 2 && !(outfitZone && outfitZone.levelBonus > 0);
+        scaledLv = isLighter ? minEnemyLv : pLv;
+      }
+      scaledLv = Math.max(minEnemyLv, Math.min(pLv + 1, scaledLv));
+    } else {
+      // Lv 6+ Uncapped Challenge Scaling!
+      const zoneBonus =
+        (outfitZone && outfitZone.levelBonus ? outfitZone.levelBonus : 0) +
+        (outfitZone && (outfitZone.isIntlAirport || outfitZone.isPrimeTower || outfitZone.isAirBaseZone || outfitZone.isTankBattleZone || outfitZone.isNuclearPlantZone || outfitZone.isBunkerZone) ? 2 : 0) +
+        (outfitZone && outfitZone.country && outfitZone.country !== "CH" ? 1 : 0);
+      if (isBossClass) {
+        scaledLv = Math.max(baseTplLv, pLv + 3 + Math.min(3, zoneBonus));
+      } else {
+        const archExtra = baseTplLv >= 5 ? 3 : baseTplLv >= 3 ? 2 : 1;
+        scaledLv = Math.max(baseTplLv, pLv + archExtra + Math.min(3, Math.floor(zoneBonus * 0.7)));
+      }
     }
 
-    const lvGain = Math.max(0, scaledLv - (tpl.level || 1));
-    const scaledHp = Math.round(tpl.hp * (1 + lvGain * 0.62 + Math.pow(lvGain, 1.28) * 0.14));
-    const scaledDmg = Math.round(tpl.damage * (1 + lvGain * 0.34));
-    const scaledXp = Math.round((tpl.xp || 24) * (1 + (scaledLv - 1) * 0.68 + Math.max(0, scaledLv - 4) * 0.25));
-    const moneyMult = 1 + (scaledLv - 1) * 0.9 + Math.max(0, scaledLv - 5) * 0.55;
+    // Normalize archetype HP & damage cleanly to scaledLv (scales BOTH down at Lv.1 and up at higher levels!)
+    const normHp1 = tpl.hp / (1 + (baseTplLv - 1) * 0.55);
+    const normDmg1 = tpl.damage / (1 + (baseTplLv - 1) * 0.28);
+    const lvStep = Math.max(0, scaledLv - 1);
+    const scaledHp = Math.max(24, Math.round(normHp1 * (1 + lvStep * 0.60 + Math.pow(lvStep, 1.24) * 0.12)));
+    const scaledDmg = Math.max(5, Math.round(normDmg1 * (1 + lvStep * 0.30)));
+    const scaledXp = Math.round((tpl.xp || 24) * (1 + lvStep * 0.58 + Math.max(0, scaledLv - 4) * 0.22));
+    const moneyMult = 1 + lvStep * 0.85 + Math.max(0, scaledLv - 5) * 0.50;
     const scaledCoins = [
       Math.round(tpl.coins[0] * moneyMult),
       Math.round(tpl.coins[1] * moneyMult)
     ];
-    const maxMp = 30 + scaledLv * 14;
+    const maxMp = 28 + scaledLv * 14;
 
     // Assign Tactical Squad Roles & Hero-Like Crowd-Control / Support Skill Kits to Enemies!
     let enemySkills = ["storm_bolt", "dizzy_star"];
@@ -1918,10 +1990,143 @@
     };
   }
 
+  // --- HERO-CLASS SCENE LEADER SYSTEM (SPECIAL COLOR + HIGHER LEVEL + 4 HERO SKILLS + TACTICAL COMMANDER WISDOM!) ---
+  const LEADER_SKILL_KITS = {
+    boxer:         { title: "CHAMPION BOXER",      skills: ["boxer_dash_straight", "dizzy_star", "tactical_order", "boxer_flurry"] },
+    karate:        { title: "KARATE GRANDMASTER",  skills: ["karate_hadou", "karate_dragon_uppercut", "squad_roar", "karate_hurricane"] },
+    soldier:       { title: "STRIKE COMMANDER",    skills: ["sonic_blade", "flash_kick", "tactical_order", "shockwave"] },
+    gym_bro:       { title: "IRON TITAN CAPTAIN",  skills: ["gym_slam", "storm_bolt", "squad_roar", "cyclone_lariat"] },
+    matrix_agent:  { title: "AGENT PRIME",         skills: ["matrix_dash", "mana_burn", "wind_walk", "bladestorm"] },
+    axe_gang:      { title: "AXE WARLORD",         skills: ["axe_throw", "cripple_slow", "squad_roar", "bladestorm"] },
+    mech_bot:      { title: "CYBER ARCHON",        skills: ["mech_laser", "cripple_slow", "squad_heal", "chain_lightning"] },
+    enemy_drone:   { title: "SWARM OVERMIND",      skills: ["mech_laser", "cripple_slow", "tactical_order", "chain_lightning"] },
+    terrorist_tank:{ title: "ARMORED COMMANDER",   skills: ["shockwave", "storm_bolt", "tactical_order", "avatar"] },
+    enemy_jet:     { title: "ACE SQUADRON LEAD",   skills: ["chain_lightning", "dizzy_star", "tactical_order", "frost_nova"] },
+    biker:         { title: "ROAD WARLORD",        skills: ["storm_bolt", "dizzy_star", "tactical_order", "bladestorm"] },
+    zombie:        { title: "NECRO FLAG CAPTAIN",  skills: ["cripple_slow", "entangle", "squad_heal", "frost_nova"] },
+    beast:         { title: "ALPHA PACKLORD",      skills: ["shockwave", "entangle", "squad_roar", "avatar"] },
+    default:       { title: "SQUAD CAPTAIN",       skills: ["frost_nova", "mana_burn", "squad_heal", "chain_lightning"] }
+  };
+
+  function getLeaderKitForEnemy(e) {
+    if (!e) return LEADER_SKILL_KITS.default;
+    if (e.isBoxer) return LEADER_SKILL_KITS.boxer;
+    if (e.isKarate) return LEADER_SKILL_KITS.karate;
+    if (e.isSoldier || e.type === "terrorist_commando" || e.type === "terrorist_heavy") return LEADER_SKILL_KITS.soldier;
+    if (e.isGymBro) return LEADER_SKILL_KITS.gym_bro;
+    if (e.isMatrixAgent) return LEADER_SKILL_KITS.matrix_agent;
+    if (e.isAxeGang) return LEADER_SKILL_KITS.axe_gang;
+    if (e.isMechBot) return LEADER_SKILL_KITS.mech_bot;
+    if (e.beastKind === "enemy_drone") return LEADER_SKILL_KITS.enemy_drone;
+    if (e.isEnemyTank || e.beastKind === "terrorist_tank" || e.beastKind === "heavy_tank") return LEADER_SKILL_KITS.terrorist_tank;
+    if (e.beastKind === "enemy_jet" || e.beastKind === "sky_gunship" || e.isParagliding) return LEADER_SKILL_KITS.enemy_jet;
+    if (e.isMotoGang) return LEADER_SKILL_KITS.biker;
+    if (e.isZombie) return LEADER_SKILL_KITS.zombie;
+    if (e.isBeast) return LEADER_SKILL_KITS.beast;
+    return LEADER_SKILL_KITS.default;
+  }
+
+  function promoteSceneLeader(squad, zone) {
+    if (!Array.isArray(squad) || squad.length === 0) return null;
+    // Pick only regular squad members (never story bosses or airport fugitives)
+    const eligible = squad.filter(
+      (e) => e && e.state !== "ko" && e.type !== "boss" && !e.isAirportCriminal && !e.isNuclearBoss && !e.isBunkerBoss && !e.isTurret
+    );
+    if (eligible.length === 0) return null;
+    // Already has a living Scene Leader in this squad? Keep it unique!
+    const existing = eligible.find((e) => e.isSceneLeader);
+    if (existing) return existing;
+
+    // Smart leader selection: Ace Commander Viper in Air Base, Flag Wave Zombie in PvZ, Elite Siege Tank in Battle City, else squad center anchor!
+    let lead =
+      eligible.find((e) => e.name === "ACE COMMANDER VIPER") ||
+      eligible.find((e) => e.zombieVariant === "flag") ||
+      eligible.find((e) => e.name === "ELITE SIEGE TANK") ||
+      eligible[Math.floor(eligible.length / 2)];
+    if (!lead) return null;
+
+    const kit = getLeaderKitForEnemy(lead);
+    const maxRegularLv = eligible.reduce((m, f) => Math.max(m, f.level || 1), 1);
+
+    // Special High-Contrast Royal Hero Color Palette (auto-contrasts against regular squad shirt!)
+    const regShirt = String(lead.shirt || "").toLowerCase();
+    const squadAlreadyRed = /#(7f1d1d|991b1b|b91c1c|dc2626|ef4444|be123c|e11d48|9f1239)/.test(regShirt);
+    const heroShirt = squadAlreadyRed ? "#6d28d9" : "#b91c1c"; // Imperial Royal Purple vs Royal Crimson!
+    const heroPants = squadAlreadyRed ? "#0f172a" : "#1e1b4b";
+    const heroHair = "#fde047"; // Radiant Hero Gold crest!
+    const heroAura = squadAlreadyRed ? "#c084fc" : "#facc15";
+    const heroAccent = squadAlreadyRed ? "#a855f7" : "#f59e0b";
+
+    lead.isSceneLeader = true;
+    lead.isElite = true;
+    lead.leaderTitle = kit.title;
+    lead.leaderColor = heroShirt;
+    lead.leaderAura = heroAura;
+    lead.leaderAccent = heroAccent;
+    lead.shirt = heroShirt;
+    lead.pants = heroPants;
+    lead.hair = heroHair;
+    const pLv = game.player ? game.player.level : 1;
+    const prevLeadLv = lead.level || 1;
+    if (pLv < 6) {
+      lead.level = pLv + 1; // Beginner bracket (< Lv 6): strictly within [level-1 .. level+1]!
+      lead.maxHp = Math.round(lead.maxHp * (lead.name === "ACE COMMANDER VIPER" ? 1.15 : 1.35));
+      lead.damage = Math.round(lead.damage * 1.12);
+      lead.skillCd = 75;
+    } else {
+      // Veteran / Endgame (>= Lv 6): uncapped Hero-Class Squad Captain (+2 above max grunt, at least pLv + 3)!
+      lead.level = Math.max(maxRegularLv + 2, pLv + 3);
+      const extraLvBoost = Math.max(0, lead.level - prevLeadLv);
+      lead.maxHp = Math.round(lead.maxHp * (1.48 + extraLvBoost * 0.08));
+      lead.damage = Math.round(lead.damage * (1.18 + extraLvBoost * 0.04));
+      lead.skillCd = 48;
+    }
+    lead.hp = lead.maxHp;
+    lead.maxMp = Math.max(90, 56 + lead.level * 18);
+    lead.mp = lead.maxMp;
+    lead.speed = (lead.speed || 2.2) * 1.05;
+    lead.scale = Math.max(lead.scale || 1, lead.isEnemyTank ? 1.14 : 1.18);
+    lead.xp = Math.round((lead.xp || 30) * 1.75);
+    if (Array.isArray(lead.coins) && lead.coins.length >= 2) {
+      lead.coins = [Math.round(lead.coins[0] * 1.8), Math.round(lead.coins[1] * 2.0)];
+    }
+    lead.skillBadge = "👑";
+    lead.squadRole = "leader";
+    lead.leaderSkills = [...kit.skills];
+    lead.enemySkills = [...kit.skills];
+    lead.leaderSkillCds = {};
+    lead.leaderSkillsUsed = new Set();
+    lead.leaderTactic = "pincer_surround";
+    lead.leaderOrderCd = 95;
+    lead.leaderWisdom = 100;
+    return lead;
+  }
+
+  function getOpenWorldDistrictKey(dist) {
+    if (!dist) return null;
+    return dist.subDistrict ? `${dist.zoneId}_${dist.subDistrict.id}` : dist.zoneId;
+  }
+
+  function resolveOpenWorldDistrictByKey(dKey) {
+    if (typeof dKey === "string" && dKey.includes("_")) {
+      const idx = dKey.indexOf("_");
+      const zid = parseInt(dKey.slice(0, idx), 10);
+      const sid = dKey.slice(idx + 1);
+      if (window.ZCR && window.ZCR.getCitySubDistrictById) {
+        return window.ZCR.getCitySubDistrictById(zid, sid);
+      }
+      if (zid === 24 && window.ZCR && window.ZCR.getShanghaiSubDistrictById) {
+        return window.ZCR.getShanghaiSubDistrictById(sid);
+      }
+    }
+    return getDistrictByZoneId ? getDistrictByZoneId(dKey) : null;
+  }
+
   function spawnOpenWorldDistrictEnemies(dist) {
     if (!dist || !game.player) return;
     if (!game.openWorldSpawnedDistricts) game.openWorldSpawnedDistricts = new Set();
     const p = game.player;
+    const dKey = getOpenWorldDistrictKey(dist);
 
     // Ensure EVERY entered Open-World district has its own grounded, easy-to-hit Serendipity (?) Box on the street!
     if (!Array.isArray(game.mysteryBoxes)) game.mysteryBoxes = [];
@@ -1946,26 +2151,27 @@
       if (en.state === "ko" || en.hp <= 0) continue;
       if (Math.hypot(en.x - p.x, en.z - p.z) <= 2400) {
         kept.push(en);
-        if (en.openWorldDistrictId !== undefined) survivingDistricts.add(en.openWorldDistrictId);
+        const enKey = en.openWorldDistrictKey !== undefined ? en.openWorldDistrictKey : en.openWorldDistrictId;
+        if (enKey !== undefined) survivingDistricts.add(enKey);
       }
     }
     game.enemies = kept;
-    for (const prevId of Array.from(game.openWorldSpawnedDistricts)) {
-      if (prevId !== dist.zoneId && !survivingDistricts.has(prevId)) {
-        const prevDist = getDistrictByZoneId ? getDistrictByZoneId(prevId) : null;
-        if (prevDist && Math.hypot(prevDist.cx - p.x, prevDist.cz - p.z) > 2200) {
-          game.openWorldSpawnedDistricts.delete(prevId);
+    for (const prevKey of Array.from(game.openWorldSpawnedDistricts)) {
+      if (prevKey !== dKey && !survivingDistricts.has(prevKey)) {
+        const prevDist = resolveOpenWorldDistrictByKey(prevKey);
+        if (!prevDist || Math.hypot(prevDist.cx - p.x, prevDist.cz - p.z) > 2200) {
+          game.openWorldSpawnedDistricts.delete(prevKey);
         }
       }
     }
 
-    if (game.openWorldSpawnedDistricts.has(dist.zoneId)) return;
-    game.openWorldSpawnedDistricts.add(dist.zoneId);
+    if (game.openWorldSpawnedDistricts.has(dKey)) return;
+    game.openWorldSpawnedDistricts.add(dKey);
 
     const zone = ZONES[dist.zoneId];
     if (!zone) return;
     if (!game.zoneRespawnState) game.zoneRespawnState = {};
-    const respKey = getRespawnKey(dist.zoneId, 0);
+    const respKey = dist.subDistrict ? `${dist.zoneId}_${dist.subDistrict.id}_0` : getRespawnKey(dist.zoneId, 0);
     let zResp = game.zoneRespawnState[respKey];
     if (zResp && zResp.killedSlots && zResp.killedSlots.size > 0) {
       if (zResp.playerHasLeftSinceKill && (game.nocturnalEpochs || 0) > (zResp.lastKillEpoch || 0)) {
@@ -1999,8 +2205,9 @@
           [dist.ox + 640, zone.hasSwimmableLake ? dist.oz + 660 : dist.oz + 835]
         ];
 
+    const spawnedDistrictSquad = [];
     streetSpots.forEach(([sx, sz], i) => {
-      const slotKey = `ow_${dist.zoneId}_${i}`;
+      const slotKey = `ow_${dKey}_${i}`;
       if (zResp && zResp.killedSlots && zResp.killedSlots.has(slotKey)) return;
       if (Math.hypot(sx - p.x, sz - p.z) < 150) return;
       const foe = spawnEnemy(pureType, sx, sz, isWaterSquad, zone);
@@ -2015,13 +2222,18 @@
         foe.z = res.z;
       }
       foe.spawnSlotKey = slotKey;
+      foe.respawnKey = respKey;
+      foe.openWorldDistrictKey = dKey;
       foe.openWorldDistrictId = dist.zoneId;
       game.enemies.push(foe);
+      spawnedDistrictSquad.push(foe);
     });
+    promoteSceneLeader(spawnedDistrictSquad, zone);
 
     if (zone.airportCode && ["ZRH", "BSL", "GVA"].includes(zone.airportCode) && !game.caughtAirports.has(zone.airportCode)) {
       const fug = spawnEnemy("fugitive", dist.ox + 990, dist.oz + 540, false, zone);
       if (fug) {
+        fug.openWorldDistrictKey = dKey;
         fug.openWorldDistrictId = dist.zoneId;
         game.enemies.push(fug);
       }
@@ -2029,6 +2241,7 @@
     if (zone.hasBoss && !game.bossDefeated) {
       const bFoe = spawnEnemy("boss", dist.ox + 960, dist.oz + 560, false, zone);
       if (bFoe) {
+        bFoe.openWorldDistrictKey = dKey;
         bFoe.openWorldDistrictId = dist.zoneId;
         game.enemies.push(bFoe);
       }
@@ -2062,9 +2275,15 @@
     game.openWorldMode = Boolean(owDist);
     game.openWorldExpressRide = null;
     game.openWorldRegaFlight = null;
+    game.openWorldAirFlight = null;
+    game.openWorldRailTrip = null;
     game.selfDriveNav = null;
-    const startAirZoom =
-      owDist && isAirportDistrictCell && isAirportDistrictCell(owDist, ZONES[owDist.zoneId]) ? 0.72 : 1.0;
+    const isSpecialArenaDist = Boolean(owDist && owDist.isSpecialArena);
+    const startAirZoom = isSpecialArenaDist
+      ? (owDist.arenaCfg && owDist.arenaCfg.zoomGround) || 0.88
+      : owDist && isAirportDistrictCell && isAirportDistrictCell(owDist, ZONES[owDist.zoneId])
+      ? 0.72
+      : 1.0;
     game.cameraZoom = startAirZoom;
     p.ridingTramId = null;
     p.hiddenInTram = false;
@@ -2075,7 +2294,9 @@
     if (owDist) {
       const nextOwRegion = setOpenWorldRegionForZone ? setOpenWorldRegionForZone(index) : "switzerland";
       game.openWorldRegion = nextOwRegion;
-      if (
+      if (isSpecialArenaDist) {
+        game.openWorldTrams = [];
+      } else if (
         (nextOwRegion !== prevOwRegion || !game.openWorldTrams || game.openWorldTrams.length === 0) &&
         createOpenWorldTrams
       ) {
@@ -2088,7 +2309,7 @@
     game.visitedCities.add(zone.city);
     if (!game.visitedZones) game.visitedZones = new Set();
     game.visitedZones.add(index);
-    if (owDist) {
+    if (owDist && !isSpecialArenaDist) {
       p.x = owDist.cx;
       p.z = owDist.cz;
       p.roadLayer = 0;
@@ -2104,6 +2325,10 @@
     } else {
       p.x = Math.max(80, Math.min(zone.width - 80, zone.isParaglideZone ? Math.min(spawnX, 580) : spawnX));
       p.z = zone.isIndoorPool ? 454 : zone.hasSwimmableLake ? 484 : 556;
+      p.roadLayer = 0;
+      p.roadWy = 0;
+      p._lastOWX = p.x;
+      p._lastOWZ = p.z;
       if (!zone.isSubScene && !zone.isIndoorPool && !zone.isAirBaseZone && !zone.isTankBattleZone && !zone.isBunkerZone && !zone.isZombieLawnZone) {
         const w = Math.max(1200, zone.width || 2200);
         const mkClassicPed = (id, kind, habitat, px, pz, minX, maxX, spd, shirt, accent, greeting) => ({
@@ -2216,7 +2441,7 @@
     }
     p.state = "idle";
 
-    if (owDist) {
+    if (owDist && !isSpecialArenaDist) {
       game.camX = Math.max(0, Math.min(getCurOpenWorldW() - VIEW_W, p.x - VIEW_W / 2));
       game.isoCamX = p.x;
       game.isoCamZ = p.z;
@@ -2244,7 +2469,7 @@
     game.timePhase = td.phase;
     game.isNight = td.isNight;
 
-    if (owDist) {
+    if (owDist && !isSpecialArenaDist) {
       game.platforms = [];
       game.ladders = [];
       // Spawn real climbable 2F Stairs/Ladder & B1 Underground Portals on Open-World city sidewalks so 2F Rooftops & B1 Subway/ShopVille work seamlessly!
@@ -2312,9 +2537,10 @@
       if (carrySummonsOW.length > 0) {
         addFloatText(t("allyFollowedToast"), p.x - game.camX, p.z - 125, "#4ade80");
       }
+      game.currentSubDistrictKey = getOpenWorldDistrictKey(owDist);
       spawnOpenWorldDistrictEnemies(owDist);
       p._floorEnemiesLeft = game.enemies.filter((e) => !e.inWater).length;
-      audio.playMusic(zone.music);
+      audio.playMusic(getZoneLocalMusic(zone));
       return;
     }
 
@@ -2428,7 +2654,7 @@
     // Don't re-populate a Prime Tower floor once you already cleared it!
     if (zone.isPrimeTower && game.clearedPrimeFloors.has(index)) {
       p._floorEnemiesLeft = 0;
-      audio.playMusic(zone.music);
+      audio.playMusic(getZoneLocalMusic(zone));
       return;
     }
 
@@ -2660,12 +2886,15 @@
       pushZoneSlotEnemy("cern_raider_1", "mech_bot", 1560, 586, false);
     }
 
+    // Promote 1 Hero-Class Scene Leader (Special Color + Higher Level + 4 Hero Skills + Tactical Wisdom) among every scene's squad!
+    promoteSceneLeader(game.enemies, zone);
+
     if (regeneratedAfterNocturnal && game.enemies.length > 0) {
       addFloatText("🌙 NOCTURNAL SHIFT — GANGS REGENERATED!", VIEW_W / 2, 192, "#fca5a5");
     }
 
     p._floorEnemiesLeft = game.enemies.filter((e) => !e.inWater).length;
-    audio.playMusic(zone.music);
+    audio.playMusic(getZoneLocalMusic(zone));
   }
 
   // --- HELPERS ---
@@ -2816,7 +3045,72 @@
       audio.sfxLevelUp();
       addFloatText(t("allCantonsDoneBanner"), VIEW_W / 2, 165, "#fde047");
     }
+    recordCountryMissionProgress(ZONES[game.zoneIndex], "explore");
     return true;
+  }
+
+  // Helper: format any canonical CHF amount in the active city/country's real local currency!
+  function fmtCash(chfAmt, zoneOrCode = null, opts = {}) {
+    const target = zoneOrCode || (ZONES && ZONES[game.zoneIndex]) || "CH";
+    return formatLocalMoney ? formatLocalMoney(chfAmt, target, opts) : `CHF ${Math.round(chfAmt || 0)}`;
+  }
+
+  // --- 27-COUNTRY GLOBAL MISSION PROGRESS & COMPLETION HANDLER ---
+  function recordCountryMissionProgress(zoneArg, eventKind) {
+    const z = zoneArg || getActiveZone();
+    if (!z || !game.story || !getCountryMissionForZone || !getCountryMissionState) return null;
+    const cm = getCountryMissionForZone(z);
+    if (!cm) return null;
+    const st = getCountryMissionState(game.story, cm.country);
+    if (!st) return null;
+
+    if (eventKind === "kill") {
+      st.kills = (st.kills || 0) + 1;
+    } else if (eventKind === "leader") {
+      st.leaderDefeated = true;
+    } else if (eventKind === "explore") {
+      st.exploredLocal = true;
+    }
+
+    let justCompleted = false;
+    const targetKills = cm.killTarget || 4;
+    if (!st.completed && (st.kills || 0) >= targetKills && st.leaderDefeated && st.exploredLocal) {
+      st.completed = true;
+      justCompleted = true;
+      const p = game.player;
+      const rewardChf = cm.rewardChf || 350;
+      const rewardLv = cm.rewardLevels || 1;
+      if (p) {
+        p.chf += rewardChf;
+        p.hp = p.maxHp;
+        p.mp = p.maxMp;
+      }
+      if (rewardLv > 0) grantPlayerLevelUp(rewardLv);
+      if (audio && audio.sfxMissionComplete) audio.sfxMissionComplete();
+      triggerImpact(3, 9, 5);
+      const doneTotal = getCompletedCountryMissionsCount ? getCompletedCountryMissionsCount(game.story) : 1;
+      const totalC = COUNTRY_MISSIONS ? COUNTRY_MISSIONS.length : 27;
+      const cName = locText(cm.countryName);
+      if (p) {
+        addHitSparks(p.x - game.camX, p.z - p.y - 44, "#4ade80", 18);
+        addBubble(`${cm.flag} ${cName} (${doneTotal}/${totalC})!`, p, 120);
+      }
+      addFloatText(
+        locText({
+          en: `🏆 ${cm.flag} ${cName.toUpperCase()} MISSION COMPLETE! ${fmtCash(rewardChf, z, { signed: true, prettyPrice: true })} & +${rewardLv} LV (${doneTotal}/${totalC})`,
+          de: `🏆 ${cm.flag} ${cName.toUpperCase()} MISSION ERFÜLLT! ${fmtCash(rewardChf, z, { signed: true, prettyPrice: true })} & +${rewardLv} STUFE (${doneTotal}/${totalC})`,
+          zh: `🏆 ${cm.flag} ${cName}任务完成！${fmtCash(rewardChf, z, { signed: true, prettyPrice: true })} & +${rewardLv}级 (${doneTotal}/${totalC})`
+        }),
+        VIEW_W / 2,
+        172,
+        "#4ade80"
+      );
+      if (cm.country === "CH" && getZoneCantonCode) {
+        const chCanton = getZoneCantonCode(z);
+        if (chCanton && !game.completedCantons.has(chCanton)) completeCantonMission(chCanton);
+      }
+    }
+    return { mission: cm, state: st, justCompleted };
   }
 
   // --- 2.5D PLATFORM SURFACE, SOLID STREET BLOCKAGE & LADDER HELPERS ---
@@ -3060,7 +3354,7 @@
     audio.sfxChestOpen();
     triggerImpact(3, 9, 4);
     addHitSparks(ch.x - game.camX, ch.z - ch.y - 18, "#fde047", 16);
-    addFloatText(`★ ROOFTOP CHEST! +CHF ${cash} & +HP/MP!`, ch.x - game.camX, ch.z - ch.y - 46, "#fde047");
+    addFloatText(`★ ROOFTOP CHEST! ${fmtCash(cash, null, { signed: true })} & +HP/MP!`, ch.x - game.camX, ch.z - ch.y - 46, "#fde047");
     return true;
   }
 
@@ -3106,7 +3400,7 @@
       audio.sfxMysteryGood();
       triggerImpact(2, 7, 3.5);
       addHitSparks(sx, sy, "#fde047", 16);
-      addFloatText(t("mysteryJackpot", { chf: cash }), sx, sy - 28, "#fde047");
+      addFloatText(t("mysteryJackpot", { chf: fmtCash(cash) }), sx, sy - 28, "#fde047");
     } else if (outcome === "animal_ally" || (typeof outcome === "string" && outcome.startsWith("ally:"))) {
       const allyPool = ["quillbeast", "war_hawk", "boar", "quillbeast", "war_hawk", "dog", "wolf", "bear", "robodog"];
       const forcedBeast = typeof outcome === "string" && outcome.startsWith("ally:") ? outcome.slice(5) : null;
@@ -3272,8 +3566,75 @@
 
   function isHoveringOnStreet(p, zone) {
     if (!p || p.inWater || p.inFighterJet) return false;
-    if (!game.openWorldMode && zone && zone.isParaglideZone && p.x >= (zone.cliffLaunchX || 740)) return false;
+    if ((!game.openWorldMode || isSpecialArenaOpenWorld()) && zone && zone.isParaglideZone && p.x >= (zone.cliffLaunchX || 740)) return false;
     return Boolean(p.isParagliding || p.isHydroflying);
+  }
+
+  function findNearbyBuildingPortal() {
+    const p = game.player;
+    const zone = getActiveZone();
+    if (!p || !zone || !game.openWorldMode || !getOpenWorldBuildingPortals || !getDistrictByZoneId) return null;
+    const streetHover = isHoveringOnStreet(p, zone);
+    if ((p.y > 12 && !streetHover) || p.inWater || (p.isParagliding && !streetHover) || p.ridingTramId || p.inFighterJet) return null;
+    const dist = isSpecialArenaOpenWorld()
+      ? getDistrictByZoneId(game.zoneIndex)
+      : (getExactCityCellAt && getExactCityCellAt(p.x, p.z)) || getDistrictByZoneId(game.zoneIndex);
+    if (!dist) return null;
+    const portals = getOpenWorldBuildingPortals(dist, zone);
+    if (!portals || portals.length === 0) return null;
+    let best = null;
+    let bestD = Infinity;
+    for (const bp of portals) {
+      const dd = Math.hypot(p.x - bp.x, p.z - bp.z);
+      if (dd <= 104 && dd < bestD) {
+        bestD = dd;
+        best = bp;
+      }
+    }
+    return best;
+  }
+
+  function enterOrExitSpecialArenaSmoothly(targetZoneId) {
+    const destZ = ZONES[targetZoneId];
+    if (!destZ) return;
+    const prevZoneId = game.zoneIndex;
+    const enteringArena = Boolean(isSpecialArenaZone && isSpecialArenaZone(targetZoneId));
+    const meta = getSpecialArenaHostMeta ? getSpecialArenaHostMeta(enteringArena ? targetZoneId : prevZoneId) : null;
+    const spawnX = enteringArena && meta ? meta.exitDoorX : 200;
+    loadZone(targetZoneId, spawnX, enteringArena);
+    if (enteringArena && meta) {
+      const insideDoor = {
+        x: meta.exitDoorX,
+        z: meta.wallZ || 396,
+        exitX: meta.exitDoorX,
+        exitZ: destZ.isIndoorPool ? 454 : (meta.wallZ || 396) + 56,
+        side: "north"
+      };
+      startPortalExit("shop", insideDoor.x, insideDoor.exitZ, null, insideDoor);
+    } else if (!enteringArena && meta && getDistrictByZoneId) {
+      const hostDist = getDistrictByZoneId(targetZoneId);
+      if (hostDist) {
+        const hostDoor = {
+          x: hostDist.ox + meta.ox,
+          z: hostDist.oz + meta.oz,
+          exitX: hostDist.ox + meta.ox,
+          exitZ: hostDist.oz + meta.exitOffZ,
+          side: meta.side
+        };
+        startPortalExit("shop", hostDoor.x, hostDoor.exitZ, null, hostDoor);
+      }
+    }
+  }
+
+  function transitionViaBuildingPortal(bp) {
+    if (!bp) return;
+    startPortalEnter(
+      "shop",
+      bp.x,
+      bp.label,
+      () => enterOrExitSpecialArenaSmoothly(bp.targetZoneId),
+      bp
+    );
   }
 
   function findNearbyDoor() {
@@ -3281,15 +3642,23 @@
     const zone = getActiveZone();
     const streetHover = isHoveringOnStreet(p, zone);
     if ((p.y > 12 && !streetHover) || p.inWater || (p.isParagliding && !streetHover) || p.ridingTramId) return null;
-    if (game.openWorldMode && getDistrictByZoneId) {
+    if (game.openWorldMode && !isSpecialArenaOpenWorld() && getDistrictByZoneId) {
       const dist = (getExactCityCellAt && getExactCityCellAt(p.x, p.z)) || getDistrictByZoneId(game.zoneIndex);
       if (!dist || !zone.doors || zone.doors.length === 0) return null;
-      const dX = dist.ox + (OPEN_WORLD_SHOP_OX || 230);
-      const dZ = dist.oz + (OPEN_WORLD_SHOP_OZ || 270);
-      if (Math.hypot(p.x - dX, p.z - dZ) <= 108) {
-        return { ...zone.doors[0], x: dX, z: dZ };
+      const owDoors = getOpenWorldShopDoors
+        ? getOpenWorldShopDoors(dist, zone)
+        : [{ ...zone.doors[0], x: dist.ox + (OPEN_WORLD_SHOP_OX || 230), z: dist.oz + (OPEN_WORLD_SHOP_OZ || 270) }];
+      const maxDist = owDoors.length > 1 ? 96 : 108;
+      let bestDoor = null;
+      let bestD = Infinity;
+      for (const od of owDoors) {
+        const dd = Math.hypot(p.x - od.x, p.z - od.z);
+        if (dd <= maxDist && dd < bestD) {
+          bestD = dd;
+          bestDoor = od;
+        }
       }
-      return null;
+      return bestDoor;
     }
     if (p.z > 605) return null;
     for (const door of zone.doors) {
@@ -3302,7 +3671,7 @@
     if (game.verticalLevel && game.verticalLevel !== 0) return null;
     const rawNpc = getZoneStoryNPC(game.zoneIndex, game.story, game.bossDefeated);
     if (!rawNpc) return null;
-    if (game.openWorldMode && getDistrictByZoneId) {
+    if (game.openWorldMode && !isSpecialArenaOpenWorld() && getDistrictByZoneId) {
       const dist = getDistrictByZoneId(game.zoneIndex);
       if (dist) {
         // Place Roger Federer, Heidi, Ambassador Keller & Agent Céline visibly on the city's North Plaza sidewalk!
@@ -3317,7 +3686,7 @@
     const zone = getActiveZone();
     const streetHover = isHoveringOnStreet(p, zone);
     if (!zone.elevators || (p.y > 12 && !streetHover) || p.ridingTramId) return null;
-    if (game.openWorldMode && getDistrictByZoneId) {
+    if (game.openWorldMode && !isSpecialArenaOpenWorld() && getDistrictByZoneId) {
       const dist = getDistrictByZoneId(game.zoneIndex);
       if (!dist || zone.elevators.length === 0) return null;
       const eX = dist.ox + 332;
@@ -3347,7 +3716,7 @@
     const zone = getActiveZone();
     const streetHover = isHoveringOnStreet(p, zone);
     if (!zone.foxtrailPost || (p.y > 12 && !streetHover) || p.ridingTramId) return null;
-    if (game.openWorldMode && getDistrictByZoneId) {
+    if (game.openWorldMode && !isSpecialArenaOpenWorld() && getDistrictByZoneId) {
       const dist = getDistrictByZoneId(game.zoneIndex);
       if (!dist) return null;
       const fX = dist.ox + 780;
@@ -3365,7 +3734,7 @@
     const zone = getActiveZone();
     const streetHover = isHoveringOnStreet(p, zone);
     if ((p.y > 12 && !streetHover) || p.inWater || (p.isParagliding && !streetHover) || p.ridingTramId) return null;
-    if (game.openWorldMode && getDistrictByZoneId) {
+    if (game.openWorldMode && !isSpecialArenaOpenWorld() && getDistrictByZoneId) {
       const dist = (getExactCityCellAt && getExactCityCellAt(p.x, p.z)) || getDistrictByZoneId(game.zoneIndex);
       if (!dist || !zone.transitStops || zone.transitStops.length === 0) return null;
       const sX = dist.ox + (OPEN_WORLD_STATION_OX || 976);
@@ -3381,7 +3750,7 @@
         if (Math.hypot(p.x - bX, p.z - bZ) <= 92) {
           return {
             ...zone.transitStops[0],
-            label: zone.id === 4 ? "🚌 FLUGHAFEN BUSBAHNHOF (VBG 768)" : `🚌 ${(dist.subDistrict && dist.subDistrict.shortLabel) || zone.shortName} BUS STATION`,
+            label: zone.id === 4 ? "🚌 KLOTEN ZRH BUSBAHNHOF (VBG 768)" : `🚌 ${(dist.subDistrict && dist.subDistrict.shortLabel) || zone.shortName} BUS STATION`,
             mode: "bus",
             strictStationMode: "bus",
             portalType: "bus_bay",
@@ -3402,7 +3771,7 @@
                 : "🚇 虹桥枢纽地铁站 (M2/M10/M17/机场线)"
               : isSwissAir
               ? zone.id === 4
-                ? "🚋 FLUGHAFEN TRAM 10 & SBB BAHNHOF"
+                ? "🚋 KLOTEN ZRH • VBG TRAM 10 & SBB BAHNHOF"
                 : `🚆 ${zone.shortName} SBB / TRAM STATION`
               : isBayAir
               ? "🚇 SFO BART & CALTRAIN STATION"
@@ -3477,10 +3846,11 @@
     let best = null;
     let bestDist = Infinity;
     for (const tr of game.openWorldTrams) {
-      const isShRail = tr.subKind === "maglev" || tr.subKind === "sh_metro" || tr.subKind === "city_metro";
+      // Shanghai Metro & Maglev are grade-separated (56px elevated bridges OR -18m underground) -> ALWAYS board inside Shanghai Metro Stations [E], NEVER from the street!
+      if (tr.subKind === "maglev" || tr.subKind === "sh_metro") continue;
+      const isCityRail = tr.subKind === "city_metro";
       // SBB Heavy-Rail Trains NEVER board from the street — only inside SBB Train Stations!
-      // (Stopped Urban Metro / Airport Express / Maglev trains at platforms open that city's Metro Board!)
-      if (tr.kind === "train" && !isShRail) continue;
+      if (tr.kind === "train" && !isCityRail) continue;
       // NOBODY hops onto a moving tram/bus in the middle of the street — ONLY board when stopped at a proper Haltestelle/Platform!
       if (isVehicleAtStationStop && !isVehicleAtStationStop(tr)) continue;
       const maxReach = tr.kind === "car" ? 148 : 218;
@@ -3551,6 +3921,7 @@
     const isEbike = tr.kind === "ebike";
     p.ridingTramId = tr.id;
     p.hiddenInTram = !isEbike;
+    recordCountryMissionProgress(ZONES[game.zoneIndex], "explore");
     if (isEbike) {
       const sub = tr.subKind || "publibike";
       const mMax = sub === "escooter" ? ESCOOTER_MAX_HP : PUBLIBIKE_MAX_HP;
@@ -3813,9 +4184,9 @@
       return false;
     }
     if (!fromStationOrFree) {
-      const cost = p.hasGA ? 6 : 12;
+      const cost = 12;
       if (p.chf < cost) {
-        addBubble(`NEED CHF ${cost} FOR MOBILITY CAR!`, p, 75);
+        addBubble(`NEED ${fmtCash(cost, null, { prettyPrice: true })} FOR MOBILITY CAR!`, p, 75);
         audio.sfxError();
         return false;
       }
@@ -3956,9 +4327,9 @@
         return false;
       }
       if (!p.microRide) {
-        const bikeCost = p.hasGA ? 0 : p.hasHalbtax ? 2 : 4;
+        const bikeCost = 4;
         if (p.chf < bikeCost) {
-          addBubble(`NEED CHF ${bikeCost} FOR PUBLIBIKE!`, p, 75);
+          addBubble(`NEED ${fmtCash(bikeCost, null, { prettyPrice: true })} FOR PUBLIBIKE!`, p, 75);
           audio.sfxError();
           return false;
         }
@@ -3974,7 +4345,7 @@
         p.isHydroflying = false;
         if (audio.sfxBikeBell) audio.sfxBikeBell();
         else audio.sfxEasyRide();
-        const costStr = bikeCost === 0 ? "GA FREE" : `CHF ${bikeCost}`;
+        const costStr = bikeCost === 0 ? "FREE" : fmtCash(bikeCost, null, { prettyPrice: true });
         addFloatText(t("publibikeRentToast", { cost: costStr, hp: PUBLIBIKE_MAX_HP }), p.x - game.camX, p.z - 122, "#38bdf8");
         return true;
       }
@@ -3998,7 +4369,7 @@
         p.parkedMicro = null;
         if (audio.sfxScooterZip) audio.sfxScooterZip();
         else audio.sfxEasyRide();
-        addFloatText(t("escooterRentToast", { cost: `CHF ${scootCost}`, hp: ESCOOTER_MAX_HP }), p.x - game.camX, p.z - 122, "#2dd4bf");
+        addFloatText(t("escooterRentToast", { cost: fmtCash(scootCost, null, { prettyPrice: true }), hp: ESCOOTER_MAX_HP }), p.x - game.camX, p.z - 122, "#2dd4bf");
         return true;
       }
       p.microRide = null;
@@ -4053,7 +4424,7 @@
   }
 
   // --- DOOR OPEN + CHARACTER WALK-IN / WALK-OUT PORTAL ANIMATIONS (SHOPS, BUILDINGS, ELEVATORS & STATIONS!) ---
-  function startPortalEnter(targetType, doorX, label, onComplete) {
+  function startPortalEnter(targetType, doorX, label, onComplete, doorObj = null) {
     const p = game.player;
     game.skillTarget = null;
     if (!p) {
@@ -4071,23 +4442,31 @@
     p.activeLadder = null;
     let resolvedDoorX = doorX;
     let resolvedEndZ = DOOR_THRESHOLD_Z;
-    if (game.openWorldMode && getDistrictByZoneId) {
+    if (isSpecialArenaOpenWorld()) {
+      const ac = getSpecialArenaConfig ? getSpecialArenaConfig() : null;
+      resolvedEndZ = ac ? ac.wallZ - 6 : DOOR_THRESHOLD_Z;
+    } else if (game.openWorldMode && getDistrictByZoneId) {
       const owD = (getExactCityCellAt && getExactCityCellAt(p.x, p.z)) || getDistrictByZoneId(game.zoneIndex);
       if (owD) {
-        resolvedDoorX =
-          targetType === "shop"
-            ? owD.ox + (OPEN_WORLD_SHOP_OX || 230)
-            : targetType === "bus_bay"
-            ? owD.ox + (OPEN_WORLD_BUS_STATION_OX || 108)
-            : targetType === "metro"
-            ? owD.ox + (OPEN_WORLD_METRO_TRANSFER_OX || 1188)
-            : targetType === "station"
-            ? owD.ox + (OPEN_WORLD_STATION_OX || 976)
-            : doorX;
-        resolvedEndZ =
-          targetType === "bus_bay"
-            ? owD.oz + (OPEN_WORLD_BUS_STATION_OZ || 292) - 6
-            : owD.oz + (OPEN_WORLD_SHOP_OZ || 270) - 6;
+        if (targetType === "shop" && doorObj && typeof doorObj.x === "number" && typeof doorObj.z === "number") {
+          resolvedDoorX = doorObj.side === "west" ? doorObj.x + 8 : doorObj.x;
+          resolvedEndZ = doorObj.side === "south" ? doorObj.z + 8 : doorObj.side === "west" ? doorObj.z : doorObj.z - 6;
+        } else {
+          resolvedDoorX =
+            targetType === "shop"
+              ? owD.ox + (OPEN_WORLD_SHOP_OX || 230)
+              : targetType === "bus_bay"
+              ? owD.ox + (OPEN_WORLD_BUS_STATION_OX || 108)
+              : targetType === "metro"
+              ? owD.ox + (OPEN_WORLD_METRO_TRANSFER_OX || 1188)
+              : targetType === "station"
+              ? owD.ox + (OPEN_WORLD_STATION_OX || 976)
+              : doorX;
+          resolvedEndZ =
+            targetType === "bus_bay"
+              ? owD.oz + (OPEN_WORLD_BUS_STATION_OZ || 292) - 6
+              : owD.oz + (OPEN_WORLD_SHOP_OZ || 270) - 6;
+        }
       }
     }
     p.facing = getScreenFacingForDelta(resolvedDoorX - p.x, resolvedEndZ - p.z, p.facing);
@@ -4107,7 +4486,7 @@
     };
   }
 
-  function startPortalExit(targetType, doorX, endZ = null, onComplete = null) {
+  function startPortalExit(targetType, doorX, endZ = null, onComplete = null, doorObj = null) {
     const p = game.player;
     game.skillTarget = null;
     if (!p) {
@@ -4120,6 +4499,7 @@
     else audio.sfxDoor();
     const zone = getActiveZone();
     let resolvedDoorX = doorX;
+    let resolvedEndX = doorX;
     let resolvedStartZ = DOOR_THRESHOLD_Z;
     let safeEndZ =
       endZ !== null && endZ !== undefined
@@ -4131,27 +4511,38 @@
         : zone && zone.hasSwimmableLake
         ? 474
         : 484;
-    if (game.openWorldMode && getDistrictByZoneId) {
+    if (isSpecialArenaOpenWorld()) {
+      const ac = getSpecialArenaConfig ? getSpecialArenaConfig() : null;
+      resolvedStartZ = ac ? ac.wallZ - 2 : DOOR_THRESHOLD_Z;
+    } else if (game.openWorldMode && getDistrictByZoneId) {
       const owD = (getExactCityCellAt && getExactCityCellAt(p.x, p.z)) || getDistrictByZoneId(game.zoneIndex);
       if (owD) {
-        resolvedDoorX =
-          targetType === "shop"
-            ? owD.ox + (OPEN_WORLD_SHOP_OX || 230)
-            : targetType === "bus_bay"
-            ? owD.ox + (OPEN_WORLD_BUS_STATION_OX || 108)
-            : targetType === "metro"
-            ? owD.ox + (OPEN_WORLD_METRO_TRANSFER_OX || 1188)
-            : targetType === "station"
-            ? owD.ox + (OPEN_WORLD_STATION_OX || 976)
-            : owD.cx;
-        resolvedStartZ =
-          targetType === "bus_bay"
-            ? owD.oz + (OPEN_WORLD_BUS_STATION_OZ || 292) - 2
-            : owD.oz + (OPEN_WORLD_SHOP_OZ || 270) - 2;
-        safeEndZ =
-          targetType === "bus_bay"
-            ? owD.oz + (OPEN_WORLD_BUS_STATION_OZ || 292) + 46
-            : owD.oz + (OPEN_WORLD_SHOP_OZ || 270) + 48;
+        if (targetType === "shop" && doorObj && typeof doorObj.x === "number" && typeof doorObj.z === "number") {
+          resolvedDoorX = doorObj.x;
+          resolvedEndX = typeof doorObj.exitX === "number" ? doorObj.exitX : doorObj.x;
+          resolvedStartZ = doorObj.z;
+          safeEndZ = typeof doorObj.exitZ === "number" ? doorObj.exitZ : doorObj.z + 48;
+        } else {
+          resolvedDoorX =
+            targetType === "shop"
+              ? owD.ox + (OPEN_WORLD_SHOP_OX || 230)
+              : targetType === "bus_bay"
+              ? owD.ox + (OPEN_WORLD_BUS_STATION_OX || 108)
+              : targetType === "metro"
+              ? owD.ox + (OPEN_WORLD_METRO_TRANSFER_OX || 1188)
+              : targetType === "station"
+              ? owD.ox + (OPEN_WORLD_STATION_OX || 976)
+              : owD.cx;
+          resolvedEndX = resolvedDoorX;
+          resolvedStartZ =
+            targetType === "bus_bay"
+              ? owD.oz + (OPEN_WORLD_BUS_STATION_OZ || 292) - 2
+              : owD.oz + (OPEN_WORLD_SHOP_OZ || 270) - 2;
+          safeEndZ =
+            targetType === "bus_bay"
+              ? owD.oz + (OPEN_WORLD_BUS_STATION_OZ || 292) + 46
+              : owD.oz + (OPEN_WORLD_SHOP_OZ || 270) + 48;
+        }
       }
     }
     p.x = resolvedDoorX;
@@ -4163,15 +4554,15 @@
     p.vx = 0;
     p.vz = 0;
     p.vy = 0;
-    p.facing = getScreenFacingForDelta(0, safeEndZ - resolvedStartZ, 1);
+    p.facing = getScreenFacingForDelta(resolvedEndX - resolvedDoorX, safeEndZ - resolvedStartZ, 1);
     p.state = "walk";
     p.scale = 0.78;
     p._portalAlpha = 0.15;
     p._forcePortalWalk = true;
     p._inDoorwayThreshold = true;
     if (game.openWorldMode) {
-      game.camX = Math.max(0, Math.min(getCurOpenWorldW() - VIEW_W, resolvedDoorX - VIEW_W * 0.5));
-      game.isoCamX = resolvedDoorX;
+      game.camX = Math.max(0, Math.min(getCurOpenWorldW() - VIEW_W, resolvedEndX - VIEW_W * 0.5));
+      game.isoCamX = resolvedEndX;
       game.isoCamZ = safeEndZ;
     } else if (zone) {
       game.camX = Math.max(0, Math.min(zone.width - VIEW_W, resolvedDoorX - VIEW_W * 0.45));
@@ -4188,6 +4579,7 @@
       doorX: resolvedDoorX,
       label: "",
       startX: resolvedDoorX,
+      endX: resolvedEndX,
       startZ: resolvedStartZ,
       endZ: safeEndZ,
       timer: 0,
@@ -4345,7 +4737,7 @@
       p.activeLadder = null;
       p.state = "idle";
       if (pa && pa.phase === "exit") {
-        p.x = pa.doorX;
+        p.x = pa.endX !== undefined ? pa.endX : pa.doorX;
         p.z = pa.endZ;
         if (p.isParagliding) p.y = 85;
         else if (p.isHydroflying) p.y = 44;
@@ -4448,8 +4840,10 @@
     } else {
       p._inDoorwayThreshold = true;
       const walkU = Math.max(0, Math.min(1, (u - 0.14) / 0.72));
-      p.facing = getScreenFacingForDelta(0, pa.endZ - pa.startZ, 1);
-      p.x = pa.doorX;
+      const exStart = typeof pa.startX === "number" ? pa.startX : pa.doorX;
+      const exEnd = typeof pa.endX === "number" ? pa.endX : pa.doorX;
+      p.facing = getScreenFacingForDelta(exEnd - exStart, pa.endZ - pa.startZ, 1);
+      p.x = exStart + (exEnd - exStart) * walkU;
       p.z = pa.startZ + (pa.endZ - pa.startZ) * walkU;
       p.scale = 0.76 + walkU * 0.24;
       p._portalAlpha = walkU < 0.22 ? walkU / 0.22 : 1;
@@ -4564,11 +4958,11 @@
           loadZone(st.targetZoneId, finalSpawnX, st.speakArrival, vLvl);
           game.transitionAlpha = 1.0;
           game.zoneGateCooldown = 55;
-          if (!game.openWorldMode) {
+          if (!game.openWorldMode || isSpecialArenaOpenWorld()) {
             p.x = st.arriveStartX;
             if (st.kind === "gate_right") p.facing = 1;
             else if (st.kind === "gate_left") p.facing = -1;
-            p.z = Math.max(Z_MIN + 24, Math.min(Z_MAX - 24, st.startZ));
+            p.z = Math.max(getWorldMinZ() + 24, Math.min(getWorldMaxZ() - 24, st.startZ));
             if (destZ && destZ.hasSwimmableLake) {
               const maxDry = (destZ.waterZStart || (destZ.isIndoorPool ? 492 : 536)) - 22;
               p.z = Math.min(p.z, maxDry);
@@ -4601,7 +4995,7 @@
         p._portalAlpha = 1;
       }
       if (st.timer >= st.inTicks) {
-        if (!game.openWorldMode) p.x = st.arriveEndX;
+        if (!game.openWorldMode || isSpecialArenaOpenWorld()) p.x = st.arriveEndX;
         p._portalAlpha = 1;
         p._forcePortalWalk = false;
         p.state = "idle";
@@ -4892,7 +5286,7 @@
     const p = game.player;
     const ts = game.transitState;
     if (p.chf < 10) {
-      ts.message = "Need CHF 10 for a SWISSLOS Subito! scratch card!";
+      ts.message = `Need ${fmtCash(10, null, { prettyPrice: true })} for a lucky scratch card!`;
       return audio.sfxError();
     }
     p.chf -= 10;
@@ -4904,50 +5298,8 @@
 
     ts.message =
       res.prize > 0
-        ? `🍀 SWISSLOS SUBITO WIN! [${res.symbols.join(" | ")}] -> +CHF ${res.prize}!!`
-        : `🍀 SWISSLOS SUBITO: [${res.symbols.join(" | ")}] — No win (Press [L] to scratch again!)`;
-  }
-
-  function buySwissPassCard(cardType) {
-    const p = game.player;
-    const ts = game.transitState;
-    if (cardType === "halbtax") {
-      if (p.hasHalbtax) {
-        ts.message = "SwissPass Halbtax is already active!";
-        return audio.sfxError();
-      }
-      if (p.chf < 95) {
-        ts.message = "Need CHF 95 for SwissPass Halbtax!";
-        return audio.sfxError();
-      }
-      p.chf -= 95;
-      p.hasHalbtax = true;
-      audio.sfxBuyEat();
-      ts.message = "HALBTAX ACTIVATED! 50% off SBB, Gondolas & discounted TGV Lyria!";
-    } else if (cardType === "ga") {
-      if (p.hasGA) {
-        ts.message = "SwissPass GA is already active!";
-        return audio.sfxError();
-      }
-      if (p.chf < 350) {
-        ts.message = "Need CHF 350 for SwissPass GA Travelcard!";
-        return audio.sfxError();
-      }
-      p.chf -= 350;
-      p.hasGA = true;
-      p.hasHalbtax = true;
-      audio.sfxBuyEat();
-      ts.message = "GA ACTIVATED! Unlimited FREE Swiss Rail/Trams/Buses + discounted TGV!";
-    }
-  }
-
-  function toggleEasyRide() {
-    const p = game.player;
-    p.easyRide = !p.easyRide;
-    audio.sfxEasyRide();
-    game.transitState.message = p.easyRide
-      ? "EASYRIDE ON ✓ — Auto-bills Rail/Tram/Bus fares on arrival!"
-      : "EasyRide switched OFF.";
+        ? `🍀 LUCKY WIN! [${res.symbols.join(" | ")}] -> ${fmtCash(res.prize, null, { signed: true })}!!`
+        : `🍀 LUCKY SCRATCH: [${res.symbols.join(" | ")}] — No win (Press [L] to scratch again!)`;
   }
 
   function startTransitJourney(destZoneId, chosenMode, opts = {}) {
@@ -4973,48 +5325,292 @@
         : rInfo.validModes[0] || "flight";
     const normalFare = computeSwissFare(game.zoneIndex, destZoneId, actualMode, p);
     const fare = isMysteryRandom
-      ? p.hasGA
-        ? 0
-        : Math.min(normalFare, Math.min(18, Math.max(0, p.chf)))
+      ? Math.min(normalFare, Math.min(18, Math.max(0, p.chf)))
       : normalFare;
-    const isDirectPay = ["mobility", "taxi", "flight", "united", "rega", "escooter"].includes(actualMode);
 
     if (!isMysteryRandom && p.chf < fare) {
+      const fStr = fmtCash(fare, null, { prettyPrice: true });
       if (game.mode === "transit_menu") {
-        game.transitState.message = `Need CHF ${fare} for ${TRANSIT_MODES[actualMode].name}! Defeat enemies or complete missions for CHF.`;
+        game.transitState.message = `Need ${fStr} for ${TRANSIT_MODES[actualMode].name}! Defeat enemies or complete missions.`;
       } else {
-        addBubble(`NEED CHF ${fare}!`, p, 80);
+        addBubble(`NEED ${fStr}!`, p, 80);
       }
       audio.sfxError();
       return;
     }
 
-    const useEasy = !isMysteryRandom && p.easyRide && !isDirectPay;
-    if (!useEasy) p.chf = Math.max(0, p.chf - fare);
+    p.chf = Math.max(0, p.chf - fare);
+    recordCountryMissionProgress(ZONES[game.zoneIndex], "explore");
 
     const lineDetails = getLineRouteDetails(game.zoneIndex, destZoneId, actualMode);
+    const fareDisp = fmtCash(fare, null, { prettyPrice: true });
 
     let receipt = "";
     if (isMysteryRandom) {
-      receipt = fare === 0 ? "🎲 MYSTERY NEW DESTINATION: FREE" : `🎲 MYSTERY NEW PASS: CHF ${fare}`;
+      receipt = fare === 0 ? "🎲 MYSTERY NEW DESTINATION: FREE" : `🎲 MYSTERY NEW PASS: ${fareDisp}`;
     } else if (actualMode === "rega") {
-      receipt = `🚁 REGA 1414 AIRLIFT: CHF ${fare}`;
+      receipt = `🚁 REGA 1414 AIRLIFT: ${fareDisp}`;
     } else if (actualMode === "united" || actualMode === "flight") {
-      receipt = `${lineDetails.airlineName || "BOARDING PASS"}: CHF ${fare}`;
+      receipt = `${lineDetails.airlineName || "BOARDING PASS"}: ${fareDisp}`;
     } else if (actualMode === "tgv") {
-      receipt = `${lineDetails.lineBadge || "HIGH-SPEED RAIL"}: CHF ${fare}`;
+      receipt = `${lineDetails.lineBadge || "HIGH-SPEED RAIL"}: ${fareDisp}`;
     } else if (actualMode === "publibike") {
-      receipt = fare === 0 ? "🚲 PUBLIBIKE (GA PASS: FREE)" : `🚲 PUBLIBIKE SHORT RENTAL (${rInfo.roadKm} KM): CHF ${fare}`;
+      receipt = `🚲 PUBLIBIKE SHORT RENTAL (${rInfo.roadKm} KM): ${fareDisp}`;
     } else if (actualMode === "escooter") {
-      receipt = `🛴 SWISS E-SCOOTER (${rInfo.roadKm} KM): CHF ${fare}`;
+      receipt = `🛴 E-SCOOTER (${rInfo.roadKm} KM): ${fareDisp}`;
     } else if (actualMode === "mobility") {
-      receipt = `MOBILITY CAR (${rInfo.roadKm} KM): CHF ${fare}`;
+      receipt = `MOBILITY CAR (${rInfo.roadKm} KM): ${fareDisp}`;
     } else if (actualMode === "taxi") {
-      receipt = `TAXI METER (${rInfo.roadKm} KM): CHF ${fare}`;
-    } else if (useEasy) {
-      receipt = fare === 0 ? "EASYRIDE + GA: FREE" : `EASYRIDE AUTO-BILL: CHF ${fare}`;
+      receipt = `TAXI METER (${rInfo.roadKm} KM): ${fareDisp}`;
     } else {
-      receipt = fare === 0 ? "GA TRAVELCARD: FREE" : `TICKET PAID: CHF ${fare}`;
+      receipt = fare === 0 ? "FREE TRANSIT" : `TICKET PAID: ${fareDisp}`;
+    }
+
+    // ✈️ CINEMATIC 4-PHASE OPEN-WORLD COMMERCIAL AIR FLIGHT (3D Runway Takeoff + Departure Sound -> Zoom-Out to World Map Great-Circle Path -> 3D Approach, Touchdown Sound & Zoom-In!)
+    const isAirFlightMode = actualMode === "flight" || actualMode === "united";
+    const allowOpenWorldAirFlight = Boolean(
+      isAirFlightMode &&
+        (!isMysteryRandom ||
+          (game.transitState && (game.transitState.stationMode === "flight" || game.transitState.stationMode === "united"))) &&
+        drawOpenWorldGlobalFlightMap &&
+        sampleGreatCircleRoute &&
+        getZoneGeoCoord
+    );
+    if (allowOpenWorldAirFlight) {
+      const fromGeo = getZoneGeoCoord(game.zoneIndex, ZONES);
+      const toGeo = getZoneGeoCoord(destZoneId, ZONES);
+      const routePts = sampleGreatCircleRoute(fromGeo, toGeo, 72);
+      const distanceKm = computeGeoDistanceKm ? computeGeoDistanceKm(fromGeo.lat, fromGeo.lon, toGeo.lat, toGeo.lon) : 1800;
+      const curAirDist =
+        (getExactCityCellAt && getExactCityCellAt(p.x, p.z)) ||
+        (getDistrictByZoneId && getDistrictByZoneId(game.zoneIndex));
+      const onAirportRunway = Boolean(
+        curAirDist && isAirportDistrictCell && isAirportDistrictCell(curAirDist, ZONES[curAirDist.zoneId])
+      );
+      const rwyStartX = onAirportRunway ? curAirDist.ox + 190 : curAirDist ? curAirDist.cx - 210 : p.x;
+      const rwyStartZ = onAirportRunway ? curAirDist.oz + 872 : curAirDist ? curAirDist.cz : p.z;
+      const rwyEndX = rwyStartX + 1480;
+
+      // Clear any active street vehicles/rentals before boarding the commercial airliner
+      game.openWorldExpressRide = null;
+      game.openWorldRegaFlight = null;
+      game.selfDriveNav = null;
+      p.ridingTramId = null;
+      p.inMobilityCar = false;
+      p.parkedMobility = null;
+      p.microRide = null;
+      p.microHp = 0;
+      p.microMaxHp = 0;
+      p.microTimer = 0;
+      p.parkedMicro = null;
+      p.hiddenInTram = true;
+      p.y = 0;
+      p.vx = 0;
+      p.vz = 0;
+      p.vy = 0;
+
+      const cruiseTicks = Math.max(150, Math.min(235, Math.round(135 + distanceKm * 0.0085)));
+      game.openWorldAirFlight = {
+        phase: "takeoff",
+        phaseTick: 0,
+        takeoffTicks: 92,
+        cruiseTicks,
+        landTicks: 102,
+        fromZoneId: game.zoneIndex,
+        targetZoneId: destZoneId,
+        mode: actualMode,
+        airlineKey: lineDetails.airlineKey || (actualMode === "united" ? "united" : null),
+        flightNo: lineDetails.lineBadge || (actualMode === "united" ? "UA 044" : "LX 142"),
+        fromGeo,
+        toGeo,
+        routePts,
+        distanceKm,
+        receiptText: receipt,
+        x: rwyStartX,
+        z: rwyStartZ,
+        startX: rwyStartX,
+        startZ: rwyStartZ,
+        runwayEndX: rwyEndX,
+        approachStartX: 0,
+        touchdownX: 0,
+        stopX: 0,
+        landZ: 0,
+        targetFinalZoom: 0.72,
+        altY: 0,
+        pitch: 0,
+        facing: 1,
+        engineThrust: true,
+        touchdownFlash: 0,
+        touchdownPlayed: false,
+        worldMapAlpha: 0,
+        cruiseProgress: 0,
+        arrived: false
+      };
+      game.cameraZoom = 0.72;
+      game.isoCamX = rwyStartX + 160;
+      game.isoCamZ = rwyStartZ - 36;
+      game.camX = Math.max(0, Math.min(getCurOpenWorldW() - VIEW_W, game.isoCamX - VIEW_W * 0.5));
+      game.mode = "street";
+      syncHeaderButtonStates();
+      if (audio.sfxPlaneTakeoff) audio.sfxPlaneTakeoff();
+      else audio.sfxJetTakeoff();
+      audio.playMusic("transit");
+      addFloatText(
+        `🛫 ${game.openWorldAirFlight.flightNo} • ${fromGeo.iata} ➔ ${toGeo.iata} (${distanceKm.toLocaleString()} KM) • [SPACE] FAST LAND`,
+        VIEW_W / 2,
+        158,
+        "#fde047"
+      );
+      return;
+    }
+
+    // Resolve Host Swiss Open-World City for ALL 10 Swiss Interior/Special Arenas so VBZ Tram 11 (Hallenbad 33),
+    // SBB, PostAuto, Rega 1414, Mobility & PubliBike run 100% LIVE on the unified Switzerland Open-World Map!
+    const owFromZoneId = (getSwissOpenWorldHostZone && getSwissOpenWorldHostZone(game.zoneIndex)) || game.zoneIndex;
+    const owDestZoneId = (getSwissOpenWorldHostZone && getSwissOpenWorldHostZone(destZoneId)) || destZoneId;
+    const fromIsSpecialArena = Boolean(isSpecialArenaZone && isSpecialArenaZone(game.zoneIndex));
+    const destIsSpecialArena = Boolean(isSpecialArenaZone && isSpecialArenaZone(destZoneId));
+
+    // Smooth building-door portal transition when moving between an Interior/Special Arena and its own Host Swiss City (e.g. Hallenbad 33 <-> Oerlikon 31, Kriens 7 <-> Titlis 8 / First 9)!
+    if (
+      !isMysteryRandom &&
+      owFromZoneId === owDestZoneId &&
+      game.zoneIndex !== destZoneId &&
+      (fromIsSpecialArena || destIsSpecialArena)
+    ) {
+      enterOrExitSpecialArenaSmoothly(destZoneId);
+      return;
+    }
+
+    const prepareSwissHostOpenWorldForTransit = () => {
+      if (!fromIsSpecialArena || !setOpenWorldRegionForZone || !getDistrictByZoneId) return;
+      const hostDist = getDistrictByZoneId(owFromZoneId);
+      if (!hostDist) return;
+      setOpenWorldRegionForZone(owFromZoneId);
+      game.openWorldRegion = getOpenWorldRegion ? getOpenWorldRegion() : "switzerland";
+      game.openWorldMode = true;
+      game.zoneIndex = owFromZoneId;
+      game.activeZoneObj = ZONES[owFromZoneId];
+      game.openWorldTrams = createOpenWorldTrams ? createOpenWorldTrams(game.openWorldRegion) : [];
+      p.x = hostDist.cx;
+      p.z = hostDist.cz;
+      p.y = 0;
+      p.inWater = false;
+      p.inFighterJet = false;
+      p.inTank = false;
+      p.onSkis = false;
+      game.isoCamX = p.x;
+      game.isoCamZ = p.z;
+      game.cameraZoom = 1.0;
+    };
+
+    // 🚄 CINEMATIC 4-PHASE OPEN-WORLD CROSS-BORDER EXPRESS RAIL (e.g. Zürich HB -> Milan, Paris, Munich, Vienna, Berlin, London, Toronto -> Vancouver!)
+    // Live 3D Station Departure + Rail Audio -> Moderate Zoom-Out (1.0x -> 0.42x) -> Continental/World Rail Map with Animated Train & Stops -> Live 3D Station Arrival & Zoom-In (0.42x -> 1.0x)!
+    const isCrossRegionRailMode = Boolean(
+      ["sbb", "tgv", "euro_rail", "via_rail"].includes(actualMode) &&
+        !isMysteryRandom &&
+        (!sameOpenWorldRegion || !sameOpenWorldRegion(owFromZoneId, owDestZoneId)) &&
+        drawOpenWorldGlobalRailMap &&
+        sampleRailRoutePoints &&
+        getZoneGeoCoord
+    );
+    if (isCrossRegionRailMode) {
+      prepareSwissHostOpenWorldForTransit();
+      const fromGeo = getZoneGeoCoord(owFromZoneId, ZONES);
+      const toGeo = getZoneGeoCoord(owDestZoneId, ZONES);
+      const routePts = sampleRailRoutePoints(fromGeo, toGeo, 64);
+      const distanceKm = computeGeoDistanceKm ? computeGeoDistanceKm(fromGeo.lat, fromGeo.lon, toGeo.lat, toGeo.lon) : 260;
+      const liv = getRailOperatorLivery ? getRailOperatorLivery(actualMode, lineDetails.lineBadge, toGeo.country) : { name: "EXPRESS RAIL", body: "#f8fafc", roof: "#dc2626", stripe: "#dc2626", badge: "#dc2626", speedKmh: 250 };
+      const curRailDist =
+        (getExactCityCellAt && getExactCityCellAt(p.x, p.z)) ||
+        (getDistrictByZoneId && getDistrictByZoneId(owFromZoneId));
+      const startTrackX = curRailDist ? curRailDist.ox + (OPEN_WORLD_STATION_OX || 976) : p.x;
+      const startTrackZ = curRailDist ? curRailDist.oz + (OPEN_WORLD_LANE_EW && OPEN_WORLD_LANE_EW.trainE ? OPEN_WORLD_LANE_EW.trainE : 34) : p.z;
+
+      game.openWorldExpressRide = null;
+      game.openWorldRegaFlight = null;
+      game.openWorldAirFlight = null;
+      game.selfDriveNav = null;
+      p.ridingTramId = null;
+      p.inMobilityCar = false;
+      p.parkedMobility = null;
+      p.microRide = null;
+      p.microHp = 0;
+      p.microMaxHp = 0;
+      p.microTimer = 0;
+      p.parkedMicro = null;
+      p.hiddenInTram = true;
+      p.y = 0;
+      p.vx = 0;
+      p.vz = 0;
+      p.vy = 0;
+
+      const trainObj = {
+        id: "ow_cross_border_rail",
+        kind: "train",
+        agency: liv.name,
+        network: actualMode === "tgv" ? "TGV" : actualMode === "via_rail" ? "VIA" : "EC",
+        lineNum: actualMode === "tgv" ? "TGV" : actualMode === "via_rail" ? "VIA" : "EC",
+        name: lineDetails.lineBadge || liv.name,
+        livery: liv.body,
+        liveryDark: liv.roof,
+        upper: liv.body,
+        stripe: liv.stripe,
+        zvvBadge: liv.badge,
+        axis: "x",
+        dir: 1,
+        x: startTrackX,
+        z: startTrackZ,
+        speed: 9.5,
+        doorsOpen: false
+      };
+
+      const cruiseTicks = Math.max(135, Math.min(210, Math.round(125 + distanceKm * 0.025)));
+      game.openWorldRailTrip = {
+        phase: "depart",
+        phaseTick: 0,
+        departTicks: 82,
+        cruiseTicks,
+        arriveTicks: 86,
+        fromZoneId: owFromZoneId,
+        targetZoneId: owDestZoneId,
+        finalSpecialZoneId: destIsSpecialArena ? destZoneId : null,
+        mode: actualMode,
+        lineBadge: lineDetails.lineBadge || liv.name,
+        stops: lineDetails.stops || [fromGeo.name, toGeo.name],
+        livery: liv,
+        fromGeo,
+        toGeo,
+        routePts,
+        distanceKm,
+        receiptText: receipt,
+        startTrackX,
+        startTrackZ,
+        departEndX: startTrackX + 1240,
+        arriveStartX: 0,
+        arriveStopX: 0,
+        arriveTrackZ: 34,
+        trainObj,
+        worldMapAlpha: 0,
+        cruiseProgress: 0,
+        arrived: false
+      };
+      game.cameraZoom = 1.0;
+      game.isoCamX = startTrackX;
+      game.isoCamZ = startTrackZ + 70;
+      game.camX = Math.max(0, Math.min(getCurOpenWorldW() - VIEW_W, game.isoCamX - VIEW_W * 0.5));
+      game.mode = "street";
+      syncHeaderButtonStates();
+      if (audio.sfxCrossBorderTrainDepart) audio.sfxCrossBorderTrainDepart(actualMode);
+      else audio.sfxTrainWhistle();
+      audio.playMusic("transit");
+      addFloatText(
+        `🚄 ${game.openWorldRailTrip.lineBadge} • ${fromGeo.name} ➔ ${toGeo.name} (${distanceKm.toLocaleString()} KM) • [SPACE] FAST ARRIVE`,
+        VIEW_W / 2,
+        158,
+        "#fde047"
+      );
+      return;
     }
 
     // 🚁 LIVE 3D REGA 1414 SWISS AIR-RESCUE HELICOPTER FLIGHT DIRECTLY OVER THE OPEN-WORLD SWITZERLAND MAP!
@@ -5023,11 +5619,12 @@
       game.openWorldMode &&
       !isMysteryRandom &&
       sameOpenWorldRegion &&
-      sameOpenWorldRegion(game.zoneIndex, destZoneId) &&
+      sameOpenWorldRegion(owFromZoneId, owDestZoneId) &&
       getDistrictByZoneId
     ) {
-      const curDist = getDistrictByZoneId(game.zoneIndex) || (getDistrictAt && getDistrictAt(p.x, p.z));
-      const destDist = getDistrictByZoneId(destZoneId);
+      prepareSwissHostOpenWorldForTransit();
+      const curDist = getDistrictByZoneId(owFromZoneId) || (getDistrictAt && getDistrictAt(p.x, p.z));
+      const destDist = getDistrictByZoneId(owDestZoneId);
       if (curDist && destDist) {
         const startX = p.x;
         const startZ = p.z;
@@ -5047,8 +5644,9 @@
         game.isoCamZ = startZ;
         game.camX = Math.max(0, Math.min(getCurOpenWorldW() - VIEW_W, startX - VIEW_W * 0.5));
         game.openWorldRegaFlight = {
-          fromZoneId: game.zoneIndex,
-          targetZoneId: destZoneId,
+          fromZoneId: owFromZoneId,
+          targetZoneId: owDestZoneId,
+          finalSpecialZoneId: destIsSpecialArena ? destZoneId : null,
           startX,
           startZ,
           x: startX,
@@ -5061,10 +5659,9 @@
           routeDist: totalDist,
           traveledDist: 0,
           targetCruiseZoom: totalDist >= 3200 ? 0.42 : 0.52,
-          fareToBill: useEasy ? fare : 0,
+          fareToBill: 0,
           arrived: false
         };
-        if (!useEasy && fare > 0) p.chf = Math.max(0, p.chf - fare);
         game.mode = "street";
         if (audio && audio.sfxHelicopter) audio.sfxHelicopter();
         else if (audio && audio.sfxWind) audio.sfxWind();
@@ -5090,11 +5687,12 @@
       game.openWorldMode &&
       !isMysteryRandom &&
       sameOpenWorldRegion &&
-      sameOpenWorldRegion(game.zoneIndex, destZoneId) &&
+      sameOpenWorldRegion(owFromZoneId, owDestZoneId) &&
       getDistrictByZoneId
     ) {
-      const curDist = getDistrictByZoneId(game.zoneIndex) || (getDistrictAt && getDistrictAt(p.x, p.z));
-      const destDist = getDistrictByZoneId(destZoneId);
+      prepareSwissHostOpenWorldForTransit();
+      const curDist = getDistrictByZoneId(owFromZoneId) || (getDistrictAt && getDistrictAt(p.x, p.z));
+      const destDist = getDistrictByZoneId(owDestZoneId);
       if (destDist) {
         game.openWorldExpressRide = null;
         game.openWorldRegaFlight = null;
@@ -5137,7 +5735,7 @@
         const destLbl = destZ ? (getZoneShortName ? getZoneShortName(destZ) : destZ.shortName) : "SWITZERLAND";
         game.selfDriveNav = {
           mode: actualMode,
-          targetZoneId: destZoneId,
+          targetZoneId: owDestZoneId,
           targetX: destDist.cx,
           targetZ: destDist.cz,
           destName: destLbl
@@ -5167,27 +5765,28 @@
       }
     }
 
-    // REAL LIVE CHAUFFEURED / PUBLIC TRANSIT RIDE IN SEAMLESS OPEN WORLD (SWITZERLAND + SF BAY AREA & SILICON VALLEY!)
-    // Supports Swiss (SBB IC/S-Bahn, VBZ/BVB/BERNMOBIL/TPG, PostAuto, Swiss Taxi) AND Bay Area (Caltrain KISS, BART, SF Cable Car, VTA Light Rail, GBus 101, SamTrans, Waymo Robotaxi)!
+    // REAL LIVE CHAUFFEURED / PUBLIC TRANSIT RIDE IN SEAMLESS OPEN WORLD (SWITZERLAND + ALL 10 SWISS ARENAS + SF BAY AREA!)
+    // Supports Swiss (SBB IC/S-Bahn, VBZ Tram 11/10/6/4, BVB, BERNMOBIL, TPG, PostAuto, Taxi) AND Bay Area (Caltrain, BART, Cable Car, VTA, GBus, SamTrans, Waymo)!
     const canLiveOpenWorldTram = Boolean(
       game.openWorldMode &&
         !isMysteryRandom &&
         sameOpenWorldRegion &&
-        sameOpenWorldRegion(game.zoneIndex, destZoneId) &&
+        sameOpenWorldRegion(owFromZoneId, owDestZoneId) &&
         getDistrictByZoneId &&
         !["flight", "united", "rega", "gondola", "ship", "mobility", "publibike", "escooter"].includes(actualMode)
     );
     if (canLiveOpenWorldTram) {
-      const curDist = getDistrictByZoneId(game.zoneIndex) || (getDistrictAt && getDistrictAt(p.x, p.z));
-      const destDist = getDistrictByZoneId(destZoneId);
+      prepareSwissHostOpenWorldForTransit();
+      const curDist = getDistrictByZoneId(owFromZoneId) || (getDistrictAt && getDistrictAt(p.x, p.z));
+      const destDist = getDistrictByZoneId(owDestZoneId);
       if (curDist && destDist) {
         const activeRegion = getOpenWorldRegion ? getOpenWorldRegion() : "switzerland";
         if (!game.openWorldTrams || game.openWorldTrams.length === 0) {
           game.openWorldTrams = createOpenWorldTrams ? createOpenWorldTrams(activeRegion) : [];
         }
         // Select the EXACT real local city vehicle matching the player's chosen transport mode & active open-world region!
-        const curZObj = ZONES[game.zoneIndex];
-        const destZObj = ZONES[destZoneId];
+        const curZObj = ZONES[owFromZoneId];
+        const destZObj = ZONES[owDestZoneId];
         const agency = getCityTransitAgency ? getCityTransitAgency(curZObj) : null;
         let preferredId = activeRegion === "bay_area" ? "caltrain_peninsula" : "vbz_11";
         let vKind = "tram";
@@ -5224,7 +5823,7 @@
             vIcon = "🤖";
           }
         } else {
-          const isZurichLocal = curZObj && destZObj && curZObj.city === "ZÜRICH" && destZObj.city === "ZÜRICH";
+          const isZurichLocal = curZObj && destZObj && (curZObj.city === "ZÜRICH" || curZObj.city === "KLOTEN") && (destZObj.city === "ZÜRICH" || destZObj.city === "KLOTEN");
           const isAirportSBahn = isZurichLocal && [0, 31, 4].includes(curId) && [0, 31, 4].includes(destZoneId);
           const isGotthardAxis =
             [16, 81, 105, 56, 85].includes(curId) || [16, 81, 105, 56, 85].includes(destZoneId);
@@ -5371,8 +5970,9 @@
             tramId: vehicle.id,
             vehicleKind: vKind,
             mode: actualMode,
-            fromZoneId: game.zoneIndex,
-            targetZoneId: destZoneId,
+            fromZoneId: owFromZoneId,
+            targetZoneId: owDestZoneId,
+            finalSpecialZoneId: destIsSpecialArena ? destZoneId : null,
             waypoints,
             wpIndex: waypoints.length > 1 ? 1 : 0,
             routeDist,
@@ -5384,13 +5984,12 @@
             targetX: wpLast.x,
             targetZ: wpLast.z,
             phase: "leg_x",
-            fareToBill: useEasy ? fare : 0,
+            fareToBill: 0,
             receiptText: receipt,
             arrived: false
           };
           game.mode = "street";
           syncHeaderButtonStates();
-          if (useEasy && audio.sfxEasyRide) audio.sfxEasyRide();
           if (audio.sfxTramBell) audio.sfxTramBell();
           const destName = getZoneShortName ? getZoneShortName(ZONES[destZoneId]) : ZONES[destZoneId].shortName;
           addFloatText(
@@ -5430,8 +6029,8 @@
       stops: lineDetails.stops,
       lastChimeIdx: 0,
       paused: false,
-      fareToBill: useEasy ? fare : 0,
-      usedEasyRide: useEasy,
+      fareToBill: 0,
+      usedEasyRide: false,
       receiptText: receipt,
       phase: hasBoardingAnim ? "boarding" : "cruising",
       phaseTimer: hasBoardingAnim ? 52 : 0,
@@ -5439,7 +6038,6 @@
       timer: rideDuration,
       totalTimer: rideDuration
     };
-    if (useEasy) audio.sfxEasyRide();
     if (hasBoardingAnim && audio.sfxSlideDoor) {
       audio.sfxSlideDoor(true);
     }
@@ -5517,16 +6115,15 @@
       (getDistrictByZoneId && getDistrictByZoneId(zid));
     if (!curDist) return;
 
-    const baseFare = chosenMode === "taxi" ? 12 : chosenMode === "bus" ? 3 : 6;
-    const fare = p.hasGA ? 0 : p.hasHalbtax ? Math.ceil(baseFare * 0.5) : baseFare;
-    const useEasy = Boolean(p.easyRide && fare > 0);
-    if (!useEasy && p.chf < fare) {
+    const fare = chosenMode === "taxi" ? 12 : chosenMode === "bus" ? 3 : 6;
+    if (p.chf < fare) {
       if (game.mode === "transit_menu") {
-        game.transitState.message = `Need CHF ${fare} (or enable EasyRide [R])!`;
+        game.transitState.message = `Need ${fmtCash(fare, null, { prettyPrice: true })} for this ride!`;
       }
       return audio.sfxError();
     }
-    if (!useEasy && fare > 0) p.chf -= fare;
+    if (fare > 0) p.chf -= fare;
+    recordCountryMissionProgress(ZONES[game.zoneIndex], "explore");
 
     const vKind = chosenMode === "bus" ? "bus" : chosenMode === "taxi" ? "car" : "train";
     const curSubId = curDist.subDistrict ? curDist.subDistrict.id : zid === 24 ? "pvg" : null;
@@ -5542,11 +6139,12 @@
     let vehicle =
       (isMaglevTrip && game.openWorldTrams.find((t) => t.subKind === "maglev")) ||
       (vKind === "train" && chosenLine && game.openWorldTrams.find((t) => (t.subKind === "sh_metro" || t.subKind === "city_metro") && t.lineNum === chosenLine.code)) ||
+      (vKind === "train" && game.openWorldTrams.find((t) => t.subKind === "sh_metro" && t.metroLevel === "underground")) ||
       (vKind === "train" && game.openWorldTrams.find((t) => t.subKind === "sh_metro" || t.subKind === "city_metro")) ||
       game.openWorldTrams.find((t) => t.kind === vKind) ||
       game.openWorldTrams[0];
     if (!vehicle) return;
-    // Dynamically apply the exact real local Metro / Airport Express line color & badge onto the chartered train!
+    // Dynamically apply the exact real local Metro / Airport Express line color, badge & true grade-separation level!
     if (vKind === "train" && chosenLine && !chosenLine.isMaglev) {
       vehicle.subKind = metroSubKind;
       vehicle.lineNum = chosenLine.code;
@@ -5555,6 +6153,10 @@
       vehicle.livery = chosenLine.color;
       vehicle.liveryDark = chosenLine.dark || chosenLine.color;
       vehicle.zvvBadge = chosenLine.color;
+      if (zid === 24) {
+        const shElevLines = new Set(["M3", "M5", "M16", "PJ"]);
+        vehicle.metroLevel = shElevLines.has(chosenLine.code) ? "elevated" : "underground";
+      }
     }
 
     const waypoints = buildOpenWorldRouteWaypoints
@@ -5605,7 +6207,7 @@
       targetCruiseZoom: routeDist >= 5200 ? 0.44 : 0.52,
       targetX: wpLast.x,
       targetZ: wpLast.z,
-      fareToBill: useEasy ? fare : 0,
+      fareToBill: 0,
       arrived: false
     };
     game.mode = "street";
@@ -5639,9 +6241,6 @@
     const reachableGroups = getReachableCityGroups(game.zoneIndex, ts.stationMode);
     const cityZones = getZonesInSelectedGroup();
 
-    if (justPressed["KeyH"]) return buySwissPassCard("halbtax");
-    if (justPressed["KeyG"]) return buySwissPassCard("ga");
-    if (justPressed["KeyR"]) return toggleEasyRide();
     if (justPressed["KeyL"]) return buyTransitSwisslos();
     if (justPressed["KeyT"] || justPressed["KeyF"]) return travelToRandomUnvisitedDestination();
 
@@ -5812,6 +6411,7 @@
   function enterShop(shopId) {
     const shop = SHOPS[shopId];
     if (!shop) return;
+    recordCountryMissionProgress(ZONES[game.zoneIndex], "explore");
     audio.sfxDoor();
     audio.playMusic("shop");
     audio.speakShopWelcome(shop, ZONES[game.zoneIndex]);
@@ -5866,7 +6466,7 @@
     if (zone && zone.isSkiZone && p.skiGear && !p.inRobot && !p.isParagliding && !p.isHydroflying) {
       p.onSkis = true;
     }
-    audio.playMusic(zone ? zone.music : "street");
+    audio.playMusic(getZoneLocalMusic(zone));
     const showHintAfterExit = () => {
       if (p._pendingGearHint) {
         const hintMap = {
@@ -5883,8 +6483,15 @@
         }
       }
     };
-    if (doorMatch) {
-      startPortalExit("shop", doorMatch.x, zone.hasSwimmableLake ? 545 : 552, showHintAfterExit);
+    let owDoorMatch = null;
+    if (game.openWorldMode && getOpenWorldShopDoors && getDistrictByZoneId) {
+      const owD = (getExactCityCellAt && getExactCityCellAt(p.x, p.z)) || getDistrictByZoneId(game.zoneIndex);
+      if (owD) {
+        owDoorMatch = getOpenWorldShopDoors(owD, zone).find((d) => d.shopId === shopId) || null;
+      }
+    }
+    if (owDoorMatch || doorMatch) {
+      startPortalExit("shop", owDoorMatch ? owDoorMatch.x : doorMatch.x, owDoorMatch ? owDoorMatch.exitZ : (zone.hasSwimmableLake ? 545 : 552), showHintAfterExit, owDoorMatch);
     } else {
       audio.sfxDoor();
       game.mode = "street";
@@ -5906,8 +6513,6 @@
 
     const alreadyOwned =
       (choice.skill && p.skills[choice.skill]) ||
-      (choice.grantPass === "halbtax" && p.hasHalbtax) ||
-      (choice.grantPass === "ga" && p.hasGA) ||
       (choice.grantWatch && Array.isArray(p.ownedWatches) && p.ownedWatches.includes(choice.grantWatch)) ||
       (choice.grantGear && !choice.storyTrigger && p[choice.grantGear]) ||
       (choice.robotModel && p.robotModel === choice.robotModel && p.robotHp >= p.robotMaxHp) ||
@@ -5932,13 +6537,21 @@
       return audio.sfxError();
     }
 
-    if (p.chf < choice.price) {
-      ss.message = shop.poorQuote;
+    const curShopZone = ZONES[game.zoneIndex];
+    const shopCurrencyTarget = shop && shop.dynamicLocal ? curShopZone : shop.country || curShopZone;
+    const itemCostChf = getEffectiveShopItemPriceChf
+      ? getEffectiveShopItemPriceChf(shop, choice, curShopZone)
+      : choice.price;
+    if (p.chf < itemCostChf) {
+      const needStr = fmtCash(itemCostChf, shopCurrencyTarget, { prettyPrice: true });
+      const curMeta = getCurrencyForZone ? getCurrencyForZone(shopCurrencyTarget) : { code: "CHF" };
+      const cleanedPoor = String(shop.poorQuote || "").replace(/\bCHF\b/gi, curMeta.code);
+      ss.message = `Need ${needStr}! ${cleanedPoor}`;
       ss.talkTimer = 85;
       return audio.sfxError();
     }
 
-    p.chf -= choice.price;
+    p.chf -= itemCostChf;
 
     // --- 🤖 ZÜRICH ROBOTICS STARTUP: BOARD MULTI-SIZE EXO-MECH (CHF 5k – 100k)! ---
     if (choice.robotModel) {
@@ -6340,16 +6953,7 @@
 
     audio.sfxBuyEat();
 
-    if (choice.grantPass === "halbtax") {
-      p.hasHalbtax = true;
-      applyItemStats(choice);
-      ss.message = "SwissPass Halbtax active! 50% off SBB, TGV to Paris & Gondolas!";
-    } else if (choice.grantPass === "ga") {
-      p.hasGA = true;
-      p.hasHalbtax = true;
-      applyItemStats(choice);
-      ss.message = "SwissPass GA active!";
-    } else if (choice.grantWatch) {
+    if (choice.grantWatch) {
       const wSpec = grantAndEquipWatch(p, choice.grantWatch, false);
       const boostText = applyItemStats(choice);
       if (audio.sfxWatchTick) audio.sfxWatchTick();
@@ -6503,7 +7107,7 @@
     const isBlink = st && st.mode === "blink";
 
     const maxAllowedX =
-      !game.openWorldMode && isBlink && zone.isParaglideZone && !p.isParagliding
+      (!game.openWorldMode || isSpecialArenaOpenWorld()) && isBlink && zone.isParaglideZone && !p.isParagliding
         ? (zone.cliffLaunchX || 740) - 12
         : getWorldMaxX(zone);
     const worldX = Math.max(52, Math.min(maxAllowedX, rawWorldX));
@@ -6680,7 +7284,7 @@
       return best;
     };
 
-    const maxBlinkX = !game.openWorldMode && zone.isParaglideZone && !p.isParagliding ? (zone.cliffLaunchX || 740) - 12 : getWorldMaxX(zone);
+    const maxBlinkX = (!game.openWorldMode || isSpecialArenaOpenWorld()) && zone.isParaglideZone && !p.isParagliding ? (zone.cliffLaunchX || 740) - 12 : getWorldMaxX(zone);
     const defaultTargetEnemy = findClosestEnemyNear(p.x + p.facing * 45, p.z, 620);
     const tX =
       targetOpts && typeof targetOpts.worldX === "number"
@@ -8912,6 +9516,23 @@
       audio.sfxKO();
       triggerImpact(3, 7, 4.5);
 
+      if (e.isSceneLeader) {
+        // Defeating the Hero Scene Leader breaks enemy squad coordination & triggers Morale Shock!
+        addFloatText("👑 SQUAD LEADER DEFEATED!", e.x - game.camX, e.z - (e.y || 0) - 96, "#fde047");
+        let shockedMate = null;
+        for (const mate of game.enemies) {
+          if (mate === e || mate.state === "ko" || mate.hp <= 0) continue;
+          if (Math.hypot(mate.x - e.x, mate.z - e.z) <= 520) {
+            mate.allyBuffTimer = 0;
+            mate.collabRushTimer = 0;
+            mate.aiCooldown = Math.max(mate.aiCooldown || 0, 48);
+            mate.coordinatedByLeader = null;
+            if (!shockedMate) shockedMate = mate;
+          }
+        }
+        if (shockedMate) addBubble("😱 CAPTAIN DOWN!!", shockedMate, 70, false);
+      }
+
       const zone = getActiveZone();
       if (e.isBeast) {
         const bQuote =
@@ -9018,8 +9639,8 @@
       addFloatText("🐂 REINCARNATION (10s)!!", sx, sy - 64, "#fde047");
       addBubble("🐂 REINCARNATION!!", p, 120);
     } else {
-      addFloatText(t("autoReviveToast", { cost: costPaid }), sx, sy - 64, "#fde047");
-      addBubble(t("altarRevivedMsg", { cost: costPaid }), p, 120);
+      addFloatText(t("autoReviveToast", { cost: fmtCash(costPaid, zone) }), sx, sy - 64, "#fde047");
+      addBubble(t("altarRevivedMsg", { cost: fmtCash(costPaid, zone) }), p, 120);
     }
   }
 
@@ -9224,12 +9845,353 @@
     audio.sfxPunch();
   }
 
+  function finishOpenWorldAirFlight(af, skipped = false) {
+    if (!af) return;
+    const p = game.player;
+    const destZone = ZONES[af.targetZoneId];
+    if (!destZone) {
+      p.hiddenInTram = false;
+      game.openWorldAirFlight = null;
+      game.cameraZoom = 1.0;
+      return;
+    }
+    if (af.phase !== "approach_land") {
+      // User fast-landed with [SPACE] before destination Open-World airport was loaded -> load now & play touchdown SFX!
+      const stopMatch = (destZone.transitStops && destZone.transitStops.find((s) => s.mode === af.mode)) || (destZone.transitStops && destZone.transitStops[0]);
+      loadZone(destZone.id, stopMatch ? stopMatch.x : 440, false);
+      if (audio.sfxPlaneTouchdown) audio.sfxPlaneTouchdown();
+    }
+    p.hiddenInTram = false;
+    p.hp = Math.min(p.maxHp, p.hp + 12);
+    p.mp = Math.min(p.maxMp, (p.mp || 0) + 18);
+    advanceWorldMinutes(195, false);
+
+    // Place hero cleanly at the destination Airport Terminal (dedicated Flight Terminal entrance!)
+    const airDist =
+      (window.ZCR && window.ZCR.getCityAirportDistrict && window.ZCR.getCityAirportDistrict(destZone.id)) ||
+      (getDistrictByZoneId && getDistrictByZoneId(destZone.id));
+    if (airDist && !airDist.isSpecialArena) {
+      p.x = airDist.ox + (OPEN_WORLD_STATION_OX || 976);
+      p.z = airDist.oz + 318;
+      game.isoCamX = p.x;
+      game.isoCamZ = p.z;
+      game.camX = Math.max(0, Math.min(getCurOpenWorldW() - VIEW_W, p.x - VIEW_W * 0.5));
+      const isAirCell = Boolean(isAirportDistrictCell && isAirportDistrictCell(airDist, destZone));
+      game.cameraZoom = isAirCell ? 0.72 : 1.0;
+      spawnOpenWorldDistrictEnemies(airDist);
+    } else {
+      game.cameraZoom = 1.0;
+    }
+
+    game.openWorldAirFlight = null;
+    game.mode = "street";
+    syncHeaderButtonStates();
+    const toGeo = af.toGeo || { iata: "", name: destZone.city };
+    addFloatText(
+      `🛬 LANDED AT ${toGeo.iata ? toGeo.iata + " • " : ""}${destZone.city} • +12 HP / +18 MP`,
+      VIEW_W / 2,
+      166,
+      "#4ade80"
+    );
+    if (audio && audio.speakZoneArrival) audio.speakZoneArrival(destZone);
+    audio.playMusic(getZoneLocalMusic(destZone));
+  }
+
+  function finishOpenWorldRailTrip(rt, skipped = false) {
+    if (!rt) return;
+    const p = game.player;
+    const destZone = ZONES[rt.targetZoneId];
+    if (!destZone) {
+      p.hiddenInTram = false;
+      game.openWorldRailTrip = null;
+      game.cameraZoom = 1.0;
+      return;
+    }
+    if (rt.phase !== "arrive") {
+      const stopMatch = (destZone.transitStops && destZone.transitStops.find((s) => s.mode === rt.mode)) || (destZone.transitStops && destZone.transitStops[0]);
+      loadZone(destZone.id, stopMatch ? stopMatch.x : 440, false);
+      if (audio.sfxCrossBorderTrainArrive) audio.sfxCrossBorderTrainArrive();
+    }
+    p.hiddenInTram = false;
+    p.hp = Math.min(p.maxHp, p.hp + 12);
+    p.mp = Math.min(p.maxMp, (p.mp || 0) + 18);
+    advanceWorldMinutes(55, false);
+
+    // Place hero cleanly at the destination Open-World Central Railway Station plaza!
+    const destDist = getDistrictByZoneId && getDistrictByZoneId(destZone.id);
+    if (destDist && !destDist.isSpecialArena) {
+      p.x = destDist.ox + (OPEN_WORLD_STATION_OX || 976);
+      p.z = destDist.oz + 318;
+      game.isoCamX = p.x;
+      game.isoCamZ = p.z;
+      game.camX = Math.max(0, Math.min(getCurOpenWorldW() - VIEW_W, p.x - VIEW_W * 0.5));
+      game.cameraZoom = 1.0;
+      spawnOpenWorldDistrictEnemies(destDist);
+    } else {
+      game.cameraZoom = 1.0;
+    }
+
+    const finalSpecial = rt.finalSpecialZoneId;
+    game.openWorldRailTrip = null;
+    game.mode = "street";
+    syncHeaderButtonStates();
+    const toGeo = rt.toGeo || { name: destZone.city };
+    addFloatText(
+      `🚆 ARRIVED AT ${toGeo.name} CENTRAL STATION • +12 HP / +18 MP`,
+      VIEW_W / 2,
+      166,
+      "#4ade80"
+    );
+    if (audio && audio.speakZoneArrival) audio.speakZoneArrival(destZone);
+    audio.playMusic(getZoneLocalMusic(destZone));
+    if (finalSpecial !== null && finalSpecial !== undefined) {
+      enterOrExitSpecialArenaSmoothly(finalSpecial);
+    }
+  }
+
   // --- STREET UPDATE ---
   function updateStreet() {
     const p = game.player;
     const zone = getActiveZone();
 
     if (game.shakeTimer > 0) game.shakeTimer--;
+
+    // 🚄 CINEMATIC 4-PHASE OPEN-WORLD CROSS-BORDER EXPRESS RAIL UPDATE (Station Depart + Zoom-Out -> World Rail Map -> Station Arrive + Zoom-In!)
+    if (game.openWorldRailTrip) {
+      const rt = game.openWorldRailTrip;
+      if (justPressed["Space"]) {
+        finishOpenWorldRailTrip(rt, true);
+        return;
+      }
+      if (game.openWorldMode && updateOpenWorldTrams && Array.isArray(game.openWorldTrams)) {
+        updateOpenWorldTrams(game.openWorldTrams, p, audio, null, game.enemies, game.summons);
+      }
+      rt.phaseTick++;
+
+      if (rt.phase === "depart") {
+        const u = Math.min(1, rt.phaseTick / Math.max(1, rt.departTicks));
+        const smoothU = u * u * (3 - 2 * u);
+        rt.trainObj.x = rt.startTrackX + (rt.departEndX - rt.startTrackX) * (u * u * 1.15);
+        rt.trainObj.z = rt.startTrackZ;
+        // Moderate scenic Open-World zoom-out (1.0x -> 0.42x) as the express train pulls out of the station!
+        game.cameraZoom = 1.0 - smoothU * 0.58;
+        game.isoCamX += (rt.trainObj.x + 110 - game.isoCamX) * 0.16;
+        game.isoCamZ += (rt.trainObj.z + 65 - game.isoCamZ) * 0.16;
+        game.camX = Math.max(0, Math.min(getCurOpenWorldW() - VIEW_W, game.isoCamX - VIEW_W * 0.5));
+        rt.worldMapAlpha = u >= 0.58 ? Math.min(1, (u - 0.58) / 0.42) : 0;
+        p.x = rt.trainObj.x;
+        p.z = rt.trainObj.z;
+        p.hiddenInTram = true;
+
+        if (rt.phaseTick >= rt.departTicks) {
+          rt.phase = "world_cruise";
+          rt.phaseTick = 0;
+          rt.worldMapAlpha = 1;
+          rt.cruiseProgress = 0;
+          game.cameraZoom = 0.42;
+        }
+      } else if (rt.phase === "world_cruise") {
+        const rawT = Math.min(1, rt.phaseTick / Math.max(1, rt.cruiseTicks));
+        rt.cruiseProgress = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) * 0.5;
+        rt.worldMapAlpha = 1;
+        game.cameraZoom = 0.42;
+        p.hiddenInTram = true;
+
+        if (rt.phaseTick >= rt.cruiseTicks) {
+          const destZ = ZONES[rt.targetZoneId];
+          const stopMatch = destZ && ((destZ.transitStops && destZ.transitStops.find((s) => s.mode === rt.mode)) || (destZ.transitStops && destZ.transitStops[0]));
+          loadZone(rt.targetZoneId, stopMatch ? stopMatch.x : 440, false);
+          game.openWorldRailTrip = rt;
+          const destDist = getDistrictByZoneId && getDistrictByZoneId(rt.targetZoneId);
+          rt.arriveStopX = destDist ? destDist.ox + (OPEN_WORLD_STATION_OX || 976) : 976;
+          rt.arriveStartX = rt.arriveStopX - 960;
+          rt.arriveTrackZ = destDist ? destDist.oz + (OPEN_WORLD_LANE_EW && OPEN_WORLD_LANE_EW.trainE ? OPEN_WORLD_LANE_EW.trainE : 34) : 34;
+          rt.trainObj.x = rt.arriveStartX;
+          rt.trainObj.z = rt.arriveTrackZ;
+          rt.trainObj.dir = 1;
+          rt.phase = "arrive";
+          rt.phaseTick = 0;
+          rt.worldMapAlpha = 1;
+          p.x = rt.arriveStopX;
+          p.z = rt.arriveTrackZ;
+          p.hiddenInTram = true;
+          game.cameraZoom = 0.42;
+          game.isoCamX = rt.arriveStopX - 180;
+          game.isoCamZ = rt.arriveTrackZ + 70;
+          game.camX = Math.max(0, Math.min(getCurOpenWorldW() - VIEW_W, game.isoCamX - VIEW_W * 0.5));
+          game.transitionAlpha = 0;
+          if (audio.sfxCrossBorderTrainArrive) audio.sfxCrossBorderTrainArrive();
+        }
+      } else if (rt.phase === "arrive") {
+        const u = Math.min(1, rt.phaseTick / Math.max(1, rt.arriveTicks));
+        const smoothU = u * u * (3 - 2 * u);
+        const decel = 1 - Math.pow(1 - u, 2.3);
+        rt.worldMapAlpha = u <= 0.30 ? Math.max(0, 1 - u / 0.30) : 0;
+        // Smooth Open-World zoom-IN (0.42x -> 1.0x) as the express train pulls into the destination Central Station!
+        game.cameraZoom = 0.42 + smoothU * 0.58;
+        rt.trainObj.x = rt.arriveStartX + (rt.arriveStopX - rt.arriveStartX) * decel;
+        rt.trainObj.z = rt.arriveTrackZ;
+        p.x = rt.trainObj.x;
+        p.z = rt.trainObj.z;
+        p.hiddenInTram = true;
+        game.isoCamX += (rt.trainObj.x - game.isoCamX) * 0.16;
+        game.isoCamZ += (rt.trainObj.z + 95 - game.isoCamZ) * 0.16;
+        game.camX = Math.max(0, Math.min(getCurOpenWorldW() - VIEW_W, game.isoCamX - VIEW_W * 0.5));
+
+        if (rt.phaseTick >= rt.arriveTicks) {
+          finishOpenWorldRailTrip(rt, false);
+          return;
+        }
+      }
+
+      if (game.bannerTimer > 0) game.bannerTimer--;
+      if (game.transitionAlpha > 0) game.transitionAlpha = Math.max(0, game.transitionAlpha - 0.045);
+      for (let i = game.floatTexts.length - 1; i >= 0; i--) {
+        game.floatTexts[i].y += game.floatTexts[i].vy;
+        if (--game.floatTexts[i].timer <= 0) game.floatTexts.splice(i, 1);
+      }
+      return;
+    }
+
+    // ✈️ CINEMATIC 4-PHASE OPEN-WORLD COMMERCIAL AIR FLIGHT UPDATE (Takeoff -> World Map Zoom-Out & Path -> Destination Approach, Landing & Zoom-In!)
+    if (game.openWorldAirFlight) {
+      const af = game.openWorldAirFlight;
+      if (justPressed["Space"]) {
+        finishOpenWorldAirFlight(af, true);
+        return;
+      }
+      if (game.openWorldMode && updateOpenWorldTrams && Array.isArray(game.openWorldTrams)) {
+        updateOpenWorldTrams(game.openWorldTrams, p, audio, null, game.enemies, game.summons);
+      }
+      af.phaseTick++;
+
+      if (af.phase === "takeoff") {
+        const u = Math.min(1, af.phaseTick / Math.max(1, af.takeoffTicks));
+        const smoothU = u * u * (3 - 2 * u);
+        af.x = af.startX + (af.runwayEndX - af.startX) * (u * u * 1.12);
+        af.z = af.startZ;
+        af.engineThrust = true;
+        if (u >= 0.42) {
+          const climbU = Math.min(1, (u - 0.42) / 0.58);
+          af.altY = climbU * climbU * 290;
+          af.pitch = Math.min(0.24, climbU * 0.34);
+        } else {
+          af.altY = 0;
+          af.pitch = 0;
+        }
+        // Smooth Open-World Zoom-Out (0.72 -> 0.36) + Cross-Fade into Global World Map!
+        game.cameraZoom = 0.72 - smoothU * 0.36;
+        game.isoCamX += (af.x + 140 - game.isoCamX) * 0.16;
+        game.isoCamZ += (af.z - 36 - game.isoCamZ) * 0.16;
+        game.camX = Math.max(0, Math.min(getCurOpenWorldW() - VIEW_W, game.isoCamX - VIEW_W * 0.5));
+        af.worldMapAlpha = u >= 0.62 ? Math.min(1, (u - 0.62) / 0.38) : 0;
+        p.x = af.x;
+        p.z = af.z;
+        p.hiddenInTram = true;
+
+        if (af.phaseTick >= af.takeoffTicks) {
+          af.phase = "world_cruise";
+          af.phaseTick = 0;
+          af.worldMapAlpha = 1;
+          af.cruiseProgress = 0;
+          game.cameraZoom = 0.36;
+        }
+      } else if (af.phase === "world_cruise") {
+        const rawT = Math.min(1, af.phaseTick / Math.max(1, af.cruiseTicks));
+        // Gentle departure acceleration & approach deceleration along Great-Circle route
+        af.cruiseProgress = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) * 0.5;
+        af.worldMapAlpha = 1;
+        game.cameraZoom = 0.36;
+        p.hiddenInTram = true;
+
+        if (af.phaseTick >= af.cruiseTicks) {
+          // Silently switch Open-World map to Destination City/Airport zoomed out (0.36) ready for final approach & landing zoom-in!
+          const destZ = ZONES[af.targetZoneId];
+          const stopMatch = destZ && ((destZ.transitStops && destZ.transitStops.find((s) => s.mode === af.mode)) || (destZ.transitStops && destZ.transitStops[0]));
+          loadZone(af.targetZoneId, stopMatch ? stopMatch.x : 440, false);
+          // Re-attach active flight state cleanly after loadZone
+          game.openWorldAirFlight = af;
+          const destAirDist =
+            (window.ZCR && window.ZCR.getCityAirportDistrict && window.ZCR.getCityAirportDistrict(af.targetZoneId)) ||
+            (getDistrictByZoneId && getDistrictByZoneId(af.targetZoneId));
+          const isDestAir = Boolean(destAirDist && destZ && isAirportDistrictCell && isAirportDistrictCell(destAirDist, destZ));
+          af.approachStartX = destAirDist ? destAirDist.ox - 260 : 120;
+          af.touchdownX = destAirDist ? (isDestAir ? destAirDist.ox + 420 : destAirDist.cx - 80) : 520;
+          af.stopX = destAirDist ? (isDestAir ? destAirDist.ox + 1020 : destAirDist.cx + 240) : 960;
+          af.landZ = destAirDist ? (isDestAir ? destAirDist.oz + 872 : destAirDist.cz) : 556;
+          af.targetFinalZoom = isDestAir ? 0.72 : 1.0;
+          af.x = af.approachStartX;
+          af.z = af.landZ;
+          af.altY = 250;
+          af.pitch = -0.05;
+          af.engineThrust = false;
+          af.touchdownPlayed = false;
+          af.touchdownFlash = 0;
+          af.phase = "approach_land";
+          af.phaseTick = 0;
+          af.worldMapAlpha = 1;
+          p.x = af.touchdownX;
+          p.z = af.landZ;
+          p.hiddenInTram = true;
+          game.cameraZoom = 0.36;
+          game.isoCamX = af.touchdownX;
+          game.isoCamZ = af.landZ - 24;
+          game.camX = Math.max(0, Math.min(getCurOpenWorldW() - VIEW_W, game.isoCamX - VIEW_W * 0.5));
+          game.transitionAlpha = 0;
+          if (audio.sfxPlaneLanding) audio.sfxPlaneLanding();
+        }
+      } else if (af.phase === "approach_land") {
+        const u = Math.min(1, af.phaseTick / Math.max(1, af.landTicks));
+        const smoothU = u * u * (3 - 2 * u);
+        // Smooth Cross-Fade from World Map down into Real Destination 3D Open-World Airport + Smooth Camera Zoom-IN (0.36 -> 0.72 / 1.0)!
+        af.worldMapAlpha = u <= 0.30 ? Math.max(0, 1 - u / 0.30) : 0;
+        game.cameraZoom = 0.36 + smoothU * ((af.targetFinalZoom || 0.72) - 0.36);
+
+        if (u < 0.52) {
+          // Final glide descent onto runway threshold + gentle landing flare right before wheel contact!
+          const aU = u / 0.52;
+          af.x = af.approachStartX + (af.touchdownX - af.approachStartX) * aU;
+          af.z = af.landZ;
+          af.altY = Math.max(0, 250 * Math.pow(1 - aU, 1.45));
+          af.pitch = aU > 0.78 ? 0.08 : -0.04;
+          af.engineThrust = false;
+        } else {
+          // TOUCHDOWN + Reverse-Thrust Deceleration Rollout!
+          if (!af.touchdownPlayed) {
+            af.touchdownPlayed = true;
+            af.touchdownFlash = 1.0;
+            if (audio.sfxPlaneTouchdown) audio.sfxPlaneTouchdown();
+          }
+          const rU = (u - 0.52) / 0.48;
+          const decel = 1 - Math.pow(1 - rU, 2.2);
+          af.x = af.touchdownX + (af.stopX - af.touchdownX) * decel;
+          af.z = af.landZ;
+          af.altY = 0;
+          af.pitch = 0;
+          af.engineThrust = rU < 0.55;
+          af.touchdownFlash = Math.max(0, (af.touchdownFlash || 0) - 0.045);
+        }
+        p.x = af.x;
+        p.z = af.z;
+        p.hiddenInTram = true;
+        game.isoCamX += (af.x - game.isoCamX) * 0.16;
+        game.isoCamZ += (af.z - 28 - game.isoCamZ) * 0.16;
+        game.camX = Math.max(0, Math.min(getCurOpenWorldW() - VIEW_W, game.isoCamX - VIEW_W * 0.5));
+
+        if (af.phaseTick >= af.landTicks) {
+          finishOpenWorldAirFlight(af, false);
+          return;
+        }
+      }
+
+      if (game.bannerTimer > 0) game.bannerTimer--;
+      if (game.transitionAlpha > 0) game.transitionAlpha = Math.max(0, game.transitionAlpha - 0.045);
+      for (let i = game.floatTexts.length - 1; i >= 0; i--) {
+        game.floatTexts[i].y += game.floatTexts[i].vy;
+        if (--game.floatTexts[i].timer <= 0) game.floatTexts.splice(i, 1);
+      }
+      return;
+    }
 
     // 🚁 LIVE 3D REGA 1414 SWISS AIR-RESCUE HELICOPTER FLIGHT UPDATE (SOARING OVER SWISS ALPS & LAKES!)
     if (game.openWorldMode && game.openWorldRegaFlight) {
@@ -9324,6 +10286,9 @@
           if (audio && audio.speakZoneArrival) audio.speakZoneArrival(destZ);
           const destD = getDistrictByZoneId && getDistrictByZoneId(destZ.id);
           if (destD) spawnOpenWorldDistrictEnemies(destD);
+        }
+        if (rf.finalSpecialZoneId !== null && rf.finalSpecialZoneId !== undefined) {
+          enterOrExitSpecialArenaSmoothly(rf.finalSpecialZoneId);
         }
         return;
       }
@@ -9488,8 +10453,15 @@
                 "#4ade80"
               );
               if (audio && audio.speakZoneArrival) audio.speakZoneArrival(destZ);
+              audio.playMusic(getZoneLocalMusic(destZ));
               const destD = rideInfo.targetDist || (getDistrictByZoneId && getDistrictByZoneId(destZ.id));
-              if (destD) spawnOpenWorldDistrictEnemies(destD);
+              if (destD) {
+                game.currentSubDistrictKey = getOpenWorldDistrictKey(destD);
+                spawnOpenWorldDistrictEnemies(destD);
+              }
+            }
+            if (rideInfo.finalSpecialZoneId !== null && rideInfo.finalSpecialZoneId !== undefined) {
+              enterOrExitSpecialArenaSmoothly(rideInfo.finalSpecialZoneId);
             }
             return;
           }
@@ -9510,10 +10482,15 @@
       }
     }
 
-    // Smooth panoramic wide-angle camera zoom (0.72) inside giant Open-Air Airports (so Terminal + 3 Parked Widebody Jets + Full Runway + Hangars fill your view!), returning smoothly to 1.0 in normal city streets!
-    if (!p.ridingTramId && !game.openWorldRegaFlight && typeof game.cameraZoom === "number") {
+    // Smooth panoramic wide-angle camera zoom inside giant Open-Air Airports (0.72) AND all 10 Open-World Special Arenas (e.g. 0.74 aerial jet zoom over Meiringen/Brienzersee/Glacier)!
+    if (!p.ridingTramId && !game.openWorldRegaFlight && !game.openWorldAirFlight && !game.openWorldRailTrip && typeof game.cameraZoom === "number") {
       let desiredZoom = 1.0;
-      if (game.openWorldMode) {
+      if (isSpecialArenaOpenWorld()) {
+        const ac = getSpecialArenaConfig ? getSpecialArenaConfig() : null;
+        if (ac) {
+          desiredZoom = p.inFighterJet || p.isParagliding ? (ac.zoomAir || 0.74) : (ac.zoomGround || 0.88);
+        }
+      } else if (game.openWorldMode) {
         const curCellZ = getExactCityCellAt ? getExactCityCellAt(p.x, p.z) : null;
         if (curCellZ && isAirportDistrictCell && isAirportDistrictCell(curCellZ, ZONES[curCellZ.zoneId])) {
           desiredZoom = 0.72;
@@ -10339,9 +11316,16 @@
       return;
     }
 
+    // 2b. Physical 3D Building Portals (Smooth Walk-In / Walk-Out for Hallenbad Oerlikon, Prime Tower, Gotthard Bunker, KKW Leibstadt, Meiringen Air Base, Thun Tank Arena, Botanical Lawn, Titlis & First Cableways)!
+    const nearBldgPortal = findNearbyBuildingPortal();
+    if (nearBldgPortal && interactPressed) {
+      transitionViaBuildingPortal(nearBldgPortal);
+      return;
+    }
+
     // 3. Shop / Building Doorway (Double Doors Open -> Walk In)!
     if (nearDoor && interactPressed) {
-      startPortalEnter("shop", nearDoor.x, nearDoor.label, () => enterShop(nearDoor.shopId));
+      startPortalEnter("shop", nearDoor.x, nearDoor.label, () => enterShop(nearDoor.shopId), nearDoor);
       return;
     }
 
@@ -10666,7 +11650,7 @@
             if (standingPlat && !standingPlat.isCatwalk) {
               // Hop cleanly in front of (or behind, if near water) a solid ground block instead of dropping inside it!
               const solidHZ = getPlatformSolidHalfZ(standingPlat);
-              const maxDryZ = !game.openWorldMode && zone.hasSwimmableLake && !p.waterGearMode ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) - 6 : getWorldMaxZ();
+              const maxDryZ = (!game.openWorldMode || isSpecialArenaOpenWorld()) && zone.hasSwimmableLake && !p.waterGearMode ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) - 6 : getWorldMaxZ();
               const frontZ = standingPlat.z + solidHZ + 4;
               const backZ = standingPlat.z - solidHZ - 4;
               p.z = frontZ <= maxDryZ ? frontZ : Math.max(getWorldMinZ(), backZ);
@@ -10755,7 +11739,7 @@
       boardSwissTank(true);
     }
 
-    if (!game.openWorldMode && zone.isParaglideZone) {
+    if ((!game.openWorldMode || isSpecialArenaOpenWorld()) && zone.isParaglideZone) {
       const cliffX = zone.cliffLaunchX || 740;
       if (nextX >= cliffX - 8 && !p.isParagliding) {
         nextX = cliffX - 10;
@@ -10822,13 +11806,17 @@
           nextX = p.x;
           p.vx = 0;
         } else if (isOpenWorldWater(p.x, p.z, ZONES)) {
-          // Player became stranded inside water (e.g. unmounted Swim/Paraglide gear mid-lake) -> gently rescue onto the nearest dry Swiss Bridge!
-          const tw = OPEN_WORLD_TILE_W || 1280;
-          const th = OPEN_WORLD_TILE_H || 1040;
-          const cCol = Math.max(0, Math.min(18, Math.floor(p.x / tw)));
-          const cRow = Math.max(0, Math.min(11, Math.floor(p.z / th)));
-          nextX = cCol * tw + 640;
-          nextZ = Math.min(p.z, cRow * th + 688);
+          // Player became stranded inside water (e.g. unmounted Swim/Paraglide gear mid-lake) -> gently rescue onto nearest dry deck/bridge!
+          if (isSpecialArenaOpenWorld()) {
+            nextZ = 468;
+          } else {
+            const tw = OPEN_WORLD_TILE_W || 1280;
+            const th = OPEN_WORLD_TILE_H || 1040;
+            const cCol = Math.max(0, Math.min(18, Math.floor(p.x / tw)));
+            const cRow = Math.max(0, Math.min(11, Math.floor(p.z / th)));
+            nextX = cCol * tw + 640;
+            nextZ = Math.min(p.z, cRow * th + 688);
+          }
           p.vx = 0;
           p.vz = 0;
         } else {
@@ -10924,9 +11912,9 @@
     }
 
     if ((p.ladderPassThroughTimer || 0) > 0) p.ladderPassThroughTimer--;
-    // Solid 3D City-Block Collision (Open World) OR Street Blockage Collision (Corridor / Special Ops)!
+    // Solid 3D City-Block Collision (Open World) OR Street Blockage / Brick-Wall / Platform Collision (Special Arenas & 2F/B1)!
     if (!p.onLadder && !p.inFighterJet && !p.isParagliding && !p.inWater) {
-      if (game.openWorldMode && resolveOpenWorldBuildingCollision) {
+      if (game.openWorldMode && !isSpecialArenaOpenWorld() && resolveOpenWorldBuildingCollision) {
         // Detect direct teleport/spawn onto an elevated highway cell before resolving smooth 2-layer viaduct physics!
         if (typeof p._lastOWX === "number" && Math.hypot(p.x - p._lastOWX, p.z - p._lastOWZ) > 95 && getOpenWorldRoadElevation) {
           const snapE = getOpenWorldRoadElevation(p.x, p.z);
@@ -10961,7 +11949,7 @@
           p.roadWy = vRes.wy;
         }
       } else {
-        const maxWalkZ = zone.hasSwimmableLake && !p.waterGearMode ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) - 5 : Z_MAX;
+        const maxWalkZ = zone.hasSwimmableLake && !p.waterGearMode ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) - 5 : getWorldMaxZ();
         const obsCol = resolveWorldObstacleCollision(p.x, p.z, nextX, nextZ, p.y, {
           extraPadX: p.inTank ? 26 : p.inRobot ? 12 : 0,
           includeLadders: (p.ladderPassThroughTimer || 0) <= 0,
@@ -11080,9 +12068,9 @@
 
     if ((game.zoneGateCooldown || 0) > 0) game.zoneGateCooldown--;
 
-    // Unified Smooth City-Archway Gate Transitions (only for non-open-world corridors — Open World walks seamlessly with ZERO fades!)
+    // Unified Smooth City-Archway Gate Transitions (for Special Arenas & 2F/B1 corridors — Open World cities walk seamlessly with ZERO fades!)
     if (
-      !game.openWorldMode &&
+      (!game.openWorldMode || isSpecialArenaOpenWorld()) &&
       (game.zoneGateCooldown || 0) <= 0 &&
       zone.walkRight !== null &&
       zone.walkRight !== undefined &&
@@ -11101,7 +12089,7 @@
     }
 
     if (
-      !game.openWorldMode &&
+      (!game.openWorldMode || isSpecialArenaOpenWorld()) &&
       (game.zoneGateCooldown || 0) <= 0 &&
       zone.walkLeft !== null &&
       zone.walkLeft !== undefined &&
@@ -11122,7 +12110,7 @@
       return;
     }
 
-    if (game.openWorldMode) {
+    if (game.openWorldMode && !isSpecialArenaOpenWorld()) {
       p.x = Math.max(55, Math.min(getCurOpenWorldW() - 55, p.x));
       p.z = Math.max(55, Math.min(getCurOpenWorldH() - 55, p.z));
       if (!Number.isFinite(game.isoCamX)) game.isoCamX = p.x;
@@ -11131,27 +12119,37 @@
       game.isoCamZ += (p.z - game.isoCamZ) * 0.16;
       game.camX = Math.max(0, Math.min(getCurOpenWorldW() - VIEW_W, game.isoCamX - VIEW_W * 0.5));
 
-      // ZERO-FADE SEAMLESS SWISS CITY STREAMING (Walk freely across all 51 Swiss cities & Swiss countryside corridors!)
+      // ZERO-FADE SEAMLESS CITY & SUB-DISTRICT STREAMING (Walk freely across all Swiss cities & multi-district global cities like Shanghai!)
       if (getExactCityCellAt || getDistrictAt) {
         const curDist = getExactCityCellAt ? getExactCityCellAt(p.x, p.z) : getDistrictAt(p.x, p.z);
-        if (curDist && curDist.zoneId !== game.zoneIndex) {
+        const curDKey = curDist ? getOpenWorldDistrictKey(curDist) : null;
+        if (curDist && (curDist.zoneId !== game.zoneIndex || (curDist.subDistrict && curDKey !== game.currentSubDistrictKey))) {
           const newZ = ZONES[curDist.zoneId];
           if (newZ) {
-            const prevCityName = zone.city;
-            const prevKey = getRespawnKey(game.zoneIndex, 0);
-            const prevResp = game.zoneRespawnState && game.zoneRespawnState[prevKey];
+            const changedZone = curDist.zoneId !== game.zoneIndex;
+            const prevRespKey =
+              game.currentSubDistrictKey && typeof game.currentSubDistrictKey === "string" && game.currentSubDistrictKey.includes("_")
+                ? `${game.currentSubDistrictKey}_0`
+                : getRespawnKey(game.zoneIndex, 0);
+            const prevResp = game.zoneRespawnState && game.zoneRespawnState[prevRespKey];
             if (prevResp && prevResp.killedSlots && prevResp.killedSlots.size > 0) {
               prevResp.playerHasLeftSinceKill = true;
             }
             game.zoneIndex = curDist.zoneId;
             game.activeZoneObj = newZ;
+            game.currentSubDistrictKey = curDKey;
             game.visitedCities.add(newZ.city);
             if (!game.visitedZones) game.visitedZones = new Set();
             game.visitedZones.add(curDist.zoneId);
             game.bannerTimer = 115;
-            const sName = getZoneShortName ? getZoneShortName(newZ) : newZ.shortName;
+            const sName =
+              (curDist.subDistrict && curDist.subDistrict.shortLabel) ||
+              (getZoneShortName ? getZoneShortName(newZ) : newZ.shortName);
             addFloatText(`📍 ${sName} • ${newZ.city}`, VIEW_W / 2, 162, "#fde047");
             spawnOpenWorldDistrictEnemies(curDist);
+            if (changedZone && audio && audio.playMusic && audio.getMusicTrackForZone) {
+              audio.playMusic(audio.getMusicTrackForZone(newZ));
+            }
           }
         }
       }
@@ -12112,8 +13110,29 @@
       // 3) If player is moving freely without CC -> Prioritize Dizzy Star or Cripple Speed-Slow!
       const playerUnimpaired = p.dizzyTimer <= 0 && p.slowTimer <= 0 && p.stunTimer <= 0 && p.rootTimer <= 0 && p.ccImmuneTimer <= 0;
 
+      // Smart Hero Leader 4-Skill Selector (cycles intelligently across all 4 distinct skills with per-skill cooldowns!)
       let chosen = null;
-      if (woundedAlly) {
+      if (e.isSceneLeader && Array.isArray(e.leaderSkills) && e.leaderSkills.length >= 4) {
+        if (!e.leaderSkillCds) e.leaderSkillCds = {};
+        const readySkills = e.leaderSkills.filter((sk) => (e.leaderSkillCds[sk] || 0) <= 0);
+        const pool = readySkills.length > 0 ? readySkills : e.leaderSkills;
+        const [sk1, sk2, sk3, sk4] = e.leaderSkills;
+        if ((woundedAlly || e.hp < e.maxHp * 0.55) && pool.includes(sk3)) {
+          chosen = sk3;
+        } else if (e.leaderTactic === "focus_strike" && pool.includes(sk4)) {
+          chosen = sk4;
+        } else if (playerUnimpaired && pool.includes(sk2)) {
+          chosen = sk2;
+        } else if (nearbyUnbuffedMates.length >= 1 && (sk3 === "tactical_order" || sk3 === "squad_roar") && pool.includes(sk3)) {
+          chosen = sk3;
+        } else if (e.hp < e.maxHp * 0.65 && pool.includes(sk4)) {
+          chosen = sk4;
+        } else if (pool.includes(sk1)) {
+          chosen = sk1;
+        } else {
+          chosen = pool[0];
+        }
+      } else if (woundedAlly) {
         chosen = e.enemySkills.includes("squad_heal") ? "squad_heal" : "healing_wave";
       } else if (e.isBoxer) {
         chosen = dist > 115 ? "boxer_dash_straight" : Math.random() < 0.56 ? "boxer_uppercut" : "boxer_flurry";
@@ -12149,11 +13168,19 @@
         chosen = usable.length > 0 ? usable[Math.floor(Math.random() * usable.length)] : e.enemySkills[0];
       }
 
-      const mpCost = chosen === "bladestorm" || chosen === "avatar" ? 28 : 14;
+      const mpCost = chosen === "bladestorm" || chosen === "avatar" ? 24 : 14;
       if (e.mp < mpCost) return false;
 
       e.mp -= mpCost;
-      e.skillCd = e.type === "boss" ? 120 : 165 + Math.floor(Math.random() * 55);
+      if (e.isSceneLeader) {
+        if (!e.leaderSkillCds) e.leaderSkillCds = {};
+        if (!e.leaderSkillsUsed) e.leaderSkillsUsed = new Set();
+        e.leaderSkillCds[chosen] = 240;
+        e.leaderSkillsUsed.add(chosen);
+        e.skillCd = 135 + Math.floor(Math.random() * 40);
+      } else {
+        e.skillCd = e.type === "boss" ? 120 : 165 + Math.floor(Math.random() * 55);
+      }
       e.facing = p.x >= e.x ? 1 : -1;
       const sx = e.x - game.camX;
       const sy = e.z - e.y - 68;
@@ -12162,6 +13189,7 @@
         cripple_slow: { en: "🐌 CRIPPLE SLOW!", zh: "🐌 残废减速咒！", de: "🐌 VERKRÜPPELN (LANGSAM)!" },
         squad_heal: { en: "💚 SQUAD HEAL!", zh: "💚 团队治疗波！", de: "💚 TRUPP-HEILUNG!" },
         squad_roar: { en: "🎺 PINCER WAR-CRY!", zh: "🎺 协同冲锋号角！", de: "🎺 TRUPP-SCHLACHTRUF!" },
+        tactical_order: { en: "👑 TACTICAL COMMAND!", zh: "👑 统帅战术号令！", de: "👑 TAKTIK-BEFEHL!" },
         storm_bolt: { en: "⚡ STORM BOLT!", zh: "⚡ 风暴之锤！", de: "⚡ STURMHAMMER!" },
         mana_burn: { en: "🔥 MANA BURN!", zh: "🔥 法力燃烧！", de: "🔥 MANABRAND!" },
         frost_nova: { en: "❄️ FROST NOVA!", zh: "❄️ 霜冻新星！", de: "❄️ FROSTNOVA!" },
@@ -12245,15 +13273,31 @@
           damage: Math.round(e.damage * 0.95),
           life: 44
         });
-      } else if (chosen === "squad_roar") {
+      } else if (chosen === "squad_roar" || chosen === "tactical_order") {
         audio.sfxGroundSlam();
-        e.allyBuffTimer = 220;
-        for (const mate of nearbyUnbuffedMates) {
-          mate.allyBuffTimer = 220;
-          mate.collabRushTimer = Math.max(mate.collabRushTimer || 0, 150);
-          addHitSparks(mate.x - game.camX, mate.z - (mate.y || 0) - 42, "#fb923c", 7);
+        const isOrder = chosen === "tactical_order";
+        e.allyBuffTimer = isOrder ? 260 : 220;
+        const mates = game.enemies.filter((m) => m !== e && m.state !== "ko" && m.hp > 0 && Math.hypot(m.x - e.x, m.z - e.z) <= 460);
+        game.groundWaves.push({ x: e.x, z: e.z, radius: 22, maxRadius: 185, life: 18, maxLife: 18, isPlayerWave: false });
+        for (const mate of mates) {
+          mate.allyBuffTimer = isOrder ? 260 : 220;
+          mate.collabRushTimer = Math.max(mate.collabRushTimer || 0, isOrder ? 185 : 150);
+          mate.coordinatedByLeader = e.id;
+          if (isOrder) {
+            const rallyHeal = Math.round(mate.maxHp * 0.12);
+            mate.hp = Math.min(mate.maxHp, mate.hp + rallyHeal);
+            game.spellBeams.push({
+              x1: e.x,
+              y1: e.z - (e.y || 0) - 48,
+              x2: mate.x,
+              y2: mate.z - (mate.y || 0) - 48,
+              color: "#facc15",
+              timer: 20
+            });
+          }
+          addHitSparks(mate.x - game.camX, mate.z - (mate.y || 0) - 42, isOrder ? "#fde047" : "#fb923c", 7);
         }
-        addBubble("🎺 FLANK & SURROUND!", e, 60, false);
+        addBubble(isOrder ? "👑 COORDINATED ASSAULT!" : "🎺 FLANK & SURROUND!", e, 64, false);
       } else if (chosen === "squad_heal" || chosen === "healing_wave") {
         audio.sfxBuyEat();
         const targetMate = woundedAlly || e;
@@ -12598,33 +13642,101 @@
       (zone.isForestZone || zone.isAirBaseZone ? 2 : 0) +
       (playerCCActive ? 1 : 0);
 
-    // Assign Coordinated Tactical Pincer Formations (Left/Right Surround + Vanguard vs Caster Standoff)!
+    // --- SCENE LEADER WISDOM & TACTICAL SQUAD COORDINATION ENGINE ---
+    const activeLeader = game.enemies.find(
+      (foe) =>
+        foe.isSceneLeader &&
+        foe.state !== "ko" &&
+        foe.hp > 0 &&
+        foe.stunTimer <= 0 &&
+        foe.hexTimer <= 0 &&
+        foe.sleepTimer <= 0 &&
+        Math.hypot(p.x - foe.x, p.z - foe.z) <= 920
+    );
+    let activeLeaderTactic = null;
+    if (activeLeader) {
+      const leadSquad = game.enemies.filter(
+        (m) => m !== activeLeader && m.state !== "ko" && m.hp > 0 && Math.hypot(m.x - activeLeader.x, m.z - activeLeader.z) <= 680
+      );
+      const anyWoundedMate = leadSquad.some((m) => m.hp < m.maxHp * 0.62);
+      const leaderWounded = activeLeader.hp < activeLeader.maxHp * 0.48 && leadSquad.length >= 1;
+      const playerVuln = playerCCActive || p.hp < p.maxHp * 0.50;
+      const prevTactic = activeLeader.leaderTactic;
+
+      if (leaderWounded) activeLeaderTactic = "guard_me";
+      else if (anyWoundedMate) activeLeaderTactic = "regroup_heal";
+      else if (playerVuln) activeLeaderTactic = "focus_strike";
+      else activeLeaderTactic = "pincer_surround";
+      activeLeader.leaderTactic = activeLeaderTactic;
+
+      activeLeader.leaderOrderCd = Math.max(0, (activeLeader.leaderOrderCd || 0) - 1);
+      if (leadSquad.length >= 1 && (activeLeader.leaderOrderCd <= 0 || prevTactic !== activeLeaderTactic)) {
+        activeLeader.leaderOrderCd = 210;
+        const orderCallouts = {
+          guard_me: "👑 SHIELD ME! INTERCEPT!",
+          regroup_heal: "👑 FALL BACK & REGROUP!",
+          focus_strike: "👑 NOW! FOCUS FIRE!",
+          pincer_surround: "👑 PINCER FORMATION!"
+        };
+        addBubble(orderCallouts[activeLeaderTactic] || "👑 ATTACK!", activeLeader, 58, false);
+        for (const mate of leadSquad) {
+          mate.coordinatedByLeader = activeLeader.id;
+          if (activeLeaderTactic === "focus_strike" || activeLeaderTactic === "guard_me") {
+            mate.collabRushTimer = Math.max(mate.collabRushTimer || 0, 140);
+          }
+          game.spellBeams.push({
+            x1: activeLeader.x,
+            y1: activeLeader.z - (activeLeader.y || 0) - 46,
+            x2: mate.x,
+            y2: mate.z - (mate.y || 0) - 46,
+            color: activeLeaderTactic === "regroup_heal" ? "#4ade80" : "#facc15",
+            timer: 14
+          });
+        }
+      }
+    }
+
+    // Assign Coordinated Tactical Pincer Formations (Guided by Living Scene Leader's Wisdom!)
     const squadHumanEnemies = game.enemies
       .filter((foe) => foe.state !== "ko" && !foe.isBeast && !foe.isMotoGang && foe.inWater === p.inWater && Math.hypot(p.x - foe.x, p.z - foe.z) <= 860)
       .sort((a, b) => a.x - b.x || a.id - b.id);
     const squadPlan = new Map();
     if (squadHumanEnemies.length === 1) {
-      // Single lone survivor engages directly on its natural side
       const solo = squadHumanEnemies[0];
       squadPlan.set(solo.id, { side: solo.x >= p.x ? 1 : -1, zOff: 0, mode: "melee" });
     } else if (squadHumanEnemies.length >= 2) {
       const halfIdx = Math.floor(squadHumanEnemies.length / 2);
       squadHumanEnemies.forEach((foe, sIdx) => {
-        // Left-sorted half takes Left Pincer (-1), Right-sorted half takes Right Pincer (+1) — zero crossing or oscillation!
         const pSide = sIdx < halfIdx ? -1 : 1;
-        const zBand = ((sIdx % 3) - 1) * 18;
-        const isCasterBackline =
-          squadHumanEnemies.length >= 3 &&
-          (foe.squadRole === "caster" || foe.squadRole === "support") &&
-          (foe.collabRushTimer || 0) <= 0 &&
-          !playerCCActive &&
-          sIdx !== 0 &&
-          sIdx !== squadHumanEnemies.length - 1;
-        squadPlan.set(foe.id, {
-          side: pSide,
-          zOff: zBand,
-          mode: isCasterBackline ? "caster_flank" : sIdx < maxSimultaneousAttackers || (foe.collabRushTimer || 0) > 0 ? "melee" : "flank_wait"
-        });
+        const zBand = ((sIdx % 3) - 1) * 20;
+        let mode;
+        if (activeLeader && foe === activeLeader && squadHumanEnemies.length >= 2) {
+          // Wise Leader positions strategically: kites behind squad when wounded ("guard_me") or commands from mid-range during pincer!
+          mode =
+            activeLeaderTactic === "guard_me" || activeLeaderTactic === "regroup_heal"
+              ? "caster_flank"
+              : activeLeaderTactic === "focus_strike"
+              ? "melee"
+              : squadHumanEnemies.length >= 3
+              ? "caster_flank"
+              : "melee";
+        } else if (activeLeader && activeLeaderTactic === "focus_strike") {
+          mode = "melee";
+        } else if (activeLeader && activeLeaderTactic === "guard_me") {
+          mode = "melee";
+        } else if (activeLeader && activeLeaderTactic === "regroup_heal" && foe.hp < foe.maxHp * 0.62) {
+          mode = "flank_wait";
+        } else {
+          const isCasterBackline =
+            squadHumanEnemies.length >= 3 &&
+            (foe.squadRole === "caster" || foe.squadRole === "support") &&
+            (foe.collabRushTimer || 0) <= 0 &&
+            !playerCCActive &&
+            sIdx !== 0 &&
+            sIdx !== squadHumanEnemies.length - 1;
+          mode = isCasterBackline ? "caster_flank" : sIdx < maxSimultaneousAttackers || (foe.collabRushTimer || 0) > 0 ? "melee" : "flank_wait";
+        }
+        squadPlan.set(foe.id, { side: pSide, zOff: zBand, mode });
       });
     }
 
@@ -12633,6 +13745,14 @@
       const e = game.enemies[i];
       if ((e.allyBuffTimer || 0) > 0) e.allyBuffTimer--;
       if ((e.collabRushTimer || 0) > 0) e.collabRushTimer--;
+      if (e.isSceneLeader && e.leaderSkillCds) {
+        for (const skKey of Object.keys(e.leaderSkillCds)) {
+          if (e.leaderSkillCds[skKey] > 0) e.leaderSkillCds[skKey]--;
+        }
+        if (e.hp > 0 && e.state !== "ko" && (e.mp || 0) < (e.maxMp || 120)) {
+          e.mp = Math.min(e.maxMp || 120, (e.mp || 0) + 0.14);
+        }
+      }
       if ((e.banishTimer || 0) > 0) e.banishTimer--;
       if ((e.tankRecoil || 0) > 0) e.tankRecoil--;
       if ((e.boxerMoveTimer || 0) > 0) {
@@ -12742,7 +13862,7 @@
             const bAmt = Math.round(450 * bountyMult);
             p.chf += bAmt;
             audio.sfxBountyArrest();
-            addFloatText(`🚨 ${zone.airportCode} FUGITIVE BOUNTY! +CHF ${bAmt}!`, p.x - game.camX, p.z - 140, "#fde047");
+            addFloatText(`🚨 ${zone.airportCode} FUGITIVE BOUNTY! ${fmtCash(bAmt, zone, { signed: true })}!`, p.x - game.camX, p.z - 140, "#fde047");
           }
 
           // Asia-Pacific Station Chief Defeated (Mission 6: Seoul / Singapore / Shanghai / Tokyo / Sydney)!
@@ -12751,7 +13871,7 @@
             const cAmt = Math.round(1250 * bountyMult);
             p.chf += cAmt;
             audio.sfxBountyArrest();
-            addFloatText(`★ ${zone.apacBossId} CHIEF DEFEATED! +CHF ${cAmt}! ★`, p.x - game.camX, p.z - 140, "#4ade80");
+            addFloatText(`★ ${zone.apacBossId} CHIEF DEFEATED! ${fmtCash(cAmt, zone, { signed: true })}! ★`, p.x - game.camX, p.z - 140, "#4ade80");
             if (game.story.chapter === 6 && game.story.seoulDone && game.story.singaporeDone && game.story.apacCleared.size >= 2) {
               const sid = game.sessionId;
               setTimeout(() => {
@@ -12894,9 +14014,15 @@
             }
           }
 
+          // 🌍 27-COUNTRY LOCAL MISSION PROGRESS (Local Foes + Local Scene Leader!)
+          recordCountryMissionProgress(zone, "kill");
+          if (e.isSceneLeader || e.type === "boss" || e.isAirportCriminal) {
+            recordCountryMissionProgress(zone, "leader");
+          }
+
           if (e.spawnSlotKey) {
             if (!game.zoneRespawnState) game.zoneRespawnState = {};
-            const rKey = getRespawnKey(game.zoneIndex, game.verticalLevel || 0);
+            const rKey = e.respawnKey || getRespawnKey(game.zoneIndex, game.verticalLevel || 0);
             if (!game.zoneRespawnState[rKey]) {
               game.zoneRespawnState[rKey] = {
                 killedSlots: new Set(),
@@ -13152,6 +14278,11 @@
         continue;
       }
 
+      // Hero-Class Scene Leaders of ANY archetype (including Beasts, Tanks, Jets, Drones, Bikers & Zombies) can cast their 4 Hero Skills!
+      if (e.isSceneLeader && (e.isBeast || e.isMotoGang || e.isZombie) && tryCastEnemySkill(e)) {
+        continue;
+      }
+
       // --- MOTORCYCLE GANG AI (Throttle Rev Telegraph -> Wheelie Nitro Charge & Heavy Chain Brawl)! ---
       if (e.isMotoGang && !e.inWater) {
         const isCaptain = e.type === "moto_captain";
@@ -13368,7 +14499,7 @@
           const targetAlt = (p.inFighterJet ? p.y : e.hoverY || 112) + Math.sin(performance.now() * 0.005 + e.id) * 14;
           e.y += (Math.max(68, targetAlt) - e.y) * 0.11;
           const standoffX = p.x + (e.x >= p.x ? 220 : -220);
-          const aDx = Math.max(game.openWorldMode ? 65 : 660, Math.min(getWorldMaxX(zone), standoffX)) - e.x;
+          const aDx = Math.max(game.openWorldMode && !isSpecialArenaOpenWorld() ? 65 : 660, Math.min(getWorldMaxX(zone), standoffX)) - e.x;
           const aDz = p.z - e.z;
           e.x += Math.sign(aDx) * Math.min(Math.abs(aDx), effSpeed);
           e.z = Math.max(getWorldMinZ(), Math.min(getWorldMaxZ(), e.z + Math.sign(aDz) * Math.min(Math.abs(aDz), effSpeed * 0.8)));
@@ -13426,8 +14557,8 @@
             continue;
           }
           // Roll into tank artillery firing standoff range (290..460px) and align Z-lane!
-          const tankMinX = game.openWorldMode ? 75 : 760;
-          const tankMaxX = game.openWorldMode ? getWorldMaxX(zone) : zone.width - 110;
+          const tankMinX = game.openWorldMode && !isSpecialArenaOpenWorld() ? 75 : 760;
+          const tankMaxX = game.openWorldMode && !isSpecialArenaOpenWorld() ? getWorldMaxX(zone) : zone.width - 110;
           if (distX > 430) {
             e.x = Math.max(tankMinX, Math.min(tankMaxX, e.x + e.facing * effSpeed));
             e.state = "walk";
@@ -13745,7 +14876,7 @@
       if (c.y < 28 && Math.abs(p.x - c.x) < 52 && Math.abs(p.z - c.z) < 44) {
         p.chf += c.value;
         audio.sfxCoin();
-        addFloatText(`+CHF ${c.value}`, c.x - game.camX, c.z - 52, "#4ade80");
+        addFloatText(fmtCash(c.value, zone, { signed: true }), c.x - game.camX, c.z - 52, "#4ade80");
         game.coins.splice(i, 1);
       }
     }
@@ -13837,15 +14968,22 @@
     if (mpRatio > 0) drawRoundedBox(ctx, 110, 36, Math.max(6, Math.round(154 * mpRatio)), 16, 4, "#0284c7");
     drawCrispText(ctx, `${t("hudMp")} ${p.mp}/${p.maxMp}`, 272, 49, { size: 12.5, color: "#7dd3fc", family: FONT_MONO });
 
-    // 3. CHF Wallet (+ Pocket [U] Badge)
-    drawRoundedBox(ctx, 378, 10, 132, 44, 8, "#162033", "#22c55e", 1.5);
-    drawCrispText(ctx, `CHF ${p.chf}`, 444, 32, { size: 17, align: "center", color: "#4ade80", family: FONT_MONO });
+    // 3. Total Character Wealth in Active Local Currency (+ Pocket [U] Badge)
+    const wealthStr = fmtCash(p.chf, zone, { compact: true });
+    const curInfo = getCurrencyForZone ? getCurrencyForZone(zone) : { code: "CHF" };
+    drawRoundedBox(ctx, 374, 10, 140, 44, 8, "#162033", "#22c55e", 1.5);
+    drawCrispText(ctx, wealthStr, 444, 32, {
+      size: wealthStr.length > 10 ? 12.8 : wealthStr.length > 8 ? 14.5 : 16.5,
+      align: "center",
+      color: "#4ade80",
+      family: FONT_MONO
+    });
     drawCrispText(
       ctx,
-      p.bag ? t("hudPocketReady") : p.heroNameObj ? locText(p.heroNameObj) : t("hudWallet"),
+      p.bag ? t("hudPocketReady") : `${curInfo.code} • ${p.heroNameObj ? locText(p.heroNameObj).slice(0, 14) : t("hudWallet")}`,
       444,
       49,
-      { size: 10.5, align: "center", color: p.bag ? "#fde047" : "#93c5fd", outline: null }
+      { size: 10.0, align: "center", color: p.bag ? "#fde047" : "#93c5fd", outline: null }
     );
 
     // 4. MYTHIC 4-SLOT HERO ABILITY BAR (Localized in EN / 中文 / DE)!
@@ -13930,7 +15068,7 @@
         ? (getOpenWorldRegionMeta(p.x, p.z) || {}).subDistrict
         : null;
     const hudZoneTitle = hudSubDist
-      ? `SHANGHAI • ${hudSubDist.shortLabel}`
+      ? `${zone.city} • ${hudSubDist.shortLabel}`
       : getZoneShortName
       ? getZoneShortName(zone)
       : zone.shortName;
@@ -13939,11 +15077,17 @@
     const mapW = 266;
     drawRoundedBox(ctx, mapX, 34, mapW, 14, 7, "#1e293b", "#64748b", 1.5);
     let dotX;
-    if (game.openWorldMode && getDistrictAt) {
+    if (game.openWorldMode && !isSpecialArenaOpenWorld() && getDistrictAt) {
       const curD = getDistrictAt(p.x, p.z);
       const tW = OPEN_WORLD_TILE_W || 1280;
       const localX = Math.max(0, Math.min(tW, p.x - curD.ox));
-      if (zone.doors && zone.doors.length > 0) {
+      const owStripDoors = getOpenWorldShopDoors ? getOpenWorldShopDoors(curD, zone) : [];
+      if (owStripDoors.length > 0) {
+        for (const od of owStripDoors) {
+          const lx = Math.max(0, Math.min(tW, od.x - curD.ox));
+          drawRect(ctx, mapX + (lx / tW) * mapW - 2, 36, 4, 10, "#facc15");
+        }
+      } else if (zone.doors && zone.doors.length > 0) {
         drawRect(ctx, mapX + ((OPEN_WORLD_SHOP_OX || 230) / tW) * mapW - 2, 36, 4, 10, "#facc15");
       }
       if (zone.transitStops && zone.transitStops.length > 0) {
@@ -14009,7 +15153,11 @@
       });
     }
 
-    // LIVE 26-CANTON PROGRESS PILL (TOP-LEFT UNDER MISSION BAR — CLICK OR PRESS [C]!)
+    // LIVE 27-COUNTRY WORLD MISSIONS PILL (TOP-LEFT UNDER MISSION BAR — CLICK OR PRESS [C]!)
+    const doneCountries = getCompletedCountryMissionsCount ? getCompletedCountryMissionsCount(game.story) : 0;
+    const totalCountries = COUNTRY_MISSIONS ? COUNTRY_MISSIONS.length : 27;
+    const hudCountryCode =
+      window.ZCR && window.ZCR.getZoneCountryCode ? window.ZCR.getZoneCountryCode(zone) : "CH";
     drawRoundedBox(
       ctx,
       12,
@@ -14017,29 +15165,31 @@
       234,
       30,
       8,
-      game.completedCantons.size >= 26 ? "rgba(6, 78, 59, 0.92)" : "rgba(15, 23, 42, 0.9)",
-      game.completedCantons.size >= 26 ? "#4ade80" : "#facc15",
+      doneCountries >= totalCountries ? "rgba(6, 78, 59, 0.92)" : "rgba(15, 23, 42, 0.9)",
+      doneCountries >= totalCountries ? "#4ade80" : "#facc15",
       1.8
     );
     if (hudCanton && drawCantonFlag) {
       drawCantonFlag(ctx, hudCanton, 20, 103, 20);
+    } else if (window.ZCR && window.ZCR.drawCountryFlag) {
+      window.ZCR.drawCountryFlag(ctx, hudCountryCode, 18, 103, 19);
     } else {
       drawSwissFlag(ctx, 20, 103, 20);
     }
     drawCrispText(
       ctx,
       locText({
-        en: `CANTONS: ${game.completedCantons.size}/26 [C]`,
-        de: `KANTONE: ${game.completedCantons.size}/26 [C]`,
-        zh: `瑞士州徽: ${game.completedCantons.size}/26 [C]`
+        en: `WORLD: ${doneCountries}/${totalCountries} [C]`,
+        de: `WELT: ${doneCountries}/${totalCountries} [C]`,
+        zh: `全球任务: ${doneCountries}/${totalCountries} [C]`
       }),
-      138,
+      142,
       118,
       {
         size: 13,
         align: "center",
         family: FONT_MONO,
-        color: game.completedCantons.size >= 26 ? "#4ade80" : "#fde047",
+        color: doneCountries >= totalCountries ? "#4ade80" : "#fde047",
         outline: null
       }
     );
@@ -14053,6 +15203,21 @@
       color: "#fde047",
       outline: null
     });
+
+    // SUBTLE LOCAL CITY BGM GENRE INDICATOR PILL (x: 476..692, y: 100..126 — shows active regional soundtrack!)
+    if (audio && audio.getTrackDisplayLabel && !audio.muted) {
+      const activeTrackName = audio.currentTrack || audio.desiredTrack || getZoneLocalMusic(zone);
+      const bgmLbl = audio.getTrackDisplayLabel(activeTrackName);
+      const bgmW = Math.min(224, Math.max(150, bgmLbl.length * 7.6 + 22));
+      drawRoundedBox(ctx, 476, 100, bgmW, 26, 7, "rgba(15, 23, 42, 0.86)", "#38bdf8", 1.4);
+      drawCrispText(ctx, bgmLbl, 476 + bgmW * 0.5, 117, {
+        size: 11.0,
+        align: "center",
+        family: FONT_MONO,
+        color: "#bae6fd",
+        outline: null
+      });
+    }
 
     // LIVE OWNED GEAR & MOUNT SHORTCUT PILLS (TOP-RIGHT UNDER MISSION BAR — ALWAYS SHOWS EXACT KEYS!)
     const gearPills = [];
@@ -14369,13 +15534,29 @@
         (destZoneObj ? (getZoneShortName ? getZoneShortName(destZoneObj) : destZoneObj.shortName) : "");
       const regMeta = getOpenWorldRegionMeta ? getOpenWorldRegionMeta(p.x, p.z) : null;
       const streetTag = regMeta ? regMeta.streetTag : isBayAreaOpenWorld() ? "BAY AREA STREETS" : "SWISS STREETS";
+      const shRailState =
+        tKind === "train" && tr && window.ZCR && window.ZCR.getShanghaiMetroElevationAt
+          ? window.ZCR.getShanghaiMetroElevationAt(tr.x, tr.z, tr)
+          : null;
       const pillTxt =
         tKind === "train"
-          ? locText({
-              en: `🚆 RIDING ${tName} → ${destLabel} STATION  •  [SPACE] ARRIVE AT STATION`,
-              de: `🚆 FAHRT MIT ${tName} → BAHNHOF ${destLabel}  •  [LEERTASTE] ANKUNFT`,
-              zh: `🚆 正在搭乘 ${tName} → ${destLabel}车站  •  [空格] 抵达车站`
-            })
+          ? shRailState && shRailState.mode === "underground"
+            ? locText({
+                en: `🚇 UNDERGROUND (-18m) ${tName} → ${destLabel}  •  [SPACE] ARRIVE AT STATION`,
+                de: `🚇 U-BAHN (-18m) ${tName} → ${destLabel}  •  [LEERTASTE] ANKUNFT`,
+                zh: `🚇 地下隧道 (-18m) ${tName} → ${destLabel}站  •  [空格] 抵达车站`
+              })
+            : shRailState && shRailState.mode === "elevated"
+            ? locText({
+                en: `🌉 ELEVATED VIADUCT (+14m) ${tName} → ${destLabel}  •  [SPACE] ARRIVE`,
+                de: `🌉 HOCHBAHN (+14m) ${tName} → ${destLabel}  •  [LEERTASTE] ANKUNFT`,
+                zh: `🌉 高架轨交 (+14m) ${tName} → ${destLabel}站  •  [空格] 抵达车站`
+              })
+            : locText({
+                en: `🚆 RIDING ${tName} → ${destLabel} STATION  •  [SPACE] ARRIVE AT STATION`,
+                de: `🚆 FAHRT MIT ${tName} → BAHNHOF ${destLabel}  •  [LEERTASTE] ANKUNFT`,
+                zh: `🚆 正在搭乘 ${tName} → ${destLabel}车站  •  [空格] 抵达车站`
+              })
           : hasDest
           ? locText({
               en: `${tIcon} RIDING ${tName} → ${destLabel}  •  [SPACE] ARRIVE NOW  •  [E] HOP OFF`,
@@ -14771,7 +15952,7 @@
       }
       if (
         game.tram &&
-        (zone.localTram || zone.city === "ZÜRICH" || zone.city === "BASEL" || zone.city === "BERN" || zone.city === "GENÈVE") &&
+        (zone.localTram || zone.city === "ZÜRICH" || zone.city === "KLOTEN" || zone.city === "BASEL" || zone.city === "BERN" || zone.city === "GENÈVE") &&
         !zone.hasSwimmableLake &&
         !zone.isZombieLawnZone &&
         !zone.isTankBattleZone &&
@@ -15422,7 +16603,12 @@
           }
         }
       };
-      if (useOpenWorld && drawOpenWorldViaductDecks) {
+      if (useOpenWorld && renderOpenWorldLayeredRenderables) {
+        // Unified 3D Depth-Sorted Open-World Layered Renderer:
+        // Elevates highway decks cleanly OVER ground-layer entities inside the same viaduct cell while sorting
+        // against adjacent city blocks & supertall landmarks so North/East highways NEVER chop off skyscrapers!
+        renderOpenWorldLayeredRenderables(ctx, ZONES, renderables, sortIsoList, drawIsoList, isoCamX, isoCamZ, time);
+      } else if (useOpenWorld && drawOpenWorldViaductDecks) {
         // True 2-Layer Render Order:
         //   Layer 0 (Ground): Buildings, trees, SBB trains, pedestrians & hero walking UNDERNEATH the high bridge!
         //   Viaduct Deck: 44px Elevated Concrete High-Bridge Decks (高架桥) drawn cleanly OVER ground-layer entities!
@@ -15445,6 +16631,29 @@
       if (useOpenWorld && game.openWorldRegaFlight && drawIsoRegaHelicopter3D) {
         const rf = game.openWorldRegaFlight;
         drawIsoRegaHelicopter3D(ctx, rf.x, rf.z, rf.altY || 0, rf.headingX, rf.headingZ, { isNight: game.isNight }, isoCamX, isoCamZ, time);
+      }
+      if (useOpenWorld && game.openWorldRailTrip && drawOpenWorldTram3D && (game.openWorldRailTrip.worldMapAlpha || 0) < 0.98) {
+        drawOpenWorldTram3D(ctx, game.openWorldRailTrip.trainObj, isoCamX, isoCamZ, time, true);
+      }
+      if (useOpenWorld && game.openWorldAirFlight && drawIsoFlyingAirliner3D && (game.openWorldAirFlight.worldMapAlpha || 0) < 0.98) {
+        const af = game.openWorldAirFlight;
+        drawIsoFlyingAirliner3D(
+          ctx,
+          af.x,
+          af.z,
+          af.altY || 0,
+          {
+            airlineKey: af.airlineKey,
+            destCountry: af.toGeo && af.toGeo.country,
+            facing: af.facing || 1,
+            pitch: af.pitch || 0,
+            engineThrust: Boolean(af.engineThrust),
+            touchdownFlash: af.touchdownFlash || 0
+          },
+          isoCamX,
+          isoCamZ,
+          time
+        );
       }
       if (!useOpenWorld && drawTrueIsoForegroundFrame) {
         drawTrueIsoForegroundFrame(ctx, zone, game.player, isoCamX, isoCamZ, time);
@@ -15497,18 +16706,62 @@
     for (const ft of game.floatTexts) drawCrispText(ctx, ft.text, ft.x, ft.y, { size: 20, align: "center", color: ft.color });
 
     ctx.restore();
-    if (
-      isScenicZoomed &&
-      camZoom < 0.96 &&
-      (game.openWorldRegaFlight || (game.openWorldExpressRide && game.openWorldExpressRide.isScenicLongRail))
-    ) {
-      drawScenicRailCinemaOverlay(time, camZoom);
+    if (game.openWorldRailTrip) {
+      const rt = game.openWorldRailTrip;
+      if ((rt.worldMapAlpha || 0) > 0.01 && drawOpenWorldGlobalRailMap) {
+        drawOpenWorldGlobalRailMap(ctx, rt, ZONES, time);
+      }
+      if ((rt.worldMapAlpha || 0) < 0.85) {
+        const rA = Math.max(0, Math.min(1, 1 - (rt.worldMapAlpha || 0) * 1.15));
+        ctx.save();
+        ctx.globalAlpha = rA;
+        const fromG = rt.fromGeo || { name: "" };
+        const toG = rt.toGeo || { name: "" };
+        const rBanner =
+          rt.phase === "depart"
+            ? `🚄 ${rt.lineBadge} DEPARTING ${fromG.name}  ➔  ${toG.name}  •  [SPACE] FAST ARRIVE`
+            : `🏁 ${rt.lineBadge} ARRIVING AT ${toG.name} CENTRAL STATION!`;
+        const bw = Math.min(1060, Math.max(540, rBanner.length * 8.4 + 44));
+        drawRoundedBox(ctx, (VIEW_W - bw) * 0.5, 18, bw, 40, 10, "rgba(9, 13, 22, 0.88)", rt.phase === "depart" ? "#ef4444" : "#4ade80", 2.2);
+        drawCrispText(ctx, rBanner, VIEW_W * 0.5, 43, { size: 14, align: "center", color: "#fde047", outline: null });
+        ctx.restore();
+      }
+    } else if (game.openWorldAirFlight) {
+      const af = game.openWorldAirFlight;
+      if ((af.worldMapAlpha || 0) > 0.01 && drawOpenWorldGlobalFlightMap) {
+        drawOpenWorldGlobalFlightMap(ctx, af, ZONES, time);
+      }
+      if ((af.worldMapAlpha || 0) < 0.85) {
+        const fA = Math.max(0, Math.min(1, 1 - (af.worldMapAlpha || 0) * 1.15));
+        ctx.save();
+        ctx.globalAlpha = fA;
+        const fromG = af.fromGeo || { iata: "DEP", name: "" };
+        const toG = af.toGeo || { iata: "ARR", name: "" };
+        const bannerTxt =
+          af.phase === "takeoff"
+            ? `🛫 ${af.flightNo} DEPARTING ${fromG.iata} (${fromG.name})  ➔  ${toG.iata} (${toG.name})  •  [SPACE] FAST LAND`
+            : af.touchdownPlayed
+            ? `🛬 TOUCHDOWN AT ${toG.iata} (${toG.name})!  •  TAXIING TO TERMINAL`
+            : `🛬 FINAL APPROACH INTO ${toG.iata} (${toG.name})  •  [SPACE] FAST LAND`;
+        const bw = Math.min(1060, Math.max(540, bannerTxt.length * 8.4 + 44));
+        drawRoundedBox(ctx, (VIEW_W - bw) * 0.5, 18, bw, 40, 10, "rgba(9, 13, 22, 0.88)", af.phase === "takeoff" ? "#38bdf8" : "#4ade80", 2.2);
+        drawCrispText(ctx, bannerTxt, VIEW_W * 0.5, 43, { size: 14, align: "center", color: "#fde047", outline: null });
+        ctx.restore();
+      }
+    } else {
+      if (
+        isScenicZoomed &&
+        camZoom < 0.96 &&
+        (game.openWorldRegaFlight || (game.openWorldExpressRide && game.openWorldExpressRide.isScenicLongRail))
+      ) {
+        drawScenicRailCinemaOverlay(time, camZoom);
+      }
+      if (game.mode === "street" && drawMissionWaypointArrow) {
+        const wp = computeActiveMissionWaypoint();
+        if (wp) drawMissionWaypointArrow(ctx, wp, game.camX, time);
+      }
+      drawHUD();
     }
-    if (game.mode === "street" && drawMissionWaypointArrow) {
-      const wp = computeActiveMissionWaypoint();
-      if (wp) drawMissionWaypointArrow(ctx, wp, game.camX, time);
-    }
-    drawHUD();
     if ((game.player.resurrectTimer || 0) > 0 && drawResurrectionOverlayBanner) {
       drawResurrectionOverlayBanner(ctx, game.player, time);
     }
@@ -15528,7 +16781,8 @@
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
     drawRoundedBox(ctx, 64, 38, VIEW_W - 128, VIEW_H - 76, 16, "#0f172a", "#fde047", 3);
-    drawSwissFlag(ctx, 96, 62, 42);
+    if (drawGlobalCityLogo) drawGlobalCityLogo(ctx, 94, 58, 48, time);
+    else drawSwissFlag(ctx, 96, 62, 42);
     drawCrispText(ctx, t("statsTitle"), 156, 92, {
       size: 24,
       color: "#fde047"
@@ -15551,7 +16805,7 @@
           : `${p.hp} / ${p.maxHp}`
       ],
       [t("hudMp"), `${p.mp} / ${p.maxMp}`],
-      [t("hudWallet"), `CHF ${p.chf}.00`],
+      [t("hudWallet"), `${fmtCash(p.chf, ZONES[game.zoneIndex], { showCents: true })} (${(getCurrencyForZone ? getCurrencyForZone(ZONES[game.zoneIndex]) : { code: "CHF" }).code})`],
       [
         "SWISS WATCH [Y]",
         getEquippedWatchSpec(p)
@@ -15560,8 +16814,10 @@
           ? "OFF [PRESS Y]"
           : "-"
       ],
-      ["SWISSPASS", p.hasGA ? "GA ✓" : p.hasHalbtax ? "HALBTAX ✓" : "-"],
-      ["CANTONS [C]", `${game.completedCantons.size} / 26`],
+      [
+        "WORLD MISSIONS [C]",
+        `${getCompletedCountryMissionsCount ? getCompletedCountryMissionsCount(game.story) : 0} / ${COUNTRY_MISSIONS ? COUNTRY_MISSIONS.length : 27} (🇨🇭 ${game.completedCantons.size}/26)`
+      ],
       ["APAC", `${game.story.apacCleared.size} / 2`]
     ];
 
@@ -15642,7 +16898,8 @@
       });
     });
 
-    drawSwissFlag(ctx, 74, 42, 64);
+    if (drawGlobalCityLogo) drawGlobalCityLogo(ctx, 68, 36, 74, time);
+    else drawSwissFlag(ctx, 74, 42, 64);
     drawCrispText(ctx, t("gameTitle"), 156, 90, { size: 44, color: "#fde047", outlineWidth: 7 });
     drawRoundedBox(ctx, 796, 56, 122, 34, 8, "#14532d", "#4ade80", 2);
     drawCrispText(ctx, `v${window.ZCR.GAME_VERSION || "1.0.0"}`, 857, 79, {
@@ -15739,7 +16996,9 @@
 
     drawRoundedBox(ctx, 110, 66, VIEW_W - 220, 588, 18, "#0f172a", (game.rpg && game.rpg.ending && game.rpg.ending.color) || "#fde047", 4);
     const p = game.player;
-    if (p && p.cantonCode && drawCantonFlag) {
+    if (drawGlobalCityLogo) {
+      drawGlobalCityLogo(ctx, 604, 90, 70, time);
+    } else if (p && p.cantonCode && drawCantonFlag) {
       drawCantonFlag(ctx, p.cantonCode, 566, 96, 56);
       drawSwissFlag(ctx, 646, 96, 56);
     } else {
@@ -15790,7 +17049,7 @@
       );
       drawCrispText(
         ctx,
-        `Story Missions: ✓ ${game.rpg.succeededCount} Won • ✗ ${game.rpg.failedCount} Failed  •  Cantons: ${game.completedCantons.size}/26  •  Wallet: CHF ${p.chf}`,
+        `Story Missions: ✓ ${game.rpg.succeededCount} Won • ✗ ${game.rpg.failedCount} Failed  •  World: ${getCompletedCountryMissionsCount ? getCompletedCountryMissionsCount(game.story) : 0}/${COUNTRY_MISSIONS ? COUNTRY_MISSIONS.length : 27}  •  Wealth: ${fmtCash(p.chf, ZONES[game.zoneIndex])}`,
         640,
         488,
         { size: 14.5, align: "center", family: FONT_MONO, color: "#86efac", outline: null }
@@ -15891,7 +17150,7 @@
           audio.sfxCursor();
         }
       } else {
-        const entries = getGuideEntries ? getGuideEntries(game.story) : [];
+        const entries = getGuideEntries ? getGuideEntries(game.story, game.zoneIndex) : [];
         if (entries.length > 0 && (justPressed["ArrowUp"] || justPressed["KeyW"])) {
           game.story.guideSelectedIndex = ((game.story.guideSelectedIndex || 0) - 1 + entries.length) % entries.length;
           audio.sfxCursor();
@@ -15952,7 +17211,7 @@
     } else if (game.mode === "victory") {
       if (justPressed["Enter"] || justPressed["Space"] || justPressed["KeyJ"]) {
         game.mode = "street";
-        audio.playMusic("street");
+        audio.playMusic(getZoneLocalMusic(ZONES[game.zoneIndex]));
       } else if (justPressed["KeyR"]) {
         openCitySelectNewGame();
       }
@@ -15995,21 +17254,11 @@
       drawElevatorRideScene(ctx, game.elevatorRide, now);
     } else if (game.mode === "cantons") {
       drawStreetScene(now);
-      drawCantonsModal(ctx, game.completedCantons, ZONES[game.zoneIndex], now);
+      drawCantonsModal(ctx, game.completedCantons, ZONES[game.zoneIndex], now, game.story);
     } else if (game.mode === "stats") {
       drawStatsOverlay(now);
     } else if (game.mode === "victory") {
       drawVictoryScreen(now);
-    }
-
-    if (
-      game.player &&
-      (game.player.levelUpTimer || 0) > 0 &&
-      (game.player.resurrectTimer || 0) <= 0 &&
-      ["street", "portal_anim", "shop", "dialogue", "dossier"].includes(game.mode) &&
-      drawLevelUpOverlayBanner
-    ) {
-      drawLevelUpOverlayBanner(ctx, game.player, now);
     }
   }
 
@@ -16028,7 +17277,7 @@
       if (steps >= 5) accumulator = 0;
       render(now);
     } catch (err) {
-      console.error("[Limmat City Ransom] Loop recovered from frame error:", err);
+      console.error("[Global City Ransom] Loop recovered from frame error:", err);
       accumulator = 0;
       for (const k in justPressed) delete justPressed[k];
       if (game.mode === "portal_anim") {
@@ -16051,7 +17300,7 @@
 
   function computeActiveMissionWaypoint() {
     const wp = computeRawMissionWaypoint();
-    if (!wp || !game.openWorldMode || !getDistrictByZoneId) return wp;
+    if (!wp || !game.openWorldMode || isSpecialArenaOpenWorld() || !getDistrictByZoneId) return wp;
     const owD = getDistrictByZoneId(game.zoneIndex);
     if (!owD) return wp;
     // In Open World, map legacy single-zone station / walk-edge waypoints directly onto the real Open-World Station / Terminal!
@@ -16372,8 +17621,12 @@
     if (game.openWorldMode) {
       let cz = Math.max(getWorldMinZ() + 10, Math.min(getWorldMaxZ() - 10, zVal));
       if (!isFlyingOrWaterSummon(sm) && isOpenWorldWater && isOpenWorldWater(sm && typeof sm.x === "number" ? sm.x : (game.player ? game.player.x : 640), cz, ZONES)) {
-        const dist = getDistrictAt ? getDistrictAt(sm && typeof sm.x === "number" ? sm.x : (game.player ? game.player.x : 640), cz) : null;
-        if (dist) cz = Math.min(cz, dist.oz + 678);
+        if (isSpecialArenaOpenWorld()) {
+          cz = Math.min(cz, 476);
+        } else {
+          const dist = getDistrictAt ? getDistrictAt(sm && typeof sm.x === "number" ? sm.x : (game.player ? game.player.x : 640), cz) : null;
+          if (dist) cz = Math.min(cz, dist.oz + 678);
+        }
       }
       return cz;
     }
@@ -16432,6 +17685,7 @@
   window.ZCR.getScreenFacingForDelta = getScreenFacingForDelta;
   window.ZCR.grantPlayerLevelUp = grantPlayerLevelUp;
   window.ZCR.applyHeroToPlayer = applyHeroToPlayer;
+  window.ZCR.recordCountryMissionProgress = recordCountryMissionProgress;
 
   requestAnimationFrame(loop);
 })();

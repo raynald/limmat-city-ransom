@@ -1724,16 +1724,405 @@
     }
   ];
 
+  // =========================================================================
+  // DEDICATED LOCAL COUNTRY STORY MISSIONS — ALL 27 COUNTRIES & REGIONS!
+  // Every country worldwide has its own authentic operation (defeat local
+  // street squad, defeat Hero-Class Scene Leader, & visit a local venue/metro)!
+  // =========================================================================
+  const COUNTRY_MISSIONS = [
+    {
+      country: "CH", flag: "🇨🇭", primaryZoneId: 0, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "Switzerland", zh: "瑞士", de: "Schweiz" },
+      codeName: { en: "OPERATION HELVETIA", zh: "海尔维第行动", de: "OPERATION HELVETIA" },
+      title: { en: "🇨🇭 SWITZERLAND: OPERATION HELVETIA", zh: "🇨🇭 瑞士专属任务：海尔维第行动", de: "🇨🇭 SCHWEIZ: OPERATION HELVETIA" },
+      giver: { en: "AMBASSADOR KELLER (ZÜRICH HB)", zh: "凯勒大使（苏黎世 HB）", de: "BOTSCHAFTER KELLER (ZÜRICH HB)" },
+      briefing: {
+        en: ["Clear the Syndicate squads patrolling Swiss railway hubs from Zürich HB to Bern & Luzern.", "Defeat a Hero-Class Scene Leader & explore a Swiss boutique, Guildhall or SBB/VBZ transit line."],
+        zh: ["肃清巡逻在苏黎世 HB、班霍夫大街及各州车站的黑帮小队。", "击败当地场景首领，并造访当地商铺或乘坐 SBB / VBZ 公交轨道。"],
+        de: ["Vertreibe Syndikats-Trupps an Schweizer Bahnhöfen von Zürich HB bis Bern & Luzern.", "Besiege einen Szenen-Anführer & besuche ein Geschäft oder fahre SBB / VBZ."]
+      }
+    },
+    {
+      country: "CN", flag: "🇨🇳", primaryZoneId: 24, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "China", zh: "中国", de: "China" },
+      codeName: { en: "OPERATION ORIENTAL PEARL", zh: "东方明珠行动", de: "OPERATION ORIENTAL PEARL" },
+      title: { en: "🇨🇳 CHINA: OPERATION ORIENTAL PEARL (SHANGHAI / BEIJING)", zh: "🇨🇳 中国专属任务：东方明珠行动（上海 / 北京）", de: "🇨🇳 CHINA: OPERATION ORIENTAL PEARL" },
+      giver: { en: "INSPECTOR CHEN (LUJIAZUI & THE BUND)", zh: "陈探长（陆家嘴与外滩）", de: "INSPEKTOR CHEN (LUJIAZUI & BUND)" },
+      briefing: {
+        en: ["Break the Bund Axe Gang operating across Shanghai's Lujiazui, Nanjing Rd & Beijing Guomao.", "Defeat the Axe Gang Scene Leader, visit a local mall/AI lab & ride Shanghai Metro or Maglev 431!"],
+        zh: ["击溃盘踞在上海陆家嘴、外滩及北京国贸的斧头帮黑帮小队。", "击败斧头帮场景首领，造访本地商场/张江实验室或搭乘上海地铁/磁浮431！"],
+        de: ["Zerschlage die Axt-Gang in Shanghai Lujiazui, Bund & Peking Guomao.", "Besiege den Szenen-Anführer & besuche eine Mall oder fahre Shanghai Metro / Maglev 431!"]
+      }
+    },
+    {
+      country: "HK", flag: "🇭🇰", primaryZoneId: 125, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "Hong Kong", zh: "中国香港", de: "Hongkong" },
+      codeName: { en: "OPERATION VICTORIA HARBOUR", zh: "维多利亚港行动", de: "OPERATION VICTORIA HARBOUR" },
+      title: { en: "🇭🇰 HONG KONG: OPERATION VICTORIA HARBOUR", zh: "🇭🇰 香港专属任务：维多利亚港行动", de: "🇭🇰 HONGKONG: OPERATION VICTORIA HARBOUR" },
+      giver: { en: "INSPECTOR LEUNG (CENTRAL & TST)", zh: "梁督察（中环与尖沙咀）", de: "INSPEKTOR LEUNG (CENTRAL & TST)" },
+      briefing: {
+        en: ["Stop the Harbour Financial Triad running across Central, Causeway Bay & Tsim Sha Tsui.", "Defeat the Hong Kong Scene Leader & explore a local venue or ride the MTR across Victoria Harbour!"],
+        zh: ["阻止活跃在中环、铜锣湾与尖沙咀的维港金融黑帮。", "击败香港场景首领，并造访本地商铺或搭乘港铁 MTR 过海！"],
+        de: ["Stoppe die Hafen-Triade zwischen Central, Causeway Bay & Tsim Sha Tsui.", "Besiege den Szenen-Anführer & erkunde ein Geschäft oder fahre MTR!"]
+      }
+    },
+    {
+      country: "US", flag: "🇺🇸", primaryZoneId: 22, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "USA", zh: "美国", de: "USA" },
+      codeName: { en: "OPERATION SILICON & LIBERTY", zh: "硅谷与自由女神行动", de: "OPERATION SILICON & LIBERTY" },
+      title: { en: "🇺🇸 USA: OPERATION SILICON & LIBERTY (SF BAY / NYC)", zh: "🇺🇸 美国专属任务：硅谷与曼哈顿行动", de: "🇺🇸 USA: OPERATION SILICON & LIBERTY" },
+      giver: { en: "DR. MAYA LIN (SF BAY & MANHATTAN)", zh: "林玛雅博士（旧金山湾区与纽约）", de: "DR. MAYA LIN (SF BAY & MANHATTAN)" },
+      briefing: {
+        en: ["Defend Silicon Valley's Frontier AI Labs, Sand Hill Rd & New York Midtown from corporate raiders.", "Defeat the US Scene Leader & visit a local hub or ride BART / Caltrain / MTA Subway!"],
+        zh: ["守护旧金山硅谷前沿 AI 实验室与纽约曼哈顿核心区。", "击败美国场景首领，并造访本地商铺或搭乘 BART / 纽约地铁！"],
+        de: ["Verteidige Silicon Valleys KI-Labore & New York Midtown.", "Besiege den US-Anführer & besuche ein Geschäft oder fahre BART / MTA!"]
+      }
+    },
+    {
+      country: "CA", flag: "🇨🇦", primaryZoneId: 37, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "Canada", zh: "加拿大", de: "Kanada" },
+      codeName: { en: "OPERATION TRANS-CANADIAN", zh: "横贯加拿大行动", de: "OPERATION TRANS-CANADIAN" },
+      title: { en: "🇨🇦 CANADA: OPERATION TRANS-CANADIAN (TORONTO / VANCOUVER)", zh: "🇨🇦 加拿大专属任务：枫叶快线行动", de: "🇨🇦 KANADA: OPERATION TRANS-CANADIAN" },
+      giver: { en: "INSPECTOR LIAM (RCMP • TORONTO & VANCOUVER)", zh: "利亚姆警官（多伦多与温哥华）", de: "INSPEKTOR LIAM (TORONTO & VANCOUVER)" },
+      briefing: {
+        en: ["Secure Toronto CN Tower Quantum Lab & Vancouver Pacific Relay from Syndicate agents.", "Defeat the Canadian Scene Leader & visit a local venue or ride TTC / SkyTrain / VIA Rail!"],
+        zh: ["保护多伦多国家电视塔量子实验室与温哥华太平洋中继站。", "击败加拿大场景首领，并造访本地商铺或搭乘 TTC / 天车 / VIA 铁路！"],
+        de: ["Sichere Torontos CN-Tower-Labor & Vancouvers Pazifik-Relais.", "Besiege den Anführer & besuche ein Geschäft oder fahre TTC / SkyTrain!"]
+      }
+    },
+    {
+      country: "JP", flag: "🇯🇵", primaryZoneId: 26, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "Japan", zh: "日本", de: "Japan" },
+      codeName: { en: "OPERATION SHIBUYA CYBER-DOJO", zh: "涩谷武道行动", de: "OPERATION SHIBUYA DOJO" },
+      title: { en: "🇯🇵 JAPAN: OPERATION SHIBUYA CYBER-DOJO (TOKYO)", zh: "🇯🇵 日本专属任务：涩谷热血武道行动（东京）", de: "🇯🇵 JAPAN: OPERATION SHIBUYA DOJO" },
+      giver: { en: "SENSEI RIKEL (SHIBUYA & MARUNOUCHI)", zh: "力克师父（东京涩谷与丸之内）", de: "SENSEI RIKEL (SHIBUYA & TOKIO)" },
+      briefing: {
+        en: ["Clean up the Syndicate cyber-squads taking over Shibuya, Shinjuku & Akihabara.", "Defeat the Tokyo Scene Leader & visit Shibuya Dojo or ride Yamanote / Tokyo Metro!"],
+        zh: ["清剿占据东京涩谷、新宿与秋叶原的黑帮小队。", "击败东京场景首领，并造访涩谷热血道场或搭乘山手线/东京地铁！"],
+        de: ["Vertreibe die Syndikats-Trupps aus Shibuya, Shinjuku & Akihabara.", "Besiege den Tokio-Anführer & besuche das Dojo oder fahre Tokyo Metro!"]
+      }
+    },
+    {
+      country: "KR", flag: "🇰🇷", primaryZoneId: 39, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "South Korea", zh: "韩国", de: "Südkorea" },
+      codeName: { en: "OPERATION HAN RIVER PROTOCOL", zh: "汉江协议行动", de: "OPERATION HAN RIVER" },
+      title: { en: "🇰🇷 SOUTH KOREA: OPERATION HAN RIVER PROTOCOL (SEOUL)", zh: "🇰🇷 韩国专属任务：汉江协议行动（首尔）", de: "🇰🇷 SÜDKOREA: OPERATION HAN RIVER" },
+      giver: { en: "DIRECTOR PARK (SEOUL & GANGNAM)", zh: "朴主管（首尔站与江南）", de: "DIREKTOR PARK (SEOUL & GANGNAM)" },
+      briefing: {
+        en: ["Neutralize the Matrix cyber-agents infiltrating Gangnam, Myeongdong & Yeouido.", "Defeat the Seoul Scene Leader & visit a local hub or ride Seoul Metro / AREX!"],
+        zh: ["清除渗透首尔江南、明洞与汝矣岛的黑客墨镜特工。", "击败首尔场景首领，并造访本地商铺或搭乘首尔地铁！"],
+        de: ["Neutralisiere die Cyber-Agenten in Gangnam, Myeongdong & Yeouido.", "Besiege den Seoul-Anführer & besuche ein Geschäft oder fahre Seoul Metro!"]
+      }
+    },
+    {
+      country: "SG", flag: "🇸🇬", primaryZoneId: 25, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "Singapore", zh: "新加坡", de: "Singapur" },
+      codeName: { en: "OPERATION MERLION BAY", zh: "鱼尾狮海湾行动", de: "OPERATION MERLION BAY" },
+      title: { en: "🇸🇬 SINGAPORE: OPERATION MERLION BAY", zh: "🇸🇬 新加坡专属任务：滨海湾鱼尾狮行动", de: "🇸🇬 SINGAPUR: OPERATION MERLION BAY" },
+      giver: { en: "UNCLE TAN (MARINA BAY & ORCHARD)", zh: "陈叔（滨海湾与乌节路）", de: "ONKEL TAN (MARINA BAY)" },
+      briefing: {
+        en: ["Protect Marina Bay, Raffles Place & Orchard Road from the Syndicate's APAC brokers.", "Defeat the Singapore Scene Leader & visit Marina Bay Hawker Centre or ride SMRT!"],
+        zh: ["守护新加坡滨海湾、莱佛士坊与乌节路免受黑帮侵扰。", "击败新加坡场景首领，并造访滨海湾熟食中心或搭乘新加坡地铁 SMRT！"],
+        de: ["Schütze Marina Bay, Raffles Place & Orchard Road.", "Besiege den Singapur-Anführer & besuche das Hawker Centre oder fahre MRT!"]
+      }
+    },
+    {
+      country: "AU", flag: "🇦🇺", primaryZoneId: 27, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "Australia", zh: "澳大利亚", de: "Australien" },
+      codeName: { en: "OPERATION HARBOUR BRIDGE", zh: "悉尼海港大桥行动", de: "OPERATION HARBOUR BRIDGE" },
+      title: { en: "🇦🇺 AUSTRALIA: OPERATION HARBOUR BRIDGE (SYDNEY)", zh: "🇦🇺 澳大利亚专属任务：悉尼海港大桥行动", de: "🇦🇺 AUSTRALIEN: OPERATION HARBOUR BRIDGE" },
+      giver: { en: "MICK FROM BONDI (CIRCULAR QUAY)", zh: "邦迪迈克（环形码头）", de: "MICK VON BONDI (CIRCULAR QUAY)" },
+      briefing: {
+        en: ["Drive the Syndicate raiders off Circular Quay, Darling Harbour & Barangaroo.", "Defeat the Sydney Scene Leader & visit Circular Quay Café or ride Sydney Metro / Ferry!"],
+        zh: ["驱逐盘踞在悉尼环形码头与达令港的黑帮分子。", "击败悉尼场景首领，并造访本地商铺或搭乘悉尼地铁与渡轮！"],
+        de: ["Vertreibe die Eindringlinge am Circular Quay & Darling Harbour.", "Besiege den Sydney-Anführer & besuche das Café oder fahre Sydney Metro!"]
+      }
+    },
+    {
+      country: "NZ", flag: "🇳🇿", primaryZoneId: 126, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "New Zealand", zh: "新西兰", de: "Neuseeland" },
+      codeName: { en: "OPERATION SKY TOWER BEACON", zh: "天空塔信标行动", de: "OPERATION SKY TOWER" },
+      title: { en: "🇳🇿 NEW ZEALAND: OPERATION SKY TOWER BEACON (AUCKLAND)", zh: "🇳🇿 新西兰专属任务：奥克兰天空塔行动", de: "🇳🇿 NEUSEELAND: OPERATION SKY TOWER" },
+      giver: { en: "CAPTAIN AROHA (AUCKLAND BRITOMART)", zh: "阿罗哈船长（奥克兰海港）", de: "KAPITÄNIN AROHA (AUCKLAND)" },
+      briefing: {
+        en: ["Clear the Tasman smuggling ring operating around Britomart, Ponsonby & Devonport.", "Defeat the Auckland Scene Leader & visit a local hub or ride Auckland Metro / Ferry!"],
+        zh: ["清剿活跃在奥克兰海港与天空塔周边的走私黑帮。", "击败奥克兰场景首领，并造访本地商铺或搭乘奥克兰轨道交通！"],
+        de: ["Zerschlage den Schmugglerring rund um Britomart & Sky Tower.", "Besiege den Auckland-Anführer & besuche ein Geschäft oder fahre AT Metro!"]
+      }
+    },
+    {
+      country: "AE", flag: "🇦🇪", primaryZoneId: 130, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "UAE", zh: "阿联酋", de: "VAE" },
+      codeName: { en: "OPERATION BURJ SKYLINE", zh: "哈利法塔天际线行动", de: "OPERATION BURJ SKYLINE" },
+      title: { en: "🇦🇪 UAE: OPERATION BURJ SKYLINE (DUBAI)", zh: "🇦🇪 阿联酋专属任务：迪拜天际线行动", de: "🇦🇪 VAE: OPERATION BURJ SKYLINE (DUBAI)" },
+      giver: { en: "COMMANDER TARIQ (DOWNTOWN DUBAI)", zh: "塔里克指挥官（迪拜市中心）", de: "KOMMANDANT TARIQ (DUBAI)" },
+      briefing: {
+        en: ["Stop the high-tech Syndicate mercenaries invading Downtown Dubai, DIFC & Dubai Marina.", "Defeat the Dubai Scene Leader & visit a local lounge or ride the Dubai Metro Red/Green Line!"],
+        zh: ["拦截入侵迪拜哈利法塔、金融中心与迪拜码头的雇佣兵。", "击败迪拜场景首领，并造访本地商铺或搭乘迪拜高架地铁！"],
+        de: ["Stoppe die Söldner in Downtown Dubai, DIFC & Dubai Marina.", "Besiege den Dubai-Anführer & besuche eine Lounge oder fahre Dubai Metro!"]
+      }
+    },
+    {
+      country: "FR", flag: "🇫🇷", primaryZoneId: 21, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "France", zh: "法国", de: "Frankreich" },
+      codeName: { en: "OPERATION LUMIÈRE PARIS", zh: "巴黎之光行动", de: "OPERATION LUMIÈRE PARIS" },
+      title: { en: "🇫🇷 FRANCE: OPERATION LUMIÈRE PARIS", zh: "🇫🇷 法国专属任务：巴黎之光行动", de: "🇫🇷 FRANKREICH: OPERATION LUMIÈRE PARIS" },
+      giver: { en: "AGENT LAURENT (CHAMPS-ÉLYSÉES)", zh: "洛朗特工（香榭丽舍大街）", de: "AGENT LAURENT (CHAMPS-ÉLYSÉES)" },
+      briefing: {
+        en: ["Protect the Eiffel Tower, Louvre, Châtelet & La Défense from the Parisian Syndicate.", "Defeat the Paris Scene Leader & visit a local café or ride the Paris Métro / RER!"],
+        zh: ["保护巴黎埃菲尔铁塔、卢浮宫、香街与拉德芳斯免受黑帮侵扰。", "击败巴黎场景首领，并造访本地法式咖啡馆或搭乘巴黎地铁/RER！"],
+        de: ["Schütze Eiffelturm, Louvre, Châtelet & La Défense vor dem Syndikat.", "Besiege den Paris-Anführer & besuche ein Café oder fahre Paris Métro!"]
+      }
+    },
+    {
+      country: "GB", flag: "🇬🇧", primaryZoneId: 36, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "United Kingdom", zh: "英国", de: "Vereinigtes Königreich" },
+      codeName: { en: "OPERATION WHITEHALL CIPHER", zh: "白厅密电行动", de: "OPERATION WHITEHALL" },
+      title: { en: "🇬🇧 UK: OPERATION WHITEHALL CIPHER (LONDON)", zh: "🇬🇧 英国专属任务：伦敦白厅密电行动", de: "🇬🇧 UK: OPERATION WHITEHALL (LONDON)" },
+      giver: { en: "MI6 AGENT ARTHUR (WESTMINSTER)", zh: "军情六处亚瑟（威斯敏斯特）", de: "MI6-AGENT ARTHUR (WESTMINSTER)" },
+      briefing: {
+        en: ["Break the Syndicate cell operating across Westminster, City of London & Canary Wharf.", "Defeat the London Scene Leader & visit the MI6 Safe-House Pub or ride the London Underground!"],
+        zh: ["粉碎潜伏在伦敦威斯敏斯特、金融城与金丝雀码头的黑帮组织。", "击败伦敦场景首领，并造访本地据点或搭乘伦敦地铁 Tube！"],
+        de: ["Zerschlage die Syndikats-Zelle in Westminster, City & Canary Wharf.", "Besiege den London-Anführer & besuche den Pub oder fahre Tube!"]
+      }
+    },
+    {
+      country: "DE", flag: "🇩🇪", primaryZoneId: 35, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "Germany", zh: "德国", de: "Deutschland" },
+      codeName: { en: "OPERATION BRANDENBURG EXPRESS", zh: "勃兰登堡特快行动", de: "OPERATION BRANDENBURG" },
+      title: { en: "🇩🇪 GERMANY: OPERATION BRANDENBURG (MUNICH / BERLIN)", zh: "🇩🇪 德国专属任务：慕尼黑与柏林行动", de: "🇩🇪 DEUTSCHLAND: OPERATION BRANDENBURG" },
+      giver: { en: "KOMMISSAR WEBER (MÜNCHEN & BERLIN)", zh: "韦伯警探（慕尼黑与柏林）", de: "KOMMISSAR WEBER (MÜNCHEN & BERLIN)" },
+      briefing: {
+        en: ["Intercept the Syndicate couriers between Munich Marienplatz & Berlin Brandenburg Gate.", "Defeat the German Scene Leader & visit a local venue or ride U-Bahn / S-Bahn!"],
+        zh: ["截获往返于慕尼黑玛丽亚广场与柏林勃兰登堡门之间的黑帮信使。", "击败德国场景首领，并造访本地商铺或搭乘 U-Bahn / S-Bahn！"],
+        de: ["Fange Syndikats-Kuriere zwischen München Marienplatz & Berlin ab.", "Besiege den Anführer & besuche ein Lokal oder fahre U-Bahn / S-Bahn!"]
+      }
+    },
+    {
+      country: "IT", flag: "🇮🇹", primaryZoneId: 111, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "Italy", zh: "意大利", de: "Italien" },
+      codeName: { en: "OPERATION COLOSSEO & DUOMO", zh: "斗兽场与大教堂行动", de: "OPERATION COLOSSEO" },
+      title: { en: "🇮🇹 ITALY: OPERATION COLOSSEO & DUOMO (ROME / MILAN)", zh: "🇮🇹 意大利专属任务：罗马斗兽场与米兰行动", de: "🇮🇹 ITALIEN: OPERATION COLOSSEO & DUOMO" },
+      giver: { en: "INSPECTOR ROSSI (ROMA & MILANO)", zh: "罗西警官（罗马与米兰）", de: "INSPEKTOR ROSSI (ROM & MAILAND)" },
+      briefing: {
+        en: ["Defend Rome's Colosseum & Milan's Duomo / Porta Nuova from the Syndicate's art thieves.", "Defeat the Italian Scene Leader & visit a local trattoria or ride Metro Roma / Milano!"],
+        zh: ["守护罗马斗兽场与米兰大教堂区免受黑帮文物大盗洗劫。", "击败意大利场景首领，并造访本地餐馆或搭乘罗马/米兰地铁！"],
+        de: ["Schütze Roms Kolosseum & Mailands Duomo vor Kunstdieben.", "Besiege den Anführer & besuche ein Lokal oder fahre Metro!"]
+      }
+    },
+    {
+      country: "ES", flag: "🇪🇸", primaryZoneId: 114, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "Spain", zh: "西班牙", de: "Spanien" },
+      codeName: { en: "OPERATION SOL & SAGRADA", zh: "太阳门与圣家堂行动", de: "OPERATION SOL & SAGRADA" },
+      title: { en: "🇪🇸 SPAIN: OPERATION SOL & SAGRADA (MADRID / BARCELONA)", zh: "🇪🇸 西班牙专属任务：马德里与巴塞罗那行动", de: "🇪🇸 SPANIEN: OPERATION SOL & SAGRADA" },
+      giver: { en: "CAPTAIN ELENA (MADRID & BARCELONA)", zh: "埃琳娜队长（马德里与巴塞罗那）", de: "KAPITÄNIN ELENA (MADRID & BCN)" },
+      briefing: {
+        en: ["Clear the Syndicate crews patrolling Puerta del Sol, Gran Vía & Barcelona's Sagrada Família.", "Defeat the Spanish Scene Leader & visit a local tapas hall or ride Metro Madrid / Barcelona!"],
+        zh: ["肃清巡逻在马德里太阳门与巴塞罗那圣家堂周边的黑帮小队。", "击败西班牙场景首领，并造访本地商铺或搭乘西班牙地铁！"],
+        de: ["Vertreibe das Syndikat rund um Puerta del Sol & Sagrada Família.", "Besiege den Anführer & besuche ein Lokal oder fahre Metro!"]
+      }
+    },
+    {
+      country: "PT", flag: "🇵🇹", primaryZoneId: 116, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "Portugal", zh: "葡萄牙", de: "Portugal" },
+      codeName: { en: "OPERATION TAGUS NAVIGATOR", zh: "特茹河航海家行动", de: "OPERATION TAGUS" },
+      title: { en: "🇵🇹 PORTUGAL: OPERATION TAGUS NAVIGATOR (LISBON)", zh: "🇵🇹 葡萄牙专属任务：里斯本特茹河行动", de: "🇵🇹 PORTUGAL: OPERATION TAGUS (LISSABON)" },
+      giver: { en: "CAPTAIN VASCO (BAIXA & BELÉM)", zh: "瓦斯科船长（里斯本贝伦塔）", de: "KAPITÄN VASCO (LISSABON)" },
+      briefing: {
+        en: ["Guard Lisbon's Alfama hills, Baixa & Belém Tower from Atlantic smugglers.", "Defeat the Lisbon Scene Leader & visit a local pastelaria or ride Lisbon Metro / Tram 28!"],
+        zh: ["守护里斯本老城、商业广场与贝伦塔免受大西洋走私团伙侵袭。", "击败里斯本场景首领，并造访本地蛋挞店或搭乘里斯本28路电车/地铁！"],
+        de: ["Schütze Alfama, Baixa & Torre de Belém vor Schmugglern.", "Besiege den Lissabon-Anführer & besuche ein Café oder fahre Tram 28!"]
+      }
+    },
+    {
+      country: "NL", flag: "🇳🇱", primaryZoneId: 127, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "Netherlands", zh: "荷兰", de: "Niederlande" },
+      codeName: { en: "OPERATION CANAL RING", zh: "运河环线行动", de: "OPERATION GRACHTENRING" },
+      title: { en: "🇳🇱 NETHERLANDS: OPERATION CANAL RING (AMSTERDAM)", zh: "🇳🇱 荷兰专属任务：阿姆斯特丹运河环线行动", de: "🇳🇱 NIEDERLANDE: OPERATION GRACHTENRING" },
+      giver: { en: "AGENT VAN DER BERG (CENTRAAL & ZUIDAS)", zh: "范德伯格特工（阿姆斯特丹）", de: "AGENT VAN DER BERG (AMSTERDAM)" },
+      briefing: {
+        en: ["Stop the Canal Ring Syndicate disrupting Amsterdam Centraal, Museumplein & Zuidas.", "Defeat the Amsterdam Scene Leader & visit a local shop or ride GVB Metro M50–M54!"],
+        zh: ["打击破坏阿姆斯特丹中央车站、博物馆广场与金融区的黑帮。", "击败阿姆斯特丹场景首领，并造访本地商铺或搭乘 GVB 地铁！"],
+        de: ["Stoppe das Syndikat an Centraal, Museumplein & Zuidas.", "Besiege den Amsterdam-Anführer & besuche ein Geschäft oder fahre Metro!"]
+      }
+    },
+    {
+      country: "BE", flag: "🇧🇪", primaryZoneId: 129, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "Belgium", zh: "比利时", de: "Belgien" },
+      codeName: { en: "OPERATION ATOMIUM ACCORD", zh: "原子塔协定行动", de: "OPERATION ATOMIUM" },
+      title: { en: "🇧🇪 BELGIUM: OPERATION ATOMIUM ACCORD (BRUSSELS)", zh: "🇧🇪 比利时专属任务：布鲁塞尔原子塔协定", de: "🇧🇪 BELGIEN: OPERATION ATOMIUM (BRÜSSEL)" },
+      giver: { en: "ENVOY SOPHIE (EU QUARTER & GRAND PLACE)", zh: "索菲特使（布鲁塞尔欧盟区）", de: "GESANDTE SOPHIE (BRÜSSEL)" },
+      briefing: {
+        en: ["Protect Brussels Grand Place, the EU Quarter & Atomium from diplomatic saboteurs.", "Defeat the Brussels Scene Leader & visit a local chocolatier or ride STIB/MIVB Metro!"],
+        zh: ["保护布鲁塞尔大广场、欧盟区与原子塔免遭黑帮破坏。", "击败布鲁塞尔场景首领，并造访本地商铺或搭乘布鲁塞尔地铁！"],
+        de: ["Schütze Grand Place, EU-Viertel & Atomium vor Saboteuren.", "Besiege den Brüssel-Anführer & besuche ein Geschäft oder fahre STIB Metro!"]
+      }
+    },
+    {
+      country: "LU", flag: "🇱🇺", primaryZoneId: 128, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "Luxembourg", zh: "卢森堡", de: "Luxemburg" },
+      codeName: { en: "OPERATION ADOLPHE VAULT", zh: "阿道夫金库行动", de: "OPERATION ADOLPHE" },
+      title: { en: "🇱🇺 LUXEMBOURG: OPERATION ADOLPHE VAULT", zh: "🇱🇺 卢森堡专属任务：阿道夫大桥金库行动", de: "🇱🇺 LUXEMBURG: OPERATION ADOLPHE" },
+      giver: { en: "DIRECTOR CLAIRE (KIRCHBERG & VILLE HAUTE)", zh: "克莱尔主管（基希贝格金融区）", de: "DIREKTORIN CLAIRE (LUXEMBURG)" },
+      briefing: {
+        en: ["Secure Luxembourg's Adolphe Bridge, Grund & Kirchberg financial vaults.", "Defeat the Luxembourg Scene Leader & visit a local venue or ride the Free T1 Tram!"],
+        zh: ["守护卢森堡阿道夫大桥、老城峡谷与基希贝格金融中心。", "击败卢森堡场景首领，并造访本地商铺或乘坐卢森堡免费有轨电车！"],
+        de: ["Sichere die Adolphe-Brücke, Grund & das Finanzzentrum Kirchberg.", "Besiege den Luxemburg-Anführer & fahre die kostenlose Tram T1!"]
+      }
+    },
+    {
+      country: "AT", flag: "🇦🇹", primaryZoneId: 123, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "Austria", zh: "奥地利", de: "Österreich" },
+      codeName: { en: "OPERATION IMPERIAL WALTZ", zh: "维也纳圆舞曲行动", de: "OPERATION KAISERWALZER" },
+      title: { en: "🇦🇹 AUSTRIA: OPERATION IMPERIAL WALTZ (VIENNA)", zh: "🇦🇹 奥地利专属任务：维也纳圆舞曲行动", de: "🇦🇹 ÖSTERREICH: OPERATION KAISERWALZER (WIEN)" },
+      giver: { en: "MAESTRO FRANZ (STEPHANSPLATZ & OPERA)", zh: "弗朗茨指挥（维也纳圣斯蒂芬）", de: "MAESTRO FRANZ (STEPHANSPLATZ)" },
+      briefing: {
+        en: ["Clear the Opera Phantom Syndicate from Stephansplatz, Prater & Schönbrunn.", "Defeat the Vienna Scene Leader & visit a Viennese café or ride Wiener Linien U-Bahn!"],
+        zh: ["肃清潜伏在维也纳圣斯蒂芬广场、美泉宫与歌剧院的黑帮。", "击败维也纳场景首领，并造访维也纳咖啡馆或搭乘维也纳地铁！"],
+        de: ["Vertreibe das Opern-Syndikat von Stephansplatz, Prater & Schönbrunn.", "Besiege den Wien-Anführer & besuche ein Kaffeehaus oder fahre U-Bahn!"]
+      }
+    },
+    {
+      country: "IE", flag: "🇮🇪", primaryZoneId: 121, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "Ireland", zh: "爱尔兰", de: "Irland" },
+      codeName: { en: "OPERATION LIFFEY EMERALD", zh: "利菲河翡翠行动", de: "OPERATION LIFFEY" },
+      title: { en: "🇮🇪 IRELAND: OPERATION LIFFEY EMERALD (DUBLIN)", zh: "🇮🇪 爱尔兰专属任务：都柏林利菲河行动", de: "🇮🇪 IRLAND: OPERATION LIFFEY (DUBLIN)" },
+      giver: { en: "INSPECTOR CONOR (TEMPLE BAR & DOCKLANDS)", zh: "康纳警官（都柏林圣殿酒吧）", de: "INSPEKTOR CONOR (DUBLIN)" },
+      briefing: {
+        en: ["Defend Dublin's O'Connell St, Temple Bar & Silicon Docks from Syndicate crews.", "Defeat the Dublin Scene Leader & visit a local venue or ride Luas / DART!"],
+        zh: ["守护都柏林奥康奈尔街、圣殿酒吧与科技码头区。", "击败都柏林场景首领，并造访本地商铺或搭乘都柏林 Luas / DART！"],
+        de: ["Verteidige O'Connell St, Temple Bar & Silicon Docks in Dublin.", "Besiege den Dublin-Anführer & besuche ein Lokal oder fahre Luas / DART!"]
+      }
+    },
+    {
+      country: "NO", flag: "🇳🇴", primaryZoneId: 117, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "Norway", zh: "挪威", de: "Norwegen" },
+      codeName: { en: "OPERATION OSLOFJORD SENTINEL", zh: "奥斯陆峡湾哨兵行动", de: "OPERATION OSLOFJORD" },
+      title: { en: "🇳🇴 NORWAY: OPERATION OSLOFJORD SENTINEL (OSLO)", zh: "🇳🇴 挪威专属任务：奥斯陆峡湾哨兵行动", de: "🇳🇴 NORWEGEN: OPERATION OSLOFJORD (OSLO)" },
+      giver: { en: "CAPTAIN INGRID (OSLO S & BJØRVIKA)", zh: "英格丽德队长（奥斯陆歌剧院）", de: "KAPITÄNIN INGRID (OSLO)" },
+      briefing: {
+        en: ["Secure Oslo S, Bjørvika Opera House, Aker Brygge & Holmenkollen from Arctic raiders.", "Defeat the Oslo Scene Leader & visit a local café or ride Oslo T-Bane / Flytoget!"],
+        zh: ["保卫奥斯陆中央车站、峡湾歌剧院与霍尔门科伦山。", "击败奥斯陆场景首领，并造访本地商铺或搭乘奥斯陆地铁 T-Bane / 机场快线！"],
+        de: ["Sichere Oslo S, Opernhaus Bjørvika & Holmenkollen.", "Besiege den Oslo-Anführer & besuche ein Café oder fahre T-Bane / Flytoget!"]
+      }
+    },
+    {
+      country: "SE", flag: "🇸🇪", primaryZoneId: 118, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "Sweden", zh: "瑞典", de: "Schweden" },
+      codeName: { en: "OPERATION ARCHIPELAGO CROWN", zh: "斯德哥尔摩群岛行动", de: "OPERATION SCHÄRENGARTEN" },
+      title: { en: "🇸🇪 SWEDEN: OPERATION ARCHIPELAGO CROWN (STOCKHOLM)", zh: "🇸🇪 瑞典专属任务：斯德哥尔摩群岛行动", de: "🇸🇪 SCHWEDEN: OPERATION STOCKHOLM" },
+      giver: { en: "AGENT FREJA (GAMLA STAN & T-CENTRALEN)", zh: "弗蕾亚特工（斯德哥尔摩老城）", de: "AGENTIN FREJA (STOCKHOLM)" },
+      briefing: {
+        en: ["Clear the Syndicate crews across Stockholm's Gamla Stan, Södermalm & T-Centralen.", "Defeat the Stockholm Scene Leader & visit a Swedish fika café or ride SL Tunnelbana!"],
+        zh: ["清除斯德哥尔摩老城、南岛与中央车站的黑帮团伙。", "击败斯德哥尔摩场景首领，并造访瑞典咖啡馆或搭乘艺术地铁 Tunnelbana！"],
+        de: ["Vertreibe das Syndikat aus Gamla Stan, Södermalm & T-Centralen.", "Besiege den Stockholm-Anführer & besuche ein Fika-Café oder fahre Tunnelbana!"]
+      }
+    },
+    {
+      country: "DK", flag: "🇩🇰", primaryZoneId: 119, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "Denmark", zh: "丹麦", de: "Dänemark" },
+      codeName: { en: "OPERATION NYHAVN HARBOR", zh: "新港海湾行动", de: "OPERATION NYHAVN" },
+      title: { en: "🇩🇰 DENMARK: OPERATION NYHAVN HARBOR (COPENHAGEN)", zh: "🇩🇰 丹麦专属任务：哥本哈根新港行动", de: "🇩🇰 DÄNEMARK: OPERATION NYHAVN (KOPENHAGEN)" },
+      giver: { en: "INSPECTOR MIKKEL (NYHAVN & TIVOLI)", zh: "米克尔警官（哥本哈根新港）", de: "INSPEKTOR MIKKEL (KOPENHAGEN)" },
+      briefing: {
+        en: ["Protect Copenhagen's colorful Nyhavn harbor, Nørreport & Ørestad from Baltic smugglers.", "Defeat the Copenhagen Scene Leader & visit a Danish bakery or ride Copenhagen Metro M1–M4!"],
+        zh: ["保护哥本哈根新港运河与市中心免受黑帮侵扰。", "击败哥本哈根场景首领，并造访本地烘焙坊或搭乘哥本哈根无人驾驶地铁！"],
+        de: ["Schütze Nyhavn, Nørreport & Ørestad vor Schmugglern.", "Besiege den Kopenhagen-Anführer & besuche eine Bäckerei oder fahre Metro!"]
+      }
+    },
+    {
+      country: "FI", flag: "🇫🇮", primaryZoneId: 122, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "Finland", zh: "芬兰", de: "Finnland" },
+      codeName: { en: "OPERATION BALTIC AURORA", zh: "波罗的海极光行动", de: "OPERATION BALTIC AURORA" },
+      title: { en: "🇫🇮 FINLAND: OPERATION BALTIC AURORA (HELSINKI)", zh: "🇫🇮 芬兰专属任务：赫尔辛基极光行动", de: "🇫🇮 FINNLAND: OPERATION BALTIC AURORA" },
+      giver: { en: "AGENT AINO (SENATE SQ & KAMPPI)", zh: "艾诺特工（赫尔辛基议会广场）", de: "AGENTIN AINO (HELSINKI)" },
+      briefing: {
+        en: ["Secure Helsinki's Rautatientori, Kamppi tech hub & Market Square from cyber-raiders.", "Defeat the Helsinki Scene Leader & visit a local sauna/café or ride HSL Metro M1/M2!"],
+        zh: ["守护赫尔辛基大教堂、科技中心与海港集市。", "击败赫尔辛基场景首领，并造访本地商铺或搭乘赫尔辛基地铁！"],
+        de: ["Sichere Rautatientori, Kamppi & Marktplatz in Helsinki.", "Besiege den Helsinki-Anführer & besuche ein Café oder fahre HSL Metro!"]
+      }
+    },
+    {
+      country: "IS", flag: "🇮🇸", primaryZoneId: 120, killTarget: 4, rewardChf: 350, rewardLevels: 1,
+      countryName: { en: "Iceland", zh: "冰岛", de: "Island" },
+      codeName: { en: "OPERATION GEOTHERMAL SHIELD", zh: "地热护盾行动", de: "OPERATION GEOTHERMAL" },
+      title: { en: "🇮🇸 ICELAND: OPERATION GEOTHERMAL SHIELD (REYKJAVÍK)", zh: "🇮🇸 冰岛专属任务：雷克雅未克地热护盾", de: "🇮🇸 ISLAND: OPERATION GEOTHERMAL (REYKJAVÍK)" },
+      giver: { en: "RANGER KATLA (HALLGRÍMSKIRKJA & HARBOUR)", zh: "卡特拉巡护员（雷克雅未克）", de: "RANGERIN KATLA (REYKJAVÍK)" },
+      briefing: {
+        en: ["Protect Reykjavík's geothermal grid around Laugavegur, Perlan & Old Harbour.", "Defeat the Reykjavík Scene Leader & visit a local geothermal café or ride Strætó / Flybus!"],
+        zh: ["守护雷克雅未克市中心、珍珠楼与老港地热设施。", "击败雷克雅未克场景首领，并造访本地商铺或搭乘雷克雅未克公交！"],
+        de: ["Schütze Reykjavíks Geothermie-Netz rund um Laugavegur, Perlan & Hafen.", "Besiege den Reykjavík-Anführer & besuche ein Café oder fahre Strætó!"]
+      }
+    }
+  ];
+
+  function getCountryMissionByCode(code) {
+    if (!code) return null;
+    const up = String(code).toUpperCase();
+    return COUNTRY_MISSIONS.find((m) => m.country === up) || null;
+  }
+
+  function getCountryMissionForZone(zone) {
+    if (!zone) return COUNTRY_MISSIONS[0];
+    const code =
+      (window.ZCR && window.ZCR.getZoneCountryCode ? window.ZCR.getZoneCountryCode(zone) : zone.country) || "CH";
+    return getCountryMissionByCode(code) || COUNTRY_MISSIONS[0];
+  }
+
+  function getCountryMissionState(story, code) {
+    if (!story) return { kills: 0, leaderDefeated: false, exploredLocal: false, completed: false };
+    if (!story.countryMissions) story.countryMissions = {};
+    const up = String(code || "CH").toUpperCase();
+    if (!story.countryMissions[up]) {
+      story.countryMissions[up] = { kills: 0, leaderDefeated: false, exploredLocal: false, completed: false };
+    }
+    return story.countryMissions[up];
+  }
+
+  function getCompletedCountryMissionsCount(story) {
+    if (!story || !story.countryMissions) return 0;
+    let n = 0;
+    for (const cm of COUNTRY_MISSIONS) {
+      if (story.countryMissions[cm.country] && story.countryMissions[cm.country].completed) n++;
+    }
+    return n;
+  }
+
+  function getCountryMissionHudHint(cm, st) {
+    if (!cm) return "";
+    const s = st || { kills: 0, leaderDefeated: false, exploredLocal: false, completed: false };
+    if (s.completed) {
+      return L({
+        en: `🏆 ${cm.flag} ${cm.codeName.en} COMPLETE! Fly or ride rail [E] to another country (${COUNTRY_MISSIONS.length} Country Missions)!`,
+        zh: `🏆 ${cm.flag} 【${cm.codeName.zh}】已完成！前往车站/机场 [E] 挑战其他国家专属任务！`,
+        de: `🏆 ${cm.flag} ${cm.codeName.de} ERLEDIGT! Reise per Flug/Zug [E] ins nächste Land!`
+      });
+    }
+    const kDone = Math.min(cm.killTarget, s.kills || 0);
+    const kMark = kDone >= cm.killTarget ? "✓" : `${kDone}/${cm.killTarget}`;
+    const lMark = s.leaderDefeated ? "✓" : "○";
+    const eMark = s.exploredLocal ? "✓" : "○";
+    const rewTxt =
+      window.ZCR && window.ZCR.formatLocalMoney
+        ? window.ZCR.formatLocalMoney(cm.rewardChf, cm.country, { signed: true, prettyPrice: true })
+        : `+CHF ${cm.rewardChf}`;
+    return L({
+      en: `${cm.flag} ${cm.codeName.en}: ⚔️ Foes ${kMark} • 👑 Leader ${lMark} • 🏬/🚇 Local Venue/Metro ${eMark}  (${rewTxt} & +1 LV!)`,
+      zh: `${cm.flag} ${cm.codeName.zh}：⚔️ 击败当地敌人 ${kMark} • 👑 击败场景首领 ${lMark} • 🏬/🚇 进店或乘地铁 ${eMark}（奖 ${rewTxt} +1级）`,
+      de: `${cm.flag} ${cm.codeName.de}: ⚔️ Gegner ${kMark} • 👑 Anführer ${lMark} • 🏬/🚇 Laden/Metro ${eMark} (${rewTxt} & +1 Lv)`
+    });
+  }
+
   const GUIDE_LAYOUT = {
     panelX: 52,
     panelY: 32,
     panelW: 1176,
     panelH: 656,
     listX: 72,
-    listY: 146,
+    listY: 144,
     listW: 350,
-    rowH: 58,
-    rowStep: 64,
+    rowH: 52,
+    rowStep: 57,
     trackBtn: { x: 446, y: 594, w: 368, h: 52 },
     resumeBtn: { x: 830, y: 594, w: 368, h: 52 }
   };
@@ -1795,6 +2184,7 @@
           angelInvestments: 0
         }
       },
+      countryMissions: {},
       showDossier: true
     };
   }
@@ -1808,30 +2198,51 @@
     return SPECIAL_MISSIONS.find((m) => m.id === id) || null;
   }
 
-  function getGuideEntries(story) {
+  function getGuideEntries(story, currentZoneId) {
     const mainM = getCurrentMission(story || { chapter: 1 });
-    return [
-      {
-        id: "main",
-        isMain: true,
-        icon: "📖",
+    const ZONES = window.ZCR && window.ZCR.ZONES ? window.ZCR.ZONES : [];
+    const zid = currentZoneId !== undefined ? currentZoneId : (window.ZCR && window.ZCR.game ? window.ZCR.game.zoneIndex : 0);
+    const curZ = ZONES[zid];
+    const cm = getCountryMissionForZone(curZ);
+    const entries = [];
+    if (cm) {
+      entries.push({
+        id: `country_${cm.country}`,
+        isCountry: true,
+        isMain: false,
+        icon: cm.flag,
         shortTitle: {
-          en: `CAMPAIGN CH.${Math.min(7, (story && story.chapter) || 1)}/7`,
-          zh: `主线战役 第${Math.min(7, (story && story.chapter) || 1)}/7章`,
-          de: `KAMPAGNE KAP.${Math.min(7, (story && story.chapter) || 1)}/7`
+          en: `${cm.countryName.en.toUpperCase()} MISSION`,
+          zh: `${cm.countryName.zh}专属任务`,
+          de: `${cm.countryName.de.toUpperCase()} MISSION`
         },
-        subTag: mainM.codeName,
-        mission: mainM
+        subTag: cm.codeName,
+        countryMission: cm
+      });
+    }
+    entries.push({
+      id: "main",
+      isMain: true,
+      icon: "📖",
+      shortTitle: {
+        en: `GLOBAL STORY CH.${Math.min(7, (story && story.chapter) || 1)}/7`,
+        zh: `全球主线 第${Math.min(7, (story && story.chapter) || 1)}/7章`,
+        de: `WELT-STORY KAP.${Math.min(7, (story && story.chapter) || 1)}/7`
       },
-      ...SPECIAL_MISSIONS.map((sm) => ({
+      subTag: mainM.codeName,
+      mission: mainM
+    });
+    for (const sm of SPECIAL_MISSIONS) {
+      entries.push({
         id: sm.id,
         isMain: false,
         icon: sm.icon,
         shortTitle: sm.shortTitle,
         subTag: sm.subTag,
         mission: sm
-      }))
-    ];
+      });
+    }
+    return entries;
   }
 
   function getCompletedSpecialOpsCount(story) {
@@ -1886,6 +2297,28 @@
         targetZoneId: sp.targetZoneId,
         completed: Boolean(ops && ops[sp.opKey] && ops[sp.opKey].completed),
         hintText: sp.hudHint(stateArg)
+      };
+    }
+
+    // Automatic Local Country Mission HUD Display: every country worldwide runs its own local mission!
+    const ZONES = window.ZCR && window.ZCR.ZONES ? window.ZCR.ZONES : [];
+    const curZ = ZONES[zoneIndex];
+    const localCm = getCountryMissionForZone(curZ);
+    const localCode = localCm ? localCm.country : "CH";
+    const explicitCountry = typeof activeId === "string" && activeId.startsWith("country_")
+      ? getCountryMissionByCode(activeId.slice(8))
+      : null;
+    const activeCm = explicitCountry || (localCode !== "CH" ? localCm : null);
+    if (activeCm) {
+      const cSt = getCountryMissionState(story, activeCm.country);
+      return {
+        missionId: `country_${activeCm.country}`,
+        isCountryMission: true,
+        countryCode: activeCm.country,
+        isSpecialOp: false,
+        targetZoneId: activeCm.primaryZoneId,
+        completed: Boolean(cSt.completed),
+        hintText: getCountryMissionHudHint(activeCm, cSt)
       };
     }
 
@@ -2071,13 +2504,14 @@
   function drawMissionDossierModal(ctx, story, player, caughtAirports, currentZoneId) {
     const W = 1280;
     const H = 720;
-    const { drawRoundedBox, drawCrispText, drawSwissFlag, t, FONT_MONO } = window.ZCR;
-    const entries = getGuideEntries(story);
+    const { drawRoundedBox, drawCrispText, drawSwissFlag, drawCountryFlag, t, FONT_MONO } = window.ZCR;
+    const zoneIdx = currentZoneId !== undefined ? currentZoneId : (window.ZCR.game ? window.ZCR.game.zoneIndex : 1);
+    const entries = getGuideEntries(story, zoneIdx);
     const selIdx = Math.max(0, Math.min(entries.length - 1, story.guideSelectedIndex !== undefined ? story.guideSelectedIndex : 0));
     const selectedEntry = entries[selIdx];
     const trackedId = (story && story.trackedMissionId) || "main";
-    const zoneIdx = currentZoneId !== undefined ? currentZoneId : (window.ZCR.game ? window.ZCR.game.zoneIndex : 1);
     const opsDone = getCompletedSpecialOpsCount(story);
+    const countriesDone = getCompletedCountryMissionsCount(story);
 
     ctx.fillStyle = "rgba(5, 8, 16, 0.92)";
     ctx.fillRect(0, 0, W, H);
@@ -2091,34 +2525,36 @@
       GL.panelW - 8,
       66,
       14,
-      selectedEntry.isMain ? "#1e3a8a" : "#991b1b"
+      selectedEntry.isCountry ? "#0f766e" : selectedEntry.isMain ? "#1e3a8a" : "#991b1b"
     );
 
-    drawSwissFlag(ctx, 78, 49, 40);
+    const hdrFlagCode = selectedEntry.isCountry && selectedEntry.countryMission ? selectedEntry.countryMission.country : "CH";
+    if (drawCountryFlag) drawCountryFlag(ctx, hdrFlagCode, 78, 49, 40);
+    else drawSwissFlag(ctx, 78, 49, 40);
     drawCrispText(
       ctx,
       L({
-        en: "SWISS TACTICAL MISSION GUIDE  •  SELECT & TRACK OPERATIONS",
-        zh: "瑞士特别行动任务指南  •  自由选择并追踪剧情与战术任务",
-        de: "SCHWEIZER MISSIONS-GUIDE  •  EINSÄTZE WÄHLEN & VERFOLGEN"
+        en: "🌍 WORLD & COUNTRY MISSION GUIDE  •  27 COUNTRIES + SPECIAL OPS",
+        zh: "🌍 全球与 27 国专属任务指南  •  各国剧情与特别行动",
+        de: "🌍 WELT- & LÄNDER-MISSIONSGUIDE  •  27 LÄNDER + SPEZIAL-OPS"
       }),
       132,
       67,
-      { size: 20, color: "#fde047" }
+      { size: 19.5, color: "#fde047" }
     );
     drawCrispText(
       ctx,
       L({
-        en: `SPECIAL OPS: ${opsDone}/7  •  CAMPAIGN CH.${Math.min(7, story.chapter)}/7  •  [↑↓ / CLICK] BROWSE   [T] TRACK   [B / ESC] CLOSE`,
-        zh: `特别行动: ${opsDone}/7  •  主线第${Math.min(7, story.chapter)}/7章  •  [↑↓ / 点击] 浏览任务   [T] 追踪   [B / ESC] 关闭`,
-        de: `SPEZIAL-OPS: ${opsDone}/7  •  KAP.${Math.min(7, story.chapter)}/7  •  [↑↓ / KLICK] WÄHLEN   [T] TRACK   [B / ESC] ZU`
+        en: `COUNTRIES: ${countriesDone}/${COUNTRY_MISSIONS.length}  •  SPECIAL OPS: ${opsDone}/7  •  [↑↓ / CLICK] BROWSE   [T] TRACK   [B / ESC] CLOSE`,
+        zh: `已完成国家: ${countriesDone}/${COUNTRY_MISSIONS.length}  •  特别行动: ${opsDone}/7  •  [↑↓ / 点击] 浏览   [T] 追踪   [B / ESC] 关闭`,
+        de: `LÄNDER: ${countriesDone}/${COUNTRY_MISSIONS.length}  •  SPEZIAL-OPS: ${opsDone}/7  •  [↑↓ / KLICK] WÄHLEN   [T] TRACK   [B / ESC] ZU`
       }),
       132,
       91,
       { size: 12.5, color: "#e2e8f0", outline: null }
     );
 
-    // LEFT PANE: MISSION ROSTER LIST (5 Clickable Cards!)
+    // LEFT PANE: MISSION ROSTER LIST (Country Mission + Main Campaign + 7 Special Ops!)
     drawCrispText(
       ctx,
       L({ en: "OPERATIONS ROSTER", zh: "行动任务清单 (点击切换)", de: "EINSATZ-ÜBERSICHT" }),
@@ -2131,47 +2567,117 @@
       const ry = GL.listY + idx * GL.rowStep;
       const isSelected = idx === selIdx;
       const isTracked = trackedId === ent.id;
-      const isDone = ent.isMain
+      const isDone = ent.isCountry
+        ? Boolean(getCountryMissionState(story, ent.countryMission.country).completed)
+        : ent.isMain
         ? story.chapter >= 8
         : Boolean(story.specialOps && story.specialOps[ent.mission.opKey] && story.specialOps[ent.mission.opKey].completed);
 
       const bgCol = isSelected ? "#1e3a8a" : isDone ? "#052e16" : "#162033";
       const borderCol = isSelected ? "#fde047" : isTracked ? "#38bdf8" : isDone ? "#22c55e" : "#334155";
-      drawRoundedBox(ctx, GL.listX, ry, GL.listW, GL.rowH, 10, bgCol, borderCol, isSelected ? 3 : 1.6);
+      drawRoundedBox(ctx, GL.listX, ry, GL.listW, GL.rowH, 9, bgCol, borderCol, isSelected ? 2.6 : 1.5);
 
-      drawCrispText(ctx, `${ent.icon} ${L(ent.shortTitle)}`, GL.listX + 14, ry + 24, {
-        size: 14,
+      drawCrispText(ctx, `${ent.icon} ${L(ent.shortTitle)}`, GL.listX + 12, ry + 20, {
+        size: 13.2,
         color: isSelected ? "#fde047" : "#f8fafc",
         outline: null
       });
-      drawCrispText(ctx, L(ent.subTag), GL.listX + 14, ry + 45, {
-        size: 11,
-        color: "#cbd5e1",
-        outline: null
-      });
-
       const statusText = isDone
         ? L({ en: "✓ COMPLETED", zh: "✓ 已完成", de: "✓ ERLEDIGT" })
+        : ent.isCountry
+        ? L({ en: "🌍 ACTIVE LOCAL MISSION", zh: "🌍 当前国家专属任务", de: "🌍 AKTIVE LANDESMISSION" })
         : isTracked
         ? L({ en: "★ TRACKING ON HUD", zh: "★ 当前追踪中", de: "★ AKTIV AUF HUD" })
         : ent.isMain
-        ? L({ en: "MAIN STORY", zh: "主线剧情", de: "HAUPTSTORY" })
-        : L({ en: "🚨 SPECIAL OP READY", zh: "🚨 紧急行动可接取", de: "🚨 EINSATZ BEREIT" });
-      const statusCol = isDone ? "#4ade80" : isTracked ? "#38bdf8" : ent.isMain ? "#facc15" : "#fca5a5";
-      drawCrispText(ctx, statusText, GL.listX + 14, ry + 64, {
-        size: 11,
+        ? L({ en: "GLOBAL STORY", zh: "全球主线", de: "WELT-STORY" })
+        : L({ en: "🚨 SPECIAL OP READY", zh: "🚨 特别行动可接取", de: "🚨 EINSATZ BEREIT" });
+      const statusCol = isDone ? "#4ade80" : ent.isCountry ? "#2dd4bf" : isTracked ? "#38bdf8" : ent.isMain ? "#facc15" : "#fca5a5";
+      drawCrispText(ctx, `${L(ent.subTag).slice(0, 22)} • ${statusText}`, GL.listX + 12, ry + 40, {
+        size: 10.2,
         family: FONT_MONO,
         color: statusCol,
         outline: null
       });
     });
 
-    // RIGHT PANE: SELECTED MISSION BRIEFING, CHECKLIST & STEP-BY-STEP TRAVEL GUIDE FROM ZÜRICH!
+    // RIGHT PANE: SELECTED MISSION BRIEFING, CHECKLIST & STEP-BY-STEP TRAVEL GUIDE!
     const rx = 446;
     const rw = 752;
     drawRoundedBox(ctx, rx, 118, rw, 464, 12, "#111b2e", "#334155", 2);
 
-    if (selectedEntry.isMain) {
+    if (selectedEntry.isCountry && selectedEntry.countryMission) {
+      const cm = selectedEntry.countryMission;
+      const cSt = getCountryMissionState(story, cm.country);
+      drawCrispText(ctx, L(cm.title), rx + 20, 152, { size: 18, color: cSt.completed ? "#4ade80" : "#fde047" });
+      drawCrispText(ctx, `${t("dossierFrom")}: ${L(cm.giver)}`, rx + 20, 178, { size: 13, color: "#7dd3fc", outline: null });
+
+      const cmRewTxt =
+        window.ZCR && window.ZCR.formatLocalMoney
+          ? window.ZCR.formatLocalMoney(cm.rewardChf, cm.country, { signed: true, prettyPrice: true })
+          : `+CHF ${cm.rewardChf}`;
+      drawRoundedBox(ctx, rx + rw - 248, 158, 232, 26, 7, "#14532d", "#4ade80", 1.5);
+      drawCrispText(ctx, `REWARD: ${cmRewTxt} & +${cm.rewardLevels} LV`, rx + rw - 132, 175, {
+        size: 11.0, align: "center", family: FONT_MONO, color: "#fde047", outline: null
+      });
+
+      // Country Briefing
+      drawRoundedBox(ctx, rx + 16, 194, rw - 32, 92, 10, "#162033", "#334155", 1.5);
+      const bLines = L(cm.briefing);
+      (Array.isArray(bLines) ? bLines : [String(bLines)]).forEach((ln, idx) => {
+        drawCrispText(ctx, ln, rx + 28, 224 + idx * 32, { size: 13.8, color: "#f8fafc", outline: null });
+      });
+
+      // 3 Concrete Local Objectives Checklist
+      drawRoundedBox(ctx, rx + 16, 298, rw - 32, 148, 10, "#0c1f3a", cSt.completed ? "#22c55e" : "#38bdf8", 1.8);
+      drawCrispText(ctx, L({ en: "LOCAL COUNTRY OBJECTIVES (COMPLETE ALL 3!)", zh: "当地国家任务目标（全部达成即通关！）", de: "LOKALE LANDESZIELE (ALLE 3 ERFÜLLEN!)" }), rx + 28, 322, {
+        size: 12.2, family: FONT_MONO, color: "#38bdf8", outline: null
+      });
+      const kDone = Math.min(cm.killTarget, cSt.kills || 0);
+      const checks = [
+        {
+          done: kDone >= cm.killTarget,
+          text: L({
+            en: `Defeat ${cm.killTarget} local Syndicate enemies in ${cm.countryName.en} (${kDone}/${cm.killTarget})`,
+            zh: `在${cm.countryName.zh}街头击败 ${cm.killTarget} 名当地黑帮敌人 (${kDone}/${cm.killTarget})`,
+            de: `Besiege ${cm.killTarget} lokale Gegner in ${cm.countryName.de} (${kDone}/${cm.killTarget})`
+          })
+        },
+        {
+          done: Boolean(cSt.leaderDefeated),
+          text: L({
+            en: `Defeat a Hero-Class Scene Leader in ${cm.countryName.en}`,
+            zh: `击败${cm.countryName.zh}的特殊配色场景首领 (Scene Leader)`,
+            de: `Besiege einen Szenen-Anführer in ${cm.countryName.de}`
+          })
+        },
+        {
+          done: Boolean(cSt.exploredLocal),
+          text: L({
+            en: `Enter a local shop/venue [E] OR ride local metro/transit in ${cm.countryName.en}`,
+            zh: `进入${cm.countryName.zh}任意本地商铺 [E] 或搭乘本地地铁/公交`,
+            de: `Besuche ein lokales Geschäft [E] ODER fahre lokale Metro/Bahn`
+          })
+        }
+      ];
+      checks.forEach((chk, idx) => {
+        drawCrispText(ctx, `${chk.done ? "✓ " : "► "}${chk.text}`, rx + 28, 354 + idx * 32, {
+          size: 13.8, color: chk.done ? "#4ade80" : "#f8fafc", outline: null
+        });
+      });
+
+      drawRoundedBox(ctx, rx + 16, 458, rw - 32, 66, 10, "#14263d", "#facc15", 1.5);
+      drawCrispText(
+        ctx,
+        L({
+          en: `🌍 Press [C] anytime to view all 27 Country Missions & your World Passport (${countriesDone}/${COUNTRY_MISSIONS.length} cleared)!`,
+          zh: `🌍 随时按 [C] 打开全球 27 国任务护照，查看所有国家专属任务进度（已完成 ${countriesDone}/${COUNTRY_MISSIONS.length}）！`,
+          de: `🌍 Drücke [C] für den 27-Länder Weltmissions-Pass (${countriesDone}/${COUNTRY_MISSIONS.length} erledigt)!`
+        }),
+        rx + 28,
+        496,
+        { size: 12.8, color: "#fde047", outline: null }
+      );
+    } else if (selectedEntry.isMain) {
       const m = selectedEntry.mission;
       drawCrispText(ctx, L(m.title), rx + 20, 152, { size: 19, color: "#38bdf8" });
       drawCrispText(ctx, `${t("dossierFrom")}: ${L(m.giver)}   •   ${L(m.ambassadorStatus)}`, rx + 20, 178, {
@@ -2299,9 +2805,14 @@
       window.ZCR && window.ZCR.game && window.ZCR.game.completedCantons
         ? window.ZCR.game.completedCantons.size
         : 0;
+    const dossierZObj = window.ZCR && window.ZCR.ZONES ? window.ZCR.ZONES[zoneIdx] : null;
+    const dossierWealth =
+      window.ZCR && window.ZCR.formatLocalMoney
+        ? window.ZCR.formatLocalMoney(player.chf, dossierZObj)
+        : `CHF ${player.chf}`;
     drawCrispText(
       ctx,
-      `LV.${player.level}  •  🇨🇭 ${cantonsCount}/26 CANTONS [C]  •  🎯 OPS ${opsDone}/5  •  CHF ${player.chf}`,
+      `LV.${player.level}  •  🌍 ${countriesDone}/${COUNTRY_MISSIONS.length} COUNTRIES [C]  •  🎯 OPS ${opsDone}/7  •  ${dossierWealth}`,
       rx + rw / 2,
       562,
       { size: 13.5, align: "center", color: "#4ade80", family: FONT_MONO, outline: null }
@@ -2354,11 +2865,16 @@
   Object.assign(window.ZCR, {
     MISSIONS,
     SPECIAL_MISSIONS,
+    COUNTRY_MISSIONS,
     GUIDE_LAYOUT,
     FOXTRAIL_CLUES,
     createStoryState,
     getCurrentMission,
     getSpecialMissionById,
+    getCountryMissionByCode,
+    getCountryMissionForZone,
+    getCountryMissionState,
+    getCompletedCountryMissionsCount,
     getGuideEntries,
     getCompletedSpecialOpsCount,
     getActiveMissionHudInfo,

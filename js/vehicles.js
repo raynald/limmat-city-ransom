@@ -1295,122 +1295,60 @@
       ? `✈ INT'L AIRPORT DEPARTURES • 国际航班 — ${fromLabel}`
       : t("transitHeader", { from: fromLabel });
 
+    const fmtM = (amt, opts) =>
+      window.ZCR && window.ZCR.formatLocalMoney ? window.ZCR.formatLocalMoney(amt, currZone, opts) : `CHF ${amt}`;
+
     rbox(ctx, 39, 21, W - 78, 58, 14, headerBg);
     text(ctx, headerTitle, 66, 58, {
       size: 20,
       color: "#ffffff",
       outline: null
     });
-    text(ctx, `CHF ${player.chf}.00`, W - 64, 58, {
-      size: 22,
+    text(ctx, fmtM(player.chf, { showCents: true }), W - 64, 58, {
+      size: 21,
       align: "right",
       color: "#fef08a",
       family: FONT_MONO,
       outline: null
     });
 
-    // ROW 1: CONTEXT-AWARE TRANSIT PASSES, EASYRIDE & LUCKY TICKET!
-    rbox(ctx, 58, 90, 278, 50, 10, player.hasHalbtax ? "#14532d" : "#1e293b", player.hasHalbtax ? "#4ade80" : "#64748b", 2);
-    text(
-      ctx,
-      player.hasHalbtax
-        ? isShMetroBoard
-          ? "✓ METRO PASS (-50%)"
-          : isAirportBoard
-          ? "✓ TRAVEL PASS (-50%)"
-          : "✓ HALBTAX (-50% SBB)"
-        : isShMetroBoard
-        ? "[H] METRO PASS — CHF 95"
-        : isAirportBoard
-        ? "[H] TRAVEL PASS — CHF 95"
-        : "[H] HALBTAX — CHF 95",
-      197,
-      114,
-      {
-        size: 13.5,
-        align: "center",
-        color: player.hasHalbtax ? "#4ade80" : "#f8fafc",
-        outline: null
-      }
-    );
-    text(
-      ctx,
-      isShMetroBoard
-        ? isShanghaiOnly
-          ? "50% off Shanghai Metro, Maglev & Bus"
-          : `50% off ${currZone.city} Metro, Express & Bus`
-        : isAirportBoard
-        ? "50% off Transit & Rail Connections"
-        : "50% off SBB, Gondola & TGV discount",
-      197,
-      132,
-      { size: 10.5, align: "center", color: "#cbd5e1", outline: null }
-    );
-
-    rbox(ctx, 348, 90, 278, 50, 10, player.hasGA ? "#14532d" : "#1e293b", player.hasGA ? "#4ade80" : "#64748b", 2);
-    text(
-      ctx,
-      player.hasGA
-        ? isShMetroBoard
-          ? "✓ ALL-METRO PASS (FREE!)"
-          : isAirportBoard
-          ? "✓ VIP TRANSIT PASS (FREE!)"
-          : "✓ SWISSPASS GA (FREE!)"
-        : isShMetroBoard
-        ? "[G] ALL-METRO PASS — CHF 350"
-        : isAirportBoard
-        ? "[G] VIP TRANSIT PASS — CHF 350"
-        : "[G] GA CARD — CHF 350",
-      487,
-      114,
-      {
-        size: 13.5,
-        align: "center",
-        color: player.hasGA ? "#4ade80" : "#fde047",
-        outline: null
-      }
-    );
-    text(
-      ctx,
-      isShMetroBoard
-        ? isShanghaiOnly
-          ? "CHF 0 All 21 Shanghai Metro & Maglev Lines!"
-          : `CHF 0 All ${currZone.city} Metro & Airport Express!`
-        : isAirportBoard
-        ? "CHF 0 Local Metro, Rail, Tram & Bus!"
-        : "CHF 0 Swiss Rail, Tram, Bus & Ship!",
-      487,
-      132,
-      { size: 10.5, align: "center", color: "#cbd5e1", outline: null }
-    );
-
-    rbox(ctx, 638, 90, 286, 50, 25, player.easyRide ? headerBg : "#1e293b", "#ffffff", 2);
-    ctx.beginPath();
-    ctx.arc(player.easyRide ? 900 : 662, 115, 16, 0, Math.PI * 2);
-    ctx.fillStyle = "#ffffff";
-    ctx.fill();
-    text(ctx, player.easyRide ? "EASYRIDE: ON ✓ [R]" : "EASYRIDE [R]: OFF", 781, 114, {
-      size: 13.5,
-      align: "center",
-      color: "#ffffff",
+    // ROW 1: LIVE STATION INFO BANNER & LUCKY TICKET (Clean Direct Ticketing — No Clutter Pass Cards!)
+    rbox(ctx, 58, 90, 866, 50, 10, "#162033", "#38bdf8", 2);
+    const walletStr = fmtM(player.chf);
+    const bannerTitle = isShMetroBoard
+      ? isShanghaiOnly
+        ? `🚇 SHANGHAI METRO & MAGLEV • ALL 21 LINES  •  WALLET: ${walletStr}`
+        : `🚇 ${currZone.city} METRO & RAPID TRANSIT  •  WALLET: ${walletStr}`
+      : isAirportBoard
+      ? `✈ INTERNATIONAL FLIGHT DEPARTURES  •  WALLET: ${walletStr}`
+      : `🚆 DIRECT TICKETING & TRANSIT BOARD  •  WALLET: ${walletStr}`;
+    text(ctx, bannerTitle, 80, 114, {
+      size: 14,
+      color: "#fde047",
       outline: null
     });
     text(
       ctx,
-      isShMetroBoard ? "Auto-bills Metro / Maglev on exit" : isAirportBoard ? "Auto-bills connecting rides" : "Auto-bills Rail/Tram/Bus on arrival",
-      781,
+      isShMetroBoard
+        ? "Select any district & line below • Press [ENTER] to board directly!"
+        : isAirportBoard
+        ? "Direct flights between international airports worldwide • Press [ENTER] to board!"
+        : "Pick a region & station below • Press [Q] to switch mode • [ENTER] to depart!",
+      80,
       132,
-      { size: 10.5, align: "center", color: "#e2e8f0", outline: null }
+      { size: 10.8, color: "#cbd5e1", outline: null }
     );
 
     rbox(ctx, 936, 90, 286, 50, 10, "#15803d", "#fde047", 2.5);
-    text(ctx, isAirportBoard ? "🍀 [L] DUTY-FREE LOTTO — CHF 10" : isShMetroBoard ? "🍀 [L] LUCKY TICKET — CHF 10" : "🍀 [L] SWISSLOS — CHF 10", 1079, 114, {
-      size: 13.5,
+    const lottoCostStr = fmtM(10, { prettyPrice: true });
+    const lottoMaxStr = fmtM(600, { prettyPrice: true });
+    text(ctx, isAirportBoard ? `🍀 [L] DUTY-FREE LOTTO — ${lottoCostStr}` : isShMetroBoard ? `🍀 [L] LUCKY TICKET — ${lottoCostStr}` : `🍀 [L] SWISSLOS — ${lottoCostStr}`, 1079, 114, {
+      size: 13.0,
       align: "center",
       color: "#fde047",
       outline: null
     });
-    text(ctx, "Scratch Subito! Win up to CHF 600!", 1079, 132, { size: 10.5, align: "center", color: "#ffffff", outline: null });
+    text(ctx, `Scratch Subito! Win up to ${lottoMaxStr}!`, 1079, 132, { size: 10.5, align: "center", color: "#ffffff", outline: null });
 
     // LEFT SIDEBAR + RIGHT PANE: ONLY DIRECTLY REACHABLE REGIONS & DESTINATIONS FOR THIS STATION!
     const getModesFor = (zObj) => {
@@ -1422,9 +1360,7 @@
     };
     const getFareFor = (zObj, mKey) => {
       if (zObj && zObj.shDistrictId) {
-        if (player.hasGA) return 0;
-        const base = mKey === "taxi" ? 12 : mKey === "bus" ? 3 : 6;
-        return player.hasHalbtax ? Math.ceil(base * 0.5) : base;
+        return mKey === "taxi" ? 12 : mKey === "bus" ? 3 : 6;
       }
       return computeSwissFare(currentZoneId, zObj.id, mKey, player);
     };
@@ -1549,11 +1485,11 @@
         });
 
         const modeSummary = z.shDistrictId
-          ? `🚇 ${z.linePreview || "M2"}`
+          ? `🚇 ${z.shortLinePreview || z.linePreview || "M2"}`
           : zModes.map((m) => TRANSIT_MODES[m].short).join(" / ");
-        text(ctx, modeSummary, 1072, ry + (compact ? 21 : 24), { size: 11.5, align: "right", color: "#7dd3fc", outline: null });
+        text(ctx, modeSummary, 1072, ry + (compact ? 21 : 24), { size: 11.2, align: "right", color: "#7dd3fc", outline: null });
 
-        const priceStr = fare === 0 ? t("transitFree") : `CHF ${fare}`;
+        const priceStr = fare === 0 ? t("transitFree") : fmtM(fare, { prettyPrice: true });
         text(ctx, priceStr, 1206, ry + Math.round(rowH * 0.62), {
           size: compact ? 15 : 16.5,
           align: "right",
@@ -1576,18 +1512,66 @@
         });
       }
 
-      // When on any Multi-District City Metro Tab, render that city's official color-coded Metro / Express Line Strip!
+      // Official Color-Coded Rapid Transit / Metro Line Strip (All World Cities + SF Bay Area BART/Muni/Caltrain/VTA + Zürich S-Bahn/VBZ!)
+      let stripLines = null;
       if ((group.id === "shanghai_metro" || group.isCityMetroGroup) && window.ZCR.getCityMetroLines) {
-        const allLines = window.ZCR.getCityMetroLines(currentZoneId);
-        const maxStripW = Math.min(892, allLines.length * 108);
-        const stripW = Math.floor(maxStripW / Math.max(1, allLines.length));
-        allLines.forEach((ln, li) => {
+        stripLines = window.ZCR.getCityMetroLines(currentZoneId);
+      } else if (group.id === "USA_BAY") {
+        stripLines = [
+          { code: "BART_Y", num: "YEL", color: "#facc15" },
+          { code: "BART_R", num: "RED", color: "#dc2626" },
+          { code: "BART_B", num: "BLU", color: "#0284c7" },
+          { code: "BART_G", num: "GRN", color: "#16a34a" },
+          { code: "BART_O", num: "ORG", color: "#f97316" },
+          { code: "CAL", num: "CALT", color: "#b91c1c" },
+          { code: "MJ", num: "J", color: "#ea580c" },
+          { code: "MK", num: "K", color: "#38bdf8" },
+          { code: "ML", num: "L", color: "#9333ea" },
+          { code: "MM", num: "M", color: "#15803d" },
+          { code: "MN", num: "N", color: "#1d4ed8" },
+          { code: "MT", num: "T", color: "#dc2626" },
+          { code: "VTA", num: "VTA", color: "#0284c7" }
+        ];
+      } else if (group.id === "ZH") {
+        stripLines = [
+          { code: "S2", num: "S2", color: "#dc2626" },
+          { code: "S3", num: "S3", color: "#15803d" },
+          { code: "S5", num: "S5", color: "#1d4ed8" },
+          { code: "S6", num: "S6", color: "#7c3aed" },
+          { code: "S7", num: "S7", color: "#eab308" },
+          { code: "S8", num: "S8", color: "#0284c7" },
+          { code: "S10", num: "S10", color: "#f97316" },
+          { code: "S11", num: "S11", color: "#be123c" },
+          { code: "S12", num: "S12", color: "#dc2626" },
+          { code: "S14", num: "S14", color: "#0d9488" },
+          { code: "S15", num: "S15", color: "#9333ea" },
+          { code: "S16", num: "S16", color: "#16a34a" },
+          { code: "T4", num: "T4", color: "#005bbb" },
+          { code: "T6", num: "T6", color: "#005bbb" },
+          { code: "T10", num: "T10", color: "#005bbb" },
+          { code: "T11", num: "T11", color: "#005bbb" }
+        ];
+      }
+      if (stripLines && stripLines.length > 0) {
+        const hasScrollPill = cityZones.length > MAX_VISIBLE_ROWS;
+        const availW = hasScrollPill ? 752 : 892;
+        const maxStripW = Math.min(availW, stripLines.length * 104);
+        const stripW = Math.floor(maxStripW / Math.max(1, stripLines.length));
+        const isLightHex = (hx) => {
+          if (!hx || hx[0] !== "#" || hx.length !== 7) return false;
+          const r = parseInt(hx.slice(1, 3), 16);
+          const g = parseInt(hx.slice(3, 5), 16);
+          const b = parseInt(hx.slice(5, 7), 16);
+          return r * 0.299 + g * 0.587 + b * 0.114 > 172;
+        };
+        stripLines.forEach((ln, li) => {
           const lx = 326 + li * stripW;
-          const bw = Math.max(22, stripW - 3);
-          rbox(ctx, lx, 545, bw, 17, 4, ln.color, "#ffffff", 0.9);
-          const darkTxt = ln.code === "M3" || ln.color === "#facc15" || ln.color === "#eab308" || ln.color === "#fbbf24" || ln.color === "#d9f99d";
-          text(ctx, ln.num, lx + bw * 0.5, 557, {
-            size: ln.num.length > 4 ? 7.4 : ln.num.length > 2 ? 8.2 : 9.2,
+          const bw = Math.max(20, stripW - 2);
+          rbox(ctx, lx, 545, bw, 17, 4, ln.color, "#ffffff", 0.85);
+          const darkTxt = ln.code === "M3" || isLightHex(ln.color);
+          const lbl = String(ln.num || ln.code || "");
+          text(ctx, lbl, lx + bw * 0.5, 557, {
+            size: lbl.length > 4 || bw < 28 ? 6.8 : lbl.length > 2 ? 7.8 : 9.0,
             align: "center",
             family: FONT_MONO,
             color: darkTxt ? "#090d16" : "#ffffff",
@@ -1626,8 +1610,9 @@
         const btnBg = isSel ? (targetZone.shDistrictId && mKey === "sbb" && bestShLine ? bestShLine.color : m.badgeColor) : "#1e293b";
 
         rbox(ctx, mx, 574, slotW, 48, 8, btnBg, isSel ? "#fde047" : "#64748b", isSel ? 3 : 1.5);
-        text(ctx, `${modeLbl}: ${mFare === 0 ? t("transitFree") : "CHF " + mFare}`, mx + slotW / 2, 604, {
-          size: 14.0,
+        const modePriceStr = mFare === 0 ? t("transitFree") : fmtM(mFare, { prettyPrice: true, compact: true });
+        text(ctx, `${modeLbl}: ${modePriceStr}`, mx + slotW / 2, 604, {
+          size: modePriceStr.length > 8 ? 12.2 : 13.8,
           align: "center",
           color: "#ffffff"
         });
