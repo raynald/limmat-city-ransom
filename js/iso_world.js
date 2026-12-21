@@ -1749,7 +1749,7 @@
       ctx.restore();
 
       // True 3D Extruded Swiss Brick Chimney rising off Pitched & Chalet Roofs!
-      if (lenX >= 95 && heightY >= 100) {
+      if (!o.noChimney && lenX >= 95 && heightY >= 100) {
         const chX = wx + lenX * 0.78;
         const chZ = midZ - 14;
         drawIsoTexturedBox(ctx, chX, chZ, wy + heightY + roofH * 0.45, 18, 16, 30, {
@@ -1762,7 +1762,7 @@
       }
 
       // True 3D Extruded Swiss Mansard / Gable Dormer Mini-Houses (Dachgauben) protruding from the sloped roof!
-      if ((o.roofStyle === "mansard" || o.roofStyle === "gable") && lenX >= 115) {
+      if (!o.noDormers && (o.roofStyle === "mansard" || o.roofStyle === "gable") && lenX >= 115) {
         const fracs = lenX >= 220 ? [0.24, 0.56, 0.82] : [0.32, 0.70];
         for (const dFrac of fracs) {
           const dx = wx + lenX * dFrac - 12;
@@ -1802,6 +1802,52 @@
           ctx.restore();
         }
       }
+    } else if (o.roofStyle === "hipped") {
+      // Authentic 4-Sloped Swiss Hipped Roof (Walmdach — St. Moritz, Schaffhausen, Fribourg, Bellinzona, Brig, Thun, Locarno, Lausanne — ZERO residential chimneys/dormers!)
+      const roofH = o.roofH || 36;
+      const roofMat = o.roofMat || "slate_roof";
+      const ov = typeof o.roofOverhang === "number" ? o.roofOverhang : 8;
+      const midZ = wz + lenZ * 0.5;
+      const hipInset = Math.min(lenX * 0.28, lenZ * 0.46);
+      const pat = getPattern(ctx, roofMat);
+
+      const rL = projectIso(wx + hipInset, midZ, wy + heightY + roofH, camX, camZ);
+      const rR = projectIso(wx + lenX - hipInset, midZ, wy + heightY + roofH, camX, camZ);
+      const eFL = projectIso(wx - ov, wz + lenZ + ov, wy + heightY - 3, camX, camZ);
+      const eFR = projectIso(wx + lenX + ov, wz + lenZ + ov, wy + heightY - 3, camX, camZ);
+      const eBR = projectIso(wx + lenX + ov, wz - ov, wy + heightY - 3, camX, camZ);
+      const eBL = projectIso(wx - ov, wz - ov, wy + heightY - 3, camX, camZ);
+
+      ctx.save();
+      const fillRoofFace = (pts, shadeRgba) => {
+        ctx.beginPath();
+        ctx.moveTo(pts[0].sx, pts[0].sy);
+        for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].sx, pts[k].sy);
+        ctx.closePath();
+        ctx.fillStyle = pat || FALLBACK_COLORS[roofMat] || "#475569";
+        ctx.fill();
+        if (shadeRgba) {
+          ctx.fillStyle = shadeRgba;
+          ctx.fill();
+        }
+        ctx.strokeStyle = "rgba(24, 18, 16, 0.70)";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      };
+      // Painter's order: NW back slope -> NE right hip -> SE front slope -> SW visible left hip!
+      fillRoofFace([eBL, eBR, rR, rL], "rgba(255, 250, 238, 0.14)");
+      fillRoofFace([eBR, eFR, rR], "rgba(15, 23, 42, 0.18)");
+      fillRoofFace([rL, rR, eFR, eFL], "rgba(18, 16, 16, 0.12)");
+      fillRoofFace([eBL, eFL, rL], "rgba(15, 23, 42, 0.26)");
+
+      // Crisp Ridge Beam
+      ctx.strokeStyle = roofMat === "slate_roof" ? "#cbd5e1" : roofMat === "copper_roof" ? "#a7f3d0" : "#f5d7a8";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(rL.sx, rL.sy);
+      ctx.lineTo(rR.sx, rR.sy);
+      ctx.stroke();
+      ctx.restore();
     } else if (!o.roofStyle && wallUMat === "modern_glass" && lenX >= 90 && heightY >= 120) {
       // Modern Swiss Glass Tower Rooftop Parapet, Mechanical Penthouse & Aviation Beacon (Zürich West / Google / Roche / Airports!)
       drawIsoTexturedBox(ctx, wx + lenX * 0.22, wz + lenZ * 0.24, wy + heightY, lenX * 0.56, lenZ * 0.52, 24, {
@@ -1874,16 +1920,56 @@
     if (id === 133) return { style: "sf_ai_tower", placement: "nw_front", label: "🧠 FRONTIER AI LABS • SF" };
     if (id === 135) return { style: "a16z_campus", placement: "nw_front", label: "💎 a16z • SAND HILL RD" };
     if (id === 136) return { style: "hoover_tower", placement: "nw_front", label: "🎓 STANFORD HOOVER TOWER" };
-    if (id === 137) return { style: "googleplex", placement: "nw_front", label: "💻 GOOGLEPLEX • MTN VIEW" };
+    if (id === 137) return { style: "googleplex", placement: "nw_front", label: "💻 GOOGLEPLEX & BAY VIEW • MTN VIEW" };
     if (id === 23)  return { style: "apple_park", placement: "nw_front", label: "⭕ APPLE PARK • CUPERTINO" };
-    if (id === 138) return { style: "nvidia_hq", placement: "nw_front", label: "⚡ NVIDIA GPU FORGE • SC" };
+    if (id === 138) return { style: "nvidia_hq", placement: "nw_front", label: "⚡ NVIDIA ENDEAVOR & VOYAGER • SC" };
     if (id === 139) return { style: "sanjose_dome", placement: "nw_front", label: "🏛️ SAN JOSE TECH DOME" };
+    if (id === 142) return { style: "hmb_lighthouse", placement: "nw_front", label: "🌊 MAVERICKS LIGHTHOUSE • HMB" };
+    if (id === 143) return { style: "mission_peak_pole", placement: "nw_front", label: "🥾 MISSION PEAK 2,517 FT POLE" };
+    if (id === 145) return { style: "meta_hq", placement: "nw_front", label: "👍 META / FACEBOOK HQ • 1 HACKER WAY" };
+    if (id === 146) return { style: "tesla_hq", placement: "nw_front", label: "⚡ TESLA HQ • ENGINEERING & GIGAFACTORY" };
 
     // 1c. Iconic Real-Life 3D Landmarks for ALL 31 Global World Cities!
+    // Strictly map each multi-district World City's flagship landmark to its ONE true Google Maps sub-district (ZERO cloning across 9-11 stations or airports!)
+    const WORLD_CITY_FLAGSHIP_SUB_ID = {
+      124: "tiananmen",
+      125: "central",
+      26:  "roppongi",
+      39:  "seoul_sta",
+      25:  "marina_bay",
+      27:  "circular_quay",
+      126: "britomart",
+      130: "downtown_dxb",
+      131: "midtown",
+      37:  "union_to",
+      38:  "waterfront_yvr",
+      21:  "eiffel",
+      36:  "westminster",
+      35:  "marienplatz",
+      113: "mitte",
+      123: "stephansplatz",
+      111: "colosseo",
+      112: "duomo",
+      114: "retiro",
+      115: "sagrada",
+      116: "belem",
+      127: "dam",
+      129: "atomium",
+      128: "ville_haute",
+      121: "oconnell",
+      117: "bjorvika",
+      118: "gamla_stan",
+      119: "nyhavn",
+      120: "hallgrimskirkja",
+      122: "kauppatori"
+    };
+    if (dist && dist.subDistrict && WORLD_CITY_FLAGSHIP_SUB_ID[id]) {
+      if (dist.subDistrict.id !== WORLD_CITY_FLAGSHIP_SUB_ID[id]) return null;
+    }
     if (id === 24)  return { style: "shanghai_lujiazui", placement: "nw_front", label: "🏙️ SHANGHAI TOWER 632m • 陆家嘴三件套" };
     if (id === 124) return { style: "beijing_tiananmen", placement: "nw_front", label: "🏯 TIANANMEN • BEIJING" };
     if (id === 125) return { style: "hongkong_boc", placement: "nw_front", label: "🏙️ BANK OF CHINA • HK" };
-    if (id === 26)  return { style: "tokyo_tower", placement: "nw_front", label: "🗼 TOKYO TOWER • SHIBUYA" };
+    if (id === 26)  return { style: "tokyo_tower", placement: "nw_front", label: "🗼 TOKYO TOWER • MINATO" };
     if (id === 39)  return { style: "seoul_tower", placement: "nw_front", label: "🗼 N SEOUL TOWER • SEOUL" };
     if (id === 25)  return { style: "singapore_mbs", placement: "nw_front", label: "🛳️ MARINA BAY SANDS • SG" };
     if (id === 27)  return { style: "sydney_opera", placement: "water", label: "🎭 SYDNEY OPERA HOUSE" };
@@ -1919,7 +2005,9 @@
     if (id === 18) return { style: "prime_tower", placement: "nw_front", label: "🏢 PRIME TOWER ZÜRICH" };
     if (id === 11) return { style: "roche_tower", placement: "nw_front", label: "🏢 ROCHE TOWER BASEL" };
     if (id === 14) return { style: "cern_globe", placement: "nw_front", label: "🌐 CERN LHC GLOBE" };
-    if (id === 5 || id === 43 || id === 44) return { style: "eth_dome", placement: "nw_front", label: "🏛️ ETH / UZH ZÜRICH" };
+    if (id === 5) return { style: "eth_dome", placement: "nw_front", label: "🏛️ ETH ZÜRICH • HAUPTGEBÄUDE" };
+    if (id === 43) return { style: "eth_honggerberg", placement: "nw_front", label: "🔬 ETH HÖNGGERBERG • HCI & HIT" };
+    if (id === 44) return { style: "eth_dome", placement: "nw_front", label: "🏛️ UZH IRCHEL CAMPUS" };
     if (id === 29) return { style: "zoo_masoala", placement: "nw_front", label: "🌴 ZOO MASOALA HALLE" };
     if (id === 81) return { style: "bellinzona", placement: "nw_front", label: "🏰 CASTELGRANDE BELLINZONA" };
     if (id === 77) return { style: "thun", placement: "nw_front", label: "🏰 SCHLOSS THUN" };
@@ -1932,7 +2020,8 @@
       return { style: "lausanne", placement: "nw_front", label: id === 106 ? "🔥 OLYMPIC MUSEUM OUCHY" : "⛪ CATHÉDRALE LAUSANNE" };
     }
     if (id === 4 || id === 12 || id === 15) return null; // International Airports already showcase their own 3D Terminal + SWISS Tailfin!
-    if (id === 2) return { style: "prime_tower", placement: "nw_front", label: "🏢 GOOGLE EUROPAALLEE" };
+    if (id === 2 || id === 147 || id === 148) return null; // Europaallee (2), Bahnhof Enge (147) & Google Hürlimann-Areal (148) render full bespoke 3D architecture directly!
+    if (id === 30) return { style: "uetliberg_kulm", placement: "nw_front", label: "🗼 UETLIBERG KULM • 871m" };
 
     // Regional Swiss Canton Landmarks covering all remaining Swiss cities & Alpine towns!
     if (city.includes("ZÜRICH") || city.includes("ZURICH") || canton === "ZH") {
@@ -1972,13 +2061,15 @@
   }
 
   // --- REAL-LIFE ARCHITECTURAL 3D SWISS CITY LANDMARK MONUMENTS (FAITHFUL SILHOUETTES, TRACERY, DOMES & DETAILS!) ---
-  function drawCityLandmarkTower(ctx, style, wx, wz, camX, camZ, time, customLabel) {
+  function drawCityLandmarkTower(ctx, style, wx, wz, camX, camZ, time, customLabel, renderOpts) {
+    const rOpts = renderOpts || null;
     const cPt = projectIso(wx + 60, wz - 30, 120, camX, camZ);
     const zp = getZoomCullPad();
-    if (cPt.sx < -420 - zp.x || cPt.sx > VIEW_W + 420 + zp.x || cPt.sy < -360 - zp.y || cPt.sy > VIEW_H + 360 + zp.y) return;
+    if (!rOpts?.skipCull && (cPt.sx < -460 - zp.x || cPt.sx > VIEW_W + 460 + zp.x || cPt.sy < -420 - zp.y || cPt.sy > VIEW_H + 420 + zp.y)) return;
 
     // Shared Helper: Crisp Gold-Rimmed Swiss Heritage Plaque
     const drawLandmarkPlaque = (px, pz, py, text) => {
+      if (rOpts && rOpts.suppressPlaque) return;
       const lbl = customLabel || text;
       if (!lbl || !window.ZCR || !window.ZCR.drawRoundedBox || !window.ZCR.drawCrispText) return;
       const camZoom = getCameraZoom();
@@ -2302,90 +2393,159 @@
     }
 
     if (style === "googleplex") {
-      // === MOUNTAIN VIEW GOOGLEPLEX & BAY VIEW DRAGONSCALE CANOPY ROOF! ===
-      drawIsoTexturedBox(ctx, wx + 4, wz - 88, 0, 122, 82, 74, {
+      // === MOUNTAIN VIEW GOOGLEPLEX BLDG 43 + GLASS SKYBRIDGE + COLORFUL PATIO UMBRELLAS + ANDROID & G-BIKES! ===
+      // 1. Twin warm California stucco & curtain-glass Googleplex wings (Bldg 40 & 43) linked by curved glass skybridge!
+      drawIsoTexturedBox(ctx, wx + 4, wz - 90, 0, 56, 80, 68, {
         topMat: "#e2e8f0", wallMat: "modern_glass", windows: true, shadow: true
       }, camX, camZ);
+      drawIsoTexturedBox(ctx, wx + 68, wz - 90, 0, 56, 80, 74, {
+        topMat: "#f1f5f9", wallMat: "modern_glass", windows: true, shadow: true
+      }, camX, camZ);
+      // Iconic Elevated Glass Skybridge linking Bldg 40 & 43!
+      drawIsoTexturedBox(ctx, wx + 58, wz - 68, 34, 14, 34, 20, {
+        topMat: "#bae6fd", wallUMat: "#38bdf8", wallVMat: "#0284c7", shadow: false, relief: false
+      }, camX, camZ);
+      // Iconic 4-Color Google Canopy Ribbon (Blue / Red / Yellow / Green) crowning Googleplex!
       const gCols = ["#2563eb", "#dc2626", "#eab308", "#16a34a"];
       for (let i = 0; i < 4; i++) {
-        drawIsoTexturedBox(ctx, wx + 6 + i * 29, wz - 86, 74, 29, 78, 9, {
-          topMat: gCols[i], wallUMat: gCols[i], wallVMat: gCols[i], shadow: false
+        drawIsoTexturedBox(ctx, wx + 6 + i * 29, wz - 88, 74, 29, 76, 8, {
+          topMat: gCols[i], wallUMat: gCols[i], wallVMat: gCols[i], shadow: false, relief: false
         }, camX, camZ);
       }
-      const pL = projectIso(wx + 4, wz - 46, 86, camX, camZ);
-      const pC = projectIso(wx + 65, wz - 46, 134, camX, camZ);
-      const pR = projectIso(wx + 126, wz - 46, 86, camX, camZ);
+      // Sculptural Sweeping Dragonscale Solar Canopy Peak above the Quad!
+      const pL = projectIso(wx + 4, wz - 48, 84, camX, camZ);
+      const pC = projectIso(wx + 64, wz - 48, 136, camX, camZ);
+      const pR = projectIso(wx + 124, wz - 48, 84, camX, camZ);
       ctx.save();
-      ctx.fillStyle = "rgba(241, 245, 249, 0.92)";
+      ctx.fillStyle = "rgba(241, 245, 249, 0.94)";
       ctx.strokeStyle = "#334155";
-      ctx.lineWidth = 2.2;
+      ctx.lineWidth = 2.0;
       ctx.beginPath();
       ctx.moveTo(pL.sx, pL.sy);
       ctx.quadraticCurveTo(pC.sx, pC.sy - 16, pR.sx, pR.sy);
-      ctx.lineTo(pC.sx, pC.sy + 18);
+      ctx.lineTo(pC.sx, pC.sy + 14);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+      // Dragonscale photovoltaic shingle lines across the swept canopy
+      ctx.strokeStyle = "rgba(14, 116, 144, 0.55)";
+      ctx.lineWidth = 1.2;
+      for (let s = 1; s <= 4; s++) {
+        const f = s / 5;
+        ctx.beginPath();
+        ctx.moveTo(pL.sx + (pC.sx - pL.sx) * f, pL.sy + (pC.sy - pL.sy) * f);
+        ctx.lineTo(pR.sx + (pC.sx - pR.sx) * f, pR.sy + (pC.sy - pR.sy) * f);
+        ctx.stroke();
+      }
+      // Iconic Colorful Googleplex Patio Umbrellas & Android Green Mascot on the Front Quad!
+      for (let u = 0; u < 4; u++) {
+        const up = projectIso(wx + 20 + u * 28, wz - 6, 12, camX, camZ);
+        ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(up.sx, up.sy + 8); ctx.lineTo(up.sx, up.sy); ctx.stroke();
+        ctx.fillStyle = gCols[u];
+        ctx.beginPath(); ctx.arc(up.sx, up.sy, 7.5, Math.PI, 0); ctx.closePath(); ctx.fill();
+      }
+      // Classic "Google" Monument Sign in front
+      const gSign = projectIso(wx + 64, wz - 12, 34, camX, camZ);
+      if (window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+        window.ZCR.drawRoundedBox(ctx, gSign.sx - 34, gSign.sy - 10, 68, 19, 4, "#ffffff", "#cbd5e1", 1.8);
+        window.ZCR.drawCrispText(ctx, "Google", gSign.sx, gSign.sy + 4, { size: 11, align: "center", family: window.ZCR.FONT_MONO, color: "#2563eb", outline: null });
+      }
       ctx.restore();
-      drawLandmarkPlaque(wx + 65, wz - 44, 156, "💻 GOOGLEPLEX • MTN VIEW");
+      drawLandmarkPlaque(wx + 64, wz - 46, 158, "💻 GOOGLEPLEX • MTN VIEW");
       return;
     }
 
     if (style === "apple_park") {
-      // === CUPERTINO APPLE PARK CIRCULAR GLASS SPACESHIP RING + EMERALD COURTYARD + STEVE JOBS THEATER! ===
+      // === CUPERTINO APPLE PARK CIRCULAR "SPACESHIP" GLASS RING + CANTILEVERED WHITE FINS + SOLAR ROOF + INNER ORCHARD & RAINBOW STAGE! ===
       const cx = wx + 64;
       const cz = wz - 48;
       const shPt = projectIso(cx + 12, cz + 10, 0, camX, camZ);
       ctx.save();
       ctx.fillStyle = "rgba(9, 13, 22, 0.30)";
-      ctx.beginPath(); ctx.ellipse(shPt.sx, shPt.sy, 74, 38, 0, 0, Math.PI * 2); ctx.fill();
-      for (let h = 0; h <= 48; h += 6) {
+      ctx.beginPath(); ctx.ellipse(shPt.sx, shPt.sy, 78, 40, 0, 0, Math.PI * 2); ctx.fill();
+      // 4-Story Curved Structural Glass Cylinder with Foster + Partners Continuous White Cantilevered Architectural Fins ("Eyebrows")!
+      for (let h = 0; h <= 54; h += 4) {
         const rp = projectIso(cx, cz, h, camX, camZ);
-        ctx.fillStyle = h === 48 ? "#f8fafc" : h % 12 === 0 ? "#cbd5e1" : "#38bdf8";
-        ctx.strokeStyle = h === 48 ? "#64748b" : "#1e293b";
-        ctx.lineWidth = h === 48 ? 2.2 : 1.1;
+        const isFin = h % 12 === 0;
+        const isRoof = h >= 52;
+        const rx = isFin || isRoof ? 73 : 69;
+        const ry = isFin || isRoof ? 37 : 34.5;
+        ctx.fillStyle = isRoof ? "#1e293b" : isFin ? "#f8fafc" : "#38bdf8";
+        ctx.strokeStyle = isRoof ? "#e2e8f0" : isFin ? "#94a3b8" : "#0369a1";
+        ctx.lineWidth = isFin || isRoof ? 1.8 : 1.0;
         ctx.beginPath();
-        ctx.ellipse(rp.sx, rp.sy, 68, 34, 0, 0, Math.PI * 2);
+        ctx.ellipse(rp.sx, rp.sy, rx, ry, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       }
-      const topC = projectIso(cx, cz, 49, camX, camZ);
-      ctx.fillStyle = "#16a34a";
-      ctx.strokeStyle = "#e2e8f0";
-      ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.ellipse(topC.sx, topC.sy, 42, 21, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Gleaming Rooftop Photovoltaic Solar Panel Array Spokes around the Circular Ring Roof!
+      const topC = projectIso(cx, cz, 54, camX, camZ);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+      ctx.lineWidth = 1.2;
+      for (let a = 0; a < 16; a++) {
+        const ang = (a / 16) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(topC.sx + Math.cos(ang) * 46, topC.sy + Math.sin(ang) * 23);
+        ctx.lineTo(topC.sx + Math.cos(ang) * 71, topC.sy + Math.sin(ang) * 35.5);
+        ctx.stroke();
+      }
+      // Crisp White Outer Parapet Rim
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.ellipse(topC.sx, topC.sy, 73, 36.5, 0, 0, Math.PI * 2); ctx.stroke();
+      // Lush 30-Acre Emerald Inner Apricot/Oak Orchard Courtyard!
+      ctx.fillStyle = "#15803d";
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.ellipse(topC.sx, topC.sy, 45, 22.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Winding Courtyard Walking Path + Reflecting Lagoon + Iconic Apple Rainbow Stage Arch!
       ctx.fillStyle = "#0ea5e9";
-      ctx.beginPath(); ctx.ellipse(topC.sx - 8, topC.sy + 2, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#f8fafc";
-      ctx.strokeStyle = "#334155";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.ellipse(topC.sx + 44, topC.sy + 24, 14, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(topC.sx - 10, topC.sy + 3, 13, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+      for (const [tx, ty] of [[-24, -4], [-18, 9], [16, -8], [24, 2], [8, 10], [-4, -10]]) {
+        ctx.fillStyle = "#22c55e";
+        ctx.beginPath(); ctx.arc(topC.sx + tx, topC.sy + ty, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+      // Iconic Colorful Apple Park Rainbow Stage inside the Ring!
+      const rbCols = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#3b82f6", "#a855f7"];
+      for (let ri = 0; ri < rbCols.length; ri++) {
+        ctx.strokeStyle = rbCols[ri]; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(topC.sx + 10, topC.sy + 3, 11 - ri * 1.1, Math.PI, 0); ctx.stroke();
+      }
       ctx.restore();
-      drawLandmarkPlaque(cx, cz, 94, "⭕ APPLE PARK • CUPERTINO");
+      drawLandmarkPlaque(cx, cz, 100, "⭕ APPLE PARK • CUPERTINO");
       return;
     }
 
     if (style === "nvidia_hq") {
-      // === SANTA CLARA NVIDIA ENDEAVOR & VOYAGER TRIANGULAR FACETED GEODESIC GPU HEADQUARTERS! ===
-      drawIsoTexturedBox(ctx, wx + 4, wz - 88, 0, 124, 84, 52, {
-        topMat: "#f8fafc", wallMat: "modern_glass", windows: true, shadow: true
+      // === SANTA CLARA NVIDIA ENDEAVOR TRIANGULAR FACETED GEODESIC GPU HEADQUARTERS! ===
+      // 1. Sleek 2-story dark obsidian structural glass base beneath the dramatic folded origami roof
+      drawIsoTexturedBox(ctx, wx + 4, wz - 88, 0, 124, 84, 54, {
+        topMat: "#0f172a", wallMat: "modern_glass", windows: true, shadow: true
       }, camX, camZ);
-      const p1 = projectIso(wx + 2, wz - 4, 52, camX, camZ);
-      const p2 = projectIso(wx + 128, wz - 4, 52, camX, camZ);
-      const p3 = projectIso(wx + 128, wz - 88, 52, camX, camZ);
-      const p4 = projectIso(wx + 2, wz - 88, 52, camX, camZ);
-      const pPeak = projectIso(wx + 65, wz - 46, 128, camX, camZ);
+      // 2. Iconic Gensler Folded-Plane Triangular Geodesic Roof with Triangular Glass Skylights!
+      const p1 = projectIso(wx, wz - 2, 54, camX, camZ);
+      const p2 = projectIso(wx + 130, wz - 2, 54, camX, camZ);
+      const p3 = projectIso(wx + 130, wz - 90, 54, camX, camZ);
+      const p4 = projectIso(wx, wz - 90, 54, camX, camZ);
+      const pM1 = projectIso(wx + 42, wz - 32, 116, camX, camZ);
+      const pM2 = projectIso(wx + 88, wz - 32, 110, camX, camZ);
+      const pPeak = projectIso(wx + 65, wz - 62, 138, camX, camZ);
       ctx.save();
       const facets = [
-        { pts: [p1, p2, pPeak], col: "#f1f5f9" },
-        { pts: [p2, p3, pPeak], col: "#cbd5e1" },
-        { pts: [p3, p4, pPeak], col: "#94a3b8" },
-        { pts: [p4, p1, pPeak], col: "#e2e8f0" }
+        { pts: [p1, pM1, p4], col: "#f8fafc" },
+        { pts: [p1, p2, pM1], col: "#e2e8f0" },
+        { pts: [p2, pM2, pM1], col: "#38bdf8" }, // Triangular Skylight Facet!
+        { pts: [p2, p3, pM2], col: "#cbd5e1" },
+        { pts: [p3, pPeak, pM2], col: "#f1f5f9" },
+        { pts: [p4, pM1, pPeak], col: "#0ea5e9" }, // Triangular Skylight Facet!
+        { pts: [pM1, pM2, pPeak], col: "#ffffff" },
+        { pts: [p3, p4, pPeak], col: "#94a3b8" }
       ];
       for (const f of facets) {
         ctx.fillStyle = f.col;
-        ctx.strokeStyle = "#76b900";
-        ctx.lineWidth = 2.0;
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(f.pts[0].sx, f.pts[0].sy);
         ctx.lineTo(f.pts[1].sx, f.pts[1].sy);
@@ -2394,11 +2554,108 @@
         ctx.fill();
         ctx.stroke();
       }
-      ctx.strokeStyle = "#84cc16";
-      ctx.lineWidth = 3.6;
+      // Signature NVIDIA Electric Green (#76b900) Accent Edge & Glowing Badge!
+      ctx.strokeStyle = "#76b900";
+      ctx.lineWidth = 3.8;
       ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
       ctx.restore();
-      drawLandmarkPlaque(wx + 65, wz - 46, 152, "⚡ NVIDIA GPU FORGE • SC");
+      const nvPt = projectIso(wx + 65, wz - 6, 30, camX, camZ);
+      if (window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+        window.ZCR.drawRoundedBox(ctx, nvPt.sx - 34, nvPt.sy - 10, 68, 19, 4, "#090d16", "#76b900", 2.0);
+        window.ZCR.drawCrispText(ctx, "NVIDIA", nvPt.sx, nvPt.sy + 4, { size: 10.5, align: "center", family: window.ZCR.FONT_MONO, color: "#84cc16", outline: null });
+      }
+      drawLandmarkPlaque(wx + 65, wz - 48, 160, "⚡ NVIDIA ENDEAVOR HQ • SC");
+      return;
+    }
+
+    if (style === "meta_hq") {
+      // === MENLO PARK META / FACEBOOK HQ (1 HACKER WAY): HACKER SQUARE PAVILIONS + ICONIC "1 HACKER WAY" 👍 & META ∞ MONUMENT SIGN! ===
+      // 1. Colorful Hacker Square street-front California campus buildings (Warm Terracotta, Slate Blue & Glass Atrium)
+      drawIsoTexturedBox(ctx, wx + 6, wz - 88, 0, 56, 74, 62, {
+        topMat: "#16a34a", wallUMat: "#f8fafc", wallVMat: "#cbd5e1", windows: true, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, wx + 64, wz - 88, 0, 58, 74, 72, {
+        topMat: "#15803d", wallMat: "modern_glass", windows: true, shadow: true
+      }, camX, camZ);
+      // Lush Green Rooftop Garden Strip atop the Hacker Way wings!
+      for (const [tx, tz] of [[24, -54], [46, -64], [82, -52], [104, -64]]) {
+        const tp = projectIso(wx + tx, wz + tz, 76, camX, camZ);
+        ctx.save();
+        ctx.fillStyle = "#22c55e";
+        ctx.beginPath(); ctx.arc(tp.sx, tp.sy, 7.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      // 2. WORLD-FAMOUS WHITE HIGHWAY MONUMENT SIGN: "1 HACKER WAY" + BLUE META ∞ INFINITY + CLASSIC 👍 THUMBS-UP!
+      const signBase = projectIso(wx + 56, wz - 6, 0, camX, camZ);
+      const signTop = projectIso(wx + 56, wz - 6, 54, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.moveTo(signBase.sx - 24, signBase.sy); ctx.lineTo(signTop.sx - 24, signTop.sy + 18);
+      ctx.moveTo(signBase.sx + 24, signBase.sy); ctx.lineTo(signTop.sx + 24, signTop.sy + 18); ctx.stroke();
+      ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.roundRect(signTop.sx - 44, signTop.sy - 20, 88, 40, 6); ctx.fill(); ctx.stroke();
+      // Iconic Blue Meta Infinity Loop (∞) on left + "Meta" / "1 HACKER WAY" text
+      ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.ellipse(signTop.sx - 26, signTop.sy - 4, 8, 5, -0.35, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(signTop.sx - 14, signTop.sy - 4, 8, 5, 0.35, 0, Math.PI * 2);
+      ctx.stroke();
+      if (window.ZCR && window.ZCR.drawCrispText) {
+        window.ZCR.drawCrispText(ctx, "Meta 👍", signTop.sx + 16, signTop.sy - 1, { size: 11, align: "center", family: window.ZCR.FONT_MONO, color: "#0369a1", outline: null });
+        window.ZCR.drawCrispText(ctx, "1 HACKER WAY", signTop.sx, signTop.sy + 13, { size: 7.5, align: "center", family: window.ZCR.FONT_MONO, color: "#334155", outline: null });
+      }
+      ctx.restore();
+      drawLandmarkPlaque(wx + 62, wz - 52, 118, "👍 META / FACEBOOK HQ • MENLO PARK");
+      return;
+    }
+
+    if (style === "tesla_hq") {
+      // === TESLA GLOBAL ENGINEERING HQ (PALO ALTO / FREMONT): SLEEK CANTILEVERED WHITE & OBSIDIAN GLASS HQ + CRIMSON "T" EMBLEM + CYBERTRUCK PLAZA! ===
+      // 1. Sleek Dark-Glass & Crisp Matte-White Architectural Headquarters
+      drawIsoTexturedBox(ctx, wx + 6, wz - 88, 0, 118, 78, 76, {
+        topMat: "#f8fafc", wallMat: "modern_glass", windows: true, shadow: true
+      }, camX, camZ);
+      // Dramatic White Cantilevered Solar Wing Roof Overhang with Crimson Tesla Racing Trim!
+      drawIsoTexturedBox(ctx, wx - 2, wz - 94, 76, 134, 90, 12, {
+        topMat: "#0f172a", wallUMat: "#ffffff", wallVMat: "#e2e8f0", shadow: false, relief: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, wx - 2, wz - 94, 88, 134, 90, 4, {
+        topMat: "#dc2626", wallUMat: "#dc2626", wallVMat: "#991b1b", shadow: false, relief: false
+      }, camX, camZ);
+      // Bold Iconic Crimson Red Tesla "T" Shield Emblem & "T E S L A" Fascia Sign!
+      const tEm = projectIso(wx + 64, wz - 8, 56, camX, camZ);
+      ctx.save();
+      if (window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+        window.ZCR.drawRoundedBox(ctx, tEm.sx - 42, tEm.sy - 14, 84, 24, 4, "#0f172a", "#dc2626", 2.2);
+        window.ZCR.drawCrispText(ctx, "T E S L A", tEm.sx, tEm.sy + 3, { size: 11, align: "center", family: window.ZCR.FONT_MONO, color: "#ef4444", outline: null });
+      }
+      // Sculpted Crimson "T" Roof Monolith Emblem rising above the roofline!
+      const tmB = projectIso(wx + 64, wz - 48, 92, camX, camZ);
+      const tmT = projectIso(wx + 64, wz - 48, 146, camX, camZ);
+      ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 6.5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(tmB.sx, tmB.sy); ctx.lineTo(tmT.sx, tmT.sy + 8); ctx.stroke();
+      ctx.lineWidth = 5.5;
+      ctx.beginPath();
+      ctx.moveTo(tmT.sx - 20, tmT.sy + 6);
+      ctx.quadraticCurveTo(tmT.sx, tmT.sy - 4, tmT.sx + 20, tmT.sy + 6);
+      ctx.stroke();
+      // Gleaming Low-Poly Stainless-Steel Cybertruck Display on Front Plaza!
+      const ctP = projectIso(wx + 34, wz - 4, 8, camX, camZ);
+      ctx.fillStyle = "#cbd5e1"; ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(ctP.sx - 22, ctP.sy + 6);
+      ctx.lineTo(ctP.sx - 6, ctP.sy - 8);
+      ctx.lineTo(ctP.sx + 22, ctP.sy - 1);
+      ctx.lineTo(ctP.sx + 20, ctP.sy + 8);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Glowing White Cybertruck Front LED Lightbar
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(ctP.sx + 16, ctP.sy + 1); ctx.lineTo(ctP.sx + 22, ctP.sy + 2); ctx.stroke();
+      ctx.restore();
+      drawLandmarkPlaque(wx + 64, wz - 48, 168, "⚡ TESLA HQ • ENGINEERING & FACTORY");
       return;
     }
 
@@ -2426,6 +2683,87 @@
       ctx.stroke();
       ctx.restore();
       drawLandmarkPlaque(wx + 65, wz - 45, 148, "🏛️ SAN JOSE TECH DOME");
+      return;
+    }
+
+    if (style === "hmb_lighthouse") {
+      // === HALF MOON BAY: PIGEON POINT / PILLAR POINT COASTAL LIGHTHOUSE + MAVERICKS SURFBOARDS + COASTSIDE PUMPKINS! ===
+      const lx = wx + 66, lz = wz - 48;
+      // Coastal Bluff Base & Keeper's Red-Roof Cottage
+      drawIsoTexturedBox(ctx, wx + 10, wz - 72, 0, 56, 48, 46, {
+        topMat: "#b91c1c", wallMat: "sf_victorian_clapboard", roofStyle: "gable", roofMat: "terracotta_roof", roofH: 22, windows: true, shadow: true
+      }, camX, camZ);
+      // Tall Tapered White Coastal Lighthouse Tower + Crimson Lantern Gallery!
+      const bPt = projectIso(lx, lz, 0, camX, camZ);
+      const tPt = projectIso(lx, lz, 152, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#334155"; ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(bPt.sx - 20, bPt.sy); ctx.lineTo(tPt.sx - 11, tPt.sy);
+      ctx.lineTo(tPt.sx + 11, tPt.sy); ctx.lineTo(bPt.sx + 20, bPt.sy);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Iconic Crimson Coastal Warning Band + Gallery Balcony + Rotating Beacon!
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(tPt.sx - 15, tPt.sy + 34, 30, 18);
+      ctx.fillStyle = "#1e293b"; ctx.fillRect(tPt.sx - 16, tPt.sy - 4, 32, 6);
+      ctx.fillStyle = "#fef08a"; ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.0;
+      ctx.fillRect(tPt.sx - 9, tPt.sy - 20, 18, 16); ctx.strokeRect(tPt.sx - 9, tPt.sy - 20, 18, 16);
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath(); ctx.moveTo(tPt.sx - 12, tPt.sy - 20); ctx.lineTo(tPt.sx, tPt.sy - 34); ctx.lineTo(tPt.sx + 12, tPt.sy - 20); ctx.closePath(); ctx.fill();
+      // Sweeping Lighthouse Beam!
+      const beamSweep = Math.sin((time || 0) * 0.0028) * 78;
+      ctx.fillStyle = "rgba(254, 240, 138, 0.28)";
+      ctx.beginPath(); ctx.moveTo(tPt.sx, tPt.sy - 12); ctx.lineTo(tPt.sx + beamSweep - 24, tPt.sy - 44); ctx.lineTo(tPt.sx + beamSweep + 24, tPt.sy - 26); ctx.closePath(); ctx.fill();
+      // Half Moon Bay Harvest Pumpkins + Surfboards leaning along the bluff!
+      for (const [px, pz] of [[wx + 24, wz - 14], [wx + 38, wz - 10], [wx + 50, wz - 14]]) {
+        const pp = projectIso(px, pz, 4, camX, camZ);
+        ctx.fillStyle = "#f97316"; ctx.strokeStyle = "#9a3412"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(pp.sx, pp.sy, 7.5, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      for (const [sxOff, col] of [[86, "#0ea5e9"], [98, "#facc15"]]) {
+        const sb = projectIso(wx + sxOff, wz - 14, 0, camX, camZ);
+        ctx.fillStyle = col; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(sb.sx, sb.sy - 14, 4.5, 16, 0.14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+      drawLandmarkPlaque(lx, lz, 198, "🌊 MAVERICKS LIGHTHOUSE • HMB");
+      return;
+    }
+
+    if (style === "mission_peak_pole") {
+      // === MISSION PEAK (FREMONT, 2,517 FT): ICONIC TUBULAR STEEL PEEP-HOLE SUMMIT POLE + ROCKY CAIRN + GRAZING EAST BAY COWS! ===
+      const px = wx + 66, pz = wz - 44;
+      // Golden East Bay Summit Ridge Mound & Rocky Cairn Base
+      drawIsoTexturedBox(ctx, wx + 12, wz - 82, 0, 108, 72, 34, {
+        topMat: "#c8a962", wallUMat: "#a68545", wallVMat: "#7c6030", shadow: true, relief: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, wx + 32, wz - 68, 34, 68, 44, 24, {
+        topMat: "#d6b87c", wallUMat: "#948063", wallVMat: "#6b5b45", shadow: false, relief: false
+      }, camX, camZ);
+      // Iconic Tall Brushed-Steel Mission Peak Peep-Hole Summit Pole (2,517 ft!)
+      const pBot = projectIso(px, pz, 56, camX, camZ);
+      const pTop = projectIso(px, pz, 178, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#475569"; ctx.lineWidth = 13;
+      ctx.beginPath(); ctx.moveTo(pBot.sx, pBot.sy); ctx.lineTo(pTop.sx, pTop.sy); ctx.stroke();
+      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 4.2;
+      ctx.beginPath(); ctx.moveTo(pBot.sx - 2.5, pBot.sy); ctx.lineTo(pTop.sx - 2.5, pTop.sy); ctx.stroke();
+      // Signature Cross-Pierced Cylindrical Brass/Steel Viewing Peepholes along the Summit Pole!
+      for (const [pyOff, dx] of [[92, 16], [116, -15], [140, 17], [160, -14]]) {
+        const hp = projectIso(px, pz, pyOff, camX, camZ);
+        ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 6.0;
+        ctx.beginPath(); ctx.moveTo(hp.sx - dx, hp.sy - 2); ctx.lineTo(hp.sx + dx, hp.sy + 2); ctx.stroke();
+        ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(hp.sx + dx, hp.sy + 2, 2.6, 0, Math.PI * 2); ctx.fill();
+      }
+      // Classic Mission Peak Grazing Brown East Bay Hillside Cows right beside the trail!
+      for (const [cxOff, czOff] of [[24, -14], [102, -16]]) {
+        const cp = projectIso(wx + cxOff, wz + czOff, 4, camX, camZ);
+        ctx.fillStyle = "#78350f"; ctx.fillRect(cp.sx - 7, cp.sy - 6, 14, 7);
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(cp.sx - 2, cp.sy - 6, 4, 5);
+        ctx.fillStyle = "#1e293b"; ctx.fillRect(cp.sx - 6, cp.sy + 1, 2, 4); ctx.fillRect(cp.sx + 4, cp.sy + 1, 2, 4);
+      }
+      ctx.restore();
+      drawLandmarkPlaque(px, pz, 202, "🥾 MISSION PEAK 2,517 FT • [E] PHOTO");
       return;
     }
 
@@ -2841,40 +3179,635 @@
     }
 
     if (style === "shanghai_jingan") {
-      // === JING'AN DISTRICT (静安 • 静安寺 & 南京西路): DAZZLING GOLDEN-ROOFED JING'AN TEMPLE + PLAZA 66 GLASS TOWER! ===
-      // 1. West Nanjing Road Luxury Glass Tower (Plaza 66 / 恒隆广场) behind the temple
-      drawIsoTexturedBox(ctx, wx + 76, wz - 96, 0, 48, 46, 248, {
+      // === JING'AN TEMPLE (静安寺 • 南京西路): GRAND BURMESE TEAK & RADIANT GOLD-FOIL SANCTUARY + 7-STORY GOLDEN PAGODA + VAJRA LION PILLAR + PLAZA 66 SKYLINE! ===
+      // 1. Plaza 66 / Jing'an Kerry luxury glass tower rising dramatically behind the ancient golden sanctuary
+      drawIsoTexturedBox(ctx, wx + 80, wz - 98, 0, 46, 44, 254, {
         topMat: "#e0f2fe", wallMat: "modern_glass", windows: true, shadow: true
       }, camX, camZ);
-      drawIsoTexturedBox(ctx, wx + 84, wz - 88, 248, 32, 30, 32, {
+      drawIsoTexturedBox(ctx, wx + 88, wz - 90, 254, 30, 28, 34, {
         topMat: "#bae6fd", wallUMat: "#38bdf8", wallVMat: "#0284c7", shadow: false, relief: false
       }, camX, camZ);
-      // 2. Golden Jing'an Temple (静安寺 — Iconic Radiant Gold Glazed Roofs, Teak Columns & Golden Pagoda!)
-      drawIsoTexturedBox(ctx, wx + 4, wz - 78, 0, 72, 62, 56, {
-        topMat: "#eab308", wallUMat: "#991b1b", wallVMat: "#7f1d1d", shadow: true, relief: false
+      // 2. Carved granite & gold-trimmed temple courtyard plinth + Burmese teak vermilion main hall
+      drawIsoTexturedBox(ctx, wx + 2, wz - 84, 0, 78, 70, 14, {
+        topMat: "#e7e5e4", wallUMat: "#d6d3d1", wallVMat: "#a8a29e", shadow: true, relief: false
       }, camX, camZ);
-      // Double Upturned Radiant Golden Temple Roofs!
-      for (const [ry, pad, pk] of [[54, -6, 86], [86, 8, 122]]) {
-        const pL = projectIso(wx + 4 + pad, wz - 14, ry, camX, camZ);
-        const pR = projectIso(wx + 76 - pad, wz - 14, ry, camX, camZ);
-        const pBL = projectIso(wx + 12 + pad, wz - 78, ry, camX, camZ);
-        const pBR = projectIso(wx + 68 - pad, wz - 78, ry, camX, camZ);
-        const pTop = projectIso(wx + 40, wz - 46, pk, camX, camZ);
+      drawIsoTexturedBox(ctx, wx + 6, wz - 80, 14, 70, 60, 52, {
+        topMat: "#eab308", wallUMat: "#991b1b", wallVMat: "#7f1d1d", shadow: false, relief: false
+      }, camX, camZ);
+      // Ornate Golden Colonnade Pillars & Triple Sanctuary Archways on front facade
+      ctx.save();
+      for (let i = 0; i < 5; i++) {
+        const px = wx + 12 + i * 14;
+        const pB = projectIso(px, wz - 19, 14, camX, camZ);
+        const pT = projectIso(px, wz - 19, 64, camX, camZ);
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(pB.sx, pB.sy); ctx.lineTo(pT.sx, pT.sy); ctx.stroke();
+      }
+      const gatePt = projectIso(wx + 41, wz - 18, 28, camX, camZ);
+      ctx.fillStyle = "#450a0a";
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.arc(gatePt.sx, gatePt.sy, 11, Math.PI, 0); ctx.lineTo(gatePt.sx + 11, gatePt.sy + 14); ctx.lineTo(gatePt.sx - 11, gatePt.sy + 14); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      // 3. Triple-Tiered Sweeping Upturned Radiant Gold-Foil Roofs!
+      const roofTiers = [
+        { y0: 62, pad: -8, peak: 94, fill: "#facc15", dark: "#ca8a04" },
+        { y0: 92, pad: 4,  peak: 122, fill: "#fde047", dark: "#eab308" },
+        { y0: 120, pad: 14, peak: 146, fill: "#fef08a", dark: "#ca8a04" }
+      ];
+      for (const rt of roofTiers) {
+        const pL = projectIso(wx + 6 + rt.pad, wz - 16, rt.y0, camX, camZ);
+        const pR = projectIso(wx + 76 - rt.pad, wz - 16, rt.y0, camX, camZ);
+        const pBL = projectIso(wx + 12 + rt.pad, wz - 80, rt.y0, camX, camZ);
+        const pBR = projectIso(wx + 70 - rt.pad, wz - 80, rt.y0, camX, camZ);
+        const pTop = projectIso(wx + 41, wz - 48, rt.peak, camX, camZ);
         ctx.save();
-        ctx.fillStyle = "#facc15"; ctx.strokeStyle = "#a16207"; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(pL.sx, pL.sy); ctx.lineTo(pR.sx, pR.sy); ctx.lineTo(pBR.sx, pBR.sy); ctx.lineTo(pTop.sx, pTop.sy); ctx.lineTo(pBL.sx, pBL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Curved upturned golden eave tips
+        ctx.fillStyle = rt.fill;
+        ctx.strokeStyle = "#a16207";
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(pL.sx - 4, pL.sy - 3);
+        ctx.quadraticCurveTo((pL.sx + pR.sx) * 0.5, Math.max(pL.sy, pR.sy) + 5, pR.sx + 4, pR.sy - 3);
+        ctx.lineTo(pBR.sx + 2, pBR.sy - 2);
+        ctx.lineTo(pTop.sx, pTop.sy);
+        ctx.lineTo(pBL.sx - 2, pBL.sy - 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Gilded roof ridge bar
+        ctx.strokeStyle = "#fef9c3";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(pTop.sx - 10, pTop.sy + 2); ctx.lineTo(pTop.sx + 10, pTop.sy + 2); ctx.stroke();
         ctx.restore();
       }
-      // Golden Seven-Story Jing'an Pagoda Spire
-      const pgB = projectIso(wx + 40, wz - 46, 122, camX, camZ);
-      const pgT = projectIso(wx + 40, wz - 46, 168, camX, camZ);
+      // 4. Soaring 7-Story Golden Jing'an Pagoda (静安佛塔) crowning the rear sanctuary!
+      for (let tier = 0; tier < 5; tier++) {
+        const th = 144 + tier * 13;
+        const tw = 22 - tier * 2.6;
+        drawIsoTexturedBox(ctx, wx + 41 - tw * 0.5, wz - 48 - tw * 0.5, th, tw, tw, 11, {
+          topMat: "#fde047", wallUMat: "#eab308", wallVMat: "#a16207", shadow: false, relief: false
+        }, camX, camZ);
+      }
+      const pgB = projectIso(wx + 41, wz - 48, 209, camX, camZ);
+      const pgT = projectIso(wx + 41, wz - 48, 240, camX, camZ);
       ctx.save();
-      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 5;
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 4.5;
       ctx.beginPath(); ctx.moveTo(pgB.sx, pgB.sy); ctx.lineTo(pgT.sx, pgT.sy); ctx.stroke();
-      ctx.fillStyle = "#fef08a";
-      ctx.beginPath(); ctx.arc(pgT.sx, pgT.sy, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fef9c3";
+      ctx.beginPath(); ctx.arc(pgT.sx, pgT.sy, 5, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
-      drawLandmarkPlaque(wx + 62, wz - 56, 288, "⛩️ JING'AN TEMPLE • 静安寺");
+      // 5. Iconic Golden Vajra Dharma Lion Pillar (正法久住梵幢) in front courtyard!
+      const pilB = projectIso(wx + 12, wz - 6, 0, camX, camZ);
+      const pilT = projectIso(wx + 12, wz - 6, 78, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#d6d3d1"; ctx.lineWidth = 6.5;
+      ctx.beginPath(); ctx.moveTo(pilB.sx, pilB.sy); ctx.lineTo(pilT.sx, pilT.sy); ctx.stroke();
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(pilB.sx, pilB.sy - 6); ctx.lineTo(pilT.sx, pilT.sy); ctx.stroke();
+      ctx.fillStyle = "#facc15"; ctx.strokeStyle = "#854d0e"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(pilT.sx, pilT.sy - 5, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawLandmarkPlaque(wx + 62, wz - 56, 294, "⛩️ JING'AN TEMPLE • 静安寺");
+      return;
+    }
+
+    if (style === "shanghai_fudan") {
+      // === FUDAN UNIVERSITY (复旦大学 • 邯郸校区): 142M GUANGHUA TWIN TOWERS + 1905 MAIN GATE + XIANGHUI HALL! ===
+      // 1. Towering Guanghua Twin Towers (复旦光华双子楼) with champagne limestone & sky-glass curtain walls + high sky-gallery!
+      drawIsoTexturedBox(ctx, wx + 10, wz - 96, 0, 38, 38, 224, {
+        topMat: "#e2e8f0", wallMat: "zurich_limestone", windows: true, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, wx + 76, wz - 96, 0, 38, 38, 224, {
+        topMat: "#e2e8f0", wallMat: "zurich_limestone", windows: true, shadow: true
+      }, camX, camZ);
+      // Stepped Art Deco Crowns on Guanghua Twin Towers
+      drawIsoTexturedBox(ctx, wx + 16, wz - 90, 224, 26, 26, 24, {
+        topMat: "#bae6fd", wallUMat: "#38bdf8", wallVMat: "#0284c7", shadow: false, relief: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, wx + 82, wz - 90, 224, 26, 26, 24, {
+        topMat: "#bae6fd", wallUMat: "#38bdf8", wallVMat: "#0284c7", shadow: false, relief: false
+      }, camX, camZ);
+      // Iconic Glowing Sky-Gallery Bridge linking the Twin Guanghua Towers!
+      drawIsoTexturedBox(ctx, wx + 48, wz - 88, 138, 28, 24, 28, {
+        topMat: "#e0f2fe", wallUMat: "#38bdf8", wallVMat: "#1d4ed8", windows: true, shadow: false, relief: false
+      }, camX, camZ);
+      // 2. Historic Red-Brick Xianghui Hall (相辉堂) Pavilion on the East campus green
+      drawIsoTexturedBox(ctx, wx + 66, wz - 48, 0, 52, 34, 42, {
+        topMat: "slate_roof", wallMat: "red_brick", roofStyle: "gable", roofMat: "slate_roof", roofH: 18, windows: true, shadow: true
+      }, camX, camZ);
+      // 3. Iconic White 4-Pillar 1905 Fudan University Main Gate (复旦老校门) at the street front!
+      drawIsoTexturedBox(ctx, wx + 8, wz - 24, 0, 56, 16, 10, {
+        topMat: "#f8fafc", wallUMat: "#e2e8f0", wallVMat: "#cbd5e1", shadow: false, relief: false
+      }, camX, camZ);
+      for (const gx of [12, 26, 44, 58]) {
+        drawIsoTexturedBox(ctx, wx + gx, wz - 22, 10, 6, 10, 38, {
+          topMat: "#ffffff", wallUMat: "#f8fafc", wallVMat: "#cbd5e1", shadow: false, relief: false
+        }, camX, camZ);
+      }
+      drawIsoTexturedBox(ctx, wx + 6, wz - 25, 48, 62, 16, 14, {
+        topMat: "#1e3a8a", wallUMat: "#f8fafc", wallVMat: "#cbd5e1", shadow: false, relief: false
+      }, camX, camZ);
+      const fgPt = projectIso(wx + 37, wz - 10, 55, camX, camZ);
+      if (window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+        window.ZCR.drawRoundedBox(ctx, fgPt.sx - 26, fgPt.sy - 8, 52, 15, 3, "#1e3a8a", "#93c5fd", 1.4);
+        window.ZCR.drawCrispText(ctx, "复旦大学", fgPt.sx, fgPt.sy + 3, { size: 9.5, align: "center", family: window.ZCR.FONT_MONO, color: "#ffffff", outline: null });
+      }
+      drawLandmarkPlaque(wx + 62, wz - 64, 268, "🎓 FUDAN UNIV • 复旦光华楼");
+      return;
+    }
+
+    if (style === "shanghai_sjtu") {
+      // === SHANGHAI JIAO TONG UNIVERSITY (上海交通大学 • 思源门 & 1896南洋红门): SWEEPING SIYUAN GATE + HISTORIC RED TEMPLE GATE! ===
+      // 1. Bao Yugang Library & Academic Tower behind
+      drawIsoTexturedBox(ctx, wx + 72, wz - 96, 0, 50, 44, 156, {
+        topMat: "#e2e8f0", wallMat: "red_brick", windows: true, shadow: true
+      }, camX, camZ);
+      // 2. Classic 1896 Nanyang Public School Red Gate (交大徐汇红门 / 庙门) with emerald glazed upturned roof!
+      drawIsoTexturedBox(ctx, wx + 8, wz - 90, 0, 58, 36, 48, {
+        topMat: "#047857", wallUMat: "#991b1b", wallVMat: "#7f1d1d", shadow: true, relief: false
+      }, camX, camZ);
+      const rL = projectIso(wx + 2, wz - 52, 48, camX, camZ);
+      const rR = projectIso(wx + 72, wz - 52, 48, camX, camZ);
+      const rTop = projectIso(wx + 37, wz - 72, 84, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#059669"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(rL.sx - 4, rL.sy - 2); ctx.lineTo(rR.sx + 4, rR.sy - 2); ctx.lineTo(rTop.sx, rTop.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      // 3. Iconic Sweeping Cream-Stone Siyuan Gate Arch (思源门 / "拖鞋门") at the grand front plaza!
+      const archL = projectIso(wx + 6, wz - 16, 0, camX, camZ);
+      const archR = projectIso(wx + 114, wz - 16, 0, camX, camZ);
+      const archPeak = projectIso(wx + 60, wz - 16, 98, camX, camZ);
+      const archMidL = projectIso(wx + 24, wz - 16, 62, camX, camZ);
+      const archMidR = projectIso(wx + 96, wz - 16, 62, camX, camZ);
+      ctx.save();
+      // Outer grand sweeping white-cream stone arch
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 11;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(archL.sx, archL.sy);
+      ctx.quadraticCurveTo(archMidL.sx, archMidL.sy - 16, archPeak.sx, archPeak.sy);
+      ctx.quadraticCurveTo(archMidR.sx, archMidR.sy - 16, archR.sx, archR.sy);
+      ctx.stroke();
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      // Crimson SJTU Banner Beam spanning the arch
+      const bL = projectIso(wx + 24, wz - 16, 46, camX, camZ);
+      const bR = projectIso(wx + 96, wz - 16, 46, camX, camZ);
+      ctx.strokeStyle = "#991b1b"; ctx.lineWidth = 9;
+      ctx.beginPath(); ctx.moveTo(bL.sx, bL.sy); ctx.lineTo(bR.sx, bR.sy); ctx.stroke();
+      ctx.restore();
+      const sPt = projectIso(wx + 60, wz - 14, 52, camX, camZ);
+      if (window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+        window.ZCR.drawRoundedBox(ctx, sPt.sx - 34, sPt.sy - 9, 68, 17, 3, "#7f1d1d", "#facc15", 1.5);
+        window.ZCR.drawCrispText(ctx, "上海交通大学", sPt.sx, sPt.sy + 3, { size: 9, align: "center", family: window.ZCR.FONT_MONO, color: "#fef08a", outline: null });
+      }
+      drawLandmarkPlaque(wx + 62, wz - 54, 184, "🎓 SJTU • 上海交通大学思源门");
+      return;
+    }
+
+    if (style === "shanghai_disneyland") {
+      // === SHANGHAI DISNEYLAND RESORT (上海迪士尼度假区): ENCHANTED STORYBOOK CASTLE + TRON LIGHTCYCLE CANOPY + FIREWORKS! ===
+      // 1. Royal Castle Base Walls & Arched Drawbridge Portal (Warm Ivory Stone + Blush Pink Turrets)
+      drawIsoTexturedBox(ctx, wx + 8, wz - 92, 0, 108, 74, 62, {
+        topMat: "#fce7f3", wallUMat: "#fef3c7", wallVMat: "#e7e5e4", windows: true, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, wx + 22, wz - 82, 62, 76, 54, 58, {
+        topMat: "#fbcfe8", wallUMat: "#fdf2f8", wallVMat: "#e2e8f0", windows: true, shadow: false
+      }, camX, camZ);
+      // 2. Five Iconic Soaring Sapphire-Blue Fairytale Castle Spires with Glittering Gold Finials!
+      const spires = [
+        { ox: 60, oz: -56, baseH: 120, w: 30, shaftH: 64, coneH: 88, col: "#1d4ed8", hi: "#60a5fa" }, // Grand Central Storybook Spire!
+        { ox: 22, oz: -42, baseH: 86,  w: 20, shaftH: 48, coneH: 62, col: "#2563eb", hi: "#93c5fd" },
+        { ox: 98, oz: -42, baseH: 86,  w: 20, shaftH: 48, coneH: 62, col: "#2563eb", hi: "#93c5fd" },
+        { ox: 34, oz: -76, baseH: 102, w: 22, shaftH: 52, coneH: 66, col: "#1e40af", hi: "#60a5fa" },
+        { ox: 86, oz: -76, baseH: 102, w: 22, shaftH: 52, coneH: 66, col: "#1e40af", hi: "#60a5fa" }
+      ];
+      for (const sp of spires) {
+        drawIsoTexturedBox(ctx, wx + sp.ox - sp.w * 0.5, wz + sp.oz - sp.w * 0.5, sp.baseH, sp.w, sp.w, sp.shaftH, {
+          topMat: "#fbcfe8", wallUMat: "#fce7f3", wallVMat: "#f9a8d4", shadow: false, relief: false
+        }, camX, camZ);
+        const cL = projectIso(wx + sp.ox - sp.w * 0.62, wz + sp.oz, sp.baseH + sp.shaftH, camX, camZ);
+        const cR = projectIso(wx + sp.ox + sp.w * 0.62, wz + sp.oz, sp.baseH + sp.shaftH, camX, camZ);
+        const cTop = projectIso(wx + sp.ox, wz + sp.oz, sp.baseH + sp.shaftH + sp.coneH, camX, camZ);
+        ctx.save();
+        ctx.fillStyle = sp.col; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(cL.sx, cL.sy); ctx.lineTo(cR.sx, cR.sy); ctx.lineTo(cTop.sx, cTop.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Golden Spire Finial & Fluttering Pennant
+        ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(cTop.sx, cTop.sy); ctx.lineTo(cTop.sx, cTop.sy - 14); ctx.stroke();
+        ctx.fillStyle = "#ec4899";
+        ctx.beginPath(); ctx.moveTo(cTop.sx, cTop.sy - 14); ctx.lineTo(cTop.sx + 9, cTop.sy - 11); ctx.lineTo(cTop.sx, cTop.sy - 8); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+      // 3. Royal Drawbridge Arch + Iconic Mickey Floral Plaza + Glowing Cyan TRON Wave Ribbon!
+      const archP = projectIso(wx + 60, wz - 16, 22, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#1e1b4b"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(archP.sx, archP.sy, 14, Math.PI, 0); ctx.lineTo(archP.sx + 14, archP.sy + 18); ctx.lineTo(archP.sx - 14, archP.sy + 18); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Glowing Cyan TRON Lightcycle Canopy ribbon on the right side
+      const tr1 = projectIso(wx + 94, wz - 16, 24, camX, camZ);
+      const tr2 = projectIso(wx + 114, wz - 28, 56, camX, camZ);
+      const tr3 = projectIso(wx + 128, wz - 52, 28, camX, camZ);
+      ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.moveTo(tr1.sx, tr1.sy); ctx.quadraticCurveTo(tr2.sx, tr2.sy - 12, tr3.sx, tr3.sy); ctx.stroke();
+      // Animated Fairy-Tale Fireworks Starbursts above the Castle!
+      const fwPhase = ((time || 0) * 0.004) % (Math.PI * 2);
+      for (const [fx, fy, fcol, ph] of [[wx + 24, 244, "#fde047", 0], [wx + 96, 256, "#f472b6", 2.1], [wx + 60, 286, "#38bdf8", 4.2]]) {
+        const fp = projectIso(fx, wz - 56, fy, camX, camZ);
+        const rad = 6 + ((Math.sin(fwPhase + ph) + 1) * 0.5) * 12;
+        ctx.strokeStyle = fcol; ctx.lineWidth = 1.6;
+        for (let a = 0; a < 8; a++) {
+          const ang = (a / 8) * Math.PI * 2 + ph;
+          ctx.beginPath(); ctx.moveTo(fp.sx + Math.cos(ang) * 3, fp.sy + Math.sin(ang) * 3); ctx.lineTo(fp.sx + Math.cos(ang) * rad, fp.sy + Math.sin(ang) * rad); ctx.stroke();
+        }
+      }
+      ctx.restore();
+      drawLandmarkPlaque(wx + 60, wz - 56, 296, "🏰 SHANGHAI DISNEYLAND • 迪士尼城堡");
+      return;
+    }
+
+    if (style === "shanghai_legoland") {
+      // === SHANGHAI LEGOLAND RESORT (上海乐高乐园 • 金山枫泾): GIANT 3D STUDDED LEGO BRICK CASTLE & MONKIE KID GATE! ===
+      const drawLegoBrick3D = (bx, bz, by, bw, bd, bh, topCol, uCol, vCol, studsX, studsZ) => {
+        drawIsoTexturedBox(ctx, bx, bz, by, bw, bd, bh, {
+          topMat: topCol, wallUMat: uCol, wallVMat: vCol, shadow: by === 0, relief: false
+        }, camX, camZ);
+        // True 3D Raised Circular LEGO Studs across the top face!
+        ctx.save();
+        for (let ix = 0; ix < studsX; ix++) {
+          for (let iz = 0; iz < studsZ; iz++) {
+            const sxW = bx + (bw / studsX) * (ix + 0.5);
+            const szW = bz + (bd / studsZ) * (iz + 0.5);
+            const stB = projectIso(sxW, szW, by + bh, camX, camZ);
+            const stT = projectIso(sxW, szW, by + bh + 5, camX, camZ);
+            ctx.fillStyle = vCol;
+            ctx.beginPath(); ctx.ellipse(stB.sx, stB.sy, 5.2, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = topCol;
+            ctx.strokeStyle = vCol;
+            ctx.lineWidth = 1.0;
+            ctx.beginPath(); ctx.ellipse(stT.sx, stT.sy, 5.2, 2.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      };
+      // 1. Giant Interlocking Bright Primary LEGO Base Bricks (Royal Blue, Emerald Green, Bright Red & Sunshine Yellow!)
+      drawLegoBrick3D(wx + 6,  wz - 88, 0,  58, 72, 42, "#3b82f6", "#2563eb", "#1d4ed8", 3, 3);
+      drawLegoBrick3D(wx + 64, wz - 88, 0,  58, 72, 42, "#22c55e", "#16a34a", "#15803d", 3, 3);
+      // 2. Second Tier LEGO Red & Yellow Castle Battlement Bricks
+      drawLegoBrick3D(wx + 12, wz - 82, 42, 104, 58, 38, "#ef4444", "#dc2626", "#b91c1c", 4, 2);
+      // 3. Twin Brick Turrets + Giant Golden Monkie Kid / LEGO Minifigure Head Centerpiece!
+      drawLegoBrick3D(wx + 14, wz - 76, 80, 30, 30, 46, "#facc15", "#eab308", "#ca8a04", 2, 2);
+      drawLegoBrick3D(wx + 82, wz - 76, 80, 30, 30, 46, "#3b82f6", "#2563eb", "#1d4ed8", 2, 2);
+      drawLegoBrick3D(wx + 46, wz - 74, 80, 34, 34, 62, "#facc15", "#eab308", "#ca8a04", 2, 2);
+      // Classic Smiling Yellow LEGO Minifigure Head atop the Center Tower!
+      const mfPt = projectIso(wx + 63, wz - 57, 162, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#fde047"; ctx.strokeStyle = "#a16207"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.roundRect(mfPt.sx - 14, mfPt.sy - 14, 28, 24, 7); ctx.fill(); ctx.stroke();
+      // Top Minifig Stud
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath(); ctx.roundRect(mfPt.sx - 6, mfPt.sy - 20, 12, 7, 2); ctx.fill(); ctx.stroke();
+      // Iconic LEGO Smile & Eyes + Red Monkie Kid Headband!
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(mfPt.sx - 13, mfPt.sy - 10, 26, 4);
+      ctx.fillStyle = "#090d16";
+      ctx.beginPath(); ctx.arc(mfPt.sx - 5, mfPt.sy - 2, 2.2, 0, Math.PI * 2); ctx.arc(mfPt.sx + 5, mfPt.sy - 2, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#090d16"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(mfPt.sx, mfPt.sy + 1, 6, 0.25, Math.PI - 0.25); ctx.stroke();
+      ctx.restore();
+      // Iconic Red-and-Yellow "LEGOLAND" Sign Banner at the Front Gate
+      const lgPt = projectIso(wx + 63, wz - 14, 30, camX, camZ);
+      if (window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+        window.ZCR.drawRoundedBox(ctx, lgPt.sx - 38, lgPt.sy - 10, 76, 19, 4, "#dc2626", "#facc15", 2.0);
+        window.ZCR.drawCrispText(ctx, "LEGOLAND", lgPt.sx, lgPt.sy + 4, { size: 10.5, align: "center", family: window.ZCR.FONT_MONO, color: "#fef08a", outline: null });
+      }
+      drawLandmarkPlaque(wx + 63, wz - 56, 206, "🧱 SHANGHAI LEGOLAND • 乐高乐园");
+      return;
+    }
+
+    if (style === "shanghai_yuyuan") {
+      // === YU GARDEN & CITY GOD TEMPLE (豫园 • 湖心亭 & 九曲桥 & 城隍庙): NINE-TURN ZIGZAG BRIDGE + HUXINTING TEAHOUSE + KOI POND! ===
+      // 1. Classic Ming/Qing City God Temple & Yuyuan Bazaar Double-Eave Pavilion in the rear
+      drawIsoTexturedBox(ctx, wx + 66, wz - 96, 0, 56, 44, 62, {
+        topMat: "#1e293b", wallUMat: "#991b1b", wallVMat: "#7f1d1d", shadow: true, relief: false
+      }, camX, camZ);
+      for (const [ry, pad, pk] of [[60, -6, 92], [90, 6, 118]]) {
+        const pL = projectIso(wx + 66 + pad, wz - 52, ry, camX, camZ);
+        const pR = projectIso(wx + 122 - pad, wz - 52, ry, camX, camZ);
+        const pBL = projectIso(wx + 70 + pad, wz - 96, ry, camX, camZ);
+        const pBR = projectIso(wx + 118 - pad, wz - 96, ry, camX, camZ);
+        const pTop = projectIso(wx + 94, wz - 74, pk, camX, camZ);
+        ctx.save();
+        ctx.fillStyle = "#334155"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(pL.sx - 5, pL.sy - 3); ctx.lineTo(pR.sx + 5, pR.sy - 3); ctx.lineTo(pBR.sx + 2, pBR.sy - 2); ctx.lineTo(pTop.sx, pTop.sy); ctx.lineTo(pBL.sx - 2, pBL.sy - 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      // 2. Shimmering Emerald Koi & Lotus Pond occupying the main courtyard
+      const pd1 = projectIso(wx + 2, wz - 68, 2, camX, camZ);
+      const pd2 = projectIso(wx + 118, wz - 68, 2, camX, camZ);
+      const pd3 = projectIso(wx + 118, wz - 4, 2, camX, camZ);
+      const pd4 = projectIso(wx + 2, wz - 4, 2, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#0d9488"; ctx.strokeStyle = "#d6d3d1"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(pd1.sx, pd1.sy); ctx.lineTo(pd2.sx, pd2.sy); ctx.lineTo(pd3.sx, pd3.sy); ctx.lineTo(pd4.sx, pd4.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Animated Golden-Orange Koi & Pink Lotus Pads
+      const koiShift = Math.sin((time || 0) * 0.003) * 5;
+      for (const [kx, kz, col] of [[24, -18, "#f97316"], [84, -22, "#fb923c"], [62, -12, "#f472b6"], [96, -34, "#4ade80"]]) {
+        const kp = projectIso(wx + kx + koiShift, wz + kz, 3, camX, camZ);
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.ellipse(kp.sx, kp.sy, 4.5, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      // 3. Iconic Nine-Turn Zigzag Bridge (九曲桥) with Crimson-and-White Stone Balustrades!
+      const zigPts = [
+        [10, -8], [26, -24], [44, -16], [56, -34], [76, -26], [96, -42], [110, -28]
+      ].map(([zx, zz]) => projectIso(wx + zx, wz + zz, 8, camX, camZ));
+      ctx.strokeStyle = "#f5f5f4"; ctx.lineWidth = 7.5; ctx.lineJoin = "miter";
+      ctx.beginPath();
+      zigPts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.sx, pt.sy) : ctx.lineTo(pt.sx, pt.sy)));
+      ctx.stroke();
+      ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      zigPts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.sx, pt.sy - 5) : ctx.lineTo(pt.sx, pt.sy - 5)));
+      ctx.stroke();
+      ctx.restore();
+      // 4. Famous Octagonal 2-Story Huxinting Teahouse (湖心亭) Floating Over the Pond!
+      drawIsoTexturedBox(ctx, wx + 18, wz - 68, 4, 46, 40, 44, {
+        topMat: "#1e293b", wallUMat: "#fef3c7", wallVMat: "#d6d3d1", shadow: false, relief: false
+      }, camX, camZ);
+      for (const [ry, pad, pk] of [[46, -7, 74], [72, 4, 102]]) {
+        const hL = projectIso(wx + 18 + pad, wz - 28, ry, camX, camZ);
+        const hR = projectIso(wx + 64 - pad, wz - 28, ry, camX, camZ);
+        const hBL = projectIso(wx + 22 + pad, wz - 68, ry, camX, camZ);
+        const hBR = projectIso(wx + 60 - pad, wz - 68, ry, camX, camZ);
+        const hTop = projectIso(wx + 41, wz - 48, pk, camX, camZ);
+        ctx.save();
+        ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(hL.sx - 6, hL.sy - 4); ctx.lineTo(hR.sx + 6, hR.sy - 4); ctx.lineTo(hBR.sx + 2, hBR.sy - 2); ctx.lineTo(hTop.sx, hTop.sy); ctx.lineTo(hBL.sx - 2, hBL.sy - 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Glowing Red Palace Lanterns at the upturned flying eaves!
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath(); ctx.arc(hL.sx - 4, hL.sy + 3, 3.6, 0, Math.PI * 2); ctx.arc(hR.sx + 4, hR.sy + 3, 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      drawLandmarkPlaque(wx + 62, wz - 54, 152, "🏮 YU GARDEN • 豫园湖心亭 & 九曲桥");
+      return;
+    }
+
+    if (style === "shanghai_xintiandi") {
+      // === XINTIANDI (新天地 • 百年石库门 & 一大会址): AUTHENTIC 1920s RED/GREY BRICK SHIKUMEN STONE ARCHES & STRING-LIT BISTRO LANE! ===
+      // 1. Alternating Grey-Blue Brick & Warm Red Brick Shikumen Heritage Rowhouses
+      drawIsoTexturedBox(ctx, wx + 4, wz - 88, 0, 58, 72, 86, {
+        topMat: "terracotta_roof", wallMat: "red_brick", roofStyle: "gable", roofMat: "terracotta_roof", roofH: 26, windows: true, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, wx + 64, wz - 88, 0, 58, 72, 92, {
+        topMat: "slate_roof", wallUMat: "#64748b", wallVMat: "#475569", roofStyle: "gable", roofMat: "slate_roof", roofH: 28, windows: true, shadow: true
+      }, camX, camZ);
+      // 2. Twin Iconic Carved Sandstone Shikumen Gate Portals (石库门雕刻门头 + 乌漆大门)!
+      ctx.save();
+      for (const gx of [33, 93]) {
+        const gPt = projectIso(wx + gx, wz - 15, 22, camX, camZ);
+        // Sculpted beige sandstone lintel & semicircular Shikumen pediment arch
+        ctx.fillStyle = "#e7e5e4"; ctx.strokeStyle = "#78716c"; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.rect(gPt.sx - 16, gPt.sy - 16, 32, 34);
+        ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(gPt.sx, gPt.sy - 16, 15, Math.PI, 0);
+        ctx.fill(); ctx.stroke();
+        // Classic Black-Lacquer Double Doors with Brass Ring Knockers
+        ctx.fillStyle = "#1c1917";
+        ctx.fillRect(gPt.sx - 10, gPt.sy - 10, 20, 28);
+        ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(gPt.sx, gPt.sy - 10); ctx.lineTo(gPt.sx, gPt.sy + 18); ctx.stroke();
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath(); ctx.arc(gPt.sx - 4, gPt.sy + 4, 1.8, 0, Math.PI * 2); ctx.arc(gPt.sx + 4, gPt.sy + 4, 1.8, 0, Math.PI * 2); ctx.fill();
+      }
+      // 3. Festive Warm Overhead Bistro String Lights & Outdoor Café Umbrellas on the Cobblestone Lane!
+      const sL = projectIso(wx + 8, wz - 8, 62, camX, camZ);
+      const sR = projectIso(wx + 118, wz - 8, 62, camX, camZ);
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(sL.sx, sL.sy); ctx.quadraticCurveTo((sL.sx + sR.sx) * 0.5, (sL.sy + sR.sy) * 0.5 + 14, sR.sx, sR.sy); ctx.stroke();
+      for (let i = 1; i <= 7; i++) {
+        const f = i / 8;
+        const lx = sL.sx + (sR.sx - sL.sx) * f;
+        const ly = sL.sy + (sR.sy - sL.sy) * f + Math.sin(f * Math.PI) * 8;
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath(); ctx.arc(lx, ly, 2.8, 0, Math.PI * 2); ctx.fill();
+      }
+      for (const [ux, col] of [[28, "#b91c1c"], [62, "#d97706"], [96, "#15803d"]]) {
+        const up = projectIso(wx + ux, wz - 4, 14, camX, camZ);
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(up.sx, up.sy, 8.5, Math.PI, 0); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+      drawLandmarkPlaque(wx + 62, wz - 52, 146, "🧱 XINTIANDI • 新天地石库门");
+      return;
+    }
+
+    if (style === "shanghai_nanjing_rd") {
+      // === NANJING ROAD PEDESTRIAN STREET (南京路步行街): 1918 WING ON CLOCK TOWER + VERTICAL NEON SIGNS + DANGDANG MINI-TRAM + MONUMENT STELE! ===
+      // 1. Historic 1918 Wing On Department Store (永安百货) Limestone Beaux-Arts Building + Qiyun Pavilion Clock Spire!
+      drawIsoTexturedBox(ctx, wx + 8, wz - 90, 0, 108, 72, 114, {
+        topMat: "copper_roof", wallMat: "zurich_limestone", windows: true, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, wx + 44, wz - 72, 114, 36, 36, 56, {
+        topMat: "#0f766e", wallMat: "zurich_limestone", shadow: false, relief: false
+      }, camX, camZ);
+      const dmPt = projectIso(wx + 62, wz - 54, 174, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#0f766e"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(dmPt.sx, dmPt.sy, 17, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(dmPt.sx, dmPt.sy - 17); ctx.lineTo(dmPt.sx, dmPt.sy - 34); ctx.stroke();
+      // 2. Iconic Glowing Vertical Multi-Color Chinese Neon Signboards (南京路经典霓虹灯牌)!
+      const neonSpecs = [
+        { ox: 18, yTop: 108, h: 66, bg: "#dc2626", bd: "#fde047", txt: "永安" },
+        { ox: 46, yTop: 112, h: 70, bg: "#0284c7", bd: "#38bdf8", txt: "食品" },
+        { ox: 78, yTop: 106, h: 64, bg: "#9333ea", bd: "#f472b6", txt: "新世界" },
+        { ox: 106, yTop: 102, h: 58, bg: "#b45309", bd: "#fef08a", txt: "沈大成" }
+      ];
+      for (const ns of neonSpecs) {
+        const np = projectIso(wx + ns.ox, wz - 16, ns.yTop, camX, camZ);
+        ctx.fillStyle = ns.bg; ctx.strokeStyle = ns.bd; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.roundRect(np.sx - 10, np.sy, 20, ns.h * 0.62, 3); ctx.fill(); ctx.stroke();
+        if (window.ZCR && window.ZCR.drawCrispText) {
+          window.ZCR.drawCrispText(ctx, ns.txt.slice(0, 2), np.sx, np.sy + 18, { size: 7.6, align: "center", family: window.ZCR.FONT_MONO, color: "#ffffff", outline: null });
+        }
+      }
+      // 3. Famous Red-Granite "南京路步行街" Monument Stele & Red-and-Gold Dangdang Sightseeing Mini-Tram!
+      const stP = projectIso(wx + 24, wz - 4, 22, camX, camZ);
+      ctx.fillStyle = "#991b1b"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.8;
+      ctx.fillRect(stP.sx - 18, stP.sy - 14, 36, 20); ctx.strokeRect(stP.sx - 18, stP.sy - 14, 36, 20);
+      if (window.ZCR && window.ZCR.drawCrispText) {
+        window.ZCR.drawCrispText(ctx, "南京路", stP.sx, stP.sy, { size: 8.2, align: "center", family: window.ZCR.FONT_MONO, color: "#fef08a", outline: null });
+      }
+      // Red & Gold Nanjing Rd Dangdang Tourist Tram
+      const trP = projectIso(wx + 86, wz - 4, 12, camX, camZ);
+      ctx.fillStyle = "#dc2626"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.roundRect(trP.sx - 20, trP.sy - 10, 40, 17, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#bae6fd"; ctx.fillRect(trP.sx - 14, trP.sy - 7, 28, 7);
+      ctx.restore();
+      drawLandmarkPlaque(wx + 62, wz - 54, 214, "🛍️ NANJING RD • 南京路步行街");
+      return;
+    }
+
+    if (style === "shanghai_zhujiajiao") {
+      // === ZHUJIAJIAO ANCIENT WATER TOWN (朱家角古镇 • 1571放生桥 & 漕港河乌篷船 & 粉墙黛瓦马头墙): TRUE MING/QING JIANGNAN CANAL SCENE! ===
+      // 1. Traditional Whitewashed Jiangnan Horse-Head-Wall Courtyard Houses (粉墙黛瓦马头墙) lining the Rear Canal Bank!
+      for (const [hx, hw, hh] of [[4, 54, 58], [62, 58, 66]]) {
+        drawIsoTexturedBox(ctx, wx + hx, wz - 94, 0, hw, 38, hh, {
+          topMat: "#1e293b", wallUMat: "#f8fafc", wallVMat: "#e2e8f0", shadow: true, relief: false
+        }, camX, camZ);
+        // Dark Charcoal Pitched Clay-Tile Jiangnan Roof + Stepped Horse-Head Gable Caps (马头墙)!
+        const rL = projectIso(wx + hx - 4, wz - 56, hh, camX, camZ);
+        const rR = projectIso(wx + hx + hw + 4, wz - 56, hh, camX, camZ);
+        const rBL = projectIso(wx + hx, wz - 94, hh, camX, camZ);
+        const rBR = projectIso(wx + hx + hw, wz - 94, hh, camX, camZ);
+        const rPk = projectIso(wx + hx + hw * 0.5, wz - 75, hh + 24, camX, camZ);
+        ctx.save();
+        ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(rL.sx, rL.sy); ctx.lineTo(rR.sx, rR.sy); ctx.lineTo(rBR.sx, rBR.sy); ctx.lineTo(rPk.sx, rPk.sy); ctx.lineTo(rBL.sx, rBL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Stepped White & Black Horse-Head Wall (马头墙) Silhouette on the gable flank
+        ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.5;
+        ctx.fillRect(rL.sx - 2, rL.sy - 14, 7, 16); ctx.strokeRect(rL.sx - 2, rL.sy - 14, 7, 16);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(rL.sx - 4, rL.sy - 17, 11, 4);
+        // Glowing Hanging Crimson Silk Lanterns under the timber eaves!
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath(); ctx.arc(rL.sx + 10, rL.sy + 6, 3.8, 0, Math.PI * 2); ctx.arc(rR.sx - 10, rR.sy + 6, 3.8, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      // 2. Shimmering Jade-Teal Caogang Ancient Canal (漕港河) Flowing Right Across the Ancient Town!
+      const c1 = projectIso(wx - 4, wz - 54, 1, camX, camZ);
+      const c2 = projectIso(wx + 128, wz - 54, 1, camX, camZ);
+      const c3 = projectIso(wx + 128, wz - 4, 1, camX, camZ);
+      const c4 = projectIso(wx - 4, wz - 4, 1, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#0f766e"; ctx.strokeStyle = "#a8a29e"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(c1.sx, c1.sy); ctx.lineTo(c2.sx, c2.sy); ctx.lineTo(c3.sx, c3.sy); ctx.lineTo(c4.sx, c4.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Subtle Canal Water Ripples
+      ctx.strokeStyle = "rgba(153, 246, 228, 0.45)"; ctx.lineWidth = 1.2;
+      for (const rz of [-40, -28, -16]) {
+        const ra = projectIso(wx + 10, wz + rz, 2, camX, camZ);
+        const rb = projectIso(wx + 114, wz + rz, 2, camX, camZ);
+        ctx.beginPath(); ctx.moveTo(ra.sx, ra.sy); ctx.lineTo(rb.sx, rb.sy); ctx.stroke();
+      }
+      // 3. ICONIC 1571 MING DYNASTY FIVE-ARCH STONE FANGSHENG BRIDGE (明代五孔石拱放生桥)!
+      const brL = projectIso(wx + 4, wz - 28, 6, camX, camZ);
+      const brR = projectIso(wx + 120, wz - 28, 6, camX, camZ);
+      const brTop = projectIso(wx + 62, wz - 28, 42, camX, camZ);
+      ctx.fillStyle = "#d6d3d1"; ctx.strokeStyle = "#57534e"; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(brL.sx, brL.sy);
+      ctx.quadraticCurveTo(brTop.sx, brTop.sy - 14, brR.sx, brR.sy);
+      ctx.lineTo(brR.sx, brR.sy + 14);
+      ctx.lineTo(brL.sx, brL.sy + 14);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Five Semicircular Stone Canal Arches (五孔石拱) beneath Fangsheng Bridge!
+      for (let a = 0; a < 5; a++) {
+        const f = (a + 0.5) / 5;
+        const ax = brL.sx + (brR.sx - brL.sx) * f;
+        const ay = brL.sy + (brR.sy - brL.sy) * f + 13;
+        const ar = a === 2 ? 10.5 : a === 1 || a === 3 ? 8.2 : 6.2;
+        ctx.fillStyle = "#115e59"; ctx.strokeStyle = "#78716c"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(ax, ay, ar, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      // 4. Gently Gliding Traditional Wooden Wupeng Awning Sculling Boat (江南乌篷船) + Hanging Weeping Willow!
+      const boatDrift = Math.sin((time || 0) * 0.0014) * 14;
+      const bp = projectIso(wx + 42 + boatDrift, wz - 12, 4, camX, camZ);
+      ctx.fillStyle = "#78350f"; ctx.strokeStyle = "#451a03"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(bp.sx, bp.sy, 17, 5.5, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#1c1917"; // Iconic black-woven bamboo Wupeng arched awning canopy!
+      ctx.beginPath(); ctx.arc(bp.sx, bp.sy - 1, 9, Math.PI, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#ef4444"; // Glowing red lantern at the wooden prow
+      ctx.beginPath(); ctx.arc(bp.sx + 13, bp.sy - 4, 2.8, 0, Math.PI * 2); ctx.fill();
+      // Swaying Green Weeping Willow Fronds (垂柳) framing the bridge bank
+      const wlP = projectIso(wx + 114, wz - 48, 42, camX, camZ);
+      ctx.strokeStyle = "#15803d"; ctx.lineWidth = 2.2;
+      for (let w = -3; w <= 3; w++) {
+        ctx.beginPath(); ctx.moveTo(wlP.sx, wlP.sy); ctx.quadraticCurveTo(wlP.sx + w * 4, wlP.sy + 14, wlP.sx + w * 5 + Math.sin((time || 0) * 0.003 + w) * 2, wlP.sy + 26); ctx.stroke();
+      }
+      ctx.restore();
+      drawLandmarkPlaque(wx + 62, wz - 54, 134, "🏮 ZHUJIAJIAO • 朱家角古镇放生桥");
+      return;
+    }
+
+    if (style === "shanghai_century_sundial") {
+      // === CENTURY AVENUE (世纪大道 • 东方之光日晷雕塑): ICONIC GIANT STAINLESS-STEEL SUNDIAL MONUMENT AT PUDONG 4-LINE HUB! ===
+      // 1. Sleek Century Link Glass Podium Tower behind the Sundial Plaza
+      drawIsoTexturedBox(ctx, wx + 72, wz - 96, 0, 52, 48, 214, {
+        topMat: "#0f172a", wallMat: "modern_glass", windows: true, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, wx + 72, wz - 96, 206, 52, 48, 8, {
+        topMat: "#db2777", wallUMat: "#db2777", wallVMat: "#9d174d", shadow: false, relief: false
+      }, camX, camZ);
+      // 2. Stepped Granite Reflecting Plaza + Monumental Stainless-Steel "Oriental Light" Sundial Sculpture (东方之光日晷)!
+      drawIsoTexturedBox(ctx, wx + 8, wz - 72, 0, 62, 54, 12, {
+        topMat: "#e2e8f0", wallUMat: "#94a3b8", wallVMat: "#64748b", shadow: true, relief: false
+      }, camX, camZ);
+      const sdC = projectIso(wx + 39, wz - 45, 76, camX, camZ);
+      const sdBase = projectIso(wx + 39, wz - 45, 12, camX, camZ);
+      ctx.save();
+      // Angled twin structural chrome pedestals supporting the giant Sundial ring
+      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 6.5;
+      ctx.beginPath(); ctx.moveTo(sdBase.sx - 14, sdBase.sy); ctx.lineTo(sdC.sx, sdC.sy);
+      ctx.moveTo(sdBase.sx + 14, sdBase.sy); ctx.lineTo(sdC.sx, sdC.sy); ctx.stroke();
+      // Giant Tilted Stainless-Steel Circular Sundial Ring + Radial Roman/Hour Spokes!
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 5.0;
+      ctx.beginPath(); ctx.ellipse(sdC.sx, sdC.sy, 32, 22, -0.35, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(sdC.sx, sdC.sy, 24, 16, -0.35, 0, Math.PI * 2); ctx.stroke();
+      for (let k = 0; k < 8; k++) {
+        const ang = (k / 8) * Math.PI * 2;
+        ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(sdC.sx, sdC.sy); ctx.lineTo(sdC.sx + Math.cos(ang) * 28, sdC.sy + Math.sin(ang) * 19); ctx.stroke();
+      }
+      // Iconic Diagonal Stainless Gnomon Pointer Needle aiming at the North Celestial Pole!
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3.6;
+      ctx.beginPath(); ctx.moveTo(sdC.sx - 22, sdC.sy + 18); ctx.lineTo(sdC.sx + 26, sdC.sy - 26); ctx.stroke();
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath(); ctx.arc(sdC.sx + 26, sdC.sy - 26, 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawLandmarkPlaque(wx + 58, wz - 56, 228, "☀️ CENTURY AVE • 东方之光日晷");
+      return;
+    }
+
+    if (style === "shanghai_zhongshan") {
+      // === ZHONGSHAN PARK (中山公园 • 龙之梦大厦 & 百年大理石亭): CLOUD NINE TOWER + CLASSIC PARK PAVILION! ===
+      // 1. Sleek Cloud Nine / Raffles Changning Twin-Stepped Glass Tower (龙之梦)
+      drawIsoTexturedBox(ctx, wx + 66, wz - 96, 0, 56, 48, 204, {
+        topMat: "#fef08a", wallMat: "modern_glass", windows: true, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, wx + 74, wz - 88, 204, 40, 34, 34, {
+        topMat: "#eab308", wallUMat: "#ca8a04", wallVMat: "#854d0e", shadow: false, relief: false
+      }, camX, camZ);
+      // 2. Lush Zhongshan Park Lawn & Historic White-Marble Park Pavilion (中山公园大理石亭)!
+      drawIsoTexturedBox(ctx, wx + 8, wz - 70, 0, 56, 52, 8, {
+        topMat: "#16a34a", wallUMat: "#15803d", wallVMat: "#166534", shadow: true, relief: false
+      }, camX, camZ);
+      const pvC = projectIso(wx + 36, wz - 44, 52, camX, camZ);
+      const pvB = projectIso(wx + 36, wz - 44, 8, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 3.5;
+      for (const dx of [-16, -6, 6, 16]) {
+        ctx.beginPath(); ctx.moveTo(pvB.sx + dx, pvB.sy); ctx.lineTo(pvC.sx + dx, pvC.sy); ctx.stroke();
+      }
+      // Classic Emerald-Green Octagonal Park Pavilion Roof
+      ctx.fillStyle = "#047857"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(pvC.sx - 26, pvC.sy + 4); ctx.lineTo(pvC.sx + 26, pvC.sy + 4); ctx.lineTo(pvC.sx, pvC.sy - 26); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Park Sycamore Trees
+      for (const [tx, ty] of [[18, -16], [56, -20]]) {
+        const tp = projectIso(wx + tx, wz + ty, 24, camX, camZ);
+        ctx.fillStyle = "#22c55e";
+        ctx.beginPath(); ctx.arc(tp.sx, tp.sy, 11, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      drawLandmarkPlaque(wx + 60, wz - 56, 250, "🌳 ZHONGSHAN PARK • 龙之梦 & 中山公园");
       return;
     }
 
@@ -4433,48 +5366,119 @@
       ctx.beginPath(); ctx.arc(spT.sx, spT.sy - 2, 3.2, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
       drawLandmarkPlaque(wx + 57, wz - 47, 354, "⛪ FRAUMÜNSTER ZÜRICH");
-    } else if (style === "opernhaus") {
-      // === 1c. REAL OPERNHAUS ZÜRICH (WHITE & CREAM NEO-BAROQUE OPERA PALACE WITH TRIPLE PORTICO, CORINTHIAN COLUMNS & GOLDEN PEDIMENT!) ===
-      drawIsoTexturedBox(ctx, wx + 2, wz - 88, 0, 120, 78, 132, {
-        topMat: "slate_roof",
-        wallMat: "zurich_limestone",
-        roofStyle: "mansard",
-        roofMat: "slate_roof",
-        roofH: 36,
+    } else if (style === "uetliberg_kulm") {
+      // === 1b2. REAL UETLIBERG KULM (HOTEL UTO KULM ALPINE LODGE + 187m RED-AND-WHITE SWISSCOM TV TOWER + STEEL LOOKOUT TOWER!) ===
+      drawIsoTexturedBox(ctx, wx + 6, wz - 84, 0, 108, 72, 76, {
+        topMat: "alpine_terracotta",
+        wallMat: "chalet_timber",
+        roofStyle: "chalet",
+        roofMat: "alpine_terracotta",
+        roofH: 28,
         windows: true,
-        groundArcade: true,
+        flowerBoxes: true,
         shadow: true
       }, camX, camZ);
-      // Projecting Central Neo-Baroque Opera Portico + Paired Columns + Semicircular Sculpted Tympanum!
-      drawIsoTexturedBox(ctx, wx + 26, wz - 22, 0, 72, 22, 146, {
-        topMat: "copper_roof",
-        wallMat: "#f8fafc",
-        windows: false,
-        shadow: false,
-        relief: false
-      }, camX, camZ);
-      for (const aOff of [33, 53, 73]) {
-        drawArchOpeningU(wx + aOff, wz + 0.6, 4, 16, 44, "#451a03", "#facc15", false);
-        drawArchOpeningU(wx + aOff, wz + 0.6, 62, 16, 42, "#fef08a", "#cbd5e1", false);
-      }
-      const pdL = projectIso(wx + 24, wz + 1, 146, camX, camZ);
-      const pdC = projectIso(wx + 62, wz + 1, 174, camX, camZ);
-      const pdR = projectIso(wx + 100, wz + 1, 146, camX, camZ);
+      // Iconic Steel Lattice Uetliberg Aussichtsturm (Lookout Tower, left wing)
+      const lkB = projectIso(wx + 24, wz - 58, 74, camX, camZ);
+      const lkT = projectIso(wx + 24, wz - 58, 178, camX, camZ);
       ctx.save();
-      ctx.fillStyle = "#f1f5f9";
-      ctx.strokeStyle = "#ca8a04";
-      ctx.lineWidth = 2.0;
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.moveTo(pdL.sx, pdL.sy);
-      ctx.quadraticCurveTo(pdC.sx, pdC.sy - 16, pdR.sx, pdR.sy);
+      ctx.moveTo(lkB.sx - 12, lkB.sy); ctx.lineTo(lkT.sx - 5, lkT.sy);
+      ctx.moveTo(lkB.sx + 12, lkB.sy); ctx.lineTo(lkT.sx + 5, lkT.sy);
+      for (let t = 0.2; t <= 0.85; t += 0.22) {
+        const lx = lkB.sx - 12 + 7 * t;
+        const rx = lkB.sx + 12 - 7 * t;
+        const y0 = lkB.sy + (lkT.sy - lkB.sy) * t;
+        const y1 = lkB.sy + (lkT.sy - lkB.sy) * Math.min(1, t + 0.2);
+        ctx.moveTo(lx, y0); ctx.lineTo(rx, y1);
+        ctx.moveTo(rx, y0); ctx.lineTo(lx, y1);
+      }
+      ctx.stroke();
+      // Cantilevered Lookout Deck + Swiss Flag
+      ctx.fillStyle = "#334155";
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 1.6;
+      ctx.fillRect(lkT.sx - 14, lkT.sy - 6, 28, 8);
+      ctx.strokeRect(lkT.sx - 14, lkT.sy - 6, 28, 8);
+      // Iconic 187m Swisscom Uetliberg Fernsehturm TV Tower (tapered concrete shaft + dual pods + red/white striped antenna spire!)
+      const tvB = projectIso(wx + 88, wz - 54, 72, camX, camZ);
+      const tvMid = projectIso(wx + 88, wz - 54, 212, camX, camZ);
+      const tvTop = projectIso(wx + 88, wz - 54, 316, camX, camZ);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(tvB.sx - 11, tvB.sy);
+      ctx.lineTo(tvMid.sx - 5, tvMid.sy);
+      ctx.lineTo(tvMid.sx + 5, tvMid.sy);
+      ctx.lineTo(tvB.sx + 11, tvB.sy);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // Golden Opera Lyre Emblem atop Pediment
-      ctx.fillStyle = "#facc15";
-      ctx.beginPath(); ctx.arc(pdC.sx, pdC.sy - 8, 5, 0, Math.PI * 2); ctx.fill();
+      // Twin cantilevered concrete transmitter platforms
+      for (const pyOff of [0, -18]) {
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillRect(tvMid.sx - 16, tvMid.sy + pyOff - 4, 32, 7);
+        ctx.strokeRect(tvMid.sx - 16, tvMid.sy + pyOff - 4, 32, 7);
+      }
+      // Red-and-white striped broadcast mast
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 4.6;
+      ctx.beginPath();
+      ctx.moveTo(tvMid.sx, tvMid.sy - 20);
+      ctx.lineTo(tvTop.sx, tvTop.sy);
+      ctx.stroke();
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 4.6;
+      ctx.setLineDash([10, 10]);
+      ctx.beginPath();
+      ctx.moveTo(tvMid.sx, tvMid.sy - 20);
+      ctx.lineTo(tvTop.sx, tvTop.sy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const blinkOn = Math.sin((time || 0) * 0.005) > -0.2;
+      ctx.fillStyle = blinkOn ? "#ef4444" : "#7f1d1d";
+      ctx.beginPath(); ctx.arc(tvTop.sx, tvTop.sy - 3, 4.2, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
-      drawLandmarkPlaque(wx + 62, wz - 36, 206, "🎭 OPERNHAUS ZÜRICH");
+      drawLandmarkPlaque(wx + 60, wz - 54, 336, "🗼 UETLIBERG KULM • 871m");
+    } else if (style === "opernhaus") {
+      // === 1c. REAL OPERNHAUS ZÜRICH (FELLNER & HELMER, 1891 — BRIGHT CREAM-WHITE SYMMETRICAL NEO-BAROQUE PALACE ON SECHSELÄUTENPLATZ!) ===
+      // Raised rear stage fly-tower (Bühnenturm)
+      drawIsoTexturedBox(ctx, wx + 26, wz - 88, 72, 72, 34, 54, {
+        topMat: "#2b3646", wallUMat: "#ede9df", wallVMat: "#d6d0c4", windows: false, shadow: false, relief: false
+      }, camX, camZ);
+      // Wide symmetrical cream-white Neo-Baroque main palace & corner pavilions
+      drawIsoTexturedBox(ctx, wx + 2, wz - 72, 0, 124, 58, 84, {
+        topMat: "#2b3646", wallUMat: "#f5f2ea", wallVMat: "#dbd5c7", windows: true, shadow: true, relief: false
+      }, camX, camZ);
+      // Twin dark-slate curved Neo-Baroque corner pavilion domes
+      ctx.save();
+      for (const dx of [wx + 18, wx + 108]) {
+        const dp = projectIso(dx, wz - 42, 84, camX, camZ);
+        ctx.fillStyle = "#2b3646"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(dp.sx - 18, dp.sy); ctx.quadraticCurveTo(dp.sx - 14, dp.sy - 26, dp.sx, dp.sy - 30);
+        ctx.quadraticCurveTo(dp.sx + 14, dp.sy - 26, dp.sx + 18, dp.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+      // Projecting Central Portico (Mittelrisalit) with triple arches, paired columns & classical triangular pediment!
+      drawIsoTexturedBox(ctx, wx + 32, wz - 22, 0, 62, 22, 92, {
+        topMat: "#f5f2ea", wallUMat: "#f8f6f0", wallVMat: "#dfd9cc", windows: false, shadow: false, relief: false
+      }, camX, camZ);
+      for (const aOff of [38, 56, 74]) {
+        drawArchOpeningU(wx + aOff, wz + 0.6, 2, 13, 28, "#3b2f2f", "#cbd5e1", false);
+        drawArchOpeningU(wx + aOff, wz + 0.6, 40, 13, 34, "#fef08a", "#ffffff", false);
+      }
+      const pdL = projectIso(wx + 30, wz + 1, 92, camX, camZ);
+      const pdC = projectIso(wx + 63, wz + 1, 118, camX, camZ);
+      const pdR = projectIso(wx + 96, wz + 1, 92, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#f8f6f0"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(pdL.sx, pdL.sy); ctx.lineTo(pdC.sx, pdC.sy); ctx.lineTo(pdR.sx, pdR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ca8a04"; ctx.beginPath(); ctx.arc(pdC.sx, pdC.sy - 5, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawLandmarkPlaque(wx + 62, wz - 36, 152, "🎭 OPERNHAUS ZÜRICH");
     } else if (style === "landesmuseum") {
       // === 1d. REAL LANDESMUSEUM ZÜRICH (FAIRYTALE NEO-GOTHIC CHÂTEAU WITH STEEP BLUE-SLATE CONICAL TURRETS!) ===
       drawIsoTexturedBox(ctx, wx + 6, wz - 84, 0, 110, 74, 142, {
@@ -5034,44 +6038,30 @@
       }
       drawLandmarkPlaque(wx + 58, wz - 41, 298, "🕰️ ZYTTURM ZUG");
     } else if (style === "eth_dome") {
-      // === 9. REAL ETH ZÜRICH SEMPER HAUPTGEBÄUDE (TRIUMPHAL ARCH LOGGIA + CORINTHIAN PEDIMENT + RIBBED CUPOLA DOME & WHITE LANTERN!) ===
-      drawIsoTexturedBox(ctx, wx + 4, wz - 90, 0, 116, 84, 148, {
-        topMat: "slate_roof",
-        wallMat: "zurich_limestone",
-        groundArcade: true,
-        windows: true,
-        shadow: true
+      // === 9. REAL ETH ZÜRICH SEMPER HAUPTGEBÄUDE (BERNER SANDSTONE RENAISSANCE PALACE + TRIPLE LOGGIA + DARK BRONZE CUPOLA DOME!) ===
+      drawIsoTexturedBox(ctx, wx + 2, wz - 84, 0, 124, 74, 112, {
+        topMat: "#334155", wallUMat: "#cfc8b6", wallVMat: "#b2aa96", groundArcade: true, windows: true, shadow: true
       }, camX, camZ);
-      // Central Semper Triumphal Projection + Triple Arched Loggia + Triangular Classical Pediment
-      drawIsoTexturedBox(ctx, wx + 28, wz - 16, 0, 68, 14, 154, { topMat: "zurich_limestone", wallMat: "#f1f5f9", windows: false, shadow: false, relief: false }, camX, camZ);
-      for (const aOff of [35, 55, 75]) {
-        drawArchOpeningU(wx + aOff, wz - 1.4, 52, 14, 48, "#1e293b", "#cbd5e1", false);
+      drawIsoTexturedBox(ctx, wx + 32, wz - 22, 0, 64, 18, 124, {
+        topMat: "#d8d2c2", wallUMat: "#dcd6c6", wallVMat: "#bcb4a0", windows: false, shadow: false, relief: false
+      }, camX, camZ);
+      for (const aOff of [38, 56, 74]) {
+        drawArchOpeningU(wx + aOff, wz - 3.4, 48, 13, 44, "#1e293b", "#f1ede2", false);
       }
-      const pL = projectIso(wx + 24, wz - 1, 154, camX, camZ);
-      const pC = projectIso(wx + 62, wz - 1, 178, camX, camZ);
-      const pR = projectIso(wx + 100, wz - 1, 154, camX, camZ);
+      // Gustav Gull Octagonal Drum + Dark Weathered-Bronze Ribbed Cupola Dome + Stone Lantern!
+      drawIsoTexturedBox(ctx, wx + 36, wz - 68, 112, 56, 44, 34, { topMat: "#38414a", wallUMat: "#d4cebe", wallVMat: "#b2aa96", shadow: false, relief: false }, camX, camZ);
+      const dB = projectIso(wx + 64, wz - 46, 146, camX, camZ);
       ctx.save();
-      ctx.fillStyle = "#e7e5e4"; ctx.strokeStyle = "#44403c"; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(pL.sx, pL.sy); ctx.lineTo(pC.sx, pC.sy); ctx.lineTo(pR.sx, pR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.restore();
-      // Iconic Semper Drum + Ribbed Greenish-Grey Cupola Dome + White Stone Lantern!
-      drawIsoTexturedBox(ctx, wx + 32, wz - 72, 148, 60, 48, 36, { topMat: "copper_roof", wallMat: "zurich_limestone", shadow: false, relief: false }, camX, camZ);
-      const dB = projectIso(wx + 62, wz - 48, 184, camX, camZ);
-      ctx.save();
-      ctx.fillStyle = "#3f7d6e"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.8;
+      ctx.fillStyle = "#333d47"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(dB.sx - 36, dB.sy + 4);
-      ctx.quadraticCurveTo(dB.sx - 30, dB.sy - 44, dB.sx, dB.sy - 54);
-      ctx.quadraticCurveTo(dB.sx + 30, dB.sy - 44, dB.sx + 36, dB.sy + 4);
+      ctx.moveTo(dB.sx - 34, dB.sy + 3);
+      ctx.quadraticCurveTo(dB.sx - 30, dB.sy - 46, dB.sx, dB.sy - 56);
+      ctx.quadraticCurveTo(dB.sx + 30, dB.sy - 46, dB.sx + 34, dB.sy + 3);
       ctx.closePath(); ctx.fill(); ctx.stroke();
-      // White stone cupola lantern on top
-      ctx.fillStyle = "#f8fafc";
-      ctx.fillRect(dB.sx - 8, dB.sy - 68, 16, 16);
-      ctx.strokeRect(dB.sx - 8, dB.sy - 68, 16, 16);
-      ctx.fillStyle = "#2d8a72";
-      ctx.beginPath(); ctx.arc(dB.sx, dB.sy - 68, 8, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#e2ddd0"; ctx.fillRect(dB.sx - 8, dB.sy - 70, 16, 16); ctx.strokeRect(dB.sx - 8, dB.sy - 70, 16, 16);
+      ctx.fillStyle = "#333d47"; ctx.beginPath(); ctx.arc(dB.sx, dB.sy - 70, 8, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.restore();
-      drawLandmarkPlaque(wx + 62, wz - 44, 272, "🏛️ ETH ZÜRICH");
+      drawLandmarkPlaque(wx + 64, wz - 42, 238, "🏛️ ETH ZÜRICH • HAUPTGEBÄUDE");
     } else if (style === "zoo_masoala") {
       // === 10. REAL ZOO ZÜRICH MASOALA RAINFOREST GLASS VAULT (TUBULAR-STEEL ETFE RIBBED ARCH OVER MADAGASCAR PALMS!) ===
       drawIsoTexturedBox(ctx, wx + 4, wz - 90, 0, 116, 86, 56, { topMat: "alpine_grass", wallMat: "zurich_limestone", shadow: true, relief: false }, camX, camZ);
@@ -5793,8 +6783,8 @@
     if (zone.id === 22 || zone.airportCode === "SFO") return "airport_sfo";
     if (zone.id === 139) return "airport_sjc";
     if (zone.id === 132) return "sf_ferry_bart";
-    if (zone.id === 133) return "bart_station";
-    if (zone.id === 134 || zone.id === 135 || zone.id === 136 || zone.id === 137 || zone.id === 23 || zone.id === 138) return "caltrain_station";
+    if (zone.id === 133 || zone.id === 143 || zone.id === 146) return "bart_station";
+    if (zone.id === 134 || zone.id === 135 || zone.id === 136 || zone.id === 137 || zone.id === 23 || zone.id === 138 || zone.id === 142 || zone.id === 145) return "caltrain_station";
     // Authentic International World City Stations & Terminals (ALL 31 World Cities!)
     if (zone.id === 24) return "intl_shanghai_hub";
     if (zone.id === 124) return "intl_beijing_hub";
@@ -5807,22 +6797,60 @@
     if (zone.id === 4 || zone.airportCode === "ZRH") return "airport_zrh";
     if (zone.id === 12 || zone.airportCode === "BSL") return "airport_bsl";
     if (zone.id === 15 || zone.airportCode === "GVA") return "airport_gva";
+
+    // === REAL-LIFE BESPOKE SWISS RAILWAY STATIONS (ALL MAJOR HUBS & CANTON CAPITALS!) ===
+    // 1. Zürich S-Bahn & SZU Network (Each Iconic Zürich Station Rendered Individually!)
     if (zone.id === 0 || (city.includes("ZÜRICH") && sName.includes("HB"))) return "zurich_hb";
-    if (zone.id === 6 || city.includes("LUZERN") || canton === "LU") return "luzern";
-    if (zone.id === 10 || city.includes("BASEL") || canton === "BS") return "basel_sbb";
-    if (zone.id === 54 || city.includes("ZUG") || canton === "ZG") return "zug";
-    if (zone.id === 45 || city.includes("BERN")) return "bern";
-    if (zone.id === 13 || city.includes("GENÈVE") || canton === "GE") return "geneva";
-    if (zone.id === 61 || city.includes("ST. GALLEN")) return "stgallen";
-    if (zone.id === 52 || city.includes("LAUSANNE")) return "lausanne";
-    if (zone.id === 16 || city.includes("LUGANO") || canton === "TI") return "lugano";
-    if (city.includes("ZÜRICH") || canton === "ZH") {
-      // Only REAL Zürich S-Bahn stations (Oerlikon 31, Stadelhofen 28, Hardbrücke/Prime 18, Altstetten 32, Sihlwald 66, Uetliberg 30) render SBB S-Bahn stations!
-      // Landmarks like Bahnhofstrasse, ETH, Zoo, Grossmünster, Bürkliplatz & Google render real VBZ / ZVV Glass Tram & Bus Haltestellen!
-      if ([18, 28, 30, 31, 32, 66].includes(zone.id)) return "zurich_local";
-      return "vbz_stop";
-    }
-    return "alpine";
+    if (zone.id === 147) return "zurich_enge";          // 1927 Gebrüder Pfister Semicircular Ticino-Granite Colonnade (Tessinerplatz)
+    if (zone.id === 28) return "zurich_stadelhofen";    // 1990 Santiago Calatrava Ribbed White-Concrete & Glass Spine Canopy
+    if (zone.id === 31) return "zurich_oerlikon";       // 1914 Stone Headhouse + 2016 10:8 Architekten Glowing Teal-Glass Canopies
+    if (zone.id === 18) return "zurich_hardbruecke";    // 1982 Concrete Viaduct Underpass Hub Beneath Hardbrücke Highway Deck
+    if (zone.id === 32) return "zurich_altstetten";     // Max Vogt Brutalist Board-Formed Concrete Pavilion + Sleek Platform Roof
+    if (zone.id === 30 || zone.id === 66) return "zurich_szu"; // SZU S10 Uetliberg & S4 Sihlwald Orange-Red Forest Commuter Stations
+
+    // 2. Switzerland's Major National City Termini (Strictly Scoped to the Actual Main Station Zone — NEVER Cloned at Non-SBB Landmarks!)
+    if (zone.id === 6) return "luzern";                 // Calatrava Winged White Glass Portico + Freestanding 1896 Torbogen
+    if (zone.id === 10) return "basel_sbb";             // 1907 Cream-Ochre Neo-Baroque Limestone Palace + Twin Copper Cupolas
+    if (zone.id === 54) return "zug";                   // Contemporary Glass Hall + Luminous Shifting-Color LED Light-Art Cube
+    if (zone.id === 45) return "bern";                  // Berner Sandstein + Sweeping Turquoise Glass "Baldachin" Wave on Y-Columns
+    if (zone.id === 13) return "geneva";                // 1931 Julien Flegenheimer Fluted Limestone Art-Deco Gare Cornavin
+    if (zone.id === 52) return "lausanne";              // 1916 Monod & Laverrière Asymmetric Verticalist Limestone + Copper Mansard
+    if (zone.id === 61) return "stgallen";              // 1913 Jugendstil Sandstone Hall + Green-Copper Clock Ridge-Turret
+    if (zone.id === 16) return "lugano";                // Mediterranean Terracotta FFS Headhouse + 2016 Panoramic Glass Terrace
+
+    // 3. Newly Researched Iconic Real-Life Swiss City, Canton & Alpine Stations!
+    if (zone.id === 46) return "aarau";                 // Vehovar & Jauslin "Wolke" Sky-Blue ETFE Air-Cushion Cloud Roof + Sky Oculus
+    if (zone.id === 65) return "chur";                  // 1992 Brosi/Obrist + Peter Rice Arched Tubular-Steel & Glass Postautodeck Vault
+    if (zone.id === 34) return "interlaken_ost";        // 1874 3-Story Bernese Oberland Station with Stepped Dutch Gables (Treppengiebel)
+    if (zone.id === 80) return "st_moritz";             // 1928 Nicolaus Hartmann Engadin Heimatstil Cube + Corner Uhrturm + RhB Red
+    if (zone.id === 78) return "zermatt";               // Matterhorn Gotthard Bahn (MGB) & GGB Snow-Shed Valais Timber/Concrete Gateway
+    if (zone.id === 81) return "bellinzona";            // Luigi Snozzi "Porta del Ticino" Terracotta Gotthardbahn + Luminous Glass Hall
+    if (zone.id === 51) return "neuchatel";             // 1937 Fernand Decker Golden Hauterive Jura-Limestone Moderne Horizontal Facade
+    if (zone.id === 48) return "fribourg";              // Historic Bilingual Molasse Sandstone (FRIBOURG/FREIBURG) + Daylight Perrondach
+    if (zone.id === 97) return "olten";                 // 1935 Ramseyer "Neues Bauen" Modernist Rail Crossroad + Glass Light-Lanterns
+    if (zone.id === 59) return "schaffhausen";          // 1857/1869 Neo-Classical Pale Limestone SBB/DB Border Station + Pediment
+    if (zone.id === 79) return "montreux";              // Eugène Jost Belle Époque Riviera Station + Ornate Turquoise/Gold Glass Canopies
+    if (zone.id === 104) return "baden";                // 1847 Ferdinand Stadler Oldest Swiss Station + Modern Glass Metron Langhaus
+    if (zone.id === 110) return "brig";                 // 1906 Simplon Stone Hall + Luigi Snozzi "Linie" Minimalist MGB Forecourt Roof
+    if (zone.id === 77) return "thun";                  // Bernese Oberland Sandstone Heritage Hall + Sweeping White-Steel BLS Concourse
+    if (zone.id === 53) return "sion";                  // 1953-60 Beboux Postwar Valais Modernist Brise-Soleil & Transparent Hall
+    if (zone.id === 64) return "glarus";                // 1903 Karl August Hiller Arched-Roof Heritage Stone Station + Corner Tower
+    if (zone.id === 83) return "rapperswil";            // 1895 Hiller Neo-Renaissance Lakeside Sandstone + 2014 Corten-Steel Signal Box
+    if (zone.id === 73) return "arth_goldau";           // Gotthard Wedge Junction (Keilbahnhof) + Scheiwiller Converging Angular Canopies
+    if (zone.id === 56) return "altdorf";               // Buchner Bründler Contemporary Structural Concrete Grid Gotthard Cantonal Station
+    if (zone.id === 105) return "locarno";              // Muralto Warm Ticino Stone Italianate Arched Station + Centovallina Portal
+    if (zone.id === 49) return "liestal";               // Burkard Meyer Elongated Horizontal 4-Story Modern SBB Ensemble + Platform Roof
+
+    // 4. Non-SBB Municipal Tram, Bus, Metro & Ferry Stops (No Fake Duplicate SBB Palaces!)
+    if (city.includes("ZÜRICH") || canton === "ZH") return "vbz_stop";
+    if ([7, 11, 14, 17, 76, 86, 87, 89, 91, 94, 98, 99, 101, 106, 107].includes(zone.id)) return "swiss_city_stop";
+
+    // 5. Authentic Regional Swiss Station Archetypes (Cantonal Sandstone / Mittelland-Lakeside SBB / High-Alpine RhB & MGB!)
+    if ([47, 50, 60, 90].includes(zone.id)) return "swiss_heritage_sandstone"; // Solothurn, Delémont, Frauenfeld (Wanner!), La Chaux-de-Fonds
+    if ([55, 57, 58, 62, 74, 75, 82, 88, 92, 96, 100, 103, 108].includes(zone.id)) return "swiss_lakeside_sbb";
+    if ([63, 67, 68, 70, 84, 85, 93, 95, 102, 109].includes(zone.id)) return "swiss_rhb_alpine";
+
+    return "swiss_lakeside_sbb";
   }
 
   // --- BESPOKE 3D AIR TRAFFIC CONTROL (ATC) TOWERS FOR WORLD AIRPORTS! ---
@@ -6904,11 +7932,78 @@
       }, camX, camZ);
       drawSisterRoof((t, isF) => sH - 6 + Math.sin(t * Math.PI) * 20 + (isF ? 8 : 0), "#f1f5f9", isSin ? "#15803d" : "#b45309", "#1e293b");
     } else if (sArch === "zrh_circle") {
-      // Zürich Airport "The Circle" (Riken Yamamoto) Sloped White-Aluminum & Faceted Glass Wing
-      drawIsoTexturedBox(ctx, x + 4, z + 14, 0, w - 8, d - 16, sH, {
-        topMat: "#f8fafc", wallMat: "modern_glass", windows: false, isNight, shadow: true
-      }, camX, camZ);
-      drawSisterRoof((t) => sH + (1 - t) * 18, "#f8fafc", "#0369a1", "#334155");
+      // === ZÜRICH AIRPORT "THE CIRCLE" (RIKEN YAMAMOTO, 2020) + BUTZENBÜEL HILLSIDE "DER PARK" ===
+      // 1) Lush Green Landscaped Butzenbüel Hillside ("Der Park" 80,000 m²) rising behind the curved crescent!
+      const pk0 = projectIso(x - 6, z - 8, 2, camX, camZ), pk1 = projectIso(x + w + 6, z - 8, 2, camX, camZ);
+      const pk2 = projectIso(x + w + 6, z + 52, 2, camX, camZ), pk3 = projectIso(x - 6, z + 52, 2, camX, camZ);
+      const pkCrest = projectIso(x + w * 0.5, z + 4, 48, camX, camZ);
+      ctx.save();
+      const pkG = ctx.createLinearGradient(pkCrest.sx, pkCrest.sy, pkCrest.sx, pk2.sy);
+      pkG.addColorStop(0, "#15803d"); pkG.addColorStop(0.55, "#22c55e"); pkG.addColorStop(1, "#166534");
+      ctx.fillStyle = pkG; ctx.strokeStyle = "#14532d"; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(pk3.sx, pk3.sy); ctx.quadraticCurveTo(pk0.sx + 24, pkCrest.sy + 10, pkCrest.sx, pkCrest.sy);
+      ctx.quadraticCurveTo(pk1.sx - 24, pkCrest.sy + 10, pk2.sx, pk2.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Park trees along the Butzenbüel hillside promenade
+      for (let ti = 0; ti < 7; ti++) {
+        const tp = projectIso(x + 24 + ti * ((w - 48) / 6), z + 10 + (ti % 2) * 10, 26 + Math.sin((ti / 6) * Math.PI) * 18, camX, camZ);
+        ctx.fillStyle = ti % 2 === 0 ? "#166534" : "#15803d";
+        ctx.beginPath(); ctx.arc(tp.sx, tp.sy - 6, 9, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+
+      // 2) Riken Yamamoto's Sweeping Crescent-Shaped Complex split into 3 Bright Volumes separated by Open-Air Glass-Roofed "Gassen" (Niederdorf-style Alleys!)
+      // Drawn strictly East-to-West (+wx FIRST, -wx LAST): Hyatt Place East -> Central Hauptplatz/Convention -> Hyatt Regency West!
+      const cSegs = [
+        { ox: Math.round(w * 0.67), sw: Math.round(w * 0.31), zOff: 16, h: sH + 10, accent: "#0284c7" }, // East Wing (Hyatt Place / Swiss Med)
+        { ox: Math.round(w * 0.35), sw: Math.round(w * 0.28), zOff: 22, h: sH + 18, accent: "#0ea5e9" }, // Center Hauptplatz & Convention Dome
+        { ox: 4,                    sw: Math.round(w * 0.27), zOff: 14, h: sH + 8,  accent: "#38bdf8" }  // West Wing (Hyatt Regency)
+      ];
+      for (const seg of cSegs) {
+        drawIsoTexturedBox(ctx, x + seg.ox, z + seg.zOff, 0, seg.sw, d - seg.zOff - 2, seg.h, {
+          topMat: "#f8fafc", wallMat: "modern_glass", windows: true, isNight, shadow: true
+        }, camX, camZ);
+        // Dramatic Overhanging Crescent Upper Glass-and-White-Aluminum Wave Cantilever + Ultra-Slender Swiss Precast Columns!
+        const fz = z + d - 1.4;
+        const cBL = projectIso(x + seg.ox - 3, fz, seg.h - 28, camX, camZ);
+        const cBR = projectIso(x + seg.ox + seg.sw + 3, fz, seg.h - 28, camX, camZ);
+        const cTR = projectIso(x + seg.ox + seg.sw + 5, fz + 8, seg.h + 10, camX, camZ);
+        const cTL = projectIso(x + seg.ox - 5, fz + 8, seg.h + 10, camX, camZ);
+        ctx.save();
+        const wg = ctx.createLinearGradient(cBL.sx, cTL.sy, cBR.sx, cBL.sy);
+        wg.addColorStop(0, "rgba(241, 245, 249, 0.90)"); wg.addColorStop(0.5, "rgba(186, 230, 253, 0.84)"); wg.addColorStop(1, "rgba(226, 232, 240, 0.90)");
+        ctx.fillStyle = wg; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(cBL.sx, cBL.sy); ctx.lineTo(cBR.sx, cBR.sy); ctx.lineTo(cTR.sx, cTR.sy); ctx.lineTo(cTL.sx, cTL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Slender Crisp White Precast Swiss Columns ("Swissness" rhythm!) across the entire street facade
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6;
+        for (let ci = 0; ci <= 6; ci++) {
+          const cxP = x + seg.ox + (ci / 6) * seg.sw;
+          const b0 = projectIso(cxP, fz + 0.6, 4, camX, camZ), b1 = projectIso(cxP, fz + 5.0, seg.h + 8, camX, camZ);
+          ctx.beginPath(); ctx.moveTo(b0.sx, b0.sy); ctx.lineTo(b1.sx, b1.sy); ctx.stroke();
+        }
+        // Horizontal white solar-louvre bands
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.72)"; ctx.lineWidth = 1.4;
+        for (const ly of [seg.h - 14, seg.h - 2, seg.h + 8]) {
+          const l0 = projectIso(x + seg.ox - 3, fz + 4, ly, camX, camZ), l1 = projectIso(x + seg.ox + seg.sw + 3, fz + 4, ly, camX, camZ);
+          ctx.beginPath(); ctx.moveTo(l0.sx, l0.sy); ctx.lineTo(l1.sx, l1.sy); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      // 3) Overarching Translucent Glass Sky-Roofs & Elevated Bridges spanning the open internal "Gassen" Alleys!
+      ctx.save();
+      for (const gx of [x + Math.round(w * 0.31), x + Math.round(w * 0.63)]) {
+        const g0 = projectIso(gx - 12, z + d - 2, sH + 6, camX, camZ), g1 = projectIso(gx + 16, z + d - 2, sH + 6, camX, camZ);
+        const g2 = projectIso(gx + 16, z + 26, sH + 16, camX, camZ), g3 = projectIso(gx - 12, z + 26, sH + 16, camX, camZ);
+        ctx.fillStyle = "rgba(186, 230, 253, 0.56)"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(g0.sx, g0.sy); ctx.lineTo(g1.sx, g1.sy); ctx.lineTo(g2.sx, g2.sy); ctx.lineTo(g3.sx, g3.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      // Subtle "DER PARK" hilltop badge behind The Circle!
+      if (window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+        const pkLbl = projectIso(x + w * 0.5, z + 4, 62, camX, camZ);
+        window.ZCR.drawRoundedBox(ctx, pkLbl.sx - 44, pkLbl.sy - 8, 88, 16, 4, "rgba(20, 83, 45, 0.88)", "#86efac", 1.2);
+        window.ZCR.drawCrispText(ctx, "🌲 DER PARK", pkLbl.sx, pkLbl.sy + 3, { size: 8.6, align: "center", family: window.ZCR.FONT_MONO, color: "#dcfce7", outline: null });
+      }
+      ctx.restore();
     } else if (sArch === "ams_plaza_west") {
       // Continuous Horizontal Schiphol Plaza + Iconic Yellow Fascia Band
       drawIsoTexturedBox(ctx, x + 4, z + 14, 0, w - 8, d - 16, sH - 8, {
@@ -7632,7 +8727,7 @@
       drawIsoTexturedBox(ctx, x, z + 34, 0, w, d - 34, 130, {
         topMat: "slate_roof",
         wallMat: "zurich_limestone",
-        roofStyle: "mansard",
+        roofStyle: "hipped",
         roofMat: "slate_roof",
         roofH: 36,
         windows: true,
@@ -7660,7 +8755,7 @@
       }
       // Grand Central Neo-Baroque Arched Hall Pavilion with Giant Semicircular Window & Sculpted Pediment!
       drawIsoTexturedBox(ctx, doorX - 82, z + 24, 0, 164, d - 18, 166, {
-        topMat: "slate_roof", wallMat: "#ece5d5", roofStyle: "mansard", roofMat: "slate_roof", roofH: 38, windows: false, doorCenterX: doorX, isNight, shadow: true
+        topMat: "slate_roof", wallMat: "#ece5d5", roofStyle: "hipped", roofMat: "slate_roof", roofH: 34, windows: false, doorCenterX: doorX, isNight, shadow: true
       }, camX, camZ);
       // Wide Projecting Wrought-Iron & Glass Art-Nouveau Entrance Canopy stretching across Basel SBB!
       const cvL = projectIso(doorX - 118, doorZ + 22, 54, camX, camZ);
@@ -7709,9 +8804,9 @@
       drawIsoTexturedBox(ctx, x, z + 28, 0, w, d - 34, 134, {
         topMat: "terracotta_roof",
         wallMat: "bern_sandstone",
-        roofStyle: "gable",
+        roofStyle: "hipped",
         roofMat: "terracotta_roof",
-        roofH: 30,
+        roofH: 28,
         windows: true,
         groundArcade: true,
         doorCenterX: doorX,
@@ -7753,52 +8848,84 @@
         time
       }, camX, camZ);
       drawStationSignAndClock("BERN BAHNHOF  SBB", "#991b1b", "#fef08a", 142, 112);
-    } else if (stationStyle === "geneva" || stationStyle === "lausanne") {
-      // === 6. REAL GENÈVE-CORNAVIN (1931 FLUTED LIMESTONE ART-DECO PILASTERS) / GARE DE LAUSANNE (MONUMENTAL CFF MANSARD!) ===
-      const isGva = stationStyle === "geneva";
+    } else if (stationStyle === "geneva") {
+      // === 6a. REAL GENÈVE-CORNAVIN (1931 JULIEN FLEGENHEIMER FLUTED LIMESTONE ART-DECO PILASTERS + FLAT CORNICE!) ===
       drawVaultedGlassTrainShed(x + 24, z - 20, w - 48, d * 0.58, 92, 54, "rgba(186, 230, 253, 0.52)");
       drawIsoTexturedBox(ctx, x, z + 30, 0, w, d - 30, 146, {
         topMat: "slate_roof",
-        wallMat: isGva ? "#f1ece1" : "zurich_limestone",
-        roofStyle: isGva ? null : "mansard",
-        roofMat: "slate_roof",
-        roofH: 40,
+        wallMat: "#f1ece1",
         windows: true,
         groundArcade: true,
         doorCenterX: doorX,
         isNight,
         shadow: true
       }, camX, camZ);
-      if (isGva) {
-        // Signature Julien Flegenheimer Vertical Fluted Limestone Pilasters across Cornavin Facade!
-        ctx.save();
-        ctx.strokeStyle = "#d6d3d1"; ctx.lineWidth = 5;
-        for (let px = x + 22; px < x + w - 18; px += 34) {
-          if (Math.abs(px - doorX) < 54) continue;
-          const pB = projectIso(px, doorZ + 1, 14, camX, camZ);
-          const pT = projectIso(px, doorZ + 1, 140, camX, camZ);
-          ctx.beginPath(); ctx.moveTo(pB.sx, pB.sy); ctx.lineTo(pT.sx, pT.sy); ctx.stroke();
-        }
-        ctx.restore();
+      // Signature Julien Flegenheimer Vertical Fluted Limestone Pilasters across Cornavin Facade!
+      ctx.save();
+      ctx.strokeStyle = "#d6d3d1"; ctx.lineWidth = 5;
+      for (let px = x + 22; px < x + w - 18; px += 34) {
+        if (Math.abs(px - doorX) < 54) continue;
+        const pB = projectIso(px, doorZ + 1, 14, camX, camZ);
+        const pT = projectIso(px, doorZ + 1, 140, camX, camZ);
+        ctx.beginPath(); ctx.moveTo(pB.sx, pB.sy); ctx.lineTo(pT.sx, pT.sy); ctx.stroke();
       }
+      ctx.restore();
       drawIsoArchedEntrance(ctx, doorX, doorZ, 102, 98, {
         label: "",
-        doorColor: isGva ? "rgba(234, 88, 12, 0.74)" : "rgba(21, 128, 61, 0.74)",
+        doorColor: "rgba(234, 88, 12, 0.74)",
         isNear,
-        prompt: isGva
-          ? loc({ en: "🚆 GARE CORNAVIN • CFF / TPG [E]", de: "🚆 GENF CORNAVIN • CFF / TPG [E]", zh: "🚆 日内瓦火车站 CORNAVIN • 乘车 [E]" })
-          : loc({ en: "🚆 GARE DE LAUSANNE • CFF / tl [E]", de: "🚆 BAHNHOF LAUSANNE • CFF / tl [E]", zh: "🚆 洛桑火车站 CFF • 乘车 [E]" }),
+        prompt: loc({ en: "🚆 GARE CORNAVIN • CFF / TPG [E]", de: "🚆 GENF CORNAVIN • CFF / TPG [E]", zh: "🚆 日内瓦火车站 CORNAVIN • 乘车 [E]" }),
         time
       }, camX, camZ);
-      drawStationSignAndClock(isGva ? "GARE CORNAVIN  CFF" : "GARE DE LAUSANNE CFF", isGva ? "#c2410c" : "#15803d", "#ffffff", 156, 124);
+      drawStationSignAndClock("GARE CORNAVIN  CFF", "#c2410c", "#ffffff", 156, 124);
+    } else if (stationStyle === "lausanne") {
+      // === 6b. REAL GARE DE LAUSANNE (1916 MONOD & LAVERRIÈRE — ASYMMETRIC VERTICALIST LIMESTONE PALACE + CURVED COPPER MANSARD CUPOLA + WIDE CFF CANOPY!) ===
+      drawVaultedGlassTrainShed(x + 20, z - 20, w - 40, d * 0.56, 94, 52, "rgba(186, 230, 253, 0.52)");
+      // Long East Wing (drawn first for Iso depth)
+      drawIsoTexturedBox(ctx, x + 150, z + 30, 0, w - 150, d - 30, 134, {
+        topMat: "copper_roof", wallMat: "zurich_limestone", roofStyle: "hipped", roofMat: "slate_roof", roofH: 30, windows: false, groundArcade: true, isNight, shadow: true
+      }, camX, camZ);
+      // Asymmetric Monumental Main Hall Pavilion centered on doorX with Verticalist Limestone Window Bays & Verdigris-Copper Cupola!
+      drawIsoTexturedBox(ctx, x, z + 24, 0, 186, d - 24, 152, {
+        topMat: "copper_roof", wallMat: "#eae2d0", roofStyle: "hipped", roofMat: "copper_roof", roofH: 34, windows: false, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Tall Verticalist Art-Nouveau Pier Window Bays along the entire 200m Lausanne Facade
+      ctx.save();
+      for (let vx = x + 18; vx < x + w - 18; vx += 28) {
+        if (Math.abs(vx - doorX) < 52) continue;
+        const maxH = vx < x + 180 ? 132 : 116;
+        const w0 = projectIso(vx, doorZ + 1.5, maxH, camX, camZ);
+        const w1 = projectIso(vx + 14, doorZ + 1.5, maxH, camX, camZ);
+        const w2 = projectIso(vx + 14, doorZ + 1.5, 42, camX, camZ);
+        const w3 = projectIso(vx, doorZ + 1.5, 42, camX, camZ);
+        ctx.fillStyle = isNight ? "rgba(253, 224, 71, 0.78)" : "#1e3a5f";
+        ctx.strokeStyle = "#f5f5f4"; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(w0.sx, w0.sy); ctx.lineTo(w1.sx, w1.sy); ctx.lineTo(w2.sx, w2.sy); ctx.lineTo(w3.sx, w3.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      // Sculpted Curved Pediment & Cantilevered Wrought-Iron Glass Canopy over Place de la Gare
+      const cFL = projectIso(doorX - 88, doorZ + 16, 56, camX, camZ);
+      const cFR = projectIso(doorX + 110, doorZ + 16, 56, camX, camZ);
+      const cBL = projectIso(doorX - 88, doorZ + 2, 64, camX, camZ);
+      const cBR = projectIso(doorX + 110, doorZ + 2, 64, camX, camZ);
+      ctx.fillStyle = "rgba(186, 230, 253, 0.68)"; ctx.strokeStyle = "#14532d"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(cFL.sx, cFL.sy); ctx.lineTo(cFR.sx, cFR.sy); ctx.lineTo(cBR.sx, cBR.sy); ctx.lineTo(cBL.sx, cBL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawIsoArchedEntrance(ctx, doorX, doorZ + 2, 98, 96, {
+        label: "",
+        doorColor: "rgba(21, 128, 61, 0.76)",
+        isNear,
+        prompt: loc({ en: "🚆 GARE DE LAUSANNE • CFF / MÉTRO M2 [E]", de: "🚆 BAHNHOF LAUSANNE • CFF / tl [E]", zh: "🚆 洛桑火车站 CFF • 乘车 [E]" }),
+        time
+      }, camX, camZ);
+      drawStationSignAndClock("GARE DE LAUSANNE  CFF", "#15803d", "#ffffff", 162, 128);
     } else if (stationStyle === "stgallen") {
       // === 7. REAL BAHNHOF ST. GALLEN (1913 JUGENDSTIL SANDSTONE TRIPLE-ARCH HALL + COPPER CLOCK RIDGE-TURRET!) ===
       drawIsoTexturedBox(ctx, x, z + 26, 0, w, d - 26, 138, {
         topMat: "terracotta_roof",
         wallMat: "stgallen_baroque",
-        roofStyle: "gable",
+        roofStyle: "hipped",
         roofMat: "terracotta_roof",
-        roofH: 42,
+        roofH: 40,
         windows: true,
         groundArcade: true,
         doorCenterX: doorX,
@@ -7821,13 +8948,13 @@
       }, camX, camZ);
       drawStationSignAndClock("BAHNHOF ST. GALLEN", "#15803d", "#ffffff", 148, 118);
     } else if (stationStyle === "lugano") {
-      // === 8. REAL STAZIONE DI LUGANO FFS (MEDITERRANEAN TERRACOTTA HEADHOUSE + PANORAMIC CANTILEVERED GLASS TERRACE!) ===
+      // === 8. REAL STAZIONE DI LUGANO FFS (MEDITERRANEAN TERRACOTTA HEADHOUSE + 2016 PANORAMIC CANTILEVERED GLASS TERRACE!) ===
       drawIsoTexturedBox(ctx, x, z + 26, 0, w, d - 26, 132, {
         topMat: "terracotta_roof",
         wallMat: "ticino_stucco",
-        roofStyle: "gable",
+        roofStyle: "hipped",
         roofMat: "terracotta_roof",
-        roofH: 34,
+        roofH: 32,
         windows: true,
         groundArcade: true,
         doorCenterX: doorX,
@@ -7843,7 +8970,988 @@
         prompt: loc({ en: "🚆 STAZIONE LUGANO FFS • TPL [E]", de: "🚆 BAHNHOF LUGANO FFS • TPL [E]", zh: "🚆 卢加诺火车站 FFS • 乘车 [E]" }),
         time
       }, camX, camZ);
-      drawStationSignAndClock(o.stationLabel || "STAZIONE LUGANO  FFS", "#b45309", "#fef08a", 144, 114);
+      drawStationSignAndClock("STAZIONE LUGANO  FFS", "#b45309", "#fef08a", 144, 114);
+    } else if (stationStyle === "zurich_enge") {
+      // === 8b. REAL BAHNHOF ZÜRICH ENGE (1927 GEBRÜDER PFISTER): TRUE CONCAVE SEMICIRCULAR TICINO-GRANITE COLONNADE EMBRACING TESSINERPLATZ! ===
+      // ZERO chimneys, ZERO dormers — smooth curved grey Tessiner Granit crescent with 7 rhythmic two-story monumental stone arches,
+      // recessed multi-pane arched windows, crisp continuous classical stone cornice, subtle low curved dark-copper roof & central SBB clock!
+      const arcSpan = 256;
+      const xL = Math.max(x - 10, doorX - arcSpan * 0.5);
+      const xR = xL + arcSpan;
+      const arcMidX = (xL + xR) * 0.5;
+      const curveDepth = 42;
+      const bodyDepth = 96;
+      const wallH = 136;
+      const roofCrownH = 158;
+      const frontZAt = (t) => doorZ + 2 - Math.sin(t * Math.PI) * curveDepth;
+
+      // 1. Semicircular Pale Ticino-Granite Forecourt Paving ("Tessinerplatz") directly embraced by the concave arc!
+      ctx.save();
+      ctx.beginPath();
+      const fp0 = projectIso(xL - 6, doorZ + 8, 0.5, camX, camZ);
+      ctx.moveTo(fp0.sx, fp0.sy);
+      for (let s = 0; s <= 14; s++) {
+        const t = s / 14;
+        const p = projectIso(xL + t * arcSpan, frontZAt(t) - 2, 0.5, camX, camZ);
+        ctx.lineTo(p.sx, p.sy);
+      }
+      const fpEnd = projectIso(xR + 6, doorZ + 8, 0.5, camX, camZ);
+      ctx.lineTo(fpEnd.sx, fpEnd.sy);
+      ctx.closePath();
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fill();
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      // Subtle radial Ticino-granite cobble rings on Tessinerplatz
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.42)";
+      ctx.lineWidth = 1.1;
+      for (const rf of [0.38, 0.72]) {
+        ctx.beginPath();
+        for (let s = 0; s <= 12; s++) {
+          const t = s / 12;
+          const rz = doorZ + 4 - Math.sin(t * Math.PI) * curveDepth * rf;
+          const p = projectIso(xL + 10 + t * (arcSpan - 20), rz, 0.8, camX, camZ);
+          if (s === 0) ctx.moveTo(p.sx, p.sy);
+          else ctx.lineTo(p.sx, p.sy);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 2. Low Matching Ticino-Granite East Wing (Seestrasse tangent wing, drawn FIRST as furthest +wx back!) — ZERO chimneys/dormers!
+      const eastX = xR - 4;
+      const eastW = Math.max(64, x + w - eastX - 10);
+      drawIsoTexturedBox(ctx, eastX, z + 34, 0, eastW, d - 34, 112, {
+        topMat: "#475569",
+        wallUMat: "#b8c0ca",
+        wallVMat: "#8e97a4",
+        windows: true,
+        isNight,
+        shadow: true,
+        relief: false
+      }, camX, camZ);
+      // Clean flat classical granite cornice bar on East wing
+      drawIsoTexturedBox(ctx, eastX - 2, z + 32, 112, eastW + 4, d - 30, 8, {
+        topMat: "#64748b", wallUMat: "#d6dce4", wallVMat: "#94a3b8", shadow: false, relief: false
+      }, camX, camZ);
+
+      // 3. Curved 7-Bay Semicircular Ticino-Granite Colonnade Crescent — drawn strictly RIGHT-TO-LEFT (bay 6 -> 0) for 100% exact Iso Painter's Order!
+      const bays = 7;
+      for (let bi = bays - 1; bi >= 0; bi--) {
+        const t0 = bi / bays;
+        const t1 = (bi + 1) / bays;
+        const tMid = (t0 + t1) * 0.5;
+        const wx0 = xL + t0 * arcSpan;
+        const wx1 = xL + t1 * arcSpan;
+        const wxM = xL + tMid * arcSpan;
+        const fz0 = frontZAt(t0);
+        const fz1 = frontZAt(t1);
+        const fzM = frontZAt(tMid);
+        const bz0 = Math.max(z + 8, fz0 - bodyDepth);
+        const bz1 = Math.max(z + 8, fz1 - bodyDepth);
+        const midZ0 = (fz0 + bz0) * 0.5;
+        const midZ1 = (fz1 + bz1) * 0.5;
+
+        // Subtle curved granite shading across the concave semicircle (sunlit East curve -> softly shaded West curve!)
+        const lumShift = Math.round((tMid - 0.5) * 18);
+        const wallR = 186 + lumShift;
+        const wallG = 191 + lumShift;
+        const wallB = 198 + lumShift;
+        const graniteFace = `rgb(${wallR}, ${wallG}, ${wallB})`;
+        const graniteLight = `rgb(${Math.min(238, wallR + 20)}, ${Math.min(241, wallG + 20)}, ${Math.min(246, wallB + 20)})`;
+
+        ctx.save();
+        // 3a. Curved Back-to-Ridge & Ridge-to-Parapet Low Dark-Copper/Slate Hipped Roof Crown (NO chimneys, NO dormers!)
+        const rb0 = projectIso(wx0, bz0, wallH + 2, camX, camZ);
+        const rb1 = projectIso(wx1, bz1, wallH + 2, camX, camZ);
+        const rr0 = projectIso(wx0, midZ0, roofCrownH, camX, camZ);
+        const rr1 = projectIso(wx1, midZ1, roofCrownH, camX, camZ);
+        const rf0 = projectIso(wx0, fz0 - 6, wallH + 4, camX, camZ);
+        const rf1 = projectIso(wx1, fz1 - 6, wallH + 4, camX, camZ);
+        ctx.fillStyle = "#334155";
+        ctx.beginPath(); ctx.moveTo(rb0.sx, rb0.sy); ctx.lineTo(rb1.sx, rb1.sy); ctx.lineTo(rr1.sx, rr1.sy); ctx.lineTo(rr0.sx, rr0.sy); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#475569";
+        ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.0;
+        ctx.beginPath(); ctx.moveTo(rr0.sx, rr0.sy); ctx.lineTo(rr1.sx, rr1.sy); ctx.lineTo(rf1.sx, rf1.sy); ctx.lineTo(rf0.sx, rf0.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // 3b. Main Concave Ticino-Granite Pier Wall Facet (y = 0 .. wallH)
+        const pBL = projectIso(wx0, fz0, 0, camX, camZ);
+        const pBR = projectIso(wx1, fz1, 0, camX, camZ);
+        const pTR = projectIso(wx1, fz1, wallH, camX, camZ);
+        const pTL = projectIso(wx0, fz0, wallH, camX, camZ);
+        ctx.fillStyle = graniteFace;
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(pBL.sx, pBL.sy); ctx.lineTo(pBR.sx, pBR.sy); ctx.lineTo(pTR.sx, pTR.sy); ctx.lineTo(pTL.sx, pTL.sy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 3c. Rusticated Horizontal Ticino-Granite Ashlar Stone Courses + Darker Granite Base Plinth (y = 0 .. 12)
+        const plL = projectIso(wx0, fz0, 12, camX, camZ);
+        const plR = projectIso(wx1, fz1, 12, camX, camZ);
+        ctx.fillStyle = "#8e97a4";
+        ctx.beginPath(); ctx.moveTo(pBL.sx, pBL.sy); ctx.lineTo(pBR.sx, pBR.sy); ctx.lineTo(plR.sx, plR.sy); ctx.lineTo(plL.sx, plL.sy); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "rgba(71, 85, 105, 0.34)";
+        ctx.lineWidth = 1.0;
+        for (const cy of [28, 52, 76, 100, 118]) {
+          const c0 = projectIso(wx0, fz0, cy, camX, camZ);
+          const c1 = projectIso(wx1, fz1, cy, camX, camZ);
+          ctx.beginPath(); ctx.moveTo(c0.sx, c0.sy); ctx.lineTo(c1.sx, c1.sy); ctx.stroke();
+        }
+
+        // 3d. Monumental Two-Story Semicircular Granite Arch Bay (with tall multi-pane arched window & pronounced stone keystone!)
+        const isCenterBay = bi === 3;
+        const insetF = isCenterBay ? 0.12 : 0.17;
+        const at0 = t0 + (t1 - t0) * insetF;
+        const at1 = t1 - (t1 - t0) * insetF;
+        const aw0 = xL + at0 * arcSpan;
+        const aw1 = xL + at1 * arcSpan;
+        const az0 = frontZAt(at0) + 0.6;
+        const az1 = frontZAt(at1) + 0.6;
+        const aBaseY = isCenterBay ? 2 : 6;
+        const aSpringY = isCenterBay ? 84 : 80;
+        const aCrownY = isCenterBay ? 112 : 106;
+
+        const aBL = projectIso(aw0, az0, aBaseY, camX, camZ);
+        const aBR = projectIso(aw1, az1, aBaseY, camX, camZ);
+        const aSL = projectIso(aw0, az0, aSpringY, camX, camZ);
+        const aSR = projectIso(aw1, az1, aSpringY, camX, camZ);
+        const aCR = projectIso(wxM, fzM + 0.6, aCrownY, camX, camZ);
+
+        // Deep Recessed Arch Void / Multi-Pane Glazing
+        ctx.fillStyle = isCenterBay
+          ? (isNight ? "rgba(253, 224, 71, 0.56)" : "rgba(15, 23, 42, 0.86)")
+          : (isNight ? "rgba(254, 240, 138, 0.62)" : "rgba(24, 36, 54, 0.84)");
+        ctx.strokeStyle = graniteLight;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(aBL.sx, aBL.sy);
+        ctx.lineTo(aSL.sx, aSL.sy);
+        ctx.quadraticCurveTo(aCR.sx, aCR.sy - 6, aSR.sx, aSR.sy);
+        ctx.lineTo(aBR.sx, aBR.sy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Crisp Multi-Pane Mullions & Two-Story Stone Transom Bar inside each Arched Bay!
+        if (!isCenterBay) {
+          const trL = projectIso(aw0, az0, 50, camX, camZ);
+          const trR = projectIso(aw1, az1, 50, camX, camZ);
+          const mulB = projectIso(wxM, fzM + 0.7, aBaseY, camX, camZ);
+          const mulT = projectIso(wxM, fzM + 0.7, aCrownY - 4, camX, camZ);
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(trL.sx, trL.sy); ctx.lineTo(trR.sx, trR.sy); ctx.stroke();
+          ctx.strokeStyle = "rgba(203, 213, 225, 0.65)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(mulB.sx, mulB.sy); ctx.lineTo(mulT.sx, mulT.sy); ctx.stroke();
+          for (const wyM of [28, 70, 88]) {
+            const m0 = projectIso(aw0, az0, wyM, camX, camZ);
+            const m1 = projectIso(aw1, az1, wyM, camX, camZ);
+            ctx.beginPath(); ctx.moveTo(m0.sx, m0.sy); ctx.lineTo(m1.sx, m1.sy); ctx.stroke();
+          }
+        }
+        // Pronounced Gebrüder Pfister Sculpted Granite Keystone at Arch Crown!
+        const ksP = projectIso(wxM, fzM + 1.0, aCrownY - 1, camX, camZ);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 1.1;
+        ctx.fillRect(ksP.sx - 4, ksP.sy - 5, 8, 9);
+        ctx.strokeRect(ksP.sx - 4, ksP.sy - 5, 8, 9);
+
+        // 3e. Projecting Curved Classical Granite Cornice & Parapet Rim (y = wallH .. wallH + 6)
+        const cnBL = projectIso(wx0, fz0 + 3, wallH - 3, camX, camZ);
+        const cnBR = projectIso(wx1, fz1 + 3, wallH - 3, camX, camZ);
+        const cnTR = projectIso(wx1, fz1 + 3, wallH + 6, camX, camZ);
+        const cnTL = projectIso(wx0, fz0 + 3, wallH + 6, camX, camZ);
+        ctx.fillStyle = graniteLight;
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(cnBL.sx, cnBL.sy); ctx.lineTo(cnBR.sx, cnBR.sy); ctx.lineTo(cnTR.sx, cnTR.sy); ctx.lineTo(cnTL.sx, cnTL.sy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 3f. Visible SW End Return Wall on the Westmost End (bi === 0) in shaded Ticino granite!
+        if (bi === 0) {
+          const eFB = projectIso(wx0, fz0, 0, camX, camZ);
+          const eFT = projectIso(wx0, fz0, wallH + 6, camX, camZ);
+          const eBT = projectIso(wx0, bz0, wallH + 2, camX, camZ);
+          const eBB = projectIso(wx0, bz0, 0, camX, camZ);
+          ctx.fillStyle = "#8a93a0";
+          ctx.strokeStyle = "#334155";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(eFB.sx, eFB.sy); ctx.lineTo(eFT.sx, eFT.sy); ctx.lineTo(eBT.sx, eBT.sy); ctx.lineTo(eBB.sx, eBB.sy);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // Tall granite end-wing windows
+          for (const wyE of [24, 72]) {
+            const wA = projectIso(wx0 - 0.6, fz0 - 24, wyE + 32, camX, camZ);
+            const wB = projectIso(wx0 - 0.6, fz0 - 66, wyE + 32, camX, camZ);
+            const wC = projectIso(wx0 - 0.6, fz0 - 66, wyE, camX, camZ);
+            const wD = projectIso(wx0 - 0.6, fz0 - 24, wyE, camX, camZ);
+            ctx.fillStyle = isNight ? "rgba(253, 224, 71, 0.72)" : "#1e293b";
+            ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(wA.sx, wA.sy); ctx.lineTo(wB.sx, wB.sy); ctx.lineTo(wC.sx, wC.sy); ctx.lineTo(wD.sx, wD.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // 4. Recessed Axial Central Entrance Portal inside the Concave Center Arch + Iconic Central SBB Mondaine Clock + Clean ZÜRICH ENGE Frieze!
+      const centerFrontZ = frontZAt(0.5);
+      drawIsoArchedEntrance(ctx, arcMidX, centerFrontZ + 1, 34, 88, {
+        label: "",
+        doorColor: "rgba(30, 58, 138, 0.80)",
+        isNear,
+        prompt: loc({ en: "🚆 ZÜRICH ENGE • S2/S8/S24 • TRAM 5/7/13 [E]", de: "🚆 BAHNHOF ZÜRICH ENGE • SBB / VBZ [E]", zh: "🚆 苏黎世恩格火车站 ENGE • S2/S8/电车 [E]" }),
+        time
+      }, camX, camZ);
+      // Iconic Central SBB Mondaine Clock set cleanly on the Curved Granite Attic Keystone (ZERO pediment clutter, ZERO Mobility overlap!)
+      const engeClk = projectIso(arcMidX, centerFrontZ + 3.5, 128, camX, camZ);
+      drawSbbMondaineClock(ctx, engeClk.sx, engeClk.sy, 13.5, time);
+      const engeSign = projectIso(arcMidX, centerFrontZ + 4, 162, camX, camZ);
+      if (window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+        const title = "ZÜRICH ENGE  SBB";
+        const bw = 158;
+        window.ZCR.drawRoundedBox(ctx, engeSign.sx - bw * 0.5, engeSign.sy - 13, bw, 25, 5, "#1e3a8a", "#ffffff", 2.0);
+        window.ZCR.drawCrispText(ctx, title, engeSign.sx, engeSign.sy + 4, {
+          size: 12.0, align: "center", family: window.ZCR.FONT_MONO, color: "#ffffff", outline: null
+        });
+      }
+    } else if (stationStyle === "zurich_stadelhofen") {
+      // === 8c. REAL BAHNHOF ZÜRICH STADELHOFEN (1990 SANTIAGO CALATRAVA — SKELETAL WHITE RIBBED-CONCRETE SPINE CANOPY, SLANTED V-PILLARS & HILLSIDE PERGOLA!) ===
+      // Sleek glazed lower concourse nestled against the green Hohe Promenade hillside
+      drawIsoTexturedBox(ctx, x + 8, z + 20, 0, w - 16, d - 34, 86, {
+        topMat: "#15803d", wallMat: "modern_glass", windows: false, isNight, shadow: true
+      }, camX, camZ);
+      // Iconic Calatrava Vine-Draped Steel Hillside Pergola crowning the upper terrace!
+      ctx.save();
+      for (let pi = 0; pi <= 7; pi++) {
+        const px = x + 16 + (pi / 7) * (w - 32);
+        const pB = projectIso(px, z + 38, 86, camX, camZ);
+        const pT = projectIso(px, z + 52, 126, camX, camZ);
+        const pTip = projectIso(px, z + 86, 134, camX, camZ);
+        ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(pB.sx, pB.sy); ctx.lineTo(pT.sx, pT.sy); ctx.lineTo(pTip.sx, pTip.sy); ctx.stroke();
+      }
+      // Lush green hillside pergola foliage ribbon
+      const vgL = projectIso(x + 14, z + 64, 132, camX, camZ);
+      const vgR = projectIso(x + w - 14, z + 64, 132, camX, camZ);
+      ctx.strokeStyle = "#16a34a"; ctx.lineWidth = 7.5;
+      ctx.beginPath(); ctx.moveTo(vgL.sx, vgL.sy); ctx.lineTo(vgR.sx, vgR.sy); ctx.stroke();
+
+      // SIGNATURE CALATRAVA UNDULATING WHITE RIBBED-CONCRETE & GLASS CANTILEVERED SPINE CANOPY + SLANTED SCULPTURAL V-PILLARS!
+      const sFL = projectIso(x - 10, doorZ + 18, 72, camX, camZ);
+      const sFC = projectIso(x + w * 0.5, doorZ + 22, 92, camX, camZ);
+      const sFR = projectIso(x + w + 10, doorZ + 18, 72, camX, camZ);
+      const sBL = projectIso(x + 6, doorZ - 42, 94, camX, camZ);
+      const sBR = projectIso(x + w - 6, doorZ - 42, 94, camX, camZ);
+      ctx.fillStyle = "rgba(224, 242, 254, 0.78)";
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(sFL.sx, sFL.sy);
+      ctx.quadraticCurveTo(sFC.sx, sFC.sy - 16, sFR.sx, sFR.sy);
+      ctx.lineTo(sBR.sx, sBR.sy);
+      ctx.lineTo(sBL.sx, sBL.sy);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Skeletal Ribcage Beams & Slanted White Concrete Sculptural V-Pillars
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 3.4;
+      for (let ri = 0; ri <= 8; ri++) {
+        const f = ri / 8;
+        const rx = x + 12 + f * (w - 24);
+        const rFront = projectIso(rx, doorZ + 18, 74 + Math.sin(f * Math.PI) * 16, camX, camZ);
+        const rBack = projectIso(rx, doorZ - 40, 92, camX, camZ);
+        ctx.beginPath(); ctx.moveTo(rBack.sx, rBack.sy); ctx.lineTo(rFront.sx, rFront.sy); ctx.stroke();
+        if (ri % 2 === 1) {
+          const pFoot = projectIso(rx, doorZ - 2, 0, camX, camZ);
+          const pMid = projectIso(rx + 6, doorZ + 6, 42, camX, camZ);
+          const pA = projectIso(rx - 14, doorZ + 14, 76, camX, camZ);
+          const pB = projectIso(rx + 14, doorZ + 14, 76, camX, camZ);
+          ctx.beginPath();
+          ctx.moveTo(pFoot.sx, pFoot.sy); ctx.lineTo(pMid.sx, pMid.sy); ctx.lineTo(pA.sx, pA.sy);
+          ctx.moveTo(pMid.sx, pMid.sy); ctx.lineTo(pB.sx, pB.sy);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+      drawIsoArchedEntrance(ctx, doorX, doorZ - 8, 92, 80, {
+        label: "", doorColor: "rgba(2, 132, 199, 0.78)", isNear,
+        prompt: loc({ en: "🚆 ZÜRICH STADELHOFEN • S-BAHN / VBZ [E]", de: "🚆 BAHNHOF STADELHOFEN • S-BAHN / VBZ [E]", zh: "🚆 苏黎世施塔德尔霍芬站 • 乘车 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("ZÜRICH STADELHOFEN  SBB", "#0369a1", "#ffffff", 156, 122);
+    } else if (stationStyle === "zurich_oerlikon") {
+      // === 8d. REAL BAHNHOF ZÜRICH OERLIKON (1914 3-STORY HISTORIC STONE WING + 2016 10:8 ARCHITEKTEN GLOWING TEAL-GLASS CANTILEVERED CANOPIES!) ===
+      // 2016 Contemporary East Glazed Concourse & Luminous Backlit Teal/Emerald Glass Light Wall (drawn first as +wx!)
+      drawIsoTexturedBox(ctx, x + 178, z + 26, 0, w - 178, d - 26, 108, {
+        topMat: "#e2e8f0", wallMat: "modern_glass", windows: false, isNight, shadow: true
+      }, camX, camZ);
+      // Glowing 2016 Colored-Glass Art Light Wall along Oerlikon Plaza!
+      drawIsoTexturedBox(ctx, x + 186, doorZ - 8, 12, w - 196, 10, 44, {
+        topMat: "#2dd4bf", wallUMat: "#14b8a6", wallVMat: "#0d9488", strokeU: "#ccfbf1", strokeV: "#0f172a", shadow: false, relief: false
+      }, camX, camZ);
+      // Sweeping 2016 10:8 Architekten Thin Cantilevered Steel-and-Glass Canopy spanning the plaza
+      drawIsoTexturedBox(ctx, x + 166, doorZ - 14, 72, w - 160, 34, 8, {
+        topMat: "#f8fafc", wallUMat: "#334155", wallVMat: "#1e293b", shadow: false, relief: false
+      }, camX, camZ);
+      // 1914 Historic 3-Story Sandstone Oerlikon Station Headhouse (West wing centered on doorX!)
+      drawIsoTexturedBox(ctx, x, z + 22, 0, 186, d - 22, 134, {
+        topMat: "terracotta_roof", wallMat: "zurich_limestone", roofStyle: "hipped", roofMat: "terracotta_roof", roofH: 34, windows: true, groundArcade: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 90, 86, {
+        label: "", doorColor: "rgba(0, 91, 187, 0.78)", isNear,
+        prompt: loc({ en: "🚆 ZÜRICH OERLIKON • S2/S8/S16 / TRAM 10 [E]", de: "🚆 BAHNHOF OERLIKON • SBB / VBZ [E]", zh: "🚆 苏黎世奥尔利康火车站 • 乘车 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("ZÜRICH OERLIKON  SBB", "#1e3a8a", "#ffffff", 156, 122);
+    } else if (stationStyle === "zurich_hardbruecke") {
+      // === 8e. REAL BAHNHOF ZÜRICH HARDBRÜCKE (1982 BRUTALIST STATION DIRECTLY BENEATH THE MASSIVE CONCRETE HARDBRÜCKE VIADUCT HIGHWAY DECK!) ===
+      // Recessed Lower Brutalist S-Bahn Platform Hall tucked directly under the viaduct
+      drawIsoTexturedBox(ctx, x + 14, z + 28, 0, w - 28, d - 40, 86, {
+        topMat: "#475569", wallUMat: "#94a3b8", wallVMat: "#64748b", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      // Monumental Raw-Concrete Hardbrücke Viaduct Piers supporting the overhead deck!
+      for (const px of [x + w - 46, x + w * 0.56, x + 18]) {
+        drawIsoTexturedBox(ctx, px, doorZ - 20, 0, 26, 26, 106, {
+          topMat: "#cbd5e1", wallUMat: "#94a3b8", wallVMat: "#64748b", shadow: true, relief: false
+        }, camX, camZ);
+      }
+      // MASSIVE OVERHEAD CONCRETE HARDBRÜCKE HIGHWAY / TRAM 8 VIADUCT DECK spanning across the entire station!
+      drawIsoTexturedBox(ctx, x - 14, z + 16, 106, w + 28, d - 4, 24, {
+        topMat: "#334155", wallUMat: "#cbd5e1", wallVMat: "#94a3b8", strokeU: "#0f172a", strokeV: "#0f172a", shadow: true, relief: false
+      }, camX, camZ);
+      // Bright Illuminated Vertical Glass Elevator & Staircase Tower connecting S-Bahn platforms up to the Hardbrücke Viaduct Deck!
+      drawIsoTexturedBox(ctx, doorX + 68, doorZ - 14, 0, 42, 34, 152, {
+        topMat: "#f8fafc", wallUMat: isNight ? "#fef08a" : "#7dd3fc", wallVMat: "#0284c7", strokeU: "#1e293b", strokeV: "#0f172a", shadow: true, relief: false
+      }, camX, camZ);
+      // White Viaduct Guardrail & Tram Catenary Masts along the upper Hardbrücke road deck!
+      const rlL = projectIso(x - 12, doorZ + 12, 138, camX, camZ);
+      const rlR = projectIso(x + w + 12, doorZ + 12, 138, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(rlL.sx, rlL.sy); ctx.lineTo(rlR.sx, rlR.sy); ctx.stroke();
+      ctx.restore();
+      drawIsoArchedEntrance(ctx, doorX, doorZ - 10, 92, 82, {
+        label: "", doorColor: "rgba(30, 58, 138, 0.80)", isNear,
+        prompt: loc({ en: "🚆 ZÜRICH HARDBRÜCKE • S-BAHN / TRAM 8 [E]", de: "🚆 BAHNHOF HARDBRÜCKE • S-BAHN / VBZ [E]", zh: "🚆 苏黎世硬桥站 HARDBRÜCKE • 乘车 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("ZÜRICH HARDBRÜCKE  SBB", "#1e293b", "#fde047", 154, 122);
+    } else if (stationStyle === "zurich_altstetten") {
+      // === 8f. REAL BAHNHOF ZÜRICH ALTSTETTEN (MAX VOGT POSTWAR SWISS BRUTALIST BOARD-FORMED CONCRETE PAVILION + WIDE STEEL-AND-GLASS PLATFORM CANOPY!) ===
+      // Crisp Max Vogt Exposed Board-Formed Concrete Modular Pavilion (flat architectural concrete roof — ZERO dormers/chimneys!)
+      drawIsoTexturedBox(ctx, x + 6, z + 24, 0, w - 12, d - 28, 118, {
+        topMat: "#64748b", wallUMat: "#cbd5e1", wallVMat: "#94a3b8", windows: false, isNight, shadow: true, relief: false
+      }, camX, camZ);
+      // Signature Max Vogt Horizontal Ribbed Concrete Bands & Crisp Square Dark-Framed Window Modules
+      ctx.save();
+      for (const bandY of [58, 112]) {
+        const b0 = projectIso(x + 6, doorZ - 2, bandY, camX, camZ);
+        const b1 = projectIso(x + w - 6, doorZ - 2, bandY, camX, camZ);
+        ctx.strokeStyle = "#475569"; ctx.lineWidth = 4.5;
+        ctx.beginPath(); ctx.moveTo(b0.sx, b0.sy); ctx.lineTo(b1.sx, b1.sy); ctx.stroke();
+      }
+      for (let wx = x + 22; wx < x + w - 26; wx += 36) {
+        if (Math.abs(wx + 12 - doorX) < 52) continue;
+        const w0 = projectIso(wx, doorZ - 2, 102, camX, camZ);
+        const w1 = projectIso(wx + 24, doorZ - 2, 102, camX, camZ);
+        const w2 = projectIso(wx + 24, doorZ - 2, 68, camX, camZ);
+        const w3 = projectIso(wx, doorZ - 2, 68, camX, camZ);
+        ctx.fillStyle = isNight ? "rgba(253, 224, 71, 0.80)" : "#1e293b";
+        ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(w0.sx, w0.sy); ctx.lineTo(w1.sx, w1.sy); ctx.lineTo(w2.sx, w2.sy); ctx.lineTo(w3.sx, w3.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+      // Sleek Wide Overhanging Dark-Steel & Glass SBB Platform Canopy
+      drawIsoTexturedBox(ctx, x - 8, doorZ - 12, 62, w + 16, 28, 7, {
+        topMat: "#e2e8f0", wallUMat: "#1e293b", wallVMat: "#0f172a", shadow: false, relief: false
+      }, camX, camZ);
+      drawIsoArchedEntrance(ctx, doorX, doorZ - 4, 92, 84, {
+        label: "", doorColor: "rgba(0, 91, 187, 0.78)", isNear,
+        prompt: loc({ en: "🚆 ZÜRICH ALTSTETTEN • S5/S11/S12 / TRAM 4 [E]", de: "🚆 BAHNHOF ALTSTETTEN • SBB / VBZ [E]", zh: "🚆 苏黎世阿尔特施泰滕站 • 乘车 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("ZÜRICH ALTSTETTEN  SBB", "#1e3a8a", "#ffffff", 150, 120);
+    } else if (stationStyle === "zurich_szu") {
+      // === 8g. REAL SZU COMMUTER MOUNTAIN / FOREST STATION (UETLIBERG S10 & SIHLWALD S4 — SIGNATURE VERMILION-ORANGE SZU TRIM + ALPINE TIMBER & STONE!) ===
+      const isUet = o.zoneId === 30;
+      drawIsoTexturedBox(ctx, x + 8, z + 26, 0, w - 16, d - 28, 108, {
+        topMat: "slate_roof", wallMat: "chalet_timber", roofStyle: "hipped", roofMat: "slate_roof", roofH: 34, windows: true, shutterColor: "#ea580c", doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Iconic Bright SZU Vermilion-Orange Cantilevered Commuter Platform Canopy!
+      drawIsoTexturedBox(ctx, x - 4, doorZ - 12, 56, w + 8, 28, 9, {
+        topMat: "#fb923c", wallUMat: "#ea580c", wallVMat: "#9a3412", strokeU: "#ffffff", strokeV: "#0f172a", shadow: false, relief: false
+      }, camX, camZ);
+      drawIsoArchedEntrance(ctx, doorX, doorZ - 2, 88, 82, {
+        label: "", doorColor: "rgba(234, 88, 12, 0.80)", isNear,
+        prompt: loc(isUet
+          ? { en: "🚆 SZU S10 UETLIBERGBAHN [E]", de: "🚆 SZU S10 UETLIBERGBAHN [E]", zh: "🚆 玉特利山红橙火车 SZU S10 [E]" }
+          : { en: "🚆 SZU S4 SIHLTALBAHN [E]", de: "🚆 SZU S4 SIHLTALBAHN [E]", zh: "🚆 西尔谷森林火车 SZU S4 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock(isUet ? "UETLIBERG  SZU S10" : "SIHLWALD  SZU S4", "#ea580c", "#ffffff", 148, 114);
+    } else if (stationStyle === "aarau") {
+      // === 8h. REAL BAHNHOF AARAU (VEHOVAR & JAUSLIN ICONIC "WOLKE" SKY-BLUE INFLATED ETFE CLOUD ROOF WITH CENTRAL SKY OCULUS OVER BAHNHOFPLATZ!) ===
+      // Sleek Modern SBB Glass & Concrete Station Building behind the Cloud Plaza
+      drawIsoTexturedBox(ctx, x + 6, z + 14, 0, w - 12, d - 48, 124, {
+        topMat: "#e2e8f0", wallMat: "modern_glass", windows: false, isNight, shadow: true
+      }, camX, camZ);
+      // ICONIC AARAU "WOLKE" (CLOUD) — WORLD'S LARGEST TRANSLUCENT SKY-BLUE ETFE AIR-CUSHION CANOPY + OPEN CENTRAL SKY OCULUS!
+      ctx.save();
+      // Slender white structural steel columns supporting the floating ETFE Cloud
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 3.2;
+      for (const cf of [0.12, 0.34, 0.66, 0.88]) {
+        const cx = x + w * cf;
+        const cB = projectIso(cx, doorZ + 12, 0, camX, camZ);
+        const cT = projectIso(cx, doorZ + 12, 84, camX, camZ);
+        ctx.beginPath(); ctx.moveTo(cB.sx, cB.sy); ctx.lineTo(cT.sx, cT.sy); ctx.stroke();
+      }
+      // Organic billowing sky-blue ETFE pneumatic cloud silhouette
+      const clC = projectIso(x + w * 0.5, doorZ - 8, 92, camX, camZ);
+      const clW = 196;
+      const clH = 56;
+      const clGrad = ctx.createRadialGradient(clC.sx - 24, clC.sy - 14, 14, clC.sx, clC.sy, clW);
+      clGrad.addColorStop(0, "rgba(224, 242, 254, 0.96)");
+      clGrad.addColorStop(0.55, "rgba(125, 211, 252, 0.88)");
+      clGrad.addColorStop(1, "rgba(56, 189, 248, 0.82)");
+      ctx.fillStyle = clGrad;
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.ellipse(clC.sx, clC.sy, clW, clH, -0.06, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Pneumatic ETFE cushion weld seams across the Cloud
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.55)"; ctx.lineWidth = 1.4;
+      for (let off = -120; off <= 120; off += 48) {
+        ctx.beginPath(); ctx.moveTo(clC.sx + off, clC.sy - 36); ctx.quadraticCurveTo(clC.sx + off + 8, clC.sy, clC.sx + off, clC.sy + 36); ctx.stroke();
+      }
+      // Signature OPEN CENTRAL SKY OCULUS cutout in the middle of the Aarau Wolke!
+      ctx.fillStyle = isNight ? "rgba(15, 23, 42, 0.82)" : "rgba(14, 165, 233, 0.50)";
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3.0;
+      ctx.beginPath();
+      ctx.ellipse(clC.sx - 8, clC.sy - 2, 52, 18, -0.06, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      drawIsoArchedEntrance(ctx, doorX, doorZ - 8, 94, 82, {
+        label: "", doorColor: "rgba(2, 132, 199, 0.78)", isNear,
+        prompt: loc({ en: "🚆 BAHNHOF AARAU • WOLKE / SBB IC1 [E]", de: "🚆 BAHNHOF AARAU • WOLKE / SBB [E]", zh: "🚆 阿劳火车站 WOLKE 云顶 • 乘车 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("BAHNHOF AARAU  SBB", "#0284c7", "#ffffff", 162, 130);
+    } else if (stationStyle === "chur") {
+      // === 8i. REAL BAHNHOF CHUR (1992 BROSI/OBRIST + PETER RICE ARUP — MONUMENTAL CURVED TUBULAR-STEEL & GLASS "POSTAUTODECK" ARCHED VAULT!) ===
+      // Lower SBB / RhB Concrete & Glass Railway Concourse
+      drawIsoTexturedBox(ctx, x + 4, z + 26, 0, w - 8, d - 28, 92, {
+        topMat: "#475569", wallMat: "modern_glass", windows: false, isNight, shadow: true
+      }, camX, camZ);
+      // Signature PostAuto Swiss Postal Yellow Upper Bus-Deck Band directly beneath the giant vaulted arch!
+      drawIsoTexturedBox(ctx, x, z + 22, 92, w, d - 20, 14, {
+        topMat: "#fde047", wallUMat: "#facc15", wallVMat: "#ca8a04", strokeU: "#0f172a", strokeV: "#0f172a", shadow: false, relief: false
+      }, camX, camZ);
+      // MONUMENTAL CURVED WHITE TUBULAR-STEEL & TRANSLUCENT GLASS "POSTAUTODECK" BARREL VAULT!
+      ctx.save();
+      const vFL = projectIso(x - 10, doorZ + 12, 106, camX, camZ);
+      const vFC = projectIso(x + w * 0.5, doorZ + 12, 188, camX, camZ);
+      const vFR = projectIso(x + w + 10, doorZ + 12, 106, camX, camZ);
+      const vBL = projectIso(x - 10, z + 18, 106, camX, camZ);
+      const vBC = projectIso(x + w * 0.5, z + 18, 188, camX, camZ);
+      const vBR = projectIso(x + w + 10, z + 18, 106, camX, camZ);
+      ctx.fillStyle = "rgba(224, 242, 254, 0.72)";
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(vFL.sx, vFL.sy);
+      ctx.quadraticCurveTo(vFC.sx, vFC.sy - 26, vFR.sx, vFR.sy);
+      ctx.lineTo(vBR.sx, vBR.sy);
+      ctx.quadraticCurveTo(vBC.sx, vBC.sy - 26, vBL.sx, vBL.sy);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Peter Rice Tubular White Steel Arched Truss Ribs spanning across the Chur Postautodeck
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.6;
+      for (let ri = 1; ri <= 6; ri++) {
+        const f = ri / 7;
+        const rx = x + w * f;
+        const archH = 106 + Math.sin(f * Math.PI) * 72;
+        const rF = projectIso(rx, doorZ + 12, archH, camX, camZ);
+        const rB = projectIso(rx, z + 18, archH, camX, camZ);
+        ctx.beginPath(); ctx.moveTo(rF.sx, rF.sy); ctx.lineTo(rB.sx, rB.sy); ctx.stroke();
+      }
+      ctx.restore();
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 96, 86, {
+        label: "", doorColor: "rgba(185, 28, 28, 0.78)", isNear,
+        prompt: loc({ en: "🚆 CHUR HB • SBB / RhB / POSTAUTODECK [E]", de: "🚆 CHUR HB • SBB / RhB / POSTAUTO [E]", zh: "🚆 库尔火车站 • 邮政巴士玻璃穹顶 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("CHUR HB  SBB • RhB", "#b91c1c", "#fef08a", 168, 134);
+    } else if (stationStyle === "interlaken_ost") {
+      // === 8j. REAL BAHNHOF INTERLAKEN OST (1874 3-STORY BERNESE OBERLAND STATION WITH STEPPED DUTCH GABLES "TREPPENGIEBEL", TIMBER FRAMING & GREEN SHUTTERS!) ===
+      // Main 3-Story Cream-Ochre Bernese Station Hall
+      drawIsoTexturedBox(ctx, x, z + 24, 0, w, d - 24, 132, {
+        topMat: "terracotta_roof", wallMat: "bern_sandstone", roofStyle: "hipped", roofMat: "terracotta_roof", roofH: 34, windows: true, shutterColor: "#15803d", doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Distinctive Stepped Dutch Gable (Treppengiebel) Central Pavilion rising over Interlaken Ost!
+      drawIsoTexturedBox(ctx, doorX - 66, z + 20, 0, 132, d - 16, 148, {
+        topMat: "terracotta_roof", wallUMat: "#efe4cc", wallVMat: "#d6c5a3", windows: false, isNight, shadow: true
+      }, camX, camZ);
+      ctx.save();
+      // Iconic Bernese Stepped Gable Silhouette (5 stepped stone tiers!) + Exposed Alpine Timber Beams
+      const stepWidths = [68, 52, 36, 22, 10];
+      for (let si = 0; si < stepWidths.length; si++) {
+        const sw = stepWidths[si];
+        const sy0 = 148 + si * 9;
+        const p0 = projectIso(doorX - sw, doorZ + 4, sy0, camX, camZ);
+        const p1 = projectIso(doorX + sw, doorZ + 4, sy0, camX, camZ);
+        const p2 = projectIso(doorX + sw, doorZ + 4, sy0 + 10, camX, camZ);
+        const p3 = projectIso(doorX - sw, doorZ + 4, sy0 + 10, camX, camZ);
+        ctx.fillStyle = "#efe4cc"; ctx.strokeStyle = "#78350f"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      // Classic green-painted iron-and-glass BOB / Jungfrau platform canopy
+      const c0 = projectIso(x + 12, doorZ + 16, 52, camX, camZ);
+      const c1 = projectIso(x + w - 12, doorZ + 16, 52, camX, camZ);
+      const c2 = projectIso(x + w - 12, doorZ + 2, 60, camX, camZ);
+      const c3 = projectIso(x + 12, doorZ + 2, 60, camX, camZ);
+      ctx.fillStyle = "rgba(21, 128, 61, 0.78)"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(c0.sx, c0.sy); ctx.lineTo(c1.sx, c1.sy); ctx.lineTo(c2.sx, c2.sy); ctx.lineTo(c3.sx, c3.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawIsoArchedEntrance(ctx, doorX, doorZ + 4, 92, 88, {
+        label: "", doorColor: "rgba(21, 128, 61, 0.78)", isNear,
+        prompt: loc({ en: "🚆 INTERLAKEN OST • SBB / BOB / JUNGFRAU [E]", de: "🚆 INTERLAKEN OST • SBB / BOB / ZB [E]", zh: "🚆 因特拉肯东站 • 少女峰登山列车 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("INTERLAKEN OST  SBB • BOB", "#15803d", "#fef08a", 174, 134);
+    } else if (stationStyle === "st_moritz") {
+      // === 8k. REAL BAHNHOF ST. MORITZ (1928 NICOLAUS HARTMANN JUN. — ENGADIN HEIMATSTIL SGRAFFITO CUBE, STEEP WALMDACH & SQUARE CORNER CLOCK TOWER "UHRTURM" + RhB RED!) ===
+      // Main Compact Pale-Ochre Engadin Sgraffito Cube with Deep Splayed Windows & Steep Hipped Roof (Walmdach)
+      drawIsoTexturedBox(ctx, x + 6, z + 26, 0, w - 12, d - 26, 128, {
+        topMat: "slate_roof", wallUMat: "#ede2cb", wallVMat: "#d1c1a3", roofStyle: "hipped", roofMat: "slate_roof", roofH: 44, windows: true, shutterColor: "#b91c1c", doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Iconic Nicolaus Hartmann Square Engadin Corner Clock Tower (Uhrturm) with Steep Slate Pyramid Cap!
+      const twX = x + w - 74;
+      const twZ = z + 36;
+      drawIsoTexturedBox(ctx, twX, twZ, 0, 62, 62, 184, {
+        topMat: "slate_roof", wallUMat: "#f3ead8", wallVMat: "#cfc0a2", windows: false, isNight, shadow: true
+      }, camX, camZ);
+      // Pyramid Slate Tower Spire atop the St. Moritz Uhrturm
+      const pFL = projectIso(twX - 4, twZ + 66, 184, camX, camZ);
+      const pFR = projectIso(twX + 66, twZ + 66, 184, camX, camZ);
+      const pBL = projectIso(twX - 4, twZ - 4, 184, camX, camZ);
+      const pBR = projectIso(twX + 66, twZ - 4, 184, camX, camZ);
+      const pApex = projectIso(twX + 31, twZ + 31, 232, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#334155"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(pFL.sx, pFL.sy); ctx.lineTo(pFR.sx, pFR.sy); ctx.lineTo(pApex.sx, pApex.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath(); ctx.moveTo(pBL.sx, pBL.sy); ctx.lineTo(pFL.sx, pFL.sy); ctx.lineTo(pApex.sx, pApex.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      const twClk = projectIso(twX + 31, twZ + 63, 154, camX, camZ);
+      drawSbbMondaineClock(ctx, twClk.sx, twClk.sy, 13, time);
+      // Bold RhB Crimson-Red Platform Canopy Band
+      drawIsoTexturedBox(ctx, x + 4, doorZ - 8, 56, w - 82, 22, 8, {
+        topMat: "#dc2626", wallUMat: "#dc2626", wallVMat: "#991b1b", shadow: false, relief: false
+      }, camX, camZ);
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 90, 86, {
+        label: "", doorColor: "rgba(185, 28, 28, 0.80)", isNear,
+        prompt: loc({ en: "🚆 ST. MORITZ RhB • GLACIER / BERNINA [E]", de: "🚆 BAHNHOF ST. MORITZ • RhB [E]", zh: "🚆 圣莫里茨火车站 RhB • 冰川/伯尔尼纳快车 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("ST. MORITZ  RhB", "#b91c1c", "#ffffff", 150, 118);
+    } else if (stationStyle === "zermatt") {
+      // === 8l. REAL BAHNHOF ZERMATT (MATTERHORN GOTTHARD BAHN MGB & GORNERGRAT BAHN — SNOW-SHED CONCRETE/GLASS & DARK-LARCH VALAIS ALPINE GATEWAY!) ===
+      // Heavy Snow-Shed Valais Stone & Dark-Larch Timber Hall
+      drawIsoTexturedBox(ctx, x + 4, z + 20, 0, w - 8, d - 22, 118, {
+        topMat: "slate_roof", wallUMat: "#7c5338", wallVMat: "#5c3b26", roofStyle: "hipped", roofMat: "slate_roof", roofH: 42, roofOverhang: 16, windows: true, isNight, shadow: true
+      }, camX, camZ);
+      // Sleek Glazed MGB / Glacier Express Avalanche-Safe Snow-Shed Platform Canopy with White Snow Trim & Crimson MGB Fascia!
+      drawIsoTexturedBox(ctx, x - 12, doorZ - 12, 58, w + 24, 30, 10, {
+        topMat: "#f8fafc", wallUMat: "#dc2626", wallVMat: "#991b1b", strokeU: "#ffffff", strokeV: "#0f172a", shadow: false, relief: false
+      }, camX, camZ);
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 94, 86, {
+        label: "", doorColor: "rgba(185, 28, 28, 0.82)", isNear,
+        prompt: loc({ en: "🚆 ZERMATT MGB • GLACIER EXPRESS / GGB [E]", de: "🚆 BAHNHOF ZERMATT • MGB / GGB [E]", zh: "🚆 采尔马特火车站 • 冰川快车/戈尔内格拉特 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("ZERMATT  MGB • GGB", "#b91c1c", "#ffffff", 152, 120);
+    } else if (stationStyle === "bellinzona") {
+      // === 8m. REAL STAZIONE DI BELLINZONA (LUIGI SNOZZI "PORTA DEL TICINO" — 1874 WARM TERRACOTTA GOTTHARDBAHN STATION + LUMINOUS MODERN GLASS PAVILION!) ===
+      // Luminous Minimalist Luigi Snozzi Glass Entrance Hall & Long Horizontal Cantilevered Bus Canopy (East side drawn first!)
+      drawIsoTexturedBox(ctx, x + 210, z + 26, 0, w - 210, d - 26, 106, {
+        topMat: "#f1f5f9", wallMat: "modern_glass", windows: false, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, x + 196, doorZ - 10, 62, w - 188, 28, 7, {
+        topMat: "#f8fafc", wallUMat: "#334155", wallVMat: "#0f172a", shadow: false, relief: false
+      }, camX, camZ);
+      // 1874 Heritage 2-Story Terracotta-Ochre Gotthardbahn Headhouse (West wing centered on doorX!)
+      drawIsoTexturedBox(ctx, x, z + 24, 0, 218, d - 24, 130, {
+        topMat: "terracotta_roof", wallMat: "ticino_stucco", roofStyle: "hipped", roofMat: "terracotta_roof", roofH: 32, windows: true, groundArcade: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 94, 88, {
+        label: "", doorColor: "rgba(180, 83, 9, 0.78)", isNear,
+        prompt: loc({ en: "🚆 STAZIONE BELLINZONA FFS • GOTTHARD [E]", de: "🚆 BAHNHOF BELLINZONA FFS • TILO [E]", zh: "🚆 贝林佐纳火车站 FFS • 圣哥达门户 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("STAZIONE BELLINZONA  FFS", "#b45309", "#fef08a", 152, 120);
+    } else if (stationStyle === "neuchatel") {
+      // === 8n. REAL GARE DE NEUCHÂTEL (1937 FERNAND DECKER — MONUMENTAL GOLDEN HAUTERIVE JURA-LIMESTONE MODERNE HORIZONTAL FACADE!) ===
+      drawVaultedGlassTrainShed(x + 20, z - 16, w - 40, d * 0.54, 90, 44, "rgba(186, 230, 253, 0.48)");
+      // Clean Golden-Yellow Hauterive Limestone Horizontal Moderne Block (Flat Classical Cornice — ZERO pitched gable!)
+      drawIsoTexturedBox(ctx, x, z + 26, 0, w, d - 26, 134, {
+        topMat: "#cbd5e1", wallUMat: "#ebd496", wallVMat: "#c9ae68", windows: false, isNight, shadow: true, relief: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, x - 4, z + 24, 134, w + 8, d - 22, 9, {
+        topMat: "#e2e8f0", wallUMat: "#f5e4b4", wallVMat: "#b89b54", shadow: false, relief: false
+      }, camX, camZ);
+      // Tall Symmetrical Moderne Window Bays & Vertical Limestone Piers
+      ctx.save();
+      for (let nx = x + 18; nx < x + w - 20; nx += 30) {
+        if (Math.abs(nx + 8 - doorX) < 52) continue;
+        const w0 = projectIso(nx, doorZ + 1.4, 118, camX, camZ);
+        const w1 = projectIso(nx + 16, doorZ + 1.4, 118, camX, camZ);
+        const w2 = projectIso(nx + 16, doorZ + 1.4, 30, camX, camZ);
+        const w3 = projectIso(nx, doorZ + 1.4, 30, camX, camZ);
+        ctx.fillStyle = isNight ? "rgba(254, 240, 138, 0.80)" : "#1e293b";
+        ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(w0.sx, w0.sy); ctx.lineTo(w1.sx, w1.sy); ctx.lineTo(w2.sx, w2.sy); ctx.lineTo(w3.sx, w3.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 96, 90, {
+        label: "", doorColor: "rgba(180, 83, 9, 0.78)", isNear,
+        prompt: loc({ en: "🚆 GARE DE NEUCHÂTEL • CFF IC5 [E]", de: "🚆 BAHNHOF NEUCHÂTEL • CFF IC5 [E]", zh: "🚆 纳沙泰尔火车站 CFF • 乘车 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("GARE DE NEUCHÂTEL  CFF", "#92400e", "#fef3c7", 156, 124);
+    } else if (stationStyle === "fribourg") {
+      // === 8o. REAL GARE DE FRIBOURG / FREIBURG (HISTORIC BILINGUAL MOLASSE SANDSTONE STATION + CONTINUOUS DAYLIGHT-BAND CANTILEVERED PERRONDACH!) ===
+      drawIsoTexturedBox(ctx, x, z + 26, 0, w, d - 26, 132, {
+        topMat: "slate_roof", wallMat: "bern_sandstone", roofStyle: "hipped", roofMat: "slate_roof", roofH: 34, windows: true, groundArcade: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Sleek Continuous Modern Bilingual Station Cantilevered Daylight-Band Glass Perrondach
+      drawIsoTexturedBox(ctx, x - 6, doorZ - 8, 56, w + 12, 26, 8, {
+        topMat: "#e0f2fe", wallUMat: "#1e293b", wallVMat: "#0f172a", strokeU: "#38bdf8", strokeV: "#0f172a", shadow: false, relief: false
+      }, camX, camZ);
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 94, 88, {
+        label: "", doorColor: "rgba(30, 58, 138, 0.78)", isNear,
+        prompt: loc({ en: "🚆 FRIBOURG / FREIBURG • CFF IC1 [E]", de: "🚆 FREIBURG / FRIBOURG • SBB IC1 [E]", zh: "🚆 弗里堡双语火车站 CFF • 乘车 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("FRIBOURG / FREIBURG  CFF", "#0f172a", "#ffffff", 152, 120);
+    } else if (stationStyle === "olten") {
+      // === 8p. REAL BAHNHOF OLTEN (SWITZERLAND'S CENTRAL RAIL CROSSROAD — 1935 ALFRED RAMSEYER "NEUES BAUEN" MODERNIST STATION + GLOWING GLASS LIGHT-LANTERNS!) ===
+      drawVaultedGlassTrainShed(x + 14, z - 18, w - 28, d * 0.60, 92, 48, "rgba(186, 230, 253, 0.54)");
+      drawIsoTexturedBox(ctx, x, z + 26, 0, w, d - 26, 126, {
+        topMat: "#cbd5e1", wallUMat: "#e7e5e4", wallVMat: "#c2beb6", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      // Iconic Glowing Glass Cube Underpass Light-Lanterns & Crisp Modernist Horizontal Steel Canopy!
+      drawIsoTexturedBox(ctx, x - 8, doorZ - 10, 58, w + 16, 26, 8, {
+        topMat: "#f8fafc", wallUMat: "#334155", wallVMat: "#1e293b", shadow: false, relief: false
+      }, camX, camZ);
+      for (const lx of [x + w - 92, x + 28]) {
+        drawIsoTexturedBox(ctx, lx, doorZ - 6, 66, 44, 24, 28, {
+          topMat: "#f8fafc", wallUMat: isNight ? "#fde047" : "#bae6fd", wallVMat: "#38bdf8", strokeU: "#ffffff", strokeV: "#0f172a", shadow: false, relief: false
+        }, camX, camZ);
+      }
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 96, 88, {
+        label: "", doorColor: "rgba(185, 28, 28, 0.78)", isNear,
+        prompt: loc({ en: "🚆 BAHNHOF OLTEN • SBB CENTRAL HUB [E]", de: "🚆 BAHNHOF OLTEN • SBB KNOTENPUNKT [E]", zh: "🚆 奥尔滕瑞士铁路总枢纽 • 乘车 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("BAHNHOF OLTEN  SBB", "#dc2626", "#ffffff", 152, 120);
+    } else if (stationStyle === "schaffhausen") {
+      // === 8q. REAL BAHNHOF SCHAFFHAUSEN (1857/1869 NEO-CLASSICAL PALE LIMESTONE SBB/DB BORDER STATION + TRIANGULAR PEDIMENT & MINIMALIST PLAZA CANOPY!) ===
+      drawIsoTexturedBox(ctx, x, z + 26, 0, w, d - 26, 132, {
+        topMat: "slate_roof", wallMat: "zurich_limestone", roofStyle: "hipped", roofMat: "slate_roof", roofH: 34, windows: true, groundArcade: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Classical Neo-Classical Triangular Limestone Central Pediment Crest!
+      const pL = projectIso(doorX - 64, doorZ + 2, 132, camX, camZ);
+      const pR = projectIso(doorX + 64, doorZ + 2, 132, camX, camZ);
+      const pT = projectIso(doorX, doorZ + 2, 166, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#e7e5e4"; ctx.strokeStyle = "#44403c"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(pL.sx, pL.sy); ctx.lineTo(pT.sx, pT.sy); ctx.lineTo(pR.sx, pR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 94, 88, {
+        label: "", doorColor: "rgba(185, 28, 28, 0.78)", isNear,
+        prompt: loc({ en: "🚆 BAHNHOF SCHAFFHAUSEN • SBB / DB [E]", de: "🚆 BAHNHOF SCHAFFHAUSEN • SBB / DB [E]", zh: "🚆 沙夫豪森边境火车站 SBB/DB [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("BAHNHOF SCHAFFHAUSEN  SBB/DB", "#991b1b", "#fde047", 152, 118);
+    } else if (stationStyle === "montreux") {
+      // === 8r. REAL GARE DE MONTREUX (EUGÈNE JOST BELLE ÉPOQUE RIVIERA STATION — CREAMY STUCCO + ORNATE TURQUOISE/GOLD GLASS CANOPIES & GOLDENPASS MOB!) ===
+      drawIsoTexturedBox(ctx, x, z + 24, 0, w, d - 24, 136, {
+        topMat: "slate_roof", wallUMat: "#fbf5e6", wallVMat: "#dfd2b5", roofStyle: "hipped", roofMat: "slate_roof", roofH: 36, windows: true, groundArcade: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Ornate Eugène Jost Belle Époque Curved Gable Crest + Turquoise-and-Gold Wrought-Iron Glass Canopy!
+      const mC = projectIso(doorX, doorZ + 2, 146, camX, camZ);
+      const cFL = projectIso(x + 8, doorZ + 18, 56, camX, camZ);
+      const cFR = projectIso(x + w - 8, doorZ + 18, 56, camX, camZ);
+      const cBL = projectIso(x + 8, doorZ + 2, 66, camX, camZ);
+      const cBR = projectIso(x + w - 8, doorZ + 2, 66, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#fbf5e6"; ctx.strokeStyle = "#b45309"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(mC.sx - 44, mC.sy + 12); ctx.quadraticCurveTo(mC.sx, mC.sy - 26, mC.sx + 44, mC.sy + 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(45, 212, 191, 0.72)"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(cFL.sx, cFL.sy); ctx.lineTo(cFR.sx, cFR.sy); ctx.lineTo(cBR.sx, cBR.sy); ctx.lineTo(cBL.sx, cBL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 94, 88, {
+        label: "", doorColor: "rgba(13, 148, 136, 0.78)", isNear,
+        prompt: loc({ en: "🚆 GARE DE MONTREUX • CFF / GOLDENPASS [E]", de: "🚆 BAHNHOF MONTREUX • CFF / MOB [E]", zh: "🚆 蒙特勒金色山口列车站 • 乘车 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("GARE DE MONTREUX  CFF • MOB", "#0f766e", "#fef08a", 156, 122);
+    } else if (stationStyle === "baden") {
+      // === 8s. REAL BAHNHOF BADEN (1847 FERDINAND STADLER — SWITZERLAND'S OLDEST RAILWAY STATION + MODERN METRON GLASS "LANGHAUS"!) ===
+      // Sleek 2000 Metron Modern Glass "Langhaus" Wing (East side drawn first!)
+      drawIsoTexturedBox(ctx, x + 196, z + 28, 0, w - 196, d - 28, 114, {
+        topMat: "#e2e8f0", wallMat: "modern_glass", windows: false, isNight, shadow: true
+      }, camX, camZ);
+      // 1847 Ferdinand Stadler Spanisch-Brötli-Bahn Historic Sandstone Pavilion (West side centered on doorX!)
+      drawIsoTexturedBox(ctx, x, z + 24, 0, 200, d - 24, 126, {
+        topMat: "terracotta_roof", wallMat: "bern_sandstone", roofStyle: "hipped", roofMat: "terracotta_roof", roofH: 34, windows: true, shutterColor: "#15803d", doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 90, 86, {
+        label: "", doorColor: "rgba(30, 58, 138, 0.78)", isNear,
+        prompt: loc({ en: "🚆 BAHNHOF BADEN (1847) • SBB [E]", de: "🚆 BAHNHOF BADEN (1847) • SBB [E]", zh: "🚆 巴登火车站(瑞士最古老1847) • 乘车 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("BAHNHOF BADEN  SBB (1847)", "#1e3a8a", "#fef08a", 150, 118);
+    } else if (stationStyle === "brig") {
+      // === 8t. REAL BAHNHOF BRIG (1906 SIMPLON STONE HALL + LUIGI SNOZZI MINIMALIST LINEAR "LINIE" MGB GLACIER EXPRESS FORECOURT CANOPY!) ===
+      drawIsoTexturedBox(ctx, x, z + 22, 0, w, d - 34, 134, {
+        topMat: "slate_roof", wallMat: "zurich_limestone", roofStyle: "hipped", roofMat: "slate_roof", roofH: 34, windows: true, groundArcade: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Luigi Snozzi's Famous Crisp Minimalist Linear Steel-and-Glass Canopy ("Linie") Spanning Brig Bahnhofplatz!
+      drawIsoTexturedBox(ctx, x - 14, doorZ - 4, 60, w + 28, 26, 7, {
+        topMat: "#f8fafc", wallUMat: "#e2e8f0", wallVMat: "#64748b", strokeU: "#dc2626", strokeV: "#0f172a", shadow: false, relief: false
+      }, camX, camZ);
+      drawIsoArchedEntrance(ctx, doorX, doorZ - 8, 94, 88, {
+        label: "", doorColor: "rgba(185, 28, 28, 0.80)", isNear,
+        prompt: loc({ en: "🚆 BAHNHOF BRIG • SBB SIMPLON / MGB [E]", de: "🚆 BAHNHOF BRIG • SBB / BLS / MGB [E]", zh: "🚆 布里格枢纽站 • 辛普朗/冰川快车 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("BAHNHOF BRIG  SBB • MGB", "#991b1b", "#ffffff", 156, 122);
+    } else if (stationStyle === "thun") {
+      // === 8u. REAL BAHNHOF THUN (BERNESE OBERLAND SANDSTONE HERITAGE HALL + SWEEPING MODERN WHITE-STEEL BLS/SBB CONCOURSE!) ===
+      drawIsoTexturedBox(ctx, x, z + 26, 0, w, d - 26, 130, {
+        topMat: "terracotta_roof", wallMat: "bern_sandstone", roofStyle: "hipped", roofMat: "terracotta_roof", roofH: 34, windows: true, groundArcade: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Iconic BLS Lime-Green & White Cantilevered Platform Canopy
+      drawIsoTexturedBox(ctx, x - 6, doorZ - 10, 58, w + 12, 26, 8, {
+        topMat: "#f8fafc", wallUMat: "#84cc16", wallVMat: "#1d4ed8", strokeU: "#ffffff", strokeV: "#0f172a", shadow: false, relief: false
+      }, camX, camZ);
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 94, 86, {
+        label: "", doorColor: "rgba(29, 78, 216, 0.78)", isNear,
+        prompt: loc({ en: "🚆 BAHNHOF THUN • SBB / BLS IC6 [E]", de: "🚆 BAHNHOF THUN • SBB / BLS [E]", zh: "🚆 图恩火车站 SBB/BLS • 乘车 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("BAHNHOF THUN  SBB • BLS", "#1d4ed8", "#bef264", 152, 120);
+    } else if (stationStyle === "sion") {
+      // === 8v. REAL GARE DE SION (1953-1960 BEBOUX POSTWAR VALAIS MODERNIST HORIZONTAL STONE/GLASS HALL + CANTILEVERED BRISE-SOLEIL ROOF!) ===
+      drawIsoTexturedBox(ctx, x + 4, z + 26, 0, w - 8, d - 28, 114, {
+        topMat: "#cbd5e1", wallMat: "modern_glass", windows: false, isNight, shadow: true
+      }, camX, camZ);
+      // Sleek Postwar Concrete Cantilevered Brise-Soleil Sun-Roof Slab & Stone Pier Columns
+      drawIsoTexturedBox(ctx, x - 12, z + 18, 114, w + 24, d - 10, 12, {
+        topMat: "#f8fafc", wallUMat: "#e7e5e4", wallVMat: "#a8a29e", shadow: true, relief: false
+      }, camX, camZ);
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 94, 84, {
+        label: "", doorColor: "rgba(185, 28, 28, 0.78)", isNear,
+        prompt: loc({ en: "🚆 GARE DE SION • CFF VALAIS [E]", de: "🚆 BAHNHOF SION • CFF WALLIS [E]", zh: "🚆 锡永火车站 CFF • 瓦莱州 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("GARE DE SION  CFF", "#b91c1c", "#ffffff", 150, 118);
+    } else if (stationStyle === "glarus") {
+      // === 8w. REAL BAHNHOF GLARUS (1903 KARL AUGUST HILLER NATIONAL HERITAGE — 3-STORY STONE HALL + ARCHED ROOF & SQUARE CORNER CLOCK TOWER!) ===
+      drawIsoTexturedBox(ctx, x, z + 26, 0, w - 64, d - 26, 130, {
+        topMat: "copper_roof", wallMat: "zurich_limestone", roofStyle: "hipped", roofMat: "copper_roof", roofH: 36, windows: true, groundArcade: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Prominent 1903 Karl August Hiller Square Corner Clock Tower with Arched Copper Cupola!
+      const gtX = x + w - 66;
+      drawIsoTexturedBox(ctx, gtX, z + 30, 0, 62, 62, 178, {
+        topMat: "copper_roof", wallMat: "zurich_limestone", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      const gtB = projectIso(gtX + 31, z + 61, 178, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#2d8a72"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(gtB.sx - 28, gtB.sy + 4); ctx.quadraticCurveTo(gtB.sx, gtB.sy - 46, gtB.sx + 28, gtB.sy + 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 92, 86, {
+        label: "", doorColor: "rgba(21, 128, 61, 0.78)", isNear,
+        prompt: loc({ en: "🚆 BAHNHOF GLARUS • SBB S25 [E]", de: "🚆 BAHNHOF GLARUS • SBB S25 [E]", zh: "🚆 格拉鲁斯古迹火车站 SBB [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("BAHNHOF GLARUS  SBB", "#14532d", "#fef08a", 150, 118);
+    } else if (stationStyle === "rapperswil") {
+      // === 8x. REAL BAHNHOF RAPPERSWIL (1895 HILLER NEO-RENAISSANCE LAKESIDE SANDSTONE + 2014 WEATHERING CORTEN-STEEL SIGNAL BOX!) ===
+      // 2014 Monolithic Rust-Orange Corten-Steel & Concrete Signal Box on the East Track Edge (drawn first as +wx!)
+      drawIsoTexturedBox(ctx, x + w - 92, z + 32, 0, 86, d - 34, 108, {
+        topMat: "#475569", wallUMat: "#9a3412", wallVMat: "#7c2d12", strokeU: "#fdba74", strokeV: "#0f172a", windows: false, shadow: true, relief: false
+      }, camX, camZ);
+      // 1895 Karl August Hiller Neo-Renaissance Lakeside Sandstone Station
+      drawIsoTexturedBox(ctx, x, z + 24, 0, w - 96, d - 24, 132, {
+        topMat: "terracotta_roof", wallMat: "stgallen_baroque", roofStyle: "hipped", roofMat: "terracotta_roof", roofH: 36, windows: true, groundArcade: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 92, 88, {
+        label: "", doorColor: "rgba(185, 28, 28, 0.78)", isNear,
+        prompt: loc({ en: "🚆 BAHNHOF RAPPERSWIL • SBB / SOB [E]", de: "🚆 BAHNHOF RAPPERSWIL • SBB / SOB [E]", zh: "🚆 拉珀斯维尔湖畔火车站 • 乘车 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("BAHNHOF RAPPERSWIL  SBB", "#991b1b", "#ffffff", 152, 120);
+    } else if (stationStyle === "arth_goldau") {
+      // === 8y. REAL BAHNHOF ARTH-GOLDAU (GOTTHARD KEILBAHNHOF WEDGE JUNCTION — HISTORIC GOTTHARD STONE WING + SWEEPING ANGULAR SCHEIWILLER CANOPIES!) ===
+      drawIsoTexturedBox(ctx, x + 6, z + 22, 0, w - 12, d - 30, 122, {
+        topMat: "slate_roof", wallMat: "zurich_limestone", roofStyle: "hipped", roofMat: "slate_roof", roofH: 32, windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Signature Converging Wedge-Shaped Scheiwiller White-Steel & Glass Gotthard Junction Canopy!
+      const wL = projectIso(x - 16, doorZ + 18, 62, camX, camZ);
+      const wC = projectIso(x + w * 0.5, doorZ + 26, 78, camX, camZ);
+      const wR = projectIso(x + w + 16, doorZ + 18, 62, camX, camZ);
+      const wBL = projectIso(x - 6, doorZ - 8, 68, camX, camZ);
+      const wBR = projectIso(x + w + 6, doorZ - 8, 68, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "rgba(241, 245, 249, 0.90)"; ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(wL.sx, wL.sy); ctx.lineTo(wC.sx, wC.sy); ctx.lineTo(wR.sx, wR.sy); ctx.lineTo(wBR.sx, wBR.sy); ctx.lineTo(wBL.sx, wBL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawIsoArchedEntrance(ctx, doorX, doorZ - 4, 94, 84, {
+        label: "", doorColor: "rgba(185, 28, 28, 0.78)", isNear,
+        prompt: loc({ en: "🚆 ARTH-GOLDAU • SBB / SOB GOTTHARD [E]", de: "🚆 BAHNHOF ARTH-GOLDAU • GOTTHARD [E]", zh: "🚆 阿尔特-戈尔道圣哥达枢纽 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("ARTH-GOLDAU  SBB • SOB", "#b91c1c", "#fef08a", 150, 118);
+    } else if (stationStyle === "altdorf") {
+      // === 8z. REAL BAHNHOF ALTDORF (BUCHNER BRÜNDLER ARCHITEKTEN — ELONGATED PALE STRUCTURAL CONCRETE GRID GOTTHARD CANTONAL STATION!) ===
+      drawIsoTexturedBox(ctx, x, z + 24, 0, w, d - 26, 128, {
+        topMat: "#cbd5e1", wallUMat: "#e2e8f0", wallVMat: "#94a3b8", windows: false, isNight, shadow: true, relief: false
+      }, camX, camZ);
+      // Iconic Buchner Bründler Rhythmic Structural Concrete Grid Facade & Colonnaded Transparent Ground Hall!
+      ctx.save();
+      for (let gx = x + 16; gx < x + w - 16; gx += 32) {
+        const gB = projectIso(gx, doorZ - 1, 0, camX, camZ);
+        const gT = projectIso(gx, doorZ - 1, 126, camX, camZ);
+        ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 4.2;
+        ctx.beginPath(); ctx.moveTo(gB.sx, gB.sy); ctx.lineTo(gT.sx, gT.sy); ctx.stroke();
+        if (Math.abs(gx + 16 - doorX) >= 48 && gx + 28 < x + w - 8) {
+          const w0 = projectIso(gx + 4, doorZ - 1.5, 114, camX, camZ);
+          const w1 = projectIso(gx + 26, doorZ - 1.5, 114, camX, camZ);
+          const w2 = projectIso(gx + 26, doorZ - 1.5, 58, camX, camZ);
+          const w3 = projectIso(gx + 4, doorZ - 1.5, 58, camX, camZ);
+          ctx.fillStyle = isNight ? "rgba(253, 224, 71, 0.78)" : "#1e3a5f";
+          ctx.beginPath(); ctx.moveTo(w0.sx, w0.sy); ctx.lineTo(w1.sx, w1.sy); ctx.lineTo(w2.sx, w2.sy); ctx.lineTo(w3.sx, w3.sy); ctx.closePath(); ctx.fill();
+        }
+      }
+      ctx.restore();
+      drawIsoArchedEntrance(ctx, doorX, doorZ - 2, 94, 86, {
+        label: "", doorColor: "rgba(202, 138, 4, 0.80)", isNear,
+        prompt: loc({ en: "🚆 BAHNHOF ALTDORF • SBB IC2 GOTTHARD [E]", de: "🚆 KANTONSBAHNHOF ALTDORF • SBB [E]", zh: "🚆 阿尔特多夫州立火车站 • 圣哥达 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("BAHNHOF ALTDORF  SBB", "#a16207", "#fef08a", 150, 118);
+    } else if (stationStyle === "locarno") {
+      // === 8aa. REAL STAZIONE DI LOCARNO / MURALTO (WARM TICINO SANDSTONE ITALIANATE ARCHED LAKESIDE STATION + CENTOVALLINA PORTAL!) ===
+      drawIsoTexturedBox(ctx, x, z + 26, 0, w, d - 26, 128, {
+        topMat: "terracotta_roof", wallUMat: "#f5cba7", wallVMat: "#d69e72", roofStyle: "hipped", roofMat: "terracotta_roof", roofH: 32, windows: true, groundArcade: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Mediterranean Palm Trees flanking Locarno Piazza Stazione!
+      ctx.save();
+      for (const px of [x + 28, x + w - 34]) {
+        const pb = projectIso(px, doorZ + 12, 0, camX, camZ);
+        const pt = projectIso(px, doorZ + 12, 54, camX, camZ);
+        ctx.strokeStyle = "#78350f"; ctx.lineWidth = 4.2;
+        ctx.beginPath(); ctx.moveTo(pb.sx, pb.sy); ctx.lineTo(pt.sx, pt.sy); ctx.stroke();
+        ctx.strokeStyle = "#16a34a"; ctx.lineWidth = 3.0;
+        for (const a of [-2.4, -1.6, -0.8, 0.2, 0.9]) {
+          ctx.beginPath(); ctx.moveTo(pt.sx, pt.sy); ctx.quadraticCurveTo(pt.sx + Math.cos(a) * 14, pt.sy + Math.sin(a) * 10 - 8, pt.sx + Math.cos(a) * 24, pt.sy + Math.sin(a) * 12 + 4); ctx.stroke();
+        }
+      }
+      ctx.restore();
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 94, 86, {
+        label: "", doorColor: "rgba(180, 83, 9, 0.78)", isNear,
+        prompt: loc({ en: "🚆 STAZIONE LOCARNO • FFS / CENTOVALLINA [E]", de: "🚆 BAHNHOF LOCARNO • FFS / FART [E]", zh: "🚆 洛迦诺湖畔火车站 FFS • 乘车 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("STAZIONE LOCARNO  FFS", "#b45309", "#fef08a", 150, 118);
+    } else if (stationStyle === "liestal") {
+      // === 8ab. REAL BAHNHOF LIESTAL (BURKARD MEYER ARCHITEKTEN — ELONGATED 4-STORY HORIZONTAL MODERN SBB ENSEMBLE + SLEEK CONTINUOUS PLATFORM ROOF!) ===
+      drawIsoTexturedBox(ctx, x, z + 24, 0, w, d - 26, 136, {
+        topMat: "#475569", wallUMat: "#d6d3d1", wallVMat: "#a8a29e", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, x - 12, doorZ - 10, 56, w + 24, 28, 8, {
+        topMat: "#f8fafc", wallUMat: "#1e293b", wallVMat: "#0f172a", strokeU: "#dc2626", strokeV: "#0f172a", shadow: false, relief: false
+      }, camX, camZ);
+      drawIsoArchedEntrance(ctx, doorX, doorZ - 2, 92, 84, {
+        label: "", doorColor: "rgba(185, 28, 28, 0.78)", isNear,
+        prompt: loc({ en: "🚆 BAHNHOF LIESTAL • SBB IC3 / IR27 [E]", de: "🚆 BAHNHOF LIESTAL • SBB [E]", zh: "🚆 利斯塔尔火车站 SBB • 乘车 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock("BAHNHOF LIESTAL  SBB", "#b91c1c", "#ffffff", 156, 122);
+    } else if (stationStyle === "swiss_city_stop") {
+      // === 8ac. AUTHENTIC NON-SBB SWISS MUNICIPAL TRAM / BUS / METRO STOP (BASEL BVB, BERN BERNMOBIL, GENÈVE TPG, LAUSANNE OUCHY M2, LUZERN VBL, ZUG ZVB, ST. GALLEN VBSG, LUGANO TPL, POSTAUTO!) ===
+      const zid = o.zoneId;
+      const agencySpec =
+        zid === 11 || zid === 98 || zid === 99 ? { code: "BVB", bg: "#15803d", fg: "#ffffff", wall: "basel_red_sandstone", roof: "terracotta_roof" }
+        : zid === 76 ? { code: "BERNMOBIL", bg: "#b91c1c", fg: "#fef08a", wall: "bern_sandstone", roof: "terracotta_roof" }
+        : zid === 14 || zid === 107 ? { code: "TPG", bg: "#ea580c", fg: "#ffffff", wall: "zurich_limestone", roof: "slate_roof" }
+        : zid === 106 ? { code: "tl M2", bg: "#15803d", fg: "#ffffff", wall: "zurich_limestone", roof: "slate_roof" }
+        : zid === 7 || zid === 91 ? { code: "VBL", bg: "#0284c7", fg: "#ffffff", wall: "lucerne_fresco", roof: "terracotta_roof" }
+        : zid === 86 ? { code: "ZVB", bg: "#0369a1", fg: "#ffffff", wall: "zurich_limestone", roof: "slate_roof" }
+        : zid === 87 ? { code: "VBSG", bg: "#15803d", fg: "#ffffff", wall: "stgallen_baroque", roof: "terracotta_roof" }
+        : zid === 17 ? { code: "TPL", bg: "#b45309", fg: "#fef08a", wall: "ticino_stucco", roof: "terracotta_roof" }
+        : zid === 89 ? { code: "transN", bg: "#b45309", fg: "#ffffff", wall: "bern_sandstone", roof: "slate_roof" }
+        : { code: "POSTAUTO", bg: "#eab308", fg: "#0f172a", wall: "chalet_timber", roof: "terracotta_roof" };
+      drawIsoTexturedBox(ctx, x, z + 20, 0, w, d - 28, 128, {
+        topMat: agencySpec.roof, wallMat: agencySpec.wall, roofStyle: "hipped", roofMat: agencySpec.roof, roofH: 30, windows: true, groundArcade: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // City-Branded Glass Tram/Bus/Metro Shelter Canopy on the Sidewalk!
+      drawIsoTexturedBox(ctx, doorX - 66, doorZ - 8, 52, 132, 26, 7, {
+        topMat: agencySpec.bg, wallUMat: "#e0f2fe", wallVMat: "#0f172a", strokeU: "#0f172a", strokeV: "#0f172a", shadow: false
+      }, camX, camZ);
+      const totPt = projectIso(doorX - 78, doorZ + 8, 44, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 3.0;
+      ctx.beginPath(); ctx.moveTo(totPt.sx, totPt.sy + 32); ctx.lineTo(totPt.sx, totPt.sy - 14); ctx.stroke();
+      if (window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+        const tw = Math.max(46, agencySpec.code.length * 6.8 + 14);
+        window.ZCR.drawRoundedBox(ctx, totPt.sx - tw * 0.5, totPt.sy - 30, tw, 22, 4, agencySpec.bg, "#ffffff", 1.6);
+        window.ZCR.drawCrispText(ctx, agencySpec.code, totPt.sx, totPt.sy - 15, { size: 9.2, align: "center", family: window.ZCR.FONT_MONO, color: agencySpec.fg, outline: null });
+      }
+      ctx.restore();
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 88, 80, {
+        label: "", doorColor: "rgba(15, 23, 42, 0.72)", isNear,
+        prompt: loc({ en: `🚋 ${agencySpec.code} STOP [E]`, de: `🚋 ${agencySpec.code} HALTESTELLE [E]`, zh: `🚋 瑞士 ${agencySpec.code} 城市公交/电车站 [E]` }), time
+      }, camX, camZ);
+      const stopLbl = o.stationLabel || `${agencySpec.code} HALTESTELLE`;
+      const sPt = projectIso(doorX, doorZ + 4, 114, camX, camZ);
+      const bw = Math.max(146, Math.min(260, stopLbl.length * 7.2 + 24));
+      if (window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+        window.ZCR.drawRoundedBox(ctx, sPt.sx - bw * 0.5, sPt.sy - 13, bw, 25, 5, agencySpec.bg, "#ffffff", 2.0);
+        window.ZCR.drawCrispText(ctx, stopLbl.slice(0, 32), sPt.sx, sPt.sy + 4, { size: 10.8, align: "center", family: window.ZCR.FONT_MONO, color: agencySpec.fg, outline: null });
+      }
+    } else if (stationStyle === "swiss_heritage_sandstone") {
+      // === 8ad. AUTHENTIC 19TH-CENTURY SWISS CANTONAL SANDSTONE STATION (SOLOTHURN, FRAUENFELD BY J.F. WANNER, DELÉMONT, LA CHAUX-DE-FONDS!) ===
+      drawVaultedGlassTrainShed(x + 22, z - 16, w - 44, d * 0.52, 86, 40, "rgba(186, 230, 253, 0.46)");
+      drawIsoTexturedBox(ctx, x, z + 26, 0, w, d - 26, 132, {
+        topMat: "slate_roof", wallMat: "zurich_limestone", roofStyle: "hipped", roofMat: "slate_roof", roofH: 34, windows: true, groundArcade: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Sleek Modern Slender-Columned Cantilevered Forecourt Canopy (as at La Chaux-de-Fonds / Solothurn / Frauenfeld!)
+      drawIsoTexturedBox(ctx, x + 10, doorZ - 8, 56, w - 20, 24, 7, {
+        topMat: "#f8fafc", wallUMat: "#334155", wallVMat: "#0f172a", shadow: false, relief: false
+      }, camX, camZ);
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 92, 86, {
+        label: "", doorColor: "rgba(30, 58, 138, 0.78)", isNear,
+        prompt: loc({ en: "🚆 SBB / CFF CANTONAL STATION [E]", de: "🚆 SBB / CFF KANTONSBAHNHOF [E]", zh: "🚆 瑞士州府火车站 SBB/CFF [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock(o.stationLabel || "BAHNHOF SBB / CFF", "#1e3a8a", "#ffffff", 150, 118);
+    } else if (stationStyle === "swiss_lakeside_sbb") {
+      // === 8ae. AUTHENTIC SWISS REGIONAL SBB / SOB / ZENTRALBAHN STONE-AND-PLASTER STATION (STEIN AM RHEIN, RORSCHACH, BODENSEE, MURTEN, HERISAU, EINSIEDELN, SARNEN, STANS, SCHWYZ, BRUNNEN, FLÜELEN!) ===
+      drawIsoTexturedBox(ctx, x, z + 26, 0, w, d - 26, 124, {
+        topMat: "terracotta_roof", wallUMat: "#ede6d6", wallVMat: "#cdc3ad", roofStyle: "hipped", roofMat: "terracotta_roof", roofH: 34, windows: true, shutterColor: "#15803d", doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Classic Cantilevered Steel-and-Glass SBB Regional Perrondach Canopy
+      drawIsoTexturedBox(ctx, x + 8, doorZ - 10, 54, w - 16, 24, 7, {
+        topMat: "#e2e8f0", wallUMat: "#1e3a8a", wallVMat: "#0f172a", shadow: false, relief: false
+      }, camX, camZ);
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 90, 84, {
+        label: "", doorColor: "rgba(30, 58, 138, 0.78)", isNear,
+        prompt: loc({ en: "🚆 SBB / SOB REGIONAL STATION [E]", de: "🚆 SBB / SOB REGIONALBAHNHOF [E]", zh: "🚆 瑞士区域火车站 SBB • 乘车 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock(o.stationLabel || "BAHNHOF SBB", "#1e3a8a", "#ffffff", 146, 114);
+    } else if (stationStyle === "swiss_rhb_alpine") {
+      // === 8af. AUTHENTIC HIGH-ALPINE SWISS STONE-BASE & WOOD-SHINGLE MOUNTAIN RAIL STATION (DAVOS, ANDERMATT, APPENZELL, ENGELBERG, GRUYÈRES, WASSERAUEN, KLÖNTAL!) ===
+      // Solid Alpine Granite Ground Base + Warm Larch Wood-Shingle Upper Story + Deep Snow-Shed Hipped Roof!
+      drawIsoTexturedBox(ctx, x + 4, z + 24, 0, w - 8, d - 26, 54, {
+        topMat: "#94a3b8", wallUMat: "#cbd5e1", wallVMat: "#94a3b8", windows: false, isNight, shadow: true, relief: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, x + 2, z + 22, 54, w - 4, d - 22, 72, {
+        topMat: "slate_roof", wallMat: "chalet_timber", roofStyle: "hipped", roofMat: "slate_roof", roofH: 38, roofOverhang: 16, windows: true, shutterColor: "#dc2626", doorCenterX: doorX, isNight, shadow: false
+      }, camX, camZ);
+      // Red RhB / MGB / Appenzeller Bahnen Alpine Platform Canopy
+      drawIsoTexturedBox(ctx, x - 4, doorZ - 8, 54, w + 8, 24, 8, {
+        topMat: "#f8fafc", wallUMat: "#dc2626", wallVMat: "#991b1b", shadow: false, relief: false
+      }, camX, camZ);
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 90, 82, {
+        label: "", doorColor: "rgba(185, 28, 28, 0.80)", isNear,
+        prompt: loc({ en: "🚆 ALPINE RAIL • RhB / MGB / AB [E]", de: "🚆 ALPENBAHNHOF • RhB / MGB / AB [E]", zh: "🚆 瑞士阿尔卑斯高山火车站 • 乘车 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock(o.stationLabel || "ALPENBAHNHOF RhB / MGB", "#b91c1c", "#ffffff", 150, 118);
     } else if (stationStyle === "vbz_stop") {
       // === 9a. AUTHENTIC ZÜRICH VBZ / ZVV TRAM & BUS HALTESTELLE (BAHNHOFSTRASSE, ETH, ZOO, GROSSMÜNSTER, BÜRKLIPLATZ, GOOGLE — NO FAKE SBB TRAIN STATION!) ===
       drawIsoTexturedBox(ctx, x, z + 20, 0, w, d - 28, 138, {
@@ -7983,6 +10091,38 @@
         });
       }
       drawStationSignAndClock(o.stationLabel || "🚄 龙阳路高架磁浮 • MAGLEV 431", "#0e7490", "#ffffff", 184, 120);
+    } else if (stationStyle === "intl_shanghai_ancient") {
+      // === ZHUJIAJIAO ANCIENT WATER-TOWN METRO LINE 17 STATION (粉墙黛瓦江南古镇站): ZERO MODERN GLASS — PURE WHITEWASHED WALLS, HORSE-HEAD GABLES & CHARCOAL CLAY TILES! ===
+      const mLineCol = o.metroLineColor || "#b45309";
+      drawIsoTexturedBox(ctx, x, z + 10, 0, w, d - 10, 86, {
+        topMat: "#1e293b", wallUMat: "#f8fafc", wallVMat: "#e2e8f0", doorCenterX: doorX, isNight, shadow: true, relief: false
+      }, camX, camZ);
+      // Traditional Jiangnan Pitched Charcoal-Tile Roof + Stepped Horse-Head Gable Walls (马头墙)
+      const rFL = projectIso(x - 10, z + d + 4, 84, camX, camZ);
+      const rFR = projectIso(x + w + 10, z + d + 4, 84, camX, camZ);
+      const rBL = projectIso(x - 6, z + 6, 84, camX, camZ);
+      const rBR = projectIso(x + w + 6, z + 6, 84, camX, camZ);
+      const rTopL = projectIso(x + 28, z + d * 0.52, 124, camX, camZ);
+      const rTopR = projectIso(x + w - 28, z + d * 0.52, 124, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#475569"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(rFL.sx, rFL.sy); ctx.lineTo(rFR.sx, rFR.sy); ctx.lineTo(rTopR.sx, rTopR.sy); ctx.lineTo(rTopL.sx, rTopL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath(); ctx.moveTo(rTopL.sx, rTopL.sy); ctx.lineTo(rTopR.sx, rTopR.sy); ctx.lineTo(rBR.sx, rBR.sy); ctx.lineTo(rBL.sx, rBL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Hanging Red Ancient-Town Lanterns under the eaves!
+      ctx.fillStyle = "#ef4444";
+      for (let li = 0; li < 4; li++) {
+        const f = (li + 0.5) / 4;
+        const lx = rFL.sx + (rFR.sx - rFL.sx) * f;
+        const ly = rFL.sy + (rFR.sy - rFL.sy) * f + 7;
+        ctx.beginPath(); ctx.arc(lx, ly, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 88, 76, {
+        label: "", doorColor: "rgba(120, 53, 15, 0.85)", accentColor: mLineCol, isNear,
+        prompt: loc({ en: "🏮 ZHUJIAJIAO ANCIENT TOWN M17 [E]", de: "🏮 ZHUJIAJIAO ALTSTADT M17 [E]", zh: "🏮 朱家角古镇站 • 地铁17号线 [E]" }), time
+      }, camX, camZ);
+      drawStationSignAndClock(o.stationLabel || "🏮 朱家角古镇站 • M17", mLineCol, "#fef3c7", 150, 96);
     } else if (stationStyle === "intl_shanghai_metro") {
       // === AUTHENTIC SHANGHAI METRO STATION (上海地铁) ===
       // Real Shanghai Grade Separation:
@@ -8849,6 +10989,14 @@
     // 0. DEDICATED REAL STREET-VIEW ARCHITECTURAL PROFILES FOR ALL 31 GLOBAL WORLD CITIES (WITH INTRA-CITY DISTRICT VARIATION!)
     const country = String(zone.country || "").toUpperCase();
     const subId = dist && dist.subDistrict ? String(dist.subDistrict.id || "") : "";
+    if (zone.id === 142) {
+      // HALF MOON BAY: Sunny Pacific Coast Cedar Surf Shacks, Palm Trees & Golden Beach Walk!
+      return { id: "hmb_coast", landmark: "hmb_lighthouse", outerGround: "sandstone_dirt", roadGround: "swiss_cobble", sidewalkMat: "sandstone_dirt", wallMat: "sf_victorian_clapboard", accentWallMat: "chalet_timber", roofStyle: "gable", roofMat: "terracotta_roof", shutterColor: "#0284c7", flowerBoxes: true, awningColor: "#0284c7", treeKind: "palm", gateStyle: "modern", isCity: true };
+    }
+    if (zone.id === 143) {
+      // MISSION PEAK (FREMONT): Golden East Bay Foothills Trailhead & California Ranch Lodge!
+      return { id: "mission_peak", landmark: "mission_peak_pole", outerGround: "sandstone_dirt", roadGround: "sandstone_dirt", sidewalkMat: "sandstone_dirt", wallMat: "bern_sandstone", accentWallMat: "chalet_timber", roofStyle: "gable", roofMat: "terracotta_roof", shutterColor: "#92400e", awningColor: "#d97706", treeKind: "tree", gateStyle: "alpine", isNature: true };
+    }
     if (zone.id === 24 || city === "SHANGHAI") {
       // SHANGHAI: Bund Art Deco Stone + Pudong Lujiazui Glass Supertalls + Xuhui Shikumen Red Brick!
       return { id: "shanghai_bund", landmark: "shanghai_pearl", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "armored_steel", wallMat: "modern_glass", accentWallMat: "zurich_limestone", roofStyle: "flat", roofMat: "slate_roof", awningColor: "#0284c7", treeKind: "tree", gateStyle: "modern", isCity: true };
@@ -9184,12 +11332,12 @@
     }
 
     // 8. SILICON VALLEY / SAN FRANCISCO BAY AREA (Dedicated Real California Architecture: SF Painted Ladies Victorians vs Silicon Valley Glass-Redwood Tech Campuses!)
-    if (zone.id === 22 || zone.id === 23 || (zone.id >= 132 && zone.id <= 139)) {
+    if (zone.id === 22 || zone.id === 23 || (zone.id >= 132 && zone.id <= 139) || zone.id === 145 || zone.id === 146) {
       const isStanford = zone.id === 136;
       const isSandHill = zone.id === 135;
       const isSfVic = zone.id === 132 || zone.id === 133;
       const isSfTower = zone.id === 134;
-      const isSvCampus = [23, 137, 138, 139].includes(zone.id);
+      const isSvCampus = [23, 137, 138, 139, 145, 146].includes(zone.id);
       return {
         id: "modern_global",
         isBayArea: true,
@@ -9202,7 +11350,7 @@
         roofMat: isStanford ? "terracotta_roof" : isSandHill ? "terracotta_roof" : "slate_roof",
         groundArcade: isStanford,
         facadeStyle: isSfVic ? "sf_victorian" : isSvCampus ? "sv_campus" : isSfTower ? "nyc_artdeco" : null,
-        awningColor: zone.id === 138 ? "#16a34a" : zone.id === 132 ? "#ea580c" : "#0284c7",
+        awningColor: zone.id === 138 ? "#16a34a" : zone.id === 146 ? "#dc2626" : zone.id === 132 ? "#ea580c" : "#0284c7",
         treeKind: isSandHill ? "pine" : "palm",
         gateStyle: "modern",
         isCity: true
@@ -9899,85 +12047,166 @@
     }
   }
 
-  // --- TRUE 3D FACETED SNOW-CAPPED SWISS ALPINE MOUNTAIN PEAK & MASSIF RENDERER ---
+  // --- TRUE MONUMENTAL 3D SCULPTED MOUNTAIN MASSIF & ALPINE SKYLINE ENGINE ---
   // Works identically in BOTH 45° 3D Isometric View and Classic 2.5D Front View via projectIso()!
+  // Supports 10 authentic real-world mountain silhouettes (Uetliberg + 187m TV Tower, Matterhorn, Eiger/Mönch/Jungfrau,
+  // Pilatus, Säntis, Mount Fuji stratovolcano, HK Victoria Peak + Peak Tower, Seoul Namsan + N Tower, CA Coastal Ridges, Jura & High Alps)!
   function drawIsoMountainPeak3D(ctx, wx, wz, baseW, baseD, peakH, opts, camX, camZ, time) {
     const o = opts || {};
-    const style = o.style || "alpine"; // "matterhorn" | "jungfrau" | "pilatus" | "santis" | "jura" | "alpine"
-    const cPt = projectIso(wx, wz, peakH * 0.4, camX, camZ);
+    const style = o.style || "alpine"; // "uetliberg" | "fuji" | "victoria_peak" | "namsan" | "matterhorn" | "jungfrau" | "pilatus" | "santis" | "bay_hills" | "bay_redwood" | "jura" | "alpine"
+    const cPt = projectIso(wx, wz, peakH * 0.42, camX, camZ);
     const zp = getZoomCullPad();
-    const cullR = Math.max(baseW, baseD * ISO_V_STRETCH, peakH) * 1.9 + 260;
+    const cullR = Math.max(baseW, baseD * ISO_V_STRETCH, peakH) * 2.1 + 360;
     if (cPt.sx < -cullR - zp.x || cPt.sx > VIEW_W + cullR + zp.x || cPt.sy < -cullR - zp.y || cPt.sy > VIEW_H + cullR + zp.y) return;
 
     const isNight = Boolean(o.isNight);
+    const lerpPt = (a, b, t) => ({ sx: a.sx + (b.sx - a.sx) * t, sy: a.sy + (b.sy - a.sy) * t });
+
+    // Shared sculptural multi-facet mountain renderer: forested foothill apron + 6-vertex sculpted massif + rock buttresses + glaciers + drifting high-altitude clouds!
     const drawSinglePeak = (px, pz, rx, rz, h, topShiftX, topShiftZ, cfg) => {
-      const pW = projectIso(px - rx, pz + rz * 0.12, 0, camX, camZ);
-      const pS = projectIso(px + rx * 0.04, pz + rz, 0, camX, camZ);
-      const pE = projectIso(px + rx, pz - rz * 0.08, 0, camX, camZ);
-      const pN = projectIso(px - rx * 0.08, pz - rz, 0, camX, camZ);
+      const pW  = projectIso(px - rx,        pz + rz * 0.14, 0, camX, camZ);
+      const pSW = projectIso(px - rx * 0.56, pz + rz * 0.84, 0, camX, camZ);
+      const pS  = projectIso(px + rx * 0.06, pz + rz,        0, camX, camZ);
+      const pSE = projectIso(px + rx * 0.68, pz + rz * 0.68, 0, camX, camZ);
+      const pE  = projectIso(px + rx,        pz - rz * 0.10, 0, camX, camZ);
+      const pN  = projectIso(px - rx * 0.08, pz - rz,        0, camX, camZ);
       const pTop = projectIso(px + topShiftX, pz + topShiftZ, h, camX, camZ);
-      const pSh = projectIso(px + rx + h * 0.42, pz + rz * 0.72 + h * 0.22, 0, camX, camZ);
+      // Secondary mid-elevation sculpted shoulder buttresses (eliminates flat 4-vertex origami tent look!)
+      const bW = projectIso(px - rx * 0.54 + topShiftX * 0.35, pz + rz * 0.24 + topShiftZ * 0.35, h * (cfg.shoulderH || 0.44), camX, camZ);
+      const bS = projectIso(px + rx * 0.04 + topShiftX * 0.42, pz + rz * 0.48 + topShiftZ * 0.42, h * (cfg.shoulderH || 0.50), camX, camZ);
+      const bE = projectIso(px + rx * 0.52 + topShiftX * 0.35, pz + rz * 0.14 + topShiftZ * 0.35, h * (cfg.shoulderH || 0.46), camX, camZ);
 
       ctx.save();
-      // 1. Directional Ground Cast Shadow across the valley/meadow
-      ctx.fillStyle = isNight ? "rgba(6, 10, 22, 0.34)" : "rgba(15, 23, 42, 0.22)";
-      ctx.beginPath();
-      ctx.moveTo(pS.sx, pS.sy);
-      ctx.lineTo(pE.sx, pE.sy);
-      ctx.lineTo(pSh.sx, pSh.sy);
-      ctx.closePath();
-      ctx.fill();
+      // 1. Directional Valley Cast Shadow (compact when flanking roads so asphalt never darkens!)
+      if (!o.noRoadShadow) {
+        const shScale = o.compactShadow ? 0.16 : 0.34;
+        const pSh = projectIso(px + rx + h * shScale, pz + rz * 0.62 + h * (shScale * 0.52), 0, camX, camZ);
+        ctx.fillStyle = isNight ? "rgba(6, 10, 22, 0.32)" : "rgba(15, 23, 42, 0.18)";
+        ctx.beginPath();
+        ctx.moveTo(pS.sx, pS.sy);
+        ctx.lineTo(pSE.sx, pSE.sy);
+        ctx.lineTo(pE.sx, pE.sy);
+        ctx.lineTo(pSh.sx, pSh.sy);
+        ctx.closePath();
+        ctx.fill();
+      }
 
-      // 2. Shaded West / North-West Granite Facet (Cool Deep Alpine Slate)
+      // 2. Shaded West / North-West Sculpted Rock Massif (Deep Cool Slate / Forest Shadow)
       ctx.fillStyle = cfg.rockDark;
       ctx.beginPath();
       ctx.moveTo(pN.sx, pN.sy);
       ctx.lineTo(pW.sx, pW.sy);
+      ctx.lineTo(pSW.sx, pSW.sy);
       ctx.lineTo(pS.sx, pS.sy);
+      ctx.lineTo(bS.sx, bS.sy);
       ctx.lineTo(pTop.sx, pTop.sy);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = "rgba(15, 23, 42, 0.42)";
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-
-      // 3. Sunlit South-East Granite Facet (Warm Sunlit Swiss Granite / Limestone)
-      ctx.fillStyle = cfg.rockLit;
+      // Secondary shadow buttress plane on SW flank for dramatic chiseled 3D depth
+      ctx.fillStyle = cfg.rockMid || cfg.rockDark;
       ctx.beginPath();
-      ctx.moveTo(pS.sx, pS.sy);
-      ctx.lineTo(pE.sx, pE.sy);
-      ctx.lineTo(pN.sx, pN.sy);
-      ctx.lineTo(pTop.sx, pTop.sy);
+      ctx.moveTo(pSW.sx, pSW.sy);
+      ctx.lineTo(pS.sx, pS.sy);
+      ctx.lineTo(bS.sx, bS.sy);
+      ctx.lineTo(bW.sx, bW.sy);
       ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = "rgba(15, 23, 42, 0.36)";
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.3;
       ctx.stroke();
 
-      // Secondary Rock Strata & Ridge Buttress Lines for chiseled 3D relief
-      const midW = projectIso(px - rx * 0.46 + topShiftX * 0.48, pz + rz * 0.42 + topShiftZ * 0.48, h * 0.44, camX, camZ);
-      const midE = projectIso(px + rx * 0.46 + topShiftX * 0.48, pz + rz * 0.36 + topShiftZ * 0.48, h * 0.46, camX, camZ);
-      ctx.strokeStyle = "rgba(15, 23, 42, 0.24)";
-      ctx.lineWidth = 1.5;
+      // 3. Sunlit South-East Sculpted Rock Massif (Warm Sunlit Granite / Limestone / Meadow Slope)
+      ctx.fillStyle = cfg.rockLit;
+      ctx.beginPath();
+      ctx.moveTo(pS.sx, pS.sy);
+      ctx.lineTo(pSE.sx, pSE.sy);
+      ctx.lineTo(pE.sx, pE.sy);
+      ctx.lineTo(pN.sx, pN.sy);
+      ctx.lineTo(pTop.sx, pTop.sy);
+      ctx.lineTo(bS.sx, bS.sy);
+      ctx.closePath();
+      ctx.fill();
+      // Warm sunlit ridge facet catching alpine sun
+      ctx.fillStyle = cfg.rockWarm || cfg.rockLit;
       ctx.beginPath();
       ctx.moveTo(pTop.sx, pTop.sy);
-      ctx.lineTo(midW.sx, midW.sy);
-      ctx.moveTo(pTop.sx, pTop.sy);
-      ctx.lineTo(midE.sx, midE.sy);
+      ctx.lineTo(bS.sx, bS.sy);
+      ctx.lineTo(pSE.sx, pSE.sy);
+      ctx.lineTo(bE.sx, bE.sy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.32)";
+      ctx.lineWidth = 1.3;
       ctx.stroke();
 
-      // 4. Jagged Snow-Capped Glacial Summit (skip heavy snow on low green Jura hills)
+      // 4. Sculpted Chiseled Ridge Spine & Geological Rock Strata Lines
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.28)";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(pTop.sx, pTop.sy); ctx.lineTo(bS.sx, bS.sy); ctx.lineTo(pS.sx, pS.sy);
+      ctx.moveTo(pTop.sx, pTop.sy); ctx.lineTo(bW.sx, bW.sy); ctx.lineTo(pSW.sx, pSW.sy);
+      ctx.moveTo(pTop.sx, pTop.sy); ctx.lineTo(bE.sx, bE.sy); ctx.lineTo(pSE.sx, pSE.sy);
+      ctx.stroke();
+
+      // 5. Lush Subalpine Pine Forest Foothill Apron (Scale Anchor: tiny tree canopies hugging the foot of a towering massif!)
+      if (!cfg.noForest) {
+        const fFrac = cfg.forestFrac || 0.30;
+        const fW  = lerpPt(pW,  pTop, fFrac);
+        const fSW = lerpPt(pSW, bW,   fFrac * 1.15);
+        const fS  = lerpPt(pS,  bS,   fFrac * 1.05);
+        const fSE = lerpPt(pSE, bE,   fFrac * 1.12);
+        const fE  = lerpPt(pE,  pTop, fFrac * 0.92);
+        ctx.fillStyle = cfg.forestDark || (isNight ? "#122b20" : "#1e4b30");
+        ctx.beginPath();
+        ctx.moveTo(pW.sx, pW.sy);
+        ctx.lineTo(pSW.sx, pSW.sy);
+        ctx.lineTo(pS.sx, pS.sy);
+        ctx.lineTo(fS.sx, fS.sy);
+        ctx.lineTo(fSW.sx, fSW.sy);
+        ctx.lineTo(fW.sx, fW.sy);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = cfg.forestLit || (isNight ? "#1a3c2c" : "#2f6b3e");
+        ctx.beginPath();
+        ctx.moveTo(pS.sx, pS.sy);
+        ctx.lineTo(pSE.sx, pSE.sy);
+        ctx.lineTo(pE.sx, pE.sy);
+        ctx.lineTo(fE.sx, fE.sy);
+        ctx.lineTo(fSE.sx, fSE.sy);
+        ctx.lineTo(fS.sx, fS.sy);
+        ctx.closePath();
+        ctx.fill();
+
+        // Miniature stylized pine-tree treeline silhouettes along the foothill ridge (conveys colossal real-mountain height!)
+        const pineCount = Math.max(5, Math.min(14, Math.round(rx / 38)));
+        ctx.fillStyle = cfg.pineTip || (isNight ? "#0d2419" : "#153d24");
+        for (let i = 0; i < pineCount; i++) {
+          const t = (i + 0.5) / pineCount;
+          const pt = t < 0.5
+            ? lerpPt(fW, fS, t * 2)
+            : lerpPt(fS, fE, (t - 0.5) * 2);
+          const ph = 7 + ((i * 7) % 5);
+          ctx.beginPath();
+          ctx.moveTo(pt.sx, pt.sy - ph);
+          ctx.lineTo(pt.sx - 4.5, pt.sy + 3);
+          ctx.lineTo(pt.sx + 4.5, pt.sy + 3);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      // 6. Jagged Snow-Capped Glacial Summit & Crevasses (or Forested Ridge Crown for low-elevation green mountains!)
       if (!cfg.noSnow) {
         const snowFrac = cfg.snowFrac || 0.46;
-        const lerpPt = (a, b, t) => ({ sx: a.sx + (b.sx - a.sx) * t, sy: a.sy + (b.sy - a.sy) * t });
-        const sW = lerpPt(pTop, pW, snowFrac);
-        const sSW = lerpPt(pTop, { sx: (pW.sx + pS.sx) * 0.5, sy: (pW.sy + pS.sy) * 0.5 }, snowFrac + 0.13);
-        const sS = lerpPt(pTop, pS, snowFrac - 0.04);
-        const sSE = lerpPt(pTop, { sx: (pS.sx + pE.sx) * 0.5, sy: (pS.sy + pE.sy) * 0.5 }, snowFrac + 0.14);
-        const sE = lerpPt(pTop, pE, snowFrac + 0.02);
-        const sN = lerpPt(pTop, pN, snowFrac);
+        const sW  = lerpPt(pTop, pW,  snowFrac);
+        const sSW = lerpPt(pTop, pSW, snowFrac + 0.14);
+        const sS  = lerpPt(pTop, pS,  snowFrac - 0.03);
+        const sSE = lerpPt(pTop, pSE, snowFrac + 0.15);
+        const sE  = lerpPt(pTop, pE,  snowFrac + 0.02);
+        const sN  = lerpPt(pTop, pN,  snowFrac);
 
-        // Shaded Glacial Blue-White West Snow Cap
+        // Shaded Glacial Blue-White West Snow Field
         ctx.fillStyle = cfg.snowShade;
         ctx.beginPath();
         ctx.moveTo(pTop.sx, pTop.sy);
@@ -9988,7 +12217,7 @@
         ctx.closePath();
         ctx.fill();
 
-        // Sunlit Pure Alpine White East Snow Cap
+        // Sunlit Pure Alpine White East Snow Field
         ctx.fillStyle = cfg.snowLit;
         ctx.beginPath();
         ctx.moveTo(pTop.sx, pTop.sy);
@@ -9999,31 +12228,48 @@
         ctx.closePath();
         ctx.fill();
 
-        // Crisp Glacial Ice Crevasse Rim Highlight
-        ctx.strokeStyle = isNight ? "rgba(125, 211, 252, 0.55)" : "rgba(255, 255, 255, 0.92)";
-        ctx.lineWidth = 1.6;
+        // Crisp Glacial Spine & Ice Crevasse Rim Highlight
+        ctx.strokeStyle = isNight ? "rgba(125, 211, 252, 0.62)" : "rgba(255, 255, 255, 0.94)";
+        ctx.lineWidth = 2.0;
         ctx.beginPath();
         ctx.moveTo(pTop.sx, pTop.sy);
         ctx.lineTo(sS.sx, sS.sy);
         ctx.stroke();
-
-        // Gently Drifting Summit Snow Banner / Alpine Cloud Wisp
-        if (h >= 185) {
-          const drift = Math.sin((time || 0) * 0.0014 + px * 0.01) * 14;
-          ctx.fillStyle = isNight ? "rgba(186, 230, 253, 0.22)" : "rgba(255, 255, 255, 0.52)";
-          ctx.beginPath();
-          ctx.ellipse(pTop.sx + 28 + drift, pTop.sy + 8, 34, 8, -0.14, 0, Math.PI * 2);
-          ctx.fill();
-        }
       } else {
-        // Lush Forested Jura Ridge Crest
-        const crS = { sx: (pTop.sx + pS.sx) * 0.5, sy: (pTop.sy + pS.sy) * 0.5 };
-        ctx.fillStyle = isNight ? "#1b4332" : "#3a7d44";
+        // Lush Forested / Sunlit Meadow Summit Crest
+        const crW = lerpPt(pTop, pSW, 0.48);
+        const crS = lerpPt(pTop, pS,  0.46);
+        const crE = lerpPt(pTop, pSE, 0.50);
+        ctx.fillStyle = cfg.crestLit || (isNight ? "#1e4633" : "#448c4d");
         ctx.beginPath();
         ctx.moveTo(pTop.sx, pTop.sy);
         ctx.lineTo(crS.sx, crS.sy);
-        ctx.lineTo((pTop.sx + pE.sx) * 0.5, (pTop.sy + pE.sy) * 0.5);
+        ctx.lineTo(crE.sx, crE.sy);
         ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = cfg.crestShade || (isNight ? "#153324" : "#2f6b3a");
+        ctx.beginPath();
+        ctx.moveTo(pTop.sx, pTop.sy);
+        ctx.lineTo(crW.sx, crW.sy);
+        ctx.lineTo(crS.sx, crS.sy);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 7. Layered Drifting Mid-Altitude Alpine Clouds (instant visual cue of massive real mountain elevation!)
+      if (h >= 340) {
+        const tSec = (time || 0) * 0.0012;
+        const drift1 = Math.sin(tSec + px * 0.008) * 24;
+        const drift2 = Math.cos(tSec * 0.8 + pz * 0.006) * 18;
+        const clY1 = pTop.sy + h * 0.24;
+        const clY2 = pTop.sy + h * 0.46;
+        ctx.fillStyle = isNight ? "rgba(186, 230, 253, 0.16)" : "rgba(255, 255, 255, 0.44)";
+        ctx.beginPath();
+        ctx.ellipse(pTop.sx + 48 + drift1, clY1, Math.min(96, rx * 0.34), 13, -0.09, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = isNight ? "rgba(186, 230, 253, 0.12)" : "rgba(255, 255, 255, 0.34)";
+        ctx.beginPath();
+        ctx.ellipse(pTop.sx - 56 + drift2, clY2, Math.min(110, rx * 0.40), 15, 0.06, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
@@ -10031,87 +12277,355 @@
     };
 
     const alpineCfg = {
-      rockDark: isNight ? "#1e293b" : "#3b4758",
-      rockLit: isNight ? "#334155" : "#6b798c",
+      rockDark: isNight ? "#1a2538" : "#3a4759",
+      rockMid:  isNight ? "#243247" : "#4b5a6e",
+      rockLit:  isNight ? "#334155" : "#6c7b90",
+      rockWarm: isNight ? "#3f5068" : "#8090a6",
       snowShade: isNight ? "#94a3b8" : "#cbd5e1",
-      snowLit: isNight ? "#cbd5e1" : "#f8fafc",
+      snowLit: isNight ? "#dbeafe" : "#f8fafc",
       snowFrac: 0.48
     };
 
     let mainTop;
-    if (style === "matterhorn") {
-      // Iconic Hooked Matterhorn Horn (4,478m) + flanking shoulder crag!
-      drawSinglePeak(wx - baseW * 0.34, wz + baseD * 0.06, baseW * 0.34, baseD * 0.38, peakH * 0.52, -10, 0, alpineCfg);
-      mainTop = drawSinglePeak(wx, wz, baseW * 0.52, baseD * 0.52, peakH, -baseW * 0.14, -8, {
-        ...alpineCfg,
-        rockDark: isNight ? "#172033" : "#2f3a4a",
-        rockLit: isNight ? "#334155" : "#5c687a",
-        snowFrac: 0.44
-      });
-    } else if (style === "jungfrau") {
-      // Iconic Bernese Oberland Triple Massif: Eiger (left) • Mönch (center) • Jungfrau (right)!
-      drawSinglePeak(wx - baseW * 0.38, wz + baseD * 0.05, baseW * 0.36, baseD * 0.46, peakH * 0.80, -8, -4, { ...alpineCfg, snowFrac: 0.50 });
-      drawSinglePeak(wx + baseW * 0.36, wz + baseD * 0.04, baseW * 0.38, baseD * 0.46, peakH * 0.88, 10, -4, { ...alpineCfg, snowFrac: 0.56 });
-      mainTop = drawSinglePeak(wx, wz, baseW * 0.42, baseD * 0.52, peakH, 0, -6, { ...alpineCfg, snowFrac: 0.58 });
-    } else if (style === "pilatus") {
-      // Jagged Multi-Tooth Limestone Massif (Pilatus / Rigi)!
-      drawSinglePeak(wx - baseW * 0.34, wz + 6, baseW * 0.34, baseD * 0.42, peakH * 0.78, -14, 0, { ...alpineCfg, snowFrac: 0.34 });
-      drawSinglePeak(wx + baseW * 0.30, wz + 4, baseW * 0.32, baseD * 0.40, peakH * 0.74, 14, 0, { ...alpineCfg, snowFrac: 0.34 });
-      mainTop = drawSinglePeak(wx, wz, baseW * 0.38, baseD * 0.46, peakH, 2, -4, { ...alpineCfg, snowFrac: 0.38 });
-    } else if (style === "santis") {
-      // Steep Alpstein Peak Crowned with the Red-and-White Säntis Broadcast Tower!
-      drawSinglePeak(wx - baseW * 0.32, wz + 8, baseW * 0.30, baseD * 0.38, peakH * 0.66, -6, 0, alpineCfg);
-      mainTop = drawSinglePeak(wx, wz, baseW * 0.44, baseD * 0.46, peakH, 0, -4, { ...alpineCfg, snowFrac: 0.52 });
+    let labelExtraY = 26;
+
+    if (style === "uetliberg") {
+      // === REAL UETLIBERG 871m (ZÜRICH): LUSH FORESTED ALBIS RIDGE + ICONIC 187m RED-AND-WHITE TV TOWER & LOOKOUT TOWER! ===
+      const uetCfg = {
+        rockDark: isNight ? "#152d22" : "#224d31",
+        rockMid:  isNight ? "#1a3829" : "#2b5e3b",
+        rockLit:  isNight ? "#234a35" : "#3a7846",
+        rockWarm: isNight ? "#2a563e" : "#4c8f54",
+        forestDark: isNight ? "#0e2218" : "#183c26",
+        forestLit:  isNight ? "#173626" : "#265934",
+        crestShade: isNight ? "#1a3d2b" : "#2f6b3c",
+        crestLit:   isNight ? "#28593f" : "#4e9655",
+        noSnow: true,
+        shoulderH: 0.56
+      };
+      // Broad sweeping Albis forested ridge shoulders flanking the summit!
+      drawSinglePeak(wx - baseW * 0.34, wz + baseD * 0.06, baseW * 0.38, baseD * 0.46, peakH * 0.74, -14, 0, uetCfg);
+      drawSinglePeak(wx + baseW * 0.32, wz + baseD * 0.04, baseW * 0.36, baseD * 0.44, peakH * 0.70, 14, 0, uetCfg);
+      mainTop = drawSinglePeak(wx, wz, baseW * 0.48, baseD * 0.52, peakH, 0, -4, uetCfg);
+      // Iconic 187m Swisscom Uetliberg Fernsehturm TV Tower + Steel Lookout Tower on the wooded summit!
+      const twH = Math.max(76, Math.round(peakH * 0.22));
       ctx.save();
-      ctx.strokeStyle = "#f8fafc";
-      ctx.lineWidth = 4;
+      // Adjacent Steel Aussichtsturm (Lookout Tower)
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2.0;
       ctx.beginPath();
-      ctx.moveTo(mainTop.sx, mainTop.sy);
-      ctx.lineTo(mainTop.sx, mainTop.sy - 36);
+      ctx.moveTo(mainTop.sx - 28, mainTop.sy + 6); ctx.lineTo(mainTop.sx - 24, mainTop.sy - twH * 0.46);
+      ctx.moveTo(mainTop.sx - 18, mainTop.sy + 6); ctx.lineTo(mainTop.sx - 21, mainTop.sy - twH * 0.46);
+      ctx.stroke();
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(mainTop.sx - 30, mainTop.sy - twH * 0.49, 14, 5);
+      // Tapered White Concrete Fernsehturm Shaft + Twin Pods + Red/White Striped Spire!
+      const shaftTopY = mainTop.sy - twH * 0.56;
+      const spireTopY = mainTop.sy - twH;
+      ctx.fillStyle = "#e2e8f0";
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(mainTop.sx - 6, mainTop.sy + 2);
+      ctx.lineTo(mainTop.sx - 3, shaftTopY);
+      ctx.lineTo(mainTop.sx + 3, shaftTopY);
+      ctx.lineTo(mainTop.sx + 6, mainTop.sy + 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillRect(mainTop.sx - 11, shaftTopY - 2, 22, 5);
+      ctx.fillRect(mainTop.sx - 9, shaftTopY - 11, 18, 4);
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.moveTo(mainTop.sx, shaftTopY - 12);
+      ctx.lineTo(mainTop.sx, spireTopY);
       ctx.stroke();
       ctx.strokeStyle = "#dc2626";
-      ctx.lineWidth = 4;
-      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 4.2;
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      ctx.moveTo(mainTop.sx, shaftTopY - 12);
+      ctx.lineTo(mainTop.sx, spireTopY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = Math.sin((time || 0) * 0.005) > -0.2 ? "#ef4444" : "#991b1b";
+      ctx.beginPath(); ctx.arc(mainTop.sx, spireTopY - 3, 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      labelExtraY = twH + 22;
+    } else if (style === "fuji") {
+      // === REAL MOUNT FUJI (3,776m): SWEEPING CONCAVE VOLCANIC CONE + CRATER RIM + SCALLOPED WHITE SNOW MANTLE! ===
+      const rx = baseW * 0.54;
+      const rz = baseD * 0.52;
+      const pW  = projectIso(wx - rx, wz + rz * 0.10, 0, camX, camZ);
+      const pSW = projectIso(wx - rx * 0.52, wz + rz * 0.86, 0, camX, camZ);
+      const pS  = projectIso(wx, wz + rz, 0, camX, camZ);
+      const pSE = projectIso(wx + rx * 0.52, wz + rz * 0.86, 0, camX, camZ);
+      const pE  = projectIso(wx + rx, wz - rz * 0.08, 0, camX, camZ);
+      const pCrL = projectIso(wx - rx * 0.14, wz, peakH, camX, camZ);
+      const pCrM = projectIso(wx,             wz, peakH * 0.985, camX, camZ);
+      const pCrR = projectIso(wx + rx * 0.14, wz, peakH, camX, camZ);
+      mainTop = { sx: pCrM.sx, sy: Math.min(pCrL.sy, pCrR.sy) };
+      ctx.save();
+      // Smooth concave volcanic silhouette (Indigo-Blue shaded left -> Slate-Blue sunlit right!)
+      const fujiGrad = ctx.createLinearGradient(pW.sx, pCrM.sy, pE.sx, pS.sy);
+      fujiGrad.addColorStop(0, isNight ? "#172554" : "#273b69");
+      fujiGrad.addColorStop(0.52, isNight ? "#1e3a8a" : "#3b568c");
+      fujiGrad.addColorStop(1, isNight ? "#334155" : "#5b79ab");
+      ctx.fillStyle = fujiGrad;
+      ctx.beginPath();
+      ctx.moveTo(pW.sx, pW.sy);
+      ctx.quadraticCurveTo(lerpPt(pW, pCrL, 0.56).sx + 26, lerpPt(pW, pCrL, 0.56).sy + 48, pCrL.sx, pCrL.sy);
+      ctx.lineTo(pCrM.sx, pCrM.sy);
+      ctx.lineTo(pCrR.sx, pCrR.sy);
+      ctx.quadraticCurveTo(lerpPt(pE, pCrR, 0.56).sx - 26, lerpPt(pE, pCrR, 0.56).sy + 48, pE.sx, pE.sy);
+      ctx.lineTo(pSE.sx, pSE.sy);
+      ctx.lineTo(pS.sx, pS.sy);
+      ctx.lineTo(pSW.sx, pSW.sy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.35)";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Iconic Scalloped Multi-Finger White Snow Mantle draping Fuji's upper 38%
+      const sfW  = lerpPt(pCrL, pW,  0.40);
+      const sf1  = lerpPt(pCrL, pSW, 0.46);
+      const sf2  = lerpPt(pCrM, pSW, 0.35);
+      const sf3  = lerpPt(pCrM, pS,  0.47);
+      const sf4  = lerpPt(pCrM, pSE, 0.36);
+      const sf5  = lerpPt(pCrR, pSE, 0.45);
+      const sfE  = lerpPt(pCrR, pE,  0.39);
+      ctx.fillStyle = isNight ? "#cbd5e1" : "#f8fafc";
+      ctx.beginPath();
+      ctx.moveTo(pCrL.sx, pCrL.sy);
+      ctx.lineTo(pCrM.sx, pCrM.sy);
+      ctx.lineTo(pCrR.sx, pCrR.sy);
+      ctx.lineTo(sfE.sx, sfE.sy);
+      ctx.lineTo(sf5.sx, sf5.sy);
+      ctx.lineTo(sf4.sx, sf4.sy);
+      ctx.lineTo(sf3.sx, sf3.sy);
+      ctx.lineTo(sf2.sx, sf2.sy);
+      ctx.lineTo(sf1.sx, sf1.sy);
+      ctx.lineTo(sfW.sx, sfW.sy);
+      ctx.closePath();
+      ctx.fill();
+      // Cool shadow side of snow cap
+      ctx.fillStyle = isNight ? "rgba(100, 116, 139, 0.45)" : "rgba(148, 163, 184, 0.32)";
+      ctx.beginPath();
+      ctx.moveTo(pCrL.sx, pCrL.sy);
+      ctx.lineTo(pCrM.sx, pCrM.sy);
+      ctx.lineTo(sf3.sx, sf3.sy);
+      ctx.lineTo(sf2.sx, sf2.sy);
+      ctx.lineTo(sf1.sx, sf1.sy);
+      ctx.lineTo(sfW.sx, sfW.sy);
+      ctx.closePath();
+      ctx.fill();
+      // Drifting Japanese lenticular cloud collar around Fuji's waist
+      const fDrift = Math.sin((time || 0) * 0.001 + wx * 0.005) * 26;
+      ctx.fillStyle = isNight ? "rgba(186, 230, 253, 0.18)" : "rgba(255, 255, 255, 0.56)";
+      ctx.beginPath();
+      ctx.ellipse(pCrM.sx + fDrift, mainTop.sy + peakH * 0.48, rx * 0.46, 16, -0.04, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (style === "victoria_peak") {
+      // === HONG KONG VICTORIA PEAK (太平山): LUSH EMERALD SUBTROPICAL RIDGE + CURVED PEAK TOWER (凌霄閣)! ===
+      const hkCfg = {
+        rockDark: isNight ? "#0f2e22" : "#154f34",
+        rockMid:  isNight ? "#153d2c" : "#1d6340",
+        rockLit:  isNight ? "#1c4f3a" : "#2a8250",
+        rockWarm: isNight ? "#246348" : "#389c60",
+        noSnow: true,
+        shoulderH: 0.54
+      };
+      drawSinglePeak(wx - baseW * 0.34, wz + baseD * 0.06, baseW * 0.38, baseD * 0.46, peakH * 0.78, -10, 0, hkCfg);
+      drawSinglePeak(wx + baseW * 0.32, wz + baseD * 0.04, baseW * 0.36, baseD * 0.44, peakH * 0.72, 12, 0, hkCfg);
+      mainTop = drawSinglePeak(wx, wz, baseW * 0.48, baseD * 0.52, peakH, 0, -4, hkCfg);
+      // Iconic Curved Wok-Shaped Peak Tower (凌霄閣) perched on the ridge crest!
+      ctx.save();
+      ctx.fillStyle = "#e2e8f0";
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(mainTop.sx - 28, mainTop.sy - 16);
+      ctx.quadraticCurveTo(mainTop.sx, mainTop.sy - 4, mainTop.sx + 28, mainTop.sy - 16);
+      ctx.lineTo(mainTop.sx + 20, mainTop.sy + 4);
+      ctx.lineTo(mainTop.sx - 20, mainTop.sy + 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = isNight ? "#fde047" : "#0ea5e9";
+      ctx.fillRect(mainTop.sx - 18, mainTop.sy - 9, 36, 6);
+      ctx.restore();
+      labelExtraY = 36;
+    } else if (style === "namsan") {
+      // === SEOUL NAMSAN / BUKHANSAN: FORESTED GRANITE PEAK + N SEOUL TOWER! ===
+      const krCfg = {
+        rockDark: isNight ? "#1c2d27" : "#2c543e",
+        rockMid:  isNight ? "#263d34" : "#3a694e",
+        rockLit:  isNight ? "#334e43" : "#4d8260",
+        rockWarm: isNight ? "#415e52" : "#629472",
+        noSnow: true,
+        shoulderH: 0.52
+      };
+      drawSinglePeak(wx - baseW * 0.32, wz + baseD * 0.06, baseW * 0.38, baseD * 0.46, peakH * 0.76, -8, 0, krCfg);
+      mainTop = drawSinglePeak(wx + baseW * 0.08, wz, baseW * 0.48, baseD * 0.50, peakH, 4, -4, krCfg);
+      // Iconic N Seoul Tower (slender white column + glowing octagonal deck + needle spire!)
+      const ntH = Math.max(66, Math.round(peakH * 0.20));
+      ctx.save();
+      ctx.fillStyle = "#f1f5f9";
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(mainTop.sx - 3.5, mainTop.sy - ntH * 0.65, 7, ntH * 0.68);
+      ctx.strokeRect(mainTop.sx - 3.5, mainTop.sy - ntH * 0.65, 7, ntH * 0.68);
+      ctx.fillStyle = isNight ? "#38bdf8" : "#cbd5e1";
+      ctx.fillRect(mainTop.sx - 13, mainTop.sy - ntH * 0.76, 26, 12);
+      ctx.strokeRect(mainTop.sx - 13, mainTop.sy - ntH * 0.76, 26, 12);
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(mainTop.sx, mainTop.sy - ntH * 0.76);
+      ctx.lineTo(mainTop.sx, mainTop.sy - ntH);
+      ctx.stroke();
+      ctx.restore();
+      labelExtraY = ntH + 20;
+    } else if (style === "matterhorn") {
+      // Iconic Hooked Matterhorn Horn (4,478m) + Flanking Breithorn & Riffelhorn Crags!
+      drawSinglePeak(wx - baseW * 0.36, wz + baseD * 0.08, baseW * 0.36, baseD * 0.42, peakH * 0.56, -14, 0, alpineCfg);
+      drawSinglePeak(wx + baseW * 0.34, wz + baseD * 0.06, baseW * 0.32, baseD * 0.38, peakH * 0.48, 12, 0, alpineCfg);
+      mainTop = drawSinglePeak(wx, wz, baseW * 0.52, baseD * 0.54, peakH, -baseW * 0.13, -10, {
+        ...alpineCfg,
+        rockDark: isNight ? "#151e30" : "#2b3647",
+        rockMid:  isNight ? "#1f2d45" : "#3f4c61",
+        rockLit:  isNight ? "#334155" : "#5d6b80",
+        snowFrac: 0.46
+      });
+    } else if (style === "jungfrau") {
+      // Colossal Bernese Oberland Triple Massif: Eiger (left) • Mönch (center) • Jungfrau (right)!
+      drawSinglePeak(wx - baseW * 0.38, wz + baseD * 0.05, baseW * 0.38, baseD * 0.48, peakH * 0.82, -12, -4, { ...alpineCfg, snowFrac: 0.50 });
+      drawSinglePeak(wx + baseW * 0.36, wz + baseD * 0.04, baseW * 0.40, baseD * 0.48, peakH * 0.90, 12, -4, { ...alpineCfg, snowFrac: 0.58 });
+      mainTop = drawSinglePeak(wx, wz, baseW * 0.44, baseD * 0.54, peakH, 0, -6, { ...alpineCfg, snowFrac: 0.60 });
+    } else if (style === "pilatus") {
+      // Jagged Multi-Tooth Limestone Massif (Pilatus / Tomlishorn / Rigi)!
+      drawSinglePeak(wx - baseW * 0.36, wz + 6, baseW * 0.36, baseD * 0.44, peakH * 0.80, -16, 0, { ...alpineCfg, snowFrac: 0.34 });
+      drawSinglePeak(wx + baseW * 0.32, wz + 4, baseW * 0.34, baseD * 0.42, peakH * 0.76, 16, 0, { ...alpineCfg, snowFrac: 0.34 });
+      mainTop = drawSinglePeak(wx, wz, baseW * 0.42, baseD * 0.48, peakH, 2, -4, { ...alpineCfg, snowFrac: 0.40 });
+    } else if (style === "santis") {
+      // Steep Alpstein Peak Crowned with the Red-and-White Säntis Broadcast Tower!
+      drawSinglePeak(wx - baseW * 0.34, wz + 8, baseW * 0.34, baseD * 0.42, peakH * 0.68, -8, 0, alpineCfg);
+      drawSinglePeak(wx + baseW * 0.30, wz + 6, baseW * 0.30, baseD * 0.38, peakH * 0.60, 8, 0, alpineCfg);
+      mainTop = drawSinglePeak(wx, wz, baseW * 0.46, baseD * 0.50, peakH, 0, -4, { ...alpineCfg, snowFrac: 0.52 });
+      const sTw = Math.max(54, Math.round(peakH * 0.14));
+      ctx.save();
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(mainTop.sx, mainTop.sy);
+      ctx.lineTo(mainTop.sx, mainTop.sy - sTw);
+      ctx.stroke();
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 4.5;
+      ctx.setLineDash([7, 7]);
       ctx.beginPath();
       ctx.moveTo(mainTop.sx, mainTop.sy - 4);
-      ctx.lineTo(mainTop.sx, mainTop.sy - 36);
+      ctx.lineTo(mainTop.sx, mainTop.sy - sTw);
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = "#ef4444";
       ctx.beginPath();
-      ctx.arc(mainTop.sx, mainTop.sy - 38, 3.2, 0, Math.PI * 2);
+      ctx.arc(mainTop.sx, mainTop.sy - sTw - 3, 3.6, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
+      labelExtraY = sTw + 22;
     } else if (style === "bay_hills" || style === "bay_redwood") {
-      // Authentic California Golden Rolling Coastal Hills (Marin Headlands / East Bay / Stanford Foothills) & Santa Cruz Redwood Ridges!
+      // Authentic California Golden Rolling Coastal Hills (Marin Headlands / Mission Peak / Mt. Hamilton) & Santa Cruz Redwood Ranges!
       const caCfg =
         style === "bay_redwood"
-          ? { rockDark: isNight ? "#163022" : "#1f4d2e", rockLit: isNight ? "#224a34" : "#356e40", noSnow: true }
-          : { rockDark: isNight ? "#3f3722" : "#87743c", rockLit: isNight ? "#594e31" : "#bfa65e", noSnow: true };
-      drawSinglePeak(wx - baseW * 0.32, wz + 6, baseW * 0.40, baseD * 0.48, peakH * 0.72, -6, 0, caCfg);
-      mainTop = drawSinglePeak(wx + baseW * 0.14, wz, baseW * 0.48, baseD * 0.52, peakH * 0.90, 8, 0, caCfg);
+          ? {
+              rockDark: isNight ? "#122a1d" : "#1b452a",
+              rockMid:  isNight ? "#193827" : "#255736",
+              rockLit:  isNight ? "#224a34" : "#346e42",
+              rockWarm: isNight ? "#2a593f" : "#44824f",
+              crestShade: isNight ? "#163524" : "#225433",
+              crestLit: isNight ? "#27543c" : "#3d7c49",
+              noSnow: true,
+              shoulderH: 0.58
+            }
+          : {
+              rockDark: isNight ? "#3d3420" : "#806c36",
+              rockMid:  isNight ? "#4d422a" : "#998245",
+              rockLit:  isNight ? "#615336" : "#bfa358",
+              rockWarm: isNight ? "#70603e" : "#d4b96e",
+              forestDark: isNight ? "#1b3322" : "#2f5732",
+              forestLit: isNight ? "#27472f" : "#45733f",
+              crestShade: isNight ? "#4a3f28" : "#9e8647",
+              crestLit: isNight ? "#6b5c3c" : "#d9bf72",
+              noSnow: true,
+              shoulderH: 0.58
+            };
+      drawSinglePeak(wx - baseW * 0.34, wz + 8, baseW * 0.42, baseD * 0.50, peakH * 0.76, -8, 0, caCfg);
+      drawSinglePeak(wx + baseW * 0.34, wz + 6, baseW * 0.38, baseD * 0.46, peakH * 0.70, 10, 0, caCfg);
+      mainTop = drawSinglePeak(wx + baseW * 0.04, wz, baseW * 0.50, baseD * 0.54, peakH * 0.94, 6, 0, caCfg);
+      // Authentic Lick Observatory White Domes on Mount Hamilton OR Iconic Wooden Summit Pole on Mission Peak!
+      if (o.observatory) {
+        ctx.save();
+        ctx.fillStyle = "#f8fafc";
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 1.4;
+        for (const [dx, r] of [[-12, 10], [10, 7]]) {
+          ctx.beginPath();
+          ctx.arc(mainTop.sx + dx, mainTop.sy - 2, r, Math.PI, 0);
+          ctx.lineTo(mainTop.sx + dx + r, mainTop.sy + 4);
+          ctx.lineTo(mainTop.sx + dx - r, mainTop.sy + 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+        labelExtraY = 30;
+      } else if (o.summitPole) {
+        ctx.save();
+        ctx.strokeStyle = "#78350f";
+        ctx.lineWidth = 4.2;
+        ctx.beginPath();
+        ctx.moveTo(mainTop.sx, mainTop.sy + 4);
+        ctx.lineTo(mainTop.sx, mainTop.sy - 28);
+        ctx.stroke();
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath(); ctx.arc(mainTop.sx, mainTop.sy - 22, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        labelExtraY = 40;
+      }
     } else if (style === "jura") {
       const juraCfg = {
-        rockDark: isNight ? "#1b3a2b" : "#2e5c37",
-        rockLit: isNight ? "#274e39" : "#4b8347",
-        noSnow: true
+        rockDark: isNight ? "#183326" : "#275232",
+        rockMid:  isNight ? "#204231" : "#32663c",
+        rockLit:  isNight ? "#2a543d" : "#467d47",
+        rockWarm: isNight ? "#336348" : "#599156",
+        crestShade: isNight ? "#1c3d2d" : "#2e5e38",
+        crestLit: isNight ? "#2f6146" : "#518c52",
+        noSnow: true,
+        shoulderH: 0.56
       };
-      drawSinglePeak(wx - baseW * 0.30, wz + 6, baseW * 0.38, baseD * 0.46, peakH * 0.76, -4, 0, juraCfg);
-      mainTop = drawSinglePeak(wx + baseW * 0.14, wz, baseW * 0.46, baseD * 0.50, peakH, 6, 0, juraCfg);
+      drawSinglePeak(wx - baseW * 0.34, wz + 6, baseW * 0.40, baseD * 0.48, peakH * 0.78, -6, 0, juraCfg);
+      drawSinglePeak(wx + baseW * 0.32, wz + 6, baseW * 0.36, baseD * 0.44, peakH * 0.72, 8, 0, juraCfg);
+      mainTop = drawSinglePeak(wx + baseW * 0.04, wz, baseW * 0.48, baseD * 0.52, peakH, 4, 0, juraCfg);
     } else {
-      // Twin-Peak Snow-Capped Swiss Alps Massif!
-      drawSinglePeak(wx - baseW * 0.30, wz + 8, baseW * 0.34, baseD * 0.42, peakH * 0.72, -8, 0, alpineCfg);
-      mainTop = drawSinglePeak(wx + baseW * 0.10, wz, baseW * 0.44, baseD * 0.48, peakH, 6, -4, alpineCfg);
+      // Grand Multi-Peak Snow-Capped Swiss Alps Massif!
+      drawSinglePeak(wx - baseW * 0.34, wz + 8, baseW * 0.36, baseD * 0.44, peakH * 0.74, -10, 0, alpineCfg);
+      drawSinglePeak(wx + baseW * 0.34, wz + 6, baseW * 0.34, baseD * 0.42, peakH * 0.68, 10, 0, alpineCfg);
+      mainTop = drawSinglePeak(wx + baseW * 0.04, wz, baseW * 0.48, baseD * 0.52, peakH, 6, -4, alpineCfg);
     }
 
     if (o.label && mainTop && window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
       const lbl = o.label;
-      const bw = Math.max(124, lbl.length * 6.8 + 20);
-      const ly = mainTop.sy - (style === "santis" ? 56 : 24);
-      if (mainTop.sx > -140 - zp.x && mainTop.sx < VIEW_W + 140 + zp.x && ly > -40 - zp.y && ly < VIEW_H + 40 + zp.y) {
-        window.ZCR.drawRoundedBox(ctx, mainTop.sx - bw * 0.5, ly - 11, bw, 20, 6, "rgba(15, 23, 42, 0.78)", "#e2e8f0", 1.3);
-        window.ZCR.drawCrispText(ctx, lbl, mainTop.sx, ly + 3, {
-          size: 10.2,
+      const bw = Math.max(132, lbl.length * 6.9 + 22);
+      const ly = mainTop.sy - labelExtraY;
+      if (mainTop.sx > -180 - zp.x && mainTop.sx < VIEW_W + 180 + zp.x && ly > -60 - zp.y && ly < VIEW_H + 60 + zp.y) {
+        window.ZCR.drawRoundedBox(ctx, mainTop.sx - bw * 0.5, ly - 11, bw, 22, 7, "rgba(15, 23, 42, 0.84)", "#e2e8f0", 1.4);
+        window.ZCR.drawCrispText(ctx, lbl, mainTop.sx, ly + 4, {
+          size: 10.6,
           align: "center",
           family: window.ZCR.FONT_MONO,
           color: "#f8fafc",
@@ -10119,6 +12633,262 @@
         });
       }
     }
+  }
+
+  // --- GRAND PANORAMIC DISTANT MOUNTAIN SKYLINE BACKDROP (STRICTLY BEHIND ALL BUILDINGS, STREETS & CARS!) ---
+  // Draws a monumental, atmospheric alpine / volcanic horizon vista cleanly below the 64px top HUD when standing inside
+  // a named mountain district (Uetliberg, Interlaken, Zermatt, Luzern, Säntis, St. Moritz, Tokyo Mt. Fuji, HK Victoria Peak,
+  // Mission Peak, Mount Hamilton, etc.). Smoothly fades its lower mist skirt into 0% opacity so ZERO streets/cars ever clip,
+  // and fades out automatically during scenic train zoom-out (camZoom < 0.85) so full-scale 3D in-world massifs dominate!
+  function drawOpenWorldMountainSkylineBackdrop(ctx, mtnInfo, isNight, camX, camZ, time, isClassicView, camZoom) {
+    if (!mtnInfo) return;
+    const z = typeof camZoom === "number" ? camZoom : 1.0;
+    // On scenic panoramic zoom-out, real 3D in-world colossal mountain cells cover the map directly -> fade out horizon strip!
+    const zoomAlpha = isClassicView ? 1.0 : Math.max(0, Math.min(1, (z - 0.76) / 0.16));
+    if (zoomAlpha <= 0.02) return;
+
+    const style = mtnInfo.style || "alpine";
+    const hRaw = mtnInfo.h || 540;
+    const heightScale = Math.max(0.76, Math.min(1.18, hRaw / 620));
+    const hudBottom = 66;
+    const baseY = isClassicView ? 292 : 196;
+    const peakSpanH = Math.round((isClassicView ? 206 : 114) * heightScale);
+    const summitY = Math.max(hudBottom + 10, baseY - peakSpanH);
+    const parX = -(((camX || 0) * 0.045) % 240);
+    const cx = VIEW_W * 0.5 + parX * 0.35;
+
+    ctx.save();
+    ctx.globalAlpha = zoomAlpha * (isClassicView ? 0.96 : 0.82);
+
+    // 1. Soft Atmospheric Sky / Alpine Horizon Wash (only in upper horizon strip; bottom edge dissolves to 0% alpha!)
+    const skyGrad = ctx.createLinearGradient(0, hudBottom, 0, baseY + 14);
+    if (isNight) {
+      skyGrad.addColorStop(0, "rgba(15, 23, 42, 0.72)");
+      skyGrad.addColorStop(0.68, "rgba(30, 41, 59, 0.36)");
+      skyGrad.addColorStop(1, "rgba(30, 41, 59, 0)");
+    } else {
+      skyGrad.addColorStop(0, isClassicView ? "rgba(125, 195, 245, 0.88)" : "rgba(147, 197, 253, 0.54)");
+      skyGrad.addColorStop(0.66, isClassicView ? "rgba(219, 234, 254, 0.56)" : "rgba(224, 242, 254, 0.24)");
+      skyGrad.addColorStop(1, "rgba(224, 242, 254, 0)");
+    }
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, hudBottom, VIEW_W, baseY - hudBottom + 16);
+
+    const isGreenRidge = style === "uetliberg" || style === "jura" || style === "victoria_peak" || style === "namsan" || style === "bay_redwood";
+    const isGoldHills = style === "bay_hills";
+    const isFuji = style === "fuji";
+
+    // Helper: Draw one sweeping panoramic ridge peak (distant atmospheric silhouette!)
+    const drawHorizonPeak = (px, spanW, topY, tiltX, cfg) => {
+      const leftX = px - spanW * 0.5;
+      const rightX = px + spanW * 0.5;
+      const tipX = px + tiltX;
+
+      // Shaded West slope
+      ctx.fillStyle = cfg.shade;
+      ctx.beginPath();
+      ctx.moveTo(leftX, baseY);
+      ctx.lineTo(leftX + spanW * 0.24, baseY - (baseY - topY) * 0.52);
+      ctx.lineTo(tipX, topY);
+      ctx.lineTo(px + spanW * 0.04, baseY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Sunlit East slope
+      ctx.fillStyle = cfg.lit;
+      ctx.beginPath();
+      ctx.moveTo(px + spanW * 0.04, baseY);
+      ctx.lineTo(tipX, topY);
+      ctx.lineTo(rightX - spanW * 0.22, baseY - (baseY - topY) * 0.48);
+      ctx.lineTo(rightX, baseY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Snow cap / glacial crest for Alpine peaks
+      if (!cfg.noSnow) {
+        const sf = cfg.snowFrac || 0.44;
+        const sLx = tipX + (leftX - tipX) * sf;
+        const sLy = topY + (baseY - topY) * sf;
+        const sMx = tipX + (px + spanW * 0.04 - tipX) * (sf + 0.08);
+        const sMy = topY + (baseY - topY) * (sf + 0.08);
+        const sRx = tipX + (rightX - tipX) * sf;
+        const sRy = topY + (baseY - topY) * sf;
+        ctx.fillStyle = cfg.snowShade;
+        ctx.beginPath();
+        ctx.moveTo(tipX, topY);
+        ctx.lineTo(sLx, sLy);
+        ctx.lineTo((sLx + sMx) * 0.5, sLy + 9);
+        ctx.lineTo(sMx, sMy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = cfg.snowLit;
+        ctx.beginPath();
+        ctx.moveTo(tipX, topY);
+        ctx.lineTo(sMx, sMy);
+        ctx.lineTo((sMx + sRx) * 0.5, sRy + 8);
+        ctx.lineTo(sRx, sRy);
+        ctx.closePath();
+        ctx.fill();
+      }
+      return { sx: tipX, sy: topY };
+    };
+
+    const farCol = isNight
+      ? "rgba(30, 41, 59, 0.55)"
+      : isGreenRidge
+      ? "rgba(56, 102, 74, 0.44)"
+      : isGoldHills
+      ? "rgba(146, 128, 78, 0.42)"
+      : "rgba(100, 126, 162, 0.44)";
+
+    // 2. Distant Far-Horizon Secondary Mountain Range spanning full width
+    ctx.fillStyle = farCol;
+    ctx.beginPath();
+    ctx.moveTo(0, baseY);
+    ctx.lineTo(140, baseY - peakSpanH * 0.56);
+    ctx.lineTo(310, baseY - peakSpanH * 0.42);
+    ctx.lineTo(480, baseY - peakSpanH * 0.72);
+    ctx.lineTo(680, baseY - peakSpanH * 0.58);
+    ctx.lineTo(890, baseY - peakSpanH * 0.76);
+    ctx.lineTo(1090, baseY - peakSpanH * 0.50);
+    ctx.lineTo(VIEW_W, baseY - peakSpanH * 0.36);
+    ctx.lineTo(VIEW_W, baseY);
+    ctx.closePath();
+    ctx.fill();
+
+    // 3. Hero Named Colossal Mountain Massif centered across the skyline!
+    const mainCfg = isGreenRidge
+      ? {
+          shade: isNight ? "#173326" : "#285a3a",
+          lit: isNight ? "#224735" : "#3f7d4c",
+          noSnow: true
+        }
+      : isGoldHills
+      ? {
+          shade: isNight ? "#423824" : "#8b7642",
+          lit: isNight ? "#594c31" : "#bfa65e",
+          noSnow: true
+        }
+      : {
+          shade: isNight ? "#233047" : "#4e627d",
+          lit: isNight ? "#334461" : "#768ba8",
+          snowShade: isNight ? "#94a3b8" : "#dbeafe",
+          snowLit: isNight ? "#e2e8f0" : "#ffffff",
+          snowFrac: 0.48
+        };
+
+    let heroTip = { sx: cx, sy: summitY };
+    if (isFuji) {
+      // Colossal Sweeping Concave Mount Fuji Stratovolcano!
+      const fw = isClassicView ? 780 : 620;
+      const crW = fw * 0.14;
+      const fGrad = ctx.createLinearGradient(cx - fw * 0.5, summitY, cx + fw * 0.5, baseY);
+      fGrad.addColorStop(0, isNight ? "#1e3a8a" : "#35518a");
+      fGrad.addColorStop(1, isNight ? "#334155" : "#6483b5");
+      ctx.fillStyle = fGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx - fw * 0.5, baseY);
+      ctx.quadraticCurveTo(cx - fw * 0.22, baseY - peakSpanH * 0.32, cx - crW * 0.5, summitY);
+      ctx.lineTo(cx + crW * 0.5, summitY);
+      ctx.quadraticCurveTo(cx + fw * 0.22, baseY - peakSpanH * 0.32, cx + fw * 0.5, baseY);
+      ctx.closePath();
+      ctx.fill();
+      // Scalloped Mt. Fuji Snow Mantle
+      const snY = summitY + (baseY - summitY) * 0.42;
+      const snW = fw * 0.28;
+      ctx.fillStyle = isNight ? "#cbd5e1" : "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(cx - crW * 0.5, summitY);
+      ctx.lineTo(cx + crW * 0.5, summitY);
+      ctx.lineTo(cx + snW, snY);
+      ctx.lineTo(cx + snW * 0.52, snY - 8);
+      ctx.lineTo(cx + snW * 0.14, snY + 10);
+      ctx.lineTo(cx - snW * 0.22, snY - 6);
+      ctx.lineTo(cx - snW * 0.58, snY + 8);
+      ctx.lineTo(cx - snW, snY);
+      ctx.closePath();
+      ctx.fill();
+      heroTip = { sx: cx, sy: summitY };
+    } else if (style === "jungfrau") {
+      // Bernese Oberland Triple Wall: Eiger • Mönch • Jungfrau!
+      drawHorizonPeak(cx - 235, 420, summitY + 20, -18, mainCfg);
+      drawHorizonPeak(cx + 225, 440, summitY + 10, 16, mainCfg);
+      heroTip = drawHorizonPeak(cx, 480, summitY, 0, { ...mainCfg, snowFrac: 0.56 });
+    } else if (style === "matterhorn") {
+      // Iconic Hooked Matterhorn Horn (4,478m)!
+      drawHorizonPeak(cx - 210, 360, summitY + 46, -12, mainCfg);
+      drawHorizonPeak(cx + 220, 340, summitY + 54, 14, mainCfg);
+      heroTip = drawHorizonPeak(cx, 440, summitY, -42, { ...mainCfg, snowFrac: 0.44 });
+    } else if (style === "pilatus") {
+      drawHorizonPeak(cx - 190, 360, summitY + 18, -18, { ...mainCfg, snowFrac: 0.34 });
+      drawHorizonPeak(cx + 185, 360, summitY + 22, 18, { ...mainCfg, snowFrac: 0.34 });
+      heroTip = drawHorizonPeak(cx, 400, summitY, 4, { ...mainCfg, snowFrac: 0.38 });
+    } else {
+      drawHorizonPeak(cx - 220, 460, summitY + 32, -16, mainCfg);
+      drawHorizonPeak(cx + 220, 440, summitY + 36, 16, mainCfg);
+      heroTip = drawHorizonPeak(cx, 540, summitY, style === "uetliberg" ? 0 : 8, mainCfg);
+    }
+
+    // Summit landmarks on skyline silhouettes (Uetliberg TV Tower, Säntis Mast, Peak Tower, N Seoul Tower, Lick Observatory!)
+    if (style === "uetliberg" || style === "santis") {
+      const mH = isClassicView ? 48 : 34;
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(heroTip.sx, heroTip.sy + 4);
+      ctx.lineTo(heroTip.sx, heroTip.sy - mH);
+      ctx.stroke();
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 3.2;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(heroTip.sx, heroTip.sy + 4);
+      ctx.lineTo(heroTip.sx, heroTip.sy - mH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath(); ctx.arc(heroTip.sx, heroTip.sy - mH - 2, 2.8, 0, Math.PI * 2); ctx.fill();
+    } else if (style === "victoria_peak") {
+      ctx.fillStyle = "#e2e8f0";
+      ctx.beginPath();
+      ctx.moveTo(heroTip.sx - 20, heroTip.sy - 8);
+      ctx.quadraticCurveTo(heroTip.sx, heroTip.sy, heroTip.sx + 20, heroTip.sy - 8);
+      ctx.lineTo(heroTip.sx + 14, heroTip.sy + 5);
+      ctx.lineTo(heroTip.sx - 14, heroTip.sy + 5);
+      ctx.closePath();
+      ctx.fill();
+    } else if (style === "namsan") {
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(heroTip.sx - 2, heroTip.sy - 28, 4, 30);
+      ctx.fillStyle = isNight ? "#38bdf8" : "#cbd5e1";
+      ctx.fillRect(heroTip.sx - 9, heroTip.sy - 33, 18, 8);
+    }
+
+    // 4. Soft Alpine Valley Cloud/Mist Veil dissolving lower edge smoothly into terrain (ZERO harsh cutout line!)
+    const mistGrad = ctx.createLinearGradient(0, baseY - 38, 0, baseY + 8);
+    mistGrad.addColorStop(0, isNight ? "rgba(30, 41, 59, 0)" : "rgba(241, 245, 249, 0)");
+    mistGrad.addColorStop(0.65, isNight ? "rgba(30, 41, 59, 0.36)" : "rgba(241, 245, 249, 0.42)");
+    mistGrad.addColorStop(1, isNight ? "rgba(30, 41, 59, 0)" : "rgba(241, 245, 249, 0)");
+    ctx.fillStyle = mistGrad;
+    ctx.fillRect(0, baseY - 38, VIEW_W, 48);
+
+    // 5. Crisp Summit Horizon Plaque positioned cleanly below the 64px HUD!
+    if (mtnInfo.label && window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+      const lbl = mtnInfo.label;
+      const bw = Math.max(152, lbl.length * 7.0 + 24);
+      const bx = Math.max(220, Math.min(VIEW_W - 220, heroTip.sx));
+      const by = Math.max(hudBottom + 16, Math.min(baseY - 30, heroTip.sy + 14));
+      ctx.globalAlpha = zoomAlpha * 0.92;
+      window.ZCR.drawRoundedBox(ctx, bx - bw * 0.5, by - 11, bw, 22, 8, "rgba(15, 23, 42, 0.78)", "#e2e8f0", 1.3);
+      window.ZCR.drawCrispText(ctx, lbl, bx, by + 4, {
+        size: 10.6,
+        align: "center",
+        family: window.ZCR.FONT_MONO,
+        color: "#f8fafc",
+        outline: null
+      });
+    }
+    ctx.restore();
   }
 
   // --- 3D TIMBER LAKE / RIVER / HARBOR FERRY PIER & ANIMATED PADDLE STEAMER / SAILBOAT (WITH AUTHENTIC LOCAL COUNTRY FLAG!) ---
@@ -13396,6 +16166,5393 @@
   }
 
   // =========================================================================
+  // REAL FULL-SCALE ENTERABLE LUJIAZUI SUPERTALL SKYSCRAPER BLOCK RENDERER!
+  // Gives EACH of Lujiazui's iconic supertalls its OWN full city block (358px wide)
+  // with a real walk-in lobby entrance [E] — ZERO tiny cramped miniature replicas!
+  //   - NW Block: SHANGHAI TOWER 632m (上海中心大厦 — Helical Twisting Double-Skin Glass Supertall!)
+  //   - SW Block: SWFC 492m (上海环球金融中心 "开瓶器" — Giant Hollow Trapezoid Sky-Bridge Crown!)
+  //   - SE Block: JIN MAO TOWER 420m (金茂大厦 — Stepped Art-Deco Pagoda) + ORIENTAL PEARL 468m (东方明珠)!
+  // =========================================================================
+  function drawIsoLujiazuiTowerBlock3D(ctx, towerKind, wx, wz, lenX, lenZ, heightY, opts, camX, camZ, time) {
+    const Z = window.ZCR || {};
+    const o = opts || {};
+    const isNight = Boolean(o.isNight);
+    const cPt = projectIso(wx + lenX * 0.5, wz + lenZ * 0.5, 160, camX, camZ);
+    const zp = getZoomCullPad();
+    const cullR = Math.max(lenX, lenZ * ISO_V_STRETCH, 420) * 1.65 + 260;
+    if (cPt.sx < -cullR - zp.x || cPt.sx > VIEW_W + cullR + zp.x || cPt.sy < -cullR - zp.y || cPt.sy > VIEW_H + cullR + zp.y) return;
+
+    const drawSkyBadge = (bx, bz, bh, txt, bgCol, bdCol, fgCol) => {
+      if (!Z.drawRoundedBox || !Z.drawCrispText) return;
+      const pt = projectIso(bx, bz, bh, camX, camZ);
+      const pw = Math.min(270, Math.max(120, txt.length * 6.8 + 20));
+      Z.drawRoundedBox(ctx, pt.sx - pw / 2, pt.sy - 11, pw, 22, 6, bgCol || "rgba(15, 23, 42, 0.92)", bdCol || "#38bdf8", 1.8);
+      Z.drawCrispText(ctx, txt, pt.sx, pt.sy + 4, { size: 9.8, align: "center", family: Z.FONT_MONO, color: fgCol || "#f8fafc", outline: null });
+    };
+
+    // 1. SHANGHAI TOWER 632m (上海中心大厦 — FULL NW BLOCK HELICAL TWISTING GLASS SUPERTALL!)
+    if (towerKind === "shanghai_tower") {
+      // Grand Granite & Glass Lujiazui Podium Base (houses real walk-in lobby entrance [E]!)
+      drawIsoTexturedBox(ctx, wx + 4, wz + 6, 0, lenX - 8, lenZ - 12, 68, {
+        topMat: "#0f172a", wallMat: "modern_glass", windows: true, doorCenterX: o.doorCenterX || null, isNight, shadow: true
+      }, camX, camZ);
+      // 9 Stacked Helical Twisting Curved Glass Atrium Drums rising to 378px!
+      const cx = wx + lenX * 0.5;
+      const cz = wz + lenZ * 0.46;
+      const numZones = 9;
+      const baseY = 66;
+      const zoneH = 34;
+      ctx.save();
+      for (let zi = 0; zi < numZones; zi++) {
+        const y0 = baseY + zi * zoneH;
+        const y1 = y0 + zoneH;
+        const f = zi / numZones;
+        const rx = 82 * (1 - f * 0.44);
+        const ry = 38 * (1 - f * 0.44);
+        const twist = Math.sin(zi * 0.45) * 10;
+        const p0 = projectIso(cx, cz, y0, camX, camZ);
+        const p1 = projectIso(cx, cz, y1, camX, camZ);
+        const grad = ctx.createLinearGradient(p0.sx - rx, p0.sy, p0.sx + rx, p0.sy);
+        grad.addColorStop(0, isNight ? "#0c4a6e" : "#7dd3fc");
+        grad.addColorStop(0.38, isNight ? "#38bdf8" : "#e0f2fe");
+        grad.addColorStop(0.72, isNight ? "#0284c7" : "#93c5fd");
+        grad.addColorStop(1, isNight ? "#082f49" : "#334155");
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = isNight ? "#7dd3fc" : "#1e3a8a";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(p0.sx + twist * 0.4, p0.sy, rx, ry, 0, 0, Math.PI);
+        ctx.lineTo(p1.sx - rx * 0.94 + twist, p1.sy);
+        ctx.ellipse(p1.sx + twist, p1.sy, rx * 0.94, ry * 0.94, 0, Math.PI, 0, true);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Glowing Sky-Atrium Ring Band separating each vertical neighborhood!
+        ctx.strokeStyle = isNight ? "rgba(186, 230, 253, 0.92)" : "rgba(255, 255, 255, 0.85)";
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.ellipse(p1.sx + twist, p1.sy, rx * 0.94, ry * 0.94, 0, 0, Math.PI);
+        ctx.stroke();
+      }
+      // Iconic Sweeping Helical Spiral Notch Rib curving cleanly from podium to the asymmetric crown!
+      const spBot = projectIso(cx - 56, cz + 18, baseY, camX, camZ);
+      const spMid = projectIso(cx + 28, cz + 12, baseY + 160, camX, camZ);
+      const spTop = projectIso(cx + 38, cz - 4, baseY + numZones * zoneH + 14, camX, camZ);
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 3.8;
+      ctx.beginPath(); ctx.moveTo(spBot.sx, spBot.sy); ctx.bezierCurveTo(spMid.sx - 24, spMid.sy, spMid.sx + 22, spMid.sy - 30, spTop.sx, spTop.sy); ctx.stroke();
+      // Asymmetric Spiral Crown Rim & Blinking Aviation Beacon!
+      const crPt = projectIso(cx, cz, baseY + numZones * zoneH, camX, camZ);
+      ctx.fillStyle = "#0f172a"; ctx.strokeStyle = "#bae6fd"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.ellipse(crPt.sx + 4, crPt.sy, 44, 20, -0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (Math.sin((time || 0) * 0.008) > -0.1) {
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath(); ctx.arc(spTop.sx, spTop.sy - 8, 4.0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      drawSkyBadge(cx, cz, baseY + numZones * zoneH + 34, "🏙️ SHANGHAI TOWER 632m • 上海中心大厦", "rgba(15, 23, 42, 0.92)", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    // 2. SHANGHAI WORLD FINANCIAL CENTER 492m (上海环球金融中心 "开瓶器" — FULL SW BLOCK WITH TRUE HOLLOW TRAPEZOID SKY-BRIDGE CROWN!)
+    if (towerKind === "swfc_tower") {
+      drawIsoTexturedBox(ctx, wx + 4, wz + 6, 0, lenX - 8, lenZ - 12, 62, {
+        topMat: "#1e293b", wallMat: "modern_glass", windows: true, doorCenterX: o.doorCenterX || null, isNight, shadow: true
+      }, camX, camZ);
+      const cx = wx + lenX * 0.5;
+      const cz = wz + lenZ * 0.48;
+      const bY = 60;
+      const topY = 342;
+      const apBotY = 266;
+      const apTopY = 320;
+      const pFL = projectIso(cx - 72, cz + 38, bY, camX, camZ);
+      const pFR = projectIso(cx + 72, cz + 38, bY, camX, camZ);
+      const pBR = projectIso(cx + 72, cz - 38, bY, camX, camZ);
+      // Swept Chisel-Tapered Upper Silhouette narrowing to a razor-sharp horizontal blade!
+      const tL = projectIso(cx - 58, cz + 6, topY, camX, camZ);
+      const tR = projectIso(cx + 58, cz + 6, topY, camX, camZ);
+      const tBR = projectIso(cx + 58, cz - 14, topY, camX, camZ);
+      // Hollow Trapezoid Sky-Bridge Aperture Coordinates!
+      const hBL = projectIso(cx - 26, cz + 12, apBotY, camX, camZ);
+      const hBR = projectIso(cx + 26, cz + 12, apBotY, camX, camZ);
+      const hTR = projectIso(cx + 38, cz + 8, apTopY, camX, camZ);
+      const hTL = projectIso(cx - 38, cz + 8, apTopY, camX, camZ);
+      ctx.save();
+      // Right Shaded Metallic Side Facet
+      ctx.fillStyle = isNight ? "#0c4a6e" : "#1e40af";
+      ctx.strokeStyle = "#93c5fd"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(pFR.sx, pFR.sy); ctx.lineTo(pBR.sx, pBR.sy); ctx.lineTo(tBR.sx, tBR.sy); ctx.lineTo(tR.sx, tR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Main Cobalt-Silver Chisel Front Face WITH TRUE HOLLOW TRAPEZOID CUTOUT (evenodd fill!)
+      const fGrad = ctx.createLinearGradient(pFL.sx, tL.sy, pFR.sx, pFL.sy);
+      fGrad.addColorStop(0, isNight ? "#1d4ed8" : "#60a5fa");
+      fGrad.addColorStop(0.5, isNight ? "#0284c7" : "#3b82f6");
+      fGrad.addColorStop(1, isNight ? "#0c4a6e" : "#1d4ed8");
+      ctx.fillStyle = fGrad;
+      ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      // Outer chisel boundary
+      ctx.moveTo(pFL.sx, pFL.sy); ctx.lineTo(pFR.sx, pFR.sy); ctx.lineTo(tR.sx, tR.sy); ctx.lineTo(tL.sx, tL.sy); ctx.closePath();
+      // Inner trapezoid aperture hole (reverse winding for evenodd hollow cutout!)
+      ctx.moveTo(hBL.sx, hBL.sy); ctx.lineTo(hTL.sx, hTL.sy); ctx.lineTo(hTR.sx, hTR.sy); ctx.lineTo(hBR.sx, hBR.sy); ctx.closePath();
+      ctx.fill("evenodd");
+      // Crisp Architectural Borders & Glowing 100F Sky-Walk Top Beam!
+      ctx.beginPath(); ctx.moveTo(pFL.sx, pFL.sy); ctx.lineTo(pFR.sx, pFR.sy); ctx.lineTo(tR.sx, tR.sy); ctx.lineTo(tL.sx, tL.sy); ctx.closePath(); ctx.stroke();
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(hBL.sx, hBL.sy); ctx.lineTo(hBR.sx, hBR.sy); ctx.lineTo(hTR.sx, hTR.sy); ctx.lineTo(hTL.sx, hTL.sy); ctx.closePath(); ctx.stroke();
+      // Subtle Horizontal Floor Curtain-Wall Stripes below the aperture
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.35)"; ctx.lineWidth = 1.1;
+      for (let fy = bY + 26; fy < apBotY - 8; fy += 24) {
+        const frac = (fy - bY) / (topY - bY);
+        const sL = projectIso(cx - (72 - 14 * frac), cz + (38 - 32 * frac), fy, camX, camZ);
+        const sR = projectIso(cx + (72 - 14 * frac), cz + (38 - 32 * frac), fy, camX, camZ);
+        ctx.beginPath(); ctx.moveTo(sL.sx, sL.sy); ctx.lineTo(sR.sx, sR.sy); ctx.stroke();
+      }
+      ctx.restore();
+      drawSkyBadge(cx, cz, topY + 28, "🏢 SWFC 492m • 上海环球金融中心 100F", "rgba(15, 23, 42, 0.92)", "#60a5fa", "#e0f2fe");
+      return;
+    }
+
+    // 3. JIN MAO TOWER 420m (金茂大厦) + ORIENTAL PEARL TV TOWER 468m (东方明珠) — FULL SE BLOCK!
+    if (towerKind === "jinmao_pearl") {
+      // (a) EAST HALF: FULL-SCALE 420m JIN MAO TOWER (Stepped Art-Deco Neo-Chinese Stainless-Steel Pagoda!) — drawn FIRST (back in 45° Iso)!
+      const jmX = wx + Math.round(lenX * 0.48);
+      const jmW = lenX - Math.round(lenX * 0.48) - 6;
+      drawIsoTexturedBox(ctx, jmX, wz + 10, 0, jmW, lenZ - 20, 56, {
+        topMat: "#cbd5e1", wallMat: "modern_glass", windows: true, doorCenterX: o.doorCenterX || null, isNight, shadow: true
+      }, camX, camZ);
+      const jmCx = jmX + jmW * 0.5;
+      const jmCz = wz + lenZ * 0.48;
+      const tiers = [
+        [56, 44, 114, 100], [100, 40, 96, 84], [140, 36, 80, 70],
+        [176, 32, 64, 56],  [208, 28, 50, 44], [236, 24, 38, 34], [260, 22, 26, 24]
+      ];
+      for (const [ty, th, tw, td] of tiers) {
+        drawIsoTexturedBox(ctx, jmCx - tw * 0.5, jmCz - td * 0.5, ty, tw, td, th, {
+          topMat: "#f1f5f9", wallUMat: "#64748b", wallVMat: "#334155", windows: true, isNight, shadow: false, relief: false
+        }, camX, camZ);
+      }
+      // Jin Mao Gleaming Silver Needle Spire
+      const spB = projectIso(jmCx, jmCz, 282, camX, camZ);
+      const spT = projectIso(jmCx, jmCz, 342, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 4.2;
+      ctx.beginPath(); ctx.moveTo(spB.sx, spB.sy); ctx.lineTo(spT.sx, spT.sy); ctx.stroke();
+      ctx.restore();
+
+      // (b) WEST HALF: FULL-SCALE 468m ORIENTAL PEARL TV TOWER (东方明珠) on Spacious Circular Lujiazui Ring Plaza — drawn SECOND (unoccluded foreground)!
+      const opCx = wx + Math.round(lenX * 0.24);
+      const opCz = wz + lenZ * 0.52;
+      const baseP = projectIso(opCx, opCz, 2, camX, camZ);
+      const sphLo = projectIso(opCx, opCz, 104, camX, camZ);
+      const sphHi = projectIso(opCx, opCz, 226, camX, camZ);
+      const sphCap = projectIso(opCx, opCz, 276, camX, camZ);
+      const mastTop = projectIso(opCx, opCz, 352, camX, camZ);
+      ctx.save();
+      // Circular Granite & Emerald Lujiazui Ring Pedestrian Plaza under the Pearl!
+      ctx.fillStyle = "#16a34a"; ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.ellipse(baseP.sx, baseP.sy, 68, 33, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#cbd5e1";
+      ctx.beginPath(); ctx.ellipse(baseP.sx, baseP.sy, 46, 22, 0, 0, Math.PI * 2); ctx.fill();
+      // Three Angled Tripod Structural Support Legs anchoring the Lower Pearl
+      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 6.5; ctx.lineCap = "round";
+      for (const [lx, lz] of [[-46, 18], [46, 18], [0, -34]]) {
+        const lp = projectIso(opCx + lx, opCz + lz, 4, camX, camZ);
+        ctx.beginPath(); ctx.moveTo(lp.sx, lp.sy); ctx.lineTo(sphLo.sx, sphLo.sy); ctx.stroke();
+      }
+      // Three Parallel Elevator Shafts rising between Lower & Upper Spheres
+      ctx.strokeStyle = "#f1f5f9"; ctx.lineWidth = 4.2;
+      for (const dx of [-10, 0, 10]) {
+        ctx.beginPath(); ctx.moveTo(sphLo.sx + dx, sphLo.sy); ctx.lineTo(sphHi.sx + dx * 0.72, sphHi.sy); ctx.stroke();
+      }
+      // Glowing Ruby-Magenta Lower & Upper Observation Spheres + Space Module Capsule!
+      const drawPearlSphere = (sx, sy, rad) => {
+        const sg = ctx.createRadialGradient(sx - rad * 0.3, sy - rad * 0.3, rad * 0.12, sx, sy, rad);
+        sg.addColorStop(0, "#fbcfe8");
+        sg.addColorStop(0.45, "#ec4899");
+        sg.addColorStop(1, "#831843");
+        ctx.fillStyle = sg; ctx.strokeStyle = "#fdf2f8"; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Equatorial illuminated glass ring around each sphere
+        ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.ellipse(sx, sy, rad * 0.96, rad * 0.28, 0, 0, Math.PI); ctx.stroke();
+      };
+      drawPearlSphere(sphLo.sx, sphLo.sy, 32);
+      drawPearlSphere(sphHi.sx, sphHi.sy, 22);
+      // Tall Broadcast Needle Mast & Space Module Capsule!
+      ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 4.0;
+      ctx.beginPath(); ctx.moveTo(sphHi.sx, sphHi.sy - 20); ctx.lineTo(mastTop.sx, mastTop.sy); ctx.stroke();
+      drawPearlSphere(sphCap.sx, sphCap.sy, 10.5);
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath(); ctx.arc(mastTop.sx, mastTop.sy, 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawSkyBadge(wx + lenX * 0.5, wz + lenZ * 0.5, 366, "🗼 ORIENTAL PEARL 468m & JIN MAO 420m • 东方明珠 & 金茂", "rgba(15, 23, 42, 0.92)", "#ec4899", "#fbcfe8");
+    }
+  }
+
+  // =========================================================================
+  // AUTHENTIC SILICON VALLEY 3D MULTI-BUILDING TECH CAMPUS RENDERER!
+  // Renders real architectural icons across Google (Gradient Canopy & Bay View),
+  // Apple (Steve Jobs Theater & Visitor Center), Meta/Facebook (MPK 20 Gehry
+  // Rooftop Park & MPK 21 Redwood Bowl), Tesla (Fremont Gigafactory & V4
+  // Supercharger Canopy), and NVIDIA (Voyager Geodesic HQ & Blackwell AI Lab)!
+  // =========================================================================
+  function drawIsoTechCampusBlock3D(ctx, campusKind, wx, wz, lenX, lenZ, heightY, opts, camX, camZ, time) {
+    const cPt = projectIso(wx + lenX * 0.5, wz + lenZ * 0.5, 44, camX, camZ);
+    const zp = getZoomCullPad();
+    const cullR = Math.max(lenX, lenZ * ISO_V_STRETCH, heightY) * 1.65 + 240;
+    if (cPt.sx < -cullR - zp.x || cPt.sx > VIEW_W + cullR + zp.x || cPt.sy < -cullR - zp.y || cPt.sy > VIEW_H + cullR + zp.y) return;
+
+    const Z = window.ZCR || {};
+    const o = opts || {};
+    const drawCampusBadge = (bx, bz, bh, txt, bgCol, bdCol, fgCol) => {
+      if (!Z.drawRoundedBox || !Z.drawCrispText) return;
+      const pt = projectIso(bx, bz, bh, camX, camZ);
+      const pw = Math.min(240, Math.max(108, txt.length * 6.8 + 18));
+      Z.drawRoundedBox(ctx, pt.sx - pw / 2, pt.sy - 10, pw, 20, 5, bgCol || "rgba(15, 23, 42, 0.90)", bdCol || "#38bdf8", 1.7);
+      Z.drawCrispText(ctx, txt, pt.sx, pt.sy + 4, { size: 9.2, align: "center", family: Z.FONT_MONO, color: fgCol || "#f8fafc", outline: null });
+    };
+    const drawGroundLawn = (lx, lz, lw, ld, col) => {
+      const p1 = projectIso(lx, lz, 1, camX, camZ);
+      const p2 = projectIso(lx + lw, lz, 1, camX, camZ);
+      const p3 = projectIso(lx + lw, lz + ld, 1, camX, camZ);
+      const p4 = projectIso(lx, lz + ld, 1, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = col || "#15803d";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.lineTo(p4.sx, p4.sy);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    };
+
+    // 1. GOOGLE GRADIENT CANOPY (Amphitheatre Pkwy & N Shoreline Blvd, Mountain View — BIG & Heatherwick!)
+    // Exact real-world architecture: Chamfered octagonal pavilion crowned by a 5x4 grid of concave catenary
+    // silver-slate dragonscale solar roof modules separated by glowing blue-glass "smile" clerestory skylights,
+    // dark cantilevered steel soffit overhang, warm glass Visitor Experience lobby, and the iconic white perforated "The Orb" sculpture!
+    if (campusKind === "google_gradient_canopy") {
+      // 1) Pale Travertine Public Plaza & Curved Green Mountain View Landscaping
+      drawGroundLawn(wx + 2, wz + 2, lenX - 4, lenZ - 4, "#e7e5e4");
+      drawGroundLawn(wx + 10, wz + 10, lenX - 20, lenZ - 26, "#15803d");
+      // 2) Double-Height Transparent Glass Hall & Warm Timber Interior Columns beneath Dark Cantilevered Eaves!
+      drawIsoTexturedBox(ctx, wx + 28, wz + 22, 0, lenX - 56, lenZ - 54, 48, {
+        topMat: "#1e293b", wallMat: "modern_glass", windows: true, doorCenterX: o.doorCenterX || null, shadow: true, isNight: o.isNight
+      }, camX, camZ);
+      // 3) 5x4 Chamfered-Octagonal Concave Catenary "Dragonscale" Roof Grid + Crescent Blue-Glass Clerestory Smile Skylights!
+      ctx.save();
+      const cols = 5;
+      const rows = 4;
+      const rx0 = wx + 10;
+      const rz0 = wz + 12;
+      const rw = lenX - 20;
+      const rd = lenZ - 44;
+      const cw = rw / cols;
+      const cd = rd / rows;
+      // Height field: softly domed toward center (r=1.5, c=2.0), sweeping low at perimeter!
+      const cornerH = (ci, ri) => {
+        const dx = (ci - cols * 0.5) / (cols * 0.5);
+        const dz = (ri - rows * 0.5) / (rows * 0.5);
+        const r2 = Math.min(1.2, dx * dx * 0.85 + dz * dz * 0.85);
+        return 46 + Math.max(0, 1 - r2) * 58;
+      };
+      // Painter's order in 45° Iso: +wx (col=cols-1..0) is back, -wz (row=0..rows-1) is back!
+      for (let r = 0; r < rows; r++) {
+        for (let c = cols - 1; c >= 0; c--) {
+          // Chamfer the 4 extreme corners so the roof forms Gradient Canopy's signature rounded octagon!
+          if ((c === 0 || c === cols - 1) && (r === 0 || r === rows - 1)) continue;
+          const x0 = rx0 + c * cw;
+          const z0 = rz0 + r * cd;
+          const x1 = x0 + cw;
+          const z1 = z0 + cd;
+          const hNW = cornerH(c, r);
+          const hNE = cornerH(c + 1, r);
+          const hSW = cornerH(c, r + 1);
+          const hSE = cornerH(c + 1, r + 1);
+          const peakLift = 18; // Pointed tent uplift along the clerestory skylight edge!
+          const pNW = projectIso(x0, z0, hNW, camX, camZ);
+          const pNE = projectIso(x1, z0, hNE + peakLift * 0.45, camX, camZ);
+          const pSE = projectIso(x1, z1, hSE, camX, camZ);
+          const pSW = projectIso(x0, z1, hSW, camX, camZ);
+          // Raised Clerestory Glass "Smile" Arch standing behind the swept roof edge (luminous blue-green structural glazing!)
+          const pClerL = projectIso(x0, z0, hNW + peakLift * 0.85, camX, camZ);
+          const pClerR = projectIso(x1, z0, hNE + peakLift * 0.95, camX, camZ);
+          const pClerMid = projectIso((x0 + x1) * 0.5, z0, (hNW + hNE) * 0.5 + peakLift * 1.18, camX, camZ);
+          ctx.fillStyle = o.isNight ? "rgba(56, 189, 248, 0.85)" : "rgba(125, 211, 252, 0.86)";
+          ctx.strokeStyle = "#334155";
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(pNW.sx, pNW.sy);
+          ctx.lineTo(pClerL.sx, pClerL.sy);
+          ctx.quadraticCurveTo(pClerMid.sx, pClerMid.sy - 3, pClerR.sx, pClerR.sy);
+          ctx.lineTo(pNE.sx, pNE.sy);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Swept Concave Catenary Silver-Slate Dragonscale Canopy Module!
+          const midDish = projectIso((x0 + x1) * 0.5, (z0 + z1) * 0.5, (hNW + hNE + hSW + hSE) * 0.25 - 7, camX, camZ);
+          const grad = ctx.createLinearGradient(pNW.sx, pClerMid.sy, pSE.sx, pSW.sy);
+          grad.addColorStop(0, o.isNight ? "#64748b" : "#e2e8f0");
+          grad.addColorStop(0.48, o.isNight ? "#475569" : "#b6c2cf");
+          grad.addColorStop(1, o.isNight ? "#1e293b" : "#7c8a99");
+          ctx.fillStyle = grad;
+          ctx.strokeStyle = "#475569";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(pClerL.sx, pClerL.sy);
+          ctx.quadraticCurveTo(pClerMid.sx, pClerMid.sy - 2, pClerR.sx, pClerR.sy);
+          ctx.quadraticCurveTo((pClerR.sx + pSE.sx) * 0.5 - 2, (pClerR.sy + pSE.sy) * 0.5 + 4, pSE.sx, pSE.sy);
+          ctx.quadraticCurveTo((pSE.sx + pSW.sx) * 0.5, (pSE.sy + pSW.sy) * 0.5 + 3, pSW.sx, pSW.sy);
+          ctx.quadraticCurveTo((pSW.sx + pClerL.sx) * 0.5 + 2, (pSW.sy + pClerL.sy) * 0.5 + 4, pClerL.sx, pClerL.sy);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // Crisp Diamond Dragonscale Solar Shingle Grid Texture inside each module!
+          ctx.strokeStyle = "rgba(51, 65, 85, 0.30)";
+          ctx.lineWidth = 0.85;
+          ctx.beginPath();
+          ctx.moveTo((pClerL.sx + pClerR.sx) * 0.5, (pClerL.sy + pClerR.sy) * 0.5);
+          ctx.lineTo((pSW.sx + pSE.sx) * 0.5, (pSW.sy + pSE.sy) * 0.5);
+          ctx.moveTo((pClerL.sx + pSW.sx) * 0.5, (pClerL.sy + pSW.sy) * 0.5);
+          ctx.lineTo((pClerR.sx + pSE.sx) * 0.5, (pClerR.sy + pSE.sy) * 0.5);
+          ctx.stroke();
+          // Bright metallic catenary ridge highlight
+          ctx.strokeStyle = "rgba(248, 250, 252, 0.65)";
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(pClerL.sx, pClerL.sy);
+          ctx.quadraticCurveTo(midDish.sx, midDish.sy - 4, pSE.sx, pSE.sy);
+          ctx.stroke();
+        }
+      }
+
+      // 4) ICONIC WHITE PERFORATED "THE ORB" SCULPTURE + "ROCK SPINNER" MOUND + CALIFORNIA OAKS ON FRONT PLAZA!
+      // Mosaic "Rock Spinner" low dome beside The Orb
+      const rsPt = projectIso(wx + lenX - 96, wz + lenZ - 14, 4, camX, camZ);
+      ctx.fillStyle = "#475569"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.arc(rsPt.sx, rsPt.sy, 11, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Giant Pure-White Perforated Swirling Spherical Sculpture ("The Orb" — Google Gradient Canopy SE Plaza!)
+      const orbBase = projectIso(wx + lenX - 46, wz + lenZ - 16, 2, camX, camZ);
+      const orbC = projectIso(wx + lenX - 46, wz + lenZ - 16, 28, camX, camZ);
+      // Curved bronze retaining planter ring under The Orb
+      ctx.fillStyle = "#57534e"; ctx.strokeStyle = "#d6d3d1"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(orbBase.sx, orbBase.sy + 2, 29, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Soft plaza shadow
+      ctx.fillStyle = "rgba(15, 23, 42, 0.24)";
+      ctx.beginPath(); ctx.ellipse(orbBase.sx + 4, orbBase.sy + 1, 22, 9, 0, 0, Math.PI * 2); ctx.fill();
+      // Alabaster-white spherical sculpture body
+      const orbGrad = ctx.createRadialGradient(orbC.sx - 8, orbC.sy - 9, 3, orbC.sx, orbC.sy, 25);
+      orbGrad.addColorStop(0, "#ffffff");
+      orbGrad.addColorStop(0.65, "#f1f5f9");
+      orbGrad.addColorStop(1, "#cbd5e1");
+      ctx.fillStyle = orbGrad;
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(orbC.sx, orbC.sy, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Iconic Overlapping White Swirling Organic Ribbon Cutouts inside The Orb!
+      const holes = [
+        [-9, -6, 6.2, "#94a3b8"], [7, -8, 5.4, "#cbd5e1"], [-2, 5, 7.2, "#64748b"], [11, 7, 5.2, "#94a3b8"], [-12, 9, 4.4, "#cbd5e1"]
+      ];
+      for (const [hx, hy, hr, hcol] of holes) {
+        ctx.fillStyle = hcol;
+        ctx.beginPath(); ctx.arc(orbC.sx + hx, orbC.sy + hy, hr, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.arc(orbC.sx + hx, orbC.sy + hy, hr + 1.2, -0.4, Math.PI * 1.15); ctx.stroke();
+      }
+      // Colorful Parked Google G-Bikes along Joaquin Rd / Visitor Experience front!
+      const gBikeCols = ["#2563eb", "#dc2626", "#eab308", "#16a34a"];
+      for (let g = 0; g < 4; g++) {
+        const gp = projectIso(wx + 32 + g * 40, wz + lenZ - 10, 6, camX, camZ);
+        ctx.strokeStyle = gBikeCols[g]; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(gp.sx - 5.5, gp.sy, 4.2, 0, Math.PI * 2); ctx.arc(gp.sx + 5.5, gp.sy, 4.2, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+      drawCampusBadge(wx + lenX * 0.48, wz + lenZ * 0.44, 134, "⚪ GOOGLE • GRADIENT CANOPY & THE ORB", "rgba(15, 23, 42, 0.90)", "#38bdf8", "#f8fafc");
+      return;
+    }
+
+    // 2. GOOGLE BAY VIEW CAMPUS (Shoreline, Mountain View — Iconic 3-Peak Tented Dragonscale Solar Pavilions!)
+    if (campusKind === "google_bay_view") {
+      drawGroundLawn(wx + 4, wz + 4, lenX - 8, lenZ - 8, "#16a34a");
+      drawIsoTexturedBox(ctx, wx + 20, wz + 26, 0, lenX - 40, lenZ - 52, 56, {
+        topMat: "#cbd5e1", wallMat: "modern_glass", windows: true, shadow: true, isNight: o.isNight
+      }, camX, camZ);
+      ctx.save();
+      // Three Iconic Sweeping White/Silver Tented Circus-Peak Dragonscale Canopies!
+      const peaks = [0.22, 0.52, 0.80];
+      for (let i = peaks.length - 1; i >= 0; i--) {
+        const px = wx + lenX * peaks[i];
+        const pw = lenX * 0.34;
+        const pW = projectIso(px - pw * 0.5, wz + lenZ * 0.5, 58, camX, camZ);
+        const pE = projectIso(px + pw * 0.5, wz + lenZ * 0.5, 58, camX, camZ);
+        const pS = projectIso(px, wz + lenZ - 12, 54, camX, camZ);
+        const pN = projectIso(px, wz + 14, 58, camX, camZ);
+        const pTop = projectIso(px, wz + lenZ * 0.48, 128 + (i === 1 ? 14 : 0), camX, camZ);
+        ctx.fillStyle = i === 1 ? "#f8fafc" : "#e2e8f0";
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(pW.sx, pW.sy);
+        ctx.quadraticCurveTo(pTop.sx - 8, pTop.sy + 14, pTop.sx, pTop.sy);
+        ctx.quadraticCurveTo(pTop.sx + 8, pTop.sy + 14, pE.sx, pE.sy);
+        ctx.lineTo(pS.sx, pS.sy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Back canopy slope + silver-blue dragonscale ribs
+        ctx.fillStyle = "#cbd5e1";
+        ctx.beginPath();
+        ctx.moveTo(pW.sx, pW.sy); ctx.lineTo(pTop.sx, pTop.sy); ctx.lineTo(pN.sx, pN.sy); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#0ea5e9"; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(pTop.sx, pTop.sy); ctx.lineTo(pS.sx, pS.sy); ctx.stroke();
+      }
+      ctx.restore();
+      drawCampusBadge(wx + lenX * 0.5, wz + lenZ * 0.5, 148, "⛺ GOOGLE • BAY VIEW CAMPUS", "rgba(15, 23, 42, 0.90)", "#22c55e", "#f8fafc");
+      return;
+    }
+
+    // 3. APPLE STEVE JOBS THEATER (Iconic Ultra-Thin Floating Carbon-Fiber Disc Roof on Column-Free Circular Glass Cylinder!)
+    if (campusKind === "apple_jobs_theater") {
+      drawGroundLawn(wx + 4, wz + 4, lenX - 8, lenZ - 8, "#15803d");
+      const cx = wx + lenX * 0.5;
+      const cz = wz + lenZ * 0.5;
+      const baseC = projectIso(cx, cz, 4, camX, camZ);
+      const topC = projectIso(cx, cz, 52, camX, camZ);
+      ctx.save();
+      // Gently sloped landscaped green California hill & pale stone promenade ring
+      ctx.fillStyle = "#22c55e";
+      ctx.beginPath(); ctx.ellipse(baseC.sx, baseC.sy, 118, 56, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#e2e8f0";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(baseC.sx, baseC.sy, 92, 44, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // 100% Column-Free Curved Structural Glass Cylinder Walls!
+      const glassGrad = ctx.createLinearGradient(baseC.sx - 64, topC.sy, baseC.sx + 64, baseC.sy);
+      glassGrad.addColorStop(0, "rgba(186, 230, 253, 0.72)");
+      glassGrad.addColorStop(0.5, "rgba(240, 249, 255, 0.88)");
+      glassGrad.addColorStop(1, "rgba(56, 189, 248, 0.68)");
+      ctx.fillStyle = glassGrad;
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(baseC.sx, baseC.sy, 64, 31, 0, 0, Math.PI);
+      ctx.lineTo(topC.sx - 64, topC.sy);
+      ctx.ellipse(topC.sx, topC.sy, 64, 31, 0, Math.PI, 0, true);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Iconic Ultra-Thin Cantilevered Metallic Silver Carbon-Fiber Disc Roof!
+      ctx.fillStyle = "#cbd5e1";
+      ctx.beginPath(); ctx.ellipse(topC.sx, topC.sy + 4, 84, 40, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f8fafc";
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.ellipse(topC.sx, topC.sy, 84, 40, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Subtle Carbon-Fiber Radial Seams
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+      ctx.lineWidth = 1.0;
+      for (let r = 0; r < 12; r++) {
+        const ang = (r / 12) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(topC.sx, topC.sy);
+        ctx.lineTo(topC.sx + Math.cos(ang) * 82, topC.sy + Math.sin(ang) * 39);
+        ctx.stroke();
+      }
+      ctx.restore();
+      drawCampusBadge(cx, cz, 94, "⚪ STEVE JOBS THEATER • APPLE PARK", "rgba(15, 23, 42, 0.88)", "#e2e8f0", "#ffffff");
+      return;
+    }
+
+    // 4. APPLE PARK VISITOR CENTER & TANTAU PAVILION (Cantilevered Oak Timber & Carbon-Fiber Roof over Curved Glass!)
+    if (campusKind === "apple_visitor_center") {
+      drawGroundLawn(wx + 4, wz + 4, lenX - 8, lenZ - 8, "#16a34a");
+      // Sleek curved glass pavilion with warm Terrazzo stone & oak interior
+      drawIsoTexturedBox(ctx, wx + 28, wz + 30, 0, lenX - 56, lenZ - 60, 56, {
+        topMat: "#d97706", wallMat: "modern_glass", windows: true, shadow: true, isNight: o.isNight
+      }, camX, camZ);
+      // Dramatic Floating Thin White Carbon-Fiber Roof Cantilever + Warm Oak Soffit Band!
+      drawIsoTexturedBox(ctx, wx + 10, wz + 16, 56, lenX - 20, lenZ - 32, 6, {
+        topMat: "#f59e0b", wallUMat: "#d97706", wallVMat: "#b45309", shadow: false, relief: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, wx + 8, wz + 14, 62, lenX - 16, lenZ - 28, 7, {
+        topMat: "#f8fafc", wallUMat: "#f8fafc", wallVMat: "#cbd5e1", shadow: false, relief: false
+      }, camX, camZ);
+      // Rooftop Observation Deck looking toward Apple Park Ring + Olive Trees!
+      ctx.save();
+      for (const [ox, oz] of [[34, lenZ - 14], [lenX - 34, lenZ - 14], [lenX * 0.5, 16]]) {
+        const tp = projectIso(wx + ox, wz + oz, 18, camX, camZ);
+        ctx.fillStyle = "#4d7c0f";
+        ctx.beginPath(); ctx.arc(tp.sx, tp.sy, 10, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      drawCampusBadge(wx + lenX * 0.5, wz + lenZ * 0.5, 96, "🍎 APPLE PARK VISITOR CENTER", "rgba(15, 23, 42, 0.88)", "#f8fafc", "#ffffff");
+      return;
+    }
+
+    // 5. META MPK 20 — FRANK GEHRY BUILDING (Huge Glass/Steel Studio Crowned by the Famous 9-Acre Lush Rooftop Park!)
+    if (campusKind === "meta_mpk20") {
+      drawGroundLawn(wx + 4, wz + 4, lenX - 8, lenZ - 8, "#22c55e");
+      // Raw concrete, glass & Frank Gehry angled steel mega-studio
+      drawIsoTexturedBox(ctx, wx + 14, wz + 20, 0, lenX - 28, lenZ - 40, 68, {
+        topMat: "#15803d", wallMat: "modern_glass", windows: true, shadow: true, isNight: o.isNight
+      }, camX, camZ);
+      // Iconic 9-Acre Lush Emerald Rooftop Park with Winding Walking Trail, Oak/Redwood Trees & White Sculptural Skylights!
+      const r1 = projectIso(wx + 18, wz + 24, 69, camX, camZ);
+      const r2 = projectIso(wx + lenX - 18, wz + 24, 69, camX, camZ);
+      const r3 = projectIso(wx + lenX - 18, wz + lenZ - 24, 69, camX, camZ);
+      const r4 = projectIso(wx + 18, wz + lenZ - 24, 69, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#16a34a";
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(r1.sx, r1.sy); ctx.lineTo(r2.sx, r2.sy); ctx.lineTo(r3.sx, r3.sy); ctx.lineTo(r4.sx, r4.sy);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Winding Half-Mile Rooftop Park Trail
+      ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 4.0;
+      ctx.beginPath();
+      ctx.moveTo(r4.sx + 24, r4.sy - 8);
+      ctx.bezierCurveTo(r1.sx + 40, r1.sy + 18, r3.sx - 40, r3.sy - 18, r2.sx - 24, r2.sy + 12);
+      ctx.stroke();
+      // Sculptural Gehry Skylight Pods & Rooftop Park Trees!
+      for (const [fx, fz, rad, col] of [[0.24, 0.36, 9, "#15803d"], [0.42, 0.62, 11, "#22c55e"], [0.64, 0.38, 10, "#15803d"], [0.78, 0.58, 9, "#22c55e"]]) {
+        const tp = projectIso(wx + lenX * fx, wz + lenZ * fz, 76, camX, camZ);
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(tp.sx, tp.sy, rad, 0, Math.PI * 2); ctx.fill();
+      }
+      for (const fx of [0.34, 0.56, 0.72]) {
+        const sk = projectIso(wx + lenX * fx, wz + lenZ * 0.48, 74, camX, camZ);
+        ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(sk.sx, sk.sy, 11, 5.5, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+      drawCampusBadge(wx + lenX * 0.5, wz + lenZ * 0.5, 106, "🌳 META MPK 20 • GEHRY ROOFTOP PARK", "rgba(15, 23, 42, 0.90)", "#0284c7", "#e0f2fe");
+      return;
+    }
+
+    // 6. META MPK 21 (Sawtooth North-Facing Skylights, Warm Cedar Slats & Redwood Bowl Amphitheater!)
+    if (campusKind === "meta_mpk21") {
+      drawGroundLawn(wx + 4, wz + 4, lenX - 8, lenZ - 8, "#15803d");
+      drawIsoTexturedBox(ctx, wx + 18, wz + 22, 0, lenX - 36, lenZ - 44, 62, {
+        topMat: "#e2e8f0", wallMat: "chalet_timber", windows: true, shadow: true, isNight: o.isNight
+      }, camX, camZ);
+      // Signature Sawtooth North-Facing Glass Clerestory Roof Ridges!
+      ctx.save();
+      for (let s = 0; s < 4; s++) {
+        const sx = wx + 28 + s * ((lenX - 56) / 4);
+        const sw = (lenX - 56) / 4 - 4;
+        const pFL = projectIso(sx, wz + lenZ - 26, 62, camX, camZ);
+        const pFR = projectIso(sx + sw, wz + lenZ - 26, 84, camX, camZ);
+        const pBL = projectIso(sx, wz + 26, 62, camX, camZ);
+        const pBR = projectIso(sx + sw, wz + 26, 84, camX, camZ);
+        ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(pFL.sx, pFL.sy); ctx.lineTo(pFR.sx, pFR.sy); ctx.lineTo(pBR.sx, pBR.sy); ctx.lineTo(pBL.sx, pBL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      // Lush Redwood Amphitheater Trees ("The Bowl") in front!
+      for (const rx of [0.28, 0.50, 0.72]) {
+        const rp = projectIso(wx + lenX * rx, wz + lenZ - 12, 24, camX, camZ);
+        ctx.fillStyle = "#166534";
+        ctx.beginPath(); ctx.moveTo(rp.sx, rp.sy - 18); ctx.lineTo(rp.sx - 10, rp.sy + 4); ctx.lineTo(rp.sx + 10, rp.sy + 4); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+      drawCampusBadge(wx + lenX * 0.5, wz + lenZ * 0.5, 108, "🌲 META MPK 21 • REDWOOD BOWL", "rgba(15, 23, 42, 0.90)", "#38bdf8", "#f8fafc");
+      return;
+    }
+
+    // 7. TESLA FREMONT GIGAFACTORY & MEGAPACK WING (Crisp White Mega-Hall + Crimson Racing Stripe + Rooftop Solar Array!)
+    if (campusKind === "tesla_gigafactory") {
+      drawGroundLawn(wx + 4, wz + 4, lenX - 8, lenZ - 8, "#334155");
+      // Vast Crisp-White Tesla Industrial Mega-Hall
+      drawIsoTexturedBox(ctx, wx + 12, wz + 20, 0, lenX - 24, lenZ - 48, 74, {
+        topMat: "#f8fafc", wallUMat: "#f8fafc", wallVMat: "#cbd5e1", windows: true, shadow: true, isNight: o.isNight
+      }, camX, camZ);
+      // Iconic Bold Crimson Red Tesla Fascia Racing Stripe!
+      drawIsoTexturedBox(ctx, wx + 10, wz + 18, 66, lenX - 20, lenZ - 44, 8, {
+        topMat: "#dc2626", wallUMat: "#dc2626", wallVMat: "#991b1b", shadow: false, relief: false
+      }, camX, camZ);
+      // Massive Rooftop Photovoltaic Solar Array Grid!
+      const s1 = projectIso(wx + 24, wz + 28, 76, camX, camZ);
+      const s2 = projectIso(wx + lenX - 24, wz + 28, 76, camX, camZ);
+      const s3 = projectIso(wx + lenX - 24, wz + lenZ - 36, 76, camX, camZ);
+      const s4 = projectIso(wx + 24, wz + lenZ - 36, 76, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#1e3a8a"; ctx.strokeStyle = "#93c5fd"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(s1.sx, s1.sy); ctx.lineTo(s2.sx, s2.sy); ctx.lineTo(s3.sx, s3.sy); ctx.lineTo(s4.sx, s4.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      // White Megapack Utility Battery Enclosures lined up along the South Apron!
+      for (let m = 0; m < 4; m++) {
+        drawIsoTexturedBox(ctx, wx + 28 + m * 76, wz + lenZ - 22, 0, 56, 16, 20, {
+          topMat: "#ffffff", wallUMat: "#e2e8f0", wallVMat: "#94a3b8", shadow: false, relief: false
+        }, camX, camZ);
+      }
+      drawCampusBadge(wx + lenX * 0.5, wz + lenZ * 0.5, 108, "🏭 TESLA FREMONT GIGAFACTORY", "rgba(15, 23, 42, 0.92)", "#dc2626", "#fecaca");
+      return;
+    }
+
+    // 8. TESLA V4 SUPERCHARGER SOLAR CANOPY & OPTIMUS AI LAB!
+    if (campusKind === "tesla_supercharger") {
+      drawGroundLawn(wx + 4, wz + 4, lenX - 8, lenZ - 8, "#1e293b");
+      // Sleek Obsidian-Glass Optimus Robotics Pavilion on the East Half
+      drawIsoTexturedBox(ctx, wx + lenX * 0.52, wz + 22, 0, lenX * 0.42, lenZ - 44, 68, {
+        topMat: "#0f172a", wallMat: "modern_glass", windows: true, shadow: true, isNight: o.isNight
+      }, camX, camZ);
+      // Sculptural Swept White Solar Supercharger Canopy on the West Half + 5 Glowing Crimson-White V4 Stalls!
+      for (const sx of [wx + 32, wx + lenX * 0.44]) {
+        drawIsoTexturedBox(ctx, sx, wz + lenZ * 0.48, 0, 10, 10, 44, {
+          topMat: "#f8fafc", wallUMat: "#e2e8f0", wallVMat: "#94a3b8", shadow: false, relief: false
+        }, camX, camZ);
+      }
+      drawIsoTexturedBox(ctx, wx + 16, wz + 26, 44, lenX * 0.34, lenZ - 52, 6, {
+        topMat: "#1e3a8a", wallUMat: "#ffffff", wallVMat: "#dc2626", shadow: false, relief: false
+      }, camX, camZ);
+      ctx.save();
+      for (let st = 0; st < 4; st++) {
+        const sp = projectIso(wx + 30 + st * 28, wz + lenZ - 26, 12, camX, camZ);
+        ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.roundRect(sp.sx - 5, sp.sy - 11, 10, 20, 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(sp.sx - 3, sp.sy - 8, 6, 4);
+      }
+      ctx.restore();
+      drawCampusBadge(wx + lenX * 0.5, wz + lenZ * 0.5, 98, "⚡ TESLA V4 SUPERCHARGER & OPTIMUS LAB", "rgba(15, 23, 42, 0.92)", "#ef4444", "#ffffff");
+      return;
+    }
+
+    // 9. NVIDIA VOYAGER HQ (Sister Mega-Triangular Folded Geodesic Architectural Pavilion!)
+    if (campusKind === "nvidia_voyager") {
+      drawGroundLawn(wx + 4, wz + 4, lenX - 8, lenZ - 8, "#16a34a");
+      drawIsoTexturedBox(ctx, wx + 18, wz + 24, 0, lenX - 36, lenZ - 48, 52, {
+        topMat: "#0f172a", wallMat: "modern_glass", windows: true, shadow: true, isNight: o.isNight
+      }, camX, camZ);
+      // Huge Sweeping Tessellated Triangular Geodesic Roof with Alternating White Aluminum & Sky-Blue Skylight Triangles!
+      const pNW = projectIso(wx + 8, wz + 14, 52, camX, camZ);
+      const pNE = projectIso(wx + lenX - 8, wz + 14, 52, camX, camZ);
+      const pSE = projectIso(wx + lenX - 8, wz + lenZ - 14, 52, camX, camZ);
+      const pSW = projectIso(wx + 8, wz + lenZ - 14, 52, camX, camZ);
+      const pC1 = projectIso(wx + lenX * 0.34, wz + lenZ * 0.46, 118, camX, camZ);
+      const pC2 = projectIso(wx + lenX * 0.68, wz + lenZ * 0.52, 124, camX, camZ);
+      ctx.save();
+      const tris = [
+        { pts: [pNW, pC1, pSW], col: "#f8fafc" },
+        { pts: [pSW, pC1, pSE], col: "#e2e8f0" },
+        { pts: [pNW, pNE, pC1], col: "#38bdf8" }, // Triangular Skylight!
+        { pts: [pC1, pNE, pC2], col: "#ffffff" },
+        { pts: [pC1, pC2, pSE], col: "#0ea5e9" }, // Triangular Skylight!
+        { pts: [pC2, pNE, pSE], col: "#cbd5e1" }
+      ];
+      for (const tr of tris) {
+        ctx.fillStyle = tr.col; ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(tr.pts[0].sx, tr.pts[0].sy); ctx.lineTo(tr.pts[1].sx, tr.pts[1].sy); ctx.lineTo(tr.pts[2].sx, tr.pts[2].sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      // Iconic NVIDIA Electric Green Perimeter Glow Rib!
+      ctx.strokeStyle = "#76b900"; ctx.lineWidth = 3.6;
+      ctx.beginPath(); ctx.moveTo(pSW.sx, pSW.sy); ctx.lineTo(pSE.sx, pSE.sy); ctx.stroke();
+      ctx.restore();
+      drawCampusBadge(wx + lenX * 0.5, wz + lenZ * 0.5, 138, "▲ NVIDIA VOYAGER HQ", "rgba(9, 13, 22, 0.92)", "#76b900", "#bef264");
+      return;
+    }
+
+    // 10. NVIDIA BLACKWELL & DGX SUPERCOMPUTER AI LAB!
+    if (campusKind === "nvidia_ai_lab") {
+      drawGroundLawn(wx + 4, wz + 4, lenX - 8, lenZ - 8, "#0f172a");
+      drawIsoTexturedBox(ctx, wx + 18, wz + 22, 0, lenX - 36, lenZ - 44, 78, {
+        topMat: "#090d16", wallMat: "modern_glass", windows: true, shadow: true, isNight: o.isNight
+      }, camX, camZ);
+      // Glowing Electric-Green GPU Heatsink Fin Ribbons along the Obsidian Facade!
+      ctx.save();
+      for (let f = 0; f < 6; f++) {
+        const fx = wx + 32 + f * ((lenX - 64) / 5);
+        const fB = projectIso(fx, wz + lenZ - 21, 8, camX, camZ);
+        const fT = projectIso(fx, wz + lenZ - 21, 74, camX, camZ);
+        ctx.strokeStyle = "#84cc16"; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(fB.sx, fB.sy); ctx.lineTo(fT.sx, fT.sy); ctx.stroke();
+      }
+      ctx.restore();
+      drawCampusBadge(wx + lenX * 0.5, wz + lenZ * 0.5, 104, "⚡ NVIDIA BLACKWELL • DGX AI LAB", "rgba(9, 13, 22, 0.92)", "#84cc16", "#d9f99d");
+    }
+  }
+
+  // =========================================================================
+  // AUTHENTIC ZÜRICH EUROPAALLEE & GOOGLE HÜRLIMANN-AREAL 3D ARCHITECTURAL RENDERER
+  // Distinct real-world Zürich campuses separated by ~2.2 km:
+  //   1. EUROPAALLEE (Zone 2, directly West of Zürich HB along Lagerstrasse & Gustav-Gull-Platz):
+  //      - Baufeld G (Graber Pulver): Warm bronze-anodized aluminum louvers + ground arcade + Ginkgo trees
+  //      - Sihlpost (Gustav Gull 1930) + Baufeld H: Pale Jura-limestone rationalist pilasters + VBZ Tram 3/14
+  //      - Baufeld E (Caruso St John / Lagerstrasse): Warm terracotta-sandstone grid + cafés + Drone Lab
+  //      - Baufeld F (Boltshauser) + Historic SBB Concrete Signal Box at Gustav-Gull-Platz
+  //   2. GOOGLE HÜRLIMANN-AREAL (Zone 148, Brandschenkestrasse 110 near Bahnhof Enge):
+  //      - 1867 Hürlimann Red-Brick Brewery + Towering Octagonal Brick Chimney + Thermalbad Rooftop Infinity Pool
+  //      - Google Brandschenkestrasse 110 Modern Glass & Jura-Limestone Engineering Hub (colorful atrium pods)
+  //      - B2 Boutique Hotel Wine-Library Heritage Brick Loft & Vaulted Stone Cellar Courtyard
+  //      - Brandschenkestrasse Modern Stone & Glass R&D Annex + Bike Plaza
+  // =========================================================================
+  function drawIsoZurichCampusBlock3D(ctx, campusKind, wx, wz, lenX, lenZ, heightY, opts, camX, camZ, time) {
+    const cPt = projectIso(wx + lenX * 0.5, wz + lenZ * 0.5, 65, camX, camZ);
+    const zp = getZoomCullPad();
+    const cullR = Math.max(lenX, lenZ * ISO_V_STRETCH, heightY) * 1.7 + 260;
+    if (cPt.sx < -cullR - zp.x || cPt.sx > VIEW_W + cullR + zp.x || cPt.sy < -cullR - zp.y || cPt.sy > VIEW_H + cullR + zp.y) return;
+
+    const Z = window.ZCR || {};
+    const o = opts || {};
+    const isNight = Boolean(o.isNight);
+    const drawBadge = (bx, bz, bh, txt, bgCol, bdCol, fgCol) => {
+      if (!Z.drawRoundedBox || !Z.drawCrispText) return;
+      const pt = projectIso(bx, bz, bh, camX, camZ);
+      const pw = Math.min(268, Math.max(126, txt.length * 6.8 + 20));
+      Z.drawRoundedBox(ctx, pt.sx - pw * 0.5, pt.sy - 11, pw, 22, 6, bgCol || "rgba(15, 23, 42, 0.90)", bdCol || "#f59e0b", 1.7);
+      Z.drawCrispText(ctx, txt, pt.sx, pt.sy + 4, { size: 9.6, align: "center", family: Z.FONT_MONO, color: fgCol || "#f8fafc", outline: null });
+    };
+    const drawPlaza = (px, pz, pw, pd, col) => {
+      const p1 = projectIso(px, pz, 1, camX, camZ);
+      const p2 = projectIso(px + pw, pz, 1, camX, camZ);
+      const p3 = projectIso(px + pw, pz + pd, 1, camX, camZ);
+      const p4 = projectIso(px, pz + pd, 1, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = col || "#d6d3cb";
+      ctx.strokeStyle = "rgba(71, 85, 105, 0.35)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.lineTo(p4.sx, p4.sy);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    };
+    const drawGinkgoTree = (tx, tz, scale = 1) => {
+      const b = projectIso(tx, tz, 2, camX, camZ);
+      const t = projectIso(tx, tz, 34 * scale, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#78350f"; ctx.lineWidth = 3.2 * scale;
+      ctx.beginPath(); ctx.moveTo(b.sx, b.sy); ctx.lineTo(t.sx, t.sy + 6); ctx.stroke();
+      ctx.fillStyle = "#65a30d";
+      ctx.beginPath(); ctx.arc(t.sx, t.sy, 14 * scale, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#a3e635";
+      ctx.beginPath(); ctx.arc(t.sx - 4, t.sy - 4, 9 * scale, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    };
+
+    // === 1. EUROPAALLEE EUR-G (BAUFELD G — GRABER PULVER & MASSWERK — BRONZE EXTRUDED ALUMINUM LOUVERS + PENTAGONAL ORIGAMI GUSTAV-GULL-TURM!) ===
+    if (campusKind === "europaallee_baufeld_g" || campusKind === "europaallee_eur_g") {
+      drawPlaza(wx, wz, lenX, lenZ, "#d6d3cb");
+      // Iconic Gustav-Gull-Platz Shallow Dark-Granite Reflecting Water Feature on Plaza Corner!
+      const wp1 = projectIso(wx + lenX - 96, wz + 6, 1.5, camX, camZ);
+      const wp2 = projectIso(wx + lenX - 8, wz + 6, 1.5, camX, camZ);
+      const wp3 = projectIso(wx + lenX - 8, wz + 36, 1.5, camX, camZ);
+      const wp4 = projectIso(wx + lenX - 96, wz + 36, 1.5, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = isNight ? "#0c4a6e" : "#38bdf8";
+      ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(wp1.sx, wp1.sy); ctx.lineTo(wp2.sx, wp2.sy); ctx.lineTo(wp3.sx, wp3.sy); ctx.lineTo(wp4.sx, wp4.sy); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      const bH = Math.max(138, Math.round(heightY * 0.88));
+      // Ground-floor recessed dark-granite retail colonnade plinth
+      drawIsoTexturedBox(ctx, wx + 8, wz + 14, 0, lenX - 16, lenZ - 20, 34, {
+        topMat: "#78716c", wallUMat: "#44403c", wallVMat: "#292524", windows: true, doorCenterX: o.doorCenterX || null, isNight, shadow: true
+      }, camX, camZ);
+      // 5-story shimmering bronze-champagne extruded anodized aluminum podium!
+      drawIsoTexturedBox(ctx, wx + 4, wz + 12, 34, lenX - 8, lenZ - 16, bH - 34, {
+        topMat: "#6b5a42", wallUMat: "#b59668", wallVMat: "#846a46", windows: false, isNight, shadow: false, relief: false
+      }, camX, camZ);
+      // Iconic horizontal bronze telescopic sun-shading perforated aluminum louvers + tall recessed glass bays!
+      ctx.save();
+      const floors = 4;
+      const bayCols = 6;
+      const frontZ = wz + lenZ - 4;
+      for (let f = 0; f < floors; f++) {
+        const y0 = 40 + f * ((bH - 46) / floors);
+        const y1 = y0 + ((bH - 46) / floors) - 5;
+        for (let b = 0; b < bayCols; b++) {
+          const bx0 = wx + 14 + b * ((lenX - 28) / bayCols);
+          const bx1 = bx0 + ((lenX - 28) / bayCols) - 6;
+          const p0 = projectIso(bx0, frontZ + 0.5, y0, camX, camZ);
+          const p1 = projectIso(bx1, frontZ + 0.5, y0, camX, camZ);
+          const p2 = projectIso(bx1, frontZ + 0.5, y1, camX, camZ);
+          const p3 = projectIso(bx0, frontZ + 0.5, y1, camX, camZ);
+          ctx.fillStyle = isNight ? (((f + b) % 3 === 0) ? "#fef08a" : "#1e3a5f") : "#1e3a5f";
+          ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.closePath(); ctx.fill();
+          // Protruding perforated champagne-bronze telescopic louver shutter!
+          const lA = projectIso(bx0 - 1, frontZ + 4, y1, camX, camZ);
+          const lB = projectIso(bx1 + 1, frontZ + 4, y1, camX, camZ);
+          ctx.strokeStyle = "#e6cfa8"; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.moveTo(lA.sx, lA.sy); ctx.lineTo(lB.sx, lB.sy); ctx.stroke();
+        }
+        const eA = projectIso(wx + lenX - 4, wz + 14, y1, camX, camZ);
+        const eB = projectIso(wx + lenX - 4, frontZ, y1, camX, camZ);
+        ctx.strokeStyle = "#c9ac7e"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(eA.sx, eA.sy); ctx.lineTo(eB.sx, eB.sy); ctx.stroke();
+      }
+      ctx.restore();
+      // Iconic 17-Story Asymmetrical Pentagonal GUSTAV-GULL-TURM (East Tower) + Secondary Residence Tower with Origami Angled Roofs!
+      const t1X = wx + lenX - 118, t1Z = wz + 28, t1W = 92, t1D = 92, t1H = 104;
+      const t2X = wx + 22, t2Z = wz + 36, t2W = 78, t2D = 78, t2H = 68;
+      // Draw East Gull-Turm first (+wx), West Residence Tower second (-wx)
+      drawIsoTexturedBox(ctx, t1X, t1Z, bH, t1W, t1D, t1H, {
+        topMat: "#846a46", wallUMat: "#c2a274", wallVMat: "#8c704a", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      // Signature Origami Sloped Crown Roof on Gustav-Gull-Turm!
+      ctx.save();
+      const oA = projectIso(t1X, t1Z, bH + t1H, camX, camZ);
+      const oB = projectIso(t1X + t1W, t1Z, bH + t1H, camX, camZ);
+      const oC = projectIso(t1X + t1W, t1Z + t1D, bH + t1H, camX, camZ);
+      const oD = projectIso(t1X, t1Z + t1D, bH + t1H, camX, camZ);
+      const oPeak = projectIso(t1X + t1W * 0.32, t1Z + t1D * 0.28, bH + t1H + 26, camX, camZ);
+      ctx.fillStyle = "#d6b88d"; ctx.strokeStyle = "#5c472e"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(oA.sx, oA.sy); ctx.lineTo(oB.sx, oB.sy); ctx.lineTo(oPeak.sx, oPeak.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#a38558";
+      ctx.beginPath(); ctx.moveTo(oB.sx, oB.sy); ctx.lineTo(oC.sx, oC.sy); ctx.lineTo(oPeak.sx, oPeak.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#b89a6e";
+      ctx.beginPath(); ctx.moveTo(oC.sx, oC.sy); ctx.lineTo(oD.sx, oD.sy); ctx.lineTo(oPeak.sx, oPeak.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawIsoTexturedBox(ctx, t2X, t2Z, bH, t2W, t2D, t2H, {
+        topMat: "#846a46", wallUMat: "#b59668", wallVMat: "#7e6542", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      drawGinkgoTree(wx + 24, wz + 14, 0.92);
+      drawGinkgoTree(wx + lenX - 24, wz + lenZ - 4, 0.92);
+      drawBadge(wx + lenX * 0.56, wz + lenZ * 0.45, bH + t1H + 40, "🏢 GOOGLE EUR-G • GUSTAV-GULL-PLATZ", "rgba(28, 25, 23, 0.92)", "#d97706", "#fef3c7");
+      return;
+    }
+
+    // === 2. EUROPAALLEE EUR-A1 (MAX DUDLER TROSSELFELS LIMESTONE) + HISTORIC 1930 SIHLPOST (GUSTAV GULL) ===
+    if (campusKind === "europaallee_eur_a1" || campusKind === "europaallee_sihlpost_h") {
+      drawPlaza(wx, wz, lenX, lenZ, "#d6d3cb");
+      const splitW = Math.round(lenX * 0.52);
+      const eastW = lenX - splitW;
+      const hEast = Math.max(134, Math.round(heightY * 0.86));
+      const hWest = Math.max(152, Math.round(heightY * 0.96));
+      // East Wing FIRST (+wx, directly bordering Zürich HB!): Historic 1930 Sihlpost (Gustav Gull) — Rationalist Jura-Limestone Vertical Pilasters!
+      drawIsoTexturedBox(ctx, wx + splitW, wz + 8, 0, eastW - 4, lenZ - 10, hEast, {
+        topMat: "#78716c", wallUMat: "#ece7dc", wallVMat: "#d6cfc2", windows: true, groundArcade: true, doorCenterX: o.doorCenterX || null, isNight, shadow: true
+      }, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#f5f5f4"; ctx.lineWidth = 4.2;
+      for (let px = wx + splitW + 16; px < wx + lenX - 12; px += 24) {
+        const pB = projectIso(px, wz + lenZ - 1.5, 22, camX, camZ);
+        const pT = projectIso(px, wz + lenZ - 1.5, hEast - 8, camX, camZ);
+        ctx.beginPath(); ctx.moveTo(pB.sx, pB.sy); ctx.lineTo(pT.sx, pT.sy); ctx.stroke();
+      }
+      // Classic Round Brass Sihlpost Station Clock on East Facade!
+      const clP = projectIso(wx + splitW + eastW * 0.5, wz + lenZ - 1, hEast - 22, camX, camZ);
+      ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#b45309"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.arc(clP.sx, clP.sy, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(clP.sx, clP.sy); ctx.lineTo(clP.sx, clP.sy - 4.5); ctx.moveTo(clP.sx, clP.sy); ctx.lineTo(clP.sx + 3.5, clP.sy); ctx.stroke();
+      ctx.restore();
+
+      // West Wing SECOND (-wx): Google EUR-A1 (Baufeld A1 — Max Dudler) — Strict Orthogonal Warm Trosselfels Natural Limestone Grid!
+      drawIsoTexturedBox(ctx, wx + 4, wz + 4, 0, splitW - 6, lenZ - 6, hWest, {
+        topMat: "#64748b", wallUMat: "#d6cfc2", wallVMat: "#b8b0a0", windows: false, groundArcade: true, isNight, shadow: true
+      }, camX, camZ);
+      // Max Dudler strict geometric stone piers + deep recessed shadow-gap office windows
+      ctx.save();
+      const aFrontZ = wz + lenZ - 1.5;
+      for (let f = 0; f < 5; f++) {
+        const y0 = 32 + f * ((hWest - 40) / 5);
+        const y1 = y0 + ((hWest - 40) / 5) - 6;
+        for (let b = 0; b < 5; b++) {
+          const bx0 = wx + 12 + b * ((splitW - 26) / 5);
+          const bx1 = bx0 + ((splitW - 26) / 5) - 7;
+          const p0 = projectIso(bx0, aFrontZ, y0, camX, camZ);
+          const p1 = projectIso(bx1, aFrontZ, y0, camX, camZ);
+          const p2 = projectIso(bx1, aFrontZ, y1, camX, camZ);
+          const p3 = projectIso(bx0, aFrontZ, y1, camX, camZ);
+          ctx.fillStyle = isNight && (f + b) % 2 === 0 ? "#fde68a" : "#1e293b";
+          ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.closePath(); ctx.fill();
+        }
+      }
+      // Subtle 4-color Google EUR-A1 top lounge ribbon
+      const gColsA1 = ["#4285f4", "#ea4335", "#fbbc05", "#34a853"];
+      for (let gi = 0; gi < 4; gi++) {
+        const gx0 = wx + 22 + gi * 36;
+        const gp0 = projectIso(gx0, aFrontZ + 1, hWest - 9, camX, camZ);
+        const gp1 = projectIso(gx0 + 28, aFrontZ + 1, hWest - 9, camX, camZ);
+        ctx.strokeStyle = gColsA1[gi]; ctx.lineWidth = 3.0;
+        ctx.beginPath(); ctx.moveTo(gp0.sx, gp0.sy); ctx.lineTo(gp1.sx, gp1.sy); ctx.stroke();
+      }
+      ctx.restore();
+      drawBadge(wx + lenX * 0.48, wz + lenZ * 0.45, hWest + 24, "🏢 GOOGLE EUR-A1 • SIHLPOST", "rgba(15, 23, 42, 0.92)", "#facc15", "#fef08a");
+      return;
+    }
+
+    // === 2b. EUROPAALLEE EUR-B (BAUFELD B — STÜCHELI ARCHITEKTEN, EUROPAALLEE 8 — SWEDISH BLACK GRANITE 10-STORY WEDGE + CHROME LOUVERS + ADC!) ===
+    if (campusKind === "europaallee_eur_b") {
+      drawPlaza(wx, wz, lenX, lenZ, "#d6d3cb");
+      const lowH = Math.max(132, Math.round(heightY * 0.84));
+      const headH = Math.max(198, Math.round(heightY * 1.26));
+      const headW = Math.round(lenX * 0.44);
+      // East 10-Story Prominent Head-Tower (+wx, greeting Europaplatz & SBB Gleisfeld!) — Swedish Black Granite & Dark Clinker!
+      drawIsoTexturedBox(ctx, wx + lenX - headW - 4, wz + 4, 0, headW, lenZ - 8, headH, {
+        topMat: "#1e293b", wallUMat: "#2d323b", wallVMat: "#181c22", windows: false, isNight, shadow: true
+      }, camX, camZ);
+      // West Elongated 6-Story Trackside Wing (-wx) stepping down along the SBB railway lines!
+      drawIsoTexturedBox(ctx, wx + 6, wz + 6, 0, lenX - headW - 10, lenZ - 10, lowH, {
+        topMat: "#334155", wallUMat: "#353b45", wallVMat: "#22262e", windows: false, isNight, shadow: true
+      }, camX, camZ);
+      // Crisp Stücheli Vertical Swedish-Black Granite Piers + Gleaming Chrome-Steel Window Frames & Stainless Micro-Slat Sunshades!
+      ctx.save();
+      const bFrontZ = wz + lenZ - 3.5;
+      const drawStucheliGrid = (x0, wSpan, hTop, fls, cols) => {
+        for (let f = 0; f < fls; f++) {
+          const y0 = 30 + f * ((hTop - 38) / fls);
+          const y1 = y0 + ((hTop - 38) / fls) - 4;
+          for (let c = 0; c < cols; c++) {
+            const cx0 = x0 + 8 + c * ((wSpan - 16) / cols);
+            const cx1 = cx0 + ((wSpan - 16) / cols) - 5;
+            const p0 = projectIso(cx0, bFrontZ, y0, camX, camZ);
+            const p1 = projectIso(cx1, bFrontZ, y0, camX, camZ);
+            const p2 = projectIso(cx1, bFrontZ, y1, camX, camZ);
+            const p3 = projectIso(cx0, bFrontZ, y1, camX, camZ);
+            ctx.fillStyle = f === 0 ? "#38bdf8" : (isNight && (f + c) % 3 === 0 ? "#fde68a" : "#64748b");
+            ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+          }
+        }
+      };
+      drawStucheliGrid(wx + lenX - headW - 4, headW, headH, 7, 4);
+      drawStucheliGrid(wx + 6, lenX - headW - 10, lowH, 4, 5);
+      // 1st-Floor Bright Google Accessibility Discovery Center (ADC) Glass Showcase Ribbon!
+      const adcA = projectIso(wx + 16, bFrontZ + 1, 22, camX, camZ);
+      const adcB = projectIso(wx + lenX - 18, bFrontZ + 1, 22, camX, camZ);
+      ctx.strokeStyle = "#4285f4"; ctx.lineWidth = 3.4;
+      ctx.beginPath(); ctx.moveTo(adcA.sx, adcA.sy); ctx.lineTo(adcB.sx, adcB.sy); ctx.stroke();
+      ctx.restore();
+      drawGinkgoTree(wx + 24, wz + lenZ - 2, 0.9);
+      drawBadge(wx + lenX * 0.56, wz + lenZ * 0.45, headH + 26, "🏢 GOOGLE EUR-B • EUROPAALLEE 8", "rgba(15, 23, 42, 0.94)", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    // === 2c. EUROPAALLEE EUR-D (BAUFELD D — WIEL ARETS ARCHITECTS — CARRARA-MARBLE POLISHED WHITE CONCRETE CCF + MATTE-BRASS PLINTH + TRACK CANTILEVER!) ===
+    if (campusKind === "europaallee_eur_d") {
+      drawPlaza(wx, wz, lenX, lenZ, "#d6d3cb");
+      const plinthH = 68;
+      const twinH = Math.max(92, Math.round(heightY * 0.62));
+      // Iconic Dramatic North Cantilever Overhang Jutting Over the SBB Railway Edge (-wz)!
+      drawIsoTexturedBox(ctx, wx + 18, wz - 14, 42, lenX - 36, 22, 30, {
+        topMat: "#e2e8f0", wallUMat: "#f1f5f9", wallVMat: "#cbd5e1", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      // 4-Story Commercial & Gastronomy Plinth ("Bridge") with Warm Matte-Brass Ground-Floor Portals!
+      drawIsoTexturedBox(ctx, wx + 6, wz + 6, 0, lenX - 12, lenZ - 8, plinthH, {
+        topMat: "#cbd5e1", wallUMat: "#eceff3", wallVMat: "#d1d8e0", windows: true, groundArcade: true, doorCenterX: o.doorCenterX || null, isNight, shadow: true
+      }, camX, camZ);
+      // Matte-Brass Architectural Ground-Floor Framing Ribbon (Wiel Arets Signature!)
+      ctx.save();
+      const dFrontZ = wz + lenZ - 1.5;
+      const brA = projectIso(wx + 8, dFrontZ, 26, camX, camZ);
+      const brB = projectIso(wx + lenX - 8, dFrontZ, 26, camX, camZ);
+      ctx.strokeStyle = "#b8964c"; ctx.lineWidth = 4.0;
+      ctx.beginPath(); ctx.moveTo(brA.sx, brA.sy); ctx.lineTo(brB.sx, brB.sy); ctx.stroke();
+      ctx.restore();
+      // Two Slender Stepped 6-Story Carrara-Marble Concrete CCF Office Volumes Above the Plinth!
+      const twW = Math.round((lenX - 44) * 0.48);
+      // East Tower FIRST (+wx), West Tower SECOND (-wx)
+      for (const [tx, th] of [[wx + lenX - twW - 10, twinH + 14], [wx + 12, twinH]]) {
+        drawIsoTexturedBox(ctx, tx, wz + 12, plinthH, twW, lenZ - 22, th, {
+          topMat: "#cbd5e1", wallUMat: "#f8fafc", wallVMat: "#dde4ec", windows: false, isNight, shadow: false
+        }, camX, camZ);
+        // Crisp Carrara-marble CCF grid glazing
+        ctx.save();
+        for (let f = 0; f < 4; f++) {
+          const y0 = plinthH + 8 + f * ((th - 16) / 4);
+          const y1 = y0 + ((th - 16) / 4) - 4;
+          for (let b = 0; b < 4; b++) {
+            const bx0 = tx + 8 + b * ((twW - 16) / 4);
+            const bx1 = bx0 + ((twW - 16) / 4) - 5;
+            const p0 = projectIso(bx0, wz + lenZ - 9.5, y0, camX, camZ);
+            const p1 = projectIso(bx1, wz + lenZ - 9.5, y0, camX, camZ);
+            const p2 = projectIso(bx1, wz + lenZ - 9.5, y1, camX, camZ);
+            const p3 = projectIso(bx0, wz + lenZ - 9.5, y1, camX, camZ);
+            ctx.fillStyle = isNight && (f + b) % 2 === 0 ? "#fef08a" : "#334155";
+            ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.closePath(); ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+      drawBadge(wx + lenX * 0.5, wz + lenZ * 0.45, plinthH + twinH + 34, "🏢 GOOGLE EUR-D • BAUFELD D", "rgba(15, 23, 42, 0.92)", "#e2e8f0", "#f8fafc");
+      return;
+    }
+
+    // === 3. EUROPAALLEE EUR-E (BAUFELD E — CARUSO ST JOHN & BOSSHARD VAQUER — PRECAST SAGE-GREEN CONCRETE + NY-STYLE TWIN PITCHED-ROOF TOWERS!) ===
+    if (campusKind === "europaallee_baufeld_e" || campusKind === "europaallee_eur_e") {
+      drawPlaza(wx, wz, lenX, lenZ, "#d6d3cb");
+      const baseH = 96;
+      // Broad Metropolitan Base in Precast Muted Sage-Green Architectural Concrete Tectonic Grid!
+      drawIsoTexturedBox(ctx, wx + 6, wz + 6, 0, lenX - 12, lenZ - 12, baseH, {
+        topMat: "#5b6e5e", wallUMat: "#90a493", wallVMat: "#718574", windows: true, groundArcade: true, awningColor: "#0284c7", doorCenterX: o.doorCenterX || null, isNight, shadow: true
+      }, camX, camZ);
+      // Crisp Precast Pale Stone Horizontal Cornices
+      ctx.save();
+      ctx.strokeStyle = "#dce6dd"; ctx.lineWidth = 2.4;
+      for (const yBand of [32, 64, baseH - 3]) {
+        const a = projectIso(wx + 6, wz + lenZ - 6, yBand, camX, camZ);
+        const b = projectIso(wx + lenX - 6, wz + lenZ - 6, yBand, camX, camZ);
+        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+      }
+      ctx.restore();
+      // Signature Early-20th-Century NY-Inspired Twin Stepped Towers (11 & 13 Stories) with Sloped Pitched Roofs & Architectural Chimneys!
+      const drawCarusoTower = (tx, tz, tw, td, th) => {
+        drawIsoTexturedBox(ctx, tx, tz, baseH, tw, td, th, {
+          topMat: "#475569", wallUMat: "#9db0a0", wallVMat: "#788c7b", roofStyle: "gable", roofMat: "slate_roof", roofH: 22, windows: true, isNight, shadow: false
+        }, camX, camZ);
+        // Sculpted NY-inspired architectural chimney crown
+        drawIsoTexturedBox(ctx, tx + tw * 0.62, tz + td * 0.25, baseH + th + 10, 14, 14, 20, {
+          topMat: "#334155", wallUMat: "#cbd5e1", wallVMat: "#94a3b8", windows: false, isNight, shadow: false
+        }, camX, camZ);
+      };
+      // East 13-story tower first (+wx), West 11-story tower second (-wx)
+      drawCarusoTower(wx + lenX - 116, wz + 28, 92, 92, 96);
+      drawCarusoTower(wx + 24, wz + 36, 86, 86, 74);
+      drawGinkgoTree(wx + 24, wz + 16, 0.9);
+      drawBadge(wx + lenX * 0.52, wz + lenZ * 0.45, baseH + 132, "🏢 GOOGLE EUR-E • BAUFELD E", "rgba(15, 23, 42, 0.92)", "#86efac", "#dcfce7");
+      return;
+    }
+
+    // === 4. EUROPAALLEE EUR-F (BAUFELD F — BOLTSHAUSER ARCHITEKTEN, EUROPAALLEE 36 "EUROPAHOF" — MUSCHELKALK + RED MAIN SANDSTONE + CONICAL TOWERS!) ===
+    if (campusKind === "europaallee_baufeld_f" || campusKind === "europaallee_eur_f") {
+      drawPlaza(wx, wz, lenX, lenZ, "#d6d3cb");
+      const bH = Math.max(134, Math.round(heightY * 0.86));
+      // Main Europahof Perimeter Block clad in Sellenberger Muschelkalk (warm grey-buff limestone) + Red Main Sandstone (Rotsandstein) bands!
+      drawIsoTexturedBox(ctx, wx + 4, wz + 4, 0, lenX - 8, lenZ - 6, bH, {
+        topMat: "#64748b", wallUMat: "#d4cbbd", wallVMat: "#b4aa9a", windows: false, groundArcade: true, doorCenterX: o.doorCenterX || null, isNight, shadow: true
+      }, camX, camZ);
+      // Tactile Horizontal Rotsandstein (Warm Red Main Sandstone) Spandrel Courses & Deep Glazed Office Bays!
+      ctx.save();
+      const fFrontZ = wz + lenZ - 1.5;
+      for (let f = 0; f < 4; f++) {
+        const y0 = 34 + f * ((bH - 40) / 4);
+        const y1 = y0 + ((bH - 40) / 4) - 7;
+        // Rich Rotsandstein warm reddish-brown stone spandrel strip!
+        const s0 = projectIso(wx + 4, fFrontZ, y0 - 4, camX, camZ);
+        const s1 = projectIso(wx + lenX - 4, fFrontZ, y0 - 4, camX, camZ);
+        ctx.strokeStyle = f % 2 === 0 ? "#a45a46" : "#8f4a38"; ctx.lineWidth = 4.6;
+        ctx.beginPath(); ctx.moveTo(s0.sx, s0.sy); ctx.lineTo(s1.sx, s1.sy); ctx.stroke();
+        for (let c = 0; c < 6; c++) {
+          const cx0 = wx + 14 + c * ((lenX - 28) / 6);
+          const cx1 = cx0 + ((lenX - 28) / 6) - 6;
+          const p0 = projectIso(cx0, fFrontZ, y0, camX, camZ);
+          const p1 = projectIso(cx1, fFrontZ, y0, camX, camZ);
+          const p2 = projectIso(cx1, fFrontZ, y1, camX, camZ);
+          const p3 = projectIso(cx0, fFrontZ, y1, camX, camZ);
+          ctx.fillStyle = isNight && (f + c) % 3 === 0 ? "#fef08a" : "#1e3a5f";
+          ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.closePath(); ctx.fill();
+        }
+      }
+      // Signature 4-Color Google Europaallee 36 Top Atrium Light Accent!
+      const gColsF = ["#4285f4", "#ea4335", "#fbbc05", "#34a853"];
+      for (let gi = 0; gi < 4; gi++) {
+        const gx0 = wx + 52 + gi * 54;
+        const gp0 = projectIso(gx0, fFrontZ + 1, bH - 8, camX, camZ);
+        const gp1 = projectIso(gx0 + 42, fFrontZ + 1, bH - 8, camX, camZ);
+        ctx.strokeStyle = gColsF[gi]; ctx.lineWidth = 3.4;
+        ctx.beginPath(); ctx.moveTo(gp0.sx, gp0.sy); ctx.lineTo(gp1.sx, gp1.sy); ctx.stroke();
+      }
+      ctx.restore();
+      // Boltshauser Signature Stepped Conical Roof High-Points Rising Above Europahof!
+      for (const [tx, tw, th] of [[wx + lenX - 112, 82, 54], [wx + 32, 74, 42]]) {
+        drawIsoTexturedBox(ctx, tx, wz + 22, bH, tw, 76, th * 0.65, {
+          topMat: "#8f4a38", wallUMat: "#c2927d", wallVMat: "#9e6b56", windows: true, isNight, shadow: false
+        }, camX, camZ);
+        drawIsoTexturedBox(ctx, tx + 10, wz + 30, bH + th * 0.65, tw - 20, 56, th * 0.42, {
+          topMat: "#475569", wallUMat: "#d4cbbd", wallVMat: "#a89f91", windows: true, isNight, shadow: false
+        }, camX, camZ);
+      }
+      drawGinkgoTree(wx + 24, wz + lenZ - 2, 0.92);
+      drawBadge(wx + lenX * 0.5, wz + lenZ * 0.46, bH + 74, "🏢 GOOGLE EUR-F • EUROPAALLEE 36", "rgba(28, 25, 23, 0.94)", "#ea580c", "#ffedd5");
+      return;
+    }
+
+    // === 4b. EUROPAALLEE EUR-H (BAUFELD H — E2A PIET & WIM ECKERT — 3-STORY PODIUM + TWO OFFSET TINTED-GLASS MODERNIST TOWERS AT LANGSTRASSE!) ===
+    if (campusKind === "europaallee_eur_h") {
+      drawPlaza(wx, wz, lenX, lenZ, "#d6d3cb");
+      const podH = 62;
+      // 3-Story Structured Urban Base Podium alongside the SBB Tracks!
+      drawIsoTexturedBox(ctx, wx + 6, wz + 6, 0, lenX - 12, lenZ - 8, podH, {
+        topMat: "#475569", wallUMat: "#cbd5e1", wallVMat: "#94a3b8", windows: true, groundArcade: true, isNight, shadow: true
+      }, camX, camZ);
+      // Two Offset Layered High-Rise Office/Studio Blocks with E2A Color-Coded Metallic Window Framing (Teal-Slate + Warm Champagne-Amber)!
+      const drawE2aTower = (tx, tz, tw, td, th, tintCol, trimCol) => {
+        drawIsoTexturedBox(ctx, tx, tz, podH, tw, td, th, {
+          topMat: "#334155", wallUMat: "#e2e8f0", wallVMat: "#b8c4d0", windows: false, isNight, shadow: false
+        }, camX, camZ);
+        ctx.save();
+        for (let f = 0; f < 4; f++) {
+          const y0 = podH + 8 + f * ((th - 16) / 4);
+          const y1 = y0 + ((th - 16) / 4) - 5;
+          for (let c = 0; c < 4; c++) {
+            const cx0 = tx + 8 + c * ((tw - 16) / 4);
+            const cx1 = cx0 + ((tw - 16) / 4) - 5;
+            const p0 = projectIso(cx0, tz + td + 0.5, y0, camX, camZ);
+            const p1 = projectIso(cx1, tz + td + 0.5, y0, camX, camZ);
+            const p2 = projectIso(cx1, tz + td + 0.5, y1, camX, camZ);
+            const p3 = projectIso(cx0, tz + td + 0.5, y1, camX, camZ);
+            ctx.fillStyle = isNight && (f + c) % 3 === 0 ? "#fde68a" : tintCol;
+            ctx.strokeStyle = trimCol; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      };
+      drawE2aTower(wx + lenX - 154, wz + 16, 134, 96, 108, "#0f766e", "#5eead4"); // East Offset Tower (Teal-glass tectonic frame)
+      drawE2aTower(wx + 18, wz + 42, 136, 98, 92, "#3b4d63", "#f59e0b");         // West Offset Tower (Steel-amber tectonic frame)
+      drawBadge(wx + lenX * 0.5, wz + lenZ * 0.45, podH + 124, "🏢 GOOGLE EUR-H • BAUFELD H", "rgba(15, 23, 42, 0.92)", "#2dd4bf", "#ccfbf1");
+      return;
+    }
+
+    // === 4c. HISTORIC 1966 CONCRETE SBB STELLWERK (MAX VOGT SIGNAL BOX) + TRACKSIDE GOOGLE ANNEX ===
+    if (campusKind === "europaallee_stellwerk") {
+      drawPlaza(wx, wz, lenX, lenZ, "#d6d3cb");
+      const splitW = Math.round(lenX * 0.54);
+      // East: Protected 1966 Brutalist Exposed-Concrete SBB Signal Box (Stellwerk) Directly Overlooking the 4-Track SBB Gleisfeld!
+      drawIsoTexturedBox(ctx, wx + splitW + 8, wz + 14, 0, lenX - splitW - 18, lenZ - 26, 118, {
+        topMat: "#475569", wallUMat: "#cbd5e1", wallVMat: "#94a3b8", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      // Cantilevered Panoramic Blue-Glazed SBB Railway Control Room Band!
+      drawIsoTexturedBox(ctx, wx + splitW + 2, wz + 8, 86, lenX - splitW - 6, lenZ - 14, 26, {
+        topMat: "#334155", wallUMat: "#0284c7", wallVMat: "#0369a1", windows: false, isNight, shadow: false, relief: false
+      }, camX, camZ);
+      // West: Bronze-Louvered Google Trackside Annex
+      drawIsoTexturedBox(ctx, wx + 6, wz + 8, 0, splitW - 6, lenZ - 12, 136, {
+        topMat: "#57534e", wallUMat: "#a38558", wallVMat: "#78603c", windows: true, groundArcade: true, isNight, shadow: true
+      }, camX, camZ);
+      drawBadge(wx + splitW + (lenX - splitW) * 0.5, wz + lenZ * 0.45, 136, "🚦 SBB STELLWERK • GLEISFELD", "rgba(15, 23, 42, 0.92)", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    // === 4d. PH ZÜRICH CAMPUS (BAUFELD A — MAX DUDLER, LAGERSTRASSE 2) ===
+    if (campusKind === "europaallee_phzh_a") {
+      drawPlaza(wx, wz, lenX, lenZ, "#d6d3cb");
+      const bH = Math.max(138, Math.round(heightY * 0.88));
+      drawIsoTexturedBox(ctx, wx + 6, wz + 6, 0, lenX - 12, lenZ - 12, bH, {
+        topMat: "#64748b", wallUMat: "#dcd5c8", wallVMat: "#beb6a7", windows: true, groundArcade: true, isNight, shadow: true
+      }, camX, camZ);
+      // Recessed glazed academic lecture atrium on roof
+      drawIsoTexturedBox(ctx, wx + 44, wz + 42, bH, lenX - 88, lenZ - 84, 18, {
+        topMat: "#bae6fd", wallUMat: "#94a3b8", wallVMat: "#64748b", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      drawGinkgoTree(wx + 24, wz + 16, 0.9);
+      drawBadge(wx + lenX * 0.5, wz + lenZ * 0.48, bH + 34, "🏛️ PH ZÜRICH • BAUFELD A", "rgba(15, 23, 42, 0.90)", "#cbd5e1", "#f8fafc");
+      return;
+    }
+
+    // === 4e. BAUFELD C (EUROPAALLEE 21 — GIGON/GUYER, CHIPPERFIELD & DUDLER — SEFAR METALLIC-MESH DUAL-SKIN GLASS!) ===
+    if (campusKind === "europaallee_baufeld_c") {
+      drawPlaza(wx, wz, lenX, lenZ, "#d6d3cb");
+      const bH = Math.max(146, Math.round(heightY * 0.92));
+      const wingW = Math.round((lenX - 38) * 0.46);
+      // East Wing (+wx), West Wing (-wx) + Glazed Skybridge Spanning the Recessed Lagerstrasse Urban Courtyard!
+      drawIsoTexturedBox(ctx, wx + lenX - wingW - 8, wz + 6, 0, wingW, lenZ - 12, bH, {
+        topMat: "#475569", wallUMat: "#b8c7d4", wallVMat: "#8fa3b5", windows: true, groundArcade: true, isNight, shadow: true
+      }, camX, camZ);
+      // Glazed SEFAR Skybridge Connecting Both Wings Over the Open Courtyard!
+      drawIsoTexturedBox(ctx, wx + wingW + 8, wz + 42, 54, lenX - wingW * 2 - 16, lenZ - 84, 48, {
+        topMat: "#94a3b8", wallUMat: "#cbd5e1", wallVMat: "#64748b", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, wx + 8, wz + 6, 0, wingW, lenZ - 12, bH - 8, {
+        topMat: "#475569", wallUMat: "#c7d2dc", wallVMat: "#99abbc", windows: true, groundArcade: true, isNight, shadow: true
+      }, camX, camZ);
+      drawGinkgoTree(wx + lenX * 0.5, wz + 22, 0.95);
+      drawBadge(wx + lenX * 0.5, wz + lenZ * 0.48, bH + 24, "🏛️ BAUFELD C • EUROPAALLEE 21", "rgba(15, 23, 42, 0.90)", "#93c5fd", "#eff6ff");
+      return;
+    }
+
+    // === 4f. FRAME CINEMA & KOSMOS CULTURAL HALL (LAGERSTRASSE 104) ===
+    if (campusKind === "europaallee_frame_cinema") {
+      drawPlaza(wx, wz, lenX, lenZ, "#d6d3cb");
+      const bH = Math.max(128, Math.round(heightY * 0.84));
+      drawIsoTexturedBox(ctx, wx + 6, wz + 8, 0, lenX - 12, lenZ - 14, bH, {
+        topMat: "#334155", wallUMat: "#52525b", wallVMat: "#3f3f46", windows: true, groundArcade: true, awningColor: "#e11d48", isNight, shadow: true
+      }, camX, camZ);
+      // Warm Glowing Arthouse Cinema Marquee Banner on Lagerstrasse!
+      const mq0 = projectIso(wx + 42, wz + 8, 36, camX, camZ);
+      const mq1 = projectIso(wx + lenX - 42, wz + 8, 36, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#fb7185"; ctx.lineWidth = 4.6;
+      ctx.beginPath(); ctx.moveTo(mq0.sx, mq0.sy); ctx.lineTo(mq1.sx, mq1.sy); ctx.stroke();
+      ctx.restore();
+      drawGinkgoTree(wx + 24, wz + 16, 0.9);
+      drawBadge(wx + lenX * 0.5, wz + lenZ * 0.48, bH + 24, "🎬 FRAME CINEMA • LAGERSTRASSE", "rgba(15, 23, 42, 0.92)", "#fb7185", "#ffe4e6");
+      return;
+    }
+
+    // === 4g. 25HOURS HOTEL ZÜRICH LANGSTRASSE (BAUFELD H WEST — LANGSTRASSE 150) ===
+    if (campusKind === "europaallee_25hours") {
+      drawPlaza(wx, wz, lenX, lenZ, "#d6d3cb");
+      const baseH = 74;
+      const towH = 112;
+      // NENI Restaurant & Bar Glazed Ground Podium
+      drawIsoTexturedBox(ctx, wx + 6, wz + 8, 0, lenX - 12, lenZ - 14, baseH, {
+        topMat: "#27272a", wallUMat: "#3f3f46", wallVMat: "#27272a", windows: true, groundArcade: true, awningColor: "#ea580c", isNight, shadow: true
+      }, camX, camZ);
+      // Bold Charcoal-and-Terracotta Louvered Design Hotel Tower Marking Kreis 4 / Langstrasse!
+      drawIsoTexturedBox(ctx, wx + 36, wz + 28, baseH, lenX - 72, lenZ - 64, towH, {
+        topMat: "#18181b", wallUMat: "#27272a", wallVMat: "#18181b", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      // Vibrant Terracotta-Orange Balcony Louver Bands + Rooftop Glass Sauna Pavilion!
+      ctx.save();
+      for (let f = 0; f < 4; f++) {
+        const yB = baseH + 18 + f * 24;
+        const a = projectIso(wx + 36, wz + lenZ - 36, yB, camX, camZ);
+        const b = projectIso(wx + lenX - 36, wz + lenZ - 36, yB, camX, camZ);
+        ctx.strokeStyle = "#f97316"; ctx.lineWidth = 3.0;
+        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+      }
+      ctx.restore();
+      drawIsoTexturedBox(ctx, wx + 86, wz + 56, baseH + towH, lenX - 172, lenZ - 120, 22, {
+        topMat: "#38bdf8", wallUMat: "#fed7aa", wallVMat: "#c2410c", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      drawGinkgoTree(wx + 24, wz + 16, 0.9);
+      drawBadge(wx + lenX * 0.5, wz + lenZ * 0.46, baseH + towH + 40, "🏨 25HOURS HOTEL • LANGSTRASSE", "rgba(24, 24, 27, 0.94)", "#f97316", "#ffedd5");
+      return;
+    }
+
+    // === 5. GOOGLE HÜRLIMANN-AREAL NW: 1867 RED-BRICK HÜRLIMANN BREWERY + TOWERING OCTAGONAL BRICK CHIMNEY + THERMALBAD ROOFTOP POOL! ===
+    if (campusKind === "hurlimann_brewery_nw") {
+      drawPlaza(wx, wz, lenX, lenZ, "#a8a29e");
+      const bH = Math.max(122, Math.round(heightY * 0.92));
+      // Heavy 1867 Stone Cellar Plinth + Warm Red-and-Buff Heritage Brick Brewery Halls!
+      drawIsoTexturedBox(ctx, wx + 6, wz + 8, 0, lenX - 12, lenZ - 12, 24, {
+        topMat: "#78716c", wallUMat: "#a8a29e", wallVMat: "#78716c", windows: false, isNight, shadow: true, relief: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, wx + 8, wz + 10, 24, lenX - 16, lenZ - 16, bH - 24, {
+        topMat: "#334155", wallMat: "red_brick", roofStyle: "gable", roofMat: "slate_roof", roofH: 30, windows: false, doorCenterX: o.doorCenterX || null, isNight, shadow: false
+      }, camX, camZ);
+      // Tall 19th-Century Semicircular Arched Brewery Windows with Pale Sandstone Keystones!
+      ctx.save();
+      const frontZ = wz + lenZ - 5;
+      for (let i = 0; i < 5; i++) {
+        const ax = wx + 36 + i * ((lenX - 72) / 4);
+        if (o.doorCenterX && Math.abs(ax - o.doorCenterX) < 46) continue;
+        const pBL = projectIso(ax - 15, frontZ, 34, camX, camZ);
+        const pBR = projectIso(ax + 15, frontZ, 34, camX, camZ);
+        const pTL = projectIso(ax - 15, frontZ, 88, camX, camZ);
+        const pTR = projectIso(ax + 15, frontZ, 88, camX, camZ);
+        const pTop = projectIso(ax, frontZ, 102, camX, camZ);
+        ctx.fillStyle = isNight ? "rgba(253, 224, 71, 0.72)" : "#1e293b";
+        ctx.strokeStyle = "#e7e5e4";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(pBL.sx, pBL.sy); ctx.lineTo(pTL.sx, pTL.sy);
+        ctx.quadraticCurveTo(pTop.sx, pTop.sy, pTR.sx, pTR.sy);
+        ctx.lineTo(pBR.sx, pBR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      // Iconic Steaming Turquoise THERMALBAD & SPA ZÜRICH Rooftop Infinity Pool!
+      const p1 = projectIso(wx + 42, wz + 36, bH + 14, camX, camZ);
+      const p2 = projectIso(wx + lenX - 96, wz + 36, bH + 14, camX, camZ);
+      const p3 = projectIso(wx + lenX - 96, wz + lenZ - 48, bH + 14, camX, camZ);
+      const p4 = projectIso(wx + 42, wz + lenZ - 48, bH + 14, camX, camZ);
+      ctx.fillStyle = isNight ? "#06b6d4" : "#22d3ee";
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.lineTo(p4.sx, p4.sy);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Gently rising warm thermal bath steam wisps
+      const tSec = (time || 0) * 0.0014;
+      for (let s = 0; s < 3; s++) {
+        const sp = projectIso(wx + 86 + s * 46, wz + 84, bH + 24 + ((tSec * 14 + s * 9) % 24), camX, camZ);
+        ctx.fillStyle = "rgba(240, 249, 255, 0.42)";
+        ctx.beginPath(); ctx.ellipse(sp.sx + Math.sin(tSec + s) * 6, sp.sy, 14, 5, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      // ICONIC TOWERING 1867 RED-BRICK HÜRLIMANN BREWERY INDUSTRIAL CHIMNEY!
+      const chX = wx + lenX - 54;
+      const chZ = wz + 54;
+      const chBase = projectIso(chX, chZ, bH - 8, camX, camZ);
+      const chTop = projectIso(chX, chZ, bH + 148, camX, camZ);
+      const chGrad = ctx.createLinearGradient(chBase.sx - 18, chBase.sy, chBase.sx + 18, chBase.sy);
+      chGrad.addColorStop(0, "#7c2d12");
+      chGrad.addColorStop(0.45, "#c2410c");
+      chGrad.addColorStop(1, "#5c1f0c");
+      ctx.fillStyle = chGrad;
+      ctx.strokeStyle = "#292524"; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(chBase.sx - 18, chBase.sy);
+      ctx.lineTo(chTop.sx - 9, chTop.sy);
+      ctx.lineTo(chTop.sx + 9, chTop.sy);
+      ctx.lineTo(chBase.sx + 18, chBase.sy);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Decorative heritage brick crown & iron tension bands
+      ctx.fillStyle = "#451a03";
+      ctx.fillRect(chTop.sx - 12, chTop.sy - 5, 24, 7);
+      ctx.strokeStyle = "#1c1917"; ctx.lineWidth = 1.6;
+      for (const fBand of [0.25, 0.5, 0.75]) {
+        const by = chBase.sy + (chTop.sy - chBase.sy) * fBand;
+        const half = 18 - 9 * fBand;
+        ctx.beginPath(); ctx.moveTo(chBase.sx - half, by); ctx.lineTo(chBase.sx + half, by); ctx.stroke();
+      }
+      ctx.restore();
+      drawBadge(wx + lenX * 0.5, wz + lenZ * 0.48, bH + 164, "🧱 HÜRLIMANN BREWERY • GOOGLE HQ (1867)", "rgba(69, 26, 3, 0.92)", "#f97316", "#ffedd5");
+      return;
+    }
+
+    // === 6. GOOGLE HÜRLIMANN-AREAL NE: BRANDSCHENKESTRASSE 110 CONTEMPORARY GLASS & STONE ENGINEERING CAMPUS! ===
+    if (campusKind === "hurlimann_google_110_ne") {
+      drawPlaza(wx, wz, lenX, lenZ, "#d6d3cb");
+      const bH = Math.max(128, Math.round(heightY * 0.96));
+      drawIsoTexturedBox(ctx, wx + 6, wz + 8, 0, lenX - 12, lenZ - 12, bH, {
+        topMat: "#475569", wallUMat: "#e7e5e4", wallVMat: "#cbd5e1", windows: false, doorCenterX: o.doorCenterX || null, isNight, shadow: true
+      }, camX, camZ);
+      // Full-height sunlit glass curtain-wall engineering bays with playful Google Zürich 4-color interior atrium pods!
+      ctx.save();
+      const frontZ = wz + lenZ - 3.5;
+      const gCols = ["#4285f4", "#ea4335", "#fbbc05", "#34a853"];
+      for (let f = 0; f < 4; f++) {
+        const y0 = 18 + f * 25;
+        const y1 = y0 + 18;
+        for (let c = 0; c < 6; c++) {
+          const cx0 = wx + 18 + c * ((lenX - 36) / 6);
+          const cx1 = cx0 + ((lenX - 36) / 6) - 6;
+          if (f === 0 && o.doorCenterX && Math.abs((cx0 + cx1) * 0.5 - o.doorCenterX) < 52) continue;
+          const p0 = projectIso(cx0, frontZ, y0, camX, camZ);
+          const p1 = projectIso(cx1, frontZ, y0, camX, camZ);
+          const p2 = projectIso(cx1, frontZ, y1, camX, camZ);
+          const p3 = projectIso(cx0, frontZ, y1, camX, camZ);
+          ctx.fillStyle = isNight ? "rgba(186, 230, 253, 0.55)" : "rgba(14, 116, 144, 0.68)";
+          ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.closePath(); ctx.fill();
+          // Playful colorful Zoogler gondola/lounge accents inside central atrium windows!
+          if ((f === 1 || f === 2) && c >= 1 && c <= 4) {
+            ctx.fillStyle = gCols[(c + f) % 4];
+            ctx.fillRect((p0.sx + p2.sx) * 0.5 - 6, (p0.sy + p2.sy) * 0.5 - 3, 12, 6);
+          }
+        }
+      }
+      ctx.restore();
+      drawBadge(wx + lenX * 0.5, wz + lenZ * 0.5, bH + 26, "🏢 GOOGLE ZÜRICH • BRANDSCHENKESTR. 110", "rgba(15, 23, 42, 0.92)", "#38bdf8", "#f8fafc");
+      return;
+    }
+
+    // === 7. GOOGLE HÜRLIMANN-AREAL SW: B2 BOUTIQUE HOTEL WINE-LIBRARY BRICK LOFT & STONE VAULTS ===
+    if (campusKind === "hurlimann_b2_courtyard_sw") {
+      drawPlaza(wx, wz, lenX, lenZ, "#a8a29e");
+      const bH = Math.max(114, Math.round(heightY * 0.90));
+      drawIsoTexturedBox(ctx, wx + 10, wz + 14, 0, lenX - 20, lenZ - 26, 26, {
+        topMat: "#78716c", wallUMat: "#a8a29e", wallVMat: "#78716c", windows: false, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, wx + 12, wz + 16, 26, lenX - 24, lenZ - 30, bH - 26, {
+        topMat: "#334155", wallMat: "red_brick", roofStyle: "gable", roofMat: "terracotta_roof", roofH: 26, windows: true, doorCenterX: o.doorCenterX || null, isNight, shadow: false
+      }, camX, camZ);
+      drawGinkgoTree(wx + 24, wz + 14, 0.92);
+      drawGinkgoTree(wx + lenX - 24, wz + 14, 0.92);
+      drawBadge(wx + lenX * 0.5, wz + lenZ * 0.5, bH + 40, "♨️ THERMALBAD & B2 BREWERY HOTEL", "rgba(15, 23, 42, 0.90)", "#22d3ee", "#cffafe");
+      return;
+    }
+
+    // === 8. GOOGLE HÜRLIMANN-AREAL SE: BRANDSCHENKESTRASSE R&D ANNEX & COMMUTER BIKE COURTYARD ===
+    drawPlaza(wx, wz, lenX, lenZ, "#d6d3cb");
+    const bH = Math.max(116, Math.round(heightY * 0.90));
+    drawIsoTexturedBox(ctx, wx + 10, wz + 12, 0, lenX - 20, lenZ - 24, bH, {
+      topMat: "#475569", wallMat: "zurich_limestone", roofStyle: "flat", windows: true, groundArcade: true, isNight, shadow: true
+    }, camX, camZ);
+    drawGinkgoTree(wx + 28, wz + 14, 0.9);
+    drawGinkgoTree(wx + lenX - 28, wz + 14, 0.9);
+    drawBadge(wx + lenX * 0.5, wz + lenZ * 0.5, bH + 26, "🚲 HÜRLIMANN-AREAL • ENGE CAMPUS", "rgba(15, 23, 42, 0.90)", "#4ade80", "#dcfce7");
+  }
+
+  // =========================================================================
+  // AUTHENTIC SWISS SBB GLEISFELD MULTI-TRACK OVERHEAD CATENARY GANTRY (FAHRLEITUNGSJOCH)
+  // Galvanized steel portal masts, lattice cross-bridge, ceramic insulators,
+  // overhead 15kV AC contact wires & SBB Hauptsignal spanning all 4 tracks alongside Europaallee!
+  // =========================================================================
+  function drawIsoSbbGleisfeldCatenary3D(ctx, wx, wz, spanZ, opts, camX, camZ) {
+    const cPt = projectIso(wx, wz + spanZ * 0.5, 42, camX, camZ);
+    const zp = getZoomCullPad();
+    if (cPt.sx < -220 - zp.x || cPt.sx > VIEW_W + 220 + zp.x || cPt.sy < -180 - zp.y || cPt.sy > VIEW_H + 180 + zp.y) return;
+    const o = opts || {};
+    const h = 68;
+    const nBot = projectIso(wx, wz, 2, camX, camZ);
+    const nTop = projectIso(wx, wz, h, camX, camZ);
+    const sBot = projectIso(wx, wz + spanZ, 2, camX, camZ);
+    const sTop = projectIso(wx, wz + spanZ, h, camX, camZ);
+    const nMid = projectIso(wx, wz, h - 10, camX, camZ);
+    const sMid = projectIso(wx, wz + spanZ, h - 10, camX, camZ);
+
+    ctx.save();
+    // 1. Galvanized Steel H-Beam Portal Masts flanking North & South edges of the Gleisfeld!
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 4.2;
+    ctx.beginPath();
+    ctx.moveTo(nBot.sx, nBot.sy); ctx.lineTo(nTop.sx, nTop.sy);
+    ctx.moveTo(sBot.sx, sBot.sy); ctx.lineTo(sTop.sx, sTop.sy);
+    ctx.stroke();
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(nBot.sx, nBot.sy); ctx.lineTo(nTop.sx, nTop.sy);
+    ctx.moveTo(sBot.sx, sBot.sy); ctx.lineTo(sTop.sx, sTop.sy);
+    ctx.stroke();
+
+    // 2. Overhead Galvanized Steel Lattice Cross-Bridge spanning all 4 SBB Gleisfeld tracks!
+    ctx.strokeStyle = "#64748b";
+    ctx.lineWidth = 3.0;
+    ctx.beginPath();
+    ctx.moveTo(nTop.sx, nTop.sy); ctx.lineTo(sTop.sx, sTop.sy);
+    ctx.moveTo(nMid.sx, nMid.sy); ctx.lineTo(sMid.sx, sMid.sy);
+    ctx.stroke();
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    for (let i = 0; i <= 6; i++) {
+      const f = i / 6;
+      const xA = nTop.sx + (sTop.sx - nTop.sx) * f;
+      const yA = nTop.sy + (sTop.sy - nTop.sy) * f;
+      const xB = nMid.sx + (sMid.sx - nMid.sx) * f;
+      const yB = nMid.sy + (sMid.sy - nMid.sy) * f;
+      ctx.moveTo(xA, yA); ctx.lineTo(xB, yB);
+    }
+    ctx.stroke();
+
+    // 3. Drop Insulators & Overhead 15kV AC Catenary Wires Running East-West Along All 4 Parallel Tracks!
+    const trackOffsets = o.trackOffsets || [15, 45, 69, 87];
+    const wireSpanX = o.wireSpanX || 320;
+    for (const tz of trackOffsets) {
+      const dropTop = projectIso(wx, wz + tz, h - 10, camX, camZ);
+      const dropBot = projectIso(wx, wz + tz, h - 20, camX, camZ);
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(dropTop.sx, dropTop.sy); ctx.lineTo(dropBot.sx, dropBot.sy); ctx.stroke();
+      // Ceramic green-grey SBB insulator bead
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath(); ctx.arc(dropBot.sx, dropBot.sy, 2.2, 0, Math.PI * 2); ctx.fill();
+      if (wireSpanX > 0) {
+        const wEnd = projectIso(wx + wireSpanX, wz + tz, h - 20, camX, camZ);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.52)";
+        ctx.lineWidth = 1.05;
+        ctx.beginPath(); ctx.moveTo(dropBot.sx, dropBot.sy); ctx.lineTo(wEnd.sx, wEnd.sy); ctx.stroke();
+      }
+    }
+
+    // 4. Optional Authentic Swiss SBB Hauptsignal (Black Signal Head with Glowing Green/Amber Aspect!)
+    if (o.withSignal) {
+      const sigP = projectIso(wx + 2, wz + 56, h - 18, camX, camZ);
+      ctx.fillStyle = "#0f172a"; ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1.1;
+      ctx.fillRect(sigP.sx - 4, sigP.sy - 11, 8, 16);
+      ctx.strokeRect(sigP.sx - 4, sigP.sy - 11, 8, 16);
+      ctx.fillStyle = "#22c55e";
+      ctx.beginPath(); ctx.arc(sigP.sx, sigP.sy - 6, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath(); ctx.arc(sigP.sx, sigP.sy + 1, 2.0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // FULL-BLOCK MONUMENTAL WALK-IN 3D LANDMARK ENGINE (ZERO "TINY STATUE + AVERAGE SHOP BOX" HACKS!)
+  // Every iconic tower, skyscraper, cathedral & monument across Paris, Switzerland,
+  // SF Bay Area, and ALL 31 Global World Cities occupies its ENTIRE NW city block
+  // (358 x 160–204 px) at true monumental scale, with its enterable [E] lobby,
+  // visitor pavilion, or cathedral portal built DIRECTLY into the real landmark!
+  // =========================================================================
+  const FULL_BLOCK_MONUMENTAL_STYLES = new Set([
+    "paris_eiffel", "roche_tower", "prime_tower",
+    "dubai_burj", "nyc_empire", "hongkong_boc", "singapore_mbs",
+    "tokyo_tower", "london_bigben", "rome_colosseum", "barcelona_sagrada",
+    "milan_duomo", "berlin_brandenburg", "beijing_tiananmen",
+    "salesforce_tower", "apple_park", "toronto_cn", "seoul_tower", "auckland_sky",
+    "zurich", "basel", "opernhaus", "eth_dome", "eth_honggerberg", "hph_steiner", "eth_science_village",
+    // === COMPLETE GAUDÍ & BARCELONA ARCHITECTURAL COLLECTION ===
+    "barcelona_casa_batllo", "barcelona_la_pedrera", "barcelona_casa_amatller",
+    "barcelona_park_guell", "barcelona_casa_vicens", "barcelona_palau_guell",
+    "barcelona_sant_pau", "barcelona_gothic_cathedral", "barcelona_torre_glories",
+    "barcelona_mnac_fountain", "barcelona_camp_nou", "barcelona_tibidabo",
+    "barcelona_columbus",
+    // === GLOBAL METROPOLIS SIGHTSEEING COLLECTION (PARIS, LONDON, ROME, NYC, TOKYO, BEIJING, HK, DUBAI, SG, SYDNEY, OSLO, BERLIN, MILAN, VIENNA, AMSTERDAM) ===
+    "paris_louvre", "paris_arc_triomphe", "paris_notre_dame", "paris_sacre_coeur", "paris_grande_arche", "paris_montparnasse",
+    "london_tower_bridge", "london_gherkin", "london_shard_eye", "london_buckingham", "london_canary_wharf",
+    "rome_vatican", "rome_pantheon", "rome_trevi",
+    "nyc_times_square", "nyc_chrysler", "nyc_wtc_liberty", "nyc_brooklyn_bridge",
+    "tokyo_skytree_sensoji", "tokyo_shibuya", "tokyo_shinjuku", "tokyo_odaiba",
+    "beijing_cctv", "beijing_birdsnest", "beijing_tiantan", "beijing_summer_palace",
+    "hk_icc_clock", "hk_peak_tower", "hk_convention",
+    "dubai_burj_alarab", "dubai_museum_future", "dubai_atlantis", "dubai_ain_wheel",
+    "singapore_supertrees", "singapore_merlion_esplanade",
+    "sydney_tower_eye",
+    "oslo_holmenkollen", "oslo_royal_palace", "oslo_vigeland",
+    "berlin_reichstag", "milan_bosco_verticale", "milan_san_siro",
+    "vienna_schoenbrunn", "vienna_riesenrad", "amsterdam_rijksmuseum"
+  ]);
+
+  function drawIsoFullBlockLandmark3D(ctx, style, bx, bz, bw, bd, bh, opts, camX, camZ, time) {
+    const Z = window.ZCR || {};
+    const o = opts || {};
+    const isNight = Boolean(o.isNight);
+    const cx = bx + bw * 0.5;
+    const cz = bz + bd * 0.5;
+    const frontZ = bz + bd;
+    const doorX = typeof o.doorCenterX === "number" ? o.doorCenterX : bx + Math.round(bw * 0.5);
+
+    const cPt = projectIso(cx, cz, 160, camX, camZ);
+    const zp = getZoomCullPad();
+    const cullR = Math.max(bw, bd * ISO_V_STRETCH, 540) * 1.45 + 320;
+    if (cPt.sx < -cullR - zp.x || cPt.sx > VIEW_W + cullR + zp.x || cPt.sy < -cullR - zp.y || cPt.sy > VIEW_H + cullR + zp.y) return;
+
+    const drawPlaque = (px, pz, py, fallbackText, borderCol = "#facc15", textCol = "#fef08a") => {
+      const lbl = o.label || fallbackText;
+      if (!lbl || !Z.drawRoundedBox || !Z.drawCrispText) return;
+      const camZoom = getCameraZoom();
+      // Keep plaque inside readable eye-level/mid-facade zone when standing near foot of 400–590px supertalls!
+      const effY = camZoom < 0.72 ? py : Math.min(py, 256);
+      const pt = projectIso(px, pz, effY, camX, camZ);
+      const sz = camZoom < 0.68 ? 13.5 : 10.6;
+      const pw = Math.min(284, Math.max(124, lbl.length * (sz * 0.66) + 24));
+      const ph = camZoom < 0.68 ? 26 : 22;
+      Z.drawRoundedBox(ctx, pt.sx - pw * 0.5, pt.sy - ph * 0.5, pw, ph, 6, "rgba(15, 23, 42, 0.92)", borderCol, 1.8);
+      Z.drawCrispText(ctx, lbl, pt.sx, pt.sy + (camZoom < 0.68 ? 5 : 3.5), {
+        size: sz, align: "center", family: Z.FONT_MONO, color: textCol, outline: null
+      });
+    };
+
+    const drawPlazaBase = (fillCol = "#cbd5e1", borderCol = "rgba(71, 85, 105, 0.42)", pad = 0) => {
+      const p0 = projectIso(bx + pad, bz + pad, 1.0, camX, camZ);
+      const p1 = projectIso(bx + bw - pad, bz + pad, 1.0, camX, camZ);
+      const p2 = projectIso(bx + bw - pad, bz + bd - pad, 1.0, camX, camZ);
+      const p3 = projectIso(bx + pad, bz + bd - pad, 1.0, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = fillCol;
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    };
+
+    const drawArchFront = (ax, az, ay, aw, ah, fillCol, strokeCol = "#f8fafc", pointed = false) => {
+      const bl = projectIso(ax, az, ay, camX, camZ);
+      const br = projectIso(ax + aw, az, ay, camX, camZ);
+      const ml = projectIso(ax, az, ay + ah * 0.62, camX, camZ);
+      const mr = projectIso(ax + aw, az, ay + ah * 0.62, camX, camZ);
+      const top = projectIso(ax + aw * 0.5, az, ay + ah, camX, camZ);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(bl.sx, bl.sy); ctx.lineTo(ml.sx, ml.sy);
+      if (pointed) { ctx.lineTo(top.sx, top.sy); ctx.lineTo(mr.sx, mr.sy); }
+      else { ctx.quadraticCurveTo(top.sx, top.sy - ah * 0.16, mr.sx, mr.sy); }
+      ctx.lineTo(br.sx, br.sy); ctx.closePath();
+      ctx.fillStyle = fillCol; ctx.fill();
+      if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 1.5; ctx.stroke(); }
+      ctx.restore();
+    };
+
+    const drawRoseWin = (rx, rz, ry, radius, rimCol = "#e2e8f0", glassCol = "#38bdf8") => {
+      const pt = projectIso(rx, rz, ry, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#1e293b"; ctx.strokeStyle = rimCol; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(pt.sx, pt.sy, radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = glassCol;
+      ctx.beginPath(); ctx.arc(pt.sx, pt.sy, radius * 0.78, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.2;
+      for (let k = 0; k < 8; k++) {
+        const a = (k * Math.PI) / 4;
+        ctx.beginPath(); ctx.moveTo(pt.sx, pt.sy); ctx.lineTo(pt.sx + Math.cos(a) * radius * 0.84, pt.sy + Math.sin(a) * radius * 0.84); ctx.stroke();
+      }
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath(); ctx.arc(pt.sx, pt.sy, radius * 0.24, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    };
+
+    // === 1. PARIS: MONUMENTAL FULL-BLOCK 330m TOUR EIFFEL ON CHAMP DE MARS (ZERO FAKE SHOP HOUSE NEXT TO IT!) ===
+    if (style === "paris_eiffel") {
+      // Champ de Mars pale Parisian gravel esplanade + symmetrical emerald park parterres!
+      drawPlazaBase("#ddd6c8", "rgba(120, 113, 108, 0.45)", 0);
+      drawPlazaBase("#2f6f3e", "#e7e5e4", 12);
+      drawPlazaBase("#e5dfd2", "#a8a29e", 26);
+
+      // Integrated Glass-and-Wrought-Iron Eiffel Tower Ticket & Bistro Pavilion nestled right at the South-East Pillar entrance (doorX)!
+      const pavW = Math.min(132, bw * 0.38);
+      const pavX = Math.max(bx + 16, Math.min(bx + bw - pavW - 16, doorX - pavW * 0.5));
+      drawIsoTexturedBox(ctx, pavX, frontZ - 58, 0, pavW, 56, 56, {
+        topMat: "#5c4430", wallUMat: "#3f3228", wallVMat: "#2b211a", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+
+      // MONUMENTAL 4-LEGGED PARABOLIC WROUGHT-IRON EIFFEL TOWER (560px tall, base radius = 92px spanning the ENTIRE Champ de Mars plaza!)
+      const tx = bx + bw * 0.48;
+      const tz = bz + bd * 0.48;
+      const towerH = 500;
+      const efR = (y) => 94 * Math.pow(1 - Math.min(1, y / towerH), 1.66) + 5.0;
+      const legAngs = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
+      const tiers = [0, 48, 96, 140, 188, 236, 278, 330, 382, 434, 486];
+
+      ctx.save();
+      // Vast ground shadow beneath the 4 massive iron legs
+      const sh = projectIso(tx + 12, tz + 10, 1.5, camX, camZ);
+      ctx.fillStyle = "rgba(9, 13, 22, 0.28)";
+      ctx.beginPath(); ctx.ellipse(sh.sx, sh.sy, 108, 52, 0, 0, Math.PI * 2); ctx.fill();
+
+      // 4 Carved Stone Base Foundation Piers (Piliers Nord / Sud / Est / Ouest)
+      for (const a of legAngs) {
+        const px = tx + Math.cos(a) * 92;
+        const pz = tz + Math.sin(a) * 92;
+        drawIsoTexturedBox(ctx, px - 14, pz - 14, 0, 28, 28, 18, {
+          topMat: "#c8bca8", wallUMat: "#d6cab6", wallVMat: "#a89c88", windows: false, shadow: false, relief: false
+        }, camX, camZ);
+      }
+
+      // Sweeping 4-Legged Wrought-Iron Lattice Structure + Dense Diagonal X-Bracing!
+      for (let ti = 0; ti < tiers.length - 1; ti++) {
+        const y0 = tiers[ti], y1 = tiers[ti + 1];
+        const r0 = efR(y0), r1 = efR(y1);
+        const p0 = legAngs.map((a) => projectIso(tx + Math.cos(a) * r0, tz + Math.sin(a) * r0, y0, camX, camZ));
+        const p1 = legAngs.map((a) => projectIso(tx + Math.cos(a) * r1, tz + Math.sin(a) * r1, y1, camX, camZ));
+        ctx.strokeStyle = ti < 3 ? "#5f432b" : ti < 6 ? "#78573a" : "#8f6a47";
+        ctx.lineWidth = ti < 2 ? 7.8 : ti < 5 ? 5.6 : ti < 8 ? 4.0 : 3.0;
+        ctx.beginPath();
+        for (let i = 0; i < 4; i++) {
+          ctx.moveTo(p0[i].sx, p0[i].sy); ctx.lineTo(p1[i].sx, p1[i].sy);
+        }
+        ctx.stroke();
+        // Intricate Eiffel bronze-brown wrought-iron X-truss lattice web!
+        ctx.strokeStyle = "#b08960";
+        ctx.lineWidth = ti < 3 ? 2.2 : 1.5;
+        ctx.beginPath();
+        for (let i = 0; i < 4; i++) {
+          const j = (i + 1) % 4;
+          ctx.moveTo(p0[i].sx, p0[i].sy); ctx.lineTo(p1[j].sx, p1[j].sy);
+          ctx.moveTo(p0[j].sx, p0[j].sy); ctx.lineTo(p1[i].sx, p1[i].sy);
+          ctx.moveTo(p1[i].sx, p1[i].sy); ctx.lineTo(p1[j].sx, p1[j].sy);
+        }
+        ctx.stroke();
+      }
+
+      // Iconic Monumental Semi-Circular Ornamental Wrought-Iron Base Arches on ALL 4 Sides!
+      for (const [a0, a1] of [[2, 3], [3, 0], [0, 1], [1, 2]]) {
+        const b0 = projectIso(tx + Math.cos(legAngs[a0]) * 86, tz + Math.sin(legAngs[a0]) * 86, 18, camX, camZ);
+        const b1 = projectIso(tx + Math.cos(legAngs[a1]) * 86, tz + Math.sin(legAngs[a1]) * 86, 18, camX, camZ);
+        const mid = projectIso(
+          tx + (Math.cos(legAngs[a0]) + Math.cos(legAngs[a1])) * 38,
+          tz + (Math.sin(legAngs[a0]) + Math.sin(legAngs[a1])) * 38,
+          122,
+          camX,
+          camZ
+        );
+        ctx.strokeStyle = "#7c5838"; ctx.lineWidth = 6.2;
+        ctx.beginPath(); ctx.moveTo(b0.sx, b0.sy); ctx.quadraticCurveTo(mid.sx, mid.sy, b1.sx, b1.sy); ctx.stroke();
+        ctx.strokeStyle = "#d4a373"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(b0.sx, b0.sy - 3); ctx.quadraticCurveTo(mid.sx, mid.sy - 3, b1.sx, b1.sy - 3); ctx.stroke();
+      }
+      ctx.restore();
+
+      // Expansive 1st-Floor Deck (Jules Verne / Gustave Eiffel Pavilion), 2nd-Floor Deck & Summit Observation Cupola!
+      for (const [py, ps, ph] of [[136, 108, 18], [268, 66, 15], [482, 24, 16]]) {
+        drawIsoTexturedBox(ctx, tx - ps * 0.5, tz - ps * 0.5, py, ps, ps, ph, {
+          topMat: "#a37b52", wallUMat: "#6b4f35", wallVMat: "#4a3522", strokeU: "#e6be8a", strokeV: "#785a3a", windows: py < 300, isNight, shadow: false, relief: false
+        }, camX, camZ);
+      }
+
+      // Tall Broadcast Spire + Iconic Parisian Golden Champagne Sparkle Beacon!
+      ctx.save();
+      const pTop = projectIso(tx, tz, 498, camX, camZ);
+      const pTip = projectIso(tx, tz, 560, camX, camZ);
+      ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 3.6;
+      ctx.beginPath(); ctx.moveTo(pTop.sx, pTop.sy); ctx.lineTo(pTip.sx, pTip.sy); ctx.stroke();
+      const spk = 0.55 + Math.sin((time || 0) * 0.012) * 0.45;
+      ctx.fillStyle = `rgba(254, 240, 138, ${spk.toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(pTip.sx, pTip.sy, 7.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(pTip.sx, pTip.sy, 3.2, 0, Math.PI * 2); ctx.fill();
+      // Subtle twinkling champagne sparkles along the lattice!
+      for (let si = 0; si < 8; si++) {
+        const sy = 155 + si * 40;
+        const sr = efR(sy) * 0.72;
+        const sa = ((time || 0) * 0.001 + si * 1.9) % (Math.PI * 2);
+        const sPt = projectIso(tx + Math.cos(sa) * sr, tz + Math.sin(sa) * sr, sy, camX, camZ);
+        if (Math.sin((time || 0) * 0.015 + si * 2.1) > 0.35) {
+          ctx.fillStyle = "#fef9c3";
+          ctx.beginPath(); ctx.arc(sPt.sx, sPt.sy, 2.4, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+      drawPlaque(tx, tz, 250, "🗼 TOUR EIFFEL 330m • PARIS", "#facc15", "#fef08a");
+      return;
+    }
+
+    // === 2. BASEL: MONUMENTAL FULL-BLOCK ROCHE TOWER BAU 1 (178m) & BAU 2 (205m — SWITZERLAND'S TALLEST!) ===
+    if (style === "roche_tower") {
+      drawPlazaBase("#e2e8f0", "#94a3b8", 0);
+      // Continuous Sleek White-Marble & Panoramic Glass Roche Campus Atrium Base (houses real walk-in [E] lobby!)
+      drawIsoTexturedBox(ctx, bx + 6, bz + 8, 0, bw - 12, bd - 12, 58, {
+        topMat: "#f8fafc", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+
+      const drawRocheBladeFull = (rx, rz, baseW, depth, startY, totalH, tiers) => {
+        const tierH = totalH / tiers;
+        for (let ti = 0; ti < tiers; ti++) {
+          const frac = ti / tiers;
+          // Exact Herzog & de Meuron asymmetric diagonal staircase setback profile!
+          const stepShrink = Math.round(frac * (baseW * 0.46));
+          const tw = Math.max(44, baseW - stepShrink);
+          const td = Math.max(40, depth - Math.round(frac * 26));
+          const curY = startY + ti * tierH;
+          drawIsoTexturedBox(ctx, rx, rz, curY, tw, td, tierH, {
+            topMat: "#f8fafc", wallUMat: "#ffffff", wallVMat: "#cbd5e1",
+            shadeU: "rgba(255,255,255,0.05)", shadeV: "rgba(30,41,59,0.20)",
+            windows: false, shadow: false, relief: false
+          }, camX, camZ);
+          // Panoramic dark-sapphire horizontal curtain-wall glass ribbon sandwiched between gleaming white spandrels!
+          const g0 = projectIso(rx + 2, rz + td + 0.6, curY + tierH * 0.72, camX, camZ);
+          const g1 = projectIso(rx + tw - 2, rz + td + 0.6, curY + tierH * 0.72, camX, camZ);
+          const g2 = projectIso(rx + tw - 2, rz + td + 0.6, curY + tierH * 0.24, camX, camZ);
+          const g3 = projectIso(rx + 2, rz + td + 0.6, curY + tierH * 0.24, camX, camZ);
+          ctx.save();
+          ctx.fillStyle = isNight && ti % 3 === 1 ? "rgba(254, 240, 138, 0.74)" : "rgba(23, 52, 89, 0.84)";
+          ctx.beginPath(); ctx.moveTo(g0.sx, g0.sy); ctx.lineTo(g1.sx, g1.sy); ctx.lineTo(g2.sx, g2.sy); ctx.lineTo(g3.sx, g3.sy); ctx.closePath(); ctx.fill();
+          // Recessed West-wall glazing ribbon
+          const w0 = projectIso(rx - 0.6, rz + 2, curY + tierH * 0.72, camX, camZ);
+          const w1 = projectIso(rx - 0.6, rz + td - 2, curY + tierH * 0.72, camX, camZ);
+          const w2 = projectIso(rx - 0.6, rz + td - 2, curY + tierH * 0.24, camX, camZ);
+          const w3 = projectIso(rx - 0.6, rz + 2, curY + tierH * 0.24, camX, camZ);
+          ctx.fillStyle = "rgba(15, 35, 64, 0.78)";
+          ctx.beginPath(); ctx.moveTo(w0.sx, w0.sy); ctx.lineTo(w1.sx, w1.sy); ctx.lineTo(w2.sx, w2.sy); ctx.lineTo(w3.sx, w3.sy); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+      };
+      // Draw Bau 1 (178m, East, +wx) FIRST, then Towering Bau 2 (205m, West, -wx) SECOND for exact 45° Iso Painter's Order!
+      drawRocheBladeFull(bx + 190, bz + 20, 142, Math.min(118, bd - 32), 58, 326, 10);
+      drawRocheBladeFull(bx + 20,  bz + 28, 156, Math.min(126, bd - 38), 58, 396, 13);
+
+      // Iconic Blue-White Roche Corporate Crest near upper Bau 2 parapet!
+      const rp = projectIso(bx + 86, bz + bd - 10, 232, camX, camZ);
+      if (Z.drawRoundedBox && Z.drawCrispText) {
+        Z.drawRoundedBox(ctx, rp.sx - 34, rp.sy - 11, 68, 22, 5, "#0284c7", "#ffffff", 1.8);
+        Z.drawCrispText(ctx, "Roche", rp.sx, rp.sy + 4, { size: 12, align: "center", family: Z.FONT_MONO, color: "#ffffff", outline: null });
+      }
+      drawPlaque(cx, cz, 260, "🏢 ROCHE TOWER 205m • BASEL", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    // === 3. ZÜRICH: MONUMENTAL FULL-BLOCK PRIME TOWER 126m (GIGON/GUYER EMERALD-GREEN FACETED CRYSTAL PRISM + CUBUS ANNEX!) ===
+    if (style === "prime_tower") {
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      // Sleek Dark-Slate & Glass Prime Tower Maagplatz Forecourt Lobby Base (houses real walk-in [E] entrance!)
+      drawIsoTexturedBox(ctx, bx + 6, bz + 8, 0, bw - 12, bd - 12, 58, {
+        topMat: "#1e293b", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+
+      // Integrated Low-Rise Cubus / Diagonal Dark-Glass Annex on East Terrace (+wx, drawn FIRST!)
+      drawIsoTexturedBox(ctx, bx + 224, bz + 22, 58, 118, Math.min(118, bd - 32), 78, {
+        topMat: "#0f172a", wallUMat: "#134e4a", wallVMat: "#0f3d39", windows: true, isNight, shadow: false
+      }, camX, camZ);
+
+      // Iconic 126m Cantilevered Crystalline Emerald-Green Glass Prism (narrower at base, flaring asymmetrically wider at top!)
+      const pX0 = bx + 28, pX1 = bx + 196;
+      const pZ0 = bz + 20, pZ1 = bz + Math.min(144, bd - 16);
+      const yBase = 58, yMid = 264, yTop = 394;
+      const bFL = projectIso(pX0 + 10, pZ1, yBase, camX, camZ);
+      const bFR = projectIso(pX1 - 8,  pZ1, yBase, camX, camZ);
+      const bBL = projectIso(pX0 + 10, pZ0, yBase, camX, camZ);
+      const mFL = projectIso(pX0 - 10, pZ1 + 8, yMid, camX, camZ);
+      const mFR = projectIso(pX1 + 14, pZ1 + 8, yMid, camX, camZ);
+      const mBL = projectIso(pX0 - 10, pZ0 - 6, yMid, camX, camZ);
+      const tFL = projectIso(pX0 - 2,  pZ1 + 4, yTop, camX, camZ);
+      const tFR = projectIso(pX1 + 10, pZ1 + 4, yTop, camX, camZ);
+      const tBL = projectIso(pX0 - 2,  pZ0 - 4, yTop, camX, camZ);
+      const tBR = projectIso(pX1 + 10, pZ0 - 4, yTop, camX, camZ);
+
+      ctx.save();
+      // Shaded West Iridescent Bottle-Green Glass Facet
+      const wGrad = ctx.createLinearGradient(bBL.sx, bBL.sy, tFL.sx, tFL.sy);
+      wGrad.addColorStop(0, "#0b4640"); wGrad.addColorStop(0.55, "#0f5c55"); wGrad.addColorStop(1, "#14b8a6");
+      ctx.fillStyle = wGrad; ctx.strokeStyle = "#042f2e"; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(bBL.sx, bBL.sy); ctx.lineTo(bFL.sx, bFL.sy); ctx.lineTo(mFL.sx, mFL.sy);
+      ctx.lineTo(tFL.sx, tFL.sy); ctx.lineTo(tBL.sx, tBL.sy); ctx.lineTo(mBL.sx, mBL.sy);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Sunlit Front Emerald-Turquoise Faceted Curtain-Wall Glass!
+      const fGrad = ctx.createLinearGradient(bFL.sx, bFL.sy, tFR.sx, tFR.sy);
+      fGrad.addColorStop(0, "#0f766e"); fGrad.addColorStop(0.5, "#14b8a6"); fGrad.addColorStop(1, "#5eead4");
+      ctx.fillStyle = fGrad;
+      ctx.beginPath();
+      ctx.moveTo(bFL.sx, bFL.sy); ctx.lineTo(bFR.sx, bFR.sy); ctx.lineTo(mFR.sx, mFR.sy);
+      ctx.lineTo(tFR.sx, tFR.sy); ctx.lineTo(tFL.sx, tFL.sy); ctx.lineTo(mFL.sx, mFL.sy);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Crisp Slanted Silver Curtain-Wall Floor Grid + Illuminated CLOUDS 35F Top Bar Windows!
+      ctx.strokeStyle = "rgba(240, 253, 250, 0.45)"; ctx.lineWidth = 1.25;
+      for (let fi = 1; fi <= 14; fi++) {
+        const f = fi / 15;
+        const lx = f < 0.62 ? bFL.sx + (mFL.sx - bFL.sx) * (f / 0.62) : mFL.sx + (tFL.sx - mFL.sx) * ((f - 0.62) / 0.38);
+        const ly = f < 0.62 ? bFL.sy + (mFL.sy - bFL.sy) * (f / 0.62) : mFL.sy + (tFL.sy - mFL.sy) * ((f - 0.62) / 0.38);
+        const rx = f < 0.62 ? bFR.sx + (mFR.sx - bFR.sx) * (f / 0.62) : mFR.sx + (tFR.sx - mFR.sx) * ((f - 0.62) / 0.38);
+        const ry = f < 0.62 ? bFR.sy + (mFR.sy - bFR.sy) * (f / 0.62) : mFR.sy + (tFR.sy - mFR.sy) * ((f - 0.62) / 0.38);
+        ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(rx, ry); ctx.stroke();
+        if (fi === 14) {
+          // Warm glowing 35F CLOUDS Bar & Bistro panorama band!
+          ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 4.2;
+          ctx.beginPath(); ctx.moveTo(lx + 6, ly - 5); ctx.lineTo(rx - 6, ry - 5); ctx.stroke();
+          ctx.strokeStyle = "rgba(240, 253, 250, 0.45)"; ctx.lineWidth = 1.25;
+        }
+      }
+      // Subtle vertical facet fold ridge (Gigon/Guyer crystalline bevel!)
+      const foldB = projectIso((pX0 + pX1) * 0.56, pZ1, yBase, camX, camZ);
+      const foldM = projectIso((pX0 + pX1) * 0.58, pZ1 + 10, yMid, camX, camZ);
+      const foldT = projectIso((pX0 + pX1) * 0.56, pZ1 + 4, yTop, camX, camZ);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.55)"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(foldB.sx, foldB.sy); ctx.lineTo(foldM.sx, foldM.sy); ctx.lineTo(foldT.sx, foldT.sy); ctx.stroke();
+      // Gleaming Emerald Crown Roof Deck
+      ctx.fillStyle = "#99f6e4";
+      ctx.beginPath(); ctx.moveTo(tBL.sx, tBL.sy); ctx.lineTo(tBR.sx, tBR.sy); ctx.lineTo(tFR.sx, tFR.sy); ctx.lineTo(tFL.sx, tFL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx - 24, cz, 256, "🏢 PRIME TOWER 126m • ZÜRICH", "#2dd4bf", "#ccfbf1");
+      return;
+    }
+
+    // === 4. DUBAI: MONUMENTAL FULL-BLOCK 828m BURJ KHALIFA + DUBAI FOUNTAIN PROMENADE (590px TALL — WORLD'S TALLEST!) ===
+    if (style === "dubai_burj") {
+      drawPlazaBase("#e7dcc8", "#c2b293", 0);
+      // Shimmering Azure Dubai Fountain Basin flanking West Forecourt
+      drawPlazaBase("#0284c7", "#e0f2fe", 14);
+      // Sleek Champagne-Glass Burj Khalifa At-The-Top Podium Base (houses walk-in [E] lobby!)
+      drawIsoTexturedBox(ctx, bx + 20, bz + 16, 0, bw - 40, bd - 24, 58, {
+        topMat: "#cbd5e1", wallMat: "dubai_gold_glass", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      const drawTube = (tx, tz, rad, y0, y1) => {
+        const b = projectIso(tx, tz, y0, camX, camZ);
+        const t = projectIso(tx, tz, y1, camX, camZ);
+        ctx.save();
+        const g = ctx.createLinearGradient(b.sx - rad, b.sy, b.sx + rad, b.sy);
+        g.addColorStop(0, "#475569"); g.addColorStop(0.32, "#cbd5e1"); g.addColorStop(0.62, "#f8fafc"); g.addColorStop(0.85, "#93c5fd"); g.addColorStop(1, "#334155");
+        ctx.fillStyle = g; ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.ellipse(b.sx, b.sy, rad, rad * 0.45, 0, 0, Math.PI);
+        ctx.lineTo(t.sx - rad * 0.88, t.sy);
+        ctx.ellipse(t.sx, t.sy, rad * 0.88, rad * 0.4, 0, Math.PI, Math.PI * 2, true);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.52)"; ctx.lineWidth = 1.0;
+        for (let y = y0 + 22; y < y1 - 8; y += 22) {
+          const p = projectIso(tx, tz, y, camX, camZ);
+          const rr = rad * (1 - 0.12 * ((y - y0) / Math.max(1, y1 - y0)));
+          ctx.beginPath(); ctx.ellipse(p.sx, p.sy, rr, rr * 0.4, 0, 0, Math.PI); ctx.stroke();
+        }
+        ctx.fillStyle = "#e0f2fe";
+        ctx.beginPath(); ctx.ellipse(t.sx, t.sy, rad * 0.88, rad * 0.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      };
+      const lobes = [
+        [cx + 46, cz - 30, 24, 46, 178],
+        [cx - 48, cz - 26, 24, 46, 214],
+        [cx + 30, cz - 18, 22, 46, 268],
+        [cx - 32, cz - 16, 22, 46, 310],
+        [cx + 12, cz + 32, 24, 46, 240],
+        [cx + 16, cz - 8,  20, 46, 368],
+        [cx - 16, cz + 10, 20, 46, 408],
+        [cx + 4,  cz + 16, 18, 46, 336],
+        [cx,      cz,      22, 46, 456]
+      ];
+      lobes.sort((a, b) => getIsoDepth(a[0], a[1]) - getIsoDepth(b[0], b[1]));
+      for (const [lx, lz, lr, ly0, ly1] of lobes) drawTube(lx, lz, lr, ly0, ly1);
+      drawTube(cx, cz, 14, 456, 510);
+      drawTube(cx, cz, 8,  510, 548);
+      const pA = projectIso(cx, cz, 546, camX, camZ);
+      const pB = projectIso(cx, cz, 594, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(pA.sx, pA.sy); ctx.lineTo(pB.sx, pB.sy); ctx.stroke();
+      const bg = 0.55 + Math.sin((time || 0) * 0.01) * 0.45;
+      ctx.fillStyle = `rgba(253, 224, 71, ${bg.toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(pB.sx, pB.sy, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawPlaque(cx, cz, 258, "🏙️ BURJ KHALIFA 828m • DUBAI", "#facc15", "#fef08a");
+      return;
+    }
+
+    // === 5. NEW YORK: MONUMENTAL FULL-BLOCK 443m EMPIRE STATE BUILDING (5TH AVE ART DECO ICON!) ===
+    if (style === "nyc_empire") {
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      const drawArtDecoTier = (w, d, y0, h, hasLobby) => {
+        drawIsoTexturedBox(ctx, cx - w * 0.5, cz - d * 0.5, y0, w, d, h, {
+          topMat: "#e2e8f0", wallUMat: "#d6cfc0", wallVMat: "#a89f8d", strokeU: "#64748b", strokeV: "#475569",
+          windows: false, doorCenterX: hasLobby ? doorX : null, shadow: y0 === 0, relief: false
+        }, camX, camZ);
+        ctx.save();
+        const cols = Math.max(4, Math.floor(w / 18));
+        for (let ci = 0; ci < cols; ci++) {
+          const sx0 = cx - w * 0.5 + 5 + (ci * (w - 10)) / cols;
+          const sx1 = sx0 + ((w - 10) / cols) * 0.54;
+          if (hasLobby && Math.abs((sx0 + sx1) * 0.5 - doorX) < 52) continue;
+          const a = projectIso(sx0, cz + d * 0.5 + 0.6, y0 + 6, camX, camZ);
+          const b = projectIso(sx1, cz + d * 0.5 + 0.6, y0 + 6, camX, camZ);
+          const c = projectIso(sx1, cz + d * 0.5 + 0.6, y0 + h - 6, camX, camZ);
+          const dP = projectIso(sx0, cz + d * 0.5 + 0.6, y0 + h - 6, camX, camZ);
+          ctx.fillStyle = isNight && (ci + y0) % 3 === 0 ? "#fde68a" : "#334155";
+          ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.lineTo(c.sx, c.sy); ctx.lineTo(dP.sx, dP.sy); ctx.closePath(); ctx.fill();
+        }
+        const rL = projectIso(cx - w * 0.5, cz + d * 0.5 + 0.6, y0 + h - 1, camX, camZ);
+        const rR = projectIso(cx + w * 0.5, cz + d * 0.5 + 0.6, y0 + h - 1, camX, camZ);
+        ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(rL.sx, rL.sy); ctx.lineTo(rR.sx, rR.sy); ctx.stroke();
+        ctx.restore();
+      };
+      drawArtDecoTier(bw - 18, bd - 16, 0,   84, true);  // Grand 5th Ave Indiana-Limestone Podium
+      drawArtDecoTier(196,     Math.min(126, bd - 26), 84,  188, false); // Soaring Main Art Deco Shaft
+      drawArtDecoTier(132,     94,      272, 62, false); // Upper Setback
+      drawArtDecoTier(76,      64,      334, 42, false); // 86th Floor Observatory Deck
+      const m0 = projectIso(cx, cz, 376, camX, camZ);
+      const m1 = projectIso(cx, cz, 434, camX, camZ);
+      const spB = projectIso(cx, cz, 504, camX, camZ);
+      ctx.save();
+      const mg = ctx.createLinearGradient(m0.sx - 16, m0.sy, m0.sx + 16, m0.sy);
+      mg.addColorStop(0, "#94a3b8"); mg.addColorStop(0.5, "#f8fafc"); mg.addColorStop(1, "#64748b");
+      ctx.fillStyle = mg; ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(m0.sx - 16, m0.sy); ctx.lineTo(m0.sx + 16, m0.sy); ctx.lineTo(m1.sx + 10, m1.sy); ctx.lineTo(m1.sx - 10, m1.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(m1.sx, m1.sy - 3, 10, Math.PI, 0); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 3.8;
+      ctx.beginPath(); ctx.moveTo(m1.sx, m1.sy - 12); ctx.lineTo(spB.sx, spB.sy); ctx.stroke();
+      ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(spB.sx, spB.sy, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawPlaque(cx, cz, 256, "🗽 EMPIRE STATE 443m • NYC", "#facc15", "#fef08a");
+      return;
+    }
+
+    // === 6. HONG KONG: MONUMENTAL FULL-BLOCK 367m I.M. PEI BANK OF CHINA TOWER ===
+    if (style === "hongkong_boc") {
+      drawPlazaBase("#d6d3cb", "#64748b", 0);
+      // Central HK Granite Garden Plinth & Walk-In Lobby [E]
+      drawIsoTexturedBox(ctx, bx + 10, bz + 10, 0, bw - 20, bd - 16, 58, {
+        topMat: "#e2e8f0", wallMat: "zurich_limestone", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      const drawBocPrismFull = (px, pz, s, y0, hLow, hHigh, slopeDir) => {
+        const hNW = slopeDir === "nw" || slopeDir === "n" ? hHigh : hLow;
+        const hNE = slopeDir === "ne" || slopeDir === "n" || slopeDir === "e" ? hHigh : hLow;
+        const hSE = slopeDir === "se" || slopeDir === "e" ? hHigh : hLow;
+        const hSW = slopeDir === "sw" ? hHigh : hLow;
+        const bNW = projectIso(px, pz, y0, camX, camZ);
+        const bSW = projectIso(px, pz + s, y0, camX, camZ);
+        const bSE = projectIso(px + s, pz + s, y0, camX, camZ);
+        const tNW = projectIso(px, pz, y0 + hNW, camX, camZ);
+        const tNE = projectIso(px + s, pz, y0 + hNE, camX, camZ);
+        const tSE = projectIso(px + s, pz + s, y0 + hSE, camX, camZ);
+        const tSW = projectIso(px, pz + s, y0 + hSW, camX, camZ);
+        ctx.save();
+        ctx.fillStyle = "#162f4f"; ctx.strokeStyle = "#bae6fd"; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(bNW.sx, bNW.sy); ctx.lineTo(bSW.sx, bSW.sy); ctx.lineTo(tSW.sx, tSW.sy); ctx.lineTo(tNW.sx, tNW.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        const gF = ctx.createLinearGradient(bSW.sx, bSW.sy, tSE.sx, tSE.sy);
+        gF.addColorStop(0, "#1e3a5f"); gF.addColorStop(0.55, "#2563eb"); gF.addColorStop(1, "#93c5fd");
+        ctx.fillStyle = gF;
+        ctx.beginPath(); ctx.moveTo(bSW.sx, bSW.sy); ctx.lineTo(bSE.sx, bSE.sy); ctx.lineTo(tSE.sx, tSE.sy); ctx.lineTo(tSW.sx, tSW.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#e0f2fe"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(tNW.sx, tNW.sy); ctx.lineTo(tNE.sx, tNE.sy); ctx.lineTo(tSE.sx, tSE.sy); ctx.lineTo(tSW.sx, tSW.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "rgba(240, 249, 255, 0.94)"; ctx.lineWidth = 2.4;
+        const tiers = Math.max(2, Math.floor(hLow / 72));
+        for (let ti = 0; ti < tiers; ti++) {
+          const yy0 = y0 + (ti * hLow) / tiers;
+          const yy1 = y0 + ((ti + 1) * hLow) / tiers;
+          const fBL = projectIso(px, pz + s, yy0, camX, camZ), fBR = projectIso(px + s, pz + s, yy0, camX, camZ);
+          const fTL = projectIso(px, pz + s, yy1, camX, camZ), fTR = projectIso(px + s, pz + s, yy1, camX, camZ);
+          ctx.beginPath(); ctx.moveTo(fBL.sx, fBL.sy); ctx.lineTo(fTR.sx, fTR.sy); ctx.moveTo(fBR.sx, fBR.sy); ctx.lineTo(fTL.sx, fTL.sy); ctx.moveTo(fTL.sx, fTL.sy); ctx.lineTo(fTR.sx, fTR.sy); ctx.stroke();
+        }
+        ctx.restore();
+      };
+      const qs = Math.min(72, Math.floor((bd - 28) * 0.48));
+      drawBocPrismFull(cx,      cz - qs, qs, 48, 304, 358, "ne");
+      drawBocPrismFull(cx - qs, cz - qs, qs, 48, 218, 272, "n");
+      drawBocPrismFull(cx,      cz,      qs, 48, 240, 296, "e");
+      drawBocPrismFull(cx - qs, cz,      qs, 48, 146, 198, "se");
+      ctx.save();
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 3.2;
+      for (const [mx, mz, h0, h1] of [[cx + qs * 0.45, cz - qs * 0.45, 396, 476], [cx + qs * 0.72, cz - qs * 0.3, 384, 460]]) {
+        const m0 = projectIso(mx, mz, h0, camX, camZ), m1 = projectIso(mx, mz, h1, camX, camZ);
+        ctx.beginPath(); ctx.moveTo(m0.sx, m0.sy); ctx.lineTo(m1.sx, m1.sy); ctx.stroke();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 256, "🏙️ BANK OF CHINA 367m • HK", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    // === 7. SINGAPORE: MONUMENTAL FULL-BLOCK MARINA BAY SANDS (3 FULL-SCALE CURVED TOWERS + COLOSSAL BOAT-HULL SKYPARK!) ===
+    if (style === "singapore_mbs") {
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      // Continuous Waterfront Glass Atrium Lobby Base Spanning All 3 Towers (walk-in [E]!)
+      drawIsoTexturedBox(ctx, bx + 12, bz + bd - 56, 0, bw - 24, 52, 56, {
+        topMat: "#0f172a", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      const drawMbsFull = (tx) => {
+        const tz = cz - 4;
+        const h = 278;
+        ctx.save();
+        const pBL = projectIso(tx - 24, tz + 48, 0, camX, camZ);
+        const pBR = projectIso(tx + 28, tz + 48, 0, camX, camZ);
+        const pBackL = projectIso(tx - 24, tz - 34, 0, camX, camZ);
+        const pMidL = projectIso(tx - 20, tz + 26, h * 0.52, camX, camZ);
+        const pMidR = projectIso(tx + 28, tz + 26, h * 0.52, camX, camZ);
+        const pTL = projectIso(tx - 24, tz - 4, h, camX, camZ);
+        const pTR = projectIso(tx + 28, tz - 4, h, camX, camZ);
+        const pTBack = projectIso(tx - 24, tz - 34, h, camX, camZ);
+        ctx.fillStyle = "#1e3a5f"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(pBackL.sx, pBackL.sy); ctx.lineTo(pBL.sx, pBL.sy); ctx.quadraticCurveTo(pMidL.sx, pMidL.sy, pTL.sx, pTL.sy); ctx.lineTo(pTBack.sx, pTBack.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        const mg = ctx.createLinearGradient(pBL.sx, pBL.sy, pTR.sx, pTR.sy);
+        mg.addColorStop(0, "#1d4ed8"); mg.addColorStop(0.55, "#38bdf8"); mg.addColorStop(1, "#bae6fd");
+        ctx.fillStyle = mg; ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(pBL.sx, pBL.sy); ctx.lineTo(pBR.sx, pBR.sy); ctx.quadraticCurveTo(pMidR.sx, pMidR.sy, pTR.sx, pTR.sy); ctx.lineTo(pTL.sx, pTL.sy); ctx.quadraticCurveTo(pMidL.sx, pMidL.sy, pBL.sx, pBL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.38)"; ctx.lineWidth = 1.2;
+        for (let fi = 1; fi <= 11; fi++) {
+          const f = fi / 12, om = 1 - f;
+          const zCur = tz + om * om * 48 + 2 * om * f * 26 + f * f * -4;
+          const yCur = 2 * om * f * (h * 0.52) + f * f * h;
+          const l0 = projectIso(tx - 24, zCur, yCur, camX, camZ), l1 = projectIso(tx + 28, zCur, yCur, camX, camZ);
+          ctx.beginPath(); ctx.moveTo(l0.sx, l0.sy); ctx.lineTo(l1.sx, l1.sy); ctx.stroke();
+        }
+        ctx.restore();
+      };
+      for (const tx of [bx + 282, bx + 184, bx + 86]) drawMbsFull(tx);
+      // Colossal Full-Width Cantilevered Boat-Hull Sands SkyPark Deck + Infinity Pool + Palms!
+      ctx.save();
+      const sStern = projectIso(bx + bw - 6, cz - 16, 280, camX, camZ);
+      const sMidN = projectIso(cx, cz - 38, 280, camX, camZ);
+      const sMidS = projectIso(cx, cz + 18, 280, camX, camZ);
+      const sBow = projectIso(bx - 38, cz - 8, 290, camX, camZ);
+      ctx.fillStyle = "#64748b"; ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(sBow.sx, sBow.sy + 10); ctx.quadraticCurveTo(sMidS.sx, sMidS.sy + 18, sStern.sx, sStern.sy + 14); ctx.lineTo(sStern.sx, sStern.sy); ctx.quadraticCurveTo(sMidS.sx, sMidS.sy + 6, sBow.sx, sBow.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#f1f5f9"; ctx.strokeStyle = "#475569"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(sBow.sx, sBow.sy); ctx.quadraticCurveTo(sMidN.sx, sMidN.sy - 6, sStern.sx, sStern.sy); ctx.quadraticCurveTo(sMidS.sx, sMidS.sy + 6, sBow.sx, sBow.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#0ea5e9"; ctx.lineWidth = 10.0;
+      ctx.beginPath(); ctx.moveTo(sBow.sx + 40, sBow.sy - 1); ctx.quadraticCurveTo((sMidN.sx + sMidS.sx) * 0.5, (sMidN.sy + sMidS.sy) * 0.5, sStern.sx - 28, sStern.sy); ctx.stroke();
+      ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 4.0; ctx.stroke();
+      ctx.fillStyle = "#16a34a";
+      for (const frac of [0.22, 0.44, 0.66, 0.84]) {
+        const px = sBow.sx + (sStern.sx - sBow.sx) * frac, py = sBow.sy + (sStern.sy - sBow.sy) * frac - 6;
+        ctx.beginPath(); ctx.arc(px, py, 6.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 250, "🛳️ MARINA BAY SANDS • SINGAPORE", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    // === 8. TOKYO: MONUMENTAL FULL-BLOCK 333m TOKYO TOWER + FOOTTOWN GLASS BASE PAVILION (510px TALL!) ===
+    if (style === "tokyo_tower") {
+      drawPlazaBase("#d6d3cb", "#64748b", 0);
+      drawPlazaBase("#2d6a4f", "#cbd5e1", 12);
+      // Integrated FootTown 4-Story Glass & Orange-Trim Base Pavilion directly beneath Tokyo Tower's 4 legs (walk-in [E]!)
+      drawIsoTexturedBox(ctx, bx + 44, bz + 26, 0, bw - 88, bd - 32, 58, {
+        topMat: "#f8fafc", wallUMat: "#e2e8f0", wallVMat: "#cbd5e1", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      const tx = cx, tz = cz;
+      const ttR = (y) => 86 * Math.pow(1 - Math.min(1, y / 446), 1.42) + 5.0;
+      const ttBands = [
+        { y0: 40,  y1: 122, col: "#ea580c" },
+        { y0: 122, y1: 204, col: "#f8fafc" },
+        { y0: 204, y1: 286, col: "#ea580c" },
+        { y0: 286, y1: 364, col: "#f8fafc" },
+        { y0: 364, y1: 438, col: "#ea580c" }
+      ];
+      ctx.save();
+      const legAngs = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
+      for (const b of ttBands) {
+        const r0 = ttR(b.y0), r1 = ttR(b.y1);
+        const pts0 = legAngs.map((a) => projectIso(tx + Math.cos(a) * r0, tz + Math.sin(a) * r0, b.y0, camX, camZ));
+        const pts1 = legAngs.map((a) => projectIso(tx + Math.cos(a) * r1, tz + Math.sin(a) * r1, b.y1, camX, camZ));
+        ctx.strokeStyle = b.col; ctx.lineWidth = b.y0 < 150 ? 6.8 : 4.6;
+        ctx.beginPath(); for (let i = 0; i < 4; i++) { ctx.moveTo(pts0[i].sx, pts0[i].sy); ctx.lineTo(pts1[i].sx, pts1[i].sy); } ctx.stroke();
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i < 4; i++) {
+          const j = (i + 1) % 4;
+          ctx.moveTo(pts1[i].sx, pts1[i].sy); ctx.lineTo(pts1[j].sx, pts1[j].sy);
+          ctx.moveTo(pts0[i].sx, pts0[i].sy); ctx.lineTo(pts1[j].sx, pts1[j].sy);
+          ctx.moveTo(pts0[j].sx, pts0[j].sy); ctx.lineTo(pts1[i].sx, pts1[i].sy);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+      drawIsoTexturedBox(ctx, tx - 44, tz - 44, 194, 88, 88, 34, { topMat: "#f8fafc", wallUMat: "#ea580c", wallVMat: "#c2410c", shadow: false, relief: false }, camX, camZ);
+      drawIsoTexturedBox(ctx, tx - 40, tz - 40, 204, 80, 80, 14, { topMat: "#38bdf8", wallUMat: "#38bdf8", wallVMat: "#0284c7", shadow: false, relief: false }, camX, camZ);
+      drawIsoTexturedBox(ctx, tx - 24, tz - 24, 348, 48, 48, 26, { topMat: "#f8fafc", wallUMat: "#ea580c", wallVMat: "#c2410c", shadow: false, relief: false }, camX, camZ);
+      ctx.save();
+      const spA = projectIso(tx, tz, 434, camX, camZ), spM = projectIso(tx, tz, 474, camX, camZ), spB = projectIso(tx, tz, 518, camX, camZ);
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 4.4; ctx.beginPath(); ctx.moveTo(spA.sx, spA.sy); ctx.lineTo(spM.sx, spM.sy); ctx.stroke();
+      ctx.strokeStyle = "#ea580c"; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(spM.sx, spM.sy); ctx.lineTo(spB.sx, spB.sy); ctx.stroke();
+      ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(spB.sx, spB.sy, 4.8, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawPlaque(tx, tz, 256, "🗼 TOKYO TOWER 333m • MINATO", "#f97316", "#ffedd5");
+      return;
+    }
+
+    // === 9. LONDON: MONUMENTAL FULL-BLOCK PALACE OF WESTMINSTER & ELIZABETH TOWER (BIG BEN 445px!) ===
+    if (style === "london_bigben") {
+      drawPlazaBase("#d6d3cb", "#64748b", 0);
+      // Full-Width Perpendicular Gothic Honey-Limestone Palace of Westminster (houses walk-in St. Stephen's Portal [E]!)
+      drawIsoTexturedBox(ctx, bx + 8, bz + 16, 0, bw - 16, bd - 22, 114, {
+        topMat: "slate_roof", wallMat: "bern_sandstone", roofStyle: "gable", roofMat: "slate_roof", roofH: 36, windows: false, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      for (let wi = 0; wi < 8; wi++) {
+        const ax = bx + 20 + wi * 38;
+        if (Math.abs(ax + 10 - doorX) < 46) continue;
+        drawArchFront(ax, frontZ - 5.4, 24, 18, 66, "#1e293b", "#f5f0e6", true);
+      }
+      // Colossal Soaring Elizabeth Tower (Big Ben) rising seamlessly from the East Corner of Parliament!
+      const tSize = 86;
+      const tx = bx + bw - tSize - 16;
+      const tz = bz + 18;
+      drawIsoTexturedBox(ctx, tx, tz, 0, tSize, tSize, 248, { topMat: "#d6c8a8", wallMat: "zurich_limestone", windows: false, shadow: true }, camX, camZ);
+      ctx.save();
+      for (let gi = 0; gi < 6; gi++) {
+        const gx = tx + 10 + gi * 13;
+        const p0 = projectIso(gx, tz + tSize + 0.6, 22, camX, camZ);
+        const p1 = projectIso(gx, tz + tSize + 0.6, 238, camX, camZ);
+        ctx.strokeStyle = gi % 2 === 0 ? "#f5f0e6" : "#475569"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.stroke();
+      }
+      ctx.restore();
+      drawIsoTexturedBox(ctx, tx - 5, tz - 5, 248, tSize + 10, tSize + 10, 68, {
+        topMat: "#1e293b", wallUMat: "#e7dbc0", wallVMat: "#c2b393", strokeU: "#ca8a04", strokeV: "#92400e", shadow: false, relief: false
+      }, camX, camZ);
+      const cf = projectIso(tx + tSize * 0.5, tz + tSize + 5.5, 282, camX, camZ);
+      const cfW = projectIso(tx - 5.5, tz + tSize * 0.5, 282, camX, camZ);
+      ctx.save();
+      for (const [pt, rx, ry] of [[cf, 24, 24], [cfW, 13, 22]]) {
+        ctx.fillStyle = "#fef9c3"; ctx.strokeStyle = "#b45309"; ctx.lineWidth = 3.8;
+        ctx.beginPath(); ctx.ellipse(pt.sx, pt.sy, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(pt.sx, pt.sy); ctx.lineTo(pt.sx, pt.sy - ry * 0.65); ctx.moveTo(pt.sx, pt.sy); ctx.lineTo(pt.sx + rx * 0.45, pt.sy + 3); ctx.stroke();
+      }
+      const sL = projectIso(tx - 6, tz + tSize + 6, 316, camX, camZ);
+      const sR = projectIso(tx + tSize + 6, tz - 4, 316, camX, camZ);
+      const sM = projectIso(tx + tSize * 0.5, tz + tSize * 0.5, 368, camX, camZ);
+      const sT = projectIso(tx + tSize * 0.5, tz + tSize * 0.5, 446, camX, camZ);
+      ctx.fillStyle = "#1e3a4c"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(sL.sx, sL.sy); ctx.lineTo(sM.sx - 18, sM.sy); ctx.lineTo(sT.sx, sT.sy); ctx.lineTo(sM.sx + 18, sM.sy); ctx.lineTo(sR.sx, sR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(sT.sx, sT.sy - 4, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawPlaque(cx + 32, cz, 250, "🕰️ BIG BEN & PARLIAMENT • LONDON", "#facc15", "#fef08a");
+      return;
+    }
+
+    // === 10. ROME: MONUMENTAL FULL-BLOCK COLOSSEUM AMPHITHEATRE (334 x 178px ELLIPTICAL TRAVERTINE ARENA!) ===
+    if (style === "rome_colosseum") {
+      drawPlazaBase("#c8c0b2", "#78716c", 0);
+      const rxBase = Math.min(156, bw * 0.45);
+      const ryBase = Math.min(78, bd * 0.46);
+      // 1) Intact 4-Story North Outer Wall rising high behind the open sandy arena bowl!
+      const backB = projectIso(cx, cz, 28, camX, camZ);
+      const backT = projectIso(cx, cz, 212, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#c29d6d"; ctx.strokeStyle = "#5c4028"; ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.ellipse(backB.sx, backB.sy, rxBase, ryBase * 0.72, 0, Math.PI, Math.PI * 2);
+      ctx.lineTo(backT.sx + rxBase, backT.sy);
+      ctx.ellipse(backT.sx, backT.sy, rxBase, ryBase * 0.72, 0, Math.PI * 2, Math.PI, true);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#8a6744";
+      ctx.beginPath(); ctx.ellipse(backB.sx, backB.sy + 6, rxBase * 0.86, ryBase * 0.58, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      // 2) Front-South Stepped 3-Story Travertine Arcades (iconic cutaway ruined profile!)
+      for (const [tierY, th, rx, rz, archRows, startAng, endAng] of [
+        [0,   54, rxBase + 4, ryBase + 2, 12, 0.05, 0.95],
+        [54,  52, rxBase,     ryBase,     12, 0.05, 0.95],
+        [106, 48, rxBase - 4, ryBase - 2, 7,  0.05, 0.64]
+      ]) {
+        const ptB = projectIso(cx, cz, tierY, camX, camZ);
+        const ptT = projectIso(cx, cz, tierY + th, camX, camZ);
+        ctx.save();
+        ctx.fillStyle = tierY === 0 ? "#d6b88d" : tierY === 54 ? "#e2c89f" : "#edd8b4";
+        ctx.strokeStyle = "#785a3a"; ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(ptB.sx, ptB.sy, rx, rz * 0.72, 0, Math.PI * startAng, Math.PI * endAng);
+        ctx.lineTo(ptT.sx + Math.cos(Math.PI * endAng) * rx, ptT.sy + Math.sin(Math.PI * endAng) * (rz * 0.72));
+        ctx.ellipse(ptT.sx, ptT.sy, rx, rz * 0.72, 0, Math.PI * endAng, Math.PI * startAng, true);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#3f2e1e";
+        for (let ai = 0; ai < archRows; ai++) {
+          const ang = Math.PI * (startAng + 0.05 + (ai / Math.max(1, archRows - 1)) * (endAng - startAng - 0.10));
+          const ax = ptB.sx + Math.cos(ang) * (rx * 0.89);
+          const ay = ptB.sy + Math.sin(ang) * (rz * 0.64) - 4;
+          ctx.beginPath();
+          ctx.arc(ax, ay - th * 0.48, 8.2, Math.PI, 0);
+          ctx.lineTo(ax + 8.2, ay); ctx.lineTo(ax - 8.2, ay); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      }
+      drawPlaque(cx, cz, 232, "🏛️ COLOSSEO • ROME", "#f59e0b", "#fef3c7");
+      return;
+    }
+
+    // === 11. BARCELONA: MONUMENTAL FULL-BLOCK GAUDÍ SAGRADA FAMÍLIA (8 SPIRES, TOWER OF JESUS CHRIST 172m + STAR OF MARY!) ===
+    if (style === "barcelona_sagrada") {
+      drawPlazaBase("#d6d3cb", "#78716c", 0);
+      // Carved Eixample sandstone nave + Nativity/Passion lower stone massing
+      drawIsoTexturedBox(ctx, bx + 10, bz + 14, 0, bw - 20, bd - 20, 134, {
+        topMat: "#d6b88d", wallMat: "ticino_stucco", doorCenterX: doorX, isNight, shadow: true, relief: false
+      }, camX, camZ);
+      // 3 Sculpted Nativity Portal Arches + Stained-Glass Rose Glow Window
+      drawArchFront(bx + 42, frontZ - 5.4, 2, 44, 72, "#1e293b", "#fde68a", true);
+      drawArchFront(bx + bw - 86, frontZ - 5.4, 2, 44, 72, "#1e293b", "#fde68a", true);
+      drawRoseWin(cx, frontZ - 5.2, 102, 16, "#f59e0b", "#38bdf8");
+      // 8 Iconic Paraboloid Spires (Drawn Back-to-Front: Virgin Mary Star Tower + Central 172m Tower of Jesus Christ + 4 Evangelists + 4 Front Nativity Bell Towers!)
+      const spires = [
+        { x: cx + 48,   z: bz + 26,      h: 416, rad: 22, col: "#e0f2fe", kind: "star" },    // Tower of Virgin Mary (12-Point Crystal Star!)
+        { x: cx - 8,    z: bz + 34,      h: 492, rad: 28, col: "#fef08a", kind: "cross" },   // Central 172m Tower of Jesus Christ!
+        { x: bx + 84,   z: bz + 46,      h: 356, rad: 18, col: "#fb923c", kind: "orb" },     // Evangelist Tower West
+        { x: bx + 272,  z: bz + 46,      h: 356, rad: 18, col: "#38bdf8", kind: "orb" },     // Evangelist Tower East
+        { x: bx + 44,   z: frontZ - 36,  h: 312, rad: 17, col: "#f97316", kind: "orb" },     // Nativity Bell Tower 1
+        { x: bx + 118,  z: frontZ - 42,  h: 368, rad: 19, col: "#eab308", kind: "orb" },     // Nativity Bell Tower 2
+        { x: bx + 236,  z: frontZ - 42,  h: 368, rad: 19, col: "#22c55e", kind: "orb" },     // Nativity Bell Tower 3
+        { x: bx + 312,  z: frontZ - 36,  h: 312, rad: 17, col: "#ef4444", kind: "orb" }      // Nativity Bell Tower 4
+      ];
+      ctx.save();
+      for (const sp of spires) {
+        const b = projectIso(sp.x, sp.z, 122, camX, camZ), t = projectIso(sp.x, sp.z, sp.h, camX, camZ);
+        const sg = ctx.createLinearGradient(b.sx - sp.rad, b.sy, b.sx + sp.rad, b.sy);
+        sg.addColorStop(0, "#b47d4b"); sg.addColorStop(0.5, "#ebd0a4"); sg.addColorStop(1, "#946134");
+        ctx.fillStyle = sg; ctx.strokeStyle = "#78350f"; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(b.sx - sp.rad, b.sy);
+        ctx.quadraticCurveTo(b.sx - sp.rad * 0.62, (b.sy + t.sy) * 0.5, t.sx, t.sy);
+        ctx.quadraticCurveTo(b.sx + sp.rad * 0.62, (b.sy + t.sy) * 0.5, b.sx + sp.rad, b.sy);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Iconic Acoustic Lattice Louver Slots along the Spire Shaft
+        ctx.fillStyle = "#3f2e1e";
+        for (let fi = 0.14; fi < 0.80; fi += 0.09) {
+          ctx.fillRect(b.sx - 3.2, b.sy + (t.sy - b.sy) * fi, 6.4, 4.0);
+        }
+        // Colorful Venetian-Glass Trencadís Finial / 4-Armed Cross / 12-Pointed Illuminated Star of Mary!
+        if (sp.kind === "cross") {
+          ctx.fillStyle = "#fef9c3"; ctx.strokeStyle = "#ca8a04"; ctx.lineWidth = 1.8;
+          ctx.fillRect(t.sx - 4.5, t.sy - 26, 9, 28); ctx.strokeRect(t.sx - 4.5, t.sy - 26, 9, 28);
+          ctx.fillRect(t.sx - 13, t.sy - 18, 26, 8); ctx.strokeRect(t.sx - 13, t.sy - 18, 26, 8);
+        } else if (sp.kind === "star") {
+          ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          for (let k = 0; k < 12; k++) {
+            const ang = (k / 12) * Math.PI * 2;
+            const rr = k % 2 === 0 ? 15 : 6;
+            const px = t.sx + Math.cos(ang) * rr, py = t.sy - 10 + Math.sin(ang) * rr;
+            if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else {
+          ctx.fillStyle = sp.col; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(t.sx, t.sy - 6, 8.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#fef08a";
+          ctx.beginPath(); ctx.arc(t.sx, t.sy - 14, 3.6, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 254, "⛪ SAGRADA FAMÍLIA • GAUDÍ", "#facc15", "#fef08a");
+      return;
+    }
+
+    // === 12. MILAN: MONUMENTAL FULL-BLOCK DUOMO DI MILANO (CANDOGLIA WHITE MARBLE + 19 SPIRES!) ===
+    if (style === "milan_duomo") {
+      drawPlazaBase("#e2e8f0", "#94a3b8", 0);
+      drawIsoTexturedBox(ctx, bx + 8, bz + 14, 0, bw - 16, bd - 20, 138, {
+        topMat: "#f8fafc", wallUMat: "#f1f5f9", wallVMat: "#cbd5e1", doorCenterX: doorX, isNight, shadow: true, relief: false
+      }, camX, camZ);
+      const gL = projectIso(bx + 8, frontZ - 5.6, 138, camX, camZ);
+      const gR = projectIso(bx + bw - 8, frontZ - 5.6, 138, camX, camZ);
+      const gT = projectIso(cx, frontZ - 5.6, 224, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(gL.sx, gL.sy); ctx.lineTo(gT.sx, gT.sy); ctx.lineTo(gR.sx, gR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2.6;
+      for (let bi = 1; bi < 8; bi++) {
+        const bxP = bx + 8 + (bi * (bw - 16)) / 8;
+        const p0 = projectIso(bxP, frontZ - 5.4, 6, camX, camZ);
+        const p1 = projectIso(bxP, frontZ - 5.4, 138 + (4 - Math.abs(bi - 4)) * 20, camX, camZ);
+        ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.stroke();
+      }
+      ctx.restore();
+      for (let i = 0; i < 5; i++) {
+        const px = bx + 32 + i * 64;
+        if (Math.abs(px + 18 - doorX) < 42) continue;
+        drawArchFront(px, frontZ - 5.2, 2, 34, i === 2 ? 66 : 48, "#1e293b", "#94a3b8", true);
+      }
+      drawRoseWin(cx, frontZ - 5.0, 128, 17, "#94a3b8", "#38bdf8");
+      ctx.save();
+      for (let i = 0; i < 19; i++) {
+        const px = bx + 14 + (i * (bw - 28)) / 18;
+        const isCenter = i === 9;
+        const distC = Math.abs(i - 9);
+        const baseY = 138 + Math.max(0, 9 - distC) * 9.0;
+        const hSp = isCenter ? 152 : 48 + (9 - distC) * 9;
+        const b = projectIso(px, frontZ - 14, baseY, camX, camZ), t = projectIso(px, frontZ - 14, baseY + hSp, camX, camZ);
+        ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(b.sx - 5.0, b.sy); ctx.lineTo(t.sx, t.sy); ctx.lineTo(b.sx + 5.0, b.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        if (isCenter) { ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(t.sx, t.sy - 4, 6.5, 0, Math.PI * 2); ctx.fill(); }
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 250, "⛪ DUOMO DI MILANO", "#e2e8f0", "#f8fafc");
+      return;
+    }
+
+    // === 13. BERLIN: MONUMENTAL FULL-BLOCK BRANDENBURGER TOR ON PARISER PLATZ + 368m FERNSEHTURM ===
+    if (style === "berlin_brandenburg") {
+      drawPlazaBase("#d6d3cb", "#78716c", 0);
+      // 368m Fernsehturm TV Tower rising behind Pariser Platz!
+      const tvX = bx + bw - 64, tvZ = bz + 26;
+      const tvB = projectIso(tvX, tvZ, 0, camX, camZ), tvS = projectIso(tvX, tvZ, 344, camX, camZ), tvT = projectIso(tvX, tvZ, 456, camX, camZ);
+      ctx.save();
+      const sg = ctx.createLinearGradient(tvB.sx - 11, tvB.sy, tvB.sx + 11, tvB.sy);
+      sg.addColorStop(0, "#94a3b8"); sg.addColorStop(0.5, "#f8fafc"); sg.addColorStop(1, "#64748b");
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.moveTo(tvB.sx - 11, tvB.sy); ctx.lineTo(tvB.sx + 11, tvB.sy); ctx.lineTo(tvS.sx + 6, tvS.sy); ctx.lineTo(tvS.sx - 6, tvS.sy); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 3.8;
+      ctx.beginPath(); ctx.moveTo(tvS.sx, tvS.sy - 22); ctx.lineTo(tvT.sx, tvT.sy); ctx.stroke();
+      const spg = ctx.createRadialGradient(tvS.sx - 8, tvS.sy - 8, 3, tvS.sx, tvS.sy, 25);
+      spg.addColorStop(0, "#ffffff"); spg.addColorStop(0.55, "#cbd5e1"); spg.addColorStop(1, "#475569");
+      ctx.fillStyle = spg; ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(tvS.sx, tvS.sy, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(tvS.sx - 10, tvS.sy - 6); ctx.lineTo(tvS.sx + 6, tvS.sy - 6); ctx.moveTo(tvS.sx - 2, tvS.sy - 14); ctx.lineTo(tvS.sx - 2, tvS.sy + 2); ctx.stroke();
+      ctx.restore();
+      // Integrated Neoclassical Gatehouse Wing (Pariser Platz Pavilion housing [E]!)
+      drawIsoTexturedBox(ctx, bx + 18, bz + 34, 0, bw - 36, 46, 72, {
+        topMat: "#d6c8a8", wallMat: "zurich_limestone", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Monumental Full-Width 6 Fluted Doric Sandstone Columns + Grand Entablature + Quadriga!
+      for (let i = 0; i < 6; i++) {
+        drawIsoTexturedBox(ctx, bx + 26 + i * 56, frontZ - 52, 0, 24, 42, 118, {
+          topMat: "#e7dbc0", wallMat: "zurich_limestone", shadow: true, relief: false
+        }, camX, camZ);
+      }
+      drawIsoTexturedBox(ctx, bx + 14, frontZ - 60, 118, bw - 28, 56, 36, { topMat: "#d6c8a8", wallMat: "zurich_limestone", shadow: false, relief: false }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + 84, frontZ - 52, 154, bw - 168, 40, 26, { topMat: "#e7dbc0", wallMat: "zurich_limestone", shadow: false, relief: false }, camX, camZ);
+      const qp = projectIso(cx, frontZ - 32, 184, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#15803d"; ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.6;
+      for (const hx of [-26, -9, 9, 26]) {
+        ctx.beginPath(); ctx.ellipse(qp.sx + hx, qp.sy - 8, 7.5, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.fillStyle = "#047857"; ctx.fillRect(qp.sx - 18, qp.sy - 26, 36, 16); ctx.strokeRect(qp.sx - 18, qp.sy - 26, 36, 16);
+      ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(qp.sx, qp.sy - 36, 7.0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawPlaque(cx, cz, 248, "🏛️ BRANDENBURGER TOR • BERLIN", "#facc15", "#fef08a");
+      return;
+    }
+
+    // === 14. BEIJING: MONUMENTAL FULL-BLOCK TIANANMEN IMPERIAL GATE (天安门) ===
+    if (style === "beijing_tiananmen") {
+      drawPlazaBase("#e2ddd3", "#a8a29e", 0);
+      drawIsoTexturedBox(ctx, bx + 8, bz + 20, 0, bw - 16, bd - 24, 92, {
+        topMat: "#fef3c7", wallUMat: "#991b1b", wallVMat: "#7f1d1d", doorCenterX: doorX, isNight, shadow: true, relief: false
+      }, camX, camZ);
+      for (let i = 0; i < 5; i++) {
+        const px = bx + 28 + i * 62;
+        if (Math.abs(px + 20 - doorX) < 38) continue;
+        drawArchFront(px, frontZ - 3.4, 2, 36, i === 2 ? 56 : 42, "#1e1b18", "#f8fafc", false);
+      }
+      drawIsoTexturedBox(ctx, bx + 32, bz + 34, 92, bw - 64, bd - 52, 62, {
+        topMat: "#ca8a04", wallUMat: "#b91c1c", wallVMat: "#7f1d1d", shadow: false, relief: false
+      }, camX, camZ);
+      for (const [ry, padX, peak] of [[150, -6, 198], [198, 28, 248]]) {
+        const pL = projectIso(bx + padX, frontZ - 16, ry, camX, camZ);
+        const pR = projectIso(bx + bw - padX, frontZ - 16, ry, camX, camZ);
+        const pBL = projectIso(bx + padX + 18, bz + 24, ry, camX, camZ);
+        const pTopL = projectIso(bx + padX + 54, cz, peak, camX, camZ);
+        const pTopR = projectIso(bx + bw - padX - 54, cz, peak, camX, camZ);
+        ctx.save();
+        ctx.fillStyle = "#eab308"; ctx.strokeStyle = "#854d0e"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(pL.sx - 10, pL.sy - 4); ctx.lineTo(pR.sx + 10, pR.sy - 4); ctx.lineTo(pTopR.sx, pTopR.sy); ctx.lineTo(pTopL.sx, pTopL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ca8a04";
+        ctx.beginPath(); ctx.moveTo(pBL.sx, pBL.sy); ctx.lineTo(pL.sx - 10, pL.sy - 4); ctx.lineTo(pTopL.sx, pTopL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      drawPlaque(cx, cz, 266, "🏯 TIANANMEN • BEIJING 天安门", "#facc15", "#fef08a");
+      return;
+    }
+
+    // === 15. SAN FRANCISCO: MONUMENTAL FULL-BLOCK 326m SALESFORCE TOWER + TRANSAMERICA PYRAMID ===
+    if (style === "salesforce_tower") {
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      drawIsoTexturedBox(ctx, bx + 8, bz + 12, 0, bw - 16, bd - 18, 58, {
+        topMat: "#15803d", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // 1) East-Back: Colossal 326m Smooth Curved Tapered Salesforce Tower (465px tall!)
+      const sfCx = bx + bw * 0.66, sfCz = cz - 4, sfH = 414;
+      const sfPt = (f, tNorm) => {
+        const ang = Math.PI * (1.22 - tNorm * 1.12);
+        const r = 62 * (1 - 0.08 * f - 0.36 * f * f);
+        return projectIso(sfCx + Math.cos(ang) * r, sfCz + Math.sin(ang) * r, 52 + f * sfH, camX, camZ);
+      };
+      ctx.save();
+      for (let ri = 0; ri < 16; ri++) {
+        const f0 = ri / 16, f1 = (ri + 1) / 16, isCrown = ri >= 13;
+        for (let ai = 0; ai < 8; ai++) {
+          const t0 = ai / 8, t1 = (ai + 1) / 8;
+          const p00 = sfPt(f0, t0), p10 = sfPt(f0, t1), p11 = sfPt(f1, t1), p01 = sfPt(f1, t0);
+          const lit = Math.sin(t0 * Math.PI * 0.9 + 0.25);
+          if (isCrown) {
+            const pulse = 0.65 + Math.sin((time || 0) * 0.005 + ai * 0.7) * 0.3;
+            ctx.fillStyle = `rgba(${Math.round(56 + lit * 140)}, ${Math.round(189 + lit * 60)}, 248, ${pulse.toFixed(2)})`;
+          } else {
+            ctx.fillStyle = `rgb(${Math.round(40 + lit * 148)}, ${Math.round(98 + lit * 124)}, ${Math.round(156 + lit * 88)})`;
+          }
+          ctx.beginPath(); ctx.moveTo(p00.sx, p00.sy); ctx.lineTo(p10.sx, p10.sy); ctx.lineTo(p11.sx, p11.sy); ctx.lineTo(p01.sx, p01.sy); ctx.closePath(); ctx.fill();
+        }
+        ctx.strokeStyle = isCrown ? "rgba(224, 242, 254, 0.85)" : "rgba(241, 245, 249, 0.44)"; ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (let ai = 0; ai <= 8; ai++) { const pp = sfPt(f1, ai / 8); if (ai === 0) ctx.moveTo(pp.sx, pp.sy); else ctx.lineTo(pp.sx, pp.sy); }
+        ctx.stroke();
+      }
+      const topC = projectIso(sfCx, sfCz, 52 + sfH, camX, camZ);
+      ctx.fillStyle = "#e0f2fe"; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.ellipse(topC.sx, topC.sy, 34, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      // 2) West-Front: Full-Scale Iconic White Quartz Transamerica Pyramid (326px tall!)
+      const pyCx = bx + bw * 0.26, pyCz = cz + 6;
+      const pyB = [
+        projectIso(pyCx - 38, pyCz + 38, 52, camX, camZ), projectIso(pyCx + 38, pyCz + 38, 52, camX, camZ),
+        projectIso(pyCx + 38, pyCz - 38, 52, camX, camZ), projectIso(pyCx - 38, pyCz - 38, 52, camX, camZ)
+      ];
+      const pyTop = projectIso(pyCx, pyCz, 338, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#cbd5e1"; ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(pyB[3].sx, pyB[3].sy); ctx.lineTo(pyB[0].sx, pyB[0].sy); ctx.lineTo(pyTop.sx, pyTop.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#f1f5f9";
+      ctx.beginPath(); ctx.moveTo(pyB[0].sx, pyB[0].sy); ctx.lineTo(pyB[1].sx, pyB[1].sy); ctx.lineTo(pyTop.sx, pyTop.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      const wL0 = projectIso(pyCx - 34, pyCz + 12, 100, camX, camZ), wL1 = projectIso(pyCx - 20, pyCz + 12, 240, camX, camZ);
+      const wR0 = projectIso(pyCx + 34, pyCz + 12, 100, camX, camZ), wR1 = projectIso(pyCx + 20, pyCz + 12, 240, camX, camZ);
+      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 6.0;
+      ctx.beginPath(); ctx.moveTo(wL0.sx, wL0.sy); ctx.lineTo(wL1.sx, wL1.sy); ctx.moveTo(wR0.sx, wR0.sy); ctx.lineTo(wR1.sx, wR1.sy); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 256, "🏢 SALESFORCE TOWER 326m • SOMA", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    // === 16. CUPERTINO: MONUMENTAL FULL-BLOCK APPLE PARK "SPACESHIP" RING ===
+    if (style === "apple_park") {
+      drawPlazaBase("#1f5a30", "#cbd5e1", 0);
+      const rx = Math.min(156, bw * 0.44);
+      const ry = Math.min(78, bd * 0.44);
+      const shPt = projectIso(cx + 16, cz + 14, 1, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "rgba(9, 13, 22, 0.30)";
+      ctx.beginPath(); ctx.ellipse(shPt.sx, shPt.sy, rx + 8, ry + 5, 0, 0, Math.PI * 2); ctx.fill();
+      for (let h = 0; h <= 78; h += 5) {
+        const rp = projectIso(cx, cz, h, camX, camZ);
+        const isFin = h % 15 === 0, isRoof = h >= 75;
+        ctx.fillStyle = isRoof ? "#1e293b" : isFin ? "#f8fafc" : "#38bdf8";
+        ctx.strokeStyle = isRoof ? "#e2e8f0" : isFin ? "#94a3b8" : "#0369a1";
+        ctx.lineWidth = isFin || isRoof ? 2.2 : 1.1;
+        ctx.beginPath(); ctx.ellipse(rp.sx, rp.sy, isFin || isRoof ? rx + 4 : rx, isFin || isRoof ? ry + 2 : ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      const topC = projectIso(cx, cz, 78, camX, camZ);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.55)"; ctx.lineWidth = 1.4;
+      for (let a = 0; a < 24; a++) {
+        const ang = (a / 24) * Math.PI * 2;
+        ctx.beginPath(); ctx.moveTo(topC.sx + Math.cos(ang) * rx * 0.62, topC.sy + Math.sin(ang) * ry * 0.62); ctx.lineTo(topC.sx + Math.cos(ang) * rx, topC.sy + Math.sin(ang) * ry); ctx.stroke();
+      }
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.ellipse(topC.sx, topC.sy, rx + 4, ry + 2, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "#15803d"; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.ellipse(topC.sx, topC.sy, rx * 0.62, ry * 0.62, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#0ea5e9";
+      ctx.beginPath(); ctx.ellipse(topC.sx - 20, topC.sy + 5, 24, 12, 0, 0, Math.PI * 2); ctx.fill();
+      const rbCols = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#3b82f6", "#a855f7"];
+      for (let ri = 0; ri < rbCols.length; ri++) {
+        ctx.strokeStyle = rbCols[ri]; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(topC.sx + 20, topC.sy + 6, 20 - ri * 2.0, Math.PI, 0); ctx.stroke();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 140, "⭕ APPLE PARK • CUPERTINO", "#e2e8f0", "#f8fafc");
+      return;
+    }
+
+    // === 17. TORONTO: MONUMENTAL FULL-BLOCK 553m CN TOWER (510px TALL!) ===
+    if (style === "toronto_cn") {
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      drawIsoTexturedBox(ctx, bx + 28, bz + 20, 0, bw - 56, bd - 26, 58, {
+        topMat: "#e2e8f0", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      const b0 = projectIso(cx, cz, 44, camX, camZ), pod = projectIso(cx, cz, 332, camX, camZ), spacePod = projectIso(cx, cz, 404, camX, camZ), tip = projectIso(cx, cz, 514, camX, camZ);
+      ctx.save();
+      const sg = ctx.createLinearGradient(b0.sx - 34, b0.sy, b0.sx + 34, b0.sy);
+      sg.addColorStop(0, "#94a3b8"); sg.addColorStop(0.45, "#f1f5f9"); sg.addColorStop(1, "#64748b");
+      ctx.fillStyle = sg; ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(b0.sx - 36, b0.sy); ctx.lineTo(b0.sx + 36, b0.sy); ctx.lineTo(pod.sx + 12, pod.sy); ctx.lineTo(pod.sx - 12, pod.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.moveTo(b0.sx, b0.sy - 6); ctx.lineTo(pod.sx, pod.sy + 10); ctx.stroke();
+      ctx.fillStyle = "#e2e8f0"; ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.ellipse(pod.sx, pod.sy + 6, 52, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#0ea5e9"; ctx.beginPath(); ctx.ellipse(pod.sx, pod.sy, 48, 15, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.ellipse(pod.sx, pod.sy - 10, 38, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 11.0; ctx.beginPath(); ctx.moveTo(pod.sx, pod.sy - 16); ctx.lineTo(spacePod.sx, spacePod.sy); ctx.stroke();
+      ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(spacePod.sx, spacePod.sy, 20, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.moveTo(spacePod.sx, spacePod.sy - 6); ctx.lineTo(tip.sx, tip.sy); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 256, "🗼 CN TOWER 553m • TORONTO", "#ef4444", "#fee2e2");
+      return;
+    }
+
+    // === 18. SEOUL: MONUMENTAL FULL-BLOCK N SEOUL TOWER (460px) + SUNGNYEMUN GATE ===
+    if (style === "seoul_tower") {
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      // Towering N Seoul Tower rising behind Sungnyemun Gate!
+      const tX = bx + bw * 0.68, tZ = bz + 34;
+      const t0 = projectIso(tX, tZ, 24, camX, camZ), t1 = projectIso(tX, tZ, 336, camX, camZ), tTop = projectIso(tX, tZ, 464, camX, camZ);
+      ctx.save();
+      const sGrad = ctx.createLinearGradient(t0.sx - 16, t0.sy, t0.sx + 16, t0.sy);
+      sGrad.addColorStop(0, "#94a3b8"); sGrad.addColorStop(0.5, "#f8fafc"); sGrad.addColorStop(1, "#64748b");
+      ctx.fillStyle = sGrad; ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(t0.sx - 16, t0.sy); ctx.lineTo(t0.sx + 16, t0.sy); ctx.lineTo(t1.sx + 11, t1.sy); ctx.lineTo(t1.sx - 11, t1.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#0f172a"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.ellipse(t1.sx, t1.sy, 42, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#1e293b"; ctx.fillRect(t1.sx - 38, t1.sy - 36, 76, 36); ctx.strokeRect(t1.sx - 38, t1.sy - 36, 76, 36);
+      ctx.fillStyle = "#38bdf8"; ctx.fillRect(t1.sx - 34, t1.sy - 26, 68, 8);
+      ctx.fillStyle = "#ec4899"; ctx.fillRect(t1.sx - 34, t1.sy - 13, 68, 7);
+      ctx.fillStyle = "#e2e8f0"; ctx.beginPath(); ctx.ellipse(t1.sx, t1.sy - 36, 38, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 4.8; ctx.beginPath(); ctx.moveTo(t1.sx, t1.sy - 44); ctx.lineTo(tTop.sx, tTop.sy); ctx.stroke();
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.4; ctx.setLineDash([10, 10]); ctx.beginPath(); ctx.moveTo(t1.sx, t1.sy - 44); ctx.lineTo(tTop.sx, tTop.sy); ctx.stroke(); ctx.setLineDash([]);
+      ctx.restore();
+      // Full-Width Historic Sungnyemun Stone Gatehouse with Double Curved Dancheong Roof (walk-in [E]!)
+      drawIsoTexturedBox(ctx, bx + 20, frontZ - 92, 0, bw - 40, 86, 64, {
+        topMat: "#475569", wallMat: "masonry_wall", doorCenterX: doorX, isNight, shadow: true, relief: false
+      }, camX, camZ);
+      for (const [ry, pad, pk] of [[64, 4, 104], [104, 34, 142]]) {
+        const gL = projectIso(bx + 20 + pad, frontZ - 14, ry, camX, camZ), gR = projectIso(bx + bw - 20 - pad, frontZ - 14, ry, camX, camZ), gT = projectIso(cx, frontZ - 52, pk, camX, camZ);
+        ctx.save();
+        ctx.fillStyle = "#334155"; ctx.strokeStyle = "#15803d"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(gL.sx - 10, gL.sy - 3); ctx.lineTo(gR.sx + 10, gR.sy - 3); ctx.lineTo(gT.sx, gT.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      drawPlaque(cx, cz, 250, "🗼 N SEOUL TOWER • SEOUL", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    // === 19. AUCKLAND: MONUMENTAL FULL-BLOCK 328m SKY TOWER ===
+    if (style === "auckland_sky") {
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      drawIsoTexturedBox(ctx, bx + 16, bz + 16, 0, bw - 32, bd - 22, 58, {
+        topMat: "#cbd5e1", wallMat: "zurich_limestone", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      const b0 = projectIso(cx, cz, 48, camX, camZ), b1 = projectIso(cx, cz, 336, camX, camZ), bTop = projectIso(cx, cz, 466, camX, camZ);
+      ctx.save();
+      const sg = ctx.createLinearGradient(b0.sx - 18, b0.sy, b0.sx + 18, b0.sy);
+      sg.addColorStop(0, "#94a3b8"); sg.addColorStop(0.5, "#f8fafc"); sg.addColorStop(1, "#64748b");
+      ctx.fillStyle = sg; ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(b0.sx - 18, b0.sy); ctx.lineTo(b0.sx + 18, b0.sy); ctx.lineTo(b1.sx + 11, b1.sy); ctx.lineTo(b1.sx - 11, b1.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#0ea5e9"; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.ellipse(b1.sx, b1.sy + 6, 44, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#e2e8f0"; ctx.fillRect(b1.sx - 36, b1.sy - 20, 72, 24); ctx.strokeRect(b1.sx - 36, b1.sy - 20, 72, 24);
+      ctx.fillStyle = "#38bdf8"; ctx.fillRect(b1.sx - 32, b1.sy - 15, 64, 12);
+      ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.ellipse(b1.sx, b1.sy - 24, 30, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.moveTo(b1.sx, b1.sy - 34); ctx.lineTo(bTop.sx, bTop.sy); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 256, "🗼 SKY TOWER 328m • AUCKLAND", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    // === 20. ZÜRICH: MONUMENTAL FULL-BLOCK GROSSMÜNSTER (TWIN 4-TIER KARLSTURM & GLOCKENTURM — 380px!) ===
+    if (style === "zurich") {
+      drawPlazaBase("#d6d3cb", "#78716c", 0);
+      drawIsoTexturedBox(ctx, bx + 48, bz + 12, 0, bw - 96, bd - 24, 168, {
+        topMat: "terracotta_roof", wallMat: "zurich_limestone", roofStyle: "gable", roofMat: "terracotta_roof", roofH: 58,
+        windows: false, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      drawRoseWin(cx, frontZ - 11.4, 120, 20, "#e2e8f0", "#60a5fa");
+      // Twin 4-Tier Romanesque Limestone Towers (East FIRST, West SECOND!)
+      for (const tx of [bx + bw - 102, bx + 14]) {
+        const tw = 88;
+        drawIsoTexturedBox(ctx, tx, frontZ - 98, 0, tw, 88, 224, { topMat: "zurich_limestone", wallMat: "zurich_limestone", windows: false, shadow: true }, camX, camZ);
+        drawArchFront(tx + 24, frontZ - 9.4, 148, 38, 52, "#1e293b", "#e2e8f0", true);
+        drawIsoTexturedBox(ctx, tx + 10, frontZ - 88, 224, tw - 20, 68, 58, { topMat: "#d6d3d1", wallMat: "zurich_limestone", windows: false, shadow: false, relief: false }, camX, camZ);
+        const dp = projectIso(tx + tw * 0.5, frontZ - 54, 282, camX, camZ);
+        const dt = projectIso(tx + tw * 0.5, frontZ - 54, 372, camX, camZ);
+        ctx.save();
+        ctx.fillStyle = "#10b981"; ctx.strokeStyle = "#065f46"; ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(dp.sx - 30, dp.sy + 4);
+        ctx.bezierCurveTo(dp.sx - 38, dp.sy - 28, dp.sx - 16, dp.sy - 54, dt.sx, dt.sy);
+        ctx.bezierCurveTo(dp.sx + 16, dp.sy - 54, dp.sx + 38, dp.sy - 28, dp.sx + 30, dp.sy + 4);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(dt.sx, dt.sy - 5, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      drawPlaque(cx, cz, 250, "🏛️ GROSSMÜNSTER ZÜRICH", "#facc15", "#fef08a");
+      return;
+    }
+
+    // === 21. BASEL: MONUMENTAL FULL-BLOCK BASLER MÜNSTER (VOSGES RED SANDSTONE + COLORFUL GLAZED DIAMOND ROOF + 395px OPENWORK SPIRES!) ===
+    if (style === "basel") {
+      drawPlazaBase("#d6d3cb", "#78716c", 0);
+      drawIsoTexturedBox(ctx, bx + 48, bz + 12, 0, bw - 96, bd - 24, 168, {
+        topMat: "terracotta_roof", wallMat: "basel_redstone", roofStyle: "gable", roofMat: "terracotta_roof", roofH: 64,
+        windows: false, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Iconic Colorful Glazed Diamond Roof Tiles
+      const rfL = projectIso(bx + 52, bz + bd * 0.45, 224, camX, camZ);
+      const rfR = projectIso(bx + bw - 52, bz + bd * 0.45, 224, camX, camZ);
+      const rfBL = projectIso(bx + 52, frontZ - 16, 170, camX, camZ);
+      const rfBR = projectIso(bx + bw - 52, frontZ - 16, 170, camX, camZ);
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(rfL.sx, rfL.sy); ctx.lineTo(rfR.sx, rfR.sy); ctx.lineTo(rfBR.sx, rfBR.sy); ctx.lineTo(rfBL.sx, rfBL.sy); ctx.closePath(); ctx.clip();
+      const tileCols = ["#15803d", "#facc15", "#f8fafc", "#dc2626"];
+      for (let row = 0; row < 5; row++) {
+        for (let col = 0; col < 10; col++) {
+          const u = col / 10, v = row / 5;
+          const px = rfL.sx + (rfR.sx - rfL.sx) * u + (rfBL.sx - rfL.sx) * v;
+          const py = rfL.sy + (rfR.sy - rfL.sy) * u + (rfBL.sy - rfL.sy) * v;
+          ctx.fillStyle = tileCols[(row + col) % 4];
+          ctx.beginPath(); ctx.moveTo(px, py - 6); ctx.lineTo(px + 8, py); ctx.lineTo(px, py + 6); ctx.lineTo(px - 8, py); ctx.closePath(); ctx.fill();
+        }
+      }
+      ctx.restore();
+      drawRoseWin(cx, frontZ - 11.4, 122, 20, "#fca5a5", "#facc15");
+      // Twin Asymmetric Gothic Openwork Spires: Martinsturm (East) FIRST, Georgsturm (West) SECOND!
+      for (const [tx, th, spH] of [[bx + bw - 102, 236, 108], [bx + 14, 256, 124]]) {
+        const tw = 88;
+        drawIsoTexturedBox(ctx, tx, frontZ - 96, 0, tw, 86, th, { topMat: "basel_redstone", wallMat: "basel_redstone", windows: false, shadow: true }, camX, camZ);
+        drawArchFront(tx + 24, frontZ - 9.4, 152, 36, 54, "#1c1917", "#fca5a5", true);
+        const sb = projectIso(tx + tw * 0.5, frontZ - 54, th, camX, camZ);
+        const st = projectIso(tx + tw * 0.5, frontZ - 54, th + spH, camX, camZ);
+        ctx.save();
+        ctx.fillStyle = "#a84438"; ctx.strokeStyle = "#3b110d"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(sb.sx - 34, sb.sy + 6); ctx.lineTo(st.sx, st.sy); ctx.lineTo(sb.sx + 34, sb.sy + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "rgba(254, 226, 226, 0.62)"; ctx.lineWidth = 1.4;
+        for (const f of [0.25, 0.5, 0.72]) {
+          const wyS = sb.sy + (st.sy - sb.sy) * f, halfW = 32 * (1 - f);
+          ctx.beginPath(); ctx.moveTo(sb.sx - halfW, wyS); ctx.lineTo(sb.sx + halfW, wyS); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      drawPlaque(cx, cz, 250, "⛪ BASLER MÜNSTER", "#facc15", "#fef08a");
+      return;
+    }
+
+    // === 21a. ZÜRICH: MONUMENTAL FULL-BLOCK OPERNHAUS ZÜRICH (FELLNER & HELMER, 1891 — SECHSELÄUTENPLATZ!) ===
+    // Faithful wide horizontal Neo-Baroque cream-white palace: silvery-grey Vals quartzite Sechseläutenplatz
+    // carpet, raised dark-slate stage fly-tower (Bühnenturm), twin flanking corner pavilions crowned by
+    // convex Pizrog slate Neo-Baroque mansard domes (Welsche Hauben), composer bust niches (Mozart/Wagner/
+    // Goethe/Schiller), triple rusticated carriage portico, balustraded promenade terrace, 3 tall arched
+    // chandelier-lit foyer windows framed by paired white Corinthian columns, classical triangular pediment
+    // (Dreiecksgiebel) with sculpted allegorical tympanum & gilded apex statue group!
+    if (style === "opernhaus") {
+      // 1) Sechseläutenplatz Silvery-Grey Vals Quartzite Stone Carpet (narrow strip paving!)
+      drawPlazaBase("#b4bec7", "#64748b", 0);
+      ctx.save();
+      ctx.strokeStyle = "rgba(71, 85, 105, 0.24)";
+      ctx.lineWidth = 1.0;
+      for (let zi = 1; zi < 10; zi++) {
+        const zz = bz + (zi * bd) / 10;
+        const qL = projectIso(bx + 2, zz, 1.2, camX, camZ);
+        const qR = projectIso(bx + bw - 2, zz, 1.2, camX, camZ);
+        ctx.beginPath(); ctx.moveTo(qL.sx, qL.sy); ctx.lineTo(qR.sx, qR.sy); ctx.stroke();
+      }
+      ctx.restore();
+
+      // 2) Raised Rear Stage Fly-Tower (Bühnenturm) in Pale Cream Limestone + Steep Dark Pizrog Negra Slate Roof!
+      const flyX = bx + 84, flyW = bw - 168, flyZ = bz + 8, flyD = 56, flyH = 178;
+      drawIsoTexturedBox(ctx, flyX, flyZ, 96, flyW, flyD, flyH - 96, {
+        topMat: "#283342", wallUMat: "#edeae2", wallVMat: "#d4cfc2", windows: false, isNight, shadow: false, relief: false
+      }, camX, camZ);
+      // Tall classical arched stage-house clerestory windows on Bühnenturm
+      for (let wi = 0; wi < 4; wi++) {
+        drawArchFront(flyX + 20 + wi * 42, flyZ + flyD + 0.5, 128, 22, 34, isNight ? "#fef08a" : "#475569", "#ffffff", false);
+      }
+      // Steep Charcoal-Slate Pizrog Negra Hipped Roof + Classical Rear Pediment atop Bühnenturm (ZERO chimneys!)
+      const flFL = projectIso(flyX - 4, flyZ + flyD + 4, flyH, camX, camZ);
+      const flFR = projectIso(flyX + flyW + 4, flyZ + flyD + 4, flyH, camX, camZ);
+      const flBL = projectIso(flyX - 4, flyZ - 2, flyH, camX, camZ);
+      const flBR = projectIso(flyX + flyW + 4, flyZ - 2, flyH, camX, camZ);
+      const flTL = projectIso(flyX + 28, flyZ + flyD * 0.5, flyH + 42, camX, camZ);
+      const flTR = projectIso(flyX + flyW - 28, flyZ + flyD * 0.5, flyH + 42, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(flBL.sx, flBL.sy); ctx.lineTo(flFL.sx, flFL.sy); ctx.lineTo(flTL.sx, flTL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#2b3748";
+      ctx.beginPath(); ctx.moveTo(flFL.sx, flFL.sy); ctx.lineTo(flFR.sx, flFR.sy); ctx.lineTo(flTR.sx, flTR.sy); ctx.lineTo(flTL.sx, flTL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#334155";
+      ctx.beginPath(); ctx.moveTo(flTL.sx, flTL.sy); ctx.lineTo(flTR.sx, flTR.sy); ctx.lineTo(flBR.sx, flBR.sy); ctx.lineTo(flBL.sx, flBL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Decorative zinc ridge cresting along Bühnenturm peak
+      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(flTL.sx, flTL.sy - 2); ctx.lineTo(flTR.sx, flTR.sy - 2); ctx.stroke();
+      ctx.restore();
+
+      // 3) Wide Symmetrical Main Neo-Baroque Palace Wings (Spans nearly FULL 358px block — authentic horizontal proportions!)
+      // Drawn in strict 45° Iso Painter's Order: East Wing + East Pavilion FIRST, Main Body SECOND, West Pavilion THIRD, Central Portico LAST!
+      const wingZ = bz + 44, wingD = bd - 74, wingH = 112;
+      const wingFrontZ = wingZ + wingD;
+
+      const drawCornerPavilion = (px, pw) => {
+        // Pale rusticated light-grey stone base (y = 0..42)
+        drawIsoTexturedBox(ctx, px, wingZ - 4, 0, pw, wingD + 12, 42, {
+          topMat: "#d8d4ca", wallUMat: "#dcd8cf", wallVMat: "#beb9ae", windows: false, isNight, shadow: true, relief: false
+        }, camX, camZ);
+        // Bright Cream-White Neo-Baroque Piano Nobile & Attic (y = 42..118)
+        drawIsoTexturedBox(ctx, px, wingZ - 4, 42, pw, wingD + 12, 76, {
+          topMat: "#283342", wallUMat: "#f6f3ec", wallVMat: "#dad5c9", windows: false, isNight, shadow: false, relief: false
+        }, camX, camZ);
+        const pfz = wingZ + wingD + 8.6;
+        // Ground-floor rusticated semicircular arch + upper classical arched window + sculpted composer bust niche!
+        drawArchFront(px + 14, pfz, 4, 24, 32, "#292524", "#ffffff", false);
+        drawArchFront(px + pw - 38, pfz, 4, 24, 32, "#292524", "#ffffff", false);
+        drawArchFront(px + 14, pfz, 54, 24, 42, isNight ? "#fef08a" : "#334155", "#ffffff", false);
+        drawArchFront(px + pw - 38, pfz, 54, 24, 42, isNight ? "#fef08a" : "#334155", "#ffffff", false);
+        // Sculpted Composer / Poet Bust Niche (Mozart, Wagner, Weber, Schiller, Goethe, Shakespeare!)
+        const bustP = projectIso(px + pw * 0.5, pfz + 0.6, 76, camX, camZ);
+        ctx.save();
+        ctx.fillStyle = "#c8c2b6"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(bustP.sx, bustP.sy, 7.5, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(bustP.sx, bustP.sy - 3, 4.0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(bustP.sx - 4.5, bustP.sy + 1, 9, 6);
+        // Horizontal Neo-Classical stone cornice & white rooftop balustrade + urns!
+        const cL = projectIso(px - 2, pfz + 0.8, 118, camX, camZ), cR = projectIso(px + pw + 2, pfz + 0.8, 118, camX, camZ);
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4.2;
+        ctx.beginPath(); ctx.moveTo(cL.sx, cL.sy); ctx.lineTo(cR.sx, cR.sy); ctx.stroke();
+        // Fellner & Helmer Iconic Convex Curved Dark-Slate Neo-Baroque Pavilion Mansard Dome (Welsche Haube)!
+        const dmL = projectIso(px - 2, wingZ + wingD + 8, 118, camX, camZ);
+        const dmR = projectIso(px + pw + 2, wingZ + wingD + 8, 118, camX, camZ);
+        const dmBL = projectIso(px - 2, wingZ - 4, 118, camX, camZ);
+        const dmTopL = projectIso(px + 18, wingZ + wingD * 0.48, 166, camX, camZ);
+        const dmTopR = projectIso(px + pw - 18, wingZ + wingD * 0.48, 166, camX, camZ);
+        ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(dmBL.sx, dmBL.sy); ctx.quadraticCurveTo(dmBL.sx + 4, dmTopL.sy + 14, dmTopL.sx, dmTopL.sy);
+        ctx.lineTo(dmL.sx, dmL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        const slateG = ctx.createLinearGradient(dmL.sx, dmTopL.sy, dmR.sx, dmL.sy);
+        slateG.addColorStop(0, "#334155"); slateG.addColorStop(0.5, "#263242"); slateG.addColorStop(1, "#1e293b");
+        ctx.fillStyle = slateG;
+        ctx.beginPath();
+        ctx.moveTo(dmL.sx, dmL.sy);
+        ctx.quadraticCurveTo(dmL.sx + 6, dmTopL.sy + 12, dmTopL.sx, dmTopL.sy);
+        ctx.lineTo(dmTopR.sx, dmTopR.sy);
+        ctx.quadraticCurveTo(dmR.sx - 6, dmTopR.sy + 12, dmR.sx, dmR.sy);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Ornate zinc cresting & twin gilded dome finials + white oval mansard dormer oculus!
+        ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(dmTopL.sx, dmTopL.sy - 2); ctx.lineTo(dmTopR.sx, dmTopR.sy - 2); ctx.stroke();
+        ctx.fillStyle = "#eab308";
+        ctx.beginPath(); ctx.arc(dmTopL.sx, dmTopL.sy - 6, 3.2, 0, Math.PI * 2); ctx.arc(dmTopR.sx, dmTopR.sy - 6, 3.2, 0, Math.PI * 2); ctx.fill();
+        const ocP = projectIso(px + pw * 0.5, wingZ + wingD + 2, 140, camX, camZ);
+        ctx.fillStyle = isNight ? "#fef08a" : "#0f172a"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(ocP.sx, ocP.sy, 7.5, 9.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      };
+
+      // East Pavilion FIRST (+wx), Main Recessed Gallery Body SECOND, West Pavilion THIRD (-wx)
+      drawCornerPavilion(bx + bw - 92, 82);
+      drawIsoTexturedBox(ctx, bx + 86, wingZ, 0, bw - 172, wingD, wingH, {
+        topMat: "#2b3748", wallUMat: "#f5f2ea", wallVMat: "#dad5c9", windows: false, isNight, shadow: false, relief: false
+      }, camX, camZ);
+      drawCornerPavilion(bx + 10, 82);
+
+      // 4) GRAND PROJECTING CENTRAL NEO-BAROQUE PORTICO (MITTELRISALIT + TRIPLE CARRIAGE LOGGIA + CORINTHIAN COLUMNS + TRIANGULAR PEDIMENT!)
+      const portW = 166, portX = cx - portW * 0.5, portZ = wingFrontZ - 14, portD = frontZ - 4 - portZ;
+      const portFz = portZ + portD + 0.6;
+      // 4a) Ground-Floor Rusticated Triple Carriage Entry Portico (Vorbau, y = 0..46) supporting the open Grand Balcony Terrace!
+      drawIsoTexturedBox(ctx, portX - 4, portZ + 8, 0, portW + 8, portD, 46, {
+        topMat: "#ebe7de", wallUMat: "#dedad0", wallVMat: "#c4bfb4", windows: false, doorCenterX: doorX, isNight, shadow: true, relief: false
+      }, camX, camZ);
+      // Three Grand Semicircular Entry Arches across the Ground Portico (left & right flanking arches + central [E] entry!)
+      drawArchFront(portX + 10, portFz, 2, 40, 38, "#1c1917", "#f8fafc", false);
+      drawArchFront(portX + portW - 50, portFz, 2, 40, 38, "#1c1917", "#f8fafc", false);
+      // Crisp White Stone Balustrade crowning the Projecting Grand Balcony Terrace (y = 46..56)!
+      ctx.save();
+      const balL = projectIso(portX - 4, portFz + 0.4, 54, camX, camZ), balR = projectIso(portX + portW + 4, portFz + 0.4, 54, camX, camZ);
+      const balBL = projectIso(portX - 4, portFz + 0.4, 46, camX, camZ), balBR = projectIso(portX + portW + 4, portFz + 0.4, 46, camX, camZ);
+      ctx.fillStyle = "#f8f6f0"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(balBL.sx, balBL.sy); ctx.lineTo(balBR.sx, balBR.sy); ctx.lineTo(balR.sx, balR.sy); ctx.lineTo(balL.sx, balL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.2;
+      for (let bi = 1; bi < 14; bi++) {
+        const u = bi / 14;
+        ctx.beginPath();
+        ctx.moveTo(balBL.sx + (balBR.sx - balBL.sx) * u, balBL.sy + (balBR.sy - balBL.sy) * u);
+        ctx.lineTo(balL.sx + (balR.sx - balL.sx) * u, balL.sy + (balR.sy - balL.sy) * u);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 4b) Upper Piano Nobile Grand Foyer Loggia (y = 46..126) set gracefully behind the Balustraded Terrace!
+      const logFz = portFz - 10;
+      drawIsoTexturedBox(ctx, portX, portZ - 4, 46, portW, Math.max(24, portD - 8), 80, {
+        topMat: "#283342", wallUMat: "#faf8f2", wallVMat: "#dfd9cc", windows: false, isNight, shadow: false, relief: false
+      }, camX, camZ);
+      // 3 Stately Tall Semicircular Arched Foyer Windows Glowing with Warm Crystal-Chandelier Gold!
+      for (let ai = 0; ai < 3; ai++) {
+        const ax = portX + 20 + ai * 46;
+        drawArchFront(ax, logFz + 0.6, 54, 34, 54, isNight ? "#fde047" : "#fef3c7", "#ffffff", false);
+        // Subtle window mullion bars & warm interior chandelier sparkle
+        const wp = projectIso(ax + 17, logFz + 0.9, 82, camX, camZ);
+        ctx.save();
+        ctx.strokeStyle = "rgba(180, 83, 9, 0.35)"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(wp.sx, wp.sy - 20); ctx.lineTo(wp.sx, wp.sy + 20); ctx.moveTo(wp.sx - 11, wp.sy); ctx.lineTo(wp.sx + 11, wp.sy); ctx.stroke();
+        ctx.restore();
+      }
+      // 4 Pairs of Fluted White Corinthian Columns with Gilded Capitals & Deep Crimson Opernhaus Banners!
+      ctx.save();
+      for (const colOff of [10, 58, 108, 156]) {
+        for (const sub of [-3.2, 3.2]) {
+          const cb = projectIso(portX + colOff + sub, logFz + 2.4, 52, camX, camZ);
+          const ct = projectIso(portX + colOff + sub, logFz + 2.4, 118, camX, camZ);
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3.8;
+          ctx.beginPath(); ctx.moveTo(cb.sx, cb.sy); ctx.lineTo(ct.sx, ct.sy); ctx.stroke();
+          ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.0;
+          ctx.beginPath(); ctx.moveTo(cb.sx + 1.5, cb.sy); ctx.lineTo(ct.sx + 1.5, ct.sy); ctx.stroke();
+          // Gilded Corinthian capital
+          ctx.fillStyle = "#eab308";
+          ctx.fillRect(ct.sx - 3.2, ct.sy - 3, 6.4, 4.5);
+        }
+      }
+      // Subtle Royal Crimson-and-Gold Opernhaus Facade Banners flanking the Central Loggia
+      for (const bOff of [14, 152]) {
+        const bnT = projectIso(portX + bOff, logFz + 3.2, 108, camX, camZ);
+        ctx.fillStyle = "#991b1b"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.1;
+        ctx.fillRect(bnT.sx - 3.5, bnT.sy, 7, 26); ctx.strokeRect(bnT.sx - 3.5, bnT.sy, 7, 26);
+      }
+
+      // 4c) Bold Classical Entablature & SIGNATURE TRIANGULAR PEDIMENT (DREIECKSGIEBEL) + Sculpted Tympanum & Allegorical Roof Statuary!
+      const entL = projectIso(portX - 6, logFz + 2.0, 126, camX, camZ);
+      const entR = projectIso(portX + portW + 6, logFz + 2.0, 126, camX, camZ);
+      const pedTop = projectIso(cx, logFz + 2.0, 168, camX, camZ);
+      // Deep projecting white cornice bar
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 6.0;
+      ctx.beginPath(); ctx.moveTo(entL.sx, entL.sy); ctx.lineTo(entR.sx, entR.sy); ctx.stroke();
+      // Crisp Triangular Classical Pediment (Dreiecksgiebel!)
+      ctx.fillStyle = "#f6f3ec"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(entL.sx, entL.sy); ctx.lineTo(pedTop.sx, pedTop.sy); ctx.lineTo(entR.sx, entR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Recessed sculpted Neo-Baroque Tympanum Relief inside the Pediment Triangle
+      const inL = projectIso(portX + 14, logFz + 2.2, 130, camX, camZ);
+      const inR = projectIso(portX + portW - 14, logFz + 2.2, 130, camX, camZ);
+      const inT = projectIso(cx, logFz + 2.2, 158, camX, camZ);
+      ctx.fillStyle = "#dfd9cb"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(inL.sx, inL.sy); ctx.lineTo(inT.sx, inT.sy); ctx.lineTo(inR.sx, inR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Sculptural Muse & Music Relief + Gilded Apex Allegorical Statue Group & Flanking Acroteria Urns!
+      ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#78716c"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(inT.sx, (inT.sy + inL.sy) * 0.56, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Apex Allegorical Statue Group atop the Pediment
+      ctx.fillStyle = "#f1ece1"; ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(pedTop.sx, pedTop.sy - 12, 8, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath(); ctx.arc(pedTop.sx, pedTop.sy - 26, 4.8, 0, Math.PI * 2); ctx.fill(); // Golden Lyre Halo!
+      // Flanking Pediment Acroteria Stone Urns
+      for (const ep of [entL, entR]) {
+        ctx.fillStyle = "#f8f6f0"; ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(ep.sx, ep.sy - 9, 4.5, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+
+      drawPlaque(cx, cz, 232, "🎭 OPERNHAUS ZÜRICH • SECHSELÄUTENPLATZ", "#facc15", "#fef08a");
+      return;
+    }
+
+    // === 21a2. ZÜRICH: MONUMENTAL FULL-BLOCK ETH ZÜRICH HAUPTGEBÄUDE (GOTTFRIED SEMPER 1858–1864 & GUSTAV GULL 1915–1925 — POLYTERRASSE!) ===
+    // Authentic Berner greenish-ochre sandstone / Kunststein Italian Renaissance Revival palace:
+    // elevated Polyterrasse granite balcony & gilded 1868 Semper entrance candelabras, wide symmetrical
+    // 3-tier facade with projecting corner pavilions (Eckrisalite), central Semper triumphal-arch loggia
+    // framed by paired Ionic/Corinthian columns & balustraded Renaissance attic ("ETH ZÜRICH"), and
+    // Gustav Gull's tall octagonal sandstone drum + dark weathered-bronze ribbed cupola dome & lantern!
+    if (style === "eth_dome") {
+      // 1) Elevated Polyterrasse Warm Granite Stone Plinth
+      drawPlazaBase("#c3c7cc", "#64748b", 0);
+      ctx.save();
+      ctx.strokeStyle = "rgba(71, 85, 105, 0.22)"; ctx.lineWidth = 1.0;
+      for (let zi = 1; zi < 8; zi++) {
+        const zz = bz + (zi * bd) / 8;
+        const pL = projectIso(bx + 2, zz, 1.2, camX, camZ), pR = projectIso(bx + bw - 2, zz, 1.2, camX, camZ);
+        ctx.beginPath(); ctx.moveTo(pL.sx, pL.sy); ctx.lineTo(pR.sx, pR.sy); ctx.stroke();
+      }
+      ctx.restore();
+
+      const wingZ = bz + 26, wingD = bd - 44, wingH = 122;
+      const wingFrontZ = wingZ + wingD;
+
+      // 2) Wide Symmetrical Renaissance Revival Palace Wings (Berner Greenish-Ochre Sandstone #cfc8b6 / #b2aa96)
+      // Strict 45° Iso Painter's Order: East Corner Pavilion FIRST, Recessed Main Palace Body SECOND, West Corner Pavilion THIRD!
+      const drawEthCornerPavilion = (px, pw) => {
+        // Heavy rusticated stone base (Sockelgeschoss, y=0..42)
+        drawIsoTexturedBox(ctx, px, wingZ - 6, 0, pw, wingD + 12, 42, {
+          topMat: "#c2bba8", wallUMat: "#c4bdb0", wallVMat: "#a69e8e", windows: false, isNight, shadow: true, relief: false
+        }, camX, camZ);
+        // Upper 2 Renaissance tiers in warm Berner sandstone (y=42..126)
+        drawIsoTexturedBox(ctx, px, wingZ - 6, 42, pw, wingD + 12, 84, {
+          topMat: "#334155", wallUMat: "#d4cebc", wallVMat: "#b4ac98", windows: false, isNight, shadow: false, relief: false
+        }, camX, camZ);
+        const pfz = wingZ + wingD + 6.6;
+        // Rhythmic Renaissance ground arches + Piano Nobile arched windows + 3rd floor pedimented windows
+        for (const wxOff of [14, pw - 36]) {
+          drawArchFront(px + wxOff, pfz, 4, 22, 30, "#1e293b", "#e8e3d5", false);
+          drawArchFront(px + wxOff, pfz, 52, 22, 30, isNight ? "#fef08a" : "#334155", "#f4f0e4", false);
+          drawArchFront(px + wxOff, pfz, 92, 22, 24, isNight ? "#fef08a" : "#334155", "#f4f0e4", false);
+        }
+        // Horizontal sandstone cornice & low-slope Renaissance slate hipped roof
+        const rFL = projectIso(px - 2, wingZ + wingD + 8, 126, camX, camZ);
+        const rFR = projectIso(px + pw + 2, wingZ + wingD + 8, 126, camX, camZ);
+        const rBL = projectIso(px - 2, wingZ - 6, 126, camX, camZ);
+        const rTL = projectIso(px + 14, wingZ + wingD * 0.45, 148, camX, camZ);
+        const rTR = projectIso(px + pw - 14, wingZ + wingD * 0.45, 148, camX, camZ);
+        ctx.save();
+        ctx.fillStyle = "#334155"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(rBL.sx, rBL.sy); ctx.lineTo(rFL.sx, rFL.sy); ctx.lineTo(rTL.sx, rTL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#475569";
+        ctx.beginPath(); ctx.moveTo(rFL.sx, rFL.sy); ctx.lineTo(rFR.sx, rFR.sy); ctx.lineTo(rTR.sx, rTR.sy); ctx.lineTo(rTL.sx, rTL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      };
+
+      drawEthCornerPavilion(bx + bw - 90, 82);
+      // Recessed main gallery connecting wings
+      drawIsoTexturedBox(ctx, bx + 84, wingZ, 0, bw - 168, wingD, wingH, {
+        topMat: "#334155", wallUMat: "#cfc8b6", wallVMat: "#b0a894", windows: false, isNight, shadow: false, relief: false
+      }, camX, camZ);
+      drawEthCornerPavilion(bx + 8, 82);
+
+      // 3) GUSTAV GULL'S ICONIC CENTRAL DOME (KUPPELBAU, 1915–1925) RISING GRANDLY AT CENTER (y = 120..308)!
+      // 3a) Monumental Octagonal Sandstone Drum (Tambour) pierced by tall arched clerestory windows
+      const dmW = 104, dmD = 76;
+      drawIsoTexturedBox(ctx, cx - dmW * 0.5, cz - dmD * 0.5 - 10, 120, dmW, dmD, 46, {
+        topMat: "#38414a", wallUMat: "#d8d2c2", wallVMat: "#b8b09c", windows: false, isNight, shadow: false, relief: false
+      }, camX, camZ);
+      for (let wi = 0; wi < 4; wi++) {
+        drawArchFront(cx - dmW * 0.5 + 12 + wi * 22, cz + dmD * 0.5 - 9.4, 126, 14, 30, isNight ? "#fef08a" : "#334155", "#f5f1e6", false);
+      }
+      // 3b) Distinctive Tall DARK WEATHERED-BRONZE / CHARCOAL-COPPER RIBBED CUPOLA DOME (distinct from UZH's greener dome!)
+      const domeB = projectIso(cx, cz - 10, 166, camX, camZ);
+      const domeT = projectIso(cx, cz - 10, 254, camX, camZ);
+      ctx.save();
+      const dGrad = ctx.createLinearGradient(domeB.sx - 56, domeT.sy, domeB.sx + 56, domeB.sy);
+      dGrad.addColorStop(0, "#4b5563"); dGrad.addColorStop(0.42, "#374151"); dGrad.addColorStop(0.76, "#27303a"); dGrad.addColorStop(1, "#1f2937");
+      ctx.fillStyle = dGrad; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(domeB.sx - 56, domeB.sy + 4);
+      ctx.quadraticCurveTo(domeB.sx - 54, domeT.sy + 26, domeT.sx, domeT.sy);
+      ctx.quadraticCurveTo(domeB.sx + 54, domeT.sy + 26, domeB.sx + 56, domeB.sy + 4);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Crisp Raised Architectural Cupola Ribs
+      ctx.strokeStyle = "rgba(203, 213, 225, 0.45)"; ctx.lineWidth = 1.5;
+      for (const ribF of [-0.62, -0.26, 0.26, 0.62]) {
+        ctx.beginPath();
+        ctx.moveTo(domeB.sx + ribF * 54, domeB.sy + 2);
+        ctx.quadraticCurveTo(domeB.sx + ribF * 40, domeT.sy + 24, domeT.sx, domeT.sy);
+        ctx.stroke();
+      }
+      // Graceful Classical Sandstone Cupola Lantern + Bronze Cap + Finial + Swiss Flag!
+      ctx.fillStyle = "#e8e3d5"; ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.6;
+      ctx.fillRect(domeT.sx - 13, domeT.sy - 26, 26, 26); ctx.strokeRect(domeT.sx - 13, domeT.sy - 26, 26, 26);
+      ctx.fillStyle = isNight ? "#fef08a" : "#334155";
+      ctx.fillRect(domeT.sx - 8, domeT.sy - 21, 5, 16); ctx.fillRect(domeT.sx + 3, domeT.sy - 21, 5, 16);
+      ctx.fillStyle = "#374151"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(domeT.sx, domeT.sy - 26, 13, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(domeT.sx, domeT.sy - 39); ctx.lineTo(domeT.sx, domeT.sy - 56); ctx.stroke();
+      // Crisp Swiss Cross Flag fluttering beside the ETH lantern finial
+      ctx.fillStyle = "#dc2626"; ctx.fillRect(domeT.sx + 1, domeT.sy - 55, 16, 11);
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(domeT.sx + 7.5, domeT.sy - 53, 3, 7); ctx.fillRect(domeT.sx + 5.5, domeT.sy - 51, 7, 3);
+      ctx.restore();
+
+      // 4) SEMPER'S MONUMENTAL CENTRAL TRIUMPHAL-ARCH PROJECTION (MITTELRISALIT — TRIPLE PORTAL, IONIC COLONNADE LOGGIA & BALUSTRADED RENAISSANCE ATTIC!)
+      const cenW = 154, cenX = cx - cenW * 0.5, cenZ = wingFrontZ - 16, cenD = frontZ - 4 - cenZ;
+      const cenFz = cenZ + cenD + 0.6;
+      // Rusticated Ground-Floor Triple Entry Base (y = 0..44)
+      drawIsoTexturedBox(ctx, cenX, cenZ, 0, cenW, cenD, 44, {
+        topMat: "#cfc8b6", wallUMat: "#c8c1b0", wallVMat: "#aba390", windows: false, doorCenterX: doorX, isNight, shadow: true, relief: false
+      }, camX, camZ);
+      drawArchFront(cenX + 10, cenFz, 2, 36, 36, "#1c1917", "#ede8da", false);
+      drawArchFront(cenX + cenW - 46, cenFz, 2, 36, 36, "#1c1917", "#ede8da", false);
+
+      // Upper Semper Grand Renaissance Loggia & Attic (y = 44..136)
+      drawIsoTexturedBox(ctx, cenX, cenZ, 44, cenW, cenD, 92, {
+        topMat: "#d8d2c2", wallUMat: "#dad4c3", wallVMat: "#b8b09c", windows: false, isNight, shadow: false, relief: false
+      }, camX, camZ);
+      // 3 Grand Semicircular Arched Renaissance Loggia Bays with Warm Sgraffito Arch Spandrels!
+      for (let li = 0; li < 3; li++) {
+        const ax = cenX + 18 + li * 42;
+        drawArchFront(ax, cenFz + 0.4, 52, 32, 58, isNight ? "#fef08a" : "#1e293b", "#f4f0e4", false);
+      }
+      // 4 Pairs of Monumental Fluted Sandstone Ionic/Corinthian Columns!
+      ctx.save();
+      for (const colOff of [10, 54, 100, 144]) {
+        for (const sub of [-2.8, 2.8]) {
+          const cb = projectIso(cenX + colOff + sub, cenFz + 2.0, 48, camX, camZ);
+          const ct = projectIso(cenX + colOff + sub, cenFz + 2.0, 118, camX, camZ);
+          ctx.strokeStyle = "#f2eee2"; ctx.lineWidth = 3.6;
+          ctx.beginPath(); ctx.moveTo(cb.sx, cb.sy); ctx.lineTo(ct.sx, ct.sy); ctx.stroke();
+          ctx.fillStyle = "#e2dccb"; ctx.fillRect(ct.sx - 3.2, ct.sy - 2.5, 6.4, 4);
+        }
+      }
+      // Crisp Classical Entablature Cornice + Balustraded Renaissance Attic (authentic flat Semper attic crown!)
+      const cL = projectIso(cenX - 4, cenFz + 1.8, 122, camX, camZ), cR = projectIso(cenX + cenW + 4, cenFz + 1.8, 122, camX, camZ);
+      const aL = projectIso(cenX + 2, cenFz + 1.8, 138, camX, camZ), aR = projectIso(cenX + cenW - 2, cenFz + 1.8, 138, camX, camZ);
+      ctx.strokeStyle = "#f5f1e6"; ctx.lineWidth = 5.0;
+      ctx.beginPath(); ctx.moveTo(cL.sx, cL.sy); ctx.lineTo(cR.sx, cR.sy); ctx.stroke();
+      ctx.strokeStyle = "#e8e3d5"; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(aL.sx, aL.sy); ctx.lineTo(aR.sx, aR.sy); ctx.stroke();
+      // Subtle "ETH ZÜRICH" Classical Stone Attic Inscription + Twin Gilded Semper 1868 Polyterrasse Entrance Candelabras!
+      if (Z.drawCrispText) {
+        const txtP = projectIso(cx, cenFz + 2.2, 129, camX, camZ);
+        Z.drawCrispText(ctx, "E T H   Z Ü R I C H", txtP.sx, txtP.sy + 3, { size: 7.4, align: "center", family: Z.FONT_MONO, color: "#334155", outline: null });
+      }
+      for (const candX of [cenX - 18, cenX + cenW + 18]) {
+        const cb0 = projectIso(candX, frontZ + 2, 2, camX, camZ), cb1 = projectIso(candX, frontZ + 2, 36, camX, camZ);
+        ctx.strokeStyle = "#ca8a04"; ctx.lineWidth = 3.0;
+        ctx.beginPath(); ctx.moveTo(cb0.sx, cb0.sy); ctx.lineTo(cb1.sx, cb1.sy); ctx.stroke();
+        ctx.fillStyle = "#fef08a"; ctx.strokeStyle = "#a16207"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(cb1.sx, cb1.sy - 3, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+
+      drawPlaque(cx, cz, 250, o.label || "🏛️ ETH ZÜRICH • HAUPTGEBÄUDE", "#facc15", "#fef08a");
+      return;
+    }
+
+    // === 21a3. ETH HÖNGGERBERG CAMPUS — SCIENCE CITY (HCI CHEMISTRY COMB LABS + HIT E-SCIENCE LAB + WOLFGANG-PAULI-STRASSE!) ===
+    if (style === "eth_honggerberg") {
+      // Modernist Campus Granite Promenade + Wolfgang-Pauli-Strasse Green Sponge-City Rainwater Beds
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      drawPlazaBase("#2f6f3e", "#166534", 8);
+      drawPlazaBase("#d6dce2", "#94a3b8", 16);
+      // 1) Iconic Comb-Shaped HCI Building (Chemistry & Applied Biosciences — 3 Sleek Parallel Lab Fingers framing Green Courtyards!)
+      // Drawn strictly East-to-West (+wx FIRST, -wx LAST): Spine + 3 Lab Wings!
+      drawIsoTexturedBox(ctx, bx + 12, bz + 12, 0, bw - 24, 46, 132, {
+        topMat: "#475569", wallUMat: "#e2e8f0", wallVMat: "#cbd5e1", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      const fingers = [
+        { fx: bx + bw - 92, fw: 78, h: 124, louverCol: "#0284c7" }, // East HCI Chemistry Finger
+        { fx: bx + 138,     fw: 82, h: 148, louverCol: "#0d9488", isHit: true }, // Center HIT E-Science Lab (Baumschlager Eberle — Minergie Glass & White Concrete!)
+        { fx: bx + 14,      fw: 78, h: 124, louverCol: "#ea580c" }  // West HCI Life Sciences Finger
+      ];
+      for (const fg of fingers) {
+        drawIsoTexturedBox(ctx, fg.fx, bz + 54, 0, fg.fw, bd - 60, fg.h, {
+          topMat: fg.isHit ? "#22c55e" : "#64748b",
+          wallUMat: fg.isHit ? "#f8fafc" : "#e2e8f0",
+          wallVMat: fg.isHit ? "#cbd5e1" : "#94a3b8",
+          windows: true, doorCenterX: fg.isHit ? doorX : null, isNight, shadow: true
+        }, camX, camZ);
+        // Motorized Anodized Swiss Solar-Shading Louvres & Crisp Minergie Concrete Floor Bands!
+        ctx.save();
+        const fz = frontZ - 5.2;
+        for (let yy = 32; yy < fg.h - 10; yy += 24) {
+          const a = projectIso(fg.fx + 2, fz, yy, camX, camZ), b = projectIso(fg.fx + fg.fw - 2, fz, yy, camX, camZ);
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+        }
+        // Colorful anodized sun-shading accent strip (ETH Science City signature!)
+        const s0 = projectIso(fg.fx + 4, fz + 0.4, fg.h - 16, camX, camZ), s1 = projectIso(fg.fx + fg.fw - 4, fz + 0.4, fg.h - 16, camX, camZ);
+        ctx.strokeStyle = fg.louverCol; ctx.lineWidth = 4.5;
+        ctx.beginPath(); ctx.moveTo(s0.sx, s0.sy); ctx.lineTo(s1.sx, s1.sy); ctx.stroke();
+        ctx.restore();
+      }
+      // Lush green courtyard trees nestled inside the HCI comb courtyards!
+      ctx.save();
+      for (const tx of [bx + 112, bx + 244]) {
+        const tp = projectIso(tx, frontZ - 26, 14, camX, camZ);
+        ctx.fillStyle = "#15803d"; ctx.beginPath(); ctx.arc(tp.sx, tp.sy - 8, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.arc(tp.sx - 3, tp.sy - 11, 7, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 224, o.label || "🔬 ETH HÖNGGERBERG • HCI & HIT", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    // === 21a4. ETH HÖNGGERBERG SW: HPH / HPP STEINER PHYSICS PAVILION (1960s SWISS RATIONALIST MODULAR GRID!) ===
+    if (style === "hph_steiner") {
+      drawPlazaBase("#36693a", "#166534", 0);
+      drawPlazaBase("#cbd5e1", "#64748b", 12);
+      // Elevated Steiner Piloti Concrete Colonnade + Strict Symmetrical Precast-Concrete Grid Facade!
+      drawIsoTexturedBox(ctx, bx + 14, bz + 16, 24, bw - 28, bd - 32, 112, {
+        topMat: "#475569", wallUMat: "#e5e7eb", wallVMat: "#9ca3af", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      // Supporting Rationalist Pilotis Columns at Ground Level (y = 0..24)
+      for (let ci = 0; ci < 7; ci++) {
+        drawIsoTexturedBox(ctx, bx + 22 + ci * 50, frontZ - 26, 0, 10, 10, 24, {
+          topMat: "#cbd5e1", wallUMat: "#d1d5db", wallVMat: "#6b7280", shadow: false, relief: false
+        }, camX, camZ);
+      }
+      // Circular Timber-Slatted Large Physics Lecture Hall Drum (Hörsaal HPH!) on East Plaza
+      const dP = projectIso(bx + bw - 68, cz, 136, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#b45309"; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.ellipse(dP.sx, dP.sy, 42, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 212, "⚛️ ETH HPH • STEINER PHYSICS", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    // === 21a5. ETH HÖNGGERBERG SE: SCIENCE CITY STUDENT VILLAGE & ASVZ SPORTS CENTER ===
+    if (style === "eth_science_village") {
+      drawPlazaBase("#36693a", "#166534", 0);
+      drawPlazaBase("#d6dce2", "#64748b", 10);
+      // East Wing: Glazed ASVZ Sports Center Hall
+      drawIsoTexturedBox(ctx, bx + bw - 166, bz + 18, 0, 152, bd - 34, 96, {
+        topMat: "#22c55e", wallMat: "modern_glass", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      // West Wing: Warm Swiss Timber-and-Glass Terraced Student Living Cubes
+      drawIsoTexturedBox(ctx, bx + 14, bz + 16, 0, 162, bd - 30, 134, {
+        topMat: "#15803d", wallUMat: "#d6b88d", wallVMat: "#a68558", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      drawPlaque(cx, cz, 206, "🎓 SCIENCE CITY • STUDENT VILLAGE", "#22c55e", "#dcfce7");
+      return;
+    }
+
+    // === 21b. COMPLETE GAUDÍ BARCELONA & GLOBAL METROPOLIS SIGHTSEEING COLLECTION (43 BESPOKE FULL-BLOCK 3D LANDMARKS!) ===
+    if (drawIsoBarcelonaAndWorldLandmarks3D(ctx, style, bx, bz, bw, bd, bh, {
+      isNight, cx, cz, frontZ, doorX, label: o.label, drawPlazaBase, drawPlaque, drawArchFront, drawRoseWin
+    }, camX, camZ, time)) {
+      return;
+    }
+
+    // === 22. UNIVERSAL FULL-BLOCK MONUMENTAL ARCHITECTURE WRAPPER FOR ALL REMAINING ~55 LANDMARKS ===
+    // NEVER jams an average shop box beside a miniature figurine! Every single landmark across
+    // Switzerland, SF Bay Area, Europe, Nordics & Shanghai fills its ENTIRE NW city block grandly!
+    const isParkCampus =
+      style === "googleplex" || style === "meta_hq" || style === "a16z_campus" ||
+      style === "zoo_masoala" || style === "shanghai_disneyland" || style === "shanghai_legoland" ||
+      style === "shanghai_yuyuan" || style === "shanghai_zhujiajiao" || style === "mission_peak_pole";
+    drawPlazaBase(isParkCampus ? "#4d7c43" : "#d6d3cb", "rgba(71, 85, 105, 0.42)", 0);
+    if (isParkCampus) {
+      drawPlazaBase("#d6d3cb", "#94a3b8", 16);
+    }
+    // Integrated stone/glass reception threshold directly anchoring the walk-in [E] doorway into the monument!
+    const threshW = 114;
+    const threshX = Math.max(bx + 14, Math.min(bx + bw - threshW - 14, doorX - threshW * 0.5));
+    drawIsoTexturedBox(ctx, threshX, frontZ - 42, 0, threshW, 42, 56, {
+      topMat: "#94a3b8", wallUMat: "#64748b", wallVMat: "#475569", windows: false, doorCenterX: doorX, isNight, shadow: false, relief: false
+    }, camX, camZ);
+
+    // Monumentally scale the bespoke landmark geometry around the exact projected ground center of the full NW block!
+    const wideStyles = new Set([
+      "googleplex", "nvidia_hq", "meta_hq", "tesla_hq", "a16z_campus", "sanjose_dome",
+      "munich_frauenkirche", "vienna_stephansdom", "madrid_alcala", "lisbon_belem",
+      "amsterdam_gables", "copenhagen_nyhavn", "reykjavik_church", "helsinki_cathedral",
+      "stockholm_cityhall", "oslo_opera", "luxembourg_adolphe", "dublin_spire",
+      "opernhaus", "landesmuseum", "stgallen", "eth_dome", "cern_globe", "zoo_masoala",
+      "shanghai_bund", "shanghai_jingan", "shanghai_fudan", "shanghai_sjtu",
+      "shanghai_disneyland", "shanghai_legoland", "shanghai_yuyuan", "shanghai_xintiandi",
+      "shanghai_nanjing_rd", "shanghai_zhujiajiao", "shanghai_expo"
+    ]);
+    const scaleF = wideStyles.has(style) ? 1.66 : 1.78;
+    const anchor = projectIso(cx, cz + 6, 0, camX, camZ);
+    ctx.save();
+    ctx.translate(anchor.sx, anchor.sy);
+    ctx.scale(scaleF, scaleF);
+    ctx.translate(-anchor.sx, -anchor.sy);
+    drawCityLandmarkTower(ctx, style, cx - 62, cz + 46, camX, camZ, time, null, { suppressPlaque: true, skipCull: true });
+    ctx.restore();
+
+    drawPlaque(cx, cz, 236, o.label || style.toUpperCase(), "#facc15", "#fef08a");
+  }
+
+  // =========================================================================
+  // AUTHENTIC OSLO BJØRVIKA WATERFRONT ARCHITECTURAL ENGINE:
+  //   1. OSLO OPERA HOUSE (Snøhetta, 2008): Full-scale sloping Italian Carrara marble
+  //      glacier roof ramps descending straight into the Oslofjord, crystal-clear
+  //      low-iron glass curtain wall revealing the warm wavy Norwegian oak foyer
+  //      ("The Wave"), slender steel perimeter columns & brushed-aluminum fly-tower!
+  //   2. MUNCH MUSEUM — MUNCH / "LAMBDA" (Estudio Herreros, 2021): Iconic 60m
+  //      13-story vertical tower wrapped in perforated corrugated recycled aluminum
+  //      with its unmistakable 20°-cantilevered leaning top floors overlooking Oslofjord!
+  // =========================================================================
+  function drawIsoOsloBjorkvikaWaterfront3D(ctx, kind, bx, bz, bw, bd, opts, camX, camZ, time) {
+    const Z = window.ZCR || {};
+    const o = opts || {};
+    const isNight = Boolean(o.isNight);
+    const cx = bx + bw * 0.5;
+    const cz = bz + bd * 0.5;
+    const cPt = projectIso(cx, cz, 90, camX, camZ);
+    const zp = getZoomCullPad();
+    if (cPt.sx < -420 - zp.x || cPt.sx > VIEW_W + 420 + zp.x || cPt.sy < -380 - zp.y || cPt.sy > VIEW_H + 380 + zp.y) return;
+
+    const drawPlaque = (px, pz, py, text, borderCol = "#facc15", textCol = "#fef08a") => {
+      if (!text || !Z.drawRoundedBox || !Z.drawCrispText) return;
+      const camZoom = getCameraZoom();
+      const effY = camZoom < 0.72 ? py : Math.min(py, 248);
+      const pt = projectIso(px, pz, effY, camX, camZ);
+      const sz = camZoom < 0.68 ? 13.0 : 10.6;
+      const pw = Math.min(276, Math.max(132, text.length * (sz * 0.66) + 24));
+      const ph = camZoom < 0.68 ? 25 : 22;
+      Z.drawRoundedBox(ctx, pt.sx - pw * 0.5, pt.sy - ph * 0.5, pw, ph, 6, "rgba(15, 23, 42, 0.92)", borderCol, 1.8);
+      Z.drawCrispText(ctx, text, pt.sx, pt.sy + (camZoom < 0.68 ? 4.5 : 3.5), {
+        size: sz, align: "center", family: Z.FONT_MONO, color: textCol, outline: null
+      });
+    };
+
+    // === 1. MONUMENTAL OSLO OPERA HOUSE (SNØHETTA) ON ITS OWN BJØRVIKA MARBLE PENINSULA ===
+    if (kind === "opera") {
+      // 1) White Carrara-Marble Waterfront Foundation Pier dipping straight into the Oslofjord (-6 to +3)
+      const pier0 = projectIso(bx, bz, 2, camX, camZ);
+      const pier1 = projectIso(bx + bw, bz, 2, camX, camZ);
+      const pier2 = projectIso(bx + bw, bz + bd, 2, camX, camZ);
+      const pier3 = projectIso(bx, bz + bd, 2, camX, camZ);
+      const pier2B = projectIso(bx + bw, bz + bd, -7, camX, camZ);
+      const pier3B = projectIso(bx, bz + bd, -7, camX, camZ);
+      ctx.save();
+      // Underwater granite plinth wall facing Oslofjord
+      ctx.fillStyle = "#94a3b8"; ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(pier3.sx, pier3.sy); ctx.lineTo(pier2.sx, pier2.sy); ctx.lineTo(pier2B.sx, pier2B.sy); ctx.lineTo(pier3B.sx, pier3B.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Sunlit Carrara marble forecourt plaza
+      ctx.fillStyle = "#f1f5f9"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(pier0.sx, pier0.sy); ctx.lineTo(pier1.sx, pier1.sy); ctx.lineTo(pier2.sx, pier2.sy); ctx.lineTo(pier3.sx, pier3.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      // 2) Soaring Geometric Brushed-Aluminum Stage Fly-Tower rising sharply at North-East rear (+wx, -wz)!
+      drawIsoTexturedBox(ctx, bx + bw * 0.44, bz + 12, 68, bw * 0.44, bd * 0.34, 114, {
+        topMat: "#f8fafc", wallUMat: "#e2e8f0", wallVMat: "#cbd5e1", windows: false, isNight, shadow: true, relief: false
+      }, camX, camZ);
+      // Iconic Snøhetta Perforated Geometric Relief Pattern across the Aluminum Fly-Tower Facade!
+      ctx.save();
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.42)"; ctx.lineWidth = 1.3;
+      const ftX0 = bx + bw * 0.44, ftW = bw * 0.44, ftFrontZ = bz + 12 + bd * 0.34 + 0.6;
+      for (let row = 0; row < 5; row++) {
+        const yy = 78 + row * 20;
+        const a = projectIso(ftX0 + 4, ftFrontZ, yy, camX, camZ);
+        const b = projectIso(ftX0 + ftW - 4, ftFrontZ, yy, camX, camZ);
+        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+      }
+      ctx.restore();
+
+      // 3) Crystal-Clear Low-Iron Glass Foyer Wall + Glowing Warm Wavy Norwegian Oak Auditorium Shell ("The Wave") Inside!
+      const glL = projectIso(bx + 24, bz + bd * 0.46, 2, camX, camZ);
+      const glR = projectIso(bx + bw - 32, bz + bd * 0.46, 2, camX, camZ);
+      const glTL = projectIso(bx + 24, bz + bd * 0.46, 74, camX, camZ);
+      const glTR = projectIso(bx + bw - 32, bz + bd * 0.46, 92, camX, camZ);
+      ctx.save();
+      // Glowing warm golden Norwegian oak inner wall ("The Wave") visible right through the glass!
+      const oakG = ctx.createLinearGradient(glL.sx, glTL.sy, glR.sx, glL.sy);
+      oakG.addColorStop(0, isNight ? "#d97706" : "#b45309");
+      oakG.addColorStop(0.5, isNight ? "#fbbf24" : "#d97706");
+      oakG.addColorStop(1, isNight ? "#b45309" : "#92400e");
+      ctx.fillStyle = oakG;
+      ctx.beginPath(); ctx.moveTo(glL.sx, glL.sy); ctx.lineTo(glR.sx, glR.sy); ctx.lineTo(glTR.sx, glTR.sy); ctx.lineTo(glTL.sx, glTL.sy); ctx.closePath(); ctx.fill();
+      // Low-iron translucent sky-blue curtain glass veil + slender steel columns
+      ctx.fillStyle = isNight ? "rgba(56, 189, 248, 0.24)" : "rgba(186, 230, 253, 0.36)";
+      ctx.fill();
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 1.6;
+      for (let ci = 0; ci <= 8; ci++) {
+        const f = ci / 8;
+        const bxP = glL.sx + (glR.sx - glL.sx) * f, byP = glL.sy + (glR.sy - glL.sy) * f;
+        const txP = glTL.sx + (glTR.sx - glTL.sx) * f, tyP = glTL.sy + (glTR.sy - glTL.sy) * f;
+        ctx.beginPath(); ctx.moveTo(bxP, byP); ctx.lineTo(txP, tyP); ctx.stroke();
+      }
+      ctx.restore();
+
+      // 4) ICONIC SWEEPING ANGULAR ITALIAN CARRARA-MARBLE GLACIER ROOF RAMPS SLOPING DIRECTLY INTO THE OSLOFJORD!
+      const pWaterW = projectIso(bx + 8,         bz + bd - 6,  3,   camX, camZ); // West shoreline ramp toe dipping into fjord!
+      const pWaterM = projectIso(bx + bw * 0.56, bz + bd - 4,  3,   camX, camZ); // Central marble waterfront dip
+      const pWaterE = projectIso(bx + bw - 8,    bz + bd - 18, 22,  camX, camZ); // East faceted fold edge
+      const pMidW   = projectIso(bx + 16,        bz + bd * 0.42, 76, camX, camZ); // West folded marble terrace crest
+      const pHighE  = projectIso(bx + bw - 14,   bz + 18,      118, camX, camZ); // High North-East marble roof summit
+      const pHighW  = projectIso(bx + 36,        bz + 14,      98,  camX, camZ); // North-West roof apex
+      const pFoldC  = projectIso(bx + bw * 0.52, bz + bd * 0.48, 86, camX, camZ); // Dramatic angular Snøhetta ridge fold!
+
+      ctx.save();
+      // Main Upper Sunlit Glacier Plane (North-West -> North-East -> Center Fold)
+      const mGrad1 = ctx.createLinearGradient(pHighW.sx, pHighE.sy, pWaterM.sx, pWaterW.sy);
+      mGrad1.addColorStop(0, "#ffffff"); mGrad1.addColorStop(0.55, "#f1f5f9"); mGrad1.addColorStop(1, "#dbeafe");
+      ctx.fillStyle = mGrad1; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(pHighW.sx, pHighW.sy); ctx.lineTo(pHighE.sx, pHighE.sy); ctx.lineTo(pFoldC.sx, pFoldC.sy); ctx.lineTo(pMidW.sx, pMidW.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Dramatic Sweeping Main Sloping Waterfront Ramp (Walkable Glacier Facet Descending Right into Oslofjord!)
+      const mGrad2 = ctx.createLinearGradient(pMidW.sx, pFoldC.sy, pWaterM.sx, pWaterW.sy);
+      mGrad2.addColorStop(0, "#f8fafc"); mGrad2.addColorStop(0.6, "#e2e8f0"); mGrad2.addColorStop(1, "#cbd5e1");
+      ctx.fillStyle = mGrad2;
+      ctx.beginPath(); ctx.moveTo(pMidW.sx, pMidW.sy); ctx.lineTo(pFoldC.sx, pFoldC.sy); ctx.lineTo(pWaterM.sx, pWaterM.sy); ctx.lineTo(pWaterW.sx, pWaterW.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Secondary East Angular Marble Facet Folding Down Toward MUNCH Museum!
+      ctx.fillStyle = "#e2e8f0";
+      ctx.beginPath(); ctx.moveTo(pFoldC.sx, pFoldC.sy); ctx.lineTo(pHighE.sx, pHighE.sy); ctx.lineTo(pWaterE.sx, pWaterE.sy); ctx.lineTo(pWaterM.sx, pWaterM.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Fine Carrara Marble Stone Slab Joints & Tiny Strolling Rooftop Visitors enjoying the Oslo Fjord view!
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.36)"; ctx.lineWidth = 1.0;
+      for (const f of [0.25, 0.5, 0.75]) {
+        const aX = pMidW.sx + (pWaterW.sx - pMidW.sx) * f, aY = pMidW.sy + (pWaterW.sy - pMidW.sy) * f;
+        const bX = pFoldC.sx + (pWaterM.sx - pFoldC.sx) * f, bY = pFoldC.sy + (pWaterM.sy - pFoldC.sy) * f;
+        ctx.beginPath(); ctx.moveTo(aX, aY); ctx.lineTo(bX, bY); ctx.stroke();
+      }
+      // Miniature visitors walking up the sloping marble glacier roof!
+      for (const [rx, rz, ry, col] of [[0.34, 0.68, 38, "#ef4444"], [0.46, 0.58, 56, "#2563eb"], [0.64, 0.36, 94, "#eab308"], [0.24, 0.78, 22, "#16a34a"]]) {
+        const vp = projectIso(bx + bw * rx, bz + bd * rz, ry, camX, camZ);
+        ctx.fillStyle = col; ctx.fillRect(vp.sx - 2, vp.sy - 7, 4, 7);
+        ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(vp.sx, vp.sy - 9, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 204, o.label || "🏛️ OSLO OPERA HOUSE", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    // === 2. THE NEW MUNCH MUSEUM — MUNCH / "LAMBDA" (ESTUDIO HERREROS, 2021 — 60m LEANING CORRUGATED-ALUMINUM WATERFRONT TOWER!) ===
+    if (kind === "munch") {
+      // Waterfront Stone Promenade Deck jutting into Bjørvika Oslofjord
+      const p0 = projectIso(bx, bz, 2, camX, camZ), p1 = projectIso(bx + bw, bz, 2, camX, camZ);
+      const p2 = projectIso(bx + bw, bz + bd, 2, camX, camZ), p3 = projectIso(bx, bz + bd, 2, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#d6d3cb"; ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      // 1) Transparent Multi-Story Public Harbor Podium Base opening onto the Bjørvika Waterfront
+      drawIsoTexturedBox(ctx, bx + 18, bz + 20, 2, bw - 36, bd - 40, 62, {
+        topMat: "#cbd5e1", wallMat: "modern_glass", windows: true, isNight, shadow: true
+      }, camX, camZ);
+
+      // 2) Iconic 13-Story Vertical Corrugated Recycled-Aluminum Tower (y = 62 -> 252)
+      const tw = Math.min(148, bw - 82);
+      const td = Math.min(108, bd - 74);
+      const tx = cx - tw * 0.5 + 14;
+      const tz = cz - td * 0.5 - 6;
+      const yBend = 250;
+      const yTop = 344;
+      drawIsoTexturedBox(ctx, tx, tz, 62, tw, td, yBend - 62, {
+        topMat: "#cbd5e1", wallUMat: "#d8dee6", wallVMat: "#a6b2c0", windows: false, isNight, shadow: false, relief: false
+      }, camX, camZ);
+
+      // 3) UNMISTAKABLE 20-DEGREE CANTILEVERED LEANING / BENT TOP SECTION ("LAMBDA" TILTING SOUTH-WEST OVER OSLOFJORD!)
+      const leanX = -38;
+      const leanZ = 24;
+      const bFL = projectIso(tx,      tz + td, yBend, camX, camZ);
+      const bFR = projectIso(tx + tw, tz + td, yBend, camX, camZ);
+      const bBL = projectIso(tx,      tz,      yBend, camX, camZ);
+      const tFL = projectIso(tx + leanX,      tz + td + leanZ, yTop, camX, camZ);
+      const tFR = projectIso(tx + tw + leanX, tz + td + leanZ, yTop, camX, camZ);
+      const tBL = projectIso(tx + leanX,      tz + leanZ,      yTop, camX, camZ);
+      const tBR = projectIso(tx + tw + leanX, tz + leanZ,      yTop, camX, camZ);
+
+      ctx.save();
+      // Shaded West Leaning Aluminum Facade
+      const wG = ctx.createLinearGradient(bBL.sx, bBL.sy, tFL.sx, tFL.sy);
+      wG.addColorStop(0, "#8d9aa9"); wG.addColorStop(0.55, "#aebbc9"); wG.addColorStop(1, "#7b8898");
+      ctx.fillStyle = wG; ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(bBL.sx, bBL.sy); ctx.lineTo(bFL.sx, bFL.sy); ctx.lineTo(tFL.sx, tFL.sy); ctx.lineTo(tBL.sx, tBL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Sunlit Front Leaning Shimmering Perforated Corrugated Aluminum Facade!
+      const fG = ctx.createLinearGradient(bFL.sx, bFL.sy, tFR.sx, tFR.sy);
+      fG.addColorStop(0, "#cbd5e1"); fG.addColorStop(0.45, "#f1f5f9"); fG.addColorStop(0.85, "#bae6fd"); fG.addColorStop(1, "#94a3b8");
+      ctx.fillStyle = fG;
+      ctx.beginPath(); ctx.moveTo(bFL.sx, bFL.sy); ctx.lineTo(bFR.sx, bFR.sy); ctx.lineTo(tFR.sx, tFR.sy); ctx.lineTo(tFL.sx, tFL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Sloped Roof Cap of Leaning Lambda Crown
+      ctx.fillStyle = "#e2e8f0";
+      ctx.beginPath(); ctx.moveTo(tBL.sx, tBL.sy); ctx.lineTo(tBR.sx, tBR.sy); ctx.lineTo(tFR.sx, tFR.sy); ctx.lineTo(tFL.sx, tFL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Signature Vertical Corrugated Aluminum Panel Flutes & Translucent Escalator/Gallery Glow Bands across Shaft + Bent Top!
+      ctx.strokeStyle = "rgba(51, 65, 85, 0.34)"; ctx.lineWidth = 1.2;
+      for (let i = 1; i < 12; i++) {
+        const f = i / 12;
+        const pBot = projectIso(tx + tw * f, tz + td + 0.6, 64, camX, camZ);
+        const pMid = projectIso(tx + tw * f, tz + td + 0.6, yBend, camX, camZ);
+        const pTopF = projectIso(tx + tw * f + leanX, tz + td + leanZ + 0.6, yTop, camX, camZ);
+        ctx.beginPath(); ctx.moveTo(pBot.sx, pBot.sy); ctx.lineTo(pMid.sx, pMid.sy); ctx.lineTo(pTopF.sx, pTopF.sy); ctx.stroke();
+      }
+      // Luminous Panoramic 12F–13F Sky-Bar & Fjord Observatory Glass Cutout on the Leaning Crown!
+      const winL0 = projectIso(tx + 12 + leanX * 0.55, tz + td + leanZ * 0.55 + 0.8, yBend + 46, camX, camZ);
+      const winR0 = projectIso(tx + tw - 12 + leanX * 0.55, tz + td + leanZ * 0.55 + 0.8, yBend + 46, camX, camZ);
+      const winR1 = projectIso(tx + tw - 12 + leanX * 0.84, tz + td + leanZ * 0.84 + 0.8, yBend + 78, camX, camZ);
+      const winL1 = projectIso(tx + 12 + leanX * 0.84, tz + td + leanZ * 0.84 + 0.8, yBend + 78, camX, camZ);
+      ctx.fillStyle = isNight ? "rgba(253, 224, 71, 0.82)" : "rgba(14, 116, 144, 0.82)";
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(winL0.sx, winL0.sy); ctx.lineTo(winR0.sx, winR0.sy); ctx.lineTo(winR1.sx, winR1.sy); ctx.lineTo(winL1.sx, winL1.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Diagonal Public Escalator Atrium Glow Strip rising up the vertical shaft
+      const es0 = projectIso(tx + 18, tz + td + 0.8, 72, camX, camZ);
+      const es1 = projectIso(tx + tw - 18, tz + td + 0.8, 236, camX, camZ);
+      ctx.strokeStyle = isNight ? "rgba(254, 240, 138, 0.65)" : "rgba(56, 189, 248, 0.45)"; ctx.lineWidth = 5.0;
+      ctx.beginPath(); ctx.moveTo(es0.sx, es0.sy); ctx.lineTo(es1.sx, es1.sy); ctx.stroke();
+      ctx.restore();
+
+      // Iconic Minimalist "MUNCH" Facade Lettering Plaque on the Museum!
+      const mSign = projectIso(tx + tw * 0.5, tz + td + 1, 152, camX, camZ);
+      if (Z.drawRoundedBox && Z.drawCrispText) {
+        Z.drawRoundedBox(ctx, mSign.sx - 36, mSign.sy - 11, 72, 22, 4, "#0f172a", "#f8fafc", 1.8);
+        Z.drawCrispText(ctx, "M U N C H", mSign.sx, mSign.sy + 4, { size: 10.5, align: "center", family: Z.FONT_MONO, color: "#ffffff", outline: null });
+      }
+      drawPlaque(cx - 8, cz, 242, "🎨 MUNCH MUSEUM • BJØRVIKA", "#cbd5e1", "#f8fafc");
+    }
+  }
+
+  // =========================================================================
+  // AUTHENTIC OSLO BARCODE HIGH-RISE SKYLINE (DRONNING EUFEMIAS GATE, BJØRVIKA)
+  // Renders each iconic Barcode building as an INDEPENDENT, FREESTANDING
+  // high-rise tower rising directly from y=0 with ZERO shared podium and wide
+  // open sunlit walkable pedestrian alleys ("stikkveier") between buildings!
+  //   • Bjørvika NW (3 separate buildings): Visma Glass, MVRDV DNB Pixel-Brick,
+  //     Deloitte Folded White Iceberg
+  //   • Oslo S SE (3 separate buildings): KLP Dark Steel/Copper, PwC Stepped
+  //     Granite Terrace, MAD/A-Lab Nordic Timber-Glass
+  // =========================================================================
+  function drawIsoOsloBarcodeBlock3D(ctx, wx, wz, lenX, lenZ, heightY, opts, camX, camZ, time) {
+    const Z = window.ZCR || {};
+    const o = opts || {};
+    const isNight = Boolean(o.isNight);
+    const cPt = projectIso(wx + lenX * 0.5, wz + lenZ * 0.5, 140, camX, camZ);
+    const zp = getZoomCullPad();
+    if (cPt.sx < -420 - zp.x || cPt.sx > VIEW_W + 420 + zp.x || cPt.sy < -380 - zp.y || cPt.sy > VIEW_H + 380 + zp.y) return;
+
+    // Helper: draw ONE completely freestanding Oslo Barcode high-rise tower from y=0 (zero shared base!)
+    const drawSingleBarcodeTower = (tx, tz, tw, td, spec, doorCx) => {
+      const th = spec.h || heightY || 280;
+      // 1) Crisp individual granite sidewalk threshold strictly under THIS building's footprint
+      const p0 = projectIso(tx - 3, tz - 3, 1.0, camX, camZ), p1 = projectIso(tx + tw + 3, tz - 3, 1.0, camX, camZ);
+      const p2 = projectIso(tx + tw + 3, tz + td + 3, 1.0, camX, camZ), p3 = projectIso(tx - 3, tz + td + 3, 1.0, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#cbd5e1"; ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      // 2) Independent glazed double-height street lobby (y=0..42) belonging ONLY to this building
+      drawIsoTexturedBox(ctx, tx, tz, 0, tw, td, 42, {
+        topMat: "#334155", wallMat: "modern_glass", windows: true, doorCenterX: doorCx || null, isNight, shadow: true
+      }, camX, camZ);
+
+      // 3) Distinct iconic Oslo Barcode upper tower architecture (y=42..th)
+      const stKind = spec.style || "visma_glass";
+      if (stKind === "dnb_pixel") {
+        // MVRDV DNB Bank Iconic Stepped Red-Brick Pixel-Block High-Rise with Green Setback Terraces!
+        const steps = [
+          { y0: 42,  h: 72, wF: 1.0,  xOff: 0, zOff: 0 },
+          { y0: 114, h: 68, wF: 0.90, xOff: 3, zOff: 2 },
+          { y0: 182, h: 62, wF: 0.78, xOff: 7, zOff: 4 },
+          { y0: 244, h: 56, wF: 0.66, xOff: 10, zOff: 6 }
+        ];
+        for (const st of steps) {
+          drawIsoTexturedBox(ctx, tx + st.xOff, tz + st.zOff, st.y0, Math.max(28, Math.round(tw * st.wF)), Math.max(26, td - st.zOff * 1.4), st.h, {
+            topMat: "#22c55e", wallMat: "red_brick", windows: true, isNight, shadow: false
+          }, camX, camZ);
+        }
+      } else if (stKind === "deloitte_iceberg") {
+        // Snøhetta Deloitte Folded Snow-White Glacial "Iceberg" Cantilevered Tower!
+        drawIsoTexturedBox(ctx, tx, tz, 42, tw, td, th - 42, {
+          topMat: "#ffffff", wallUMat: "#f8fafc", wallVMat: "#cbd5e1", windows: true, isNight, shadow: false
+        }, camX, camZ);
+        // Sculpted Diagonal Angular Glacial Facet & Soaring Iceberg Roof Fin!
+        const rL = projectIso(tx, tz + td, th, camX, camZ);
+        const rR = projectIso(tx + tw, tz + td, th, camX, camZ);
+        const rB = projectIso(tx, tz, th, camX, camZ);
+        const rT = projectIso(tx + tw * 0.74, tz + td * 0.34, th + 42, camX, camZ);
+        ctx.save();
+        ctx.fillStyle = "#e0f2fe"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(rL.sx, rL.sy); ctx.lineTo(rR.sx, rR.sy); ctx.lineTo(rT.sx, rT.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#cbd5e1";
+        ctx.beginPath(); ctx.moveTo(rB.sx, rB.sy); ctx.lineTo(rL.sx, rL.sy); ctx.lineTo(rT.sx, rT.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Crystalline diagonal glacial crease across white facade
+        const c0 = projectIso(tx + 4, tz + td + 0.8, 120, camX, camZ), c1 = projectIso(tx + tw - 4, tz + td + 0.8, th - 36, camX, camZ);
+        ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(c0.sx, c0.sy); ctx.lineTo(c1.sx, c1.sy); ctx.stroke();
+        ctx.restore();
+      } else {
+        // Distinct Freestanding Barcode High-Rise (Visma Fjord-Blue Glass, KLP Dark Steel/Copper, PwC Pale Granite, MAD Nordic Timber!)
+        const splitY = Math.round(th * 0.64);
+        drawIsoTexturedBox(ctx, tx, tz, 42, tw, td, splitY - 42, {
+          topMat: spec.top || "#334155", wallUMat: spec.wallU || "#1e293b", wallVMat: spec.wallV || "#0f172a", windows: true, isNight, shadow: false
+        }, camX, camZ);
+        // Recessed glowing Nordic sky-garden / atrium terrace notch
+        drawIsoTexturedBox(ctx, tx + 3, tz + 3, splitY, tw - 6, td - 6, 18, {
+          topMat: "#22c55e", wallUMat: spec.accent || "#38bdf8", wallVMat: "#0369a1", windows: false, isNight, shadow: false, relief: false
+        }, camX, camZ);
+        // Upper crown shaft
+        drawIsoTexturedBox(ctx, tx, tz, splitY + 18, tw, td, Math.max(40, th - (splitY + 18)), {
+          topMat: stKind === "mad_timber" ? "#16a34a" : spec.top || "#e2e8f0",
+          wallUMat: spec.wallU || "#1e293b", wallVMat: spec.wallV || "#0f172a", windows: true, isNight, shadow: false
+        }, camX, camZ);
+        // Architectural vertical louvers / luminous crown trim
+        const a0 = projectIso(tx + 2, tz + td + 0.8, th - 12, camX, camZ);
+        const a1 = projectIso(tx + tw - 2, tz + td + 0.8, th - 12, camX, camZ);
+        ctx.save();
+        ctx.strokeStyle = spec.accent || "#38bdf8"; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(a0.sx, a0.sy); ctx.lineTo(a1.sx, a1.sy); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Crisp Individual Building Architectural Plaque!
+      if (spec.name && Z.drawRoundedBox && Z.drawCrispText) {
+        const pt = projectIso(tx + tw * 0.5, tz + td * 0.5, Math.min(th + 24, 248), camX, camZ);
+        const pw = Math.min(204, Math.max(108, spec.name.length * 6.8 + 18));
+        Z.drawRoundedBox(ctx, pt.sx - pw * 0.5, pt.sy - 10, pw, 20, 5, "rgba(15, 23, 42, 0.90)", spec.accent || "#38bdf8", 1.5);
+        Z.drawCrispText(ctx, spec.name, pt.sx, pt.sy + 3.5, { size: 9.6, align: "center", family: Z.FONT_MONO, color: "#e0f2fe", outline: null });
+      }
+    };
+
+    // Standalone single-building mode (each Oslo Barcode tower is its OWN building & collision box with wide walkable alleys!)
+    if (o.barcodeSpec) {
+      drawSingleBarcodeTower(wx, wz, lenX, lenZ, o.barcodeSpec, o.doorCenterX || null);
+      return;
+    }
+
+    // Legacy fallback if called on a full 358px span directly: still renders 3 cleanly separated freestanding towers (ZERO shared podium!)
+    const variant = o.variant || "west";
+    const fallbackTowers =
+      variant === "east"
+        ? [
+            { dx: 296, w: 62, style: "mad_timber",  name: "🌲 MAD TIMBER • BARCODE", h: 294, wallU: "#d6cfc2", wallV: "#a8a29e", top: "#f5f5f4", accent: "#fb923c" },
+            { dx: 148, w: 62, style: "pwc_terrace", name: "🏢 PwC • BARCODE",        h: 262, wallU: "#cbd5e1", wallV: "#64748b", top: "#f8fafc", accent: "#0ea5e9" },
+            { dx: 0,   w: 62, style: "klp_dark",    name: "🏙️ KLP • BARCODE",        h: 348, wallU: "#1e293b", wallV: "#0f172a", top: "#334155", accent: "#f59e0b" }
+          ]
+        : [
+            { dx: 296, w: 62, style: "deloitte_iceberg", name: "❄️ DELOITTE ICEBERG",     h: 342, accent: "#38bdf8" },
+            { dx: 148, w: 62, style: "dnb_pixel",        name: "🧱 DNB PIXEL • BARCODE",  h: 304, accent: "#f59e0b" },
+            { dx: 0,   w: 62, style: "visma_glass",      name: "🏢 VISMA • BARCODE",      h: 278, wallU: "#0f3d5e", wallV: "#082f49", top: "#38bdf8", accent: "#7dd3fc" }
+          ];
+    const scaleX = lenX / 358;
+    const td = Math.min(48, lenZ);
+    for (const tw of fallbackTowers) {
+      drawSingleBarcodeTower(wx + Math.round(tw.dx * scaleX), wz + lenZ - td, Math.round(tw.w * scaleX), td, tw, tw.style === "dnb_pixel" ? o.doorCenterX : null);
+    }
+  }
+
+  // =========================================================================
+  // COMPLETE GAUDÍ & BARCELONA FULL-BLOCK 3D ARCHITECTURAL COLLECTION
+  //   1. Casa Batlló (Trencadís Mosaic, Skeletal Bone Columns, Skull Balconies,
+  //      Scaly Rainbow Dragon Roof & St. George Cross Turret)
+  //   2. Casa Milà / La Pedrera (Continuous Undulating Garraf Limestone Waves,
+  //      Jujol Seaweed Iron Balconies & 7 Surreal Warrior Rooftop Chimneys)
+  //   3. Casa Amatller (Stepped Dutch-Gothic Ceramic Gable on Illa de la Discòrdia)
+  //   4. Park Güell Monumental Zone (Twin Gingerbread Gatehouses, El Drac Mosaic
+  //      Salamander Stairway, Hypostyle Doric Colonnade & Serpentine Bench)
+  //   5. Casa Vicens (Gaudí's 1st House — Moorish Brick & Green/Yellow Marigold Tiles)
+  //   6. Palau Güell (Twin Parabolic Iron Arches, Starry Spire & 14 Mosaic Chimneys)
+  //   7. Hospital de Sant Pau, Catedral de Barcelona & La Boqueria, Torre Glòries,
+  //      MNAC & Magic Fountain, Spotify Camp Nou, Tibidabo + Torre Bellesguard,
+  //      and Mirador de Colom (Columbus Monument)!
+  // Plus delegates to drawIsoGlobalMetropolisLandmarks3D() for Paris, London, Rome,
+  // NYC, Tokyo, Beijing, HK, Dubai, Singapore, Sydney, Oslo, Berlin, Milan, Vienna, AMS!
+  // =========================================================================
+  function drawIsoBarcelonaAndWorldLandmarks3D(ctx, style, bx, bz, bw, bd, bh, h, camX, camZ, time) {
+    const { isNight, cx, cz, frontZ, doorX, drawPlazaBase, drawPlaque, drawArchFront, drawRoseWin } = h;
+    const tSec = (time || 0) * 0.001;
+
+    // --- 1. GAUDÍ: CASA BATLLÓ ("HOUSE OF BONES" — PASSEIG DE GRÀCIA NW) ---
+    if (style === "barcelona_casa_batllo") {
+      drawPlazaBase("#d6d0c4", "#78716c", 0);
+      // Warm sandstone structural shell
+      drawIsoTexturedBox(ctx, bx + 12, bz + 14, 0, bw - 24, bd - 20, 214, {
+        topMat: "#0f766e", wallUMat: "#d6c7a8", wallVMat: "#a89878", windows: false, doorCenterX: doorX, isNight, shadow: true, relief: false
+      }, camX, camZ);
+      const fz = frontZ - 5.4;
+      const fL = bx + 12, fR = bx + bw - 12, fW = fR - fL;
+      ctx.save();
+      // Shimmering Iridescent Ocean-Blue / Turquoise / Emerald / Gold Trencadís Ceramic Facade Panel (y = 74 -> 212)
+      const pBL = projectIso(fL + 2, fz, 74, camX, camZ), pBR = projectIso(fR - 2, fz, 74, camX, camZ);
+      const pTR = projectIso(fR - 2, fz, 214, camX, camZ), pTL = projectIso(fL + 2, fz, 214, camX, camZ);
+      const trG = ctx.createLinearGradient(pBL.sx, pTL.sy, pBR.sx, pBL.sy);
+      trG.addColorStop(0, "#0ea5e9"); trG.addColorStop(0.28, "#14b8a6"); trG.addColorStop(0.55, "#22c55e");
+      trG.addColorStop(0.78, "#eab308"); trG.addColorStop(1, "#3b82f6");
+      ctx.fillStyle = trG;
+      ctx.beginPath(); ctx.moveTo(pBL.sx, pBL.sy); ctx.lineTo(pBR.sx, pBR.sy); ctx.lineTo(pTR.sx, pTR.sy); ctx.lineTo(pTL.sx, pTL.sy); ctx.closePath(); ctx.fill();
+      // Scattered iridescent glass mosaic discs across the facade!
+      const discCols = ["#fde047", "#38bdf8", "#a855f7", "#34d399", "#fb7185", "#ffffff"];
+      for (let i = 0; i < 28; i++) {
+        const u = ((i * 37 + 11) % 94) / 100 + 0.03;
+        const v = ((i * 53 + 7) % 88) / 100 + 0.06;
+        const dp = projectIso(fL + fW * u, fz + 0.4, 78 + v * 130, camX, camZ);
+        ctx.fillStyle = discCols[i % discCols.length];
+        ctx.beginPath(); ctx.arc(dp.sx, dp.sy, 4.2 + (i % 3), 0, Math.PI * 2); ctx.fill();
+      }
+      // Piano Nobile Tribuna Gallery with Sculpted Sandstone Bone Columns & Stained-Glass Marine Arches (y = 32 -> 76)
+      for (let gi = 0; gi < 5; gi++) {
+        const gx0 = fL + 12 + gi * ((fW - 24) / 5);
+        const gw = (fW - 24) / 5 - 8;
+        const gbL = projectIso(gx0, fz + 0.6, 36, camX, camZ), gbR = projectIso(gx0 + gw, fz + 0.6, 36, camX, camZ);
+        const gtR = projectIso(gx0 + gw, fz + 0.6, 74, camX, camZ), gtL = projectIso(gx0, fz + 0.6, 74, camX, camZ);
+        ctx.fillStyle = isNight ? "#fef08a" : "#0369a1"; ctx.strokeStyle = "#f5f0e1"; ctx.lineWidth = 3.4;
+        ctx.beginPath(); ctx.moveTo(gbL.sx, gbL.sy); ctx.lineTo(gbR.sx, gbR.sy); ctx.quadraticCurveTo((gtL.sx + gtR.sx) * 0.5, gtL.sy - 8, gtL.sx, gtL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      // Iconic Venetian Carnival-Mask / Skull-Shaped Cast-Iron Balconies (3 upper floors x 4 bays!)
+      for (let fl = 0; fl < 3; fl++) {
+        const fy = 92 + fl * 38;
+        for (let bi = 0; bi < 4; bi++) {
+          const bxP = fL + 36 + bi * ((fW - 72) / 3);
+          const bp = projectIso(bxP, fz + 1.2, fy, camX, camZ);
+          ctx.fillStyle = "#1e293b"; ctx.fillRect(bp.sx - 12, bp.sy - 14, 24, 20);
+          // Cream-ivory skull mask balcony guard with twin eye sockets!
+          ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.ellipse(bp.sx, bp.sy + 4, 15, 8.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath(); ctx.arc(bp.sx - 5, bp.sy + 3, 2.8, 0, Math.PI * 2); ctx.arc(bp.sx + 5, bp.sy + 3, 2.8, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      // UNMISTAKABLE ARCHED SCALY RAINBOW DRAGON-BACK ROOF!
+      const dragPts = [];
+      for (let si = 0; si <= 12; si++) {
+        const u = si / 12;
+        const archH = 214 + Math.sin(u * Math.PI) * 58 + Math.sin(u * Math.PI * 3) * 6;
+        dragPts.push(projectIso(fL - 4 + (fW + 8) * u, fz - 14, archH, camX, camZ));
+      }
+      const dBaseL = projectIso(fL - 4, fz + 1, 212, camX, camZ);
+      const dBaseR = projectIso(fR + 4, fz + 1, 212, camX, camZ);
+      const dg = ctx.createLinearGradient(dBaseL.sx, dBaseL.sy - 60, dBaseR.sx, dBaseR.sy);
+      dg.addColorStop(0, "#1d4ed8"); dg.addColorStop(0.25, "#0d9488"); dg.addColorStop(0.5, "#16a34a");
+      dg.addColorStop(0.75, "#eab308"); dg.addColorStop(1, "#dc2626");
+      ctx.fillStyle = dg; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(dBaseL.sx, dBaseL.sy);
+      for (const dp of dragPts) ctx.lineTo(dp.sx, dp.sy);
+      ctx.lineTo(dBaseR.sx, dBaseR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Ceramic Dragon Ridge Spine Vertebrae along the Arched Crest!
+      const spineCols = ["#38bdf8", "#34d399", "#facc15", "#fb923c", "#f43f5e"];
+      for (let si = 1; si < dragPts.length - 1; si++) {
+        ctx.fillStyle = spineCols[si % spineCols.length]; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(dragPts[si].sx, dragPts[si].sy - 4, 7.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      // Saint George's Glossy White Ceramic Bulbous Turret & Golden Four-Armed Cross on West Crown!
+      const stB = projectIso(fL + 42, fz - 22, 224, camX, camZ);
+      const stT = projectIso(fL + 42, fz - 22, 326, camX, camZ);
+      ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(stB.sx - 18, stB.sy); ctx.quadraticCurveTo(stB.sx - 12, (stB.sy + stT.sy) * 0.5, stT.sx, stT.sy);
+      ctx.quadraticCurveTo(stB.sx + 12, (stB.sy + stT.sy) * 0.5, stB.sx + 18, stB.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fef08a"; ctx.strokeStyle = "#b45309"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(stT.sx, stT.sy - 8, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(stT.sx - 3, stT.sy - 30, 6, 20); ctx.fillRect(stT.sx - 10, stT.sy - 23, 20, 6);
+      // Polychrome Trencadís Rooftop Chimneys on East Roof!
+      for (let ci = 0; ci < 4; ci++) {
+        const ch = projectIso(fR - 84 + ci * 18, bz + 44, 242 + (ci % 2) * 14, camX, camZ);
+        ctx.fillStyle = spineCols[(ci + 1) % spineCols.length]; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.2;
+        ctx.fillRect(ch.sx - 4, ch.sy - 14, 8, 22); ctx.strokeRect(ch.sx - 4, ch.sy - 14, 8, 22);
+        ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(ch.sx, ch.sy - 16, 5.2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 252, "🐉 CASA BATLLÓ • GAUDÍ", "#38bdf8", "#e0f2fe");
+      return true;
+    }
+
+    // --- 2. GAUDÍ: CASA MILÀ ("LA PEDRERA" — PASSEIG DE GRÀCIA SW) ---
+    if (style === "barcelona_la_pedrera") {
+      drawPlazaBase("#d6d3cb", "#78716c", 0);
+      // Warm pale rough-hewn Garraf limestone structural core
+      drawIsoTexturedBox(ctx, bx + 10, bz + 12, 0, bw - 20, bd - 18, 204, {
+        topMat: "#d6cfc3", wallUMat: "#dcd4c4", wallVMat: "#b8ae9c", windows: false, doorCenterX: doorX, isNight, shadow: true, relief: false
+      }, camX, camZ);
+      const fz = frontZ - 5.2, fL = bx + 10, fR = bx + bw - 10, fW = fR - fL;
+      ctx.save();
+      // 5 CONTINUOUS SINUSOIDAL UNDULATING LIMESTONE WAVE CORNICES & DEEP SHADOWED SEAWEED IRON BALCONIES!
+      for (let fl = 0; fl < 5; fl++) {
+        const y0 = 26 + fl * 36;
+        // Dark cave-like window recesses beneath each flowing stone wave!
+        for (let wi = 0; wi < 6; wi++) {
+          const wxW = fL + 22 + wi * ((fW - 44) / 5);
+          const waveZ = fz + Math.sin((wi / 5) * Math.PI * 2.4 + fl * 0.6) * 7.5;
+          const wp = projectIso(wxW, waveZ, y0 + 18, camX, camZ);
+          ctx.fillStyle = isNight ? "#fef08a" : "#1e293b";
+          ctx.beginPath(); ctx.ellipse(wp.sx, wp.sy, 11, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+          // Twisting dark wrought-iron Josep Maria Jujol seaweed balcony rails!
+          ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(wp.sx - 15, wp.sy + 5); ctx.bezierCurveTo(wp.sx - 7, wp.sy - 2, wp.sx + 7, wp.sy + 11, wp.sx + 15, wp.sy + 4);
+          ctx.stroke();
+        }
+        // Sculpted Flowing Undulating Limestone Wave Cornice Band!
+        ctx.beginPath();
+        for (let si = 0; si <= 18; si++) {
+          const u = si / 18;
+          const wzW = fz + 2 + Math.sin(u * Math.PI * 2.5 + fl * 0.45) * 9.5;
+          const pt = projectIso(fL + fW * u, wzW, y0 + 28, camX, camZ);
+          if (si === 0) ctx.moveTo(pt.sx, pt.sy); else ctx.lineTo(pt.sx, pt.sy);
+        }
+        for (let si = 18; si >= 0; si--) {
+          const u = si / 18;
+          const wzW = fz + 2 + Math.sin(u * Math.PI * 2.5 + fl * 0.45) * 9.5;
+          const pt = projectIso(fL + fW * u, wzW, y0 + 14, camX, camZ);
+          ctx.lineTo(pt.sx, pt.sy);
+        }
+        ctx.closePath();
+        ctx.fillStyle = fl % 2 === 0 ? "#ebe5d8" : "#dfd8c8";
+        ctx.strokeStyle = "#78716c"; ctx.lineWidth = 1.6;
+        ctx.fill(); ctx.stroke();
+      }
+      // SURREAL ROOFTOP DUNES & 7 HELMETED WARRIOR SCULPTURAL CHIMNEYS ("ESPANTABRUIXES")!
+      const warriors = [
+        [0.14, 0.36, 48], [0.26, 0.56, 56], [0.38, 0.32, 62],
+        [0.52, 0.54, 66], [0.64, 0.34, 58], [0.76, 0.56, 54], [0.87, 0.38, 48]
+      ];
+      for (const [wu, wv, wh] of warriors) {
+        const wb = projectIso(fL + fW * wu, bz + 18 + (bd - 34) * wv, 204, camX, camZ);
+        const wt = projectIso(fL + fW * wu, bz + 18 + (bd - 34) * wv, 204 + wh, camX, camZ);
+        // Sculpted twisting warrior torso & iconic knight-helmet crown with visor slits!
+        ctx.fillStyle = "#e7e0d2"; ctx.strokeStyle = "#57534e"; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(wb.sx - 10, wb.sy); ctx.quadraticCurveTo(wb.sx - 13, (wb.sy + wt.sy) * 0.5, wt.sx - 9, wt.sy + 8);
+        ctx.quadraticCurveTo(wt.sx, wt.sy - 8, wt.sx + 9, wt.sy + 8);
+        ctx.quadraticCurveTo(wb.sx + 13, (wb.sy + wt.sy) * 0.5, wb.sx + 10, wb.sy);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Dark knight-helmet eye/visor slits
+        ctx.fillStyle = "#1c1917";
+        ctx.fillRect(wt.sx - 5.5, wt.sy + 6, 4, 5.5);
+        ctx.fillRect(wt.sx + 1.5, wt.sy + 6, 4, 5.5);
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 250, "🪨 CASA MILÀ (LA PEDRERA) • GAUDÍ", "#e7e0d2", "#fef3c7");
+      return true;
+    }
+
+    // --- 3. CASA AMATLLER (ILLA DE LA DISCÒRDIA — PASSEIG DE GRÀCIA SE) ---
+    if (style === "barcelona_casa_amatller") {
+      drawPlazaBase("#d6d3cb", "#78716c", 0);
+      drawIsoTexturedBox(ctx, bx + 14, bz + 16, 0, bw - 28, bd - 24, 178, {
+        topMat: "#c2410c", wallUMat: "#e6c79c", wallVMat: "#c49e6b", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Iconic Stepped Dutch-Gothic Glazed Ceramic Gable Crest (Puig i Cadafalch!)
+      const stepCols = ["#ea580c", "#facc15", "#0284c7", "#f8fafc"];
+      ctx.save();
+      for (let st = 0; st < 5; st++) {
+        const inset = st * 28;
+        const yB = 178 + st * 15, yT = yB + 16;
+        const p0 = projectIso(bx + 18 + inset, frontZ - 7.6, yB, camX, camZ);
+        const p1 = projectIso(bx + bw - 18 - inset, frontZ - 7.6, yB, camX, camZ);
+        const p2 = projectIso(bx + bw - 18 - inset, frontZ - 7.6, yT, camX, camZ);
+        const p3 = projectIso(bx + 18 + inset, frontZ - 7.6, yT, camX, camZ);
+        ctx.fillStyle = stepCols[st % stepCols.length]; ctx.strokeStyle = "#78350f"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 248, "🏛️ CASA AMATLLER • ILLA DISCÒRDIA", "#f59e0b", "#fef3c7");
+      return true;
+    }
+
+    // --- 4. GAUDÍ: PARK GÜELL MONUMENTAL ZONE (GINGERBREAD GATEHOUSES, EL DRAC SALAMANDER, HYPOSTYLE HALL & SERPENTINE BENCH!) ---
+    if (style === "barcelona_park_guell") {
+      // Lush Collserola Mediterranean hillside park terrace
+      drawPlazaBase("#3f6f3c", "#14532d", 0);
+      drawPlazaBase("#d6c5a3", "#a16207", 10);
+      // 1) Back-Upper HYPOSTYLE HALL (Sala Hipòstila) — Row of Fluted Doric Stone Columns supporting Plaça de la Natura!
+      drawIsoTexturedBox(ctx, bx + 30, bz + 12, 0, bw - 60, 56, 86, {
+        topMat: "#e7dbc0", wallUMat: "#c2b092", wallVMat: "#9c8868", windows: false, isNight, shadow: true, relief: false
+      }, camX, camZ);
+      // Fluted Doric Colonnade Pillars across the Hypostyle Hall Front!
+      for (let ci = 0; ci < 7; ci++) {
+        const px = bx + 42 + ci * ((bw - 100) / 6);
+        drawIsoTexturedBox(ctx, px, bz + 58, 0, 14, 14, 84, {
+          topMat: "#f5f0e1", wallUMat: "#f8fafc", wallVMat: "#cbd5e1", shadow: false, relief: false
+        }, camX, camZ);
+      }
+      // 2) ICONIC UNDULATING RAINBOW TRENCADÍS SERPENTINE MOSAIC BENCH along the Upper Plaça Crest!
+      const benchCols = ["#0284c7", "#facc15", "#ef4444", "#22c55e", "#f8fafc", "#a855f7", "#f97316"];
+      ctx.save();
+      for (let si = 0; si < 14; si++) {
+        const u0 = si / 14, u1 = (si + 1) / 14;
+        const z0 = bz + 68 + Math.sin(u0 * Math.PI * 5) * 9;
+        const z1 = bz + 68 + Math.sin(u1 * Math.PI * 5) * 9;
+        const a0 = projectIso(bx + 32 + (bw - 64) * u0, z0, 86, camX, camZ);
+        const a1 = projectIso(bx + 32 + (bw - 64) * u1, z1, 86, camX, camZ);
+        const b1 = projectIso(bx + 32 + (bw - 64) * u1, z1, 108, camX, camZ);
+        const b0 = projectIso(bx + 32 + (bw - 64) * u0, z0, 108, camX, camZ);
+        ctx.fillStyle = benchCols[si % benchCols.length]; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(a0.sx, a0.sy); ctx.lineTo(a1.sx, a1.sy); ctx.lineTo(b1.sx, b1.sy); ctx.lineTo(b0.sx, b0.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+
+      // 3) DOUBLE CASCADING DRAGON STAIRWAY + "EL DRAC" RAINBOW MOSAIC SALAMANDER FOUNTAIN AT CENTER!
+      drawIsoTexturedBox(ctx, cx - 54, bz + 76, 0, 108, 66, 26, {
+        topMat: "#d6c5a3", wallUMat: "#c2b092", wallVMat: "#9c8868", doorCenterX: doorX, shadow: false, relief: false
+      }, camX, camZ);
+      const drP = projectIso(cx, bz + 108, 30, camX, camZ);
+      ctx.save();
+      // Turquoise fountain basin + El Drac colorful trencadís salamander body, tail & head!
+      ctx.fillStyle = "#0ea5e9"; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(drP.sx, drP.sy + 8, 28, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      const drSegs = [[-16, 4, "#22c55e"], [-8, 1, "#38bdf8"], [0, -1, "#facc15"], [8, 1, "#f97316"], [15, 4, "#ef4444"]];
+      for (const [dx, dy, col] of drSegs) {
+        ctx.fillStyle = col; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(drP.sx + dx, drP.sy + dy, 7.5, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(drP.sx + 18, drP.sy + 2, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // 4) TWIN FAIRY-TALE HANSEL-AND-GRETEL GINGERBREAD GATEHOUSES FLANKING THE ENTRANCE (East FIRST, West SECOND!)
+      for (const [gx, hasSpire] of [[bx + bw - 108, false], [bx + 14, true]]) {
+        drawIsoTexturedBox(ctx, gx, frontZ - 76, 0, 94, 68, 72, {
+          topMat: "#f8fafc", wallUMat: "#c27848", wallVMat: "#9a552c", windows: true, isNight, shadow: true
+        }, camX, camZ);
+        // Curving Frosted White-and-Terracotta Trencadís Gingerbread Mushroom Roof!
+        const rL = projectIso(gx - 6, frontZ - 8, 70, camX, camZ);
+        const rR = projectIso(gx + 100, frontZ - 8, 70, camX, camZ);
+        const rT = projectIso(gx + 47, frontZ - 42, 128, camX, camZ);
+        ctx.save();
+        ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#c2410c"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(rL.sx, rL.sy); ctx.quadraticCurveTo(rT.sx - 28, rT.sy + 6, rT.sx, rT.sy);
+        ctx.quadraticCurveTo(rT.sx + 28, rT.sy + 6, rR.sx, rR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Polychrome trencadís roof band
+        ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 3.0;
+        ctx.beginPath(); ctx.moveTo(rL.sx + 8, rL.sy - 4); ctx.lineTo(rR.sx - 8, rR.sy - 4); ctx.stroke();
+        // Iconic Tall Red-and-White Checkered Spire Chimney + 4-Armed Gaudí Cross on the West Gatehouse!
+        if (hasSpire) {
+          const spB = projectIso(gx + 22, frontZ - 42, 108, camX, camZ);
+          const spT = projectIso(gx + 22, frontZ - 42, 232, camX, camZ);
+          ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.0;
+          ctx.beginPath(); ctx.moveTo(spB.sx - 12, spB.sy); ctx.lineTo(spT.sx - 4, spT.sy); ctx.lineTo(spT.sx + 4, spT.sy); ctx.lineTo(spB.sx + 12, spB.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+          // Red & White Checkered Banding
+          for (let bi = 0; bi < 6; bi++) {
+            const fy = spB.sy + (spT.sy - spB.sy) * (bi / 6);
+            ctx.fillStyle = bi % 2 === 0 ? "#dc2626" : "#0284c7";
+            ctx.fillRect(spT.sx - 7 + bi * 0.5, fy - 5, 14 - bi, 5);
+          }
+          // Gaudí 4-Armed White Cross Finial
+          ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#b45309"; ctx.lineWidth = 1.4;
+          ctx.fillRect(spT.sx - 2.5, spT.sy - 20, 5, 18); ctx.strokeRect(spT.sx - 2.5, spT.sy - 20, 5, 18);
+          ctx.fillRect(spT.sx - 9, spT.sy - 14, 18, 5); ctx.strokeRect(spT.sx - 9, spT.sy - 14, 18, 5);
+        }
+        ctx.restore();
+      }
+      drawPlaque(cx, cz, 244, "🦎 PARK GÜELL • GAUDÍ", "#22c55e", "#dcfce7");
+      return true;
+    }
+
+    // --- 5. GAUDÍ: CASA VICENS (1885 — GAUDÍ'S FIRST HOUSE IN VILA DE GRÀCIA!) ---
+    if (style === "barcelona_casa_vicens") {
+      drawPlazaBase("#3f6f3c", "#166534", 0);
+      drawPlazaBase("#e7dbc0", "#a16207", 14);
+      // Warm Ochre-Red Mudéjar Brick & Rough Stone Villa Core
+      drawIsoTexturedBox(ctx, bx + 24, bz + 20, 0, bw - 48, bd - 26, 158, {
+        topMat: "#15803d", wallUMat: "#c25934", wallVMat: "#8c3a1f", windows: false, doorCenterX: doorX, isNight, shadow: true, relief: false
+      }, camX, camZ);
+      const fz = frontZ - 5.4, fL = bx + 24, fW = bw - 48;
+      ctx.save();
+      // SIGNATURE GREEN, WHITE & YELLOW MARIGOLD CERAMIC CHECKERBOARD TILE BANDS!
+      for (const bandY of [48, 96, 142]) {
+        for (let ci = 0; ci < 16; ci++) {
+          const tx0 = fL + (ci / 16) * fW, tx1 = fL + ((ci + 1) / 16) * fW;
+          const p0 = projectIso(tx0, fz + 0.5, bandY, camX, camZ), p1 = projectIso(tx1, fz + 0.5, bandY, camX, camZ);
+          const p2 = projectIso(tx1, fz + 0.5, bandY + 14, camX, camZ), p3 = projectIso(tx0, fz + 0.5, bandY + 14, camX, camZ);
+          ctx.fillStyle = ci % 3 === 0 ? "#16a34a" : ci % 3 === 1 ? "#f8fafc" : "#facc15";
+          ctx.strokeStyle = "#14532d"; ctx.lineWidth = 0.8;
+          ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+      }
+      // Moorish Horseshoe Windows
+      for (let wi = 0; wi < 4; wi++) {
+        drawArchFront(fL + 22 + wi * 68, fz + 0.6, 66, 32, 26, isNight ? "#fef08a" : "#1e293b", "#facc15", true);
+      }
+      // Twin Glazed Green-and-Gold Moorish Corner Domed Turrets!
+      for (const tx of [bx + bw - 74, bx + 28]) {
+        drawIsoTexturedBox(ctx, tx, bz + 26, 158, 46, 46, 44, {
+          topMat: "#facc15", wallUMat: "#16a34a", wallVMat: "#15803d", shadow: false, relief: false
+        }, camX, camZ);
+        const db = projectIso(tx + 23, bz + 49, 202, camX, camZ), dt = projectIso(tx + 23, bz + 49, 256, camX, camZ);
+        ctx.fillStyle = "#16a34a"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(db.sx - 24, db.sy + 4); ctx.quadraticCurveTo(db.sx - 18, dt.sy + 14, dt.sx, dt.sy);
+        ctx.quadraticCurveTo(db.sx + 18, dt.sy + 14, db.sx + 24, db.sy + 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 248, "🌻 CASA VICENS • GAUDÍ (1885)", "#22c55e", "#fef08a");
+      return true;
+    }
+
+    // --- 6. GAUDÍ: PALAU GÜELL (1890 — PARABOLIC ARCHES, STARRY CONICAL DOME & 14 MOSAIC CHIMNEYS!) ---
+    if (style === "barcelona_palau_guell") {
+      drawPlazaBase("#cbd5e1", "#475569", 0);
+      // Austere Dark Garraf Limestone Urban Mansion Facade
+      drawIsoTexturedBox(ctx, bx + 12, bz + 14, 0, bw - 24, bd - 20, 178, {
+        topMat: "#64748b", wallUMat: "#78716c", wallVMat: "#57534e", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      const fz = frontZ - 5.4;
+      // Gaudí's Iconic Twin Parabolic Catenary Wrought-Iron Carriage Arches!
+      drawArchFront(bx + 36, fz + 0.4, 2, 74, 78, "#0f172a", "#94a3b8", true);
+      drawArchFront(bx + bw - 110, fz + 0.4, 2, 74, 78, "#0f172a", "#94a3b8", true);
+      ctx.save();
+      // Central Soaring Parabolic Conical Starry-Dome Spire (y = 178 -> 304)
+      const cb = projectIso(cx, cz - 8, 178, camX, camZ), ct = projectIso(cx, cz - 8, 308, camX, camZ);
+      ctx.fillStyle = "#94a3b8"; ctx.strokeStyle = "#334155"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(cb.sx - 28, cb.sy); ctx.quadraticCurveTo(cb.sx - 18, (cb.sy + ct.sy) * 0.5, ct.sx, ct.sy);
+      ctx.quadraticCurveTo(cb.sx + 18, (cb.sy + ct.sy) * 0.5, cb.sx + 28, cb.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(ct.sx, ct.sy - 6, 7.5, 0, Math.PI * 2); ctx.fill();
+      // 14 KALEIDOSCOPIC TRENCADÍS MOSAIC MUSHROOM-CAP ROOFTOP CHIMNEYS!
+      const chCols = ["#ef4444", "#0284c7", "#facc15", "#22c55e", "#a855f7", "#f97316", "#f8fafc"];
+      for (let i = 0; i < 14; i++) {
+        const u = 0.08 + (i % 7) * 0.14;
+        const v = i < 7 ? 0.25 : 0.72;
+        const ch = projectIso(bx + 18 + (bw - 36) * u, bz + 20 + (bd - 40) * v, 178, camX, camZ);
+        const hCh = 28 + (i % 3) * 10;
+        ctx.fillStyle = chCols[i % chCols.length]; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.3;
+        ctx.fillRect(ch.sx - 5.5, ch.sy - hCh, 11, hCh); ctx.strokeRect(ch.sx - 5.5, ch.sy - hCh, 11, hCh);
+        ctx.fillStyle = chCols[(i + 3) % chCols.length];
+        ctx.beginPath(); ctx.moveTo(ch.sx - 10, ch.sy - hCh + 2); ctx.lineTo(ch.sx, ch.sy - hCh - 14); ctx.lineTo(ch.sx + 10, ch.sy - hCh + 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 250, "🏰 PALAU GÜELL • GAUDÍ", "#facc15", "#fef08a");
+      return true;
+    }
+
+    // --- 7. HOSPITAL DE SANT PAU (UNESCO MODERNISME PAVILIONS — AV. GAUDÍ / SAGRADA SW!) ---
+    if (style === "barcelona_sant_pau") {
+      drawPlazaBase("#3f6f3c", "#166534", 0);
+      drawPlazaBase("#e7dbc0", "#a16207", 10);
+      drawIsoTexturedBox(ctx, bx + 16, bz + 16, 0, bw - 32, bd - 24, 124, {
+        topMat: "#0284c7", wallMat: "red_brick", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Central Clocktower Pavilion + Twin Turquoise Ceramic Modernisme Domes!
+      drawIsoTexturedBox(ctx, cx - 28, bz + 22, 124, 56, 48, 86, {
+        topMat: "#facc15", wallMat: "red_brick", windows: false, shadow: false
+      }, camX, camZ);
+      ctx.save();
+      for (const [dx, dy, rad, col] of [[bx + 64, 126, 28, "#0d9488"], [bx + bw - 64, 126, 28, "#0284c7"], [cx, 210, 26, "#eab308"]]) {
+        const dp = projectIso(dx, cz, dy, camX, camZ);
+        ctx.fillStyle = col; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(dp.sx, dp.sy, rad, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 246, "🏥 HOSPITAL DE SANT PAU • UNESCO", "#38bdf8", "#e0f2fe");
+      return true;
+    }
+
+    // --- 8. CATEDRAL DE BARCELONA & LA BOQUERIA (BARRI GÒTIC / CATALUNYA SW!) ---
+    if (style === "barcelona_gothic_cathedral") {
+      drawPlazaBase("#d6d3cb", "#78716c", 0);
+      drawIsoTexturedBox(ctx, bx + 16, bz + 14, 0, bw - 32, bd - 20, 146, {
+        topMat: "#a89f8d", wallMat: "zurich_limestone", windows: false, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      drawRoseWin(cx, frontZ - 5.4, 108, 18, "#f8fafc", "#38bdf8");
+      // Central Neo-Gothic Octagonal Lantern Spire + Twin Flanking Bell Spires
+      ctx.save();
+      for (const [sx, sh, rw] of [[cx, 294, 24], [bx + 62, 232, 16], [bx + bw - 62, 232, 16]]) {
+        const b = projectIso(sx, frontZ - 26, 144, camX, camZ), t = projectIso(sx, frontZ - 26, sh, camX, camZ);
+        ctx.fillStyle = "#dfd7c4"; ctx.strokeStyle = "#78716c"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(b.sx - rw, b.sy); ctx.lineTo(t.sx, t.sy); ctx.lineTo(b.sx + rw, b.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      // Vibrant Modernisme La Boqueria Stained-Glass Market Arch Banner on West Side!
+      const bq = projectIso(bx + 76, frontZ + 2, 54, camX, camZ);
+      ctx.fillStyle = "#dc2626"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.arc(bq.sx, bq.sy, 26, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 248, "⛪ CATEDRAL GÒTIC & LA BOQUERIA", "#facc15", "#fef08a");
+      return true;
+    }
+
+    // --- 9. TORRE GLÒRIES / TORRE AGBAR (JEAN NOUVEL 144m GLOWING BULLET SKYSCRAPER — POBLENOU 22@!) ---
+    if (style === "barcelona_torre_glories") {
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      drawIsoTexturedBox(ctx, bx + 20, bz + 16, 0, bw - 40, bd - 24, 46, {
+        topMat: "#334155", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Monumental 396px Ogive Geyser Bullet Tower wrapped in Crimson -> Indigo -> Cyan Louvers!
+      ctx.save();
+      const bH = 352;
+      const gPt = (f, tNorm) => {
+        const ang = Math.PI * (1.2 - tNorm * 1.1);
+        const r = 64 * Math.pow(Math.max(0.06, 1 - Math.pow(Math.max(0, (f - 0.32) / 0.68), 2.1)), 0.55);
+        return projectIso(cx + Math.cos(ang) * r, cz + Math.sin(ang) * r, 44 + f * bH, camX, camZ);
+      };
+      for (let ri = 0; ri < 18; ri++) {
+        const f0 = ri / 18, f1 = (ri + 1) / 18;
+        const pulse = Math.sin(tSec * 2.2 + ri * 0.5) * 20;
+        for (let ai = 0; ai < 8; ai++) {
+          const t0 = ai / 8, t1 = (ai + 1) / 8;
+          const p00 = gPt(f0, t0), p10 = gPt(f0, t1), p11 = gPt(f1, t1), p01 = gPt(f1, t0);
+          const isTop = ri >= 13;
+          const rCol = Math.min(255, Math.max(20, Math.round((isTop ? 56 : 195 - f0 * 145) + pulse)));
+          const gCol = Math.min(255, Math.max(25, Math.round((isTop ? 189 : 38 + f0 * 110) + pulse * 0.5)));
+          const bCol = Math.min(255, Math.max(60, Math.round((isTop ? 248 : 88 + f0 * 155))));
+          ctx.fillStyle = `rgb(${rCol},${gCol},${bCol})`;
+          ctx.beginPath(); ctx.moveTo(p00.sx, p00.sy); ctx.lineTo(p10.sx, p10.sy); ctx.lineTo(p11.sx, p11.sy); ctx.lineTo(p01.sx, p01.sy); ctx.closePath(); ctx.fill();
+        }
+        ctx.strokeStyle = "rgba(241, 245, 249, 0.32)"; ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        for (let ai = 0; ai <= 8; ai++) { const pp = gPt(f1, ai / 8); if (ai === 0) ctx.moveTo(pp.sx, pp.sy); else ctx.lineTo(pp.sx, pp.sy); }
+        ctx.stroke();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 254, "🌆 TORRE GLÒRIES • JEAN NOUVEL", "#f43f5e", "#ffe4e6");
+      return true;
+    }
+
+    // --- 10. PALAU NACIONAL (MNAC), VENETIAN TOWERS & MAGIC FOUNTAIN OF MONTJUÏC! ---
+    if (style === "barcelona_mnac_fountain") {
+      drawPlazaBase("#3f6f3c", "#14532d", 0);
+      drawPlazaBase("#e2d9c8", "#a16207", 8);
+      // Grand Elevated Neo-Baroque Palau Nacional (MNAC)
+      drawIsoTexturedBox(ctx, bx + 16, bz + 12, 18, bw - 32, 74, 116, {
+        topMat: "#c2b092", wallMat: "zurich_limestone", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Central Renaissance Dome + 4 Flanking Baroque Cupola Towers!
+      ctx.save();
+      const dC = projectIso(cx, bz + 48, 134, camX, camZ);
+      ctx.fillStyle = "#d97706"; ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.arc(dC.sx, dC.sy, 42, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(dC.sx, dC.sy - 46, 7, 0, Math.PI * 2); ctx.fill();
+      for (const tx of [bx + 42, bx + bw - 42]) {
+        drawIsoTexturedBox(ctx, tx - 14, bz + 34, 134, 28, 28, 48, { topMat: "#d97706", wallMat: "zurich_limestone", shadow: false }, camX, camZ);
+      }
+      // Twin Red-Brick Torres Venecianes framing Plaça d'Espanya foreground!
+      for (const vx of [bx + 26, bx + bw - 44]) {
+        drawIsoTexturedBox(ctx, vx, frontZ - 32, 0, 18, 18, 92, { topMat: "#e2e8f0", wallMat: "red_brick", shadow: false }, camX, camZ);
+      }
+      // GLOWING ANIMATED FONT MÀGICA (MAGIC FOUNTAIN OF MONTJUÏC!)
+      const fp = projectIso(cx, frontZ - 26, 8, camX, camZ);
+      ctx.fillStyle = "#0284c7"; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.ellipse(fp.sx, fp.sy, 56, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      const fCols = ["#38bdf8", "#ec4899", "#facc15", "#a855f7", "#34d399"];
+      for (let j = 0; j < 7; j++) {
+        const jx = fp.sx - 36 + j * 12;
+        const jh = 26 + Math.sin(tSec * 4 + j) * 14 + (3 - Math.abs(j - 3)) * 9;
+        ctx.strokeStyle = fCols[(j + Math.floor(tSec * 2)) % fCols.length]; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(jx, fp.sy); ctx.quadraticCurveTo(jx + (j - 3) * 4, fp.sy - jh, jx + (j - 3) * 7, fp.sy - 4); ctx.stroke();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 246, "⛲ MNAC PALACE & MAGIC FOUNTAIN", "#ec4899", "#fce7f3");
+      return true;
+    }
+
+    // --- 11. SPOTIFY CAMP NOU STADIUM (FC BARCELONA — LES CORTS!) ---
+    if (style === "barcelona_camp_nou") {
+      drawPlazaBase("#cbd5e1", "#475569", 0);
+      const rx = Math.min(162, bw * 0.46), ry = Math.min(76, bd * 0.44);
+      ctx.save();
+      // Multi-Tier Blaugrana (Deep Crimson #a50044 & Royal Blue #004d98) Stadium Bowl!
+      for (let hY = 0; hY <= 92; hY += 7) {
+        const p = projectIso(cx, cz, hY, camX, camZ);
+        const isRim = hY >= 86;
+        ctx.fillStyle = isRim ? "#f8fafc" : hY % 28 < 14 ? "#004d98" : "#a50044";
+        ctx.strokeStyle = isRim ? "#0284c7" : "#facc15"; ctx.lineWidth = isRim ? 2.4 : 1.1;
+        ctx.beginPath(); ctx.ellipse(p.sx, p.sy, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      // Glowing Emerald Football Pitch Visible Inside the Open Roof Ring!
+      const topC = projectIso(cx, cz, 92, camX, camZ);
+      ctx.fillStyle = "#16a34a"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.ellipse(topC.sx, topC.sy, rx * 0.64, ry * 0.62, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(topC.sx, topC.sy - ry * 0.56); ctx.lineTo(topC.sx, topC.sy + ry * 0.56); ctx.stroke();
+      ctx.beginPath(); ctx.arc(topC.sx, topC.sy, 14, 0, Math.PI * 2); ctx.stroke();
+      // 4 Towering Stadium LED Floodlight Pylons!
+      for (const [fx, fzP] of [[-124, -46], [124, -46], [-124, 46], [124, 46]]) {
+        const fb = projectIso(cx + fx, cz + fzP, 88, camX, camZ), ft = projectIso(cx + fx, cz + fzP, 168, camX, camZ);
+        ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(fb.sx, fb.sy); ctx.lineTo(ft.sx, ft.sy); ctx.stroke();
+        ctx.fillStyle = "#fef9c3"; ctx.fillRect(ft.sx - 10, ft.sy - 6, 20, 8);
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 196, "🏟️ SPOTIFY CAMP NOU • FC BARCELONA", "#facc15", "#fef08a");
+      return true;
+    }
+
+    // --- 12. TIBIDABO TEMPLE DEL SAGRAT COR & GAUDÍ'S TORRE BELLESGUARD! ---
+    if (style === "barcelona_tibidabo") {
+      drawPlazaBase("#365d34", "#14532d", 0);
+      drawPlazaBase("#d6cfc2", "#78716c", 14);
+      // West Flank: Gaudí's Catalan Neo-Gothic Torre Bellesguard with Slender Cross Spire!
+      drawIsoTexturedBox(ctx, bx + 20, bz + 26, 0, 88, 86, 138, {
+        topMat: "#64748b", wallUMat: "#94a3b8", wallVMat: "#64748b", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      const bgB = projectIso(bx + 44, bz + 54, 138, camX, camZ), bgT = projectIso(bx + 44, bz + 54, 248, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#cbd5e1"; ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(bgB.sx - 16, bgB.sy); ctx.lineTo(bgT.sx, bgT.sy); ctx.lineTo(bgB.sx + 16, bgB.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#dc2626"; ctx.fillRect(bgT.sx - 4, bgT.sy - 14, 8, 14); // Catalan Senyera ceramic mosaic cap!
+      ctx.restore();
+      // East-Center: Iconic Collserola Hilltop Temple Expiatori del Sagrat Cor!
+      drawIsoTexturedBox(ctx, bx + 126, bz + 18, 0, bw - 146, bd - 28, 128, {
+        topMat: "#e7dbc0", wallMat: "zurich_limestone", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      ctx.save();
+      const sB = projectIso(bx + 224, cz, 128, camX, camZ), sT = projectIso(bx + 224, cz, 316, camX, camZ);
+      ctx.fillStyle = "#f1ece1"; ctx.strokeStyle = "#78716c"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(sB.sx - 34, sB.sy); ctx.lineTo(sT.sx, sT.sy); ctx.lineTo(sB.sx + 34, sB.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(sT.sx, sT.sy - 8, 8.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawPlaque(cx, cz, 250, "⛪ TIBIDABO & TORRE BELLESGUARD", "#facc15", "#fef08a");
+      return true;
+    }
+
+    // --- 13. MIRADOR DE COLOM (COLUMBUS MONUMENT) & PORT VELL — BARCELONETA NW! ---
+    if (style === "barcelona_columbus") {
+      drawPlazaBase("#e2d9c8", "#a16207", 0);
+      drawIsoTexturedBox(ctx, cx - 56, cz - 46, 0, 112, 92, 46, {
+        topMat: "#e7dbc0", wallMat: "zurich_limestone", doorCenterX: doorX, shadow: true, relief: false
+      }, camX, camZ);
+      const c0 = projectIso(cx, cz, 44, camX, camZ), c1 = projectIso(cx, cz, 318, camX, camZ);
+      ctx.save();
+      const colG = ctx.createLinearGradient(c0.sx - 14, c0.sy, c0.sx + 14, c0.sy);
+      colG.addColorStop(0, "#44403c"); colG.addColorStop(0.5, "#a8a29e"); colG.addColorStop(1, "#292524");
+      ctx.fillStyle = colG; ctx.strokeStyle = "#1c1917"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(c0.sx - 15, c0.sy); ctx.lineTo(c0.sx + 15, c0.sy); ctx.lineTo(c1.sx + 10, c1.sy); ctx.lineTo(c1.sx - 10, c1.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#facc15"; ctx.strokeStyle = "#78350f"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(c1.sx, c1.sy - 8, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#57534e"; ctx.fillRect(c1.sx - 4, c1.sy - 32, 8, 18); // Columbus pointing out to sea!
+      ctx.restore();
+      drawPlaque(cx, cz, 248, "🗽 MIRADOR DE COLOM • PORT VELL", "#facc15", "#fef08a");
+      return true;
+    }
+
+    return drawIsoGlobalMetropolisLandmarks3D(ctx, style, bx, bz, bw, bd, bh, h, camX, camZ, time);
+  }
+
+  // =========================================================================
+  // GLOBAL METROPOLIS SIGHTSEEING 3D ARCHITECTURE ENGINE (PARIS, LONDON, ROME,
+  // NYC, TOKYO, BEIJING, HONG KONG, DUBAI, SINGAPORE, SYDNEY, OSLO, BERLIN,
+  // MILAN, VIENNA & AMSTERDAM — 40+ ICONIC REAL-LIFE MONUMENTS!)
+  // =========================================================================
+  function drawIsoGlobalMetropolisLandmarks3D(ctx, style, bx, bz, bw, bd, bh, h, camX, camZ, time) {
+    const { isNight, cx, cz, frontZ, doorX, drawPlazaBase, drawPlaque, drawArchFront, drawRoseWin } = h;
+    const tSec = (time || 0) * 0.001;
+
+    // --- PARIS: PYRAMIDE DU LOUVRE & PALAIS DU LOUVRE ---
+    if (style === "paris_louvre") {
+      drawPlazaBase("#e2ddd2", "#94a3b8", 0);
+      // Classical Limestone Palais du Louvre U-Wings framing Cour Napoléon
+      drawIsoTexturedBox(ctx, bx + 8, bz + 8, 0, bw - 16, 48, 128, {
+        topMat: "slate_roof", wallMat: "paris_haussmann_stone", roofStyle: "mansard", roofMat: "slate_roof", roofH: 38, windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + 8, bz + 54, 0, 56, bd - 62, 114, { topMat: "slate_roof", wallMat: "paris_haussmann_stone", roofStyle: "mansard", roofMat: "slate_roof", roofH: 32, windows: true, isNight, shadow: false }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + bw - 64, bz + 54, 0, 56, bd - 62, 114, { topMat: "slate_roof", wallMat: "paris_haussmann_stone", roofStyle: "mansard", roofMat: "slate_roof", roofH: 32, windows: true, isNight, shadow: false }, camX, camZ);
+      // I.M. Pei's Iconic Luminous Glass & Steel Diamond Pyramid centered in Cour Napoléon!
+      const pBL = projectIso(cx - 64, frontZ - 12, 2, camX, camZ), pBR = projectIso(cx + 64, frontZ - 12, 2, camX, camZ);
+      const pTR = projectIso(cx + 64, bz + 64, 2, camX, camZ), pTL = projectIso(cx - 64, bz + 64, 2, camX, camZ);
+      const pTop = projectIso(cx, frontZ - 54, 134, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = isNight ? "rgba(253, 224, 71, 0.42)" : "rgba(186, 230, 253, 0.52)"; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(pTL.sx, pTL.sy); ctx.lineTo(pBL.sx, pBL.sy); ctx.lineTo(pTop.sx, pTop.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isNight ? "rgba(254, 240, 138, 0.56)" : "rgba(125, 211, 252, 0.62)";
+      ctx.beginPath(); ctx.moveTo(pBL.sx, pBL.sy); ctx.lineTo(pBR.sx, pBR.sy); ctx.lineTo(pTop.sx, pTop.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Diamond steel-grid mullions
+      ctx.strokeStyle = "rgba(248, 250, 252, 0.68)"; ctx.lineWidth = 1.2;
+      for (const f of [0.25, 0.5, 0.75]) {
+        const aX = pBL.sx + (pTop.sx - pBL.sx) * f, aY = pBL.sy + (pTop.sy - pBL.sy) * f;
+        const bX = pBR.sx + (pTop.sx - pBR.sx) * f, bY = pBR.sy + (pTop.sy - pBR.sy) * f;
+        ctx.beginPath(); ctx.moveTo(aX, aY); ctx.lineTo(bX, bY); ctx.stroke();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 238, "🔺 PYRAMIDE DU LOUVRE • PARIS", "#38bdf8", "#e0f2fe");
+      return true;
+    }
+
+    // --- PARIS: ARC DE TRIOMPHE DE L'ÉTOILE ---
+    if (style === "paris_arc_triomphe") {
+      drawPlazaBase("#d6d3cb", "#78716c", 0);
+      // Monumental Twin Neoclassical Piers + Soaring Vaulted Attic Entablature!
+      drawIsoTexturedBox(ctx, bx + 48, bz + 26, 0, 86, bd - 46, 178, { topMat: "#e7dbc0", wallMat: "paris_haussmann_stone", shadow: true, relief: false }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + bw - 134, bz + 26, 0, 86, bd - 46, 178, { topMat: "#e7dbc0", wallMat: "paris_haussmann_stone", shadow: true, relief: false }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + 42, bz + 22, 168, bw - 84, bd - 38, 76, { topMat: "#e7dbc0", wallMat: "paris_haussmann_stone", doorCenterX: doorX, shadow: false, relief: false }, camX, camZ);
+      drawArchFront(cx - 50, frontZ - 18, 2, 100, 166, "#0f172a", "#fef3c7", false);
+      // Eternal Flame of the Unknown Soldier glowing beneath the Grand Vault!
+      const fl = projectIso(cx, frontZ - 32, 8, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#f97316"; ctx.beginPath(); ctx.arc(fl.sx, fl.sy, 7 + Math.sin(tSec * 8) * 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(fl.sx, fl.sy - 2, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawPlaque(cx, cz, 250, "🏛️ ARC DE TRIOMPHE • CHAMPS-ÉLYSÉES", "#facc15", "#fef08a");
+      return true;
+    }
+
+    // --- PARIS: CATHÉDRALE NOTRE-DAME DE PARIS ---
+    if (style === "paris_notre_dame") {
+      drawPlazaBase("#d6d3cb", "#78716c", 0);
+      drawIsoTexturedBox(ctx, bx + 20, bz + 16, 0, bw - 40, bd - 24, 152, { topMat: "#64748b", wallMat: "paris_haussmann_stone", doorCenterX: doorX, isNight, shadow: true, relief: false }, camX, camZ);
+      // Restored Golden-Lead Crossing Flèche Spire rising behind the Rose Window!
+      const fB = projectIso(cx, bz + 34, 152, camX, camZ), fT = projectIso(cx, bz + 34, 342, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#475569"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(fB.sx - 12, fB.sy); ctx.lineTo(fT.sx, fT.sy); ctx.lineTo(fB.sx + 12, fB.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      // Twin Flat-Topped Iconic French Gothic Bell Towers (East FIRST, West SECOND)
+      for (const tx of [bx + bw - 108, bx + 20]) {
+        drawIsoTexturedBox(ctx, tx, frontZ - 92, 152, 88, 80, 128, { topMat: "#cbd5e1", wallMat: "paris_haussmann_stone", shadow: false, relief: false }, camX, camZ);
+        drawArchFront(tx + 18, frontZ - 11.2, 174, 22, 62, "#1e293b", "#e7dbc0", true);
+        drawArchFront(tx + 48, frontZ - 11.2, 174, 22, 62, "#1e293b", "#e7dbc0", true);
+      }
+      drawArchFront(bx + 42, frontZ - 7.4, 2, 42, 66, "#1e293b", "#e7dbc0", true);
+      drawArchFront(bx + bw - 84, frontZ - 7.4, 2, 42, 66, "#1e293b", "#e7dbc0", true);
+      drawRoseWin(cx, frontZ - 7.2, 118, 22, "#e7dbc0", "#38bdf8");
+      drawPlaque(cx, cz, 250, "⛪ NOTRE-DAME DE PARIS", "#facc15", "#fef08a");
+      return true;
+    }
+
+    // --- PARIS: BASILIQUE DU SACRÉ-CŒUR DE MONTMARTRE ---
+    if (style === "paris_sacre_coeur") {
+      drawPlazaBase("#3f6f3c", "#14532d", 0);
+      drawPlazaBase("#f1f5f9", "#cbd5e1", 12);
+      drawIsoTexturedBox(ctx, bx + 20, bz + 16, 14, bw - 40, bd - 24, 112, {
+        topMat: "#f8fafc", wallUMat: "#f8fafc", wallVMat: "#e2e8f0", doorCenterX: doorX, isNight, shadow: true, relief: false
+      }, camX, camZ);
+      ctx.save();
+      // Dazzling White Travertine Elongated Romano-Byzantine Oval Domes!
+      for (const [dx, dz, ry, hD, rad] of [[cx, cz - 8, 126, 152, 42], [bx + 78, cz, 126, 98, 26], [bx + bw - 78, cz, 126, 98, 26]]) {
+        const db = projectIso(dx, dz, ry, camX, camZ), dt = projectIso(dx, dz, ry + hD, camX, camZ);
+        ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(db.sx - rad, db.sy); ctx.quadraticCurveTo(db.sx - rad * 0.95, dt.sy + 18, dt.sx, dt.sy);
+        ctx.quadraticCurveTo(db.sx + rad * 0.95, dt.sy + 18, db.sx + rad, db.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(dt.sx, dt.sy - 6, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 248, "⛪ SACRÉ-CŒUR • MONTMARTRE", "#f8fafc", "#ffffff");
+      return true;
+    }
+
+    // --- PARIS: GRANDE ARCHE DE LA DÉFENSE ---
+    if (style === "paris_grande_arche") {
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      drawIsoTexturedBox(ctx, bx + 26, bz + 18, 0, 72, bd - 32, 276, { topMat: "#ffffff", wallUMat: "#f8fafc", wallVMat: "#cbd5e1", windows: true, isNight, shadow: true }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + bw - 98, bz + 18, 0, 72, bd - 32, 276, { topMat: "#ffffff", wallUMat: "#f8fafc", wallVMat: "#cbd5e1", windows: true, isNight, shadow: true }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + 26, bz + 18, 224, bw - 52, bd - 32, 52, { topMat: "#ffffff", wallUMat: "#f1f5f9", wallVMat: "#cbd5e1", windows: false, shadow: false }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + 26, bz + 18, 0, bw - 52, bd - 32, 26, { topMat: "#e2e8f0", wallUMat: "#cbd5e1", wallVMat: "#94a3b8", doorCenterX: doorX, shadow: false }, camX, camZ);
+      drawPlaque(cx, cz, 250, "⬜ GRANDE ARCHE • LA DÉFENSE", "#38bdf8", "#e0f2fe");
+      return true;
+    }
+
+    // --- PARIS: TOUR MONTPARNASSE (210m DARK-BRONZE MONOLITH) ---
+    if (style === "paris_montparnasse") {
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      drawIsoTexturedBox(ctx, bx + 16, bz + 16, 0, bw - 32, bd - 24, 46, { topMat: "#334155", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true }, camX, camZ);
+      drawIsoTexturedBox(ctx, cx - 72, cz - 46, 46, 144, 92, 332, { topMat: "#1e293b", wallUMat: "#292524", wallVMat: "#1c1917", windows: true, isNight, shadow: false }, camX, camZ);
+      drawPlaque(cx, cz, 252, "🏢 TOUR MONTPARNASSE 210m", "#f59e0b", "#fef3c7");
+      return true;
+    }
+
+    // --- LONDON: TOWER BRIDGE (TWIN VICTORIAN GOTHIC TOWERS & SKY-BLUE SUSPENSION CHAINS!) ---
+    if (style === "london_tower_bridge") {
+      drawPlazaBase("#0369a1", "#0c4a6e", 0);
+      drawIsoTexturedBox(ctx, bx + 12, frontZ - 58, 22, bw - 24, 44, 16, { topMat: "#475569", wallUMat: "#0284c7", wallVMat: "#0369a1", doorCenterX: doorX, shadow: true, relief: false }, camX, camZ);
+      // Twin Victorian Gothic Limestone Bascule Towers
+      for (const tx of [bx + bw - 104, bx + 36]) {
+        drawIsoTexturedBox(ctx, tx, bz + 26, 0, 68, 72, 232, { topMat: "#334155", wallMat: "zurich_limestone", windows: true, isNight, shadow: true }, camX, camZ);
+        const sb = projectIso(tx + 34, bz + 62, 232, camX, camZ), st = projectIso(tx + 34, bz + 62, 286, camX, camZ);
+        ctx.save();
+        ctx.fillStyle = "#475569"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(sb.sx - 28, sb.sy); ctx.lineTo(st.sx, st.sy); ctx.lineTo(sb.sx + 28, sb.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      // Iconic High-Level Horizontal Glass Walkways & Sky-Blue Suspension Chains!
+      drawIsoTexturedBox(ctx, bx + 104, bz + 48, 186, bw - 208, 24, 18, { topMat: "#38bdf8", wallUMat: "#e0f2fe", wallVMat: "#0284c7", shadow: false, relief: false }, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 4.2;
+      const wL = projectIso(bx + 12, frontZ - 36, 44, camX, camZ), tL = projectIso(bx + 70, bz + 62, 186, camX, camZ);
+      const wR = projectIso(bx + bw - 12, frontZ - 36, 44, camX, camZ), tR = projectIso(bx + bw - 70, bz + 62, 186, camX, camZ);
+      ctx.beginPath(); ctx.moveTo(wL.sx, wL.sy); ctx.quadraticCurveTo((wL.sx + tL.sx) * 0.5, wL.sy - 16, tL.sx, tL.sy);
+      ctx.moveTo(wR.sx, wR.sy); ctx.quadraticCurveTo((wR.sx + tR.sx) * 0.5, wR.sy - 16, tR.sx, tR.sy); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 248, "🌉 TOWER BRIDGE • LONDON", "#38bdf8", "#e0f2fe");
+      return true;
+    }
+
+    // --- LONDON: 30 ST MARY AXE ("THE GHERKIN" 180m) & ST. PAUL'S CATHEDRAL DOME ---
+    if (style === "london_gherkin") {
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      drawIsoTexturedBox(ctx, bx + 16, bz + 16, 0, bw - 32, bd - 24, 48, { topMat: "#475569", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true }, camX, camZ);
+      // Foster's Iconic Spiraling Diamond-Diagrid Glass Gherkin Pinecone (368px tall!)
+      ctx.save();
+      const gPt = (f, tNorm) => {
+        const ang = Math.PI * (1.2 - tNorm * 1.1);
+        const r = 56 * Math.sin(Math.min(Math.PI, 0.28 + f * 2.55)) * 1.05;
+        return projectIso(cx + 38 + Math.cos(ang) * Math.max(4, r), cz + Math.sin(ang) * Math.max(4, r), 44 + f * 324, camX, camZ);
+      };
+      for (let ri = 0; ri < 14; ri++) {
+        const f0 = ri / 14, f1 = (ri + 1) / 14;
+        for (let ai = 0; ai < 8; ai++) {
+          const p00 = gPt(f0, ai / 8), p10 = gPt(f0, (ai + 1) / 8), p11 = gPt(f1, (ai + 1) / 8), p01 = gPt(f1, ai / 8);
+          ctx.fillStyle = (ri + ai) % 2 === 0 ? "#1e3a5f" : "#38bdf8";
+          ctx.strokeStyle = "rgba(241, 245, 249, 0.65)"; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(p00.sx, p00.sy); ctx.lineTo(p10.sx, p10.sy); ctx.lineTo(p11.sx, p11.sy); ctx.lineTo(p01.sx, p01.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+      }
+      // West Flank: St. Paul's Cathedral Wren Classical Lead Dome!
+      const spC = projectIso(bx + 82, cz + 8, 92, camX, camZ);
+      ctx.fillStyle = "#64748b"; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(spC.sx, spC.sy, 46, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(spC.sx, spC.sy - 52, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawPlaque(cx, cz, 250, "🥒 THE GHERKIN & ST. PAUL'S • CITY", "#38bdf8", "#e0f2fe");
+      return true;
+    }
+
+    // --- LONDON: THE SHARD (310m) & ROTATING LONDON EYE FERRIS WHEEL ---
+    if (style === "london_shard_eye") {
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      // East: The Shard 310m Fractured Crystalline Glass Pyramid Spire (432px!)
+      const shX = bx + bw * 0.68, shZ = cz;
+      const sBL = projectIso(shX - 58, shZ + 38, 2, camX, camZ), sBR = projectIso(shX + 58, shZ + 38, 2, camX, camZ);
+      const sBack = projectIso(shX - 58, shZ - 38, 2, camX, camZ), sTop = projectIso(shX, shZ, 434, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#94a3b8"; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(sBack.sx, sBack.sy); ctx.lineTo(sBL.sx, sBL.sy); ctx.lineTo(sTop.sx - 6, sTop.sy + 14); ctx.closePath(); ctx.fill(); ctx.stroke();
+      const shG = ctx.createLinearGradient(sBL.sx, sTop.sy, sBR.sx, sBL.sy);
+      shG.addColorStop(0, "#e0f2fe"); shG.addColorStop(0.5, "#38bdf8"); shG.addColorStop(1, "#0369a1");
+      ctx.fillStyle = shG;
+      ctx.beginPath(); ctx.moveTo(sBL.sx, sBL.sy); ctx.lineTo(sBR.sx, sBR.sy); ctx.lineTo(sTop.sx + 5, sTop.sy); ctx.lineTo(sTop.sx - 3, sTop.sy + 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // West: Giant Rotating White-Rimmed LONDON EYE Ferris Wheel with Glass Capsules!
+      const eC = projectIso(bx + 94, cz + 10, 126, camX, camZ);
+      const eB1 = projectIso(bx + 62, cz + 26, 2, camX, camZ), eB2 = projectIso(bx + 126, cz + 26, 2, camX, camZ);
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 5.0;
+      ctx.beginPath(); ctx.moveTo(eB1.sx, eB1.sy); ctx.lineTo(eC.sx, eC.sy); ctx.lineTo(eB2.sx, eB2.sy); ctx.stroke();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4.2;
+      ctx.beginPath(); ctx.arc(eC.sx, eC.sy, 72, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.55)"; ctx.lineWidth = 1.2;
+      for (let i = 0; i < 16; i++) {
+        const ang = (i / 16) * Math.PI * 2 + tSec * 0.22;
+        const px = eC.sx + Math.cos(ang) * 72, py = eC.sy + Math.sin(ang) * 72;
+        ctx.beginPath(); ctx.moveTo(eC.sx, eC.sy); ctx.lineTo(px, py); ctx.stroke();
+        ctx.fillStyle = "#38bdf8"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(px, py, 6.2, 4.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 250, "🎡 LONDON EYE & THE SHARD 310m", "#38bdf8", "#e0f2fe");
+      return true;
+    }
+
+    // --- LONDON: BUCKINGHAM PALACE ---
+    if (style === "london_buckingham") {
+      drawPlazaBase("#e2ddd2", "#94a3b8", 0);
+      drawIsoTexturedBox(ctx, bx + 12, bz + 14, 0, bw - 24, bd - 34, 134, {
+        topMat: "#64748b", wallMat: "paris_haussmann_stone", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Central Neoclassical Pediment + Golden Victoria Memorial in Forecourt!
+      const pL = projectIso(cx - 64, frontZ - 19, 134, camX, camZ), pR = projectIso(cx + 64, frontZ - 19, 134, camX, camZ), pT = projectIso(cx, frontZ - 19, 174, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#f1ece1"; ctx.strokeStyle = "#78716c"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(pL.sx, pL.sy); ctx.lineTo(pT.sx, pT.sy); ctx.lineTo(pR.sx, pR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Royal Standard Flag & Victoria Memorial Golden Column
+      const vm = projectIso(cx, frontZ - 8, 2, camX, camZ);
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(vm.sx - 7, vm.sy - 36, 14, 36);
+      ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(vm.sx, vm.sy - 42, 7.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawPlaque(cx, cz, 232, "👑 BUCKINGHAM PALACE • LONDON", "#facc15", "#fef08a");
+      return true;
+    }
+
+    // --- LONDON: ONE CANADA SQUARE (CANARY WHARF PYRAMID CROWN 235m) ---
+    if (style === "london_canary_wharf") {
+      drawPlazaBase("#cbd5e1", "#475569", 0);
+      drawIsoTexturedBox(ctx, cx - 72, cz - 52, 0, 144, 104, 344, {
+        topMat: "#e2e8f0", wallUMat: "#cbd5e1", wallVMat: "#94a3b8", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      const b0 = projectIso(cx - 72, cz + 52, 344, camX, camZ), b1 = projectIso(cx + 72, cz + 52, 344, camX, camZ), b3 = projectIso(cx - 72, cz - 52, 344, camX, camZ);
+      const top = projectIso(cx, cz, 424, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#cbd5e1"; ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(b3.sx, b3.sy); ctx.lineTo(b0.sx, b0.sy); ctx.lineTo(top.sx, top.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath(); ctx.moveTo(b0.sx, b0.sy); ctx.lineTo(b1.sx, b1.sy); ctx.lineTo(top.sx, top.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = Math.sin(tSec * 5) > 0 ? "#ef4444" : "#fef08a";
+      ctx.beginPath(); ctx.arc(top.sx, top.sy - 4, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawPlaque(cx, cz, 252, "🏢 ONE CANADA SQUARE • CANARY WHARF", "#38bdf8", "#e0f2fe");
+      return true;
+    }
+
+    // --- ROME: BASILICA DI SAN PIETRO (VATICAN CITY DOME & BERNINI COLONNADE!) ---
+    if (style === "rome_vatican") {
+      drawPlazaBase("#e2ddd2", "#a8a29e", 0);
+      drawIsoTexturedBox(ctx, bx + 18, bz + 12, 0, bw - 36, 94, 134, {
+        topMat: "#e7dbc0", wallMat: "rome_travertine_sienna", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Michelangelo's Towering Ribbed Travertine Renaissance Dome (y = 134 -> 326)!
+      ctx.save();
+      const dB = projectIso(cx, bz + 54, 134, camX, camZ), dT = projectIso(cx, bz + 54, 312, camX, camZ);
+      ctx.fillStyle = "#cbd5e1"; ctx.strokeStyle = "#475569"; ctx.lineWidth = 2.0;
+      ctx.fillRect(dB.sx - 56, dB.sy - 46, 112, 48); ctx.strokeRect(dB.sx - 56, dB.sy - 46, 112, 48);
+      ctx.fillStyle = "#94a3b8";
+      ctx.beginPath(); ctx.moveTo(dB.sx - 58, dB.sy - 44); ctx.quadraticCurveTo(dB.sx - 54, dT.sy + 14, dT.sx, dT.sy);
+      ctx.quadraticCurveTo(dB.sx + 54, dT.sy + 14, dB.sx + 58, dB.sy - 44); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(dT.sx, dT.sy - 10, 7.5, 0, Math.PI * 2); ctx.fill();
+      // Egyptian Obelisk centered in St. Peter's Square!
+      const ob = projectIso(cx, frontZ - 16, 2, camX, camZ), ot = projectIso(cx, frontZ - 16, 76, camX, camZ);
+      ctx.fillStyle = "#d6c7a8"; ctx.strokeStyle = "#78716c"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(ob.sx - 5, ob.sy); ctx.lineTo(ot.sx, ot.sy); ctx.lineTo(ob.sx + 5, ob.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 250, "⛪ ST. PETER'S BASILICA • VATICAN", "#facc15", "#fef08a");
+      return true;
+    }
+
+    // --- ROME: PANTHEON DI ROMA (CORINTHIAN PORTICO & OCULUS ROTUNDA DOME) ---
+    if (style === "rome_pantheon") {
+      drawPlazaBase("#d6d3cb", "#78716c", 0);
+      const rC = projectIso(cx, cz - 14, 86, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#c49a6c"; ctx.strokeStyle = "#78350f"; ctx.lineWidth = 2.0;
+      ctx.fillRect(rC.sx - 106, rC.sy - 10, 212, 86); ctx.strokeRect(rC.sx - 106, rC.sy - 10, 212, 86);
+      ctx.fillStyle = "#94a3b8";
+      ctx.beginPath(); ctx.arc(rC.sx, rC.sy - 10, 102, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Open Sky Oculus at Dome Apex!
+      ctx.fillStyle = "#0ea5e9"; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.ellipse(rC.sx, rC.sy - 96, 18, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      // Classical 8-Column Pediment Portico in front
+      for (let i = 0; i < 6; i++) {
+        drawIsoTexturedBox(ctx, bx + 64 + i * 44, frontZ - 42, 0, 16, 18, 86, { topMat: "#e7dbc0", wallMat: "zurich_limestone", shadow: false, relief: false }, camX, camZ);
+      }
+      const gL = projectIso(bx + 54, frontZ - 26, 86, camX, camZ), gR = projectIso(bx + bw - 54, frontZ - 26, 86, camX, camZ), gT = projectIso(cx, frontZ - 26, 134, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#e7dbc0"; ctx.strokeStyle = "#78716c"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(gL.sx, gL.sy); ctx.lineTo(gT.sx, gT.sy); ctx.lineTo(gR.sx, gR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 234, "🏛️ PANTHEON • ROMA", "#f59e0b", "#fef3c7");
+      return true;
+    }
+
+    // --- ROME: FONTANA DI TREVI ---
+    if (style === "rome_trevi") {
+      drawPlazaBase("#e2ddd2", "#94a3b8", 0);
+      drawIsoTexturedBox(ctx, bx + 14, bz + 12, 0, bw - 28, 78, 152, { topMat: "#e7dbc0", wallMat: "paris_haussmann_stone", windows: true, doorCenterX: doorX, isNight, shadow: true }, camX, camZ);
+      drawArchFront(cx - 38, bz + 90, 22, 76, 88, "#1e293b", "#f8fafc", false);
+      // Sparkling Turquoise Trevi Waterfall Pool & Oceanus Marble Chariot!
+      const tp = projectIso(cx, frontZ - 24, 6, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#06b6d4"; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.ellipse(tp.sx, tp.sy, 118, 32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath(); ctx.ellipse(tp.sx, tp.sy - 14, 34, 16, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawPlaque(cx, cz, 232, "⛲ FONTANA DI TREVI • ROMA", "#38bdf8", "#e0f2fe");
+      return true;
+    }
+
+    // --- NYC: TIMES SQUARE (ONE TIMES SQUARE NEON BILLBOARDS & TKTS RED STEPS!) ---
+    if (style === "nyc_times_square") {
+      drawPlazaBase("#334155", "#64748b", 0);
+      drawIsoTexturedBox(ctx, bx + 12, bz + 14, 0, bw - 24, bd - 24, 286, { topMat: "#0f172a", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight: true, shadow: true }, camX, camZ);
+      // Stacked Blazing Multi-Color Animated Broadway LED Mega-Billboards!
+      const bCols = ["#ef4444", "#38bdf8", "#facc15", "#ec4899", "#22c55e", "#a855f7"];
+      ctx.save();
+      for (let bi = 0; bi < 6; bi++) {
+        const y0 = 64 + bi * 36;
+        const p0 = projectIso(bx + 24, frontZ - 9.4, y0, camX, camZ), p1 = projectIso(bx + bw - 24, frontZ - 9.4, y0, camX, camZ);
+        const p2 = projectIso(bx + bw - 24, frontZ - 9.4, y0 + 28, camX, camZ), p3 = projectIso(bx + 24, frontZ - 9.4, y0 + 28, camX, camZ);
+        ctx.fillStyle = bCols[(bi + Math.floor(tSec * 1.5)) % bCols.length]; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      // Glowing Crimson TKTS Red Stairs in Front!
+      const tk = projectIso(bx + 68, frontZ - 2, 16, camX, camZ);
+      ctx.fillStyle = "#dc2626"; ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.6;
+      ctx.fillRect(tk.sx - 34, tk.sy - 18, 68, 22); ctx.strokeRect(tk.sx - 34, tk.sy - 18, 68, 22);
+      ctx.restore();
+      drawPlaque(cx, cz, 254, "🎭 TIMES SQUARE • BROADWAY NYC", "#ec4899", "#fce7f3");
+      return true;
+    }
+
+    // --- NYC: CHRYSLER BUILDING (ART DECO STAINLESS-STEEL SUNBURST CROWN!) ---
+    if (style === "nyc_chrysler") {
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      drawIsoTexturedBox(ctx, bx + 22, bz + 16, 0, bw - 44, bd - 24, 152, { topMat: "#e2e8f0", wallMat: "paris_haussmann_stone", windows: true, doorCenterX: doorX, isNight, shadow: true }, camX, camZ);
+      drawIsoTexturedBox(ctx, cx - 54, cz - 42, 152, 108, 84, 168, { topMat: "#f8fafc", wallUMat: "#e2e8f0", wallVMat: "#94a3b8", windows: true, isNight, shadow: false }, camX, camZ);
+      // Iconic 7-Tier Scalloped Gleaming Stainless-Steel Sunburst Crown Arches & Spire!
+      ctx.save();
+      for (let ti = 0; ti < 6; ti++) {
+        const yy = 320 + ti * 18, rad = 52 - ti * 7.5;
+        const cp = projectIso(cx, cz, yy, camX, camZ);
+        ctx.fillStyle = ti % 2 === 0 ? "#f8fafc" : "#cbd5e1"; ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(cp.sx, cp.sy, rad, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      const sp0 = projectIso(cx, cz, 420, camX, camZ), sp1 = projectIso(cx, cz, 502, camX, camZ);
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 4.2;
+      ctx.beginPath(); ctx.moveTo(sp0.sx, sp0.sy); ctx.lineTo(sp1.sx, sp1.sy); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 254, "🏙️ CHRYSLER BUILDING • ART DECO", "#e2e8f0", "#ffffff");
+      return true;
+    }
+
+    // --- NYC: ONE WORLD TRADE CENTER (541m) & STATUE OF LIBERTY ---
+    if (style === "nyc_wtc_liberty") {
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      // East: Soaring Chamfered-Triangle Sapphire Glass One World Trade Center (504px!)
+      const wX = bx + bw * 0.64, wZ = cz;
+      drawIsoTexturedBox(ctx, wX - 58, wZ - 46, 0, 116, 92, 396, { topMat: "#e0f2fe", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true }, camX, camZ);
+      const sp0 = projectIso(wX, wZ, 396, camX, camZ), sp1 = projectIso(wX, wZ, 504, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = 4.6;
+      ctx.beginPath(); ctx.moveTo(sp0.sx, sp0.sy); ctx.lineTo(sp1.sx, sp1.sy); ctx.stroke();
+      // West: Iconic Copper-Patina STATUE OF LIBERTY Holding Golden Torch!
+      drawIsoTexturedBox(ctx, bx + 44, frontZ - 76, 0, 62, 62, 62, { topMat: "#cbd5e1", wallMat: "zurich_limestone", shadow: true }, camX, camZ);
+      const lb = projectIso(bx + 75, frontZ - 45, 62, camX, camZ), lt = projectIso(bx + 75, frontZ - 45, 196, camX, camZ);
+      ctx.fillStyle = "#2dd4bf"; ctx.strokeStyle = "#115e59"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(lb.sx - 20, lb.sy); ctx.lineTo(lt.sx - 8, lt.sy + 26); ctx.lineTo(lt.sx + 8, lt.sy + 26); ctx.lineTo(lb.sx + 20, lb.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(lt.sx, lt.sy + 18, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Raised Torch Arm & Golden Flame!
+      ctx.strokeStyle = "#2dd4bf"; ctx.lineWidth = 5.0;
+      ctx.beginPath(); ctx.moveTo(lt.sx + 6, lt.sy + 28); ctx.lineTo(lt.sx + 16, lt.sy - 6); ctx.stroke();
+      ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(lt.sx + 16, lt.sy - 12, 7.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawPlaque(cx, cz, 254, "🗽 ONE WTC 541m & STATUE OF LIBERTY", "#2dd4bf", "#ccfbf1");
+      return true;
+    }
+
+    // --- NYC: BROOKLYN BRIDGE (NEO-GOTHIC GRANITE DOUBLE-ARCH TOWERS!) ---
+    if (style === "nyc_brooklyn_bridge") {
+      drawPlazaBase("#0369a1", "#0c4a6e", 0);
+      drawIsoTexturedBox(ctx, bx + 10, frontZ - 64, 24, bw - 20, 48, 16, { topMat: "#92400e", wallUMat: "#78716c", wallVMat: "#57534e", doorCenterX: doorX, shadow: true }, camX, camZ);
+      for (const tx of [bx + bw - 102, bx + 32]) {
+        drawIsoTexturedBox(ctx, tx, bz + 26, 0, 70, 74, 212, { topMat: "#a8a29e", wallUMat: "#a8a29e", wallVMat: "#78716c", shadow: true, relief: false }, camX, camZ);
+        drawArchFront(tx + 10, bz + 100, 44, 22, 114, "#0f172a", "#d6d3cb", true);
+        drawArchFront(tx + 38, bz + 100, 44, 22, 114, "#0f172a", "#d6d3cb", true);
+      }
+      ctx.save();
+      const tL = projectIso(bx + 67, bz + 62, 206, camX, camZ), tR = projectIso(bx + bw - 67, bz + 62, 206, camX, camZ);
+      const mC = projectIso(cx, frontZ - 40, 62, camX, camZ);
+      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(tL.sx, tL.sy); ctx.quadraticCurveTo(mC.sx, mC.sy, tR.sx, tR.sy); ctx.stroke();
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.55)"; ctx.lineWidth = 1.2;
+      for (let i = 1; i <= 5; i++) {
+        const dp = projectIso(bx + 67 + i * ((bw - 134) / 6), frontZ - 40, 40, camX, camZ);
+        ctx.beginPath(); ctx.moveTo(tL.sx, tL.sy); ctx.lineTo(dp.sx, dp.sy); ctx.moveTo(tR.sx, tR.sy); ctx.lineTo(dp.sx, dp.sy); ctx.stroke();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 246, "🌉 BROOKLYN BRIDGE • NYC", "#facc15", "#fef08a");
+      return true;
+    }
+
+    // --- TOKYO: TOKYO SKYTREE (634m) & SENSŌ-JI KAMINARIMON GIANT RED LANTERN! ---
+    if (style === "tokyo_skytree_sensoji") {
+      drawPlazaBase("#d6d3cb", "#78716c", 0);
+      // Back-East: Soaring 634m Blue-White Lattice Steel TOKYO SKYTREE (520px!)
+      const stX = bx + bw * 0.72, stZ = bz + 34;
+      const b0 = projectIso(stX, stZ, 4, camX, camZ), d1 = projectIso(stX, stZ, 304, camX, camZ), d2 = projectIso(stX, stZ, 386, camX, camZ), tip = projectIso(stX, stZ, 520, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#e0f2fe"; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(b0.sx - 34, b0.sy); ctx.lineTo(b0.sx + 34, b0.sy); ctx.lineTo(d1.sx + 10, d1.sy); ctx.lineTo(d1.sx - 10, d1.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.ellipse(d1.sx, d1.sy, 26, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#e0f2fe"; ctx.beginPath(); ctx.ellipse(d2.sx, d2.sy, 17, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 4.2; ctx.beginPath(); ctx.moveTo(d1.sx, d1.sy - 8); ctx.lineTo(tip.sx, tip.sy); ctx.stroke();
+      ctx.restore();
+      // Front-West: Sensō-ji Vermilion Kaminarimon Gate with GIANT RED PAPER LANTERN (雷門)!
+      drawIsoTexturedBox(ctx, bx + 18, frontZ - 76, 0, 176, 66, 78, { topMat: "#334155", wallUMat: "#dc2626", wallVMat: "#991b1b", doorCenterX: doorX, shadow: true, relief: false }, camX, camZ);
+      const rL = projectIso(bx + 6, frontZ - 8, 78, camX, camZ), rR = projectIso(bx + 206, frontZ - 8, 78, camX, camZ), rT = projectIso(bx + 106, frontZ - 42, 128, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#334155"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(rL.sx, rL.sy); ctx.lineTo(rR.sx, rR.sy); ctx.lineTo(rT.sx, rT.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Iconic Giant Hanging Red Paper Lantern!
+      const lp = projectIso(bx + 106, frontZ - 10, 48, camX, camZ);
+      ctx.fillStyle = "#ef4444"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.ellipse(lp.sx, lp.sy, 18, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#0f172a"; ctx.fillRect(lp.sx - 12, lp.sy - 24, 24, 5); ctx.fillRect(lp.sx - 12, lp.sy + 19, 24, 5);
+      ctx.restore();
+      drawPlaque(cx, cz, 254, "🗼 SKYTREE 634m & SENSŌ-JI 雷門", "#ef4444", "#fee2e2");
+      return true;
+    }
+
+    // --- TOKYO: SHIBUYA 109 CYLINDER & SCRAMBLE NEON SCREENS ---
+    if (style === "tokyo_shibuya") {
+      drawPlazaBase("#334155", "#64748b", 0);
+      drawIsoTexturedBox(ctx, bx + 14, bz + 14, 0, bw - 28, bd - 24, 224, { topMat: "#334155", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight: true, shadow: true }, camX, camZ);
+      // Iconic Metallic Cylindrical SHIBUYA 109 Corner Drum + Giant Neon Scramble Video Wall!
+      ctx.save();
+      for (let hy = 0; hy <= 238; hy += 14) {
+        const cp = projectIso(bx + 76, frontZ - 26, hy, camX, camZ);
+        ctx.fillStyle = hy > 214 ? "#dc2626" : hy % 28 === 0 ? "#f1f5f9" : "#94a3b8";
+        ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(cp.sx, cp.sy, 38, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      const s0 = projectIso(bx + 148, frontZ - 9, 98, camX, camZ), s1 = projectIso(bx + bw - 22, frontZ - 9, 98, camX, camZ);
+      const s2 = projectIso(bx + bw - 22, frontZ - 9, 198, camX, camZ), s3 = projectIso(bx + 148, frontZ - 9, 198, camX, camZ);
+      ctx.fillStyle = Math.sin(tSec * 2) > 0 ? "#ec4899" : "#38bdf8"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(s0.sx, s0.sy); ctx.lineTo(s1.sx, s1.sy); ctx.lineTo(s2.sx, s2.sy); ctx.lineTo(s3.sx, s3.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 250, "🚦 SHIBUYA 109 & SCRAMBLE CROSSING", "#ec4899", "#fce7f3");
+      return true;
+    }
+
+    // --- TOKYO: SHINJUKU METROPOLITAN GOV TWIN TOWERS & MODE GAKUEN COCOON ---
+    if (style === "tokyo_shinjuku") {
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      // Kenzo Tange Twin Split-Crown Neo-Gothic Skyscraper (East)
+      drawIsoTexturedBox(ctx, bx + bw - 146, bz + 16, 0, 128, bd - 28, 224, { topMat: "#475569", wallMat: "tokyo_tile_concrete", windows: true, isNight, shadow: true }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + bw - 146, bz + 16, 224, 54, bd - 28, 134, { topMat: "#94a3b8", wallMat: "tokyo_tile_concrete", windows: true, isNight, shadow: false }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + bw - 72, bz + 16, 224, 54, bd - 28, 134, { topMat: "#94a3b8", wallMat: "tokyo_tile_concrete", windows: true, isNight, shadow: false }, camX, camZ);
+      // West: Iconic White-Webbed Elliptical Mode Gakuen Cocoon Tower!
+      ctx.save();
+      const cb = projectIso(bx + 92, cz, 2, camX, camZ), ct = projectIso(bx + 92, cz, 316, camX, camZ);
+      ctx.fillStyle = "#0ea5e9"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.ellipse((cb.sx + ct.sx) * 0.5, (cb.sy + ct.sy) * 0.5, 42, (cb.sy - ct.sy) * 0.52, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 252, "🏙️ SHINJUKU METRO TOWERS & COCOON", "#38bdf8", "#e0f2fe");
+      return true;
+    }
+
+    // --- TOKYO: ODAIBA FUJI TV SPHERE & RAINBOW BRIDGE ---
+    if (style === "tokyo_odaiba") {
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      drawIsoTexturedBox(ctx, bx + 20, bz + 18, 0, bw - 40, bd - 30, 196, { topMat: "#94a3b8", wallUMat: "#cbd5e1", wallVMat: "#64748b", windows: true, doorCenterX: doorX, isNight, shadow: true }, camX, camZ);
+      // Iconic Futuristic Suspended Silver Titanium Fuji TV Sphere!
+      const sp = projectIso(cx, frontZ - 14, 142, camX, camZ);
+      ctx.save();
+      const sg = ctx.createRadialGradient(sp.sx - 12, sp.sy - 12, 4, sp.sx, sp.sy, 38);
+      sg.addColorStop(0, "#ffffff"); sg.addColorStop(0.55, "#cbd5e1"); sg.addColorStop(1, "#475569");
+      ctx.fillStyle = sg; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(sp.sx, sp.sy, 38, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 246, "🌐 ODAIBA FUJI TV & RAINBOW BRIDGE", "#38bdf8", "#e0f2fe");
+      return true;
+    }
+
+    // --- BEIJING: CCTV HQ ("大裤衩") & CHINA ZUN (528m) — GUOMAO CBD ---
+    if (style === "beijing_cctv") {
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      // East: Gracefully Waisted 528m CITIC China Zun Tower (中国尊 — 474px!)
+      const zX = bx + bw - 82, zZ = cz;
+      const zbL = projectIso(zX - 42, zZ + 20, 2, camX, camZ), zbR = projectIso(zX + 42, zZ + 20, 2, camX, camZ);
+      const zmL = projectIso(zX - 28, zZ + 20, 270, camX, camZ), zmR = projectIso(zX + 28, zZ + 20, 270, camX, camZ);
+      const ztL = projectIso(zX - 36, zZ + 20, 474, camX, camZ), ztR = projectIso(zX + 36, zZ + 20, 474, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#1e3a5f"; ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(zbL.sx, zbL.sy); ctx.quadraticCurveTo(zmL.sx, zmL.sy, ztL.sx, ztL.sy);
+      ctx.lineTo(ztR.sx, ztR.sy); ctx.quadraticCurveTo(zmR.sx, zmR.sy, zbR.sx, zbR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // West: OMA's Unmistakable Leaning Cantilevered CCTV Headquarters Loop ("大裤衩"!)
+      const lB0 = projectIso(bx + 24, frontZ - 26, 2, camX, camZ), lB1 = projectIso(bx + 82, frontZ - 26, 2, camX, camZ);
+      const rB0 = projectIso(bx + 148, frontZ - 26, 2, camX, camZ), rB1 = projectIso(bx + 202, frontZ - 26, 2, camX, camZ);
+      const lT0 = projectIso(bx + 48, frontZ - 26, 286, camX, camZ), lT1 = projectIso(bx + 102, frontZ - 26, 286, camX, camZ);
+      const rT0 = projectIso(bx + 128, frontZ - 26, 286, camX, camZ), rT1 = projectIso(bx + 186, frontZ - 26, 286, camX, camZ);
+      ctx.fillStyle = "#334155"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(lB0.sx, lB0.sy); ctx.lineTo(lB1.sx, lB1.sy); ctx.lineTo(lT1.sx, lT1.sy); ctx.lineTo(lT0.sx, lT0.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(rB0.sx, rB0.sy); ctx.lineTo(rB1.sx, rB1.sy); ctx.lineTo(rT1.sx, rT1.sy); ctx.lineTo(rT0.sx, rT0.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Dramatic Horizontal Cantilevered Sky-Bridge Overhang!
+      const cTL = projectIso(bx + 42, frontZ - 26, 336, camX, camZ), cTR = projectIso(bx + 192, frontZ - 26, 336, camX, camZ);
+      ctx.fillStyle = "#475569";
+      ctx.beginPath(); ctx.moveTo(lT0.sx, lT0.sy); ctx.lineTo(rT1.sx, rT1.sy); ctx.lineTo(cTR.sx, cTR.sy); ctx.lineTo(cTL.sx, cTL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 254, "🏢 CCTV HQ 央视 & CHINA ZUN 528m", "#38bdf8", "#e0f2fe");
+      return true;
+    }
+
+    // --- BEIJING: BIRD'S NEST STADIUM (鸟巢) & WATER CUBE (水立方) ---
+    if (style === "beijing_birdsnest") {
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      const p = projectIso(cx - 24, cz, 44, camX, camZ);
+      ctx.save();
+      // Glowing Warm Crimson Inner Bowl + Interwoven Silver-Steel Bird's Nest Lattice!
+      ctx.fillStyle = "#991b1b"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 3.0;
+      ctx.beginPath(); ctx.ellipse(p.sx, p.sy, 118, 56, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2.2;
+      for (let i = -5; i <= 5; i++) {
+        ctx.beginPath(); ctx.moveTo(p.sx + i * 18, p.sy - 48); ctx.lineTo(p.sx - i * 14, p.sy + 48); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(p.sx - 108, p.sy + i * 8); ctx.lineTo(p.sx + 108, p.sy - i * 6); ctx.stroke();
+      }
+      ctx.fillStyle = "#16a34a"; ctx.beginPath(); ctx.ellipse(p.sx, p.sy - 6, 62, 24, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      // East: Glowing Cyan Bubble-Clad Water Cube (水立方)!
+      drawIsoTexturedBox(ctx, bx + bw - 92, bz + 26, 0, 78, 72, 62, { topMat: "#38bdf8", wallUMat: "#0ea5e9", wallVMat: "#0284c7", shadow: true }, camX, camZ);
+      drawPlaque(cx, cz, 198, "🏟️ BIRD'S NEST 鸟巢 & WATER CUBE", "#ef4444", "#fee2e2");
+      return true;
+    }
+
+    // --- BEIJING: TEMPLE OF HEAVEN (天坛祈年殿) ---
+    if (style === "beijing_tiantan") {
+      drawPlazaBase("#3f6f3c", "#14532d", 0);
+      // 3-Tiered Circular White Marble Altar
+      ctx.save();
+      for (let ti = 0; ti < 3; ti++) {
+        const tp = projectIso(cx, cz, 8 + ti * 14, camX, camZ);
+        ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.ellipse(tp.sx, tp.sy, 118 - ti * 16, 52 - ti * 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      // Vermilion Hall Cylinder + Triple Deep Cobalt-Blue Glazed-Tile Circular Imperial Roofs!
+      const hb = projectIso(cx, cz, 52, camX, camZ);
+      ctx.fillStyle = "#b91c1c"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.8;
+      ctx.fillRect(hb.sx - 56, hb.sy - 46, 112, 46); ctx.strokeRect(hb.sx - 56, hb.sy - 46, 112, 46);
+      for (const [ry, rw, rh] of [[96, 86, 44], [142, 68, 42], [186, 48, 56]]) {
+        const rb = projectIso(cx, cz, ry, camX, camZ), rt = projectIso(cx, cz, ry + rh, camX, camZ);
+        ctx.fillStyle = "#1d4ed8"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(rb.sx - rw, rb.sy); ctx.quadraticCurveTo(rb.sx - rw * 0.5, rt.sy + 14, rt.sx, rt.sy);
+        ctx.quadraticCurveTo(rb.sx + rw * 0.5, rt.sy + 14, rb.sx + rw, rb.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      const fin = projectIso(cx, cz, 248, camX, camZ);
+      ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(fin.sx, fin.sy, 8.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawPlaque(cx, cz, 250, "🏯 TEMPLE OF HEAVEN 天坛祈年殿", "#38bdf8", "#e0f2fe");
+      return true;
+    }
+
+    // --- BEIJING: SUMMER PALACE TOWER OF BUDDHIST INCENSE (颐和园佛香阁) ---
+    if (style === "beijing_summer_palace") {
+      drawPlazaBase("#3f6f3c", "#14532d", 0);
+      drawIsoTexturedBox(ctx, bx + 42, bz + 26, 0, bw - 84, bd - 46, 72, { topMat: "#d6c7a8", wallMat: "zurich_limestone", doorCenterX: doorX, shadow: true }, camX, camZ);
+      ctx.save();
+      for (let ti = 0; ti < 4; ti++) {
+        const ry = 72 + ti * 42, rw = 74 - ti * 12;
+        const rb = projectIso(cx, cz, ry, camX, camZ), rt = projectIso(cx, cz, ry + 36, camX, camZ);
+        ctx.fillStyle = "#b91c1c"; ctx.fillRect(rb.sx - rw * 0.65, rb.sy - 26, rw * 1.3, 26);
+        ctx.fillStyle = "#eab308"; ctx.strokeStyle = "#854d0e"; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(rb.sx - rw, rb.sy - 22); ctx.lineTo(rt.sx, rt.sy); ctx.lineTo(rb.sx + rw, rb.sy - 22); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 248, "🏯 SUMMER PALACE 颐和园佛香阁", "#facc15", "#fef08a");
+      return true;
+    }
+
+    // --- HONG KONG: ICC (484m) & TST HISTORIC CLOCK TOWER ---
+    if (style === "hk_icc_clock") {
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      // East: Towering 484m Tapered Silver-Blue Glass ICC Supertall (468px!)
+      drawIsoTexturedBox(ctx, bx + bw - 148, bz + 16, 0, 126, 94, 468, { topMat: "#38bdf8", wallMat: "modern_glass", windows: true, isNight, shadow: true }, camX, camZ);
+      // West: Historic 1915 Red-Brick Tsim Sha Tsui Clock Tower!
+      drawIsoTexturedBox(ctx, bx + 48, frontZ - 64, 0, 46, 46, 178, { topMat: "#e7dbc0", wallMat: "red_brick", doorCenterX: doorX, shadow: true }, camX, camZ);
+      const cp = projectIso(bx + 71, frontZ - 17, 136, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(cp.sx, cp.sy, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 254, "🏙️ ICC 484m & TST CLOCK TOWER", "#38bdf8", "#e0f2fe");
+      return true;
+    }
+
+    // --- HONG KONG: VICTORIA PEAK TOWER (凌霄阁 WOK-CREST!) ---
+    if (style === "hk_peak_tower") {
+      drawPlazaBase("#365d34", "#14532d", 0);
+      drawIsoTexturedBox(ctx, bx + 48, bz + 26, 0, bw - 96, bd - 44, 112, { topMat: "#334155", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true }, camX, camZ);
+      // Terry Farrell's Unmistakable Upward-Curving Bronze-and-Glass "Wok" Sky Terrace!
+      const wL = projectIso(bx + 12, cz, 198, camX, camZ), wR = projectIso(bx + bw - 12, cz, 198, camX, camZ);
+      const wML = projectIso(bx + 54, cz, 118, camX, camZ), wMR = projectIso(bx + bw - 54, cz, 118, camX, camZ);
+      const wBot = projectIso(cx, cz, 102, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#cbd5e1"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(wL.sx, wL.sy); ctx.quadraticCurveTo(wBot.sx, wBot.sy - 26, wR.sx, wR.sy);
+      ctx.lineTo(wMR.sx, wMR.sy); ctx.quadraticCurveTo(wBot.sx, wBot.sy + 14, wML.sx, wML.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 244, "⛰️ THE PEAK TOWER 凌霄阁 • HK", "#facc15", "#fef08a");
+      return true;
+    }
+
+    // --- HONG KONG: HKCEC WINGED ROOF & GOLDEN BAUHINIA ---
+    if (style === "hk_convention") {
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      drawIsoTexturedBox(ctx, bx + 18, bz + 16, 0, bw - 36, bd - 24, 96, { topMat: "#e2e8f0", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true }, camX, camZ);
+      // Sweeping Seagull-Wing Curved Silver Harbor Roofs + Golden Bauhinia Flower!
+      ctx.save();
+      for (const [offY, offW] of [[96, 0], [126, 26], [154, 52]]) {
+        const aL = projectIso(bx + 10 + offW, cz, offY, camX, camZ), aR = projectIso(bx + bw - 10 - offW, cz, offY, camX, camZ), aT = projectIso(cx, cz, offY + 46, camX, camZ);
+        ctx.fillStyle = "#e2e8f0"; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(aL.sx, aL.sy); ctx.quadraticCurveTo(aT.sx, aT.sy, aR.sx, aR.sy); ctx.lineTo(aR.sx, aR.sy + 10); ctx.quadraticCurveTo(aT.sx, aT.sy + 12, aL.sx, aL.sy + 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      const bau = projectIso(bx + 62, frontZ - 14, 18, camX, camZ);
+      ctx.fillStyle = "#facc15"; ctx.strokeStyle = "#b45309"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(bau.sx, bau.sy, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 240, "🕊️ HKCEC & GOLDEN BAUHINIA", "#facc15", "#fef08a");
+      return true;
+    }
+
+    // --- DUBAI: BURJ AL ARAB (321m ICONIC BILLOWING SAIL HOTEL!) ---
+    if (style === "dubai_burj_alarab") {
+      drawPlazaBase("#0284c7", "#0369a1", 0);
+      drawPlazaBase("#f5e6c8", "#d97706", 16);
+      // Iconic Billowing White PTFE Teflon Sail + Diagonal Steel Exoskeleton + Cantilevered Helipad!
+      const sB1 = projectIso(cx - 82, cz, 8, camX, camZ), sB2 = projectIso(cx + 68, cz, 8, camX, camZ);
+      const sTop = projectIso(cx + 52, cz, 434, camX, camZ), sBulge = projectIso(cx - 118, cz, 236, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(sB1.sx, sB1.sy); ctx.quadraticCurveTo(sBulge.sx, sBulge.sy, sTop.sx, sTop.sy); ctx.lineTo(sB2.sx, sB2.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Cantilevered Sky-View Helipad & Steel Spine Mast!
+      const heli = projectIso(cx - 42, cz, 332, camX, camZ);
+      ctx.fillStyle = "#22c55e"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.ellipse(heli.sx, heli.sy, 24, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 4.4;
+      ctx.beginPath(); ctx.moveTo(sB2.sx, sB2.sy); ctx.lineTo(sTop.sx, sTop.sy - 44); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 254, "⛵ BURJ AL ARAB 321m • DUBAI", "#38bdf8", "#e0f2fe");
+      return true;
+    }
+
+    // --- DUBAI: MUSEUM OF THE FUTURE (SILVER CALLIGRAPHY TORUS RING!) ---
+    if (style === "dubai_museum_future") {
+      drawPlazaBase("#3f6f3c", "#14532d", 0);
+      const mc = projectIso(cx, cz, 128, camX, camZ);
+      ctx.save();
+      const tg = ctx.createLinearGradient(mc.sx - 96, mc.sy - 86, mc.sx + 96, mc.sy + 86);
+      tg.addColorStop(0, "#ffffff"); tg.addColorStop(0.5, "#cbd5e1"); tg.addColorStop(1, "#64748b");
+      ctx.fillStyle = tg; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.ellipse(mc.sx, mc.sy, 98, 76, -0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Hollow Void Center Eye!
+      ctx.fillStyle = "#0ea5e9"; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.ellipse(mc.sx, mc.sy, 46, 32, -0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Glowing Arabic Calligraphy Ribbon Accents
+      ctx.strokeStyle = isNight ? "#fef08a" : "#0284c7"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.ellipse(mc.sx, mc.sy, 72, 54, -0.18, 0.3, 2.7); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(mc.sx, mc.sy, 72, 54, -0.18, 3.4, 5.8); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 246, "⭕ MUSEUM OF THE FUTURE • DUBAI", "#38bdf8", "#e0f2fe");
+      return true;
+    }
+
+    // --- DUBAI: ATLANTIS THE PALM ROYAL ARCH ---
+    if (style === "dubai_atlantis") {
+      drawPlazaBase("#0ea5e9", "#0369a1", 0);
+      drawPlazaBase("#f5e6c8", "#d97706", 12);
+      drawIsoTexturedBox(ctx, bx + 20, bz + 20, 0, 96, bd - 34, 178, { topMat: "#fda4af", wallUMat: "#fb7185", wallVMat: "#e11d48", windows: true, isNight, shadow: true }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + bw - 116, bz + 20, 0, 96, bd - 34, 178, { topMat: "#fda4af", wallUMat: "#fb7185", wallVMat: "#e11d48", windows: true, isNight, shadow: true }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + 98, bz + 28, 128, bw - 196, bd - 50, 56, { topMat: "#facc15", wallUMat: "#fb7185", wallVMat: "#e11d48", doorCenterX: doorX, shadow: false }, camX, camZ);
+      drawArchFront(cx - 44, frontZ - 20, 2, 88, 126, "#0ea5e9", "#fef08a", true);
+      drawPlaque(cx, cz, 242, "🏰 ATLANTIS THE PALM • DUBAI", "#fb7185", "#ffe4e6");
+      return true;
+    }
+
+    // --- DUBAI: AIN DUBAI (250m WORLD'S TALLEST OBSERVATION WHEEL!) ---
+    if (style === "dubai_ain_wheel") {
+      drawPlazaBase("#0ea5e9", "#0369a1", 0);
+      const wC = projectIso(cx, cz, 154, camX, camZ);
+      const l1 = projectIso(cx - 56, cz + 24, 4, camX, camZ), l2 = projectIso(cx + 56, cz + 24, 4, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 6.0;
+      ctx.beginPath(); ctx.moveTo(l1.sx, l1.sy); ctx.lineTo(wC.sx, wC.sy); ctx.lineTo(l2.sx, l2.sy); ctx.stroke();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4.6;
+      ctx.beginPath(); ctx.arc(wC.sx, wC.sy, 86, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.4;
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2 + tSec * 0.2;
+        const px = wC.sx + Math.cos(a) * 86, py = wC.sy + Math.sin(a) * 86;
+        ctx.beginPath(); ctx.moveTo(wC.sx, wC.sy); ctx.lineTo(px, py); ctx.stroke();
+        ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 252, "🎡 AIN DUBAI 250m • DUBAI MARINA", "#38bdf8", "#e0f2fe");
+      return true;
+    }
+
+    // --- SINGAPORE: SUPERTREE GROVE & OCBC SKYWAY (GARDENS BY THE BAY!) ---
+    if (style === "singapore_supertrees") {
+      drawPlazaBase("#15803d", "#14532d", 0);
+      const trees = [[bx + 76, cz + 12, 198, 42], [cx, cz - 10, 268, 56], [bx + bw - 76, cz + 12, 214, 46]];
+      ctx.save();
+      for (const [tx, tz, th, cr] of trees) {
+        const tb = projectIso(tx, tz, 4, camX, camZ), tt = projectIso(tx, tz, th, camX, camZ);
+        ctx.fillStyle = "#166534"; ctx.strokeStyle = "#d946ef"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(tb.sx - 18, tb.sy); ctx.quadraticCurveTo(tb.sx - 10, (tb.sy + tt.sy) * 0.5, tt.sx - cr, tt.sy);
+        ctx.lineTo(tt.sx + cr, tt.sy); ctx.quadraticCurveTo(tb.sx + 10, (tb.sy + tt.sy) * 0.5, tb.sx + 18, tb.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ec4899"; ctx.beginPath(); ctx.ellipse(tt.sx, tt.sy, cr, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      // Glowing Aerial OCBC Skyway linking the Supertrees!
+      const s1 = projectIso(bx + 76, cz + 12, 134, camX, camZ), s2 = projectIso(cx, cz - 10, 152, camX, camZ), s3 = projectIso(bx + bw - 76, cz + 12, 138, camX, camZ);
+      ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 4.2;
+      ctx.beginPath(); ctx.moveTo(s1.sx, s1.sy); ctx.lineTo(s2.sx, s2.sy); ctx.lineTo(s3.sx, s3.sy); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 250, "🌺 SUPERTREE GROVE • GARDENS BY BAY", "#ec4899", "#fce7f3");
+      return true;
+    }
+
+    // --- SINGAPORE: MERLION FOUNTAIN & ESPLANADE "DURIAN" DOMES ---
+    if (style === "singapore_merlion_esplanade") {
+      drawPlazaBase("#0284c7", "#0369a1", 0);
+      drawPlazaBase("#e2e8f0", "#64748b", 12);
+      ctx.save();
+      // Twin Spiky Metallic Esplanade "Durian" Concert Domes on East!
+      for (const ex of [bx + bw - 128, bx + bw - 68]) {
+        const ep = projectIso(ex, cz - 6, 32, camX, camZ);
+        ctx.fillStyle = "#cbd5e1"; ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.ellipse(ep.sx, ep.sy, 44, 34, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      // Iconic White Merlion Statue Spouting Sparkling Water Arc on West!
+      const mb = projectIso(bx + 82, frontZ - 34, 16, camX, camZ), mt = projectIso(bx + 82, frontZ - 34, 138, camX, camZ);
+      ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(mb.sx - 20, mb.sy); ctx.lineTo(mt.sx - 12, mt.sy + 14); ctx.arc(mt.sx, mt.sy + 12, 16, Math.PI, 0); ctx.lineTo(mb.sx + 20, mb.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 4.2;
+      ctx.beginPath(); ctx.moveTo(mt.sx + 12, mt.sy + 18); ctx.quadraticCurveTo(mt.sx + 56, mt.sy + 14, mb.sx + 76, mb.sy + 12); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 232, "🦁 MERLION & ESPLANADE • SINGAPORE", "#38bdf8", "#e0f2fe");
+      return true;
+    }
+
+    // --- SYDNEY: SYDNEY TOWER EYE (309m GOLDEN TURRET SPIRE!) ---
+    if (style === "sydney_tower_eye") {
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      drawIsoTexturedBox(ctx, bx + 26, bz + 20, 0, bw - 52, bd - 32, 62, { topMat: "#94a3b8", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true }, camX, camZ);
+      const b0 = projectIso(cx, cz, 58, camX, camZ), pod = projectIso(cx, cz, 336, camX, camZ), tip = projectIso(cx, cz, 456, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(b0.sx, b0.sy); ctx.lineTo(pod.sx, pod.sy); ctx.stroke();
+      // Gleaming Multi-Tier Golden Turret!
+      ctx.fillStyle = "#eab308"; ctx.strokeStyle = "#78350f"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.ellipse(pod.sx, pod.sy, 44, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.ellipse(pod.sx, pod.sy - 12, 36, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 4.2; ctx.beginPath(); ctx.moveTo(pod.sx, pod.sy - 20); ctx.lineTo(tip.sx, tip.sy); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 254, "🗼 SYDNEY TOWER EYE 309m", "#facc15", "#fef08a");
+      return true;
+    }
+
+    // --- OSLO: HOLMENKOLLEN CANTILEVERED SKI JUMP TOWER! ---
+    if (style === "oslo_holmenkollen") {
+      drawPlazaBase("#e0f2fe", "#94a3b8", 0);
+      const bL = projectIso(bx + 36, frontZ - 24, 6, camX, camZ);
+      const bR = projectIso(bx + bw - 68, bz + 26, 26, camX, camZ);
+      const jT = projectIso(bx + bw - 38, bz + 24, 268, camX, camZ);
+      ctx.save();
+      // Sweeping Iconic White-Steel Cantilevered Ski Jump Ramp soaring out over Holmenkollen!
+      ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(bL.sx, bL.sy);
+      ctx.quadraticCurveTo(bR.sx - 24, bL.sy - 46, jT.sx, jT.sy);
+      ctx.lineTo(jT.sx + 22, jT.sy + 10);
+      ctx.quadraticCurveTo(bR.sx + 4, bL.sy - 22, bL.sx + 26, bL.sy + 14);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 6.0;
+      ctx.beginPath(); ctx.moveTo(bR.sx, bR.sy); ctx.lineTo(jT.sx + 10, jT.sy + 68); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 248, "⛷️ HOLMENKOLLEN SKI JUMP • OSLO", "#38bdf8", "#e0f2fe");
+      return true;
+    }
+
+    // --- OSLO: ROYAL PALACE (DET KONGELIGE SLOTT) ---
+    if (style === "oslo_royal_palace") {
+      drawPlazaBase("#3f6f3c", "#14532d", 0);
+      drawPlazaBase("#e2d9c8", "#a16207", 12);
+      drawIsoTexturedBox(ctx, bx + 18, bz + 16, 0, bw - 36, bd - 28, 128, {
+        topMat: "#475569", wallUMat: "#f5d796", wallVMat: "#d9b46c", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      const gL = projectIso(cx - 56, frontZ - 11.4, 128, camX, camZ), gR = projectIso(cx + 56, frontZ - 11.4, 128, camX, camZ), gT = projectIso(cx, frontZ - 11.4, 168, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(gL.sx, gL.sy); ctx.lineTo(gT.sx, gT.sy); ctx.lineTo(gR.sx, gR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 232, "👑 DET KONGELIGE SLOTT • OSLO", "#facc15", "#fef08a");
+      return true;
+    }
+
+    // --- OSLO: VIGELAND PARK MONOLITH ---
+    if (style === "oslo_vigeland") {
+      drawPlazaBase("#3f6f3c", "#14532d", 0);
+      ctx.save();
+      for (let ti = 0; ti < 3; ti++) {
+        const tp = projectIso(cx, cz, 6 + ti * 14, camX, camZ);
+        ctx.fillStyle = "#cbd5e1"; ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.ellipse(tp.sx, tp.sy, 112 - ti * 22, 48 - ti * 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      const mb = projectIso(cx, cz, 48, camX, camZ), mt = projectIso(cx, cz, 268, camX, camZ);
+      ctx.fillStyle = "#e2e8f0"; ctx.strokeStyle = "#475569"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(mb.sx - 18, mb.sy); ctx.lineTo(mt.sx - 9, mt.sy); ctx.lineTo(mt.sx + 9, mt.sy); ctx.lineTo(mb.sx + 18, mb.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 244, "🗿 VIGELAND MONOLITH • OSLO", "#e2e8f0", "#ffffff");
+      return true;
+    }
+
+    // --- BERLIN: REICHSTAG BUILDING & FOSTER GLASS DOME ---
+    if (style === "berlin_reichstag") {
+      drawPlazaBase("#3f6f3c", "#14532d", 0);
+      drawIsoTexturedBox(ctx, bx + 16, bz + 16, 0, bw - 32, bd - 24, 134, { topMat: "#94a3b8", wallMat: "zurich_limestone", windows: true, doorCenterX: doorX, isNight, shadow: true }, camX, camZ);
+      // Norman Foster's Transparent Spiral-Ribbed Glass Cupola!
+      const dc = projectIso(cx, cz, 134, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = isNight ? "rgba(254, 240, 138, 0.52)" : "rgba(186, 230, 253, 0.62)"; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(dc.sx, dc.sy, 54, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.45)"; ctx.lineWidth = 1.4;
+      for (const a of [-0.6, -0.25, 0.25, 0.6]) {
+        ctx.beginPath(); ctx.moveTo(dc.sx + a * 54, dc.sy); ctx.quadraticCurveTo(dc.sx + a * 26, dc.sy - 36, dc.sx, dc.sy - 54); ctx.stroke();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 238, "🏛️ REICHSTAG GLASS DOME • BERLIN", "#38bdf8", "#e0f2fe");
+      return true;
+    }
+
+    // --- MILAN: BOSCO VERTICALE (VERTICAL FOREST TOWERS) & UNICREDIT SPIRE ---
+    if (style === "milan_bosco_verticale") {
+      drawPlazaBase("#3f6f3c", "#14532d", 0);
+      // Twin Tree-Covered Vertical Forest Towers (East & West)!
+      for (const [tx, th] of [[bx + bw - 134, 268], [bx + 26, 224]]) {
+        drawIsoTexturedBox(ctx, tx, bz + 20, 0, 108, bd - 34, th, { topMat: "#15803d", wallUMat: "#64748b", wallVMat: "#475569", windows: true, doorCenterX: doorX, isNight, shadow: true }, camX, camZ);
+        ctx.save();
+        for (let fl = 1; fl <= 6; fl++) {
+          const fy = fl * (th / 7);
+          for (let bi = 0; bi < 4; bi++) {
+            const bp = projectIso(tx + 16 + bi * 26, frontZ - 13, fy, camX, camZ);
+            ctx.fillStyle = (fl + bi) % 2 === 0 ? "#16a34a" : "#22c55e";
+            ctx.beginPath(); ctx.arc(bp.sx, bp.sy, 7.5, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+      drawPlaque(cx, cz, 250, "🌿 BOSCO VERTICALE • MILANO", "#22c55e", "#dcfce7");
+      return true;
+    }
+
+    // --- MILAN: STADIO SAN SIRO (HELICAL CONCRETE TOWERS & RED STEEL ROOF TRUSSES!) ---
+    if (style === "milan_san_siro") {
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      drawIsoTexturedBox(ctx, bx + 26, bz + 20, 0, bw - 52, bd - 32, 112, { topMat: "#16a34a", wallUMat: "#94a3b8", wallVMat: "#64748b", doorCenterX: doorX, shadow: true }, camX, camZ);
+      // Iconic Bright Crimson Overhead Roof Trusses & 4 Helical Cylindrical Corner Ramp Towers!
+      for (const [tx, tz] of [[bx + 22, bz + 18], [bx + bw - 50, bz + 18], [bx + 22, frontZ - 42], [bx + bw - 50, frontZ - 42]]) {
+        drawIsoTexturedBox(ctx, tx, tz, 0, 28, 28, 152, { topMat: "#dc2626", wallUMat: "#cbd5e1", wallVMat: "#94a3b8", shadow: false }, camX, camZ);
+      }
+      ctx.save();
+      const r1 = projectIso(bx + 36, cz, 148, camX, camZ), r2 = projectIso(bx + bw - 36, cz, 148, camX, camZ);
+      ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 7.0;
+      ctx.beginPath(); ctx.moveTo(r1.sx, r1.sy); ctx.lineTo(r2.sx, r2.sy); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 224, "🏟️ STADIO SAN SIRO • MILANO", "#ef4444", "#fee2e2");
+      return true;
+    }
+
+    // --- VIENNA: SCHLOSS SCHÖNBRUNN (IMPERIAL HABSBURG YELLOW PALACE!) ---
+    if (style === "vienna_schoenbrunn") {
+      drawPlazaBase("#3f6f3c", "#14532d", 0);
+      drawPlazaBase("#e7dbc0", "#a16207", 12);
+      drawIsoTexturedBox(ctx, bx + 12, bz + 16, 0, bw - 24, bd - 26, 128, {
+        topMat: "terracotta_roof", wallUMat: "#facc15", wallVMat: "#ca8a04", roofStyle: "mansard", roofMat: "slate_roof", roofH: 36, windows: true, shutterColor: "#15803d", doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      drawPlaque(cx, cz, 232, "👑 SCHLOSS SCHÖNBRUNN • WIEN", "#facc15", "#fef08a");
+      return true;
+    }
+
+    // --- VIENNA: WIENER RIESENRAD (1897 PRATER GIANT FERRIS WHEEL!) ---
+    if (style === "vienna_riesenrad") {
+      drawPlazaBase("#3f6f3c", "#14532d", 0);
+      const wC = projectIso(cx, cz, 146, camX, camZ);
+      const l1 = projectIso(cx - 48, cz + 20, 4, camX, camZ), l2 = projectIso(cx + 48, cz + 20, 4, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#475569"; ctx.lineWidth = 5.0;
+      ctx.beginPath(); ctx.moveTo(l1.sx, l1.sy); ctx.lineTo(wC.sx, wC.sy); ctx.lineTo(l2.sx, l2.sy); ctx.stroke();
+      ctx.strokeStyle = "#64748b"; ctx.lineWidth = 4.0;
+      ctx.beginPath(); ctx.arc(wC.sx, wC.sy, 76, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 15; i++) {
+        const a = (i / 15) * Math.PI * 2 + tSec * 0.16;
+        const px = wC.sx + Math.cos(a) * 76, py = wC.sy + Math.sin(a) * 76;
+        ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(wC.sx, wC.sy); ctx.lineTo(px, py); ctx.stroke();
+        // Iconic Vintage Crimson Wooden Prater Gondola!
+        ctx.fillStyle = "#b91c1c"; ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.2;
+        ctx.fillRect(px - 6, py - 5, 12, 10); ctx.strokeRect(px - 6, py - 5, 12, 10);
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 248, "🎡 WIENER RIESENRAD • PRATER", "#ef4444", "#fee2e2");
+      return true;
+    }
+
+    // --- AMSTERDAM: RIJKSMUSEUM (NEO-GOTHIC RED-BRICK PALACE & TWIN SPIRES!) ---
+    if (style === "amsterdam_rijksmuseum") {
+      drawPlazaBase("#3f6f3c", "#14532d", 0);
+      drawIsoTexturedBox(ctx, bx + 12, bz + 16, 0, bw - 24, bd - 24, 134, {
+        topMat: "slate_roof", wallMat: "red_brick", roofStyle: "mansard", roofMat: "slate_roof", roofH: 38, windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      drawArchFront(cx - 28, frontZ - 7.4, 2, 56, 68, "#1e293b", "#e7dbc0", true);
+      for (const tx of [cx - 72, cx + 32]) {
+        drawIsoTexturedBox(ctx, tx, bz + 26, 134, 40, 40, 68, { topMat: "slate_roof", wallMat: "red_brick", shadow: false }, camX, camZ);
+        const sb = projectIso(tx + 20, bz + 46, 202, camX, camZ), st = projectIso(tx + 20, bz + 46, 266, camX, camZ);
+        ctx.save();
+        ctx.fillStyle = "#334155"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(sb.sx - 20, sb.sy); ctx.lineTo(st.sx, st.sy); ctx.lineTo(sb.sx + 20, sb.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      drawPlaque(cx, cz, 248, "🎨 RIJKSMUSEUM • AMSTERDAM", "#f59e0b", "#fef3c7");
+      return true;
+    }
+
+    return false;
+  }
+
+  // =========================================================================
+  // GLOBAL METROPOLIS WATERFRONT MONUMENTS (W BARCELONA "HOTEL VELA" &
+  // SYDNEY HARBOUR BRIDGE STEEL ARCH — STRICTLY CLEAR OF BRIDGE PARAPETS!)
+  // =========================================================================
+  function drawIsoCityWaterfrontMonument3D(ctx, kind, bx, bz, bw, bd, opts, camX, camZ, time) {
+    const Z = window.ZCR || {};
+    const o = opts || {};
+    const isNight = Boolean(o.isNight);
+    const cx = bx + bw * 0.5, cz = bz + bd * 0.5;
+    const cPt = projectIso(cx, cz, 120, camX, camZ);
+    const zp = getZoomCullPad();
+    if (cPt.sx < -420 - zp.x || cPt.sx > VIEW_W + 420 + zp.x || cPt.sy < -380 - zp.y || cPt.sy > VIEW_H + 380 + zp.y) return;
+
+    const drawPlaque = (px, pz, py, text, borderCol = "#38bdf8", textCol = "#e0f2fe") => {
+      if (!text || !Z.drawRoundedBox || !Z.drawCrispText) return;
+      const pt = projectIso(px, pz, Math.min(py, 244), camX, camZ);
+      const pw = Math.min(264, Math.max(132, text.length * 7.2 + 24));
+      Z.drawRoundedBox(ctx, pt.sx - pw * 0.5, pt.sy - 11, pw, 22, 6, "rgba(15, 23, 42, 0.92)", borderCol, 1.8);
+      Z.drawCrispText(ctx, text, pt.sx, pt.sy + 4, { size: 10.6, align: "center", family: Z.FONT_MONO, color: textCol, outline: null });
+    };
+
+    // === 1. BARCELONA: W BARCELONA ("HOTEL VELA" — RICARDO BOFILL'S CURVED SILVER-GLASS SAIL!) ===
+    if (kind === "barcelona_w_hotel") {
+      // Mediterranean stone breakwater promenade
+      const p0 = projectIso(bx, bz, 2, camX, camZ), p1 = projectIso(bx + bw, bz, 2, camX, camZ);
+      const p2 = projectIso(bx + bw, bz + bd, 2, camX, camZ), p3 = projectIso(bx, bz + bd, 2, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#e2d9c8"; ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Gleaming Silver-Blue Curved Ship-Sail Silhouette tapering sharply upward (y = 2 -> 346!)
+      const sailB1 = projectIso(bx + 42, cz + 14, 4, camX, camZ);
+      const sailB2 = projectIso(bx + bw - 36, cz + 14, 4, camX, camZ);
+      const sailTop = projectIso(bx + bw - 74, cz + 14, 346, camX, camZ);
+      const sailMidL = projectIso(bx + 32, cz + 14, 210, camX, camZ);
+      const sg = ctx.createLinearGradient(sailB1.sx, sailTop.sy, sailB2.sx, sailB2.sy);
+      sg.addColorStop(0, "#e0f2fe"); sg.addColorStop(0.45, "#7dd3fc"); sg.addColorStop(0.8, "#0284c7"); sg.addColorStop(1, "#0f172a");
+      ctx.fillStyle = sg; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(sailB1.sx, sailB1.sy);
+      ctx.quadraticCurveTo(sailMidL.sx, sailMidL.sy, sailTop.sx, sailTop.sy);
+      ctx.lineTo(sailB2.sx, sailB2.sy);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Horizontal shimmering silver-glass floor mullions
+      ctx.strokeStyle = isNight ? "rgba(254, 240, 138, 0.55)" : "rgba(255, 255, 255, 0.48)"; ctx.lineWidth = 1.3;
+      for (let fl = 1; fl <= 12; fl++) {
+        const f = fl / 13;
+        const lx = sailB1.sx + (sailTop.sx - sailB1.sx) * f - Math.sin(f * Math.PI) * 18;
+        const rx = sailB2.sx + (sailTop.sx - sailB2.sx) * f;
+        const yy = sailB1.sy + (sailTop.sy - sailB1.sy) * f;
+        ctx.beginPath(); ctx.moveTo(lx, yy); ctx.lineTo(rx, yy); ctx.stroke();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 242, "⛵ W BARCELONA (HOTEL VELA)", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    // === 2. SYDNEY: MONUMENTAL SYDNEY HARBOUR BRIDGE STEEL THROUGH-ARCH ("THE COATHANGER") ===
+    if (kind === "sydney_harbour_bridge") {
+      // Twin Monumental Granite Bridge Pylons at West & East ends of the East Harbour Basin
+      drawIsoTexturedBox(ctx, bx + 16, cz - 26, 0, 44, 52, 168, {
+        topMat: "#cbd5e1", wallMat: "zurich_limestone", shadow: true, relief: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + bw - 60, cz - 26, 0, 44, 52, 168, {
+        topMat: "#cbd5e1", wallMat: "zurich_limestone", shadow: true, relief: false
+      }, camX, camZ);
+      ctx.save();
+      const dL = projectIso(bx + 38, cz, 72, camX, camZ), dR = projectIso(bx + bw - 38, cz, 72, camX, camZ);
+      const aTop = projectIso(cx, cz, 232, camX, camZ), aInTop = projectIso(cx, cz, 192, camX, camZ);
+      // Roadway Deck
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 8.0;
+      ctx.beginPath(); ctx.moveTo(dL.sx, dL.sy); ctx.lineTo(dR.sx, dR.sy); ctx.stroke();
+      // Iconic Double-Chord Steel Parabolic Through-Arch ("Coathanger"!) + Vertical Hangers
+      ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 5.0;
+      ctx.beginPath(); ctx.moveTo(dL.sx, dL.sy - 4); ctx.quadraticCurveTo(aTop.sx, aTop.sy, dR.sx, dR.sy - 4); ctx.stroke();
+      ctx.strokeStyle = "#64748b"; ctx.lineWidth = 4.0;
+      ctx.beginPath(); ctx.moveTo(dL.sx, dL.sy + 2); ctx.quadraticCurveTo(aInTop.sx, aInTop.sy, dR.sx, dR.sy + 2); ctx.stroke();
+      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.6;
+      for (let hi = 1; hi < 12; hi++) {
+        const u = hi / 12;
+        const hx = dL.sx + (dR.sx - dL.sx) * u;
+        const hyDeck = dL.sy + (dR.sy - dL.sy) * u;
+        const hyArch = (1 - u) * (1 - u) * dL.sy + 2 * (1 - u) * u * aTop.sy + u * u * dR.sy;
+        ctx.beginPath(); ctx.moveTo(hx, hyDeck); ctx.lineTo(hx, hyArch); ctx.stroke();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 236, "🌉 SYDNEY HARBOUR BRIDGE", "#facc15", "#fef08a");
+    }
+  }
+
+  // =========================================================================
+  // AUTHENTIC ZÜRICH OERLIKON HIGH-RISE SKYLINE ENGINE (BAHNHOF OERLIKON!)
+  // Renders 6 COMPLETELY SEPARATE, FREESTANDING Oerlikon landmark high-rises:
+  //   • NW West: FRANKLINTURM (80m, Armon Semadeni — off-white Glasfaserbeton staggered cantilevers)
+  //   • NW East: ANDREASTURM (80m, Gigon/Guyer — copper-gold laminated glass parapet bands & 12F cantilever)
+  //   • SW West: CREDIT SUISSE TOWER NORTH (90m — sleek reflective sapphire/silver curtain wall)
+  //   • SW East: CREDIT SUISSE TOWER SOUTH (72.5m — companion corporate glass tower)
+  //   • SE West: OERLIKON ONE / SWISSÔTEL (85m — vertically ribbed precast concrete tower & City Balcony)
+  //   • SE East: SKYKEY OERLIKON (63m — contemporary diagonal-atrium glass tower)
+  // =========================================================================
+  function drawIsoOerlikonHighRise3D(ctx, wx, wz, lenX, lenZ, heightY, opts, camX, camZ, time) {
+    const Z = window.ZCR || {};
+    const o = opts || {};
+    const isNight = Boolean(o.isNight);
+    const kind = o.kind || "andreasturm";
+    const th = heightY || 320;
+    const cPt = projectIso(wx + lenX * 0.5, wz + lenZ * 0.5, th * 0.5, camX, camZ);
+    const zp = getZoomCullPad();
+    if (cPt.sx < -420 - zp.x || cPt.sx > VIEW_W + 420 + zp.x || cPt.sy < -420 - zp.y || cPt.sy > VIEW_H + 420 + zp.y) return;
+
+    // Individual granite plinth strictly under THIS tower's footprint (zero shared podium across alleys!)
+    const p0 = projectIso(wx - 3, wz - 3, 1.0, camX, camZ), p1 = projectIso(wx + lenX + 3, wz - 3, 1.0, camX, camZ);
+    const p2 = projectIso(wx + lenX + 3, wz + lenZ + 3, 1.0, camX, camZ), p3 = projectIso(wx - 3, wz + lenZ + 3, 1.0, camX, camZ);
+    ctx.save();
+    ctx.fillStyle = "#cbd5e1"; ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    const drawTowerPlaque = (label, borderCol = "#38bdf8", textCol = "#e0f2fe") => {
+      if (!label || !Z.drawRoundedBox || !Z.drawCrispText) return;
+      const pt = projectIso(wx + lenX * 0.5, wz + lenZ * 0.5, Math.min(th + 22, 248), camX, camZ);
+      const pw = Math.min(220, Math.max(122, label.length * 6.8 + 18));
+      Z.drawRoundedBox(ctx, pt.sx - pw * 0.5, pt.sy - 10, pw, 20, 5, "rgba(15, 23, 42, 0.90)", borderCol, 1.6);
+      Z.drawCrispText(ctx, label, pt.sx, pt.sy + 3.5, { size: 9.6, align: "center", family: Z.FONT_MONO, color: textCol, outline: null });
+    };
+
+    if (kind === "andreasturm") {
+      // === 1. ANDREASTURM (80m, GIGON/GUYER — COPPER-GOLD LAMINATED GLASS BANDS + 12TH-FLOOR CANTILEVER!) ===
+      // Lower slender 11-story shaft (y = 0..176)
+      drawIsoTexturedBox(ctx, wx + 4, wz + 2, 0, lenX - 8, lenZ - 4, 176, {
+        topMat: "#78350f", wallUMat: "#334155", wallVMat: "#1e293b", windows: true, doorCenterX: o.doorCenterX || null, isNight, shadow: true
+      }, camX, camZ);
+      // Iconic 12th-Floor Cantilevered Wider Upper Head Section (y = 176..th, overhanging cleanly toward the tracks!)
+      drawIsoTexturedBox(ctx, wx - 4, wz - 2, 176, lenX + 8, lenZ + 4, Math.max(120, th - 176), {
+        topMat: "#b45309", wallUMat: "#3b4c5e", wallVMat: "#1e293b", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      // Signature Gigon/Guyer Shimmering Copper-and-Gold Horizontal Parapet Inlays across ALL 22 floors!
+      ctx.save();
+      for (let yy = 32; yy <= th - 12; yy += 24) {
+        const isHead = yy >= 176;
+        const x0 = isHead ? wx - 4 : wx + 4, x1 = isHead ? wx + lenX + 4 : wx + lenX - 4;
+        const fz = isHead ? wz + lenZ + 2.8 : wz + lenZ - 1.2;
+        const a = projectIso(x0, fz, yy, camX, camZ), b = projectIso(x1, fz, yy, camX, camZ);
+        ctx.strokeStyle = yy === 176 ? "#fbbf24" : "#d97706";
+        ctx.lineWidth = yy === 176 ? 4.2 : 2.6;
+        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+      }
+      ctx.restore();
+      drawTowerPlaque(o.label || "🏢 ANDREASTURM • 80m", "#f59e0b", "#fef3c7");
+      return;
+    }
+
+    if (kind === "franklinturm") {
+      // === 2. FRANKLINTURM (80m, ARMON SEMADENI — BRIGHT OFF-WHITE GLASFASERBETON STAGGERED CANTILEVERS!) ===
+      const tiers = [
+        { y0: 0,   h: 112, xOff: 0,  wDelta: 0,  zOff: 0 },
+        { y0: 112, h: 114, xOff: -3, wDelta: 6,  zOff: -2 },
+        { y0: 226, h: Math.max(88, th - 226), xOff: 4, wDelta: -6, zOff: 2 }
+      ];
+      for (let ti = 0; ti < tiers.length; ti++) {
+        const t = tiers[ti];
+        drawIsoTexturedBox(ctx, wx + t.xOff, wz + t.zOff, t.y0, Math.max(44, lenX + t.wDelta), lenZ, t.h, {
+          topMat: ti === 2 ? "#22c55e" : "#e2e8f0", wallUMat: "#f1f5f9", wallVMat: "#cbd5e1", windows: true, isNight, shadow: ti === 0
+        }, camX, camZ);
+        // Ultra-crisp Bright White Glasfaserbeton Horizontal Ribbon Spandrels!
+        ctx.save();
+        for (let yy = t.y0 + 18; yy < t.y0 + t.h; yy += 22) {
+          const a = projectIso(wx + t.xOff, wz + t.zOff + lenZ + 0.8, yy, camX, camZ);
+          const b = projectIso(wx + t.xOff + Math.max(44, lenX + t.wDelta), wz + t.zOff + lenZ + 0.8, yy, camX, camZ);
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3.0;
+          ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      drawTowerPlaque(o.label || "🏢 FRANKLINTURM • 80m", "#e2e8f0", "#ffffff");
+      return;
+    }
+
+    if (kind === "cs_north" || kind === "cs_south") {
+      // === 3 & 4. CREDIT SUISSE / SUNRISE TOWERS (90m & 72.5m, HAGENHOLZSTRASSE — SLEEK CORPORATE SAPPHIRE/SILVER CURTAIN WALL!) ===
+      const isNorth = kind === "cs_north";
+      // Double-height reflective glazed lobby + sleek towering corporate sapphire-silver glass shaft
+      drawIsoTexturedBox(ctx, wx, wz, 0, lenX, lenZ, th, {
+        topMat: "#0f172a", wallMat: "modern_glass", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      // Crisp Brushed-Aluminum Vertical Mullions + Glowing Corporate Navy-Silver Crown Band ("CS / UBS OERLIKON")
+      ctx.save();
+      const fz = wz + lenZ + 0.8;
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.55)"; ctx.lineWidth = 1.6;
+      for (let i = 1; i <= 4; i++) {
+        const vx = wx + (i * lenX) / 5;
+        const vb = projectIso(vx, fz, 12, camX, camZ), vt = projectIso(vx, fz, th - 14, camX, camZ);
+        ctx.beginPath(); ctx.moveTo(vb.sx, vb.sy); ctx.lineTo(vt.sx, vt.sy); ctx.stroke();
+      }
+      // Iconic Glowing Silver-Blue Corporate Penthouse Crown Band + Rooftop Mechanical Fin
+      const c0 = projectIso(wx + 2, fz, th - 16, camX, camZ), c1 = projectIso(wx + lenX - 2, fz, th - 16, camX, camZ);
+      ctx.strokeStyle = isNorth ? "#38bdf8" : "#93c5fd"; ctx.lineWidth = 5.2;
+      ctx.beginPath(); ctx.moveTo(c0.sx, c0.sy); ctx.lineTo(c1.sx, c1.sy); ctx.stroke();
+      ctx.restore();
+      // Subtle rooftop antenna / twin sail mast on 90m North Tower
+      if (isNorth) {
+        const m0 = projectIso(wx + lenX * 0.5, wz + lenZ * 0.5, th, camX, camZ);
+        const m1 = projectIso(wx + lenX * 0.5, wz + lenZ * 0.5, th + 36, camX, camZ);
+        ctx.save();
+        ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(m0.sx, m0.sy); ctx.lineTo(m1.sx, m1.sy); ctx.stroke();
+        ctx.restore();
+      }
+      drawTowerPlaque(o.label || (isNorth ? "🏢 CREDIT SUISSE TOWER • 90m" : "🏢 CREDIT SUISSE II • 72m"), "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    if (kind === "oerlikon_one") {
+      // === 5. OERLIKON ONE / FORMER SWISSÔTEL (85m, SCHULSTRASSE 44 — VERTICALLY RIBBED CONCRETE TOWER & CITY BALCONY!) ===
+      // Warm glazed base podium + Iconic Cantilevered "City Balcony" Slab at y = 52
+      drawIsoTexturedBox(ctx, wx - 4, wz - 2, 0, lenX + 8, lenZ + 4, 48, {
+        topMat: "#22c55e", wallMat: "modern_glass", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      // Towering 85m Precast Concrete Vertically-Ribbed Shaft (y = 48..th)
+      drawIsoTexturedBox(ctx, wx + 2, wz + 2, 48, lenX - 4, lenZ - 4, th - 48, {
+        topMat: "#475569", wallUMat: "#d6d3cb", wallVMat: "#a8a29e", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      // Signature Deep Vertical Sculptural Concrete Ribs along the entire 85m shaft!
+      ctx.save();
+      const fz = wz + lenZ - 1.2;
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.6;
+      for (let i = 0; i <= 6; i++) {
+        const rx = wx + 4 + (i * (lenX - 8)) / 6;
+        const rb = projectIso(rx, fz, 50, camX, camZ), rt = projectIso(rx, fz, th - 4, camX, camZ);
+        ctx.beginPath(); ctx.moveTo(rb.sx, rb.sy); ctx.lineTo(rt.sx, rt.sy); ctx.stroke();
+      }
+      ctx.restore();
+      drawTowerPlaque(o.label || "🏢 OERLIKON ONE • 85m", "#facc15", "#fef08a");
+      return;
+    }
+
+    // === 6. SKYKEY OERLIKON (63m — CONTEMPORARY TERRACED LIMESTONE & GLASS ATRIUM TOWER!) ===
+    drawIsoTexturedBox(ctx, wx, wz, 0, lenX, lenZ, th, {
+      topMat: "#22c55e", wallUMat: "#cbd5e1", wallVMat: "#94a3b8", windows: true, isNight, shadow: true
+    }, camX, camZ);
+    const a0 = projectIso(wx + 8, wz + lenZ + 0.8, 36, camX, camZ), a1 = projectIso(wx + lenX - 8, wz + lenZ + 0.8, th - 26, camX, camZ);
+    ctx.save();
+    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 6.0;
+    ctx.beginPath(); ctx.moveTo(a0.sx, a0.sy); ctx.lineTo(a1.sx, a1.sy); ctx.stroke();
+    ctx.restore();
+    drawTowerPlaque(o.label || "🏢 SKYKEY OERLIKON • 63m", "#38bdf8", "#e0f2fe");
+  }
+
+  // =========================================================================
+  // AUTHENTIC ZÜRICH ALTSTETTEN HIGH-RISE SKYLINE ENGINE (BAHNHOF ALTSTETTEN!)
+  // Renders 7 COMPLETELY SEPARATE, FREESTANDING Altstetten landmark high-rises:
+  //   • NW (Directly alongside SBB Tracks!): DOMINIQUE PERRAULT'S 3 SLENDER 80m
+  //     VULCANO TOWERS (Vulcano I, II [E], III — dark obsidian-anthracite ribbed
+  //     metallic mesh & structural glass + silver acoustic rail-shield fins!)
+  //   • SW: WEST-LINK TOWER (62m) & BASLERPARK / SWISS LIFE TOWER (65m)
+  //   • SE: LABITZKE / UBS TOWER (75m) & ALTSTETTEN WEST / YOND TOWER (60m)
+  // =========================================================================
+  function drawIsoAltstettenHighRise3D(ctx, wx, wz, lenX, lenZ, heightY, opts, camX, camZ, time) {
+    const Z = window.ZCR || {};
+    const o = opts || {};
+    const isNight = Boolean(o.isNight);
+    const kind = o.kind || "vulcano";
+    const th = heightY || 336;
+    const cPt = projectIso(wx + lenX * 0.5, wz + lenZ * 0.5, th * 0.5, camX, camZ);
+    const zp = getZoomCullPad();
+    if (cPt.sx < -420 - zp.x || cPt.sx > VIEW_W + 420 + zp.x || cPt.sy < -420 - zp.y || cPt.sy > VIEW_H + 420 + zp.y) return;
+
+    // Individual granite footprint apron strictly under THIS tower (wide open walkable alleys between towers!)
+    const p0 = projectIso(wx - 3, wz - 3, 1.0, camX, camZ), p1 = projectIso(wx + lenX + 3, wz - 3, 1.0, camX, camZ);
+    const p2 = projectIso(wx + lenX + 3, wz + lenZ + 3, 1.0, camX, camZ), p3 = projectIso(wx - 3, wz + lenZ + 3, 1.0, camX, camZ);
+    ctx.save();
+    ctx.fillStyle = "#cbd5e1"; ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    const drawAltPlaque = (label, borderCol = "#f97316", textCol = "#ffedd5") => {
+      if (!label || !Z.drawRoundedBox || !Z.drawCrispText) return;
+      const pt = projectIso(wx + lenX * 0.5, wz + lenZ * 0.5, Math.min(th + 20, 248), camX, camZ);
+      const pw = Math.min(216, Math.max(114, label.length * 6.8 + 18));
+      Z.drawRoundedBox(ctx, pt.sx - pw * 0.5, pt.sy - 10, pw, 20, 5, "rgba(15, 23, 42, 0.90)", borderCol, 1.6);
+      Z.drawCrispText(ctx, label, pt.sx, pt.sy + 3.5, { size: 9.6, align: "center", family: Z.FONT_MONO, color: textCol, outline: null });
+    };
+
+    if (kind === "vulcano") {
+      // === DOMINIQUE PERRAULT'S ICONIC 80m VULCANO TOWER (DARK OBSIDIAN-BRONZE RIBBED METALLIC FACADE & ACOUSTIC GLASS CANOPY!) ===
+      // Sleek glazed ground retail/hotel lobby base (y = 0..46) with acoustic cantilevered glass roof awning
+      drawIsoTexturedBox(ctx, wx, wz, 0, lenX, lenZ, 46, {
+        topMat: "#38bdf8", wallMat: "modern_glass", windows: true, doorCenterX: o.doorCenterX || null, isNight, shadow: true
+      }, camX, camZ);
+      // Slender Towering 80m Dark Anthracite-Obsidian Metallic Shaft (y = 46..th)
+      drawIsoTexturedBox(ctx, wx + 2, wz + 2, 46, lenX - 4, lenZ - 4, th - 46, {
+        topMat: "#1e293b", wallUMat: "#1e293b", wallVMat: "#0f172a", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      // Signature Perrault Vertical Dark-Metallic Structural Fins & Warm Volcanic-Bronze/Silver Floor Ribbons!
+      ctx.save();
+      const fz = wz + lenZ - 1.2;
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.55)"; ctx.lineWidth = 1.6;
+      for (let i = 1; i <= 3; i++) {
+        const vx = wx + 2 + (i * (lenX - 4)) / 4;
+        const vb = projectIso(vx, fz, 48, camX, camZ), vt = projectIso(vx, fz, th - 4, camX, camZ);
+        ctx.beginPath(); ctx.moveTo(vb.sx, vb.sy); ctx.lineTo(vt.sx, vt.sy); ctx.stroke();
+      }
+      for (let yy = 78; yy < th - 12; yy += 38) {
+        const h0 = projectIso(wx + 2, fz, yy, camX, camZ), h1 = projectIso(wx + lenX - 2, fz, yy, camX, camZ);
+        ctx.strokeStyle = yy > th - 60 ? "#f97316" : "#64748b"; ctx.lineWidth = yy > th - 60 ? 3.0 : 1.6;
+        ctx.beginPath(); ctx.moveTo(h0.sx, h0.sy); ctx.lineTo(h1.sx, h1.sy); ctx.stroke();
+      }
+      // Cantilevered Acoustic Glass Noise-Shield Canopy Wing at y = 46!
+      const g0 = projectIso(wx - 6, wz + lenZ + 2, 46, camX, camZ), g1 = projectIso(wx + lenX + 6, wz + lenZ + 2, 46, camX, camZ);
+      ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 3.8;
+      ctx.beginPath(); ctx.moveTo(g0.sx, g0.sy); ctx.lineTo(g1.sx, g1.sy); ctx.stroke();
+      ctx.restore();
+      drawAltPlaque(o.label || "🌋 VULCANO • 80m", "#f97316", "#ffedd5");
+      return;
+    }
+
+    if (kind === "west_link") {
+      // === WEST-LINK TOWER (62m, BAHNHOF ALTSTETTEN SBB PLAZA — WARM SANDSTONE & BRONZE STEPPED HIGH-RISE!) ===
+      drawIsoTexturedBox(ctx, wx, wz, 0, lenX, lenZ, Math.round(th * 0.72), {
+        topMat: "#22c55e", wallUMat: "#d8cfc0", wallVMat: "#b0a490", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, wx + 8, wz + 6, Math.round(th * 0.72), lenX - 16, lenZ - 12, Math.round(th * 0.28), {
+        topMat: "#cbd5e1", wallUMat: "#e5dec9", wallVMat: "#b8ac98", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      drawAltPlaque(o.label || "🏢 WEST-LINK • ALTSTETTEN", "#eab308", "#fef08a");
+      return;
+    }
+
+    if (kind === "baslerpark") {
+      // === BASLERPARK / SWISS LIFE TOWER (65m — DEEP SAPPHIRE & CHAMPAGNE ALUMINUM CURTAIN WALL!) ===
+      drawIsoTexturedBox(ctx, wx, wz, 0, lenX, lenZ, th, {
+        topMat: "#1e3a8a", wallMat: "modern_glass", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      const b0 = projectIso(wx + 2, wz + lenZ + 0.8, th - 14, camX, camZ), b1 = projectIso(wx + lenX - 2, wz + lenZ + 0.8, th - 14, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 4.2;
+      ctx.beginPath(); ctx.moveTo(b0.sx, b0.sy); ctx.lineTo(b1.sx, b1.sy); ctx.stroke();
+      ctx.restore();
+      drawAltPlaque(o.label || "🏢 BASLERPARK • 65m", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    if (kind === "labitzke") {
+      // === LABITZKE / UBS TOWER ALTSTETTEN (75m — SCULPTURAL WHITE-CONCRETE & TINTED-GLASS RESIDENTIAL HIGH-RISE!) ===
+      drawIsoTexturedBox(ctx, wx, wz, 0, lenX, lenZ, th, {
+        topMat: "#f8fafc", wallUMat: "#f1f5f9", wallVMat: "#cbd5e1", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      ctx.save();
+      for (let yy = 36; yy < th - 8; yy += 28) {
+        const a = projectIso(wx, wz + lenZ + 0.8, yy, camX, camZ), b = projectIso(wx + lenX, wz + lenZ + 0.8, yy, camX, camZ);
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3.0;
+        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+      }
+      ctx.restore();
+      drawAltPlaque(o.label || "🏢 LABITZKE TOWER • 75m", "#e2e8f0", "#ffffff");
+      return;
+    }
+
+    // === ALTSTETTEN WEST / YOND INNOVATION TOWER (60m — DARK STEEL & WARM BRICK ZÜRICH-WEST LOFT HIGH-RISE!) ===
+    drawIsoTexturedBox(ctx, wx, wz, 0, lenX, lenZ, th, {
+      topMat: "#334155", wallMat: "red_brick", windows: true, isNight, shadow: true
+    }, camX, camZ);
+    drawAltPlaque(o.label || "🏢 ALTSTETTEN WEST • 60m", "#fb923c", "#ffedd5");
+  }
+
+  // =========================================================================
   // AUTHENTIC SHANGHAI METROPOLIS 3D COMMERCIAL TOWER & SHIKUMEN RENDERER
   // Renders real Shanghai urban architecture: Lujiazui glass podium towers +
   // LED crown bands, Bund Art Deco limestone banks, Xuhui red-brick Shikumen
@@ -13413,6 +21570,168 @@
     const isNight = Boolean(s.isNight);
     const accentCol = s.accentColor || "#0284c7";
     const frontZ = wz + lenZ;
+
+    // 0a. PURE MING/QING JIANGNAN ANCIENT WATER-TOWN CANAL HOUSES (朱家角古镇 — 粉墙黛瓦 • 马头墙 • 雕花木窗 • 红灯笼 • 江南水乡运河乌篷船!)
+    if (kind === "ancient_jiangnan") {
+      const townH = Math.min(82, Math.max(58, heightY * 0.72));
+      const hasCanalFront = Boolean(s.canalFront && lenZ >= 120);
+      const bldD = hasCanalFront ? lenZ - 46 : lenZ;
+      const bldFrontZ = wz + bldD;
+      // Stone canal foundation plinth + Whitewashed Jiangnan Plaster Walls (粉墙)
+      drawIsoTexturedBox(ctx, wx, wz, 0, lenX, bldD, 14, {
+        topMat: "#a8a29e", wallUMat: "#78716c", wallVMat: "#57534e", shadow: true, relief: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, wx + 2, wz + 2, 14, lenX - 4, bldD - 4, townH - 14, {
+        topMat: "#1e293b", wallUMat: "#fafaf9", wallVMat: "#e7e5e4", doorCenterX: s.doorCenterX || null, isNight, shadow: false, relief: false
+      }, camX, camZ);
+      // Curved Charcoal-Black Clay Tile Pitched Roof (黛瓦) + Stepped Horse-Head Gable Walls (马头墙)!
+      const rFL = projectIso(wx - 6, bldFrontZ + 4, townH, camX, camZ);
+      const rFR = projectIso(wx + lenX + 6, bldFrontZ + 4, townH, camX, camZ);
+      const rBL = projectIso(wx - 4, wz - 2, townH, camX, camZ);
+      const rBR = projectIso(wx + lenX + 4, wz - 2, townH, camX, camZ);
+      const rTL = projectIso(wx + 16, wz + bldD * 0.5, townH + 30, camX, camZ);
+      const rTR = projectIso(wx + lenX - 16, wz + bldD * 0.5, townH + 30, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(rFL.sx, rFL.sy); ctx.lineTo(rFR.sx, rFR.sy); ctx.lineTo(rTR.sx, rTR.sy); ctx.lineTo(rTL.sx, rTL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath(); ctx.moveTo(rTL.sx, rTL.sy); ctx.lineTo(rTR.sx, rTR.sy); ctx.lineTo(rBR.sx, rBR.sy); ctx.lineTo(rBL.sx, rBL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Stepped White-and-Black Horse-Head Gable Walls (马头墙) capping both flanks!
+      for (const [gp, dir] of [[rFL, -1], [rFR, 1]]) {
+        ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.4;
+        ctx.fillRect(gp.sx + dir * 2 - 4, gp.sy - 16, 8, 18); ctx.strokeRect(gp.sx + dir * 2 - 4, gp.sy - 16, 8, 18);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(gp.sx + dir * 2 - 6, gp.sy - 19, 12, 4);
+      }
+      // Dark Carved Wooden Lattice Windows & Ground-Floor Timber Tea-Shop Shutters + Swaying Red Silk Lanterns!
+      const wCols = Math.max(2, Math.min(4, Math.floor((lenX - 24) / 48)));
+      for (let wi = 0; wi < wCols; wi++) {
+        const wxW = wx + 18 + (wi + 0.5) * ((lenX - 36) / wCols);
+        const wp = projectIso(wxW, bldFrontZ + 0.8, townH * 0.62, camX, camZ);
+        ctx.fillStyle = isNight ? "#fef08a" : "#78350f";
+        ctx.strokeStyle = "#451a03"; ctx.lineWidth = 1.6;
+        ctx.fillRect(wp.sx - 8, wp.sy - 9, 16, 15); ctx.strokeRect(wp.sx - 8, wp.sy - 9, 16, 15);
+        // Hanging glowing crimson lantern under the timber eaves
+        const lp = projectIso(wxW, bldFrontZ + 4, townH - 4, camX, camZ);
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath(); ctx.arc(lp.sx, lp.sy + 4, 4.0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fde047";
+        ctx.fillRect(lp.sx - 2, lp.sy, 4, 2);
+      }
+      // Shimmering Jade-Teal Ancient Canal Strip & Floating Wupeng Boat right in front of South Canal Houses!
+      if (hasCanalFront) {
+        const cw1 = projectIso(wx, bldFrontZ + 2, 1, camX, camZ);
+        const cw2 = projectIso(wx + lenX, bldFrontZ + 2, 1, camX, camZ);
+        const cw3 = projectIso(wx + lenX, wz + lenZ, 1, camX, camZ);
+        const cw4 = projectIso(wx, wz + lenZ, 1, camX, camZ);
+        ctx.fillStyle = "#0f766e"; ctx.strokeStyle = "#78716c"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(cw1.sx, cw1.sy); ctx.lineTo(cw2.sx, cw2.sy); ctx.lineTo(cw3.sx, cw3.sy); ctx.lineTo(cw4.sx, cw4.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        const drift = Math.sin((time || 0) * 0.0012 + wx * 0.02) * 18;
+        const bp = projectIso(wx + lenX * 0.5 + drift, bldFrontZ + 24, 3, camX, camZ);
+        ctx.fillStyle = "#78350f";
+        ctx.beginPath(); ctx.ellipse(bp.sx, bp.sy, 15, 5, -0.18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#1c1917";
+        ctx.beginPath(); ctx.arc(bp.sx, bp.sy - 1, 8, Math.PI, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath(); ctx.arc(bp.sx + 11, bp.sy - 3, 2.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      if (s.label && Z.drawRoundedBox && Z.drawCrispText) {
+        const sp = projectIso(wx + lenX * 0.5, bldFrontZ + 2, townH + 2, camX, camZ);
+        const sw = Math.min(205, Math.max(92, s.label.length * 6.8 + 18));
+        Z.drawRoundedBox(ctx, sp.sx - sw / 2, sp.sy - 10, sw, 19, 4, "#1c1917", "#facc15", 1.5);
+        Z.drawCrispText(ctx, s.label, sp.sx, sp.sy + 3, { size: 8.6, align: "center", family: Z.FONT_MONO, color: "#fef3c7", outline: null });
+      }
+      return;
+    }
+
+    // 0b. MING/QING CLASSICAL YU GARDEN PAVILIONS (豫园城隍庙 — 朱红廊柱 • 飞檐翘角 • 宫廷红灯笼!)
+    if (kind === "yuyuan_ming") {
+      const pavH = Math.min(96, Math.max(66, heightY * 0.78));
+      drawIsoTexturedBox(ctx, wx, wz, 0, lenX, lenZ, pavH, {
+        topMat: "#1e293b", wallUMat: "#991b1b", wallVMat: "#7f1d1d", doorCenterX: s.doorCenterX || null, isNight, shadow: true, relief: false
+      }, camX, camZ);
+      // Double Upturned Ming/Qing Charcoal-and-Gold Flying-Eave Roof!
+      const yL = projectIso(wx - 8, frontZ + 6, pavH, camX, camZ);
+      const yR = projectIso(wx + lenX + 8, frontZ + 6, pavH, camX, camZ);
+      const yBL = projectIso(wx - 4, wz - 4, pavH, camX, camZ);
+      const yBR = projectIso(wx + lenX + 4, wz - 4, pavH, camX, camZ);
+      const yPk = projectIso(wx + lenX * 0.5, wz + lenZ * 0.5, pavH + 34, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(yL.sx - 6, yL.sy - 4); ctx.lineTo(yR.sx + 6, yR.sy - 4); ctx.lineTo(yBR.sx + 2, yBR.sy - 2); ctx.lineTo(yPk.sx, yPk.sy); ctx.lineTo(yBL.sx - 2, yBL.sy - 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Golden Columns & Glowing Palace Lanterns
+      const colsN = Math.max(3, Math.min(5, Math.floor(lenX / 44)));
+      for (let ci = 0; ci < colsN; ci++) {
+        const cxW = wx + 16 + (ci / Math.max(1, colsN - 1)) * (lenX - 32);
+        const cb = projectIso(cxW, frontZ + 1, 0, camX, camZ);
+        const ct = projectIso(cxW, frontZ + 1, pavH - 2, camX, camZ);
+        ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(cb.sx, cb.sy); ctx.lineTo(ct.sx, ct.sy); ctx.stroke();
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath(); ctx.arc(ct.sx, ct.sy + 6, 4.2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      if (s.label && Z.drawRoundedBox && Z.drawCrispText) {
+        const sp = projectIso(wx + lenX * 0.5, frontZ + 2, pavH + 2, camX, camZ);
+        const sw = Math.min(205, Math.max(92, s.label.length * 6.8 + 18));
+        Z.drawRoundedBox(ctx, sp.sx - sw / 2, sp.sy - 10, sw, 19, 4, "#7f1d1d", "#facc15", 1.7);
+        Z.drawCrispText(ctx, s.label, sp.sx, sp.sy + 3, { size: 8.6, align: "center", family: Z.FONT_MONO, color: "#fef08a", outline: null });
+      }
+      return;
+    }
+
+    // 0c. 1920s SHANGHAI SHIKUMEN HERITAGE LANE (新天地石库门 — 红青砖墙 • 雕刻石门头 • 暖灯露天咖啡!)
+    if (kind === "shikumen") {
+      const shH = Math.min(104, Math.max(74, heightY * 0.82));
+      drawIsoTexturedBox(ctx, wx, wz, 0, lenX, lenZ, shH, {
+        topMat: "terracotta_roof", wallMat: "red_brick", roofStyle: "gable", roofMat: "terracotta_roof", roofH: 26, windows: true, doorCenterX: s.doorCenterX || null, isNight, shadow: true
+      }, camX, camZ);
+      ctx.save();
+      // Carved Sandstone Shikumen Arched Portals along front wall
+      const portals = lenX >= 140 ? 2 : 1;
+      for (let pi = 0; pi < portals; pi++) {
+        const pxW = wx + (pi + 0.5) * (lenX / portals);
+        const gp = projectIso(pxW, frontZ + 1, 20, camX, camZ);
+        ctx.fillStyle = "#e7e5e4"; ctx.strokeStyle = "#78716c"; ctx.lineWidth = 1.5;
+        ctx.fillRect(gp.sx - 14, gp.sy - 14, 28, 30); ctx.strokeRect(gp.sx - 14, gp.sy - 14, 28, 30);
+        ctx.beginPath(); ctx.arc(gp.sx, gp.sy - 14, 13, Math.PI, 0); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#1c1917"; ctx.fillRect(gp.sx - 9, gp.sy - 9, 18, 25);
+      }
+      ctx.restore();
+      if (s.label && Z.drawRoundedBox && Z.drawCrispText) {
+        const sp = projectIso(wx + lenX * 0.5, frontZ + 2, shH + 4, camX, camZ);
+        const sw = Math.min(205, Math.max(92, s.label.length * 6.8 + 18));
+        Z.drawRoundedBox(ctx, sp.sx - sw / 2, sp.sy - 10, sw, 19, 4, "#292524", "#f59e0b", 1.6);
+        Z.drawCrispText(ctx, s.label, sp.sx, sp.sy + 3, { size: 8.6, align: "center", family: Z.FONT_MONO, color: "#fef3c7", outline: null });
+      }
+      return;
+    }
+
+    // 0d. NANJING ROAD PEDESTRIAN STREET HERITAGE DEPARTMENT STORES & GLOWING VERTICAL NEON SIGNS (南京路步行街!)
+    if (kind === "nanjing_neon") {
+      drawIsoTexturedBox(ctx, wx, wz, 0, lenX, lenZ, heightY, {
+        topMat: "copper_roof", wallMat: "zurich_limestone", roofStyle: "flat", windows: true, doorCenterX: s.doorCenterX || null, isNight, shadow: true
+      }, camX, camZ);
+      ctx.save();
+      const nCols = ["#dc2626", "#0284c7", "#eab308", "#ec4899"];
+      const signN = Math.max(2, Math.min(4, Math.floor(lenX / 54)));
+      for (let ni = 0; ni < signN; ni++) {
+        const nxW = wx + 22 + (ni + 0.5) * ((lenX - 44) / signN);
+        const np = projectIso(nxW, frontZ + 3, heightY * 0.78, camX, camZ);
+        const col = nCols[(ni + Math.round(wx)) % nCols.length];
+        ctx.fillStyle = col; ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.roundRect(np.sx - 8, np.sy, 16, 40, 3); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+      if (s.label && Z.drawRoundedBox && Z.drawCrispText) {
+        const sp = projectIso(wx + lenX * 0.5, frontZ + 2, heightY + 6, camX, camZ);
+        const sw = Math.min(210, Math.max(96, s.label.length * 6.8 + 18));
+        Z.drawRoundedBox(ctx, sp.sx - sw / 2, sp.sy - 10, sw, 19, 4, "#991b1b", "#fde047", 1.8);
+        Z.drawCrispText(ctx, s.label, sp.sx, sp.sy + 3, { size: 8.6, align: "center", family: Z.FONT_MONO, color: "#fef08a", outline: null });
+      }
+      return;
+    }
+
     const isHeritage = kind === "heritage" || kind === "books";
     const isShikumen = kind === "books" || (kind === "cafe" && s.wallMat === "red_brick");
     const wallMat = s.wallMat || (isShikumen ? "red_brick" : isHeritage ? "zurich_limestone" : "modern_glass");
@@ -13532,6 +21851,396 @@
     ctx.restore();
   }
 
+  // =========================================================================
+  // 3D SWISS ALPINE SKI RESORT: TITLIS ROTAIR GONDOLA, ICE FLYER 4-SEAT
+  // CHAIRLIFT (SESSELBAHN), VALLEY CABLEWAY STATIONS & SLALOM PISTE PROPS!
+  // =========================================================================
+  function drawIsoSkiGondolaStation3D(ctx, wx, wz, opts, camX, camZ, time) {
+    const o = opts || {};
+    const cPt = projectIso(wx, wz, 56, camX, camZ);
+    const zp = getZoomCullPad();
+    if (cPt.sx < -320 - zp.x || cPt.sx > VIEW_W + 320 + zp.x || cPt.sy < -260 - zp.y || cPt.sy > VIEW_H + 260 + zp.y) return;
+    const isNear = Boolean(o.isNear);
+    const isNight = Boolean(o.isNight);
+    const isSummit = Boolean(o.isSummit);
+    const accent = o.accentColor || "#dc2626";
+    // Timber & Panoramic Glass Swiss Bergbahn Gondola Station Building
+    drawIsoTexturedBox(ctx, wx - 86, wz - 48, 0, 172, 96, 98, {
+      topMat: "#f8fafc", wallMat: "chalet_timber", roofStyle: "chalet", roofMat: accent, roofH: 34, windows: true, isNight, shadow: true
+    }, camX, camZ);
+    // Cantilevered Steel Bullwheel Canopy projecting over boarding platform
+    drawIsoTexturedBox(ctx, wx - 76, wz + 42, 74, 152, 34, 10, {
+      topMat: "#f8fafc", wallUMat: accent, wallVMat: "#7f1d1d", shadow: false, relief: false
+    }, camX, camZ);
+    // Giant Spinning Overhead Gondola Cable Bullwheel!
+    const bwPt = projectIso(wx, wz + 56, 86, camX, camZ);
+    const spin = (time || 0) * 0.0022;
+    ctx.save();
+    ctx.fillStyle = "#dc2626"; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.ellipse(bwPt.sx, bwPt.sy, 26, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.8;
+    for (let k = 0; k < 4; k++) {
+      const a = spin + (k * Math.PI) / 2;
+      ctx.beginPath();
+      ctx.moveTo(bwPt.sx - Math.cos(a) * 23, bwPt.sy - Math.sin(a) * 9);
+      ctx.lineTo(bwPt.sx + Math.cos(a) * 23, bwPt.sy + Math.sin(a) * 9);
+      ctx.stroke();
+    }
+    // Crisp Swiss Flag fluttering on roof ridge
+    const fBase = projectIso(wx - 68, wz, 128, camX, camZ);
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(fBase.sx, fBase.sy + 14); ctx.lineTo(fBase.sx, fBase.sy - 26); ctx.stroke();
+    ctx.fillStyle = "#dc2626"; ctx.fillRect(fBase.sx + 1, fBase.sy - 26, 20, 16);
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(fBase.sx + 9, fBase.sy - 23, 4, 10); ctx.fillRect(fBase.sx + 6, fBase.sy - 20, 10, 4);
+    // Glowing Boarding Vestibule Doorway & Sign
+    if (window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+      const sPt = projectIso(wx, wz + 56, 126, camX, camZ);
+      const title = o.label || (isSummit ? "🚡 TITLIS ROTAIR 3,020M" : "🚡 TITLIS ROTAIR TALSTATION");
+      const bw = Math.max(176, title.length * 7.2 + 24);
+      window.ZCR.drawRoundedBox(ctx, sPt.sx - bw * 0.5, sPt.sy - 13, bw, 24, 6, accent, "#ffffff", 2.0);
+      window.ZCR.drawCrispText(ctx, title, sPt.sx, sPt.sy + 3.2, { size: 10.6, align: "center", family: window.ZCR.FONT_MONO, color: "#ffffff", outline: null });
+      if (isNear && o.prompt) {
+        const bob = Math.sin((time || 0) * 0.01) * 3.5;
+        const pPt = projectIso(wx, wz + 58, 158 + bob, camX, camZ);
+        const pw = Math.max(168, o.prompt.length * 7.8 + 26);
+        window.ZCR.drawRoundedBox(ctx, pPt.sx - pw * 0.5, pPt.sy - 15, pw, 28, 7, "#facc15", "#090d16", 2.4);
+        window.ZCR.drawCrispText(ctx, o.prompt, pPt.sx, pPt.sy + 3.8, { size: 12.2, align: "center", family: window.ZCR.FONT_MONO, color: "#090d16", outline: null });
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawIsoSkiGondolaPylon3D(ctx, wx, wz, towerH, camX, camZ) {
+    const h = towerH || 205;
+    const pBase = projectIso(wx, wz, 0, camX, camZ);
+    const zp = getZoomCullPad();
+    if (pBase.sx < -220 - zp.x || pBase.sx > VIEW_W + 220 + zp.x || pBase.sy < -260 - zp.y || pBase.sy > VIEW_H + 260 + zp.y) return;
+    // Concrete Foundation Footing
+    drawIsoTexturedBox(ctx, wx - 16, wz - 14, 0, 32, 28, 16, { topMat: "#cbd5e1", wallUMat: "#94a3b8", wallVMat: "#64748b", shadow: true, relief: false }, camX, camZ);
+    const bL = projectIso(wx - 12, wz, 14, camX, camZ);
+    const bR = projectIso(wx + 12, wz, 14, camX, camZ);
+    const tL = projectIso(wx - 6, wz, h, camX, camZ);
+    const tR = projectIso(wx + 6, wz, h, camX, camZ);
+    const armN = projectIso(wx, wz - 32, h, camX, camZ);
+    const armS = projectIso(wx, wz + 32, h, camX, camZ);
+    ctx.save();
+    // Galvanized Lattice Steel Pylon Legs + Cross Bracing
+    ctx.strokeStyle = "#475569"; ctx.lineWidth = 3.6;
+    ctx.beginPath(); ctx.moveTo(bL.sx, bL.sy); ctx.lineTo(tL.sx, tL.sy); ctx.moveTo(bR.sx, bR.sy); ctx.lineTo(tR.sx, tR.sy); ctx.stroke();
+    ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.6;
+    for (let s = 0; s < 6; s++) {
+      const f0 = s / 6, f1 = (s + 1) / 6;
+      const x0L = bL.sx + (tL.sx - bL.sx) * f0, y0L = bL.sy + (tL.sy - bL.sy) * f0;
+      const x1R = bR.sx + (tR.sx - bR.sx) * f1, y1R = bR.sy + (tR.sy - bR.sy) * f1;
+      const x0R = bR.sx + (tR.sx - bR.sx) * f0, y0R = bR.sy + (tR.sy - bR.sy) * f0;
+      const x1L = bL.sx + (tL.sx - bL.sx) * f1, y1L = bL.sy + (tL.sy - bL.sy) * f1;
+      ctx.beginPath(); ctx.moveTo(x0L, y0L); ctx.lineTo(x1R, y1R); ctx.moveTo(x0R, y0R); ctx.lineTo(x1L, y1L); ctx.stroke();
+    }
+    // Wide Cross-Arm Beam & Twin Roller Sheave Batteries!
+    ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 5.0;
+    ctx.beginPath(); ctx.moveTo(armN.sx, armN.sy); ctx.lineTo(armS.sx, armS.sy); ctx.stroke();
+    ctx.fillStyle = "#0f172a"; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 1.4;
+    for (const endPt of [armN, armS]) {
+      ctx.fillRect(endPt.sx - 10, endPt.sy - 4, 20, 8);
+      ctx.strokeRect(endPt.sx - 10, endPt.sy - 4, 20, 8);
+    }
+    ctx.restore();
+  }
+
+  function drawIsoSkiGondolaCabin3D(ctx, wx, wz, wy, opts, camX, camZ, time) {
+    const o = opts || {};
+    const cPt = projectIso(wx, wz, wy, camX, camZ);
+    const zp = getZoomCullPad();
+    if (cPt.sx < -160 - zp.x || cPt.sx > VIEW_W + 160 + zp.x || cPt.sy < -180 - zp.y || cPt.sy > VIEW_H + 180 + zp.y) return;
+    const hasPlayer = Boolean(o.hasPlayer);
+    const sway = Math.sin((time || 0) * 0.004 + wx * 0.01) * 3.0;
+    const shPt = projectIso(wx, wz, 2, camX, camZ);
+    const cabCenterY = cPt.sy + 30;
+    const cabX = cPt.sx + sway;
+    ctx.save();
+    // Ground shadow cast directly onto the snow piste far below!
+    ctx.fillStyle = "rgba(15, 23, 42, 0.24)";
+    ctx.beginPath(); ctx.ellipse(shPt.sx, shPt.sy, 24, 10, 0, 0, Math.PI * 2); ctx.fill();
+    // Overhead Steel Cable Grip & Curved Hanger Arm connecting cable (cPt) to cabin roof
+    ctx.fillStyle = "#1e293b"; ctx.fillRect(cPt.sx - 9, cPt.sy - 4, 18, 7);
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(cPt.sx, cPt.sy + 2); ctx.lineTo(cabX, cabCenterY - 22); ctx.stroke();
+    // Iconic Swiss Titlis Rotair Panoramic Red-and-White Gondola Cabin!
+    if (hasPlayer) {
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.roundRect(cabX - 31, cabCenterY - 23, 62, 48, 12); ctx.stroke();
+    }
+    // Cabin Roof Dome
+    ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.roundRect(cabX - 28, cabCenterY - 21, 56, 44, 10); ctx.fill(); ctx.stroke();
+    // Lower Swiss Crimson Hull + Crisp White Swiss Cross!
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath(); ctx.roundRect(cabX - 27, cabCenterY + 3, 54, 19, [0, 0, 9, 9]); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(cabX - 2.2, cabCenterY + 7, 4.4, 11);
+    ctx.fillRect(cabX - 5.5, cabCenterY + 10.3, 11, 4.4);
+    // Panoramic Curved Glass Windows
+    const gGrad = ctx.createLinearGradient(cabX - 24, cabCenterY - 16, cabX + 24, cabCenterY + 3);
+    gGrad.addColorStop(0, hasPlayer ? "rgba(254, 249, 195, 0.92)" : "rgba(186, 230, 253, 0.88)");
+    gGrad.addColorStop(1, "rgba(14, 116, 144, 0.82)");
+    ctx.fillStyle = gGrad;
+    ctx.fillRect(cabX - 24, cabCenterY - 15, 48, 18);
+    // Visible Hero Rider Silhouette inside Panoramic Cabin when Player is Riding!
+    if (hasPlayer) {
+      ctx.fillStyle = o.heroColor || "#1d4ed8";
+      ctx.fillRect(cabX - 7, cabCenterY - 5, 14, 9);
+      ctx.fillStyle = "#fde68a";
+      ctx.beginPath(); ctx.arc(cabX, cabCenterY - 9, 5.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(cabX - 5.5, cabCenterY - 14.5, 11, 3.6); // Ski beanie/helmet!
+    } else if (o.hasAmbient) {
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath(); ctx.arc(cabX - 7, cabCenterY - 7, 3.6, 0, Math.PI * 2); ctx.arc(cabX + 7, cabCenterY - 7, 3.6, 0, Math.PI * 2); ctx.fill();
+    }
+    // Window Mullions
+    ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cabX - 8, cabCenterY - 15); ctx.lineTo(cabX - 8, cabCenterY + 3);
+    ctx.moveTo(cabX + 8, cabCenterY - 15); ctx.lineTo(cabX + 8, cabCenterY + 3);
+    ctx.stroke();
+    if (hasPlayer && o.riderLabel && window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+      const bw = Math.max(150, o.riderLabel.length * 7.0 + 20);
+      window.ZCR.drawRoundedBox(ctx, cabX - bw * 0.5, cPt.sy - 28, bw, 20, 5, "rgba(15, 23, 42, 0.92)", "#facc15", 1.8);
+      window.ZCR.drawCrispText(ctx, o.riderLabel, cabX, cPt.sy - 14.5, { size: 9.6, align: "center", family: window.ZCR.FONT_MONO, color: "#fef08a", outline: null });
+    }
+    ctx.restore();
+  }
+
+  function drawIsoSkiChairliftStation3D(ctx, wx, wz, opts, camX, camZ, time) {
+    const o = opts || {};
+    const cPt = projectIso(wx, wz, 42, camX, camZ);
+    const zp = getZoomCullPad();
+    if (cPt.sx < -240 - zp.x || cPt.sx > VIEW_W + 240 + zp.x || cPt.sy < -200 - zp.y || cPt.sy > VIEW_H + 200 + zp.y) return;
+    const isNear = Boolean(o.isNear);
+    const accent = o.accentColor || "#eab308";
+    // Blue-and-white Ski Lift Loading Carpet on the Snow
+    fillIsoGroundRect(ctx, wx - 46, wz - 22, 92, 44, 2.5, "#0284c7", camX, camZ, "#f8fafc", 1.8);
+    // Compact Alpine Lift Operator Cabin + Steel Support Pylon + Sloped Yellow Canopy
+    drawIsoTexturedBox(ctx, wx - 42, wz - 38, 0, 38, 34, 52, {
+      topMat: "#f8fafc", wallUMat: "#1e293b", wallVMat: "#334155", shadow: true, relief: false
+    }, camX, camZ);
+    drawIsoTexturedBox(ctx, wx - 8, wz - 8, 0, 16, 16, 78, {
+      topMat: "#cbd5e1", wallUMat: "#94a3b8", wallVMat: "#475569", shadow: false, relief: false
+    }, camX, camZ);
+    drawIsoTexturedBox(ctx, wx - 56, wz - 26, 78, 112, 52, 16, {
+      topMat: "#f8fafc", wallUMat: accent, wallVMat: "#a16207", shadow: false, relief: false
+    }, camX, camZ);
+    // Spinning Yellow Chairlift Bullwheel beneath Canopy!
+    const bwPt = projectIso(wx, wz, 76, camX, camZ);
+    const spin = -(time || 0) * 0.0028;
+    ctx.save();
+    ctx.fillStyle = "#facc15"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.0;
+    ctx.beginPath(); ctx.ellipse(bwPt.sx, bwPt.sy, 22, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.6;
+    for (let k = 0; k < 3; k++) {
+      const a = spin + (k * Math.PI) / 3;
+      ctx.beginPath();
+      ctx.moveTo(bwPt.sx - Math.cos(a) * 19, bwPt.sy - Math.sin(a) * 7.5);
+      ctx.lineTo(bwPt.sx + Math.cos(a) * 19, bwPt.sy + Math.sin(a) * 7.5);
+      ctx.stroke();
+    }
+    if (window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+      const sPt = projectIso(wx, wz + 22, 114, camX, camZ);
+      const title = o.label || "🪑 ICE FLYER SKI LIFT";
+      const bw = Math.max(150, title.length * 7.1 + 22);
+      window.ZCR.drawRoundedBox(ctx, sPt.sx - bw * 0.5, sPt.sy - 12, bw, 22, 6, "#0369a1", "#facc15", 1.8);
+      window.ZCR.drawCrispText(ctx, title, sPt.sx, sPt.sy + 3, { size: 10.2, align: "center", family: window.ZCR.FONT_MONO, color: "#ffffff", outline: null });
+      if (isNear && o.prompt) {
+        const bob = Math.sin((time || 0) * 0.01) * 3.5;
+        const pPt = projectIso(wx, wz + 24, 146 + bob, camX, camZ);
+        const pw = Math.max(162, o.prompt.length * 7.6 + 24);
+        window.ZCR.drawRoundedBox(ctx, pPt.sx - pw * 0.5, pPt.sy - 15, pw, 28, 7, "#facc15", "#090d16", 2.4);
+        window.ZCR.drawCrispText(ctx, o.prompt, pPt.sx, pPt.sy + 3.8, { size: 12.0, align: "center", family: window.ZCR.FONT_MONO, color: "#090d16", outline: null });
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawIsoSkiChairliftTower3D(ctx, wx, wz, towerH, camX, camZ) {
+    const h = towerH || 128;
+    const bPt = projectIso(wx, wz, 0, camX, camZ);
+    const zp = getZoomCullPad();
+    if (bPt.sx < -180 - zp.x || bPt.sx > VIEW_W + 180 + zp.x || bPt.sy < -200 - zp.y || bPt.sy > VIEW_H + 200 + zp.y) return;
+    const tPt = projectIso(wx, wz, h, camX, camZ);
+    const armN = projectIso(wx, wz - 22, h, camX, camZ);
+    const armS = projectIso(wx, wz + 22, h, camX, camZ);
+    ctx.save();
+    // Classic Galvanized Cylindrical Swiss Sesselbahn T-Tower
+    ctx.strokeStyle = "#64748b"; ctx.lineWidth = 7.5;
+    ctx.beginPath(); ctx.moveTo(bPt.sx, bPt.sy); ctx.lineTo(tPt.sx, tPt.sy); ctx.stroke();
+    ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(bPt.sx - 2, bPt.sy); ctx.lineTo(tPt.sx - 2, tPt.sy); ctx.stroke();
+    // Yellow Cross-Beam + Sheave Rollers
+    ctx.strokeStyle = "#facc15"; ctx.lineWidth = 4.6;
+    ctx.beginPath(); ctx.moveTo(armN.sx, armN.sy); ctx.lineTo(armS.sx, armS.sy); ctx.stroke();
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(armN.sx - 7, armN.sy - 3, 14, 6);
+    ctx.fillRect(armS.sx - 7, armS.sy - 3, 14, 6);
+    ctx.restore();
+  }
+
+  function drawIsoSkiChair3D(ctx, wx, wz, wy, opts, camX, camZ, time) {
+    const o = opts || {};
+    const cPt = projectIso(wx, wz, wy, camX, camZ);
+    const zp = getZoomCullPad();
+    if (cPt.sx < -140 - zp.x || cPt.sx > VIEW_W + 140 + zp.x || cPt.sy < -160 - zp.y || cPt.sy > VIEW_H + 160 + zp.y) return;
+    const hasPlayer = Boolean(o.hasPlayer);
+    const sway = Math.sin((time || 0) * 0.005 + wx * 0.02) * 2.4;
+    const shPt = projectIso(wx, wz, 2, camX, camZ);
+    const sx = cPt.sx + sway;
+    const sy = cPt.sy + 26;
+    ctx.save();
+    // Crisp shadow on snow below the chair
+    ctx.fillStyle = "rgba(15, 23, 42, 0.22)";
+    ctx.beginPath(); ctx.ellipse(shPt.sx, shPt.sy, 17, 7, 0, 0, Math.PI * 2); ctx.fill();
+    // Overhead Grip + Curved Hanger Bar
+    ctx.fillStyle = "#1e293b"; ctx.fillRect(cPt.sx - 6, cPt.sy - 3, 12, 5);
+    ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(cPt.sx, cPt.sy + 2); ctx.lineTo(sx, sy - 10); ctx.stroke();
+    // Iconic Swiss Orange Translucent Weather-Bubble Canopy Hood!
+    ctx.fillStyle = hasPlayer ? "rgba(251, 146, 60, 0.65)" : "rgba(249, 115, 22, 0.45)";
+    ctx.strokeStyle = hasPlayer ? "#facc15" : "#ea580c"; ctx.lineWidth = hasPlayer ? 2.2 : 1.5;
+    ctx.beginPath(); ctx.arc(sx, sy - 2, 19, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Padded 4-Seat Chair Backrest & Bench
+    ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 1.4;
+    ctx.fillRect(sx - 18, sy - 4, 36, 9); ctx.strokeRect(sx - 18, sy - 4, 36, 9);
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(sx - 18, sy + 5, 36, 6);
+    // Visible Seated Hero (with Dangling Skis!) OR Ambient Skier!
+    if (hasPlayer) {
+      // Hero body seated on the open-air chairlift
+      ctx.fillStyle = o.heroColor || "#dc2626";
+      ctx.fillRect(sx - 7, sy - 8, 14, 13);
+      ctx.fillStyle = "#fde68a";
+      ctx.beginPath(); ctx.arc(sx, sy - 12, 5.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#0284c7"; ctx.fillRect(sx - 5.5, sy - 17, 11, 3.8); // Ski goggles/helmet
+      // Dangling boots & Twin Bright Alpine Skis angled forward!
+      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(sx - 4, sy + 10); ctx.lineTo(sx - 4, sy + 20); ctx.moveTo(sx + 4, sy + 10); ctx.lineTo(sx + 4, sy + 20); ctx.stroke();
+      ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 3.0;
+      ctx.beginPath(); ctx.moveTo(sx - 13, sy + 23); ctx.lineTo(sx + 6, sy + 18); ctx.moveTo(sx - 5, sy + 25); ctx.lineTo(sx + 14, sy + 20); ctx.stroke();
+    } else if (o.hasAmbientSkier) {
+      ctx.fillStyle = o.jacketCol || "#0284c7";
+      ctx.fillRect(sx - 11, sy - 6, 9, 11);
+      ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(sx - 6.5, sy - 9, 3.8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(sx - 14, sy + 20); ctx.lineTo(sx, sy + 16); ctx.stroke();
+    }
+    // Lowered Safety Restraint Bar
+    ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(sx - 18, sy + 4); ctx.lineTo(sx + 18, sy + 4); ctx.stroke();
+    if (hasPlayer && o.riderLabel && window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+      const bw = Math.max(162, o.riderLabel.length * 7.0 + 20);
+      window.ZCR.drawRoundedBox(ctx, sx - bw * 0.5, cPt.sy - 26, bw, 20, 5, "rgba(15, 23, 42, 0.92)", "#facc15", 1.8);
+      window.ZCR.drawCrispText(ctx, o.riderLabel, sx, cPt.sy - 12.5, { size: 9.5, align: "center", family: window.ZCR.FONT_MONO, color: "#fef08a", outline: null });
+    }
+    ctx.restore();
+  }
+
+  function drawIsoSkiResortProp3D(ctx, kind, wx, wz, opts, camX, camZ, time) {
+    const o = opts || {};
+    const p0 = projectIso(wx, wz, 0, camX, camZ);
+    const zp = getZoomCullPad();
+    if (p0.sx < -200 - zp.x || p0.sx > VIEW_W + 200 + zp.x || p0.sy < -200 - zp.y || p0.sy > VIEW_H + 200 + zp.y) return;
+    ctx.save();
+    if (kind === "slalom_gate") {
+      // Twin Red or Blue Giant Slalom Race Poles with Fluttering Flag Banner!
+      const col = o.color || "#dc2626";
+      const cleared = Boolean(o.cleared);
+      const wave = Math.sin((time || 0) * 0.008 + wx * 0.02) * 3;
+      const b1 = projectIso(wx, wz - 38, 0, camX, camZ);
+      const t1 = projectIso(wx, wz - 38, 48, camX, camZ);
+      const b2 = projectIso(wx, wz + 38, 0, camX, camZ);
+      const t2 = projectIso(wx, wz + 38, 48, camX, camZ);
+      ctx.strokeStyle = cleared ? "#facc15" : col; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(b1.sx, b1.sy); ctx.lineTo(t1.sx, t1.sy); ctx.moveTo(b2.sx, b2.sy); ctx.lineTo(t2.sx, t2.sy); ctx.stroke();
+      // Fluttering Giant Slalom Flags on each pole
+      for (const tp of [t1, t2]) {
+        ctx.fillStyle = cleared ? "#22c55e" : col; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(tp.sx, tp.sy); ctx.lineTo(tp.sx + 20, tp.sy + 4 + wave); ctx.lineTo(tp.sx + 18, tp.sy + 18 + wave); ctx.lineTo(tp.sx, tp.sy + 16);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+    } else if (kind === "snow_cannon") {
+      // Yellow TechnoAlpin Fan Snowmaking Cannon spraying animated Frosty Mist Cone!
+      const b = projectIso(wx, wz, 0, camX, camZ);
+      const h = projectIso(wx, wz, 30, camX, camZ);
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 3.0;
+      ctx.beginPath(); ctx.moveTo(b.sx - 10, b.sy + 4); ctx.lineTo(h.sx, h.sy); ctx.lineTo(b.sx + 10, b.sy + 4); ctx.stroke();
+      ctx.fillStyle = "#facc15"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(h.sx, h.sy - 2, 13, 9, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Animated Spraying Frost Plume
+      const tSec = (time || 0) * 0.002;
+      for (let i = 0; i < 4; i++) {
+        const age = (tSec + i * 0.25) % 1;
+        ctx.fillStyle = `rgba(224, 242, 254, ${(0.55 * (1 - age)).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(h.sx + 14 + age * 64, h.sy - 10 - age * 28, 7 + age * 18, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (kind === "piste_sign") {
+      // Iconic Round Swiss Blue/Red/Black Piste Number Disc!
+      const t = projectIso(wx, wz, 46, camX, camZ);
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 3.0;
+      ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(t.sx, t.sy); ctx.stroke();
+      ctx.fillStyle = o.color || "#dc2626"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.arc(t.sx, t.sy, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (window.ZCR && window.ZCR.drawCrispText) {
+        window.ZCR.drawCrispText(ctx, String(o.num || "12"), t.sx, t.sy + 4, { size: 10.5, align: "center", family: window.ZCR.FONT_MONO, color: "#ffffff", outline: null });
+      }
+    } else if (kind === "ski_rack") {
+      // Wooden Swiss Ski Rack with Colorful Stöckli Skis & [E] Free Ski Rental Prompt!
+      drawIsoTexturedBox(ctx, wx - 36, wz - 12, 0, 72, 24, 10, { topMat: "#78350f", wallUMat: "#92400e", wallVMat: "#451a03", shadow: true, relief: false }, camX, camZ);
+      const skiCols = ["#dc2626", "#0284c7", "#facc15", "#16a34a", "#dc2626"];
+      for (let i = 0; i < skiCols.length; i++) {
+        const sx0 = wx - 28 + i * 14;
+        const sb = projectIso(sx0, wz, 8, camX, camZ);
+        const st = projectIso(sx0 + 4, wz - 4, 48, camX, camZ);
+        ctx.strokeStyle = skiCols[i]; ctx.lineWidth = 4.2;
+        ctx.beginPath(); ctx.moveTo(sb.sx, sb.sy); ctx.lineTo(st.sx, st.sy); ctx.stroke();
+      }
+      if (window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+        const bob = o.isNear ? Math.sin((time || 0) * 0.01) * 3 : 0;
+        const lp = projectIso(wx, wz, 68 + bob, camX, camZ);
+        const txt = o.isNear ? (o.onSkis ? "⛷️ TAKE OFF SKIS [E]" : "⛷️ EQUIP FREE RESORT SKIS [E]") : "⛷️ FREE SKI RACK";
+        const bw = Math.max(130, txt.length * 6.9 + 18);
+        window.ZCR.drawRoundedBox(ctx, lp.sx - bw * 0.5, lp.sy - 11, bw, 22, 6, o.isNear ? "#facc15" : "#0f172a", "#38bdf8", o.isNear ? 2.2 : 1.6);
+        window.ZCR.drawCrispText(ctx, txt, lp.sx, lp.sy + 3, { size: 9.8, align: "center", family: window.ZCR.FONT_MONO, color: o.isNear ? "#090d16" : "#e0f2fe", outline: null });
+      }
+    } else if (kind === "snow_ramp") {
+      // True 3D Sculpted Wedge Snow-Park Jump Kicker!
+      const pFL = projectIso(wx - 44, wz + 24, 2, camX, camZ);
+      const pFR = projectIso(wx + 44, wz + 24, 34, camX, camZ);
+      const pBR = projectIso(wx + 44, wz - 24, 34, camX, camZ);
+      const pBL = projectIso(wx - 44, wz - 24, 2, camX, camZ);
+      const pFRb = projectIso(wx + 44, wz + 24, 0, camX, camZ);
+      ctx.fillStyle = "#e0f2fe"; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(pFL.sx, pFL.sy); ctx.lineTo(pFR.sx, pFR.sy); ctx.lineTo(pBR.sx, pBR.sy); ctx.lineTo(pBL.sx, pBL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#bae6fd";
+      ctx.beginPath(); ctx.moveTo(pFL.sx, pFL.sy); ctx.lineTo(pFR.sx, pFR.sy); ctx.lineTo(pFRb.sx, pFRb.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (kind === "valley_cableway") {
+      // Dramatic Skyward Climbing Gondola Cables + Moving Red Swiss Cabins rising from an Open-World Alpine Valley Station!
+      const c0 = projectIso(wx, wz, 82, camX, camZ);
+      const c1 = projectIso(wx + 220, wz - 260, 290, camX, camZ);
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(c0.sx - 8, c0.sy); ctx.lineTo(c1.sx - 8, c1.sy); ctx.moveTo(c0.sx + 8, c0.sy); ctx.lineTo(c1.sx + 8, c1.sy); ctx.stroke();
+      const prog1 = ((time || 0) * 0.00018) % 1;
+      const prog2 = (1 - ((time || 0) * 0.00018) % 1);
+      for (const [pr, off] of [[prog1, -8], [prog2, 8]]) {
+        const cx = wx + pr * 220 + off * 0.4;
+        const cz = wz - pr * 260;
+        const cy = 82 + pr * 208;
+        drawIsoSkiGondolaCabin3D(ctx, cx, cz, cy, { hasAmbient: true }, camX, camZ, time);
+      }
+    }
+    ctx.restore();
+  }
+
   window.ZCR = window.ZCR || {};
   Object.assign(window.ZCR, {
     ISO_U_X,
@@ -13565,6 +22274,13 @@
     drawIsoTexturedBox,
     drawIsoOrientedBox3D,
     drawCityLandmarkTower,
+    drawIsoFullBlockLandmark3D,
+    drawIsoOsloBjorkvikaWaterfront3D,
+    drawIsoOsloBarcodeBlock3D,
+    drawIsoCityWaterfrontMonument3D,
+    drawIsoOerlikonHighRise3D,
+    drawIsoAltstettenHighRise3D,
+    FULL_BLOCK_MONUMENTAL_STYLES,
     drawIsoArchedEntrance,
     drawTrueIsoTram,
     drawIsoTree3D,
@@ -13583,6 +22299,7 @@
     drawIsoSwissTrafficLight3D,
     drawIsoSwissCivilianVehicle3D,
     drawIsoMountainPeak3D,
+    drawOpenWorldMountainSkylineBackdrop,
     drawIsoSwissLakePierAndBoat3D,
     drawIsoRegaHelicopter3D,
     drawIsoMobilityCar3D,
@@ -13592,7 +22309,18 @@
     drawIsoCafeTerrace3D,
     drawIsoZurichFountain3D,
     drawIsoBahnhofLucyLights3D,
+    drawIsoLujiazuiTowerBlock3D,
+    drawIsoTechCampusBlock3D,
+    drawIsoZurichCampusBlock3D,
+    drawIsoSbbGleisfeldCatenary3D,
     drawIsoShanghaiBuilding3D,
+    drawIsoSkiGondolaStation3D,
+    drawIsoSkiGondolaPylon3D,
+    drawIsoSkiGondolaCabin3D,
+    drawIsoSkiChairliftStation3D,
+    drawIsoSkiChairliftTower3D,
+    drawIsoSkiChair3D,
+    drawIsoSkiResortProp3D,
     drawTrueIsoWorldBase,
     drawTrueIsoForegroundFrame,
     drawIsoPlatform3D,

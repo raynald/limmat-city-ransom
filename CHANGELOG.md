@@ -5,6 +5,36 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [3.2.0] — Monumental Full-Block Landmarks (84 Icons), Expanded Switzerland/Bay Area/Barcelona Maps, Ski Resorts & Live Lifts, Silicon Valley Campuses, Complete Gaudí Barcelona, Oslo Bjørvika & Zürich Skylines
+
+### Added
+- **3D Alpine & Sierra Nevada Ski Resorts with Live Rideable Gondolas & Chairlifts (`js/open_world.js`, `js/iso_world.js`, `js/game.js`, `js/vehicles.js`, `js/data.js`)**:
+  - Restored and upgraded **Mount Titlis 3,020m Ski Resort (Zone 8)** with valley gondola stations across Alpine hubs (*Engelberg, Kriens, Zermatt, St. Moritz*), live rideable **Titlis Rotair 3D Gondola**, **Ice Flyer 4-seat Ski Chairlift**, complimentary resort ski rack, and Giant Slalom race gates.
+  - Added **Lake Tahoe Ski Resort (Zone 144)** with live **Heavenly Gondola & KT-22 Chairlift**, plus **Half Moon Bay (Zone 142 — Mavericks & Lighthouse)** and **Mission Peak (Zone 143 — 2,517 ft hiking summit pole & interactive photo)** in the expanded **SF Bay Area (`18×16`, `23,040×16,640`)**.
+- **Expanded `42×26` Switzerland (`53,760×27,040`), Organic Curved Swiss Roads & 46 Real-Life Swiss Train Stations (`js/open_world.js`, `js/iso_world.js`)**:
+  - Expanded Switzerland's unified open world with winding/curved Swiss roads, sweeping L-bends, and curved elevated Autobahns where vehicles smoothly steer with the road geometry.
+  - Modeled **all 46 Swiss train stations** after their real-life facades — including curved Ticino-granite **Bahnhof Enge**, **Stadelhofen** (Calatrava), **Aarau** (*Wolke*), **Chur** (*Postautodeck*), **Interlaken Ost**, **St. Moritz**, **Zermatt**, **Bellinzona**, **Neuchâtel**, **Olten**, **Montreux**, **Lausanne**, **Baden 1847**, **Brig**, **Thun**, **Sion**, **Glarus**, **Rapperswil**, **Arth-Goldau**, **Altdorf**, **Locarno**, and **Liestal**.
+- **Authentic Zürich Architectural Overhaul (`js/iso_world.js`, `js/open_world.js`)**:
+  - Separated **Google Zürich Europaallee** (3-tile corridor alongside a 4-track SBB *Gleisfeld* & overhead catenary bridges featuring all 7 buildings `EUR-A1, B, D, E, F, G, H`, Sihlpost, PH Zürich, Baufeld C, Frame Cinema & 25hours Hotel) from **Google Hürlimann-Areal (Zone 148)** near Bahnhof Enge.
+  - Rebuilt **Opernhaus Zürich** (Fellner & Helmer 1891 cream-white Neo-Baroque palace, convex Pizrog slate corner domes, composer bust niches, paired Corinthian columns, triangular pediment & Sechseläutenplatz Vals quartzite paving) and **ETH Zürich Hauptgebäude** (Semper/Gull Berner sandstone Renaissance Revival palace, dark weathered-bronze cupola dome & gilded 1868 Polyterrasse candelabras).
+  - Upgraded **Flughafen Zürich "The Circle" & "Der Park"** (Riken Yamamoto's curved overhanging glass crescent, slender white concrete columns, glass-roofed internal *Gassen* & Butzenbüel hillside park) and built **ETH Hönggerberg Science City** (*HCI comb labs, HIT E-Science Lab, HPH Steiner Physics Pavilion & Student Village*).
+  - Built freestanding multi-tower skylines with walkable plazas at **Bahnhof Oerlikon** (*Andreasturm 80m, Franklinturm 80m, Credit Suisse Towers 90m/72m, Oerlikon One 85m, SkyKey 63m*) and **Bahnhof Altstetten** (*Dominique Perrault's 3 Vulcano 80m towers, West-Link, Baslerpark, Labitzke & Altstetten West*).
+- **Monumental Full-Block Landmarks Engine (84 Hand-Crafted Icons) & Multi-District Global Sightseeing (`js/iso_world.js`, `js/open_world.js`)**:
+  - Eliminated all miniature statue + side-shop hacks across every city — Tour Eiffel (560px), Roche Tower (454px), Prime Tower (394px), Burj Khalifa (594px), Empire State, Big Ben, Colosseum, Duomo, Tiananmen, BoC HK, Tokyo Tower, Marina Bay Sands, Salesforce Tower, Apple Park, Grossmünster, Basler Münster & all other landmarks occupy full city blocks with integrated walk-in `[E]` entrances.
+  - **Expanded Barcelona (`9×6`, 12 districts)** with the complete **Antoni Gaudí** collection (*8-spire Sagrada Família, Casa Batlló, Casa Milà / La Pedrera, Park Güell with Gingerbread Gatehouses / El Drac / Hypostyle Hall / Serpentine Bench, Casa Vicens, Palau Güell, Torre Bellesguard*) plus *Casa Amatller, Hospital de Sant Pau, Catedral Gòtic & La Boqueria, Torre Glòries, W Barcelona "Hotel Vela", Mirador de Colom, MNAC & Magic Fountain, Spotify Camp Nou, and Tibidabo*.
+  - **Oslo Bjørvika Masterplan**: Monumental full-scale **Oslo Opera House** (Snøhetta marble glacier peninsula), **New MUNCH Museum "Lambda"** (20°-leaning corrugated aluminum waterfront tower), **6 separate freestanding Oslo Barcode high-rises** with walkable *stikkveier* alleys (*Visma, MVRDV DNB Pixel-Brick, Deloitte Iceberg, KLP, PwC, MAD Timber*), plus *Holmenkollen Ski Jump, Royal Palace & Vigeland Monolith* — and fixed waterfront bridge-parapet clearance globally.
+  - Added **45 bespoke multi-district sightseeing landmarks** across **Paris, London, Rome, NYC, Tokyo, Beijing, Hong Kong, Dubai, Singapore, Sydney, Berlin, Milan, Vienna & Amsterdam** (zero duplicate landmarks across all 31 world cities).
+- **Silicon Valley Tech Campuses, Shanghai Cultural Landmarks & True Mountain Scale (`js/iso_world.js`, `js/open_world.js`, `js/data.js`)**:
+  - Built multi-building Silicon Valley tech campuses: **Googleplex / Gradient Canopy / Bay View**, **Apple Park / Steve Jobs Theater / Visitor Center**, **Meta HQ (MPK 20/21)**, **Tesla HQ / Gigafactory / Supercharger**, and **NVIDIA Endeavor / Voyager / AI Lab** (and removed misplaced Cupertino airport geometry).
+  - Rebuilt **Shanghai Lujiazui** as 3 full-scale enterable skyscrapers (*Shanghai Tower 632m, SWFC 492m, Jin Mao 420m & Oriental Pearl*), added **Jing'an Temple, Fudan University, SJTU, Shanghai Disneyland, LEGOLAND, Yuyuan Garden, Xintiandi, Nanjing Road Pedestrian Street, and Zhujiajiao Ancient Water Town**, aligned the N-S **Huangpu River** Puxi/Pudong divide, and removed shipping-river swimmers.
+  - Scaled all mountains (incl. **Uetliberg 871m** with authentic TV tower) to monumental `460–820px` wilderness massifs with zero road/rail/car overlaps.
+
+### Fixed
+- Fixed a `ReferenceError: fromZone is not defined` bug in the gondola transit cutscene HUD (`js/vehicles.js`).
+- Fixed curved-waypoint yield race in `updateOpenWorldTrams` so trams cleanly brake and hold heading when yielding.
+
+---
+
 ## [3.1.0] — Global City Ransom Rebrand, 37 Real Multi-Terminal Airports, Global Street-View Streetscapes, Open-World Flights/Rail & 27 Country Missions
 
 ### Added

@@ -15,15 +15,31 @@
   const VIADUCT_DECK_H = 44;     // True 3D Elevated High Bridge (高架桥) deck height above ground & railway tracks!
   const SH_METRO_VIADUCT_H = 56; // Authentic Shanghai Elevated Rail / Maglev Concrete Viaduct (轨交高架桥 / 磁浮高架梁) deck height!
   const VIADUCT_RAMP_LEN = 220;  // Smooth 3D concrete on/off ramp length transitioning between ground (0) & viaduct deck (44)!
-  const SWISS_GRID_COLS = 19;
-  const SWISS_GRID_ROWS = 12;
-  const SWISS_WORLD_W = TILE_W * SWISS_GRID_COLS; // 24,320 continuous world X units (West CERN/Geneva -> East Engadin/St. Moritz)
-  const SWISS_WORLD_H = TILE_H * SWISS_GRID_ROWS; // 12,480 continuous world Z units (North Basel/Schaffhausen -> South Lugano/Zermatt)
+  const SWISS_GRID_COLS = 42;
+  const SWISS_GRID_ROWS = 26;
+  const SWISS_WORLD_W = TILE_W * SWISS_GRID_COLS; // 53,760 continuous world X units (4x area! 31x larger than a single city like London/Paris!)
+  const SWISS_WORLD_H = TILE_H * SWISS_GRID_ROWS; // 27,040 continuous world Z units (Expansive Swiss valleys, curved mountain passes, vast lakes & Alps!)
 
-  const BAY_GRID_COLS = 9;
-  const BAY_GRID_ROWS = 8;
-  const BAY_WORLD_W = TILE_W * BAY_GRID_COLS;     // 11,520 continuous world X units (Pacific Ocean -> SF Peninsula / Bay -> East Bay)
-  const BAY_WORLD_H = TILE_H * BAY_GRID_ROWS;     // 8,320 continuous world Z units (Golden Gate / Marin -> SFO -> Silicon Valley -> San Jose)
+  const BAY_GRID_COLS = 18;
+  const BAY_GRID_ROWS = 16;
+  const BAY_WORLD_W = TILE_W * BAY_GRID_COLS;     // 23,040 continuous world X units (4x area! Full Pacific Ocean, SF Peninsula, Giant SF Bay & East Bay!)
+  const BAY_WORLD_H = TILE_H * BAY_GRID_ROWS;     // 16,640 continuous world Z units (Marin/Golden Gate -> SF -> SFO -> Peninsula -> Silicon Valley -> San Jose!)
+
+  function isSwissHighAlpsCell(c, r) {
+    return r >= 18 || (c >= 34 && r >= 14) || (c >= 14 && c <= 32 && r >= 16);
+  }
+  function isSwissJuraCell(c, r) {
+    return c <= 10 && r <= 8;
+  }
+  function isBayAreaRedwoodsCell(c, r) {
+    return c <= 3 && r >= 4;
+  }
+  function isBayAreaGoldenHillsCell(c, r) {
+    return c >= 12 || r <= 1;
+  }
+  function isBayAreaHillsCell(c, r) {
+    return c <= 3 || c >= 12 || r <= 1 || (c >= 10 && r >= 14);
+  }
 
   // Active Open-World Region Dimensions (atomically switched by setOpenWorldRegion("switzerland" | "bay_area")!)
   let ACTIVE_REGION_ID = "switzerland";
@@ -192,134 +208,138 @@
     return dir < 0 ? LANE_EW.tramW : LANE_EW.tramE;
   }
 
-  // ALL 91 Outdoor Swiss Stations, Universities (ETH, UZH Irchel), Landmarks, Forests, All 26 Canton Capitals & All 3 Swiss Airports (ZRH, BSL, GVA)
-  // Placed at their TRUE REAL-WORLD SWISS GEOGRAPHIC COORDINATES (Longitude 5.95°E..10.45°E -> col 0..18, Latitude 47.8°N..45.8°N -> row 0..11)!
-  // Every Zone ID verified against data.js — ZERO outdoor Swiss stations exiled to separate corridor maps!
+  // ALL 93 Outdoor Swiss Stations, Universities (ETH, UZH Irchel), Separate Zürich Tech Campuses (Europaallee beside HB vs Hürlimann-Areal near Bahnhof Enge!),
+  // Landmarks, Forests, All 26 Canton Capitals & All 3 Swiss Airports (ZRH, BSL, GVA)
+  // Placed at their TRUE REAL-WORLD SWISS GEOGRAPHIC COORDINATES on the MASSIVE 42x26 Switzerland map (53,760 x 27,040 — 31x larger than single cities like London/Paris!)
   const OPEN_WORLD_GRID = [
-    // Row 0: Far North Rhine Bend & Bodensee (Basel Metro NW -> Schaffhausen -> Stein am Rhein -> Bodensee)
-    { col: 5,  row: 0,  zoneId: 12,  code: "BSL",  isAirport: true }, // EuroAirport Basel (BSL)
-    { col: 6,  row: 0,  zoneId: 98,  code: "BS-M" },                  // Basel Münster (BS)
-    { col: 7,  row: 0,  zoneId: 10,  code: "BS",   major: true },     // Basel SBB (BS)
-    { col: 8,  row: 0,  zoneId: 11,  code: "ROCH" },                  // Roche Basel (BS)
-    { col: 11, row: 0,  zoneId: 59,  code: "SH",   major: true },     // Schaffhausen (SH)
-    { col: 13, row: 0,  zoneId: 103, code: "BOD" },                   // Bodensee Port / Kreuzlingen (TG)
-    { col: 14, row: 0,  zoneId: 100, code: "STR" },                   // Stein am Rhein (SH — beside Lake Constance!)
+    // Row 0: Far North Rhine Bend & Bodensee (Basel Metro NW -> Schaffhausen -> Bodensee -> Stein am Rhein)
+    { col: 10, row: 0,  zoneId: 12,  code: "BSL",  isAirport: true }, // EuroAirport Basel (BSL)
+    { col: 12, row: 0,  zoneId: 98,  code: "BS-M" },                  // Basel Münster (BS)
+    { col: 14, row: 0,  zoneId: 10,  code: "BS",   major: true },     // Basel SBB (BS)
+    { col: 16, row: 0,  zoneId: 11,  code: "ROCH" },                  // Roche Basel (BS)
+    { col: 22, row: 0,  zoneId: 59,  code: "SH",   major: true },     // Schaffhausen (SH)
+    { col: 30, row: 0,  zoneId: 103, code: "BOD" },                   // Bodensee Port / Kreuzlingen (TG)
+    { col: 32, row: 0,  zoneId: 100, code: "STR" },                   // Stein am Rhein (SH — beside Lake Constance!)
 
-    // Row 1: Northern Jura, Baselbiet, Rheinfall, GIANT 4-Tile Open-Air Flughafen Zürich (ZRH), Thurgau & Rorschach
-    { col: 4,  row: 1,  zoneId: 108, code: "STU" },                   // St-Ursanne (JU)
-    { col: 5,  row: 1,  zoneId: 50,  code: "JU" },                    // Delémont (JU)
-    { col: 7,  row: 1,  zoneId: 49,  code: "BL" },                    // Liestal (BL)
-    { col: 8,  row: 1,  zoneId: 99,  code: "AUG" },                   // Augusta Raurica / Augst (BL)
-    { col: 10, row: 1,  zoneId: 82,  code: "RHF" },                   // Rheinfall Falls (SH)
-    { col: 12, row: 1,  zoneId: 4,   code: "ZRH",  isAirport: true, major: true }, // Flughafen Zürich (ZRH) — 4-Tile Open-Air Mega-Airport (11,1 + 12,1 + 13,1 + 12,0)!
-    { col: 14, row: 1,  zoneId: 60,  code: "TG" },                    // Frauenfeld (TG — directly north of St. Gallen!)
-    { col: 15, row: 1,  zoneId: 88,  code: "ROR" },                   // Rorschach Bodensee (SG)
+    // Row 2: Northern Jura, Baselbiet, Rheinfall, GIANT Open-Air Flughafen Zürich Kloten (ZRH), Thurgau & Rorschach
+    { col: 8,  row: 2,  zoneId: 108, code: "STU" },                   // St-Ursanne (JU)
+    { col: 10, row: 2,  zoneId: 50,  code: "JU" },                    // Delémont (JU)
+    { col: 14, row: 2,  zoneId: 49,  code: "BL" },                    // Liestal (BL)
+    { col: 16, row: 2,  zoneId: 99,  code: "AUG" },                   // Augusta Raurica / Augst (BL)
+    { col: 20, row: 2,  zoneId: 82,  code: "RHF" },                   // Rheinfall Falls (SH)
+    { col: 26, row: 2,  zoneId: 4,   code: "ZRH",  isAirport: true, major: true }, // Flughafen Zürich Kloten (ZRH) — Giant Open-Air Mega-Airport!
+    { col: 32, row: 2,  zoneId: 60,  code: "TG" },                    // Frauenfeld (TG — directly north of St. Gallen!)
+    { col: 34, row: 2,  zoneId: 88,  code: "ROR" },                   // Rorschach Bodensee (SG)
 
-    // Row 2: Jura Forest, Olten/Aarau/Baden, North Zürich (ETH Hönggerberg & Oerlikon) & St. Gallen
-    { col: 4,  row: 2,  zoneId: 67,  code: "JFOR" },                  // Jura Mist Forest (JU)
-    { col: 7,  row: 2,  zoneId: 97,  code: "OL" },                    // Olten SBB Rail Crossroad (SO)
-    { col: 8,  row: 2,  zoneId: 46,  code: "AG" },                    // Aarau SBB (AG)
-    { col: 10, row: 2,  zoneId: 104, code: "BAD" },                   // Baden Thermen (AG)
-    { col: 11, row: 2,  zoneId: 43,  code: "HÖNG" },                  // ETH Hönggerberg (ZH) — Zürich NW!
-    { col: 12, row: 2,  zoneId: 31,  code: "OER" },                   // Bhf. Oerlikon (ZH) — Between ZRH & Irchel!
-    { col: 14, row: 2,  zoneId: 61,  code: "SG",   major: true },     // St. Gallen HB (SG)
-    { col: 15, row: 2,  zoneId: 87,  code: "SGA" },                   // St. Gallen Abbey / Stiftsbezirk (SG)
+    // Row 4: Jura Forest, Olten/Aarau/Baden, North Zürich (ETH Hönggerberg & Bhf. Oerlikon) & St. Gallen
+    { col: 8,  row: 4,  zoneId: 67,  code: "JFOR" },                  // Jura Mist Forest (JU)
+    { col: 14, row: 4,  zoneId: 97,  code: "OL" },                    // Olten SBB Rail Crossroad (SO)
+    { col: 16, row: 4,  zoneId: 46,  code: "AG" },                    // Aarau SBB (AG)
+    { col: 20, row: 4,  zoneId: 104, code: "BAD" },                   // Baden Thermen (AG)
+    { col: 22, row: 4,  zoneId: 43,  code: "HÖNG" },                  // ETH Hönggerberg (ZH) — Zürich NW!
+    { col: 26, row: 4,  zoneId: 31,  code: "OER" },                   // Bhf. Oerlikon (ZH) — Directly between ZRH & Irchel!
+    { col: 32, row: 4,  zoneId: 61,  code: "SG",   major: true },     // St. Gallen HB (SG)
+    { col: 34, row: 4,  zoneId: 87,  code: "SGA" },                   // St. Gallen Abbey / Stiftsbezirk (SG)
 
-    // Row 3: La Chaux-de-Fonds, Solothurn, Zürich Upper Belt (Altstetten / Google / UZH Irchel / ETH / Zoo) & Appenzell
-    { col: 3,  row: 3,  zoneId: 90,  code: "CDF" },                   // La Chaux-de-Fonds (NE)
-    { col: 6,  row: 3,  zoneId: 47,  code: "SO" },                    // Solothurn HB (SO)
-    { col: 10, row: 3,  zoneId: 32,  code: "ALT" },                   // Bhf. Altstetten (ZH) — Zürich West S-Bahn Hub!
-    { col: 11, row: 3,  zoneId: 2,   code: "GOOG" },                  // Google Zürich (ZH)
-    { col: 12, row: 3,  zoneId: 44,  code: "IRCH" },                  // USZ / UZH Irchel (ZH) — Directly between Zürich HB & Bhf. Oerlikon on VBZ Tram 10!
-    { col: 13, row: 3,  zoneId: 5,   code: "ETH" },                   // ETH Polyterrasse (ZH)
-    { col: 14, row: 3,  zoneId: 29,  code: "ZOO" },                   // Zoo Zürich (ZH)
-    { col: 15, row: 3,  zoneId: 62,  code: "AR" },                    // Herisau (AR)
-    { col: 16, row: 3,  zoneId: 63,  code: "AI" },                    // Appenzell (AI)
+    // Row 6: La Chaux-de-Fonds, Solothurn, North-Central Zürich (Altstetten / Landesmuseum / UZH Irchel / ETH / Zoo) & Appenzell
+    { col: 6,  row: 6,  zoneId: 90,  code: "CDF" },                   // La Chaux-de-Fonds (NE)
+    { col: 12, row: 6,  zoneId: 47,  code: "SO" },                    // Solothurn HB (SO)
+    { col: 20, row: 6,  zoneId: 32,  code: "ALT" },                   // Bhf. Altstetten (ZH) — Zürich West S-Bahn Hub!
+    { col: 24, row: 6,  zoneId: 42,  code: "LMUS" },                  // Landesmuseum / Platzspitz (ZH) — Directly NW of Zürich HB!
+    { col: 26, row: 6,  zoneId: 44,  code: "IRCH" },                  // USZ / UZH Irchel (ZH) — Directly between Zürich HB & Bhf. Oerlikon on VBZ Tram 10!
+    { col: 28, row: 6,  zoneId: 5,   code: "ETH" },                   // ETH Polyterrasse (ZH)
+    { col: 30, row: 6,  zoneId: 29,  code: "ZOO" },                   // Zoo Zürich (ZH)
+    { col: 34, row: 6,  zoneId: 62,  code: "AR" },                    // Herisau (AR)
+    { col: 36, row: 6,  zoneId: 63,  code: "AI" },                    // Appenzell (AI)
 
-    // Row 4: Swiss A1/IC1 Mittelland Spine (Neuchâtel -> Murten -> Bern -> Prime/Hardbrücke -> Landesmuseum -> Zürich HB -> Grossmünster -> Stadelhofen -> Säntis)
-    { col: 3,  row: 4,  zoneId: 51,  code: "NE",   major: true },     // Neuchâtel CFF (NE)
-    { col: 4,  row: 4,  zoneId: 89,  code: "P-NE" },                  // Port Neuchâtel (NE)
-    { col: 5,  row: 4,  zoneId: 96,  code: "MUR" },                   // Murten / Morat (FR)
-    { col: 6,  row: 4,  zoneId: 45,  code: "BE",   major: true },     // Bern HB (BE)
-    { col: 7,  row: 4,  zoneId: 76,  code: "BÄR" },                   // Bern Bärenpark (BE)
-    { col: 10, row: 4,  zoneId: 18,  code: "ZH-W" },                  // Prime Tower / Bhf. Hardbrücke (ZH)
-    { col: 11, row: 4,  zoneId: 42,  code: "LMUS" },                  // Landesmuseum / Bahnhofquai (ZH)
-    { col: 12, row: 4,  zoneId: 0,   code: "ZH",   major: true },     // Zürich HB (ZH) — Heart of the Swiss SBB & ZVV Network!
-    { col: 13, row: 4,  zoneId: 40,  code: "LIM" },                   // Grossmünster / Limmatquai (ZH)
-    { col: 14, row: 4,  zoneId: 28,  code: "STH" },                   // Bhf. Stadelhofen (ZH)
-    { col: 15, row: 4,  zoneId: 101, code: "SÄN" },                   // Säntis / Schwägalp (AR)
-    { col: 16, row: 4,  zoneId: 102, code: "EBN" },                   // Ebenalp / Aescher (AI)
+    // Row 8: Swiss A1/IC1 Mittelland Spine (Neuchâtel -> Bern -> Prime/Hardbrücke -> Google Europaallee -> Zürich HB -> Grossmünster -> Stadelhofen -> Säntis)
+    { col: 6,  row: 8,  zoneId: 51,  code: "NE",   major: true },     // Neuchâtel CFF (NE)
+    { col: 8,  row: 8,  zoneId: 89,  code: "P-NE" },                  // Port Neuchâtel (NE)
+    { col: 10, row: 8,  zoneId: 96,  code: "MUR" },                   // Murten / Morat (FR)
+    { col: 12, row: 8,  zoneId: 45,  code: "BE",   major: true },     // Bern HB (BE)
+    { col: 14, row: 8,  zoneId: 76,  code: "BÄR" },                   // Bern Bärenpark (BE)
+    { col: 20, row: 8,  zoneId: 18,  code: "ZH-W" },                  // Prime Tower / Bhf. Hardbrücke (ZH)
+    { col: 24, row: 8,  zoneId: 2,   code: "EURP" },                  // Google Europaallee (Lagerstrasse / Gustav-Gull-Platz / Sihlpost — directly West of Zürich HB!)
+    { col: 26, row: 8,  zoneId: 0,   code: "ZH",   major: true },     // Zürich HB (ZH) — Heart of the Swiss SBB & ZVV Network!
+    { col: 28, row: 8,  zoneId: 40,  code: "LIM" },                   // Grossmünster / Limmatquai (ZH)
+    { col: 30, row: 8,  zoneId: 28,  code: "STH" },                   // Bhf. Stadelhofen (ZH)
+    { col: 34, row: 8,  zoneId: 101, code: "SÄN" },                   // Säntis / Schwägalp (AR)
+    { col: 36, row: 8,  zoneId: 102, code: "EBN" },                   // Ebenalp / Aescher (AI)
 
-    // Row 5: Fribourg, Thun, South Zürich Lakefront (Uetliberg / Bahnhofstrasse / Bürkliplatz / Opernhaus / Rapperswil)
-    { col: 5,  row: 5,  zoneId: 48,  code: "FR" },                    // Fribourg CFF (FR)
-    { col: 6,  row: 5,  zoneId: 77,  code: "TH" },                    // Thun / Schloss Thun (BE)
-    { col: 10, row: 5,  zoneId: 30,  code: "UET" },                   // Uetliberg 871m (ZH)
-    { col: 12, row: 5,  zoneId: 1,   code: "BHF" },                   // Bahnhofstrasse (ZH) — CAR-FREE Pedestrian + VBZ Tram 6/11 directly South of HB!
-    { col: 13, row: 5,  zoneId: 3,   code: "SEE" },                   // Bürkliplatz / Lake Zürich (ZH)
-    { col: 14, row: 5,  zoneId: 41,  code: "OPER" },                  // Zürich Opernhaus (ZH) — South of Stadelhofen on Lake Zürich!
-    { col: 15, row: 5,  zoneId: 83,  code: "RAP" },                   // Rapperswil Castle / Zürichsee (SG)
+    // Row 10: Fribourg, Thun, Central Zürich South (Bahnhofstrasse / Bürkliplatz / Opernhaus) & Rapperswil
+    { col: 10, row: 10, zoneId: 48,  code: "FR" },                    // Fribourg CFF (FR)
+    { col: 12, row: 10, zoneId: 77,  code: "TH" },                    // Thun / Schloss Thun (BE)
+    { col: 26, row: 10, zoneId: 1,   code: "BHF" },                   // Bahnhofstrasse / Paradeplatz (ZH) — CAR-FREE Pedestrian + VBZ Tram 6/11 directly South of HB!
+    { col: 28, row: 10, zoneId: 3,   code: "SEE" },                   // Bürkliplatz / Lake Zürich (ZH)
+    { col: 30, row: 10, zoneId: 41,  code: "OPER" },                  // Zürich Opernhaus (ZH) — South of Stadelhofen on Lake Zürich!
+    { col: 34, row: 10, zoneId: 83,  code: "RAP" },                   // Rapperswil Castle / Zürichsee (SG)
 
-    // Row 6: Gruyères, Central Swiss Lakes (Luzern / Verkehrshaus / Zug / Sihlwald / Baar / Einsiedeln / Glarus / Heididorf)
-    { col: 5,  row: 6,  zoneId: 84,  code: "GRU" },                   // Gruyères Castle (FR)
-    { col: 8,  row: 6,  zoneId: 6,   code: "LU",   major: true },     // Luzern HB — Calatrava Station & Vierwaldstättersee (LU)
-    { col: 9,  row: 6,  zoneId: 91,  code: "VHS" },                   // Luzern Verkehrshaus (LU)
-    { col: 10, row: 6,  zoneId: 54,  code: "ZG",   major: true },     // Zug Bahnhof — Light-Art Station & Zugersee (ZG)
-    { col: 11, row: 6,  zoneId: 66,  code: "SIHL" },                  // Sihlwald Forest (ZH)
-    { col: 12, row: 6,  zoneId: 86,  code: "BAAR" },                  // Zugersee / Baar (ZG)
-    { col: 14, row: 6,  zoneId: 74,  code: "EIN" },                   // Einsiedeln Abbey (SZ)
-    { col: 15, row: 6,  zoneId: 64,  code: "GL" },                    // Glarus SBB (GL)
-    { col: 16, row: 6,  zoneId: 70,  code: "HEI" },                   // Heididorf / Maienfeld (GR)
+    // Row 12: Authentic South-West Zürich Belt (Uetliberg 871m <-> Google Hürlimann-Areal Brandschenkestr. 110 <-> Bahnhof Enge Tessinerplatz!)
+    { col: 20, row: 12, zoneId: 30,  code: "UET" },                   // Uetliberg 871m (ZH) — Directly West of Hürlimann-Areal & Enge!
+    { col: 22, row: 12, zoneId: 148, code: "HÜRL" },                  // Google Hürlimann-Areal (Brandschenkestr. 110 — Historic 1867 Brewery, ~2.2 km South of Europaallee, 5 min walk from Enge!)
+    { col: 24, row: 12, zoneId: 147, code: "ENGE" },                  // Bahnhof Zürich Enge & Tessinerplatz (SBB S2/S8/S24 • VBZ Tram 5/7/13 — South-West of Paradeplatz!)
 
-    // Row 7: Lausanne, Interlaken, Pilatus/Kriens, Ur-Schweiz (Sarnen / Stans / Beckenried / Arth-Goldau / Schwyz), Klöntal, Chur & Davos
-    { col: 3,  row: 7,  zoneId: 52,  code: "VD",   major: true },     // Lausanne CFF (VD)
-    { col: 7,  row: 7,  zoneId: 34,  code: "INT" },                   // Interlaken Ost (BE)
-    { col: 8,  row: 7,  zoneId: 7,   code: "KRI" },                   // Kriens Base / Pilatus (LU)
-    { col: 9,  row: 7,  zoneId: 58,  code: "OW" },                    // Sarnen (OW)
-    { col: 10, row: 7,  zoneId: 57,  code: "NW" },                    // Stans (NW)
-    { col: 11, row: 7,  zoneId: 94,  code: "BEC" },                   // Beckenried Ferry (NW)
-    { col: 12, row: 7,  zoneId: 73,  code: "ARTH" },                  // Arth-Goldau SBB / Gotthard Junction (SZ)
-    { col: 13, row: 7,  zoneId: 55,  code: "SZ" },                    // Schwyz SBB (SZ)
-    { col: 15, row: 7,  zoneId: 95,  code: "KLÖ" },                   // Klöntal / Braunwald (GL)
-    { col: 16, row: 7,  zoneId: 65,  code: "GR",   major: true },     // Chur HB (GR)
-    { col: 17, row: 7,  zoneId: 109, code: "DAV" },                   // Davos Alpine Viaduct (GR)
+    // Row 14: Gruyères, Central Swiss Lakes (Luzern / Verkehrshaus / Zug / Sihlwald / Baar / Einsiedeln / Glarus / Heididorf)
+    { col: 10, row: 14, zoneId: 84,  code: "GRU" },                   // Gruyères Castle (FR)
+    { col: 16, row: 14, zoneId: 6,   code: "LU",   major: true },     // Luzern HB — Calatrava Station & Vierwaldstättersee (LU)
+    { col: 18, row: 14, zoneId: 91,  code: "VHS" },                   // Luzern Verkehrshaus (LU)
+    { col: 20, row: 14, zoneId: 54,  code: "ZG",   major: true },     // Zug Bahnhof — Light-Art Station & Zugersee (ZG)
+    { col: 22, row: 14, zoneId: 66,  code: "SIHL" },                  // Sihlwald Forest (ZH)
+    { col: 24, row: 14, zoneId: 86,  code: "BAAR" },                  // Zugersee / Baar (ZG)
+    { col: 32, row: 14, zoneId: 74,  code: "EIN" },                   // Einsiedeln Abbey (SZ)
+    { col: 34, row: 14, zoneId: 64,  code: "GL" },                    // Glarus SBB (GL)
+    { col: 36, row: 14, zoneId: 70,  code: "HEI" },                   // Heididorf / Maienfeld (GR)
 
-    // Row 8: Lac Léman Riviera (Ouchy / Montreux), Engelberg, Brunnen/Stoos, Flüelen & Engadin (St. Moritz)
-    { col: 3,  row: 8,  zoneId: 106, code: "OUC" },                   // Ouchy Olympique (VD)
-    { col: 4,  row: 8,  zoneId: 79,  code: "MTX" },                   // Montreux / Chillon (VD)
-    { col: 9,  row: 8,  zoneId: 93,  code: "ENG" },                   // Engelberg Abbey / Titlis (OW)
-    { col: 12, row: 8,  zoneId: 75,  code: "BRU" },                   // Brunnen / Stoos (SZ)
-    { col: 13, row: 8,  zoneId: 92,  code: "FLÜ" },                   // Flüelen Pier / Urnersee (UR)
-    { col: 18, row: 8,  zoneId: 80,  code: "STM" },                   // St. Moritz Engadin (GR)
+    // Row 16: Lausanne, Interlaken, Pilatus/Kriens, Ur-Schweiz (Sarnen / Stans / Beckenried / Arth-Goldau / Schwyz), Klöntal, Chur & Davos
+    { col: 6,  row: 16, zoneId: 52,  code: "VD",   major: true },     // Lausanne CFF (VD)
+    { col: 14, row: 16, zoneId: 34,  code: "INT" },                   // Interlaken Ost (BE)
+    { col: 16, row: 16, zoneId: 7,   code: "KRI" },                   // Kriens Base / Pilatus (LU)
+    { col: 18, row: 16, zoneId: 58,  code: "OW" },                    // Sarnen (OW)
+    { col: 20, row: 16, zoneId: 57,  code: "NW" },                    // Stans (NW)
+    { col: 22, row: 16, zoneId: 94,  code: "BEC" },                   // Beckenried Ferry (NW)
+    { col: 26, row: 16, zoneId: 73,  code: "ARTH" },                  // Arth-Goldau SBB / Gotthard Junction (SZ)
+    { col: 28, row: 16, zoneId: 55,  code: "SZ" },                    // Schwyz SBB (SZ)
+    { col: 34, row: 16, zoneId: 95,  code: "KLÖ" },                   // Klöntal / Braunwald (GL)
+    { col: 36, row: 16, zoneId: 65,  code: "GR",   major: true },     // Chur HB (GR)
+    { col: 38, row: 16, zoneId: 109, code: "DAV" },                   // Davos Alpine Viaduct (GR)
 
-    // Row 9: Genève SW Horn (CERN / GVA / Cornavin / Jet d'Eau), Valais Rhône Valley (Sion / Pfynwald / Brig) & Gotthard (Andermatt / Altdorf)
-    { col: 0,  row: 9,  zoneId: 14,  code: "CERN" },                  // CERN Meyrin (GE)
-    { col: 1,  row: 9,  zoneId: 15,  code: "GVA",  isAirport: true }, // Aéroport Genève (GVA)
-    { col: 2,  row: 9,  zoneId: 13,  code: "GE",   major: true },     // Genève Cornavin (GE)
-    { col: 3,  row: 9,  zoneId: 107, code: "JET" },                   // Genève Jet d'Eau (GE)
-    { col: 6,  row: 9,  zoneId: 53,  code: "VS",   major: true },     // Sion / Valais (VS)
-    { col: 7,  row: 9,  zoneId: 68,  code: "PFY" },                   // Pfynwald Forest (VS)
-    { col: 8,  row: 9,  zoneId: 110, code: "BRI" },                   // Brig Schloss / Simplon (VS)
-    { col: 12, row: 9,  zoneId: 85,  code: "AND" },                   // Andermatt Gotthard Pass (UR)
-    { col: 13, row: 9,  zoneId: 56,  code: "UR" },                    // Altdorf / Uri (UR)
+    // Row 18: Lac Léman Riviera (Ouchy / Montreux), Engelberg, Brunnen/Stoos, Flüelen & Engadin (St. Moritz)
+    { col: 6,  row: 18, zoneId: 106, code: "OUC" },                   // Ouchy Olympique (VD)
+    { col: 8,  row: 18, zoneId: 79,  code: "MTX" },                   // Montreux / Chillon (VD)
+    { col: 18, row: 18, zoneId: 93,  code: "ENG" },                   // Engelberg Abbey / Titlis (OW)
+    { col: 26, row: 18, zoneId: 75,  code: "BRU" },                   // Brunnen / Stoos (SZ)
+    { col: 28, row: 18, zoneId: 92,  code: "FLÜ" },                   // Flüelen Pier / Urnersee (UR)
+    { col: 40, row: 18, zoneId: 80,  code: "STM" },                   // St. Moritz Engadin (GR)
 
-    // Row 10: Northern Ticino (Locarno & Bellinzona)
-    { col: 12, row: 10, zoneId: 105, code: "LOC" },                   // Locarno / Lago Maggiore (TI)
-    { col: 13, row: 10, zoneId: 81,  code: "BEL" },                   // Bellinzona Castles (TI)
+    // Row 20: Genève SW Horn (CERN / GVA / Cornavin / Jet d'Eau), Valais Rhône Valley (Sion / Pfynwald / Brig) & Gotthard (Andermatt / Altdorf)
+    { col: 0,  row: 20, zoneId: 14,  code: "CERN" },                  // CERN Meyrin (GE)
+    { col: 2,  row: 20, zoneId: 15,  code: "GVA",  isAirport: true }, // Aéroport Genève (GVA)
+    { col: 4,  row: 20, zoneId: 13,  code: "GE",   major: true },     // Genève Cornavin (GE)
+    { col: 6,  row: 20, zoneId: 107, code: "JET" },                   // Genève Jet d'Eau (GE)
+    { col: 12, row: 20, zoneId: 53,  code: "VS",   major: true },     // Sion / Valais (VS)
+    { col: 14, row: 20, zoneId: 68,  code: "PFY" },                   // Pfynwald Forest (VS)
+    { col: 16, row: 20, zoneId: 110, code: "BRI" },                   // Brig Schloss / Simplon (VS)
+    { col: 26, row: 20, zoneId: 85,  code: "AND" },                   // Andermatt Gotthard Pass (UR)
+    { col: 28, row: 20, zoneId: 56,  code: "UR" },                    // Altdorf / Uri (UR)
 
-    // Row 11: Southern High Alps (Zermatt Matterhorn) & Southern Ticino (Lugano & Lago di Lugano)
-    { col: 8,  row: 11, zoneId: 78,  code: "ZMT" },                   // Zermatt Matterhorn (VS)
-    { col: 13, row: 11, zoneId: 16,  code: "TI",   major: true },     // Lugano Stazione (TI)
-    { col: 14, row: 11, zoneId: 17,  code: "LUG" }                    // Lago di Lugano (TI)
+    // Row 22: Northern Ticino (Locarno & Bellinzona)
+    { col: 26, row: 22, zoneId: 105, code: "LOC" },                   // Locarno / Lago Maggiore (TI)
+    { col: 28, row: 22, zoneId: 81,  code: "BEL" },                   // Bellinzona Castles (TI)
+
+    // Row 24: Southern High Alps (Zermatt Matterhorn) & Southern Ticino (Lugano & Lago di Lugano)
+    { col: 16, row: 24, zoneId: 78,  code: "ZMT" },                   // Zermatt Matterhorn (VS)
+    { col: 28, row: 24, zoneId: 16,  code: "TI",   major: true },     // Lugano Stazione (TI)
+    { col: 30, row: 24, zoneId: 17,  code: "LUG" }                    // Lago di Lugano (TI)
   ];
 
-  // Real Geographic Swiss Intercity Highway, SBB Rail & ZVV Zürich Corridors (100% Connected Across ALL 91 Swiss Hubs!)
+  // Real Geographic Swiss Intercity Highway, SBB Rail & ZVV Zürich Corridors (100% Connected Across ALL 93 Swiss Hubs!)
   const SWISS_CORRIDOR_LINKS = [
-    // Zürich SBB Airport / S-Bahn North-South Axis (Schaffhausen <-> Rheinfall <-> ZRH <-> Oerlikon <-> Irchel <-> Zürich HB <-> Bahnhofstrasse <-> Baar <-> Arth-Goldau)
+    // Zürich SBB Airport / S-Bahn North-South Axis (Schaffhausen <-> Rheinfall <-> ZRH <-> Oerlikon <-> Irchel <-> Zürich HB <-> Bahnhofstrasse <-> Enge <-> Baar <-> Arth-Goldau)
     [59, 82], [59, 100], [100, 103], [82, 4], [4, 31], [31, 44], [44, 0], [0, 1], [1, 3], [3, 41], [41, 28],
-    [1, 86], [86, 54], [86, 73], [0, 54],
-    // Real Zürich ZVV Tram, S-Bahn Tunnel & Bus Web (Altstetten, Prime/Hardbrücke, Landesmuseum, HB, Grossmünster, Stadelhofen, Google, Hönggerberg, Irchel, ETH, Zoo, Uetliberg, Sihlwald!)
-    [0, 31], [0, 18], [0, 28], [0, 30], [0, 66], [6, 54], [12, 10], [13, 52], [45, 51], [55, 92],
-    [104, 32], [32, 18], [32, 2], [43, 31], [43, 2], [2, 42], [18, 42], [42, 0], [0, 40], [40, 28],
+    [1, 147], [3, 147], [0, 147], [147, 148], [148, 30], [147, 86], [148, 66], [86, 54], [86, 73], [0, 54],
+    // Real Zürich ZVV Tram, S-Bahn Tunnel & Bus Web (Altstetten, Prime/Hardbrücke, Europaallee, Landesmuseum, HB, Grossmünster, Stadelhofen, Enge, Google Hürlimann, Hönggerberg, Irchel, ETH, Zoo, Uetliberg, Sihlwald!)
+    [0, 31], [0, 2], [2, 18], [0, 18], [0, 28], [0, 30], [0, 66], [6, 54], [12, 10], [13, 52], [45, 51], [55, 92],
+    [104, 32], [32, 18], [43, 31], [43, 42], [2, 42], [42, 44], [42, 0], [0, 40], [40, 28],
     [44, 5], [5, 29], [5, 40], [29, 28], [40, 3], [18, 30], [30, 66], [66, 54], [66, 86],
     [28, 83], [41, 83], [4, 60], [60, 103], [103, 88], [88, 61], [60, 61], [61, 87],
     // NW Basel, Jura & Aargau Spine (BSL <-> Basel Münster <-> Basel SBB <-> Roche <-> Augusta Raurica <-> Liestal <-> Olten <-> Aarau <-> Baden)
@@ -342,7 +362,7 @@
   // - Switzerland: Zürich Tram Stops (NOT Google/Hönggerberg/Uetliberg/Sihlwald), Basel, Bern City, Genève
   // - SF Bay Area: SF Cable Car / Muni Metro (132, 133, 134) & Silicon Valley VTA Light Rail (137, 138, 139) — NOT SFO, Sand Hill Rd, Palo Alto, or Cupertino!
   const BAY_TRAM_ZONES = new Set([132, 133, 134, 137, 138, 139]);
-  const BAY_AREA_ZONE_IDS = new Set([22, 23, 132, 133, 134, 135, 136, 137, 138, 139]);
+  const BAY_AREA_ZONE_IDS = new Set([22, 23, 132, 133, 134, 135, 136, 137, 138, 139, 142, 143, 145, 146]);
 
   // =========================================================================
   // REAL METROPOLITAN CONFIGURATIONS FOR ALL 31 GLOBAL WORLD CITIES!
@@ -383,7 +403,7 @@
       stationLabel: "HONG KONG • MTR / HKG",
       water: { name: "VICTORIA HARBOUR 维多利亚港", color: "#0284c7", bridgeName: "🌉 CROSS-HARBOUR BRIDGE" },
       waterCells: ["2_1", "2_2"],
-      mountain: { style: "bay_hills", label: "⛰️ VICTORIA PEAK 太平山", h: 245 },
+      mountain: { style: "victoria_peak", label: "⛰️ VICTORIA PEAK 太平山", h: 540 },
       highway: { code: "RT 4", shortCode: "4", shieldType: "cn", usStyle: false, name: "CONNAUGHT RD FLYOVER 干诺道高架", destEW: "SHEUNG WAN ◄ RT 4 ► CAUSEWAY BAY", destNS: "CENTRAL ◄ RT 4 ► KOWLOON", speedKmh: 70 },
       transit: { agency: "MTR", network: "HK", trainName: "MTR AIRPORT EXPRESS", trainCol: "#0f766e", trainDark: "#134e4a", trainUpper: "#e2e8f0", tramName: "HK TRAM DING DING 叮叮车", tramCol: "#15803d", tramDark: "#14532d", tramUpper: "#dcfce7", busName: "KMB DOUBLE-DECKER", busCol: "#dc2626", busDark: "#991b1b", busUpper: "#fef08a", busStripe: "#ffffff", taxiName: "HK RED TAXI", taxiCol: "#dc2626", taxiDark: "#e2e8f0" },
       plate: "HK", plateBg: "#f8fafc", plateFg: "#090d16", vans: ["van_sf", "van_dhl"],
@@ -397,7 +417,7 @@
       stationLabel: "TOKYO • JR / HANEDA",
       water: { name: "TOKYO BAY 東京湾", color: "#0369a1", bridgeName: "🌉 RAINBOW BRIDGE" },
       waterCells: ["2_2"],
-      mountain: { style: "alpine", label: "🗻 MOUNT FUJI 3,776m", h: 325 },
+      mountain: { style: "fuji", label: "🗻 MOUNT FUJI 3,776m", h: 780 },
       highway: { code: "首都高 C1", shortCode: "C1", shieldType: "jp", usStyle: false, name: "SHUTO EXPRESSWAY 首都高速", destEW: "SHINJUKU ◄ C1 ► GINZA", destNS: "SHIBUYA ◄ C1 ► HANEDA", speedKmh: 80 },
       transit: { agency: "JR-EAST", network: "TYO", trainName: "SHINKANSEN / YAMANOTE", trainCol: "#f8fafc", trainDark: "#15803d", trainUpper: "#e2e8f0", busName: "TOEI TOKYO BUS", busCol: "#16a34a", busDark: "#14532d", busUpper: "#f8fafc", busStripe: "#f97316", taxiName: "TOKYO TAXI", taxiCol: "#1e293b", taxiDark: "#0f172a" },
       plate: "品川", plateBg: "#ffffff", plateFg: "#14532d", vans: ["van_yamato", "van_amazon"],
@@ -411,7 +431,7 @@
       stationLabel: "SEOUL • KTX / ICN",
       water: { name: "HAN RIVER 한강", color: "#0284c7", bridgeName: "🌉 BANPO BRIDGE" },
       waterCells: ["2_2"],
-      mountain: { style: "bay_hills", label: "⛰️ NAMSAN • BUKHANSAN", h: 235 },
+      mountain: { style: "namsan", label: "⛰️ NAMSAN • BUKHANSAN", h: 520 },
       highway: { code: "강변북로", shortCode: "70", shieldType: "cn", usStyle: false, name: "GANGBYEON EXPY 강변북로", destEW: "YEOUIDO ◄ 70 ► GANGNAM", destNS: "SEOUL ◄ 70 ► INCHEON", speedKmh: 80 },
       transit: { agency: "KORAIL", network: "SEL", trainName: "KTX / AREX EXPRESS", trainCol: "#1d4ed8", trainDark: "#1e3a8a", trainUpper: "#f8fafc", busName: "SEOUL BLUE BUS 402", busCol: "#1d4ed8", busDark: "#1e3a8a", busUpper: "#e0f2fe", busStripe: "#ffffff", taxiName: "SEOUL HAETAE TAXI", taxiCol: "#f97316", taxiDark: "#c2410c" },
       plate: "서울", plateBg: "#ffffff", plateFg: "#0f172a", vans: ["van_dhl", "van_sf"],
@@ -503,7 +523,7 @@
       stationLabel: "VANCOUVER • SKYTRAIN / YVR",
       water: { name: "BURRARD INLET", color: "#0369a1", bridgeName: "🌉 LIONS GATE BRIDGE" },
       waterCells: ["2_1", "2_2"],
-      mountain: { style: "alpine", label: "🏔️ GROUSE MTN • COAST MTNS", h: 270 },
+      mountain: { style: "alpine", label: "🏔️ GROUSE MTN • COAST MTNS", h: 620 },
       highway: { code: "HWY 99", shortCode: "99", shieldType: "ca", usStyle: true, name: "SEA-TO-SKY HWY 99", destEW: "STANLEY PK ◄ HWY 99 ► BURNABY", destNS: "WHISTLER ◄ HWY 99 ► YVR", speedKmh: 90, speedMph: 55 },
       transit: { agency: "SKYTRAIN", network: "YVR", trainName: "CANADA LINE SKYTRAIN", trainCol: "#0284c7", trainDark: "#1e3a8a", trainUpper: "#f8fafc", busName: "TRANSLINK R5 BUS", busCol: "#1d4ed8", busDark: "#1e3a8a", busUpper: "#facc15", busStripe: "#ffffff", taxiName: "VANCOUVER YELLOW CAB", taxiCol: "#facc15", taxiDark: "#15803d" },
       plate: "BC", plateBg: "#ffffff", plateFg: "#1d4ed8", vans: ["van_amazon", "van_fedex"],
@@ -694,7 +714,7 @@
       stationLabel: "OSLO SENTRAL • OSL",
       water: { name: "OSLOFJORD", color: "#0369a1", bridgeName: "🌉 AKER BRYGGE BRIDGE" },
       waterCells: ["2_1", "2_2"],
-      mountain: { style: "jura", label: "🌲 HOLMENKOLLEN", h: 215 },
+      mountain: { style: "jura", label: "🌲 HOLMENKOLLEN", h: 480 },
       highway: { code: "E18", shortCode: "E18", shieldType: "eu", usStyle: false, name: "E18 OSLOFJORD CORRIDOR", destEW: "DRAMMEN ◄ E18 ► STOCKHOLM", destNS: "OSL ◄ E6 ► OSLO S", speedKmh: 100 },
       transit: { agency: "RUTER", network: "OSL", trainName: "FLYTOGET AIRPORT EXP", trainCol: "#f8fafc", trainDark: "#ea580c", trainUpper: "#e2e8f0", tramName: "OSLO TRIKK 12", tramCol: "#0284c7", tramDark: "#0c4a6e", tramUpper: "#38bdf8", busName: "RUTER RED EV BUS", busCol: "#dc2626", busDark: "#991b1b", busUpper: "#f8fafc", busStripe: "#ffffff", taxiName: "OSLO EV TAXI", taxiCol: "#0f172a", taxiDark: "#334155" },
       plate: "NO", plateBg: "#ffffff", plateFg: "#0f172a", vans: ["van_dhl", "van_post"],
@@ -734,7 +754,7 @@
       stationLabel: "REYKJAVÍK • KEF FLYBUS",
       water: { name: "FAXAFLÓI FJORD", color: "#0c4a6e", bridgeName: "🌉 HARPA HARBOUR BRIDGE" },
       waterCells: ["2_1", "2_2"],
-      mountain: { style: "alpine", label: "🏔️ MOUNT ESJA 914m", h: 255 },
+      mountain: { style: "alpine", label: "🏔️ MOUNT ESJA 914m", h: 540 },
       highway: { code: "RTE 41", shortCode: "41", shieldType: "eu", usStyle: false, name: "REYKJANESBRAUT RTE 41", destEW: "KEFLAVÍK ◄ 41 ► RING RD 1", destNS: "HARBOUR ◄ 41 ► BLUE LAGOON", speedKmh: 90 },
       transit: { agency: "STRÆTÓ", network: "IS", trainName: "FLYBUS KEF EXPRESS", trainCol: "#0284c7", trainDark: "#1e3a8a", trainUpper: "#f8fafc", busName: "STRÆTÓ YELLOW BUS 1", busCol: "#facc15", busDark: "#a16207", busUpper: "#fef08a", busStripe: "#dc2626", taxiName: "HREYFILL TAXI", taxiCol: "#0f172a", taxiDark: "#38bdf8" },
       plate: "IS", plateBg: "#ffffff", plateFg: "#1d4ed8", vans: ["van_dhl", "van_post"],
@@ -761,16 +781,17 @@
     if (!zone) return false;
     if (WORLD_CITY_CONFIGS[zone.id]) return Boolean(WORLD_CITY_CONFIGS[zone.id].hasTram);
     if (BAY_AREA_ZONE_IDS.has(zone.id)) return BAY_TRAM_ZONES.has(zone.id);
-    if (zone.id === 2 || zone.id === 43 || zone.id === 30 || zone.id === 66) return false;
+    if (zone.id === 148 || zone.id === 43 || zone.id === 30 || zone.id === 66) return false;
     const city = String(zone.city || "").toUpperCase();
     return zone.id === 4 || city.includes("ZÜRICH") || city.includes("ZURICH") || city.includes("KLOTEN") || city.includes("BASEL") || city.includes("GENÈVE") || zone.id === 45 || zone.id === 76;
   }
 
   // Authentic Heavy-Rail / S-Bahn / BART / Caltrain Stations ONLY!
-  // Local urban tram/bus/ferry stops (Irchel, ETH, Hönggerberg, Bahnhofstrasse, Google, Bürkliplatz, Opernhaus, Landesmuseum, Grossmünster, Zoo, Roche, CERN, Bärenpark, Jet d'Eau, Ouchy, etc.) do NOT have surface SBB heavy-rail tracks!
+  // Local urban tram/bus/ferry stops (Irchel, ETH, Hönggerberg, Bahnhofstrasse, Europaallee, Google Hürlimann, Bürkliplatz, Opernhaus, Landesmuseum, Grossmünster, Zoo, Roche, CERN, Bärenpark, Jet d'Eau, Ouchy, etc.) do NOT have surface SBB heavy-rail tracks!
+  // NOTE: Bahnhof Enge (147) IS a real Zürich S-Bahn S2/S8/S24 station, so it carries authentic SBB rail!
   const NON_SBB_ZONES = new Set([
     1, 2, 3, 5, 7, 11, 14, 17, 29, 33, 40, 41, 42, 43, 44,
-    76, 86, 87, 89, 91, 94, 98, 99, 101, 106, 107
+    76, 86, 87, 89, 91, 94, 98, 99, 101, 106, 107, 148
   ]);
   function hasSbbHeavyRail(zone) {
     if (!zone) return false;
@@ -834,92 +855,177 @@
     132: { name: "GOLDEN GATE & SF BAY", color: "#0369a1", bridgeName: "🌉 GOLDEN GATE APPROACH" },
     134: { name: "SF BAY • BAY BRIDGE", color: "#0284c7", bridgeName: "🌉 I-80 BAY BRIDGE" },
     22:  { name: "SF BAY • SFO RWY 28L/28R", color: "#0284c7", bridgeName: "✈️ SFO BAY CAUSEWAY", isAirportRunway: true },
-    137: { name: "SF BAY • SHORELINE", color: "#0891b2", bridgeName: "🌉 SHORELINE BRIDGE" }
+    142: { name: "PACIFIC OCEAN • MAVERICKS SURF", color: "#0369a1", bridgeName: "🌊 PILLAR POINT PIER" }
   };
 
-  // Authentic Named 3D Snow-Capped Swiss Mountain Massifs Framing Alpine & Lakeside Swiss Towns!
+  // Authentic Colossal Named 3D Mountain Massifs Framing Alpine, Lakeside, Coastal & Global Cities!
+  // Every single mountain uses monumental real-world elevation scaling (460px–820px — ALWAYS 2×–8× taller than local buildings!)
+  // and renders strictly on road-free mountain terrain & panoramic distant horizons (NEVER on top of streets, rails, or cars!).
   const MOUNTAIN_BACKDROP_BY_ZONE = {
-    34:  { style: "jungfrau",   label: "🏔️ EIGER • MÖNCH • JUNGFRAU", h: 315 },
-    77:  { style: "jungfrau",   label: "🏔️ EIGER • NIESEN", h: 255 },
-    78:  { style: "matterhorn", label: "🏔️ MATTERHORN 4,478m", h: 345 },
-    7:   { style: "pilatus",    label: "🏔️ PILATUS 2,128m", h: 270 },
-    6:   { style: "pilatus",    label: "🏔️ PILATUS • RIGI", h: 245 },
-    58:  { style: "pilatus",    label: "🏔️ PILATUS • SARNEN", h: 240 },
-    57:  { style: "pilatus",    label: "🏔️ STANSERHORN", h: 245 },
-    101: { style: "santis",     label: "🏔️ SÄNTIS 2,502m", h: 285 },
-    102: { style: "santis",     label: "🏔️ ALPSTEIN • EBENALP", h: 265 },
-    63:  { style: "santis",     label: "🏔️ ALPSTEIN", h: 235 },
-    62:  { style: "santis",     label: "🏔️ SÄNTIS PANORAMA", h: 225 },
-    80:  { style: "alpine",     label: "🏔️ PIZ BERNINA 4,049m", h: 310 },
-    109: { style: "alpine",     label: "🏔️ JAKOBSHORN • DAVOS", h: 275 },
-    85:  { style: "alpine",     label: "🏔️ GOTTHARD • GEMSPSTOCK", h: 295 },
-    93:  { style: "alpine",     label: "🏔️ TITLIS 3,238m", h: 305 },
-    30:  { style: "alpine",     label: "🏔️ UETLIBERG 871m", h: 210 },
-    70:  { style: "alpine",     label: "🏔️ HEIDILAND ALPS", h: 255 },
-    65:  { style: "alpine",     label: "🏔️ CALANDA • GRAUBÜNDEN", h: 260 },
-    110: { style: "alpine",     label: "🏔️ SIMPLON • WALLIS", h: 285 },
-    53:  { style: "alpine",     label: "🏔️ VALAIS ALPS", h: 275 },
-    68:  { style: "alpine",     label: "🏔️ VALAIS ALPS", h: 265 },
-    75:  { style: "alpine",     label: "🏔️ FRONALPSTOCK • STOOS", h: 260 },
-    92:  { style: "alpine",     label: "🏔️ URI ALPS", h: 255 },
-    56:  { style: "alpine",     label: "🏔️ URI ALPS", h: 250 },
-    55:  { style: "alpine",     label: "🏔️ GROSSER MYTHEN", h: 260 },
-    73:  { style: "alpine",     label: "🏔️ RIGI KULM 1,797m", h: 245 },
-    74:  { style: "alpine",     label: "🏔️ EINSIEDELN ALPS", h: 230 },
-    64:  { style: "alpine",     label: "🏔️ GLÄRNISCH 2,914m", h: 270 },
-    95:  { style: "alpine",     label: "🏔️ GLÄRNISCH • KLÖNTAL", h: 275 },
-    84:  { style: "alpine",     label: "🏔️ MOLÉSON 2,002m", h: 245 },
-    79:  { style: "alpine",     label: "🏔️ DENTS DU MIDI", h: 250 },
-    16:  { style: "alpine",     label: "🏔️ MONTE SAN SALVATORE", h: 235 },
-    17:  { style: "alpine",     label: "🏔️ MONTE BRÈ • LUGANO", h: 240 },
-    105: { style: "alpine",     label: "🏔️ CARDADA • TICINO", h: 240 },
-    81:  { style: "alpine",     label: "🏔️ TICINO ALPS", h: 245 },
-    50:  { style: "jura",       label: "🌲 JURA RIDGE", h: 175 },
-    108: { style: "jura",       label: "🌲 JURA RIDGE", h: 170 },
-    67:  { style: "jura",       label: "🌲 JURA CREST", h: 185 },
-    90:  { style: "jura",       label: "🌲 JURA CREST", h: 180 },
-    // SF Bay Area Coastal Foothills & Ridges (Marin Headlands, Twin Peaks, San Bruno Mtn, Santa Cruz Mountains, Mt. Hamilton!)
-    132: { style: "bay_hills",  label: "⛰️ MARIN HEADLANDS", h: 210 },
-    22:  { style: "bay_hills",  label: "⛰️ SAN BRUNO MTN", h: 185 },
-    135: { style: "bay_redwood",label: "🌲 SANTA CRUZ MTNS", h: 225 },
-    136: { style: "bay_hills",  label: "⛰️ STANFORD FOOTHILLS", h: 195 },
-    23:  { style: "bay_redwood",label: "🌲 BLACK MTN • CUPERTINO", h: 220 },
-    139: { style: "bay_hills",  label: "⛰️ MOUNT HAMILTON", h: 205 }
+    34:  { style: "jungfrau",   label: "🏔️ EIGER • MÖNCH • JUNGFRAU", h: 760 },
+    77:  { style: "jungfrau",   label: "🏔️ EIGER • NIESEN", h: 620 },
+    78:  { style: "matterhorn", label: "🏔️ MATTERHORN 4,478m", h: 820 },
+    7:   { style: "pilatus",    label: "🏔️ PILATUS 2,128m", h: 620 },
+    6:   { style: "pilatus",    label: "🏔️ PILATUS • RIGI", h: 580 },
+    58:  { style: "pilatus",    label: "🏔️ PILATUS • SARNEN", h: 570 },
+    57:  { style: "pilatus",    label: "🏔️ STANSERHORN", h: 560 },
+    101: { style: "santis",     label: "🏔️ SÄNTIS 2,502m", h: 650 },
+    102: { style: "santis",     label: "🏔️ ALPSTEIN • EBENALP", h: 610 },
+    63:  { style: "santis",     label: "🏔️ ALPSTEIN", h: 560 },
+    62:  { style: "santis",     label: "🏔️ SÄNTIS PANORAMA", h: 540 },
+    80:  { style: "alpine",     label: "🏔️ PIZ BERNINA 4,049m", h: 760 },
+    109: { style: "alpine",     label: "🏔️ JAKOBSHORN • DAVOS", h: 640 },
+    85:  { style: "alpine",     label: "🏔️ GOTTHARD • GEMSPSTOCK", h: 690 },
+    93:  { style: "alpine",     label: "🏔️ TITLIS 3,238m", h: 710 },
+    30:  { style: "uetliberg",  label: "🏔️ UETLIBERG 871m", h: 510 },
+    148: { style: "uetliberg",  label: "🏔️ UETLIBERG 871m • HÜRLIMANN VIEW", h: 500 },
+    70:  { style: "alpine",     label: "🏔️ HEIDILAND ALPS", h: 590 },
+    65:  { style: "alpine",     label: "🏔️ CALANDA • GRAUBÜNDEN", h: 600 },
+    110: { style: "alpine",     label: "🏔️ SIMPLON • WALLIS", h: 660 },
+    53:  { style: "alpine",     label: "🏔️ VALAIS ALPS", h: 640 },
+    68:  { style: "alpine",     label: "🏔️ VALAIS ALPS", h: 620 },
+    75:  { style: "alpine",     label: "🏔️ FRONALPSTOCK • STOOS", h: 600 },
+    92:  { style: "alpine",     label: "🏔️ URI ALPS", h: 590 },
+    56:  { style: "alpine",     label: "🏔️ URI ALPS", h: 580 },
+    55:  { style: "alpine",     label: "🏔️ GROSSER MYTHEN", h: 600 },
+    73:  { style: "alpine",     label: "🏔️ RIGI KULM 1,797m", h: 560 },
+    74:  { style: "alpine",     label: "🏔️ EINSIEDELN ALPS", h: 540 },
+    64:  { style: "alpine",     label: "🏔️ GLÄRNISCH 2,914m", h: 650 },
+    95:  { style: "alpine",     label: "🏔️ GLÄRNISCH • KLÖNTAL", h: 660 },
+    84:  { style: "alpine",     label: "🏔️ MOLÉSON 2,002m", h: 580 },
+    79:  { style: "alpine",     label: "🏔️ DENTS DU MIDI", h: 610 },
+    16:  { style: "alpine",     label: "🏔️ MONTE SAN SALVATORE", h: 540 },
+    17:  { style: "alpine",     label: "🏔️ MONTE BRÈ • LUGANO", h: 550 },
+    105: { style: "alpine",     label: "🏔️ CARDADA • TICINO", h: 560 },
+    81:  { style: "alpine",     label: "🏔️ TICINO ALPS", h: 580 },
+    50:  { style: "jura",       label: "🌲 JURA RIDGE", h: 460 },
+    108: { style: "jura",       label: "🌲 JURA RIDGE", h: 460 },
+    67:  { style: "jura",       label: "🌲 JURA CREST", h: 480 },
+    90:  { style: "jura",       label: "🌲 JURA CREST", h: 480 },
+    // SF Bay Area Coastal Foothills & Ranges (Marin Headlands, San Bruno Mtn, Santa Cruz Mountains, Mission Peak, Mt. Hamilton!)
+    132: { style: "bay_hills",  label: "⛰️ MARIN HEADLANDS", h: 480 },
+    22:  { style: "bay_hills",  label: "⛰️ SAN BRUNO MTN", h: 460 },
+    135: { style: "bay_redwood",label: "🌲 SANTA CRUZ MTNS", h: 500 },
+    136: { style: "bay_hills",  label: "⛰️ STANFORD FOOTHILLS", h: 460 },
+    23:  { style: "bay_redwood",label: "🌲 BLACK MTN • CUPERTINO", h: 490 },
+    139: { style: "bay_hills",  label: "⛰️ MOUNT HAMILTON 4,265 ft", h: 540, observatory: true },
+    142: { style: "bay_redwood",label: "🌲 SANTA CRUZ COASTAL RIDGE", h: 480 },
+    143: { style: "bay_hills",  label: "🥾 MISSION PEAK 2,517 ft", h: 520, summitPole: true },
+    145: { style: "bay_redwood",label: "🌲 SANTA CRUZ MTNS • MENLO PARK", h: 480 },
+    146: { style: "bay_hills",  label: "⛰️ MISSION PEAK • FREMONT HILLS", h: 500, summitPole: true }
   };
 
-  // Real Natural Swiss Lakes occupying scenic countryside cells between waterfront cities on the 19x12 grid!
+  // True Geographic Dedicated Wilderness Mountain Cells — Pure Road-Free Massif Anchors on the expanded 42x26 Swiss grid!
+  // Zero roads, zero railway tracks, and zero cars ever touch these colossal 460px–820px 3D geological massifs!
+  const NAMED_WILDERNESS_MOUNTAINS_CH = {
+    "18_12": { style: "uetliberg",  label: "🏔️ UETLIBERG 871m", h: 520 },
+    "18_11": { style: "uetliberg",  label: "🌲 ALBIS RIDGE • UETLIBERG", h: 495 },
+    "18_10": { style: "uetliberg",  label: "🌲 ALBIS RIDGE • UETLIBERG", h: 490 },
+    "18_8":  { style: "uetliberg",  label: "🌲 ALBIS FOREST RIDGE", h: 465 },
+    "16_18": { style: "jungfrau",   label: "🏔️ EIGER • MÖNCH • JUNGFRAU", h: 760 },
+    "15_18": { style: "jungfrau",   label: "🏔️ JUNGFRAUJOCH 3,454m", h: 740 },
+    "14_24": { style: "matterhorn", label: "🏔️ MATTERHORN 4,478m", h: 820 },
+    "13_24": { style: "matterhorn", label: "🏔️ MATTERHORN GLACIER", h: 790 },
+    "12_24": { style: "alpine",     label: "🏔️ MONTE ROSA • VALAIS", h: 720 },
+    "14_22": { style: "alpine",     label: "🏔️ WEISSHORN 4,506m", h: 740 },
+    "18_22": { style: "alpine",     label: "🏔️ DOM • MISCHABEL", h: 720 },
+    "38_8":  { style: "santis",     label: "🏔️ SÄNTIS 2,502m", h: 650 },
+    "38_6":  { style: "santis",     label: "🏔️ ALPSTEIN MASSIF", h: 590 },
+    "40_16": { style: "alpine",     label: "🏔️ PIZ BERNINA 4,049m", h: 750 },
+    "38_20": { style: "alpine",     label: "🏔️ ENGADIN GLACIERS", h: 700 },
+    "40_20": { style: "alpine",     label: "🏔️ BERNINA PASS", h: 720 },
+    "32_24": { style: "alpine",     label: "🏔️ MONTE BRÈ • TICINO ALPS", h: 560 },
+    "30_18": { style: "alpine",     label: "🏔️ TÖDI • GLARUS ALPS", h: 660 },
+    "32_18": { style: "alpine",     label: "🏔️ GLÄRNISCH • TÖDI", h: 670 },
+    "4_2":   { style: "jura",       label: "🌲 JURA RIDGE", h: 460 },
+    "4_4":   { style: "jura",       label: "🌲 CHASSERAL • JURA", h: 480 }
+  };
+  const NAMED_WILDERNESS_MOUNTAINS_BAY = {
+    "2_0":   { style: "bay_hills",  label: "⛰️ MARIN HEADLANDS", h: 490 },
+    "3_0":   { style: "bay_hills",  label: "⛰️ MOUNT TAMALPAIS", h: 510 },
+    "0_10":  { style: "bay_redwood",label: "🌲 SANTA CRUZ MTNS", h: 500 },
+    "0_12":  { style: "bay_redwood",label: "🌲 BLACK MTN • SANTA CRUZ", h: 500 },
+    "0_14":  { style: "bay_redwood",label: "🌲 BIG BASIN REDWOOD RIDGE", h: 490 },
+    "2_14":  { style: "bay_redwood",label: "🌲 LOMA PRIETA 3,786 ft", h: 520 },
+    "12_8":  { style: "bay_hills",  label: "🥾 MISSION PEAK 2,517 ft", h: 520, summitPole: true },
+    "14_10": { style: "bay_hills",  label: "⛰️ SUNOL REGIONAL HILLS", h: 500 },
+    "10_14": { style: "bay_hills",  label: "⛰️ MOUNT HAMILTON 4,265 ft", h: 550, observatory: true },
+    "12_14": { style: "bay_hills",  label: "⛰️ DIABLO RANGE", h: 530 }
+  };
+
+  // Real Expansive Multi-Tile Natural Swiss Lakes occupying scenic countryside cells on the 42x26 Swiss grid!
   const SWISS_COUNTRYSIDE_LAKES = {
-    "2_8":  { name: "LAC LÉMAN", color: "#0284c7" },
-    "3_5":  { name: "LAC DE NEUCHÂTEL", color: "#0369a1" },
-    "6_6":  { name: "THUNERSEE", color: "#0369a1" },
-    "14_0": { name: "BODENSEE", color: "#0284c7" },
-    "15_0": { name: "BODENSEE", color: "#0284c7" },
-    "11_8": { name: "VIERWALDSTÄTTERSEE", color: "#0284c7" },
-    "13_6": { name: "ZÜRICHSEE", color: "#0284c7" }
+    "4_18":  { name: "LAC LÉMAN", color: "#0284c7" },
+    "5_18":  { name: "LAC LÉMAN", color: "#0284c7" },
+    "5_19":  { name: "LAC LÉMAN", color: "#0284c7" },
+    "7_19":  { name: "LAC LÉMAN", color: "#0284c7" },
+    "6_10":  { name: "LAC DE NEUCHÂTEL", color: "#0369a1" },
+    "7_10":  { name: "LAC DE NEUCHÂTEL", color: "#0369a1" },
+    "7_11":  { name: "LAC DE NEUCHÂTEL", color: "#0369a1" },
+    "12_14": { name: "THUNERSEE", color: "#0369a1" },
+    "13_14": { name: "THUNERSEE", color: "#0369a1" },
+    "13_15": { name: "BRIENZERSEE", color: "#0284c7" },
+    "34_0":  { name: "BODENSEE", color: "#0284c7" },
+    "35_0":  { name: "BODENSEE", color: "#0284c7" },
+    "36_0":  { name: "BODENSEE", color: "#0284c7" },
+    "37_0":  { name: "BODENSEE", color: "#0284c7" },
+    "35_1":  { name: "BODENSEE", color: "#0284c7" },
+    "36_1":  { name: "BODENSEE", color: "#0284c7" },
+    "24_18": { name: "VIERWALDSTÄTTERSEE", color: "#0284c7" },
+    "25_18": { name: "VIERWALDSTÄTTERSEE", color: "#0284c7" },
+    "23_17": { name: "VIERWALDSTÄTTERSEE", color: "#0284c7" },
+    "24_17": { name: "VIERWALDSTÄTTERSEE", color: "#0284c7" },
+    "28_12": { name: "ZÜRICHSEE", color: "#0284c7" },
+    "29_12": { name: "ZÜRICHSEE", color: "#0284c7" },
+    "30_12": { name: "ZÜRICHSEE", color: "#0284c7" },
+    "31_12": { name: "ZÜRICHSEE", color: "#0284c7" },
+    "29_11": { name: "ZÜRICHSEE", color: "#0284c7" },
+    "30_11": { name: "ZÜRICHSEE", color: "#0284c7" },
+    "31_11": { name: "ZÜRICHSEE", color: "#0284c7" },
+    "21_15": { name: "ZUGERSEE", color: "#0369a1" }
   };
 
-  // Real Geographic Pacific Ocean & San Francisco Bay Water Cells on the 9x8 SF Bay Area Open-World Map!
+  // Real Geographic Pacific Ocean & Vast San Francisco Bay Water Cells on the Expanded 18x16 SF Bay Area Open-World Map!
   const BAY_AREA_WATER_CELLS = {
-    "0_0": { name: "PACIFIC OCEAN", color: "#0c4a6e" },
-    "0_1": { name: "PACIFIC OCEAN", color: "#0c4a6e" },
-    "0_2": { name: "PACIFIC OCEAN", color: "#0c4a6e" },
-    "0_3": { name: "PACIFIC OCEAN", color: "#0c4a6e" },
-    "2_0": { name: "GOLDEN GATE STRAIT", color: "#0369a1" },
-    "3_0": { name: "NORTH SAN FRANCISCO BAY", color: "#0284c7" },
-    "4_0": { name: "NORTH SAN FRANCISCO BAY", color: "#0284c7" },
-    "3_1": { name: "SF BAY • I-80 BAY BRIDGE", color: "#0284c7" },
-    "4_1": { name: "SF BAY • TREASURE ISLAND", color: "#0284c7" },
-    "3_2": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
-    "4_2": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
-    "5_2": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
-    "3_3": { name: "SF BAY • CA-92 SAN MATEO", color: "#0284c7" },
-    "4_3": { name: "SF BAY • CA-92 SAN MATEO", color: "#0284c7" },
-    "5_3": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
-    "3_4": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
-    "4_4": { name: "SF BAY • CA-84 DUMBARTON", color: "#0891b2" },
-    "5_4": { name: "SF BAY • CA-84 DUMBARTON", color: "#0891b2" },
-    "4_5": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" },
-    "5_5": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" }
+    "0_0": { name: "PACIFIC OCEAN", color: "#0c4a6e" }, "1_0": { name: "PACIFIC OCEAN", color: "#0c4a6e" },
+    "0_1": { name: "PACIFIC OCEAN", color: "#0c4a6e" }, "1_1": { name: "PACIFIC OCEAN", color: "#0c4a6e" },
+    "0_2": { name: "PACIFIC OCEAN", color: "#0c4a6e" }, "1_2": { name: "PACIFIC OCEAN", color: "#0c4a6e" },
+    "0_3": { name: "PACIFIC OCEAN", color: "#0c4a6e" }, "1_3": { name: "PACIFIC OCEAN", color: "#0c4a6e" },
+    "0_4": { name: "PACIFIC OCEAN", color: "#0c4a6e" }, "1_4": { name: "PACIFIC OCEAN", color: "#0c4a6e" },
+    "0_5": { name: "PACIFIC OCEAN", color: "#0c4a6e" }, "1_5": { name: "PACIFIC OCEAN", color: "#0c4a6e" },
+    "0_6": { name: "PACIFIC OCEAN", color: "#0c4a6e" }, "1_6": { name: "PACIFIC OCEAN", color: "#0c4a6e" },
+    "0_7": { name: "PACIFIC OCEAN", color: "#0c4a6e" }, "1_7": { name: "PACIFIC OCEAN", color: "#0c4a6e" },
+    "4_0": { name: "GOLDEN GATE STRAIT", color: "#0369a1" }, "5_0": { name: "GOLDEN GATE STRAIT", color: "#0369a1" },
+    "4_1": { name: "GOLDEN GATE STRAIT", color: "#0369a1" }, "5_1": { name: "GOLDEN GATE STRAIT", color: "#0369a1" },
+    "6_0": { name: "NORTH SAN FRANCISCO BAY", color: "#0284c7" }, "7_0": { name: "NORTH SAN FRANCISCO BAY", color: "#0284c7" },
+    "8_0": { name: "NORTH SAN FRANCISCO BAY", color: "#0284c7" }, "9_0": { name: "NORTH SAN FRANCISCO BAY", color: "#0284c7" },
+    "6_1": { name: "NORTH SAN FRANCISCO BAY", color: "#0284c7" }, "7_1": { name: "NORTH SAN FRANCISCO BAY", color: "#0284c7" },
+    "8_1": { name: "NORTH SAN FRANCISCO BAY", color: "#0284c7" }, "9_1": { name: "NORTH SAN FRANCISCO BAY", color: "#0284c7" },
+    "6_2": { name: "SF BAY • I-80 BAY BRIDGE", color: "#0284c7" }, "7_2": { name: "SF BAY • TREASURE ISLAND", color: "#0284c7" },
+    "8_2": { name: "SF BAY • I-80 BAY BRIDGE", color: "#0284c7" }, "9_2": { name: "SF BAY • OAKLAND SPAN", color: "#0284c7" },
+    "6_3": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "7_3": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
+    "8_3": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "9_3": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
+    "6_4": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "7_4": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
+    "8_4": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "9_4": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
+    "10_4": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "11_4": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
+    "6_5": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "7_5": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
+    "8_5": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "9_5": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
+    "10_5": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "11_5": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
+    "6_6": { name: "SF BAY • CA-92 SAN MATEO", color: "#0284c7" }, "7_6": { name: "SF BAY • CA-92 SAN MATEO", color: "#0284c7" },
+    "8_6": { name: "SF BAY • CA-92 SAN MATEO", color: "#0284c7" }, "9_6": { name: "SF BAY • CA-92 SAN MATEO", color: "#0284c7" },
+    "10_6": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "11_6": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
+    "6_7": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "7_7": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
+    "8_7": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "9_7": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
+    "10_7": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "11_7": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
+    "6_8": { name: "SF BAY • CA-84 DUMBARTON", color: "#0891b2" }, "7_8": { name: "SF BAY • CA-84 DUMBARTON", color: "#0891b2" },
+    "8_8": { name: "SF BAY • CA-84 DUMBARTON", color: "#0891b2" }, "9_8": { name: "SF BAY • CA-84 DUMBARTON", color: "#0891b2" },
+    "10_8": { name: "SF BAY • CA-84 DUMBARTON", color: "#0891b2" }, "11_8": { name: "SF BAY • CA-84 DUMBARTON", color: "#0891b2" },
+    "6_9": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" }, "7_9": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" },
+    "8_9": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" }, "9_9": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" },
+    "10_9": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" }, "11_9": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" },
+    "8_10": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" }, "9_10": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" },
+    "10_10": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" }, "8_11": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" },
+    "9_11": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" }, "10_11": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" }
   };
 
   let COUNTRYSIDE_LAKES = SWISS_COUNTRYSIDE_LAKES;
@@ -1004,7 +1110,9 @@
   const STREET_NAMES_BY_ZONE = {
     0:   { ew: "Bahnhofquai", ns: "Bahnhofstrasse", stop: "Bahnhofplatz / HB" },
     1:   { ew: "Uraniastrasse", ns: "Bahnhofstrasse", stop: "Paradeplatz" },
-    2:   { ew: "Europaallee", ns: "Brandschenkestr.", stop: "Sihlpost / Europaallee" },
+    2:   { ew: "Europaallee", ns: "Lagerstrasse / Gustav-Gull-Pl.", stop: "Sihlpost / Europaallee" },
+    147: { ew: "Bederstrasse / Tessinerplatz", ns: "Bleicherweg / Seestrasse", stop: "Bahnhof Enge (S2/S8/S24)" },
+    148: { ew: "Brandschenkestrasse 110", ns: "Hürlimannplatz / Enge", stop: "Hürlimann-Areal / Google HQ" },
     3:   { ew: "General-Guisan-Quai", ns: "Quaibrücke", stop: "Bürkliplatz" },
     4:   { ew: "Flughafenstrasse (Kloten)", ns: "Butzenbüelring (Kloten)", stop: "Zürich Flughafen • Kloten" },
     5:   { ew: "Rämistrasse", ns: "Tannenstrasse", stop: "ETH / Universitätsspital" },
@@ -1083,7 +1191,11 @@
     136: { ew: "University Ave", ns: "El Camino Real", stop: "Palo Alto Caltrain" },
     137: { ew: "Amphitheatre Pkwy", ns: "Shoreline Blvd", stop: "Mountain View / Google" },
     138: { ew: "San Tomas Expy", ns: "El Camino Real", stop: "Santa Clara / GPU Forge" },
-    139: { ew: "W Santa Clara St", ns: "Airport Blvd", stop: "San Jose Diridon / SJC" }
+    139: { ew: "W Santa Clara St", ns: "Airport Blvd", stop: "San Jose Diridon / SJC" },
+    142: { ew: "CA-92 San Mateo Rd", ns: "Pacific Coast Hwy 1", stop: "Half Moon Bay / Pillar Point" },
+    143: { ew: "Stanford Ave Trailhead", ns: "Mission Blvd / I-680", stop: "Mission Peak / Warm Springs BART" },
+    145: { ew: "1 Hacker Way", ns: "Willow Rd • Bayfront Expy", stop: "Meta HQ / Menlo Park Shuttle" },
+    146: { ew: "45500 Fremont Blvd", ns: "Kato Rd • Deer Creek Rd", stop: "Tesla HQ / Warm Springs BART" }
   };
 
   function getDistrictStreetNames(zone, dist) {
@@ -1135,35 +1247,42 @@
     return Boolean(tr.atStationStop && (tr.waitTimer || 0) > 0);
   }
 
-  // === SF BAY AREA & SILICON VALLEY UNIFIED OPEN-WORLD MAP (9x8 Real Geographic Bay Area Grid: 11,520 x 8,320!) ===
-  // Pacific Ocean (col 0) | SF Peninsula & Foothills I-280 (col 1) | US-101 Bayshore & SFO / Caltrain Spine (col 2..3) | SF Bay (col 3..5) | South Bay / San Jose (col 4, row 7)!
+  // === SF BAY AREA & SILICON VALLEY UNIFIED OPEN-WORLD MAP (Expanded 18x16 Real Geographic Bay Area Grid: 23,040 x 16,640 — 4x Area!) ===
+  // Pacific Ocean (col 0..1) | SF Peninsula & Foothills I-280 (col 2..3) | US-101 Bayshore & SFO / Caltrain Spine (col 4..6) | Vast SF Bay (col 6..11) | East Bay / Mission Peak / Fremont (col 10..16) | San Jose (col 8, row 14)!
   const BAY_AREA_GRID = [
-    // Row 1: San Francisco Peninsula Tip (Golden Gate / Embarcadero -> SoMa / YC / 4th & King Caltrain / Bay Bridge!)
-    { col: 1, row: 1, zoneId: 132, code: "SF-GG",  major: true },
-    { col: 2, row: 1, zoneId: 134, code: "SOMA",   major: true },
-    // Row 2: Central / South SF along US-101 & BART (Mission & Dogpatch Frontier AI Labs / Cerebral Valley!)
-    { col: 2, row: 2, zoneId: 133, code: "AI-SF" },
-    // Row 3: San Francisco Int'l Airport (SFO) on SF Bay & US-101 Bayshore (BART + Millbrae Caltrain!)
-    { col: 2, row: 3, zoneId: 22,  code: "SFO",    isAirport: true, major: true },
-    // Row 5: Mid-Peninsula & North Silicon Valley (Sand Hill Rd a16z along I-280 -> Palo Alto / Stanford -> Mountain View Googleplex!)
-    { col: 1, row: 5, zoneId: 135, code: "a16z" },
-    { col: 2, row: 5, zoneId: 136, code: "PA/STF", major: true },
-    { col: 3, row: 5, zoneId: 137, code: "MTV",    major: true },
-    // Row 6: Heart of Silicon Valley (Cupertino Apple Park Ring along I-280/CA-85 -> Santa Clara NVIDIA GPU Forge along US-101!)
-    { col: 2, row: 6, zoneId: 23,  code: "CUP",    major: true },
-    { col: 3, row: 6, zoneId: 138, code: "NVDA" },
-    // Row 7: South Bay Hub (San Jose Diridon Caltrain/BART/VTA & Mineta SJC Int'l Airport!)
-    { col: 4, row: 7, zoneId: 139, code: "SJC",    isAirport: true, major: true }
+    // Row 2: San Francisco Peninsula Tip (Golden Gate / Embarcadero -> SoMa / YC / 4th & King Caltrain / Bay Bridge!)
+    { col: 2,  row: 2,  zoneId: 132, code: "SF-GG",  major: true },
+    { col: 4,  row: 2,  zoneId: 134, code: "SOMA",   major: true },
+    // Row 4: Central / South SF along US-101 & BART (Mission & Dogpatch Frontier AI Labs / Cerebral Valley!)
+    { col: 4,  row: 4,  zoneId: 133, code: "AI-SF" },
+    // Row 6: San Francisco Int'l Airport (SFO) on SF Bay & US-101 Bayshore (BART + Millbrae Caltrain!)
+    { col: 4,  row: 6,  zoneId: 22,  code: "SFO",    isAirport: true, major: true },
+    // Row 8: San Mateo Pacific Coast (Half Moon Bay / Mavericks Surf / Highway 1!)
+    { col: 0,  row: 8,  zoneId: 142, code: "HMB",    major: true },
+    // Row 10: Mid-Peninsula & North Silicon Valley (Sand Hill Rd a16z along I-280 -> Palo Alto / Stanford -> Mountain View Googleplex!) + East Bay Mission Peak (Fremont!)
+    { col: 2,  row: 10, zoneId: 135, code: "a16z" },
+    { col: 4,  row: 10, zoneId: 136, code: "PA/STF", major: true },
+    { col: 6,  row: 10, zoneId: 137, code: "MTV",    major: true },
+    { col: 12, row: 10, zoneId: 143, code: "PEAK",   major: true },
+    // Row 12: Heart of Silicon Valley (Meta/Facebook 1 Hacker Way -> Cupertino Apple Park -> Santa Clara NVIDIA HQ -> Tesla Fremont Gigafactory!)
+    { col: 2,  row: 12, zoneId: 145, code: "META",   major: true },
+    { col: 4,  row: 12, zoneId: 23,  code: "APPLE",  major: true },
+    { col: 6,  row: 12, zoneId: 138, code: "NVDA",   major: true },
+    { col: 10, row: 12, zoneId: 146, code: "TESLA",  major: true },
+    // Row 14: South Bay Hub (San Jose Diridon Caltrain/BART/VTA & Mineta SJC Int'l Airport!)
+    { col: 8,  row: 14, zoneId: 139, code: "SJC",    isAirport: true, major: true }
   ];
 
   // 100% Connected Real Geographic SF Bay Area Highway, Caltrain & BART Corridors
   const BAY_AREA_CORRIDOR_LINKS = [
     // San Francisco Metro & US-101 Bayshore / BART / Caltrain Spine
     [132, 134], [134, 133], [133, 22], [22, 136],
-    // Scenic Interstate 280 Junipero Serra Foothill Corridor (SF -> Redwood Foothills -> Menlo Park Sand Hill Rd -> Cupertino -> San Jose)
-    [132, 135], [135, 136], [135, 23], [136, 23],
+    // Scenic Interstate 280 Junipero Serra Foothill Corridor (SF -> Redwood Foothills -> Menlo Park Sand Hill Rd -> Meta HQ -> Cupertino -> San Jose)
+    [132, 135], [135, 136], [135, 145], [136, 145], [145, 23], [135, 23], [136, 23],
     // Silicon Valley US-101, CA-85, El Camino Real & Caltrain / VTA Grid
-    [136, 137], [137, 23], [137, 138], [23, 138], [138, 139], [23, 139]
+    [136, 137], [137, 23], [137, 138], [23, 138], [138, 139], [23, 139],
+    // Pacific Coast Highway 1 & CA-92 to Half Moon Bay (142) + CA-84 Dumbarton / I-680 / I-880 to Mission Peak (143) & Tesla Fremont Factory (146)!
+    [22, 142], [135, 142], [136, 143], [137, 143], [139, 143], [143, 146], [138, 146], [146, 139]
   ];
 
   // Real California / SF Bay Area Freeway Network (US-101 Bayshore, I-280 Junipero Serra, CA-85!)
@@ -1206,6 +1325,32 @@
       speedMph: 65,
       badgeHubIdx: 1,
       zones: [137, 23, 139]
+    },
+    {
+      code: "CA 1",
+      shortCode: "1",
+      shieldType: "ca",
+      usStyle: true,
+      name: "PACIFIC COAST HIGHWAY 1 & CA-92 (SF – HALF MOON BAY – SAND HILL RD)",
+      destEW: "HALF MOON BAY ◄ CA 92 ► SAN MATEO • I-280",
+      destNS: "PACIFICA ◄ CA 1 COAST ► HALF MOON BAY",
+      speedKmh: 90,
+      speedMph: 55,
+      badgeHubIdx: 1,
+      zones: [132, 142, 135]
+    },
+    {
+      code: "I-680",
+      shortCode: "680",
+      shieldType: "interstate",
+      usStyle: true,
+      name: "INTERSTATE 680 & CA-84 DUMBARTON (PALO ALTO – MISSION PEAK FREMONT – SAN JOSE)",
+      destEW: "PALO ALTO ◄ CA 84 DUMBARTON ► MISSION PEAK",
+      destNS: "FREMONT ◄ I-680 / I-880 TESLA ► SAN JOSE",
+      speedKmh: 105,
+      speedMph: 65,
+      badgeHubIdx: 1,
+      zones: [136, 143, 146, 139]
     }
   ];
 
@@ -1298,11 +1443,13 @@
     const corridorAdj = {};
     const cellEwRoad = {};
     const cellNsRoad = {};
+    const cellEwRail = {};
+    const cellNsRail = {};
     const cellHighwayEw = {};
     const cellHighwayNs = {};
     const zoneHighways = {};
 
-    const markCorridorSpan = (dA, dB) => {
+    const markCorridorSpan = (dA, dB, isRailLink = true) => {
       const cMin = Math.min(dA.col, dB.col);
       const cMax = Math.max(dA.col, dB.col);
       const rMin = Math.min(dA.row, dB.row);
@@ -1311,12 +1458,18 @@
         for (let c = cMin; c <= cMax; c++) {
           cellEwRoad[`${c}_${dA.row}`] = true;
           cellEwRoad[`${c}_${dB.row}`] = true;
+          if (isRailLink) {
+            cellEwRail[`${c}_${dA.row}`] = true;
+          }
         }
       }
       if (rMin !== rMax) {
         for (let r = rMin; r <= rMax; r++) {
           cellNsRoad[`${dB.col}_${r}`] = true;
           cellNsRoad[`${dA.col}_${r}`] = true;
+          if (isRailLink) {
+            cellNsRail[`${dB.col}_${r}`] = true;
+          }
         }
       }
     };
@@ -1329,7 +1482,8 @@
       if (!corridorAdj[zb]) corridorAdj[zb] = [];
       if (!corridorAdj[za].includes(zb)) corridorAdj[za].push(zb);
       if (!corridorAdj[zb].includes(za)) corridorAdj[zb].push(za);
-      markCorridorSpan(dA, dB);
+      const isRailLink = cfg.id !== "switzerland" || (!NON_SBB_ZONES.has(za) && !NON_SBB_ZONES.has(zb));
+      markCorridorSpan(dA, dB, isRailLink);
     }
 
     for (const hw of cfg.highways) {
@@ -1385,6 +1539,8 @@
       corridorAdj,
       cellEwRoad,
       cellNsRoad,
+      cellEwRail,
+      cellNsRail,
       cellHighwayEw,
       cellHighwayNs,
       zoneHighways
@@ -1413,21 +1569,24 @@
     hasRoundabouts: false
   });
 
-  // Add real 3D SF Bay Bridge (I-80), San Mateo Bridge (CA-92) & Dumbarton Bridge (CA-84) spans across SF Bay water cells!
-  BAY_AREA_WORLD.cellEwRoad["3_1"] = true;
-  BAY_AREA_WORLD.cellEwRoad["4_1"] = true;
-  BAY_AREA_WORLD.cellHighwayEw["3_1"] = { code: "I-80", shortCode: "80", shieldType: "interstate", usStyle: true, name: "I-80 BAY BRIDGE (SF – OAKLAND)", destEW: "SAN FRANCISCO ◄ I-80 BAY BRIDGE ► OAKLAND", speedKmh: 105, speedMph: 65 };
-  BAY_AREA_WORLD.cellHighwayEw["4_1"] = BAY_AREA_WORLD.cellHighwayEw["3_1"];
-  BAY_AREA_WORLD.cellEwRoad["3_3"] = true;
-  BAY_AREA_WORLD.cellEwRoad["4_3"] = true;
-  BAY_AREA_WORLD.cellHighwayEw["3_3"] = { code: "CA 92", shortCode: "92", shieldType: "ca", usStyle: true, name: "CA-92 SAN MATEO–HAYWARD BRIDGE", destEW: "SAN MATEO ◄ CA 92 BRIDGE ► HAYWARD", speedKmh: 105, speedMph: 65 };
-  BAY_AREA_WORLD.cellHighwayEw["4_3"] = BAY_AREA_WORLD.cellHighwayEw["3_3"];
-  BAY_AREA_WORLD.cellEwRoad["3_4"] = true;
-  BAY_AREA_WORLD.cellEwRoad["4_4"] = true;
-  BAY_AREA_WORLD.cellEwRoad["5_4"] = true;
-  BAY_AREA_WORLD.cellHighwayEw["3_4"] = { code: "CA 84", shortCode: "84", shieldType: "ca", usStyle: true, name: "CA-84 DUMBARTON BRIDGE", destEW: "MENLO PARK ◄ CA 84 DUMBARTON ► FREMONT", speedKmh: 105, speedMph: 65 };
-  BAY_AREA_WORLD.cellHighwayEw["4_4"] = BAY_AREA_WORLD.cellHighwayEw["3_4"];
-  BAY_AREA_WORLD.cellHighwayEw["5_4"] = BAY_AREA_WORLD.cellHighwayEw["3_4"];
+  // Add real 3D SF Bay Bridge (I-80), San Mateo Bridge (CA-92) & Dumbarton Bridge (CA-84) spans across the expanded SF Bay water cells!
+  const bayBridgeI80 = { code: "I-80", shortCode: "80", shieldType: "interstate", usStyle: true, name: "I-80 BAY BRIDGE (SF – OAKLAND)", destEW: "SAN FRANCISCO ◄ I-80 BAY BRIDGE ► OAKLAND", speedKmh: 105, speedMph: 65 };
+  for (const bc of [5, 6, 7, 8, 9]) {
+    BAY_AREA_WORLD.cellEwRoad[`${bc}_2`] = true;
+    BAY_AREA_WORLD.cellHighwayEw[`${bc}_2`] = bayBridgeI80;
+  }
+  const sanMateoCa92 = { code: "CA 92", shortCode: "92", shieldType: "ca", usStyle: true, name: "CA-92 SAN MATEO–HAYWARD BRIDGE", destEW: "SAN MATEO ◄ CA 92 BRIDGE ► HAYWARD", speedKmh: 105, speedMph: 65 };
+  for (const bc of [5, 6, 7, 8, 9]) {
+    BAY_AREA_WORLD.cellEwRoad[`${bc}_6`] = true;
+    BAY_AREA_WORLD.cellHighwayEw[`${bc}_6`] = sanMateoCa92;
+  }
+  const dumbartonCa84 = { code: "CA 84", shortCode: "84", shieldType: "ca", usStyle: true, name: "CA-84 DUMBARTON BRIDGE", destEW: "MENLO PARK ◄ CA 84 DUMBARTON ► FREMONT", speedKmh: 105, speedMph: 65 };
+  for (const bc of [5, 6, 7, 8, 9, 10, 11]) {
+    BAY_AREA_WORLD.cellEwRoad[`${bc}_8`] = true;
+    BAY_AREA_WORLD.cellHighwayEw[`${bc}_8`] = dumbartonCa84;
+  }
+  // Keep cells (2,7) & (2,8) directly North of Sand Hill Rd strictly I-280 Junipero Serra Freeway (while keeping CA-92 E-W local connector open to Half Moon Bay at (0,8))!
+  delete BAY_AREA_WORLD.cellHighwayEw["2_8"];
 
   // =========================================================================
   // REAL-GEOGRAPHY MULTI-STATION WORLD CITY ATLAS (ALL 30 NON-SHANGHAI WORLD CITIES!)
@@ -1444,7 +1603,7 @@
       arterials: [{ ew: [0, 6, 2] }, { ns: [3, 0, 3] }, { ew: [3, 6, 0] }],
       districts: [
         { id: "oslo_s", col: 3, row: 2, code: "OSLO S", isPrimary: true, shortLabel: "OSLO S", enName: "OSLO SENTRALSTASJON • SENTRUM", streets: { ew: "Karl Johans gate", ns: "Jernbanetorget", stop: "Oslo S (T1–T5 / Flytoget)" }, stationLabel: "OSLO S • T-BANE 1–5", metroLines: ["FLY", "T1", "T2", "T3", "T4", "T5", "TR12"], water: null },
-        { id: "bjorvika", col: 4, row: 3, code: "OPERA", shortLabel: "BJØRVIKA OPERA", enName: "BJØRVIKA • OSLO OPERA HOUSE", streets: { ew: "Dronning Eufemias", ns: "Operagata", stop: "Bjørvika / Operaen" }, stationLabel: "BJØRVIKA • OPERAEN", metroLines: ["TR12", "T1", "T4"], water: { name: "OSLOFJORD", color: "#0369a1", bridgeName: "🌉 BJØRVIKA FOOTBRIDGE" } },
+        { id: "bjorvika", col: 4, row: 3, code: "OPERA", shortLabel: "BJØRVIKA OPERA & MUNCH", enName: "BJØRVIKA • OPERA • MUNCH • BARCODE", streets: { ew: "Dronning Eufemias", ns: "Operagata", stop: "Bjørvika / Operaen / MUNCH" }, stationLabel: "BJØRVIKA • OPERAEN", metroLines: ["TR12", "T1", "T4"], water: { name: "OSLOFJORD", color: "#0369a1", bridgeName: "🌉 BJØRVIKA FOOTBRIDGE" } },
         { id: "nationaltheatret", col: 2, row: 2, code: "NAT", shortLabel: "NATIONALTHEATRET", enName: "ROYAL PALACE • KARL JOHANS GATE", streets: { ew: "Karl Johans gate", ns: "Stortingsgata", stop: "Nationaltheatret (T1–T5)" }, stationLabel: "NATIONALTHEATRET • T1–T5", metroLines: ["FLY", "T1", "T2", "T3", "T4", "T5"], water: null },
         { id: "aker_brygge", col: 2, row: 3, code: "AKER", shortLabel: "AKER BRYGGE", enName: "AKER BRYGGE • TJUVHOLMEN FJORD", streets: { ew: "Bryggegata", ns: "Stranden", stop: "Aker Brygge Trikk 12" }, stationLabel: "AKER BRYGGE • TRIKK 12", metroLines: ["TR12", "T1"], water: { name: "OSLOFJORD • PIPERVIKA", color: "#0369a1", bridgeName: "🌉 AKER BRYGGE PIER" } },
         { id: "majorstuen", col: 1, row: 2, code: "MAJ", shortLabel: "MAJORSTUEN", enName: "MAJORSTUEN • VIGELAND PARK", streets: { ew: "Bogstadveien", ns: "Kirkeveien", stop: "Majorstuen (T1–T5)" }, stationLabel: "MAJORSTUEN • VIGELAND", metroLines: ["T1", "T2", "T3", "T4", "T5", "TR12"], water: null },
@@ -1528,8 +1687,8 @@
       ring: { c0: 1, c1: 5, r0: 1, r1: 3, label: "RT 4" },
       arterials: [{ ew: [0, 6, 3] }, { ew: [0, 6, 1] }, { ns: [3, 0, 4] }],
       districts: [
-        { id: "central", col: 3, row: 3, code: "中环", isPrimary: true, shortLabel: "中环 CENTRAL • 金钟", enName: "CENTRAL • ADMIRALTY • BOC TOWER", streets: { ew: "Des Voeux Rd 德辅道中", ns: "Queen's Rd 皇后大道中", stop: "Central / Admiralty 中环金钟" }, stationLabel: "中环/金钟 • 港岛/荃湾/东铁/南港岛", metroLines: ["AEL", "ISL", "TWL", "EAL", "TCL", "SIL", "TRM"], water: { name: "VICTORIA HARBOUR 维多利亚港", color: "#0284c7", bridgeName: "🌉 CROSS-HARBOUR LINK" } },
-        { id: "causeway", col: 5, row: 3, code: "铜锣湾", shortLabel: "铜锣湾 CWB • 北角", enName: "CAUSEWAY BAY • WAN CHAI • QUARRY BAY", streets: { ew: "Hennessy Rd 轩尼诗道", ns: "Percival St 波斯富街", stop: "Causeway Bay / North Point" }, stationLabel: "铜锣湾 • 港岛/将军澳/东铁/叮叮", metroLines: ["ISL", "TKL", "EAL", "KTL", "TRM"], water: { name: "VICTORIA HARBOUR 维多利亚港", color: "#0284c7", bridgeName: "🌉 EASTERN HARBOUR" } },
+        { id: "central", col: 3, row: 3, code: "中环", isPrimary: true, shortLabel: "中环 CENTRAL • 金钟", enName: "CENTRAL • ADMIRALTY • BOC TOWER", streets: { ew: "Des Voeux Rd 德辅道中", ns: "Queen's Rd 皇后大道中", stop: "Central / Admiralty 中环金钟" }, stationLabel: "中环/金钟 • 港岛/荃湾/东铁/南港岛", metroLines: ["AEL", "ISL", "TWL", "EAL", "TCL", "SIL", "TRM"], water: null },
+        { id: "causeway", col: 5, row: 3, code: "铜锣湾", shortLabel: "铜锣湾 CWB • 北角", enName: "CAUSEWAY BAY • WAN CHAI • QUARRY BAY", streets: { ew: "Hennessy Rd 轩尼诗道", ns: "Percival St 波斯富街", stop: "Causeway Bay / North Point" }, stationLabel: "铜锣湾 • 港岛/将军澳/东铁/叮叮", metroLines: ["ISL", "TKL", "EAL", "KTL", "TRM"], water: null },
         { id: "peak", col: 2, row: 4, code: "太平山", shortLabel: "太平山 PEAK • 南区", enName: "VICTORIA PEAK • OCEAN PARK SOUTH", streets: { ew: "Peak Rd 山顶道", ns: "Garden Rd 花园道", stop: "Peak Tram / Admiralty SIL" }, stationLabel: "太平山/南区 • 南港岛线 / 缆车", metroLines: ["SIL", "ISL"], water: null },
         { id: "tst", col: 3, row: 1, code: "尖沙咀", shortLabel: "尖沙咀 TST • 红磡", enName: "TSIM SHA TSUI • HUNG HOM PIER", streets: { ew: "Salisbury Rd 梳士巴利道", ns: "Nathan Rd 弥敦道", stop: "Tsim Sha Tsui / East TST" }, stationLabel: "尖沙咀/红磡 • 荃湾/屯马/东铁", metroLines: ["TWL", "TML", "EAL", "KTL"], water: { name: "VICTORIA HARBOUR 维多利亚港", color: "#0284c7", bridgeName: "🌉 STAR FERRY PIER" } },
         { id: "mongkok", col: 3, row: 0, code: "旺角", shortLabel: "旺角 MONG KOK • 观塘", enName: "MONG KOK • KOWLOON TONG", streets: { ew: "Argyle St 亚皆老街", ns: "Nathan Rd 弥敦道", stop: "Mong Kok / Kowloon Tong" }, stationLabel: "旺角 • 荃湾/观塘/东铁/屯马", metroLines: ["TWL", "KTL", "EAL", "TML"], water: null },
@@ -1570,7 +1729,7 @@
         { id: "shibuya", col: 2, row: 3, code: "渋谷", isPrimary: true, shortLabel: "SHIBUYA 渋谷", enName: "SHIBUYA CROSSING • HARAJUKU", streets: { ew: "渋谷センター街 Shibuya", ns: "明治通り Meiji-dori", stop: "渋谷駅 Shibuya Sta." }, stationLabel: "渋谷駅 SHIBUYA • JY/G/Z/F/C", metroLines: ["JY", "G", "Z", "F", "C"], water: null },
         { id: "tokyo_sta", col: 4, row: 2, code: "東京", shortLabel: "TOKYO STA 東京駅", enName: "MARUNOUCHI • OTEMACHI • IMPERIAL", streets: { ew: "丸の内仲通り Marunouchi", ns: "中央通り Chuo-dori", stop: "東京/大手町駅 Tokyo Sta." }, stationLabel: "東京/大手町 • JY/M/T/C/Z/I/N", metroLines: ["JY", "M", "T", "C", "Z", "I", "N", "KK"], water: null },
         { id: "shinjuku", col: 1, row: 2, code: "新宿", shortLabel: "SHINJUKU 新宿", enName: "SHINJUKU • KABUKICHO • TOCHO", streets: { ew: "新宿通り Shinjuku-dori", ns: "明治通り Meiji-dori", stop: "新宿駅 Shinjuku Sta." }, stationLabel: "新宿駅 SHINJUKU • JY/M/F/S/E", metroLines: ["JY", "M", "F", "S", "E"], water: null },
-        { id: "ginza", col: 5, row: 2, code: "銀座", shortLabel: "GINZA 銀座 • 日比谷", enName: "GINZA • YURAKUCHO • TSUKIJI", streets: { ew: "晴海通り Harumi-dori", ns: "中央通り Chuo-dori", stop: "銀座駅 Ginza Sta." }, stationLabel: "銀座駅 GINZA • G/M/H/Y/A/E", metroLines: ["G", "M", "H", "Y", "A", "E"], water: { name: "TOKYO BAY 東京湾", color: "#0369a1", bridgeName: "🌉 TSUKIJI BRIDGE" } },
+        { id: "ginza", col: 5, row: 2, code: "銀座", shortLabel: "GINZA 銀座 • 日比谷", enName: "GINZA • YURAKUCHO • TSUKIJI", streets: { ew: "晴海通り Harumi-dori", ns: "中央通り Chuo-dori", stop: "銀座駅 Ginza Sta." }, stationLabel: "銀座駅 GINZA • G/M/H/Y/A/E", metroLines: ["G", "M", "H", "Y", "A", "E"], water: null },
         { id: "akihabara", col: 4, row: 1, code: "秋葉原", shortLabel: "AKIHABARA 秋葉原", enName: "AKIHABARA • UENO • IIDA", streets: { ew: "中央通り Chuo-dori", ns: "昭和通り Showa-dori", stop: "秋葉原駅 Akihabara" }, stationLabel: "秋葉原 • JY/H/G/S/N/I", metroLines: ["JY", "H", "G", "S", "N", "I"], water: null },
         { id: "asakusa", col: 5, row: 1, code: "浅草", shortLabel: "ASAKUSA 浅草", enName: "ASAKUSA SENSO-JI • SKYTREE", streets: { ew: "雷門通り Kaminarimon", ns: "江戸通り Edo-dori", stop: "浅草駅 Asakusa Sta." }, stationLabel: "浅草駅 ASAKUSA • G/A/Z/T", metroLines: ["G", "A", "Z", "T"], water: { name: "SUMIDA RIVER 隅田川", color: "#0369a1", bridgeName: "🌉 AZUMA BRIDGE 吾妻橋" } },
         { id: "odaiba", col: 5, row: 3, code: "お台場", shortLabel: "ODAIBA お台場", enName: "ODAIBA ISLAND • RAINBOW BRIDGE", streets: { ew: "台場通り Daiba", ns: "レインボーブリッジ", stop: "お台場海浜公園" }, stationLabel: "お台場 ODAIBA • ゆりかもめ U", metroLines: ["U", "MO", "Y"], water: { name: "TOKYO BAY 東京湾", color: "#0369a1", bridgeName: "🌉 RAINBOW BRIDGE" } },
@@ -1789,7 +1948,7 @@
         { id: "times_sq", col: 2, row: 2, code: "TSQ", shortLabel: "TIMES SQUARE", enName: "TIMES SQUARE • PORT AUTHORITY • BROADWAY", streets: { ew: "W 42nd Street", ns: "Broadway / 7th Ave", stop: "Times Sq–42 St" }, stationLabel: "TIMES SQ 42 ST • 1/2/3/7/A/C/E/N/Q/R/W/S", metroLines: ["1", "2", "3", "7", "A", "C", "E", "N", "Q", "R", "W", "S"], water: null },
         { id: "central_park", col: 3, row: 0, code: "PARK", shortLabel: "CENTRAL PARK", enName: "COLUMBUS CIR • UPPER EAST & WEST", streets: { ew: "W 59th Street", ns: "Central Park West", stop: "59 St–Columbus Cir" }, stationLabel: "CENTRAL PARK • 1/A/B/C/D/4/5/6/Q", metroLines: ["1", "2", "3", "A", "B", "C", "D", "4", "5", "6", "Q"], water: null },
         { id: "wall_st", col: 3, row: 4, code: "WALL", shortLabel: "WALL ST • WTC", enName: "WALL STREET • ONE WTC • FULTON", streets: { ew: "Wall Street", ns: "Broadway", stop: "Fulton St / WTC" }, stationLabel: "FULTON / WTC • 1/2/3/4/5/A/C/E/J/Z/R/W", metroLines: ["1", "2", "3", "4", "5", "A", "C", "E", "JZ", "R", "W", "L"], water: { name: "NEW YORK HARBOR", color: "#0369a1", bridgeName: "🌉 BATTERY PROMENADE" } },
-        { id: "brooklyn", col: 4, row: 4, code: "BKLYN", shortLabel: "BROOKLYN", enName: "DUMBO • BROOKLYN BRIDGE • WILLIAMSBURG", streets: { ew: "Fulton Street", ns: "Flatbush Ave", stop: "Jay St / Atlantic" }, stationLabel: "BROOKLYN • A/C/F/G/J/L/N/Q/R/2/3/4/5", metroLines: ["A", "C", "B", "D", "F", "G", "JZ", "L", "N", "Q", "R", "2", "3", "4", "5", "AIR"], water: { name: "EAST RIVER", color: "#0369a1", bridgeName: "🌉 BROOKLYN BRIDGE" } },
+        { id: "brooklyn", col: 4, row: 4, code: "BKLYN", shortLabel: "BROOKLYN", enName: "DUMBO • BROOKLYN BRIDGE • WILLIAMSBURG", streets: { ew: "Fulton Street", ns: "Flatbush Ave", stop: "Jay St / Atlantic" }, stationLabel: "BROOKLYN • A/C/F/G/J/L/N/Q/R/2/3/4/5", metroLines: ["A", "C", "B", "D", "F", "G", "JZ", "L", "N", "Q", "R", "2", "3", "4", "5", "AIR"], water: null },
         { id: "queens", col: 5, row: 2, code: "QNS", shortLabel: "QUEENS • LIC", enName: "LONG ISLAND CITY • ASTORIA • QUEENS", streets: { ew: "Queens Blvd", ns: "Jackson Ave", stop: "Court Sq / Queensboro" }, stationLabel: "QUEENS • 7/E/F/G/M/N/W/R", metroLines: ["7", "E", "F", "G", "M", "N", "R", "W", "AIR"], water: null },
         { id: "jfk_airport", col: 6, row: 4, code: "JFK", isAirport: true, shortLabel: "JFK AIRPORT", enName: "JOHN F. KENNEDY INT'L (JFK)", streets: { ew: "Van Wyck Expy", ns: "JFK Access Rd", stop: "JFK AirTrain" }, stationLabel: "✈ NEW YORK JFK INT'L • FLIGHTS", expressBadge: "AIRTRAIN JFK", metroLines: ["AIR", "A", "E", "JZ"], water: null }
       ],
@@ -1904,11 +2063,11 @@
       arterials: [{ ew: [0, 5, 2] }, { ns: [3, 1, 3] }, { ew: [4, 6, 0] }],
       districts: [
         { id: "chatelet", col: 3, row: 2, code: "LOUVRE", isPrimary: true, shortLabel: "CHÂTELET • LOUVRE", enName: "LOUVRE • ÎLE DE LA CITÉ • NOTRE-DAME", streets: { ew: "Rue de Rivoli", ns: "Blvd de Sébastopol", stop: "Châtelet–Les Halles" }, stationLabel: "CHÂTELET • M1/4/7/11/14/RER A/B/D", metroLines: ["M1", "M4", "M7", "M11", "M14", "M3", "M3B", "RERA", "RERB", "RERD"], water: { name: "LA SEINE", color: "#0369a1", bridgeName: "🌉 PONT NEUF" } },
-        { id: "eiffel", col: 2, row: 3, code: "EIFFEL", shortLabel: "TOUR EIFFEL", enName: "TOUR EIFFEL • CHAMP DE MARS • INVALIDES", streets: { ew: "Quai Branly", ns: "Av. de la Bourdonnais", stop: "Bir-Hakeim / Invalides" }, stationLabel: "TOUR EIFFEL • M6/M8/M10/M13/RER C", metroLines: ["M6", "M8", "M10", "M13", "RERC", "RERB"], water: { name: "LA SEINE", color: "#0369a1", bridgeName: "🌉 PONT D'IÉNA" } },
+        { id: "eiffel", col: 2, row: 3, code: "EIFFEL", shortLabel: "TOUR EIFFEL", enName: "TOUR EIFFEL • CHAMP DE MARS • INVALIDES", streets: { ew: "Quai Branly", ns: "Av. de la Bourdonnais", stop: "Bir-Hakeim / Invalides" }, stationLabel: "TOUR EIFFEL • M6/M8/M10/M13/RER C", metroLines: ["M6", "M8", "M10", "M13", "RERC", "RERB"], water: null },
         { id: "champs_elysees", col: 2, row: 2, code: "ARC", shortLabel: "CHAMPS-ÉLYSÉES", enName: "ARC DE TRIOMPHE • ÉTOILE • CONCORDE", streets: { ew: "Av. Champs-Élysées", ns: "Av. Montaigne", stop: "Charles de Gaulle–Étoile" }, stationLabel: "ÉTOILE • M1/M2/M6/M8/M9/M12/M13/RER A", metroLines: ["M1", "M2", "M6", "M8", "M9", "M12", "M13", "RERA"], water: null },
         { id: "montmartre", col: 3, row: 1, code: "SACRÉ", shortLabel: "MONTMARTRE", enName: "SACRÉ-CŒUR • PIGALLE • SAINT-LAZARE", streets: { ew: "Blvd de Clichy", ns: "Rue des Abbesses", stop: "Abbesses / Pigalle / St-Lazare" }, stationLabel: "MONTMARTRE • M2/M3/M4/M12/M13/RER E", metroLines: ["M2", "M3", "M4", "M12", "M13", "RERE"], water: null },
         { id: "gare_du_nord", col: 4, row: 1, code: "NORD", shortLabel: "GARE DU NORD", enName: "GARE DU NORD / EST • EUROSTAR", streets: { ew: "Rue de Dunkerque", ns: "Blvd Magenta", stop: "Gare du Nord / Est" }, stationLabel: "GARE DU NORD • M2/M4/M5/M7/7b/RER B/D/E", metroLines: ["RERB", "RERD", "RERE", "M2", "M4", "M5", "M7", "M7B", "M11"], water: null },
-        { id: "gare_de_lyon", col: 4, row: 3, code: "LYON", shortLabel: "GARE DE LYON", enName: "GARE DE LYON • BASTILLE • NATION • TGV", streets: { ew: "Rue de Lyon", ns: "Blvd Diderot", stop: "Gare de Lyon / Bastille" }, stationLabel: "GARE DE LYON • M1/M5/M6/M8/M9/M10/M14/RER", metroLines: ["M1", "M5", "M6", "M8", "M9", "M10", "M14", "RERA", "RERC", "RERD"], water: { name: "LA SEINE", color: "#0369a1", bridgeName: "🌉 PONT D'AUSTERLITZ" } },
+        { id: "gare_de_lyon", col: 4, row: 3, code: "LYON", shortLabel: "GARE DE LYON", enName: "GARE DE LYON • BASTILLE • NATION • TGV", streets: { ew: "Rue de Lyon", ns: "Blvd Diderot", stop: "Gare de Lyon / Bastille" }, stationLabel: "GARE DE LYON • M1/M5/M6/M8/M9/M10/M14/RER", metroLines: ["M1", "M5", "M6", "M8", "M9", "M10", "M14", "RERA", "RERC", "RERD"], water: null },
         { id: "la_defense", col: 0, row: 2, code: "DÉF", shortLabel: "LA DÉFENSE", enName: "LA DÉFENSE • GRANDE ARCHE", streets: { ew: "Espl. La Défense", ns: "Cours Valmy", stop: "La Défense M1/RER A/E" }, stationLabel: "LA DÉFENSE • M1/RER A/RER E", metroLines: ["M1", "RERA", "RERE"], water: null },
         { id: "cdg_airport", col: 6, row: 0, code: "CDG", isAirport: true, shortLabel: "PARIS CDG", enName: "PARIS CHARLES DE GAULLE (CDG)", streets: { ew: "Autoroute A1", ns: "Roissypôle CDG", stop: "Aéroport CDG 2" }, stationLabel: "✈ PARIS CDG • INT'L FLIGHTS", expressBadge: "RER B CDG", metroLines: ["RERB"], water: null }
       ],
@@ -1953,7 +2112,7 @@
         { id: "soho", col: 2, row: 2, code: "SOHO", shortLabel: "SOHO • OXFORD", enName: "PICCADILLY CIRCUS • OXFORD CIRCUS • BOND ST", streets: { ew: "Oxford Street", ns: "Regent Street", stop: "Oxford Circus / Bond St" }, stationLabel: "OXFORD / SOHO • ELZ/BAK/CEN/JUB/PIC/VIC", metroLines: ["ELZ", "BAK", "CEN", "JUB", "PIC", "VIC", "NOR"], water: null },
         { id: "stpancras", col: 3, row: 1, code: "KGX", shortLabel: "KING'S CROSS", enName: "ST PANCRAS INT'L • EUROSTAR • EUSTON", streets: { ew: "Euston Road", ns: "Pancras Road", stop: "King's Cross St Pancras" }, stationLabel: "ST PANCRAS • CIR/H&C/MET/NOR/PIC/VIC", metroLines: ["CIR", "HAC", "MET", "NOR", "PIC", "VIC", "OVG"], water: null },
         { id: "city_lon", col: 4, row: 2, code: "CITY", shortLabel: "CITY • TOWER", enName: "TOWER BRIDGE • BANK • LIVERPOOL ST", streets: { ew: "Fleet St / Cheapside", ns: "Bishopsgate", stop: "Bank / Liverpool St" }, stationLabel: "CITY / BANK • ELZ/CEN/CIR/DIS/H&C/MET/NOR/W&C/DLR", metroLines: ["ELZ", "CEN", "CIR", "DIS", "HAC", "MET", "NOR", "WAC", "DLR", "OVG"], water: { name: "RIVER THAMES", color: "#0369a1", bridgeName: "🌉 TOWER BRIDGE" } },
-        { id: "southbank", col: 3, row: 3, code: "WATER", shortLabel: "SOUTH BANK", enName: "LONDON EYE • WATERLOO", streets: { ew: "York Road", ns: "Waterloo Road", stop: "Waterloo Tube" }, stationLabel: "WATERLOO • BAK/JUB/NOR/W&C", metroLines: ["BAK", "JUB", "NOR", "WAC"], water: { name: "RIVER THAMES", color: "#0369a1", bridgeName: "🌉 WATERLOO BRIDGE" } },
+        { id: "southbank", col: 3, row: 3, code: "WATER", shortLabel: "SOUTH BANK", enName: "LONDON EYE • WATERLOO", streets: { ew: "York Road", ns: "Waterloo Road", stop: "Waterloo Tube" }, stationLabel: "WATERLOO • BAK/JUB/NOR/W&C", metroLines: ["BAK", "JUB", "NOR", "WAC"], water: null },
         { id: "canary_wharf", col: 6, row: 3, code: "CWRF", shortLabel: "CANARY WHARF", enName: "CANARY WHARF • DOCKLANDS", streets: { ew: "North Colonnade", ns: "Cabot Square", stop: "Canary Wharf ELZ/JUB/DLR" }, stationLabel: "CANARY WHARF • ELZ/JUB/DLR/OVG", metroLines: ["ELZ", "JUB", "DLR", "OVG"], water: { name: "THAMES DOCKS", color: "#0369a1", bridgeName: "🌉 MILLENNIUM FOOTBRIDGE" } },
         { id: "lhr_airport", col: 0, row: 2, code: "LHR", isAirport: true, shortLabel: "HEATHROW LHR", enName: "LONDON HEATHROW INT'L (LHR)", streets: { ew: "M4 Spur Road", ns: "Bath Road", stop: "Heathrow T5" }, stationLabel: "✈ LONDON HEATHROW (LHR) • FLIGHTS", expressBadge: "ELIZABETH LHR", metroLines: ["ELZ", "PIC"], water: null }
       ],
@@ -2106,8 +2265,8 @@
         { id: "colosseo", col: 4, row: 2, code: "COLOS", isPrimary: true, shortLabel: "COLOSSEO", enName: "COLOSSEUM • FORI IMPERIALI", streets: { ew: "Via Fori Imperiali", ns: "Via Claudia", stop: "Colosseo Metro B" }, stationLabel: "COLOSSEO • METRO B/C", metroLines: ["MB", "MC"], water: null },
         { id: "termini", col: 5, row: 2, code: "TERM", shortLabel: "ROMA TERMINI", enName: "ROMA TERMINI • FRECCIAROSSA", streets: { ew: "Via Cavour", ns: "Piazza Cinquecento", stop: "Roma Termini A/B" }, stationLabel: "ROMA TERMINI • LEO/MA/MB", metroLines: ["LEO", "MA", "MB"], water: null },
         { id: "pantheon", col: 3, row: 2, code: "PANT", shortLabel: "PANTHEON • NAVONA", enName: "PIAZZA VENEZIA • TREVI", streets: { ew: "Corso Vittorio Em.", ns: "Via del Corso", stop: "Piazza Venezia" }, stationLabel: "PANTHEON • METRO C", metroLines: ["MC", "MA"], water: null },
-        { id: "vatican", col: 2, row: 1, code: "VATIC", shortLabel: "VATICAN • S.PIETRO", enName: "ST PETER'S BASILICA • CASTEL S.ANGELO", streets: { ew: "Via Conciliazione", ns: "Viale Vaticano", stop: "Ottaviano Metro A" }, stationLabel: "SAN PIETRO • METRO A", metroLines: ["MA"], water: { name: "FIUME TEVERE (TIBER)", color: "#0d9488", bridgeName: "🌉 PONTE SANT'ANGELO" } },
-        { id: "trastevere", col: 2, row: 3, code: "TRAST", shortLabel: "TRASTEVERE", enName: "TRASTEVERE • TIBER WEST BANK", streets: { ew: "Viale Trastevere", ns: "Lungotevere", stop: "Roma Trastevere FL1" }, stationLabel: "TRASTEVERE • TIBER TRAM 8", metroLines: ["LEO", "MC"], water: { name: "FIUME TEVERE (TIBER)", color: "#0d9488", bridgeName: "🌉 PONTE SISTO" } },
+        { id: "vatican", col: 2, row: 1, code: "VATIC", shortLabel: "VATICAN • S.PIETRO", enName: "ST PETER'S BASILICA • CASTEL S.ANGELO", streets: { ew: "Via Conciliazione", ns: "Viale Vaticano", stop: "Ottaviano Metro A" }, stationLabel: "SAN PIETRO • METRO A", metroLines: ["MA"], water: null },
+        { id: "trastevere", col: 2, row: 3, code: "TRAST", shortLabel: "TRASTEVERE", enName: "TRASTEVERE • TIBER WEST BANK", streets: { ew: "Viale Trastevere", ns: "Lungotevere", stop: "Roma Trastevere FL1" }, stationLabel: "TRASTEVERE • TIBER TRAM 8", metroLines: ["LEO", "MC"], water: null },
         { id: "eur", col: 4, row: 4, code: "EUR", shortLabel: "EUR • PALAZZO", enName: "EUR DISTRICT (SOUTH)", streets: { ew: "Via Cristoforo Col.", ns: "Viale Europa", stop: "EUR Fermi Metro B" }, stationLabel: "EUR • METRO B", metroLines: ["MB"], water: null },
         { id: "fco_airport", col: 0, row: 4, code: "FCO", isAirport: true, shortLabel: "FIUMICINO FCO", enName: "ROME FIUMICINO INT'L (FCO)", streets: { ew: "Via Aeroporto FCO", ns: "Autostrada A91", stop: "Fiumicino Aeroporto" }, stationLabel: "✈ ROMA FIUMICINO (FCO) • VOLI", expressBadge: "LEONARDO FCO", metroLines: ["LEO"], water: { name: "TYRRHENIAN SEA", color: "#0284c7", bridgeName: "🌉 OSTIA CAUSEWAY" } }
       ],
@@ -2197,41 +2356,125 @@
         waterLabels: [{ text: "RETIRO", u: 0.64, v: 0.56 }]
       }
     },
-    115: { // BARCELONA — Diagonal SW-to-NE Mediterranean Coast (SE), Collserola NW, Eixample Grid, El Prat BCN SW
-      transitTitle: "🇪🇸 BARCELONA TMB/FGC • ALL L1–L11", transitAgency: "L9 SUD BCN • ALL METRO LINES L1–L11 (L9N/L10N/S)", transitColor: "#dc2626",
-      waterCells: ["5_3", "6_2", "6_3", "4_4", "5_4", "6_4"],
-      ring: { c0: 1, c1: 4, r0: 1, r1: 3, label: "B-10 RONDA" },
-      arterials: [{ ew: [2, 4, 2] }, { ew: [0, 4, 3] }, { ns: [3, 1, 3] }],
+    115: { // BARCELONA — Expanded 9x6 (11,520x6,240) Full Gaudí & Catalan Metropolis! Collserola/Tibidabo NW, Park Güell & Casa Vicens N, Eixample Chamfered Grid (Sagrada Família, Casa Batlló, La Pedrera, Casa Amatller), Palau Güell & Barri Gòtic Center, Camp Nou W, Torre Glòries & Barceloneta/W Hotel Coast E, Montjuïc MNAC S, El Prat BCN SW!
+      cols: 9, rows: 6,
+      transitTitle: "🇪🇸 BARCELONA TMB/FGC • ALL L1–L11", transitAgency: "L9 SUD BCN • ALL METRO LINES L1–L11 (L9N/L10N/S) • R2 • TRAM T4", transitColor: "#dc2626",
+      waterCells: ["7_3", "8_2", "8_3", "6_4", "7_4", "8_4", "4_5", "5_5", "6_5", "7_5", "8_5"],
+      ring: { c0: 1, c1: 6, r0: 1, r1: 4, label: "B-10 RONDA" },
+      arterials: [{ ew: [1, 6, 2] }, { ew: [0, 6, 3] }, { ns: [4, 0, 4] }, { ns: [3, 0, 4] }, { ns: [1, 0, 3] }],
       districts: [
-        { id: "catalunya", col: 3, row: 2, code: "CATAL", isPrimary: true, shortLabel: "PL. CATALUNYA", enName: "LAS RAMBLAS • EIXAMPLE • GÒTIC", streets: { ew: "Gran Via / Diagonal", ns: "Passeig de Gràcia", stop: "Plaça Catalunya L1/L3/L6/L7" }, stationLabel: "PLAÇA CATALUNYA • L1/L2/L3/L4/L6/L7", metroLines: ["L1", "L2", "L3", "L4", "L6", "L7"], water: null },
-        { id: "sagrada", col: 4, row: 1, code: "SAGRA", shortLabel: "SAGRADA FAMÍLIA", enName: "GAUDÍ SAGRADA FAMÍLIA • EIXAMPLE", streets: { ew: "Carrer de Mallorca", ns: "Av. Gaudí", stop: "Sagrada Família L2/L5" }, stationLabel: "SAGRADA FAMÍLIA • L2/L5/L9N/L10N/L11", metroLines: ["L2", "L5", "L9N", "L10N", "L11"], water: null },
-        { id: "barceloneta", col: 4, row: 3, code: "PORT", shortLabel: "BARCELONETA", enName: "PORT VELL • MEDITERRANEAN BEACH", streets: { ew: "Passeig Marítim", ns: "Passeig Joan de Borbó", stop: "Barceloneta L4" }, stationLabel: "BARCELONETA • L4 YELLOW / L3", metroLines: ["L4", "L3"], water: { name: "MEDITERRANEAN SEA", color: "#0284c7", bridgeName: "🌉 PORT VELL BRIDGE" } },
-        { id: "sants", col: 2, row: 2, code: "SANTS", shortLabel: "BARCELONA SANTS", enName: "SANTS ESTACIÓ • AVE HIGH-SPEED", streets: { ew: "Av. Roma", ns: "Carrer Tarragona", stop: "Sants Estació L3/L5/L9S" }, stationLabel: "SANTS AVE • L3/L5/L9S/L10S", metroLines: ["L3", "L5", "L9S", "L10S"], water: null },
-        { id: "montjuic", col: 2, row: 3, code: "MONTJ", shortLabel: "MONTJUÏC", enName: "PLAÇA ESPANYA • MAGIC FOUNTAIN", streets: { ew: "Av. Paral·lel", ns: "Av. Reina Maria Cr.", stop: "Espanya L1/L3/L8" }, stationLabel: "PLAÇA ESPANYA • L1/L3/L8/L9S/L10S", metroLines: ["L1", "L3", "L8", "L9S", "L10S"], water: null },
-        { id: "gracia", col: 3, row: 1, code: "GÜELL", shortLabel: "PARK GÜELL", enName: "GRÀCIA • PARK GÜELL HILLS", streets: { ew: "Travessera de Dalt", ns: "Carrer Gran de Gràcia", stop: "Gràcia / Lesseps L3/L6/L7" }, stationLabel: "GRÀCIA • L3/L6/L7/L11", metroLines: ["L3", "L6", "L7", "L11"], water: null },
-        { id: "bcn_airport", col: 0, row: 4, code: "BCN", isAirport: true, shortLabel: "EL PRAT BCN", enName: "BARCELONA EL PRAT INT'L (BCN)", streets: { ew: "Autovia C-31", ns: "Terminal T1 BCN", stop: "Aeroport T1 L9 Sud" }, stationLabel: "✈ BARCELONA EL PRAT (BCN) • VUELOS", expressBadge: "METRO L9 BCN", metroLines: ["L9S", "L10S"], water: { name: "MEDITERRANEAN SEA", color: "#0284c7", bridgeName: "🌉 EL PRAT COAST" } }
+        {
+          id: "catalunya", col: 4, row: 3, code: "CATAL", isPrimary: true,
+          shortLabel: "PL. CATALUNYA • PALAU GÜELL", enName: "LAS RAMBLAS • PALAU GÜELL • BARRI GÒTIC",
+          streets: { ew: "Gran Via / Portal de l'Àngel", ns: "La Rambla / Passeig de Gràcia", stop: "Plaça Catalunya L1/L3/L6/L7" },
+          stationLabel: "PLAÇA CATALUNYA • L1/L2/L3/L4/L6/L7", metroLines: ["L1", "L2", "L3", "L4", "L6", "L7"], water: null,
+          landmarkStyle: "barcelona_palau_guell", landmarkLabel: "🏰 PALAU GÜELL • GAUDÍ",
+          blockLandmarks: { sw: { style: "barcelona_gothic_cathedral", label: "⛪ CATEDRAL GÒTIC & LA BOQUERIA" } }
+        },
+        {
+          id: "passeig_gracia", col: 4, row: 2, code: "PDG",
+          shortLabel: "PASSEIG DE GRÀCIA", enName: "CASA BATLLÓ • LA PEDRERA • CASA AMATLLER",
+          streets: { ew: "Carrer d'Aragó / Provença", ns: "Passeig de Gràcia", stop: "Passeig de Gràcia (L2/L3/L4/R2)" },
+          stationLabel: "PASSEIG DE GRÀCIA • L2/L3/L4/R2", metroLines: ["L2", "L3", "L4", "R2"], water: null,
+          landmarkStyle: "barcelona_casa_batllo", landmarkLabel: "🐉 CASA BATLLÓ • GAUDÍ",
+          blockLandmarks: {
+            sw: { style: "barcelona_la_pedrera", label: "🪨 CASA MILÀ (LA PEDRERA) • GAUDÍ" },
+            se: { style: "barcelona_casa_amatller", label: "🏛️ CASA AMATLLER • ILLA DISCÒRDIA" }
+          }
+        },
+        {
+          id: "sagrada", col: 5, row: 1, code: "SAGRA",
+          shortLabel: "SAGRADA FAMÍLIA", enName: "GAUDÍ SAGRADA FAMÍLIA • HOSPITAL SANT PAU",
+          streets: { ew: "Carrer de Mallorca", ns: "Avinguda de Gaudí", stop: "Sagrada Família L2/L5" },
+          stationLabel: "SAGRADA FAMÍLIA • L2/L5/L9N/L10N/L11", metroLines: ["L2", "L5", "L9N", "L10N", "L11"], water: null,
+          blockLandmarks: { sw: { style: "barcelona_sant_pau", label: "🏥 HOSPITAL DE SANT PAU • UNESCO" } }
+        },
+        {
+          id: "park_guell", col: 3, row: 0, code: "GÜELL",
+          shortLabel: "PARK GÜELL", enName: "PARK GÜELL • EL DRAC • SERPENTINE BENCH",
+          streets: { ew: "Carrer d'Olot", ns: "Av. del Santuari", stop: "Park Güell / Vallcarca L3" },
+          stationLabel: "PARK GÜELL • L3 GREEN / BUS 24", metroLines: ["L3", "L11"], water: null,
+          landmarkStyle: "barcelona_park_guell", landmarkLabel: "🦎 PARK GÜELL • GAUDÍ"
+        },
+        {
+          id: "gracia", col: 3, row: 1, code: "GRÀC",
+          shortLabel: "GRÀCIA • CASA VICENS", enName: "VILA DE GRÀCIA • CASA VICENS (GAUDÍ 1885)",
+          streets: { ew: "Carrer de les Carolines", ns: "Carrer Gran de Gràcia", stop: "Fontana / Gràcia L3/L6/L7" },
+          stationLabel: "GRÀCIA • FONTANA L3/L6/L7/L11", metroLines: ["L3", "L6", "L7", "L11"], water: null,
+          landmarkStyle: "barcelona_casa_vicens", landmarkLabel: "🌻 CASA VICENS • GAUDÍ (1885)"
+        },
+        {
+          id: "tibidabo", col: 1, row: 0, code: "TIBI",
+          shortLabel: "TIBIDABO • BELLESGUARD", enName: "TIBIDABO SAGRAT COR • TORRE BELLESGUARD",
+          streets: { ew: "Ctra. de Vallvidrera", ns: "Av. del Tibidabo", stop: "Av. Tibidabo FGC L7 / Funicular" },
+          stationLabel: "TIBIDABO • FGC L7 & FUNICULAR", metroLines: ["L7"], water: null,
+          landmarkStyle: "barcelona_tibidabo", landmarkLabel: "⛪ TIBIDABO & TORRE BELLESGUARD"
+        },
+        {
+          id: "camp_nou", col: 1, row: 2, code: "BARÇA",
+          shortLabel: "SPOTIFY CAMP NOU", enName: "LES CORTS • SPOTIFY CAMP NOU STADIUM",
+          streets: { ew: "Avinguda Diagonal", ns: "Carrer d'Arístides Maillol", stop: "Palau Reial / Collblanc L3/L5" },
+          stationLabel: "CAMP NOU • LES CORTS L3/L5", metroLines: ["L3", "L5"], water: null,
+          landmarkStyle: "barcelona_camp_nou", landmarkLabel: "🏟️ SPOTIFY CAMP NOU • FC BARCELONA"
+        },
+        {
+          id: "poblenou", col: 6, row: 2, code: "22@",
+          shortLabel: "TORRE GLÒRIES • 22@", enName: "TORRE GLÒRIES (AGBAR) • POBLENOU 22@",
+          streets: { ew: "Avinguda Diagonal", ns: "Rambla del Poblenou", stop: "Glòries / Poblenou (L1/L4/T4)" },
+          stationLabel: "GLÒRIES / 22@ • L1/L4/TRAM T4", metroLines: ["L1", "L4", "T4"], water: null,
+          landmarkStyle: "barcelona_torre_glories", landmarkLabel: "🌆 TORRE GLÒRIES • JEAN NOUVEL"
+        },
+        {
+          id: "barceloneta", col: 6, row: 3, code: "PORT",
+          shortLabel: "BARCELONETA • W VELA", enName: "PORT VELL • W BARCELONA • COLUMBUS",
+          streets: { ew: "Passeig Marítim", ns: "Passeig Joan de Borbó", stop: "Barceloneta L4" },
+          stationLabel: "BARCELONETA • L4 YELLOW / L3 / T4", metroLines: ["L4", "L3", "T4"],
+          water: { name: "MEDITERRANEAN SEA", color: "#0284c7", bridgeName: "🌉 PORT VELL BRIDGE" },
+          landmarkStyle: "barcelona_columbus", landmarkLabel: "🗽 MIRADOR DE COLOM • PORT VELL",
+          waterfrontEast: { kind: "barcelona_w_hotel" }
+        },
+        {
+          id: "sants", col: 2, row: 3, code: "SANTS",
+          shortLabel: "BARCELONA SANTS", enName: "SANTS ESTACIÓ • AVE HIGH-SPEED",
+          streets: { ew: "Av. Roma", ns: "Carrer Tarragona", stop: "Sants Estació L3/L5/L9S/R2" },
+          stationLabel: "SANTS AVE • L3/L5/L9S/L10S/R2", metroLines: ["L3", "L5", "L9S", "L10S", "R2"], water: null
+        },
+        {
+          id: "montjuic", col: 3, row: 4, code: "MONTJ",
+          shortLabel: "MONTJUÏC • MNAC", enName: "PLAÇA ESPANYA • MNAC PALACE • MAGIC FOUNTAIN",
+          streets: { ew: "Av. Paral·lel", ns: "Av. Reina Maria Cristina", stop: "Espanya L1/L3/L8" },
+          stationLabel: "PLAÇA ESPANYA • L1/L3/L8/L9S/L10S", metroLines: ["L1", "L3", "L8", "L9S", "L10S"], water: null,
+          landmarkStyle: "barcelona_mnac_fountain", landmarkLabel: "⛲ MNAC PALACE & MAGIC FOUNTAIN"
+        },
+        {
+          id: "bcn_airport", col: 0, row: 5, code: "BCN", isAirport: true,
+          shortLabel: "EL PRAT BCN", enName: "BARCELONA EL PRAT INT'L (BCN)",
+          streets: { ew: "Autovia C-31", ns: "Terminal T1 BCN", stop: "Aeroport T1 L9 Sud / R2" },
+          stationLabel: "✈ BARCELONA EL PRAT (BCN) • VUELOS", expressBadge: "METRO L9 BCN", metroLines: ["L9S", "L10S", "R2"],
+          water: { name: "MEDITERRANEAN SEA", color: "#0284c7", bridgeName: "🌉 EL PRAT COAST" }
+        }
       ],
       metroLines: [
         { code: "L9S", num: "L9S", name: "METRO L9 SUD (BCN AIRPORT–SANTS)", color: "#f97316", isExpress: true, districts: ["bcn_airport", "montjuic", "sants"] },
-        { code: "L1", num: "L1", name: "METRO L1 RED (ESPANYA–CATALUNYA)", color: "#e2231a", districts: ["montjuic", "catalunya"] },
-        { code: "L2", num: "L2", name: "METRO L2 PURPLE (CATALUNYA–SAGRADA)", color: "#9c4099", districts: ["catalunya", "sagrada"] },
-        { code: "L3", num: "L3", name: "METRO L3 GREEN (GRÀCIA–RAMBLAS–SANTS)", color: "#3aaa35", districts: ["gracia", "catalunya", "barceloneta", "montjuic", "sants"] },
-        { code: "L4", num: "L4", name: "METRO L4 YELLOW (PASSEIG GRÀCIA–BARCELONETA)", color: "#facc15", districts: ["catalunya", "barceloneta"] },
-        { code: "L5", num: "L5", name: "METRO L5 BLUE (SANTS–SAGRADA)", color: "#0075c9", districts: ["sants", "sagrada"] },
+        { code: "L1", num: "L1", name: "METRO L1 RED (ESPANYA–CATALUNYA–GLÒRIES)", color: "#e2231a", districts: ["montjuic", "catalunya", "poblenou"] },
+        { code: "L2", num: "L2", name: "METRO L2 PURPLE (CATALUNYA–PDG–SAGRADA)", color: "#9c4099", districts: ["catalunya", "passeig_gracia", "sagrada"] },
+        { code: "L3", num: "L3", name: "METRO L3 GREEN (PARK GÜELL–GRÀCIA–PDG–RAMBLAS–CAMP NOU)", color: "#3aaa35", districts: ["park_guell", "gracia", "passeig_gracia", "catalunya", "barceloneta", "montjuic", "sants", "camp_nou"] },
+        { code: "L4", num: "L4", name: "METRO L4 YELLOW (PDG–CATALUNYA–BARCELONETA–POBLENOU)", color: "#facc15", districts: ["passeig_gracia", "catalunya", "barceloneta", "poblenou"] },
+        { code: "L5", num: "L5", name: "METRO L5 BLUE (CAMP NOU–SANTS–SAGRADA)", color: "#0075c9", districts: ["camp_nou", "sants", "sagrada"] },
         { code: "L6", num: "L6", name: "FGC L6 SARRIÀ (CATALUNYA–GRÀCIA)", color: "#7986cb", districts: ["catalunya", "gracia"] },
-        { code: "L7", num: "L7", name: "FGC L7 TIBIDABO (CATALUNYA–GRÀCIA)", color: "#9a4c28", districts: ["catalunya", "gracia"] },
+        { code: "L7", num: "L7", name: "FGC L7 TIBIDABO (CATALUNYA–GRÀCIA–TIBIDABO)", color: "#9a4c28", districts: ["catalunya", "gracia", "tibidabo"] },
         { code: "L8", num: "L8", name: "FGC L8 LLOBREGAT (PL. ESPANYA)", color: "#e91e63", districts: ["montjuic"] },
         { code: "L9N", num: "L9N", name: "METRO L9 NORD (LA SAGRERA–SAGRADA)", color: "#fb923c", districts: ["sagrada"] },
         { code: "L10N", num: "10N", name: "METRO L10 NORD (GORG–SAGRERA)", color: "#00a0df", districts: ["sagrada"] },
         { code: "L10S", num: "10S", name: "METRO L10 SUD (ZONA FRANCA–SANTS)", color: "#38bdf8", districts: ["bcn_airport", "montjuic", "sants"] },
-        { code: "L11", num: "L11", name: "METRO L11 LIGHT METRO (TRINITAT NOVA)", color: "#a3e635", districts: ["gracia", "sagrada"] }
+        { code: "L11", num: "L11", name: "METRO L11 LIGHT METRO (PARK GÜELL–GRÀCIA–SAGRADA)", color: "#a3e635", districts: ["park_guell", "gracia", "sagrada"] }
       ],
       mapGeo: {
         bg: "sea", landCol: "#3f5734",
-        lands: [[[0, 0], [0.96, 0], [0.80, 0.34], [0.64, 0.58], [0.46, 0.78], [0.24, 0.96], [0, 1]]],
+        lands: [[[0, 0], [0.98, 0], [0.90, 0.30], [0.80, 0.54], [0.74, 0.66], [0.50, 0.82], [0.28, 0.98], [0, 1]]],
         rivers: [],
         rings: [],
-        waterLabels: [{ text: "MEDITERRANEAN SEA", u: 0.78, v: 0.78 }]
+        waterLabels: [{ text: "MEDITERRANEAN SEA", u: 0.82, v: 0.82 }]
       }
     },
     116: { // LISBON — Wide Tagus Estuary (South & East), Belém Far SW, Oriente NE, LIS Airport North
@@ -2269,7 +2512,7 @@
       ring: { c0: 1, c1: 5, r0: 1, r1: 3, label: "RING A10" },
       arterials: [{ ns: [3, 0, 4] }, { ew: [2, 4, 2] }, { ew: [0, 3, 4] }],
       districts: [
-        { id: "centraal", col: 3, row: 1, code: "AMS C", isPrimary: true, shortLabel: "CENTRAAL", enName: "AMSTERDAM CENTRAAL • IJ HARBOUR", streets: { ew: "Prins Hendrikkade", ns: "Damrak", stop: "Amsterdam Centraal" }, stationLabel: "CENTRAAL • NS/M51/M52/M53/M54/T2", metroLines: ["NS", "M51", "M52", "M53", "M54", "T2"], water: { name: "HET IJ WATERFRONT", color: "#0369a1", bridgeName: "🌉 IJ FERRY PIER" } },
+        { id: "centraal", col: 3, row: 1, code: "AMS C", isPrimary: true, shortLabel: "CENTRAAL", enName: "AMSTERDAM CENTRAAL • IJ HARBOUR", streets: { ew: "Prins Hendrikkade", ns: "Damrak", stop: "Amsterdam Centraal" }, stationLabel: "CENTRAAL • NS/M51/M52/M53/M54/T2", metroLines: ["NS", "M51", "M52", "M53", "M54", "T2"], water: null },
         { id: "dam", col: 3, row: 2, code: "DAM", shortLabel: "DAM • GRACHTEN", enName: "DAM SQUARE • HERENGRACHT • WATERLOOPLEIN", streets: { ew: "Herengracht", ns: "Rokin", stop: "Rokin / Nieuwmarkt" }, stationLabel: "DAM / ROKIN • M51/M52/M53/M54/T2", metroLines: ["M51", "M52", "M53", "M54", "T2"], water: { name: "GRACHTENGORDEL", color: "#0369a1", bridgeName: "🌉 MAGERE BRUG" } },
         { id: "jordaan", col: 2, row: 2, code: "JORD", shortLabel: "JORDAAN", enName: "ANNE FRANK HOUSE • PRINSENGRACHT", streets: { ew: "Rozengracht", ns: "Prinsengracht", stop: "Westermarkt Tram 13" }, stationLabel: "JORDAAN • M50/M51/TRAM 2", metroLines: ["T2", "M50", "M51"], water: { name: "PRINSENGRACHT", color: "#0369a1", bridgeName: "🌉 LELIEGRACHT BRIDGE" } },
         { id: "museumplein", col: 3, row: 3, code: "MUSEU", shortLabel: "MUSEUMPLEIN", enName: "RIJKSMUSEUM • VAN GOGH MUSEUM", streets: { ew: "Stadhouderskade", ns: "Vijzelgracht", stop: "Vijzelgracht M52" }, stationLabel: "MUSEUMPLEIN • M52/M53/M54/T2", metroLines: ["M52", "M53", "M54", "T2"], water: null },
@@ -2370,7 +2613,7 @@
       arterials: [{ ew: [1, 5, 2] }, { ns: [3, 0, 4] }],
       districts: [
         { id: "oconnell", col: 3, row: 2, code: "SPIRE", isPrimary: true, shortLabel: "O'CONNELL • SPIRE", enName: "THE SPIRE • HA'PENNY BRIDGE", streets: { ew: "Bachelors Walk", ns: "O'Connell Street", stop: "O'Connell GPO Luas" }, stationLabel: "O'CONNELL • LUAS GREEN/RED", metroLines: ["GRN", "RED", "AEX"], water: { name: "RIVER LIFFEY", color: "#0d9488", bridgeName: "🌉 HA'PENNY BRIDGE" } },
-        { id: "temple_bar", col: 3, row: 3, code: "TEMPL", shortLabel: "TEMPLE BAR", enName: "TEMPLE BAR • TRINITY COLLEGE", streets: { ew: "Dame Street", ns: "Grafton Street", stop: "Trinity / Westmoreland" }, stationLabel: "TEMPLE BAR • LUAS GREEN", metroLines: ["GRN"], water: { name: "RIVER LIFFEY", color: "#0d9488", bridgeName: "🌉 O'CONNELL BRIDGE" } },
+        { id: "temple_bar", col: 3, row: 3, code: "TEMPL", shortLabel: "TEMPLE BAR", enName: "TEMPLE BAR • TRINITY COLLEGE", streets: { ew: "Dame Street", ns: "Grafton Street", stop: "Trinity / Westmoreland" }, stationLabel: "TEMPLE BAR • LUAS GREEN", metroLines: ["GRN"], water: null },
         { id: "connolly", col: 4, row: 2, code: "CONN", shortLabel: "CONNOLLY STA", enName: "DUBLIN CONNOLLY • DART", streets: { ew: "Amiens Street", ns: "Talbot Street", stop: "Connolly DART/Luas" }, stationLabel: "CONNOLLY • DART/RED/AEX", metroLines: ["DART", "RED", "AEX"], water: null },
         { id: "docklands", col: 5, row: 2, code: "DOCKS", shortLabel: "SILICON DOCKS", enName: "GRAND CANAL DOCK • DUBLIN BAY", streets: { ew: "North Wall Quay", ns: "Samuel Beckett Br.", stop: "The Point Luas Red" }, stationLabel: "DOCKLANDS • LUAS RED/DART", metroLines: ["RED", "DART"], water: { name: "DUBLIN BAY", color: "#0284c7", bridgeName: "🌉 SAMUEL BECKETT BRIDGE" } },
         { id: "heuston", col: 1, row: 2, code: "HEUST", shortLabel: "HEUSTON • PARK", enName: "PHOENIX PARK • GUINNESS STOREHOUSE", streets: { ew: "St John's Road W", ns: "Chesterfield Ave", stop: "Heuston Luas Red" }, stationLabel: "HEUSTON • LUAS RED", metroLines: ["RED"], water: { name: "RIVER LIFFEY", color: "#0d9488", bridgeName: "🌉 SEÁN HEUSTON BRIDGE" } },
@@ -2582,7 +2825,7 @@
     },
     125: { // HONG KONG -> 10 stations, 13 lines (+Star Ferry, Peak Tram)
       addDistricts: [
-        { id: "wan_chai", col: 4, row: 3, code: "灣仔", shortLabel: "WAN CHAI 灣仔", enName: "WAN CHAI • HKCEC HARBOURFRONT", streets: { ew: "軒尼詩道 Hennessy Rd", ns: "菲林明道 Fleming Rd", stop: "灣仔站 / 會展站 (ISL/EAL/TRM)" }, stationLabel: "灣仔 WAN CHAI • ISL/EAL/TRM", metroLines: ["ISL", "EAL", "TRM", "SF"], water: { name: "VICTORIA HARBOUR 維多利亞港", color: "#0369a1", bridgeName: "🌉 WAN CHAI PIER 灣仔碼頭" } },
+        { id: "wan_chai", col: 4, row: 3, code: "灣仔", shortLabel: "WAN CHAI 灣仔", enName: "WAN CHAI • HKCEC HARBOURFRONT", streets: { ew: "軒尼詩道 Hennessy Rd", ns: "菲林明道 Fleming Rd", stop: "灣仔站 / 會展站 (ISL/EAL/TRM)" }, stationLabel: "灣仔 WAN CHAI • ISL/EAL/TRM", metroLines: ["ISL", "EAL", "TRM", "SF"], water: null },
         { id: "kwun_tong", col: 5, row: 1, code: "觀塘", shortLabel: "KWUN TONG 觀塘", enName: "KWUN TONG • KOWLOON EAST CBD2", streets: { ew: "觀塘道 Kwun Tong Rd", ns: "開源道 Hoi Yuen Rd", stop: "觀塘站 (KTL/TKL)" }, stationLabel: "觀塘 KWUN TONG • KTL/TKL", metroLines: ["KTL", "TKL"], water: null },
         { id: "shatin", col: 4, row: 0, code: "沙田", shortLabel: "SHA TIN 沙田", enName: "SHA TIN • NEW TERRITORIES HUB", streets: { ew: "沙田正街 Sha Tin Ctr St", ns: "大埔公路 Tai Po Rd", stop: "沙田站 / 大圍站 (EAL/TML)" }, stationLabel: "沙田 SHA TIN • EAL/TML", metroLines: ["EAL", "TML"], water: null }
       ],
@@ -2692,11 +2935,8 @@
         { code: "C3", num: "C3", name: "RENFE CERCANÍAS MADRID (CHAMARTÍN–SOL–ATOCHA)", color: "#7c3aed", isExpress: true, districts: ["chamartin", "gran_via", "sol", "atocha"] }
       ]
     },
-    115: { // BARCELONA -> 9 stations, 15 lines (+Rodalies R2, Tram T4)
-      addDistricts: [
-        { id: "passeig_gracia", col: 4, row: 2, code: "PDG", shortLabel: "PASSEIG DE GRÀCIA", enName: "CASA BATLLÓ • LA PEDRERA • EIXAMPLE", streets: { ew: "C/ d'Aragó", ns: "Passeig de Gràcia", stop: "Passeig de Gràcia (L2/L3/L4/R2)" }, stationLabel: "PASSEIG DE GRÀCIA • L2/L3/L4/R2", metroLines: ["L2", "L3", "L4", "R2"], water: null },
-        { id: "poblenou", col: 5, row: 2, code: "22@", shortLabel: "POBLENOU • GLÒRIES", enName: "TORRE GLÒRIES • 22@ INNOVATION", streets: { ew: "Av. Diagonal", ns: "Rambla del Poblenou", stop: "Glòries / Poblenou (L1/L4/T4)" }, stationLabel: "GLÒRIES / 22@ • L1/L4/TRAM T4", metroLines: ["L1", "L4", "T4"], water: null }
-      ],
+    115: { // BARCELONA -> Expanded 9x6 (12 stations, 15 lines: +Rodalies R2, Tram T4)
+      addDistricts: [],
       addLines: [
         { code: "R2", num: "R2", name: "RODALIES R2 NORD AEROPORT (BCN–SANTS–PDG)", color: "#15803d", isExpress: true, districts: ["bcn_airport", "sants", "passeig_gracia"] },
         { code: "T4", num: "T4", name: "TRAMBESÒS T4 (BARCELONETA–GLÒRIES–POBLENOU)", color: "#0d9488", districts: ["barceloneta", "poblenou"] }
@@ -2840,7 +3080,108 @@
     }
   }
 
-  // Build a Real-Geography Multi-District Open-World Metropolitan City Map for ANY Global World City (7x5 Grid = 8,960 x 5,200)!
+  // === GLOBAL METROPOLIS MULTI-DISTRICT SIGHTSEEING LANDMARK REGISTRY ===
+  // Enriches every famous sightseeing district across Paris, London, Rome, NYC, Tokyo,
+  // Beijing, Hong Kong, Dubai, Singapore, Sydney, Oslo, Berlin, Milan, Vienna & Amsterdam
+  // with its OWN unique bespoke full-block 3D monument (ZERO duplicate landmarks & ZERO airports)!
+  const WORLD_CITY_SIGHTSEEING_MAP = {
+    21: {
+      louvre:         { style: "paris_louvre",       label: "🔺 PYRAMIDE DU LOUVRE • PARIS" },
+      champs_elysees: { style: "paris_arc_triomphe", label: "🏛️ ARC DE TRIOMPHE • CHAMPS-ÉLYSÉES" },
+      chatelet:       { style: "paris_notre_dame",   label: "⛪ NOTRE-DAME DE PARIS" },
+      montmartre:     { style: "paris_sacre_coeur",  label: "⛪ SACRÉ-CŒUR • MONTMARTRE" },
+      la_defense:     { style: "paris_grande_arche", label: "⬜ GRANDE ARCHE • LA DÉFENSE" },
+      montparnasse:   { style: "paris_montparnasse", label: "🏢 TOUR MONTPARNASSE 210m" }
+    },
+    36: {
+      city_lon:     { style: "london_gherkin",      label: "🥒 THE GHERKIN & ST. PAUL'S • CITY" },
+      southbank:    { style: "london_shard_eye",    label: "🎡 LONDON EYE & THE SHARD 310m", blockLandmarks: { sw: { style: "london_tower_bridge", label: "🌉 TOWER BRIDGE • LONDON" } } },
+      soho:         { style: "london_buckingham",   label: "👑 BUCKINGHAM PALACE • LONDON" },
+      canary_wharf: { style: "london_canary_wharf", label: "🏢 ONE CANADA SQUARE • CANARY WHARF" }
+    },
+    111: {
+      vatican:  { style: "rome_vatican",  label: "⛪ ST. PETER'S BASILICA • VATICAN" },
+      pantheon: { style: "rome_pantheon", label: "🏛️ PANTHEON • ROMA" },
+      spagna:   { style: "rome_trevi",    label: "⛲ FONTANA DI TREVI • ROMA" }
+    },
+    131: {
+      times_sq:      { style: "nyc_times_square",    label: "🎭 TIMES SQUARE • BROADWAY NYC" },
+      grand_central: { style: "nyc_chrysler",        label: "🏙️ CHRYSLER BUILDING • ART DECO" },
+      wall_st:       { style: "nyc_wtc_liberty",     label: "🗽 ONE WTC 541m & STATUE OF LIBERTY" },
+      brooklyn:      { style: "nyc_brooklyn_bridge", label: "🌉 BROOKLYN BRIDGE • NYC" }
+    },
+    26: {
+      asakusa:  { style: "tokyo_skytree_sensoji", label: "🗼 SKYTREE 634m & SENSŌ-JI 雷門" },
+      shibuya:  { style: "tokyo_shibuya",         label: "🚦 SHIBUYA 109 & SCRAMBLE CROSSING" },
+      shinjuku: { style: "tokyo_shinjuku",        label: "🏙️ SHINJUKU METRO TOWERS & COCOON" },
+      odaiba:   { style: "tokyo_odaiba",          label: "🌐 ODAIBA FUJI TV & RAINBOW BRIDGE" }
+    },
+    124: {
+      guomao:        { style: "beijing_cctv",          label: "🏢 CCTV HQ 央视 & CHINA ZUN 528m" },
+      olympic:       { style: "beijing_birdsnest",     label: "🏟️ BIRD'S NEST 鸟巢 & WATER CUBE" },
+      tiantan:       { style: "beijing_tiantan",       label: "🏯 TEMPLE OF HEAVEN 天坛祈年殿" },
+      summer_palace: { style: "beijing_summer_palace", label: "🏯 SUMMER PALACE 颐和园佛香阁" }
+    },
+    125: {
+      tst:      { style: "hk_icc_clock",  label: "🏙️ ICC 484m & TST CLOCK TOWER" },
+      peak:     { style: "hk_peak_tower", label: "⛰️ THE PEAK TOWER 凌霄阁 • HK" },
+      wan_chai: { style: "hk_convention", label: "🕊️ HKCEC & GOLDEN BAUHINIA" }
+    },
+    130: {
+      jumeirah: { style: "dubai_burj_alarab",   label: "⛵ BURJ AL ARAB 321m • DUBAI" },
+      difc:     { style: "dubai_museum_future", label: "⭕ MUSEUM OF THE FUTURE • DUBAI" },
+      palm:     { style: "dubai_atlantis",      label: "🏰 ATLANTIS THE PALM • DUBAI" },
+      marina:   { style: "dubai_ain_wheel",     label: "🎡 AIN DUBAI 250m • DUBAI MARINA" }
+    },
+    25: {
+      bugis:   { style: "singapore_supertrees",        label: "🌺 SUPERTREE GROVE • GARDENS BY BAY" },
+      raffles: { style: "singapore_merlion_esplanade", label: "🦁 MERLION & ESPLANADE • SINGAPORE" }
+    },
+    27: {
+      circular_quay: { waterfrontEast: { kind: "sydney_harbour_bridge" } },
+      central_syd:   { style: "sydney_tower_eye", label: "🗼 SYDNEY TOWER EYE 309m" }
+    },
+    117: {
+      holmenkollen:     { style: "oslo_holmenkollen", label: "⛷️ HOLMENKOLLEN SKI JUMP • OSLO" },
+      nationaltheatret: { style: "oslo_royal_palace", label: "👑 DET KONGELIGE SLOTT • OSLO" },
+      majorstuen:       { style: "oslo_vigeland",     label: "🗿 VIGELAND MONOLITH • OSLO" }
+    },
+    113: {
+      berlin_hbf: { style: "berlin_reichstag", label: "🏛️ REICHSTAG GLASS DOME • BERLIN" }
+    },
+    112: {
+      porta_nuova: { style: "milan_bosco_verticale", label: "🌿 BOSCO VERTICALE • MILANO" },
+      san_siro:    { style: "milan_san_siro",        label: "🏟️ STADIO SAN SIRO • MILANO" }
+    },
+    123: {
+      schoenbrunn: { style: "vienna_schoenbrunn", label: "👑 SCHLOSS SCHÖNBRUNN • WIEN" },
+      prater:      { style: "vienna_riesenrad",   label: "🎡 WIENER RIESENRAD • PRATER" }
+    },
+    127: {
+      museumplein: { style: "amsterdam_rijksmuseum", label: "🎨 RIJKSMUSEUM • AMSTERDAM" }
+    }
+  };
+
+  for (const [zidStr, subMap] of Object.entries(WORLD_CITY_SIGHTSEEING_MAP)) {
+    const atlas = WORLD_CITY_ATLAS[parseInt(zidStr, 10)];
+    if (!atlas) continue;
+    for (const d of atlas.districts || []) {
+      const spec = subMap[d.id];
+      if (!spec || d.isAirport) continue;
+      if (spec.style && !d.landmarkStyle) {
+        d.landmarkStyle = spec.style;
+        d.landmarkLabel = spec.label || d.shortLabel;
+      }
+      if (spec.blockLandmarks) {
+        d.blockLandmarks = Object.assign({}, d.blockLandmarks || {}, spec.blockLandmarks);
+      }
+      if (spec.waterfrontEast) {
+        d.waterfrontEast = spec.waterfrontEast;
+      }
+    }
+  }
+
+  // Build a Real-Geography Multi-District Open-World Metropolitan City Map for ANY Global World City (Dynamic Grid: 7x5 Default, 9x6+ for Expanded Cities like Barcelona!)
   function buildWorldCityRegion(cfg) {
     const regId = `city_${cfg.zoneId}`;
     const atlas = WORLD_CITY_ATLAS[cfg.zoneId];
@@ -2870,8 +3211,8 @@
       };
     }
 
-    const cols = 7;
-    const rows = 5;
+    const cols = atlas.cols || 7;
+    const rows = atlas.rows || 5;
     const hw = cfg.highway;
     const districtByCell = {};
     const districtBySubId = {};
@@ -3006,6 +3347,7 @@
     const SH_JINGAN_PROF = { id: "shanghai_jingan_luxury", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "armored_steel", wallMat: "modern_glass", accentWallMat: "bern_sandstone", roofStyle: "flat", roofMat: "slate_roof", awningColor: "#ca8a04", treeKind: "tree", gateStyle: "modern", isCity: true };
     const SH_TECH_PROF  = { id: "shanghai_zhangjiang_tech", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "armored_steel", wallMat: "modern_glass", accentWallMat: "modern_glass", roofStyle: "flat", roofMat: "slate_roof", awningColor: "#06b6d4", treeKind: "tree", gateStyle: "modern", isCity: true };
     const SH_EXPO_PROF  = { id: "shanghai_expo_culture", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "swiss_cobble", wallMat: "modern_glass", accentWallMat: "red_brick", roofStyle: "flat", roofMat: "slate_roof", awningColor: "#dc2626", treeKind: "tree", gateStyle: "modern", isCity: true };
+    const SH_ANCIENT_PROF = { id: "shanghai_zhujiajiao_ancient", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "swiss_cobble", wallMat: "zurich_limestone", accentWallMat: "zurich_limestone", roofStyle: "gable", roofMat: "slate_roof", awningColor: "#0f766e", treeKind: "tree", gateStyle: "swiss_city", isCity: true };
 
     // =========================================================================
     // ALL 21 REAL SHANGHAI METRO / MAGLEV / AIRPORT LINK LINES (Official Colors!)
@@ -3013,24 +3355,24 @@
     const SHANGHAI_METRO_LINES = [
       { code: "MAG",  num: "磁浮",   name: "SHANGHAI MAGLEV 磁浮线 431 km/h",  color: "#06b6d4", dark: "#0e7490", isMaglev: true,  districts: ["longyang", "pvg"] },
       { code: "APX",  num: "机场",   name: "AIRPORT LINK 市域机场线 160 km/h", color: "#0284c7", dark: "#0c4a6e", isExpress: true, districts: ["hongqiao", "pvg"] },
-      { code: "M1",   num: "1",     name: "METRO LINE 1 地铁1号线",           color: "#e4002b", dark: "#7f1d1d", districts: ["hongkou", "bund", "xuhui"] },
-      { code: "M2",   num: "2",     name: "METRO LINE 2 地铁2号线",           color: "#16a34a", dark: "#14532d", districts: ["hongqiao", "zhongshan_park", "jingan", "bund", "lujiazui", "century_ave", "longyang", "zhangjiang", "pvg"] },
+      { code: "M1",   num: "1",     name: "METRO LINE 1 地铁1号线(南京路/新天地)", color: "#e4002b", dark: "#7f1d1d", districts: ["hongkou", "nanjing_road", "bund", "xintiandi", "xuhui"] },
+      { code: "M2",   num: "2",     name: "METRO LINE 2 地铁2号线(南京东路)",  color: "#16a34a", dark: "#14532d", districts: ["hongqiao", "zhongshan_park", "jingan", "nanjing_road", "bund", "lujiazui", "century_ave", "longyang", "zhangjiang", "pvg"] },
       { code: "M3",   num: "3",     name: "METRO LINE 3 地铁3号线",           color: "#eab308", dark: "#854d0e", districts: ["hongkou", "zhongshan_park", "xuhui"] },
       { code: "M4",   num: "4",     name: "METRO LINE 4 地铁4号线(环线)",      color: "#7e22ce", dark: "#4c1d95", districts: ["hongkou", "zhongshan_park", "lujiazui", "century_ave", "xuhui", "jingan"] },
-      { code: "M5",   num: "5",     name: "METRO LINE 5 地铁5号线",           color: "#a855f7", dark: "#581c87", districts: ["xuhui"] },
+      { code: "M5",   num: "5",     name: "METRO LINE 5 地铁5号线(交大/金山)", color: "#a855f7", dark: "#581c87", districts: ["xuhui", "sjtu", "legoland"] },
       { code: "M6",   num: "6",     name: "METRO LINE 6 地铁6号线",           color: "#db2777", dark: "#831843", districts: ["lujiazui", "century_ave", "expo"] },
       { code: "M7",   num: "7",     name: "METRO LINE 7 地铁7号线",           color: "#f97316", dark: "#9a3412", districts: ["jingan", "expo", "longyang"] },
-      { code: "M8",   num: "8",     name: "METRO LINE 8 地铁8号线",           color: "#0ea5e9", dark: "#0369a1", districts: ["yangpu", "hongkou", "bund", "expo"] },
+      { code: "M8",   num: "8",     name: "METRO LINE 8 地铁8号线(人民广场)",  color: "#0ea5e9", dark: "#0369a1", districts: ["yangpu", "hongkou", "nanjing_road", "bund", "expo"] },
       { code: "M9",   num: "9",     name: "METRO LINE 9 地铁9号线",           color: "#38bdf8", dark: "#0369a1", districts: ["xuhui", "lujiazui", "century_ave"] },
-      { code: "M10",  num: "10",    name: "METRO LINE 10 地铁10号线",         color: "#c084fc", dark: "#6b21a8", districts: ["hongqiao", "xuhui", "bund", "hongkou", "yangpu"] },
-      { code: "M11",  num: "11",    name: "METRO LINE 11 地铁11号线(迪士尼)",  color: "#881337", dark: "#4c0519", districts: ["xuhui", "expo"] },
+      { code: "M10",  num: "10",    name: "METRO LINE 10 地铁10号线(豫园/新天地/复旦)", color: "#c084fc", dark: "#6b21a8", districts: ["hongqiao", "xuhui", "xintiandi", "yuyuan", "nanjing_road", "bund", "hongkou", "yangpu", "fudan"] },
+      { code: "M11",  num: "11",    name: "METRO LINE 11 地铁11号线(迪士尼)",  color: "#881337", dark: "#4c0519", districts: ["xuhui", "expo", "disneyland"] },
       { code: "M12",  num: "12",    name: "METRO LINE 12 地铁12号线",         color: "#0f766e", dark: "#134e4a", districts: ["xuhui", "jingan", "hongkou"] },
-      { code: "M13",  num: "13",    name: "METRO LINE 13 地铁13号线",         color: "#ec4899", dark: "#831843", districts: ["jingan", "expo", "zhangjiang"] },
-      { code: "M14",  num: "14",    name: "METRO LINE 14 地铁14号线",         color: "#854d0e", dark: "#422006", districts: ["jingan", "bund", "lujiazui"] },
-      { code: "M15",  num: "15",    name: "METRO LINE 15 地铁15号线",         color: "#a8a29e", dark: "#44403c", districts: ["hongqiao", "xuhui"] },
+      { code: "M13",  num: "13",    name: "METRO LINE 13 地铁13号线(新天地)",  color: "#ec4899", dark: "#831843", districts: ["jingan", "xintiandi", "expo", "zhangjiang"] },
+      { code: "M14",  num: "14",    name: "METRO LINE 14 地铁14号线(豫园)",    color: "#854d0e", dark: "#422006", districts: ["jingan", "yuyuan", "bund", "lujiazui"] },
+      { code: "M15",  num: "15",    name: "METRO LINE 15 地铁15号线(交大闵行)", color: "#a8a29e", dark: "#44403c", districts: ["hongqiao", "xuhui", "sjtu"] },
       { code: "M16",  num: "16",    name: "METRO LINE 16 地铁16号线",         color: "#14b8a6", dark: "#115e59", districts: ["longyang", "zhangjiang"] },
-      { code: "M17",  num: "17",    name: "METRO LINE 17 地铁17号线",         color: "#b45309", dark: "#78350f", districts: ["hongqiao"] },
-      { code: "M18",  num: "18",    name: "METRO LINE 18 地铁18号线",         color: "#d97706", dark: "#78350f", districts: ["yangpu", "longyang"] },
+      { code: "M17",  num: "17",    name: "METRO LINE 17 地铁17号线(朱家角古镇)", color: "#b45309", dark: "#78350f", districts: ["zhujiajiao", "hongqiao"] },
+      { code: "M18",  num: "18",    name: "METRO LINE 18 地铁18号线(复旦)",    color: "#d97706", dark: "#78350f", districts: ["fudan", "yangpu", "longyang"] },
       { code: "PJ",   num: "浦江",   name: "PUJIANG LINE 浦江线",              color: "#64748b", dark: "#334155", districts: ["expo"] }
     ];
 
@@ -3064,17 +3406,17 @@
         metroStationKind: "underground",
         landmarkStyle: "shanghai_lujiazui", landmarkLabel: "🏙️ SHANGHAI TOWER 632m • 陆家嘴三件套",
         stationStyle: "intl_shanghai_metro", stationLabel: "陆家嘴 地下站 • M2/M14", metroLineCode: "M2", metroLineColor: "#16a34a",
-        shopDoor: { shopId: "sh_ifc_mall", label: "🏬 国金中心 IFC MALL • % ARABICA", awning: "#0284c7", storeColor: "#0f172a", displayKind: "mall" },
+        shopDoor: { shopId: "sh_ifc_mall", label: "🏙️ 上海中心大厦 632M • 朵云书院 & IFC", awning: "#0284c7", storeColor: "#0f172a", displayKind: "mall" },
         storefronts: {
-          nwSign: "🏬 上海国金中心 • SHANGHAI IFC MALL",
+          nwSign: "🏙️ 上海中心大厦 632M • SHANGHAI TOWER",
           nwAccent: "#0284c7",
-          swLeft: { label: "🏦 汇丰 HSBC • 中国银行", color: "#1e3a8a", kind: "glass" },
+          swLeft: { label: "🏢 上海环球金融中心 SWFC 492M", color: "#0369a1", kind: "glass" },
           swRight: { label: "☕ % ARABICA • MANNER", color: "#18181b", kind: "cafe" },
-          seLeft: { label: "🏬 正大广场 SUPER BRAND", color: "#0369a1", kind: "mall" },
-          seRight: { label: "🍎 APPLE 浦东旗舰店", color: "#334155", kind: "glass" }
+          seLeft: { label: "🗼 东方明珠 468M ORIENTAL PEARL", color: "#ec4899", kind: "mall" },
+          seRight: { label: "🏢 金茂大厦 420M JIN MAO TOWER", color: "#334155", kind: "glass" }
         },
         streets: { ew: "世纪大道 Century Ave", ns: "陆家嘴环路 Lujiazui Ring", stop: "陆家嘴地下站 (M2/M14 地下出入口)" },
-        water: { name: "HUANGPU RIVER 黄浦江", color: "#0369a1", bridgeName: "🌉 LUJIAZUI RIVERSIDE 滨江" },
+        water: null,
         highway: SH_HW_YANAN, profile: SH_GLASS_PROF
       },
       {
@@ -3095,7 +3437,7 @@
           seRight: { label: "🎷 老爵士酒吧 JAZZ BAR", color: "#064e3b", kind: "cafe" }
         },
         streets: { ew: "南京东路 Nanjing E. Rd", ns: "中山东一路 The Bund", stop: "南京东路 / 人民广场地下站 (M1/M2/M8/M10)" },
-        water: { name: "HUANGPU RIVER 黄浦江", color: "#0369a1", bridgeName: "🌉 YAN'AN TUNNEL 外滩江畔" },
+        water: null,
         highway: SH_HW_YANAN, profile: SH_BUND_PROF
       },
       {
@@ -3263,7 +3605,7 @@
           seRight: { label: "☕ 滨江咖啡慢跑道 RIVERSIDE", color: "#1c1917", kind: "cafe" }
         },
         streets: { ew: "世博大道 Expo Ave", ns: "上南路 Shangnan Rd", stop: "中华艺术宫 / 东方体育中心地下站 (M6/M7/M8/M11)" },
-        water: { name: "HUANGPU RIVER 黄浦江", color: "#0369a1", bridgeName: "🌉 LUPU BRIDGE 卢浦大桥" },
+        water: null,
         highway: SH_HW_INNER, profile: SH_EXPO_PROF
       },
       {
@@ -3272,7 +3614,7 @@
         ringZone: "中环/内环 • 长宁中山公园",
         metroLines: ["M2", "M3", "M4"],
         metroStationKind: "elevated",
-        landmarkStyle: "shanghai_jingan", landmarkLabel: "🌳 ZHONGSHAN PARK • 龙之梦 M2/M3/M4",
+        landmarkStyle: "shanghai_zhongshan", landmarkLabel: "🌳 ZHONGSHAN PARK • 龙之梦 & 中山公园",
         stationStyle: "intl_shanghai_metro", stationLabel: "中山公园 高架/地下站 • M2/M3/M4", metroLineCode: "M3", metroLineColor: "#eab308",
         shopDoor: { shopId: "sh_zhongshan_mall", label: "🏬 龙之梦购物中心 CLOUD NINE MALL", awning: "#a16207", storeColor: "#1e1b4b", displayKind: "mall" },
         storefronts: {
@@ -3293,7 +3635,7 @@
         ringZone: "内环内 • 浦东世纪大道",
         metroLines: ["M2", "M4", "M6", "M9"],
         metroStationKind: "underground",
-        landmarkStyle: "shanghai_lujiazui", landmarkLabel: "🚇 CENTURY AVE • 4-LINE MEGA HUB (M2/M4/M6/M9)",
+        landmarkStyle: "shanghai_century_sundial", landmarkLabel: "☀️ CENTURY AVE • 东方之光日晷 (M2/M4/M6/M9)",
         stationStyle: "intl_shanghai_metro", stationLabel: "世纪大道 四线地下枢纽 • M2/M4/M6/M9", metroLineCode: "M4", metroLineColor: "#7e22ce",
         shopDoor: { shopId: "sh_century_link", label: "🏬 世纪汇广场 CENTURY LINK • 1192弄", awning: "#db2777", storeColor: "#0f172a", displayKind: "mall" },
         storefronts: {
@@ -3307,6 +3649,174 @@
         streets: { ew: "世纪大道 Century Ave", ns: "东方路 Dongfang Rd", stop: "世纪大道四线换乘站 (M2/M4/M6/M9)" },
         water: null,
         highway: SH_HW_INNER, profile: SH_GLASS_PROF
+      },
+      {
+        col: 3, row: 1, code: "FD", major: true,
+        id: "fudan", shortLabel: "复旦 FUDAN UNIV", enName: "FUDAN UNIVERSITY • HANDAN CAMPUS", zhName: "复旦大学 • 邯郸校区 & 光华双子楼",
+        ringZone: "中环高架 • 杨浦邯郸路",
+        metroLines: ["M10", "M18"],
+        metroStationKind: "underground",
+        landmarkStyle: "shanghai_fudan", landmarkLabel: "🎓 FUDAN UNIV • 复旦光华楼",
+        stationStyle: "intl_shanghai_metro", stationLabel: "复旦大学 地下站 • M18/M10", metroLineCode: "M18", metroLineColor: "#d97706",
+        shopDoor: { shopId: "sh_fudan_campus", label: "🎓 复旦旦苑餐厅 & 光华书吧", awning: "#2563eb", storeColor: "#1e3a8a", displayKind: "books" },
+        storefronts: {
+          nwSign: "🎓 复旦大学 • 光华双子楼 & 旦苑",
+          nwAccent: "#2563eb",
+          swLeft: { label: "🏛️ 相辉堂 XIANGHUI HALL 1919", color: "#991b1b", kind: "heritage" },
+          swRight: { label: "📚 复旦旧书店 & 鹿鸣书店", color: "#1e3a8a", kind: "books" },
+          seLeft: { label: "🏢 光华楼西辅楼 GUANGHUA HALL", color: "#1d4ed8", kind: "glass" },
+          seRight: { label: "☕ 国权路银杏咖啡 GINKGO CAFÉ", color: "#78350f", kind: "cafe" }
+        },
+        streets: { ew: "邯郸路 Handan Rd", ns: "国权路 Guoquan Rd", stop: "复旦大学站 (M18 / M10 国权路)" },
+        water: null,
+        highway: SH_HW_MIDDLE, profile: SH_XUHUI_PROF
+      },
+      {
+        col: 3, row: 6, code: "SJTU", major: true,
+        id: "sjtu", shortLabel: "上海交大 SJTU", enName: "SHANGHAI JIAO TONG UNIVERSITY (SIYUAN GATE)", zhName: "上海交通大学 • 思源门 & 1896南洋公学",
+        ringZone: "中环南 / 闵行东川路 • 交大校区",
+        metroLines: ["M5", "M15"],
+        metroStationKind: "elevated",
+        landmarkStyle: "shanghai_sjtu", landmarkLabel: "🎓 SJTU • 上海交通大学思源门",
+        stationStyle: "intl_shanghai_metro", stationLabel: "东川路 / 交大站 • M5/M15", metroLineCode: "M5", metroLineColor: "#a855f7",
+        shopDoor: { shopId: "sh_sjtu_campus", label: "🎓 交大思源书屋 & 东川路咖啡", awning: "#b91c1c", storeColor: "#7f1d1d", displayKind: "books" },
+        storefronts: {
+          nwSign: "🎓 上海交通大学 • 思源门 & 包玉刚图书馆",
+          nwAccent: "#b91c1c",
+          swLeft: { label: "📚 包玉刚图书馆 SJTU LIBRARY", color: "#7f1d1d", kind: "books" },
+          swRight: { label: "🤖 交大人工智能研究院 AI INST.", color: "#0369a1", kind: "tech" },
+          seLeft: { label: "🏛️ 菁菁堂 JINGJING AUDITORIUM", color: "#991b1b", kind: "heritage" },
+          seRight: { label: "🧋 东川路学霸奶茶 DONGCHUAN TEA", color: "#78350f", kind: "cafe" }
+        },
+        streets: { ew: "东川路 Dongchuan Rd", ns: "沧源路 Cangyuan Rd", stop: "东川路 / 紫竹高新区站 (M5 / M15)" },
+        water: null,
+        highway: SH_HW_MIDDLE, profile: SH_XUHUI_PROF
+      },
+      {
+        col: 8, row: 5, code: "DISNEY", major: true,
+        id: "disneyland", shortLabel: "迪士尼 DISNEYLAND", enName: "SHANGHAI DISNEYLAND RESORT (PUDONG)", zhName: "上海迪士尼度假区 • 奇幻童话城堡",
+        ringZone: "外环东南 • 浦东川沙迪士尼",
+        metroLines: ["M11"],
+        metroStationKind: "underground",
+        landmarkStyle: "shanghai_disneyland", landmarkLabel: "🏰 SHANGHAI DISNEYLAND • 迪士尼城堡",
+        stationStyle: "intl_shanghai_metro", stationLabel: "🏰 迪士尼站 • 地铁11号线总站", metroLineCode: "M11", metroLineColor: "#881337",
+        shopDoor: { shopId: "sh_disneyland_town", label: "🏰 迪士尼小镇 DISNEYTOWN • 奇妙商店", awning: "#ec4899", storeColor: "#1e1b4b", displayKind: "luxury" },
+        storefronts: {
+          nwSign: "🏰 上海迪士尼小镇 • WORLD OF DISNEY",
+          nwAccent: "#ec4899",
+          swLeft: { label: "🏍️ 创极速光轮 TRON LIGHTCYCLE", color: "#0284c7", kind: "tech" },
+          swRight: { label: "🐾 疯狂动物城 ZOOTOPIA LAND", color: "#d97706", kind: "mall" },
+          seLeft: { label: "🎆 奇想花园 FANTASIA GARDENS", color: "#db2777", kind: "heritage" },
+          seRight: { label: "🍰 迪士尼小镇美食廊 DISNEYTOWN", color: "#7c3aed", kind: "cafe" }
+        },
+        streets: { ew: "申迪西路 Shendi W. Rd", ns: "迪士尼大道 Disney Ave", stop: "迪士尼地铁总站 (M11 迪士尼专线)" },
+        water: null,
+        highway: SH_HW_OUTER, profile: SH_EXPO_PROF
+      },
+      {
+        col: 0, row: 6, code: "LEGO", major: true,
+        id: "legoland", shortLabel: "乐高乐园 LEGOLAND", enName: "SHANGHAI LEGOLAND RESORT (JINSHAN)", zhName: "上海乐高乐园度假区 • 金山枫泾",
+        ringZone: "外环西南 • 金山枫泾乐高乐园",
+        metroLines: ["M5"],
+        metroStationKind: "elevated",
+        landmarkStyle: "shanghai_legoland", landmarkLabel: "🧱 SHANGHAI LEGOLAND • 乐高乐园",
+        stationStyle: "intl_shanghai_metro", stationLabel: "🧱 金山乐高乐园站 • M5/金山快线", metroLineCode: "M5", metroLineColor: "#a855f7",
+        shopDoor: { shopId: "sh_legoland_shop", label: "🧱 乐高大商店 THE BIG SHOP • 乐高乐园", awning: "#eab308", storeColor: "#b91c1c", displayKind: "mall" },
+        storefronts: {
+          nwSign: "🧱 上海乐高乐园 • THE BIG SHOP 乐高大商店",
+          nwAccent: "#dc2626",
+          swLeft: { label: "🐵 悟空小侠主题区 MONKIE KID", color: "#ca8a04", kind: "mall" },
+          swRight: { label: "🎢 乐高巨龙过山车 DRAGON COASTER", color: "#16a34a", kind: "tech" },
+          seLeft: { label: "🏨 乐高主题酒店 LEGOLAND HOTEL", color: "#2563eb", kind: "mall" },
+          seRight: { label: "🧱 创想世界 BRICKTOPIA CAFÉ", color: "#dc2626", kind: "cafe" }
+        },
+        streets: { ew: "乐纷路 Lefen Rd", ns: "亭枫公路 Tingfeng Rd", stop: "金山北 / 乐高乐园快线站 (M5南延)" },
+        water: null,
+        highway: SH_HW_OUTER, profile: SH_EXPO_PROF
+      },
+      {
+        col: 4, row: 4, code: "YU", major: true,
+        id: "yuyuan", shortLabel: "豫园 YUYUAN", enName: "YU GARDEN • CITY GOD TEMPLE & NINE-TURN BRIDGE", zhName: "豫园 • 城隍庙 & 九曲桥湖心亭 (老城厢)",
+        ringZone: "内环内 • 黄浦老城厢",
+        metroLines: ["M10", "M14"],
+        metroStationKind: "underground",
+        landmarkStyle: "shanghai_yuyuan", landmarkLabel: "🏮 YU GARDEN • 豫园湖心亭 & 九曲桥",
+        stationStyle: "intl_shanghai_metro", stationLabel: "🏮 豫园 地下站 • M10/M14", metroLineCode: "M10", metroLineColor: "#c084fc",
+        shopDoor: { shopId: "sh_yuyuan_teahouse", label: "🏮 豫园湖心亭茶楼 & 南翔馒头店", awning: "#eab308", storeColor: "#7f1d1d", displayKind: "yuyuan_ming" },
+        storefronts: {
+          nwSign: "🏮 豫园商城 • 湖心亭茶楼 & 南翔馒头店",
+          nwAccent: "#eab308",
+          swLeft: { label: "🏯 城隍庙 CITY GOD TEMPLE", color: "#991b1b", kind: "yuyuan_ming" },
+          swRight: { label: "🥟 南翔馒头店 NANXIANG BUNS", color: "#b45309", kind: "yuyuan_ming" },
+          seLeft: { label: "🏮 豫园灯会九曲桥九狮楼", color: "#dc2626", kind: "yuyuan_ming" },
+          seRight: { label: "🍵 绿波廊老字号 LÜBOLANG", color: "#78350f", kind: "yuyuan_ming" }
+        },
+        streets: { ew: "方浜中路 Fangbang M. Rd", ns: "福佑路 Fuyou Rd", stop: "豫园地下站 (M10 / M14 老城厢)" },
+        water: null,
+        highway: SH_HW_INNER, profile: SH_XUHUI_PROF
+      },
+      {
+        col: 3, row: 5, code: "XTD", major: true,
+        id: "xintiandi", shortLabel: "新天地 XINTIANDI", enName: "XINTIANDI • 1920s SHIKUMEN LANES", zhName: "新天地 • 百年石库门 & 兴业路 (内环内)",
+        ringZone: "内环内 • 黄浦新天地",
+        metroLines: ["M1", "M10", "M13"],
+        metroStationKind: "underground",
+        landmarkStyle: "shanghai_xintiandi", landmarkLabel: "🧱 XINTIANDI • 新天地石库门",
+        stationStyle: "intl_shanghai_metro", stationLabel: "🧱 新天地 / 一大会址 • M1/M10/M13", metroLineCode: "M13", metroLineColor: "#ec4899",
+        shopDoor: { shopId: "sh_xintiandi_bistro", label: "🧱 新天地石库门微风酒馆 & 咖啡廊", awning: "#d97706", storeColor: "#451a03", displayKind: "shikumen" },
+        storefronts: {
+          nwSign: "🧱 上海新天地 • SHIKUMEN COURTYARD BISTRO",
+          nwAccent: "#d97706",
+          swLeft: { label: "🏛️ 中共一大会址 1ST CPC SITE", color: "#991b1b", kind: "shikumen" },
+          swRight: { label: "🥂 新天地北里石库门露台", color: "#78350f", kind: "shikumen" },
+          seLeft: { label: "🛍️ 新天地时尚 XINTIANDI STYLE", color: "#b45309", kind: "shikumen" },
+          seRight: { label: "☕ 太平桥石库门精品咖啡", color: "#451a03", kind: "shikumen" }
+        },
+        streets: { ew: "太仓路 Taicang Rd", ns: "兴业路 Xingye Rd", stop: "一大会址·新天地地下站 (M1 / M10 / M13)" },
+        water: null,
+        highway: SH_HW_INNER, profile: SH_XUHUI_PROF
+      },
+      {
+        col: 2, row: 4, code: "NJ", major: true,
+        id: "nanjing_road", shortLabel: "南京路步行街", enName: "NANJING ROAD PEDESTRIAN STREET (WING ON)", zhName: "南京路步行街 • 永安百货 & 第一食品",
+        ringZone: "内环中心 • 中华商业第一街",
+        metroLines: ["M1", "M2", "M8", "M10"],
+        metroStationKind: "underground",
+        landmarkStyle: "shanghai_nanjing_rd", landmarkLabel: "🛍️ NANJING RD • 南京路步行街",
+        stationStyle: "intl_shanghai_metro", stationLabel: "🛍️ 南京东路 / 人民广场 • M1/M2/M8/M10", metroLineCode: "M2", metroLineColor: "#16a34a",
+        shopDoor: { shopId: "sh_nanjing_foodhall", label: "🛍️ 南京路第一食品商店 & 永安百货", awning: "#dc2626", storeColor: "#7f1d1d", displayKind: "nanjing_neon" },
+        storefronts: {
+          nwSign: "🛍️ 南京路步行街 • 第一食品商店 & 永安百货",
+          nwAccent: "#dc2626",
+          swLeft: { label: "🏬 永安百货 WING ON 1918", color: "#991b1b", kind: "nanjing_neon" },
+          swRight: { label: "🍡 沈大成老字号 SHENDACHENG", color: "#b45309", kind: "nanjing_neon" },
+          seLeft: { label: "🏬 新世界城 NEW WORLD CITY", color: "#1d4ed8", kind: "nanjing_neon" },
+          seRight: { label: "🍬 M&M'S 豆 & 大白兔旗舰店", color: "#db2777", kind: "nanjing_neon" }
+        },
+        streets: { ew: "南京东路步行街 Nanjing E. Pedestrian Rd", ns: "西藏中路 Xizang M. Rd", stop: "人民广场 / 南京东路步行街站 (M1/M2/M8/M10)" },
+        water: null,
+        highway: SH_HW_INNER, profile: SH_BUND_PROF
+      },
+      {
+        col: 0, row: 4, code: "ZJJ", major: true,
+        id: "zhujiajiao", shortLabel: "朱家角古镇", enName: "ZHUJIAJIAO ANCIENT WATER TOWN (1571 FANGSHENG BRIDGE)", zhName: "朱家角古镇 • 放生桥 & 江南水乡乌篷船 (青浦)",
+        ringZone: "青浦外环外 • 千年江南水乡古镇",
+        metroLines: ["M17"],
+        metroStationKind: "elevated",
+        landmarkStyle: "shanghai_zhujiajiao", landmarkLabel: "🏮 ZHUJIAJIAO • 朱家角古镇放生桥",
+        stationStyle: "intl_shanghai_ancient", stationLabel: "🏮 朱家角古镇站 • 地铁17号线", metroLineCode: "M17", metroLineColor: "#b45309",
+        shopDoor: { shopId: "sh_zhujiajiao_teahouse", label: "🏮 阿婆茶楼 & 北大街朱家角肉粽", awning: "#0f766e", storeColor: "#1c1917", displayKind: "ancient_jiangnan" },
+        storefronts: {
+          nwSign: "🏮 朱家角阿婆茶楼 • 放生桥古街",
+          nwAccent: "#0f766e",
+          swLeft: { label: "🏯 课植园 KEZHI ANCIENT GARDEN", color: "#0f766e", kind: "ancient_jiangnan", canalFront: true },
+          swRight: { label: "🏮 大清邮局 QING POST 1903", color: "#78350f", kind: "ancient_jiangnan", canalFront: true },
+          seLeft: { label: "🚣 漕港河乌篷船码头 CANAL PIER", color: "#115e59", kind: "ancient_jiangnan", canalFront: true },
+          seRight: { label: "🍙 北大街明清古街 • 扎肉粽子", color: "#92400e", kind: "ancient_jiangnan", canalFront: true }
+        },
+        streets: { ew: "北大街明清古街 North Ancient St", ns: "漕河街 Caohe Canal St", stop: "朱家角古镇站 (地铁17号线直达古镇)" },
+        water: null,
+        highway: SH_HW_OUTER, profile: SH_ANCIENT_PROF
       }
     ];
 
@@ -3379,16 +3889,20 @@
     addNS(4, 0, 7, SH_HW_NS);
     // 6. S1 YINGBIN EXPY & SHANGHAI MAGLEV 431 km/h CORRIDOR: Longyang Rd (6,4, 内环SE) -> 中环 (7,4) -> S20 外环 (8,4) -> S1 Coastal Viaduct (9,4) -> PVG Airport (10,4, 外环外!)
     addEW(6, 10, 4, SH_HW_S1);
-    // 7. Inner Connections for Xuhui (3,4) <-> Nanpu (4,4) <-> Longyang (6,4) & Lujiazui (5,3) <-> Expo (5,5)!
+    // 7. Inner Connections for Xuhui (3,4) <-> Yuyuan (4,4) <-> Longyang (6,4), Zhujiajiao (0,4) <-> Nanjing Rd (2,4), Lujiazui (5,3) <-> Expo (5,5), SJTU (3,6), Disneyland (8,5) & LEGOLAND Jinshan (0,6)!
+    addEW(0, 3, 4, SH_HW_OUTER);
     addEW(3, 6, 4, SH_HW_INNER);
     addNS(5, 2, 6, SH_HW_INNER);
+    addNS(3, 5, 7, SH_HW_MIDDLE);
+    addEW(6, 8, 5, SH_HW_OUTER);
+    addEW(0, 2, 6, SH_HW_OUTER);
+    addNS(0, 3, 6, SH_HW_OUTER);
 
     // Real Geographic Huangpu River (黄浦江) & East China Sea (东海) Water Cells!
     const countrysideLakes = {
       "5_0": { name: "HUANGPU RIVER 黄浦江 • 吴淞口", color: "#0369a1" },
       "5_1": { name: "HUANGPU RIVER 黄浦江 • 杨浦大桥", color: "#0369a1" },
       "5_2": { name: "HUANGPU RIVER 黄浦江 • 陆家嘴北", color: "#0369a1" },
-      "4_4": { name: "HUANGPU RIVER 黄浦江 • 南浦大桥", color: "#0369a1" },
       "4_5": { name: "HUANGPU RIVER 黄浦江 • 卢浦大桥", color: "#0369a1" },
       "4_6": { name: "HUANGPU RIVER 黄浦江 • 中环南", color: "#0369a1" },
       "4_7": { name: "HUANGPU RIVER 黄浦江 • 徐浦大桥", color: "#0369a1" },
@@ -3469,10 +3983,16 @@
       accent: "#22c55e", bg: "#3d6b35"
     },
     {
-      zoneId: 8, kind: "ski_peak", width: 2450, minZ: 376, maxZ: 716, wallZ: 376,
-      zoomGround: 0.88, zoomAir: 0.82, flag: "🇨🇭",
-      title: "MOUNT TITLIS 3,020M • SKI", subTitle: "OBWALDEN GLACIER PISTE",
+      zoneId: 8, kind: "ski_peak", width: 3400, minZ: 376, maxZ: 716, wallZ: 376,
+      zoomGround: 0.86, zoomAir: 0.78, flag: "🇨🇭",
+      title: "MOUNT TITLIS 3,020M • SKI RESORT", subTitle: "ROTAIR GONDOLA & ICE FLYER SKI LIFT",
       accent: "#38bdf8", bg: "#c8e0f4"
+    },
+    {
+      zoneId: 144, kind: "tahoe_ski", width: 3400, minZ: 376, maxZ: 716, wallZ: 376,
+      zoomGround: 0.86, zoomAir: 0.78, flag: "🇺🇸",
+      title: "LAKE TAHOE 2,700M • SKI RESORT", subTitle: "HEAVENLY GONDOLA & KT-22 CHAIRLIFT",
+      accent: "#0284c7", bg: "#bae6fd"
     },
     {
       zoneId: 9, kind: "paraglide", width: 2450, minZ: 376, maxZ: 726, wallZ: 376,
@@ -3559,6 +4079,91 @@
     SPECIAL_ARENA_BY_ZONE[aCfg.zoneId] = aCfg;
   }
 
+  // Shared Layout & Catenary Height Physics for the Interactive 3D Alpine Ski Resort (Zone 8: Mount Titlis 3,020m)!
+  const SKI_RESORT_LAYOUT = {
+    width: 3400,
+    gondola: {
+      valleyX: 340,
+      summitX: 3080,
+      z: 396,
+      cableZUp: 382,
+      cableZDown: 410,
+      pylons: [580, 1150, 1720, 2290, 2840],
+      towerH: 205,
+      stations: [
+        { id: "gondola_valley", kind: "gondola", x: 340, z: 438, toX: 3080, dir: 1, altStart: 1800, altEnd: 3020, label: "🚡 TITLIS ROTAIR • TALSTATION", prompt: "🚡 BOARD GONDOLA UP TO 3,020M [E]" },
+        { id: "gondola_summit", kind: "gondola", x: 3080, z: 438, toX: 340, dir: -1, altStart: 3020, altEnd: 1800, label: "🚡 TITLIS ROTAIR • SUMMIT 3,020M", prompt: "🚡 BOARD GONDOLA DOWN TO VALLEY [E]" }
+      ]
+    },
+    chairlift: {
+      bottomX: 960,
+      topX: 2520,
+      z: 454,
+      cableZUp: 442,
+      cableZDown: 466,
+      towers: [1130, 1520, 1910, 2300],
+      towerH: 132,
+      stations: [
+        { id: "chair_bottom", kind: "chairlift", x: 960, z: 486, toX: 2520, dir: 1, altStart: 2100, altEnd: 2880, label: "🪑 ICE FLYER SKI LIFT • BASE", prompt: "🪑 BOARD SKI LIFT UP SLOPE [E]" },
+        { id: "chair_top", kind: "chairlift", x: 2520, z: 486, toX: 960, dir: -1, altStart: 2880, altEnd: 2100, label: "🪑 ICE FLYER SKI LIFT • TOP", prompt: "🪑 BOARD SKI LIFT DOWN SLOPE [E]" }
+      ]
+    },
+    skiRack: { x: 520, z: 422 },
+    slalomGates: [
+      { id: "sg1", x: 1120, z: 575, color: "#dc2626" },
+      { id: "sg2", x: 1420, z: 642, color: "#2563eb" },
+      { id: "sg3", x: 1720, z: 562, color: "#dc2626" },
+      { id: "sg4", x: 2020, z: 645, color: "#2563eb" },
+      { id: "sg5", x: 2320, z: 568, color: "#dc2626" },
+      { id: "sg6", x: 2660, z: 632, color: "#2563eb" }
+    ],
+    snowCannons: [
+      { x: 1040, z: 702 },
+      { x: 1840, z: 702 },
+      { x: 2680, z: 702 }
+    ],
+    pisteSigns: [
+      { x: 820, z: 516, num: "12", color: "#0284c7" },
+      { x: 1580, z: 516, num: "15", color: "#dc2626" },
+      { x: 2420, z: 516, num: "20", color: "#0f172a" }
+    ]
+  };
+
+  // Smooth Catenary Cable Height along the Gondola or Chairlift span between stations & steel pylons!
+  function getSkiCableHeightAt(kind, wx) {
+    const cfg = kind === "gondola" ? SKI_RESORT_LAYOUT.gondola : SKI_RESORT_LAYOUT.chairlift;
+    const xStart = kind === "gondola" ? cfg.valleyX : cfg.bottomX;
+    const xEnd = kind === "gondola" ? cfg.summitX : cfg.topX;
+    const pts = [
+      { x: xStart, h: kind === "gondola" ? 86 : 74 },
+      ...(kind === "gondola" ? cfg.pylons : cfg.towers).map((px, idx) => ({
+        x: px,
+        h: (kind === "gondola" ? 182 : 122) + idx * (kind === "gondola" ? 10 : 5)
+      })),
+      { x: xEnd, h: kind === "gondola" ? 86 : 74 }
+    ];
+    if (wx <= pts[0].x) return pts[0].h;
+    if (wx >= pts[pts.length - 1].x) return pts[pts.length - 1].h;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
+      if (wx >= a.x && wx <= b.x) {
+        const f = (wx - a.x) / Math.max(1, b.x - a.x);
+        const lin = a.h + (b.h - a.h) * f;
+        const sag = Math.sin(f * Math.PI) * (kind === "gondola" ? 14 : 9);
+        return lin - sag;
+      }
+    }
+    return kind === "gondola" ? 180 : 120;
+  }
+
+  // Additional Alpine & Sierra Nevada Ski Gondola Valley Stations directly feeding Mount Titlis (Zone 8) & Lake Tahoe (Zone 144)!
+  const ALPINE_SKI_GONDOLA_VALLEYS = [
+    { hostZoneId: 93, targetZoneId: 8,   ox: 334,  oz: 732, exitOffZ: 684, side: "south", label: "🚡 TITLIS ROTAIR GONDOLA • SKI RESORT", accentColor: "#dc2626", carpetColor: "#991b1b" },
+    { hostZoneId: 78, targetZoneId: 8,   ox: 334,  oz: 732, exitOffZ: 684, side: "south", label: "🚡 MATTERHORN GLACIER GONDOLA • SKI", accentColor: "#dc2626", carpetColor: "#991b1b" },
+    { hostZoneId: 80, targetZoneId: 8,   ox: 334,  oz: 732, exitOffZ: 684, side: "south", label: "🚡 CORVIGLIA SKI GONDOLA • 3,020M", accentColor: "#dc2626", carpetColor: "#991b1b" },
+    { hostZoneId: 143, targetZoneId: 144, ox: 1148, oz: 732, exitOffZ: 684, side: "south", label: "🚡 I-80 TAHOE SKI EXPRESS & GONDOLA", accentColor: "#1d4ed8", carpetColor: "#1e3a8a" }
+  ];
+
   // Physical 3D Building Entrance/Exit Portals linking EVERY Interior & Special Arena cleanly to its Host Open-World Swiss City!
   const SPECIAL_ARENA_HOST_MAP = {
     33: {
@@ -3640,6 +4245,14 @@
       exitLabel: "🚡 EXIT TO KRIENS / LUZERN",
       exitDoorX: 95, wallZ: 376,
       accentColor: "#0ea5e9", carpetColor: "#0369a1"
+    },
+    144: {
+      hostZoneId: 132, isIndoor: false,
+      ox: 1148, oz: 732, exitOffZ: 684, side: "south",
+      entryLabel: "🚡 LAKE TAHOE SKI GONDOLA & I-80 BUS",
+      exitLabel: "🚌 EXIT TO SF BAY AREA",
+      exitDoorX: 140, wallZ: 376,
+      accentColor: "#1d4ed8", carpetColor: "#1e3a8a"
     }
   };
 
@@ -3693,7 +4306,27 @@
         side: meta.side,
         label: meta.entryLabel,
         accentColor: meta.accentColor,
-        carpetColor: meta.carpetColor
+        carpetColor: meta.carpetColor,
+        isGondolaValley: arenaId === 8 || arenaId === 144
+      });
+    }
+    for (const vg of ALPINE_SKI_GONDOLA_VALLEYS) {
+      if (vg.hostZoneId !== zone.id) continue;
+      const tId = vg.targetZoneId || 8;
+      out.push({
+        id: `enter_ski_gondola_${zone.id}_${tId}`,
+        kind: "enter_arena",
+        arenaZoneId: tId,
+        targetZoneId: tId,
+        x: dist.ox + vg.ox,
+        z: dist.oz + vg.oz,
+        exitX: dist.ox + vg.ox,
+        exitZ: dist.oz + vg.exitOffZ,
+        side: vg.side,
+        label: vg.label,
+        accentColor: vg.accentColor,
+        carpetColor: vg.carpetColor,
+        isGondolaValley: true
       });
     }
     return out;
@@ -3718,6 +4351,8 @@
   let CORRIDOR_ADJ = SWISS_WORLD.corridorAdj;
   let CELL_EW_ROAD = SWISS_WORLD.cellEwRoad;
   let CELL_NS_ROAD = SWISS_WORLD.cellNsRoad;
+  let CELL_EW_RAIL = SWISS_WORLD.cellEwRail;
+  let CELL_NS_RAIL = SWISS_WORLD.cellNsRail;
   let CELL_HIGHWAY_EW = SWISS_WORLD.cellHighwayEw;
   let CELL_HIGHWAY_NS = SWISS_WORLD.cellHighwayNs;
   let ZONE_HIGHWAYS = SWISS_WORLD.zoneHighways;
@@ -3736,6 +4371,8 @@
     CORRIDOR_ADJ = next.corridorAdj;
     CELL_EW_ROAD = next.cellEwRoad;
     CELL_NS_ROAD = next.cellNsRoad;
+    CELL_EW_RAIL = next.cellEwRail || next.cellEwRoad;
+    CELL_NS_RAIL = next.cellNsRail || next.cellNsRoad;
     CELL_HIGHWAY_EW = next.cellHighwayEw;
     CELL_HIGHWAY_NS = next.cellHighwayNs;
     ZONE_HIGHWAYS = next.zoneHighways;
@@ -3900,9 +4537,9 @@
     if (DISTRICT_BY_CELL[ck] || COUNTRYSIDE_LAKES[ck]) return false;
     const hwEW = CELL_HIGHWAY_EW[ck];
     const hwNS = CELL_HIGHWAY_NS[ck];
-    const isHighAlps = r >= 8 || (c >= 15 && r >= 6) || (c >= 7 && c <= 14 && r >= 7);
+    const isHighAlps = isSwissHighAlpsCell(c, r);
     if (hwEW && isHighAlps && (hwEW.code === "A2" || hwEW.code === "A13" || hwEW.code === "A8")) return true;
-    if (hwNS && ((hwNS.code === "A2" && r >= 9) || (hwNS.code === "A13" && r >= 8))) return true;
+    if (hwNS && ((hwNS.code === "A2" && r >= 20) || (hwNS.code === "A13" && r >= 18))) return true;
     return false;
   }
 
@@ -3943,12 +4580,39 @@
     return { mode: "underground", altY: -24 };
   }
 
+  // Urban Zürich Europaallee Campus Expansion Tiles directly flanking Zone 2 (24,8) along the Zürich HB SBB Gleisfeld!
+  //   - (25, 8): East Europaallee / Europaplatz (Google EUR-A1 + Historic 1930 Sihlpost, Google EUR-B Europaallee 8, PH Zürich Baufeld A, Baufeld C Europaallee 21)
+  //   - (24, 8): Central Europaallee / Gustav-Gull-Platz [Zone 2] (Google EUR-D, Google EUR-F Europaallee 36, Google EUR-E, Google EUR-G Gustav-Gull-Turm)
+  //   - (23, 8): West Europaallee / Langstrasse Gateway (Historic 1966 SBB Stellwerk, Google EUR-H, Frame Cinema/Kosmos, 25hours Hotel Langstrasse)
+  function isEuropaalleeCorridorCell(c, r, regionId = ACTIVE_REGION_ID) {
+    return regionId === "switzerland" && r === 8 && (c === 23 || c === 25);
+  }
+  function isEuropaalleeStripCell(c, r, regionId = ACTIVE_REGION_ID) {
+    return regionId === "switzerland" && r === 8 && c >= 23 && c <= 25;
+  }
+  function getEuropaalleeCorridorBlocks(c, r) {
+    if (!isEuropaalleeCorridorCell(c, r)) return [];
+    const ox = c * TILE_W;
+    const oz = r * TILE_H;
+    const map =
+      c === 25
+        ? { nw: "europaallee_eur_b", ne: "europaallee_eur_a1", sw: "europaallee_baufeld_c", se: "europaallee_phzh_a" }
+        : { nw: "europaallee_eur_h", ne: "europaallee_stellwerk", sw: "europaallee_25hours", se: "europaallee_frame_cinema" };
+    return [
+      { id: `${c}_${r}_nw`, x: ox + 66,  z: oz + 108, w: 358, d: 162, h: 158, corner: "nw", campusKind: map.nw },
+      { id: `${c}_${r}_ne`, x: ox + 856, z: oz + 108, w: 388, d: 162, h: 158, corner: "ne", campusKind: map.ne },
+      { id: `${c}_${r}_sw`, x: ox + 66,  z: oz + 736, w: 358, d: 256, h: 152, corner: "sw", campusKind: map.sw, isSouth: true },
+      { id: `${c}_${r}_se`, x: ox + 856, z: oz + 736, w: 388, d: 256, h: 150, corner: "se", campusKind: map.se, isSouth: true }
+    ];
+  }
+
   // Returns true when countryside grid cell (c, r) carries a 3D Elevated High Bridge (高架桥: Swiss Autobahn / Bay Area Freeway)!
   // Highway Tunnel cells drop via smooth 220px ramps onto exact ground level (wy = 0) before entering the mountainside portal!
   function isElevatedViaductCell(c, r) {
     if (c < 0 || c >= GRID_COLS || r < 0 || r >= GRID_ROWS) return false;
     const ck = `${c}_${r}`;
     if (isHighwayTunnelCell(c, r)) return false;
+    if (isEuropaalleeCorridorCell(c, r)) return false;
     return !DISTRICT_BY_CELL[ck] && Boolean(CELL_HIGHWAY_EW[ck] || CELL_HIGHWAY_NS[ck]);
   }
 
@@ -4003,15 +4667,19 @@
       if (cc < 0 || cc >= GRID_COLS || rr < 0 || rr >= GRID_ROWS) return false;
       const k = `${cc}_${rr}`;
       const d = DISTRICT_BY_CELL[k];
-      if (d) return zones && zones[d.zoneId] ? hasSbbHeavyRail(zones[d.zoneId]) : true;
-      return Boolean(CELL_EW_ROAD[k]);
+      if (d) {
+        // Real Zürich Europaallee (Zone 2) borders the massive Zürich HB SBB Gleisfeld railway tracks along its entire North edge!
+        if (d.zoneId === 2 && ACTIVE_REGION_ID === "switzerland") return true;
+        return zones && zones[d.zoneId] ? hasSbbHeavyRail(zones[d.zoneId]) : true;
+      }
+      return Boolean(CELL_EW_RAIL[k]);
     };
     const cellNs = (cc, rr) => {
       if (cc < 0 || cc >= GRID_COLS || rr < 0 || rr >= GRID_ROWS) return false;
       const k = `${cc}_${rr}`;
       const d = DISTRICT_BY_CELL[k];
       if (d) return zones && zones[d.zoneId] ? hasSbbHeavyRail(zones[d.zoneId]) : true;
-      return Boolean(CELL_NS_ROAD[k]);
+      return Boolean(CELL_NS_RAIL[k]);
     };
     const ck = `${c}_${r}`;
     const dCur = DISTRICT_BY_CELL[ck];
@@ -4066,12 +4734,228 @@
     };
   }
 
-  // Exact Continuous 3D Roadway Surface Elevation (wy = 0 in cities/ground roads, smooth 0..44 ramp over 220px, flat wy = 44 on Elevated High Bridges!)
+  // === ORGANIC WINDING SWISS ROADS & CURVED ALPINE PASSES GEOMETRY ENGINE ===
+  // Provides C1-continuous, zero-boundary-slope sweeping S-curves, valley arcs & Alpine Pass curves
+  // across Swiss countryside Kantonsstrassen & Autobahns (and scenic CA-1 / I-280 Bay Area hills)
+  // so roads weave naturally instead of looking like sterile Manhattan straight lines!
+  function getCountrysideRoadCurveOffset(c, r, axis, localCoord, regionId = ACTIVE_REGION_ID) {
+    const none = { offset: 0, slope: 0, kind: "none", amp: 0 };
+    if (c < 0 || c >= GRID_COLS || r < 0 || r >= GRID_ROWS) return none;
+    const isSwiss = regionId === "switzerland";
+    const isScenicBay = regionId === "bay_area" && (isBayAreaRedwoodsCell(c, r) || isBayAreaGoldenHillsCell(c, r));
+    if (!isSwiss && !isScenicBay) return none;
+    const ck = `${c}_${r}`;
+    if (DISTRICT_BY_CELL[ck] || isEuropaalleeCorridorCell(c, r, regionId)) return none;
+    const conn = getCellRoadConnections(c, r);
+    const pureEW = axis === "x" && conn.connW && conn.connE && !conn.connN && !conn.connS;
+    const pureNS = axis === "z" && conn.connN && conn.connS && !conn.connW && !conn.connE;
+    if (!pureEW && !pureNS) return none;
+
+    const spanLen = axis === "x" ? TILE_W : TILE_H;
+    const u = Math.max(0, Math.min(1, localCoord / spanLen));
+    const sign = ((c * 3 + r * 5) % 2 === 0) ? 1 : -1;
+    const isElev = conn.isElevated;
+    const isLake = Boolean(COUNTRYSIDE_LAKES[ck]);
+    const hasRamp = axis === "x" ? (conn.rampW || conn.rampE) : (conn.rampN || conn.rampS);
+
+    let kind = "valley_arc";
+    let amp = 0;
+    if (isSwiss) {
+      const isAlps = isSwissHighAlpsCell(c, r);
+      if (isLake) {
+        kind = "valley_arc";
+        amp = sign * (isElev ? 56 : 74);
+      } else if (isAlps) {
+        kind = "alpine_pass";
+        amp = sign * (isElev ? 108 : 162);
+      } else if ((c + r) % 2 === 0) {
+        kind = "s_curve";
+        amp = sign * (isElev ? 92 : 138);
+      } else {
+        kind = "valley_arc";
+        amp = sign * (isElev ? 80 : 122);
+      }
+      if (hasRamp) amp *= 0.76;
+    } else {
+      // Scenic Bay Area CA-1 Pacific Coast Highway & I-280 Redwood Foothill sweeps
+      kind = (c + r) % 2 === 0 ? "s_curve" : "valley_arc";
+      amp = sign * (isElev ? 72 : 108);
+      if (hasRamp) amp *= 0.72;
+    }
+
+    const s1 = Math.sin(Math.PI * u);
+    const c1 = Math.cos(Math.PI * u);
+    let rawVal = 0;
+    let rawD = 0;
+    if (kind === "valley_arc") {
+      rawVal = amp * s1 * s1;
+      rawD = amp * Math.PI * Math.sin(2 * Math.PI * u);
+    } else {
+      const s2 = Math.sin(2 * Math.PI * u);
+      const c2 = Math.cos(2 * Math.PI * u);
+      rawVal = amp * s2 * s1;
+      rawD = amp * Math.PI * (2 * c2 * s1 + s2 * c1);
+    }
+    let finalVal = rawVal;
+    let finalD = rawD;
+    if (hasRamp) {
+      // Smooth cubic boundary envelope on viaduct ramps so ramp mouths meet city streets 100% straight!
+      finalVal = rawVal * s1;
+      finalD = rawD * s1 + rawVal * Math.PI * c1;
+    }
+    return { offset: finalVal, slope: finalD / spanLen, kind, amp: Math.abs(amp) };
+  }
+
+  // Exact O(1) Circular-Arc Sweeping Highway / Kantonsstrasse L-Turn Geometry for Countryside 90° Bends!
+  function getCountrysideLTurnSpec(c, r, regionId = ACTIVE_REGION_ID) {
+    if (c < 0 || c >= GRID_COLS || r < 0 || r >= GRID_ROWS) return null;
+    const ck = `${c}_${r}`;
+    if (DISTRICT_BY_CELL[ck]) return null;
+    const conn = getCellRoadConnections(c, r);
+    const oneEW = (conn.connW && !conn.connE) || (conn.connE && !conn.connW);
+    const oneNS = (conn.connN && !conn.connS) || (conn.connS && !conn.connN);
+    if (!oneEW || !oneNS) return null;
+
+    const ox = c * TILE_W;
+    const oz = r * TILE_H;
+    const rw = getLocalRoadWidthSpec(regionId);
+    const isElev = conn.isElevated;
+    const ewZ0 = isElev ? rw.viaEwZ0 : rw.gndEwZ0;
+    const ewZ1 = isElev ? rw.viaEwZ1 : rw.gndEwZ1;
+    const nsX0 = isElev ? rw.viaNsX0 : rw.gndNsX0;
+    const nsX1 = isElev ? rw.viaNsX1 : rw.gndNsX1;
+    const ewMidZ = (ewZ0 + ewZ1) * 0.5;
+    const nsMidX = (nsX0 + nsX1) * 0.5;
+    const halfEW = (ewZ1 - ewZ0) * 0.5;
+    const halfNS = (nsX1 - nsX0) * 0.5;
+    const halfW = (halfEW + halfNS) * 0.5;
+    const hasRamp = conn.rampW || conn.rampE || conn.rampN || conn.rampS;
+    const R = hasRamp ? 250 : 320;
+    const sx = conn.connE ? 1 : -1;
+    const sz = conn.connS ? 1 : -1;
+    const arcCx = ox + nsMidX + sx * R;
+    const arcCz = oz + ewMidZ + sz * R;
+    const pEW = { x: ox + nsMidX + sx * R, z: oz + ewMidZ };
+    const pNS = { x: ox + nsMidX, z: oz + ewMidZ + sz * R };
+    const edgeX = conn.connE ? ox + TILE_W : ox;
+    const edgeZ = conn.connS ? oz + TILE_H : oz;
+
+    const aEW = Math.atan2(pEW.z - arcCz, pEW.x - arcCx);
+    const aNS = Math.atan2(pNS.z - arcCz, pNS.x - arcCx);
+    let dA = aNS - aEW;
+    while (dA > Math.PI) dA -= Math.PI * 2;
+    while (dA < -Math.PI) dA += Math.PI * 2;
+
+    const elevAtEW = (wx) => {
+      if (!isElev) return 0;
+      if (conn.rampW) {
+        const d = wx - ox;
+        return d < VIADUCT_RAMP_LEN ? VIADUCT_DECK_H * Math.max(0, d / VIADUCT_RAMP_LEN) : VIADUCT_DECK_H;
+      }
+      if (conn.rampE) {
+        const d = ox + TILE_W - wx;
+        return d < VIADUCT_RAMP_LEN ? VIADUCT_DECK_H * Math.max(0, d / VIADUCT_RAMP_LEN) : VIADUCT_DECK_H;
+      }
+      return VIADUCT_DECK_H;
+    };
+    const elevAtNS = (wz) => {
+      if (!isElev) return 0;
+      if (conn.rampN) {
+        const d = wz - oz;
+        return d < VIADUCT_RAMP_LEN ? VIADUCT_DECK_H * Math.max(0, d / VIADUCT_RAMP_LEN) : VIADUCT_DECK_H;
+      }
+      if (conn.rampS) {
+        const d = oz + TILE_H - wz;
+        return d < VIADUCT_RAMP_LEN ? VIADUCT_DECK_H * Math.max(0, d / VIADUCT_RAMP_LEN) : VIADUCT_DECK_H;
+      }
+      return VIADUCT_DECK_H;
+    };
+
+    const sampleCenterline = (arcSteps = 12) => {
+      const pts = [];
+      // 1. Straight E/W entry segment from tile border to tangent point pEW
+      const ewSteps = 4;
+      for (let i = 0; i < ewSteps; i++) {
+        const f = i / ewSteps;
+        const wx = edgeX + (pEW.x - edgeX) * f;
+        pts.push({ x: wx, z: pEW.z, nx: 0, nz: 1, y: elevAtEW(wx), halfW: halfEW, isArc: false, seg: "ew" });
+      }
+      // 2. Smooth 90° Circular Arc sweeping around the bend
+      for (let i = 0; i <= arcSteps; i++) {
+        const t = i / arcSteps;
+        const ang = aEW + dA * t;
+        const wx = arcCx + Math.cos(ang) * R;
+        const wz = arcCz + Math.sin(ang) * R;
+        // Outward normal consistent from E/W tangent (+Z) to N/S tangent (+X or -X)
+        const tx = -Math.sin(ang) * (dA >= 0 ? 1 : -1);
+        const tz = Math.cos(ang) * (dA >= 0 ? 1 : -1);
+        let nx = -tz;
+        let nz = tx;
+        if (i === 0 && nz < 0) { nx = -nx; nz = -nz; }
+        else if (pts.length > 0) {
+          const prev = pts[pts.length - 1];
+          if (nx * prev.nx + nz * prev.nz < 0) { nx = -nx; nz = -nz; }
+        }
+        pts.push({
+          x: wx,
+          z: wz,
+          nx,
+          nz,
+          y: isElev ? VIADUCT_DECK_H : 0,
+          halfW: halfEW + (halfNS - halfEW) * t,
+          isArc: true,
+          seg: "arc"
+        });
+      }
+      // 3. Straight N/S exit segment from tangent point pNS to tile border
+      const lastN = pts[pts.length - 1];
+      const nsNx = lastN.nx >= 0 ? 1 : -1;
+      const nsSteps = 4;
+      for (let i = 1; i <= nsSteps; i++) {
+        const f = i / nsSteps;
+        const wz = pNS.z + (edgeZ - pNS.z) * f;
+        pts.push({ x: pNS.x, z: wz, nx: nsNx, nz: 0, y: elevAtNS(wz), halfW: halfNS, isArc: false, seg: "ns" });
+      }
+      return pts;
+    };
+
+    const evalElevation = (wx, wz) => {
+      if (!isElev) return 0;
+      const ewMinX = Math.min(edgeX, pEW.x);
+      const ewMaxX = Math.max(edgeX, pEW.x);
+      if (wx >= ewMinX && wx <= ewMaxX && Math.abs(wz - pEW.z) <= halfEW) {
+        return elevAtEW(wx);
+      }
+      const nsMinZ = Math.min(edgeZ, pNS.z);
+      const nsMaxZ = Math.max(edgeZ, pNS.z);
+      if (wz >= nsMinZ && wz <= nsMaxZ && Math.abs(wx - pNS.x) <= halfNS) {
+        return elevAtNS(wz);
+      }
+      if ((wx - arcCx) * sx <= 4 && (wz - arcCz) * sz <= 4) {
+        const distR = Math.hypot(wx - arcCx, wz - arcCz);
+        if (Math.abs(distR - R) <= halfW + 4) return VIADUCT_DECK_H;
+      }
+      return 0;
+    };
+
+    return {
+      c, r, ox, oz, sx, sz, R, arcCx, arcCz, pEW, pNS, edgeX, edgeZ,
+      aEW, dA, ewMidZ, nsMidX, halfEW, halfNS, halfW, isElev, conn,
+      sampleCenterline, evalElevation
+    };
+  }
+
+  // Exact Continuous 3D Roadway Surface Elevation (wy = 0 in cities/ground roads, smooth 0..44 ramp over 220px, flat wy = 44 on Elevated High Bridges — 100% synced with Curved Swiss Viaducts & L-Turns!)
   function getOpenWorldRoadElevation(wx, wz) {
     const c = Math.floor(wx / TILE_W);
     const r = Math.floor(wz / TILE_H);
     if (c < 0 || c >= GRID_COLS || r < 0 || r >= GRID_ROWS) return 0;
     if (!isElevatedViaductCell(c, r)) return 0;
+
+    // 1. Curved 90° L-Turn Elevated Viaduct (O(1) analytic circular-arc elevation!)
+    const lTurn = getCountrysideLTurnSpec(c, r);
+    if (lTurn) return lTurn.evalElevation(wx, wz);
+
     const lx = wx - c * TILE_W;
     const lz = wz - r * TILE_H;
     const conn = getCellRoadConnections(c, r);
@@ -4081,24 +4965,42 @@
     const vz0 = rw.viaEwZ0;
     const vz1 = rw.viaEwZ1;
 
-    // Central Elevated Viaduct Interchange Hub [vx0..vx1] x [vz0..vz1]
+    // 2. Curved Pure Through-Corridor Elevated Viaduct (Swiss A1-A13 & Scenic Bay Area Hills!)
+    if (conn.connW && conn.connE && !conn.connN && !conn.connS) {
+      const cv = getCountrysideRoadCurveOffset(c, r, "x", lx);
+      const shiftedZ = lz - cv.offset;
+      if (shiftedZ >= vz0 && shiftedZ <= vz1) {
+        if (conn.rampW && lx < VIADUCT_RAMP_LEN) return VIADUCT_DECK_H * (lx / VIADUCT_RAMP_LEN);
+        if (conn.rampE && TILE_W - lx < VIADUCT_RAMP_LEN) return VIADUCT_DECK_H * ((TILE_W - lx) / VIADUCT_RAMP_LEN);
+        return VIADUCT_DECK_H;
+      }
+      return 0;
+    }
+    if (conn.connN && conn.connS && !conn.connW && !conn.connE) {
+      const cv = getCountrysideRoadCurveOffset(c, r, "z", lz);
+      const shiftedX = lx - cv.offset;
+      if (shiftedX >= vx0 && shiftedX <= vx1) {
+        if (conn.rampN && lz < VIADUCT_RAMP_LEN) return VIADUCT_DECK_H * (lz / VIADUCT_RAMP_LEN);
+        if (conn.rampS && TILE_H - lz < VIADUCT_RAMP_LEN) return VIADUCT_DECK_H * ((TILE_H - lz) / VIADUCT_RAMP_LEN);
+        return VIADUCT_DECK_H;
+      }
+      return 0;
+    }
+
+    // 3. Multi-Arm 3-Way / 4-Way Elevated Interchange Hub
     if (lx >= vx0 && lx <= vx1 && lz >= vz0 && lz <= vz1) {
       return VIADUCT_DECK_H;
     }
-    // Connected West Arm [0..vx0] x [vz0..vz1]
     if (conn.connW && lx >= 0 && lx < vx0 && lz >= vz0 && lz <= vz1) {
       return conn.rampW && lx < VIADUCT_RAMP_LEN ? VIADUCT_DECK_H * (lx / VIADUCT_RAMP_LEN) : VIADUCT_DECK_H;
     }
-    // Connected East Arm [vx1..1280] x [vz0..vz1]
     if (conn.connE && lx > vx1 && lx <= TILE_W && lz >= vz0 && lz <= vz1) {
       const d = TILE_W - lx;
       return conn.rampE && d < VIADUCT_RAMP_LEN ? VIADUCT_DECK_H * (d / VIADUCT_RAMP_LEN) : VIADUCT_DECK_H;
     }
-    // Connected North Arm [vx0..vx1] x [0..vz0]
     if (conn.connN && lz >= 0 && lz < vz0 && lx >= vx0 && lx <= vx1) {
       return conn.rampN && lz < VIADUCT_RAMP_LEN ? VIADUCT_DECK_H * (lz / VIADUCT_RAMP_LEN) : VIADUCT_DECK_H;
     }
-    // Connected South Arm [vx0..vx1] x [vz1..1040]
     if (conn.connS && lz > vz1 && lz <= TILE_H && lx >= vx0 && lx <= vx1) {
       const d = TILE_H - lz;
       return conn.rampS && d < VIADUCT_RAMP_LEN ? VIADUCT_DECK_H * (d / VIADUCT_RAMP_LEN) : VIADUCT_DECK_H;
@@ -4106,18 +5008,51 @@
     return 0;
   }
 
-  // Exact world coordinates of every reinforced concrete bridge pier (桥墩) supporting an elevated viaduct cell (c, r)!
+  // Exact world coordinates of every reinforced concrete bridge pier (桥墩) supporting an elevated viaduct cell (c, r) — synced with curved decks!
   function getViaductPierPositions(c, r) {
     if (!isElevatedViaductCell(c, r)) return [];
     const ox = c * TILE_W;
     const oz = r * TILE_H;
     const conn = getCellRoadConnections(c, r);
     const rwVia = getLocalRoadWidthSpec(ACTIVE_REGION_ID);
+    const pts = [];
+
+    // Curved L-Turn Viaduct Piers placed directly along the sweeping circular bridge arc!
+    const lTurn = getCountrysideLTurnSpec(c, r);
+    if (lTurn) {
+      const cl = lTurn.sampleCenterline(10);
+      for (const idx of [2, 5, 8, 11, 14, 16]) {
+        const p = cl[Math.min(cl.length - 1, idx)];
+        if (!p || p.y < VIADUCT_DECK_H - 6) continue;
+        const off = Math.max(44, p.halfW - 46);
+        pts.push({ x: p.x + p.nx * off, z: p.z + p.nz * off }, { x: p.x - p.nx * off, z: p.z - p.nz * off });
+      }
+      return pts;
+    }
+
     const pierX0 = rwVia.viaNsX0 + 48;
     const pierX1 = rwVia.viaNsX1 - 48;
     const pierZ0 = rwVia.viaEwZ0 + 44;
     const pierZ1 = rwVia.viaEwZ1 - 44;
-    const pts = [];
+
+    // Curved Pure Through-Corridor Viaduct Piers shifted smoothly with the S-curve / valley arc (wide unobstructed center underpass span at lx=640 / lz=520!)
+    if (conn.connW && conn.connE && !conn.connN && !conn.connS) {
+      const xs = [conn.rampW ? 320 : 140, 490, 790, conn.rampE ? 960 : 1140];
+      for (const lx of xs) {
+        const cv = getCountrysideRoadCurveOffset(c, r, "x", lx).offset;
+        pts.push({ x: ox + lx, z: oz + pierZ0 + cv }, { x: ox + lx, z: oz + pierZ1 + cv });
+      }
+      return pts;
+    }
+    if (conn.connN && conn.connS && !conn.connW && !conn.connE) {
+      const zs = [conn.rampN ? 255 : 110, 390, 670, conn.rampS ? 785 : 930];
+      for (const lz of zs) {
+        const cv = getCountrysideRoadCurveOffset(c, r, "z", lz).offset;
+        pts.push({ x: ox + pierX0 + cv, z: oz + lz }, { x: ox + pierX1 + cv, z: oz + lz });
+      }
+      return pts;
+    }
+
     if (conn.connN) {
       for (const pz of conn.rampN ? [oz + 245] : [oz + 96, oz + 230]) {
         pts.push({ x: ox + pierX0, z: pz }, { x: ox + pierX1, z: pz });
@@ -4529,6 +5464,8 @@
     if (c < 0 || c >= GRID_COLS || r < 0 || r >= GRID_ROWS) return null;
     const ck = `${c}_${r}`;
     if (DISTRICT_BY_CELL[ck] || COUNTRYSIDE_LAKES[ck]) return null;
+    // NEVER spill airport runways or parked widebody jets onto freeway/highway viaduct corridors (e.g. US-101/I-280/I-680 near Cupertino & Santa Clara, S1/Yan'an in Shanghai, or A1/A4)!
+    if (CELL_HIGHWAY_EW[ck] || CELL_HIGHWAY_NS[ck]) return null;
     const dirs = [
       [c - 1, r, "east"],
       [c + 1, r, "west"],
@@ -4606,10 +5543,13 @@
       if (subId === "lujiazui") {
         return { nw: 274, ne: 286, sw: 304, se: 318, tier: "supertall", approxMeters: 420, roofOverride: "flat" };
       }
-      if (subId === "xuhui") {
+      if (subId === "zhujiajiao") {
+        return { nw: 84, ne: 90, sw: 80, se: 84, tier: "lowrise", approxMeters: 9, roofOverride: null };
+      }
+      if (subId === "xuhui" || subId === "disneyland" || subId === "legoland" || subId === "yuyuan" || subId === "xintiandi") {
         return { nw: 118, ne: 130, sw: 116, se: 128, tier: "lowrise", approxMeters: 18, roofOverride: null };
       }
-      if (subId === "bund") {
+      if (subId === "bund" || subId === "fudan" || subId === "sjtu" || subId === "nanjing_road") {
         return { nw: 158, ne: 170, sw: 160, se: 174, tier: "midrise", approxMeters: 48, roofOverride: "flat" };
       }
       return { nw: 214, ne: 228, sw: 234, se: 248, tier: "highrise", approxMeters: 195, roofOverride: "flat" };
@@ -4681,9 +5621,9 @@
       // SF Mission & Dogpatch Frontier AI Labs
       return { nw: 156, ne: 168, sw: 154, se: 164, tier: "midrise", approxMeters: 36, roofOverride: "flat" };
     }
-    if ([23, 135, 136, 137, 138].includes(zid)) {
-      // Authentic Low-Rise 2–4 Story Silicon Valley Tech Campuses (Apple Park, Googleplex, Stanford, Sand Hill Rd, NVIDIA!)
-      return { nw: 96, ne: 106, sw: 92, se: 102, tier: "lowrise", approxMeters: 14, roofOverride: "flat" };
+    if ([23, 135, 136, 137, 138, 142, 143, 145, 146].includes(zid)) {
+      // Authentic Low-Rise 2–4 Story Silicon Valley Tech Campuses (Google, Apple, Meta, Tesla, NVIDIA), Half Moon Bay Coast & Mission Peak Ranch Trailhead!
+      return { nw: 96, ne: 106, sw: 92, se: 102, tier: "lowrise", approxMeters: 14, roofOverride: zid === 142 || zid === 143 ? null : "flat" };
     }
 
     // 12. TORONTO (Z37), VANCOUVER (Z38), SYDNEY (Z27), AUCKLAND (Z126)
@@ -4813,20 +5753,31 @@
       // Roche Basel Bau 1 & Bau 2 (Tallest skyscrapers in Switzerland — 205m!)
       return { nw: 226, ne: 240, sw: 244, se: 258, tier: "highrise", approxMeters: 205, roofOverride: "flat" };
     }
-    if (zid === 18 || zid === 2 || zid === 31) {
-      // Zürich Prime Tower / Hardbrücke (126m) & Zürich West / Oerlikon Business Towers
-      return { nw: 196, ne: 210, sw: 212, se: 226, tier: "highrise", approxMeters: 126, roofOverride: "flat" };
+    if (zid === 18 || zid === 31 || zid === 32) {
+      // Zürich Prime Tower / Hardbrücke (126m), Oerlikon (Andreasturm/Franklinturm/CS) & Altstetten (Vulcano 80m / Labitzke / West-Link!)
+      return { nw: 196, ne: 210, sw: 212, se: 226, tier: "highrise", approxMeters: zid === 18 ? 126 : 80, roofOverride: "flat" };
+    }
+    if (zid === 2) {
+      // Zürich Europaallee (Baufeld G / E / F / H & Sihlpost — authentic 6-story contemporary urban perimeter blocks!)
+      return { nw: 158, ne: 162, sw: 154, se: 150, tier: "midrise", approxMeters: 30, roofOverride: "flat" };
+    }
+    if (zid === 148) {
+      // Zürich Google Hürlimann-Areal (Brandschenkestrasse 110 — 1867 heritage brick brewery + modern glass campus!)
+      return { nw: 128, ne: 134, sw: 120, se: 122, tier: "midrise", approxMeters: 22, roofOverride: null };
     }
     if (
       zone &&
-      (zone.theme === "alps" ||
+      (zone.isMountainZone ||
+        zone.isUetliberg ||
+        zone.theme === "uetliberg" ||
+        zone.theme === "alps" ||
         zone.theme === "glacier" ||
         zone.theme === "village" ||
         zone.theme === "forest" ||
         zone.music === "alps" ||
-        [52, 53, 54, 57, 63, 64, 65, 66, 68, 74, 75, 77, 78, 79, 80, 81, 86, 94, 95, 101].includes(zid))
+        [7, 30, 34, 52, 53, 54, 57, 63, 64, 65, 66, 68, 74, 75, 77, 78, 79, 80, 81, 85, 86, 93, 94, 95, 101, 102, 109, 110].includes(zid))
     ) {
-      return { nw: 98, ne: 110, sw: 94, se: 104, tier: "lowrise", approxMeters: 12, roofOverride: null };
+      return { nw: 88, ne: 98, sw: 84, se: 92, tier: "lowrise", approxMeters: 11, roofOverride: null };
     }
     return { nw: 134, ne: 146, sw: 132, se: 142, tier: "midrise", approxMeters: 24, roofOverride: null };
   }
@@ -4843,29 +5794,82 @@
     const isRailC = !isAir && hasSbbHeavyRail(zone);
     const hProf = getCityRealBuildingHeightProfile(zone, dist);
 
-    // NW Block (holds vaulted shop entrance at ox+245, oz+270; slimmer on open-air airports & shifted slightly south on rail cities for open curved tracks!)
-    const nwZ = isAir ? oz + 122 : isRailC ? oz + 114 : oz + 66;
+    // NW Block (holds vaulted shop entrance at ox+245, oz+270; slimmer on open-air airports & shifted slightly south on rail cities + Europaallee Gleisfeld for open tracks!)
+    // On Oslo Bjørvika (Zone 117), SPLIT the NW Barcode site into 3 COMPLETELY SEPARATE FREESTANDING HIGH-RISE BUILDINGS with 86px walkable open-air pedestrian alleys ("stikkveier") & zero screen-X overlap in 45° Iso!
+    const isEurpGleisfeld = zone.id === 2 && ACTIVE_REGION_ID === "switzerland";
+    const isOerlikonSkyline = zone.id === 31 && ACTIVE_REGION_ID === "switzerland";
+    const isAltstettenSkyline = zone.id === 32 && ACTIVE_REGION_ID === "switzerland";
+    const isEthHonggerberg = zone.id === 43 && ACTIVE_REGION_ID === "switzerland";
+    const isOsloBjorvika = zone.id === 117 && dist.subDistrict && dist.subDistrict.id === "bjorvika";
+    const isOsloCentral = zone.id === 117 && dist.subDistrict && dist.subDistrict.id === "oslo_s";
+    const nwZ = isAir ? oz + 122 : isEurpGleisfeld ? oz + 108 : isRailC ? oz + 114 : oz + 66;
     const nwD = oz + 270 - nwZ;
-    blocks.push({
-      id: `${dist.col}_${dist.row}_nw`,
-      x: ox + 66,
-      z: nwZ,
-      w: 358,
-      d: nwD,
-      h: hProf.nw,
-      tier: hProf.tier,
-      approxMeters: hProf.approxMeters,
-      roofOverride: hProf.roofOverride,
-      corner: "nw",
-      hasDoor: true
-    });
-    // NE Block (holds Iconic City Landmark & Flight Terminal / Station entrance at ox+976, oz+270; backs directly onto Rail Platform!)
+    if (isOerlikonSkyline) {
+      // BAHNHOF OERLIKON NW (Right beside SBB Tracks!): 2 Separate Freestanding 80m High-Rise Towers — FRANKLINTURM (West) & ANDREASTURM (East, houses [E] entrance!) with 78px walkable alley (+6px 45° Iso sky slit)!
+      blocks.push({
+        id: `${dist.col}_${dist.row}_nw_franklin`,
+        x: ox + 66, z: oz + 222, w: 78, d: 48, h: 336,
+        tier: "highrise", approxMeters: 80, roofOverride: "flat",
+        corner: "nw", hasDoor: false, isOerlikonTower: true, oerlikonKind: "franklinturm", oerlikonLabel: "🏢 FRANKLINTURM • 80m"
+      });
+      blocks.push({
+        id: `${dist.col}_${dist.row}_nw_andreas`,
+        x: ox + 222, z: oz + 222, w: 96, d: 48, h: 344,
+        tier: "highrise", approxMeters: 80, roofOverride: "flat",
+        corner: "nw", hasDoor: true, isOerlikonTower: true, oerlikonKind: "andreasturm", oerlikonLabel: "🏢 ANDREASTURM • 80m"
+      });
+    } else if (isAltstettenSkyline) {
+      // ZÜRICH ALTSTETTEN NW (Directly beside SBB Tracks!): Dominique Perrault's 3 Separate Freestanding 80m VULCANO TOWERS (w=62, d=48, 86px open walkable alleys -> +12.9px pure 45° Iso sky slit!)
+      const vulcanoTowers = [
+        { idx: 1, x: ox + 66,  hasDoor: false, h: 334, label: "🌋 VULCANO I • 80m" },
+        { idx: 2, x: ox + 214, hasDoor: true,  h: 348, label: "🌋 VULCANO II • 80m" },
+        { idx: 3, x: ox + 362, hasDoor: false, h: 338, label: "🌋 VULCANO III • 80m" }
+      ];
+      for (const vt of vulcanoTowers) {
+        blocks.push({
+          id: `${dist.col}_${dist.row}_nw_vulc${vt.idx}`,
+          x: vt.x, z: oz + 222, w: 62, d: 48, h: vt.h,
+          tier: "highrise", approxMeters: 80, roofOverride: "flat",
+          corner: "nw", hasDoor: vt.hasDoor, isAltstettenTower: true, altstettenKind: "vulcano", altstettenLabel: vt.label
+        });
+      }
+    } else if (isOsloBjorvika) {
+      // 3 Separate Standalone Oslo Barcode Buildings along Dronning Eufemias gate (w=62, d=48, open walkable alleys=86px -> 62+86+62+86+62=358px, pure sky slit +12.9px in 45° Iso!)
+      const bjorvikaTowers = [
+        { idx: 1, x: ox + 66,  w: 62, z: oz + 222, d: 48, h: 278, hasDoor: false, barcodeSpec: { style: "visma_glass",      name: "🏢 VISMA • BARCODE",     h: 278, wallU: "#0f3d5e", wallV: "#082f49", top: "#38bdf8", accent: "#7dd3fc" } },
+        { idx: 2, x: ox + 214, w: 62, z: oz + 222, d: 48, h: 304, hasDoor: true,  barcodeSpec: { style: "dnb_pixel",        name: "🧱 DNB PIXEL • BARCODE", h: 304, accent: "#f59e0b" } },
+        { idx: 3, x: ox + 362, w: 62, z: oz + 222, d: 48, h: 342, hasDoor: false, barcodeSpec: { style: "deloitte_iceberg", name: "❄️ DELOITTE ICEBERG",    h: 342, accent: "#38bdf8" } }
+      ];
+      for (const bt of bjorvikaTowers) {
+        blocks.push({
+          id: `${dist.col}_${dist.row}_nw_bc${bt.idx}`,
+          x: bt.x, z: bt.z, w: bt.w, d: bt.d, h: bt.h,
+          tier: "highrise", approxMeters: Math.round(bt.h * 0.2), roofOverride: "flat",
+          corner: "nw", hasDoor: bt.hasDoor, isOsloBarcodeTower: true, barcodeVariant: "west", barcodeSpec: bt.barcodeSpec
+        });
+      }
+    } else {
+      blocks.push({
+        id: `${dist.col}_${dist.row}_nw`,
+        x: ox + 66,
+        z: nwZ,
+        w: 358,
+        d: nwD,
+        h: hProf.nw,
+        tier: hProf.tier,
+        approxMeters: hProf.approxMeters,
+        roofOverride: hProf.roofOverride,
+        corner: "nw",
+        hasDoor: true
+      });
+    }
+    // NE Block (holds Iconic City Landmark & Flight Terminal / Station entrance at ox+976, oz+270; backs directly onto Rail Platform / Europaallee SBB Gleisfeld!)
     blocks.push({
       id: `${dist.col}_${dist.row}_ne`,
       x: ox + 856,
-      z: isAir ? oz + 96 : oz + 66,
+      z: isAir ? oz + 96 : isEurpGleisfeld ? oz + 108 : oz + 66,
       w: 388,
-      d: isAir ? 174 : 204,
+      d: isAir ? 174 : isEurpGleisfeld ? 162 : 204,
       h: hProf.ne,
       tier: hProf.tier,
       approxMeters: hProf.approxMeters,
@@ -4877,32 +5881,111 @@
 
     // South Blocks (skip on Open-Air Airports AND waterfront lakes/rivers so parked airliners & open tarmac are 100% visible!)
     if (!isAir && !getDistrictWaterInfo(zone, dist)) {
-      blocks.push({
-        id: `${dist.col}_${dist.row}_sw`,
-        x: ox + 66,
-        z: oz + 736,
-        w: 358,
-        d: 256,
-        h: hProf.sw,
-        tier: hProf.tier,
-        approxMeters: hProf.approxMeters,
-        roofOverride: hProf.roofOverride,
-        corner: "sw",
-        isSouth: true
-      });
-      blocks.push({
-        id: `${dist.col}_${dist.row}_se`,
-        x: ox + 856,
-        z: oz + 736,
-        w: 388,
-        d: 256,
-        h: hProf.se,
-        tier: hProf.tier,
-        approxMeters: hProf.approxMeters,
-        roofOverride: hProf.roofOverride,
-        corner: "se",
-        isSouth: true
-      });
+      if (isOerlikonSkyline) {
+        // BAHNHOF OERLIKON SW: Twin Freestanding CREDIT SUISSE / SUNRISE TOWERS (90m North & 72.5m South, 110px open plaza between them!)
+        blocks.push({
+          id: `${dist.col}_${dist.row}_sw_cs1`,
+          x: ox + 66, z: oz + 736, w: 104, d: 54, h: 382,
+          tier: "highrise", approxMeters: 90, roofOverride: "flat",
+          corner: "sw", isSouth: true, isOerlikonTower: true, oerlikonKind: "cs_north", oerlikonLabel: "🏢 CREDIT SUISSE TOWER • 90m"
+        });
+        blocks.push({
+          id: `${dist.col}_${dist.row}_sw_cs2`,
+          x: ox + 280, z: oz + 736, w: 104, d: 54, h: 316,
+          tier: "highrise", approxMeters: 73, roofOverride: "flat",
+          corner: "sw", isSouth: true, isOerlikonTower: true, oerlikonKind: "cs_south", oerlikonLabel: "🏢 CREDIT SUISSE II • 72m"
+        });
+      } else if (isAltstettenSkyline) {
+        // ZÜRICH ALTSTETTEN SW: WEST-LINK TOWER (62m) & BASLERPARK / SWISS LIFE TOWER (65m) with 110px open walkable plaza!
+        blocks.push({
+          id: `${dist.col}_${dist.row}_sw_westlink`,
+          x: ox + 66, z: oz + 736, w: 104, d: 54, h: 278,
+          tier: "highrise", approxMeters: 62, roofOverride: "flat",
+          corner: "sw", isSouth: true, isAltstettenTower: true, altstettenKind: "west_link", altstettenLabel: "🏢 WEST-LINK • ALTSTETTEN"
+        });
+        blocks.push({
+          id: `${dist.col}_${dist.row}_sw_baslerpark`,
+          x: ox + 280, z: oz + 736, w: 104, d: 54, h: 292,
+          tier: "highrise", approxMeters: 65, roofOverride: "flat",
+          corner: "sw", isSouth: true, isAltstettenTower: true, altstettenKind: "baslerpark", altstettenLabel: "🏢 BASLERPARK • 65m"
+        });
+      } else {
+        blocks.push({
+          id: `${dist.col}_${dist.row}_sw`,
+          x: ox + 66,
+          z: oz + 736,
+          w: 358,
+          d: 256,
+          h: hProf.sw,
+          tier: hProf.tier,
+          approxMeters: hProf.approxMeters,
+          roofOverride: hProf.roofOverride,
+          corner: "sw",
+          isSouth: true,
+          zoneLandmarkStyle: isEthHonggerberg ? "hph_steiner" : null,
+          zoneLandmarkLabel: isEthHonggerberg ? "⚛️ ETH HPH • STEINER PHYSICS" : null
+        });
+      }
+      if (isOerlikonSkyline) {
+        // BAHNHOF OERLIKON SE: OERLIKON ONE / FORMER SWISSÔTEL (85m) & SKYKEY (63m) with 134px open Max-Bill-Platz passage between them!
+        blocks.push({
+          id: `${dist.col}_${dist.row}_se_one`,
+          x: ox + 856, z: oz + 736, w: 108, d: 54, h: 362,
+          tier: "highrise", approxMeters: 85, roofOverride: "flat",
+          corner: "se", isSouth: true, isOerlikonTower: true, oerlikonKind: "oerlikon_one", oerlikonLabel: "🏢 OERLIKON ONE • 85m"
+        });
+        blocks.push({
+          id: `${dist.col}_${dist.row}_se_skykey`,
+          x: ox + 1098, z: oz + 736, w: 108, d: 54, h: 278,
+          tier: "highrise", approxMeters: 63, roofOverride: "flat",
+          corner: "se", isSouth: true, isOerlikonTower: true, oerlikonKind: "skykey", oerlikonLabel: "🏢 SKYKEY OERLIKON • 63m"
+        });
+      } else if (isAltstettenSkyline) {
+        // ZÜRICH ALTSTETTEN SE: LABITZKE / UBS TOWER (75m) & ALTSTETTEN WEST / YOND TOWER (60m) with 134px open walkable plaza!
+        blocks.push({
+          id: `${dist.col}_${dist.row}_se_labitzke`,
+          x: ox + 856, z: oz + 736, w: 108, d: 54, h: 332,
+          tier: "highrise", approxMeters: 75, roofOverride: "flat",
+          corner: "se", isSouth: true, isAltstettenTower: true, altstettenKind: "labitzke", altstettenLabel: "🏢 LABITZKE TOWER • 75m"
+        });
+        blocks.push({
+          id: `${dist.col}_${dist.row}_se_yond`,
+          x: ox + 1098, z: oz + 736, w: 108, d: 54, h: 266,
+          tier: "highrise", approxMeters: 60, roofOverride: "flat",
+          corner: "se", isSouth: true, isAltstettenTower: true, altstettenKind: "yond", altstettenLabel: "🏢 ALTSTETTEN WEST • 60m"
+        });
+      } else if (isOsloCentral) {
+        // 3 More Separate Standalone Oslo Barcode Buildings on Oslo S SE (w=68, d=52, open walkable alleys=92px -> 68+92+68+92+68=388px, pure sky slit +12.9px in 45° Iso!)
+        const osloSTowers = [
+          { idx: 1, x: ox + 856,  w: 68, z: oz + 736, d: 52, h: 348, barcodeSpec: { style: "klp_dark",    name: "🏙️ KLP • BARCODE",        h: 348, wallU: "#1e293b", wallV: "#0f172a", top: "#334155", accent: "#f59e0b" } },
+          { idx: 2, x: ox + 1016, w: 68, z: oz + 736, d: 52, h: 262, barcodeSpec: { style: "pwc_terrace", name: "🏢 PwC • BARCODE",        h: 262, wallU: "#cbd5e1", wallV: "#64748b", top: "#f8fafc", accent: "#0ea5e9" } },
+          { idx: 3, x: ox + 1176, w: 68, z: oz + 736, d: 52, h: 294, barcodeSpec: { style: "mad_timber",  name: "🌲 MAD TIMBER • BARCODE", h: 294, wallU: "#d6cfc2", wallV: "#a8a29e", top: "#f5f5f4", accent: "#fb923c" } }
+        ];
+        for (const bt of osloSTowers) {
+          blocks.push({
+            id: `${dist.col}_${dist.row}_se_bc${bt.idx}`,
+            x: bt.x, z: bt.z, w: bt.w, d: bt.d, h: bt.h,
+            tier: "highrise", approxMeters: Math.round(bt.h * 0.2), roofOverride: "flat",
+            corner: "se", isSouth: true, isOsloBarcodeTower: true, barcodeVariant: "east", barcodeSpec: bt.barcodeSpec
+          });
+        }
+      } else {
+        blocks.push({
+          id: `${dist.col}_${dist.row}_se`,
+          x: ox + 856,
+          z: oz + 736,
+          w: 388,
+          d: 256,
+          h: hProf.se,
+          tier: hProf.tier,
+          approxMeters: hProf.approxMeters,
+          roofOverride: hProf.roofOverride,
+          corner: "se",
+          isSouth: true,
+          zoneLandmarkStyle: isEthHonggerberg ? "eth_science_village" : null,
+          zoneLandmarkLabel: isEthHonggerberg ? "🎓 SCIENCE CITY • STUDENT VILLAGE" : null
+        });
+      }
     }
     return blocks;
   }
@@ -4941,6 +6024,14 @@
         { ...dOrell, x: ox + 1148, z: oz + 732, exitX: ox + 1148, exitZ: oz + 684, side: "south" }
       ];
     }
+    if (dist.subDistrict && dist.subDistrict.id === "lujiazui") {
+      // Lujiazui Financial Center: ALL 3 iconic full-scale skyscrapers are directly enterable via [E]!
+      return [
+        { shopId: "sh_ifc_mall", label: "🏙️ 上海中心大厦 632M • 朵云书院 & IFC", awning: "#0284c7", x: ox + SHOP_DOOR_OX, z: oz + SHOP_DOOR_OZ, exitX: ox + SHOP_DOOR_OX, exitZ: oz + SHOP_DOOR_OZ + 48, side: "north" },
+        { shopId: "sh_swfc_skywalk", label: "🏢 环球金融中心 492M • 100F 玻璃天桥", awning: "#0369a1", x: ox + SHOP_DOOR_OX, z: oz + 732, exitX: ox + SHOP_DOOR_OX, exitZ: oz + 684, side: "south" },
+        { shopId: "sh_jinmao_pearl", label: "🗼 金茂 420M 88F & 东方明珠 468M", awning: "#ec4899", x: ox + 1040, z: oz + 732, exitX: ox + 1040, exitZ: oz + 684, side: "south" }
+      ];
+    }
     if (dist.subDistrict && dist.subDistrict.shopDoor) {
       const sd = dist.subDistrict.shopDoor;
       return [
@@ -4954,6 +6045,27 @@
           exitZ: oz + SHOP_DOOR_OZ + 48,
           side: "north"
         }
+      ];
+    }
+    if (zone.id === 2) {
+      // Zürich Europaallee: Enterable Google Baufeld G Lab (NW) AND Europaallee Drone & Hardware Lab Baufeld E (SW)!
+      return [
+        { ...zone.doors[0], x: ox + SHOP_DOOR_OX, z: oz + SHOP_DOOR_OZ, exitX: ox + SHOP_DOOR_OX, exitZ: oz + SHOP_DOOR_OZ + 48, side: "north" },
+        { ...(zone.doors[1] || { shopId: "zurich_drones", label: "🚁 EUROPAALLEE DRONE LAB • BAUFELD E", awning: "#0284c7" }), x: ox + SHOP_DOOR_OX, z: oz + 732, exitX: ox + SHOP_DOOR_OX, exitZ: oz + 684, side: "south" }
+      ];
+    }
+    if (zone.id === 148) {
+      // Zürich Google Hürlimann-Areal (Brandschenkestrasse 110): Enterable Hürlimann Google HQ (NW) AND Thermalbad & Spa / B2 Brewery (SW)!
+      return [
+        { ...zone.doors[0], x: ox + SHOP_DOOR_OX, z: oz + SHOP_DOOR_OZ, exitX: ox + SHOP_DOOR_OX, exitZ: oz + SHOP_DOOR_OZ + 48, side: "north" },
+        { ...(zone.doors[1] || { shopId: "b2_thermalbad", label: "♨️ THERMALBAD & SPA • B2 BREWERY", awning: "#0f766e" }), x: ox + SHOP_DOOR_OX, z: oz + 732, exitX: ox + SHOP_DOOR_OX, exitZ: oz + 684, side: "south" }
+      ];
+    }
+    if (zone.id === 137) {
+      // Mountain View Google Campus: Enterable Googleplex Bldg 43 (NW) AND Google Gradient Canopy Visitor Experience (SW)!
+      return [
+        { ...zone.doors[0], x: ox + SHOP_DOOR_OX, z: oz + SHOP_DOOR_OZ, exitX: ox + SHOP_DOOR_OX, exitZ: oz + SHOP_DOOR_OZ + 48, side: "north" },
+        { ...(zone.doors[1] || { shopId: "sv_google_visitor", label: "⚪ GRADIENT CANOPY • GOOGLE VISITOR EXPERIENCE", awning: "#2563eb" }), x: ox + SHOP_DOOR_OX, z: oz + 732, exitX: ox + SHOP_DOOR_OX, exitZ: oz + 684, side: "south" }
       ];
     }
     return [
@@ -5066,6 +6178,11 @@
           const zone = zones[dist.zoneId];
           const blocks = getDistrictCityBlocks(dist, zone);
           for (const b of blocks) {
+            resolveBox(b.x - pad, b.x + b.w + pad, b.z - pad, b.z + b.d + pad);
+          }
+        } else if (isEuropaalleeCorridorCell(c, r)) {
+          const eurBlocks = getEuropaalleeCorridorBlocks(c, r);
+          for (const b of eurBlocks) {
             resolveBox(b.x - pad, b.x + b.w + pad, b.z - pad, b.z + b.d + pad);
           }
         }
@@ -6309,6 +7426,29 @@
         atStationStop: false,
         bellCooldown: 0
       },
+      // 8b. ZÜRICH HB GLEISFELD S-BAHN SHUTTLE: SBB/ZVV S5 / S12 Double-Decker running right past Google Europaallee (EUR-A1..H) between Hardbrücke, HB & Stadelhofen!
+      {
+        id: "sbb_zurich_gleisfeld",
+        kind: "train",
+        agency: "SBB",
+        network: "ZVV S-BAHN",
+        lineNum: "S12",
+        name: "SBB S12 / ZVV • GLEISFELD",
+        livery: "#dc2626",
+        liveryDark: "#991b1b",
+        upper: "#f8fafc",
+        zvvBadge: "#005bbb",
+        axis: "x",
+        x: D(2).ox + 420,
+        z: D(0).oz + LANE_EW.trainW,
+        minPos: D(18).ox + 260,
+        maxPos: D(28).ox + 980,
+        dir: -1,
+        speed: 5.4,
+        waitTimer: 0,
+        atStationStop: false,
+        bellCooldown: 0
+      },
       // 9. NATIONAL SBB GOTTHARD RAIL: SBB IC2 / EC Gotthard Express (Schwyz <-> Flüelen <-> Altdorf <-> Bellinzona <-> Lugano!)
       {
         id: "sbb_gotthard",
@@ -6825,13 +7965,14 @@
 
       // Chartered Point-to-Point Real Ride along Real Swiss Highway & SBB Corridor Waypoints!
       if (isPlayerOnThis && expressRide && expressRide.tramId === tr.id) {
-        const longTripBoost = expressRide.routeDist && expressRide.routeDist > 3400 ? 1.48 : 1.0;
+        const rd = expressRide.routeDist || 0;
+        const longTripBoost = rd > 12000 ? 2.45 : rd > 6000 ? 1.92 : rd > 3400 ? 1.56 : 1.15;
         const baseSpd =
           tr.kind === "train"
             ? expressRide.isScenicLongRail
-              ? 15.2 * (expressRide.routeDist > 5200 ? 1.32 : 1.08)
-              : 18.5 * longTripBoost
-            : (tr.kind === "car" ? 16.0 : tr.kind === "ebike" ? 12.0 : 15.0) * longTripBoost;
+              ? 18.0 * (rd > 14000 ? 2.15 : rd > 7000 ? 1.65 : 1.25)
+              : 21.0 * longTripBoost
+            : (tr.kind === "car" ? 17.5 : tr.kind === "ebike" ? 13.5 : 16.5) * longTripBoost;
         const speedByKind = baseSpd;
 
         let moveAxis = tr.axis;
@@ -6841,14 +7982,10 @@
 
         if (Array.isArray(expressRide.waypoints) && expressRide.waypoints.length > 0) {
           if (typeof expressRide.wpIndex !== "number") expressRide.wpIndex = 0;
-          // Advance past already-reached waypoints
+          // Skip only already-reached zero-distance waypoints without mutating position before collision/yield checks!
           while (expressRide.wpIndex < expressRide.waypoints.length) {
             const wp = expressRide.waypoints[expressRide.wpIndex];
-            const dWp = Math.hypot(wp.x - tr.x, wp.z - tr.z);
-            if (dWp <= speedByKind + 2) {
-              expressRide.traveledDist = (expressRide.traveledDist || 0) + dWp;
-              tr.x = wp.x;
-              tr.z = wp.z;
+            if (Math.hypot(wp.x - tr.x, wp.z - tr.z) <= 2.0) {
               expressRide.wpIndex++;
             } else {
               break;
@@ -6862,41 +7999,64 @@
             expressRide.arrived = true;
           } else {
             const wp = expressRide.waypoints[expressRide.wpIndex];
+            // Gracefully decelerate through curved tram/rail turnouts so articulated cars bend smoothly around every arc!
+            const effSpeed = wp && wp.curved ? Math.min(speedByKind, 13.5) : speedByKind;
             const dx = wp.x - tr.x;
             const dz = wp.z - tr.z;
             const distWp = Math.hypot(dx, dz);
             if (wp.curved && distWp > 0.5) {
-              // Smooth circular-arc curve glide along curved railway turnouts!
+              // Smooth circular-arc curve glide along curved railway & tram turnouts!
               moveAxis = Math.abs(dx) >= Math.abs(dz) ? "x" : "z";
               moveDir = (moveAxis === "x" ? dx : dz) >= 0 ? 1 : -1;
-              stepDist = Math.min(distWp, speedByKind);
+              stepDist = Math.min(distWp, effSpeed);
               const ux = dx / distWp;
               const uz = dz / distWp;
+              const reachNow = distWp <= effSpeed + 0.5;
               finishAction = () => {
                 tr.axis = moveAxis;
                 tr.dir = moveDir;
-                tr.x += ux * stepDist;
-                tr.z += uz * stepDist;
+                if (reachNow) {
+                  tr.x = wp.x;
+                  tr.z = wp.z;
+                  expressRide.wpIndex++;
+                } else {
+                  tr.x += ux * stepDist;
+                  tr.z += uz * stepDist;
+                }
               };
             } else if (Math.abs(dx) >= Math.abs(dz)) {
               moveAxis = "x";
               moveDir = dx >= 0 ? 1 : -1;
-              stepDist = Math.min(Math.abs(dx), speedByKind);
+              stepDist = Math.min(Math.abs(dx), effSpeed);
+              const reachNow = distWp <= effSpeed + 0.5;
               finishAction = () => {
                 tr.axis = "x";
                 tr.dir = moveDir;
-                tr.x += moveDir * stepDist;
-                if (Math.abs(dz) <= 12) tr.z = wp.z;
+                if (reachNow) {
+                  tr.x = wp.x;
+                  tr.z = wp.z;
+                  expressRide.wpIndex++;
+                } else {
+                  tr.x += moveDir * stepDist;
+                  if (Math.abs(dz) <= 12) tr.z = wp.z;
+                }
               };
             } else {
               moveAxis = "z";
               moveDir = dz >= 0 ? 1 : -1;
-              stepDist = Math.min(Math.abs(dz), speedByKind);
+              stepDist = Math.min(Math.abs(dz), effSpeed);
+              const reachNow = distWp <= effSpeed + 0.5;
               finishAction = () => {
                 tr.axis = "z";
                 tr.dir = moveDir;
-                tr.z += moveDir * stepDist;
-                if (Math.abs(dx) <= 12) tr.x = wp.x;
+                if (reachNow) {
+                  tr.x = wp.x;
+                  tr.z = wp.z;
+                  expressRide.wpIndex++;
+                } else {
+                  tr.z += moveDir * stepDist;
+                  if (Math.abs(dx) <= 12) tr.x = wp.x;
+                }
               };
             }
           }
@@ -7437,15 +8597,27 @@
     const camZoom = Z.getCameraZoom ? Z.getCameraZoom() : 1.0;
     const isX = tr.axis === "x";
     const kind = tr.kind || "tram";
+    const trC = Math.floor(tr.x / TILE_W);
+    const trR = Math.floor(tr.z / TILE_H);
+    const trCurve = (kind === "bus" || kind === "car" || kind === "ebike")
+      ? getCountrysideRoadCurveOffset(trC, trR, tr.axis, isX ? tr.x - trC * TILE_W : tr.z - trR * TILE_H)
+      : null;
+    const curveOffX = trCurve && trCurve.amp > 1 && !isX ? trCurve.offset : 0;
+    const curveOffZ = trCurve && trCurve.amp > 1 && isX ? trCurve.offset : 0;
     const shRailEl = getShanghaiMetroElevationAt(tr.x, tr.z, tr);
     const isShUndergroundRide = Boolean(shRailEl && shRailEl.mode === "underground" && isRiding);
     const isShElevated = Boolean(shRailEl && shRailEl.mode === "elevated");
-    const roadAlt = isShElevated ? shRailEl.altY : kind === "train" ? 0 : getOpenWorldRoadElevation(tr.x, tr.z);
+    const roadAlt = isShElevated ? shRailEl.altY : kind === "train" ? 0 : getOpenWorldRoadElevation(tr.x + curveOffX, tr.z + curveOffZ);
     const winCol = isRiding ? "#fde047" : "#38bdf8";
     const doorsOpen = Boolean(tr.atStationStop && (tr.waitTimer || 0) > 0 && kind !== "car");
     let labelAlt = 112;
 
     ctx.save();
+    if (curveOffX !== 0 || curveOffZ !== 0) {
+      const cp0 = Z.projectIso(tr.x, tr.z, 0, camX, camZ);
+      const cp1 = Z.projectIso(tr.x + curveOffX, tr.z + curveOffZ, 0, camX, camZ);
+      ctx.translate(cp1.sx - cp0.sx, cp1.sy - cp0.sy);
+    }
     if (roadAlt > 0) ctx.translate(0, -roadAlt);
 
     // SUBTERRANEAN X-RAY SUBWAY TUNNEL CUTAWAY when riding an Underground Shanghai Metro line (NEVER looks like a street tram!)
@@ -8437,21 +9609,46 @@
       drawQuad(2648, 340, 620, 420, 1, "#334155", "#1e293b", 2);
       drawQuad(2660, 420, 540, 270, 2, "#3f4c5e");
       drawIsoLabel(2920, 550, 4, "⚰️ ZOMBIE CRYPT MOOR", 14, "#c084fc");
-    } else if (kind === "ski_peak") {
-      // Sunlit Mount Titlis Glacier Snowfields + Corduroy Ski Piste
+    } else if (kind === "ski_peak" || kind === "tahoe_ski") {
+      const isTahoe = kind === "tahoe_ski";
+      // Sunlit Alpine / Sierra Nevada Glacier Snowfields + Corduroy Ski Piste!
       drawQuad(-340, -340, W + 720, 1560, 0, "#dbeafe");
-      drawQuad(-60, 360, W + 140, 370, 1, "#f8fafc", "#93c5fd", 2);
-      // Groomed corduroy snow tracks
-      for (let sz = 408; sz <= 688; sz += 48) {
-        drawLine(0, sz, W, sz, 2, "rgba(147, 197, 253, 0.55)", 2, [40, 24]);
+      if (isTahoe) {
+        // Shimmering Deep-Cobalt Lake Tahoe Emerald Bay & Fannette Island below the Southern Sierra Snow Shore!
+        drawQuad(-340, 742, W + 720, 620, -10, "#0369a1", "#38bdf8", 2.0);
+        drawQuad(120, 770, W - 240, 340, -11, "#0c4a6e");
+        drawQuad(1540, 815, 220, 85, -4, "#15803d", "#cbd5e1", 1.8); // Emerald Bay Fannette Island!
+        drawIsoLabel(1650, 855, 0, "🌊 LAKE TAHOE • EMERALD BAY", 13.5, "#bae6fd");
       }
-      // Warm timber chalet terrace around Summit Hütte (x=640)
-      drawQuad(520, 348, 240, 74, 2, "#92400e", "#78350f", 1.5);
-      // 3D Ski Ramp ground markers
+      drawQuad(-60, 360, W + 140, 370, 1, "#f8fafc", "#93c5fd", 2);
+      // Groomed Corduroy Alpine Ski Piste Lanes (Blue Beginner / Red Intermediate / Black Diamond Glacier Run!)
+      drawQuad(120, 495, W - 240, 212, 1.4, "#f0f9ff", "#38bdf8", 1.8);
+      for (let sz = 516; sz <= 692; sz += 28) {
+        drawLine(140, sz, W - 140, sz, 1.8, "rgba(147, 197, 253, 0.45)", 1.6, [36, 20]);
+      }
+      // Groomed Lift Corridor & Boarding Aprons for Gondola & Chairlift
+      drawQuad(220, 392, 230, 84, 2.0, "#e0f2fe", isTahoe ? "#1d4ed8" : "#dc2626", 1.8);
+      drawQuad(2960, 392, 240, 84, 2.0, "#e0f2fe", isTahoe ? "#1d4ed8" : "#dc2626", 1.8);
+      drawQuad(890, 456, 140, 56, 2.0, "#bae6fd", "#eab308", 1.8);
+      drawQuad(2450, 456, 140, 56, 2.0, "#bae6fd", "#eab308", 1.8);
+      // Warm timber chalet terrace around Ski Lodge (x=680)
+      drawQuad(560, 348, 240, 74, 2, "#92400e", "#78350f", 1.5);
+      // Transit Hub Pad at x=2940 (Rega 1414 in Switzerland vs Bay Area Ski Bus Hub in Lake Tahoe!)
+      drawQuad(2892, 520, 96, 68, 2.2, "#334155", isTahoe ? "#1d4ed8" : "#dc2626", 2.4);
+      drawIsoLabel(2940, 556, 4, isTahoe ? "🚌 BAY SKI BUS" : "H • REGA 1414", 11, "#fef08a");
+      // 3D Ski Ramp ground markers & Slalom Course Title
+      drawIsoLabel(
+        1720,
+        608,
+        3,
+        isTahoe ? "⛷️ PALISADES & HEAVENLY TAHOE GIANT SLALOM • 2,700M" : "⛷️ TITLIS GLACIER GIANT SLALOM PISTE • 3,020M",
+        13.5,
+        "#0369a1"
+      );
       if (zone && Array.isArray(zone.skiRamps)) {
         for (const rmp of zone.skiRamps) {
-          drawQuad(rmp.x - 38, rmp.z - 22, 76, 44, 3, "#38bdf8", "#0284c7", 2);
-          drawIsoLabel(rmp.x, rmp.z - 32, 6, "⛷️ JUMP", 12, "#0369a1");
+          drawQuad(rmp.x - 42, rmp.z - 22, 84, 44, 2.5, "#38bdf8", "#0284c7", 2);
+          drawIsoLabel(rmp.x, rmp.z - 34, 6, "⛷️ BIG AIR JUMP", 11.5, "#0369a1");
         }
       }
     } else if (kind === "paraglide") {
@@ -8606,12 +9803,12 @@
           draw: () => Z.drawIsoParkedAirliner3D(ctx, 1740, 274, { country: "CH", facing: -1, scale: 0.72 }, camX, camZ, time)
         });
       }
-      // Towering Bernese Alps flanking north & south across all 3 sectors!
-      for (let mx = 160; mx <= 6650; mx += 640) {
+      // Towering Colossal Bernese Alps flanking north & south across all 3 sectors!
+      for (let mx = 160; mx <= 6650; mx += 720) {
         const st = mx >= 4500 ? "matterhorn" : mx >= 2200 ? "jungfrau" : "pilatus";
-        pushPeak(mx, -80, 440, 260, mx >= 4500 ? 310 : 250, st);
+        pushPeak(mx, -140, 820, 380, mx >= 4500 ? 680 : 560, st);
         if (mx < 2100 || mx > 4550) {
-          pushPeak(mx + 260, 1040, 400, 240, mx >= 4500 ? 270 : 210, "alpine");
+          pushPeak(mx + 260, 1120, 680, 340, mx >= 4500 ? 520 : 440, "alpine");
         }
       }
       // Alpine pines along Sector 1 meadow flanks
@@ -8745,7 +9942,7 @@
           }
         }
       });
-      for (let mx = 320; mx <= W; mx += 720) pushPeak(mx, -90, 440, 250, 240, "jungfrau");
+      for (let mx = 320; mx <= W; mx += 780) pushPeak(mx, -140, 820, 360, 560, "jungfrau");
       for (let tx = 480; tx <= W - 120; tx += 340) {
         pushTree(tx, 270, "pine");
         pushTree(tx + 120, 815, "pine");
@@ -8768,13 +9965,211 @@
         pushTree(hx, 326, "tree");
         pushTree(hx + 160, 775, "tree");
       }
-    } else if (kind === "ski_peak") {
-      // 3D Mount Titlis Summit Hütte + Towering Glacier Peaks + Snow Pines + Slalom Poles
-      pushBox(530, 196, 0, 220, 160, 110, { topMat: "#f8fafc", wallUMat: "#92400e", wallVMat: "#78350f", shadow: true });
-      for (let mx = 220; mx <= W; mx += 580) pushPeak(mx, -80, 420, 240, 290, "matterhorn");
-      for (let tx = 140; tx <= W - 120; tx += 360) {
-        if (Math.abs(tx - 640) > 180) pushTree(tx, 300, "pine");
-        pushTree(tx + 120, 790, "pine");
+    } else if (kind === "ski_peak" || kind === "tahoe_ski") {
+      // === FULL INTERACTIVE 3D SKI RESORT (MOUNT TITLIS 3,020M CH OR LAKE TAHOE PALISADES/HEAVENLY 2,700M CA): AERIAL GONDOLA + 4-SEAT CHAIRLIFT + SLALOM PISTE! ===
+      const isTahoe = kind === "tahoe_ski";
+      const sl = SKI_RESORT_LAYOUT;
+      const liftRide = gameEnv && gameEnv.activeSkiLiftRide;
+      const gCfg = sl.gondola;
+      const cCfg = sl.chairlift;
+      const gondCol = isTahoe ? "#1d4ed8" : "#dc2626";
+
+      // 1) Timber Ski Lodge (x=680) + Towering Snow Peaks + Alpine / Sierra Ponderosa Pines
+      pushBox(570, 196, 0, 220, 160, 110, { topMat: "#f8fafc", wallUMat: "#92400e", wallVMat: "#78350f", shadow: true });
+      for (let mx = 220; mx <= W + 120; mx += 680) pushPeak(mx, -150, 860, 380, isTahoe ? 620 : (mx > 1900 ? 700 : 650), isTahoe ? "alpine" : (mx > 1900 ? "matterhorn" : "jungfrau"));
+      for (let tx = 140; tx <= W - 120; tx += 340) {
+        if (Math.abs(tx - 680) > 190 && Math.abs(tx - 340) > 170 && Math.abs(tx - 3080) > 180) pushTree(tx, 290, "pine");
+        if (!isTahoe || tx < 1400 || tx > 1900) pushTree(tx + 120, isTahoe ? 736 : 792, "pine");
+      }
+
+      // 2) AERIAL GONDOLA (TITLIS ROTAIR 360° or HEAVENLY / PALISADES TAHOE): Valley (x=340) <-> 5 Lattice Pylons <-> Summit (x=3080)!
+      if (Z.drawIsoSkiGondolaStation3D) {
+        for (const st of gCfg.stations) {
+          const nearSt = Boolean(p && !liftRide && Math.hypot(p.x - st.x, p.z - st.z) <= 122);
+          const lblG = isTahoe
+            ? (st.dir > 0 ? "🚡 HEAVENLY TAHOE • VILLAGE BASE" : "🚡 PALISADES HIGH CAMP • 2,700M")
+            : st.label;
+          const prG = isTahoe
+            ? (st.dir > 0 ? "🚡 BOARD TAHOE GONDOLA UP [E]" : "🚡 BOARD TAHOE GONDOLA DOWN [E]")
+            : st.prompt;
+          renderables.push({
+            wx: st.x, wz: gCfg.z, z: gCfg.z, nativeIso: true,
+            draw: () => Z.drawIsoSkiGondolaStation3D(ctx, st.x, gCfg.z - 22, {
+              isNear: nearSt, isNight, isSummit: st.dir === -1, label: lblG, prompt: prG, accentColor: gondCol
+            }, camX, camZ, time)
+          });
+        }
+      }
+      if (Z.drawIsoSkiGondolaPylon3D) {
+        for (let pi = 0; pi < gCfg.pylons.length; pi++) {
+          const px = gCfg.pylons[pi];
+          const pH = 182 + pi * 10;
+          renderables.push({
+            wx: px, wz: gCfg.z, z: gCfg.z, nativeIso: true,
+            draw: () => Z.drawIsoSkiGondolaPylon3D(ctx, px, gCfg.z, pH, camX, camZ)
+          });
+        }
+      }
+      // Twin Steel Gondola Haulage Cables spanning all 5 pylons!
+      renderables.push({
+        wx: (gCfg.valleyX + gCfg.summitX) * 0.5, wz: gCfg.z + 2, z: gCfg.z + 2, nativeIso: true,
+        draw: () => {
+          ctx.save();
+          for (const cz of [gCfg.cableZUp, gCfg.cableZDown]) {
+            ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            const steps = 42;
+            for (let s = 0; s <= steps; s++) {
+              const cx = gCfg.valleyX + ((gCfg.summitX - gCfg.valleyX) * s) / steps;
+              const cy = getSkiCableHeightAt("gondola", cx);
+              const pp = Z.projectIso(cx, cz, cy, camX, camZ);
+              if (s === 0) ctx.moveTo(pp.sx, pp.sy); else ctx.lineTo(pp.sx, pp.sy);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      });
+      // 6 Continuously Moving Ambient Red Swiss Gondola Cabins + Active Player Gondola Cabin!
+      if (Z.drawIsoSkiGondolaCabin3D) {
+        const spanG = gCfg.summitX - gCfg.valleyX;
+        const gCycle = ((time || 0) * 0.000055) % 1;
+        for (let gi = 0; gi < 6; gi++) {
+          const isUp = gi < 3;
+          const frac = (gCycle + (gi % 3) / 3) % 1;
+          const cx = isUp ? gCfg.valleyX + frac * spanG : gCfg.summitX - frac * spanG;
+          const cz = isUp ? gCfg.cableZUp : gCfg.cableZDown;
+          const cy = getSkiCableHeightAt("gondola", cx);
+          if (liftRide && liftRide.kind === "gondola" && Math.abs(cx - p.x) < 110 && Math.abs(cz - (liftRide.dir > 0 ? gCfg.cableZUp : gCfg.cableZDown)) < 18) continue;
+          renderables.push({
+            wx: cx, wz: cz + 4, z: cz + 4, nativeIso: true,
+            draw: () => Z.drawIsoSkiGondolaCabin3D(ctx, cx, cz, cy, { hasAmbient: true }, camX, camZ, time)
+          });
+        }
+        if (liftRide && liftRide.kind === "gondola" && p) {
+          const cz = liftRide.dir > 0 ? gCfg.cableZUp : gCfg.cableZDown;
+          const cy = getSkiCableHeightAt("gondola", p.x);
+          const curAlt = Math.round(liftRide.altStart + (liftRide.altEnd - liftRide.altStart) * (liftRide.progress || 0));
+          renderables.push({
+            wx: p.x, wz: cz + 6, z: cz + 6, nativeIso: true,
+            draw: () => Z.drawIsoSkiGondolaCabin3D(ctx, p.x, cz, cy, {
+              hasPlayer: true,
+              heroColor: p.shirt || "#1d4ed8",
+              riderLabel: `${isTahoe ? "🚡 HEAVENLY TAHOE" : "🚡 TITLIS ROTAIR"} • ${curAlt.toLocaleString()}m • [SPACE] ARRIVE`
+            }, camX, camZ, time)
+          });
+        }
+      }
+
+      // 3) 4-SEAT OPEN-AIR SKI CHAIRLIFT (ICE FLYER CH / KT-22 SIERRA EXPRESS CA): Base (x=960) <-> 4 Steel T-Towers <-> Top (x=2520)!
+      if (Z.drawIsoSkiChairliftStation3D) {
+        for (const st of cCfg.stations) {
+          const nearSt = Boolean(p && !liftRide && Math.hypot(p.x - st.x, p.z - st.z) <= 118);
+          const cLbl = isTahoe
+            ? (st.dir > 0 ? "🪑 KT-22 SIERRA LIFT • BASE" : "🪑 KT-22 SIERRA LIFT • RIDGE")
+            : st.label;
+          renderables.push({
+            wx: st.x, wz: cCfg.z, z: cCfg.z, nativeIso: true,
+            draw: () => Z.drawIsoSkiChairliftStation3D(ctx, st.x, cCfg.z, {
+              isNear: nearSt, label: cLbl, prompt: st.prompt, accentColor: "#eab308"
+            }, camX, camZ, time)
+          });
+        }
+      }
+      if (Z.drawIsoSkiChairliftTower3D) {
+        for (let ti = 0; ti < cCfg.towers.length; ti++) {
+          const tx = cCfg.towers[ti];
+          const tH = 122 + ti * 5;
+          renderables.push({
+            wx: tx, wz: cCfg.z, z: cCfg.z, nativeIso: true,
+            draw: () => Z.drawIsoSkiChairliftTower3D(ctx, tx, cCfg.z, tH, camX, camZ)
+          });
+        }
+      }
+      // Twin Chairlift Haulage Cables
+      renderables.push({
+        wx: (cCfg.bottomX + cCfg.topX) * 0.5, wz: cCfg.z + 2, z: cCfg.z + 2, nativeIso: true,
+        draw: () => {
+          ctx.save();
+          for (const cz of [cCfg.cableZUp, cCfg.cableZDown]) {
+            ctx.strokeStyle = "#334155"; ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            const steps = 32;
+            for (let s = 0; s <= steps; s++) {
+              const cx = cCfg.bottomX + ((cCfg.topX - cCfg.bottomX) * s) / steps;
+              const cy = getSkiCableHeightAt("chairlift", cx);
+              const pp = Z.projectIso(cx, cz, cy, camX, camZ);
+              if (s === 0) ctx.moveTo(pp.sx, pp.sy); else ctx.lineTo(pp.sx, pp.sy);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      });
+      // 10 Continuously Moving 3D 4-Seat Ski Chairs + Active Player Open-Air Ski Chair!
+      if (Z.drawIsoSkiChair3D) {
+        const spanC = cCfg.topX - cCfg.bottomX;
+        const cCycle = ((time || 0) * 0.000075) % 1;
+        const jCols = ["#0284c7", "#dc2626", "#16a34a", "#f59e0b", "#7c3aed"];
+        for (let ci = 0; ci < 10; ci++) {
+          const isUp = ci < 5;
+          const frac = (cCycle + (ci % 5) / 5) % 1;
+          const cx = isUp ? cCfg.bottomX + frac * spanC : cCfg.topX - frac * spanC;
+          const cz = isUp ? cCfg.cableZUp : cCfg.cableZDown;
+          const cy = getSkiCableHeightAt("chairlift", cx);
+          if (liftRide && liftRide.kind === "chairlift" && Math.abs(cx - p.x) < 88 && Math.abs(cz - (liftRide.dir > 0 ? cCfg.cableZUp : cCfg.cableZDown)) < 16) continue;
+          renderables.push({
+            wx: cx, wz: cz + 4, z: cz + 4, nativeIso: true,
+            draw: () => Z.drawIsoSkiChair3D(ctx, cx, cz, cy, { hasAmbientSkier: isUp && ci % 2 === 0, jacketCol: jCols[ci % jCols.length] }, camX, camZ, time)
+          });
+        }
+        if (liftRide && liftRide.kind === "chairlift" && p) {
+          const cz = liftRide.dir > 0 ? cCfg.cableZUp : cCfg.cableZDown;
+          const cy = getSkiCableHeightAt("chairlift", p.x);
+          const curAlt = Math.round(liftRide.altStart + (liftRide.altEnd - liftRide.altStart) * (liftRide.progress || 0));
+          renderables.push({
+            wx: p.x, wz: cz + 6, z: cz + 6, nativeIso: true,
+            draw: () => Z.drawIsoSkiChair3D(ctx, p.x, cz, cy, {
+              hasPlayer: true,
+              heroColor: p.shirt || "#dc2626",
+              riderLabel: `${isTahoe ? "🪑 KT-22 SIERRA LIFT" : "🪑 ICE FLYER SKI LIFT"} • ${curAlt.toLocaleString()}m • [SPACE] HOP OFF`
+            }, camX, camZ, time)
+          });
+        }
+      }
+
+      // 4) FREE RESORT SKI RACK, 6 GIANT SLALOM GATES, 3D SNOW JUMP KICKERS, SNOW CANNONS & PISTE SIGNS!
+      if (Z.drawIsoSkiResortProp3D) {
+        const nearRack = Boolean(p && !liftRide && Math.hypot(p.x - sl.skiRack.x, p.z - sl.skiRack.z) <= 102);
+        renderables.push({
+          wx: sl.skiRack.x, wz: sl.skiRack.z, z: sl.skiRack.z, nativeIso: true,
+          draw: () => Z.drawIsoSkiResortProp3D(ctx, "ski_rack", sl.skiRack.x, sl.skiRack.z, { isNear: nearRack, onSkis: Boolean(p && p.onSkis) }, camX, camZ, time)
+        });
+        const clearedMap = (gameEnv && gameEnv.slalomCleared) || {};
+        for (const sg of sl.slalomGates) {
+          renderables.push({
+            wx: sg.x, wz: sg.z, z: sg.z, nativeIso: true,
+            draw: () => Z.drawIsoSkiResortProp3D(ctx, "slalom_gate", sg.x, sg.z, { color: sg.color, cleared: Boolean(clearedMap[sg.id]) }, camX, camZ, time)
+          });
+        }
+        for (const rmp of zone.skiRamps || []) {
+          renderables.push({
+            wx: rmp.x, wz: rmp.z, z: rmp.z, nativeIso: true,
+            draw: () => Z.drawIsoSkiResortProp3D(ctx, "snow_ramp", rmp.x, rmp.z, {}, camX, camZ, time)
+          });
+        }
+        for (const sc of sl.snowCannons) {
+          renderables.push({
+            wx: sc.x, wz: sc.z, z: sc.z, nativeIso: true,
+            draw: () => Z.drawIsoSkiResortProp3D(ctx, "snow_cannon", sc.x, sc.z, {}, camX, camZ, time)
+          });
+        }
+        for (const ps of sl.pisteSigns) {
+          renderables.push({
+            wx: ps.x, wz: ps.z, z: ps.z, nativeIso: true,
+            draw: () => Z.drawIsoSkiResortProp3D(ctx, "piste_sign", ps.x, ps.z, { num: ps.num, color: ps.color }, camX, camZ, time)
+          });
+        }
       }
     } else if (kind === "paraglide") {
       // 3D Grindelwald First Paraglide Lodge + Animated Windsock + Monumental Bernese Alps
@@ -8987,8 +10382,29 @@
     } else if (ac.kind === "nuclear_plant") {
       ctx.fillStyle = "#475569"; ctx.fillRect(mapX + 2, mapY + 2, mapW - 4, mapH * 0.72);
       ctx.fillStyle = "#0369a1"; ctx.fillRect(mapX + 2, mapY + mapH * 0.74, mapW - 4, mapH * 0.24);
-    } else if (ac.kind === "ski_peak") {
+    } else if (ac.kind === "ski_peak" || ac.kind === "tahoe_ski") {
       ctx.fillStyle = "#e2e8f0"; ctx.fillRect(mapX + 2, mapY + 2, mapW - 4, mapH - 4);
+      if (ac.kind === "tahoe_ski") {
+        ctx.fillStyle = "#0369a1"; ctx.fillRect(mapX + 2, mapY + mapH * 0.72, mapW - 4, mapH * 0.26);
+      }
+      // Draw Crimson Gondola Cableway & Gold Ski Chairlift lines right on the Ski Resort Minimap!
+      const slM = SKI_RESORT_LAYOUT;
+      ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(toMx(slM.gondola.valleyX), toMy(slM.gondola.z));
+      ctx.lineTo(toMx(slM.gondola.summitX), toMy(slM.gondola.z));
+      ctx.stroke();
+      ctx.strokeStyle = "#eab308"; ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(toMx(slM.chairlift.bottomX), toMy(slM.chairlift.z));
+      ctx.lineTo(toMx(slM.chairlift.topX), toMy(slM.chairlift.z));
+      ctx.stroke();
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(toMx(slM.gondola.valleyX) - 3, toMy(slM.gondola.z) - 3, 6, 6);
+      ctx.fillRect(toMx(slM.gondola.summitX) - 3, toMy(slM.gondola.z) - 3, 6, 6);
+      ctx.fillStyle = "#eab308";
+      ctx.fillRect(toMx(slM.chairlift.bottomX) - 3, toMy(slM.chairlift.z) - 3, 6, 6);
+      ctx.fillRect(toMx(slM.chairlift.topX) - 3, toMy(slM.chairlift.z) - 3, 6, 6);
     } else {
       ctx.fillStyle = "#1e293b"; ctx.fillRect(mapX + 2, mapY + 2, mapW - 4, mapH - 4);
     }
@@ -9276,11 +10692,14 @@
           const lake = COUNTRYSIDE_LAKES[cellKey];
           const isBay = ACTIVE_REGION_ID === "bay_area";
           const wc = ACTIVE_WORLD && ACTIVE_WORLD.worldCity;
-          const isHighAlps = !isBay && !wc && (r >= 8 || (c >= 15 && r >= 6) || (c >= 7 && c <= 14 && r >= 7));
-          const isJura = !isBay && !wc && c <= 5 && r <= 4;
-          const isBayRedwoods = isBay && c <= 1 && r >= 2;
-          const isBayGoldenHills = isBay && (c >= 6 || r === 0);
-          const grassCol = lake
+          const isHighAlps = !isBay && !wc && isSwissHighAlpsCell(c, r);
+          const isJura = !isBay && !wc && isSwissJuraCell(c, r);
+          const isBayRedwoods = isBay && isBayAreaRedwoodsCell(c, r);
+          const isBayGoldenHills = isBay && isBayAreaGoldenHillsCell(c, r);
+          const isEurpCorr = isEuropaalleeCorridorCell(c, r);
+          const grassCol = isEurpCorr
+            ? "#8f949c"
+            : lake
             ? lake.color
             : wc
             ? wc.landTint || "#4b7845"
@@ -9297,7 +10716,48 @@
             : "#4f813c";
           drawQuad(ox, oz, TILE_W, TILE_H, 0, grassCol, "rgba(255,255,255,0.04)");
 
-          const airfieldExp = !lake ? getAirportAirfieldExpansion(c, r, zones) : null;
+          const airfieldExp = !lake && !isEurpCorr ? getAirportAirfieldExpansion(c, r, zones) : null;
+          if (isEurpCorr) {
+            // === CONTINUOUS URBAN ZÜRICH EUROPAALLEE PROMENADE & PLAZAS (EUROPAPLATZ EAST / LANGSTRASSE WEST) ALONGSIDE THE SBB GLEISFELD! ===
+            drawQuad(ox, oz + 270, TILE_W, 466, 4.2, "#c7cbd3", "rgba(255, 255, 255, 0.16)");
+            drawQuad(ox + 424, oz + 104, 432, TILE_H - 104, 4.2, "#c7cbd3", "rgba(255, 255, 255, 0.16)");
+            // Architectural Granite Paving Joints & Pedestrian Square Medallion (Europaplatz on col 25 / Langstrasse Gateway on col 23!)
+            for (let px = ox + 48; px < ox + TILE_W - 24; px += 96) {
+              drawIsoLine(px, oz + 272, px, oz + 344, 4.26, "rgba(71, 85, 105, 0.22)", 1.0);
+              drawIsoLine(px, oz + 654, px, oz + 734, 4.26, "rgba(71, 85, 105, 0.22)", 1.0);
+            }
+            // Recessed Lagerstrasse / Europaallee E-W Carriageway + Embedded VBZ Tram 3/14 Corridor + N-S Cross-Street Plaza!
+            drawQuad(ox, oz + 350, TILE_W, 304, 0.9, "#3b424d");
+            drawQuad(ox, oz + 418, TILE_W, 100, 1.0, "#484f5b"); // Embedded VBZ Tram 3/14 Corridor
+            drawIsoLine(ox, oz + 352, ox + TILE_W, oz + 352, 1.4, "#facc15", 2.0);
+            drawIsoLine(ox, oz + 418, ox + TILE_W, oz + 418, 1.4, "#facc15", 1.8);
+            drawIsoLine(ox, oz + 518, ox + TILE_W, oz + 518, 1.4, "#f8fafc", 1.8);
+            drawIsoLine(ox, oz + 586, ox + TILE_W, oz + 586, 1.4, "#f8fafc", 1.8, [22, 18]);
+            drawIsoLine(ox, oz + 652, ox + TILE_W, oz + 652, 1.4, "#facc15", 2.0);
+            // Embedded VBZ Tram 3/14 Twin Steel Tracks connecting Zürich HB <-> Europaplatz <-> Gustav-Gull-Platz <-> Langstrasse!
+            for (const trZ of [oz + LANE_EW.tramW, oz + LANE_EW.tramE]) {
+              for (const rOff of [-8.5, 8.5]) {
+                drawIsoLine(ox, trZ + rOff, ox + TILE_W, trZ + rOff, 2.2, "#cbd5e1", 1.8);
+              }
+            }
+            // Swiss Yellow Zebra Crosswalks & Urban Plaza Nameplate!
+            for (let zz = 362; zz <= 630; zz += 44) {
+              drawQuad(ox + 368, oz + zz, 28, 18, 1.5, "#facc15");
+              drawQuad(ox + 878, oz + zz, 28, 18, 1.5, "#facc15");
+            }
+            drawIsoCircle(ox + 640, oz + 516, 56, 1.3, null, "rgba(255, 255, 255, 0.28)", 2.0, null, 24);
+            drawLaneLabel(
+              ox + 640,
+              oz + 516,
+              c === 25 ? "🏛️ EUROPAPLATZ • EUR-A1 / EUR-B" : "🏙️ LANGSTRASSE • EUR-H / 25HOURS",
+              "#fef08a",
+              true,
+              2.4
+            );
+            drawLaneLabel(ox + 220, oz + LANE_EW.bus, "🚋 EUROPAALLEE • TRAM 3/14", "#facc15");
+            drawLaneLabel(ox + 1060, oz + LANE_EW.bus, c === 25 ? "SIHLPOST / HB ►" : "◄ HARDBRÜCKE", "#facc15");
+            continue;
+          }
           if (airfieldExp) {
             // === GIANT MULTI-TILE OPEN-AIR AIRPORT AIRFIELD EXPANSION (RUNWAYS, PARALLEL TAXIWAY, HANGAR APRON & REMOTE STANDS!) ===
             // Turns every airport into a massive 2,560px–3,840px wide open-air international aviation complex!
@@ -9417,95 +10877,275 @@
           const isElevated = conn.isElevated;
 
           if (!isElevated && (conn.connW || conn.connE || conn.connN || conn.connS)) {
-            // Ground-Level Intercity Road adapted to local width (Narrow EU Kantonsstrasse vs Wide US/Chinese Expressway!)
+            // Ground-Level Intercity Road adapted to local width + ORGANIC CURVED SWISS KANTONSSTRASSEN & ALPINE PASSES!
             const rwG = getLocalRoadWidthSpec(ACTIVE_REGION_ID);
             const gz0 = rwG.gndEwZ0;
             const gz1 = rwG.gndEwZ1;
             const gx0 = rwG.gndNsX0;
             const gx1 = rwG.gndNsX1;
             const isWideG = rwG.tier === "wide_us_cn";
-            const drawGroundEWArm = (ax0, ax1) => {
-              const aw = ax1 - ax0;
-              if (aw <= 2) return;
-              if ((lake || isHighAlps) && Z.fillIsoWallU) {
-                Z.fillIsoWallU(ctx, ax0, oz + gz1 + 2, -14, aw, 16, "masonry_wall", camX, camZ, "rgba(15, 23, 42, 0.32)", "rgba(15, 23, 42, 0.45)");
+
+            // Helper: draw curved multi-segment ground road ribbon with Swiss curve chevron signs (Kurventafeln) & Alpine retaining wall!
+            const drawCurvedGroundRibbon = (pts, roadLbl, drawChevrons) => {
+              if (!pts || pts.length < 2) return;
+              ctx.save();
+              // Optional Alpine stone retaining embankment along the lower/south side of winding mountain/lakeside roads
+              if (lake || isHighAlps) {
+                ctx.beginPath();
+                for (let i = 0; i < pts.length; i++) {
+                  const p = pts[i];
+                  const pr = Z.projectIso(p.x + p.nx * (p.halfW + 4), p.z + p.nz * (p.halfW + 4), 1.0, camX, camZ);
+                  if (i === 0) ctx.moveTo(pr.sx, pr.sy); else ctx.lineTo(pr.sx, pr.sy);
+                }
+                for (let i = pts.length - 1; i >= 0; i--) {
+                  const p = pts[i];
+                  const pr = Z.projectIso(p.x + p.nx * (p.halfW + 14), p.z + p.nz * (p.halfW + 14), -12, camX, camZ);
+                  ctx.lineTo(pr.sx, pr.sy);
+                }
+                ctx.closePath();
+                ctx.fillStyle = "#64748b";
+                ctx.fill();
+                ctx.strokeStyle = "#334155";
+                ctx.lineWidth = 1.4;
+                ctx.stroke();
               }
-              drawQuad(ax0, oz + gz0, aw, gz1 - gz0, 0.9, "#353c47");
+              // Smooth continuous curved asphalt ribbon
+              ctx.beginPath();
+              for (let i = 0; i < pts.length; i++) {
+                const p = pts[i];
+                const pr = Z.projectIso(p.x - p.nx * p.halfW, p.z - p.nz * p.halfW, 0.95, camX, camZ);
+                if (i === 0) ctx.moveTo(pr.sx, pr.sy); else ctx.lineTo(pr.sx, pr.sy);
+              }
+              for (let i = pts.length - 1; i >= 0; i--) {
+                const p = pts[i];
+                const pr = Z.projectIso(p.x + p.nx * p.halfW, p.z + p.nz * p.halfW, 0.95, camX, camZ);
+                ctx.lineTo(pr.sx, pr.sy);
+              }
+              ctx.closePath();
+              ctx.fillStyle = "#353c47";
+              ctx.fill();
+
+              const strokeRibbonLine = (latRatio, col, lw, dash = null) => {
+                ctx.strokeStyle = col;
+                ctx.lineWidth = lw;
+                ctx.setLineDash(dash || []);
+                ctx.beginPath();
+                for (let i = 0; i < pts.length; i++) {
+                  const p = pts[i];
+                  const off = p.halfW * latRatio;
+                  const pr = Z.projectIso(p.x + p.nx * off, p.z + p.nz * off, 1.45, camX, camZ);
+                  if (i === 0) ctx.moveTo(pr.sx, pr.sy); else ctx.lineTo(pr.sx, pr.sy);
+                }
+                ctx.stroke();
+              };
+              // Outer solid white Swiss/US road shoulder edge lines
+              strokeRibbonLine(-0.96, "#f8fafc", 2.2);
+              strokeRibbonLine(0.96, "#f8fafc", 2.2);
               if (isWideG) {
-                // Wide US / Chinese green outer bike/shoulder strips + 6-lane multi-lane expressway!
-                drawQuad(ax0, oz + gz0, aw, 46, 0.92, "#166534");
-                drawQuad(ax0, oz + gz1 - 46, aw, 46, 0.92, "#166534");
-                drawQuad(ax0, oz + 340, aw, 74, 0.92, "#3d4450");
-                drawIsoLine(ax0, oz + gz0 + 46, ax1, oz + gz0 + 46, 1.4, "#f8fafc", 2.0);
-                drawIsoLine(ax0, oz + 416, ax1, oz + 416, 1.4, "rgba(248,250,252,0.8)", 1.8, [22, 18]);
-                drawIsoLine(ax0, oz + 472, ax1, oz + 472, 1.4, "rgba(248,250,252,0.8)", 1.8, [22, 18]);
-                drawIsoLine(ax0, oz + 522, ax1, oz + 522, 1.4, "rgba(248,250,252,0.8)", 1.8, [22, 18]);
-                drawIsoLine(ax0, oz + 583, ax1, oz + 583, 1.4, "#facc15", 2.1);
-                drawIsoLine(ax0, oz + 589, ax1, oz + 589, 1.4, "#facc15", 2.1);
-                drawIsoLine(ax0, oz + 646, ax1, oz + 646, 1.4, "rgba(248,250,252,0.8)", 1.8, [22, 18]);
-                drawIsoLine(ax0, oz + gz1 - 46, ax1, oz + gz1 - 46, 1.4, "#f8fafc", 2.0);
+                strokeRibbonLine(-0.76, "#22c55e", 4.5);
+                strokeRibbonLine(0.76, "#22c55e", 4.5);
+                strokeRibbonLine(-0.36, "rgba(248,250,252,0.78)", 1.7, [18, 15]);
+                strokeRibbonLine(0.36, "rgba(248,250,252,0.78)", 1.7, [18, 15]);
+                strokeRibbonLine(-0.02, "#facc15", 2.1);
+                strokeRibbonLine(0.02, "#facc15", 2.1);
               } else {
-                drawQuad(ax0, oz + 352, aw, 66, 0.92, "#3d4450");
-                drawQuad(ax0, oz + 418, aw, 100, 0.92, "#484f5b");
-                drawIsoLine(ax0, oz + 418, ax1, oz + 418, 1.4, "#facc15", 2.0);
-                drawIsoLine(ax0, oz + 518, ax1, oz + 518, 1.4, "#f8fafc", 1.8);
-                drawIsoLine(ax0, oz + 586, ax1, oz + 586, 1.4, "#f8fafc", 1.8, [18, 16]);
+                // Swiss Bus/Veloweg shoulder stripe + classic Swiss dashed white centerline!
+                strokeRibbonLine(-0.56, "#facc15", 2.0);
+                strokeRibbonLine(0.04, "#f8fafc", 2.0, [18, 16]);
               }
-              drawIsoLine(ax0, oz + gz0 + 2, ax1, oz + gz0 + 2, 1.4, "#f8fafc", 2.0);
-              drawIsoLine(ax0, oz + gz1 - 2, ax1, oz + gz1 - 2, 1.4, "#f8fafc", 2.0);
-            };
-            const drawGroundNSArm = (az0, az1) => {
-              const ah = az1 - az0;
-              if (ah <= 2) return;
-              drawQuad(ox + gx0, az0, gx1 - gx0, ah, 0.95, "#353c47");
-              if (isWideG) {
-                drawQuad(ox + gx0, az0, 44, ah, 0.96, "#166534");
-                drawQuad(ox + gx1 - 44, az0, 44, ah, 0.96, "#166534");
-                drawIsoLine(ox + gx0 + 44, az0, ox + gx0 + 44, az1, 1.4, "#f8fafc", 2.0);
-                drawIsoLine(ox + 566, az0, ox + 566, az1, 1.4, "rgba(248,250,252,0.8)", 1.8, [22, 18]);
-                drawIsoLine(ox + 654, az0, ox + 654, az1, 1.4, "rgba(248,250,252,0.8)", 1.8, [22, 18]);
-                drawIsoLine(ox + 713, az0, ox + 713, az1, 1.4, "#facc15", 2.1);
-                drawIsoLine(ox + 719, az0, ox + 719, az1, 1.4, "#facc15", 2.1);
-                drawIsoLine(ox + gx1 - 44, az0, ox + gx1 - 44, az1, 1.4, "#f8fafc", 2.0);
-              } else {
-                drawQuad(ox + 502, az0, 64, ah, 0.96, "#3d4450");
-                drawQuad(ox + 566, az0, 88, ah, 0.96, "#484f5b");
-                drawIsoLine(ox + 566, az0, ox + 566, az1, 1.4, "#facc15", 2.0);
-                drawIsoLine(ox + 654, az0, ox + 654, az1, 1.4, "#f8fafc", 1.8);
-                drawIsoLine(ox + 716, az0, ox + 716, az1, 1.4, "#f8fafc", 1.8, [18, 16]);
+              ctx.setLineDash([]);
+
+              // Authentic Swiss Black-and-Yellow Reflective Curve Chevrons (Kurventafeln) & White/Red Leitpfosten!
+              if (drawChevrons && !isBay && !wc) {
+                for (let i = 2; i < pts.length - 2; i += 3) {
+                  const p = pts[i];
+                  for (const side of [-1, 1]) {
+                    const postOff = side * (p.halfW + 14);
+                    const pb = Z.projectIso(p.x + p.nx * postOff, p.z + p.nz * postOff, 1, camX, camZ);
+                    const pt = Z.projectIso(p.x + p.nx * postOff, p.z + p.nz * postOff, 22, camX, camZ);
+                    ctx.strokeStyle = "#f8fafc";
+                    ctx.lineWidth = 2.6;
+                    ctx.beginPath(); ctx.moveTo(pb.sx, pb.sy); ctx.lineTo(pt.sx, pt.sy); ctx.stroke();
+                    // Swiss black-and-red top reflector band on Leitpfosten
+                    ctx.fillStyle = side > 0 ? "#dc2626" : "#0f172a";
+                    ctx.fillRect(pt.sx - 2, pt.sy + 2, 4, 5);
+                    if (side === -1 && i % 6 === 2) {
+                      // Classic Swiss Yellow/Black Chevron Curve Warning Board (Kurventafel)
+                      ctx.fillStyle = "#0f172a";
+                      ctx.fillRect(pt.sx - 8, pt.sy - 8, 16, 10);
+                      ctx.strokeStyle = "#facc15";
+                      ctx.lineWidth = 2.0;
+                      ctx.beginPath();
+                      ctx.moveTo(pt.sx - 4, pt.sy - 6); ctx.lineTo(pt.sx + 2, pt.sy - 3); ctx.lineTo(pt.sx - 4, pt.sy);
+                      ctx.stroke();
+                    }
+                  }
+                }
               }
-              drawIsoLine(ox + gx0 + 2, az0, ox + gx0 + 2, az1, 1.4, "#f8fafc", 2.0);
-              drawIsoLine(ox + gx1 - 2, az0, ox + gx1 - 2, az1, 1.4, "#f8fafc", 2.0);
+              ctx.restore();
+              if (roadLbl) {
+                const mid = pts[Math.floor(pts.length * 0.5)];
+                drawLaneLabel(mid.x, mid.z, roadLbl, "rgba(254, 240, 138, 0.90)");
+              }
             };
-            if (conn.connW) drawGroundEWArm(ox, ox + gx0);
-            if (conn.connE) drawGroundEWArm(ox + gx1, ox + TILE_W);
-            if (conn.connN) drawGroundNSArm(oz, oz + gz0);
-            if (conn.connS) drawGroundNSArm(oz + gz1, oz + TILE_H);
-            // Clean Central Paved Junction Box [gx0..gx1] x [gz0..gz1]
-            drawQuad(ox + gx0, oz + gz0, gx1 - gx0, gz1 - gz0, 1.0, "#3b424d");
-            if (!conn.connN) drawIsoLine(ox + gx0, oz + gz0 + 2, ox + gx1, oz + gz0 + 2, 1.5, "#f8fafc", 2.4);
-            if (!conn.connS) drawIsoLine(ox + gx0, oz + gz1 - 2, ox + gx1, oz + gz1 - 2, 1.5, "#f8fafc", 2.4);
-            if (!conn.connW) drawIsoLine(ox + gx0 + 2, oz + gz0, ox + gx0 + 2, oz + gz1, 1.5, "#f8fafc", 2.4);
-            if (!conn.connE) drawIsoLine(ox + gx1 - 2, oz + gz0, ox + gx1 - 2, oz + gz1, 1.5, "#f8fafc", 2.4);
-            if (conn.connW && conn.connE && !conn.connN && !conn.connS) {
-              drawGroundEWArm(ox + gx0, ox + gx1);
+
+            const lTurnG = getCountrysideLTurnSpec(c, r);
+            const ewCurveSample = (conn.connW && conn.connE && !conn.connN && !conn.connS)
+              ? getCountrysideRoadCurveOffset(c, r, "x", TILE_W * 0.30)
+              : null;
+            const nsCurveSample = (conn.connN && conn.connS && !conn.connW && !conn.connE)
+              ? getCountrysideRoadCurveOffset(c, r, "z", TILE_H * 0.30)
+              : null;
+
+            if (lTurnG) {
+              // SWEEPING 90° CURVED SWISS KANTONSSTRASSE / ALPINE PASS BEND (ZERO BOXY SQUARE CORNER!)
               const wcRoad = ACTIVE_WORLD && ACTIVE_WORLD.worldCity;
-              const roadLbl = lake
-                ? isBay
-                  ? "🌉 BAY BRIDGE"
-                  : wcRoad
-                  ? `🌉 ${lake.name || "RIVER"} BRIDGE`
-                  : "🌉 SWISS BRIDGE"
+              const bendLbl = isHighAlps
+                ? "🇨🇭 ALPENPASS • KURVE"
                 : isBay
-                ? "🇺🇸 EL CAMINO REAL"
+                ? "🇺🇸 CA-1 / SCENIC BEND"
                 : wcRoad
-                ? (wcRoad.streets && wcRoad.streets.ew) || "CITY AVENUE"
+                ? (wcRoad.streets && wcRoad.streets.ew) || "AVENUE"
                 : "🇨🇭 KANTONSSTRASSE";
-              drawLaneLabel(ox + 640, oz + LANE_EW.bus, roadLbl, "rgba(254, 240, 138, 0.86)");
-            } else if (conn.connN && conn.connS && !conn.connW && !conn.connE) {
-              drawGroundNSArm(oz + gz0, oz + gz1);
-            } else if (ACTIVE_WORLD.hasRoundabouts && !lake && (conn.connW || conn.connE) && (conn.connN || conn.connS)) {
-              drawSwissRoundaboutGround(ox + 716, oz + 586);
+              drawCurvedGroundRibbon(lTurnG.sampleCenterline(14), bendLbl, true);
+            } else if (ewCurveSample && ewCurveSample.amp > 1) {
+              // ORGANIC WINDING S-CURVE / VALLEY-ARC EAST-WEST SWISS ROAD!
+              const midZ = (gz0 + gz1) * 0.5;
+              const halfW = (gz1 - gz0) * 0.5;
+              const steps = 16;
+              const cPts = [];
+              for (let i = 0; i <= steps; i++) {
+                const lx = (i / steps) * TILE_W;
+                const cv = getCountrysideRoadCurveOffset(c, r, "x", lx);
+                const tLen = Math.hypot(1, cv.slope);
+                cPts.push({ x: ox + lx, z: oz + midZ + cv.offset, nx: -cv.slope / tLen, nz: 1 / tLen, halfW });
+              }
+              const roadLbl = lake
+                ? isBay ? "🌉 BAY BRIDGE" : "🌉 SWISS LAKE CAUSEWAY"
+                : isBay
+                ? "🇺🇸 PACIFIC COAST HWY 1"
+                : isHighAlps
+                ? "🇨🇭 ALPENPASS • PASSSTRASSE"
+                : "🇨🇭 KANTONSSTRASSE";
+              drawCurvedGroundRibbon(cPts, roadLbl, !lake);
+            } else if (nsCurveSample && nsCurveSample.amp > 1) {
+              // ORGANIC WINDING S-CURVE / VALLEY-ARC NORTH-SOUTH SWISS ROAD!
+              const midX = (gx0 + gx1) * 0.5;
+              const halfW = (gx1 - gx0) * 0.5;
+              const steps = 16;
+              const cPts = [];
+              for (let i = 0; i <= steps; i++) {
+                const lz = (i / steps) * TILE_H;
+                const cv = getCountrysideRoadCurveOffset(c, r, "z", lz);
+                const tLen = Math.hypot(cv.slope, 1);
+                cPts.push({ x: ox + midX + cv.offset, z: oz + lz, nx: 1 / tLen, nz: -cv.slope / tLen, halfW });
+              }
+              const roadLbl = lake
+                ? "🌉 SWISS LAKE BRIDGE"
+                : isBay
+                ? "🇺🇸 SCENIC COASTAL ROAD"
+                : isHighAlps
+                ? "🇨🇭 ALPENPASS • PASSSTRASSE"
+                : "🇨🇭 KANTONSSTRASSE";
+              drawCurvedGroundRibbon(cPts, roadLbl, !lake);
+            } else {
+              // Multi-Arm Junctions / Straight Non-Swiss Connectors
+              const drawGroundEWArm = (ax0, ax1) => {
+                const aw = ax1 - ax0;
+                if (aw <= 2) return;
+                if ((lake || isHighAlps) && Z.fillIsoWallU) {
+                  Z.fillIsoWallU(ctx, ax0, oz + gz1 + 2, -14, aw, 16, "masonry_wall", camX, camZ, "rgba(15, 23, 42, 0.32)", "rgba(15, 23, 42, 0.45)");
+                }
+                drawQuad(ax0, oz + gz0, aw, gz1 - gz0, 0.9, "#353c47");
+                if (isWideG) {
+                  drawQuad(ax0, oz + gz0, aw, 46, 0.92, "#166534");
+                  drawQuad(ax0, oz + gz1 - 46, aw, 46, 0.92, "#166534");
+                  drawQuad(ax0, oz + 340, aw, 74, 0.92, "#3d4450");
+                  drawIsoLine(ax0, oz + gz0 + 46, ax1, oz + gz0 + 46, 1.4, "#f8fafc", 2.0);
+                  drawIsoLine(ax0, oz + 416, ax1, oz + 416, 1.4, "rgba(248,250,252,0.8)", 1.8, [22, 18]);
+                  drawIsoLine(ax0, oz + 472, ax1, oz + 472, 1.4, "rgba(248,250,252,0.8)", 1.8, [22, 18]);
+                  drawIsoLine(ax0, oz + 522, ax1, oz + 522, 1.4, "rgba(248,250,252,0.8)", 1.8, [22, 18]);
+                  drawIsoLine(ax0, oz + 583, ax1, oz + 583, 1.4, "#facc15", 2.1);
+                  drawIsoLine(ax0, oz + 589, ax1, oz + 589, 1.4, "#facc15", 2.1);
+                  drawIsoLine(ax0, oz + 646, ax1, oz + 646, 1.4, "rgba(248,250,252,0.8)", 1.8, [22, 18]);
+                  drawIsoLine(ax0, oz + gz1 - 46, ax1, oz + gz1 - 46, 1.4, "#f8fafc", 2.0);
+                } else {
+                  drawQuad(ax0, oz + 352, aw, 66, 0.92, "#3d4450");
+                  drawQuad(ax0, oz + 418, aw, 100, 0.92, "#484f5b");
+                  drawIsoLine(ax0, oz + 418, ax1, oz + 418, 1.4, "#facc15", 2.0);
+                  drawIsoLine(ax0, oz + 518, ax1, oz + 518, 1.4, "#f8fafc", 1.8);
+                  drawIsoLine(ax0, oz + 586, ax1, oz + 586, 1.4, "#f8fafc", 1.8, [18, 16]);
+                }
+                drawIsoLine(ax0, oz + gz0 + 2, ax1, oz + gz0 + 2, 1.4, "#f8fafc", 2.0);
+                drawIsoLine(ax0, oz + gz1 - 2, ax1, oz + gz1 - 2, 1.4, "#f8fafc", 2.0);
+              };
+              const drawGroundNSArm = (az0, az1) => {
+                const ah = az1 - az0;
+                if (ah <= 2) return;
+                drawQuad(ox + gx0, az0, gx1 - gx0, ah, 0.95, "#353c47");
+                if (isWideG) {
+                  drawQuad(ox + gx0, az0, 44, ah, 0.96, "#166534");
+                  drawQuad(ox + gx1 - 44, az0, 44, ah, 0.96, "#166534");
+                  drawIsoLine(ox + gx0 + 44, az0, ox + gx0 + 44, az1, 1.4, "#f8fafc", 2.0);
+                  drawIsoLine(ox + 566, az0, ox + 566, az1, 1.4, "rgba(248,250,252,0.8)", 1.8, [22, 18]);
+                  drawIsoLine(ox + 654, az0, ox + 654, az1, 1.4, "rgba(248,250,252,0.8)", 1.8, [22, 18]);
+                  drawIsoLine(ox + 713, az0, ox + 713, az1, 1.4, "#facc15", 2.1);
+                  drawIsoLine(ox + 719, az0, ox + 719, az1, 1.4, "#facc15", 2.1);
+                  drawIsoLine(ox + gx1 - 44, az0, ox + gx1 - 44, az1, 1.4, "#f8fafc", 2.0);
+                } else {
+                  drawQuad(ox + 502, az0, 64, ah, 0.96, "#3d4450");
+                  drawQuad(ox + 566, az0, 88, ah, 0.96, "#484f5b");
+                  drawIsoLine(ox + 566, az0, ox + 566, az1, 1.4, "#facc15", 2.0);
+                  drawIsoLine(ox + 654, az0, ox + 654, az1, 1.4, "#f8fafc", 1.8);
+                  drawIsoLine(ox + 716, az0, ox + 716, az1, 1.4, "#f8fafc", 1.8, [18, 16]);
+                }
+                drawIsoLine(ox + gx0 + 2, az0, ox + gx0 + 2, az1, 1.4, "#f8fafc", 2.0);
+                drawIsoLine(ox + gx1 - 2, az0, ox + gx1 - 2, az1, 1.4, "#f8fafc", 2.0);
+              };
+              if (conn.connW) drawGroundEWArm(ox, ox + gx0);
+              if (conn.connE) drawGroundEWArm(ox + gx1, ox + TILE_W);
+              if (conn.connN) drawGroundNSArm(oz, oz + gz0);
+              if (conn.connS) drawGroundNSArm(oz + gz1, oz + TILE_H);
+              drawQuad(ox + gx0, oz + gz0, gx1 - gx0, gz1 - gz0, 1.0, "#3b424d");
+              if (!conn.connN) drawIsoLine(ox + gx0, oz + gz0 + 2, ox + gx1, oz + gz0 + 2, 1.5, "#f8fafc", 2.4);
+              if (!conn.connS) drawIsoLine(ox + gx0, oz + gz1 - 2, ox + gx1, oz + gz1 - 2, 1.5, "#f8fafc", 2.4);
+              if (!conn.connW) drawIsoLine(ox + gx0 + 2, oz + gz0, ox + gx0 + 2, oz + gz1, 1.5, "#f8fafc", 2.4);
+              if (!conn.connE) drawIsoLine(ox + gx1 - 2, oz + gz0, ox + gx1 - 2, oz + gz1, 1.5, "#f8fafc", 2.4);
+              if (conn.connW && conn.connE && !conn.connN && !conn.connS) {
+                drawGroundEWArm(ox + gx0, ox + gx1);
+                const wcRoad = ACTIVE_WORLD && ACTIVE_WORLD.worldCity;
+                const roadLbl = lake
+                  ? isBay ? "🌉 BAY BRIDGE" : wcRoad ? `🌉 ${lake.name || "RIVER"} BRIDGE` : "🌉 SWISS BRIDGE"
+                  : isBay ? "🇺🇸 EL CAMINO REAL" : wcRoad ? (wcRoad.streets && wcRoad.streets.ew) || "CITY AVENUE" : "🇨🇭 KANTONSSTRASSE";
+                drawLaneLabel(ox + 640, oz + LANE_EW.bus, roadLbl, "rgba(254, 240, 138, 0.86)");
+              } else if (conn.connN && conn.connS && !conn.connW && !conn.connE) {
+                drawGroundNSArm(oz + gz0, oz + gz1);
+              } else if (ACTIVE_WORLD.hasRoundabouts && !lake && (conn.connW || conn.connE) && (conn.connN || conn.connS)) {
+                // Smooth Curved Corner Fillets sweeping every rural road arm organically into the Swiss Kreisel Roundabout!
+                const fR = 46;
+                const drawCornerFillet = (cx0, cz0, dxS, dzS) => {
+                  ctx.save();
+                  ctx.beginPath();
+                  const p0 = Z.projectIso(cx0, cz0, 1.0, camX, camZ);
+                  ctx.moveTo(p0.sx, p0.sy);
+                  for (let k = 0; k <= 6; k++) {
+                    const ang = (k / 6) * Math.PI * 0.5;
+                    const fx = cx0 + dxS * fR * (1 - Math.cos(ang));
+                    const fz = cz0 + dzS * fR * (1 - Math.sin(ang));
+                    const pp = Z.projectIso(fx, fz, 1.0, camX, camZ);
+                    ctx.lineTo(pp.sx, pp.sy);
+                  }
+                  ctx.closePath();
+                  ctx.fillStyle = "#3b424d";
+                  ctx.fill();
+                  ctx.restore();
+                };
+                if (conn.connW && conn.connN) drawCornerFillet(ox + gx0, oz + gz0, -1, -1);
+                if (conn.connE && conn.connN) drawCornerFillet(ox + gx1, oz + gz0, 1, -1);
+                if (conn.connW && conn.connS) drawCornerFillet(ox + gx0, oz + gz1, -1, 1);
+                if (conn.connE && conn.connS) drawCornerFillet(ox + gx1, oz + gz1, 1, 1);
+                drawSwissRoundaboutGround(ox + 716, oz + 586);
+              }
             }
           }
           continue;
@@ -9729,8 +11369,36 @@
             drawQuad(ox + 566, oz, 88, TILE_H, 0.97, tramBedCol);
           }
 
-          // 4. Central 4-Way Intersection Surface [nsX0..nsX1] x [ewZ0..ewZ1]
+          // 4. Central 4-Way Intersection Surface [nsX0..nsX1] x [ewZ0..ewZ1] + Organic Rounded Swiss Curb Corner Fillets!
           drawQuad(ox + nsX0, oz + ewZ0, nsX1 - nsX0, ewZ1 - ewZ0, 1.0, "#3b424d");
+          if (rStyle === "ch") {
+            const cRad = 32;
+            ctx.save();
+            for (const [cx0, cz0, dxS, dzS] of [
+              [ox + nsX0, oz + ewZ0, -1, -1],
+              [ox + nsX1, oz + ewZ0, 1, -1],
+              [ox + nsX0, oz + ewZ1, -1, 1],
+              [ox + nsX1, oz + ewZ1, 1, 1]
+            ]) {
+              ctx.beginPath();
+              const p0 = Z.projectIso(cx0, cz0, 1.05, camX, camZ);
+              ctx.moveTo(p0.sx, p0.sy);
+              for (let k = 0; k <= 6; k++) {
+                const ang = (k / 6) * Math.PI * 0.5;
+                const fx = cx0 + dxS * cRad * (1 - Math.cos(ang));
+                const fz = cz0 + dzS * cRad * (1 - Math.sin(ang));
+                const pp = Z.projectIso(fx, fz, 1.05, camX, camZ);
+                ctx.lineTo(pp.sx, pp.sy);
+              }
+              ctx.closePath();
+              ctx.fillStyle = "#3b424d";
+              ctx.fill();
+              ctx.strokeStyle = "#cbd5e1";
+              ctx.lineWidth = 1.6;
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
 
           if (rStyle !== "ch") {
             // --- AUTHENTIC GLOBAL CITY ROAD STRIPING (WIDE 6-8 LANE US/CN DOUBLE-YELLOW vs NARROW EU WHITE DASHED!) ---
@@ -10073,6 +11741,61 @@
       }
     }
 
+    // TRUE NORTH-SOUTH HUANGPU RIVER DIVIDING CHANNEL (黄浦江 • 浦西外滩 ◄ ► 浦东陆家嘴)!
+    // Flows vertically along x = 5 * TILE_W between Puxi (Bund 4,3 / Yuyuan 4,4) and Pudong (Lujiazui 5,3 / Century Ave 5,4),
+    // seamlessly linking the North Bend (5,2) to the South Bend (4,5), with dry East-West river crossing bridges & cruise ferries (ZERO swimmers!)
+    if (ACTIVE_WORLD && ACTIVE_WORLD.isShanghaiMetro) {
+      const hpX = 5 * TILE_W;
+      const rwSh = getLocalRoadWidthSpec(ACTIVE_REGION_ID);
+      const hpHalfW = 46;
+      for (const hr of [3, 4]) {
+        if (hr < row0 - 1 || hr > row1 + 1 || col1 < 4 || col0 > 5) continue;
+        const oz = hr * TILE_H;
+        const ew0 = rwSh.cityEwZ0;
+        const ew1 = rwSh.cityEwZ1;
+        // 1. North & South Deep-Sapphire Huangpu River Basin Segments flanking the E-W Crossing Bridge!
+        const drawHpSeg = (zStart, zLen) => {
+          if (zLen <= 6) return;
+          drawQuad(hpX - hpHalfW, zStart, hpHalfW * 2, zLen, -8, "#0369a1", "#0c4a6e");
+          // Granite Bund (West / Puxi) & Lujiazui (East / Pudong) Riverside Floodwall Embankments!
+          drawQuad(hpX - hpHalfW - 10, zStart, 10, zLen, 2.2, "#cbd5e1", "#475569");
+          drawQuad(hpX + hpHalfW, zStart, 10, zLen, 2.2, "#cbd5e1", "#475569");
+          // Gentle N-S river ripple lines
+          ctx.save();
+          ctx.strokeStyle = "rgba(186, 230, 253, 0.42)";
+          ctx.lineWidth = 1.6;
+          const rDrift = ((time || 0) * 0.025) % 44;
+          for (let rz = zStart + 18; rz < zStart + zLen - 18; rz += 44) {
+            const pA = Z.projectIso(hpX - 18, rz + rDrift * 0.3, -6.5, camX, camZ);
+            const pB = Z.projectIso(hpX - 18, rz + rDrift * 0.3 + 22, -6.5, camX, camZ);
+            const pC = Z.projectIso(hpX + 18, rz - rDrift * 0.25, -6.5, camX, camZ);
+            const pD = Z.projectIso(hpX + 18, rz - rDrift * 0.25 + 22, -6.5, camX, camZ);
+            ctx.beginPath(); ctx.moveTo(pA.sx, pA.sy); ctx.lineTo(pB.sx, pB.sy); ctx.moveTo(pC.sx, pC.sy); ctx.lineTo(pD.sx, pD.sy); ctx.stroke();
+          }
+          ctx.restore();
+        };
+        drawHpSeg(oz, ew0);
+        drawHpSeg(oz + ew1, TILE_H - ew1);
+        // 2. Dry East-West Bund <-> Lujiazui River Crossing Bridge Deck & Silver Railings!
+        drawQuad(hpX - hpHalfW - 8, oz + ew0 - 6, hpHalfW * 2 + 16, 10, 4.2, "#e2e8f0", "#334155");
+        drawQuad(hpX - hpHalfW - 8, oz + ew1 - 4, hpHalfW * 2 + 16, 10, 4.2, "#e2e8f0", "#334155");
+        // 3. Animated Huangpu River Sightseeing Cruise Ferry (浦江游览船) gliding N-S (ZERO swimmers!)
+        const ferryZ = oz + ew1 + 140 + Math.sin((time || 0) * 0.0008 + hr) * 85;
+        const fp = Z.projectIso(hpX, ferryZ, -2, camX, camZ);
+        if (fp.sx > -120 - zp.x && fp.sx < 1400 + zp.x && fp.sy > -120 - zp.y && fp.sy < 840 + zp.y) {
+          ctx.save();
+          ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.ellipse(fp.sx, fp.sy, 11, 24, 0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#dc2626";
+          ctx.beginPath(); ctx.ellipse(fp.sx, fp.sy - 3, 6.5, 13, 0.45, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        drawLaneLabel(hpX, oz + 145, "🌊 黄浦江 HUANGPU RIVER", "rgba(224, 242, 254, 0.94)", true);
+        drawLaneLabel(hpX - 96, oz + ew0 - 22, hr === 3 ? "◄ 浦西 外滩 THE BUND" : "◄ 浦西 豫园 PUXI", "#fef08a");
+        drawLaneLabel(hpX + 104, oz + ew0 - 22, hr === 3 ? "浦东 陆家嘴 LUJIAZUI ►" : "浦东 世纪大道 PUDONG ►", "#7dd3fc");
+      }
+    }
+
     // Pass 2: Natural Curved Heavy-Rail Ballast, Sweeping Railway Turnouts (Weichen & Gleisbögen — ZERO unnatural 90° '+' crosses!),
     // Buffer Stops (Prellbock) & Curved City Street Tram Turnouts!
     const rCol0 = Math.max(0, col0 - 1);
@@ -10221,7 +11944,7 @@
         const lake = COUNTRYSIDE_LAKES[ck];
         const isBayC = ACTIVE_REGION_ID === "bay_area";
         const wcC = ACTIVE_WORLD && ACTIVE_WORLD.worldCity;
-        const isHighAlpsC = !isBayC && !wcC && (r >= 8 || (c >= 15 && r >= 6) || (c >= 7 && c <= 14 && r >= 7));
+        const isHighAlpsC = !isBayC && !wcC && isSwissHighAlpsCell(c, r);
         const balWy = dCell ? 0.9 : 2.0;
 
         // Straight E-W ballast span (trimmed cleanly at curve tangent points on BOTH ends!)
@@ -10236,7 +11959,8 @@
                 drawQuad(ax, oz + 62, 74, 10, -10, lake ? "#075985" : "#1e293b");
               }
             }
-            drawQuad(x0, oz + 6, x1 - x0, 56, balWy, "#57534e", "#292524");
+            const isEurpYard = isEuropaalleeStripCell(c, r);
+            drawQuad(x0, oz + 6, x1 - x0, isEurpYard ? 96 : 56, balWy, "#57534e", "#292524");
           }
         }
         // Straight N-S ballast span (trimmed cleanly at curve tangent points on BOTH ends!)
@@ -10383,25 +12107,40 @@
           const xStart = ox + 34 + topo.trimE;
           const xEnd = topo.contE ? (c + 1) * TILE_W + 34 - nextE.trimW : ox + 1236;
           if (xEnd > xStart + 2) {
-            for (const trackOff of [LANE_EW.trainW, LANE_EW.trainE]) {
+            const isEurpYard = isEuropaalleeStripCell(c, r);
+            const trackOffsets = isEurpYard ? [LANE_EW.trainW, LANE_EW.trainE, 72, 90] : [LANE_EW.trainW, LANE_EW.trainE];
+            for (const trackOff of trackOffsets) {
               const railZ = oz + trackOff;
               ctx.strokeStyle = isMaglevGuide ? "rgba(14, 165, 233, 0.72)" : "rgba(41, 37, 36, 0.72)";
               ctx.lineWidth = 3.4;
               for (let sx = xStart + 16; sx <= xEnd - 10; sx += 42) {
-                const sA = Z.projectIso(sx, railZ - 11, 2.4, camX, camZ);
-                const sB = Z.projectIso(sx, railZ + 11, 2.4, camX, camZ);
+                const sA = Z.projectIso(sx, railZ - 9, 2.4, camX, camZ);
+                const sB = Z.projectIso(sx, railZ + 9, 2.4, camX, camZ);
                 ctx.beginPath(); ctx.moveTo(sA.sx, sA.sy); ctx.lineTo(sB.sx, sB.sy); ctx.stroke();
               }
-              for (const off of [-8, 8]) {
+              for (const off of [-6.5, 6.5]) {
                 const rA = Z.projectIso(xStart, railZ + off, 2.8, camX, camZ);
                 const rB = Z.projectIso(xEnd, railZ + off, 2.8, camX, camZ);
                 ctx.strokeStyle = isMaglevGuide ? "#0284c7" : "#1c1917";
-                ctx.lineWidth = 4.2;
+                ctx.lineWidth = 4.0;
                 ctx.beginPath(); ctx.moveTo(rA.sx, rA.sy + 1); ctx.lineTo(rB.sx, rB.sy + 1); ctx.stroke();
                 ctx.strokeStyle = isMaglevGuide ? "#38bdf8" : "#f8fafc";
-                ctx.lineWidth = 1.8;
+                ctx.lineWidth = 1.75;
                 ctx.beginPath(); ctx.moveTo(rA.sx, rA.sy); ctx.lineTo(rB.sx, rB.sy); ctx.stroke();
               }
+            }
+            if (isEurpYard) {
+              // Diagonal SBB Railway Switch Crossovers (Gleiswechsel / Weichen) & Red-White SBB Trackside Boundary Railing!
+              for (const cxW of [ox + 260, ox + 780]) {
+                const swA = Z.projectIso(cxW, oz + LANE_EW.trainE, 2.9, camX, camZ);
+                const swB = Z.projectIso(cxW + 148, oz + 72, 2.9, camX, camZ);
+                const swC = Z.projectIso(cxW + 96, oz + 72, 2.9, camX, camZ);
+                const swD = Z.projectIso(cxW + 244, oz + 90, 2.9, camX, camZ);
+                ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1.8;
+                ctx.beginPath(); ctx.moveTo(swA.sx, swA.sy); ctx.lineTo(swB.sx, swB.sy); ctx.moveTo(swC.sx, swC.sy); ctx.lineTo(swD.sx, swD.sy); ctx.stroke();
+              }
+              drawIsoLine(xStart, oz + 102, xEnd, oz + 102, 4.0, "#dc2626", 2.4, [16, 12]);
+              drawLaneLabel(ox + 640, oz + 72, "🚆 ZÜRICH HB GLEISFELD • SBB TRACKS", "#fef08a", true, 3.6);
             }
             // Authentic red-and-white buffer stops (Prellbock) on dead-end terminal stations!
             if (!topo.contE) {
@@ -10574,12 +12313,77 @@
         const lake = COUNTRYSIDE_LAKES[ck];
         const pierBaseY = lake ? -10 : 0;
         const shCol = "rgba(9, 13, 22, 0.34)";
-        // Elevated High-Bridge Cast Ground Shadow (wy = 1.1)
-        drawQuad(ox + gVx0 + 38, oz + gVz0 + 26, gHubW, gHubD, 1.1, shCol);
-        if (conn.connW) drawQuad(ox + (conn.rampW ? 70 : 0) + 38, oz + gVz0 + 26, gVx0 - (conn.rampW ? 70 : 0), gHubD, 1.1, shCol);
-        if (conn.connE) drawQuad(ox + gVx1 + 38, oz + gVz0 + 26, (TILE_W - gVx1) - (conn.rampE ? 70 : 0), gHubD, 1.1, shCol);
-        if (conn.connN) drawQuad(ox + gVx0 + 38, oz + (conn.rampN ? 70 : 0) + 26, gHubW, gVz0 - (conn.rampN ? 70 : 0), 1.1, shCol);
-        if (conn.connS) drawQuad(ox + gVx0 + 38, oz + gVz1 + 26, gHubW, (TILE_H - gVz1) - (conn.rampS ? 70 : 0), 1.1, shCol);
+        // Elevated High-Bridge Cast Ground Shadow (wy = 1.1) — synced with curved L-turns & S-curve Swiss Autobahns!
+        const shLTurn = getCountrysideLTurnSpec(c, r);
+        const shEwCurve = (conn.connW && conn.connE && !conn.connN && !conn.connS) ? getCountrysideRoadCurveOffset(c, r, "x", TILE_W * 0.30) : null;
+        const shNsCurve = (conn.connN && conn.connS && !conn.connW && !conn.connE) ? getCountrysideRoadCurveOffset(c, r, "z", TILE_H * 0.30) : null;
+        if (shLTurn) {
+          const sPts = shLTurn.sampleCenterline(12);
+          ctx.save();
+          ctx.beginPath();
+          for (let i = 0; i < sPts.length; i++) {
+            const p = sPts[i];
+            const pr = Z.projectIso(p.x - p.nx * p.halfW + 38, p.z - p.nz * p.halfW + 26, 1.1, camX, camZ);
+            if (i === 0) ctx.moveTo(pr.sx, pr.sy); else ctx.lineTo(pr.sx, pr.sy);
+          }
+          for (let i = sPts.length - 1; i >= 0; i--) {
+            const p = sPts[i];
+            const pr = Z.projectIso(p.x + p.nx * p.halfW + 38, p.z + p.nz * p.halfW + 26, 1.1, camX, camZ);
+            ctx.lineTo(pr.sx, pr.sy);
+          }
+          ctx.closePath();
+          ctx.fillStyle = shCol;
+          ctx.fill();
+          ctx.restore();
+        } else if (shEwCurve && shEwCurve.amp > 1) {
+          const midZ = (gVz0 + gVz1) * 0.5;
+          const halfW = gHubD * 0.5;
+          ctx.save();
+          ctx.beginPath();
+          for (let i = 0; i <= 14; i++) {
+            const lx = (i / 14) * TILE_W;
+            const cv = getCountrysideRoadCurveOffset(c, r, "x", lx).offset;
+            const pr = Z.projectIso(ox + lx + 38, oz + midZ + cv - halfW + 26, 1.1, camX, camZ);
+            if (i === 0) ctx.moveTo(pr.sx, pr.sy); else ctx.lineTo(pr.sx, pr.sy);
+          }
+          for (let i = 14; i >= 0; i--) {
+            const lx = (i / 14) * TILE_W;
+            const cv = getCountrysideRoadCurveOffset(c, r, "x", lx).offset;
+            const pr = Z.projectIso(ox + lx + 38, oz + midZ + cv + halfW + 26, 1.1, camX, camZ);
+            ctx.lineTo(pr.sx, pr.sy);
+          }
+          ctx.closePath();
+          ctx.fillStyle = shCol;
+          ctx.fill();
+          ctx.restore();
+        } else if (shNsCurve && shNsCurve.amp > 1) {
+          const midX = (gVx0 + gVx1) * 0.5;
+          const halfW = gHubW * 0.5;
+          ctx.save();
+          ctx.beginPath();
+          for (let i = 0; i <= 14; i++) {
+            const lz = (i / 14) * TILE_H;
+            const cv = getCountrysideRoadCurveOffset(c, r, "z", lz).offset;
+            const pr = Z.projectIso(ox + midX + cv - halfW + 38, oz + lz + 26, 1.1, camX, camZ);
+            if (i === 0) ctx.moveTo(pr.sx, pr.sy); else ctx.lineTo(pr.sx, pr.sy);
+          }
+          for (let i = 14; i >= 0; i--) {
+            const lz = (i / 14) * TILE_H;
+            const cv = getCountrysideRoadCurveOffset(c, r, "z", lz).offset;
+            const pr = Z.projectIso(ox + midX + cv + halfW + 38, oz + lz + 26, 1.1, camX, camZ);
+            ctx.lineTo(pr.sx, pr.sy);
+          }
+          ctx.closePath();
+          ctx.fillStyle = shCol;
+          ctx.fill();
+          ctx.restore();
+        } else {
+          drawQuad(ox + gVx0 + 38, oz + gVz0 + 26, gHubW, gHubD, 1.1, shCol);
+          if (conn.connW) drawQuad(ox + (conn.rampW ? 70 : 0) + 38, oz + gVz0 + 26, gVx0 - (conn.rampW ? 70 : 0), gHubD, 1.1, shCol);
+          if (conn.connE) drawQuad(ox + gVx1 + 38, oz + gVz0 + 26, (TILE_W - gVx1) - (conn.rampE ? 70 : 0), gHubD, 1.1, shCol);
+          if (conn.connN) drawQuad(ox + gVx0 + 38, oz + (conn.rampN ? 70 : 0) + 26, gHubW, gVz0 - (conn.rampN ? 70 : 0), 1.1, shCol);
+          if (conn.connS) drawQuad(ox + gVx0 + 38, oz + gVz1 + 26, gHubW, (TILE_H - gVz1) - (conn.rampS ? 70 : 0), 1.1, shCol);
+        }
         // Reinforced 3D Concrete Bridge Piers (桥墩)
         const pierY = VIADUCT_DECK_H - 12;
         for (const pr of getViaductPierPositions(c, r)) {
@@ -10807,6 +12611,83 @@
       drawViaductParapetV(ox + vx1 - 10, ox + vx1, z0, z1, y0, y1, isUS);
     };
 
+    const drawCurvedViaductDeck = (pts, hwStyle) => {
+      if (!pts || pts.length < 2) return;
+      const isUS = Boolean(hwStyle && hwStyle.usStyle);
+      const girderH = 12;
+      const ph = 7.5;
+
+      // 1. Concrete Box-Girder Outer Wall along South/West camera-facing rim
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i];
+        const b = pts[i + 1];
+        const sideS = (a.nz >= a.nx) ? 1 : -1;
+        const ax = a.x + a.nx * a.halfW * sideS;
+        const az = a.z + a.nz * a.halfW * sideS;
+        const bx = b.x + b.nx * b.halfW * sideS;
+        const bz = b.z + b.nz * b.halfW * sideS;
+        const ab = a.y < VIADUCT_DECK_H - 1 ? 0 : Math.max(0, a.y - girderH);
+        const bb = b.y < VIADUCT_DECK_H - 1 ? 0 : Math.max(0, b.y - girderH);
+        drawPoly3D([[ax, az, ab], [bx, bz, bb], [bx, bz, b.y], [ax, az, a.y]], sideS > 0 ? "#cbd5e1" : "#94a3b8", "#475569", 1.1);
+      }
+
+      // 2. Smooth Continuous Curved Elevated Asphalt Deck Ribbon
+      ctx.save();
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        const pr = Z.projectIso(p.x - p.nx * p.halfW, p.z - p.nz * p.halfW, p.y, camX, camZ);
+        if (i === 0) ctx.moveTo(pr.sx, pr.sy); else ctx.lineTo(pr.sx, pr.sy);
+      }
+      for (let i = pts.length - 1; i >= 0; i--) {
+        const p = pts[i];
+        const pr = Z.projectIso(p.x + p.nx * p.halfW, p.z + p.nz * p.halfW, p.y, camX, camZ);
+        ctx.lineTo(pr.sx, pr.sy);
+      }
+      ctx.closePath();
+      ctx.fillStyle = "#2d3440";
+      ctx.fill();
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 1.0;
+      ctx.stroke();
+
+      // 3. Curved Lane Markings & Outer White Highway Shoulders
+      const strokeDeckLine = (latRatio, col, lw, dash = null, yOff = 0.8) => {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = lw;
+        ctx.setLineDash(dash || []);
+        ctx.beginPath();
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          const off = p.halfW * latRatio;
+          const pr = Z.projectIso(p.x + p.nx * off, p.z + p.nz * off, p.y + yOff, camX, camZ);
+          if (i === 0) ctx.moveTo(pr.sx, pr.sy); else ctx.lineTo(pr.sx, pr.sy);
+        }
+        ctx.stroke();
+      };
+      strokeDeckLine(-0.88, "#f8fafc", 2.1);
+      strokeDeckLine(0.88, "#f8fafc", 2.1);
+      strokeDeckLine(-0.44, "rgba(248, 250, 252, 0.78)", 1.7, [20, 18]);
+      strokeDeckLine(0.44, "rgba(248, 250, 252, 0.78)", 1.7, [20, 18]);
+      // Curved Concrete Jersey Center Median Barrier!
+      strokeDeckLine(0.0, "#cbd5e1", 7.5, null, 3.2);
+      strokeDeckLine(0.0, "#e2e8f0", 4.0, null, 5.2);
+      strokeDeckLine(0.0, isUS || isWideVia ? "#facc15" : "#ffffff", 1.7, [14, 20], 6.4);
+      // Curved Concrete Side Crash Parapets + Swiss Green / US Yellow Reflectors!
+      for (const sgn of [-1, 1]) {
+        strokeDeckLine(sgn * 0.96, "#94a3b8", 6.5, null, 2.8);
+        strokeDeckLine(sgn * 0.96, "#e2e8f0", 3.6, null, ph);
+        strokeDeckLine(sgn * 0.96, isUS ? "#facc15" : "#15803d", 2.0, [16, 20], ph + 0.6);
+      }
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      const mid = pts[Math.floor(pts.length * 0.5)];
+      const spdTag = hwStyle && hwStyle.usStyle ? `${hwStyle.speedMph || 65} MPH` : `${(hwStyle && hwStyle.speedKmh) || 120}`;
+      const labelCol = hwStyle && hwStyle.usStyle ? "#fef08a" : "#bbf7d0";
+      drawLaneLabel(mid.x, mid.z, `${(hwStyle && hwStyle.code) || "A1"}  ${spdTag}`, labelCol, true, mid.y + 1.5);
+    };
+
     const drawHighwayCell = (c, r) => {
       if (!isElevatedViaductCell(c, r)) return;
       const ck = `${c}_${r}`;
@@ -10819,6 +12700,55 @@
       const isUS = Boolean(hwMain && hwMain.usStyle);
       const H = VIADUCT_DECK_H;
       const R = VIADUCT_RAMP_LEN;
+
+      // 1. SWEEPING CURVED 90° L-TURN ELEVATED 3D HIGH BRIDGE!
+      const lTurnV = getCountrysideLTurnSpec(c, r);
+      if (lTurnV) {
+        drawCurvedViaductDeck(lTurnV.sampleCenterline(14), hwMain);
+        return;
+      }
+
+      // 2. WINDING CURVED S-CURVE / VALLEY-ARC SWISS AUTOBAHN (A1-A13) & SCENIC BAY HILLS VIADUCT!
+      if (conn.connW && conn.connE && !conn.connN && !conn.connS) {
+        const probe = getCountrysideRoadCurveOffset(c, r, "x", TILE_W * 0.30);
+        if (probe.amp > 1) {
+          const midZ = (vz0 + vz1) * 0.5;
+          const halfW = (vz1 - vz0) * 0.5;
+          const steps = 16;
+          const vPts = [];
+          for (let i = 0; i <= steps; i++) {
+            const lx = (i / steps) * TILE_W;
+            const cv = getCountrysideRoadCurveOffset(c, r, "x", lx);
+            const tLen = Math.hypot(1, cv.slope);
+            let vy = H;
+            if (conn.rampW && lx < R) vy = H * (lx / R);
+            else if (conn.rampE && TILE_W - lx < R) vy = H * ((TILE_W - lx) / R);
+            vPts.push({ x: ox + lx, z: oz + midZ + cv.offset, nx: -cv.slope / tLen, nz: 1 / tLen, y: vy, halfW });
+          }
+          drawCurvedViaductDeck(vPts, hwEW || hwMain);
+          return;
+        }
+      }
+      if (conn.connN && conn.connS && !conn.connW && !conn.connE) {
+        const probe = getCountrysideRoadCurveOffset(c, r, "z", TILE_H * 0.30);
+        if (probe.amp > 1) {
+          const midX = (vx0 + vx1) * 0.5;
+          const halfW = (vx1 - vx0) * 0.5;
+          const steps = 16;
+          const vPts = [];
+          for (let i = 0; i <= steps; i++) {
+            const lz = (i / steps) * TILE_H;
+            const cv = getCountrysideRoadCurveOffset(c, r, "z", lz);
+            const tLen = Math.hypot(cv.slope, 1);
+            let vy = H;
+            if (conn.rampN && lz < R) vy = H * (lz / R);
+            else if (conn.rampS && TILE_H - lz < R) vy = H * ((TILE_H - lz) / R);
+            vPts.push({ x: ox + midX + cv.offset, z: oz + lz, nx: 1 / tLen, nz: -cv.slope / tLen, y: vy, halfW });
+          }
+          drawCurvedViaductDeck(vPts, hwNS || hwMain);
+          return;
+        }
+      }
 
       if (conn.connN) {
         if (conn.rampN) {
@@ -11129,6 +13059,144 @@
     drawIsoList(unified);
   }
 
+  // Compute Road-Cleared, Colossal 3D Mountain Massif Placements for any open countryside cell (c, r)!
+  // Guarantees:
+  //   1. Pure road-free wilderness cells render ONE monumental full-cell massif (baseW up to 780..1080, peakH 460..820px — 3x–8x taller than buildings!).
+  //   2. Road/highway/rail-traversed cells strictly clamp mountain bases OUTSIDE every road, highway viaduct & SBB track with >= 40px safety margin!
+  //   3. ZERO mountains ever sit on top of asphalt, rails, intersections, or cars!
+  function getCountrysideMountainPlacements(c, r, zones) {
+    const cellKey = `${c}_${r}`;
+    if (DISTRICT_BY_CELL[cellKey] || COUNTRYSIDE_LAKES[cellKey]) return [];
+    if (getAirportAirfieldExpansion(c, r, zones)) return [];
+
+    const isBay = ACTIVE_REGION_ID === "bay_area";
+    const isSwiss = ACTIVE_REGION_ID === "switzerland";
+    const wc = ACTIVE_WORLD && ACTIVE_WORLD.worldCity;
+    const isHighAlps = isSwiss && isSwissHighAlpsCell(c, r);
+    const isJura = isSwiss && isSwissJuraCell(c, r);
+    const isBayHills = isBay && isBayAreaHillsCell(c, r);
+
+    const namedWild = isSwiss
+      ? NAMED_WILDERNESS_MOUNTAINS_CH[cellKey]
+      : isBay
+      ? NAMED_WILDERNESS_MOUNTAINS_BAY[cellKey]
+      : (wc && wc.mountain && (c === 0 || r === 0) ? wc.mountain : null);
+
+    if (!namedWild && !isHighAlps && !isJura && !isBayHills) return [];
+
+    const ox = c * TILE_W;
+    const oz = r * TILE_H;
+    const hasEW = Boolean(CELL_EW_ROAD[cellKey] || CELL_HIGHWAY_EW[cellKey]);
+    const hasNS = Boolean(CELL_NS_ROAD[cellKey] || CELL_HIGHWAY_NS[cellKey]);
+    const railTopo = getCellRailTopology(c, r, zones);
+    const hasSbbEW = Boolean(railTopo && (railTopo.armW || railTopo.armE || railTopo.contE));
+    const hasSbbNS = Boolean(railTopo && (railTopo.armN || railTopo.armS || railTopo.contS));
+    const rw = getLocalRoadWidthSpec(ACTIVE_REGION_ID);
+    const pad = 40;
+
+    // Safe road-free horizontal and vertical spans inside the [0..TILE_W] x [0..TILE_H] tile
+    const xMin = hasSbbNS ? 92 : 48;
+    const xMax = TILE_W - 48;
+    const zMin = hasSbbEW ? 92 : 48;
+    const zMax = TILE_H - 48;
+    const curvePadX = hasNS ? getCountrysideRoadCurveOffset(c, r, "z", TILE_H * 0.30).amp : 0;
+    const curvePadZ = hasEW ? getCountrysideRoadCurveOffset(c, r, "x", TILE_W * 0.30).amp : 0;
+    const nsSafeL = Math.min(rw.gndNsX0, rw.viaNsX0) - pad - curvePadX;
+    const nsSafeR = Math.max(rw.gndNsX1, rw.viaNsX1) + pad + curvePadX;
+    const ewSafeT = Math.min(rw.gndEwZ0, rw.viaEwZ0) - pad - curvePadZ;
+    const ewSafeB = Math.max(rw.gndEwZ1, rw.viaEwZ1) + pad + curvePadZ;
+
+    const baseStyle = namedWild
+      ? namedWild.style
+      : isHighAlps
+      ? "alpine"
+      : isJura
+      ? "jura"
+      : c <= 1
+      ? "bay_redwood"
+      : "bay_hills";
+    const basePeakH = namedWild
+      ? namedWild.h
+      : isHighAlps
+      ? 650
+      : isJura
+      ? 470
+      : 480;
+    const extraOpts = namedWild
+      ? { label: namedWild.label, observatory: Boolean(namedWild.observatory), summitPole: Boolean(namedWild.summitPole) }
+      : {};
+
+    const out = [];
+    // Multi-peak massifs extend ±0.72*baseW horizontally and ±0.54*baseD vertically -> clamp strictly inside safe plot!
+    const pushPlotPeak = (px0, pz0, px1, pz1, hMult, showLabel, compactShadow) => {
+      const pw = px1 - px0;
+      const pd = pz1 - pz0;
+      if (pw < 230 || pd < 145) return;
+      const bw = Math.min(1040, Math.floor(pw / 1.46));
+      const bd = Math.min(620, Math.floor(pd / 1.12));
+      if (bw < 160 || bd < 120) return;
+      out.push({
+        wx: ox + Math.round((px0 + px1) * 0.5),
+        wz: oz + Math.round((pz0 + pz1) * 0.5),
+        baseW: bw,
+        baseD: bd,
+        peakH: Math.round(basePeakH * hMult),
+        style: baseStyle,
+        label: showLabel ? extraOpts.label || null : null,
+        observatory: showLabel && Boolean(extraOpts.observatory),
+        summitPole: showLabel && Boolean(extraOpts.summitPole),
+        noRoadShadow: Boolean(compactShadow),
+        compactShadow: Boolean(compactShadow),
+        isPureWilderness: !hasEW && !hasNS
+      });
+    };
+
+    if (!hasEW && !hasNS) {
+      // PURE ROAD-FREE WILDERNESS MOUNTAIN CELL -> ONE COLOSSAL FULL-CELL MASSIF!
+      pushPlotPeak(xMin, zMin, xMax, zMax, 1.0, true, false);
+    } else if (!hasEW && hasNS) {
+      // N-S corridor splits the cell cleanly into two wide road-free West & East mountain flanks!
+      pushPlotPeak(xMin, zMin, nsSafeL, zMax, 0.90, true, true);
+      pushPlotPeak(nsSafeR, zMin, xMax, zMax, 0.86, false, true);
+    } else if (hasEW && !hasNS) {
+      // E-W corridor splits the cell cleanly into North & South sweeping alpine cliff ridges!
+      pushPlotPeak(xMin, zMin, xMax, ewSafeT, 0.92, true, true);
+      pushPlotPeak(xMin, ewSafeB, xMax, zMax, 0.84, false, true);
+    } else {
+      // 4-way countryside junction -> only occupy safe road-free quadrants cleanly outside asphalt & rails!
+      pushPlotPeak(xMin, zMin, nsSafeL, ewSafeT, 0.84, true, true);
+      pushPlotPeak(nsSafeR, ewSafeB, xMax, zMax, 0.80, false, true);
+      if (isHighAlps) {
+        pushPlotPeak(nsSafeR, zMin, xMax, ewSafeT, 0.82, false, true);
+        pushPlotPeak(xMin, ewSafeB, nsSafeL, zMax, 0.78, false, true);
+      }
+    }
+    return out;
+  }
+
+  function getMountainInfoForZone(zoneId) {
+    return MOUNTAIN_BACKDROP_BY_ZONE[zoneId] || null;
+  }
+
+  // Draws the grand distant panoramic mountain skyline strictly BEHIND all 3D buildings, landmarks, streets & vehicles
+  // whenever the player is exploring a named mountain district (Uetliberg, Interlaken, Zermatt, Luzern, Säntis,
+  // St. Moritz, Tokyo Mt. Fuji, HK Victoria Peak, Mission Peak, Mount Hamilton, etc.)!
+  function drawOpenWorldActiveMountainSkyline(ctx, zones, gameEnv, camX, camZ, time) {
+    const Z = window.ZCR;
+    if (!Z || !Z.drawOpenWorldMountainSkylineBackdrop) return;
+    if (ACTIVE_WORLD && ACTIVE_WORLD.isSpecialArena) return;
+    const dist = getDistrictAt(camX, camZ) || (gameEnv && getDistrictByZoneId(gameEnv.zoneIndex));
+    if (!dist) return;
+    // Only show the district's skyline backdrop when the camera is actually inside / right beside that mountain district!
+    if (Math.abs(camX - dist.cx) > TILE_W * 0.68 || Math.abs(camZ - dist.cz) > TILE_H * 0.68) return;
+    const mtnInfo = MOUNTAIN_BACKDROP_BY_ZONE[dist.zoneId];
+    if (!mtnInfo) return;
+    const isNight = Boolean(gameEnv && gameEnv.timePhase === "night");
+    const isClassic = Boolean(gameEnv && gameEnv.cameraView === "classic");
+    const camZoom = Z.getCameraZoom ? Z.getCameraZoom() : 1.0;
+    Z.drawOpenWorldMountainSkylineBackdrop(ctx, mtnInfo, isNight, camX, camZ, time, isClassic, camZoom);
+  }
+
   // Push all visible 3D Open-World City Blocks, Landmarks, Shop Archways, Trees & ALL Live Multi-Modal Vehicles into Unified Depth Sort!
   function pushOpenWorldRenderables(renderables, ctx, zones, gameEnv, camX, camZ, time, nearDoor, nearTransit) {
     if (ACTIVE_WORLD && ACTIVE_WORLD.isSpecialArena) {
@@ -11158,9 +13226,9 @@
           const isBay = ACTIVE_REGION_ID === "bay_area";
           const wc = ACTIVE_WORLD && ACTIVE_WORLD.worldCity;
           const isSwiss = ACTIVE_REGION_ID === "switzerland";
-          const isHighAlps = isSwiss && (r >= 8 || (c >= 15 && r >= 6) || (c >= 7 && c <= 14 && r >= 7));
-          const isJura = isSwiss && c <= 5 && r <= 4;
-          const isBayHills = isBay && (c <= 1 || c >= 6 || r === 0);
+          const isHighAlps = isSwiss && isSwissHighAlpsCell(c, r);
+          const isJura = isSwiss && isSwissJuraCell(c, r);
+          const isBayHills = isBay && isBayAreaHillsCell(c, r);
 
           if (lake && Z.drawIsoSwissLakePierAndBoat3D) {
             const wcZone = ACTIVE_WORLD && ACTIVE_WORLD.worldCity && zones ? zones[ACTIVE_WORLD.worldCity.zoneId] : null;
@@ -11264,6 +13332,50 @@
               }
             }
           } else {
+            const isEurpCorrR = isEuropaalleeCorridorCell(c, r);
+            if (isEurpCorrR) {
+              // === MULTI-TILE ZÜRICH EUROPAALLEE CAMPUS BUILDINGS ALONGSIDE THE SBB GLEISFELD (EUR-A1, EUR-B, PHZH, BAUFELD C, SBB STELLWERK, EUR-H, FRAME, 25HOURS!) ===
+              const eurBlocks = getEuropaalleeCorridorBlocks(c, r);
+              for (const eb of eurBlocks) {
+                renderables.push({
+                  wx: eb.x + eb.w * 0.5,
+                  wz: eb.z + eb.d * 0.5,
+                  z: eb.z + eb.d * 0.5,
+                  nativeIso: true,
+                  isCityStructure: true,
+                  draw: () => {
+                    const heroBehind = Boolean(
+                      p &&
+                        p.z < eb.z + eb.d &&
+                        p.z > eb.z - 165 &&
+                        p.x > eb.x - 105 &&
+                        p.x < eb.x + eb.w + 105 &&
+                        Z.getIsoDepth(p.x, p.z) < Z.getIsoDepth(eb.x + eb.w * 0.5, eb.z + eb.d * 0.5)
+                    );
+                    ctx.save();
+                    if (heroBehind) ctx.globalAlpha = 0.36;
+                    if (Z.drawIsoZurichCampusBlock3D) {
+                      Z.drawIsoZurichCampusBlock3D(ctx, eb.campusKind, eb.x, eb.z, eb.w, eb.d, eb.h, { isNight }, camX, camZ, time);
+                    }
+                    ctx.restore();
+                  }
+                });
+              }
+              // Authentic Galvanized-Steel SBB Gleisfeld Overhead Catenary Portal Bridges spanning all 4 tracks!
+              if (Z.drawIsoSbbGleisfeldCatenary3D) {
+                for (let gi = 0; gi < 4; gi++) {
+                  const gx = ox + 120 + gi * 320;
+                  renderables.push({
+                    wx: gx,
+                    wz: oz + 52,
+                    z: oz + 52,
+                    nativeIso: true,
+                    draw: () => Z.drawIsoSbbGleisfeldCatenary3D(ctx, gx, oz + 4, 96, { withSignal: gi === 1 || gi === 3, wireSpanX: 320 }, camX, camZ)
+                  });
+                }
+              }
+              continue;
+            }
             const airfieldExpR = getAirportAirfieldExpansion(c, r, zones);
             if (airfieldExpR) {
               // === GIANT MULTI-TILE OPEN-AIR AIRPORT AIRFIELD EXPANSION 3D FACILITIES ===
@@ -11334,26 +13446,52 @@
                     )
                 });
               }
-            } else if (isBay) {
-              // Scenic California Bay Area Countryside: Santa Cruz Mtns / Golden East Bay Hills + Silicon Valley Office Parks + Palm & Redwood Groves!
-              if (isBayHills && Z.drawIsoMountainPeak3D) {
-                const mStyle = c <= 1 ? "bay_redwood" : "bay_hills";
-                for (const [mx, mz, mh] of [[ox + 235, oz + 165, 195], [ox + 1055, oz + 870, 180]]) {
+            } else {
+              const mtnPlacements = Z.drawIsoMountainPeak3D ? getCountrysideMountainPlacements(c, r, zones) : [];
+              if (mtnPlacements.length > 0) {
+                for (const mp of mtnPlacements) {
                   renderables.push({
-                    wx: mx,
-                    wz: mz,
-                    z: mz,
+                    wx: mp.wx,
+                    wz: mp.wz,
+                    z: mp.wz,
                     nativeIso: true,
                     draw: () => {
-                      const heroBehind = Boolean(p && p.z < mz + 60 && Math.abs(p.x - mx) < 190 && Z.getIsoDepth(p.x, p.z) < Z.getIsoDepth(mx, mz));
+                      let heroBehind = false;
+                      if (p && Z.projectIso && Z.getIsoDepth(p.x, p.z) < Z.getIsoDepth(mp.wx, mp.wz)) {
+                        const pScr = Z.projectIso(p.x, p.z, p.y || 0, camX, camZ);
+                        const mBase = Z.projectIso(mp.wx, mp.wz, 0, camX, camZ);
+                        const mTop = Z.projectIso(mp.wx, mp.wz, mp.peakH, camX, camZ);
+                        if (Math.abs(pScr.sx - mBase.sx) < mp.baseW * 0.62 && pScr.sy <= mBase.sy + 48 && pScr.sy >= mTop.sy - 40) {
+                          heroBehind = true;
+                        }
+                      }
                       ctx.save();
-                      if (heroBehind) ctx.globalAlpha = 0.38;
-                      Z.drawIsoMountainPeak3D(ctx, mx, mz, 325, 180, mh, { style: mStyle, isNight }, camX, camZ, time);
+                      if (heroBehind) ctx.globalAlpha = 0.34;
+                      Z.drawIsoMountainPeak3D(
+                        ctx,
+                        mp.wx,
+                        mp.wz,
+                        mp.baseW,
+                        mp.baseD,
+                        mp.peakH,
+                        {
+                          style: mp.style,
+                          label: mp.label,
+                          observatory: mp.observatory,
+                          summitPole: mp.summitPole,
+                          noRoadShadow: mp.noRoadShadow,
+                          compactShadow: mp.compactShadow,
+                          isNight
+                        },
+                        camX,
+                        camZ,
+                        time
+                      );
                       ctx.restore();
                     }
                   });
                 }
-              } else {
+              } else if (isBay) {
                 // Sleek Glass Silicon Valley Suburban Tech Office Campuses flanking US-101 / San Mateo / Sunnyvale!
                 for (const [chX, chZ] of [[ox + 215, oz + 155], [ox + 1015, oz + 820]]) {
                   renderables.push({
@@ -11372,8 +13510,44 @@
                     }
                   });
                 }
+              } else if (isSwiss && !isHighAlps && !isJura) {
+                // Charming 3D Red-Roof Swiss Alpine Farmhouse Chalets & Grazing Simmental Dairy Cows on Mittelland Pastures!
+                for (const [chX, chZ] of [[ox + 215, oz + 155], [ox + 1015, oz + 820]]) {
+                  renderables.push({
+                    wx: chX,
+                    wz: chZ,
+                    z: chZ,
+                    nativeIso: true,
+                    draw: () => {
+                      Z.drawIsoTexturedBox(ctx, chX - 54, chZ - 36, 0, 108, 72, 54, {
+                        topMat: "alpine_terracotta",
+                        wallMat: "chalet_timber",
+                        roofStyle: "chalet",
+                        roofMat: "alpine_terracotta",
+                        roofH: 30,
+                        windows: true,
+                        flowerBoxes: true,
+                        isNight,
+                        shadow: true
+                      }, camX, camZ);
+                      // Tiny Grazing White-and-Brown Swiss Simmental Cows beside the chalet!
+                      for (const [dx, dz] of [[86, 18], [116, 36], [-82, 24]]) {
+                        const cPt = Z.projectIso(chX + dx, chZ + dz, 4, camX, camZ);
+                        ctx.save();
+                        ctx.fillStyle = "#f8fafc";
+                        ctx.fillRect(cPt.sx - 6, cPt.sy - 5, 12, 6);
+                        ctx.fillStyle = "#7c2d12";
+                        ctx.fillRect(cPt.sx - 2, cPt.sy - 5, 5, 5);
+                        ctx.fillStyle = "#0f172a";
+                        ctx.fillRect(cPt.sx - 5, cPt.sy + 1, 2, 3);
+                        ctx.fillRect(cPt.sx + 3, cPt.sy + 1, 2, 3);
+                        ctx.restore();
+                      }
+                    }
+                  });
+                }
               }
-              if (Z.drawIsoTree3D) {
+              if (isBay && Z.drawIsoTree3D && mtnPlacements.length === 0) {
                 const bTree = c <= 1 ? "pine" : "palm";
                 for (const [tx, tz] of [
                   [ox + 145, oz + 235],
@@ -11390,71 +13564,6 @@
                     draw: () => Z.drawIsoTree3D(ctx, tx, tz, bTree, camX, camZ, time)
                   });
                 }
-              }
-            } else if ((isHighAlps || isJura) && Z.drawIsoMountainPeak3D) {
-              const mStyle = isHighAlps ? "alpine" : "jura";
-              const mH = isHighAlps ? 275 : 170;
-              const peakSpots = isHighAlps
-                ? [
-                    [ox + 235, oz + 165, mH],
-                    [ox + 1045, oz + 170, Math.round(mH * 0.94)],
-                    [ox + 255, oz + 885, Math.round(mH * 0.86)],
-                    [ox + 1055, oz + 870, Math.round(mH * 0.96)]
-                  ]
-                : [
-                    [ox + 235, oz + 165, mH],
-                    [ox + 1055, oz + 870, Math.round(mH * 0.92)]
-                  ];
-              for (const [mx, mz, mh] of peakSpots) {
-                renderables.push({
-                  wx: mx,
-                  wz: mz,
-                  z: mz,
-                  nativeIso: true,
-                  draw: () => {
-                    const heroBehind = Boolean(p && p.z < mz + 60 && Math.abs(p.x - mx) < 190 && Z.getIsoDepth(p.x, p.z) < Z.getIsoDepth(mx, mz));
-                    ctx.save();
-                    if (heroBehind) ctx.globalAlpha = 0.38;
-                    Z.drawIsoMountainPeak3D(ctx, mx, mz, 325, 180, mh, { style: mStyle, isNight }, camX, camZ, time);
-                    ctx.restore();
-                  }
-                });
-              }
-            } else if (isSwiss && !isHighAlps && !isJura) {
-              // Charming 3D Red-Roof Swiss Alpine Farmhouse Chalets & Grazing Simmental Dairy Cows on Mittelland Pastures!
-              for (const [chX, chZ] of [[ox + 215, oz + 155], [ox + 1015, oz + 820]]) {
-                renderables.push({
-                  wx: chX,
-                  wz: chZ,
-                  z: chZ,
-                  nativeIso: true,
-                  draw: () => {
-                    Z.drawIsoTexturedBox(ctx, chX - 54, chZ - 36, 0, 108, 72, 54, {
-                      topMat: "alpine_terracotta",
-                      wallMat: "chalet_timber",
-                      roofStyle: "chalet",
-                      roofMat: "alpine_terracotta",
-                      roofH: 30,
-                      windows: true,
-                      flowerBoxes: true,
-                      isNight,
-                      shadow: true
-                    }, camX, camZ);
-                    // Tiny Grazing White-and-Brown Swiss Simmental Cows beside the chalet!
-                    for (const [dx, dz] of [[86, 18], [116, 36], [-82, 24]]) {
-                      const cPt = Z.projectIso(chX + dx, chZ + dz, 4, camX, camZ);
-                      ctx.save();
-                      ctx.fillStyle = "#f8fafc";
-                      ctx.fillRect(cPt.sx - 6, cPt.sy - 5, 12, 6);
-                      ctx.fillStyle = "#7c2d12";
-                      ctx.fillRect(cPt.sx - 2, cPt.sy - 5, 5, 5);
-                      ctx.fillStyle = "#0f172a";
-                      ctx.fillRect(cPt.sx - 5, cPt.sy + 1, 2, 3);
-                      ctx.fillRect(cPt.sx + 3, cPt.sy + 1, 2, 3);
-                      ctx.restore();
-                    }
-                  }
-                });
               }
             }
             // Lush 3D Countryside Groves (Swiss Pines in Switzerland / Regional Trees in World Cities!) — skip inside open-air Airport Airfield Expansions!
@@ -11533,8 +13642,8 @@
             const gx = ox + Math.round((rwHwy.viaNsX0 + rwHwy.viaNsX1) * 0.5);
             const gz = oz + 503;
             const isTunnelNS = isHighwayTunnelCell(c, r);
-            const isGotthard = isTunnelNS && hwNS.code === "A2" && r >= 9;
-            const isSanBern = isTunnelNS && hwNS.code === "A13" && r >= 8;
+            const isGotthard = isTunnelNS && hwNS.code === "A2" && r >= 10;
+            const isSanBern = isTunnelNS && hwNS.code === "A13" && r >= 9;
             const hwGantryInfo = { ...hwNS, baseY: isElevatedViaductCell(c, r) ? VIADUCT_DECK_H : 0, halfSpan: rwHwy.gantryHalfNS };
             renderables.push({
               wx: gx,
@@ -11565,45 +13674,41 @@
         const zone = zones[dist.zoneId];
         const prof = Z.getZoneCityProfile(zone, dist);
         const blocks = getDistrictCityBlocks(dist, zone);
-
-        // Signature 3D Snow-Capped Swiss Mountain Massif Rising Behind Alpine & Lakeside Swiss Towns (Eiger/Mönch/Jungfrau in Interlaken, Matterhorn in Zermatt, Pilatus in Luzern, Säntis in Appenzell, etc.!)
-        const mtnInfo = MOUNTAIN_BACKDROP_BY_ZONE[zone.id];
-        if (mtnInfo && Z.drawIsoMountainPeak3D) {
-          const mx = dist.ox + 640;
-          const mz = dist.oz + 32;
-          renderables.push({
-            wx: mx,
-            wz: mz,
-            z: mz,
-            nativeIso: true,
-            draw: () => Z.drawIsoMountainPeak3D(ctx, mx, mz, 420, 140, mtnInfo.h, { style: mtnInfo.style, label: mtnInfo.label, isNight }, camX, camZ, time)
-          });
-        }
+        // NOTE: Named city mountain massifs NEVER spawn on the street/SBB track centerline (ox+640, oz+32)!
+        // Instead, colossal 460px–820px 3D massifs sit strictly on road-free wilderness terrain via getCountrysideMountainPlacements()
+        // AND grand panoramic distant skylines render strictly BEHIND all buildings via drawOpenWorldActiveMountainSkyline()!
 
         // 3D Wooden Waterfront Ferry Pier (with Local National Flag!) & Animated River Cruiser / Paddle Steamer / Sailboat (skip on open-air Airports!)
         const isAirCellEarly = isAirportDistrictCell(dist, zone);
         const wInfo = getDistrictWaterInfo(zone, dist);
         const lmSpec = Z.getZoneLandmarkSpec ? Z.getZoneLandmarkSpec(zone, dist) : null;
+        const isOsloBjorkvikaWater = Boolean(lmSpec && lmSpec.style === "oslo_opera" && Z.drawIsoOsloBjorkvikaWaterfront3D);
+        const eastWaterfrontMon = Boolean(wInfo && dist.subDistrict && dist.subDistrict.waterfrontEast && Z.drawIsoCityWaterfrontMonument3D)
+          ? dist.subDistrict.waterfrontEast
+          : null;
         if (wInfo && !isAirCellEarly && Z.drawIsoSwissLakePierAndBoat3D) {
           const distFlagCode = (Z.getZoneCountryCode ? Z.getZoneCountryCode(zone) : zone.country) || "CH";
           const pierX = dist.ox + 180;
           const pierZ = dist.oz + 722;
-          const boatX = dist.ox + 1065;
-          const boatZ = dist.oz + 860;
-          const bKind = zone.id === 40 || zone.id === 42 || zone.id === 104 || zone.id === 108 ? "sailboat" : "steamer";
-          renderables.push({
-            wx: pierX,
-            wz: pierZ + 40,
-            z: pierZ + 40,
-            nativeIso: true,
-            draw: () => {
-              const heroBehind = Boolean(p && p.z < pierZ + 90 && p.z > pierZ - 35 && Math.abs(p.x - pierX) < 95);
-              ctx.save();
-              if (heroBehind) ctx.globalAlpha = 0.45;
-              Z.drawIsoSwissLakePierAndBoat3D(ctx, pierX, pierZ, null, null, { countryCode: distFlagCode }, camX, camZ, time);
-              ctx.restore();
-            }
-          });
+          const boatX = isOsloBjorkvikaWater || eastWaterfrontMon ? dist.ox + 215 : dist.ox + 1065;
+          const boatZ = isOsloBjorkvikaWater || eastWaterfrontMon ? dist.oz + 1004 : dist.oz + 860;
+          const bKind = isOsloBjorkvikaWater || eastWaterfrontMon || zone.id === 40 || zone.id === 42 || zone.id === 104 || zone.id === 108 ? "sailboat" : "steamer";
+          // On Oslo Bjørvika, the white Carrara marble Opera House peninsula fills the West shore & MUNCH Museum fills the East shore!
+          if (!isOsloBjorkvikaWater) {
+            renderables.push({
+              wx: pierX,
+              wz: pierZ + 40,
+              z: pierZ + 40,
+              nativeIso: true,
+              draw: () => {
+                const heroBehind = Boolean(p && p.z < pierZ + 90 && p.z > pierZ - 35 && Math.abs(p.x - pierX) < 95);
+                ctx.save();
+                if (heroBehind) ctx.globalAlpha = 0.45;
+                Z.drawIsoSwissLakePierAndBoat3D(ctx, pierX, pierZ, null, null, { countryCode: distFlagCode }, camX, camZ, time);
+                ctx.restore();
+              }
+            });
+          }
           renderables.push({
             wx: boatX,
             wz: boatZ,
@@ -11616,7 +13721,7 @@
                 null,
                 boatX,
                 boatZ,
-                { boatKind: bKind, cruiseSpan: 78, countryCode: distFlagCode },
+                { boatKind: bKind, cruiseSpan: isOsloBjorkvikaWater ? 54 : 78, countryCode: distFlagCode },
                 camX,
                 camZ,
                 time
@@ -11654,10 +13759,49 @@
           }
         }
 
-        // ICONIC WATERFRONT 3D SWISS LANDMARKS (Jet d'Eau in Lac Léman, Kapellbrücke & Wasserturm in Luzern, Château de Chillon, Rheinfall!)
-        if (lmSpec && lmSpec.placement === "water" && Z.drawCityLandmarkTower) {
-          const lmX = dist.ox + 318;
-          const lmZ = dist.oz + 812;
+        // ICONIC WATERFRONT 3D LANDMARKS (Oslo Opera House + MUNCH Museum "Lambda", Sydney Opera House, Canada Place, Lisbon Belém, Golden Gate, Jet d'Eau, Kapellbrücke, Chillon, Rheinfall!)
+        // Every monument is strictly positioned inside the open water basin (x <= ox+398 West or x >= ox+882 East) with ZERO overlap against the central bridge parapets (ox+424 & ox+856)!
+        if (lmSpec && lmSpec.placement === "water" && isOsloBjorkvikaWater) {
+          // 1) Monumental Full-Scale OSLO OPERA HOUSE (Snøhetta) on the West Bjørvika Oslofjord Marble Peninsula (ox+20..398, strictly West of bridge parapet ox+424!)
+          const opX = dist.ox + 20, opZ = dist.oz + 734, opW = 378, opD = 228;
+          renderables.push({
+            wx: opX + opW * 0.5,
+            wz: opZ + opD * 0.5,
+            z: opZ + opD * 0.5,
+            nativeIso: true,
+            draw: () => {
+              const heroBehind = Boolean(
+                p && p.z < opZ + opD && p.z > opZ - 170 && p.x > opX - 75 && p.x < opX + opW + 75 &&
+                Z.getIsoDepth(p.x, p.z) < Z.getIsoDepth(opX + opW * 0.5, opZ + opD * 0.5)
+              );
+              ctx.save();
+              if (heroBehind) ctx.globalAlpha = 0.42;
+              Z.drawIsoOsloBjorkvikaWaterfront3D(ctx, "opera", opX, opZ, opW, opD, { label: lmSpec.label, isNight }, camX, camZ, time);
+              ctx.restore();
+            }
+          });
+          // 2) Iconic NEW MUNCH MUSEUM — MUNCH / "LAMBDA" (Estudio Herreros, 2021) on the East Bjørvika Waterfront (ox+882..1248, strictly East of bridge parapet ox+856!)
+          const muX = dist.ox + 882, muZ = dist.oz + 734, muW = 366, muD = 228;
+          renderables.push({
+            wx: muX + muW * 0.5,
+            wz: muZ + muD * 0.5,
+            z: muZ + muD * 0.5,
+            nativeIso: true,
+            draw: () => {
+              const heroBehind = Boolean(
+                p && p.z < muZ + muD && p.z > muZ - 260 && p.x > muX - 95 && p.x < muX + muW + 95 &&
+                Z.getIsoDepth(p.x, p.z) < Z.getIsoDepth(muX + muW * 0.5, muZ + muD * 0.5)
+              );
+              ctx.save();
+              if (heroBehind) ctx.globalAlpha = 0.42;
+              Z.drawIsoOsloBjorkvikaWaterfront3D(ctx, "munch", muX, muZ, muW, muD, { isNight }, camX, camZ, time);
+              ctx.restore();
+            }
+          });
+        } else if (lmSpec && lmSpec.placement === "water" && Z.drawCityLandmarkTower) {
+          const isGrandHarbor = lmSpec.style === "sydney_opera" || lmSpec.style === "vancouver_sails";
+          const lmX = isGrandHarbor ? dist.ox + 168 : dist.ox + 216;
+          const lmZ = isGrandHarbor ? dist.oz + 878 : dist.oz + 868;
           renderables.push({
             wx: lmX + 36,
             wz: lmZ,
@@ -11667,10 +13811,61 @@
               const heroBehind = Boolean(p && p.z < lmZ + 40 && Math.abs(p.x - lmX) < 120 && Z.getIsoDepth(p.x, p.z) < Z.getIsoDepth(lmX + 36, lmZ));
               ctx.save();
               if (heroBehind) ctx.globalAlpha = 0.42;
-              Z.drawCityLandmarkTower(ctx, lmSpec.style, lmX, lmZ, camX, camZ, time, lmSpec.label);
+              if (isGrandHarbor && Z.projectIso) {
+                const wAnc = Z.projectIso(lmX + 64, lmZ - 24, 0, camX, camZ);
+                ctx.save();
+                ctx.translate(wAnc.sx, wAnc.sy);
+                ctx.scale(1.42, 1.42);
+                ctx.translate(-wAnc.sx, -wAnc.sy);
+                Z.drawCityLandmarkTower(ctx, lmSpec.style, lmX, lmZ, camX, camZ, time, null, { suppressPlaque: true, skipCull: true });
+                ctx.restore();
+                if (lmSpec.label && Z.drawRoundedBox && Z.drawCrispText) {
+                  const pt = Z.projectIso(lmX + 64, lmZ - 24, 188, camX, camZ);
+                  const pw = Math.max(132, lmSpec.label.length * 7.2 + 24);
+                  Z.drawRoundedBox(ctx, pt.sx - pw * 0.5, pt.sy - 11, pw, 22, 6, "rgba(15, 23, 42, 0.92)", "#facc15", 1.8);
+                  Z.drawCrispText(ctx, lmSpec.label, pt.sx, pt.sy + 4, { size: 10.6, align: "center", family: Z.FONT_MONO, color: "#fef08a", outline: null });
+                }
+              } else {
+                Z.drawCityLandmarkTower(ctx, lmSpec.style, lmX, lmZ, camX, camZ, time, lmSpec.label);
+              }
               ctx.restore();
             }
           });
+        }
+
+        // EAST WATERFRONT MONUMENTS (W Barcelona "Hotel Vela" & Sydney Harbour Bridge Steel Arch — strictly East of bridge parapet ox+856!)
+        if (eastWaterfrontMon) {
+          const ewX = dist.ox + 882, ewZ = dist.oz + 734, ewW = 366, ewD = 228;
+          renderables.push({
+            wx: ewX + ewW * 0.5,
+            wz: ewZ + ewD * 0.5,
+            z: ewZ + ewD * 0.5,
+            nativeIso: true,
+            draw: () => {
+              const heroBehind = Boolean(
+                p && p.z < ewZ + ewD && p.z > ewZ - 260 && p.x > ewX - 95 && p.x < ewX + ewW + 95 &&
+                Z.getIsoDepth(p.x, p.z) < Z.getIsoDepth(ewX + ewW * 0.5, ewZ + ewD * 0.5)
+              );
+              ctx.save();
+              if (heroBehind) ctx.globalAlpha = 0.42;
+              Z.drawIsoCityWaterfrontMonument3D(ctx, eastWaterfrontMon.kind, ewX, ewZ, ewW, ewD, { isNight }, camX, camZ, time);
+              ctx.restore();
+            }
+          });
+        }
+
+        // Authentic Galvanized-Steel SBB Gleisfeld Overhead Catenary Portal Bridges Along Central Google Europaallee (Zone 2)!
+        if (zone.id === 2 && ACTIVE_REGION_ID === "switzerland" && Z.drawIsoSbbGleisfeldCatenary3D) {
+          for (let gi = 0; gi < 4; gi++) {
+            const gx = dist.ox + 120 + gi * 320;
+            renderables.push({
+              wx: gx,
+              wz: dist.oz + 52,
+              z: dist.oz + 52,
+              nativeIso: true,
+              draw: () => Z.drawIsoSbbGleisfeldCatenary3D(ctx, gx, dist.oz + 4, 96, { withSignal: gi === 0 || gi === 2, wireSpanX: 320 }, camX, camZ)
+            });
+          }
         }
 
         for (const b of blocks) {
@@ -11681,7 +13876,17 @@
             nativeIso: true,
             isCityStructure: true,
             draw: () => {
-              const fadeBehindZ = Math.max(160, Math.round((b.h || 160) * 0.96));
+              const isOsloBarcodeBlock = Boolean(b.isOsloBarcodeTower && Z.drawIsoOsloBarcodeBlock3D);
+              const isOerlikonHighRise = Boolean(b.isOerlikonTower && Z.drawIsoOerlikonHighRise3D);
+              const isAltstettenHighRise = Boolean(b.isAltstettenTower && Z.drawIsoAltstettenHighRise3D);
+              const subBlockLm =
+                dist.subDistrict && dist.subDistrict.blockLandmarks && dist.subDistrict.blockLandmarks[b.corner] && Z.drawIsoFullBlockLandmark3D
+                  ? dist.subDistrict.blockLandmarks[b.corner]
+                  : b.zoneLandmarkStyle && Z.drawIsoFullBlockLandmark3D
+                  ? { style: b.zoneLandmarkStyle, label: b.zoneLandmarkLabel }
+                  : null;
+              const isTallFrontLm = Boolean((b.hasDoor && lmSpec && lmSpec.placement === "nw_front") || isOsloBarcodeBlock || isOerlikonHighRise || isAltstettenHighRise || subBlockLm);
+              const fadeBehindZ = Math.max(isTallFrontLm ? 260 : 160, Math.round((b.h || 160) * 0.96));
               const heroBehind = Boolean(
                 p &&
                   p.z < b.z + b.d &&
@@ -11698,12 +13903,12 @@
               const enterPrompt = loc({ en: "▲ ENTER BOUTIQUE [E]", de: "▲ BOUTIQUE BETRETEN [E]", zh: "▲ 进入精品店 [E]" });
 
               if (isBahnhofLuxury && b.corner === "nw") {
-                // === BAHNHOFSTRASSE NW BLOCK: CONFISERIE SPRÜNGLI 1836 FLAGSHIP + FRAUMÜNSTER SPIRE ===
-                const lmSlotW = 136;
-                const shopW = b.w - lmSlotW;
+                // === BAHNHOFSTRASSE NW BLOCK: GRAND PARADEPLATZ CONFISERIE SPRÜNGLI 1836 + MONUMENTAL MÜNSTERHOF FRAUMÜNSTER GOTHIC SPIRE ===
+                const splitFraum = 166;
+                const shopW = b.w - splitFraum;
                 const dSprungli = zone.doors && zone.doors[0];
                 const isNSpr = Boolean(nearDoor && dSprungli && nearDoor.shopId === dSprungli.shopId);
-                Z.drawIsoBahnhofstrasseBoutique3D(ctx, b.x + lmSlotW, b.z, shopW, b.d, b.h + 8, {
+                Z.drawIsoBahnhofstrasseBoutique3D(ctx, b.x + splitFraum, b.z, shopW, b.d, b.h + 10, {
                   brand: "CONFISERIE SPRÜNGLI • 1836",
                   storeColor: "#581124",
                   awningColor: "#881337",
@@ -11719,8 +13924,21 @@
                   signY: 102,
                   isNight
                 }, camX, camZ, time);
-                if (lmSpec && Z.drawCityLandmarkTower) {
-                  Z.drawCityLandmarkTower(ctx, lmSpec.style, b.x + 6, b.z + b.d - 6, camX, camZ, time, lmSpec.label);
+                if (lmSpec && Z.drawCityLandmarkTower && Z.projectIso) {
+                  // Full-scale Münsterhof Gothic Fraumünster spire (scaled up monumentally, crisp unscaled plaque!)
+                  const fAnc = Z.projectIso(b.x + 82, b.z + b.d - 42, 0, camX, camZ);
+                  ctx.save();
+                  ctx.translate(fAnc.sx, fAnc.sy);
+                  ctx.scale(1.42, 1.42);
+                  ctx.translate(-fAnc.sx, -fAnc.sy);
+                  Z.drawCityLandmarkTower(ctx, lmSpec.style, b.x + 22, b.z + b.d - 8, camX, camZ, time, null, { suppressPlaque: true, skipCull: true });
+                  ctx.restore();
+                  if (lmSpec.label && Z.drawRoundedBox && Z.drawCrispText) {
+                    const pt = Z.projectIso(b.x + 82, b.z + b.d - 42, 248, camX, camZ);
+                    const pw = Math.max(132, lmSpec.label.length * 7.2 + 24);
+                    Z.drawRoundedBox(ctx, pt.sx - pw * 0.5, pt.sy - 11, pw, 22, 6, "rgba(15, 23, 42, 0.92)", "#facc15", 1.8);
+                    Z.drawCrispText(ctx, lmSpec.label, pt.sx, pt.sy + 4, { size: 10.6, align: "center", family: Z.FONT_MONO, color: "#fef08a", outline: null });
+                  }
                 }
               } else if (isBahnhofLuxury && b.corner === "ne") {
                 // === BAHNHOFSTRASSE NE BLOCK: BUCHERER HAUTE HORLOGERIE (EAST) + GLOBUS PARADEPLATZ PALAIS & VBZ TRAM 6/11 HALTESTELLE (WEST) ===
@@ -11850,6 +14068,67 @@
                   prompt: enterPrompt,
                   isNight
                 }, camX, camZ, time);
+              } else if ((zone.id === 2 || zone.id === 148) && Z.drawIsoZurichCampusBlock3D) {
+                // === AUTHENTIC SEPARATED ZÜRICH GOOGLE CAMPUSES (EUROPAALLEE EUR-D/E/F/G BESIDE GLEISFELD vs HÜRLIMANN-AREAL NEAR BAHNHOF ENGE!) ===
+                const zhMap =
+                  zone.id === 2
+                    ? { nw: "europaallee_eur_f", ne: "europaallee_eur_d", sw: "europaallee_eur_g", se: "europaallee_eur_e" }
+                    : { nw: "hurlimann_brewery_nw",  ne: "hurlimann_google_110_ne", sw: "hurlimann_b2_courtyard_sw", se: "hurlimann_tech_annex_se" };
+                const zhDoors = getOpenWorldShopDoors(dist, zone);
+                const doorForC = b.corner === "nw" ? zhDoors[0] : b.corner === "sw" ? zhDoors[1] : null;
+                const sX = dist.ox + STATION_DOOR_OX;
+                Z.drawIsoZurichCampusBlock3D(
+                  ctx,
+                  zhMap[b.corner],
+                  b.x,
+                  b.z,
+                  b.w,
+                  b.d,
+                  b.h,
+                  { isNight, doorCenterX: b.corner === "ne" ? sX : doorForC ? doorForC.x : null },
+                  camX,
+                  camZ,
+                  time
+                );
+                if (doorForC && Z.drawIsoArchedEntrance) {
+                  const isND = Boolean(nearDoor && nearDoor.shopId === doorForC.shopId);
+                  const dZ = b.corner === "nw" ? dist.oz + SHOP_DOOR_OZ : b.z + 2;
+                  Z.drawIsoArchedEntrance(ctx, doorForC.x, dZ, 82, 84, {
+                    label: doorForC.label,
+                    badgeColor: doorForC.awning || "#92400e",
+                    openRatio: 0,
+                    isNear: isND,
+                    prompt: loc({ en: "▲ ENTER CAMPUS [E]", de: "▲ CAMPUS BETRETEN [E]", zh: "▲ 进入园区大楼 [E]" }),
+                    time
+                  }, camX, camZ);
+                } else if (b.corner === "ne") {
+                  // Sleek Blue-White VBZ / ZVV Transit Shelter & Stop Portal on NE Frontage
+                  const st = (zone.transitStops && zone.transitStops[0]) || { label: zone.shortName };
+                  const sZ = b.z + b.d;
+                  const isNTr = Boolean(nearTransit && nearTransit.portalType !== "metro" && Math.abs(nearTransit.x - sX) < 105);
+                  if (Z.drawIsoTexturedBox) {
+                    Z.drawIsoTexturedBox(ctx, sX - 66, sZ - 8, 52, 132, 26, 7, {
+                      topMat: "#005bbb", wallUMat: "#e0f2fe", wallVMat: "#003d82", strokeU: "#0f172a", strokeV: "#0f172a", shadow: false
+                    }, camX, camZ);
+                  }
+                  if (Z.drawIsoArchedEntrance) {
+                    Z.drawIsoArchedEntrance(ctx, sX, sZ, 84, 78, {
+                      label: "",
+                      doorColor: "rgba(0, 91, 187, 0.72)",
+                      isNear: isNTr,
+                      prompt: zone.id === 2
+                        ? loc({ en: "🚋 SIHLPOST / EUROPAALLEE [E]", de: "🚋 SIHLPOST / EUROPAALLEE [E]", zh: "🚋 欧洲大道电车站 [E]" })
+                        : loc({ en: "🚌 HÜRLIMANN / ENGE TRANSIT [E]", de: "🚌 HÜRLIMANN / ENGE ÖV [E]", zh: "🚌 于尔利曼 / 恩格交通站 [E]" }),
+                      time
+                    }, camX, camZ);
+                  }
+                  if (Z.drawRoundedBox && Z.drawCrispText) {
+                    const sPt = Z.projectIso(sX, sZ + 4, 108, camX, camZ);
+                    const bw = Math.max(156, st.label.length * 7.2 + 24);
+                    Z.drawRoundedBox(ctx, sPt.sx - bw * 0.5, sPt.sy - 13, bw, 24, 5, "#005bbb", isNTr ? "#fde047" : "#ffffff", isNTr ? 2.4 : 1.8);
+                    Z.drawCrispText(ctx, st.label, sPt.sx, sPt.sy + 4, { size: 10.6, align: "center", family: Z.FONT_MONO, color: "#ffffff", outline: null });
+                  }
+                }
               } else if (b.hasStop && Z.drawRealSwissStation3D && Z.getZoneStationStyle) {
                 const st = (zone.transitStops && zone.transitStops[0]) || { label: zone.shortName };
                 const wcSt = WORLD_CITY_CONFIGS[zone.id];
@@ -11869,6 +14148,9 @@
                     doorX: sX,
                     isNear: isN,
                     isNight,
+                    zoneId: zone.id,
+                    city: zone.city,
+                    canton: zone.canton,
                     airportProfile: apProfSt,
                     stationLabel: (subD && subD.stationLabel) || (wcSt && wcSt.stationLabel) || st.label,
                     metroLineCode: subD && subD.metroLineCode,
@@ -11926,20 +14208,49 @@
                       time
                     }, camX, camZ);
                   }
-                } else if (shSf && Z.drawIsoShanghaiBuilding3D && b.hasDoor) {
-                  // === AUTHENTIC SHANGHAI DISTRICT NW FLAGSHIP BLOCK (IFC / PEACE HOTEL / PLAZA 66 / WUKANG CAFÉ / ZHANGJIANG AI LAB / SUNRISE DUTY FREE!) ===
-                  const shDoor = primaryDoor;
-                  const shKind = (dist.subDistrict.shopDoor && dist.subDistrict.shopDoor.displayKind) || "mall";
-                  const lmSlotW = hasFrontLandmark ? 136 : 0;
-                  const shopW = b.w - lmSlotW;
-                  Z.drawIsoShanghaiBuilding3D(ctx, b.x + lmSlotW, b.z, shopW, b.d, b.h + (shKind === "mall" || shKind === "tech" ? 28 : 12), {
-                    label: "",
-                    accentColor: shSf.nwAccent || (shDoor && shDoor.awning) || "#0284c7",
-                    kind: shKind,
-                    wallMat: prof.wallMat,
-                    doorCenterX: shDoor ? dist.ox + SHOP_DOOR_OX : null,
+                } else if (zone.id === 24 && dist.subDistrict && dist.subDistrict.id === "lujiazui" && Z.drawIsoLujiazuiTowerBlock3D && (b.hasDoor || b.isSouth)) {
+                  // === REAL FULL-SCALE ENTERABLE LUJIAZUI SUPERTALL SKYSCRAPERS! ===
+                  // NW: Shanghai Tower 632m | SW: SWFC 492m ("开瓶器") | SE: Jin Mao 420m + Oriental Pearl 468m — ALL walkable & enterable via [E]!
+                  const towerKind = b.hasDoor ? "shanghai_tower" : b.corner === "sw" ? "swfc_tower" : "jinmao_pearl";
+                  const doorForBlock = b.hasDoor ? distDoors[0] : b.corner === "sw" ? distDoors[1] : distDoors[2];
+                  Z.drawIsoLujiazuiTowerBlock3D(ctx, towerKind, b.x, b.z, b.w, b.d, b.h, {
+                    doorCenterX: doorForBlock ? doorForBlock.x : null,
                     isNight
                   }, camX, camZ, time);
+                  if (doorForBlock && Z.drawIsoArchedEntrance) {
+                    const isN = Boolean(nearDoor && nearDoor.shopId === doorForBlock.shopId);
+                    const doorZ = b.hasDoor ? dist.oz + SHOP_DOOR_OZ : b.z + 2;
+                    Z.drawIsoArchedEntrance(ctx, doorForBlock.x, doorZ, 82, 86, {
+                      label: doorForBlock.label,
+                      badgeColor: doorForBlock.awning || "#0284c7",
+                      openRatio: 0,
+                      isNear: isN,
+                      prompt: loc({ en: "▲ ENTER TOWER LOBBY [E]", de: "▲ TURM BETRETEN [E]", zh: "▲ 步入高楼大堂 [E]" }),
+                      time
+                    }, camX, camZ);
+                  }
+                } else if (shSf && Z.drawIsoShanghaiBuilding3D && b.hasDoor) {
+                  // === AUTHENTIC SHANGHAI DISTRICT NW FLAGSHIP BLOCK ===
+                  // When a district has an iconic landmark (Bund Peace Hotel, Jing'an Temple, Disneyland, LEGOLAND, Yuyuan, Fudan, SJTU, Zhujiajiao, Expo, etc.),
+                  // the REAL landmark occupies the ENTIRE full-scale NW block with its walk-in [E] entrance integrated directly (ZERO tiny-statue + side-box hack!).
+                  const shDoor = primaryDoor;
+                  if (hasFrontLandmark && Z.drawIsoFullBlockLandmark3D) {
+                    Z.drawIsoFullBlockLandmark3D(ctx, lmSpec.style, b.x, b.z, b.w, b.d, b.h, {
+                      label: lmSpec.label,
+                      doorCenterX: shDoor ? dist.ox + SHOP_DOOR_OX : null,
+                      isNight
+                    }, camX, camZ, time);
+                  } else {
+                    const shKind = (dist.subDistrict.shopDoor && dist.subDistrict.shopDoor.displayKind) || "mall";
+                    Z.drawIsoShanghaiBuilding3D(ctx, b.x, b.z, b.w, b.d, b.h + (shKind === "mall" || shKind === "tech" ? 28 : 12), {
+                      label: "",
+                      accentColor: shSf.nwAccent || (shDoor && shDoor.awning) || "#0284c7",
+                      kind: shKind,
+                      wallMat: prof.wallMat,
+                      doorCenterX: shDoor ? dist.ox + SHOP_DOOR_OX : null,
+                      isNight
+                    }, camX, camZ, time);
+                  }
                   if (shDoor && Z.drawIsoArchedEntrance) {
                     const dX = dist.ox + SHOP_DOOR_OX;
                     const dZ = dist.oz + SHOP_DOOR_OZ;
@@ -11952,9 +14263,6 @@
                       prompt: loc({ en: "▲ ENTER VENUE [E]", de: "▲ BETRETEN [E]", zh: "▲ 进入商铺 [E]" }),
                       time
                     }, camX, camZ);
-                  }
-                  if (hasFrontLandmark) {
-                    Z.drawCityLandmarkTower(ctx, lmSpec.style, b.x + 6, b.z + b.d - 6, camX, camZ, time, lmSpec.label);
                   }
                 } else if (shSf && Z.drawIsoShanghaiBuilding3D && b.isSouth) {
                   // === AUTHENTIC SHANGHAI DISTRICT SW & SE COMMERCIAL BLOCKS (REAL MALLS, BANKS, CAFÉS, BOOKSTORES & TECH HUBS!) ===
@@ -11969,6 +14277,7 @@
                     label: sfRight && sfRight.label,
                     accentColor: (sfRight && sfRight.color) || "#0284c7",
                     kind: (sfRight && sfRight.kind) || "mall",
+                    canalFront: Boolean(sfRight && sfRight.canalFront),
                     wallMat: sfRight && (sfRight.kind === "heritage" || sfRight.kind === "books") ? prof.wallMat : undefined,
                     isNight
                   }, camX, camZ, time);
@@ -11976,53 +14285,137 @@
                     label: sfLeft && sfLeft.label,
                     accentColor: (sfLeft && sfLeft.color) || "#0369a1",
                     kind: (sfLeft && sfLeft.kind) || "glass",
+                    canalFront: Boolean(sfLeft && sfLeft.canalFront),
                     wallMat: sfLeft && (sfLeft.kind === "heritage" || sfLeft.kind === "books") ? prof.wallMat : undefined,
                     isNight
                   }, camX, camZ, time);
+                } else if (isAltstettenHighRise) {
+                  // === AUTHENTIC ZÜRICH ALTSTETTEN HIGH-RISE SKYLINE (VULCANO I/II/III 80m BY DOMINIQUE PERRAULT, WEST-LINK, BASLERPARK, LABITZKE & YOND!) ===
+                  Z.drawIsoAltstettenHighRise3D(ctx, b.x, b.z, b.w, b.d, b.h, {
+                    kind: b.altstettenKind,
+                    label: b.altstettenLabel,
+                    doorCenterX: b.hasDoor && primaryDoor ? dist.ox + SHOP_DOOR_OX : null,
+                    isNight
+                  }, camX, camZ, time);
+                  if (b.hasDoor && primaryDoor && Z.drawIsoArchedEntrance) {
+                    const door = primaryDoor;
+                    const dX = dist.ox + SHOP_DOOR_OX;
+                    const dZ = dist.oz + SHOP_DOOR_OZ;
+                    const isN = Boolean(nearDoor && nearDoor.shopId === door.shopId);
+                    Z.drawIsoArchedEntrance(ctx, dX, dZ, 52, 42, {
+                      label: door.label,
+                      modernAirport: true,
+                      accentColor: door.awning || "#f97316",
+                      badgeColor: door.awning || "#0f172a",
+                      openRatio: 0,
+                      isNear: isN,
+                      prompt: loc({ en: "▲ ENTER VULCANO TOWER [E]", de: "▲ VULCANO BETRETEN [E]", zh: "▲ 步入火山大厦 [E]" }),
+                      time
+                    }, camX, camZ);
+                  }
+                } else if (isOerlikonHighRise) {
+                  // === AUTHENTIC BAHNHOF OERLIKON HIGH-RISE SKYLINE (ANDREASTURM 80m, FRANKLINTURM 80m, CREDIT SUISSE TOWERS 90m/72m, OERLIKON ONE 85m & SKYKEY 63m!) ===
+                  Z.drawIsoOerlikonHighRise3D(ctx, b.x, b.z, b.w, b.d, b.h, {
+                    kind: b.oerlikonKind,
+                    label: b.oerlikonLabel,
+                    doorCenterX: b.hasDoor && primaryDoor ? dist.ox + SHOP_DOOR_OX : null,
+                    isNight
+                  }, camX, camZ, time);
+                  if (b.hasDoor && primaryDoor && Z.drawIsoArchedEntrance) {
+                    const door = primaryDoor;
+                    const dX = dist.ox + SHOP_DOOR_OX;
+                    const dZ = dist.oz + SHOP_DOOR_OZ;
+                    const isN = Boolean(nearDoor && nearDoor.shopId === door.shopId);
+                    Z.drawIsoArchedEntrance(ctx, dX, dZ, 58, 46, {
+                      label: door.label,
+                      modernAirport: true,
+                      accentColor: door.awning || "#d97706",
+                      badgeColor: door.awning || "#0f172a",
+                      openRatio: 0,
+                      isNear: isN,
+                      prompt: loc({ en: "▲ ENTER OERLIKON TOWER [E]", de: "▲ ANDREASTURM BETRETEN [E]", zh: "▲ 步入奥尔利康大厦 [E]" }),
+                      time
+                    }, camX, camZ);
+                  }
+                } else if (isOsloBarcodeBlock) {
+                  // === INDEPENDENT FREESTANDING OSLO BARCODE HIGH-RISE BUILDING (WITH OPEN WALKABLE ALLEYS BETWEEN EVERY TOWER!) ===
+                  Z.drawIsoOsloBarcodeBlock3D(ctx, b.x, b.z, b.w, b.d, b.h, {
+                    variant: b.barcodeVariant || "west",
+                    barcodeSpec: b.barcodeSpec,
+                    label: b.barcodeSpec && b.barcodeSpec.name,
+                    doorCenterX: b.hasDoor && primaryDoor ? dist.ox + SHOP_DOOR_OX : null,
+                    isNight
+                  }, camX, camZ, time);
+                  if (b.hasDoor && primaryDoor && Z.drawIsoArchedEntrance) {
+                    const door = primaryDoor;
+                    const dX = dist.ox + SHOP_DOOR_OX;
+                    const dZ = dist.oz + SHOP_DOOR_OZ;
+                    const isN = Boolean(nearDoor && nearDoor.shopId === door.shopId);
+                    Z.drawIsoArchedEntrance(ctx, dX, dZ, 52, 42, {
+                      label: door.label,
+                      modernAirport: true,
+                      accentColor: door.awning || "#0284c7",
+                      badgeColor: door.awning || "#0f172a",
+                      openRatio: 0,
+                      isNear: isN,
+                      prompt: loc({ en: "▲ ENTER DNB BARCODE [E]", de: "▲ BARCODE BETRETEN [E]", zh: "▲ 步入条形码高楼 [E]" }),
+                      time
+                    }, camX, camZ);
+                  }
+                } else if (subBlockLm) {
+                  // === MULTI-BLOCK BESPOKE 3D ARCHITECTURAL LANDMARK (E.G. CASA MILÀ / LA PEDRERA, CASA AMATLLER, HOSPITAL SANT PAU, CATEDRAL GÒTIC, TOWER BRIDGE!) ===
+                  Z.drawIsoFullBlockLandmark3D(ctx, subBlockLm.style, b.x, b.z, b.w, b.d, b.h, {
+                    label: subBlockLm.label,
+                    doorCenterX: null,
+                    isNight
+                  }, camX, camZ, time);
                 } else if (hasFrontLandmark) {
-                  // 1) East Shop Wing (ox+202..424, w=222, holds Vaulted Shop Entrance centered cleanly at ox+245!) — drawn FIRST (back)!
-                  const lmSlotW = 136;
-                  const shopW = b.w - lmSlotW;
-                  const effRoofStyle = b.roofOverride || (b.h >= 205 ? "flat" : prof.roofStyle);
-                  const isFlatTall = b.roofOverride === "flat" && b.h >= 205;
-                  const effWallMat = resolveTallWallMat(prof.wallMat, isFlatTall);
-                  Z.drawIsoTexturedBox(ctx, b.x + lmSlotW, b.z, 0, shopW, b.d, b.h, {
-                    topMat: effRoofStyle === "flat" ? "slate_roof" : prof.roofMat,
-                    wallMat: effWallMat,
-                    roofStyle: effRoofStyle,
-                    roofMat: effRoofStyle === "flat" ? "slate_roof" : prof.roofMat,
-                    roofH: effRoofStyle === "flat" ? 0 : baseRoofH,
-                    windows: true,
-                    groundArcade: Boolean(prof.groundArcade && effRoofStyle !== "flat"),
-                    hasErker: Boolean(prof.hasErker && effRoofStyle !== "flat"),
-                    shutterColor: effRoofStyle === "flat" ? null : prof.shutterColor,
-                    flowerBoxes: Boolean(prof.flowerBoxes && effRoofStyle !== "flat"),
-                    facadeStyle: prof.facadeStyle || null,
-                    awningColor: prof.awningColor,
-                    doorCenterX: primaryDoor ? dist.ox + SHOP_DOOR_OX : null,
-                    isNight,
-                    shadow: true
-                  }, camX, camZ);
-
-                  // Vaulted Shop Entrance drawn cleanly on the East Shop Wing BEFORE the West Landmark so depth never clips!
+                  // === FULL-BLOCK MONUMENTAL WALK-IN 3D LANDMARK ARCHITECTURE (ZERO TINY-STATUE + AVERAGE-SHOP-BOX HACK!) ===
+                  // Every iconic tower, skyscraper, cathedral & monument (Tour Eiffel, Roche Tower, Prime Tower, Burj Khalifa,
+                  // Empire State, Big Ben, Colosseum, Sagrada Família, Casa Batlló, Park Güell, Casa Vicens, Palau Güell, Duomo,
+                  // Tiananmen, BoC HK, Tokyo Tower, MBS, Salesforce, Apple Park, Grossmünster, Basler Münster, etc.) fills its ENTIRE NW block!
+                  if (Z.drawIsoFullBlockLandmark3D) {
+                    Z.drawIsoFullBlockLandmark3D(ctx, lmSpec.style, b.x, b.z, b.w, b.d, b.h, {
+                      label: lmSpec.label,
+                      doorCenterX: primaryDoor ? dist.ox + SHOP_DOOR_OX : null,
+                      isNight
+                    }, camX, camZ, time);
+                  } else {
+                    Z.drawCityLandmarkTower(ctx, lmSpec.style, b.x + 6, b.z + b.d - 6, camX, camZ, time, lmSpec.label);
+                  }
+                  // Integrated Walk-In Entrance [E] built directly into the landmark's own lobby / glass pavilion / historic portal!
                   if (primaryDoor && Z.drawIsoArchedEntrance) {
                     const door = primaryDoor;
                     const dX = dist.ox + SHOP_DOOR_OX;
                     const dZ = dist.oz + SHOP_DOOR_OZ;
                     const isN = Boolean(nearDoor && nearDoor.shopId === door.shopId);
                     const loc = Z.locText || ((o) => (o && o.en) || "");
-                    Z.drawIsoArchedEntrance(ctx, dX, dZ, 78, 86, {
+                    const MODERN_GLASS_LM = new Set([
+                      "paris_eiffel", "paris_louvre", "paris_grande_arche", "paris_montparnasse",
+                      "roche_tower", "prime_tower", "dubai_burj", "dubai_burj_alarab", "dubai_museum_future", "dubai_ain_wheel",
+                      "hongkong_boc", "hk_icc_clock", "hk_peak_tower", "hk_convention",
+                      "singapore_mbs", "singapore_supertrees",
+                      "tokyo_tower", "tokyo_skytree_sensoji", "tokyo_shibuya", "tokyo_shinjuku", "tokyo_odaiba",
+                      "beijing_cctv", "beijing_birdsnest",
+                      "london_gherkin", "london_shard_eye", "london_canary_wharf",
+                      "nyc_times_square", "nyc_wtc_liberty",
+                      "barcelona_torre_glories", "barcelona_camp_nou",
+                      "sydney_tower_eye", "oslo_holmenkollen", "milan_bosco_verticale", "milan_san_siro",
+                      "salesforce_tower", "apple_park", "googleplex", "nvidia_hq", "meta_hq", "tesla_hq",
+                      "toronto_cn", "auckland_sky", "cern_globe", "sf_ai_tower", "oslo_opera", "brussels_atomium"
+                    ]);
+                    const isModGlassLm = MODERN_GLASS_LM.has(lmSpec.style);
+                    Z.drawIsoArchedEntrance(ctx, dX, dZ, isModGlassLm ? 74 : 78, isModGlassLm ? 52 : 70, {
                       label: door.label,
+                      modernAirport: isModGlassLm,
+                      accentColor: door.awning || "#0284c7",
                       badgeColor: door.awning || "#7c2d12",
                       openRatio: 0,
                       isNear: isN,
-                      prompt: loc({ en: "▲ ENTER SHOP [E]", de: "▲ LADEN BETRETEN [E]", zh: "▲ 进入商店 [E]" }),
+                      prompt: loc({ en: "▲ ENTER LANDMARK [E]", de: "▲ BETRETEN [E]", zh: "▲ 步入地标建筑 [E]" }),
                       time
                     }, camX, camZ);
                   }
-
-                  // 2) ICONIC 3D SWISS CITY LANDMARK MONUMENT on the unobstructed West Street-Front Corner Plot (ox+72..198, oz+264) — drawn SECOND (100% UNOCCLUDED)!
-                  Z.drawCityLandmarkTower(ctx, lmSpec.style, b.x + 6, b.z + b.d - 6, camX, camZ, time, lmSpec.label);
                 } else if (b.hasDoor && !prof.isFortress) {
                   // NW Shop Block without front tower (Airports / Waterfront-landmark cities / Modern CBDs): East Taller Corner Wing FIRST, West Shop Wing SECOND!
                   const effRoofStyle = b.roofOverride || (b.h >= 205 ? "flat" : prof.roofStyle);
@@ -12100,6 +14493,32 @@
                     }
                   }
                 } else if (b.isSouth && !prof.isFortress) {
+                  // AUTHENTIC SILICON VALLEY MULTI-BUILDING TECH CAMPUSES ON SW & SE BLOCKS!
+                  // Google (Gradient Canopy & Bay View), Apple (Steve Jobs Theater & Visitor Center),
+                  // Meta/Facebook (MPK 20 Gehry Rooftop Park & MPK 21), Tesla (Fremont Gigafactory & V4 Supercharger), NVIDIA (Voyager & Blackwell AI Lab)!
+                  const SV_TECH_CAMPUS_SOUTH_BLOCKS = {
+                    137: { sw: "google_gradient_canopy", se: "google_bay_view" },
+                    23:  { sw: "apple_jobs_theater",     se: "apple_visitor_center" },
+                    145: { sw: "meta_mpk20",             se: "meta_mpk21" },
+                    146: { sw: "tesla_gigafactory",      se: "tesla_supercharger" },
+                    138: { sw: "nvidia_voyager",         se: "nvidia_ai_lab" }
+                  };
+                  const svCampusKind = SV_TECH_CAMPUS_SOUTH_BLOCKS[zone.id] && SV_TECH_CAMPUS_SOUTH_BLOCKS[zone.id][b.corner];
+                  if (svCampusKind && Z.drawIsoTechCampusBlock3D) {
+                    const gcDoor = zone.id === 137 && b.corner === "sw" ? distDoors[1] : null;
+                    Z.drawIsoTechCampusBlock3D(ctx, svCampusKind, b.x, b.z, b.w, b.d, b.h, { isNight, doorCenterX: gcDoor ? gcDoor.x : null }, camX, camZ, time);
+                    if (gcDoor && Z.drawIsoArchedEntrance) {
+                      const isN = Boolean(nearDoor && nearDoor.shopId === gcDoor.shopId);
+                      Z.drawIsoArchedEntrance(ctx, gcDoor.x, b.z + 2, 82, 82, {
+                        label: gcDoor.label,
+                        badgeColor: gcDoor.awning || "#2563eb",
+                        openRatio: 0,
+                        isNear: isN,
+                        prompt: loc({ en: "▲ GOOGLE VISITOR EXPERIENCE [E]", de: "▲ GOOGLE VISITOR CENTER [E]", zh: "▲ 进入谷歌梯度穹顶访客中心 [E]" }),
+                        time
+                      }, camX, camZ);
+                    }
+                  } else {
                   // SW & SE South Blocks: Stepped Twin Architectural Wings Reflecting Real City Skyline Heights!
                   const effRoofStyle = b.roofOverride || (b.h >= 205 ? "flat" : prof.roofStyle);
                   const isFlatTall = b.roofOverride === "flat" && b.h >= 205;
@@ -12193,6 +14612,7 @@
                       relief: false
                     }, camX, camZ);
                   }
+                  }
                 } else {
                   const wMat = b.corner === "sw" ? prof.accentWallMat : prof.wallMat;
                   Z.drawIsoTexturedBox(ctx, b.x, b.z, 0, b.w, b.d, b.h, {
@@ -12244,7 +14664,27 @@
           const bpPrompt = locBp({ en: "▲ ENTER BUILDING [E]", de: "▲ GEBÄUDE BETRETEN [E]", zh: "▲ 进入建筑场景 [E]" });
           for (const bp of bldgPortals) {
             const isNearBp = Boolean(p && Math.hypot(p.x - bp.x, p.z - bp.z) <= 104);
-            if (bp.side === "south" && Z.drawIsoBoutiquePromenadeEntry3D) {
+            if (bp.isGondolaValley && Z.drawIsoSkiGondolaStation3D) {
+              const gondPrompt = locBp({ en: "🚡 BOARD SKI GONDOLA [E]", de: "🚡 SKI-GONDEL EINSTEIGEN [E]", zh: "🚡 乘坐高山滑雪缆车 [E]" });
+              renderables.push({
+                wx: bp.x,
+                wz: bp.z - 8,
+                z: bp.z - 8,
+                nativeIso: true,
+                draw: () => {
+                  Z.drawIsoSkiGondolaStation3D(ctx, bp.x, bp.z - 16, {
+                    isNear: isNearBp,
+                    isNight,
+                    label: bp.label,
+                    prompt: gondPrompt,
+                    accentColor: "#dc2626"
+                  }, camX, camZ, time);
+                  if (Z.drawIsoSkiResortProp3D) {
+                    Z.drawIsoSkiResortProp3D(ctx, "valley_cableway", bp.x, bp.z - 36, {}, camX, camZ, time);
+                  }
+                }
+              });
+            } else if (bp.side === "south" && Z.drawIsoBoutiquePromenadeEntry3D) {
               renderables.push({
                 wx: bp.x,
                 wz: bp.z - 6,
@@ -13313,14 +15753,16 @@
         }
       }
 
-      // 2. Subtle Urban Street Grid Overlay
+      // 2. Subtle Urban Street Grid Overlay (adapts automatically to 7x5 or expanded 9x6+ city maps!)
+      const mCols = ACTIVE_WORLD.cols || 7;
+      const mRows = ACTIVE_WORLD.rows || 5;
       ctx.strokeStyle = "rgba(148, 163, 184, 0.10)";
       ctx.lineWidth = 0.7;
-      for (let gx = 1; gx < 7; gx++) {
-        ctx.beginPath(); ctx.moveTo(mapX + (gx / 7) * mapW, mapY); ctx.lineTo(mapX + (gx / 7) * mapW, mapY + mapH); ctx.stroke();
+      for (let gx = 1; gx < mCols; gx++) {
+        ctx.beginPath(); ctx.moveTo(mapX + (gx / mCols) * mapW, mapY); ctx.lineTo(mapX + (gx / mCols) * mapW, mapY + mapH); ctx.stroke();
       }
-      for (let gy = 1; gy < 5; gy++) {
-        ctx.beginPath(); ctx.moveTo(mapX, mapY + (gy / 5) * mapH); ctx.lineTo(mapX + mapW, mapY + (gy / 5) * mapH); ctx.stroke();
+      for (let gy = 1; gy < mRows; gy++) {
+        ctx.beginPath(); ctx.moveTo(mapX, mapY + (gy / mRows) * mapH); ctx.lineTo(mapX + mapW, mapY + (gy / mRows) * mapH); ctx.stroke();
       }
 
       // 3. Real Curving Rivers & Canal Networks (Thames S-bend, Seine, Han River, Tiber, Danube, Spree, Isar, Liffey, Akerselva, Amsterdam Canals!)
@@ -13705,26 +16147,41 @@
       ctx.stroke();
       ctx.restore();
 
-      // 4. Real SBB Corridor Lines + Authentic Swiss Emerald-Green National Autobahn Network (A1, A2, A3, A4, A8, A9, A13)!
+      // 4. Organic Curved Swiss Roads & Authentic Swiss Emerald-Green National Autobahn Network (A1, A2, A3, A4, A8, A9, A13)!
+      const traceCurvedSwissMapSeg = (x0, y0, x1, y1, seed) => {
+        const dx = x1 - x0;
+        const dy = y1 - y0;
+        const len = Math.hypot(dx, dy);
+        if (len < 6) {
+          ctx.lineTo(x1, y1);
+          return;
+        }
+        const bow = ((seed % 2 === 0 ? 1 : -1) * Math.min(7.5, len * 0.16));
+        const mx = (x0 + x1) * 0.5 - (dy / len) * bow;
+        const my = (y0 + y1) * 0.5 + (dx / len) * bow;
+        ctx.quadraticCurveTo(mx, my, x1, y1);
+      };
       ctx.save();
-      ctx.strokeStyle = "rgba(250, 204, 21, 0.28)";
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.30)";
       ctx.lineWidth = 1.0;
       ctx.beginPath();
       for (const [za, zb] of SWISS_CORRIDOR_LINKS) {
         const dA = SWISS_WORLD.districtByZone[za];
         const dB = SWISS_WORLD.districtByZone[zb];
         if (!dA || !dB) continue;
-        ctx.moveTo(toMx(dA.cx), toMy(dA.cz));
-        ctx.lineTo(toMx(dB.cx), toMy(dB.cz));
+        const x0 = toMx(dA.cx), y0 = toMy(dA.cz);
+        const x1 = toMx(dB.cx), y1 = toMy(dB.cz);
+        ctx.moveTo(x0, y0);
+        traceCurvedSwissMapSeg(x0, y0, x1, y1, za * 7 + zb * 3);
       }
       ctx.stroke();
 
-      // Bold Swiss Emerald-Green Motorways (A1..A13) with Dark Casing + Miniature Red Route Shields!
+      // Bold Curved Swiss Emerald-Green Motorways (A1..A13) with Dark Casing + Miniature Route Shields!
       for (const hw of SWISS_HIGHWAYS) {
         const pts = [];
         for (const zid of hw.zones) {
           const dd = SWISS_WORLD.districtByZone[zid];
-          if (dd) pts.push([toMx(dd.cx), toMy(dd.cz)]);
+          if (dd) pts.push([toMx(dd.cx), toMy(dd.cz), zid]);
         }
         if (pts.length < 2) continue;
         ctx.strokeStyle = "rgba(5, 46, 22, 0.85)";
@@ -13732,7 +16189,7 @@
         ctx.beginPath();
         for (let i = 0; i < pts.length; i++) {
           if (i === 0) ctx.moveTo(pts[i][0], pts[i][1]);
-          else ctx.lineTo(pts[i][0], pts[i][1]);
+          else traceCurvedSwissMapSeg(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], pts[i - 1][2] + pts[i][2]);
         }
         ctx.stroke();
         ctx.strokeStyle = "#22c55e";
@@ -13989,15 +16446,25 @@
       out.push(makePedestrian(cellKey, idx++, isCarFree ? "shopper" : "tourist", "street", ox + 980, oz + 286, ox + 798, ox + 1192, oz + 286, oz + 286, 0.78, zone));
 
       // 2. South Sidewalk / Lakeside Promenade / Park Lawn!
+      // Strictly allow swimmers ONLY in genuine leisure swimming lakes & resort beaches (Swiss lakes, Half Moon Bay, Bondi, Barceloneta, Sentosa, Kitsilano, Mission Bay, Jumeirah)!
+      // NEVER spawn swimmers in commercial shipping rivers or city harbors (Huangpu River, Thames, Seine, Hudson/East River, Victoria Harbour, Tokyo Bay, Han River, Marina Bay, SF Bay)!
+      const SWIMMABLE_WORLD_BEACH_SUBS = new Set(["bondi", "barceloneta", "sentosa", "kitsilano", "mission_bay", "jumeirah"]);
+      const canSwimHere = Boolean(
+        ACTIVE_REGION_ID === "switzerland" ||
+        (zone && zone.id === 142) ||
+        (dist && dist.subDistrict && SWIMMABLE_WORLD_BEACH_SUBS.has(dist.subDistrict.id))
+      );
       if (wInfo) {
-        // Lakeside Promenade Joggers & Dog Walkers overlooking the Swiss lake!
+        // Lakeside / Riverfront Promenade Joggers & Dog Walkers!
         out.push(makePedestrian(cellKey, idx++, "jogger", "park", ox + 240, oz + 674, ox + 82, ox + 454, oz + 674, oz + 674, 1.48, zone));
         out.push(makePedestrian(cellKey, idx++, "dogwalker", "park", ox + 990, oz + 674, ox + 812, ox + 1188, oz + 674, oz + 674, 0.72, zone));
 
-        // Peaceful Lake Swimmers in BOTH West Basin (clear of Ferry Pier ox+140..225 & Bridge ox+424..856) & East Basin!
-        out.push(makePedestrian(cellKey, idx++, "swimmer", "lake", ox + 320, oz + 820, ox + 252, ox + 402, oz + 792, oz + 895, 0.56, zone));
-        out.push(makePedestrian(cellKey, idx++, "swimmer", "lake", ox + 960, oz + 838, ox + 888, ox + 1175, oz + 792, oz + 905, 0.52, zone));
-        out.push(makePedestrian(cellKey, idx++, "swimmer", "lake", ox + 1090, oz + 886, ox + 895, ox + 1180, oz + 815, oz + 918, 0.48, zone));
+        if (canSwimHere) {
+          // Peaceful Lake / Beach Swimmers in BOTH West Basin (clear of Ferry Pier ox+140..225 & Bridge ox+424..856) & East Basin!
+          out.push(makePedestrian(cellKey, idx++, "swimmer", "lake", ox + 320, oz + 820, ox + 252, ox + 402, oz + 792, oz + 895, 0.56, zone));
+          out.push(makePedestrian(cellKey, idx++, "swimmer", "lake", ox + 960, oz + 838, ox + 888, ox + 1175, oz + 792, oz + 905, 0.52, zone));
+          out.push(makePedestrian(cellKey, idx++, "swimmer", "lake", ox + 1090, oz + 886, ox + 895, ox + 1180, oz + 815, oz + 918, 0.48, zone));
+        }
       } else {
         // Inland Swiss District: South Sidewalk Shopper + Park / Alpine Lawn Hiker & Dog Walker!
         out.push(makePedestrian(cellKey, idx++, "shopper", "street", ox + 260, oz + 706, ox + 82, ox + 468, oz + 706, oz + 706, 0.80, zone));
@@ -14016,12 +16483,14 @@
       return out;
     }
 
-    // Countryside Cell: Either Natural Swiss Lake Swimmers OR Alpine Park/Meadow Hikers & Dog Walkers!
+    // Countryside Cell: Natural Swiss Lake Swimmers (STRICTLY Switzerland lakes — NEVER Huangpu River, East China Sea, SF Bay, Thames, Seine, or Harbor shipping lanes!) OR Park/Meadow Hikers!
     const lake = COUNTRYSIDE_LAKES[cellKey];
     if (lake) {
-      out.push(makePedestrian(cellKey, idx++, "swimmer", "lake", ox + 280, oz + 240, ox + 150, ox + 430, oz + 160, oz + 310, 0.54, null));
-      out.push(makePedestrian(cellKey, idx++, "swimmer", "lake", ox + 960, oz + 260, ox + 820, ox + 1110, oz + 170, oz + 320, 0.50, null));
-      out.push(makePedestrian(cellKey, idx++, "swimmer", "lake", ox + 940, oz + 820, ox + 820, ox + 1120, oz + 740, oz + 900, 0.52, null));
+      if (ACTIVE_REGION_ID === "switzerland") {
+        out.push(makePedestrian(cellKey, idx++, "swimmer", "lake", ox + 280, oz + 240, ox + 150, ox + 430, oz + 160, oz + 310, 0.54, null));
+        out.push(makePedestrian(cellKey, idx++, "swimmer", "lake", ox + 960, oz + 260, ox + 820, ox + 1110, oz + 170, oz + 320, 0.50, null));
+        out.push(makePedestrian(cellKey, idx++, "swimmer", "lake", ox + 940, oz + 820, ox + 820, ox + 1120, oz + 740, oz + 900, 0.52, null));
+      }
       return out;
     }
 
@@ -14137,8 +16606,10 @@
 
     const makeVeh = (idx, axis, dir, lanePos, startAlong, minAlong, maxAlong, isCyclist, speedMul) => {
       const h = Math.abs((c + 1) * 37 + (r + 1) * 53 + idx * 19);
-      const vx = axis === "x" ? startAlong : lanePos;
-      const vz = axis === "x" ? lanePos : startAlong;
+      const localA = axis === "x" ? startAlong - ox : startAlong - oz;
+      const cvSpawn = !dist ? getCountrysideRoadCurveOffset(c, r, axis, localA) : { offset: 0, slope: 0 };
+      const vx = axis === "x" ? startAlong : lanePos + cvSpawn.offset;
+      const vz = axis === "x" ? lanePos + cvSpawn.offset : startAlong;
       if (isCyclist) {
         return {
           id: `civ_${cellKey}_${idx}`,
@@ -14974,7 +17445,7 @@
         }
       }
 
-      // 6. CONTINUOUS MULTI-CELL DRIVING (Seamless across tile borders — ZERO teleporting or vanishing!)
+      // 6. CONTINUOUS MULTI-CELL DRIVING + ORGANIC CURVED SWISS ROAD TRACKING (Seamless across tile borders — ZERO teleporting or off-road clipping!)
       if (isX) {
         v.x += v.dir * v.speed;
       } else {
@@ -14990,6 +17461,24 @@
         if (!isCyc) {
           const base = v.baseSpeed || 3.0;
           v.speed = base * (isElevatedViaductCell(newCol, newRow) ? 1.55 : 1.0);
+        }
+      }
+      // Follow winding Swiss Kantonsstrassen & Autobahns smoothly along their analytical curve centerline + steering angle!
+      if (!isCyc) {
+        const localAlong = isX ? v.x - newCol * TILE_W : v.z - newRow * TILE_H;
+        const cvDrv = getCountrysideRoadCurveOffset(newCol, newRow, v.axis, localAlong);
+        if (cvDrv.amp > 1) {
+          if (isX) {
+            const baseZ = newRow * TILE_H + (v.dir > 0 ? LANE_EW.carE : LANE_EW.carW);
+            v.z = baseZ + cvDrv.offset;
+            v.angle = Math.atan2(cvDrv.slope * v.dir, v.dir);
+          } else {
+            const baseX = newCol * TILE_W + (v.dir > 0 ? LANE_NS.carS : LANE_NS.carN);
+            v.x = baseX + cvDrv.offset;
+            v.angle = Math.atan2(v.dir, cvDrv.slope * v.dir);
+          }
+        } else if (DISTRICT_BY_CELL[newKey] || getCountrysideLTurnSpec(newCol, newRow) === null) {
+          v.angle = isX ? (v.dir >= 0 ? 0 : Math.PI) : (v.dir >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
         }
       }
       // Hard world-border turnaround safety (only at outer world edges [0..WORLD_W], never mid-map!)
@@ -16136,6 +18625,11 @@
     isShanghaiElevatedRailCorridor,
     getShanghaiMetroElevationAt,
     getCellRoadConnections,
+    getCountrysideRoadCurveOffset,
+    getCountrysideLTurnSpec,
+    isEuropaalleeCorridorCell,
+    isEuropaalleeStripCell,
+    getEuropaalleeCorridorBlocks,
     getCellRailTopology,
     getCellTramTopology,
     getOpenWorldRoadElevation,
@@ -16158,6 +18652,8 @@
     isSpecialArenaActive,
     getSpecialArenaConfig,
     SPECIAL_ARENA_HOST_MAP,
+    SKI_RESORT_LAYOUT,
+    getSkiCableHeightAt,
     getSwissOpenWorldHostZone,
     getSpecialArenaHostMeta,
     getOpenWorldBuildingPortals,
@@ -16176,6 +18672,9 @@
     updateOpenWorldTrams,
     drawOpenWorldTram3D,
     drawOpenWorldGround,
+    drawOpenWorldActiveMountainSkyline,
+    getMountainInfoForZone,
+    getCountrysideMountainPlacements,
     pushOpenWorldRenderables,
     drawOpenWorldMinimap,
     WORLD_AIRPORT_COORDS,

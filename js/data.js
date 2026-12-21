@@ -124,17 +124,17 @@
   const CITY_GROUPS = [
     {
       id: "ZH_CENTER",
-      label: "ZÜRICH ALTSTADT (ZH)",
+      label: "ZÜRICH ALTSTADT / ENGE (ZH)",
       tramColor: "#005bbb",
-      tramAgency: "VBZ / LIMMATSCHIFF",
-      filterFn: (z) => [0, 42, 1, 40, 41, 3].includes(z.id)
+      tramAgency: "VBZ / S-BAHN / LIMMATSCHIFF",
+      filterFn: (z) => [0, 42, 1, 40, 41, 3, 147].includes(z.id)
     },
     {
       id: "ZH_CAMPUS",
-      label: "ETH / IRCHEL / ZOO (ZH)",
+      label: "ETH / GOOGLE / ZOO (ZH)",
       tramColor: "#1d4ed8",
       tramAgency: "ETH LINK / VBZ",
-      filterFn: (z) => [5, 43, 44, 28, 29, 2].includes(z.id)
+      filterFn: (z) => [5, 43, 44, 28, 29, 2, 148].includes(z.id)
     },
     {
       id: "ZH_OUTER",
@@ -166,10 +166,10 @@
     },
     {
       id: "CH_CENTRAL",
-      label: "LU / ZG / SZ / ALPS",
+      label: "⛷️ SKI RESORT / LU / ZG / SZ",
       tramColor: "#2563eb",
-      tramAgency: "SGV FERRY / VBL / SOB / RIGI",
-      filterFn: (z) => [6, 91, 7, 8, 9, 54, 86, 55, 73, 74, 75].includes(z.id)
+      tramAgency: "TITLIS GONDOLA / SGV / VBL / RIGI",
+      filterFn: (z) => [8, 9, 6, 91, 7, 54, 86, 55, 73, 74, 75].includes(z.id)
     },
     {
       id: "CH_GOTTHARD",
@@ -221,10 +221,10 @@
     },
     {
       id: "USA_BAY",
-      label: "🇺🇸 SF BAY & SILICON VALLEY",
+      label: "🇺🇸 SF BAY, SILICON VALLEY, TAHOE & COAST",
       tramColor: "#1d4ed8",
-      tramAgency: "BART / CALTRAIN / WAYMO",
-      filterFn: (z) => [22, 132, 133, 134, 136, 135, 137, 23, 138, 139].includes(z.id)
+      tramAgency: "BART / CALTRAIN / TECH SHUTTLE / TAHOE",
+      filterFn: (z) => [22, 132, 133, 134, 136, 135, 145, 137, 23, 138, 146, 139, 142, 143, 144].includes(z.id)
     },
     {
       id: "NORTH_AMERICA",
@@ -596,22 +596,87 @@
 
     google_zh: {
       id: "google_zh",
-      name: "GOOGLE ZÜRICH ENGINEERING CAMPUS",
+      name: "GOOGLE EUROPAALLEE — EUR-F (EUROPAALLEE 36) ENGINEERING LAB",
       theme: "lab",
-      wallColor: "#1e293b",
-      floorColor: "#334155",
-      accentColor: "#4ade80",
+      wallColor: "#292524",
+      floorColor: "#44403c",
+      accentColor: "#f59e0b",
       keeperName: "TECH LEAD NINA",
       keeperHair: "#f43f5e",
       keeperApron: "#3b82f6",
       keeperShirt: "#eab308",
-      greeting: "Welcome to Google Zürich! Train your AI reflexes for +1 Skill Level!",
-      buyQuote: "LEVEL UP! Neural reflexes upgraded!",
+      greeting: "Welcome to Google Europaallee (EUR-A1, B, D, E, F, G, H right alongside the Zürich HB SBB tracks)! Train your AI reflexes for +1 Skill Level!",
+      buyQuote: "LEVEL UP! Europaallee neural reflexes upgraded!",
       poorQuote: "Need more CHF!",
       dineIn: false,
       items: [
         { id: "train_google_1", name: "ALGORITHMIC REFLEX TRAINING (+1 SKILL LEVEL!)", price: 18, trainingId: "google_ai", grantLevels: 1, desc: "+1 SKILL LEVEL! +4 AGI, +4 PUNCH!", stats: { hp: 999, agility: 4, punch: 4 } },
-        { id: "microkitchen", name: "💙 BARISTA MANA FLAT WHITE (+45 HP / +85 MP)", price: 7, takeaway: true, desc: "[TAKEAWAY] +45 HP & +85 MP [U]", stats: { hp: 45, mp: 85, will: 2 } }
+        { id: "microkitchen", name: "💙 EUROPAALLEE BARISTA FLAT WHITE (+45 HP / +85 MP)", price: 7, takeaway: true, desc: "[TAKEAWAY] +45 HP & +85 MP [U]", stats: { hp: 45, mp: 85, will: 2 } }
+      ]
+    },
+
+    enge_tessiner_cafe: {
+      id: "enge_tessiner_cafe",
+      name: "CAFÉ TESSINERPLATZ — BAHNHOF ENGE",
+      theme: "bakery",
+      wallColor: "#334155",
+      floorColor: "#78716c",
+      accentColor: "#f59e0b",
+      keeperName: "BARISTA CLAUDIA",
+      keeperHair: "#78350f",
+      keeperApron: "#0369a1",
+      keeperShirt: "#f8fafc",
+      greeting: "Grüezi am Tessinerplatz bim Bahnhof Enge! Grab a warm Buttergipfeli before walking up Brandschenkestrasse to Hürlimann-Areal!",
+      buyQuote: "En Guete im Kreis 2!",
+      poorQuote: "Need a few more CHF!",
+      dineIn: true,
+      items: [
+        { id: "enge_geschnetzeltes", name: "🍲 ZÜRCHER GESCHNETZELTES & RÖSTI (FULL HP & MP!)", price: 28, desc: "[ZÜRICH ENGE CLASSIC] Creamy veal ragout & crispy golden Rösti! FULL HP & MP +4 STR!", stats: { hp: 999, mp: 999, strength: 4, defense: 3 } },
+        { id: "enge_gipfeli", name: "🥐 TESSINERPLATZ BUTTERGIPFELI & ESPRESSO (+60 HP / +80 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY] Fresh flaky Swiss croissant & espresso [U]!", stats: { hp: 60, mp: 80, agility: 2 } },
+        { id: "enge_lotto", name: "🎰 SWISSLOS 'SWISS LOTTO 6/42'", price: 25, swisslosType: "lotto", desc: "[REPEATABLE] Official Swiss Lotto draw — win up to CHF 3,500 JACKPOT!" }
+      ]
+    },
+
+    google_hurlimann: {
+      id: "google_hurlimann",
+      name: "GOOGLE HÜRLIMANN-AREAL — BRANDSCHENKESTRASSE 110",
+      theme: "lab",
+      wallColor: "#451a03",
+      floorColor: "#334155",
+      accentColor: "#38bdf8",
+      keeperName: "STAFF SWE LUKAS",
+      keeperHair: "#334155",
+      keeperApron: "#16a34a",
+      keeperShirt: "#f8fafc",
+      greeting: "Welcome to Google's original 2008 Zürich HQ in the historic Hürlimann Brewery (Brandschenkestrasse 110 near Enge)!",
+      buyQuote: "Zoogler power-up compiled with zero warnings!",
+      poorQuote: "Need more CHF!",
+      dineIn: true,
+      items: [
+        { id: "hurlimann_zoogler", name: "🧠 ZOOGLER SYSTEMS TRAINING (+1 SKILL LEVEL!)", price: 22, trainingId: "google_hurlimann_ai", grantLevels: 1, desc: "[BRANDSCHENKE 110] +1 SKILL LEVEL! +4 WILL, +4 DEF, FULL HP/MP!", stats: { hp: 999, mp: 999, will: 4, defense: 4 } },
+        { id: "hurlimann_lunch", name: "🍽️ HÜRLIMANN MICROKITCHEN & SLIDE BREAK (FULL HP & MP!)", price: 14, desc: "[HÜRLIMANN CAMPUS] Chef's Alpine bowl + espresso bar! FULL HP & FULL MP!", stats: { hp: 999, mp: 999, maxHp: 8, maxMp: 8 } },
+        { id: "hurlimann_mate", name: "⚡ CLUB-MATE & SWISS CHOCOLATE BAR (+55 HP / +95 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY] Classic Zürich engineer fuel [U]!", stats: { hp: 55, mp: 95, agility: 2 } }
+      ]
+    },
+
+    b2_thermalbad: {
+      id: "b2_thermalbad",
+      name: "THERMALBAD & SPA ZÜRICH — B2 BREWERY VAULTS",
+      theme: "spa",
+      wallColor: "#292524",
+      floorColor: "#155e75",
+      accentColor: "#22d3ee",
+      keeperName: "SPA HOST ELENA",
+      keeperHair: "#ca8a04",
+      keeperApron: "#0f766e",
+      keeperShirt: "#f8fafc",
+      greeting: "Relax in the 1867 Hürlimann stone beer-vault baths and our steaming rooftop infinity pool overlooking Zürich & Uetliberg!",
+      buyQuote: "Here's your warm mineral water pass — total restoration!",
+      poorQuote: "Need more CHF!",
+      dineIn: true,
+      items: [
+        { id: "thermal_rooftop", name: "♨️ ROOFTOP INFINITY POOL & EMERALD VAULT SOAK (FULL HP/MP +12 MAX!)", price: 38, desc: "[HÜRLIMANN THERMALBAD] Warm Aquila mineral waters under the brick chimney! FULL HP/MP +12 MAX HP/MP!", stats: { hp: 999, mp: 999, maxHp: 12, maxMp: 12, defense: 3 } },
+        { id: "b2_library_tea", name: "📚 B2 WINE-LIBRARY HERBAL TEA & PRETZEL (+65 HP / +85 MP)", price: 11, takeaway: true, desc: "[TAKEAWAY] From B2 Boutique Hotel's 33,000-book library [U]!", stats: { hp: 65, mp: 85, will: 2 } }
       ]
     },
 
@@ -908,6 +973,82 @@
       ]
     },
 
+    hmb_surf_shack: {
+      id: "hmb_surf_shack",
+      country: "US",
+      voiceLang: "en-US",
+      voiceGreeting: "Welcome to Half Moon Bay and Pillar Point Harbor! Grab fresh clam chowder or Mavericks surf gear!",
+      name: "MAVERICKS SURF & CLAM CHOWDER SHACK (HMB)",
+      theme: "coffee",
+      wallColor: "#0c4a6e",
+      floorColor: "#78350f",
+      accentColor: "#38bdf8",
+      keeperName: "CAPTAIN KAI",
+      keeperHair: "#facc15",
+      keeperApron: "#0284c7",
+      keeperShirt: "#f8fafc",
+      greeting: "Aloha from Half Moon Bay! Try our sourdough clam chowder, pumpkin pie, or gear up for Mavericks surf!",
+      buyQuote: "Stoked! Enjoy the Pacific Coast Highway!",
+      poorQuote: "Check your wallet, surfer!",
+      dineIn: true,
+      items: [
+        { id: "hmb_chowder", name: "🥣 SOURDOUGH CLAM CHOWDER BOWL (FULL HP & MP!)", price: 18, desc: "Half Moon Bay harbor classic! FULL HP & MP +8 MAX HP!", stats: { hp: 999, mp: 999, maxHp: 8, defense: 3 } },
+        { id: "hmb_crab_roll", name: "🦀 PILLAR POINT DUNGENESS CRAB ROLL (TAKEAWAY +80 HP / +75 MP)", price: 22, takeaway: true, desc: "[TAKEAWAY] Fresh Pacific crab roll [U] (+80 HP & +75 MP)!", stats: { hp: 80, mp: 75, strength: 3 } },
+        { id: "hmb_pumpkin_pie", name: "🎃 COASTSIDE PUMPKIN PIE & ARTICHOKE SOUP (+65 HP / +90 MP)", price: 14, takeaway: true, desc: "[TAKEAWAY] Half Moon Bay harvest classic [U] (+65 HP & +90 MP)!", stats: { hp: 65, mp: 90, will: 3 } },
+        { id: "hmb_swim_gear", name: "🏄 MAVERICKS WETSUIT & SWIM GEAR", price: 26, grantGear: "swimGear", desc: "Swim & surf Pacific waves cleanly!", stats: { agility: 4, defense: 3 } }
+      ]
+    },
+
+    mission_peak_cafe: {
+      id: "mission_peak_cafe",
+      country: "US",
+      voiceLang: "en-US",
+      voiceGreeting: "Welcome to Mission Peak Trailhead in Fremont! Fuel up before hiking to the 2,517 foot summit pole!",
+      name: "FREMONT TRAILHEAD BOBA & TACO TRUCK",
+      theme: "coffee",
+      wallColor: "#78350f",
+      floorColor: "#57534e",
+      accentColor: "#f59e0b",
+      keeperName: "MARIA (FREMONT)",
+      keeperHair: "#111827",
+      keeperApron: "#dc2626",
+      keeperShirt: "#fef08a",
+      greeting: "Ready for the 3-mile climb up Mission Peak? Grab tacos, brown sugar boba, and take a photo at the Summit Pole!",
+      buyQuote: "Happy trails! Watch out for the hillside cows!",
+      poorQuote: "Not enough cash for trail fuel!",
+      dineIn: true,
+      items: [
+        { id: "mp_tacos", name: "🌮 FREMONT CARNE ASADA TACOS (FULL HP & MP!)", price: 15, desc: "Post-hike legend! FULL HP & MP +6 MAX HP & +4 STR!", stats: { hp: 999, mp: 999, maxHp: 6, strength: 4 } },
+        { id: "mp_boba", name: "🧋 BROWN SUGAR BOBA MILK TEA (TAKEAWAY +65 HP / +95 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY] Bay Area trailhead fuel [U] (+65 HP & +95 MP)!", stats: { hp: 65, mp: 95, agility: 3 } },
+        { id: "mp_hike_train", name: "🥾 MISSION PEAK SUMMIT ENDURANCE (+1 LV!)", price: 28, trainingId: "mission_peak_hike", grantLevels: 1, desc: "+1 SKILL LEVEL! +6 AGI, +5 DEF, +14 MAX HP!", stats: { hp: 999, mp: 999, maxHp: 14, agility: 6, defense: 5 } }
+      ]
+    },
+
+    tahoe_lodge: {
+      id: "tahoe_lodge",
+      country: "US",
+      voiceLang: "en-US",
+      voiceGreeting: "Welcome to Palisades and Heavenly Lake Tahoe! Wax your skis and ride the Gondola up the Sierra Nevada!",
+      name: "PALISADES & HEAVENLY TAHOE SKI LODGE (2,700M)",
+      theme: "fondue",
+      wallColor: "#4a3525",
+      floorColor: "#785338",
+      accentColor: "#38bdf8",
+      keeperName: "SIERRA JAKE",
+      keeperHair: "#b45309",
+      keeperApron: "#1d4ed8",
+      keeperShirt: "#f8fafc",
+      greeting: "Fresh Sierra powder today! Rent Pro Rossignol Skis, ride the Heavenly Gondola & KT-22 Lift, or warm up with hot cocoa!",
+      buyQuote: "See you on the Sierra slopes!",
+      poorQuote: "Need a few more bucks for Tahoe lodge gear!",
+      dineIn: true,
+      items: [
+        { id: "gear_ski_tahoe", name: "⛷️ PRO SIERRA POWDER SKIS & GOGGLES", price: 24, grantGear: "skiGear", desc: "Equip Pro Alpine Skis for blazing Lake Tahoe carving!", stats: { agility: 5, weapon: 4 } },
+        { id: "tahoe_tritip", name: "🥩 TAHOE TRI-TIP & APRÈS-SKI CHILI (FULL HP & MP!)", price: 22, desc: "Sierra lodge feast! FULL HP & MP +10 MAX HP!", stats: { hp: 999, mp: 999, maxHp: 10, strength: 4 } },
+        { id: "tahoe_cocoa", name: "☕ SIERRA HOT COCOA & S'MORES (TAKEAWAY +75 HP / +90 MP)", price: 11, takeaway: true, desc: "[TAKEAWAY] Warm mountain fuel [U] (+75 HP & +90 MP)!", stats: { hp: 75, mp: 90, will: 3 } }
+      ]
+    },
+
     shanghai_shop: {
       id: "shanghai_shop",
       country: "CN",
@@ -937,24 +1078,74 @@
       id: "sh_ifc_mall",
       country: "CN",
       voiceLang: "zh-CN",
-      voiceGreeting: "欢迎光临陆家嘴上海国金中心！",
-      name: "SHANGHAI IFC MALL & % ARABICA (LUJIAZUI)",
+      voiceGreeting: "欢迎光临中国第一高楼上海中心大厦632米朵云书院与国金中心！",
+      name: "SHANGHAI TOWER 632M • DUOYUN BOOKS 52F & IFC (上海中心大厦)",
       theme: "luxury",
       wallColor: "#0f172a",
       floorColor: "#cbd5e1",
       accentColor: "#38bdf8",
-      keeperName: "BARISTA LIN (陆家嘴 IFC)",
+      keeperName: "CONCIERGE LIN (上海中心 632m)",
       keeperHair: "#1e293b",
       keeperApron: "#0f172a",
       keeperShirt: "#ffffff",
-      greeting: "Welcome to Shanghai IFC Mall beneath the 632m Shanghai Tower! Specialty Kyoto Latte, Apple Flagship & Executive Suit!",
-      buyQuote: "陆家嘴金融城效率拉满! Charged up for Pudong!",
-      poorQuote: "Need more CHF!",
+      greeting: "欢迎登顶上海中心 632m! Ride the 18m/s super-elevator to 52F Duoyun Books, 118F Top of Shanghai & IFC % Arabica!",
+      buyQuote: "陆家嘴之巅能量拉满! Charged up 632 meters above Pudong!",
+      poorQuote: "Need more cash!",
       dineIn: true,
       items: [
-        { id: "ifc_arabica", name: "☕ % ARABICA SPANISH LATTE & CANELÉ (FULL HP & MP!)", price: 14, desc: "FULL HP & FULL MP, +6 MAX MP, +4 AGILITY", stats: { hp: 999, mp: 999, maxMp: 6, agility: 4 } },
-        { id: "ifc_watch_training", name: "⌚ LUJIAZUI SKY-OBSERVATORY FOCUS (+1 SKILL LEVEL!)", price: 24, trainingId: "sh_ifc_focus", grantLevels: 1, desc: "+1 SKILL LEVEL! +5 WILL, +5 DEFENSE", stats: { hp: 999, will: 5, defense: 5 } },
-        { id: "ifc_manner", name: "💙 MANNER OAT FLAT WHITE (+55 HP / +85 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY SHANGHAI COFFEE] +55 HP & +85 MP [U]", stats: { hp: 55, mp: 85, agility: 2 } }
+        { id: "ifc_arabica", name: "☕ 52F DUOYUN BOOKS & % ARABICA CLOUD LATTE (FULL HP & MP!)", price: 16, desc: "FULL HP & FULL MP, +6 MAX MP, +4 AGILITY", stats: { hp: 999, mp: 999, maxMp: 6, agility: 4 } },
+        { id: "ifc_watch_training", name: "🏙️ 118F TOP OF SHANGHAI SKY-DECK FOCUS (+1 SKILL LEVEL!)", price: 68, trainingId: "sh_ifc_focus", grantLevels: 1, desc: "+1 SKILL LEVEL! +5 WILL, +5 DEFENSE", stats: { hp: 999, will: 5, defense: 5 } },
+        { id: "ifc_manner", name: "💙 MANNER OAT FLAT WHITE (+55 HP / +85 MP)", price: 5, takeaway: true, desc: "[TAKEAWAY SHANGHAI COFFEE] +55 HP & +85 MP [U]", stats: { hp: 55, mp: 85, agility: 2 } }
+      ]
+    },
+
+    sh_swfc_skywalk: {
+      id: "sh_swfc_skywalk",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到上海环球金融中心492米100层玻璃观光天桥！",
+      name: "SWFC 492M • 100F SKY WALK & PARK HYATT (上海环球金融中心)",
+      theme: "luxury",
+      wallColor: "#0c4a6e",
+      floorColor: "#e0f2fe",
+      accentColor: "#38bdf8",
+      keeperName: "SKY HOST MEI (环球金融中心 492m)",
+      keeperHair: "#0f172a",
+      keeperApron: "#0369a1",
+      keeperShirt: "#ffffff",
+      greeting: "欢迎步入环球金融中心 492m 100F 透明悬空天桥! Walk straight across the iconic trapezoid sky-bridge over Lujiazui!",
+      buyQuote: "492米云端视野! Sky-walk reflexes unlocked!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "swfc_hyatt_tea", name: "🍰 91F PARK HYATT CENTURY 100 AFTERNOON TEA (FULL HP & MP!)", price: 32, desc: "FULL HP & FULL MP, +9 MAX HP, +6 AGILITY", stats: { hp: 999, mp: 999, maxHp: 9, agility: 6 } },
+        { id: "swfc_glass_walk", name: "🌉 100F GLASS APERTURE SKY-WALK MASTERY (+1 SKILL LEVEL!)", price: 72, trainingId: "sh_swfc_walk", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 AGILITY, +6 WILL", stats: { hp: 999, agility: 7, will: 6 } },
+        { id: "swfc_cloud_soda", name: "🧊 474M CLOUD SPARKLING YUZU (+65 HP / +90 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    sh_jinmao_pearl: {
+      id: "sh_jinmao_pearl",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎光临金茂大厦88层观光厅与东方明珠468米空中旋转餐厅！",
+      name: "JIN MAO 420M 88F & ORIENTAL PEARL 468M (金茂大厦 & 东方明珠)",
+      theme: "luxury",
+      wallColor: "#1e1b4b",
+      floorColor: "#f8fafc",
+      accentColor: "#ec4899",
+      keeperName: "CAPTAIN ZHOU (金茂 & 东方明珠)",
+      keeperHair: "#111827",
+      keeperApron: "#be185d",
+      keeperShirt: "#ffffff",
+      greeting: "金茂大厦88层云中漫步 + 东方明珠267米旋转餐厅! Gaze directly West across the Huangpu River to The Bund!",
+      buyQuote: "浦东双塔加持! Iconic Pudong skyline power!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "pearl_revolving_feast", name: "🍽️ ORIENTAL PEARL 267M REVOLVING SKY BUFFET (FULL HP & MP!)", price: 36, desc: "FULL HP & FULL MP, +10 MAX HP, +6 STRENGTH", stats: { hp: 999, mp: 999, maxHp: 10, strength: 6 } },
+        { id: "jinmao_skywalk", name: "🗼 JIN MAO 88F OUTDOOR SKY-WALK PASS (+1 SKILL LEVEL!)", price: 70, trainingId: "sh_jinmao_walk", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 PUNCH, +6 DEFENSE", stats: { hp: 999, punch: 7, defense: 6 } },
+        { id: "pearl_rose_tea", name: "🌸 ORIENTAL PEARL ROSE OOLONG (+65 HP / +95 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY] +65 HP & +95 MP [U]", stats: { hp: 65, mp: 95 } }
       ]
     },
 
@@ -1228,6 +1419,281 @@
         { id: "century_atrium_meal", name: "🍱 1192 ATRIUM SHANGHAI BISTRO FEAST (FULL HP & MP!)", price: 14, desc: "FULL HP & FULL MP, +7 MAX MP, +5 STRENGTH", stats: { hp: 999, mp: 999, maxMp: 7, strength: 5 } },
         { id: "century_transit_guide", name: "🚇 PUDONG 4-LINE COMMUTER MASTERY (+1 SKILL LEVEL!)", price: 22, trainingId: "sh_century_hub", grantLevels: 1, desc: "+1 SKILL LEVEL! +5 WILL, +5 DEFENSE", stats: { hp: 999, will: 5, defense: 5 } },
         { id: "century_coffee", name: "☕ M STAND OAT ESPRESSO (+60 HP / +85 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY] +60 HP & +85 MP [U]", stats: { hp: 60, mp: 85 } }
+      ]
+    },
+
+    sh_fudan_campus: {
+      id: "sh_fudan_campus",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到复旦大学邯郸校区光华楼与旦苑餐厅！",
+      name: "FUDAN UNIV • DANYUAN CAFÉ & GUANGHUA BOOKS (复旦大学)",
+      theme: "cafe",
+      wallColor: "#1e3a8a",
+      floorColor: "#f8fafc",
+      accentColor: "#2563eb",
+      keeperName: "PROF. QIAN (复旦光华书院)",
+      keeperHair: "#1f2937",
+      keeperApron: "#1e3a8a",
+      keeperShirt: "#ffffff",
+      greeting: "博学而笃志，切问而近思! Welcome to Fudan University Handan Campus — Guanghua Twin Towers & Xianghui Hall!",
+      buyQuote: "复旦光华赋能! Academic mastery unlocked!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "fudan_danyuan_set", name: "🍲 FUDAN DANYUAN CAMPUS FEAST (FULL HP & MP!)", price: 12, desc: "FULL HP & FULL MP, +8 MAX MP, +5 WILL", stats: { hp: 999, mp: 999, maxMp: 8, will: 5 } },
+        { id: "fudan_guanghua_lec", name: "🎓 GUANGHUA TWIN TOWERS MASTERCLASS (+1 SKILL LEVEL!)", price: 48, trainingId: "sh_fudan_lec", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 WILL, +5 AGILITY", stats: { hp: 999, will: 7, agility: 5 } },
+        { id: "fudan_latte", name: "☕ GUOQUAN RD GINKGO LATTE (+60 HP / +85 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +60 HP & +85 MP [U]", stats: { hp: 60, mp: 85 } }
+      ]
+    },
+
+    sh_sjtu_campus: {
+      id: "sh_sjtu_campus",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "饮水思源，爱国荣校！欢迎来到上海交通大学！",
+      name: "SHANGHAI JIAO TONG UNIV • SIYUAN CAFÉ & LAB (上海交大)",
+      theme: "cafe",
+      wallColor: "#7f1d1d",
+      floorColor: "#fef3c7",
+      accentColor: "#b91c1c",
+      keeperName: "DEAN TANG (交大思源书屋)",
+      keeperHair: "#111827",
+      keeperApron: "#991b1b",
+      keeperShirt: "#ffffff",
+      greeting: "饮水思源! Welcome to Shanghai Jiao Tong University — Siyuan Gate (思源门), 1896 Nanyang Red Gate & Dongchuan Rd!",
+      buyQuote: "交大工科战力拉满! Engineering precision unlocked!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "sjtu_canteen_feast", name: "🍜 SJTU SECOND CANTEEN ROAST DUCK BOWL (FULL HP & MP!)", price: 12, desc: "FULL HP & FULL MP, +8 MAX HP, +5 STRENGTH", stats: { hp: 999, mp: 999, maxHp: 8, strength: 5 } },
+        { id: "sjtu_robotics_lab", name: "🤖 SJTU AI & ROBOTICS FELLOWSHIP (+1 SKILL LEVEL!)", price: 50, trainingId: "sh_sjtu_lab", grantLevels: 1, desc: "+1 SKILL LEVEL! +6 PUNCH, +6 DEFENSE", stats: { hp: 999, punch: 6, defense: 6 } },
+        { id: "sjtu_milk_tea", name: "🧋 DONGCHUAN RD SIYUAN MILK TEA (+60 HP / +85 MP)", price: 5, takeaway: true, desc: "[TAKEAWAY] +60 HP & +85 MP [U]", stats: { hp: 60, mp: 85 } }
+      ]
+    },
+
+    sh_disneyland_town: {
+      id: "sh_disneyland_town",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到上海迪士尼度假区！点亮心中奇梦！",
+      name: "SHANGHAI DISNEYTOWN • WORLD OF DISNEY (迪士尼小镇)",
+      theme: "luxury",
+      wallColor: "#1e1b4b",
+      floorColor: "#fce7f3",
+      accentColor: "#ec4899",
+      keeperName: "CAST MEMBER LIN (迪士尼小镇)",
+      keeperHair: "#1e293b",
+      keeperApron: "#db2777",
+      keeperShirt: "#ffffff",
+      greeting: "点亮心中奇梦! Welcome to Shanghai Disneyland — Enchanted Storybook Castle, Zootopia & TRON Lightcycle Power Run!",
+      buyQuote: "魔法生效! Fairy-tale castle power activated!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "disney_turkey_leg", name: "🍗 DISNEY CASTLE GIANT SMOKED TURKEY LEG (FULL HP & MP!)", price: 24, desc: "FULL HP & FULL MP, +10 MAX HP, +6 STRENGTH", stats: { hp: 999, mp: 999, maxHp: 10, strength: 6 } },
+        { id: "disney_tron_pass", name: "🏍️ TRON LIGHTCYCLE PREMIER PASS (+1 SKILL LEVEL!)", price: 68, trainingId: "sh_disney_tron", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 AGILITY, +5 KICK", stats: { hp: 999, agility: 7, kick: 5 } },
+        { id: "disney_pawpsicle", name: "🐾 ZOOTOPIA PAWPSICLE ICE BAR (+65 HP / +90 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    sh_legoland_shop: {
+      id: "sh_legoland_shop",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎光临上海乐高乐园大商店！一起拼搭奇迹！",
+      name: "SHANGHAI LEGOLAND • THE BIG SHOP (上海乐高乐园)",
+      theme: "luxury",
+      wallColor: "#b91c1c",
+      floorColor: "#fef08a",
+      accentColor: "#eab308",
+      keeperName: "MASTER BUILDER CHEN (乐高大师)",
+      keeperHair: "#111827",
+      keeperApron: "#dc2626",
+      keeperShirt: "#facc15",
+      greeting: "欢迎来到金山枫泾上海乐高乐园! Monkie Kid World, Bricktopia & Giant LEGO Castle right outside!",
+      buyQuote: "拼搭完成! Master Builder brick armor snapped in!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "lego_brick_burger", name: "🧱 LEGOLAND BRICK-SHAPED BURGER COMBO (FULL HP & MP!)", price: 20, desc: "FULL HP & FULL MP, +8 MAX HP, +6 DEFENSE", stats: { hp: 999, mp: 999, maxHp: 8, defense: 6 } },
+        { id: "lego_monkie_mech", name: "🐵 MONKIE KID GOLDEN MECH KIT (+1 SKILL LEVEL!)", price: 62, trainingId: "sh_lego_mech", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 PUNCH, +6 DEFENSE", stats: { hp: 999, punch: 7, defense: 6 } },
+        { id: "lego_brick_soda", name: "🥤 BRICKTOPIA RAINBOW FIZZ (+60 HP / +85 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY] +60 HP & +85 MP [U]", stats: { hp: 60, mp: 85 } }
+      ]
+    },
+
+    sh_yuyuan_teahouse: {
+      id: "sh_yuyuan_teahouse",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎光临豫园城隍庙湖心亭茶楼与南翔馒头店！",
+      name: "YUYUAN GARDEN • HUXINTING TEAHOUSE & NANXIANG (豫园城隍庙)",
+      theme: "cafe",
+      wallColor: "#7f1d1d",
+      floorColor: "#fef3c7",
+      accentColor: "#eab308",
+      keeperName: "TEA MASTER GU (豫园湖心亭)",
+      keeperHair: "#111827",
+      keeperApron: "#991b1b",
+      keeperShirt: "#fef9c3",
+      greeting: "九曲桥畔品茗赏景! Classic Ming Dynasty Yu Garden pavilions, City God Temple lanterns & steaming Nanxiang crab buns!",
+      buyQuote: "老城厢好味道! Classic Old Shanghai flavor restored!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "yuyuan_crab_bun", name: "🥟 NANXIANG CRAB-ROE SOUP DUMPLINGS (南翔蟹粉小笼 • FULL HP/MP!)", price: 18, desc: "FULL HP & FULL MP, +9 MAX HP, +5 STRENGTH", stats: { hp: 999, mp: 999, maxHp: 9, strength: 5 } },
+        { id: "yuyuan_nine_bridge", name: "🍵 HUXINTING NINE-TURN BRIDGE TEA CEREMONY (+1 SKILL LEVEL!)", price: 54, trainingId: "sh_yuyuan_tea", grantLevels: 1, desc: "+1 SKILL LEVEL! +6 WILL, +6 DEFENSE", stats: { hp: 999, will: 6, defense: 6 } },
+        { id: "yuyuan_pear_syrup", name: "🍐 CITY GOD TEMPLE PEAR SYRUP CANDY (+65 HP / +90 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    sh_xintiandi_bistro: {
+      id: "sh_xintiandi_bistro",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到上海新天地石库门海派咖啡街区！",
+      name: "XINTIANDI • SHIKUMEN COURTYARD BISTRO (新天地石库门)",
+      theme: "cafe",
+      wallColor: "#451a03",
+      floorColor: "#f5f5f4",
+      accentColor: "#d97706",
+      keeperName: "SOMMELIER CHLOE (新天地石库门)",
+      keeperHair: "#1f2937",
+      keeperApron: "#78350f",
+      keeperShirt: "#ffffff",
+      greeting: "百年石库门海派风情! 1920s Shikumen red-and-grey brick lanes, Site of the 1st CPC Congress & outdoor bistro terraces!",
+      buyQuote: "海派格调拉满! Shikumen elegance unlocked!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "xtd_brunch_set", name: "🥂 SHIKUMEN COURTYARD BISTRO FEAST (FULL HP & MP!)", price: 28, desc: "FULL HP & FULL MP, +8 MAX MP, +6 AGILITY", stats: { hp: 999, mp: 999, maxMp: 8, agility: 6 } },
+        { id: "xtd_fashion_pass", name: "✨ XINTIANDI SHIKUMEN HERITAGE STYLING (+1 SKILL LEVEL!)", price: 66, trainingId: "sh_xtd_style", grantLevels: 1, desc: "+1 SKILL LEVEL! +6 AGILITY, +6 DEFENSE", stats: { hp: 999, agility: 6, defense: 6 } },
+        { id: "xtd_espresso_tonic", name: "☕ SHIKUMEN LANE COLD BREW TONIC (+60 HP / +90 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY] +60 HP & +90 MP [U]", stats: { hp: 60, mp: 90 } }
+      ]
+    },
+
+    sh_nanjing_foodhall: {
+      id: "sh_nanjing_foodhall",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎光临中华商业第一街南京路步行街与第一食品商店！",
+      name: "NANJING RD PEDESTRIAN ST • FIRST FOOD HALL & WING ON (南京路步行街)",
+      theme: "luxury",
+      wallColor: "#7f1d1d",
+      floorColor: "#fefce8",
+      accentColor: "#dc2626",
+      keeperName: "MANAGER WANG (第一食品商店)",
+      keeperHair: "#111827",
+      keeperApron: "#b91c1c",
+      keeperShirt: "#ffffff",
+      greeting: "十里南京路步行街! Historic 1918 Wing On Department Store, glowing neon signs, Dangdang mini-trams & Shendacheng pastries!",
+      buyQuote: "百年南京路名品! Classic Shanghai shopping energy!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "nj_shendacheng", name: "🍡 SHENDACHENG QINGTUAN & BUTTERFLY PASTRY BOX (FULL HP/MP!)", price: 16, desc: "FULL HP & FULL MP, +9 MAX HP, +5 PUNCH", stats: { hp: 999, mp: 999, maxHp: 9, punch: 5 } },
+        { id: "nj_wingon_vip", name: "🏬 1918 WING ON HERITAGE DEPARTMENT PASS (+1 SKILL LEVEL!)", price: 58, trainingId: "sh_nj_wingon", grantLevels: 1, desc: "+1 SKILL LEVEL! +6 PUNCH, +6 WILL", stats: { hp: 999, punch: 6, will: 6 } },
+        { id: "nj_white_rabbit", name: "🍬 WHITE RABBIT CREAMY MILK SHAKE (大白兔奶糖饮 +60 HP/+85 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +60 HP & +85 MP [U]", stats: { hp: 60, mp: 85 } }
+      ]
+    },
+
+    sh_zhujiajiao_teahouse: {
+      id: "sh_zhujiajiao_teahouse",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到江南水乡朱家角古镇放生桥畔阿婆茶楼！",
+      name: "ZHUJIAJIAO ANCIENT TOWN • GRANDMA'S CANAL TEAHOUSE (朱家角阿婆茶楼)",
+      theme: "cafe",
+      wallColor: "#1c1917",
+      floorColor: "#f5f5f4",
+      accentColor: "#0f766e",
+      keeperName: "GRANDMA SHEN (阿婆茶楼)",
+      keeperHair: "#e2e8f0",
+      keeperApron: "#0f766e",
+      keeperShirt: "#f8fafc",
+      greeting: "粉墙黛瓦小桥流水人家! Sit beside 1571 Fangsheng Bridge & Wupeng canal boats for Grandma's pork zongzi & smoked bean tea!",
+      buyQuote: "江南古镇慢时光! Ancient water-town serenity restored!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "zjj_grandma_zongzi", name: "🍙 GRANDMA'S CANAL PORK ZONGZI & BRAISED PORK (朱家角肉粽扎肉 • FULL!)", price: 15, desc: "FULL HP & FULL MP, +10 MAX HP, +6 STRENGTH", stats: { hp: 999, mp: 999, maxHp: 10, strength: 6 } },
+        { id: "zjj_watertown_scroll", name: "📜 FANGSHENG BRIDGE ANCIENT WATER-TOWN SCROLL (+1 SKILL LEVEL!)", price: 52, trainingId: "sh_zjj_scroll", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 WILL, +6 DEFENSE", stats: { hp: 999, will: 7, defense: 6 } },
+        { id: "zjj_smoked_bean_tea", name: "🍵 ANCIENT TOWN SMOKED GREEN-BEAN TEA (熏青豆茶 +65 HP/+95 MP)", price: 5, takeaway: true, desc: "[TAKEAWAY] +65 HP & +95 MP [U]", stats: { hp: 65, mp: 95 } }
+      ]
+    },
+
+    meta_mpk_cafe: {
+      id: "meta_mpk_cafe",
+      country: "US",
+      voiceLang: "en-US",
+      voiceGreeting: "Welcome to Meta Hacker Square & MPK 20 Rooftop Park in Menlo Park!",
+      name: "META HQ • HACKER SQUARE & MPK 20 CAFÉ (MENLO PARK)",
+      theme: "cafe",
+      wallColor: "#0f172a",
+      floorColor: "#e0f2fe",
+      accentColor: "#0284c7",
+      keeperName: "CHEF ALEX (1 HACKER WAY)",
+      keeperHair: "#1e293b",
+      keeperApron: "#0369a1",
+      keeperShirt: "#ffffff",
+      greeting: "Move fast at 1 Hacker Way! Fresh Epic Café bowls, MPK 20 Gehry rooftop park walks & Quest Spatial Labs!",
+      buyQuote: "Shipped to production! Enjoy Menlo Park!",
+      poorQuote: "Need more USD!",
+      dineIn: true,
+      items: [
+        { id: "meta_epic_bowl", name: "🥗 EPIC CAFÉ & SWEET STOP GELATO (FULL HP & MP!)", price: 18, desc: "FULL HP & FULL MP, +8 MAX HP, +5 AGILITY", stats: { hp: 999, mp: 999, maxHp: 8, agility: 5 } },
+        { id: "meta_llama_sprint", name: "🦙 OPEN-WEIGHT AI & QUEST LAB SPRINT (+1 SKILL LEVEL!)", price: 85, trainingId: "sv_meta_llama", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 WILL, +6 AGILITY", stats: { hp: 999, will: 7, agility: 6 } },
+        { id: "meta_philz_mint", name: "☕ HACKER SQUARE MINT MOJITO COFFEE (+65 HP / +95 MP)", price: 11, takeaway: true, desc: "[TAKEAWAY] +65 HP & +95 MP [U]", stats: { hp: 65, mp: 95 } }
+      ]
+    },
+
+    tesla_super_diner: {
+      id: "tesla_super_diner",
+      country: "US",
+      voiceLang: "en-US",
+      voiceGreeting: "Welcome to Tesla Global Engineering HQ & Fremont Supercharger V4 Diner!",
+      name: "TESLA HQ • SUPERCHARGER V4 DINER & OPTIMUS LAB",
+      theme: "cafe",
+      wallColor: "#18181b",
+      floorColor: "#f1f5f9",
+      accentColor: "#dc2626",
+      keeperName: "LEAD ENG. MAYA (TESLA HQ)",
+      keeperHair: "#0f172a",
+      keeperApron: "#b91c1c",
+      keeperShirt: "#ffffff",
+      greeting: "Charged to 100%! Welcome to Tesla Global Engineering HQ, Fremont Gigafactory & V4 Supercharger Plaza!",
+      buyQuote: "Ludicrous Mode engaged! Full battery & HP!",
+      poorQuote: "Need more USD!",
+      dineIn: true,
+      items: [
+        { id: "tesla_cyber_burger", name: "⚡ SUPERCHARGER V4 CYBER BURGER & SHAKE (FULL HP & MP!)", price: 22, desc: "FULL HP & FULL MP, +9 MAX HP, +6 STRENGTH", stats: { hp: 999, mp: 999, maxHp: 9, strength: 6 } },
+        { id: "tesla_fsd_tune", name: "🤖 OPTIMUS & FSD NEURAL OVERCLOCK (+1 SKILL LEVEL!)", price: 92, trainingId: "sv_tesla_fsd", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 PUNCH, +6 DEFENSE", stats: { hp: 999, punch: 7, defense: 6 } },
+        { id: "tesla_megapack_brew", name: "🔋 MEGAPACK NITRO COLD BREW (+70 HP / +100 MP)", price: 11, takeaway: true, desc: "[TAKEAWAY] +70 HP & +100 MP [U]", stats: { hp: 70, mp: 100 } }
+      ]
+    },
+
+    sv_google_visitor: {
+      id: "sv_google_visitor",
+      country: "US",
+      voiceLang: "en-US",
+      voiceGreeting: "Welcome to the Google Visitor Experience inside Gradient Canopy in Mountain View!",
+      name: "GOOGLE VISITOR EXPERIENCE • GRADIENT CANOPY (MTN VIEW)",
+      theme: "cafe",
+      wallColor: "#0f172a",
+      floorColor: "#f8fafc",
+      accentColor: "#38bdf8",
+      keeperName: "GUIDE MAYA (GRADIENT CANOPY)",
+      keeperHair: "#1e293b",
+      keeperApron: "#2563eb",
+      keeperShirt: "#ffffff",
+      greeting: "Welcome under the Dragonscale Solar Canopy! Grab coffee at Café @ Mountain View, browse the Google Store, or snap a photo by The Orb!",
+      buyQuote: "Enjoy Gradient Canopy & Amphitheatre Pkwy!",
+      poorQuote: "Need more USD!",
+      dineIn: true,
+      items: [
+        { id: "gc_cafe_brunch", name: "🥐 CAFÉ @ MOUNTAIN VIEW ARTISAN BRUNCH (FULL HP & MP!)", price: 22, desc: "FULL HP & FULL MP, +9 MAX HP, +6 AGILITY", stats: { hp: 999, mp: 999, maxHp: 9, agility: 6 } },
+        { id: "gc_orb_tour", name: "⚪ GRADIENT CANOPY & THE ORB DESIGN PASS (+1 SKILL LEVEL!)", price: 88, trainingId: "sv_gc_design", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 WILL, +6 AGILITY", stats: { hp: 999, will: 7, agility: 6 } },
+        { id: "gc_matcha_tonic", name: "🍵 GOOGLE STORE DRAGONSCALE MATCHA (+65 HP / +95 MP)", price: 11, takeaway: true, desc: "[TAKEAWAY] +65 HP & +95 MP [U]", stats: { hp: 65, mp: 95 } }
       ]
     },
 
@@ -2197,10 +2663,15 @@
     sv_microkitchen: 18, sv_tpu_training: 95, sv_campus_boba: 11,
     sv_gpu_lockdown: 80, sv_leather_jacket: 850, sv_wafer_cell: 36,
     ai_keynote: 145, boba_sv: 11,
+    meta_epic_bowl: 18, meta_llama_sprint: 85, meta_philz_mint: 11,
+    tesla_cyber_burger: 22, tesla_fsd_tune: 92, tesla_megapack_brew: 11,
+    gc_cafe_brunch: 22, gc_orb_tour: 88, gc_matcha_tonic: 11,
 
     // --- SHANGHAI (CNY CN¥ — Authentic Shanghai Luxury Mall vs Local Coffee Pricing!) ---
     peace_jazz_tea: 34, sh_wushu: 58, xiaolongbao: 14,
     ifc_arabica: 16, ifc_watch_training: 68, ifc_manner: 5,
+    swfc_hyatt_tea: 32, swfc_glass_walk: 72, swfc_cloud_soda: 8,
+    pearl_revolving_feast: 36, jinmao_skywalk: 70, pearl_rose_tea: 8,
     roastery_flight: 24, plaza66_couture: 185, seesaw_dirty: 6,
     anfu_croissant: 18, zikawei_manual: 55, wukang_gelato: 6,
     northbund_bistro: 32, huangpu_swim: 42, heytea_grape: 5,
@@ -2212,6 +2683,14 @@
     mu_vip_noodle: 42, sunrise_tea_gift: 26,
     cloud9_teaset: 18, zhongshan_running: 50, changning_tea: 5,
     century_atrium_meal: 24, century_transit_guide: 52, century_coffee: 6,
+    fudan_danyuan_set: 14, fudan_guanghua_lec: 48, fudan_latte: 6,
+    sjtu_canteen_feast: 14, sjtu_robotics_lab: 50, sjtu_milk_tea: 5,
+    disney_turkey_leg: 24, disney_tron_pass: 68, disney_pawpsicle: 9,
+    lego_brick_burger: 20, lego_monkie_mech: 62, lego_brick_soda: 8,
+    yuyuan_crab_bun: 18, yuyuan_nine_bridge: 54, yuyuan_pear_syrup: 6,
+    xtd_brunch_set: 28, xtd_fashion_pass: 66, xtd_espresso_tonic: 8,
+    nj_shendacheng: 16, nj_wingon_vip: 58, nj_white_rabbit: 6,
+    zjj_grandma_zongzi: 15, zjj_watertown_scroll: 52, zjj_smoked_bean_tea: 5,
 
     // --- DEDICATED GLOBAL CITY SHOPS (Local Real Cost!) ---
     paris_drop: 16, steak_frites: 34,
@@ -2276,15 +2755,15 @@
       initialWeapons: [{ type: "cowbell", x: 840, z: 585 }], gangTypes: ["rowdy", "suit", "biker"]
     },
     {
-      id: 2, city: "ZÜRICH", name: "ZÜRICH — GOOGLE CAMPUS & DRONE LAB (EUROPAALLEE)", shortName: "GOOGLE ZÜRICH",
-      subtitle: "🚁 Autonomous Drone Shop & Google Training! • Walk Left to Technopark, Right to Landesmuseum",
-      width: 2250, theme: "google", kmPos: [-1.2, 0.4], walkLeft: 18, walkRight: 42, localBus: true,
+      id: 2, city: "ZÜRICH", name: "ZÜRICH — EUROPAALLEE & GOOGLE CAMPUS (EUR-A1, B, D, E, F, G, H)", shortName: "GOOGLE EUROPAALLEE",
+      subtitle: "🏢 Google EUR-A1/B/D/E/F/G/H alongside Zürich HB SBB Gleisfeld! • Walk East via Europaplatz to HB, West via Langstrasse to Hardbrücke",
+      width: 2250, theme: "google", kmPos: [-0.45, 0.05], walkLeft: 18, walkRight: 0, hasStreetTram: true, tramColor: "#005bbb", tramLabel: "3/14 EUROPAALLEE", localTram: true, localBus: true,
       skyTop: "#0f172a", skyBottom: "#38bdf8", groundTop: "#94a3b8", groundBottom: "#64748b", music: "street",
       doors: [
-        { x: 830, shopId: "google_zh", label: "GOOGLE ZÜRICH TRAINING", awning: "#16a34a" },
-        { x: 1330, shopId: "zurich_drones", label: "🚁 EUROPAALLEE DRONE SHOP", awning: "#0284c7" }
+        { x: 830, shopId: "google_zh", label: "🏢 GOOGLE EUR-F • EUROPAALLEE 36", awning: "#b45309" },
+        { x: 1330, shopId: "zurich_drones", label: "🚁 GOOGLE EUR-G • GUSTAV-GULL-PLATZ", awning: "#92400e" }
       ],
-      transitStops: [{ x: 1800, mode: "bus", label: "KANONENGASSE BUS 31" }],
+      transitStops: [{ x: 1800, mode: "tram", label: "SIHLPOST / EUROPAALLEE (TRAM 3/14 • BUS 31)" }],
       props: [{ type: "tree", x: 480 }, { type: "fountain", x: 1580 }],
       initialWeapons: [{ type: "crate", x: 640, z: 590 }], gangTypes: ["biker", "suit"]
     },
@@ -2348,17 +2827,16 @@
       props: [{ type: "pine", x: 1120 }], initialWeapons: [{ type: "skipole", x: 1020, z: 585 }], gangTypes: ["rowdy", "punk"]
     },
     {
-      id: 8, city: "SWISS ALPS", name: "MOUNT TITLIS SKI PEAK (3,020M)", shortName: "3,020M SKI PEAK",
-      subtitle: "Car-Free Snow Peak! Ski Enforcers (Lv.3) • Gondola or 🚁 Rega 1414 to Cities!",
-      width: 2450, theme: "alps", isSkiZone: true, isMountainZone: true, carFree: true, kmPos: [-12, 68],
+      id: 8, city: "SWISS ALPS", name: "MOUNT TITLIS SKI RESORT (3,020M)", shortName: "⛷️ TITLIS SKI RESORT",
+      subtitle: "Ride Titlis Rotair Gondola & Ice Flyer Ski Lift! Carve Slalom Pistes or 🚁 Rega 1414!",
+      width: 3400, theme: "alps", isSkiZone: true, isMountainZone: true, carFree: true, kmPos: [-12, 68],
       skyTop: "#0f172a", skyBottom: "#38bdf8", groundTop: "#f8fafc", groundBottom: "#dbeafe", music: "alps",
-      doors: [{ x: 640, shopId: "summit_hutte", label: "GIPFEL-HÜTTE SKI RENTAL", awning: "#b91c1c" }],
+      doors: [{ x: 680, shopId: "summit_hutte", label: "GIPFEL-HÜTTE SKI RENTAL", awning: "#b91c1c" }],
       transitStops: [
-        { x: 300, mode: "gondola", label: "GONDOLA TO LUZERN", directTargetZone: 7 },
-        { x: 1420, mode: "rega", label: "🚁 REGA HELIPAD 1414 (TO CITIES)" },
-        { x: 2140, mode: "gondola", label: "LIFT TO PARAGLIDE CLIFF", directTargetZone: 9 }
+        { x: 2940, mode: "rega", label: "🚁 REGA HELIPAD 1414 (TO CITIES)" },
+        { x: 3260, mode: "gondola", label: "🪂 LIFT TO FIRST PARAGLIDE CLIFF", directTargetZone: 9 }
       ],
-      skiRamps: [{ x: 1060, z: 585 }, { x: 1740, z: 610 }],
+      skiRamps: [{ x: 1220, z: 585 }, { x: 1860, z: 615 }, { x: 2580, z: 585 }],
       props: [{ type: "pine", x: 470 }], initialWeapons: [{ type: "skipole", x: 860, z: 575 }], gangTypes: ["skier", "skier"]
     },
     {
@@ -2517,11 +2995,11 @@
       props: [{ type: "palm", x: 640 }, { type: "flag", x: 1460 }], initialWeapons: [{ type: "crate", x: 1040, z: 590 }], gangTypes: ["suit", "punk"]
     },
     {
-      id: 23, city: "USA", country: "US", name: "CUPERTINO — INFINITE RING CAMPUS & AI SUMMIT", shortName: "CUPERTINO RING",
-      subtitle: "★ Attend Frontier AI Summit Keynote! • Walk Left -> Mountain View Big Tech • Walk Right -> Santa Clara GPU Forge!",
+      id: 23, city: "USA", country: "US", name: "CUPERTINO — APPLE PARK RING & STEVE JOBS THEATER", shortName: "APPLE PARK CUPERTINO",
+      subtitle: "⭕ Apple Park Spaceship Ring, Steve Jobs Theater & Visitor Center! • Walk Left -> Google • Right -> NVIDIA!",
       width: 2350, theme: "silicon_valley", hasCaltrain: true, localBus: true, walkLeft: 137, walkRight: 138, kmPos: [-9198, 344],
       skyTop: "#0f172a", skyBottom: "#38bdf8", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "boss",
-      doors: [{ x: 1140, shopId: "sv_ai_conf", label: "INFINITE RING • GLOBAL AI SUMMIT", awning: "#0284c7" }],
+      doors: [{ x: 1140, shopId: "sv_ai_conf", label: "⭕ APPLE PARK VISITOR CENTER & SUMMIT", awning: "#0284c7" }],
       transitStops: [
         { x: 400, mode: "caltrain", label: "SUNNYVALE / CUPERTINO CALTRAIN & VTA BUS" },
         { x: 1760, mode: "taxi", label: "WAYMO ROBOTAXI & SFO SHUTTLE" }
@@ -2536,7 +3014,9 @@
       skyTop: "#1e1b4b", skyBottom: "#f472b6", groundTop: "#94a3b8", groundBottom: "#64748b", music: "boss",
       doors: [
         { x: 960, shopId: "shanghai_shop", label: "PEACE HOTEL & NANJING RD", awning: "#065f46" },
-        { x: 960, shopId: "sh_ifc_mall", label: "IFC MALL • % ARABICA", awning: "#0284c7" },
+        { x: 960, shopId: "sh_ifc_mall", label: "SHANGHAI TOWER 632M • 上海中心", awning: "#0284c7" },
+        { x: 960, shopId: "sh_swfc_skywalk", label: "SWFC 492M • 环球金融中心 100F", awning: "#0369a1" },
+        { x: 960, shopId: "sh_jinmao_pearl", label: "JIN MAO 420M & ORIENTAL PEARL", awning: "#ec4899" },
         { x: 960, shopId: "sh_jingan_kerry", label: "PLAZA 66 • KERRY CENTRE", awning: "#b45309" },
         { x: 960, shopId: "sh_xuhui_wukang", label: "WUKANG CAFÉ • ZIKAWEI", awning: "#9a3412" },
         { x: 960, shopId: "sh_north_bund", label: "RAFFLES CITY NORTH BUND", awning: "#0369a1" },
@@ -2547,7 +3027,15 @@
         { x: 960, shopId: "sh_hongqiao_hub", label: "HONGQIAO THE HUB MALL", awning: "#0369a1" },
         { x: 960, shopId: "sh_pvg_dutyfree", label: "SUNRISE DUTY FREE PVG", awning: "#be123c" },
         { x: 960, shopId: "sh_zhongshan_mall", label: "CLOUD NINE MALL 龙之梦", awning: "#a16207" },
-        { x: 960, shopId: "sh_century_link", label: "CENTURY LINK 世纪汇", awning: "#db2777" }
+        { x: 960, shopId: "sh_century_link", label: "CENTURY LINK 世纪汇", awning: "#db2777" },
+        { x: 960, shopId: "sh_fudan_campus", label: "FUDAN DANYUAN & GUANGHUA 复旦", awning: "#2563eb" },
+        { x: 960, shopId: "sh_sjtu_campus", label: "SJTU SIYUAN CAFÉ 上海交大", awning: "#b91c1c" },
+        { x: 960, shopId: "sh_disneyland_town", label: "DISNEYTOWN 迪士尼小镇", awning: "#ec4899" },
+        { x: 960, shopId: "sh_legoland_shop", label: "LEGOLAND BIG SHOP 乐高乐园", awning: "#eab308" },
+        { x: 960, shopId: "sh_yuyuan_teahouse", label: "YUYUAN HUXINTING 豫园湖心亭", awning: "#eab308" },
+        { x: 960, shopId: "sh_xintiandi_bistro", label: "XINTIANDI SHIKUMEN 新天地石库门", awning: "#d97706" },
+        { x: 960, shopId: "sh_nanjing_foodhall", label: "NANJING RD FIRST FOOD 南京路", awning: "#dc2626" },
+        { x: 960, shopId: "sh_zhujiajiao_teahouse", label: "ZHUJIAJIAO GRANDMA TEA 朱家角", awning: "#0f766e" }
       ],
       transitStops: [{ x: 420, mode: "flight", label: "PUDONG INT'L AIRPORT (PVG)" }],
       props: [{ type: "lantern", x: 700 }, { type: "flag", x: 1380 }], initialWeapons: [{ type: "crate", x: 1160, z: 590 }], gangTypes: ["suit", "punk"]
@@ -4231,12 +4719,15 @@
     },
     {
       id: 137, city: "USA", country: "US", hasCaltrain: true, localTram: true, localBus: true,
-      name: "MOUNTAIN VIEW — BIG TECH ROW, GOOGLEPLEX & SHORELINE", shortName: "MOUNTAIN VIEW TECH",
-      subtitle: "💻 Big Tech Campuses, Free Micro-Kitchen & Cloud TPU Lab! • Walk Left -> a16z • Walk Right -> Cupertino Ring!",
+      name: "MOUNTAIN VIEW — GOOGLEPLEX, GRADIENT CANOPY & BAY VIEW", shortName: "GOOGLE • MTN VIEW",
+      subtitle: "💻 Googleplex Bldg 43, Gradient Canopy Dragonscale Roof & Bay View Campus! • Walk Left -> Meta/a16z • Right -> Apple Park!",
       width: 2450, theme: "sv_bigtech", kmPos: [-9198, 338], walkLeft: 135, walkRight: 23,
       hasStreetTram: true, tramColor: "#0284c7", tramLabel: "VTA ORANGE",
       skyTop: "#0284c7", skyBottom: "#bbf7d0", groundTop: "#e2e8f0", groundBottom: "#94a3b8", music: "street",
-      doors: [{ x: 1100, shopId: "sv_bigtech_campus", label: "💻 BIG TECH CAMPUS & CLOUD TPU LAB", awning: "#16a34a" }],
+      doors: [
+        { x: 1100, shopId: "sv_bigtech_campus", label: "💻 GOOGLEPLEX MICRO-KITCHEN & CLOUD TPU LAB", awning: "#16a34a" },
+        { x: 1100, shopId: "sv_google_visitor", label: "⚪ GRADIENT CANOPY • GOOGLE VISITOR EXPERIENCE", awning: "#2563eb" }
+      ],
       transitStops: [
         { x: 380, mode: "caltrain", label: "MOUNTAIN VIEW CALTRAIN & VTA LIGHT RAIL" },
         { x: 1780, mode: "bus", label: "SHORELINE G-BUS & WAYMO HUB" }
@@ -4246,11 +4737,11 @@
     },
     {
       id: 138, city: "USA", country: "US", hasCaltrain: true, localTram: true, localBus: true,
-      name: "SANTA CLARA — EXASCALE GPU FORGE & CHIP FOUNDRY", shortName: "SANTA CLARA GPU FORGE",
-      subtitle: "⚡ Finale 4/4: Defeat Corporate Raiders & Lock Exascale GPU Vault (+CHF 1,500)! • Walk Left -> Cupertino • Right -> San Jose!",
+      name: "SANTA CLARA — NVIDIA ENDEAVOR & VOYAGER HQ", shortName: "NVIDIA HQ SANTA CLARA",
+      subtitle: "⚡ NVIDIA Endeavor & Voyager Geodesic Campuses + Exascale GPU Vault! • Walk Left -> Apple Park • Right -> Tesla / San Jose!",
       width: 2500, theme: "sv_gpu_forge", kmPos: [-9197, 349], walkLeft: 23, walkRight: 139,
       skyTop: "#052e16", skyBottom: "#22c55e", groundTop: "#334155", groundBottom: "#0f172a", music: "boss",
-      doors: [{ x: 1140, shopId: "sv_gpu_forge", label: "⚡ SANTA CLARA EXASCALE GPU FOUNDRY VAULT", awning: "#16a34a" }],
+      doors: [{ x: 1140, shopId: "sv_gpu_forge", label: "⚡ NVIDIA ENDEAVOR & EXASCALE GPU VAULT", awning: "#16a34a" }],
       transitStops: [
         { x: 380, mode: "caltrain", label: "SANTA CLARA CALTRAIN & VTA LIGHT RAIL" },
         { x: 1820, mode: "taxi", label: "WAYMO & SJC AIRPORT SHUTTLE" }
@@ -4334,6 +4825,190 @@
       props: [{ type: "flag", x: 420 }],
       initialWeapons: [{ type: "bat", x: 640, z: 545 }],
       gangTypes: ["zombie"]
+    },
+    {
+      id: 142, city: "USA", country: "US", localBus: true, hasSwimmableLake: true, waterZStart: 540,
+      name: "HALF MOON BAY — MAVERICKS SURF COAST & PILLAR POINT (CA-1)",
+      nameI18n: {
+        en: "HALF MOON BAY — MAVERICKS SURF COAST (CA-1)",
+        de: "HALF MOON BAY — MAVERICKS SURFKÜSTE (CA-1)",
+        zh: "半月湾 — 太平洋1号公路与马弗里克斯冲浪海岸 (CA-1)"
+      },
+      shortName: "🌊 HALF MOON BAY (CA-1)",
+      shortNameI18n: {
+        en: "🌊 HALF MOON BAY (CA-1)",
+        de: "🌊 HALF MOON BAY (CA-1)",
+        zh: "🌊 半月湾 • 1号公路"
+      },
+      subtitle: "🌊 Pacific Coast Highway 1 & Mavericks Surf! • Clam Chowder, Pillar Point Pier & CA-92 to Silicon Valley!",
+      width: 2450, theme: "hmb_coast", kmPos: [-9216, 316], walkRight: 135,
+      skyTop: "#0284c7", skyBottom: "#bae6fd", groundTop: "#fef3c7", groundBottom: "#fde68a", music: "street",
+      doors: [{ x: 1020, shopId: "hmb_surf_shack", label: "🦀 MAVERICKS SURF & CLAM CHOWDER SHACK", awning: "#0284c7" }],
+      transitStops: [
+        { x: 380, mode: "bus", label: "SAMTRANS 117 • PACIFIC COAST HWY 1" },
+        { x: 1760, mode: "taxi", label: "WAYMO & CA-92 BAY AREA EXPRESS" }
+      ],
+      props: [{ type: "palm", x: 660 }, { type: "flag", x: 1520 }],
+      initialWeapons: [{ type: "bat", x: 860, z: 560 }],
+      gangTypes: ["biker", "biker"]
+    },
+    {
+      id: 143, city: "USA", country: "US", hasBart: true, localBus: true, isHikingZone: true, isMountainZone: true,
+      name: "MISSION PEAK — FREMONT TRAILHEAD & 2,517 FT SUMMIT POLE",
+      nameI18n: {
+        en: "MISSION PEAK — FREMONT TRAILHEAD & 2,517 FT SUMMIT",
+        de: "MISSION PEAK — FREMONT WANDERWEG & GIPFEL",
+        zh: "使命峰 — 弗里蒙特徒步步道与2,517英尺峰顶铁柱"
+      },
+      shortName: "🥾 MISSION PEAK HIKE",
+      shortNameI18n: {
+        en: "🥾 MISSION PEAK HIKE",
+        de: "🥾 MISSION PEAK WANDERUNG",
+        zh: "🥾 使命峰徒步 (FREMONT)"
+      },
+      subtitle: "🥾 Classic Bay Area Hike! Spot Hillside Cows & Press [E] at the Iconic 2,517 ft Summit Peep-Hole Pole for a Summit Photo!",
+      width: 2500, theme: "mission_peak", kmPos: [-9182, 336], walkLeft: 137,
+      skyTop: "#0369a1", skyBottom: "#fef08a", groundTop: "#d6b87c", groundBottom: "#a88b52", music: "alps",
+      doors: [{ x: 1020, shopId: "mission_peak_cafe", label: "🌮 FREMONT TRAILHEAD BOBA & TACO TRUCK", awning: "#d97706" }],
+      transitStops: [
+        { x: 380, mode: "bart", label: "BART WARM SPRINGS / SOUTH FREMONT" },
+        { x: 1760, mode: "bus", label: "AC TRANSIT & I-80 LAKE TAHOE SKI BUS" }
+      ],
+      props: [{ type: "tree", x: 660 }, { type: "flag", x: 1560 }],
+      initialWeapons: [{ type: "skipole", x: 840, z: 570 }],
+      gangTypes: ["gym_bro", "gym_bro"]
+    },
+    {
+      id: 144, city: "USA", country: "US", isSkiZone: true, isTahoeSkiZone: true, isMountainZone: true, carFree: true,
+      name: "LAKE TAHOE SKI RESORT — PALISADES & HEAVENLY (2,700M)",
+      nameI18n: {
+        en: "LAKE TAHOE SKI RESORT — PALISADES & HEAVENLY",
+        de: "LAKE TAHOE SKIGEBIET — PALISADES & HEAVENLY",
+        zh: "太浩湖滑雪度假村 — 帕利塞兹与天堂雪场 (2,700M)"
+      },
+      shortName: "⛷️ LAKE TAHOE SKI",
+      shortNameI18n: {
+        en: "⛷️ LAKE TAHOE SKI",
+        de: "⛷️ LAKE TAHOE SKI",
+        zh: "⛷️ 太浩湖滑雪度假村"
+      },
+      subtitle: "⛷️ Ride Heavenly Gondola & KT-22 Chairlift over Emerald Bay Lake Tahoe! Carve Giant Slalom Gates or Ski Bus back to SF Bay!",
+      width: 3400, theme: "alps", kmPos: [-8985, 224],
+      skyTop: "#0c4a6e", skyBottom: "#38bdf8", groundTop: "#f8fafc", groundBottom: "#dbeafe", music: "alps",
+      doors: [{ x: 680, shopId: "tahoe_lodge", label: "🏔️ PALISADES & HEAVENLY SKI LODGE", awning: "#1d4ed8" }],
+      transitStops: [
+        { x: 2940, mode: "bus", label: "🚌 BAY AREA SKI BUS (I-80 WEST → SF / SILICON VALLEY)" },
+        { x: 3260, mode: "gondola", label: "🚡 HEAVENLY VILLAGE → SF BAY EXPRESS", directTargetZone: 132 }
+      ],
+      skiRamps: [{ x: 1220, z: 585 }, { x: 1860, z: 615 }, { x: 2580, z: 585 }],
+      props: [{ type: "pine", x: 470 }],
+      initialWeapons: [{ type: "skipole", x: 860, z: 575 }],
+      gangTypes: ["skier", "skier"]
+    },
+    {
+      id: 145, city: "USA", country: "US", hasCaltrain: true, localBus: true,
+      name: "MENLO PARK — META / FACEBOOK HQ (1 HACKER WAY & MPK 20/21)",
+      nameI18n: {
+        en: "MENLO PARK — META / FACEBOOK HQ (1 HACKER WAY)",
+        de: "MENLO PARK — META / FACEBOOK HQ (1 HACKER WAY)",
+        zh: "门洛帕克 — META / FACEBOOK 总部 (1 HACKER WAY)"
+      },
+      shortName: "👍 META / FACEBOOK HQ",
+      shortNameI18n: {
+        en: "👍 META / FACEBOOK HQ",
+        de: "👍 META / FACEBOOK HQ",
+        zh: "👍 META / FACEBOOK 总部"
+      },
+      subtitle: "👍 1 Hacker Way Monument, Frank Gehry MPK 20 Rooftop Park & MPK 21 Redwood Bowl! • Menlo Park Tech Campus!",
+      width: 2450, theme: "sv_bigtech", kmPos: [-9201, 333], walkLeft: 135, walkRight: 23,
+      skyTop: "#0369a1", skyBottom: "#bae6fd", groundTop: "#e2e8f0", groundBottom: "#cbd5e1", music: "street",
+      doors: [{ x: 1080, shopId: "meta_mpk_cafe", label: "👍 META HACKER SQUARE & MPK 20 CAFÉ", awning: "#0284c7" }],
+      transitStops: [
+        { x: 380, mode: "caltrain", label: "MENLO PARK CALTRAIN & META SHUTTLE" },
+        { x: 1760, mode: "bus", label: "1 HACKER WAY • DUMBARTON EXPRESS" }
+      ],
+      props: [{ type: "tree", x: 660 }, { type: "palm", x: 1480 }],
+      initialWeapons: [{ type: "crate", x: 860, z: 565 }],
+      gangTypes: ["enemy_drone", "enemy_drone"]
+    },
+    {
+      id: 146, city: "USA", country: "US", hasBart: true, localBus: true,
+      name: "TESLA HQ — PALO ALTO ENGINEERING & FREMONT GIGAFACTORY",
+      nameI18n: {
+        en: "TESLA HQ — ENGINEERING & FREMONT GIGAFACTORY",
+        de: "TESLA HQ — ENGINEERING & FREMONT GIGAFACTORY",
+        zh: "特斯拉全球工程总部 & 弗里蒙特超级工厂 (TESLA HQ)"
+      },
+      shortName: "⚡ TESLA HQ & FACTORY",
+      shortNameI18n: {
+        en: "⚡ TESLA HQ & FACTORY",
+        de: "⚡ TESLA HQ & FABRIK",
+        zh: "⚡ 特斯拉总部 & 超级工厂"
+      },
+      subtitle: "⚡ Tesla Engineering HQ, Fremont Gigafactory, V4 Supercharger Solar Canopy & Cybertruck Plaza! • Warm Springs BART!",
+      width: 2500, theme: "sv_gpu_forge", kmPos: [-9186, 344], walkLeft: 138, walkRight: 143,
+      skyTop: "#0f172a", skyBottom: "#fca5a5", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "boss",
+      doors: [{ x: 1100, shopId: "tesla_super_diner", label: "⚡ TESLA SUPERCHARGER V4 DINER & LAB", awning: "#dc2626" }],
+      transitStops: [
+        { x: 380, mode: "bart", label: "BART WARM SPRINGS / TESLA FACTORY" },
+        { x: 1780, mode: "bus", label: "TESLA SHUTTLE & I-880 EXPRESS" }
+      ],
+      props: [{ type: "palm", x: 660 }, { type: "flag", x: 1520 }],
+      initialWeapons: [{ type: "skipole", x: 860, z: 565 }],
+      gangTypes: ["mech_bot", "mech_bot"]
+    },
+    {
+      id: 147, city: "ZÜRICH", canton: "ZH", country: "CH", isZHSBahn: true, isSBBHub: true,
+      name: "ZÜRICH — BAHNHOF ENGE & TESSINERPLATZ (S2/S8/S24 • TRAM 5/7/13)",
+      nameI18n: {
+        en: "ZÜRICH — BAHNHOF ENGE & TESSINERPLATZ",
+        de: "ZÜRICH — BAHNHOF ENGE & TESSINERPLATZ",
+        zh: "苏黎世恩格火车站 & 提契诺广场 (BAHNHOF ENGE)"
+      },
+      shortName: "BHF. ENGE",
+      shortNameI18n: {
+        en: "BHF. ENGE",
+        de: "BHF. ENGE",
+        zh: "恩格站 ENGE"
+      },
+      subtitle: "🏛️ Semicircular 1927 Ticino-Granite Station on Tessinerplatz! • Walk West to Google Hürlimann-Areal (Brandschenkestr. 110)!",
+      width: 2300, theme: "zurich", kmPos: [-0.75, 1.55], walkLeft: 148, walkRight: 1,
+      hasStreetTram: true, tramColor: "#005bbb", tramLabel: "5/7/13 ENGE", localTram: true, localBus: true,
+      skyTop: "#1e3a8a", skyBottom: "#93c5fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 960, shopId: "enge_tessiner_cafe", label: "☕ CAFÉ TESSINERPLATZ • ENGE", awning: "#0369a1" }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "ZÜRICH ENGE SBB (S2 / S8 / S24)" },
+        { x: 1620, mode: "tram", label: "TESSINERPLATZ VBZ TRAM 5 / 7 / 13" }
+      ],
+      props: [{ type: "sbb_clock", x: 640 }, { type: "tree", x: 1260 }],
+      initialWeapons: [{ type: "cowbell", x: 840, z: 580 }],
+      gangTypes: ["boxer", "boxer"]
+    },
+    {
+      id: 148, city: "ZÜRICH", canton: "ZH", country: "CH", localBus: true,
+      name: "ZÜRICH — GOOGLE HÜRLIMANN-AREAL (BRANDSCHENKESTRASSE 110)",
+      nameI18n: {
+        en: "ZÜRICH — GOOGLE HÜRLIMANN-AREAL (BRANDSCHENKESTR. 110)",
+        de: "ZÜRICH — GOOGLE HÜRLIMANN-AREAL (BRANDSCHENKESTR. 110)",
+        zh: "苏黎世谷歌于尔利曼啤酒厂园区 (BRANDSCHENKESTR. 110)"
+      },
+      shortName: "GOOGLE HÜRLIMANN",
+      shortNameI18n: {
+        en: "GOOGLE HÜRLIMANN",
+        de: "GOOGLE HÜRLIMANN",
+        zh: "谷歌啤酒厂园区"
+      },
+      subtitle: "🧱 Historic 1867 Hürlimann Red-Brick Brewery, Chimney, Thermalbad Rooftop Pool & Google Zürich HQ! • Walk East to Bhf. Enge, West to Uetliberg!",
+      width: 2350, theme: "google", kmPos: [-1.25, 1.45], walkLeft: 30, walkRight: 147,
+      skyTop: "#0f172a", skyBottom: "#38bdf8", groundTop: "#a8a29e", groundBottom: "#78716c", music: "street",
+      doors: [
+        { x: 830, shopId: "google_hurlimann", label: "🧱 GOOGLE HÜRLIMANN • BRANDSCHENKESTR. 110", awning: "#9a3412" },
+        { x: 1330, shopId: "b2_thermalbad", label: "♨️ THERMALBAD & SPA • B2 BREWERY", awning: "#0f766e" }
+      ],
+      transitStops: [{ x: 1780, mode: "bus", label: "HÜRLIMANN-AREAL • BHF. ENGE (5 MIN WALK)" }],
+      props: [{ type: "tree", x: 520 }, { type: "fountain", x: 1520 }],
+      initialWeapons: [{ type: "crate", x: 740, z: 580 }],
+      gangTypes: ["mech_bot", "mech_bot"]
     }
   ];
 
@@ -4594,7 +5269,14 @@
     138: { squadName: "SANTA CLARA EXASCALE BATTLE TANKS", enemyType: "terrorist_tank" },
     139: { squadName: "SAN JOSE AIRFIELD FIGHTER JETS", enemyType: "enemy_jet" },
     140: { squadName: "ARMORED TANK BRIGADE", enemyType: "terrorist_tank" },
-    141: { squadName: "BOTANICAL GRAVEYARD ZOMBIE HORDE", enemyType: "zombie" }
+    141: { squadName: "BOTANICAL GRAVEYARD ZOMBIE HORDE", enemyType: "zombie" },
+    142: { squadName: "MAVERICKS COAST BIKER CREW", enemyType: "biker" },
+    143: { squadName: "MISSION PEAK TRAIL GYM BROS", enemyType: "gym_bro" },
+    144: { squadName: "LAKE TAHOE EXTREME SKI SQUAD", enemyType: "skier" },
+    145: { squadName: "META SPATIAL VR DRONE SWARM", enemyType: "enemy_drone" },
+    146: { squadName: "TESLA OPTIMUS BOT DIVISION", enemyType: "mech_bot" },
+    147: { squadName: "TESSINERPLATZ ENGE BOXING CLUB", enemyType: "boxer" },
+    148: { squadName: "HÜRLIMANN-AREAL AUTONOMOUS ROBOTS", enemyType: "mech_bot" }
   };
 
   // Pure single-type rotating themes for all remaining Swiss Canton towns & hubs (each scene = 1 pure type + unique outfit!)
@@ -5709,8 +6391,11 @@
       };
     }
 
-    // 3. USA SF BAY AREA & SILICON VALLEY MULTI-MODAL TRANSIT (BART, CALTRAIN, CABLE CAR / VTA, FERRY, WAYMO!)
+    // 3. USA SF BAY AREA & SILICON VALLEY MULTI-MODAL TRANSIT (BART, CALTRAIN, CABLE CAR / VTA, FERRY, WAYMO, TAHOE SKI GONDOLA & BUS!)
     if (fromZ.city === "USA" && toZ.city === "USA") {
+      if (fromZoneId === 144 || toZoneId === 144) {
+        return { validModes: ["gondola", "bus", "taxi"], roadKm, blockedReason: null };
+      }
       const bayModes = [];
       if (fromZ.hasBart && toZ.hasBart) bayModes.push("bart");
       if (fromZ.hasCaltrain && toZ.hasCaltrain) bayModes.push("caltrain");
@@ -5834,16 +6519,24 @@
       };
     }
 
-    // 5. Car-Free Swiss Alpine Peaks (Ski Peak 8 & Paraglide Cliff 9): Gondola + Rega 1414 FROM Mountains to Cities!
+    // 5. Car-Free Swiss Alpine Peaks (Ski Resort 8 & Paraglide Cliff 9):
+    //    - Direct Gondola from Alpine Valley Base Towns (Engelberg 93, Kriens 7, Luzern 6, Zermatt 78, St. Moritz 80, Interlaken 34, Sarnen 58, Stans 57) AND between Peaks 8 <-> 9!
+    //    - SBB + Bergbahn Gondola Combo directly from ANY Swiss SBB hub (Zürich HB, Bern, Basel, Zug, Genève, St. Gallen, etc.) so players can ALWAYS find & reach the Ski Resort!
+    //    - Rega 1414 Alpine Helicopter available across Swiss peaks & cities!
     if (toZ.carFree || fromZ.carFree) {
-      const gondolaPairs = new Set(["7-8", "8-7", "7-9", "9-7", "8-9", "9-8"]);
+      const alpineBaseIds = new Set([6, 7, 8, 9, 34, 57, 58, 78, 80, 93]);
       const peakModes = [];
-      if (gondolaPairs.has(`${fromZoneId}-${toZoneId}`)) peakModes.push("gondola");
+      if (alpineBaseIds.has(fromZoneId) && alpineBaseIds.has(toZoneId)) {
+        peakModes.push("gondola");
+      } else if (isSwissZone(fromZ) && isSwissZone(toZ)) {
+        peakModes.push("gondola");
+        if (fromZ.isSBBHub || toZ.isSBBHub) peakModes.push("sbb");
+      }
       if (canFlyRega) peakModes.push("rega");
       if (peakModes.length > 0) {
         return { validModes: peakModes, roadKm, blockedReason: null };
       }
-      return { validModes: [], roadKm, blockedReason: "Travel to LUZERN -> KRIENS BASE first for the Gondola!" };
+      return { validModes: [], roadKm, blockedReason: "Travel to Switzerland (Engelberg, Luzern, Kriens, Zermatt, or Zürich HB) to take the Alpine Ski Gondola!" };
     }
 
     // 6. Swiss Intercity & Short-Distance PubliBike / E-Scooter Travel!
@@ -6838,6 +7531,41 @@
       };
     }
     if (mode === "bus" && fZ.city === "USA" && tZ.city === "USA") {
+      if (fromId === 144 || toId === 144) {
+        return {
+          lineBadge: "🚌 BAY AREA SKI BUS • I-80 TO LAKE TAHOE",
+          badgeColor: "#1d4ed8",
+          stops: [fZ.shortName, "I-80 East • Donner Pass (7,056 ft)", tZ.shortName]
+        };
+      }
+      if (fromId === 142 || toId === 142) {
+        return {
+          lineBadge: "🚌 SAMTRANS 117 • CA-1 HALF MOON BAY",
+          badgeColor: "#0284c7",
+          stops: [fZ.shortName, "CA-92 Coastal Ridge / Pillar Point", tZ.shortName]
+        };
+      }
+      if (fromId === 143 || toId === 143) {
+        return {
+          lineBadge: "🚌 AC TRANSIT / BART • MISSION PEAK TRAIL",
+          badgeColor: "#d97706",
+          stops: [fZ.shortName, "Dumbarton CA-84 / Fremont Stanford Ave", tZ.shortName]
+        };
+      }
+      if (fromId === 145 || toId === 145) {
+        return {
+          lineBadge: "🚌 META SHUTTLE • 1 HACKER WAY MENLO PARK",
+          badgeColor: "#0284c7",
+          stops: [fZ.shortName, "Willow Rd / Bayfront Expy CA-84", tZ.shortName]
+        };
+      }
+      if (fromId === 146 || toId === 146) {
+        return {
+          lineBadge: "🚌 TESLA EXPRESS • FREMONT GIGAFACTORY",
+          badgeColor: "#dc2626",
+          stops: [fZ.shortName, "I-880 / Kato Rd / Warm Springs BART", tZ.shortName]
+        };
+      }
       return {
         lineBadge: "🚌 TECH CAMPUS SHUTTLE / MARGUERITE / SAMTRANS",
         badgeColor: "#16a34a",

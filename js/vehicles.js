@@ -1692,6 +1692,7 @@
     const { TRANSIT_MODES, ZONES, CITY_GROUPS } = window.ZCR;
     const modeObj = TRANSIT_MODES[ride.mode];
     const destZone = ZONES[ride.targetZoneId];
+    const fromZone = ZONES[ride.fromZoneId];
     const cityGroup = CITY_GROUPS.find((c) => c.filterFn(destZone)) || CITY_GROUPS[0];
 
     const stops =
@@ -1856,18 +1857,89 @@
       if (ride.mode === "publibike") drawPubliBikeVehicle(ctx, 555, 398, animClock);
       else drawEScooterVehicle(ctx, 560, 398, animClock);
     } else if (ride.mode === "gondola") {
+      // Panoramic Alpine Bergbahn Gondola Ascent (Snow-Capped Peaks, Lattice Pylons, Passing Cabin, Snowflakes & Live Elevation!)
+      const prog = ride.totalTimer > 0 ? Math.max(0, Math.min(1, 1 - ride.timer / ride.totalTimer)) : 0.5;
+      const goingUp = Boolean(destZone && (destZone.isSkiZone || destZone.isParaglideZone || destZone.id === 8 || destZone.id === 9));
+      const altStart = goingUp ? 1050 : 3020;
+      const altEnd = goingUp ? (destZone && destZone.id === 9 ? 2450 : 3020) : 1050;
+      const curAlt = Math.round(altStart + (altEnd - altStart) * prog);
       const sky = ctx.createLinearGradient(0, 0, 0, H);
-      sky.addColorStop(0, "#0f172a");
-      sky.addColorStop(1, "#38bdf8");
+      sky.addColorStop(0, "#0b1936");
+      sky.addColorStop(0.45, "#1d4ed8");
+      sky.addColorStop(1, "#bae6fd");
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = "#1e293b";
-      ctx.lineWidth = 5;
+      // Distant & Midground Snow-Capped Swiss Alpine Peaks parallaxing smoothly
+      const mShift = (animClock * 0.6) % 440;
+      for (let layer = 0; layer < 2; layer++) {
+        ctx.fillStyle = layer === 0 ? "#cbd5e1" : "#f8fafc";
+        ctx.beginPath();
+        ctx.moveTo(-40, H);
+        for (let mx = -440; mx <= W + 440; mx += 220) {
+          const px = mx - (layer === 0 ? mShift * 0.4 : mShift);
+          const peakY = (layer === 0 ? 255 : 350) + Math.sin(mx * 0.013 + layer * 2) * 58;
+          ctx.lineTo(px, peakY);
+          ctx.lineTo(px + 110, peakY + 125);
+        }
+        ctx.lineTo(W + 40, H);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Steep Pine Forest Valley Floor far below
+      const slopeGrad = ctx.createLinearGradient(0, 480, 0, H);
+      slopeGrad.addColorStop(0, "#e2e8f0");
+      slopeGrad.addColorStop(1, "#94a3b8");
+      ctx.fillStyle = slopeGrad;
       ctx.beginPath();
-      ctx.moveTo(0, 450);
-      ctx.lineTo(W, 165);
-      ctx.stroke();
-      drawAlpineGondola(ctx, 560, 315);
+      ctx.moveTo(0, 595); ctx.lineTo(W, 435); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+      ctx.fill();
+      // Passing Steel Lattice Cableway Pylons
+      const pylonShift = ((animClock * 2.2) % 520);
+      for (let i = -1; i <= 3; i++) {
+        const tx = W + 140 - pylonShift - i * 520;
+        const tyTop = 445 - (tx / W) * 275;
+        ctx.strokeStyle = "#334155"; ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(tx - 24, H); ctx.lineTo(tx - 6, tyTop);
+        ctx.moveTo(tx + 24, H); ctx.lineTo(tx + 6, tyTop);
+        ctx.moveTo(tx - 32, tyTop + 8); ctx.lineTo(tx + 32, tyTop + 8);
+        ctx.stroke();
+      }
+      // Twin Steel Haulage Cables (Opposite Track + Main Track)
+      ctx.strokeStyle = "#475569"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, 425); ctx.lineTo(W, 140); ctx.stroke();
+      // Passing Oncoming Red Swiss Gondola on Opposite Cable!
+      const oppX = W + 120 - ((animClock * 3.8) % (W + 300));
+      const oppY = 425 - (oppX / W) * 285;
+      ctx.save();
+      ctx.translate(oppX, oppY);
+      ctx.scale(0.62, 0.62);
+      drawAlpineGondola(ctx, -60, -10);
+      ctx.restore();
+      // Primary Haulage Cable + Hero's Rotating Titlis Rotair Cabin!
+      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 5.5;
+      ctx.beginPath(); ctx.moveTo(0, 455); ctx.lineTo(W, 170); ctx.stroke();
+      const sway = Math.sin(animClock * 0.055) * 4.5;
+      ctx.save();
+      ctx.translate(sway, Math.sin(animClock * 0.03) * 2.5);
+      drawAlpineGondola(ctx, 560, 316);
+      ctx.restore();
+      // Gentle Alpine Snowflakes
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      for (let s = 0; s < 32; s++) {
+        const sx = ((s * 97 - animClock * (2.2 + (s % 3))) % W + W) % W;
+        const sy = ((s * 61 + animClock * (1.6 + (s % 2))) % H + H) % H;
+        ctx.beginPath(); ctx.arc(sx, sy, 2 + (s % 2), 0, Math.PI * 2); ctx.fill();
+      }
+      // Crisp Live Elevation HUD Pill (Swiss Titlis Rotair vs Sierra Nevada Heavenly / Palisades Lake Tahoe!)
+      const isTahoeGond = Boolean((destZone && destZone.isTahoeSkiZone) || (fromZone && fromZone.isTahoeSkiZone) || (destZone && destZone.id === 144) || (fromZone && fromZone.id === 144));
+      const gondTitle = isTahoeGond
+        ? `🚡 HEAVENLY / PALISADES TAHOE GONDOLA • ${Math.round(curAlt * 0.89).toLocaleString()} m (SIERRA NEVADA)`
+        : `🚡 TITLIS ROTAIR BERGBAHN • ALTITUDE: ${curAlt.toLocaleString()} m`;
+      rbox(ctx, W * 0.5 - 240, 118, 480, 34, 8, "rgba(15, 23, 42, 0.88)", "#38bdf8", 2.0);
+      text(ctx, gondTitle, W * 0.5, 140, {
+        size: 13.0, align: "center", color: "#fef08a", outline: null
+      });
     } else if (ride.mode === "ship") {
       rect(ctx, 0, 0, W, 340, "#0284c7");
       rect(ctx, 0, 340, W, 380, "#0369a1");

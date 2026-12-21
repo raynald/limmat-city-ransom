@@ -189,6 +189,8 @@
     getSwissOpenWorldHostZone,
     getSpecialArenaHostMeta,
     getOpenWorldBuildingPortals,
+    SKI_RESORT_LAYOUT,
+    getSkiCableHeightAt,
     getDistrictByZoneId,
     getExactCityCellAt,
     getDistrictAt,
@@ -206,6 +208,7 @@
     updateOpenWorldTrams,
     drawOpenWorldTram3D,
     drawOpenWorldGround,
+    drawOpenWorldActiveMountainSkyline,
     pushOpenWorldRenderables,
     drawOpenWorldMinimap,
     getZoneGeoCoord,
@@ -1009,6 +1012,12 @@
     openWorldRegaFlight: null,
     openWorldAirFlight: null,
     openWorldRailTrip: null,
+    activeSkiLiftRide: null,
+    slalomCleared: {},
+    slalomResetTimer: 0,
+    lastSkiValleyHostId: null,
+    lastTahoeHostId: null,
+    missionPeakPhotoTaken: false,
     selfDriveNav: null,
     openWorldSpawnedDistricts: new Set(),
     hitstopTimer: 0,
@@ -1654,6 +1663,8 @@
     game.caughtAirports = new Set();
     game.clearedPrimeFloors = new Set();
     game.openedChests = new Set();
+    game.missionPeakPhotoTaken = false;
+    game.lastTahoeHostId = 132;
     game.worldMinutes = 630;
     game.clockTick = 0;
     game.timePhase = "day";
@@ -2277,6 +2288,9 @@
     game.openWorldRegaFlight = null;
     game.openWorldAirFlight = null;
     game.openWorldRailTrip = null;
+    game.activeSkiLiftRide = null;
+    game.slalomCleared = {};
+    game.slalomResetTimer = 0;
     game.selfDriveNav = null;
     const isSpecialArenaDist = Boolean(owDist && owDist.isSpecialArena);
     const startAirZoom = isSpecialArenaDist
@@ -3599,9 +3613,21 @@
     if (!destZ) return;
     const prevZoneId = game.zoneIndex;
     const enteringArena = Boolean(isSpecialArenaZone && isSpecialArenaZone(targetZoneId));
+    if (enteringArena && targetZoneId === 8 && [7, 78, 80, 93].includes(prevZoneId)) {
+      game.lastSkiValleyHostId = prevZoneId;
+    }
+    if (enteringArena && targetZoneId === 144 && [132, 143].includes(prevZoneId)) {
+      game.lastTahoeHostId = prevZoneId;
+    }
+    const resolvedTargetId =
+      !enteringArena && prevZoneId === 8 && game.lastSkiValleyHostId
+        ? game.lastSkiValleyHostId
+        : !enteringArena && prevZoneId === 144 && game.lastTahoeHostId
+        ? game.lastTahoeHostId
+        : targetZoneId;
     const meta = getSpecialArenaHostMeta ? getSpecialArenaHostMeta(enteringArena ? targetZoneId : prevZoneId) : null;
     const spawnX = enteringArena && meta ? meta.exitDoorX : 200;
-    loadZone(targetZoneId, spawnX, enteringArena);
+    loadZone(resolvedTargetId, spawnX, enteringArena);
     if (enteringArena && meta) {
       const insideDoor = {
         x: meta.exitDoorX,
@@ -3612,7 +3638,7 @@
       };
       startPortalExit("shop", insideDoor.x, insideDoor.exitZ, null, insideDoor);
     } else if (!enteringArena && meta && getDistrictByZoneId) {
-      const hostDist = getDistrictByZoneId(targetZoneId);
+      const hostDist = getDistrictByZoneId(resolvedTargetId);
       if (hostDist) {
         const hostDoor = {
           x: hostDist.ox + meta.ox,
@@ -3635,6 +3661,135 @@
       () => enterOrExitSpecialArenaSmoothly(bp.targetZoneId),
       bp
     );
+  }
+
+  function findNearbySkiLiftStation() {
+    const p = game.player;
+    const zone = getActiveZone();
+    if (!p || !zone || !zone.isSkiZone || !SKI_RESORT_LAYOUT || game.activeSkiLiftRide) return null;
+    const stations = [
+      ...(SKI_RESORT_LAYOUT.gondola ? SKI_RESORT_LAYOUT.gondola.stations : []),
+      ...(SKI_RESORT_LAYOUT.chairlift ? SKI_RESORT_LAYOUT.chairlift.stations : [])
+    ];
+    let best = null;
+    let bestD = Infinity;
+    for (const st of stations) {
+      const dd = Math.hypot(p.x - st.x, p.z - st.z);
+      if (dd <= 122 && dd < bestD) {
+        bestD = dd;
+        best = st;
+      }
+    }
+    return best;
+  }
+
+  function findNearbySkiRack() {
+    const p = game.player;
+    const zone = getActiveZone();
+    if (!p || !zone || !zone.isSkiZone || !SKI_RESORT_LAYOUT || !SKI_RESORT_LAYOUT.skiRack || game.activeSkiLiftRide) return null;
+    const rk = SKI_RESORT_LAYOUT.skiRack;
+    return Math.hypot(p.x - rk.x, p.z - rk.z) <= 102 ? rk : null;
+  }
+
+  function boardSkiResortLift(st) {
+    const p = game.player;
+    if (!p || !st || !SKI_RESORT_LAYOUT) return false;
+    const isGondola = st.kind === "gondola";
+    const cfg = isGondola ? SKI_RESORT_LAYOUT.gondola : SKI_RESORT_LAYOUT.chairlift;
+    const cableZ = st.dir > 0 ? cfg.cableZUp : cfg.cableZDown;
+    p.x = st.x;
+    p.z = cableZ;
+    p.y = getSkiCableHeightAt ? getSkiCableHeightAt(st.kind, st.x) : 84;
+    p.vx = 0;
+    p.vz = 0;
+    p.vy = 0;
+    p.facing = st.dir;
+    p.hiddenInTram = true;
+    const isTahoeNow = Boolean(getActiveZone() && getActiveZone().isTahoeSkiZone);
+    game.activeSkiLiftRide = {
+      kind: st.kind,
+      isTahoe: isTahoeNow,
+      fromX: st.x,
+      toX: st.toX,
+      cableZ,
+      dir: st.dir,
+      altStart: isTahoeNow ? Math.round(st.altStart * 0.89) : st.altStart,
+      altEnd: isTahoeNow ? Math.round(st.altEnd * 0.89) : st.altEnd,
+      progress: 0,
+      speed: isGondola ? 6.8 : 4.8
+    };
+    if (audio.sfxTramBell) audio.sfxTramBell();
+    addFloatText(
+      isGondola
+        ? locText(isTahoeNow
+            ? {
+                en: st.dir > 0 ? "🚡 BOARDED HEAVENLY / PALISADES TAHOE GONDOLA → 2,700M! ([SPACE] FAST ARRIVE)" : "🚡 BOARDED TAHOE GONDOLA → VILLAGE BASE!",
+                de: st.dir > 0 ? "🚡 HEAVENLY TAHOE GONDEL → 2'700M GIPFEL!" : "🚡 TAHOE GONDEL → TALSTATION!",
+                zh: st.dir > 0 ? "🚡 已登上太浩湖天堂缆车 → 2,700米内华达雪峰！（按 [空格] 速达）" : "🚡 已登上太浩湖缆车 → 返回度假村！"
+              }
+            : {
+                en: st.dir > 0 ? "🚡 BOARDED TITLIS ROTAIR GONDOLA → 3,020M SUMMIT! ([SPACE] FAST ARRIVE)" : "🚡 BOARDED TITLIS ROTAIR GONDOLA → VALLEY BASE!",
+                de: st.dir > 0 ? "🚡 TITLIS ROTAIR GONDEL → 3'020M GIPFEL! ([LEERTASTE] SCHNELLANKUNFT)" : "🚡 TITLIS ROTAIR GONDEL → TALSTATION!",
+                zh: st.dir > 0 ? "🚡 已登上铁力士360°旋转缆车 → 3,020米雪山之巅！（按 [空格] 速达）" : "🚡 已登上旋转缆车 → 返回山谷站！"
+              })
+        : locText(isTahoeNow
+            ? {
+                en: st.dir > 0 ? "🪑 BOARDED KT-22 SIERRA EXPRESS SKI LIFT! ([SPACE] HOP OFF ONTO PISTE)" : "🪑 BOARDED KT-22 SKI LIFT DOWN!",
+                de: st.dir > 0 ? "🪑 KT-22 SIERRA SESSELBAHN GESTARTET! ([LEERTASTE] ABSPRINGEN)" : "🪑 KT-22 SESSELBAHN TALFAHRT!",
+                zh: st.dir > 0 ? "🪑 已坐上太浩湖 KT-22 四人滑雪吊椅！（按 [空格] 中途跃下雪道）" : "🪑 已坐上滑雪吊椅下行！"
+              }
+            : {
+                en: st.dir > 0 ? "🪑 BOARDED ICE FLYER 4-SEAT SKI LIFT! ([SPACE] HOP OFF ONTO PISTE)" : "🪑 BOARDED ICE FLYER SKI LIFT DOWN! ([SPACE] HOP OFF)",
+                de: st.dir > 0 ? "🪑 ICE FLYER SESSELBAHN GESTARTET! ([LEERTASTE] AUF PISTE ABSPRINGEN)" : "🪑 ICE FLYER SESSELBAHN TALFAHRT!",
+                zh: st.dir > 0 ? "🪑 已坐上冰川四人露天滑雪吊椅！（按 [空格] 中途跃下雪道）" : "🪑 已坐上滑雪吊椅下行！"
+              }),
+      VIEW_W / 2,
+      166,
+      "#38bdf8"
+    );
+    return true;
+  }
+
+  function dismountSkiResortLift(midSlopeHopOff = false) {
+    const p = game.player;
+    const ride = game.activeSkiLiftRide;
+    if (!p || !ride) return false;
+    const isGondola = ride.kind === "gondola";
+    if (!midSlopeHopOff) {
+      p.x = ride.toX;
+      p.z = isGondola ? 462 : 518;
+      p.y = 0;
+      p.vy = 0;
+    } else {
+      // Thrilling mid-slope powder hop-off from the open-air chairlift right onto the groomed ski piste!
+      p.z = 548;
+      p.y = 48;
+      p.vy = -1.5;
+    }
+    p.hiddenInTram = false;
+    p.vx = 0;
+    p.vz = 0;
+    p.skiGear = true;
+    p.onSkis = true;
+    game.activeSkiLiftRide = null;
+    if (audio.sfxJump) audio.sfxJump();
+    addFloatText(
+      midSlopeHopOff
+        ? locText({
+            en: "⛷️ DROPPED INTO DEEP POWDER! CARVE THE SLALOM GATES!",
+            de: "⛷️ AB IN DEN PULVERSCHNEE! CARVE DURCH DIE SLALOMTORE!",
+            zh: "⛷️ 帅气跃入粉雪雪道！全速穿越回转旗门！"
+          })
+        : locText({
+            en: ride.dir > 0 ? `⛷️ ARRIVED AT ${ride.altEnd.toLocaleString()}M! SKIS EQUIPPED — CARVE DOWN!` : "🚡 ARRIVED AT VALLEY BASE STATION!",
+            de: ride.dir > 0 ? `⛷️ ANKUNFT AUF ${ride.altEnd.toLocaleString()}M! SKI BEREIT — ABFAHRT!` : "🚡 ANKUNFT AN DER TALSTATION!",
+            zh: ride.dir > 0 ? `⛷️ 已抵达 ${ride.altEnd.toLocaleString()} 米高空雪峰！已自动穿戴雪板，全速滑降！` : "🚡 已抵达山谷缆车站！"
+          }),
+      VIEW_W / 2,
+      166,
+      "#4ade80"
+    );
+    return true;
   }
 
   function findNearbyDoor() {
@@ -10302,6 +10457,62 @@
       return;
     }
 
+    // LIVE INTERACTIVE 3D SKI RESORT GONDOLA (TITLIS ROTAIR) & 4-SEAT OPEN-AIR SKI CHAIRLIFT (ICE FLYER)!
+    if (game.activeSkiLiftRide) {
+      const ride = game.activeSkiLiftRide;
+      const totalSpan = Math.max(1, Math.abs(ride.toX - ride.fromX));
+      p.hiddenInTram = true;
+      p.x += ride.dir * ride.speed;
+      const done = ride.dir > 0 ? p.x >= ride.toX : p.x <= ride.toX;
+      ride.progress = Math.max(0, Math.min(1, Math.abs(p.x - ride.fromX) / totalSpan));
+      p.z = ride.cableZ;
+      p.y = getSkiCableHeightAt ? getSkiCableHeightAt(ride.kind, p.x) : 140;
+      game.isoCamX += (p.x - game.isoCamX) * 0.16;
+      game.isoCamZ += (520 - game.isoCamZ) * 0.12;
+      game.camX = Math.max(0, Math.min((zone.width || 3400) - VIEW_W, p.x - VIEW_W * 0.5));
+      game.cameraZoom += (0.78 - (game.cameraZoom || 0.86)) * 0.08;
+      if (justPressed["Space"]) {
+        dismountSkiResortLift(ride.kind === "chairlift");
+        return;
+      }
+      if (done) {
+        dismountSkiResortLift(false);
+        return;
+      }
+      if (game.bannerTimer > 0) game.bannerTimer--;
+      if (game.transitionAlpha > 0) game.transitionAlpha = Math.max(0, game.transitionAlpha - 0.045);
+      for (let i = game.floatTexts.length - 1; i >= 0; i--) {
+        game.floatTexts[i].y += game.floatTexts[i].vy;
+        if (--game.floatTexts[i].timer <= 0) game.floatTexts.splice(i, 1);
+      }
+      return;
+    }
+
+    // Giant Slalom Race Gate Carving Bonuses inside the 3D Alpine Ski Resort (Zone 8)!
+    if (zone && zone.isSkiZone && SKI_RESORT_LAYOUT && Array.isArray(SKI_RESORT_LAYOUT.slalomGates)) {
+      if ((game.slalomResetTimer || 0) > 0) {
+        game.slalomResetTimer--;
+        if (game.slalomResetTimer === 0) game.slalomCleared = {};
+      }
+      if (!game.slalomCleared) game.slalomCleared = {};
+      for (const sg of SKI_RESORT_LAYOUT.slalomGates) {
+        if (game.slalomCleared[sg.id]) continue;
+        if (Math.abs(p.x - sg.x) <= 28 && Math.abs(p.z - sg.z) <= 46 && p.y <= 34) {
+          game.slalomCleared[sg.id] = true;
+          p.chf += 10;
+          if (audio.sfxCoin) audio.sfxCoin();
+          addFloatText(`⛷️ SLALOM GATE! +${fmtCash(10, zone)}`, VIEW_W / 2, 186, "#fde047");
+          const clearedCnt = Object.keys(game.slalomCleared).length;
+          if (clearedCnt >= SKI_RESORT_LAYOUT.slalomGates.length) {
+            p.chf += 50;
+            if (audio.sfxMissionComplete) audio.sfxMissionComplete();
+            addFloatText(`🏆 ALL 6 GIANT SLALOM GATES! +${fmtCash(50, zone)} BONUS!`, VIEW_W / 2, 154, "#4ade80");
+            game.slalomResetTimer = 240;
+          }
+        }
+      }
+    }
+
     // Tick Peaceful Harmless Swiss Pedestrians (Streets, Parks & Lakes — 100% Invulnerable!) & Harmless Swiss Civilian Traffic!
     if (game.openWorldMode && syncAndUpdateOpenWorldPedestrians) {
       syncAndUpdateOpenWorldPedestrians(game.pedestrians, ZONES, p, performance.now());
@@ -10483,7 +10694,7 @@
     }
 
     // Smooth panoramic wide-angle camera zoom inside giant Open-Air Airports (0.72) AND all 10 Open-World Special Arenas (e.g. 0.74 aerial jet zoom over Meiringen/Brienzersee/Glacier)!
-    if (!p.ridingTramId && !game.openWorldRegaFlight && !game.openWorldAirFlight && !game.openWorldRailTrip && typeof game.cameraZoom === "number") {
+    if (!p.ridingTramId && !game.openWorldRegaFlight && !game.openWorldAirFlight && !game.openWorldRailTrip && !game.activeSkiLiftRide && typeof game.cameraZoom === "number") {
       let desiredZoom = 1.0;
       if (isSpecialArenaOpenWorld()) {
         const ac = getSpecialArenaConfig ? getSpecialArenaConfig() : null;
@@ -10916,6 +11127,66 @@
     const nearFountain = findNearbyFountain();
     const nearLadder = findNearbyLadder();
     const nearVPortal = findNearbyVerticalPortal();
+    const interactPressedEarly = Boolean(justPressed["KeyE"] || justPressed["Enter"]);
+
+    // Interactive 3D Alpine Ski Resort Gondola & 4-Seat Ski Chairlift + Free Resort Ski Rack take top priority when standing on a boarding pad!
+    const nearSkiLift = findNearbySkiLiftStation();
+    if (nearSkiLift && interactPressedEarly) {
+      boardSkiResortLift(nearSkiLift);
+      return;
+    }
+    const nearSkiRack = findNearbySkiRack();
+    if (nearSkiRack && interactPressedEarly) {
+      p.skiGear = true;
+      p.onSkis = !p.onSkis;
+      if (audio.sfxCursor) audio.sfxCursor();
+      addFloatText(
+        p.onSkis
+          ? locText({ en: "⛷️ FREE RESORT SKIS EQUIPPED! CARVE THE PISTE!", de: "⛷️ GRATIS-SKI ANGELEGT! AB AUF DIE PISTE!", zh: "⛷️ 已穿戴免费雪场双板！全速滑降！" })
+          : locText({ en: "🥾 SKIS UNCLIPPED — WALKING IN SNOW BOOTS", de: "🥾 SKI ABGESCHNALLT", zh: "🥾 已卸下雪板 — 徒步模式" }),
+        VIEW_W / 2,
+        166,
+        "#38bdf8"
+      );
+      return;
+    }
+    // Iconic Mission Peak (Zone 143) 2,517 ft Peep-Hole Summit Pole Photo Interaction [E]!
+    if (zone && zone.id === 143 && interactPressedEarly && getDistrictByZoneId) {
+      const mpDist = getDistrictByZoneId(143);
+      if (mpDist && Math.hypot(p.x - (mpDist.ox + 138), p.z - (mpDist.oz + 280)) <= 125) {
+        game.transitionAlpha = 0.55; // Bright camera shutter flash!
+        p.hp = p.maxHp;
+        p.mp = p.maxMp;
+        if (!game.missionPeakPhotoTaken) {
+          game.missionPeakPhotoTaken = true;
+          p.chf += 100;
+          if (audio.sfxMissionComplete) audio.sfxMissionComplete();
+          addFloatText(
+            locText({
+              en: `📸 MISSION PEAK 2,517 FT SUMMIT PHOTO! +${fmtCash(100, zone)} & FULL HP/MP!`,
+              de: `📸 MISSION PEAK GIPFELFOTO! +${fmtCash(100, zone)} & VOLLE HP/MP!`,
+              zh: `📸 使命峰 2,517 英尺铁柱峰顶打卡成功！+${fmtCash(100, zone)} 且全满 HP/MP！`
+            }),
+            VIEW_W / 2,
+            162,
+            "#4ade80"
+          );
+        } else {
+          if (audio.sfxCursor) audio.sfxCursor();
+          addFloatText(
+            locText({
+              en: "📸 MISSION PEAK 2,517 FT SUMMIT SELFIE! FULL HP/MP RESTORED!",
+              de: "📸 MISSION PEAK GIPFEL-SELFIE! HP/MP VOLL!",
+              zh: "📸 使命峰 2,517 英尺峰顶留影！HP/MP 已回满！"
+            }),
+            VIEW_W / 2,
+            162,
+            "#fde047"
+          );
+        }
+        return;
+      }
+    }
 
     // Open Rooftop Treasure Chest or Ground/Platform ? Mystery Box via [E]!
     for (const ch of game.chests) {
@@ -11572,7 +11843,7 @@
         else if (p.isHydroflying) baseSpd *= 1.46;
         else if (p.microRide === "escooter") baseSpd *= 1.62;
         else if (p.microRide === "publibike") baseSpd *= 1.55;
-        else if (zone.isSkiZone) baseSpd *= p.onSkis ? 1.65 : 0.46;
+        else if (zone.isSkiZone) baseSpd *= p.onSkis ? 1.65 : 0.88;
         else if (p.inWater) baseSpd *= 0.88;
 
         const canSprint = isRunning && !p.inMobilityCar && !p.onSkis && !zone.isSkiZone && !p.inFighterJet && !p.isParagliding && !p.isHydroflying;
@@ -15917,6 +16188,18 @@
 
     if (useOpenWorld) {
       drawOpenWorldGround(ctx, ZONES, isoCamX, isoCamZ, time);
+      if (drawOpenWorldActiveMountainSkyline) {
+        if (isScenicZoomed) {
+          ctx.save();
+          ctx.translate(VIEW_W * 0.5, VIEW_H * 0.5);
+          ctx.scale(1 / camZoom, 1 / camZoom);
+          ctx.translate(-VIEW_W * 0.5, -VIEW_H * 0.5);
+          drawOpenWorldActiveMountainSkyline(ctx, ZONES, game, isoCamX, isoCamZ, time);
+          ctx.restore();
+        } else {
+          drawOpenWorldActiveMountainSkyline(ctx, ZONES, game, isoCamX, isoCamZ, time);
+        }
+      }
     } else if (useTrueIso) {
       drawTrueIsoWorldBase(ctx, zone, ZONES, isoCamX, isoCamZ, time, nearDoor, nearTransit, game.player);
     } else {
@@ -16761,6 +17044,19 @@
         if (wp) drawMissionWaypointArrow(ctx, wp, game.camX, time);
       }
       drawHUD();
+      if (game.activeSkiLiftRide) {
+        const lr = game.activeSkiLiftRide;
+        const curAlt = Math.round(lr.altStart + (lr.altEnd - lr.altStart) * (lr.progress || 0));
+        const bTxt =
+          lr.kind === "gondola"
+            ? `${lr.isTahoe ? "🚡 HEAVENLY / PALISADES TAHOE GONDOLA" : "🚡 TITLIS ROTAIR 360° GONDOLA"}  •  ALTITUDE ${curAlt.toLocaleString()} m  •  [SPACE] FAST ARRIVE`
+            : `${lr.isTahoe ? "🪑 KT-22 SIERRA EXPRESS SKI LIFT" : "🪑 ICE FLYER 4-SEAT SKI LIFT"}  •  ALTITUDE ${curAlt.toLocaleString()} m  •  [SPACE] HOP OFF ONTO PISTE`;
+        const bw = Math.min(960, Math.max(540, bTxt.length * 7.8 + 40));
+        ctx.save();
+        drawRoundedBox(ctx, (VIEW_W - bw) * 0.5, 62, bw, 36, 9, "rgba(9, 13, 22, 0.90)", lr.kind === "gondola" ? (lr.isTahoe ? "#1d4ed8" : "#dc2626") : "#facc15", 2.2);
+        drawCrispText(ctx, bTxt, VIEW_W * 0.5, 85, { size: 13.5, align: "center", color: "#fef08a", outline: null });
+        ctx.restore();
+      }
     }
     if ((game.player.resurrectTimer || 0) > 0 && drawResurrectionOverlayBanner) {
       drawResurrectionOverlayBanner(ctx, game.player, time);
