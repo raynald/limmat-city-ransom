@@ -221,10 +221,10 @@
     },
     {
       id: "USA_BAY",
-      label: "🇺🇸 SF BAY, SILICON VALLEY, TAHOE & COAST",
+      label: "🇺🇸 SF BAY, MARIN, EAST BAY, SILICON VALLEY & TAHOE",
       tramColor: "#1d4ed8",
-      tramAgency: "BART / CALTRAIN / TECH SHUTTLE / TAHOE",
-      filterFn: (z) => [22, 132, 133, 134, 136, 135, 145, 137, 23, 138, 146, 139, 142, 143, 144].includes(z.id)
+      tramAgency: "BART / CALTRAIN / FERRY / TECH SHUTTLE / TAHOE",
+      filterFn: (z) => [22, 132, 149, 150, 151, 152, 133, 134, 136, 135, 145, 137, 23, 138, 146, 139, 142, 143, 144].includes(z.id)
     },
     {
       id: "NORTH_AMERICA",
@@ -282,7 +282,7 @@
       tramAgency: "UNITED / AIR CANADA • AIRPORTS",
       tramAgencyI18n: { en: "UNITED / AIR CANADA • AIRPORTS", de: "UNITED / AIR CANADA • FLUGHÄFEN", zh: "国际机场 • 美联航 / 加航" },
       isAirportFlightGroup: true,
-      filterFn: (z) => Boolean(z.isIntlAirport) && [22, 139, 131, 37, 38].includes(z.id)
+      filterFn: (z) => Boolean(z.isIntlAirport) && [22, 152, 139, 131, 37, 38].includes(z.id)
     }
   ];
 
@@ -323,7 +323,8 @@
     129: { code: "BRU", name: "✈ BRUSSELS INT'L AIRPORT (BRU)",        subtitle: "Brussels Airlines • Pier B" },
     130: { code: "DXB", name: "✈ DUBAI INT'L AIRPORT (DXB)",           subtitle: "Emirates A380 Hub • Terminal 3" },
     131: { code: "JFK", name: "✈ NEW YORK JFK INT'L (JFK)",            subtitle: "United / Swiss Transatlantic • Terminal 4" },
-    139: { code: "SJC", name: "✈ SAN JOSE MINETA INT'L (SJC)",         subtitle: "Silicon Valley Int'l Airport • Terminal A & B" }
+    139: { code: "SJC", name: "✈ SAN JOSE MINETA INT'L (SJC)",         subtitle: "Silicon Valley Int'l Airport • Terminal A & B" },
+    152: { code: "OAK", name: "✈ OAKLAND INT'L AIRPORT (OAK)",         subtitle: "East Bay Int'l Airport • Terminal 1 & 2 • BART" }
   };
 
   function getAirportFlightDisplay(z) {
@@ -2856,8 +2857,8 @@
       id: "sv_sf_ferry_bldg",
       country: "US",
       voiceLang: "en-US",
-      voiceGreeting: "Welcome to the San Francisco Ferry Building! Grab fresh sourdough chowder and artisanal pour-over!",
-      name: "SF FERRY BUILDING & GOLDEN GATE MARKET",
+      voiceGreeting: "Welcome to the San Francisco Presidio & Ferry Building! Grab fresh sourdough chowder before crossing the Golden Gate Bridge!",
+      name: "SF PRESIDIO & GOLDEN GATE MARKET",
       theme: "pastry",
       wallColor: "#1e3a8a",
       floorColor: "#78716c",
@@ -2866,14 +2867,111 @@
       keeperHair: "#b45309",
       keeperApron: "#0284c7",
       keeperShirt: "#f8fafc",
-      greeting: "Welcome to SF Embarcadero! Recharge with Sourdough Chowder or pick up Bay Hydrofly gear for San Francisco Bay!",
-      buyQuote: "Fresh off the Embarcadero! Enjoy San Francisco!",
-      poorQuote: "Need a few more CHF/USD!",
+      greeting: "Welcome to SF Presidio & Fort Point! Walk or drive NORTH across the Golden Gate Bridge to Marin & Sausalito!",
+      buyQuote: "Fresh off the Golden Gate waterfront! Enjoy San Francisco!",
+      poorQuote: "Need a few more USD!",
       dineIn: true,
       items: [
         { id: "sf_chowder", name: "❤️💙 BOUDIN SOURDOUGH CLAM CHOWDER & ESPRESSO (FULL HP & MP!)", price: 14, desc: "FULL HP & FULL MP, +10 MAX HP, +4 STRENGTH", stats: { hp: 999, mp: 999, maxHp: 10, strength: 4 } },
         { id: "sf_pour_over", name: "☕ BLUE BOTTLE POUR-OVER & CRUFFIN (TAKEAWAY +85 HP / +95 MP)", price: 10, takeaway: true, desc: "[TAKEAWAY] Press [U] anytime (+85 HP & +95 MP)!", stats: { hp: 85, mp: 95, agility: 2 } },
         { id: "sf_bay_hydro", name: "🌊 GOLDEN GATE HYDROFLY JET-BOARD (+SWIM & FLY BAY!)", price: 95, grantHydrofly: true, desc: "Fly & swim across San Francisco Bay, Lake Zürich & harbors [H]!", stats: { agility: 5, defense: 3 } }
+      ]
+    },
+
+    marin_sausalito_cafe: {
+      id: "marin_sausalito_cafe",
+      country: "US",
+      voiceLang: "en-US",
+      voiceGreeting: "Welcome to Sausalito and the Marin Headlands! Enjoy views across the Golden Gate Strait to San Francisco!",
+      name: "SAUSALITO WATERFRONT CAFÉ & MUIR WOODS OUTFITTER",
+      theme: "pastry",
+      wallColor: "#134e4a",
+      floorColor: "#785338",
+      accentColor: "#f97316",
+      keeperName: "SKIPPER NATHAN",
+      keeperHair: "#451a03",
+      keeperApron: "#0f766e",
+      keeperShirt: "#fef08a",
+      greeting: "Welcome to Marin County! Drive SOUTH across the Golden Gate Bridge to SF, or EAST over the Richmond-San Rafael Bridge to Berkeley!",
+      buyQuote: "Smooth sailing across Richardson Bay!",
+      poorQuote: "Need a few more USD!",
+      dineIn: true,
+      items: [
+        { id: "marin_crab_roll", name: "❤️💙 DUNGENESS CRAB ROLL & BAY CHOWDER (FULL HP & MP!)", price: 18, desc: "FULL HP & FULL MP, +12 MAX HP, +4 AGILITY", stats: { hp: 999, mp: 999, maxHp: 12, agility: 4 } },
+        { id: "marin_redwood_flask", name: "🌲 MUIR WOODS COLD BREW & TRAIL MIX (TAKEAWAY +95 HP / +95 MP)", price: 11, takeaway: true, desc: "[TAKEAWAY] Press [U] anytime (+95 HP & +95 MP)!", stats: { hp: 95, mp: 95 } }
+      ]
+    },
+
+    berkeley_telegraph_books: {
+      id: "berkeley_telegraph_books",
+      country: "US",
+      voiceLang: "en-US",
+      voiceGreeting: "Go Bears! Welcome to UC Berkeley and Telegraph Avenue!",
+      name: "UC BERKELEY • TELEGRAPH AVE BOOKS & CHEZ PANISSE CAFÉ",
+      theme: "books",
+      wallColor: "#1e3a8a",
+      floorColor: "#785338",
+      accentColor: "#facc15",
+      keeperName: "PROF. GOLDEN BEAR",
+      keeperHair: "#78350f",
+      keeperApron: "#1d4ed8",
+      keeperShirt: "#fef08a",
+      greeting: "Welcome to UC Berkeley under the 307-foot Sather Tower Campanile! Study quantum computing or grab Berkeley Bowl fuel!",
+      buyQuote: "Fiat Lux! Go Bears!",
+      poorQuote: "Need a few more USD!",
+      dineIn: true,
+      items: [
+        { id: "berkeley_algo_train", name: "🎓 UC BERKELEY EECS & NOBEL SEMINAR (+1 SKILL LV!)", price: 28, trainingId: "berkeley_eecs_seminar", grantLevels: 1, desc: "+1 SKILL LEVEL! +14 MAX HP, +16 MAX MP, +5 WILL, +4 STRENGTH!", stats: { hp: 999, mp: 999, maxHp: 14, maxMp: 16, will: 5, strength: 4 } },
+        { id: "berkeley_bowl_feast", name: "❤️💙 BERKELEY BOWL ORGANIC FEAST & MATCHA (FULL HP & MP!)", price: 15, desc: "FULL HP & FULL MP, +10 MAX MP, +4 WILL", stats: { hp: 999, mp: 999, maxMp: 10, will: 4 } },
+        { id: "berkeley_boba", name: "🧋 TELEGRAPH AVE BOBA TEA (TAKEAWAY +90 HP / +100 MP)", price: 10, takeaway: true, desc: "[TAKEAWAY] Press [U] anytime (+90 HP & +100 MP)!", stats: { hp: 90, mp: 100 } }
+      ]
+    },
+
+    oakland_fox_plaza: {
+      id: "oakland_fox_plaza",
+      country: "US",
+      voiceLang: "en-US",
+      voiceGreeting: "Welcome to Downtown Oakland and Lake Merritt! Cross the I-80 Bay Bridge straight into San Francisco!",
+      name: "OAKLAND FOX THEATER & LAKE MERRITT ROASTERY",
+      theme: "cafe",
+      wallColor: "#1e293b",
+      floorColor: "#57534e",
+      accentColor: "#f59e0b",
+      keeperName: "CHEF MARCUS",
+      keeperHair: "#0f172a",
+      keeperApron: "#b45309",
+      keeperShirt: "#f8fafc",
+      greeting: "Welcome to The Town! Drive WEST over the I-80 Bay Bridge & Treasure Island to SF, or ride BART across the Transbay Tube!",
+      buyQuote: "Oakland strong! Enjoy Lake Merritt!",
+      poorQuote: "Need a few more USD!",
+      dineIn: true,
+      items: [
+        { id: "oakland_bbq_plate", name: "❤️💙 OAKLAND SMOKED BRISKET & CORNBREAD (FULL HP & MP!)", price: 16, desc: "FULL HP & FULL MP, +12 MAX HP, +5 STRENGTH", stats: { hp: 999, mp: 999, maxHp: 12, strength: 5 } },
+        { id: "oakland_roast", name: "☕ RED BAY COFFEE FLASK (TAKEAWAY +90 HP / +95 MP)", price: 10, takeaway: true, desc: "[TAKEAWAY] Press [U] anytime (+90 HP & +95 MP)!", stats: { hp: 90, mp: 95 } }
+      ]
+    },
+
+    oak_terminal_lounge: {
+      id: "oak_terminal_lounge",
+      country: "US",
+      voiceLang: "en-US",
+      voiceGreeting: "Welcome to Oakland International Airport! Direct BART connector to Downtown Oakland and San Francisco!",
+      name: "OAKLAND INT'L AIRPORT (OAK) • TERMINAL 2 LOUNGE",
+      theme: "cafe",
+      wallColor: "#0c4a6e",
+      floorColor: "#94a3b8",
+      accentColor: "#38bdf8",
+      keeperName: "CAPTAIN MAYA",
+      keeperHair: "#1c1917",
+      keeperApron: "#0369a1",
+      keeperShirt: "#f8fafc",
+      greeting: "Welcome to OAK Airport! Board flights or hop on the BART Oakland Airport Connector & I-880 East Bay corridor!",
+      buyQuote: "Cleared for takeoff on Runway 12/30!",
+      poorQuote: "Need a few more USD!",
+      dineIn: true,
+      items: [
+        { id: "oak_pilot_meal", name: "❤️💙 EAST BAY AVIATOR CLUB PLATE (FULL HP & MP!)", price: 16, desc: "FULL HP & FULL MP, +10 MAX HP, +4 DEFENSE", stats: { hp: 999, mp: 999, maxHp: 10, defense: 4 } },
+        { id: "oak_flight_coffee", name: "☕ GATE 24 ESPRESSO PACK (TAKEAWAY +85 HP / +90 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY] Press [U] anytime (+85 HP & +90 MP)!", stats: { hp: 85, mp: 90 } }
       ]
     },
 
@@ -5169,19 +5267,19 @@
 
     // ==================== 132..139: 8 NEW SF BAY AREA & SILICON VALLEY HUB ZONES (ZÜRICH-LEVEL DEPTH!) ====================
     {
-      id: 132, city: "USA", country: "US", hasBart: true, localTram: true, localBus: true, localShip: true, hasSwimmableLake: true, waterZStart: 540,
-      name: "SAN FRANCISCO — EMBARCADERO, GOLDEN GATE & BAY FERRY", shortName: "SF GOLDEN GATE",
-      subtitle: "🌉 Golden Gate Bridge, Cable Car & SF Bay Ferry! • Walk Left -> SFO • Walk Right -> Frontier AI Labs!",
-      width: 2700, theme: "sf_golden_gate", kmPos: [-9202, 286], walkLeft: 22, walkRight: 133,
+      id: 132, city: "USA", country: "US", hasBart: true, localTram: true, localBus: true, localShip: true,
+      name: "SAN FRANCISCO — PRESIDIO, FORT POINT & GOLDEN GATE SOUTH", shortName: "SF GOLDEN GATE",
+      subtitle: "🌉 Walk/Drive NORTH Across the Real Golden Gate Bridge to Marin & Sausalito! • East -> SF Downtown & I-80 Bay Bridge!",
+      width: 2700, theme: "sf_golden_gate", kmPos: [-9202, 286], walkLeft: 149, walkRight: 134,
       hasStreetTram: true, tramColor: "#b91c1c", tramLabel: "CABLE CAR",
       skyTop: "#0284c7", skyBottom: "#fed7aa", groundTop: "#d6ccc2", groundBottom: "#94a3b8", music: "street",
-      doors: [{ x: 1020, shopId: "sv_sf_ferry_bldg", label: "SF FERRY BUILDING & SOURDOUGH", awning: "#ea580c" }],
+      doors: [{ x: 1020, shopId: "sv_sf_ferry_bldg", label: "SF PRESIDIO & GOLDEN GATE MARKET", awning: "#ea580c" }],
       transitStops: [
-        { x: 380, mode: "bart", label: "EMBARCADERO BART & CABLE CAR" },
-        { x: 1860, mode: "ship", label: "SF BAY FERRY PIER (GOLDEN GATE / SAUSALITO)" }
+        { x: 380, mode: "bart", label: "PRESIDIO / EMBARCADERO BART & CABLE CAR" },
+        { x: 1860, mode: "ship", label: "SF GOLDEN GATE FERRY (TO SAUSALITO / OAKLAND)" }
       ],
       props: [{ type: "palm", x: 680 }, { type: "flag", x: 1460 }],
-      initialWeapons: [{ type: "crate", x: 820, z: 520 }], gangTypes: ["biker", "suit"], waterEnemyCount: 2
+      initialWeapons: [{ type: "crate", x: 820, z: 520 }], gangTypes: ["biker", "suit"]
     },
     {
       id: 133, city: "USA", country: "US", hasBart: true, localTram: true, localBus: true,
@@ -5531,6 +5629,110 @@
       props: [{ type: "tree", x: 520 }, { type: "fountain", x: 1520 }],
       initialWeapons: [{ type: "crate", x: 740, z: 580 }],
       gangTypes: ["mech_bot", "mech_bot"]
+    },
+    {
+      id: 149, city: "USA", country: "US", localBus: true, localShip: true,
+      name: "MARIN COUNTY — MARIN HEADLANDS, SAUSALITO & MUIR WOODS",
+      nameI18n: {
+        en: "MARIN HEADLANDS & SAUSALITO (NORTH GOLDEN GATE)",
+        de: "MARIN HEADLANDS & SAUSALITO (NORD-GOLDEN-GATE)",
+        zh: "马林岬角 & 索萨利托 (金门大桥北端)"
+      },
+      shortName: "🌉 MARIN / SAUSALITO",
+      shortNameI18n: {
+        en: "🌉 MARIN / SAUSALITO",
+        de: "🌉 MARIN / SAUSALITO",
+        zh: "🌉 马林 / 索萨利托"
+      },
+      subtitle: "🌉 North Terminus of the Golden Gate Bridge! • Battery Spencer Overlook, Sausalito Ferry & I-580 Richmond-San Rafael Bridge!",
+      width: 2400, theme: "sf_golden_gate", kmPos: [-9204, 276], walkLeft: 132, walkRight: 150,
+      skyTop: "#0284c7", skyBottom: "#bae6fd", groundTop: "#86efac", groundBottom: "#64748b", music: "street",
+      doors: [{ x: 1040, shopId: "marin_sausalito_cafe", label: "⛵ SAUSALITO WATERFRONT CAFÉ & MUIR WOODS", awning: "#0f766e" }],
+      transitStops: [
+        { x: 380, mode: "ship", label: "GOLDEN GATE FERRY • SAUSALITO PIER" },
+        { x: 1760, mode: "bus", label: "GOLDEN GATE TRANSIT 130 (US-101 BRIDGE)" }
+      ],
+      props: [{ type: "pine", x: 640 }, { type: "flag", x: 1460 }],
+      initialWeapons: [{ type: "crate", x: 860, z: 580 }],
+      gangTypes: ["biker", "biker"]
+    },
+    {
+      id: 150, city: "USA", country: "US", hasBart: true, localBus: true,
+      name: "EAST BAY — UC BERKELEY (SATHER TOWER CAMPANILE) & BERKELEY HILLS",
+      nameI18n: {
+        en: "EAST BAY — UC BERKELEY & SATHER TOWER",
+        de: "EAST BAY — UC BERKELEY & CAMPANILE",
+        zh: "东湾 — 加州大学伯克利分校 (UC BERKELEY)"
+      },
+      shortName: "🎓 UC BERKELEY",
+      shortNameI18n: {
+        en: "🎓 UC BERKELEY",
+        de: "🎓 UC BERKELEY",
+        zh: "🎓 伯克利分校"
+      },
+      subtitle: "🎓 307-ft Granite Sather Tower Campanile, Memorial Glade & Alta Bates Medical Center! • BART Red/Orange & I-80 / I-580!",
+      width: 2450, theme: "sf_soma", kmPos: [-9190, 278], walkLeft: 149, walkRight: 151,
+      skyTop: "#1e3a8a", skyBottom: "#fde68a", groundTop: "#d6d3d1", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 1060, shopId: "berkeley_telegraph_books", label: "🐻 TELEGRAPH AVE BOOKS & BERKELEY BOWL", awning: "#1d4ed8" }],
+      transitStops: [
+        { x: 380, mode: "bart", label: "DOWNTOWN BERKELEY BART (RED / ORANGE)" },
+        { x: 1780, mode: "bus", label: "AC TRANSIT F • TRANSBAY EXPRESS" }
+      ],
+      props: [{ type: "tree", x: 680 }, { type: "flag", x: 1480 }],
+      initialWeapons: [{ type: "skipole", x: 860, z: 580 }],
+      gangTypes: ["boxer", "boxer"]
+    },
+    {
+      id: 151, city: "USA", country: "US", hasBart: true, localBus: true, localShip: true,
+      name: "EAST BAY — OAKLAND DOWNTOWN, LAKE MERRITT & BAY BRIDGE EAST",
+      nameI18n: {
+        en: "OAKLAND DOWNTOWN, LAKE MERRITT & I-80 BAY BRIDGE",
+        de: "OAKLAND DOWNTOWN, LAKE MERRITT & BAY BRIDGE",
+        zh: "奥克兰市中心 & 海湾大桥东端 (OAKLAND)"
+      },
+      shortName: "🌳 OAKLAND • BAY BR.",
+      shortNameI18n: {
+        en: "🌳 OAKLAND • BAY BR.",
+        de: "🌳 OAKLAND • BAY BR.",
+        zh: "🌳 奥克兰 • 海湾大桥"
+      },
+      subtitle: "🌉 East Terminus of the I-80 SF-Oakland Bay Bridge! • Tribune Tower, Lake Merritt, Kaiser HQ & BART Transbay Hub!",
+      width: 2500, theme: "sf_soma", kmPos: [-9190, 286], walkLeft: 134, walkRight: 152,
+      skyTop: "#0f172a", skyBottom: "#fbbf24", groundTop: "#cbd5e1", groundBottom: "#64748b", music: "street",
+      doors: [{ x: 1080, shopId: "oakland_fox_plaza", label: "🌳 OAKLAND FOX THEATER & LAKE MERRITT CAFÉ", awning: "#b45309" }],
+      transitStops: [
+        { x: 380, mode: "bart", label: "12TH ST OAKLAND CITY CENTER BART HUB" },
+        { x: 1800, mode: "ship", label: "JACK LONDON SQUARE • SF BAY FERRY" }
+      ],
+      props: [{ type: "palm", x: 660 }, { type: "flag", x: 1500 }],
+      initialWeapons: [{ type: "crate", x: 860, z: 580 }],
+      gangTypes: ["axe_gang", "axe_gang"]
+    },
+    {
+      id: 152, city: "USA", country: "US", airportCode: "OAK", isIntlAirport: true, hasBart: true, localBus: true,
+      name: "EAST BAY — OAKLAND INTERNATIONAL AIRPORT (OAK • RWY 12/30)",
+      nameI18n: {
+        en: "OAKLAND INTERNATIONAL AIRPORT (OAK)",
+        de: "FLUGHAFEN OAKLAND INT'L (OAK)",
+        zh: "奥克兰国际机场 (OAK)"
+      },
+      shortName: "✈ OAK AIRPORT",
+      shortNameI18n: {
+        en: "✈ OAK AIRPORT",
+        de: "✈ OAK FLUGHAFEN",
+        zh: "✈ 奥克兰机场 OAK"
+      },
+      subtitle: "✈ East Bay International Airport (OAK) • Terminals 1 & 2, BART Airport Connector & I-880 East Bay Freeway!",
+      width: 2250, theme: "airport", kmPos: [-9187, 296], walkLeft: 151, walkRight: 146,
+      skyTop: "#0284c7", skyBottom: "#e0f2fe", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 1020, shopId: "oak_terminal_lounge", label: "✈ OAK TERMINAL 2 LOUNGE & BAY COFFEE", awning: "#0369a1" }],
+      transitStops: [
+        { x: 380, mode: "flight", label: "✈ OAK INT'L FLIGHTS (TERMINAL 1 & 2)" },
+        { x: 1740, mode: "bart", label: "BART OAKLAND AIRPORT CONNECTOR" }
+      ],
+      props: [{ type: "palm", x: 640 }, { type: "flag", x: 1460 }],
+      initialWeapons: [{ type: "crate", x: 860, z: 580 }],
+      gangTypes: ["enemy_drone", "enemy_drone"]
     }
   ];
 
@@ -5798,7 +6000,11 @@
     145: { squadName: "META SPATIAL VR DRONE SWARM", enemyType: "enemy_drone" },
     146: { squadName: "TESLA OPTIMUS BOT DIVISION", enemyType: "mech_bot" },
     147: { squadName: "TESSINERPLATZ ENGE BOXING CLUB", enemyType: "boxer" },
-    148: { squadName: "HÜRLIMANN-AREAL AUTONOMOUS ROBOTS", enemyType: "mech_bot" }
+    148: { squadName: "HÜRLIMANN-AREAL AUTONOMOUS ROBOTS", enemyType: "mech_bot" },
+    149: { squadName: "MARIN HEADLANDS COAST BIKERS", enemyType: "biker" },
+    150: { squadName: "BERKELEY CAMPUS HEAVYWEIGHT BOXERS", enemyType: "boxer" },
+    151: { squadName: "OAKLAND WATERFRONT AXE GANG", enemyType: "axe_gang" },
+    152: { squadName: "OAKLAND AIRFIELD DRONE PATROL", enemyType: "enemy_drone" }
   };
 
   // Pure single-type rotating themes for all remaining Swiss Canton towns & hubs (each scene = 1 pure type + unique outfit!)
@@ -6921,8 +7127,8 @@
       const bayModes = [];
       if (fromZ.hasBart && toZ.hasBart) bayModes.push("bart");
       if (fromZ.hasCaltrain && toZ.hasCaltrain) bayModes.push("caltrain");
-      const bayFerryZones = new Set([132, 134, 22]);
-      if (bayFerryZones.has(fromZoneId) && bayFerryZones.has(toZoneId) && (fromZoneId === 132 || toZoneId === 132)) {
+      const bayFerryZones = new Set([132, 134, 22, 149, 151]);
+      if (bayFerryZones.has(fromZoneId) && bayFerryZones.has(toZoneId)) {
         bayModes.push("ship");
       }
       if (fromZ.localTram && toZ.localTram) bayModes.push("tram");
@@ -8086,6 +8292,20 @@
           lineBadge: "🚌 TESLA EXPRESS • FREMONT GIGAFACTORY",
           badgeColor: "#dc2626",
           stops: [fZ.shortName, "I-880 / Kato Rd / Warm Springs BART", tZ.shortName]
+        };
+      }
+      if (fromId === 149 || toId === 149) {
+        return {
+          lineBadge: "🚌 GOLDEN GATE TRANSIT 130 • US-101 BRIDGE",
+          badgeColor: "#ea580c",
+          stops: [fZ.shortName, "🌉 Golden Gate Bridge (North/South Towers)", tZ.shortName]
+        };
+      }
+      if (fromId === 150 || toId === 150 || fromId === 151 || toId === 151 || fromId === 152 || toId === 152) {
+        return {
+          lineBadge: "🚌 AC TRANSIT F / NL • I-80 BAY BRIDGE",
+          badgeColor: "#15803d",
+          stops: [fZ.shortName, "🌉 I-80 Bay Bridge & Treasure Island", tZ.shortName]
         };
       }
       return {

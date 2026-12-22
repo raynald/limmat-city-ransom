@@ -5,6 +5,26 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [3.2.2] — True-WGS84 `28×26` SF Bay Area Expansion (All 5 Real Usable Bridges, North-of-SF Golden Gate Bridge, Alcatraz, Treasure Island & 4 New Bay Hubs) + Solid City & Countryside Building Wall Collision
+
+### Added
+- **True-WGS84 `28×26` SF Bay Area Open-World Expansion (`35,840 × 27,040`, 18 Bay Hubs — `js/data.js`, `js/iso_world.js`, `js/open_world.js`, `js/game.js`)**:
+  - Added **4 new Bay Area hubs** (`ZONES[149..152]`, 153 zones total): **Marin Headlands & Sausalito (Zone 149)** directly north of SF across the Golden Gate Strait, **UC Berkeley & Sather Tower Campanile (Zone 150)**, **Oakland Downtown & Lake Merritt / Tribune Tower (Zone 151)**, and **Oakland Int'l Airport `OAK` (Zone 152)** with its bespoke multi-terminal architecture (`47` unique airports total), open-air Bayfront `RWY 12/30`, BART Coliseum Connector, and Americas flights.
+  - Built **all 5 real walkable & drivable elevated (`wy = 44`) Bay Area bridges**:
+    1. **US-101 Golden Gate Bridge (`(5, 6)` South Span & `(5, 5)` North Span)**: Positioned accurately **NORTH of SF Presidio `(5, 7)`** running **North–South** across open Golden Gate Strait water into **Marin `(5, 4)`**, featuring **Fort Point (1861)** brick arch beneath the south approach, twin `368px` stepped Art Deco International Orange towers, continuous parabolic cables, overhead portal struts, and live **Golden Gate Transit Bus 130**.
+    2. **I-80 SF–Oakland Bay Bridge (`(9..12, 7)`)**: Western twin-tower silver suspension span with animated night **"Bay Lights"** LEDs, dry green **Yerba Buena / Treasure Island `(10, 7)`**, iconic white 525-ft single-tower Eastern SAS span, Oakland approach, and live **AC Transit Line F** + continuous vehicle crossings into Oakland.
+    3. **I-580 Richmond–San Rafael Bridge (`(6..11, 2)`)**: 6-tile teal cantilever truss across San Pablo Bay linking Marin ↔ UC Berkeley.
+    4. **CA-92 San Mateo–Hayward Bridge (`(10..17, 15)`)**: 8-tile mid-bay crossing linking Half Moon Bay / San Mateo ↔ Hayward / I-880.
+    5. **CA-84 Dumbarton Bridge (`(15..19, 17)`)**: 5-tile South Bay crossing linking Meta HQ Menlo Park ↔ Tesla Fremont HQ with live **Dumbarton Express** buses.
+  - Added **Alcatraz Island `(8, 5)`** (`drawIsoAlcatrazIsland3D`) with cellhouse and rotating lighthouse beam in Central SF Bay, **16 real Bay Area mountain ranges** (*Mt. Tamalpais, Muir Woods, Marin Headlands, Twin Peaks, San Bruno Mtn, Santa Cruz Mtns, Black Mtn, Loma Prieta, Berkeley Hills, Oakland Hills, Mt. Diablo, Mission Peak, Sunol, Mt. Hamilton, Diablo Range*), and a **1:1 `28×26` Bay Area Minimap**.
+
+### Fixed
+- **Solid City & Countryside Building Wall Collision for Pedestrians, Dogs, Heroes & Enemies (`js/open_world.js`)**:
+  - Eliminated pedestrian wall-clipping across all inland districts (including Zhujiajiao `课植园 KEZHI ANCIENT GARDEN`), Europaallee corridor, and countryside terrain via `isPedestrianBlockedAt`, road-width-adapted building-free sidewalk spawns, per-frame wall-reversal, and `28px` leash clearance for dogwalkers.
+  - Unified all countryside 3D buildings (Bay Area Silicon Valley glass tech offices and Swiss Mittelland Alpine farmhouse chalets) under a single source of truth (`getCountrysideBuildingBlocks`) shared by rendering, `resolveOpenWorldBuildingCollision`, and `isPedestrianBlockedAt`, added front glass/timber entrance doorways, and moved countryside lawn pedestrians cleanly onto open front lawns.
+
+---
+
 ## [3.2.1] — Complete 31-City Global Metropolis Audit (462 Districts, 429 Transit Lines, 46 Bespoke Airports, 3D Universities/Hospitals/Company HQs), Full Shanghai & Beijing Subway/HSR/Viaduct Networks, Proportional 60×38 Switzerland, Highway Visibility & Airport Airside Encapsulation
 
 ### Added

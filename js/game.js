@@ -3949,7 +3949,7 @@
         const mZ = dist.oz + (OPEN_WORLD_METRO_TRANSFER_OZ || 270);
         if (Math.hypot(p.x - mX, p.z - mZ) <= 98) {
           const isSwissAir = zone.id === 4 || zone.id === 12 || zone.id === 15;
-          const isBayAir = zone.id === 22 || zone.id === 139;
+          const isBayAir = zone.id === 22 || zone.id === 139 || zone.id === 152;
           const railMode = zone.id === 24 ? "sh_metro" : dist.subDistrict ? "city_metro" : isBayAir ? "bart" : "sbb_tram";
           const expressLbl =
             zone.id === 24
@@ -3961,7 +3961,11 @@
                 ? "🚋 KLOTEN ZRH • VBG TRAM 10 & SBB BAHNHOF"
                 : `🚆 ${zone.shortName} SBB / TRAM STATION`
               : isBayAir
-              ? "🚇 SFO BART & CALTRAIN STATION"
+              ? zone.id === 152
+                ? "🚇 OAK BART COLISEUM CONNECTOR"
+                : zone.id === 139
+                ? "🚇 SJC VTA & CALTRAIN DIRIDON"
+                : "🚇 SFO BART & CALTRAIN STATION"
               : `🚇 ${(dist.subDistrict && dist.subDistrict.expressBadge) || "METRO / EXPRESS"} (${((dist.subDistrict && dist.subDistrict.metroLines) || []).join("/")})`;
           return {
             ...zone.transitStops[0],
@@ -5981,11 +5985,11 @@
         const curId = curZObj ? curZObj.id : -1;
         if (activeRegion === "bay_area") {
           if (actualMode === "bart") {
-            preferredId = "bart_sfo";
+            preferredId = [150, 151, 152].includes(curId) && [150, 151, 152].includes(destZoneId) ? "bart_eastbay" : "bart_sfo";
             vKind = "train";
             vIcon = "🚇";
           } else if (actualMode === "caltrain") {
-            const isSvRow = [135, 136, 137].includes(curId) && [135, 136, 137].includes(destZoneId);
+            const isSvRow = [135, 136].includes(curId) && [135, 136].includes(destZoneId);
             preferredId = isSvRow ? "caltrain_sv" : "caltrain_peninsula";
             vKind = "train";
             vIcon = "🚆";
@@ -5998,14 +6002,16 @@
             vKind = "tram";
             vIcon = "🚋";
           } else if (actualMode === "bus") {
-            if ([23, 138, 139].includes(curId)) preferredId = "vta_bus_sv";
-            else if ([135, 136, 137].includes(curId) && [135, 136, 137].includes(destZoneId)) preferredId = "samtrans_sv";
+            if (curId === 149 || destZoneId === 149) preferredId = "gg_bus_130";
+            else if ([150, 151, 152].includes(curId) || [150, 151, 152].includes(destZoneId)) preferredId = "ac_bay_bus";
+            else if ([23, 138, 139].includes(curId)) preferredId = "vta_bus_sv";
+            else if (curId === 145 || curId === 146 || destZoneId === 145 || destZoneId === 146) preferredId = "samtrans_sv";
             else preferredId = "gbus_101";
             vKind = "bus";
             vIcon = "🚌";
           } else {
             // Waymo Autonomous Robotaxi!
-            preferredId = [132, 133, 134].includes(curId) ? "waymo_sf" : curId === 22 ? "waymo_sfo" : "waymo_sv";
+            preferredId = [132, 133, 134, 149].includes(curId) ? "waymo_sf" : curId === 22 ? "waymo_sfo" : "waymo_sv";
             vKind = "car";
             vIcon = "🤖";
           }

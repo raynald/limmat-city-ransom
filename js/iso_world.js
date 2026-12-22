@@ -1909,7 +1909,10 @@
     const theme = zone.theme || "";
 
     // 1. Iconic Waterfront Landmarks (Rendered directly ON/OVER sparkling lakes, rivers & SF Bay, 100% unobstructed!)
-    if (id === 132) return { style: "golden_gate", placement: "water", label: "🌉 GOLDEN GATE BRIDGE" };
+    if (id === 132) return { style: "golden_gate", placement: "nw_front", label: "🏛️ PRESIDIO & FORT POINT • GOLDEN GATE ▲ NORTH" };
+    if (id === 149) return { style: "marin_headlands", placement: "nw_front", label: "🌉 MARIN HEADLANDS • SAUSALITO" };
+    if (id === 150) return { style: "berkeley_campanile", placement: "nw_front", label: "🎓 UC BERKELEY • SATHER TOWER" };
+    if (id === 151) return { style: "oakland_tribune", placement: "nw_front", label: "🌳 OAKLAND TRIBUNE & LAKE MERRITT" };
     if (id === 22) return { style: "sfo_runway", placement: "water", label: "✈️ SFO RUNWAY 28L/28R" };
     if (id === 13 || id === 107) return { style: "jet_deau", placement: "water", label: "⛲ JET D'EAU (140m)" };
     if (id === 6 || id === 91) return { style: "kapellbruecke", placement: "water", label: "🌉 KAPELLBRÜCKE & WASSERTURM" };
@@ -6818,6 +6821,15 @@
       hasSkybridge: true, skybridgeName: "BROMMA TVÄRBANAN CONCOURSE BRIDGE", skybridgeCol: "#0284c7",
       accentCol: "#0369a1", trimCol: "#facc15", roofTint: "#f8fafc",
       gateLabels: ["GATE 3", "GATE 7", "GATE 10"], terminalCount: 2
+    },
+    OAK: {
+      code: "OAK", archKind: "oak_bay_concourse", sisterArch: "modern_wave", atcStyle: "sfo_torch",
+      mainTerm: "TERMINAL 2 • EAST BAY", mainBadge: "T2 • OAK", mainName: "✈ OAKLAND INT'L (OAK)",
+      sisterTerm: "TERMINAL 1 • BAYSIDE", sisterBadge: "T1 • OAK",
+      satelliteTerm: null, satelliteBadge: null,
+      hasSkybridge: true, skybridgeName: "BART OAKLAND AIRPORT CONNECTOR", skybridgeCol: "#0284c7",
+      accentCol: "#1e3a8a", trimCol: "#38bdf8", roofTint: "#e0f2fe",
+      gateLabels: ["GATE 24", "GATE 28", "GATE 8"], terminalCount: 2
     }
   };
 
@@ -6832,6 +6844,7 @@
       else if (zone.id === 15) code = "GVA";
       else if (zone.id === 22) code = "SFO";
       else if (zone.id === 139) code = "SJC";
+      else if (zone.id === 152) code = "OAK";
       else if (zone.id === 24) code = dist && dist.subDistrict && dist.subDistrict.id === "hongqiao" ? "SHA" : "PVG";
       else if (zone.id === 124) code = dist && dist.subDistrict && dist.subDistrict.id === "pkx_airport" ? "PKX" : "PEK";
     }
@@ -14767,6 +14780,477 @@
     }
   }
 
+  // --- REAL FULL-SCALE USABLE 2-TILE (2,080px) 3D GOLDEN GATE SUSPENSION BRIDGE (US-101 / CA-1 OVER GOLDEN GATE STRAIT!) ---
+  // Spans NORTH-SOUTH across open Golden Gate Strait water from SF Presidio / Fort Point (col 5, row 7) -> South Span (5, 6) -> North Span (5, 5) -> Marin Headlands & Sausalito (5, 4)!
+  // Runs flush along the real elevated wy=44 US-101 roadway so heroes, pedestrians, bikes, Waymos & Golden Gate Transit buses cross BETWEEN the sweeping cables & UNDERNEATH both 360px Art Deco towers!
+  function drawIsoGoldenGateBridgePart3D(ctx, part, ox, oz, opts, camX, camZ, time) {
+    const o = opts || {};
+    const isNight = Boolean(o.isNight);
+    const spanMode = o.spanMode || "south_span"; // "south_span" (5,6: Fort Point + South Tower) | "north_span" (5,5: North Tower + Marin Anchorage)
+    const deckY = typeof o.deckY === "number" ? o.deckY : 44;
+    const isSouth = spanMode === "south_span";
+    const xWest = ox + 422;
+    const xEast = ox + 838;
+    const zStart = oz + (isSouth ? 0 : 28);
+    const zEnd = oz + (isSouth ? 1012 : 1040);
+    const towerZ = oz + (isSouth ? 420 : 620); // 1,240px monumental main center span across the Golden Gate Strait!
+    const towerTopY = deckY + 324; // 368px total elevation above water!
+    const midSagY = deckY + 46;    // 90px cable sag at exact mid-span border between (5,6) and (5,5)
+    const anchorY = deckY + 18;
+
+    const cPt = projectIso(ox + 630, oz + 520, deckY + 110, camX, camZ);
+    const zp = getZoomCullPad();
+    if (cPt.sx < -980 - zp.x || cPt.sx > VIEW_W + 980 + zp.x || cPt.sy < -720 - zp.y || cPt.sy > VIEW_H + 720 + zp.y) return;
+
+    // Continuous seamless parabolic main cable curve across BOTH Golden Gate Strait tiles!
+    const cableYAt = (z) => {
+      if (isSouth) {
+        if (z <= towerZ) {
+          // Main suspension catenary from mid-span (oz + 0, midSagY) up to South Tower Saddle (towerZ, towerTopY)
+          const u = Math.max(0, Math.min(1, (z - oz) / Math.max(1, towerZ - oz)));
+          return midSagY + (towerTopY - midSagY) * u * u;
+        }
+        // South Side Span from South Tower Saddle down to SF Fort Point Concrete Anchorage (zEnd, anchorY)
+        const u = Math.max(0, Math.min(1, (zEnd - z) / Math.max(1, zEnd - towerZ)));
+        return anchorY + (towerTopY - anchorY) * Math.pow(u, 1.55);
+      }
+      if (z >= towerZ) {
+        // Main suspension catenary from mid-span (oz + 1040, midSagY) up to North Tower Saddle (towerZ, towerTopY)
+        const u = Math.max(0, Math.min(1, (oz + 1040 - z) / Math.max(1, oz + 1040 - towerZ)));
+        return midSagY + (towerTopY - midSagY) * u * u;
+      }
+      // North Side Span from North Tower Saddle down to Marin Headlands Anchorage (zStart, anchorY)
+      const u = Math.max(0, Math.min(1, (z - zStart) / Math.max(1, towerZ - zStart)));
+      return anchorY + (towerTopY - anchorY) * Math.pow(u, 1.55);
+    };
+
+    // Exact deck height accounting for smooth 220px shoreline approach ramp at SF (south) or Marin (north)
+    const deckYAt = (z) => {
+      if (isSouth && z > oz + 820) {
+        return deckY * Math.max(0, (oz + 1040 - z) / 220);
+      }
+      if (!isSouth && z < oz + 220) {
+        return deckY * Math.max(0, (z - oz) / 220);
+      }
+      return deckY;
+    };
+
+    const ORANGE_TOP = "#f97316";
+    const ORANGE_U = "#c0362c";
+    const ORANGE_V = "#9a2617";
+    const ORANGE_DARK = "#7c1d13";
+    const ORANGE_CABLE = "#ea580c";
+    const ORANGE_HILITE = "#fdba74";
+
+    if (part === "west_side" || part === "east_side") {
+      const sideX = part === "west_side" ? xWest : xEast;
+      const isEast = part === "east_side";
+
+      // 0. Historic 1861 Red-Brick FORT POINT Masonry Arch tucked beneath the SF South Approach of the Golden Gate Bridge!
+      if (isSouth && !isEast) {
+        drawIsoTexturedBox(ctx, sideX - 88, oz + 840, -10, 74, 150, 42, {
+          topMat: "#78350f", wallUMat: "red_brick", wallVMat: "#7c2d12", shadow: false, relief: false
+        }, camX, camZ);
+        if (window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+          const fp = projectIso(sideX - 52, oz + 915, 52, camX, camZ);
+          window.ZCR.drawRoundedBox(ctx, fp.sx - 56, fp.sy - 9, 112, 18, 4, "rgba(15, 23, 42, 0.88)", "#f97316", 1.3);
+          window.ZCR.drawCrispText(ctx, "🧱 FORT POINT 1861", fp.sx, fp.sy + 3, { size: 9, align: "center", family: window.ZCR.FONT_MONO, color: "#ffedd5", outline: null });
+        }
+      }
+
+      // 1. International Orange Steel Stiffening Truss beneath the elevated deck (flat main section)
+      const trussZ0 = isSouth ? oz : oz + 216;
+      const trussZ1 = isSouth ? oz + 824 : oz + 1040;
+      const trussLen = trussZ1 - trussZ0;
+      drawIsoTexturedBox(ctx, sideX - 7, trussZ0, deckY - 14, 14, trussLen, 14, {
+        topMat: ORANGE_U, wallUMat: ORANGE_U, wallVMat: ORANGE_V, shadow: false, relief: false
+      }, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = ORANGE_DARK;
+      ctx.lineWidth = 1.6;
+      const trussFaceX = isEast ? sideX + 7 : sideX - 7;
+      for (let zt = trussZ0 + 8; zt < trussZ1 - 24; zt += 26) {
+        const pBL = projectIso(trussFaceX, zt, deckY - 13, camX, camZ);
+        const pTR = projectIso(trussFaceX, zt + 26, deckY - 1, camX, camZ);
+        const pTL = projectIso(trussFaceX, zt, deckY - 1, camX, camZ);
+        const pBR = projectIso(trussFaceX, zt + 26, deckY - 13, camX, camZ);
+        ctx.beginPath();
+        ctx.moveTo(pBL.sx, pBL.sy); ctx.lineTo(pTR.sx, pTR.sy);
+        ctx.moveTo(pTL.sx, pTL.sy); ctx.lineTo(pBR.sx, pBR.sy);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 2. Iconic International Orange Art Deco Vertical-Picket Bridge Railing along deck & ramp!
+      ctx.save();
+      ctx.lineCap = "round";
+      for (const [ryOff, col, lw] of [[2, ORANGE_V, 4.5], [18, ORANGE_TOP, 3.6]]) {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        for (let zr = zStart; zr <= zEnd; zr += 20) {
+          const p = projectIso(sideX, zr, deckYAt(zr) + ryOff, camX, camZ);
+          if (zr === zStart) ctx.moveTo(p.sx, p.sy);
+          else ctx.lineTo(p.sx, p.sy);
+        }
+        ctx.stroke();
+      }
+      ctx.strokeStyle = ORANGE_V;
+      ctx.lineWidth = 1.4;
+      for (let zp2 = zStart + 12; zp2 < zEnd - 8; zp2 += 18) {
+        const dy = deckYAt(zp2);
+        const b0 = projectIso(sideX, zp2, dy + 2, camX, camZ);
+        const b1 = projectIso(sideX, zp2, dy + 18, camX, camZ);
+        ctx.beginPath(); ctx.moveTo(b0.sx, b0.sy); ctx.lineTo(b1.sx, b1.sy); ctx.stroke();
+      }
+      ctx.restore();
+
+      // 3. Fluted Art Deco Concrete Shore Cable Anchorage Pylon (SF South or Marin North)
+      const anchorZ = isSouth ? oz + 994 : oz + 20;
+      drawIsoTexturedBox(ctx, sideX - 13, anchorZ, -12, 26, 28, deckY + 34, {
+        topMat: "#e2e8f0", wallUMat: "#cbd5e1", wallVMat: "#94a3b8", shadow: false, relief: false
+      }, camX, camZ);
+
+      // 4. Vertical Steel Suspender Ropes dropping from the parabolic 36-inch main cable down to the bridge deck!
+      ctx.save();
+      ctx.strokeStyle = isNight ? "rgba(251, 146, 60, 0.86)" : "rgba(234, 88, 12, 0.78)";
+      ctx.lineWidth = 1.5;
+      for (let zs = zStart + 18; zs <= zEnd - 18; zs += 24) {
+        if (Math.abs(zs - towerZ) < 22) continue;
+        const cy = cableYAt(zs);
+        const dy = deckYAt(zs);
+        if (cy <= dy + 16) continue;
+        const cTop = projectIso(sideX, zs, cy, camX, camZ);
+        const cBot = projectIso(sideX, zs, dy + 16, camX, camZ);
+        ctx.beginPath(); ctx.moveTo(cTop.sx, cTop.sy); ctx.lineTo(cBot.sx, cBot.sy); ctx.stroke();
+      }
+      ctx.restore();
+
+      // 5. Golden Art Deco Bridge Promenade Lampposts along the walkway!
+      for (let lz = zStart + 90; lz <= zEnd - 90; lz += 140) {
+        if (Math.abs(lz - towerZ) < 42) continue;
+        const dy = deckYAt(lz);
+        const pB = projectIso(sideX, lz, dy + 18, camX, camZ);
+        const pT = projectIso(sideX, lz, dy + 58, camX, camZ);
+        ctx.save();
+        ctx.strokeStyle = ORANGE_V;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(pB.sx, pB.sy); ctx.lineTo(pT.sx, pT.sy); ctx.stroke();
+        if (isNight) {
+          ctx.fillStyle = "rgba(253, 224, 71, 0.30)";
+          ctx.beginPath(); ctx.arc(pT.sx, pT.sy, 11.5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = isNight ? "#fef08a" : "#fde68a";
+        ctx.strokeStyle = "#92400e";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(pT.sx, pT.sy, 4.0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      // 6. SOARING 368px STEPPED ART DECO INTERNATIONAL ORANGE TOWER PYLON (South Tower in 5,6 / North Tower in 5,5!)
+      // Massive Underwater Concrete Fender Pier in the Golden Gate Strait
+      drawIsoTexturedBox(ctx, sideX - 18, towerZ - 20, -16, 36, 40, deckY + 12, {
+        topMat: "#e2e8f0", wallUMat: "#cbd5e1", wallVMat: "#64748b", shadow: false, relief: false
+      }, camX, camZ);
+      // 4 Telescoping Art Deco Stepped International Orange Steel Tower Tiers rising 324px ABOVE the wy=44 deck!
+      const tiers = [
+        { y0: deckY - 4,   h: 136, w: 28, d: 34 },
+        { y0: deckY + 132, h: 74,  w: 24, d: 28 },
+        { y0: deckY + 206, h: 62,  w: 20, d: 24 },
+        { y0: deckY + 268, h: 56,  w: 16, d: 20 }
+      ];
+      for (const tr of tiers) {
+        drawIsoTexturedBox(ctx, sideX - tr.w * 0.5, towerZ - tr.d * 0.5, tr.y0, tr.w, tr.d, tr.h, {
+          topMat: ORANGE_TOP, wallUMat: ORANGE_U, wallVMat: ORANGE_V, shadow: false, relief: false
+        }, camX, camZ);
+      }
+      // Sculpted Cable Saddle Cap & Blinking Red FAA Aviation Beacon
+      drawIsoTexturedBox(ctx, sideX - 10, towerZ - 12, towerTopY, 20, 24, 9, {
+        topMat: ORANGE_HILITE, wallUMat: ORANGE_TOP, wallVMat: ORANGE_V, shadow: false, relief: false
+      }, camX, camZ);
+      const beaconPt = projectIso(sideX, towerZ, towerTopY + 14, camX, camZ);
+      const blinkOn = Math.floor((time || 0) / 460) % 2 === 0;
+      ctx.save();
+      if (blinkOn) {
+        ctx.fillStyle = "rgba(239, 68, 68, 0.36)";
+        ctx.beginPath(); ctx.arc(beaconPt.sx, beaconPt.sy, 10.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = blinkOn ? "#ef4444" : "#7f1d1d";
+      ctx.beginPath(); ctx.arc(beaconPt.sx, beaconPt.sy, 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // 7. Sweeping 36-inch International Orange Parabolic Main Suspension Cable
+      const cablePts = [];
+      for (let zc = zStart; zc <= zEnd; zc += 16) {
+        cablePts.push(projectIso(sideX, zc, cableYAt(zc), camX, camZ));
+      }
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      const strokeCable = (col, lw) => {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        for (let i = 0; i < cablePts.length; i++) {
+          if (i === 0) ctx.moveTo(cablePts[i].sx, cablePts[i].sy);
+          else ctx.lineTo(cablePts[i].sx, cablePts[i].sy);
+        }
+        ctx.stroke();
+      };
+      strokeCable(ORANGE_DARK, 8.2);
+      strokeCable(ORANGE_CABLE, 5.2);
+      strokeCable(ORANGE_HILITE, 1.6);
+      ctx.restore();
+      return;
+    }
+
+    if (part === "portal") {
+      // HIGH OVERHEAD ART DECO PORTAL CROSS-BRACING STRUTS (wy = deckY + 134 .. deckY + 298 — MASSIVE OPEN HEADROOM ABOVE US-101!)
+      const beamX = xWest + 8;
+      const beamW = xEast - xWest - 16;
+      const struts = [
+        { y: deckY + 134, h: 17, d: 13 },
+        { y: deckY + 188, h: 16, d: 12 },
+        { y: deckY + 240, h: 15, d: 11 },
+        { y: deckY + 290, h: 15, d: 11 }
+      ];
+      for (const st of struts) {
+        drawIsoTexturedBox(ctx, beamX, towerZ - st.d * 0.5, st.y, beamW, st.d, st.h, {
+          topMat: ORANGE_TOP, wallUMat: ORANGE_U, wallVMat: ORANGE_V, shadow: false, relief: false
+        }, camX, camZ);
+        drawIsoTexturedBox(ctx, beamX + 28, towerZ - st.d * 0.5 + 1, st.y + 3, beamW - 56, st.d - 2, st.h - 6, {
+          topMat: ORANGE_U, wallUMat: ORANGE_DARK, wallVMat: ORANGE_DARK, shadow: false, relief: false
+        }, camX, camZ);
+        drawIsoTexturedBox(ctx, beamX, towerZ - st.d * 0.5, st.y - 10, 28, st.d, 10, {
+          topMat: ORANGE_TOP, wallUMat: ORANGE_U, wallVMat: ORANGE_V, shadow: false, relief: false
+        }, camX, camZ);
+        drawIsoTexturedBox(ctx, beamX + beamW - 28, towerZ - st.d * 0.5, st.y - 10, 28, st.d, 10, {
+          topMat: ORANGE_TOP, wallUMat: ORANGE_U, wallVMat: ORANGE_V, shadow: false, relief: false
+        }, camX, camZ);
+      }
+      if (window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+        const lbl = o.label || (isSouth ? "🌉 GOLDEN GATE BRIDGE • SOUTH TOWER (US-101)" : "🌉 GOLDEN GATE BRIDGE • NORTH TOWER (MARIN)");
+        const pPt = projectIso(ox + 630, towerZ, towerTopY + 30, camX, camZ);
+        const bw = Math.max(210, lbl.length * 7.1 + 26);
+        window.ZCR.drawRoundedBox(ctx, pPt.sx - bw * 0.5, pPt.sy - 13, bw, 25, 6, "rgba(15, 23, 42, 0.92)", "#f97316", 2.0);
+        window.ZCR.drawCrispText(ctx, lbl, pPt.sx, pPt.sy + 4, {
+          size: 11,
+          align: "center",
+          family: window.ZCR.FONT_MONO,
+          color: "#ffedd5",
+          outline: null
+        });
+      }
+    }
+  }
+
+  // --- REAL WALKABLE & DRIVABLE WEST-EAST SF BAY AREA BRIDGES (I-80 BAY BRIDGE WEST/EAST SAS, I-580 RICHMOND-SAN RAFAEL, CA-92 SAN MATEO, CA-84 DUMBARTON!) ---
+  function drawIsoBayBridgePart3D(ctx, part, spanKind, ox, oz, opts, camX, camZ, time) {
+    const o = opts || {};
+    const isNight = Boolean(o.isNight);
+    const deckY = typeof o.deckY === "number" ? o.deckY : 44;
+    const zNorth = oz + 274;
+    const zSouth = oz + 726;
+    const cPt = projectIso(ox + 640, oz + 500, deckY + 90, camX, camZ);
+    const zp = getZoomCullPad();
+    if (cPt.sx < -980 - zp.x || cPt.sx > VIEW_W + 980 + zp.x || cPt.sy < -720 - zp.y || cPt.sy > VIEW_H + 720 + zp.y) return;
+
+    const isWestBay = spanKind === "bay_west";
+    const isEastSas = spanKind === "bay_east_sas";
+    const isRichmond = spanKind === "richmond_truss";
+    const isSanMateo = spanKind === "san_mateo_span";
+    const steelTop = isEastSas ? "#f8fafc" : isRichmond ? "#5eead4" : isWestBay ? "#e2e8f0" : "#cbd5e1";
+    const steelU = isEastSas ? "#e2e8f0" : isRichmond ? "#0f766e" : isWestBay ? "#94a3b8" : "#94a3b8";
+    const steelV = isEastSas ? "#94a3b8" : isRichmond ? "#115e59" : isWestBay ? "#475569" : "#64748b";
+    const cableCol = isEastSas ? "#f8fafc" : "#cbd5e1";
+
+    if (part === "north_side" || part === "south_side") {
+      const sideZ = part === "north_side" ? zNorth : zSouth;
+      // 1. Underwater Steel Box Girder & Bay Bridge Railing along the elevated wy=44 deck
+      drawIsoTexturedBox(ctx, ox + 16, sideZ - 6, deckY - 12, 1248, 12, 12, {
+        topMat: steelU, wallUMat: steelU, wallVMat: steelV, shadow: false, relief: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, ox + 16, sideZ - 4, deckY + 12, 1248, 8, 5, {
+        topMat: steelTop, wallUMat: steelU, wallVMat: steelV, shadow: false, relief: false
+      }, camX, camZ);
+
+      if (isWestBay) {
+        // I-80 SF-OAKLAND BAY BRIDGE WESTERN SPAN: Twin Silver Art Deco Suspension Towers + Animated "Bay Lights" LED Cables!
+        const t1x = ox + 340, t2x = ox + 940;
+        const tTop = deckY + 296;
+        const cY = (x) => {
+          if (x <= t1x) return deckY + 24 + (tTop - deckY - 24) * Math.pow(Math.max(0, (x - ox) / 340), 1.45);
+          if (x >= t2x) return deckY + 24 + (tTop - deckY - 24) * Math.pow(Math.max(0, (ox + 1280 - x) / 340), 1.45);
+          const f = (x - (ox + 640)) / 300;
+          return deckY + 48 + (tTop - deckY - 48) * f * f;
+        };
+        // Vertical suspender cables (with shimmering animated white LED "The Bay Lights" at night!)
+        ctx.save();
+        for (let xs = ox + 36; xs <= ox + 1244; xs += 26) {
+          if (Math.abs(xs - t1x) < 22 || Math.abs(xs - t2x) < 22) continue;
+          const cy = cY(xs);
+          const pT = projectIso(xs, sideZ, cy, camX, camZ);
+          const pB = projectIso(xs, sideZ, deckY + 14, camX, camZ);
+          const wave = isNight ? 0.55 + 0.45 * Math.sin((time || 0) * 0.005 + xs * 0.025) : 0.72;
+          ctx.strokeStyle = isNight ? `rgba(224, 242, 254, ${wave.toFixed(2)})` : "rgba(148, 163, 184, 0.85)";
+          ctx.lineWidth = isNight ? 1.9 : 1.4;
+          ctx.beginPath(); ctx.moveTo(pT.sx, pT.sy); ctx.lineTo(pB.sx, pB.sy); ctx.stroke();
+        }
+        ctx.restore();
+        for (const tx of [t1x, t2x]) {
+          drawIsoTexturedBox(ctx, tx - 16, sideZ - 16, -14, 32, 32, deckY + 14, {
+            topMat: "#cbd5e1", wallUMat: "#94a3b8", wallVMat: "#475569", shadow: false, relief: false
+          }, camX, camZ);
+          drawIsoTexturedBox(ctx, tx - 11, sideZ - 11, deckY, 22, 22, 296, {
+            topMat: steelTop, wallUMat: steelU, wallVMat: steelV, shadow: false, relief: false
+          }, camX, camZ);
+        }
+        ctx.save();
+        ctx.strokeStyle = "#475569"; ctx.lineWidth = 6.8; ctx.lineCap = "round";
+        ctx.beginPath();
+        for (let xc = ox; xc <= ox + 1280; xc += 20) {
+          const pt = projectIso(xc, sideZ, cY(xc), camX, camZ);
+          if (xc === ox) ctx.moveTo(pt.sx, pt.sy); else ctx.lineTo(pt.sx, pt.sy);
+        }
+        ctx.stroke();
+        ctx.strokeStyle = cableCol; ctx.lineWidth = 3.8; ctx.stroke();
+        ctx.restore();
+      } else if (isEastSas) {
+        // I-80 BAY BRIDGE EASTERN SELF-ANCHORED SUSPENSION (SAS): Iconic Gleaming White Single Tower (525 ft)!
+        const tx = ox + 580;
+        const tTop = deckY + 324;
+        const cY = (x) => {
+          const distN = x <= tx ? (tx - x) / 560 : (x - tx) / 680;
+          return deckY + 34 + (tTop - deckY - 34) * Math.pow(Math.max(0, 1 - distN), 1.65);
+        };
+        ctx.save();
+        ctx.strokeStyle = isNight ? "rgba(224, 242, 254, 0.88)" : "rgba(241, 245, 249, 0.85)";
+        ctx.lineWidth = 1.6;
+        for (let xs = ox + 40; xs <= ox + 1240; xs += 30) {
+          if (Math.abs(xs - tx) < 26) continue;
+          const pT = projectIso(xs, sideZ, cY(xs), camX, camZ);
+          const pB = projectIso(xs, sideZ, deckY + 14, camX, camZ);
+          ctx.beginPath(); ctx.moveTo(pT.sx, pT.sy); ctx.lineTo(pB.sx, pB.sy); ctx.stroke();
+        }
+        ctx.restore();
+        if (part === "north_side") {
+          // Single central sculptural white SAS spire anchored beside the median!
+          drawIsoTexturedBox(ctx, tx - 14, oz + 486, -14, 28, 28, deckY + 338, {
+            topMat: "#ffffff", wallUMat: "#f8fafc", wallVMat: "#cbd5e1", shadow: false, relief: false
+          }, camX, camZ);
+        }
+        ctx.save();
+        ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 6.2;
+        ctx.beginPath();
+        for (let xc = ox + 20; xc <= ox + 1260; xc += 20) {
+          const pt = projectIso(xc, sideZ, cY(xc), camX, camZ);
+          if (xc === ox + 20) ctx.moveTo(pt.sx, pt.sy); else ctx.lineTo(pt.sx, pt.sy);
+        }
+        ctx.stroke();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3.6; ctx.stroke();
+        ctx.restore();
+      } else if (isRichmond) {
+        // I-580 RICHMOND-SAN RAFAEL BRIDGE: Signature Teal-Green Double-Deck Steel Cantilever Truss!
+        ctx.save();
+        ctx.strokeStyle = "#14b8a6";
+        ctx.lineWidth = 3.2;
+        for (let xt = ox + 40; xt < ox + 1200; xt += 80) {
+          const hTr = 72 + Math.sin(((xt - ox) / 1280) * Math.PI) * 52;
+          const pBL = projectIso(xt, sideZ, deckY + 10, camX, camZ);
+          const pBR = projectIso(xt + 80, sideZ, deckY + 10, camX, camZ);
+          const pTop = projectIso(xt + 40, sideZ, deckY + hTr, camX, camZ);
+          ctx.beginPath();
+          ctx.moveTo(pBL.sx, pBL.sy); ctx.lineTo(pTop.sx, pTop.sy); ctx.lineTo(pBR.sx, pBR.sy);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else {
+        // CA-92 SAN MATEO-HAYWARD & CA-84 DUMBARTON: Sleek Concrete Bay Bridge Piers & High-Rise Lampposts!
+        for (let xp = ox + 160; xp <= ox + 1120; xp += 320) {
+          drawIsoTexturedBox(ctx, xp - 12, sideZ - 12, -14, 24, 24, deckY + 14, {
+            topMat: "#e2e8f0", wallUMat: "#cbd5e1", wallVMat: "#64748b", shadow: false, relief: false
+          }, camX, camZ);
+        }
+        if (isSanMateo && part === "north_side") {
+          for (let xl = ox + 120; xl <= ox + 1160; xl += 260) {
+            const pB = projectIso(xl, sideZ, deckY + 16, camX, camZ);
+            const pT = projectIso(xl, sideZ, deckY + 56, camX, camZ);
+            ctx.save();
+            ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.moveTo(pB.sx, pB.sy); ctx.lineTo(pT.sx, pT.sy); ctx.stroke();
+            ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(pT.sx, pT.sy, 3.2, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+        }
+      }
+      return;
+    }
+
+    if (part === "portal") {
+      // Overhead X-braced steel portals + crisp Bay Bridge sign plaque high above wy=44 roadway!
+      if (isWestBay) {
+        for (const tx of [ox + 340, ox + 940]) {
+          for (const py of [deckY + 148, deckY + 216, deckY + 278]) {
+            drawIsoTexturedBox(ctx, tx - 7, zNorth + 6, py, 14, zSouth - zNorth - 12, 13, {
+              topMat: steelTop, wallUMat: steelU, wallVMat: steelV, shadow: false, relief: false
+            }, camX, camZ);
+          }
+        }
+      }
+      if (o.label && window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+        const signY = isWestBay ? deckY + 324 : isEastSas ? deckY + 356 : isRichmond ? deckY + 148 : deckY + 96;
+        const pPt = projectIso(ox + 640, oz + 500, signY, camX, camZ);
+        const bw = Math.max(195, o.label.length * 7.1 + 26);
+        const rimCol = isWestBay || isEastSas ? "#38bdf8" : isRichmond ? "#2dd4bf" : "#facc15";
+        window.ZCR.drawRoundedBox(ctx, pPt.sx - bw * 0.5, pPt.sy - 13, bw, 25, 6, "rgba(15, 23, 42, 0.92)", rimCol, 1.9);
+        window.ZCR.drawCrispText(ctx, o.label, pPt.sx, pPt.sy + 4, {
+          size: 10.8, align: "center", family: window.ZCR.FONT_MONO, color: "#f8fafc", outline: null
+        });
+      }
+    }
+  }
+
+  // --- ICONIC ALCATRAZ ISLAND ("THE ROCK") & LIGHTHOUSE IN CENTRAL SAN FRANCISCO BAY! ---
+  function drawIsoAlcatrazIsland3D(ctx, wx, wz, camX, camZ, time) {
+    const cPt = projectIso(wx, wz, 40, camX, camZ);
+    const zp = getZoomCullPad();
+    if (cPt.sx < -420 - zp.x || cPt.sx > VIEW_W + 420 + zp.x || cPt.sy < -320 - zp.y || cPt.sy > VIEW_H + 320 + zp.y) return;
+    // Rocky Sandstone Island Base rising from Central SF Bay
+    drawIsoTexturedBox(ctx, wx - 170, wz - 90, -10, 340, 180, 26, {
+      topMat: "#57534e", wallUMat: "#78716c", wallVMat: "#44403c", shadow: false, relief: false
+    }, camX, camZ);
+    drawIsoTexturedBox(ctx, wx - 130, wz - 64, 16, 260, 128, 22, {
+      topMat: "#4d7c0f", wallUMat: "#78716c", wallVMat: "#57534e", shadow: false, relief: false
+    }, camX, camZ);
+    // Historic Alcatraz Concrete Cellhouse & Iconic White Octagonal Lighthouse + Rotating Beam!
+    drawIsoTexturedBox(ctx, wx - 86, wz - 32, 38, 152, 64, 42, {
+      topMat: "#94a3b8", wallUMat: "#e2e8f0", wallVMat: "#94a3b8", windows: true, shadow: false, relief: false
+    }, camX, camZ);
+    drawIsoTexturedBox(ctx, wx + 72, wz - 14, 38, 22, 22, 118, {
+      topMat: "#1e293b", wallUMat: "#f8fafc", wallVMat: "#cbd5e1", shadow: false, relief: false
+    }, camX, camZ);
+    const lTop = projectIso(wx + 83, wz - 3, 160, camX, camZ);
+    ctx.save();
+    const ang = ((time || 0) * 0.0016) % (Math.PI * 2);
+    ctx.fillStyle = "rgba(254, 240, 138, 0.28)";
+    ctx.beginPath();
+    ctx.moveTo(lTop.sx, lTop.sy);
+    ctx.lineTo(lTop.sx + Math.cos(ang - 0.14) * 140, lTop.sy + Math.sin(ang - 0.14) * 58);
+    ctx.lineTo(lTop.sx + Math.cos(ang + 0.14) * 140, lTop.sy + Math.sin(ang + 0.14) * 58);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#fef08a";
+    ctx.beginPath(); ctx.arc(lTop.sx, lTop.sy, 5.2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    if (window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+      const pPt = projectIso(wx, wz, 192, camX, camZ);
+      window.ZCR.drawRoundedBox(ctx, pPt.sx - 86, pPt.sy - 11, 172, 22, 5, "rgba(15, 23, 42, 0.90)", "#38bdf8", 1.6);
+      window.ZCR.drawCrispText(ctx, "🏝️ ALCATRAZ ISLAND • SF BAY", pPt.sx, pPt.sy + 4, {
+        size: 10, align: "center", family: window.ZCR.FONT_MONO, color: "#e0f2fe", outline: null
+      });
+    }
+  }
+
   // --- AUTHENTIC 3D SWISS STREET-NAME SIGNPOST & DIRECTIONAL ROAD SIGNS (STRASSENSCHILDER, WEGWEISER & 50 KM/H ROUNDEL!) ---
   function drawIsoSwissRoadSign3D(ctx, wx, wz, spec, camX, camZ, time) {
     const camZoom = getCameraZoom();
@@ -18102,7 +18586,9 @@
     "beijing_wukesong", "beijing_dongzhimen", "beijing_yizhuang",
     "beijing_xidan", "beijing_caoqiao", "beijing_fangshan",
     // === GLOBAL CIVIC & INSTITUTIONAL FULL-BLOCK 3D ARCHITECTURE (UNIVERSITIES, HOSPITALS & MAJOR COMPANY HQs!) ===
-    "civic_university", "civic_hospital", "civic_company_hq"
+    "civic_university", "civic_hospital", "civic_company_hq",
+    // === SF BAY AREA EXPANDED 28x26 LANDMARKS (PRESIDIO / PALACE OF FINE ARTS, MARIN HEADLANDS, UC BERKELEY CAMPANILE & OAKLAND TRIBUNE!) ===
+    "golden_gate", "marin_headlands", "berkeley_campanile", "oakland_tribune"
   ]);
 
   function drawIsoFullBlockLandmark3D(ctx, style, bx, bz, bw, bd, bh, opts, camX, camZ, time) {
@@ -20397,6 +20883,92 @@
     }
 
     // === 21b. GLOBAL FULL-BLOCK 3D UNIVERSITIES, HOSPITALS & MAJOR COMPANY HQs (ALL 31 CITIES + BAY AREA + SWITZERLAND!) ===
+    if (style === "golden_gate") {
+      // SF PRESIDIO, PALACE OF FINE ARTS ROTUNDA & GOLDEN GATE BRIDGE WELCOME PAVILION (directing players NORTH onto the real 2-tile bridge!)
+      drawPlazaBase("#2f6e3a", "#14532d", 0);
+      drawPlazaBase("#e7e5e4", "#94a3b8", 12);
+      // Warm Ochre Greco-Roman Palace of Fine Arts Colonnade Pavilion + Classical Rotunda Dome!
+      drawIsoTexturedBox(ctx, bx + 20, bz + 26, 0, bw - 40, bd - 44, 112, {
+        topMat: "#d97706", wallUMat: "#fde68a", wallVMat: "#d97706", doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, cx - 72, cz - 46, 112, 144, 92, 62, {
+        topMat: "#c2410c", wallUMat: "#fed7aa", wallVMat: "#c2410c", shadow: false
+      }, camX, camZ);
+      const rotC = projectIso(cx, cz, 212, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#b45309"; ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.ellipse(rotC.sx, rotC.sy, 68, 30, 0, Math.PI, Math.PI * 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 248, o.label || "🏛️ PRESIDIO & FORT POINT • GOLDEN GATE ▲ NORTH", "#f97316", "#ffedd5");
+      return;
+    }
+
+    if (style === "marin_headlands") {
+      // MARIN HEADLANDS BATTERY SPENCER OVERLOOK, SAUSALITO CEDAR PAVILION & MUIR WOODS COASTAL REDWOODS!
+      drawPlazaBase("#166534", "#14532d", 0);
+      drawIsoTexturedBox(ctx, bx + 22, bz + 24, 0, bw - 44, bd - 42, 116, {
+        topMat: "#78350f", wallUMat: "chalet_timber", wallVMat: "#57534e", doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Battery Spencer Concrete Overlook Deck & Giant Coastal Redwoods
+      drawIsoTexturedBox(ctx, bx + 34, bz + 34, 116, 128, 72, 26, {
+        topMat: "#cbd5e1", wallUMat: "#94a3b8", wallVMat: "#64748b", shadow: false
+      }, camX, camZ);
+      for (const [rx, rz, rh] of [[bx + bw - 68, cz - 14, 210], [bx + bw - 108, cz + 14, 184]]) {
+        const bPt = projectIso(rx, rz, 116, camX, camZ);
+        const tPt = projectIso(rx, rz, rh, camX, camZ);
+        ctx.save();
+        ctx.fillStyle = "#14532d"; ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(tPt.sx, tPt.sy); ctx.lineTo(bPt.sx - 24, bPt.sy); ctx.lineTo(bPt.sx + 24, bPt.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      drawPlaque(cx, cz, 238, o.label || "🌉 MARIN HEADLANDS • SAUSALITO", "#22c55e", "#dcfce7");
+      return;
+    }
+
+    if (style === "berkeley_campanile") {
+      // UC BERKELEY: DOE MEMORIAL LIBRARY + ICONIC 307-FT WHITE GRANITE SATHER TOWER (CAMPANILE)!
+      drawPlazaBase("#15803d", "#14532d", 0);
+      drawPlazaBase("#e2e8f0", "#94a3b8", 12);
+      drawIsoTexturedBox(ctx, bx + 22, bz + 24, 0, bw - 44, bd - 40, 118, {
+        topMat: "#94a3b8", wallUMat: "#f8fafc", wallVMat: "#cbd5e1", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Soaring 307-ft Raymond Granite Sather Tower (Campanile) with Belfry Arches & Bronze Spire!
+      drawIsoTexturedBox(ctx, cx - 28, cz - 24, 118, 56, 48, 224, {
+        topMat: "#facc15", wallUMat: "#f8fafc", wallVMat: "#cbd5e1", shadow: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, cx - 22, cz - 18, 342, 44, 36, 40, {
+        topMat: "#0f766e", wallUMat: "#1e3a8a", wallVMat: "#172554", shadow: false
+      }, camX, camZ);
+      const spB = projectIso(cx, cz, 382, camX, camZ);
+      const spT = projectIso(cx, cz, 434, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#15803d"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(spT.sx, spT.sy); ctx.lineTo(spB.sx - 20, spB.sy); ctx.lineTo(spB.sx + 20, spB.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 456, o.label || "🎓 UC BERKELEY • SATHER TOWER", "#facc15", "#fef08a");
+      return;
+    }
+
+    if (style === "oakland_tribune") {
+      // OAKLAND DOWNTOWN: HISTORIC 1923 TERRACOTTA OAKLAND TRIBUNE TOWER & LAKE MERRITT PERGOLA!
+      drawPlazaBase("#334155", "#0f172a", 0);
+      drawIsoTexturedBox(ctx, bx + 20, bz + 22, 0, bw - 40, bd - 38, 134, {
+        topMat: "#78350f", wallUMat: "#fed7aa", wallVMat: "#c2410c", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, cx - 44, cz - 34, 134, 88, 68, 178, {
+        topMat: "#0f766e", wallUMat: "#fdba74", wallVMat: "#9a3412", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      // Iconic Green Copper Steep Pyramid Roof & Glowing Red TRIBUNE Sign
+      const rb = projectIso(cx, cz, 312, camX, camZ);
+      const rt = projectIso(cx, cz, 372, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#0d9488"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(rt.sx, rt.sy); ctx.lineTo(rb.sx - 36, rb.sy); ctx.lineTo(rb.sx + 36, rb.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 394, o.label || "🌳 OAKLAND TRIBUNE & LAKE MERRITT", "#f59e0b", "#fef3c7");
+      return;
+    }
+
     if (style === "civic_university") {
       // Grand Neoclassical Academic Quadrangle: manicured lawn terrace, sandstone/brick main hall, Ionic portico columns, scholarly dome & clocktower!
       const acc = o.accent || "#1d4ed8";
@@ -23556,6 +24128,9 @@
     drawIsoAirportBusBay3D,
     drawIsoAirportSecurityFence3D,
     drawIsoSwissBridgeSide3D,
+    drawIsoGoldenGateBridgePart3D,
+    drawIsoBayBridgePart3D,
+    drawIsoAlcatrazIsland3D,
     drawIsoSwissRoadSign3D,
     drawIsoTramStopShelter3D,
     drawIsoSwissTrafficIsland3D,

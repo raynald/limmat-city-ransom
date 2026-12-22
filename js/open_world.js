@@ -20,10 +20,10 @@
   const SWISS_WORLD_W = TILE_W * SWISS_GRID_COLS; // 76,800 continuous world X units (True WGS84 Switzerland 1.58:1 proportion — GR #1, BE #2, VS #3, VD #4, TI #5, compact North-Central ZH!)
   const SWISS_WORLD_H = TILE_H * SWISS_GRID_ROWS; // 39,520 continuous world Z units (Authentic proportional size for ALL 26 Swiss cantons!)
 
-  const BAY_GRID_COLS = 18;
-  const BAY_GRID_ROWS = 16;
-  const BAY_WORLD_W = TILE_W * BAY_GRID_COLS;     // 23,040 continuous world X units (4x area! Full Pacific Ocean, SF Peninsula, Giant SF Bay & East Bay!)
-  const BAY_WORLD_H = TILE_H * BAY_GRID_ROWS;     // 16,640 continuous world Z units (Marin/Golden Gate -> SF -> SFO -> Peninsula -> Silicon Valley -> San Jose!)
+  const BAY_GRID_COLS = 28;
+  const BAY_GRID_ROWS = 26;
+  const BAY_WORLD_W = TILE_W * BAY_GRID_COLS;     // 35,840 continuous world X units (True WGS84 SF Bay Area: Pacific Ocean, Marin, Golden Gate Strait, SF Peninsula, Central & South SF Bay, East Bay & Silicon Valley!)
+  const BAY_WORLD_H = TILE_H * BAY_GRID_ROWS;     // 27,040 continuous world Z units (San Pablo Bay / Marin Headlands -> Golden Gate -> SF / Oakland -> SFO / OAK -> Mid-Bay -> Silicon Valley -> San Jose!)
 
   function isSwissHighAlpsCell(c, r) {
     return r >= 23 || (c >= 43 && r >= 17) || (c >= 22 && c <= 42 && r >= 20);
@@ -32,13 +32,14 @@
     return c <= 19 && r <= 15;
   }
   function isBayAreaRedwoodsCell(c, r) {
-    return c <= 3 && r >= 4;
+    return (c >= 3 && c <= 6 && r >= 0 && r <= 3) || (c >= 5 && c <= 13 && r >= 16 && r <= 25);
   }
   function isBayAreaGoldenHillsCell(c, r) {
-    return c >= 12 || r <= 1;
+    return (c >= 3 && c <= 6 && r <= 3) || (c >= 15 && r <= 10) || (c >= 21 && r >= 11);
   }
   function isBayAreaHillsCell(c, r) {
-    return c <= 3 || c >= 12 || r <= 1 || (c >= 10 && r >= 14);
+    if (c === 10 && r === 7) return false; // Dry Yerba Buena / Treasure Island in Central SF Bay!
+    return isBayAreaRedwoodsCell(c, r) || isBayAreaGoldenHillsCell(c, r);
   }
 
   // Active Open-World Region Dimensions (atomically switched by setOpenWorldRegion("switzerland" | "bay_area")!)
@@ -369,7 +370,7 @@
   // - Switzerland: Zürich Tram Stops (NOT Google/Hönggerberg/Uetliberg/Sihlwald), Basel, Bern City, Genève
   // - SF Bay Area: SF Cable Car / Muni Metro (132, 133, 134) & Silicon Valley VTA Light Rail (137, 138, 139) — NOT SFO, Sand Hill Rd, Palo Alto, or Cupertino!
   const BAY_TRAM_ZONES = new Set([132, 133, 134, 137, 138, 139]);
-  const BAY_AREA_ZONE_IDS = new Set([22, 23, 132, 133, 134, 135, 136, 137, 138, 139, 142, 143, 145, 146]);
+  const BAY_AREA_ZONE_IDS = new Set([22, 23, 132, 133, 134, 135, 136, 137, 138, 139, 142, 143, 145, 146, 149, 150, 151, 152]);
 
   // =========================================================================
   // REAL METROPOLITAN CONFIGURATIONS FOR ALL 31 GLOBAL WORLD CITIES!
@@ -858,10 +859,10 @@
     105: { name: "LAGO MAGGIORE", color: "#0284c7" },
     16:  { name: "LAGO DI LUGANO", color: "#0284c7" },
     17:  { name: "LAGO DI LUGANO", color: "#0284c7" },
-    // SF Bay Area Waterfront Hubs (San Francisco Bay, Golden Gate Strait, SFO Runway 28L/28R & Shoreline!)
-    132: { name: "GOLDEN GATE & SF BAY", color: "#0369a1", bridgeName: "🌉 GOLDEN GATE APPROACH" },
-    134: { name: "SF BAY • BAY BRIDGE", color: "#0284c7", bridgeName: "🌉 I-80 BAY BRIDGE" },
+    // SF Bay Area Waterfront Hubs (SFO Bayfront Runway 28L/28R, OAK Bayfront Runway 12/30 & Half Moon Bay Pacific Surf!
+    // Note: SF Presidio 132 borders open Golden Gate Strait to the NORTH (5,6)/(5,5), SF SoMa 134 borders open SF Bay & I-80 Bay Bridge to the EAST (9..12,7), and Marin 149 borders open Golden Gate Strait to the SOUTH!)
     22:  { name: "SF BAY • SFO RWY 28L/28R", color: "#0284c7", bridgeName: "✈️ SFO BAY CAUSEWAY", isAirportRunway: true },
+    152: { name: "SF BAY • OAK RWY 12/30", color: "#0284c7", bridgeName: "✈️ OAK BAYFRONT APRON", isAirportRunway: true },
     142: { name: "PACIFIC OCEAN • MAVERICKS SURF", color: "#0369a1", bridgeName: "🌊 PILLAR POINT PIER" }
   };
 
@@ -909,8 +910,12 @@
     108: { style: "jura",       label: "🌲 JURA RIDGE", h: 460 },
     67:  { style: "jura",       label: "🌲 JURA CREST", h: 480 },
     90:  { style: "jura",       label: "🌲 JURA CREST", h: 480 },
-    // SF Bay Area Coastal Foothills & Ranges (Marin Headlands, San Bruno Mtn, Santa Cruz Mountains, Mission Peak, Mt. Hamilton!)
-    132: { style: "bay_hills",  label: "⛰️ MARIN HEADLANDS", h: 480 },
+    // SF Bay Area Coastal Foothills & Ranges (Marin Headlands, Mt. Tamalpais, Berkeley Hills, Mt. Diablo, San Bruno Mtn, Santa Cruz Mountains, Mission Peak, Mt. Hamilton!)
+    132: { style: "bay_hills",  label: "⛰️ MARIN HEADLANDS & PRESIDIO", h: 480 },
+    149: { style: "bay_hills",  label: "⛰️ MT. TAMALPAIS & MARIN HEADLANDS", h: 520 },
+    150: { style: "bay_hills",  label: "⛰️ BERKELEY HILLS • GRIZZLY PEAK", h: 490 },
+    151: { style: "bay_hills",  label: "⛰️ OAKLAND HILLS & MT. DIABLO", h: 520 },
+    152: { style: "bay_hills",  label: "⛰️ OAKLAND HILLS • REDWOOD PEAK", h: 480 },
     22:  { style: "bay_hills",  label: "⛰️ SAN BRUNO MTN", h: 460 },
     135: { style: "bay_redwood",label: "🌲 SANTA CRUZ MTNS", h: 500 },
     136: { style: "bay_hills",  label: "⛰️ STANFORD FOOTHILLS", h: 460 },
@@ -954,16 +959,22 @@
     "9_17":  { style: "jura",       label: "🌲 CREUX DU VAN • JURA", h: 470 }
   };
   const NAMED_WILDERNESS_MOUNTAINS_BAY = {
-    "2_0":   { style: "bay_hills",  label: "⛰️ MARIN HEADLANDS", h: 490 },
-    "3_0":   { style: "bay_hills",  label: "⛰️ MOUNT TAMALPAIS", h: 510 },
-    "0_10":  { style: "bay_redwood",label: "🌲 SANTA CRUZ MTNS", h: 500 },
-    "0_12":  { style: "bay_redwood",label: "🌲 BLACK MTN • SANTA CRUZ", h: 500 },
-    "0_14":  { style: "bay_redwood",label: "🌲 BIG BASIN REDWOOD RIDGE", h: 490 },
-    "2_14":  { style: "bay_redwood",label: "🌲 LOMA PRIETA 3,786 ft", h: 520 },
-    "12_8":  { style: "bay_hills",  label: "🥾 MISSION PEAK 2,517 ft", h: 520, summitPole: true },
-    "14_10": { style: "bay_hills",  label: "⛰️ SUNOL REGIONAL HILLS", h: 500 },
-    "10_14": { style: "bay_hills",  label: "⛰️ MOUNT HAMILTON 4,265 ft", h: 550, observatory: true },
-    "12_14": { style: "bay_hills",  label: "⛰️ DIABLO RANGE", h: 530 }
+    "3_0":   { style: "bay_hills",   label: "⛰️ MOUNT TAMALPAIS 2,571 ft", h: 540 },
+    "4_1":   { style: "bay_redwood", label: "🌲 MUIR WOODS REDWOODS", h: 500 },
+    "4_3":   { style: "bay_hills",   label: "⛰️ MARIN HEADLANDS • HAWK HILL", h: 510 },
+    "6_8":   { style: "bay_hills",   label: "⛰️ TWIN PEAKS 925 ft • SF", h: 480 },
+    "6_11":  { style: "bay_hills",   label: "⛰️ SAN BRUNO MOUNTAIN 1,314 ft", h: 490 },
+    "6_17":  { style: "bay_redwood", label: "🌲 MONTARA & CRYSTAL SPRINGS RIDGE", h: 500 },
+    "8_21":  { style: "bay_redwood", label: "🌲 SANTA CRUZ MTNS • SKYLINE", h: 510 },
+    "10_22": { style: "bay_redwood", label: "🌲 BLACK MOUNTAIN 2,812 ft", h: 515 },
+    "13_24": { style: "bay_redwood", label: "🌲 LOMA PRIETA 3,786 ft", h: 540 },
+    "15_4":  { style: "bay_hills",   label: "⛰️ BERKELEY HILLS • GRIZZLY PEAK", h: 500 },
+    "17_6":  { style: "bay_redwood", label: "🌲 OAKLAND REDWOOD REGIONAL HILLS", h: 495 },
+    "23_5":  { style: "bay_hills",   label: "⛰️ MOUNT DIABLO 3,849 ft", h: 575 },
+    "24_15": { style: "bay_hills",   label: "🥾 MISSION PEAK 2,517 ft", h: 530, summitPole: true },
+    "24_18": { style: "bay_hills",   label: "⛰️ SUNOL REGIONAL WILDERNESS", h: 505 },
+    "25_22": { style: "bay_hills",   label: "⛰️ MOUNT HAMILTON 4,265 ft", h: 570, observatory: true },
+    "25_24": { style: "bay_hills",   label: "⛰️ DIABLO RANGE FOOTHILLS", h: 530 }
   };
 
   // Real Expansive Multi-Tile Natural Swiss Lakes occupying scenic countryside cells on the proportional 60x38 Swiss grid!
@@ -1005,48 +1016,63 @@
     "33_14": { name: "ZUGERSEE", color: "#0369a1" }
   };
 
-  // Real Geographic Pacific Ocean & Vast San Francisco Bay Water Cells on the Expanded 18x16 SF Bay Area Open-World Map!
-  const BAY_AREA_WATER_CELLS = {
-    "0_0": { name: "PACIFIC OCEAN", color: "#0c4a6e" }, "1_0": { name: "PACIFIC OCEAN", color: "#0c4a6e" },
-    "0_1": { name: "PACIFIC OCEAN", color: "#0c4a6e" }, "1_1": { name: "PACIFIC OCEAN", color: "#0c4a6e" },
-    "0_2": { name: "PACIFIC OCEAN", color: "#0c4a6e" }, "1_2": { name: "PACIFIC OCEAN", color: "#0c4a6e" },
-    "0_3": { name: "PACIFIC OCEAN", color: "#0c4a6e" }, "1_3": { name: "PACIFIC OCEAN", color: "#0c4a6e" },
-    "0_4": { name: "PACIFIC OCEAN", color: "#0c4a6e" }, "1_4": { name: "PACIFIC OCEAN", color: "#0c4a6e" },
-    "0_5": { name: "PACIFIC OCEAN", color: "#0c4a6e" }, "1_5": { name: "PACIFIC OCEAN", color: "#0c4a6e" },
-    "0_6": { name: "PACIFIC OCEAN", color: "#0c4a6e" }, "1_6": { name: "PACIFIC OCEAN", color: "#0c4a6e" },
-    "0_7": { name: "PACIFIC OCEAN", color: "#0c4a6e" }, "1_7": { name: "PACIFIC OCEAN", color: "#0c4a6e" },
-    "4_0": { name: "GOLDEN GATE STRAIT", color: "#0369a1" }, "5_0": { name: "GOLDEN GATE STRAIT", color: "#0369a1" },
-    "4_1": { name: "GOLDEN GATE STRAIT", color: "#0369a1" }, "5_1": { name: "GOLDEN GATE STRAIT", color: "#0369a1" },
-    "6_0": { name: "NORTH SAN FRANCISCO BAY", color: "#0284c7" }, "7_0": { name: "NORTH SAN FRANCISCO BAY", color: "#0284c7" },
-    "8_0": { name: "NORTH SAN FRANCISCO BAY", color: "#0284c7" }, "9_0": { name: "NORTH SAN FRANCISCO BAY", color: "#0284c7" },
-    "6_1": { name: "NORTH SAN FRANCISCO BAY", color: "#0284c7" }, "7_1": { name: "NORTH SAN FRANCISCO BAY", color: "#0284c7" },
-    "8_1": { name: "NORTH SAN FRANCISCO BAY", color: "#0284c7" }, "9_1": { name: "NORTH SAN FRANCISCO BAY", color: "#0284c7" },
-    "6_2": { name: "SF BAY • I-80 BAY BRIDGE", color: "#0284c7" }, "7_2": { name: "SF BAY • TREASURE ISLAND", color: "#0284c7" },
-    "8_2": { name: "SF BAY • I-80 BAY BRIDGE", color: "#0284c7" }, "9_2": { name: "SF BAY • OAKLAND SPAN", color: "#0284c7" },
-    "6_3": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "7_3": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
-    "8_3": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "9_3": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
-    "6_4": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "7_4": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
-    "8_4": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "9_4": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
-    "10_4": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "11_4": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
-    "6_5": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "7_5": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
-    "8_5": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "9_5": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
-    "10_5": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "11_5": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
-    "6_6": { name: "SF BAY • CA-92 SAN MATEO", color: "#0284c7" }, "7_6": { name: "SF BAY • CA-92 SAN MATEO", color: "#0284c7" },
-    "8_6": { name: "SF BAY • CA-92 SAN MATEO", color: "#0284c7" }, "9_6": { name: "SF BAY • CA-92 SAN MATEO", color: "#0284c7" },
-    "10_6": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "11_6": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
-    "6_7": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "7_7": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
-    "8_7": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "9_7": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
-    "10_7": { name: "SAN FRANCISCO BAY", color: "#0284c7" }, "11_7": { name: "SAN FRANCISCO BAY", color: "#0284c7" },
-    "6_8": { name: "SF BAY • CA-84 DUMBARTON", color: "#0891b2" }, "7_8": { name: "SF BAY • CA-84 DUMBARTON", color: "#0891b2" },
-    "8_8": { name: "SF BAY • CA-84 DUMBARTON", color: "#0891b2" }, "9_8": { name: "SF BAY • CA-84 DUMBARTON", color: "#0891b2" },
-    "10_8": { name: "SF BAY • CA-84 DUMBARTON", color: "#0891b2" }, "11_8": { name: "SF BAY • CA-84 DUMBARTON", color: "#0891b2" },
-    "6_9": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" }, "7_9": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" },
-    "8_9": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" }, "9_9": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" },
-    "10_9": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" }, "11_9": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" },
-    "8_10": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" }, "9_10": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" },
-    "10_10": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" }, "8_11": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" },
-    "9_11": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" }, "10_11": { name: "SOUTH SAN FRANCISCO BAY", color: "#0891b2" }
-  };
+  // Real Geographic Pacific Ocean, Open Golden Gate Strait (NORTH of SF!), San Pablo Bay, Central SF Bay (with Alcatraz & dry Yerba Buena/Treasure Island!) & South Bay on the Expanded 28x26 WGS84 Map!
+  const BAY_AREA_WATER_CELLS = (() => {
+    const w = {};
+    const fill = (r, c0, c1, name, color) => {
+      for (let c = c0; c <= c1; c++) w[`${c}_${r}`] = { name, color };
+    };
+    // 1. Pacific Ocean curving naturally along Marin, SF Ocean Beach, Half Moon Bay & Santa Cruz Coast!
+    for (let r = 0; r <= 4; r++) fill(r, 0, 2, "PACIFIC OCEAN • MARIN COAST", "#0c4a6e");
+    fill(5, 0, 3, "PACIFIC OCEAN • OUTER BAR", "#0c4a6e");
+    fill(6, 0, 3, "PACIFIC OCEAN • LANDS END", "#0c4a6e");
+    for (let r = 7; r <= 9; r++) fill(r, 0, 3, "PACIFIC OCEAN • OCEAN BEACH", "#0c4a6e");
+    for (let r = 10; r <= 14; r++) fill(r, 0, 3, "PACIFIC OCEAN • PACIFICA", "#0c4a6e");
+    for (let r = 15; r <= 19; r++) fill(r, 0, 4, "PACIFIC OCEAN • HALF MOON BAY", "#0c4a6e");
+    fill(20, 0, 5, "PACIFIC OCEAN • SANTA CRUZ COAST", "#0c4a6e");
+    fill(21, 0, 6, "PACIFIC OCEAN • SANTA CRUZ COAST", "#0c4a6e");
+    fill(22, 0, 7, "PACIFIC OCEAN • MONTEREY BAY", "#0c4a6e");
+    fill(23, 0, 8, "PACIFIC OCEAN • MONTEREY BAY", "#0c4a6e");
+    fill(24, 0, 9, "PACIFIC OCEAN • MONTEREY BAY", "#0c4a6e");
+    fill(25, 0, 10, "PACIFIC OCEAN • MONTEREY BAY", "#0c4a6e");
+
+    // 2. San Pablo Bay & North Bay (between Marin Peninsula c=3..5 & East Bay Richmond/Berkeley c=12..13)
+    fill(0, 8, 11, "SAN PABLO BAY", "#0284c7");
+    fill(1, 7, 11, "SAN PABLO BAY", "#0284c7");
+    fill(2, 6, 11, "SAN PABLO BAY • I-580 RICHMOND BRIDGE", "#0284c7");
+    fill(3, 7, 11, "NORTH SAN FRANCISCO BAY", "#0284c7");
+    fill(4, 7, 11, "NORTH SAN FRANCISCO BAY • ANGEL ISLAND", "#0284c7");
+
+    // 3. OPEN GOLDEN GATE STRAIT (r=5..6 — DIRECTLY NORTH of San Francisco Presidio (5,7) & SOUTH of Marin Headlands (5,4)!)
+    fill(5, 4, 7, "GOLDEN GATE STRAIT", "#0369a1");
+    w["5_5"] = { name: "GOLDEN GATE STRAIT • NORTH SPAN", color: "#0369a1" };
+    w["8_5"] = { name: "ALCATRAZ ISLAND • CENTRAL SF BAY", color: "#0284c7" };
+    fill(5, 9, 11, "CENTRAL SAN FRANCISCO BAY", "#0284c7");
+    fill(6, 4, 7, "GOLDEN GATE STRAIT • FORT POINT", "#0369a1");
+    w["5_6"] = { name: "GOLDEN GATE STRAIT • SOUTH SPAN", color: "#0369a1" };
+    fill(6, 8, 11, "CENTRAL SAN FRANCISCO BAY", "#0284c7");
+
+    // 4. Central SF Bay & I-80 SF-Oakland Bay Bridge (r=7 — note (10,7) is intentionally DRY Yerba Buena / Treasure Island!)
+    w["9_7"] = { name: "SF BAY • I-80 BAY BRIDGE WEST", color: "#0284c7" };
+    w["11_7"] = { name: "SF BAY • I-80 BAY BRIDGE EAST SAS", color: "#0284c7" };
+    w["12_7"] = { name: "SF BAY • OAKLAND BAY BRIDGE", color: "#0284c7" };
+    fill(8, 9, 12, "CENTRAL SAN FRANCISCO BAY", "#0284c7");
+    fill(9, 9, 12, "CENTRAL SAN FRANCISCO BAY", "#0284c7");
+    fill(10, 9, 12, "CENTRAL SAN FRANCISCO BAY", "#0284c7");
+
+    // 5. Mid & South San Francisco Bay (SFO 8,13 on West Shore; OAK 15,10 on East Shore; CA-92 San Mateo Bridge on r=15; CA-84 Dumbarton Bridge on r=17!)
+    fill(11, 9, 15, "SAN FRANCISCO BAY", "#0284c7");
+    fill(12, 9, 15, "SAN FRANCISCO BAY", "#0284c7");
+    fill(13, 9, 16, "SAN FRANCISCO BAY", "#0284c7");
+    fill(14, 10, 17, "SAN FRANCISCO BAY", "#0284c7");
+    fill(15, 10, 17, "SF BAY • CA-92 SAN MATEO BRIDGE", "#0284c7");
+    fill(16, 13, 18, "SOUTH SAN FRANCISCO BAY", "#0891b2");
+    fill(17, 15, 19, "SF BAY • CA-84 DUMBARTON BRIDGE", "#0891b2");
+    fill(18, 16, 19, "SOUTH SAN FRANCISCO BAY", "#0891b2");
+    fill(19, 17, 19, "SOUTH SAN FRANCISCO BAY", "#0891b2");
+    fill(20, 18, 19, "SOUTH BAY • ALVISO SLOUGH", "#0891b2");
+    return w;
+  })();
 
   let COUNTRYSIDE_LAKES = SWISS_COUNTRYSIDE_LAKES;
 
@@ -1082,6 +1108,15 @@
       };
     }
     if (BAY_AREA_ZONE_IDS.has(zid)) {
+      if (zid === 149) {
+        return { agency: "GG Transit", network: "MARIN", tramName: "GG FERRY / BUS 130", tramCol: "#c0362c", tramDark: "#7c1d13", tramUpper: "#f8fafc", busName: "GOLDEN GATE TRANSIT 130", busCol: "#c0362c", busDark: "#7c1d13", busUpper: "#f8fafc", busStripe: "#facc15" };
+      }
+      if (zid === 150 || zid === 151) {
+        return { agency: "BART / AC", network: "EAST BAY", tramName: "BART EAST BAY", tramCol: "#0284c7", tramDark: "#0c4a6e", tramUpper: "#e2e8f0", busName: "AC TRANSIT LINE F", busCol: "#15803d", busDark: "#14532d", busUpper: "#f8fafc", busStripe: "#facc15" };
+      }
+      if (zid === 152) {
+        return { agency: "BART", network: "OAK", tramName: "BART OAK CONNECTOR", tramCol: "#0284c7", tramDark: "#0c4a6e", tramUpper: "#f8fafc", busName: "AC TRANSIT 73", busCol: "#15803d", busDark: "#14532d", busUpper: "#f8fafc", busStripe: "#facc15" };
+      }
       if (zid === 132 || zid === 133 || zid === 134) {
         return { agency: "MUNI", network: "SFMTA", tramName: "SF CABLE CAR / MUNI", tramCol: "#b91c1c", tramDark: "#7f1d1d", tramUpper: "#fef2f2", busName: "MUNI RAPID 14R", busCol: "#b91c1c", busDark: "#7f1d1d", busUpper: "#f8fafc", busStripe: "#facc15" };
       }
@@ -1204,9 +1239,9 @@
     // Authentic Real-Life SF Bay Area & Silicon Valley Street Names & Transit Stations!
     22:  { ew: "SFO Airport Blvd", ns: "US-101 Bayshore", stop: "SFO Int'l Terminal / BART" },
     23:  { ew: "One Apple Park Way", ns: "N Tantau Ave", stop: "Cupertino / Apple Park" },
-    132: { ew: "The Embarcadero", ns: "Market St", stop: "Embarcadero BART / Ferry" },
+    132: { ew: "Lincoln Blvd • Crissy Field", ns: "US-101 Golden Gate Plaza", stop: "Presidio / Golden Gate Bridge ▲" },
     133: { ew: "16th Street", ns: "Mission St", stop: "16th St Mission BART" },
-    134: { ew: "Townsend St", ns: "4th & King St", stop: "SF 4th & King Caltrain" },
+    134: { ew: "Howard St • I-80 Bay Bridge", ns: "The Embarcadero • 4th & King", stop: "Salesforce Transit / Ferry Bldg" },
     135: { ew: "Sand Hill Rd", ns: "Santa Cruz Ave", stop: "Sand Hill Rd / a16z" },
     136: { ew: "University Ave", ns: "El Camino Real", stop: "Palo Alto Caltrain" },
     137: { ew: "Amphitheatre Pkwy", ns: "Shoreline Blvd", stop: "Mountain View / Google" },
@@ -1214,8 +1249,12 @@
     139: { ew: "W Santa Clara St", ns: "Airport Blvd", stop: "San Jose Diridon / SJC" },
     142: { ew: "CA-92 San Mateo Rd", ns: "Pacific Coast Hwy 1", stop: "Half Moon Bay / Pillar Point" },
     143: { ew: "Stanford Ave Trailhead", ns: "Mission Blvd / I-680", stop: "Mission Peak / Warm Springs BART" },
-    145: { ew: "1 Hacker Way", ns: "Willow Rd • Bayfront Expy", stop: "Meta HQ / Menlo Park Shuttle" },
-    146: { ew: "45500 Fremont Blvd", ns: "Kato Rd • Deer Creek Rd", stop: "Tesla HQ / Warm Springs BART" }
+    145: { ew: "1 Hacker Way", ns: "Willow Rd • Bayfront Expy", stop: "Meta HQ / Dumbarton CA-84" },
+    146: { ew: "45500 Fremont Blvd", ns: "Kato Rd • I-880", stop: "Tesla HQ / Warm Springs BART" },
+    149: { ew: "Bridgeway Waterfront", ns: "Conzelman Rd • US-101", stop: "Sausalito Ferry / GG Transit 130" },
+    150: { ew: "Bancroft Way • University", ns: "Telegraph Ave • Shattuck", stop: "Downtown Berkeley BART" },
+    151: { ew: "14th St • I-80 Grand", ns: "Broadway • Telegraph", stop: "12th St Oakland City Ctr BART" },
+    152: { ew: "Airport Drive • Doolittle", ns: "I-880 Hegenberger Rd", stop: "OAK Airport BART Connector" }
   };
 
   function getDistrictStreetNames(zone, dist) {
@@ -1267,71 +1306,107 @@
     return Boolean(tr.atStationStop && (tr.waitTimer || 0) > 0);
   }
 
-  // === SF BAY AREA & SILICON VALLEY UNIFIED OPEN-WORLD MAP (Expanded 18x16 Real Geographic Bay Area Grid: 23,040 x 16,640 — 4x Area!) ===
-  // Pacific Ocean (col 0..1) | SF Peninsula & Foothills I-280 (col 2..3) | US-101 Bayshore & SFO / Caltrain Spine (col 4..6) | Vast SF Bay (col 6..11) | East Bay / Mission Peak / Fremont (col 10..16) | San Jose (col 8, row 14)!
+  // === TRUE-WGS84 SF BAY AREA & SILICON VALLEY UNIFIED OPEN-WORLD MAP (Expanded 28x26 Grid: 35,840 x 27,040!) ===
+  // Exact Real-World Geography:
+  //   - North Bay (Row 4): Marin Headlands & Sausalito (5,4) | UC Berkeley & Sather Tower (13,4) — linked via I-580 Richmond-San Rafael Bridge (6..11,2)!
+  //   - Open Golden Gate Strait (Rows 5..6): 2-Tile Walkable/Drivable US-101 Golden Gate Bridge (5,5 North Tower & 5,6 South Tower + Fort Point 1861) + Alcatraz Island (8,5)!
+  //   - San Francisco & East Bay Core (Row 7): SF Presidio/Fort Point (5,7) -> SF SoMa/Salesforce (8,7) -> 4-Tile I-80 Bay Bridge via dry Yerba Buena/Treasure Island (10,7) -> Oakland Downtown (13,7)!
+  //   - Mid-Bay & Coast (Rows 9..17): SF Mission (7,9), OAK Airport (15,10), SFO Airport (8,13), Half Moon Bay (5,15) -> CA-92 San Mateo Bridge (10..17,15), Meta HQ (14,17) -> CA-84 Dumbarton Bridge (15..19,17) -> Tesla Fremont (20,17) & Mission Peak (23,16)!
+  //   - Silicon Valley & San Jose (Rows 19..24): Sand Hill Rd a16z (11,19), Palo Alto/Stanford (14,19), Googleplex MTV (17,20), NVIDIA (20,22), Apple Park (17,23), San Jose SJC (22,24)!
   const BAY_AREA_GRID = [
-    // Row 2: San Francisco Peninsula Tip (Golden Gate / Embarcadero -> SoMa / YC / 4th & King Caltrain / Bay Bridge!)
-    { col: 2,  row: 2,  zoneId: 132, code: "SF-GG",  major: true },
-    { col: 4,  row: 2,  zoneId: 134, code: "SOMA",   major: true },
-    // Row 4: Central / South SF along US-101 & BART (Mission & Dogpatch Frontier AI Labs / Cerebral Valley!)
-    { col: 4,  row: 4,  zoneId: 133, code: "AI-SF" },
-    // Row 6: San Francisco Int'l Airport (SFO) on SF Bay & US-101 Bayshore (BART + Millbrae Caltrain!)
-    { col: 4,  row: 6,  zoneId: 22,  code: "SFO",    isAirport: true, major: true },
-    // Row 8: San Mateo Pacific Coast (Half Moon Bay / Mavericks Surf / Highway 1!)
-    { col: 0,  row: 8,  zoneId: 142, code: "HMB",    major: true },
-    // Row 10: Mid-Peninsula & North Silicon Valley (Sand Hill Rd a16z along I-280 -> Palo Alto / Stanford -> Mountain View Googleplex!) + East Bay Mission Peak (Fremont!)
-    { col: 2,  row: 10, zoneId: 135, code: "a16z" },
-    { col: 4,  row: 10, zoneId: 136, code: "PA/STF", major: true },
-    { col: 6,  row: 10, zoneId: 137, code: "MTV",    major: true },
-    { col: 12, row: 10, zoneId: 143, code: "PEAK",   major: true },
-    // Row 12: Heart of Silicon Valley (Meta/Facebook 1 Hacker Way -> Cupertino Apple Park -> Santa Clara NVIDIA HQ -> Tesla Fremont Gigafactory!)
-    { col: 2,  row: 12, zoneId: 145, code: "META",   major: true },
-    { col: 4,  row: 12, zoneId: 23,  code: "APPLE",  major: true },
-    { col: 6,  row: 12, zoneId: 138, code: "NVDA",   major: true },
-    { col: 10, row: 12, zoneId: 146, code: "TESLA",  major: true },
-    // Row 14: South Bay Hub (San Jose Diridon Caltrain/BART/VTA & Mineta SJC Int'l Airport!)
-    { col: 8,  row: 14, zoneId: 139, code: "SJC",    isAirport: true, major: true }
+    // Row 4: North Bay (Marin Headlands & Sausalito directly NORTH of Golden Gate Bridge!) + East Bay (UC Berkeley!)
+    { col: 5,  row: 4,  zoneId: 149, code: "MARIN",  major: true },
+    { col: 13, row: 4,  zoneId: 150, code: "BERK",   major: true },
+    // Row 7: San Francisco Peninsula North Tip (Presidio/Golden Gate South Approach -> SoMa/Salesforce/Ferry Bldg -> I-80 Bay Bridge -> Oakland!)
+    { col: 5,  row: 7,  zoneId: 132, code: "SF-GG",  major: true },
+    { col: 8,  row: 7,  zoneId: 134, code: "SOMA",   major: true },
+    { col: 13, row: 7,  zoneId: 151, code: "OAKL",   major: true },
+    // Row 9-10: Central SF Mission AI Labs + East Bay Oakland Int'l Airport (OAK)
+    { col: 7,  row: 9,  zoneId: 133, code: "AI-SF" },
+    { col: 15, row: 10, zoneId: 152, code: "OAK",    isAirport: true, major: true },
+    // Row 13: San Francisco Int'l Airport (SFO) on SF Bay & US-101 Bayshore
+    { col: 8,  row: 13, zoneId: 22,  code: "SFO",    isAirport: true, major: true },
+    // Row 15-16: San Mateo Pacific Coast (Half Moon Bay / Mavericks / CA-92) + East Bay Mission Peak (2,517 ft!)
+    { col: 5,  row: 15, zoneId: 142, code: "HMB",    major: true },
+    { col: 23, row: 16, zoneId: 143, code: "PEAK",   major: true },
+    // Row 17: Dumbarton Bridge Axis (Meta HQ Menlo Park <-> CA-84 Dumbarton Bridge <-> Tesla Fremont HQ!)
+    { col: 14, row: 17, zoneId: 145, code: "META",   major: true },
+    { col: 20, row: 17, zoneId: 146, code: "TESLA",  major: true },
+    // Row 19-20: Silicon Valley Core (Sand Hill Rd a16z along I-280 -> Palo Alto / Stanford -> Mountain View Googleplex!)
+    { col: 11, row: 19, zoneId: 135, code: "a16z" },
+    { col: 14, row: 19, zoneId: 136, code: "PA/STF", major: true },
+    { col: 17, row: 20, zoneId: 137, code: "MTV",    major: true },
+    // Row 22-24: South Silicon Valley (Santa Clara NVIDIA -> Cupertino Apple Park -> San Jose Diridon / SJC Airport!)
+    { col: 20, row: 22, zoneId: 138, code: "NVDA",   major: true },
+    { col: 17, row: 23, zoneId: 23,  code: "APPLE",  major: true },
+    { col: 22, row: 24, zoneId: 139, code: "SJC",    isAirport: true, major: true }
   ];
 
-  // 100% Connected Real Geographic SF Bay Area Highway, Caltrain & BART Corridors
+  // 100% Connected Real Geographic SF Bay Area Corridors (Single-L ordering strictly keeps every non-bridge road 100% DRY!)
   const BAY_AREA_CORRIDOR_LINKS = [
-    // San Francisco Metro & US-101 Bayshore / BART / Caltrain Spine
-    [132, 134], [134, 133], [133, 22], [22, 136],
-    // Scenic Interstate 280 Junipero Serra Foothill Corridor (SF -> Redwood Foothills -> Menlo Park Sand Hill Rd -> Meta HQ -> Cupertino -> San Jose)
-    [132, 135], [135, 136], [135, 145], [136, 145], [145, 23], [135, 23], [136, 23],
-    // Silicon Valley US-101, CA-85, El Camino Real & Caltrain / VTA Grid
-    [136, 137], [137, 23], [137, 138], [23, 138], [138, 139], [23, 139],
-    // Pacific Coast Highway 1 & CA-92 to Half Moon Bay (142) + CA-84 Dumbarton / I-680 / I-880 to Mission Peak (143) & Tesla Fremont Factory (146)!
-    [22, 142], [135, 142], [136, 143], [137, 143], [139, 143], [143, 146], [138, 146], [146, 139]
+    // Golden Gate Bridge US-101 (Marin 5,4 <-> SF Presidio 5,7) + SF City Grid + I-80 Bay Bridge (SF SoMa 8,7 <-> Oakland 13,7)
+    [149, 132], [132, 134], [134, 151], [150, 151], [134, 133], [132, 133],
+    // US-101 Bayshore & SFO Peninsula Spine (SF SoMa 8,7 <-> SFO 8,13 <-> Meta 14,17 <-> Palo Alto 14,19 <-> Mountain View 17,20 <-> NVIDIA 20,22 <-> San Jose 22,24)
+    [134, 22], [133, 22], [142, 22], [145, 22], [145, 136], [137, 136], [138, 137], [138, 139],
+    // Pacific Coast Hwy 1 & Scenic I-280 Foothill Corridor (Half Moon Bay 5,15 <-> SF 5,7 & Sand Hill Rd 11,19 <-> SF Mission 7,9 & Cupertino Apple Park 17,23)
+    [142, 132], [135, 142], [135, 133], [135, 136], [23, 135], [137, 23], [23, 138], [23, 139],
+    // East Bay I-880 / I-680 & CA-84 Dumbarton Bridge (Oakland 13,7 <-> OAK 15,10 <-> Tesla Fremont 20,17 <-> Meta 14,17 & Mission Peak 23,16 <-> NVIDIA 20,22 / San Jose 22,24!)
+    [151, 152], [152, 146], [145, 146], [146, 143], [146, 138], [143, 139]
   ];
 
-  // Real California / SF Bay Area Freeway Network (US-101 Bayshore, I-280 Junipero Serra, CA-85!)
+  // Real California / SF Bay Area Freeway Network (US-101 Golden Gate & Bayshore, I-80 Bay Bridge, I-280, I-880, CA-85, CA-1 & CA-84/I-680!)
   const BAY_AREA_HIGHWAYS = [
     {
       code: "US 101",
       shortCode: "101",
       shieldType: "us",
       usStyle: true,
-      name: "US-101 BAYSHORE FREEWAY (SF – SFO – PALO ALTO – MOUNTAIN VIEW – SAN JOSE)",
+      name: "US-101 GOLDEN GATE & BAYSHORE FWY (MARIN – SF – SFO – SILICON VALLEY – SAN JOSE)",
       destEW: "PALO ALTO ◄ US 101 ► MOUNTAIN VIEW • SAN JOSE",
-      destNS: "SAN FRANCISCO ◄ US 101 ► SFO • SILICON VALLEY",
+      destNS: "MARIN • GOLDEN GATE ◄ US 101 ► SF • SFO • SILICON VALLEY",
       speedKmh: 105,
       speedMph: 65,
-      badgeHubIdx: 3, // SFO -> Palo Alto Peninsula Bayshore!
-      zones: [132, 134, 133, 22, 136, 137, 138, 139]
+      badgeHubIdx: 4,
+      zones: [139, 138, 137, 136, 145, 22, 134, 132, 149]
+    },
+    {
+      code: "I-80",
+      shortCode: "80",
+      shieldType: "interstate",
+      usStyle: true,
+      name: "INTERSTATE 80 BAY BRIDGE & EASTSHORE FWY (SF SOMA – TREASURE ISLAND – OAKLAND – BERKELEY)",
+      destEW: "SAN FRANCISCO ◄ I-80 BAY BRIDGE ► OAKLAND",
+      destNS: "UC BERKELEY ◄ I-80 EASTSHORE ► OAKLAND",
+      speedKmh: 105,
+      speedMph: 65,
+      badgeHubIdx: 0,
+      zones: [134, 151, 150]
     },
     {
       code: "I-280",
       shortCode: "280",
       shieldType: "interstate",
       usStyle: true,
-      name: "INTERSTATE 280 (JUNIPERO SERRA FWY • SF – SAND HILL RD – CUPERTINO – SAN JOSE)",
+      name: "INTERSTATE 280 (JUNIPERO SERRA FWY • SAN JOSE – CUPERTINO – SAND HILL RD – SF)",
       destEW: "CUPERTINO ◄ I-280 ► SAN JOSE",
       destNS: "SAN FRANCISCO ◄ I-280 ► SAND HILL RD • CUPERTINO",
       speedKmh: 105,
       speedMph: 65,
-      badgeHubIdx: 1, // Scenic Redwood Foothills beside Sand Hill Rd!
-      zones: [132, 135, 23, 139]
+      badgeHubIdx: 2,
+      zones: [139, 23, 135, 133, 132]
+    },
+    {
+      code: "I-880",
+      shortCode: "880",
+      shieldType: "interstate",
+      usStyle: true,
+      name: "INTERSTATE 880 NIMITZ FWY (OAKLAND – OAK AIRPORT – FREMONT TESLA – SAN JOSE)",
+      destEW: "OAKLAND ◄ I-880 ► OAK AIRPORT",
+      destNS: "OAKLAND • OAK ◄ I-880 ► FREMONT TESLA • SAN JOSE",
+      speedKmh: 105,
+      speedMph: 65,
+      badgeHubIdx: 2,
+      zones: [151, 152, 146, 138, 139]
     },
     {
       code: "CA 85",
@@ -1351,26 +1426,26 @@
       shortCode: "1",
       shieldType: "ca",
       usStyle: true,
-      name: "PACIFIC COAST HIGHWAY 1 & CA-92 (SF – HALF MOON BAY – SAND HILL RD)",
+      name: "PACIFIC COAST HIGHWAY 1 (SAND HILL RD – HALF MOON BAY – PACIFICA – SF PRESIDIO)",
       destEW: "HALF MOON BAY ◄ CA 92 ► SAN MATEO • I-280",
-      destNS: "PACIFICA ◄ CA 1 COAST ► HALF MOON BAY",
+      destNS: "SF PRESIDIO ◄ CA 1 COAST ► HALF MOON BAY",
       speedKmh: 90,
       speedMph: 55,
       badgeHubIdx: 1,
-      zones: [132, 142, 135]
+      zones: [135, 142, 132]
     },
     {
-      code: "I-680",
-      shortCode: "680",
-      shieldType: "interstate",
+      code: "CA 84",
+      shortCode: "84",
+      shieldType: "ca",
       usStyle: true,
-      name: "INTERSTATE 680 & CA-84 DUMBARTON (PALO ALTO – MISSION PEAK FREMONT – SAN JOSE)",
-      destEW: "PALO ALTO ◄ CA 84 DUMBARTON ► MISSION PEAK",
-      destNS: "FREMONT ◄ I-680 / I-880 TESLA ► SAN JOSE",
+      name: "CA-84 DUMBARTON BRIDGE & I-680 (META MENLO PARK – TESLA FREMONT – MISSION PEAK – SAN JOSE)",
+      destEW: "MENLO PARK META ◄ CA 84 DUMBARTON ► TESLA FREMONT",
+      destNS: "MISSION PEAK ◄ I-680 ► FREMONT • SAN JOSE",
       speedKmh: 105,
       speedMph: 65,
       badgeHubIdx: 1,
-      zones: [136, 143, 146, 139]
+      zones: [145, 146, 143, 139]
     }
   ];
 
@@ -1469,6 +1544,7 @@
     const cellHighwayNs = {};
     const zoneHighways = {};
 
+    const singleL = Boolean(cfg.singleLPath);
     const markCorridorSpan = (dA, dB, isRailLink = true) => {
       const cMin = Math.min(dA.col, dB.col);
       const cMax = Math.max(dA.col, dB.col);
@@ -1477,7 +1553,7 @@
       if (cMin !== cMax) {
         for (let c = cMin; c <= cMax; c++) {
           cellEwRoad[`${c}_${dA.row}`] = true;
-          cellEwRoad[`${c}_${dB.row}`] = true;
+          if (!singleL) cellEwRoad[`${c}_${dB.row}`] = true;
           if (isRailLink) {
             cellEwRail[`${c}_${dA.row}`] = true;
           }
@@ -1486,7 +1562,7 @@
       if (rMin !== rMax) {
         for (let r = rMin; r <= rMax; r++) {
           cellNsRoad[`${dB.col}_${r}`] = true;
-          cellNsRoad[`${dA.col}_${r}`] = true;
+          if (!singleL) cellNsRoad[`${dA.col}_${r}`] = true;
           if (isRailLink) {
             cellNsRail[`${dB.col}_${r}`] = true;
           }
@@ -1524,19 +1600,23 @@
             const kA = `${c}_${dA.row}`;
             const kB = `${c}_${dB.row}`;
             cellEwRoad[kA] = true;
-            cellEwRoad[kB] = true;
             if (!cellHighwayEw[kA]) cellHighwayEw[kA] = hw;
-            if (!cellHighwayEw[kB]) cellHighwayEw[kB] = hw;
+            if (!singleL) {
+              cellEwRoad[kB] = true;
+              if (!cellHighwayEw[kB]) cellHighwayEw[kB] = hw;
+            }
           }
         }
         if (rMin !== rMax) {
           for (let r = rMin; r <= rMax; r++) {
             const kA = `${dA.col}_${r}`;
             const kB = `${dB.col}_${r}`;
-            cellNsRoad[kA] = true;
             cellNsRoad[kB] = true;
-            if (!cellHighwayNs[kA]) cellHighwayNs[kA] = hw;
             if (!cellHighwayNs[kB]) cellHighwayNs[kB] = hw;
+            if (!singleL) {
+              cellNsRoad[kA] = true;
+              if (!cellHighwayNs[kA]) cellHighwayNs[kA] = hw;
+            }
           }
         }
       }
@@ -1586,27 +1666,56 @@
     corridorLinks: BAY_AREA_CORRIDOR_LINKS,
     highways: BAY_AREA_HIGHWAYS,
     countrysideLakes: BAY_AREA_WATER_CELLS,
-    hasRoundabouts: false
+    hasRoundabouts: false,
+    singleLPath: true
   });
 
-  // Add real 3D SF Bay Bridge (I-80), San Mateo Bridge (CA-92) & Dumbarton Bridge (CA-84) spans across the expanded SF Bay water cells!
-  const bayBridgeI80 = { code: "I-80", shortCode: "80", shieldType: "interstate", usStyle: true, name: "I-80 BAY BRIDGE (SF – OAKLAND)", destEW: "SAN FRANCISCO ◄ I-80 BAY BRIDGE ► OAKLAND", speedKmh: 105, speedMph: 65 };
-  for (const bc of [5, 6, 7, 8, 9]) {
+  // Wire ALL 5 Real Walkable & Drivable San Francisco Bay Area Bridges on the 28x26 True-WGS84 Grid:
+  //   1. US-101 Golden Gate Bridge: (5,6) South Span & (5,5) North Span across Golden Gate Strait (NORTH of SF!)
+  //   2. I-80 SF-Oakland Bay Bridge: (9,7) West Twin Towers + DRY (10,7) Yerba Buena/Treasure Island + (11,7) East SAS Tower + (12,7) Oakland Span!
+  //   3. I-580 Richmond-San Rafael Bridge: (6..11,2) across San Pablo Bay connecting Marin (5,4) <-> UC Berkeley (13,4)!
+  //   4. CA-92 San Mateo-Hayward Bridge: (10..17,15) connecting Half Moon Bay (5,15) & San Mateo (8..9,15) <-> East Bay I-880 (20,15)!
+  //   5. CA-84 Dumbarton Bridge: (15..19,17) connecting Menlo Park Meta HQ (14,17) <-> Fremont Tesla HQ (20,17)!
+  const richmondI580 = { code: "I-580", shortCode: "580", shieldType: "interstate", usStyle: true, name: "I-580 RICHMOND–SAN RAFAEL BRIDGE", destEW: "MARIN / SAN RAFAEL ◄ I-580 BRIDGE ► RICHMOND / BERKELEY", destNS: "SAN RAFAEL ◄ US-101 / I-580 ► BERKELEY", speedKmh: 90, speedMph: 55 };
+  for (const r of [2, 3]) {
+    BAY_AREA_WORLD.cellNsRoad[`5_${r}`] = true;
+    BAY_AREA_WORLD.cellHighwayNs[`5_${r}`] = richmondI580;
+    BAY_AREA_WORLD.cellNsRoad[`13_${r}`] = true;
+    BAY_AREA_WORLD.cellHighwayNs[`13_${r}`] = richmondI580;
+  }
+  for (let bc = 5; bc <= 13; bc++) {
     BAY_AREA_WORLD.cellEwRoad[`${bc}_2`] = true;
-    BAY_AREA_WORLD.cellHighwayEw[`${bc}_2`] = bayBridgeI80;
+    BAY_AREA_WORLD.cellHighwayEw[`${bc}_2`] = richmondI580;
   }
-  const sanMateoCa92 = { code: "CA 92", shortCode: "92", shieldType: "ca", usStyle: true, name: "CA-92 SAN MATEO–HAYWARD BRIDGE", destEW: "SAN MATEO ◄ CA 92 BRIDGE ► HAYWARD", speedKmh: 105, speedMph: 65 };
-  for (const bc of [5, 6, 7, 8, 9]) {
-    BAY_AREA_WORLD.cellEwRoad[`${bc}_6`] = true;
-    BAY_AREA_WORLD.cellHighwayEw[`${bc}_6`] = sanMateoCa92;
+  const sanMateoCa92 = { code: "CA 92", shortCode: "92", shieldType: "ca", usStyle: true, name: "CA-92 SAN MATEO–HAYWARD BRIDGE", destEW: "HALF MOON BAY / SAN MATEO ◄ CA 92 BRIDGE ► HAYWARD / I-880", speedKmh: 105, speedMph: 65 };
+  for (let bc = 6; bc <= 20; bc++) {
+    BAY_AREA_WORLD.cellEwRoad[`${bc}_15`] = true;
+    BAY_AREA_WORLD.cellHighwayEw[`${bc}_15`] = sanMateoCa92;
   }
-  const dumbartonCa84 = { code: "CA 84", shortCode: "84", shieldType: "ca", usStyle: true, name: "CA-84 DUMBARTON BRIDGE", destEW: "MENLO PARK ◄ CA 84 DUMBARTON ► FREMONT", speedKmh: 105, speedMph: 65 };
-  for (const bc of [5, 6, 7, 8, 9, 10, 11]) {
-    BAY_AREA_WORLD.cellEwRoad[`${bc}_8`] = true;
-    BAY_AREA_WORLD.cellHighwayEw[`${bc}_8`] = dumbartonCa84;
+  // Ensure Golden Gate Bridge (5,5)/(5,6), I-80 Bay Bridge (9..12,7) & CA-84 Dumbarton (15..19,17) carry crisp bridge highway tags (and NEVER heavy-rail ballast on suspension decks!)
+  const ggUs101 = { code: "US 101", shortCode: "101", shieldType: "us", usStyle: true, name: "US-101 GOLDEN GATE BRIDGE (SF – MARIN)", destNS: "MARIN • SAUSALITO ◄ GOLDEN GATE BRIDGE ► SAN FRANCISCO", speedKmh: 72, speedMph: 45 };
+  for (const r of [5, 6]) {
+    BAY_AREA_WORLD.cellNsRoad[`5_${r}`] = true;
+    BAY_AREA_WORLD.cellHighwayNs[`5_${r}`] = ggUs101;
+    delete BAY_AREA_WORLD.cellNsRail[`5_${r}`];
   }
-  // Keep cells (2,7) & (2,8) directly North of Sand Hill Rd strictly I-280 Junipero Serra Freeway (while keeping CA-92 E-W local connector open to Half Moon Bay at (0,8))!
-  delete BAY_AREA_WORLD.cellHighwayEw["2_8"];
+  const bayBridgeI80 = { code: "I-80", shortCode: "80", shieldType: "interstate", usStyle: true, name: "I-80 SF–OAKLAND BAY BRIDGE", destEW: "SAN FRANCISCO ◄ I-80 BAY BRIDGE ► TREASURE ISL • OAKLAND", speedKmh: 80, speedMph: 50 };
+  for (const bc of [9, 10, 11, 12]) {
+    BAY_AREA_WORLD.cellEwRoad[`${bc}_7`] = true;
+    BAY_AREA_WORLD.cellHighwayEw[`${bc}_7`] = bayBridgeI80;
+    delete BAY_AREA_WORLD.cellEwRail[`${bc}_7`]; // BART runs beneath the bay in the Transbay Tube!
+  }
+  const dumbartonCa84 = { code: "CA 84", shortCode: "84", shieldType: "ca", usStyle: true, name: "CA-84 DUMBARTON BRIDGE", destEW: "MENLO PARK META ◄ CA 84 DUMBARTON ► TESLA FREMONT", speedKmh: 105, speedMph: 65 };
+  for (const bc of [15, 16, 17, 18, 19]) {
+    BAY_AREA_WORLD.cellEwRoad[`${bc}_17`] = true;
+    BAY_AREA_WORLD.cellHighwayEw[`${bc}_17`] = dumbartonCa84;
+    delete BAY_AREA_WORLD.cellEwRail[`${bc}_17`];
+  }
+  // Register Marin (149) <-> UC Berkeley (150) graph adjacency across the I-580 Richmond-San Rafael Bridge!
+  if (!BAY_AREA_WORLD.corridorAdj[149]) BAY_AREA_WORLD.corridorAdj[149] = [];
+  if (!BAY_AREA_WORLD.corridorAdj[150]) BAY_AREA_WORLD.corridorAdj[150] = [];
+  if (!BAY_AREA_WORLD.corridorAdj[149].includes(150)) BAY_AREA_WORLD.corridorAdj[149].push(150);
+  if (!BAY_AREA_WORLD.corridorAdj[150].includes(149)) BAY_AREA_WORLD.corridorAdj[150].push(149);
 
   // =========================================================================
   // REAL-GEOGRAPHY MULTI-STATION WORLD CITY ATLAS (ALL 30 NON-SHANGHAI WORLD CITIES!)
@@ -6276,6 +6385,8 @@
     if (!isSwiss && !isScenicBay) return none;
     const ck = `${c}_${r}`;
     if (DISTRICT_BY_CELL[ck] || isEuropaalleeCorridorCell(c, r, regionId)) return none;
+    // Keep all 5 real Bay Area suspension/truss bridges (Golden Gate, I-80 Bay Bridge + Treasure Island, I-580, CA-92, CA-84) laser-straight so towers & cables align flush!
+    if (regionId === "bay_area" && (COUNTRYSIDE_LAKES[ck] || (c === 10 && r === 7))) return none;
     const conn = getCellRoadConnections(c, r);
     const pureEW = axis === "x" && conn.connW && conn.connE && !conn.connN && !conn.connS;
     const pureNS = axis === "z" && conn.connN && conn.connS && !conn.connW && !conn.connE;
@@ -6968,7 +7079,7 @@
   function isAirportDistrictCell(dist, zone) {
     if (!dist || !zone) return false;
     if (dist.subDistrict) return Boolean(dist.subDistrict.isAirport);
-    return Boolean(dist.isAirport || zone.id === 4 || zone.id === 12 || zone.id === 15 || zone.id === 22 || zone.id === 139);
+    return Boolean(dist.isAirport || zone.id === 4 || zone.id === 12 || zone.id === 15 || zone.id === 22 || zone.id === 139 || zone.id === 152);
   }
 
   // Authentic Runway Numbers per Airport for giant multi-tile runways & markings!
@@ -6979,6 +7090,7 @@
     if (id === 12) return { left: "15", right: "33", label: "RWY 15 / 33 • EUROAIRPORT (BSL)" };
     if (id === 15) return { left: "04", right: "22", label: "RWY 04 / 22 • GENÈVE INT'L (GVA)" };
     if (id === 22) return { left: "28L", right: "10R", label: "RWY 28L / 28R • SAN FRANCISCO (SFO)" };
+    if (id === 152) return { left: "30", right: "12", label: "RWY 12 / 30 • OAKLAND INT'L (OAK)" };
     if (id === 139) return { left: "30L", right: "12R", label: "RWY 30L / 30R • SAN JOSE (SJC)" };
     if (subId === "pvg" || id === 24) return { left: "17R", right: "35L", label: "RWY 17R / 35L • PUDONG INT'L (PVG)" };
     if (subId === "hongqiao") return { left: "18L", right: "36R", label: "RWY 18L / 36R • HONGQIAO (SHA)" };
@@ -7152,18 +7264,26 @@
       return { nw: 196, ne: 210, sw: 214, se: 226, tier: "highrise", approxMeters: 145, roofOverride: "flat" };
     }
 
-    // 11. SAN FRANCISCO vs SILICON VALLEY CAMPUSES!
+    // 11. SAN FRANCISCO, EAST BAY & SILICON VALLEY CAMPUSES!
     if (zid === 132 || zid === 134) {
-      // SF Embarcadero / SoMa / Salesforce Tower (326m)
+      // SF Presidio/Embarcadero & SoMa / Salesforce Tower (326m)
       return { nw: 236, ne: 248, sw: 258, se: 270, tier: "highrise", approxMeters: 240, roofOverride: "flat" };
+    }
+    if (zid === 151) {
+      // Oakland Downtown High-Rise Skyline & Tribune Tower
+      return { nw: 192, ne: 206, sw: 198, se: 212, tier: "highrise", approxMeters: 120, roofOverride: "flat" };
+    }
+    if (zid === 150) {
+      // UC Berkeley Classical Beaux-Arts Campus & Sather Tower Campanile
+      return { nw: 146, ne: 158, sw: 140, se: 152, tier: "midrise", approxMeters: 28, roofOverride: null };
     }
     if (zid === 133) {
       // SF Mission & Dogpatch Frontier AI Labs
       return { nw: 156, ne: 168, sw: 154, se: 164, tier: "midrise", approxMeters: 36, roofOverride: "flat" };
     }
-    if ([23, 135, 136, 137, 138, 142, 143, 145, 146].includes(zid)) {
-      // Authentic Low-Rise 2–4 Story Silicon Valley Tech Campuses (Google, Apple, Meta, Tesla, NVIDIA), Half Moon Bay Coast & Mission Peak Ranch Trailhead!
-      return { nw: 96, ne: 106, sw: 92, se: 102, tier: "lowrise", approxMeters: 14, roofOverride: zid === 142 || zid === 143 ? null : "flat" };
+    if ([23, 135, 136, 137, 138, 142, 143, 145, 146, 149].includes(zid)) {
+      // Authentic Low-Rise 2–4 Story Silicon Valley Tech Campuses, Marin Sausalito Waterfront, Half Moon Bay Coast & Mission Peak Ranch Trailhead!
+      return { nw: 96, ne: 106, sw: 92, se: 102, tier: "lowrise", approxMeters: 14, roofOverride: zid === 142 || zid === 143 || zid === 149 ? null : "flat" };
     }
 
     // 12. TORONTO (Z37), VANCOUVER (Z38), SYDNEY (Z27), AUCKLAND (Z126)
@@ -7429,7 +7549,10 @@
       46:  { sw: { style: "civic_company_hq", label: "🏢 ABB SWITZERLAND HQ • AARGAU", accent: "#dc2626" } },
       48:  { sw: { style: "civic_university", label: "🎓 UNIVERSITÉ DE FRIBOURG", accent: "#1d4ed8" }, se: { style: "civic_company_hq", label: "🏢 NESTLÉ SUISSE • ROMANDIE HQ", accent: "#0284c7" } },
       133: { sw: { style: "civic_hospital", label: "🏥 UCSF MEDICAL CENTER • SF", accent: "#0284c7" }, se: { style: "civic_company_hq", label: "🏢 OPENAI & ANTHROPIC HQ • SF", accent: "#10b981" } },
-      136: { sw: { style: "civic_university", label: "🎓 STANFORD UNIVERSITY (1885)", accent: "#8c1515" }, se: { style: "civic_hospital", label: "🏥 STANFORD HEALTH CARE", accent: "#dc2626" } }
+      134: { sw: { style: "civic_company_hq", label: "🏙️ SALESFORCE TOWER • 1,070 FT", accent: "#0284c7" }, se: { style: "civic_company_hq", label: "🏛️ SF FERRY BUILDING • EMBARCADERO", accent: "#ca8a04" } },
+      136: { sw: { style: "civic_university", label: "🎓 STANFORD UNIVERSITY (1885)", accent: "#8c1515" }, se: { style: "civic_hospital", label: "🏥 STANFORD HEALTH CARE", accent: "#dc2626" } },
+      150: { sw: { style: "civic_university", label: "🎓 UC BERKELEY • DOE LIBRARY", accent: "#003262" }, se: { style: "civic_company_hq", label: "⚛️ LAWRENCE BERKELEY NAT'L LAB", accent: "#f59e0b" } },
+      151: { sw: { style: "civic_hospital", label: "🏥 UCSF BENIOFF / KAISER OAKLAND", accent: "#0284c7" }, se: { style: "civic_company_hq", label: "🏛️ OAKLAND CITY HALL & FOX THEATER", accent: "#ca8a04" } }
     };
     const sbCiv = zone ? SWISS_BAY_CIVIC_BLOCKS[zone.id] : null;
 
@@ -7684,7 +7807,57 @@
     return { boxes, circles };
   }
 
-  // Smooth Sliding AABB + Circular Collision Around All Nearby 3D City Blocks, Traffic Islands (Verkehrsinseln) & Roundabouts (Kreisel)!
+  // Single Source of Truth for ALL Countryside 3D Buildings (Bay Area Silicon Valley Glass Office Campuses & Swiss Mittelland Alpine Chalets)!
+  // Shared by the 3D renderer, hero/enemy/vehicle collision (resolveOpenWorldBuildingCollision), AND pedestrian collision (isPedestrianBlockedAt)
+  // so NO character, enemy, or harmless pedestrian (or dog!) can EVER spawn inside or pass through ANY countryside building!
+  function getCountrysideBuildingBlocks(c, r, zones) {
+    if (c < 0 || c >= GRID_COLS || r < 0 || r >= GRID_ROWS) return [];
+    const cellKey = `${c}_${r}`;
+    if (DISTRICT_BY_CELL[cellKey] || COUNTRYSIDE_LAKES[cellKey]) return [];
+    if (isEuropaalleeCorridorCell(c, r)) return [];
+    if (getAirportAirfieldExpansion(c, r, zones)) return [];
+    const mtnPlacements = getCountrysideMountainPlacements(c, r, zones);
+    if (mtnPlacements.length > 0) return [];
+
+    const isBay = ACTIVE_REGION_ID === "bay_area";
+    const isSwiss = ACTIVE_REGION_ID === "switzerland";
+    const ox = c * TILE_W;
+    const oz = r * TILE_H;
+    const out = [];
+
+    if (isBay) {
+      for (const [chX, chZ] of [[ox + 215, oz + 155], [ox + 1015, oz + 820]]) {
+        out.push({
+          id: `${c}_${r}_bay_office_${chX > ox + 640 ? "se" : "nw"}`,
+          kind: "bay_office",
+          cx: chX,
+          cz: chZ,
+          x: chX - 66,
+          z: chZ - 42,
+          w: 132,
+          d: 84,
+          h: 58
+        });
+      }
+    } else if (isSwiss && !isSwissHighAlpsCell(c, r) && !isSwissJuraCell(c, r)) {
+      for (const [chX, chZ] of [[ox + 215, oz + 155], [ox + 1015, oz + 820]]) {
+        out.push({
+          id: `${c}_${r}_swiss_chalet_${chX > ox + 640 ? "se" : "nw"}`,
+          kind: "swiss_chalet",
+          cx: chX,
+          cz: chZ,
+          x: chX - 54,
+          z: chZ - 36,
+          w: 108,
+          d: 72,
+          h: 54
+        });
+      }
+    }
+    return out;
+  }
+
+  // Smooth Sliding AABB + Circular Collision Around All Nearby 3D City Blocks, Countryside Buildings, Traffic Islands (Verkehrsinseln) & Roundabouts (Kreisel)!
   function resolveOpenWorldBuildingCollision(prevX, prevZ, nextX, nextZ, zones, pad = 24, opts = null) {
     if (ACTIVE_WORLD && ACTIVE_WORLD.isSpecialArena && ACTIVE_WORLD.arenaCfg) {
       const ac = ACTIVE_WORLD.arenaCfg;
@@ -7752,6 +7925,12 @@
           const aOx = c * TILE_W;
           const aOz = r * TILE_H;
           resolveBox(aOx + 6, aOx + TILE_W - 6, aOz + 6, aOz + TILE_H - 6);
+        } else if (airY < 58) {
+          // Solid Countryside 3D Buildings (Bay Area Glass Tech Offices & Swiss Alpine Farmhouse Chalets) — NEVER allow walking or driving through walls!
+          const ruralBlocks = getCountrysideBuildingBlocks(c, r, zones);
+          for (const rb of ruralBlocks) {
+            resolveBox(rb.x - pad, rb.x + rb.w + pad, rb.z - pad, rb.z + rb.d + pad);
+          }
         }
         // Solid 3D Swiss Traffic Islands, Bollards & Roundabout Central Islands (jumping high >= 22 clears low curbs!)
         if (airY < 22) {
@@ -8650,7 +8829,7 @@
     if (reg === "bay_area") {
       const B = (id) => BAY_AREA_WORLD.districtByZone[id];
       const bayFleet = [
-        // 1. CALTRAIN ELECTRIC STADLER KISS PENINSULA EXPRESS (SF 4th & King -> Dogpatch -> Millbrae/SFO -> Palo Alto!)
+        // 1. CALTRAIN ELECTRIC STADLER KISS PENINSULA EXPRESS (SF 4th & King 8,7 <-> SFO 8,13 <-> San Mateo 8,17!)
         {
           id: "caltrain_peninsula",
           kind: "train",
@@ -8664,16 +8843,16 @@
           zvvBadge: "#dc2626",
           axis: "z",
           x: B(22).ox + LANE_NS.trainS,
-          z: B(133).oz + 320,
+          z: B(22).oz + 320,
           minPos: B(134).oz + 180,
-          maxPos: B(136).oz + 860,
+          maxPos: B(145).oz + 860,
           dir: 1,
           speed: 6.4,
           waitTimer: 0,
           atStationStop: false,
           bellCooldown: 0
         },
-        // 2. CALTRAIN ELECTRIC SILICON VALLEY LINE (Menlo Park -> Palo Alto -> Mountain View!)
+        // 2. CALTRAIN ELECTRIC SILICON VALLEY LINE (Sand Hill Rd 11,19 <-> Palo Alto / Stanford 14,19!)
         {
           id: "caltrain_sv",
           kind: "train",
@@ -8689,21 +8868,21 @@
           x: B(136).ox + STATION_DOOR_OX,
           z: B(136).oz + LANE_EW.trainE,
           minPos: B(135).ox + 220,
-          maxPos: B(137).ox + 1040,
+          maxPos: B(136).ox + 1040,
           dir: 1,
           speed: 6.1,
           waitTimer: 0,
           atStationStop: false,
           bellCooldown: 0
         },
-        // 3. BART FLEET OF THE FUTURE (SF Embarcadero <-> SF SoMa / Powell!)
+        // 3. BART FLEET OF THE FUTURE — TRANSBAY LINE (SF Presidio/Embarcadero 5,7 <-> SoMa 8,7 <-> Oakland 13,7!)
         {
           id: "bart_sfo",
           kind: "train",
           agency: "BART",
           network: "BAY",
-          lineNum: "RED",
-          name: "BART • SFO / SF",
+          lineNum: "YLW",
+          name: "BART • TRANSBAY SF–OAKLAND",
           livery: "#0284c7",
           liveryDark: "#0369a1",
           upper: "#e2e8f0",
@@ -8712,14 +8891,37 @@
           x: B(132).ox + 420,
           z: B(132).oz + LANE_EW.trainE,
           minPos: B(132).ox + 220,
-          maxPos: B(134).ox + 1040,
+          maxPos: B(151).ox + 1040,
+          dir: 1,
+          speed: 6.2,
+          waitTimer: 0,
+          atStationStop: false,
+          bellCooldown: 0
+        },
+        // 3b. BART EAST BAY ORANGE / RED LINE (UC Berkeley 13,4 <-> Oakland Downtown 13,7!)
+        {
+          id: "bart_eastbay",
+          kind: "train",
+          agency: "BART",
+          network: "EAST BAY",
+          lineNum: "ORG",
+          name: "BART • BERKELEY–OAKLAND",
+          livery: "#0284c7",
+          liveryDark: "#0369a1",
+          upper: "#e2e8f0",
+          zvvBadge: "#ea580c",
+          axis: "z",
+          x: B(150).ox + LANE_NS.trainS,
+          z: B(150).oz + 420,
+          minPos: B(150).oz + 180,
+          maxPos: B(151).oz + 860,
           dir: 1,
           speed: 6.0,
           waitTimer: 0,
           atStationStop: false,
           bellCooldown: 0
         },
-        // 4. ICONIC SAN FRANCISCO HERITAGE CABLE CAR (Embarcadero / Golden Gate <-> SoMa Market St!)
+        // 4. ICONIC SAN FRANCISCO HERITAGE CABLE CAR (Presidio / Embarcadero 5,7 <-> SoMa Market St 8,7!)
         {
           id: "sf_cablecar",
           kind: "tram",
@@ -8743,7 +8945,7 @@
           atStationStop: false,
           bellCooldown: 0
         },
-        // 5. SF MUNI METRO LRV (SoMa 4th & King <-> Mission / Dogpatch Frontier AI Labs!)
+        // 5. SF MUNI METRO LRV (SF Downtown 7,7 <-> Mission / Dogpatch Frontier AI Labs 7,9!)
         {
           id: "sf_muni_ns",
           kind: "tram",
@@ -8756,7 +8958,7 @@
           upper: "#e2e8f0",
           zvvBadge: "#dc2626",
           axis: "z",
-          x: B(134).ox + LANE_NS.tramS,
+          x: B(133).ox + LANE_NS.tramS,
           z: B(134).oz + 740,
           minPos: B(134).oz + 248,
           maxPos: B(133).oz + 860,
@@ -8766,7 +8968,7 @@
           atStationStop: false,
           bellCooldown: 0
         },
-        // 6. SILICON VALLEY VTA LIGHT RAIL ORANGE LINE (Mountain View Googleplex <-> Santa Clara NVIDIA!)
+        // 6. SILICON VALLEY VTA LIGHT RAIL ORANGE LINE (Mountain View Googleplex 17,20 <-> Cupertino Apple Park 17,23!)
         {
           id: "vta_orange",
           kind: "tram",
@@ -8782,14 +8984,62 @@
           x: B(137).ox + LANE_NS.tramS,
           z: B(137).oz + 720,
           minPos: B(137).oz + 248,
-          maxPos: B(138).oz + 860,
+          maxPos: B(23).oz + 860,
           dir: 1,
           speed: 4.3,
           waitTimer: 0,
           atStationStop: false,
           bellCooldown: 0
         },
-        // 7. SILICON VALLEY TECH COMMUTER DOUBLE-DECKER SHUTTLE ("GBus 101" — SF Mission <-> SFO <-> Palo Alto!)
+        // 7. GOLDEN GATE TRANSIT BUS 130 — ACTUALLY CROSSES THE 2-TILE GOLDEN GATE BRIDGE (Marin Sausalito 5,4 <-> SF Presidio 5,7)!
+        {
+          id: "gg_bus_130",
+          kind: "bus",
+          agency: "GG Transit",
+          network: "US-101",
+          lineNum: "130",
+          name: "GOLDEN GATE TRANSIT 130",
+          livery: "#c0362c",
+          liveryDark: "#7c1d13",
+          upper: "#f8fafc",
+          stripe: "#facc15",
+          zvvBadge: "#ea580c",
+          axis: "z",
+          x: B(132).ox + LANE_NS.busS,
+          z: B(149).oz + 760,
+          minPos: B(149).oz + 220,
+          maxPos: B(132).oz + 860,
+          dir: 1,
+          speed: 4.4,
+          waitTimer: 0,
+          atStationStop: false,
+          bellCooldown: 0
+        },
+        // 7b. AC TRANSIT LINE F TRANSBAY BUS — ACTUALLY CROSSES THE I-80 BAY BRIDGE & TREASURE ISLAND (SF SoMa 8,7 <-> Oakland 13,7)!
+        {
+          id: "ac_bay_bus",
+          kind: "bus",
+          agency: "AC Transit",
+          network: "I-80",
+          lineNum: "F",
+          name: "AC TRANSIT F • BAY BRIDGE",
+          livery: "#15803d",
+          liveryDark: "#14532d",
+          upper: "#f8fafc",
+          stripe: "#facc15",
+          zvvBadge: "#15803d",
+          axis: "x",
+          x: B(134).ox + 640,
+          z: B(134).oz + LANE_EW.busE,
+          minPos: B(134).ox + 220,
+          maxPos: B(151).ox + 1040,
+          dir: 1,
+          speed: 4.6,
+          waitTimer: 0,
+          atStationStop: false,
+          bellCooldown: 0
+        },
+        // 8. SILICON VALLEY TECH COMMUTER DOUBLE-DECKER SHUTTLE ("GBus 101" — SF SoMa 8,7 <-> SFO 8,13 <-> San Mateo 8,17!)
         {
           id: "gbus_101",
           kind: "bus",
@@ -8804,40 +9054,40 @@
           zvvBadge: "#16a34a",
           axis: "z",
           x: B(22).ox + LANE_NS.busS,
-          z: B(133).oz + 360,
-          minPos: B(133).oz + 220,
-          maxPos: B(136).oz + 840,
+          z: B(22).oz + 360,
+          minPos: B(134).oz + 220,
+          maxPos: B(145).oz + 840,
           dir: 1,
-          speed: 4.4,
+          speed: 4.5,
           waitTimer: 0,
           atStationStop: false,
           bellCooldown: 0
         },
-        // 8. SAMTRANS EL CAMINO REAL EXPRESS BUS (Menlo Park Sand Hill Rd <-> Palo Alto <-> Mountain View!)
+        // 9. DUMBARTON EXPRESS / SAMTRANS DB — ACTUALLY CROSSES THE CA-84 DUMBARTON BRIDGE (Meta Menlo Park 14,17 <-> Tesla Fremont 20,17!)
         {
           id: "samtrans_sv",
           kind: "bus",
           agency: "SamTrans",
-          network: "BAY",
-          lineNum: "ECR",
-          name: "SAMTRANS ECR • EL CAMINO",
+          network: "CA-84",
+          lineNum: "DB",
+          name: "DUMBARTON EXP • META–TESLA",
           livery: "#1d4ed8",
           liveryDark: "#1e3a8a",
           upper: "#f8fafc",
           stripe: "#dc2626",
           zvvBadge: "#1d4ed8",
           axis: "x",
-          x: B(136).ox + 340,
-          z: B(136).oz + LANE_EW.busE,
-          minPos: B(135).ox + 220,
-          maxPos: B(137).ox + 1040,
+          x: B(145).ox + 640,
+          z: B(145).oz + LANE_EW.busE,
+          minPos: B(145).ox + 220,
+          maxPos: B(146).ox + 1040,
           dir: 1,
-          speed: 4.1,
+          speed: 4.5,
           waitTimer: 0,
           atStationStop: false,
           bellCooldown: 0
         },
-        // 9. VTA RAPID 522 SILICON VALLEY BUS (Cupertino Apple Park <-> Santa Clara NVIDIA!)
+        // 10. VTA RAPID 522 SILICON VALLEY BUS (Cupertino Apple Park 17,23 <-> San Jose 22,23!)
         {
           id: "vta_bus_sv",
           kind: "bus",
@@ -8854,14 +9104,14 @@
           x: B(23).ox + 360,
           z: B(23).oz + LANE_EW.busE,
           minPos: B(23).ox + 220,
-          maxPos: B(138).ox + 1040,
+          maxPos: B(139).ox + 1040,
           dir: 1,
           speed: 4.1,
           waitTimer: 0,
           atStationStop: false,
           bellCooldown: 0
         },
-        // 10. WAYMO AUTONOMOUS ROBOTAXI — SAN FRANCISCO (White Jaguar I-PACE EV + Spinning Rooftop LiDAR!)
+        // 11. WAYMO AUTONOMOUS ROBOTAXI — SAN FRANCISCO (Presidio 5,7 <-> SoMa 8,7!)
         {
           id: "waymo_sf",
           kind: "car",
@@ -8884,7 +9134,7 @@
           atStationStop: false,
           bellCooldown: 0
         },
-        // 11. WAYMO AUTONOMOUS ROBOTAXI — SFO & US-101 PENINSULA!
+        // 12. WAYMO AUTONOMOUS ROBOTAXI — SFO & US-101 PENINSULA (SF SoMa 8,7 <-> SFO 8,13!)
         {
           id: "waymo_sfo",
           kind: "car",
@@ -8899,15 +9149,15 @@
           axis: "z",
           x: B(22).ox + LANE_NS.carS,
           z: B(22).oz + 260,
-          minPos: B(22).oz + 220,
-          maxPos: B(136).oz + 840,
+          minPos: B(134).oz + 220,
+          maxPos: B(22).oz + 840,
           dir: 1,
           speed: 4.6,
           waitTimer: 0,
           atStationStop: false,
           bellCooldown: 0
         },
-        // 12. WAYMO AUTONOMOUS ROBOTAXI — SILICON VALLEY (a16z Sand Hill -> Palo Alto -> Mountain View!)
+        // 13. WAYMO AUTONOMOUS ROBOTAXI — SILICON VALLEY (a16z Sand Hill 11,19 <-> Palo Alto / Stanford 14,19!)
         {
           id: "waymo_sv",
           kind: "car",
@@ -8920,10 +9170,10 @@
           upper: "#ffffff",
           zvvBadge: "#0d9488",
           axis: "x",
-          x: B(137).ox + 820,
-          z: B(137).oz + LANE_EW.carW,
+          x: B(136).ox + 820,
+          z: B(136).oz + LANE_EW.carW,
           minPos: B(135).ox + 220,
-          maxPos: B(137).ox + 1040,
+          maxPos: B(136).ox + 1040,
           dir: -1,
           speed: 4.5,
           waitTimer: 0,
@@ -12554,7 +12804,7 @@
               }
             }
             ctx.restore();
-            if (!CELL_EW_ROAD[cellKey] && !CELL_NS_ROAD[cellKey]) {
+            if (!CELL_EW_ROAD[cellKey] && !CELL_NS_ROAD[cellKey] && !(isBay && c === 8 && r === 5)) {
               drawQuad(ox + 560, oz, 160, TILE_H, 2.2, isBay ? "#b45309" : "#a16207", "#451a03");
               for (let pz = oz + 18; pz < oz + TILE_H - 12; pz += 28) {
                 drawIsoLine(ox + 564, pz, ox + 716, pz, 2.5, "rgba(69, 26, 3, 0.45)", 1.6);
@@ -12562,6 +12812,13 @@
               drawLaneLabel(ox + 640, oz + 516, isBay ? "🌉 BAY TRAIL BRIDGE" : "🌉 LAKE FOOTBRIDGE", "#fef08a", true);
             }
             drawLaneLabel(ox + 280, oz + 185, `🌊 ${lake.name}`, "rgba(224, 242, 254, 0.94)", true);
+          } else if (isBay && c === 10 && r === 7) {
+            // DRY YERBA BUENA / TREASURE ISLAND IN THE MIDDLE OF CENTRAL SAN FRANCISCO BAY ON I-80 BAY BRIDGE!
+            drawQuad(ox, oz, TILE_W, TILE_H, -6, "#0284c7");
+            drawQuad(ox + 58, oz + 58, TILE_W - 116, TILE_H - 116, 0.5, "#cbd5e1", "#0369a1");
+            drawQuad(ox + 86, oz + 82, TILE_W - 172, TILE_H - 164, 1.0, "#3b7a47", "#14532d");
+            drawLaneLabel(ox + 640, oz + 188, "🏝️ YERBA BUENA & TREASURE ISLAND", "#fef08a", true, 2.2);
+            drawLaneLabel(ox + 640, oz + 845, "🌊 CENTRAL SAN FRANCISCO BAY", "rgba(224, 242, 254, 0.92)", true);
           } else if (isBay) {
             // California Bay Area Golden Rolling Foothills, Silicon Valley Campus Parks & Coastal Redwood Grooves!
             drawQuad(ox + 72, oz + 82, 340, 185, 0.5, isBayRedwoods ? "#2d5233" : "#b59f5c");
@@ -14874,7 +15131,7 @@
       ? "alpine"
       : isJura
       ? "jura"
-      : c <= 1
+      : isBayAreaRedwoodsCell(c, r)
       ? "bay_redwood"
       : "bay_hills";
     const basePeakH = namedWild
@@ -15034,8 +15291,106 @@
                   time
                 )
             });
-            // 3D Stone / Timber Swiss Lake Bridge Parapets flanking EVERY dry crossing over this countryside lake (cleanly split at 4-way lake interchanges!)
-            if (Z.drawIsoSwissBridgeSide3D) {
+            // === REAL WALKABLE & DRIVABLE 3D BAY AREA BRIDGES & ALCATRAZ ISLAND ===
+            const isBayGGB = isBay && c === 5 && (r === 5 || r === 6) && Boolean(Z.drawIsoGoldenGateBridgePart3D);
+            const isBayAlcatraz = isBay && c === 8 && r === 5 && Boolean(Z.drawIsoAlcatrazIsland3D);
+            const baySpanKind =
+              isBay && Z.drawIsoBayBridgePart3D
+                ? r === 7 && c === 9
+                  ? { kind: "bay_west", label: "🌉 I-80 BAY BRIDGE • WEST SPAN (BAY LIGHTS)" }
+                  : r === 7 && c === 11
+                  ? { kind: "bay_east_sas", label: "🌉 I-80 BAY BRIDGE • EAST SAS TOWER (525 FT)" }
+                  : r === 7 && c === 12
+                  ? { kind: "san_mateo_span", label: "🌉 I-80 OAKLAND BAY BRIDGE APPROACH" }
+                  : r === 2 && c >= 6 && c <= 11
+                  ? { kind: "richmond_truss", label: c === 8 ? "🌉 I-580 RICHMOND–SAN RAFAEL BRIDGE" : null }
+                  : r === 15 && c >= 10 && c <= 17
+                  ? { kind: "san_mateo_span", label: c === 13 ? "🌉 CA-92 SAN MATEO–HAYWARD BRIDGE" : null }
+                  : r === 17 && c >= 15 && c <= 19
+                  ? { kind: "dumbarton_span", label: c === 17 ? "🌉 CA-84 DUMBARTON BRIDGE" : null }
+                  : null
+                : null;
+            if (isBayAlcatraz) {
+              renderables.push({
+                wx: ox + 640,
+                wz: oz + 540,
+                z: oz + 540,
+                nativeIso: true,
+                draw: () => Z.drawIsoAlcatrazIsland3D(ctx, ox + 640, oz + 540, camX, camZ, time)
+              });
+            }
+            if (isBayGGB) {
+              const ggSpanMode = r === 6 ? "south_span" : "north_span";
+              const ggTowerZ = oz + (r === 6 ? 420 : 620);
+              // 1) West Side (Tower Pylon, Parabolic Cable, Fort Point 1861 on South Span, Stiffening Truss & Art Deco Railing) — behind traffic!
+              renderables.push({
+                wx: ox + 412,
+                wz: oz + 500,
+                z: oz + 500,
+                roadLayer: 1,
+                nativeIso: true,
+                draw: () => Z.drawIsoGoldenGateBridgePart3D(ctx, "west_side", ox, oz, { isNight, spanMode: ggSpanMode, deckY: VIADUCT_DECK_H }, camX, camZ, time)
+              });
+              // 2) Towering Overhead Art Deco Cross-Bracing Portal Struts & Bridge Plaque high above US-101!
+              renderables.push({
+                wx: ox + 630,
+                wz: ggTowerZ + 12,
+                z: ggTowerZ + 12,
+                roadLayer: 1,
+                nativeIso: true,
+                draw: () => Z.drawIsoGoldenGateBridgePart3D(ctx, "portal", ox, oz, { isNight, spanMode: ggSpanMode, deckY: VIADUCT_DECK_H }, camX, camZ, time)
+              });
+              // 3) East Side — frames cars, Golden Gate Transit 130 buses & hero cleanly inside the International Orange span!
+              renderables.push({
+                wx: ox + 848,
+                wz: oz + 998,
+                z: oz + 998,
+                roadLayer: 1,
+                nativeIso: true,
+                draw: () => {
+                  const heroNearEast = Boolean(p && p.x > ox + 730 && p.x < ox + 905 && p.z > oz - 20 && p.z < oz + TILE_H + 20);
+                  ctx.save();
+                  if (heroNearEast) ctx.globalAlpha = 0.45;
+                  Z.drawIsoGoldenGateBridgePart3D(ctx, "east_side", ox, oz, { isNight, spanMode: ggSpanMode, deckY: VIADUCT_DECK_H }, camX, camZ, time);
+                  ctx.restore();
+                }
+              });
+            } else if (baySpanKind) {
+              // 1) North Side (Back Towers, Bay Lights Cables / White SAS Spire / Teal Cantilever Truss) — behind traffic!
+              renderables.push({
+                wx: ox + 640,
+                wz: oz + 274,
+                z: oz + 274,
+                roadLayer: 1,
+                nativeIso: true,
+                draw: () => Z.drawIsoBayBridgePart3D(ctx, "north_side", baySpanKind.kind, ox, oz, { isNight, deckY: VIADUCT_DECK_H }, camX, camZ, time)
+              });
+              // 2) Overhead X-Braced Portals & Bridge Nameplate high above the wy=44 deck!
+              renderables.push({
+                wx: ox + 640,
+                wz: oz + 500,
+                z: oz + 500,
+                roadLayer: 1,
+                nativeIso: true,
+                draw: () => Z.drawIsoBayBridgePart3D(ctx, "portal", baySpanKind.kind, ox, oz, { isNight, deckY: VIADUCT_DECK_H, label: baySpanKind.label }, camX, camZ, time)
+              });
+              // 3) South Side — frames cars, AC Transit F & Dumbarton Express buses cleanly inside the span!
+              renderables.push({
+                wx: ox + 640,
+                wz: oz + 736,
+                z: oz + 736,
+                roadLayer: 1,
+                nativeIso: true,
+                draw: () => {
+                  const heroNearSouth = Boolean(p && p.z > oz + 620 && p.z < oz + 790 && p.x > ox - 20 && p.x < ox + TILE_W + 20);
+                  ctx.save();
+                  if (heroNearSouth) ctx.globalAlpha = 0.45;
+                  Z.drawIsoBayBridgePart3D(ctx, "south_side", baySpanKind.kind, ox, oz, { isNight, deckY: VIADUCT_DECK_H }, camX, camZ, time);
+                  ctx.restore();
+                }
+              });
+            } else if (Z.drawIsoSwissBridgeSide3D && !isBayAlcatraz) {
+              // 3D Stone / Timber Swiss Lake Bridge Parapets flanking EVERY dry crossing over this countryside lake (cleanly split at 4-way lake interchanges!)
               const hasEW = Boolean(CELL_EW_ROAD[cellKey]);
               const hasNS = Boolean(CELL_NS_ROAD[cellKey]);
               if (hasEW) {
@@ -15307,58 +15662,79 @@
                     }
                   });
                 }
-              } else if (isBay) {
-                // Sleek Glass Silicon Valley Suburban Tech Office Campuses flanking US-101 / San Mateo / Sunnyvale!
-                for (const [chX, chZ] of [[ox + 215, oz + 155], [ox + 1015, oz + 820]]) {
+              } else {
+                const ruralBuildings = getCountrysideBuildingBlocks(c, r, zones);
+                for (const rb of ruralBuildings) {
                   renderables.push({
-                    wx: chX,
-                    wz: chZ,
-                    z: chZ,
+                    wx: rb.cx,
+                    wz: rb.cz,
+                    z: rb.cz,
                     nativeIso: true,
+                    isCityStructure: true,
                     draw: () => {
-                      Z.drawIsoTexturedBox(ctx, chX - 66, chZ - 42, 0, 132, 84, 58, {
-                        topMat: "#e2e8f0",
-                        wallMat: "modern_glass",
-                        windows: true,
-                        isNight,
-                        shadow: true
-                      }, camX, camZ);
-                    }
-                  });
-                }
-              } else if (isSwiss && !isHighAlps && !isJura) {
-                // Charming 3D Red-Roof Swiss Alpine Farmhouse Chalets & Grazing Simmental Dairy Cows on Mittelland Pastures!
-                for (const [chX, chZ] of [[ox + 215, oz + 155], [ox + 1015, oz + 820]]) {
-                  renderables.push({
-                    wx: chX,
-                    wz: chZ,
-                    z: chZ,
-                    nativeIso: true,
-                    draw: () => {
-                      Z.drawIsoTexturedBox(ctx, chX - 54, chZ - 36, 0, 108, 72, 54, {
-                        topMat: "alpine_terracotta",
-                        wallMat: "chalet_timber",
-                        roofStyle: "chalet",
-                        roofMat: "alpine_terracotta",
-                        roofH: 30,
-                        windows: true,
-                        flowerBoxes: true,
-                        isNight,
-                        shadow: true
-                      }, camX, camZ);
-                      // Tiny Grazing White-and-Brown Swiss Simmental Cows beside the chalet!
-                      for (const [dx, dz] of [[86, 18], [116, 36], [-82, 24]]) {
-                        const cPt = Z.projectIso(chX + dx, chZ + dz, 4, camX, camZ);
-                        ctx.save();
-                        ctx.fillStyle = "#f8fafc";
-                        ctx.fillRect(cPt.sx - 6, cPt.sy - 5, 12, 6);
-                        ctx.fillStyle = "#7c2d12";
-                        ctx.fillRect(cPt.sx - 2, cPt.sy - 5, 5, 5);
-                        ctx.fillStyle = "#0f172a";
-                        ctx.fillRect(cPt.sx - 5, cPt.sy + 1, 2, 3);
-                        ctx.fillRect(cPt.sx + 3, cPt.sy + 1, 2, 3);
-                        ctx.restore();
+                      const heroBehind = Boolean(
+                        p &&
+                          p.z < rb.z + rb.d &&
+                          p.z > rb.z - 90 &&
+                          p.x > rb.x - 65 &&
+                          p.x < rb.x + rb.w + 65 &&
+                          Z.getIsoDepth(p.x, p.z) < Z.getIsoDepth(rb.cx, rb.cz)
+                      );
+                      ctx.save();
+                      if (heroBehind) ctx.globalAlpha = 0.42;
+                      if (rb.kind === "bay_office") {
+                        Z.drawIsoTexturedBox(ctx, rb.x, rb.z, 0, rb.w, rb.d, rb.h, {
+                          topMat: "#e2e8f0",
+                          wallMat: "modern_glass",
+                          windows: true,
+                          isNight,
+                          shadow: true
+                        }, camX, camZ);
+                        // Sleek Sliding Glass Lobby Entrance on the South (+z) Frontage
+                        if (Z.drawIsoArchedEntrance) {
+                          Z.drawIsoArchedEntrance(ctx, rb.cx, rb.z + rb.d, 44, 34, {
+                            label: "",
+                            modernAirport: true,
+                            accentColor: "#0284c7",
+                            frameColor: "#f8fafc",
+                            time
+                          }, camX, camZ);
+                        }
+                      } else {
+                        Z.drawIsoTexturedBox(ctx, rb.x, rb.z, 0, rb.w, rb.d, rb.h, {
+                          topMat: "alpine_terracotta",
+                          wallMat: "chalet_timber",
+                          roofStyle: "chalet",
+                          roofMat: "alpine_terracotta",
+                          roofH: 30,
+                          windows: true,
+                          flowerBoxes: true,
+                          isNight,
+                          shadow: true
+                        }, camX, camZ);
+                        // Warm Carved Alpine Timber Doorway on the South (+z) Frontage
+                        if (Z.drawIsoArchedEntrance) {
+                          Z.drawIsoArchedEntrance(ctx, rb.cx, rb.z + rb.d, 34, 32, {
+                            label: "",
+                            doorColor: "#5c2d16",
+                            time
+                          }, camX, camZ);
+                        }
+                        // Tiny Grazing White-and-Brown Swiss Simmental Cows beside the chalet!
+                        for (const [dx, dz] of [[86, 18], [116, 36], [-82, 24]]) {
+                          const cPt = Z.projectIso(rb.cx + dx, rb.cz + dz, 4, camX, camZ);
+                          ctx.save();
+                          ctx.fillStyle = "#f8fafc";
+                          ctx.fillRect(cPt.sx - 6, cPt.sy - 5, 12, 6);
+                          ctx.fillStyle = "#7c2d12";
+                          ctx.fillRect(cPt.sx - 2, cPt.sy - 5, 5, 5);
+                          ctx.fillStyle = "#0f172a";
+                          ctx.fillRect(cPt.sx - 5, cPt.sy + 1, 2, 3);
+                          ctx.fillRect(cPt.sx + 3, cPt.sy + 1, 2, 3);
+                          ctx.restore();
+                        }
                       }
+                      ctx.restore();
                     }
                   });
                 }
@@ -15439,7 +15815,9 @@
           }
           const rwHwy = getLocalRoadWidthSpec(ACTIVE_REGION_ID);
           const hasDualDistinctHwy = Boolean(hwEW && hwNS && hwEW.code !== hwNS.code);
-          if (hwEW && Z.drawIsoHighwayGantry3D) {
+          // Skip overhead freeway gantries right inside suspension-bridge tower spans (Golden Gate 5,5/5,6 & Bay Bridge Towers 9,7/11,7) so iconic towers stay 100% unobstructed!
+          const skipBridgeGantry = isBay && ((c === 5 && (r === 5 || r === 6)) || (r === 7 && (c === 9 || c === 11)));
+          if (hwEW && !skipBridgeGantry && Z.drawIsoHighwayGantry3D) {
             const gx = hasDualDistinctHwy ? ox + 320 : ox + 640;
             const gz = oz + Math.round((rwHwy.viaEwZ0 + rwHwy.viaEwZ1) * 0.5);
             const isTunnel = isHighwayTunnelCell(c, r) && (hwEW.code === "A2" || hwEW.code === "A13" || hwEW.code === "A8");
@@ -15456,7 +15834,7 @@
                   : Z.drawIsoHighwayGantry3D(ctx, gx, gz, "x", hwGantryInfo, camX, camZ, time)
             });
           }
-          if (hwNS && (!hwEW || hasDualDistinctHwy) && Z.drawIsoHighwayGantry3D) {
+          if (hwNS && !skipBridgeGantry && (!hwEW || hasDualDistinctHwy) && Z.drawIsoHighwayGantry3D) {
             const connG = hasDualDistinctHwy ? getCellRoadConnections(c, r) : null;
             const gx = ox + Math.round((rwHwy.viaNsX0 + rwHwy.viaNsX1) * 0.5);
             const gz = hasDualDistinctHwy ? (connG && connG.connS ? oz + 790 : oz + 250) : oz + 503;
@@ -17991,107 +18369,145 @@
       }
       ctx.restore();
     } else if (isBay) {
-      // === REAL GEOGRAPHIC SF BAY AREA & SILICON VALLEY MINIMAP (PACIFIC OCEAN, MARIN, SF PENINSULA, SF BAY, EAST BAY, BRIDGES & US-101 / I-280!) ===
-      // 1. Deep Pacific Ocean & Bay Water Backdrop
+      // === TRUE-WGS84 28x26 SF BAY AREA & SILICON VALLEY MINIMAP (1:1 SYNCED WITH 3D WORLD!) ===
+      // Real Pacific Ocean, Marin Peninsula, OPEN Golden Gate Strait + Orange Golden Gate Bridge (NORTH of SF!),
+      // San Pablo Bay + I-580 Richmond Bridge, Central SF Bay + Alcatraz + Green Treasure Island + I-80 Bay Bridge,
+      // SF Peninsula, East Bay (Berkeley/Oakland/OAK/Fremont/Mission Peak), CA-92, CA-84 & Silicon Valley!
       Z.drawRoundedBox(ctx, mapX, mapY, mapW, mapH, 5, "#0c4a6e", "#38bdf8", 1.2);
 
-      // 2. Real SF Bay Area Landmasses (Marin Headlands NW, SF Peninsula + Silicon Valley Spine, East Bay & Mt. Diablo East!)
+      const cellX = (c) => toMx(c * TILE_W);
+      const cellY = (r) => toMy(r * TILE_H);
+
       ctx.save();
       ctx.beginPath();
       ctx.rect(mapX + 1, mapY + 1, mapW - 2, mapH - 2);
       ctx.clip();
 
-      // Marin Headlands (North of Golden Gate Strait)
+      // 1. Marin County Peninsula (North of the Golden Gate Strait — c=3..6.5, r=0..4.9)
       ctx.fillStyle = "#2f5e3b";
       ctx.beginPath();
-      ctx.moveTo(mapX + 0.08 * mapW, mapY + 0.00 * mapH);
-      ctx.lineTo(mapX + 0.34 * mapW, mapY + 0.00 * mapH);
-      ctx.lineTo(mapX + 0.28 * mapW, mapY + 0.11 * mapH);
-      ctx.lineTo(mapX + 0.12 * mapW, mapY + 0.11 * mapH);
+      ctx.moveTo(cellX(2.9), cellY(0));
+      ctx.lineTo(cellX(7.4), cellY(0));
+      ctx.lineTo(cellX(6.1), cellY(2.2));
+      ctx.lineTo(cellX(6.9), cellY(3.5)); // Tiburon Peninsula
+      ctx.lineTo(cellX(6.4), cellY(4.9)); // Sausalito / Marin Headlands North Shore
+      ctx.lineTo(cellX(3.1), cellY(4.9)); // Point Bonita
       ctx.closePath();
       ctx.fill();
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.65)";
+      ctx.lineWidth = 1.0;
+      ctx.stroke();
 
-      // San Francisco Peninsula + Silicon Valley South Bay + Santa Cruz Mountain Foothills!
+      // 2. San Francisco Peninsula + Silicon Valley + East Bay Mainland (wrapping San Pablo, Central & South SF Bay!)
       ctx.fillStyle = "#2b5c39";
       ctx.beginPath();
-      ctx.moveTo(mapX + 0.10 * mapW, mapY + 0.14 * mapH); // Lands End / Golden Gate South
-      ctx.lineTo(mapX + 0.30 * mapW, mapY + 0.14 * mapH); // SF Embarcadero / SoMa
-      ctx.lineTo(mapX + 0.31 * mapW, mapY + 0.36 * mapH); // SF Mission -> SFO Bayshore
-      ctx.lineTo(mapX + 0.35 * mapW, mapY + 0.56 * mapH); // San Mateo / Redwood City
-      ctx.lineTo(mapX + 0.45 * mapW, mapY + 0.68 * mapH); // Palo Alto / Mountain View Shoreline
-      ctx.lineTo(mapX + 0.58 * mapW, mapY + 0.74 * mapH); // Alviso / South Bay Tip
-      ctx.lineTo(mapX + 0.68 * mapW, mapY + 0.62 * mapH); // Fremont / Milpitas East Shore
-      ctx.lineTo(mapX + 0.62 * mapW, mapY + 0.36 * mapH); // Hayward / San Leandro
-      ctx.lineTo(mapX + 0.56 * mapW, mapY + 0.16 * mapH); // Oakland / Berkeley
-      ctx.lineTo(mapX + 0.54 * mapW, mapY + 0.00 * mapH); // Richmond / North East Bay
-      ctx.lineTo(mapX + 1.00 * mapW, mapY + 0.00 * mapH);
-      ctx.lineTo(mapX + 1.00 * mapW, mapY + 1.00 * mapH);
-      ctx.lineTo(mapX + 0.05 * mapW, mapY + 1.00 * mapH);
-      ctx.lineTo(mapX + 0.04 * mapW, mapY + 0.52 * mapH); // Half Moon Bay / Coastal Peninsula
+      // SF North Shore directly SOUTH of Golden Gate Strait (r=6.9, c=4..8.9)
+      ctx.moveTo(cellX(3.9), cellY(6.9));
+      ctx.lineTo(cellX(8.9), cellY(6.9)); // SF Embarcadero / SoMa
+      ctx.lineTo(cellX(8.9), cellY(13.6)); // SF Mission -> SFO Bayshore
+      ctx.lineTo(cellX(9.9), cellY(15.2)); // San Mateo
+      ctx.lineTo(cellX(12.8), cellY(16.2)); // Redwood City
+      ctx.lineTo(cellX(14.9), cellY(17.1)); // Menlo Park Meta HQ (West Dumbarton!)
+      ctx.lineTo(cellX(17.7), cellY(19.6)); // Palo Alto / Mountain View Shoreline
+      ctx.lineTo(cellX(18.9), cellY(21.0)); // Alviso South Bay Tip
+      ctx.lineTo(cellX(20.0), cellY(17.0)); // Fremont Tesla HQ (East Dumbarton!)
+      ctx.lineTo(cellX(18.0), cellY(14.8)); // Hayward (East CA-92!)
+      ctx.lineTo(cellX(16.0), cellY(11.0)); // San Leandro / OAK Airport
+      ctx.lineTo(cellX(13.0), cellY(9.8));  // Alameda / Oakland Harbor
+      ctx.lineTo(cellX(13.0), cellY(6.8));  // Oakland Bay Bridge Touchdown
+      ctx.lineTo(cellX(12.0), cellY(4.2));  // UC Berkeley / Emeryville
+      ctx.lineTo(cellX(11.9), cellY(0.0));  // Richmond / San Pablo East Shore
+      ctx.lineTo(cellX(28.0), cellY(0.0));
+      ctx.lineTo(cellX(28.0), cellY(26.0));
+      ctx.lineTo(cellX(10.8), cellY(26.0)); // Santa Cruz / Monterey Bay Coast
+      ctx.lineTo(cellX(4.9), cellY(19.2));  // Pescadero / San Gregorio
+      ctx.lineTo(cellX(4.9), cellY(15.0));  // Half Moon Bay
+      ctx.lineTo(cellX(3.9), cellY(10.5));  // Pacifica / Ocean Beach
       ctx.closePath();
       ctx.fill();
-
-      // Golden California Coastal Foothills Relief (Santa Cruz Mtns West & East Bay Hills / Mt. Diablo East!)
-      ctx.fillStyle = "rgba(180, 152, 84, 0.32)";
-      ctx.beginPath();
-      ctx.moveTo(mapX + 0.04 * mapW, mapY + 0.44 * mapH);
-      ctx.lineTo(mapX + 0.20 * mapW, mapY + 0.66 * mapH);
-      ctx.lineTo(mapX + 0.34 * mapW, mapY + 0.96 * mapH);
-      ctx.lineTo(mapX + 0.05 * mapW, mapY + 0.98 * mapH);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(mapX + 0.74 * mapW, mapY + 0.02 * mapH);
-      ctx.lineTo(mapX + 0.98 * mapW, mapY + 0.02 * mapH);
-      ctx.lineTo(mapX + 0.98 * mapW, mapY + 0.84 * mapH);
-      ctx.lineTo(mapX + 0.70 * mapW, mapY + 0.68 * mapH);
-      ctx.closePath();
-      ctx.fill();
-
-      // Sparkling San Francisco Bay Shoreline Highlight
-      ctx.strokeStyle = "rgba(186, 230, 253, 0.68)";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(mapX + 0.11 * mapW, mapY + 0.14 * mapH);
-      ctx.lineTo(mapX + 0.30 * mapW, mapY + 0.14 * mapH);
-      ctx.lineTo(mapX + 0.31 * mapW, mapY + 0.38 * mapH);
-      ctx.lineTo(mapX + 0.35 * mapW, mapY + 0.56 * mapH);
-      ctx.lineTo(mapX + 0.45 * mapW, mapY + 0.68 * mapH);
-      ctx.lineTo(mapX + 0.58 * mapW, mapY + 0.74 * mapH);
-      ctx.lineTo(mapX + 0.68 * mapW, mapY + 0.62 * mapH);
-      ctx.lineTo(mapX + 0.62 * mapW, mapY + 0.36 * mapH);
-      ctx.lineTo(mapX + 0.56 * mapW, mapY + 0.16 * mapH);
-      ctx.lineTo(mapX + 0.54 * mapW, mapY + 0.00 * mapH);
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.65)";
+      ctx.lineWidth = 1.1;
       ctx.stroke();
 
-      // 3. FOUR ICONIC SAN FRANCISCO BAY BRIDGES!
-      // Golden Gate Bridge (International Orange!)
-      ctx.strokeStyle = "#ea580c";
-      ctx.lineWidth = 2.6;
+      // Golden California Coastal & East Bay Foothills Relief (Santa Cruz Mtns SW & Mt. Diablo / Mission Peak / Mt. Hamilton East!)
+      ctx.fillStyle = "rgba(180, 152, 84, 0.28)";
       ctx.beginPath();
-      ctx.moveTo(mapX + 0.17 * mapW, mapY + 0.09 * mapH);
-      ctx.lineTo(mapX + 0.17 * mapW, mapY + 0.16 * mapH);
+      ctx.moveTo(cellX(5.2), cellY(15.5));
+      ctx.lineTo(cellX(10.2), cellY(19.5));
+      ctx.lineTo(cellX(14.5), cellY(25.5));
+      ctx.lineTo(cellX(10.6), cellY(25.5));
+      ctx.lineTo(cellX(5.0), cellY(19.2));
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cellX(15.5), cellY(0.5));
+      ctx.lineTo(cellX(27.5), cellY(0.5));
+      ctx.lineTo(cellX(27.5), cellY(25.5));
+      ctx.lineTo(cellX(22.5), cellY(19.0));
+      ctx.lineTo(cellX(20.5), cellY(12.0));
+      ctx.closePath();
+      ctx.fill();
+
+      // 3. REAL SAN FRANCISCO BAY ISLANDS: Alcatraz Island (8,5) & Dry Yerba Buena / Treasure Island (10,7)!
+      ctx.fillStyle = "#cbd5e1";
+      ctx.beginPath();
+      ctx.arc(cellX(8.5), cellY(5.5), 2.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#4d7c0f";
+      ctx.strokeStyle = "#bbf7d0";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.ellipse(cellX(10.5), cellY(7.5), 4.2, 3.0, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.stroke();
-      // SF-Oakland Bay Bridge (I-80), San Mateo Bridge (CA-92), Dumbarton Bridge (CA-84)
+
+      // 4. ALL FIVE REAL USABLE SAN FRANCISCO BAY AREA BRIDGES (1:1 WITH 3D WORLD!)
+      // (a) US-101 Golden Gate Bridge — Bold International Orange NORTH-SOUTH across Golden Gate Strait!
+      ctx.strokeStyle = "#7c1d13";
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.moveTo(cellX(5.5), cellY(4.7));
+      ctx.lineTo(cellX(5.5), cellY(7.2));
+      ctx.stroke();
+      ctx.strokeStyle = "#f97316";
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      // (b) I-580 Richmond-San Rafael Bridge (Teal Cantilever Truss across San Pablo Bay)
+      ctx.strokeStyle = "#2dd4bf";
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.moveTo(cellX(5.5), cellY(2.5));
+      ctx.lineTo(cellX(12.5), cellY(2.5));
+      ctx.stroke();
+      // (c) I-80 SF-Oakland Bay Bridge (Silver-White across Central Bay via Treasure Island!)
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(cellX(8.5), cellY(7.5));
+      ctx.lineTo(cellX(13.5), cellY(7.5));
+      ctx.stroke();
+      // (d) CA-92 San Mateo-Hayward Bridge & (e) CA-84 Dumbarton Bridge
       ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 2.0;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.moveTo(mapX + 0.29 * mapW, mapY + 0.18 * mapH); ctx.lineTo(mapX + 0.57 * mapW, mapY + 0.18 * mapH); // I-80 Bay Bridge
-      ctx.moveTo(mapX + 0.33 * mapW, mapY + 0.44 * mapH); ctx.lineTo(mapX + 0.63 * mapW, mapY + 0.44 * mapH); // CA-92 San Mateo Bridge
-      ctx.moveTo(mapX + 0.38 * mapW, mapY + 0.57 * mapH); ctx.lineTo(mapX + 0.66 * mapW, mapY + 0.57 * mapH); // CA-84 Dumbarton Bridge
+      ctx.moveTo(cellX(9.5), cellY(15.5));
+      ctx.lineTo(cellX(18.5), cellY(15.5));
+      ctx.moveTo(cellX(14.5), cellY(17.5));
+      ctx.lineTo(cellX(20.5), cellY(17.5));
       ctx.stroke();
 
-      // Subtle Ocean / Bay / East Bay Water & Geographic Labels
+      // Crisp Water & Bay Geographic Labels
       if (Z.drawCrispText) {
-        Z.drawCrispText(ctx, "SF BAY", mapX + 0.46 * mapW, mapY + 0.33 * mapH, { size: 7.4, align: "center", family: Z.FONT_MONO, color: "rgba(186, 230, 253, 0.82)", outline: null });
-        Z.drawCrispText(ctx, "OAKLAND", mapX + 0.72 * mapW, mapY + 0.21 * mapH, { size: 6.8, align: "center", family: Z.FONT_MONO, color: "rgba(226, 232, 240, 0.68)", outline: null });
-        Z.drawCrispText(ctx, "PACIFIC", mapX + 0.05 * mapW, mapY + 0.34 * mapH, { size: 6.2, align: "center", family: Z.FONT_MONO, color: "rgba(186, 230, 253, 0.55)", outline: null });
+        Z.drawCrispText(ctx, "SF BAY", cellX(13.2), cellY(13.2), { size: 7.2, align: "center", family: Z.FONT_MONO, color: "rgba(186, 230, 253, 0.86)", outline: null });
+        Z.drawCrispText(ctx, "GOLDEN GATE", cellX(5.5), cellY(6.1), { size: 5.5, align: "center", family: Z.FONT_MONO, color: "#ffedd5", outline: "rgba(9,13,22,0.85)", outlineWidth: 1.5 });
+        Z.drawCrispText(ctx, "PACIFIC", cellX(2.0), cellY(11.5), { size: 6.2, align: "center", family: Z.FONT_MONO, color: "rgba(186, 230, 253, 0.58)", outline: null });
+        Z.drawCrispText(ctx, "MT. DIABLO", cellX(23.5), cellY(5.6), { size: 5.4, align: "center", family: Z.FONT_MONO, color: "rgba(254, 243, 199, 0.72)", outline: null });
       }
       ctx.restore();
 
-      // 4. Real SF Bay Area Corridors & Freeways (US-101, I-280, CA-85) + Authentic US Route / Interstate Shields!
+      // 5. Real SF Bay Area Corridors & Freeways (US-101, I-80, I-280, I-880, CA-85, CA-1, CA-84) + Authentic US / Interstate Shields!
       ctx.save();
-      ctx.strokeStyle = "rgba(250, 204, 21, 0.28)";
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.25)";
       ctx.lineWidth = 1.0;
       ctx.beginPath();
       for (const [za, zb] of BAY_AREA_CORRIDOR_LINKS) {
@@ -18112,7 +18528,7 @@
         if (pts.length < 2) continue;
         const isInterstate = hw.shieldType === "interstate";
         ctx.strokeStyle = "rgba(15, 23, 42, 0.85)";
-        ctx.lineWidth = 3.2;
+        ctx.lineWidth = 3.0;
         ctx.beginPath();
         for (let i = 0; i < pts.length; i++) {
           if (i === 0) ctx.moveTo(pts[i][0], pts[i][1]);
@@ -18120,22 +18536,23 @@
         }
         ctx.stroke();
         ctx.strokeStyle = isInterstate ? "#38bdf8" : hw.shieldType === "us" ? "#facc15" : "#4ade80";
-        ctx.lineWidth = 1.7;
+        ctx.lineWidth = 1.6;
         ctx.stroke();
       }
 
-      // Authentic US-101 (White/Black), I-280 (Blue/Red), CA-85 (Green) & I-80 Shields on the Bay Area Minimap!
       if (Z.drawRoundedBox && Z.drawCrispText) {
         const badges = [
-          { txt: "101", x: mapX + 0.31 * mapW, y: mapY + 0.54 * mapH, bg: "#f8fafc", bd: "#090d16", fg: "#090d16" },
-          { txt: "280", x: mapX + 0.14 * mapW, y: mapY + 0.44 * mapH, bg: "#1d4ed8", bd: "#ef4444", fg: "#ffffff" },
-          { txt: "85",  x: mapX + 0.34 * mapW, y: mapY + 0.89 * mapH, bg: "#15803d", bd: "#f8fafc", fg: "#ffffff" },
-          { txt: "80",  x: mapX + 0.46 * mapW, y: mapY + 0.17 * mapH, bg: "#1d4ed8", bd: "#ef4444", fg: "#ffffff" }
+          { txt: "101", x: cellX(10.8), y: cellY(15.0), bg: "#f8fafc", bd: "#090d16", fg: "#090d16" },
+          { txt: "280", x: cellX(8.4),  y: cellY(17.5), bg: "#1d4ed8", bd: "#ef4444", fg: "#ffffff" },
+          { txt: "80",  x: cellX(10.8), y: cellY(6.1),  bg: "#1d4ed8", bd: "#ef4444", fg: "#ffffff" },
+          { txt: "580", x: cellX(9.0),  y: cellY(2.5),  bg: "#1d4ed8", bd: "#ef4444", fg: "#ffffff" },
+          { txt: "880", x: cellX(19.6), y: cellY(13.6), bg: "#1d4ed8", bd: "#ef4444", fg: "#ffffff" },
+          { txt: "85",  x: cellX(18.6), y: cellY(24.0), bg: "#15803d", bd: "#f8fafc", fg: "#ffffff" }
         ];
         for (const b of badges) {
-          const bw = b.txt.length >= 3 ? 19 : 15;
-          Z.drawRoundedBox(ctx, b.x - bw * 0.5, b.y - 5.5, bw, 10, 2.5, b.bg, b.bd, 1.0);
-          Z.drawCrispText(ctx, b.txt, b.x, b.y + 2.4, { size: 6.6, align: "center", family: Z.FONT_MONO, color: b.fg, outline: null });
+          const bw = b.txt.length >= 3 ? 18 : 14;
+          Z.drawRoundedBox(ctx, b.x - bw * 0.5, b.y - 5.0, bw, 9.5, 2.5, b.bg, b.bd, 0.95);
+          Z.drawCrispText(ctx, b.txt, b.x, b.y + 2.3, { size: 6.2, align: "center", family: Z.FONT_MONO, color: b.fg, outline: null });
         }
       }
       ctx.restore();
@@ -18528,6 +18945,80 @@
     };
   }
 
+  // Solid Obstacle & Wall Guard for Harmless Pedestrians:
+  // Checks ALL nearby 3D City Blocks (NW/NE/SW/SE), Europaallee Corridor Buildings, Airport Airside Fences,
+  // Street Furniture (Verkehrsinseln / Roundabouts), and Countryside Mountain Massifs so NO civilian EVER spawns in or walks through a wall!
+  function isPedestrianBlockedAt(wx, wz, zones, pad = 18) {
+    if (wx < 24 || wx > WORLD_W - 24 || wz < 24 || wz > WORLD_H - 24) return true;
+    const col0 = Math.max(0, Math.floor((wx - 220) / TILE_W));
+    const col1 = Math.min(GRID_COLS - 1, Math.floor((wx + 220) / TILE_W));
+    const row0 = Math.max(0, Math.floor((wz - 220) / TILE_H));
+    const row1 = Math.min(GRID_ROWS - 1, Math.floor((wz + 220) / TILE_H));
+    const furnPad = 10;
+    const roundPad = 12;
+    for (let r = row0; r <= row1; r++) {
+      for (let c = col0; c <= col1; c++) {
+        const ck = `${c}_${r}`;
+        const dist = DISTRICT_BY_CELL[ck];
+        if (dist) {
+          const zone = zones && zones[dist.zoneId];
+          const blocks = getDistrictCityBlocks(dist, zone);
+          for (const b of blocks) {
+            if (wx > b.x - pad && wx < b.x + b.w + pad && wz > b.z - pad && wz < b.z + b.d + pad) {
+              return true;
+            }
+          }
+          if (zone && isAirportDistrictCell(dist, zone)) {
+            if (wx >= dist.ox && wx <= dist.ox + TILE_W && wz >= dist.oz + 522 && wz <= dist.oz + TILE_H) {
+              return true;
+            }
+          }
+        } else if (isEuropaalleeCorridorCell(c, r)) {
+          const eurBlocks = getEuropaalleeCorridorBlocks(c, r);
+          for (const b of eurBlocks) {
+            if (wx > b.x - pad && wx < b.x + b.w + pad && wz > b.z - pad && wz < b.z + b.d + pad) {
+              return true;
+            }
+          }
+        } else if (getAirportAirfieldExpansion(c, r, zones)) {
+          const aOx = c * TILE_W;
+          const aOz = r * TILE_H;
+          if (wx >= aOx && wx <= aOx + TILE_W && wz >= aOz && wz <= aOz + TILE_H) {
+            return true;
+          }
+        } else {
+          // Solid Countryside 3D Buildings (Bay Area Glass Offices & Swiss Alpine Chalets) + Countryside Mountain Massifs!
+          const ruralBlocks = getCountrysideBuildingBlocks(c, r, zones);
+          for (const rb of ruralBlocks) {
+            if (wx > rb.x - pad && wx < rb.x + rb.w + pad && wz > rb.z - pad && wz < rb.z + rb.d + pad) {
+              return true;
+            }
+          }
+          const mtns = getCountrysideMountainPlacements(c, r, zones);
+          for (const m of mtns) {
+            const hw = m.baseW * 0.56 + pad;
+            const hd = m.baseD * 0.48 + pad;
+            if (wx > m.wx - hw && wx < m.wx + hw && wz > m.wz - hd && wz < m.wz + hd) {
+              return true;
+            }
+          }
+        }
+        const obs = getCellStreetObstacles(c, r, zones);
+        for (const bx of obs.boxes) {
+          if (wx > bx.x - furnPad && wx < bx.x + bx.w + furnPad && wz > bx.z - furnPad && wz < bx.z + bx.d + furnPad) {
+            return true;
+          }
+        }
+        for (const ci of obs.circles) {
+          if (Math.hypot(wx - ci.x, wz - ci.z) < ci.r + roundPad) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
   function spawnPedestriansForCell(cellKey, c, r, zones) {
     const out = [];
     const ox = c * TILE_W;
@@ -18535,21 +19026,63 @@
     const dist = DISTRICT_BY_CELL[cellKey];
     let idx = 0;
 
+    // Helper: clip a horizontal walking span [minX, maxX] at fixed z cleanly outside all solid building walls & street obstacles!
+    const pushSafePed = (kind, habitat, startX, z, minX, maxX, minZ, maxZ, speed, zone) => {
+      if (kind === "swimmer") {
+        out.push(makePedestrian(cellKey, idx++, kind, habitat, startX, z, minX, maxX, minZ, maxZ, speed, zone));
+        return;
+      }
+      const pedPad = kind === "dogwalker" ? 28 : 20;
+      // Trim ends inward if either side touches a solid building wall or street obstacle
+      let lo = minX;
+      let hi = maxX;
+      const step = 12;
+      while (lo < hi && isPedestrianBlockedAt(lo, z, zones, pedPad)) lo += step;
+      while (hi > lo && isPedestrianBlockedAt(hi, z, zones, pedPad)) hi -= step;
+      if (hi - lo < 48) return;
+      // Find the longest completely unobstructed contiguous sub-segment along [lo, hi]
+      let bestLo = lo, bestHi = lo;
+      let curLo = null;
+      for (let tx = lo; tx <= hi; tx += step) {
+        if (!isPedestrianBlockedAt(tx, z, zones, pedPad)) {
+          if (curLo === null) curLo = tx;
+          if (tx - curLo > bestHi - bestLo) {
+            bestLo = curLo;
+            bestHi = tx;
+          }
+        } else {
+          curLo = null;
+        }
+      }
+      if (bestHi - bestLo < 48) return;
+      const sx = Math.max(bestLo, Math.min(bestHi, startX));
+      if (isPedestrianBlockedAt(sx, z, zones, pedPad)) return;
+      out.push(makePedestrian(cellKey, idx++, kind, habitat, sx, z, bestLo, bestHi, z, z, speed, zone));
+    };
+
     if (dist) {
       const zone = zones && zones[dist.zoneId];
       const wInfo = getDistrictWaterInfo(zone, dist);
       const isCarFree = Boolean(zone && isPedestrianTramBoulevard(zone));
+      const rwSpec = getLocalRoadWidthSpec(ACTIVE_REGION_ID, zone);
 
-      // 1. Street Sidewalks (strictly West ox+76..476 & East ox+796..1196 — NEVER blocking N-S cross tram tracks!)
-      out.push(makePedestrian(cellKey, idx++, "commuter", "street", ox + 170, oz + 286, ox + 78, ox + 468, oz + 286, oz + 286, 0.85, zone));
-      out.push(makePedestrian(cellKey, idx++, isCarFree ? "shopper" : "tourist", "street", ox + 980, oz + 286, ox + 798, ox + 1192, oz + 286, oz + 286, 0.78, zone));
+      // Compute exact building-free & road-width-adapted North & South sidewalks:
+      //   NW/NE walls end at oz+270; SW/SE walls start at oz+736 and end at oz+992!
+      const northSideZ = rwSpec.ewZ0 >= 310 ? oz + 294 : oz + 288;
+      const southSideZ = rwSpec.ewZ1 <= 696 ? oz + 706 : oz + 716;
+      const westMaxX = Math.min(ox + 420, ox + rwSpec.nsX0 - 18);
+      const eastMinX = Math.max(ox + 858, ox + rwSpec.nsX1 + 18);
 
-      // Strict Encapsulated Airport Security Exclusion: ONLY Landside Terminal Sidewalk Travelers (oz+286) — ZERO civilians on jet aprons, taxiways, or active runways!
+      // 1. North Street Sidewalks (strictly clear of NW/NE building front walls oz+270 AND N-S avenue traffic!)
+      pushSafePed("commuter", "street", ox + 170, northSideZ, ox + 82, westMaxX, northSideZ, northSideZ, 0.85, zone);
+      pushSafePed(isCarFree ? "shopper" : "tourist", "street", ox + 980, northSideZ, eastMinX, ox + 1192, northSideZ, northSideZ, 0.78, zone);
+
+      // Strict Encapsulated Airport Security Exclusion: ONLY Landside Terminal Sidewalk Travelers — ZERO civilians on jet aprons, taxiways, or active runways!
       if (zone && isAirportDistrictCell(dist, zone)) {
         return out;
       }
 
-      // 2. South Sidewalk / Lakeside Promenade / Park Lawn!
+      // 2. South Sidewalk / Lakeside Promenade / Rear Garden & Canal Footpath!
       // Strictly allow swimmers ONLY in genuine leisure swimming lakes & resort beaches (Swiss lakes, Half Moon Bay, Bondi, Barceloneta, Sentosa, Kitsilano, Mission Bay, Jumeirah)!
       // NEVER spawn swimmers in commercial shipping rivers or city harbors (Huangpu River, Thames, Seine, Hudson/East River, Victoria Harbour, Tokyo Bay, Han River, Marina Bay, SF Bay)!
       const SWIMMABLE_WORLD_BEACH_SUBS = new Set(["bondi", "barceloneta", "sentosa", "kitsilano", "mission_bay", "jumeirah"]);
@@ -18559,30 +19092,36 @@
         (dist && dist.subDistrict && SWIMMABLE_WORLD_BEACH_SUBS.has(dist.subDistrict.id))
       );
       if (wInfo) {
-        // Lakeside / Riverfront Promenade Joggers & Dog Walkers!
-        out.push(makePedestrian(cellKey, idx++, "jogger", "park", ox + 240, oz + 674, ox + 82, ox + 454, oz + 674, oz + 674, 1.48, zone));
-        out.push(makePedestrian(cellKey, idx++, "dogwalker", "park", ox + 990, oz + 674, ox + 812, ox + 1188, oz + 674, oz + 674, 0.72, zone));
+        // Lakeside / Riverfront Promenade Joggers & Dog Walkers (strictly along paved waterfront quay north of water!)
+        pushSafePed("jogger", "park", ox + 240, oz + 674, ox + 82, westMaxX, oz + 674, oz + 674, 1.48, zone);
+        pushSafePed("dogwalker", "park", ox + 990, oz + 674, eastMinX, ox + 1188, oz + 674, oz + 674, 0.72, zone);
 
         if (canSwimHere) {
           // Peaceful Lake / Beach Swimmers in BOTH West Basin (clear of Ferry Pier ox+140..225 & Bridge ox+424..856) & East Basin!
-          out.push(makePedestrian(cellKey, idx++, "swimmer", "lake", ox + 320, oz + 820, ox + 252, ox + 402, oz + 792, oz + 895, 0.56, zone));
-          out.push(makePedestrian(cellKey, idx++, "swimmer", "lake", ox + 960, oz + 838, ox + 888, ox + 1175, oz + 792, oz + 905, 0.52, zone));
-          out.push(makePedestrian(cellKey, idx++, "swimmer", "lake", ox + 1090, oz + 886, ox + 895, ox + 1180, oz + 815, oz + 918, 0.48, zone));
+          pushSafePed("swimmer", "lake", ox + 320, oz + 820, ox + 252, ox + 402, oz + 792, oz + 895, 0.56, zone);
+          pushSafePed("swimmer", "lake", ox + 960, oz + 838, ox + 888, ox + 1175, oz + 792, oz + 905, 0.52, zone);
+          pushSafePed("swimmer", "lake", ox + 1090, oz + 886, ox + 895, ox + 1180, oz + 815, oz + 918, 0.48, zone);
         }
       } else {
-        // Inland Swiss District: South Sidewalk Shopper + Park / Alpine Lawn Hiker & Dog Walker!
-        out.push(makePedestrian(cellKey, idx++, "shopper", "street", ox + 260, oz + 706, ox + 82, ox + 468, oz + 706, oz + 706, 0.80, zone));
-        out.push(makePedestrian(cellKey, idx++, "dogwalker", "park", ox + 940, oz + 706, ox + 802, ox + 1188, oz + 706, oz + 706, 0.74, zone));
-        out.push(makePedestrian(cellKey, idx++, "hiker", "park", ox + 310, oz + 845, ox + 110, ox + 455, oz + 820, oz + 920, 0.82, zone));
-        out.push(makePedestrian(cellKey, idx++, "jogger", "park", ox + 985, oz + 860, ox + 825, ox + 1165, oz + 820, oz + 920, 1.44, zone));
+        // Inland District: South Sidewalk Shopper & Dog Walker (strictly clear of SW/SE north walls at oz+736!)
+        pushSafePed("shopper", "street", ox + 240, southSideZ, ox + 82, westMaxX, southSideZ, southSideZ, 0.80, zone);
+        pushSafePed("dogwalker", "park", ox + 980, southSideZ, eastMinX, ox + 1188, southSideZ, southSideZ, 0.74, zone);
+        // Open South Rear Promenade / Canal Footpath (z = oz + 1016, strictly 24px clear of SW/SE back walls & Zhujiajiao canals at oz+992 — NEVER inside SW/SE buildings!)
+        const southNeighborKey = `${c}_${r + 1}`;
+        const southHasOpenEdge = r < GRID_ROWS - 1 && !COUNTRYSIDE_LAKES[southNeighborKey] && !getAirportAirfieldExpansion(c, r + 1, zones);
+        if (southHasOpenEdge) {
+          const rearZ = oz + 1016;
+          pushSafePed("hiker", "park", ox + 250, rearZ, ox + 84, westMaxX, rearZ, rearZ, 0.82, zone);
+          pushSafePed("jogger", "park", ox + 1010, rearZ, eastMinX, ox + 1188, rearZ, rearZ, 1.44, zone);
+        }
       }
 
       if (isCarFree) {
         // Extra Bahnhofstrasse Car-Free Promenade Luxury Shoppers & Strollers!
-        out.push(makePedestrian(cellKey, idx++, "shopper", "street", ox + 340, oz + 356, ox + 95, ox + 462, oz + 356, oz + 356, 0.76, zone));
-        out.push(makePedestrian(cellKey, idx++, "shopper", "street", ox + 910, oz + 592, ox + 808, ox + 1180, oz + 592, oz + 592, 0.84, zone));
-        out.push(makePedestrian(cellKey, idx++, "shopper", "street", ox + 220, oz + 650, ox + 95, ox + 445, oz + 650, oz + 650, 0.74, zone));
-        out.push(makePedestrian(cellKey, idx++, "tourist", "street", ox + 1060, oz + 356, ox + 845, ox + 1190, oz + 356, oz + 356, 0.72, zone));
+        pushSafePed("shopper", "street", ox + 340, oz + 356, ox + 95, westMaxX, oz + 356, oz + 356, 0.76, zone);
+        pushSafePed("shopper", "street", ox + 910, oz + 592, eastMinX, ox + 1180, oz + 592, oz + 592, 0.84, zone);
+        pushSafePed("shopper", "street", ox + 220, oz + 650, ox + 95, westMaxX, oz + 650, oz + 650, 0.74, zone);
+        pushSafePed("tourist", "street", ox + 1060, oz + 356, eastMinX, ox + 1190, oz + 356, oz + 356, 0.72, zone);
       }
       return out;
     }
@@ -18592,20 +19131,27 @@
       return out;
     }
 
+    // Europaallee Urban Campus Corridor Cells: walk strictly along paved Europaallee North & South sidewalks (NEVER inside EUR-A1/B/H/25hours/Frame buildings!)
+    if (isEuropaalleeCorridorCell(c, r)) {
+      pushSafePed("commuter", "street", ox + 220, oz + 294, ox + 82, ox + 420, oz + 294, oz + 294, 0.86, null);
+      pushSafePed("shopper", "street", ox + 1010, oz + 706, ox + 860, ox + 1188, oz + 706, oz + 706, 0.80, null);
+      return out;
+    }
+
     // Countryside Cell: Natural Swiss Lake Swimmers (STRICTLY Switzerland lakes — NEVER Huangpu River, East China Sea, SF Bay, Thames, Seine, or Harbor shipping lanes!) OR Park/Meadow Hikers!
     const lake = COUNTRYSIDE_LAKES[cellKey];
     if (lake) {
       if (ACTIVE_REGION_ID === "switzerland") {
-        out.push(makePedestrian(cellKey, idx++, "swimmer", "lake", ox + 280, oz + 240, ox + 150, ox + 430, oz + 160, oz + 310, 0.54, null));
-        out.push(makePedestrian(cellKey, idx++, "swimmer", "lake", ox + 960, oz + 260, ox + 820, ox + 1110, oz + 170, oz + 320, 0.50, null));
-        out.push(makePedestrian(cellKey, idx++, "swimmer", "lake", ox + 940, oz + 820, ox + 820, ox + 1120, oz + 740, oz + 900, 0.52, null));
+        pushSafePed("swimmer", "lake", ox + 280, oz + 240, ox + 150, ox + 430, oz + 160, oz + 310, 0.54, null);
+        pushSafePed("swimmer", "lake", ox + 960, oz + 260, ox + 820, ox + 1110, oz + 170, oz + 320, 0.50, null);
+        pushSafePed("swimmer", "lake", ox + 940, oz + 820, ox + 820, ox + 1120, oz + 740, oz + 900, 0.52, null);
       }
       return out;
     }
 
-    // Lush Swiss Alpine Meadow / Park Countryside: Friendly Hikers & Dog Walkers!
-    out.push(makePedestrian(cellKey, idx++, "hiker", "park", ox + 270, oz + 265, ox + 120, ox + 445, oz + 225, oz + 325, 0.84, null));
-    out.push(makePedestrian(cellKey, idx++, "dogwalker", "park", ox + 975, oz + 815, ox + 825, ox + 1150, oz + 770, oz + 885, 0.72, null));
+    // Lush Alpine Meadow / Silicon Valley Suburban Lawn: Friendly Hikers & Dog Walkers strictly on open front lawns CLEAR of NW (z=113..197) & SE (z=778..862) countryside buildings!
+    pushSafePed("hiker", "park", ox + 250, oz + 240, ox + 120, ox + 408, oz + 240, oz + 240, 0.84, null);
+    pushSafePed("dogwalker", "park", ox + 995, oz + 914, ox + 860, ox + 1150, oz + 914, oz + 914, 0.72, null);
     return out;
   }
 
@@ -18647,8 +19193,14 @@
       for (const fp of fresh) peds.push(fp);
     }
 
-    // Gently pace every civilian along their safe sidewalk, park meadow, or lake swim lane!
+    // Gently pace every civilian along their safe sidewalk, park meadow, or lake swim lane — with solid wall & obstacle collision!
     for (const pd of peds) {
+      const pdPad = pd.kind === "dogwalker" ? 28 : 20;
+      if (pd.kind !== "swimmer" && isPedestrianBlockedAt(pd.x, pd.z, zones, pdPad)) {
+        const safePos = resolveOpenWorldBuildingCollision(pd.x, pd.z, pd.x, pd.z, zones, pdPad);
+        pd.x = safePos.x;
+        pd.z = safePos.z;
+      }
       if (pd.pauseTimer > 0) {
         pd.pauseTimer--;
         pd.vx = 0;
@@ -18657,20 +19209,34 @@
       }
       const spd = pd.speed || 0.78;
       if (pd.facing >= 0) {
-        pd.vx = spd;
-        pd.x += spd;
-        if (pd.x >= pd.maxX) {
-          pd.x = pd.maxX;
+        const nextX = Math.min(pd.maxX, pd.x + spd);
+        if (pd.kind !== "swimmer" && isPedestrianBlockedAt(nextX, pd.z, zones, pdPad)) {
+          pd.vx = 0;
           pd.facing = -1;
-          pd.pauseTimer = pd.kind === "jogger" || pd.kind === "swimmer" ? 12 : 48;
+          pd.pauseTimer = 36;
+        } else {
+          pd.vx = spd;
+          pd.x = nextX;
+          if (pd.x >= pd.maxX) {
+            pd.x = pd.maxX;
+            pd.facing = -1;
+            pd.pauseTimer = pd.kind === "jogger" || pd.kind === "swimmer" ? 12 : 48;
+          }
         }
       } else {
-        pd.vx = -spd;
-        pd.x -= spd;
-        if (pd.x <= pd.minX) {
-          pd.x = pd.minX;
+        const nextX = Math.max(pd.minX, pd.x - spd);
+        if (pd.kind !== "swimmer" && isPedestrianBlockedAt(nextX, pd.z, zones, pdPad)) {
+          pd.vx = 0;
           pd.facing = 1;
-          pd.pauseTimer = pd.kind === "jogger" || pd.kind === "swimmer" ? 12 : 48;
+          pd.pauseTimer = 36;
+        } else {
+          pd.vx = -spd;
+          pd.x = nextX;
+          if (pd.x <= pd.minX) {
+            pd.x = pd.minX;
+            pd.facing = 1;
+            pd.pauseTimer = pd.kind === "jogger" || pd.kind === "swimmer" ? 12 : 48;
+          }
         }
       }
       // Subtle sinusoidal lake swimming drift within safe basin Z bounds
@@ -19768,7 +20334,8 @@
     129: { lat: 50.90, lon: 4.48,    iata: "BRU", name: "BRUSSELS",      country: "BE" },
     130: { lat: 25.25, lon: 55.36,   iata: "DXB", name: "DUBAI",         country: "AE" },
     131: { lat: 40.64, lon: -73.78,  iata: "JFK", name: "NEW YORK",      country: "US" },
-    139: { lat: 37.36, lon: -121.93, iata: "SJC", name: "SAN JOSE",      country: "US" }
+    139: { lat: 37.36, lon: -121.93, iata: "SJC", name: "SAN JOSE",      country: "US" },
+    152: { lat: 37.71, lon: -122.22, iata: "OAK", name: "OAKLAND",       country: "US" }
   };
 
   function getZoneGeoCoord(zoneId, zones) {
@@ -20821,6 +21388,7 @@
     buildOpenWorldRouteWaypoints,
     getCityRealBuildingHeightProfile,
     getDistrictCityBlocks,
+    getCountrysideBuildingBlocks,
     getOpenWorldShopDoors,
     getCellStreetObstacles,
     resolveOpenWorldBuildingCollision,
@@ -20844,6 +21412,7 @@
     getRailOperatorLivery,
     sampleRailRoutePoints,
     drawOpenWorldGlobalRailMap,
+    isPedestrianBlockedAt,
     syncAndUpdateOpenWorldPedestrians,
     syncAndUpdateOpenWorldTraffic
   });
