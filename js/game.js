@@ -273,15 +273,23 @@
     if (Math.abs(sdx) > 0.15) return sdx >= 0 ? 1 : -1;
     return fallback || 1;
   }
-  // Guarantees NO non-aerial, non-water enemy (bears, wolves, soldiers, bosses) can ever clip into a 3D building wall or deep water during pull/stun/KO/hex!
+  // Guarantees NO non-aerial, non-water enemy (bears, wolves, soldiers, bosses) can ever clip into a 3D building wall, deep water, or get buried underneath an elevated highway ramp/deck!
   function clampEnemyToOpenWorld(e, prevEX, prevEZ) {
     if (!game.openWorldMode || !e || e.isAerial || e.isParagliding || e.isHydroflying || e.inWater) return;
-    const pX = typeof prevEX === "number" ? prevEX : e.x;
-    const pZ = typeof prevEZ === "number" ? prevEZ : e.z;
+    const hasExplicitPrev = typeof prevEX === "number" && typeof prevEZ === "number" && (prevEX !== e.x || prevEZ !== e.z);
+    const pX = hasExplicitPrev ? prevEX : (typeof e._lastOWX === "number" ? e._lastOWX : e.x);
+    const pZ = hasExplicitPrev ? prevEZ : (typeof e._lastOWZ === "number" ? e._lastOWZ : e.z);
     if (resolveOpenWorldBuildingCollision) {
       const ow = resolveOpenWorldBuildingCollision(pX, pZ, e.x, e.z, ZONES, e.isEnemyTank ? 36 : 26);
       e.x = ow.x;
       e.z = ow.z;
+    }
+    if (!isSpecialArenaOpenWorld() && resolveViaductLayerMovement) {
+      const vRes = resolveViaductLayerMovement(pX, pZ, e.x, e.z, e.roadLayer || 0, e.isEnemyTank ? 24 : 16);
+      e.x = vRes.x;
+      e.z = vRes.z;
+      e.roadLayer = vRes.roadLayer;
+      e.roadWy = vRes.wy;
     }
     if (isOpenWorldWater && isOpenWorldWater(e.x, e.z, ZONES)) {
       if (!isOpenWorldWater(pX, pZ, ZONES)) {
@@ -295,6 +303,8 @@
         }
       }
     }
+    e._lastOWX = e.x;
+    e._lastOWZ = e.z;
   }
   function getWorldMaxX(zone) {
     if (isSpecialArenaOpenWorld()) {
@@ -2199,13 +2209,23 @@
     const pureTpl = ENEMY_TEMPLATES[pureType] || ENEMY_TEMPLATES.karate;
     const isWaterSquad = Boolean(pureTpl.inWaterOnly && zone.hasSwimmableLake);
 
-    // 6 Pure Single-Type Street Patrol Spots Distributed Cleanly on Plazas, Sidewalks & Outer Lanes (Clear of Tram Tracks & Bus Lanes!)
+    const isAirportDistrict = Boolean(isAirportDistrictCell && isAirportDistrictCell(dist, zone));
+    // 6 Pure Single-Type Street Patrol Spots Distributed Cleanly on Plazas, Sidewalks & Outer Lanes (Clear of Tram Tracks, Bus Lanes & Encapsulated Airport Runways!)
     const streetSpots = isWaterSquad
       ? [
           [dist.ox + 280, dist.oz + 770],
           [dist.ox + 540, dist.oz + 830],
           [dist.ox + 820, dist.oz + 780],
           [dist.ox + 1040, dist.oz + 860]
+        ]
+      : isAirportDistrict
+      ? [
+          [dist.ox + 250, dist.oz + 296],
+          [dist.ox + 410, dist.oz + 490],
+          [dist.ox + 910, dist.oz + 296],
+          [dist.ox + 1050, dist.oz + 490],
+          [dist.ox + 640, dist.oz + 296],
+          [dist.ox + 640, dist.oz + 468]
         ]
       : [
           [dist.ox + 260, dist.oz + 296],
@@ -2232,6 +2252,10 @@
         foe.x = res.x;
         foe.z = res.z;
       }
+      foe.roadLayer = 0;
+      foe.roadWy = 0;
+      foe._lastOWX = foe.x;
+      foe._lastOWZ = foe.z;
       foe.spawnSlotKey = slotKey;
       foe.respawnKey = respKey;
       foe.openWorldDistrictKey = dKey;
@@ -2242,8 +2266,12 @@
     promoteSceneLeader(spawnedDistrictSquad, zone);
 
     if (zone.airportCode && ["ZRH", "BSL", "GVA"].includes(zone.airportCode) && !game.caughtAirports.has(zone.airportCode)) {
-      const fug = spawnEnemy("fugitive", dist.ox + 990, dist.oz + 540, false, zone);
+      const fug = spawnEnemy("fugitive", dist.ox + 990, dist.oz + 492, false, zone);
       if (fug) {
+        fug.roadLayer = 0;
+        fug.roadWy = 0;
+        fug._lastOWX = fug.x;
+        fug._lastOWZ = fug.z;
         fug.openWorldDistrictKey = dKey;
         fug.openWorldDistrictId = dist.zoneId;
         game.enemies.push(fug);
@@ -3544,7 +3572,7 @@
     return { x: res.x, z: res.z, bouncedX };
   }
 
-  function dropCoins(x, z, minVal, maxVal, inWater = false) {
+  function dropCoins(x, z, minVal, maxVal, inWater = false, roadLayer = 0) {
     // Anchor spawn origin strictly onto walkable/reachable terrain first so coins never originate inside a building corner!
     const origin = clampLootToReachableOpenWorld(x, z, x, z, inWater);
     let total = minVal + Math.floor(Math.random() * (maxVal - minVal + 1));
@@ -3565,12 +3593,16 @@
       const rawX = origin.x + (Math.random() * 46 - 23);
       const rawZ = origin.z + (Math.random() * 34 - 17);
       const safePos = clampLootToReachableOpenWorld(origin.x, origin.z, rawX, rawZ, inWater);
+      const cElev = game.openWorldMode && getOpenWorldRoadElevation ? getOpenWorldRoadElevation(safePos.x, safePos.z) : 0;
+      const cLayer = roadLayer === 1 || (cElev > 0 && cElev < 18) ? 1 : 0;
       game.coins.push({
         id: uidCounter++,
         value: val,
         inWater,
         x: safePos.x,
         z: safePos.z,
+        roadLayer: cLayer,
+        roadWy: cLayer === 1 ? cElev : 0,
         y: 18,
         vy: 6.0 + Math.random() * 3.0,
         vx: (Math.random() - 0.5) * 4.6
@@ -14114,7 +14146,7 @@
             audio.sfxCoin();
             addFloatText(`+CHF ${paraCash}`, e.x - game.camX, e.z - (e.y || 95), "#4ade80");
           } else {
-            dropCoins(e.x, e.z, Math.round(e.coins[0] * nightRewardMult * lootMult), Math.round(e.coins[1] * nightRewardMult * lootMult), e.inWater);
+            dropCoins(e.x, e.z, Math.round(e.coins[0] * nightRewardMult * lootMult), Math.round(e.coins[1] * nightRewardMult * lootMult), e.inWater, e.roadLayer || 0);
           }
 
           gainCombatXP(Math.round((e.xp || 22) * nightRewardMult));
@@ -14533,6 +14565,13 @@
             const lOW = resolveOpenWorldBuildingCollision(prevLX, prevLZ, nextLX, nextLZ, ZONES, 22);
             nextLX = lOW.x;
             nextLZ = lOW.z;
+            if (!isSpecialArenaOpenWorld() && resolveViaductLayerMovement) {
+              const lVia = resolveViaductLayerMovement(prevLX, prevLZ, nextLX, nextLZ, e.roadLayer || 0, 16);
+              nextLX = lVia.x;
+              nextLZ = lVia.z;
+              e.roadLayer = lVia.roadLayer;
+              e.roadWy = lVia.wy;
+            }
           } else {
             const maxDryZ = zone.hasSwimmableLake ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) - 8 : Z_MAX;
             const lObs = resolveWorldObstacleCollision(prevLX, prevLZ, nextLX, nextLZ, e.y || 0, { maxZ: maxDryZ });
@@ -14542,6 +14581,8 @@
         }
         e.x = nextLX;
         e.z = nextLZ;
+        e._lastOWX = e.x;
+        e._lastOWZ = e.z;
         if (e.lariatTimer % 18 === 0 && Math.abs(p.x - e.x) <= 94 && Math.abs(p.z - e.z) <= 50 && Math.abs(p.y - e.y) <= 60) {
           addHitSparks(p.x - game.camX, p.z - p.y - 46, "#fb923c", 8);
           damagePlayer(Math.round(e.damage * 0.88), p.x >= e.x ? 1 : -1, e);
@@ -14568,13 +14609,24 @@
         }
         if ((e.motoChargeTimer || 0) > 0) {
           e.motoChargeTimer--;
+          const prevMX = e.x;
+          const prevMZ = e.z;
           e.x = Math.max(65, Math.min(getWorldMaxX(zone), e.x + e.vx));
           e.z = Math.max(getWorldMinZ(), Math.min(getWorldMaxZ(), e.z + Math.sign(p.z - e.z) * 1.35));
           if (game.openWorldMode && resolveOpenWorldBuildingCollision) {
-            const mOW = resolveOpenWorldBuildingCollision(e.x, e.z, e.x, e.z, ZONES, 24);
+            const mOW = resolveOpenWorldBuildingCollision(prevMX, prevMZ, e.x, e.z, ZONES, 24);
             e.x = mOW.x;
             e.z = mOW.z;
+            if (!isSpecialArenaOpenWorld() && resolveViaductLayerMovement) {
+              const mVia = resolveViaductLayerMovement(prevMX, prevMZ, e.x, e.z, e.roadLayer || 0, 18);
+              e.x = mVia.x;
+              e.z = mVia.z;
+              e.roadLayer = mVia.roadLayer;
+              e.roadWy = mVia.wy;
+            }
           }
+          e._lastOWX = e.x;
+          e._lastOWZ = e.z;
           if (e.motoChargeTimer % 4 === 0) {
             addHitSparks(e.x - game.camX - e.facing * 36, e.z - 12, "#f97316", 2);
           }
@@ -15001,13 +15053,20 @@
             nextEZ = Math.max(getWorldMinZ(), Math.min(getWorldMaxZ(), nextEZ));
             if (!e.isAerial && !e.isParagliding && !e.inWater && resolveOpenWorldBuildingCollision) {
               if (resolveOpenWorldVehicleCollision) {
-                const vE = resolveOpenWorldVehicleCollision(prevEX, prevEZ, nextEX, nextEZ, game.civVehicles, game.openWorldTrams, e.isEnemyTank ? 26 : 15, { airY: e.y || 0 });
+                const vE = resolveOpenWorldVehicleCollision(prevEX, prevEZ, nextEX, nextEZ, game.civVehicles, game.openWorldTrams, e.isEnemyTank ? 26 : 15, { airY: e.y || 0, entityWy: e.roadWy || 0 });
                 nextEX = vE.x;
                 nextEZ = vE.z;
               }
               const owE = resolveOpenWorldBuildingCollision(prevEX, prevEZ, nextEX, nextEZ, ZONES, e.isEnemyTank ? 34 : 22);
               nextEX = owE.x;
               nextEZ = owE.z;
+              if (!isSpecialArenaOpenWorld() && resolveViaductLayerMovement) {
+                const viaE = resolveViaductLayerMovement(prevEX, prevEZ, nextEX, nextEZ, e.roadLayer || 0, e.isEnemyTank ? 24 : 16);
+                nextEX = viaE.x;
+                nextEZ = viaE.z;
+                e.roadLayer = viaE.roadLayer;
+                e.roadWy = viaE.wy;
+              }
             }
           } else {
             if (zone.hasSwimmableLake) {
@@ -15035,6 +15094,8 @@
           }
           e.x = nextEX;
           e.z = nextEZ;
+          e._lastOWX = e.x;
+          e._lastOWZ = e.z;
           if (Math.abs(nextEX - prevEX) > 0.15 || Math.abs(nextEZ - prevEZ) > 0.15) {
             e.facing = getScreenFacingForDelta(nextEX - prevEX, nextEZ - prevEZ, e.facing);
           }
@@ -15066,13 +15127,20 @@
             nextEZ = Math.max(getWorldMinZ(), Math.min(getWorldMaxZ(), nextEZ));
             if (!e.isAerial && !e.isParagliding && !e.inWater && resolveOpenWorldBuildingCollision) {
               if (resolveOpenWorldVehicleCollision) {
-                const vE = resolveOpenWorldVehicleCollision(prevEX, prevEZ, nextEX, nextEZ, game.civVehicles, game.openWorldTrams, e.isEnemyTank ? 26 : 15, { airY: e.y || 0 });
+                const vE = resolveOpenWorldVehicleCollision(prevEX, prevEZ, nextEX, nextEZ, game.civVehicles, game.openWorldTrams, e.isEnemyTank ? 26 : 15, { airY: e.y || 0, entityWy: e.roadWy || 0 });
                 nextEX = vE.x;
                 nextEZ = vE.z;
               }
               const owE = resolveOpenWorldBuildingCollision(prevEX, prevEZ, nextEX, nextEZ, ZONES, e.isEnemyTank ? 34 : 22);
               nextEX = owE.x;
               nextEZ = owE.z;
+              if (!isSpecialArenaOpenWorld() && resolveViaductLayerMovement) {
+                const viaE = resolveViaductLayerMovement(prevEX, prevEZ, nextEX, nextEZ, e.roadLayer || 0, e.isEnemyTank ? 24 : 16);
+                nextEX = viaE.x;
+                nextEZ = viaE.z;
+                e.roadLayer = viaE.roadLayer;
+                e.roadWy = viaE.wy;
+              }
             }
           } else {
             if (zone.hasSwimmableLake) {
@@ -15100,6 +15168,8 @@
           }
           e.x = nextEX;
           e.z = nextEZ;
+          e._lastOWX = e.x;
+          e._lastOWZ = e.z;
           if (Math.abs(nextEX - prevEX) > 0.15 || Math.abs(nextEZ - prevEZ) > 0.15) {
             e.facing = getScreenFacingForDelta(nextEX - prevEX, nextEZ - prevEZ, e.facing);
           }
@@ -16401,11 +16471,24 @@
       });
     }
 
+    const getActorViaductRenderMeta = (ax, az, aRoadLayer, aRoadWy, aAirY, forceAir) => {
+      if (!game.openWorldMode) return { wy: 0, roadLayer: 0 };
+      const deck = getOpenWorldRoadElevation ? getOpenWorldRoadElevation(ax, az) : 0;
+      const storedWy = typeof aRoadWy === "number" ? aRoadWy : 0;
+      const wy = aRoadLayer === 1 ? Math.max(storedWy, deck) : (storedWy > 0 ? storedWy : (deck > 0 && deck < 18 ? deck : 0));
+      const roadLayer = (aRoadLayer === 1 || wy > 0.5 || (aAirY || 0) >= 36 || forceAir) ? 1 : 0;
+      return { wy, roadLayer };
+    };
+
     for (const gw of game.groundWeapons) {
+      const gwM = getActorViaductRenderMeta(gw.x, gw.z, gw.roadLayer || 0, gw.roadWy || 0, 0, false);
       renderables.push({
         wx: gw.x,
         wz: gw.z,
         z: gw.z,
+        wy: gwM.wy,
+        roadLayer: gwM.roadLayer,
+        isCombatActor: true,
         draw: () => {
           const sx = gw.x - game.camX;
           ctx.fillStyle = "rgba(0,0,0,0.32)";
@@ -16418,7 +16501,8 @@
     }
 
     for (const c of game.coins) {
-      renderables.push({ wx: c.x, wz: c.z, z: c.z, draw: () => drawCoin(ctx, c, game.camX, time) });
+      const cM = getActorViaductRenderMeta(c.x, c.z, c.roadLayer || 0, c.roadWy || 0, c.y || 0, false);
+      renderables.push({ wx: c.x, wz: c.z, z: c.z, wy: cM.wy, roadLayer: cM.roadLayer, isCombatActor: true, draw: () => drawCoin(ctx, c, game.camX, time) });
     }
 
     if (storyNPC) {
@@ -16449,15 +16533,28 @@
     }
 
     for (const e of game.enemies) {
-      renderables.push({ wx: e.x, wz: e.z, z: e.z, draw: () => drawFighter(ctx, e, game.camX, time, game.player.level) });
+      const eM = getActorViaductRenderMeta(e.x, e.z, e.roadLayer || 0, e.roadWy || 0, e.y || 0, Boolean(e.isAerial || e.isParagliding || e.isHydroflying));
+      renderables.push({
+        wx: e.x,
+        wz: e.z,
+        z: e.z,
+        wy: eM.wy,
+        roadLayer: eM.roadLayer,
+        isCombatActor: true,
+        draw: () => drawFighter(ctx, e, game.camX, time, game.player.level)
+      });
     }
 
     // Render Mirror Image Hero Clones, Animated Hero Summons & Friendly ?-Box Animal Companions!
     for (const sm of game.summons) {
+      const smM = getActorViaductRenderMeta(sm.x, sm.z, sm.roadLayer || (game.player ? game.player.roadLayer || 0 : 0), sm.roadWy || 0, sm.y || 0, Boolean(sm.isFlyingAlly));
       renderables.push({
         wx: sm.x,
         wz: sm.z,
         z: sm.z,
+        wy: smM.wy,
+        roadLayer: smM.roadLayer,
+        isCombatActor: true,
         draw: () => {
           const sx = sm.x - game.camX;
           if (sm.isAnimalAlly && sm.beastKind) {
@@ -16635,7 +16732,9 @@
           wx: game.player.x,
           wz: game.player.z,
           z: game.player.z,
-          roadLayer: game.player.roadLayer === 1 || drvAlt >= 12 ? 1 : 0,
+          wy: drvAlt,
+          roadLayer: game.player.roadLayer === 1 || drvAlt > 0.5 ? 1 : 0,
+          isCombatActor: true,
           nativeIso: true,
           draw: () =>
             drawIsoMobilityCar3D(
@@ -16651,14 +16750,21 @@
             )
         });
       } else {
-        const pWy = game.openWorldMode ? (game.player.roadWy || 0) : 0;
-        const pLayer = game.openWorldMode && (game.player.roadLayer === 1 || pWy >= 12 || (game.player.y || 0) >= 36) ? 1 : 0;
+        const pM = getActorViaductRenderMeta(
+          game.player.x,
+          game.player.z,
+          game.player.roadLayer || 0,
+          game.player.roadWy || 0,
+          game.player.y || 0,
+          Boolean(game.player.inFighterJet || game.player.isParagliding || game.player.isHydroflying)
+        );
         renderables.push({
           wx: game.player.x,
           wz: game.player.z,
           z: game.player.z,
-          wy: pWy,
-          roadLayer: pLayer,
+          wy: pM.wy,
+          roadLayer: pM.roadLayer,
+          isCombatActor: true,
           draw: () => {
             if ((game.player.resurrectTimer || 0) > 0 && drawResurrectionCeremony) {
               drawResurrectionCeremony(ctx, game.player, game.camX, time);
@@ -16687,23 +16793,32 @@
     }
 
     for (const tw of game.thrownWeapons) {
-      renderables.push({ wx: tw.x, wz: tw.z + 1, z: tw.z + 1, draw: () => drawWeaponSprite(ctx, tw.type, tw.x - game.camX, tw.z - tw.y, tw.angle) });
+      const twM = getActorViaductRenderMeta(tw.x, tw.z, game.player ? game.player.roadLayer || 0 : 0, 0, tw.y || 0, true);
+      renderables.push({ wx: tw.x, wz: tw.z + 1, z: tw.z + 1, wy: twM.wy, roadLayer: twM.roadLayer, isCombatActor: true, draw: () => drawWeaponSprite(ctx, tw.type, tw.x - game.camX, tw.z - tw.y, tw.angle) });
     }
 
     for (const orb of game.chaosOrbs) {
+      const oM = getActorViaductRenderMeta(orb.x, orb.z, game.player ? game.player.roadLayer || 0 : 0, 0, orb.y || 36, true);
       renderables.push({
         wx: orb.x,
         wz: orb.z + 2,
         z: orb.z + 2,
+        wy: oM.wy,
+        roadLayer: oM.roadLayer,
+        isCombatActor: true,
         draw: () => drawSkillProjectile(ctx, orb, game.camX, time)
       });
     }
 
     for (const eo of game.enemyOrbs) {
+      const eoM = getActorViaductRenderMeta(eo.x, eo.z, 0, 0, eo.y || 42, true);
       renderables.push({
         wx: eo.x,
         wz: eo.z + 2,
         z: eo.z + 2,
+        wy: eoM.wy,
+        roadLayer: eoM.roadLayer,
+        isCombatActor: true,
         draw: () => {
           const ox = eo.x - game.camX;
           const oy = eo.z - (eo.y || 42);

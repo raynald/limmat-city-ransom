@@ -1,6 +1,6 @@
-# 🌍 Global City Ransom (`v3.2.0`)
+# 🌍 Global City Ransom (`v3.2.1`)
 
-> **Current Release: Version `3.2.0`** — See [`CHANGELOG.md`](./CHANGELOG.md) and [`VERSION`](./VERSION) for full release notes and version history.
+> **Current Release: Version `3.2.1`** — See [`CHANGELOG.md`](./CHANGELOG.md) and [`VERSION`](./VERSION) for full release notes and version history.
 
 A zero-dependency, high-resolution (`1280×720` Retina) HTML5 Canvas beat-'em-up RPG inspired by *Kunio-kun / River City Ransom* — set across **Zürich** (*Bahnhofstrasse, Grossmünster, Zürich Opernhaus, Landesmuseum, ETH Polyterrasse, ETH Hönggerberg, USZ / UZH Irchel, Stadelhofen, Zoo Zürich, Uetliberg, Sihlwald Forest, Hallenbad Oerlikon & Prime Tower*), **KKW Leibstadt Nuclear Power Plant (*Panzer 87 Tank Warfare*)**, **Gotthard Alpine Fortress Bunker (*Schweizer Réduit Siege*)**, **Heididorf Maienfeld (*Heidi & Alm-Öhi*)**, **Meiringen Swiss Air Force Base (*Free Fighter Jet*)**, **Swiss Folklore Forests**, **all 26 Swiss Cantons**, and **73 playable locations worldwide**.
 
@@ -114,7 +114,7 @@ limmat-city-ransom/
 │   ├── sprites.js    # Mythic hero, Exo-Mech, Fighter Jet, Folklore Forest, Drone & Hydrofly sprites + 26 flags
 │   └── game.js       # Core 60fps loop, physics, dynamic level scaling, combat & state machine
 ├── CHANGELOG.md      # Version history & v1.1.3 / v1.1.2 / v1.1.1 / v1.1.0 / v1.0.0 release notes
-├── VERSION           # Current semantic version (3.2.0)
+├── VERSION           # Current semantic version (3.2.1)
 └── README.md
 ```
 

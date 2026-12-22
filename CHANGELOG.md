@@ -5,6 +5,26 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [3.2.1] — Complete 31-City Global Metropolis Audit (462 Districts, 429 Transit Lines, 46 Bespoke Airports, 3D Universities/Hospitals/Company HQs), Full Shanghai & Beijing Subway/HSR/Viaduct Networks, Proportional 60×38 Switzerland, Highway Visibility & Airport Airside Encapsulation
+
+### Added
+- **Complete 31-City Global Metropolis Scale-Up & Civic Institution Audit (`js/open_world.js`, `js/iso_world.js`)**:
+  - Scaled every cramped `7×5` world city up to spacious real-geography open-world grids (`9×6`, `9×7`, `10×7`, `10×8`, `11×8`, `11×9`) totaling **462 districts** with authentic city shapes (including NYC's full 5-borough silhouette: Manhattan, Brooklyn, Queens, The Bronx & Staten Island) and **429 complete official metro/rail/tram/ferry lines** (zero orphan districts, zero single-stop stub lines, zero coordinate collisions).
+  - Added **8 secondary metropolitan airports** (`LGA` LaGuardia, `LCY` London City, `ORY` Paris-Orly, `NRT` Tokyo Narita, `GMP` Seoul Gimpo, `YTZ` Billy Bishop Toronto, `LIN` Milano Linate, `BMA` Stockholm Bromma) with dedicated multi-terminal 3D architectures, skybridge links, and authentic runway tags — expanding the bespoke global airport catalog to **46 real airports**.
+  - Built 3 new full-block 3D architectural renderers (`civic_university` academic quadrangle + Ionic portico + copper dome, `civic_hospital` clinical tower + red ambulance canopy + blinking `+` beacon + rooftop `H` helipad, and `civic_company_hq` terraced corporate tower with brand-accented crown) and populated **60 University hubs, 40 Hospital hubs, and 103 Major Company HQ hubs** across all 31 world cities, **Switzerland** (*USZ/UZH Zürich, Inselspital/Uni Bern, Novartis & USB Basel, HUG/UniGE, UBS/Swiss Re, ABB, Nestlé & Uni Fribourg*), and the **SF Bay Area** (*UCSF Medical Center, OpenAI/Anthropic SF, Stanford University & Stanford Health Care*).
+- **Shanghai Full 22-Line Metro Linemap, 7 HSR Stations & 4-Ring + 申字形 Expressways (`js/open_world.js`, `js/iso_world.js`, `js/data.js`, `js/vehicles.js`)**:
+  - Expanded Shanghai (`11×8`, 30 hubs) with all **22 official lines** (`MAG`, `APX`, `JS`, `M1–M18`, `PJ`, closed `M4` loop), all **7 High-Speed Rail hubs** (*Hongqiao, Shanghai, South, Songjiang, West, Baoshan, Oriental Hub*), Fuxing CR400BF trains, full 4 concentric ring roads (`内环`, `中环`, `S20 外环`, `G1503 绕城高速`) + `延安高架` + `南北高架` with authentic Chinese 3D highway gantries, and full-block 3D civic institutions (*Ruijin, Huashan & Zhongshan Hospitals, Fudan, SJTU, SMIC/Alibaba, Ctrip/PDD, NIO/SAIC*).
+- **Beijing `11×9` Metropolis: Dual Airports (`PEK` + `PKX`), 7 HSR Hubs, 27-Line Subway & 5 Ring Expressways (`js/open_world.js`, `js/iso_world.js`, `js/data.js`, `js/vehicles.js`)**:
+  - Expanded Beijing to `11×9` (28 hubs) featuring **Beijing Capital (`PEK`)** & **Daxing Starfish (`PKX`)**, all **7 HSR stations**, all **27 official subway lines** (including closed `L2` & `L10` loops), **5 concentric square ring expressways** + `长安街` + `G1/G2/G4/G6/S12/S3501`, and civic landmarks (*Peking Union Medical College Hospital, PKU Third Hospital, Tsinghua/PKU, Baidu/ByteDance, Meituan/Alibaba, JD/Xiaomi, ICBC/Sinopec*).
+- **True-Proportion `60×38` WGS84 Switzerland Map (`js/open_world.js`, `js/iso_world.js`)**:
+  - Upgraded Switzerland's unified open world to a true WGS84-proportional `60×38` (`76,800 × 39,520`) grid with authentic national border polygon and subtle canton borders: **Kanton Zürich** occupies its true compact North-Central footprint (placing **Google Hürlimann-Areal** accurately in North-Central Zürich rather than the center of Switzerland), while **Graubünden, Bern, Valais, Vaud & Ticino** scale proportionally to their real geographic areas.
+
+### Fixed
+- **Highway Enemy Occlusion Fix (`js/open_world.js`, `js/game.js`)**: Added ramp layer tracking (`roadLayer`/`roadWy`), cross-tile West/South seam combat-actor sorting guards, and lower foreground ramp/lawn layering so enemies are never hidden behind elevated highways or on-ramps.
+- **Global Airport Airside Encapsulation (`js/open_world.js`, `js/iso_world.js`, `js/game.js`)**: Enclosed all 46 airports and multi-tile airfield expansions with 3D security perimeter fences (`drawIsoAirportSecurityFence3D`) and solid airside collision exclusion so zero civilians, street cars, or enemies ever wander onto active aprons or runways.
+
+---
+
 ## [3.2.0] — Monumental Full-Block Landmarks (84 Icons), Expanded Switzerland/Bay Area/Barcelona Maps, Ski Resorts & Live Lifts, Silicon Valley Campuses, Complete Gaudí Barcelona, Oslo Bjørvika & Zürich Skylines
 
 ### Added

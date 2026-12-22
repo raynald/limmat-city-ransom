@@ -1317,7 +1317,9 @@
     const walletStr = fmtM(player.chf);
     const bannerTitle = isShMetroBoard
       ? isShanghaiOnly
-        ? `🚇 SHANGHAI METRO & MAGLEV • ALL 21 LINES  •  WALLET: ${walletStr}`
+        ? `🚇 SHANGHAI METRO, MAGLEV & 7 HSR HUBS • ALL 22 LINES  •  WALLET: ${walletStr}`
+        : currentZoneId === 124
+        ? `🚇 BEIJING SUBWAY, 2 AIRPORTS (PEK/PKX) & 7 HSR HUBS • ALL 27 LINES  •  WALLET: ${walletStr}`
         : `🚇 ${currZone.city} METRO & RAPID TRANSIT  •  WALLET: ${walletStr}`
       : isAirportBoard
       ? `✈ INTERNATIONAL FLIGHT DEPARTURES  •  WALLET: ${walletStr}`

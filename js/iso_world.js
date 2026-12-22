@@ -1897,7 +1897,8 @@
       return {
         style: dist.subDistrict.landmarkStyle,
         placement: dist.subDistrict.landmarkPlacement || "nw_front",
-        label: dist.subDistrict.landmarkLabel || dist.subDistrict.shortLabel || zone.shortName
+        label: dist.subDistrict.landmarkLabel || dist.subDistrict.shortLabel || zone.shortName,
+        accent: dist.subDistrict.landmarkAccent || null
       };
     }
     const id = zone.id;
@@ -6494,6 +6495,15 @@
       accentCol: "#991b1b", trimCol: "#eab308", roofTint: "#facc15",
       gateLabels: ["E10", "C22", "D08"], terminalCount: 3
     },
+    PKX: {
+      code: "PKX", archKind: "pkx_zaha_starfish", sisterArch: "pkx_phoenix_pier", atcStyle: "pek_imperial",
+      mainTerm: "大兴凤凰航站楼 • STARFISH", mainBadge: "PKX • 大兴", mainName: "✈ 北京大兴国际机场 (PKX • 凤凰)",
+      sisterTerm: "大兴南指廊 • PHOENIX PIER", sisterBadge: "PHOENIX PIER",
+      satelliteTerm: "大兴国际指廊 • INT'L CONCOURSE", satelliteBadge: "PKX INT'L",
+      hasSkybridge: true, skybridgeName: "大兴空铁换乘廊 • HSR ↔ TERMINAL", skybridgeCol: "#d97706",
+      accentCol: "#b45309", trimCol: "#f59e0b", roofTint: "#fde68a",
+      gateLabels: ["A01", "B18", "E88"], terminalCount: 2
+    },
     HKG: {
       code: "HKG", archKind: "hkg_foster_vaults", sisterArch: "hkg_skypier", atcStyle: "hkg_tall",
       mainTerm: "T1 客運大樓 • TERMINAL 1", mainBadge: "T1 • 赤鱲角", mainName: "✈ 香港國際機場 (HKG • T1)",
@@ -6736,6 +6746,78 @@
       hasSkybridge: true, skybridgeName: "YVR SKYBRIDGE • DOM ↔ INT'L", skybridgeCol: "#0f766e",
       accentCol: "#065f46", trimCol: "#b45309", roofTint: "#d1fae5",
       gateLabels: ["GATE D54", "GATE E82", "GATE C45"], terminalCount: 2
+    },
+    LGA: {
+      code: "LGA", archKind: "lga_t_b_skybridge", sisterArch: "jfk_t4_t8", atcStyle: "jfk_tapered",
+      mainTerm: "TERMINAL B • SKYBRIDGE", mainBadge: "TERM B • LGA", mainName: "✈ LAGUARDIA AIRPORT (LGA)",
+      sisterTerm: "DELTA TERMINAL C", sisterBadge: "TERM C",
+      satelliteTerm: "CONCOURSE A", satelliteBadge: "CONC A",
+      hasSkybridge: true, skybridgeName: "LGA DUAL PEDESTRIAN SKYBRIDGE", skybridgeCol: "#0284c7",
+      accentCol: "#1e3a8a", trimCol: "#38bdf8", roofTint: "#e0f2fe",
+      gateLabels: ["GATE B14", "GATE B32", "GATE C71"], terminalCount: 3
+    },
+    LCY: {
+      code: "LCY", archKind: "lcy_royal_docks", sisterArch: "lhr_t2_queen", atcStyle: "lhr_mast",
+      mainTerm: "ROYAL DOCKS TERMINAL", mainBadge: "LCY • DOCKS", mainName: "✈ LONDON CITY AIRPORT (LCY)",
+      sisterTerm: "EAST PIER • STOL", sisterBadge: "EAST PIER",
+      satelliteTerm: null, satelliteBadge: null,
+      hasSkybridge: true, skybridgeName: "LCY DLR SKYBRIDGE • WEST ↔ EAST", skybridgeCol: "#1d4ed8",
+      accentCol: "#0f172a", trimCol: "#38bdf8", roofTint: "#e2e8f0",
+      gateLabels: ["GATE 2", "GATE 8", "GATE 14"], terminalCount: 2
+    },
+    ORY: {
+      code: "ORY", archKind: "ory_coeur_orly", sisterArch: "cdg_t2_vault", atcStyle: "cdg_sculpted",
+      mainTerm: "ORLY 1-2-3 • COEUR D'ORLY", mainBadge: "ORLY 1-3", mainName: "✈ PARIS-ORLY AIRPORT (ORY)",
+      sisterTerm: "ORLY 4 • SUD", sisterBadge: "ORLY 4",
+      satelliteTerm: null, satelliteBadge: null,
+      hasSkybridge: true, skybridgeName: "ORLYVAL LINK • 1-2-3 ↔ 4", skybridgeCol: "#0284c7",
+      accentCol: "#1e3a8a", trimCol: "#f59e0b", roofTint: "#f1f5f9",
+      gateLabels: ["PORTE B12", "PORTE D08", "PORTE E15"], terminalCount: 2
+    },
+    NRT: {
+      code: "NRT", archKind: "nrt_t1_wings", sisterArch: "hnd_t1_t2", atcStyle: "hnd_crimson",
+      mainTerm: "TERMINAL 1 成田 • N/S WING", mainBadge: "T1 • NRT", mainName: "✈ NARITA INT'L 成田 (NRT)",
+      sisterTerm: "TERMINAL 2 • SATELLITE", sisterBadge: "T2 • NRT",
+      satelliteTerm: "TERMINAL 3", satelliteBadge: "T3",
+      hasSkybridge: true, skybridgeName: "NRT TERMINAL SHUTTLE LINK", skybridgeCol: "#dc2626",
+      accentCol: "#0f172a", trimCol: "#dc2626", roofTint: "#f8fafc",
+      gateLabels: ["GATE 32", "GATE 51", "GATE 74"], terminalCount: 3
+    },
+    GMP: {
+      code: "GMP", archKind: "gmp_intl_hall", sisterArch: "icn_t2_phoenix", atcStyle: "icn_flared",
+      mainTerm: "INT'L TERMINAL 김포 • GMP", mainBadge: "INT'L • GMP", mainName: "✈ SEOUL GIMPO 김포 (GMP)",
+      sisterTerm: "DOMESTIC TERMINAL", sisterBadge: "DOMESTIC",
+      satelliteTerm: null, satelliteBadge: null,
+      hasSkybridge: true, skybridgeName: "GIMPO SKYWAY • INT'L ↔ DOM", skybridgeCol: "#0284c7",
+      accentCol: "#1d4ed8", trimCol: "#38bdf8", roofTint: "#e0f2fe",
+      gateLabels: ["GATE 35", "GATE 38", "GATE 12"], terminalCount: 2
+    },
+    YTZ: {
+      code: "YTZ", archKind: "ytz_island_pavilion", sisterArch: "modern_wave", atcStyle: "euro_modern",
+      mainTerm: "ISLAND TERMINAL • YTZ", mainBadge: "YTZ • ISL", mainName: "✈ BILLY BISHOP TORONTO (YTZ)",
+      sisterTerm: "HARBOUR FERRY PAVILION", sisterBadge: "FERRY",
+      satelliteTerm: null, satelliteBadge: null,
+      hasSkybridge: true, skybridgeName: "LAKE ONTARIO PEDESTRIAN TUNNEL", skybridgeCol: "#0284c7",
+      accentCol: "#0369a1", trimCol: "#facc15", roofTint: "#e0f2fe",
+      gateLabels: ["GATE 1", "GATE 5", "GATE 9"], terminalCount: 2
+    },
+    LIN: {
+      code: "LIN", archKind: "lin_forlanini_glass", sisterArch: "modern_wave", atcStyle: "euro_modern",
+      mainTerm: "MILANO LINATE • FORLANINI", mainBadge: "LIN • M4", mainName: "✈ MILANO LINATE (LIN)",
+      sisterTerm: "SCHENGEN PIER", sisterBadge: "PIER A",
+      satelliteTerm: null, satelliteBadge: null,
+      hasSkybridge: true, skybridgeName: "LINATE M4 METRO CONCOURSE LINK", skybridgeCol: "#1d4ed8",
+      accentCol: "#1e3a8a", trimCol: "#22c55e", roofTint: "#f1f5f9",
+      gateLabels: ["GATE A04", "GATE A12", "GATE B02"], terminalCount: 2
+    },
+    BMA: {
+      code: "BMA", archKind: "bma_functionalist_hall", sisterArch: "osl_west_timber", atcStyle: "arn_ravens",
+      mainTerm: "BROMMA • FUNCTIONALIST HALL", mainBadge: "BMA • WEST", mainName: "✈ STOCKHOLM BROMMA (BMA)",
+      sisterTerm: "WEST HANGAR PIER", sisterBadge: "HANGAR",
+      satelliteTerm: null, satelliteBadge: null,
+      hasSkybridge: true, skybridgeName: "BROMMA TVÄRBANAN CONCOURSE BRIDGE", skybridgeCol: "#0284c7",
+      accentCol: "#0369a1", trimCol: "#facc15", roofTint: "#f8fafc",
+      gateLabels: ["GATE 3", "GATE 7", "GATE 10"], terminalCount: 2
     }
   };
 
@@ -6751,6 +6833,7 @@
       else if (zone.id === 22) code = "SFO";
       else if (zone.id === 139) code = "SJC";
       else if (zone.id === 24) code = dist && dist.subDistrict && dist.subDistrict.id === "hongqiao" ? "SHA" : "PVG";
+      else if (zone.id === 124) code = dist && dist.subDistrict && dist.subDistrict.id === "pkx_airport" ? "PKX" : "PEK";
     }
     if (!code && styleHint) {
       const sh = String(styleHint);
@@ -7290,6 +7373,50 @@
         ctx.fill(); ctx.stroke();
       }
       ctx.restore();
+    } else if (ak === "pkx_zaha_starfish") {
+      // === BEIJING DAXING INT'L AIRPORT (PKX — ZAHA HADID 2019): 6-WING GOLDEN PHOENIX / STARFISH MEGA-TERMINAL! ===
+      drawIsoTexturedBox(ctx, x + 8, z + 26, 0, w - 16, d - 32, baseH - 4, {
+        topMat: "#d97706", wallMat: "dubai_gold_glass", windows: false, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoAirportAtcTower3D(ctx, x + w - 48, z + 34, baseH - 4, prof.atcStyle, prof.accentCol, camX, camZ, time);
+      // Iconic Flowing Champagne-Gold Starfish C-Vault Dome + 6 Radial Phoenix Wings Converging on the Central Skylight Oculus!
+      const cDom = projectIso(x + w * 0.5, z + d * 0.5, baseH + 22, camX, camZ);
+      const wingRadX = Math.max(92, w * 0.48);
+      const wingRadY = Math.max(36, wingRadX * 0.42);
+      ctx.save();
+      const phGrad = ctx.createRadialGradient(cDom.sx, cDom.sy - 8, 8, cDom.sx, cDom.sy, wingRadX);
+      phGrad.addColorStop(0, "#fef3c7");
+      phGrad.addColorStop(0.45, "#f59e0b");
+      phGrad.addColorStop(1, "#92400e");
+      ctx.fillStyle = phGrad;
+      ctx.strokeStyle = "#fef08a";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * Math.PI * 2 - Math.PI * 0.5;
+        const rMul = i % 2 === 0 ? 1.08 : 0.52;
+        const px = cDom.sx + Math.cos(ang) * wingRadX * rMul;
+        const py = cDom.sy + Math.sin(ang) * wingRadY * rMul;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // 6 Luminous Sweeping Skylight Rib Arms meeting the Central Hexagonal Skylight Oculus!
+      ctx.strokeStyle = isNight ? "#38bdf8" : "#e0f2fe";
+      ctx.lineWidth = 3.0;
+      for (let wi = 0; wi < 6; wi++) {
+        const a = (wi / 6) * Math.PI * 2 - Math.PI * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(cDom.sx, cDom.sy);
+        ctx.lineTo(cDom.sx + Math.cos(a) * wingRadX * 0.96, cDom.sy + Math.sin(a) * wingRadY * 0.96);
+        ctx.stroke();
+      }
+      ctx.fillStyle = isNight ? "#bae6fd" : "#ffffff";
+      ctx.strokeStyle = "#b45309"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.ellipse(cDom.sx, cDom.sy, 22, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
     } else if (ak === "mad_rogers_t4") {
       // === MADRID BARAJAS TERMINAL 4: RICHARD ROGERS UNDULATING GOLDEN BAMBOO WAVE CANOPY + RAINBOW Y-COLUMNS! ===
       drawIsoTexturedBox(ctx, x + 8, z + 30, 0, w - 16, d - 36, baseH - 12, {
@@ -7784,16 +7911,16 @@
       drawSwept3DRoof(x + w * 0.44, x + w + 18, z + 16, doorZ + 16, (t, isF) => baseH - 10 + t * 28 + (isF ? 6 : 0), "#334155", "#0f172a", "#38bdf8", 5, 8);
       drawSwept3DRoof(x - 18, x + w * 0.56, z + 18, doorZ + 18, (t, isF) => baseH - 6 + (1 - t) * 24 + (isF ? 8 : 0), "#1e293b", "#0284c7", "#38bdf8", 5, 8);
     } else {
-      // === SHANGHAI HONGQIAO SPACE-GRID / LUXEMBOURG FINDEL STEEL-WOOD SHELL ===
+      // === SHANGHAI HONGQIAO SPACE-GRID / LUXEMBOURG FINDEL / BESPOKE SECONDARY CITY TERMINALS ===
       const isLux = ak === "lux_findel_skypark";
       drawIsoTexturedBox(ctx, x + 6, z + 26, 0, w - 12, d - 32, baseH - 6, {
-        topMat: "#e2e8f0", wallMat: "modern_glass", windows: false, isNight, shadow: true
+        topMat: prof.roofTint || "#e2e8f0", wallMat: "modern_glass", windows: false, isNight, shadow: true
       }, camX, camZ);
       drawIsoAirportAtcTower3D(ctx, x + w - 48, z + 34, baseH - 6, prof.atcStyle, prof.accentCol, camX, camZ, time);
       drawSwept3DRoof(
         x - 18, x + w + 18, z + 16, doorZ + 18,
         (t, isF) => baseH - 6 + Math.sin(t * Math.PI) * 26 + (isF ? 6 : 0),
-        "#f8fafc", isLux ? "#d4a373" : "#0284c7", "#1e293b", 12, 16
+        prof.roofTint || "#f8fafc", isLux ? "#d4a373" : (prof.trimCol || "#0284c7"), prof.accentCol || "#1e293b", 12, 16
       );
     }
 
@@ -7917,13 +8044,14 @@
         topMat: "#e5d5b5", wallMat: "dubai_gold_glass", windows: false, isNight, shadow: true
       }, camX, camZ);
       drawSisterRoof((t) => sH - 4 + Math.sin(t * Math.PI * 2) * 14, "#f5f0e1", "#d4af37", "#78350f");
-    } else if (sArch === "pvg_t1_arch" || sArch === "pek_t2_curve") {
-      // PVG Terminal 1 Single Sweeping Arched Gull-Wing / PEK T2 Curved White-Crimson Wing
+    } else if (sArch === "pvg_t1_arch" || sArch === "pek_t2_curve" || sArch === "pkx_phoenix_pier") {
+      // PVG Terminal 1 Single Sweeping Arched Gull-Wing / PEK T2 Curved White-Crimson Wing / PKX Golden Phoenix Pier
       const isPek = sArch === "pek_t2_curve";
+      const isPkx = sArch === "pkx_phoenix_pier";
       drawIsoTexturedBox(ctx, x + 4, z + 14, 0, w - 8, d - 16, sH - 6, {
-        topMat: "#f1f5f9", wallMat: "modern_glass", windows: false, isNight, shadow: true
+        topMat: isPkx ? "#fde68a" : "#f1f5f9", wallMat: isPkx ? "dubai_gold_glass" : "modern_glass", windows: false, isNight, shadow: true
       }, camX, camZ);
-      drawSisterRoof((t, isF) => sH - 6 + Math.sin(t * Math.PI) * 30 + (isF ? 6 : 0), "#f8fafc", isPek ? "#b91c1c" : "#0284c7", "#334155");
+      drawSisterRoof((t, isF) => sH - 6 + Math.sin(t * Math.PI) * 32 + (isF ? 8 : 0), isPkx ? "#fef3c7" : "#f8fafc", isPkx ? "#d97706" : isPek ? "#b91c1c" : "#0284c7", "#334155");
     } else if (sArch === "sin_t1_tropical" || sArch === "sfo_harvey_milk" || sArch === "osl_west_timber" || sArch === "yvr_domestic") {
       // Warm Timber-Soffit / Tropical Louvered Sister Terminal (SIN T1 / SFO Harvey Milk T1 / OSL / YVR)
       const isSin = sArch === "sin_t1_tropical";
@@ -8116,6 +8244,7 @@
       if (prof.code === "PVG") return sh + Math.abs(Math.sin(t * Math.PI * 3)) * 26; // Magnolia petal undulating roof
       if (prof.code === "MAD") return sh + Math.sin(t * Math.PI * 4) * 14 + 6;      // Bamboo wave T4S
       if (prof.code === "PEK") return sh + Math.sin(t * Math.PI) * 32;              // Golden-crimson dragon T3E
+      if (prof.code === "PKX") return sh + Math.sin(t * Math.PI) * 28 + 6;          // Zaha Hadid golden phoenix pier
       return sh + Math.sin(t * Math.PI) * 24;
     };
     ctx.beginPath();
@@ -10091,6 +10220,61 @@
         });
       }
       drawStationSignAndClock(o.stationLabel || "🚄 龙阳路高架磁浮 • MAGLEV 431", "#0e7490", "#ffffff", 184, 120);
+    } else if (stationStyle === "intl_shanghai_hsr") {
+      // === AUTHENTIC CHINESE HIGH-SPEED RAIL MEGA-STATION (中国高铁复兴号枢纽: 上海站 / 上海南站 / 上海西站 / 上海松江站 / 上海东站 / 上海宝山站) ===
+      const mLineCol = o.metroLineColor || "#dc2626";
+      const mLineCode = o.metroLineCode || "CRH";
+      const hsrSign = o.hsrSign || (o.stationLabel ? String(o.stationLabel).replace(/^🚄\s*/, "").split("•")[0].trim().slice(0, 7) : "上海高铁站");
+      // 1. Wide Elevated High-Speed Rail Platform Canopy Shed behind the terminal (wy = 54)
+      drawIsoTexturedBox(ctx, x - 6, z - 12, 54, w + 12, 56, 68, {
+        topMat: "#e2e8f0", wallMat: "modern_glass", windows: true, awningColor: "#0284c7", isNight, shadow: false
+      }, camX, camZ);
+      // Sleek White-and-Gold CR400BF 复兴号 Fuxing High-Speed Train Silhouette docked at the elevated HSR platform!
+      const fxA = projectIso(x + 14, z + 18, 66, camX, camZ);
+      const fxB = projectIso(x + w - 18, z + 18, 66, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 11; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(fxA.sx, fxA.sy); ctx.lineTo(fxB.sx, fxB.sy); ctx.stroke();
+      ctx.strokeStyle = "#d97706"; ctx.lineWidth = 3.2; // Iconic Fuxing Golden Phoenix Stripe!
+      ctx.beginPath(); ctx.moveTo(fxA.sx + 4, fxA.sy + 1); ctx.lineTo(fxB.sx - 4, fxB.sy + 1); ctx.stroke();
+      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(fxA.sx + 10, fxA.sy - 2); ctx.lineTo(fxB.sx - 10, fxB.sy - 2); ctx.stroke();
+      ctx.restore();
+      // 2. Monumental Granite-and-Curtain-Glass HSR Concourse Hall + Sweeping Overhanging Steel Canopy!
+      drawIsoTexturedBox(ctx, x, z + 24, 0, w, d - 24, 134, {
+        topMat: "#f1f5f9", wallMat: "modern_glass", windows: true, awningColor: "#b91c1c", doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Broad Winged Brushed-Steel Chinese HSR Eave Canopy
+      drawIsoTexturedBox(ctx, x - 18, z + 16, 134, w + 36, d - 10, 14, {
+        topMat: "#f8fafc", wallUMat: "#e2e8f0", wallVMat: "#64748b", shadow: false, relief: false
+      }, camX, camZ);
+      // Twin Structural Steel Canopy Columns flanking the grand concourse entrance
+      for (const colOx of [24, w - 34]) {
+        drawIsoTexturedBox(ctx, x + colOx, doorZ - 8, 0, 12, 12, 134, {
+          topMat: "#cbd5e1", wallUMat: "#f8fafc", wallVMat: "#94a3b8", shadow: false, relief: false
+        }, camX, camZ);
+      }
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 108, 92, {
+        label: "", doorColor: "rgba(15, 23, 42, 0.86)", accentColor: "#dc2626", isNear,
+        prompt: loc({ en: `🚄 ${hsrSign} HSR & METRO [E]`, de: `🚄 ${hsrSign} HSR & METRO [E]`, zh: `🚄 ${hsrSign} 高铁 & 地铁换乘 [E]` }), time
+      }, camX, camZ);
+      // 3. ICONIC GIANT CRIMSON LED CHINESE RAILWAY ROOFTOP SIGNBOARD (e.g. 上 海 站 / 上 海 南 站 / 上 海 东 站) + CR Emblem!
+      const signPt = projectIso(doorX, doorZ + 4, 166, camX, camZ);
+      ctx.save();
+      if (window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+        const sw = Math.max(132, hsrSign.length * 17 + 44);
+        window.ZCR.drawRoundedBox(ctx, signPt.sx - sw * 0.5, signPt.sy - 14, sw, 26, 5, "#0f172a", "#ef4444", 2.0);
+        window.ZCR.drawCrispText(ctx, `🚄 ${hsrSign}`, signPt.sx, signPt.sy + 4.5, {
+          size: 13.0, align: "center", family: window.ZCR.FONT_MONO, color: "#ff3b30", outline: "#ffffff", outlineWidth: 0.9
+        });
+        // China Railway CR Roundel + Connected Metro Line Pill!
+        window.ZCR.drawRoundedBox(ctx, signPt.sx + sw * 0.5 + 4, signPt.sy - 11, 34, 21, 5, mLineCol, "#ffffff", 1.5);
+        window.ZCR.drawCrispText(ctx, mLineCode, signPt.sx + sw * 0.5 + 21, signPt.sy + 3.5, {
+          size: 9.2, align: "center", family: window.ZCR.FONT_MONO, color: "#ffffff", outline: null
+        });
+      }
+      ctx.restore();
+      drawStationSignAndClock(o.stationLabel || `🚄 ${hsrSign} 高铁枢纽`, "#991b1b", "#fef08a", 192, 120);
     } else if (stationStyle === "intl_shanghai_ancient") {
       // === ZHUJIAJIAO ANCIENT WATER-TOWN METRO LINE 17 STATION (粉墙黛瓦江南古镇站): ZERO MODERN GLASS — PURE WHITEWASHED WALLS, HORSE-HEAD GABLES & CHARCOAL CLAY TILES! ===
       const mLineCol = o.metroLineColor || "#b45309";
@@ -10186,6 +10370,46 @@
       }
       ctx.restore();
       drawStationSignAndClock(o.stationLabel || `上海地铁 ${mLineCode}`, "#0f172a", "#ffffff", 184, 114);
+    } else if (stationStyle === "intl_beijing_subway") {
+      // === AUTHENTIC BEIJING SUBWAY STATION (北京地铁 — IMPERIAL-BLUE/CRIMSON SUBWAY ENTRANCE PAVILION OR ELEVATED VIADUCT STATION!) ===
+      const mLineCol = o.metroLineColor || "#a4343a";
+      const mLineCode = o.metroLineCode || "L1";
+      const isElevStation = Boolean(o.isElevatedMetro);
+      if (isElevStation) {
+        drawIsoTexturedBox(ctx, x + 6, z - 8, 56, w - 12, 46, 60, {
+          topMat: "#f8fafc", wallMat: "modern_glass", windows: true, awningColor: mLineCol, isNight, shadow: false
+        }, camX, camZ);
+        drawIsoTexturedBox(ctx, x, z + 26, 0, w, d - 26, 122, {
+          topMat: "#e2e8f0", wallMat: "modern_glass", windows: true, awningColor: mLineCol, doorCenterX: doorX, isNight, shadow: true
+        }, camX, camZ);
+      } else {
+        drawIsoTexturedBox(ctx, x, z + 26, 0, w, d - 26, 118, {
+          topMat: "#d6d3d1", wallMat: "beijing_hutong_grey", windows: true, awningColor: mLineCol, doorCenterX: doorX, isNight, shadow: true
+        }, camX, camZ);
+        drawIsoTexturedBox(ctx, doorX - 78, doorZ - 14, 72, 156, 38, 9, {
+          topMat: "#f8fafc", wallUMat: "#004b87", wallVMat: "#0f172a", shadow: false, relief: false
+        }, camX, camZ);
+      }
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 94, 86, {
+        label: "", doorColor: isElevStation ? "rgba(15, 23, 42, 0.78)" : "rgba(9, 13, 22, 0.90)", accentColor: mLineCol, isNear,
+        prompt: loc(isElevStation
+          ? { en: `🌉 BEIJING SUBWAY ${mLineCode} ELEVATED [E]`, de: `🌉 PEKING U-BAHN ${mLineCode} HOCHBAHN [E]`, zh: `🌉 北京地铁 ${mLineCode} 高架站 [E]` }
+          : { en: `🚇 BEIJING SUBWAY ${mLineCode} [E]`, de: `🚇 PEKING U-BAHN ${mLineCode} [E]`, zh: `🚇 北京地铁 ${mLineCode} 进站口 [E]` }),
+        time
+      }, camX, camZ);
+      const bPt = projectIso(doorX, doorZ + 5, 146, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#004b87"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(bPt.sx - 34, bPt.sy, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+        window.ZCR.drawCrispText(ctx, "B", bPt.sx - 34, bPt.sy + 4.5, { size: 12.2, align: "center", family: window.ZCR.FONT_MONO, color: "#ffffff", outline: null });
+        window.ZCR.drawRoundedBox(ctx, bPt.sx - 16, bPt.sy - 11, 38, 22, 5, mLineCol, "#ffffff", 1.8);
+        window.ZCR.drawCrispText(ctx, mLineCode, bPt.sx + 3, bPt.sy + 4, { size: 10.2, align: "center", family: window.ZCR.FONT_MONO, color: "#ffffff", outline: null });
+        window.ZCR.drawRoundedBox(ctx, bPt.sx + 26, bPt.sy - 10, 48, 20, 4, isElevStation ? "#0369a1" : "#7f1d1d", "#fde047", 1.4);
+        window.ZCR.drawCrispText(ctx, isElevStation ? "高架站" : "地铁A口", bPt.sx + 50, bPt.sy + 3.5, { size: 8.6, align: "center", family: window.ZCR.FONT_MONO, color: "#ffffff", outline: null });
+      }
+      ctx.restore();
+      drawStationSignAndClock(o.stationLabel || `北京地铁 ${mLineCode}`, "#004b87", "#ffffff", 184, 114);
     } else if (stationStyle === "intl_airport_open") {
       // === OPEN-AIR INTERNATIONAL AIRPORT CONCOURSE (OSL, LHR, CDG, HND, PEK, HKG, SIN, SYD, DXB, JFK, etc.) — PANORAMIC GLASS TERMINAL + WINGED ROOF + ATC CONTROL TOWER (NEVER A TRAIN SHED!) ===
       const termCol = o.accentColor || "#0369a1";
@@ -11002,8 +11226,12 @@
       return { id: "shanghai_bund", landmark: "shanghai_pearl", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "armored_steel", wallMat: "modern_glass", accentWallMat: "zurich_limestone", roofStyle: "flat", roofMat: "slate_roof", awningColor: "#0284c7", treeKind: "tree", gateStyle: "modern", isCity: true };
     }
     if (zone.id === 124 || city === "BEIJING") {
-      // BEIJING: Guomao Glass CBD vs Authentic Grey-Brick Hutong & Imperial Crimson Courtyard Eaves!
-      const isCbd = subId === "guomao" || subId === "zhongguancun" || subId === "olympic";
+      // BEIJING: Guomao / Wangjing / ZGC / Yizhuang / Tongzhou Glass CBD vs Authentic Grey-Brick Hutong & Imperial Crimson Courtyard Eaves!
+      const isCbd =
+        subId === "guomao" || subId === "zhongguancun" || subId === "olympic" ||
+        subId === "wangjing" || subId === "yizhuang" || subId === "tongzhou" ||
+        subId === "sanlitun" || subId === "wukesong" || subId === "beijing_chaoyang" ||
+        subId === "beijing_fengtai" || subId === "beijing_south" || subId === "caoqiao";
       return { id: "beijing_imperial", landmark: "beijing_tiananmen", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "swiss_cobble", wallMat: isCbd ? "modern_glass" : "beijing_hutong_grey", accentWallMat: isCbd ? "beijing_hutong_grey" : "basel_redstone", roofStyle: isCbd ? "flat" : "gable", roofMat: isCbd ? "slate_roof" : "beijing_glaze_roof", facadeStyle: isCbd ? null : "beijing_courtyard", awningColor: "#b91c1c", treeKind: "tree", gateStyle: "modern", isCity: true };
     }
     if (zone.id === 125 || city === "HONG KONG") {
@@ -13883,8 +14111,15 @@
 
     if (window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
       const isUS = Boolean(info.usStyle);
-      // Main Emerald Highway Signboard (Caltrans Freeway Green OR Swiss Autobahn Green!)
-      window.ZCR.drawRoundedBox(ctx, midX - signW * 0.5, midY - signH * 0.5, signW, signH, 6, isUS ? "#046a38" : "#15803d", "#f8fafc", 2.6);
+      const isCN = info.shieldType === "cn";
+      const codeStr = String(info.code || "");
+      const isCnNationalG = isCN && /^G\d+/i.test(codeStr);
+      const isCnProvS = isCN && /^S\d+/i.test(codeStr);
+      const isCnBeijing = isCN && (Boolean(info.isBeijing) || codeStr.includes("京") || codeStr.includes("首都") || codeStr.includes("大兴") || codeStr.includes("二环") || codeStr.includes("三环") || codeStr.includes("四环") || codeStr.includes("五环") || codeStr.includes("六环") || codeStr.includes("长安"));
+      const isCnUrbanElev = isCN && !isCnNationalG && !isCnProvS && (codeStr.includes("高架") || codeStr.includes("环") || codeStr.includes("延安") || codeStr.includes("南北") || codeStr.includes("长安"));
+      const boardBg = isUS ? "#046a38" : isCnUrbanElev ? "#1d4ed8" : "#15803d";
+      // Main Highway Signboard (Caltrans Green / China National & Provincial Green / Shanghai & Beijing Elevated Blue / Swiss Autobahn Green!)
+      window.ZCR.drawRoundedBox(ctx, midX - signW * 0.5, midY - signH * 0.5, signW, signH, 6, boardBg, "#f8fafc", 2.6);
       if (isUS) {
         // Authentic US-101 White-on-Black Shield, Interstate I-280/I-80 Red-White-Blue Shield, or California Green Spade Shield!
         const shX = midX - signW * 0.5 + 8;
@@ -13903,6 +14138,21 @@
           window.ZCR.drawCrispText(ctx, "CA", shX + 19, midY - 4, { size: 6.5, align: "center", family: window.ZCR.FONT_MONO, color: "#fef08a", outline: null });
           window.ZCR.drawCrispText(ctx, shNum, shX + 19, midY + 10, { size: 12.2, align: "center", family: window.ZCR.FONT_MONO, color: "#ffffff", outline: null });
         }
+      } else if (isCN) {
+        // Authentic China National Expressway (国家高速 G-Red Top), Beijing/Shanghai S-Expressway (京高速/沪高速 S-Yellow Top), or Urban Elevated Expressways!
+        const shX = midX - signW * 0.5 + 7;
+        const shW = 46;
+        const shTxt = info.shortCode || codeStr.slice(0, 5) || "高架";
+        if (isCnNationalG || isCnProvS) {
+          window.ZCR.drawRoundedBox(ctx, shX, midY - 15, shW, 30, 4, "#15803d", "#ffffff", 1.8);
+          ctx.fillStyle = isCnNationalG ? "#dc2626" : "#eab308";
+          ctx.fillRect(shX + 2, midY - 13, shW - 4, 8.5);
+          window.ZCR.drawCrispText(ctx, isCnNationalG ? "国家高速" : isCnBeijing ? "京高速" : "沪高速", shX + shW * 0.5, midY - 6.2, { size: 5.8, align: "center", family: window.ZCR.FONT_MONO, color: isCnNationalG ? "#ffffff" : "#090d16", outline: null });
+          window.ZCR.drawCrispText(ctx, shTxt, shX + shW * 0.5, midY + 10.5, { size: shTxt.length > 4 ? 10.2 : 11.8, align: "center", family: window.ZCR.FONT_MONO, color: "#ffffff", outline: null });
+        } else {
+          window.ZCR.drawRoundedBox(ctx, shX, midY - 14, shW, 28, 5, "#0f172a", "#facc15", 1.8);
+          window.ZCR.drawCrispText(ctx, shTxt, shX + shW * 0.5, midY + 4.5, { size: shTxt.length > 3 ? 9.6 : 11.6, align: "center", family: window.ZCR.FONT_MONO, color: "#fde047", outline: null });
+        }
       } else {
         // Iconic Red Swiss National Highway Number Shield (e.g., [A1], [A2], [A3], [A4], [A8], [A9], [A13]!)
         window.ZCR.drawRoundedBox(ctx, midX - signW * 0.5 + 8, midY - 14, 38, 28, 5, "#dc2626", "#ffffff", 1.8);
@@ -13915,18 +14165,29 @@
         });
       }
       // Destination Cities & Speed Limit
-      window.ZCR.drawCrispText(ctx, signTxt, midX + 14, midY - 2, {
+      window.ZCR.drawCrispText(ctx, signTxt, midX + 18, midY - 2, {
         size: 11.2,
         align: "center",
         family: window.ZCR.FONT_MONO,
         color: "#ffffff",
         outline: null
       });
-      window.ZCR.drawCrispText(ctx, isUS ? `▼   CALIFORNIA FREEWAY • ${info.speedMph || 65} MPH   ▼` : `▼   AUTOBAHN ${info.speedKmh || 120} km/h   ▼`, midX + 14, midY + 14, {
+      const subFooter = isUS
+        ? `▼   CALIFORNIA FREEWAY • ${info.speedMph || 65} MPH   ▼`
+        : isCnNationalG
+        ? `▼   国家高速 ${codeStr.includes("六环") ? "北京六环" : codeStr.includes("绕城") ? "绕城/郊环" : "京津冀干线"} • ${info.speedKmh || 100} km/h   ▼`
+        : isCnProvS
+        ? `▼   ${isCnBeijing ? "北京高速" : "上海高速"} • ${info.speedKmh || 100} km/h   ▼`
+        : isCnUrbanElev
+        ? `▼   ${isCnBeijing ? "北京城市快速环路" : "上海城市快速高架"} • ${info.speedKmh || 80} km/h   ▼`
+        : isCN
+        ? `▼   EXPRESSWAY • ${info.speedKmh || 90} km/h   ▼`
+        : `▼   AUTOBAHN ${info.speedKmh || 120} km/h   ▼`;
+      window.ZCR.drawCrispText(ctx, subFooter, midX + 18, midY + 14, {
         size: 9.6,
         align: "center",
         family: window.ZCR.FONT_MONO,
-        color: isUS ? "#fef08a" : "#bbf7d0",
+        color: isUS || isCnUrbanElev ? "#fef08a" : "#bbf7d0",
         outline: null
       });
     }
@@ -14192,6 +14453,169 @@
         size: 10.2, align: "center", family: window.ZCR.FONT_MONO, color: isNear ? "#090d16" : "#fde047", outline: null
       });
     }
+  }
+
+  // --- 3D AIRPORT AIRSIDE SECURITY PERIMETER FENCE (ENCAPSULATES RUNWAYS, TAXIWAYS & JET APRONS!) ---
+  // Concrete aviation-hazard jersey curb + steel posts + see-through diamond chain-link mesh + angled barbed-wire top + blinking red beacons!
+  function drawIsoAirportSecurityFence3D(ctx, x0, z0, x1, z1, opts, camX, camZ, time) {
+    const o = opts || {};
+    const zp = getZoomCullPad();
+    const pA = projectIso(x0, z0, 18, camX, camZ);
+    const pB = projectIso(x1, z1, 18, camX, camZ);
+    const minSx = Math.min(pA.sx, pB.sx);
+    const maxSx = Math.max(pA.sx, pB.sx);
+    const minSy = Math.min(pA.sy, pB.sy);
+    const maxSy = Math.max(pA.sy, pB.sy);
+    if (maxSx < -160 - zp.x || minSx > VIEW_W + 160 + zp.x || maxSy < -140 - zp.y || minSy > VIEW_H + 140 + zp.y) return;
+
+    const spanLen = Math.hypot(x1 - x0, z1 - z0);
+    if (spanLen < 12) return;
+    const curbH = 8;
+    const meshTop = 34;
+    const wireTop = 42;
+    const posts = Math.max(2, Math.round(spanLen / 84));
+    const dx = x1 - x0;
+    const dz = z1 - z0;
+    const nx = -dz / spanLen;
+    const nz = dx / spanLen;
+    const blinkOn = Math.floor((time || 0) / 520) % 2 === 0;
+
+    ctx.save();
+    // 1. Grounded Reinforced Concrete Aviation Security Jersey Curb (wy = 0..8)
+    const cB0 = projectIso(x0, z0, 0, camX, camZ);
+    const cB1 = projectIso(x1, z1, 0, camX, camZ);
+    const cT0 = projectIso(x0, z0, curbH, camX, camZ);
+    const cT1 = projectIso(x1, z1, curbH, camX, camZ);
+    ctx.fillStyle = "#94a3b8";
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(cB0.sx, cB0.sy);
+    ctx.lineTo(cB1.sx, cB1.sy);
+    ctx.lineTo(cT1.sx, cT1.sy);
+    ctx.lineTo(cT0.sx, cT0.sy);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Yellow/Black Airport Airside Hazard Curb Stripes along concrete base
+    const hazardSegs = Math.max(4, Math.floor(spanLen / 34));
+    for (let i = 0; i < hazardSegs; i++) {
+      const t0 = i / hazardSegs;
+      const t1 = (i + 1) / hazardSegs;
+      const h0 = projectIso(x0 + dx * t0, z0 + dz * t0, curbH - 1.5, camX, camZ);
+      const h1 = projectIso(x0 + dx * t1, z0 + dz * t1, curbH - 1.5, camX, camZ);
+      ctx.strokeStyle = i % 2 === 0 ? "#facc15" : "#0f172a";
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(h0.sx, h0.sy);
+      ctx.lineTo(h1.sx, h1.sy);
+      ctx.stroke();
+    }
+
+    // 2. See-Through Galvanized Steel Chain-Link Security Screen (wy = 8..34 — planes & runways remain clearly visible through fence!)
+    const mT0 = projectIso(x0, z0, meshTop, camX, camZ);
+    const mT1 = projectIso(x1, z1, meshTop, camX, camZ);
+    ctx.fillStyle = "rgba(148, 163, 184, 0.17)";
+    ctx.beginPath();
+    ctx.moveTo(cT0.sx, cT0.sy);
+    ctx.lineTo(cT1.sx, cT1.sy);
+    ctx.lineTo(mT1.sx, mT1.sy);
+    ctx.lineTo(mT0.sx, mT0.sy);
+    ctx.closePath();
+    ctx.fill();
+
+    // Crisp Diamond Chain-Link Mesh Crisscross Wire Strands
+    const meshStep = Math.max(6, Math.min(32, Math.floor(spanLen / 28)));
+    ctx.strokeStyle = "rgba(203, 213, 225, 0.42)";
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    for (let i = 0; i < meshStep; i++) {
+      const tA = i / meshStep;
+      const tB = (i + 1) / meshStep;
+      const bA = projectIso(x0 + dx * tA, z0 + dz * tA, curbH, camX, camZ);
+      const tP = projectIso(x0 + dx * tB, z0 + dz * tB, meshTop, camX, camZ);
+      const bB = projectIso(x0 + dx * tB, z0 + dz * tB, curbH, camX, camZ);
+      const tQ = projectIso(x0 + dx * tA, z0 + dz * tA, meshTop, camX, camZ);
+      ctx.moveTo(bA.sx, bA.sy);
+      ctx.lineTo(tP.sx, tP.sy);
+      ctx.moveTo(bB.sx, bB.sy);
+      ctx.lineTo(tQ.sx, tQ.sy);
+    }
+    ctx.stroke();
+
+    // Horizontal Mid & Top Galvanized Steel Rails
+    for (const wyRail of [(curbH + meshTop) * 0.5, meshTop]) {
+      const r0 = projectIso(x0, z0, wyRail, camX, camZ);
+      const r1 = projectIso(x1, z1, wyRail, camX, camZ);
+      ctx.strokeStyle = wyRail === meshTop ? "#cbd5e1" : "rgba(203, 213, 225, 0.65)";
+      ctx.lineWidth = wyRail === meshTop ? 2.2 : 1.2;
+      ctx.beginPath();
+      ctx.moveTo(r0.sx, r0.sy);
+      ctx.lineTo(r1.sx, r1.sy);
+      ctx.stroke();
+    }
+
+    // 3. Vertical Steel Posts + Angled Barbed-Wire Outriggers + Blinking Red Aviation Perimeter Beacons
+    const flare = 6.5;
+    for (let i = 0; i <= posts; i++) {
+      const t = i / posts;
+      const px = x0 + dx * t;
+      const pz = z0 + dz * t;
+      const pBot = projectIso(px, pz, curbH - 1, camX, camZ);
+      const pMid = projectIso(px, pz, meshTop, camX, camZ);
+      const pBarbL = projectIso(px + nx * flare, pz + nz * flare, wireTop, camX, camZ);
+      const pBarbR = projectIso(px - nx * flare, pz - nz * flare, wireTop, camX, camZ);
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(pBot.sx, pBot.sy);
+      ctx.lineTo(pMid.sx, pMid.sy);
+      ctx.stroke();
+      // Angled Y-outrigger barbed-wire bracket
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pMid.sx, pMid.sy);
+      ctx.lineTo(pBarbL.sx, pBarbL.sy);
+      ctx.moveTo(pMid.sx, pMid.sy);
+      ctx.lineTo(pBarbR.sx, pBarbR.sy);
+      ctx.stroke();
+      // Blinking Red Airside Security Beacon on alternate posts
+      if (i % 2 === 1) {
+        const bPt = projectIso(px, pz, wireTop + 2.5, camX, camZ);
+        ctx.fillStyle = blinkOn ? "#ef4444" : "#7f1d1d";
+        ctx.beginPath();
+        ctx.arc(bPt.sx, bPt.sy, blinkOn ? 2.8 : 2.0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Taut Top Razor-Wire Tension Strands
+    for (const [off, wyW] of [[flare, wireTop], [-flare, wireTop], [0, meshTop + 4.5]]) {
+      const w0 = projectIso(x0 + nx * off, z0 + nz * off, wyW, camX, camZ);
+      const w1 = projectIso(x1 + nx * off, z1 + nz * off, wyW, camX, camZ);
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.72)";
+      ctx.lineWidth = 1.1;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.moveTo(w0.sx, w0.sy);
+      ctx.lineTo(w1.sx, w1.sy);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // 4. Crisp Restricted Airside Security Warning Sign Plaque (when span is wide enough)
+    if (o.showSign !== false && spanLen >= 260 && window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+      const sPt = projectIso((x0 + x1) * 0.5, (z0 + z1) * 0.5, 25, camX, camZ);
+      const signTxt = o.label || "✈ AIRSIDE RESTRICTED";
+      const bw = Math.max(122, signTxt.length * 5.8 + 16);
+      window.ZCR.drawRoundedBox(ctx, sPt.sx - bw * 0.5, sPt.sy - 9, bw, 17, 4, "#991b1b", "#facc15", 1.5);
+      window.ZCR.drawCrispText(ctx, signTxt, sPt.sx, sPt.sy + 2.5, {
+        size: 8.8, align: "center", family: window.ZCR.FONT_MONO, color: "#fef08a", outline: null
+      });
+    }
+    ctx.restore();
   }
 
   // --- 3D SWISS ALPINE AUTOBAHN TUNNEL PORTAL (GOTTHARD A2 / SAN BERNARDINO A13 / A8 — STRICTLY GROUND-LEVEL!) ---
@@ -17665,7 +18089,20 @@
     "sydney_tower_eye",
     "oslo_holmenkollen", "oslo_royal_palace", "oslo_vigeland",
     "berlin_reichstag", "milan_bosco_verticale", "milan_san_siro",
-    "vienna_schoenbrunn", "vienna_riesenrad", "amsterdam_rijksmuseum"
+    "vienna_schoenbrunn", "vienna_riesenrad", "amsterdam_rijksmuseum",
+    // === SHANGHAI HIGH-SPEED RAIL MEGA-HUBS & OUTER METRO LANDMARKS (上海7大高铁枢纽 & 临港/嘉定/东体) ===
+    "shanghai_hsr_main", "shanghai_hsr_south", "shanghai_hsr_west",
+    "shanghai_hsr_songjiang", "shanghai_hsr_east", "shanghai_hsr_baoshan",
+    "shanghai_f1_circuit", "shanghai_oriental_sports", "shanghai_astronomy_museum",
+    // === BEIJING 7 HIGH-SPEED RAIL HUBS, 2 AIRPORTS & ICONIC CAPITAL LANDMARKS (北京7大火车站/长城/首钢大跳台/望京SOHO/环球影城/香山/中关村/三里屯/通州) ===
+    "beijing_hsr_main", "beijing_hsr_south", "beijing_hsr_west", "beijing_hsr_north",
+    "beijing_hsr_chaoyang", "beijing_hsr_fengtai", "beijing_hsr_qinghe",
+    "beijing_wangjing_soho", "beijing_shougang", "beijing_great_wall", "beijing_universal",
+    "beijing_fragrant_hills", "beijing_zgc", "beijing_sanlitun", "beijing_tongzhou",
+    "beijing_wukesong", "beijing_dongzhimen", "beijing_yizhuang",
+    "beijing_xidan", "beijing_caoqiao", "beijing_fangshan",
+    // === GLOBAL CIVIC & INSTITUTIONAL FULL-BLOCK 3D ARCHITECTURE (UNIVERSITIES, HOSPITALS & MAJOR COMPANY HQs!) ===
+    "civic_university", "civic_hospital", "civic_company_hq"
   ]);
 
   function drawIsoFullBlockLandmark3D(ctx, style, bx, bz, bw, bd, bh, opts, camX, camZ, time) {
@@ -19272,6 +19709,832 @@
     if (drawIsoBarcelonaAndWorldLandmarks3D(ctx, style, bx, bz, bw, bd, bh, {
       isNight, cx, cz, frontZ, doorX, label: o.label, drawPlazaBase, drawPlaque, drawArchFront, drawRoseWin
     }, camX, camZ, time)) {
+      return;
+    }
+
+    // === 21c. SHANGHAI HIGH-SPEED RAIL MEGA-HUBS & ICONIC METRO LANDMARKS (9 BESPOKE FULL-BLOCK 3D ARCHITECTURAL MONUMENTS!) ===
+    if (style === "shanghai_hsr_main") {
+      // SHANGHAI RAILWAY STATION (上海站 • 新客站): Monumental Granite & Blue-Glass Main Concourse, Iconic Crimson '上 海 站' Roof Sign & CR400BF 复兴号!
+      drawPlazaBase("#d6dce2", "#64748b", 0);
+      drawPlazaBase("#e2e8f0", "#94a3b8", 12);
+      // Vaulted Steel Platform Shed behind main concourse
+      drawIsoTexturedBox(ctx, bx + 12, bz + 12, 0, bw - 24, bd * 0.44, 118, {
+        topMat: "#cbd5e1", wallMat: "modern_glass", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      // Iconic Wide Symmetrical Shanghai Station Main Hall (Twin Granite Flanking Wings + Central Curtain-Glass Atrium!)
+      drawIsoTexturedBox(ctx, bx + 16, bz + bd * 0.36, 0, bw - 32, bd * 0.56, 152, {
+        topMat: "#e2e8f0", wallMat: "zurich_limestone", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + bw * 0.24, bz + bd * 0.34, 0, bw * 0.52, bd * 0.60, 166, {
+        topMat: "#f8fafc", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: false
+      }, camX, camZ);
+      // Signature Stepped Overhanging Steel Roof & Giant Red LED Rooftop Characters '上 海 站'!
+      drawIsoTexturedBox(ctx, bx + 8, bz + bd * 0.32, 166, bw - 16, bd * 0.64, 14, {
+        topMat: "#f8fafc", wallUMat: "#dc2626", wallVMat: "#7f1d1d", shadow: false, relief: false
+      }, camX, camZ);
+      const sg = projectIso(cx, frontZ - 24, 198, camX, camZ);
+      if (Z.drawRoundedBox && Z.drawCrispText) {
+        Z.drawRoundedBox(ctx, sg.sx - 66, sg.sy - 14, 132, 28, 5, "#0f172a", "#ef4444", 2.2);
+        Z.drawCrispText(ctx, "上  海  站", sg.sx, sg.sy + 5.5, { size: 15.5, align: "center", family: Z.FONT_MONO, color: "#ff3b30", outline: "#ffffff", outlineWidth: 1.0 });
+      }
+      drawPlaque(cx, cz, 244, o.label || "🚄 SHANGHAI RAILWAY STATION • 上海站", "#ef4444", "#fef08a");
+      return;
+    }
+
+    if (style === "shanghai_hsr_south") {
+      // SHANGHAI SOUTH RAILWAY STATION (上海南站): WORLD'S FIRST CIRCULAR TRANSPARENT 278m GLASS-AND-STEEL RADIAL TRUSS DOME ('飞碟大穹顶')!
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      drawPlazaBase("#e2e8f0", "#38bdf8", 10);
+      // Integrated reception entrance portal under the circular South Plaza
+      const pW = 128;
+      const pX = Math.max(bx + 14, Math.min(bx + bw - pW - 14, doorX - pW * 0.5));
+      drawIsoTexturedBox(ctx, pX, frontZ - 48, 0, pW, 48, 58, {
+        topMat: "#e2e8f0", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: false
+      }, camX, camZ);
+      // Giant Circular Glass Drum Concourse + Iconic Radial Silver-Steel Dome Canopy!
+      const dBase = projectIso(cx, cz, 12, camX, camZ);
+      const dRim  = projectIso(cx, cz, 118, camX, camZ);
+      const dTop  = projectIso(cx, cz, 178, camX, camZ);
+      const rX = Math.min(184, bw * 0.52);
+      const rY = rX * 0.44;
+      ctx.save();
+      // Cylindrical Glass Concourse Wall
+      const drumGrad = ctx.createLinearGradient(dBase.sx - rX * 0.85, dBase.sy, dBase.sx + rX * 0.85, dBase.sy);
+      drumGrad.addColorStop(0, "#0369a1"); drumGrad.addColorStop(0.5, "#38bdf8"); drumGrad.addColorStop(1, "#0c4a6e");
+      ctx.fillStyle = drumGrad; ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.ellipse(dBase.sx, dBase.sy, rX * 0.86, rY * 0.86, 0, 0, Math.PI);
+      ctx.lineTo(dRim.sx - rX * 0.86, dRim.sy);
+      ctx.ellipse(dRim.sx, dRim.sy, rX * 0.86, rY * 0.86, 0, Math.PI, 0, true);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Sweeping 278m Circular Translucent White-Steel Radial Umbrella Roof Dome!
+      const domeGrad = ctx.createRadialGradient(dTop.sx, dTop.sy, 8, dRim.sx, dRim.sy, rX * 1.05);
+      domeGrad.addColorStop(0, "#ffffff");
+      domeGrad.addColorStop(0.45, "#e0f2fe");
+      domeGrad.addColorStop(1, "#94a3b8");
+      ctx.fillStyle = domeGrad; ctx.strokeStyle = "#475569"; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.ellipse(dRim.sx, dRim.sy, rX, rY, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      // 16 Radial Structural Steel Truss Spokes meeting the Luminous Central Glass Skylight Oculus!
+      ctx.strokeStyle = "rgba(51, 65, 85, 0.72)"; ctx.lineWidth = 1.6;
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(dTop.sx, dTop.sy + 10);
+        ctx.lineTo(dRim.sx + Math.cos(a) * rX, dRim.sy + Math.sin(a) * rY);
+        ctx.stroke();
+      }
+      // Central Glowing Skylight Crown Ring
+      ctx.fillStyle = isNight ? "#38bdf8" : "#bae6fd"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.ellipse(dTop.sx, dTop.sy + 10, rX * 0.24, rY * 0.24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      if (Z.drawRoundedBox && Z.drawCrispText) {
+        Z.drawRoundedBox(ctx, dTop.sx - 64, dTop.sy - 24, 128, 24, 5, "#0f172a", "#ef4444", 2.0);
+        Z.drawCrispText(ctx, "上 海 南 站", dTop.sx, dTop.sy - 7, { size: 13.5, align: "center", family: Z.FONT_MONO, color: "#ff3b30", outline: "#ffffff", outlineWidth: 0.8 });
+      }
+      drawPlaque(cx, cz, 232, o.label || "🌐 SHANGHAI SOUTH HSR • 上海南站圆形穹顶", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    if (style === "shanghai_hsr_west") {
+      // SHANGHAI WEST RAILWAY STATION (上海西站 • 普陀真如沪宁城际): Vaulted Silver-Steel Winged HSR Canopy + Twin Putuo Zhenru Towers!
+      drawPlazaBase("#d1d5db", "#64748b", 0);
+      // Twin sleek Putuo Zhenru landmark towers rising behind the HSR concourse
+      drawIsoTexturedBox(ctx, bx + 16, bz + 12, 0, 68, 54, 246, {
+        topMat: "#0f172a", wallMat: "modern_glass", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + bw - 84, bz + 12, 0, 68, 54, 212, {
+        topMat: "#0f172a", wallMat: "modern_glass", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      // Central Curved Silver-Glass Hu-Ning Intercity HSR Concourse
+      drawIsoTexturedBox(ctx, bx + 20, bz + bd * 0.42, 0, bw - 40, bd * 0.54, 124, {
+        topMat: "#f8fafc", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Sweeping Winged Silver Arch Canopy
+      const wL = projectIso(bx + 6, frontZ - 26, 124, camX, camZ);
+      const wM = projectIso(cx, frontZ - 26, 168, camX, camZ);
+      const wR = projectIso(bx + bw - 6, frontZ - 26, 124, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 10; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(wL.sx, wL.sy); ctx.quadraticCurveTo(wM.sx, wM.sy - 14, wR.sx, wR.sy); ctx.stroke();
+      ctx.strokeStyle = "#881337"; ctx.lineWidth = 3.2; ctx.stroke();
+      ctx.restore();
+      if (Z.drawRoundedBox && Z.drawCrispText) {
+        Z.drawRoundedBox(ctx, wM.sx - 62, wM.sy - 26, 124, 24, 5, "#0f172a", "#ef4444", 2.0);
+        Z.drawCrispText(ctx, "上 海 西 站", wM.sx, wM.sy - 9, { size: 13.5, align: "center", family: Z.FONT_MONO, color: "#ff3b30", outline: "#ffffff", outlineWidth: 0.8 });
+      }
+      drawPlaque(cx, cz, 256, o.label || "🚄 SHANGHAI WEST HSR • 上海西站", "#facc15", "#fef08a");
+      return;
+    }
+
+    if (style === "shanghai_hsr_songjiang") {
+      // SHANGHAI SONGJIANG HSR MEGA-HUB (上海松江站 • 2024 '云间波浪' 巨型高铁枢纽 & 广富林水下屋顶)!
+      drawPlazaBase("#0369a1", "#38bdf8", 0); // Guangfulin Mirror-Blue Reflecting Water Basin
+      drawPlazaBase("#e2e8f0", "#64748b", 18);
+      // Iconic Floating Dark-Tiled Guangfulin Heritage Roof Peak rising in the NW reflecting pond!
+      const gfL = projectIso(bx + 20, bz + 44, 18, camX, camZ);
+      const gfR = projectIso(bx + 114, bz + 44, 18, camX, camZ);
+      const gfT = projectIso(bx + 67, bz + 28, 72, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(gfL.sx, gfL.sy); ctx.lineTo(gfT.sx, gfT.sy); ctx.lineTo(gfR.sx, gfR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      // Vast 2024 Shanghai Songjiang Mega-HSR Terminal Hall
+      drawIsoTexturedBox(ctx, bx + 16, bz + bd * 0.36, 0, bw - 32, bd * 0.60, 134, {
+        topMat: "#f8fafc", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Signature 2024 Undulating Triple-Crest "Cloud-Wave" White-Steel Roof (云间波浪屋顶)!
+      const c1 = projectIso(bx + 2, frontZ - 26, 136, camX, camZ);
+      const c2 = projectIso(bx + bw * 0.25, frontZ - 26, 178, camX, camZ);
+      const c3 = projectIso(cx, frontZ - 26, 146, camX, camZ);
+      const c4 = projectIso(bx + bw * 0.75, frontZ - 26, 178, camX, camZ);
+      const c5 = projectIso(bx + bw - 2, frontZ - 26, 136, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 11; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(c1.sx, c1.sy); ctx.quadraticCurveTo(c2.sx, c2.sy - 12, c3.sx, c3.sy);
+      ctx.quadraticCurveTo(c4.sx, c4.sy - 12, c5.sx, c5.sy); ctx.stroke();
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3.2; ctx.stroke();
+      ctx.restore();
+      if (Z.drawRoundedBox && Z.drawCrispText) {
+        Z.drawRoundedBox(ctx, c3.sx - 68, c3.sy - 36, 136, 24, 5, "#0f172a", "#ef4444", 2.0);
+        Z.drawCrispText(ctx, "上海松江站", c3.sx, c3.sy - 19, { size: 13.5, align: "center", family: Z.FONT_MONO, color: "#ff3b30", outline: "#ffffff", outlineWidth: 0.8 });
+      }
+      drawPlaque(cx, cz, 232, o.label || "🚄 SONGJIANG HSR HUB • 上海松江站", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    if (style === "shanghai_hsr_east") {
+      // SHANGHAI EAST RAILWAY STATION (东方枢纽 • 上海东站): MONUMENTAL GULL-WING CYAN-GLASS PUDONG AIR-RAIL SUPER-HUB!
+      drawPlazaBase("#cbd5e1", "#0284c7", 0);
+      drawPlazaBase("#e0f2fe", "#06b6d4", 12);
+      // Vast Multi-Level Air-Rail Intermodal Super-Concourse
+      drawIsoTexturedBox(ctx, bx + 12, bz + 26, 0, bw - 24, bd - 32, 152, {
+        topMat: "#e0f2fe", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Glowing Cyan Sky-Atrium Spine + Dramatic Sweeping Gull-Wing Roof matching neighboring PVG Airport!
+      drawIsoTexturedBox(ctx, bx + bw * 0.18, bz + 16, 152, bw * 0.64, bd - 24, 34, {
+        topMat: "#f8fafc", wallUMat: "#38bdf8", wallVMat: "#0284c7", shadow: false
+      }, camX, camZ);
+      const e1 = projectIso(bx - 6, frontZ - 20, 150, camX, camZ);
+      const e2 = projectIso(bx + bw * 0.28, frontZ - 20, 212, camX, camZ);
+      const e3 = projectIso(cx, frontZ - 20, 174, camX, camZ);
+      const e4 = projectIso(bx + bw * 0.72, frontZ - 20, 212, camX, camZ);
+      const e5 = projectIso(bx + bw + 6, frontZ - 20, 150, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 12; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(e1.sx, e1.sy); ctx.quadraticCurveTo(e2.sx, e2.sy - 14, e3.sx, e3.sy);
+      ctx.quadraticCurveTo(e4.sx, e4.sy - 14, e5.sx, e5.sy); ctx.stroke();
+      ctx.strokeStyle = "#06b6d4"; ctx.lineWidth = 3.6; ctx.stroke();
+      ctx.restore();
+      if (Z.drawRoundedBox && Z.drawCrispText) {
+        Z.drawRoundedBox(ctx, e3.sx - 64, e3.sy - 38, 128, 25, 5, "#0f172a", "#ef4444", 2.0);
+        Z.drawCrispText(ctx, "上 海 东 站", e3.sx, e3.sy - 20, { size: 13.8, align: "center", family: Z.FONT_MONO, color: "#ff3b30", outline: "#ffffff", outlineWidth: 0.8 });
+      }
+      drawPlaque(cx, cz, 248, o.label || "🚄 EASTERN HUB • 东方枢纽上海东站", "#06b6d4", "#cffafe");
+      return;
+    }
+
+    if (style === "shanghai_hsr_baoshan") {
+      // SHANGHAI BAOSHAN HSR & WUSONGKOU INT'L CRUISE PORT (上海宝山高铁站 & 吴淞口国际邮轮港白帆航站楼)!
+      drawPlazaBase("#0369a1", "#38bdf8", 0); // Yangtze Estuary Water Basin
+      drawPlazaBase("#e2e8f0", "#64748b", 16);
+      // North Yangtze HSR Concourse Hall
+      drawIsoTexturedBox(ctx, bx + 18, bz + bd * 0.44, 0, bw * 0.56, bd * 0.50, 122, {
+        topMat: "#f8fafc", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Iconic Billowing Twin White Sails of Wusongkou Cruise Port ("东方之睛" / Sea World) on East Pier!
+      const sBase = projectIso(bx + bw * 0.74, bz + bd * 0.42, 16, camX, camZ);
+      const sTop1 = projectIso(bx + bw * 0.72, bz + bd * 0.36, 174, camX, camZ);
+      const sTop2 = projectIso(bx + bw * 0.86, bz + bd * 0.48, 138, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(sBase.sx - 34, sBase.sy); ctx.quadraticCurveTo(sTop1.sx - 28, (sBase.sy + sTop1.sy) * 0.5, sTop1.sx, sTop1.sy);
+      ctx.lineTo(sBase.sx + 10, sBase.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#e0f2fe";
+      ctx.beginPath(); ctx.moveTo(sBase.sx - 6, sBase.sy); ctx.quadraticCurveTo(sTop2.sx + 22, (sBase.sy + sTop2.sy) * 0.5, sTop2.sx, sTop2.sy);
+      ctx.lineTo(sBase.sx + 38, sBase.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // White Mega Cruise Liner Silhouette docked along North Yangtze Estuary Pier
+      const crP = projectIso(bx + bw * 0.46, bz + 26, 26, camX, camZ);
+      ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.roundRect(crP.sx - 44, crP.sy - 14, 88, 22, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#0284c7"; ctx.fillRect(crP.sx - 36, crP.sy - 8, 72, 6);
+      ctx.fillStyle = "#dc2626"; ctx.fillRect(crP.sx - 8, crP.sy - 24, 16, 11);
+      ctx.restore();
+      const bSign = projectIso(bx + bw * 0.36, frontZ - 26, 146, camX, camZ);
+      if (Z.drawRoundedBox && Z.drawCrispText) {
+        Z.drawRoundedBox(ctx, bSign.sx - 62, bSign.sy - 12, 124, 24, 5, "#0f172a", "#ef4444", 2.0);
+        Z.drawCrispText(ctx, "上海宝山站", bSign.sx, bSign.sy + 4.5, { size: 13.0, align: "center", family: Z.FONT_MONO, color: "#ff3b30", outline: "#ffffff", outlineWidth: 0.8 });
+      }
+      drawPlaque(cx, cz, 224, o.label || "🛳️ BAOSHAN HSR & CRUISE PORT • 宝山吴淞口", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    if (style === "shanghai_f1_circuit") {
+      // SHANGHAI INT'L F1 CIRCUIT (上海国际赛车场 • 上赛道标志性双空中观众天桥 & F1 发车直道)!
+      drawPlazaBase("#334155", "#94a3b8", 0);
+      // Pit-Lane Paddock Building & Main Grandstand along North edge
+      drawIsoTexturedBox(ctx, bx + 14, bz + 12, 0, bw - 28, 62, 116, {
+        topMat: "#f8fafc", wallMat: "modern_glass", windows: true, awningColor: "#dc2626", isNight, shadow: true
+      }, camX, camZ);
+      // Integrated Paddock Entrance Pavilion
+      drawIsoTexturedBox(ctx, Math.max(bx + 14, Math.min(bx + bw - 134, doorX - 60)), frontZ - 44, 0, 120, 44, 54, {
+        topMat: "#18181b", wallUMat: "#dc2626", wallVMat: "#7f1d1d", doorCenterX: doorX, isNight, shadow: false
+      }, camX, camZ);
+      // F1 Start/Finish Asphalt Straight + Red-White Curbs + Checkered Start Line + Animated Crimson F1 Racer!
+      const t0 = projectIso(bx + 10, cz + 6, 4, camX, camZ);
+      const t1 = projectIso(bx + bw - 10, cz + 6, 4, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#18181b"; ctx.lineWidth = 30;
+      ctx.beginPath(); ctx.moveTo(t0.sx, t0.sy); ctx.lineTo(t1.sx, t1.sy); ctx.stroke();
+      ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 3.2; ctx.setLineDash([8, 8]);
+      ctx.beginPath(); ctx.moveTo(t0.sx, t0.sy - 15); ctx.lineTo(t1.sx, t1.sy - 15);
+      ctx.moveTo(t0.sx, t0.sy + 15); ctx.lineTo(t1.sx, t1.sy + 15); ctx.stroke();
+      ctx.setLineDash([]);
+      // Animated Red Formula-1 Car streaking across the straight!
+      const f1Frac = ((time || 0) * 0.00055) % 1;
+      const f1x = t0.sx + (t1.sx - t0.sx) * f1Frac;
+      const f1y = t0.sy + (t1.sy - t0.sy) * f1Frac;
+      ctx.fillStyle = "#dc2626"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(f1x, f1y, 14, 5, -0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      // ICONIC TWIN ELEVATED SHANGHAI F1 CIRCUIT SPECTATOR SKYBRIDGES spanning diagonally overhead (y = 112..148)!
+      for (const bxOff of [bw * 0.30, bw * 0.66]) {
+        drawIsoTexturedBox(ctx, bx + bxOff - 24, bz + 20, 108, 48, bd - 46, 36, {
+          topMat: "#f8fafc", wallUMat: "#e2e8f0", wallVMat: "#94a3b8", windows: true, isNight, shadow: false
+        }, camX, camZ);
+        // Sculpted Red/White Aerodynamic Roof Fin on each Shanghai F1 Bridge!
+        drawIsoTexturedBox(ctx, bx + bxOff - 28, bz + 16, 144, 56, bd - 38, 10, {
+          topMat: "#ffffff", wallUMat: "#dc2626", wallVMat: "#991b1b", shadow: false, relief: false
+        }, camX, camZ);
+      }
+      drawPlaque(cx, cz, 224, o.label || "🏎️ SHANGHAI F1 CIRCUIT • 上赛道 & 嘉定", "#ef4444", "#fef08a");
+      return;
+    }
+
+    if (style === "shanghai_oriental_sports") {
+      // ORIENTAL SPORTS CENTER (东方体育中心 • '海上王冠' 白色花瓣拱形体育馆 + 蓝色人工湖)!
+      drawPlazaBase("#0284c7", "#38bdf8", 0); // Turquoise Artificial Lagoon surrounding the Sea Crown!
+      drawPlazaBase("#e2e8f0", "#cbd5e1", 18);
+      drawIsoTexturedBox(ctx, Math.max(bx + 18, Math.min(bx + bw - 134, doorX - 58)), frontZ - 46, 0, 116, 46, 54, {
+        topMat: "#f8fafc", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: false
+      }, camX, camZ);
+      // Sculpted "Sea Crown" (海上王冠) White-Steel Arched Lotus-Petal Aquatics Stadium!
+      const sC = projectIso(cx, cz, 48, camX, camZ);
+      const sTop = projectIso(cx, cz, 148, camX, camZ);
+      ctx.save();
+      // Sparkling glass arena core beneath the white arches
+      ctx.fillStyle = isNight ? "#0284c7" : "#38bdf8"; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.ellipse(sC.sx, sC.sy + 14, 132, 54, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // 7 Interlocking White Lotus-Petal Structural Steel Arches ("Sea Crown")!
+      for (let i = -3; i <= 3; i++) {
+        const px = sC.sx + i * 32;
+        const archH = 104 - Math.abs(i) * 14;
+        ctx.fillStyle = "rgba(248, 250, 252, 0.92)";
+        ctx.strokeStyle = "#0ea5e9"; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(px - 24, sC.sy + 26);
+        ctx.quadraticCurveTo(px, sC.sy - archH, px + 24, sC.sy + 26);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      // Illuminated Crown Ring Halo
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4.2;
+      ctx.beginPath(); ctx.ellipse(sTop.sx, sTop.sy + 32, 96, 34, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 224, o.label || "🏟️ ORIENTAL SPORTS CENTER • 东方体育中心海上王冠", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    if (style === "shanghai_astronomy_museum") {
+      // SHANGHAI ASTRONOMY MUSEUM & DISHUI LAKE (上海天文馆 • Ennead无直线曲线穹顶 & 临港滴水湖)!
+      drawPlazaBase("#0369a1", "#14b8a6", 0); // Sapphire Circular Dishui Lake Shore (滴水湖)!
+      drawPlazaBase("#3f6212", "#84cc16", 12); // Lush Lingang Lakeside Park
+      drawPlazaBase("#e2e8f0", "#94a3b8", 22);
+      drawIsoTexturedBox(ctx, Math.max(bx + 20, Math.min(bx + bw - 134, doorX - 56)), frontZ - 46, 0, 112, 46, 52, {
+        topMat: "#f8fafc", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: false
+      }, camX, camZ);
+      // World-Famous Zero-Straight-Lines Sweeping Orbital Ribbon Architecture (Oculus + Floating Sphere + Inverted Dome)!
+      const mC = projectIso(cx, cz, 72, camX, camZ);
+      const ocP = projectIso(bx + bw * 0.28, frontZ - 54, 108, camX, camZ);
+      const spP = projectIso(bx + bw * 0.72, bz + 54, 134, camX, camZ);
+      ctx.save();
+      // Main Curved Champagne-Silver Orbital Ribbon Shell
+      const ribGrad = ctx.createLinearGradient(mC.sx - 140, mC.sy, mC.sx + 140, mC.sy);
+      ribGrad.addColorStop(0, "#cbd5e1"); ribGrad.addColorStop(0.5, "#f8fafc"); ribGrad.addColorStop(1, "#94a3b8");
+      ctx.fillStyle = ribGrad; ctx.strokeStyle = "#334155"; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.ellipse(mC.sx, mC.sy + 14, 144, 62, -0.18, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      // Sweeping Cantilevered Solar Oculus Roof Ring (casts a glowing golden ring of sunlight on the plaza!)
+      ctx.fillStyle = "#f1f5f9"; ctx.strokeStyle = "#0f766e"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.ellipse(ocP.sx, ocP.sy, 46, 22, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath(); ctx.ellipse(ocP.sx, ocP.sy, 22, 10, -0.15, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.ellipse(ocP.sx + 8, ocP.sy + 38, 20, 9, 0, 0, Math.PI * 2); ctx.stroke();
+      // Iconic Floating Planetarium Sphere peeking out of the Sweeping Ribbon Roof!
+      const sGrad = ctx.createRadialGradient(spP.sx - 12, spP.sy - 14, 6, spP.sx, spP.sy, 42);
+      sGrad.addColorStop(0, "#ffffff"); sGrad.addColorStop(0.55, "#e2e8f0"); sGrad.addColorStop(1, "#475569");
+      ctx.fillStyle = sGrad; ctx.strokeStyle = "#14b8a6"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(spP.sx, spP.sy, 38, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 226, o.label || "🔭 SHANGHAI ASTRONOMY MUSEUM • 上海天文馆滴水湖", "#14b8a6", "#ccfbf1");
+      return;
+    }
+
+    // === 21d. BEIJING 7 HIGH-SPEED RAIL MEGA-STATIONS & ICONIC CAPITAL LANDMARKS (18 BESPOKE FULL-BLOCK 3D MONUMENTS!) ===
+    if (style === "beijing_hsr_main") {
+      // HISTORIC 1959 BEIJING RAILWAY STATION (北京站): Twin Imperial Emerald-Glazed-Tile Clock Towers + Ivory Granite Grand Arch + Crimson '北 京 站'!
+      drawPlazaBase("#d6d3cb", "#64748b", 0);
+      drawIsoTexturedBox(ctx, bx + 14, bz + bd * 0.34, 0, bw - 28, bd * 0.62, 134, {
+        topMat: "#e7e5e4", wallMat: "zurich_limestone", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Twin Iconic 1959 Corner Clock Towers topped with Emerald-Glazed Chinese Pagoda Roofs!
+      for (const tx of [bx + 18, bx + bw - 74]) {
+        drawIsoTexturedBox(ctx, tx, bz + bd * 0.30, 134, 56, 52, 68, {
+          topMat: "#15803d", wallMat: "zurich_limestone", windows: false, isNight, shadow: false
+        }, camX, camZ);
+        const pL = projectIso(tx - 6, bz + bd * 0.30 + 54, 202, camX, camZ);
+        const pR = projectIso(tx + 62, bz + bd * 0.30 + 54, 202, camX, camZ);
+        const pT = projectIso(tx + 28, bz + bd * 0.30 + 26, 242, camX, camZ);
+        ctx.save();
+        ctx.fillStyle = "#15803d"; ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(pL.sx, pL.sy); ctx.lineTo(pT.sx, pT.sy); ctx.lineTo(pR.sx, pR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Classic Beijing Station Clock Dial
+        const ck = projectIso(tx + 28, bz + bd * 0.30 + 54, 174, camX, camZ);
+        ctx.fillStyle = "#fef9c3"; ctx.strokeStyle = "#92400e"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(ck.sx, ck.sy, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      const sg = projectIso(cx, frontZ - 20, 166, camX, camZ);
+      if (Z.drawRoundedBox && Z.drawCrispText) {
+        Z.drawRoundedBox(ctx, sg.sx - 60, sg.sy - 13, 120, 26, 5, "#0f172a", "#ef4444", 2.0);
+        Z.drawCrispText(ctx, "北  京  站", sg.sx, sg.sy + 5, { size: 14.5, align: "center", family: Z.FONT_MONO, color: "#ff3b30", outline: "#ffffff", outlineWidth: 0.9 });
+      }
+      drawPlaque(cx, cz, 252, o.label || "🚄 BEIJING RAILWAY STATION • 北京站 (1959)", "#ef4444", "#fef08a");
+      return;
+    }
+
+    if (style === "beijing_hsr_south") {
+      // BEIJING SOUTH HSR STATION (北京南站 — TERRY FARRELL): GIANT SILVER ELLIPTICAL FLYING-SAUCER ROOF ('亚洲第一高铁站')!
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      drawIsoTexturedBox(ctx, Math.max(bx + 14, Math.min(bx + bw - 140, doorX - 64)), frontZ - 48, 0, 128, 48, 58, {
+        topMat: "#e2e8f0", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: false
+      }, camX, camZ);
+      const sB = projectIso(cx, cz, 20, camX, camZ);
+      const sM = projectIso(cx, cz, 122, camX, camZ);
+      const sT = projectIso(cx, cz, 186, camX, camZ);
+      const rX = Math.min(188, bw * 0.54);
+      const rY = rX * 0.40;
+      ctx.save();
+      ctx.fillStyle = "#0369a1"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.ellipse(sB.sx, sB.sy, rX * 0.88, rY * 0.84, 0, 0, Math.PI);
+      ctx.lineTo(sM.sx - rX * 0.88, sM.sy); ctx.ellipse(sM.sx, sM.sy, rX * 0.88, rY * 0.84, 0, Math.PI, 0, true); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Iconic Double-Tiered Silver Elliptical Roof Vault (Inspired by Temple of Heaven!)
+      const eGrad = ctx.createRadialGradient(sT.sx, sT.sy, 10, sM.sx, sM.sy, rX);
+      eGrad.addColorStop(0, "#ffffff"); eGrad.addColorStop(0.55, "#cbd5e1"); eGrad.addColorStop(1, "#64748b");
+      ctx.fillStyle = eGrad; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.ellipse(sM.sx, sM.sy, rX, rY, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#e0f2fe"; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.ellipse(sT.sx, sT.sy + 14, rX * 0.52, rY * 0.48, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      if (Z.drawRoundedBox && Z.drawCrispText) {
+        Z.drawRoundedBox(ctx, sT.sx - 62, sT.sy - 20, 124, 24, 5, "#0f172a", "#ef4444", 2.0);
+        Z.drawCrispText(ctx, "北 京 南 站", sT.sx, sT.sy - 3, { size: 13.5, align: "center", family: Z.FONT_MONO, color: "#ff3b30", outline: "#ffffff", outlineWidth: 0.8 });
+      }
+      drawPlaque(cx, cz, 236, o.label || "🚄 BEIJING SOUTH HSR • 北京南站 (京沪高铁)", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    if (style === "beijing_hsr_west") {
+      // BEIJING WEST HSR STATION (北京西站): MONUMENTAL TWIN IMPERIAL-PAVILION GATEWAY TOWERS + CENTRAL SKY-ARCH PAGODA!
+      drawPlazaBase("#d6d3cb", "#64748b", 0);
+      // Twin Flanking Stone Wing Towers + Massive Elevated Central Gateway Arch Bridge
+      drawIsoTexturedBox(ctx, bx + 14, bz + 26, 0, 96, bd - 34, 174, {
+        topMat: "#e7e5e4", wallMat: "zurich_limestone", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + bw - 110, bz + 26, 0, 96, bd - 34, 174, {
+        topMat: "#e7e5e4", wallMat: "zurich_limestone", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + 98, bz + 34, 92, bw - 196, bd - 46, 86, {
+        topMat: "#e7e5e4", wallMat: "zurich_limestone", windows: true, doorCenterX: doorX, isNight, shadow: false
+      }, camX, camZ);
+      // Iconic Central Beijing-West Traditional Imperial Glazed-Tile Pagoda Pavilion atop the Sky-Arch!
+      const pL = projectIso(cx - 56, frontZ - 20, 182, camX, camZ);
+      const pR = projectIso(cx + 56, frontZ - 20, 182, camX, camZ);
+      const pT = projectIso(cx, cz, 248, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#b91c1c"; ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(pL.sx, pL.sy); ctx.lineTo(pT.sx, pT.sy); ctx.lineTo(pR.sx, pR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      const sg = projectIso(cx, frontZ - 14, 152, camX, camZ);
+      if (Z.drawRoundedBox && Z.drawCrispText) {
+        Z.drawRoundedBox(ctx, sg.sx - 60, sg.sy - 12, 120, 24, 5, "#0f172a", "#ef4444", 2.0);
+        Z.drawCrispText(ctx, "北 京 西 站", sg.sx, sg.sy + 4.5, { size: 13.5, align: "center", family: Z.FONT_MONO, color: "#ff3b30", outline: "#ffffff", outlineWidth: 0.8 });
+      }
+      drawPlaque(cx, cz, 256, o.label || "🚄 BEIJING WEST HSR • 北京西站 (京广高铁)", "#facc15", "#fef08a");
+      return;
+    }
+
+    if (style === "beijing_hsr_fengtai" || style === "beijing_hsr_north" || style === "beijing_hsr_chaoyang" || style === "beijing_hsr_qinghe") {
+      // BEIJING FENGTAI (ASIA'S LARGEST DOUBLE-DECKER), BEIJING NORTH (XIZHIMEN), CHAOYANG (JING-HA) & QINGHE HSR HUBS!
+      const cfgMap = {
+        beijing_hsr_fengtai:  { sign: "北京丰台站", col: "#d97706", top: "#fde68a", h: 158, plaque: "🚄 BEIJING FENGTAI HSR • 亚洲最大双层高铁站" },
+        beijing_hsr_north:    { sign: "北 京 北 站", col: "#0284c7", top: "#e0f2fe", h: 144, plaque: "🚄 BEIJING NORTH HSR • 西直门京张高铁" },
+        beijing_hsr_chaoyang: { sign: "北京朝阳站", col: "#b91c1c", top: "#fecaca", h: 152, plaque: "🚄 BEIJING CHAOYANG HSR • 京哈高铁枢纽" },
+        beijing_hsr_qinghe:   { sign: "清  河  站", col: "#0f766e", top: "#ccfbf1", h: 138, plaque: "🚄 QINGHE HSR • 海淀京张高铁枢纽" }
+      };
+      const cm = cfgMap[style];
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      drawIsoTexturedBox(ctx, bx + 14, bz + 26, 0, bw - 28, bd - 32, cm.h, {
+        topMat: cm.top, wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Stepped Bronze/Steel Monumental Cornice Roof ("禾穗" Wheat-Sheaf Tiering for Fengtai / Sweeping Wing Roof for Chaoyang & Qinghe!)
+      drawIsoTexturedBox(ctx, bx + 4, bz + 20, cm.h, bw - 8, bd - 20, 14, {
+        topMat: "#f8fafc", wallUMat: cm.col, wallVMat: "#0f172a", shadow: false, relief: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + 32, bz + 34, cm.h + 14, bw - 64, bd - 48, 16, {
+        topMat: "#ffffff", wallUMat: "#e2e8f0", wallVMat: cm.col, shadow: false, relief: false
+      }, camX, camZ);
+      const sg = projectIso(cx, frontZ - 18, cm.h + 44, camX, camZ);
+      if (Z.drawRoundedBox && Z.drawCrispText) {
+        Z.drawRoundedBox(ctx, sg.sx - 64, sg.sy - 13, 128, 25, 5, "#0f172a", "#ef4444", 2.0);
+        Z.drawCrispText(ctx, cm.sign, sg.sx, sg.sy + 4.5, { size: 13.5, align: "center", family: Z.FONT_MONO, color: "#ff3b30", outline: "#ffffff", outlineWidth: 0.8 });
+      }
+      drawPlaque(cx, cz, cm.h + 84, o.label || cm.plaque, "#facc15", "#fef08a");
+      return;
+    }
+
+    if (style === "beijing_wangjing_soho") {
+      // WANGJING SOHO (望京 SOHO — ZAHA HADID): 3 ICONIC SCULPTED CURVING WHITE-ALUMINUM & GLASS PEBBLE TOWERS!
+      drawPlazaBase("#e2e8f0", "#94a3b8", 0);
+      drawIsoTexturedBox(ctx, Math.max(bx + 14, Math.min(bx + bw - 130, doorX - 58)), frontZ - 42, 0, 116, 42, 48, {
+        topMat: "#f8fafc", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: false
+      }, camX, camZ);
+      const pebbles = [
+        { ox: bw * 0.24, oz: bd * 0.56, rX: 44, h: 215 },
+        { ox: bw * 0.74, oz: bd * 0.52, rX: 48, h: 248 },
+        { ox: bw * 0.50, oz: bd * 0.34, rX: 56, h: 312 }
+      ];
+      ctx.save();
+      for (const pb of pebbles) {
+        const bP = projectIso(bx + pb.ox, bz + pb.oz, 4, camX, camZ);
+        const tP = projectIso(bx + pb.ox, bz + pb.oz, pb.h, camX, camZ);
+        const gr = ctx.createLinearGradient(bP.sx - pb.rX, bP.sy, bP.sx + pb.rX, bP.sy);
+        gr.addColorStop(0, "#cbd5e1"); gr.addColorStop(0.42, "#ffffff"); gr.addColorStop(0.75, "#38bdf8"); gr.addColorStop(1, "#475569");
+        ctx.fillStyle = gr; ctx.strokeStyle = "#334155"; ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(bP.sx - pb.rX * 0.85, bP.sy);
+        ctx.bezierCurveTo(bP.sx - pb.rX * 1.05, (bP.sy + tP.sy) * 0.55, tP.sx - pb.rX * 0.65, tP.sy + 18, tP.sx, tP.sy);
+        ctx.bezierCurveTo(tP.sx + pb.rX * 0.65, tP.sy + 18, bP.sx + pb.rX * 1.05, (bP.sy + tP.sy) * 0.55, bP.sx + pb.rX * 0.85, bP.sy);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Horizontal sculpted white-aluminum louver ribbons wrapping each Zaha Hadid pebble!
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.82)"; ctx.lineWidth = 1.6;
+        for (let k = 1; k <= 8; k++) {
+          const f = k / 9;
+          const ry = bP.sy + (tP.sy - bP.sy) * f;
+          const rw = pb.rX * (1 - f * 0.55);
+          ctx.beginPath(); ctx.moveTo(bP.sx - rw, ry); ctx.quadraticCurveTo(bP.sx, ry + 7, bP.sx + rw, ry); ctx.stroke();
+        }
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 260, o.label || "🏢 WANGJING SOHO • 望京SOHO & 798", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    if (style === "beijing_shougang") {
+      // SHOUGANG PARK & 2022 WINTER OLYMPIC BIG AIR ('雪飞天' 首钢滑雪大跳台 + 工业高炉 & 冷却塔)!
+      drawPlazaBase("#475569", "#94a3b8", 0);
+      // Iconic Historic Red-Steel Industrial Blast Furnace & Cooling Tower behind the Jump!
+      drawIsoTexturedBox(ctx, bx + 18, bz + 16, 0, 74, 68, 176, {
+        topMat: "#7f1d1d", wallUMat: "#991b1b", wallVMat: "#450a0a", isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + bw - 92, bz + 18, 0, 68, 64, 142, {
+        topMat: "#cbd5e1", wallUMat: "#94a3b8", wallVMat: "#64748b", isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, Math.max(bx + 14, Math.min(bx + bw - 132, doorX - 58)), frontZ - 42, 0, 116, 42, 48, {
+        topMat: "#e2e8f0", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: false
+      }, camX, camZ);
+      // ICONIC 2022 OLYMPIC BIG AIR SKI JUMP RAMP ("雪飞天" — sweeping icy-white & sky-blue curved ski ramp soaring from y=224 down to snow landing!)
+      const jTop = projectIso(bx + bw * 0.24, bz + 26, 232, camX, camZ);
+      const jMid = projectIso(cx, cz, 92, camX, camZ);
+      const jBot = projectIso(bx + bw * 0.86, frontZ - 32, 18, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#0ea5e9"; ctx.lineWidth = 22; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(jTop.sx, jTop.sy); ctx.quadraticCurveTo(jMid.sx - 18, jMid.sy + 26, jBot.sx, jBot.sy); ctx.stroke();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 14;
+      ctx.stroke();
+      // Olympic Five-Ring Glow Accent on the Big Air Ramp Support
+      const rCols = ["#0284c7", "#facc15", "#0f172a", "#16a34a", "#dc2626"];
+      for (let ri = 0; ri < 5; ri++) {
+        ctx.strokeStyle = rCols[ri]; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.arc(jMid.sx - 20 + ri * 10, jMid.sy - 26 + (ri % 2) * 5, 5.5, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 248, o.label || "⛷️ SHOUGANG BIG AIR • 首钢园冬奥大跳台", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    if (style === "beijing_great_wall") {
+      // BADALING GREAT WALL (八达岭长城): MING DYNASTY STONE CREMALLATED WALL & TWIN BEACON WATCHTOWERS CLIMBING YANSHAN RIDGE!
+      drawPlazaBase("#365314", "#65a30d", 0);
+      drawPlazaBase("#a8a29e", "#57534e", 14);
+      // Sweeping Mountain Ridge Stone Great Wall Rampart spanning the entire block!
+      drawIsoTexturedBox(ctx, bx + 16, bz + bd * 0.36, 0, bw - 32, 54, 108, {
+        topMat: "#d6d3d1", wallUMat: "#a8a29e", wallVMat: "#78716c", doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Twin Towering Square Ming Beacon Watchtowers (烽火台) crowning both ends of the ridge!
+      for (const [wxT, wzT, hT] of [[bx + 22, bz + bd * 0.28, 186], [bx + bw - 98, bz + bd * 0.24, 214]]) {
+        drawIsoTexturedBox(ctx, wxT, wzT, 0, 76, 74, hT, {
+          topMat: "#e7e5e4", wallUMat: "#a8a29e", wallVMat: "#57534e", isNight, shadow: true
+        }, camX, camZ);
+        // Crenellated Stone Battlements (城垛) crowning each watchtower!
+        for (let ci = 0; ci < 4; ci++) {
+          drawIsoTexturedBox(ctx, wxT + 4 + ci * 18, wzT + 62, hT, 12, 10, 14, {
+            topMat: "#f5f5f4", wallUMat: "#d6d3d1", wallVMat: "#78716c", shadow: false, relief: false
+          }, camX, camZ);
+        }
+      }
+      drawPlaque(cx, cz, 248, o.label || "🏯 BADALING GREAT WALL • 八达岭长城", "#facc15", "#fef08a");
+      return;
+    }
+
+    if (style === "beijing_universal") {
+      // UNIVERSAL BEIJING RESORT (北京环球度假区): GIANT GOLDEN-BLUE ROTATING 'UNIVERSAL' GLOBE + WIZARDING CASTLE SPIRES!
+      drawPlazaBase("#0284c7", "#38bdf8", 0);
+      drawPlazaBase("#e2e8f0", "#94a3b8", 12);
+      // Wizarding World Gothic Castle Spires rising in the rear courtyard!
+      drawIsoTexturedBox(ctx, bx + 22, bz + 14, 0, 82, 56, 178, {
+        topMat: "#1e3a8a", wallMat: "zurich_limestone", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + bw - 104, bz + 14, 0, 82, 56, 162, {
+        topMat: "#1e3a8a", wallMat: "zurich_limestone", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      // Pointed Royal-Blue Castle Roof Spires
+      ctx.save();
+      for (const [sx, sh] of [[bx + 63, 178], [bx + bw - 63, 162]]) {
+        const spL = projectIso(sx - 34, bz + 42, sh, camX, camZ);
+        const spR = projectIso(sx + 34, bz + 42, sh, camX, camZ);
+        const spT = projectIso(sx, bz + 42, sh + 74, camX, camZ);
+        ctx.fillStyle = "#1e3a8a"; ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(spL.sx, spL.sy); ctx.lineTo(spT.sx, spT.sy); ctx.lineTo(spR.sx, spR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      // Iconic Giant Rotating Golden-Blue UNIVERSAL Globe Fountain right at the Grand Entrance Plaza!
+      const glP = projectIso(cx, frontZ - 48, 86, camX, camZ);
+      const gGr = ctx.createRadialGradient(glP.sx - 12, glP.sy - 14, 6, glP.sx, glP.sy, 44);
+      gGr.addColorStop(0, "#38bdf8"); gGr.addColorStop(0.6, "#1d4ed8"); gGr.addColorStop(1, "#0f172a");
+      ctx.fillStyle = gGr; ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(glP.sx, glP.sy, 42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Orbiting Golden 'UNIVERSAL' Equatorial Banner Ring!
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 7.5;
+      ctx.beginPath(); ctx.ellipse(glP.sx, glP.sy, 54, 15, -0.22, 0, Math.PI * 2); ctx.stroke();
+      if (Z.drawCrispText) {
+        Z.drawCrispText(ctx, "UNIVERSAL", glP.sx, glP.sy + 4, { size: 11.2, align: "center", family: Z.FONT_MONO, color: "#fef08a", outline: "#0f172a", outlineWidth: 2.2 });
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 252, o.label || "🌍 UNIVERSAL BEIJING • 北京环球度假区", "#facc15", "#fef08a");
+      return;
+    }
+
+    if (style === "beijing_fragrant_hills" || style === "beijing_zgc" || style === "beijing_sanlitun" || style === "beijing_tongzhou" || style === "beijing_wukesong" || style === "beijing_dongzhimen" || style === "beijing_yizhuang" || style === "beijing_xidan" || style === "beijing_caoqiao" || style === "beijing_fangshan") {
+      // BESPOKE CAPITAL DISTRICT LANDMARKS: Fragrant Hills Maple Pagoda, Zhongguancun PKU/Tsinghua Gate, Sanlitun Taikoo Li Glass Cubes,
+      // Tongzhou Ginkgo-Canopy Beijing Library, Wukesong Arena & TV Tower, Dongzhimen Lama Temple, Yizhuang Tech Dome!
+      const isGarden = style === "beijing_fragrant_hills" || style === "beijing_tongzhou";
+      drawPlazaBase(style === "beijing_fragrant_hills" ? "#991b1b" : isGarden ? "#15803d" : "#cbd5e1", "#64748b", 0);
+      drawPlazaBase("#e2e8f0", "#94a3b8", 14);
+      if (style === "beijing_fragrant_hills" || style === "beijing_dongzhimen") {
+        // Multi-Tiered Imperial Glazed-Tile Pagoda / Yonghegong Lama Temple Pavilion surrounded by Autumn Red Maples!
+        const isLama = style === "beijing_dongzhimen";
+        drawIsoTexturedBox(ctx, bx + 42, bz + 34, 0, bw - 84, bd - 54, 118, {
+          topMat: "#eab308", wallUMat: "#b91c1c", wallVMat: "#7f1d1d", doorCenterX: doorX, isNight, shadow: true
+        }, camX, camZ);
+        for (let tier = 0; tier < 3; tier++) {
+          const inset = 22 + tier * 24;
+          const ty = 118 + tier * 42;
+          const pL = projectIso(bx + inset, frontZ - 26 - tier * 8, ty, camX, camZ);
+          const pR = projectIso(bx + bw - inset, frontZ - 26 - tier * 8, ty, camX, camZ);
+          const pT = projectIso(cx, cz, ty + 38, camX, camZ);
+          ctx.save();
+          ctx.fillStyle = isLama ? "#eab308" : "#d97706"; ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 2.0;
+          ctx.beginPath(); ctx.moveTo(pL.sx, pL.sy); ctx.lineTo(pT.sx, pT.sy); ctx.lineTo(pR.sx, pR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+        drawPlaque(cx, cz, 250, o.label || (isLama ? "🏯 LAMA TEMPLE & DONGZHIMEN • 雍和宫东直门" : "🍁 FRAGRANT HILLS • 香山红叶琉璃塔"), "#facc15", "#fef08a");
+      } else if (style === "beijing_zgc") {
+        // Peking University Vermilion West Gate + Tsinghua Marble Arch + Zhongguancun Glass Tech Spire!
+        drawIsoTexturedBox(ctx, bx + bw - 118, bz + 14, 0, 100, 74, 232, {
+          topMat: "#0f172a", wallMat: "modern_glass", windows: true, isNight, shadow: true
+        }, camX, camZ);
+        drawIsoTexturedBox(ctx, bx + 20, bz + 48, 0, 168, 76, 98, {
+          topMat: "#1e293b", wallUMat: "#b91c1c", wallVMat: "#7f1d1d", doorCenterX: doorX, isNight, shadow: true
+        }, camX, camZ);
+        const gL = projectIso(bx + 12, frontZ - 32, 98, camX, camZ), gR = projectIso(bx + 196, frontZ - 32, 98, camX, camZ), gT = projectIso(bx + 104, cz, 146, camX, camZ);
+        ctx.save(); ctx.fillStyle = "#334155"; ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(gL.sx, gL.sy); ctx.lineTo(gT.sx, gT.sy); ctx.lineTo(gR.sx, gR.sy); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+        drawPlaque(cx, cz, 248, o.label || "🎓 ZHONGGUANCUN • 中关村 & 北大清华", "#a855f7", "#f3e8ff");
+      } else if (style === "beijing_sanlitun") {
+        // Sanlitun Taikoo Li Vibrant Interlocking Colored Glass Cubes!
+        const cubes = [
+          [bx + 18, bz + 26, 112, 74, 134, "#ec4899"],
+          [bx + 138, bz + 20, 108, 78, 166, "#f59e0b"],
+          [bx + 252, bz + 30, 88, 70, 122, "#06b6d4"]
+        ];
+        for (const [cxB, czB, cwB, cdB, chB, colB] of cubes) {
+          drawIsoTexturedBox(ctx, cxB, czB, 0, cwB, cdB, chB, {
+            topMat: "#f8fafc", wallMat: "modern_glass", windows: true, awningColor: colB, isNight, shadow: true
+          }, camX, camZ);
+          drawIsoTexturedBox(ctx, cxB - 4, czB - 4, chB, cwB + 8, cdB + 8, 10, {
+            topMat: colB, wallUMat: colB, wallVMat: "#0f172a", shadow: false, relief: false
+          }, camX, camZ);
+        }
+        drawPlaque(cx, cz, 224, o.label || "🛍️ SANLITUN TAIKOO LI • 三里屯太古里", "#ec4899", "#fce7f3");
+      } else if (style === "beijing_tongzhou") {
+        // Beijing Sub-Center Library ("森林书苑" Ginkgo-Leaf Glass Canopy by Snøhetta) + Grand Canal!
+        drawIsoTexturedBox(ctx, bx + 18, bz + 28, 0, bw - 36, bd - 38, 124, {
+          topMat: "#d97706", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true
+        }, camX, camZ);
+        // Sculpted Overlapping Golden Ginkgo-Leaf Canopy Roof Panels!
+        ctx.save();
+        for (let gi = 0; gi < 4; gi++) {
+          const gp = projectIso(bx + 68 + gi * 74, cz, 148 + (gi % 2) * 14, camX, camZ);
+          ctx.fillStyle = gi % 2 === 0 ? "#f59e0b" : "#eab308"; ctx.strokeStyle = "#fef9c3"; ctx.lineWidth = 2.0;
+          ctx.beginPath(); ctx.ellipse(gp.sx, gp.sy, 46, 20, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+        drawPlaque(cx, cz, 224, o.label || "📚 BEIJING SUB-CENTER • 通州大运河森林书苑", "#f59e0b", "#fef3c7");
+      } else if (style === "beijing_wukesong") {
+        // Wukesong Golden Arena + Central Radio & TV Tower Spire (405m 中央电视塔)!
+        drawIsoTexturedBox(ctx, bx + 16, bz + 34, 0, bw * 0.56, bd - 44, 104, {
+          topMat: "#eab308", wallUMat: "#d97706", wallVMat: "#92400e", windows: true, doorCenterX: doorX, isNight, shadow: true
+        }, camX, camZ);
+        const tvB = projectIso(bx + bw * 0.78, cz, 0, camX, camZ);
+        const tvPod = projectIso(bx + bw * 0.78, cz, 224, camX, camZ);
+        const tvTop = projectIso(bx + bw * 0.78, cz, 326, camX, camZ);
+        ctx.save();
+        ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(tvB.sx, tvB.sy); ctx.lineTo(tvPod.sx, tvPod.sy); ctx.stroke();
+        ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(tvPod.sx, tvPod.sy); ctx.lineTo(tvTop.sx, tvTop.sy); ctx.stroke();
+        ctx.fillStyle = "#b91c1c"; ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(tvPod.sx, tvPod.sy, 26, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        drawPlaque(cx, cz, 252, o.label || "🏟️ WUKESONG & CCTV TOWER • 五棵松中央电视塔", "#facc15", "#fef08a");
+      } else {
+        // Xidan Financial Street Towers / Caoqiao Daxing City Air Terminal / Yizhuang Tech Dome / Fangshan University Hall!
+        const cfgSub = {
+          beijing_xidan:    { top: "#f59e0b", wall: "modern_glass", h: 176, domeCol: "#b45309", plaque: "🏦 FINANCIAL STREET • 西单金融街" },
+          beijing_caoqiao:  { top: "#38bdf8", wall: "modern_glass", h: 138, domeCol: "#0049a5", plaque: "🚄 CAOQIAO TERMINAL • 草桥大兴机场快线" },
+          beijing_fangshan: { top: "#ea580c", wall: "red_brick",    h: 126, domeCol: "#d86018", plaque: "🎓 FANGSHAN UNIV TOWN • 房山良乡大学城" },
+          beijing_yizhuang: { top: "#e0f2fe", wall: "modern_glass", h: 132, domeCol: "#0284c7", plaque: "🤖 BEIJING YIZHUANG TECH CITY • 亦庄科创城" }
+        }[style] || { top: "#e0f2fe", wall: "modern_glass", h: 132, domeCol: "#0284c7", plaque: "🤖 BEIJING YIZHUANG TECH CITY • 亦庄科创城" };
+        drawIsoTexturedBox(ctx, bx + 16, bz + 26, 0, bw - 32, bd - 36, cfgSub.h, {
+          topMat: cfgSub.top, wallMat: cfgSub.wall, windows: true, doorCenterX: doorX, isNight, shadow: true
+        }, camX, camZ);
+        const dp = projectIso(cx, cz, cfgSub.h + 16, camX, camZ);
+        ctx.save(); ctx.fillStyle = cfgSub.domeCol; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(dp.sx, dp.sy, 84, 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+        drawPlaque(cx, cz, cfgSub.h + 90, o.label || cfgSub.plaque, "#38bdf8", "#e0f2fe");
+      }
+      return;
+    }
+
+    // === 21b. GLOBAL FULL-BLOCK 3D UNIVERSITIES, HOSPITALS & MAJOR COMPANY HQs (ALL 31 CITIES + BAY AREA + SWITZERLAND!) ===
+    if (style === "civic_university") {
+      // Grand Neoclassical Academic Quadrangle: manicured lawn terrace, sandstone/brick main hall, Ionic portico columns, scholarly dome & clocktower!
+      const acc = o.accent || "#1d4ed8";
+      drawPlazaBase("#3f7a42", "#166534", 0);
+      drawPlazaBase("#e7e5e4", "#94a3b8", 14);
+      // Flanking Academic Library & Faculty Wings + Recessed Central Courtyard
+      drawIsoTexturedBox(ctx, bx + 18, bz + 20, 0, bw - 36, bd - 34, 128, {
+        topMat: "#475569", wallUMat: "bern_sandstone", wallVMat: "red_brick", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Grand Classical Pediment & Portico Columns across front facade
+      drawIsoTexturedBox(ctx, cx - 72, frontZ - 26, 0, 144, 22, 14, {
+        topMat: "#f1f5f9", wallUMat: "#e2e8f0", wallVMat: "#cbd5e1", shadow: false
+      }, camX, camZ);
+      for (let ci = 0; ci < 5; ci++) {
+        const colX = cx - 58 + ci * 28;
+        drawIsoTexturedBox(ctx, colX, frontZ - 20, 14, 10, 10, 84, {
+          topMat: "#f8fafc", wallUMat: "#f1f5f9", wallVMat: "#cbd5e1", shadow: false
+        }, camX, camZ);
+      }
+      // Classical Triangular Academic Pediment & Banner Band
+      drawIsoTexturedBox(ctx, cx - 76, frontZ - 24, 98, 152, 20, 16, {
+        topMat: acc, wallUMat: "#e2e8f0", wallVMat: "#94a3b8", shadow: false
+      }, camX, camZ);
+      // Scholarly Copper/Gold Academic Dome & Lantern Cupola
+      const dBase = projectIso(cx, cz, 128, camX, camZ);
+      const dTop = projectIso(cx, cz, 186, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#0f766e";
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(dBase.sx, dBase.sy - 16, 46, 26, 0, Math.PI, Math.PI * 2);
+      ctx.lineTo(dBase.sx + 46, dBase.sy);
+      ctx.ellipse(dBase.sx, dBase.sy, 46, 14, 0, 0, Math.PI);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // University Crest Pennant Spire
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(dBase.sx, dBase.sy - 42);
+      ctx.lineTo(dTop.sx, dTop.sy - 18);
+      ctx.stroke();
+      ctx.fillStyle = acc;
+      ctx.beginPath();
+      ctx.moveTo(dTop.sx, dTop.sy - 18);
+      ctx.lineTo(dTop.sx + 22, dTop.sy - 12);
+      ctx.lineTo(dTop.sx, dTop.sy - 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      drawPlaque(cx, cz, 232, o.label || "🎓 UNIVERSITY CAMPUS", "#facc15", "#fef08a");
+      return;
+    }
+
+    if (style === "civic_hospital") {
+      // Modern University / National Medical Center: bright clinical white-and-cyan facade, glowing red + Medical Cross beacon, Ambulance Emergency Canopy & Rooftop H Helipad!
+      const acc = o.accent || "#dc2626";
+      const hTall = Math.max(146, Math.min(184, bh || 156));
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      drawPlazaBase("#f8fafc", "#94a3b8", 12);
+      // Main Clinical Glass & Ceramic Tower
+      drawIsoTexturedBox(ctx, bx + 16, bz + 18, 0, bw - 32, bd - 30, hTall, {
+        topMat: "#e2e8f0", wallUMat: "#f8fafc", wallVMat: "#cbd5e1", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Clinical Cyan Glass Curtain-Wall Ribbon Band
+      drawIsoTexturedBox(ctx, bx + 20, bz + 22, hTall - 34, bw - 40, bd - 36, 18, {
+        topMat: "#38bdf8", wallUMat: "#0284c7", wallVMat: "#0369a1", shadow: false
+      }, camX, camZ);
+      // Cantilevered Emergency Ambulance Bay Canopy (Front Plaza)
+      drawIsoTexturedBox(ctx, cx - 64, frontZ - 24, 34, 128, 28, 8, {
+        topMat: "#f8fafc", wallUMat: acc, wallVMat: "#991b1b", shadow: false
+      }, camX, camZ);
+      // Rooftop Yellow-Ring Medical Medevac Helipad ("H") & Glowing Red Medical Cross Sign!
+      const hp = projectIso(cx + 38, cz, hTall + 2, camX, camZ);
+      const cr = projectIso(cx - 42, frontZ - 10, hTall + 22, camX, camZ);
+      const blink = Math.floor((time || 0) / 480) % 2 === 0;
+      ctx.save();
+      // Helipad disc
+      ctx.fillStyle = "#334155";
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(hp.sx, hp.sy, 32, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      if (Z.drawCrispText) {
+        Z.drawCrispText(ctx, "H", hp.sx, hp.sy + 4.5, { size: 12, align: "center", family: Z.FONT_MONO, color: "#fef08a", outline: null });
+      }
+      // Illuminated Red Medical Cross Signboard on Roof Edge
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = acc;
+      ctx.lineWidth = 2.0;
+      ctx.fillRect(cr.sx - 18, cr.sy - 18, 36, 36);
+      ctx.strokeRect(cr.sx - 18, cr.sy - 18, 36, 36);
+      ctx.fillStyle = blink ? "#ef4444" : "#dc2626";
+      ctx.fillRect(cr.sx - 5, cr.sy - 13, 10, 26);
+      ctx.fillRect(cr.sx - 13, cr.sy - 5, 26, 10);
+      ctx.restore();
+      drawPlaque(cx, cz, hTall + 68, o.label || "🏥 UNIVERSITY HOSPITAL", "#ef4444", "#ffffff");
+      return;
+    }
+
+    if (style === "civic_company_hq") {
+      // Sculptural Global Corporate HQ Glass Skyscraper: terraced podium, gleaming curtain-wall tower, brand-colored LED crown & corporate spire!
+      const acc = o.accent || "#0284c7";
+      const hBase = Math.max(195, Math.min(275, (bh || 180) + 46));
+      drawPlazaBase("#cbd5e1", "#475569", 0);
+      drawPlazaBase("#e2e8f0", "#64748b", 12);
+      // Architectural Lobby Podium
+      drawIsoTexturedBox(ctx, bx + 16, bz + 18, 0, bw - 32, bd - 28, 48, {
+        topMat: "#94a3b8", wallUMat: "modern_glass", wallVMat: "#334155", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Primary Sculpted Glass Tower Shaft
+      drawIsoTexturedBox(ctx, bx + 36, bz + 26, 48, bw - 72, bd - 46, hBase - 78, {
+        topMat: "#cbd5e1", wallMat: "modern_glass", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      // Upper Executive Crown Tier with Brand-Colored LED Trim!
+      drawIsoTexturedBox(ctx, bx + 56, bz + 34, hBase - 30, bw - 112, bd - 62, 34, {
+        topMat: "#e2e8f0", wallUMat: acc, wallVMat: "#0f172a", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      // Corporate Beacon Antenna Spire
+      const sp0 = projectIso(cx, cz, hBase + 4, camX, camZ);
+      const sp1 = projectIso(cx, cz, hBase + 54, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(sp0.sx, sp0.sy);
+      ctx.lineTo(sp1.sx, sp1.sy);
+      ctx.stroke();
+      ctx.fillStyle = acc;
+      ctx.beginPath();
+      ctx.arc(sp1.sx, sp1.sy, 4.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      drawPlaque(cx, cz, hBase + 72, o.label || "🏢 GLOBAL HQ TOWER", "#38bdf8", "#e0f2fe");
       return;
     }
 
@@ -22291,6 +23554,7 @@
     drawIsoParkedAirliner3D,
     drawIsoAirportHangar3D,
     drawIsoAirportBusBay3D,
+    drawIsoAirportSecurityFence3D,
     drawIsoSwissBridgeSide3D,
     drawIsoSwissRoadSign3D,
     drawIsoTramStopShelter3D,

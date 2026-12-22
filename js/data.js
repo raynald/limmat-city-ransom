@@ -1622,6 +1622,528 @@
       ]
     },
 
+    sh_station_plaza: {
+      id: "sh_station_plaza",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到上海火车站南广场嘉里不夜城与复兴号高铁贵宾厅！",
+      name: "SHANGHAI RAILWAY STATION • KERRY EVERBRIGHT PLAZA (上海站 • 嘉里不夜城)",
+      theme: "luxury",
+      wallColor: "#1e293b",
+      floorColor: "#e2e8f0",
+      accentColor: "#dc2626",
+      keeperName: "DISPATCHER ZHOU (上海站)",
+      keeperHair: "#111827",
+      keeperApron: "#b91c1c",
+      keeperShirt: "#ffffff",
+      greeting: "上海站 (新客站) • 京沪沪宁高铁枢纽! Connected to Metro Lines 1, 3 & 4 — Kerry Everbright Plaza & Fuxing HSR Lounge!",
+      buyQuote: "复兴号全速发车! Shanghai Station power loaded!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "shsta_fuxing_feast", name: "🚄 FUXING CR400BF BUSINESS-CLASS MEAL (复兴号商务餐 • FULL HP/MP!)", price: 16, desc: "FULL HP & FULL MP, +9 MAX HP, +5 PUNCH", stats: { hp: 999, mp: 999, maxHp: 9, punch: 5 } },
+        { id: "shsta_rail_manual", name: "🛤️ JING-HU HIGH-SPEED RAIL MASTERPASS (+1 SKILL LEVEL!)", price: 54, trainingId: "sh_station_hsr", grantLevels: 1, desc: "+1 SKILL LEVEL! +6 AGILITY, +6 STRENGTH", stats: { hp: 999, agility: 6, strength: 6 } },
+        { id: "shsta_roast_coffee", name: "☕ EVERBRIGHT PLAZA HAND-DRIP COFFEE (+65 HP / +90 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    sh_south_hsr_plaza: {
+      id: "sh_south_hsr_plaza",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎光临上海南站透明大穹顶与金山铁路候车商廊！",
+      name: "SHANGHAI SOUTH HSR • CIRCULAR DOME GALLERY (上海南站 • 圆形穹顶商廊)",
+      theme: "luxury",
+      wallColor: "#0f172a",
+      floorColor: "#f1f5f9",
+      accentColor: "#0284c7",
+      keeperName: "STATIONMASTER HE (上海南站)",
+      keeperHair: "#1f2937",
+      keeperApron: "#0369a1",
+      keeperShirt: "#ffffff",
+      greeting: "世界首座圆形透明大穹顶高铁站 — 上海南站! Hub for Metro Lines 1, 3, 15, Airport Link & Jinshan Railway (金山铁路)!",
+      buyQuote: "沪杭高铁直通! South Dome energy energized!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "shsouth_noodle", name: "🍜 SHANGHAI SCALLION OIL NOODLE & RIB SET (葱油拌面大排 • FULL!)", price: 14, desc: "FULL HP & FULL MP, +8 MAX HP, +5 STRENGTH", stats: { hp: 999, mp: 999, maxHp: 8, strength: 5 } },
+        { id: "shsouth_dome_pass", name: "🌐 SOUTH STATION CIRCULAR DOME RAIL PASS (+1 SKILL LEVEL!)", price: 54, trainingId: "sh_south_hsr", grantLevels: 1, desc: "+1 SKILL LEVEL! +6 DEFENSE, +6 WILL", stats: { hp: 999, defense: 6, will: 6 } },
+        { id: "shsouth_oolong", name: "🧋 JINSHAN EXPRESS ROASTED OOLONG (+60 HP / +85 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +60 HP & +85 MP [U]", stats: { hp: 60, mp: 85 } }
+      ]
+    },
+
+    sh_west_hsr_plaza: {
+      id: "sh_west_hsr_plaza",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到上海西站真如环宇城MAX！",
+      name: "SHANGHAI WEST HSR • ZHENRU UNI-ELITE MAX (上海西站 • 真如环宇城MAX)",
+      theme: "luxury",
+      wallColor: "#1e293b",
+      floorColor: "#e2e8f0",
+      accentColor: "#881337",
+      keeperName: "HOSTESS WU (真如环宇城)",
+      keeperHair: "#111827",
+      keeperApron: "#881337",
+      keeperShirt: "#ffffff",
+      greeting: "普陀上海西站沪宁城际枢纽! Direct M11 & M15 interchange right beside Zhenru Uni-Elite MAX & Historic Zhenru Lamb Hall!",
+      buyQuote: "真如城际极速补给! Shanghai West energized!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "shwest_zhenru_lamb", name: "🍲 HISTORIC ZHENRU BRAISED LAMB & NOODLES (真如红烧羊肉面 • FULL!)", price: 16, desc: "FULL HP & FULL MP, +10 MAX HP, +6 PUNCH", stats: { hp: 999, mp: 999, maxHp: 10, punch: 6 } },
+        { id: "shwest_huning_pass", name: "🚄 HU-NING INTERCITY EXPRESS TRAINING (+1 SKILL LEVEL!)", price: 56, trainingId: "sh_west_hsr", grantLevels: 1, desc: "+1 SKILL LEVEL! +6 KICK, +6 AGILITY", stats: { hp: 999, kick: 6, agility: 6 } },
+        { id: "shwest_osmanthus", name: "🍵 ZHENRU OSMANTHUS BLACK TEA (+60 HP / +85 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +60 HP & +85 MP [U]", stats: { hp: 60, mp: 85 } }
+      ]
+    },
+
+    sh_songjiang_plaza: {
+      id: "sh_songjiang_plaza",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到上海松江高铁枢纽与广富林云间茶坊！",
+      name: "SHANGHAI SONGJIANG HSR HUB • GUANGFULIN GALLERY (上海松江站 • 云间商廊)",
+      theme: "cafe",
+      wallColor: "#0f172a",
+      floorColor: "#f8fafc",
+      accentColor: "#38bdf8",
+      keeperName: "CURATOR LU (松江枢纽)",
+      keeperHair: "#1e293b",
+      keeperApron: "#0284c7",
+      keeperShirt: "#ffffff",
+      greeting: "上海之根松江新城 • 沪苏湖高铁松江大枢纽! Cloud-Wave HSR terminal connecting Metro Line 9, Jinshan Rail & Guangfulin Heritage Park!",
+      buyQuote: "云间松江动力满格! Songjiang Hub boost active!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "songjiang_perch", name: "🐟 SONGJIANG FOUR-GILL PERCH BROTH SET (松江四鳃鲈鱼膳 • FULL!)", price: 18, desc: "FULL HP & FULL MP, +9 MAX MP, +6 WILL", stats: { hp: 999, mp: 999, maxMp: 9, will: 6 } },
+        { id: "songjiang_root_scroll", name: "🏛️ GUANGFULIN 4000-YEAR HERITAGE SCROLL (+1 SKILL LEVEL!)", price: 56, trainingId: "sh_songjiang_hsr", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 WILL, +5 DEFENSE", stats: { hp: 999, will: 7, defense: 5 } },
+        { id: "songjiang_bamboo_tea", name: "🍵 SHE SHAN BAMBOO-LEAF GREEN TEA (+65 HP / +90 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    sh_east_hub_plaza: {
+      id: "sh_east_hub_plaza",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎抵达东方枢纽上海东站！空铁联运畅行全球！",
+      name: "SHANGHAI EAST HSR • EASTERN HUB AIR-RAIL GALLERY (东方枢纽 • 上海东站)",
+      theme: "luxury",
+      wallColor: "#0c4a6e",
+      floorColor: "#e0f2fe",
+      accentColor: "#06b6d4",
+      keeperName: "DIRECTOR FAN (东方枢纽)",
+      keeperHair: "#111827",
+      keeperApron: "#0369a1",
+      keeperShirt: "#ffffff",
+      greeting: "浦东东方枢纽·上海东站! Adjacent to PVG Airport with seamless Airport Link, Line 2, Line 16 & Coastal High-Speed Rail!",
+      buyQuote: "空铁联运极速启程! Eastern Hub turbo ready!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "sheast_seafood_bento", name: "🦐 EAST CHINA SEA PUDONG HARBOR BENTO (东海海鲜礼盒 • FULL!)", price: 18, desc: "FULL HP & FULL MP, +10 MAX HP, +6 DEFENSE", stats: { hp: 999, mp: 999, maxHp: 10, defense: 6 } },
+        { id: "sheast_airrail_pass", name: "✈️🚄 EASTERN HUB AIR-RAIL SUPER PASS (+1 SKILL LEVEL!)", price: 60, trainingId: "sh_east_hsr", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 AGILITY, +6 PUNCH", stats: { hp: 999, agility: 7, punch: 6 } },
+        { id: "sheast_sea_salt_latte", name: "☕ PUDONG SEA-SALT CARAMEL COLD BREW (+65 HP / +95 MP)", price: 7, takeaway: true, desc: "[TAKEAWAY] +65 HP & +95 MP [U]", stats: { hp: 65, mp: 95 } }
+      ]
+    },
+
+    sh_baoshan_cruise: {
+      id: "sh_baoshan_cruise",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到上海宝山高铁站与吴淞口国际邮轮港海上世界！",
+      name: "BAOSHAN HSR & WUSONGKOU CRUISE PORT • SEA WORLD (宝山站 • 吴淞口海上世界)",
+      theme: "luxury",
+      wallColor: "#0f172a",
+      floorColor: "#f1f5f9",
+      accentColor: "#0ea5e9",
+      keeperName: "CAPTAIN XU (吴淞口邮轮港)",
+      keeperHair: "#1f2937",
+      keeperApron: "#0284c7",
+      keeperShirt: "#ffffff",
+      greeting: "长江入海口吴淞口国际邮轮港 & 北沿江高铁宝山站! Connected to M1, M3, M7 & M15 right where Huangpu meets the Yangtze!",
+      buyQuote: "扬帆吴淞口! Yangtze Estuary maritime strength unlocked!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "baoshan_river_feast", name: "🦀 YANGTZE ESTUARY CRAB & SEAFOOD PLATTER (长江口江鲜宴 • FULL!)", price: 19, desc: "FULL HP & FULL MP, +10 MAX HP, +6 STRENGTH", stats: { hp: 999, mp: 999, maxHp: 10, strength: 6 } },
+        { id: "baoshan_voyage_pass", name: "🛳️ WUSONGKOU CRUISE PORT CAPTAIN'S LOG (+1 SKILL LEVEL!)", price: 58, trainingId: "sh_baoshan_hsr", grantLevels: 1, desc: "+1 SKILL LEVEL! +6 STRENGTH, +6 DEFENSE", stats: { hp: 999, strength: 6, defense: 6 } },
+        { id: "baoshan_mint_spark", name: "🥤 ESTUARY BREEZE SPARKLING YUZU (+60 HP / +90 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +60 HP & +90 MP [U]", stats: { hp: 60, mp: 90 } }
+      ]
+    },
+
+    sh_jiading_f1_shop: {
+      id: "sh_jiading_f1_shop",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到上海国际赛车场F1极速馆与嘉定新城！",
+      name: "SHANGHAI INT'L CIRCUIT F1 PADDOCK • JIADING (上赛道 F1 极速馆)",
+      theme: "tech",
+      wallColor: "#18181b",
+      floorColor: "#f4f4f5",
+      accentColor: "#dc2626",
+      keeperName: "RACE ENGINEER ZHOU (上赛道)",
+      keeperHair: "#111827",
+      keeperApron: "#dc2626",
+      keeperShirt: "#ffffff",
+      greeting: "上赛道 F1 中国大奖赛主场 & 嘉定保利大剧院! Connected directly to Metro Line 11, 13 & 14 — Pit-Lane Fuel & Telemetry!",
+      buyQuote: "刷新最快单圈! Formula 1 agility boost engaged!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "jiading_paddock_meal", name: "🏎️ F1 PADDOCK CLUB CHAMPION'S STEAK SET (FULL HP & MP!)", price: 22, desc: "FULL HP & FULL MP, +8 MAX HP, +7 AGILITY", stats: { hp: 999, mp: 999, maxHp: 8, agility: 7 } },
+        { id: "jiading_apex_drill", name: "🏁 SHANGHAI CIRCUIT TURN-1 APEX TELEMETRY (+1 SKILL LEVEL!)", price: 62, trainingId: "sh_jiading_f1", grantLevels: 1, desc: "+1 SKILL LEVEL! +8 AGILITY, +5 KICK", stats: { hp: 999, agility: 8, kick: 5 } },
+        { id: "jiading_pit_espresso", name: "⚡ PIT-LANE TURBO NITRO COLD BREW (+65 HP / +90 MP)", price: 7, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    sh_oriental_sports_shop: {
+      id: "sh_oriental_sports_shop",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到东方体育中心海上王冠与前滩31商廊！",
+      name: "ORIENTAL SPORTS CENTER • SEA CROWN & QIANTAN 31 (东方体育中心)",
+      theme: "luxury",
+      wallColor: "#0c4a6e",
+      floorColor: "#f8fafc",
+      accentColor: "#0ea5e9",
+      keeperName: "COACH ZHANG (东方体育中心)",
+      keeperHair: "#1e293b",
+      keeperApron: "#0284c7",
+      keeperShirt: "#ffffff",
+      greeting: "海上王冠东方体育中心 — 4-Line Hub for M6, M8, M11 & Pujiang Line (浦江线)! Olympic Aquatics & Qiantan 31 Arts Plaza!",
+      buyQuote: "冠军体能激活! Sea Crown athletic aura charged!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "osc_athlete_bowl", name: "🏊 OLYMPIC AQUATICS PROTEIN & SALMON BOWL (FULL HP & MP!)", price: 17, desc: "FULL HP & FULL MP, +10 MAX HP, +6 DEFENSE", stats: { hp: 999, mp: 999, maxHp: 10, defense: 6 } },
+        { id: "osc_crown_training", name: "👑 SEA CROWN ARENA CHAMPION'S DRILL (+1 SKILL LEVEL!)", price: 58, trainingId: "sh_osc_crown", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 PUNCH, +6 DEFENSE", stats: { hp: 999, punch: 7, defense: 6 } },
+        { id: "osc_electrolyte", name: "💧 QIANTAN CITRUS ELECTROLYTE TONIC (+65 HP / +90 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    sh_lingang_astro_shop: {
+      id: "sh_lingang_astro_shop",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到临港滴水湖与上海天文馆星际探索坊！",
+      name: "LINGANG DISHUI LAKE • SHANGHAI ASTRONOMY MUSEUM (上海天文馆 • 滴水湖)",
+      theme: "tech",
+      wallColor: "#0f172a",
+      floorColor: "#e2e8f0",
+      accentColor: "#14b8a6",
+      keeperName: "ASTRONOMER LIN (上海天文馆)",
+      keeperHair: "#111827",
+      keeperApron: "#0f766e",
+      keeperShirt: "#ffffff",
+      greeting: "临港滴水湖畔 • 全球最大天文馆上海天文馆 (M16 终点站)! Sweeping orbital architecture, solar oculus & Duoyun Lakeview Books!",
+      buyQuote: "星辰大海启航! Cosmic starlight MP amplified!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "lingang_nebula_feast", name: "🌌 DISHUI LAKE STARLIGHT CAFE SET (滴水湖星空餐 • FULL HP/MP!)", price: 18, desc: "FULL HP & FULL MP, +10 MAX MP, +7 WILL", stats: { hp: 999, mp: 999, maxMp: 10, will: 7 } },
+        { id: "lingang_orbital_codex", name: "🔭 SHANGHAI ASTRONOMY MUSEUM ORBITAL CODEX (+1 SKILL LEVEL!)", price: 62, trainingId: "sh_lingang_astro", grantLevels: 1, desc: "+1 SKILL LEVEL! +8 WILL, +5 MAX MP", stats: { hp: 999, will: 8, maxMp: 5 } },
+        { id: "lingang_comet_soda", name: "☄️ METEORITE BLUE-CURACAO SPARKLER (+65 HP / +95 MP)", price: 7, takeaway: true, desc: "[TAKEAWAY] +65 HP & +95 MP [U]", stats: { hp: 65, mp: 95 } }
+      ]
+    },
+
+    // === AUTHENTIC BEIJING METROPOLITAN SHOPS (PEK/PKX AIRPORTS, 7 HSR HUBS, FORBIDDEN CITY, CBD, ZGC, GREAT WALL & UNIVERSAL!) ===
+    bj_wangfujing_duck: {
+      id: "bj_wangfujing_duck",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎光临王府井烤鸭老字号与长安街国宾茶坊！",
+      name: "WANGFUJING • IMPERIAL PEKING ROAST DUCK HALL (王府井烤鸭店)",
+      theme: "luxury",
+      wallColor: "#7f1d1d",
+      floorColor: "#fef3c7",
+      accentColor: "#eab308",
+      keeperName: "CHEF ZHAO (王府井烤鸭)",
+      keeperHair: "#111827",
+      keeperApron: "#991b1b",
+      keeperShirt: "#fef9c3",
+      greeting: "紫禁城畔百年老字号! Crisp fruitwood-roasted Peking Duck, Tiananmen Imperial Jasmine Tea & Qianmen snacks!",
+      buyQuote: "地道北京烤鸭! Imperial Forbidden City vigor restored!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "bj_peking_duck", name: "🦆 IMPERIAL FRUITWOOD PEKING ROAST DUCK SET (北京烤鸭全席 • FULL!)", price: 24, desc: "FULL HP & FULL MP, +10 MAX HP, +6 STRENGTH", stats: { hp: 999, mp: 999, maxHp: 10, strength: 6 } },
+        { id: "bj_wushu_manual", name: "🏯 FORBIDDEN CITY IMPERIAL WUSHU SCROLL (+1 SKILL LEVEL!)", price: 58, trainingId: "bj_imperial_wushu", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 PUNCH, +6 DEFENSE", stats: { hp: 999, punch: 7, defense: 6 } },
+        { id: "bj_jasmine_tea", name: "🍵 WU YU TAI JASMINE ICE-TEA (吴裕泰茉莉花茶 +65 HP/+90 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    bj_guomao_cbd: {
+      id: "bj_guomao_cbd",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到北京国贸商城与中信大厦中国尊云端廊！",
+      name: "CHINA WORLD MALL • GUOMAO CBD & CHINA ZUN 528M (国贸商城)",
+      theme: "luxury",
+      wallColor: "#0f172a",
+      floorColor: "#e2e8f0",
+      accentColor: "#d97706",
+      keeperName: "CONCIERGE LI (国贸CBD)",
+      keeperHair: "#1e293b",
+      keeperApron: "#0f172a",
+      keeperShirt: "#ffffff",
+      greeting: "东三环国贸 CBD 核心! Steps from CCTV HQ & 528m China Zun Tower — Skyline Lounge & Executive Dining!",
+      buyQuote: "国贸云端补给! Beijing CBD energy maximized!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "bj_zun_dining", name: "🏙️ CHINA ZUN 528M SKYLINE BISTRO FEAST (FULL HP & MP!)", price: 28, desc: "FULL HP & FULL MP, +10 MAX MP, +6 WILL", stats: { hp: 999, mp: 999, maxMp: 10, will: 6 } },
+        { id: "bj_cbd_summit", name: "💼 GUOMAO EXECUTIVE STRATEGY MASTERCLASS (+1 SKILL LEVEL!)", price: 66, trainingId: "bj_guomao_exec", grantLevels: 1, desc: "+1 SKILL LEVEL! +6 WILL, +6 AGILITY", stats: { hp: 999, will: 6, agility: 6 } },
+        { id: "bj_cbd_coldbrew", name: "☕ GUOMAO ARABICA ROAST LATTE (+65 HP / +90 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    bj_pek_dutyfree: {
+      id: "bj_pek_dutyfree",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到北京首都国际机场T3航站楼国航贵宾室与免税店！",
+      name: "CAPITAL INT'L AIRPORT PEK T3 • AIR CHINA PAVILION (首都机场 T3)",
+      theme: "luxury",
+      wallColor: "#7f1d1d",
+      floorColor: "#fef9c3",
+      accentColor: "#eab308",
+      keeperName: "AGENT WANG (首都机场 T3)",
+      keeperHair: "#111827",
+      keeperApron: "#991b1b",
+      keeperShirt: "#ffffff",
+      greeting: "北京首都国际机场 PEK T3 巨龙航站楼! Connected to Capital Airport Express (首都机场线) & S12 Airport Expy!",
+      buyQuote: "国航一路顺风! Ready for Capital Airport Express!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "pek_ca_buffet", name: "✈️ AIR CHINA FIRST-CLASS PAVILION FEAST (FULL HP & MP!)", price: 20, desc: "FULL HP & FULL MP, +9 MAX HP, +9 MAX MP", stats: { hp: 999, mp: 999, maxHp: 9, maxMp: 9 } },
+        { id: "pek_dragon_tea", name: "🎁 T3 DRAGON DUTY-FREE IMPERIAL TEA GIFT (+65 HP / +95 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY] +65 HP & +95 MP [U]", stats: { hp: 65, mp: 95 } }
+      ]
+    },
+
+    bj_pkx_phoenix: {
+      id: "bj_pkx_phoenix",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎抵达北京大兴国际机场金色凤凰航站楼！",
+      name: "DAXING INT'L AIRPORT PKX • GOLDEN PHOENIX LOUNGE (大兴机场)",
+      theme: "luxury",
+      wallColor: "#1e293b",
+      floorColor: "#fef3c7",
+      accentColor: "#f59e0b",
+      keeperName: "DIRECTOR SUN (大兴机场 PKX)",
+      keeperHair: "#111827",
+      keeperApron: "#b45309",
+      keeperShirt: "#ffffff",
+      greeting: "凤凰展翅北京大兴国际机场 PKX! Zaha Hadid's 6-wing golden starfish mega-hub with 160 km/h Daxing Airport Express & Jing-Xiong HSR!",
+      buyQuote: "大兴凤凰腾飞! Starfish mega-hub boost charged!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "pkx_phoenix_feast", name: "🦅 DAXING PHOENIX ATRIUM FINE DINING (大兴凤凰轩 • FULL!)", price: 22, desc: "FULL HP & FULL MP, +10 MAX HP, +10 MAX MP", stats: { hp: 999, mp: 999, maxHp: 10, maxMp: 10 } },
+        { id: "pkx_starfish_pass", name: "✈️🚄 DAXING AIR-RAIL 160 KM/H EXPRESS PASS (+1 SKILL LEVEL!)", price: 62, trainingId: "bj_pkx_phoenix", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 AGILITY, +6 WILL", stats: { hp: 999, agility: 7, will: 6 } },
+        { id: "pkx_golden_latte", name: "☕ PHOENIX GOLDEN OSMANTHUS LATTE (+70 HP / +95 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY] +70 HP & +95 MP [U]", stats: { hp: 70, mp: 95 } }
+      ]
+    },
+
+    bj_hsr_south_lounge: {
+      id: "bj_hsr_south_lounge",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到北京南站京沪高铁复兴号候车商廊！",
+      name: "BEIJING SOUTH HSR • FUXING 350 KM/H LOUNGE (北京南站高铁廊)",
+      theme: "luxury",
+      wallColor: "#0f172a",
+      floorColor: "#e2e8f0",
+      accentColor: "#0284c7",
+      keeperName: "DISPATCHER MA (北京南站)",
+      keeperHair: "#1f2937",
+      keeperApron: "#0369a1",
+      keeperShirt: "#ffffff",
+      greeting: "亚洲第一高铁站北京南站! 350 km/h Beijing–Shanghai Fuxing Bullet Trains, Jing-Jin Intercity & Subway Lines 4 & 14!",
+      buyQuote: "京沪复兴号全速发车! 350 km/h speed boost active!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "bjsouth_zhajiang", name: "🍜 OLD BEIJING ZHAJIANG NOODLE FEAST (老北京炸酱面 • FULL!)", price: 14, desc: "FULL HP & FULL MP, +9 MAX HP, +5 PUNCH", stats: { hp: 999, mp: 999, maxHp: 9, punch: 5 } },
+        { id: "bjsouth_hsr_pass", name: "🚄 JING-HU 350 KM/H FUXING RAIL MASTERPASS (+1 SKILL LEVEL!)", price: 56, trainingId: "bj_south_hsr", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 AGILITY, +5 STRENGTH", stats: { hp: 999, agility: 7, strength: 5 } },
+        { id: "bjsouth_plum_drink", name: "🥤 IMPERIAL SOUR PLUM DRINK (老北京酸梅汤 +65 HP/+90 MP)", price: 5, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    bj_hsr_west_hall: {
+      id: "bj_hsr_west_hall",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎光临北京西站与丰台高铁枢纽铜锅涮肉馆！",
+      name: "BEIJING WEST & FENGTAI HSR • COPPER HOTPOT HALL (北京西站涮肉坊)",
+      theme: "cafe",
+      wallColor: "#78350f",
+      floorColor: "#fef3c7",
+      accentColor: "#dc2626",
+      keeperName: "MASTER HAO (北京西站)",
+      keeperHair: "#111827",
+      keeperApron: "#b91c1c",
+      keeperShirt: "#fef9c3",
+      greeting: "北京西站京广高铁门户! Steaming charcoal copper-pot lamb shabu-shabu & sesame shaobing right by Lines 7 & 9!",
+      buyQuote: "热乎铜锅涮肉! Jing-Guang HSR stamina maxed!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "bjwest_hotpot", name: "🍲 OLD BEIJING COPPER-POT LAMB HOTPOT (老北京铜锅涮肉 • FULL!)", price: 20, desc: "FULL HP & FULL MP, +11 MAX HP, +6 DEFENSE", stats: { hp: 999, mp: 999, maxHp: 11, defense: 6 } },
+        { id: "bjwest_shaobing", name: "🥯 SESAME SHAOBING & SPICED BEEF (+65 HP / +85 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +85 MP [U]", stats: { hp: 65, mp: 85 } }
+      ]
+    },
+
+    bj_zgc_campus: {
+      id: "bj_zgc_campus",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到中关村海淀科创中心与北大清华书香茶社！",
+      name: "ZHONGGUANCUN • PKU & TSINGHUA BOOK CAFÉ (中关村 • 未名水木书屋)",
+      theme: "cafe",
+      wallColor: "#1e3a8a",
+      floorColor: "#f8fafc",
+      accentColor: "#7c3aed",
+      keeperName: "PROF. CHEN (中关村书社)",
+      keeperHair: "#1f2937",
+      keeperApron: "#5b21b6",
+      keeperShirt: "#ffffff",
+      greeting: "中国硅谷中关村 & 北大清华学府区! Adjacent to 4th Ring Rd, Line 4/10/13 & Qinghe Jing-Zhang HSR!",
+      buyQuote: "水木未名加持! Genius AI & martial intellect unlocked!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "bj_zgc_feast", name: "🎓 TSINGHUA & PKU CAMPUS CANTEEN SET (FULL HP & MP!)", price: 13, desc: "FULL HP & FULL MP, +9 MAX MP, +6 WILL", stats: { hp: 999, mp: 999, maxMp: 9, will: 6 } },
+        { id: "bj_zgc_ai_lab", name: "💻 ZHONGGUANCUN QUANTUM AI FELLOWSHIP (+1 SKILL LEVEL!)", price: 54, trainingId: "bj_zgc_ai", grantLevels: 1, desc: "+1 SKILL LEVEL! +8 WILL, +5 MAX MP", stats: { hp: 999, will: 8, maxMp: 5 } },
+        { id: "bj_zgc_espresso", name: "☕ WEIMING LAKE MATCHA ESPRESSO (+60 HP / +90 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +60 HP & +90 MP [U]", stats: { hp: 60, mp: 90 } }
+      ]
+    },
+
+    bj_great_wall_post: {
+      id: "bj_great_wall_post",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "不到长城非好汉！欢迎来到八达岭长城烽火驿站！",
+      name: "BADALING GREAT WALL • BEACON WATCHTOWER INN (八达岭长城好汉驿)",
+      theme: "cafe",
+      wallColor: "#44403c",
+      floorColor: "#e7e5e4",
+      accentColor: "#d97706",
+      keeperName: "GUARDIAN QI (八达岭好汉坡)",
+      keeperHair: "#1c1917",
+      keeperApron: "#92400e",
+      keeperShirt: "#fef3c7",
+      greeting: "不到长城非好汉! Climb the Ming Dynasty battlements above G6 Badaling Expressway & Jing-Zhang High-Speed Rail!",
+      buyQuote: "好汉真气贯通! Great Wall fortress defense forged!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "bj_wall_banquet", name: "🏯 GREAT WALL GENERAL'S IRON-POT STEW (长城将军宴 • FULL!)", price: 20, desc: "FULL HP & FULL MP, +12 MAX HP, +7 DEFENSE", stats: { hp: 999, mp: 999, maxHp: 12, defense: 7 } },
+        { id: "bj_wall_medal", name: "🏅 BADALING GREAT WALL HERO MEDAL (+1 SKILL LEVEL!)", price: 60, trainingId: "bj_great_wall", grantLevels: 1, desc: "+1 SKILL LEVEL! +8 DEFENSE, +6 STRENGTH", stats: { hp: 999, defense: 8, strength: 6 } },
+        { id: "bj_wall_hawthorn", name: "🍡 TANGHULU GLAZED HAWTHORN SKEWER (老北京冰糖葫芦 +65 HP/+85 MP)", price: 5, takeaway: true, desc: "[TAKEAWAY] +65 HP & +85 MP [U]", stats: { hp: 65, mp: 85 } }
+      ]
+    },
+
+    bj_shougang_olympic: {
+      id: "bj_shougang_olympic",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到首钢园冬奥大跳台与鸟巢奥林匹克咖啡馆！",
+      name: "SHOUGANG BIG AIR & OLYMPIC PARK • BLAST FURNACE CAFÉ (首钢冬奥馆)",
+      theme: "tech",
+      wallColor: "#18181b",
+      floorColor: "#e4e4e7",
+      accentColor: "#0ea5e9",
+      keeperName: "COACH GU (首钢大跳台)",
+      keeperHair: "#111827",
+      keeperApron: "#0284c7",
+      keeperShirt: "#ffffff",
+      greeting: "双奥之城北京! Right beneath the 2022 Winter Olympic Big Air Jump ('雪飞天'), S1 Maglev & Bird's Nest!",
+      buyQuote: "冬奥金牌体能! Dual-Olympic agility activated!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "bj_olympic_steak", name: "🏅 DUAL-OLYMPIC ATHLETE RECOVERY PLATTER (FULL HP & MP!)", price: 19, desc: "FULL HP & FULL MP, +10 MAX HP, +6 AGILITY", stats: { hp: 999, mp: 999, maxHp: 10, agility: 6 } },
+        { id: "bj_bigair_drill", name: "⛷️ SHOUGANG BIG AIR GRAVITY TRAINING (+1 SKILL LEVEL!)", price: 58, trainingId: "bj_shougang_air", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 AGILITY, +6 KICK", stats: { hp: 999, agility: 7, kick: 6 } },
+        { id: "bj_steel_brew", name: "⚡ BLAST-FURNACE NITRO COLD BREW (+65 HP / +90 MP)", price: 7, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    bj_universal_citywalk: {
+      id: "bj_universal_citywalk",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到北京环球度假区城市大道与通州大运河！",
+      name: "UNIVERSAL BEIJING CITYWALK • GRAND CANAL PLAZA (北京环球影城)",
+      theme: "luxury",
+      wallColor: "#1e1b4b",
+      floorColor: "#f8fafc",
+      accentColor: "#f59e0b",
+      keeperName: "DIRECTOR YANG (环球城市大道)",
+      keeperHair: "#1e293b",
+      keeperApron: "#d97706",
+      keeperShirt: "#ffffff",
+      greeting: "北京环球度假区 & 通州城市副中心 (L1八通线 / L7终点)! Giant Universal Globe, Wizarding World & Grand Canal Forest Library!",
+      buyQuote: "魔法大秀开演! Cinematic blockbuster power unlocked!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "bj_univ_butterbrew", name: "🧙 THREE BROOMSTICKS FEAST & GOLDEN BREW (FULL HP & MP!)", price: 24, desc: "FULL HP & FULL MP, +10 MAX MP, +6 PUNCH", stats: { hp: 999, mp: 999, maxMp: 10, punch: 6 } },
+        { id: "bj_univ_express", name: "🎬 UNIVERSAL EXPRESS VIP STUNT PASS (+1 SKILL LEVEL!)", price: 64, trainingId: "bj_universal_vip", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 PUNCH, +6 AGILITY", stats: { hp: 999, punch: 7, agility: 6 } },
+        { id: "bj_univ_soda", name: "🥤 MINION BANANA CREAM FIZZ (+65 HP / +90 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    bj_sanlitun_taikooli: {
+      id: "bj_sanlitun_taikooli",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到三里屯太古里与望京SOHO潮流街区！",
+      name: "SANLITUN TAIKOO LI • EMBASSY & WANGJING BISTRO (三里屯太古里)",
+      theme: "luxury",
+      wallColor: "#18181b",
+      floorColor: "#f4f4f5",
+      accentColor: "#ec4899",
+      keeperName: "BARISTA ZOE (三里屯太古里)",
+      keeperHair: "#111827",
+      keeperApron: "#be185d",
+      keeperShirt: "#ffffff",
+      greeting: "北京时尚地标三里屯太古里 & 东直门/望京SOHO! Craft roasters, flagship boutiques & late-night embassy bistros!",
+      buyQuote: "太古里潮酷满格! Sanlitun style boost active!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "bj_slt_brunch", name: "🥂 SANLITUN COURTYARD ROOFTOP BRUNCH (FULL HP & MP!)", price: 24, desc: "FULL HP & FULL MP, +9 MAX MP, +6 AGILITY", stats: { hp: 999, mp: 999, maxMp: 9, agility: 6 } },
+        { id: "bj_slt_drip", name: "☕ TAIKOO LI HAND-POUR GEISHA COFFEE (+65 HP / +95 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY] +65 HP & +95 MP [U]", stats: { hp: 65, mp: 95 } }
+      ]
+    },
+
+    bj_imperial_gardens: {
+      id: "bj_imperial_gardens",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到颐和园昆明湖、香山红叶与天坛皇家茶轩！",
+      name: "IMPERIAL GARDENS • SUMMER PALACE & FRAGRANT HILLS TEA (颐和园香山茶轩)",
+      theme: "cafe",
+      wallColor: "#14532d",
+      floorColor: "#fef3c7",
+      accentColor: "#15803d",
+      keeperName: "TEA MASTER QIN (昆明湖茶轩)",
+      keeperHair: "#1f2937",
+      keeperApron: "#166534",
+      keeperShirt: "#fef9c3",
+      greeting: "三山五园皇家园林! Sip imperial osmanthus tea overlooking Kunming Lake 17-Arch Bridge & Fragrant Hills red maples!",
+      buyQuote: "皇家园林宁静致远! Full zen HP & MP restored!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "bj_garden_pastry", name: "🥮 IMPERIAL PALACE LOTUS & PEA-FLOUR PASTRIES (宫廷豌豆黄 • FULL!)", price: 16, desc: "FULL HP & FULL MP, +9 MAX MP, +6 DEFENSE", stats: { hp: 999, mp: 999, maxMp: 9, defense: 6 } },
+        { id: "bj_garden_tea", name: "🍁 FRAGRANT HILLS AUTUMN MAPLE OOLONG (+65 HP / +95 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +95 MP [U]", stats: { hp: 65, mp: 95 } }
+      ]
+    },
+
     meta_mpk_cafe: {
       id: "meta_mpk_cafe",
       country: "US",
@@ -8018,15 +8540,17 @@
         const rawLines = Array.isArray(sp.metroLines) ? sp.metroLines : [sp.metroLineCode || "M1"];
         const lineList = rawLines.join(" / ");
         const compactList = rawLines.length > 5 ? `${rawLines.slice(0, 5).join("/")} +${rawLines.length - 5}` : rawLines.join("/");
+        const hsrTag = sp.isHsrStation ? (sp.isAirport ? "✈🚄 " : "🚄 ") : "";
         return {
           id: zoneId,
           shDistrictId: sp.id,
+          isHsrStation: Boolean(sp.isHsrStation),
           city: (zObj && zObj.city) || (meta && meta.cityName) || "CITY",
           country: (zObj && zObj.country) || "INTL",
           metroLines: rawLines,
           linePreview: lineList,
           shortLinePreview: compactList,
-          shortName: sp.shortLabel,
+          shortName: `${hsrTag}${sp.shortLabel}`,
           subtitle: `${sp.ringZone || sp.enName}  •  🚇 ${compactList}${sp.landmarkLabel ? "  •  " + sp.landmarkLabel : ""}`
         };
       });
@@ -8035,8 +8559,8 @@
     return {
       id: isSh ? "shanghai_metro" : `city_metro_${zoneId}`,
       isCityMetroGroup: true,
-      label: isSh ? "🇨🇳 SHANGHAI METRO & MAGLEV" : (meta && meta.title) || "🚇 LOCAL CITY METRO",
-      tramAgency: isSh ? "磁浮431 • 1-18号线 • 机场线" : (meta && meta.agency) || "METRO • EXPRESS",
+      label: isSh ? "🇨🇳 SHANGHAI METRO & HSR" : (meta && meta.title) || "🚇 LOCAL CITY METRO",
+      tramAgency: isSh ? "22线 • 7大高铁站 • 磁浮 • 金山" : (meta && meta.agency) || "METRO • EXPRESS",
       tramColor: isSh ? "#0284c7" : (meta && meta.color) || "#0284c7",
       zones: cityZones
     };

@@ -29,7 +29,7 @@
   function toggleHolidayMode() {
     return setHolidayMode(!holidayModeEnabled);
   } // "en" | "zh" | "de"
-  const GAME_VERSION = "3.2.0";
+  const GAME_VERSION = "3.2.1";
 
   const I18N = {
     en: {
