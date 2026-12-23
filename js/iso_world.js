@@ -1936,6 +1936,7 @@
     // 1c. Iconic Real-Life 3D Landmarks for ALL 31 Global World Cities!
     // Strictly map each multi-district World City's flagship landmark to its ONE true Google Maps sub-district (ZERO cloning across 9-11 stations or airports!)
     const WORLD_CITY_FLAGSHIP_SUB_ID = {
+      24:  "lujiazui",
       124: "tiananmen",
       125: "central",
       26:  "roppongi",
@@ -1965,7 +1966,12 @@
       118: "gamla_stan",
       119: "nyhavn",
       120: "hallgrimskirkja",
-      122: "kauppatori"
+      122: "kauppatori",
+      154: "fra_bankenviertel",
+      155: "osa_dotonbori",
+      156: "kyo_kiyomizu",
+      157: "pus_haeundae",
+      158: "hnl_waikiki"
     };
     if (dist && dist.subDistrict && WORLD_CITY_FLAGSHIP_SUB_ID[id]) {
       if (dist.subDistrict.id !== WORLD_CITY_FLAGSHIP_SUB_ID[id]) return null;
@@ -1981,7 +1987,7 @@
     if (id === 130) return { style: "dubai_burj", placement: "nw_front", label: "🏙️ BURJ KHALIFA • DUBAI" };
     if (id === 131) return { style: "nyc_empire", placement: "nw_front", label: "🗽 EMPIRE STATE • NYC" };
     if (id === 37)  return { style: "toronto_cn", placement: "nw_front", label: "🗼 CN TOWER • TORONTO" };
-    if (id === 38)  return { style: "vancouver_sails", placement: "water", label: "⛵ CANADA PLACE • VANCOUVER" };
+    if (id === 38)  return { style: "vancouver_sails", placement: "water", label: "⛵ CANADA PLACE & CONVENTION CENTRE • VANCOUVER" };
     if (id === 21)  return { style: "paris_eiffel", placement: "nw_front", label: "🗼 TOUR EIFFEL • PARIS" };
     if (id === 36)  return { style: "london_bigben", placement: "nw_front", label: "🕰️ BIG BEN • LONDON" };
     if (id === 35)  return { style: "munich_frauenkirche", placement: "nw_front", label: "⛪ FRAUENKIRCHE • MUNICH" };
@@ -2001,6 +2007,11 @@
     if (id === 119) return { style: "copenhagen_nyhavn", placement: "nw_front", label: "🏘️ NYHAVN • COPENHAGEN" };
     if (id === 120) return { style: "reykjavik_church", placement: "nw_front", label: "⛪ HALLGRÍMSKIRKJA • REYKJAVÍK" };
     if (id === 122) return { style: "helsinki_cathedral", placement: "nw_front", label: "⛪ HELSINKI CATHEDRAL" };
+    if (id === 154) return { style: "frankfurt_mainhattan", placement: "nw_front", label: "🏙️ MAINHATTAN SKYLINE • FRANKFURT" };
+    if (id === 155) return { style: "osaka_dotonbori", placement: "nw_front", label: "🏮 DOTONBORI 道頓堀 • OSAKA" };
+    if (id === 156) return { style: "kyoto_kiyomizu", placement: "nw_front", label: "🏯 KIYOMIZU-DERA 清水寺 • KYOTO" };
+    if (id === 157) return { style: "busan_haeundae_lct", placement: "nw_front", label: "🏖️ HAEUNDAE & LCT 411m • BUSAN" };
+    if (id === 158) return { style: "hawaii_diamond_head", placement: "nw_front", label: "🌋 WAIKIKI & DIAMOND HEAD • HAWAIʻI" };
 
     // 2. Signature Urban / Skyline / Heritage Swiss Landmarks (Rendered cleanly on unobstructed NW corner plot!)
     if (id === 1) return { style: "fraumuenster", placement: "nw_front", label: "⛪ FRAUMÜNSTER ZÜRICH" };
@@ -6830,6 +6841,78 @@
       hasSkybridge: true, skybridgeName: "BART OAKLAND AIRPORT CONNECTOR", skybridgeCol: "#0284c7",
       accentCol: "#1e3a8a", trimCol: "#38bdf8", roofTint: "#e0f2fe",
       gateLabels: ["GATE 24", "GATE 28", "GATE 8"], terminalCount: 2
+    },
+    HGH: {
+      code: "HGH", archKind: "hgh_lotus_t4", sisterArch: "pvg_gull_wing", atcStyle: "pvg_tulip",
+      mainTerm: "T4 荷花航站楼 • HGH", mainBadge: "T4 • 萧山", mainName: "✈ HANGZHOU XIAOSHAN 杭州萧山 (HGH)",
+      sisterTerm: "T3 / T1 DOMESTIC", sisterBadge: "T3 • HGH",
+      satelliteTerm: "T4 NORTH CONCOURSE", satelliteBadge: "北指廊",
+      hasSkybridge: true, skybridgeName: "HANGZHOU AIRPORT EXPRESS LINE 19 LINK", skybridgeCol: "#0ea5e9",
+      accentCol: "#0369a1", trimCol: "#38bdf8", roofTint: "#f0f9ff",
+      gateLabels: ["GATE 408", "GATE 416", "GATE 302"], terminalCount: 4
+    },
+    NGB: {
+      code: "NGB", archKind: "ngb_shell_t2", sisterArch: "modern_wave", atcStyle: "pvg_tulip",
+      mainTerm: "T2 海贝航站楼 • NGB", mainBadge: "T2 • 栎社", mainName: "✈ NINGBO LISHE 宁波栎社 (NGB)",
+      sisterTerm: "T1 TERMINAL", sisterBadge: "T1 • NGB",
+      satelliteTerm: null, satelliteBadge: null,
+      hasSkybridge: true, skybridgeName: "NINGBO METRO LINE 2 / 5 CONCOURSE", skybridgeCol: "#c52e25",
+      accentCol: "#1e3a8a", trimCol: "#38bdf8", roofTint: "#e0f2fe",
+      gateLabels: ["GATE 205", "GATE 212", "GATE 108"], terminalCount: 2
+    },
+    FRA: {
+      code: "FRA", archKind: "fra_squaire_t1", sisterArch: "modern_wave", atcStyle: "zrh_glass",
+      mainTerm: "TERMINAL 1 • LUFTHANSA HUB", mainBadge: "T1 • FRA", mainName: "✈ FLUGHAFEN FRANKFURT (FRA)",
+      sisterTerm: "TERMINAL 2 • SKYLINE", sisterBadge: "T2 • FRA",
+      satelliteTerm: "TERMINAL 3 • PIER G/H", satelliteBadge: "T3 • FRA",
+      hasSkybridge: true, skybridgeName: "THE SQUAIRE ICE & SKYLINE MONORAIL", skybridgeCol: "#facc15",
+      accentCol: "#1e3a8a", trimCol: "#facc15", roofTint: "#f1f5f9",
+      gateLabels: ["GATE A26", "GATE Z54", "GATE E08"], terminalCount: 3
+    },
+    KIX: {
+      code: "KIX", archKind: "kix_piano_wing", sisterArch: "pvg_gull_wing", atcStyle: "pvg_tulip",
+      mainTerm: "TERMINAL 1 • 1.7KM WING", mainBadge: "T1 • KIX", mainName: "✈ KANSAI INT'L 関西国際空港 (KIX)",
+      sisterTerm: "AEROPLAZA & HARUKA STA.", sisterBadge: "RAIL • KIX",
+      satelliteTerm: "T2 ISLAND PIER", satelliteBadge: "T2 • KIX",
+      hasSkybridge: true, skybridgeName: "SKY GATE BRIDGE R • HARUKA / RAPI:T", skybridgeCol: "#0284c7",
+      accentCol: "#0369a1", trimCol: "#38bdf8", roofTint: "#e0f2fe",
+      gateLabels: ["GATE 12", "GATE 28", "GATE 41"], terminalCount: 2
+    },
+    ITM: {
+      code: "ITM", archKind: "itm_monorail_deck", sisterArch: "modern_wave", atcStyle: "zrh_glass",
+      mainTerm: "NORTH & SOUTH TERMINAL", mainBadge: "ITM • 伊丹", mainName: "✈ OSAKA ITAMI AIRPORT (ITM)",
+      sisterTerm: "CENTRAL OBSERVATION DECK", sisterBadge: "DECK • ITM",
+      satelliteTerm: null, satelliteBadge: null,
+      hasSkybridge: true, skybridgeName: "OSAKA MONORAIL AIRPORT BRIDGE", skybridgeCol: "#0ea5e9",
+      accentCol: "#1d4ed8", trimCol: "#e2e8f0", roofTint: "#f8fafc",
+      gateLabels: ["GATE 7", "GATE 15", "GATE 21"], terminalCount: 2
+    },
+    PUS: {
+      code: "PUS", archKind: "pus_wave_canopy", sisterArch: "modern_wave", atcStyle: "pvg_tulip",
+      mainTerm: "INTERNATIONAL TERMINAL", mainBadge: "INT'L • PUS", mainName: "✈ BUSAN GIMHAE 김해국제공항 (PUS)",
+      sisterTerm: "DOMESTIC TERMINAL", sisterBadge: "DOM • PUS",
+      satelliteTerm: null, satelliteBadge: null,
+      hasSkybridge: true, skybridgeName: "BGL AIRPORT LIGHT RAIL CONCOURSE", skybridgeCol: "#7c3aed",
+      accentCol: "#0284c7", trimCol: "#38bdf8", roofTint: "#e0f2fe",
+      gateLabels: ["GATE 4", "GATE 9", "GATE 14"], terminalCount: 2
+    },
+    HNL: {
+      code: "HNL", archKind: "hnl_aloha_garden", sisterArch: "modern_wave", atcStyle: "sfo_torch",
+      mainTerm: "TERMINAL 2 • OVERSEAS", mainBadge: "T2 • HNL", mainName: "✈ HONOLULU INT'L HAWAIʻI (HNL)",
+      sisterTerm: "TERMINAL 1 • INTERISLAND", sisterBadge: "T1 • HNL",
+      satelliteTerm: "DIAMOND HEAD CONCOURSE", satelliteBadge: "DH • HNL",
+      hasSkybridge: true, skybridgeName: "WIKI-WIKI GARDEN & SKYLINE CONCOURSE", skybridgeCol: "#06b6d4",
+      accentCol: "#0284c7", trimCol: "#facc15", roofTint: "#fef9c3",
+      gateLabels: ["GATE G4", "GATE C8", "GATE A14"], terminalCount: 3
+    },
+    EWR: {
+      code: "EWR", archKind: "ewr_term_a_wood", sisterArch: "modern_wave", atcStyle: "jfk_tapered",
+      mainTerm: "TERMINAL A • NEWARK LIBERTY", mainBadge: "T-A • EWR", mainName: "✈ NEWARK LIBERTY INT'L (EWR • NJ/NYC)",
+      sisterTerm: "TERMINAL C • UNITED HUB", sisterBadge: "T-C • UNITED",
+      satelliteTerm: "TERMINAL B • INT'L", satelliteBadge: "T-B • EWR",
+      hasSkybridge: true, skybridgeName: "AIRTRAIN NEWARK MONORAIL • NJ TRANSIT", skybridgeCol: "#0284c7",
+      accentCol: "#1d4ed8", trimCol: "#38bdf8", roofTint: "#e0f2fe",
+      gateLabels: ["GATE A18", "GATE C123", "GATE B55"], terminalCount: 3
     }
   };
 
@@ -6845,8 +6928,19 @@
       else if (zone.id === 22) code = "SFO";
       else if (zone.id === 139) code = "SJC";
       else if (zone.id === 152) code = "OAK";
-      else if (zone.id === 24) code = dist && dist.subDistrict && dist.subDistrict.id === "hongqiao" ? "SHA" : "PVG";
+      else if (zone.id === 24) {
+        const sId = dist && dist.subDistrict ? dist.subDistrict.id : "";
+        code = sId === "hongqiao" ? "SHA" : sId === "hz_hgh" ? "HGH" : sId === "nb_lishe_ngb" ? "NGB" : "PVG";
+      }
       else if (zone.id === 124) code = dist && dist.subDistrict && dist.subDistrict.id === "pkx_airport" ? "PKX" : "PEK";
+      else if (zone.id === 131) {
+        const sId = dist && dist.subDistrict ? dist.subDistrict.id : "";
+        code = sId === "ewr_airport" ? "EWR" : sId === "lga_airport" ? "LGA" : "JFK";
+      }
+      else if (zone.id === 154) code = "FRA";
+      else if (zone.id === 155) code = dist && dist.subDistrict && dist.subDistrict.id === "osa_itm_airport" ? "ITM" : "KIX";
+      else if (zone.id === 157) code = "PUS";
+      else if (zone.id === 158) code = "HNL";
     }
     if (!code && styleHint) {
       const sh = String(styleHint);
@@ -6881,15 +6975,15 @@
     if (zone.id === 132) return "sf_ferry_bart";
     if (zone.id === 133 || zone.id === 143 || zone.id === 146) return "bart_station";
     if (zone.id === 134 || zone.id === 135 || zone.id === 136 || zone.id === 137 || zone.id === 23 || zone.id === 138 || zone.id === 142 || zone.id === 145) return "caltrain_station";
-    // Authentic International World City Stations & Terminals (ALL 31 World Cities!)
+    // Authentic International World City Stations & Terminals (ALL 36 World Cities!)
     if (zone.id === 24) return "intl_shanghai_hub";
     if (zone.id === 124) return "intl_beijing_hub";
-    if (zone.id === 26) return "intl_tokyo_jr";
+    if (zone.id === 26 || zone.id === 155 || zone.id === 156) return "intl_tokyo_jr";
     if (zone.id === 36) return "intl_london_tube";
     if (zone.id === 21) return "intl_paris_metro";
     if (zone.id === 131) return "intl_nyc_grand";
-    if ([25, 27, 37, 38, 39, 125, 126, 130].includes(zone.id)) return "intl_modern_hub";
-    if ([35, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 127, 128, 129].includes(zone.id)) return "intl_euro_grand";
+    if ([25, 27, 37, 38, 39, 125, 126, 130, 157, 158].includes(zone.id)) return "intl_modern_hub";
+    if ([35, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 127, 128, 129, 154].includes(zone.id)) return "intl_euro_grand";
     if (zone.id === 4 || zone.airportCode === "ZRH") return "airport_zrh";
     if (zone.id === 12 || zone.airportCode === "BSL") return "airport_bsl";
     if (zone.id === 15 || zone.airportCode === "GVA") return "airport_gva";
@@ -10320,6 +10414,37 @@
         prompt: loc({ en: "🏮 ZHUJIAJIAO ANCIENT TOWN M17 [E]", de: "🏮 ZHUJIAJIAO ALTSTADT M17 [E]", zh: "🏮 朱家角古镇站 • 地铁17号线 [E]" }), time
       }, camX, camZ);
       drawStationSignAndClock(o.stationLabel || "🏮 朱家角古镇站 • M17", mLineCol, "#fef3c7", 150, 96);
+    } else if (stationStyle === "intl_cn_coach") {
+      // === AUTHENTIC CHINESE LONG-DISTANCE COACH & TOURIST BUS STATION (中国长途汽车客运站 / 旅游巴士站 — ZERO RAIL/SUBWAY!) ===
+      const coachAcc = o.metroLineColor || "#ea580c";
+      const coachTitle = o.stationLabel || "🚌 长途汽车客运站 • COACH";
+      // 1. Shaded Coach Boarding Bay Canopy behind the ticket hall (open bus platform — ZERO rail tracks!)
+      drawIsoTexturedBox(ctx, x - 6, z - 4, 0, w + 12, 48, 52, {
+        topMat: "#fef3c7", wallUMat: "#ea580c", wallVMat: "#9a3412", isNight, shadow: true, relief: false
+      }, camX, camZ);
+      // Parked White-and-Orange Highway Coach Bus inside the boarding bay!
+      drawIsoTexturedBox(ctx, x + 22, z + 6, 4, 96, 26, 28, {
+        topMat: "#f8fafc", wallUMat: "#f97316", wallVMat: "#0284c7", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      // 2. Clean Modern Coach Ticket Hall + Bright Amber-and-Blue Cantilevered Bus Canopy!
+      drawIsoTexturedBox(ctx, x, z + 26, 0, w, d - 26, 86, {
+        topMat: "#f8fafc", wallMat: "modern_glass", windows: true, awningColor: coachAcc, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, x - 14, z + 18, 86, w + 28, d - 12, 11, {
+        topMat: "#fffbeb", wallUMat: coachAcc, wallVMat: "#0369a1", shadow: false, relief: false
+      }, camX, camZ);
+      drawIsoArchedEntrance(ctx, doorX, doorZ, 94, 72, {
+        label: "", doorColor: "rgba(234, 88, 12, 0.86)", accentColor: "#fde047", isNear,
+        prompt: loc({ en: "🚌 LONG-DISTANCE COACH / BUS STATION [E]", de: "🚌 FERNBUSBAHNHOF / COACH [E]", zh: "🚌 长途汽车客运站 / 城际大巴 [E]" }), time
+      }, camX, camZ);
+      const busSignPt = projectIso(doorX, doorZ + 4, 108, camX, camZ);
+      if (window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
+        window.ZCR.drawRoundedBox(ctx, busSignPt.sx - 68, busSignPt.sy - 11, 136, 22, 5, "#9a3412", "#fde047", 1.8);
+        window.ZCR.drawCrispText(ctx, "🚌 长途客运站 COACH", busSignPt.sx, busSignPt.sy + 4, {
+          size: 10.6, align: "center", family: window.ZCR.FONT_MONO, color: "#fef08a", outline: null
+        });
+      }
+      drawStationSignAndClock(coachTitle, "#c2410c", "#fef08a", 146, 94);
     } else if (stationStyle === "intl_shanghai_metro") {
       // === AUTHENTIC SHANGHAI METRO STATION (上海地铁) ===
       // Real Shanghai Grade Separation:
@@ -10669,9 +10794,13 @@
       const drawBox = window.ZCR && window.ZCR.drawRoundedBox;
       if (o.label && drawBox && drawTxt) {
         const signPt = projectIso(centerX, wallFrontZ + 4, archH + 22, camX, camZ);
-        const bw = Math.min(220, Math.max(120, o.label.length * 7.8 + 24));
+        const lblStr = String(o.label);
+        const fSize = lblStr.length > 24 ? 10.0 : lblStr.length > 18 ? 10.8 : 11.5;
+        ctx.font = `700 ${fSize}px ${window.ZCR.FONT_UI || "sans-serif"}`;
+        const measuredW = ctx.measureText ? ctx.measureText(lblStr).width : lblStr.length * fSize * 0.72;
+        const bw = Math.min(312, Math.max(124, Math.ceil(measuredW) + 22));
         drawBox(ctx, signPt.sx - bw * 0.5, signPt.sy - 14, bw, 26, 6, o.badgeColor || "#0f172a", isNear ? "#fde047" : "#f1f5f9", isNear ? 2.4 : 1.6);
-        drawTxt(ctx, o.label, signPt.sx, signPt.sy + 4, { size: 11.5, align: "center", color: "#ffffff", outline: null });
+        drawTxt(ctx, lblStr, signPt.sx, signPt.sy + 4, { size: fSize, align: "center", color: "#ffffff", outline: null, maxWidth: bw - 14 });
       }
       if (isNear && o.prompt && drawBox && drawTxt) {
         const prPt = projectIso(centerX, wallFrontZ + 6, archH + 54 + Math.sin((o.time || 0) * 0.008) * 4, camX, camZ);
@@ -10769,9 +10898,13 @@
     const drawBox = window.ZCR && window.ZCR.drawRoundedBox;
     if (o.label && drawBox && drawTxt) {
       const signPt = projectIso(centerX, wallFrontZ + 4, archH + 22, camX, camZ);
-      const bw = Math.min(220, Math.max(120, o.label.length * 7.8 + 24));
+      const lblStr = String(o.label);
+      const fSize = lblStr.length > 24 ? 10.0 : lblStr.length > 18 ? 10.8 : 11.5;
+      ctx.font = `700 ${fSize}px ${window.ZCR.FONT_UI || "sans-serif"}`;
+      const measuredW = ctx.measureText ? ctx.measureText(lblStr).width : lblStr.length * fSize * 0.72;
+      const bw = Math.min(312, Math.max(124, Math.ceil(measuredW) + 22));
       drawBox(ctx, signPt.sx - bw * 0.5, signPt.sy - 14, bw, 26, 6, o.badgeColor || "#1e293b", isNear ? "#fde047" : "#f1f5f9", isNear ? 2.4 : 1.6);
-      drawTxt(ctx, o.label, signPt.sx, signPt.sy + 4, { size: 11.5, align: "center", color: "#ffffff", outline: null });
+      drawTxt(ctx, lblStr, signPt.sx, signPt.sy + 4, { size: fSize, align: "center", color: "#ffffff", outline: null, maxWidth: bw - 14 });
     }
     if (isNear && o.prompt && drawBox && drawTxt) {
       const prPt = projectIso(centerX, wallFrontZ + 6, archH + 54 + Math.sin((o.time || 0) * 0.008) * 4, camX, camZ);
@@ -11289,8 +11422,24 @@
       return { id: "toronto_downtown", landmark: "toronto_cn", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "armored_steel", wallMat: "red_brick", accentWallMat: "nyc_soho_castiron", roofStyle: "flat", roofMat: "slate_roof", facadeStyle: "toronto_brick", awningColor: "#dc2626", treeKind: "tree", gateStyle: "modern", isCity: true };
     }
     if (zone.id === 38) {
-      // VANCOUVER: Emerald Glass Waterfront Condos, Gastown Red Brick & Pacific Evergreens!
-      return { id: "vancouver_harbour", landmark: "vancouver_sails", outerGround: "alpine_grass", roadGround: "swiss_cobble", sidewalkMat: "armored_steel", wallMat: "modern_glass", accentWallMat: "red_brick", roofStyle: "flat", roofMat: "nordic_zinc_roof", facadeStyle: "sydney_sandstone", awningColor: "#0284c7", treeKind: "pine", gateStyle: "modern", isCity: true };
+      // VANCOUVER: Iconic "Vancouverism" Seafoam/Emerald Glass High-Rise Skyline Downtown (ZERO Sydney Sandstone!), Pacific Pines & Parks outside DT!
+      const isVanPark = ["stanley_park", "kitsilano", "north_van", "ubc_campus"].includes(subId);
+      return {
+        id: "vancouver_harbour",
+        landmark: "vancouver_sails",
+        outerGround: isVanPark ? "alpine_grass" : "swiss_cobble",
+        roadGround: "swiss_cobble",
+        sidewalkMat: "armored_steel",
+        wallMat: "modern_glass",
+        accentWallMat: isVanPark ? "red_brick" : "modern_glass",
+        roofStyle: "flat",
+        roofMat: "nordic_zinc_roof",
+        facadeStyle: null,
+        awningColor: "#0284c7",
+        treeKind: "pine",
+        gateStyle: "modern",
+        isCity: true
+      };
     }
     if (zone.id === 21 || city === "PARIS") {
       // PARIS: Authentic Pierre de Paris Cream Limestone, Blue-Grey Zinc Mansards & Continuous Wrought-Iron Balconies! (La Défense = Glass!)
@@ -11310,6 +11459,31 @@
       // BERLIN: Prussian Ribbed Sandstone Altbau & Modern Concrete-Glass Boulevards!
       const isMod = subId === "potsdamer" || subId === "alexanderplatz";
       return { id: "berlin_mitte", landmark: "berlin_brandenburg", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "swiss_cobble", wallMat: isMod ? "tokyo_tile_concrete" : "nyc_soho_castiron", accentWallMat: isMod ? "modern_glass" : "vienna_imperial_cream", roofStyle: isMod ? "flat" : "mansard", roofMat: "nordic_zinc_roof", groundArcade: !isMod, facadeStyle: isMod ? null : "paris_haussmann", shutterColor: "#334155", awningColor: "#eab308", treeKind: "tree", gateStyle: "modern", isCity: true };
+    }
+    if (zone.id === 154 || city === "FRANKFURT") {
+      // FRANKFURT AM MAIN: Europe's Mainhattan Skyscrapers vs Historic Timber-Gabled Römerberg & Sachsenhausen!
+      const isHist = subId === "fra_roemerberg" || subId === "fra_sachsenhausen";
+      return { id: "frankfurt_main", landmark: "frankfurt_mainhattan", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "swiss_cobble", wallMat: isHist ? "vienna_imperial_cream" : "modern_glass", accentWallMat: isHist ? "red_brick" : "tokyo_tile_concrete", roofStyle: isHist ? "gable" : "flat", roofMat: isHist ? "terracotta_roof" : "slate_roof", groundArcade: isHist, facadeStyle: isHist ? "vienna_imperial" : null, shutterColor: isHist ? "#7c2d12" : null, awningColor: "#0d9488", treeKind: "tree", gateStyle: "modern", isCity: true };
+    }
+    if (zone.id === 155 || city === "OSAKA") {
+      // OSAKA: Neon Kansai Concrete-Glass Towers, Dotonbori Boulevards & Osaka-jo Castle District!
+      const isHist = subId === "osa_castle";
+      return { id: "osaka_kansai", landmark: "osaka_dotonbori", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "swiss_cobble", wallMat: isHist ? "paris_haussmann_stone" : "tokyo_tile_concrete", accentWallMat: "modern_glass", roofStyle: isHist ? "gable" : "flat", roofMat: "slate_roof", groundArcade: false, facadeStyle: isHist ? null : "tokyo_neon", shutterColor: null, awningColor: "#dc2626", treeKind: "tree", gateStyle: "modern", isCity: true };
+    }
+    if (zone.id === 156 || city === "KYOTO") {
+      // KYOTO: Authentic Traditional Timber Machiya Townhouses, Tiled Pagoda Roofs & Serene Stone Alleys!
+      const isMod = subId === "kyo_station" || subId === "kyo_nintendo";
+      return { id: "kyoto_heritage", landmark: "kyoto_kiyomizu", outerGround: "swiss_cobble", roadGround: "sandstone_dirt", sidewalkMat: "swiss_cobble", wallMat: isMod ? "tokyo_tile_concrete" : "amsterdam_dark_brick", accentWallMat: isMod ? "modern_glass" : "vienna_imperial_cream", roofStyle: isMod ? "flat" : "gable", roofMat: "slate_roof", groundArcade: !isMod, facadeStyle: null, shutterColor: isMod ? null : "#78350f", awningColor: "#15803d", treeKind: "tree", gateStyle: "swiss_city", isCity: true };
+    }
+    if (zone.id === 157 || city === "BUSAN") {
+      // BUSAN: Coastal Haeundae Supertall Glass Towers vs Pastel Terraced Gamcheon Hillside!
+      const isHill = subId === "pus_gamcheon";
+      return { id: "busan_coast", landmark: "busan_haeundae_lct", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "swiss_cobble", wallMat: isHill ? "nyhavn_pastel_plaster" : "modern_glass", accentWallMat: isHill ? "lisbon_azulejo_tile" : "tokyo_tile_concrete", roofStyle: isHill ? "gable" : "flat", roofMat: isHill ? "terracotta_roof" : "slate_roof", groundArcade: false, facadeStyle: isHill ? null : "seoul_modern", shutterColor: null, awningColor: "#0284c7", treeKind: "tree", gateStyle: "modern", isCity: true };
+    }
+    if (zone.id === 158 || city === "HAWAII") {
+      // HAWAIʻI (HONOLULU / OʻAHU): Sunlit Oceanfront Resort Towers & Tropical Palm-Lined Surf Avenues!
+      const isSurf = subId === "hnl_northshore" || subId === "hnl_kailua" || subId === "hnl_hanauma";
+      return { id: "hawaii_oahu", landmark: "hawaii_diamond_head", outerGround: "sandstone_dirt", roadGround: "swiss_cobble", sidewalkMat: "sandstone_dirt", wallMat: isSurf ? "nyhavn_pastel_plaster" : "modern_glass", accentWallMat: isSurf ? "ticino_stucco" : "vienna_imperial_cream", roofStyle: isSurf ? "gable" : "flat", roofMat: isSurf ? "terracotta_roof" : "slate_roof", groundArcade: isSurf, facadeStyle: null, shutterColor: isSurf ? "#0284c7" : null, awningColor: "#06b6d4", treeKind: "palm", gateStyle: "modern", isCity: true };
     }
     if (zone.id === 123 || city === "VIENNA") {
       // VIENNA: Imperial Schönbrunn Butter-Yellow Ringstrasse Palaces & Gold Secessionist Medallions!
@@ -13568,15 +13742,16 @@
         : isNear
         ? loc({ en: "🚲 [V] RENT PUBLIBIKE / SCOOTER", de: "🚲 [V] PUBLIBIKE / SCOOTER MIETEN", zh: "🚲 按 [V] 租借共享单车/滑板车" })
         : "🚲 PUBLIBIKE";
-      const lPt = projectIso(wx, wz, 58 + (isNear ? Math.sin((time || 0) * 0.008) * 3 : 0), camX, camZ);
-      const bw = Math.max(106, lbl.length * 6.8 + 18);
-      window.ZCR.drawRoundedBox(ctx, lPt.sx - bw * 0.5, lPt.sy - 12, bw, 20, 6, isNear ? "#facc15" : kioskCol, "#ffffff", isNear ? 2.0 : 1.2);
-      window.ZCR.drawCrispText(ctx, lbl, lPt.sx, lPt.sy + 2, {
-        size: 10.2,
+      const lPt = projectIso(wx, wz, 34 + (isNear ? Math.sin((time || 0) * 0.008) * 2.5 : 0), camX, camZ);
+      const bw = Math.min(220, Math.max(96, lbl.length * 6.2 + 16));
+      window.ZCR.drawRoundedBox(ctx, lPt.sx - bw * 0.5, lPt.sy - 10, bw, 18, 5, isNear ? "#facc15" : kioskCol, "#ffffff", isNear ? 2.0 : 1.1);
+      window.ZCR.drawCrispText(ctx, lbl, lPt.sx, lPt.sy + 2.5, {
+        size: 9.4,
         align: "center",
         family: window.ZCR.FONT_MONO,
         color: isNear ? "#090d16" : "#ffffff",
-        outline: null
+        outline: null,
+        maxWidth: bw - 10
       });
     }
   }
@@ -14115,27 +14290,34 @@
       ctx.stroke();
     }
 
-    // Authentic SWISS EMERALD-GREEN AUTOBAHN OVERHEAD SIGNBOARD (#15803d + White Border + Red/White Shield!)
+    // Authentic Local Overhead Highway Signboard (Swiss Autobahn / Caltrans / China G&S / Tokyo Shuto / UK Motorway / Global Expressway!)
     const midX = (t1.sx + t2.sx) * 0.5;
     const midY = (t1.sy + t2.sy) * 0.5 + 4;
-    const signTxt = isEW ? (info.destEW || `SWISS AUTOBAHN ${info.code}`) : (info.destNS || `SWISS AUTOBAHN ${info.code}`);
-    const signW = Math.max(198, signTxt.length * 7.2 + 78);
+    const signTxt = isEW ? (info.destEW || `EXPRESSWAY ${info.code}`) : (info.destNS || `EXPRESSWAY ${info.code}`);
+    const codeStr = String(info.code || "A1");
+    const isUS = Boolean(info.usStyle);
+    const isCN = info.shieldType === "cn";
+    const isJP = /首都高|阪神|名神|名古屋|東名|中央道/.test(codeStr) || String(info.name || "").toUpperCase().includes("SHUTO");
+    const isKR = info.shieldType === "kr" || /남해|경부|광안|번영/.test(codeStr);
+    const isUKMotorway = /^M\d+/i.test(codeStr);
+    const isAutobahn = !isUS && !isCN && !isJP && !isKR && !isUKMotorway && (/^A(1|2|3|4|5|8|9|13|23|66|100|115)$/i.test(codeStr) || String(info.name || "").toUpperCase().includes("AUTOBAHN"));
+    const nonUsCnShW = Math.max(38, Math.min(90, Math.ceil(codeStr.length * (isJP ? 10.5 : 8.2)) + 16));
+    const effShieldW = isUS ? 38 : isCN ? 46 : nonUsCnShW;
+    const signW = Math.max(216, effShieldW + Math.ceil(signTxt.length * 7.6) + 46);
     const signH = 44;
 
     if (window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
-      const isUS = Boolean(info.usStyle);
-      const isCN = info.shieldType === "cn";
-      const codeStr = String(info.code || "");
       const isCnNationalG = isCN && /^G\d+/i.test(codeStr);
       const isCnProvS = isCN && /^S\d+/i.test(codeStr);
       const isCnBeijing = isCN && (Boolean(info.isBeijing) || codeStr.includes("京") || codeStr.includes("首都") || codeStr.includes("大兴") || codeStr.includes("二环") || codeStr.includes("三环") || codeStr.includes("四环") || codeStr.includes("五环") || codeStr.includes("六环") || codeStr.includes("长安"));
       const isCnUrbanElev = isCN && !isCnNationalG && !isCnProvS && (codeStr.includes("高架") || codeStr.includes("环") || codeStr.includes("延安") || codeStr.includes("南北") || codeStr.includes("长安"));
-      const boardBg = isUS ? "#046a38" : isCnUrbanElev ? "#1d4ed8" : "#15803d";
-      // Main Highway Signboard (Caltrans Green / China National & Provincial Green / Shanghai & Beijing Elevated Blue / Swiss Autobahn Green!)
-      window.ZCR.drawRoundedBox(ctx, midX - signW * 0.5, midY - signH * 0.5, signW, signH, 6, boardBg, "#f8fafc", 2.6);
+      const boardBg = isUS ? "#046a38" : isCnUrbanElev || isUKMotorway ? "#1d4ed8" : "#15803d";
+      const boardLeft = midX - signW * 0.5;
+      // Main Highway Signboard (Caltrans Green / China National & Provincial Green / Elevated Blue / Swiss Autobahn Green!)
+      window.ZCR.drawRoundedBox(ctx, boardLeft, midY - signH * 0.5, signW, signH, 6, boardBg, "#f8fafc", 2.6);
       if (isUS) {
         // Authentic US-101 White-on-Black Shield, Interstate I-280/I-80 Red-White-Blue Shield, or California Green Spade Shield!
-        const shX = midX - signW * 0.5 + 8;
+        const shX = boardLeft + 8;
         const shNum = info.shortCode || String(info.code || "101").replace(/[^0-9]/g, "") || "101";
         if (info.shieldType === "interstate") {
           window.ZCR.drawRoundedBox(ctx, shX, midY - 14, 38, 28, 5, "#1d4ed8", "#ffffff", 1.8);
@@ -14153,7 +14335,7 @@
         }
       } else if (isCN) {
         // Authentic China National Expressway (国家高速 G-Red Top), Beijing/Shanghai S-Expressway (京高速/沪高速 S-Yellow Top), or Urban Elevated Expressways!
-        const shX = midX - signW * 0.5 + 7;
+        const shX = boardLeft + 7;
         const shW = 46;
         const shTxt = info.shortCode || codeStr.slice(0, 5) || "高架";
         if (isCnNationalG || isCnProvS) {
@@ -14167,25 +14349,31 @@
           window.ZCR.drawCrispText(ctx, shTxt, shX + shW * 0.5, midY + 4.5, { size: shTxt.length > 3 ? 9.6 : 11.6, align: "center", family: window.ZCR.FONT_MONO, color: "#fde047", outline: null });
         }
       } else {
-        // Iconic Red Swiss National Highway Number Shield (e.g., [A1], [A2], [A3], [A4], [A8], [A9], [A13]!)
-        window.ZCR.drawRoundedBox(ctx, midX - signW * 0.5 + 8, midY - 14, 38, 28, 5, "#dc2626", "#ffffff", 1.8);
-        window.ZCR.drawCrispText(ctx, info.code || "A1", midX - signW * 0.5 + 27, midY + 5, {
-          size: 13.5,
+        // Dynamically Sized Highway Route Shield (Swiss [A1..A13], Tokyo [首都高 C1], UK [M25], Global Expressways!)
+        const shX = boardLeft + 8;
+        const shBg = isJP ? "#0284c7" : isUKMotorway ? "#1e3a8a" : "#dc2626";
+        window.ZCR.drawRoundedBox(ctx, shX, midY - 14, effShieldW, 28, 5, shBg, "#ffffff", 1.8);
+        window.ZCR.drawCrispText(ctx, codeStr, shX + effShieldW * 0.5, midY + 5, {
+          size: codeStr.length > 5 ? 10.5 : codeStr.length > 3 ? 11.8 : 13.5,
           align: "center",
           family: window.ZCR.FONT_MONO,
           color: "#ffffff",
           outline: null
         });
       }
-      // Destination Cities & Speed Limit
-      window.ZCR.drawCrispText(ctx, signTxt, midX + 18, midY - 2, {
+      // Destination Cities & Speed Limit (strictly right of shield so ZERO overlap!)
+      const textMidX = (boardLeft + 12 + effShieldW + (boardLeft + signW - 8)) * 0.5;
+      window.ZCR.drawCrispText(ctx, signTxt, textMidX, midY - 2, {
         size: 11.2,
         align: "center",
         family: window.ZCR.FONT_MONO,
         color: "#ffffff",
         outline: null
       });
-      const subFooter = isUS
+      const isHawaiiHwy = isUS && (/^H-?\d/i.test(codeStr) || String(info.name || "").toUpperCase().includes("OʻAHU") || String(info.name || "").toUpperCase().includes("HAWAII"));
+      const subFooter = isHawaiiHwy
+        ? `▼   HAWAIʻI INTERSTATE • ${info.speedMph || 60} MPH   ▼`
+        : isUS
         ? `▼   CALIFORNIA FREEWAY • ${info.speedMph || 65} MPH   ▼`
         : isCnNationalG
         ? `▼   国家高速 ${codeStr.includes("六环") ? "北京六环" : codeStr.includes("绕城") ? "绕城/郊环" : "京津冀干线"} • ${info.speedKmh || 100} km/h   ▼`
@@ -14195,12 +14383,20 @@
         ? `▼   ${isCnBeijing ? "北京城市快速环路" : "上海城市快速高架"} • ${info.speedKmh || 80} km/h   ▼`
         : isCN
         ? `▼   EXPRESSWAY • ${info.speedKmh || 90} km/h   ▼`
-        : `▼   AUTOBAHN ${info.speedKmh || 120} km/h   ▼`;
-      window.ZCR.drawCrispText(ctx, subFooter, midX + 18, midY + 14, {
+        : isJP
+        ? `▼   ${codeStr.includes("阪神") ? "阪神高速" : codeStr.includes("名神") ? "名神高速" : "首都高"} EXPRESSWAY • ${info.speedKmh || 80} km/h   ▼`
+        : isKR
+        ? `▼   고속도로 EXPRESSWAY • ${info.speedKmh || 90} km/h   ▼`
+        : isUKMotorway
+        ? `▼   MOTORWAY • ${info.speedKmh || 110} km/h   ▼`
+        : isAutobahn
+        ? `▼   AUTOBAHN ${info.speedKmh || 120} km/h   ▼`
+        : `▼   EXPRESSWAY • ${info.speedKmh || 100} km/h   ▼`;
+      window.ZCR.drawCrispText(ctx, subFooter, textMidX, midY + 14, {
         size: 9.6,
         align: "center",
         family: window.ZCR.FONT_MONO,
-        color: isUS || isCnUrbanElev ? "#fef08a" : "#bbf7d0",
+        color: isUS || isCnUrbanElev || isJP ? "#fef08a" : "#bbf7d0",
         outline: null
       });
     }
@@ -18588,7 +18784,22 @@
     // === GLOBAL CIVIC & INSTITUTIONAL FULL-BLOCK 3D ARCHITECTURE (UNIVERSITIES, HOSPITALS & MAJOR COMPANY HQs!) ===
     "civic_university", "civic_hospital", "civic_company_hq",
     // === SF BAY AREA EXPANDED 28x26 LANDMARKS (PRESIDIO / PALACE OF FINE ARTS, MARIN HEADLANDS, UC BERKELEY CAMPANILE & OAKLAND TRIBUNE!) ===
-    "golden_gate", "marin_headlands", "berkeley_campanile", "oakland_tribune"
+    "golden_gate", "marin_headlands", "berkeley_campanile", "oakland_tribune",
+    // === YANGTZE RIVER DELTA (杭州/宁波/沪杭甬高铁) BESPOKE FULL-BLOCK 3D LANDMARKS ===
+    "hz_alibaba_xixi", "hz_deepseek_wulin", "hz_netease_lotus", "hz_westlake",
+    "hz_qianjiang_cbd", "hz_hsr_east", "hz_hsr_west", "hz_hsr_south", "hz_xiasha_uni",
+    "yrd_hsr_jinshan", "yrd_hsr_jiashan", "yrd_hsr_jiaxing", "yrd_hsr_tongxiang",
+    "yrd_hsr_haining", "yrd_hsr_linping", "yrd_hsr_shaoxing_n", "yrd_hsr_shaoxing_e",
+    "yrd_hsr_yuyao", "yrd_hsr_zhuangqiao", "nb_hsr_station",
+    "nb_tianyi_oldbund", "nb_east_cbd_409", "nb_beilun_port", "nb_yinzhou_lake",
+    "nb_qianwan_fantawild", "nb_hzw_wetland", "nb_cixi_city",
+    // === 6-CITY EXPANSION (FRANKFURT, BERLIN UPGRADE, OSAKA, KYOTO, BUSAN & HAWAIʻI) BESPOKE 3D LANDMARKS ===
+    "frankfurt_mainhattan", "frankfurt_roemer", "frankfurt_ecb",
+    "berlin_fernsehturm", "berlin_sony_center", "berlin_eastside", "berlin_charlottenburg_palace", "berlin_gedaechtnis",
+    "osaka_castle", "osaka_dotonbori", "osaka_umeda_sky", "osaka_abeno_harukas",
+    "kyoto_kiyomizu", "kyoto_fushimi_inari", "kyoto_kinkakuji", "kyoto_arashiyama", "kyoto_tower",
+    "busan_haeundae_lct", "busan_gwangan_bridge", "busan_gamcheon", "busan_tower_jagalchi",
+    "hawaii_diamond_head", "hawaii_pearl_harbor", "hawaii_iolani_palace", "hawaii_north_shore"
   ]);
 
   function drawIsoFullBlockLandmark3D(ctx, style, bx, bz, bw, bd, bh, opts, camX, camZ, time) {
@@ -20969,6 +21180,502 @@
       return;
     }
 
+    // === 21e. YANGTZE RIVER DELTA EXPANSION: HANGZHOU (杭州), NINGBO (宁波) & SHANGHAI-HANGZHOU-NINGBO HSR LANDMARKS ===
+    if (style === "hz_alibaba_xixi") {
+      // ALIBABA GLOBAL HQ XIXI CAMPUS (阿里巴巴全球总部 • 西溪园区 + 蚂蚁集团 A空间): Sweeping Terraced Orange-Amber Tech Pavilions, Skybridges & Wetland Water Court!
+      drawPlazaBase("#0f766e", "#14b8a6", 0); // Xixi Wetland Reflecting Water Court
+      drawPlazaBase("#fff7ed", "#fb923c", 12);
+      // West & East Terraced Glass/Warm-Timber Alibaba Xixi Campus Pavilions linked by an Elevated Skybridge!
+      drawIsoTexturedBox(ctx, bx + 14, bz + 18, 0, bw * 0.42, bd - 28, 128, {
+        topMat: "#fb923c", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + bw * 0.54, bz + 18, 0, bw * 0.42, bd - 28, 148, {
+        topMat: "#ea580c", wallMat: "modern_glass", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      // Iconic Glowing Orange Skybridge spanning between Campus Buildings + Ant Group Rooftop Garden Terrace!
+      drawIsoTexturedBox(ctx, bx + bw * 0.36, bz + bd * 0.38, 72, bw * 0.28, 42, 34, {
+        topMat: "#f97316", wallUMat: "#ffedd5", wallVMat: "#c2410c", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      const sg = projectIso(cx, frontZ - 26, 168, camX, camZ);
+      if (Z.drawRoundedBox && Z.drawCrispText) {
+        Z.drawRoundedBox(ctx, sg.sx - 76, sg.sy - 13, 152, 26, 6, "#ea580c", "#fef08a", 2.0);
+        Z.drawCrispText(ctx, "阿里巴巴 • ALIBABA", sg.sx, sg.sy + 4.5, { size: 12.2, align: "center", family: Z.FONT_MONO, color: "#ffffff", outline: "#7c2d12", outlineWidth: 1.0 });
+      }
+      drawPlaque(cx, cz, 224, o.label || "🧡 ALIBABA XIXI HQ • 阿里巴巴淘宝城 & 蚂蚁集团", "#f97316", "#ffedd5");
+      return;
+    }
+
+    if (style === "hz_deepseek_wulin") {
+      // DEEPSEEK AI HQ (深度求索 • 汇金国际大厦) & WULIN COMMERCIAL CIRCLE (杭州大厦 / 杭州中心 / 武林银泰)!
+      drawPlazaBase("#1e293b", "#38bdf8", 0);
+      drawPlazaBase("#e2e8f0", "#2563eb", 10);
+      // Wulin Luxury Commercial Podium (Hangzhou Tower / Hangzhou Center / Wulin Yintai)
+      drawIsoTexturedBox(ctx, bx + 14, bz + 26, 0, bw - 28, bd - 32, 92, {
+        topMat: "#cbd5e1", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Soaring Sapphire-Cobalt DeepSeek Huijin International AI Tower (汇金国际大厦) + Twin Wulin High-Rise Wing!
+      drawIsoTexturedBox(ctx, bx + 28, bz + 22, 92, 104, 86, 212, {
+        topMat: "#1d4ed8", wallUMat: "#1e40af", wallVMat: "#0f172a", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + bw - 122, bz + 28, 92, 92, 74, 156, {
+        topMat: "#f59e0b", wallMat: "modern_glass", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      // Glowing Cyan-Blue DeepSeek Whale Neural Crown atop Huijin Tower!
+      const dsTop = projectIso(bx + 80, bz + 65, 318, camX, camZ);
+      if (Z.drawRoundedBox && Z.drawCrispText) {
+        Z.drawRoundedBox(ctx, dsTop.sx - 72, dsTop.sy - 13, 144, 26, 6, "#0f172a", "#38bdf8", 2.2);
+        Z.drawCrispText(ctx, "🐋 DEEPSEEK 深度求索", dsTop.sx, dsTop.sy + 4.5, { size: 11.8, align: "center", family: Z.FONT_MONO, color: "#38bdf8", outline: null });
+      }
+      drawPlaque(cx, cz, 266, o.label || "🐋 DEEPSEEK HQ 深度求索 & 武林杭州大厦/中心", "#38bdf8", "#dbeafe");
+      return;
+    }
+
+    if (style === "hz_netease_lotus") {
+      // NETEASE BINJIANG HQ (网易滨江园区), UNITREE ROBOTICS & HANGZHOU "BIG LOTUS" OLYMPIC STADIUM (大莲花奥体中心)!
+      drawPlazaBase("#0f172a", "#dc2626", 0);
+      drawPlazaBase("#f1f5f9", "#94a3b8", 10);
+      // Crimson-and-Glass NetEase Binjiang Campus Hall + Doorway
+      drawIsoTexturedBox(ctx, bx + 16, frontZ - 58, 0, 146, 52, 86, {
+        topMat: "#dc2626", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Iconic Sculptural White-Silver 28-Petal "Big Lotus" Hangzhou Olympic Stadium Bowl (大莲花)!
+      const lC = projectIso(bx + bw * 0.64, bz + bd * 0.44, 68, camX, camZ);
+      ctx.save();
+      const petGrad = ctx.createRadialGradient(lC.sx, lC.sy - 16, 12, lC.sx, lC.sy, 112);
+      petGrad.addColorStop(0, "#ffffff"); petGrad.addColorStop(0.55, "#e2e8f0"); petGrad.addColorStop(1, "#64748b");
+      ctx.fillStyle = petGrad; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.ellipse(lC.sx, lC.sy + 10, 108, 48, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      for (let pi = 0; pi < 12; pi++) {
+        const ang = (pi / 12) * Math.PI * 2;
+        const px = lC.sx + Math.cos(ang) * 78;
+        const py = lC.sy + Math.sin(ang) * 32;
+        ctx.fillStyle = pi % 2 === 0 ? "#f8fafc" : "#cbd5e1";
+        ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(lC.sx + Math.cos(ang) * 34, lC.sy + Math.sin(ang) * 14);
+        ctx.quadraticCurveTo(px, py - 34, px + Math.cos(ang + 0.32) * 18, py - 6);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.fillStyle = "#16a34a";
+      ctx.beginPath(); ctx.ellipse(lC.sx, lC.sy + 8, 46, 18, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      const nSign = projectIso(bx + 88, frontZ - 32, 108, camX, camZ);
+      if (Z.drawRoundedBox && Z.drawCrispText) {
+        Z.drawRoundedBox(ctx, nSign.sx - 56, nSign.sy - 11, 112, 22, 5, "#b91c1c", "#fde047", 1.8);
+        Z.drawCrispText(ctx, "网易 NETEASE", nSign.sx, nSign.sy + 4, { size: 11.5, align: "center", family: Z.FONT_MONO, color: "#ffffff", outline: null });
+      }
+      drawPlaque(cx, cz, 228, o.label || "🎮 NETEASE 网易 • 宇树科技 & 大莲花奥体", "#ef4444", "#fecaca");
+      return;
+    }
+
+    if (style === "hz_westlake") {
+      // WEST LAKE (西湖): SPARKLING EMERALD LAKE BASIN + BROKEN BRIDGE (断桥) + OCTAGONAL 5-TIER LEIFENG PAGODA (雷峰塔) + HUBIN YINTAI IN77!
+      drawPlazaBase("#0284c7", "#38bdf8", 0); // Sparkling West Lake Water
+      drawPlazaBase("#15803d", "#4ade80", 14); // Willow-lined Su Causeway Shore
+      // Hubin Yintai in77 & Louwailou Classical Lakeside Pavilion at Doorway
+      drawIsoTexturedBox(ctx, Math.max(bx + 14, Math.min(bx + bw - 144, doorX - 64)), frontZ - 54, 0, 128, 48, 66, {
+        topMat: "#78350f", wallUMat: "#fef3c7", wallVMat: "#d6d3d1", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Iconic White Stone Arch Broken Bridge (断桥残雪) spanning West Lake!
+      const bL = projectIso(bx + 28, bz + bd * 0.56, 8, camX, camZ);
+      const bM = projectIso(bx + bw * 0.34, bz + bd * 0.48, 36, camX, camZ);
+      const bR = projectIso(bx + bw * 0.56, bz + bd * 0.56, 8, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 10; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(bL.sx, bL.sy); ctx.quadraticCurveTo(bM.sx, bM.sy - 14, bR.sx, bR.sy); ctx.stroke();
+      ctx.restore();
+      // Monumental 5-Tier Golden-Bronze Octagonal Leifeng Pagoda (雷峰塔) crowning Sunset Hill!
+      const pX = bx + bw * 0.72;
+      const pZ = bz + bd * 0.36;
+      for (let tier = 0; tier < 5; tier++) {
+        const tw = 74 - tier * 10;
+        const td = 66 - tier * 9;
+        const ty = tier * 36;
+        drawIsoTexturedBox(ctx, pX - tw * 0.5, pZ - td * 0.5, ty, tw, td, 28, {
+          topMat: "#b45309", wallUMat: "#78350f", wallVMat: "#451a03", windows: true, isNight, shadow: tier === 0
+        }, camX, camZ);
+        // Sweeping Upturned Bronze Pagoda Eaves!
+        drawIsoTexturedBox(ctx, pX - (tw + 14) * 0.5, pZ - (td + 14) * 0.5, ty + 28, tw + 14, td + 14, 8, {
+          topMat: "#eab308", wallUMat: "#d97706", wallVMat: "#92400e", shadow: false, relief: false
+        }, camX, camZ);
+      }
+      const spB = projectIso(pX, pZ, 180, camX, camZ);
+      const spT = projectIso(pX, pZ, 238, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(spB.sx, spB.sy); ctx.lineTo(spT.sx, spT.sy); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 250, o.label || "🏮 WEST LAKE 西湖雷峰塔 • 湖滨银泰in77 & 浙大", "#10b981", "#d1fae5");
+      return;
+    }
+
+    if (style === "hz_qianjiang_cbd") {
+      // QIANJIANG NEW TOWN CBD (钱江新城): GOLDEN SUN SPHERE (杭州国际会议中心大金球) + CRESCENT GRAND THEATRE (日月同辉) + TWISTING RAFFLES CITY TWIN TOWERS + MIXC!
+      drawPlazaBase("#0f172a", "#f59e0b", 0);
+      drawPlazaBase("#e2e8f0", "#ca8a04", 10);
+      // Hangzhou MixC Luxury Podium at Doorway
+      drawIsoTexturedBox(ctx, Math.max(bx + 14, Math.min(bx + bw - 144, doorX - 64)), frontZ - 48, 0, 128, 44, 62, {
+        topMat: "#f8fafc", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Twin Sculptural Twisting Hangzhou Raffles City Towers (来福士双子塔 — UNStudio!)
+      for (const [rx, rh] of [[bx + 24, 248], [bx + bw - 92, 266]]) {
+        drawIsoTexturedBox(ctx, rx, bz + 20, 0, 68, 62, rh * 0.52, {
+          topMat: "#e2e8f0", wallMat: "modern_glass", windows: true, isNight, shadow: true
+        }, camX, camZ);
+        drawIsoTexturedBox(ctx, rx + 6, bz + 24, rh * 0.52, 56, 54, rh * 0.48, {
+          topMat: "#f8fafc", wallUMat: "#38bdf8", wallVMat: "#0369a1", windows: true, isNight, shadow: false
+        }, camX, camZ);
+      }
+      // Iconic Giant Shimmering Golden Sun Sphere ("大金球" Hangzhou Int'l Conference Center) + Silver Crescent Theatre ("日月同辉")!
+      const sunP = projectIso(cx, cz - 8, 96, camX, camZ);
+      ctx.save();
+      const sGr = ctx.createRadialGradient(sunP.sx - 14, sunP.sy - 16, 8, sunP.sx, sunP.sy, 54);
+      sGr.addColorStop(0, "#fef08a"); sGr.addColorStop(0.55, "#eab308"); sGr.addColorStop(1, "#92400e");
+      ctx.fillStyle = sGr; ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(sunP.sx, sunP.sy, 52, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 264, o.label || "☀️ QIANJIANG CBD • 日月同辉 • 杭州万象城 & 来福士", "#facc15", "#fef08a");
+      return;
+    }
+
+    const YRD_HSR_STYLE_MAP = {
+      hz_hsr_east:        { h: 162, sign: "杭 州 东 站", accent: "#0284c7", top: "#e0f2fe", wing: "#38bdf8", plaque: "🚄 HANGZHOU EAST HSR • 杭州东站 (15台30线)" },
+      hz_hsr_west:        { h: 158, sign: "杭 州 西 站", accent: "#0ea5e9", top: "#f0f9ff", wing: "#7dd3fc", plaque: "🚄 HANGZHOU WEST HSR • 杭州西站云门" },
+      hz_hsr_south:       { h: 146, sign: "杭 州 南 站", accent: "#00a0b0", top: "#ecfeff", wing: "#22d3ee", plaque: "🚄 HANGZHOU SOUTH HSR • 杭州南站" },
+      nb_hsr_station:     { h: 154, sign: "宁 波 站",   accent: "#c52e25", top: "#fef2f2", wing: "#38bdf8", plaque: "🚄 NINGBO RAILWAY STATION • 宁波高铁站" },
+      yrd_hsr_jinshan:    { h: 122, sign: "金 山 北 站", accent: "#dc2626", top: "#fef2f2", wing: "#fca5a5", plaque: "🚄 JINSHAN NORTH HSR • 沪杭高铁金山北站" },
+      yrd_hsr_jiashan:    { h: 122, sign: "嘉 善 南 站", accent: "#0f766e", top: "#f0fdfa", wing: "#5eead4", plaque: "🚄 JIASHAN SOUTH HSR • 沪杭高铁嘉善南站" },
+      yrd_hsr_jiaxing:    { h: 132, sign: "嘉 兴 南 站", accent: "#b91c1c", top: "#fef3c7", wing: "#fbbf24", plaque: "🚄 JIAXING SOUTH HSR • 嘉兴南站 & 南湖" },
+      yrd_hsr_tongxiang:  { h: 124, sign: "桐 乡 站",   accent: "#0d9488", top: "#ecfdf5", wing: "#34d399", plaque: "🚄 TONGXIANG HSR • 桐乡站 & 乌镇" },
+      yrd_hsr_haining:    { h: 124, sign: "海 宁 西 站", accent: "#f43f5e", top: "#fff1f2", wing: "#fda4af", plaque: "🚄 HAINING WEST HSR • 海宁西站 & 杭海城际" },
+      yrd_hsr_linping:    { h: 128, sign: "临 平 南 站", accent: "#b45309", top: "#fefce8", wing: "#facc15", plaque: "🚄 LINPING SOUTH HSR • 杭州临平南站" },
+      yrd_hsr_shaoxing_n: { h: 132, sign: "绍 兴 北 站", accent: "#b45309", top: "#fef3c7", wing: "#f59e0b", plaque: "🚄 SHAOXING NORTH HSR • 杭甬高铁绍兴北站" },
+      yrd_hsr_shaoxing_e: { h: 122, sign: "绍 兴 东 站", accent: "#0f766e", top: "#ecfdf5", wing: "#2dd4bf", plaque: "🚄 SHAOXING EAST HSR • 杭甬高铁绍兴东站" },
+      yrd_hsr_yuyao:      { h: 126, sign: "余 姚 北 站", accent: "#9333ea", top: "#faf5ff", wing: "#c084fc", plaque: "🚄 YUYAO NORTH HSR • 杭甬高铁余姚北站" },
+      yrd_hsr_zhuangqiao: { h: 128, sign: "庄 桥 站",   accent: "#65a30d", top: "#f7fee7", wing: "#a3e635", plaque: "🚄 ZHUANGQIAO HSR • 宁波庄桥站 & 跨海大桥" }
+    };
+    if (YRD_HSR_STYLE_MAP[style]) {
+      // HANGZHOU EAST/WEST/SOUTH HSR, NINGBO STATION & ALL 沪杭高铁/杭甬高铁 STATIONS (Bespoke Sweeping Wave Canopy + Crimson Station Plaque!)
+      const ym = YRD_HSR_STYLE_MAP[style];
+      const hsrH = ym.h;
+      drawPlazaBase("#cbd5e1", "#64748b", 0);
+      drawIsoTexturedBox(ctx, bx + 14, bz + 26, 0, bw - 28, bd - 32, hsrH, {
+        topMat: ym.top, wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Iconic Sweeping "Qiantang Wave / Jiangnan Eave" Overhang Canopy!
+      drawIsoTexturedBox(ctx, bx + 2, bz + 16, hsrH, bw - 4, bd - 14, 16, {
+        topMat: "#ffffff", wallUMat: ym.accent, wallVMat: "#0f172a", shadow: false, relief: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + 34, bz + 30, hsrH + 16, bw - 68, bd - 42, 14, {
+        topMat: ym.top, wallUMat: ym.wing, wallVMat: ym.accent, shadow: false, relief: false
+      }, camX, camZ);
+      const sg = projectIso(cx, frontZ - 18, hsrH + 46, camX, camZ);
+      if (Z.drawRoundedBox && Z.drawCrispText) {
+        Z.drawRoundedBox(ctx, sg.sx - 66, sg.sy - 13, 132, 26, 5, "#0f172a", "#ef4444", 2.0);
+        Z.drawCrispText(ctx, o.hsrSign || ym.sign, sg.sx, sg.sy + 4.5, { size: 13.5, align: "center", family: Z.FONT_MONO, color: "#ff3b30", outline: "#ffffff", outlineWidth: 0.8 });
+      }
+      drawPlaque(cx, cz, hsrH + 86, o.label || ym.plaque, ym.wing, "#e0f2fe");
+      return;
+    }
+
+    if (style === "hz_xiasha_uni") {
+      // HANGZHOU XIASHA QIANTANG UNIVERSITY TOWN & JINSHA LAKE GRAND THEATRE (下沙高教园 & 金沙湖大剧院)!
+      drawPlazaBase("#0284c7", "#38bdf8", 0);
+      drawPlazaBase("#fdf2f8", "#ec4899", 12);
+      drawIsoTexturedBox(ctx, bx + 16, bz + 24, 0, bw - 32, bd - 32, 118, {
+        topMat: "#f8fafc", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + 36, bz + 32, 118, bw - 72, bd - 54, 42, {
+        topMat: "#ec4899", wallUMat: "#fbcfe8", wallVMat: "#be185d", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      drawPlaque(cx, cz, 206, o.label || "🎓 XIASHA QIANTANG • 下沙大学城 & 金沙天街", "#f472b6", "#fce7f3");
+      return;
+    }
+
+    if (style === "nb_tianyi_oldbund") {
+      // NINGBO SANJIANGKOU: TIANYI PAVILION (天一阁 1561), NINGBO OLD BUND 1844 GOTHIC CATHEDRAL & TIANYI SQUARE FOUNTAIN (天一广场)!
+      drawPlazaBase("#0369a1", "#38bdf8", 0); // Sanjiangkou Three-River Confluence
+      drawPlazaBase("#e7e5e4", "#92400e", 14);
+      // Tianyi Pavilion Classical Ming Library Hall (天一阁 — white Jiangnan walls + grey tile upturned roof!)
+      drawIsoTexturedBox(ctx, bx + 16, bz + 26, 0, bw * 0.46, bd - 36, 98, {
+        topMat: "#334155", wallUMat: "#f5f5f4", wallVMat: "#d6d3d1", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + 8, bz + 20, 98, bw * 0.46 + 16, bd - 24, 14, {
+        topMat: "#1e293b", wallUMat: "#475569", wallVMat: "#0f172a", shadow: false, relief: false
+      }, camX, camZ);
+      // Iconic 1872 Jiangbei Catholic Gothic Cathedral Spire on Ningbo Old Bund (宁波老外滩)!
+      drawIsoTexturedBox(ctx, bx + bw - 102, bz + 26, 0, 82, 74, 152, {
+        topMat: "#78350f", wallMat: "red_brick", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      const spB = projectIso(bx + bw - 61, bz + 63, 152, camX, camZ);
+      const spT = projectIso(bx + bw - 61, bz + 63, 236, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#475569"; ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(spT.sx, spT.sy); ctx.lineTo(spB.sx - 28, spB.sy); ctx.lineTo(spB.sx + 28, spB.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 248, o.label || "🏛️ NINGBO OLD BUND & TIANYI • 天一广场/老外滩/天一阁", "#f59e0b", "#fef3c7");
+      return;
+    }
+
+    if (style === "nb_east_cbd_409") {
+      // NINGBO EAST NEW TOWN CBD: 409m NINGBO CENTER TOWER (宁波中心大厦 — Zhejiang's Tallest!), NINGBO HANKYU (宁波阪急) & MIXC!
+      drawPlazaBase("#1e1b4b", "#818cf8", 0);
+      drawPlazaBase("#e2e8f0", "#64748b", 10);
+      // Ningbo Hankyu Luxury Department Store Podium
+      drawIsoTexturedBox(ctx, bx + 14, bz + 26, 0, bw - 28, bd - 32, 88, {
+        topMat: "#f8fafc", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Soaring 409m Lotus-Crystal Ningbo Center Supertall Skyscraper (宁波中心大厦)!
+      drawIsoTexturedBox(ctx, cx - 50, cz - 42, 88, 100, 84, 246, {
+        topMat: "#e0f2fe", wallMat: "modern_glass", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, cx - 34, cz - 28, 334, 68, 56, 76, {
+        topMat: "#ffffff", wallUMat: "#38bdf8", wallVMat: "#0284c7", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      const hkP = projectIso(cx, frontZ - 22, 108, camX, camZ);
+      if (Z.drawRoundedBox && Z.drawCrispText) {
+        Z.drawRoundedBox(ctx, hkP.sx - 68, hkP.sy - 12, 136, 24, 5, "#4c1d95", "#fde047", 1.8);
+        Z.drawCrispText(ctx, "宁波阪急 HANKYU", hkP.sx, hkP.sy + 4, { size: 11.8, align: "center", family: Z.FONT_MONO, color: "#fef08a", outline: null });
+      }
+      drawPlaque(cx, cz, 266, o.label || "🏙️ NINGBO CENTER 409m • 东部新城 & 宁波阪急", "#a78bfa", "#ede9fe");
+      return;
+    }
+
+    if (style === "nb_beilun_port") {
+      // NINGBO-ZHOUSHAN PORT (宁波舟山港 — WORLD #1 CARGO PORT): Towering Crimson Container Gantry Cranes & Stacked Cargo Stacks!
+      drawPlazaBase("#0c4a6e", "#38bdf8", 0);
+      drawPlazaBase("#475569", "#94a3b8", 14);
+      // Maritime Port Control Pavilion at Doorway
+      drawIsoTexturedBox(ctx, Math.max(bx + 14, Math.min(bx + bw - 134, doorX - 58)), frontZ - 48, 0, 116, 44, 58, {
+        topMat: "#0284c7", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Colorful Intermodal Shipping Container Stacks
+      const cCols = ["#dc2626", "#2563eb", "#16a34a", "#eab308", "#ea580c"];
+      for (let ci = 0; ci < 5; ci++) {
+        drawIsoTexturedBox(ctx, bx + 20 + ci * 44, bz + 26, 0, 38, 66, 28 + (ci % 3) * 20, {
+          topMat: cCols[ci], wallUMat: cCols[ci], wallVMat: "#1e293b", shadow: true
+        }, camX, camZ);
+      }
+      // Twin Towering Crimson-and-White Super-Post-Panamax Quay Gantry Cranes!
+      for (const gx of [bx + 54, bx + bw - 82]) {
+        drawIsoTexturedBox(ctx, gx, bz + 18, 0, 22, 22, 198, { topMat: "#dc2626", wallUMat: "#ef4444", wallVMat: "#991b1b", shadow: true }, camX, camZ);
+        drawIsoTexturedBox(ctx, gx - 26, bz + 12, 168, 96, 18, 16, { topMat: "#f8fafc", wallUMat: "#dc2626", wallVMat: "#7f1d1d", shadow: false }, camX, camZ);
+      }
+      drawPlaque(cx, cz, 228, o.label || "🚢 NINGBO-ZHOUSHAN PORT • 宁波舟山港 (世界第一大港)", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    if (style === "nb_yinzhou_lake") {
+      // YINZHOU SOUTHERN CBD + WANG SHU'S PRITZKER-PRIZE NINGBO MUSEUM (宁波博物馆瓦爿墙) & DONGQIAN LAKE (东钱湖)!
+      drawPlazaBase("#0284c7", "#38bdf8", 0); // Dongqian Lake Waters
+      drawPlazaBase("#d6d3d1", "#78716c", 14);
+      // Sculpted Asymmetric Sloped Stone/Recycled-Tile ("瓦爿墙") Ningbo History Museum by Wang Shu!
+      drawIsoTexturedBox(ctx, bx + 18, bz + 24, 0, bw - 36, bd - 34, 96, {
+        topMat: "#57534e", wallUMat: "#78716c", wallVMat: "#44403c", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + 32, bz + 28, 96, 96, 68, 56, {
+        topMat: "#292524", wallUMat: "#a8a29e", wallVMat: "#57534e", windows: false, isNight, shadow: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + bw - 126, bz + 26, 96, 86, 62, 74, {
+        topMat: "#44403c", wallUMat: "#d6d3d1", wallVMat: "#78716c", windows: false, isNight, shadow: false
+      }, camX, camZ);
+      drawPlaque(cx, cz, 210, o.label || "🏞️ DONGQIAN LAKE & NINGBO MUSEUM • 东钱湖 & 鄞州CBD", "#4ade80", "#dcfce7");
+      return;
+    }
+
+    if (style === "nb_qianwan_fantawild") {
+      // NINGBO QIANWAN NEW AREA • FANTAWILD ORIENTAL HERITAGE (宁波前湾新区 • 方特东方神画):
+      // Imperial Vermilion-and-Gold Gatehouse Arch (东方神画牌楼), 5-Tiered 神州塔 (Shenzhou Pagoda),
+      // "伴你飞翔" Golden Cultural Dome & Sweeping Wooden Roller Coaster ("丛林飞龙") Arch!
+      drawPlazaBase("#7f1d1d", "#f59e0b", 0);
+      drawPlazaBase("#fef3c7", "#b45309", 10);
+      // 1) Grand Vermilion Palace Theme-Park Gatehouse spanning walkable doorway
+      drawIsoTexturedBox(ctx, bx + 12, bz + 26, 0, bw - 24, bd - 32, 74, {
+        topMat: "#b91c1c", wallUMat: "#dc2626", wallVMat: "#7f1d1d", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      // Sweeping Imperial Golden-Jade Double Palace Eaves over entrance hall
+      drawIsoTexturedBox(ctx, bx + 4, bz + 20, 74, bw - 8, bd - 20, 14, {
+        topMat: "#eab308", wallUMat: "#f59e0b", wallVMat: "#92400e", shadow: false, relief: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + 26, bz + 34, 88, bw - 52, bd - 46, 12, {
+        topMat: "#facc15", wallUMat: "#dc2626", wallVMat: "#7f1d1d", shadow: false, relief: false
+      }, camX, camZ);
+      // 2) Towering 5-Tiered Octagonal 神州塔 (Shenzhou Pagoda) rising proudly on West Wing!
+      const pgCx = bx + 84;
+      const pgCz = bz + 68;
+      let pgY = 88;
+      for (let tier = 0; tier < 5; tier++) {
+        const tw = 64 - tier * 8;
+        const td = 54 - tier * 6;
+        const th = 26 - tier * 1.5;
+        drawIsoTexturedBox(ctx, pgCx - tw * 0.5, pgCz - td * 0.5, pgY, tw, td, th, {
+          topMat: "#991b1b", wallUMat: "#ef4444", wallVMat: "#7f1d1d", windows: true, isNight, shadow: false
+        }, camX, camZ);
+        drawIsoTexturedBox(ctx, pgCx - (tw + 14) * 0.5, pgCz - (td + 12) * 0.5, pgY + th, tw + 14, td + 12, 7, {
+          topMat: "#facc15", wallUMat: "#eab308", wallVMat: "#92400e", shadow: false, relief: false
+        }, camX, camZ);
+        pgY += th + 7;
+      }
+      // Golden Pagoda Finial Spire
+      const spBase = projectIso(pgCx, pgCz, pgY, camX, camZ);
+      const spTip  = projectIso(pgCx, pgCz, pgY + 34, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 4.2; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(spBase.sx, spBase.sy); ctx.lineTo(spTip.sx, spTip.sy); ctx.stroke();
+      ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(spTip.sx, spTip.sy, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      // 3) East Wing: "伴你飞翔" Golden Cultural Dome & Sweeping "丛林飞龙" Timber Roller Coaster Arch!
+      const dmX = bx + bw - 92;
+      const dmZ = bz + 76;
+      drawIsoTexturedBox(ctx, dmX - 42, dmZ - 34, 88, 84, 68, 46, {
+        topMat: "#f59e0b", wallUMat: "#fef3c7", wallVMat: "#b45309", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      const dmTop = projectIso(dmX, dmZ, 166, camX, camZ);
+      const dmMid = projectIso(dmX, dmZ, 134, camX, camZ);
+      ctx.save();
+      const domeG = ctx.createRadialGradient(dmTop.sx - 8, dmTop.sy + 8, 4, dmMid.sx, dmMid.sy, 44);
+      domeG.addColorStop(0, "#fef08a"); domeG.addColorStop(0.55, "#f59e0b"); domeG.addColorStop(1, "#92400e");
+      ctx.fillStyle = domeG; ctx.strokeStyle = "#78350f"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(dmMid.sx, dmMid.sy, 38, 28, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Sweeping "丛林飞龙" Wooden Coaster Parabolic Track behind the palace eaves!
+      const rc0 = projectIso(bx + 128, bz + 44, 102, camX, camZ);
+      const rcPeak = projectIso(cx + 28, bz + 34, 212, camX, camZ);
+      const rc1 = projectIso(bx + bw - 22, bz + 54, 118, camX, camZ);
+      ctx.strokeStyle = "#92400e"; ctx.lineWidth = 4.6;
+      ctx.beginPath(); ctx.moveTo(rc0.sx, rc0.sy); ctx.quadraticCurveTo(rcPeak.sx, rcPeak.sy, rc1.sx, rc1.sy); ctx.stroke();
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.8; ctx.stroke();
+      // Festive Crimson Lanterns strung across gatehouse eaves
+      const lanY = 74;
+      for (let li = 0; li < 5; li++) {
+        const lp = projectIso(bx + 42 + li * ((bw - 84) / 4), frontZ - 6, lanY, camX, camZ);
+        ctx.fillStyle = "#ef4444"; ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.ellipse(lp.sx, lp.sy + 6, 6.5, 8.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+      const sgPt = projectIso(cx, frontZ - 14, 118, camX, camZ);
+      if (Z.drawRoundedBox && Z.drawCrispText) {
+        Z.drawRoundedBox(ctx, sgPt.sx - 68, sgPt.sy - 12, 136, 24, 5, "#7f1d1d", "#fde047", 2.0);
+        Z.drawCrispText(ctx, "方特 • 东方神画", sgPt.sx, sgPt.sy + 4.5, { size: 12.2, align: "center", family: Z.FONT_MONO, color: "#fef08a", outline: null });
+      }
+      drawPlaque(cx, cz, 256, o.label || "🏮 宁波方特东方神画 • 前湾新区 QIANWAN", "#facc15", "#fef08a");
+      return;
+    }
+
+    if (style === "nb_hzw_wetland") {
+      // HANGZHOU BAY NATIONAL WETLAND PARK (杭州湾国家湿地公园):
+      // Expansive Teal-Emerald Coastal Marsh Lagoon, Golden-Green Reed Islands (芦苇荡),
+      // Zigzag Timber Boardwalks (湿地木栈道), Eco Visitor Hall & Tall Migratory Bird Observation Tower (候鸟观鸟塔) with Soaring White Egrets!
+      drawPlazaBase("#0f766e", "#2dd4bf", 0);
+      // Lush Coastal Marsh Reed Islets & Shimmering Water Ripples
+      const marshCorners = [
+        [bx + 36, bz + 54, 48, 22], [bx + bw - 82, bz + 44, 54, 24],
+        [bx + 48, bz + bd - 44, 42, 18], [bx + bw - 74, bz + bd - 42, 46, 20]
+      ];
+      ctx.save();
+      for (const [rx, rz, rw0, rd0] of marshCorners) {
+        const rp = projectIso(rx, rz, 4, camX, camZ);
+        ctx.fillStyle = "#15803d"; ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(rp.sx, rp.sy, rw0 * 0.62, rd0 * 0.55, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Golden-green swaying Hangzhou Bay reed stalks (芦苇)
+        const sway = Math.sin((time || 0) * 0.0028 + rx * 0.05) * 3.2;
+        ctx.strokeStyle = "#d9f99d"; ctx.lineWidth = 1.6;
+        for (let ri = -3; ri <= 3; ri++) {
+          ctx.beginPath(); ctx.moveTo(rp.sx + ri * 6, rp.sy + 2); ctx.lineTo(rp.sx + ri * 6 + sway, rp.sy - 15 - (Math.abs(ri) % 2) * 5); ctx.stroke();
+        }
+      }
+      // Elevated Timber Boardwalk Deck (湿地木栈道) crossing lagoon into doorway
+      const bwA = projectIso(bx + 18, frontZ - 26, 7, camX, camZ);
+      const bwB = projectIso(bx + bw - 18, frontZ - 26, 7, camX, camZ);
+      const bwC = projectIso(doorX, frontZ - 4, 7, camX, camZ);
+      ctx.strokeStyle = "#92400e"; ctx.lineWidth = 12; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(bwA.sx, bwA.sy); ctx.lineTo(bwB.sx, bwB.sy); ctx.moveTo(cx ? projectIso(doorX, frontZ - 26, 7, camX, camZ).sx : bwC.sx, projectIso(doorX, frontZ - 26, 7, camX, camZ).sy); ctx.lineTo(bwC.sx, bwC.sy); ctx.stroke();
+      ctx.strokeStyle = "#d97706"; ctx.lineWidth = 7.5; ctx.stroke();
+      ctx.restore();
+      // 1) Cedar & Glass Eco Wetland Visitor Pavilion (麋鹿与候鸟生态馆)
+      drawIsoTexturedBox(ctx, bx + 20, bz + 34, 6, bw * 0.54, bd - 52, 68, {
+        topMat: "#0d9488", wallUMat: "#d97706", wallVMat: "#78350f", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + 12, bz + 28, 74, bw * 0.54 + 16, bd - 40, 12, {
+        topMat: "#14b8a6", wallUMat: "#0f766e", wallVMat: "#115e59", shadow: false, relief: false
+      }, camX, camZ);
+      // 2) Iconic Multi-Deck Timber & Glass Migratory Bird Observation Tower (杭州湾候鸟观鸟塔)!
+      const twX = bx + bw - 96;
+      const twZ = bz + 64;
+      drawIsoTexturedBox(ctx, twX - 28, twZ - 26, 6, 56, 52, 134, {
+        topMat: "#78350f", wallUMat: "#b45309", wallVMat: "#78350f", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      // Cantilevered Panoramic Timber Viewing Deck & Glass Bird-Observatory Cupola
+      drawIsoTexturedBox(ctx, twX - 42, twZ - 38, 140, 84, 76, 12, {
+        topMat: "#fef3c7", wallUMat: "#d97706", wallVMat: "#92400e", shadow: false, relief: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, twX - 30, twZ - 26, 152, 60, 52, 34, {
+        topMat: "#0d9488", wallMat: "modern_glass", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, twX - 38, twZ - 34, 186, 76, 68, 10, {
+        topMat: "#2dd4bf", wallUMat: "#0f766e", wallVMat: "#134e4a", shadow: false, relief: false
+      }, camX, camZ);
+      // 3) Live Animated White Egrets / Migratory Herons (白鹭/黑脸琵鹭) circling above the wetland!
+      ctx.save();
+      const tt = (time || 0) * 0.0018;
+      for (let bi = 0; bi < 4; bi++) {
+        const ang = tt + bi * 1.55;
+        const bxBird = cx + Math.cos(ang) * (bw * 0.34);
+        const bzBird = cz + Math.sin(ang * 1.3) * (bd * 0.28);
+        const byBird = 128 + bi * 18 + Math.sin(ang * 2.2) * 8;
+        const bp = projectIso(bxBird, bzBird, byBird, camX, camZ);
+        const flap = Math.sin((time || 0) * 0.012 + bi * 1.7) * 5.2;
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(bp.sx - 8, bp.sy + flap);
+        ctx.quadraticCurveTo(bp.sx - 3, bp.sy - 3, bp.sx, bp.sy);
+        ctx.quadraticCurveTo(bp.sx + 3, bp.sy - 3, bp.sx + 8, bp.sy + flap);
+        ctx.stroke();
+      }
+      ctx.restore();
+      drawPlaque(cx, cz, 224, o.label || "🌿 杭州湾国家湿地公园 • HANGZHOU BAY WETLAND", "#2dd4bf", "#ccfbf1");
+      return;
+    }
+
+    if (style === "nb_cixi_city") {
+      // CIXI CITY CENTER (慈溪主城区 • 胜陆高架 • 慈溪大剧院 • 上林湖越窑青瓷馆 & 爱琴海 CBD):
+      drawPlazaBase("#0369a1", "#38bdf8", 0);
+      drawPlazaBase("#e2e8f0", "#64748b", 10);
+      // 1) Sweeping Modern White & Glass Cixi Grand Theatre (慈溪大剧院) across Doorway
+      drawIsoTexturedBox(ctx, bx + 14, bz + 26, 0, bw - 28, bd - 32, 92, {
+        topMat: "#f8fafc", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + 6, bz + 20, 92, bw - 12, bd - 20, 14, {
+        topMat: "#ffffff", wallUMat: "#38bdf8", wallVMat: "#0369a1", shadow: false, relief: false
+      }, camX, camZ);
+      // 2) Cixi Aegean / Wuyue Modern CBD Glass High-Rise Tower (West Wing)
+      drawIsoTexturedBox(ctx, bx + 26, bz + 34, 106, 94, 72, 118, {
+        topMat: "#e0f2fe", wallMat: "modern_glass", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, bx + 38, bz + 44, 224, 70, 52, 26, {
+        topMat: "#ffffff", wallUMat: "#7c3aed", wallVMat: "#4c1d95", shadow: false
+      }, camX, camZ);
+      // 3) Shanglinhu Yue-Kiln Celadon Pavilion (上林湖越窑青瓷馆 — Jade-Celadon Glazed Dome!) on East Wing
+      const celX = bx + bw - 88;
+      const celZ = bz + 76;
+      drawIsoTexturedBox(ctx, celX - 38, celZ - 32, 106, 76, 64, 52, {
+        topMat: "#0f766e", wallUMat: "#ccfbf1", wallVMat: "#14b8a6", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      const celMid = projectIso(celX, celZ, 158, camX, camZ);
+      ctx.save();
+      const celG = ctx.createRadialGradient(celMid.sx - 8, celMid.sy - 12, 4, celMid.sx, celMid.sy, 40);
+      celG.addColorStop(0, "#ccfbf1"); celG.addColorStop(0.55, "#2dd4bf"); celG.addColorStop(1, "#0f766e");
+      ctx.fillStyle = celG; ctx.strokeStyle = "#115e59"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(celMid.sx, celMid.sy, 35, 25, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      const cxSg = projectIso(cx, frontZ - 16, 116, camX, camZ);
+      if (Z.drawRoundedBox && Z.drawCrispText) {
+        Z.drawRoundedBox(ctx, cxSg.sx - 66, cxSg.sy - 12, 132, 24, 5, "#1e3a8a", "#38bdf8", 1.8);
+        Z.drawCrispText(ctx, "慈溪 • 胜陆高架", cxSg.sx, cxSg.sy + 4.2, { size: 12.0, align: "center", family: Z.FONT_MONO, color: "#fef08a", outline: null });
+      }
+      drawPlaque(cx, cz, 258, o.label || "🏙️ CIXI CITY • 慈溪城区 & 胜陆高架 • 慈溪大剧院", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
     if (style === "civic_university") {
       // Grand Neoclassical Academic Quadrangle: manicured lawn terrace, sandstone/brick main hall, Ionic portico columns, scholarly dome & clocktower!
       const acc = o.accent || "#1d4ed8";
@@ -23020,6 +23727,472 @@
       return true;
     }
 
+    // === 6-CITY EXPANSION: FRANKFURT, BERLIN UPGRADE, OSAKA, KYOTO, BUSAN & HAWAIʻI BESPOKE 3D LANDMARKS ===
+    const drawIsoPrism = (c, wx, wz, wy, lx, lz, hy, topCol, frontCol, sideCol, cx0, cz0, oP) => {
+      const op = oP || {};
+      const ol = op.outline || "#090d16";
+      const lw = op.lineWidth || 1.5;
+      const b0 = projectIso(wx, wz, wy, cx0, cz0);
+      const b1 = projectIso(wx, wz + lz, wy, cx0, cz0);
+      const b2 = projectIso(wx + lx, wz + lz, wy, cx0, cz0);
+      const t0 = projectIso(wx, wz, wy + hy, cx0, cz0);
+      const t1 = projectIso(wx, wz + lz, wy + hy, cx0, cz0);
+      const t2 = projectIso(wx + lx, wz + lz, wy + hy, cx0, cz0);
+      const t3 = projectIso(wx + lx, wz, wy + hy, cx0, cz0);
+      c.save();
+      c.strokeStyle = ol;
+      c.lineWidth = lw;
+      c.lineJoin = "round";
+      // Left-West Side Face (wx, along wz..wz+lz)
+      c.fillStyle = sideCol || "#475569";
+      c.beginPath();
+      c.moveTo(b0.sx, b0.sy); c.lineTo(b1.sx, b1.sy); c.lineTo(t1.sx, t1.sy); c.lineTo(t0.sx, t0.sy);
+      c.closePath(); c.fill(); c.stroke();
+      // Front-South Street Facade (wz+lz, along wx..wx+lx)
+      c.fillStyle = frontCol || "#cbd5e1";
+      c.beginPath();
+      c.moveTo(b1.sx, b1.sy); c.lineTo(b2.sx, b2.sy); c.lineTo(t2.sx, t2.sy); c.lineTo(t1.sx, t1.sy);
+      c.closePath(); c.fill(); c.stroke();
+      // Top Roof Deck (wy+hy)
+      c.fillStyle = topCol || "#f8fafc";
+      c.beginPath();
+      c.moveTo(t0.sx, t0.sy); c.lineTo(t1.sx, t1.sy); c.lineTo(t2.sx, t2.sy); c.lineTo(t3.sx, t3.sy);
+      c.closePath(); c.fill(); c.stroke();
+      c.restore();
+    };
+
+    // --- FRANKFURT AM MAIN ---
+    if (style === "frankfurt_mainhattan") {
+      // Mainhattan Iconic Trio: Commerzbank Tower (259m green sky-gardens + mast), Messeturm (257m granite pyramid), Main Tower (200m blue glass cylinder)!
+      drawIsoPrism(ctx, bx + 10, bz + 12, 0, bw - 20, bd - 20, 22, "#cbd5e1", "#64748b", "#334155", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      // 1. Messeturm (Left-Back granite pencil tower + pyramid crown!)
+      drawIsoPrism(ctx, bx + 22, bz + 26, 22, 70, 62, 168, "#b45309", "#92400e", "#78350f", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      const mp1 = projectIso(bx + 92, bz + 26, 190, camX, camZ);
+      const mp2 = projectIso(bx + 92, bz + 88, 190, camX, camZ);
+      const mp3 = projectIso(bx + 22, bz + 88, 190, camX, camZ);
+      const mpTop = projectIso(bx + 57, bz + 57, 236, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#d97706"; ctx.strokeStyle = "#090d16"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(mp3.sx, mp3.sy); ctx.lineTo(mp2.sx, mp2.sy); ctx.lineTo(mpTop.sx, mpTop.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#92400e";
+      ctx.beginPath(); ctx.moveTo(mp2.sx, mp2.sy); ctx.lineTo(mp1.sx, mp1.sy); ctx.lineTo(mpTop.sx, mpTop.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      // 2. Commerzbank Tower (Center-Right supertall silver-white + emerald sky-gardens + glowing yellow mast!)
+      drawIsoPrism(ctx, bx + 114, bz + 22, 22, 88, 76, 196, "#f8fafc", "#cbd5e1", "#64748b", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      for (const gz of [68, 122, 174]) {
+        drawIsoPrism(ctx, bx + 120, bz + 84, gz, 48, 16, 22, "#4ade80", "#16a34a", "#14532d", camX, camZ, { outline: "#090d16", lineWidth: 1.1 });
+      }
+      const cbB = projectIso(bx + 158, bz + 60, 218, camX, camZ);
+      const cbT = projectIso(bx + 158, bz + 60, 268, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = isNight ? "#fde047" : "#f59e0b"; ctx.lineWidth = 3.6;
+      ctx.beginPath(); ctx.moveTo(cbB.sx, cbB.sy); ctx.lineTo(cbT.sx, cbT.sy); ctx.stroke();
+      ctx.restore();
+      // 3. Main Tower (Right blue glass tower!)
+      drawIsoPrism(ctx, bx + bw - 96, bz + 50, 22, 74, 68, 152, "#38bdf8", "#0284c7", "#0c4a6e", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      drawPlaque(cx, cz, 232, "🏙️ MAINHATTAN • COMMERZBANK & MAIN TOWER", "#0284c7", "#fef08a");
+      return true;
+    }
+
+    if (style === "frankfurt_roemer") {
+      // Iconic 3 Stepped Medieval Half-Timbered Gables of Frankfurt Römerberg!
+      const gableColors = [["#f8fafc", "#dc2626"], ["#fef3c7", "#b45309"], ["#fee2e2", "#991b1b"]];
+      for (let gi = 0; gi < 3; gi++) {
+        const gx = bx + 20 + gi * Math.round((bw - 40) / 3);
+        const gw = Math.round((bw - 48) / 3);
+        drawIsoPrism(ctx, gx, bz + 26, 0, gw, bd - 46, 128 + (gi === 1 ? 26 : 0), "#991b1b", gableColors[gi][0], "#cbd5e1", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+        // Stepped Gothic crow-stepped gable crown!
+        for (let st = 0; st < 4; st++) {
+          const sw = gw - st * 18;
+          drawIsoPrism(ctx, gx + st * 9, bz + bd - 32, 128 + (gi === 1 ? 26 : 0) + st * 14, sw, 14, 15, "#b91c1c", gableColors[gi][1], "#7f1d1d", camX, camZ, { outline: "#090d16", lineWidth: 1.2 });
+        }
+      }
+      drawPlaque(cx, cz, 232, "🏛️ RÖMERBERG ALTSTADT • FRANKFURT", "#b45309", "#fef08a");
+      return true;
+    }
+
+    if (style === "frankfurt_ecb") {
+      // European Central Bank (ECB) Ostend — Twin Twisted Glass Towers + Historic Grossmarkthalle Brick Base + € Emblem!
+      drawIsoPrism(ctx, bx + 14, bz + 22, 0, bw - 28, bd - 36, 44, "#9a3412", "#7c2d12", "#451a03", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      drawIsoPrism(ctx, bx + 54, bz + 30, 44, 88, 68, 268, "#38bdf8", "#0284c7", "#1e3a8a", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      drawIsoPrism(ctx, bx + 156, bz + 44, 44, 88, 68, 242, "#7dd3fc", "#0369a1", "#0f172a", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      drawIsoPrism(ctx, bx + 132, bz + 48, 120, 32, 34, 90, "#facc15", "#eab308", "#a16207", camX, camZ, { outline: "#090d16", lineWidth: 1.4 });
+      drawPlaque(cx, cz, 336, "🏦 EUROPEAN CENTRAL BANK (ECB) • FRANKFURT", "#1e3a8a", "#fde047");
+      return true;
+    }
+
+    // --- BERLIN UPGRADED LANDMARKS ---
+    if (style === "berlin_fernsehturm") {
+      // 368m Berliner Fernsehturm at Alexanderplatz: Base Pavilion + Tapered Concrete Shaft + Iconic Faceted Silver Sphere + Red/White Mast!
+      drawIsoPrism(ctx, bx + 36, bz + 34, 0, bw - 72, bd - 68, 30, "#cbd5e1", "#94a3b8", "#475569", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      const bPt = projectIso(cx, cz, 30, camX, camZ);
+      const sPt = projectIso(cx, cz, 168, camX, camZ);
+      const tPt = projectIso(cx, cz, 262, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#e2e8f0"; ctx.strokeStyle = "#090d16"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(bPt.sx - 18, bPt.sy); ctx.lineTo(sPt.sx - 9, sPt.sy); ctx.lineTo(sPt.sx + 9, sPt.sy); ctx.lineTo(bPt.sx + 18, bPt.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Faceted Silver Disco Sphere + Sun Cross Reflection!
+      const spGrad = ctx.createRadialGradient(sPt.sx - 10, sPt.sy - 10, 4, sPt.sx, sPt.sy, 30);
+      spGrad.addColorStop(0, "#ffffff"); spGrad.addColorStop(0.55, "#cbd5e1"); spGrad.addColorStop(1, "#334155");
+      ctx.fillStyle = spGrad; ctx.beginPath(); ctx.arc(sPt.sx, sPt.sy, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = isNight ? "#38bdf8" : "#fef08a"; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(sPt.sx - 13, sPt.sy); ctx.lineTo(sPt.sx + 13, sPt.sy); ctx.moveTo(sPt.sx, sPt.sy - 13); ctx.lineTo(sPt.sx, sPt.sy + 13); ctx.stroke();
+      // Red-White Striped Broadcast Needle!
+      ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(sPt.sx, sPt.sy - 28); ctx.lineTo(tPt.sx, tPt.sy); ctx.stroke();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2; ctx.setLineDash([10, 9]); ctx.beginPath(); ctx.moveTo(sPt.sx, sPt.sy - 28); ctx.lineTo(tPt.sx, tPt.sy); ctx.stroke(); ctx.setLineDash([]);
+      ctx.restore();
+      drawPlaque(cx, cz, 232, "🗼 BERLINER FERNSEHTURM 368m • ALEXANDERPLATZ", "#dc2626", "#fef08a");
+      return true;
+    }
+
+    if (style === "berlin_sony_center") {
+      // Potsdamer Platz: Iconic Illuminated Origami Canopy Tent of Sony Center + Red-Brick Kollhoff Tower!
+      drawIsoPrism(ctx, bx + 20, bz + 26, 0, 96, 86, 210, "#991b1b", "#b45309", "#78350f", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      drawIsoPrism(ctx, bx + 130, bz + 34, 0, bw - 152, bd - 56, 152, "#38bdf8", "#0284c7", "#0f172a", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      const tc = projectIso(bx + 130 + (bw - 152) * 0.5, cz, 224, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = isNight ? "rgba(168, 85, 247, 0.72)" : "rgba(224, 242, 254, 0.84)";
+      ctx.strokeStyle = isNight ? "#e879f9" : "#38bdf8"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.ellipse(tc.sx, tc.sy + 26, 82, 28, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(tc.sx - 82, tc.sy + 26); ctx.lineTo(tc.sx, tc.sy - 18); ctx.lineTo(tc.sx + 82, tc.sy + 26); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 248, "🏟️ POTSDAMER PLATZ & SONY CENTER • BERLIN", "#7c3aed", "#fef08a");
+      return true;
+    }
+
+    if (style === "berlin_eastside") {
+      // East Side Gallery Painted Berlin Wall Murals + Red-Brick Twin Towers of Oberbaumbrücke!
+      const muralCols = ["#ef4444", "#facc15", "#38bdf8", "#a855f7", "#22c55e", "#f97316"];
+      const segW = Math.round((bw - 48) / 6);
+      for (let mi = 0; mi < 6; mi++) {
+        drawIsoPrism(ctx, bx + 24 + mi * segW, bz + bd - 52, 0, segW - 2, 24, 72, "#e2e8f0", muralCols[mi], "#64748b", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      }
+      // Twin Red-Brick Gothic Towers of Oberbaumbrücke behind!
+      drawIsoPrism(ctx, bx + 42, bz + 26, 0, 62, 62, 168, "#15803d", "#b91c1c", "#7f1d1d", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      drawIsoPrism(ctx, bx + bw - 104, bz + 26, 0, 62, 62, 168, "#15803d", "#b91c1c", "#7f1d1d", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      drawIsoPrism(ctx, bx + 98, bz + 40, 64, bw - 196, 36, 42, "#dc2626", "#991b1b", "#450a0a", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      drawPlaque(cx, cz, 198, "🎨 EAST SIDE GALLERY & OBERBAUMBRÜCKE • BERLIN", "#ec4899", "#fef08a");
+      return true;
+    }
+
+    if (style === "berlin_charlottenburg_palace") {
+      // Baroque Golden-Yellow Schloss Charlottenburg + Copper-Green Central Dome!
+      drawIsoPrism(ctx, bx + 16, bz + 30, 0, bw - 32, bd - 58, 108, "#334155", "#fde047", "#ca8a04", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      drawIsoPrism(ctx, cx - 44, bz + 22, 108, 88, 76, 62, "#0d9488", "#fef08a", "#a16207", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      const dPt = projectIso(cx, cz, 196, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#10b981"; ctx.strokeStyle = "#090d16"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(dPt.sx, dPt.sy + 14, 34, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(dPt.sx, dPt.sy - 20); ctx.lineTo(dPt.sx, dPt.sy - 46); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 242, "🏰 SCHLOSS CHARLOTTENBURG • BERLIN", "#ca8a04", "#fef08a");
+      return true;
+    }
+
+    if (style === "berlin_gedaechtnis") {
+      // Kaiser Wilhelm Memorial Church (Historic Broken Spire + Modern Cobalt-Blue Stained-Glass Octagon) & KaDeWe!
+      drawIsoPrism(ctx, bx + 32, bz + 28, 0, 82, 82, 178, "#94a3b8", "#a8a29e", "#57534e", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      drawIsoPrism(ctx, bx + 144, bz + 34, 0, 108, 92, 156, "#1d4ed8", isNight ? "#38bdf8" : "#2563eb", "#1e3a8a", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      drawPlaque(cx, cz, 212, "⛪ GEDÄCHTNISKIRCHE & KADEWE • KU'DAMM", "#1d4ed8", "#fef08a");
+      return true;
+    }
+
+    // --- OSAKA ---
+    if (style === "osaka_castle") {
+      // Iconic 5-Tier White & Gold Osaka-jo Tenshukaku atop Massive Sloping Stone Citadel Walls!
+      drawIsoPrism(ctx, bx + 14, bz + 16, 0, bw - 28, bd - 26, 68, "#94a3b8", "#64748b", "#334155", camX, camZ, { outline: "#090d16", lineWidth: 2.0 });
+      const tiers = [
+        [bw - 64, bd - 64, 68, 44, "#f8fafc"],
+        [bw - 98, bd - 92, 112, 40, "#f8fafc"],
+        [bw - 132, bd - 118, 152, 36, "#f8fafc"],
+        [bw - 164, bd - 144, 188, 34, "#1e293b"],
+        [bw - 196, bd - 170, 222, 34, "#facc15"]
+      ];
+      for (const [tw, td, tz, th, col] of tiers) {
+        const tx = cx - tw * 0.5;
+        const ty = cz - td * 0.5;
+        // Sweeping emerald-copper eaves overhang
+        drawIsoPrism(ctx, tx - 14, ty - 10, tz - 4, tw + 28, td + 20, 10, "#059669", "#047857", "#064e3b", camX, camZ, { outline: "#090d16", lineWidth: 1.4 });
+        drawIsoPrism(ctx, tx, ty, tz + 6, tw, td, th - 6, "#047857", col, "#94a3b8", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      }
+      // Golden Shachihoko Roof Finials!
+      const topPt = projectIso(cx, cz, 272, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#fde047"; ctx.strokeStyle = "#090d16"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(topPt.sx - 28, topPt.sy + 6); ctx.lineTo(topPt.sx, topPt.sy - 16); ctx.lineTo(topPt.sx + 28, topPt.sy + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 304, "🏯 OSAKA CASTLE 大阪城天守閣 • OSAKA", "#059669", "#fef08a");
+      return true;
+    }
+
+    if (style === "osaka_dotonbori") {
+      // Dotonbori Neon Entertainment Tower + Iconic Blue-White Glico Running Man Billboard + Giant Red Crab Sign!
+      drawIsoPrism(ctx, bx + 16, bz + 20, 0, bw - 32, bd - 32, 182, "#1e293b", "#0f172a", "#334155", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      // Giant Glowing Glico Running Man Neon Billboard on South Face!
+      const gPt = projectIso(cx - 28, frontZ + 2, 118, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#0284c7"; ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.6;
+      ctx.fillRect(gPt.sx - 46, gPt.sy - 46, 92, 76); ctx.strokeRect(gPt.sx - 46, gPt.sy - 46, 92, 76);
+      // Iconic raised-arms runner silhouette
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4.2;
+      ctx.beginPath(); ctx.arc(gPt.sx, gPt.sy - 28, 7, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(gPt.sx - 22, gPt.sy - 36); ctx.lineTo(gPt.sx, gPt.sy - 16); ctx.lineTo(gPt.sx + 22, gPt.sy - 36);
+      ctx.moveTo(gPt.sx, gPt.sy - 18); ctx.lineTo(gPt.sx, gPt.sy + 4); ctx.lineTo(gPt.sx - 16, gPt.sy + 20);
+      ctx.moveTo(gPt.sx, gPt.sy + 4); ctx.lineTo(gPt.sx + 18, gPt.sy + 14); ctx.stroke();
+      // Giant Red Kani Doraku Crab Sign beside it!
+      ctx.fillStyle = "#dc2626"; ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(gPt.sx + 74, gPt.sy - 8, 28, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 224, "🏮 DOTONBORI 道頓堀 GLICO • OSAKA", "#dc2626", "#fef08a");
+      return true;
+    }
+
+    if (style === "osaka_umeda_sky") {
+      // Umeda Sky Building: Twin 40-Story Silver-Blue Towers Joined by Dramatic Circular Floating Garden Observatory!
+      drawIsoPrism(ctx, bx + 28, bz + 26, 0, 84, 88, 260, "#cbd5e1", "#38bdf8", "#0369a1", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      drawIsoPrism(ctx, bx + bw - 112, bz + 26, 0, 84, 88, 260, "#cbd5e1", "#38bdf8", "#0369a1", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      // Floating Garden Roof Slab + Circular Open-Air Ring Deck!
+      drawIsoPrism(ctx, bx + 22, bz + 22, 260, bw - 44, 96, 28, "#f8fafc", "#94a3b8", "#334155", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      const rPt = projectIso(cx, cz - 8, 290, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.ellipse(rPt.sx, rPt.sy, 42, 18, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 326, "🏙️ UMEDA SKY FLOATING GARDEN 梅田スカイビル", "#0284c7", "#fef08a");
+      return true;
+    }
+
+    if (style === "osaka_abeno_harukas") {
+      // Abeno Harukas 300m — Stepped 3-Tier Crystalline Glass Supertall!
+      drawIsoPrism(ctx, bx + 20, bz + 20, 0, bw - 40, bd - 40, 128, "#7dd3fc", "#0284c7", "#0c4a6e", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      drawIsoPrism(ctx, bx + 44, bz + 26, 128, bw - 88, bd - 66, 110, "#bae6fd", "#38bdf8", "#0369a1", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      drawIsoPrism(ctx, bx + 78, bz + 32, 238, bw - 156, bd - 94, 108, "#e0f2fe", "#7dd3fc", "#0284c7", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      drawPlaque(cx, cz, 368, "🏙️ ABENO HARUKAS 300m あべのハルカス • OSAKA", "#0284c7", "#fef08a");
+      return true;
+    }
+
+    // --- KYOTO ---
+    if (style === "kyoto_kiyomizu") {
+      // Kiyomizu-dera Iconic Wooden Stage on Tall Cypress Stilts Above Autumn Maples & Sakura!
+      // Tall criss-cross timber lattice stilts
+      for (let si = 0; si < 5; si++) {
+        const sx = bx + 30 + si * Math.round((bw - 60) / 4);
+        drawIsoPrism(ctx, sx, bz + bd - 68, 0, 14, 14, 96, "#92400e", "#78350f", "#451a03", camX, camZ, { outline: "#090d16", lineWidth: 1.2 });
+      }
+      // Jutting Wooden Stage Deck + Vermilion Temple Hall + Sweeping Cypress Roof!
+      drawIsoPrism(ctx, bx + 18, bz + 26, 96, bw - 36, bd - 42, 16, "#b45309", "#92400e", "#451a03", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      drawIsoPrism(ctx, bx + 36, bz + 24, 112, bw - 72, bd - 74, 72, "#7f1d1d", "#dc2626", "#991b1b", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      drawIsoPrism(ctx, bx + 14, bz + 14, 184, bw - 28, bd - 54, 24, "#334155", "#1e293b", "#0f172a", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      // Crimson Autumn Maple & Sakura Blossoms framing the stilts!
+      for (const [mx, mz, col] of [[bx + 26, frontZ - 14, "#ef4444"], [bx + bw - 34, frontZ - 16, "#f472b6"], [cx, frontZ - 10, "#f97316"]]) {
+        const mp = projectIso(mx, mz, 56, camX, camZ);
+        ctx.save(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(mp.sx, mp.sy, 22, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      drawPlaque(cx, cz, 242, "🏯 KIYOMIZU-DERA 清水寺 • KYOTO", "#dc2626", "#fef08a");
+      return true;
+    }
+
+    if (style === "kyoto_fushimi_inari") {
+      // Iconic Winding Tunnel of Senbon Torii (Vermilion Shrine Gates) Ascending Mount Inari!
+      drawIsoPrism(ctx, bx + 14, bz + 16, 0, bw - 28, bd - 26, 18, "#4d7c0f", "#365314", "#1a2e05", camX, camZ, { outline: "#090d16", lineWidth: 1.5 });
+      for (let ti = 0; ti < 7; ti++) {
+        const tx = bx + 36 + ti * Math.round((bw - 96) / 6);
+        const tz = bz + bd - 46 - ti * 14;
+        const elev = 18 + ti * 8;
+        drawIsoPrism(ctx, tx, tz, elev, 12, 12, 92, "#dc2626", "#b91c1c", "#7f1d1d", camX, camZ, { outline: "#090d16", lineWidth: 1.2 });
+        drawIsoPrism(ctx, tx + 52, tz, elev, 12, 12, 92, "#dc2626", "#b91c1c", "#7f1d1d", camX, camZ, { outline: "#090d16", lineWidth: 1.2 });
+        drawIsoPrism(ctx, tx - 10, tz - 2, elev + 82, 84, 16, 14, "#090d16", "#ef4444", "#991b1b", camX, camZ, { outline: "#090d16", lineWidth: 1.3 });
+      }
+      drawPlaque(cx, cz, 214, "⛩️ FUSHIMI INARI 伏見稲荷千本鳥居 • KYOTO", "#dc2626", "#fef08a");
+      return true;
+    }
+
+    if (style === "kyoto_kinkakuji") {
+      // Shimmering 3-Story Pure Gold-Leaf Kinkaku-ji Reflecting Over Emerald Kyoko-chi Pond!
+      drawIsoPrism(ctx, bx + 10, bz + 16, 0, bw - 20, bd - 20, 8, "#0d9488", "#0f766e", "#115e59", camX, camZ, { outline: "#090d16", lineWidth: 1.5 });
+      drawIsoPrism(ctx, cx - 72, cz - 54, 8, 144, 108, 44, "#92400e", "#fef3c7", "#d6d3d1", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      drawIsoPrism(ctx, cx - 64, cz - 46, 52, 128, 92, 46, "#eab308", "#fde047", "#ca8a04", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      drawIsoPrism(ctx, cx - 48, cz - 34, 98, 96, 68, 48, "#facc15", "#fef08a", "#eab308", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      // Golden Phoenix Roof Finial!
+      const ph = projectIso(cx, cz, 166, camX, camZ);
+      ctx.save(); ctx.fillStyle = "#fde047"; ctx.strokeStyle = "#92400e"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(ph.sx, ph.sy, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+      drawPlaque(cx, cz, 206, "✨ KINKAKU-JI 金閣寺 GOLDEN PAVILION • KYOTO", "#ca8a04", "#fef08a");
+      return true;
+    }
+
+    if (style === "kyoto_arashiyama") {
+      // Towering Emerald Arashiyama Bamboo Grove + Wooden Togetsukyo Footbridge Pavilion!
+      drawIsoPrism(ctx, bx + 14, bz + 20, 0, bw - 28, bd - 30, 14, "#3f6212", "#365314", "#1a2e05", camX, camZ, { outline: "#090d16", lineWidth: 1.5 });
+      ctx.save();
+      for (let bi = 0; bi < 16; bi++) {
+        const bkx = bx + 26 + (bi % 8) * Math.round((bw - 52) / 7);
+        const bkz = bz + 28 + Math.floor(bi / 8) * 66;
+        const b0 = projectIso(bkx, bkz, 14, camX, camZ);
+        const b1 = projectIso(bkx + Math.sin(time * 0.002 + bi) * 5, bkz, 198 + (bi % 3) * 24, camX, camZ);
+        ctx.strokeStyle = bi % 2 === 0 ? "#22c55e" : "#15803d"; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(b0.sx, b0.sy); ctx.lineTo(b1.sx, b1.sy); ctx.stroke();
+        ctx.strokeStyle = "#86efac"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(b0.sx - 2, b0.sy); ctx.lineTo(b1.sx - 2, b1.sy); ctx.stroke();
+      }
+      ctx.restore();
+      drawIsoPrism(ctx, cx - 64, bz + bd - 54, 14, 128, 36, 48, "#78350f", "#b45309", "#451a03", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      drawPlaque(cx, cz, 248, "🎋 ARASHIYAMA 嵐山竹林 • TOGETSUKYO", "#15803d", "#fef08a");
+      return true;
+    }
+
+    if (style === "kyoto_tower") {
+      // 131m White Candle-Spire Kyoto Tower + Steel-Glass Kyoto Station Concourse!
+      drawIsoPrism(ctx, bx + 16, bz + 20, 0, bw - 32, bd - 32, 68, "#cbd5e1", "#e2e8f0", "#64748b", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      const kb = projectIso(cx, cz, 68, camX, camZ);
+      const ko = projectIso(cx, cz, 224, camX, camZ);
+      const kt = projectIso(cx, cz, 310, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#090d16"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(kb.sx - 18, kb.sy); ctx.lineTo(ko.sx - 11, ko.sy); ctx.lineTo(ko.sx + 11, ko.sy); ctx.lineTo(kb.sx + 18, kb.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.ellipse(ko.sx, ko.sy, 28, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(ko.sx, ko.sy - 16); ctx.lineTo(kt.sx, kt.sy); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 330, "🗼 KYOTO TOWER & SHINKANSEN STA. 京都駅", "#dc2626", "#fef08a");
+      return true;
+    }
+
+    // --- BUSAN ---
+    if (style === "busan_haeundae_lct") {
+      // 411m Champagne-Glass LCT Landmark Trio Rising Above Golden Haeundae Crescent Beach!
+      drawIsoPrism(ctx, bx + 10, bz + 12, 0, bw - 20, bd - 18, 12, "#fde68a", "#f59e0b", "#b45309", camX, camZ, { outline: "#090d16", lineWidth: 1.5 });
+      drawIsoPrism(ctx, bx + 26, bz + 26, 12, 74, 68, 174, "#bae6fd", "#38bdf8", "#0284c7", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      drawIsoPrism(ctx, bx + 110, bz + 22, 12, 88, 76, 232, "#fef3c7", "#38bdf8", "#0c4a6e", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      drawIsoPrism(ctx, bx + bw - 98, bz + 30, 12, 72, 66, 192, "#bae6fd", "#0ea5e9", "#0369a1", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      drawPlaque(cx, cz, 236, "🏖️ HAEUNDAE BEACH & LCT 411m 해운대 • BUSAN", "#0284c7", "#fef08a");
+      return true;
+    }
+
+    if (style === "busan_gwangan_bridge") {
+      // Gwangan Diamond Suspension Bridge — Glowing Illuminated White Steel Twin Towers & Cables!
+      drawIsoPrism(ctx, bx + 12, bz + 18, 0, bw - 24, bd - 24, 14, "#0284c7", "#0369a1", "#0c4a6e", camX, camZ, { outline: "#090d16", lineWidth: 1.5 });
+      drawIsoPrism(ctx, bx + 16, bz + 52, 64, bw - 32, 34, 16, "#e2e8f0", "#cbd5e1", "#64748b", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      const pL = projectIso(bx + 76, cz, 212, camX, camZ);
+      const pR = projectIso(bx + bw - 76, cz, 212, camX, camZ);
+      const bL = projectIso(bx + 76, cz, 14, camX, camZ);
+      const bR = projectIso(bx + bw - 76, cz, 14, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = isNight ? "#38bdf8" : "#f8fafc"; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(bL.sx, bL.sy); ctx.lineTo(pL.sx, pL.sy); ctx.moveTo(bR.sx, bR.sy); ctx.lineTo(pR.sx, pR.sy); ctx.stroke();
+      ctx.strokeStyle = isNight ? "#f472b6" : "#fde047"; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(pL.sx, pL.sy); ctx.quadraticCurveTo((pL.sx + pR.sx) * 0.5, (pL.sy + pR.sy) * 0.5 + 88, pR.sx, pR.sy); ctx.stroke();
+      ctx.restore();
+      drawPlaque(cx, cz, 242, "🌉 GWANGAN DIAMOND BRIDGE 광안대교 • BUSAN", "#0284c7", "#fef08a");
+      return true;
+    }
+
+    if (style === "busan_gamcheon") {
+      // Gamcheon Culture Village — Stepped Terraced Rainbow Mosaic of Pastel Hillside Houses!
+      const pal = [["#38bdf8", "#0284c7"], ["#fde047", "#ca8a04"], ["#fb7185", "#e11d48"], ["#4ade80", "#16a34a"], ["#c084fc", "#7c3aed"], ["#fb923c", "#ea580c"]];
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 4; col++) {
+          const idx = (row * 4 + col) % pal.length;
+          const hx = bx + 18 + col * Math.round((bw - 44) / 4);
+          const hz = bz + 20 + row * 42;
+          const hh = 112 - row * 26 + (col % 2) * 14;
+          drawIsoPrism(ctx, hx, hz, 0, Math.round((bw - 56) / 4), 34, hh, pal[idx][0], pal[idx][1], "#334155", camX, camZ, { outline: "#090d16", lineWidth: 1.4 });
+        }
+      }
+      drawPlaque(cx, cz, 198, "🎨 GAMCHEON CULTURE VILLAGE 감천문화마을", "#ec4899", "#fef08a");
+      return true;
+    }
+
+    if (style === "busan_tower_jagalchi") {
+      // Wave-Roofed Jagalchi Live Fish Market + 120m White Busan Tower (Yongdusan)!
+      drawIsoPrism(ctx, bx + 18, bz + 34, 0, bw - 36, bd - 54, 72, "#38bdf8", "#e0f2fe", "#0284c7", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      drawIsoPrism(ctx, cx - 22, bz + 26, 72, 44, 44, 152, "#f8fafc", "#e2e8f0", "#94a3b8", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      drawIsoPrism(ctx, cx - 38, bz + 16, 224, 76, 64, 34, "#dc2626", "#f8fafc", "#cbd5e1", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      drawPlaque(cx, cz, 286, "🗼 BUSAN TOWER & JAGALCHI 자갈치시장", "#0284c7", "#fef08a");
+      return true;
+    }
+
+    // --- HAWAIʻI (HONOLULU / OʻAHU) ---
+    if (style === "hawaii_diamond_head") {
+      // Dramatic Volcanic Tuff Cone Diamond Head Crater (Lēʻahi) + Swaying Waikiki Coconut Palms + Pink Royal Hawaiian & Beachfront Resorts!
+      drawIsoPrism(ctx, bx + 10, bz + 12, 0, bw - 20, bd - 18, 12, "#fde68a", "#facc15", "#ca8a04", camX, camZ, { outline: "#090d16", lineWidth: 1.4 });
+      const mL = projectIso(bx + 16, bz + 42, 12, camX, camZ);
+      const mR = projectIso(bx + bw - 16, bz + 42, 12, camX, camZ);
+      const mPeak1 = projectIso(bx + bw * 0.34, bz + 38, 198, camX, camZ);
+      const mRim = projectIso(bx + bw * 0.56, bz + 38, 156, camX, camZ);
+      const mPeak2 = projectIso(bx + bw * 0.78, bz + 38, 184, camX, camZ);
+      ctx.save();
+      const dhGrad = ctx.createLinearGradient(mPeak1.sx, mPeak1.sy, mL.sx, mL.sy);
+      dhGrad.addColorStop(0, "#15803d"); dhGrad.addColorStop(0.55, "#4d7c0f"); dhGrad.addColorStop(1, "#78350f");
+      ctx.fillStyle = dhGrad; ctx.strokeStyle = "#090d16"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(mL.sx, mL.sy); ctx.lineTo(mPeak1.sx, mPeak1.sy); ctx.lineTo(mRim.sx, mRim.sy); ctx.lineTo(mPeak2.sx, mPeak2.sy); ctx.lineTo(mR.sx, mR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      // Waikiki Beachfront Resort Towers (Moana Surfrider & Pink Royal Hawaiian)
+      drawIsoPrism(ctx, bx + 32, bz + bd - 74, 12, 68, 48, 114, "#f8fafc", "#fef3c7", "#38bdf8", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      drawIsoPrism(ctx, bx + bw - 110, bz + bd - 70, 12, 76, 48, 102, "#f472b6", "#fbcfe8", "#be185d", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      // 4 Lush Tropical Coconut Palm Trees Along Golden Waikiki Beachfront!
+      for (const [px, pz, lean] of [[bx + 22, frontZ - 14, -10], [bx + 114, frontZ - 12, 8], [bx + bw - 122, frontZ - 12, -8], [bx + bw - 22, frontZ - 14, 10]]) {
+        const pb = projectIso(px, pz, 12, camX, camZ);
+        const pt = projectIso(px + lean, pz, 82, camX, camZ);
+        ctx.save();
+        ctx.strokeStyle = "#78350f"; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(pb.sx, pb.sy); ctx.quadraticCurveTo(pb.sx + lean * 0.5, (pb.sy + pt.sy) * 0.5, pt.sx, pt.sy); ctx.stroke();
+        ctx.strokeStyle = "#16a34a"; ctx.lineWidth = 3.5;
+        for (const [fx, fy] of [[-24, -4], [-18, 10], [24, -4], [18, 10], [0, -16]]) {
+          ctx.beginPath(); ctx.moveTo(pt.sx, pt.sy); ctx.quadraticCurveTo(pt.sx + fx * 0.6, pt.sy + fy - 8, pt.sx + fx, pt.sy + fy); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      drawPlaque(cx, cz, 224, "🌋 WAIKIKI BEACH & DIAMOND HEAD • HAWAIʻI", "#06b6d4", "#fef08a");
+      return true;
+    }
+
+    if (style === "hawaii_pearl_harbor") {
+      // Pure White Arched Floating USS Arizona Memorial Spanning Deep Azure Pearl Harbor!
+      drawIsoPrism(ctx, bx + 10, bz + 14, 0, bw - 20, bd - 20, 10, "#0284c7", "#0369a1", "#0c4a6e", camX, camZ, { outline: "#090d16", lineWidth: 1.4 });
+      drawIsoPrism(ctx, bx + 44, bz + 44, 10, bw - 88, 64, 58, "#ffffff", "#f1f5f9", "#cbd5e1", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      // Memorial Flagpole
+      const fpB = projectIso(cx, cz, 68, camX, camZ);
+      const fpT = projectIso(cx, cz, 168, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(fpB.sx, fpB.sy); ctx.lineTo(fpT.sx, fpT.sy); ctx.stroke();
+      ctx.fillStyle = "#dc2626"; ctx.fillRect(fpT.sx, fpT.sy, 26, 15);
+      ctx.fillStyle = "#1d4ed8"; ctx.fillRect(fpT.sx, fpT.sy, 11, 8);
+      ctx.restore();
+      drawPlaque(cx, cz, 200, "⚓ PEARL HARBOR • USS ARIZONA MEMORIAL", "#1d4ed8", "#fef08a");
+      return true;
+    }
+
+    if (style === "hawaii_iolani_palace") {
+      // Royal Hawaiian American-Florentine ʻIolani Palace + Four Corner Pavilions + Golden King Kamehameha Statue!
+      drawIsoPrism(ctx, bx + 20, bz + 26, 0, bw - 40, bd - 44, 112, "#475569", "#fef3c7", "#d6d3d1", camX, camZ, { outline: "#090d16", lineWidth: 1.8 });
+      for (const [px, pz] of [[bx + 20, bz + 26], [bx + bw - 68, bz + 26], [bx + 20, bz + bd - 66], [bx + bw - 68, bz + bd - 66]]) {
+        drawIsoPrism(ctx, px, pz, 112, 48, 44, 44, "#334155", "#fde68a", "#b45309", camX, camZ, { outline: "#090d16", lineWidth: 1.5 });
+      }
+      // Golden King Kamehameha Statue in front courtyard
+      drawIsoPrism(ctx, cx - 12, frontZ - 26, 0, 24, 24, 52, "#fde047", "#eab308", "#92400e", camX, camZ, { outline: "#090d16", lineWidth: 1.4 });
+      drawPlaque(cx, cz, 198, "🏛️ ʻIOLANI ROYAL PALACE • HONOLULU", "#ca8a04", "#fef08a");
+      return true;
+    }
+
+    if (style === "hawaii_north_shore") {
+      // Iconic Turquoise Curling Banzai Pipeline Surf Barrel + Haleʻiwa Wooden Surf Town!
+      drawIsoPrism(ctx, bx + 10, bz + 12, 0, bw - 20, bd - 20, 10, "#fde68a", "#06b6d4", "#0284c7", camX, camZ, { outline: "#090d16", lineWidth: 1.4 });
+      // Giant Curling Turquoise Pipeline Wave!
+      const wL = projectIso(bx + 28, bz + 44, 12, camX, camZ);
+      const wR = projectIso(bx + bw - 28, bz + 44, 12, camX, camZ);
+      const wTop = projectIso(cx, bz + 34, 152, camX, camZ);
+      ctx.save();
+      const wGrad = ctx.createLinearGradient(wTop.sx, wTop.sy, wL.sx, wL.sy);
+      wGrad.addColorStop(0, "#e0f2fe"); wGrad.addColorStop(0.35, "#06b6d4"); wGrad.addColorStop(1, "#0369a1");
+      ctx.fillStyle = wGrad; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(wL.sx, wL.sy); ctx.quadraticCurveTo(wTop.sx - 68, wTop.sy - 20, wTop.sx + 48, wTop.sy + 14); ctx.quadraticCurveTo(wTop.sx - 12, wTop.sy + 26, wR.sx, wR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      // Haleʻiwa Surf Shack & Colorful Surfboards!
+      drawIsoPrism(ctx, bx + 42, bz + bd - 68, 10, 124, 48, 62, "#f97316", "#fef3c7", "#b45309", camX, camZ, { outline: "#090d16", lineWidth: 1.6 });
+      drawPlaque(cx, cz, 198, "🏄 NORTH SHORE BANZAI PIPELINE • HALEʻIWA", "#06b6d4", "#fef08a");
+      return true;
+    }
+
     return false;
   }
 
@@ -24076,6 +25249,333 @@
     ctx.restore();
   }
 
+  // =========================================================================
+  // DOWNTOWN VANCOUVER: "VANCOUVERISM" EMERALD-GLASS SKYSCRAPER SKYLINE
+  // (Harbour Centre UFO Lookout 177m, Living Shangri-La 201m, One Wall Centre 158m,
+  //  The Butterfly 188m, Vancouver House 151m, TELUS Garden 136m & Coal Harbour Point Towers!)
+  // =========================================================================
+  function drawIsoVancouverSkyscraper3D(ctx, wx, wz, lenX, lenZ, heightY, opts, camX, camZ, time) {
+    const Z = window.ZCR || {};
+    const o = opts || {};
+    const isNight = Boolean(o.isNight);
+    const kind = o.kind || "emerald_point";
+    const th = heightY || 340;
+    const cPt = projectIso(wx + lenX * 0.5, wz + lenZ * 0.5, th * 0.5, camX, camZ);
+    const zp = getZoomCullPad();
+    if (cPt.sx < -440 - zp.x || cPt.sx > VIEW_W + 440 + zp.x || cPt.sy < -440 - zp.y || cPt.sy > VIEW_H + 440 + zp.y) return;
+
+    // Clean Downtown Vancouver granite sidewalk plaza apron strictly under THIS tower (walkable alleys between towers!)
+    const p0 = projectIso(wx - 3, wz - 3, 1.0, camX, camZ), p1 = projectIso(wx + lenX + 3, wz - 3, 1.0, camX, camZ);
+    const p2 = projectIso(wx + lenX + 3, wz + lenZ + 3, 1.0, camX, camZ), p3 = projectIso(wx - 3, wz + lenZ + 3, 1.0, camX, camZ);
+    ctx.save();
+    ctx.fillStyle = "#cbd5e1"; ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    const drawVanPlaque = (label, borderCol = "#14b8a6", textCol = "#ccfbf1") => {
+      if (!label || !Z.drawRoundedBox || !Z.drawCrispText) return;
+      const camZoom = getCameraZoom();
+      const pt = projectIso(wx + lenX * 0.5, wz + lenZ * 0.5, camZoom < 0.72 ? th + 24 : Math.min(th + 18, 256), camX, camZ);
+      const pw = Math.min(224, Math.max(114, label.length * 6.7 + 18));
+      Z.drawRoundedBox(ctx, pt.sx - pw * 0.5, pt.sy - 10, pw, 20, 5, "rgba(15, 23, 42, 0.90)", borderCol, 1.6);
+      Z.drawCrispText(ctx, label, pt.sx, pt.sy + 3.5, { size: 9.5, align: "center", family: Z.FONT_MONO, color: textCol, outline: null });
+    };
+
+    const drawGlassFloorBands = (x0, z0, w0, d0, yStart, yEnd, stepY, col, lw = 1.5) => {
+      ctx.save();
+      const fz = z0 + d0 - 0.8;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = lw;
+      for (let yy = yStart; yy < yEnd; yy += stepY) {
+        const a = projectIso(x0 + 1.5, fz, yy, camX, camZ);
+        const b = projectIso(x0 + w0 - 1.5, fz, yy, camX, camZ);
+        const c = projectIso(x0 + w0 - 1.5, z0 + 1.5, yy, camX, camZ);
+        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.lineTo(c.sx, c.sy); ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    if (kind === "harbour_centre") {
+      // === HARBOUR CENTRE & VANCOUVER LOOKOUT (177m): CONCRETE-GLASS SHAFT + ICONIC WHITE UFO REVOLVING OBSERVATORY SAUCER & SPIRE! ===
+      const shaftH = Math.round(th * 0.82);
+      drawIsoTexturedBox(ctx, wx, wz, 0, lenX, lenZ, 48, {
+        topMat: "#cbd5e1", wallUMat: "#d6d3d1", wallVMat: "#78716c", windows: true, doorCenterX: o.doorCenterX || null, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, wx + 4, wz + 4, 48, lenX - 8, lenZ - 8, shaftH - 48, {
+        topMat: "#e2e8f0", wallUMat: "#0f766e", wallVMat: "#134e4a", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      drawGlassFloorBands(wx + 4, wz + 4, lenX - 8, lenZ - 8, 72, shaftH - 8, 28, "rgba(226, 232, 240, 0.72)", 1.6);
+      // Iconic Revolving UFO Observation Deck ("Vancouver Lookout") + Red/White Spire!
+      const ufoNeck = projectIso(wx + lenX * 0.5, wz + lenZ * 0.5, shaftH + 14, camX, camZ);
+      const ufoMid  = projectIso(wx + lenX * 0.5, wz + lenZ * 0.5, shaftH + 34, camX, camZ);
+      const ufoTop  = projectIso(wx + lenX * 0.5, wz + lenZ * 0.5, shaftH + 48, camX, camZ);
+      const spireT  = projectIso(wx + lenX * 0.5, wz + lenZ * 0.5, th + 36, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#94a3b8"; ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.6;
+      ctx.fillRect(ufoNeck.sx - 12, ufoMid.sy, 24, ufoNeck.sy - ufoMid.sy + 4);
+      // White UFO Saucer Underside & Panoramic Blue-Lit Window Belt!
+      ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#334155"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.ellipse(ufoMid.sx, ufoMid.sy + 5, 42, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isNight ? "#38bdf8" : "#0284c7";
+      ctx.beginPath(); ctx.ellipse(ufoMid.sx, ufoMid.sy - 1, 38, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(ufoTop.sx, ufoTop.sy + 6, 36, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Red/White Broadcast Needle Spire + Blinking Aviation Beacon
+      ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 3.0;
+      ctx.beginPath(); ctx.moveTo(ufoTop.sx, ufoTop.sy + 4); ctx.lineTo(spireT.sx, spireT.sy); ctx.stroke();
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath(); ctx.arc(spireT.sx, spireT.sy, 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawVanPlaque(o.label || "🛸 HARBOUR CENTRE LOOKOUT • 177m", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    if (kind === "shangri_la") {
+      // === LIVING SHANGRI-LA VANCOUVER (201m — TALLEST SKYSCRAPER IN VANCOUVER! EMERALD-TEAL GLASS + WHITE ARCHITECTURAL FINS!) ===
+      drawIsoTexturedBox(ctx, wx, wz, 0, lenX, lenZ, 50, {
+        topMat: "#0f766e", wallMat: "modern_glass", windows: true, doorCenterX: o.doorCenterX || null, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, wx + 2, wz + 2, 50, lenX - 4, lenZ - 4, Math.round(th * 0.66), {
+        topMat: "#2dd4bf", wallUMat: "#0d9488", wallVMat: "#0f3d4c", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      const midH = 50 + Math.round(th * 0.66);
+      drawIsoTexturedBox(ctx, wx + 7, wz + 6, midH, lenX - 14, lenZ - 12, Math.max(40, th - midH), {
+        topMat: "#f8fafc", wallUMat: "#14b8a6", wallVMat: "#115e59", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      drawGlassFloorBands(wx + 2, wz + 2, lenX - 4, lenZ - 4, 76, midH, 26, "rgba(240, 253, 250, 0.72)", 1.5);
+      // Glowing Vertical Seafoam Architectural Spine & Rooftop Crown
+      const sp0 = projectIso(wx + lenX * 0.5, wz + lenZ - 0.5, 52, camX, camZ);
+      const sp1 = projectIso(wx + lenX * 0.5, wz + lenZ - 0.5, th + 14, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = isNight ? "#5eead4" : "#f8fafc"; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(sp0.sx, sp0.sy); ctx.lineTo(sp1.sx, sp1.sy); ctx.stroke();
+      ctx.restore();
+      drawVanPlaque(o.label || "🏙️ LIVING SHANGRI-LA • 201m", "#2dd4bf", "#ccfbf1");
+      return;
+    }
+
+    if (kind === "one_wall") {
+      // === ONE WALL CENTRE (158m): ICONIC TWO-TONE VANCOUVER SKYSCRAPER (DARK SAPPHIRE LOWER 2/3 -> BRIGHT ICE-SILVER UPPER 1/3!) ===
+      const splitH = Math.round(th * 0.64);
+      drawIsoTexturedBox(ctx, wx, wz, 0, lenX, lenZ, 44, {
+        topMat: "#1e3a8a", wallMat: "modern_glass", windows: true, doorCenterX: o.doorCenterX || null, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, wx + 2, wz + 2, 44, lenX - 4, lenZ - 4, splitH - 44, {
+        topMat: "#0f172a", wallUMat: "#1e3a8a", wallVMat: "#0f172a", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, wx + 4, wz + 4, splitH, lenX - 8, lenZ - 8, th - splitH, {
+        topMat: "#f8fafc", wallUMat: "#bae6fd", wallVMat: "#38bdf8", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      drawGlassFloorBands(wx + 2, wz + 2, lenX - 4, lenZ - 4, 68, th - 6, 26, "rgba(248, 250, 252, 0.58)", 1.3);
+      drawVanPlaque(o.label || "🏙️ ONE WALL CENTRE • 158m", "#38bdf8", "#e0f2fe");
+      return;
+    }
+
+    if (kind === "vancouver_house") {
+      // === VANCOUVER HOUSE (151m — BJARKE INGELS): FAMOUS INVERTED-TWIST FLARING HONEYCOMB GLASS SKYSCRAPER! ===
+      const tiers = [
+        { y: 0,   h: 88,  ins: 10, u: "#334155", v: "#1e293b" },
+        { y: 88,  h: 92,  ins: 6,  u: "#0f766e", v: "#134e4a" },
+        { y: 180, h: 92,  ins: 1,  u: "#14b8a6", v: "#0f766e" },
+        { y: 272, h: Math.max(46, th - 272), ins: -5, u: "#e2e8f0", v: "#38bdf8" }
+      ];
+      for (let ti = 0; ti < tiers.length; ti++) {
+        const t = tiers[ti];
+        drawIsoTexturedBox(ctx, wx + t.ins, wz + Math.max(0, t.ins * 0.5), t.y, lenX - t.ins * 2, lenZ - Math.max(0, t.ins), t.h, {
+          topMat: ti === tiers.length - 1 ? "#f8fafc" : "#0d9488",
+          wallUMat: t.u, wallVMat: t.v, windows: true,
+          doorCenterX: ti === 0 ? (o.doorCenterX || null) : null, isNight, shadow: ti === 0
+        }, camX, camZ);
+      }
+      drawGlassFloorBands(wx - 4, wz, lenX + 8, lenZ, 196, th - 8, 22, "rgba(251, 191, 36, 0.72)", 1.5);
+      drawVanPlaque(o.label || "🏙️ VANCOUVER HOUSE • 151m", "#f59e0b", "#fef3c7");
+      return;
+    }
+
+    if (kind === "butterfly" || kind === "telus_garden") {
+      const isTelus = kind === "telus_garden";
+      drawIsoTexturedBox(ctx, wx, wz, 0, lenX, lenZ, 48, {
+        topMat: isTelus ? "#16a34a" : "#e2e8f0", wallMat: "modern_glass", windows: true, doorCenterX: o.doorCenterX || null, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, wx + 3, wz + 3, 48, lenX - 6, lenZ - 6, th - 48, {
+        topMat: isTelus ? "#4ade80" : "#ffffff",
+        wallUMat: isTelus ? "#0d9488" : "#e2e8f0",
+        wallVMat: isTelus ? "#155e75" : "#64748b",
+        windows: true, isNight, shadow: false
+      }, camX, camZ);
+      drawGlassFloorBands(wx + 3, wz + 3, lenX - 6, lenZ - 6, 72, th - 8, 24, isTelus ? "rgba(74, 222, 128, 0.78)" : "rgba(255, 255, 255, 0.90)", 1.8);
+      if (isTelus) {
+        // TELUS Garden signature cantilevered glass cube + rooftop solar pergola canopy!
+        drawIsoTexturedBox(ctx, wx - 4, wz + 8, 120, lenX + 8, lenZ - 14, 52, {
+          topMat: "#22c55e", wallUMat: "#38bdf8", wallVMat: "#0369a1", windows: true, isNight, shadow: false
+        }, camX, camZ);
+      }
+      drawVanPlaque(o.label || (isTelus ? "🌿 TELUS GARDEN • 136m" : "🦋 THE BUTTERFLY • 188m"), isTelus ? "#4ade80" : "#e2e8f0", "#f8fafc");
+      return;
+    }
+
+    // === SIGNATURE "VANCOUVERISM" EMERALD/SEAFOAM GLASS POINT-TOWER ON URBAN PODIUM! ===
+    const tint = o.glassTint || "emerald";
+    const pal = tint === "sapphire"
+      ? { u: "#0284c7", v: "#0c4a6e", top: "#7dd3fc", band: "rgba(224, 242, 254, 0.78)" }
+      : tint === "silver"
+      ? { u: "#64748b", v: "#334155", top: "#f8fafc", band: "rgba(241, 245, 249, 0.80)" }
+      : { u: "#0d9488", v: "#115e59", top: "#5eead4", band: "rgba(240, 253, 250, 0.80)" };
+    // Ground-level urban glass podium (y = 0..44) with landscaped terrace setback!
+    drawIsoTexturedBox(ctx, wx, wz, 0, lenX, lenZ, 44, {
+      topMat: "#22c55e", wallMat: "modern_glass", windows: true, doorCenterX: o.doorCenterX || null, isNight, shadow: true
+    }, camX, camZ);
+    // Slender Point-Tower Glass Shaft rising high above the podium (y = 44..th)!
+    drawIsoTexturedBox(ctx, wx + 4, wz + 4, 44, lenX - 8, lenZ - 8, th - 44, {
+      topMat: pal.top, wallUMat: pal.u, wallVMat: pal.v, windows: true, isNight, shadow: false
+    }, camX, camZ);
+    // Crisp White Concrete Horizontal Slab Balconies (unmistakable Vancouverism signature!)
+    drawGlassFloorBands(wx + 4, wz + 4, lenX - 8, lenZ - 8, 68, th - 8, 24, pal.band, 1.6);
+    // Mechanical Glass Penthouse Crown Lantern
+    drawIsoTexturedBox(ctx, wx + 12, wz + 10, th, Math.max(24, lenX - 24), Math.max(18, lenZ - 20), 22, {
+      topMat: "#f8fafc", wallUMat: isNight ? "#5eead4" : "#bae6fd", wallVMat: pal.v, shadow: false, relief: false
+    }, camX, camZ);
+    drawVanPlaque(o.label || "🏙️ VANCOUVER TOWER", pal.top, "#e0f2fe");
+  }
+
+  // =========================================================================
+  // MONUMENTAL VANCOUVER WATERFRONT ARCHITECTURE OVER BURRARD INLET:
+  //   1) VANCOUVER CONVENTION CENTRE WEST (6-Acre Living Green Roof, Sloped Coastal
+  //      Glass Walls Hovering Over Burrard Inlet, BC Douglas Fir Soffits & 2010 Olympic Cauldron!)
+  //   2) CANADA PLACE & VANCOUVER CONVENTION CENTRE EAST (5 Soaring White Fabric Sails,
+  //      Pan Pacific Hotel Tower & Cruise Ship Berth!)
+  //   3) COAL HARBOUR HARBOUR AIR SEAPLANE MARINA!
+  // =========================================================================
+  function drawIsoVancouverWaterfront3D(ctx, kind, bx, bz, bw, bd, opts, camX, camZ, time) {
+    const Z = window.ZCR || {};
+    const o = opts || {};
+    const isNight = Boolean(o.isNight);
+    const cx = bx + bw * 0.5;
+    const cz = bz + bd * 0.5;
+    const cPt = projectIso(cx, cz, 50, camX, camZ);
+    const zp = getZoomCullPad();
+    if (cPt.sx < -420 - zp.x || cPt.sx > VIEW_W + 420 + zp.x || cPt.sy < -420 - zp.y || cPt.sy > VIEW_H + 420 + zp.y) return;
+
+    if (kind === "convention_west") {
+      // 1) Marine Concrete Pilings & Cantilevered Waterfront Deck Hovering Over Burrard Inlet!
+      drawIsoTexturedBox(ctx, bx + 4, bz + 8, -10, bw - 8, bd - 12, 18, {
+        topMat: "#cbd5e1", wallUMat: "#64748b", wallVMat: "#334155", shadow: true, relief: false
+      }, camX, camZ);
+      // 2) Floor-to-Ceiling Sloped Coastal Glass Curtain Walls + Warm BC Douglas Fir Timber Interior Glow!
+      drawIsoTexturedBox(ctx, bx + 16, bz + 18, 8, bw - 92, bd - 34, 68, {
+        topMat: "#b45309", wallUMat: isNight ? "#fbbf24" : "#38bdf8", wallVMat: "#0369a1", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      // Warm BC Douglas Fir Wood Cantilevered Eave Underside!
+      drawIsoTexturedBox(ctx, bx + 6, bz + 12, 72, bw - 74, bd - 20, 10, {
+        topMat: "#d97706", wallUMat: "#b45309", wallVMat: "#78350f", shadow: false, relief: false
+      }, camX, camZ);
+      // 3) ICONIC 6-ACRE SLOPING LIVING GREEN ROOF (Largest Living Roof in Canada — Layered Coastal Native Grasses & Wildflowers!)
+      const g0 = projectIso(bx + 6, bz + 12, 104, camX, camZ);
+      const g1 = projectIso(bx + bw - 68, bz + 12, 92, camX, camZ);
+      const g2 = projectIso(bx + bw - 68, bz + bd - 12, 64, camX, camZ);
+      const g3 = projectIso(bx + 6, bz + bd - 12, 78, camX, camZ);
+      ctx.save();
+      const roofGrad = ctx.createLinearGradient(g0.sx, g0.sy, g2.sx, g2.sy);
+      roofGrad.addColorStop(0, "#4d7c0f"); roofGrad.addColorStop(0.45, "#65a30d"); roofGrad.addColorStop(0.8, "#16a34a"); roofGrad.addColorStop(1, "#15803d");
+      ctx.fillStyle = roofGrad; ctx.strokeStyle = "#ecfccb"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(g0.sx, g0.sy); ctx.lineTo(g1.sx, g1.sy); ctx.lineTo(g2.sx, g2.sy); ctx.lineTo(g3.sx, g3.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Living Roof Coastal Meadow Ribbons & Skylight Strips
+      ctx.strokeStyle = "rgba(254, 240, 138, 0.55)"; ctx.lineWidth = 1.6;
+      for (let f = 0.25; f <= 0.75; f += 0.25) {
+        ctx.beginPath();
+        ctx.moveTo(g0.sx + (g3.sx - g0.sx) * f, g0.sy + (g3.sy - g0.sy) * f);
+        ctx.lineTo(g1.sx + (g2.sx - g1.sx) * f, g1.sy + (g2.sy - g1.sy) * f);
+        ctx.stroke();
+      }
+      // 4) JACK POOLE PLAZA & 2010 OLYMPIC CAULDRON (4 Leaning Steel-and-Glass Ice Spires + Flickering Golden Olympic Flame!)
+      const clX = bx + bw - 34;
+      const clZ = bz + bd * 0.52;
+      const cBase = projectIso(clX, clZ, 8, camX, camZ);
+      const cTop  = projectIso(clX, clZ, 86, camX, camZ);
+      for (const dx of [-14, -5, 5, 14]) {
+        ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(cBase.sx + dx, cBase.sy); ctx.lineTo(cTop.sx + dx * 0.28, cTop.sy); ctx.stroke();
+      }
+      const flk = Math.sin((time || 0) * 0.008) * 3.5;
+      ctx.fillStyle = "#f97316";
+      ctx.beginPath(); ctx.arc(cTop.sx, cTop.sy - 6, 9 + flk * 0.25, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath(); ctx.arc(cTop.sx, cTop.sy - 7, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      if (Z.drawRoundedBox && Z.drawCrispText) {
+        const pt = projectIso(cx, cz, 152, camX, camZ);
+        const lbl = o.label || "🏛️ VANCOUVER CONVENTION CENTRE WEST • LIVING GREEN ROOF";
+        const pw = Math.max(186, lbl.length * 6.5 + 22);
+        Z.drawRoundedBox(ctx, pt.sx - pw * 0.5, pt.sy - 11, pw, 22, 6, "rgba(15, 23, 42, 0.92)", "#4ade80", 1.8);
+        Z.drawCrispText(ctx, lbl, pt.sx, pt.sy + 4, { size: 10.0, align: "center", family: Z.FONT_MONO, color: "#dcfce7", outline: null });
+      }
+      return;
+    }
+
+    if (kind === "canada_place_east") {
+      // === CANADA PLACE & VANCOUVER CONVENTION CENTRE EAST: CRUISE SHIP PIER + 5 MONUMENTAL WHITE TEFLON SAILS + PAN PACIFIC HOTEL! ===
+      drawIsoTexturedBox(ctx, bx + 6, bz + 12, -10, bw - 12, bd - 18, 22, {
+        topMat: "#f1f5f9", wallUMat: "#0284c7", wallVMat: "#0369a1", shadow: true, relief: false
+      }, camX, camZ);
+      // Pan Pacific Vancouver Waterfront Hotel Glass Tower anchoring the inner shore end of Canada Place!
+      drawIsoTexturedBox(ctx, bx + 18, bz + 16, 12, 92, 68, 126, {
+        topMat: "#e2e8f0", wallUMat: "#0d9488", wallVMat: "#134e4a", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      // Grand Exhibition Hall Deck under the Five Sails
+      drawIsoTexturedBox(ctx, bx + 104, bz + 26, 12, bw - 118, bd - 46, 36, {
+        topMat: "#e2e8f0", wallUMat: "#38bdf8", wallVMat: "#0284c7", windows: true, isNight, shadow: false
+      }, camX, camZ);
+      // 5 Monumental Sculpted White Teflon Fabric Sails crowning Canada Place!
+      ctx.save();
+      for (let i = 0; i < 5; i++) {
+        const sx = bx + 114 + i * 44;
+        const pL = projectIso(sx, bz + bd * 0.52, 48, camX, camZ);
+        const pR = projectIso(sx + 40, bz + bd * 0.52, 48, camX, camZ);
+        const pT = projectIso(sx + 20, bz + bd * 0.44, 154, camX, camZ);
+        const sailGr = ctx.createLinearGradient(pL.sx, pL.sy, pT.sx, pT.sy);
+        sailGr.addColorStop(0, "#cbd5e1"); sailGr.addColorStop(0.5, "#ffffff"); sailGr.addColorStop(1, isNight ? "#bae6fd" : "#ffffff");
+        ctx.fillStyle = sailGr; ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(pL.sx, pL.sy);
+        ctx.quadraticCurveTo(pL.sx + 6, (pL.sy + pT.sy) * 0.54, pT.sx, pT.sy);
+        ctx.quadraticCurveTo(pR.sx - 6, (pR.sy + pT.sy) * 0.54, pR.sx, pR.sy);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+      if (Z.drawRoundedBox && Z.drawCrispText) {
+        const pt = projectIso(cx, cz, 186, camX, camZ);
+        const lbl = o.label || "⛵ CANADA PLACE • CONVENTION CENTRE EAST (5 SAILS)";
+        const pw = Math.max(186, lbl.length * 6.5 + 22);
+        Z.drawRoundedBox(ctx, pt.sx - pw * 0.5, pt.sy - 11, pw, 22, 6, "rgba(15, 23, 42, 0.92)", "#facc15", 1.8);
+        Z.drawCrispText(ctx, lbl, pt.sx, pt.sy + 4, { size: 10.0, align: "center", family: Z.FONT_MONO, color: "#fef08a", outline: null });
+      }
+      return;
+    }
+
+    // === COAL HARBOUR SEAPLANE MARINA (HARBOUR AIR FLOATPLANES!) ===
+    drawIsoTexturedBox(ctx, bx + 18, bz + 34, -8, bw - 36, bd - 56, 14, {
+      topMat: "#92400e", wallUMat: "#78350f", wallVMat: "#451a03", shadow: true, relief: false
+    }, camX, camZ);
+    drawIsoTexturedBox(ctx, bx + 36, bz + 40, 6, 112, 62, 42, {
+      topMat: "#0284c7", wallMat: "modern_glass", windows: true, isNight, shadow: false
+    }, camX, camZ);
+    // Twin Floating Seaplanes docked at Coal Harbour Pier!
+    for (const dx of [174, 246]) {
+      const fp = projectIso(bx + dx, bz + bd * 0.55, 8, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#0369a1"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(fp.sx, fp.sy, 22, 7, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(fp.sx - 18, fp.sy - 12); ctx.lineTo(fp.sx + 18, fp.sy + 12); ctx.stroke();
+      ctx.restore();
+    }
+    if (Z.drawRoundedBox && Z.drawCrispText) {
+      const pt = projectIso(cx, cz, 94, camX, camZ);
+      Z.drawRoundedBox(ctx, pt.sx - 118, pt.sy - 11, 236, 22, 6, "rgba(15, 23, 42, 0.92)", "#38bdf8", 1.8);
+      Z.drawCrispText(ctx, "🛩️ COAL HARBOUR • HARBOUR AIR SEAPLANES", pt.sx, pt.sy + 4, { size: 9.8, align: "center", family: Z.FONT_MONO, color: "#e0f2fe", outline: null });
+    }
+  }
+
   window.ZCR = window.ZCR || {};
   Object.assign(window.ZCR, {
     ISO_U_X,
@@ -24115,6 +25615,8 @@
     drawIsoCityWaterfrontMonument3D,
     drawIsoOerlikonHighRise3D,
     drawIsoAltstettenHighRise3D,
+    drawIsoVancouverSkyscraper3D,
+    drawIsoVancouverWaterfront3D,
     FULL_BLOCK_MONUMENTAL_STYLES,
     drawIsoArchedEntrance,
     drawTrueIsoTram,

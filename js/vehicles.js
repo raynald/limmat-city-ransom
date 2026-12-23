@@ -35,7 +35,8 @@
       color = "#ffffff",
       align = "left",
       outline = "#090d16",
-      outlineWidth = 3.5
+      outlineWidth = 3.5,
+      maxWidth = 0
     } = opts;
     ctx.save();
     ctx.font = `${weight} ${size}px ${family}`;
@@ -44,10 +45,12 @@
     if (outline && outlineWidth > 0) {
       ctx.strokeStyle = outline;
       ctx.lineWidth = outlineWidth;
-      ctx.strokeText(str, x, y);
+      if (maxWidth > 0) ctx.strokeText(str, x, y, maxWidth);
+      else ctx.strokeText(str, x, y);
     }
     ctx.fillStyle = color;
-    ctx.fillText(str, x, y);
+    if (maxWidth > 0) ctx.fillText(str, x, y, maxWidth);
+    else ctx.fillText(str, x, y);
     ctx.restore();
   }
 
@@ -1255,7 +1258,8 @@
     const isShMetroBoard = Boolean(
       stationMode === "sh_metro" ||
         stationMode === "city_metro" ||
-        (reachableGroups.length === 1 && (reachableGroups[0].id === "shanghai_metro" || reachableGroups[0].isCityMetroGroup))
+        stationMode === "yrd_coach" ||
+        (reachableGroups.length > 0 && reachableGroups.every((g) => g.id === "shanghai_metro" || g.isCityMetroGroup))
     );
     const isShanghaiOnly = currentZoneId === 24;
     const isAirportBoard = Boolean(
@@ -1287,9 +1291,19 @@
           (curAirDisplay && curAirDisplay.name.replace(/^✈\s*/, "")) ||
           zShort(currZone)
       : (curShCell && curShCell.subDistrict && curShCell.subDistrict.shortLabel) || zShort(currZone);
+    const activeTabObj = reachableGroups.length > 0 ? reachableGroups[Math.min(transitState.cityTab || 0, reachableGroups.length - 1)] : null;
+    const activeTabId = activeTabObj ? activeTabObj.id : "";
     const headerTitle = isShMetroBoard
       ? isShanghaiOnly
-        ? `🚇 SHANGHAI METRO & MAGLEV • 上海地铁与磁浮 — ${fromLabel}`
+        ? activeTabId === "yrd_coach"
+          ? `🚌 LONG-DISTANCE COACH • 长途汽车客运站 — ${fromLabel}`
+          : activeTabId === "yrd_hsr"
+          ? `🚄 YANGTZE DELTA HSR • 高铁火车站 — ${fromLabel}`
+          : activeTabId === "hangzhou_metro"
+          ? `🚇 HANGZHOU METRO • 杭州地铁 — ${fromLabel}`
+          : activeTabId === "ningbo_metro"
+          ? `🚇 NINGBO METRO • 宁波轨道交通 — ${fromLabel}`
+          : `🚇 SHANGHAI METRO & MAGLEV • 上海地铁与磁浮 — ${fromLabel}`
         : `${(cityMetroMeta && cityMetroMeta.title) || "🚇 LOCAL CITY METRO"} — ${fromLabel}`
       : isAirportBoard
       ? `✈ INT'L AIRPORT DEPARTURES • 国际航班 — ${fromLabel}`
@@ -1317,9 +1331,17 @@
     const walletStr = fmtM(player.chf);
     const bannerTitle = isShMetroBoard
       ? isShanghaiOnly
-        ? `🚇 SHANGHAI METRO, MAGLEV & 7 HSR HUBS • ALL 22 LINES  •  WALLET: ${walletStr}`
+        ? activeTabId === "hangzhou_metro"
+          ? `🚇 HANGZHOU METRO • 杭州地铁 ALL 13 LINES (仅限杭州市内)  •  WALLET: ${walletStr}`
+          : activeTabId === "ningbo_metro"
+          ? `🚇 NINGBO RAIL TRANSIT • 宁波轨道交通 ALL 10 LINES (含宁慈线 • 仅限宁波/慈溪)  •  WALLET: ${walletStr}`
+          : activeTabId === "yrd_hsr"
+          ? `🚄 YANGTZE DELTA HSR • 沪杭 / 杭甬 / 通苏嘉甬高铁 (仅限高铁火车站上下 • 350 km/h)  •  WALLET: ${walletStr}`
+          : activeTabId === "yrd_coach"
+          ? `🚌 LONG-DISTANCE COACH • 长途汽车客运站 (上海南站/杭州/慈溪/前湾东方神画/湿地公园/宁波)  •  WALLET: ${walletStr}`
+          : `🚇 SHANGHAI METRO & MAGLEV • ALL 22 LINES (7 HSR HUBS • 仅限上海市内)  •  WALLET: ${walletStr}`
         : currentZoneId === 124
-        ? `🚇 BEIJING SUBWAY, 2 AIRPORTS (PEK/PKX) & 7 HSR HUBS • ALL 27 LINES  •  WALLET: ${walletStr}`
+        ? `🚇 BEIJING SUBWAY, 2 AIRPORTS (PEK/PKX), 7 HSR HUBS & GREAT WALL • ALL 27 LINES  •  WALLET: ${walletStr}`
         : `🚇 ${currZone.city} METRO & RAPID TRANSIT  •  WALLET: ${walletStr}`
       : isAirportBoard
       ? `✈ INTERNATIONAL FLIGHT DEPARTURES  •  WALLET: ${walletStr}`
@@ -1329,39 +1351,52 @@
       color: "#fde047",
       outline: null
     });
-    text(
-      ctx,
-      isShMetroBoard
+    const yrdBoardHint =
+      isShMetroBoard && isShanghaiOnly
+        ? activeTabId === "yrd_coach"
+          ? "长途汽车客运大巴直达各长途汽车站 (经G60/杭州湾跨海大桥/胜陆高架) • 按 [ENTER] 发车！"
+          : activeTabId === "yrd_hsr"
+          ? "复兴号高铁仅限高铁火车站之间上下车 (慈溪仅慈溪站1座高铁站) • 按 [ENTER] 发车！"
+          : activeTabId === "hangzhou_metro"
+          ? "杭州地铁仅限杭州市内 • 前往上海/宁波/慈溪/前湾请先至【杭州东站/杭州南站】换乘高铁或长途汽车！"
+          : activeTabId === "ningbo_metro"
+          ? "宁波地铁仅限宁波/慈溪 • 前往上海/杭州/前湾东方神画/湿地公园请至【宁波站/慈溪站】换乘高铁或长途汽车！"
+          : "上海地铁仅限上海市内 • 前往杭州/宁波/慈溪/前湾东方神画请至【上海虹桥站/上海南站】换乘高铁或长途汽车！"
+        : isShMetroBoard
         ? "Select any district & line below • Press [ENTER] to board directly!"
         : isAirportBoard
         ? "Direct flights between international airports worldwide • Press [ENTER] to board!"
-        : "Pick a region & station below • Press [Q] to switch mode • [ENTER] to depart!",
-      80,
-      132,
-      { size: 10.8, color: "#cbd5e1", outline: null }
-    );
+        : "Pick a region & station below • Press [Q] to switch mode • [ENTER] to depart!";
+    text(ctx, yrdBoardHint, 80, 132, { size: 10.6, color: "#cbd5e1", outline: null });
 
     rbox(ctx, 936, 90, 286, 50, 10, "#15803d", "#fde047", 2.5);
     const lottoCostStr = fmtM(10, { prettyPrice: true });
     const lottoMaxStr = fmtM(600, { prettyPrice: true });
-    text(ctx, isAirportBoard ? `🍀 [L] DUTY-FREE LOTTO — ${lottoCostStr}` : isShMetroBoard ? `🍀 [L] LUCKY TICKET — ${lottoCostStr}` : `🍀 [L] SWISSLOS — ${lottoCostStr}`, 1079, 114, {
+    const isSwissLotto = Boolean(currZone && (currZone.country === "CH" || (!currZone.country && currZone.id <= 110 && ![21,22,23,24,25,26,27,35,36,37,38,39].includes(currZone.id))));
+    text(ctx, isAirportBoard ? `🍀 [L] DUTY-FREE LOTTO — ${lottoCostStr}` : !isSwissLotto || isShMetroBoard ? `🍀 [L] LUCKY TICKET — ${lottoCostStr}` : `🍀 [L] SWISSLOS — ${lottoCostStr}`, 1079, 114, {
       size: 13.0,
       align: "center",
       color: "#fde047",
       outline: null
     });
-    text(ctx, `Scratch Subito! Win up to ${lottoMaxStr}!`, 1079, 132, { size: 10.5, align: "center", color: "#ffffff", outline: null });
+    text(ctx, isSwissLotto && !isAirportBoard && !isShMetroBoard ? `Scratch Subito! Win up to ${lottoMaxStr}!` : `Instant Scratch Ticket! Win up to ${lottoMaxStr}!`, 1079, 132, { size: 10.5, align: "center", color: "#ffffff", outline: null, maxWidth: 270 });
 
     // LEFT SIDEBAR + RIGHT PANE: ONLY DIRECTLY REACHABLE REGIONS & DESTINATIONS FOR THIS STATION!
-    const getModesFor = (zObj) => {
-      if (zObj && zObj.shDistrictId) return stationMode === "bus" ? ["bus"] : ["sbb", "bus", "taxi"];
+    const getModesFor = (zObj, grpObj = activeTabObj) => {
+      if (zObj && zObj.shDistrictId) {
+        if (grpObj && grpObj.forcedMode) return [grpObj.forcedMode];
+        if (stationMode === "bus" || stationMode === "yrd_coach") return ["bus"];
+        return ["sbb", "bus", "taxi"];
+      }
       const toId = typeof zObj === "object" && zObj !== null ? zObj.id : zObj;
       return window.ZCR.getStationFilteredModes
         ? window.ZCR.getStationFilteredModes(currentZoneId, toId, stationMode)
         : getRouteTransportInfo(currentZoneId, toId).validModes;
     };
-    const getFareFor = (zObj, mKey) => {
+    const getFareFor = (zObj, mKey, grpObj = activeTabObj) => {
       if (zObj && zObj.shDistrictId) {
+        if (grpObj && grpObj.isHsrGroup) return 28;
+        if (grpObj && grpObj.isCoachGroup) return 18;
         return mKey === "taxi" ? 12 : mKey === "bus" ? 3 : 6;
       }
       return computeSwissFare(currentZoneId, zObj.id, mKey, player);
@@ -1387,14 +1422,16 @@
         text(ctx, `${gLabel(cg)} (${cg.zones.length})`, 182, cy + (tabH < 42 ? Math.round(tabH * 0.64) : Math.min(23, Math.round(tabH * 0.46))), {
           size: tabH < 42 ? 12.5 : 14,
           align: "center",
-          color: "#ffffff"
+          color: "#ffffff",
+          maxWidth: 230
         });
         if (tabH >= 42) {
           text(ctx, gAgency(cg), 182, cy + Math.min(41, Math.round(tabH * 0.78)), {
             size: 10.5,
             align: "center",
             color: active ? "#fef08a" : "#94a3b8",
-            outline: null
+            outline: null,
+            maxWidth: 230
           });
         }
       });
@@ -1468,11 +1505,16 @@
         const visitTag = isVisited ? "  ✓" : "  ✨NEW";
         const missionTag = !z.shDistrictId && missionFocusId === z.id ? "  ★ MISSION TARGET" : visitTag;
 
+        const shortTxt = zShort(z);
+        const cityTxt = z.city || currZone.city || "";
+        const hasCityAlready = cityTxt && shortTxt.toUpperCase().includes(cityTxt.toUpperCase());
         const rowTitle = airDisplay
           ? airDisplay.name
           : z.shDistrictId
-          ? `${zShort(z)} (${z.city || currZone.city})`
-          : `${zShort(z)} (${z.city})`;
+          ? `${shortTxt} (${cityTxt})`
+          : hasCityAlready
+          ? shortTxt
+          : `${shortTxt} (${cityTxt})`;
         const rowSub = airDisplay ? airDisplay.subtitle : zSub(z);
 
         text(ctx, `${selected ? "► " : ""}${rowTitle}${cantonBadge}${missionTag}`, 374, ry + (compact ? 21 : 24), {
@@ -1483,12 +1525,26 @@
           size: compact ? 11.5 : 12.5,
           weight: "600",
           color: "#cbd5e1",
-          outline: null
+          outline: null,
+          maxWidth: 700
         });
 
+        const getContextualModeShort = (mKey, destZ) => {
+          if (mKey === "euro_rail" && destZ) {
+            const pairIds = [currentZoneId, destZ.id];
+            if (pairIds.some((id) => [26, 155, 156].includes(id))) return "SHINKANSEN";
+            if (pairIds.some((id) => [39, 157].includes(id))) return "KORAIL KTX";
+            if (pairIds.every((id) => [35, 113, 154].includes(id)) || pairIds.some((id) => [35, 113, 154].includes(id))) return "DB ICE";
+            if (pairIds.some((id) => [111, 112].includes(id))) return "FRECCIAROSSA";
+            if (pairIds.some((id) => [114, 115].includes(id))) return "RENFE AVE";
+            if (pairIds.some((id) => id === 123)) return "RAILJET";
+            if (pairIds.some((id) => [117, 118, 119].includes(id))) return "SJ / VY";
+          }
+          return (TRANSIT_MODES[mKey] && TRANSIT_MODES[mKey].short) || mKey;
+        };
         const modeSummary = z.shDistrictId
           ? `🚇 ${z.shortLinePreview || z.linePreview || "M2"}`
-          : zModes.map((m) => TRANSIT_MODES[m].short).join(" / ");
+          : zModes.map((m) => getContextualModeShort(m, z)).join(" / ");
         text(ctx, modeSummary, 1072, ry + (compact ? 21 : 24), { size: 11.2, align: "right", color: "#7dd3fc", outline: null });
 
         const priceStr = fare === 0 ? t("transitFree") : fmtM(fare, { prettyPrice: true });
@@ -1517,7 +1573,9 @@
       // Official Color-Coded Rapid Transit / Metro Line Strip (All World Cities + SF Bay Area BART/Muni/Caltrain/VTA + Zürich S-Bahn/VBZ!)
       let stripLines = null;
       if ((group.id === "shanghai_metro" || group.isCityMetroGroup) && window.ZCR.getCityMetroLines) {
-        stripLines = window.ZCR.getCityMetroLines(currentZoneId);
+        stripLines = Array.isArray(group.metroLines) && group.metroLines.length > 0
+          ? group.metroLines
+          : window.ZCR.getCityMetroLines(currentZoneId);
       } else if (group.id === "USA_BAY") {
         stripLines = [
           { code: "BART_Y", num: "YEL", color: "#facc15" },
@@ -1608,15 +1666,28 @@
             : mKey === "bus"
             ? isShanghaiOnly ? "🚌 SH-BUS" : "🚌 LOCAL BUS"
             : isShanghaiOnly ? "🚕 SH-TAXI" : "🚕 CITY TAXI"
+          : mKey === "euro_rail" && targetZone
+          ? [26, 155, 156].includes(currentZoneId) || [26, 155, 156].includes(targetZone.id)
+            ? "🚅 SHINKANSEN"
+            : [39, 157].includes(currentZoneId) || [39, 157].includes(targetZone.id)
+            ? "🚄 KORAIL KTX"
+            : [35, 113, 154].includes(currentZoneId) || [35, 113, 154].includes(targetZone.id)
+            ? "🚄 DB ICE"
+            : [111, 112].includes(currentZoneId) || [111, 112].includes(targetZone.id)
+            ? "🚄 FRECCIAROSSA"
+            : [114, 115].includes(currentZoneId) || [114, 115].includes(targetZone.id)
+            ? "🚄 RENFE AVE"
+            : m.short
           : m.short;
         const btnBg = isSel ? (targetZone.shDistrictId && mKey === "sbb" && bestShLine ? bestShLine.color : m.badgeColor) : "#1e293b";
 
         rbox(ctx, mx, 574, slotW, 48, 8, btnBg, isSel ? "#fde047" : "#64748b", isSel ? 3 : 1.5);
-        const modePriceStr = mFare === 0 ? t("transitFree") : fmtM(mFare, { prettyPrice: true, compact: true });
+        const modePriceStr = mFare === 0 ? t("transitFree") : fmtM(mFare, { prettyPrice: true });
         text(ctx, `${modeLbl}: ${modePriceStr}`, mx + slotW / 2, 604, {
           size: modePriceStr.length > 8 ? 12.2 : 13.8,
           align: "center",
-          color: "#ffffff"
+          color: "#ffffff",
+          maxWidth: slotW - 14
         });
       });
 
@@ -1629,7 +1700,7 @@
         routePreview = `${ld.lineBadge}:  ${ld.stops.join("  →  ")}`;
       }
       const msg = transitState.message || routePreview;
-      text(ctx, msg, 518, 668, { size: 13.5, align: "center", color: transitState.message ? "#fde047" : "#7dd3fc", outline: null });
+      text(ctx, msg, 514, 668, { size: 13.0, align: "center", color: transitState.message ? "#fde047" : "#7dd3fc", outline: null, maxWidth: 896 });
     }
 
     // RANDOM UNVISITED DESTINATION BUTTON AT BOTTOM LEFT (x: 58..306, y: 566..630) — GUARANTEED NEVER VISITED!

@@ -803,7 +803,8 @@
       color = "#ffffff",
       align = "left",
       outline = "#090d16",
-      outlineWidth = 4
+      outlineWidth = 4,
+      maxWidth = 0
     } = opts;
 
     ctx.save();
@@ -814,10 +815,12 @@
     if (outline && outlineWidth > 0) {
       ctx.strokeStyle = outline;
       ctx.lineWidth = outlineWidth;
-      ctx.strokeText(text, x, y);
+      if (maxWidth > 0) ctx.strokeText(text, x, y, maxWidth);
+      else ctx.strokeText(text, x, y);
     }
     ctx.fillStyle = color;
-    ctx.fillText(text, x, y);
+    if (maxWidth > 0) ctx.fillText(text, x, y, maxWidth);
+    else ctx.fillText(text, x, y);
     ctx.restore();
   }
 
@@ -6269,6 +6272,213 @@
       return;
     }
 
+    // === AAA CULTURAL GLOBAL FACTION ENEMY RENDERERS (7 DISTINCT SILHOUETTES & ANIMATED WEAPONS!) ===
+    if (
+      !f.isPlayer &&
+      (f.style === "samurai_ronin" ||
+        f.style === "kungfu_master" ||
+        f.style === "street_ninja" ||
+        f.style === "cyber_enforcer" ||
+        f.style === "viking_berserker" ||
+        f.style === "knight_sentinel" ||
+        f.style === "street_skater")
+    ) {
+      const bodyY = -23 - bob;
+      const headY = bodyY - 14;
+      const atk = f.state === "punch" || f.state === "kick" || f.state === "jumpkick";
+      const st = f.style;
+
+      if (st === "street_skater") {
+        // URBAN SKATEBOARD STRIKER — Neon Skateboard Deck + Spinning Wheels + Graffiti Hoodie + Backwards Cap + Kickflip Spin!
+        const bdCol = f.boardColor || "#22d3ee";
+        const wheelSpin = (time * 0.035 + f.id) % (Math.PI * 2);
+        ctx.save();
+        if (atk) ctx.rotate(-0.18);
+        // Skateboard Deck & Spinning Trucks/Wheels
+        drawRoundedBox(ctx, -16, -5.5, 32, 3.6, 1.8, bdCol, "#090d16", 1.1);
+        drawRect(ctx, -12, -4.6, 24, 1.4, f.trimColor || "#fde047");
+        for (const wx of [-9.5, 9.5]) {
+          ctx.fillStyle = "#facc15"; ctx.strokeStyle = "#090d16"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(wx, -1.6, 2.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = "#090d16";
+          ctx.beginPath(); ctx.moveTo(wx, -1.6); ctx.lineTo(wx + Math.cos(wheelSpin) * 2, -1.6 + Math.sin(wheelSpin) * 2); ctx.stroke();
+        }
+        // Baggy Skate Pants & Sneakers planted on board
+        drawRoundedBox(ctx, -9, -15, 6.5, 10, 1.5, f.pants || "#1e293b", "#090d16", 1);
+        drawRoundedBox(ctx, 2.5, -15, 6.5, 10, 1.5, f.pants || "#1e293b", "#090d16", 1);
+        // Graffiti Hoodie Torso
+        drawRoundedBox(ctx, -9, bodyY, 18, 13, 2.2, f.shirt || "#ea580c", "#090d16", 1.05);
+        drawRect(ctx, -4, bodyY + 3.5, 8, 4.5, f.trimColor || "#fde047");
+        // Head + Backwards Snapback Cap + Shades
+        drawRoundedBox(ctx, -7, headY, 14.5, 13.5, 2.4, f.skin || "#f4c29f", "#090d16", 1);
+        drawRoundedBox(ctx, -8.5, headY - 3, 16, 5.2, 2, f.shirt || "#ea580c", "#090d16", 1);
+        drawRoundedBox(ctx, -12.5, headY - 0.5, 6, 2.5, 1, "#090d16", "#090d16", 0.8); // Backwards cap brim
+        drawRect(ctx, 0.5, headY + 4.5, 7.5, 3.2, "#090d16"); // Cool sunglasses
+        // Dynamic balance / strike arms
+        drawRoundedBox(ctx, atk ? 6 : 4, bodyY + 2, atk ? 13 : 9, 4.2, 1.5, f.shirt || "#ea580c", "#090d16", 0.9);
+        drawRoundedBox(ctx, -13, bodyY + 3, 8, 4, 1.5, f.shirt || "#ea580c", "#090d16", 0.9);
+        if (atk) {
+          ctx.strokeStyle = bdCol; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.arc(14, -12, 14, -0.9, 0.9); ctx.stroke();
+        }
+        ctx.restore();
+      } else if (st === "samurai_ronin") {
+        // RONIN KATANA BLADE — Wide Flowing Hakama, Armored Haori, Woven Conical Straw Kasa Hat & Glowing Curved Katana Slash!
+        const trim = f.trimColor || "#facc15";
+        const bCol = f.bladeColor || "#38bdf8";
+        // Wide pleated samurai hakama
+        drawRoundedBox(ctx, -10.5 - legOffset * 0.5, -12.5, 9, 11.5, 1.5, f.pants || "#111827", "#090d16", 1);
+        drawRoundedBox(ctx, 1.5 + legOffset * 0.5, -12.5, 9, 11.5, 1.5, f.pants || "#111827", "#090d16", 1);
+        // Haori coat + gold sash obi
+        drawRoundedBox(ctx, -9.5, bodyY, 19, 14, 1.8, f.shirt || "#7f1d1d", "#090d16", 1.05);
+        drawRect(ctx, -9.5, bodyY + 9.2, 19, 3.2, trim);
+        drawRoundedBox(ctx, -7, headY, 14.5, 13.5, 2.2, f.skin || "#f4c29f", "#090d16", 1);
+        // Iconic Conical Straw Kasa Hat!
+        ctx.fillStyle = "#d97706"; ctx.strokeStyle = "#090d16"; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(-16.5, headY + 2.5); ctx.lineTo(0, headY - 8.5); ctx.lineTo(16.5, headY + 2.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = trim; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(-12, headY + 1); ctx.lineTo(12, headY + 1); ctx.stroke();
+        // Glowing Curved Katana Blade (Sheathed stance -> Blazing Iaijutsu Arc when attacking!)
+        ctx.save();
+        ctx.translate(6, bodyY + 6);
+        ctx.rotate(atk ? -0.45 : -1.1);
+        drawRect(ctx, -2, -1.8, 6, 3.6, "#111827"); // Hilt
+        drawRect(ctx, 3.5, -3.5, 2.2, 7, trim); // Tsuba guard
+        ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 3.0;
+        ctx.beginPath(); ctx.moveTo(5.5, 0); ctx.quadraticCurveTo(17, -2.5, 27, -1); ctx.stroke();
+        ctx.strokeStyle = bCol; ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.restore();
+        if (atk) {
+          ctx.strokeStyle = bCol; ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.arc(10, bodyY + 4, 22, -1.1, 0.7); ctx.stroke();
+        }
+      } else if (st === "kungfu_master") {
+        // WING CHUN / SHAOLIN KUNG FU MASTER — Silk Tangzhuang with Golden Frog Clasps, Flowing Dragon Sash & Bo-Staff / Chain Palm!
+        const trim = f.trimColor || "#fde047";
+        const sash = f.sashColor || "#eab308";
+        drawRoundedBox(ctx, -8 - legOffset * 0.7, -12, 6.5, 10.5, 1.4, f.pants || "#18181b", "#090d16", 1);
+        drawRoundedBox(ctx, 2 + legOffset * 0.7, -12, 6.5, 10.5, 1.4, f.pants || "#18181b", "#090d16", 1);
+        // Tangzhuang mandarin-collar silk martial tunic + 3 gold frog clasps!
+        drawRoundedBox(ctx, -8.5, bodyY, 17, 13.5, 1.8, f.shirt || "#b91c1c", "#090d16", 1.05);
+        for (let ci = 0; ci < 3; ci++) drawRect(ctx, -3, bodyY + 2 + ci * 3, 6, 1.4, trim);
+        drawRect(ctx, -8.5, bodyY + 10, 17, 2.8, sash);
+        // Flowing sash tail
+        const sw = Math.sin(time * 0.02 + f.id) * 2.5;
+        ctx.strokeStyle = sash; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(-4, bodyY + 12); ctx.quadraticCurveTo(-11, bodyY + 16 + sw, -14, bodyY + 21); ctx.stroke();
+        drawRoundedBox(ctx, -7, headY, 14.5, 13.5, 2.4, f.skin || "#f4c29f", "#090d16", 1);
+        drawRoundedBox(ctx, -7.5, headY - 2.5, 15.5, 5, 2, f.hair || "#111827", "#090d16", 0.9);
+        drawRect(ctx, 1, headY + 5.5, 2.2, 2.2, "#090d16");
+        drawRect(ctx, 5, headY + 5.5, 2.2, 2.2, "#090d16");
+        // Rapid Wing Chun Chain-Palm & Golden Dragon Staff!
+        ctx.save();
+        ctx.translate(6, bodyY + 5);
+        ctx.rotate(atk ? 0.25 : -0.55);
+        drawRoundedBox(ctx, -14, -1.6, 36, 3.2, 1.4, "#d97706", "#090d16", 0.9);
+        drawRect(ctx, 18, -1.8, 4, 3.6, trim);
+        ctx.restore();
+        if (atk) {
+          ctx.strokeStyle = trim; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.arc(14, bodyY + 4, 15, -0.9, 0.9); ctx.stroke();
+        }
+      } else if (st === "street_ninja") {
+        // CYBER-SHINOBI ASSASSIN — Stealth Hood/Mask, Long Neon Scarf, Glowing Kunai & Spinning Shuriken!
+        const scCol = f.scarfColor || "#ec4899";
+        const bCol = f.bladeColor || "#22d3ee";
+        const sw = Math.sin(time * 0.028 + f.id) * 3.5;
+        drawRoundedBox(ctx, -8 - legOffset * 0.85, -12, 6, 10.5, 1.4, f.pants || "#090d16", "#090d16", 1);
+        drawRoundedBox(ctx, 2 + legOffset * 0.85, -12, 6, 10.5, 1.4, f.pants || "#090d16", "#090d16", 1);
+        drawRoundedBox(ctx, -8, bodyY, 16, 13, 1.8, f.shirt || "#1e1b4b", "#090d16", 1.05);
+        // Fluttering Neon Shinobi Scarf
+        ctx.strokeStyle = scCol; ctx.lineWidth = 3.2; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(-5, bodyY + 2); ctx.quadraticCurveTo(-15, bodyY + sw, -23, bodyY + 5 - sw * 0.6); ctx.stroke();
+        // Masked Stealth Cowl + Narrow Glowing Eyes
+        drawRoundedBox(ctx, -7, headY, 14.5, 13.5, 2.8, f.shirt || "#1e1b4b", "#090d16", 1.05);
+        drawRect(ctx, -2, headY + 4.2, 9.5, 3.8, f.skin || "#f4c29f");
+        drawRect(ctx, 1, headY + 5.2, 2.4, 1.8, bCol);
+        drawRect(ctx, 5, headY + 5.2, 2.4, 1.8, bCol);
+        drawRect(ctx, -7.5, bodyY - 0.5, 15.5, 3, scCol);
+        // Glowing Cyber-Kunai Blade!
+        drawRoundedBox(ctx, 7, bodyY + 4, atk ? 15 : 10, 3.2, 1.2, bCol, "#090d16", 0.9);
+        if (atk) {
+          ctx.strokeStyle = scCol; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(17, bodyY + 5, 12, -1.0, 1.0); ctx.stroke();
+        }
+      } else if (st === "cyber_enforcer") {
+        // EXOSUIT CYBER ENFORCER — Sleek Visor Helmet, Glowing Chest Reactor Core, Armored Pauldrons & Plasma Tonfa!
+        const vCol = f.visorColor || "#06b6d4";
+        const trim = f.trimColor || "#38bdf8";
+        drawRoundedBox(ctx, -9 - legOffset * 0.6, -12.5, 7, 11, 1.6, f.pants || "#1e293b", "#090d16", 1.05);
+        drawRoundedBox(ctx, 2 + legOffset * 0.6, -12.5, 7, 11, 1.6, f.pants || "#1e293b", "#090d16", 1.05);
+        // Exosuit Armored Chassis + Glowing Reactor Core
+        drawRoundedBox(ctx, -10, bodyY, 20, 14, 2.4, f.shirt || "#0f172a", trim, 1.2);
+        ctx.fillStyle = vCol; ctx.beginPath(); ctx.arc(1, bodyY + 6.5, 3.2, 0, Math.PI * 2); ctx.fill();
+        // Shoulder Pauldrons
+        drawRoundedBox(ctx, -12.5, bodyY - 1, 5.5, 6, 2, trim, "#090d16", 1);
+        drawRoundedBox(ctx, 7.5, bodyY - 1, 5.5, 6, 2, trim, "#090d16", 1);
+        // Sleek Cyber Visor Helmet
+        drawRoundedBox(ctx, -7.5, headY - 1, 15.5, 14, 4, f.shirt || "#0f172a", trim, 1.15);
+        drawRoundedBox(ctx, -2.5, headY + 4, 10.5, 4.2, 1.8, vCol, "#090d16", 0.9);
+        // Twin Glowing Plasma Tonfa!
+        drawRoundedBox(ctx, 6, bodyY + 5, atk ? 17 : 12, 3.6, 1.5, vCol, "#090d16", 1);
+        if (atk) {
+          ctx.strokeStyle = vCol; ctx.lineWidth = 3.0;
+          ctx.beginPath(); ctx.arc(16, bodyY + 6, 15, -0.95, 0.95); ctx.stroke();
+        }
+      } else if (st === "viking_berserker") {
+        // NORDIC VIKING BERSERKER — Horned Steel Helm, Fur Mantle, Braided Beard & Twin Forged Battle-Axes!
+        const fur = f.furColor || "#d6d3d1";
+        const steel = f.trimColor || "#cbd5e1";
+        drawRoundedBox(ctx, -9.5 - legOffset * 0.6, -12.5, 7.5, 11, 1.6, f.pants || "#1c1917", "#090d16", 1.1);
+        drawRoundedBox(ctx, 2 + legOffset * 0.6, -12.5, 7.5, 11, 1.6, f.pants || "#1c1917", "#090d16", 1.1);
+        // Leather Tunic + Thick Wolf-Fur Shoulder Mantle!
+        drawRoundedBox(ctx, -10.5, bodyY, 21, 14.5, 2.2, f.shirt || "#78350f", "#090d16", 1.1);
+        drawRoundedBox(ctx, -12.5, bodyY - 2, 25, 5.5, 2.5, fur, "#090d16", 1);
+        // Head + Viking Beard + Horned Steel Helmet!
+        drawRoundedBox(ctx, -7.5, headY, 15.5, 13.5, 2.4, f.skin || "#f6ccb0", "#090d16", 1);
+        drawRoundedBox(ctx, -5, headY + 8.5, 12, 6.5, 2, f.hair || "#f59e0b", "#090d16", 0.9); // Epic braided beard
+        drawRoundedBox(ctx, -8.5, headY - 3, 17, 6.5, 3, "#64748b", "#090d16", 1.1);
+        // Twin Curved Viking Horns!
+        ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 3.2; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(-7.5, headY - 1); ctx.quadraticCurveTo(-15, headY - 6, -12, headY - 12); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(7.5, headY - 1); ctx.quadraticCurveTo(15, headY - 6, 12, headY - 12); ctx.stroke();
+        // Forged Bearded Battle-Axe!
+        ctx.save();
+        ctx.translate(8, bodyY + 4);
+        ctx.rotate(atk ? 0.55 : -0.35);
+        drawRect(ctx, -1.5, -14, 3, 22, "#78350f");
+        drawRoundedBox(ctx, 1, -13, 9.5, 8.5, 2.5, steel, "#090d16", 1.1);
+        ctx.restore();
+      } else {
+        // ROYAL HALBERD SENTINEL (knight_sentinel) — Plumed Polished Steel Helm, Heraldic Tabard, Kite Shield & Halberd!
+        const plume = f.plumeColor || "#dc2626";
+        const gold = f.trimColor || "#facc15";
+        drawRoundedBox(ctx, -8.5 - legOffset * 0.55, -12.5, 7, 11, 1.5, "#64748b", "#090d16", 1.05);
+        drawRoundedBox(ctx, 1.5 + legOffset * 0.55, -12.5, 7, 11, 1.5, "#64748b", "#090d16", 1.05);
+        // Royal Heraldic Tabard over Plate Armor
+        drawRoundedBox(ctx, -9.5, bodyY, 19, 14, 2, f.shirt || "#1d4ed8", gold, 1.2);
+        drawRect(ctx, -1.5, bodyY + 2, 3, 10, gold);
+        drawRect(ctx, -5, bodyY + 5, 10, 2.6, gold);
+        // Polished Steel Barbute Helmet + Flowing Crimson Plume!
+        drawRoundedBox(ctx, -7.5, headY - 1.5, 15.5, 14.5, 4, "#cbd5e1", "#090d16", 1.15);
+        drawRect(ctx, 0, headY + 4.5, 7.5, 2.6, "#090d16"); // Helmet visor slit
+        ctx.fillStyle = plume; ctx.strokeStyle = "#090d16"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.ellipse(-3, headY - 4.5, 9, 3.8, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Kite Shield + Gleaming Halberd Polearm!
+        drawRoundedBox(ctx, -13, bodyY + 2, 7.5, 12, 2.5, f.shirt || "#1d4ed8", gold, 1.15);
+        ctx.save();
+        ctx.translate(9, bodyY + 5);
+        ctx.rotate(atk ? 0.6 : -0.18);
+        drawRect(ctx, -1.4, -22, 2.8, 32, "#78350f");
+        drawRoundedBox(ctx, 1, -21, 8, 9, 1.6, "#e2e8f0", "#090d16", 1.05);
+        ctx.restore();
+      }
+
+      ctx.restore();
+      if (f.hp > 0) drawEnemyHeader(ctx, f, sx, sy - 118, playerLevel);
+      return;
+    }
+
     if (!f.isPlayer && f.style === "mech_bot") {
       // AUTONOMOUS SECURITY ROBOT / HUMANOID MECH — Metallic Chassis, Scanning Visor, Reactor Core & Plasma Cannon!
       const chassisCol = f.shirt || "#64748b";
@@ -10788,7 +10998,7 @@
     const shopFlagCode = shop && shop.dynamicLocal ? getZoneCountryCode(currentZone) : shop.country || getZoneCountryCode(currentZone);
     drawRect(ctx, 0, 0, W, 64, "#090d16");
     drawCountryFlag(ctx, shopFlagCode, 18, 14, 36);
-    drawCrispText(ctx, shop.name, 82, 41, { size: 22.5, color: "#fde047" });
+    drawCrispText(ctx, shop.name, 82, 41, { size: 22.5, color: "#fde047", maxWidth: 780 });
     drawCrispText(ctx, `LV.${player.level}  •  ${fmtShopMoney(player.chf, { showCents: true })}`, W - 28, 41, {
       size: 21,
       align: "right",
@@ -10799,7 +11009,7 @@
     drawRoundedBox(ctx, 20, 348, W - 40, 356, 12, "#0f172a", "#475569", 3);
     drawRoundedBox(ctx, 36, 362, W - 72, 62, 8, "#1e293b", shop.accentColor, 2);
     drawCrispText(ctx, `${shop.keeperName}:`, 54, 385, { size: 15.5, color: shop.accentColor });
-    drawCrispText(ctx, shopState.message, 54, 410, { size: 16.5, weight: "600", color: "#f8fafc" });
+    drawCrispText(ctx, shopState.message, 54, 410, { size: 16.5, weight: "600", color: "#f8fafc", maxWidth: W - 108 });
 
     const t = window.ZCR.t || ((k) => k);
     const allChoices = [...shop.items, { id: "_exit", name: t("shopLeave"), price: 0, isExit: true }];
@@ -10820,7 +11030,7 @@
       }
 
       const nameCol = item.isExit ? "#fca5a5" : owned ? "#94a3b8" : selected ? "#fde047" : "#f8fafc";
-      drawCrispText(ctx, (selected ? "►  " : "    ") + item.name, 48, iy, { size: layout.fontSize, color: nameCol });
+      drawCrispText(ctx, (selected ? "►  " : "    ") + item.name, 48, iy, { size: layout.fontSize, color: nameCol, maxWidth: 600 });
 
       if (!item.isExit) {
         const effCostChf = window.ZCR.getEffectiveShopItemPriceChf
@@ -10865,17 +11075,19 @@
     if (player.paraglideGear) eq.push("PARAGLIDE [P]");
     drawCrispText(ctx, `${t("shopGear")}: ${eq.length ? eq.join(" • ") : t("shopGearNone")}`, 838, 554, {
       size: 14,
-      color: "#38bdf8"
+      color: "#38bdf8",
+      maxWidth: 392
     });
     drawCrispText(ctx, `${t("shopPocket")}: ${player.bag ? player.bag.name : t("shopPocketEmpty")}`, 838, 584, {
       size: 15,
-      color: "#cbd5e1"
+      color: "#cbd5e1",
+      maxWidth: 392
     });
 
     const curr = allChoices[shopState.cursor];
     drawRoundedBox(ctx, 36, 650, W - 72, 42, 8, "#090d16", "#334155", 1.5);
     const descText = curr.isExit ? t("shopExitDesc") : curr.desc;
-    drawCrispText(ctx, descText, 54, 677, { size: 16, weight: "600", color: "#93c5fd" });
+    drawCrispText(ctx, descText, 54, 677, { size: 16, weight: "600", color: "#93c5fd", maxWidth: W - 108 });
   }
 
   // --- 2.5D JUMPABLE PLATFORMS, CLIMBABLE LADDERS, TREASURE CHESTS, CRATES & HAZARDS! ---
@@ -11769,11 +11981,23 @@
 
     // 1. Evening Sunset Warmth or Nighttime Darkness Veil + Glowing Streetlight Cones!
     if (phase === "dusk") {
-      ctx.fillStyle = "rgba(194, 65, 12, 0.14)";
+      ctx.save();
+      const duskGrad = ctx.createLinearGradient(0, 0, W, H);
+      duskGrad.addColorStop(0, "rgba(251, 146, 60, 0.16)");
+      duskGrad.addColorStop(0.55, "rgba(194, 65, 12, 0.12)");
+      duskGrad.addColorStop(1, "rgba(88, 28, 135, 0.14)");
+      ctx.fillStyle = duskGrad;
       ctx.fillRect(0, 0, W, H);
+      ctx.restore();
     } else if (phase === "dawn") {
-      ctx.fillStyle = "rgba(244, 114, 182, 0.10)";
+      ctx.save();
+      const dawnGrad = ctx.createLinearGradient(0, 0, W, H * 0.8);
+      dawnGrad.addColorStop(0, "rgba(251, 207, 232, 0.13)");
+      dawnGrad.addColorStop(0.6, "rgba(254, 240, 138, 0.08)");
+      dawnGrad.addColorStop(1, "rgba(56, 189, 248, 0.05)");
+      ctx.fillStyle = dawnGrad;
       ctx.fillRect(0, 0, W, H);
+      ctx.restore();
     } else if (phase === "night") {
       ctx.fillStyle = "rgba(6, 11, 28, 0.36)";
       ctx.fillRect(0, 0, W, H);
@@ -11893,6 +12117,106 @@
       if (phase === "night" || phase === "dusk") {
         drawHolidayFireworks(ctx, W, 270, time, phase === "night" ? 1.0 : 0.65);
       }
+    }
+
+    // 4. 🌍 AAA REGIONAL AMBIENT CITY LIFE PARTICLES (Sakura Petals, Boulevard Leaves, Nordic Aurora, Cyber Neon Bokeh & Sun Motes!)
+    const cityKey = String((zone && (zone.city || zone.shortName)) || "").toUpperCase();
+    const isNordic = /OSLO|STOCKHOLM|COPENHAGEN|HELSINKI|REYKJAV|ICELAND|NORWAY|SWEDEN|FINLAND|DENMARK/.test(cityKey);
+    const isEastAsiaBlossom = /TOKYO|OSAKA|KYOTO|SEOUL|BUSAN|SHANGHAI|HANGZHOU|NINGBO|BEIJING|HONG KONG|SINGAPORE/.test(cityKey);
+    const isSunnyCoast = /BARCELONA|ROME|LISBON|SYDNEY|AUCKLAND|DUBAI|HONOLULU|HAWAII|BUSAN|MILAN|SAN FRANCISCO|SILICON VALLEY/.test(cityKey);
+    const isCyberMegacity = /TOKYO|OSAKA|SHANGHAI|HONG KONG|SEOUL|BUSAN|SINGAPORE|NEW YORK|DUBAI|LONDON|PARIS|FRANKFURT|BERLIN|VANCOUVER|TORONTO|BEIJING/.test(cityKey);
+
+    // 4a. Nordic Aurora Borealis Undulating Sky Ribbons (Oslo / Stockholm / Helsinki / Reykjavík / Copenhagen at Night/Dusk)
+    if (isNordic && (phase === "night" || phase === "dusk")) {
+      ctx.save();
+      ctx.globalAlpha = phase === "night" ? 0.30 : 0.16;
+      for (let band = 0; band < 3; band++) {
+        const yBase = 88 + band * 26;
+        const aurGrad = ctx.createLinearGradient(0, yBase - 24, W, yBase + 24);
+        aurGrad.addColorStop(0, "rgba(52, 211, 153, 0)");
+        aurGrad.addColorStop(0.28, band === 1 ? "rgba(56, 189, 248, 0.72)" : "rgba(52, 211, 153, 0.78)");
+        aurGrad.addColorStop(0.65, band === 2 ? "rgba(192, 132, 252, 0.65)" : "rgba(34, 211, 238, 0.72)");
+        aurGrad.addColorStop(1, "rgba(167, 139, 250, 0)");
+        ctx.fillStyle = aurGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, yBase);
+        for (let ax = 0; ax <= W; ax += 80) {
+          const wave = Math.sin(ax * 0.0055 + time * 0.0011 + band * 1.7) * 18;
+          ctx.lineTo(ax, yBase + wave);
+        }
+        for (let ax = W; ax >= 0; ax -= 80) {
+          const wave = Math.sin(ax * 0.0055 + time * 0.0011 + band * 1.7 + 0.5) * 18;
+          ctx.lineTo(ax, yBase + wave + 24);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 4b. Cyber-Metropolis Nighttime Neon Horizon Bokeh Orbs (Tokyo / Shanghai / HK / NYC / Seoul / Paris / London / Vancouver / Dubai)
+    if (isCyberMegacity && phase === "night") {
+      const neonCols = ["rgba(56, 189, 248, 0.16)", "rgba(244, 114, 182, 0.15)", "rgba(250, 204, 21, 0.14)", "rgba(168, 85, 247, 0.14)"];
+      ctx.save();
+      for (let bi = 0; bi < 14; bi++) {
+        const bx = ((bi * 113 + Math.floor(camX * -0.12) + Math.floor(Math.sin(time * 0.0008 + bi) * 28) + 80000) % (W + 80)) - 40;
+        const by = 148 + (bi % 5) * 34 + Math.cos(time * 0.001 + bi * 1.3) * 10;
+        const br = 8 + (bi % 4) * 5;
+        ctx.fillStyle = neonCols[bi % neonCols.length];
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 4c. Region-Authentic Drifting Organic Particles on Clear/Sunny Weather (Sakura Petals, Golden Boulevard Leaves, or Sun Motes)
+    if (weather === "sunny") {
+      ctx.save();
+      if (isEastAsiaBlossom) {
+        // Gentle drifting pink & ivory Sakura / Magnolia petals
+        for (let pi = 0; pi < 18; pi++) {
+          const px = ((pi * 97 + Math.floor(time * (0.045 + (pi % 3) * 0.015)) * -1 + Math.floor(Math.sin(time * 0.0016 + pi) * 24) + 90000) % (W + 40)) - 20;
+          const py = ((pi * 67 + Math.floor(time * (0.04 + (pi % 4) * 0.014))) % (H - 80)) + 68;
+          const rot = time * 0.0028 + pi * 1.1;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(rot);
+          ctx.fillStyle = pi % 3 === 0 ? "rgba(255, 241, 242, 0.80)" : "rgba(249, 168, 212, 0.78)";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 5.2, 2.6, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      } else if (isSunnyCoast && phase !== "night") {
+        // Shimmering Mediterranean / Pacific sunlit air motes
+        for (let mi = 0; mi < 16; mi++) {
+          const mx = ((mi * 103 + Math.floor(time * 0.025) + 50000) % (W + 20)) - 10;
+          const my = 96 + ((mi * 59 + Math.floor(Math.sin(time * 0.0014 + mi * 1.4) * 24)) % (H - 160));
+          const ma = 0.25 + 0.35 * Math.abs(Math.sin(time * 0.002 + mi));
+          ctx.fillStyle = `rgba(254, 240, 138, ${ma.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(mx, my, 2.2 + (mi % 3) * 0.9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (!isNordic && phase !== "night") {
+        // Warm drifting golden & amber European / North American boulevard leaves
+        const leafCols = ["rgba(245, 158, 11, 0.72)", "rgba(234, 88, 12, 0.68)", "rgba(250, 204, 21, 0.70)", "rgba(132, 204, 22, 0.62)"];
+        for (let li = 0; li < 14; li++) {
+          const lx = ((li * 117 + Math.floor(time * (0.04 + (li % 3) * 0.012)) * -1 + Math.floor(Math.sin(time * 0.0015 + li) * 28) + 90000) % (W + 40)) - 20;
+          const ly = ((li * 79 + Math.floor(time * (0.036 + (li % 3) * 0.012))) % (H - 90)) + 72;
+          const lrot = time * 0.0025 + li * 0.9;
+          ctx.save();
+          ctx.translate(lx, ly);
+          ctx.rotate(lrot);
+          ctx.fillStyle = leafCols[li % leafCols.length];
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 5.4, 2.4, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      ctx.restore();
     }
   }
 
@@ -12231,18 +12555,20 @@
       // Authentic National Flag
       drawCountryFlag(ctx, cm.country, cx + 8, cy + 13, 22);
 
-      // Country Name & Mission Short Title
+      // Country Name & Mission Operation CodeName (clean maxWidth, zero harsh mid-word clipping!)
       const cTitle = `${loc(cm.countryName)} (${cm.country})`;
-      const mSub = loc(cm.title);
-      drawCrispText(ctx, cTitle.length > 22 ? cTitle.slice(0, 21) + "…" : cTitle, cx + 48, cy + 21, {
+      const mSub = loc(cm.codeName || cm.title);
+      drawCrispText(ctx, cTitle, cx + 48, cy + 21, {
         size: 12.5,
         color: isHere ? "#fde047" : done ? "#86efac" : "#f8fafc",
-        outline: null
+        outline: null,
+        maxWidth: cardW - 154
       });
-      drawCrispText(ctx, mSub.length > 27 ? mSub.slice(0, 26) + "…" : mSub, cx + 48, cy + 39, {
+      drawCrispText(ctx, mSub, cx + 48, cy + 39, {
         size: 10.2,
         color: done ? "#bbf7d0" : "#94a3b8",
-        outline: null
+        outline: null,
+        maxWidth: cardW - 154
       });
 
       // Right-Side Status Pill (DONE badge OR live 3-objective icons: Kills / Leader / Hub)

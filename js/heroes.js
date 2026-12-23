@@ -49,6 +49,7 @@
       btnSoundOn: "SOUND: ON [M]",
       btnSoundOff: "SOUND: OFF [M]",
       ctrlMove: "Move / Climb",
+      ctrlDodge: "Dash-Dodge / Parry",
       ctrlCombat: "3-Hit Combo / Jump / ↓+J Slam",
       ctrlSkills: "Hero Skills (4 = Lv.6 Ult)",
       ctrlRobot: "Robot [F] / Bike [V]",
@@ -251,13 +252,13 @@
       statusRootTimer: "🌿 ENTANGLED (IMMOBILE): {sec}s",
       statusDizzyTimer: "💫 DIZZY (IMMOBILE): {sec}s",
       statusPoisonTimer: "☠️ POISONED (SLOW): {sec}s",
-      statusCleanseHint: "Wait {sec}s or press [U] Swiss Food / [1-4] Shield-Ult to recover!",
+      statusCleanseHint: "Wait {sec}s or press [U] Food / Potion or [1-4] Shield-Ult to recover!",
       gameOverTitle: "💀 GAME OVER — HERO FALLEN!",
       gameOverSub: "Not enough Swiss Francs (CHF) left to pay the Level {lv} Resurrection Fee!",
       gameOverCantonsLine: "SWISS CANTONS COMPLETED:  {done} / 26",
       gameOverRestartBtn: "CLICK OR PRESS [ENTER / SPACE / R] TO START A NEW GAME",
-      mapLegendDone: "Completed Canton",
-      mapLegendTodo: "Uncompleted Canton",
+      mapLegendDone: "Mission Completed",
+      mapLegendTodo: "Mission Open",
       mapLegendHere: "Current Location",
       hudMissionGuidePill: "📋 MISSION GUIDE [B]",
       tankBoardToast: "🛡️ SWISS PANZER 87 TANK BOARDED! [J / CLICK] 120MM CANNON • [K] COAX MG • [F] EXIT!",
@@ -298,6 +299,7 @@
       btnSoundOn: "音效: 开 [M]",
       btnSoundOff: "音效: 关 [M]",
       ctrlMove: "移动 / 爬梯",
+      ctrlDodge: "闪避 / 弹反",
       ctrlCombat: "三连击 / 跳跃 / ↓+J空砸",
       ctrlSkills: "英雄技能 (4键=6级大招)",
       ctrlRobot: "机甲[F] / 单车滑板[V]",
@@ -500,14 +502,14 @@
       statusRootTimer: "🌿 荆棘定身剩余: {sec}秒",
       statusDizzyTimer: "💫 眩晕眼花剩余: {sec}秒",
       statusPoisonTimer: "☠️ 中毒减速剩余: {sec}秒",
-      statusCleanseHint: "倒计时 {sec}秒后自动恢复（可按 [U] 吃瑞士美食或开护盾/大招立即解除）！",
+      statusCleanseHint: "倒计时 {sec}秒后自动恢复（可按 [U] 食用补给品或开护盾/大招立即解除）！",
       gameOverTitle: "💀 游戏结束 (GAME OVER) —— 资金不足无法复活！",
       gameOverSub: "当前剩余瑞士法郎不足以支付 {lv} 级英雄的复活费用！",
       gameOverCantonsLine: "本局已完成瑞士州任务:  {done} / 26 州",
       gameOverRestartBtn: "点击画面或按 [ENTER / 空格 / R] 重新开始新游戏",
-      mapLegendDone: "已完成该州任务",
-      mapLegendTodo: "未完成该州任务",
-      mapLegendHere: "当前所在州",
+      mapLegendDone: "已完成国家任务",
+      mapLegendTodo: "待完成国家任务",
+      mapLegendHere: "当前所在地",
       hudMissionGuidePill: "📋 任务指南 [B]",
       tankBoardToast: "🛡️ 已驾驶瑞士豹2主战坦克！[J / 点击] 120mm主炮 • [K] 同轴机枪 • [F] 下车！",
       tankExitToast: "🛡️ 已离开瑞士主战坦克 —— 靠近坦克按 [E / F] 重新驾驶！",
@@ -547,6 +549,7 @@
       btnSoundOn: "TON: EIN [M]",
       btnSoundOff: "TON: AUS [M]",
       ctrlMove: "Bewegen / Leiter",
+      ctrlDodge: "Ausweichen / Parade",
       ctrlCombat: "3er-Kombo / Sprung / ↓+J Slam",
       ctrlSkills: "Helden-Skills (4 = Lv.6 Ult)",
       ctrlRobot: "Roboter [F] / Velo [V]",
@@ -749,13 +752,13 @@
       statusRootTimer: "🌿 FESTGEWURZELT: {sec}s",
       statusDizzyTimer: "💫 SCHWINDELIG: {sec}s",
       statusPoisonTimer: "☠️ VERGIFTET (LANGSAM): {sec}s",
-      statusCleanseHint: "Endet in {sec}s — oder [U] Schweizer Spezialität / [1-4] Schild nutzen!",
+      statusCleanseHint: "Endet in {sec}s — oder [U] Proviant / [1-4] Schild nutzen!",
       gameOverTitle: "💀 GAME OVER — NICHT GENUG CHF ZUR WIEDERBELEBUNG!",
       gameOverSub: "Dein Guthaben reicht nicht für die Stufe-{lv}-Wiederbelebung!",
       gameOverCantonsLine: "ABGESCHLOSSENE SCHWEIZER KANTONE:  {done} / 26",
       gameOverRestartBtn: "KLICKEN ODER [ENTER / LEERTASTE / R] FÜR NEUES SPIEL",
-      mapLegendDone: "Kanton erledigt",
-      mapLegendTodo: "Kanton offen",
+      mapLegendDone: "Mission erledigt",
+      mapLegendTodo: "Mission offen",
       mapLegendHere: "Aktueller Ort",
       hudMissionGuidePill: "📋 MISSIONS-GUIDE [B]",
       tankBoardToast: "🛡️ SCHWEIZER PANZER 87 ÜBERNOMMEN! [J / KLICK] 120MM KANONE • [K] MG • [F] AUSSTEIGEN!",
@@ -1637,7 +1640,7 @@
     const bar = document.getElementById("controls-bar");
     if (bar) {
       bar.innerHTML =
-        `<div class="ctrl-group"><kbd>WASD</kbd> ${t("ctrlMove")}</div>` +
+        `<div class="ctrl-group"><kbd>WASD</kbd> ${t("ctrlMove")} &bull; <kbd>Shift</kbd> ${t("ctrlDodge")}</div>` +
         `<div class="ctrl-group"><kbd>J</kbd>/<kbd>K</kbd>/<kbd>Space</kbd> ${t("ctrlCombat")}</div>` +
         `<div class="ctrl-group"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> ${t("ctrlSkills")}</div>` +
         `<div class="ctrl-group"><kbd>F</kbd>/<kbd>V</kbd> ${t("ctrlRobot")}</div>` +
@@ -2144,25 +2147,26 @@
         selected ? 3 : 1.4
       );
       if (city.canton && drawCantonFlag) {
-        drawCantonFlag(ctx, city.canton, rect.x + 8, rect.y + 10, 34);
+        drawCantonFlag(ctx, city.canton, rect.x + 8, rect.y + 8, 30);
       } else if (drawCountryFlag) {
-        drawCountryFlag(ctx, city.country || "CH", rect.x + 8, rect.y + 11, 34);
+        drawCountryFlag(ctx, city.country || "CH", rect.x + 8, rect.y + 9, 30);
       }
       const cCode = city.canton || city.country || "CH";
-      drawRoundedBox(ctx, rect.x + 10, rect.y + 49, 30, 14, 4, selected ? "#facc15" : "#1e293b", "#475569", 1);
-      drawCrispText(ctx, cCode, rect.x + 25, rect.y + 59.5, {
-        size: 9.8, align: "center", family: FONT_MONO, color: selected ? "#090d16" : "#e2e8f0", outline: null
+      drawRoundedBox(ctx, rect.x + 8, rect.y + 47, 30, 14, 4, selected ? "#facc15" : "#1e293b", "#475569", 1);
+      drawCrispText(ctx, cCode, rect.x + 23, rect.y + 57.5, {
+        size: 9.5, align: "center", family: FONT_MONO, color: selected ? "#090d16" : "#e2e8f0", outline: null
       });
       const cName = locText(city.name);
-      drawCrispText(ctx, cName, rect.x + 50, rect.y + 25, {
-        size: cName.length > 12 ? 13 : 14.5, color: selected ? "#fde047" : "#f8fafc", outline: null
+      drawCrispText(ctx, cName.length > 16 ? cName.slice(0, 15) + "…" : cName, rect.x + 48, rect.y + 24, {
+        size: cName.length > 12 ? 12.2 : 13.8, color: selected ? "#fde047" : "#f8fafc", outline: null
       });
       const cSub = locText(city.sub);
-      drawCrispText(ctx, cSub.length > 22 ? cSub.slice(0, 21) + "…" : cSub, rect.x + 50, rect.y + 44, {
-        size: 10.2, color: "#93c5fd", outline: null
+      drawCrispText(ctx, cSub.length > 18 ? cSub.slice(0, 17) + "…" : cSub, rect.x + 48, rect.y + 42, {
+        size: 9.8, color: "#93c5fd", outline: null
       });
-      drawCrispText(ctx, city.regionTag, rect.x + 50, rect.y + 60, {
-        size: 8.8, family: FONT_MONO, color: "#86efac", outline: null
+      const rTag = String(city.regionTag || "");
+      drawCrispText(ctx, rTag.length > 21 ? rTag.slice(0, 20) + "…" : rTag, rect.x + 48, rect.y + 58, {
+        size: 8.6, family: FONT_MONO, color: "#86efac", outline: null
       });
     });
 
@@ -2203,7 +2207,7 @@
         ctx,
         {
           x: 1078,
-          z: 492,
+          z: 506,
           y: 0,
           facing: 1,
           state: Math.floor((time || 0) / 480) % 2 === 0 ? "punch" : "walk",
@@ -2214,15 +2218,15 @@
           skin: rollingHero.skin,
           hair: rollingHero.hair,
           accent: rollingHero.accent,
-          scale: 1.48
+          scale: 1.28
         },
         0,
         time || 0
       );
-      drawCrispText(ctx, `🎲 ${locText(rollingHero.name)}`, 1078, 534, {
+      drawCrispText(ctx, `🎲 ${locText(rollingHero.name)}`, 1078, 542, {
         size: 14.5, align: "center", color: "#fde047", outline: null
       });
-      drawCrispText(ctx, `HP ${rollingHero.baseHp} • MP ${rollingHero.baseMp} • ${rollingHero.combatRange === "ranged" ? "RANGED" : "MELEE"}`, 1078, 556, {
+      drawCrispText(ctx, `HP ${rollingHero.baseHp} • MP ${rollingHero.baseMp} • ${rollingHero.combatRange === "ranged" ? "RANGED" : "MELEE"}`, 1078, 563, {
         size: 10.5, align: "center", family: FONT_MONO, color: "#86efac", outline: null
       });
     }

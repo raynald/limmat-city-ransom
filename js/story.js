@@ -1769,13 +1769,13 @@
     {
       country: "US", flag: "🇺🇸", primaryZoneId: 22, killTarget: 4, rewardChf: 350, rewardLevels: 1,
       countryName: { en: "USA", zh: "美国", de: "USA" },
-      codeName: { en: "OPERATION SILICON & LIBERTY", zh: "硅谷与自由女神行动", de: "OPERATION SILICON & LIBERTY" },
-      title: { en: "🇺🇸 USA: OPERATION SILICON & LIBERTY (SF BAY / NYC)", zh: "🇺🇸 美国专属任务：硅谷与曼哈顿行动", de: "🇺🇸 USA: OPERATION SILICON & LIBERTY" },
-      giver: { en: "DR. MAYA LIN (SF BAY & MANHATTAN)", zh: "林玛雅博士（旧金山湾区与纽约）", de: "DR. MAYA LIN (SF BAY & MANHATTAN)" },
+      codeName: { en: "OPERATION SILICON, LIBERTY & ALOHA", zh: "硅谷、曼哈顿与夏威夷行动", de: "OPERATION SILICON & ALOHA" },
+      title: { en: "🇺🇸 USA: OPERATION SILICON, LIBERTY & ALOHA (SF BAY / NYC / HAWAIʻI)", zh: "🇺🇸 美国专属任务：硅谷、曼哈顿与夏威夷行动", de: "🇺🇸 USA: OPERATION SILICON, LIBERTY & ALOHA (SF / NYC / HAWAIʻI)" },
+      giver: { en: "DR. MAYA LIN (SF BAY • NYC • HONOLULU)", zh: "林玛雅博士（旧金山湾区、纽约与夏威夷）", de: "DR. MAYA LIN (SF BAY • NYC • HONOLULU)" },
       briefing: {
-        en: ["Defend Silicon Valley's Frontier AI Labs, Sand Hill Rd & New York Midtown from corporate raiders.", "Defeat the US Scene Leader & visit a local hub or ride BART / Caltrain / MTA Subway!"],
-        zh: ["守护旧金山硅谷前沿 AI 实验室与纽约曼哈顿核心区。", "击败美国场景首领，并造访本地商铺或搭乘 BART / 纽约地铁！"],
-        de: ["Verteidige Silicon Valleys KI-Labore & New York Midtown.", "Besiege den US-Anführer & besuche ein Geschäft oder fahre BART / MTA!"]
+        en: ["Defend Silicon Valley's AI Labs, NYC Midtown & Honolulu Waikiki / Pearl Harbor from corporate raiders.", "Defeat the US Scene Leader & visit a local hub or ride BART / MTA / Honolulu Skyline!"],
+        zh: ["守护旧金山硅谷前沿 AI 实验室、纽约曼哈顿与夏威夷威基基/珍珠港。", "击败美国场景首领，并造访本地商铺或搭乘 BART / 纽约地铁 / 檀香山高架捷运！"],
+        de: ["Verteidige Silicon Valleys KI-Labore, NYC Midtown & Honolulu Waikiki.", "Besiege den US-Anführer & besuche ein Geschäft oder fahre BART / MTA / Skyline!"]
       }
     },
     {
@@ -1793,25 +1793,25 @@
     {
       country: "JP", flag: "🇯🇵", primaryZoneId: 26, killTarget: 4, rewardChf: 350, rewardLevels: 1,
       countryName: { en: "Japan", zh: "日本", de: "Japan" },
-      codeName: { en: "OPERATION SHIBUYA CYBER-DOJO", zh: "涩谷武道行动", de: "OPERATION SHIBUYA DOJO" },
-      title: { en: "🇯🇵 JAPAN: OPERATION SHIBUYA CYBER-DOJO (TOKYO)", zh: "🇯🇵 日本专属任务：涩谷热血武道行动（东京）", de: "🇯🇵 JAPAN: OPERATION SHIBUYA DOJO" },
-      giver: { en: "SENSEI RIKEL (SHIBUYA & MARUNOUCHI)", zh: "力克师父（东京涩谷与丸之内）", de: "SENSEI RIKEL (SHIBUYA & TOKIO)" },
+      codeName: { en: "OPERATION SHINKANSEN DOJO", zh: "日本新干线武道行动", de: "OPERATION SHINKANSEN DOJO" },
+      title: { en: "🇯🇵 JAPAN: OPERATION SHINKANSEN DOJO (TOKYO / OSAKA / KYOTO)", zh: "🇯🇵 日本专属任务：东京、大阪与京都新干线行动", de: "🇯🇵 JAPAN: OPERATION SHINKANSEN (TOKIO / OSAKA / KYOTO)" },
+      giver: { en: "SENSEI RIKEL (TOKYO • KYOTO • OSAKA)", zh: "力克师父（东京、京都与大阪）", de: "SENSEI RIKEL (TOKIO • KYOTO • OSAKA)" },
       briefing: {
-        en: ["Clean up the Syndicate cyber-squads taking over Shibuya, Shinjuku & Akihabara.", "Defeat the Tokyo Scene Leader & visit Shibuya Dojo or ride Yamanote / Tokyo Metro!"],
-        zh: ["清剿占据东京涩谷、新宿与秋叶原的黑帮小队。", "击败东京场景首领，并造访涩谷热血道场或搭乘山手线/东京地铁！"],
-        de: ["Vertreibe die Syndikats-Trupps aus Shibuya, Shinjuku & Akihabara.", "Besiege den Tokio-Anführer & besuche das Dojo oder fahre Tokyo Metro!"]
+        en: ["Clean up Syndicate squads across Tokyo Shibuya, Kyoto Kiyomizu-dera & Osaka Dotonbori.", "Defeat the Japanese Scene Leader & visit a local venue or ride Shinkansen / Metro!"],
+        zh: ["清剿盘踞在东京涩谷、京都清水寺与大阪道顿堀的黑帮小队。", "击败日本场景首领，并造访本地商铺或搭乘东海道新干线/地铁！"],
+        de: ["Vertreibe die Syndikats-Trupps aus Tokio, Kyoto & Osaka Dotonbori.", "Besiege den Anführer & besuche ein Lokal oder fahre Shinkansen / Metro!"]
       }
     },
     {
       country: "KR", flag: "🇰🇷", primaryZoneId: 39, killTarget: 4, rewardChf: 350, rewardLevels: 1,
       countryName: { en: "South Korea", zh: "韩国", de: "Südkorea" },
-      codeName: { en: "OPERATION HAN RIVER PROTOCOL", zh: "汉江协议行动", de: "OPERATION HAN RIVER" },
-      title: { en: "🇰🇷 SOUTH KOREA: OPERATION HAN RIVER PROTOCOL (SEOUL)", zh: "🇰🇷 韩国专属任务：汉江协议行动（首尔）", de: "🇰🇷 SÜDKOREA: OPERATION HAN RIVER" },
-      giver: { en: "DIRECTOR PARK (SEOUL & GANGNAM)", zh: "朴主管（首尔站与江南）", de: "DIREKTOR PARK (SEOUL & GANGNAM)" },
+      codeName: { en: "OPERATION SEOUL–BUSAN KTX", zh: "首尔釜山 KTX 行动", de: "OPERATION SEOUL–BUSAN KTX" },
+      title: { en: "🇰🇷 SOUTH KOREA: OPERATION HAN RIVER & HAEUNDAE (SEOUL / BUSAN)", zh: "🇰🇷 韩国专属任务：首尔汉江与釜山海云台行动", de: "🇰🇷 SÜDKOREA: OPERATION SEOUL & BUSAN" },
+      giver: { en: "DIRECTOR PARK (SEOUL & BUSAN)", zh: "朴主管（首尔与釜山）", de: "DIREKTOR PARK (SEOUL & BUSAN)" },
       briefing: {
-        en: ["Neutralize the Matrix cyber-agents infiltrating Gangnam, Myeongdong & Yeouido.", "Defeat the Seoul Scene Leader & visit a local hub or ride Seoul Metro / AREX!"],
-        zh: ["清除渗透首尔江南、明洞与汝矣岛的黑客墨镜特工。", "击败首尔场景首领，并造访本地商铺或搭乘首尔地铁！"],
-        de: ["Neutralisiere die Cyber-Agenten in Gangnam, Myeongdong & Yeouido.", "Besiege den Seoul-Anführer & besuche ein Geschäft oder fahre Seoul Metro!"]
+        en: ["Neutralize Syndicate agents across Seoul Gangnam & Busan Haeundae / Jagalchi.", "Defeat the Korean Scene Leader & visit a local hub or ride KTX / Metro!"],
+        zh: ["清除渗透首尔江南与釜山海云台、札嘎其市场的黑帮特工。", "击败韩国场景首领，并造访本地商铺或搭乘 KTX 高铁与地铁！"],
+        de: ["Neutralisiere die Agenten in Seoul Gangnam & Busan Haeundae.", "Besiege den Anführer & besuche ein Geschäft oder fahre KTX / Metro!"]
       }
     },
     {
@@ -1889,13 +1889,13 @@
     {
       country: "DE", flag: "🇩🇪", primaryZoneId: 35, killTarget: 4, rewardChf: 350, rewardLevels: 1,
       countryName: { en: "Germany", zh: "德国", de: "Deutschland" },
-      codeName: { en: "OPERATION BRANDENBURG EXPRESS", zh: "勃兰登堡特快行动", de: "OPERATION BRANDENBURG" },
-      title: { en: "🇩🇪 GERMANY: OPERATION BRANDENBURG (MUNICH / BERLIN)", zh: "🇩🇪 德国专属任务：慕尼黑与柏林行动", de: "🇩🇪 DEUTSCHLAND: OPERATION BRANDENBURG" },
-      giver: { en: "KOMMISSAR WEBER (MÜNCHEN & BERLIN)", zh: "韦伯警探（慕尼黑与柏林）", de: "KOMMISSAR WEBER (MÜNCHEN & BERLIN)" },
+      codeName: { en: "OPERATION GERMAN EXPRESS", zh: "德国柏林法兰克福高铁行动", de: "OPERATION DEUTSCHLAND ICE" },
+      title: { en: "🇩🇪 GERMANY: OPERATION MAINHATTAN & BRANDENBURG (BERLIN / FRANKFURT / MUNICH)", zh: "🇩🇪 德国专属任务：柏林、法兰克福与慕尼黑行动", de: "🇩🇪 DEUTSCHLAND: OPERATION BERLIN / FRANKFURT / MÜNCHEN" },
+      giver: { en: "KOMMISSAR WEBER (BERLIN • FRANKFURT • MÜNCHEN)", zh: "韦伯警探（柏林、法兰克福与慕尼黑）", de: "KOMMISSAR WEBER (BERLIN • FRANKFURT • MÜNCHEN)" },
       briefing: {
-        en: ["Intercept the Syndicate couriers between Munich Marienplatz & Berlin Brandenburg Gate.", "Defeat the German Scene Leader & visit a local venue or ride U-Bahn / S-Bahn!"],
-        zh: ["截获往返于慕尼黑玛丽亚广场与柏林勃兰登堡门之间的黑帮信使。", "击败德国场景首领，并造访本地商铺或搭乘 U-Bahn / S-Bahn！"],
-        de: ["Fange Syndikats-Kuriere zwischen München Marienplatz & Berlin ab.", "Besiege den Anführer & besuche ein Lokal oder fahre U-Bahn / S-Bahn!"]
+        en: ["Intercept Syndicate couriers across Berlin Brandenburg Gate, Frankfurt Mainhattan & Munich.", "Defeat the German Scene Leader & visit a local venue or ride U-Bahn / S-Bahn / ICE!"],
+        zh: ["截获往返于柏林勃兰登堡门、法兰克福金融区与慕尼黑的黑帮信使。", "击败德国场景首领，并造访本地商铺或搭乘 U-Bahn / S-Bahn / DB ICE！"],
+        de: ["Fange Syndikats-Kuriere zwischen Berlin, Frankfurt Mainhattan & München ab.", "Besiege den Anführer & besuche ein Lokal oder fahre U-Bahn / S-Bahn / ICE!"]
       }
     },
     {
@@ -2620,11 +2620,21 @@
         size: 11.0, align: "center", family: FONT_MONO, color: "#fde047", outline: null
       });
 
-      // Country Briefing
+      // Country Briefing (preserve multi-line arrays cleanly without Array.toString() comma-joining!)
       drawRoundedBox(ctx, rx + 16, 194, rw - 32, 92, 10, "#162033", "#334155", 1.5);
-      const bLines = L(cm.briefing);
-      (Array.isArray(bLines) ? bLines : [String(bLines)]).forEach((ln, idx) => {
-        drawCrispText(ctx, ln, rx + 28, 224 + idx * 32, { size: 13.8, color: "#f8fafc", outline: null });
+      const activeLangCode = (window.ZCR && window.ZCR.getLang && window.ZCR.getLang()) || "en";
+      const rawBrief =
+        cm.briefing && typeof cm.briefing === "object" && !Array.isArray(cm.briefing)
+          ? cm.briefing[activeLangCode] || cm.briefing.en || cm.briefing
+          : cm.briefing;
+      const bLines = Array.isArray(rawBrief) ? rawBrief : [String(L(cm.briefing))];
+      bLines.slice(0, 2).forEach((ln, idx) => {
+        const lnStr = String(ln);
+        drawCrispText(ctx, lnStr, rx + 28, 224 + idx * 32, {
+          size: lnStr.length > 70 ? 12.2 : 13.4,
+          color: "#f8fafc",
+          outline: null
+        });
       });
 
       // 3 Concrete Local Objectives Checklist

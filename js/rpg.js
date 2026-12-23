@@ -1984,9 +1984,15 @@
           topY + 28,
           { size: 13.5, color: localCmSt.completed ? "#86efac" : "#fde047" }
         );
-        const cmLines = wrapCanvasText(ctx, L(localCm.briefing), 456, 11.2, 2);
+        const activeLangRpg = (window.ZCR && window.ZCR.getLang && window.ZCR.getLang()) || "en";
+        const rawCmBrief =
+          localCm.briefing && typeof localCm.briefing === "object" && !Array.isArray(localCm.briefing)
+            ? localCm.briefing[activeLangRpg] || localCm.briefing.en || localCm.briefing
+            : localCm.briefing;
+        const briefTextStr = Array.isArray(rawCmBrief) ? rawCmBrief.join(" ") : String(L(localCm.briefing));
+        const cmLines = wrapCanvasText(ctx, briefTextStr, 444, 10.8, 3);
         cmLines.forEach((bl, bi) => {
-          drawCrispText(ctx, bl, 742, topY + 52 + bi * 16, { size: 11.2, color: "#cbd5e1", outline: null });
+          drawCrispText(ctx, bl, 742, topY + 48 + bi * 14.5, { size: 10.8, color: "#cbd5e1", outline: null });
         });
         const kNow = Math.min(localCm.killTarget || 4, localCmSt.kills || 0);
         const kReq = localCm.killTarget || 4;

@@ -781,6 +781,74 @@
       plate: "FIN", plateBg: "#ffffff", plateFg: "#0f172a", vans: ["van_dhl", "van_post"],
       bikeShare: { brand: "HSL ALEPA BIKE", kioskCol: "#ca8a04", topCol: "#facc15", bikeCols: ["#facc15", "#15803d", "#facc15"] },
       carShare: { brand: "24RENT EV HEL", topCol: "#e2e8f0", wallCol: "#15803d", darkCol: "#14532d" }
+    },
+    154: {
+      zoneId: 154, code: "FRA", flag: "🇩🇪", cityName: "FRANKFURT", mapSub: "MAINHATTAN • RÖMERBERG • MAIN", regionTheme: "de", roadStyle: "eu",
+      hasTram: true, speedLimit: 50, isImperial: false, landTint: "#4d7845",
+      streets: { ew: "Neue Mainzer Str.", ns: "Zeil / Taunusanlage", stop: "Frankfurt Hbf / Hauptwache" },
+      stationLabel: "FRANKFURT HBF • FRA",
+      water: { name: "MAIN RIVER", color: "#0d9488", bridgeName: "🌉 EISERNER STEG" },
+      waterCells: ["2_2"],
+      highway: { code: "A3", shortCode: "A3", shieldType: "eu", usStyle: false, name: "AUTOBAHN A3 / A5 FRANKFURTER KREUZ", destEW: "WIESBADEN ◄ A66 ► OFFENBACH", destNS: "KASSEL ◄ A5 ► FRA AIRPORT", speedKmh: 130 },
+      transit: { agency: "VGF", network: "RMV", trainName: "DB ICE FRANKFURT", trainCol: "#f8fafc", trainDark: "#dc2626", trainUpper: "#f8fafc", tramName: "VGF TRAM 11 / U-BAHN", tramCol: "#0d9488", tramDark: "#115e59", tramUpper: "#e2e8f0", busName: "RMV METROBUS M32", busCol: "#0d9488", busDark: "#0f766e", busUpper: "#f8fafc", busStripe: "#facc15", taxiName: "FRANKFURT TAXI", taxiCol: "#fef3c7", taxiDark: "#d6c8a8" },
+      plate: "F", plateBg: "#ffffff", plateFg: "#0f172a", vans: ["van_dhl", "van_dpd"],
+      bikeShare: { brand: "CALL A BIKE DB", kioskCol: "#dc2626", topCol: "#ef4444", bikeCols: ["#dc2626", "#f8fafc", "#dc2626"] },
+      carShare: { brand: "SHARE NOW FFM", topCol: "#f8fafc", wallCol: "#0284c7", darkCol: "#0f172a" }
+    },
+    155: {
+      zoneId: 155, code: "OSA", flag: "🇯🇵", cityName: "OSAKA", mapSub: "DOTONBORI • OSAKA CASTLE • UMEDA", regionTheme: "jp", roadStyle: "intl",
+      hasTram: false, speedLimit: 50, isImperial: false, landTint: "#4a7852",
+      streets: { ew: "道頓堀 Dotonbori", ns: "御堂筋 Midosuji", stop: "難波・梅田駅 Namba / Umeda" },
+      stationLabel: "新大阪・関西空港 KIX",
+      water: { name: "道頓堀川 & OSAKA BAY", color: "#0284c7", bridgeName: "🌉 EBISUBASHI 戎橋" },
+      waterCells: ["0_4", "0_5", "1_4"],
+      highway: { code: "阪神高速 1号", shortCode: "阪神1", shieldType: "jp", usStyle: false, name: "HANSHIN EXPRESSWAY LOOP 1", destEW: "KOBE ◄ 阪神3 ► NARA", destNS: "SHIN-OSAKA ◄ 阪神1 ► KIX", speedKmh: 80 },
+      transit: { agency: "OSAKA METRO", network: "KANSAI", trainName: "JR HARUKA / NANKAI RAPI:T", trainCol: "#1e3a8a", trainDark: "#0f172a", trainUpper: "#f8fafc", busName: "OSAKA CITY BUS", busCol: "#16a34a", busDark: "#14532d", busUpper: "#f8fafc", busStripe: "#dc2626", taxiName: "OSAKA TAXI", taxiCol: "#0f172a", taxiDark: "#facc15" },
+      plate: "大阪", plateBg: "#f8fafc", plateFg: "#15803d", vans: ["van_yamato", "van_dhl"],
+      bikeShare: { brand: "HUBCHARI OSAKA", kioskCol: "#dc2626", topCol: "#ef4444", bikeCols: ["#dc2626", "#f8fafc", "#dc2626"] },
+      carShare: { brand: "TIMES CAR OSAKA", topCol: "#facc15", wallCol: "#eab308", darkCol: "#0f172a" }
+    },
+    156: {
+      zoneId: 156, code: "KYO", flag: "🇯🇵", cityName: "KYOTO", mapSub: "GION • KIYOMIZU • ARASHIYAMA", regionTheme: "jp", roadStyle: "eu",
+      hasTram: true, speedLimit: 40, isImperial: false, landTint: "#3e6e48",
+      streets: { ew: "四条通 Shijo-dori", ns: "烏丸通 Karasuma-dori", stop: "京都駅・祇園四条 Kyoto / Gion" },
+      stationLabel: "京都駅 • SHINKANSEN",
+      water: { name: "鴨川 KAMO RIVER", color: "#0d9488", bridgeName: "🌉 四条大橋 SHIJO BRIDGE" },
+      waterCells: [],
+      mountain: { style: "jura", label: "⛰️ HIGASHIYAMA 東山 & ARASHIYAMA", h: 440 },
+      highway: { code: "名神高速 E1", shortCode: "E1", shieldType: "jp", usStyle: false, name: "MEISHIN EXPRESSWAY E1", destEW: "OSAKA ◄ E1 ► NAGOYA", destNS: "KYOTO ◄ E1 ► NARA", speedKmh: 80 },
+      transit: { agency: "KYOTO METRO", network: "KANSAI", trainName: "TOKAIDO SHINKANSEN NOZOMI", trainCol: "#f8fafc", trainDark: "#1d4ed8", trainUpper: "#ffffff", tramName: "RANDEN ARASHIYAMA TRAM", tramCol: "#7c3aed", tramDark: "#4c1d95", tramUpper: "#f5d0fe", busName: "KYOTO CITY BUS 205", busCol: "#15803d", busDark: "#14532d", busUpper: "#dcfce7", busStripe: "#ffffff", taxiName: "MK KYOTO TAXI", taxiCol: "#0f172a", taxiDark: "#fde047" },
+      plate: "京都", plateBg: "#f8fafc", plateFg: "#15803d", vans: ["van_yamato", "van_dhl"],
+      bikeShare: { brand: "PIPPA KYOTO", kioskCol: "#15803d", topCol: "#22c55e", bikeCols: ["#15803d", "#dc2626", "#15803d"] },
+      carShare: { brand: "TIMES CAR KYOTO", topCol: "#facc15", wallCol: "#ca8a04", darkCol: "#0f172a" }
+    },
+    157: {
+      zoneId: 157, code: "PUS", flag: "🇰🇷", cityName: "BUSAN", mapSub: "HAEUNDAE • GWANGAN • JAGALCHI", regionTheme: "kr", roadStyle: "us_cn",
+      hasTram: false, speedLimit: 60, isImperial: false, landTint: "#487454",
+      streets: { ew: "해운대해변로 Haeundae", ns: "중앙대로 Jungang-daero", stop: "부산역・해운대 Busan / Haeundae" },
+      stationLabel: "부산역 KTX • 김해 PUS",
+      water: { name: "KOREA STRAIT 대한해협", color: "#0284c7", bridgeName: "🌉 GWANGAN DIAMOND BRIDGE" },
+      waterCells: ["6_5", "7_5", "8_5", "9_5", "8_6", "9_6"],
+      mountain: { style: "jura", label: "⛰️ GEUMJEONGSAN 금정산 801m", h: 490 },
+      highway: { code: "남해선 10", shortCode: "10", shieldType: "kr", usStyle: false, name: "GWANGAN BRIDGE & NAMHAE EXPY", destEW: "GIMHAE PUS ◄ 10 ► HAEUNDAE", destNS: "SEOUL KTX ◄ 1 ► BUSAN PORT", speedKmh: 90 },
+      transit: { agency: "HUMETRO", network: "BUSAN", trainName: "KORAIL KTX-SANCHEON", trainCol: "#0284c7", trainDark: "#1e3a8a", trainUpper: "#f8fafc", busName: "BUSAN BLUE SEA BUS", busCol: "#0284c7", busDark: "#0369a1", busUpper: "#e0f2fe", busStripe: "#facc15", taxiName: "BUSAN TAXI", taxiCol: "#e2e8f0", taxiDark: "#f97316" },
+      plate: "부산", plateBg: "#ffffff", plateFg: "#0f172a", vans: ["van_dhl", "van_dpd"],
+      bikeShare: { brand: "BUSAN E-BIKE", kioskCol: "#0284c7", topCol: "#38bdf8", bikeCols: ["#0ea5e9", "#f8fafc", "#0ea5e9"] },
+      carShare: { brand: "SOCAR BUSAN EV", topCol: "#e0f2fe", wallCol: "#0284c7", darkCol: "#0c4a6e" }
+    },
+    158: {
+      zoneId: 158, code: "HNL", flag: "🇺🇸", cityName: "HAWAII", mapSub: "WAIKIKI • DIAMOND HEAD • OʻAHU", regionTheme: "us", roadStyle: "us_cn",
+      hasTram: false, speedLimit: 45, isImperial: true, landTint: "#3a7d44",
+      streets: { ew: "Kalākaua Ave", ns: "Ala Moana Blvd", stop: "Waikiki / Honolulu HNL" },
+      stationLabel: "HONOLULU HNL • SKYLINE",
+      water: { name: "PACIFIC OCEAN • WAIKIKI", color: "#06b6d4", bridgeName: "🌉 ALA WAI BRIDGE" },
+      waterCells: ["0_0", "0_1", "0_6", "1_6", "2_6", "3_6", "4_6", "5_6", "6_6", "7_6", "8_6", "9_6", "9_0", "9_1"],
+      mountain: { style: "alpine", label: "🌋 DIAMOND HEAD & KOʻOLAU RANGE", h: 520 },
+      highway: { code: "H-1", shortCode: "H1", shieldType: "interstate", usStyle: true, name: "INTERSTATE H-1 FREEWAY OʻAHU", destEW: "PEARL HARBOR ◄ H-1 ► WAIKIKI", destNS: "NORTH SHORE ◄ H-2 ► HONOLULU", speedMph: 60 },
+      transit: { agency: "SKYLINE", network: "OʻAHU", trainName: "HONOLULU SKYLINE RAIL", trainCol: "#0284c7", trainDark: "#0c4a6e", trainUpper: "#facc15", busName: "THEBUS OʻAHU & PINK TROLLEY", busCol: "#f8fafc", busDark: "#eab308", busUpper: "#0284c7", busStripe: "#ec4899", taxiName: "ALOHA ISLAND TAXI", taxiCol: "#facc15", taxiDark: "#0284c7" },
+      plate: "HI", plateBg: "#ffffff", plateFg: "#0284c7", vans: ["van_ups", "van_fedex"],
+      bikeShare: { brand: "BIKI HONOLULU", kioskCol: "#0284c7", topCol: "#38bdf8", bikeCols: ["#06b6d4", "#facc15", "#06b6d4"] },
+      carShare: { brand: "HUI CAR SHARE HI", topCol: "#e0f2fe", wallCol: "#0284c7", darkCol: "#0f766e" }
     }
   };
   const WORLD_CITY_ZONE_IDS = new Set(Object.keys(WORLD_CITY_CONFIGS).map((k) => parseInt(k, 10)));
@@ -2068,7 +2136,7 @@
       }
     },
     131: { // NEW YORK — Manhattan Island between Hudson (W) & East River (E), Brooklyn SE, Queens E, JFK Far SE
-      transitTitle: "🇺🇸 NYC MTA SUBWAY • ALL LINES", transitAgency: "1–7 • A/C/E • B/D/F/M • G • J/Z • L • N/Q/R/W • S • JFK", transitColor: "#1d4ed8",
+      transitTitle: "🇺🇸 NYC MTA SUBWAY • JFK/EWR/LGA", transitAgency: "1–7 • A–G • J/L/M/N/Q/R/W • NJT EWR • LIRR", transitColor: "#1d4ed8",
       waterCells: ["1_0", "1_1", "1_2", "1_3", "1_4", "4_1", "4_3"],
       ring: { c0: 2, c1: 5, r0: 1, r1: 3, label: "FDR / I-95" },
       arterials: [{ ns: [3, 0, 4] }, { ew: [2, 5, 2] }, { ew: [3, 6, 4] }],
@@ -2159,7 +2227,7 @@
       ring: { c0: 1, c1: 5, r0: 2, r1: 3, label: "HWY 99" },
       arterials: [{ ew: [1, 5, 2] }, { ns: [3, 0, 3] }, { ns: [2, 2, 4] }],
       districts: [
-        { id: "waterfront_yvr", col: 3, row: 2, code: "WTRF", isPrimary: true, shortLabel: "WATERFRONT", enName: "CANADA PLACE • GASTOWN", streets: { ew: "W Cordova St", ns: "Granville Street", stop: "Waterfront SkyTrain" }, stationLabel: "WATERFRONT • CANADA/EXPO", metroLines: ["CAN", "EXP", "SBU"], water: { name: "BURRARD INLET", color: "#0369a1", bridgeName: "🌉 SEABUS TERMINAL" } },
+        { id: "waterfront_yvr", col: 3, row: 2, code: "WTRF", isPrimary: true, shortLabel: "WATERFRONT • CONV. CTR", enName: "CANADA PLACE • VANCOUVER CONVENTION CENTRE • DOWNTOWN", streets: { ew: "W Cordova St", ns: "Burrard / Howe St", stop: "Waterfront SkyTrain & Convention Ctr" }, stationLabel: "WATERFRONT • CANADA/EXPO", metroLines: ["CAN", "EXP", "SBU"], water: { name: "BURRARD INLET • CONVENTION WATERFRONT", color: "#0369a1", bridgeName: "🌉 SEABUS & CONVENTION PIER" } },
         { id: "stanley_park", col: 1, row: 1, code: "STAN", shortLabel: "STANLEY PARK", enName: "COAL HARBOUR • LIONS GATE", streets: { ew: "W Georgia St", ns: "Denman Street", stop: "Stanley Park Causeway" }, stationLabel: "STANLEY PARK • COAL HARBOUR", metroLines: ["EXP"], water: { name: "ENGLISH BAY", color: "#0369a1", bridgeName: "🌉 LIONS GATE BRIDGE" } },
         { id: "yaletown", col: 3, row: 3, code: "YALE", shortLabel: "YALETOWN", enName: "FALSE CREEK • SCIENCE WORLD", streets: { ew: "Davie Street", ns: "Cambie Street", stop: "Yaletown-Roundhouse" }, stationLabel: "YALETOWN • CANADA LINE", metroLines: ["CAN", "MIL"], water: { name: "FALSE CREEK", color: "#0369a1", bridgeName: "🌉 CAMBIE BRIDGE" } },
         { id: "north_van", col: 3, row: 0, code: "N.VAN", shortLabel: "NORTH VAN", enName: "LONSDALE QUAY • GROUSE MTN", streets: { ew: "Esplanade W", ns: "Lonsdale Ave", stop: "Lonsdale Quay SeaBus" }, stationLabel: "LONSDALE QUAY • SEABUS", metroLines: ["SBU"], water: { name: "BURRARD INLET", color: "#0369a1", bridgeName: "🌉 NORTH SHORE PIER" } },
@@ -2168,10 +2236,10 @@
         { id: "yvr_airport", col: 2, row: 4, code: "YVR", isAirport: true, shortLabel: "VANCOUVER YVR", enName: "VANCOUVER INT'L (YVR • SEA ISLAND)", streets: { ew: "Grant McConachie", ns: "Sea Island Way", stop: "YVR-Airport SkyTrain" }, stationLabel: "✈ VANCOUVER INT'L (YVR) • FLIGHTS", expressBadge: "CANADA LINE YVR", metroLines: ["CAN"], water: { name: "FRASER DELTA", color: "#0369a1", bridgeName: "🌉 ARTHUR LAING BRIDGE" } }
       ],
       metroLines: [
-        { code: "CAN", num: "CAN", name: "CANADA LINE (WATERFRONT–YVR)", color: "#0284c7", isExpress: true, districts: ["waterfront_yvr", "yaletown", "yvr_airport"] },
-        { code: "EXP", num: "EXP", name: "EXPO LINE (DOWNTOWN–METROTOWN)", color: "#1d4ed8", districts: ["stanley_park", "waterfront_yvr", "burnaby"] },
+        { code: "CAN", num: "CAN", name: "CANADA LINE (WATERFRONT–YVR)", color: "#0284c7", isExpress: true, districts: ["coal_harbour", "waterfront_yvr", "granville", "yaletown", "yvr_airport"] },
+        { code: "EXP", num: "EXP", name: "EXPO LINE (DOWNTOWN–METROTOWN)", color: "#1d4ed8", districts: ["stanley_park", "coal_harbour", "waterfront_yvr", "granville", "burnaby"] },
         { code: "MIL", num: "MIL", name: "MILLENNIUM LINE", color: "#facc15", districts: ["kitsilano", "yaletown", "burnaby"] },
-        { code: "SBU", num: "SEA", name: "SEABUS (WATERFRONT–NORTH VAN)", color: "#dc2626", districts: ["waterfront_yvr", "north_van"] }
+        { code: "SBU", num: "SEA", name: "SEABUS (WATERFRONT–NORTH VAN)", color: "#dc2626", districts: ["coal_harbour", "waterfront_yvr", "north_van"] }
       ],
       mapGeo: {
         bg: "sea", landCol: "#224c34",
@@ -2494,7 +2562,7 @@
       districts: [
         {
           id: "catalunya", col: 4, row: 3, code: "CATAL", isPrimary: true,
-          shortLabel: "PL. CATALUNYA • PALAU GÜELL", enName: "LAS RAMBLAS • PALAU GÜELL • BARRI GÒTIC",
+          shortLabel: "PL. CATALUNYA", enName: "LAS RAMBLAS • PALAU GÜELL • BARRI GÒTIC",
           streets: { ew: "Gran Via / Portal de l'Àngel", ns: "La Rambla / Passeig de Gràcia", stop: "Plaça Catalunya L1/L3/L6/L7" },
           stationLabel: "PLAÇA CATALUNYA • L1/L2/L3/L4/L6/L7", metroLines: ["L1", "L2", "L3", "L4", "L6", "L7"], water: null,
           landmarkStyle: "barcelona_palau_guell", landmarkLabel: "🏰 PALAU GÜELL • GAUDÍ",
@@ -2902,6 +2970,228 @@
         rings: [],
         waterLabels: [{ text: "BALTIC SEA", u: 0.18, v: 0.84 }, { text: "SUOMENLINNA", u: 0.62, v: 0.96 }]
       }
+    },
+    154: { // FRANKFURT AM MAIN — 9x6 Main River dividing Mainhattan & Sachsenhausen, FRA Airport SW
+      cols: 9, rows: 6,
+      transitTitle: "🇩🇪 FRANKFURT RMV • U/S-BAHN", transitAgency: "S8/S9 FRA • U1–U7 • DB ICE", transitColor: "#0d9488",
+      waterCells: [],
+      ring: { c0: 2, c1: 7, r0: 1, r1: 4, label: "A3/A5/A661 RING" },
+      arterials: [{ ew: [1, 8, 2] }, { ew: [1, 8, 3] }, { ns: [3, 0, 5] }, { ns: [5, 0, 5] }],
+      districts: [
+        { id: "fra_bankenviertel", col: 4, row: 2, code: "MAINH", isPrimary: true, shortLabel: "MAINHATTAN", enName: "COMMERZBANK • MAIN TOWER • EUROTOWER", streets: { ew: "Neue Mainzer Str.", ns: "Taunusanlage", stop: "Willy-Brandt-Platz / Taunusanlage" }, stationLabel: "MAINHATTAN • U1–U5 / S1–S9", metroLines: ["S8", "U5", "S1"], landmarkStyle: "frankfurt_mainhattan", landmarkLabel: "🏙️ MAINHATTAN SKYLINE • FRANKFURT", water: null },
+        { id: "fra_roemerberg", col: 5, row: 2, code: "RÖMER", shortLabel: "RÖMERBERG ALTSTADT", enName: "RÖMERBERG • KAISERDOM • PAULSKIRCHE", streets: { ew: "Braubachstraße", ns: "Römerberg", stop: "Dom/Römer (U4 / U5 / Tram 11)" }, stationLabel: "RÖMERBERG • U4/U5/TRAM 11", metroLines: ["S8", "U1", "U4", "U5", "T11", "T12"], landmarkStyle: "frankfurt_roemer", landmarkLabel: "🏛️ RÖMERBERG • FRANKFURT", water: null },
+        { id: "fra_hbf", col: 3, row: 2, code: "HBF", shortLabel: "FRANKFURT HBF", enName: "FRANKFURT HAUPTBAHNHOF • DB ICE HUB", streets: { ew: "Kaiserstraße", ns: "Am Hauptbahnhof", stop: "Frankfurt (Main) Hbf (ICE/S/U)" }, stationLabel: "FRANKFURT HBF • ICE / S1–S9 / U4–U5", metroLines: ["S8", "S9", "U4", "U5", "S1", "S3", "T11", "T12", "T21"], water: null },
+        { id: "fra_zeil", col: 5, row: 1, code: "ZEIL", shortLabel: "HAUPTWACHE • ZEIL", enName: "ZEIL • GOETHESTRASSE • MYZEIL", streets: { ew: "Zeil", ns: "Goethestraße", stop: "Hauptwache (S1–S9 / U1–U8)" }, stationLabel: "HAUPTWACHE • S1–S9 / U1–U7", metroLines: ["S9", "U1", "U2", "U4", "U6", "U7", "S1", "S3"], water: null },
+        { id: "fra_messe", col: 2, row: 2, code: "MESSE", shortLabel: "MESSE • MESSETURM", enName: "MESSE FRANKFURT • DEUTSCHE BÖRSE", streets: { ew: "Friedrich-Ebert-Anlage", ns: "Theodor-Heuss-Allee", stop: "Festhalle/Messe (U4 / S3 / T11)" }, stationLabel: "MESSE • U4 / S3 / TRAM 11", metroLines: ["U4", "S3", "T11", "T21"], landmarkStyle: "civic_company_hq", landmarkLabel: "🏢 MESSE FRANKFURT & DEUTSCHE BÖRSE HQ", water: null },
+        { id: "fra_westend", col: 3, row: 1, code: "GOETHE", shortLabel: "GOETHE-UNIVERSITÄT", enName: "WESTEND CAMPUS • GOETHE-UNIVERSITÄT", streets: { ew: "Grüneburgweg", ns: "Theodor-W.-Adorno-Pl.", stop: "Holzhausenstr. / Westend (U6/U7)" }, stationLabel: "GOETHE-UNI • U6 / U7", metroLines: ["U6", "U7"], landmarkStyle: "civic_university", landmarkLabel: "🎓 GOETHE-UNIVERSITÄT FRANKFURT", water: null },
+        { id: "fra_ecb_ostend", col: 7, row: 2, code: "ECB", shortLabel: "EZB / ECB OSTEND", enName: "EUROPEAN CENTRAL BANK HQ • OSTEND", streets: { ew: "Hanauer Landstraße", ns: "Sonnemannstraße", stop: "Ostbahnhof / EZB (U6/S8/Tram 11)" }, stationLabel: "EZB / ECB HQ • U6 / S8 / T11", metroLines: ["S8", "S9", "U6", "U7", "T11"], landmarkStyle: "frankfurt_ecb", landmarkLabel: "🏦 EUROPEAN CENTRAL BANK (ECB) HQ", water: null },
+        { id: "fra_sachsenhausen", col: 5, row: 3, code: "SACHS", shortLabel: "SACHSENHAUSEN", enName: "MUSEUMSUFER • EISERNER STEG • APFELWEIN", streets: { ew: "Schaumainkai", ns: "Schweizer Straße", stop: "Südbahnhof / Schweizer Pl. (U1/U2/S3)" }, stationLabel: "SACHSENHAUSEN • U1/U2/S3", metroLines: ["U1", "U2", "S3"], water: { name: "MAIN RIVER", color: "#0d9488", bridgeName: "🌉 EISERNER STEG" } },
+        { id: "fra_uniklinik", col: 3, row: 3, code: "KLINIK", shortLabel: "UNIKLINIKUM FFM", enName: "UNIVERSITÄTSKLINIKUM FRANKFURT", streets: { ew: "Theodor-Stern-Kai", ns: "Sandhöfer Allee", stop: "Universitätsklinikum (Tram 12/21)" }, stationLabel: "UNIKLINIKUM • TRAM 12 / 21", metroLines: ["T12", "T21"], landmarkStyle: "civic_hospital", landmarkLabel: "🏥 UNIVERSITÄTSKLINIKUM FRANKFURT", water: null },
+        { id: "fra_niederrad", col: 2, row: 3, code: "NIED", shortLabel: "NIEDERRAD • HQ", enName: "BÜROSTADT NIEDERRAD • LUFTHANSA CAMPUS", streets: { ew: "Lyoner Straße", ns: "Hahnstraße", stop: "Frankfurt-Niederrad (S8 / Tram 12/21)" }, stationLabel: "NIEDERRAD • S8 / TRAM 12 / 21", metroLines: ["S8", "T12", "T21"], landmarkStyle: "civic_company_hq", landmarkLabel: "🏢 LUFTHANSA & DEUTSCHE BANK HQ", water: null },
+        { id: "fra_bockenheim", col: 2, row: 1, code: "BOCK", shortLabel: "BOCKENHEIMER WARTE", enName: "BOCKENHEIM • SENCKENBERG MUSEUM", streets: { ew: "Leipziger Straße", ns: "Senckenberganlage", stop: "Bockenheimer Warte (U4/U6/U7)" }, stationLabel: "BOCKENHEIM • U4 / U6 / U7", metroLines: ["U4", "U6", "U7"], water: null },
+        { id: "fra_nordend", col: 4, row: 1, code: "NORD", shortLabel: "NORDEND • BERGER STR.", enName: "NORDEND • PALMENGARTEN • BERGER STR.", streets: { ew: "Berger Straße", ns: "Friedberger Landstr.", stop: "Merianplatz / Eschenheimer (U1/U2/U5)" }, stationLabel: "NORDEND • U1 / U2 / U5", metroLines: ["U1", "U2", "U5"], water: null },
+        { id: "fra_offenbach", col: 8, row: 3, code: "OFB", shortLabel: "OFFENBACH AM MAIN", enName: "OFFENBACH MARKTPLATZ • MAINUFER", streets: { ew: "Berliner Straße", ns: "Waldstraße", stop: "Offenbach Marktplatz (S1/S8/S9)" }, stationLabel: "OFFENBACH • S1 / S8 / S9", metroLines: ["S1", "S8", "S9"], water: null },
+        { id: "fra_airport", col: 1, row: 4, code: "FRA", isAirport: true, shortLabel: "FLUGHAFEN FRA", enName: "FRANKFURT INT'L AIRPORT (FRA • T1/T2/T3)", streets: { ew: "Hugo-Eckener-Ring", ns: "Autobahn A3", stop: "Frankfurt Flughafen Regional/Fernbf." }, stationLabel: "✈ FLUGHAFEN FRANKFURT (FRA) • FLÜGE", expressBadge: "S8/S9 • ICE", metroLines: ["S8", "S9"], water: null }
+      ],
+      metroLines: [
+        { code: "S8", num: "S8", name: "S-BAHN S8 (FRA AIRPORT–HBF–CITY–OFFENBACH)", color: "#15803d", isExpress: true, districts: ["fra_airport", "fra_niederrad", "fra_hbf", "fra_bankenviertel", "fra_roemerberg", "fra_ecb_ostend", "fra_offenbach"] },
+        { code: "S9", num: "S9", name: "S-BAHN S9 (FRA AIRPORT–HBF–HAUPTWACHE–EZB)", color: "#7c3aed", isExpress: true, districts: ["fra_airport", "fra_hbf", "fra_zeil", "fra_ecb_ostend", "fra_offenbach"] },
+        { code: "U1", num: "U1", name: "U-BAHN U1 (NORDEND–HAUPTWACHE–SÜDBHF)", color: "#dc2626", districts: ["fra_nordend", "fra_zeil", "fra_roemerberg", "fra_sachsenhausen"] },
+        { code: "U2", num: "U2", name: "U-BAHN U2 (NORDEND–ZEIL–SACHSENHAUSEN)", color: "#16a34a", districts: ["fra_nordend", "fra_zeil", "fra_sachsenhausen"] },
+        { code: "U4", num: "U4", name: "U-BAHN U4 (BOCKENHEIM–MESSE–HBF–RÖMER)", color: "#db2777", districts: ["fra_bockenheim", "fra_messe", "fra_hbf", "fra_roemerberg", "fra_zeil"] },
+        { code: "U5", num: "U5", name: "U-BAHN U5 (HBF–MAINHATTAN–RÖMER–NORDEND)", color: "#059669", districts: ["fra_hbf", "fra_bankenviertel", "fra_roemerberg", "fra_nordend"] },
+        { code: "U6", num: "U6", name: "U-BAHN U6 (BOCKENHEIM–GOETHE-UNI–EZB)", color: "#2563eb", districts: ["fra_bockenheim", "fra_westend", "fra_zeil", "fra_ecb_ostend"] },
+        { code: "U7", num: "U7", name: "U-BAHN U7 (WESTEND–HAUPTWACHE–OSTEND)", color: "#ea580c", districts: ["fra_bockenheim", "fra_westend", "fra_zeil", "fra_ecb_ostend"] },
+        { code: "S1", num: "S1", name: "S-BAHN S1 (HBF–MAINHATTAN–OFFENBACH)", color: "#0284c7", districts: ["fra_hbf", "fra_bankenviertel", "fra_zeil", "fra_offenbach"] },
+        { code: "S3", num: "S3", name: "S-BAHN S3 (MESSE–HBF–SACHSENHAUSEN)", color: "#0d9488", districts: ["fra_messe", "fra_hbf", "fra_zeil", "fra_sachsenhausen"] },
+        { code: "T11", num: "11", name: "VGF TRAM 11 (MESSE–HBF–RÖMER–EZB)", color: "#0f766e", districts: ["fra_messe", "fra_hbf", "fra_roemerberg", "fra_ecb_ostend"] },
+        { code: "T12", num: "12", name: "VGF TRAM 12 (NIEDERRAD–UNIKLINIK–RÖMER)", color: "#ca8a04", districts: ["fra_niederrad", "fra_uniklinik", "fra_hbf", "fra_roemerberg"] },
+        { code: "T21", num: "21", name: "VGF TRAM 21 (NIEDERRAD–UNIKLINIK–MESSE)", color: "#0369a1", districts: ["fra_niederrad", "fra_uniklinik", "fra_hbf", "fra_messe"] }
+      ],
+      mapGeo: {
+        bg: "land", landCol: "#2d5236",
+        lands: [],
+        rivers: [{ pts: [[0.02, 0.64], [0.26, 0.56], [0.54, 0.48], [0.78, 0.46], [0.98, 0.52]], w: 4.0 }],
+        rings: [{ c0: 2.0, c1: 7.0, r0: 0.9, r1: 3.9, col: "#22c55e", label: "A3/A5" }],
+        waterLabels: [{ text: "MAIN RIVER", u: 0.42, v: 0.58 }]
+      }
+    },
+    155: { // OSAKA — 10x7 Osaka Bay West, Yodo River, KIX Artificial Island Airport SW, ITM North
+      cols: 10, rows: 7,
+      transitTitle: "🇯🇵 OSAKA METRO • JR LOOP", transitAgency: "HARUKA KIX • MIDOSUJI • SHINKANSEN", transitColor: "#dc2626",
+      waterCells: ["0_3", "0_4", "0_5", "0_6", "1_4", "1_5", "2_5", "2_6"],
+      ring: { c0: 4, c1: 7, r0: 1, r1: 5, label: "JR LOOP / 阪神1" },
+      arterials: [{ ns: [5, 0, 6] }, { ew: [2, 8, 3] }, { ew: [3, 8, 1] }],
+      districts: [
+        { id: "osa_dotonbori", col: 5, row: 3, code: "DOTON", isPrimary: true, shortLabel: "DOTONBORI 道頓堀", enName: "DOTONBORI GLICO • EBISUBASHI CANAL", streets: { ew: "道頓堀通 Dotonbori", ns: "御堂筋 Midosuji", stop: "なんば・道頓堀 Namba/Dotonbori" }, stationLabel: "道頓堀 • M / S / Y / K", metroLines: ["M", "S"], landmarkStyle: "osaka_dotonbori", landmarkLabel: "🏮 DOTONBORI 道頓堀 GLICO • OSAKA", water: { name: "道頓堀川 DOTONBORI CANAL", color: "#0284c7", bridgeName: "🌉 EBISUBASHI 戎橋" } },
+        { id: "osa_umeda", col: 5, row: 1, code: "UMEDA", shortLabel: "UMEDA 梅田 • OSAKA", enName: "UMEDA SKY BUILDING • OSAKA STATION", streets: { ew: "梅田新道 Umeda-shindo", ns: "御堂筋北 Midosuji North", stop: "大阪・梅田駅 Osaka / Umeda" }, stationLabel: "梅田・大阪駅 • M / T / Y / JR LOOP", metroLines: ["HRK", "M", "T", "Y", "O", "SHK"], landmarkStyle: "osaka_umeda_sky", landmarkLabel: "🏙️ UMEDA SKY BUILDING 梅田スカイビル", water: null },
+        { id: "osa_shinosaka", col: 6, row: 0, code: "SHINO", shortLabel: "SHIN-OSAKA 新大阪", enName: "SHIN-OSAKA TOKAIDO SHINKANSEN HUB", streets: { ew: "宮原通 Miyahara-dori", ns: "新御堂筋 Shin-Midosuji", stop: "新大阪駅 Shin-Osaka Shinkansen" }, stationLabel: "新大阪駅 • 新幹線 NOZOMI / M / HRK", metroLines: ["HRK", "M", "MONO", "SHK"], water: null },
+        { id: "osa_castle", col: 7, row: 2, code: "CASTL", shortLabel: "OSAKA CASTLE 大阪城", enName: "OSAKA-JO TENSHUKAKU • OB PARK", streets: { ew: "大阪城通 Osakajo-dori", ns: "谷町筋 Tanimachi-suji", stop: "森ノ宮・大阪城公園 Osakajo" }, stationLabel: "大阪城 • T / C / N / JR LOOP", metroLines: ["T", "C", "N", "O"], landmarkStyle: "osaka_castle", landmarkLabel: "🏯 OSAKA CASTLE 大阪城天守閣", water: null },
+        { id: "osa_namba", col: 5, row: 4, code: "NAMBA", shortLabel: "NAMBA 難波 • DEN-DEN", enName: "NAMBA PARKS • KUROMON • NIPPONBASHI", streets: { ew: "千日前通 Sennichimae", ns: "堺筋 Sakaisuji", stop: "難波駅 Namba (Nankai Rapi:t / M)" }, stationLabel: "難波駅 • RAPI:T / M / Y / S / K", metroLines: ["RPT", "M", "Y", "S", "K"], water: null },
+        { id: "osa_shinsaibashi", col: 4, row: 3, code: "SHINS", shortLabel: "SHINSAIBASHI 心斎橋", enName: "SHINSAIBASHI • AMERIKAMURA", streets: { ew: "長堀通 Nagahori-dori", ns: "四つ橋筋 Yotsubashi-suji", stop: "心斎橋駅 Shinsaibashi (M/Y/N)" }, stationLabel: "心斎橋 • M / Y / N", metroLines: ["M", "Y", "N"], water: null },
+        { id: "osa_abeno", col: 6, row: 5, code: "ABENO", shortLabel: "ABENO HARUKAS 天王寺", enName: "ABENO HARUKAS 300m • TENNOJI HUB", streets: { ew: "あびこ筋 Abiko-suji", ns: "あべの筋 Abeno-suji", stop: "天王寺駅 Tennoji (Haruka/M/T/O)" }, stationLabel: "天王寺・ハルカス • HRK / M / T / O", metroLines: ["HRK", "M", "T", "O"], landmarkStyle: "osaka_abeno_harukas", landmarkLabel: "🏙️ ABENO HARUKAS 300m あべのハルカス", water: null },
+        { id: "osa_shinsekai", col: 5, row: 5, code: "TSUTN", shortLabel: "SHINSEKAI 新世界", enName: "TSUTENKAKU TOWER • SHINSEKAI", streets: { ew: "通天閣本通 Tsutenkaku", ns: "堺筋南 Sakaisuji South", stop: "動物園前・恵美須町 Shinsekai" }, stationLabel: "新世界・通天閣 • S / K / JR LOOP", metroLines: ["S", "K", "O"], water: null },
+        { id: "osa_usj", col: 2, row: 3, code: "USJ", shortLabel: "UNIVERSAL BAY USJ", enName: "UNIVERSAL STUDIOS JAPAN • TEMPOZAN", streets: { ew: "桜島通 Sakurajima-dori", ns: "此花通 Konohana-dori", stop: "ユニバーサルシティ USJ / Tempozan" }, stationLabel: "USJ ベイエリア • C / JR YUMESAKI", metroLines: ["C", "O"], water: { name: "OSAKA BAY 大阪湾", color: "#0369a1", bridgeName: "🌉 TEMPOZAN BRIDGE" } },
+        { id: "osa_nakanoshima", col: 4, row: 2, code: "NAKAN", shortLabel: "NAKANOSHIMA HQ", enName: "NAKANOSHIMA • PANASONIC & KANSAI HQ", streets: { ew: "中之島通 Nakanoshima", ns: "なにわ筋 Naniwa-suji", stop: "淀屋橋・肥後橋 Yodoyabashi (M/Y/C)" }, stationLabel: "中之島・淀屋橋 • M / Y / C", metroLines: ["M", "Y", "C"], landmarkStyle: "civic_company_hq", landmarkLabel: "🏢 PANASONIC & KANSAI FINANCE HQ", water: null },
+        { id: "osa_handai", col: 7, row: 0, code: "HANDA", shortLabel: "OSAKA UNIV 大阪大学", enName: "OSAKA UNIVERSITY • EXPOCITY SUITA", streets: { ew: "万博外周 Expocity Rd", ns: "吹田中央 Suita-dori", stop: "阪大病院前・万博記念公園 Monorail" }, stationLabel: "大阪大学・万博公園 • MONORAIL", metroLines: ["MONO"], landmarkStyle: "civic_university", landmarkLabel: "🎓 OSAKA UNIVERSITY 大阪大学", water: null },
+        { id: "osa_hospital", col: 4, row: 1, code: "HOSP", shortLabel: "OSAKA UNIV HOSPITAL", enName: "OSAKA MEDICAL CENTER & TENJINBASHI", streets: { ew: "都島通 Miyakojima-dori", ns: "天神橋筋 Tenjinbashi", stop: "天神橋筋六丁目・扇町 (T/K/O)" }, stationLabel: "大阪大学医療センター • T / K / O", metroLines: ["T", "K", "O"], landmarkStyle: "civic_hospital", landmarkLabel: "🏥 OSAKA UNIVERSITY HOSPITAL 大阪大学病院", water: null },
+        { id: "osa_sakai", col: 5, row: 6, code: "SAKAI", shortLabel: "SAKAI 堺 • BAYSIDE", enName: "SAKAI MOZU KOFUN • NANKAI LINE", streets: { ew: "フェニックス通 Phoenix", ns: "大小路 Oshoji", stop: "堺駅 Sakai (Nankai Main)" }, stationLabel: "堺駅 • NANKAI RAPI:T", metroLines: ["RPT"], water: null },
+        { id: "osa_itm_airport", col: 3, row: 0, code: "ITM", isAirport: true, shortLabel: "ITAMI 伊丹 ITM", enName: "OSAKA ITAMI AIRPORT (ITM)", streets: { ew: "空港線 Airport Rd", ns: "阪神高速 11号", stop: "大阪空港駅 Itami Monorail" }, stationLabel: "✈ 大阪伊丹空港 ITM • 国内線", expressBadge: "OSAKA MONORAIL", metroLines: ["MONO"], water: null },
+        { id: "osa_kix_airport", col: 1, row: 6, code: "KIX", isAirport: true, shortLabel: "KANSAI 関西空港 KIX", enName: "KANSAI INT'L ISLAND AIRPORT (KIX)", streets: { ew: "関西空港連絡橋 Sky Gate", ns: "泉州空港北 Senshu", stop: "関西空港駅 KIX (Haruka / Rapi:t)" }, stationLabel: "✈ 関西国際空港 KIX • 国際線", expressBadge: "HARUKA / RAPI:T", metroLines: ["HRK", "RPT"], water: { name: "OSAKA BAY 大阪湾", color: "#0369a1", bridgeName: "🌉 SKY GATE BRIDGE R" } }
+      ],
+      metroLines: [
+        { code: "HRK", num: "はるか", name: "JR HARUKA AIRPORT EXPRESS (KIX–TENNOJI–UMEDA–SHIN-OSAKA)", color: "#1d4ed8", isExpress: true, districts: ["osa_kix_airport", "osa_abeno", "osa_umeda", "osa_shinosaka"] },
+        { code: "RPT", num: "ラピート", name: "NANKAI RAPI:T EXPRESS (KIX–SAKAI–NAMBA)", color: "#1e3a8a", isExpress: true, districts: ["osa_kix_airport", "osa_sakai", "osa_namba"] },
+        { code: "M", num: "M", name: "MIDOSUJI LINE 御堂筋線 (SHIN-OSAKA–UMEDA–DOTONBORI–ABENO)", color: "#e5171f", districts: ["osa_shinosaka", "osa_umeda", "osa_nakanoshima", "osa_shinsaibashi", "osa_dotonbori", "osa_namba", "osa_abeno"] },
+        { code: "T", num: "T", name: "TANIMACHI LINE 谷町線 (UMEDA–OSAKA CASTLE–ABENO)", color: "#7c3aed", districts: ["osa_hospital", "osa_umeda", "osa_castle", "osa_abeno"] },
+        { code: "Y", num: "Y", name: "YOTSUBASHI LINE 四つ橋線 (UMEDA–NAKANOSHIMA–NAMBA)", color: "#0284c7", districts: ["osa_umeda", "osa_nakanoshima", "osa_shinsaibashi", "osa_namba"] },
+        { code: "C", num: "C", name: "CHUO LINE 中央線 (USJ BAY–NAKANOSHIMA–OSAKA CASTLE)", color: "#16a34a", districts: ["osa_usj", "osa_nakanoshima", "osa_castle"] },
+        { code: "S", num: "S", name: "SENNICHIMAE LINE 千日前線 (DOTONBORI–NAMBA–SHINSEKAI)", color: "#ec4899", districts: ["osa_dotonbori", "osa_namba", "osa_shinsekai"] },
+        { code: "K", num: "K", name: "SAKAISUJI LINE 堺筋線 (TENJINBASHI–NAMBA–SHINSEKAI)", color: "#92400e", districts: ["osa_hospital", "osa_namba", "osa_shinsekai"] },
+        { code: "N", num: "N", name: "NAGAHORI TSURUMI-RYOKUCHI LINE (SHINSAIBASHI–OSAKA CASTLE)", color: "#84cc16", districts: ["osa_shinsaibashi", "osa_castle"] },
+        { code: "O", num: "O", name: "JR OSAKA LOOP LINE 大阪環状線", color: "#ef4444", districts: ["osa_umeda", "osa_hospital", "osa_castle", "osa_abeno", "osa_shinsekai", "osa_usj"] },
+        { code: "MONO", num: "MONO", name: "OSAKA MONORAIL (ITAMI ITM–SHIN-OSAKA–HANDAI)", color: "#0ea5e9", districts: ["osa_itm_airport", "osa_shinosaka", "osa_handai"] },
+        { code: "SHK", num: "新幹線", name: "TOKAIDO / SANYO SHINKANSEN TRANSFER", color: "#2563eb", isExpress: true, districts: ["osa_shinosaka", "osa_umeda"] }
+      ],
+      mapGeo: {
+        bg: "sea", landCol: "#2d523a",
+        lands: [
+          [[0.22, 0], [1, 0], [1, 1], [0.42, 1], [0.34, 0.72], [0.22, 0.56], [0.18, 0.34]],
+          [[0.04, 0.78], [0.22, 0.76], [0.24, 0.94], [0.06, 0.94]]
+        ],
+        rivers: [{ pts: [[0.20, 0.24], [0.46, 0.22], [0.68, 0.14], [0.96, 0.08]], w: 3.4 }],
+        rings: [{ c0: 3.8, c1: 7.2, r0: 1.0, r1: 5.2, col: "#ef4444", label: "JR LOOP" }],
+        waterLabels: [{ text: "OSAKA BAY 大阪湾", u: 0.12, v: 0.62 }, { text: "KIX ISLAND", u: 0.14, v: 0.86 }]
+      }
+    },
+    156: { // KYOTO — 9x6 Historic Imperial Basin Grid, Kamo River N-S, Katsura River W, Tokaido Shinkansen
+      cols: 9, rows: 6,
+      transitTitle: "🇯🇵 KYOTO METRO • SHINKANSEN", transitAgency: "KARASUMA • TOZAI • KEIHAN • RANDEN", transitColor: "#15803d",
+      waterCells: [],
+      ring: { c0: 2, c1: 7, r0: 1, r1: 4, label: "KYOTO BASIN" },
+      arterials: [{ ns: [4, 0, 5] }, { ew: [0, 8, 2] }, { ew: [2, 8, 4] }],
+      districts: [
+        { id: "kyo_gion", col: 5, row: 2, code: "GION", isPrimary: true, shortLabel: "GION 祇園 • KAWARAMACHI", enName: "GION HANAMIKOJI • YASAKA • PONTOCHO", streets: { ew: "四条通 Shijo-dori", ns: "花見小路 Hanamikoji", stop: "祇園四条駅 Gion-Shijo (Keihan/Hankyu)" }, stationLabel: "祇園四条 • KEIHAN / HANKYU / TOZAI", metroLines: ["T", "KH", "HK"], water: { name: "鴨川 KAMO RIVER", color: "#0d9488", bridgeName: "🌉 四条大橋 SHIJO BRIDGE" } },
+        { id: "kyo_kiyomizu", col: 7, row: 3, code: "KIYOM", shortLabel: "KIYOMIZU-DERA 清水寺", enName: "KIYOMIZU-DERA • HIGASHIYAMA SANNENZAKA", streets: { ew: "清水坂 Kiyomizu-zaka", ns: "東大路通 Higashioji", stop: "清水五条 Kiyomizu-Gojo (Keihan/T)" }, stationLabel: "清水寺・東山 • KEIHAN / TOZAI", metroLines: ["T", "KH"], landmarkStyle: "kyoto_kiyomizu", landmarkLabel: "🏯 KIYOMIZU-DERA 清水寺 • KYOTO", water: null },
+        { id: "kyo_fushimi", col: 6, row: 5, code: "INARI", shortLabel: "FUSHIMI INARI 伏見稲荷", enName: "SENBON TORII 1000 VERMILION GATES", streets: { ew: "師団街道 Shidan-kaido", ns: "本町通 Honmachi-dori", stop: "稲荷・伏見稲荷駅 Inari (JR/Keihan)" }, stationLabel: "伏見稲荷 • JR NARA / KEIHAN", metroLines: ["KH", "JR_N"], landmarkStyle: "kyoto_fushimi_inari", landmarkLabel: "⛩️ FUSHIMI INARI 伏見稲荷大社", water: null },
+        { id: "kyo_kinkakuji", col: 2, row: 1, code: "KINKA", shortLabel: "KINKAKU-JI 金閣寺", enName: "GOLDEN PAVILION • RYOAN-JI ZEN GARDEN", streets: { ew: "鞍馬口通 Kuramaguchi", ns: "西大路通 Nishioji-dori", stop: "北野白梅町 Kitano-Hakubaicho (Randen)" }, stationLabel: "金閣寺・北野 • RANDEN / BUS 205", metroLines: ["RND", "BUS205"], landmarkStyle: "kyoto_kinkakuji", landmarkLabel: "✨ KINKAKU-JI 金閣寺 GOLDEN PAVILION", water: null },
+        { id: "kyo_arashiyama", col: 0, row: 2, code: "ARASH", shortLabel: "ARASHIYAMA 嵐山竹林", enName: "ARASHIYAMA BAMBOO GROVE • TOGETSUKYO", streets: { ew: "長辻通 Nagatsuji-dori", ns: "渡月橋通 Togetsukyo", stop: "嵐山駅 Arashiyama (Randen/JR/Hankyu)" }, stationLabel: "嵐山・渡月橋 • RANDEN / JR / HANKYU", metroLines: ["HK", "JR_S", "RND"], landmarkStyle: "kyoto_arashiyama", landmarkLabel: "🎋 ARASHIYAMA 嵐山竹林 • TOGETSUKYO", water: { name: "桂川 KATSURA RIVER", color: "#0d9488", bridgeName: "🌉 渡月橋 TOGETSUKYO BRIDGE" } },
+        { id: "kyo_station", col: 4, row: 4, code: "KYOTO", shortLabel: "KYOTO STA. 京都駅", enName: "KYOTO STATION SHINKANSEN • KYOTO TOWER", streets: { ew: "塩小路通 Shiokoji-dori", ns: "烏丸通 Karasuma-dori", stop: "京都駅 Kyoto Sta. (Shinkansen/K/JR)" }, stationLabel: "京都駅 • 東海道新幹線 NOZOMI / K / JR", expressBadge: "SHINKANSEN", metroLines: ["K", "SHK", "JR_S", "JR_N", "BUS205"], landmarkStyle: "kyoto_tower", landmarkLabel: "🗼 KYOTO TOWER 京都タワー • SHINKANSEN", water: null },
+        { id: "kyo_nishiki", col: 4, row: 2, code: "NISHI", shortLabel: "NISHIKI MARKET 錦市場", enName: "NISHIKI MARKET • SHIJO-KARASUMA", streets: { ew: "錦小路 Nishikikoji", ns: "烏丸中央 Karasuma Mid", stop: "四条・烏丸駅 Shijo / Karasuma (K/HK)" }, stationLabel: "錦市場・四条烏丸 • K / T / HANKYU", metroLines: ["K", "T", "HK"], water: null },
+        { id: "kyo_nijo", col: 3, row: 2, code: "NIJO", shortLabel: "NIJO CASTLE 二条城", enName: "UNESCO NIJO-JO SHOGUN PALACE", streets: { ew: "押小路通 Oshikoji-dori", ns: "堀川通 Horikawa-dori", stop: "二条城前・二条駅 Nijo (T/JR/Randen)" }, stationLabel: "二条城 • TOZAI / JR SAGANO / RANDEN", metroLines: ["T", "JR_S", "RND", "BUS205"], water: null },
+        { id: "kyo_gosho", col: 4, row: 1, code: "GOSHO", shortLabel: "IMPERIAL PALACE 京都御所", enName: "KYOTO GOSHO IMPERIAL PALACE PARK", streets: { ew: "今出川通 Imadegawa", ns: "丸太町通 Marutamachi", stop: "今出川・丸太町 Imadegawa (K)" }, stationLabel: "京都御所 • KARASUMA / BUS 205", metroLines: ["K", "BUS205"], water: null },
+        { id: "kyo_kyodai", col: 6, row: 1, code: "KYODA", shortLabel: "KYOTO UNIV 京都大学", enName: "KYOTO UNIVERSITY YOSHIDA CAMPUS", streets: { ew: "百万遍 Hyakumanben", ns: "白川通 Shirakawa-dori", stop: "出町柳駅 Demachiyanagi (Keihan/Eizan)" }, stationLabel: "京都大学・出町柳 • KEIHAN / EIZAN", metroLines: ["KH", "EIZ", "BUS205"], landmarkStyle: "civic_university", landmarkLabel: "🎓 KYOTO UNIVERSITY 京都大学", water: null },
+        { id: "kyo_hospital", col: 6, row: 2, code: "KYOHP", shortLabel: "KYOTO UNIV HOSPITAL", enName: "KYOTO UNIVERSITY HOSPITAL 京大病院", streets: { ew: "聖護院通 Shogoin-dori", ns: "川端通 Kawabata-dori", stop: "神宮丸太町 Jingu-Marutamachi (KH/T)" }, stationLabel: "京大病院 • KEIHAN / TOZAI", metroLines: ["T", "KH"], landmarkStyle: "civic_hospital", landmarkLabel: "🏥 KYOTO UNIVERSITY HOSPITAL 京大病院", water: null },
+        { id: "kyo_nintendo", col: 3, row: 5, code: "NINTN", shortLabel: "NINTENDO • KYOCERA HQ", enName: "MINAMI-KU NINTENDO & KYOCERA GLOBAL HQ", streets: { ew: "十条通 Jujo-dori", ns: "油小路通 Aburanokoji", stop: "十条駅 Jujo (Karasuma Line)" }, stationLabel: "任天堂・京セラ本社 • KARASUMA", metroLines: ["K", "SHK"], landmarkStyle: "civic_company_hq", landmarkLabel: "🏢 NINTENDO & KYOCERA GLOBAL HQ", water: null },
+        { id: "kyo_ginkakuji", col: 8, row: 1, code: "GINKA", shortLabel: "GINKAKU-JI 銀閣寺", enName: "SILVER PAVILION • PHILOSOPHER'S PATH", streets: { ew: "哲学の道 Philosopher's", ns: "鹿ヶ谷通 Shishigatani", stop: "銀閣寺道 Ginkakuji-michi (Eizan/205)" }, stationLabel: "銀閣寺・哲学の道 • EIZAN / BUS 205", metroLines: ["EIZ", "BUS205"], water: null },
+        { id: "kyo_uji", col: 8, row: 5, code: "UJI", shortLabel: "UJI BYODOIN 宇治平等院", enName: "BYODOIN PHOENIX HALL • MATCHA CAPITAL", streets: { ew: "平等院表参道 Byodoin", ns: "宇治橋通 Ujibashi", stop: "宇治駅 Uji (JR Nara / Keihan)" }, stationLabel: "宇治平等院 • JR NARA / KEIHAN", metroLines: ["KH", "JR_N"], water: { name: "宇治川 UJI RIVER", color: "#0d9488", bridgeName: "🌉 宇治橋 UJI BRIDGE" } }
+      ],
+      metroLines: [
+        { code: "K", num: "K", name: "KARASUMA SUBWAY 烏丸線 (GOSHO–NISHIKI–KYOTO STA–NINTENDO)", color: "#15803d", districts: ["kyo_gosho", "kyo_nishiki", "kyo_station", "kyo_nintendo"] },
+        { code: "T", num: "T", name: "TOZAI SUBWAY 東西線 (NIJO–NISHIKI–GION–KIYOMIZU)", color: "#ea580c", districts: ["kyo_nijo", "kyo_nishiki", "kyo_gion", "kyo_hospital", "kyo_kiyomizu"] },
+        { code: "SHK", num: "新幹線", name: "TOKAIDO SHINKANSEN HUB (KYOTO STA–MINAMI)", color: "#1d4ed8", isExpress: true, districts: ["kyo_station", "kyo_nintendo"] },
+        { code: "KH", num: "京阪", name: "KEIHAN MAIN LINE 京阪本線 (KYODAI–GION–KIYOMIZU–INARI–UJI)", color: "#047857", districts: ["kyo_kyodai", "kyo_hospital", "kyo_gion", "kyo_kiyomizu", "kyo_fushimi", "kyo_uji"] },
+        { code: "HK", num: "阪急", name: "HANKYU KYOTO LINE 阪急京都線 (ARASHIYAMA–KARASUMA–GION)", color: "#7f1d1d", districts: ["kyo_arashiyama", "kyo_nishiki", "kyo_gion"] },
+        { code: "JR_S", num: "E", name: "JR SAGANO LINE 嵯峨野線 (ARASHIYAMA–NIJO–KYOTO STA)", color: "#7c3aed", districts: ["kyo_arashiyama", "kyo_nijo", "kyo_station"] },
+        { code: "JR_N", num: "D", name: "JR NARA LINE 奈良線 (KYOTO STA–FUSHIMI INARI–UJI)", color: "#a16207", districts: ["kyo_station", "kyo_fushimi", "kyo_uji"] },
+        { code: "RND", num: "嵐電", name: "RANDEN ARASHIYAMA TRAM 嵐電 (ARASHIYAMA–KINKAKUJI–NIJO)", color: "#9333ea", districts: ["kyo_arashiyama", "kyo_kinkakuji", "kyo_nijo"] },
+        { code: "EIZ", num: "叡電", name: "EIZAN RAILWAY 叡山電鉄 (KYOTO UNIV–GINKAKU-JI)", color: "#dc2626", districts: ["kyo_kyodai", "kyo_ginkakuji"] },
+        { code: "BUS205", num: "205", name: "KYOTO CITY LOOP BUS 205 (KYOTO STA–NIJO–KINKAKUJI–GOSHO–GINKAKUJI)", color: "#16a34a", districts: ["kyo_station", "kyo_nijo", "kyo_kinkakuji", "kyo_gosho", "kyo_kyodai", "kyo_ginkakuji"] }
+      ],
+      mapGeo: {
+        bg: "land", landCol: "#2b5235",
+        lands: [],
+        rivers: [
+          { pts: [[0.66, 0.04], [0.60, 0.36], [0.56, 0.68], [0.52, 0.96]], w: 3.4 },
+          { pts: [[0.06, 0.28], [0.12, 0.56], [0.28, 0.88]], w: 2.8 }
+        ],
+        rings: [],
+        waterLabels: [{ text: "鴨川 KAMO", u: 0.64, v: 0.44 }, { text: "桂川 KATSURA", u: 0.16, v: 0.66 }]
+      }
+    },
+    157: { // BUSAN — 10x7 Korea Strait Coastline, Haeundae LCT, Gwangan Diamond Bridge, Gamcheon, Jagalchi, PUS Airport W
+      cols: 10, rows: 7,
+      transitTitle: "🇰🇷 BUSAN METRO • BGL • KTX", transitAgency: "L1–L4 • DONGHAE • BGL PUS • KTX", transitColor: "#0284c7",
+      waterCells: ["6_5", "7_5", "8_5", "9_5", "7_6", "8_6", "9_6", "9_4"],
+      ring: { c0: 3, c1: 7, r0: 1, r1: 5, label: "GWANGAN / NAMHAE" },
+      arterials: [{ ew: [1, 8, 3] }, { ns: [5, 1, 6] }, { ew: [3, 7, 5] }],
+      districts: [
+        { id: "pus_haeundae", col: 8, row: 3, code: "HAEUN", isPrimary: true, shortLabel: "HAEUNDAE 해운대 LCT", enName: "HAEUNDAE BEACH • LCT 411M LANDMARK", streets: { ew: "해운대해변로 Haeundae", ns: "구남로 Gunam-ro", stop: "해운대역 Haeundae (Line 2 / Donghae)" }, stationLabel: "해운대 • LINE 2 / DONGHAE", metroLines: ["L2", "DH", "CTB"], landmarkStyle: "busan_haeundae_lct", landmarkLabel: "🏖️ HAEUNDAE & LCT 411m 해운대", water: { name: "EAST SEA 동해", color: "#0284c7", bridgeName: "🌉 HAEUNDAE MARINE PIER" } },
+        { id: "pus_gwangalli", col: 7, row: 4, code: "GWANG", shortLabel: "GWANGALLI 광안대교", enName: "GWANGALLI BEACH • GWANGAN DIAMOND BRIDGE", streets: { ew: "광안해변로 Gwangan", ns: "수영로 Suyeong-ro", stop: "광안역 Gwangan (Line 2)" }, stationLabel: "광안리・광안대교 • LINE 2", metroLines: ["L2", "CTB"], landmarkStyle: "busan_gwangan_bridge", landmarkLabel: "🌉 GWANGAN DIAMOND BRIDGE 광안대교", water: { name: "SUYEONG BAY 수영만", color: "#0284c7", bridgeName: "🌉 GWANGAN DIAMOND BRIDGE" } },
+        { id: "pus_centum", col: 7, row: 3, code: "CENTM", shortLabel: "CENTUM CITY 센텀시티", enName: "SHINSEGAE CENTUM • BEXCO • CINEMA CENTER", streets: { ew: "센텀남대로 Centum Nam", ns: "해운대로 Haeundae-ro", stop: "센텀시티역 Centum City (L2/L3/DH)" }, stationLabel: "센텀시티 • LINE 2 / 3 / DONGHAE", metroLines: ["L2", "L3", "DH"], landmarkStyle: "civic_company_hq", landmarkLabel: "🏢 SHINSEGAE CENTUM & BEXCO HQ", water: null },
+        { id: "pus_seomyeon", col: 5, row: 3, code: "SEOMY", shortLabel: "SEOMYEON 서면", enName: "SEOMYEON CENTRAL INTERCHANGE • SHOPPING", streets: { ew: "가야대로 Gaya-daero", ns: "중앙대로 Jungang-daero", stop: "서면역 Seomyeon (Line 1 / Line 2)" }, stationLabel: "서면역 • LINE 1 / 2 / DONGHAE", metroLines: ["L1", "L2", "DH", "KTX"], water: null },
+        { id: "pus_station", col: 5, row: 5, code: "KTX", shortLabel: "BUSAN STA. 부산역 KTX", enName: "BUSAN STATION KTX 305 KM/H • CHINATOWN", streets: { ew: "충장대로 Chungjang", ns: "초량로 Choryang-ro", stop: "부산역 Busan Sta. (KTX / Line 1)" }, stationLabel: "부산역 • KORAIL KTX / LINE 1", expressBadge: "KORAIL KTX", metroLines: ["L1", "KTX", "CTB"], water: null },
+        { id: "pus_jagalchi", col: 4, row: 6, code: "JAGAL", shortLabel: "JAGALCHI 자갈치 • NAMPO", enName: "JAGALCHI FISH MARKET • BIFF • BUSAN TOWER", streets: { ew: "자갈치해안로 Jagalchi", ns: "광복로 Gwangbok-ro", stop: "자갈치・남포역 Jagalchi / Nampo (L1)" }, stationLabel: "자갈치・남포 • LINE 1", metroLines: ["L1", "CTB"], landmarkStyle: "busan_tower_jagalchi", landmarkLabel: "🗼 BUSAN TOWER & JAGALCHI 자갈치시장", water: { name: "BUSAN HARBOUR 부산항", color: "#0369a1", bridgeName: "🌉 YEONGDODAIGYO BRIDGE" } },
+        { id: "pus_gamcheon", col: 3, row: 5, code: "GAMCH", shortLabel: "GAMCHEON 감천문화마을", enName: "GAMCHEON RAINBOW CULTURE VILLAGE", streets: { ew: "감내2로 Gamnae 2-ro", ns: "옥천로 Okcheon-ro", stop: "토성역 Toseong / Gamcheon (L1)" }, stationLabel: "감천문화마을 • LINE 1", metroLines: ["L1"], landmarkStyle: "busan_gamcheon", landmarkLabel: "🎨 GAMCHEON CULTURE VILLAGE 감천문화마을", water: null },
+        { id: "pus_yeongdo", col: 5, row: 6, code: "YEONG", shortLabel: "YEONGDO 영도 • TAEJONGDAE", enName: "YEONGDO ISLAND • HUINNYEOUL CLIFFS", streets: { ew: "태종로 Taejong-ro", ns: "절영로 Jeoryeong-ro", stop: "영도・태종대 Yeongdo (City Bus)" }, stationLabel: "영도・태종대 • HARBOUR BUS", metroLines: ["CTB"], water: { name: "KOREA STRAIT 대한해협", color: "#0369a1", bridgeName: "🌉 BUSAN HARBOUR BRIDGE" } },
+        { id: "pus_pnu", col: 5, row: 1, code: "PNU", shortLabel: "PUSAN NAT'L UNIV 부산대", enName: "PUSAN NATIONAL UNIVERSITY • GEUMJEONG", streets: { ew: "부산대학로 PNU Rd", ns: "금정로 Geumjeong-ro", stop: "부산대역 Pusan Nat'l Univ (L1/L4)" }, stationLabel: "부산대학교 • LINE 1 / LINE 4", metroLines: ["L1", "L4"], landmarkStyle: "civic_university", landmarkLabel: "🎓 PUSAN NATIONAL UNIVERSITY 부산대", water: null },
+        { id: "pus_hospital", col: 4, row: 5, code: "PNUH", shortLabel: "PNU HOSPITAL 부산대병원", enName: "PUSAN NATIONAL UNIVERSITY HOSPITAL", streets: { ew: "구덕로 Gudeok-ro", ns: "보수대로 Bosu-daero", stop: "토성・부산대병원 PNU Hospital (L1)" }, stationLabel: "부산대병원 • LINE 1", metroLines: ["L1"], landmarkStyle: "civic_hospital", landmarkLabel: "🏥 PUSAN NAT'L UNIV HOSPITAL 부산대병원", water: null },
+        { id: "pus_dongnae", col: 6, row: 2, code: "DONGN", shortLabel: "DONGNAE 동래 • SAJIK", enName: "DONGNAE HOT SPRINGS • SAJIK STADIUM", streets: { ew: "충렬대로 Chungnyeol", ns: "온천장로 Oncheonjang", stop: "동래역 Dongnae (L1 / L3 / L4)" }, stationLabel: "동래 • LINE 1 / 3 / 4", metroLines: ["L1", "L3", "L4"], water: null },
+        { id: "pus_sasang", col: 3, row: 3, code: "SASNG", shortLabel: "SASANG 사상 • NAKDONG", enName: "SASANG BGL INTERCHANGE • NAKDONG RIVER", streets: { ew: "사상로 Sasang-ro", ns: "낙동대로 Nakdong-daero", stop: "사상역 Sasang (BGL / L2 / L3)" }, stationLabel: "사상역 • BGL / LINE 2 / LINE 3", metroLines: ["BGL", "L2", "L3"], water: null },
+        { id: "pus_gijang", col: 9, row: 2, code: "GIJNG", shortLabel: "YONGGUNGSA 용궁사", enName: "HAEDONG YONGGUNGSA CLIFFSIDE TEMPLE", streets: { ew: "기장해안로 Gijang Coast", ns: "용궁길 Yonggung-gil", stop: "오시리아역 Osiria / Yonggungsa (DH)" }, stationLabel: "해동용궁사・기장 • DONGHAE", metroLines: ["DH"], water: { name: "EAST SEA 동해", color: "#0284c7", bridgeName: "🌉 YONGGUNGSA COASTAL BRIDGE" } },
+        { id: "pus_airport", col: 1, row: 3, code: "PUS", isAirport: true, shortLabel: "GIMHAE 김해공항 PUS", enName: "BUSAN GIMHAE INT'L AIRPORT (PUS)", streets: { ew: "공항진입로 Airport Rd", ns: "남해고속도로 Namhae", stop: "공항역 Gimhae Airport (BGL)" }, stationLabel: "✈ 부산 김해국제공항 PUS • 국제선", expressBadge: "BGL 공항철도", metroLines: ["BGL"], water: null }
+      ],
+      metroLines: [
+        { code: "BGL", num: "BGL", name: "BUSAN-GIMHAE LIGHT RAIL (PUS AIRPORT–SASANG)", color: "#7c3aed", isExpress: true, districts: ["pus_airport", "pus_sasang"] },
+        { code: "L1", num: "1", name: "BUSAN METRO LINE 1 (PNU–SEOMYEON–BUSAN STA–JAGALCHI–GAMCHEON)", color: "#f97316", districts: ["pus_pnu", "pus_dongnae", "pus_seomyeon", "pus_station", "pus_hospital", "pus_jagalchi", "pus_gamcheon"] },
+        { code: "L2", num: "2", name: "BUSAN METRO LINE 2 (SASANG–SEOMYEON–GWANGALLI–CENTUM–HAEUNDAE)", color: "#16a34a", districts: ["pus_sasang", "pus_seomyeon", "pus_gwangalli", "pus_centum", "pus_haeundae"] },
+        { code: "L3", num: "3", name: "BUSAN METRO LINE 3 (SASANG–DONGNAE–CENTUM)", color: "#b45309", districts: ["pus_sasang", "pus_dongnae", "pus_centum"] },
+        { code: "L4", num: "4", name: "BUSAN METRO LINE 4 (DONGNAE–PNU)", color: "#2563eb", districts: ["pus_dongnae", "pus_pnu"] },
+        { code: "DH", num: "동해", name: "DONGHAE COASTAL LINE (SEOMYEON–CENTUM–HAEUNDAE–YONGGUNGSA)", color: "#0284c7", districts: ["pus_seomyeon", "pus_centum", "pus_haeundae", "pus_gijang"] },
+        { code: "KTX", num: "KTX", name: "KORAIL KTX BUSAN TERMINAL LINK", color: "#1d4ed8", isExpress: true, districts: ["pus_station", "pus_seomyeon"] },
+        { code: "CTB", num: "BUS", name: "BUSAN HARBOUR & DIAMOND BRIDGE TOUR BUS", color: "#dc2626", districts: ["pus_station", "pus_jagalchi", "pus_yeongdo", "pus_gwangalli", "pus_haeundae"] }
+      ],
+      mapGeo: {
+        bg: "sea", landCol: "#2b5239",
+        lands: [
+          [[0, 0], [1, 0], [1, 0.36], [0.84, 0.56], [0.64, 0.62], [0.54, 0.86], [0.34, 0.92], [0.16, 0.72], [0, 0.58]],
+          [[0.46, 0.82], [0.60, 0.84], [0.58, 0.96], [0.46, 0.94]]
+        ],
+        rivers: [{ pts: [[0.24, 0.04], [0.22, 0.38], [0.18, 0.68]], w: 3.4 }],
+        rings: [],
+        waterLabels: [{ text: "EAST SEA 동해", u: 0.84, v: 0.78 }, { text: "KOREA STRAIT", u: 0.36, v: 0.95 }]
+      }
+    },
+    158: { // HAWAIʻI — 10x7 Emerald Volcanic Island of Oʻahu, Waikiki & Diamond Head, Pearl Harbor, North Shore, HNL Reef Runway
+      cols: 10, rows: 7,
+      transitTitle: "🇺🇸 HONOLULU SKYLINE & BUS", transitAgency: "SKYLINE • THEBUS • PINK TROLLEY", transitColor: "#0284c7",
+      waterCells: ["0_0", "0_1", "0_5", "0_6", "1_6", "2_6", "3_6", "4_6", "5_6", "6_6", "7_6", "8_6", "9_6", "9_0", "9_1", "9_2", "1_0", "2_0", "7_0", "8_0"],
+      ring: { c0: 3, c1: 7, r0: 2, r1: 5, label: "H-1 / H-3 OʻAHU" },
+      arterials: [{ ew: [1, 9, 4] }, { ew: [4, 9, 5] }, { ns: [4, 1, 4] }, { ns: [6, 2, 5] }],
+      districts: [
+        { id: "hnl_waikiki", col: 7, row: 5, code: "WAIKI", isPrimary: true, shortLabel: "WAIKIKI • DIAMOND HEAD", enName: "WAIKIKI BEACH • DIAMOND HEAD CRATER", streets: { ew: "Kalākaua Ave", ns: "Kūhiō Ave", stop: "Waikiki Beach / Diamond Head" }, stationLabel: "WAIKIKI • BUS 8 / 20 / TROLLEY", metroLines: ["B20", "B8", "B4", "PNK"], landmarkStyle: "hawaii_diamond_head", landmarkLabel: "🌋 WAIKIKI & DIAMOND HEAD • HAWAIʻI", water: { name: "PACIFIC OCEAN • WAIKIKI", color: "#06b6d4", bridgeName: "🌉 ALA WAI BRIDGE" } },
+        { id: "hnl_downtown", col: 5, row: 4, code: "HONOL", shortLabel: "DOWNTOWN • ʻIOLANI", enName: "ʻIOLANI ROYAL PALACE • ALOHA TOWER", streets: { ew: "S King St", ns: "Bishop St", stop: "Downtown Honolulu / ʻIolani Palace" }, stationLabel: "DOWNTOWN HONOLULU • SKYLINE / BUS", metroLines: ["SKY", "B20", "B52", "B40"], landmarkStyle: "hawaii_iolani_palace", landmarkLabel: "🏛️ ʻIOLANI ROYAL PALACE • HONOLULU", water: null },
+        { id: "hnl_alamoana", col: 6, row: 5, code: "MOANA", shortLabel: "ALA MOANA CENTER", enName: "ALA MOANA BEACH PARK • MAGIC ISLAND", streets: { ew: "Ala Moana Blvd", ns: "Kapiʻolani Blvd", stop: "Ala Moana Center (Skyline / Hub)" }, stationLabel: "ALA MOANA HUB • SKYLINE / ALL BUS", metroLines: ["SKY", "B20", "B8", "B52", "B60", "PNK"], water: { name: "ALA MOANA BAY", color: "#06b6d4", bridgeName: "🌉 MAGIC ISLAND CAUSEWAY" } },
+        { id: "hnl_kakaako", col: 5, row: 5, code: "KAKAA", shortLabel: "KAKAʻAKO • HQ", enName: "KAKAʻAKO WARD VILLAGE • ISLAND TECH HQ", streets: { ew: "Auahi St", ns: "Ward Ave", stop: "Kakaʻako Skyline Station" }, stationLabel: "KAKAʻAKO • SKYLINE / TROLLEY", metroLines: ["SKY", "PNK"], landmarkStyle: "civic_company_hq", landmarkLabel: "🏢 HAWAIIAN AIRLINES & BANK OF HAWAIʻI HQ", water: null },
+        { id: "hnl_chinatown", col: 4, row: 4, code: "CHINA", shortLabel: "CHINATOWN HONOLULU", enName: "MAUNAKEA MARKET • HISTORIC ARTS", streets: { ew: "N Hotel St", ns: "Maunakea St", stop: "Chinatown / Iwilei (Skyline/B40)" }, stationLabel: "CHINATOWN • SKYLINE / BUS 40", metroLines: ["SKY", "B40"], water: null },
+        { id: "hnl_manoa", col: 6, row: 3, code: "UHM", shortLabel: "UNIV OF HAWAIʻI MĀNOA", enName: "UNIVERSITY OF HAWAIʻI AT MĀNOA VALLEY", streets: { ew: "Dole St", ns: "University Ave", stop: "UH Mānoa Campus (Bus 4)" }, stationLabel: "UH MĀNOA • THEBUS 4", metroLines: ["B4"], landmarkStyle: "civic_university", landmarkLabel: "🎓 UNIVERSITY OF HAWAIʻI AT MĀNOA", water: null },
+        { id: "hnl_queens", col: 6, row: 4, code: "QUEEN", shortLabel: "QUEEN'S MEDICAL CTR", enName: "THE QUEEN'S MEDICAL CENTER HONOLULU", streets: { ew: "S Beretania St", ns: "Punchbowl St", stop: "Queen's Medical Center (Bus 4/60)" }, stationLabel: "QUEEN'S HOSPITAL • BUS 4 / 60", metroLines: ["B4", "B60"], landmarkStyle: "civic_hospital", landmarkLabel: "🏥 THE QUEEN'S MEDICAL CENTER", water: null },
+        { id: "hnl_pearlharbor", col: 3, row: 3, code: "PEARL", shortLabel: "PEARL HARBOR", enName: "USS ARIZONA MEMORIAL • BATTLESHIP MISSOURI", streets: { ew: "Kamehameha Hwy", ns: "Arizona Memorial Pl", stop: "Aloha Stadium / Pearl Harbor (Skyline)" }, stationLabel: "PEARL HARBOR • SKYLINE / BUS 20/40/52", metroLines: ["SKY", "B20", "B52", "B40"], landmarkStyle: "hawaii_pearl_harbor", landmarkLabel: "⚓ PEARL HARBOR • USS ARIZONA MEMORIAL", water: { name: "PEARL HARBOR", color: "#0369a1", bridgeName: "🌉 FORD ISLAND BRIDGE" } },
+        { id: "hnl_airport", col: 3, row: 4, code: "HNL", isAirport: true, shortLabel: "HONOLULU INT'L HNL", enName: "DANIEL K. INOUYE INT'L AIRPORT (HNL)", streets: { ew: "Nimitz Hwy", ns: "Rodgers Blvd", stop: "HNL Airport (Skyline / Bus 20)" }, stationLabel: "✈ HONOLULU INT'L (HNL) • PACIFIC FLIGHTS", expressBadge: "SKYLINE HNL", metroLines: ["SKY", "B20"], water: { name: "KEʻEHI LAGOON • REEF RWY", color: "#06b6d4", bridgeName: "🌉 REEF RUNWAY CAUSEWAY" } },
+        { id: "hnl_hanauma", col: 9, row: 5, code: "HANAU", shortLabel: "HANAUMA BAY • KOKO", enName: "HANAUMA BAY NATURE REEF • KOKO HEAD", streets: { ew: "Kalanianaʻole Hwy", ns: "Hanauma Bay Rd", stop: "Hanauma Bay (TheBus 22 / 8)" }, stationLabel: "HANAUMA BAY • BEACH BUS", metroLines: ["B8"], water: { name: "HANAUMA BAY REEF", color: "#06b6d4", bridgeName: "🌉 KOKO MARINA BRIDGE" } },
+        { id: "hnl_kailua", col: 8, row: 2, code: "KAILU", shortLabel: "KAILUA • LANIKAI", enName: "KAILUA BAY • LANIKAI TURQUOISE BEACH", streets: { ew: "Kailua Rd", ns: "Mokulua Dr", stop: "Kailua Town (TheBus 60 / Pali)" }, stationLabel: "KAILUA / LANIKAI • THEBUS 60", metroLines: ["B60"], water: { name: "KAILUA BAY PACIFIC", color: "#06b6d4", bridgeName: "🌉 KAWAI NUI BRIDGE" } },
+        { id: "hnl_northshore", col: 4, row: 1, code: "PIPEL", shortLabel: "NORTH SHORE PIPELINE", enName: "HALEʻIWA • BANZAI PIPELINE SURF CAPITAL", streets: { ew: "Kamehameha Hwy North", ns: "Haleʻiwa Rd", stop: "Haleʻiwa / Pipeline (Bus 52 / 60)" }, stationLabel: "NORTH SHORE • CIRCLE ISLAND 52/60", metroLines: ["B52", "B60"], landmarkStyle: "hawaii_north_shore", landmarkLabel: "🏄 NORTH SHORE BANZAI PIPELINE • OʻAHU", water: { name: "NORTH SHORE PACIFIC", color: "#0284c7", bridgeName: "🌉 ANAHULU RAINBOW BRIDGE" } },
+        { id: "hnl_koolina", col: 1, row: 4, code: "KOOLN", shortLabel: "KO OLINA • KAPOLEI", enName: "KO OLINA LAGOONS • WEST OʻAHU", streets: { ew: "Farrington Hwy", ns: "Aliʻinui Dr", stop: "Kualakaʻi / Ko Olina (Skyline / B40)" }, stationLabel: "KO OLINA / KAPOLEI • SKYLINE / B40", metroLines: ["SKY", "B40"], water: { name: "WEST OʻAHU PACIFIC", color: "#06b6d4", bridgeName: "🌉 KO OLINA LAGOON WALK" } }
+      ],
+      metroLines: [
+        { code: "SKY", num: "SKY", name: "HONOLULU SKYLINE ELEVATED METRO (KAPOLEI–PEARL HARBOR–HNL–ALA MOANA)", color: "#0284c7", isExpress: true, districts: ["hnl_koolina", "hnl_pearlharbor", "hnl_airport", "hnl_chinatown", "hnl_downtown", "hnl_kakaako", "hnl_alamoana"] },
+        { code: "B20", num: "20", name: "THEBUS 20 (PEARL HARBOR–HNL AIRPORT–DOWNTOWN–WAIKIKI)", color: "#eab308", isExpress: true, districts: ["hnl_pearlharbor", "hnl_airport", "hnl_downtown", "hnl_alamoana", "hnl_waikiki"] },
+        { code: "B8", num: "8/22", name: "THEBUS BEACH EXPRESS (ALA MOANA–WAIKIKI–HANAUMA BAY)", color: "#06b6d4", districts: ["hnl_alamoana", "hnl_waikiki", "hnl_hanauma"] },
+        { code: "B4", num: "4", name: "THEBUS 4 (WAIKIKI–QUEEN'S HOSPITAL–UH MĀNOA)", color: "#15803d", districts: ["hnl_waikiki", "hnl_queens", "hnl_manoa"] },
+        { code: "B52", num: "52", name: "THEBUS 52 CIRCLE ISLAND (ALA MOANA–PEARL HARBOR–NORTH SHORE)", color: "#f97316", districts: ["hnl_alamoana", "hnl_downtown", "hnl_pearlharbor", "hnl_northshore"] },
+        { code: "B60", num: "60", name: "THEBUS 60 WINDWARD (ALA MOANA–PALI–KAILUA–NORTH SHORE)", color: "#10b981", districts: ["hnl_alamoana", "hnl_queens", "hnl_kailua", "hnl_northshore"] },
+        { code: "PNK", num: "PINK", name: "WAIKIKI PINK LINE OPEN-AIR TROLLEY", color: "#ec4899", districts: ["hnl_alamoana", "hnl_kakaako", "hnl_waikiki"] },
+        { code: "B40", num: "40", name: "THEBUS 40 WEST OʻAHU (KO OLINA–PEARL HARBOR–DOWNTOWN)", color: "#dc2626", districts: ["hnl_koolina", "hnl_pearlharbor", "hnl_chinatown", "hnl_downtown"] }
+      ],
+      mapGeo: {
+        bg: "sea", landCol: "#276749",
+        lands: [
+          [[0.36, 0.08], [0.58, 0.14], [0.84, 0.30], [0.96, 0.68], [0.82, 0.80], [0.54, 0.78], [0.24, 0.72], [0.06, 0.62], [0.14, 0.34]]
+        ],
+        rivers: [],
+        rings: [],
+        waterLabels: [{ text: "PACIFIC OCEAN", u: 0.14, v: 0.86 }, { text: "NORTH SHORE", u: 0.44, v: 0.06 }]
+      }
     }
   };
 
@@ -2944,7 +3234,7 @@
       addDistricts: [
         { id: "roppongi", col: 3, row: 3, code: "六本木", shortLabel: "ROPPONGI 六本木", enName: "ROPPONGI HILLS • TOKYO MIDTOWN", streets: { ew: "六本木通り Roppongi-dori", ns: "外苑東通り Gaien-Higashi", stop: "六本木駅 (H/E/N)" }, stationLabel: "六本木 ROPPONGI • H/E/N", metroLines: ["H", "E", "N"], water: null },
         { id: "ikebukuro", col: 2, row: 1, code: "池袋", shortLabel: "IKEBUKURO 池袋", enName: "IKEBUKURO • SUNSHINE CITY", streets: { ew: "明治通り Meiji-dori", ns: "グリーン大通り", stop: "池袋駅 (JY/M/Y/F)" }, stationLabel: "池袋駅 IKEBUKURO • JY/M/Y/F", metroLines: ["JY", "M", "Y", "F"], water: null },
-        { id: "ueno", col: 3, row: 1, code: "上野", shortLabel: "UENO 上野公園", enName: "UENO PARK • AMEYOKO • SHINKANSEN", streets: { ew: "中央通り Chuo-dori", ns: "昭和通り Showa-dori", stop: "上野駅 (JY/G/H/JK/SHK)" }, stationLabel: "上野駅 UENO • JY/G/H/JK/新幹線", metroLines: ["JY", "G", "H", "JK", "SHK"], water: null }
+        { id: "ueno", col: 3, row: 1, code: "上野", shortLabel: "UENO 上野公園", enName: "UENO PARK • AMEYOKO • SHINKANSEN", streets: { ew: "不忍通り Shinobazu-dori", ns: "浅草通り Asakusa-dori", stop: "上野駅 (JY/G/H/JK/SHK)" }, stationLabel: "上野駅 UENO • JY/G/H/JK/新幹線", metroLines: ["JY", "G", "H", "JK", "SHK"], water: null }
       ],
       addLines: [
         { code: "JC", num: "JC", name: "JR CHUO RAPID LINE 中央線快速", color: "#f97316", districts: ["shinjuku", "tokyo_sta"] },
@@ -3010,13 +3300,13 @@
     37: { // TORONTO -> 9 stations
       addDistricts: [
         { id: "yorkville", col: 3, row: 2, code: "YORK", shortLabel: "YORKVILLE • ROM", enName: "YORKVILLE • ROYAL ONTARIO MUSEUM", streets: { ew: "Bloor St W", ns: "Avenue Rd", stop: "Museum / Bay Station (L1/L2)" }, stationLabel: "YORKVILLE / BAY • L1/L2", metroLines: ["L1", "L2"], water: null },
-        { id: "kensington", col: 2, row: 3, code: "KENS", shortLabel: "KENSINGTON MKT", enName: "KENSINGTON MARKET • CHINATOWN", streets: { ew: "Dundas St W", ns: "Spadina Ave", stop: "Spadina & Dundas Streetcar (504/L1)" }, stationLabel: "KENSINGTON • 504 STREETCAR", metroLines: ["504", "L1"], water: null }
+        { id: "kensington", col: 2, row: 3, code: "KENS", shortLabel: "KENSINGTON MKT", enName: "KENSINGTON MARKET • CHINATOWN", streets: { ew: "Baldwin St", ns: "Augusta Ave", stop: "Kensington Market & Spadina (504/L1)" }, stationLabel: "KENSINGTON • 504 STREETCAR", metroLines: ["504", "L1"], water: null }
       ]
     },
     38: { // VANCOUVER -> 9 stations, 6 lines (+West Coast Express, R4 RapidBus)
       addDistricts: [
         { id: "granville", col: 2, row: 2, code: "GRAN", shortLabel: "GRANVILLE • ROBSON", enName: "GRANVILLE ST • ROBSON SQUARE", streets: { ew: "Robson St", ns: "Granville St", stop: "Granville / City Centre (EXP/CAN)" }, stationLabel: "GRANVILLE • EXPO / CANADA LINE", metroLines: ["EXP", "CAN"], water: null },
-        { id: "metrotown", col: 5, row: 3, code: "MTRW", shortLabel: "METROTOWN", enName: "METROTOWN • BURNABY SKYLINE", streets: { ew: "Kingsway", ns: "Willingdon Ave", stop: "Metrotown SkyTrain (EXP/R4)" }, stationLabel: "METROTOWN • EXPO LINE / R4", metroLines: ["EXP", "MIL", "R4"], water: null }
+        { id: "metrotown", col: 5, row: 3, code: "MTRW", shortLabel: "METROTOWN", enName: "METROTOWN • BURNABY SKYLINE", streets: { ew: "Central Blvd", ns: "McKay Ave", stop: "Metrotown SkyTrain (EXP/R4)" }, stationLabel: "METROTOWN • EXPO LINE / R4", metroLines: ["EXP", "MIL", "R4"], water: null }
       ],
       addLines: [
         { code: "WCE", num: "WCE", name: "WEST COAST EXPRESS COMMUTER RAIL", color: "#7c3aed", isExpress: true, districts: ["waterfront_yvr", "burnaby"] },
@@ -3140,7 +3430,7 @@
     },
     118: { // STOCKHOLM -> 9 stations
       addDistricts: [
-        { id: "slussen", col: 4, row: 3, code: "SLUS", shortLabel: "SLUSSEN", enName: "SLUSSEN WATERFRONT • SÖDERMALM LOCK", streets: { ew: "Hornsgatan", ns: "Götgatan", stop: "Slussen (T13/T14/T17/T18/T19)" }, stationLabel: "SLUSSEN • RED & GREEN T-BANA", metroLines: ["T13", "T14", "T17", "T18", "T19"], water: { name: "LAKE MÄLAREN / SALTSJÖN", color: "#0284c7", bridgeName: "🌉 SLUSSEN GOLDEN BRIDGE" } },
+        { id: "slussen", col: 4, row: 3, code: "SLUS", shortLabel: "SLUSSEN", enName: "SLUSSEN WATERFRONT • SÖDERMALM LOCK", streets: { ew: "Katarinavägen", ns: "Stadsgårdsleden", stop: "Slussen (T13/T14/T17/T18/T19)" }, stationLabel: "SLUSSEN • RED & GREEN T-BANA", metroLines: ["T13", "T14", "T17", "T18", "T19"], water: { name: "LAKE MÄLAREN / SALTSJÖN", color: "#0284c7", bridgeName: "🌉 SLUSSEN GOLDEN BRIDGE" } },
         { id: "odenplan", col: 2, row: 1, code: "ODEN", shortLabel: "ODENPLAN • VASASTAN", enName: "ODENPLAN • STOCKHOLM CITY LIBRARY", streets: { ew: "Odengatan", ns: "Sveavägen", stop: "Odenplan (T17/T18/T19/Pendeltåg J)" }, stationLabel: "ODENPLAN • GREEN T-BANA / J", metroLines: ["T17", "T18", "T19", "J"], water: null }
       ]
     },
@@ -3323,11 +3613,11 @@
   });
 
   const WORLD_CITY_GLOBAL_AUDIT = {
-    131: { // NEW YORK CITY -> 10x8 (12,800x8,320), ALL 5 Boroughs, 17 districts, 27 lines!
+    131: { // NEW YORK CITY -> 10x8 (12,800x8,320), ALL 5 Boroughs + Newark NJ (EWR), 18 districts, 29 lines!
       cols: 10, rows: 8,
       ring: { c0: 2, c1: 7, r0: 1, r1: 6, label: "FDR / I-95 / BQE" },
-      arterials: [{ ew: [2, 9, 3] }, { ew: [2, 9, 6] }, { ns: [4, 0, 6] }, { ns: [5, 0, 6] }, { ns: [7, 1, 6] }],
-      waterCells: ["0_0","1_0","0_1","1_1","0_2","1_2","0_3","1_3","0_4","1_4","0_5","1_5","0_6","1_6","0_7","1_7","5_5","3_7","4_7","5_7","6_7","7_7","8_7","9_7"],
+      arterials: [{ ew: [2, 9, 3] }, { ew: [0, 4, 5] }, { ew: [2, 9, 6] }, { ns: [4, 0, 6] }, { ns: [5, 0, 6] }, { ns: [7, 1, 6] }],
+      waterCells: ["0_0","1_0","0_1","1_1","0_2","1_2","0_3","1_3","0_4","1_4","1_5","0_6","1_6","0_7","1_7","5_5","3_7","4_7","5_7","6_7","7_7","8_7","9_7"],
       mapGeo: {
         bg: "sea", landCol: "#274e38",
         lands: [
@@ -3349,11 +3639,14 @@
         mkCivDist("hudson_yards", 2, 3, "GOOG", "HUDSON YARDS • CHELSEA", "HUDSON YARDS • GOOGLE NYC PIER 57 HQ", "W 34th St", "11th Ave / High Line", "34 St–Hudson Yards (7/A/C/E)", "HUDSON YARDS • 7/A/C/E", ["7", "A", "C", "E"], "civic_company_hq", "🏢 GOOGLE NYC & HUDSON YARDS HQ", "#2563eb"),
         mkCivDist("nyu_village", 4, 4, "NYU", "NYU • GREENWICH VLG", "GREENWICH VILLAGE • NYU & LANGONE HEALTH", "W 4th St", "Washington Sq", "W 4 St–Wash Sq (A/C/E/B/D/F/M)", "NYU VILLAGE • A/C/E/F/M/6", ["A", "C", "E", "B", "D", "F", "M", "6", "N", "Q", "R", "W"], "civic_university", "🎓 NEW YORK UNIVERSITY (NYU)", "#7c3aed"),
         mkCivDist("lga_airport", 8, 1, "LGA", "LAGUARDIA LGA", "LAGUARDIA INT'L AIRPORT (LGA) • QUEENS", "Grand Central Pkwy", "Terminal B/C", "LaGuardia Link / Mets-Willets (7/LIRR)", "LAGUARDIA LGA • Q70 / 7 / LIRR", ["7", "LIRR", "MNR"], null, null, null, { isAirport: true }),
+        mkCivDist("ewr_airport", 0, 5, "EWR", "NEWARK EWR • NJ", "NEWARK LIBERTY INT'L AIRPORT (EWR) • NJ / NYC", "Brewster Rd / I-78", "US-1/9 Newark", "Newark Liberty Airport (AirTrain / NJT / PATH)", "✈ NEWARK LIBERTY INT'L (EWR) • NJ/NYC FLIGHTS", ["NJT", "EWR", "PATH"], null, null, null, { isAirport: true }),
         mkCivDist("staten_island", 2, 7, "STATN", "STATEN ISLAND", "ST. GEORGE • STATEN ISLAND FERRY & SIR", "Bay St", "Richmond Terrace", "St. George Terminal (SIR)", "STATEN ISLAND • SIR / FERRY", ["SIR", "1", "R"], "civic_company_hq", "⛴️ STATEN ISLAND FERRY TERMINAL", "#f97316", { water: { name: "NEW YORK HARBOR", color: "#0284c7", bridgeName: "🌉 VERRAZZANO BRIDGE" } })
       ],
       addLines: [
         { code: "SIR", num: "SIR", name: "STATEN ISLAND RAILWAY (ST. GEORGE–TOTTENVILLE)", color: "#1d4ed8", districts: ["staten_island", "wall_st"] },
-        { code: "MNR", num: "MNR", name: "METRO-NORTH RAILROAD (GRAND CENTRAL–BRONX)", color: "#0284c7", isExpress: true, districts: ["grand_central", "harlem", "bronx", "lga_airport"] }
+        { code: "MNR", num: "MNR", name: "METRO-NORTH RAILROAD (GRAND CENTRAL–BRONX)", color: "#0284c7", isExpress: true, districts: ["grand_central", "harlem", "bronx", "lga_airport"] },
+        { code: "NJT", num: "NJT", name: "NJ TRANSIT NEC & AIRTRAIN EWR (NEWARK EWR–PENN STA.)", color: "#f97316", isExpress: true, districts: ["ewr_airport", "hudson_yards", "midtown"] },
+        { code: "EWR", num: "EWR", name: "NEWARK LIBERTY EXPRESS & PATH (EWR NJ–WTC–MIDTOWN)", color: "#0284c7", isExpress: true, districts: ["ewr_airport", "wall_st", "midtown"] }
       ],
       blockLandmarks: {
         grand_central: { sw: { style: "civic_company_hq", label: "🏦 GOLDMAN SACHS & JPMORGAN HQ", accent: "#0284c7" } },
@@ -3579,13 +3872,22 @@
         financial: { sw: { style: "civic_company_hq", label: "🏦 RBC & TD BANK GLOBAL HQ", accent: "#16a34a" } }
       }
     },
-    38: { // VANCOUVER -> 9x6 (11,520x6,240), 13 districts, 8 lines!
+    38: { // VANCOUVER -> 9x6 (11,520x6,240), 14 districts (incl. Coal Harbour & Convention Centre West + Dense Downtown High-Rise Skyline!), 8 lines!
       cols: 9, rows: 6,
       ring: { c0: 2, c1: 7, r0: 2, r1: 4, label: "HWY 1 / HWY 99" },
-      arterials: [{ ew: [0, 8, 3] }, { ew: [2, 8, 4] }, { ns: [4, 0, 5] }],
+      arterials: [{ ew: [2, 4, 1] }, { ew: [0, 8, 3] }, { ew: [2, 8, 4] }, { ns: [3, 1, 5] }, { ns: [4, 0, 5] }],
       waterCells: ["0_0","1_0","2_0","0_1","1_1","5_1","6_1","0_2","1_2","0_4","1_4","0_5","1_5","2_5"],
       coords: { north_van: [4, 0], stanley_park: [2, 1], waterfront_yvr: [4, 2], granville: [3, 2], yaletown: [4, 3], kitsilano: [2, 3], burnaby: [6, 2], metrotown: [6, 4], yvr_airport: [3, 5] },
       addDistricts: [
+        {
+          id: "coal_harbour", col: 3, row: 1, code: "COAL",
+          shortLabel: "COAL HARBOUR • CONV. W",
+          enName: "COAL HARBOUR • VANCOUVER CONVENTION CENTRE WEST & PACIFIC RIM",
+          streets: { ew: "W Cordova St / Waterfront Rd", ns: "Burrard Street", stop: "Burrard SkyTrain • Convention Centre West" },
+          stationLabel: "COAL HARBOUR • CONVENTION WEST",
+          metroLines: ["EXP", "CAN", "SBU"],
+          water: { name: "COAL HARBOUR • BURRARD INLET", color: "#0369a1", bridgeName: "🌉 JACK POOLE PLAZA SEAWALL" }
+        },
         mkCivDist("ubc_campus", 0, 3, "UBC", "UBC POINT GREY", "UNIVERSITY OF BRITISH COLUMBIA (UBC)", "University Blvd", "SW Marine Dr", "UBC Exchange (BSX / R4 RapidBus)", "UBC CAMPUS • BSX / R4", ["BSX", "R4"], "civic_university", "🎓 UNIV OF BRITISH COLUMBIA (UBC)", "#1e3a8a"),
         mkCivDist("vgh_fairview", 4, 4, "VGH", "FAIRVIEW • VGH HOSP", "VANCOUVER GENERAL HOSPITAL • BROADWAY", "W Broadway", "Oak St", "Broadway–City Hall (CAN / BSX)", "VGH HOSPITAL • CAN / BSX", ["CAN", "BSX"], "civic_hospital", "🏥 VANCOUVER GENERAL HOSPITAL (VGH)", "#dc2626"),
         mkCivDist("richmond", 4, 5, "RICH", "RICHMOND CENTRE", "RICHMOND • CANADA LINE TERMINUS", "No. 3 Rd", "Westminster Hwy", "Richmond–Brighouse (Canada Line)", "RICHMOND • CANADA LINE", ["CAN"], "civic_company_hq", "🏙️ RICHMOND CENTRE", "#0284c7"),
@@ -3620,6 +3922,14 @@
         { code: "M10", num: "M10", name: "BVG METROTRAM M10 (HBF–CHARITÉ–FRIEDRICHSHAIN)", color: "#eab308", districts: ["berlin_hbf", "charite_hu", "prenzlauer_berg", "friedrichshain"] }
       ],
       lineFixes: { U9: ["charite_hu", "kudamm", "dahlem_fu"] },
+      nwLandmarks: {
+        mitte: { style: "berlin_brandenburg", label: "🏛️ BRANDENBURGER TOR & REICHSTAG • BERLIN" },
+        alexanderplatz: { style: "berlin_fernsehturm", label: "🗼 BERLINER FERNSEHTURM 368m • ALEX" },
+        potsdamer: { style: "berlin_sony_center", label: "🏟️ POTSDAMER PLATZ & SONY CENTER" },
+        friedrichshain: { style: "berlin_eastside", label: "🎨 EAST SIDE GALLERY & OBERBAUMBRÜCKE" },
+        charlottenburg: { style: "berlin_charlottenburg_palace", label: "🏰 SCHLOSS CHARLOTTENBURG • BERLIN" },
+        kudamm: { style: "berlin_gedaechtnis", label: "⛪ GEDÄCHTNISKIRCHE & KADEWE • KU'DAMM" }
+      },
       blockLandmarks: {
         mitte: { sw: { style: "civic_university", label: "🎓 HUMBOLDT-UNIVERSITÄT ZU BERLIN", accent: "#1e3a8a" } },
         friedrichshain: { sw: { style: "civic_company_hq", label: "🏢 ZALANDO & AXEL SPRINGER HQ", accent: "#f97316" } }
@@ -3809,7 +4119,7 @@
       addDistricts: [
         mkCivDist("strassen_chl", 2, 2, "CHL", "STRASSEN • CHL HOSP", "CENTRE HOSPITALIER DE LUXEMBOURG (CHL)", "Rue Barblé 4", "Route d'Arlon", "CHL Centre (AVL / RGTR Free)", "CHL HOSPITAL • AVL / RGTR", ["AVL", "RGTR"], "civic_hospital", "🏥 CENTRE HOSPITALIER DE LUXEMBOURG", "#dc2626"),
         mkCivDist("howald", 5, 4, "ARCEL", "HOWALD • ARCELOR HQ", "HOWALD INTERCHANGE • ARCELORMITTAL HQ", "Bd F.W. Raiffeisen", "Rangwee", "Howald Gare (T1 / CFL / CFL30)", "HOWALD • T1 / CFL FREE", ["T1", "CFL", "CFL30"], "civic_company_hq", "🏢 ARCELORMITTAL GLOBAL HQ", "#ea580c"),
-        mkCivDist("betzdorf", 7, 2, "SES", "KIRCHBERG E • SES/AMZN", "KIRCHBERG TECH • SES & AMAZON EU HQ", "Av. John F. Kennedy", "Rue Albert Borschette", "Luxexpo / Kirchberg (T1 / CFL30 / RGTR)", "SES / AMAZON EU • T1 / CFL30", ["T1", "CFL30", "RGTR"], "civic_company_hq", "🏢 AMAZON EU & SES SATELLITE HQ", "#0284c7")
+        mkCivDist("betzdorf", 7, 2, "SES", "KIRCHBERG • SES", "KIRCHBERG TECH • SES & AMAZON EU HQ", "Av. John F. Kennedy", "Rue Albert Borschette", "Luxexpo / Kirchberg (T1 / CFL30 / RGTR)", "SES / AMAZON EU • T1 / CFL30", ["T1", "CFL30", "RGTR"], "civic_company_hq", "🏢 AMAZON EU & SES SATELLITE HQ", "#0284c7")
       ],
       addLines: [
         { code: "CFL30", num: "L30", name: "CFL LINE 30 EASTERN RAIL (GARE–HOWALD–LUXEXPO)", color: "#15803d", districts: ["gare_lux", "howald", "betzdorf", "lux_airport"] }
@@ -4197,8 +4507,8 @@
   // =========================================================================
   function buildShanghaiWorldRegion(cfg) {
     const regId = `city_${cfg.zoneId}`;
-    const cols = 11;
-    const rows = 8;
+    const cols = 15;
+    const rows = 18;
 
     const SH_HW_INNER  = { code: "内环高架", shortCode: "内环", shieldType: "cn", usStyle: false, name: "INNER RING ELEVATED 内环高架", destEW: "浦西 ◄ 内环高架 ► 浦东陆家嘴", destNS: "内环高架 • 浦东/浦西", speedKmh: 80 };
     const SH_HW_MIDDLE = { code: "中环高架", shortCode: "中环", shieldType: "cn", usStyle: false, name: "MIDDLE RING ELEVATED 中环高架", destEW: "五角场 ◄ 中环高架 ► 张江科学城", destNS: "中环高架 • 沪闵/军工", speedKmh: 80 };
@@ -4207,6 +4517,12 @@
     const SH_HW_YANAN  = { code: "延安高架", shortCode: "延安", shieldType: "cn", usStyle: false, name: "YAN'AN ELEVATED EXPY 延安高架", destEW: "虹桥枢纽 ◄ 延安高架 ► 外滩/陆家嘴", destNS: "延安高架 • 延安东路立交", speedKmh: 80 };
     const SH_HW_NS     = { code: "南北高架", shortCode: "南北", shieldType: "cn", usStyle: false, name: "NORTH-SOUTH ELEVATED 南北高架", destEW: "南北高架 • 延安东路立交", destNS: "共和新路 ◄ 南北高架 ► 人民广场/卢浦大桥", speedKmh: 80 };
     const SH_HW_S1     = { code: "S1 迎宾高速", shortCode: "S1", shieldType: "cn", usStyle: false, name: "S1 YINGBIN EXPY / MAGLEV 迎宾高速", destEW: "龙阳路磁浮 ◄ S1 外环外 ► 浦东机场 PVG", destNS: "S1 迎宾高速 • 东方枢纽", speedKmh: 100 };
+    const SH_HW_G60    = { code: "G60 沪昆高速", shortCode: "G60", shieldType: "cn", usStyle: false, name: "G60 HU-KUN EXPY 沪杭高速", destEW: "嘉兴/桐乡 ◄ G60 沪昆高速 ► 海宁/杭州东", destNS: "上海松江/金山 ◄ G60 沪杭高速 ► 嘉兴/杭州", speedKmh: 120 };
+    const SH_HW_G15BAY = { code: "G15 杭州湾跨海大桥", shortCode: "杭州湾大桥", shieldType: "cn", usStyle: false, name: "G15 HANGZHOU BAY CROSS-SEA BRIDGE 杭州湾跨海大桥 (36km)", destEW: "嘉兴 ◄ G15 沈海高速 ► 杭州湾北岸", destNS: "上海/嘉兴 ◄ G15 杭州湾跨海大桥 (36km) ► 前湾新区/东方神画", speedKmh: 100 };
+    const SH_HW_SHENGLU = { code: "胜陆高架快速路", shortCode: "胜陆高架", shieldType: "cn", usStyle: false, name: "SHENGLU ELEVATED EXPY 胜陆高架快速路 (前湾新区↔慈溪↔余姚)", destEW: "慈溪城区 ◄ 胜陆高架快速路 ► 余姚陆埠 / G92", destNS: "前湾新区/东方神画/湿地公园 ◄ 胜陆高架 ► 慈溪/余姚/宁波", speedKmh: 80 };
+    const SH_HW_G92    = { code: "G92 杭甬高速", shortCode: "G92", shieldType: "cn", usStyle: false, name: "G92 HANG-YONG EXPY 杭甬高速", destEW: "杭州/萧山机场 ◄ G92 杭甬高速 ► 绍兴/余姚/宁波", destNS: "G92 杭州湾环线高速", speedKmh: 120 };
+    const SH_HW_HZRING = { code: "杭州中河高架", shortCode: "中河高架", shieldType: "cn", usStyle: false, name: "HANGZHOU ZHONGHE & QIANTANG EXPY 杭州中河高架", destEW: "阿里未来科技城 ◄ 杭州快速路 ► 杭州东/萧山机场", destNS: "武林/DeepSeek ◄ 中河高架 ► 西湖/钱江新城/滨江网易", speedKmh: 80 };
+    const SH_HW_NBRING = { code: "宁波机场高架", shortCode: "宁波高架", shieldType: "cn", usStyle: false, name: "NINGBO AIRPORT & RING EXPY 宁波绕城高架", destEW: "宁波站/栎社机场 ◄ 宁波高架 ► 三江口/东部新城/北仑港", destNS: "庄桥/宁波站 ◄ 机场高架 ► 栎社机场 NGB / 鄞州东钱湖", speedKmh: 80 };
 
     const SH_GLASS_PROF = { id: "shanghai_lujiazui", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "armored_steel", wallMat: "modern_glass", accentWallMat: "armored_steel", roofStyle: "flat", roofMat: "slate_roof", awningColor: "#0284c7", treeKind: "tree", gateStyle: "modern", isCity: true };
     const SH_BUND_PROF  = { id: "shanghai_bund_heritage", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "swiss_cobble", wallMat: "zurich_limestone", accentWallMat: "bern_sandstone", roofStyle: "flat", roofMat: "copper_roof", awningColor: "#047857", treeKind: "tree", gateStyle: "modern", isCity: true };
@@ -4215,6 +4531,7 @@
     const SH_TECH_PROF  = { id: "shanghai_zhangjiang_tech", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "armored_steel", wallMat: "modern_glass", accentWallMat: "modern_glass", roofStyle: "flat", roofMat: "slate_roof", awningColor: "#06b6d4", treeKind: "tree", gateStyle: "modern", isCity: true };
     const SH_EXPO_PROF  = { id: "shanghai_expo_culture", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "swiss_cobble", wallMat: "modern_glass", accentWallMat: "red_brick", roofStyle: "flat", roofMat: "slate_roof", awningColor: "#dc2626", treeKind: "tree", gateStyle: "modern", isCity: true };
     const SH_ANCIENT_PROF = { id: "shanghai_zhujiajiao_ancient", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "swiss_cobble", wallMat: "zurich_limestone", accentWallMat: "zurich_limestone", roofStyle: "gable", roofMat: "slate_roof", awningColor: "#0f766e", treeKind: "tree", gateStyle: "swiss_city", isCity: true };
+    const SH_WETLAND_PROF = { id: "hangzhou_bay_wetland", outerGround: "alpine_grass", roadGround: "swiss_cobble", sidewalkMat: "swiss_cobble", wallMat: "timber_chalet", accentWallMat: "modern_glass", roofStyle: "gable", roofMat: "copper_roof", awningColor: "#0f766e", treeKind: "tree", gateStyle: "swiss_city", isCity: true };
 
     // =========================================================================
     // ALL 22 REAL SHANGHAI METRO / SUBURBAN RAIL / MAGLEV / AIRPORT LINK LINES
@@ -4243,7 +4560,39 @@
       { code: "M16",  num: "16",    name: "METRO LINE 16 地铁16号线(龙阳/上海东站/滴水湖)", color: "#2cd5c4", dark: "#115e59", districts: ["longyang", "zhangjiang", "disneyland", "shanghai_east", "lingang"] },
       { code: "M17",  num: "17",    name: "METRO LINE 17 地铁17号线(虹桥/朱家角古镇)",   color: "#bc796f", dark: "#78350f", districts: ["zhujiajiao", "hongqiao"] },
       { code: "M18",  num: "18",    name: "METRO LINE 18 地铁18号线(复旦/龙阳/东体)",    color: "#d6a461", dark: "#78350f", districts: ["fudan", "yangpu", "longyang", "oriental_sports"] },
-      { code: "PJ",   num: "浦江",   name: "PUJIANG LINE 浦江线(东方体育中心)",          color: "#64748b", dark: "#334155", districts: ["oriental_sports", "expo"] }
+      { code: "PJ",   num: "浦江",   name: "PUJIANG LINE 浦江线(东方体育中心)",          color: "#64748b", dark: "#334155", districts: ["oriental_sports", "expo"] },
+      // === YANGTZE RIVER DELTA INTERCITY HIGH-SPEED RAIL CORRIDORS (沪杭高铁, 杭甬高铁 & 通苏嘉甬高铁 — 仅停靠高铁火车站! 慈溪仅慈溪站1座!) ===
+      { code: "HHG",   num: "沪杭",   metroRegion: "HSR", isExpress: true, isHsrLine: true, name: "SHANGHAI–HANGZHOU HSR 沪杭高铁 (350 km/h)", color: "#dc2626", dark: "#7f1d1d", districts: ["hongqiao", "shanghai_south", "songjiang_hsr", "jinshan_north", "jiashan_south", "jiaxing_south", "tongxiang", "haining_west", "linping_south", "hz_east", "hz_west"] },
+      { code: "HYG",   num: "杭甬",   metroRegion: "HSR", isExpress: true, isHsrLine: true, name: "HANGZHOU–NINGBO HSR 杭甬高铁 (7站 • 350 km/h)",  color: "#0284c7", dark: "#0c4a6e", districts: ["hz_east", "hz_south", "shaoxing_north", "shaoxing_east", "yuyao_north", "zhuangqiao", "nb_station"] },
+      { code: "TSJYG", num: "通苏嘉甬", metroRegion: "HSR", isExpress: true, isHsrLine: true, name: "HANGZHOU BAY SEA HSR 通苏嘉甬高铁 (嘉兴南↔慈溪站↔庄桥↔宁波站 • 350 km/h)", color: "#f59e0b", dark: "#92400e", districts: ["jiaxing_south", "nb_cixi", "zhuangqiao", "nb_station"] },
+      // === ALL 13 HANGZHOU METRO & INTERCITY RAIL LINES (杭州地铁全网 1-10, 16, 19机场快线 & 杭海城际!) ===
+      { code: "HZ1",  num: "杭1",   metroRegion: "HZ", name: "HANGZHOU METRO 1 杭州地铁1号线(西湖/武林/东站/下沙/萧山机场)", color: "#e4004f", dark: "#881337", districts: ["hz_westlake", "hz_wulin_deepseek", "hz_east", "hz_binjiang_netease", "hz_xiasha", "hz_hgh"] },
+      { code: "HZ2",  num: "杭2",   metroRegion: "HZ", name: "HANGZHOU METRO 2 杭州地铁2号线(武林/钱江新城/萧山南站)",     color: "#f58220", dark: "#9a3412", districts: ["hz_westlake", "hz_wulin_deepseek", "hz_qianjiang", "hz_south"] },
+      { code: "HZ3",  num: "杭3",   metroRegion: "HZ", name: "HANGZHOU METRO 3 杭州地铁3号线(西站/阿里西溪/武林/临平)",     color: "#facc15", dark: "#854d0e", districts: ["hz_west", "hz_alibaba", "hz_westlake", "hz_wulin_deepseek", "linping_south"] },
+      { code: "HZ4",  num: "杭4",   metroRegion: "HZ", name: "HANGZHOU METRO 4 杭州地铁4号线(滨江网易/钱江/杭州东站)",      color: "#4caf50", dark: "#166534", districts: ["hz_binjiang_netease", "hz_qianjiang", "hz_east", "hz_wulin_deepseek"] },
+      { code: "HZ5",  num: "杭5",   metroRegion: "HZ", name: "HANGZHOU METRO 5 杭州地铁5号线(换乘之王:阿里/武林/滨江/南站)", color: "#00a0b0", dark: "#155e75", districts: ["hz_alibaba", "hz_wulin_deepseek", "hz_binjiang_netease", "hz_south"] },
+      { code: "HZ6",  num: "杭6",   metroRegion: "HZ", name: "HANGZHOU METRO 6 杭州地铁6号线(西湖/滨江网易/大莲花/杭州东)",  color: "#0066b3", dark: "#1e3a8a", districts: ["hz_westlake", "hz_binjiang_netease", "hz_qianjiang", "hz_east"] },
+      { code: "HZ7",  num: "杭7",   metroRegion: "HZ", name: "HANGZHOU METRO 7 杭州地铁7号线(西湖吴山/大莲花/萧山机场)",    color: "#8b5cf6", dark: "#4c1d95", districts: ["hz_westlake", "hz_qianjiang", "hz_binjiang_netease", "hz_hgh"] },
+      { code: "HZ8",  num: "杭8",   metroRegion: "HZ", name: "HANGZHOU METRO 8 杭州地铁8号线(下沙钱塘跨江/萧山机场)",      color: "#ec4899", dark: "#831843", districts: ["hz_xiasha", "hz_hgh"] },
+      { code: "HZ9",  num: "杭9",   metroRegion: "HZ", name: "HANGZHOU METRO 9 杭州地铁9号线(钱江新城/临平南站)",          color: "#b45309", dark: "#78350f", districts: ["hz_qianjiang", "hz_east", "linping_south"] },
+      { code: "HZ10", num: "杭10",  metroRegion: "HZ", name: "HANGZHOU METRO 10 杭州地铁10号线(黄龙西湖/武林城北)",        color: "#ca8a04", dark: "#713f12", districts: ["hz_westlake", "hz_wulin_deepseek"] },
+      { code: "HZ16", num: "杭16",  metroRegion: "HZ", name: "HANGZHOU METRO 16 杭州地铁16号线(未来科技城/阿里西溪/临安)",  color: "#fb923c", dark: "#9a3412", districts: ["hz_west", "hz_alibaba", "hz_westlake"] },
+      { code: "HZ19", num: "杭19",  metroRegion: "HZ", isExpress: true, name: "HANGZHOU AIRPORT EXPRESS 杭州机场轨道快线19号线 (西站↔阿里↔武林↔东站↔HGH)", color: "#0ea5e9", dark: "#0369a1", districts: ["hz_west", "hz_alibaba", "hz_wulin_deepseek", "hz_east", "hz_hgh"] },
+      { code: "HH",   num: "杭海",  metroRegion: "HZ", isExpress: true, name: "HANG-HAI INTERCITY RAIL 杭海城际铁路 (临平南↔海宁西)", color: "#f43f5e", dark: "#881337", districts: ["linping_south", "haining_west"] },
+      // === ALL 10 NINGBO RAIL TRANSIT METRO LINES (宁波轨道交通全网 1-8号线, 10号线宁慈线 & 12号线象山跨海线!) ===
+      { code: "NB1",  num: "甬1",   metroRegion: "NB", name: "NINGBO METRO 1 宁波地铁1号线(天一广场/东部新城/北仑港)",     color: "#418bc4", dark: "#1e3a8a", districts: ["nb_tianyi_bund", "nb_east_cbd", "nb_beilun"] },
+      { code: "NB2",  num: "甬2",   metroRegion: "NB", name: "NINGBO METRO 2 宁波地铁2号线(栎社机场NGB/宁波站/老外滩/北仑)", color: "#c52e25", dark: "#7f1d1d", districts: ["nb_lishe_ngb", "nb_station", "nb_tianyi_bund", "nb_beilun"] },
+      { code: "NB3",  num: "甬3",   metroRegion: "NB", name: "NINGBO METRO 3 宁波地铁3号线(三江口/鄞州南部CBD/奉化)",      color: "#e1b241", dark: "#854d0e", districts: ["nb_tianyi_bund", "nb_yinzhou_lake"] },
+      { code: "NB4",  num: "甬4",   metroRegion: "NB", name: "NINGBO METRO 4 宁波地铁4号线(庄桥高铁/宁波站/天一/东钱湖)",   color: "#8bb845", dark: "#3f6212", districts: ["zhuangqiao", "nb_station", "nb_tianyi_bund", "nb_yinzhou_lake"] },
+      { code: "NB5",  num: "甬5",   metroRegion: "NB", name: "NINGBO METRO 5 宁波地铁5号线(全自动环线:栎社/鄞州/东部新城)",  color: "#101689", dark: "#1e1b4b", districts: ["nb_lishe_ngb", "nb_yinzhou_lake", "nb_east_cbd"] },
+      { code: "NB6",  num: "甬6",   metroRegion: "NB", name: "NINGBO METRO 6 宁波地铁6号线(天一三江口/东部新城/北仑)",      color: "#2e7032", dark: "#14532d", districts: ["nb_tianyi_bund", "nb_east_cbd", "nb_beilun"] },
+      { code: "NB7",  num: "甬7",   metroRegion: "NB", name: "NINGBO METRO 7 宁波地铁7号线(庄桥/三江口老外滩/东部/鄞州)",   color: "#7e592c", dark: "#451a03", districts: ["zhuangqiao", "nb_tianyi_bund", "nb_east_cbd", "nb_yinzhou_lake"] },
+      { code: "NB8",  num: "甬8",   metroRegion: "NB", name: "NINGBO METRO 8 宁波地铁8号线(栎社/宁波站/天一/鄞州南商)",     color: "#d43276", dark: "#831843", districts: ["nb_lishe_ngb", "nb_station", "nb_tianyi_bund", "nb_yinzhou_lake"] },
+      { code: "NB10", num: "宁慈10", metroRegion: "NB", isExpress: true, name: "NINGBO LINE 10 NING-CI RAIL 宁慈线 (三江口/庄桥↔慈溪火车站)", color: "#7c3aed", dark: "#4c1d95", districts: ["nb_tianyi_bund", "zhuangqiao", "nb_cixi"] },
+      { code: "NB12", num: "甬12",  metroRegion: "NB", isExpress: true, name: "NINGBO LINE 12 宁波象山跨海市域线 (鄞州/东钱湖↔北仑象山)", color: "#66c9d8", dark: "#0e7490", districts: ["nb_yinzhou_lake", "nb_beilun"] },
+      // === REAL YANGTZE RIVER DELTA LONG-DISTANCE COACH & SHUTTLE BUS NETWORK (长途汽车客运站: 上海南站/虹桥/杭州东↔前湾东方神画/湿地公园/慈溪/宁波!) ===
+      { code: "COACH_YRD", num: "长途客运", metroRegion: "COACH", isCoachLine: true, isExpress: true, name: "LONG-DISTANCE COACH 长途客运大巴 (上海南站/虹桥/杭州东↔前湾东方神画/湿地公园/慈溪/宁波)", color: "#ea580c", dark: "#9a3412", districts: ["shanghai_south", "hongqiao", "shanghai_station", "pvg", "jiaxing_south", "hz_east", "hz_south", "hz_hgh", "shaoxing_north", "yuyao_north", "nb_hzw_wetland", "nb_qianwan_fantawild", "nb_cixi", "zhuangqiao", "nb_station", "nb_lishe_ngb"] },
+      { code: "COACH_QW",  num: "前湾巴士", metroRegion: "COACH", isCoachLine: true, isExpress: true, name: "CIXI–QIANWAN COACH 慈溪前湾城际巴士 (慈溪高铁/客运中心↔胜陆高架↔东方神画↔湿地公园)", color: "#d97706", dark: "#92400e", districts: ["nb_cixi", "nb_qianwan_fantawild", "nb_hzw_wetland"] }
     ];
 
     const SH_DISTRICT_SPECS = [
@@ -4711,23 +5060,23 @@
         highway: SH_HW_INNER, profile: SH_JINGAN_PROF
       },
       {
-        col: 2, row: 5, code: "南站", major: true, isHsrStation: true, hsrSign: "上 海 南 站",
-        id: "shanghai_south", shortLabel: "上海南站 SOUTH HSR", enName: "SHANGHAI SOUTH RAILWAY STATION • CIRCULAR DOME (XUHUI)", zhName: "上海南站 • 圆形大穹顶高铁 & 金山铁路",
-        ringZone: "中环西南 • 徐汇沪杭高铁门户",
-        metroLines: ["M1", "M3", "M5", "M15", "JS", "APX"],
+        col: 2, row: 5, code: "南站", major: true, isHsrStation: true, hasCoachTerminal: true, hsrSign: "上 海 南 站",
+        id: "shanghai_south", shortLabel: "上海南站 HSR • 长途南站", enName: "SHANGHAI SOUTH RAILWAY & LONG-DISTANCE COACH STATION (XUHUI)", zhName: "上海南站 • 沪杭高铁 & 上海长途客运南站 (发往杭州/慈溪/前湾/宁波)",
+        ringZone: "中环西南 • 徐汇高铁 & 长途客运南站",
+        metroLines: ["M1", "M3", "M5", "M15", "JS", "APX", "HHG"],
         metroStationKind: "elevated",
-        landmarkStyle: "shanghai_hsr_south", landmarkLabel: "🌐 SHANGHAI SOUTH HSR • 上海南站圆形穹顶",
-        stationStyle: "intl_shanghai_hsr", stationLabel: "🚄 上海南站 • 沪杭高铁/金山铁路/M1/M3/M15", metroLineCode: "JS", metroLineColor: "#1e3a8a",
+        landmarkStyle: "shanghai_hsr_south", landmarkLabel: "🌐 SHANGHAI SOUTH HSR • 上海南站 & 长途客运南站",
+        stationStyle: "intl_shanghai_hsr", stationLabel: "🚄🚌 上海南站 • 沪杭高铁 / 上海长途客运南站 / M1/M3/M15", metroLineCode: "JS", metroLineColor: "#1e3a8a",
         shopDoor: { shopId: "sh_south_hsr_plaza", label: "🌐 上海南站圆形穹顶商廊 • 绿地缤纷城", awning: "#0284c7", storeColor: "#0f172a", displayKind: "mall" },
         storefronts: {
-          nwSign: "🌐 上海南站 • 278米透明圆形大穹顶枢纽",
+          nwSign: "🌐 上海南站 • 圆形大穹顶高铁 & 上海长途客运南站",
           nwAccent: "#0284c7",
-          swLeft: { label: "🚄 沪杭高铁 & 金山铁路站台", color: "#1e3a8a", kind: "glass" },
+          swLeft: { label: "🚌 上海长途客运南站 (发杭州/慈溪/前湾)", color: "#ea580c", kind: "glass" },
           swRight: { label: "🏬 绿地缤纷城 • 南站广场", color: "#0369a1", kind: "mall" },
-          seLeft: { label: "🚇 M1/M3/M15/市域机场线换乘", color: "#e4002b", kind: "glass" },
+          seLeft: { label: "🚇 M1/M3/M15/金山铁路换乘", color: "#e4002b", kind: "glass" },
           seRight: { label: "🍜 葱油拌面老上海高铁食肆", color: "#78350f", kind: "cafe" }
         },
-        streets: { ew: "沪闵路 Humin Rd", ns: "老沪闵路 Old Humin Rd", stop: "上海南站高铁/金山铁路总站 (M1/M3/M15/JS)" },
+        streets: { ew: "沪闵路 / 石龙路 Humin Rd", ns: "老沪闵路 Old Humin Rd", stop: "上海南站高铁 / 上海长途客运南站 (发往浙沪各地)" },
         water: null,
         highway: SH_HW_MIDDLE, profile: SH_TECH_PROF
       },
@@ -4877,14 +5226,633 @@
         streets: { ew: "临港大道 Lingang Ave", ns: "环湖西一路 Huanhu W. 1st Rd", stop: "滴水湖站 (地铁16号线直达临港天文馆)" },
         water: { name: "DISHUI LAKE 滴水湖", color: "#0284c7", bridgeName: "🌉 DISHUI LAKE RING BRIDGE 环湖桥" },
         highway: SH_HW_G1503, profile: SH_TECH_PROF
+      },
+
+      // =========================================================================
+      // SHANGHAI -> HANGZHOU HIGH-SPEED RAIL CORRIDOR (沪杭高铁全线: 金山北/嘉善南/嘉兴南/桐乡/海宁西/临平南 -> 杭州东)
+      // =========================================================================
+      {
+        col: 1, row: 7, code: "金山北", major: true, isHsrStation: true, hsrSign: "金山北站", metroRegion: "HSR",
+        id: "jinshan_north", shortLabel: "金山北站 HSR", enName: "JINSHAN NORTH HSR STATION (沪杭高铁上海出省首站)", zhName: "金山北站 • 沪杭高铁 & 枫泾古镇门户",
+        ringZone: "沪杭高铁 • 上海金山枫泾",
+        metroLines: ["HHG"],
+        metroStationKind: "elevated",
+        landmarkStyle: "yrd_hsr_jinshan", landmarkLabel: "🚄 JINSHAN NORTH HSR • 沪杭高铁金山北站",
+        stationStyle: "intl_shanghai_hsr", stationLabel: "🚄 金山北站 • 沪杭高铁 (350 km/h)", metroLineCode: "HHG", metroLineColor: "#dc2626",
+        shopDoor: { shopId: "yrd_jinshan_fengjing", label: "🚄 枫泾金山北高铁食廊 • 状元糕与肉粽", awning: "#dc2626", storeColor: "#1e293b", displayKind: "mall" },
+        storefronts: {
+          nwSign: "🚄 金山北站 • 沪杭高铁上海西南门户",
+          nwAccent: "#dc2626",
+          swLeft: { label: "🏮 枫泾古镇 FENGJING TOWN", color: "#991b1b", kind: "heritage" },
+          swRight: { label: "🚄 复兴号沪杭高铁检票厅", color: "#1e3a8a", kind: "glass" },
+          seLeft: { label: "🧱 乐高乐园接驳专线", color: "#eab308", kind: "mall" },
+          seRight: { label: "☕ 江南高铁书咖 CAFÉ", color: "#0f172a", kind: "cafe" }
+        },
+        streets: { ew: "兴豪路 Xinghao Rd", ns: "亭枫公路 Tingfeng Hwy", stop: "金山北高铁站 (沪杭高铁 350km/h)" },
+        water: null, highway: SH_HW_G1503, profile: SH_TECH_PROF
+      },
+      {
+        col: 1, row: 8, code: "嘉善南", major: true, isHsrStation: true, hsrSign: "嘉善南站", metroRegion: "HSR",
+        id: "jiashan_south", shortLabel: "嘉善南站 HSR", enName: "JIASHAN SOUTH HSR STATION • XITANG ANCIENT TOWN", zhName: "嘉善南站 • 沪杭高铁 & 西塘千年古镇门户",
+        ringZone: "沪杭高铁 • 浙江嘉兴嘉善",
+        metroLines: ["HHG"],
+        metroStationKind: "elevated",
+        landmarkStyle: "yrd_hsr_jiashan", landmarkLabel: "🚄 JIASHAN SOUTH HSR • 沪杭高铁嘉善南站",
+        stationStyle: "intl_shanghai_hsr", stationLabel: "🚄 嘉善南站 • 沪杭高铁 / 西塘古镇", metroLineCode: "HHG", metroLineColor: "#dc2626",
+        shopDoor: { shopId: "yrd_jiashan_xitang", label: "🏮 西塘古镇茶坊 • 嘉善南高铁广场", awning: "#0f766e", storeColor: "#1e293b", displayKind: "heritage" },
+        storefronts: {
+          nwSign: "🚄 嘉善南站 • 沪杭高铁浙江第一站",
+          nwAccent: "#0f766e",
+          swLeft: { label: "🏮 西塘古镇烟雨长廊 XITANG", color: "#0f766e", kind: "heritage" },
+          swRight: { label: "🚄 沪杭高铁复兴号站台", color: "#dc2626", kind: "glass" },
+          seLeft: { label: "🍫 歌斐颂巧克力小镇", color: "#78350f", kind: "cafe" },
+          seRight: { label: "🍵 嘉善江南水乡茶室", color: "#065f46", kind: "cafe" }
+        },
+        streets: { ew: "世纪大道 Century Ave", ns: "嘉善大道 Jiashan Ave", stop: "嘉善南高铁站 (沪杭高铁)" },
+        water: null, highway: SH_HW_G60, profile: SH_TECH_PROF
+      },
+      {
+        col: 1, row: 9, code: "嘉兴南", major: true, isHsrStation: true, hsrSign: "嘉兴南站", metroRegion: "HSR",
+        id: "jiaxing_south", shortLabel: "嘉兴南站 HSR", enName: "JIAXING SOUTH HSR • NANHU LAKE & HANGZHOU BAY BRIDGE NORTH", zhName: "嘉兴南站 • 南湖名城 & G15 杭州湾跨海大桥北接线",
+        ringZone: "沪杭高铁 × G15 跨海大桥北端",
+        metroLines: ["HHG"],
+        metroStationKind: "elevated",
+        landmarkStyle: "yrd_hsr_jiaxing", landmarkLabel: "🚄 JIAXING SOUTH HSR • 嘉兴南站 & 南湖",
+        stationStyle: "intl_shanghai_hsr", stationLabel: "🚄 嘉兴南站 • 沪杭高铁 / 有轨电车T1", metroLineCode: "HHG", metroLineColor: "#dc2626",
+        shopDoor: { shopId: "yrd_jiaxing_wufangzhai", label: "🍙 嘉兴五芳斋肉粽总店 • 南湖高铁廊", awning: "#b91c1c", storeColor: "#1e293b", displayKind: "heritage" },
+        storefronts: {
+          nwSign: "🚄 嘉兴南站 • 沪杭高铁 & 杭州湾大桥门户",
+          nwAccent: "#b91c1c",
+          swLeft: { label: "🍙 五芳斋百年嘉兴肉粽", color: "#991b1b", kind: "heritage" },
+          swRight: { label: "🌉 G15 杭州湾跨海大桥入口", color: "#0284c7", kind: "glass" },
+          seLeft: { label: "🚣 嘉兴南湖烟雨楼景区", color: "#0f766e", kind: "heritage" },
+          seRight: { label: "🚋 嘉兴有轨电车 T1 枢纽", color: "#dc2626", kind: "glass" }
+        },
+        streets: { ew: "百川路 Baichuan Rd", ns: "双溪路 Shuangxi Rd", stop: "嘉兴南高铁站 (沪杭高铁 / 杭州湾大桥方向)" },
+        water: null, highway: SH_HW_G60, profile: SH_TECH_PROF
+      },
+      {
+        col: 1, row: 10, code: "桐乡", major: true, isHsrStation: true, hsrSign: "桐 乡 站", metroRegion: "HSR",
+        id: "tongxiang", shortLabel: "桐乡站 HSR • 乌镇", enName: "TONGXIANG HSR STATION • WUZHEN WORLD INTERNET SUMMIT", zhName: "桐乡站 • 沪杭高铁 & 乌镇世界互联网大会",
+        ringZone: "沪杭高铁 • 嘉兴桐乡乌镇",
+        metroLines: ["HHG"],
+        metroStationKind: "elevated",
+        landmarkStyle: "yrd_hsr_tongxiang", landmarkLabel: "🚄 TONGXIANG HSR • 桐乡站 & 乌镇",
+        stationStyle: "intl_shanghai_hsr", stationLabel: "🚄 桐乡站 • 沪杭高铁 / 乌镇专线", metroLineCode: "HHG", metroLineColor: "#dc2626",
+        shopDoor: { shopId: "yrd_tongxiang_wuzhen", label: "🏮 乌镇水乡互联网茶轩 • 桐乡高铁站", awning: "#0f766e", storeColor: "#1e293b", displayKind: "ancient_jiangnan" },
+        storefronts: {
+          nwSign: "🚄 桐乡站 • 乌镇世界互联网大会门户",
+          nwAccent: "#0f766e",
+          swLeft: { label: "🏮 乌镇西栅古镇 WUZHEN", color: "#0f766e", kind: "ancient_jiangnan" },
+          swRight: { label: "🌐 世界互联网大会中心", color: "#0284c7", kind: "tech" },
+          seLeft: { label: "🍵 杭白菊非遗茶馆", color: "#ca8a04", kind: "cafe" },
+          seRight: { label: "🚄 沪杭高铁复兴号站台", color: "#dc2626", kind: "glass" }
+        },
+        streets: { ew: "高桥大道 Gaoqiao Ave", ns: "乌镇大道 Wuzhen Ave", stop: "桐乡高铁站 (沪杭高铁 / 乌镇直达)" },
+        water: null, highway: SH_HW_G60, profile: SH_ANCIENT_PROF
+      },
+      {
+        col: 2, row: 10, code: "海宁西", major: true, isHsrStation: true, hsrSign: "海宁西站", metroRegion: "HSR",
+        id: "haining_west", shortLabel: "海宁西站 HSR", enName: "HAINING WEST HSR • QIANTANG TIDAL BORE & HANG-HAI RAIL", zhName: "海宁西站 • 沪杭高铁 & 杭海城际钱江观潮",
+        ringZone: "沪杭高铁 × 杭海城际 (HH)",
+        metroLines: ["HHG", "HH"],
+        metroStationKind: "elevated",
+        landmarkStyle: "yrd_hsr_haining", landmarkLabel: "🚄 HAINING WEST HSR • 海宁西站 & 杭海城际",
+        stationStyle: "intl_shanghai_hsr", stationLabel: "🚄 海宁西站 • 沪杭高铁 / 杭海城际 HH", metroLineCode: "HH", metroLineColor: "#f43f5e",
+        shopDoor: { shopId: "yrd_haining_tide", label: "🌊 海宁观潮皮革商廊 • 杭海城际枢纽", awning: "#f43f5e", storeColor: "#1e293b", displayKind: "mall" },
+        storefronts: {
+          nwSign: "🚄 海宁西站 • 沪杭高铁 & 杭海城际换乘",
+          nwAccent: "#f43f5e",
+          swLeft: { label: "🌊 盐官钱塘江大潮观潮台", color: "#0284c7", kind: "glass" },
+          swRight: { label: "🛍️ 海宁中国皮革城", color: "#78350f", kind: "mall" },
+          seLeft: { label: "🚇 杭海城际铁路换乘厅 HH", color: "#f43f5e", kind: "glass" },
+          seRight: { label: "🚄 沪杭高铁复兴号站厅", color: "#dc2626", kind: "glass" }
+        },
+        streets: { ew: "连杭大道 Lianhang Ave", ns: "海宁大道 Haining Ave", stop: "海宁西高铁站 (沪杭高铁 / 杭海城际 HH)" },
+        water: null, highway: SH_HW_G60, profile: SH_TECH_PROF
+      },
+
+      // =========================================================================
+      // HANGZHOU METROPOLIS (杭州全城: 13条地铁线, 阿里巴巴, DeepSeek 深度求索, 网易, 西湖in77, 武林杭州大厦/中心, 钱江万象城/来福士, 杭州东/西/南站 & 萧山机场 HGH!)
+      // =========================================================================
+      {
+        col: 3, row: 10, code: "临平南", major: true, isHsrStation: true, hsrSign: "临平南站", metroRegion: "HZ",
+        id: "linping_south", shortLabel: "临平南站 HSR", enName: "LINPING SOUTH HSR • HANGZHOU NORTH GATEWAY (HZ3/HZ9/HH)", zhName: "临平南站 • 沪杭高铁杭州首站 (地铁9号线/杭海城际)",
+        ringZone: "杭州临平 • 沪杭高铁 × HZ9 × 杭海城际",
+        metroLines: ["HHG", "HZ3", "HZ9", "HH"],
+        metroStationKind: "underground",
+        landmarkStyle: "yrd_hsr_linping", landmarkLabel: "🚄 LINPING SOUTH HSR • 杭州临平南站",
+        stationStyle: "intl_shanghai_hsr", stationLabel: "🚄 临平南站 • 沪杭高铁 / 杭9 / 杭海城际", metroLineCode: "HZ9", metroLineColor: "#b45309",
+        shopDoor: { shopId: "hz_linping_yintai", label: "🏬 临平艺尚小镇 & 高铁商廊", awning: "#b45309", storeColor: "#1e293b", displayKind: "mall" },
+        storefronts: {
+          nwSign: "🚄 临平南高铁站 • 杭州地铁9号线 & 杭海城际",
+          nwAccent: "#b45309",
+          swLeft: { label: "🏬 临平银泰城 YINTAI", color: "#dc2626", kind: "mall" },
+          swRight: { label: "🚇 杭州地铁9号线 / 杭海城际", color: "#b45309", kind: "glass" },
+          seLeft: { label: "🎨 艺尚小镇 FASHION TOWN", color: "#7c3aed", kind: "mall" },
+          seRight: { label: "🚄 沪杭高铁站台 HHG", color: "#dc2626", kind: "glass" }
+        },
+        streets: { ew: "迎宾路 Yingbin Rd", ns: "望梅路 Wangmei Rd", stop: "临平南高铁站 (沪杭高铁 / HZ3 / HZ9 / 杭海)" },
+        water: null, highway: SH_HW_G60, profile: SH_TECH_PROF
+      },
+      {
+        col: 0, row: 11, code: "杭州西", major: true, isHsrStation: true, hsrSign: "杭州西站", metroRegion: "HZ",
+        id: "hz_west", shortLabel: "杭州西站 WEST HSR", enName: "HANGZHOU WEST HSR • CLOUD GATE MEGA-HUB (HZ3/HZ16/HZ19)", zhName: "杭州西站 • 云门超大型高铁枢纽 (机场快线19号线起点)",
+        ringZone: "杭州城西科创大走廊 • 云门高铁站",
+        metroLines: ["HHG", "HZ3", "HZ16", "HZ19"],
+        metroStationKind: "underground",
+        landmarkStyle: "hz_hsr_west", landmarkLabel: "🚄 HANGZHOU WEST HSR • 杭州西站云门",
+        stationStyle: "intl_shanghai_hsr", stationLabel: "🚄 杭州西站 • 沪苏湖高铁 / 杭3 / 杭19快线", metroLineCode: "HZ19", metroLineColor: "#0ea5e9",
+        shopDoor: { shopId: "hz_west_cloudgate", label: "☁️ 杭州西站云门商业综合体 • 科创廊", awning: "#0ea5e9", storeColor: "#0f172a", displayKind: "mall" },
+        storefronts: {
+          nwSign: "🚄 杭州西站 • 城西科创大走廊云门枢纽",
+          nwAccent: "#0ea5e9",
+          swLeft: { label: "☁️ 杭州云门 CLOUD GATE", color: "#0284c7", kind: "glass" },
+          swRight: { label: "🚇 杭州机场快线 19号线", color: "#0ea5e9", kind: "glass" },
+          seLeft: { label: "🚄 沪苏湖 / 杭温高铁大厅", color: "#dc2626", kind: "glass" },
+          seRight: { label: "☕ 城西科创咖啡 TECH CAFÉ", color: "#0f172a", kind: "cafe" }
+        },
+        streets: { ew: "良睦路 Liangmu Rd", ns: "东西大道 Dongxi Ave", stop: "杭州西站高铁枢纽 (HZ3 / HZ16 / HZ19快线)" },
+        water: null, highway: SH_HW_HZRING, profile: SH_TECH_PROF
+      },
+      {
+        col: 1, row: 11, code: "阿里", major: true, metroRegion: "HZ",
+        id: "hz_alibaba", shortLabel: "阿里巴巴 ALIBABA HQ", enName: "ALIBABA GLOBAL HQ XIXI CAMPUS • ANT GROUP & FUTURE TECH CITY", zhName: "阿里巴巴全球总部 • 西溪淘宝城 & 蚂蚁集团 (未来科技城)",
+        ringZone: "杭州余杭 • 未来科技城 (阿里/蚂蚁)",
+        metroLines: ["HZ3", "HZ5", "HZ16", "HZ19"],
+        metroStationKind: "underground",
+        landmarkStyle: "hz_alibaba_xixi", landmarkLabel: "🧡 ALIBABA XIXI HQ • 阿里巴巴全球总部 & 蚂蚁",
+        stationStyle: "intl_shanghai_metro", stationLabel: "🧡 创景路 / 阿里巴巴西溪站 • 杭5/杭19/杭3", metroLineCode: "HZ5", metroLineColor: "#00a0b0",
+        shopDoor: { shopId: "hz_alibaba_campus", label: "🧡 阿里巴巴亲橙里 • 淘宝城西溪园区", awning: "#f97316", storeColor: "#7c2d12", displayKind: "tech" },
+        storefronts: {
+          nwSign: "🧡 阿里巴巴全球总部 (文一西路969号) • 亲橙里",
+          nwAccent: "#f97316",
+          swLeft: { label: "🐜 蚂蚁集团 ANT GROUP A空间", color: "#0284c7", kind: "tech" },
+          swRight: { label: "🤖 通义千问 QWEN AI 实验室", color: "#7c3aed", kind: "tech" },
+          seLeft: { label: "🏬 欧美金融城 EFC • 亲橙里", color: "#ea580c", kind: "mall" },
+          seRight: { label: "🌿 西溪国家湿地公园 XIXI", color: "#0f766e", kind: "cafe" }
+        },
+        streets: { ew: "文一西路 969号 Wenyi W. Rd", ns: "高教路 Gaojiao Rd", stop: "创景路 / 阿里巴巴西溪站 (HZ5 / HZ19 / HZ3 / HZ16)" },
+        water: { name: "XIXI WETLAND 西溪湿地", color: "#0f766e", bridgeName: "🌉 XIXI TECH BRIDGE 湿地栈桥" },
+        highway: SH_HW_HZRING, profile: SH_TECH_PROF
+      },
+      {
+        col: 2, row: 11, code: "DeepSeek", major: true, metroRegion: "HZ",
+        id: "hz_wulin_deepseek", shortLabel: "武林 • DeepSeek HQ", enName: "DEEPSEEK AI HQ (HUIJIN INT'L) & WULIN HANGZHOU TOWER / CENTER", zhName: "深度求索 DeepSeek 总部 (汇金国际) • 武林商圈杭州大厦/中心/银泰",
+        ringZone: "杭州拱墅武林核心 • DeepSeek HQ × 武林广场",
+        metroLines: ["HZ1", "HZ2", "HZ3", "HZ5", "HZ10", "HZ19"],
+        metroStationKind: "underground",
+        landmarkStyle: "hz_deepseek_wulin", landmarkLabel: "🐋 DEEPSEEK HQ 深度求索 • 武林杭州大厦/中心",
+        stationStyle: "intl_shanghai_metro", stationLabel: "🐋 武林广场 / 沈塘桥 • 杭1/杭2/杭3/杭5/杭19", metroLineCode: "HZ1", metroLineColor: "#e4004f",
+        shopDoor: { shopId: "hz_deepseek_wulin", label: "🐋 深度求索 DeepSeek 汇金国际 • 杭州大厦", awning: "#2563eb", storeColor: "#0f172a", displayKind: "tech" },
+        storefronts: {
+          nwSign: "🐋 深度求索 DEEPSEEK HQ (环城北路169号汇金国际)",
+          nwAccent: "#2563eb",
+          swLeft: { label: "🏬 杭州大厦 HANGZHOU TOWER", color: "#b45309", kind: "luxury" },
+          swRight: { label: "🏬 杭州中心 HANGZHOU CENTER", color: "#1d4ed8", kind: "mall" },
+          seLeft: { label: "🛍️ 武林银泰 WULIN YINTAI", color: "#dc2626", kind: "mall" },
+          seRight: { label: "🏢 西湖文化广场环球中心", color: "#0f172a", kind: "glass" }
+        },
+        streets: { ew: "环城北路 169号 Huancheng N. Rd", ns: "延安路 Yan'an Rd (Wulin)", stop: "武林广场 / 西湖文化广场站 (HZ1/HZ2/HZ3/HZ5/HZ10/HZ19)" },
+        water: { name: "GRAND CANAL 京杭大运河", color: "#0284c7", bridgeName: "🌉 WULIN CANAL BRIDGE 武林门运河桥" },
+        highway: SH_HW_HZRING, profile: SH_GLASS_PROF
+      },
+      {
+        col: 3, row: 11, code: "杭州东", major: true, isHsrStation: true, hsrSign: "杭州东站", metroRegion: "HZ",
+        id: "hz_east", shortLabel: "杭州东站 EAST HSR", enName: "HANGZHOU EAST RAILWAY STATION • ASIA MEGA HSR HUB (HZ1/4/6/19)", zhName: "杭州东站 • 沪杭/杭甬高铁亚洲超级枢纽 (15台30线)",
+        ringZone: "杭州上城 • 沪杭高铁 × 杭甬高铁总枢纽",
+        metroLines: ["HHG", "HYG", "HZ1", "HZ4", "HZ6", "HZ9", "HZ19"],
+        metroStationKind: "underground",
+        landmarkStyle: "hz_hsr_east", landmarkLabel: "🚄 HANGZHOU EAST HSR • 杭州东站 (15台30线)",
+        stationStyle: "intl_shanghai_hsr", stationLabel: "🚄 杭州东站 • 沪杭/杭甬高铁 / 杭1/4/6/19", metroLineCode: "HZ1", metroLineColor: "#e4004f",
+        shopDoor: { shopId: "hz_hsr_east_plaza", label: "🚄 杭州东站西广场 • 龙湖天街商廊", awning: "#0284c7", storeColor: "#0f172a", displayKind: "mall" },
+        storefronts: {
+          nwSign: "🚄 杭州东站 • 沪杭高铁 / 杭甬高铁核心枢纽",
+          nwAccent: "#0284c7",
+          swLeft: { label: "🚄 复兴号 350km/h 沪杭甬厅", color: "#dc2626", kind: "glass" },
+          swRight: { label: "🏬 龙湖杭州天街 LONGFOR", color: "#f59e0b", kind: "mall" },
+          seLeft: { label: "🚇 杭1/4/6/19 四线地下枢纽", color: "#e4004f", kind: "glass" },
+          seRight: { label: "🍜 奎元馆杭州片儿川老字号", color: "#78350f", kind: "cafe" }
+        },
+        streets: { ew: "天城路 Tiancheng Rd", ns: "新风路 Xinfeng Rd", stop: "火车东站枢纽 (沪杭/杭甬高铁 • HZ1/HZ4/HZ6/HZ19)" },
+        water: null, highway: SH_HW_HZRING, profile: SH_TECH_PROF
+      },
+      {
+        col: 4, row: 11, code: "下沙", major: true, metroRegion: "HZ",
+        id: "hz_xiasha", shortLabel: "下沙钱塘 • 金沙天街", enName: "XIASHA QIANTANG UNIVERSITY TOWN & LONGFOR PARADISE WALK (HZ1/HZ8)", zhName: "杭州下沙钱塘大学城 • 龙湖金沙天街 (杭1/杭8跨江线)",
+        ringZone: "杭州钱塘区 • 下沙高教园 × 8号线跨江",
+        metroLines: ["HZ1", "HZ8"],
+        metroStationKind: "underground",
+        landmarkStyle: "hz_xiasha_uni", landmarkLabel: "🎓 XIASHA QIANTANG • 下沙大学城 & 金沙天街",
+        stationStyle: "intl_shanghai_metro", stationLabel: "🚇 文海南路 / 金沙湖站 • 杭1 / 杭8号线", metroLineCode: "HZ8", metroLineColor: "#ec4899",
+        shopDoor: { shopId: "hz_xiasha_jinsha", label: "🏬 龙湖杭州金沙天街 • 钱塘大学城", awning: "#ec4899", storeColor: "#1e1b4b", displayKind: "mall" },
+        storefronts: {
+          nwSign: "🏬 龙湖金沙天街 • 杭州下沙大学城",
+          nwAccent: "#ec4899",
+          swLeft: { label: "🎓 钱塘高教园区 UNIVERSITY", color: "#1d4ed8", kind: "books" },
+          swRight: { label: "🎭 金沙湖大剧院 THEATRE", color: "#0284c7", kind: "glass" },
+          seLeft: { label: "🚇 杭州地铁8号线过江通道", color: "#ec4899", kind: "glass" },
+          seRight: { label: "🧋 大学生美食街 CAFÉ", color: "#b45309", kind: "cafe" }
+        },
+        streets: { ew: "金沙大道 Jinsha Ave", ns: "文海南路 Wenhai S. Rd", stop: "文海南路 / 金沙湖站 (HZ1 / HZ8 跨江直达萧山机场)" },
+        water: null, highway: SH_HW_HZRING, profile: SH_TECH_PROF
+      },
+      {
+        col: 1, row: 12, code: "西湖", major: true, metroRegion: "HZ",
+        id: "hz_westlake", shortLabel: "西湖 • 湖滨in77", enName: "WEST LAKE (LEIFENG PAGODA) • HUBIN YINTAI IN77 • ZJU & GAME SCIENCE", zhName: "杭州西湖 (雷峰塔/断桥) • 湖滨银泰in77 • 浙江大学 & 游戏科学",
+        ringZone: "杭州西湖核心 • 湖滨银泰 in77 × 浙大",
+        metroLines: ["HZ1", "HZ2", "HZ3", "HZ6", "HZ7", "HZ10", "HZ16"],
+        metroStationKind: "underground",
+        landmarkStyle: "hz_westlake", landmarkLabel: "🏮 WEST LAKE 西湖雷峰塔 • 湖滨银泰in77 & 浙大",
+        stationStyle: "intl_shanghai_metro", stationLabel: "🏮 龙翔桥 / 凤起路 • 杭1/杭2/杭3/杭7/杭10", metroLineCode: "HZ1", metroLineColor: "#e4004f",
+        shopDoor: { shopId: "hz_westlake_in77", label: "🏮 西湖楼外楼 & 湖滨银泰 in77 龙井茶轩", awning: "#10b981", storeColor: "#065f46", displayKind: "heritage" },
+        storefronts: {
+          nwSign: "🏮 湖滨银泰 in77 • 西湖断桥与雷峰塔",
+          nwAccent: "#10b981",
+          swLeft: { label: "🛍️ 湖滨银泰 in77 (A-E区)", color: "#dc2626", kind: "luxury" },
+          swRight: { label: "🎓 浙江大学 ZHEJIANG UNIV", color: "#1e3a8a", kind: "books" },
+          seLeft: { label: "🐒 游戏科学 GAME SCIENCE 悟空", color: "#ca8a04", kind: "tech" },
+          seRight: { label: "🍵 楼外楼 & 西湖明前龙井", color: "#065f46", kind: "heritage" }
+        },
+        streets: { ew: "北山街 / 湖滨路 Hubin Rd", ns: "延安路 Yan'an Rd (West Lake)", stop: "龙翔桥 / 凤起路西湖站 (HZ1/HZ2/HZ3/HZ7/HZ10)" },
+        water: { name: "WEST LAKE 杭州西湖", color: "#0284c7", bridgeName: "🌉 BROKEN BRIDGE 断桥残雪" },
+        highway: SH_HW_HZRING, profile: SH_BUND_PROF
+      },
+      {
+        col: 3, row: 12, code: "钱江", major: true, metroRegion: "HZ",
+        id: "hz_qianjiang", shortLabel: "钱江新城 • 万象城", enName: "QIANJIANG NEW TOWN CBD • HANGZHOU MIXC & RAFFLES CITY TWIN TOWERS", zhName: "钱江新城 CBD • 杭州万象城 MixC • 来福士双子塔 & 日月同辉",
+        ringZone: "杭州钱江新城 CBD • 钱塘江北岸",
+        metroLines: ["HZ2", "HZ4", "HZ6", "HZ7", "HZ9"],
+        metroStationKind: "underground",
+        landmarkStyle: "hz_qianjiang_cbd", landmarkLabel: "☀️ QIANJIANG CBD • 日月同辉 • 杭州万象城 & 来福士",
+        stationStyle: "intl_shanghai_metro", stationLabel: "☀️ 市民中心 / 江锦路 • 杭2/杭4/杭7/杭9", metroLineCode: "HZ4", metroLineColor: "#4caf50",
+        shopDoor: { shopId: "hz_qianjiang_mixc", label: "🛍️ 杭州万象城 MixC & 来福士双子塔", awning: "#eab308", storeColor: "#0f172a", displayKind: "luxury" },
+        storefronts: {
+          nwSign: "🛍️ 杭州万象城 HANGZHOU MIXC • 钱江新城",
+          nwAccent: "#eab308",
+          swLeft: { label: "🏙️ 杭州来福士双子塔 RAFFLES", color: "#0284c7", kind: "glass" },
+          swRight: { label: "☀️ 杭州大剧院 • 日月同辉", color: "#ca8a04", kind: "luxury" },
+          seLeft: { label: "🏛️ 杭州市民中心 CITIZEN CTR", color: "#1e3a8a", kind: "glass" },
+          seRight: { label: "🌊 钱江新城城市阳台灯光秀", color: "#0ea5e9", kind: "cafe" }
+        },
+        streets: { ew: "富春路 Fuchun Rd", ns: "庆春东路 Qingchun E. Rd", stop: "市民中心 / 钱江路站 (HZ2/HZ4/HZ6/HZ7/HZ9)" },
+        water: { name: "QIANTANG RIVER 钱塘江", color: "#0369a1", bridgeName: "🌉 QIANTANG BRIDGE 钱江三桥" },
+        highway: SH_HW_HZRING, profile: SH_GLASS_PROF
+      },
+      {
+        col: 2, row: 13, code: "网易", major: true, metroRegion: "HZ",
+        id: "hz_binjiang_netease", shortLabel: "滨江 • 网易 NetEase", enName: "NETEASE BINJIANG HQ • UNITREE ROBOTICS • HIKVISION • GEELY & BIG LOTUS", zhName: "滨江高新区 • 网易总部 • 宇树科技 • 海康威视 • 吉利 & 大莲花奥体",
+        ringZone: "杭州滨江 & 奥体博览城 • 国际滨",
+        metroLines: ["HZ1", "HZ4", "HZ5", "HZ6", "HZ7"],
+        metroStationKind: "underground",
+        landmarkStyle: "hz_netease_lotus", landmarkLabel: "🎮 NETEASE 网易 • 宇树科技 & 大莲花奥体",
+        stationStyle: "intl_shanghai_metro", stationLabel: "🎮 长河 / 奥体中心 • 杭1/杭5/杭6/杭7", metroLineCode: "HZ6", metroLineColor: "#0066b3",
+        shopDoor: { shopId: "hz_netease_binjiang", label: "🎮 网易滨江园区 & 宇树科技 • 滨江宝龙城", awning: "#dc2626", storeColor: "#7f1d1d", displayKind: "tech" },
+        storefronts: {
+          nwSign: "🎮 网易杭州总部 NETEASE HQ (网商路599号)",
+          nwAccent: "#dc2626",
+          swLeft: { label: "🤖 宇树科技 UNITREE ROBOTICS", color: "#0ea5e9", kind: "tech" },
+          swRight: { label: "📹 海康威视 HIKVISION & 吉利", color: "#1d4ed8", kind: "tech" },
+          seLeft: { label: "🏟️ 杭州大莲花奥体中心 LOTUS", color: "#f8fafc", kind: "glass" },
+          seRight: { label: "🏬 龙湖滨江天街 • 宝龙城", color: "#f59e0b", kind: "mall" }
+        },
+        streets: { ew: "网商路 / 江南大道 Jiangnan Ave", ns: "滨兴路 Binxing Rd", stop: "长河 / 奥体中心站 (HZ1/HZ4/HZ5/HZ6/HZ7)" },
+        water: null, highway: SH_HW_HZRING, profile: SH_TECH_PROF
+      },
+      {
+        col: 3, row: 13, code: "杭州南", major: true, isHsrStation: true, hsrSign: "杭州南站", metroRegion: "HZ",
+        id: "hz_south", shortLabel: "杭州南站 SOUTH HSR", enName: "HANGZHOU SOUTH HSR • HANG-YONG CORRIDOR GATEWAY (HZ5/HZ2)", zhName: "杭州南站 • 杭甬高铁钱塘江南岸大枢纽 & 萧山万象汇",
+        ringZone: "杭州萧山 • 杭甬高铁 × HZ5 × HZ2",
+        metroLines: ["HYG", "HZ2", "HZ5"],
+        metroStationKind: "underground",
+        landmarkStyle: "hz_hsr_south", landmarkLabel: "🚄 HANGZHOU SOUTH HSR • 杭州南站",
+        stationStyle: "intl_shanghai_hsr", stationLabel: "🚄 杭州南站 • 杭甬高铁 / 杭5 / 杭2", metroLineCode: "HZ5", metroLineColor: "#00a0b0",
+        shopDoor: { shopId: "hz_south_xiaoshan", label: "🏬 萧山万象汇 & 杭州南站高铁廊", awning: "#00a0b0", storeColor: "#0f172a", displayKind: "mall" },
+        storefronts: {
+          nwSign: "🚄 杭州南站 • 杭甬高铁 & 地铁5号线枢纽",
+          nwAccent: "#00a0b0",
+          swLeft: { label: "🚄 杭甬高铁 350km/h 候车厅", color: "#0284c7", kind: "glass" },
+          swRight: { label: "🏬 萧山万象汇 MIXC", color: "#ca8a04", kind: "mall" },
+          seLeft: { label: "🚇 杭州地铁5号线换乘大厅", color: "#00a0b0", kind: "glass" },
+          seRight: { label: "🍜 萧山萝卜干与钱江面馆", color: "#78350f", kind: "cafe" }
+        },
+        streets: { ew: "站前路 Zhanqian Rd", ns: "通惠中路 Tonghui M. Rd", stop: "火车南站高铁枢纽 (杭甬高铁 / HZ5 / HZ2)" },
+        water: null, highway: SH_HW_G92, profile: SH_TECH_PROF
+      },
+      {
+        col: 5, row: 12, code: "HGH", major: true, isAirport: true, metroRegion: "HZ",
+        id: "hz_hgh", shortLabel: "杭州萧山机场 HGH", enName: "HANGZHOU XIAOSHAN INT'L AIRPORT (HGH • T4 LOTUS TERMINAL)", zhName: "杭州萧山国际机场 HGH • T4 荷花航站楼 (机场快线19号线)",
+        ringZone: "杭州萧山 • 国际航空枢纽 (HGH)",
+        metroLines: ["HZ1", "HZ7", "HZ8", "HZ19"],
+        metroStationKind: "underground",
+        landmarkStyle: null, landmarkLabel: "✈️ HANGZHOU XIAOSHAN INT'L (HGH T4)",
+        stationStyle: "airport_hgh", stationLabel: "✈ 杭州萧山国际机场 HGH • T4 荷花航站楼", metroLineCode: "HZ19", metroLineColor: "#0ea5e9",
+        shopDoor: { shopId: "hz_hgh_dutyfree", label: "✈️ 萧山机场 T4 荷花免税廊 & VIP", awning: "#0ea5e9", storeColor: "#0c4a6e", displayKind: "luxury" },
+        storefronts: {
+          nwSign: "✈️ 杭州萧山国际机场 HGH • T4 荷花绽放",
+          nwAccent: "#0ea5e9",
+          swLeft: { label: "✈️ 浙江长龙航空 & 国航 VIP", color: "#0284c7", kind: "glass" },
+          swRight: { label: "🛍️ T4 国际免税精品街", color: "#be123c", kind: "luxury" },
+          seLeft: { label: "🚇 杭19机场快线 / 杭1 / 杭7", color: "#0ea5e9", kind: "glass" },
+          seRight: { label: "🍵 西湖龙井国际茶礼廊", color: "#065f46", kind: "cafe" }
+        },
+        streets: { ew: "空港大道 Konggang Ave", ns: "机场高速 Airport Expy", stop: "萧山国际机场站 (HZ19机场快线 / HZ1 / HZ7 / HZ8)" },
+        water: null, highway: SH_HW_G92, profile: SH_TECH_PROF
+      },
+
+      // =========================================================================
+      // HANGZHOU BAY SOUTH SHORE: NINGBO QIANWAN NEW AREA (前湾新区 • 方特东方神画 — 长途客运巴士站),
+      // HANGZHOU BAY NATIONAL WETLAND PARK (杭州湾国家湿地公园 — 旅游巴士站) & CIXI CITY (慈溪 — 慈溪唯一高铁站 + 胜陆高架)!
+      // =========================================================================
+      {
+        col: 8, row: 11, code: "湿地公园", major: true, isBusOnly: true, hasCoachTerminal: true, metroRegion: "NB",
+        id: "nb_hzw_wetland", shortLabel: "杭州湾湿地公园 (客运站)", enName: "HANGZHOU BAY NATIONAL WETLAND PARK • BUS & COACH TERMINAL (NO RAIL)", zhName: "杭州湾国家湿地公园 • 芦苇荡木栈道 • 观鸟塔 & 旅游客运巴士站 (无铁路地铁)",
+        ringZone: "前湾新区西北岸 • 杭州湾湿地公园巴士站",
+        metroLines: ["COACH_YRD", "COACH_QW"],
+        metroStationKind: "surface",
+        landmarkStyle: "nb_hzw_wetland", landmarkLabel: "🌿 杭州湾国家湿地公园 • HANGZHOU BAY WETLAND",
+        stationStyle: "intl_cn_coach", stationLabel: "🚌 杭州湾湿地公园客运站 • 旅游巴士 / 长途汽车", metroLineCode: "巴士", metroLineColor: "#ea580c",
+        shopDoor: { shopId: "nb_hzw_wetland", label: "🌿 杭州湾国家湿地公园 • 麋鹿岛生态茶轩", awning: "#0f766e", storeColor: "#115e59", displayKind: "heritage" },
+        storefronts: {
+          nwSign: "🌿 杭州湾国家湿地公园 • 中国滨海湿地生态秘境",
+          nwAccent: "#0f766e",
+          swLeft: { label: "🦩 候鸟观鸟塔 & 黑脸琵鹭栖息地", color: "#0d9488", kind: "heritage" },
+          swRight: { label: "🦌 麋鹿生态岛 & 湿地木栈道", color: "#15803d", kind: "cafe" },
+          seLeft: { label: "🚌 旅游巴士 → 慈溪站 / 东方神画", color: "#ea580c", kind: "glass" },
+          seRight: { label: "🌉 远眺杭州湾跨海大桥", color: "#0284c7", kind: "glass" }
+        },
+        streets: { ew: "湿地大道 / 滨海七路 Wetland Ave", ns: "兴慈七路 Xingci 7th Rd", stop: "杭州湾湿地公园客运巴士站 (长途汽车 / 慈溪旅游专线)" },
+        water: { name: "HANGZHOU BAY WETLAND 杭州湾湿地", color: "#0f766e", bridgeName: "🌿 WETLAND BOARDWALK 湿地木栈桥" },
+        highway: SH_HW_SHENGLU, profile: SH_WETLAND_PROF
+      },
+      {
+        col: 9, row: 11, code: "前湾新区", major: true, isBusOnly: true, hasCoachTerminal: true, metroRegion: "NB",
+        id: "nb_qianwan_fantawild", shortLabel: "前湾新区•东方神画 (客运)", enName: "NINGBO QIANWAN NEW AREA • FANTAWILD ORIENTAL HERITAGE • COACH TERMINAL (NO RAIL)", zhName: "宁波前湾新区 • 方特东方神画 (天宝路188号) • 吉利极氪 & 前湾长途汽车客运站 (无高铁地铁)",
+        ringZone: "宁波前湾新区 • 杭州湾大桥南岸 × 胜陆高架北端",
+        metroLines: ["COACH_YRD", "COACH_QW"],
+        metroStationKind: "surface",
+        landmarkStyle: "nb_qianwan_fantawild", landmarkLabel: "🏮 宁波方特东方神画 • 前湾新区 QIANWAN",
+        stationStyle: "intl_cn_coach", stationLabel: "🚌 前湾新区客运站 • 东方神画长途汽车 / 旅游大巴", metroLineCode: "客运", metroLineColor: "#ea580c",
+        shopDoor: { shopId: "nb_qianwan_fantawild", label: "🏮 宁波方特东方神画 • 前湾新区文旅旗舰馆", awning: "#b91c1c", storeColor: "#7f1d1d", displayKind: "heritage" },
+        storefronts: {
+          nwSign: "🏮 宁波方特东方神画 (天宝路188号) • 前湾新区",
+          nwAccent: "#b91c1c",
+          swLeft: { label: "🚗 吉利汽车研究院 & 极氪智造", color: "#0284c7", kind: "tech" },
+          swRight: { label: "🎢 丛林飞龙 / 女娲补天 / 伴你飞翔", color: "#dc2626", kind: "mall" },
+          seLeft: { label: "🚌 前湾长途客运站 (直达上海南站/慈溪)", color: "#ea580c", kind: "glass" },
+          seRight: { label: "🛣️ 胜陆高架北段 → 慈溪 / 宁波", color: "#1d4ed8", kind: "glass" }
+        },
+        streets: { ew: "天宝路 188号 / 滨海大道 Tianbao Rd", ns: "胜陆高架北段 / 杭州湾大桥南接线 Shenglu Viaduct N.", stop: "前湾新区客运中心 • 东方神画巴士站 (长途汽车 / 慈溪班车)" },
+        water: null,
+        highway: SH_HW_SHENGLU, profile: SH_EXPO_PROF
+      },
+      {
+        col: 9, row: 13, code: "慈溪", major: true, isHsrStation: true, hasCoachTerminal: true, hsrSign: "慈 溪 站", metroRegion: "NB",
+        id: "nb_cixi", shortLabel: "慈溪站 HSR • 胜陆高架", enName: "CIXI RAILWAY STATION (ONLY CIXI HSR) • SHENGLU VIADUCT • NINGCI LINE 10 & COACH HUB", zhName: "慈溪主城区 • 慈溪高铁站 (慈溪唯一高铁站) • 胜陆高架 • 宁慈线10号线 & 慈溪长途客运中心",
+        ringZone: "宁波慈溪主城区 • 慈溪唯一高铁站 × 胜陆高架",
+        metroLines: ["TSJYG", "NB10", "COACH_YRD", "COACH_QW"],
+        metroStationKind: "elevated",
+        landmarkStyle: "nb_cixi_city", landmarkLabel: "🏙️ CIXI CITY • 慈溪城区 • 胜陆高架 & 慈溪大剧院",
+        stationStyle: "intl_shanghai_hsr", stationLabel: "🚄🚌 慈溪站 • 慈溪唯一高铁站 / 宁慈10号线 / 慈溪客运", metroLineCode: "NB10", metroLineColor: "#7c3aed",
+        shopDoor: { shopId: "nb_cixi_waxberry", label: "🫐 慈溪爱琴海 • 慈溪杨梅与越窑青瓷食坊", awning: "#7c3aed", storeColor: "#1e3a8a", displayKind: "mall" },
+        storefronts: {
+          nwSign: "🏙️ 慈溪城区 • 胜陆高架快速路 • 慈溪大剧院",
+          nwAccent: "#7c3aed",
+          swLeft: { label: "🏢 方太集团 FOTILE & 公牛 BULL HQ", color: "#1e3a8a", kind: "tech" },
+          swRight: { label: "🏬 慈溪爱琴海购物公园 / 吾悦广场", color: "#7c3aed", kind: "mall" },
+          seLeft: { label: "🚌 慈溪长途客运 (发前湾/湿地/上海南站)", color: "#ea580c", kind: "glass" },
+          seRight: { label: "🫐 慈溪荸荠杨梅 • 上林湖越窑青瓷", color: "#9333ea", kind: "cafe" }
+        },
+        streets: { ew: "三北大街 / 北三环路 Sanbei Ave", ns: "胜陆高架快速路 (慈溪浒山段) Shenglu Elevated Expy", stop: "慈溪站 • 慈溪唯一高铁站 / 宁慈10号线 / 慈溪客运站" },
+        water: null, highway: SH_HW_SHENGLU, profile: SH_GLASS_PROF
+      },
+
+      // =========================================================================
+      // HANGZHOU -> NINGBO HIGH-SPEED RAIL CORRIDOR (杭甬高铁全线: 绍兴北/绍兴东/余姚北/庄桥 -> 宁波站)
+      // =========================================================================
+      {
+        col: 6, row: 15, code: "绍兴北", major: true, isHsrStation: true, hsrSign: "绍兴北站", metroRegion: "HSR",
+        id: "shaoxing_north", shortLabel: "绍兴北站 HSR", enName: "SHAOXING NORTH HSR • LU XUN HOMETOWN & YELLOW WINE", zhName: "绍兴北站 • 杭甬高铁 & 绍兴鲁迅故里/乌篷船",
+        ringZone: "杭甬高铁 • 浙江绍兴柯桥",
+        metroLines: ["HYG"],
+        metroStationKind: "elevated",
+        landmarkStyle: "yrd_hsr_shaoxing_n", landmarkLabel: "🚄 SHAOXING NORTH HSR • 杭甬高铁绍兴北站",
+        stationStyle: "intl_shanghai_hsr", stationLabel: "🚄 绍兴北站 • 杭甬高铁 / 绍兴地铁1号线", metroLineCode: "HYG", metroLineColor: "#0284c7",
+        shopDoor: { shopId: "nb_hsr_shaoxing", label: "🏺 咸亨酒店绍兴黄酒 • 绍兴北高铁廊", awning: "#b45309", storeColor: "#451a03", displayKind: "ancient_jiangnan" },
+        storefronts: {
+          nwSign: "🚄 绍兴北站 • 杭甬高铁越国古都枢纽",
+          nwAccent: "#b45309",
+          swLeft: { label: "🏺 咸亨酒店孔乙己黄酒", color: "#78350f", kind: "ancient_jiangnan" },
+          swRight: { label: "📚 鲁迅故里 & 兰亭书法", color: "#0f766e", kind: "books" },
+          seLeft: { label: "🚄 杭甬高铁复兴号站厅", color: "#0284c7", kind: "glass" },
+          seRight: { label: "🚣 东湖水乡乌篷船码头", color: "#0369a1", kind: "heritage" }
+        },
+        streets: { ew: "站前大道 Zhanqian Ave", ns: "于越快速路 Yuyue Expy", stop: "绍兴北高铁站 (杭甬高铁 350km/h)" },
+        water: null, highway: SH_HW_G92, profile: SH_ANCIENT_PROF
+      },
+      {
+        col: 7, row: 15, code: "绍兴东", major: true, isHsrStation: true, hsrSign: "绍兴东站", metroRegion: "HSR",
+        id: "shaoxing_east", shortLabel: "绍兴东站 HSR", enName: "SHAOXING EAST HSR • SHANGYU CAO'E RIVER", zhName: "绍兴东站 • 杭甬高铁上虞曹娥江枢纽",
+        ringZone: "杭甬高铁 • 绍兴上虞",
+        metroLines: ["HYG"],
+        metroStationKind: "elevated",
+        landmarkStyle: "yrd_hsr_shaoxing_e", landmarkLabel: "🚄 SHAOXING EAST HSR • 杭甬高铁绍兴东站",
+        stationStyle: "intl_shanghai_hsr", stationLabel: "🚄 绍兴东站 • 杭甬高铁 (上虞)", metroLineCode: "HYG", metroLineColor: "#0284c7",
+        shopDoor: { shopId: "yrd_shaoxing_celadon", label: "🚄 曹娥江青瓷茶坊 • 绍兴东高铁站", awning: "#0f766e", storeColor: "#1e293b", displayKind: "heritage" },
+        storefronts: {
+          nwSign: "🚄 绍兴东站 • 杭甬高铁上虞枢纽",
+          nwAccent: "#0f766e",
+          swLeft: { label: "🏺 越窑青瓷非遗馆 CELADON", color: "#0f766e", kind: "heritage" },
+          swRight: { label: "🚄 杭甬高铁候车厅 HYG", color: "#0284c7", kind: "glass" },
+          seLeft: { label: "🌊 曹娥江景观带", color: "#0369a1", kind: "glass" },
+          seRight: { label: "🍵 上虞女儿红茶歇", color: "#78350f", kind: "cafe" }
+        },
+        streets: { ew: "站前路 Zhanqian Rd", ns: "迎宾大道 Yingbin Ave", stop: "绍兴东高铁站 (杭甬高铁)" },
+        water: null, highway: SH_HW_G92, profile: SH_TECH_PROF
+      },
+      {
+        col: 8, row: 15, code: "余姚北", major: true, isHsrStation: true, hsrSign: "余姚北站", metroRegion: "HSR",
+        id: "yuyao_north", shortLabel: "余姚北站 HSR", enName: "YUYAO NORTH HSR • HEMUDU 7000-YR CULTURE & SHENGLU SOUTH LINK", zhName: "余姚北站 • 杭甬高铁 • 胜陆高架南端接入 & 河姆渡/阳明故里",
+        ringZone: "杭甬高铁 • 宁波余姚 × 胜陆高架南延",
+        metroLines: ["HYG"],
+        metroStationKind: "elevated",
+        landmarkStyle: "yrd_hsr_yuyao", landmarkLabel: "🚄 YUYAO NORTH HSR • 杭甬高铁余姚北站",
+        stationStyle: "intl_shanghai_hsr", stationLabel: "🚄 余姚北站 • 杭甬高铁 / 胜陆高架南口", metroLineCode: "HYG", metroLineColor: "#0284c7",
+        shopDoor: { shopId: "yrd_yuyao_hemudu", label: "🫐 余姚杨梅茶坊 & 阳明书院 • 高铁廊", awning: "#9333ea", storeColor: "#1e293b", displayKind: "books" },
+        storefronts: {
+          nwSign: "🚄 余姚北站 • 河姆渡文明 & 胜陆高架南端",
+          nwAccent: "#9333ea",
+          swLeft: { label: "🏛️ 河姆渡遗址 7000年文明", color: "#78350f", kind: "heritage" },
+          swRight: { label: "📚 王阳明心学书院", color: "#1e3a8a", kind: "books" },
+          seLeft: { label: "🛣️ 胜陆高架北上 → 慈溪/前湾", color: "#1d4ed8", kind: "glass" },
+          seRight: { label: "🚄 杭甬高铁复兴号站台", color: "#0284c7", kind: "glass" }
+        },
+        streets: { ew: "凤山路 Fengshan Rd", ns: "胜陆高架南段 / 城东路 Shenglu S.", stop: "余姚北高铁站 (杭甬高铁 / 胜陆高架南延)" },
+        water: null, highway: SH_HW_G92, profile: SH_TECH_PROF
+      },
+
+      // =========================================================================
+      // NINGBO METROPOLIS (宁波全城: 1-8号线, 10号线宁慈线 & 12号线象山跨海线, 庄桥/宁波站, 三江口天一/老外滩/天一阁, 东部新城阪急/409m宁波中心, 鄞州东钱湖, 宁波舟山港 & 栎社机场 NGB!)
+      // =========================================================================
+      {
+        col: 9, row: 15, code: "庄桥", major: true, isHsrStation: true, hsrSign: "庄 桥 站", metroRegion: "NB",
+        id: "zhuangqiao", shortLabel: "庄桥高铁站 HSR", enName: "ZHUANGQIAO HSR • NINGCI LINE 10 & SHENGLU VIADUCT GATEWAY (NB4/NB7/NB10)", zhName: "庄桥站 • 杭甬/通苏嘉甬高铁 & 胜陆高架/宁慈线江北门户 (甬4/甬7/宁慈10)",
+        ringZone: "宁波江北 • 杭甬高铁 × 胜陆高架 × 宁慈线",
+        metroLines: ["HYG", "TSJYG", "NB4", "NB7", "NB10"],
+        metroStationKind: "elevated",
+        landmarkStyle: "yrd_hsr_zhuangqiao", landmarkLabel: "🚄 ZHUANGQIAO HSR • 宁波庄桥站 & 胜陆高架南口",
+        stationStyle: "intl_shanghai_hsr", stationLabel: "🚄 庄桥站 • 杭甬高铁 / 宁波地铁4/7/宁慈10号线", metroLineCode: "NB4", metroLineColor: "#8bb845",
+        shopDoor: { shopId: "nb_zhuangqiao_wanda", label: "🚄 庄桥高铁商廊 • 江北万达食坊", awning: "#8bb845", storeColor: "#1e293b", displayKind: "mall" },
+        storefronts: {
+          nwSign: "🚄 庄桥高铁站 • 胜陆高架 & 宁慈线10号线门户",
+          nwAccent: "#8bb845",
+          swLeft: { label: "🛣️ 胜陆高架直通慈溪 / 前湾", color: "#0284c7", kind: "glass" },
+          swRight: { label: "🏬 江北万达广场 WANDA", color: "#dc2626", kind: "mall" },
+          seLeft: { label: "🚇 宁波地铁4 / 7 / 宁慈10号线", color: "#7c3aed", kind: "glass" },
+          seRight: { label: "🚄 杭甬 / 通苏嘉甬高铁站台", color: "#0284c7", kind: "glass" }
+        },
+        streets: { ew: "江北大道 Jiangbei Ave", ns: "康庄南路 / 胜陆联络线 Kangzhuang S. Rd", stop: "庄桥高铁站 (杭甬/通苏嘉甬 / NB4 / NB7 / NB10宁慈线)" },
+        water: null, highway: SH_HW_SHENGLU, profile: SH_TECH_PROF
+      },
+      {
+        col: 10, row: 15, code: "宁波站", major: true, isHsrStation: true, hsrSign: "宁 波 站", metroRegion: "NB",
+        id: "nb_station", shortLabel: "宁波火车站 HSR", enName: "NINGBO RAILWAY STATION • HANG-YONG & TSJYG HSR TERMINUS & NANTANG OLD ST (NB2/4/8)", zhName: "宁波站 • 杭甬/通苏嘉甬高铁终到超级枢纽 & 南塘老街 (甬2/甬4/甬8)",
+        ringZone: "宁波海曙 • 杭甬高铁总站 × 甬2/4/8",
+        metroLines: ["HYG", "TSJYG", "NB2", "NB4", "NB8"],
+        metroStationKind: "underground",
+        landmarkStyle: "nb_hsr_station", landmarkLabel: "🚄 NINGBO RAILWAY STATION • 宁波高铁站 & 南塘老街",
+        stationStyle: "intl_shanghai_hsr", stationLabel: "🚄 宁波火车站 • 杭甬/通苏嘉甬 / 宁波地铁2/4/8", metroLineCode: "NB2", metroLineColor: "#c52e25",
+        shopDoor: { shopId: "nb_station_nantang", label: "🏮 南塘老街油赞子 & 宁波高铁站商廊", awning: "#c52e25", storeColor: "#1e293b", displayKind: "heritage" },
+        storefronts: {
+          nwSign: "🚄 宁波火车站 • 杭甬高铁终到枢纽",
+          nwAccent: "#c52e25",
+          swLeft: { label: "🏮 南塘老街 NANTANG OLD ST", color: "#92400e", kind: "heritage" },
+          swRight: { label: "🚇 宁波地铁2/4/8三线枢纽", color: "#c52e25", kind: "glass" },
+          seLeft: { label: "🚄 杭甬/甬台温复兴号大厅", color: "#0284c7", kind: "glass" },
+          seRight: { label: "🍡 南塘十六格油赞子老字号", color: "#b45309", kind: "cafe" }
+        },
+        streets: { ew: "南站东路 Nanzhan E. Rd", ns: "苍松路 Cangsong Rd", stop: "宁波火车站高铁枢纽 (杭甬/通苏嘉甬 / NB2 / NB4 / NB8)" },
+        water: null, highway: SH_HW_G92, profile: SH_TECH_PROF
+      },
+      {
+        col: 11, row: 15, code: "天一", major: true, metroRegion: "NB",
+        id: "nb_tianyi_bund", shortLabel: "天一广场 • 老外滩", enName: "SANJIANGKOU • TIANYI SQUARE • NINGBO OLD BUND 1844 & TIANYI PAVILION", zhName: "三江口核心 • 天一广场 • 和义大道 • 宁波老外滩 & 天一阁 (甬1/2/3/4/6/7/8/宁慈10)",
+        ringZone: "宁波三江口 • 天一广场 × 老外滩 × 天一阁",
+        metroLines: ["NB1", "NB2", "NB3", "NB4", "NB6", "NB7", "NB8", "NB10"],
+        metroStationKind: "underground",
+        landmarkStyle: "nb_tianyi_oldbund", landmarkLabel: "🏛️ NINGBO OLD BUND & TIANYI • 天一广场/老外滩/天一阁",
+        stationStyle: "intl_shanghai_metro", stationLabel: "🏛️ 鼓楼 / 东门口 / 外滩大桥 • 甬1-8/宁慈10", metroLineCode: "NB1", metroLineColor: "#418bc4",
+        shopDoor: { shopId: "nb_tianyi_oldbund", label: "🥣 天一广场 • 缸鸭狗宁波汤圆 & 老外滩", awning: "#d97706", storeColor: "#78350f", displayKind: "heritage" },
+        storefronts: {
+          nwSign: "🏛️ 三江口 • 天一广场 • 宁波老外滩 1844 & 天一阁",
+          nwAccent: "#d97706",
+          swLeft: { label: "💎 和义大道奢侈品 MALL", color: "#0f172a", kind: "luxury" },
+          swRight: { label: "📚 天一阁 1561 亚洲最古书楼", color: "#78350f", kind: "books" },
+          seLeft: { label: "⛪ 宁波老外滩江北天主教堂", color: "#991b1b", kind: "heritage" },
+          seRight: { label: "🥣 鼓楼 & 缸鸭狗黑芝麻汤圆", color: "#b45309", kind: "cafe" }
+        },
+        streets: { ew: "中山东路 Zhongshan E. Rd", ns: "和义路 / 人民路 Heyi Rd", stop: "鼓楼 / 东门口(天一广场) / 外滩大桥站 (NB1/2/3/4/6/7/8/10)" },
+        water: { name: "SANJIANGKOU 三江口(甬江)", color: "#0369a1", bridgeName: "🌉 OLD BUND BRIDGE 外滩大桥" },
+        highway: SH_HW_G92, profile: SH_BUND_PROF
+      },
+      {
+        col: 12, row: 15, code: "东部新城", major: true, metroRegion: "NB",
+        id: "nb_east_cbd", shortLabel: "东部新城 • 宁波阪急", enName: "NINGBO EAST NEW TOWN CBD • 409M NINGBO CENTER • HANKYU & MIXC (NB1/5/6/7)", zhName: "宁波东部新城 CBD • 409米宁波中心大厦 • 宁波阪急百货 & 万象城",
+        ringZone: "宁波鄞州东部新城 • 409m 浙江第一高楼",
+        metroLines: ["NB1", "NB5", "NB6", "NB7"],
+        metroStationKind: "underground",
+        landmarkStyle: "nb_east_cbd_409", landmarkLabel: "🏙️ NINGBO CENTER 409m • 东部新城 & 宁波阪急",
+        stationStyle: "intl_shanghai_metro", stationLabel: "🏙️ 海晏北路 / 阪急站 • 甬1 / 甬5 / 甬6 / 甬7", metroLineCode: "NB5", metroLineColor: "#101689",
+        shopDoor: { shopId: "nb_east_hankyu", label: "🏬 宁波阪急百货 HANKYU • 宁波中心 409m", awning: "#7c3aed", storeColor: "#1e1b4b", displayKind: "luxury" },
+        storefronts: {
+          nwSign: "🏙️ 宁波中心 409M (浙江第一高楼) • 宁波阪急 HANKYU",
+          nwAccent: "#7c3aed",
+          swLeft: { label: "🏬 宁波阪急百货 HANKYU", color: "#4c1d95", kind: "luxury" },
+          swRight: { label: "🛍️ 宁波万象城 MIXC", color: "#ca8a04", kind: "mall" },
+          seLeft: { label: "🎭 宁波文化广场 & 大剧院", color: "#0284c7", kind: "glass" },
+          seRight: { label: "🚇 甬1 / 甬5全自动无人驾驶枢纽", color: "#101689", kind: "glass" }
+        },
+        streets: { ew: "宁东路 Ningdong Rd", ns: "海晏北路 Haiyan N. Rd", stop: "海晏北路 / 福庆北路站 (NB1 / NB5 / NB6 / NB7)" },
+        water: null, highway: SH_HW_G92, profile: SH_GLASS_PROF
+      },
+      {
+        col: 13, row: 15, code: "舟山港", major: true, metroRegion: "NB",
+        id: "nb_beilun", shortLabel: "北仑 • 宁波舟山港", enName: "NINGBO-ZHOUSHAN PORT • WORLD #1 CARGO PORT (BEILUN • NB1/2/6/12)", zhName: "北仑 • 宁波舟山港 (全球货物吞吐量世界第一大港 • 甬1/2/6/12)",
+        ringZone: "宁波北仑深水港 • 世界第一大港",
+        metroLines: ["NB1", "NB2", "NB6", "NB12"],
+        metroStationKind: "elevated",
+        landmarkStyle: "nb_beilun_port", landmarkLabel: "🚢 NINGBO-ZHOUSHAN PORT • 宁波舟山港 (世界第一大港)",
+        stationStyle: "intl_shanghai_metro", stationLabel: "🚢 霞浦 / 北仑港高架站 • 甬1 / 甬2 / 甬6 / 甬12", metroLineCode: "NB1", metroLineColor: "#418bc4",
+        shopDoor: { shopId: "nb_beilun_port", label: "🦀 宁波舟山港东海海鲜坊 • 北仑富邦", awning: "#0284c7", storeColor: "#0c4a6e", displayKind: "mall" },
+        storefronts: {
+          nwSign: "🚢 宁波舟山港 • 全球第一集装箱深水大港",
+          nwAccent: "#0284c7",
+          swLeft: { label: "⚓ 穿山 / 梅山集装箱深水码头", color: "#dc2626", kind: "tech" },
+          swRight: { label: "🏬 北仑富邦世纪广场 • 银泰", color: "#0369a1", kind: "mall" },
+          seLeft: { label: "🦀 东海红膏炝蟹海鲜排档", color: "#b91c1c", kind: "cafe" },
+          seRight: { label: "🚇 甬1高架 / 甬12象山跨海线", color: "#66c9d8", kind: "glass" }
+        },
+        streets: { ew: "泰山路 Taishan Rd", ns: "穿山疏港高速 Port Expy", stop: "霞浦 / 长江路高架站 (NB1 / NB2 / NB6 / NB12)" },
+        water: { name: "EAST CHINA SEA 东海 • 舟山群岛", color: "#0c4a6e", bridgeName: "🌉 ZHOUSHAN SEA BRIDGE 舟山跨海大桥" },
+        highway: SH_HW_G92, profile: SH_TECH_PROF
+      },
+      {
+        col: 10, row: 16, code: "NGB", major: true, isAirport: true, metroRegion: "NB",
+        id: "nb_lishe_ngb", shortLabel: "宁波栎社机场 NGB", enName: "NINGBO LISHE INT'L AIRPORT (NGB • T2 SEA-SHELL TERMINAL)", zhName: "宁波栎社国际机场 NGB • T2 海贝航站楼 (甬2/甬5/甬8)",
+        ringZone: "宁波海曙栎社 • 国际航空门户 (NGB)",
+        metroLines: ["NB2", "NB5", "NB8"],
+        metroStationKind: "underground",
+        landmarkStyle: null, landmarkLabel: "✈️ NINGBO LISHE INT'L (NGB T2)",
+        stationStyle: "airport_ngb", stationLabel: "✈ 宁波栎社国际机场 NGB • T2 海贝航站楼", metroLineCode: "NB2", metroLineColor: "#c52e25",
+        shopDoor: { shopId: "nb_ngb_dutyfree", label: "✈️ 宁波栎社机场 T2 海贝免税厅", awning: "#0284c7", storeColor: "#0f172a", displayKind: "luxury" },
+        storefronts: {
+          nwSign: "✈️ 宁波栎社国际机场 NGB • T2 航站楼",
+          nwAccent: "#0284c7",
+          swLeft: { label: "✈️ 东航 / 国航 宁波基地 VIP", color: "#1d4ed8", kind: "glass" },
+          swRight: { label: "🛍️ T2 国际免税港湾精品廊", color: "#be123c", kind: "luxury" },
+          seLeft: { label: "🚇 宁波地铁2号线直达机场站", color: "#c52e25", kind: "glass" },
+          seRight: { label: "🫐 慈溪杨梅 & 奉化水蜜桃坊", color: "#7c3aed", kind: "cafe" }
+        },
+        streets: { ew: "空港大道 Konggang Ave", ns: "机场路高架 Airport Viaduct", stop: "栎社国际机场站 (NB2 / NB5 / NB8)" },
+        water: null, highway: SH_HW_NBRING, profile: SH_TECH_PROF
+      },
+      {
+        col: 12, row: 16, code: "东钱湖", major: true, metroRegion: "NB",
+        id: "nb_yinzhou_lake", shortLabel: "鄞州 • 东钱湖", enName: "YINZHOU SOUTHERN CBD • WANG SHU MUSEUM • DONGQIAN LAKE & LINE 12", zhName: "鄞州南部商务区 • 印象城/万达 • 宁波博物馆 & 东钱湖 (甬3/4/5/7/8/12)",
+        ringZone: "宁波鄞州 • 南部商务区 × 东钱湖 × 12号线",
+        metroLines: ["NB3", "NB4", "NB5", "NB7", "NB8", "NB12"],
+        metroStationKind: "underground",
+        landmarkStyle: "nb_yinzhou_lake", landmarkLabel: "🏞️ DONGQIAN LAKE & NINGBO MUSEUM • 东钱湖 & 鄞州CBD",
+        stationStyle: "intl_shanghai_metro", stationLabel: "🏞️ 南部商务区 / 东钱湖 • 甬3/4/5/7/8/12跨海", metroLineCode: "NB12", metroLineColor: "#66c9d8",
+        shopDoor: { shopId: "nb_yinzhou_lake", label: "🏞️ 鄞州印象城 & 东钱湖青鱼划水阁", awning: "#16a34a", storeColor: "#14532d", displayKind: "mall" },
+        storefronts: {
+          nwSign: "🏞️ 东钱湖 (浙江第一淡水湖) • 宁波博物馆 & 鄞州CBD",
+          nwAccent: "#16a34a",
+          swLeft: { label: "🏛️ 宁波博物馆 (王澍普利兹克奖)", color: "#57534e", kind: "heritage" },
+          swRight: { label: "🏬 鄞州印象城 & 鄞州万达", color: "#dc2626", kind: "mall" },
+          seLeft: { label: "🏢 鄞州南部商务区摩天塔群", color: "#1e3a8a", kind: "glass" },
+          seRight: { label: "🚇 甬12 象山跨海市域快线", color: "#66c9d8", kind: "glass" }
+        },
+        streets: { ew: "钱湖南路 Qianhu S. Rd", ns: "天童南路 Tiantong S. Rd", stop: "南部商务区 / 东钱湖站 (NB3/4/5/7/8/12象山跨海)" },
+        water: { name: "DONGQIAN LAKE 东钱湖", color: "#0284c7", bridgeName: "🌉 DONGQIAN LAKE CAUSEWAY 陶公堤桥" },
+        highway: SH_HW_NBRING, profile: SH_EXPO_PROF
       }
     ];
 
+    // Tag ALL real Yangtze River Delta Long-Distance Coach Terminals (长途汽车客运站: 上海南站/虹桥/上海站/浦东/杭州东/杭州南/萧山/嘉兴/绍兴/余姚/前湾/湿地/慈溪/庄桥/宁波南站/栎社)!
+    const YRD_COACH_TERMINAL_IDS = new Set([
+      "shanghai_south", "hongqiao", "shanghai_station", "pvg",
+      "jiaxing_south", "hz_east", "hz_south", "hz_hgh",
+      "shaoxing_north", "yuyao_north",
+      "nb_hzw_wetland", "nb_qianwan_fantawild", "nb_cixi",
+      "zhuangqiao", "nb_station", "nb_lishe_ngb"
+    ]);
     const districtByCell = {};
     const districtBySubId = {};
     const allDistricts = [];
     let primaryDist = null;
     for (const sp of SH_DISTRICT_SPECS) {
+      if (YRD_COACH_TERMINAL_IDS.has(sp.id)) sp.hasCoachTerminal = true;
       const rec = {
         col: sp.col,
         row: sp.row,
@@ -4971,7 +5939,32 @@
     addNS(9, 4, 5, null); // S1 Elevated Viaduct (9,4) <-> Shanghai East HSR Eastern Hub (9,5)
     addEW(7, 8, 6, null); // Lingang Dishui Lake (8,6) <-> Middle Ring SE (7,6)
 
-    // Real Geographic Huangpu River (黄浦江) & East China Sea (东海) Water Cells!
+    // 8. EXPANDED YANGTZE RIVER DELTA EXPRESSWAYS (沪杭高速 G60, 杭州湾跨海大桥 G15 36km, 胜陆高架快速路, 杭甬高速 G92, 杭州中河高架 & 宁波绕城高架)!
+    //    (Zero overwrite of any Shanghai rows 0..7 road cells; keeps (6,12) dry for HGH airfield & (9,16)/(10,17) dry for NGB airfield!)
+    addNS(1, 7, 10, SH_HW_G60);       // G60 沪昆高速: Jinshan N (1,7) -> Jiashan S (1,8) -> Jiaxing S (1,9) -> Tongxiang (1,10)
+    addEW(1, 3, 10, SH_HW_G60);       // G60 沪杭高速: Tongxiang (1,10) -> Haining W (2,10) -> Linping S (3,10)
+    addNS(3, 10, 11, SH_HW_G60);      // Linping S (3,10) -> Hangzhou East (3,11)
+    addEW(1, 9, 9, SH_HW_G15BAY);     // G15 Approach East from Jiaxing S (1,9) to Hangzhou Bay Bridge North Abutment (9,9)
+    addNS(9, 7, 11, SH_HW_G15BAY);    // G15 HANGZHOU BAY CROSS-SEA BRIDGE (36 km!): Spanning Hangzhou Bay (c=9, r=8..10) straight into 前湾新区 • 东方神画 (9,11)!
+    addEW(8, 9, 11, null);            // 滨海大道 / 湿地大道: 杭州湾国家湿地公园 (8,11) <-> 前湾新区 • 东方神画 (9,11)!
+    addNS(9, 11, 15, SH_HW_SHENGLU);  // 胜陆高架快速路 (SHENGLU ELEVATED EXPY): 前湾新区/东方神画 (9,11) -> 胜陆高架北段 (9,12) -> 慈溪城区 (9,13) -> 胜陆高架南段 (9,14) -> 庄桥/宁波 (9,15)!
+    addEW(8, 9, 13, SH_HW_SHENGLU);   // 胜陆高架余姚陆埠西延: 慈溪城区 (9,13) <-> 胜陆高架西联立交 (8,13)!
+    addNS(8, 13, 15, SH_HW_SHENGLU);  // 胜陆高架余姚南延: (8,13) -> (8,14) -> 余姚北站 (8,15) / G92 杭甬高速!
+    addEW(0, 4, 11, SH_HW_HZRING);    // Hangzhou North Spine: West HSR (0,11) <-> Alibaba Xixi (1,11) <-> DeepSeek/Wulin (2,11) <-> East HSR (3,11) <-> Xiasha (4,11)
+    addEW(1, 5, 12, SH_HW_HZRING);    // Hangzhou Mid Spine: West Lake (1,12) <-> Qianjiang CBD (3,12) <-> Xiaoshan Airport HGH (5,12)
+    addNS(1, 11, 12, SH_HW_HZRING);   // Alibaba Xixi (1,11) <-> West Lake (1,12)
+    addNS(2, 11, 13, SH_HW_HZRING);   // DeepSeek/Wulin (2,11) <-> Binjiang NetEase/Big Lotus (2,13)
+    addNS(3, 11, 13, SH_HW_HZRING);   // Hangzhou East (3,11) <-> Qianjiang CBD (3,12) <-> Hangzhou South (3,13)
+    addNS(4, 11, 12, SH_HW_HZRING);   // Xiasha (4,11) <-> Qiantang River Crossing (4,12) -> HGH (5,12)
+    addEW(2, 3, 13, SH_HW_G92);       // Binjiang NetEase (2,13) <-> Hangzhou South (3,13)
+    addNS(3, 13, 15, SH_HW_G92);      // Hangzhou South (3,13) -> G92 Hang-Yong Corridor (3,15)
+    addNS(5, 12, 15, SH_HW_G92);      // Xiaoshan Airport HGH (5,12) -> G92 Hang-Yong Expy (5,15)
+    addEW(3, 13, 15, SH_HW_G92);      // G92 HANG-YONG EXPY: HZ South (3,15) <-> Shaoxing N/E <-> Yuyao N <-> Zhuangqiao <-> Ningbo Sta <-> Tianyi/Old Bund <-> East CBD <-> Beilun Port (13,15)!
+    addNS(10, 15, 16, SH_HW_NBRING);  // Ningbo Station (10,15) <-> Lishe Airport NGB (10,16)
+    addNS(12, 15, 16, SH_HW_NBRING);  // Ningbo East CBD (12,15) <-> Yinzhou/Dongqian Lake (12,16)
+    addEW(10, 12, 16, SH_HW_NBRING);  // Lishe Airport NGB (10,16) <-> Yinzhou Southern CBD / Dongqian Lake (12,16)
+
+    // Real Geographic Huangpu River (黄浦江), Hangzhou Bay (杭州湾) & East China Sea (东海) Water Cells!
     const countrysideLakes = {
       "5_0": { name: "HUANGPU RIVER 黄浦江 • 吴淞口", color: "#0369a1" },
       "5_1": { name: "HUANGPU RIVER 黄浦江 • 杨浦大桥", color: "#0369a1" },
@@ -4993,7 +5986,28 @@
       "10_6": { name: "EAST CHINA SEA 东海", color: "#0c4a6e" },
       "10_7": { name: "EAST CHINA SEA 东海", color: "#0c4a6e" }
     };
+    // East China Sea outer margin (cols 11..14, rows 0..11 & col 14 rows 12..17) + Hangzhou Bay (杭州湾: rows 8..10 cols 5..14 & row 11 flanking the Qianwan/Wetland south peninsula!)
+    for (let r = 0; r <= 7; r++) {
+      for (let c = 11; c <= 14; c++) countrysideLakes[`${c}_${r}`] = { name: "EAST CHINA SEA 东海", color: "#0c4a6e" };
+    }
+    for (let r = 8; r <= 11; r++) {
+      for (let c = 5; c <= 14; c++) {
+        // Real Hangzhou Bay South Peninsula: (8,11) = 杭州湾国家湿地公园, (9,11) = 宁波前湾新区 • 方特东方神画!
+        if (r === 11 && (c === 8 || c === 9)) continue;
+        countrysideLakes[`${c}_${r}`] = {
+          name: c === 9 ? "HANGZHOU BAY 杭州湾 • 跨海大桥 (36km)" : "HANGZHOU BAY 杭州湾",
+          color: c <= 7 ? "#0369a1" : "#0c4a6e"
+        };
+      }
+    }
+    for (let r = 12; r <= 17; r++) {
+      countrysideLakes[`14_${r}`] = { name: "EAST CHINA SEA 东海 • 舟山群岛", color: "#0c4a6e" };
+    }
 
+    const ALL_YRD_HIGHWAYS = [
+      SH_HW_INNER, SH_HW_MIDDLE, SH_HW_OUTER, SH_HW_G1503, SH_HW_YANAN, SH_HW_NS, SH_HW_S1,
+      SH_HW_G60, SH_HW_G15BAY, SH_HW_SHENGLU, SH_HW_G92, SH_HW_HZRING, SH_HW_NBRING
+    ];
     return {
       id: regId,
       cols,
@@ -5002,7 +6016,7 @@
       worldH: rows * TILE_H,
       grid: allDistricts,
       corridorLinks: [],
-      highways: [SH_HW_INNER, SH_HW_MIDDLE, SH_HW_OUTER, SH_HW_G1503, SH_HW_YANAN, SH_HW_NS, SH_HW_S1],
+      highways: ALL_YRD_HIGHWAYS,
       countrysideLakes,
       hasRoundabouts: false,
       isShanghaiMetro: true,
@@ -5017,7 +6031,7 @@
       cellNsRoad,
       cellHighwayEw,
       cellHighwayNs,
-      zoneHighways: { [cfg.zoneId]: [SH_HW_INNER, SH_HW_MIDDLE, SH_HW_OUTER, SH_HW_G1503, SH_HW_YANAN, SH_HW_NS, SH_HW_S1] }
+      zoneHighways: { [cfg.zoneId]: ALL_YRD_HIGHWAYS }
     };
   }
 
@@ -5625,6 +6639,12 @@
       zoomGround: 0.90, zoomAir: 0.88, flag: "🇨🇭",
       title: "PRIME TOWER 35F • CLOUDS", subTitle: "ZÜRICH PANORAMIC OBSERVATORY",
       accent: "#fbbf24", bg: "#1e3a5f"
+    },
+    {
+      zoneId: 153, kind: "great_wall", width: 4800, minZ: 388, maxZ: 684, wallZ: 388,
+      zoomGround: 0.86, zoomAir: 0.78, flag: "🇨🇳",
+      title: "万里长城 • THE GREAT WALL", subTitle: "BADALING & MUTIANYU BATTLEMENTS",
+      accent: "#dc2626", bg: "#2e4c2e"
     }
   ];
 
@@ -5690,7 +6710,9 @@
       zhongshan_park:{ sw: { style: "civic_company_hq", label: "🏢 CTRIP & PDD CHANGNING HQ 携程/拼多多", accent: "#ea580c" } },
       jiading:       { sw: { style: "civic_company_hq", label: "🏢 NIO & SAIC AUTO HQ 蔚来/上汽",       accent: "#06b6d4" } },
       fudan:      { sw: { style: "civic_university", label: "🎓 FUDAN UNIVERSITY 复旦大学",          accent: "#1d4ed8" } },
-      sjtu:       { sw: { style: "civic_university", label: "🎓 SHANGHAI JIAO TONG UNIV 上海交大",   accent: "#991b1b" } }
+      sjtu:       { sw: { style: "civic_university", label: "🎓 SHANGHAI JIAO TONG UNIV 上海交大",   accent: "#991b1b" } },
+      nb_qianwan_fantawild: { sw: { style: "civic_company_hq", label: "🚗 GEELY & ZEEKR QIANWAN HQ 吉利汽车研究院/极氪", accent: "#0284c7" } },
+      nb_cixi:    { sw: { style: "civic_company_hq", label: "🏢 FOTILE & BULL CIXI HQ 方太/公牛总部", accent: "#1e3a8a" } }
     },
     city_124: {
       tiananmen:    { sw: { style: "civic_hospital",   label: "🏥 PEKING UNION MEDICAL HOSPITAL 北京协和医院", accent: "#dc2626" } },
@@ -5708,6 +6730,319 @@
       const rec = regObj.districtBySubId[subId];
       if (rec && rec.subDistrict && !rec.isAirport) {
         rec.subDistrict.blockLandmarks = Object.assign({}, rec.subDistrict.blockLandmarks || {}, bm);
+      }
+    }
+  }
+
+  // =========================================================================
+  // AAA GLOBAL CITY SHOP & 4-QUADRANT REAL-STREET STOREFRONT ENRICHMENT
+  // Ensures ALL 31 World Cities (492 districts) feature distinct enterable
+  // local venues (6-59 per city, ZERO single-shop cities!) and authentic
+  // real-world street-view neighborhood storefronts on SW & SE blocks!
+  // =========================================================================
+  const GLOBAL_CITY_SHOP_ROUTING = {
+    21: { // PARIS
+      champs_elysees: "paris_laduree", quartier_latin: "paris_flore", salpetriere: "paris_flore",
+      louvre: "paris_angelina", chatelet: "paris_angelina", bastille: "paris_marais", gare_de_lyon: "paris_marais",
+      montmartre: "paris_montmartre", gare_du_nord: "paris_montmartre", saint_denis: "paris_montmartre",
+      la_defense: "paris_lafayette", montparnasse: "paris_lafayette", versailles: "paris_versailles",
+      cdg_airport: "paris_cdg_dutyfree", ory_airport: "paris_cdg_dutyfree"
+    },
+    25: { // SINGAPORE
+      chinatown: "sg_maxwell", outram_sgh: "sg_maxwell", marina_bay: "sg_mbs_shoppes", raffles: "sg_mbs_shoppes",
+      orchard: "sg_orchard", dhoby_ghaut: "sg_orchard", bugis: "sg_bugis", sentosa: "sg_sentosa",
+      kent_ridge: "sg_uni_tech", ntu_nanyang: "sg_uni_tech", one_north: "sg_uni_tech", jurong: "sg_uni_tech", woodlands: "sg_maxwell",
+      sin_airport: "sg_jewel"
+    },
+    26: { // TOKYO
+      shibuya: "tokyo_ichiran", shimokitazawa: "tokyo_ichiran", shinjuku: "tokyo_shinjuku", ikebukuro: "tokyo_shinjuku",
+      ginza: "tokyo_ginza", tokyo_sta: "tokyo_ginza", akihabara: "tokyo_akiba", asakusa: "tokyo_asakusa",
+      roppongi: "tokyo_roppongi", ueno: "tokyo_ueno", hongo_utokyo: "tokyo_utokyo", waseda: "tokyo_utokyo",
+      odaiba: "tokyo_odaiba", shinagawa: "tokyo_odaiba", hnd_airport: "tokyo_hnd_dutyfree", nrt_airport: "tokyo_hnd_dutyfree"
+    },
+    27: { // SYDNEY
+      circular_quay: "syd_opera_bar", north_sydney: "syd_opera_bar", bondi: "syd_bondi",
+      barangaroo: "syd_qvb", chatswood: "syd_qvb", surry_hills: "syd_surry", central_syd: "syd_surry",
+      darling: "syd_darling", olympic_park: "syd_darling", parramatta: "syd_darling",
+      camperdown: "syd_uni", kensington_unsw: "syd_uni", macquarie_park: "syd_uni", syd_airport: "syd_airport_df"
+    },
+    35: { // MUNICH
+      marienplatz: "munich_hofbrau", sendlinger_tor: "munich_hofbrau", muenchen_hbf: "munich_hofbrau",
+      bmw_welt: "munich_bmw", olympiapark: "munich_bmw", schwabing: "munich_schwabing", garching_tum: "munich_schwabing", odeonsplatz: "munich_schwabing",
+      theresienwiese: "munich_wiesn", pasing: "munich_wiesn", neuperlach: "munich_neuperlach", grosshadern: "munich_neuperlach", ostbahnhof: "munich_neuperlach",
+      muc_airport: "munich_muc_df"
+    },
+    36: { // LONDON
+      kensington: "london_harrods", paddington: "london_harrods", southbank: "london_borough",
+      soho: "london_soho", camden: "london_camden", wembley: "london_camden",
+      shoreditch: "london_shoreditch", stratford: "london_shoreditch", canary_wharf: "london_canary", city_lon: "london_canary",
+      bloomsbury: "london_bloomsbury", stpancras: "london_bloomsbury", greenwich: "london_greenwich",
+      lhr_airport: "london_lhr_dutyfree", lcy_airport: "london_lhr_dutyfree"
+    },
+    37: { // TORONTO
+      union_to: "to_stlawrence", financial: "to_yorkville", yorkville: "to_yorkville", bloor_yonge: "to_yorkville",
+      kensington: "to_kensington", scarborough: "to_kensington", distillery: "to_distillery",
+      liberty_village: "to_liberty", harbourfront: "to_liberty", spadina: "to_uoft", hospital_row: "to_uoft", north_york: "to_uoft",
+      yyz_airport: "to_yyz_df", ytz_airport: "to_yyz_df"
+    },
+    38: { // VANCOUVER
+      waterfront_yvr: "van_coal_harbour", coal_harbour: "van_coal_harbour", north_van: "van_coal_harbour",
+      granville: "van_robson", yaletown: "van_yaletown", stanley_park: "van_granville", vgh_fairview: "van_granville",
+      richmond: "van_richmond", burnaby: "van_richmond", metrotown: "van_richmond", surrey: "van_richmond",
+      ubc_campus: "van_ubc", kitsilano: "van_ubc", yvr_airport: "van_yvr_df"
+    },
+    39: { // SEOUL
+      dongdaemun: "seoul_gwangjang", seoul_sta: "seoul_gwangjang", gangnam: "seoul_gangnam", jamsil: "seoul_gangnam", yeouido: "seoul_gangnam",
+      hongdae: "seoul_hongdae", itaewon: "seoul_hongdae", seongsu: "seoul_seongsu",
+      gwanghwamun: "seoul_hanok", yongsan: "seoul_yongsan", pangyo_tech: "seoul_yongsan",
+      sinchon: "seoul_snu", gwanak_snu: "seoul_snu", hyehwa_snuh: "seoul_snu",
+      icn_airport: "seoul_icn_dutyfree", gimpo_airport: "seoul_icn_dutyfree"
+    },
+    111: { // ROME
+      trastevere: "rome_trastevere", ostia_lido: "rome_trastevere", spagna: "rome_greco", eur: "rome_greco",
+      vatican: "rome_vatican", pantheon: "rome_vatican", testaccio: "rome_testaccio",
+      sapienza: "rome_sapienza", gemelli: "rome_sapienza", termini: "rome_sapienza", tiburtina: "rome_sapienza",
+      fco_airport: "rome_fco_df"
+    },
+    112: { // MILAN
+      duomo: "milan_marchesi", castello: "milan_marchesi", navigli: "milan_navigli", brera: "milan_navigli",
+      porta_nuova: "milan_portanuova", bicocca: "milan_portanuova", san_siro: "milan_sansiro", bocconi: "milan_sansiro",
+      centrale: "milan_centrale", garibaldi: "milan_centrale", mxp_airport: "milan_mxp_df", lin_airport: "milan_mxp_df"
+    },
+    113: { // BERLIN
+      kreuzberg: "berlin_curry36", neukoelln: "berlin_curry36", kudamm: "berlin_kadewe",
+      charlottenburg: "berlin_charlottenburg", brandenburg: "berlin_mitte", mitte: "berlin_mitte",
+      potsdamer: "berlin_potsdamer", charite_hu: "berlin_mitte", dahlem_fu: "berlin_mitte",
+      alexanderplatz: "berlin_alex", berlin_hbf: "berlin_alex", siemensstadt: "berlin_alex", spandau: "berlin_charlottenburg",
+      east_side: "berlin_eastside", friedrichshain: "berlin_eastside", prenzlauer_berg: "berlin_eastside",
+      ber_airport: "berlin_ber_df"
+    },
+    114: { // MADRID
+      sol: "mad_sangines", gran_via: "mad_sanmiguel", plaza_mayor: "mad_sanmiguel", atocha: "mad_sanmiguel",
+      bernabeu: "mad_bernabeu", salamanca: "mad_bernabeu", chamartin: "mad_bernabeu",
+      retiro: "mad_prado", prado: "mad_prado", complutense: "mad_prado", malasana: "mad_malasana", chueca: "mad_malasana",
+      mad_airport: "mad_barajas_df"
+    },
+    115: { // BARCELONA
+      ramblas: "bcn_boqueria", catalunya: "bcn_boqueria", sants: "bcn_boqueria",
+      gracia: "bcn_gracia", passeig_gracia: "bcn_gracia", sagrada: "bcn_gracia",
+      barceloneta: "bcn_barceloneta", poblenou: "bcn_barceloneta", gotic: "bcn_born", born: "bcn_born",
+      camp_nou: "bcn_campnou", montjuic: "bcn_campnou", bcn_airport: "bcn_airport_df"
+    },
+    116: { // LISBON
+      belem: "lis_belem", cais_sodre: "lis_timeout", baixa: "lis_timeout", rossio: "lis_chiado",
+      alfama: "lis_alfama", graca: "lis_alfama", chiado: "lis_chiado", bairro_alto: "lis_chiado",
+      oriente: "lis_oriente", parque_nacoes: "lis_oriente", lis_airport: "lis_airport_df"
+    },
+    117: { // OSLO
+      grunerlokka: "oslo_mathallen", majorstuen: "oslo_mathallen", bjorvika: "oslo_bjorvika", oslo_s: "oslo_bjorvika",
+      karl_johan: "oslo_karljohan", aker_brygge: "oslo_karljohan", frogner: "oslo_karljohan",
+      holmenkollen: "oslo_holmenkollen", blindern: "oslo_holmenkollen", osl_airport: "oslo_osl_df"
+    },
+    118: { // STOCKHOLM
+      gamla_stan: "sthlm_gamlastan", t_centralen: "sthlm_gamlastan", ostermalm: "sthlm_ostermalm", odenplan: "sthlm_ostermalm",
+      sodermalm: "sthlm_sodermalm", slussen: "sthlm_sodermalm", kungsholmen: "sthlm_sodermalm",
+      djurgarden: "sthlm_kth_tech", kista: "sthlm_kth_tech", kth_valhallavagen: "sthlm_kth_tech", arn_airport: "sthlm_arn_df"
+    },
+    119: { // COPENHAGEN
+      norreport: "cph_torvehallerne", kobenhavn_h: "cph_torvehallerne", nyhavn: "cph_nyhavn", kongens: "cph_nyhavn",
+      christiania: "cph_christiania", norrebro: "cph_christiania", orestad: "cph_dtu_novo", frederiksberg: "cph_dtu_novo",
+      cph_airport: "cph_cph_df"
+    },
+    120: { // REYKJAVÍK
+      hallgrimskirkja: "rek_braud", laugavegur: "rek_braud", old_harbour: "rek_harbour", harpa: "rek_harbour",
+      blue_lagoon: "rek_bluelagoon", perlan: "rek_bluelagoon", seltjarnarnes: "rek_bluelagoon",
+      kef_airport: "rek_kef_df"
+    },
+    121: { // DUBLIN
+      temple_bar: "dub_templebar", oconnell: "dub_templebar", grafton: "dub_templebar",
+      trinity: "dub_trinity", st_stephen: "dub_trinity", docklands: "dub_docklands", grand_canal: "dub_docklands",
+      howth: "dub_howth", phoenix_park: "dub_howth", dub_airport: "dub_dub_df"
+    },
+    122: { // HELSINKI
+      kauppatori: "hel_kauppatori", rautatientori: "hel_kauppatori", kamppi: "hel_fazer", pasila: "hel_fazer",
+      keilaniemi: "hel_nokia_sc", ruoholahti: "hel_nokia_sc", espoo: "hel_nokia_sc",
+      kallio: "hel_kallio", hakaniemi: "hel_kallio", suomenlinna: "hel_kallio", hel_airport: "hel_airport_df"
+    },
+    123: { // VIENNA
+      stephansplatz: "vienna_sacher", karlsplatz: "vienna_sacher", naschmarkt: "vienna_naschmarkt", westbahnhof: "vienna_naschmarkt",
+      schoenbrunn: "vienna_schoenbrunn", dobling: "vienna_schoenbrunn", prater: "vienna_prater", wien_hbf: "vienna_prater",
+      uni_wien: "vienna_uni", donaucity: "vienna_uni", akh_wien: "vienna_uni", vie_airport: "vienna_vie_df"
+    },
+    124: { // BEIJING EXTRA VENUES
+      guomao: "bj_guomao_skp", sanlitun: "bj_sanlitun", zhongguancun: "bj_zgc_tech", qinghe_hsr: "bj_zgc_tech",
+      wangjing: "bj_wangjing", yizhuang: "bj_wangjing", olympic: "bj_olympic",
+      shougang: "bj_shougang", wukesong: "bj_shougang", universal_bj: "bj_universal", tongzhou: "bj_universal",
+      pkx_airport: "bj_pkx_starfish"
+    },
+    125: { // HONG KONG
+      central: "hk_lanfongyuen", west_kowloon: "hk_peninsula", tst: "hk_peninsula",
+      mongkok: "hk_mongkok", kwun_tong: "hk_mongkok", tsuen_wan: "hk_mongkok",
+      wan_chai: "hk_wanchai", causeway: "hk_causeway", shatin: "hk_causeway",
+      peak: "hk_peak", ocean_park: "hk_peak", pok_fu_lam: "hk_uni", cuhk_science: "hk_uni", tseung_kwan_o: "hk_uni",
+      hkg_airport: "hk_hkg_dutyfree"
+    },
+    126: { // AUCKLAND
+      viaduct: "akl_viaduct", britomart: "akl_viaduct", ponsonby: "akl_ponsonby", newmarket: "akl_ponsonby",
+      devonport: "akl_devonport", mission_bay: "akl_devonport", takapuna: "akl_devonport",
+      grafton_uoa: "akl_uoa", mt_eden: "akl_uoa", akl_airport: "akl_akl_df"
+    },
+    127: { // AMSTERDAM
+      de_pijp: "ams_albertcuyp", amstel_sta: "ams_albertcuyp", jordaan: "ams_jordaan", dam: "ams_jordaan",
+      museumplein: "ams_museum", noord: "ams_noord", zuidas: "ams_noord",
+      uva_roeters: "ams_uva", centraal: "ams_uva", amsterdam_umc: "ams_uva", ams_airport: "ams_schiphol_df"
+    },
+    128: { // LUXEMBOURG
+      ville_haute: "lux_choco", gare_lux: "lux_choco", grund: "lux_grund", pfaffenthal: "lux_grund",
+      kirchberg: "lux_kirchberg", cloche_dor: "lux_kirchberg", betzdorf: "lux_kirchberg",
+      belval: "lux_belval", howald: "lux_belval", lux_airport: "lux_lux_df"
+    },
+    129: { // BRUSSELS
+      grand_place: "bru_dandoy", midi: "bru_dandoy", sablon: "bru_sablon", louise: "bru_sablon",
+      eu_quarter: "bru_eu_quarter", atomium: "bru_eu_quarter", ixelles: "bru_ixelles", ulb_solbosch: "bru_ixelles",
+      bru_airport: "bru_bru_df"
+    },
+    130: { // DUBAI
+      downtown_dxb: "dxb_mall", moe: "dxb_mall", deira: "dxb_souk", creek: "dxb_souk",
+      marina: "dxb_marina", jumeirah: "dxb_marina", palm: "dxb_palm",
+      difc: "dxb_difc", internet_city: "dxb_difc", expo_city: "dxb_difc", academic_city: "dxb_difc", healthcare_city: "dxb_difc",
+      dxb_airport: "dxb_airport_df"
+    },
+    131: { // NEW YORK
+      times_sq: "nyc_katz", midtown: "nyc_grand_central", grand_central: "nyc_grand_central",
+      nyu_village: "nyc_joes_pizza", soho: "nyc_balthazar", wall_st: "nyc_delmonicos",
+      hudson_yards: "nyc_chelsea", brooklyn: "nyc_luger", queens: "nyc_luger", staten_island: "nyc_luger",
+      harlem: "nyc_sylvias", bronx: "nyc_sylvias", columbia: "nyc_columbia", central_park: "nyc_columbia", ues_hospital: "nyc_columbia",
+      jfk_airport: "nyc_jfk_dutyfree", lga_airport: "nyc_jfk_dutyfree", ewr_airport: "nyc_ewr_dutyfree"
+    },
+    154: { // FRANKFURT
+      fra_bankenviertel: "fra_maintower_lounge", fra_messe: "fra_maintower_lounge", fra_ecb_ostend: "fra_maintower_lounge",
+      fra_roemerberg: "fra_kleinmarkthalle", fra_nordend: "fra_kleinmarkthalle", fra_offenbach: "fra_kleinmarkthalle",
+      fra_zeil: "fra_goethestrasse", fra_westend: "fra_goethestrasse", fra_bockenheim: "fra_goethestrasse",
+      fra_sachsenhausen: "fra_wagner_sachsenhausen", fra_uniklinik: "fra_wagner_sachsenhausen", fra_niederrad: "fra_wagner_sachsenhausen",
+      fra_hbf: "fra_hbf_cafe", fra_airport: "fra_airport_df"
+    },
+    155: { // OSAKA
+      osa_dotonbori: "osaka_dotonbori", osa_shinsaibashi: "osaka_dotonbori",
+      osa_castle: "osaka_kuromon", osa_sakai: "osaka_kuromon",
+      osa_abeno: "osaka_abeno_shinsekai", osa_shinsekai: "osaka_abeno_shinsekai",
+      osa_umeda: "osaka_umeda", osa_shinosaka: "osaka_umeda", osa_nakanoshima: "osaka_umeda", osa_handai: "osaka_umeda", osa_hospital: "osaka_umeda",
+      osa_namba: "osaka_namba_denden", osa_usj: "osaka_usj_citywalk",
+      osa_kix_airport: "osaka_kix_df", osa_itm_airport: "osaka_kix_df"
+    },
+    156: { // KYOTO
+      kyo_gion: "kyoto_gion_tsujiri", kyo_uji: "kyoto_gion_tsujiri", kyo_ginkakuji: "kyoto_gion_tsujiri",
+      kyo_nishiki: "kyoto_nishiki", kyo_nijo: "kyoto_nishiki", kyo_gosho: "kyoto_nishiki",
+      kyo_kiyomizu: "kyoto_kiyomizu", kyo_kyodai: "kyoto_pontocho", kyo_hospital: "kyoto_pontocho",
+      kyo_arashiyama: "kyoto_arashiyama", kyo_kinkakuji: "kyoto_arashiyama",
+      kyo_fushimi: "kyoto_fushimi_sake", kyo_station: "kyoto_station_ramen", kyo_nintendo: "kyoto_station_ramen"
+    },
+    157: { // BUSAN
+      pus_jagalchi: "busan_jagalchi", pus_yeongdo: "busan_jagalchi", pus_gamcheon: "busan_jagalchi",
+      pus_haeundae: "busan_haeundae", pus_gijang: "busan_haeundae",
+      pus_seomyeon: "busan_seomyeon", pus_station: "busan_seomyeon", pus_pnu: "busan_seomyeon", pus_hospital: "busan_seomyeon", pus_dongnae: "busan_seomyeon", pus_sasang: "busan_seomyeon",
+      pus_centum: "busan_centum", pus_gwangalli: "busan_gwangalli",
+      pus_airport: "busan_pus_df"
+    },
+    158: { // HAWAIʻI
+      hnl_waikiki: "hawaii_waikiki_dukes", hnl_hanauma: "hawaii_waikiki_dukes", hnl_koolina: "hawaii_waikiki_dukes",
+      hnl_alamoana: "hawaii_alamoana", hnl_kakaako: "hawaii_alamoana",
+      hnl_downtown: "hawaii_leonards", hnl_manoa: "hawaii_leonards", hnl_queens: "hawaii_leonards",
+      hnl_northshore: "hawaii_northshore", hnl_pearlharbor: "hawaii_northshore",
+      hnl_chinatown: "hawaii_chinatown", hnl_kailua: "hawaii_kailua",
+      hnl_airport: "hawaii_hnl_df"
+    }
+  };
+
+  // Curated local neighborhood storefront palettes (SW Left/Right & SE Left/Right) for ALL 30 non-Shanghai Global Metropolises!
+  const GLOBAL_CITY_STREET_BRANDS = {
+    21: [["🥐 BOULANGERIE ARTISANALE", "#92400e"], ["☕ CAFÉ TERRASSE PARIS", "#991b1b"], ["📚 LIBRAIRIE DE FRANCE", "#1e3a8a"], ["🛍️ MAISON HAUTE COUTURE", "#0f172a"], ["🧀 FROMAGERIE AFFINEUR", "#b45309"], ["🍷 BISTROT PARISIEN", "#7f1d1d"]],
+    25: [["🍗 HAWKER CENTRE FOOD", "#dc2626"], ["☕ YA KUN KAYA TOAST", "#92400e"], ["🛍️ ORCHARD BOUTIQUE", "#7c3aed"], ["🏦 MARINA BAY FINTECH", "#0284c7"], ["🧋 KOPI & TEH TARIK", "#0f766e"], ["🌺 PERANAKAN GALLERY", "#db2777"]],
+    26: [["🍜 ラーメン横丁 RAMEN", "#dc2626"], ["🍣 築地寿司 SUSHI BAR", "#0f172a"], ["🏪 コンビニ 24H MART", "#16a34a"], ["🎮 ゲームセンター ARCADE", "#7c3aed"], ["🍵 宇治抹茶カフェ MATCHA", "#15803d"], ["📚 蔦屋書店 TSUTAYA", "#1d4ed8"]],
+    27: [["☕ SYDNEY ROASTERY", "#0284c7"], ["🦪 HARBOUR SEAFOOD", "#0369a1"], ["🥧 BOURKE ST BAKERY", "#b45309"], ["🏄 BONDI SURF & CO", "#06b6d4"], ["🛍️ QVB HERITAGE ARCADE", "#78350f"], ["🍷 BARANGAROO BISTRO", "#991b1b"]],
+    35: [["🥨 BÄCKEREI & BREZN", "#1d4ed8"], ["🍺 WIRTSHAUS MÜNCHEN", "#92400e"], ["☕ DALLMAYR DELIKATESSEN", "#ca8a04"], ["🛍️ MAXIMILIANSTRASSE", "#0f172a"], ["⚙️ BAYERN TECH LAB", "#0284c7"], ["📚 BUCHHANDLUNG LMU", "#15803d"]],
+    36: [["🍺 HISTORIC LONDON PUB", "#991b1b"], ["🫖 FORTNUM & TEA ROOM", "#0f766e"], ["📚 WATERSTONES BOOKS", "#1e3a8a"], ["🛍️ OXFORD ST FLAGSHIP", "#0f172a"], ["🥧 BOROUGH ARTISAN PIE", "#b45309"], ["☕ MONMOUTH ESPRESSO", "#451a03"]],
+    37: [["🍁 TIM HORTONS & MAPLE", "#dc2626"], ["🥪 ST. LAWRENCE DELI", "#b45309"], ["🛍️ EATON CENTRE MALL", "#1e3a8a"], ["☕ QUEEN WEST ROASTERS", "#78350f"], ["🏦 BAY ST TOWER BANK", "#0f172a"], ["🥟 SPADINA DIM SUM", "#991b1b"]],
+    38: [["☕ 49TH PARALLEL COFFEE", "#0d9488"], ["🍣 ABURI PACIFIC SUSHI", "#0284c7"], ["🏔️ ARC'TERYX / LULULEMON", "#059669"], ["🍩 GRANVILLE MARKET", "#ea580c"], ["🍺 YALETOWN CRAFT BREW", "#b45309"], ["🥟 RICHMOND DIM SUM", "#dc2626"]],
+    39: [["🍗 치맥 K-CHICKEN PUB", "#dc2626"], ["☕ 성수 로스터리 CAFÉ", "#0f766e"], ["🛍️ 올리브영 K-BEAUTY", "#16a34a"], ["🍲 광장시장 분식 STREET", "#ea580c"], ["🎵 K-POP RECORD SHOP", "#7c3aed"], ["🏢 삼성/네이버 TECH HUB", "#1d4ed8"]],
+    111: [["🍝 TRATTORIA ROMANA", "#b91c1c"], ["🍦 GELATERIA ARTIGIANALE", "#ea580c"], ["☕ BAR ESPRESSO 1760", "#78350f"], ["🛍️ VIA CONDOTTI MODA", "#0f172a"], ["🍕 FORNO PINSA ROMANA", "#ca8a04"], ["🏛️ GALLERIA D'ARTE", "#92400e"]],
+    112: [["👗 QUADRILATERO MODA", "#0f172a"], ["☕ PASTICCERIA MILANO", "#15803d"], ["🍝 OSTERIA NAVIGLI", "#b91c1c"], ["🏛️ DESIGN SHOWROOM", "#0284c7"], ["🍕 EATALY MERCATO", "#dc2626"], ["🏦 PIAZZA AFFARI BANK", "#1e3a8a"]],
+    113: [["🌭 CURRYWURST & DÖNER", "#dc2626"], ["☕ BERLIN SPECIALTY CAFÉ", "#78350f"], ["🎨 KREUZBERG GALLERY", "#7c3aed"], ["🛍️ KUDAMM KAUFHAUS", "#ca8a04"], ["💻 SILICON ALLEE HUB", "#0284c7"], ["📚 DUSSMANN KULTUR", "#1e3a8a"]],
+    114: [["🍤 TABERNA DE TAPAS", "#dc2626"], ["🍫 CHURRERÍA MADRID", "#78350f"], ["🛍️ GRAN VÍA BOUTIQUE", "#1d4ed8"], ["☕ CAFÉ DE ORIENTE", "#b45309"], ["🎨 GALERÍA DEL PRADO", "#92400e"], ["🥩 ASADOR CASTELLANO", "#991b1b"]],
+    115: [["🍤 MERCAT DE TAPAS", "#dc2626"], ["🏛️ MODERNISME GALLERY", "#ca8a04"], ["☕ GRÀCIA VERMUTERIA", "#b45309"], ["🛍️ PASSEIG DE GRÀCIA", "#0f172a"], ["🥘 PAELLA MARINERA", "#0284c7"], ["⚽ BARÇA FAN STORE", "#1d4ed8"]],
+    116: [["🥧 PASTELARIA DE NATA", "#1d4ed8"], ["🐟 TASCA DE BACALHAU", "#0369a1"], ["☕ CAFÉ A BRASILEIRA", "#78350f"], ["🎸 CASA DE FADO ALFAMA", "#ca8a04"], ["📚 LIVRARIA HISTÓRICA", "#92400e"], ["🛍️ CHIADO ARMAZÉNS", "#b91c1c"]],
+    117: [["☕ NORDIC LIGHT ROAST", "#0284c7"], ["🐟 FJORD SEAFOOD BAR", "#0369a1"], ["🥐 NORWEGIAN BAKERI", "#b45309"], ["🎿 HOLMENKOLLEN SKI", "#dc2626"], ["🎨 MUNCH DESIGN SHOP", "#7c3aed"], ["🏛️ KARL JOHAN ARCADE", "#1e3a8a"]],
+    118: [["🥐 FIKA & KANELBULLE", "#ca8a04"], ["☕ DROP COFFEE ROAST", "#0284c7"], ["🛍️ NK NORDISKA DESIGN", "#0f172a"], ["🐟 SALUHALL SEAFOOD", "#b91c1c"], ["💻 NORDIC TECH STUDIO", "#16a34a"], ["📚 GAMLA STAN BOOKS", "#78350f"]],
+    119: [["🥪 SMØRREBRØD BISTRO", "#dc2626"], ["🥐 CARDAMOM BAKERY", "#b45309"], ["🚲 CPH BIKE WORKSHOP", "#0284c7"], ["🛍️ ILLUM DANISH DESIGN", "#0f172a"], ["☕ COFFEE COLLECTIVE", "#78350f"], ["🧪 BIO-SCIENCE LAB", "#1e3a8a"]],
+    120: [["🥐 VOLCANIC BAKERY", "#ea580c"], ["🦞 HARBOUR SOUP BAR", "#0284c7"], ["🧶 LOPAPEYSA WOOL SHOP", "#0f766e"], ["☕ REYKJAVÍK ROASTERS", "#78350f"], ["❄️ AURORA GEAR OUTFIT", "#1d4ed8"], ["🌋 LAVA DESIGN STUDIO", "#b91c1c"]],
+    121: [["🍺 TRADITIONAL IRISH PUB", "#15803d"], ["📚 DUBLIN LITERARY SHOP", "#1e3a8a"], ["☕ 3FE SPECIALTY BREW", "#78350f"], ["🛍️ GRAFTON ST ARCADE", "#0f172a"], ["💻 SILICON DOCKS TECH", "#0284c7"], ["🦞 HOWTH SEAFOOD BAR", "#0369a1"]],
+    122: [["🍲 KAUPPATORI SALMON", "#0284c7"], ["🍫 FAZER CAFÉ 1891", "#1d4ed8"], ["🛍️ MARIMEKKO & ARTEK", "#0f172a"], ["🎮 HELSINKI GAME STUDIO", "#7c3aed"], ["🥐 KORVAPUUSTI BAKERY", "#b45309"], ["🔥 NORDIC SAUNA LOUNGE", "#ea580c"]],
+    123: [["🍰 WIENER KAFFEEHAUS", "#991b1b"], ["🎻 KONZERT & MUSIKHAUS", "#ca8a04"], ["🛍️ GRABEN & KOHLMARKT", "#0f172a"], ["🥘 BEISL & SCHNITZEL", "#b45309"], ["📚 BUCHHANDLUNG WIEN", "#1e3a8a"], ["🍇 HEURIGER WINE TAVERN", "#15803d"]],
+    124: [["🦆 老北京烤鸭坊 ROAST DUCK", "#b91c1c"], ["🫖 吴裕泰茉莉花茶 TEA", "#15803d"], ["🏬 三里屯/国贸 SKP MALL", "#ca8a04"], ["🍜 老北京炸酱面馆", "#92400e"], ["💻 中关村 AI 科创中心", "#0284c7"], ["🏮 皇城非遗文创阁", "#dc2626"]],
+    125: [["🧋 絲襪奶茶茶餐廳", "#15803d"], ["🥟 粵式點心酒樓 DIM SUM", "#dc2626"], ["🛍️ 尖沙咀海港城 LUXURY", "#ca8a04"], ["👟 旺角波鞋街 SNEAKERS", "#7c3aed"], ["🏦 中環維港金融中心", "#0284c7"], ["🍖 港式明爐燒臘 ROAST", "#b45309"]],
+    126: [["☕ KIWI FLAT WHITE BAR", "#0284c7"], ["🦪 VIADUCT MUSSEL GRILL", "#0369a1"], ["🥧 AUCKLAND CRAFT BAKERY", "#ea580c"], ["⛵ CITY OF SAILS GEAR", "#0d9488"], ["🛍️ BRITOMART BOUTIQUE", "#0f172a"], ["🍦 HOKEY POKEY CREAMERY", "#ca8a04"]],
+    127: [["🧇 STROOPWAFEL BAKERY", "#ea580c"], ["🧀 OLD AMSTERDAM KAAS", "#ca8a04"], ["🚲 DUTCH FIETSEN SHOP", "#0284c7"], ["🎨 CANAL ART GALLERY", "#1d4ed8"], ["☕ JORDAAN BROWN CAFÉ", "#78350f"], ["🌷 BLOEMENMARKT TULIPS", "#dc2626"]],
+    128: [["🍫 GRAND DUCAL CHOCOLAT", "#0284c7"], ["🥐 PATISSERIE LUXEMBOURG", "#b45309"], ["🏦 KIRCHBERG EU FINANCE", "#1e3a8a"], ["🍷 MOSELLE CRÉMANT BAR", "#15803d"], ["🛍️ GRAND-RUE BOUTIQUE", "#0f172a"], ["🛰️ SPACE & FINTECH LAB", "#0369a1"]],
+    129: [["🧇 MAISON WAFFLE 1829", "#b45309"], ["🍫 BELGIAN PRALINE SHOP", "#7c3aed"], ["🍟 FRITERIE BRUXELLES", "#dc2626"], ["🏛️ EU QUARTER BRASSERIE", "#1d4ed8"], ["📚 BANDE DESSINÉE SHOP", "#0284c7"], ["🛍️ AVENUE LOUISE MODE", "#0f172a"]],
+    130: [["💎 DUBAI GOLD & OUD", "#eab308"], ["☕ ARABIC QAHWA MAJLIS", "#b45309"], ["🛍️ LUXURY MALL FLAGSHIP", "#0f172a"], ["🍢 LEVANTINE SHAWARMA", "#dc2626"], ["🏢 DIFC FUTURE FINTECH", "#0284c7"], ["🌴 MARINA YACHT LOUNGE", "#06b6d4"]],
+    131: [["🍕 CLASSIC NY PIZZA", "#ea580c"], ["🥪 MANHATTAN DELI & RYE", "#dc2626"], ["🛍️ FIFTH AVE FLAGSHIP", "#0f172a"], ["☕ GREENWICH ROASTERS", "#78350f"], ["🎭 BROADWAY & JAZZ CLUB", "#7c3aed"], ["🏦 WALL ST EQUITY DESK", "#1e3a8a"]],
+    154: [["🍎 APFELWEIN TAVERNE", "#b45309"], ["🏦 MAINHATTAN BANK TOWER", "#1e3a8a"], ["🌭 FRANKFURTER MARKTHALLE", "#dc2626"], ["🛍️ GOETHESTRASSE LUXURY", "#0f172a"], ["☕ RÖMER KAFFEEHAUS", "#78350f"], ["📚 GOETHE BUCHHANDLUNG", "#0284c7"]],
+    155: [["🐙 道頓堀たこ焼き TAKOYAKI", "#dc2626"], ["🍢 新世界串カツ KUSHIKATSU", "#ca8a04"], ["🦀 黒門市場 SEAFOOD", "#ea580c"], ["🍜 関西きつねうどん UDON", "#15803d"], ["🎮 日本橋 ARCADE", "#7c3aed"], ["🛍️ 梅田 GRAND FRONT", "#0284c7"]],
+    156: [["🍵 宇治抹茶カフェ MATCHA", "#15803d"], ["🍡 清水八ッ橋 WAGASHI", "#dc2626"], ["🍱 錦市場 OBANZAI", "#b45309"], ["👘 祇園着物 KIMONO STUDIO", "#9333ea"], ["🍲 嵐山湯豆腐 YUDOFU", "#047857"], ["🏮 先斗町 IZAKAYA", "#7c2d12"]],
+    157: [["🐟 자갈치 활어회 SASHIMI", "#0284c7"], ["🍲 서면 돼지국밥 GUKBAP", "#dc2626"], ["☕ 광안리 OCEAN CAFÉ", "#1d4ed8"], ["🛍️ 센텀시티 SHINSEGAE", "#7c3aed"], ["🥞 남포 씨앗호떡 HOTTEOK", "#ea580c"], ["🎨 감천 아트샵 GALLERY", "#0f766e"]],
+    158: [["🍣 AHI POKE BOWL BAR", "#0284c7"], ["🍩 HOT MALASADAS BAKERY", "#ec4899"], ["🏄 WAIKIKI SURF & BOARD", "#06b6d4"], ["🍧 RAINBOW SHAVE ICE", "#f97316"], ["☕ 100% KONA ROASTERS", "#78350f"], ["🌺 ALOHA LEI & GALLERY", "#15803d"]]
+  };
+
+  const zShopsRef = (window.ZCR && window.ZCR.SHOPS) || {};
+  for (const cfg of Object.values(WORLD_CITY_CONFIGS)) {
+    if (cfg.zoneId === 24) continue;
+    const regObj = WORLD_REGIONS[`city_${cfg.zoneId}`];
+    if (!regObj || !regObj.allDistricts) continue;
+    const shopMap = GLOBAL_CITY_SHOP_ROUTING[cfg.zoneId] || {};
+    const brandPool = GLOBAL_CITY_STREET_BRANDS[cfg.zoneId] || [["☕ ARTISAN CAFÉ", "#0284c7"], ["🛍️ LOCAL FLAGSHIP", "#0f172a"], ["🍽️ CITY BISTRO", "#b45309"], ["📚 BOOKSHOP", "#1e3a8a"]];
+    const cityFallbackShops = Object.values(shopMap).filter((sid) => Boolean(zShopsRef[sid]));
+
+    for (let di = 0; di < regObj.allDistricts.length; di++) {
+      const rec = regObj.allDistricts[di];
+      const sp = rec.subDistrict;
+      if (!sp) continue;
+
+      // 1) Assign rich, authentic district-specific enterable shopDoor!
+      const mappedShopId = shopMap[sp.id] || (cityFallbackShops.length > 0 ? cityFallbackShops[di % cityFallbackShops.length] : null);
+      if (mappedShopId && zShopsRef[mappedShopId] && (!sp.shopDoor || cfg.zoneId !== 124 || shopMap[sp.id])) {
+        const sObj = zShopsRef[mappedShopId];
+        const rawShopLabel = String(sObj.name || "").split("•")[0].trim();
+        const conciseShopLabel =
+          rawShopLabel.length > 26 && rawShopLabel.includes("&")
+            ? rawShopLabel.split("&")[0].trim()
+            : rawShopLabel.length > 26
+            ? rawShopLabel.slice(0, 25).trim() + "…"
+            : rawShopLabel;
+        sp.shopDoor = {
+          shopId: mappedShopId,
+          label: conciseShopLabel,
+          awning: sObj.accentColor || "#0284c7",
+          storeColor: sObj.wallColor || "#0f172a",
+          displayKind: sObj.theme || "cafe"
+        };
+      }
+
+      // 2) Populate authentic 4-quadrant street-view storefronts for EVERY district (492/492 coverage!)
+      if (!sp.storefronts) {
+        const b0 = brandPool[(di * 2) % brandPool.length];
+        const b1 = brandPool[(di * 2 + 1) % brandPool.length];
+        const b2 = brandPool[(di * 2 + 2) % brandPool.length];
+        const b3 = brandPool[(di * 2 + 3) % brandPool.length];
+        const doorLbl = (sp.shopDoor && sp.shopDoor.label) || sp.shortLabel || cfg.cityName;
+        const doorAcc = (sp.shopDoor && sp.shopDoor.awning) || b0[1];
+        sp.storefronts = {
+          nwSign: `${doorLbl} • ${(sp.streets && sp.streets.ew) || cfg.cityName}`,
+          nwAccent: doorAcc,
+          swLeft: { label: b0[0], color: b0[1], kind: "cafe" },
+          swRight: { label: b1[0], color: b1[1], kind: "mall" },
+          seLeft: { label: b2[0], color: b2[1], kind: "heritage" },
+          seRight: { label: b3[0], color: b3[1], kind: "glass" }
+        };
       }
     }
   }
@@ -5800,7 +7135,9 @@
     { hostZoneId: 93, targetZoneId: 8,   ox: 334,  oz: 732, exitOffZ: 684, side: "south", label: "🚡 TITLIS ROTAIR GONDOLA • SKI RESORT", accentColor: "#dc2626", carpetColor: "#991b1b" },
     { hostZoneId: 78, targetZoneId: 8,   ox: 334,  oz: 732, exitOffZ: 684, side: "south", label: "🚡 MATTERHORN GLACIER GONDOLA • SKI", accentColor: "#dc2626", carpetColor: "#991b1b" },
     { hostZoneId: 80, targetZoneId: 8,   ox: 334,  oz: 732, exitOffZ: 684, side: "south", label: "🚡 CORVIGLIA SKI GONDOLA • 3,020M", accentColor: "#dc2626", carpetColor: "#991b1b" },
-    { hostZoneId: 143, targetZoneId: 144, ox: 1148, oz: 732, exitOffZ: 684, side: "south", label: "🚡 I-80 TAHOE SKI EXPRESS & GONDOLA", accentColor: "#1d4ed8", carpetColor: "#1e3a8a" }
+    { hostZoneId: 143, targetZoneId: 144, ox: 1148, oz: 732, exitOffZ: 684, side: "south", label: "🚡 I-80 TAHOE SKI EXPRESS & GONDOLA", accentColor: "#1d4ed8", carpetColor: "#1e3a8a" },
+    { hostZoneId: 124, hostSubDistrictId: "qinghe_hsr",    targetZoneId: 153, ox: 1148, oz: 732, exitOffZ: 684, side: "south", label: "🚄 京张高铁 • 直达万里长城战区 (八达岭)", accentColor: "#dc2626", carpetColor: "#991b1b" },
+    { hostZoneId: 124, hostSubDistrictId: "beijing_north", targetZoneId: 153, ox: 1148, oz: 732, exitOffZ: 684, side: "south", label: "🚄 京张高铁 • 直达万里长城战区 (八达岭)", accentColor: "#dc2626", carpetColor: "#991b1b" }
   ];
 
   // Physical 3D Building Entrance/Exit Portals linking EVERY Interior & Special Arena cleanly to its Host Open-World Swiss City!
@@ -5892,6 +7229,14 @@
       exitLabel: "🚌 EXIT TO SF BAY AREA",
       exitDoorX: 140, wallZ: 376,
       accentColor: "#1d4ed8", carpetColor: "#1e3a8a"
+    },
+    153: {
+      hostZoneId: 124, hostSubDistrictId: "great_wall", isIndoor: false,
+      ox: 1148, oz: 732, exitOffZ: 684, side: "south",
+      entryLabel: "🏯 CLIMB GREAT WALL BATTLEMENTS • 八达岭/慕田峪",
+      exitLabel: "🚄 EXIT VIA BADALING HSR → BEIJING",
+      exitDoorX: 160, wallZ: 388,
+      accentColor: "#dc2626", carpetColor: "#991b1b"
     }
   };
 
@@ -5928,10 +7273,11 @@
         }
       ];
     }
-    // 2. On a Host Swiss Open-World City street -> Physical 3D Building Entrance Door(s) into its linked Interior / Special Arena(s)!
+    // 2. On a Host Open-World City street -> Physical 3D Building Entrance Door(s) into its linked Interior / Special Arena(s)!
     const out = [];
     for (const [aidStr, meta] of Object.entries(SPECIAL_ARENA_HOST_MAP)) {
       if (meta.hostZoneId !== zone.id) continue;
+      if (meta.hostSubDistrictId && !(dist.subDistrict && dist.subDistrict.id === meta.hostSubDistrictId)) continue;
       const arenaId = Number(aidStr);
       out.push({
         id: `enter_arena_${arenaId}`,
@@ -5951,6 +7297,7 @@
     }
     for (const vg of ALPINE_SKI_GONDOLA_VALLEYS) {
       if (vg.hostZoneId !== zone.id) continue;
+      if (vg.hostSubDistrictId && !(dist.subDistrict && dist.subDistrict.id === vg.hostSubDistrictId)) continue;
       const tId = vg.targetZoneId || 8;
       out.push({
         id: `enter_ski_gondola_${zone.id}_${tId}`,
@@ -5965,7 +7312,7 @@
         label: vg.label,
         accentColor: vg.accentColor,
         carpetColor: vg.carpetColor,
-        isGondolaValley: true
+        isGondolaValley: tId === 8 || tId === 144
       });
     }
     return out;
@@ -7092,11 +8439,15 @@
     if (id === 22) return { left: "28L", right: "10R", label: "RWY 28L / 28R • SAN FRANCISCO (SFO)" };
     if (id === 152) return { left: "30", right: "12", label: "RWY 12 / 30 • OAKLAND INT'L (OAK)" };
     if (id === 139) return { left: "30L", right: "12R", label: "RWY 30L / 30R • SAN JOSE (SJC)" };
-    if (subId === "pvg" || id === 24) return { left: "17R", right: "35L", label: "RWY 17R / 35L • PUDONG INT'L (PVG)" };
+    if (subId === "pvg") return { left: "17R", right: "35L", label: "RWY 17R / 35L • PUDONG INT'L (PVG)" };
     if (subId === "hongqiao") return { left: "18L", right: "36R", label: "RWY 18L / 36R • HONGQIAO (SHA)" };
+    if (subId === "hz_hgh") return { left: "07", right: "25", label: "RWY 07 / 25 • HANGZHOU XIAOSHAN (HGH)" };
+    if (subId === "nb_lishe_ngb") return { left: "13", right: "31", label: "RWY 13 / 31 • NINGBO LISHE (NGB)" };
+    if (id === 24) return { left: "17R", right: "35L", label: "RWY 17R / 35L • PUDONG INT'L (PVG)" };
     if (subId === "pek_airport") return { left: "01", right: "19", label: "RWY 01 / 19 • BEIJING CAPITAL (PEK)" };
     if (subId === "pkx_airport") return { left: "17L", right: "35R", label: "RWY 17L / 35R • BEIJING DAXING (PKX)" };
     if (subId === "lga_airport") return { left: "04", right: "22", label: "RWY 04 / 22 • LAGUARDIA NYC (LGA)" };
+    if (subId === "ewr_airport") return { left: "04R", right: "22L", label: "RWY 04R / 22L • NEWARK LIBERTY NJ/NYC (EWR)" };
     if (subId === "lcy_airport") return { left: "09", right: "27", label: "RWY 09 / 27 • LONDON CITY (LCY)" };
     if (subId === "ory_airport") return { left: "06", right: "24", label: "RWY 06 / 24 • PARIS-ORLY (ORY)" };
     if (subId === "nrt_airport") return { left: "16R", right: "34L", label: "RWY 16R / 34L • TOKYO NARITA (NRT)" };
@@ -7104,6 +8455,11 @@
     if (subId === "ytz_airport") return { left: "08", right: "26", label: "RWY 08 / 26 • BILLY BISHOP TORONTO (YTZ)" };
     if (subId === "lin_airport") return { left: "18", right: "36", label: "RWY 18 / 36 • MILANO LINATE (LIN)" };
     if (subId === "bromma") return { left: "12", right: "30", label: "RWY 12 / 30 • STOCKHOLM BROMMA (BMA)" };
+    if (subId === "fra_airport" || id === 154) return { left: "07C", right: "25C", label: "RWY 07C / 25C • FRANKFURT INT'L (FRA)" };
+    if (subId === "osa_kix_airport") return { left: "06R", right: "24L", label: "RWY 06R / 24L • KANSAI INT'L (KIX)" };
+    if (subId === "osa_itm_airport") return { left: "14R", right: "32L", label: "RWY 14R / 32L • OSAKA ITAMI (ITM)" };
+    if (subId === "pus_airport" || id === 157) return { left: "18L", right: "36R", label: "RWY 18L / 36R • BUSAN GIMHAE (PUS)" };
+    if (subId === "hnl_airport" || id === 158) return { left: "08R", right: "26L", label: "RWY 08R / 26L • HONOLULU REEF RWY (HNL)" };
     if (id === 117) return { left: "01L", right: "19R", label: "RWY 01L / 19R • OSLO GARDERMOEN (OSL)" };
     const code = (dist && dist.code) || (zone && zone.shortName ? zone.shortName.slice(0, 4).toUpperCase() : "INTL");
     return { left: "09L", right: "27R", label: `RWY 09L / 27R • ${code} INT'L AIRPORT` };
@@ -7195,10 +8551,10 @@
       if (subId === "lujiazui") {
         return { nw: 274, ne: 286, sw: 304, se: 318, tier: "supertall", approxMeters: 420, roofOverride: "flat" };
       }
-      if (subId === "zhujiajiao") {
+      if (subId === "zhujiajiao" || subId === "nb_hzw_wetland") {
         return { nw: 84, ne: 90, sw: 80, se: 84, tier: "lowrise", approxMeters: 9, roofOverride: null };
       }
-      if (subId === "xuhui" || subId === "disneyland" || subId === "legoland" || subId === "yuyuan" || subId === "xintiandi") {
+      if (subId === "xuhui" || subId === "disneyland" || subId === "legoland" || subId === "yuyuan" || subId === "xintiandi" || subId === "nb_qianwan_fantawild") {
         return { nw: 118, ne: 130, sw: 116, se: 128, tier: "lowrise", approxMeters: 18, roofOverride: null };
       }
       if (subId === "bund" || subId === "fudan" || subId === "sjtu" || subId === "nanjing_road") {
@@ -7294,10 +8650,13 @@
       return { nw: 146, ne: 158, sw: 142, se: 154, tier: "midrise", approxMeters: 34, roofOverride: null };
     }
     if (zid === 38) {
-      if (["stanley_park", "kitsilano", "north_van"].includes(subId)) {
+      if (["stanley_park", "kitsilano", "north_van", "ubc_campus"].includes(subId)) {
         return { nw: 116, ne: 128, sw: 112, se: 122, tier: "lowrise", approxMeters: 18, roofOverride: null };
       }
-      return { nw: 204, ne: 218, sw: 222, se: 234, tier: "highrise", approxMeters: 165, roofOverride: "flat" };
+      if (["waterfront_yvr", "granville", "coal_harbour", "yaletown", ""].includes(subId)) {
+        return { nw: 274, ne: 286, sw: 294, se: 312, tier: "supertall", approxMeters: 215, roofOverride: "flat" };
+      }
+      return { nw: 218, ne: 230, sw: 234, se: 248, tier: "highrise", approxMeters: 165, roofOverride: "flat" };
     }
     if (zid === 27) {
       if (subId === "bondi" || subId === "surry_hills") {
@@ -7330,6 +8689,47 @@
       return subId === "potsdamer" || subId === "alexanderplatz"
         ? { nw: 196, ne: 208, sw: 212, se: 224, tier: "highrise", approxMeters: 135, roofOverride: "flat" }
         : { nw: 134, ne: 146, sw: 132, se: 142, tier: "midrise", approxMeters: 23, roofOverride: null };
+    }
+    if (zid === 154) {
+      // Frankfurt am Main: Europe's iconic Mainhattan skyscrapers (259m Commerzbank / 257m Messeturm / ECB) vs historic Römerberg & Sachsenhausen!
+      if (["fra_bankenviertel", "fra_messe", "fra_ecb_ostend", ""].includes(subId)) {
+        return { nw: 248, ne: 266, sw: 278, se: 304, tier: "supertall", approxMeters: 255, roofOverride: "flat" };
+      }
+      if (subId === "fra_roemerberg" || subId === "fra_sachsenhausen") {
+        return { nw: 120, ne: 132, sw: 118, se: 128, tier: "lowrise", approxMeters: 18, roofOverride: null };
+      }
+      return { nw: 162, ne: 174, sw: 166, se: 178, tier: "midrise", approxMeters: 48, roofOverride: null };
+    }
+    if (zid === 155) {
+      // Osaka: Abeno Harukas 300m / Umeda Sky / Nakanoshima supertalls vs vibrant Dotonbori/Namba mid-rise!
+      if (["osa_umeda", "osa_abeno", "osa_nakanoshima", "osa_shinosaka"].includes(subId)) {
+        return { nw: 242, ne: 258, sw: 268, se: 294, tier: "supertall", approxMeters: 245, roofOverride: "flat" };
+      }
+      return { nw: 168, ne: 182, sw: 176, se: 188, tier: "midrise", approxMeters: 52, roofOverride: "flat" };
+    }
+    if (zid === 156) {
+      // Kyoto: Strict historic height-preservation law (traditional low-rise machiya & temples, 15m–31m!)
+      if (subId === "kyo_station" || subId === "kyo_nintendo") {
+        return { nw: 148, ne: 160, sw: 152, se: 164, tier: "midrise", approxMeters: 38, roofOverride: "flat" };
+      }
+      return { nw: 108, ne: 118, sw: 104, se: 114, tier: "lowrise", approxMeters: 15, roofOverride: null };
+    }
+    if (zid === 157) {
+      // Busan: Haeundae LCT 411m & Centum City supertall waterfront towers vs colorful hillside Gamcheon & Jagalchi!
+      if (["pus_haeundae", "pus_centum", "pus_gwangalli", ""].includes(subId)) {
+        return { nw: 256, ne: 274, sw: 288, se: 320, tier: "supertall", approxMeters: 310, roofOverride: "flat" };
+      }
+      if (subId === "pus_gamcheon" || subId === "pus_gijang") {
+        return { nw: 106, ne: 116, sw: 102, se: 112, tier: "lowrise", approxMeters: 14, roofOverride: null };
+      }
+      return { nw: 188, ne: 202, sw: 196, se: 210, tier: "highrise", approxMeters: 110, roofOverride: "flat" };
+    }
+    if (zid === 158) {
+      // Hawaii (Honolulu / Oʻahu): Waikiki & Downtown oceanfront resort towers vs low-rise North Shore & Kailua beach cottages!
+      if (["hnl_waikiki", "hnl_downtown", "hnl_alamoana", "hnl_kakaako", ""].includes(subId)) {
+        return { nw: 204, ne: 218, sw: 224, se: 240, tier: "highrise", approxMeters: 125, roofOverride: "flat" };
+      }
+      return { nw: 102, ne: 112, sw: 98, se: 108, tier: "lowrise", approxMeters: 12, roofOverride: null };
     }
     if (zid === 35) {
       // Munich: Frauenkirche height preservation (classic Bavarian mid-rise)
@@ -7462,6 +8862,11 @@
     const isEthHonggerberg = zone.id === 43 && ACTIVE_REGION_ID === "switzerland";
     const isOsloBjorvika = zone.id === 117 && dist.subDistrict && dist.subDistrict.id === "bjorvika";
     const isOsloCentral = zone.id === 117 && dist.subDistrict && dist.subDistrict.id === "oslo_s";
+    const vanSubId = zone.id === 38 && dist.subDistrict ? dist.subDistrict.id : "";
+    const isVanWaterfront = vanSubId === "waterfront_yvr";
+    const isVanGranville  = vanSubId === "granville";
+    const isVanCoalHarbour = vanSubId === "coal_harbour";
+    const isVanYaletown   = vanSubId === "yaletown";
     const nwZ = isAir ? oz + 122 : isEurpGleisfeld ? oz + 108 : isRailC ? oz + 114 : oz + 66;
     const nwD = oz + 270 - nwZ;
     if (isOerlikonSkyline) {
@@ -7506,6 +8911,39 @@
           x: bt.x, z: bt.z, w: bt.w, d: bt.d, h: bt.h,
           tier: "highrise", approxMeters: Math.round(bt.h * 0.2), roofOverride: "flat",
           corner: "nw", hasDoor: bt.hasDoor, isOsloBarcodeTower: true, barcodeVariant: "west", barcodeSpec: bt.barcodeSpec
+        });
+      }
+    } else if (isVanWaterfront || isVanGranville || isVanCoalHarbour || isVanYaletown) {
+      // DOWNTOWN VANCOUVER "VANCOUVERISM" DENSE HIGH-RISE SKYLINE (3 Freestanding Glass Skyscrapers per NW Block!)
+      const vanNwSets = {
+        waterfront_yvr: [
+          { idx: 1, x: ox + 66,  w: 66, h: 376, hasDoor: false, kind: "harbour_centre", tint: "emerald",  label: "🛸 HARBOUR CENTRE LOOKOUT • 177m" },
+          { idx: 2, x: ox + 214, w: 68, h: 338, hasDoor: true,  kind: "emerald_point",  tint: "emerald",  label: "🏢 MNP & FAIRMONT WATERFRONT • 160m" },
+          { idx: 3, x: ox + 360, w: 64, h: 316, hasDoor: false, kind: "emerald_point",  tint: "sapphire", label: "🏙️ WATERFRONT CENTRE TOWER • 152m" }
+        ],
+        granville: [
+          { idx: 1, x: ox + 66,  w: 66, h: 418, hasDoor: false, kind: "shangri_la",     tint: "emerald",  label: "🏙️ LIVING SHANGRI-LA • 201m" },
+          { idx: 2, x: ox + 214, w: 68, h: 356, hasDoor: true,  kind: "one_wall",       tint: "sapphire", label: "🏙️ ONE WALL CENTRE • 158m" },
+          { idx: 3, x: ox + 360, w: 64, h: 392, hasDoor: false, kind: "butterfly",      tint: "silver",   label: "🦋 THE BUTTERFLY • 188m" }
+        ],
+        coal_harbour: [
+          { idx: 1, x: ox + 66,  w: 66, h: 344, hasDoor: false, kind: "emerald_point",  tint: "emerald",  label: "🏨 FAIRMONT PACIFIC RIM • 140m" },
+          { idx: 2, x: ox + 214, w: 68, h: 362, hasDoor: true,  kind: "emerald_point",  tint: "sapphire", label: "🏙️ SHAW TOWER COAL HARBOUR • 149m" },
+          { idx: 3, x: ox + 360, w: 64, h: 322, hasDoor: false, kind: "emerald_point",  tint: "silver",   label: "🏙️ HARBOUR GREEN TOWERS • 132m" }
+        ],
+        yaletown: [
+          { idx: 1, x: ox + 66,  w: 66, h: 368, hasDoor: false, kind: "vancouver_house", tint: "emerald", label: "🏙️ VANCOUVER HOUSE • 151m" },
+          { idx: 2, x: ox + 214, w: 68, h: 334, hasDoor: true,  kind: "emerald_point",   tint: "emerald", label: "🏢 LULULEMON & YALETOWN TOWER • 145m" },
+          { idx: 3, x: ox + 360, w: 64, h: 312, hasDoor: false, kind: "emerald_point",   tint: "sapphire",label: "🏙️ THE ARC FALSE CREEK • 130m" }
+        ]
+      };
+      for (const vt of vanNwSets[vanSubId]) {
+        blocks.push({
+          id: `${dist.col}_${dist.row}_nw_van${vt.idx}`,
+          x: vt.x, z: oz + 220, w: vt.w, d: 50, h: vt.h,
+          tier: "supertall", approxMeters: Math.round(vt.h * 0.5), roofOverride: "flat",
+          corner: "nw", hasDoor: vt.hasDoor, isVancouverSkyscraper: true,
+          vanTowerKind: vt.kind, vanGlassTint: vt.tint, vanTowerLabel: vt.label
         });
       }
     } else {
@@ -7586,6 +9024,22 @@
           tier: "highrise", approxMeters: 65, roofOverride: "flat",
           corner: "sw", isSouth: true, isAltstettenTower: true, altstettenKind: "baslerpark", altstettenLabel: "🏢 BASLERPARK • 65m"
         });
+      } else if (isVanGranville) {
+        // DOWNTOWN VANCOUVER CORE (GRANVILLE / W GEORGIA SW): TD PACIFIC CENTRE & BENTALL 5 / ROYAL CENTRE GLASS TOWERS!
+        blocks.push({
+          id: `${dist.col}_${dist.row}_sw_van1`,
+          x: ox + 66, z: oz + 736, w: 104, d: 54, h: 324,
+          tier: "supertall", approxMeters: 142, roofOverride: "flat",
+          corner: "sw", isSouth: true, isVancouverSkyscraper: true,
+          vanTowerKind: "emerald_point", vanGlassTint: "emerald", vanTowerLabel: "🏙️ TD PACIFIC CENTRE • 142m"
+        });
+        blocks.push({
+          id: `${dist.col}_${dist.row}_sw_van2`,
+          x: ox + 280, z: oz + 736, w: 104, d: 54, h: 348,
+          tier: "supertall", approxMeters: 150, roofOverride: "flat",
+          corner: "sw", isSouth: true, isVancouverSkyscraper: true,
+          vanTowerKind: "emerald_point", vanGlassTint: "sapphire", vanTowerLabel: "🏙️ BENTALL 5 • ROYAL CENTRE • 150m"
+        });
       } else {
         const swCiv = sbCiv && sbCiv.sw;
         blocks.push({
@@ -7632,6 +9086,22 @@
           x: ox + 1098, z: oz + 736, w: 108, d: 54, h: 266,
           tier: "highrise", approxMeters: 60, roofOverride: "flat",
           corner: "se", isSouth: true, isAltstettenTower: true, altstettenKind: "yond", altstettenLabel: "🏢 ALTSTETTEN WEST • 60m"
+        });
+      } else if (isVanGranville) {
+        // DOWNTOWN VANCOUVER CORE (GRANVILLE / W GEORGIA SE): TELUS GARDEN & SCOTIA TOWER GLASS SKYSCRAPERS!
+        blocks.push({
+          id: `${dist.col}_${dist.row}_se_van1`,
+          x: ox + 856, z: oz + 736, w: 108, d: 54, h: 318,
+          tier: "supertall", approxMeters: 136, roofOverride: "flat",
+          corner: "se", isSouth: true, isVancouverSkyscraper: true,
+          vanTowerKind: "telus_garden", vanGlassTint: "emerald", vanTowerLabel: "🌿 TELUS GARDEN • 136m"
+        });
+        blocks.push({
+          id: `${dist.col}_${dist.row}_se_van2`,
+          x: ox + 1098, z: oz + 736, w: 108, d: 54, h: 352,
+          tier: "supertall", approxMeters: 151, roofOverride: "flat",
+          corner: "se", isSouth: true, isVancouverSkyscraper: true,
+          vanTowerKind: "emerald_point", vanGlassTint: "silver", vanTowerLabel: "🏙️ SCOTIA TOWER • DOWNTOWN • 151m"
         });
       } else if (isOsloCentral) {
         // 3 More Separate Standalone Oslo Barcode Buildings on Oslo S SE (w=68, d=52, open walkable alleys=92px -> 68+92+68+92+68=388px, pure sky slit +12.9px in 45° Iso!)
@@ -8474,6 +9944,156 @@
           maxPos: 8 * TILE_W + STATION_DOOR_OX,
           dir: 1,
           speed: 6.7,
+          waitTimer: 0,
+          atStationStop: false,
+          bellCooldown: 0
+        },
+        // 4j. SHANGHAI–HANGZHOU FUXING CR400BF HSR (沪杭高铁 350 km/h: 虹桥↔松江↔金山北↔嘉善南↔嘉兴南↔桐乡↔海宁西↔临平南↔杭州东!)
+        {
+          id: "yrd_hsr_huhang",
+          kind: "train",
+          subKind: "sh_metro",
+          metroLevel: "elevated",
+          agency: "CR-HSR",
+          network: "HHG",
+          lineNum: "HHG",
+          name: "HU-HANG HSR 沪杭高铁 复兴号 CR400BF",
+          livery: "#dc2626",
+          liveryDark: "#7f1d1d",
+          upper: "#f8fafc",
+          zvvBadge: "#dc2626",
+          axis: "z",
+          x: 1 * TILE_W + LANE_NS.trainS,
+          z: 8 * TILE_H + 400,
+          minPos: 5 * TILE_H + 220,
+          maxPos: 11 * TILE_H + 760,
+          dir: 1,
+          speed: 9.8,
+          waitTimer: 0,
+          atStationStop: false,
+          bellCooldown: 0
+        },
+        // 4k. HANGZHOU–NINGBO FUXING CR400AF HSR (杭甬高铁 350 km/h: 杭州东↔杭州南↔绍兴北↔绍兴东↔余姚北↔庄桥↔宁波站!)
+        {
+          id: "yrd_hsr_hangyong",
+          kind: "train",
+          subKind: "sh_metro",
+          metroLevel: "elevated",
+          agency: "CR-HSR",
+          network: "HYG",
+          lineNum: "HYG",
+          name: "HANG-YONG HSR 杭甬高铁 复兴号 CR400AF",
+          livery: "#0284c7",
+          liveryDark: "#0c4a6e",
+          upper: "#f8fafc",
+          zvvBadge: "#0284c7",
+          axis: "x",
+          x: 7 * TILE_W + 400,
+          z: 15 * TILE_H + LANE_EW.trainE,
+          minPos: 3 * TILE_W + 240,
+          maxPos: 10 * TILE_W + STATION_DOOR_OX,
+          dir: 1,
+          speed: 9.8,
+          waitTimer: 0,
+          atStationStop: false,
+          bellCooldown: 0
+        },
+        // 4l. HANGZHOU AIRPORT EXPRESS LINE 19 (杭州地铁19号线机场快线 • 西站↔阿里西溪↔武林DeepSeek↔杭州东↔萧山机场 HGH!)
+        {
+          id: "hz_metro_19",
+          kind: "train",
+          subKind: "sh_metro",
+          metroLevel: "underground",
+          agency: "HZ-METRO",
+          network: "HZ19",
+          lineNum: "HZ19",
+          name: "HANGZHOU AIRPORT EXPRESS 杭州19号线",
+          livery: "#0ea5e9",
+          liveryDark: "#0369a1",
+          upper: "#f8fafc",
+          zvvBadge: "#0ea5e9",
+          axis: "x",
+          x: 2 * TILE_W + 420,
+          z: 11 * TILE_H + LANE_EW.trainE,
+          minPos: 0 * TILE_W + 240,
+          maxPos: 5 * TILE_W + STATION_DOOR_OX,
+          dir: 1,
+          speed: 7.8,
+          waitTimer: 0,
+          atStationStop: false,
+          bellCooldown: 0
+        },
+        // 4m. NINGBO METRO LINE 1 (宁波轨道交通1号线 • 天一广场↔东部新城阪急↔北仑宁波舟山港!)
+        {
+          id: "nb_metro_1",
+          kind: "train",
+          subKind: "sh_metro",
+          metroLevel: "underground",
+          agency: "NB-METRO",
+          network: "NB1",
+          lineNum: "NB1",
+          name: "NINGBO METRO LINE 1 宁波地铁1号线",
+          livery: "#418bc4",
+          liveryDark: "#1e3a8a",
+          upper: "#f8fafc",
+          zvvBadge: "#418bc4",
+          axis: "x",
+          x: 11 * TILE_W + 400,
+          z: 15 * TILE_H + LANE_EW.trainW,
+          minPos: 10 * TILE_W + 240,
+          maxPos: 13 * TILE_W + STATION_DOOR_OX,
+          dir: 1,
+          speed: 6.8,
+          waitTimer: 0,
+          atStationStop: false,
+          bellCooldown: 0
+        },
+        // 4n. NINGBO METRO LINE 10 NING-CI SUBURBAN RAIL (宁波地铁10号线 • 宁慈线: 慈溪火车站↔庄桥! 终至慈溪火车站，不过前湾!)
+        {
+          id: "nb_metro_10_ningci",
+          kind: "train",
+          subKind: "sh_metro",
+          metroLevel: "elevated",
+          agency: "NB-METRO",
+          network: "NB10",
+          lineNum: "NB10",
+          name: "NINGBO LINE 10 NING-CI 宁慈市域铁路",
+          livery: "#7c3aed",
+          liveryDark: "#4c1d95",
+          upper: "#f8fafc",
+          zvvBadge: "#7c3aed",
+          axis: "z",
+          x: 9 * TILE_W + LANE_NS.trainS,
+          z: 14 * TILE_H + 400,
+          minPos: 13 * TILE_H + 220,
+          maxPos: 15 * TILE_H + 760,
+          dir: 1,
+          speed: 7.4,
+          waitTimer: 0,
+          atStationStop: false,
+          bellCooldown: 0
+        },
+        // 4o. LONG-DISTANCE INTERCITY COACH (沪浙跨海长途客运大巴 • 杭州湾跨海大桥 ↔ 前湾东方神画 ↔ 胜陆高架 ↔ 慈溪!)
+        {
+          id: "yrd_coach_hzw_cixi",
+          kind: "bus",
+          isCoach: true,
+          agency: "长途客运",
+          network: "COACH",
+          lineNum: "长途",
+          name: "长途客运大巴 (上海南站↔前湾东方神画↔慈溪)",
+          livery: "#ea580c",
+          liveryDark: "#9a3412",
+          upper: "#f8fafc",
+          stripe: "#fde047",
+          zvvBadge: "#ea580c",
+          axis: "z",
+          x: 9 * TILE_W + LANE_NS.busS,
+          z: 11 * TILE_H + 540,
+          minPos: 8 * TILE_H + 220,
+          maxPos: 15 * TILE_H + 760,
+          dir: 1,
+          speed: 5.8,
           waitTimer: 0,
           atStationStop: false,
           bellCooldown: 0
@@ -11709,6 +13329,46 @@
         drawQuad(340, 446, W - 680, 190, 1, "#efe3cc", "#d97706", 1.5);
         drawIsoLabel(W * 0.5, 548, 3, "☁️ PRIME TOWER 35F • CLOUDS TOP CAFÉ", 15, "#b45309");
       }
+    } else if (kind === "great_wall") {
+      // === THE GREAT WALL OF CHINA (万里长城 • 八达岭 & 慕田峪): SKY-HIGH MING GRANITE BATTLEMENTS OVER YANSHAN MOUNTAINS! ===
+      // 1. Deep Plunging Yanshan Mountain Valley (燕山群峰) far below both North & South cliff faces (wy = -96)!
+      drawQuad(-420, -480, W + 940, 1860, -96, "#1f3a25");
+      // Lush layered Yanshan mountain ridges & sunlit autumn-gold forest flanks below the ramparts
+      drawQuad(-340, -180, W + 760, 560, -68, "#2e4c2e");
+      drawQuad(-340, 710, W + 760, 520, -68, "#264329");
+      // Steep battered Ming stone foundation embankment climbing up to the walkable wall crest!
+      drawQuad(-80, 326, W + 180, 54, -22, "#57534e", "#292524", 1.8);
+      drawQuad(-80, 692, W + 180, 56, -24, "#44403c", "#1c1917", 1.8);
+
+      // 2. Walkable Ming Dynasty Granite Battlement Crest (z = 380..696, wy = 0) — Players literally fight ON TOP of the Great Wall!
+      drawQuad(-40, 380, W + 80, 316, 0, "#d6d3d1", "#44403c", 2.6);
+      drawQuad(-30, 392, W + 60, 292, 0.8, "#e7e5e4", "#78716c", 1.4);
+      // North crenellated parapet stone curb (z=380..396) & South parapet curb (z=680..696)
+      drawQuad(-40, 380, W + 80, 16, 2.2, "#a8a29e", "#44403c", 1.4);
+      drawQuad(-40, 680, W + 80, 16, 2.2, "#a8a29e", "#44403c", 1.4);
+
+      // Authentic Ming Granite Flagstone Slab Joints & Ascending Stone Stair Risers along the 4,800px Ridge!
+      for (let gx = 40; gx < W; gx += 120) {
+        drawLine(gx, 394, gx, 682, 1.4, "rgba(68, 64, 60, 0.38)", 1.5);
+      }
+      for (let gz = 452; gz <= 632; gz += 60) {
+        drawLine(0, gz, W, gz, 1.4, "rgba(68, 64, 60, 0.25)", 1.2);
+      }
+      // Stepped Mountain Ridge Staircase Bands climbing toward North Tower 4, Zhengguantai & North Tower 8 Heroes' Peak (好汉坡)!
+      for (const sx0 of [980, 1020, 1060, 2340, 2380, 2420, 3520, 3560, 3600, 3640]) {
+        drawQuad(sx0, 396, 24, 282, 2.0, "#cbd5e1", "#57534e", 1.2);
+      }
+      // Ceremonial Crimson Ming Banner Walkways fronting the 4 Watchtowers
+      for (const tx of [640, 2040, 3040, 4140]) {
+        drawQuad(tx - 66, 398, 132, 86, 2.2, "#b91c1c", "#facc15", 1.8);
+      }
+      // Badaling 102m Underground HSR Portal Pad & Heroes' Peak Markers right on the Wall Crest!
+      drawQuad(360, 404, 120, 56, 2.4, "#1e293b", "#38bdf8", 1.8);
+      drawIsoLabel(420, 434, 4, "🚄 八达岭高铁站 102m地下", 10.5, "#7dd3fc");
+      drawIsoLabel(640, 558, 3, "🏯 北一楼 • BADALING GATE (580m)", 13.0, "#7f1d1d");
+      drawIsoLabel(2040, 558, 3, "🏯 北四楼 • MING BEACON TOWER (720m)", 13.0, "#7f1d1d");
+      drawIsoLabel(3040, 558, 3, "🏯 慕田峪正关台 • ZHENGGUANTAI TRIPLE TOWER (810m)", 13.0, "#7f1d1d");
+      drawIsoLabel(4140, 558, 3, "🏔️ 北八楼 好汉坡 • HEROES' PEAK (888m) • 不到长城非好汉", 13.5, "#b91c1c");
     }
   }
 
@@ -12207,6 +13867,105 @@
           });
         }
       }
+    } else if (kind === "great_wall") {
+      // === THE GREAT WALL OF CHINA (万里长城): 4 MONUMENTAL MING WATCHTOWERS, CRENELLATED MERLONS (垛口), SIGNAL BEACON FIRES & HEROES' STELE! ===
+      // 1) Towering Yanshan Mountains (燕山群峰) flanking North & South + Cliffside Pines & Red Maples!
+      for (let mx = 160; mx <= W + 240; mx += 640) {
+        pushPeak(mx, -210, 880, 380, 520 + ((mx / 640) % 3) * 85, mx % 1280 === 0 ? "alpine" : "pilatus");
+        pushPeak(mx + 260, 1140, 740, 340, 420 + ((mx / 640) % 2) * 75, "alpine");
+      }
+      for (let tx = 140; tx <= W - 120; tx += 340) {
+        pushTree(tx, 236, "pine");
+        pushTree(tx + 150, 810, tx % 680 === 0 ? "tree" : "pine");
+      }
+
+      // 2) Continuous Ming Crenellated Battlement Merlons (垛口 / 雉堞) along North Wall (z=362) & South Parapet (z=692)!
+      const portalClearXs = [160, 420, 1620, 4380];
+      const watchTowers = [
+        { x: 640,  w: 164, d: 132, h: 158, label: "🏯 北一楼 • BADALING NORTH TOWER 1", triple: false },
+        { x: 2040, w: 172, d: 136, h: 178, label: "🔥 北四楼 • MING BEACON WATCHTOWER 4", triple: false },
+        { x: 3040, w: 224, d: 142, h: 196, label: "🏯 慕田峪正关台 • ZHENGGUANTAI TRIPLE TOWER", triple: true },
+        { x: 4140, w: 192, d: 146, h: 224, label: "🏔️ 北八楼 • 好汉坡 HEROES' PEAK (888M)", triple: false }
+      ];
+      for (let mx = 20; mx < W - 40; mx += 84) {
+        const blocksPortal = portalClearXs.some((px) => Math.abs(mx + 24 - px) < 76);
+        const insideTower = watchTowers.some((wt) => Math.abs(mx + 24 - wt.x) < wt.w * 0.56);
+        if (!blocksPortal && !insideTower) {
+          // North Crenellated Battlement Wall + Merlon Tooth with Arrow-Slit Gap!
+          pushBox(mx, 360, 0, 52, 22, 46, { topMat: "#e7e5e4", wallUMat: "#a8a29e", wallVMat: "#57534e", shadow: true });
+          pushBox(mx + 52, 360, 0, 32, 22, 24, { topMat: "#d6d3d1", wallUMat: "#a8a29e", wallVMat: "#57534e", shadow: false });
+        }
+        // Low South Parapet Wall Blocks framing the walkable ridge without hiding combat!
+        if (mx % 168 < 84) {
+          pushBox(mx, 694, 0, 96, 18, 22, { topMat: "#d6d3d1", wallUMat: "#a8a29e", wallVMat: "#57534e", shadow: false });
+        }
+      }
+
+      // 3) Great Wall Tea & Jade Pavilion Ming Roof Structure behind Shop Door (x=1620)
+      pushBox(1490, 232, 0, 260, 152, 118, { topMat: "#7f1d1d", wallUMat: "#d6d3d1", wallVMat: "#78716c", shadow: true });
+      pushBox(1476, 222, 118, 288, 172, 16, { topMat: "#b91c1c", wallUMat: "#dc2626", wallVMat: "#7f1d1d", shadow: false });
+
+      // 4) 4 MONUMENTAL 3D MING WATCHTOWERS (敌楼 / 烽火台) + FLICKERING SIGNAL BEACON FIRES (狼烟烽火)!
+      const tSec = (time || 0) * 0.004;
+      for (const wt of watchTowers) {
+        if (Math.abs(wt.x - camX) > 2000) continue;
+        // Main Ming Stone Watchtower Keep
+        pushBox(wt.x - wt.w * 0.5, 248, 0, wt.w, wt.d, wt.h, {
+          topMat: "#e7e5e4", wallUMat: "#a8a29e", wallVMat: "#57534e", shadow: true
+        });
+        if (wt.triple) {
+          // Mutianyu Zhengguantai Iconic Triple-Pavilion Terraced Ming Watchtower Wings!
+          pushBox(wt.x - wt.w * 0.5 - 66, 266, 0, 68, 112, wt.h - 42, { topMat: "#e7e5e4", wallUMat: "#a8a29e", wallVMat: "#57534e", shadow: true });
+          pushBox(wt.x + wt.w * 0.5 - 2, 266, 0, 68, 112, wt.h - 42, { topMat: "#e7e5e4", wallUMat: "#a8a29e", wallVMat: "#57534e", shadow: true });
+        }
+        // Upper Ming Pagoda Watch-Pavilion + Crowning Crenellated Merlons!
+        pushBox(wt.x - wt.w * 0.34, 272, wt.h, wt.w * 0.68, wt.d * 0.62, 46, {
+          topMat: "#b91c1c", wallUMat: "#991b1b", wallVMat: "#57534e", shadow: false
+        });
+        for (let ci = 0; ci < 5; ci++) {
+          pushBox(wt.x - wt.w * 0.48 + ci * (wt.w * 0.21), 248 + wt.d - 16, wt.h, 18, 14, 18, {
+            topMat: "#f5f5f4", wallUMat: "#d6d3d1", wallVMat: "#78716c", shadow: false
+          });
+        }
+        // Flickering Golden-Crimson Ming Signal Fire Brazier (狼烟烽火) + Watchtower Plaque!
+        renderables.push({
+          wx: wt.x, wz: 368, z: 368, nativeIso: true,
+          draw: () => {
+            const fP = Z.projectIso(wt.x, 314, wt.h + 52, camX, camZ);
+            const flk = Math.sin(tSec * 2.5 + wt.x * 0.01) * 5;
+            ctx.save();
+            // Rising Signal Smoke Plume + Warm Beacon Fire
+            ctx.fillStyle = "rgba(226, 232, 240, 0.34)";
+            ctx.beginPath(); ctx.arc(fP.sx + 12 + flk, fP.sy - 36, 18, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#ef4444";
+            ctx.beginPath(); ctx.arc(fP.sx, fP.sy - 6, 13 + flk * 0.25, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#fde047";
+            ctx.beginPath(); ctx.arc(fP.sx, fP.sy - 8, 7.5, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+            const lP = Z.projectIso(wt.x, 314, wt.h + 84, camX, camZ);
+            if (Z.drawRoundedBox && Z.drawCrispText) {
+              const bw = Math.max(152, wt.label.length * 6.8 + 18);
+              Z.drawRoundedBox(ctx, lP.sx - bw * 0.5, lP.sy - 12, bw, 24, 6, "rgba(15, 23, 42, 0.90)", "#facc15", 1.8);
+              Z.drawCrispText(ctx, wt.label, lP.sx, lP.sy + 4.5, { size: 11.2, align: "center", color: "#fef08a", outline: null });
+            }
+          }
+        });
+      }
+
+      // 5) ICONIC "不到长城非好汉" (HE WHO HAS NOT CLIMBED THE GREAT WALL IS NOT A TRUE HERO) CARVED GRANITE STELE AT HEROES' PEAK (x=3920)!
+      if (Math.abs(3920 - camX) <= 1900) {
+        pushBox(3892, 396, 0, 56, 24, 88, { topMat: "#e7e5e4", wallUMat: "#d6d3d1", wallVMat: "#78716c", shadow: true });
+        renderables.push({
+          wx: 3920, wz: 422, z: 422, nativeIso: true,
+          draw: () => {
+            const stP = Z.projectIso(3920, 408, 108, camX, camZ);
+            if (Z.drawRoundedBox && Z.drawCrispText) {
+              Z.drawRoundedBox(ctx, stP.sx - 78, stP.sy - 14, 156, 28, 6, "#f5f5f4", "#b91c1c", 2.2);
+              Z.drawCrispText(ctx, "📜 不到长城非好汉", stP.sx, stP.sy + 5, { size: 13.0, align: "center", color: "#b91c1c", outline: null });
+            }
+          }
+        });
+      }
     }
 
     // 2. PARKED SWISS PANZER 87 BATTLE TANK (Zone 71 Nuclear Plant & Zone 140 Battle City when on foot!)
@@ -12384,6 +14143,25 @@
       ctx.fillStyle = "#eab308";
       ctx.fillRect(toMx(slM.chairlift.bottomX) - 3, toMy(slM.chairlift.z) - 3, 6, 6);
       ctx.fillRect(toMx(slM.chairlift.topX) - 3, toMy(slM.chairlift.z) - 3, 6, 6);
+    } else if (ac.kind === "great_wall") {
+      // Yanshan Mountain Valley Backdrop + Snaking Ming Granite Great Wall Crest + 4 Watchtower Squares!
+      ctx.fillStyle = "#1f3a25"; ctx.fillRect(mapX + 2, mapY + 2, mapW - 4, mapH - 4);
+      ctx.fillStyle = "#2e4c2e"; ctx.fillRect(mapX + 2, mapY + mapH * 0.12, mapW - 4, mapH * 0.76);
+      // Stone Great Wall Battlement Ribbon
+      ctx.fillStyle = "#d6d3d1"; ctx.strokeStyle = "#78716c"; ctx.lineWidth = 1.6;
+      ctx.fillRect(mapX + 4, mapY + mapH * 0.34, mapW - 8, mapH * 0.32);
+      ctx.strokeRect(mapX + 4, mapY + mapH * 0.34, mapW - 8, mapH * 0.32);
+      // 4 Monumental Ming Watchtowers (北一 / 北四 / 正关台 / 好汉坡)
+      for (const [wxT, tag] of [[640, "北一"], [2040, "北四"], [3040, "正关台"], [4140, "好汉坡"]]) {
+        const tx = toMx(wxT);
+        const ty = mapY + mapH * 0.34;
+        ctx.fillStyle = "#dc2626"; ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.2;
+        ctx.fillRect(tx - 5, ty - 5, 10, 10);
+        ctx.strokeRect(tx - 5, ty - 5, 10, 10);
+        if (Z.drawCrispText) {
+          Z.drawCrispText(ctx, tag, tx, ty - 8, { size: 7.5, align: "center", family: Z.FONT_MONO, color: "#fef08a", outline: null });
+        }
+      }
     } else {
       ctx.fillStyle = "#1e293b"; ctx.fillRect(mapX + 2, mapY + 2, mapW - 4, mapH - 4);
     }
@@ -15319,6 +17097,89 @@
                 draw: () => Z.drawIsoAlcatrazIsland3D(ctx, ox + 640, oz + 540, camX, camZ, time)
               });
             }
+            // === 36 KM HANGZHOU BAY CROSS-SEA BRIDGE (G15 杭州湾跨海大桥): TWIN DIAMOND CABLE-STAYED PYLONS OVER HANGZHOU BAY! ===
+            if (ACTIVE_WORLD && ACTIVE_WORLD.isShanghaiMetro && c === 9 && (r === 9 || r === 10)) {
+              const hbbZ = oz + 520;
+              renderables.push({
+                wx: ox + 640,
+                wz: hbbZ,
+                z: hbbZ,
+                roadLayer: 1,
+                nativeIso: true,
+                draw: () => {
+                  const baseL = Z.projectIso(ox + 576, hbbZ, VIADUCT_DECK_H - 18, camX, camZ);
+                  const baseR = Z.projectIso(ox + 704, hbbZ, VIADUCT_DECK_H - 18, camX, camZ);
+                  const midL  = Z.projectIso(ox + 592, hbbZ, VIADUCT_DECK_H + 110, camX, camZ);
+                  const midR  = Z.projectIso(ox + 688, hbbZ, VIADUCT_DECK_H + 110, camX, camZ);
+                  const apex  = Z.projectIso(ox + 640, hbbZ, VIADUCT_DECK_H + 224, camX, camZ);
+                  ctx.save();
+                  // Fan of silvery-white cable stays anchoring to the N-S bridge deck!
+                  ctx.strokeStyle = "rgba(224, 242, 254, 0.85)";
+                  ctx.lineWidth = 1.6;
+                  for (const dz of [-340, -250, -160, -80, 80, 160, 250, 340]) {
+                    const dkL = Z.projectIso(ox + 586, hbbZ + dz, VIADUCT_DECK_H + 6, camX, camZ);
+                    const dkR = Z.projectIso(ox + 694, hbbZ + dz, VIADUCT_DECK_H + 6, camX, camZ);
+                    ctx.beginPath(); ctx.moveTo(apex.sx, apex.sy + 26); ctx.lineTo(dkL.sx, dkL.sy); ctx.moveTo(apex.sx, apex.sy + 26); ctx.lineTo(dkR.sx, dkR.sy); ctx.stroke();
+                  }
+                  // Iconic White Diamond-Shaped Hangzhou Bay Bridge Cable-Stayed Pylon!
+                  ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 10; ctx.lineCap = "round"; ctx.lineJoin = "round";
+                  ctx.beginPath(); ctx.moveTo(baseL.sx, baseL.sy); ctx.lineTo(midL.sx, midL.sy); ctx.lineTo(apex.sx, apex.sy); ctx.lineTo(midR.sx, midR.sy); ctx.lineTo(baseR.sx, baseR.sy); ctx.stroke();
+                  ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.4; ctx.stroke();
+                  // Crossbar Portal Beam
+                  ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 6.5;
+                  ctx.beginPath(); ctx.moveTo(midL.sx, midL.sy); ctx.lineTo(midR.sx, midR.sy); ctx.stroke();
+                  if (Z.drawRoundedBox && Z.drawCrispText) {
+                    const lbl = r === 9 ? "🌉 杭州湾跨海大桥 • NORTH CHANNEL (36km)" : "🌉 杭州湾跨海大桥 • SOUTH CHANNEL → 前湾/东方神画";
+                    Z.drawRoundedBox(ctx, apex.sx - 126, apex.sy - 28, 252, 22, 6, "rgba(15, 23, 42, 0.90)", "#38bdf8", 1.8);
+                    Z.drawCrispText(ctx, lbl, apex.sx, apex.sy - 13, { size: 10.5, align: "center", color: "#fef08a", outline: null });
+                  }
+                  ctx.restore();
+                }
+              });
+            }
+            // === 胜陆高架快速路 (SHENGLU ELEVATED EXPRESSWAY — CIXI <-> QIANWAN NEW AREA <-> YUYAO/NINGBO): SIGNATURE BOWSTRING VIADUCT ARCH & PORTAL SIGNAGE! ===
+            if (ACTIVE_WORLD && ACTIVE_WORLD.isShanghaiMetro && c === 9 && (r === 12 || r === 14)) {
+              const slZ = oz + 520;
+              renderables.push({
+                wx: ox + 640,
+                wz: slZ,
+                z: slZ,
+                roadLayer: 1,
+                nativeIso: true,
+                draw: () => {
+                  const archL = Z.projectIso(ox + 516, slZ, VIADUCT_DECK_H + 2, camX, camZ);
+                  const archR = Z.projectIso(ox + 764, slZ, VIADUCT_DECK_H + 2, camX, camZ);
+                  const archTop = Z.projectIso(ox + 640, slZ, VIADUCT_DECK_H + 126, camX, camZ);
+                  const deckMid = Z.projectIso(ox + 640, slZ, VIADUCT_DECK_H + 8, camX, camZ);
+                  ctx.save();
+                  // Vertical steel hanger rods connecting bowstring arch to elevated viaduct deck
+                  ctx.strokeStyle = "rgba(186, 230, 253, 0.85)";
+                  ctx.lineWidth = 1.8;
+                  for (const frac of [0.22, 0.36, 0.5, 0.64, 0.78]) {
+                    const rx = ox + 516 + (764 - 516) * frac;
+                    const archH = Math.sin(frac * Math.PI) * 124;
+                    const pBot = Z.projectIso(rx, slZ, VIADUCT_DECK_H + 4, camX, camZ);
+                    const pTop = Z.projectIso(rx, slZ, VIADUCT_DECK_H + archH, camX, camZ);
+                    ctx.beginPath(); ctx.moveTo(pBot.sx, pBot.sy); ctx.lineTo(pTop.sx, pTop.sy); ctx.stroke();
+                  }
+                  // Sleek White & Cerulean Steel Bowstring Viaduct Arch straddling 胜陆高架!
+                  ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 8.5; ctx.lineCap = "round";
+                  ctx.beginPath(); ctx.moveTo(archL.sx, archL.sy); ctx.quadraticCurveTo(archTop.sx, archTop.sy - 24, archR.sx, archR.sy); ctx.stroke();
+                  ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.6; ctx.stroke();
+                  if (Z.drawRoundedBox && Z.drawCrispText) {
+                    const lbl = r === 12
+                      ? "🛣️ 胜陆高架快速路 • 前湾新区 / 东方神画 ↔ 慈溪"
+                      : "🛣️ 胜陆高架快速路 • 慈溪城区 ↔ 余姚 / 宁波";
+                    Z.drawRoundedBox(ctx, archTop.sx - 132, archTop.sy - 30, 264, 22, 6, "rgba(15, 23, 42, 0.92)", "#f59e0b", 1.8);
+                    Z.drawCrispText(ctx, lbl, archTop.sx, archTop.sy - 15, { size: 10.5, align: "center", color: "#fef08a", outline: null });
+                    // Subtle overhead lane shield under arch crown
+                    Z.drawRoundedBox(ctx, deckMid.sx - 44, archTop.sy - 4, 88, 16, 4, "#15803d", "#ffffff", 1.1);
+                    Z.drawCrispText(ctx, "胜陆高架 80", deckMid.sx, archTop.sy + 8, { size: 8.8, align: "center", color: "#ffffff", outline: null });
+                  }
+                  ctx.restore();
+                }
+              });
+            }
             if (isBayGGB) {
               const ggSpanMode = r === 6 ? "south_span" : "north_span";
               const ggTowerZ = oz + (r === 6 ? 420 : 620);
@@ -15880,6 +17741,7 @@
         const wInfo = getDistrictWaterInfo(zone, dist);
         const lmSpec = Z.getZoneLandmarkSpec ? Z.getZoneLandmarkSpec(zone, dist) : null;
         const isOsloBjorkvikaWater = Boolean(lmSpec && lmSpec.style === "oslo_opera" && Z.drawIsoOsloBjorkvikaWaterfront3D);
+        const isVanWaterfrontBay = Boolean(zone.id === 38 && dist.subDistrict && (dist.subDistrict.id === "waterfront_yvr" || dist.subDistrict.id === "coal_harbour") && Z.drawIsoVancouverWaterfront3D);
         const eastWaterfrontMon = Boolean(wInfo && dist.subDistrict && dist.subDistrict.waterfrontEast && Z.drawIsoCityWaterfrontMonument3D)
           ? dist.subDistrict.waterfrontEast
           : null;
@@ -15887,11 +17749,11 @@
           const distFlagCode = (Z.getZoneCountryCode ? Z.getZoneCountryCode(zone) : zone.country) || "CH";
           const pierX = dist.ox + 180;
           const pierZ = dist.oz + 722;
-          const boatX = isOsloBjorkvikaWater || eastWaterfrontMon ? dist.ox + 215 : dist.ox + 1065;
-          const boatZ = isOsloBjorkvikaWater || eastWaterfrontMon ? dist.oz + 1004 : dist.oz + 860;
-          const bKind = isOsloBjorkvikaWater || eastWaterfrontMon || zone.id === 40 || zone.id === 42 || zone.id === 104 || zone.id === 108 ? "sailboat" : "steamer";
-          // On Oslo Bjørvika, the white Carrara marble Opera House peninsula fills the West shore & MUNCH Museum fills the East shore!
-          if (!isOsloBjorkvikaWater) {
+          const boatX = isOsloBjorkvikaWater || isVanWaterfrontBay || eastWaterfrontMon ? dist.ox + 215 : dist.ox + 1065;
+          const boatZ = isOsloBjorkvikaWater || isVanWaterfrontBay || eastWaterfrontMon ? dist.oz + 1004 : dist.oz + 860;
+          const bKind = isOsloBjorkvikaWater || isVanWaterfrontBay || eastWaterfrontMon || zone.id === 40 || zone.id === 42 || zone.id === 104 || zone.id === 108 ? "sailboat" : "steamer";
+          // On Oslo Bjørvika & Downtown Vancouver Waterfront, monumental waterfront convention/opera architecture fills both shores!
+          if (!isOsloBjorkvikaWater && !isVanWaterfrontBay) {
             renderables.push({
               wx: pierX,
               wz: pierZ + 40,
@@ -15995,6 +17857,44 @@
               ctx.restore();
             }
           });
+        } else if (isVanWaterfrontBay) {
+          // 1) MONUMENTAL VANCOUVER CONVENTION CENTRE WEST BUILDING (6-Acre Living Green Roof, Coastal Glass Walls & 2010 Olympic Cauldron on West Burrard Inlet!)
+          const vcX = dist.ox + 20, vcZ = dist.oz + 734, vcW = 378, vcD = 228;
+          renderables.push({
+            wx: vcX + vcW * 0.5,
+            wz: vcZ + vcD * 0.5,
+            z: vcZ + vcD * 0.5,
+            nativeIso: true,
+            draw: () => {
+              const heroBehind = Boolean(
+                p && p.z < vcZ + vcD && p.z > vcZ - 170 && p.x > vcX - 75 && p.x < vcX + vcW + 75 &&
+                Z.getIsoDepth(p.x, p.z) < Z.getIsoDepth(vcX + vcW * 0.5, vcZ + vcD * 0.5)
+              );
+              ctx.save();
+              if (heroBehind) ctx.globalAlpha = 0.42;
+              Z.drawIsoVancouverWaterfront3D(ctx, "convention_west", vcX, vcZ, vcW, vcD, { isNight }, camX, camZ, time);
+              ctx.restore();
+            }
+          });
+          // 2) CANADA PLACE & CONVENTION CENTRE EAST (5 Soaring White Teflon Sails + Pan Pacific Hotel) on Waterfront East OR Harbour Air Seaplane Marina on Coal Harbour!
+          const cpX = dist.ox + 882, cpZ = dist.oz + 734, cpW = 366, cpD = 228;
+          const eastVanKind = dist.subDistrict.id === "coal_harbour" ? "coal_harbour_seaplane" : "canada_place_east";
+          renderables.push({
+            wx: cpX + cpW * 0.5,
+            wz: cpZ + cpD * 0.5,
+            z: cpZ + cpD * 0.5,
+            nativeIso: true,
+            draw: () => {
+              const heroBehind = Boolean(
+                p && p.z < cpZ + cpD && p.z > cpZ - 210 && p.x > cpX - 85 && p.x < cpX + cpW + 85 &&
+                Z.getIsoDepth(p.x, p.z) < Z.getIsoDepth(cpX + cpW * 0.5, cpZ + cpD * 0.5)
+              );
+              ctx.save();
+              if (heroBehind) ctx.globalAlpha = 0.42;
+              Z.drawIsoVancouverWaterfront3D(ctx, eastVanKind, cpX, cpZ, cpW, cpD, { isNight }, camX, camZ, time);
+              ctx.restore();
+            }
+          });
         } else if (lmSpec && lmSpec.placement === "water" && Z.drawCityLandmarkTower) {
           const isGrandHarbor = lmSpec.style === "sydney_opera" || lmSpec.style === "vancouver_sails";
           const lmX = isGrandHarbor ? dist.ox + 168 : dist.ox + 216;
@@ -16076,13 +17976,14 @@
               const isOsloBarcodeBlock = Boolean(b.isOsloBarcodeTower && Z.drawIsoOsloBarcodeBlock3D);
               const isOerlikonHighRise = Boolean(b.isOerlikonTower && Z.drawIsoOerlikonHighRise3D);
               const isAltstettenHighRise = Boolean(b.isAltstettenTower && Z.drawIsoAltstettenHighRise3D);
+              const isVanHighRise = Boolean(b.isVancouverSkyscraper && Z.drawIsoVancouverSkyscraper3D);
               const subBlockLm =
                 dist.subDistrict && dist.subDistrict.blockLandmarks && dist.subDistrict.blockLandmarks[b.corner] && Z.drawIsoFullBlockLandmark3D
                   ? dist.subDistrict.blockLandmarks[b.corner]
                   : b.zoneLandmarkStyle && Z.drawIsoFullBlockLandmark3D
                   ? { style: b.zoneLandmarkStyle, label: b.zoneLandmarkLabel, accent: b.zoneLandmarkAccent || null }
                   : null;
-              const isTallFrontLm = Boolean((b.hasDoor && lmSpec && lmSpec.placement === "nw_front") || isOsloBarcodeBlock || isOerlikonHighRise || isAltstettenHighRise || subBlockLm);
+              const isTallFrontLm = Boolean((b.hasDoor && lmSpec && lmSpec.placement === "nw_front") || isOsloBarcodeBlock || isOerlikonHighRise || isAltstettenHighRise || isVanHighRise || subBlockLm);
               const fadeBehindZ = Math.max(isTallFrontLm ? 260 : 160, Math.round((b.h || 160) * 0.96));
               const heroBehind = Boolean(
                 p &&
@@ -16435,6 +18336,7 @@
                   if (hasFrontLandmark && Z.drawIsoFullBlockLandmark3D) {
                     Z.drawIsoFullBlockLandmark3D(ctx, lmSpec.style, b.x, b.z, b.w, b.d, b.h, {
                       label: lmSpec.label,
+                      hsrSign: dist.subDistrict && dist.subDistrict.hsrSign,
                       doorCenterX: shDoor ? dist.ox + SHOP_DOOR_OX : null,
                       isNight
                     }, camX, camZ, time);
@@ -16495,6 +18397,31 @@
                     wallMat: sfLeft && (sfLeft.kind === "heritage" || sfLeft.kind === "books") ? prof.wallMat : undefined,
                     isNight
                   }, camX, camZ, time);
+                } else if (isVanHighRise) {
+                  // === AUTHENTIC DOWNTOWN VANCOUVER "VANCOUVERISM" EMERALD-GLASS SKYSCRAPER SKYLINE ===
+                  Z.drawIsoVancouverSkyscraper3D(ctx, b.x, b.z, b.w, b.d, b.h, {
+                    kind: b.vanTowerKind,
+                    glassTint: b.vanGlassTint,
+                    label: b.vanTowerLabel,
+                    doorCenterX: b.hasDoor && primaryDoor ? dist.ox + SHOP_DOOR_OX : null,
+                    isNight
+                  }, camX, camZ, time);
+                  if (b.hasDoor && primaryDoor && Z.drawIsoArchedEntrance) {
+                    const door = primaryDoor;
+                    const dX = dist.ox + SHOP_DOOR_OX;
+                    const dZ = dist.oz + SHOP_DOOR_OZ;
+                    const isN = Boolean(nearDoor && nearDoor.shopId === door.shopId);
+                    Z.drawIsoArchedEntrance(ctx, dX, dZ, 54, 44, {
+                      label: door.label,
+                      modernAirport: true,
+                      accentColor: door.awning || "#0d9488",
+                      badgeColor: door.awning || "#0f172a",
+                      openRatio: 0,
+                      isNear: isN,
+                      prompt: loc({ en: "▲ ENTER TOWER LOBBY [E]", de: "▲ TURM BETRETEN [E]", zh: "▲ 步入高楼大堂 [E]" }),
+                      time
+                    }, camX, camZ);
+                  }
                 } else if (isAltstettenHighRise) {
                   // === AUTHENTIC ZÜRICH ALTSTETTEN HIGH-RISE SKYLINE (VULCANO I/II/III 80m BY DOMINIQUE PERRAULT, WEST-LINK, BASLERPARK, LABITZKE & YOND!) ===
                   Z.drawIsoAltstettenHighRise3D(ctx, b.x, b.z, b.w, b.d, b.h, {
@@ -16585,6 +18512,7 @@
                     Z.drawIsoFullBlockLandmark3D(ctx, lmSpec.style, b.x, b.z, b.w, b.d, b.h, {
                       label: lmSpec.label,
                       accent: lmSpec.accent,
+                      hsrSign: dist.subDistrict && dist.subDistrict.hsrSign,
                       doorCenterX: primaryDoor ? dist.ox + SHOP_DOOR_OX : null,
                       isNight
                     }, camX, camZ, time);
@@ -16610,7 +18538,9 @@
                       "barcelona_torre_glories", "barcelona_camp_nou",
                       "sydney_tower_eye", "oslo_holmenkollen", "milan_bosco_verticale", "milan_san_siro",
                       "salesforce_tower", "apple_park", "googleplex", "nvidia_hq", "meta_hq", "tesla_hq",
-                      "toronto_cn", "auckland_sky", "cern_globe", "sf_ai_tower", "oslo_opera", "brussels_atomium"
+                      "toronto_cn", "auckland_sky", "cern_globe", "sf_ai_tower", "oslo_opera", "brussels_atomium",
+                      "frankfurt_mainhattan", "frankfurt_ecb", "berlin_fernsehturm", "berlin_sony_center",
+                      "osaka_umeda_sky", "osaka_abeno_harukas", "kyoto_tower", "busan_haeundae_lct"
                     ]);
                     const isModGlassLm = MODERN_GLASS_LM.has(lmSpec.style);
                     Z.drawIsoArchedEntrance(ctx, dX, dZ, isModGlassLm ? 74 : 78, isModGlassLm ? 52 : 70, {
@@ -16819,6 +18749,33 @@
                       shadow: false,
                       relief: false
                     }, camX, camZ);
+                  }
+                  // Authentic Global City Street-View Storefront Marquee Fascia Signs (with Night Neon Glow!) on SW & SE blocks!
+                  const globSf = dist.subDistrict && dist.subDistrict.storefronts;
+                  if (globSf && Z.projectIso && Z.drawRoundedBox && Z.drawCrispText) {
+                    const sfA = b.corner === "sw" ? globSf.swLeft : globSf.seLeft;
+                    const sfB = b.corner === "sw" ? globSf.swRight : globSf.seRight;
+                    const drawFascia = (fx, fz, fy, sfObj) => {
+                      if (!sfObj || !sfObj.label) return;
+                      const pt = Z.projectIso(fx, fz, fy, camX, camZ);
+                      if (pt.sx < -120 || pt.sx > 1400 || pt.sy < -60 || pt.sy > 780) return;
+                      const txt = String(sfObj.label).slice(0, 22);
+                      const pw = Math.max(88, Math.min(168, txt.length * 6.4 + 16));
+                      ctx.save();
+                      if (isNight) {
+                        ctx.globalAlpha = 0.24;
+                        ctx.fillStyle = sfObj.color || "#38bdf8";
+                        ctx.beginPath();
+                        ctx.ellipse(pt.sx, pt.sy, pw * 0.56, 16, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.globalAlpha = 1;
+                      }
+                      Z.drawRoundedBox(ctx, pt.sx - pw * 0.5, pt.sy - 9.5, pw, 19, 4.5, isNight ? "rgba(9, 13, 22, 0.92)" : (sfObj.color || "#0f172a"), isNight ? (sfObj.color || "#fde047") : "#fef08a", isNight ? 1.8 : 1.3);
+                      Z.drawCrispText(ctx, txt, pt.sx, pt.sy + 3.6, { size: 9.2, align: "center", family: Z.FONT_MONO, color: isNight ? "#fef08a" : "#ffffff", outline: null });
+                      ctx.restore();
+                    };
+                    drawFascia(b.x + splitLeft * 0.5, b.z + 4, 34, sfA);
+                    drawFascia(b.x + splitLeft + splitRight * 0.5, b.z + 14, 34, sfB);
                   }
                   }
                 } else {
@@ -17755,12 +19712,12 @@
     const isShanghai = Boolean(ACTIVE_WORLD && ACTIVE_WORLD.isShanghaiMetro);
     const isMultiCity = Boolean(ACTIVE_WORLD && (ACTIVE_WORLD.isShanghaiMetro || ACTIVE_WORLD.isMultiDistrictCity));
     const toMx = isShanghai
-      ? (wx) => mapX + Math.max(4, Math.min(mapW - 4, (0.14 + 0.72 * (wx / WORLD_W)) * mapW))
+      ? (wx) => mapX + Math.max(4, Math.min(mapW - 4, (0.05 + 0.90 * (wx / WORLD_W)) * mapW))
       : isMultiCity
       ? (wx) => mapX + Math.max(6, Math.min(mapW - 6, (0.04 + 0.92 * (wx / WORLD_W)) * mapW))
       : (wx) => mapX + Math.max(2, Math.min(mapW - 2, (wx / WORLD_W) * mapW));
     const toMy = isShanghai
-      ? (wz) => mapY + Math.max(4, Math.min(mapH - 4, (0.24 + 0.56 * (wz / WORLD_H)) * mapH))
+      ? (wz) => mapY + Math.max(4, Math.min(mapH - 4, (0.09 + 0.86 * (wz / WORLD_H)) * mapH))
       : isMultiCity
       ? (wz) => mapY + Math.max(6, Math.min(mapH - 6, (0.06 + 0.88 * (wz / WORLD_H)) * mapH))
       : (wz) => mapY + Math.max(2, Math.min(mapH - 2, (wz / WORLD_H) * mapH));
@@ -17807,10 +19764,12 @@
     );
 
     if (isShanghai) {
-      // === TRUE-SHAPE GEOGRAPHIC SHANGHAI SILHOUETTE MINIMAP! ===
-      // Real Yangtze Estuary (长江口), Chongming Island (崇明岛), Changxing (长兴岛) & Hengsha (横沙岛),
-      // Sweeping Pudong / Nanhui Peninsula + Dishui Lake (滴水湖), Hangzhou Bay (杭州湾), East China Sea (东海),
-      // Dianshan Lake (淀山湖), S-Curving Huangpu River (黄浦江), Suzhou Creek (苏州河) & Organic Rounded Ring Expressways!
+      // === TRUE-GEOGRAPHY YANGTZE RIVER DELTA (长三角 • 沪杭甬: 上海 + 杭州 + 宁波) SILHOUETTE MINIMAP! ===
+      // North: Shanghai (崇明岛 + 黄浦江 + 4 Rings + 申字形 + 22 Metro Lines + 7 HSR)
+      // Middle: Hangzhou Bay (杭州湾) + 36 km Hangzhou Bay Cross-Sea Bridge (杭州湾跨海大桥)
+      // Southwest: Hangzhou (西湖 + 钱塘江 + 13 Metro Lines + 阿里/DeepSeek/网易 + HGH)
+      // Southeast: Ningbo (三江口 + 东钱湖 + 9 Metro Lines + 舟山港 + NGB)
+      // Intercity Spine: 沪杭高铁 (9站) & 杭甬高铁 (7站)!
       Z.drawRoundedBox(ctx, mapX, mapY, mapW, mapH, 5, "#0c4a6e", "#38bdf8", 1.2);
       ctx.save();
       ctx.beginPath();
@@ -17831,138 +19790,83 @@
           else ctx.lineTo(x, y);
         }
         ctx.closePath();
-        if (fill) {
-          ctx.fillStyle = fill;
-          ctx.fill();
-        }
-        if (stroke) {
-          ctx.strokeStyle = stroke;
-          ctx.lineWidth = lw;
-          ctx.stroke();
-        }
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
       };
 
-      // 1. Neighboring Jiangsu / Zhejiang Mainland Backdrop (West & NW of Shanghai)
-      drawPoly(
-        [[0.0, 0.0], [0.29, 0.0], [0.22, 0.24], [0.17, 0.32], [0.08, 0.56], [0.14, 0.67], [0.24, 0.88], [0.34, 0.91], [0.26, 1.0], [0.0, 1.0]],
-        "#172922",
-        null
-      );
-
-      // 2. Iconic Real Mainland Shanghai Silhouette (Jiading/Baoshan -> Wusongkou -> Pudong/PVG Bulge -> Nanhui Tip -> Fengxian/Jinshan Hangzhou Bay -> Qingpu/Dianshan Lake!)
-      const SH_MAINLAND = [
-        [0.21, 0.24], [0.32, 0.20], [0.44, 0.24], [0.55, 0.26], [0.69, 0.32],
-        [0.80, 0.44], [0.87, 0.54], [0.88, 0.65], [0.86, 0.78], [0.74, 0.83],
-        [0.54, 0.86], [0.34, 0.91], [0.24, 0.88], [0.22, 0.77], [0.14, 0.67],
-        [0.08, 0.56], [0.14, 0.44], [0.17, 0.32]
+      // 1. Real Yangtze River Delta Mainland Coastline wrapping Shanghai (North), Jiaxing/Hangzhou (SW around Hangzhou Bay funnel),
+      //    Qianwan/Cixi South-Shore Peninsula (前湾新区/湿地公园/慈溪) & Shaoxing/Ningbo Peninsula (SE)!
+      const YRD_MAINLAND = [
+        [0.0, 0.0], [0.28, 0.0], [0.46, 0.08], [0.64, 0.17], [0.71, 0.30], [0.66, 0.43],
+        [0.54, 0.45], [0.34, 0.46], [0.27, 0.56], [0.33, 0.65], [0.46, 0.65],
+        [0.52, 0.60], [0.66, 0.60], [0.71, 0.66], [0.85, 0.72], [0.92, 0.80], [0.91, 0.95], [0.74, 1.0], [0.0, 1.0]
       ];
-      drawPoly(SH_MAINLAND, "#244c37", "#eab308", 1.5);
+      drawPoly(YRD_MAINLAND, "#244c37", "#eab308", 1.4);
+      // Hangzhou Bay National Wetland Park (杭州湾湿地公园) emerald coastal reed-marsh patch on Qianwan NW tip!
+      ctx.fillStyle = "#14b8a6";
+      ctx.beginPath(); ctx.ellipse(cellCx(8.0), cellCy(11.0), 5.2, 3.0, -0.15, 0, Math.PI * 2); ctx.fill();
 
-      // 3. Iconic Yangtze Estuary Islands: Chongming Island (崇明岛), Changxing Island (长兴岛) & Hengsha Island (横沙岛)!
-      const CHONGMING_ISLAND = [
-        [0.29, 0.05], [0.44, 0.04], [0.60, 0.08], [0.74, 0.14], [0.82, 0.20],
-        [0.75, 0.23], [0.61, 0.17], [0.46, 0.13], [0.33, 0.10], [0.27, 0.07]
-      ];
-      const CHANGXING_ISLAND = [[0.55, 0.20], [0.66, 0.22], [0.72, 0.25], [0.67, 0.27], [0.57, 0.24]];
-      const HENGSHA_ISLAND = [[0.75, 0.25], [0.81, 0.26], [0.82, 0.30], [0.76, 0.30]];
-      drawPoly(CHONGMING_ISLAND, "#2a583f", "#eab308", 1.2);
-      drawPoly(CHANGXING_ISLAND, "#2a583f", "#eab308", 1.0);
-      drawPoly(HENGSHA_ISLAND, "#2a583f", "#eab308", 0.9);
+      // 2. Yangtze Estuary Islands: Chongming (崇明岛), Changxing & Hengsha!
+      drawPoly([[0.22, 0.02], [0.40, 0.015], [0.56, 0.035], [0.65, 0.07], [0.56, 0.09], [0.38, 0.055], [0.24, 0.035]], "#2a583f", "#eab308", 1.0);
+      drawPoly([[0.48, 0.08], [0.58, 0.10], [0.56, 0.12], [0.47, 0.10]], "#2a583f", "#eab308", 0.8);
 
-      // G40 Shanghai Yangtze River Tunnel-Bridge (上海长江隧桥: Pudong -> Changxing -> Chongming!)
-      ctx.strokeStyle = "rgba(226, 232, 240, 0.65)";
-      ctx.lineWidth = 1.1;
-      ctx.setLineDash([2.5, 2]);
+      // 3. Key Delta Waterbodies: Huangpu River (黄浦江), West Lake (西湖), Qiantang River (钱塘江), Sanjiangkou (三江口), Dishui Lake (滴水湖) & Dongqian Lake (东钱湖)!
+      ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 3.2; ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(pxAt(0.65), pyAt(0.32));
-      ctx.lineTo(pxAt(0.64), pyAt(0.24));
-      ctx.lineTo(pxAt(0.66), pyAt(0.16));
+      ctx.moveTo(cellCx(1.5), cellCy(5.5));
+      ctx.quadraticCurveTo(cellCx(4.2), cellCy(5.8), cellCx(4.65), cellCy(3.2));
+      ctx.lineTo(cellCx(4.5), cellCy(0.3));
+      ctx.stroke(); // 黄浦江
+      // Qiantang River flowing NE from Hangzhou into Hangzhou Bay!
+      ctx.lineWidth = 3.0;
+      ctx.beginPath();
+      ctx.moveTo(cellCx(0.8), cellCy(13.8));
+      ctx.quadraticCurveTo(cellCx(2.8), cellCy(12.6), cellCx(4.6), cellCy(11.6));
+      ctx.lineTo(cellCx(5.6), cellCy(10.6));
       ctx.stroke();
-      ctx.setLineDash([]);
+      // West Lake (西湖), Dishui Lake (滴水湖) & Dongqian Lake (东钱湖)
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath(); ctx.ellipse(cellCx(1.0), cellCy(12.0), 4.0, 3.0, 0, 0, Math.PI * 2); ctx.fill(); // 西湖
+      ctx.beginPath(); ctx.arc(cellCx(8.0), cellCy(6.0), 2.5, 0, Math.PI * 2); ctx.fill(); // 滴水湖
+      ctx.beginPath(); ctx.ellipse(cellCx(12.3), cellCy(16.3), 3.4, 2.4, 0.2, 0, Math.PI * 2); ctx.fill(); // 东钱湖
 
-      // 4. Dianshan Lake (淀山湖 West) & Circular Dishui Lake (滴水湖 Lingang SE)!
-      ctx.fillStyle = "#0284c7";
-      ctx.strokeStyle = "rgba(186, 230, 253, 0.7)";
-      ctx.lineWidth = 0.8;
-      ctx.beginPath();
-      ctx.ellipse(pxAt(0.115), pyAt(0.555), 6.5, 4.2, -0.35, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(pxAt(0.825), pyAt(0.745), 3.4, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-
-      // 5. Real S-Curving Huangpu River (黄浦江: Songjiang -> Minhang -> Expo -> Bund/Lujiazui Bend -> Yangpu -> Wusongkou!)
-      ctx.strokeStyle = "#0284c7";
-      ctx.lineWidth = 5.4;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-      ctx.moveTo(pxAt(0.18), pyAt(0.71));
-      ctx.bezierCurveTo(pxAt(0.32), pyAt(0.76), pxAt(0.45), pyAt(0.76), pxAt(0.465), pyAt(0.62));
-      ctx.bezierCurveTo(pxAt(0.475), pyAt(0.54), pxAt(0.468), pyAt(0.49), pxAt(0.468), pyAt(0.46));
-      ctx.bezierCurveTo(pxAt(0.472), pyAt(0.39), pxAt(0.495), pyAt(0.34), pxAt(0.445), pyAt(0.24));
-      ctx.stroke();
-      ctx.strokeStyle = "rgba(186, 230, 253, 0.65)";
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-
-      // Suzhou Creek (苏州河: Dianshan Lake -> Hongqiao -> Jing'an -> Waibaidu Bridge / Bund!)
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(pxAt(0.125), pyAt(0.55));
-      ctx.quadraticCurveTo(pxAt(0.28), pyAt(0.48), pxAt(0.465), pyAt(0.455));
-      ctx.stroke();
-
-      // 6. ALL 4 TRUE CONCENTRIC SHANGHAI RING EXPRESSWAYS (G1503 上海绕城高速/郊环, S20 外环高速, 中环高架, 内环高架)
-      //    + THE ICONIC SHANGHAI "申字形" CROSS-CITY ELEVATED EXPRESSWAYS (延安高架 E-W & 南北高架 N-S + 延安东路立交九龙柱)!
+      // 4. ALL 4 SHANGHAI CONCENTRIC RING EXPRESSWAYS (G1503 绕城, S20 外环, 中环, 内环) + "申字形" (延安高架 & 南北高架) + HANGZHOU BAY CROSS-SEA BRIDGE (36km)!
       const drawRoundedLoop = (x0, y0, x1, y1, rad, col, lw, dash = null) => {
-        const r = Math.min(rad, (x1 - x0) * 0.42, (y1 - y0) * 0.42);
+        const r = Math.min(rad, Math.max(2, (x1 - x0) * 0.35), Math.max(2, (y1 - y0) * 0.35));
         const trace = () => {
           ctx.beginPath();
-          ctx.moveTo(x0 + r, y0);
-          ctx.lineTo(x1 - r, y0);
-          ctx.quadraticCurveTo(x1, y0, x1, y0 + r);
-          ctx.lineTo(x1, y1 - r);
-          ctx.quadraticCurveTo(x1, y1, x1 - r, y1);
-          ctx.lineTo(x0 + r, y1);
-          ctx.quadraticCurveTo(x0, y1, x0, y1 - r);
-          ctx.lineTo(x0, y0 + r);
-          ctx.quadraticCurveTo(x0, y0, x0 + r, y0);
+          ctx.moveTo(x0 + r, y0); ctx.lineTo(x1 - r, y0); ctx.quadraticCurveTo(x1, y0, x1, y0 + r);
+          ctx.lineTo(x1, y1 - r); ctx.quadraticCurveTo(x1, y1, x1 - r, y1);
+          ctx.lineTo(x0 + r, y1); ctx.quadraticCurveTo(x0, y1, x0, y1 - r);
+          ctx.lineTo(x0, y0 + r); ctx.quadraticCurveTo(x0, y0, x0 + r, y0);
           ctx.closePath();
         };
         if (dash) ctx.setLineDash(dash);
-        trace();
-        ctx.strokeStyle = "rgba(9, 13, 22, 0.88)";
-        ctx.lineWidth = lw + 1.8;
-        ctx.stroke();
-        trace();
-        ctx.strokeStyle = col;
-        ctx.lineWidth = lw;
-        ctx.stroke();
+        trace(); ctx.strokeStyle = "rgba(9, 13, 22, 0.85)"; ctx.lineWidth = lw + 1.4; ctx.stroke();
+        trace(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke();
         if (dash) ctx.setLineDash([]);
       };
-      // (a) G1503 上海绕城高速 (郊环 — 4th Outermost Ring wrapping Baoshan/Jiading/Qingpu/Songjiang/Jinshan/Lingang/Pudong East!)
-      drawRoundedLoop(cellCx(0.05), cellCy(-0.12), cellCx(9.35), cellCy(7.15), 28, "#10b981", 1.9, [5.5, 2.2]);
-      // (b) S20 外环高速 (3rd Ring), 中环高架 (2nd Ring), 内环高架 (1st Ring)
-      drawRoundedLoop(cellCx(1), cellCy(0.18), cellCx(8.1), cellCy(6.55), 22, "#22c55e", 1.65);
-      drawRoundedLoop(cellCx(2), cellCy(1), cellCx(7), cellCy(6), 17, "#f59e0b", 1.5);
-      drawRoundedLoop(cellCx(3), cellCy(2), cellCx(6), cellCy(5), 12, "#38bdf8", 1.5);
+      drawRoundedLoop(cellCx(0.05), cellCy(0.0), cellCx(9.1), cellCy(7.0), 14, "#10b981", 1.5, [4.0, 2.0]); // G1503
+      drawRoundedLoop(cellCx(1), cellCy(0.25), cellCx(8.1), cellCy(6.4), 11, "#22c55e", 1.35);             // S20 外环
+      drawRoundedLoop(cellCx(2), cellCy(1), cellCx(7), cellCy(6), 9, "#f59e0b", 1.25);                     // 中环
+      drawRoundedLoop(cellCx(3), cellCy(2), cellCx(6), cellCy(5), 6, "#38bdf8", 1.25);                     // 内环
 
-      // (c) SHANGHAI "申字形" CROSS-CITY ELEVATED EXPRESSWAYS: 延安高架 (Bold Golden-Yellow E-W) & 南北高架 (Bold Coral-Orange N-S) + S1 迎宾高速!
       const drawBoldHwy = (x0, y0, x1, y1, col, lw) => {
         ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
-        ctx.strokeStyle = "rgba(9, 13, 22, 0.88)"; ctx.lineWidth = lw + 1.8; ctx.stroke();
+        ctx.strokeStyle = "rgba(9, 13, 22, 0.85)"; ctx.lineWidth = lw + 1.5; ctx.stroke();
         ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke();
       };
-      drawBoldHwy(cellCx(0), cellCy(3), cellCx(8.1), cellCy(3), "#facc15", 2.0); // 延安高架 (虹桥 -> 静安 -> 延安立交 -> 陆家嘴 -> 张江)
-      drawBoldHwy(cellCx(4), cellCy(0), cellCx(4), cellCy(7.15), "#fb923c", 2.0); // 南北高架 (共和新路 -> 虹口 -> 延安立交 -> 卢浦/徐浦大桥)
-      drawBoldHwy(cellCx(6), cellCy(4), cellCx(10), cellCy(4), "#38bdf8", 1.4);  // S1 迎宾高速 (龙阳路 -> 东方枢纽 -> 浦东机场 PVG)
-      // Glowing Golden Interchange Node at 延安东路立交桥 ("九龙柱", where 延安高架 × 南北高架 intersect!)
-      ctx.fillStyle = "#fde047"; ctx.strokeStyle = "#b91c1c"; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.arc(cellCx(4), cellCy(3), 3.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      drawBoldHwy(cellCx(0), cellCy(3), cellCx(8.1), cellCy(3), "#facc15", 1.7);  // 延安高架
+      drawBoldHwy(cellCx(4), cellCy(0), cellCx(4), cellCy(7.0), "#fb923c", 1.7);  // 南北高架
+      drawBoldHwy(cellCx(6), cellCy(4), cellCx(10), cellCy(4), "#38bdf8", 1.2);   // S1 迎宾高速
+      // Iconic 36 km Hangzhou Bay Cross-Sea Bridge (G15 杭州湾跨海大桥) & 胜陆高架快速路 (前湾新区↔慈溪↔余姚/宁波)!
+      drawBoldHwy(cellCx(1), cellCy(9), cellCx(9), cellCy(9), "#38bdf8", 1.4);
+      drawBoldHwy(cellCx(9), cellCy(7), cellCx(9), cellCy(11), "#fde047", 2.1);      // 杭州湾跨海大桥 -> 前湾新区
+      drawBoldHwy(cellCx(9), cellCy(11), cellCx(9), cellCy(15), "#fb923c", 2.0);     // 胜陆高架快速路 (前湾↔慈溪↔庄桥)
+      drawBoldHwy(cellCx(9), cellCy(13), cellCx(8), cellCy(13), "#fb923c", 1.6);     // 胜陆高架西联
+      drawBoldHwy(cellCx(8), cellCy(13), cellCx(8), cellCy(15), "#fb923c", 1.6);     // 胜陆高架南延 -> 余姚北/G92
 
-      // 7. COMPLETE 22-LINE SHANGHAI METRO LINEMAP OVERLAY (ALL 22 Official Shanghai_Metro_Linemap.svg Lines: M1–M18, Closed Line 4 Purple Ring, Pujiang Line, Jinshan Rail, Airport Link & Maglev 431!)
+      // 5. ALL 46 YANGTZE RIVER DELTA TRANSIT LINES (22 Shanghai + 13 Hangzhou + 9 Ningbo + 沪杭高铁 + 杭甬高铁)!
       const shLines = ACTIVE_WORLD.metroLines || [];
       const shById = ACTIVE_WORLD.districtBySubId || {};
       ctx.save();
@@ -17970,12 +19874,11 @@
       ctx.lineJoin = "round";
       for (let li = 0; li < shLines.length; li++) {
         const ln = shLines[li];
+        if (ln.isCoachLine) continue;
         const dList = ln.districts || [];
         if (dList.length < 2) continue;
-        // Subtle parallel ribbon offset so shared inner-ring trunks fan out clearly like Shanghai_Metro_Linemap.svg!
-        const offIdx = (li % 7) - 3;
-        const ox = offIdx * 0.85;
-        const oy = ((li % 5) - 2) * 0.85;
+        const ox = ((li % 5) - 2) * 0.65;
+        const oy = ((li % 3) - 1) * 0.65;
         ctx.beginPath();
         let started = false;
         for (let si = 0; si < dList.length; si++) {
@@ -17983,55 +19886,58 @@
           if (!dd) continue;
           const sx = toMx(dd.cx) + ox;
           const sy = toMy(dd.cz) + oy;
-          if (!started) {
-            ctx.moveTo(sx, sy);
-            started = true;
-          } else {
-            ctx.lineTo(sx, sy);
-          }
+          if (!started) { ctx.moveTo(sx, sy); started = true; } else { ctx.lineTo(sx, sy); }
         }
         if (!started) continue;
         if (ln.isMaglev) {
           ctx.setLineDash([]);
-          ctx.strokeStyle = "rgba(9, 13, 22, 0.85)"; ctx.lineWidth = 3.6; ctx.stroke();
-          ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 2.2; ctx.stroke();
+          ctx.strokeStyle = "rgba(9, 13, 22, 0.85)"; ctx.lineWidth = 3.0; ctx.stroke();
+          ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 1.8; ctx.stroke();
+        } else if (ln.isHsrLine) {
+          ctx.setLineDash([4.5, 2.0]);
+          ctx.strokeStyle = "rgba(9, 13, 22, 0.85)"; ctx.lineWidth = 3.1; ctx.stroke();
+          ctx.strokeStyle = ln.color; ctx.lineWidth = 1.9; ctx.stroke();
         } else if (ln.isExpress) {
-          ctx.setLineDash(ln.isSuburbanRail ? [4.0, 2.2] : [3.2, 1.8]);
-          ctx.strokeStyle = ln.color; ctx.lineWidth = 1.65; ctx.stroke();
+          ctx.setLineDash([3.0, 1.8]);
+          ctx.strokeStyle = ln.color; ctx.lineWidth = 1.35; ctx.stroke();
         } else {
           ctx.setLineDash([]);
-          ctx.strokeStyle = ln.color;
-          ctx.lineWidth = ln.isLoop ? 1.75 : 1.15;
-          ctx.stroke();
+          ctx.strokeStyle = ln.color; ctx.lineWidth = ln.isLoop ? 1.45 : 0.95; ctx.stroke();
         }
       }
       ctx.setLineDash([]);
       ctx.restore();
 
-      // 8. Geographic Labels (崇明岛, 长江口, 东海, 杭州湾, 滴水湖) + ALL 6 Official Shanghai Expressway Shields (G1503 绕城, S20 外环, 中环, 内环, 延安高架, 南北高架, 磁浮431)!
+      // 6. Geographic Labels (崇明岛, 东海, 杭州湾, 杭州西湖, 宁波三江口) + ALL 6 Shanghai Expressway Shields + Hangzhou Bay Bridge & HSR Shields!
       if (Z.drawCrispText) {
-        Z.drawCrispText(ctx, "崇明岛", pxAt(0.55), pyAt(0.115), { size: 6.4, align: "center", family: Z.FONT_MONO, color: "#fef08a", outline: "rgba(9, 13, 22, 0.85)", outlineWidth: 1.6 });
-        Z.drawCrispText(ctx, "长江口", pxAt(0.88), pyAt(0.16), { size: 5.8, align: "center", family: Z.FONT_MONO, color: "rgba(186, 230, 253, 0.85)", outline: null });
-        Z.drawCrispText(ctx, "东海", pxAt(0.94), pyAt(0.50), { size: 6.4, align: "center", family: Z.FONT_MONO, color: "rgba(186, 230, 253, 0.88)", outline: null });
-        Z.drawCrispText(ctx, "杭州湾", pxAt(0.68), pyAt(0.955), { size: 6.2, align: "center", family: Z.FONT_MONO, color: "rgba(186, 230, 253, 0.88)", outline: null });
+        Z.drawCrispText(ctx, "崇明岛", pxAt(0.42), pyAt(0.05), { size: 5.8, align: "center", family: Z.FONT_MONO, color: "#fef08a", outline: "rgba(9, 13, 22, 0.85)", outlineWidth: 1.4 });
+        Z.drawCrispText(ctx, "东海", pxAt(0.90), pyAt(0.30), { size: 6.0, align: "center", family: Z.FONT_MONO, color: "rgba(186, 230, 253, 0.88)", outline: null });
+        Z.drawCrispText(ctx, "杭州湾", cellCx(6.8), cellCy(9.4), { size: 6.2, align: "center", family: Z.FONT_MONO, color: "rgba(186, 230, 253, 0.92)", outline: null });
+        Z.drawCrispText(ctx, "杭州 • 西湖", cellCx(2.0), cellCy(15.0), { size: 6.0, align: "center", family: Z.FONT_MONO, color: "#fef08a", outline: "rgba(9, 13, 22, 0.9)", outlineWidth: 1.5 });
+        Z.drawCrispText(ctx, "宁波 • 三江口", cellCx(11.8), cellCy(17.2), { size: 6.0, align: "center", family: Z.FONT_MONO, color: "#7dd3fc", outline: "rgba(9, 13, 22, 0.9)", outlineWidth: 1.5 });
       }
       if (Z.drawRoundedBox && Z.drawCrispText) {
         const drawShBadge = (bx0, by0, txt, bg, topStripe = null, borderCol = "#f8fafc") => {
-          const bw = Math.max(20, txt.length * 5.2 + 7);
-          Z.drawRoundedBox(ctx, bx0 - bw * 0.5, by0 - 4.8, bw, 9.6, 2.2, bg, borderCol, 0.9);
+          const bw = Math.max(18, txt.length * 4.9 + 6);
+          Z.drawRoundedBox(ctx, bx0 - bw * 0.5, by0 - 4.4, bw, 8.8, 2.0, bg, borderCol, 0.85);
           if (topStripe) {
             ctx.fillStyle = topStripe;
-            ctx.fillRect(bx0 - bw * 0.5 + 1.2, by0 - 4.0, bw - 2.4, 2.1);
+            ctx.fillRect(bx0 - bw * 0.5 + 1.0, by0 - 3.6, bw - 2.0, 1.8);
           }
-          Z.drawCrispText(ctx, txt, bx0, by0 + 2.6, { size: 5.4, align: "center", family: Z.FONT_MONO, color: "#ffffff", outline: null });
+          Z.drawCrispText(ctx, txt, bx0, by0 + 2.4, { size: 5.0, align: "center", family: Z.FONT_MONO, color: "#ffffff", outline: null });
         };
-        drawShBadge(cellCx(2.1), cellCy(7.05), "G1503 绕城", "#15803d", "#dc2626");
-        drawShBadge(cellCx(6.6), cellCy(0.15), "S20 外环", "#15803d", "#eab308");
-        drawShBadge(cellCx(6.5), cellCy(1.0), "中环", "#b45309");
-        drawShBadge(cellCx(5.6), cellCy(2.0), "内环", "#0284c7");
-        drawShBadge(cellCx(1.25), cellCy(2.68), "延安高架", "#1d4ed8", null, "#facc15");
-        drawShBadge(cellCx(4.15), cellCy(6.85), "南北高架", "#1d4ed8", null, "#fb923c");
-        drawShBadge(cellCx(7.8), cellCy(4) - 9, "磁浮431", "#0e7490");
+        drawShBadge(cellCx(2.2), cellCy(7.1), "G1503 绕城", "#15803d", "#dc2626");
+        drawShBadge(cellCx(6.6), cellCy(0.25), "S20 外环", "#15803d", "#eab308");
+        drawShBadge(cellCx(6.6), cellCy(1.2), "中环", "#b45309");
+        drawShBadge(cellCx(5.6), cellCy(2.1), "内环", "#0284c7");
+        drawShBadge(cellCx(1.3), cellCy(2.6), "延安高架", "#1d4ed8", null, "#facc15");
+        drawShBadge(cellCx(4.2), cellCy(6.4), "南北高架", "#1d4ed8", null, "#fb923c");
+        drawShBadge(cellCx(8.6), cellCy(3.6), "磁浮431", "#0e7490");
+        drawShBadge(cellCx(11.3), cellCy(9.5), "杭州湾跨海大桥", "#0369a1", null, "#fde047");
+        drawShBadge(cellCx(11.8), cellCy(11.2), "前湾•东方神画", "#991b1b", null, "#fde047");
+        drawShBadge(cellCx(6.4), cellCy(11.2), "湿地公园", "#0f766e", null, "#5eead4");
+        drawShBadge(cellCx(11.6), cellCy(13.0), "胜陆高架•慈溪", "#c2410c", null, "#fde047");
+        drawShBadge(cellCx(6.0), cellCy(16.6), "沪杭甬高铁", "#b91c1c", null, "#fef08a");
       }
       ctx.restore();
     } else if (ACTIVE_WORLD.isBeijingMetro) {
@@ -20249,12 +22155,58 @@
     const lines = getCityMetroLines(zoneId);
     if (!lines.length) return null;
     if (zoneId === 24) {
+      const reg = WORLD_REGIONS.city_24;
+      const fromD = reg && reg.districtBySubId ? reg.districtBySubId[fromSubId] : null;
+      const toD   = reg && reg.districtBySubId ? reg.districtBySubId[toSubId] : null;
+      const fromSp = fromD && fromD.subDistrict;
+      const toSp   = toD && toD.subDistrict;
+
+      // 1) Bus-Only Stations (前湾新区•东方神画 / 杭州湾湿地公园): STRICTLY Coach / Shuttle Bus ONLY (NEVER Metro or HSR!)
+      if ((fromSp && fromSp.isBusOnly) || (toSp && toSp.isBusOnly)) {
+        const localShuttle = lines.find((l) => l.code === "COACH_QW" && l.districts.includes(fromSubId) && l.districts.includes(toSubId));
+        if (localShuttle) return localShuttle;
+        const directCoach = lines.find((l) => l.isCoachLine && l.districts.includes(fromSubId) && l.districts.includes(toSubId));
+        return directCoach || lines.find((l) => l.code === "COACH_YRD") || null;
+      }
+
+      const fromReg = (fromSp && fromSp.metroRegion) || "SH";
+      const toReg   = (toSp && toSp.metroRegion) || "SH";
+      const isHangHai =
+        (fromSubId === "haining_west" && toSubId === "linping_south") ||
+        (fromSubId === "linping_south" && toSubId === "haining_west");
+      if (isHangHai) {
+        return lines.find((l) => l.code === "HH") || lines[0];
+      }
+
+      // 2) Cross-City Travel (Shanghai <-> Hangzhou <-> Ningbo / HSR Corridor):
+      //    - Real HSR Station <-> Real HSR Station -> High-Speed Rail (HHG / HYG / TSJYG)!
+      //    - Coach Terminal <-> Coach Terminal (non-HSR) -> Long-Distance Coach (COACH_YRD)!
+      //    - Local Metro <-> Different City Metro (e.g. 陆家嘴 <-> 西湖): STRICTLY NULL (NO direct metro between cities!)
+      if (fromReg !== toReg || fromReg === "HSR" || toReg === "HSR") {
+        if (fromSp && toSp && fromSp.isHsrStation && toSp.isHsrStation) {
+          const directHsr = lines.find((l) => l.isHsrLine && l.districts.includes(fromSubId) && l.districts.includes(toSubId));
+          if (directHsr) return directHsr;
+          return lines.find((l) => l.code === "HHG") || lines.find((l) => l.isHsrLine) || null;
+        }
+        if (fromSp && toSp && fromSp.hasCoachTerminal && toSp.hasCoachTerminal) {
+          return lines.find((l) => l.code === "COACH_YRD") || null;
+        }
+        return null;
+      }
+
+      // 3) Same-City Local Metro ONLY (Shanghai SH, Hangzhou HZ, or Ningbo NB — strictly city-scoped!)
       if ((fromSubId === "pvg" && toSubId === "longyang") || (fromSubId === "longyang" && toSubId === "pvg")) {
         return lines.find((l) => l.code === "MAG") || lines[0];
       }
       if ((fromSubId === "pvg" && toSubId === "hongqiao") || (fromSubId === "hongqiao" && toSubId === "pvg")) {
         return lines.find((l) => l.code === "APX") || lines.find((l) => l.code === "M2");
       }
+      const sameCityLines = lines.filter((l) => !l.isHsrLine && !l.isCoachLine && (l.metroRegion || "SH") === fromReg);
+      const expressSame = sameCityLines.find((l) => l.isExpress && l.districts.includes(fromSubId) && l.districts.includes(toSubId));
+      if (expressSame) return expressSame;
+      const sharedSame = sameCityLines.find((l) => !l.isMaglev && l.districts.includes(fromSubId) && l.districts.includes(toSubId));
+      if (sharedSame) return sharedSame;
+      return sameCityLines.find((l) => l.districts.includes(toSubId)) || sameCityLines[0] || null;
     }
     if (zoneId === 124) {
       if ((fromSubId === "shougang" && toSubId === "wukesong") || (fromSubId === "wukesong" && toSubId === "shougang")) {
@@ -20335,7 +22287,13 @@
     130: { lat: 25.25, lon: 55.36,   iata: "DXB", name: "DUBAI",         country: "AE" },
     131: { lat: 40.64, lon: -73.78,  iata: "JFK", name: "NEW YORK",      country: "US" },
     139: { lat: 37.36, lon: -121.93, iata: "SJC", name: "SAN JOSE",      country: "US" },
-    152: { lat: 37.71, lon: -122.22, iata: "OAK", name: "OAKLAND",       country: "US" }
+    152: { lat: 37.71, lon: -122.22, iata: "OAK", name: "OAKLAND",       country: "US" },
+    153: { lat: 40.35, lon: 116.02,  iata: "GW",  name: "GREAT WALL",    country: "CN" },
+    154: { lat: 50.03, lon: 8.57,    iata: "FRA", name: "FRANKFURT",     country: "DE" },
+    155: { lat: 34.43, lon: 135.24,  iata: "KIX", name: "OSAKA",         country: "JP" },
+    156: { lat: 34.99, lon: 135.76,  iata: "KYO", name: "KYOTO",         country: "JP" },
+    157: { lat: 35.18, lon: 128.94,  iata: "PUS", name: "BUSAN",         country: "KR" },
+    158: { lat: 21.32, lon: -157.92, iata: "HNL", name: "HAWAIʻI",       country: "US" }
   };
 
   function getZoneGeoCoord(zoneId, zones) {
@@ -20455,12 +22413,17 @@
     [[145,-41],[148,-41],[147,-43]],
     // New Zealand
     [[173,-35],[178,-38],[175,-41],[174,-39]],
-    [[167,-46],[171,-44],[174,-41],[171,-42],[168,-45]]
+    [[167,-46],[171,-44],[174,-41],[171,-42],[168,-45]],
+    // Hawaiian Islands (Oʻahu, Maui, Hawaiʻi Big Island)
+    [[-158.3,21.65],[-157.62,21.55],[-157.68,21.22],[-158.18,21.30]],
+    [[-156.68,20.95],[-155.98,20.78],[-156.32,20.56],[-156.68,20.82]],
+    [[-156.05,20.28],[-154.82,19.55],[-155.68,18.92],[-156.06,19.72]]
   ];
 
   const AIRLINE_LIVERIES_OW = {
     swiss:      { name: "SWISS INT'L",     code: "LX", body: "#f8fafc", tail: "#dc2626", stripe: "#dc2626", accent: "#ffffff", cross: true },
     united:     { name: "UNITED",          code: "UA", body: "#f8fafc", tail: "#1d4ed8", stripe: "#0284c7", accent: "#fbbf24" },
+    hawaiian:   { name: "HAWAIIAN AIR",    code: "HA", body: "#f8fafc", tail: "#7e22ce", stripe: "#ec4899", accent: "#f472b6" },
     airchina:   { name: "AIR CHINA",       code: "CA", body: "#f8fafc", tail: "#b91c1c", stripe: "#0284c7", accent: "#fbbf24" },
     cathay:     { name: "CATHAY PACIFIC",  code: "CX", body: "#f8fafc", tail: "#006564", stripe: "#0d9488", accent: "#e2e8f0" },
     ana:        { name: "ANA JAPAN",       code: "NH", body: "#f8fafc", tail: "#1e3a8a", stripe: "#2563eb", accent: "#38bdf8" },
@@ -20912,13 +22875,13 @@
       size: 11.5, align: "center", color: "#bae6fd", outline: null
     });
 
-    // Bottom Flight Progress Bar & [SPACE] Fast-Land Hint
+    // Bottom Flight Progress Bar & [SPACE] Fast-Land Hint (clean gap between % and button!)
     Z.drawRoundedBox(ctx, 180, H - 56, W - 360, 40, 10, "rgba(9, 13, 22, 0.88)", "#38bdf8", 1.8);
     const barX = 204;
-    const barW = W - 580;
+    const barW = W - 640;
     Z.drawRoundedBox(ctx, barX, H - 41, barW, 11, 5, "#1e293b", "#475569", 1);
     Z.drawRoundedBox(ctx, barX, H - 41, Math.max(10, barW * progress), 11, 5, "#facc15", null, 0);
-    Z.drawCrispText(ctx, `${Math.round(progress * 100)}%`, barX + barW + 26, H - 31, {
+    Z.drawCrispText(ctx, `${Math.round(progress * 100)}%`, barX + barW + 32, H - 31, {
       size: 12.5, align: "center", color: "#fde047", outline: null
     });
     Z.drawRoundedBox(ctx, W - 352, H - 48, 158, 24, 6, "#1e3a8a", "#38bdf8", 1.2);
@@ -20950,6 +22913,12 @@
     }
     if (b.includes("RAILJET") || c === "AT") {
       return { name: "ÖBB RAILJET", body: "#991b1b", roof: "#cbd5e1", stripe: "#ef4444", badge: "#991b1b", speedKmh: 230 };
+    }
+    if (b.includes("SHINKANSEN") || b.includes("NOZOMI") || c === "JP") {
+      return { name: "JR SHINKANSEN NOZOMI", body: "#f8fafc", roof: "#e2e8f0", stripe: "#1d4ed8", badge: "#1d4ed8", speedKmh: 300 };
+    }
+    if (b.includes("KTX") || c === "KR") {
+      return { name: "KORAIL KTX-SANCHEON", body: "#f1f5f9", roof: "#1e3a8a", stripe: "#2563eb", badge: "#1d4ed8", speedKmh: 305 };
     }
     if (b.includes("ICE") || c === "DE") {
       return { name: "DB ICE / SBB EC", body: "#f8fafc", roof: "#e2e8f0", stripe: "#dc2626", badge: "#dc2626", speedKmh: 280 };
@@ -21103,16 +23072,36 @@
       ctx.restore();
     }
 
-    // 3. Nearby Regional Cities on the Rail Atlas
+    // 3. Nearby Regional Cities & De-Overlapped Labels on the Rail Atlas
+    const placedLabels = [];
+    const reserveBox = (lx, ly, lw, lh) => {
+      for (const b of placedLabels) {
+        if (Math.abs(lx - b.x) < (lw + b.w) * 0.5 && Math.abs(ly - b.y) < (lh + b.h) * 0.5) return false;
+      }
+      placedLabels.push({ x: lx, y: ly, w: lw, h: lh });
+      return true;
+    };
+    const pStart = proj(routePts[0].lat, routePts[0].lon);
+    const pEnd = proj(routePts[routePts.length - 1].lat, routePts[routePts.length - 1].lon);
+    // Reserve origin & destination station pin boxes + Alpine banner box first so background cities never overlap them!
+    reserveBox(pStart.x, pStart.y > 125 ? pStart.y - 25 : pStart.y + 27, 178, 36);
+    reserveBox(pEnd.x, pEnd.y > 125 ? pEnd.y - 25 : pEnd.y + 27, 178, 36);
+    if (alpC.x > -240 && alpC.x < W + 240 && alpC.y > -160 && alpC.y < H + 160) {
+      reserveBox(alpC.x, alpC.y + 4, 210, 26);
+    }
+
     for (const ap of Object.values(WORLD_AIRPORT_COORDS)) {
       if (ap.name === fromC.name || ap.name === toC.name) continue;
       for (const wrapOff of [-360, 0, 360]) {
         const pAp = proj(ap.lat, ap.lon + wrapOff);
-        if (pAp.x < -20 || pAp.x > W + 20 || pAp.y < 70 || pAp.y > H - 64) continue;
+        if (pAp.x < 30 || pAp.x > W - 30 || pAp.y < 84 || pAp.y > H - 72) continue;
         ctx.fillStyle = "rgba(226, 232, 240, 0.55)";
         ctx.beginPath(); ctx.arc(pAp.x, pAp.y, 2.8, 0, Math.PI * 2); ctx.fill();
         if (mapScale >= 2.6) {
-          Z.drawCrispText(ctx, ap.name, pAp.x, pAp.y - 7, { size: 9.5, align: "center", color: "rgba(226, 232, 240, 0.72)", outline: null });
+          const estW = Math.max(58, ap.name.length * 6.4 + 14);
+          if (reserveBox(pAp.x, pAp.y - 10, estW, 18)) {
+            Z.drawCrispText(ctx, ap.name, pAp.x, pAp.y - 7, { size: 9.5, align: "center", color: "rgba(226, 232, 240, 0.72)", outline: null });
+          }
         }
       }
     }
@@ -21165,7 +23154,7 @@
       ctx.restore();
     }
 
-    // 6. Intermediate Rail Stops plotted cleanly along the track (lighting green as passed!)
+    // 6. Intermediate Rail Stops plotted cleanly along the track (de-overlapped!)
     const stops = Array.isArray(trip.stops) ? trip.stops : [];
     const midStops = stops.length > 2 ? stops.slice(1, stops.length - 1) : [];
     let currentStopLabel = stops.length > 0 ? stops[Math.min(stops.length - 1, Math.floor(progress * stops.length))] : toC.name;
@@ -21179,15 +23168,19 @@
       ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(pSt.x, pSt.y, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       if (mapScale >= 2.2) {
-        Z.drawCrispText(ctx, stName, pSt.x, pSt.y + 15, {
-          size: 9.8, align: "center", color: passed ? "#86efac" : "#e2e8f0", outline: "#090d16", outlineWidth: 2.5
-        });
+        const estW = Math.max(54, stName.length * 6.2 + 12);
+        const yBelow = pSt.y + 15;
+        const yAbove = pSt.y - 10;
+        const placedY = reserveBox(pSt.x, yBelow, estW, 18) ? yBelow : reserveBox(pSt.x, yAbove, estW, 18) ? yAbove : null;
+        if (placedY !== null) {
+          Z.drawCrispText(ctx, stName, pSt.x, placedY, {
+            size: 9.8, align: "center", color: passed ? "#86efac" : "#e2e8f0", outline: "#090d16", outlineWidth: 2.5
+          });
+        }
       }
     });
 
     // 7. Origin & Destination Railway Station Pins
-    const pStart = proj(routePts[0].lat, routePts[0].lon);
-    const pEnd = proj(routePts[routePts.length - 1].lat, routePts[routePts.length - 1].lon);
     const pulseR = 11 + Math.sin((time || 0) * 0.008) * 3.2;
     const drawRailPin = (pt, cityName, col, icon) => {
       ctx.strokeStyle = col;
@@ -21262,24 +23255,25 @@
         : `🚄 ${curSpd} KM/H  •  PASSING: ${currentStopLabel}`;
 
     Z.drawRoundedBox(ctx, 20, 14, W - 40, 52, 11, "rgba(9, 13, 22, 0.88)", liv.badge, 2.2);
-    Z.drawRoundedBox(ctx, 30, 23, 210, 34, 7, liv.badge, "#ffffff", 1.2);
-    Z.drawCrispText(ctx, `🚆 ${String(trip.lineBadge || liv.name).slice(0, 22)}`, 135, 45, {
-      size: 11, align: "center", color: "#ffffff", outline: null
+    Z.drawRoundedBox(ctx, 30, 23, 224, 34, 7, liv.badge, "#ffffff", 1.2);
+    const badgeShort = String(trip.lineBadge || liv.name).split("•")[0].trim();
+    Z.drawCrispText(ctx, badgeShort.includes("🚄") || badgeShort.includes("🚅") || badgeShort.includes("🚆") ? badgeShort : `🚆 ${badgeShort}`, 142, 45, {
+      size: 11, align: "center", color: "#ffffff", outline: null, maxWidth: 208
     });
-    Z.drawCrispText(ctx, `${fromC.name}   ➔   ${toC.name}   •   ${distKm.toLocaleString()} KM RAIL`, W * 0.5 + 56, 37, {
-      size: 16, align: "center", color: "#fde047", outline: "#090d16", outlineWidth: 3
+    Z.drawCrispText(ctx, `${fromC.name}   ➔   ${toC.name}   •   ${distKm.toLocaleString()} KM RAIL`, W * 0.5 + 62, 37, {
+      size: 16, align: "center", color: "#fde047", outline: "#090d16", outlineWidth: 3, maxWidth: 940
     });
-    Z.drawCrispText(ctx, phaseTxt, W * 0.5 + 56, 57, {
-      size: 11.5, align: "center", color: "#bae6fd", outline: null
+    Z.drawCrispText(ctx, phaseTxt, W * 0.5 + 62, 57, {
+      size: 11.5, align: "center", color: "#bae6fd", outline: null, maxWidth: 940
     });
 
-    // Bottom Progress Bar & [SPACE] Fast Arrive Hint
+    // Bottom Progress Bar & [SPACE] Fast Arrive Hint (clean gap between % and button!)
     Z.drawRoundedBox(ctx, 180, H - 56, W - 360, 40, 10, "rgba(9, 13, 22, 0.88)", "#facc15", 1.8);
     const barX = 204;
-    const barW = W - 580;
+    const barW = W - 640;
     Z.drawRoundedBox(ctx, barX, H - 41, barW, 11, 5, "#1e293b", "#475569", 1);
     Z.drawRoundedBox(ctx, barX, H - 41, Math.max(10, barW * progress), 11, 5, liv.badge || "#ef4444", null, 0);
-    Z.drawCrispText(ctx, `${Math.round(progress * 100)}%`, barX + barW + 26, H - 31, {
+    Z.drawCrispText(ctx, `${Math.round(progress * 100)}%`, barX + barW + 32, H - 31, {
       size: 12.5, align: "center", color: "#fde047", outline: null
     });
     Z.drawRoundedBox(ctx, W - 352, H - 48, 158, 24, 6, "#991b1b", "#fde047", 1.2);

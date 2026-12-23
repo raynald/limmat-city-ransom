@@ -303,6 +303,17 @@
         }
       }
     }
+    // Keep non-aerial ground enemies strictly inside world bounds & outside encapsulated Airport Airside Runways!
+    const owW = getCurOpenWorldW ? getCurOpenWorldW() : 2400;
+    e.x = Math.max(68, Math.min(owW - 68, e.x));
+    e.z = Math.max(getWorldMinZ() + 8, Math.min(getWorldMaxZ() - 8, e.z));
+    if (getDistrictAt && isAirportDistrictCell) {
+      const dAir = getDistrictAt(e.x, e.z);
+      if (dAir && isAirportDistrictCell(dAir, ZONES[dAir.zoneId]) && e.z > dAir.oz + 532) {
+        e.z = dAir.oz + 522;
+        if ((e.vz || 0) > 0) e.vz = -Math.abs(e.vz);
+      }
+    }
     e._lastOWX = e.x;
     e._lastOWZ = e.z;
   }
@@ -1072,7 +1083,22 @@
     spellBeams: [],
     particles: [],
     bubbles: [],
-    floatTexts: []
+    floatTexts: [],
+    comboRank: {
+      hits: 0,
+      score: 0,
+      timer: 0,
+      maxTimer: 270,
+      tier: -1,
+      bestCombo: 0,
+      bestTier: -1,
+      flashTimer: 0,
+      lastActionTag: "",
+      recentVariety: []
+    },
+    perfectDodgeFlash: 0,
+    dodgeGhosts: [],
+    vaultCouriers: []
   };
 
   function applyHeroToPlayer(p, heroId, resetResources = false) {
@@ -1688,6 +1714,10 @@
     game.hitstopTimer = 0;
     game.shakeTimer = 0;
     game.summons = [];
+    game.perfectDodgeFlash = 0;
+    game.dodgeGhosts = [];
+    game.vaultCouriers = [];
+    resetStyleRank(true);
     // Start right in the chosen Start City (or Home Canton)!
     loadZone(startZoneId, 420);
     if (opts && opts.startSubDistrictId && window.ZCR && (window.ZCR.getCitySubDistrictById || window.ZCR.getShanghaiSubDistrictById)) {
@@ -1712,7 +1742,7 @@
     }
     if (isHolidayMode && isHolidayMode()) {
       game.player.chf += 50;
-      addFloatText(t("holidayGiftToast"), VIEW_W / 2, 185, "#fde047");
+      addFloatText(t("holidayGiftToast"), VIEW_W / 2, 212, "#fde047");
       if (audio.sfxHolidayBells) audio.sfxHolidayBells();
     }
     if (opts && opts.startInStreet) {
@@ -1862,6 +1892,34 @@
       enemySkills = ["mech_laser", "shockwave", "cripple_slow"];
       squadRole = "vanguard";
       skillBadge = "🤖";
+    } else if (tpl.isSamurai) {
+      enemySkills = ["matrix_dash", "bladestorm", "dizzy_star"];
+      squadRole = "flanker";
+      skillBadge = "⚔️";
+    } else if (tpl.isKungFu) {
+      enemySkills = ["karate_dragon_uppercut", "karate_hurricane", "squad_roar"];
+      squadRole = "vanguard";
+      skillBadge = "🐉";
+    } else if (tpl.isNinja) {
+      enemySkills = ["axe_throw", "wind_walk", "matrix_dash"];
+      squadRole = "flanker";
+      skillBadge = "🥷";
+    } else if (tpl.isCyberEnforcer) {
+      enemySkills = ["mech_laser", "shockwave", "matrix_dash"];
+      squadRole = "vanguard";
+      skillBadge = "⚡";
+    } else if (tpl.isViking) {
+      enemySkills = ["cyclone_lariat", "gym_slam", "squad_roar"];
+      squadRole = "vanguard";
+      skillBadge = "🪓";
+    } else if (tpl.isKnight) {
+      enemySkills = ["shockwave", "storm_bolt", "tactical_order"];
+      squadRole = "vanguard";
+      skillBadge = "🛡️";
+    } else if (tpl.isSkater) {
+      enemySkills = ["boxer_dash_straight", "karate_hurricane", "dizzy_star"];
+      squadRole = "flanker";
+      skillBadge = "🛹";
     } else if (tpl.isNuclearBoss) {
       enemySkills = ["dizzy_star", "cripple_slow", "storm_bolt", "squad_roar", "shockwave"];
       squadRole = "boss";
@@ -1930,6 +1988,19 @@
       zombieVariant: tpl.zombieVariant || null,
       frostSlowTimer: 0,
       isMechBot: Boolean(tpl.isMechBot),
+      isSamurai: Boolean(tpl.isSamurai),
+      isKungFu: Boolean(tpl.isKungFu),
+      isNinja: Boolean(tpl.isNinja),
+      isCyberEnforcer: Boolean(tpl.isCyberEnforcer),
+      isViking: Boolean(tpl.isViking),
+      isKnight: Boolean(tpl.isKnight),
+      isSkater: Boolean(tpl.isSkater),
+      bladeColor: (outfit && outfit.bladeColor) || tpl.bladeColor || null,
+      sashColor: (outfit && outfit.sashColor) || tpl.sashColor || null,
+      scarfColor: (outfit && outfit.scarfColor) || tpl.scarfColor || null,
+      furColor: (outfit && outfit.furColor) || tpl.furColor || null,
+      plumeColor: (outfit && outfit.plumeColor) || tpl.plumeColor || null,
+      boardColor: (outfit && outfit.boardColor) || tpl.boardColor || null,
       isTerrorist: Boolean(tpl.isTerrorist),
       isEnemyTank: Boolean(tpl.isEnemyTank),
       isTurret: Boolean(tpl.isTurret),
@@ -2025,6 +2096,13 @@
     enemy_jet:     { title: "ACE SQUADRON LEAD",   skills: ["chain_lightning", "dizzy_star", "tactical_order", "frost_nova"] },
     biker:         { title: "ROAD WARLORD",        skills: ["storm_bolt", "dizzy_star", "tactical_order", "bladestorm"] },
     zombie:        { title: "NECRO FLAG CAPTAIN",  skills: ["cripple_slow", "entangle", "squad_heal", "frost_nova"] },
+    samurai_ronin: { title: "RONIN SHOGUN",        skills: ["matrix_dash", "bladestorm", "wind_walk", "dizzy_star"] },
+    kungfu_master: { title: "GRANDMASTER SIFU",    skills: ["karate_hadou", "karate_dragon_uppercut", "squad_roar", "karate_hurricane"] },
+    street_ninja:  { title: "SHADOW HOKAGE",       skills: ["axe_throw", "wind_walk", "matrix_dash", "chain_lightning"] },
+    cyber_enforcer:{ title: "CYBER COMMANDER",     skills: ["mech_laser", "shockwave", "cripple_slow", "chain_lightning"] },
+    viking_berserker:{ title: "JARL BERSERKER",    skills: ["cyclone_lariat", "gym_slam", "squad_roar", "avatar"] },
+    knight_sentinel:{ title: "ROYAL PALADIN",      skills: ["shockwave", "storm_bolt", "tactical_order", "avatar"] },
+    street_skater: { title: "SKATE KING",          skills: ["boxer_dash_straight", "karate_hurricane", "dizzy_star", "tactical_order"] },
     beast:         { title: "ALPHA PACKLORD",      skills: ["shockwave", "entangle", "squad_roar", "avatar"] },
     default:       { title: "SQUAD CAPTAIN",       skills: ["frost_nova", "mana_burn", "squad_heal", "chain_lightning"] }
   };
@@ -2038,6 +2116,13 @@
     if (e.isMatrixAgent) return LEADER_SKILL_KITS.matrix_agent;
     if (e.isAxeGang) return LEADER_SKILL_KITS.axe_gang;
     if (e.isMechBot) return LEADER_SKILL_KITS.mech_bot;
+    if (e.isSamurai) return LEADER_SKILL_KITS.samurai_ronin;
+    if (e.isKungFu) return LEADER_SKILL_KITS.kungfu_master;
+    if (e.isNinja) return LEADER_SKILL_KITS.street_ninja;
+    if (e.isCyberEnforcer) return LEADER_SKILL_KITS.cyber_enforcer;
+    if (e.isViking) return LEADER_SKILL_KITS.viking_berserker;
+    if (e.isKnight) return LEADER_SKILL_KITS.knight_sentinel;
+    if (e.isSkater) return LEADER_SKILL_KITS.street_skater;
     if (e.beastKind === "enemy_drone") return LEADER_SKILL_KITS.enemy_drone;
     if (e.isEnemyTank || e.beastKind === "terrorist_tank" || e.beastKind === "heavy_tank") return LEADER_SKILL_KITS.terrorist_tank;
     if (e.beastKind === "enemy_jet" || e.beastKind === "sky_gunship" || e.isParagliding) return LEADER_SKILL_KITS.enemy_jet;
@@ -2189,6 +2274,17 @@
     if (game.openWorldSpawnedDistricts.has(dKey)) return;
     game.openWorldSpawnedDistricts.add(dKey);
 
+    // Dynamic AAA Open-World Street Event: ~28% chance to spawn a fleeing Syndicate Vault Courier on non-airport plazas!
+    if (
+      game.openWorldMode &&
+      !isSpecialArenaOpenWorld() &&
+      !(isAirportDistrictCell && isAirportDistrictCell(dist, ZONES[dist.zoneId])) &&
+      (!game.vaultCouriers || game.vaultCouriers.length < 2) &&
+      Math.random() < 0.28
+    ) {
+      spawnStreetTreasureCourier(dist);
+    }
+
     const zone = ZONES[dist.zoneId];
     if (!zone) return;
     if (!game.zoneRespawnState) game.zoneRespawnState = {};
@@ -2204,7 +2300,7 @@
       game.zoneRespawnState[respKey] = zResp;
     }
 
-    const squadPlan = getZoneEnemySquadPlan ? getZoneEnemySquadPlan(zone) : { enemyType: "karate", roster: ["karate"] };
+    const squadPlan = getZoneEnemySquadPlan ? getZoneEnemySquadPlan(zone, dist.subDistrict || null) : { enemyType: "karate", roster: ["karate"] };
     const pureType = squadPlan.enemyType || (squadPlan.roster && squadPlan.roster[0]) || "karate";
     const pureTpl = ENEMY_TEMPLATES[pureType] || ENEMY_TEMPLATES.karate;
     const isWaterSquad = Boolean(pureTpl.inWaterOnly && zone.hasSwimmableLake);
@@ -2333,6 +2429,9 @@
     p.parkedMobility = null;
     game.pedestrians = [];
     game.civVehicles = [];
+    game.dodgeGhosts = [];
+    game.vaultCouriers = [];
+    game.perfectDodgeFlash = 0;
     if (owDist) {
       const nextOwRegion = setOpenWorldRegionForZone ? setOpenWorldRegionForZone(index) : "switzerland";
       game.openWorldRegion = nextOwRegion;
@@ -2953,7 +3052,14 @@
       game.floatTexts.push({ text, x: pt.sx, y: pt.sy, vy: -1.2, timer: 56, color });
       return;
     }
-    const safeY = isBanner ? Math.max(198, y) : y;
+    let safeY = isBanner ? Math.max(198, y) : y;
+    if (isBanner) {
+      for (const ft of game.floatTexts) {
+        if (Math.abs(ft.x - x) < 160 && Math.abs(ft.y - safeY) < 32) {
+          safeY = Math.max(safeY, ft.y + 34);
+        }
+      }
+    }
     game.floatTexts.push({ text, x, y: safeY, vy: -1.2, timer: 56, color });
   }
 
@@ -3531,11 +3637,12 @@
         dropCoins(cr.x, cr.z, 22, 46, false);
       } else {
         const wPool = ["cowbell", "toblerone", "skipole"];
+        const safeWep = clampLootToReachableOpenWorld(cr.x, cr.z, cr.x, cr.z, false);
         game.groundWeapons.push({
           id: uidCounter++,
           type: wPool[Math.floor(Math.random() * wPool.length)],
-          x: cr.x,
-          z: cr.z
+          x: safeWep.x,
+          z: safeWep.z
         });
         addFloatText("🔔 WEAPON FOUND!", sx, sy - 18, "#fde047");
       }
@@ -3568,6 +3675,14 @@
         if (dHere) res = { x: dHere.cx, z: dHere.oz + 696 };
       }
       bouncedX = true;
+    }
+    // Never drop loot across an encapsulated Airport Perimeter Fence onto an unreachable airside runway!
+    if (getDistrictAt && isAirportDistrictCell) {
+      const dAirLoot = getDistrictAt(res.x, res.z);
+      if (dAirLoot && isAirportDistrictCell(dAirLoot, ZONES[dAirLoot.zoneId]) && res.z > dAirLoot.oz + 532) {
+        res = { x: res.x, z: dAirLoot.oz + 518 };
+        bouncedX = true;
+      }
     }
     return { x: res.x, z: res.z, bouncedX };
   }
@@ -3607,6 +3722,398 @@
         vy: 6.0 + Math.random() * 3.0,
         vx: (Math.random() - 0.5) * 4.6
       });
+    }
+  }
+
+  // --- AAA STYLISH COMBO RANK (D -> SSS), EVASIVE DASH-DODGE / PERFECT PARRY & STREET VAULT COURIER ---
+  const STYLE_RANK_TIERS = [
+    { grade: "D", title: "STREET SCRAPPER", minScore: 10, mult: 1.0, color: "#94a3b8", border: "#cbd5e1", bg: "rgba(15, 23, 42, 0.90)" },
+    { grade: "C", title: "CITY CHALLENGER", minScore: 26, mult: 1.1, color: "#38bdf8", border: "#7dd3fc", bg: "rgba(12, 74, 110, 0.92)" },
+    { grade: "B", title: "METRO BRAWLER", minScore: 48, mult: 1.2, color: "#4ade80", border: "#86efac", bg: "rgba(6, 78, 59, 0.92)" },
+    { grade: "A", title: "ACE VANGUARD", minScore: 76, mult: 1.35, color: "#facc15", border: "#fef08a", bg: "rgba(113, 63, 18, 0.93)" },
+    { grade: "S", title: "SUPREME STRIKER", minScore: 112, mult: 1.5, color: "#fb923c", border: "#fed7aa", bg: "rgba(124, 45, 18, 0.94)" },
+    { grade: "SS", title: "SHOWSTOPPER!", minScore: 156, mult: 1.75, color: "#f43f5e", border: "#fda4af", bg: "rgba(136, 19, 55, 0.94)" },
+    { grade: "SSS", title: "GLOBAL LEGEND!!", minScore: 210, mult: 2.0, color: "#e879f9", border: "#fde047", bg: "rgba(88, 28, 135, 0.96)" }
+  ];
+
+  function createEmptyComboRank() {
+    return {
+      hits: 0,
+      score: 0,
+      timer: 0,
+      maxTimer: 270,
+      tier: -1,
+      bestCombo: 0,
+      bestTier: -1,
+      flashTimer: 0,
+      lastActionTag: "",
+      recentVariety: []
+    };
+  }
+
+  function resetStyleRank(clearBest = false) {
+    const prevBestCombo = clearBest ? 0 : (game.comboRank && game.comboRank.bestCombo) || 0;
+    const prevBestTier = clearBest ? -1 : (game.comboRank && game.comboRank.bestTier) || -1;
+    game.comboRank = createEmptyComboRank();
+    game.comboRank.bestCombo = prevBestCombo;
+    game.comboRank.bestTier = prevBestTier;
+  }
+
+  function getStyleTierForScore(score) {
+    let idx = -1;
+    for (let i = 0; i < STYLE_RANK_TIERS.length; i++) {
+      if (score >= STYLE_RANK_TIERS[i].minScore) idx = i;
+    }
+    return idx;
+  }
+
+  function getStyleRewardMult() {
+    const cr = game.comboRank;
+    if (!cr || cr.timer <= 0 || cr.tier < 0) return 1.0;
+    const spec = STYLE_RANK_TIERS[Math.min(STYLE_RANK_TIERS.length - 1, cr.tier)];
+    return spec ? spec.mult : 1.0;
+  }
+
+  function registerStyleAction(basePoints, actionKey = "hit", countHit = true, displayTag = "") {
+    if (!game.comboRank) game.comboRank = createEmptyComboRank();
+    const cr = game.comboRank;
+    const recent = cr.recentVariety || (cr.recentVariety = []);
+    const isFreshVariety = actionKey && !recent.slice(-2).includes(actionKey);
+    const mult = isFreshVariety ? 1.35 : 0.9;
+    const gain = Math.max(4, Math.round(basePoints * mult));
+    const prevTier = cr.tier;
+    cr.score = Math.min(260, (cr.score || 0) + gain);
+    if (countHit) {
+      cr.hits = (cr.hits || 0) + 1;
+      if (cr.hits > (cr.bestCombo || 0)) cr.bestCombo = cr.hits;
+    }
+    cr.timer = cr.maxTimer || 270;
+    cr.tier = getStyleTierForScore(cr.score);
+    if (cr.tier > (cr.bestTier || -1)) cr.bestTier = cr.tier;
+    if (actionKey) {
+      recent.push(actionKey);
+      if (recent.length > 5) recent.shift();
+    }
+    if (displayTag) cr.lastActionTag = displayTag;
+    else if (isFreshVariety && cr.tier >= 1) cr.lastActionTag = "★ VARIETY BONUS!";
+    if (cr.tier > prevTier && cr.tier >= 0) {
+      cr.flashTimer = 28;
+      if (cr.tier >= 1 && audio && audio.sfxStyleRankUp) audio.sfxStyleRankUp(cr.tier);
+    } else {
+      cr.flashTimer = Math.max(cr.flashTimer || 0, 9);
+    }
+    return cr;
+  }
+
+  function triggerPlayerDodge(dirX = 0, dirZ = 0) {
+    const p = game.player;
+    if (!p || game.mode !== "street") return false;
+    if (
+      (p.resurrectTimer || 0) > 0 ||
+      p.onLadder ||
+      p.inMobilityCar ||
+      p.inFighterJet ||
+      p.inTank ||
+      p.ridingTramId ||
+      p.isParagliding ||
+      p.isHydroflying ||
+      (p.dodgeCooldown || 0) > 0 ||
+      (p.dodgeTimer || 0) > 0 ||
+      p.stunTimer > 0 ||
+      p.rootTimer > 0
+    ) {
+      return false;
+    }
+    const dx = dirX !== 0 || dirZ !== 0 ? dirX : (p.facing || 1);
+    const dz = dirZ || 0;
+    const len = Math.hypot(dx, dz) || 1;
+    const dashSpeed = 12.2 + Math.min(4.0, ((p.stats && p.stats.agility) || 5) * 0.16);
+    p.dodgeTimer = 14;
+    p.dodgeCooldown = 36;
+    p.dodgeVx = (dx / len) * dashSpeed;
+    p.dodgeVz = (dz / len) * dashSpeed * 0.72;
+    if (dx !== 0) p.facing = dx > 0 ? 1 : -1;
+    p.state = "run";
+    p.stateTimer = 0;
+    if (!game.dodgeGhosts) game.dodgeGhosts = [];
+    game.dodgeGhosts.push({
+      x: p.x,
+      z: p.z,
+      y: p.y || 0,
+      facing: p.facing || 1,
+      life: 16,
+      maxLife: 16,
+      color: "#38bdf8",
+      roadLayer: p.roadLayer || 0,
+      roadWy: p.roadWy || 0
+    });
+    if (audio && audio.sfxDodgeDash) audio.sfxDodgeDash();
+    else if (audio && audio.sfxEvasion) audio.sfxEvasion();
+    addHitSparks(p.x - game.camX, p.z - (p.y || 0) - 34, "#38bdf8", 7);
+    return true;
+  }
+
+  function spawnStreetTreasureCourier(dist = null) {
+    const p = game.player;
+    const zone = getActiveZone();
+    if (!p || !zone) return null;
+    if (!game.vaultCouriers) game.vaultCouriers = [];
+    let sx = p.x + 260;
+    let sz = p.z + 20;
+    if (game.openWorldMode && dist) {
+      sx = dist.ox + 480;
+      sz = dist.oz + 604;
+    } else if (game.openWorldMode && getDistrictAt) {
+      const dHere = getDistrictAt(p.x, p.z);
+      if (dHere) {
+        sx = dHere.ox + 480;
+        sz = dHere.oz + 604;
+      }
+    }
+    const safe = clampLootToReachableOpenWorld(sx, sz, sx, sz, false);
+    const maxHp = Math.max(48, 36 + (p.level || 1) * 24);
+    const vc = {
+      id: uidCounter++,
+      x: safe.x,
+      z: safe.z,
+      y: 0,
+      vx: 0,
+      vz: 0,
+      facing: 1,
+      hp: maxHp,
+      maxHp,
+      life: 1500,
+      hitShake: 0,
+      roadLayer: 0,
+      roadWy: 0,
+      zoneId: zone.id,
+      wheelPhase: 0
+    };
+    game.vaultCouriers.push(vc);
+    addFloatText("💰 SYNDICATE VAULT COURIER SPOTTED! SMASH IT!", safe.x - game.camX, safe.z - 84, "#fde047");
+    return vc;
+  }
+
+  function damageVaultCourier(vc, dmg, knockDir = 1) {
+    if (!vc || vc.hp <= 0) return false;
+    const p = game.player;
+    const zone = getActiveZone();
+    vc.hp = Math.max(0, vc.hp - Math.max(10, Math.round(dmg)));
+    vc.hitShake = 10;
+    vc.vx = knockDir * 5.2;
+    const sx = vc.x - game.camX;
+    const sy = vc.z - 34;
+    addHitSparks(sx, sy, "#fde047", 10);
+    addFloatText(`💰 -${Math.max(10, Math.round(dmg))}`, sx, sy - 26, "#fef08a");
+    registerStyleAction(10, "vault_hit", true, "💰 VAULT BREACH!");
+    if (vc.hp <= 0) {
+      const styleMult = getStyleRewardMult();
+      const baseCash = Math.round((85 + (p.level || 1) * 42) * styleMult);
+      dropCoins(vc.x, vc.z, baseCash, Math.round(baseCash * 1.45), false, vc.roadLayer || 0);
+      const healHp = Math.max(35, Math.round(p.maxHp * 0.28));
+      const healMp = Math.max(35, Math.round(p.maxMp * 0.35));
+      p.hp = Math.min(p.maxHp, p.hp + healHp);
+      p.mp = Math.min(p.maxMp, p.mp + healMp);
+      gainCombatXP(Math.round((45 + (p.level || 1) * 18) * styleMult));
+      registerStyleAction(32, "vault_smash", true, "💎 VAULT JACKPOT!!");
+      if (audio && audio.sfxVaultSmash) audio.sfxVaultSmash();
+      else if (audio && audio.sfxCrateBreak) audio.sfxCrateBreak();
+      triggerImpact(4, 11, 6);
+      game.groundWaves.push({ x: vc.x, z: vc.z, radius: 16, maxRadius: 155, life: 20, maxLife: 20, isPlayerWave: true });
+      addHitSparks(sx, sy, "#fde047", 24);
+      addHitSparks(sx, sy - 10, "#4ade80", 16);
+      addFloatText(`💎 VAULT CRACKED! +${healHp} HP • ${fmtCash(baseCash, zone)}+!`, sx, sy - 64, "#4ade80");
+      return true;
+    }
+    if (audio && audio.sfxRobotHit) audio.sfxRobotHit();
+    else if (audio && audio.sfxPunch) audio.sfxPunch();
+    return false;
+  }
+
+  function updateVaultCouriers() {
+    if (!game.vaultCouriers || game.vaultCouriers.length === 0) return;
+    const p = game.player;
+    for (let i = game.vaultCouriers.length - 1; i >= 0; i--) {
+      const vc = game.vaultCouriers[i];
+      vc.life--;
+      if (vc.hitShake > 0) vc.hitShake--;
+      if (vc.life <= 0 || vc.hp <= 0 || (p && Math.hypot(vc.x - p.x, vc.z - p.z) > 2500)) {
+        game.vaultCouriers.splice(i, 1);
+        continue;
+      }
+      const prevX = vc.x;
+      const prevZ = vc.z;
+      const distP = p ? Math.hypot(vc.x - p.x, vc.z - p.z) : 999;
+      if (p && distP < 420) {
+        const awayX = vc.x >= p.x ? 1 : -1;
+        const awayZ = Math.abs(vc.z - p.z) < 48 ? (vc.id % 2 === 0 ? 0.55 : -0.55) : Math.sign(vc.z - p.z) * 0.45;
+        const spd = 2.65;
+        vc.vx += (awayX * spd - vc.vx) * 0.16;
+        vc.vz += (awayZ * spd * 0.7 - vc.vz) * 0.14;
+      } else {
+        vc.vx += (Math.sin(vc.life * 0.03 + vc.id) * 1.4 - vc.vx) * 0.08;
+        vc.vz *= 0.85;
+      }
+      if (Math.abs(vc.vx) > 0.2) vc.facing = vc.vx > 0 ? 1 : -1;
+      vc.wheelPhase = (vc.wheelPhase || 0) + Math.hypot(vc.vx, vc.vz) * 0.24;
+      const clamped = clampLootToReachableOpenWorld(prevX, prevZ, vc.x + vc.vx, vc.z + vc.vz, false);
+      if (clamped.bouncedX) vc.vx *= -0.7;
+      vc.x = clamped.x;
+      vc.z = clamped.z;
+    }
+  }
+
+  function drawDodgeGhost(g) {
+    if (!g) return;
+    const sx = g.x - game.camX;
+    const sy = g.z - (g.y || 0);
+    const alpha = Math.max(0, Math.min(0.65, (g.life / Math.max(1, g.maxLife)) * 0.62));
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = g.color || "#38bdf8";
+    ctx.beginPath();
+    ctx.ellipse(sx, sy - 38, 16, 26, (g.facing || 1) * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fef08a";
+    ctx.beginPath();
+    ctx.arc(sx + (g.facing || 1) * 4, sy - 64, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#7dd3fc";
+    ctx.lineWidth = 3;
+    for (let k = 0; k < 3; k++) {
+      const ly = sy - 54 + k * 18;
+      ctx.beginPath();
+      ctx.moveTo(sx - (g.facing || 1) * 10, ly);
+      ctx.lineTo(sx - (g.facing || 1) * 38, ly + 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawVaultCourier(vc, time) {
+    if (!vc) return;
+    const shakeX = vc.hitShake > 0 ? Math.sin(time * 0.5) * 4 : 0;
+    const sx = vc.x - game.camX + shakeX;
+    const sy = vc.z - (vc.y || 0);
+    const pulse = 0.5 + 0.5 * Math.sin(time * 0.012);
+    ctx.save();
+    ctx.strokeStyle = `rgba(250, 204, 21, ${0.45 + pulse * 0.45})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(sx, sy + 2, 28 + pulse * 6, 12 + pulse * 3, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(9, 13, 22, 0.36)";
+    ctx.beginPath();
+    ctx.ellipse(sx, sy + 2, 24, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#1e293b";
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 2;
+    [-13, 13].forEach((wx) => {
+      ctx.beginPath();
+      ctx.arc(sx + wx, sy - 6, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+    drawRoundedBox(ctx, sx - 21, sy - 44, 42, 34, 7, "#ca8a04", "#090d16", 2.4);
+    drawRoundedBox(ctx, sx - 17, sy - 40, 34, 22, 5, "#fde047", "#92400e", 1.8);
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.arc(sx, sy - 29, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath();
+    ctx.arc(sx, sy - 29, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = pulse > 0.5 ? "#ef4444" : "#fde047";
+    ctx.beginPath();
+    ctx.arc(sx, sy - 49, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    const ratio = Math.max(0, Math.min(1, vc.hp / Math.max(1, vc.maxHp)));
+    drawRoundedBox(ctx, sx - 26, sy - 66, 52, 8, 3, "#0f172a", "#fde047", 1.2);
+    if (ratio > 0) drawRect(ctx, sx - 24, sy - 64, Math.max(3, Math.round(48 * ratio)), 4, "#facc15");
+    drawCrispText(ctx, "💰 VAULT BOT", sx, sy - 71, { size: 11, align: "center", color: "#fef08a" });
+    ctx.restore();
+  }
+
+  function drawStyleRankHUD() {
+    const cr = game.comboRank;
+    const p = game.player;
+    const hasRank = Boolean(cr && cr.timer > 0 && cr.tier >= 0);
+    const hasCounter = Boolean(p && (p.counterEmpowerTimer || 0) > 0);
+    if (!hasRank && !hasCounter) return;
+
+    const bx = VIEW_W - 198;
+    const by = 210;
+    const bw = 186;
+    const bh = 102;
+
+    if (hasRank) {
+      const spec = STYLE_RANK_TIERS[Math.min(STYLE_RANK_TIERS.length - 1, cr.tier)];
+      const ratio = Math.max(0, Math.min(1, cr.timer / Math.max(1, cr.maxTimer || 270)));
+      const flashScale = cr.flashTimer > 0 ? 1 + (cr.flashTimer / 28) * 0.22 : 1.0;
+
+      ctx.save();
+      drawRoundedBox(ctx, bx, by, bw, bh, 11, spec.bg, spec.border, cr.tier >= 4 ? 2.6 : 2.0);
+      ctx.save();
+      ctx.translate(bx + 42, by + 44);
+      ctx.scale(flashScale, flashScale);
+      drawCrispText(ctx, spec.grade, 0, 12, {
+        size: spec.grade.length >= 3 ? 30 : spec.grade.length === 2 ? 34 : 40,
+        align: "center",
+        color: spec.color
+      });
+      ctx.restore();
+
+      drawCrispText(ctx, spec.title, bx + 132, by + 25, {
+        size: 10.2,
+        align: "center",
+        family: FONT_MONO,
+        color: "#ffffff",
+        outline: null
+      });
+      drawCrispText(ctx, `${cr.hits} ${cr.hits === 1 ? "HIT" : "HITS"}`, bx + 132, by + 48, {
+        size: 16.5,
+        align: "center",
+        color: "#fef08a"
+      });
+      const bonusPct = Math.round((spec.mult - 1) * 100);
+      drawCrispText(ctx, bonusPct > 0 ? `+${bonusPct}% XP & 💰` : "STYLE ACTIVE", bx + 132, by + 67, {
+        size: 10.8,
+        align: "center",
+        family: FONT_MONO,
+        color: bonusPct > 0 ? "#4ade80" : "#cbd5e1",
+        outline: null
+      });
+
+      drawRect(ctx, bx + 12, by + 76, bw - 24, 7, "rgba(9, 13, 22, 0.85)");
+      drawRect(ctx, bx + 12, by + 76, Math.max(4, Math.round((bw - 24) * ratio)), 7, spec.color);
+      if (cr.lastActionTag) {
+        drawCrispText(ctx, cr.lastActionTag, bx + bw * 0.5, by + 96, {
+          size: 9.8,
+          align: "center",
+          family: FONT_MONO,
+          color: "#fde047",
+          outline: null
+        });
+      }
+      ctx.restore();
+    }
+
+    if (hasCounter) {
+      const cy = hasRank ? by + bh + 8 : by;
+      const cRatio = Math.max(0, Math.min(1, (p.counterEmpowerTimer || 0) / 210));
+      ctx.save();
+      drawRoundedBox(ctx, bx, cy, bw, 28, 8, "rgba(120, 53, 15, 0.94)", "#fde047", 2.0);
+      drawRect(ctx, bx + 8, cy + 21, Math.max(4, Math.round((bw - 16) * cRatio)), 3, "#fde047");
+      drawCrispText(ctx, "⚡ 2.2× COUNTER READY!", bx + bw * 0.5, cy + 16, {
+        size: 11.2,
+        align: "center",
+        family: FONT_MONO,
+        color: "#fef08a",
+        outline: null
+      });
+      ctx.restore();
     }
   }
 
@@ -3651,6 +4158,10 @@
     if (enteringArena && targetZoneId === 144 && [132, 143].includes(prevZoneId)) {
       game.lastTahoeHostId = prevZoneId;
     }
+    if (enteringArena && targetZoneId === 153 && prevZoneId === 124) {
+      const curSubBj = game.player && getExactCityCellAt ? getExactCityCellAt(game.player.x, game.player.z) : null;
+      game.lastGreatWallSubId = (curSubBj && curSubBj.subDistrict && curSubBj.subDistrict.id) || "great_wall";
+    }
     const resolvedTargetId =
       !enteringArena && prevZoneId === 8 && game.lastSkiValleyHostId
         ? game.lastSkiValleyHostId
@@ -3670,7 +4181,14 @@
       };
       startPortalExit("shop", insideDoor.x, insideDoor.exitZ, null, insideDoor);
     } else if (!enteringArena && meta && getDistrictByZoneId) {
-      const hostDist = getDistrictByZoneId(resolvedTargetId);
+      const hostSubId =
+        prevZoneId === 153 && resolvedTargetId === 124
+          ? game.lastGreatWallSubId || meta.hostSubDistrictId || "great_wall"
+          : meta.hostSubDistrictId || null;
+      const hostDist =
+        hostSubId && window.ZCR && window.ZCR.getCitySubDistrictById
+          ? window.ZCR.getCitySubDistrictById(resolvedTargetId, hostSubId) || getDistrictByZoneId(resolvedTargetId)
+          : getDistrictByZoneId(resolvedTargetId);
       if (hostDist) {
         const hostDoor = {
           x: hostDist.ox + meta.ox,
@@ -3679,6 +4197,12 @@
           exitZ: hostDist.oz + meta.exitOffZ,
           side: meta.side
         };
+        if (game.player) {
+          game.player.x = hostDoor.x;
+          game.player.z = hostDoor.exitZ;
+          game.isoCamX = hostDoor.x;
+          game.isoCamZ = hostDoor.exitZ;
+        }
         startPortalExit("shop", hostDoor.x, hostDoor.exitZ, null, hostDoor);
       }
     }
@@ -3955,7 +4479,11 @@
             zone.id === 24
               ? dist.subDistrict && dist.subDistrict.id === "pvg"
                 ? "🚇 浦东机场地铁/磁浮站 (M2/磁浮431/机场线)"
-                : "🚇 虹桥枢纽地铁站 (M2/M10/M17/机场线)"
+                : dist.subDistrict && dist.subDistrict.id === "hz_hgh"
+                ? "🚇 萧山机场地铁站 (杭19机场快线/杭1/杭7/杭8)"
+                : dist.subDistrict && dist.subDistrict.id === "nb_lishe_ngb"
+                ? "🚇 栎社机场地铁站 (甬2/甬5/甬8)"
+                : "🚇 虹桥枢纽高铁/地铁站 (沪杭高铁/M2/M10/M17/机场线)"
               : isSwissAir
               ? zone.id === 4
                 ? "🚋 KLOTEN ZRH • VBG TRAM 10 & SBB BAHNHOF"
@@ -3991,21 +4519,35 @@
         return null;
       }
 
-      // All non-airport Multi-District World City Stations (Metro / Regional Rail — ZERO flights!)
+      // All non-airport Multi-District World City Stations (Metro / HSR / Coach — ZERO flights!)
       if (dist.subDistrict) {
-        const localMetroMode = zone.id === 24 ? "sh_metro" : "city_metro";
-        const isIntercityRailHub = Boolean(
+        const isYrdBusOnly = Boolean(zone.id === 24 && dist.subDistrict.isBusOnly);
+        const localMetroMode = isYrdBusOnly ? "yrd_coach" : zone.id === 24 ? "sh_metro" : "city_metro";
+        const INTERCITY_HSR_HUB_SUB_IDS = new Set([
+          "muenchen_hbf", "ostbahnhof", "pasing", "berlin_hbf", "spandau", "fra_hbf",
+          "tokyo_sta", "shinagawa", "ueno", "shinjuku", "osa_shinosaka", "osa_umeda", "kyo_station",
+          "seoul_sta", "yongsan", "pus_station",
+          "gare_du_nord", "gare_de_lyon", "montparnasse", "stpancras", "paddington",
+          "termini", "tiburtina", "centrale", "garibaldi", "atocha", "chamartin", "sants",
+          "oriente", "wien_hbf", "westbahnhof", "centraal", "midi", "nord",
+          "oslo_s", "t_centralen", "kobenhavn_h", "gare_lux", "union_to", "waterfront_yvr"
+        ]);
+        const cityHasIntercityRail = Boolean(
           zone.id !== 24 &&
-            dist.subDistrict.isPrimary &&
-            (zone.hasEuroRail || zone.hasTGV || zone.hasEurostar || zone.city === "CANADA")
+            (zone.hasEuroRail || zone.hasTGV || zone.hasEurostar || zone.city === "CANADA" ||
+              [26, 35, 39, 113, 154, 155, 156, 157].includes(zone.id))
+        );
+        const isIntercityRailHub = Boolean(
+          cityHasIntercityRail &&
+            (dist.subDistrict.isPrimary || dist.subDistrict.isHsrStation || INTERCITY_HSR_HUB_SUB_IDS.has(dist.subDistrict.id))
         );
         if (Math.hypot(p.x - sX, p.z - sZ) <= 132) {
           return {
             ...zone.transitStops[0],
             label: dist.subDistrict.stationLabel || zone.transitStops[0].label,
-            mode: "sbb",
+            mode: isYrdBusOnly ? "bus" : "sbb",
             strictStationMode: isIntercityRailHub ? "city_rail" : localMetroMode,
-            portalType: "station",
+            portalType: isYrdBusOnly ? "bus_bay" : "station",
             x: sX,
             z: sZ
           };
@@ -5315,12 +5857,16 @@
 
   function syncValidTransitMode() {
     const ts = game.transitState;
-    const cityZones = getZonesInSelectedGroup();
+    const reachableGroups = getReachableCityGroups(game.zoneIndex, ts.stationMode);
+    const activeGroup = reachableGroups.length > 0 ? reachableGroups[Math.min(ts.cityTab || 0, reachableGroups.length - 1)] : null;
+    const cityZones = activeGroup ? activeGroup.zones : [];
     if (cityZones.length === 0) return;
     const targetZ = cityZones[Math.min(ts.zoneRow, cityZones.length - 1)];
     if (!targetZ) return;
     const vModes = targetZ.shDistrictId
-      ? ts.stationMode === "bus"
+      ? activeGroup && activeGroup.forcedMode
+        ? [activeGroup.forcedMode]
+        : ts.stationMode === "bus" || ts.stationMode === "yrd_coach"
         ? ["bus"]
         : ["sbb", "bus", "taxi"]
       : getStationFilteredModes(game.zoneIndex, targetZ.id, ts.stationMode);
@@ -5351,6 +5897,12 @@
 
     let cityTab = 0;
     let zoneRow = 0;
+    if (game.zoneIndex === 24 && reachableGroups.length > 1 && reachableGroups[0] && reachableGroups[0].id === "shanghai_metro" && game.player && getExactCityCellAt) {
+      const curYrd = getExactCityCellAt(game.player.x, game.player.z);
+      const curReg = curYrd && curYrd.subDistrict ? curYrd.subDistrict.metroRegion || "SH" : "SH";
+      const matchIdx = reachableGroups.findIndex((g) => g.metroRegion === curReg);
+      if (matchIdx >= 0) cityTab = matchIdx;
+    }
     if (focusZoneId !== null) {
       for (let gIdx = 0; gIdx < reachableGroups.length; gIdx++) {
         const rIdx = reachableGroups[gIdx].zones.findIndex((z) => z.id === focusZoneId && !z.shDistrictId);
@@ -6301,24 +6853,73 @@
         : window.ZCR && window.ZCR.getShanghaiSubDistrictById
         ? window.ZCR.getShanghaiSubDistrictById(subDistId)
         : null;
-    if (!destDist || !p) return;
+    if (!destDist || !p) return false;
     const curDist =
       (getExactCityCellAt && getExactCityCellAt(p.x, p.z)) ||
       (getDistrictAt && getDistrictAt(p.x, p.z)) ||
       (getDistrictByZoneId && getDistrictByZoneId(zid));
-    if (!curDist) return;
+    if (!curDist) return false;
 
-    const fare = chosenMode === "taxi" ? 12 : chosenMode === "bus" ? 3 : 6;
+    const curSp = curDist.subDistrict || {};
+    const destSp = destDist.subDistrict || {};
+    const isCoachChoice = chosenMode === "bus" || chosenMode === "coach";
+    let isYrdHsrRide = false;
+    let isYrdCoachRide = false;
+
+    if (zid === 24) {
+      const curReg = curSp.metroRegion || "SH";
+      const destReg = destSp.metroRegion || "SH";
+      const isHangHaiLocal =
+        (curSp.id === "haining_west" && destSp.id === "linping_south") ||
+        (curSp.id === "linping_south" && destSp.id === "haining_west");
+      const isCrossCity = !isHangHaiLocal && (curReg !== destReg || curReg === "HSR" || destReg === "HSR");
+      const anyBusOnly = Boolean(curSp.isBusOnly || destSp.isBusOnly);
+
+      if (anyBusOnly && !isCoachChoice) {
+        const msg = "前湾新区/湿地公园无高铁地铁站！请乘【长途汽车】前往！";
+        if (game.mode === "transit_menu") game.transitState.message = msg;
+        addFloatText(`🚌 ${msg}`, VIEW_W / 2, 166, "#fb923c");
+        audio.sfxError();
+        return false;
+      }
+      if (chosenMode === "sbb" && isCrossCity) {
+        if (!curSp.isHsrStation || !destSp.isHsrStation) {
+          const msg = "上海/杭州/宁波地铁互不相通！跨城高铁仅限【高铁火车站】上下，或改乘【长途汽车】！";
+          if (game.mode === "transit_menu") game.transitState.message = msg;
+          addFloatText(`🚄 ${msg}`, VIEW_W / 2, 166, "#f87171");
+          audio.sfxError();
+          return false;
+        }
+        isYrdHsrRide = true;
+      } else if (isCoachChoice && (isCrossCity || anyBusOnly)) {
+        if (!(curSp.hasCoachTerminal || curSp.isBusOnly) || !(destSp.hasCoachTerminal || destSp.isBusOnly)) {
+          const msg = "长途汽车仅在长途汽车客运站停靠 (如上海南站/杭州东/慈溪/前湾东方神画/湿地公园/宁波站)！";
+          if (game.mode === "transit_menu") game.transitState.message = msg;
+          addFloatText(`🚌 ${msg}`, VIEW_W / 2, 166, "#fb923c");
+          audio.sfxError();
+          return false;
+        }
+        isYrdCoachRide = true;
+      } else if (!isCoachChoice && chosenMode === "taxi" && isCrossCity) {
+        const msg = "跨城请至高铁站乘【复兴号高铁】或在长途站乘【长途汽车】！";
+        if (game.mode === "transit_menu") game.transitState.message = msg;
+        audio.sfxError();
+        return false;
+      }
+    }
+
+    const fare = isYrdHsrRide ? 28 : isYrdCoachRide ? 18 : chosenMode === "taxi" ? 12 : isCoachChoice ? 3 : 6;
     if (p.chf < fare) {
       if (game.mode === "transit_menu") {
         game.transitState.message = `Need ${fmtCash(fare, null, { prettyPrice: true })} for this ride!`;
       }
-      return audio.sfxError();
+      audio.sfxError();
+      return false;
     }
     if (fare > 0) p.chf -= fare;
     recordCountryMissionProgress(ZONES[game.zoneIndex], "explore");
 
-    const vKind = chosenMode === "bus" ? "bus" : chosenMode === "taxi" ? "car" : "train";
+    const vKind = isCoachChoice ? "bus" : chosenMode === "taxi" ? "car" : "train";
     const curSubId = curDist.subDistrict ? curDist.subDistrict.id : zid === 24 ? "pvg" : null;
     const chosenLine =
       vKind === "train" && window.ZCR && window.ZCR.pickBestCityMetroLine
@@ -6330,15 +6931,24 @@
       game.openWorldTrams = createOpenWorldTrams ? createOpenWorldTrams(`city_${zid}`) : [];
     }
     let vehicle =
+      (isYrdCoachRide && game.openWorldTrams.find((t) => t.id === "yrd_coach_hzw_cixi")) ||
+      (isYrdHsrRide && game.openWorldTrams.find((t) => t.id === "yrd_hsr_huhang" || t.id === "yrd_hsr_hangyong")) ||
       (isMaglevTrip && game.openWorldTrams.find((t) => t.subKind === "maglev")) ||
       (vKind === "train" && chosenLine && game.openWorldTrams.find((t) => (t.subKind === "sh_metro" || t.subKind === "city_metro") && t.lineNum === chosenLine.code)) ||
       (vKind === "train" && game.openWorldTrams.find((t) => t.subKind === "sh_metro" && t.metroLevel === "underground")) ||
       (vKind === "train" && game.openWorldTrams.find((t) => t.subKind === "sh_metro" || t.subKind === "city_metro")) ||
       game.openWorldTrams.find((t) => t.kind === vKind) ||
       game.openWorldTrams[0];
-    if (!vehicle) return;
-    // Dynamically apply the exact real local Metro / Airport Express line color, badge & true grade-separation level!
-    if (vKind === "train" && chosenLine && !chosenLine.isMaglev) {
+    if (!vehicle) return false;
+    // Dynamically apply the exact real local Metro, HSR or Long-Distance Coach livery & grade-separation level!
+    if (isYrdCoachRide) {
+      vehicle.kind = "bus";
+      vehicle.lineNum = "长途";
+      vehicle.name = "长途客运大巴 LONG-DISTANCE COACH";
+      vehicle.livery = "#ea580c";
+      vehicle.liveryDark = "#9a3412";
+      vehicle.zvvBadge = "#ea580c";
+    } else if (vKind === "train" && chosenLine && !chosenLine.isMaglev) {
       vehicle.subKind = metroSubKind;
       vehicle.lineNum = chosenLine.code;
       vehicle.network = chosenLine.code;
@@ -6347,8 +6957,8 @@
       vehicle.liveryDark = chosenLine.dark || chosenLine.color;
       vehicle.zvvBadge = chosenLine.color;
       if (zid === 24) {
-        const shElevLines = new Set(["M3", "M5", "M16", "PJ"]);
-        vehicle.metroLevel = shElevLines.has(chosenLine.code) ? "elevated" : "underground";
+        const shElevLines = new Set(["M3", "M5", "M16", "PJ", "HHG", "HYG", "TSJYG", "NB10"]);
+        vehicle.metroLevel = isYrdHsrRide || shElevLines.has(chosenLine.code) ? "elevated" : "underground";
       }
     }
 
@@ -6387,6 +6997,8 @@
       tramId: vehicle.id,
       vehicleKind: vKind,
       mode: chosenMode,
+      isYrdHsrRide,
+      isYrdCoachRide,
       fromZoneId: zid,
       targetZoneId: zid,
       fromSubDistrict: curDist.subDistrict || null,
@@ -6396,7 +7008,7 @@
       wpIndex: waypoints.length > 1 ? 1 : 0,
       routeDist,
       traveledDist: 0,
-      isScenicLongRail: Boolean(vKind === "train" && routeDist >= 2400),
+      isScenicLongRail: Boolean((vKind === "train" || isYrdCoachRide) && routeDist >= 2400),
       targetCruiseZoom: routeDist >= 5200 ? 0.44 : 0.52,
       targetX: wpLast.x,
       targetZ: wpLast.z,
@@ -6407,20 +7019,25 @@
     syncHeaderButtonStates();
     if (audio.sfxTramBell) audio.sfxTramBell();
     const zoneTag = destDist.subDistrict.ringZone || destDist.subDistrict.enName || "";
+    const rideIcon = isYrdCoachRide ? "🚌" : isYrdHsrRide ? "🚄" : vKind === "bus" ? "🚌" : "🚇";
     addFloatText(
-      `🚄 ${vehicle.name} → ${destDist.subDistrict.shortLabel}${zoneTag ? " (" + zoneTag + ")" : ""} • [SPACE] ARRIVE`,
+      `${rideIcon} ${vehicle.name} → ${destDist.subDistrict.shortLabel}${zoneTag ? " (" + zoneTag + ")" : ""} • [SPACE] ARRIVE`,
       VIEW_W / 2,
       166,
-      "#38bdf8"
+      isYrdCoachRide ? "#fb923c" : "#38bdf8"
     );
+    return true;
   }
 
   function confirmTransitSelection() {
-    const cityZones = getZonesInSelectedGroup();
+    const reachableGroups = getReachableCityGroups(game.zoneIndex, game.transitState.stationMode);
+    const activeGroup = reachableGroups.length > 0 ? reachableGroups[Math.min(game.transitState.cityTab || 0, reachableGroups.length - 1)] : null;
+    const cityZones = activeGroup ? activeGroup.zones : [];
     const targetZ = cityZones[Math.min(game.transitState.zoneRow, cityZones.length - 1)];
     if (!targetZ) return;
     if (targetZ.shDistrictId) {
-      return startShanghaiSubDistrictRide(targetZ.shDistrictId, game.transitState.selectedMode);
+      const effectiveMode = activeGroup && activeGroup.forcedMode ? activeGroup.forcedMode : game.transitState.selectedMode;
+      return startShanghaiSubDistrictRide(targetZ.shDistrictId, effectiveMode);
     }
     if (targetZ.id === game.zoneIndex) {
       game.transitState.message = "You are already here!";
@@ -9600,6 +10217,22 @@
       }
     }
 
+    // 2c. Smash Fleeing Syndicate Vault Couriers (Dynamic Open-World Treasure Event)!
+    if (game.vaultCouriers && game.vaultCouriers.length > 0) {
+      for (let vi = game.vaultCouriers.length - 1; vi >= 0; vi--) {
+        const vc = game.vaultCouriers[vi];
+        const vKey = `vc_${vc.id}`;
+        if (p.hitTargets.has(vKey)) continue;
+        const dxV = (vc.x - p.x) * p.facing;
+        if (dxV >= -28 && dxV <= reach + 16 && Math.abs(vc.z - p.z) <= 52) {
+          p.hitTargets.add(vKey);
+          if (damageVaultCourier(vc, rawDmg * 1.15, p.facing || 1)) {
+            game.vaultCouriers.splice(vi, 1);
+          }
+        }
+      }
+    }
+
     // 3. Hit Enemies & Beasts (Allowing Air-Juggles on Launched Enemies + Requiring Jump vs High-Flying Bats!)
     for (const e of game.enemies) {
       if (e.state === "ko" || (e.state === "down" && e.y <= (e.supportY || 0) + 4) || p.hitTargets.has(e.id)) continue;
@@ -9672,10 +10305,29 @@
     const p = game.player;
     if (e.sleepTimer > 0) e.sleepTimer = 0;
 
+    // ⚡ PERFECT DODGE EMPOWERED 2.2× CRITICAL COUNTER!
+    let finalDmg = dmg;
+    let isPerfectCounter = false;
+    if (p && (p.counterEmpowerTimer || 0) > 0 && dmg > 0 && e.hp > 0) {
+      p.counterEmpowerTimer = 0;
+      finalDmg = Math.round(dmg * 2.2);
+      forceDown = true;
+      isPerfectCounter = true;
+      triggerImpact(4, 10, 6);
+      game.groundWaves.push({ x: e.x, z: e.z, radius: 14, maxRadius: 135, life: 16, maxLife: 16, isPlayerWave: true });
+      addHitSparks(e.x - game.camX, e.z - (e.y || 0) - 56, "#fde047", 18);
+      addHitSparks(e.x - game.camX, e.z - (e.y || 0) - 56, "#38bdf8", 12);
+      addFloatText(`⚡ PERFECT COUNTER! -${finalDmg}!!`, e.x - game.camX, e.z - (e.y || 0) - 108, "#fde047");
+      registerStyleAction(24, "perfect_counter", true, "⚡ PERFECT COUNTER!!");
+    } else if (dmg > 0) {
+      const styleKey = p.state === "jumpkick" ? "jumpkick" : p.state === "kick" ? "kick" : p.state === "punch" ? `punch_${p.comboStep || 1}` : "skill";
+      registerStyleAction(forceDown ? 13 : 9, styleKey, true);
+    }
+
     // 26-CANTON CONFEDERATION SHIELD ON FINAL BOSS BIG UELI: All 26 Swiss Cantons must be completed to finish the game!
     if (e.type === "boss" && game.completedCantons.size < 26) {
       const minShieldHp = Math.ceil(e.maxHp * 0.15);
-      if (e.hp - dmg < minShieldHp) {
+      if (e.hp - finalDmg < minShieldHp) {
         e.hp = minShieldHp;
         audio.sfxError();
         addHitSparks(e.x - game.camX, e.z - 64, "#fde047", 12);
@@ -9689,7 +10341,7 @@
       }
     }
 
-    e.hp -= dmg;
+    e.hp -= finalDmg;
     e.vx = knockVx;
     if (knockVx !== 0) e.facing = knockVx > 0 ? -1 : 1;
 
@@ -9697,10 +10349,13 @@
     const sy = e.z - e.y - (e.inWater ? 32 : 62);
     addHitSparks(sx, sy, e.inWater ? "#7dd3fc" : forceDown ? "#fb923c" : "#fef08a", forceDown ? 13 : 9);
 
-    const armorNote = e.level >= p.level + 2 ? `-${dmg} (!)` : `-${dmg}`;
-    addFloatText(armorNote, sx, sy - 20, e.level >= p.level + 2 ? "#fca5a5" : "#fef08a");
+    if (!isPerfectCounter) {
+      const armorNote = e.level >= p.level + 2 ? `-${finalDmg} (!)` : `-${finalDmg}`;
+      addFloatText(armorNote, sx, sy - 20, e.level >= p.level + 2 ? "#fca5a5" : "#fef08a");
+    }
 
     if (e.hp <= 0) {
+      registerStyleAction(e.isSceneLeader || e.type === "boss" ? 32 : 18, "ko_finish", false, e.isSceneLeader ? "👑 LEADER K.O.!" : "💥 KNOCKOUT!");
       e.hp = 0;
       e.state = "ko";
       e.stateTimer = 46;
@@ -9839,7 +10494,30 @@
 
   function damagePlayer(rawDmg, dir, attackerEnemy = null) {
     const p = game.player;
-    if ((p.resurrectTimer || 0) > 0 || p.invulnTimer > 0 || p.invulnShieldTimer > 0 || game.mode !== "street") return;
+    if ((p.resurrectTimer || 0) > 0 || game.mode !== "street") return;
+
+    // ⚡ AAA PERFECT DODGE / BULLET-TIME PARRY! Dodging cleanly through an enemy attack triggers Witch-Time Counter!
+    if ((p.dodgeTimer || 0) > 0 && (p.perfectDodgeCooldown || 0) <= 0) {
+      p.invulnTimer = Math.max(p.invulnTimer || 0, 34);
+      p.perfectDodgeCooldown = 32;
+      p.counterEmpowerTimer = 210;
+      p.mp = Math.min(p.maxMp, (p.mp || 0) + 25);
+      game.perfectDodgeFlash = 26;
+      game.hitstopTimer = Math.max(game.hitstopTimer || 0, 5);
+      if (attackerEnemy && attackerEnemy.hp > 0) {
+        attackerEnemy.stunTimer = Math.max(attackerEnemy.stunTimer || 0, 48);
+        attackerEnemy.vx = -dir * 4.5;
+      }
+      if (audio && audio.sfxPerfectDodge) audio.sfxPerfectDodge();
+      else if (audio && audio.sfxEvasion) audio.sfxEvasion();
+      addHitSparks(p.x - game.camX, p.z - (p.y || 0) - 48, "#38bdf8", 16);
+      addHitSparks(p.x - game.camX, p.z - (p.y || 0) - 48, "#fde047", 14);
+      addFloatText("⚡ PERFECT DODGE! +25 MP • 2.2× COUNTER!", p.x - game.camX, p.z - (p.y || 0) - 96, "#38bdf8");
+      registerStyleAction(26, "perfect_dodge", false, "⚡ PERFECT DODGE!!");
+      return;
+    }
+
+    if (p.invulnTimer > 0 || p.invulnShieldTimer > 0) return;
 
     // Demon Hunter / Passive EVASION & Appenzell Mountain Stride Dodge!
     const hasEvasionPassive = hasUnlockedPassive(p, "evasion");
@@ -9988,6 +10666,13 @@
     }
 
     p.hp = Math.max(0, p.hp - reduced);
+    // Taking unblocked HP damage breaks the current combo streak & drops Style score by 45%
+    if (game.comboRank && game.comboRank.score > 0) {
+      game.comboRank.hits = 0;
+      game.comboRank.score = Math.floor(game.comboRank.score * 0.55);
+      game.comboRank.tier = getStyleTierForScore(game.comboRank.score);
+      game.comboRank.lastActionTag = "";
+    }
     p.vx = dir * 7.5;
     p.facing = -dir;
     p.stoneHandsFx = false;
@@ -10111,7 +10796,19 @@
     advanceWorldMinutes(55, false);
 
     // Place hero cleanly at the destination Open-World Central Railway Station plaza!
-    const destDist = getDistrictByZoneId && getDistrictByZoneId(destZone.id);
+    const INTERCITY_RAIL_PRIMARY_SUB = {
+      35: "muenchen_hbf", 113: "berlin_hbf", 154: "fra_hbf",
+      26: "tokyo_sta", 155: "osa_shinosaka", 156: "kyo_station",
+      39: "seoul_sta", 157: "pus_station",
+      36: "stpancras", 21: "gare_du_nord", 111: "termini", 112: "centrale",
+      114: "atocha", 115: "sants", 116: "oriente", 123: "wien_hbf",
+      127: "centraal", 128: "gare_lux", 129: "midi", 117: "oslo_s",
+      118: "t_centralen", 119: "kobenhavn_h", 37: "union_to", 38: "waterfront_yvr"
+    };
+    const railSubId = INTERCITY_RAIL_PRIMARY_SUB[destZone.id];
+    const destDist =
+      (railSubId && window.ZCR && window.ZCR.getCitySubDistrictById && window.ZCR.getCitySubDistrictById(destZone.id, railSubId)) ||
+      (getDistrictByZoneId && getDistrictByZoneId(destZone.id));
     if (destDist && !destDist.isSpecialArena) {
       p.x = destDist.ox + (OPEN_WORLD_STATION_OX || 976);
       p.z = destDist.oz + 318;
@@ -10195,7 +10892,19 @@
           const stopMatch = destZ && ((destZ.transitStops && destZ.transitStops.find((s) => s.mode === rt.mode)) || (destZ.transitStops && destZ.transitStops[0]));
           loadZone(rt.targetZoneId, stopMatch ? stopMatch.x : 440, false);
           game.openWorldRailTrip = rt;
-          const destDist = getDistrictByZoneId && getDistrictByZoneId(rt.targetZoneId);
+          const INTERCITY_ARRIVE_SUB = {
+            35: "muenchen_hbf", 113: "berlin_hbf", 154: "fra_hbf",
+            26: "tokyo_sta", 155: "osa_shinosaka", 156: "kyo_station",
+            39: "seoul_sta", 157: "pus_station",
+            36: "stpancras", 21: "gare_du_nord", 111: "termini", 112: "centrale",
+            114: "atocha", 115: "sants", 116: "oriente", 123: "wien_hbf",
+            127: "centraal", 128: "gare_lux", 129: "midi", 117: "oslo_s",
+            118: "t_centralen", 119: "kobenhavn_h", 37: "union_to", 38: "waterfront_yvr"
+          };
+          const arrSubId = INTERCITY_ARRIVE_SUB[rt.targetZoneId];
+          const destDist =
+            (arrSubId && window.ZCR && window.ZCR.getCitySubDistrictById && window.ZCR.getCitySubDistrictById(rt.targetZoneId, arrSubId)) ||
+            (getDistrictByZoneId && getDistrictByZoneId(rt.targetZoneId));
           rt.arriveStopX = destDist ? destDist.ox + (OPEN_WORLD_STATION_OX || 976) : 976;
           rt.arriveStartX = rt.arriveStopX - 960;
           rt.arriveTrackZ = destDist ? destDist.oz + (OPEN_WORLD_LANE_EW && OPEN_WORLD_LANE_EW.trainE ? OPEN_WORLD_LANE_EW.trainE : 34) : 34;
@@ -11716,6 +12425,25 @@
       p.blinkHide = false;
     }
 
+    // Tick AAA Dodge / Counter / Style Rank / Street Vault Courier Timers!
+    if ((p.dodgeCooldown || 0) > 0) p.dodgeCooldown--;
+    if ((p.perfectDodgeCooldown || 0) > 0) p.perfectDodgeCooldown--;
+    if ((p.counterEmpowerTimer || 0) > 0) p.counterEmpowerTimer--;
+    if ((game.perfectDodgeFlash || 0) > 0) game.perfectDodgeFlash--;
+    if (game.comboRank && game.comboRank.timer > 0) {
+      if ((game.comboRank.flashTimer || 0) > 0) game.comboRank.flashTimer--;
+      game.comboRank.timer--;
+      if (game.comboRank.timer <= 0) {
+        resetStyleRank(false);
+      }
+    }
+    if (game.dodgeGhosts && game.dodgeGhosts.length > 0) {
+      for (let gi = game.dodgeGhosts.length - 1; gi >= 0; gi--) {
+        if (--game.dodgeGhosts[gi].life <= 0) game.dodgeGhosts.splice(gi, 1);
+      }
+    }
+    updateVaultCouriers();
+
     // Safety Guards: Never leave a living hero stuck in stale action/ladder/plungeslam states!
     if (p.onLadder && !p.activeLadder) {
       p.onLadder = false;
@@ -11858,6 +12586,30 @@
         (!groundedOnSurface || p.inFighterJet || p.inTank || p.isParagliding || p.isHydroflying || (p.state !== "punch" && p.state !== "kick"));
 
       if (canControl) {
+        // ⚡ [Shift] tap: Snappy Evasive Dash-Dodge (with Perfect-Dodge Bullet-Time Counter window, holds cleanly into Sprint!)
+        if (justPressed["ShiftLeft"] || justPressed["ShiftRight"]) {
+          triggerPlayerDodge(inputDx, inputDz);
+        }
+
+        if ((p.dodgeTimer || 0) > 0) {
+          p.dodgeTimer--;
+          p.vx = p.dodgeVx || (p.facing || 1) * 11;
+          p.vz = p.dodgeVz || 0;
+          p.state = "run";
+          if (p.dodgeTimer % 2 === 0 && game.dodgeGhosts) {
+            game.dodgeGhosts.push({
+              x: p.x,
+              z: p.z,
+              y: p.y || 0,
+              facing: p.facing || 1,
+              life: 14,
+              maxLife: 14,
+              color: (p.counterEmpowerTimer || 0) > 0 ? "#fde047" : "#38bdf8",
+              roadLayer: p.roadLayer || 0,
+              roadWy: p.roadWy || 0
+            });
+          }
+        } else {
         const isRunning = inputDx !== 0 && (keys["ShiftLeft"] || keys["ShiftRight"] || dashIntent === inputDx);
         const auraSpeedMult =
           getEquippedWatchSpeedMult(p) *
@@ -11990,6 +12742,7 @@
         } else if (justPressed["KeyK"] || justPressed["KeyX"]) {
           if (p.inMobilityCar) toggleMobilityCarRental(false);
           else performPlayerAttack("kick");
+        }
         }
       } else if (groundedOnSurface && !p.isParagliding) {
         p.vx *= p.onSkis ? 0.92 : 0.78;
@@ -12575,6 +13328,16 @@
             }
           }
         }
+        if (game.vaultCouriers && game.vaultCouriers.length > 0) {
+          for (let vi = game.vaultCouriers.length - 1; vi >= 0; vi--) {
+            const vc = game.vaultCouriers[vi];
+            const vKey = `vc_${vc.id}`;
+            if ((!orb.hitSet || !orb.hitSet.has(vKey)) && Math.abs(orb.x - vc.x) < 52 && Math.abs(orb.z - vc.z) < 48) {
+              if (orb.hitSet) orb.hitSet.add(vKey);
+              if (damageVaultCourier(vc, orb.damage || 18, Math.sign(orb.vx || 1))) game.vaultCouriers.splice(vi, 1);
+            }
+          }
+        }
         for (const e of game.enemies) {
           if (e.state === "ko" || (orb.hitSet && orb.hitSet.has(e.id))) continue;
           const altOk = !orb.isJetWeapon || Math.abs((orb.y || 44) - ((e.y || 0) + (e.isAerial ? 12 : 38))) < 78;
@@ -12619,6 +13382,16 @@
             if (!mb.opened && Math.hypot(orb.x - mb.x, orb.z - mb.z) < 66) {
               hitSomething = true;
               triggerMysteryBox(mb);
+              break;
+            }
+          }
+        }
+        if (!hitSomething && game.vaultCouriers && game.vaultCouriers.length > 0) {
+          for (let vi = game.vaultCouriers.length - 1; vi >= 0; vi--) {
+            const vc = game.vaultCouriers[vi];
+            if (Math.abs(orb.x - vc.x) < 44 && Math.abs(orb.z - vc.z) < 44) {
+              hitSomething = true;
+              if (damageVaultCourier(vc, orb.damage || 16, Math.sign(orb.vx || 1))) game.vaultCouriers.splice(vi, 1);
               break;
             }
           }
@@ -14140,8 +14913,9 @@
 
         if (e.stateTimer <= 0) {
           const nightRewardMult = game.isNight ? 1.35 : 1.0;
+          const styleRewardMult = getStyleRewardMult();
           const lootMult =
-            (p.jobChfLootMult || 1.0) * (hasUnlockedPassive(p, "dividend") ? 1.35 : 1.0);
+            (p.jobChfLootMult || 1.0) * (hasUnlockedPassive(p, "dividend") ? 1.35 : 1.0) * styleRewardMult;
           if (hasUnlockedPassive(p, "dividend")) {
             p.hp = Math.min(p.maxHp, p.hp + 8);
             p.mp = Math.min(p.maxMp, p.mp + 8);
@@ -14150,12 +14924,12 @@
             const paraCash = Math.round(52 * (1 + ((e.level || 1) - 1) * 0.65) * nightRewardMult * lootMult);
             p.chf += paraCash;
             audio.sfxCoin();
-            addFloatText(`+CHF ${paraCash}`, e.x - game.camX, e.z - (e.y || 95), "#4ade80");
+            addFloatText(`+${fmtCash(paraCash, zone)}`, e.x - game.camX, e.z - (e.y || 95), "#4ade80");
           } else {
             dropCoins(e.x, e.z, Math.round(e.coins[0] * nightRewardMult * lootMult), Math.round(e.coins[1] * nightRewardMult * lootMult), e.inWater, e.roadLayer || 0);
           }
 
-          gainCombatXP(Math.round((e.xp || 22) * nightRewardMult));
+          gainCombatXP(Math.round((e.xp || 22) * nightRewardMult * styleRewardMult));
 
           // Track active Branching Story RPG Mission / Career Shift kill progress!
           if (game.rpg && game.rpg.activeContract) {
@@ -15327,10 +16101,10 @@
     });
     drawCrispText(
       ctx,
-      p.bag ? t("hudPocketReady") : `${curInfo.code} • ${p.heroNameObj ? locText(p.heroNameObj).slice(0, 14) : t("hudWallet")}`,
+      p.bag ? t("hudPocketReady") : `${curInfo.code} • ${p.heroNameObj ? locText(p.heroNameObj) : t("hudWallet")}`,
       444,
       49,
-      { size: 10.0, align: "center", color: p.bag ? "#fde047" : "#93c5fd", outline: null }
+      { size: 10.0, align: "center", color: p.bag ? "#fde047" : "#93c5fd", outline: null, maxWidth: 126 }
     );
 
     // 4. MYTHIC 4-SLOT HERO ABILITY BAR (Localized in EN / 中文 / DE)!
@@ -15371,10 +16145,11 @@
       const cleanName = rawName.replace(/\(.*\)/, "").trim();
       const shortTitle = `${idx + 1}:${cleanName.length > 9 ? cleanName.slice(0, 8) + "…" : cleanName}`;
       drawCrispText(ctx, shortTitle, sx + 54, 27, {
-        size: 12.5,
+        size: 12.2,
         align: "center",
         color: !unlocked ? "#64748b" : isPassive ? "#86efac" : isUltSlotActive ? "#4ade80" : "#ffffff",
-        outline: null
+        outline: null,
+        maxWidth: 98
       });
 
       let subLabel = isPassive ? t("hudPassiveAuto") : `${reqMp} MP`;
@@ -15399,7 +16174,8 @@
         align: "center",
         family: FONT_MONO,
         color: subCol,
-        outline: null
+        outline: null,
+        maxWidth: 98
       });
     });
 
@@ -15419,7 +16195,7 @@
       : getZoneShortName
       ? getZoneShortName(zone)
       : zone.shortName;
-    drawCrispText(ctx, hudZoneTitle, VIEW_W - 52, 24, { size: 15, align: "right", color: "#fde047" });
+    drawCrispText(ctx, hudZoneTitle, VIEW_W - 52, 24, { size: 15, align: "right", color: "#fde047", maxWidth: 252 });
     const mapX = VIEW_W - 284;
     const mapW = 266;
     drawRoundedBox(ctx, mapX, 34, mapW, 14, 7, "#1e293b", "#64748b", 1.5);
@@ -15491,12 +16267,13 @@
       });
       // Bright Clickable "📖 STORY [B]" Pill Right Inside the Objective Bar!
       drawRoundedBox(ctx, VIEW_W - 144, 69, 134, 22, 6, "#1d4ed8", "#fde047", 1.5);
-      drawCrispText(ctx, "📖 STORY [B]", VIEW_W - 77, 84, {
+      drawCrispText(ctx, locText({ en: "📖 STORY [B]", zh: "📖 剧情 [B]", de: "📖 STORY [B]" }), VIEW_W - 77, 84, {
         size: 11.5,
         align: "center",
         family: FONT_MONO,
         color: "#ffffff",
-        outline: null
+        outline: null,
+        maxWidth: 124
       });
     }
 
@@ -15643,7 +16420,7 @@
 
     if (gearPills.length > 0) {
       let curRightX = VIEW_W - 12;
-      let rowY = 132;
+      let rowY = 136;
       gearPills.forEach((gp) => {
         const pw = Math.max(154, Math.min(228, gp.label.length * 8.4 + 22));
         if (curRightX - pw < 262) {
@@ -15723,7 +16500,7 @@
         const secStr = (ccTicks / 60).toFixed(1);
         const boxW = 540;
         const boxX = Math.round((VIEW_W - boxW) / 2);
-        const boxY = boss ? 144 : 98;
+        const boxY = boss ? 168 : 138;
         drawRoundedBox(ctx, boxX, boxY, boxW, 48, 10, "rgba(15, 23, 42, 0.94)", ccCol, 2.5);
         drawCrispText(ctx, ccTitle, VIEW_W / 2, boxY + 19, {
           size: 14.5,
@@ -15795,7 +16572,7 @@
       const secNum = p.x < 2250 ? 1 : p.x < 4550 ? 2 : 3;
       const ringsDone = (game.airRings || []).filter((r) => r.passed).length;
       const jLeft = game.enemies.filter((e) => e.state !== "ko").length;
-      drawRoundedBox(ctx, VIEW_W - 298, 132, 286, 26, 7, "rgba(12, 74, 110, 0.92)", "#38bdf8", 1.8);
+      drawRoundedBox(ctx, VIEW_W - 298, 136, 286, 26, 7, "rgba(12, 74, 110, 0.92)", "#38bdf8", 1.8);
       drawCrispText(
         ctx,
         locText({
@@ -15804,12 +16581,12 @@
           zh: `✈️ 战区 ${secNum}/3 • 敌机: ${jLeft} • 加速环: ${ringsDone}/5`
         }),
         VIEW_W - 155,
-        149,
+        153,
         { size: 11.2, align: "center", family: FONT_MONO, color: "#e0f2fe", outline: null }
       );
     } else if (zone.isTankBattleZone) {
       const tLeft = game.enemies.filter((e) => e.state !== "ko" && e.isEnemyTank).length;
-      drawRoundedBox(ctx, VIEW_W - 298, 132, 286, 26, 7, "rgba(124, 45, 18, 0.92)", "#facc15", 1.8);
+      drawRoundedBox(ctx, VIEW_W - 298, 136, 286, 26, 7, "rgba(124, 45, 18, 0.92)", "#facc15", 1.8);
       drawCrispText(
         ctx,
         locText({
@@ -15818,12 +16595,12 @@
           zh: `🛡️ 坦克大战 • 剩余敌坦: ${tLeft}/12`
         }),
         VIEW_W - 155,
-        149,
+        153,
         { size: 11.4, align: "center", family: FONT_MONO, color: "#fef08a", outline: null }
       );
     } else if (zone.isZombieLawnZone) {
       const zLeft = game.enemies.filter((e) => e.state !== "ko" && e.isZombie).length;
-      drawRoundedBox(ctx, VIEW_W - 298, 132, 286, 26, 7, "rgba(20, 83, 45, 0.92)", "#4ade80", 1.8);
+      drawRoundedBox(ctx, VIEW_W - 298, 136, 286, 26, 7, "rgba(20, 83, 45, 0.92)", "#4ade80", 1.8);
       drawCrispText(
         ctx,
         locText({
@@ -15832,7 +16609,7 @@
           zh: `🌻 ☀️ 阳光: ${game.sunEnergy || 0}  •  剩余僵尸: ${zLeft}/18`
         }),
         VIEW_W - 155,
-        149,
+        153,
         { size: 11.4, align: "center", family: FONT_MONO, color: "#fef08a", outline: null }
       );
     }
@@ -15851,19 +16628,20 @@
       const fBorder = vLvl > 0 ? "#38bdf8" : vLvl < 0 ? "#facc15" : "#64748b";
       const fText =
         vLvl > 0
-          ? "🏢 2F UPPER FLOOR  •  ▼ 1F STREET"
+          ? locText({ en: "🏢 2F UPPER FLOOR  •  ▼ 1F STREET", zh: "🏢 2F 高层天台  •  ▼ 1F 街道", de: "🏢 2F OBERGESCHOSS • ▼ 1F STRASSE" })
           : vLvl < 0
-          ? "🚇 B1 UNDERGROUND  •  ▲ 1F STREET"
+          ? locText({ en: "🚇 B1 UNDERGROUND  •  ▲ 1F STREET", zh: "🚇 B1 地下空间  •  ▲ 1F 街道", de: "🚇 B1 UNTERGRUND • ▲ 1F STRASSE" })
           : vSpec.hasUpper && vSpec.hasUnderground
-          ? "🏙️ 1F STREET  •  ▲ 2F LADDER/STAIRS  ▼ B1"
-          : "🏙️ 1F STREET  •  ▼ B1 CAVERN";
-      drawRoundedBox(ctx, VIEW_W - 298, 132, 286, 26, 7, fBg, fBorder, 1.8);
-      drawCrispText(ctx, fText, VIEW_W - 155, 149, {
+          ? locText({ en: "🏙️ 1F STREET  •  ▲ 2F LADDER/STAIRS  ▼ B1", zh: "🏙️ 1F 街道  •  ▲ 2F 梯子/楼梯  ▼ B1 地下", de: "🏙️ 1F STRASSE • ▲ 2F DACH  ▼ B1" })
+          : locText({ en: "🏙️ 1F STREET  •  ▼ B1 CAVERN", zh: "🏙️ 1F 街道  •  ▼ B1 地下洞窟", de: "🏙️ 1F STRASSE • ▼ B1 UNTERGRUND" });
+      drawRoundedBox(ctx, VIEW_W - 298, 136, 286, 26, 7, fBg, fBorder, 1.8);
+      drawCrispText(ctx, fText, VIEW_W - 155, 153, {
         size: 11.2,
         align: "center",
         family: FONT_MONO,
         color: vLvl > 0 ? "#e0f2fe" : vLvl < 0 ? "#fef08a" : "#cbd5e1",
-        outline: null
+        outline: null,
+        maxWidth: 274
       });
     }
 
@@ -15916,8 +16694,8 @@
               zh: `${tIcon} 正在实景搭乘 ${tName}  •  随时按 [E] 下车`
             });
       const pw = Math.min(820, Math.max(460, pillTxt.length * 8.4 + 36));
-      drawRoundedBox(ctx, (VIEW_W - pw) * 0.5, 114, pw, 32, 9, "rgba(20, 83, 45, 0.94)", "#4ade80", 2.2);
-      drawCrispText(ctx, pillTxt, VIEW_W * 0.5, 135, {
+      drawRoundedBox(ctx, (VIEW_W - pw) * 0.5, 136, pw, 32, 9, "rgba(20, 83, 45, 0.94)", "#4ade80", 2.2);
+      drawCrispText(ctx, pillTxt, VIEW_W * 0.5, 157, {
         size: 13.5,
         align: "center",
         family: FONT_MONO,
@@ -15952,8 +16730,8 @@
           });
       const pw = Math.min(860, Math.max(460, selfTxt.length * 8.1 + 36));
       const bg = curHw && curHw.isOpenAutobahn && p.inMobilityCar ? "rgba(21, 128, 61, 0.94)" : "rgba(15, 23, 42, 0.92)";
-      drawRoundedBox(ctx, (VIEW_W - pw) * 0.5, 114, pw, 32, 9, bg, "#4ade80", 2.2);
-      drawCrispText(ctx, selfTxt, VIEW_W * 0.5, 135, {
+      drawRoundedBox(ctx, (VIEW_W - pw) * 0.5, 136, pw, 32, 9, bg, "#4ade80", 2.2);
+      drawCrispText(ctx, selfTxt, VIEW_W * 0.5, 157, {
         size: 13.0,
         align: "center",
         family: FONT_MONO,
@@ -15973,8 +16751,8 @@
           ? `🛣️ ${hwPrefix} ${curHw.code}  •  ${curHw.speedMph || 65} MPH  •  ${curHw.axis === "x" ? curHw.destEW : curHw.destNS}`
           : `🛣️ ${hwPrefix} ${curHw.code}  •  ${curHw.speedKmh} km/h  •  ${curHw.axis === "x" ? curHw.destEW : curHw.destNS}`;
         const pw = Math.min(820, Math.max(420, hwTxt.length * 7.8 + 34));
-        drawRoundedBox(ctx, (VIEW_W - pw) * 0.5, 114, pw, 30, 8, curHw.usStyle ? "rgba(4, 106, 56, 0.94)" : "rgba(21, 128, 61, 0.93)", "#f8fafc", 2.0);
-        drawCrispText(ctx, hwTxt, VIEW_W * 0.5, 133, {
+        drawRoundedBox(ctx, (VIEW_W - pw) * 0.5, 136, pw, 30, 8, curHw.usStyle ? "rgba(4, 106, 56, 0.94)" : "rgba(21, 128, 61, 0.93)", "#f8fafc", 2.0);
+        drawCrispText(ctx, hwTxt, VIEW_W * 0.5, 155, {
           size: 12.6,
           align: "center",
           family: FONT_MONO,
@@ -15982,6 +16760,11 @@
           outline: null
         });
       }
+    }
+
+    // LIVE AAA STYLISH COMBO RANK & PERFECT COUNTER HUD (Mid-Right, cleanly above minimap!)
+    if (game.mode === "street") {
+      drawStyleRankHUD();
     }
 
     // LIVE SEAMLESS OPEN-WORLD SWITZERLAND MINIMAP OR SINGLE-ZONE TACTICAL MINIMAP + [0] VIEW SWITCHER!
@@ -16777,11 +17560,51 @@
             } else if ((game.player.levelUpTimer || 0) > 0 && drawLevelUpCeremony) {
               drawLevelUpCeremony(ctx, game.player, game.camX, time);
             }
+            if ((game.player.counterEmpowerTimer || 0) > 0) {
+              const pSx = game.player.x - game.camX;
+              const pSy = game.player.z - (game.player.y || 0);
+              const auraPulse = 0.6 + 0.4 * Math.sin(time * 0.025);
+              ctx.save();
+              ctx.strokeStyle = `rgba(253, 224, 71, ${auraPulse})`;
+              ctx.lineWidth = 3.5;
+              ctx.beginPath();
+              ctx.ellipse(pSx, pSy + 2, 28 + auraPulse * 5, 12 + auraPulse * 2, 0, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+            }
             drawFighter(ctx, game.player, game.camX, time, game.player.level);
             if (drawPlayerStatusTimerBadge) {
               drawPlayerStatusTimerBadge(ctx, game.player, game.camX, time);
             }
           }
+        });
+      }
+    }
+
+    // Render Dash-Dodge Afterimage Ghosts & Fleeing Syndicate Vault Couriers!
+    if (game.dodgeGhosts && game.dodgeGhosts.length > 0) {
+      for (const g of game.dodgeGhosts) {
+        renderables.push({
+          wx: g.x,
+          wz: g.z - 0.5,
+          z: g.z - 0.5,
+          wy: g.roadWy || 0,
+          roadLayer: g.roadLayer || 0,
+          isCombatActor: true,
+          draw: () => drawDodgeGhost(g)
+        });
+      }
+    }
+    if (game.vaultCouriers && game.vaultCouriers.length > 0) {
+      for (const vc of game.vaultCouriers) {
+        renderables.push({
+          wx: vc.x,
+          wz: vc.z,
+          z: vc.z,
+          wy: vc.roadWy || 0,
+          roadLayer: vc.roadLayer || 0,
+          isCombatActor: true,
+          draw: () => drawVaultCourier(vc, time)
         });
       }
     }
@@ -17115,8 +17938,8 @@
       if ((rt.worldMapAlpha || 0) > 0.01 && drawOpenWorldGlobalRailMap) {
         drawOpenWorldGlobalRailMap(ctx, rt, ZONES, time);
       }
-      if ((rt.worldMapAlpha || 0) < 0.85) {
-        const rA = Math.max(0, Math.min(1, 1 - (rt.worldMapAlpha || 0) * 1.15));
+      if ((rt.worldMapAlpha || 0) < 0.05) {
+        const rA = Math.max(0, Math.min(1, 1 - (rt.worldMapAlpha || 0) * 20));
         ctx.save();
         ctx.globalAlpha = rA;
         const fromG = rt.fromGeo || { name: "" };
@@ -17127,7 +17950,7 @@
             : `🏁 ${rt.lineBadge} ARRIVING AT ${toG.name} CENTRAL STATION!`;
         const bw = Math.min(1060, Math.max(540, rBanner.length * 8.4 + 44));
         drawRoundedBox(ctx, (VIEW_W - bw) * 0.5, 18, bw, 40, 10, "rgba(9, 13, 22, 0.88)", rt.phase === "depart" ? "#ef4444" : "#4ade80", 2.2);
-        drawCrispText(ctx, rBanner, VIEW_W * 0.5, 43, { size: 14, align: "center", color: "#fde047", outline: null });
+        drawCrispText(ctx, rBanner, VIEW_W * 0.5, 43, { size: 14, align: "center", color: "#fde047", outline: null, maxWidth: bw - 28 });
         ctx.restore();
       }
     } else if (game.openWorldAirFlight) {
@@ -17135,8 +17958,8 @@
       if ((af.worldMapAlpha || 0) > 0.01 && drawOpenWorldGlobalFlightMap) {
         drawOpenWorldGlobalFlightMap(ctx, af, ZONES, time);
       }
-      if ((af.worldMapAlpha || 0) < 0.85) {
-        const fA = Math.max(0, Math.min(1, 1 - (af.worldMapAlpha || 0) * 1.15));
+      if ((af.worldMapAlpha || 0) < 0.05) {
+        const fA = Math.max(0, Math.min(1, 1 - (af.worldMapAlpha || 0) * 20));
         ctx.save();
         ctx.globalAlpha = fA;
         const fromG = af.fromGeo || { iata: "DEP", name: "" };
@@ -17149,7 +17972,7 @@
             : `🛬 FINAL APPROACH INTO ${toG.iata} (${toG.name})  •  [SPACE] FAST LAND`;
         const bw = Math.min(1060, Math.max(540, bannerTxt.length * 8.4 + 44));
         drawRoundedBox(ctx, (VIEW_W - bw) * 0.5, 18, bw, 40, 10, "rgba(9, 13, 22, 0.88)", af.phase === "takeoff" ? "#38bdf8" : "#4ade80", 2.2);
-        drawCrispText(ctx, bannerTxt, VIEW_W * 0.5, 43, { size: 14, align: "center", color: "#fde047", outline: null });
+        drawCrispText(ctx, bannerTxt, VIEW_W * 0.5, 43, { size: 14, align: "center", color: "#fde047", outline: null, maxWidth: bw - 28 });
         ctx.restore();
       }
     } else {
@@ -17179,6 +18002,17 @@
         ctx.restore();
       }
     }
+    if ((game.perfectDodgeFlash || 0) > 0) {
+      const pfAlpha = Math.min(0.28, (game.perfectDodgeFlash / 26) * 0.26);
+      ctx.save();
+      const pfGrad = ctx.createRadialGradient(VIEW_W * 0.5, VIEW_H * 0.5, VIEW_H * 0.28, VIEW_W * 0.5, VIEW_H * 0.5, VIEW_W * 0.62);
+      pfGrad.addColorStop(0, "rgba(56, 189, 248, 0)");
+      pfGrad.addColorStop(1, `rgba(56, 189, 248, ${pfAlpha})`);
+      ctx.fillStyle = pfGrad;
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+      ctx.restore();
+    }
+
     if ((game.player.resurrectTimer || 0) > 0 && drawResurrectionOverlayBanner) {
       drawResurrectionOverlayBanner(ctx, game.player, time);
     }
@@ -17222,7 +18056,7 @@
           : `${p.hp} / ${p.maxHp}`
       ],
       [t("hudMp"), `${p.mp} / ${p.maxMp}`],
-      [t("hudWallet"), `${fmtCash(p.chf, ZONES[game.zoneIndex], { showCents: true })} (${(getCurrencyForZone ? getCurrencyForZone(ZONES[game.zoneIndex]) : { code: "CHF" }).code})`],
+      [t("hudWallet"), fmtCash(p.chf, ZONES[game.zoneIndex], { showCents: true })],
       [
         "SWISS WATCH [Y]",
         getEquippedWatchSpec(p)
@@ -18103,6 +18937,43 @@
   window.ZCR.grantPlayerLevelUp = grantPlayerLevelUp;
   window.ZCR.applyHeroToPlayer = applyHeroToPlayer;
   window.ZCR.recordCountryMissionProgress = recordCountryMissionProgress;
+  window.ZCR.triggerPlayerDodge = triggerPlayerDodge;
+  window.ZCR.spawnStreetTreasureCourier = spawnStreetTreasureCourier;
+  window.ZCR.getComboRankState = () => game.comboRank;
+  window.ZCR.registerStyleAction = registerStyleAction;
+  window.ZCR.getStyleRewardMult = getStyleRewardMult;
+  window.ZCR.damagePlayer = damagePlayer;
+  window.ZCR.damageEnemy = damageEnemy;
+
+  // Deep-link URL city/district launcher (?zone=154&sub=fra_bankenviertel) for direct city exploration!
+  try {
+    if (typeof location !== "undefined" && location.search && typeof URLSearchParams !== "undefined") {
+      const sp = new URLSearchParams(location.search);
+      const zParam = sp.get("zone");
+      if (zParam !== null && zParam !== "") {
+        const zId = parseInt(zParam, 10);
+        if (Number.isInteger(zId) && zId >= 0 && zId < ZONES.length) {
+          startNewGame(null, null, { startZoneId: zId, startInStreet: true });
+          const subParam = sp.get("sub");
+          if (subParam && window.ZCR.getCitySubDistrictById) {
+            const subD = window.ZCR.getCitySubDistrictById(zId, subParam);
+            if (subD && game.player) {
+              game.player.x = subD.ox + 390;
+              game.player.z = subD.oz + 388;
+              game.cameraX = game.player.x;
+              game.cameraZ = game.player.z;
+              game.activeDistrict = subD;
+              if (typeof spawnZoneEntities === "function") spawnZoneEntities(ZONES[zId]);
+            }
+          }
+          const tParam = sp.get("time");
+          if (tParam === "day" || tParam === "dusk" || tParam === "night") {
+            setWorldTime(tParam === "day" ? 13 * 60 : tParam === "dusk" ? 19 * 60 : 22 * 60);
+          }
+        }
+      }
+    }
+  } catch (e) {}
 
   requestAnimationFrame(loop);
 })();

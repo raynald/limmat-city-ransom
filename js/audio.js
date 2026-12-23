@@ -366,6 +366,46 @@
           koVoice: "Ick glaub et hackt! Autsch!",
           koBubble: "DIT IS BERLIN!! AUTSCH!!"
         },
+        "FRANKFURT": {
+          lang: "de-DE",
+          fallback: "de",
+          arrivalVoice: "Gude! Willkommen in Frankfurt am Main!",
+          arrivalBubble: "GUDE! WILLKOMMEN IN FRANKFURT!",
+          koVoice: "Oha! Mainhattan-Schlag!",
+          koBubble: "GUDE!! MAINHATTAN KNOCKOUT!!"
+        },
+        "OSAKA": {
+          lang: "ja-JP",
+          fallback: "ja",
+          arrivalVoice: "まいど！おおきに！大阪道頓堀へようこそ！",
+          arrivalBubble: "まいど！おおきに！WELCOME TO OSAKA!",
+          koVoice: "なんでやねん！強すぎるわ！",
+          koBubble: "なんでやねん!! OSAKA K.O.!!"
+        },
+        "KYOTO": {
+          lang: "ja-JP",
+          fallback: "ja",
+          arrivalVoice: "おいでやす！古都・京都へようこそ！",
+          arrivalBubble: "おいでやす！WELCOME TO KYOTO!",
+          koVoice: "おおきに、見事な一撃どす！",
+          koBubble: "見事どす!! KYOTO SAMURAI K.O.!!"
+        },
+        "BUSAN": {
+          lang: "ko-KR",
+          fallback: "ko",
+          arrivalVoice: "어서 오이소! 해운대 부산에 오신 걸 환영합니다!",
+          arrivalBubble: "어서 오이소! WELCOME TO BUSAN!",
+          koVoice: "아이고! 부산 사나이 강하네!",
+          koBubble: "아이고!! BUSAN WAVE K.O.!!"
+        },
+        "HAWAII": {
+          lang: "en-US",
+          fallback: "en",
+          arrivalVoice: "Aloha! E komo mai to Honolulu and Waikiki Beach, Hawaii!",
+          arrivalBubble: "ALOHA! WELCOME TO HAWAIʻI!",
+          koVoice: "Whoa! Wipeout! That's pure Aloha power!",
+          koBubble: "WIPEOUT!! ALOHA KNOCKOUT!!"
+        },
         "MADRID": {
           lang: "es-ES",
           fallback: "es",
@@ -1290,6 +1330,38 @@
       this.playNoise(0.09, 0.06, 3600, 0);
     }
 
+    sfxDodgeDash() {
+      // Snappy AAA directional evasive dash-step whoosh!
+      this.playTone(320, 0.09, "triangle", 0.08, 860, 0);
+      this.playNoise(0.095, 0.075, 4200, 0);
+    }
+
+    sfxPerfectDodge() {
+      // Crystalline Bullet-Time / Witch-Time parry chime + deep bass thump!
+      this.playTone(118, 0.22, "sine", 0.14, 52, 0);
+      [880, 1174.66, 1567.98, 2093.0].forEach((freq, i) => {
+        this.playTone(freq, 0.22, "triangle", 0.085, null, i * 0.032);
+      });
+      this.playNoise(0.12, 0.06, 6200, 0.02);
+    }
+
+    sfxStyleRankUp(tierIdx = 1) {
+      // Kinetic arcade Style Rank escalation fanfare chord (D -> SSS)!
+      const base = 392 * Math.pow(1.09, Math.max(0, Math.min(6, tierIdx)));
+      [base, base * 1.25, base * 1.5, base * 2.0].forEach((freq, i) => {
+        this.playTone(freq, 0.16, i === 3 ? "square" : "triangle", i === 3 ? 0.055 : 0.075, null, i * 0.042);
+      });
+    }
+
+    sfxVaultSmash() {
+      // Heavy metallic syndicate vault shatter + golden coin cascade!
+      this.playNoise(0.24, 0.14, 980, 0);
+      this.playTone(185, 0.2, "sawtooth", 0.11, 68, 0);
+      [987.77, 1318.51, 1567.98, 2093.0].forEach((freq, i) => {
+        this.playTone(freq, 0.16, "triangle", 0.08, null, 0.08 + i * 0.055);
+      });
+    }
+
     sfxEntangle() {
       // Keeper of the Grove thorny roots erupting from earth!
       this.playNoise(0.22, 0.11, 680, 0);
@@ -1455,13 +1527,17 @@
       // Asia-Pacific & Middle East Local Music!
       if (id === 24 || city === "SHANGHAI" || id === 124 || city === "BEIJING") return "cn_mandopop";
       if (id === 125 || city === "HONG KONG" || country === "HK") return "hk_cantopop";
+      if (id === 156 || city === "KYOTO") return "jp_kyoto_zen";
+      if (id === 155 || city === "OSAKA") return "jp_osaka_funk";
       if (id === 26 || city === "TOKYO" || country === "JP") return "jp_citypop";
+      if (id === 157 || city === "BUSAN") return "kr_busan_wave";
       if (id === 39 || city === "SEOUL" || country === "KR") return "kr_kpop";
       if (id === 25 || city === "SINGAPORE" || country === "SG") return "sg_nanyang";
       if (id === 27 || id === 126 || city === "SYDNEY" || city === "AUCKLAND" || country === "AU" || country === "NZ") return "au_surfrock";
       if (id === 130 || city === "DUBAI" || country === "AE") return "ae_khaleeji";
 
-      // Americas Local Music!
+      // Americas & Pacific Local Music!
+      if (id === 158 || city === "HAWAII") return "us_hawaii_aloha";
       if (id === 131 || city === "NEW YORK") return "us_nyc_jazz";
       if (city === "USA" || country === "US" || (id >= 132 && id <= 139) || id === 22) return "us_westcoast";
       if (city === "CANADA" || country === "CA" || id === 37 || id === 38) return "ca_indiefolk";
@@ -1474,6 +1550,7 @@
       if (id === 114 || id === 115 || city === "MADRID" || city === "BARCELONA" || country === "ES") return "es_flamenco";
       if (id === 116 || city === "LISBON" || country === "PT") return "pt_fado";
       if (id === 35 || city === "MUNICH") return "de_bavarian";
+      if (id === 154 || city === "FRANKFURT") return "de_frankfurt_synth";
       if (id === 113 || city === "BERLIN" || country === "DE") return "de_berlin_electro";
       if (id === 123 || city === "VIENNA" || country === "AT") return "at_waltz";
       if (id === 127 || id === 128 || id === 129 || city === "AMSTERDAM" || city === "BRUSSELS" || city === "LUXEMBOURG" || ["NL", "BE", "LU"].includes(country)) {
@@ -1496,12 +1573,16 @@
         cn_mandopop: "♪ MANDOPOP • 华语流行",
         hk_cantopop: "♪ CANTOPOP • 港乐霓虹",
         jp_citypop: "♪ TOKYO CITY POP",
+        jp_osaka_funk: "♪ OSAKA KANSAI FUNK",
+        jp_kyoto_zen: "♪ KYOTO KOTO ZEN",
         kr_kpop: "♪ SEOUL K-POP",
+        kr_busan_wave: "♪ BUSAN COASTAL ROCK",
         sg_nanyang: "♪ NANYANG POP",
         au_surfrock: "♪ HARBOUR SURF INDIE",
         ae_khaleeji: "♪ DUBAI KHALEEJI OUD",
         us_westcoast: "♪ CALIFORNIA SYNTHWAVE",
         us_nyc_jazz: "♪ MANHATTAN JAZZ",
+        us_hawaii_aloha: "♪ HAWAIʻI ALOHA UKULELE",
         ca_indiefolk: "♪ CANADIAN INDIE FOLK",
         fr_chanson: "♪ PARISIAN MUSETTE",
         uk_britpop: "♪ LONDON BRITPOP",
@@ -1511,6 +1592,7 @@
         pt_fado: "♪ LISBON FADO",
         de_bavarian: "♪ BAVARIAN BRASS",
         de_berlin_electro: "♪ BERLIN ELECTRO",
+        de_frankfurt_synth: "♪ FRANKFURT TRANCE SYNTH",
         at_waltz: "♪ VIENNESE WALTZ",
         eu_electrohouse: "♪ BENELUX EURO-HOUSE",
         nordic_synth: "♪ NORDIC SYNTH-POP",
@@ -2078,6 +2160,131 @@
             110, 110, 0, 110, 98, 98, 0, 98,
             87, 87, 0, 87, 87, 0, 87, 131,
             98, 98, 0, 98, 110, 0, 110, 0
+          ]
+        },
+        // === 18b. FRANKFURT: CLASSIC FRANKFURT TRANCE / MAINHATTAN EURO-SYNTH ===
+        de_frankfurt_synth: {
+          tempoMs: 122,
+          leadStyle: "synth",
+          arpStyle: "epiano",
+          groove: "house",
+          lead: [
+            523, 0, 659, 0, 784, 0, 659, 587,
+            523, 0, 392, 0, 440, 0, 523, 0,
+            587, 0, 698, 0, 880, 0, 784, 698,
+            659, 0, 587, 0, 523, 0, 0, 0
+          ],
+          arp: [
+            262, 330, 392, 523, 262, 330, 392, 523,
+            220, 262, 330, 440, 220, 262, 330, 440,
+            294, 349, 440, 587, 294, 349, 440, 587,
+            196, 247, 294, 392, 262, 330, 392, 523
+          ],
+          bass: [
+            131, 0, 131, 131, 131, 0, 196, 0,
+            110, 0, 110, 110, 110, 0, 165, 0,
+            147, 0, 147, 147, 147, 0, 220, 0,
+            98, 0, 98, 98, 131, 0, 131, 0
+          ]
+        },
+        // === 18c. OSAKA: UPBEAT KANSAI FUNK / DOTONBORI NEON GROOVE ===
+        jp_osaka_funk: {
+          tempoMs: 126,
+          leadStyle: "epiano",
+          arpStyle: "synth",
+          groove: "citypop",
+          lead: [
+            659, 784, 0, 880, 784, 0, 659, 587,
+            523, 0, 659, 784, 0, 1047, 880, 784,
+            698, 880, 0, 1047, 880, 0, 784, 659,
+            587, 659, 784, 0, 659, 0, 523, 0
+          ],
+          arp: [
+            330, 392, 494, 659, 294, 349, 440, 587,
+            262, 330, 392, 523, 330, 392, 494, 659,
+            349, 440, 523, 698, 330, 392, 494, 659,
+            294, 349, 440, 587, 262, 330, 392, 523
+          ],
+          bass: [
+            131, 0, 196, 131, 147, 0, 220, 147,
+            131, 165, 196, 0, 165, 0, 196, 165,
+            175, 0, 220, 175, 165, 0, 196, 165,
+            147, 0, 196, 147, 131, 0, 131, 0
+          ]
+        },
+        // === 18d. KYOTO: SERENE JAPANESE KOTO PENTATONIC ZEN ===
+        jp_kyoto_zen: {
+          tempoMs: 162,
+          leadStyle: "pluck",
+          arpStyle: "epiano",
+          groove: "pop",
+          lead: [
+            587, 0, 659, 880, 0, 988, 880, 0,
+            659, 587, 440, 0, 587, 0, 659, 0,
+            880, 0, 988, 1175, 0, 988, 880, 659,
+            587, 0, 440, 0, 587, 0, 0, 0
+          ],
+          arp: [
+            294, 440, 587, 0, 330, 494, 659, 0,
+            220, 330, 440, 0, 294, 440, 587, 0,
+            440, 587, 880, 0, 330, 494, 659, 0,
+            294, 440, 587, 0, 294, 0, 440, 0
+          ],
+          bass: [
+            147, 0, 0, 220, 165, 0, 0, 247,
+            110, 0, 0, 165, 147, 0, 0, 220,
+            220, 0, 0, 294, 165, 0, 0, 247,
+            147, 0, 220, 0, 147, 0, 0, 0
+          ]
+        },
+        // === 18e. BUSAN: BRIGHT COASTAL K-ROCK / HAEUNDAE WAVE ===
+        kr_busan_wave: {
+          tempoMs: 120,
+          leadStyle: "synth",
+          arpStyle: "epiano",
+          groove: "kpop",
+          lead: [
+            587, 0, 740, 880, 0, 740, 659, 587,
+            494, 0, 587, 740, 0, 880, 988, 0,
+            1175, 0, 988, 880, 0, 740, 659, 587,
+            659, 740, 880, 0, 587, 0, 0, 0
+          ],
+          arp: [
+            294, 370, 440, 587, 294, 370, 440, 587,
+            247, 294, 370, 494, 247, 294, 370, 494,
+            196, 247, 294, 392, 220, 277, 330, 440,
+            220, 277, 330, 440, 294, 370, 440, 587
+          ],
+          bass: [
+            147, 147, 0, 147, 147, 0, 220, 0,
+            123, 123, 0, 123, 123, 0, 185, 0,
+            98, 98, 0, 98, 110, 110, 0, 110,
+            110, 0, 165, 0, 147, 0, 147, 0
+          ]
+        },
+        // === 18f. HAWAIʻI: SUNLIT ALOHA UKULELE / SLACK-KEY SURF ===
+        us_hawaii_aloha: {
+          tempoMs: 145,
+          leadStyle: "pluck",
+          arpStyle: "pluck",
+          groove: "pop",
+          lead: [
+            523, 659, 784, 0, 880, 784, 659, 523,
+            587, 659, 784, 0, 659, 523, 392, 0,
+            698, 880, 1047, 0, 880, 784, 659, 523,
+            587, 784, 659, 587, 523, 0, 0, 0
+          ],
+          arp: [
+            262, 330, 392, 523, 262, 330, 392, 523,
+            196, 247, 294, 392, 196, 247, 294, 392,
+            349, 440, 523, 698, 262, 330, 392, 523,
+            196, 247, 294, 392, 262, 330, 392, 523
+          ],
+          bass: [
+            131, 0, 196, 0, 131, 0, 196, 0,
+            98, 0, 147, 0, 98, 0, 147, 0,
+            175, 0, 220, 0, 131, 0, 196, 0,
+            98, 0, 147, 0, 131, 0, 131, 0
           ]
         },
         // === 19. VIENNA: ELEGANT VIENNESE CLASSICAL WALTZ (3/4 Strings & Harp!) ===

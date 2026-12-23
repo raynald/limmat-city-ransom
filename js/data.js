@@ -202,8 +202,8 @@
       id: "EUROPE_WEST",
       label: "WEST EU (DE/FR/UK/NL/BE/LU/IE)",
       tramColor: "#7e22ce",
-      tramAgency: "EURO RAIL / TGV / AIR",
-      filterFn: (z) => [35, 113, 21, 36, 127, 129, 128, 121].includes(z.id)
+      tramAgency: "EURO RAIL / DB ICE / TGV / AIR",
+      filterFn: (z) => [35, 113, 154, 21, 36, 127, 129, 128, 121].includes(z.id)
     },
     {
       id: "EUROPE_SOUTH",
@@ -228,17 +228,17 @@
     },
     {
       id: "NORTH_AMERICA",
-      label: "NYC & CANADA (JFK/YYZ/YVR)",
+      label: "NYC, HAWAII & CANADA (JFK/HNL/YYZ/YVR)",
       tramColor: "#dc2626",
-      tramAgency: "VIA RAIL / AIR CANADA / UA",
-      filterFn: (z) => [131, 37, 38].includes(z.id)
+      tramAgency: "HAWAIIAN / VIA RAIL / AIR CANADA / UA",
+      filterFn: (z) => [131, 158, 37, 38].includes(z.id)
     },
     {
       id: "ASIA_UAE",
-      label: "ASIA / UAE / NZ (CN/HK/JP/AE)",
+      label: "ASIA / PACIFIC / UAE (CN/HK/JP/KR/AE)",
       tramColor: "#e11d48",
-      tramAgency: "EMIRATES / CATHAY / SQ / ANA",
-      filterFn: (z) => [130, 24, 124, 125, 26, 39, 25, 27, 126].includes(z.id)
+      tramAgency: "SHINKANSEN / KTX / ANA / KOREAN / EMIRATES",
+      filterFn: (z) => [130, 24, 124, 153, 125, 26, 155, 156, 39, 157, 25, 27, 126].includes(z.id)
     }
   ];
 
@@ -252,7 +252,7 @@
       tramAgency: "INT'L AIRPORTS • FLIGHTS ONLY",
       tramAgencyI18n: { en: "INT'L AIRPORTS • FLIGHTS ONLY", de: "INT. FLUGHÄFEN • NUR FLÜGE", zh: "国际机场 • 仅限国际航班" },
       isAirportFlightGroup: true,
-      filterFn: (z) => Boolean(z.isIntlAirport) && [24, 124, 125, 26, 39, 25, 27, 126, 130].includes(z.id)
+      filterFn: (z) => Boolean(z.isIntlAirport) && [24, 124, 125, 26, 155, 39, 157, 25, 27, 126, 130].includes(z.id)
     },
     {
       id: "AIR_EUROPE_HUB",
@@ -262,7 +262,7 @@
       tramAgency: "INT'L AIRPORTS • FLIGHTS ONLY",
       tramAgencyI18n: { en: "INT'L AIRPORTS • FLIGHTS ONLY", de: "INT. FLUGHÄFEN • NUR FLÜGE", zh: "国际机场 • 仅限国际航班" },
       isAirportFlightGroup: true,
-      filterFn: (z) => Boolean(z.isIntlAirport) && [36, 21, 35, 113, 127, 129, 128, 121, 123, 4, 15, 12].includes(z.id)
+      filterFn: (z) => Boolean(z.isIntlAirport) && [36, 21, 35, 113, 154, 127, 129, 128, 121, 123, 4, 15, 12].includes(z.id)
     },
     {
       id: "AIR_EUROPE_SN",
@@ -276,13 +276,13 @@
     },
     {
       id: "AIR_AMERICAS",
-      label: "✈ AMERICAS AIRPORTS",
-      labelI18n: { en: "✈ AMERICAS AIRPORTS", de: "✈ AMERIKA FLUGHÄFEN", zh: "✈ 美洲国际机场" },
+      label: "✈ AMERICAS & PACIFIC AIRPORTS",
+      labelI18n: { en: "✈ AMERICAS & PACIFIC AIRPORTS", de: "✈ AMERIKA & PAZIFIK FLUGHÄFEN", zh: "✈ 美洲与太平洋国际机场" },
       tramColor: "#b91c1c",
-      tramAgency: "UNITED / AIR CANADA • AIRPORTS",
-      tramAgencyI18n: { en: "UNITED / AIR CANADA • AIRPORTS", de: "UNITED / AIR CANADA • FLUGHÄFEN", zh: "国际机场 • 美联航 / 加航" },
+      tramAgency: "UNITED / HAWAIIAN / AIR CANADA • AIRPORTS",
+      tramAgencyI18n: { en: "UNITED / HAWAIIAN / AIR CANADA • AIRPORTS", de: "UNITED / HAWAIIAN / AIR CANADA • FLUGHÄFEN", zh: "国际机场 • 美联航 / 夏威夷航空 / 加航" },
       isAirportFlightGroup: true,
-      filterFn: (z) => Boolean(z.isIntlAirport) && [22, 152, 139, 131, 37, 38].includes(z.id)
+      filterFn: (z) => Boolean(z.isIntlAirport) && [22, 152, 139, 131, 158, 37, 38].includes(z.id)
     }
   ];
 
@@ -322,9 +322,13 @@
     128: { code: "LUX", name: "✈ LUXEMBOURG FINDEL (LUX)",             subtitle: "Luxair • Int'l Terminal A" },
     129: { code: "BRU", name: "✈ BRUSSELS INT'L AIRPORT (BRU)",        subtitle: "Brussels Airlines • Pier B" },
     130: { code: "DXB", name: "✈ DUBAI INT'L AIRPORT (DXB)",           subtitle: "Emirates A380 Hub • Terminal 3" },
-    131: { code: "JFK", name: "✈ NEW YORK JFK INT'L (JFK)",            subtitle: "United / Swiss Transatlantic • Terminal 4" },
+    131: { code: "JFK", name: "✈ NEW YORK INT'L (JFK / EWR / LGA)",    subtitle: "United EWR / Swiss JFK • Manhattan, Queens & Newark NJ" },
     139: { code: "SJC", name: "✈ SAN JOSE MINETA INT'L (SJC)",         subtitle: "Silicon Valley Int'l Airport • Terminal A & B" },
-    152: { code: "OAK", name: "✈ OAKLAND INT'L AIRPORT (OAK)",         subtitle: "East Bay Int'l Airport • Terminal 1 & 2 • BART" }
+    152: { code: "OAK", name: "✈ OAKLAND INT'L AIRPORT (OAK)",         subtitle: "East Bay Int'l Airport • Terminal 1 & 2 • BART" },
+    154: { code: "FRA", name: "✈ FRANKFURT AM MAIN INT'L (FRA)",       subtitle: "Lufthansa Super-Hub • Terminal 1, 2 & 3 • ICE" },
+    155: { code: "KIX", name: "✈ OSAKA KANSAI INT'L (KIX)",            subtitle: "ANA / JAL Kansai Island Hub • Terminal 1" },
+    157: { code: "PUS", name: "✈ BUSAN GIMHAE INT'L (PUS)",            subtitle: "Korean Air / Air Busan • Int'l Terminal" },
+    158: { code: "HNL", name: "✈ HONOLULU INT'L • HAWAIʻI (HNL)",      subtitle: "Hawaiian / United Pacific Hub • Daniel K. Inouye" }
   };
 
   function getAirportFlightDisplay(z) {
@@ -2975,6 +2979,740 @@
       ]
     },
 
+    // === THE GREAT WALL OF CHINA (万里长城 八达岭/慕田峪) & YANGTZE RIVER DELTA (杭州/宁波/沪杭甬高铁) SHOPS ===
+    great_wall_pavilion: {
+      id: "great_wall_pavilion",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "不到长城非好汉！欢迎来到八达岭与慕田峪长城烽火茶楼！",
+      name: "GREAT WALL HEROES' PEAK TEA & JADE PAVILION (万里长城好汉茶坊)",
+      theme: "luxury",
+      wallColor: "#57534e",
+      floorColor: "#e7e5e4",
+      accentColor: "#dc2626",
+      keeperName: "MASTER QI (戚家军茶阁)",
+      keeperHair: "#111827",
+      keeperApron: "#b91c1c",
+      keeperShirt: "#fef3c7",
+      greeting: "不到长城非好汉! Rest between Ming watchtower battles along Badaling & Mutianyu battlements — Iron Wushu Scrolls & Yanshan Tea!",
+      buyQuote: "长城好汉威震燕山! Ming battlement power surged!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "gw_heroes_feast", name: "🏯 BADALING HEROES' PEAK IMPERIAL ROAST SET (好汉坡御膳 • FULL!)", price: 24, desc: "FULL HP & FULL MP, +12 MAX HP, +7 STRENGTH", stats: { hp: 999, mp: 999, maxHp: 12, strength: 7 } },
+        { id: "gw_ming_scroll", name: "⚔️ MING WATCHTOWER IRON FIST CODEX (+1 SKILL LEVEL!)", price: 64, trainingId: "cn_great_wall_hero", grantLevels: 1, desc: "+1 SKILL LEVEL! +8 PUNCH, +6 DEFENSE", stats: { hp: 999, punch: 8, defense: 6 } },
+        { id: "gw_yanshan_tea", name: "🍵 YANSHAN BEACON HOT GINGER TEA (+80 HP / +95 MP)", price: 7, takeaway: true, desc: "[TAKEAWAY] Press [U] anytime (+80 HP & +95 MP)!", stats: { hp: 80, mp: 95 } }
+      ]
+    },
+
+    hz_alibaba_campus: {
+      id: "hz_alibaba_campus",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到杭州未来科技城阿里巴巴全球总部西溪园区与亲橙里！",
+      name: "ALIBABA XIXI CAMPUS • QINCHENGLI & ANT SPACE (阿里巴巴淘宝城 • 亲橙里)",
+      theme: "tech",
+      wallColor: "#7c2d12",
+      floorColor: "#fff7ed",
+      accentColor: "#f97316",
+      keeperName: "ENGINEER MA (阿里西溪园区)",
+      keeperHair: "#111827",
+      keeperApron: "#ea580c",
+      keeperShirt: "#ffffff",
+      greeting: "文一西路969号阿里巴巴全球总部 & 蚂蚁集团! Grab Qwen AI Espresso, Taobao Orange Bento & Cloud-Scale Combat Boosts!",
+      buyQuote: "让天下没有难打的架! Alibaba Cloud + Qwen turbo online!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "hz_ali_bento", name: "🧡 ALIBABA XIXI CANTEEN DOUBLE-11 FEAST (西溪食堂全席 • FULL!)", price: 20, desc: "FULL HP & FULL MP, +10 MAX HP, +6 AGILITY", stats: { hp: 999, mp: 999, maxHp: 10, agility: 6 } },
+        { id: "hz_qwen_codex", name: "🤖 QWEN CLOUD & ANT MATRIX ARCHITECTURE (+1 SKILL LEVEL!)", price: 62, trainingId: "hz_alibaba_qwen", grantLevels: 1, desc: "+1 SKILL LEVEL! +8 WILL, +6 MAX MP", stats: { hp: 999, will: 8, maxMp: 6 } },
+        { id: "hz_orange_brew", name: "🍊 TAOBAO CITY ORANGE COLD BREW (+70 HP / +95 MP)", price: 7, takeaway: true, desc: "[TAKEAWAY] +70 HP & +95 MP [U]", stats: { hp: 70, mp: 95 } }
+      ]
+    },
+
+    hz_deepseek_wulin: {
+      id: "hz_deepseek_wulin",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到杭州武林商圈、深度求索DeepSeek汇金国际总部与杭州大厦！",
+      name: "DEEPSEEK HQ (汇金国际) & WULIN HANGZHOU TOWER (深度求索 • 武林商圈)",
+      theme: "tech",
+      wallColor: "#0f172a",
+      floorColor: "#eff6ff",
+      accentColor: "#2563eb",
+      keeperName: "RESEARCHER LIANG (深度求索)",
+      keeperHair: "#111827",
+      keeperApron: "#1d4ed8",
+      keeperShirt: "#ffffff",
+      greeting: "环城北路169号汇金国际 DeepSeek 总部 & 武林杭州大厦/杭州中心/银泰! Ultra-efficient MoE Reasoning Boosts at 1/10th compute cost!",
+      buyQuote: "DeepSeek-R1 深度思考激活! Chain-of-thought precision maxed!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "hz_ds_reasoning_set", name: "🐋 DEEPSEEK-R1 WULIN EXECUTIVE DINNER (武林汇金特餐 • FULL!)", price: 22, desc: "FULL HP & FULL MP, +12 MAX MP, +7 WILL", stats: { hp: 999, mp: 999, maxMp: 12, will: 7 } },
+        { id: "hz_ds_moe_scroll", name: "🧠 DEEPSEEK MOE + RL REASONING WEIGHTS (+1 SKILL LEVEL!)", price: 64, trainingId: "hz_deepseek_r1", grantLevels: 1, desc: "+1 SKILL LEVEL! +9 WILL, +6 AGILITY", stats: { hp: 999, will: 9, agility: 6 } },
+        { id: "hz_ds_whale_latte", name: "☕ DEEPSEEK BLUE-WHALE DOUBLE ESPRESSO (+70 HP / +100 MP)", price: 7, takeaway: true, desc: "[TAKEAWAY] +70 HP & +100 MP [U]", stats: { hp: 70, mp: 100 } }
+      ]
+    },
+
+    hz_netease_binjiang: {
+      id: "hz_netease_binjiang",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到杭州滨江网易总部、宇树科技与大莲花奥体中心！",
+      name: "NETEASE BINJIANG HQ (网易) • UNITREE & BIG LOTUS (滨江高新)",
+      theme: "tech",
+      wallColor: "#7f1d1d",
+      floorColor: "#fef2f2",
+      accentColor: "#dc2626",
+      keeperName: "PRODUCER DING (网易滨江)",
+      keeperHair: "#111827",
+      keeperApron: "#b91c1c",
+      keeperShirt: "#ffffff",
+      greeting: "网商路网易滨江园区、宇树科技人形机器人 & 杭州大莲花奥体! Famous NetEase Gourmet Canteen + Yanxuan & Robotics Gear!",
+      buyQuote: "网易猪场食堂顶级补给! Binjiang tech-park vigor full!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "hz_netease_canteen", name: "🎮 NETEASE HQ BLACK-PORK GOURMET CANTEEN FEAST (网易食堂 • FULL!)", price: 21, desc: "FULL HP & FULL MP, +11 MAX HP, +6 STRENGTH", stats: { hp: 999, mp: 999, maxHp: 11, strength: 6 } },
+        { id: "hz_unitree_servo", name: "🤖 UNITREE HUMANOID ROBOTICS KICK SERVO (+1 SKILL LEVEL!)", price: 62, trainingId: "hz_netease_unitree", grantLevels: 1, desc: "+1 SKILL LEVEL! +8 KICK, +6 AGILITY", stats: { hp: 999, kick: 8, agility: 6 } },
+        { id: "hz_netease_music_tea", name: "🎵 CLOUD MUSIC OSMANTHUS MILK TEA (+65 HP / +95 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +95 MP [U]", stats: { hp: 65, mp: 95 } }
+      ]
+    },
+
+    hz_westlake_in77: {
+      id: "hz_westlake_in77",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欲把西湖比西子！欢迎光临西湖湖滨银泰in77、楼外楼与浙江大学！",
+      name: "WEST LAKE LOUWAILOU & HUBIN YINTAI IN77 (西湖 • 湖滨银泰in77)",
+      theme: "luxury",
+      wallColor: "#065f46",
+      floorColor: "#ecfdf5",
+      accentColor: "#10b981",
+      keeperName: "TEA MASTER SU (西湖龙井)",
+      keeperHair: "#1c1917",
+      keeperApron: "#047857",
+      keeperShirt: "#fef9c3",
+      greeting: "西湖十景雷峰塔、断桥残雪、湖滨银泰 in77 & 浙江大学 / 游戏科学! Pre-Qingming West Lake Longjing Tea & Dongpo Pork!",
+      buyQuote: "明前西湖龙井清气贯顶! West Lake serenity restored!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "hz_dongpo_feast", name: "🏮 WEST LAKE DONGPO PORK & VINEGAR FISH BANQUET (西湖楼外楼 • FULL!)", price: 24, desc: "FULL HP & FULL MP, +11 MAX HP, +6 DEFENSE", stats: { hp: 999, mp: 999, maxHp: 11, defense: 6 } },
+        { id: "hz_wukong_staff", name: "🐒 GAME SCIENCE BLACK-MYTH WUKONG SCROLL (+1 SKILL LEVEL!)", price: 64, trainingId: "hz_westlake_wukong", grantLevels: 1, desc: "+1 SKILL LEVEL! +8 PUNCH, +6 KICK", stats: { hp: 999, punch: 8, kick: 6 } },
+        { id: "hz_longjing_tea", name: "🍵 PRE-QINGMING WEST LAKE LONGJING TEA (明前龙井 +70 HP/+100 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY] +70 HP & +100 MP [U]", stats: { hp: 70, mp: 100 } }
+      ]
+    },
+
+    hz_qianjiang_mixc: {
+      id: "hz_qianjiang_mixc",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到钱江新城CBD杭州万象城与来福士双子塔！",
+      name: "HANGZHOU MIXC & RAFFLES CITY CBD (杭州万象城 • 来福士 • 日月同辉)",
+      theme: "luxury",
+      wallColor: "#0f172a",
+      floorColor: "#fefce8",
+      accentColor: "#eab308",
+      keeperName: "CONCIERGE CHEN (钱江新城)",
+      keeperHair: "#111827",
+      keeperApron: "#ca8a04",
+      keeperShirt: "#ffffff",
+      greeting: "钱塘江畔日月同辉 • 杭州万象城 MixC & 来福士双子塔! Luxury flagship dining & panoramic Qiantang River skyline lounge!",
+      buyQuote: "钱江潮涌动能满载! Qianjiang CBD boost active!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "hz_mixc_tasting", name: "🏙️ MIXC & RAFFLES TWIN-TOWER CHEF'S TASTING (万象城江景宴 • FULL!)", price: 26, desc: "FULL HP & FULL MP, +10 MAX HP, +10 MAX MP", stats: { hp: 999, mp: 999, maxHp: 10, maxMp: 10 } },
+        { id: "hz_tidal_manual", name: "🌊 QIANTANG RIVER TIDAL WAVE PALM ART (+1 SKILL LEVEL!)", price: 62, trainingId: "hz_qianjiang_tide", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 STRENGTH, +7 WILL", stats: { hp: 999, strength: 7, will: 7 } },
+        { id: "hz_mixc_osmanthus", name: "🌼 HANGZHOU GOLDEN OSMANTHUS OOLONG (+65 HP / +95 MP)", price: 7, takeaway: true, desc: "[TAKEAWAY] +65 HP & +95 MP [U]", stats: { hp: 65, mp: 95 } }
+      ]
+    },
+
+    hz_hsr_east_plaza: {
+      id: "hz_hsr_east_plaza",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎抵达沪杭高铁枢纽杭州东站、嘉兴南与桐乡乌镇廊！",
+      name: "SHANGHAI–HANGZHOU HSR GALLERY • HANGZHOU EAST (沪杭高铁 • 杭州东站)",
+      theme: "luxury",
+      wallColor: "#1e293b",
+      floorColor: "#f1f5f9",
+      accentColor: "#0284c7",
+      keeperName: "STATIONMASTER ZHOU (沪杭高铁)",
+      keeperHair: "#111827",
+      keeperApron: "#0369a1",
+      keeperShirt: "#ffffff",
+      greeting: "沪杭高铁 350 km/h 黄金走廊 (上海虹桥↔松江↔金山北↔嘉善南↔嘉兴南↔桐乡↔海宁西↔临平南↔杭州东)! Authentic Jiaxing Zongzi & Pianist Tea!",
+      buyQuote: "复兴号全速前进! 350 km/h HSR momentum engaged!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "hz_jiaxing_zongzi", name: "🍙 WUFANGZHAI JIAXING PORK ZONGZI & PIAN'ER CHUAN (五芳斋 • FULL!)", price: 18, desc: "FULL HP & FULL MP, +9 MAX HP, +6 AGILITY", stats: { hp: 999, mp: 999, maxHp: 9, agility: 6 } },
+        { id: "hz_hsr_pass", name: "🚄 HU-HANG 350 KM/H FUXING SPEED DRILL (+1 SKILL LEVEL!)", price: 58, trainingId: "hz_huhang_hsr", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 AGILITY, +6 PUNCH", stats: { hp: 999, agility: 7, punch: 6 } },
+        { id: "hz_wuzhen_tea", name: "🍵 WUZHEN CHRYSANTHEMUM HONEY TEA (+65 HP / +90 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    hz_hgh_dutyfree: {
+      id: "hz_hgh_dutyfree",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到杭州萧山国际机场T4荷花航站楼免税大厅！",
+      name: "HANGZHOU XIAOSHAN INT'L AIRPORT (HGH • T4 LOTUS DUTY FREE)",
+      theme: "luxury",
+      wallColor: "#0c4a6e",
+      floorColor: "#f0f9ff",
+      accentColor: "#0ea5e9",
+      keeperName: "CAPTAIN LIN (杭州萧山 HGH)",
+      keeperHair: "#111827",
+      keeperApron: "#0284c7",
+      keeperShirt: "#ffffff",
+      greeting: "杭州萧山国际机场 HGH T4 荷花绽放航站楼! Connected to Hangzhou Airport Express Line 19, Line 1, Line 7 & Line 8!",
+      buyQuote: "萧山启航一路顺风! HGH T4 VIP boost ready!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "hgh_vip_buffet", name: "✈️ HGH T4 LOTUS SKY LOUNGE BUFFET (FULL HP & MP!)", price: 20, desc: "FULL HP & FULL MP, +10 MAX HP, +10 MAX MP", stats: { hp: 999, mp: 999, maxHp: 10, maxMp: 10 } },
+        { id: "hgh_silk_tea", name: "🎁 WEST LAKE SILK & LONGJING GIFT FLASK (+70 HP / +95 MP)", price: 8, takeaway: true, desc: "[TAKEAWAY] +70 HP & +95 MP [U]", stats: { hp: 70, mp: 95 } }
+      ]
+    },
+
+    nb_tianyi_oldbund: {
+      id: "nb_tianyi_oldbund",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "书藏古今，港通天下！欢迎光临宁波天一广场、老外滩与天一阁！",
+      name: "NINGBO TIANYI SQUARE • OLD BUND 1844 & TIANYI PAVILION (天一广场 • 老外滩)",
+      theme: "luxury",
+      wallColor: "#78350f",
+      floorColor: "#fffbeb",
+      accentColor: "#d97706",
+      keeperName: "CHEF WANG (缸鸭狗汤圆)",
+      keeperHair: "#1c1917",
+      keeperApron: "#92400e",
+      keeperShirt: "#fef9c3",
+      greeting: "三江口宁波老外滩 (1844年开埠)、天一广场和义大道 & 亚洲最古藏书楼天一阁! Famous Ningbo Black-Sesame Tangyuan & Yellow Croaker!",
+      buyQuote: "地道宁波味! Sanjiangkou heritage vigor restored!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "nb_tangyuan_feast", name: "🥣 GANGYAGOU BLACK-SESAME TANGYUAN & YELLOW CROAKER (宁波汤圆大黄鱼 • FULL!)", price: 20, desc: "FULL HP & FULL MP, +11 MAX HP, +6 WILL", stats: { hp: 999, mp: 999, maxHp: 11, will: 6 } },
+        { id: "nb_tianyi_scroll", name: "📚 TIANYI PAVILION 1561 ANCIENT MARTIAL CODEX (+1 SKILL LEVEL!)", price: 62, trainingId: "nb_tianyi_pavilion", grantLevels: 1, desc: "+1 SKILL LEVEL! +8 WILL, +6 DEFENSE", stats: { hp: 999, will: 8, defense: 6 } },
+        { id: "nb_osmanthus_tangyuan", name: "🍡 SWEET OSMANTHUS TANGYUAN CUP (+70 HP / +95 MP)", price: 7, takeaway: true, desc: "[TAKEAWAY] +70 HP & +95 MP [U]", stats: { hp: 70, mp: 95 } }
+      ]
+    },
+
+    nb_east_hankyu: {
+      id: "nb_east_hankyu",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到宁波东部新城CBD、宁波阪急百货与409米宁波中心大厦！",
+      name: "NINGBO HANKYU & EAST NEW TOWN 409M CBD (宁波阪急百货 • 东部新城)",
+      theme: "luxury",
+      wallColor: "#1e1b4b",
+      floorColor: "#f8fafc",
+      accentColor: "#7c3aed",
+      keeperName: "CONCIERGE XU (宁波阪急)",
+      keeperHair: "#111827",
+      keeperApron: "#4c1d95",
+      keeperShirt: "#ffffff",
+      greeting: "东部新城409米浙江第一高楼宁波中心、全国唯一宁波阪急百货 HANKYU & 宁波万象城! Connected to Metro Lines 1, 5, 6 & 7!",
+      buyQuote: "东部新城摩天能量满格! Ningbo CBD luxury boost active!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "nb_hankyu_feast", name: "🏬 NINGBO HANKYU CELEBRATION HARBOR COURSE (阪急奢享餐 • FULL!)", price: 24, desc: "FULL HP & FULL MP, +10 MAX HP, +10 MAX MP", stats: { hp: 999, mp: 999, maxHp: 10, maxMp: 10 } },
+        { id: "nb_409_tower_drill", name: "🏙️ NINGBO CENTER 409M SKY-PEAK TRAINING (+1 SKILL LEVEL!)", price: 62, trainingId: "nb_east_cbd_409", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 PUNCH, +7 AGILITY", stats: { hp: 999, punch: 7, agility: 7 } },
+        { id: "nb_hankyu_matcha", name: "🍵 HANKYU ARTISAN UJI & SIMING TEA LATTE (+65 HP / +95 MP)", price: 7, takeaway: true, desc: "[TAKEAWAY] +65 HP & +95 MP [U]", stats: { hp: 65, mp: 95 } }
+      ]
+    },
+
+    nb_yinzhou_lake: {
+      id: "nb_yinzhou_lake",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到鄞州南部商务区、印象城与东钱湖风景名胜区！",
+      name: "YINZHOU INCITY • WANG SHU MUSEUM & DONGQIAN LAKE (鄞州印象城 • 东钱湖)",
+      theme: "cafe",
+      wallColor: "#14532d",
+      floorColor: "#f0fdf4",
+      accentColor: "#16a34a",
+      keeperName: "CURATOR SHEN (东钱湖)",
+      keeperHair: "#1c1917",
+      keeperApron: "#15803d",
+      keeperShirt: "#ffffff",
+      greeting: "鄞州南部商务区、普利兹克奖王澍宁波博物馆 & 浙江第一大天然淡水湖东钱湖! Metro Lines 3, 4, 5, 7, 8 & 12 Xiangshan Cross-Sea Line!",
+      buyQuote: "东钱湖清风助力! Dongqian Lake stamina restored!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "nb_lake_fish", name: "🐟 DONGQIAN LAKE CARP & LAKE-SHRIMP FEAST (东钱湖四宝 • FULL!)", price: 19, desc: "FULL HP & FULL MP, +10 MAX HP, +6 DEFENSE", stats: { hp: 999, mp: 999, maxHp: 10, defense: 6 } },
+        { id: "nb_xiangshan_tea", name: "🧋 XIANGSHAN SEA-BREEZE CITRUS TEA (+65 HP / +90 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    nb_beilun_port: {
+      id: "nb_beilun_port",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "港通天下！欢迎来到世界第一大港宁波舟山港北仑港区！",
+      name: "NINGBO-ZHOUSHAN PORT • BEILUN MARITIME HALL (宁波舟山港 • 世界第一大港)",
+      theme: "luxury",
+      wallColor: "#0c4a6e",
+      floorColor: "#f1f5f9",
+      accentColor: "#0284c7",
+      keeperName: "HARBORMASTER YU (宁波舟山港)",
+      keeperHair: "#111827",
+      keeperApron: "#0369a1",
+      keeperShirt: "#ffffff",
+      greeting: "全球货物吞吐量第一大港 — 宁波舟山港北仑集装箱码头! Direct Metro Lines 1, 2 & 6 — Fresh East China Sea Crab & Deep-Water Stamina!",
+      buyQuote: "港通天下巨轮启航! World #1 Port strength surged!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "nb_red_crab", name: "🦀 EAST CHINA SEA RED-PASTE SWIMMING CRAB (红膏炝蟹宴 • FULL!)", price: 22, desc: "FULL HP & FULL MP, +12 MAX HP, +7 STRENGTH", stats: { hp: 999, mp: 999, maxHp: 12, strength: 7 } },
+        { id: "nb_port_anchor", name: "⚓ MARITIME SILK ROAD TITAN STRENGTH (+1 SKILL LEVEL!)", price: 60, trainingId: "nb_port_titan", grantLevels: 1, desc: "+1 SKILL LEVEL! +8 STRENGTH, +6 DEFENSE", stats: { hp: 999, strength: 8, defense: 6 } },
+        { id: "nb_port_coffee", name: "☕ BEILUN HARBOR SALT-CARAMEL BREW (+65 HP / +90 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    nb_ngb_dutyfree: {
+      id: "nb_ngb_dutyfree",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到宁波栎社国际机场T2海贝航站楼！",
+      name: "NINGBO LISHE INT'L AIRPORT (NGB • T2 SHELL TERMINAL LOUNGE)",
+      theme: "luxury",
+      wallColor: "#0f172a",
+      floorColor: "#e0f2fe",
+      accentColor: "#38bdf8",
+      keeperName: "CAPTAIN DONG (宁波栎社 NGB)",
+      keeperHair: "#111827",
+      keeperApron: "#0284c7",
+      keeperShirt: "#ffffff",
+      greeting: "宁波栎社国际机场 NGB T2 海贝航站楼! Connected directly to Ningbo Metro Lines 2, 5 & 8!",
+      buyQuote: "宁波栎社顺利起飞! NGB Airport boost charged!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "ngb_lounge_plate", name: "✈️ NGB T2 SEA-SHELL VIP LOUNGE FEAST (FULL HP & MP!)", price: 19, desc: "FULL HP & FULL MP, +10 MAX HP, +9 MAX MP", stats: { hp: 999, mp: 999, maxHp: 10, maxMp: 9 } },
+        { id: "ngb_waxberry_drink", name: "🫐 CIXI & YUYAO YANGMEI WAXBERRY ELIXIR (+70 HP / +90 MP)", price: 7, takeaway: true, desc: "[TAKEAWAY] +70 HP & +90 MP [U]", stats: { hp: 70, mp: 90 } }
+      ]
+    },
+
+    nb_qianwan_fantawild: {
+      id: "nb_qianwan_fantawild",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到宁波前湾新区与方特东方神画！跨越杭州湾大桥，畅游华夏五千年神话乐园！",
+      name: "NINGBO FANTAWILD ORIENTAL HERITAGE • QIANWAN NEW AREA (前湾新区 • 宁波方特东方神画)",
+      theme: "luxury",
+      wallColor: "#7f1d1d",
+      floorColor: "#fffbeb",
+      accentColor: "#f59e0b",
+      keeperName: "HOST LIN (方特东方神画)",
+      keeperHair: "#1c1917",
+      keeperApron: "#b91c1c",
+      keeperShirt: "#fef08a",
+      greeting: "宁波前湾新区天宝路188号 — 方特东方神画(神州塔/女娲补天/伴你飞翔)、杭州湾跨海大桥南桥头 & 吉利极氪汽车智造城!",
+      buyQuote: "东方神画神话加持! Fantawild Oriental Heritage vigor max!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "qw_fantawild_feast", name: "🏮 ORIENTAL HERITAGE IMPERIAL PALACE FEAST (东方神画御膳 • FULL!)", price: 22, desc: "FULL HP & FULL MP, +12 MAX HP, +7 WILL", stats: { hp: 999, mp: 999, maxHp: 12, will: 7 } },
+        { id: "qw_shenzhou_scroll", name: "🏯 SHENZHOU PAGODA MYTHIC HERO SCROLL (+1 SKILL LEVEL!)", price: 62, trainingId: "nb_qianwan_fantawild", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 STRENGTH, +7 WILL", stats: { hp: 999, strength: 7, will: 7 } },
+        { id: "qw_bay_osmanthus_tea", name: "🧋 QIANWAN BAY OSMANTHUS SEA-SALT TEA (+70 HP / +95 MP)", price: 7, takeaway: true, desc: "[TAKEAWAY] +70 HP & +95 MP [U]", stats: { hp: 70, mp: 95 } }
+      ]
+    },
+
+    nb_hzw_wetland: {
+      id: "nb_hzw_wetland",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎光临杭州湾国家湿地公园！漫步芦苇木栈道，登观鸟塔赏候鸟齐飞！",
+      name: "HANGZHOU BAY NATIONAL WETLAND PARK • ECO PAVILION (杭州湾国家湿地公园 • 麋鹿岛茶轩)",
+      theme: "cafe",
+      wallColor: "#0f766e",
+      floorColor: "#ecfdf5",
+      accentColor: "#14b8a6",
+      keeperName: "RANGER ZHOU (杭州湾湿地)",
+      keeperHair: "#1e293b",
+      keeperApron: "#0d9488",
+      keeperShirt: "#f0fdfa",
+      greeting: "杭州湾国家湿地公园 — 中国滨海湿地生态秘境! Wooden boardwalks over golden reed marshes, Migratory Bird Tower & Milu Deer Island!",
+      buyQuote: "滨海湿地清风满怀! Wetland eco-serenity restored!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "hzw_wetland_banquet", name: "🌿 WETLAND LOTUS & BAY-REED SEAFOOD BANQUET (湿地荷香宴 • FULL!)", price: 19, desc: "FULL HP & FULL MP, +11 MAX HP, +7 AGILITY", stats: { hp: 999, mp: 999, maxHp: 11, agility: 7 } },
+        { id: "hzw_egret_tea", name: "🍵 MIGRATORY EGRET LOTUS-LEAF BREW (+70 HP / +95 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +70 HP & +95 MP [U]", stats: { hp: 70, mp: 95 } }
+      ]
+    },
+
+    nb_cixi_waxberry: {
+      id: "nb_cixi_waxberry",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到秘色青瓷与杨梅之乡——慈溪！胜陆高架贯通南北，尝一口鲜甜慈溪荸荠杨梅！",
+      name: "CIXI AEGEAN PLAZA • YANGMEI & CELADON HALL (慈溪城区 • 胜陆高架 • 杨梅青瓷坊)",
+      theme: "luxury",
+      wallColor: "#1e3a8a",
+      floorColor: "#f8fafc",
+      accentColor: "#7c3aed",
+      keeperName: "MASTER CHEN (慈溪青瓷杨梅)",
+      keeperHair: "#111827",
+      keeperApron: "#6d28d9",
+      keeperShirt: "#ffffff",
+      greeting: "慈溪主城区 — 胜陆高架快速路南北大动脉、宁慈线10号线、爱琴海购物公园、方太/公牛总部、上林湖越窑青瓷 & 慈溪仙果杨梅!",
+      buyQuote: "慈溪青瓷杨梅助力! Cixi vitality & precision boosted!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "cixi_yangmei_feast", name: "🫐 CIXI BIQI WAXBERRY & NIANGAO-JIAO FEAST (慈溪杨梅年糕饺宴 • FULL!)", price: 20, desc: "FULL HP & FULL MP, +11 MAX HP, +7 PUNCH", stats: { hp: 999, mp: 999, maxHp: 11, punch: 7 } },
+        { id: "cixi_celadon_manual", name: "🏺 SHANGLINHU YUE-KILN CELADON QI MANUAL (+1 SKILL LEVEL!)", price: 60, trainingId: "nb_cixi_celadon", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 DEFENSE, +7 WILL", stats: { hp: 999, defense: 7, will: 7 } },
+        { id: "cixi_iced_waxberry", name: "🧋 ICED CIXI YANGMEI SPARKLING TEA (+75 HP / +95 MP)", price: 7, takeaway: true, desc: "[TAKEAWAY] +75 HP & +95 MP [U]", stats: { hp: 75, mp: 95 } }
+      ]
+    },
+
+    nb_hsr_shaoxing: {
+      id: "nb_hsr_shaoxing",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎乘搭杭甬高铁抵达绍兴北站！来一壶咸亨酒店绍兴陈年黄酒！",
+      name: "SHAOXING NORTH HSR • XIANHENG YELLOW WINE HALL (绍兴北站 • 咸亨酒店)",
+      theme: "cafe",
+      wallColor: "#451a03",
+      floorColor: "#fef3c7",
+      accentColor: "#b45309",
+      keeperName: "INNKEEPER KONG (绍兴咸亨)",
+      keeperHair: "#1c1917",
+      keeperApron: "#78350f",
+      keeperShirt: "#fef9c3",
+      greeting: "杭甬高铁绍兴北站 & 鲁迅故里! Shaoxing Aged Yellow Wine, Drunken Chicken & Fennel Beans!",
+      buyQuote: "温两碗黄酒，要一碟茴香豆! Shaoxing literary vigor charged!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "nb_shaoxing_feast", name: "🏺 SHAOXING DRUNKEN CHICKEN & YELLOW WINE FEAST (绍兴醉鸡宴 • FULL!)", price: 18, desc: "FULL HP & FULL MP, +9 MAX HP, +6 STRENGTH", stats: { hp: 999, mp: 999, maxHp: 9, strength: 6 } },
+        { id: "nb_hangyong_pass", name: "🚄 HANG-YONG 350 KM/H EXPRESS TRAINING (+1 SKILL LEVEL!)", price: 58, trainingId: "nb_hangyong_hsr", grantLevels: 1, desc: "+1 SKILL LEVEL! +7 AGILITY, +6 KICK", stats: { hp: 999, agility: 7, kick: 6 } },
+        { id: "nb_yellow_tea", name: "🍵 SHAOXING OSMANTHUS TEA & FENNEL BEANS (+65 HP / +90 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    yrd_jinshan_fengjing: {
+      id: "yrd_jinshan_fengjing",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎抵达沪杭高铁金山北站与千年枫泾古镇！",
+      name: "JINSHAN NORTH HSR • FENGJING ANCIENT TOWN PAVILION (金山北 • 枫泾古镇)",
+      theme: "cafe",
+      wallColor: "#7f1d1d",
+      floorColor: "#fef3c7",
+      accentColor: "#dc2626",
+      keeperName: "MASTER DING (枫泾古镇)",
+      keeperHair: "#1c1917",
+      keeperApron: "#991b1b",
+      keeperShirt: "#fef9c3",
+      greeting: "沪杭高铁上海西南门户金山北站! Famous Fengjing Dingti Braised Pork & Zhuangyuan Scholar Cake!",
+      buyQuote: "枫泾状元糕步步高升! Jinshan vigor restored!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "js_fengjing_pork", name: "🍖 FENGJING DINGTI BRAISED PORK SET (枫泾丁蹄全席 • FULL!)", price: 18, desc: "FULL HP & FULL MP, +9 MAX HP, +6 STRENGTH", stats: { hp: 999, mp: 999, maxHp: 9, strength: 6 } },
+        { id: "js_zhuangyuan_cake", name: "🥮 FENGJING SCHOLAR CAKE & TEA (+65 HP / +90 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    yrd_jiashan_xitang: {
+      id: "yrd_jiashan_xitang",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到沪杭高铁嘉善南站与西塘烟雨长廊！",
+      name: "JIASHAN SOUTH HSR • XITANG MISTY CORRIDOR TEAHOUSE (嘉善南 • 西塘古镇)",
+      theme: "cafe",
+      wallColor: "#134e4a",
+      floorColor: "#f0fdfa",
+      accentColor: "#0f766e",
+      keeperName: "LADY LIN (西塘烟雨)",
+      keeperHair: "#1c1917",
+      keeperApron: "#0f766e",
+      keeperShirt: "#ffffff",
+      greeting: "沪杭高铁入浙第一站嘉善南 & 西塘千年烟雨长廊! Canal-side Bamboo Rice & Warm Gorgon Fruit Cakes!",
+      buyQuote: "烟雨西塘元气满格! Jiashan canal serenity boosted!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "xitang_canal_set", name: "🏮 XITANG BAMBOO-TUBE STEAMED FEAST (西塘荷叶粉蒸肉 • FULL!)", price: 18, desc: "FULL HP & FULL MP, +9 MAX HP, +6 WILL", stats: { hp: 999, mp: 999, maxHp: 9, will: 6 } },
+        { id: "xitang_gorgon_tea", name: "🍵 XITANG GORGON CAKE & OSMANTHUS TEA (+65 HP / +90 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    yrd_jiaxing_wufangzhai: {
+      id: "yrd_jiaxing_wufangzhai",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到嘉兴南站五芳斋百年肉粽总店与南湖景区！",
+      name: "JIAXING SOUTH HSR • WUFANGZHAI ZONGZI FLAGSHIP (嘉兴南 • 五芳斋肉粽)",
+      theme: "cafe",
+      wallColor: "#7f1d1d",
+      floorColor: "#fef2f2",
+      accentColor: "#b91c1c",
+      keeperName: "CHEF ZHANG (五芳斋总店)",
+      keeperHair: "#111827",
+      keeperApron: "#b91c1c",
+      keeperShirt: "#ffffff",
+      greeting: "沪杭高铁嘉兴南站 & G15 杭州湾跨海大桥北端! Hand-wrapped Century-Old Wufangzhai Salted Egg & Pork Zongzi!",
+      buyQuote: "嘉兴五芳斋蛋黄鲜肉粽! Ready to cross Hangzhou Bay!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "jx_wufang_feast", name: "🍙 WUFANGZHAI CENTURY EGG-YOLK PORK ZONGZI PLATTER (FULL!)", price: 18, desc: "FULL HP & FULL MP, +10 MAX HP, +6 DEFENSE", stats: { hp: 999, mp: 999, maxHp: 10, defense: 6 } },
+        { id: "jx_nanhu_tea", name: "🍵 NANHU LAKE WATER-CHESTNUT TEA (+65 HP / +90 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    yrd_tongxiang_wuzhen: {
+      id: "yrd_tongxiang_wuzhen",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎抵达桐乡高铁站与乌镇世界互联网大会水乡茶坊！",
+      name: "TONGXIANG HSR • WUZHEN INTERNET SUMMIT TEAHOUSE (桐乡站 • 乌镇西栅)",
+      theme: "cafe",
+      wallColor: "#0f766e",
+      floorColor: "#f0fdfa",
+      accentColor: "#14b8a6",
+      keeperName: "HOST SHEN (乌镇西栅)",
+      keeperHair: "#1c1917",
+      keeperApron: "#0f766e",
+      keeperShirt: "#fef9c3",
+      greeting: "沪杭高铁桐乡站 & 乌镇西栅世界互联网大会! Braised Wuzhen Lamb & Famous Tongxiang Hangbaiju Chrysanthemum Tea!",
+      buyQuote: "乌镇互联网之光点亮! Tongxiang tech-heritage vigor full!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "wz_lamb_banquet", name: "🍲 WUZHEN BRAISED LAMB & DINGSHENG CAKE (乌镇湖羊宴 • FULL!)", price: 19, desc: "FULL HP & FULL MP, +10 MAX HP, +6 WILL", stats: { hp: 999, mp: 999, maxHp: 10, will: 6 } },
+        { id: "wz_chrys_tea", name: "🌼 TONGXIANG HANGBAIJU CHRYSANTHEMUM TEA (+65 HP / +95 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +95 MP [U]", stats: { hp: 65, mp: 95 } }
+      ]
+    },
+
+    yrd_haining_tide: {
+      id: "yrd_haining_tide",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到海宁西高铁站、杭海城际与钱塘观潮廊！",
+      name: "HAINING WEST HSR • QIANTANG TIDAL BORE & LEATHER GALLERY (海宁西站)",
+      theme: "luxury",
+      wallColor: "#881337",
+      floorColor: "#fff1f2",
+      accentColor: "#f43f5e",
+      keeperName: "MERCHANT QIAN (海宁观潮)",
+      keeperHair: "#111827",
+      keeperApron: "#be123c",
+      keeperShirt: "#ffffff",
+      greeting: "沪杭高铁海宁西站 × 杭海城际换乘枢纽! Watch the world-famous Qiantang Tidal Bore & browse Haining Leather City!",
+      buyQuote: "钱江大潮势不可挡! Tidal defense & speed surged!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "hn_tide_dinner", name: "🌊 YANGUAN TIDAL BORE RIVER-BANQUET SET (海宁宴球 • FULL!)", price: 19, desc: "FULL HP & FULL MP, +9 MAX HP, +7 DEFENSE", stats: { hp: 999, mp: 999, maxHp: 9, defense: 7 } },
+        { id: "hn_silk_brew", name: "☕ HANG-HAI INTERCITY EXPRESS BREW (+65 HP / +90 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    hz_linping_yintai: {
+      id: "hz_linping_yintai",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到杭州临平南高铁站、艺尚小镇与临平银泰城！",
+      name: "LINPING SOUTH HSR • FASHION TOWN & YINTAI MALL (临平南站 • 艺尚小镇)",
+      theme: "luxury",
+      wallColor: "#78350f",
+      floorColor: "#fefce8",
+      accentColor: "#b45309",
+      keeperName: "STYLIST ZHU (临平艺尚)",
+      keeperHair: "#111827",
+      keeperApron: "#b45309",
+      keeperShirt: "#ffffff",
+      greeting: "杭州临平南站 (沪杭高铁 × 杭州地铁9号线 × 杭海城际)! Tangqi Loquat Delicacies & Fashion Town Boutique Café!",
+      buyQuote: "临平艺尚活力满格! Hangzhou North Gateway boost ready!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "lp_loquat_feast", name: "🍑 TANGQI GOLDEN LOQUAT & DUCK SET (塘栖枇杷鸭宴 • FULL!)", price: 19, desc: "FULL HP & FULL MP, +10 MAX HP, +6 AGILITY", stats: { hp: 999, mp: 999, maxHp: 10, agility: 6 } },
+        { id: "lp_loquat_nectar", name: "🥤 TANGQI HONEY LOQUAT TONIC (+65 HP / +95 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +95 MP [U]", stats: { hp: 65, mp: 95 } }
+      ]
+    },
+
+    hz_west_cloudgate: {
+      id: "hz_west_cloudgate",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎抵达杭州西站云门超级高铁枢纽！机场快线19号线直达萧山机场！",
+      name: "HANGZHOU WEST HSR • CLOUD GATE MEGA-COMPLEX (杭州西站 • 云门)",
+      theme: "tech",
+      wallColor: "#0c4a6e",
+      floorColor: "#f0f9ff",
+      accentColor: "#0ea5e9",
+      keeperName: "DIRECTOR WU (杭州西站云门)",
+      keeperHair: "#111827",
+      keeperApron: "#0284c7",
+      keeperShirt: "#ffffff",
+      greeting: "杭州城西科创大走廊新地标 — 杭州西站云门 (HZ3/HZ16/HZ19机场快线起点)! Next stop: Alibaba Xixi & DeepSeek Wulin!",
+      buyQuote: "云门腾飞! Hangzhou West Cloud Gate turbo engaged!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "hzw_cloud_feast", name: "☁️ CLOUD GATE SKYLINE EXECUTIVE PLATE (云门科创餐 • FULL!)", price: 20, desc: "FULL HP & FULL MP, +10 MAX MP, +7 AGILITY", stats: { hp: 999, mp: 999, maxMp: 10, agility: 7 } },
+        { id: "hzw_express_latte", name: "☕ LINE 19 AIRPORT-EXPRESS COLD BREW (+70 HP / +95 MP)", price: 7, takeaway: true, desc: "[TAKEAWAY] +70 HP & +95 MP [U]", stats: { hp: 70, mp: 95 } }
+      ]
+    },
+
+    hz_xiasha_jinsha: {
+      id: "hz_xiasha_jinsha",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到杭州下沙大学城、金沙湖大剧院与龙湖金沙天街！",
+      name: "XIASHA QIANTANG • LONGFOR JINSHA PARADISE WALK (龙湖金沙天街 • 下沙)",
+      theme: "luxury",
+      wallColor: "#831843",
+      floorColor: "#fdf2f8",
+      accentColor: "#ec4899",
+      keeperName: "HOSTESS YE (金沙天街)",
+      keeperHair: "#111827",
+      keeperApron: "#db2777",
+      keeperShirt: "#ffffff",
+      greeting: "下沙钱塘大学城 & 龙湖金沙天街 (地铁1号线/8号线跨江直达萧山机场)! Campus Gourmet Street & Jinsha Lake Views!",
+      buyQuote: "下沙青春活力全开! Qiantang energy maxed!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "xs_campus_feast", name: "🎓 JINSHA LAKE CAMPUS HOTPOT & BISTRO SET (金沙天街餐 • FULL!)", price: 18, desc: "FULL HP & FULL MP, +10 MAX HP, +6 WILL", stats: { hp: 999, mp: 999, maxHp: 10, will: 6 } },
+        { id: "xs_boba_cup", name: "🧋 XIASHA CAMPUS BROWN-SUGAR BOBA (+65 HP / +95 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +95 MP [U]", stats: { hp: 65, mp: 95 } }
+      ]
+    },
+
+    hz_south_xiaoshan: {
+      id: "hz_south_xiaoshan",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎抵达杭州南站与萧山万象汇！杭甬高铁直达绍兴与宁波！",
+      name: "HANGZHOU SOUTH HSR • XIAOSHAN MIXC GALLERY (杭州南站 • 萧山万象汇)",
+      theme: "luxury",
+      wallColor: "#155e75",
+      floorColor: "#ecfeff",
+      accentColor: "#00a0b0",
+      keeperName: "MANAGER HU (萧山万象汇)",
+      keeperHair: "#111827",
+      keeperApron: "#0e7490",
+      keeperShirt: "#ffffff",
+      greeting: "钱塘江南岸交通枢纽杭州南站 (杭甬高铁 × HZ5 × HZ2) & 萧山万象汇! Famous Xiaoshan Crispy Radish & Qiantang Noodles!",
+      buyQuote: "杭州南站一路向东直达宁波! Hang-Yong HSR ready!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "hzs_xiaoshan_set", name: "🍜 XIAOSHAN MIXC QIANTANG NOODLE & DUCK SET (FULL!)", price: 19, desc: "FULL HP & FULL MP, +10 MAX HP, +6 PUNCH", stats: { hp: 999, mp: 999, maxHp: 10, punch: 6 } },
+        { id: "hzs_line5_brew", name: "☕ LINE 5 TRANSFER-KING ROAST LATTE (+65 HP / +90 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    yrd_shaoxing_celadon: {
+      id: "yrd_shaoxing_celadon",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎抵达杭甬高铁绍兴东站上虞越窑青瓷茶坊！",
+      name: "SHAOXING EAST HSR • SHANGYU YUE CELADON TEAHOUSE (绍兴东 • 越窑青瓷)",
+      theme: "cafe",
+      wallColor: "#064e3b",
+      floorColor: "#ecfdf5",
+      accentColor: "#0f766e",
+      keeperName: "POTTER CHEN (越窑青瓷)",
+      keeperHair: "#1c1917",
+      keeperApron: "#0f766e",
+      keeperShirt: "#ffffff",
+      greeting: "杭甬高铁绍兴东站 & 曹娥江越窑青瓷发源地! Served in authentic celadon porcelain with Shangyu Seasonal Fruit Tea!",
+      buyQuote: "越窑青瓷韵味悠长! Shangyu defense & calm boosted!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "sxe_celadon_meal", name: "🏺 SHANGYU CAO'E RIVER CELADON BANQUET (曹娥江宴 • FULL!)", price: 18, desc: "FULL HP & FULL MP, +9 MAX HP, +7 DEFENSE", stats: { hp: 999, mp: 999, maxHp: 9, defense: 7 } },
+        { id: "sxe_celadon_tea", name: "🍵 YUE CELADON SPRING GREEN TEA (+65 HP / +90 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    yrd_yuyao_hemudu: {
+      id: "yrd_yuyao_hemudu",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到杭甬高铁余姚北站、河姆渡七千年文明与阳明书院！",
+      name: "YUYAO NORTH HSR • HEMUDU & WANG YANGMING ACADEMY (余姚北 • 杨梅茶坊)",
+      theme: "cafe",
+      wallColor: "#581c87",
+      floorColor: "#faf5ff",
+      accentColor: "#9333ea",
+      keeperName: "SCHOLAR WANG (阳明书院)",
+      keeperHair: "#1c1917",
+      keeperApron: "#7e22ce",
+      keeperShirt: "#ffffff",
+      greeting: "河姆渡7000年稻作文明 & 王阳明心学故里余姚北站! Famous Yuyao Biqi Waxberries (杨梅) & Scholarly Mind-Action Boosts!",
+      buyQuote: "知行合一! Wang Yangming willpower & kick power surged!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "yy_yangming_feast", name: "🫐 YUYAO WAXBERRY & SIMING MOUNTAIN FEAST (余姚杨梅膳 • FULL!)", price: 19, desc: "FULL HP & FULL MP, +10 MAX MP, +7 WILL", stats: { hp: 999, mp: 999, maxMp: 10, will: 7 } },
+        { id: "yy_waxberry_juice", name: "🥤 FRESH YUYAO BIQI WAXBERRY COOLER (+70 HP / +95 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +70 HP & +95 MP [U]", stats: { hp: 70, mp: 95 } }
+      ]
+    },
+
+    nb_zhuangqiao_wanda: {
+      id: "nb_zhuangqiao_wanda",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎抵达宁波庄桥高铁站与杭州湾跨海大桥南端！",
+      name: "ZHUANGQIAO HSR • HANGZHOU BAY BRIDGE SOUTH & WANDA (庄桥站 • 江北万达)",
+      theme: "luxury",
+      wallColor: "#365314",
+      floorColor: "#f7fee7",
+      accentColor: "#8bb845",
+      keeperName: "MANAGER FANG (宁波江北)",
+      keeperHair: "#111827",
+      keeperApron: "#65a30d",
+      keeperShirt: "#ffffff",
+      greeting: "杭甬高铁庄桥站 × G15 杭州湾跨海大桥南端 × 宁波地铁4/7号线! Gateway to Ningbo Jiangbei Wanda & Cicheng Ancient County!",
+      buyQuote: "跨海入甬元气满格! Ningbo North Gateway boost active!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "zq_cicheng_feast", name: "🍚 CICHENG HAND-POUNDED RICE-CAKE & CRAB SET (慈城年糕蟹 • FULL!)", price: 19, desc: "FULL HP & FULL MP, +10 MAX HP, +6 AGILITY", stats: { hp: 999, mp: 999, maxHp: 10, agility: 6 } },
+        { id: "zq_bridge_coffee", name: "☕ CROSS-SEA BRIDGE 36KM NITRO BREW (+65 HP / +90 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
+      ]
+    },
+
+    nb_station_nantang: {
+      id: "nb_station_nantang",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎抵达宁波火车站高铁枢纽与百年南塘老街！",
+      name: "NINGBO RAILWAY STATION HSR • NANTANG OLD STREET (宁波站 • 南塘老街)",
+      theme: "cafe",
+      wallColor: "#7f1d1d",
+      floorColor: "#fef2f2",
+      accentColor: "#c52e25",
+      keeperName: "MASTER ZHAO (南塘老街)",
+      keeperHair: "#1c1917",
+      keeperApron: "#b91c1c",
+      keeperShirt: "#fef9c3",
+      greeting: "杭甬高铁终点宁波站 (甬2/甬4/甬8三线枢纽) 步行直达南塘老街! Crisp Seaweed Youzanzi Twists & Ningbo Braised Eel!",
+      buyQuote: "南塘十六格油赞子香脆出炉! Ningbo HSR vitality full!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "nbs_nantang_feast", name: "🏮 NANTANG OLD STREET SEAFOOD & EEL BANQUET (南塘老街宴 • FULL!)", price: 20, desc: "FULL HP & FULL MP, +11 MAX HP, +6 PUNCH", stats: { hp: 999, mp: 999, maxHp: 11, punch: 6 } },
+        { id: "nbs_youzanzi", name: "🥨 SEAWEED YOUZANZI TWISTS & TEA (+70 HP / +90 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +70 HP & +90 MP [U]", stats: { hp: 70, mp: 90 } }
+      ]
+    },
+
     sv_frontier_ai: {
       id: "sv_frontier_ai",
       country: "US",
@@ -3195,10 +3933,14 @@
     if (zoneOrCode && typeof zoneOrCode === "object") {
       const zid = zoneOrCode.id;
       if (zid === 131 || zid === 132 || zid === 134) mult = 1.38; // NYC & SF Downtown
+      else if (zid === 158) mult = 1.36; // Hawaii Honolulu / Waikiki
       else if (zid === 0 || zid === 1 || zid === 13 || zid === 18) mult = 1.48; // Zürich & Genève
       else if (zid === 130) mult = 1.32; // Dubai
       else if (zid === 120) mult = 1.48; // Reykjavík
       else if (zid === 117) mult = 1.40; // Oslo
+      else if (zid === 154) mult = 1.12; // Frankfurt Mainhattan
+      else if (zid === 155 || zid === 156) mult = 0.94; // Osaka / Kyoto
+      else if (zid === 157) mult = 0.90; // Busan
       else if (zid === 116 || zid === 24 || zid === 124) mult = 0.80; // Lisbon / Shanghai / Beijing
     }
     return mult;
@@ -3323,6 +4065,342 @@
     syd_swim: 42, gear_hydro_syd: 660, meat_pie: 16,
     seoul_kbbq: 26, seoul_tkd: 64, seoul_ginseng: 14
   };
+
+  // =========================================================================
+  // AAA GLOBAL CITY SHOP EXPANSION: 210+ AUTHENTIC LOCAL VENUES ACROSS ALL 30
+  // NON-SHANGHAI METROPOLISES (PARIS, TOKYO, LONDON, NYC, HK, SEOUL, SINGAPORE,
+  // SYDNEY, VANCOUVER, TORONTO, DUBAI, BARCELONA, ROME, MILAN, BERLIN, MUNICH,
+  // VIENNA, AMSTERDAM, MADRID, LISBON, OSLO, STOCKHOLM, COPENHAGEN, HELSINKI,
+  // REYKJAVÍK, DUBLIN, BRUSSELS, LUXEMBOURG, AUCKLAND & BEIJING!)
+  // =========================================================================
+  function registerGlobalVenue(id, country, voiceLang, theme, accent, wall, name, keeper, greeting, meal, mealPrice, mealStat, trainName, trainPrice, trainStat, drink, drinkPrice) {
+    if (SHOPS[id]) return;
+    const items = [
+      { id: `${id}_meal`, name: `${meal} (FULL HP & MP!)`, price: mealPrice, desc: `FULL HP & FULL MP, +10 MAX HP, +6 ${mealStat.toUpperCase()}`, stats: { hp: 999, mp: 999, maxHp: 10, [mealStat]: 6 } }
+    ];
+    if (trainName) {
+      items.push({ id: `${id}_train`, name: `${trainName} (+1 SKILL LEVEL!)`, price: trainPrice, trainingId: `tr_${id}`, grantLevels: 1, desc: `+1 SKILL LEVEL! +7 ${trainStat.toUpperCase()}, +5 DEFENSE`, stats: { hp: 999, [trainStat]: 7, defense: 5 } });
+    }
+    items.push({ id: `${id}_drink`, name: `${drink} (+70 HP / +95 MP)`, price: drinkPrice, takeaway: true, desc: "[TAKEAWAY] +70 HP & +95 MP [U]", stats: { hp: 70, mp: 95 } });
+    SHOPS[id] = {
+      id,
+      country,
+      voiceLang,
+      voiceGreeting: greeting,
+      name,
+      theme: theme || "cafe",
+      wallColor: wall || "#1e293b",
+      floorColor: theme === "luxury" ? "#f8fafc" : "#fffbeb",
+      accentColor: accent || "#0284c7",
+      keeperName: keeper,
+      keeperHair: "#1c1917",
+      keeperApron: accent || "#0284c7",
+      keeperShirt: "#ffffff",
+      greeting,
+      buyQuote: "Authentic local power unlocked!",
+      poorQuote: "Need more local currency!",
+      dineIn: true,
+      items
+    };
+  }
+
+  const GLOBAL_CITY_VENUES = [
+    // --- PARIS (FR — 9 new unique venues) ---
+    ["paris_laduree", "FR", "fr-FR", "luxury", "#10b981", "#064e3b", "LADURÉE CHAMPS-ÉLYSÉES • MAISON MACARON", "CHEF PIERRE (LADURÉE)", "Bonjour! Bienvenue chez Ladurée Champs-Élysées!", "🥐 ROSE MACARON & CHAMPAGNE BRUNCH", 32, "will", "⚔️ MUSKETEER RAPIER DUEL MANUAL", 68, "agility", "☕ ISPAHAN ROSE LATTE", 9],
+    ["paris_flore", "FR", "fr-FR", "cafe", "#991b1b", "#450a0a", "CAFÉ DE FLORE • SAINT-GERMAIN & SORBONNE", "MAÎTRE LUC (FLORE)", "Bonjour! Café de Flore, cœur du Quartier Latin!", "🥖 STEAK TARTARE & ONION SOUP", 28, "will", "📚 SORBONNE PHILOSOPHY & TACTICS", 64, "will", "☕ CAFÉ CRÈME SAINT-GERMAIN", 7],
+    ["paris_angelina", "FR", "fr-FR", "luxury", "#ca8a04", "#422006", "ANGELINA RIVOLI • LOUVRE & OPÉRA", "CLAIRE (ANGELINA)", "Bienvenue rue de Rivoli! Goûtez notre Chocolat L'Africain!", "🍫 MONT-BLANC & CHOCOLAT L'AFRICAIN", 29, "will", "🎨 LOUVRE RENAISSANCE FOCUS", 66, "defense", "☕ CHOCOLAT CHAUD TO-GO", 8],
+    ["paris_marais", "FR", "fr-FR", "cafe", "#15803d", "#14532d", "L'AS DU FALLAFEL & BOULANGERIE POILÂNE • LE MARAIS", "DAVID (LE MARAIS)", "Salut! Le meilleur falafel et pain Poilâne du Marais!", "🥙 MARAIS FALAFEL & SOURDOUGH FEAST", 22, "strength", "🥋 SAVATE FRENCH BOXING CLINIC", 62, "kick", "🍋 CITRON PRESSÉ FRAIS", 6],
+    ["paris_montmartre", "FR", "fr-FR", "cafe", "#dc2626", "#7f1d1d", "CAFÉ DES DEUX MOULINS • MONTMARTRE", "AMÉLIE (MONTMARTRE)", "Bonjour de Montmartre! Crème brûlée fraîche!", "🍮 CRÈME BRÛLÉE & CONFIT DE CANARD", 26, "agility", null, 0, "will", "☕ ESPRESSO SACRÉ-CŒUR", 6],
+    ["paris_lafayette", "FR", "fr-FR", "luxury", "#1d4ed8", "#1e1b4b", "GALERIES LAFAYETTE • LA DÉFENSE & HAUSSMANN", "SOPHIE (LAFAYETTE)", "Bienvenue aux Galeries Lafayette Coupole!", "🥂 HAUTE COUTURE GOURMET PLATE", 34, "defense", "💎 PARISIAN COUTURE GUARD DRILL", 70, "defense", "🍵 MARIAGE FRÈRES MARCO POLO TEA", 9],
+    ["paris_versailles", "FR", "fr-FR", "luxury", "#d97706", "#78350f", "MAISON ROYALE DE THÉ • VERSAILLES", "MARQUIS HENRI", "Bienvenue au Château de Versailles!", "👑 ROYAL HALL OF MIRRORS BANQUET", 36, "will", "⚜️ SUN KING ROYAL GUARD FORM", 74, "strength", "🫖 VERSAILLES ORANGE BLOSSOM TEA", 9],
+    ["paris_cdg_dutyfree", "FR", "fr-FR", "luxury", "#0284c7", "#0f172a", "BUY PARIS DUTY FREE • CDG / ORLY TERMINAL", "CONCIERGE MARC", "Bon voyage depuis Paris Aéroport!", "🥐 AIR FRANCE VIP LOUNGE PLATE", 30, "agility", null, 0, "will", "☕ EXPRESS ROISSY ESPRESSO", 8],
+
+    // --- TOKYO (JP — 10 new unique venues) ---
+    ["tokyo_ichiran", "JP", "ja-JP", "cafe", "#dc2626", "#450a0a", "ICHIRAN SHIBUYA 一蘭渋谷 & TSUTAYA SKY", "CHEF KENJI (一蘭)", "いらっしゃいませ！渋谷一蘭の天然とんこつラーメン！", "🍜 SHIBUYA TONKOTSU RAMEN & GYOZA", 18, "strength", "⚡ SHIBUYA SCRAMBLE SPEED STEP", 62, "agility", "🍵 ICED SHIBUYA MATCHA LATTE", 6],
+    ["tokyo_shinjuku", "JP", "ja-JP", "cafe", "#b91c1c", "#1c1917", "OMOIDE YOKOCHO IZAKAYA 新宿思い出横丁", "MASTER TAKA (新宿)", "ようこそ新宿へ！炭火焼き鳥とハイボール！", "🍢 CHARCOAL YAKITORI & WGYU SKEWERS", 22, "punch", "🥊 KABUKICHO STREET BRAWL FORM", 64, "punch", "🍋 YUZU HIGHBALL SODA (0%)", 6],
+    ["tokyo_ginza", "JP", "ja-JP", "luxury", "#ca8a04", "#0f172a", "GINZA SIX 銀座シックス & SUKIYABASHI OMAKASE", "ITAMAE JIRO (銀座)", "銀座へようこそ。極上おまかせ握りをどうぞ。", "🍣 GINZA BLUEFIN OMAKASE SUSHI SET", 38, "will", "⚔️ BUSHIDO PRECISION BLADE FORM", 72, "agility", "🍵 GYOKURO IMPERIAL GREEN TEA", 9],
+    ["tokyo_akiba", "JP", "ja-JP", "tech", "#0284c7", "#0f172a", "AKIHABARA YODOBASHI 秋葉原 & SUPER POTATO", "AKIRA (秋葉原)", "アキバへようこそ！レトロゲームと最新ガジェット！", "🍛 AKIBA KATSU CURRY & MELONPAN", 17, "agility", "🤖 CYBER-SHINOBI COMBO CIRCUIT", 64, "agility", "⚡ AKIBA NEON ENERGY SODA", 6],
+    ["tokyo_asakusa", "JP", "ja-JP", "heritage", "#b91c1c", "#7f1d1d", "ASAKUSA NAKAMISE 浅草仲見世 & SENSO-JI TEA", "HANA (浅草)", "浅草寺へようこそ！揚げたて天丼と抹茶をどうぞ。", "🍤 ASAKUSA TEMPURA TENDON & MATCHA", 20, "will", "🥋 EDO SAMURAI IAIJUTSU SCROLL", 66, "strength", "🍡 WARM NINGYO-YAKI & HOJICHA", 6],
+    ["tokyo_roppongi", "JP", "ja-JP", "luxury", "#7c3aed", "#1e1b4b", "ROPPONGI HILLS MORI ART CAFÉ 六本木ヒルズ", "YUKI (六本木)", "六本木ヒルズへようこそ！東京タワーを一望！", "🥩 A5 KOBE WAGYU TEPPANYAKI", 36, "strength", null, 0, "will", "☕ ROPPONGI NIGHT POUR-OVER", 8],
+    ["tokyo_ueno", "JP", "ja-JP", "cafe", "#ea580c", "#431407", "UENO AMEYOKO MARKET 上野アメ横 & PARK CAFÉ", "SATO (アメ横)", "いらっしゃい！アメ横名物の海鮮丼だ！", "🦀 AMEYOKO KAISENDON SEAFOOD BOWL", 19, "defense", "🥋 KODOKAN JUDO THROW MANUAL", 62, "strength", "🍵 UENO SAKURA SENCHA", 5],
+    ["tokyo_utokyo", "JP", "ja-JP", "books", "#1d4ed8", "#172554", "UTOKYO AKAMON CAFÉ 東京大学赤門 & WASEDA BOOKS", "PROF. HARADA (東大)", "東京大学赤門へようこそ！知性と武の融合を！", "🍱 AKAMON SCHOLAR BENTO & SOBA", 16, "will", "📚 IMPERIAL UNIVERSITY TACTICS", 60, "will", "☕ YASUDA HALL DRIP COFFEE", 5],
+    ["tokyo_odaiba", "JP", "ja-JP", "tech", "#06b6d4", "#0c4a6e", "ODAIBA GUNDAM BASE お台場 & SHINAGAWA SONY", "KEN (お台場)", "お台場レインボーブリッジへようこそ！", "🍔 TOKYO BAY TERIYAKI WAGYU BURGER", 20, "punch", "🤖 MECHA PILOT REFLEX BOOST", 65, "defense", "🥤 RAMUNE MARBLE SODA", 5],
+    ["tokyo_hnd_dutyfree", "JP", "ja-JP", "luxury", "#0284c7", "#0f172a", "HANEDA / NARITA TIAT DUTY FREE 羽田・成田免税", "CONCIERGE AYA", "ご搭乗ありがとうございます！日本のお土産をどうぞ。", "🍱 SHINKANSEN & JAL FIRST BENTO", 24, "agility", null, 0, "will", "🍵 SHIZUOKA BOTANICAL MATCHA", 7],
+
+    // --- LONDON (GB — 9 new unique venues) ---
+    ["london_harrods", "GB", "en-GB", "luxury", "#15803d", "#052e16", "HARRODS FOOD HALLS • KNIGHTSBRIDGE & KENSINGTON", "BUTLER ARTHUR", "Good day! Welcome to Harrods Food Halls, Knightsbridge!", "🫖 ROYAL AFTERNOON TEA & SCONES", 34, "will", "🛡️ ROYAL GUARD HALBERD STANCE", 70, "defense", "☕ EARL GREY IMPERIAL FLASK", 9],
+    ["london_borough", "GB", "en-GB", "cafe", "#b45309", "#451a03", "BOROUGH MARKET ARTISANS • SOUTH BANK", "CHEF OLIVER", "Cheers mate! Fresh Monmouth coffee and gourmet pies!", "🥧 ARTISAN STEAK & ALE PIE FEAST", 24, "strength", "🥊 THAMES BARE-KNUCKLE BOXING", 64, "punch", "☕ MONMOUTH FLAT WHITE", 7],
+    ["london_soho", "GB", "en-GB", "cafe", "#dc2626", "#450a0a", "DISHOOM SOHO & RONNIE SCOTT'S JAZZ BAR", "PRIYA (SOHO)", "Welcome to Soho! House Black Daal and hot chai!", "🍛 DISHOOM RUBY CURRY & BACON NAAN", 25, "punch", "🎷 SOHO JAZZ RHYTHM FOOTWORK", 62, "agility", "☕ HOUSE CHAI MASALA", 6],
+    ["london_camden", "GB", "en-GB", "cafe", "#7c3aed", "#2e1065", "CAMDEN LOCK STREET FOOD & ROCK MARKET", "SID (CAMDEN)", "Oi! Welcome to Camden Lock — best street eats in North London!", "🐟 FISH & CHIPS WITH MUSHY PEAS", 20, "strength", "⚡ PUNK ROCK BRAWL DRIVE", 60, "kick", "🍺 GINGER BEER CRAFT BREW (0%)", 6],
+    ["london_shoreditch", "GB", "en-GB", "tech", "#0284c7", "#0f172a", "BRICK LANE BEIGEL BAKE & SHOREDITCH ROASTERS", "MIA (SHOREDITCH)", "Morning! Hot salt beef beigels fresh out the oven!", "🥯 SALT BEEF BEIGEL & AVO TOAST", 19, "agility", null, 0, "will", "☕ EAST LONDON OAT CORTADO", 6],
+    ["london_canary", "GB", "en-GB", "luxury", "#1e3a8a", "#0f172a", "THE IVY IN THE PARK • CANARY WHARF & CITY", "CONCIERGE JAMES", "Welcome to Canary Wharf! Crisp dining for City legends!", "🥩 BEEF WELLINGTON EXECUTIVE COURSE", 36, "defense", "💼 MI6 CLOSE-QUARTERS COUNTER", 72, "agility", "☕ CITY DOUBLE ESPRESSO", 8],
+    ["london_bloomsbury", "GB", "en-GB", "books", "#92400e", "#451a03", "WATERSTONES GOWER ST • UCL & BRITISH MUSEUM", "DR. ELEANOR", "Welcome to Bloomsbury! Ancient lore and fine tea!", "🥪 BRITISH MUSEUM HERITAGE TEA SET", 22, "will", "📚 ROSETTA STONE MARTIAL CODEX", 66, "will", "🍵 ENGLISH BREAKFAST BREW", 6],
+    ["london_greenwich", "GB", "en-GB", "heritage", "#0369a1", "#0c4a6e", "ROYAL OBSERVATORY TEA ROOM • GREENWICH 0°", "CAPTAIN HARVEY", "Standing right on the Prime Meridian! Welcome!", "🥧 CUTTY SARK MARITIME ROAST", 24, "defense", null, 0, "will", "🫖 MERIDIAN SPICED TEA", 6],
+    ["london_lhr_dutyfree", "GB", "en-GB", "luxury", "#1d4ed8", "#0f172a", "WORLD DUTY FREE • HEATHROW T5 & LCY", "CONCIERGE CLAIRE", "Welcome to London Heathrow! Safe travels!", "🥐 CONCORDE ROOM VIP PLATTER", 30, "will", null, 0, "will", "☕ HEATHROW T5 BARISTA BREW", 8],
+
+    // --- NEW YORK CITY (US — 10 new unique venues) ---
+    ["nyc_katz", "US", "en-US", "cafe", "#dc2626", "#7f1d1d", "KATZ'S DELICATESSEN • LOWER EAST & SOHO", "JAKE (KATZ'S)", "Hey! Pastrami on rye, piled sky-high — NYC classic!", "🥪 MILE-HIGH PASTRAMI ON RYE", 29, "strength", "🥊 BRONX BOMBER UPPERCUT DRILL", 66, "punch", "🥤 DR. BROWN'S BLACK CHERRY SODA", 6],
+    ["nyc_joes_pizza", "US", "en-US", "cafe", "#ea580c", "#7c2d12", "JOE'S PIZZA GREENWICH VILLAGE & NYU", "TONY (JOE'S)", "Two slices hot out the deck oven! Greenwich Village legend!", "🍕 CLASSIC NY PEPPERONI PIE FEAST", 20, "agility", "🛹 NYC SKATE-PUNK KICKFLIP FORM", 62, "kick", "☕ VILLAGE COLD BREW", 6],
+    ["nyc_balthazar", "US", "en-US", "luxury", "#991b1b", "#450a0a", "BALTHAZAR SOHO & CAST-IRON GALLERIES", "CHEF JEAN (SOHO)", "Welcome to Balthazar SoHo! Fresh oysters and brioche!", "🦞 SOHO RAW BAR & STEAK FRITES", 38, "will", null, 0, "will", "☕ SOHO ESPRESSO TONIC", 8],
+    ["nyc_delmonicos", "US", "en-US", "luxury", "#1e3a8a", "#0f172a", "DELMONICO'S WALL ST • FINANCIAL DISTRICT", "VICTOR (WALL ST)", "Welcome to Wall Street! Power lunch for market titans!", "🥩 DELMONICO RIBEYE & BAKED ALASKA", 40, "strength", "💼 WALL ST IRON-WILL FOCUS", 74, "defense", "☕ DOUBLE RISTRETTO RESERVE", 8],
+    ["nyc_chelsea", "US", "en-US", "cafe", "#0284c7", "#0c4a6e", "CHELSEA MARKET LOBSTER & HUDSON YARDS", "MARIA (CHELSEA)", "Fresh Maine lobster rolls right under the High Line!", "🦞 CHELSEA MARKET LOBSTER ROLL", 32, "agility", "⚡ HIGH LINE PARKOUR VAULT", 66, "agility", "🧋 ARTISAN MATCHA LEMONADE", 7],
+    ["nyc_luger", "US", "en-US", "luxury", "#78350f", "#451a03", "PETER LUGER BROOKLYN & DUMBO ROASTERS", "SAM (BROOKLYN)", "Cash only in Williamsburg! Dry-aged porterhouse!", "🥩 BROOKLYN PORTERHOUSE STEAK", 42, "strength", "🥊 BROOKLYN BRIDGE HEAVYWEIGHT", 70, "punch", "☕ DUMBO ROASTERY NITRO BREW", 7],
+    ["nyc_sylvias", "US", "en-US", "cafe", "#ca8a04", "#713f12", "SYLVIA'S SOUL FOOD • HARLEM 125TH & APOLLO", "MAMA SYLVIA", "Welcome to Harlem! World-famous soul food and gospel groove!", "🍗 HARLEM CRISPY CHICKEN & WAFFLES", 24, "strength", "🎵 APOLLO GROOVE COUNTERFLOW", 64, "agility", "🍑 SWEET GEORGIA PEACH TEA", 6],
+    ["nyc_columbia", "US", "en-US", "books", "#1d4ed8", "#172554", "HUNGARIAN PASTRY SHOP • COLUMBIA UNIV", "PROF. CLAIRE", "Morningside Heights classic! Strong coffee and wisdom!", "🥐 COLUMBIA PASTRY & SCHOLARS PLATE", 20, "will", "🎓 IVY LEAGUE STRATEGY CODEX", 64, "will", "☕ VIENNESE CAMPUS MOCHA", 6],
+    ["nyc_grand_central", "US", "en-US", "heritage", "#0f766e", "#134e4a", "GRAND CENTRAL OYSTER BAR & FIFTH AVE", "CHEF LOUIS", "Under the Guastavino tiles since 1913! Welcome!", "🦪 GRAND CENTRAL OYSTER STEW", 30, "defense", null, 0, "will", "☕ MIDTOWN EXPRESS LATTE", 7],
+    ["nyc_jfk_dutyfree", "US", "en-US", "luxury", "#0284c7", "#0f172a", "DFS TERMINAL 4 DUTY FREE • JFK & LGA", "AGENT DEREK", "Flying out of New York? Grab your lounge fuel!", "🍔 SHAKE SHACK JFK DOUBLE STACK", 24, "strength", null, 0, "will", "☕ BLUE BOTTLE JET FUEL", 7],
+    ["nyc_ewr_dutyfree", "US", "en-US", "cafe", "#1d4ed8", "#0f172a", "NEWARK EWR TERMINAL A • JERSEY DINER", "CHEF TONY (EWR)", "Welcome to Newark Liberty EWR! United hub across the Hudson from Manhattan!", "🥪 JERSEY TAYLOR HAM & BAGEL PLATE", 22, "strength", "⚡ HUDSON EXPRESS DASH", 64, "agility", "☕ NEWARK TERMINAL A COLD BREW", 6],
+
+    // --- HONG KONG (HK — 8 new unique venues) ---
+    ["hk_lanfongyuen", "HK", "zh-HK", "cafe", "#15803d", "#14532d", "蘭芳園 LAN FONG YUEN • 中環絲襪奶茶", "UNCLE LAM (蘭芳園)", "唔該！中環老字號絲襪奶茶配豬扒包！", "🥪 PORK CHOP BUN & SILK MILK TEA", 16, "agility", "🥋 WING CHUN CHAIN-PALM SCROLL", 64, "punch", "🧋 ICED SILK-STOCKING MILK TEA", 5],
+    ["hk_peninsula", "HK", "zh-HK", "luxury", "#ca8a04", "#422006", "THE PENINSULA TST 半島酒店 & HARBOUR CITY", "CONCIERGE WONG", "歡迎光臨尖沙咀半島酒店！維港頂級下午茶！", "🫖 PENINSULA GOLDEN HIGH TEA", 36, "will", "🐉 KOWLOON DRAGON STRIKE", 72, "strength", "🍵 IRON GODDESS TIEGUANYIN", 9],
+    ["hk_mongkok", "HK", "zh-HK", "cafe", "#dc2626", "#7f1d1d", "MONG KOK DAI PAI DONG 旺角廟街煲仔飯", "BOSS CHEN (旺角)", "歡迎嚟到旺角！炭火臘味煲仔飯同雞蛋仔！", "🍲 CHARCOAL CLAYPOT RICE & WAFFLE", 15, "strength", "🥊 KOWLOON STREET KUNG FU", 62, "kick", "🍋 HK ICED LEMON TEA 凍檸茶", 5],
+    ["hk_wanchai", "HK", "zh-HK", "heritage", "#b45309", "#78350f", "KAM'S ROAST GOOSE 甘牌燒鵝 • 灣仔", "CHEF KAM (灣仔)", "米芝蓮一星灣仔甘牌燒鵝，新鮮出爐！", "🍖 MICHELIN ROAST GOOSE RICE", 22, "strength", null, 0, "will", "🍵 CHRYSANTHEMUM PU-ERH TEA", 5],
+    ["hk_causeway", "HK", "zh-HK", "mall", "#db2777", "#831843", "SOGO CAUSEWAY BAY 銅鑼灣崇光 & 利強記", "MEI (銅鑼灣)", "銅鑼灣最旺購物中心！脆皮雞蛋仔即叫即做！", "🥟 DIM SUM HAR GOW & EGG WAFFLE", 20, "agility", "⚡ CAUSEWAY BAY FLASH COMBO", 64, "agility", "🧋 BROWN SUGAR BOBA MILK", 6],
+    ["hk_peak", "HK", "zh-HK", "luxury", "#0284c7", "#0c4a6e", "THE PEAK LOOKOUT 太平山頂餐廳", "CHEF VICTOR", "太平山頂俯瞰維多利亞港全景！", "🥩 VICTORIA HARBOUR SKYLINE GRILL", 32, "will", null, 0, "will", "☕ PEAK TRAM CLOUD LATTE", 8],
+    ["hk_uni", "HK", "zh-HK", "books", "#1e3a8a", "#172554", "HKU / CUHK / HKUST CAMPUS BOOKSHOP & DIM SUM", "PROF. LEUNG", "歡迎來到香港大學與中文大學書院！", "🥟 UNIVERSITY CANTEEN DIM SUM SET", 14, "will", "🎓 BAY AREA SCHOLAR MARTIAL ART", 60, "will", "☕ HONG KONG YUENYEUNG 鴛鴦", 5],
+    ["hk_hkg_dutyfree", "HK", "zh-HK", "luxury", "#0f766e", "#0f172a", "DUTY ZERO SKYPIER • HONG KONG INT'L (HKG)", "CAPTAIN HO", "歡迎蒞臨香港國際機場！旅途愉快！", "🍜 CATHAY PIER NOODLE BAR DAN DAN", 24, "agility", null, 0, "will", "🍵 SKYPIER OOLONG COLD BREW", 7],
+
+    // --- SEOUL (KR — 8 new unique venues) ---
+    ["seoul_gwangjang", "KR", "ko-KR", "cafe", "#ea580c", "#7c2d12", "GWANGJANG MARKET 광장시장 • BINDAETTEOK", "IMO SUN (광장시장)", "어서오세요! 광장시장 바삭한 녹두빈대떡과 마약김밥!", "🥞 CRISPY BINDAETTEOK & GIMBAP", 16, "strength", "🥋 TAEKWONDO SPINNING KICK", 62, "kick", "🥤 SWEET SIKHYE RICE PUNCH", 5],
+    ["seoul_gangnam", "KR", "ko-KR", "luxury", "#7c3aed", "#1e1b4b", "COEX STARFIELD LIBRARY 강남 코엑스 & HANWOO", "CHEF MIN (강남)", "강남 코엑스 별마당 도서관에 오신 걸 환영합니다!", "🥩 1++ HANWOO KOREAN BBQ FEAST", 36, "strength", "⚡ GANGNAM CYBER-OPS REFLEX", 70, "agility", "☕ GANGNAM ICED AMERICANO", 7],
+    ["seoul_hongdae", "KR", "ko-KR", "cafe", "#db2777", "#831843", "HONGDAE INDIE K-BBQ 홍대 & CHIMAEK", "JI-HOON (홍대)", "홍대 스트릿에 어서와! 바삭한 치맥과 노래방!", "🍗 HONEY-GARLIC KOREAN FRIED CHICKEN", 19, "agility", "🕺 K-POP STREET DANCE DODGE", 62, "agility", "🧋 STRAWBERRY CLOUD LATTE", 6],
+    ["seoul_seongsu", "KR", "ko-KR", "cafe", "#0f766e", "#134e4a", "SEONGSU-DONG ROASTERY 성수동 카페거리", "SOO-JIN (성수)", "성수동 감성 카페에 오신 걸 환영해요!", "🥐 SALT BREAD & SPECIALTY BRUNCH", 20, "will", null, 0, "will", "☕ SEONGSU EINSPÄNNER", 6],
+    ["seoul_hanok", "KR", "ko-KR", "heritage", "#b45309", "#78350f", "BUKCHON HANOK TEA HOUSE 북촌 한옥찻집", "MASTER KIM", "광화문과 북촌 한옥마을에서 전통차를 즐겨보세요.", "🍲 ROYAL BIBIMBAP & GINSENG SOUP", 24, "will", "🥋 HWARANG ROYAL GUARD FORM", 66, "defense", "🍵 OMIAJA FIVE-FLAVOR TEA", 6],
+    ["seoul_yongsan", "KR", "ko-KR", "tech", "#0284c7", "#0f172a", "YONGSAN HYBE & PANGYO TECH LOUNGE 판교", "DEV PARK", "판교 테크노밸리와 용산에 오신 걸 환영합니다!", "🍜 SPICY JJAJANGMYEON & TANGSUYUK", 18, "punch", "🤖 PANGYO AI EXOSUIT BOOST", 66, "defense", "⚡ RED GINSENG VITAMIN SHOT", 6],
+    ["seoul_snu", "KR", "ko-KR", "books", "#1d4ed8", "#172554", "SNU & YONSEI SINCHON CAMPUS CAFÉ 서울대/연세대", "PROF. CHOI", "서울대·연세대 캠퍼스에 오신 걸 환영합니다!", "🍲 KIMCHI JJIGAE SCHOLAR SET", 15, "will", "🎓 JOSEON STRATEGIC CODEX", 60, "will", "☕ SINCHON ICED VANILLA LATTE", 5],
+    ["seoul_icn_dutyfree", "KR", "ko-KR", "luxury", "#0369a1", "#0f172a", "SHILLA / LOTTE DUTY FREE • INCHEON ICN & GMP", "CONCIERGE HAN", "인천국제공항 면세점에 오신 걸 환영합니다!", "🍱 KOREAN AIR PRESTIGE BIBIMBAP", 24, "agility", null, 0, "will", "🍵 JEJU GREEN TEA LATTE", 7],
+
+    // --- SINGAPORE (SG — 7 new unique venues) ---
+    ["sg_maxwell", "SG", "en-SG", "cafe", "#dc2626", "#7f1d1d", "MAXWELL HAWKER • TIAN TIAN CHICKEN RICE", "UNCLE TAN (MAXWELL)", "Welcome lah! Michelin Bib Gourmand Hainanese Chicken Rice!", "🍗 HAINANESE CHICKEN RICE & LAKSA", 14, "agility", "🥋 SILAT LIGHTNING STRIKE", 60, "agility", "🥤 ICED BANDUNG ROSE MILK", 4],
+    ["sg_mbs_shoppes", "SG", "en-SG", "luxury", "#ca8a04", "#0f172a", "THE SHOPPES AT MARINA BAY SANDS • TWG TEA", "CONCIERGE WEI", "Welcome to Marina Bay Sands! Luxury dining by the Bay!", "🦀 BLACK PEPPER CRAB & DIM SUM", 42, "strength", "💎 MARINA SKYPARK TITAN STANCE", 72, "defense", "🫖 TWG 1837 BLACK TEA", 9],
+    ["sg_orchard", "SG", "en-SG", "luxury", "#7c3aed", "#1e1b4b", "ION ORCHARD & YA KUN KAYA TOAST", "SHARON (ORCHARD)", "Welcome to Orchard Road! Crispy Kaya Toast & Kopi!", "🥪 KAYA BUTTER TOAST & SOFT EGGS", 16, "will", null, 0, "will", "☕ KOPI-O KOSONG PENG", 5],
+    ["sg_bugis", "SG", "en-SG", "heritage", "#0f766e", "#134e4a", "KAMPONG GLAM ZAM ZAM & BUGIS PERANAKAN", "HAJI FARID", "Selamat datang to Kampong Glam! Fresh Murtabak & Teh Tarik!", "🍛 PERANAKAN NONGA CURRY & SATAY", 18, "strength", "🔥 KAMPONG WARRIOR SPIRIT", 62, "punch", "🧋 PULLED TEH TARIK", 5],
+    ["sg_sentosa", "SG", "en-SG", "cafe", "#06b6d4", "#0c4a6e", "SENTOSA COASTAL BEACH CLUB & RESORTS WORLD", "KAI (SENTOSA)", "Island vibes at Sentosa! Fresh coconut and seafood!", "🦐 SINGAPORE CHILLI CRAB PLATTER", 36, "strength", null, 0, "will", "🥥 FRESH SENTOSA COCONUT", 7],
+    ["sg_uni_tech", "SG", "en-SG", "tech", "#1d4ed8", "#172554", "NUS / NTU & ONE-NORTH GRAB/SEA TECH HUB", "DR. LIM", "Welcome to Singapore's Research & Tech Corridor!", "🍜 PRAWN MEE & TECH CAMPUS BOWL", 15, "will", "🤖 ONE-NORTH CYBER MATRIX DRILL", 64, "will", "☕ KOPI C SIU DAI", 5],
+    ["sg_jewel", "SG", "en-SG", "luxury", "#10b981", "#064e3b", "JEWEL CHANGI RAIN VORTEX • SIN DUTY FREE", "CAPTAIN GOH", "Welcome to Jewel Changi — world's #1 airport waterfall!", "🥟 RAIN VORTEX ORCHID DINING", 26, "will", null, 0, "will", "🍵 PANDAN WATERFALL COOLER", 7],
+
+    // --- SYDNEY (AU — 7 new unique venues) ---
+    ["syd_opera_bar", "AU", "en-AU", "luxury", "#0284c7", "#0c4a6e", "OPERA BAR CIRCULAR QUAY & THE ROCKS", "JACK (SYDNEY)", "G'day mate! Best harbour views right beside the Opera House!", "🦪 SYDNEY ROCK OYSTERS & BARRAMUNDI", 34, "will", "🌊 HARBOUR BRIDGE AGILITY LEAP", 66, "agility", "☕ SYDNEY FLAT WHITE", 7],
+    ["syd_bondi", "AU", "en-AU", "cafe", "#06b6d4", "#155e75", "BONDI ICEBERGS CLUB & SURF CAFÉ", "CHLOE (BONDI)", "Fresh off the Bondi surf! Smashed avo and ocean bowls!", "🥑 BONDI SMASHED AVO & ACAI BOWL", 24, "agility", "🏄 PACIFIC WAVE COUNTERFLOW", 62, "kick", "🥤 MANGO PASSION SURF SMOOTHIE", 6],
+    ["syd_qvb", "AU", "en-AU", "luxury", "#b45309", "#451a03", "QUEEN VICTORIA BUILDING TEA ROOM & BARANGAROO", "EMMA (QVB)", "Welcome to Sydney's historic QVB! Heritage dining!", "🥩 AUSSIE GRASS-FED SIRLOIN", 32, "strength", null, 0, "will", "🫖 VICTORIA HERITAGE TEA", 7],
+    ["syd_surry", "AU", "en-AU", "cafe", "#ea580c", "#7c2d12", "SURRY HILLS SPECIALTY ROASTERS & BOURKE ST BAKERY", "LIAM (SURRY)", "Best sourdough and ginger brûlée tarts in Sydney!", "🥧 BOURKE ST LAMB PIE & TART", 20, "punch", "🥊 AUSSIE OUTBACK HEAVY HIT", 62, "punch", "☕ SINGLE-ORIGIN PICCOLO", 6],
+    ["syd_darling", "AU", "en-AU", "cafe", "#0369a1", "#0f172a", "DARLING HARBOUR SEAFOOD & CHINATOWN MARKET", "GRACE (DARLING)", "Fresh harbour prawns and sizzling dumplings!", "🦞 DARLING HARBOUR SEAFOOD BUCKET", 30, "defense", null, 0, "will", "🍋 BUNDABERG GINGER BREW", 6],
+    ["syd_uni", "AU", "en-AU", "books", "#1e3a8a", "#172554", "USYD QUADRANGLE & UNSW CAMPUS BOOKCAFÉ", "PROF. REID", "Welcome to Sydney's Sandstone Universities!", "🥪 SANDSTONE SCHOLARS PANINI", 18, "will", "🎓 SOUTHERN CROSS TACTICS", 60, "will", "☕ CAMPUS LONG BLACK", 5],
+    ["syd_airport_df", "AU", "en-AU", "luxury", "#dc2626", "#0f172a", "HEINEMANN SYDNEY INT'L DUTY FREE (SYD)", "CAPTAIN BRUCE", "G'day traveller! Qantas lounge fuel ready!", "🥩 KANGAROO & AUSSIE GRILL PLATE", 26, "strength", null, 0, "will", "☕ QANTAS LOUNGE ESPRESSO", 7],
+
+    // --- VANCOUVER (CA — 7 new unique venues) ---
+    ["van_granville", "CA", "en-CA", "cafe", "#0d9488", "#134e4a", "GRANVILLE ISLAND PUBLIC MARKET • LEE'S DONUTS", "SARAH (VANCOUVER)", "Welcome to Granville Island! Wild BC salmon and honey dip donuts!", "🐟 CEDAR-PLANK WILD SOCKEYE SALMON", 28, "strength", "🌊 PACIFIC NORTHWEST FLOW", 64, "agility", "🍩 LEE'S HONEY DIP & MAPLE LATTE", 7],
+    ["van_coal_harbour", "CA", "en-CA", "luxury", "#0284c7", "#0f172a", "CACTUS CLUB COAL HARBOUR • CONVENTION CENTRE W", "CHEF ALEX", "Views of Burrard Inlet, seaplanes & the North Shore peaks!", "🍣 ABURI TORCHED SALMON OSHI SUSHI", 32, "will", "🏔️ GROUSE GRIND STAMINA DRILL", 66, "defense", "☕ 49TH PARALLEL POUR-OVER", 7],
+    ["van_robson", "CA", "en-CA", "luxury", "#059669", "#064e3b", "ROBSON ST PACIFIC CENTRE & LULULEMON FLAGSHIP", "MAYA (ROBSON)", "Welcome to Downtown Vancouver's flagship retail core!", "🍜 JAPADOG & RAMEN DANBO BOWL", 22, "agility", "⚡ VANCOUVERISM SKYLINE SPRINT", 64, "agility", "🍵 MATCHA OAT GREEN SMOOTHIE", 7],
+    ["van_yaletown", "CA", "en-CA", "cafe", "#b45309", "#451a03", "YALETOWN BREWHOUSE & FALSE CREEK SEAWALL", "NOAH (YALETOWN)", "Heritage brick lofts along False Creek! Welcome!", "🍔 BC WAGYU & TRUFFLE POUTINE", 26, "punch", null, 0, "will", "🍺 ROOT BEER CRAFT FLOAT", 6],
+    ["van_richmond", "CA", "en-CA", "cafe", "#dc2626", "#7f1d1d", "RICHMOND NIGHT MARKET & GOLDEN VILLAGE DIM SUM", "CHEF FONG", "North America's best Cantonese dim sum & night market skewers!", "🥟 IMPERIAL HAR GOW & ROAST DUCK", 22, "strength", "🥋 PACIFIC WING CHUN FORM", 62, "punch", "🧋 MANGO POMELO SAGO", 6],
+    ["van_ubc", "CA", "en-CA", "books", "#1d4ed8", "#172554", "UBC POINT GREY & KITSILANO BEACH ROASTERY", "DR. CHEN (UBC)", "Welcome to UBC Point Grey overlooking English Bay!", "🥗 WEST COAST CEDAR HARVEST BOWL", 19, "will", "🎓 PACIFIC SCHOLAR STRATEGY", 60, "will", "☕ KITSILANO COLD BREW", 6],
+    ["van_yvr_df", "CA", "en-CA", "luxury", "#0369a1", "#0f172a", "YVR PACIFIC SPIRIT DUTY FREE • TOTEM TERMINAL", "CAPTAIN MARK", "Welcome to Vancouver International Airport!", "🍁 MAPLE GLAZED SALMON LOUNGE SET", 28, "will", null, 0, "will", "☕ TIM HORTONS DOUBLE-DOUBLE", 6],
+
+    // --- TORONTO (CA — 7 new unique venues) ---
+    ["to_stlawrence", "CA", "en-CA", "cafe", "#b91c1c", "#450a0a", "ST. LAWRENCE MARKET • PEAMEAL BACON SANDWICH", "DAN (TORONTO)", "World-famous Carousel Bakery peameal bacon on a bun!", "🥪 TORONTO PEAMEAL BACON & POUTINE", 22, "strength", "🥊 MAPLE LEAF HEAVY BRAWL", 62, "punch", "🍁 MAPLE CREAM COLD BREW", 6],
+    ["to_kensington", "CA", "en-CA", "cafe", "#ea580c", "#7c2d12", "KENSINGTON MARKET & SPADINA CHINATOWN", "ELENA (KENSINGTON)", "Empanadas, Jamaican patties & vintage vibes in Kensington!", "🥟 KENSINGTON EMPANADA & DIM SUM", 18, "agility", "🛹 QUEEN WEST SKATER DASH", 60, "kick", "🥤 FRESH SORREL SPICE PUNCH", 5],
+    ["to_yorkville", "CA", "en-CA", "luxury", "#7c3aed", "#1e1b4b", "YORKVILLE MINK MILE & ROM MUSEUM BISTRO", "SOPHIE (YORKVILLE)", "Bloor-Yorkville luxury dining & Royal Ontario Museum!", "🥩 YORKVILLE TRUFFLE FILET COURSE", 36, "will", "💎 BAY STREET EXECUTIVE GUARD", 70, "defense", "☕ YORKVILLE GOLD CAPPUCCINO", 8],
+    ["to_distillery", "CA", "en-CA", "heritage", "#92400e", "#451a03", "DISTILLERY HISTORIC DISTRICT • BALZAC'S", "ARTHUR (DISTILLERY)", "Victorian red-brick cobblestones & artisan chocolate!", "🥐 ARTISAN CHARCUTERIE & BRIOCHE", 24, "defense", null, 0, "will", "☕ BALZAC'S ATWOOD BLEND", 6],
+    ["to_liberty", "CA", "en-CA", "tech", "#16a34a", "#14532d", "LIBERTY VILLAGE SHOPIFY HUB & HARBOURFRONT", "DEV RYAN", "Toronto Tech Hub! Power bowls and nitro cold brew!", "🍔 HARBOURFRONT SMASH BURGER", 22, "punch", "⚡ TECH VILLAGE OVERCLOCK", 64, "agility", "☕ NITRO OAT ESPRESSO", 6],
+    ["to_uoft", "CA", "en-CA", "books", "#1e3a8a", "#172554", "U OF T HART HOUSE & HOSPITAL ROW CAFÉ", "PROF. PATEL", "University of Toronto St. George Campus — welcome!", "🍲 HART HOUSE SCHOLARS STEW", 19, "will", "🎓 QUANTUM AI MARTIAL LOGIC", 64, "will", "☕ HART HOUSE ESPRESSO", 5],
+    ["to_yyz_df", "CA", "en-CA", "luxury", "#dc2626", "#0f172a", "TORONTO PEARSON YYZ / BILLY BISHOP DUTY FREE", "CAPTAIN LISA", "Welcome to Toronto Pearson International!", "🍁 AIR CANADA MAPLE LEAF LOUNGE", 28, "agility", null, 0, "will", "☕ CANADIAN MAPLE ROAST", 6],
+
+    // --- DUBAI (AE — 6 new unique venues) ---
+    ["dxb_mall", "AE", "ar-AE", "luxury", "#eab308", "#422006", "THE DUBAI MALL • AT.MOSPHERE BURJ KHALIFA", "SHEIKH TARIQ", "Marhaba! Fine dining beneath the 828m Burj Khalifa!", "🍖 GOLD-LEAF LAMB MACHBOOS FEAST", 44, "strength", "👑 BURJ SKYLINE SOVEREIGN FORM", 76, "will", "☕ ARABIC SAFFRON QAHWA", 10],
+    ["dxb_souk", "AE", "ar-AE", "heritage", "#b45309", "#78350f", "DEIRA GOLD SOUK & DUBAI CREEK SPICE BAZAAR", "KHALID (DEIRA)", "Ahlan wa Sahlan! Pure saffron, dates & Abra Creek views!", "🍢 SHAWARMA PLATTER & MEDJOOL DATES", 20, "agility", "⚔️ DESERT SCIMITAR SWEEP", 64, "agility", "🍋 FRESH MINT LEMONANA", 6],
+    ["dxb_marina", "AE", "ar-AE", "luxury", "#0284c7", "#0c4a6e", "DUBAI MARINA PIER 7 & JBR BEACH MAJLIS", "LAYLA (MARINA)", "Welcome to Dubai Marina! Yacht views and Levantine grill!", "🐟 CHARGRILLED HAMMOUR & MEZZE", 36, "defense", null, 0, "will", "🍵 MOROCCAN MINT ICED TEA", 8],
+    ["dxb_palm", "AE", "ar-AE", "luxury", "#06b6d4", "#155e75", "ATLANTIS THE PALM • PALM JUMEIRAH", "CHEF OMAR", "Welcome to Palm Jumeirah! Royal seafood above the Gulf!", "🦞 ARABIAN GULF ROYAL SEAFOOD", 42, "will", "🌊 PALM CRESCENT TITAN GUARD", 72, "defense", "🥤 ROSEWATER POMEGRANATE COOLER", 9],
+    ["dxb_difc", "AE", "ar-AE", "tech", "#d97706", "#0f172a", "DIFC GATE AVENUE & DUBAI INTERNET CITY", "NADIA (DIFC)", "Welcome to Dubai's Finance & Future Tech Corridor!", "🥗 DUBAI FUTURE EXECUTIVE BOWL", 32, "will", "🤖 CYBER-FALCON EXOSUIT SYNC", 70, "agility", "☕ CARDAMOM SPECIALTY LATTE", 8],
+    ["dxb_airport_df", "AE", "ar-AE", "luxury", "#dc2626", "#0f172a", "DUBAI DUTY FREE • EMIRATES T3 CONCOURSE", "CAPTAIN RASHID", "Welcome to DXB — crossroads of the entire world!", "🍖 EMIRATES FIRST CLASS MEZZE", 34, "strength", null, 0, "will", "☕ EMIRATES ARABIC COFFEE", 8],
+
+    // --- BARCELONA (ES — 6 new unique venues) ---
+    ["bcn_boqueria", "ES", "es-ES", "cafe", "#dc2626", "#7f1d1d", "MERCAT DE LA BOQUERIA • LAS RAMBLAS TAPAS", "JORDI (BOQUERIA)", "Benvinguts a la Boqueria! Fresh jamón & seafood tapas!", "🍤 JAMÓN IBÉRICO & SEAFOOD TAPAS", 24, "strength", "💃 FLAMENCO FOOTWORK COUNTER", 64, "agility", "🍊 FRESH VALENCIA ORANGE JUICE", 6],
+    ["bcn_gracia", "ES", "es-ES", "luxury", "#ca8a04", "#422006", "PASSEIG DE GRÀCIA • CASA BATLLÓ & LOEWE CAFÉ", "MARTA (GRÀCIA)", "Benvinguts al Passeig de Gràcia, cor del Modernisme!", "🥘 CATALAN TRUFFLE PAELLA", 30, "will", "🏛️ GAUDÍ GEOMETRY SHIELD", 66, "defense", "☕ CORTADO MODERNISTA", 6],
+    ["bcn_barceloneta", "ES", "es-ES", "cafe", "#0284c7", "#0c4a6e", "BARCELONETA CHIRINGUITO & W VELA SEAFOOD", "PAU (BARCELONETA)", "Hola! Fresh Mediterranean paella right on the sand!", "🦞 MEDITERRANEAN LOBSTER PAELLA", 32, "strength", null, 0, "will", "🥤 HORCHATA DE CHUFA", 6],
+    ["bcn_born", "ES", "es-ES", "heritage", "#92400e", "#451a03", "EL BORN PINTXOS & BARRI GÒTIC CHURRERÍA", "CARLA (EL BORN)", "Churros con chocolate caliente en el Barri Gòtic!", "🍫 CHURROS CON CHOCOLATE & PINTXOS", 18, "agility", null, 0, "will", "☕ CAFÉ CON LECHE GÒTIC", 5],
+    ["bcn_campnou", "ES", "es-ES", "mall", "#1d4ed8", "#7f1d1d", "CAMP NOU FC BARÇA MEGASTORE & TAPAS", "XAVI (CAMP NOU)", "Més que un club! Championship energy!", "🍔 BLAUGRANA STADIUM BOCADILLO", 22, "kick", "⚽ TIKI-TAKA LIGHTNING KICK", 66, "kick", "🥤 BARÇA CITRUS ISOTONIC", 6],
+    ["bcn_airport_df", "ES", "es-ES", "luxury", "#ea580c", "#0f172a", "EL PRAT BCN DUTY FREE • TERMINAL 1", "ANA (EL PRAT)", "Bon viatge desde Barcelona El Prat!", "🥪 IBÉRICO & MANCHEGO LOUNGE SET", 24, "defense", null, 0, "will", "☕ MEDITERRANEAN ESPRESSO", 6],
+
+    // --- ROME (IT — 6 new unique venues) ---
+    ["rome_trastevere", "IT", "it-IT", "cafe", "#b91c1c", "#7f1d1d", "TRATTORIA DA ENZO • TRASTEVERE", "NONNA LUCIA", "Benvenuti a Trastevere! Cacio e Pepe fatta a mano!", "🍝 CACIO E PEPE & CARBONARA ROMANA", 24, "strength", "🛡️ GLADIATOR COLOSSEUM GUARD", 66, "defense", "☕ ESPRESSO ROMANO", 5],
+    ["rome_greco", "IT", "it-IT", "luxury", "#92400e", "#451a03", "ANTICO CAFFÈ GRECO 1760 • PIAZZA DI SPAGNA", "MARCO (SPAGNA)", "Dal 1760 a Via dei Condotti! Benvenuti!", "🍰 TIRAMISÙ REALE & SALTIMBOCCA", 28, "will", null, 0, "will", "☕ CAPPUCCINO PIAZZA DI SPAGNA", 6],
+    ["rome_vatican", "IT", "it-IT", "heritage", "#eab308", "#713f12", "BORGO PIO GELATERIA • VATICAN & PANTHEON", "ELENA (VATICAN)", "Gelato artigianale davanti a San Pietro!", "🍕 ROMAN PINSA & PISTACHIO GELATO", 20, "agility", "⚜️ SWISS GUARD HALBERD FORM", 68, "defense", "🍋 GRANITA AL LIMONE", 5],
+    ["rome_testaccio", "IT", "it-IT", "cafe", "#ea580c", "#7c2d12", "MERCATO DI TESTACCIO • SUPPLÌ & PORCHETTA", "PAOLO (TESTACCIO)", "Supplì al telefono caldi! Roma autentica!", "🥖 PORCHETTA ROMANA & SUPPLÌ", 18, "punch", null, 0, "will", "🥤 CHINOTTO ARTIGIANALE", 5],
+    ["rome_sapienza", "IT", "it-IT", "books", "#7f1d1d", "#1e1b4b", "SAPIENZA UNIVERSITY & TERMINI BISTRO", "PROF. ROSSI", "Benvenuti alla Sapienza di Roma, fondata nel 1303!", "🍝 AMATRICIANA SCHOLARS PLATE", 19, "will", "🎓 IMPERIAL LEGION TACTICS", 64, "will", "☕ MACCHIATO SAPIENZA", 5],
+    ["rome_fco_df", "IT", "it-IT", "luxury", "#0284c7", "#0f172a", "FIUMICINO FCO • LEONARDO DA VINCI DUTY FREE", "GIULIA (FCO)", "Buon viaggio da Roma Fiumicino!", "🍕 ARTISAN FOCACCIA & PROSCIUTTO", 24, "agility", null, 0, "will", "☕ ILLY AIRPORT ESPRESSO", 6],
+
+    // --- MILAN (IT — 6 new unique venues) ---
+    ["milan_marchesi", "IT", "it-IT", "luxury", "#15803d", "#052e16", "PASTICCERIA MARCHESI 1824 • GALLERIA DUOMO", "MATTEO (DUOMO)", "Benvenuti in Galleria Vittorio Emanuele II!", "🥘 RISOTTO ALLA MILANESE & PANETTONE", 32, "will", "💎 MILAN COUTURE COUNTER", 68, "agility", "☕ MAROCCHINO MILANESE", 7],
+    ["milan_navigli", "IT", "it-IT", "cafe", "#0284c7", "#0c4a6e", "NAVIGLI CANAL APERITIVO & BRERA GALLERY", "SOFIA (NAVIGLI)", "Ciao! Aperitivo sui Navigli di Milano!", "🍝 COTOLETTA ALLA MILANESE", 26, "strength", null, 0, "will", "🍊 SANPELLEGRINO ARANCIATA", 6],
+    ["milan_portanuova", "IT", "it-IT", "tech", "#10b981", "#064e3b", "PORTA NUOVA BOSCO VERTICALE & EATALY", "LUCA (PORTA NUOVA)", "Benvenuti a Porta Nuova e Bosco Verticale!", "🍕 EATALY TRUFFLE PIZZA & BURRATA", 28, "defense", "⚡ FUTURISMO SPEED DRIVE", 64, "agility", "☕ LAVAZZA VERTICAL BREW", 6],
+    ["milan_sansiro", "IT", "it-IT", "mall", "#dc2626", "#111827", "SAN SIRO STADIUM & BOCCONI CAMPUS CAFÉ", "ALESSANDRO", "Forza Milano! Energia da stadio!", "🥪 STADIUM PANINO SALAME & GORGONZOLA", 20, "kick", "⚽ DERBY VOLLEY KICK FORM", 64, "kick", "🥤 CEDRATA TASSANI", 5],
+    ["milan_centrale", "IT", "it-IT", "heritage", "#78350f", "#451a03", "MERCATO CENTRALE MILANO • HIGH-SPEED HALL", "CHIARA", "Benvenuti a Milano Centrale! Alta velocità!", "🍝 FRESH TAGLIATELLE AL RAGÙ", 22, "strength", null, 0, "will", "☕ ESPRESSO FRECCIAROSSA", 5],
+    ["milan_mxp_df", "IT", "it-IT", "luxury", "#1e3a8a", "#0f172a", "MALPENSA MXP / LINATE FASHION DUTY FREE", "CONCIERGE ENZO", "Buon volo da Milano!", "🥐 MILAN FASHION LOUNGE PLATE", 28, "will", null, 0, "will", "☕ ESPRESSO MILANO RESERVE", 6],
+
+    // --- BERLIN (DE — 6 new unique venues) ---
+    ["berlin_curry36", "DE", "de-DE", "cafe", "#dc2626", "#7f1d1d", "CURRY 36 KREUZBERG & MUSTAFA'S GEMÜSE KEBAP", "MEHMET (KREUZBERG)", "Willkommen in Kreuzberg! Beste Currywurst & Döner in Berlin!", "🌭 CURRYWURST & BERLINER DÖNER", 16, "strength", "🥊 KREUZBERG UNDERGROUND BRAWL", 60, "punch", "🥤 CLUB-MATE ORIGINAL", 5],
+    ["berlin_kadewe", "DE", "de-DE", "luxury", "#ca8a04", "#422006", "KADEWE 6TH FLOOR FEINKOST • KURFÜRSTENDAMM", "HANS (KADEWE)", "Willkommen im KaDeWe! Kulinarik der Welt!", "🥩 SCHNITZEL & CHAMPAGNER-BRUNCH", 32, "defense", "🛡️ BRANDENBURG GUARD STANCE", 66, "defense", "☕ BERLINER MELANGE", 7],
+    ["berlin_mitte", "DE", "de-DE", "heritage", "#1e3a8a", "#0f172a", "UNTER DEN LINDEN CAFÉ • MUSEUMSINSEL & HUMBOLDT", "CLARA (MITTE)", "Willkommen im Herzen Berlins!", "🥨 EISBEIN & BREZEL HERITAGE PLATE", 24, "strength", "🎓 HUMBOLDT STRATEGY CODEX", 62, "will", "☕ RÖSTEREI MITTE FLAT WHITE", 6],
+    ["berlin_alex", "DE", "de-DE", "tech", "#0284c7", "#0c4a6e", "FERNSEHTURM SILICON CAFÉ", "LUKAS (ALEX)", "Grüße vom Fernsehturm! Berlin Tech Energy!", "🍔 BERLINER BOULETTE & CRAFT FRIES", 19, "agility", null, 0, "will", "🥤 FRITZ-KOLA SUPERWACH", 5],
+    ["berlin_eastside", "DE", "de-DE", "cafe", "#7c3aed", "#2e1065", "EAST SIDE GALLERY & FRIEDRICHSHAIN ROASTERS", "NINA (SPREE)", "Direkt an der Spree! Willkommen!", "🥐 BERLINER PFANNKUCHEN & BRUNCH", 18, "agility", null, 0, "will", "☕ SPREE COLD BREW", 5],
+    ["berlin_ber_df", "DE", "de-DE", "luxury", "#0f766e", "#0f172a", "BER BRANDENBURG AIRPORT DUTY FREE", "STEFAN (BER)", "Guten Flug ab Berlin Brandenburg!", "🥨 LUFTHANSA LOUNGE PRETZEL FEAST", 24, "will", null, 0, "will", "☕ BER TERMINAL ESPRESSO", 6],
+    ["berlin_potsdamer", "DE", "de-DE", "tech", "#0284c7", "#0f172a", "SONY CENTER POTSDAMER PLATZ • BERLINALE BISTRO", "MARA (POTSDAMER)", "Willkommen am Potsdamer Platz! Kino & Moderne!", "🍽️ BERLINER SENFEIER & SCHNITZEL", 25, "will", "🎬 POTSDAMER CINEMA FOCUS", 64, "agility", "☕ BERLINALE ESPRESSO TONIC", 6],
+    ["berlin_charlottenburg", "DE", "de-DE", "heritage", "#b45309", "#451a03", "SCHLOSS CHARLOTTENBURG ORANGERIE CAFÉ", "FRIEDRICH (WEST)", "Willkommen im Königlichen Schloss Charlottenburg!", "🍰 PREUSSISCHE BAUMKUCHEN TORTE", 26, "defense", "👑 PRUSSIAN ROYAL GUARD", 66, "defense", "🍵 CHARLOTTENBURG EARL GREY", 6],
+
+    // --- FRANKFURT AM MAIN (DE — 6 unique venues) ---
+    ["fra_wagner_sachsenhausen", "DE", "de-DE", "heritage", "#b45309", "#451a03", "APFELWEIN WAGNER • SACHSENHAUSEN", "WIRT KARL (FFM)", "Gude! Original Frankfurter Grüne Soße & Ebbelwoi!", "🥩 FRANKFURTER GRÜNE SOSSE & SCHNITZEL", 24, "strength", "🛡️ SACHSENHAUSEN IRON STANCE", 64, "defense", "🍎 SÜSSER APFELMOST (ALCOHOL-FREE)", 5],
+    ["fra_kleinmarkthalle", "DE", "de-DE", "cafe", "#dc2626", "#7f1d1d", "KLEINMARKTHALLE FRANKFURT • RÖMERBERG", "FRAU SCHREIBER", "Gude am Römerberg! Frische Frankfurter Würstchen!", "🌭 ORIGINAL FRANKFURTER WÜRSTCHEN & BREZEL", 18, "punch", "🥊 MAINHATTAN HEAVY HOOK", 62, "punch", "☕ FRANKFURTER KAFFEEHAUS CUP", 5],
+    ["fra_goethestrasse", "DE", "de-DE", "luxury", "#ca8a04", "#422006", "GOETHESTRASSE LUXURY GALLERY & ZEIL", "SOFIA (ZEIL)", "Willkommen auf der Goethestraße! Exklusives Frankfurt!", "🥐 BETHMÄNNCHEN MARZIPAN & BRUNCH", 32, "will", "💎 EUROPA-FINANZ COUNTER", 68, "agility", "☕ GOETHE GOLD CAPPUCCINO", 7],
+    ["fra_maintower_lounge", "DE", "de-DE", "tech", "#0284c7", "#0c4a6e", "MAIN TOWER SKY LOUNGE", "BANKER MAX", "Willkommen in Mainhattan! 200 Meter über dem Main!", "🥩 SKYLINE STEAK & RHEINGAU PLATE", 34, "defense", "⚡ BANKENVIERTEL OVERDRIVE", 70, "will", "🥤 TAUNUS QUELLE SPARKLING", 6],
+    ["fra_hbf_cafe", "DE", "de-DE", "cafe", "#1e3a8a", "#0f172a", "FRANKFURT HAUPTBAHNHOF ICE CONCOURSE CAFÉ", "LUKAS (DB ICE)", "Nächster Halt: Berlin, München & Zürich per ICE!", "🥪 ICE SPRINTER LAUGEN-SANDWICH", 16, "agility", null, 0, "will", "☕ DB ICE DOUBLE ESPRESSO", 5],
+    ["fra_airport_df", "DE", "de-DE", "luxury", "#0f766e", "#0f172a", "FLUGHAFEN FRANKFURT FRA • LUFTHANSA TERMINAL 1", "CAPTAIN HEINZ", "Guten Flug ab Frankfurt International Hub!", "🥨 FIRST CLASS TERMINAL BREZEL PLATTER", 28, "will", null, 0, "will", "☕ FRANKFURT GATE ESPRESSO", 6],
+
+    // --- OSAKA (JP — 7 unique venues) ---
+    ["osaka_dotonbori", "JP", "ja-JP", "cafe", "#dc2626", "#7f1d1d", "KUKURU TAKOYAKI 道頓堀", "TAISHO KEN (大阪)", "まいど！おおきに！道頓堀のアツアツたこ焼きやで！", "🐙 DOTONBORI OCTOPUS TAKOYAKI & OKONOMIYAKI", 16, "strength", "🔥 KANSAI IRON PALM", 62, "punch", "🍵 COLD OOLONG TEA", 4],
+    ["osaka_kuromon", "JP", "ja-JP", "heritage", "#ea580c", "#7c2d12", "KUROMON ICHIBA MARKET 黒門市場 • OSAKA KITCHEN", "CHEF HARUKA", "いらっしゃい！大阪の台所・黒門市場の新鮮海鮮！", "🦀 KING CRAB & WAGYU SKEWER FEAST", 28, "defense", "⚔️ OSAKA CASTLE SAMURAI CUT", 66, "strength", "🥤 RAMUNE MARBLE SODA", 5],
+    ["osaka_abeno_shinsekai", "JP", "ja-JP", "cafe", "#ca8a04", "#422006", "SHINSEKAI KUSHIKATSU & ABENO HARUKAS 300", "MASTER TAKA", "二度漬け禁止やで！新世界の串カツ最高！", "🍢 CRISPY SHINSEKAI KUSHIKATSU SET", 18, "kick", "⚡ TSUTENKAKU FLYING KICK", 64, "kick", "🧃 OSAKA MIX JUICE (ミックスジュース)", 5],
+    ["osaka_umeda", "JP", "ja-JP", "mall", "#0284c7", "#0c4a6e", "GRAND FRONT OSAKA & UMEDA SKY FLOATING GARDEN", "YUKI (UMEDA)", "梅田スカイビルへようこそ！絶景とグルメ！", "🍜 UMEDA KITSUNE UDON & TEMPURA", 20, "agility", "🌪️ SKY GARDEN CYCLONE STEP", 66, "agility", "☕ UMEDA ROASTED DRIP", 5],
+    ["osaka_namba_denden", "JP", "ja-JP", "tech", "#7c3aed", "#2e1065", "DEN DEN TOWN NIPPONBASHI & NAMBA PARKS", "REN (NAMBA)", "日本橋でんでんタウン！最新ガジェットとラーメン！", "🍛 OSAKA SPICE CURRY & KATSU", 19, "will", "⚡ CYBER NAMBA COMBO TECH", 64, "will", "⚡ KANSAI ENERGY TONIC", 5],
+    ["osaka_usj_citywalk", "JP", "ja-JP", "cafe", "#1d4ed8", "#172554", "UNIVERSAL CITYWALK OSAKA • BAYSIDE DINER", "MIKA (USJ)", "ユニバーサル・シティへようこそ！", "🍗 TURKEY LEG & BUTTER-SODA TREAT", 22, "strength", null, 0, "will", "🥤 TROPICAL BAY SODA", 5],
+    ["osaka_kix_df", "JP", "ja-JP", "luxury", "#0f766e", "#0f172a", "KANSAI INT'L AIRPORT KIX 関西空港 DUTY FREE", "CONCIERGE SATO", "関西国際空港へようこそ！良い旅を！", "🍱 KIX EXECUTIVE BENTO & MATCHA CAKE", 25, "will", null, 0, "will", "🍵 SENCHA GREEN TEA", 5],
+
+    // --- KYOTO (JP — 7 unique venues) ---
+    ["kyoto_nishiki", "JP", "ja-JP", "heritage", "#b45309", "#451a03", "NISHIKI MARKET 錦市場 • KYOTO'S KITCHEN", "OKAMI HANAKO", "おいでやす！四百年の歴史、京の台所・錦市場どすえ！", "🍱 KYO-TSUKEMONO & OBANZAI PLATTER", 22, "defense", "⚔️ HEIAN SWORDMASTERY", 66, "strength", "🍵 UJI GYOKURO COLD TEA", 5],
+    ["kyoto_gion_tsujiri", "JP", "ja-JP", "luxury", "#15803d", "#052e16", "GION TSUJIRI 祇園辻利 & HANAMIKOJI KAISEKI", "MAIKO AYAKA", "ようおこし！宇治抹茶パフェと京懐石をどうぞ。", "🍨 UJI MATCHA PARFAIT & KAISEKI BENTO", 28, "will", "🌸 GION PHANTOM STEP", 68, "agility", "🍵 CEREMONIAL MATCHA BOWL", 7],
+    ["kyoto_kiyomizu", "JP", "ja-JP", "heritage", "#dc2626", "#7f1d1d", "KIYOMIZU-ZAKA 清水坂 • YATSUHASHI TEA HOUSE", "MASTER GENJI", "清水の舞台から眺める京都は格別どす！", "🍡 CINNAMON YATSUHASHI & SOBA", 19, "agility", "🏯 KIYOMIZU SKY LEAP", 64, "kick", "🍵 ROASTED HOJICHA TEA", 5],
+    ["kyoto_arashiyama", "JP", "ja-JP", "cafe", "#047857", "#064e3b", "ARASHIYAMA BAMBOO GROVE 嵐山湯豆腐 & TOGETSUKYO", "CHEF KAEDE", "嵐山の竹林と渡月橋へようこそ！名物湯豆腐どす。", "🍲 ARASHIYAMA SILK YUDOFU (TOFU POT)", 24, "defense", "🎋 BAMBOO WIND PARRY", 64, "defense", "🍵 BAMBOO LEAF TEA", 5],
+    ["kyoto_fushimi_sake", "JP", "ja-JP", "heritage", "#b91c1c", "#450a0a", "FUSHIMI INARI 伏見稲荷 • KITSUNE UDON & BREWERY", "PRIESTESS REI", "千本鳥居の伏見稲荷へようこそ！名物きつねうどん！", "🍜 INARI KITSUNE UDON & SUSHI", 18, "will", "🦊 FOX-FIRE SPIRIT STRIKE", 66, "will", "🍶 SWEET AMAZAKE (NON-ALC)", 5],
+    ["kyoto_pontocho", "JP", "ja-JP", "cafe", "#7c2d12", "#451a03", "PONTOCHO ALLEY 先斗町 • KAMOGAWA RIVERSIDE", "CHEF SHO", "鴨川の川床、先斗町へおこしやす！", "🍢 KYOTO YAKITORI & WAGYU SKEWERS", 26, "strength", null, 0, "will", "🍊 YUZU SPARKLING SODA", 5],
+    ["kyoto_station_ramen", "JP", "ja-JP", "mall", "#1e3a8a", "#0f172a", "KYOTO STATION RAMEN KOJI 京都拉麺小路 & ISETAN", "CHEF DAISUKE", "京都駅拉麺小路！東海道新幹線の発着前に一杯！", "🍜 KYOTO RICH SHOYU RAMEN", 17, "strength", null, 0, "will", "☕ KYOTO INODA COFFEE", 5],
+
+    // --- BUSAN (KR — 6 unique venues) ---
+    ["busan_jagalchi", "KR", "ko-KR", "heritage", "#0284c7", "#0c4a6e", "JAGALCHI FISH MARKET 자갈치시장 • NAMPO", "AJUMMA SUN-JA", "오이소! 보이소! 사이소! 자갈치 시장 싱싱한 회 한 접시!", "🐟 BUSAN FRESH HOE SASHIMI & MAEUNTANG", 24, "strength", "🌊 HARBOUR WAVE BREAKER", 64, "punch", "🥤 SIKHYE SWEET RICE DRINK", 5],
+    ["busan_haeundae", "KR", "ko-KR", "luxury", "#0ea5e9", "#0f172a", "HAEUNDAE LCT LOUNGE 해운대", "CHEF MIN-HO", "해운대 바다에 오신 걸 환영합니다! 최고급 한우와 국밥!", "🍲 HAEUNDAE BEEF GUKBAP & GRILLED EEL", 28, "defense", "⚡ HAEUNDAE TIDE KICK", 66, "kick", "☕ MARINE CITY ICED AMERICANO", 6],
+    ["busan_seomyeon", "KR", "ko-KR", "cafe", "#dc2626", "#7f1d1d", "SEOMYEON DWAEJI-GUKBAP ALLEY 서면 돼지국밥", "MASTER JI-HOON", "부산 오면 서면 돼지국밥이랑 씨앗호떡은 필수지예!", "🍲 BUSAN DWAEJI-GUKBAP & SSIAT HOTTEOK", 16, "strength", "🔥 BUSAN STREET TAEKWONDO", 62, "kick", "🥛 BANANA MILK", 4],
+    ["busan_centum", "KR", "ko-KR", "mall", "#7c3aed", "#2e1065", "SHINSEGAE CENTUM CITY 신세계 센텀시티 • BEXCO", "STYLIST YUNA", "세계 최대 백화점 신세계 센텀시티에 오신 걸 환영합니다!", "🥟 CENTUM ROYAL MANDU & MILMYEON", 22, "agility", "💎 CENTUM CYBER REFLEX", 66, "agility", "🍵 HALLABONG CITRUS ADE", 6],
+    ["busan_gwangalli", "KR", "ko-KR", "cafe", "#1d4ed8", "#172554", "GWANGALLI DIAMOND BRIDGE 광안리 OCEAN CAFÉ", "BARISTA TAE-YANG", "광안대교 야경 보면서 시원한 밀면과 커피 한 잔!", "🍜 BUSAN COLD MILMYEON & SEAFOOD PAJEON", 19, "will", null, 0, "will", "☕ GWANGALLI SEA SALT LATTE", 5],
+    ["busan_pus_df", "KR", "ko-KR", "luxury", "#0f766e", "#0f172a", "GIMHAE INT'L AIRPORT PUS 김해국제공항 DUTY FREE", "CONCIERGE SOO-JIN", "김해국제공항에서 즐거운 비행 되세요!", "🍱 BUSAN EOMUK FISHCAKE GIFT SET", 21, "will", null, 0, "will", "🍵 KOREAN YUZU CITRON TEA", 5],
+
+    // --- HAWAII — HONOLULU / OʻAHU (US — 7 unique venues) ---
+    ["hawaii_leonards", "US", "en-US", "cafe", "#ec4899", "#831843", "LEONARD'S BAKERY MALASADAS • KAPAHULU HONOLULU", "AUNTY LEILANI", "Aloha! Hot Portuguese malasadas rolled in li hing mui sugar!", "🍩 HOT MALASADAS & LOCO MOCO PLATE", 18, "agility", "🌺 ALOHA LUAU RHYTHM", 62, "agility", "☕ 100% KONA ESTATE COFFEE", 6],
+    ["hawaii_waikiki_dukes", "US", "en-US", "luxury", "#0284c7", "#0c4a6e", "DUKE'S WAIKIKI BEACH & DIAMOND HEAD GRILL", "KAI (WAIKIKI)", "Aloha brah! Fresh Ahi Poke right on Waikiki Beach!", "🍣 FRESH AHI POKE BOWL & KALUA PORK", 28, "strength", "🏄 PIPELINE WAVE BREAKER", 66, "kick", "🍍 POG (PASSION ORANGE GUAVA) JUICE", 6],
+    ["hawaii_alamoana", "US", "en-US", "mall", "#0f766e", "#0f172a", "ALA MOANA CENTER • OPEN-AIR ISLAND LUXURY", "MALIA (HONOLULU)", "Welcome to Ala Moana! Open-air shopping by the Pacific!", "🍱 GARLIC AHI KATSU & SPAM MUSUBI", 24, "defense", "🛡️ ISLAND WARRIOR GUARD", 66, "defense", "🥥 FRESH CHILLED KING COCONUT", 7],
+    ["hawaii_northshore", "US", "en-US", "cafe", "#f97316", "#7c2d12", "GIOVANNI'S NORTH SHORE SHRIMP TRUCK • HALEʻIWA", "KIMO (PIPELINE)", "Howzit! Famous North Shore garlic butter shrimp scampi!", "🍤 NORTH SHORE GARLIC SHRIMP PLATE", 22, "punch", "🌊 BANZAI PIPELINE SPIN", 64, "agility", "🍧 MATSUMOTO RAINBOW SHAVE ICE", 5],
+    ["hawaii_chinatown", "US", "en-US", "heritage", "#dc2626", "#7f1d1d", "HONOLULU CHINATOWN MAUNAKEA LEI & DIM SUM", "UNCLE WONG", "Aloha! Fresh dim sum, char siu bao & fragrant plumeria leis!", "🥟 HONOLULU DIM SUM & CHAR SIU BAO", 19, "will", null, 0, "will", "🧋 LILIKOI BOBA MILK TEA", 5],
+    ["hawaii_kailua", "US", "en-US", "cafe", "#10b981", "#064e3b", "KAILUA & LANIKAI BEACH SURF SHACK", "NALU (WINDWARD)", "Aloha from Windward Oʻahu! Macadamia pancakes & acai bowls!", "🥞 MACADAMIA NUT PANCAKES & ACAI BOWL", 21, "will", null, 0, "will", "🍍 PINEAPPLE WHIP SMOOTHIE", 6],
+    ["hawaii_hnl_df", "US", "en-US", "luxury", "#1d4ed8", "#0f172a", "DANIEL K. INOUYE INT'L HNL • ALOHA DUTY FREE", "CONCIERGE KEONI", "Mahalo & safe travels across the Pacific from Honolulu!", "🍫 MAUNA LOA MACADAMIA & KONA PACK", 26, "will", null, 0, "will", "☕ KONA GOLD ROAST", 6],
+
+    // --- MUNICH (DE — 6 new unique venues) ---
+    ["munich_hofbrau", "DE", "de-DE", "heritage", "#1d4ed8", "#172554", "HOFBRÄUHAUS MÜNCHEN • MARIENPLATZ & VIKTUALIENMARKT", "WIRT SEPP", "Servus! O'zapft is im Hofbräuhaus München!", "🥨 SCHWEINSHAXE & WEISSWURST FEAST", 26, "strength", "🛡️ BAVARIAN IRON GUARD", 66, "defense", "🍺 ALKOHOLFREIES WEISSBIER", 6],
+    ["munich_bmw", "DE", "de-DE", "tech", "#0284c7", "#0f172a", "BMW WELT & OLYMPIAPARK BISTRO", "ING. WEBER (BMW)", "Willkommen in der BMW Welt am Olympiapark!", "🥩 BAVARIAN MOTOR-WERK GRILL", 28, "agility", "⚡ TURBO ENGINEERING BOOST", 68, "agility", "☕ M-POWER DOUBLE ESPRESSO", 7],
+    ["munich_schwabing", "DE", "de-DE", "books", "#15803d", "#14532d", "SCHWABING LMU & TUM GARCHING BIERGARTEN", "PROF. MAIER", "Servus in Schwabing & am Englischen Garten!", "🥗 OBATZDA & BREZEL BIERGARTEN", 20, "will", "🎓 TUM EXCELLENCE TACTICS", 64, "will", "🍎 APFELSCHORLE NATURTRÜB", 5],
+    ["munich_wiesn", "DE", "de-DE", "cafe", "#ca8a04", "#713f12", "THERESIENWIESE OKTOBERFEST FESTZELT", "RESI (WIESN)", "Willkommen auf der Wiesn! Hendln frisch vom Grill!", "🍗 HALF ROAST WIESN HENDL & KNOEDEL", 24, "strength", null, 0, "will", "🥨 GIANT WIESN PRETZEL & SODA", 6],
+    ["munich_neuperlach", "DE", "de-DE", "tech", "#0f766e", "#0f172a", "SIEMENS CAMPUS & GROSSHADERN BISTRO", "DR. BAUER", "High-Tech München! Kraft für den Einsatz!", "🥪 LEBERKÄSE SEMMEL DELUXE", 18, "punch", null, 0, "will", "☕ MUNICH ROASTED COFFEE", 5],
+    ["munich_muc_df", "DE", "de-DE", "luxury", "#0369a1", "#0f172a", "FLUGHAFEN MÜNCHEN MUC • AIRBRÄU DUTY FREE", "CAPTAIN FRANZ", "Guten Flug ab Flughafen München!", "🥨 AIRBRÄU TERMINAL PLATTER", 26, "defense", null, 0, "will", "☕ DALLMAYR PRODOMO CUP", 6],
+
+    // --- VIENNA (AT — 6 new unique venues) ---
+    ["vienna_sacher", "AT", "de-AT", "luxury", "#991b1b", "#450a0a", "CAFÉ SACHER WIEN • STAATSOPER & STEPHANSPLATZ", "HERR OBER KARL", "Grüß Gott! Original Sacher-Torte und Melange!", "🍰 ORIGINAL SACHER-TORTE & SCHNITZEL", 30, "will", "🎻 MOZART TEMPO PRECISION", 66, "agility", "☕ WIENER MELANGE TO-GO", 7],
+    ["vienna_naschmarkt", "AT", "de-AT", "cafe", "#d97706", "#78350f", "NASCHMARKT WIEN & MUSEUMSQUARTIER", "ANNA (NASCHMARKT)", "Servus am Naschmarkt! Frische Schmankerl aus aller Welt!", "🥘 KAISERSCHMARRN & GULASCH", 22, "strength", null, 0, "will", "🥤 ALMDUDLER KRÄUTERLIMO", 5],
+    ["vienna_schoenbrunn", "AT", "de-AT", "luxury", "#eab308", "#713f12", "CAFÉ GLORIETTE • SCHLOSS SCHÖNBRUNN", "GRÄFIN SOPHIE", "Willkommen im Schloss Schönbrunn!", "🥐 IMPERIAL APFELSTRUDEL BANQUET", 28, "defense", "👑 HABSBURG IMPERIAL GUARD", 68, "defense", "☕ KAISERMELANGE", 7],
+    ["vienna_prater", "AT", "de-AT", "cafe", "#15803d", "#14532d", "SCHWEIZERHAUS PRATER • RIESENRAD", "LUKAS (PRATER)", "Servus im Prater! Knusprige Stelze am Riesenrad!", "🍖 PRATER STELZE & POTATO PANCAKE", 25, "strength", "🥊 PRATER RING STRONGMAN", 62, "punch", "🍎 STEIRISCHER APFELSAFT", 5],
+    ["vienna_uni", "AT", "de-AT", "books", "#1e3a8a", "#172554", "CAFÉ CENTRAL • UNI WIEN & DONAUCITY", "PROF. FREUD", "Willkommen im legendären Café Central!", "🍰 TOPFENSTRUDEL & TAGESMENÜ", 21, "will", "🎓 VIENNA CIRCLE LOGIC", 62, "will", "☕ EINSPÄNNER MIT SCHLAG", 6],
+    ["vienna_vie_df", "AT", "de-AT", "luxury", "#dc2626", "#0f172a", "FLUGHAFEN WIEN VIE • HEINEMANN DUTY FREE", "CONCIERGE MAX", "Guten Flug ab Wien-Schwechat!", "🥐 MOZARTKUGELN & LOUNGE PLATE", 26, "will", null, 0, "will", "☕ JULIUS MEINL ESPRESSO", 6],
+
+    // --- AMSTERDAM (NL — 6 new unique venues) ---
+    ["ams_albertcuyp", "NL", "nl-NL", "cafe", "#ea580c", "#7c2d12", "ALBERT CUYP MARKET • DE PIJP STROOPWAFEL", "BRAM (DE PIJP)", "Welkom in De Pijp! Warm caramel stroopwafels right off the iron!", "🧇 WARM STROOPWAFEL & KIBBELING", 18, "agility", "🚲 CANAL CYCLIST SPRINT", 60, "agility", "☕ DUTCH KOFFIE VERKEERD", 5],
+    ["ams_jordaan", "NL", "nl-NL", "heritage", "#b45309", "#451a03", "WINKEL 43 JORDAAN • BEST APPLE PIE", "SANNE (JORDAAN)", "Welkom in de Jordaan! Warm Dutch appeltaart met slagroom!", "🥧 WINKEL 43 APPELTAART & BITTERBALLEN", 22, "will", null, 0, "will", "🍵 FRESH MINT TEA", 5],
+    ["ams_museum", "NL", "nl-NL", "luxury", "#1d4ed8", "#172554", "RIJKSMUSEUM CAFÉ & VAN GOGH MUSEUMPLEIN", "LOTJE (MUSEUM)", "Welkom op het Museumplein! Rembrandt & Van Gogh!", "🧀 OLD AMSTERDAM CHEESE & POFFERTJES", 25, "defense", "🎨 GOLDEN AGE MASTER FOCUS", 66, "will", "☕ MUSEUMPLEIN CAPPUCCINO", 6],
+    ["ams_noord", "NL", "nl-NL", "tech", "#06b6d4", "#0c4a6e", "A'DAM LOOKOUT NOORD & ZUIDAS TECH", "DAAN (NOORD)", "Ferry across the IJ! Welcome to Amsterdam Noord!", "🍔 IJ WATERFRONT CRAFT BURGER", 24, "strength", null, 0, "will", "🥤 GINGER TURMERIC TONIC", 6],
+    ["ams_uva", "NL", "nl-NL", "books", "#dc2626", "#7f1d1d", "UVA ROETERS & CENTRAAL CANAL BAKERY", "PROF. DE VRIES", "Welkom bij de Universiteit van Amsterdam!", "🥪 HARING & BROODJE KAAS", 17, "will", "🎓 DUTCH MARITIME TACTICS", 62, "will", "☕ CANAL ROASTERS ESPRESSO", 5],
+    ["ams_schiphol_df", "NL", "nl-NL", "luxury", "#0284c7", "#0f172a", "SCHIPHOL AMS SEE BUY FLY • TULIP PLAZA", "CAPTAIN JAN", "Goede reis vanaf Amsterdam Schiphol!", "🧀 GOUDA & KLM LOUNGE PLATTER", 26, "agility", null, 0, "will", "☕ SCHIPHOL BARISTA LATTE", 6],
+
+    // --- MADRID (ES — 6 new unique venues) ---
+    ["mad_sanmiguel", "ES", "es-ES", "cafe", "#dc2626", "#7f1d1d", "MERCADO DE SAN MIGUEL • PLAZA MAYOR", "CARLOS (MADRID)", "¡Bienvenidos a Madrid! Tapas, jamón y aceitunas!", "🍤 MERCADO TAPAS & JAMÓN IBÉRICO", 24, "strength", "⚔️ CASTILIAN BLADE GUARD", 64, "defense", "🍊 ZUMO DE NARANJA NATURAL", 5],
+    ["mad_sangines", "ES", "es-ES", "heritage", "#78350f", "#451a03", "CHOCOLATERÍA SAN GINÉS 1894 • PUERTA DEL SOL", "ELENA (SOL)", "¡Desde 1894! Churros con chocolate las 24 horas!", "🍫 CHURROS SAN GINÉS & TORTILLA", 17, "agility", null, 0, "will", "☕ CAFÉ BOMBÓN MADRILEÑO", 5],
+    ["mad_bernabeu", "ES", "es-ES", "luxury", "#1d4ed8", "#0f172a", "SANTIAGO BERNABÉU & SALAMANCA BOUTIQUE", "RAÚL (BERNABÉU)", "¡Hala Madrid! Champions dining on Castellana!", "🥩 COCHINILLO ASADO ROYAL CUT", 34, "kick", "⚽ GALÁCTICO SUPER VOLLEY", 68, "kick", "🥤 HORCHATA CASTELLANA", 6],
+    ["mad_prado", "ES", "es-ES", "books", "#b45309", "#422006", "MUSEO DEL PRADO CAFÉ & RETIRO BOATHOUSE", "ISABEL (PRADO)", "Velázquez, Goya y el Parque del Retiro!", "🥘 COCIDO MADRILEÑO TRADICIONAL", 25, "will", "🎓 GOLDEN CENTURY STRATEGY", 64, "will", "☕ CORTADO DEL RETIRO", 5],
+    ["mad_malasana", "ES", "es-ES", "cafe", "#7c3aed", "#2e1065", "MALASAÑA & CHUECA SPECIALTY TAPAS", "DIEGO (MALASAÑA)", "¡Hola! Patatas bravas y café de especialidad!", "🥔 PATATAS BRAVAS & CROQUETAS", 19, "punch", null, 0, "will", "☕ TOMA CAFÉ FLAT WHITE", 5],
+    ["mad_barajas_df", "ES", "es-ES", "luxury", "#ea580c", "#0f172a", "MADRID BARAJAS MAD T4 DUTY FREE", "CAPTAIN JAVIER", "¡Buen viaje desde Madrid-Barajas T4!", "🥪 IBERIA VELÁZQUEZ LOUNGE PLATE", 26, "will", null, 0, "will", "☕ T4 ESPRESSO DOBLE", 6],
+
+    // --- LISBON (PT — 6 new unique venues) ---
+    ["lis_belem", "PT", "pt-PT", "heritage", "#1d4ed8", "#172554", "PASTÉIS DE BELÉM 1837 • TORRE DE BELÉM", "JOÃO (BELÉM)", "Bem-vindos a Belém! Warm custard tarts dusted with cinnamon!", "🥧 PASTÉIS DE BELÉM & BACALHAU", 19, "will", "⚓ NAVIGATOR EXPLORER FORM", 62, "agility", "☕ BICA PORTUGUESA", 4],
+    ["lis_timeout", "PT", "pt-PT", "cafe", "#dc2626", "#7f1d1d", "TIME OUT MARKET LISBOA • CAIS DO SODRÉ", "INÊS (TIME OUT)", "Olá! Lisbon's finest chefs under one roof!", "🐟 GRILLED SARDINES & OCTOPUS", 24, "strength", null, 0, "will", "🍋 LIMONADA DE HORTELÃ", 5],
+    ["lis_alfama", "PT", "pt-PT", "heritage", "#ca8a04", "#713f12", "ALFAMA FADO TAVERNA & TRAM 28 CAFÉ", "TIAGO (ALFAMA)", "Bem-vindos a Alfama! Música de Fado e petiscos!", "🍲 CALDO VERDE & BIFANA ALFAMA", 18, "defense", "🎸 FADO SOUL RHYTHM COUNTER", 60, "will", "☕ GALÃO QUENTINHO", 4],
+    ["lis_chiado", "PT", "pt-PT", "books", "#92400e", "#451a03", "A BRASILEIRA CHIADO & LIVRARIA BERTRAND 1732", "SOFIA (CHIADO)", "World's oldest bookshop since 1732! Welcome!", "🥐 BOLO DE ARROZ & PREGO NO PÃO", 20, "will", "📚 BERTRAND 1732 CODEX", 62, "will", "☕ CHIADO GAROTO ESPRESSO", 4],
+    ["lis_oriente", "PT", "pt-PT", "tech", "#0284c7", "#0c4a6e", "PARQUE DAS NAÇÕES • OCEANÁRIO & ORIENTE", "PEDRO (ORIENTE)", "Modern Lisbon along the Tagus River!", "🦐 TAGUS GARLIC PRAWNS", 25, "agility", null, 0, "will", "🥤 SUMOL ANANÁS", 5],
+    ["lis_airport_df", "PT", "pt-PT", "luxury", "#15803d", "#0f172a", "LISBON HUMBERTO DELGADO LIS DUTY FREE", "CAPTAIN MIGUEL", "Boa viagem desde Lisboa!", "🥧 TAP LOUNGE PASTEL & CHEESE", 22, "will", null, 0, "will", "☕ BICA DE AEROPORTO", 5],
+
+    // --- NORDICS: OSLO, STOCKHOLM, COPENHAGEN, HELSINKI, REYKJAVÍK (5-6 unique venues EACH = 27 venues!) ---
+    ["oslo_mathallen", "NO", "nb-NO", "cafe", "#dc2626", "#7f1d1d", "MATHALLEN OSLO • VULKAN & GRÜNERLØKKA", "ASTRID (OSLO)", "Hei! Velkommen til Mathallen — fersk norsk laks!", "🐟 ARCTIC FJORD SALMON & WAFFLE", 32, "strength", "🪓 VIKING BERSERKER AXE FORM", 70, "strength", "☕ TIM WENDELBOE POUR-OVER", 8],
+    ["oslo_bjorvika", "NO", "nb-NO", "luxury", "#0284c7", "#0c4a6e", "OPERA ROOFTOP CAFÉ • BJØRVIKA & MUNCH", "HENRIK (BJØRVIKA)", "Velkommen til Operahuset og MUNCH i Bjørvika!", "🦐 OSLOFJORD SHRIMP SMØRBRØD", 36, "will", "🛡️ NORDIC FJORD AEGIS", 72, "defense", "☕ NORDIC LIGHT ROAST", 8],
+    ["oslo_karljohan", "NO", "nb-NO", "heritage", "#1e3a8a", "#0f172a", "GRAND CAFÉ KARL JOHANS GATE • ROYAL PALACE", "INGRID (OSLO)", "Velkommen til Grand Café — Ibsen's historic table!", "🦌 REINDEER STEAK & LINGONBERRY", 38, "strength", null, 0, "will", "🍵 CLOUD-BERRY HERBAL TEA", 8],
+    ["oslo_holmenkollen", "NO", "nb-NO", "cafe", "#0f766e", "#134e4a", "FROGNERSETEREN SKI LODGE • HOLMENKOLLEN", "OLA (SKI JUMP)", "Velkommen til Holmenkollen! Warm apple cake after the jump!", "🥧 FROGNERSETEREN APPLE CAKE & STEW", 30, "agility", "⛷️ HOLMENKOLLEN JUMP LEAP", 68, "agility", "🍫 HOT NORWEGIAN KVIKK LUNSJ COCOA", 8],
+    ["oslo_osl_df", "NO", "nb-NO", "luxury", "#0369a1", "#0f172a", "OSLO GARDERMOEN OSL DUTY FREE", "CAPTAIN LARS", "God tur fra Oslo Lufthavn!", "🐟 NORDIC LOUNGE SMOKED SALMON", 32, "will", null, 0, "will", "☕ GARDERMOEN EXPRESS BREW", 8],
+
+    ["sthlm_gamlastan", "SE", "sv-SE", "heritage", "#ca8a04", "#713f12", "CHOKLADKOPPEN GAMLA STAN • STORTORGET", "FREJA (STOCKHOLM)", "Hej! Välkommen till Gamla Stan — dags för Fika!", "🥟 SWEDISH MEATBALLS & KANELBULLE", 28, "strength", "🪓 VIKING SHIELD-WALL STANCE", 68, "defense", "☕ STOCKHOLM FIKA BREW", 7],
+    ["sthlm_ostermalm", "SE", "sv-SE", "luxury", "#b91c1c", "#450a0a", "ÖSTERMALMS SALUHALL • ROYAL MARKET", "ERIK (ÖSTERMALM)", "Välkommen till Östermalms Saluhall sedan 1888!", "🦐 TOAST SKAGEN & BALTIC SALMON", 34, "will", null, 0, "will", "🍵 LINGONBERRY SPARKLER", 7],
+    ["sthlm_sodermalm", "SE", "sv-SE", "cafe", "#0284c7", "#0c4a6e", "DROP COFFEE SÖDERMALM & SLUSSEN", "MAJA (SÖDERMALM)", "Hej från Södermalm! Kanelbullar och specialkaffe!", "🥐 CARDAMOM BUN & GRAVLAX PLATE", 24, "agility", "⚡ SÖDER INDIE COUNTER-STEP", 64, "agility", "☕ DROP COFFEE FLAT WHITE", 7],
+    ["sthlm_kth_tech", "SE", "sv-SE", "tech", "#16a34a", "#14532d", "SPOTIFY / KTH ROYAL TECH & DJURGÅRDEN", "SVEN (KTH)", "Stockholm Tech & Nobel Innovation Hub!", "🥗 NORDIC NOBEL HARVEST BOWL", 24, "will", "🎓 NOBEL PRIZE STRATEGY CODEX", 68, "will", "☕ OATLY BARISTA LATTE", 6],
+    ["sthlm_arn_df", "SE", "sv-SE", "luxury", "#1d4ed8", "#0f172a", "ARLANDA ARN SKYCITY DUTY FREE", "CAPTAIN ANDERS", "Trevlig resa från Arlanda!", "🥪 SAS LOUNGE SMÖRGÅS PLATE", 28, "agility", null, 0, "will", "☕ ARLANDA FIKA COFFEE", 7],
+
+    ["cph_torvehallerne", "DK", "da-DK", "cafe", "#dc2626", "#7f1d1d", "TORVEHALLERNE KBH • SMØRREBRØD HALL", "SOFIE (CPH)", "Hej! Velkommen til Torvehallerne — ægte smørrebrød!", "🥪 ROYAL SMØRREBRØD TRIO", 28, "strength", "🪓 DANELAW AXE SWIRL", 68, "strength", "☕ COFFEE COLLECTIVE BREW", 7],
+    ["cph_nyhavn", "DK", "da-DK", "heritage", "#0284c7", "#0c4a6e", "NYHAVN WATERFRONT BISTRO & TIVOLI", "MIKKEL (NYHAVN)", "Velkommen til Nyhavn! Hygge langs kanalen!", "🐟 BALTIC PLAICE & DANISH PASTRY", 32, "will", null, 0, "will", "🍫 HYGGE SPICED HOT COCOA", 7],
+    ["cph_christiania", "DK", "da-DK", "cafe", "#15803d", "#14532d", "REFFEN STREET FOOD & NORREBRO BAKERY", "EMMA (NØRREBRO)", "Fresh sourdough cardamom buns & harbour street food!", "🥐 JUNO CARDAMOM BUN & PORK ROAST", 24, "agility", "🚲 COPENHAGEN BIKE-LANE BLITZ", 64, "agility", "🥤 ELDERFLOWER HYGGE SODA", 6],
+    ["cph_dtu_novo", "DK", "da-DK", "tech", "#1e3a8a", "#172554", "NOVO NORDISK / CARLSBERG CITY & KU CAMPUS", "DR. NIELSEN", "Welcome to Copenhagen Science & Biotech Hub!", "🥗 NEW NORDIC VITALITY BOWL", 26, "defense", "🎓 NEW NORDIC BIO-BOOST", 68, "defense", "☕ NORDIC ESPRESSO", 6],
+    ["cph_cph_df", "DK", "da-DK", "luxury", "#b91c1c", "#0f172a", "KASTRUP CPH AIRPORT TAX FREE", "CAPTAIN SØREN", "God rejse fra Københavns Lufthavn!", "🥐 DANISH WIENERBRØD LOUNGE", 28, "will", null, 0, "will", "☕ KASTRUP BARISTA LATTE", 7],
+
+    ["hel_kauppatori", "FI", "fi-FI", "cafe", "#0284c7", "#0c4a6e", "KAUPPATORI MARKET SQUARE • LOHIKEITTO", "AINO (HELSINKI)", "Moi! Tervetuloa Kauppatorille — lämmintä lohikeittoa!", "🍲 CREAMY FINNISH SALMON SOUP", 24, "defense", "❄️ SISU ARCTIC ENDURANCE", 66, "defense", "☕ FINNISH LIGHT-ROAST KAHVI", 6],
+    ["hel_fazer", "FI", "fi-FI", "luxury", "#1d4ed8", "#172554", "KARL FAZER CAFÉ 1891 • KAMPPI & ESPLANADI", "MIKKO (FAZER)", "Tervetuloa Fazerille! Korvapuusti ja suklaa!", "🥐 KORVAPUUSTI & FAZER BRUNCH", 26, "will", null, 0, "will", "🍫 FAZER BLUE HOT CHOCOLATE", 6],
+    ["hel_nokia_sc", "FI", "fi-FI", "tech", "#7c3aed", "#1e1b4b", "KEILANIEMI NOKIA • SUPERCELL & AALTO OTANIEMI", "DEV ILKKA", "Welcome to Espoo & Ruoholahti — Clash & Telecom Hub!", "🍔 SAUNA-SMOKED REINDEER BURGER", 24, "strength", "🤖 SUPERCELL CLASH POWER-UP", 66, "punch", "🥤 LONKERO GRAPEFRUIT (0%)", 6],
+    ["hel_kallio", "FI", "fi-FI", "cafe", "#ea580c", "#7c2d12", "KALLIO SAUNA CAFÉ & SUOMENLINNA FORTRESS", "SANNA (KALLIO)", "Löyly sauna warmth and Karelian pies!", "🥧 KARELIAN PIES & EGG BUTTER", 20, "agility", null, 0, "will", "🍵 ARCTIC BILBERRY TEA", 5],
+    ["hel_airport_df", "FI", "fi-FI", "luxury", "#0369a1", "#0f172a", "HELSINKI-VANTAA HEL • MOOMIN & NORDIC DF", "CAPTAIN JARI", "Hyvää matkaa Helsingistä!", "🐟 FINNAIR NORDIC LOUNGE PLATE", 26, "will", null, 0, "will", "☕ VANTAA NORDIC COFFEE", 6],
+
+    ["rek_braud", "IS", "is-IS", "cafe", "#ea580c", "#7c2d12", "BRAUÐ & CO • HALLGRÍMSKIRKJA BAKERY", "SIF (REYKJAVÍK)", "Halló! Velkomin til Reykjavíkur — fresh cinnamon rolls!", "🥐 VOLCANIC CINNAMON ROLL & LAMB SOUP", 32, "strength", "🌋 VIKING SAGA BERSERK", 72, "strength", "☕ REYKJAVÍK ROASTERS LATTE", 8],
+    ["rek_harbour", "IS", "is-IS", "cafe", "#0284c7", "#0c4a6e", "BÆJARINS BEZTU PYLSUR & OLD HARBOUR LOBSTER", "BJÖRN (HARBOUR)", "Iceland's legendary hot dog & harbour langoustine soup!", "🦞 ICELANDIC LANGOUSTINE SOUP", 36, "defense", null, 0, "will", "🥤 GLACIAL SPRING SPARKLER", 7],
+    ["rek_bluelagoon", "IS", "is-IS", "luxury", "#06b6d4", "#155e75", "BLUE LAGOON LAVA RESTAURANT & PERLAN", "KATRÍN (LAGOON)", "Geothermal silica warmth right on the lava field!", "🐟 ARCTIC CHAR & SKYR MOUSSE", 40, "will", "❄️ GEOTHERMAL HEALING FLOW", 74, "will", "🥤 BLUE LAGOON SILICA SMOOTHIE", 9],
+    ["rek_kef_df", "IS", "is-IS", "luxury", "#1d4ed8", "#0f172a", "KEFLAVÍK KEF DUTY FREE • ICELANDAIR", "CAPTAIN LEIF", "Góða ferð frá Íslandi!", "🥪 ICELANDIC SKYR & RYE SALMON", 32, "agility", null, 0, "will", "☕ KEFLAVÍK VOLCANO ROAST", 8],
+
+    // --- DUBLIN, BRUSSELS, LUXEMBOURG, AUCKLAND (5-6 unique venues EACH = 21 venues!) ---
+    ["dub_templebar", "IE", "en-IE", "heritage", "#15803d", "#14532d", "TEMPLE BAR TAVERN & GRAFTON ST CAFÉ", "SEÁN (DUBLIN)", "Céad míle fáilte! Hearty Irish stew and live fiddle!", "🍲 DUBLIN IRISH LAMB STEW & SODA BREAD", 24, "strength", "🥊 CELTIC SHILLELAGH COUNTER", 64, "punch", "🍺 NON-ALC STOUT & HONEY BREW", 6],
+    ["dub_trinity", "IE", "en-IE", "books", "#1e3a8a", "#172554", "TRINITY COLLEGE LONG ROOM & KILKENNY CAFÉ", "PROF. AOIFE", "Welcome to Trinity College Dublin — Book of Kells!", "🥪 IRISH SMOKED SALMON ON BROWN BREAD", 22, "will", "📚 BOOK OF KELLS WISDOM", 64, "will", "🫖 BARRY'S GOLD BLEND TEA", 5],
+    ["dub_docklands", "IE", "en-IE", "tech", "#0284c7", "#0c4a6e", "SILICON DOCKS GOOGLE/META & GRAND CANAL", "CIARAN (DOCKS)", "Welcome to Dublin's Silicon Docks!", "🍔 IRISH GRASS-FED STEAK BURGER", 24, "agility", "⚡ SILICON DOCKS TURBO SYNC", 64, "agility", "☕ 3FE SPECIALTY FLAT WHITE", 6],
+    ["dub_howth", "IE", "en-IE", "cafe", "#0f766e", "#134e4a", "HOWTH HARBOUR SEAFOOD CHOWDER & PHOENIX PK", "NIAMH (HOWTH)", "Fresh Dublin Bay prawns straight off the trawler!", "🦞 DUBLIN BAY PRAWN CHOWDER", 26, "defense", null, 0, "will", "☕ HOWTH CLIFF IRISH COFFEE (0%)", 6],
+    ["dub_dub_df", "IE", "en-IE", "luxury", "#16a34a", "#0f172a", "THE LOOP DUBLIN AIRPORT (DUB) DUTY FREE", "CAPTAIN CONOR", "Safe flight from Dublin Airport!", "🥐 IRISH BUTTER SHORTBREAD & LOUNGE", 24, "will", null, 0, "will", "☕ DUBLIN TERMINAL BREW", 6],
+
+    ["bru_dandoy", "BE", "fr-BE", "heritage", "#b45309", "#451a03", "MAISON DANDOY 1829 • GRAND-PLACE WAFFLES", "CLAIRE (BRUSSELS)", "Bonjour & Hallo! Authentic Brussels & Liège waffles!", "🧇 BRUSSELS WAFFLE & MOULES-FRITES", 24, "strength", "🛡️ GRAND-PLACE GUILD GUARD", 64, "defense", "🍫 BELGIAN PRALINE HOT COCOA", 6],
+    ["bru_sablon", "BE", "fr-BE", "luxury", "#7c3aed", "#2e1065", "PIERRE MARCOLINI SABLON & AVENUE LOUISE", "JEAN (SABLON)", "Haute chocolaterie au Sablon de Bruxelles!", "🍫 GRAND CRU CHOCOLATE & CARBONNADE", 30, "will", null, 0, "will", "☕ SABLON VELVET MOCHA", 7],
+    ["bru_eu_quarter", "BE", "fr-BE", "tech", "#1d4ed8", "#172554", "PLACE LUXEMBOURG EU QUARTER & ATOMIUM", "SOPHIE (EU)", "Welcome to the Capital of Europe!", "🍟 MAISON ANTOINE FRITES & STEAK", 22, "agility", "🎓 EUROPEAN DIPLOMAT FOCUS", 64, "will", "☕ SCHUMAN ESPRESSO", 6],
+    ["bru_ixelles", "BE", "fr-BE", "books", "#dc2626", "#7f1d1d", "FLAGEY IXELLES & ULB SOLBOSCH CAFÉ", "TOM (IXELLES)", "Welcome to vibrant Ixelles & Flagey!", "🥪 STOEMP & SPECULOOS TART", 20, "punch", null, 0, "will", "🍋 ARTISAN LEMONADE", 5],
+    ["bru_bru_df", "BE", "fr-BE", "luxury", "#ca8a04", "#0f172a", "BRUSSELS AIRPORT (BRU) CHOCOLATE DUTY FREE", "CAPTAIN LUC", "Bon voyage de Bruxelles-National!", "🍫 BELGIAN TRUFFLE LOUNGE PLATE", 26, "will", null, 0, "will", "☕ BRU LOUNGE CAPPUCCINO", 6],
+
+    ["lux_choco", "LU", "fr-LU", "luxury", "#0284c7", "#0c4a6e", "CHOCOLATE HOUSE • VILLE HAUTE PALACE", "MME. WEBER", "Moien! Hot chocolate spoons facing the Grand Ducal Palace!", "🥘 JUDD MAT GAARDEBOUNEN & BOUCHÉE", 28, "strength", "🛡️ BOCK CASEMATES FORTRESS", 68, "defense", "🍫 LUXEMBOURG HOTCHOCOSPOON", 7],
+    ["lux_grund", "LU", "fr-LU", "heritage", "#15803d", "#14532d", "GRUND VALLEY BISTRO & PFAFFENTHAL LIFT", "PIT (GRUND)", "Moien am Gronn! Historic riverside stone arches!", "🥧 GROMPEREKICHELCHER & SALMON", 25, "agility", null, 0, "will", "🍎 MOSELLE APPLE SPRITZ", 6],
+    ["lux_kirchberg", "LU", "fr-LU", "tech", "#1e3a8a", "#0f172a", "KIRCHBERG EU & AMAZON / SES FINANCE LOUNGE", "MARC (KIRCHBERG)", "Welcome to Kirchberg — European finance & space tech!", "🥩 KIRCHBERG EXECUTIVE TARTARE", 34, "will", "💼 EU VAULT PRECISION DRILL", 70, "will", "☕ KIRCHBERG DOUBLE ESPRESSO", 7],
+    ["lux_belval", "LU", "fr-LU", "books", "#dc2626", "#7f1d1d", "BELVAL BLAST FURNACE • UNI.LU & ARCELOR", "PROF. KIEFFER", "Steel heritage meets modern University of Luxembourg!", "🍔 BELVAL STEELWORKS BURGER", 22, "strength", null, 0, "will", "☕ BELVAL CAMPUS BREW", 6],
+    ["lux_lux_df", "LU", "fr-LU", "luxury", "#0369a1", "#0f172a", "LUXEMBOURG FINDEL (LUX) DUTY FREE", "CAPTAIN PAUL", "Gudd Rees vum Findel!", "🥐 LUXAIR LOUNGE CRÉMANT PLATE", 28, "will", null, 0, "will", "☕ FINDEL BARISTA LATTE", 7],
+
+    ["akl_viaduct", "NZ", "en-NZ", "luxury", "#0284c7", "#0c4a6e", "VIADUCT HARBOUR & SKY TOWER ORBIT DINING", "TAMA (AUCKLAND)", "Kia ora! Fresh green-lipped mussels by the City of Sails!", "🦪 NZ GREEN-LIPPED MUSSELS & LAMB", 30, "strength", "🌊 MAORI HAKA WARRIOR POWER", 68, "strength", "☕ ALLPRESS KIWI FLAT WHITE", 6],
+    ["akl_ponsonby", "NZ", "en-NZ", "cafe", "#ea580c", "#7c2d12", "PONSONBY CENTRAL & NEWMARKET ROASTERY", "AROHA (PONSONBY)", "Kia ora! Best brunch & hokey pokey ice cream in Auckland!", "🥧 KIWI STEAK & CHEESE PIE + PAVLOVA", 22, "agility", null, 0, "will", "🍦 HOKEY POKEY SHAKE", 6],
+    ["akl_devonport", "NZ", "en-NZ", "heritage", "#0d9488", "#134e4a", "DEVONPORT FERRY WHARF & MISSION BAY", "LIAM (DEVONPORT)", "Across Waitematā Harbour! Fresh snapper fish & chips!", "🐟 WAITEMATĀ SNAPPER FISH & CHIPS", 24, "defense", "⛵ AMERICA'S CUP WIND STEP", 64, "agility", "🥤 L&P KIWI LEMON SODA", 5],
+    ["akl_uoa", "NZ", "en-NZ", "books", "#1e3a8a", "#172554", "AUCKLAND UNIV GRAFTON & MT EDEN CAFÉ", "DR. NGATA", "Kia ora from Maungawhau & University of Auckland!", "🥗 MANUKA HONEY ROAST BOWL", 19, "will", "🎓 PACIFIC NAVIGATOR CODEX", 62, "will", "☕ MANUKA HONEY FLAT WHITE", 6],
+    ["akl_akl_df", "NZ", "en-NZ", "luxury", "#111827", "#0f172a", "AUCKLAND INT'L (AKL) • AELIA DUTY FREE", "CAPTAIN MATT", "Haere rā! Safe travels from Aotearoa!", "🐑 AIR NZ KORA LOUNGE ROAST", 26, "will", null, 0, "will", "☕ AUCKLAND TERMINAL FLAT WHITE", 6],
+
+    // --- BEIJING EXTRA UNIQUE VENUES (CN — 8 more for Sanlitun, Guomao, Wangjing, ZGC, Shougang, Universal, Olympic, PKX!) ---
+    ["bj_guomao_skp", "CN", "zh-CN", "luxury", "#ca8a04", "#0f172a", "国贸商城 & 北京 SKP • 中国尊 528M CBD", "CONCIERGE LI (国贸)", "欢迎来到北京国贸CBD与528米中国尊！", "🦆 国贸米其林黑松露烤鸭宴", 32, "will", "🏙️ 中国尊 528M 摩天体魄训练", 68, "defense", "☕ 国贸蓝瓶子冷萃咖啡", 7],
+    ["bj_sanlitun", "CN", "zh-CN", "mall", "#dc2626", "#7f1d1d", "三里屯太古里 SANLITUN TAIKOO LI • 潮牌食坊", "KEVIN (三里屯)", "欢迎来到北京最潮三里屯太古里！", "🍲 铜锅涮羊肉与三里屯潮食", 24, "agility", "⚡ 太古里街头闪避流", 64, "agility", "🧋 三里屯霸王茶姬伯牙绝弦", 6],
+    ["bj_zgc_tech", "CN", "zh-CN", "tech", "#0284c7", "#0f172a", "中关村清华北大 • 百度/字节科创咖啡", "DR. ZHANG (中关村)", "欢迎来到中关村与清华北大科创走廊！", "🍜 清华园刀削面与中关村极客套餐", 16, "will", "🤖 清华北大 AI 战略武学", 64, "will", "☕ 中关村创业大街拿铁", 5],
+    ["bj_wangjing", "CN", "zh-CN", "tech", "#f59e0b", "#451a03", "望京 SOHO • 美团/阿里北京与望京小腰", "BOSS WANG (望京)", "扎哈望京SOHO地标！夜晚必吃望京小腰烤串！", "🍢 望京小腰炭火烤串大餐", 20, "strength", null, 0, "will", "🥤 北冰洋冰镇桔子汽水", 5],
+    ["bj_olympic", "CN", "zh-CN", "heritage", "#dc2626", "#450a0a", "奥林匹克公园 • 鸟巢 & 水立方冠军食府", "COACH LIU (鸟巢)", "双奥之城北京鸟巢！冠军能量补给站！", "🥩 双奥冠军高蛋白能量餐", 22, "strength", "🏅 奥运冠军冲刺爆发训练", 66, "kick", "🥤 冰丝带能量气泡饮", 5],
+    ["bj_shougang", "CN", "zh-CN", "tech", "#ea580c", "#1c1917", "首钢园三高炉 • 滑雪大跳台工业风咖啡", "CHEN (首钢园)", "冬奥大跳台与百年炼钢高炉的工业美学！", "🍔 首钢高炉炭烤和牛汉堡", 20, "punch", "⛷️ 大跳台空中凌跃秘籍", 64, "agility", "☕ 三高炉特调工业拿铁", 6],
+    ["bj_universal", "CN", "zh-CN", "mall", "#7c3aed", "#1e1b4b", "北京环球城市大道 • 三把扫帚黄油啤酒", "WIZARD LIN (环球)", "欢迎来到北京环球影城！来一杯正宗黄油啤酒！", "🍗 三把扫帚烤鸡肋排大餐", 26, "will", "🪄 霍格沃茨魔法连招卷轴", 66, "will", "🍺 冰镇无醇黄油啤酒", 7],
+    ["bj_pkx_starfish", "CN", "zh-CN", "luxury", "#d97706", "#0f172a", "北京大兴国际机场 PKX • 凤凰展翅免税厅", "CAPTAIN ZHAO (PKX)", "欢迎来到扎哈大兴机场凤凰航站楼！", "🍜 大兴航站楼老北京炸酱面VIP餐", 22, "agility", null, 0, "will", "🍵 大兴空中花园茉莉花茶", 6]
+  ];
+
+  for (const v of GLOBAL_CITY_VENUES) {
+    registerGlobalVenue(...v);
+  }
 
   for (const shop of Object.values(SHOPS)) {
     if (!shop || !Array.isArray(shop.items)) continue;
@@ -3810,9 +4888,9 @@
     },
 
     {
-      id: 35, city: "MUNICH", country: "DE", isIntlAirport: true, hasEuroCity: true, hasTGV: true,
+      id: 35, city: "MUNICH", country: "DE", isIntlAirport: true, hasEuroCity: true, hasEuroRail: true, hasTGV: true,
       name: "MUNICH — MARIENPLATZ & HOFBRÄUHAUS", shortName: "MUNICH",
-      subtitle: "★ Bavarian Cipher Story! • SBB EuroCity EC 196 from Zürich HB or Flight!",
+      subtitle: "★ Bavarian Cipher Story! • DB ICE (Frankfurt / Berlin), SBB EC 196 or MUC Flight!",
       width: 2250, theme: "munich", kmPos: [240, -140],
       skyTop: "#1d4ed8", skyBottom: "#e0f2fe", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
       doors: [{ x: 1060, shopId: "munich_brauhaus", label: "MARIENPLATZ BRAUHAUS", awning: "#2563eb" }],
@@ -4663,7 +5741,7 @@
     },
     {
       id: 90, city: "LA CHAUX-DE-FONDS", canton: "NE", country: "CH", isSBBHub: true, isMountainZone: true, localBus: true, noCantonPost: true,
-      name: "LA CHAUX-DE-FONDS — UNESCO HORLOGERIE METROPOLIS (NE)", shortName: "LA CHAUX-DE-FONDS (NE)", voicePlace: "à La Chaux-de-Fonds",
+      name: "LA CHAUX-DE-FONDS — UNESCO HORLOGERIE METROPOLIS (NE)", shortName: "CHAUX-DE-FONDS", voicePlace: "à La Chaux-de-Fonds",
       subtitle: "⌚ UNESCO Watchmaking Town! • Walk Left -> Port de Neuchâtel • CFF & TransN Trolleybus 301!",
       width: 2350, theme: "canton_sbb", cantonAlps: true, cantonLandmark: "clocktower", kmPos: [-144, 14], walkLeft: 89,
       skyTop: "#1e293b", skyBottom: "#bae6fd", groundTop: "#e2e8f0", groundBottom: "#94a3b8", music: "street",
@@ -5733,6 +6811,142 @@
       props: [{ type: "palm", x: 640 }, { type: "flag", x: 1460 }],
       initialWeapons: [{ type: "crate", x: 860, z: 580 }],
       gangTypes: ["enemy_drone", "enemy_drone"]
+    },
+    {
+      id: 153, city: "BEIJING", country: "CN", isGreatWallZone: true, isMountainZone: true, carFree: true,
+      name: "THE GREAT WALL OF CHINA — BADALING & MUTIANYU BATTLEMENTS (万里长城)",
+      nameI18n: {
+        en: "THE GREAT WALL OF CHINA — BADALING & MUTIANYU",
+        de: "DIE CHINESISCHE MAUER — BADALING & MUTIANYU",
+        zh: "万里长城 — 八达岭与慕田峪城墙之巅 (好汉坡)"
+      },
+      shortName: "🏯 GREAT WALL 万里长城",
+      shortNameI18n: {
+        en: "🏯 GREAT WALL",
+        de: "🏯 CHINESISCHE MAUER",
+        zh: "🏯 万里长城"
+      },
+      subtitle: "🏯 Fight atop the Ming Dynasty Great Wall Battlements! • 4 Monumental Watchtowers (八达岭/正关台/北八楼好汉坡 888m) & 102m Underground Badaling HSR!",
+      width: 4800, theme: "beijing", kmPos: [7910, -820],
+      skyTop: "#1e3a8a", skyBottom: "#93c5fd", groundTop: "#d6d3d1", groundBottom: "#a8a29e", music: "street",
+      doors: [{ x: 1620, shopId: "great_wall_pavilion", label: "🏯 万里长城好汉茶坊 • TEA & JADE PAVILION", awning: "#dc2626" }],
+      transitStops: [
+        { x: 420, mode: "sbb", label: "🚄 京张高铁 八达岭长城站 (102m UNDERGROUND → BEIJING)" },
+        { x: 4380, mode: "bus", label: "🚌 877路长城专线 • MUTIANYU / BADALING → BEIJING" }
+      ],
+      props: [{ type: "lantern", x: 940 }, { type: "flag", x: 2680 }, { type: "lantern", x: 3920 }],
+      initialWeapons: [{ type: "skipole", x: 780, z: 540 }],
+      gangTypes: ["karate", "karate"]
+    },
+    {
+      id: 154, city: "FRANKFURT", country: "DE", airportCode: "FRA", isIntlAirport: true, hasEuroRail: true,
+      name: "FRANKFURT AM MAIN — MAINHATTAN SKYLINE, RÖMERBERG & FRA HUB",
+      nameI18n: {
+        en: "FRANKFURT AM MAIN — MAINHATTAN, RÖMERBERG & FRA",
+        de: "FRANKFURT AM MAIN — MAINHATTAN, RÖMERBERG & FRA",
+        zh: "法兰克福 — 曼哈顿式金融天际线、罗马广场与 FRA 国际枢纽"
+      },
+      shortName: "FRANKFURT (FRA)",
+      shortNameI18n: { en: "FRANKFURT (FRA)", de: "FRANKFURT (FRA)", zh: "法兰克福 (FRA)" },
+      subtitle: "🇩🇪 Germany • Europe's Mainhattan Skyline, ECB, Römerberg, Frankfurt Hbf DB ICE & Lufthansa Super-Hub (FRA)!",
+      width: 2450, theme: "zurich", kmPos: [5, 315],
+      skyTop: "#1e3a8a", skyBottom: "#93c5fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 980, shopId: "fra_kleinmarkthalle", label: "KLEINMARKTHALLE FRANKFURT", awning: "#dc2626" }],
+      transitStops: [
+        { x: 380, mode: "flight", label: "✈ FLUGHAFEN FRANKFURT (FRA • T1/T2/T3)" },
+        { x: 1740, mode: "euro_rail", label: "🚄 FRANKFURT HAUPTBAHNHOF (DB ICE)" }
+      ],
+      props: [{ type: "tree", x: 660 }, { type: "flag", x: 1460 }],
+      initialWeapons: [{ type: "crate", x: 860, z: 580 }],
+      gangTypes: ["cyber_enforcer", "cyber_enforcer"]
+    },
+    {
+      id: 155, city: "OSAKA", country: "JP", airportCode: "KIX", isIntlAirport: true,
+      name: "OSAKA — OSAKA CASTLE, DOTONBORI NEON, UMEDA & KANSAI (KIX)",
+      nameI18n: {
+        en: "OSAKA — OSAKA CASTLE, DOTONBORI & KANSAI (KIX)",
+        de: "OSAKA — BURG OSAKA, DOTONBORI & KANSAI (KIX)",
+        zh: "大阪 — 大阪城天守阁、道顿堀霓虹、梅田与关西国际机场 (KIX)"
+      },
+      shortName: "OSAKA (KIX)",
+      shortNameI18n: { en: "OSAKA (KIX)", de: "OSAKA (KIX)", zh: "大阪 (KIX)" },
+      subtitle: "🇯🇵 Japan • Osaka Castle, Dotonbori Canal, Abeno Harukas 300m, Shin-Osaka Tokaido Shinkansen & KIX Island Airport!",
+      width: 2500, theme: "tokyo", kmPos: [9240, -1120],
+      skyTop: "#0f172a", skyBottom: "#f472b6", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 980, shopId: "osaka_dotonbori", label: "DOTONBORI TAKOYAKI 道頓堀", awning: "#dc2626" }],
+      transitStops: [
+        { x: 380, mode: "flight", label: "✈ KANSAI INT'L AIRPORT (KIX • 関西空港)" },
+        { x: 1740, mode: "euro_rail", label: "🚅 SHIN-OSAKA TOKAIDO SHINKANSEN (→ KYOTO / TOKYO)" }
+      ],
+      props: [{ type: "lantern", x: 660 }, { type: "flag", x: 1460 }],
+      initialWeapons: [{ type: "crate", x: 860, z: 580 }],
+      gangTypes: ["samurai_ronin", "samurai_ronin"]
+    },
+    {
+      id: 156, city: "KYOTO", country: "JP", isIntlAirport: false,
+      name: "KYOTO — KIYOMIZU-DERA, FUSHIMI INARI, GION & ARASHIYAMA",
+      nameI18n: {
+        en: "KYOTO — KIYOMIZU-DERA, FUSHIMI INARI & GION",
+        de: "KYOTO — KIYOMIZU-DERA, FUSHIMI INARI & GION",
+        zh: "京都 — 清水寺、伏见稻荷千本鸟居、祇园与岚山竹林"
+      },
+      shortName: "KYOTO 京都",
+      shortNameI18n: { en: "KYOTO 京都", de: "KYOTO 京都", zh: "京都 (新干线)" },
+      subtitle: "🇯🇵 Japan • Ancient Imperial Capital: Kiyomizu-dera, 1000 Vermilion Torii Gates, Kinkaku-ji, Arashiyama & Tokaido Shinkansen!",
+      width: 2450, theme: "tokyo", kmPos: [9282, -1095],
+      skyTop: "#1e3a8a", skyBottom: "#fbcfe8", groundTop: "#d6d3d1", groundBottom: "#a8a29e", music: "street",
+      doors: [{ x: 980, shopId: "kyoto_gion_tsujiri", label: "GION TSUJIRI 祇園辻利", awning: "#15803d" }],
+      transitStops: [
+        { x: 420, mode: "euro_rail", label: "🚅 KYOTO STATION TOKAIDO SHINKANSEN (→ TOKYO / OSAKA)" },
+        { x: 1720, mode: "euro_rail", label: "🚆 JR HARUKA EXPRESS / HANKYU / KEIHAN (→ OSAKA KIX)" }
+      ],
+      props: [{ type: "lantern", x: 640 }, { type: "tree", x: 1440 }],
+      initialWeapons: [{ type: "skipole", x: 840, z: 580 }],
+      gangTypes: ["samurai_ronin", "samurai_ronin"]
+    },
+    {
+      id: 157, city: "BUSAN", country: "KR", airportCode: "PUS", isIntlAirport: true,
+      name: "BUSAN — HAEUNDAE LCT, GWANGAN BRIDGE, GAMCHEON & JAGALCHI (PUS)",
+      nameI18n: {
+        en: "BUSAN — HAEUNDAE, GWANGAN BRIDGE & GAMCHEON (PUS)",
+        de: "BUSAN — HAEUNDAE, GWANGAN-BRÜCKE & GAMCHEON (PUS)",
+        zh: "釜山 — 海云台 LCT、广安大桥、甘川文化村与札嘎其海鲜市场 (PUS)"
+      },
+      shortName: "BUSAN (PUS)",
+      shortNameI18n: { en: "BUSAN (PUS)", de: "BUSAN (PUS)", zh: "釜山 (PUS)" },
+      subtitle: "🇰🇷 South Korea • Haeundae Beach & LCT 411m, Gwangan Diamond Bridge, Gamcheon Village, Korail KTX to Seoul & Gimhae Airport (PUS)!",
+      width: 2500, theme: "seoul", kmPos: [8780, -960],
+      skyTop: "#0284c7", skyBottom: "#bae6fd", groundTop: "#cbd5e1", groundBottom: "#94a3b8", music: "street",
+      doors: [{ x: 980, shopId: "busan_jagalchi", label: "JAGALCHI MARKET 자갈치시장", awning: "#0284c7" }],
+      transitStops: [
+        { x: 380, mode: "flight", label: "✈ BUSAN GIMHAE INT'L AIRPORT (PUS • 김해공항)" },
+        { x: 1740, mode: "euro_rail", label: "🚄 BUSAN STATION KTX 305 km/h (→ SEOUL)" }
+      ],
+      props: [{ type: "flag", x: 660 }, { type: "tree", x: 1460 }],
+      initialWeapons: [{ type: "crate", x: 860, z: 580 }],
+      gangTypes: ["street_skater", "street_skater"]
+    },
+    {
+      id: 158, city: "HAWAII", country: "US", airportCode: "HNL", isIntlAirport: true,
+      name: "HAWAIʻI — WAIKIKI BEACH, DIAMOND HEAD, PEARL HARBOR & HONOLULU (HNL)",
+      nameI18n: {
+        en: "HAWAIʻI — WAIKIKI, DIAMOND HEAD & HONOLULU (HNL)",
+        de: "HAWAIʻI — WAIKIKI, DIAMOND HEAD & HONOLULU (HNL)",
+        zh: "夏威夷 — 威基基海滩、钻石头山、珍珠港与檀香山国际机场 (HNL)"
+      },
+      shortName: "HAWAIʻI (HNL)",
+      shortNameI18n: { en: "HAWAIʻI (HNL)", de: "HAWAIʻI (HNL)", zh: "夏威夷 (HNL)" },
+      subtitle: "🇺🇸 Hawaiʻi (Oʻahu) • Waikiki Beach & Diamond Head Crater, Pearl Harbor, ʻIolani Palace, North Shore Pipeline & Honolulu Int'l (HNL)!",
+      width: 2500, theme: "hawaii", kmPos: [-12240, -2520],
+      skyTop: "#0284c7", skyBottom: "#fef08a", groundTop: "#fde68a", groundBottom: "#cbd5e1", music: "street",
+      doors: [{ x: 980, shopId: "hawaii_waikiki_dukes", label: "DUKE'S WAIKIKI BEACH", awning: "#0284c7" }],
+      transitStops: [
+        { x: 380, mode: "flight", label: "✈ HONOLULU DANIEL K. INOUYE INT'L (HNL)" },
+        { x: 1740, mode: "bus", label: "🌺 HONOLULU SKYLINE RAIL & WAIKIKI TROLLEY" }
+      ],
+      props: [{ type: "palm", x: 640 }, { type: "palm", x: 1480 }],
+      initialWeapons: [{ type: "crate", x: 860, z: 580 }],
+      gangTypes: ["street_skater", "street_skater"]
     }
   ];
 
@@ -5779,6 +6993,14 @@
     zombie: { type: "zombie", isZombie: true, name: "GARDEN ZOMBIE", level: 3, hp: 92, speed: 1.55, damage: 13, xp: 52, coins: [38, 68], shirt: "#57534e", pants: "#292524", hair: "#3f3f46", skin: "#84cc16", style: "zombie", scale: 1.04 },
     enemy_drone: { type: "enemy_drone", isBeast: true, beastKind: "enemy_drone", isAerial: true, hoverY: 84, name: "HUNTER COMBAT DRONE", level: 3, hp: 72, speed: 3.9, damage: 13, xp: 50, coins: [44, 74], shirt: "#1e293b", pants: "#0f172a", hair: "#ef4444", skin: "#38bdf8", style: "enemy_drone", scale: 1.06 },
     mech_bot: { type: "mech_bot", isMechBot: true, superArmor: true, name: "AUTONOMOUS MECH BOT", level: 4, hp: 136, speed: 2.35, damage: 17, xp: 72, coins: [62, 102], shirt: "#64748b", pants: "#334155", hair: "#38bdf8", skin: "#94a3b8", style: "mech_bot", visorColor: "#38bdf8", scale: 1.16 },
+    // --- AAA CULTURAL GLOBAL FACTION ARCHETYPES: SAMURAI RONIN, KUNG FU MASTER, STREET NINJA, CYBER ENFORCER, VIKING BERSERKER, ROYAL KNIGHT & STREET SKATER! ---
+    samurai_ronin: { type: "samurai_ronin", isSamurai: true, name: "RONIN KATANA BLADE", level: 4, hp: 102, speed: 3.35, damage: 16, xp: 64, coins: [54, 88], shirt: "#7f1d1d", pants: "#111827", hair: "#1c1917", skin: "#f4c29f", style: "samurai_ronin", trimColor: "#facc15", bladeColor: "#38bdf8", scale: 1.08 },
+    kungfu_master: { type: "kungfu_master", isKungFu: true, name: "WING CHUN KUNG FU MASTER", level: 4, hp: 98, speed: 3.45, damage: 15, xp: 62, coins: [52, 86], shirt: "#b91c1c", pants: "#18181b", hair: "#111827", skin: "#f4c29f", style: "kungfu_master", trimColor: "#fde047", sashColor: "#eab308", scale: 1.06 },
+    street_ninja: { type: "street_ninja", isNinja: true, name: "CYBER-SHINOBI ASSASSIN", level: 4, hp: 86, speed: 3.85, damage: 15, xp: 60, coins: [50, 84], shirt: "#1e1b4b", pants: "#090d16", hair: "#090d16", skin: "#f4c29f", style: "street_ninja", scarfColor: "#ec4899", bladeColor: "#22d3ee", scale: 1.04 },
+    cyber_enforcer: { type: "cyber_enforcer", isCyberEnforcer: true, name: "EXOSUIT CYBER ENFORCER", level: 4, hp: 118, speed: 3.05, damage: 16, xp: 66, coins: [58, 94], shirt: "#0f172a", pants: "#1e293b", hair: "#38bdf8", skin: "#94a3b8", style: "cyber_enforcer", visorColor: "#06b6d4", trimColor: "#38bdf8", scale: 1.12 },
+    viking_berserker: { type: "viking_berserker", isViking: true, superArmor: true, name: "NORDIC VIKING BERSERKER", level: 4, hp: 132, speed: 2.75, damage: 18, xp: 70, coins: [58, 96], shirt: "#78350f", pants: "#1c1917", hair: "#f59e0b", skin: "#f6ccb0", style: "viking_berserker", trimColor: "#cbd5e1", furColor: "#d6d3d1", scale: 1.18 },
+    knight_sentinel: { type: "knight_sentinel", isKnight: true, superArmor: true, name: "ROYAL HALBERD SENTINEL", level: 4, hp: 128, speed: 2.6, damage: 17, xp: 68, coins: [56, 92], shirt: "#1d4ed8", pants: "#334155", hair: "#cbd5e1", skin: "#f2b895", style: "knight_sentinel", trimColor: "#facc15", plumeColor: "#dc2626", scale: 1.15 },
+    street_skater: { type: "street_skater", isSkater: true, name: "URBAN SKATE STRIKER", level: 3, hp: 88, speed: 4.1, damage: 14, xp: 54, coins: [44, 74], shirt: "#ea580c", pants: "#1e293b", hair: "#facc15", skin: "#f4c29f", style: "street_skater", boardColor: "#22d3ee", trimColor: "#fde047", scale: 1.04 },
     fugitive: { type: "fugitive", name: "SYNDICATE STATION CHIEF", level: 4, hp: 130, speed: 3.0, damage: 15, xp: 90, coins: [95, 145], shirt: "#dc2626", pants: "#090d16", hair: "#f8fafc", skin: "#f2b895", style: "boss", scale: 1.15, isAirportCriminal: true },
     boss: { type: "boss", name: "BIG UELI", level: 6, hp: 350, speed: 2.75, damage: 20, xp: 250, coins: [120, 120], shirt: "#b91c1c", pants: "#111827", hair: "#facc15", skin: "#f2b895", style: "boss", scale: 1.3 }
   };
@@ -6004,7 +7226,13 @@
     149: { squadName: "MARIN HEADLANDS COAST BIKERS", enemyType: "biker" },
     150: { squadName: "BERKELEY CAMPUS HEAVYWEIGHT BOXERS", enemyType: "boxer" },
     151: { squadName: "OAKLAND WATERFRONT AXE GANG", enemyType: "axe_gang" },
-    152: { squadName: "OAKLAND AIRFIELD DRONE PATROL", enemyType: "enemy_drone" }
+    152: { squadName: "OAKLAND AIRFIELD DRONE PATROL", enemyType: "enemy_drone" },
+    153: { squadName: "GREAT WALL MING SYNDICATE GUARDIANS (长城护卫)", enemyType: "karate" },
+    154: { squadName: "FRANKFURT MAINHATTAN CYBER ENFORCERS", enemyType: "cyber_enforcer" },
+    155: { squadName: "OSAKA CASTLE RONIN BLADE CLAN", enemyType: "samurai_ronin" },
+    156: { squadName: "KYOTO IMPERIAL RONIN SAMURAI", enemyType: "samurai_ronin" },
+    157: { squadName: "BUSAN HAEUNDAE STREET SKATERS", enemyType: "street_skater" },
+    158: { squadName: "WAIKIKI NORTH SHORE SKATE CREW", enemyType: "street_skater" }
   };
 
   // Pure single-type rotating themes for all remaining Swiss Canton towns & hubs (each scene = 1 pure type + unique outfit!)
@@ -6033,6 +7261,7 @@
       zone.isBunkerZone ||
       zone.isTankBattleZone ||
       zone.isZombieLawnZone ||
+      zone.isGreatWallZone ||
       zone.isIndoorPool ||
       (zone.towerFloor && zone.towerFloor > 1)
     ) {
@@ -6447,8 +7676,185 @@
     return portals;
   }
 
-  function getZoneEnemySquadPlan(zone) {
+  // District-specific real-world cultural enemy factions for Multi-District Open-World Metropolises!
+  // Keeps EVERY street pure single-type (zero mixed-clutter!) while giving each neighborhood its own iconic local faction!
+  const SUB_DISTRICT_FACTION_MAP = {
+    // Shanghai + Hangzhou + Qianwan/Cixi + Ningbo (Yangtze River Delta)
+    lujiazui: { enemyType: "cyber_enforcer", squadName: "LUJIAZUI CYBER ENFORCERS" },
+    zhangjiang: { enemyType: "cyber_enforcer", squadName: "ZHANGJIANG AI EXOSUIT SQUAD" },
+    lingang: { enemyType: "mech_bot", squadName: "LINGANG AUTONOMOUS MECHS" },
+    yuyuan: { enemyType: "kungfu_master", squadName: "YUYUAN WING CHUN MASTERS" },
+    zhujiajiao: { enemyType: "kungfu_master", squadName: "ZHUJIAJIAO WATERTOWN KUNG FU" },
+    jingan: { enemyType: "kungfu_master", squadName: "JING'AN TEMPLE SHAOLIN GUARD" },
+    xintiandi: { enemyType: "matrix_agent", squadName: "XINTIANDI SYNDICATE AGENTS" },
+    hz_westlake: { enemyType: "kungfu_master", squadName: "WEST LAKE WUDANG MASTERS" },
+    hz_alibaba: { enemyType: "cyber_enforcer", squadName: "XIXI TECH EXOSUIT GUARD" },
+    hz_wulin_deepseek: { enemyType: "enemy_drone", squadName: "DEEPSEEK AUTONOMOUS DRONES" },
+    hz_binjiang_netease: { enemyType: "street_ninja", squadName: "BINJIANG CYBER-SHINOBI" },
+    hz_qianjiang: { enemyType: "matrix_agent", squadName: "QIANJIANG CBD MATRIX AGENTS" },
+    nb_qianwan_fantawild: { enemyType: "kungfu_master", squadName: "东方神画 MYTHIC KUNG FU CLAN" },
+    nb_hzw_wetland: { enemyType: "kungfu_master", squadName: "HANGZHOU BAY REED MASTERS" },
+    nb_cixi: { enemyType: "cyber_enforcer", squadName: "SHENGLU VIADUCT ENFORCERS" },
+    nb_tianyi_bund: { enemyType: "axe_gang", squadName: "SANJIANGKOU OLD BUND AXE GANG" },
+    nb_east_cbd: { enemyType: "cyber_enforcer", squadName: "NINGBO 409M CYBER GUARD" },
+    nb_beilun: { enemyType: "gym_bro", squadName: "BEILUN DEEP-PORT HEAVYWEIGHTS" },
+    // Beijing
+    tiantan: { enemyType: "kungfu_master", squadName: "TEMPLE OF HEAVEN KUNG FU CLAN" },
+    summer_palace: { enemyType: "kungfu_master", squadName: "IMPERIAL GARDEN MASTERS" },
+    great_wall: { enemyType: "kungfu_master", squadName: "GREAT WALL DRAGON DEFENDERS" },
+    zhongguancun: { enemyType: "cyber_enforcer", squadName: "ZGC QUANTUM EXOSUIT CORPS" },
+    guomao: { enemyType: "matrix_agent", squadName: "GUOMAO CBD MATRIX AGENTS" },
+    sanlitun: { enemyType: "street_skater", squadName: "SANLITUN STREET SKATERS" },
+    wangjing: { enemyType: "enemy_drone", squadName: "WANGJING SOHO DRONE WING" },
+    // Tokyo
+    asakusa: { enemyType: "samurai_ronin", squadName: "ASAKUSA EDO RONIN CLAN" },
+    ueno: { enemyType: "samurai_ronin", squadName: "UENO SHOGUNATE BLADES" },
+    ginza: { enemyType: "samurai_ronin", squadName: "GINZA CRIMSON RONIN" },
+    akihabara: { enemyType: "street_ninja", squadName: "AKIHABARA CYBER-SHINOBI" },
+    shinjuku: { enemyType: "street_ninja", squadName: "SHINJUKU SHADOW NINJA" },
+    roppongi: { enemyType: "matrix_agent", squadName: "ROPPONGI HILLS AGENTS" },
+    odaiba: { enemyType: "cyber_enforcer", squadName: "ODAIBA MECHA ENFORCERS" },
+    shinagawa: { enemyType: "cyber_enforcer", squadName: "SHINAGAWA CYBER GUARD" },
+    shimokitazawa: { enemyType: "street_skater", squadName: "SHIMOKITA STREET SKATERS" },
+    // Seoul
+    hongdae: { enemyType: "street_ninja", squadName: "HONGDAE NEON SHINOBI" },
+    seongsu: { enemyType: "street_skater", squadName: "SEONGSU STREET SKATERS" },
+    gwanghwamun: { enemyType: "samurai_ronin", squadName: "JOSEON ROYAL BLADE GUARD" },
+    gangnam: { enemyType: "cyber_enforcer", squadName: "GANGNAM CYBER ENFORCERS" },
+    pangyo_tech: { enemyType: "mech_bot", squadName: "PANGYO TECH MECH SQUAD" },
+    yongsan: { enemyType: "cyber_enforcer", squadName: "YONGSAN EXOSUIT GUARD" },
+    // Hong Kong & Singapore
+    peak: { enemyType: "kungfu_master", squadName: "VICTORIA PEAK WING CHUN" },
+    wan_chai: { enemyType: "kungfu_master", squadName: "WAN CHAI DRAGON MASTERS" },
+    mongkok: { enemyType: "street_ninja", squadName: "MONG KOK NIGHT SHINOBI" },
+    causeway: { enemyType: "street_skater", squadName: "CAUSEWAY BAY SKATERS" },
+    tst: { enemyType: "cyber_enforcer", squadName: "HARBOUR CITY ENFORCERS" },
+    marina_bay: { enemyType: "cyber_enforcer", squadName: "MARINA BAY EXOSUIT CORPS" },
+    one_north: { enemyType: "mech_bot", squadName: "ONE-NORTH SECURITY MECHS" },
+    bugis: { enemyType: "street_ninja", squadName: "KAMPONG GLAM SHINOBI" },
+    chinatown: { enemyType: "kungfu_master", squadName: "CHINATOWN SILAT & KUNG FU" },
+    // Paris & London & Europe
+    louvre: { enemyType: "knight_sentinel", squadName: "LOUVRE ROYAL HALBERDIERS" },
+    versailles: { enemyType: "knight_sentinel", squadName: "SUN KING PALACE SENTINELS" },
+    eiffel: { enemyType: "knight_sentinel", squadName: "CHAMP DE MARS ROYAL GUARD" },
+    bastille: { enemyType: "street_skater", squadName: "BASTILLE STREET SKATERS" },
+    montmartre: { enemyType: "boxer", squadName: "MONTMARTRE SAVATE BOXERS" },
+    la_defense: { enemyType: "cyber_enforcer", squadName: "LA DÉFENSE CYBER ENFORCERS" },
+    westminster: { enemyType: "knight_sentinel", squadName: "WESTMINSTER ROYAL SENTINELS" },
+    kensington_ldn: { enemyType: "knight_sentinel", squadName: "KENSINGTON PALACE GUARD" },
+    greenwich: { enemyType: "knight_sentinel", squadName: "MERIDIAN ROYAL GUARD" },
+    camden: { enemyType: "street_skater", squadName: "CAMDEN LOCK SKATERS" },
+    shoreditch: { enemyType: "street_skater", squadName: "SHOREDITCH STREET SKATERS" },
+    canary_wharf: { enemyType: "cyber_enforcer", squadName: "CANARY WHARF CYBER GUARD" },
+    soho: { enemyType: "boxer", squadName: "SOHO HEAVYWEIGHT BOXERS" },
+    colosseo: { enemyType: "knight_sentinel", squadName: "COLOSSEUM GLADIATOR GUARD" },
+    vatican: { enemyType: "knight_sentinel", squadName: "VATICAN HALBERD SENTINELS" },
+    duomo: { enemyType: "knight_sentinel", squadName: "MILAN DUOMO SENTINELS" },
+    porta_nuova: { enemyType: "cyber_enforcer", squadName: "PORTA NUOVA CYBER CORPS" },
+    schoenbrunn: { enemyType: "knight_sentinel", squadName: "SCHÖNBRUNN IMPERIAL GUARD" },
+    stephansplatz: { enemyType: "knight_sentinel", squadName: "VIENNA ROYAL HALBERDIERS" },
+    gotic: { enemyType: "knight_sentinel", squadName: "BARRI GÒTIC SENTINELS" },
+    barceloneta: { enemyType: "street_skater", squadName: "BARCELONETA BEACH SKATERS" },
+    marienplatz: { enemyType: "knight_sentinel", squadName: "BAVARIAN ROYAL GUARD" },
+    bmw_welt: { enemyType: "cyber_enforcer", squadName: "BMW TECH EXOSUIT SQUAD" },
+    kreuzberg: { enemyType: "street_skater", squadName: "KREUZBERG STREET SKATERS" },
+    belem: { enemyType: "knight_sentinel", squadName: "BELÉM NAVIGATOR GUARD" },
+    grand_place: { enemyType: "knight_sentinel", squadName: "GRAND-PLACE GUILD GUARD" },
+    ville_haute: { enemyType: "knight_sentinel", squadName: "GRAND DUCAL PALACE GUARD" },
+    de_pijp: { enemyType: "street_skater", squadName: "AMSTERDAM CANAL SKATERS" },
+    // Nordics (Viking Berserkers + Arctic Cyber!)
+    bjorvika: { enemyType: "viking_berserker", squadName: "OSLOFJORD VIKING BERSERKERS" },
+    karl_johan: { enemyType: "viking_berserker", squadName: "ROYAL NORDIC BERSERKERS" },
+    gamla_stan: { enemyType: "viking_berserker", squadName: "GAMLA STAN VIKING RAIDERS" },
+    nyhavn: { enemyType: "viking_berserker", squadName: "NYHAVN DANELAW BERSERKERS" },
+    kauppatori: { enemyType: "viking_berserker", squadName: "BALTIC SISU BERSERKERS" },
+    hallgrimskirkja: { enemyType: "viking_berserker", squadName: "REYKJAVÍK SAGA BERSERKERS" },
+    old_harbour: { enemyType: "viking_berserker", squadName: "NORTH ATLANTIC VIKINGS" },
+    keilaniemi: { enemyType: "cyber_enforcer", squadName: "KEILANIEMI NORDIC EXOSUITS" },
+    // North America & Oceania (Vancouver, Toronto, NYC, Sydney, Auckland)
+    granville: { enemyType: "street_skater", squadName: "GRANVILLE STREET SKATERS" },
+    yaletown: { enemyType: "street_skater", squadName: "YALETOWN FALSE CREEK SKATERS" },
+    kitsilano: { enemyType: "street_skater", squadName: "KITSILANO BEACH SKATERS" },
+    coal_harbour: { enemyType: "cyber_enforcer", squadName: "COAL HARBOUR CYBER GUARD" },
+    waterfront_yvr: { enemyType: "cyber_enforcer", squadName: "WATERFRONT EXOSUIT CORPS" },
+    richmond: { enemyType: "kungfu_master", squadName: "RICHMOND WING CHUN MASTERS" },
+    stanley_park: { enemyType: "bear", squadName: "STANLEY PARK GRIZZLY PACK" },
+    soho_nyc: { enemyType: "street_skater", squadName: "SOHO STREET SKATERS" },
+    nyu_village: { enemyType: "street_skater", squadName: "GREENWICH VILLAGE SKATERS" },
+    brooklyn: { enemyType: "street_skater", squadName: "BROOKLYN BRIDGE SKATERS" },
+    hudson_yards: { enemyType: "cyber_enforcer", squadName: "HUDSON YARDS CYBER CORPS" },
+    wall_st: { enemyType: "matrix_agent", squadName: "WALL STREET MATRIX AGENTS" },
+    kensington_tor: { enemyType: "street_skater", squadName: "KENSINGTON STREET SKATERS" },
+    liberty_village: { enemyType: "cyber_enforcer", squadName: "LIBERTY TECH EXOSUITS" },
+    bondi: { enemyType: "street_skater", squadName: "BONDI BEACH SKATERS" },
+    surry_hills: { enemyType: "street_skater", squadName: "SURRY HILLS SKATERS" },
+    difc: { enemyType: "cyber_enforcer", squadName: "DIFC GOLD EXOSUIT GUARD" },
+    marina: { enemyType: "cyber_enforcer", squadName: "DUBAI MARINA CYBER CORPS" },
+    deira: { enemyType: "samurai_ronin", squadName: "DEIRA DESERT BLADE GUARD" },
+    // Berlin Upgraded Cultural Factions
+    mitte: { enemyType: "knight_sentinel", squadName: "BRANDENBURG ROYAL GUARD" },
+    alexanderplatz: { enemyType: "cyber_enforcer", squadName: "FERNSEHTURM CYBER CORPS" },
+    potsdamer: { enemyType: "cyber_enforcer", squadName: "POTSDAMER PLATZ ENFORCERS" },
+    friedrichshain: { enemyType: "street_skater", squadName: "EAST SIDE GALLERY SKATERS" },
+    charlottenburg: { enemyType: "knight_sentinel", squadName: "CHARLOTTENBURG PALACE GUARD" },
+    prenzlauer_berg: { enemyType: "street_skater", squadName: "MAUERPARK STREET SKATERS" },
+    // Frankfurt am Main Cultural Factions
+    fra_bankenviertel: { enemyType: "cyber_enforcer", squadName: "MAINHATTAN CYBER ENFORCERS" },
+    fra_roemerberg: { enemyType: "knight_sentinel", squadName: "RÖMERBERG IMPERIAL GUARD" },
+    fra_ecb_ostend: { enemyType: "matrix_agent", squadName: "ECB EURO TOWER AGENTS" },
+    fra_sachsenhausen: { enemyType: "boxer", squadName: "SACHSENHAUSEN RINGSIDE BOXERS" },
+    fra_messe: { enemyType: "cyber_enforcer", squadName: "MESSETURM EXOSUIT SQUAD" },
+    fra_zeil: { enemyType: "street_skater", squadName: "ZEIL HAUPTWACHE SKATERS" },
+    // Osaka Cultural Factions
+    osa_castle: { enemyType: "samurai_ronin", squadName: "OSAKA-JO SHOGUN RONIN" },
+    osa_dotonbori: { enemyType: "street_skater", squadName: "DOTONBORI NEON SKATERS" },
+    osa_umeda: { enemyType: "cyber_enforcer", squadName: "UMEDA SKY CYBER GUARD" },
+    osa_abeno: { enemyType: "cyber_enforcer", squadName: "ABENO HARUKAS ENFORCERS" },
+    osa_shinsekai: { enemyType: "boxer", squadName: "SHINSEKAI HEAVYWEIGHT BOXERS" },
+    osa_namba: { enemyType: "street_ninja", squadName: "NAMBA DEN-DEN SHINOBI" },
+    osa_usj: { enemyType: "street_skater", squadName: "UNIVERSAL BAYSIDE SKATERS" },
+    // Kyoto Cultural Factions
+    kyo_kiyomizu: { enemyType: "samurai_ronin", squadName: "KIYOMIZU TEMPLE RONIN" },
+    kyo_fushimi: { enemyType: "street_ninja", squadName: "FUSHIMI INARI FOX SHINOBI" },
+    kyo_kinkakuji: { enemyType: "samurai_ronin", squadName: "GOLDEN PAVILION SAMURAI" },
+    kyo_gion: { enemyType: "street_ninja", squadName: "GION HANAMIKOJI SHINOBI" },
+    kyo_arashiyama: { enemyType: "samurai_ronin", squadName: "ARASHIYAMA BAMBOO RONIN" },
+    kyo_nijo: { enemyType: "samurai_ronin", squadName: "NIJO CASTLE SHOGUN GUARD" },
+    kyo_nintendo: { enemyType: "cyber_enforcer", squadName: "KYOTO TECH LAB ENFORCERS" },
+    // Busan Cultural Factions
+    pus_haeundae: { enemyType: "street_skater", squadName: "HAEUNDAE BEACH SKATERS" },
+    pus_centum: { enemyType: "cyber_enforcer", squadName: "CENTUM CITY CYBER CORPS" },
+    pus_gwangalli: { enemyType: "street_skater", squadName: "GWANGALLI BRIDGE SKATERS" },
+    pus_gamcheon: { enemyType: "street_ninja", squadName: "GAMCHEON ROOFTOP SHINOBI" },
+    pus_jagalchi: { enemyType: "boxer", squadName: "JAGALCHI HARBOUR BOXERS" },
+    pus_seomyeon: { enemyType: "karate", squadName: "SEOMYEON TAEKWONDO DOJO" },
+    // Hawaii Cultural Factions
+    hnl_waikiki: { enemyType: "street_skater", squadName: "WAIKIKI SURF & SKATE CREW" },
+    hnl_northshore: { enemyType: "street_skater", squadName: "PIPELINE NORTH SHORE CREW" },
+    hnl_pearlharbor: { enemyType: "soldier", squadName: "PEARL HARBOR NAVAL COMMANDOS" },
+    hnl_downtown: { enemyType: "knight_sentinel", squadName: "ʻIOLANI ROYAL GUARD" },
+    hnl_alamoana: { enemyType: "street_skater", squadName: "ALA MOANA ISLAND SKATERS" },
+    hnl_chinatown: { enemyType: "kungfu_master", squadName: "HONOLULU CHINATOWN SIFUS" }
+  };
+
+  function getZoneEnemySquadPlan(zone, subDistrict = null) {
     if (!zone) return { squadName: "KARATE SQUAD", enemyType: "karate", roster: ["karate"] };
+    const rawSubId = typeof subDistrict === "string" ? subDistrict : subDistrict && subDistrict.id;
+    if (rawSubId && (!zone.verticalLevel || zone.verticalLevel === 0)) {
+      // Disambiguate shared subId names like "soho" (NYC vs London) and "kensington" (London vs Toronto)
+      const disambigKey =
+        rawSubId === "soho" && zone.id === 131
+          ? "soho_nyc"
+          : rawSubId === "kensington" && zone.id === 36
+          ? "kensington_ldn"
+          : rawSubId === "kensington" && zone.id === 37
+          ? "kensington_tor"
+          : rawSubId;
+      const subFaction = SUB_DISTRICT_FACTION_MAP[disambigKey];
+      if (subFaction && ENEMY_TEMPLATES[subFaction.enemyType]) {
+        return { squadName: subFaction.squadName, enemyType: subFaction.enemyType, roster: [subFaction.enemyType] };
+      }
+    }
     if (zone.verticalLevel && zone.verticalLevel !== 0) {
       const baseZone = ZONES[zone.parentZoneId !== undefined ? zone.parentZoneId : zone.id];
       const streetPlan = baseZone ? getZoneEnemySquadPlan(baseZone) : { enemyType: "karate" };
@@ -6605,6 +8011,69 @@
         { shirt: "#581c87", hair: "#f472b6" }
       ];
       return jackets[seed % jackets.length];
+    }
+    if (templateKey === "samurai_ronin") {
+      const ronins = [
+        { tag: "CRIMSON SHOGUN", shirt: "#7f1d1d", pants: "#111827", trimColor: "#facc15", bladeColor: "#38bdf8" },
+        { tag: "INDIGO RONIN", shirt: "#1e3a8a", pants: "#0f172a", trimColor: "#e2e8f0", bladeColor: "#22d3ee" },
+        { tag: "EMERALD KENDO", shirt: "#064e3b", pants: "#090d16", trimColor: "#fde047", bladeColor: "#4ade80" },
+        { tag: "OBSIDIAN BLADE", shirt: "#18181b", pants: "#090d16", trimColor: "#ef4444", bladeColor: "#f97316" }
+      ];
+      return ronins[seed % ronins.length];
+    }
+    if (templateKey === "kungfu_master") {
+      const sifus = [
+        { tag: "SHAOLIN CRIMSON", shirt: "#b91c1c", pants: "#18181b", trimColor: "#fde047", sashColor: "#eab308" },
+        { tag: "WUDANG JADE", shirt: "#0f766e", pants: "#0f172a", trimColor: "#ccfbf1", sashColor: "#2dd4bf" },
+        { tag: "WING CHUN IVORY", shirt: "#f8fafc", pants: "#111827", trimColor: "#dc2626", sashColor: "#b91c1c" },
+        { tag: "IMPERIAL GOLD", shirt: "#ca8a04", pants: "#1c1917", trimColor: "#fef08a", sashColor: "#dc2626" }
+      ];
+      return sifus[seed % sifus.length];
+    }
+    if (templateKey === "street_ninja") {
+      const shinobi = [
+        { tag: "AKIBA NEON", shirt: "#1e1b4b", pants: "#090d16", scarfColor: "#ec4899", bladeColor: "#22d3ee" },
+        { tag: "SHADOW CRIMSON", shirt: "#18181b", pants: "#090d16", scarfColor: "#dc2626", bladeColor: "#fde047" },
+        { tag: "CYBER VIOLET", shirt: "#2e1065", pants: "#090d16", scarfColor: "#a855f7", bladeColor: "#38bdf8" },
+        { tag: "JADE PHANTOM", shirt: "#064e3b", pants: "#090d16", scarfColor: "#34d399", bladeColor: "#fef08a" }
+      ];
+      return shinobi[seed % shinobi.length];
+    }
+    if (templateKey === "cyber_enforcer") {
+      const exos = [
+        { tag: "CYAN EXOSUIT", shirt: "#0f172a", pants: "#1e293b", visorColor: "#06b6d4", trimColor: "#38bdf8" },
+        { tag: "GOLD DUBAI OPS", shirt: "#422006", pants: "#1c1917", visorColor: "#facc15", trimColor: "#eab308" },
+        { tag: "CRIMSON AEGIS", shirt: "#450a0a", pants: "#18181b", visorColor: "#ef4444", trimColor: "#f97316" },
+        { tag: "WHITE TITAN", shirt: "#e2e8f0", pants: "#475569", visorColor: "#2563eb", trimColor: "#38bdf8" }
+      ];
+      return exos[seed % exos.length];
+    }
+    if (templateKey === "viking_berserker") {
+      const vikings = [
+        { tag: "FJORD IRON", shirt: "#78350f", pants: "#1c1917", trimColor: "#cbd5e1", furColor: "#d6d3d1" },
+        { tag: "FROST WOLF", shirt: "#1e3a8a", pants: "#0f172a", trimColor: "#38bdf8", furColor: "#f1f5f9" },
+        { tag: "BLOOD AXE", shirt: "#7f1d1d", pants: "#18181b", trimColor: "#facc15", furColor: "#a8a29e" },
+        { tag: "VALHALLA GOLD", shirt: "#422006", pants: "#1c1917", trimColor: "#fde047", furColor: "#fef3c7" }
+      ];
+      return vikings[seed % vikings.length];
+    }
+    if (templateKey === "knight_sentinel") {
+      const knights = [
+        { tag: "ROYAL FLEUR", shirt: "#1d4ed8", pants: "#334155", trimColor: "#facc15", plumeColor: "#dc2626" },
+        { tag: "SCARLET GUARD", shirt: "#b91c1c", pants: "#1e293b", trimColor: "#fde047", plumeColor: "#ffffff" },
+        { tag: "IMPERIAL GOLD", shirt: "#ca8a04", pants: "#1c1917", trimColor: "#ffffff", plumeColor: "#b91c1c" },
+        { tag: "EMERALD PALADIN", shirt: "#065f46", pants: "#1e293b", trimColor: "#fef08a", plumeColor: "#38bdf8" }
+      ];
+      return knights[seed % knights.length];
+    }
+    if (templateKey === "street_skater") {
+      const skaters = [
+        { tag: "PACIFIC CYAN", shirt: "#ea580c", pants: "#1e293b", boardColor: "#22d3ee", trimColor: "#fde047" },
+        { tag: "BROOKLYN NEON", shirt: "#7c3aed", pants: "#111827", boardColor: "#facc15", trimColor: "#ec4899" },
+        { tag: "CAMDEN PUNK", shirt: "#dc2626", pants: "#18181b", boardColor: "#4ade80", trimColor: "#ffffff" },
+        { tag: "BONDI WAVE", shirt: "#0284c7", pants: "#0f172a", boardColor: "#fb923c", trimColor: "#fef08a" }
+      ];
+      return skaters[seed % skaters.length];
     }
     if (cCode && ["rowdy", "suit", "punk"].includes(templateKey)) {
       const cInfo = getCantonInfo(cCode);
@@ -6989,7 +8458,7 @@
       // Nordic & Arctic skies: crisp northern sun, snow & rain!
       return { sunny: 0.34, rainy: 0.22, snowy: 0.44, indoor: false };
     }
-    if (["TORONTO", "MUNICH", "BERLIN", "VIENNA", "SEOUL", "BEIJING", "NEW YORK"].includes(city) || zone.theme === "uetliberg") {
+    if (["TORONTO", "MUNICH", "BERLIN", "FRANKFURT", "VIENNA", "SEOUL", "BEIJING", "NEW YORK"].includes(city) || zone.theme === "uetliberg") {
       // Crisp continental cities with frequent winter snow, sun & rain!
       return { sunny: 0.38, rainy: 0.24, snowy: 0.38, indoor: false };
     }
@@ -6997,15 +8466,19 @@
       // Arabian Gulf desert sun (zero snow!)
       return { sunny: 0.94, rainy: 0.06, snowy: 0.0, indoor: false };
     }
+    if (city === "HAWAII") {
+      // Tropical Pacific trade winds: endless Hawaiian sunshine & light tropical showers (zero snow!)
+      return { sunny: 0.82, rainy: 0.18, snowy: 0.0, indoor: false };
+    }
     if (city === "SINGAPORE" || city === "HONG KONG") {
       // Subtropical / Equatorial: Bright Sun or Monsoon Rain (never snow!)
       return { sunny: 0.56, rainy: 0.44, snowy: 0.0, indoor: false };
     }
-    if (["SYDNEY", "AUCKLAND", "USA", "LUGANO", "ROME", "MILAN", "MADRID", "BARCELONA", "LISBON"].includes(city)) {
-      // Sunny Mediterranean / Californian / Australian & NZ coast!
+    if (["SYDNEY", "AUCKLAND", "USA", "LUGANO", "ROME", "MILAN", "MADRID", "BARCELONA", "LISBON", "BUSAN"].includes(city)) {
+      // Sunny Mediterranean / Californian / Coastal Pacific!
       return { sunny: 0.74, rainy: 0.26, snowy: 0.0, indoor: false };
     }
-    if (city === "PARIS" || city === "SHANGHAI" || city === "TOKYO" || city === "BASEL" || city === "GENÈVE") {
+    if (city === "PARIS" || city === "SHANGHAI" || city === "TOKYO" || city === "OSAKA" || city === "KYOTO" || city === "BASEL" || city === "GENÈVE") {
       return { sunny: 0.46, rainy: 0.42, snowy: 0.12, indoor: false };
     }
     // Zürich, Luzern, Interlaken & Swiss Plateau: Balanced Sunny, Rainy & Snowy!
@@ -7038,8 +8511,8 @@
   // --- REAL-LIFE ZÜRICH, SWISS, REGA HELICOPTER, EUROPEAN & GLOBAL ROUTING RULES ---
   // Authentic Real-World Direct Commercial Flight Network:
   // Regional airports (EuroAirport Basel BSL, Geneva GVA, Luxembourg LUX, San Jose SJC, etc.) do NOT operate unrealistic direct intercontinental routes!
-  const EUROPE_AIRPORT_IDS = new Set([4, 12, 15, 21, 35, 36, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 127, 128, 129]);
-  const AMERICAS_AIRPORT_IDS = new Set([22, 37, 38, 131, 139]);
+  const EUROPE_AIRPORT_IDS = new Set([4, 12, 15, 21, 35, 36, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 127, 128, 129, 154]);
+  const AMERICAS_AIRPORT_IDS = new Set([22, 37, 38, 131, 139, 152, 158]);
   const SECONDARY_EU_NO_PVG_OCEANIA = new Set([113, 116, 117, 120, 121, 128]);
 
   function hasDirectCommercialFlight(fromZoneId, toZoneId) {
@@ -7146,10 +8619,42 @@
       return { validModes: ["via_rail", "flight"], roadKm, blockedReason: null };
     }
 
+    // 3c. CHINA: BEIJING (124) <-> THE GREAT WALL OF CHINA (153) via Jing-Zhang HSR (京张高铁 102m地下八达岭长城站), S2 Rail & Bus 877!
+    if ((fromZoneId === 124 && toZoneId === 153) || (fromZoneId === 153 && toZoneId === 124)) {
+      return { validModes: ["sbb", "bus", "taxi"], roadKm: 68, blockedReason: null };
+    }
+    if (fromZoneId === 153 || toZoneId === 153) {
+      return {
+        validModes: [],
+        roadKm,
+        blockedReason: "Board 京张高铁 (Jing-Zhang HSR) or Bus 877 at BEIJING (124) to climb THE GREAT WALL (153)!"
+      };
+    }
+
+    // 3d. JAPAN: TOKYO (26) <-> KYOTO (156) <-> OSAKA (155) via Tokaido Shinkansen NOZOMI 300 km/h (+ HND<->KIX Flights)!
+    const jpHsrSet = new Set([26, 155, 156]);
+    if (jpHsrSet.has(fromZoneId) && jpHsrSet.has(toZoneId)) {
+      const jpModes = ["euro_rail"];
+      if (fromZ.isIntlAirport && toZ.isIntlAirport) jpModes.push("flight");
+      return { validModes: jpModes, roadKm, blockedReason: null };
+    }
+    if (fromZoneId === 156 || toZoneId === 156) {
+      return {
+        validModes: [],
+        roadKm,
+        blockedReason: "Kyoto has no airport! Fly to OSAKA KANSAI (KIX, 155) or TOKYO (HND, 26), then board Tokaido Shinkansen NOZOMI to KYOTO (156)!"
+      };
+    }
+
+    // 3e. SOUTH KOREA: SEOUL (39) <-> BUSAN (157) via KORAIL KTX 305 km/h & Domestic/Int'l Flights!
+    if ((fromZoneId === 39 && toZoneId === 157) || (fromZoneId === 157 && toZoneId === 39)) {
+      return { validModes: ["euro_rail", "flight"], roadKm: 390, blockedReason: null };
+    }
+
     // 4. International (25 Countries: Europe, UK, Nordics, North America, Asia-Pacific, Middle East & NZ)
     if (!isSwissZone(fromZ) || !isSwissZone(toZ)) {
-      const isEuroRailHub = (z) => Boolean(z && (z.hasEuroRail || z.id === 35 || z.id === 21 || z.id === 36));
-      const directSwissEuroRailTargets = new Set([112, 113, 123, 127, 128, 129]); // Milan EC, Berlin ICE, Vienna Railjet, Amsterdam ICE, Lux/Brussels
+      const isEuroRailHub = (z) => Boolean(z && (z.hasEuroRail || z.id === 35 || z.id === 21 || z.id === 36 || z.id === 154));
+      const directSwissEuroRailTargets = new Set([112, 113, 123, 127, 128, 129, 154]); // Milan EC, Berlin/Frankfurt ICE, Vienna Railjet, Amsterdam ICE, Lux/Brussels
 
       // 4a. Swiss <-> MUNICH: SBB EuroCity EC 196 (from Swiss SBB Hubs) OR Flight (from Swiss Intl Airports)!
       if ((isSwissZone(fromZ) && toZ.city === "MUNICH") || (fromZ.city === "MUNICH" && isSwissZone(toZ))) {
@@ -7395,6 +8900,17 @@
     const tCity = tZ.city;
     const pair = `${fCity}->${tCity}`;
 
+    // 0. Hawaiʻi Pacific Hub (HNL <-> SFO / NYC / Tokyo / Osaka / Sydney / Vancouver / Seoul) -> HAWAIIAN AIRLINES
+    if (fCity === "HAWAII" || tCity === "HAWAII") {
+      return {
+        airlineKey: "hawaiian",
+        airlineName: "HAWAIIAN AIRLINES • ALOHA PACIFIC",
+        lineBadge: "HAWAIIAN HA-11",
+        badgeColor: "#7c3aed",
+        stops: [fZ.shortName, "Mid-Pacific Ocean FL380", "Diamond Head Approach", tZ.shortName]
+      };
+    }
+
     // 1. US Hubs (SFO / San Jose SJC / New York JFK) -> UNITED AIRLINES
     if (mode === "united" || fCity === "USA" || tCity === "USA" || fCity === "NEW YORK" || tCity === "NEW YORK") {
       const isTranscon = (fCity === "USA" && tCity === "NEW YORK") || (fCity === "NEW YORK" && tCity === "USA");
@@ -7630,13 +9146,40 @@
           stops: [fZ.shortName, pair.includes("CANADA") ? "North Atlantic" : "English Channel", tZ.shortName]
         };
       }
-      if (hub === "MUNICH" || hub === "BERLIN") {
+      if (hub === "HAWAII") {
+        return {
+          airlineKey: "hawaiian",
+          airlineName: "HAWAIIAN AIRLINES / UNITED PACIFIC",
+          lineBadge: "HAWAIIAN HA-11",
+          badgeColor: "#7c3aed",
+          stops: [fZ.shortName, "Mid-Pacific Ocean FL380", tZ.shortName]
+        };
+      }
+      if (hub === "OSAKA") {
+        return {
+          airlineKey: "ana",
+          airlineName: "ANA / JAL KANSAI INT'L",
+          lineBadge: "ANA NH-212",
+          badgeColor: "#1d4ed8",
+          stops: [fZ.shortName, "Kansai / Pacific Airspace", tZ.shortName]
+        };
+      }
+      if (hub === "BUSAN") {
+        return {
+          airlineKey: "korean",
+          airlineName: "KOREAN AIR / AIR BUSAN",
+          lineBadge: "KOREAN AIR KE-716",
+          badgeColor: "#0284c7",
+          stops: [fZ.shortName, "Korea Strait / East Asia FL370", tZ.shortName]
+        };
+      }
+      if (hub === "MUNICH" || hub === "BERLIN" || hub === "FRANKFURT") {
         return {
           airlineKey: "lufthansa",
           airlineName: "LUFTHANSA",
-          lineBadge: hub === "BERLIN" ? "LUFTHANSA LH-194" : "LUFTHANSA LH-1188",
+          lineBadge: hub === "FRANKFURT" ? "LUFTHANSA LH-454" : hub === "BERLIN" ? "LUFTHANSA LH-194" : "LUFTHANSA LH-1188",
           badgeColor: "#1e3a8a",
-          stops: [fZ.shortName, "Germany / Rhine Airspace", tZ.shortName]
+          stops: [fZ.shortName, "Frankfurt / Rhine-Main Airspace", tZ.shortName]
         };
       }
       if (hub === "PARIS") {
@@ -7679,6 +9222,27 @@
     }
 
     // 1. SZU S10 UETLIBERGBAHN & SZU S4 SIHLTALBAHN (Real intermediate stations!)
+    if ((fromId === 124 && toId === 153) || (fromId === 153 && toId === 124)) {
+      if (mode === "bus") {
+        return {
+          lineBadge: "🚌 BEIJING BUS 877 • 德胜门 ↔ 八达岭长城",
+          badgeColor: "#dc2626",
+          stops: orient(["北京德胜门箭楼", "G6 京藏高速 • 居庸关", "八达岭长城前山 (好汉坡)"], fromId === 153)
+        };
+      }
+      if (mode === "taxi") {
+        return {
+          lineBadge: "🚕 G6 JING-ZANG EXPY • 八达岭长城专车",
+          badgeColor: "#eab308",
+          stops: orient(["北京清河 / 北六环", "居庸关隧道", "八达岭/慕田峪万里长城"], fromId === 153)
+        };
+      }
+      return {
+        lineBadge: "🚄 京张高铁 G8811 • 复兴号智能动车组 (350 km/h)",
+        badgeColor: "#dc2626",
+        stops: orient(["北京北站 / 清河站", "昌平站 • 燕山隧道", "八达岭长城站 (102m 地下深埋)"], fromId === 153)
+      };
+    }
     if (pair === "0->30" || revPair === "0->30") {
       return {
         lineBadge: "SZU S10 • UETLIBERGBAHN",
@@ -8197,14 +9761,82 @@
       };
     }
 
-    // 6e. EUROPEAN HIGH-SPEED RAIL (Frecciarossa, DB ICE, Renfe AVE, ÖBB Railjet, Eurostar, SJ X2000, VY, CP, CFL)!
+    // 6e. GLOBAL HIGH-SPEED RAIL (DB ICE, Tokaido Shinkansen, Korail KTX, Frecciarossa, Renfe AVE, ÖBB Railjet, Eurostar, SJ X2000)!
     if (mode === "euro_rail") {
       const cPair = `${fZ.city}->${tZ.city}`;
+      // GERMANY DB ICE SPRINTER CORRIDORS (München <-> Frankfurt <-> Berlin!)
+      if ((fromId === 35 && toId === 154) || (fromId === 154 && toId === 35)) {
+        return {
+          lineBadge: "🚄 DB ICE 524 (300 km/h) • MÜNCHEN ↔ FRANKFURT",
+          badgeColor: "#dc2626",
+          stops: orient(["München Hbf", "Nürnberg Hbf", "Würzburg Hbf", "Frankfurt (Main) Hbf"], fromId === 154)
+        };
+      }
+      if ((fromId === 154 && toId === 113) || (fromId === 113 && toId === 154)) {
+        return {
+          lineBadge: "🚄 DB ICE SPRINTER 1094 (300 km/h) • FRANKFURT ↔ BERLIN",
+          badgeColor: "#dc2626",
+          stops: orient(["Frankfurt (Main) Hbf", "Fulda", "Erfurt Hbf", "Berlin Südkreuz", "Berlin Hbf"], fromId === 113)
+        };
+      }
+      if ((fromId === 35 && toId === 113) || (fromId === 113 && toId === 35)) {
+        return {
+          lineBadge: "🚄 DB ICE SPRINTER 1004 (300 km/h) • MÜNCHEN ↔ BERLIN",
+          badgeColor: "#dc2626",
+          stops: orient(["München Hbf", "Nürnberg Hbf", "Erfurt Hbf", "Halle (Saale)", "Berlin Hbf"], fromId === 113)
+        };
+      }
+      // JAPAN JR TOKAIDO SHINKANSEN NOZOMI (Tokyo <-> Kyoto <-> Shin-Osaka!)
+      if ((fromId === 26 && toId === 155) || (fromId === 155 && toId === 26)) {
+        return {
+          lineBadge: "🚅 JR TOKAIDO SHINKANSEN NOZOMI • 東京 ↔ 新大阪",
+          badgeColor: "#1d4ed8",
+          stops: orient(["Tokyo Station 東京駅", "Shinagawa 品川", "Shin-Yokohama 新横浜", "Nagoya 名古屋", "Kyoto 京都", "Shin-Osaka 新大阪"], fromId === 155)
+        };
+      }
+      if ((fromId === 26 && toId === 156) || (fromId === 156 && toId === 26)) {
+        return {
+          lineBadge: "🚅 JR TOKAIDO SHINKANSEN NOZOMI • 東京 ↔ 京都",
+          badgeColor: "#1d4ed8",
+          stops: orient(["Tokyo Station 東京駅", "Shinagawa 品川", "Shin-Yokohama 新横浜", "Nagoya 名古屋", "Kyoto Station 京都駅"], fromId === 156)
+        };
+      }
+      if ((fromId === 156 && toId === 155) || (fromId === 155 && toId === 156)) {
+        return {
+          lineBadge: "🚅 JR TOKAIDO SHINKANSEN • 京都 ↔ 新大阪",
+          badgeColor: "#1d4ed8",
+          stops: orient(["Kyoto Station 京都駅", "Takatsuki 高槻", "Shin-Osaka 新大阪"], fromId === 155)
+        };
+      }
+      // SOUTH KOREA KORAIL KTX-SANCHEON (Seoul <-> Busan!)
+      if ((fromId === 39 && toId === 157) || (fromId === 157 && toId === 39)) {
+        return {
+          lineBadge: "🚄 KORAIL KTX-SANCHEON 001 (305 km/h) • 서울 ↔ 부산",
+          badgeColor: "#0284c7",
+          stops: orient(["Seoul Station 서울역", "Gwangmyeong 광명", "Daejeon 대전", "Dongdaegu 동대구", "Busan Station 부산역"], fromId === 157)
+        };
+      }
+      // ITALY FRECCIAROSSA 1000 (Roma <-> Milano!)
+      if ((fromId === 111 && toId === 112) || (fromId === 112 && toId === 111)) {
+        return {
+          lineBadge: "🚄 FRECCIAROSSA 1000 (300 km/h) • MILANO ↔ ROMA",
+          badgeColor: "#dc2626",
+          stops: orient(["Milano Centrale", "Bologna Centrale", "Firenze S.M.N.", "Roma Termini"], fromId === 111)
+        };
+      }
       if (cPair.includes("ROME") || cPair.includes("MILAN")) {
         return {
-          lineBadge: cPair.includes("ROME") && cPair.includes("MILAN") ? "FRECCIAROSSA 1000 • ITALIA" : "EUROCITY / FRECCIAROSSA",
+          lineBadge: "EUROCITY / FRECCIAROSSA",
           badgeColor: "#dc2626",
           stops: [fZ.shortName, "Bologna / Gotthard / Alps", tZ.shortName]
+        };
+      }
+      // SPAIN RENFE AVE (Madrid <-> Barcelona!)
+      if ((fromId === 114 && toId === 115) || (fromId === 115 && toId === 114)) {
+        return {
+          lineBadge: "🚄 RENFE AVE 310 (310 km/h) • MADRID ↔ BARCELONA",
+          badgeColor: "#7e22ce",
+          stops: orient(["Madrid Atocha", "Zaragoza Delicias", "Camp de Tarragona", "Barcelona Sants"], fromId === 115)
         };
       }
       if (cPair.includes("VIENNA")) {
@@ -8226,6 +9858,13 @@
           lineBadge: "SJ X2000 / VY / ØRESUND RAIL",
           badgeColor: "#0284c7",
           stops: [fZ.shortName, "Malmö / Gothenburg / Øresund Bridge", tZ.shortName]
+        };
+      }
+      if (cPair.includes("FRANKFURT") || cPair.includes("BERLIN") || cPair.includes("MUNICH")) {
+        return {
+          lineBadge: "🚄 DB ICE INTERNATIONAL • GERMANY",
+          badgeColor: "#dc2626",
+          stops: [fZ.shortName, "Frankfurt / Mannheim / Köln • DB ICE", tZ.shortName]
         };
       }
       if (cPair.includes("AMSTERDAM") || cPair.includes("BRUSSELS") || cPair.includes("LUXEMBOURG")) {
@@ -8670,21 +10309,29 @@
     if (mode === "taxi") return Math.max(15, Math.round(8 + km * 1.6)); // e.g. SFO -> Silicon Valley (42 km) = CHF 75
     if (mode === "gondola") return 28;
 
+    // High-Speed Rail authentic regional fares (Shinkansen, Korail KTX, DB ICE, Frecciarossa, AVE)!
+    if (mode === "euro_rail") {
+      if ((fromZoneId === 156 && toZoneId === 155) || (fromZoneId === 155 && toZoneId === 156)) return 12; // Kyoto <-> Osaka (~¥2,000)
+      if ([26, 155, 156].includes(fromZoneId) && [26, 155, 156].includes(toZoneId)) return 78; // Tokyo <-> Kyoto / Osaka (~¥13,000)
+      if ((fromZoneId === 39 && toZoneId === 157) || (fromZoneId === 157 && toZoneId === 39)) return 42; // Seoul <-> Busan KTX (~₩60,000)
+      if ((fromZoneId === 35 && toZoneId === 154) || (fromZoneId === 154 && toZoneId === 35)) return 62; // Munich <-> Frankfurt ICE (~€64)
+      if ([35, 113, 154].includes(fromZoneId) && [35, 113, 154].includes(toZoneId)) return 72; // Frankfurt/Munich <-> Berlin ICE (~€75)
+    }
+
     // Rail SBB EuroCity to Munich
     if (mode === "sbb" && (toZ.city === "MUNICH" || fromZ.city === "MUNICH")) {
       return 68; // SBB EuroCity EC 196
     }
 
-    let full = TRANSIT_MODES[mode].baseFare;
+    let full = TRANSIT_MODES[mode] ? TRANSIT_MODES[mode].baseFare : 12;
     if (toZ.isUetliberg || fromZ.isUetliberg) full = 9; // ZVV 3-Zone Uetliberg ticket
     else if (mode === "sbb" && km > 15) full = Math.max(22, Math.round(8 + km * 0.28)); // Realistic SBB InterCity fare
     return full;
   }
 
   function getStationFilteredModes(fromZoneId, toZoneId, stationMode = null) {
-    // Shanghai Metro & Maglev stations ONLY serve intra-Shanghai Metro/Maglev routes — NEVER international flights or Swiss rail stations!
-    // Dedicated Intra-City Metro / Airport Express Stations strictly serve ONLY local city districts — NEVER flights or foreign rail!
-    if (stationMode === "sh_metro" || stationMode === "city_metro") return [];
+    // Shanghai Metro, Local City Metro & YRD Coach stations ONLY serve local/regional districts — NEVER international flights or Swiss rail!
+    if (stationMode === "sh_metro" || stationMode === "city_metro" || stationMode === "yrd_coach") return [];
 
     const raw = getRouteTransportInfo(fromZoneId, toZoneId).validModes;
     if (!stationMode || raw.length === 0) return raw;
@@ -8786,8 +10433,191 @@
     };
   }
 
+  function buildYangtzeDeltaMetroGroups(stationMode = "sh_metro") {
+    if (!window.ZCR || !window.ZCR.getCitySubDistricts) return [];
+    const allSubs = window.ZCR.getCitySubDistricts(24);
+    if (!allSubs || allSubs.length <= 1) return [];
+    const allLines = window.ZCR.getCityMetroLines ? window.ZCR.getCityMetroLines(24) : [];
+    const zObj = ZONES[24];
+    const g = window.ZCR.game;
+    const curSub =
+      g && g.player && window.ZCR.getExactCityCellAt
+        ? window.ZCR.getExactCityCellAt(g.player.x, g.player.z) ||
+          (window.ZCR.getDistrictAt && window.ZCR.getDistrictAt(g.player.x, g.player.z))
+        : null;
+    const curSp = curSub && curSub.zoneId === 24 && curSub.subDistrict ? curSub.subDistrict : null;
+    const curSubId = curSp ? curSp.id : null;
+    const curReg = curSp ? curSp.metroRegion || "SH" : "SH";
+
+    const toRow = (d, modeTag = "metro") => {
+      const sp = d.subDistrict;
+      const rawLines = Array.isArray(sp.metroLines) ? sp.metroLines : [sp.metroLineCode || "M1"];
+      const filteredLines =
+        modeTag === "coach"
+          ? ["长途汽车"]
+          : modeTag === "hsr"
+          ? rawLines.filter((c) => ["HHG", "HYG", "TSJYG"].includes(c)).concat(rawLines.some((c) => ["HHG", "HYG", "TSJYG"].includes(c)) ? [] : ["高铁"])
+          : rawLines.filter((c) => !["COACH_YRD", "COACH_QW"].includes(c));
+      const useLines = filteredLines.length > 0 ? filteredLines : rawLines;
+      const lineList = useLines.join(" / ");
+      const compactList = useLines.length > 5 ? `${useLines.slice(0, 5).join("/")} +${useLines.length - 5}` : useLines.join("/");
+      const iconTag =
+        modeTag === "coach"
+          ? "🚌 "
+          : modeTag === "hsr"
+          ? "🚄 "
+          : sp.isHsrStation
+          ? sp.isAirport
+            ? "✈🚄 "
+            : "🚄 "
+          : "";
+      const cityLabel =
+        sp.metroRegion === "HZ" ? "HANGZHOU" : sp.metroRegion === "NB" ? "NINGBO" : sp.metroRegion === "HSR" ? "沪杭甬高铁" : "SHANGHAI";
+      const badgeIcon = modeTag === "coach" ? "🚌" : modeTag === "hsr" ? "🚄" : "🚇";
+      return {
+        id: 24,
+        shDistrictId: sp.id,
+        isHsrStation: Boolean(sp.isHsrStation),
+        isBusOnly: Boolean(sp.isBusOnly),
+        hasCoachTerminal: Boolean(sp.hasCoachTerminal || sp.isBusOnly),
+        metroRegion: sp.metroRegion || "SH",
+        city: cityLabel,
+        country: (zObj && zObj.country) || "CN",
+        metroLines: useLines,
+        linePreview: lineList,
+        shortLinePreview: compactList,
+        shortName: `${iconTag}${sp.shortLabel}`,
+        subtitle: `${sp.ringZone || sp.enName}  •  ${badgeIcon} ${compactList}${sp.landmarkLabel ? "  •  " + sp.landmarkLabel : ""}`
+      };
+    };
+
+    // Real Long-Distance Coach Terminals (长途汽车客运站 / 旅游巴士站 — e.g. 上海长途客运南站, 虹桥西站, 杭州东/南客运, 宁波南/北站, 慈溪客运, 前湾东方神画, 杭州湾湿地公园!)
+    const coachOrder = [
+      "shanghai_south", "hongqiao", "shanghai_station", "pvg",
+      "jiaxing_south", "hz_east", "hz_south", "hz_hgh",
+      "shaoxing_north", "yuyao_north",
+      "nb_qianwan_fantawild", "nb_hzw_wetland", "nb_cixi",
+      "zhuangqiao", "nb_station", "nb_lishe_ngb"
+    ];
+    const coachSubs = coachOrder
+      .map((sid) => allSubs.find((d) => d.subDistrict && d.subDistrict.id === sid))
+      .filter((d) => d && d.subDistrict && (d.subDistrict.hasCoachTerminal || d.subDistrict.isBusOnly) && d.subDistrict.id !== curSubId)
+      .map((d) => toRow(d, "coach"));
+    const coachLinesOnly = allLines.filter((l) => l.isCoachLine);
+    const makeCoachGroup = () => ({
+      id: "yrd_coach",
+      isCityMetroGroup: true,
+      isCoachGroup: true,
+      busOnlyGroup: true,
+      forcedMode: "bus",
+      metroRegion: "COACH",
+      label: "🚌 长途汽车 YRD COACH",
+      tramAgency: "上海南站/杭州/前湾湿地/慈溪/宁波",
+      tramColor: "#ea580c",
+      metroLines: coachLinesOnly,
+      zones: coachSubs
+    });
+
+    // 1. BUS-ONLY STATIONS (前湾新区•东方神画 / 杭州湾湿地公园) OR AIRPORT BUS BAYS: STRICTLY LONG-DISTANCE COACH / BUS ONLY (ZERO METRO, ZERO HSR!)
+    if (stationMode === "bus" || stationMode === "yrd_coach" || (curSp && curSp.isBusOnly)) {
+      return coachSubs.length > 0 ? [makeCoachGroup()] : [];
+    }
+
+    // 2. STRICT LOCAL CITY METRO ISOLATION:
+    //    - Shanghai Metro ONLY serves Shanghai districts (NEVER Hangzhou, NEVER Ningbo, NEVER Cixi/Qianwan!)
+    //    - Hangzhou Metro ONLY serves Hangzhou districts (plus 海宁西 via 杭海城际; NEVER Shanghai or Ningbo!)
+    //    - Ningbo Metro ONLY serves real Ningbo/Cixi rail districts (NEVER Shanghai, NEVER Hangzhou, NEVER bus-only 前湾/湿地公园!)
+    const shSubs = allSubs
+      .filter((d) => d.subDistrict && (!d.subDistrict.metroRegion || d.subDistrict.metroRegion === "SH") && !d.subDistrict.isBusOnly && d.subDistrict.id !== curSubId)
+      .map((d) => toRow(d, "metro"));
+    const hzSubs = allSubs
+      .filter((d) => d.subDistrict && (d.subDistrict.metroRegion === "HZ" || d.subDistrict.id === "haining_west") && !d.subDistrict.isBusOnly && d.subDistrict.id !== curSubId)
+      .map((d) => toRow(d, "metro"));
+    const nbSubs = allSubs
+      .filter((d) => d.subDistrict && d.subDistrict.metroRegion === "NB" && !d.subDistrict.isBusOnly && d.subDistrict.id !== curSubId)
+      .map((d) => toRow(d, "metro"));
+
+    // 3. STRICT HIGH-SPEED RAIL (🚄 沪杭甬/通苏嘉甬高铁): ONLY AVAILABLE AT REAL HSR STATIONS & ONLY DROPS OFF AT REAL HSR STATIONS!
+    //    (ONLY ONE HSR station in Cixi: nb_cixi — ZERO fake HSR at Qianwan or Wetland Park!)
+    const hsrOrder = [
+      "hongqiao", "shanghai_south", "songjiang_hsr", "jinshan_north", "jiashan_south", "jiaxing_south",
+      "tongxiang", "haining_west", "linping_south", "hz_east", "hz_west", "hz_south",
+      "shaoxing_north", "shaoxing_east", "yuyao_north", "nb_cixi", "zhuangqiao", "nb_station",
+      "shanghai_station", "shanghai_west", "shanghai_east", "baoshan_hsr"
+    ];
+    const hsrSubs = hsrOrder
+      .map((sid) => allSubs.find((d) => d.subDistrict && d.subDistrict.id === sid && d.subDistrict.isHsrStation))
+      .filter((d) => d && d.subDistrict && d.subDistrict.isHsrStation && d.subDistrict.id !== curSubId)
+      .map((d) => toRow(d, "hsr"));
+
+    const shLinesOnly = allLines.filter((l) => !l.metroRegion || l.metroRegion === "SH");
+    const hzLinesOnly = allLines.filter((l) => l.metroRegion === "HZ");
+    const nbLinesOnly = allLines.filter((l) => l.metroRegion === "NB");
+    const hsrLinesOnly = allLines.filter((l) => l.metroRegion === "HSR");
+
+    const groups = [];
+    if (curReg === "SH" && shSubs.length > 0) {
+      groups.push({
+        id: "shanghai_metro",
+        isCityMetroGroup: true,
+        metroRegion: "SH",
+        label: "🇨🇳 上海 SHANGHAI METRO",
+        tramAgency: "22线 • 仅限上海市内地铁",
+        tramColor: "#0284c7",
+        metroLines: shLinesOnly,
+        zones: shSubs
+      });
+    } else if ((curReg === "HZ" || curSubId === "haining_west") && hzSubs.length > 0) {
+      groups.push({
+        id: "hangzhou_metro",
+        isCityMetroGroup: true,
+        metroRegion: "HZ",
+        label: "🇨🇳 杭州 HANGZHOU METRO",
+        tramAgency: "13线 • 仅限杭州市内地铁",
+        tramColor: "#e4004f",
+        metroLines: hzLinesOnly,
+        zones: hzSubs
+      });
+    } else if (curReg === "NB" && nbSubs.length > 0) {
+      groups.push({
+        id: "ningbo_metro",
+        isCityMetroGroup: true,
+        metroRegion: "NB",
+        label: "🇨🇳 宁波 NINGBO METRO",
+        tramAgency: "10线(含宁慈线) • 仅限宁波/慈溪",
+        tramColor: "#418bc4",
+        metroLines: nbLinesOnly,
+        zones: nbSubs
+      });
+    }
+
+    // ONLY real High-Speed Train Stations (isHsrStation === true) allow boarding High-Speed Trains (station-to-station ONLY!)
+    if (curSp && curSp.isHsrStation && hsrSubs.length > 0) {
+      groups.push({
+        id: "yrd_hsr",
+        isCityMetroGroup: true,
+        isHsrGroup: true,
+        forcedMode: "sbb",
+        metroRegion: "HSR",
+        label: "🚄 沪杭甬高铁 YRD HSR",
+        tramAgency: "仅限高铁火车站上下 • 350km/h",
+        tramColor: "#b91c1c",
+        metroLines: hsrLinesOnly,
+        zones: hsrSubs
+      });
+    }
+
+    // Real Non-Airport Long-Distance Bus Terminals (上海长途客运南站 / 杭州东 / 慈溪客运 / 宁波南站 etc.) also offer direct Intercity Coaches!
+    // (Airports PVG/SHA/HGH/NGB keep their Airport Coach/Bus Terminal cleanly separated at their dedicated Bus Bay ox+108!)
+    if (curSp && curSp.hasCoachTerminal && !curSp.isAirport && coachSubs.length > 0) {
+      groups.push(makeCoachGroup());
+    }
+    return groups;
+  }
+
   function buildShanghaiMetroGroup() {
-    return buildCityMetroGroup(24);
+    const grps = buildYangtzeDeltaMetroGroups();
+    return grps[0] || buildCityMetroGroup(24);
   }
 
   function buildAirportFlightGroups(fromZoneId, modeFilter = "flight") {
@@ -8810,14 +10640,20 @@
   }
 
   function getReachableCityGroups(fromZoneId, stationMode = null) {
-    // 1. STRICT INTRA-CITY METRO & AIRPORT EXPRESS BOARD: ONLY that city's local stations — ZERO flights, ZERO Swiss destinations!
-    if (stationMode === "sh_metro" || stationMode === "city_metro") {
+    // 1. STRICT INTRA-CITY METRO, HSR HUB & COACH BOARD:
+    //    In Yangtze River Delta (Zone 24), Shanghai/Hangzhou/Ningbo Metros are STRICTLY city-isolated;
+    //    High-Speed Rail only connects real Train Stations; Long-Distance Coach connects Coach/Bus Terminals!
+    if (stationMode === "sh_metro" || stationMode === "city_metro" || stationMode === "yrd_coach") {
+      if (fromZoneId === 24) return buildYangtzeDeltaMetroGroups(stationMode);
       const cityGrp = buildCityMetroGroup(fromZoneId);
       return cityGrp ? [cityGrp] : [];
     }
 
-    // 1b. STRICT AIRPORT BUS STATION inside any Multi-District World City: Local Airport Shuttle Bus ONLY (ZERO flights, ZERO metro/rail!)
+    // 1b. STRICT AIRPORT BUS STATION inside any Multi-District World City: Local Airport Shuttle / Intercity Coach ONLY (ZERO flights, ZERO metro/rail!)
     if (stationMode === "bus" && window.ZCR && window.ZCR.getCitySubDistricts && window.ZCR.getCitySubDistricts(fromZoneId).length > 1) {
+      if (fromZoneId === 24) {
+        return buildYangtzeDeltaMetroGroups("bus");
+      }
       const cityGrp = buildCityMetroGroup(fromZoneId);
       if (cityGrp) {
         return [{ ...cityGrp, id: `${cityGrp.id}_bus`, label: `🚌 ${ZONES[fromZoneId].city} AIRPORT BUS`, tramAgency: "AIRPORT SHUTTLE BUS", tramColor: "#ca8a04", busOnlyGroup: true }];
@@ -8830,26 +10666,84 @@
       return buildAirportFlightGroups(fromZoneId, stationMode);
     }
 
-    // 2b. MULTI-DISTRICT CENTRAL RAIL HUB (Oslo S, Paris, London, Munich, Berlin, Toronto Union, etc.):
-    //     Tab 0 = Local City Metro & Express + Tab 1+ = Regional Intercity Rail ONLY (ZERO flights mixed in!).
-    if (stationMode === "city_rail") {
-      const groups = [];
-      const cityGrp = buildCityMetroGroup(fromZoneId);
-      if (cityGrp) groups.push(cityGrp);
-      for (const cg of CITY_GROUPS) {
-        const reachableZones = ZONES.filter(
-          (z) => cg.filterFn(z) && z.id !== fromZoneId && getStationFilteredModes(fromZoneId, z.id, "city_rail").length > 0
-        );
-        if (reachableZones.length > 0) {
-          groups.push({ ...cg, zones: reachableZones });
+    // 2b. MULTI-DISTRICT CENTRAL RAIL HUB (Frankfurt/Berlin/Munich Hbf DB ICE, Tokyo/Kyoto/Osaka Shinkansen, Seoul/Busan KTX, Oslo S, Paris, London, Rome, Milan, Madrid, BCN, Toronto, Beijing HSR, etc.):
+    //     Tab 0 = Local City Metro & Express + Tab 1 = Dedicated National HSR (DB ICE / Shinkansen / KTX) + Regional Intercity Rail ONLY (ZERO flights mixed in!).
+    const buildIntercityRailGroupsForCity = (zid) => {
+      const out = [];
+      const skipIds = new Set([153]);
+      // Dedicated National High-Speed Rail Tab FIRST for Germany (DB ICE), Japan (Tokaido Shinkansen) & South Korea (Korail KTX)!
+      if ([35, 113, 154].includes(zid)) {
+        const deTargets = [35, 154, 113].filter((id) => id !== zid && ZONES[id]).map((id) => ZONES[id]);
+        if (deTargets.length > 0) {
+          deTargets.forEach((z) => skipIds.add(z.id));
+          out.push({
+            id: "de_db_ice",
+            label: "🇩🇪 DB ICE SPRINTER",
+            tramAgency: "MÜNCHEN • FRANKFURT • BERLIN 300 KM/H",
+            tramColor: "#dc2626",
+            zones: deTargets
+          });
+        }
+      } else if ([26, 155, 156].includes(zid)) {
+        const jpTargets = [26, 156, 155].filter((id) => id !== zid && ZONES[id]).map((id) => ZONES[id]);
+        if (jpTargets.length > 0) {
+          jpTargets.forEach((z) => skipIds.add(z.id));
+          out.push({
+            id: "jp_shinkansen",
+            label: "🚅 TOKAIDO SHINKANSEN",
+            tramAgency: "NOZOMI 300 KM/H • TOKYO • KYOTO • OSAKA",
+            tramColor: "#1d4ed8",
+            zones: jpTargets
+          });
+        }
+      } else if ([39, 157].includes(zid)) {
+        const krTargets = [39, 157].filter((id) => id !== zid && ZONES[id]).map((id) => ZONES[id]);
+        if (krTargets.length > 0) {
+          krTargets.forEach((z) => skipIds.add(z.id));
+          out.push({
+            id: "kr_ktx",
+            label: "🚄 KORAIL KTX 고속철",
+            tramAgency: "KTX-SANCHEON 305 KM/H • SEOUL ↔ BUSAN",
+            tramColor: "#0284c7",
+            zones: krTargets
+          });
         }
       }
+      for (const cg of CITY_GROUPS) {
+        const reachableZones = ZONES.filter(
+          (z) => cg.filterFn(z) && z.id !== zid && !skipIds.has(z.id) && getStationFilteredModes(zid, z.id, "city_rail").length > 0
+        );
+        if (reachableZones.length > 0) {
+          out.push({ ...cg, zones: reachableZones });
+        }
+      }
+      return out;
+    };
+
+    if (stationMode === "city_rail") {
+      const groups = [];
+      if (fromZoneId === 24) {
+        groups.push(...buildYangtzeDeltaMetroGroups());
+      } else {
+        const cityGrp = buildCityMetroGroup(fromZoneId);
+        if (cityGrp) groups.push(cityGrp);
+      }
+      if (fromZoneId === 124 && ZONES[153]) {
+        groups.push({
+          id: "cn_great_wall_hsr",
+          label: "🏯 万里长城 GREAT WALL",
+          tramAgency: "京张高铁 • S2线 • 877路",
+          tramColor: "#dc2626",
+          zones: [ZONES[153]]
+        });
+      }
+      groups.push(...buildIntercityRailGroupsForCity(fromZoneId));
       return groups;
     }
 
     // 3. MULTI-DISTRICT WORLD CITY DEFAULT (stationMode === null): NEVER mix Airport Flights & Local Metro!
     //    - Standing at that city's Airport Terminal -> ONLY International Airport Flights!
-    //    - Standing at a downtown/neighborhood Metro/Rail station -> Local City Metro (+ Regional Rail ONLY if Euro/Canada hub)!
+    //    - Standing at a downtown/neighborhood Metro/Rail station -> Local City Metro (+ Regional Rail / Great Wall HSR)!
     const hasCitySubs = Boolean(
       window.ZCR && window.ZCR.getCitySubDistricts && window.ZCR.getCitySubDistricts(fromZoneId).length > 1
     );
@@ -8868,23 +10762,31 @@
       if (isAtCityAirport) {
         return buildAirportFlightGroups(fromZoneId, "flight");
       }
+      if (fromZoneId === 24) {
+        return buildYangtzeDeltaMetroGroups();
+      }
       const fromZNow = ZONES[fromZoneId];
       const cityGrp = buildCityMetroGroup(fromZoneId);
+      if (fromZoneId === 124 && ZONES[153]) {
+        const bjGroups = cityGrp ? [cityGrp] : [];
+        bjGroups.push({
+          id: "cn_great_wall_hsr",
+          label: "🏯 万里长城 GREAT WALL",
+          tramAgency: "京张高铁 • S2线 • 877路",
+          tramColor: "#dc2626",
+          zones: [ZONES[153]]
+        });
+        return bjGroups;
+      }
       const hasIntercityRail = Boolean(
         fromZoneId !== 24 &&
           fromZNow &&
-          (fromZNow.hasEuroRail || fromZNow.hasTGV || fromZNow.hasEurostar || fromZNow.city === "CANADA")
+          (fromZNow.hasEuroRail || fromZNow.hasTGV || fromZNow.hasEurostar || fromZNow.city === "CANADA" ||
+           fromZoneId === 26 || fromZoneId === 155 || fromZoneId === 156 || fromZoneId === 39 || fromZoneId === 157)
       );
       if (hasIntercityRail) {
         const groups = cityGrp ? [cityGrp] : [];
-        for (const cg of CITY_GROUPS) {
-          const reachableZones = ZONES.filter(
-            (z) => cg.filterFn(z) && z.id !== fromZoneId && getStationFilteredModes(fromZoneId, z.id, "city_rail").length > 0
-          );
-          if (reachableZones.length > 0) {
-            groups.push({ ...cg, zones: reachableZones });
-          }
-        }
+        groups.push(...buildIntercityRailGroupsForCity(fromZoneId));
         return groups;
       }
       return cityGrp ? [cityGrp] : [];
@@ -8894,7 +10796,7 @@
     //    If EVERY reachable destination from this zone is strictly flight/united, use clean AIRPORT_FLIGHT_GROUPS
     //    so foreign airports NEVER display Swiss S-Bahn/BVB/TPG or Bay Area BART rail group headers!
     const fromZ = ZONES[fromZoneId];
-    if (fromZ && fromZ.isIntlAirport && !isSwissZone(fromZ) && fromZ.city !== "USA") {
+    if ((!stationMode || stationMode === "flight" || stationMode === "united") && fromZ && fromZ.isIntlAirport && !isSwissZone(fromZ) && fromZ.city !== "USA") {
       let hasAnyNonFlight = false;
       for (const z of ZONES) {
         if (z.id === fromZoneId) continue;
