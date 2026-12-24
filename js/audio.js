@@ -2639,6 +2639,66 @@
         this.stepIndex++;
       }, song.tempoMs);
     }
+
+    // === GTA-CLASS 3D SPATIALIZED AUDIO: CAR DOOR, ENGINE RPM, TIRE DRIFT SCREECH, HYDRANT SPLASH & LOCAL POLICE SIRENS ===
+    sfxCarDoor() {
+      if (this.muted) return;
+      this.playTone(135, 0.09, "triangle", 0.14, 52);
+      this.playNoise(0.06, 0.09, 650);
+    }
+
+    sfxWaterSplash() {
+      if (this.muted) return;
+      this.playNoise(0.35, 0.14, 1800);
+      this.playTone(420, 0.22, "sine", 0.05, 880);
+    }
+
+    sfxPoliceSiren(style = "eu") {
+      if (this.muted) return;
+      if (style === "us") {
+        this.playTone(620, 0.34, "sawtooth", 0.055, 1180);
+        setTimeout(() => this.playTone(1180, 0.34, "sawtooth", 0.05, 620), 340);
+      } else if (style === "jp") {
+        this.playTone(770, 0.36, "triangle", 0.06, 960);
+        setTimeout(() => this.playTone(960, 0.36, "triangle", 0.055, 770), 360);
+      } else {
+        // Authentic European / Swiss Two-Tone Martinshorn (Hi-Lo!)
+        this.playTone(660, 0.28, "triangle", 0.065, 660);
+        setTimeout(() => this.playTone(494, 0.28, "triangle", 0.065, 494), 300);
+      }
+    }
+
+    tickPoliceSiren(style = "eu", dist = 400) {
+      if (this.muted) return;
+      const now = performance.now();
+      if (now - (this._lastSirenMs || 0) < 920) return;
+      this._lastSirenMs = now;
+      const atten = Math.max(0.18, Math.min(1.0, 1.0 - dist / 1700));
+      const vol = 0.048 * atten;
+      if (style === "us") {
+        this.playTone(640, 0.42, "sawtooth", vol, 1120);
+      } else if (style === "jp") {
+        this.playTone(770, 0.40, "triangle", vol, 950);
+      } else {
+        const hi = Math.floor(now / 920) % 2 === 0;
+        this.playTone(hi ? 660 : 494, 0.38, "triangle", vol * 1.15, hi ? 660 : 494);
+      }
+    }
+
+    tickEngineAndDrift(speedFrac = 0, isDrifting = false) {
+      if (this.muted) return;
+      const now = performance.now();
+      if (speedFrac > 0.08 && now - (this._lastEngMs || 0) >= 130) {
+        this._lastEngMs = now;
+        const rpmFreq = 58 + speedFrac * 138;
+        this.playTone(rpmFreq, 0.12, "sawtooth", 0.024 + speedFrac * 0.022, rpmFreq * 1.06);
+      }
+      if (isDrifting && now - (this._lastDriftMs || 0) >= 110) {
+        this._lastDriftMs = now;
+        this.playNoise(0.11, 0.055, 3600);
+        this.playTone(1180, 0.09, "triangle", 0.022, 920);
+      }
+    }
   }
 
   window.ZCR = window.ZCR || {};

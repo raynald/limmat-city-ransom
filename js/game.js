@@ -136,6 +136,7 @@
     drawTrueIsoTram,
     drawIsoTree3D,
     drawTrueIsoWorldBase,
+    pushUndergroundIsoRenderables,
     drawTrueIsoForegroundFrame,
     drawIsoPlatform3D,
     drawIsoCrate3D,
@@ -255,6 +256,8 @@
       const ac = getSpecialArenaConfig ? getSpecialArenaConfig() : null;
       return ac ? ac.minZ : Z_MIN;
     }
+    const az = getActiveZone ? getActiveZone() : null;
+    if (!game.openWorldMode && az && az.isUnderground) return 310;
     return game.openWorldMode ? 55 : Z_MIN;
   }
   function getWorldMaxZ() {
@@ -262,6 +265,8 @@
       const ac = getSpecialArenaConfig ? getSpecialArenaConfig() : null;
       return ac ? ac.maxZ : Z_MAX;
     }
+    const az = getActiveZone ? getActiveZone() : null;
+    if (!game.openWorldMode && az && az.isUnderground) return 756;
     return game.openWorldMode ? getCurOpenWorldH() - 55 : Z_MAX;
   }
   // Computes exact on-screen horizontal facing (+1 Right / -1 Left) for ANY (dx, dz) motion vector!
@@ -326,7 +331,8 @@
   }
 
   function syncRetinaResolution() {
-    const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    // Cap 2D HUD overlay DPR at 1.5x (4x less compositing work on Retina Macs, still crystal sharp!)
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
     const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
     const cssW = rect && rect.width >= 320 ? rect.width : VIEW_W;
     const cssH = rect && rect.height >= 200 ? rect.height : VIEW_H;
@@ -340,6 +346,9 @@
   }
   syncRetinaResolution();
   window.addEventListener("resize", syncRetinaResolution);
+  if (typeof document !== "undefined" && document.addEventListener) {
+    document.addEventListener("fullscreenchange", syncRetinaResolution);
+  }
 
   // --- INPUT STATE ---
   const keys = {};
@@ -418,7 +427,7 @@
     audio.sfxCursor();
   }
 
-  // Header Buttons
+  // Header Buttons (Always-On Full 3D WebGL Engine — no 2D mode toggle button!)
   const btnHoliday = document.getElementById("btn-holiday");
   const btnLang = document.getElementById("btn-lang");
   const btnMission = document.getElementById("btn-mission");
@@ -428,6 +437,25 @@
   const btnMute = document.getElementById("btn-mute");
   const btnFullscreen = document.getElementById("btn-fullscreen");
   const screenWrapper = document.getElementById("screen-wrapper");
+  const ThreeEngine = (window.ZCR && window.ZCR.ThreeEngine) || null;
+  const threeBootOk = Boolean(ThreeEngine && screenWrapper && ThreeEngine.init(screenWrapper));
+
+  function isThree3DActive() {
+    if (!game || !game.useWebGL3D || !ThreeEngine || !ThreeEngine.isAvailable()) return false;
+    // ALL 159 Zones — Open-World Cities, ALL 12 Special Arenas (Ski Resorts, Paragliding, Hallenbad Pool,
+    // Prime Tower 18F/35F, Air Base, Nuclear Plant, Gotthard Bunker, Tank Battle, Zombie Lawn, Great Wall),
+    // Interlaken Ost, AND all B1 Underground & 2F Rooftop Vertical Sub-Scenes — render through our unified Web-AAA 3D Engine!
+    const streetModes = [
+      "street", "shop", "portal_anim", "scene_transition", "dialogue",
+      "dossier", "transit_menu", "cantons", "stats", "game_over", "altar_revive"
+    ];
+    if (!streetModes.includes(game.mode)) return false;
+    const z = typeof getActiveZone === "function" ? getActiveZone() : null;
+    if (!z) return false;
+    if (game.openWorldAirFlight && (game.openWorldAirFlight.worldMapAlpha || 0) > 0.04) return false;
+    if (game.openWorldRailTrip && (game.openWorldRailTrip.worldMapAlpha || 0) > 0.04) return false;
+    return true;
+  }
 
   syncDOMLanguage();
 
@@ -571,7 +599,14 @@
     return cl;
   }
 
-  // Live Mouse Tracking, Click-and-Drag 1-to-1 Map Panning & Minimap Scrubbing!
+  if (typeof canvas.addEventListener === "function") {
+    canvas.addEventListener("contextmenu", (e) => {
+      if (isThree3DActive()) e.preventDefault();
+      clearAllHeldKeys();
+    });
+  }
+
+  // Live Mouse Tracking, Click-and-Drag 1-to-1 Map Panning, Right-Drag 3D Camera Orbit & Minimap Scrubbing!
   canvas.addEventListener("mousedown", (e) => {
     const rect = canvas.getBoundingClientRect();
     if (!rect || !rect.width || !rect.height) return;
@@ -583,17 +618,29 @@
     if (game.mode !== "street" || !game.player || (game.player.resurrectTimer || 0) > 0) return;
     if (game.openWorldRegaFlight || game.openWorldAirFlight || game.openWorldRailTrip || game.openWorldExpressRide) return;
     if (my <= 128) return;
-    // Skip interactive HUD pills (zoom, recenter, minimap header toggle)
+    // Right-Click Drag OR Alt+Left-Drag in Three.js 3D Mode -> Smoothly Orbit 3D Camera Around City!
+    if ((e.button === 2 || (e.button === 0 && e.altKey)) && isThree3DActive()) {
+      e.preventDefault();
+      game.orbitDragging = true;
+      game.orbitStartMx = mx;
+      game.orbitStartMy = my;
+      if (canvas.style) canvas.style.cursor = "grabbing";
+      return;
+    }
+    // Skip interactive HUD pills (zoom, orbit, recenter, minimap header toggle)
+    if (game._orbitHudRects && isThree3DActive()) {
+      const or = game._orbitHudRects;
+      for (const key of ["left", "reset", "right"]) {
+        const b = or[key];
+        if (b && mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h) return;
+      }
+    }
     if (game._zoomHudRects) {
       const zr = game._zoomHudRects;
       for (const key of ["minus", "reset", "plus", "recenter"]) {
         const b = zr[key];
         if (b && mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h) return;
       }
-    }
-    if (game._cameraToggleRect) {
-      const cr = game._cameraToggleRect;
-      if (mx >= cr.x && mx <= cr.x + cr.w && my >= cr.y && my <= cr.y + cr.h) return;
     }
     // Minimap Click/Drag -> Jump & Pan Camera Across the Entire Open World!
     const mmWorld = mapMinimapPointToWorld(mx, my);
@@ -629,6 +676,15 @@
     game.mouse.screenY = my;
     game.mouse.active = true;
 
+    if (game.orbitDragging && isThree3DActive() && ThreeEngine) {
+      const dx = mx - (game.orbitStartMx || mx);
+      const dy = my - (game.orbitStartMy || my);
+      game.orbitStartMx = mx;
+      game.orbitStartMy = my;
+      ThreeEngine.orbitBy(-dx * 0.0065, dy * 0.0042);
+      return;
+    }
+
     if (game.mapPanMinimapDrag && game.mode === "street" && game.player) {
       const mmWorld = mapMinimapPointToWorld(mx, my);
       if (mmWorld) {
@@ -655,7 +711,17 @@
         const cZmx = VIEW_W * 0.5 + (mx - VIEW_W * 0.5) / curZ;
         const cZmy = VIEW_H * 0.5 + (my - VIEW_H * 0.5) / curZ;
         let dwx, dwz;
-        if (unprojectIso) {
+        if (isThree3DActive() && ThreeEngine) {
+          const w0 = ThreeEngine.unprojectScreenToGround(game.mapPanStartMx, game.mapPanStartMy, 0);
+          const w1 = ThreeEngine.unprojectScreenToGround(mx, my, 0);
+          if (w0 && w1) {
+            dwx = w0.wx - w1.wx;
+            dwz = w0.wz - w1.wz;
+          } else {
+            dwx = (game.mapPanStartMx - mx) / curZ;
+            dwz = (game.mapPanStartMy - my) / curZ;
+          }
+        } else if (unprojectIso) {
           const w0 = unprojectIso(sZmx, sZmy, game.mapPanStartCamX, game.mapPanStartCamZ, 0);
           const w1 = unprojectIso(cZmx, cZmy, game.mapPanStartCamX, game.mapPanStartCamZ, 0);
           dwx = w0.wx - w1.wx;
@@ -673,9 +739,10 @@
 
   function endMapPanDrag() {
     if (!game) return;
-    if (game.mapPanMoved || game.mapPanMinimapDrag) {
+    if (game.mapPanMoved || game.mapPanMinimapDrag || game.orbitDragging) {
       game._suppressNextClick = true;
     }
+    game.orbitDragging = false;
     game.mapPanDragging = false;
     game.mapPanMinimapDrag = false;
     game.mapPanMoved = false;
@@ -780,6 +847,10 @@
         } else {
           confirmCitySelection();
         }
+        return;
+      }
+      if (mx >= 912 && mx <= 1244 && my >= 266 && my <= 576) {
+        openHeroSelectNewGame();
         return;
       }
       if (mx >= 896 && mx <= 1260 && my >= 76 && my <= 588) {
@@ -993,6 +1064,35 @@
         game._suppressNextClick = false;
         return;
       }
+      // Clickable 3D Angle & Street-Level Pitch Controls Pill (Bottom-Left Right Beside Zoom Bar: [⟲] [3D 45°] [⟳] [▲] [▼]!)
+      if (game._orbitHudRects && isThree3DActive() && ThreeEngine) {
+        const or = game._orbitHudRects;
+        if (mx >= or.left.x && mx <= or.left.x + or.left.w && my >= or.left.y && my <= or.left.y + or.left.h) {
+          ThreeEngine.orbitBy(-Math.PI / 12, 0);
+          audio.sfxCursor();
+          return;
+        }
+        if (mx >= or.reset.x && mx <= or.reset.x + or.reset.w && my >= or.reset.y && my <= or.reset.y + or.reset.h) {
+          ThreeEngine.resetOrbit();
+          audio.sfxCursor();
+          return;
+        }
+        if (mx >= or.right.x && mx <= or.right.x + or.right.w && my >= or.right.y && my <= or.right.y + or.right.h) {
+          ThreeEngine.orbitBy(Math.PI / 12, 0);
+          audio.sfxCursor();
+          return;
+        }
+        if (or.pitchUp && mx >= or.pitchUp.x && mx <= or.pitchUp.x + or.pitchUp.w && my >= or.pitchUp.y && my <= or.pitchUp.y + or.pitchUp.h) {
+          ThreeEngine.orbitBy(0, 0.14);
+          audio.sfxCursor();
+          return;
+        }
+        if (or.pitchDown && mx >= or.pitchDown.x && mx <= or.pitchDown.x + or.pitchDown.w && my >= or.pitchDown.y && my <= or.pitchDown.y + or.pitchDown.h) {
+          ThreeEngine.orbitBy(0, -0.14);
+          audio.sfxCursor();
+          return;
+        }
+      }
       // Clickable Interactive Camera Zoom & Map Recenter Control Pill (Bottom-Left: [-] / 100% / [+] / [⌖ CENTER]!)
       if (game._zoomHudRects) {
         const zr = game._zoomHudRects;
@@ -1044,26 +1144,23 @@
         toggleOverlayModal("dossier");
         return;
       }
-      // Clickable 45° ISO / Classic Camera View Toggle Badge on Tactical Minimap!
-      if (game._cameraToggleRect) {
-        const cr = game._cameraToggleRect;
-        if (mx >= cr.x && mx <= cr.x + cr.w && my >= cr.y && my <= cr.y + cr.h) {
-          toggleCameraView();
-          return;
-        }
-      }
       const clickZoom = typeof game.cameraZoom === "number" ? Math.max(0.36, Math.min(1.85, game.cameraZoom)) : 1.0;
       const zmx = VIEW_W * 0.5 + (mx - VIEW_W * 0.5) / clickZoom;
       const zmy = VIEW_H * 0.5 + (my - VIEW_H * 0.5) / clickZoom;
       // Click directly on an unopened Serendipity (?) Box on screen -> Smash & Open It Effortlessly!
       if (game.player && my > 128 && Array.isArray(game.mysteryBoxes) && game.mysteryBoxes.length > 0) {
+        const use3dMb = isThree3DActive() && ThreeEngine;
         const useIsoClickMb = Boolean(projectIso);
         for (const mb of game.mysteryBoxes) {
           if (mb.opened) continue;
-          const ptMb = useIsoClickMb
+          const ptMb = use3dMb
+            ? ThreeEngine.projectWorldToScreen(mb.x, (mb.y || 0) + 18, mb.z)
+            : useIsoClickMb
             ? projectIso(mb.x, mb.z, (mb.y || 0) + 18, game.isoCamX || game.player.x, game.isoCamZ || game.player.z)
             : { sx: mb.x - game.camX, sy: (worldZToScreenY ? worldZToScreenY(mb.z) : mb.z) - (mb.y || 0) - 18 };
-          if (Math.hypot(zmx - ptMb.sx, zmy - ptMb.sy) <= 52 / Math.min(1.0, clickZoom)) {
+          const hitMx = use3dMb ? mx : zmx;
+          const hitMy = use3dMb ? my : zmy;
+          if (Math.hypot(hitMx - ptMb.sx, hitMy - ptMb.sy) <= 52 / Math.min(1.0, clickZoom)) {
             const dP = Math.hypot(mb.x - game.player.x, mb.z - game.player.z);
             if (dP <= 320 || game.player.combatRange === "ranged") {
               game.player.facing = mb.x >= game.player.x ? 1 : -1;
@@ -1075,18 +1172,21 @@
       }
       // Driving Swiss Panzer 87 Tank -> Left-Click Anywhere on Battlefield Aims Turret & Fires 120mm Cannon!
       if (game.player && game.player.inTank && (game.player.tankHp || 0) > 0 && my > 128) {
+        const use3dTank = isThree3DActive() && ThreeEngine;
         const useIsoClick = Boolean(unprojectIso);
-        const clickWorld = useIsoClick
+        const clickWorld = (use3dTank && ThreeEngine.unprojectScreenToGround(mx, my, 0)) || (useIsoClick
           ? unprojectIso(zmx, zmy, game.isoCamX || game.player.x, game.isoCamZ || game.player.z, 0)
-          : { wx: zmx + game.camX, wz: screenYToWorldZ ? screenYToWorldZ(zmy) : zmy };
+          : { wx: zmx + game.camX, wz: screenYToWorldZ ? screenYToWorldZ(zmy) : zmy });
         const dxClick = clickWorld.wx - game.player.x;
         if (Math.abs(dxClick) > 12) {
           game.player.facing = dxClick >= 0 ? 1 : -1;
         }
-        const turretY = useIsoClick
+        const turretY = use3dTank
+          ? ThreeEngine.projectWorldToScreen(game.player.x, 55, game.player.z).sy
+          : useIsoClick
           ? projectIso(game.player.x, game.player.z, 55, game.isoCamX || game.player.x, game.isoCamZ || game.player.z).sy
           : (worldZToScreenY ? worldZToScreenY(game.player.z) : game.player.z) - 55;
-        const dyClick = zmy - turretY;
+        const dyClick = (use3dTank ? my : zmy) - turretY;
         const rawPitch = Math.atan2(dyClick, Math.max(45, Math.abs(dxClick)));
         game.player.tankBarrelPitch = Math.max(-0.42, Math.min(0.18, rawPitch));
         performPlayerAttack("punch", clickWorld.wz);
@@ -1103,10 +1203,11 @@
         !game.openWorldExpressRide &&
         !mapMinimapPointToWorld(mx, my)
       ) {
+        const use3dMove = isThree3DActive() && ThreeEngine;
         const useIsoMove = Boolean(unprojectIso);
-        const destW = useIsoMove
+        const destW = (use3dMove && ThreeEngine.unprojectScreenToGround(mx, my, 0)) || (useIsoMove
           ? unprojectIso(zmx, zmy, game.isoCamX || game.player.x, game.isoCamZ || game.player.z, 0)
-          : { wx: zmx + game.camX, wz: screenYToWorldZ ? screenYToWorldZ(zmy) : zmy };
+          : { wx: zmx + game.camX, wz: screenYToWorldZ ? screenYToWorldZ(zmy) : zmy });
         const zoneNow = getActiveZone();
         const maxWx = game.openWorldMode && !isSpecialArenaOpenWorld() ? getCurOpenWorldW() - 55 : (zoneNow ? zoneNow.width - 42 : VIEW_W);
         const minWz = game.openWorldMode && !isSpecialArenaOpenWorld() ? 55 : getWorldMinZ();
@@ -1269,7 +1370,9 @@
     zoneRespawnState: {},
     weather: "sunny", // sunny | rainy | snowy | indoor
     weatherTimer: 2100,
-    cameraView: "iso45", // Default True 45° Oblique Isometric 2.5D View (热血传奇 / Warcraft III)! Toggle with [0]!
+    cameraView: "iso45", // Permanent 3D Camera (adjust angle seamlessly via Bottom-Left 3D Angle bar, Right-Drag, or [ / ])
+    useWebGL3D: threeBootOk, // Always-On Hardware Three.js WebGL 3D Engine
+    orbitDragging: false,
     cameraZoom: 1.0, // Smooth Interactive Zoom (0.42x panoramic cityscape .. 1.75x close-up craft) + Scenic Rail/Flight Zoom!
     userZoom: 1.0,
     userZoomTarget: 1.0,
@@ -1665,6 +1768,10 @@
       cycleLang();
       audio.sfxCursor();
     }
+    if (justPressed["KeyH"]) {
+      openHeroSelectNewGame();
+      return;
+    }
     if (justPressed["Enter"] || justPressed["Space"] || justPressed["KeyJ"] || justPressed["KeyZ"]) {
       confirmCitySelection();
     }
@@ -1690,13 +1797,21 @@
 
   function confirmHeroSelection() {
     const chosen = MYTHIC_HEROES[game.heroSelectIndex] || MYTHIC_HEROES[0];
+    const cities = START_CITIES || [];
+    const chosenCity = cities[game.citySelectIndex] || cities[0] || { zoneId: 0, name: { en: "Zürich", zh: "苏黎世", de: "Zürich" } };
     saveHeroSelectId(chosen.id);
-    startNewGame(chosen.id, null, { openPrologue: true });
+    startNewGame(chosen.id, null, {
+      startZoneId: chosenCity.zoneId,
+      startSubDistrictId: chosenCity.shDistrictId || null,
+      startCityName: locText(chosenCity.name),
+      startInStreet: true
+    });
   }
 
   function updateHeroSelect() {
-    // 4 cols × 7 rows across all 26 Swiss Canton Heroes!
+    // 2 cols × 3 rows sleek Modern Human Urban Fighters Grid!
     const total = MYTHIC_HEROES.length;
+    const cols = total <= 6 ? 2 : 4;
     let idx = game.heroSelectIndex || 0;
     if (justPressed["ArrowLeft"] || justPressed["KeyA"]) {
       idx = (idx - 1 + total) % total;
@@ -1709,12 +1824,12 @@
       audio.sfxCursor();
     }
     if (justPressed["ArrowUp"] || justPressed["KeyW"]) {
-      idx = idx - 4 >= 0 ? idx - 4 : total - 1;
+      idx = idx - cols >= 0 ? idx - cols : total - 1;
       game.heroSelectIndex = idx;
       audio.sfxCursor();
     }
     if (justPressed["ArrowDown"] || justPressed["KeyS"]) {
-      idx = idx + 4 < total ? idx + 4 : idx % 4;
+      idx = idx + cols < total ? idx + cols : idx % cols;
       game.heroSelectIndex = idx;
       audio.sfxCursor();
     }
@@ -2287,7 +2402,7 @@
       spawnSlotKey: null,
       enemySkills,
       skillBadge,
-      skillCd: 38 + Math.floor(Math.random() * 44),
+      skillCd: 145 + Math.floor(Math.random() * 55),
       mpRegenTick: 0,
       enemyAvatarTimer: 0,
       enemyBladestormTimer: 0,
@@ -2751,7 +2866,7 @@
       }
     } else {
       p.x = Math.max(80, Math.min(zone.width - 80, zone.isParaglideZone ? Math.min(spawnX, 580) : spawnX));
-      p.z = zone.isIndoorPool ? 454 : zone.hasSwimmableLake ? 484 : 556;
+      p.z = zone.isUnderground ? 480 : zone.isIndoorPool ? 454 : zone.hasSwimmableLake ? 484 : 556;
       p.roadLayer = 0;
       p.roadWy = 0;
       p._lastOWX = p.x;
@@ -2877,13 +2992,20 @@
     } else {
       game.camX = Math.max(0, Math.min(zone.width - VIEW_W, p.x - VIEW_W / 2));
       game.isoCamX = p.x;
-      game.isoCamZ = Math.max(470, Math.min(610, p.z));
+      game.isoCamZ = Math.max(zone.isUnderground ? 355 : 470, Math.min(zone.isUnderground ? 730 : 610, p.z));
     }
     game.bannerTimer = 155;
     game.transitionAlpha = 0.75;
     game.hitstopTimer = 0;
     game.shakeTimer = 0;
     game.skillTarget = null;
+    if (game.player) {
+      game.player.invulnTimer = Math.max(game.player.invulnTimer || 0, 150);
+      game.player.stunTimer = 0;
+      game.player.dizzyTimer = 0;
+      game.player.rootTimer = 0;
+      game.player.slowTimer = 0;
+    }
 
     // Sync City-Authentic Weather (Sunny / Rainy / Snowy / Indoor) on city changes or Alpine peaks!
     const cityChanged = prevCity !== zone.city;
@@ -2908,9 +3030,10 @@
         { id: `ow_mb_${owDist.col}_${owDist.row}`, x: owDist.ox + 848, z: owDist.oz + 312, y: 0, floating: false, opened: false, bonkOffset: 0 }
       ];
       const isAirSpawnCrate = Boolean(isAirportDistrictCell && isAirportDistrictCell(owDist, ZONES[owDist.zoneId]));
+      // Place crates strictly on pedestrian sidewalks (NEVER inside bus, tram, or car traffic lanes!)
       game.crates = [
-        { id: uidCounter++, x: owDist.ox + 818, z: owDist.oz + 374, y: 0, hp: 16, maxHp: 16, hitShake: 0, kind: "crate" },
-        { id: uidCounter++, x: owDist.ox + (isAirSpawnCrate ? 330 : 462), z: owDist.oz + (isAirSpawnCrate ? 378 : 632), y: 0, hp: 16, maxHp: 16, hitShake: 0, kind: "crate" }
+        { id: uidCounter++, x: owDist.ox + 852, z: owDist.oz + 294, y: 0, hp: 16, maxHp: 16, hitShake: 0, kind: "crate" },
+        { id: uidCounter++, x: owDist.ox + (isAirSpawnCrate ? 330 : 444), z: owDist.oz + (isAirSpawnCrate ? 310 : 706), y: 0, hp: 16, maxHp: 16, hitShake: 0, kind: "crate" }
       ];
       game.airRings = [];
       game.sunOrbs = [];
@@ -3337,12 +3460,18 @@
     }
     let fx = x;
     let fy = y;
-    if (!isBanner && projectIso && y > 220) {
+    if (!isBanner && y > 220) {
       const wx = x + game.camX;
       const wz = Math.max(getWorldMinZ(), Math.min(getWorldMaxZ(), y + 72));
-      const pt = projectIso(wx, wz, 72, game.isoCamX || (game.player ? game.player.x : 640), game.isoCamZ || 556);
-      fx = pt.sx;
-      fy = Math.max(152, pt.sy);
+      if (isThree3DActive() && ThreeEngine) {
+        const pt3 = ThreeEngine.projectWorldToScreen(wx, 52, wz);
+        fx = pt3.sx;
+        fy = Math.max(152, pt3.sy);
+      } else if (projectIso) {
+        const pt = projectIso(wx, wz, 72, game.isoCamX || (game.player ? game.player.x : 640), game.isoCamZ || 556);
+        fx = pt.sx;
+        fy = Math.max(152, pt.sy);
+      }
     } else if (isBanner) {
       fy = Math.max(198, y);
     }
@@ -3361,6 +3490,10 @@
   }
 
   function projectCombatFxPoint(wx, wz, wy = 0) {
+    if (isThree3DActive() && ThreeEngine) {
+      const pt3 = ThreeEngine.projectWorldToScreen(wx, wy, wz);
+      return { x: pt3.sx, y: pt3.sy };
+    }
     if (game.cameraView === "iso45" && projectIso) {
       const pt = projectIso(wx, wz, wy, game.isoCamX || (game.player ? game.player.x : 640), game.isoCamZ || 556);
       return { x: pt.sx, y: pt.sy };
@@ -3463,25 +3596,6 @@
         color
       });
     }
-  }
-
-  function toggleCameraView() {
-    game.cameraView = game.cameraView === "classic" ? "iso45" : "classic";
-    if (audio && audio.sfxMenuMove) audio.sfxMenuMove();
-    const msg =
-      game.cameraView === "iso45"
-        ? locText({
-            en: "📐 45° 3D ISOMETRIC VIEW ACTIVE [0]",
-            de: "📐 45° 3D-ISOMETRIE AKTIV [0]",
-            zh: "📐 已切换 45° 3D 等角视角 [0]"
-          })
-        : locText({
-            en: "🎞️ CLASSIC 2.5D FRONT VIEW ACTIVE [0]",
-            de: "🎞️ KLASSISCHE 2.5D-FRONTANSICHT AKTIV [0]",
-            zh: "🎞️ 已切换经典 2.5D 正视角 [0]"
-          });
-    addFloatText(msg, VIEW_W / 2, 168, "#fde047");
-    return game.cameraView;
   }
 
   function triggerImpact(hitstop = 3, shakeFrames = 8, mag = 5) {
@@ -3701,12 +3815,16 @@
     const p = game.player;
     if (!p || !game.verticalPortals || game.verticalPortals.length === 0) return null;
     if (p.inWater || p.inFighterJet || p.inTank || p.isParagliding || p.isHydroflying || p.y > 42) return null;
+    const zCur = getActiveZone ? getActiveZone() : null;
+    const isSub = Boolean(zCur && (zCur.isUnderground || zCur.isSubScene));
+    const maxDx = isSub ? 96 : 64;
+    const maxDz = isSub ? 156 : 52;
     let best = null;
-    let bestDist = 72;
+    let bestDist = isSub ? 168 : 76;
     for (const vp of game.verticalPortals) {
       const dx = Math.abs(p.x - vp.x);
       const dz = Math.abs(p.z - vp.z);
-      if (dx <= 60 && dz <= 48) {
+      if (dx <= maxDx && dz <= maxDz) {
         const d = Math.hypot(dx, dz);
         if (d < bestDist) {
           bestDist = d;
@@ -4777,7 +4895,7 @@
     const zone = getActiveZone();
     const streetHover = isHoveringOnStreet(p, zone);
     if ((p.y > 12 && !streetHover) || p.inWater || (p.isParagliding && !streetHover) || p.ridingTramId) return null;
-    if (game.openWorldMode && !isSpecialArenaOpenWorld() && getDistrictByZoneId) {
+    if (game.openWorldMode && !isSpecialArenaOpenWorld() && !zone.isSubScene && getDistrictByZoneId) {
       const dist = (getExactCityCellAt && getExactCityCellAt(p.x, p.z)) || getDistrictByZoneId(game.zoneIndex);
       if (!dist || !zone.doors || zone.doors.length === 0) return null;
       const owDoors = getOpenWorldShopDoors
@@ -4795,9 +4913,17 @@
       }
       return bestDoor;
     }
-    if (p.z > 605) return null;
+    if (zone.isUnderground) {
+      if (p.z > 405) return null;
+      for (const door of zone.doors) {
+        if (Math.abs(p.x - door.x) <= 115) return door;
+      }
+      return null;
+    }
+    if (p.z > (zone.isSubScene ? 615 : 605)) return null;
+    const hitDx = zone.isSubScene ? 92 : 78;
     for (const door of zone.doors) {
-      if (Math.abs(p.x - door.x) <= 78) return door;
+      if (Math.abs(p.x - door.x) <= hitDx) return door;
     }
     return null;
   }
@@ -5048,11 +5174,20 @@
     // Disallow hopping onto an SBB Heavy-Rail Train from the street!
     if (tr.kind === "train") {
       if (audio && audio.sfxError) audio.sfxError();
+      const boardZ = ZONES[game.zoneIndex];
+      const boardCountry = (boardZ && boardZ.country) || "CH";
+      const isSwissTrain = boardCountry === "CH";
       addFloatText(
         locText({
-          en: "🚆 SBB TRAINS BOARD AT STATIONS ONLY — ENTER STATION [E]",
-          de: "🚆 SBB-ZÜGE NUR AM BAHNHOF EINSTEIGEN — BAHNHOF [E]",
-          zh: "🚆 瑞士火车仅限火车站内乘车 — 请进入车站 [E]"
+          en: isSwissTrain
+            ? "🚆 SBB TRAINS BOARD AT STATIONS ONLY — ENTER STATION [E]"
+            : "🚆 TRAINS & METRO BOARD AT STATIONS ONLY — ENTER STATION [E]",
+          de: isSwissTrain
+            ? "🚆 SBB-ZÜGE NUR AM BAHNHOF EINSTEIGEN — BAHNHOF [E]"
+            : "🚆 ZÜGE & U-BAHN NUR AM BAHNHOF EINSTEIGEN — STATION [E]",
+          zh: isSwissTrain
+            ? "🚆 瑞士火车仅限火车站内乘车 — 请进入车站 [E]"
+            : "🚆 列车与地铁仅限车站内乘车 — 请进入车站 [E]"
         }),
         VIEW_W / 2,
         166,
@@ -5060,14 +5195,21 @@
       );
       return false;
     }
-    // Strictly enforce Swiss Haltestelle boarding rule: NOBODY hops onto a tram/bus in the middle of the street!
+    // Strictly enforce transit stop boarding rule: NOBODY hops onto a moving tram/bus mid-street!
     if ((tr.kind === "tram" || tr.kind === "bus") && (!isVehicleAtStationStop || !isVehicleAtStationStop(tr))) {
       if (audio && audio.sfxError) audio.sfxError();
+      const stopZ = ZONES[game.zoneIndex];
+      const stopCountry = (stopZ && stopZ.country) || "CH";
+      const isDachStop = stopCountry === "CH" || stopCountry === "DE" || stopCountry === "AT";
       addFloatText(
         locText({
-          en: "🚋 WAIT AT THE TRAM STOP (HALTESTELLE) — BOARD ONLY WHEN STOPPED!",
+          en: isDachStop
+            ? "🚋 WAIT AT THE TRAM STOP (HALTESTELLE) — BOARD ONLY WHEN STOPPED!"
+            : "🚌 WAIT AT THE TRANSIT STOP — BOARD ONLY WHEN STOPPED!",
           de: "🚋 BITTE AN DER HALTESTELLE WARTEN — NUR IM STILLSTAND EINSTEIGEN!",
-          zh: "🚋 请在电车站台 (Haltestelle) 候车 — 仅限停靠车站时上车！"
+          zh: isDachStop
+            ? "🚋 请在电车站台 (Haltestelle) 候车 — 仅限停靠车站时上车！"
+            : "🚌 请在公交/电车站台候车 — 仅限停靠车站时上车！"
         }),
         VIEW_W / 2,
         166,
@@ -5157,22 +5299,37 @@
       p.z = safe.z;
       tr.waitTimer = Math.max(tr.waitTimer || 0, 75);
     }
-    // Keep chartered vehicles smoothly patrolling their arrival city lane instead of snapping off-screen!
+    // Keep chartered vehicles strictly on real painted rails/lanes at their arrival station (NEVER patrolling off-track!)
     if (tr && wasExpress) {
       const arrDist =
         (getExactCityCellAt && getExactCityCellAt(tr.x, tr.z)) ||
         (getDistrictAt && getDistrictAt(tr.x, tr.z));
       if (arrDist) {
+        const OW = window.ZCR;
+        if (tr.kind === "train" && OW && OW.getCellRailTopology) {
+          const rt = OW.getCellRailTopology(arrDist.col, arrDist.row, ZONES);
+          const hasEw = Boolean(rt && (rt.armW || rt.armE || rt.contE));
+          const hasNs = Boolean(rt && (rt.armN || rt.armS || rt.contS));
+          if (tr.axis === "z" && !hasNs && hasEw) tr.axis = "x";
+          else if (tr.axis === "x" && !hasEw && hasNs) tr.axis = "z";
+        } else if (tr.kind === "tram" && OW && OW.getCellTramTopology) {
+          const tt = OW.getCellTramTopology(arrDist.col, arrDist.row, ZONES);
+          const hasEw = Boolean(tt && (tt.armW || tt.armE));
+          const hasNs = Boolean(tt && (tt.armN || tt.armS));
+          if (tr.axis === "z" && !hasNs && hasEw) tr.axis = "x";
+          else if (tr.axis === "x" && !hasEw && hasNs) tr.axis = "z";
+        }
+        const laneOff = OW && OW.getLaneOffsetForKind ? OW.getLaneOffsetForKind(tr.kind, tr.axis, tr.dir || 1) : null;
         if (tr.axis === "x") {
-          tr.minPos = Math.min(tr.x - 180, arrDist.ox + 220);
-          tr.maxPos = Math.max(tr.x + 180, arrDist.ox + 1060);
-          tr.minPos = Math.max(220, tr.minPos);
-          tr.maxPos = Math.min(getCurOpenWorldW() - 220, tr.maxPos);
+          if (typeof laneOff === "number") tr.z = arrDist.oz + laneOff;
+          tr.minPos = Math.max(220, arrDist.ox + 260);
+          tr.maxPos = Math.min(getCurOpenWorldW() - 220, arrDist.ox + 1020);
+          tr.x = Math.max(tr.minPos, Math.min(tr.maxPos, tr.x));
         } else {
-          tr.minPos = Math.min(tr.z - 180, arrDist.oz + 220);
-          tr.maxPos = Math.max(tr.z + 180, arrDist.oz + 860);
-          tr.minPos = Math.max(220, tr.minPos);
-          tr.maxPos = Math.min(getCurOpenWorldH() - 220, tr.maxPos);
+          if (typeof laneOff === "number") tr.x = arrDist.ox + laneOff;
+          tr.minPos = Math.max(220, arrDist.oz + 260);
+          tr.maxPos = Math.min(getCurOpenWorldH() - 220, arrDist.oz + 780);
+          tr.z = Math.max(tr.minPos, Math.min(tr.maxPos, tr.z));
         }
       }
     }
@@ -5259,15 +5416,21 @@
     if (!p || game.mode !== "street" || (p.resurrectTimer || 0) > 0 || p.onLadder || p.inFighterJet || p.inWater) {
       return false;
     }
-    // 1. Currently driving a Mobility Car -> Park & step out onto the Swiss street ([G])!
+    // 1. Currently driving a Mobility / Hijacked GTA Car -> Park & step out onto the street ([G])!
     if (p.inMobilityCar) {
+      const gc = p.gtaCar;
       p.parkedMobility = {
         x: p.x,
         z: p.z,
         axis: p.mobilityAxis || "x",
-        dir: p.facing || 1
+        dir: p.facing || 1,
+        angle: gc ? gc.angle : undefined,
+        kind: gc ? gc.kind : "sedan",
+        bodyCol: gc ? gc.bodyCol : "#dc2626",
+        plate: gc ? gc.plate : "ZH"
       };
       p.inMobilityCar = false;
+      p.gtaCar = null;
       p.z = Math.min(getWorldMaxZ(), p.z + 28);
       p.vx = 0;
       p.vz = 0;
@@ -5390,9 +5553,13 @@
       return false;
     }
 
-    // 0. Currently driving or standing next to a parked Mobility Car -> Park / Re-enter via [G]!
+    // 0. Currently driving or standing next to a parked Car -> Park / Re-enter via [G]!
     if (p.inMobilityCar || (!p.microRide && p.parkedMobility && Math.hypot(p.x - p.parkedMobility.x, p.z - p.parkedMobility.z) <= 165)) {
       return toggleMobilityCarRental(false);
+    }
+    // 0b. GTA CAR HIJACKING: Standing near ANY civilian car/SUV/van -> Commandeer it via [G]!
+    if (game.openWorldMode && window.ZCR && window.ZCR.WebAAAGTA && window.ZCR.WebAAAGTA.tryHijackNearbyCar) {
+      if (window.ZCR.WebAAAGTA.tryHijackNearbyCar(game, window.ZCR, audio, addFloatText)) return true;
     }
 
     // 1. Currently riding PubliBike or Swiss E-Scooter -> Hop off / Leave immediately ([G])!
@@ -5597,11 +5764,19 @@
     p.supportY = 0;
     p.onLadder = false;
     p.activeLadder = null;
+    const azEnter = getActiveZone ? getActiveZone() : null;
     let resolvedDoorX = doorX;
     let resolvedEndZ = DOOR_THRESHOLD_Z;
     if (isSpecialArenaOpenWorld()) {
       const ac = getSpecialArenaConfig ? getSpecialArenaConfig() : null;
       resolvedEndZ = ac ? ac.wallZ - 6 : DOOR_THRESHOLD_Z;
+    } else if (!game.openWorldMode && azEnter && azEnter.isUnderground && targetType === "shop") {
+      // B1 Underground Shop: Walk smoothly STRAIGHT NORTH through the wide-open centered 3D sliding glass doorway (z=288 -> z=256)!
+      resolvedDoorX = doorObj && typeof doorObj.x === "number" ? doorObj.x : doorX;
+      resolvedEndZ = 256;
+    } else if (!game.openWorldMode && targetType === "shop" && doorObj && typeof doorObj.z === "number") {
+      resolvedDoorX = doorObj.x;
+      resolvedEndZ = doorObj.z - 6;
     } else if (game.openWorldMode && getDistrictByZoneId) {
       const owD = (getExactCityCellAt && getExactCityCellAt(p.x, p.z)) || getDistrictByZoneId(game.zoneIndex);
       if (owD) {
@@ -5638,7 +5813,7 @@
       startZ: p.z,
       endZ: resolvedEndZ,
       timer: 0,
-      totalTicks: 40,
+      totalTicks: (!game.openWorldMode && azEnter && azEnter.isUnderground && targetType === "shop") ? 28 : 40,
       onComplete: onComplete || null
     };
   }
@@ -5671,6 +5846,17 @@
     if (isSpecialArenaOpenWorld()) {
       const ac = getSpecialArenaConfig ? getSpecialArenaConfig() : null;
       resolvedStartZ = ac ? ac.wallZ - 2 : DOOR_THRESHOLD_Z;
+    } else if (!game.openWorldMode && zone && zone.isUnderground && targetType === "shop") {
+      // B1 Underground Shop Exit: Step smoothly OUT through the centered open sliding glass doors (z=264 -> z=324)!
+      resolvedDoorX = doorObj && typeof doorObj.x === "number" ? doorObj.x : doorX;
+      resolvedEndX = resolvedDoorX;
+      resolvedStartZ = 264;
+      safeEndZ = 324;
+    } else if (!game.openWorldMode && targetType === "shop" && doorObj && typeof doorObj.z === "number") {
+      resolvedDoorX = doorObj.x;
+      resolvedEndX = doorObj.x;
+      resolvedStartZ = doorObj.z;
+      safeEndZ = typeof doorObj.exitZ === "number" ? doorObj.exitZ : 494;
     } else if (game.openWorldMode && getDistrictByZoneId) {
       const owD = (getExactCityCellAt && getExactCityCellAt(p.x, p.z)) || getDistrictByZoneId(game.zoneIndex);
       if (owD) {
@@ -5724,7 +5910,7 @@
     } else if (zone) {
       game.camX = Math.max(0, Math.min(zone.width - VIEW_W, resolvedDoorX - VIEW_W * 0.45));
       game.isoCamX = resolvedDoorX;
-      game.isoCamZ = Math.max(470, Math.min(610, safeEndZ));
+      game.isoCamZ = Math.max(zone.isUnderground ? 355 : 470, Math.min(zone.isUnderground ? 730 : 610, safeEndZ));
     }
     game.transitionAlpha = Math.max(game.transitionAlpha || 0, 0.92);
     game.zoneGateCooldown = 36;
@@ -5816,7 +6002,7 @@
     } else if (destZone) {
       game.camX = Math.max(0, Math.min(destZone.width - VIEW_W, arriveX - VIEW_W * 0.45));
       game.isoCamX = arriveX;
-      game.isoCamZ = Math.max(470, Math.min(610, arriveZ));
+      game.isoCamZ = Math.max(destZone.isUnderground ? 355 : 470, Math.min(destZone.isUnderground ? 730 : 610, arriveZ));
     }
     game.transitionAlpha = 1.0;
     game.zoneGateCooldown = 36;
@@ -5827,7 +6013,7 @@
         : targetLevel < 0
         ? `🚇 ${destZone.shortName}`
         : `🏙️ ${destZone.shortName} (1F STREET)`;
-    addFloatText(arriveBanner, arriveX - game.camX, arriveZ - 115, targetLevel > 0 ? "#7dd3fc" : targetLevel < 0 ? "#fde047" : "#4ade80");
+    addFloatText(arriveBanner, VIEW_W * 0.5, 194, targetLevel > 0 ? "#7dd3fc" : targetLevel < 0 ? "#fde047" : "#4ade80");
 
     game.mode = "portal_anim";
     syncHeaderButtonStates();
@@ -6000,19 +6186,23 @@
       const dx = pa.doorX - pa.startX;
       const dz = pa.endZ - pa.startZ;
       if (Math.abs(dx) > 6 && walkU < 0.42) {
-        // Stage 1: Walk cleanly along sidewalk to center of open doorway facing exact approach direction
+        // Stage 1: Walk cleanly along concourse/sidewalk to center of open sliding glass doorway
         const s1 = walkU / 0.42;
         p.facing = getScreenFacingForDelta(dx, 0, p.facing);
+        p.vx = Math.sign(dx) * 3.0;
+        p.vz = 0;
         p.x = pa.startX + dx * s1;
         p.z = pa.startZ;
         p.scale = 1;
       } else {
-        // Stage 2: Turn directly into the open shop/station archway (Up-Left -1 in 45° Iso!) and stride inside!
+        // Stage 2: Turn directly into the open glass doorway (-Z) and walk smoothly straight inside!
         const s2 = Math.abs(dx) > 6 ? (walkU - 0.42) / 0.58 : walkU;
         p.facing = getScreenFacingForDelta(0, dz, -1);
+        p.vx = 0;
+        p.vz = Math.sign(dz || -1) * 3.4;
         p.x = pa.doorX;
         p.z = pa.startZ + dz * s2;
-        p.scale = 1 - s2 * 0.24;
+        p.scale = 1 - s2 * 0.14;
       }
       p._portalAlpha = walkU > 0.76 ? Math.max(0, 1 - (walkU - 0.76) / 0.24) : 1;
       game.transitionAlpha = Math.max(game.transitionAlpha || 0, u > 0.62 ? Math.min(1, (u - 0.62) / 0.36) : 0);
@@ -6047,6 +6237,11 @@
     const p = game.player;
     const curZone = getActiveZone();
     const targetZone = ZONES[opts.targetZoneId];
+    const subDistObj = opts.subDistrict || null;
+    const previewDest =
+      (opts.verticalLevel || 0) && buildSubLevelZone
+        ? buildSubLevelZone(targetZone, opts.verticalLevel, subDistObj)
+        : targetZone;
     const kind = opts.kind || "deploy";
     const isGate = kind === "gate_right" || kind === "gate_left";
     if (p) {
@@ -6068,6 +6263,7 @@
       inTicks: isGate ? 22 : 18,
       kind,
       targetZoneId: opts.targetZoneId,
+      subDistrict: subDistObj,
       verticalLevel: opts.verticalLevel || 0,
       speakArrival: Boolean(opts.speakArrival),
       spawnX: typeof opts.spawnX === "number" ? opts.spawnX : 180,
@@ -6083,7 +6279,7 @@
           : 180,
       arriveStartX: 180,
       arriveEndX: 180,
-      destZone: targetZone,
+      destZone: previewDest || targetZone,
       loaded: false
     };
     return true;
@@ -6120,7 +6316,8 @@
           st.loaded = true;
           const vLvl = st.verticalLevel || 0;
           const baseDest = ZONES[st.targetZoneId];
-          const destZ = vLvl && buildSubLevelZone ? buildSubLevelZone(baseDest, vLvl) : baseDest;
+          const destSub = st.subDistrict || null;
+          const destZ = vLvl && buildSubLevelZone ? buildSubLevelZone(baseDest, vLvl, destSub) : baseDest;
           const finalSpawnX =
             st.kind === "gate_right"
               ? 175
@@ -6134,7 +6331,11 @@
               ? Math.max(62, destZ.width - 62)
               : finalSpawnX;
           st.arriveEndX = finalSpawnX;
-          loadZone(st.targetZoneId, finalSpawnX, st.speakArrival, vLvl);
+          if (vLvl !== 0 && destSub) {
+            const resolvedSubId = (destSub.subDistrict && destSub.subDistrict.id) || destSub.id || null;
+            if (resolvedSubId) game._returnSubDistrictId = resolvedSubId;
+          }
+          loadZone(st.targetZoneId, finalSpawnX, st.speakArrival, vLvl, destSub);
           game.transitionAlpha = 1.0;
           game.zoneGateCooldown = 55;
           if (!game.openWorldMode || isSpecialArenaOpenWorld()) {
@@ -6148,7 +6349,7 @@
             }
             game.camX = Math.max(0, Math.min(Math.max(0, destZ.width - VIEW_W), p.x - VIEW_W * 0.46));
             game.isoCamX = Math.max(160, Math.min(destZ.width - 160, p.x));
-            game.isoCamZ = Math.max(470, Math.min(615, p.z - 16));
+            game.isoCamZ = Math.max(destZ && destZ.isUnderground ? 355 : 470, Math.min(destZ && destZ.isUnderground ? 730 : 615, p.z - 16));
           }
         }
       }
@@ -7126,6 +7327,10 @@
           vehicle.z = wp0.z;
           vehicle.axis = initAxis;
           vehicle.dir = initDir;
+          const initHead = initAxis === "x" ? (initDir >= 0 ? 0 : Math.PI) : (initDir >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+          vehicle.heading = initHead;
+          vehicle.renderHeading = initHead;
+          vehicle.trail = [{ x: vehicle.x, z: vehicle.z, h: initHead }];
           vehicle.waitTimer = 0;
 
           // Ensure no ambient vehicle overlaps our freshly boarded departure slot!
@@ -7535,6 +7740,10 @@
     vehicle.z = wp0.z;
     vehicle.axis = initAxis;
     vehicle.dir = initDir;
+    const initHeadSub = initAxis === "x" ? (initDir >= 0 ? 0 : Math.PI) : (initDir >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+    vehicle.heading = initHeadSub;
+    vehicle.renderHeading = initHeadSub;
+    vehicle.trail = [{ x: vehicle.x, z: vehicle.z, h: initHeadSub }];
     vehicle.waitTimer = 0;
     p.ridingTramId = vehicle.id;
     p.hiddenInTram = true;
@@ -7824,7 +8033,7 @@
 
   function leaveShopToStreet() {
     const p = game.player;
-    const zone = ZONES[game.zoneIndex];
+    const zone = getActiveZone();
     const shopId = game.shopState && game.shopState.shopId;
     const doorMatch = zone && zone.doors ? zone.doors.find((d) => d.shopId === shopId) : null;
     if (zone && zone.isSkiZone && p.skiGear && !p.inRobot && !p.isParagliding && !p.isHydroflying) {
@@ -7855,7 +8064,14 @@
       }
     }
     if (owDoorMatch || doorMatch) {
-      startPortalExit("shop", owDoorMatch ? owDoorMatch.x : doorMatch.x, owDoorMatch ? owDoorMatch.exitZ : (zone.hasSwimmableLake ? 545 : 552), showHintAfterExit, owDoorMatch);
+      const subExitZ = doorMatch && typeof doorMatch.exitZ === "number" ? doorMatch.exitZ : 494;
+      startPortalExit(
+        "shop",
+        owDoorMatch ? owDoorMatch.x : doorMatch.x,
+        owDoorMatch ? owDoorMatch.exitZ : zone.isSubScene ? subExitZ : zone.hasSwimmableLake ? 545 : 552,
+        showHintAfterExit,
+        owDoorMatch || doorMatch
+      );
     } else {
       audio.sfxDoor();
       game.mode = "street";
@@ -11018,7 +11234,9 @@
         addBubble(bQuote, e, 70, true);
       } else {
         const localProf = audio.getCityVoiceProfile(zone.city, zone);
-        let quotePool = KO_QUOTES;
+        const isSwissKoZone = !zone || !zone.country || zone.country === "CH";
+        const INTL_KO_QUOTES = ["BARF!", "OUCH!!", "NO WAY!!", "MY PRIDE!!", "CALL AN AMBULANCE...", "TIMBER!!"];
+        let quotePool = isSwissKoZone ? KO_QUOTES : INTL_KO_QUOTES;
         if (e.isMotoGang && MOTO_KO_QUOTES) quotePool = MOTO_KO_QUOTES;
         else if (e.isHydroflying && HYDRO_KO_QUOTES) quotePool = HYDRO_KO_QUOTES;
         else if (e.inWater) quotePool = WATER_KO_QUOTES;
@@ -11502,7 +11720,7 @@
         return;
       }
       if (game.openWorldMode && updateOpenWorldTrams && Array.isArray(game.openWorldTrams)) {
-        updateOpenWorldTrams(game.openWorldTrams, p, audio, null, game.enemies, game.summons);
+        updateOpenWorldTrams(game.openWorldTrams, p, audio, null, game.enemies, game.summons, game.civVehicles);
       }
       rt.phaseTick++;
 
@@ -11621,7 +11839,7 @@
         return;
       }
       if (game.openWorldMode && updateOpenWorldTrams && Array.isArray(game.openWorldTrams)) {
-        updateOpenWorldTrams(game.openWorldTrams, p, audio, null, game.enemies, game.summons);
+        updateOpenWorldTrams(game.openWorldTrams, p, audio, null, game.enemies, game.summons, game.civVehicles);
       }
       af.phaseTick++;
 
@@ -11757,7 +11975,7 @@
     if (game.openWorldMode && game.openWorldRegaFlight) {
       const rf = game.openWorldRegaFlight;
       if (updateOpenWorldTrams && Array.isArray(game.openWorldTrams)) {
-        updateOpenWorldTrams(game.openWorldTrams, p, audio, null, game.enemies, game.summons);
+        updateOpenWorldTrams(game.openWorldTrams, p, audio, null, game.enemies, game.summons, game.civVehicles);
       }
       if (justPressed["Space"]) {
         rf.x = rf.targetX;
@@ -11925,6 +12143,9 @@
     if (game.openWorldMode && syncAndUpdateOpenWorldTraffic) {
       syncAndUpdateOpenWorldTraffic(game.civVehicles, ZONES, p, game.openWorldTrams, game.pedestrians, game.enemies, game.summons, performance.now());
     }
+    if (game.openWorldMode && window.ZCR && window.ZCR.WebAAAGTA && window.ZCR.WebAAAGTA.tickGTASystems) {
+      window.ZCR.WebAAAGTA.tickGTASystems(game, window.ZCR, audio, performance.now());
+    }
     if (!game.openWorldMode && Array.isArray(game.pedestrians) && game.pedestrians.length > 0) {
       for (const pd of game.pedestrians) {
         if (pd.pauseTimer > 0) {
@@ -11969,7 +12190,7 @@
 
     // Tick Live Open-World 3D Street Fleet & Segregated SBB Rail (with Pedestrian Braking + Vehicle Anti-Collision!)
     if (game.openWorldMode && updateOpenWorldTrams && Array.isArray(game.openWorldTrams)) {
-      updateOpenWorldTrams(game.openWorldTrams, p, audio, game.openWorldExpressRide, game.enemies, game.summons);
+      updateOpenWorldTrams(game.openWorldTrams, p, audio, game.openWorldExpressRide, game.enemies, game.summons, game.civVehicles);
       if (p.ridingTramId) {
         const activeTram = game.openWorldTrams.find((t) => t.id === p.ridingTramId);
         if (!activeTram) {
@@ -12487,9 +12708,11 @@
       return;
     }
 
-    // [0] Shortcut: Toggle 45° 3D Isometric View <-> Classic 2.5D Front View (same live scene, safe from WASD misclicks!)
-    if (justPressed["Digit0"]) {
-      toggleCameraView();
+    // [ / ] / \ Shortcuts: Orbit & Reset 3D Camera Angle smoothly!
+    if (isThree3DActive() && ThreeEngine) {
+      if (keys["BracketLeft"]) ThreeEngine.orbitBy(-0.04, 0);
+      if (keys["BracketRight"]) ThreeEngine.orbitBy(0.04, 0);
+      if (justPressed["Backslash"]) ThreeEngine.resetOrbit();
     }
     // [F] Shortcut: Enter / Exit Piloted Zürich Robot!
     if (justPressed["KeyF"]) {
@@ -12657,7 +12880,13 @@
     const interactPressed = !p.onLadder && (justPressed["KeyE"] || justPressed["Enter"]);
 
     // 0a. VERTICAL SCENE PORTALS (CLIMB UP LADDER/STAIRS TO UPPER FLOOR OR DESCEND STAIRS/MANHOLE TO UNDERGROUND)!
-    if (!p.onLadder && nearVPortal && p.stunTimer <= 0 && p.rootTimer <= 0) {
+    const doorStrictlyCloser = Boolean(
+      nearDoor &&
+      nearVPortal &&
+      !zone.isSubScene &&
+      Math.hypot(p.x - nearDoor.x, p.z - nearDoor.z) <= Math.hypot(p.x - nearVPortal.x, p.z - nearVPortal.z) + 22
+    );
+    if (!p.onLadder && nearVPortal && !doorStrictlyCloser && p.stunTimer <= 0 && p.rootTimer <= 0) {
       const canAutoDir = (p.vPortalCooldown || 0) <= 0;
       const centeredOnPortal = Math.abs(p.x - nearVPortal.x) <= 32 && Math.abs(p.z - nearVPortal.z) <= 22;
       const wantStairsUp =
@@ -12668,10 +12897,11 @@
         !nearElev &&
         !nearFox &&
         (interactPressed || (canAutoDir && centeredOnPortal && (justPressed["ArrowUp"] || justPressed["KeyW"])));
-      const wantLadderUpByE = nearVPortal.dir === "up" && nearVPortal.style === "ladder" && interactPressed;
+      const wantLadderUpByE = nearVPortal.dir === "up" && nearVPortal.style === "ladder" && !doorStrictlyCloser && interactPressed;
       const wantGoDown =
         nearVPortal.dir === "down" &&
         !nearTransit &&
+        !doorStrictlyCloser &&
         (interactPressed || (canAutoDir && centeredOnPortal && (justPressed["ArrowDown"] || justPressed["KeyS"])));
       if (wantStairsUp || wantLadderUpByE || wantGoDown) {
         startVerticalPortalTransition(nearVPortal);
@@ -13167,6 +13397,18 @@
       if (keys["ArrowUp"] || keys["KeyW"]) inputDz -= 1;
       if (keys["ArrowDown"] || keys["KeyS"]) inputDz += 1;
       hasKeyboardMove = inputDx !== 0 || inputDz !== 0;
+      if (hasKeyboardMove && isThree3DActive() && ThreeEngine) {
+        // Rotate WASD movement smoothly ONLY by manual user 3D orbit offset so BOTH Classic View & 45° Iso View feel 100% natural!
+        const cs = ThreeEngine.getCameraState();
+        const dYaw = cs ? (cs.userOrbitYaw || 0) : 0;
+        if (Math.abs(dYaw) > 0.04) {
+          const cY = Math.cos(dYaw), sY = Math.sin(dYaw);
+          const rx = inputDx * cY + inputDz * sY;
+          const rz = -inputDx * sY + inputDz * cY;
+          inputDx = rx;
+          inputDz = rz;
+        }
+      }
       if (hasKeyboardMove) {
         game.clickMoveTarget = null;
         if (!game.mapPanDragging && !game.mapPanMinimapDrag && (Math.abs(game.mapPanX || 0) > 1 || Math.abs(game.mapPanZ || 0) > 1)) {
@@ -13340,22 +13582,24 @@
         const moveSpd = canSprint ? baseSpd * 1.35 : baseSpd;
 
         if (p.inMobilityCar) {
-          const curHw = game.openWorldMode && getHighwayAt ? getHighwayAt(p.x, p.z, p.roadLayer || 0) : null;
-          const hwMult = curHw && curHw.isOpenAutobahn ? 1.38 : 1.0;
-          p.vx = inputDx * baseSpd * hwMult;
-          p.vz = inputDz * (baseSpd * 0.84 * hwMult);
-          if (inputDx !== 0 && Math.abs(inputDx) >= Math.abs(inputDz)) {
-            p.mobilityAxis = "x";
-            p.facing = inputDx;
-          } else if (inputDz !== 0) {
-            p.mobilityAxis = "z";
-            p.facing = inputDz;
-          }
-          p.state = inputDx !== 0 || inputDz !== 0 ? "walk" : "idle";
-          if (justPressed["Space"]) {
-            if (audio.sfxTramBell) audio.sfxTramBell();
-            else audio.sfxCursor();
-            addFloatText("📯 BEEP BEEP!", p.x - game.camX, p.z - 86, "#fde047");
+          if (game.openWorldMode && window.ZCR && window.ZCR.WebAAAGTA && window.ZCR.WebAAAGTA.updatePlayerDrivePhysics) {
+            window.ZCR.WebAAAGTA.updatePlayerDrivePhysics(game, keys, window.ZCR, audio, addFloatText);
+            p.vx = 0;
+            p.vz = 0;
+            p.state = p.gtaCar && Math.abs(p.gtaCar.speed) > 0.3 ? "walk" : "idle";
+          } else {
+            const curHw = game.openWorldMode && getHighwayAt ? getHighwayAt(p.x, p.z, p.roadLayer || 0) : null;
+            const hwMult = curHw && curHw.isOpenAutobahn ? 1.38 : 1.0;
+            p.vx = inputDx * baseSpd * hwMult;
+            p.vz = inputDz * (baseSpd * 0.84 * hwMult);
+            if (inputDx !== 0 && Math.abs(inputDx) >= Math.abs(inputDz)) {
+              p.mobilityAxis = "x";
+              p.facing = inputDx;
+            } else if (inputDz !== 0) {
+              p.mobilityAxis = "z";
+              p.facing = inputDz;
+            }
+            p.state = inputDx !== 0 || inputDz !== 0 ? "walk" : "idle";
           }
         } else if (p.inFighterJet || p.isParagliding || p.isHydroflying) {
           p.vx += (inputDx * moveSpd - p.vx) * (p.inFighterJet ? 0.26 : 0.2);
@@ -13850,45 +14094,83 @@
 
     if ((game.zoneGateCooldown || 0) > 0) game.zoneGateCooldown--;
 
-    // Unified Smooth City-Archway Gate Transitions (for Special Arenas & 2F/B1 corridors — Open World cities walk seamlessly with ZERO fades!)
+    // Unified Smooth City-Archway & Connected Underpass Gate Transitions (Special Arenas & B1 Underpasses / Alpine Ridges!)
+    const canGateRight =
+      (zone.walkRight !== null && zone.walkRight !== undefined) ||
+      Boolean(zone.isUnderground && zone.walkRightSub && zone.walkRightSub.id);
+    const canGateLeft =
+      (zone.walkLeft !== null && zone.walkLeft !== undefined) ||
+      Boolean(zone.isUnderground && zone.walkLeftSub && zone.walkLeftSub.id);
+
     if (
-      (!game.openWorldMode || isSpecialArenaOpenWorld()) &&
+      (!game.openWorldMode || isSpecialArenaOpenWorld() || zone.isUnderground) &&
       (game.zoneGateCooldown || 0) <= 0 &&
-      zone.walkRight !== null &&
-      zone.walkRight !== undefined &&
+      canGateRight &&
       !p.inWater &&
       ((p.x >= zone.width - 68 && inputDx > 0) ||
         (p.x >= zone.width - 148 && (justPressed["KeyE"] || justPressed["Enter"])))
     ) {
-      startSceneTransition({
-        targetZoneId: zone.walkRight,
-        spawnX: 175,
-        verticalLevel: game.verticalLevel || 0,
-        speakArrival: false,
-        kind: "gate_right"
-      });
+      if (zone.walkRight !== null && zone.walkRight !== undefined) {
+        startSceneTransition({
+          targetZoneId: zone.walkRight,
+          spawnX: 175,
+          verticalLevel: game.verticalLevel || 0,
+          speakArrival: false,
+          kind: "gate_right"
+        });
+      } else if (zone.walkRightSub && zone.walkRightSub.id) {
+        const nextCell =
+          window.ZCR && window.ZCR.getCitySubDistrictById
+            ? window.ZCR.getCitySubDistrictById(zone.parentZoneId !== undefined ? zone.parentZoneId : game.zoneIndex, zone.walkRightSub.id)
+            : null;
+        startSceneTransition({
+          targetZoneId: zone.parentZoneId !== undefined ? zone.parentZoneId : game.zoneIndex,
+          subDistrict: nextCell || { id: zone.walkRightSub.id, shortLabel: zone.walkRightSub.name },
+          spawnX: 175,
+          verticalLevel: game.verticalLevel || -1,
+          speakArrival: false,
+          kind: "gate_right"
+        });
+      }
       return;
     }
 
     if (
-      (!game.openWorldMode || isSpecialArenaOpenWorld()) &&
+      (!game.openWorldMode || isSpecialArenaOpenWorld() || zone.isUnderground) &&
       (game.zoneGateCooldown || 0) <= 0 &&
-      zone.walkLeft !== null &&
-      zone.walkLeft !== undefined &&
+      canGateLeft &&
       !p.inWater &&
       ((p.x <= 68 && inputDx < 0) ||
         (p.x <= 148 && (justPressed["KeyE"] || justPressed["Enter"])))
     ) {
-      const prevId = zone.walkLeft;
-      const vLvl = game.verticalLevel || 0;
-      const targetPrev = vLvl && buildSubLevelZone ? buildSubLevelZone(ZONES[prevId], vLvl) : ZONES[prevId];
-      startSceneTransition({
-        targetZoneId: prevId,
-        spawnX: Math.max(175, targetPrev.width - 175),
-        verticalLevel: vLvl,
-        speakArrival: false,
-        kind: "gate_left"
-      });
+      if (zone.walkLeft !== null && zone.walkLeft !== undefined) {
+        const prevId = zone.walkLeft;
+        const vLvl = game.verticalLevel || 0;
+        const targetPrev = vLvl && buildSubLevelZone ? buildSubLevelZone(ZONES[prevId], vLvl) : ZONES[prevId];
+        startSceneTransition({
+          targetZoneId: prevId,
+          spawnX: Math.max(175, targetPrev.width - 175),
+          verticalLevel: vLvl,
+          speakArrival: false,
+          kind: "gate_left"
+        });
+      } else if (zone.walkLeftSub && zone.walkLeftSub.id) {
+        const baseZId = zone.parentZoneId !== undefined ? zone.parentZoneId : game.zoneIndex;
+        const prevCell =
+          window.ZCR && window.ZCR.getCitySubDistrictById
+            ? window.ZCR.getCitySubDistrictById(baseZId, zone.walkLeftSub.id)
+            : null;
+        const subArg = prevCell || { id: zone.walkLeftSub.id, shortLabel: zone.walkLeftSub.name };
+        const targetPrev = buildSubLevelZone ? buildSubLevelZone(ZONES[baseZId], game.verticalLevel || -1, subArg) : zone;
+        startSceneTransition({
+          targetZoneId: baseZId,
+          subDistrict: subArg,
+          spawnX: Math.max(175, targetPrev.width - 175),
+          verticalLevel: game.verticalLevel || -1,
+          speakArrival: false,
+          kind: "gate_left"
+        });
+      }
       return;
     }
 
@@ -13981,7 +14263,9 @@
         }
       }
       const targetIsoX = Math.max(160, Math.min(zone.width - 160, p.x + (game.mapPanX || 0)));
-      const targetIsoZ = Math.max(440, Math.min(640, p.z - 16 + (game.mapPanZ || 0)));
+      const minIsoZ = zone.isUnderground ? 355 : 440;
+      const maxIsoZ = zone.isUnderground ? 730 : 640;
+      const targetIsoZ = Math.max(minIsoZ, Math.min(maxIsoZ, p.z - 16 + (game.mapPanZ || 0)));
       if (!Number.isFinite(game.isoCamX)) game.isoCamX = targetIsoX;
       if (!Number.isFinite(game.isoCamZ)) game.isoCamZ = targetIsoZ;
       const arenaLerp = game.mapPanDragging ? 0.52 : 0.16;
@@ -16973,17 +17257,24 @@
     drawRect(ctx, 0, 0, VIEW_W, 64, "rgba(9, 13, 22, 0.93)");
     drawRect(ctx, 0, 64, VIEW_W, 2, "#334155");
 
-    // 1. Hero Canton Flag + Skill Level Pill (Pulses Radiant Gold on Level Up!)
+    // 1. Modern Human Fighter Portrait Badge + Level Pill (NO Legacy Canton Shield Flag!)
     const lvGlow = (p.levelUpTimer || 0) > 0;
     const lvBg = lvGlow ? "#ca8a04" : ultOn ? "#581c87" : "#1e3a8a";
     const lvBorder = lvGlow ? "#ffffff" : ultOn ? "#4ade80" : "#fde047";
     drawRoundedBox(ctx, 10, 10, 92, 44, 8, lvBg, lvBorder, lvGlow ? 3.2 : 2);
-    if (p.cantonCode && drawCantonFlag) {
-      drawCantonFlag(ctx, p.cantonCode, 15, 14, 24);
-      drawCrispText(ctx, `LV.${p.level}`, 68, 31, { size: lvGlow ? 16.5 : 15.5, align: "center", color: lvGlow ? "#ffffff" : "#fde047" });
-    } else {
-      drawCrispText(ctx, `LV.${p.level}`, 56, 30, { size: lvGlow ? 18.5 : 17.5, align: "center", color: lvGlow ? "#ffffff" : "#fde047" });
-    }
+    // Clean Modern Human Avatar Head + Jacket Shoulders!
+    ctx.save();
+    ctx.beginPath(); ctx.arc(27, 26, 11.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#0f172a"; ctx.fill();
+    ctx.strokeStyle = p.accent || "#38bdf8"; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = p.shirt || "#1d4ed8";
+    ctx.beginPath(); ctx.arc(27, 36, 9, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = p.skin || "#f3c7a6";
+    ctx.beginPath(); ctx.arc(27, 23.5, 5.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = p.hair || "#1e293b";
+    ctx.beginPath(); ctx.arc(27, 21.5, 5.4, Math.PI, 0); ctx.fill();
+    ctx.restore();
+    drawCrispText(ctx, `LV.${p.level}`, 68, 31, { size: lvGlow ? 16.5 : 15.5, align: "center", color: lvGlow ? "#ffffff" : "#fde047" });
     drawRect(ctx, 18, 42, 76, 6, "#090d16");
     drawRect(ctx, 18, 42, Math.round(76 * Math.min(1, p.xp / p.xpNext)), 6, "#38bdf8");
 
@@ -17089,13 +17380,13 @@
       drawRoundedBox(ctx, sx, 9, 108, 46, 8, bg, border, isUltSlotActive || (isPassive && unlocked) ? 2.5 : 2);
       const rawName = locText(sk.name);
       const cleanName = rawName.replace(/\(.*\)/, "").trim();
-      const shortTitle = `${idx + 1}:${cleanName.length > 9 ? cleanName.slice(0, 8) + "…" : cleanName}`;
+      const shortTitle = `${idx + 1}:${cleanName.length > 11 ? cleanName.slice(0, 10) + "…" : cleanName}`;
       drawCrispText(ctx, shortTitle, sx + 54, 27, {
-        size: 12.2,
+        size: 11.4,
         align: "center",
         color: !unlocked ? "#64748b" : isPassive ? "#86efac" : isUltSlotActive ? "#4ade80" : "#ffffff",
         outline: null,
-        maxWidth: 98
+        maxWidth: 100
       });
 
       let subLabel = isPassive ? t("hudPassiveAuto") : `${reqMp} MP`;
@@ -17562,7 +17853,11 @@
 
     // LIVE VERTICAL FLOOR INDICATOR (2F UPPER ROOFTOP / 1F STREET / B1 UNDERGROUND)!
     const baseZ = ZONES[game.zoneIndex];
-    const vSpec = zoneSupportsVerticalScenes ? zoneSupportsVerticalScenes(baseZ) : null;
+    const activeOwSub =
+      game.openWorldMode && p && getExactCityCellAt
+        ? (getExactCityCellAt(p.x, p.z) || {}).subDistrict || null
+        : null;
+    const vSpec = zoneSupportsVerticalScenes ? zoneSupportsVerticalScenes(baseZ, activeOwSub) : null;
     if (vSpec && (vSpec.hasUpper || vSpec.hasUnderground)) {
       const vLvl = game.verticalLevel || 0;
       const fBg =
@@ -17572,16 +17867,28 @@
           ? "rgba(120, 53, 15, 0.92)"
           : "rgba(15, 23, 42, 0.86)";
       const fBorder = vLvl > 0 ? "#38bdf8" : vLvl < 0 ? "#facc15" : "#64748b";
+      const b1Tag =
+        vSpec.underKind === "server_under"
+          ? locText({ en: "▼ B1 AI TUNNEL", zh: "▼ B1 地下机房", de: "▼ B1 KI-TUNNEL" })
+          : vSpec.underKind === "vault"
+          ? locText({ en: "▼ B1 VAULT", zh: "▼ B1 金库", de: "▼ B1 TRESOR" })
+          : vSpec.underKind === "catacomb"
+          ? locText({ en: "▼ B1 CRYPT", zh: "▼ B1 地宫", de: "▼ B1 KRYPTA" })
+          : vSpec.underKind === "cavern"
+          ? locText({ en: "▼ B1 CAVERN", zh: "▼ B1 洞窟", de: "▼ B1 HÖHLE" })
+          : locText({ en: "▼ B1 METRO", zh: "▼ B1 地下", de: "▼ B1 PASSAGE" });
       const fText =
         vLvl > 0
           ? locText({ en: "🏢 2F UPPER FLOOR  •  ▼ 1F STREET", zh: "🏢 2F 高层天台  •  ▼ 1F 街道", de: "🏢 2F OBERGESCHOSS • ▼ 1F STRASSE" })
           : vLvl < 0
           ? locText({ en: "🚇 B1 UNDERGROUND  •  ▲ 1F STREET", zh: "🚇 B1 地下空间  •  ▲ 1F 街道", de: "🚇 B1 UNTERGRUND • ▲ 1F STRASSE" })
           : vSpec.hasUpper && vSpec.hasUnderground
-          ? locText({ en: "🏙️ 1F STREET  •  ▲ 2F LADDER/STAIRS  ▼ B1", zh: "🏙️ 1F 街道  •  ▲ 2F 梯子/楼梯  ▼ B1 地下", de: "🏙️ 1F STRASSE • ▲ 2F DACH  ▼ B1" })
-          : locText({ en: "🏙️ 1F STREET  •  ▼ B1 CAVERN", zh: "🏙️ 1F 街道  •  ▼ B1 地下洞窟", de: "🏙️ 1F STRASSE • ▼ B1 UNTERGRUND" });
-      drawRoundedBox(ctx, VIEW_W - 298, 136, 286, 26, 7, fBg, fBorder, 1.8);
-      drawCrispText(ctx, fText, VIEW_W - 155, 153, {
+          ? locText({ en: `🏙️ 1F STREET  •  ▲ 2F  ${b1Tag}`, zh: `🏙️ 1F 街道  •  ▲ 2F  ${b1Tag}`, de: `🏙️ 1F STRASSE • ▲ 2F  ${b1Tag}` })
+          : vSpec.hasUpper
+          ? locText({ en: "🏙️ 1F STREET  •  ▲ 2F ROOFTOP", zh: "🏙️ 1F 街道  •  ▲ 2F 天台", de: "🏙️ 1F STRASSE • ▲ 2F DACH" })
+          : locText({ en: `🏙️ 1F STREET  •  ${b1Tag}`, zh: `🏙️ 1F 街道  •  ${b1Tag}`, de: `🏙️ 1F STRASSE • ${b1Tag}` });
+      drawRoundedBox(ctx, VIEW_W - 298, 140, 286, 26, 7, fBg, fBorder, 1.8);
+      drawCrispText(ctx, fText, VIEW_W - 155, 157, {
         size: 11.2,
         align: "center",
         family: FONT_MONO,
@@ -17648,7 +17955,7 @@
         color: "#fef08a",
         outline: null
       });
-    } else if (game.openWorldMode && p && (p.inMobilityCar || p.microRide || game.selfDriveNav)) {
+    } else if (game.openWorldMode && p && (p.inMobilityCar || p.microRide || game.selfDriveNav) && !(p.inMobilityCar && p.gtaCar && isThree3DActive() && !game.selfDriveNav)) {
       // LIVE SELF-DRIVE RENTAL STATUS, AUTOBAHN SHIELD & GPS ROUTE PILL (MOBILITY CAR / PUBLIBIKE / E-SCOOTER)!
       const nav = game.selfDriveNav;
       const curHw = getHighwayAt ? getHighwayAt(p.x, p.z, p.roadLayer || 0) : null;
@@ -17688,14 +17995,22 @@
       const curHw = getHighwayAt(p.x, p.z, p.roadLayer || 0);
       if (curHw && curHw.isOpenAutobahn) {
         const regMetaHw = getOpenWorldRegionMeta ? getOpenWorldRegionMeta(p.x, p.z) : null;
-        const hwPrefix = curHw.usStyle
-          ? "CALIFORNIA FREEWAY"
+        const hwCodeU = String(curHw.code || "").toUpperCase();
+        const isBayHw = isBayAreaOpenWorld && isBayAreaOpenWorld();
+        const isHawaiiHw = /^H-?\d/.test(hwCodeU) || (regMetaHw && regMetaHw.zoneId === 158);
+        const isCanadaHw = regMetaHw && (regMetaHw.country === "CA" || regMetaHw.zoneId === 37 || regMetaHw.zoneId === 38);
+        const hwPrefix = isCanadaHw
+          ? `${(regMetaHw && regMetaHw.cityName) || "CANADA"} EXPRESSWAY`
+          : isHawaiiHw
+          ? "HAWAIʻI INTERSTATE"
+          : curHw.usStyle
+          ? (isBayHw ? "CALIFORNIA FREEWAY" : "US INTERSTATE")
           : regMetaHw && regMetaHw.isWorldCity
           ? `${regMetaHw.cityName} EXPRESSWAY`
           : "SWISS AUTOBAHN";
-        const hwTxt = curHw.usStyle
+        const hwTxt = curHw.usStyle && !isCanadaHw
           ? `🛣️ ${hwPrefix} ${curHw.code}  •  ${curHw.speedMph || 65} MPH  •  ${curHw.axis === "x" ? curHw.destEW : curHw.destNS}`
-          : `🛣️ ${hwPrefix} ${curHw.code}  •  ${curHw.speedKmh} km/h  •  ${curHw.axis === "x" ? curHw.destEW : curHw.destNS}`;
+          : `🛣️ ${hwPrefix} ${curHw.code}  •  ${curHw.speedKmh || 100} km/h  •  ${curHw.axis === "x" ? curHw.destEW : curHw.destNS}`;
         const pw = Math.min(820, Math.max(420, hwTxt.length * 7.8 + 34));
         drawRoundedBox(ctx, (VIEW_W - pw) * 0.5, 136, pw, 30, 8, curHw.usStyle ? "rgba(4, 106, 56, 0.94)" : "rgba(21, 128, 61, 0.93)", "#f8fafc", 2.0);
         drawCrispText(ctx, hwTxt, VIEW_W * 0.5, 155, {
@@ -17921,11 +18236,12 @@
     const toLbl =
       (active.targetSubDistrict && active.targetSubDistrict.shortLabel) ||
       (toZ ? (getZoneShortName ? getZoneShortName(toZ) : toZ.shortName) : "SWITZERLAND");
+    const isBayRide = Boolean(isBayAreaOpenWorld && isBayAreaOpenWorld());
     const titlePrefix = isRega
       ? locText({
-          en: "🚁 REGA 1414 AIR-RESCUE",
-          de: "🚁 REGA 1414 LUFTRETTUNG",
-          zh: "🚁 瑞士瑞嘉 1414 空中救援"
+          en: isBayRide ? "🚁 BAY AREA AIR-EXPRESS" : "🚁 REGA 1414 AIR-RESCUE",
+          de: isBayRide ? "🚁 BAY AREA AIR-EXPRESS" : "🚁 REGA 1414 LUFTRETTUNG",
+          zh: isBayRide ? "🚁 旧金山湾区直升机快线" : "🚁 瑞士瑞嘉 1414 空中救援"
         })
       : isShRide
       ? active.targetZoneId === 24
@@ -17935,6 +18251,14 @@
             zh: "🚄 上海磁浮 431 / 地铁快线"
           })
         : (cityRideMeta && cityRideMeta.title) || `🚇 ${(toZ && toZ.city) || "CITY"} METRO EXPRESS`
+      : isBayRide
+      ? locText({
+          en: "🚄 CALTRAIN / BART BAY AREA EXPRESS",
+          de: "🚄 CALTRAIN / BART BAY AREA EXPRESS",
+          zh: "🚄 旧金山湾区 CALTRAIN / BART 快线"
+        })
+      : !isSwissBanner
+      ? `🚆 ${(toZ && toZ.city) || "CITY"} REGIONAL EXPRESS`
       : locText({
           en: "🎬 SBB PANORAMIC EXPRESS",
           de: "🎬 SBB PANORAMA-EXPRESS",
@@ -17946,7 +18270,7 @@
       outline: null
     });
 
-    // Live Passing Scenery Subtitle (Exact City / Alpine Peak / Swiss Lake / Countryside Biome!)
+    // Live Passing Scenery Subtitle (Exact City / Alpine Peak / Swiss Lake / Bay Area / World City Biome!)
     const p = game.player;
     const exactCell = p && getExactCityCellAt ? getExactCityCellAt(p.x, p.z) : null;
     let vistaText;
@@ -17954,7 +18278,7 @@
       const cz = ZONES[exactCell.zoneId];
       const cName = (exactCell.subDistrict && exactCell.subDistrict.shortLabel) || (getZoneShortName ? getZoneShortName(cz) : cz.shortName);
       const wInfo = window.ZCR && window.ZCR.getDistrictWaterInfo ? window.ZCR.getDistrictWaterInfo(cz, exactCell) : null;
-      const suffix = wInfo ? ` • 🌊 ${wInfo.name}` : cz.isMountainZone ? " • 🏔️ SWISS ALPS" : "";
+      const suffix = wInfo ? ` • 🌊 ${wInfo.name}` : cz.isMountainZone ? (isBayRide ? " • ⛰️ SIERRA / BAY HILLS" : " • 🏔️ SWISS ALPS") : "";
       vistaText = locText({
         en: `📍 PASSING: ${cName} (${cz.city})${suffix}`,
         de: `📍 VORBEIFAHRT: ${cName} (${cz.city})${suffix}`,
@@ -17967,6 +18291,14 @@
         : active.targetZoneId === 24
         ? "🚄 SHANGHAI METROPOLIS • 黄浦江 / 外环 / 中环 / 内环高架"
         : `🚇 ${(toZ && toZ.city) || "CITY"} METRO • ${(cityRideMeta && cityRideMeta.agency) || "EXPRESS TRANSIT"}`;
+    } else if (isBayRide) {
+      vistaText = locText({
+        en: "🌉 SCENIC VIEW: SAN FRANCISCO BAY, SILICON VALLEY & GOLDEN CALIFORNIA HILLS",
+        de: "🌉 PANORAMA: SAN FRANCISCO BAY, SILICON VALLEY & KALIFORNISCHE HÜGEL",
+        zh: "🌉 全景风光: 旧金山湾、硅谷科技走廊与加州金色山丘"
+      });
+    } else if (!isSwissBanner) {
+      vistaText = `🚆 ${(toZ && toZ.city) || "METRO"} EXPRESS CORRIDOR • ${fromLbl} ➔ ${toLbl}`;
     } else {
       const rRow = p ? Math.floor(p.z / (OPEN_WORLD_TILE_H || 1040)) : 4;
       const cCol = p ? Math.floor(p.x / (OPEN_WORLD_TILE_W || 1280)) : 8;
@@ -18023,6 +18355,343 @@
     ctx.restore();
   }
 
+  // Crisp 2D Projected Labels, Enemy HP Bars, Interactive [E] Prompts & Speech Bubbles over the Three.js WebGL 3D Viewport!
+  function drawThreeWorldOverlay2D(zone, nearDoor, nearTransit, nearVPortal, storyNPC, time) {
+    if (!ThreeEngine) return;
+    const p = game.player;
+    const camX = Number.isFinite(game.isoCamX) ? game.isoCamX : (p ? p.x : 640);
+    const camZ = Number.isFinite(game.isoCamZ) ? game.isoCamZ : (p ? p.z : 556);
+
+    const placedPills = [];
+    const drawPill = (sx, sy, txt, bg, border, txtCol = "#ffffff", fontSz = 11.5) => {
+      if (!Number.isFinite(sx) || !Number.isFinite(sy) || sx < -140 || sx > VIEW_W + 140 || sy < 70 || sy > VIEW_H + 40) return;
+      const w = Math.max(66, Math.min(280, String(txt).length * (fontSz * 0.64) + 22));
+      // Clamp horizontally inside viewport so world badges NEVER clip off the left/right edges!
+      const cx = Math.max(w * 0.5 + 10, Math.min(VIEW_W - w * 0.5 - 10, sx));
+      let cy = Math.max(134, Math.min(VIEW_H - 36, sy));
+      // Subtle vertical anti-overlap stacking so nearby 3D world labels stay cleanly legible even when orbiting!
+      for (let pass = 0; pass < 3; pass++) {
+        let bumped = false;
+        for (const pp of placedPills) {
+          if (Math.abs(cx - pp.cx) < (w + pp.w) * 0.48 && Math.abs(cy - pp.cy) < 25) {
+            cy = pp.cy - 26;
+            bumped = true;
+          }
+        }
+        if (!bumped) break;
+      }
+      placedPills.push({ cx, cy, w });
+      drawRoundedBox(ctx, cx - w * 0.5, cy - 12, w, 24, 7, bg, border, 1.8);
+      drawCrispText(ctx, txt, cx, cy + 4, { size: fontSz, align: "center", color: txtCol, outline: null, maxWidth: w - 12 });
+    };
+
+    // 1. Click-to-Move Ground Target Ring
+    if (game.clickMoveTarget && game.mode === "street") {
+      const pt = ThreeEngine.projectWorldToScreen(game.clickMoveTarget.x, 3, game.clickMoveTarget.z);
+      if (pt.visible) {
+        const pulse = 1 + Math.sin(time * 0.01) * 0.16;
+        ctx.save();
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.92)";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.ellipse(pt.sx, pt.sy, 17 * pulse, 9 * pulse, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 2. Open-World Nearby Shop Doors, Special Arena Interactive Prompts (Ski Lifts, Exit Doors, Lawn Plots, Bunker Gates), Transit Stops & Vertical Portals!
+    const isSpecArenaUI = Boolean(isSpecialArenaOpenWorld && isSpecialArenaOpenWorld());
+    if (game.openWorldMode && !zone.isSubScene && !isSpecArenaUI) {
+      if (nearDoor) {
+        const pt = ThreeEngine.projectWorldToScreen(nearDoor.x, 54, nearDoor.z);
+        if (pt.visible) drawPill(pt.sx, pt.sy, `[E] ${nearDoor.label || nearDoor.name || "ENTER SHOP"}`, "rgba(15, 23, 42, 0.92)", "#fde047", "#fde047", 12);
+      }
+      if (nearTransit) {
+        const pt = ThreeEngine.projectWorldToScreen(nearTransit.x, 58, nearTransit.z);
+        if (pt.visible) drawPill(pt.sx, pt.sy, `[E] 🚉 ${nearTransit.label || "TRANSIT STATION"}`, "rgba(2, 132, 199, 0.92)", "#fde047", "#ffffff", 12);
+      }
+    } else if (zone && Array.isArray(zone.doors)) {
+      for (const door of zone.doors) {
+        const isN = Boolean(nearDoor && nearDoor === door);
+        const pt = ThreeEngine.projectWorldToScreen(door.x, zone.isUnderground ? 92 : 84, zone.isUnderground ? 296 : (zone.isSkiZone || zone.isParaglideZone ? 372 : 400));
+        if (pt.visible && isN) {
+          drawPill(pt.sx, pt.sy, `[E] ENTER ${door.label || door.name || "VENUE"}`, "rgba(15, 23, 42, 0.94)", "#fde047", "#fde047", 12.5);
+        }
+      }
+    }
+
+    // 2b. Special Arena Dedicated Interactive 3D HUD Prompts!
+    if (isSpecArenaUI) {
+      const hostMeta = getSpecialArenaHostMeta ? getSpecialArenaHostMeta(zone.id) : null;
+      if (hostMeta && p) {
+        const nearEx = Math.hypot(p.x - hostMeta.exitDoorX, p.z - (hostMeta.wallZ || 396)) < 130;
+        const ptEx = ThreeEngine.projectWorldToScreen(hostMeta.exitDoorX, 94, hostMeta.wallZ || 396);
+        if (ptEx.visible && nearEx) {
+          drawPill(ptEx.sx, ptEx.sy, `[E] ${hostMeta.exitLabel || "EXIT ARENA"}`, "rgba(15, 23, 42, 0.94)", "#fde047", "#fde047", 12);
+        }
+      }
+      if (zone.isSkiZone && SKI_RESORT_LAYOUT) {
+        const isTahoeL = Boolean(zone.isTahoeSkiZone);
+        const nearLift = findNearbySkiLiftStation ? findNearbySkiLiftStation() : null;
+        for (const st of [...SKI_RESORT_LAYOUT.gondola.stations, ...SKI_RESORT_LAYOUT.chairlift.stations]) {
+          const isNL = Boolean(nearLift && nearLift.id === st.id);
+          const ptS = ThreeEngine.projectWorldToScreen(st.x, 88, st.z - 22);
+          const lblShow = isTahoeL
+            ? (st.id === "gondola_valley" ? (isNL ? "🚡 BOARD HEAVENLY GONDOLA [E]" : "🚡 HEAVENLY GONDOLA • BASE")
+              : st.id === "gondola_summit" ? (isNL ? "🚡 BOARD GONDOLA DOWN [E]" : "🚡 HEAVENLY SUMMIT • 2,700M")
+              : st.id === "chair_bottom" ? (isNL ? "🪑 BOARD KT-22 CHAIRLIFT [E]" : "🪑 KT-22 SIERRA LIFT • BASE")
+              : (isNL ? "🪑 BOARD KT-22 LIFT DOWN [E]" : "🪑 KT-22 SIERRA PEAK"))
+            : (isNL ? st.prompt : st.label);
+          if (ptS.visible && ptS.sy >= 178 && (isNL || Math.abs(st.x - camX) < 560)) {
+            drawPill(ptS.sx, ptS.sy, lblShow, isNL ? "#0369a1" : "rgba(15,23,42,0.82)", isNL ? "#fde047" : "#38bdf8", isNL ? "#fde047" : "#e0f2fe", 11);
+          }
+        }
+        if (findNearbySkiRack && findNearbySkiRack() && SKI_RESORT_LAYOUT.skiRack) {
+          const ptR = ThreeEngine.projectWorldToScreen(SKI_RESORT_LAYOUT.skiRack.x, 54, SKI_RESORT_LAYOUT.skiRack.z);
+          if (ptR.visible) drawPill(ptR.sx, ptR.sy, p && p.onSkis ? "[E] ⛷️ REMOVE SKIS" : "[E] ⛷️ EQUIP ALPINE SKIS", "#0369a1", "#fde047", "#fde047", 11.5);
+        }
+        if (game.activeSkiLiftRide) {
+          const lr = game.activeSkiLiftRide;
+          const curAlt = Math.round(lr.altStart + (lr.altEnd - lr.altStart) * (lr.progress || 0));
+          drawPill(VIEW_W * 0.5, 166, `${lr.kind === "gondola" ? "🚡 GONDOLA" : "🪑 SKI LIFT"} • ${curAlt}M • [SPACE] ${lr.kind === "gondola" ? "FAST ARRIVE" : "HOP OFF"}`, "rgba(2, 132, 199, 0.94)", "#fde047", "#ffffff", 12);
+        }
+      }
+      if (zone.isZombieLawnZone && p) {
+        for (const pl of game.lawnPlants || []) {
+          if (pl.kind === "empty" && Math.hypot(p.x - pl.x, p.z - pl.z) < 86) {
+            const ptP = ThreeEngine.projectWorldToScreen(pl.x, 42, pl.z);
+            if (ptP.visible) drawPill(ptP.sx, ptP.sy, pl.prompt || "[E] PLANT (50☀️)", "#14532d", "#4ade80", "#fde047", 11.5);
+          }
+        }
+      }
+      if (zone.isBunkerZone && zone.bunkerGates && p) {
+        const bOp = game.story && game.story.specialOps && game.story.specialOps.bunker;
+        for (const gt of zone.bunkerGates) {
+          const isOpen = Boolean(bOp && bOp[`${gt.id}Open`]);
+          if (!isOpen && Math.hypot(p.x - gt.consoleX, p.z - 430) < 110) {
+            const ptG = ThreeEngine.projectWorldToScreen(gt.consoleX, 62, 420);
+            if (ptG.visible) drawPill(ptG.sx, ptG.sy, `[E] 🔓 OPEN ${gt.label}`, "#92400e", "#fde047", "#fef08a", 11.5);
+          }
+        }
+      }
+      if (zone.isParaglideZone && !p.isParagliding) {
+        const ptC = ThreeEngine.projectWorldToScreen(zone.cliffLaunchX || 740, 68, 550);
+        if (ptC.visible) drawPill(ptC.sx, ptC.sy, "🪂 PARAGLIDE LAUNCH CLIFF [P]", "#0369a1", "#fde047", "#ffffff", 11.5);
+      }
+      if (zone.isAirBaseZone && !p.inFighterJet) {
+        const ptJ = ThreeEngine.projectWorldToScreen(zone.jetLaunchX || 620, 62, 540);
+        if (ptJ.visible) drawPill(ptJ.sx, ptJ.sy, "✈️ BOARD F/A-18 RUNWAY LAUNCH", "#991b1b", "#fde047", "#ffffff", 11.5);
+      }
+    }
+
+    for (const vp of game.verticalPortals || []) {
+      const isN = Boolean(nearVPortal && nearVPortal.id === vp.id);
+      const pt = ThreeEngine.projectWorldToScreen(vp.x, zone.isSubScene ? 64 : 42, vp.z + (zone.isSubScene ? 0 : 12));
+      const hitsBottomHud = (pt.sx < 345 && pt.sy > VIEW_H - 74) || (pt.sx > VIEW_W - 295 && pt.sy > VIEW_H - 188);
+      if (pt.visible && pt.sy >= 176 && !hitsBottomHud) {
+        const lbl = isN ? `[E] ${vp.label || (vp.dir === "up" ? "▲ UP" : "▼ DOWN")}` : (vp.label || (vp.dir === "up" ? "▲ 2F ROOFTOP" : "▼ B1 UNDERPASS"));
+        drawPill(pt.sx, pt.sy, lbl, isN ? "#0369a1" : "rgba(15, 23, 42, 0.84)", isN ? "#fde047" : "#38bdf8", isN ? "#fde047" : "#e0f2fe", 11.5);
+      }
+    }
+
+    // 3. Nearby Trams / PostAuto / Buses Crisp Authentic Local Agency Badges!
+    if (game.openWorldMode && !zone.isSubScene) {
+      for (const tr of game.openWorldTrams || []) {
+        if (!tr || Math.hypot(tr.x - camX, tr.z - camZ) > 760) continue;
+        const shElPill = window.ZCR && window.ZCR.getShanghaiMetroElevationAt ? window.ZCR.getShanghaiMetroElevationAt(tr.x, tr.z, tr) : null;
+        if (shElPill && shElPill.mode === "underground" && (!game.player || game.player.ridingTramId !== tr.id)) continue;
+        const pt = ThreeEngine.projectWorldToScreen(tr.x, tr.kind === "train" ? (shElPill ? shElPill.altY + 96 : 96) : 86, tr.z);
+        if (!pt.visible || pt.sy < 146) continue;
+        const isYld = (tr.yieldTimer || 0) > 0;
+        const agencyName = String(tr.shortName || tr.name || tr.line || (tr.kind === "bus" ? "CITY BUS" : tr.kind === "train" ? "EXPRESS RAIL" : "TRAM")).replace(/^[^\w\u4e00-\u9fff]+/g, "").trim().slice(0, 36);
+        const lbl = isYld
+          ? `🚃 ${agencyName} • 🛑 YIELDING`
+          : `${tr.kind === "bus" ? "🚌" : tr.kind === "train" ? "🚆" : "🚃"} ${agencyName}${tr.nearPlayer ? " • [E]" : ""}`;
+        drawPill(
+          pt.sx,
+          pt.sy,
+          lbl,
+          isYld ? "rgba(153, 27, 27, 0.92)" : "rgba(15, 23, 42, 0.86)",
+          isYld ? "#fca5a5" : "#38bdf8",
+          "#ffffff",
+          10.5
+        );
+      }
+    }
+
+    // 4. Story NPC & Friendly Summon Badges (NOTE: All Enemy HP/MP Bars, Lv Tags & Golden Scene Leader Crowns render directly on our crisp HD-2D 3D Billboards — ZERO duplicate overlapping bars!)
+    if (storyNPC) {
+      const pt = ThreeEngine.projectWorldToScreen(storyNPC.x, 60, storyNPC.z);
+      if (pt.visible && pt.sy >= 146) {
+        drawPill(pt.sx, pt.sy, `! ${storyNPC.name || "MISSION NPC"} [E]`, "#854d0e", "#fde047", "#fef08a", 11.5);
+      }
+    }
+    for (const sm of game.summons || []) {
+      if (!sm || Math.hypot(sm.x - camX, sm.z - camZ) > 900) continue;
+      const pt = ThreeEngine.projectWorldToScreen(sm.x, (sm.y || 0) + 56, sm.z);
+      if (pt.visible && pt.sy >= 146) drawPill(pt.sx, pt.sy, "★ ALLY", "#14532d", "#4ade80", "#fde047", 10.5);
+    }
+
+    // 5. Crisp Action-Movie Combat Particles (Impact Star Bursts, Hit Rings, Slash Sparks & Dust!)
+    for (const pt of game.particles || []) {
+      const ratio = pt.maxTimer ? Math.max(0, Math.min(1, pt.timer / pt.maxTimer)) : 1;
+      if (pt.kind === "star") {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ratio * 1.2);
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate((pt.angle || 0) + (1 - ratio) * 0.35);
+        const rO = (pt.size || 22) * (0.65 + (1 - ratio) * 0.55);
+        ctx.fillStyle = pt.color || "#fde047";
+        ctx.beginPath();
+        for (let k = 0; k < 16; k++) {
+          const a = (k * Math.PI) / 8;
+          const r = k % 2 === 0 ? (k % 4 === 0 ? rO : rO * 0.62) : rO * 0.22;
+          if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(0, 0, rO * 0.26, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      } else if (pt.kind === "ring") {
+        ctx.save();
+        ctx.globalAlpha = ratio * 0.85;
+        ctx.strokeStyle = pt.color || "#fde047";
+        ctx.lineWidth = Math.max(1.2, 4.2 * ratio);
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, (pt.size || 32) * (0.28 + (1 - ratio) * 0.82), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (pt.kind === "streak") {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ratio * 1.15);
+        ctx.strokeStyle = pt.color || "#fef08a";
+        ctx.lineWidth = Math.max(1.2, (pt.size || 2.6) * ratio);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(pt.x, pt.y);
+        ctx.lineTo(pt.x - pt.vx * 2.4, pt.y - pt.vy * 2.4);
+        ctx.stroke();
+        ctx.restore();
+      } else if (pt.kind === "dust") {
+        ctx.save();
+        ctx.globalAlpha = ratio * 0.55;
+        ctx.fillStyle = pt.color || "rgba(226, 232, 240, 0.72)";
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size || 6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // 6. Driving GTA Car HUD, [G] Car Hijack Prompt, 5-Star Wanted Police HUD, Speech Bubbles & Floating Numbers!
+    if (p && p.inMobilityCar) {
+      const gc = p.gtaCar;
+      const kmh = gc ? Math.round(Math.abs(gc.speed || 0) * 11) : 0;
+      const tag = gc && gc.nitro ? " ⚡ NITRO!" : gc && gc.drifting ? " 🔥 DRIFT!" : "";
+      const hpStr = gc && gc.hp < (gc.maxHp || 160) ? ` • HP ${Math.round((gc.hp / (gc.maxHp || 160)) * 100)}%` : "";
+      const pt = ThreeEngine.projectWorldToScreen(p.x, 58, p.z);
+      if (pt.visible && pt.sy >= 144) drawPill(pt.sx, pt.sy, `🚗 ${kmh} KM/H${tag}${hpStr} • [SPACE] DRIFT • [SHIFT] NITRO • [G] EXIT`, "rgba(15,23,42,0.92)", tag ? "#f97316" : "#fde047", "#fde047", 10.8);
+    } else if (p && game.openWorldMode && !zone.isSubScene && !isSpecArenaUI) {
+      // Show crisp GTA [G] HIJACK CAR prompt over the closest street vehicle!
+      let nearCar = null, nearD = 115;
+      for (const cv of game.civVehicles || []) {
+        if (!cv || cv.kind === "cyclist") continue;
+        const d = Math.hypot(cv.x - p.x, cv.z - p.z);
+        if (d < nearD) { nearD = d; nearCar = cv; }
+      }
+      if (nearCar) {
+        const ptC = ThreeEngine.projectWorldToScreen(nearCar.x, 54, nearCar.z);
+        if (ptC.visible && ptC.sy >= 146) drawPill(ptC.sx, ptC.sy, "[G] 🚗 HIJACK / DRIVE CAR", "rgba(153, 27, 27, 0.92)", "#fde047", "#fef08a", 11.5);
+      }
+    }
+    if ((game.wantedStars || 0) > 0 && window.ZCR && window.ZCR.WebAAAGTA) {
+      const ag = window.ZCR.WebAAAGTA.getLocalPoliceAgency(zone);
+      const flash = Math.floor((time || 0) / 220) % 2 === 0;
+      const starStr = "★".repeat(game.wantedStars) + "☆".repeat(Math.max(0, 5 - game.wantedStars));
+      const heliTag = game.policeHeli && game.policeHeli.active ? " 🚁" : "";
+      drawPill(
+        VIEW_W - 180,
+        228,
+        `${starStr} ${ag.name}${heliTag}`,
+        flash ? "rgba(153, 27, 27, 0.94)" : "rgba(30, 58, 138, 0.94)",
+        flash ? "#fca5a5" : "#93c5fd",
+        "#fde047",
+        12
+      );
+    }
+    const placedBubbles = [];
+    for (const b of game.bubbles || []) {
+      if (!b) continue;
+      const bx = b.target ? b.target.x : b.x;
+      const bz = b.target ? b.target.z : b.z;
+      const by = b.target ? (b.target.y || 0) + 66 : 62;
+      const pt = ThreeEngine.projectWorldToScreen(bx, by, bz);
+      if (pt.visible && pt.sy >= 146) {
+        let sxB = pt.sx;
+        let sy = pt.sy;
+        // Keep floating tactical callouts cleanly clear of the right-side Weather/Floor HUD & Style Rank card!
+        if (sxB > VIEW_W - 265 && sy < 305) sxB = VIEW_W - 275;
+        for (const pb of placedBubbles) {
+          if (Math.abs(pb.x - sxB) < 168 && Math.abs(pb.y - sy) < 28) sy -= 28;
+        }
+        if (sy >= 146) {
+          placedBubbles.push({ x: sxB, y: sy });
+          drawPill(sxB, sy, b.text, b.isKO ? "rgba(254, 240, 138, 0.94)" : "rgba(15, 23, 42, 0.92)", "#fde047", b.isKO ? "#991b1b" : "#ffffff", 11.5);
+        }
+      }
+    }
+    for (const ft of game.floatTexts || []) {
+      drawCrispText(ctx, ft.text, ft.x, ft.y, { size: 20, align: "center", color: ft.color });
+    }
+
+    // Compact On-Canvas 3D Camera Angle & Cinematic Pitch Tilt Bar (Bottom-Left Right Beside Zoom Bar: [⟲] [3D 45°] [⟳] [▲] [▼]!)
+    const obY = VIEW_H - 44;
+    const obX = 208;
+    const camSt = ThreeEngine && ThreeEngine.getCameraState ? ThreeEngine.getCameraState() : null;
+    const curYawDeg = camSt
+      ? Math.round((((45 + (camSt.userOrbitYaw || 0) * 180 / Math.PI) % 360) + 360) % 360)
+      : 45;
+    const curPitchDeg = camSt ? Math.round((camSt.pitch || 0.68) * 180 / Math.PI) : 39;
+    drawRoundedBox(ctx, obX, obY, 198, 32, 8, "rgba(9, 13, 22, 0.86)", "#38bdf8", 1.6);
+    drawCrispText(ctx, "⟲", obX + 16, obY + 21, { size: 14, align: "center", color: "#7dd3fc", outline: null });
+    drawCrispText(ctx, `3D ${curYawDeg}°`, obX + 67, obY + 20, { size: 10.5, align: "center", color: "#fde047", outline: null });
+    drawCrispText(ctx, "⟳", obX + 118, obY + 21, { size: 14, align: "center", color: "#7dd3fc", outline: null });
+    // Divider + Cinematic Pitch Tilt Up (Overview) / Down (Street-Level GTA View!)
+    ctx.fillStyle = "rgba(56, 189, 248, 0.32)";
+    ctx.fillRect(obX + 135, obY + 6, 1.5, 20);
+    drawCrispText(ctx, "▲", obX + 151, obY + 20, { size: 11, align: "center", color: curPitchDeg >= 58 ? "#64748b" : "#7dd3fc", outline: null });
+    drawCrispText(ctx, "▼", obX + 181, obY + 20, { size: 11, align: "center", color: curPitchDeg <= 16 ? "#f59e0b" : "#7dd3fc", outline: null });
+    game._orbitHudRects = {
+      left: { x: obX, y: obY, w: 34, h: 32 },
+      reset: { x: obX + 34, y: obY, w: 66, h: 32 },
+      right: { x: obX + 100, y: obY, w: 34, h: 32 },
+      pitchUp: { x: obX + 136, y: obY, w: 30, h: 32 },
+      pitchDown: { x: obX + 166, y: obY, w: 32, h: 32 }
+    };
+
+    // 6. Lightweight Weather Streaks (Rain / Snow over WebGL without duplicating dark 2D night veil!)
+    if (!zone.isUnderground && (game.weather === "rainy" || game.weather === "snowy")) {
+      ctx.save();
+      if (game.weather === "rainy") {
+        ctx.strokeStyle = "rgba(186, 230, 253, 0.42)";
+        ctx.lineWidth = 1.4;
+        for (let i = 0; i < 65; i++) {
+          const rx = ((i * 117 + Math.floor(time * 0.55)) % (VIEW_W + 60)) - 30;
+          const ry = ((i * 83 + Math.floor(time * 0.95)) % (VIEW_H + 60)) - 30;
+          ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 8, ry + 20); ctx.stroke();
+        }
+      } else {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+        for (let i = 0; i < 55; i++) {
+          const sx = ((i * 103 + Math.sin(time * 0.002 + i) * 28 + 4000) % VIEW_W);
+          const sy = ((i * 71 + Math.floor(time * 0.08)) % VIEW_H);
+          ctx.beginPath(); ctx.arc(sx, sy, i % 3 === 0 ? 3 : 2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+  }
+
   function drawStreetScene(time) {
     const zone = getActiveZone();
     const nearDoor = findNearbyDoor();
@@ -18031,6 +18700,39 @@
     const nearLadder = findNearbyLadder();
     const nearVPortal = findNearbyVerticalPortal();
     const storyNPC = getActiveStoryNPC();
+
+    // === HARDWARE THREE.JS WEBGL 3D ENGINE PATH (24-BIT Z-BUFFER, REAL CAST SHADOWS, ZERO OVERLAPS!) ===
+    if (isThree3DActive() && ThreeEngine.renderFrame(game, ZONES, time)) {
+      ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+      drawThreeWorldOverlay2D(zone, nearDoor, nearTransit, nearVPortal, storyNPC, time);
+      if (game.mode === "street" && drawMissionWaypointArrow) {
+        const wp = computeActiveMissionWaypoint();
+        if (wp) drawMissionWaypointArrow(ctx, wp, game.camX, time);
+      }
+      drawHUD();
+      if ((game.perfectDodgeFlash || 0) > 0) {
+        const pfAlpha = Math.min(0.28, (game.perfectDodgeFlash / 26) * 0.26);
+        ctx.save();
+        const pfGrad = ctx.createRadialGradient(VIEW_W * 0.5, VIEW_H * 0.5, VIEW_H * 0.28, VIEW_W * 0.5, VIEW_H * 0.5, VIEW_W * 0.62);
+        pfGrad.addColorStop(0, "rgba(56, 189, 248, 0)");
+        pfGrad.addColorStop(1, `rgba(56, 189, 248, ${pfAlpha})`);
+        ctx.fillStyle = pfGrad;
+        ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+        ctx.restore();
+      }
+      if ((game.player.resurrectTimer || 0) > 0 && drawResurrectionOverlayBanner) {
+        drawResurrectionOverlayBanner(ctx, game.player, time);
+      }
+      if (game.transitionAlpha > 0) {
+        ctx.fillStyle = `rgba(5, 7, 12, ${game.transitionAlpha})`;
+        ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+        if (game.sceneTransition) {
+          drawSceneTransitionCard(ctx, game.sceneTransition, time);
+        }
+      }
+      return;
+    }
+    if (ThreeEngine) ThreeEngine.setVisible(false);
 
     ctx.save();
     if (game.shakeTimer > 0) {
@@ -18110,6 +18812,9 @@
     if (useOpenWorld) {
       pushOpenWorldRenderables(renderables, ctx, ZONES, game, isoCamX, isoCamZ, time, nearDoor, nearTransit);
     } else if (useTrueIso) {
+      if (zone.isUnderground && pushUndergroundIsoRenderables) {
+        pushUndergroundIsoRenderables(renderables, ctx, zone, isoCamX, isoCamZ, time, pRef);
+      }
       for (const prop of zone.props || []) {
         if (prop.type === "tree" || prop.type === "pine") {
           renderables.push({
@@ -19450,9 +20155,6 @@
         adjustUserZoom(1 / 1.18, false, true);
         delete justPressed["Minus"];
         delete justPressed["NumpadSubtract"];
-      } else if (justPressed["Digit9"]) {
-        adjustUserZoom(1.0, true, false);
-        delete justPressed["Digit9"];
       }
     }
 
@@ -19594,8 +20296,10 @@
   }
 
   function render(now) {
-    syncRetinaResolution();
+    // Keep exact Retina transform without calling getBoundingClientRect() on every frame (eliminates 60Hz forced browser layout reflows!)
+    ctx.setTransform(canvas.width / VIEW_W, 0, 0, canvas.height / VIEW_H, 0, 0);
     ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+    if (ThreeEngine && !isThree3DActive()) ThreeEngine.setVisible(false);
 
     if (game.mode === "title") drawTitleScreen(now);
     else if (game.mode === "city_select") drawCitySelectScreen(ctx, game.citySelectIndex, now);
@@ -19617,7 +20321,10 @@
         drawMissionDossierModal(ctx, game.story, game.player, game.caughtAirports, game.zoneIndex);
       }
     } else if (game.mode === "street" || game.mode === "portal_anim" || game.mode === "scene_transition") drawStreetScene(now);
-    else if (game.mode === "shop") drawShopInterior(ctx, SHOPS[game.shopState.shopId], game.shopState, game.player, now, ZONES[game.zoneIndex]);
+    else if (game.mode === "shop") {
+      if (isThree3DActive() && ThreeEngine) ThreeEngine.renderFrame(game, ZONES, now);
+      drawShopInterior(ctx, SHOPS[game.shopState.shopId], game.shopState, game.player, now, ZONES[game.zoneIndex]);
+    }
     else if (game.mode === "transit_menu") {
       drawStreetScene(now);
       drawTransitMenu(ctx, game.transitState, game.zoneIndex, game.player, game.caughtAirports);
@@ -19638,16 +20345,16 @@
   function loop(now) {
     requestAnimationFrame(loop);
     try {
-      const delta = Math.min(100, Math.max(0, now - lastStep));
+      const delta = Math.min(60, Math.max(0, now - lastStep));
       lastStep = now;
       accumulator += delta;
       let steps = 0;
-      while (accumulator >= STEP_MS && steps < 5) {
+      while (accumulator >= STEP_MS && steps < 3) {
         tick();
         accumulator -= STEP_MS;
         steps++;
       }
-      if (steps >= 5) accumulator = 0;
+      if (steps >= 3) accumulator = 0;
       render(now);
     } catch (err) {
       console.error("[Global City Ransom] Loop recovered from frame error:", err);
@@ -19869,6 +20576,7 @@
   window.ZCR.resolveActiveRpgMission = resolveActiveRpgMission;
   window.ZCR.acceptRpgStoryMission = acceptRpgStoryMission;
   window.ZCR.startNewGame = startNewGame;
+  window.ZCR.isShop3DActive = () => Boolean(game && game.mode === "shop" && isThree3DActive());
   window.ZCR.payAltarRevive = payAltarRevive;
   window.ZCR.useAltarEmergencyBailout = useAltarEmergencyBailout;
   window.ZCR.damagePlayer = damagePlayer;
@@ -20036,6 +20744,7 @@
   }
 
   window.ZCR.getActiveZone = getActiveZone;
+  window.ZCR.getActiveStoryNPC = getActiveStoryNPC;
   window.ZCR.startVerticalPortalTransition = startVerticalPortalTransition;
   window.ZCR.enterVerticalFloorNow = enterVerticalFloorNow;
   window.ZCR.triggerFedererMissionBlessing = triggerFedererMissionBlessing;
@@ -20043,7 +20752,6 @@
   window.ZCR.clampSummonZToDryLand = clampSummonZToDryLand;
   window.ZCR.getSummonIntrinsicMoveSpeed = getSummonIntrinsicMoveSpeed;
   window.ZCR.getPlayerAttackHasteMult = getPlayerAttackHasteMult;
-  window.ZCR.toggleCameraView = toggleCameraView;
   window.ZCR.startSceneTransition = startSceneTransition;
   window.ZCR.findNearbyStreetTram = findNearbyStreetTram;
   window.ZCR.findNearbyMicroDock = findNearbyMicroDock;
@@ -20076,14 +20784,17 @@
   window.ZCR.adjustUserZoom = adjustUserZoom;
   window.ZCR.panMapBy = panMapBy;
   window.ZCR.recenterMap = recenterMap;
+  window.ZCR.isThree3DActive = isThree3DActive;
+  // Always keep 3D engine active when WebGL is available (no 2D toggle button!)
 
   // Deep-link URL city/district launcher (?zone=154&sub=fra_bankenviertel&zoom=1.55&time=day) for direct city exploration!
   try {
     if (typeof location !== "undefined" && location.search && typeof URLSearchParams !== "undefined") {
       const sp = new URLSearchParams(location.search);
       const zParam = sp.get("zone");
-      if (zParam !== null && zParam !== "") {
-        const zId = parseInt(zParam, 10);
+      const hasDirectMod = Boolean(sp.get("time") || sp.get("weather") || sp.get("wanted") || sp.get("drive") === "1");
+      if ((zParam !== null && zParam !== "") || hasDirectMod) {
+        const zId = (zParam !== null && zParam !== "") ? parseInt(zParam, 10) : 1;
         if (Number.isInteger(zId) && zId >= 0 && zId < ZONES.length) {
           startNewGame(null, null, { startZoneId: zId, startInStreet: true });
           const subParam = sp.get("sub");
@@ -20102,6 +20813,27 @@
           const tParam = sp.get("time");
           if (tParam === "day" || tParam === "dusk" || tParam === "night") {
             setWorldTime(tParam === "day" ? 13 * 60 : tParam === "dusk" ? 19 * 60 : 22 * 60);
+          }
+          const wParam = sp.get("weather");
+          if (wParam === "sunny" || wParam === "rainy" || wParam === "snowy") {
+            game.weather = wParam;
+            game.weatherTimer = 99999;
+          }
+          const wantedParam = parseInt(sp.get("wanted") || "0", 10);
+          if (wantedParam > 0 && window.ZCR && window.ZCR.WebAAAGTA) {
+            const exactHeat = Math.min(480, Math.max(30, (wantedParam - 1) * 85 + 35));
+            window.ZCR.WebAAAGTA.addWantedHeat(game, exactHeat, "HIGH-SPEED CHASE", getActiveZone(), audio, null);
+          }
+          if (sp.get("drive") === "1" && game.player) {
+            game.player.inMobilityCar = true;
+            // Place player car on the open E-W boulevard lane clear of roundabout center for instant driving & nitro!
+            game.player.z = Math.floor(game.player.z / 1040) * 1040 + 620;
+            game.player.x -= 220;
+            game.player.gtaCar = {
+              kind: "sedan", bodyCol: "#dc2626", plate: "ZH", rbTurnSeed: 88,
+              angle: 0, speed: 10.5, steer: 0, driftSlip: 0.22, drifting: false,
+              pitch: 0.04, roll: 0, hp: 180, maxHp: 180, wheelPhase: 0
+            };
           }
           const zmParam = sp.get("zoom");
           if (zmParam !== null && zmParam !== "") {

@@ -5,6 +5,31 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [10.1.0] — Hardware Three.js r172 WebGL 3D Engine, CC0 Photorealistic Real-Asset Pipeline (1K PBR, Float HDRI, Sculpted `.glb`/`.gltf`), Google Street View Global Public Transit & Landmarks, GTA Spring-Arm Street-Level Camera & `file://` Safe Fallback
+
+### Added
+- **Unified Always-On Three.js `r172` Hardware 3D WebGL Engine (`js/three.min.js`, `js/three_loaders.js`, `js/three_engine.js`, `js/web_aaa_shaders.js`)**:
+  - Upgraded from 2D Canvas to an always-on Three.js `r172` 3D engine with `AgXToneMapping`, `SRGBColorSpace`, 2048×2048 zoom-fitted `PCFSoftShadowMap`, half-resolution 8-tap separable Depth GTAO/SSAO, quarter-resolution selective HDR Bloom, FXAA, animated Fresnel GLSL water, and dark glossy rain-puddle reflections.
+  - Added GPU `InstancedMesh` static chunk batching and time-budgeted incremental chunk streaming (`<= 6.5 ms/frame`) for smooth 60 FPS open-world exploration across all 38 global regions.
+  - Replaced legacy 2D/2.5D view toggles with an expanded bottom-left 3D Angle & Pitch pill (`[⟲] [3D 45°] [⟳] | [▲] [▼]`) featuring **GTA-style spring-arm building-collision avoidance** and dynamic street-level FOV widening (`34°` → `44°`).
+- **100% Offline-Bundled CC0 Photorealistic Real-Asset Pipeline (`js/web_aaa_assets.js`, `assets/`, `js/draco/`)**:
+  - Bundled **39 Poly Haven CC0 photographic 1K PBR maps** (`Diffuse`, `Normal`, `Roughness`) across 13 real-world materials (`asphalt`, `pavers`, `cobble`, `plaster`, `concrete`, `brick`, `roof_clay`, `roof_slate`, `gravel`, `grass`, `denim`, `cotton`, `leather`).
+  - Bundled **3 real floating-point 1K `.hdr` environment skies** (`day.hdr`, `dusk.hdr`, `night.hdr`) loaded via `RGBELoader` + `PMREMGenerator` for realistic sky/sun specular reflections across cars, glass towers, windshields, wet asphalt, and steel rails.
+  - Bundled **5 sculpted `.glb`/`.gltf` 3D models** (`ferrari.glb` with offline Draco WASM, `delivery_truck.glb`, `soldier.glb` with Mixamo `Idle`/`Walk`/`Run` skeletal animation, Poly Haven cast-iron `street_lamp`, and weathered `park_bench`).
+  - Added automatic `location.protocol === "file:"` zero-CORS procedural 3D PBR fallback so opening `index.html` locally via `file://` renders cleanly while `http://` and GitHub Pages (`https://*.github.io`) automatically load all photographic textures, Float `.hdr` skies, and `.glb`/`.gltf` models.
+- **Google Street View Global Public Transit Vehicles (`js/three_engine.js`)**:
+  - Built sculpted `ExtrudeGeometry` aerodynamic front cowls (`tramNose`, `bulletNose`, `busCab`), raised wooden clerestory roofs, ribbed metallic HVAC roofs, and authentic operator front/side liveries across **30+ global transit networks**: Zürich VBZ Flexity, Swiss PostAuto (red roof brow + Posthorn), SBB IC2000 Double-Deck (charcoal/silver + red doors + Swiss-cross nose), London New Routemaster (diagonal staircase glass), Paris RATP, Berlin BVG yellow double-decker, Munich MVG, Frankfurt VGF, Vienna, Amsterdam GVB, Oslo SL18, Helsinki HSL, Barcelona TMB, Lisbon Tram 28, Milan Vintage Tram 1, DB ICE 4, TGV inOui, Shinkansen N700S, JR Yamanote E235, CR400AF Fuxing, Hong Kong Ding Ding double-decker tram, Seoul Blue Bus & KTX, Kyoto City Bus, Singapore SBS double-decker, Dubai Metro, Sydney Light Rail, Honolulu TheBus rainbow stripe, San Francisco burgundy/teak Cable Car, pearl-white Waymo Jaguar I-PACE SUV with glowing cyan rooftop LiDAR dome, NYC MTA & R211 Subway, SF BART, Caltrain, Vancouver SkyTrain, and Toronto TTC.
+- **Google Street View Storefronts, Sidewalk Props, 60+ Landmarks, 25+ Stations, 12 Special Scenes & Walk-In 3D Shop Interiors (`js/web_aaa_models.js`, `js/web_aaa_landmarks_stations.js`, `js/web_aaa_special_scenes.js`, `js/web_aaa_shop_interior.js`, `js/web_aaa_characters.js`, `js/web_aaa_gta_systems.js`)**:
+  - Added ground-floor retail display arcades, slanted striped canvas awnings, and city-signature props (London crimson K6 phone boxes, Paris `Colonne Morris` columns, Swiss `Brunnen` fountains & Post mailboxes, Tokyo vertical glowing Kanji blade signs, NYC subway globe-lamp posts, Chinese boulevard lanterns).
+  - Upgraded all 25+ train stations and 60+ landmarks with photographic sandstone/limestone/granite/brick/slate/terracotta PBR — including Neo-Renaissance 3-arch **Zürich Hauptbahnhof**, Gothic fluted **London Big Ben**, alpha-cutout wrought-iron **Tour Eiffel**, and continuous sweeping catenary suspension cables on the **Golden Gate Bridge**.
+  - Upgraded all 12 special arenas (including Great Wall cobble battlements & Ming watchtowers, Titlis/Lake Tahoe ski lifts, Hallenbad 50m pool, Gotthard Bunker), B1 underground concourses, 2F rooftops, and 3D walk-in shop interiors with live waving 3D shopkeepers.
+
+### Fixed
+- **Zero OBB Collisions & 100% Track-Aligned Transit Across All 38 Regions (`js/open_world.js`, `js/three_engine.js`)**:
+  - Added unified `FLEET_CORRIDOR_MAP` and `registerFleetTrackCorridors` ensuring `0` off-track trains/trams and `0` car/tram OBB overlaps across 10,000 simulated ticks, fixed Swiss Kreisel roundabout radii, moved traffic lights onto sidewalks, and ensured cyclists render as 3D bicycles with riders.
+
+---
+
 ## [3.2.2] — True-WGS84 `28×26` SF Bay Area Expansion (All 5 Real Usable Bridges, North-of-SF Golden Gate Bridge, Alcatraz, Treasure Island & 4 New Bay Hubs) + Solid City & Countryside Building Wall Collision
 
 ### Added

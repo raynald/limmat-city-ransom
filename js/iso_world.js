@@ -1120,7 +1120,7 @@
       ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.moveTo(hTip.sx, hTip.sy); ctx.lineTo(hTip.sx, hTip.sy + 7); ctx.stroke();
     } else if (style === "tokyo_neon") {
-      // Authentic Tokyo / Shibuya Vertical Illuminated Neon Blade Signs + Street LED Fascia!
+      // Authentic Tokyo / Shibuya / Osaka Animated LED Video Ad Billboards + Vertical Illuminated Neon Blade Signs!
       const seed = Math.abs(Math.floor(wx * 0.03 + wz * 0.07)) % 5;
       const blades = [
         { txt: "ラ\nー\nメ\nン", bg: "#dc2626", fg: "#fef08a" },
@@ -1133,6 +1133,20 @@
       const b2 = blades[(seed + 2) % blades.length];
       // Horizontal glowing Japanese storefront LED band
       drawQuad(wx + 8, wy + 34, wx + lenX - 8, wy + 44, isNight ? "#0f172a" : "#1e293b", b1.bg, 2.0);
+      // Animated 3D Isometric Commercial Video Screen on Larger Tokyo / Osaka Commercial Facades!
+      if (lenX >= 112 && heightY >= 116) {
+        const scrX0 = wx + Math.round(lenX * 0.16);
+        const scrX1 = wx + Math.round(lenX * 0.84);
+        const scrY0 = wy + Math.max(50, Math.round(heightY * 0.36));
+        const scrY1 = wy + Math.min(heightY - 12, scrY0 - wy + Math.min(82, Math.round((scrX1 - scrX0) * 0.62)));
+        if (scrY1 - scrY0 >= 38) {
+          drawIsoVideoBillboard3D(ctx, scrX0, scrX1, fz + 1.2, scrY0, scrY1, {
+            theme: "tokyo",
+            seed: Math.abs(Math.floor(wx * 0.07 + wz * 0.05)),
+            isNight
+          }, camX, camZ, o.time);
+        }
+      }
       // Two projecting vertical neon blade signs on corners
       for (const [bx, blade, topOff] of [[wx + 6, b1, 14], [wx + lenX - 24, b2, 34]]) {
         const bh = Math.min(82, heightY - 48);
@@ -1918,6 +1932,25 @@
     // 6b. REAL STREET-VIEW ARCHITECTURAL FACADE SIGNATURES (Unique Per Country & City!)
     if (o.facadeStyle && lenX >= 80 && heightY >= 78) {
       drawRegionalFacadeSignature(ctx, wx, wz, wy, lenX, lenZ, heightY, o, camX, camZ);
+    }
+
+    // 6c. CHINESE EVENING & NIGHT SYNCHRONIZED BUILDING FACADE LIGHTSHOW (灯光秀 — Shanghai / Hangzhou / Ningbo / Beijing / HK!)
+    if (
+      !o.noLightshow &&
+      o.windows !== false &&
+      isModernCurtainMat(wallUMat) &&
+      heightY >= 102 &&
+      lenX >= 68
+    ) {
+      const lsCtx = getChineseLightshowContext(o, wx + lenX * 0.5, wz + lenZ * 0.5);
+      if (lsCtx.active) {
+        drawChineseFacadeLightshow(ctx, wx, wz, lenX, lenZ, wy + Math.min(44, Math.round(heightY * 0.24)), heightY - Math.min(44, Math.round(heightY * 0.24)) - 6, {
+          ...o,
+          cityKey: lsCtx.cityKey,
+          intensity: lsCtx.intensity,
+          crownSearchlight: heightY >= 185
+        }, camX, camZ, o.time);
+      }
     }
 
     // 7. Authentic 3D Roof Styles (Swiss Pitched Gable, Zürich Mansard + Dormers, Basel Stepped Gable, Alpine Snow Chalet, or Fortress Battlement!)
@@ -7664,14 +7697,16 @@
       ctx.restore();
     };
 
-    // Helper: Architectural Airport Departure Hall Curtain-Wall Glazing, Structural V-Columns & Curbside Glass Drop-Off Canopy!
-    const drawAirportConcourseGlazingAndCanopy = (fx0, fw, fz, fh, accentCol, trimCol, skipDoorX) => {
+    // Helper: Architectural Airport Departure Hall Curtain-Wall Glazing, Structural Columns & Curbside Glass Drop-Off Canopy (Customized per Airport!)
+    const drawAirportConcourseGlazingAndCanopy = (fx0, fw, fz, fh, accentCol, trimCol, skipDoorX, cOpts = {}) => {
       ctx.save();
+      const tintMode = cOpts.tint || "cool"; // "cool" | "warm" | "gold" | "jade" | "smoked" | "terracotta"
+      const colStyle = cOpts.colStyle || "v_steel"; // "v_steel" | "timber" | "stone_pier" | "none"
       const floors = [
         { y0: 6, y1: Math.min(46, fh * 0.42), warm: true },
         { y0: Math.min(52, fh * 0.48), y1: fh - 12, warm: false }
       ];
-      // 1) Multi-story translucent glazed curtain-wall panels revealing warm interior departure halls!
+      // 1) Multi-story translucent glazed curtain-wall panels matched to regional terminal palette!
       for (const fl of floors) {
         if (fl.y1 - fl.y0 < 14) continue;
         const g0 = projectIso(fx0 + 10, fz + 0.8, fl.y1, camX, camZ);
@@ -7679,29 +7714,40 @@
         const g2 = projectIso(fx0 + fw - 10, fz + 0.8, fl.y0, camX, camZ);
         const g3 = projectIso(fx0 + 10, fz + 0.8, fl.y0, camX, camZ);
         const gGrad = ctx.createLinearGradient(g0.sx, g0.sy, g2.sx, g2.sy);
-        if (isNight || fl.warm) {
-          gGrad.addColorStop(0, isNight ? "rgba(254, 240, 138, 0.52)" : "rgba(186, 230, 253, 0.42)");
-          gGrad.addColorStop(0.55, isNight ? "rgba(251, 191, 36, 0.40)" : "rgba(56, 189, 248, 0.28)");
-          gGrad.addColorStop(1, isNight ? "rgba(30, 58, 138, 0.52)" : "rgba(15, 23, 42, 0.44)");
+        if (isNight) {
+          gGrad.addColorStop(0, "rgba(254, 240, 138, 0.56)");
+          gGrad.addColorStop(0.55, "rgba(251, 191, 36, 0.42)");
+          gGrad.addColorStop(1, "rgba(30, 41, 59, 0.52)");
+        } else if (tintMode === "gold" || tintMode === "warm") {
+          gGrad.addColorStop(0, "rgba(254, 243, 199, 0.46)");
+          gGrad.addColorStop(0.55, "rgba(217, 119, 6, 0.24)");
+          gGrad.addColorStop(1, "rgba(41, 37, 36, 0.36)");
+        } else if (tintMode === "jade") {
+          gGrad.addColorStop(0, "rgba(209, 250, 229, 0.44)");
+          gGrad.addColorStop(0.55, "rgba(16, 185, 129, 0.24)");
+          gGrad.addColorStop(1, "rgba(6, 78, 59, 0.38)");
+        } else if (tintMode === "smoked") {
+          gGrad.addColorStop(0, "rgba(226, 232, 240, 0.36)");
+          gGrad.addColorStop(0.55, "rgba(71, 85, 105, 0.30)");
+          gGrad.addColorStop(1, "rgba(15, 23, 42, 0.46)");
         } else {
-          gGrad.addColorStop(0, "rgba(224, 242, 254, 0.46)");
-          gGrad.addColorStop(0.55, "rgba(56, 189, 248, 0.28)");
-          gGrad.addColorStop(1, "rgba(15, 23, 42, 0.40)");
+          gGrad.addColorStop(0, "rgba(241, 245, 249, 0.46)");
+          gGrad.addColorStop(0.55, "rgba(148, 163, 184, 0.26)");
+          gGrad.addColorStop(1, "rgba(15, 23, 42, 0.38)");
         }
         ctx.fillStyle = gGrad;
         ctx.beginPath();
         ctx.moveTo(g0.sx, g0.sy); ctx.lineTo(g1.sx, g1.sy); ctx.lineTo(g2.sx, g2.sy); ctx.lineTo(g3.sx, g3.sy);
         ctx.closePath();
         ctx.fill();
-        // Horizontal brushed-steel floor slab spandrel divider
-        ctx.strokeStyle = "#e2e8f0";
-        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = tintMode === "gold" ? "#fde68a" : tintMode === "warm" ? "#d6d3d1" : "#e2e8f0";
+        ctx.lineWidth = 2.2;
         ctx.beginPath(); ctx.moveTo(g3.sx, g3.sy); ctx.lineTo(g2.sx, g2.sy); ctx.stroke();
       }
-      // 2) Crisp Vertical Aluminum Curtain-Wall Mullions + Diagonal Sky Reflection Bands!
+      // 2) Crisp Vertical Aluminum / Timber / Bronze Curtain-Wall Mullions!
       const mullCount = Math.max(6, Math.floor(fw / 30));
-      ctx.strokeStyle = "rgba(226, 232, 240, 0.56)";
-      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = colStyle === "timber" ? "rgba(180, 118, 66, 0.72)" : tintMode === "gold" ? "rgba(253, 224, 71, 0.56)" : "rgba(226, 232, 240, 0.56)";
+      ctx.lineWidth = colStyle === "timber" ? 2.1 : 1.25;
       for (let mi = 0; mi <= mullCount; mi++) {
         const mx = fx0 + 10 + ((fw - 20) * mi) / mullCount;
         if (skipDoorX && Math.abs(mx - skipDoorX) < 52) continue;
@@ -7709,9 +7755,8 @@
         const mT = projectIso(mx, fz + 1.0, fh - 10, camX, camZ);
         ctx.beginPath(); ctx.moveTo(mB.sx, mB.sy); ctx.lineTo(mT.sx, mT.sy); ctx.stroke();
       }
-      // Diagonal daylight sky specular glints across concourse glazing
       if (!isNight) {
-        ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
         for (const frac of [0.16, 0.66]) {
           const s0 = projectIso(fx0 + fw * frac, fz + 1.2, 16, camX, camZ);
           const s1 = projectIso(fx0 + fw * (frac + 0.10), fz + 1.2, 16, camX, camZ);
@@ -7720,40 +7765,55 @@
           ctx.beginPath(); ctx.moveTo(s0.sx, s0.sy); ctx.lineTo(s1.sx, s1.sy); ctx.lineTo(s2.sx, s2.sy); ctx.lineTo(s3.sx, s3.sy); ctx.closePath(); ctx.fill();
         }
       }
-      // 3) Structural Steel Architectural V-Columns Supporting the Overhanging Terminal Roof!
-      const colPositions = [fx0 + 24, fx0 + fw * 0.27, fx0 + fw * 0.73, fx0 + fw - 24];
-      for (const cxP of colPositions) {
-        if (skipDoorX && Math.abs(cxP - skipDoorX) < 62) continue;
-        const pBase = projectIso(cxP, fz + 9, 0, camX, camZ);
-        const pTopL = projectIso(cxP - 13, fz + 12, fh - 6, camX, camZ);
-        const pTopR = projectIso(cxP + 13, fz + 12, fh - 6, camX, camZ);
-        ctx.strokeStyle = "#f1f5f9";
-        ctx.lineWidth = 3.2;
-        ctx.beginPath();
-        ctx.moveTo(pBase.sx, pBase.sy); ctx.lineTo(pTopL.sx, pTopL.sy);
-        ctx.moveTo(pBase.sx, pBase.sy); ctx.lineTo(pTopR.sx, pTopR.sy);
-        ctx.stroke();
-        ctx.strokeStyle = "#475569";
-        ctx.lineWidth = 1.0;
-        ctx.stroke();
+      // 3) Structural Architectural Columns (V-Steel, Warm Glulam Timber, Stone Piers, or Skipped when bespoke columns already drawn!)
+      if (colStyle !== "none") {
+        const colPositions = [fx0 + 24, fx0 + fw * 0.27, fx0 + fw * 0.73, fx0 + fw - 24];
+        for (const cxP of colPositions) {
+          if (skipDoorX && Math.abs(cxP - skipDoorX) < 62) continue;
+          const pBase = projectIso(cxP, fz + 9, 0, camX, camZ);
+          if (colStyle === "timber") {
+            const pTop = projectIso(cxP, fz + 9, fh - 4, camX, camZ);
+            ctx.strokeStyle = "#b45309"; ctx.lineWidth = 4.6;
+            ctx.beginPath(); ctx.moveTo(pBase.sx, pBase.sy); ctx.lineTo(pTop.sx, pTop.sy); ctx.stroke();
+            ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 1.2;
+            ctx.stroke();
+          } else if (colStyle === "stone_pier") {
+            const pTop = projectIso(cxP, fz + 9, fh - 4, camX, camZ);
+            ctx.strokeStyle = "#e7dbc0"; ctx.lineWidth = 6.2;
+            ctx.beginPath(); ctx.moveTo(pBase.sx, pBase.sy); ctx.lineTo(pTop.sx, pTop.sy); ctx.stroke();
+            ctx.strokeStyle = "#78716c"; ctx.lineWidth = 1.2;
+            ctx.stroke();
+          } else {
+            const pTopL = projectIso(cxP - 13, fz + 12, fh - 6, camX, camZ);
+            const pTopR = projectIso(cxP + 13, fz + 12, fh - 6, camX, camZ);
+            ctx.strokeStyle = "#f1f5f9"; ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(pBase.sx, pBase.sy); ctx.lineTo(pTopL.sx, pTopL.sy);
+            ctx.moveTo(pBase.sx, pBase.sy); ctx.lineTo(pTopR.sx, pTopR.sy);
+            ctx.stroke();
+            ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.0;
+            ctx.stroke();
+          }
+        }
       }
-      // 4) Sleek Cantilevered Glass Curbside Departure Canopy flanking the Sliding Vestibule!
-      const canH = 44;
-      const cB0 = projectIso(fx0 + 12, fz + 1.5, canH, camX, camZ);
-      const cB1 = projectIso(fx0 + fw - 12, fz + 1.5, canH, camX, camZ);
-      const cF1 = projectIso(fx0 + fw - 12, fz + 24, canH - 3, camX, camZ);
-      const cF0 = projectIso(fx0 + 12, fz + 24, canH - 3, camX, camZ);
-      ctx.fillStyle = "rgba(186, 230, 253, 0.36)";
-      ctx.strokeStyle = trimCol || "#f8fafc";
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(cB0.sx, cB0.sy); ctx.lineTo(cB1.sx, cB1.sy); ctx.lineTo(cF1.sx, cF1.sy); ctx.lineTo(cF0.sx, cF0.sy);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      // Warm LED under-canopy curbside downlights
-      for (let li = 1; li <= 5; li++) {
-        const lp = projectIso(fx0 + (fw * li) / 6, fz + 14, canH - 2, camX, camZ);
-        ctx.fillStyle = isNight ? "#fef08a" : "#ffffff";
-        ctx.beginPath(); ctx.arc(lp.sx, lp.sy, isNight ? 3.2 : 2.1, 0, Math.PI * 2); ctx.fill();
+      // 4) Cantilevered Curbside Departure Canopy (skip when custom pavilion eaves already cover curbside!)
+      if (!cOpts.skipCanopy) {
+        const canH = 44;
+        const cB0 = projectIso(fx0 + 12, fz + 1.5, canH, camX, camZ);
+        const cB1 = projectIso(fx0 + fw - 12, fz + 1.5, canH, camX, camZ);
+        const cF1 = projectIso(fx0 + fw - 12, fz + 24, canH - 3, camX, camZ);
+        const cF0 = projectIso(fx0 + 12, fz + 24, canH - 3, camX, camZ);
+        ctx.fillStyle = tintMode === "gold" ? "rgba(254, 243, 199, 0.34)" : tintMode === "jade" ? "rgba(167, 243, 208, 0.32)" : "rgba(226, 232, 240, 0.34)";
+        ctx.strokeStyle = trimCol || "#f8fafc";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(cB0.sx, cB0.sy); ctx.lineTo(cB1.sx, cB1.sy); ctx.lineTo(cF1.sx, cF1.sy); ctx.lineTo(cF0.sx, cF0.sy);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        for (let li = 1; li <= 5; li++) {
+          const lp = projectIso(fx0 + (fw * li) / 6, fz + 14, canH - 2, camX, camZ);
+          ctx.fillStyle = isNight ? "#fef08a" : "#ffffff";
+          ctx.beginPath(); ctx.arc(lp.sx, lp.sy, isNight ? 3.2 : 2.1, 0, Math.PI * 2); ctx.fill();
+        }
       }
       ctx.restore();
     };
@@ -7881,10 +7941,18 @@
       }
       ctx.restore();
     } else if (ak === "pek_dragon_t3") {
-      // === BEIJING CAPITAL PEK TERMINAL 3: NORMAN FOSTER GOLDEN-YELLOW & CRIMSON DRAGON ROOF + TRIANGULAR DRAGON-SCALE SKYLIGHTS! ===
+      // === BEIJING CAPITAL PEK TERMINAL 3: NORMAN FOSTER GOLDEN-YELLOW & CRIMSON DRAGON ROOF + IMPERIAL COLONNADE! ===
       drawIsoTexturedBox(ctx, x + 10, z + 28, 0, w - 20, d - 34, baseH - 6, {
-        topMat: "#991b1b", wallMat: "modern_glass", windows: false, isNight, shadow: true
+        topMat: "#991b1b", wallMat: "champagne_glass", windows: false, isNight, shadow: true
       }, camX, camZ);
+      // Imperial Lacquer-Red Colonnade Pillars across PEK T3 Front!
+      for (let pi = 0; pi <= 6; pi++) {
+        const px = x + 18 + ((w - 36) * pi) / 6;
+        if (Math.abs(px - doorX) < 52) continue;
+        drawIsoTexturedBox(ctx, px - 5, doorZ - 4, 0, 10, 10, baseH - 8, {
+          topMat: "#eab308", wallUMat: "#b91c1c", wallVMat: "#7f1d1d", shadow: false, relief: false
+        }, camX, camZ);
+      }
       drawIsoAirportAtcTower3D(ctx, x + w - 50, z + 36, baseH - 6, prof.atcStyle, prof.accentCol, camX, camZ, time);
       // Iconic Soaring Golden-Yellow Aerodynamic Dragon Roof with Crimson Lattice Soffit
       drawSwept3DRoof(
@@ -7954,7 +8022,7 @@
     } else if (ak === "mad_rogers_t4") {
       // === MADRID BARAJAS TERMINAL 4: RICHARD ROGERS UNDULATING GOLDEN BAMBOO WAVE CANOPY + RAINBOW Y-COLUMNS! ===
       drawIsoTexturedBox(ctx, x + 8, z + 30, 0, w - 16, d - 36, baseH - 12, {
-        topMat: "#d97706", wallMat: "modern_glass", windows: false, isNight, shadow: true
+        topMat: "#d97706", wallMat: "champagne_glass", windows: false, isNight, shadow: true
       }, camX, camZ);
       drawIsoAirportAtcTower3D(ctx, x + w - 48, z + 36, baseH - 12, prof.atcStyle, prof.accentCol, camX, camZ, time);
       // Undulating 4-Wave Golden Bamboo-Slat Roof Canopy
@@ -7987,9 +8055,9 @@
       // === NEW YORK JFK TWA FLIGHT CENTER / T5: EERO SAARINEN SCULPTED WHITE CONCRETE BIRD-WING SHELL! ===
       // Tapered JFK ATC Tower behind the wings
       drawIsoAirportAtcTower3D(ctx, x + w - 46, z + 34, 86, prof.atcStyle, prof.accentCol, camX, camZ, time);
-      // Recessed outward-tilted emerald-tinted glass base hall
+      // Recessed outward-tilted bright alabaster-glass base hall + Retro Crimson TWA Interior Mezzanine!
       drawIsoTexturedBox(ctx, x + 28, z + 34, 0, w - 56, d - 40, 88, {
-        topMat: "#f8fafc", wallMat: "modern_glass", windows: false, isNight, shadow: true
+        topMat: "#f8fafc", wallMat: "white_alabaster_glass", windows: false, isNight, shadow: true
       }, camX, camZ);
       // Iconic Soaring White Thin-Shell Concrete Bird Wings lifting dramatically at both flanks!
       drawSwept3DRoof(
@@ -8029,7 +8097,7 @@
     } else if (ak === "lhr_rogers_t5") {
       // === LONDON HEATHROW TERMINAL 5: RICHARD ROGERS MASSIVE SINGLE-SPAN WAVE ROOF + A-FRAME BUTTRESSES + 87M MAST ATC! ===
       drawIsoTexturedBox(ctx, x + 8, z + 28, 0, w - 16, d - 34, baseH, {
-        topMat: "#e2e8f0", wallMat: "modern_glass", windows: false, isNight, shadow: true
+        topMat: "#e2e8f0", wallMat: "smoked_glass", windows: false, isNight, shadow: true
       }, camX, camZ);
       drawIsoAirportAtcTower3D(ctx, x + w - 46, z + 34, baseH, prof.atcStyle, prof.accentCol, camX, camZ, time);
       // Monumental Single-Span Wavy Wing Roof
@@ -8099,7 +8167,7 @@
     } else if (ak === "sfo_som_truss") {
       // === SAN FRANCISCO SFO INT'L TERMINAL: SOM DOUBLE-CANTILEVERED WINGED STEEL-TRUSS ROOF + TORCH ATC TOWER! ===
       drawIsoTexturedBox(ctx, x + 10, z + 26, 0, w - 20, d - 32, baseH, {
-        topMat: "#f1f5f9", wallMat: "modern_glass", windows: false, isNight, shadow: true
+        topMat: "#f1f5f9", wallMat: "white_alabaster_glass", windows: false, isNight, shadow: true
       }, camX, camZ);
       drawIsoAirportAtcTower3D(ctx, x + w - 52, z + 34, baseH, prof.atcStyle, prof.accentCol, camX, camZ, time);
       // Dramatic Tapered Airfoil Double-Cantilever Steel Truss Roof extending far beyond both flanks
@@ -8167,7 +8235,7 @@
     } else if (ak === "ber_gmp_colonnade") {
       // === BERLIN BRANDENBURG BER T1: GMP ARCHITEKTEN FLOATING DARK-TRIMMED GEOMETRIC ROOF + PRUSSIAN SANDSTONE COLONNADE! ===
       drawIsoTexturedBox(ctx, x + 8, z + 26, 0, w - 16, d - 32, baseH - 4, {
-        topMat: "#334155", wallMat: "modern_glass", windows: false, isNight, shadow: true
+        topMat: "#334155", wallMat: "travertine_modern", windows: false, isNight, shadow: true
       }, camX, camZ);
       drawIsoAirportAtcTower3D(ctx, x + w - 48, z + 34, baseH - 4, prof.atcStyle, prof.accentCol, camX, camZ, time);
       // Rhythmic Classical Prussian Warm Ochre-Sandstone Colonnade Pillars
@@ -8215,9 +8283,9 @@
         topMat: "#0f172a", wallUMat: "#0284c7", wallVMat: "#0369a1", shadow: false, relief: false
       }, camX, camZ);
     } else if (ak === "zrh_airside_sail") {
-      // === ZÜRICH-KLOTEN ZRH AIRSIDE CENTER & DOCK A: GRIMSHAW CURVED GLASS-STEEL WAVE SAIL + SWISS MASS-TIMBER ACCENTS! ===
+      // === ZÜRICH-KLOTEN ZRH AIRSIDE CENTER & DOCK A: GRIMSHAW CURVED ALABASTER-GLASS WAVE SAIL + SWISS MASS-TIMBER ACCENTS! ===
       drawIsoTexturedBox(ctx, x + 6, z + 26, 0, w - 12, d - 32, baseH, {
-        topMat: "#e2e8f0", wallMat: "modern_glass", windows: false, isNight, shadow: true
+        topMat: "#e2e8f0", wallMat: "white_alabaster_glass", windows: false, isNight, shadow: true
       }, camX, camZ);
       drawIsoAirportAtcTower3D(ctx, x + w - 50, z + 34, baseH, prof.atcStyle, prof.accentCol, camX, camZ, time);
       // Sweeping Grimshaw Glass-and-Steel Curved Wave Sail Canopy + Timber Dock A Ribbing
@@ -8253,9 +8321,9 @@
       }
       ctx.restore();
     } else if (ak === "osl_nordic_timber" || ak === "arn_ravens_timber") {
-      // === OSLO GARDERMOEN & STOCKHOLM ARLANDA: SWEEPING NORDIC EXPOSED GLULAM WARM-TIMBER CURVED ROOF! ===
+      // === OSLO GARDERMOEN & STOCKHOLM ARLANDA: SWEEPING NORDIC EXPOSED GLULAM WARM-TIMBER HALL (ZERO BLUE BOX!) ===
       drawIsoTexturedBox(ctx, x + 6, z + 26, 0, w - 12, d - 32, baseH - 8, {
-        topMat: "#d4a373", wallMat: "modern_glass", windows: false, isNight, shadow: true
+        topMat: "#d4a373", wallMat: "chalet_timber", windows: false, isNight, shadow: true
       }, camX, camZ);
       drawIsoAirportAtcTower3D(ctx, x + w - 48, z + 34, baseH - 8, prof.atcStyle, prof.accentCol, camX, camZ, time);
       drawSwept3DRoof(
@@ -8266,7 +8334,7 @@
     } else if (ak === "hel_spruce_wave") {
       // === HELSINKI-VANTAA T2: FLOATING DARK SLATE ROOF REVEALING GLOWING UNDULATING FINNISH SPRUCE-WOOD WAVE CEILING! ===
       drawIsoTexturedBox(ctx, x + 8, z + 26, 0, w - 16, d - 32, baseH - 10, {
-        topMat: "#1e293b", wallMat: "modern_glass", windows: false, isNight, shadow: true
+        topMat: "#1e293b", wallMat: "travertine_modern", windows: false, isNight, shadow: true
       }, camX, camZ);
       drawIsoAirportAtcTower3D(ctx, x + w - 48, z + 34, baseH - 10, prof.atcStyle, prof.accentCol, camX, camZ, time);
       // Glowing Sculptural Undulating Finnish Spruce-Wood Wave Soffit beneath Dark Floating Roof!
@@ -8288,9 +8356,9 @@
         "#f8fafc", "#cbd5e1", "#334155", 8, 12
       );
     } else if (ak === "ams_schiphol_plaza") {
-      // === AMSTERDAM SCHIPHOL: HORIZONTAL ONE-TERMINAL GLASS HALL + BLACK EAVES + SCHIPHOL YELLOW WAYFINDING + 101M BRONZE ATC! ===
+      // === AMSTERDAM SCHIPHOL: HORIZONTAL ONE-TERMINAL SMOKED-GLASS HALL + BLACK EAVES + SCHIPHOL YELLOW WAYFINDING + 101M BRONZE ATC! ===
       drawIsoTexturedBox(ctx, x + 4, z + 26, 0, w - 8, d - 32, baseH - 12, {
-        topMat: "#334155", wallMat: "modern_glass", windows: false, isNight, shadow: true
+        topMat: "#334155", wallMat: "smoked_glass", windows: false, isNight, shadow: true
       }, camX, camZ);
       drawIsoAirportAtcTower3D(ctx, x + w - 50, z + 34, baseH - 12, prof.atcStyle, prof.accentCol, camX, camZ, time);
       // Clean wide black rationalist overhanging eaves + Iconic Schiphol Yellow fascia band!
@@ -8438,29 +8506,238 @@
     } else if (ak === "kef_tectonic_basalt") {
       // === KEFLAVÍK KEF: ICELANDIC TECTONIC-PLATE SPLIT VOLCANIC BASALT ROOFLINES + AURORA GLASS ATRIUM! ===
       drawIsoTexturedBox(ctx, x + 6, z + 26, 0, w - 12, d - 32, baseH - 12, {
-        topMat: "#1e293b", wallMat: "modern_glass", windows: false, isNight, shadow: true
+        topMat: "#1e293b", wallMat: "smoked_glass", windows: false, isNight, shadow: true
       }, camX, camZ);
       drawIsoAirportAtcTower3D(ctx, x + w - 48, z + 34, baseH - 12, prof.atcStyle, prof.accentCol, camX, camZ, time);
       // Twin Split Tectonic Angled Dark Volcanic Basalt Roof Planes!
       drawSwept3DRoof(x + w * 0.44, x + w + 18, z + 16, doorZ + 16, (t, isF) => baseH - 10 + t * 28 + (isF ? 6 : 0), "#334155", "#0f172a", "#38bdf8", 5, 8);
       drawSwept3DRoof(x - 18, x + w * 0.56, z + 18, doorZ + 18, (t, isF) => baseH - 6 + (1 - t) * 24 + (isF ? 8 : 0), "#1e293b", "#0284c7", "#38bdf8", 5, 8);
+    } else if (ak === "hnl_aloha_garden") {
+      // === HONOLULU HAWAIʻI INT'L (HNL): 3 OPEN-AIR TROPICAL TERRACOTTA HIP-ROOF PAVILIONS + LUSH PALM COURTYARDS! ===
+      drawIsoAirportAtcTower3D(ctx, x + w - 42, z + 34, 86, prof.atcStyle, prof.accentCol, camX, camZ, time);
+      // Lush emerald tropical garden courtyard slab spanning entire terminal footprint
+      fillIsoGroundRect(ctx, x - 4, z + 20, w + 8, d - 16, 1.0, "#15803d", camX, camZ, null, "#d97706");
+      // 3 Distinct Open-Air Hawaiian Lanai Pavilions with Warm Volcanic-Stone Bases & Overhanging Terracotta Hip Roofs (Drawn East-to-West!)
+      const pCount = 3;
+      const gap = 18;
+      const pw = (w - gap * 2) / pCount;
+      for (let pi = pCount - 1; pi >= 0; pi--) {
+        const px0 = x + pi * (pw + gap);
+        const pH = pi === 1 ? 84 : 74;
+        drawIsoTexturedBox(ctx, px0, z + 30, 0, pw, d - 34, pH, {
+          topMat: "terracotta_roof", wallUMat: "#efe5d1", wallVMat: "#cfc0a4", roofStyle: "hipped", roofMat: "terracotta_roof", roofH: 34, roofOverhang: 14, windows: false, isNight, shadow: true
+        }, camX, camZ);
+        // Open-air warm lava-stone colonnade + glowing sunset lantern under wide lanai eaves
+        for (const cxF of [0.16, 0.84]) {
+          drawIsoTexturedBox(ctx, px0 + pw * cxF - 5, doorZ - 6, 0, 10, 10, pH - 4, {
+            topMat: "#78716c", wallUMat: "#78716c", wallVMat: "#57534e", shadow: false, relief: false
+          }, camX, camZ);
+        }
+        // Tropical palm tree nestled inside each open courtyard breezeway between pavilions!
+        if (pi > 0) drawIsoTree3D(ctx, px0 - gap * 0.5, doorZ - 14, "palm", camX, camZ, time);
+      }
+    } else if (ak === "hgh_lotus_t4") {
+      // === HANGZHOU XIAOSHAN T4 (HGH 荷花航站楼): SCULPTURAL BLOOMING WEST-LAKE LOTUS-PETAL SHELL DOME! ===
+      drawIsoTexturedBox(ctx, x + 10, z + 28, 0, w - 20, d - 34, 86, {
+        topMat: "#f0f9ff", wallMat: "travertine_modern", windows: false, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoAirportAtcTower3D(ctx, x + w - 46, z + 34, 86, prof.atcStyle, prof.accentCol, camX, camZ, time);
+      // 5 Overlapping Sculptural White-and-Aqua Blooming Lotus Petals radiating around a luminous skylight!
+      const lx = x + w * 0.5;
+      const lz = z + d * 0.54;
+      const pBase = projectIso(lx, lz, 86, camX, camZ);
+      const pApex = projectIso(lx, lz, 152, camX, camZ);
+      ctx.save();
+      for (let pi = -2; pi <= 2; pi++) {
+        const spread = pi * 52;
+        const lift = 14 - Math.abs(pi) * 6;
+        const ptGrad = ctx.createLinearGradient(pBase.sx + spread, pApex.sy, pBase.sx + spread, pBase.sy + 18);
+        ptGrad.addColorStop(0, "#ffffff");
+        ptGrad.addColorStop(0.55, "#e0f2fe");
+        ptGrad.addColorStop(1, "#38bdf8");
+        ctx.fillStyle = ptGrad;
+        ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(pBase.sx + spread - 52, pBase.sy + 12);
+        ctx.quadraticCurveTo(pBase.sx + spread, pApex.sy - lift, pBase.sx + spread + 52, pBase.sy + 12);
+        ctx.quadraticCurveTo(pBase.sx + spread, pBase.sy + 26, pBase.sx + spread - 52, pBase.sy + 12);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.fillStyle = isNight ? "#fef08a" : "#ffffff";
+      ctx.beginPath(); ctx.ellipse(pApex.sx, pApex.sy + 18, 28, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (ak === "ngb_shell_t2") {
+      // === NINGBO LISHE T2 (NGB 海贝航站楼): BIOMIMETIC MARITIME PEARL SCALLOP-SHELL RIBBED VAULT! ===
+      drawIsoTexturedBox(ctx, x + 12, z + 30, 0, w - 24, d - 36, 82, {
+        topMat: "#e0f2fe", wallMat: "white_alabaster_glass", windows: false, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoAirportAtcTower3D(ctx, x + w - 46, z + 34, 82, prof.atcStyle, prof.accentCol, camX, camZ, time);
+      // 7 Radial Ribbed Pearl-Silver Scallop-Shell Flutes arching dramatically over the terminal!
+      const nFlutes = 7;
+      const fw = (w + 26) / nFlutes;
+      for (let fi = nFlutes - 1; fi >= 0; fi--) {
+        const fx0 = x - 13 + fi * fw;
+        const archPeak = 32 + Math.sin(((fi + 0.5) / nFlutes) * Math.PI) * 28;
+        drawSwept3DRoof(
+          fx0, fx0 + fw - 1.5, z + 18, doorZ + 18,
+          (t, isF) => 82 + Math.sin(t * Math.PI) * archPeak + (isF ? 6 : -6),
+          fi % 2 === 0 ? "#f8fafc" : "#e0f2fe", "#0f766e", "#1e3a8a", 2, 8
+        );
+      }
+    } else if (ak === "fra_squaire_t1") {
+      // === FRANKFURT FRA T1 + THE SQUAIRE: ICONIC ELLIPTICAL METALLIC "ZEPPELIN" SUPERSTRUCTURE + LUFTHANSA SKYLINE MONORAIL! ===
+      drawIsoTexturedBox(ctx, x + 6, z + 28, 0, w - 12, d - 34, 72, {
+        topMat: "#334155", wallMat: "smoked_glass", windows: false, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoAirportAtcTower3D(ctx, x + w - 46, z + 34, 72, prof.atcStyle, prof.accentCol, camX, camZ, time);
+      // Sculptural Elliptical Metallic-Silver "The Squaire" Zeppelin Deck hovering atop twin V-piers!
+      drawSwept3DRoof(
+        x - 24, x + w + 24, z + 20, doorZ + 12,
+        (t, isF) => 76 + Math.pow(Math.sin(t * Math.PI), 0.55) * 46 + (isF ? 0 : 8),
+        "#cbd5e1", "#1e3a8a", "#0f172a", 14, 22
+      );
+      // Signature Lufthansa Golden-Yellow SkyLine Monorail Guideway Beam across front facade!
+      const mL = projectIso(x - 20, doorZ + 6, 70, camX, camZ);
+      const mR = projectIso(x + w + 20, doorZ + 6, 70, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 6.2;
+      ctx.beginPath(); ctx.moveTo(mL.sx, mL.sy); ctx.lineTo(mR.sx, mR.sy); ctx.stroke();
+      ctx.strokeStyle = "#1e3a8a"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(mL.sx, mL.sy + 4); ctx.lineTo(mR.sx, mR.sy + 4); ctx.stroke();
+      ctx.restore();
+    } else if (ak === "kix_piano_wing") {
+      // === OSAKA KANSAI INT'L (KIX — RENZO PIANO): 1.7KM FLOWING ASYMMETRIC TITANIUM AEROFOIL WING TUBE! ===
+      drawIsoTexturedBox(ctx, x + 6, z + 28, 0, w - 12, d - 34, 78, {
+        topMat: "#e2e8f0", wallMat: "white_alabaster_glass", windows: false, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoAirportAtcTower3D(ctx, x + w - 46, z + 34, 78, prof.atcStyle, prof.accentCol, camX, camZ, time);
+      // Signature Asymmetric Flowing Metallic Aerofoil Wave (low sleek sea-breeze nose -> soaring tubular crest!)
+      drawSwept3DRoof(
+        x - 32, x + w + 32, z + 14, doorZ + 22,
+        (t, isF) => 74 + Math.sin(t * Math.PI * 0.85) * 54 + (isF ? -10 : 18),
+        "#e2e8f0", "#38bdf8", "#0f172a", 16, 24
+      );
+    } else if (ak === "ewr_term_a_wood") {
+      // === NEWARK LIBERTY EWR TERMINAL A: WARM GEOMETRIC CEDAR-TIMBER RIBBED CANOPY + BRONZE-SANDSTONE LOUVERS! ===
+      drawIsoTexturedBox(ctx, x + 6, z + 26, 0, w - 12, d - 32, baseH - 6, {
+        topMat: "#d4a373", wallMat: "travertine_modern", windows: false, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoAirportAtcTower3D(ctx, x + w - 48, z + 34, baseH - 6, prof.atcStyle, prof.accentCol, camX, camZ, time);
+      // Bold Geometric Faceted Timber-Soffit Folded Canopy
+      drawSwept3DRoof(
+        x - 24, x + w + 24, z + 14, doorZ + 24,
+        (t, isF) => baseH - 4 + (isF ? 22 - Math.abs(t - 0.5) * 26 : 4),
+        "#f1f5f9", "#b45309", "#1e3a8a", 11, 14
+      );
+    } else if (ak === "lcy_royal_docks") {
+      // === LONDON CITY AIRPORT (LCY): VICTORIAN DOCKLANDS CRIMSON-BRICK & BLACK-STEEL INDUSTRIAL WAREHOUSE TERMINAL! ===
+      drawIsoTexturedBox(ctx, x + 6, z + 26, 0, w - 12, d - 32, baseH - 12, {
+        topMat: "#334155", wallMat: "red_brick", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoAirportAtcTower3D(ctx, x + w - 46, z + 34, baseH - 12, prof.atcStyle, prof.accentCol, camX, camZ, time);
+      // Exposed Black-Steel Industrial Sawtooth Docklands Skylight Roof Trusses!
+      for (let si = 2; si >= 0; si--) {
+        const sx0 = x - 8 + si * ((w + 16) / 3);
+        drawSwept3DRoof(
+          sx0, sx0 + (w + 16) / 3 - 2, z + 18, doorZ + 12,
+          (t, isF) => baseH - 12 + t * 28 + (isF ? 4 : 0),
+          "#1e293b", "#facc15", "#0f172a", 3, 6
+        );
+      }
+    } else if (ak === "oak_bay_concourse") {
+      // === OAKLAND INT'L (OAK): ICONIC 1960s CALIFORNIA MID-CENTURY ZIGZAG FOLDED-PLATE CONCRETE ROOF! ===
+      drawIsoTexturedBox(ctx, x + 6, z + 26, 0, w - 12, d - 32, baseH - 10, {
+        topMat: "#f8fafc", wallMat: "travertine_modern", windows: false, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoAirportAtcTower3D(ctx, x + w - 48, z + 34, baseH - 10, prof.atcStyle, prof.accentCol, camX, camZ, time);
+      // 6 Crisp Sawtooth Mid-Century White-and-Terracotta Folded-Plate Concrete Peaks!
+      drawSwept3DRoof(
+        x - 18, x + w + 18, z + 16, doorZ + 20,
+        (t, isF) => baseH - 10 + Math.abs(((t * 6) % 1) - 0.5) * 38 + (isF ? 8 : 0),
+        "#f8fafc", "#ea580c", "#334155", 12, 24
+      );
+    } else if (ak === "ory_coeur_orly" || ak === "lin_forlanini_glass" || ak === "bma_functionalist_hall") {
+      // === PARIS ORLY (1961 MID-CENTURY SLAB) / MILAN LINATE (ITALIAN MARBLE RIBBON) / STOCKHOLM BROMMA (1936 FUNCTIONALIST ROTUNDA!) ===
+      const isBma = ak === "bma_functionalist_hall";
+      const isLin = ak === "lin_forlanini_glass";
+      drawIsoTexturedBox(ctx, x + 8, z + 26, 0, w - 16, d - 32, baseH - 10, {
+        topMat: "#e7e5e4", wallMat: isBma ? "zurich_limestone" : isLin ? "travertine_modern" : "champagne_glass", windows: true, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoAirportAtcTower3D(ctx, x + w - 48, z + 34, baseH - 10, prof.atcStyle, prof.accentCol, camX, camZ, time);
+      // Crisp Horizontal Cantilevered Mid-Century Observation Slab + Wrap-Around Ribbon Canopy!
+      drawIsoTexturedBox(ctx, x - 20, z + 16, baseH - 10, w + 40, d - 10, 12, {
+        topMat: "#f8fafc", wallUMat: isBma ? "#facc15" : isLin ? "#16a34a" : "#b45309", wallVMat: "#334155", shadow: false, relief: false
+      }, camX, camZ);
+      if (isBma) {
+        // Classic 1936 Rounded Functionalist Semi-Circular Front Turret
+        const rPt = projectIso(doorX, doorZ + 4, baseH - 4, camX, camZ);
+        ctx.save();
+        ctx.fillStyle = "#f5f0e1"; ctx.strokeStyle = "#334155"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.ellipse(rPt.sx, rPt.sy, 54, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+    } else if (ak === "nrt_t1_wings" || ak === "itm_monorail_deck" || ak === "pus_wave_canopy" || ak === "gmp_intl_hall") {
+      // === TOKYO NARITA / OSAKA ITAMI / BUSAN GIMHAE / SEOUL GIMPO: TWIN WING PIERS + ORIGAMI / OCEAN-CREST CURVED ROOF! ===
+      const isJp = ak === "nrt_t1_wings" || ak === "itm_monorail_deck";
+      drawIsoTexturedBox(ctx, x + 6, z + 26, 0, w - 12, d - 32, baseH - 8, {
+        topMat: "#f8fafc", wallMat: isJp ? "white_alabaster_glass" : "champagne_glass", windows: false, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoAirportAtcTower3D(ctx, x + w - 48, z + 34, baseH - 8, prof.atcStyle, prof.accentCol, camX, camZ, time);
+      drawSwept3DRoof(
+        x - 24, x + w + 24, z + 16, doorZ + 20,
+        (t, isF) => baseH - 8 + (isJp ? Math.abs(Math.cos(t * Math.PI * 2)) * 28 : Math.sin(t * Math.PI * 3) * 18 + 18) + (isF ? 8 : 0),
+        "#f8fafc", isJp ? "#dc2626" : "#7c3aed", "#0f172a", 10, 20
+      );
+    } else if (ak === "lga_t_b_skybridge" || ak === "ytz_island_pavilion") {
+      // === LAGUARDIA LGA (DUAL SKYBRIDGE TRUSS) / BILLY BISHOP YTZ (WHITE SAILCLOTH ISLAND PAVILION!) ===
+      const isLga = ak === "lga_t_b_skybridge";
+      drawIsoTexturedBox(ctx, x + 6, z + 26, 0, w - 12, d - 32, baseH - 8, {
+        topMat: "#f8fafc", wallMat: isLga ? "white_alabaster_glass" : "chalet_timber", windows: false, isNight, shadow: true
+      }, camX, camZ);
+      drawIsoAirportAtcTower3D(ctx, x + w - 48, z + 34, baseH - 8, prof.atcStyle, prof.accentCol, camX, camZ, time);
+      if (isLga) {
+        // Dramatic Steel-Truss Elevated Skybridge Spanning Across the Top of Terminal B!
+        drawIsoTexturedBox(ctx, x - 26, doorZ - 26, baseH - 4, w + 52, 34, 28, {
+          topMat: "#e2e8f0", wallMat: "white_alabaster_glass", windows: true, isNight, shadow: true, relief: false
+        }, camX, camZ);
+      } else {
+        // Twin Sweeping White Tensile Sailcloth Island Ferry Canopies!
+        drawSwept3DRoof(x - 20, x + w + 20, z + 16, doorZ + 20, (t, isF) => baseH - 8 + Math.abs(Math.sin(t * Math.PI * 2)) * 34 + (isF ? 10 : 0), "#ffffff", "#0284c7", "#0369a1", 8, 18);
+      }
     } else {
-      // === SHANGHAI HONGQIAO SPACE-GRID / LUXEMBOURG FINDEL / BESPOKE SECONDARY CITY TERMINALS ===
+      // === SHANGHAI HONGQIAO SPACE-GRID / LUXEMBOURG FINDEL: EXPOSED WHITE STEEL SPACE-FRAME MEGASTRUCTURE! ===
       const isLux = ak === "lux_findel_skypark";
       drawIsoTexturedBox(ctx, x + 6, z + 26, 0, w - 12, d - 32, baseH - 6, {
-        topMat: prof.roofTint || "#e2e8f0", wallMat: "modern_glass", windows: false, isNight, shadow: true
+        topMat: prof.roofTint || "#e2e8f0", wallMat: isLux ? "travertine_modern" : "white_alabaster_glass", windows: false, isNight, shadow: true
       }, camX, camZ);
       drawIsoAirportAtcTower3D(ctx, x + w - 48, z + 34, baseH - 6, prof.atcStyle, prof.accentCol, camX, camZ, time);
       drawSwept3DRoof(
         x - 18, x + w + 18, z + 16, doorZ + 18,
         (t, isF) => baseH - 6 + Math.sin(t * Math.PI) * 26 + (isF ? 6 : 0),
-        prof.roofTint || "#f8fafc", isLux ? "#d4a373" : (prof.trimCol || "#0284c7"), prof.accentCol || "#1e293b", 12, 16
+        prof.roofTint || "#f8fafc", isLux ? "#d4a373" : (prof.trimCol || "#16a34a"), prof.accentCol || "#1e293b", 14, 16
       );
     }
 
-    // --- 1b. ARCHITECTURAL DEPARTURE HALL CURTAIN-WALL GLAZING, STRUCTURAL V-COLUMNS & CURBSIDE GLASS CANOPY! ---
-    if (ak !== "sin_jewel_changi" && ak !== "cdg_camembert_t1") {
-      drawAirportConcourseGlazingAndCanopy(x + 6, w - 12, doorZ - 4, baseH - 6, prof.accentCol, prof.trimCol, doorX);
+    // --- 1b. REGION-ADAPTIVE DEPARTURE HALL GLAZING & COLUMNS (Skips bespoke domes, tropical pavilions, brick docks & colonnades so every airport stays visually unique!) ---
+    const skipGenericGlazing = new Set([
+      "sin_jewel_changi", "cdg_camembert_t1", "hnl_aloha_garden", "lcy_royal_docks", "bma_functionalist_hall"
+    ]);
+    if (!skipGenericGlazing.has(ak)) {
+      const glazeTint =
+        ["pek_dragon_t3", "pkx_zaha_starfish", "dxb_t3_wing", "mad_rogers_t4"].includes(ak) ? "gold"
+        : ["osl_nordic_timber", "arn_ravens_timber", "hel_spruce_wave", "ewr_term_a_wood", "ber_gmp_colonnade", "fco_travertine_wave", "oak_bay_concourse", "ory_coeur_orly"].includes(ak) ? "warm"
+        : ["yvr_cedar_haida", "akl_waharoa_wave", "dub_t2_wave", "bsl_trinational", "ngb_shell_t2"].includes(ak) ? "jade"
+        : ["ams_schiphol_plaza", "vie_skylink_twist", "kef_tectonic_basalt", "lhr_rogers_t5", "fra_squaire_t1"].includes(ak) ? "smoked"
+        : "cool";
+      const colStyle =
+        ["mad_rogers_t4", "pek_dragon_t3", "ber_gmp_colonnade", "lhr_rogers_t5", "gva_aile_est", "yvr_cedar_haida", "akl_waharoa_wave"].includes(ak) ? "none"
+        : ["osl_nordic_timber", "arn_ravens_timber", "hel_spruce_wave", "ewr_term_a_wood", "hnd_catenary_edo"].includes(ak) ? "timber"
+        : ["fco_travertine_wave", "oak_bay_concourse", "hgh_lotus_t4", "lin_forlanini_glass"].includes(ak) ? "stone_pier"
+        : "v_steel";
+      drawAirportConcourseGlazingAndCanopy(x + 6, w - 12, doorZ - 4, baseH - 6, prof.accentCol, prof.trimCol, doorX, {
+        tint: glazeTint,
+        colStyle
+      });
     }
 
     // --- 2. MODERN AUTOMATIC SLIDING GLASS TERMINAL VESTIBULE ENTRANCE (NO MEDIEVAL STONE ARCH!) ---
@@ -11127,7 +11404,7 @@
       drawStationSignAndClock(o.stationLabel || "ST PANCRAS • LHR", "#991b1b", "#ffffff", 184, 118);
     } else if (stationStyle === "intl_paris_metro") {
       // === PARIS GARE DE LYON / MÉTROPOLITAIN (HAUSSMANN LIMESTONE + EMERALD ART-NOUVEAU MÉTRO SIGN!) ===
-      drawVaultedGlassTrainShed(x + 14, z - 16, w - 28, d * 0.58, 96, 46, "rgba(186, 230, 253, 0.52)");
+      drawVaultedGlassTrainShed(x + 14, z - 4, w - 28, d * 0.54, 96, 46, "rgba(186, 230, 253, 0.52)");
       drawIsoTexturedBox(ctx, x, z + 24, 0, w, d - 24, 148, {
         topMat: "slate_roof", wallMat: "zurich_limestone", roofStyle: "mansard", roofMat: "slate_roof", roofH: 38, windows: true, groundArcade: true, awningColor: "#15803d", doorCenterX: doorX, isNight, shadow: true
       }, camX, camZ);
@@ -11156,7 +11433,7 @@
       drawStationSignAndClock(o.stationLabel || "GRAND CENTRAL • JFK", "#1e3a8a", "#fde047", 156, 118);
     } else if (stationStyle === "intl_modern_hub") {
       // === MODERN INTERNATIONAL AIRPORT / METRO TERMINAL (HONG KONG, SEOUL, SINGAPORE, DUBAI, SYDNEY, AUCKLAND, TORONTO, VANCOUVER!) ===
-      drawVaultedGlassTrainShed(x + 12, z - 16, w - 24, d * 0.62, 102, 48, "rgba(125, 211, 252, 0.50)");
+      drawVaultedGlassTrainShed(x + 12, z - 4, w - 24, d * 0.56, 102, 48, "rgba(125, 211, 252, 0.50)");
       drawIsoTexturedBox(ctx, x, z + 24, 0, w, d - 24, 136, {
         topMat: "#e2e8f0", wallMat: "modern_glass", windows: true, awningColor: "#0284c7", doorCenterX: doorX, isNight, shadow: true
       }, camX, camZ);
@@ -11167,7 +11444,7 @@
       drawStationSignAndClock(o.stationLabel || "INT'L TERMINAL", "#0369a1", "#ffffff", 154, 118);
     } else if (stationStyle === "intl_euro_grand") {
       // === EUROPEAN GRAND CENTRAL STATION (ROME, MILAN, BERLIN, MUNICH, VIENNA, MADRID, BARCELONA, LISBON, AMSTERDAM, BRUSSELS, DUBLIN, NORDICS!) ===
-      drawVaultedGlassTrainShed(x + 14, z - 16, w - 28, d * 0.58, 96, 46, "rgba(186, 230, 253, 0.52)");
+      drawVaultedGlassTrainShed(x + 14, z - 4, w - 28, d * 0.54, 96, 46, "rgba(186, 230, 253, 0.52)");
       drawIsoTexturedBox(ctx, x, z + 24, 0, w, d - 24, 144, {
         topMat: "slate_roof", wallMat: "zurich_limestone", roofStyle: "mansard", roofMat: "slate_roof", roofH: 36, windows: true, groundArcade: true, awningColor: "#1d4ed8", doorCenterX: doorX, isNight, shadow: true
       }, camX, camZ);
@@ -11263,7 +11540,8 @@
         drawTxt(ctx, lblStr, signPt.sx, signPt.sy + 4, { size: fSize, align: "center", color: "#ffffff", outline: null, maxWidth: bw - 14 });
       }
       if (isNear && o.prompt && drawBox && drawTxt) {
-        const prPt = projectIso(centerX, wallFrontZ + 6, archH + 54 + Math.sin((o.time || 0) * 0.008) * 4, camX, camZ);
+        const promptAlt = o.label ? archH + 62 : Math.max(archH + 84, 186);
+        const prPt = projectIso(centerX, wallFrontZ + 6, promptAlt + Math.sin((o.time || 0) * 0.008) * 4, camX, camZ);
         const pw = Math.max(150, o.prompt.length * 8.4 + 28);
         drawBox(ctx, prPt.sx - pw * 0.5, prPt.sy - 18, pw, 32, 8, "#facc15", "#090d16", 2.6);
         drawTxt(ctx, o.prompt, prPt.sx, prPt.sy + 4, { size: 14, align: "center", color: "#090d16", outline: null });
@@ -11368,7 +11646,8 @@
       drawTxt(ctx, lblStr, signPt.sx, signPt.sy + 4, { size: fSize, align: "center", color: "#ffffff", outline: null, maxWidth: bw - 14 });
     }
     if (isNear && o.prompt && drawBox && drawTxt) {
-      const prPt = projectIso(centerX, wallFrontZ + 6, archH + 54 + Math.sin((o.time || 0) * 0.008) * 4, camX, camZ);
+      const promptAlt = o.label ? archH + 62 : Math.max(archH + 84, 188);
+      const prPt = projectIso(centerX, wallFrontZ + 6, promptAlt + Math.sin((o.time || 0) * 0.008) * 4, camX, camZ);
       const pw = Math.max(150, o.prompt.length * 8.4 + 28);
       drawBox(ctx, prPt.sx - pw * 0.5, prPt.sy - 18, pw, 32, 8, "#facc15", "#090d16", 2.6);
       drawTxt(ctx, o.prompt, prPt.sx, prPt.sy + 4, { size: 14, align: "center", color: "#090d16", outline: null });
@@ -12301,84 +12580,98 @@
 
     if (!targetZone) {
       if (zone.isUpperFloor) {
-        // Sleek Rooftop Tempered-Glass Observation Balustrade & Brass Viewing Telescope (ZERO clunky block wall!)
+        // Sleek Panoramic Tempered-Glass Infinity Railing + Corner Greenery Planters + Brass Skyline Telescope (NO building-to-building rooftop crossing!)
         const bx = isLeft ? 8 : zone.width - 14;
         ctx.save();
-        const g0 = projectIso(bx, Z_MIN - 18, 4, camX, camZ);
-        const g1 = projectIso(bx, Z_MAX + 18, 4, camX, camZ);
-        const g2 = projectIso(bx, Z_MAX + 18, 34, camX, camZ);
-        const g3 = projectIso(bx, Z_MIN - 18, 34, camX, camZ);
+        // Low architectural parapet curb
+        drawIsoTexturedBox(ctx, bx - 4, Z_MIN - 20, 0, 10, Z_MAX - Z_MIN + 40, 12, {
+          topMat: "#cbd5e1", wallUMat: "#94a3b8", wallVMat: "#475569", shadow: false, relief: false
+        }, camX, camZ);
+        const g0 = projectIso(bx, Z_MIN - 18, 12, camX, camZ);
+        const g1 = projectIso(bx, Z_MAX + 18, 12, camX, camZ);
+        const g2 = projectIso(bx, Z_MAX + 18, 42, camX, camZ);
+        const g3 = projectIso(bx, Z_MIN - 18, 42, camX, camZ);
         ctx.fillStyle = "rgba(186, 230, 253, 0.24)";
         ctx.beginPath();
         ctx.moveTo(g0.sx, g0.sy); ctx.lineTo(g1.sx, g1.sy); ctx.lineTo(g2.sx, g2.sy); ctx.lineTo(g3.sx, g3.sy);
         ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.6;
-        const rA = projectIso(bx, Z_MIN - 18, 34, camX, camZ);
-        const rB = projectIso(bx, Z_MAX + 18, 34, camX, camZ);
+        ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.8;
+        const rA = projectIso(bx, Z_MIN - 18, 42, camX, camZ);
+        const rB = projectIso(bx, Z_MAX + 18, 42, camX, camZ);
         ctx.beginPath(); ctx.moveTo(rA.sx, rA.sy); ctx.lineTo(rB.sx, rB.sy); ctx.stroke();
         ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2.6;
-        for (let pz = Z_MIN - 18; pz <= Z_MAX + 18; pz += 52) {
-          const pB = projectIso(bx, pz, 0, camX, camZ);
-          const pT = projectIso(bx, pz, 35, camX, camZ);
+        for (let pz = Z_MIN - 18; pz <= Z_MAX + 18; pz += 48) {
+          const pB = projectIso(bx, pz, 12, camX, camZ);
+          const pT = projectIso(bx, pz, 43, camX, camZ);
           ctx.beginPath(); ctx.moveTo(pB.sx, pB.sy); ctx.lineTo(pT.sx, pT.sy); ctx.stroke();
         }
-        // Scenic panoramic viewing telescope mounted at center of observation rail
-        const tBase = projectIso(bx + (isLeft ? 10 : -10), (Z_MIN + Z_MAX) * 0.5, 0, camX, camZ);
-        const tHead = projectIso(bx + (isLeft ? 10 : -10), (Z_MIN + Z_MAX) * 0.5, 38, camX, camZ);
-        ctx.strokeStyle = "#64748b"; ctx.lineWidth = 3.2;
+        // Corner architectural planter boxes along rooftop edge
+        for (const pz of [Z_MIN + 10, Z_MAX - 24]) {
+          drawIsoTexturedBox(ctx, bx + (isLeft ? 10 : -34), pz, 0, 24, 24, 18, {
+            topMat: "#3f6212", wallUMat: "#d6d3d1", wallVMat: "#78716c", shadow: true, relief: false
+          }, camX, camZ);
+          const bush = projectIso(bx + (isLeft ? 22 : -22), pz + 12, 24, camX, camZ);
+          ctx.fillStyle = "#16a34a";
+          ctx.beginPath(); ctx.ellipse(bush.sx, bush.sy, 14, 10, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#4ade80";
+          ctx.beginPath(); ctx.ellipse(bush.sx - 3, bush.sy - 3, 8, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        // Scenic brass rooftop skyline viewing telescope mounted at center of observation rail
+        const tBase = projectIso(bx + (isLeft ? 14 : -14), (Z_MIN + Z_MAX) * 0.5, 0, camX, camZ);
+        const tHead = projectIso(bx + (isLeft ? 14 : -14), (Z_MIN + Z_MAX) * 0.5, 40, camX, camZ);
+        ctx.strokeStyle = "#64748b"; ctx.lineWidth = 3.4;
         ctx.beginPath(); ctx.moveTo(tBase.sx, tBase.sy); ctx.lineTo(tHead.sx, tHead.sy); ctx.stroke();
-        ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 5.0;
-        ctx.beginPath(); ctx.moveTo(tHead.sx - 8, tHead.sy + 2); ctx.lineTo(tHead.sx + 10, tHead.sy - 4); ctx.stroke();
+        ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 5.2;
+        ctx.beginPath(); ctx.moveTo(tHead.sx - 9, tHead.sy + 2); ctx.lineTo(tHead.sx + 11, tHead.sy - 4); ctx.stroke();
         ctx.restore();
         return;
       }
       if (zone.isUnderground) {
-        // Sleek Subterranean Platform End Barrier (Brushed Stainless-Steel & Frosted Architectural Glass — ZERO chunky concrete hurdle!)
+        // Sleek Full-Height Subterranean Concourse End Partition Spanning the Wide Shopping Promenade (z = 295..595)
         const bx = isLeft ? 8 : zone.width - 14;
+        const uzA = 292;
+        const uzB = 594;
         const uProf = zone.underProfile || {};
         const isCat = Boolean(uProf.detailKind && String(uProf.detailKind).includes("catacomb"));
         const isVlt = uProf.detailKind === "vault";
         ctx.save();
         if (isCat) {
-          // Historic wrought-iron arch gate posts along closed catacomb end
-          for (let pz = Z_MIN - 10; pz <= Z_MAX + 12; pz += 36) {
+          for (let pz = uzA; pz <= uzB; pz += 40) {
             const pB = projectIso(bx, pz, 0, camX, camZ);
-            const pT = projectIso(bx, pz, 48, camX, camZ);
+            const pT = projectIso(bx, pz, 54, camX, camZ);
             ctx.strokeStyle = "#44403c"; ctx.lineWidth = 3.2;
             ctx.beginPath(); ctx.moveTo(pB.sx, pB.sy); ctx.lineTo(pT.sx, pT.sy); ctx.stroke();
           }
-          const rA = projectIso(bx, Z_MIN - 10, 44, camX, camZ);
-          const rB = projectIso(bx, Z_MAX + 12, 44, camX, camZ);
+          const rA = projectIso(bx, uzA, 50, camX, camZ);
+          const rB = projectIso(bx, uzB, 50, camX, camZ);
           ctx.strokeStyle = "#78716c"; ctx.lineWidth = 3.0;
           ctx.beginPath(); ctx.moveTo(rA.sx, rA.sy); ctx.lineTo(rB.sx, rB.sy); ctx.stroke();
         } else {
-          // Translucent tempered-glass partition + brushed chrome safety stanchions + twin horizontal rails
-          const g0 = projectIso(bx, Z_MIN - 14, 4, camX, camZ);
-          const g1 = projectIso(bx, Z_MAX + 16, 4, camX, camZ);
-          const g2 = projectIso(bx, Z_MAX + 16, 36, camX, camZ);
-          const g3 = projectIso(bx, Z_MIN - 14, 36, camX, camZ);
+          const g0 = projectIso(bx, uzA, 4, camX, camZ);
+          const g1 = projectIso(bx, uzB, 4, camX, camZ);
+          const g2 = projectIso(bx, uzB, 42, camX, camZ);
+          const g3 = projectIso(bx, uzA, 42, camX, camZ);
           ctx.fillStyle = isVlt ? "rgba(234, 179, 8, 0.16)" : "rgba(186, 230, 253, 0.20)";
           ctx.beginPath();
           ctx.moveTo(g0.sx, g0.sy); ctx.lineTo(g1.sx, g1.sy); ctx.lineTo(g2.sx, g2.sy); ctx.lineTo(g3.sx, g3.sy);
           ctx.closePath(); ctx.fill();
           ctx.strokeStyle = isVlt ? "#eab308" : "#cbd5e1";
           ctx.lineWidth = 2.6;
-          for (const h of [18, 36]) {
-            const pA = projectIso(bx, Z_MIN - 14, h, camX, camZ);
-            const pB = projectIso(bx, Z_MAX + 16, h, camX, camZ);
+          for (const h of [20, 42]) {
+            const pA = projectIso(bx, uzA, h, camX, camZ);
+            const pB = projectIso(bx, uzB, h, camX, camZ);
             ctx.beginPath(); ctx.moveTo(pA.sx, pA.sy); ctx.lineTo(pB.sx, pB.sy); ctx.stroke();
           }
           ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 3.0;
-          for (let pz = Z_MIN - 14; pz <= Z_MAX + 16; pz += 56) {
+          for (let pz = uzA; pz <= uzB; pz += 60) {
             const pB = projectIso(bx, pz, 0, camX, camZ);
-            const pT = projectIso(bx, pz, 38, camX, camZ);
+            const pT = projectIso(bx, pz, 44, camX, camZ);
             ctx.beginPath(); ctx.moveTo(pB.sx, pB.sy); ctx.lineTo(pT.sx, pT.sy); ctx.stroke();
           }
-          // Crisp brushed transit platform-end notice plaque
           if (drawBox && drawTxt) {
-            const sPt = projectIso(bx, (Z_MIN + Z_MAX) * 0.5, 48, camX, camZ);
-            drawBox(ctx, sPt.sx - 56, sPt.sy - 10, 112, 19, 4, "rgba(15, 23, 42, 0.90)", isVlt ? "#eab308" : "#94a3b8", 1.4);
-            drawTxt(ctx, isVlt ? "🔒 VAULT BULKHEAD" : "⛔ STAFF ONLY", sPt.sx, sPt.sy + 3, {
+            const sPt = projectIso(bx, (uzA + uzB) * 0.5, 82, camX, camZ);
+            drawBox(ctx, sPt.sx - 60, sPt.sy - 10, 120, 20, 4, "rgba(15, 23, 42, 0.90)", isVlt ? "#eab308" : "#94a3b8", 1.4);
+            drawTxt(ctx, isVlt ? "🔒 VAULT BULKHEAD" : "⛔ STAFF ACCESS", sPt.sx, sPt.sy + 3, {
               size: 8.6, align: "center", color: isVlt ? "#fde047" : "#e2e8f0", outline: null
             });
           }
@@ -12489,6 +12782,63 @@
       return;
     }
 
+    if (zone.isUnderground) {
+      // === AAA FULL-SCALE CONNECTED UNDERPASS PEDESTRIAN TUNNEL ARCHWAY (Spans Grand Shopping Promenade z = 296..584!) ===
+      const uProf = zone.underProfile || {};
+      const accent = uProf.trimCol || "#38bdf8";
+      const uzA = 296;
+      const uzB = 584;
+      const uzMid = (uzA + uzB) * 0.5;
+      const fadeSouth = Boolean(player && player.z > uzB - 68 && Math.abs(player.x - gx) < 135);
+      const uMidPt = projectIso(gx + (isLeft ? 12 : -12), uzMid, 2, camX, camZ);
+
+      // Luminous recessed pedestrian passage glow spilling out of the continuing underpass tunnel!
+      ctx.save();
+      const tunG = ctx.createRadialGradient(uMidPt.sx, uMidPt.sy - 14, 14, uMidPt.sx, uMidPt.sy - 14, 138);
+      tunG.addColorStop(0, "rgba(254, 240, 138, 0.36)");
+      tunG.addColorStop(0.55, "rgba(56, 189, 248, 0.18)");
+      tunG.addColorStop(1, "rgba(56, 189, 248, 0)");
+      ctx.fillStyle = tunG;
+      ctx.beginPath(); ctx.ellipse(uMidPt.sx, uMidPt.sy - 10, 124, 66, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Monumental Brushed-Steel & Marble Underpass Portal Frame + Illuminated Overhead Concourse Lintel!
+      drawIsoTexturedBox(ctx, gx - 16, uzA - 18, 0, 32, 30, 146, {
+        topMat: "#0f172a", wallUMat: "#e2e8f0", wallVMat: "#475569", shadow: true, relief: false
+      }, camX, camZ);
+      drawIsoTexturedBox(ctx, gx - 14, uzA + 10, 120, 28, uzB - uzA - 10, 26, {
+        topMat: "#1e293b", wallUMat: "#0f172a", wallVMat: "#020617", shadow: false, relief: false
+      }, camX, camZ);
+      ctx.save();
+      const lA = projectIso(gx, uzA + 10, 118, camX, camZ);
+      const lB = projectIso(gx, uzB, 118, camX, camZ);
+      ctx.strokeStyle = isNear ? "#fde047" : accent;
+      ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.moveTo(lA.sx, lA.sy); ctx.lineTo(lB.sx, lB.sy); ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      if (fadeSouth) ctx.globalAlpha = 0.25;
+      drawIsoTexturedBox(ctx, gx - 16, uzB - 8, 0, 32, 30, 146, {
+        topMat: "#0f172a", wallUMat: "#e2e8f0", wallVMat: "#475569", shadow: true, relief: false
+      }, camX, camZ);
+      ctx.restore();
+
+      if (drawBox && drawTxt) {
+        const pPt = projectIso(gx, uzMid, 162 + (isNear ? Math.sin(time * 0.008) * 4 : 0), camX, camZ);
+        const tName = zShortFn(targetZone);
+        const lbl = isLeft ? `◄ UNDERPASS: ${tName}` : `UNDERPASS: ${tName} ►`;
+        const pw = Math.min(350, Math.max(196, lbl.length * 8.1 + 36));
+        drawBox(ctx, pPt.sx - pw * 0.5, pPt.sy - 17, pw, 32, 7, isNear ? "#0284c7" : (uProf.portalColor || "#0f3d7a"), isNear ? "#fde047" : "#ffffff", isNear ? 2.5 : 1.9);
+        drawTxt(ctx, lbl, pPt.sx, pPt.sy + 4, { size: 12.6, align: "center", color: isNear ? "#fde047" : "#ffffff", outline: null });
+        if (isNear) {
+          const hint = locFn({ en: "WALK THROUGH PASSAGE OR [E]", de: "DURCH UNTERFÜHRUNG GEHEN ODER [E]", zh: "步行穿过地下通道或按 [E]" });
+          drawTxt(ctx, hint, pPt.sx, pPt.sy + 26, { size: 10.5, align: "center", color: "#fde047" });
+        }
+      }
+      return;
+    }
+
     // 2. North Gate Pillar (Architectural Style Matched to the City!)
     drawIsoTexturedBox(ctx, gx - 20, Z_MIN - 38, 0, 40, 44, 132, {
       topMat: prof.roofMat || "slate_roof",
@@ -12536,15 +12886,179 @@
     }
   }
 
-  // --- AAA 3D ISOMETRIC CITY-SPECIFIC UNDERGROUND PASS RENDERER (24 REAL-WORLD SUBTERRANEAN ARCHITECTURES!) ---
-  function drawTrueIsoUndergroundWorld(ctx, zone, allZones, camX, camZ, time, player) {
+  // --- AAA FULL-SCALE BUILT-IN 3D UNDERGROUND MALL ANCHOR STOREFRONT (320px Wide × 148px Tall, Recessed Into North Mall Architecture!) ---
+  function drawIsoUnderpassStorefront3D(ctx, door, isNear, camX, camZ, time) {
+    const Z = window.ZCR || {};
+    const drawTxt = Z.drawCrispText;
+    const drawBox = Z.drawRoundedBox;
+    const sx = door.x;
+    const sw = door.storeWidth || 320;
+    const sh = 148;
+    const szFront = 286; // Flush with the North Shopping Mall Arcade facade (515px AWAY from South Metro Tracks!)
+    const x0 = sx - sw * 0.5;
+    const brandCol = door.color || "#0284c7";
+    const kind = door.storeKind || "convenience";
+
+    const midPt = projectIso(sx, szFront, 54, camX, camZ);
+    if (midPt.sx < -420 || midPt.sx > VIEW_W + 420) return;
+
+    // 1. Lush Warm Interior Storefront Light Spilling Across the Marble Shopping Promenade Floor!
+    const spillPt = projectIso(sx, szFront + 38, 1.0, camX, camZ);
+    ctx.save();
+    const spGrad = ctx.createRadialGradient(spillPt.sx, spillPt.sy, 14, spillPt.sx, spillPt.sy, 152);
+    spGrad.addColorStop(0, isNear ? "rgba(253, 224, 71, 0.44)" : "rgba(254, 243, 199, 0.28)");
+    spGrad.addColorStop(0.55, "rgba(254, 240, 138, 0.12)");
+    spGrad.addColorStop(1, "rgba(254, 240, 138, 0)");
+    ctx.fillStyle = spGrad;
+    ctx.beginPath(); ctx.ellipse(spillPt.sx, spillPt.sy, 152, 58, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // 2. Architectural Recessed Store Portal Surround Framed into the Tall North Mall Building Wall!
+    fillIsoWallU(ctx, x0, szFront + 0.6, 0, sw, sh, "#1e293b", camX, camZ);
+    // Polished Stone / Brushed-Bronze Flanking Mall Columns!
+    fillIsoWallU(ctx, x0, szFront + 1.0, 0, 14, sh, "#cbd5e1", camX, camZ);
+    fillIsoWallU(ctx, x0 + sw - 14, szFront + 1.0, 0, 14, sh, "#cbd5e1", camX, camZ);
+
+    // 3. Double-Height Brightly-Lit Glass Showcase Window (190px wide × 92px tall) Revealing Full 3D Store Interior!
+    const winX0 = x0 + 18;
+    const winW = 190;
+    const winH = 92;
+    const interiorBg =
+      kind === "bakery" ? "#fef3c7"
+      : kind === "noodle" ? "#ffedd5"
+      : kind === "boutique" ? "#f0f9ff"
+      : "#f8fafc";
+    fillIsoWallU(ctx, winX0, szFront + 0.9, 6, winW, winH, interiorBg, camX, camZ);
+    // Recessed Interior Ceiling Light Strip & Depth Shadow Band
+    fillIsoWallU(ctx, winX0 + 2, szFront + 1.1, winH - 4, winW - 4, 8, "#fef08a", camX, camZ);
+    fillIsoWallU(ctx, winX0 + 2, szFront + 1.0, 6, winW - 4, 8, "rgba(15, 23, 42, 0.16)", camX, camZ);
+
+    if (kind === "bakery") {
+      // Sprüngli / HEYTEA / Paul / Tim Hortons: Warm Walnut Back Panel + Multi-Tier Illuminated Pastry Showcase + Espresso Bar + Pendant Lamps!
+      fillIsoWallU(ctx, winX0 + 4, szFront + 1.1, 44, winW - 8, 44, "#78350f", camX, camZ);
+      // Warm backlit menu board & glowing brass pendant globes
+      fillIsoWallU(ctx, winX0 + 28, szFront + 1.3, 56, 134, 24, "#1c1917", camX, camZ);
+      fillIsoWallU(ctx, winX0 + 34, szFront + 1.5, 62, 122, 12, "#fde68a", camX, camZ);
+      // Long Illuminated Marble & Glass Patisserie Showcase Counter!
+      fillIsoWallU(ctx, winX0 + 8, szFront + 1.3, 8, winW - 16, 26, "#451a03", camX, camZ);
+      fillIsoWallU(ctx, winX0 + 10, szFront + 1.5, 26, winW - 20, 22, "#fef9c3", camX, camZ);
+      for (let pi = 0; pi < 8; pi++) {
+        fillIsoWallU(ctx, winX0 + 16 + pi * 20, szFront + 1.7, 30, 13, 8, pi % 3 === 0 ? "#d97706" : pi % 3 === 1 ? "#f43f5e" : "#78350f", camX, camZ);
+        fillIsoWallU(ctx, winX0 + 16 + pi * 20, szFront + 1.7, 40, 12, 6, pi % 2 === 0 ? "#f59e0b" : "#ec4899", camX, camZ);
+      }
+    } else if (kind === "noodle") {
+      // Open Station Show-Kitchen Counter + Traditional Hanging Noren Curtains + Illuminated Photo Menu Board!
+      fillIsoWallU(ctx, winX0 + 4, szFront + 1.1, 44, winW - 8, 46, "#292524", camX, camZ);
+      fillIsoWallU(ctx, winX0 + 16, szFront + 1.3, 60, 158, 22, "#fef08a", camX, camZ);
+      for (let mi = 0; mi < 4; mi++) {
+        fillIsoWallU(ctx, winX0 + 22 + mi * 38, szFront + 1.5, 64, 30, 14, mi % 2 === 0 ? "#dc2626" : "#ea580c", camX, camZ);
+      }
+      // Hanging fabric noren valance across upper opening
+      for (let ni = 0; ni < 6; ni++) {
+        fillIsoWallU(ctx, winX0 + 10 + ni * 29, szFront + 1.6, 44, 24, 15, brandCol, camX, camZ);
+      }
+      // Solid Oak Dining Counter + White Ramen Bowls!
+      fillIsoWallU(ctx, winX0 + 8, szFront + 1.4, 8, winW - 16, 26, "#92400e", camX, camZ);
+      for (let bi = 0; bi < 4; bi++) {
+        fillIsoWallU(ctx, winX0 + 24 + bi * 40, szFront + 1.7, 34, 20, 8, "#f8fafc", camX, camZ);
+      }
+    } else if (kind === "boutique") {
+      // Full-Height Bookstore / Lifestyle Flagship: 4 Tiers of Illuminated Colorful Bookcases & Display Alcoves!
+      const shelfCols = ["#2563eb", "#ec4899", "#f59e0b", "#10b981", "#8b5cf6", "#ef4444", "#0284c7"];
+      for (let row = 0; row < 4; row++) {
+        const ry = 12 + row * 20;
+        fillIsoWallU(ctx, winX0 + 8, szFront + 1.2, ry, winW - 16, 3, "#475569", camX, camZ);
+        for (let b = 0; b < 11; b++) {
+          fillIsoWallU(ctx, winX0 + 12 + b * 15, szFront + 1.5, ry + 3, 11, 14, shelfCols[(row * 3 + b) % shelfCols.length], camX, camZ);
+        }
+      }
+    } else {
+      // Full-Size Supermarket / Convenience Mart: 6 Illuminated Chilled Beverage Coolers + Fresh Bento Showcase!
+      for (let c = 0; c < 6; c++) {
+        const cx = winX0 + 8 + c * 30;
+        fillIsoWallU(ctx, cx, szFront + 1.2, 10, 26, 78, "#e0f2fe", camX, camZ);
+        fillIsoWallU(ctx, cx + 2, szFront + 1.5, 16, 22, 9, "#22c55e", camX, camZ);
+        fillIsoWallU(ctx, cx + 2, szFront + 1.5, 30, 22, 9, "#ef4444", camX, camZ);
+        fillIsoWallU(ctx, cx + 2, szFront + 1.5, 44, 22, 9, "#38bdf8", camX, camZ);
+        fillIsoWallU(ctx, cx + 2, szFront + 1.5, 58, 22, 9, "#facc15", camX, camZ);
+        fillIsoWallU(ctx, cx + 2, szFront + 1.5, 72, 22, 9, "#a855f7", camX, camZ);
+      }
+    }
+    // Crisp architectural vertical window mullions + subtle diagonal glass reflection sheen!
+    fillIsoWallU(ctx, winX0 + 94, szFront + 1.8, 6, 3, winH, "#64748b", camX, camZ);
+
+    // 4. Wide Automatic Sliding Double-Glass Mall Entrance Door on Right Bay (88px wide × 88px tall!)
+    const doorX0 = x0 + 216;
+    const doorW = 86;
+    const doorH = 88;
+    const openGap = isNear ? 24 : 4;
+    fillIsoWallU(ctx, doorX0, szFront + 0.9, 2, doorW, doorH, "#0f172a", camX, camZ);
+    // Warm illuminated retail interior visible through open glass doors
+    fillIsoWallU(ctx, doorX0 + 4, szFront + 1.2, 3, doorW - 8, doorH - 4, isNear ? "#fef08a" : "#fde68a", camX, camZ);
+    const leafW = Math.max(12, (doorW - 8) * 0.5 - openGap * 0.5);
+    fillIsoWallU(ctx, doorX0 + 2, szFront + 1.6, 3, leafW, doorH - 4, "rgba(186, 230, 253, 0.42)", camX, camZ);
+    fillIsoWallU(ctx, doorX0 + doorW - 2 - leafW, szFront + 1.6, 3, leafW, doorH - 4, "rgba(186, 230, 253, 0.42)", camX, camZ);
+    // Brushed aluminum door header & vertical chrome mullions
+    fillIsoWallU(ctx, doorX0 - 3, szFront + 1.8, 2, 4, doorH + 4, "#94a3b8", camX, camZ);
+    fillIsoWallU(ctx, doorX0 + doorW, szFront + 1.8, 2, 4, doorH + 4, "#94a3b8", camX, camZ);
+
+    // 5. Full-Width Illuminated Architectural Mall Fascia Signboard Integrated Across Upper Storefront (y = 104..142)!
+    fillIsoWallU(ctx, x0 + 14, szFront + 1.4, 102, sw - 28, 38, brandCol, camX, camZ);
+    fillIsoWallU(ctx, x0 + 14, szFront + 1.8, 102, sw - 28, 4, isNear ? "#fde047" : "#ffffff", camX, camZ);
+    fillIsoWallU(ctx, x0 + 14, szFront + 1.8, 137, sw - 28, 3, "rgba(255,255,255,0.45)", camX, camZ);
+
+    // 6. Optional Outdoor Mall-Promenade Café Bistro Tables Beside Bakery/Noodle Storefronts (z = 308)!
+    if (kind === "bakery" || kind === "noodle") {
+      ctx.save();
+      for (const tx of [winX0 + 48, winX0 + 122]) {
+        const tz = szFront + 22;
+        const tf = projectIso(tx, tz, 0, camX, camZ);
+        const tt = projectIso(tx, tz, 17, camX, camZ);
+        ctx.strokeStyle = "#475569"; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(tf.sx, tf.sy); ctx.lineTo(tt.sx, tt.sy); ctx.stroke();
+        ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(tt.sx, tt.sy, 14, 7.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        for (const cxOff of [-18, 18]) {
+          const cf = projectIso(tx + cxOff, tz, 0, camX, camZ);
+          const ct = projectIso(tx + cxOff, tz, 11, camX, camZ);
+          ctx.strokeStyle = "#64748b"; ctx.lineWidth = 2.0;
+          ctx.beginPath(); ctx.moveTo(cf.sx, cf.sy); ctx.lineTo(ct.sx, ct.sy); ctx.stroke();
+          ctx.fillStyle = brandCol;
+          ctx.beginPath(); ctx.ellipse(ct.sx, ct.sy, 6.5, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    // Crisp Brand Marquee Plaque + Interactive [E] Prompt Floating Cleanly Above the Wide Double Entrance!
+    if (drawBox && drawTxt) {
+      const signPt = projectIso(sx, szFront + 3, 122, camX, camZ);
+      const lbl = door.label || "B1 MALL STORE";
+      const pw = Math.min(268, Math.max(156, lbl.length * 7.2 + 28));
+      drawBox(ctx, signPt.sx - pw * 0.5, signPt.sy - 13, pw, 26, 5, brandCol, isNear ? "#fde047" : "#ffffff", isNear ? 2.4 : 1.6);
+      drawTxt(ctx, lbl, signPt.sx, signPt.sy + 4, {
+        size: 10.6, align: "center", color: isNear ? "#fde047" : "#ffffff", outline: null, maxWidth: pw - 12
+      });
+      if (isNear) {
+        const bob = Math.sin((time || 0) * 0.009) * 3;
+        const pPt = projectIso(sx, szFront + 4, 156, camX, camZ);
+        drawBox(ctx, pPt.sx - 74, pPt.sy - 13 + bob, 148, 24, 6, "rgba(15, 23, 42, 0.95)", "#fde047", 2.1);
+        drawTxt(ctx, "[E] ENTER STORE", pPt.sx, pPt.sy + 3.5 + bob, {
+          size: 10.5, align: "center", color: "#fde047", outline: null
+        });
+      }
+    }
+  }
+
+  // --- AAA FULL 3D UNDERPASS MAP RENDERER (2400×1000 MULTI-HALL FLOORPLAN: NORTH FULL-SCALE SHOPPING MALL + GRAND MARBLE PROMENADE + SEPARATE SOUTH RAIL WING!) ---
+  function drawTrueIsoUndergroundWorld(ctx, zone, allZones, camX, camZ, time, player, nearDoor = null) {
     const Z = window.ZCR || {};
     const uProf =
       zone.underProfile ||
       (Z.getUndergroundStyleProfile ? Z.getUndergroundStyleProfile(zone) : null) || {
         archId: "euro_metro",
-        floorColor: "#334155",
-        floorTileCol: "#475569",
+        floorColor: "#cbd5e1",
+        floorTileCol: "#94a3b8",
         floorGridStyle: "granite",
         wallBack: "#111827",
         wallArchFill: "#1e293b",
@@ -12565,12 +13079,23 @@
     const drawBox = Z.drawRoundedBox;
     const envU = Z.game || null;
     const camZoomU = Math.max(0.36, Math.min(1.85, (envU && typeof envU.cameraZoom === "number") ? envU.cameraZoom : 1.0));
-    const padSpan = Math.ceil(1950 / Math.min(1.0, camZoomU));
+    const padSpan = Math.ceil(2100 / Math.min(1.0, camZoomU));
     const minW = Math.floor((camX - padSpan) / 256) * 256;
     const maxW = Math.ceil((camX + padSpan) / 256) * 256;
     const dk = uProf.detailKind || "euro_metro";
+    const uDoors = Array.isArray(zone.doors) ? zone.doors : [];
+    const hasMallStores = uDoors.length > 0;
+    const hasTracks = Boolean(uProf.hasTracks);
 
-    // 1. Zoom-Safe Full-Viewport Deep Subterranean Atmospheric Void Backdrop (ZERO clipped rectangle when zoomed out!)
+    // Architectural Z-Hall Zones (North -> South, ZERO tiny shops on train tracks, ZERO black void!):
+    const WALL_Z = 284;       // North Mall Facade & Storefront Glass Line
+    const PROM_END = 598;     // South Edge of Grand Marble Shopping Boulevard / Fare-Gate Gallery
+    const PLAT_START = 616;   // Start of Dedicated South Metro / S-Bahn Boarding Platform
+    const PLAT_END = 796;     // South Platform Edge & Tactile Safety Strip
+    const TRACK_END = 932;    // South Edge of Recessed Rail Trench (y = -24)
+    const FAR_SOUTH = 1480;   // Far-South Subterranean Tunnel Gallery Floor (fills entire viewport!)
+
+    // 1. Zoom-Safe Full-Viewport Architectural Subterranean Backdrop (ZERO clipped black void!)
     ctx.save();
     if (Math.abs(camZoomU - 1.0) > 0.002) {
       ctx.translate(VIEW_W * 0.5, VIEW_H * 0.5);
@@ -12578,597 +13103,667 @@
       ctx.translate(-VIEW_W * 0.5, -VIEW_H * 0.5);
     }
     const bgGrad = ctx.createLinearGradient(0, 0, 0, VIEW_H);
-    bgGrad.addColorStop(0, uProf.ceilingCol || "#090d16");
-    bgGrad.addColorStop(0.55, uProf.wallBack || "#111827");
-    bgGrad.addColorStop(1, "#060911");
+    bgGrad.addColorStop(0, uProf.ceilingCol || "#0f172a");
+    bgGrad.addColorStop(0.5, uProf.wallBack || "#1e293b");
+    bgGrad.addColorStop(1, "#1e293b");
     ctx.fillStyle = bgGrad;
     ctx.fillRect(-16, -16, VIEW_W + 32, VIEW_H + 32);
     ctx.restore();
 
-    // 2. Recessed Underground Metro Track Trench & Live Gliding Local Subway Train (ONLY for track-bearing stations!)
-    const trackBackZ = uProf.hasTracks ? Z_MIN - 126 : Z_MIN - 34;
-    if (uProf.hasTracks) {
-      // Dark recessed rail bed 22px below platform edge
-      fillIsoGroundRect(ctx, minW, Z_MIN - 124, maxW - minW, 102, -22, "#0b111c", camX, camZ, null, null);
-      // Concrete/timber sleepers along track bed
-      const slMin = Math.floor((camX - 1100) / 48) * 48;
-      const slMax = Math.ceil((camX + 1100) / 48) * 48;
-      for (let sx = slMin; sx <= slMax; sx += 48) {
-        fillIsoGroundRect(ctx, sx, Z_MIN - 102, 14, 58, -21, "#334155", camX, camZ, null, null);
-      }
-      // Twin gleaming steel subway rails + live 3rd rail
-      ctx.save();
-      for (const rz of [Z_MIN - 92, Z_MIN - 54]) {
-        const pA = projectIso(minW, rz, -20, camX, camZ);
-        const pB = projectIso(maxW, rz, -20, camX, camZ);
-        ctx.strokeStyle = "#cbd5e1";
-        ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.moveTo(pA.sx, pA.sy); ctx.lineTo(pB.sx, pB.sy); ctx.stroke();
-      }
-      const trA = projectIso(minW, Z_MIN - 106, -19, camX, camZ);
-      const trB = projectIso(maxW, Z_MIN - 106, -19, camX, camZ);
-      ctx.strokeStyle = "#eab308";
-      ctx.lineWidth = 2.0;
-      ctx.beginPath(); ctx.moveTo(trA.sx, trA.sy); ctx.lineTo(trB.sx, trB.sy); ctx.stroke();
-      ctx.restore();
+    // 2. MONUMENTAL NORTH SUBTERRANEAN SHOPPING MALL & CONCOURSE ARCHITECTURE WALL (z = 110..284, height = 184px!)
+    const bayW = 360;
+    const bMin = Math.floor((camX - padSpan) / bayW);
+    const bMax = Math.ceil((camX + padSpan) / bayW);
+    const wallH = 186;
 
-      // Live Animated 3D Underground Metro Train pausing / gliding along the subterranean track!
-      const cycle = ((time || 0) * 0.00024) % 1;
-      let trainCenter = zone.width * 0.5;
-      if (cycle < 0.30) {
-        const u = cycle / 0.30;
-        const ease = 1 - Math.pow(1 - u, 2.2);
-        trainCenter = -420 + (zone.width * 0.5 + 420) * ease;
-      } else if (cycle > 0.72) {
-        const u = (cycle - 0.72) / 0.28;
-        trainCenter = zone.width * 0.5 + (zone.width + 520 - zone.width * 0.5) * (u * u);
-      }
-      for (let ci = 2; ci >= 0; ci--) {
-        const cx = trainCenter + (ci - 1) * 238;
-        if (cx + 140 < camX - 1100 || cx - 140 > camX + 1100) continue;
-        drawIsoTexturedBox(ctx, cx - 112, Z_MIN - 98, -18, 224, 52, 66, {
-          topMat: uProf.trainCol || "#e2e8f0",
-          wallUMat: uProf.trainCol || "#e2e8f0",
-          wallVMat: "#334155",
-          shadow: false
-        }, camX, camZ);
-        // Livery stripe + illuminated warm passenger windows along visible front wall!
-        fillIsoWallU(ctx, cx - 108, Z_MIN - 46, 2, 216, 12, uProf.trainStripe || "#dc2626", camX, camZ);
-        for (let wi = 0; wi < 4; wi++) {
-          fillIsoWallU(ctx, cx - 96 + wi * 50, Z_MIN - 45.6, 18, 36, 22, "#fef9c3", camX, camZ);
-        }
-      }
+    // Continuous tall solid subterranean mall building mass along the full North edge!
+    drawIsoTexturedBox(ctx, minW, WALL_Z - 140, 0, maxW - minW, 140, wallH, {
+      topMat: uProf.ceilingCol || "#1e293b",
+      wallUMat: hasMallStores ? "#e2e8f0" : (uProf.wallBack || "#1e293b"),
+      wallVMat: "#0f172a",
+      shadow: false,
+      relief: false
+    }, camX, camZ);
+    // Illuminated Upper Mall Mezzanine Fascia Band & Ceiling Light Cove (y = 148..184)!
+    fillIsoWallU(ctx, minW, WALL_Z + 0.4, 152, maxW - minW, 30, uProf.wallBack || "#0f172a", camX, camZ);
+    fillIsoWallU(ctx, minW, WALL_Z + 0.7, 150, maxW - minW, 5, uProf.trimCol || "#38bdf8", camX, camZ);
 
-      // Vertical Platform Drop-Off Curb Wall rising from track pit (-22) up to platform deck (0)
-      fillIsoWallU(ctx, minW, Z_MIN - 24, -22, maxW - minW, 22, "#1e293b", camX, camZ, "rgba(0,0,0,0.35)");
-    }
-
-    // 3. Monumental City-Specific Subterranean Back Wall & Vaulted Tunnel Bays (Far-to-Near!)
-    const bayW = 320;
-    const bMin = Math.floor((camX - 1450) / bayW);
-    const bMax = Math.ceil((camX + 1450) / bayW);
-    const wallH = 196;
-
+    // City-Specific Architectural Feature Bays Between the 4 Anchor Stores (Clocks, Tube Roundels, LED Line Maps, Vault Doors, Server Racks!)
     for (let bi = bMax; bi >= bMin; bi--) {
       const bx = bi * bayW;
       const midX = bx + bayW * 0.5;
+      // Skip feature wall artwork wherever a full-scale 320px anchor store overlaps the bay (ZERO clipped background signs!)
+      if (uDoors.some((d) => Math.abs(midX - d.x) < 285)) continue;
 
-      // Solid structural tunnel wall backing
-      drawIsoTexturedBox(ctx, bx, trackBackZ - 42, -22, bayW, 42, wallH + 22, {
-        topMat: uProf.ceilingCol || "#090d16",
-        wallUMat: uProf.wallBack || "#1e293b",
-        wallVMat: uProf.ceilingCol || "#090d16",
-        shadow: false,
-        relief: false
-      }, camX, camZ);
+      fillIsoWallU(ctx, bx + 18, WALL_Z + 0.5, 6, bayW - 36, 138, uProf.wallArchFill || "#334155", camX, camZ);
 
-      // Recessed Architectural Tunnel Bay Panel
-      fillIsoWallU(ctx, bx + 20, trackBackZ + 0.5, 4, bayW - 40, wallH - 22, uProf.wallArchFill || "#334155", camX, camZ);
-
-      // Overhead Vaulted Arch Curve + Volumetric Ceiling Light Cone projected onto wall!
-      const archL = projectIso(bx + 20, trackBackZ + 1, wallH - 22, camX, camZ);
-      const archR = projectIso(bx + bayW - 20, trackBackZ + 1, wallH - 22, camX, camZ);
-      const archMidTop = projectIso(midX, trackBackZ + 1, wallH + 14, camX, camZ);
-      ctx.save();
-      ctx.fillStyle = uProf.ceilingCol || "#090d16";
-      ctx.beginPath();
-      ctx.moveTo(archL.sx, archL.sy);
-      ctx.quadraticCurveTo(archMidTop.sx, archMidTop.sy - 14, archR.sx, archR.sy);
-      ctx.lineTo(archR.sx, archR.sy - 26);
-      ctx.lineTo(archL.sx, archL.sy - 26);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = uProf.trimCol || "#38bdf8";
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(archL.sx, archL.sy);
-      ctx.quadraticCurveTo(archMidTop.sx, archMidTop.sy - 12, archR.sx, archR.sy);
-      ctx.stroke();
-      ctx.restore();
-
-      // === CITY-AUTHENTIC ARCHITECTURAL WALL DETAILS ===
-      if (dk === "london_tube") {
-        // Curved glazed cream ceramic tile rows + crimson dado stripe + Iconic London Underground Roundel!
-        for (let ty = 24; ty < wallH - 36; ty += 26) {
-          fillIsoWallU(ctx, bx + 22, trackBackZ + 1, ty, bayW - 44, 2, "rgba(120, 113, 108, 0.22)", camX, camZ);
+      if (dk === "swiss_shopville" || dk === "frankfurt_bebene") {
+        const isSwiss = dk === "swiss_shopville";
+        fillIsoWallU(ctx, bx + 32, WALL_Z + 0.9, 98, bayW - 64, 30, isSwiss ? "#003d82" : "#1e3a8a", camX, camZ);
+        const swPt = projectIso(midX, WALL_Z + 2.5, 114, camX, camZ);
+        if (drawTxt) {
+          drawTxt(ctx, isSwiss ? "SHOPVILLE • ZÜRICH HB • B1" : "B-EBENE • FRANKFURT PASSAGE", swPt.sx, swPt.sy + 3, {
+            size: 10.2, align: "center", color: "#ffffff", outline: null
+          });
         }
-        fillIsoWallU(ctx, bx + 20, trackBackZ + 1.2, 22, bayW - 40, 12, "#dc2626", camX, camZ);
-        fillIsoWallU(ctx, bx + 20, trackBackZ + 1.2, 34, bayW - 40, 5, "#1d4ed8", camX, camZ);
-        // Iconic Red-White-Blue Tube Roundel centered in bay
-        const rPt = projectIso(midX, trackBackZ + 2, 108, camX, camZ);
+        // Real Mondaine Swiss Railway Clock & Illuminated SBB Concourse Map!
+        if (isSwiss) {
+          const ckPt = projectIso(midX, WALL_Z + 2.5, 58, camX, camZ);
+          ctx.save();
+          ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#334155"; ctx.lineWidth = 3.0;
+          ctx.beginPath(); ctx.arc(ckPt.sx, ckPt.sy, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = "#090d16"; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(ckPt.sx, ckPt.sy); ctx.lineTo(ckPt.sx, ckPt.sy - 13); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(ckPt.sx, ckPt.sy); ctx.lineTo(ckPt.sx + 10, ckPt.sy + 3); ctx.stroke();
+          const secA = ((time || 0) * 0.004) % (Math.PI * 2);
+          ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(ckPt.sx, ckPt.sy); ctx.lineTo(ckPt.sx + Math.cos(secA) * 14, ckPt.sy + Math.sin(secA) * 14); ctx.stroke();
+          ctx.fillStyle = "#dc2626";
+          ctx.beginPath(); ctx.arc(ckPt.sx + Math.cos(secA) * 14, ckPt.sy + Math.sin(secA) * 14, 2.8, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      } else if (dk === "london_tube") {
+        fillIsoWallU(ctx, bx + 20, WALL_Z + 0.9, 18, bayW - 40, 12, "#dc2626", camX, camZ);
+        fillIsoWallU(ctx, bx + 20, WALL_Z + 0.9, 30, bayW - 40, 6, "#1d4ed8", camX, camZ);
+        const rPt = projectIso(midX, WALL_Z + 2.5, 86, camX, camZ);
         ctx.save();
-        ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 7.5;
-        ctx.beginPath(); ctx.ellipse(rPt.sx, rPt.sy, 22, 19, -0.22, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 8.5;
+        ctx.beginPath(); ctx.ellipse(rPt.sx, rPt.sy, 26, 22, -0.22, 0, Math.PI * 2); ctx.stroke();
         ctx.fillStyle = "#ffffff";
-        ctx.beginPath(); ctx.ellipse(rPt.sx, rPt.sy, 16, 13.5, -0.22, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#1d4ed8";
-        ctx.fillRect(rPt.sx - 28, rPt.sy - 6, 56, 12);
-        if (drawTxt) drawTxt(ctx, "UNDERGROUND", rPt.sx, rPt.sy + 3.5, { size: 7.4, align: "center", color: "#ffffff", outline: null });
+        ctx.beginPath(); ctx.ellipse(rPt.sx, rPt.sy, 19, 16, -0.22, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#1d4ed8"; ctx.fillRect(rPt.sx - 32, rPt.sy - 7, 64, 14);
+        if (drawTxt) drawTxt(ctx, "UNDERGROUND", rPt.sx, rPt.sy + 4, { size: 8.2, align: "center", color: "#ffffff", outline: null });
         ctx.restore();
       } else if (dk === "nyc_mta") {
-        // White NYC Subway Tiles + Colorful Mosaic Name Band + Black Helvetica Sign with Colored Bullets (A C E / 1 2 3)!
-        for (let ty = 18; ty < wallH - 28; ty += 20) {
-          fillIsoWallU(ctx, bx + 22, trackBackZ + 1, ty, bayW - 44, 1.5, "rgba(100, 116, 139, 0.28)", camX, camZ);
-        }
-        fillIsoWallU(ctx, bx + 20, trackBackZ + 1.2, 134, bayW - 40, 18, "#14532d", camX, camZ);
-        fillIsoWallU(ctx, bx + 20, trackBackZ + 1.4, 140, bayW - 40, 6, "#facc15", camX, camZ);
-        fillIsoWallU(ctx, bx + 52, trackBackZ + 1.6, 86, bayW - 104, 34, "#090d16", camX, camZ);
-        const mPt = projectIso(midX, trackBackZ + 2.5, 104, camX, camZ);
-        const bullets = [
-          { ch: "A", c: "#2563eb", ox: -54 },
-          { ch: "C", c: "#2563eb", ox: -32 },
-          { ch: "1", c: "#dc2626", ox: -10 }
-        ];
+        fillIsoWallU(ctx, bx + 22, WALL_Z + 0.9, 114, bayW - 44, 18, "#14532d", camX, camZ);
+        fillIsoWallU(ctx, bx + 22, WALL_Z + 1.1, 120, bayW - 44, 6, "#facc15", camX, camZ);
+        fillIsoWallU(ctx, bx + 54, WALL_Z + 1.2, 58, bayW - 108, 38, "#090d16", camX, camZ);
+        const mPt = projectIso(midX, WALL_Z + 2.5, 78, camX, camZ);
         ctx.save();
-        for (const bl of bullets) {
-          ctx.fillStyle = bl.c;
-          ctx.beginPath(); ctx.arc(mPt.sx + bl.ox, mPt.sy, 8.5, 0, Math.PI * 2); ctx.fill();
-          if (drawTxt) drawTxt(ctx, bl.ch, mPt.sx + bl.ox, mPt.sy + 3.5, { size: 9.5, align: "center", color: "#ffffff", outline: null });
+        for (const [ch, col, ox] of [["A", "#2563eb", -54], ["C", "#2563eb", -30], ["1", "#dc2626", -6]]) {
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(mPt.sx + ox, mPt.sy, 9.5, 0, Math.PI * 2); ctx.fill();
+          if (drawTxt) drawTxt(ctx, ch, mPt.sx + ox, mPt.sy + 3.5, { size: 10, align: "center", color: "#ffffff", outline: null });
         }
-        if (drawTxt) drawTxt(ctx, "EXPRESS", mPt.sx + 34, mPt.sy + 3.5, { size: 9.5, align: "center", color: "#ffffff", outline: null });
+        if (drawTxt) drawTxt(ctx, "EXPRESS", mPt.sx + 40, mPt.sy + 3.5, { size: 10, align: "center", color: "#ffffff", outline: null });
         ctx.restore();
-      } else if (dk === "stockholm_art") {
-        // Iconic Stockholm Tunnelbana Blasted Cobalt-Blue Painted Bedrock Cavern & Nordic Vine Frescoes!
-        for (let fi = 0; fi < 5; fi++) {
-          const fx = bx + 26 + fi * 54;
-          const fh = 64 + ((fi * 37 + Math.abs(bi) * 19) % 72);
-          fillIsoWallU(ctx, fx, trackBackZ + 1.2, 6, 48, fh, fi % 2 === 0 ? "#1e40af" : "#0284c7", camX, camZ);
+      } else if (dk === "china_psd" || dk === "beijing_imperial" || dk === "hongkong_mtr" || dk === "singapore_bio") {
+        // Illuminated Metro Directory Wall & Line Diagram!
+        fillIsoWallU(ctx, bx + 36, WALL_Z + 0.9, 26, bayW - 72, 96, "#0f172a", camX, camZ);
+        fillIsoWallU(ctx, bx + 44, WALL_Z + 1.2, 34, bayW - 88, 80, dk === "singapore_bio" ? "#dcfce7" : "#f8fafc", camX, camZ);
+        fillIsoWallU(ctx, bx + 56, WALL_Z + 1.5, 70, bayW - 112, 9, uProf.trimCol || "#16a34a", camX, camZ);
+        for (let st = 0; st < 6; st++) {
+          fillIsoWallU(ctx, bx + 68 + st * 42, WALL_Z + 1.7, 65, 11, 18, "#0284c7", camX, camZ);
         }
-        // Flowing Nordic white & gold vine leaves painted across raw rock
-        const vPt = projectIso(midX, trackBackZ + 2.5, 116, camX, camZ);
-        ctx.save();
-        ctx.strokeStyle = "#bae6fd"; ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.moveTo(vPt.sx - 68, vPt.sy + 26);
-        ctx.bezierCurveTo(vPt.sx - 24, vPt.sy - 28, vPt.sx + 24, vPt.sy + 24, vPt.sx + 68, vPt.sy - 22);
-        ctx.stroke();
-        ctx.fillStyle = "#fde047";
-        for (const ox of [-44, -12, 18, 48]) {
-          ctx.beginPath(); ctx.ellipse(vPt.sx + ox, vPt.sy + (ox % 24) * 0.3, 9, 4.5, -0.4, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.restore();
-      } else if (dk === "tokyo_chikagai" || dk === "osaka_namba" || dk === "korea_mall") {
-        // Gleaming Underground Shopping Arcade Storefronts + Glowing Vending Alcoves / Neon Hanging Exit Boards!
-        const isOsaka = dk === "osaka_namba";
-        const isKr = dk === "korea_mall";
-        // Illuminated subterranean boutique window
-        fillIsoWallU(ctx, bx + 36, trackBackZ + 1.5, 14, 134, 114, isOsaka ? "#fef08a" : isKr ? "#e0f2fe" : "#f8fafc", camX, camZ);
-        fillIsoWallU(ctx, bx + 42, trackBackZ + 1.8, 96, 122, 26, isOsaka ? "#dc2626" : isKr ? "#0284c7" : "#0369a1", camX, camZ);
-        const sPt = projectIso(bx + 103, trackBackZ + 2.5, 108, camX, camZ);
-        if (drawTxt) {
-          drawTxt(ctx, isOsaka ? "なんばラーメン • 地下街" : isKr ? "패션 & 카페 • 지하상가" : "東京地下街 • CAFÉ", sPt.sx, sPt.sy + 3, {
-            size: 8.8, align: "center", color: "#ffffff", outline: null
-          });
-        }
-        // Glowing Vending Machine / Kiosk next to shop
-        fillIsoWallU(ctx, bx + 186, trackBackZ + 1.6, 14, 78, 104, isOsaka ? "#b91c1c" : "#1d4ed8", camX, camZ);
-        fillIsoWallU(ctx, bx + 194, trackBackZ + 2.0, 52, 62, 54, "#f8fafc", camX, camZ);
-        for (let r = 0; r < 3; r++) {
-          fillIsoWallU(ctx, bx + 198, trackBackZ + 2.3, 58 + r * 16, 54, 9, r === 0 ? "#ef4444" : r === 1 ? "#22c55e" : "#38bdf8", camX, camZ);
-        }
-        // High-contrast bilingual yellow Exit wayfinding sign overhead
-        fillIsoWallU(ctx, bx + 54, trackBackZ + 2.2, 140, bayW - 108, 22, "#facc15", camX, camZ);
-        const exPt = projectIso(midX, trackBackZ + 3, 151, camX, camZ);
-        if (drawTxt) {
-          drawTxt(ctx, isKr ? `출구 EXIT ${Math.abs(bi) + 1} ➔` : `出口 EXIT B${Math.abs(bi) + 1} ➔`, exPt.sx, exPt.sy + 3, {
-            size: 8.6, align: "center", color: "#090d16", outline: null
-          });
-        }
-      } else if (dk === "kyoto_porta") {
-        // Refined Dark Cedar Timber Lattice (格子) + Warm Shoji Lantern Wall Sconces!
-        for (let kx = bx + 30; kx < bx + bayW - 30; kx += 18) {
-          fillIsoWallU(ctx, kx, trackBackZ + 1.5, 10, 5, wallH - 36, "#451a03", camX, camZ);
-        }
-        fillIsoWallU(ctx, bx + 78, trackBackZ + 1.8, 48, bayW - 156, 78, "#fef3c7", camX, camZ);
-        fillIsoWallU(ctx, bx + 20, trackBackZ + 1.8, 142, bayW - 40, 16, "#15803d", camX, camZ);
-      } else if (dk === "china_psd" || dk === "singapore_bio") {
-        // Modern Shanghai/Hangzhou/Ningbo/Singapore Concourse: Glowing LED Line Map + Biophilic Fern Wall (SG) + Illuminated Exit Signs!
-        if (dk === "singapore_bio") {
-          fillIsoWallU(ctx, bx + 34, trackBackZ + 1.4, 16, 98, 128, "#15803d", camX, camZ);
-          for (let fy = 26; fy < 134; fy += 18) {
-            fillIsoWallU(ctx, bx + 42, trackBackZ + 1.8, fy, 82, 8, fy % 36 === 0 ? "#4ade80" : "#22c55e", camX, camZ);
-          }
-          fillIsoWallU(ctx, bx + 148, trackBackZ + 1.4, 42, 134, 86, "#e2e8f0", camX, camZ);
-        } else {
-          fillIsoWallU(ctx, bx + 36, trackBackZ + 1.5, 36, bayW - 72, 88, "#0f172a", camX, camZ);
-          fillIsoWallU(ctx, bx + 44, trackBackZ + 1.9, 44, bayW - 88, 72, "#f8fafc", camX, camZ);
-          // Multi-color glowing Shanghai/Hangzhou/Ningbo LED Metro strip line
-          fillIsoWallU(ctx, bx + 54, trackBackZ + 2.2, 76, bayW - 108, 8, uProf.trimCol || "#16a34a", camX, camZ);
-          for (let st = 0; st < 5; st++) {
-            fillIsoWallU(ctx, bx + 64 + st * 44, trackBackZ + 2.4, 72, 10, 16, "#38bdf8", camX, camZ);
-          }
-        }
-        fillIsoWallU(ctx, bx + 20, trackBackZ + 1.8, 142, bayW - 40, 18, uProf.trimCol || "#16a34a", camX, camZ);
-      } else if (dk === "beijing_imperial") {
-        // Monumental Imperial Crimson Columns + Carved Gold Cloud Cornice + Bright Marble Relief!
-        fillIsoWallU(ctx, bx + 20, trackBackZ + 1.4, 138, bayW - 40, 22, "#991b1b", camX, camZ);
-        fillIsoWallU(ctx, bx + 20, trackBackZ + 1.7, 134, bayW - 40, 6, "#eab308", camX, camZ);
-        fillIsoWallU(ctx, bx + 20, trackBackZ + 1.7, 158, bayW - 40, 5, "#eab308", camX, camZ);
-        // Carved traditional Chinese lattice medallion
-        fillIsoWallU(ctx, bx + 84, trackBackZ + 1.6, 36, bayW - 168, 84, "#fef08a", camX, camZ);
-        fillIsoWallU(ctx, bx + 92, trackBackZ + 1.9, 44, bayW - 184, 68, "#b91c1c", camX, camZ);
-      } else if (dk === "hongkong_mtr") {
-        // Iconic Vivid Single-Color Mosaic Tile Grid + Sweeping White Calligraphic Station Name!
-        for (let ty = 14; ty < wallH - 26; ty += 16) {
-          fillIsoWallU(ctx, bx + 22, trackBackZ + 1.2, ty, bayW - 44, 1.5, "rgba(255,255,255,0.22)", camX, camZ);
-        }
-        fillIsoWallU(ctx, bx + 20, trackBackZ + 1.5, 134, bayW - 40, 18, "#ffffff", camX, camZ);
-        const hkPt = projectIso(midX, trackBackZ + 2.5, 92, camX, camZ);
-        if (drawTxt) {
-          drawTxt(ctx, "中環  CENTRAL", hkPt.sx, hkPt.sy + 4, { size: 15, align: "center", color: "#ffffff", outline: "rgba(9,13,22,0.55)", outlineWidth: 2 });
-        }
-      } else if (dk === "dubai_mashrabiya") {
-        // Champagne-Gold Geometric Mashrabiya Lattice + Turquoise Dome Accent!
-        for (let mx = bx + 36; mx < bx + bayW - 44; mx += 38) {
-          fillIsoWallU(ctx, mx, trackBackZ + 1.5, 20, 30, 118, "#ca8a04", camX, camZ);
-          fillIsoWallU(ctx, mx + 5, trackBackZ + 1.8, 28, 20, 102, "#f5e6c8", camX, camZ);
-        }
-        fillIsoWallU(ctx, bx + 20, trackBackZ + 1.8, 144, bayW - 40, 16, "#06b6d4", camX, camZ);
-      } else if (dk === "berlin_ubahn") {
-        // Signature Canary-Yellow Glazed Tiles + Bold Black U-Bahn Frieze!
-        for (let ty = 16; ty < wallH - 26; ty += 20) {
-          fillIsoWallU(ctx, bx + 22, trackBackZ + 1.2, ty, bayW - 44, 1.5, "rgba(113, 63, 18, 0.28)", camX, camZ);
-        }
-        fillIsoWallU(ctx, bx + 20, trackBackZ + 1.5, 96, bayW - 40, 34, "#090d16", camX, camZ);
-        const bPt = projectIso(midX, trackBackZ + 2.5, 113, camX, camZ);
-        if (drawTxt) drawTxt(ctx, "U  ALEXANDERPLATZ", bPt.sx, bPt.sy + 4, { size: 10.5, align: "center", color: "#facc15", outline: null });
-      } else if (dk === "munich_ubahn") {
-        // Vivid Cobalt-Blue & Signal-Orange Enamel Geometric Panels + Giant Glowing Dome Lamp!
-        fillIsoWallU(ctx, bx + 20, trackBackZ + 1.3, 14, bayW - 40, 68, "#1d4ed8", camX, camZ);
-        fillIsoWallU(ctx, bx + 20, trackBackZ + 1.5, 84, bayW - 40, 64, "#ea580c", camX, camZ);
-        const dPt = projectIso(midX, trackBackZ + 2.5, 152, camX, camZ);
-        ctx.save();
-        ctx.fillStyle = "#38bdf8";
-        ctx.beginPath(); ctx.arc(dPt.sx, dPt.sy, 18, Math.PI, 0); ctx.fill();
-        ctx.fillStyle = "#fef08a";
-        ctx.beginPath(); ctx.ellipse(dPt.sx, dPt.sy, 17, 5.5, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      } else if (dk === "swiss_shopville" || dk === "frankfurt_bebene") {
-        // Precision Swiss SBB ShopVille / Frankfurt B-Ebene: Navy/Blue Signage + Boutique Glass + Real Mondaine Swiss Railway Clock!
-        const isSwiss = dk === "swiss_shopville";
-        fillIsoWallU(ctx, bx + 34, trackBackZ + 1.4, 14, 168, 108, "#e2e8f0", camX, camZ);
-        // Recessed illuminated retail display window below fascia
-        fillIsoWallU(ctx, bx + 42, trackBackZ + 1.6, 18, 152, 68, "#fef9c3", camX, camZ);
-        fillIsoWallU(ctx, bx + 38, trackBackZ + 1.8, 92, 160, 26, isSwiss ? "#003d82" : "#1e3a8a", camX, camZ);
-        const swPt = projectIso(bx + 118, trackBackZ + 2.6, 106, camX, camZ);
-        if (drawBox && drawTxt) {
-          const swLabel = isSwiss ? (bi % 2 === 0 ? "SHOPVILLE • SPRÜNGLI" : "SBB • GLEIS 31–34") : "B-EBENE • U/S-BAHN";
-          const swW = Math.max(122, swLabel.length * 6.2 + 16);
-          drawBox(ctx, swPt.sx - swW * 0.5, swPt.sy - 9, swW, 18, 3.5, isSwiss ? "#003d82" : "#1e3a8a", "#ffffff", 1.2);
-          drawTxt(ctx, swLabel, swPt.sx, swPt.sy + 3.2, {
-            size: 8.6, align: "center", color: "#ffffff", outline: null
-          });
-        }
-        if (isSwiss) {
-          // Real Mondaine Swiss Railway Clock with red lollipop second hand!
-          const ckPt = projectIso(bx + 246, trackBackZ + 2.5, 118, camX, camZ);
-          ctx.save();
-          ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#334155"; ctx.lineWidth = 2.6;
-          ctx.beginPath(); ctx.arc(ckPt.sx, ckPt.sy, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.strokeStyle = "#090d16"; ctx.lineWidth = 2.0;
-          ctx.beginPath(); ctx.moveTo(ckPt.sx, ckPt.sy); ctx.lineTo(ckPt.sx, ckPt.sy - 9); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(ckPt.sx, ckPt.sy); ctx.lineTo(ckPt.sx + 7, ckPt.sy + 2); ctx.stroke();
-          const secA = ((time || 0) * 0.004) % (Math.PI * 2);
-          ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.moveTo(ckPt.sx, ckPt.sy); ctx.lineTo(ckPt.sx + Math.cos(secA) * 10, ckPt.sy + Math.sin(secA) * 10); ctx.stroke();
-          ctx.fillStyle = "#dc2626";
-          ctx.beginPath(); ctx.arc(ckPt.sx + Math.cos(secA) * 10, ckPt.sy + Math.sin(secA) * 10, 2.3, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
-        } else {
-          // Frankfurt glowing blue U & green S totems
-          const uPt = projectIso(bx + 242, trackBackZ + 2.5, 108, camX, camZ);
-          if (drawBox && drawTxt) {
-            drawBox(ctx, uPt.sx - 20, uPt.sy - 14, 20, 22, 3, "#1d4ed8", "#ffffff", 1.5);
-            drawTxt(ctx, "U", uPt.sx - 10, uPt.sy + 3, { size: 12, align: "center", color: "#ffffff", outline: null });
-            drawBox(ctx, uPt.sx + 4, uPt.sy - 14, 20, 22, 10, "#15803d", "#ffffff", 1.5);
-            drawTxt(ctx, "S", uPt.sx + 14, uPt.sy + 3, { size: 12, align: "center", color: "#ffffff", outline: null });
-          }
-        }
-      } else if (dk === "lisbon_azulejo") {
-        // Hand-Painted Cobalt-Blue & White Geometric Azulejo Tile Mural!
-        for (let ty = 16; ty < 140; ty += 24) {
-          for (let tx = bx + 28; tx < bx + bayW - 36; tx += 28) {
-            const alt = ((Math.round(tx / 28) + Math.round(ty / 24)) % 2) === 0;
-            fillIsoWallU(ctx, tx, trackBackZ + 1.4, ty, 24, 20, alt ? "#1d4ed8" : "#eff6ff", camX, camZ);
-            if (!alt) fillIsoWallU(ctx, tx + 7, trackBackZ + 1.7, ty + 5, 10, 10, "#38bdf8", camX, camZ);
-          }
-        }
-      } else if (dk === "sf_bart") {
-        // Brutalist Coffered Concrete Waffle Ceiling + Warm Travertine Panels + Cyan BART Fascia!
-        for (let cx0 = bx + 26; cx0 < bx + bayW - 36; cx0 += 54) {
-          fillIsoWallU(ctx, cx0, trackBackZ + 1.4, 134, 44, 26, "#44403c", camX, camZ);
-          fillIsoWallU(ctx, cx0 + 6, trackBackZ + 1.7, 140, 32, 14, "#1c1917", camX, camZ);
-        }
-        fillIsoWallU(ctx, bx + 20, trackBackZ + 1.6, 108, bayW - 40, 16, "#0ea5e9", camX, camZ);
-      } else if (dk === "toronto_ttc") {
-        // Classic Mint-Cream Vitrolite Tiles + Red-White TTC Chevron Band!
-        fillIsoWallU(ctx, bx + 20, trackBackZ + 1.4, 114, bayW - 40, 22, "#dc2626", camX, camZ);
-        fillIsoWallU(ctx, bx + 20, trackBackZ + 1.7, 121, bayW - 40, 8, "#ffffff", camX, camZ);
       } else if (dk === "vault") {
-        // SWISS GOLD VAULT: Massive Circular Armored Steel Vault Door OR Stacked 999.9 Gold Bullion behind Security Bars!
-        if (bi % 2 === 0) {
-          const vPt = projectIso(midX, trackBackZ + 3, 94, camX, camZ);
-          ctx.save();
-          ctx.fillStyle = "#64748b"; ctx.strokeStyle = "#090d16"; ctx.lineWidth = 3.5;
-          ctx.beginPath(); ctx.ellipse(vPt.sx, vPt.sy, 48, 44, -0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#eab308"; ctx.lineWidth = 3.0;
-          ctx.beginPath(); ctx.ellipse(vPt.sx, vPt.sy, 37, 34, -0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          for (let sp = 0; sp < 6; sp++) {
-            const sa = (sp * Math.PI) / 3 + Math.sin((time || 0) * 0.001 + bi) * 0.1;
-            ctx.beginPath(); ctx.moveTo(vPt.sx, vPt.sy); ctx.lineTo(vPt.sx + Math.cos(sa) * 24, vPt.sy + Math.sin(sa) * 24); ctx.stroke();
-          }
-          ctx.fillStyle = "#facc15";
-          ctx.beginPath(); ctx.arc(vPt.sx, vPt.sy, 7.5, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
-        } else {
-          // Stacked Gold Bullion Pyramids + Glowing Red Laser Grid!
-          for (let r = 0; r < 4; r++) {
-            for (let c = 0; c < 4 - r; c++) {
-              fillIsoWallU(ctx, bx + 78 + c * 36 + r * 18, trackBackZ + 1.8, 16 + r * 18, 28, 14, "#facc15", camX, camZ);
-            }
-          }
-          for (let ly = 36; ly < 138; ly += 28) {
-            fillIsoWallU(ctx, bx + 28, trackBackZ + 2.3, ly, bayW - 56, 2.2, "rgba(239, 68, 68, 0.78)", camX, camZ);
-          }
+        // Massive Circular Armored Swiss Bank Vault Door / Gold Bullion Display!
+        const vPt = projectIso(midX, WALL_Z + 3, 76, camX, camZ);
+        ctx.save();
+        ctx.fillStyle = "#64748b"; ctx.strokeStyle = "#090d16"; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.ellipse(vPt.sx, vPt.sy, 50, 46, -0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#eab308"; ctx.lineWidth = 3.0;
+        ctx.beginPath(); ctx.ellipse(vPt.sx, vPt.sy, 38, 35, -0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        for (let sp = 0; sp < 6; sp++) {
+          const sa = (sp * Math.PI) / 3 + Math.sin((time || 0) * 0.001 + bi) * 0.1;
+          ctx.beginPath(); ctx.moveTo(vPt.sx, vPt.sy); ctx.lineTo(vPt.sx + Math.cos(sa) * 26, vPt.sy + Math.sin(sa) * 26); ctx.stroke();
         }
-      } else if (dk === "cern_lhc") {
-        // Blue Superconducting LHC Dipole Magnet Cryostat Tube + Radiation Hazard Chevrons!
-        fillIsoWallU(ctx, bx + 20, trackBackZ + 1.6, 56, bayW - 40, 44, "#1d4ed8", camX, camZ);
-        fillIsoWallU(ctx, bx + 20, trackBackZ + 1.9, 86, bayW - 40, 10, "#60a5fa", camX, camZ);
-        fillIsoWallU(ctx, bx + 20, trackBackZ + 1.9, 126, bayW - 40, 14, "#facc15", camX, camZ);
-        for (let hx = bx + 28; hx < bx + bayW - 36; hx += 28) {
-          fillIsoWallU(ctx, hx, trackBackZ + 2.2, 126, 12, 14, "#090d16", camX, camZ);
-        }
-      } else if (dk === "server") {
-        // Liquid-Cooled AI Compute Server Racks with Blinking Cyan/Green Telemetry LEDs!
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath(); ctx.arc(vPt.sx, vPt.sy, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      } else if (dk === "server" || dk === "cern_lhc") {
         for (let rk = 0; rk < 3; rk++) {
-          const rx = bx + 38 + rk * 84;
-          fillIsoWallU(ctx, rx, trackBackZ + 1.5, 10, 68, 142, "#020617", camX, camZ);
-          fillIsoWallU(ctx, rx + 4, trackBackZ + 1.8, 142, 60, 4, "#22d3ee", camX, camZ);
-          for (let ly = 24; ly < 134; ly += 16) {
+          const rx = bx + 42 + rk * 96;
+          fillIsoWallU(ctx, rx, WALL_Z + 1.0, 10, 76, 128, "#020617", camX, camZ);
+          for (let ly = 22; ly < 126; ly += 16) {
             const on = Math.floor((time || 0) * 0.006 + ly + rk * 5 + bi) % 3 !== 0;
-            fillIsoWallU(ctx, rx + 8, trackBackZ + 2.0, ly, 38, 6, "#1e293b", camX, camZ);
-            fillIsoWallU(ctx, rx + 50, trackBackZ + 2.1, ly, 10, 6, on ? (ly % 32 === 0 ? "#4ade80" : "#22d3ee") : "#334155", camX, camZ);
+            fillIsoWallU(ctx, rx + 8, WALL_Z + 1.4, ly, 44, 6, "#1e293b", camX, camZ);
+            fillIsoWallU(ctx, rx + 56, WALL_Z + 1.5, ly, 12, 6, on ? (ly % 32 === 0 ? "#4ade80" : "#22d3ee") : "#334155", camX, camZ);
           }
         }
       } else if (dk === "cavern") {
-        // Glowing Glacial Turquoise Crystals & Timber Alpine Mine Braces!
         for (let cr = -2; cr <= 2; cr++) {
-          const cPt = projectIso(midX + cr * 44, trackBackZ + 2.5, 16, camX, camZ);
-          const ch = 46 + ((Math.abs(cr) * 19 + Math.abs(bi) * 13) % 44);
+          const cPt = projectIso(midX + cr * 48, WALL_Z + 2.5, 16, camX, camZ);
+          const ch = 48 + ((Math.abs(cr) * 19 + Math.abs(bi) * 13) % 48);
           ctx.save();
-          ctx.fillStyle = cr % 2 === 0 ? "#38bdf8" : "#7dd3fc";
-          ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.moveTo(cPt.sx - 12, cPt.sy);
-          ctx.lineTo(cPt.sx, cPt.sy - ch);
-          ctx.lineTo(cPt.sx + 12, cPt.sy);
-          ctx.closePath();
-          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = cr % 2 === 0 ? "#38bdf8" : "#7dd3fc"; ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(cPt.sx - 13, cPt.sy); ctx.lineTo(cPt.sx, cPt.sy - ch); ctx.lineTo(cPt.sx + 13, cPt.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.restore();
         }
-        fillIsoWallU(ctx, bx + 22, trackBackZ + 2.0, 134, bayW - 44, 16, "#78350f", camX, camZ);
       } else if (dk.includes("catacomb")) {
-        // Historic Stone/Roman-Brick Vaults, Iron Portcullis Alcove & Flickering Amber Torch Sconces!
-        for (let sy = 20; sy < wallH - 28; sy += 24) {
-          fillIsoWallU(ctx, bx + 22, trackBackZ + 1.2, sy, bayW - 44, 2, "rgba(12, 10, 9, 0.45)", camX, camZ);
+        fillIsoWallU(ctx, bx + 98, WALL_Z + 1.1, 10, bayW - 196, 114, "#0c0a09", camX, camZ);
+        for (let gx = bx + 114; gx < bx + bayW - 104; gx += 22) {
+          fillIsoWallU(ctx, gx, WALL_Z + 1.5, 12, 4, 110, "#78716c", camX, camZ);
         }
-        fillIsoWallU(ctx, bx + 98, trackBackZ + 1.6, 10, bayW - 196, 114, "#0c0a09", camX, camZ);
-        for (let gx = bx + 112; gx < bx + bayW - 104; gx += 20) {
-          fillIsoWallU(ctx, gx, trackBackZ + 2.0, 12, 4, 110, "#78716c", camX, camZ);
-        }
-        const fPt = projectIso(bx + 54, trackBackZ + 3, 106, camX, camZ);
-        const flick = 0.8 + Math.sin((time || 0) * 0.014 + bi) * 0.2;
-        ctx.save();
-        const tg = ctx.createRadialGradient(fPt.sx, fPt.sy, 2, fPt.sx, fPt.sy, 32 * flick);
-        tg.addColorStop(0, "rgba(254, 240, 138, 0.90)");
-        tg.addColorStop(0.5, "rgba(249, 115, 22, 0.35)");
-        tg.addColorStop(1, "rgba(249, 115, 22, 0)");
-        ctx.fillStyle = tg;
-        ctx.beginPath(); ctx.arc(fPt.sx, fPt.sy, 32 * flick, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
       } else {
-        // Nordic Birch/Granite, Copenhagen Daylight Prism, Milan Albini Red Rail, Sydney Sandstone
-        if (dk === "cph_skylight") {
-          const skPt = projectIso(midX, trackBackZ + 3, 174, camX, camZ);
-          ctx.save();
-          const dg = ctx.createLinearGradient(skPt.sx, skPt.sy, skPt.sx - 24, skPt.sy + 145);
-          dg.addColorStop(0, "rgba(186, 230, 253, 0.44)");
-          dg.addColorStop(1, "rgba(186, 230, 253, 0)");
-          ctx.fillStyle = dg;
-          ctx.beginPath();
-          ctx.moveTo(skPt.sx - 28, skPt.sy);
-          ctx.lineTo(skPt.sx + 28, skPt.sy);
-          ctx.lineTo(skPt.sx + 68, skPt.sy + 150);
-          ctx.lineTo(skPt.sx - 68, skPt.sy + 150);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-        }
-        fillIsoWallU(ctx, bx + 20, trackBackZ + 1.5, 116, bayW - 40, 18, uProf.trimCol || "#38bdf8", camX, camZ);
-        if (dk === "milan_albini") {
-          fillIsoWallU(ctx, bx + 20, trackBackZ + 1.8, 56, bayW - 40, 8, "#dc2626", camX, camZ);
-        }
+        // Illuminated Wayfinding Directory Board!
+        fillIsoWallU(ctx, bx + 42, WALL_Z + 1.0, 34, bayW - 84, 86, "#0f172a", camX, camZ);
+        fillIsoWallU(ctx, bx + 50, WALL_Z + 1.4, 42, bayW - 100, 70, "#e0f2fe", camX, camZ);
+        fillIsoWallU(ctx, bx + 50, WALL_Z + 1.6, 98, bayW - 100, 14, uProf.trimCol || "#0284c7", camX, camZ);
       }
 
-      // Station / Concourse Nameplate Mounted on Every 2nd Bay!
-      if (bi % 2 === 0 && drawBox && drawTxt) {
-        const np = projectIso(midX, trackBackZ + 3.5, 162, camX, camZ);
+      // Station Concourse Nameplate in Upper Mezzanine Frieze
+      if (drawBox && drawTxt) {
+        const np = projectIso(midX, WALL_Z + 2.5, 168, camX, camZ);
         const sLbl = uProf.stationLabel || zone.shortName;
-        const nw = Math.min(240, Math.max(138, sLbl.length * 6.8 + 22));
-        drawBox(ctx, np.sx - nw * 0.5, np.sy - 12, nw, 22, 4, uProf.portalColor || "#1d4ed8", "#ffffff", 1.6);
+        const nw = Math.min(256, Math.max(146, sLbl.length * 6.8 + 24));
+        drawBox(ctx, np.sx - nw * 0.5, np.sy - 11, nw, 22, 4, uProf.portalColor || "#1d4ed8", "#ffffff", 1.5);
         drawTxt(ctx, sLbl, np.sx, np.sy + 3, { size: 9.8, align: "center", color: "#ffffff", outline: null, maxWidth: nw - 12 });
       }
-
-      // Heavy 3D Structural Tunnel Support Pillar Between Bays
-      drawIsoTexturedBox(ctx, bx - 14, trackBackZ - 8, -22, 30, 22, wallH + 22, {
-        topMat: uProf.ceilingCol || "#090d16",
-        wallUMat: uProf.pillarCol || "#334155",
-        wallVMat: "#0f172a",
-        shadow: false,
-        relief: false
-      }, camX, camZ);
     }
 
-    // 4. Playable 3D Isometric Concourse Platform / Underground Passage Floor!
-    fillIsoGroundRect(ctx, minW, Z_MIN - 24, maxW - minW, Z_MAX - Z_MIN + 56, 0, uProf.floorColor || "#334155", camX, camZ, null, null);
-    // Crisp architectural floor tile grid
-    const tileStep = uProf.floorGridStyle === "polished_marble" ? 96 : 64;
-    const txMin = Math.floor((camX - 1150) / tileStep) * tileStep;
-    const txMax = Math.ceil((camX + 1150) / tileStep) * tileStep;
+    // 3. GRAND EXPANSIVE 3D MARBLE SHOPPING PROMENADE FLOOR (z = 284..616) + DEDICATED SOUTH METRO PLATFORM (z = 616..796)!
+    const mallFloorCol =
+      dk.includes("catacomb") ? "#44403c"
+      : dk === "cavern" ? "#1e293b"
+      : dk === "server" || dk === "cern_lhc" ? "#0f172a"
+      : "#d6dbe3"; // Bright gleaming architectural limestone/terrazzo shopping mall floor!
+    fillIsoGroundRect(ctx, minW, WALL_Z, maxW - minW, PROM_END - WALL_Z + 18, 0, mallFloorCol, camX, camZ, null, null);
+
+    // Decorative Polished Terrazzo Central Boulevard Runner Strip along the Shopping Promenade (z = 398..506)!
+    if (!dk.includes("catacomb") && dk !== "cavern") {
+      fillIsoGroundRect(ctx, minW, 398, maxW - minW, 108, 0.35, dk === "server" ? "#1e293b" : "#cbd5e1", camX, camZ, null, null);
+      fillIsoGroundRect(ctx, minW, 396, maxW - minW, 4, 0.5, uProf.trimCol || "#0284c7", camX, camZ, null, null);
+      fillIsoGroundRect(ctx, minW, 506, maxW - minW, 4, 0.5, uProf.trimCol || "#0284c7", camX, camZ, null, null);
+    }
+
+    // Dedicated South Metro / S-Bahn Boarding Platform Floor (or South Vault/Gallery Floor) — z = 616..796!
+    const platFloorCol = hasTracks ? (uProf.floorColor || "#475569") : mallFloorCol;
+    fillIsoGroundRect(ctx, minW, PLAT_START, maxW - minW, PLAT_END - PLAT_START, 0, platFloorCol, camX, camZ, null, null);
+
+    // Crisp Architectural Floor Tile Grid Across BOTH the Shopping Promenade AND Metro Platform!
+    const tileStep = 76;
+    const txMin = Math.floor((camX - padSpan) / tileStep) * tileStep;
+    const txMax = Math.ceil((camX + padSpan) / tileStep) * tileStep;
     ctx.save();
-    ctx.strokeStyle = uProf.floorGridStyle === "tech_grid" ? "rgba(34, 211, 238, 0.24)" : "rgba(15, 23, 42, 0.22)";
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = dk === "server" ? "rgba(34, 211, 238, 0.22)" : "rgba(15, 23, 42, 0.16)";
+    ctx.lineWidth = 1.1;
     for (let tx = txMin; tx <= txMax; tx += tileStep) {
-      const pA = projectIso(tx, Z_MIN - 22, 0.4, camX, camZ);
-      const pB = projectIso(tx, Z_MAX + 28, 0.4, camX, camZ);
+      const pA = projectIso(tx, WALL_Z + 2, 0.45, camX, camZ);
+      const pB = projectIso(tx, PLAT_END - 2, 0.45, camX, camZ);
       ctx.beginPath(); ctx.moveTo(pA.sx, pA.sy); ctx.lineTo(pB.sx, pB.sy); ctx.stroke();
     }
-    for (let tz = Z_MIN - 20; tz <= Z_MAX + 26; tz += tileStep) {
-      const pA = projectIso(txMin, tz, 0.4, camX, camZ);
-      const pB = projectIso(txMax, tz, 0.4, camX, camZ);
+    for (let tz = WALL_Z + 38; tz <= PLAT_END; tz += tileStep) {
+      const pA = projectIso(txMin, tz, 0.45, camX, camZ);
+      const pB = projectIso(txMax, tz, 0.45, camX, camZ);
       ctx.beginPath(); ctx.moveTo(pA.sx, pA.sy); ctx.lineTo(pB.sx, pB.sy); ctx.stroke();
     }
     ctx.restore();
 
-    // Platform Safety Edge + Tactile Yellow Guidance Strip + Modern Glass PSD (for Asian/SG/Dubai/CPH metros!)
-    if (uProf.hasTracks) {
-      fillIsoGroundRect(ctx, minW, Z_MIN - 24, maxW - minW, 12, 0.6, "#facc15", camX, camZ, null, null);
-      if (dk === "london_tube" && drawTxt) {
-        for (let gx = Math.floor((camX - 900) / 360) * 360; gx <= camX + 900; gx += 360) {
-          const mp = projectIso(gx, Z_MIN - 12, 1.0, camX, camZ);
-          drawTxt(ctx, "MIND THE GAP", mp.sx, mp.sy + 3, { size: 9.2, align: "center", color: "#fde047", outline: "#090d16", outlineWidth: 2 });
-        }
-      }
-      if (["china_psd", "korea_mall", "singapore_bio", "hongkong_mtr", "dubai_mashrabiya", "cph_skylight"].includes(dk)) {
-        // Translucent Modern Glass Platform Screen Doors (PSD) along the track edge!
-        const pMin = Math.floor((camX - 1100) / 140) * 140;
-        const pMax = Math.ceil((camX + 1100) / 140) * 140;
-        for (let px0 = pMax; px0 >= pMin; px0 -= 140) {
-          fillIsoWallU(ctx, px0 + 4, Z_MIN - 24, 2, 130, 56, "rgba(186, 230, 253, 0.22)", camX, camZ);
-          fillIsoWallU(ctx, px0 + 2, Z_MIN - 24, 58, 134, 8, uProf.trimCol || "#38bdf8", camX, camZ);
-          drawIsoTexturedBox(ctx, px0, Z_MIN - 26, 0, 7, 6, 68, {
-            topMat: "#cbd5e1", wallUMat: "#94a3b8", wallVMat: "#475569", shadow: false, relief: false
-          }, camX, camZ);
-        }
-      }
-    } else if (dk === "cavern") {
-      // Timber Expedition Boardwalk over Glacial Ice Floor!
-      fillIsoGroundRect(ctx, minW, Z_MIN + 44, maxW - minW, 118, 1.2, "#78350f", camX, camZ, null, "#451a03");
-    }
+    // Central Skylight Atrium Daylight Glow Pool beneath the ▲ 1F STREET Escalator (x = 1200, z = 448)!
+    const atrPt = projectIso(zone.width * 0.5, 448, 1.0, camX, camZ);
+    ctx.save();
+    const atrG = ctx.createRadialGradient(atrPt.sx, atrPt.sy, 18, atrPt.sx, atrPt.sy, 175);
+    atrG.addColorStop(0, "rgba(224, 242, 254, 0.42)");
+    atrG.addColorStop(0.55, "rgba(186, 230, 253, 0.16)");
+    atrG.addColorStop(1, "rgba(186, 230, 253, 0)");
+    ctx.fillStyle = atrG;
+    ctx.beginPath(); ctx.ellipse(atrPt.sx, atrPt.sy, 175, 78, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
 
-    // Soft Volumetric Overhead Light Pools cast onto Concourse Floor
+    // Soft Volumetric Overhead Concourse Lighting Pools
     for (let bi = bMin; bi <= bMax; bi++) {
-      const lp = projectIso(bi * bayW + bayW * 0.5, (Z_MIN + Z_MAX) * 0.48, 1, camX, camZ);
-      if (lp.sx < -220 || lp.sx > VIEW_W + 220) continue;
+      const lp = projectIso(bi * bayW + bayW * 0.5, 445, 1, camX, camZ);
+      if (lp.sx < -240 || lp.sx > VIEW_W + 240) continue;
       ctx.save();
-      const lg = ctx.createRadialGradient(lp.sx, lp.sy, 8, lp.sx, lp.sy, 118);
-      lg.addColorStop(0, uProf.lightRgba || "rgba(254, 240, 138, 0.20)");
+      const lg = ctx.createRadialGradient(lp.sx, lp.sy, 10, lp.sx, lp.sy, 132);
+      lg.addColorStop(0, uProf.lightRgba || "rgba(254, 240, 138, 0.22)");
       lg.addColorStop(1, "rgba(254, 240, 138, 0)");
       ctx.fillStyle = lg;
-      ctx.beginPath(); ctx.ellipse(lp.sx, lp.sy, 118, 52, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(lp.sx, lp.sy, 132, 56, 0, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
-    // 4b. Authentic Architectural Station Furniture Along Platform Edge (Slatted Commuter Benches & Hanging Live LED Departure Boards — ZERO random cubes!)
-    if (uProf.hasTracks) {
-      const envG = Z.game || null;
-      const vps = (envG && Array.isArray(envG.verticalPortals)) ? envG.verticalPortals : [];
-      const isClearOfPortal = (wx) => vps.every((vp) => Math.abs(wx - vp.x) > 138);
-      const depTxt =
-        dk === "swiss_shopville" ? "S3  2'  •  S11  5'"
-        : dk === "london_tube" ? "JUBILEE  1'  •  ELZ  3'"
-        : dk === "nyc_mta" ? "A EXP  2'  •  1 LOC  4'"
-        : dk === "tokyo_chikagai" || dk === "osaka_namba" || dk === "kyoto_porta" ? "快速  1分  •  各停  4分"
-        : dk === "china_psd" || dk === "beijing_imperial" ? "2号线 1分 • 10号线 3分"
-        : dk === "korea_mall" ? "2호선  1분  •  급행  4분"
-        : dk === "hongkong_mtr" ? "ISL  1 min  •  TWL  3 min"
-        : dk === "berlin_ubahn" || dk === "munich_ubahn" || dk === "frankfurt_bebene" ? "U2  2 Min  •  S1  5 Min"
-        : "NEXT TRAIN  2 min";
-      for (let bi = bMax; bi >= bMin; bi--) {
-        const fx = bi * bayW + bayW * 0.5;
-        if (fx < 160 || fx > zone.width - 160) continue;
-        if (!isClearOfPortal(fx)) continue;
-        if (bi % 2 === 0) {
-          // Architectural Slatted-Wood & Brushed-Steel Metro Bench tucked neatly along platform edge (Z_MIN + 6)
-          const bz = Z_MIN + 4;
-          const bSh = projectIso(fx, bz + 8, 0.5, camX, camZ);
-          ctx.save();
-          ctx.fillStyle = "rgba(9, 13, 22, 0.26)";
-          ctx.beginPath(); ctx.ellipse(bSh.sx, bSh.sy, 42, 13, -0.22, 0, Math.PI * 2); ctx.fill();
-          // Twin brushed-steel bench legs
-          ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2.6;
-          for (const lx of [fx - 30, fx + 30]) {
-            const p0 = projectIso(lx, bz, 0, camX, camZ);
-            const p1 = projectIso(lx, bz, 12, camX, camZ);
-            const p2 = projectIso(lx, bz + 12, 0, camX, camZ);
-            const p3 = projectIso(lx, bz + 12, 12, camX, camZ);
-            ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.moveTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.stroke();
-          }
-          ctx.restore();
-          // Warm oak / brushed metal seat deck + ergonomic backrest slats
-          const seatCol = dk === "swiss_shopville" || dk === "kyoto_porta" || dk === "london_tube" ? "#92400e" : "#64748b";
-          const seatTop = dk === "swiss_shopville" || dk === "kyoto_porta" || dk === "london_tube" ? "#b45309" : "#94a3b8";
-          drawIsoTexturedBox(ctx, fx - 38, bz, 11, 76, 15, 4, {
-            topMat: seatTop, wallUMat: seatCol, wallVMat: "#334155", shadow: false, relief: false
-          }, camX, camZ);
-          drawIsoTexturedBox(ctx, fx - 38, bz - 1, 15, 76, 4, 12, {
-            topMat: seatTop, wallUMat: seatCol, wallVMat: "#334155", shadow: false, relief: false
-          }, camX, camZ);
-        } else if (drawBox && drawTxt) {
-          // Suspended Overhead Digital LED Next-Train Departure Display hung from ceiling struts!
-          const mP = projectIso(fx, Z_MIN + 2, 118, camX, camZ);
-          if (mP.sx > -140 && mP.sx < VIEW_W + 140) {
-            ctx.save();
-            ctx.strokeStyle = "#64748b"; ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            ctx.moveTo(mP.sx - 44, mP.sy - 12); ctx.lineTo(mP.sx - 44, mP.sy - 46);
-            ctx.moveTo(mP.sx + 44, mP.sy - 12); ctx.lineTo(mP.sx + 44, mP.sy - 46);
-            ctx.stroke();
-            drawBox(ctx, mP.sx - 66, mP.sy - 13, 132, 24, 4, "#0b1220", uProf.trimCol || "#38bdf8", 1.6);
-            drawTxt(ctx, depTxt, mP.sx, mP.sy + 3, {
-              size: 8.6, align: "center", family: Z.FONT_MONO, color: "#fde047", outline: null
-            });
-            ctx.restore();
-          }
+    // 4. DEDICATED SOUTH RECESSED SUBTERRANEAN RAIL TRENCH & FAR-SOUTH TUNNEL GALLERY (z = 796..1480 — ZERO BLACK VOID!)
+    if (hasTracks) {
+      // Tactile Yellow Platform Safety Edge right along South boarding platform drop-off (z = 782..796)!
+      fillIsoGroundRect(ctx, minW, PLAT_END - 14, maxW - minW, 14, 0.65, "#facc15", camX, camZ, null, null);
+      if (dk === "london_tube" && drawTxt) {
+        for (let gx = Math.floor((camX - padSpan) / 380) * 380; gx <= camX + padSpan; gx += 380) {
+          const mp = projectIso(gx, PLAT_END - 6, 1.0, camX, camZ);
+          drawTxt(ctx, "MIND THE GAP", mp.sx, mp.sy + 3, { size: 9.2, align: "center", color: "#fde047", outline: "#090d16", outlineWidth: 2 });
         }
+      }
+      // Vertical concrete platform curb descending from platform (0) down to rail trench (-24)
+      fillIsoWallU(ctx, minW, PLAT_END, -24, maxW - minW, 24, "#1e293b", camX, camZ, "rgba(0,0,0,0.38)");
+      // Recessed Rail Bed (z = 796..932, y = -24)
+      fillIsoGroundRect(ctx, minW, PLAT_END, maxW - minW, TRACK_END - PLAT_END, -24, "#0b111c", camX, camZ, null, null);
+      const slMin = Math.floor((camX - padSpan) / 52) * 52;
+      const slMax = Math.ceil((camX + padSpan) / 52) * 52;
+      for (let sx = slMin; sx <= slMax; sx += 52) {
+        fillIsoGroundRect(ctx, sx, PLAT_END + 24, 15, 76, -23, "#334155", camX, camZ, null, null);
+      }
+      // Twin Gleaming Steel Subway / S-Bahn Rails + Yellow 3rd Rail!
+      ctx.save();
+      for (const rz of [PLAT_END + 36, PLAT_END + 84]) {
+        const pA = projectIso(minW, rz, -22, camX, camZ);
+        const pB = projectIso(maxW, rz, -22, camX, camZ);
+        ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(pA.sx, pA.sy); ctx.lineTo(pB.sx, pB.sy); ctx.stroke();
+      }
+      const trA = projectIso(minW, PLAT_END + 106, -21, camX, camZ);
+      const trB = projectIso(maxW, PLAT_END + 106, -21, camX, camZ);
+      ctx.strokeStyle = "#eab308"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(trA.sx, trA.sy); ctx.lineTo(trB.sx, trB.sy); ctx.stroke();
+      ctx.restore();
+      // Far-South Subterranean Tunnel Service Apron & Concrete Deck (fills lower-right viewport cleanly!)
+      fillIsoGroundRect(ctx, minW, TRACK_END, maxW - minW, FAR_SOUTH - TRACK_END, -4, "#1e293b", camX, camZ, null, "#334155");
+      fillIsoGroundRect(ctx, minW, TRACK_END, maxW - minW, 12, -3.4, uProf.trimCol || "#0284c7", camX, camZ, null, null);
+    } else {
+      // Non-Track Underground Halls (Gold Vault / Catacomb / AI Bunker / Crystal Cavern): Clean South Architectural Floor Apron!
+      fillIsoGroundRect(ctx, minW, PLAT_END, maxW - minW, FAR_SOUTH - PLAT_END, 0, dk === "cavern" ? "#0e7490" : "#1e293b", camX, camZ, null, "#334155");
+      if (dk === "cavern") {
+        // Wooden Expedition Boardwalk across Glacial Cavern Floor
+        fillIsoGroundRect(ctx, minW, 408, maxW - minW, 130, 1.2, "#78350f", camX, camZ, null, "#451a03");
       }
     }
 
-    // 5. Subterranean Tunnel Boundary Portals (walkLeft / walkRight)
+    // 5. FULL-SCALE BUILT-IN 3D UNDERGROUND SHOPPING MALL ANCHOR STORES ALONG NORTH WALL (z = 286 — 510px AWAY FROM TRAIN TRACKS!)
+    if (hasMallStores) {
+      const sortedStores = [...uDoors].sort((a, b) => b.x - a.x);
+      for (const sd of sortedStores) {
+        drawIsoUnderpassStorefront3D(ctx, sd, Boolean(nearDoor && nearDoor === sd), camX, camZ, time);
+      }
+    }
+
+    // 6. FULL-SCALE CONNECTED EAST & WEST UNDERPASS TUNNEL PORTALS (Cross-Zone OR Cross-SubDistrict!)
     const tunnelProf = {
       gateStyle: dk.includes("catacomb") ? "fortress" : "modern",
       wallMat: uProf.pillarCol || "#334155",
       roofMat: uProf.ceilingCol || "#090d16"
     };
-    const rightTarget = zone.walkRight !== null && zone.walkRight !== undefined ? allZones[zone.walkRight] : null;
-    const leftTarget = zone.walkLeft !== null && zone.walkLeft !== undefined ? allZones[zone.walkLeft] : null;
+    const rightTarget =
+      zone.walkRight !== null && zone.walkRight !== undefined
+        ? allZones[zone.walkRight]
+        : zone.walkRightSub
+        ? { shortName: zone.walkRightSub.name }
+        : null;
+    const leftTarget =
+      zone.walkLeft !== null && zone.walkLeft !== undefined
+        ? allZones[zone.walkLeft]
+        : zone.walkLeftSub
+        ? { shortName: zone.walkLeftSub.name }
+        : null;
     drawIsoZoneBoundaryGate(ctx, "right", zone, rightTarget, camX, camZ, time, player, tunnelProf);
     drawIsoZoneBoundaryGate(ctx, "left", zone, leftTarget, camX, camZ, time, player, tunnelProf);
   }
 
+  // --- TRUE 3D DEPTH-SORTED UNDERGROUND ARCHITECTURAL PROPS: FARE-GATE CONCOURSE GALLERY, PROMENADE PLANTERS, PLATFORM BENCHES, PSD & GLIDING SOUTH METRO TRAIN! ---
+  function pushUndergroundIsoRenderables(renderables, ctx, zone, camX, camZ, time, player) {
+    if (!zone || !zone.isUnderground) return;
+    const Z = window.ZCR || {};
+    const drawTxt = Z.drawCrispText;
+    const drawBox = Z.drawRoundedBox;
+    const uProf = zone.underProfile || {};
+    const dk = uProf.detailKind || "euro_metro";
+    const hasTracks = Boolean(uProf.hasTracks);
+    const accent = uProf.trimCol || "#0284c7";
+    const wMax = zone.width || 2400;
+
+    // 1. Shopping Promenade Indoor Planter & Oak Lounge Bench Islands (z = 532, flanking Central Atrium!)
+    if (!dk.includes("catacomb") && dk !== "cavern") {
+      for (const px of [620, 1780]) {
+        renderables.push({
+          wx: px,
+          wz: 532,
+          z: 532,
+          nativeIso: true,
+          draw: () => {
+            // Limestone Architectural Mall Planter Box + Indoor Greenery + Oak Lounge Bench!
+            drawIsoTexturedBox(ctx, px - 54, 520, 0, 108, 26, 18, {
+              topMat: "#166534", wallUMat: "#e2e8f0", wallVMat: "#94a3b8", shadow: true, relief: false
+            }, camX, camZ);
+            // Lush stylized indoor ficus foliage tufts
+            ctx.save();
+            for (const ox of [-30, 0, 30]) {
+              const fp = projectIso(px + ox, 533, 24, camX, camZ);
+              ctx.fillStyle = "#15803d";
+              ctx.beginPath(); ctx.ellipse(fp.sx, fp.sy, 16, 11, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = "#4ade80";
+              ctx.beginPath(); ctx.ellipse(fp.sx - 4, fp.sy - 4, 9, 6, 0, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+          }
+        });
+      }
+    }
+
+    if (!hasTracks) return;
+
+    // 2. ARCHITECTURAL GLASS CONCOURSE DIVIDER & AUTOMATIC TICKET FARE-GATE LINE (z = 602 — Cleanly Separates Shopping Mall from Train Platform!)
+    // 4 Translucent Glass Partition Segments with 3 Wide Open Walk-Through Ticket Fare-Gate Passages (at x = 560, 1200, 1840)!
+    const divSegs = [
+      [80, 440],
+      [680, 1080],
+      [1320, 1720],
+      [1960, wMax - 80]
+    ];
+    for (const [xA, xB] of divSegs) {
+      const segMid = (xA + xB) * 0.5;
+      renderables.push({
+        wx: segMid,
+        wz: 602,
+        z: 602,
+        nativeIso: true,
+        draw: () => {
+          const nearP = Boolean(player && player.z < 602 && player.z > 528 && player.x >= xA - 40 && player.x <= xB + 40);
+          ctx.save();
+          if (nearP) ctx.globalAlpha = 0.30;
+          // Sleek granite base curb + frosted architectural glass concourse partition + brushed steel top rail
+          drawIsoTexturedBox(ctx, xA, 598, 0, xB - xA, 8, 12, {
+            topMat: "#cbd5e1", wallUMat: "#64748b", wallVMat: "#334155", shadow: false, relief: false
+          }, camX, camZ);
+          fillIsoWallU(ctx, xA + 2, 602, 12, xB - xA - 4, 34, "rgba(186, 230, 253, 0.28)", camX, camZ);
+          fillIsoWallU(ctx, xA, 602, 46, xB - xA, 4, accent, camX, camZ);
+          ctx.restore();
+        }
+      });
+    }
+
+    // 3 Wide Open Automatic Ticket Fare-Gate Passages (Stainless Card Readers + Green Walk-Through Floor Arrows + Overhead Wayfinding Signs!)
+    for (const gx of [560, 1200, 1840]) {
+      renderables.push({
+        wx: gx,
+        wz: 604,
+        z: 604,
+        nativeIso: true,
+        draw: () => {
+          // 4 Stainless Contactless Fare-Gate Turnstile Pedestals with Glowing Green Entry Arrows!
+          for (const ox of [-96, -32, 32, 96]) {
+            drawIsoTexturedBox(ctx, gx + ox - 5, 594, 0, 10, 22, 26, {
+              topMat: "#e2e8f0", wallUMat: "#94a3b8", wallVMat: "#334155", shadow: false, relief: false
+            }, camX, camZ);
+            const ledP = projectIso(gx + ox, 616, 20, camX, camZ);
+            ctx.save();
+            ctx.fillStyle = "#22c55e";
+            ctx.beginPath(); ctx.arc(ledP.sx, ledP.sy, 3.2, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+          // Overhead Suspended Illuminated Wayfinding Sign ("Ⓜ️ METRO / S-BAHN PLATFORMS ↓")!
+          if (drawBox && drawTxt) {
+            const sp = projectIso(gx, 602, 102, camX, camZ);
+            const lbl =
+              dk === "swiss_shopville" ? "🚆 SBB GLEIS 31–34 ↓"
+              : dk === "china_psd" || dk === "beijing_imperial" ? "Ⓜ️ 地铁站台 PLATFORMS ↓"
+              : dk === "tokyo_chikagai" || dk === "osaka_namba" || dk === "kyoto_porta" ? "Ⓜ️ 改札 • ホーム PLATFORMS ↓"
+              : "Ⓜ️ METRO PLATFORMS ↓";
+            const sw = Math.max(150, lbl.length * 6.8 + 20);
+            ctx.save();
+            ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.moveTo(sp.sx - 50, sp.sy - 11); ctx.lineTo(sp.sx - 50, sp.sy - 38);
+            ctx.moveTo(sp.sx + 50, sp.sy - 11); ctx.lineTo(sp.sx + 50, sp.sy - 38);
+            ctx.stroke();
+            drawBox(ctx, sp.sx - sw * 0.5, sp.sy - 12, sw, 22, 4, "#0f172a", accent, 1.6);
+            drawTxt(ctx, lbl, sp.sx, sp.sy + 3, { size: 9.0, align: "center", color: "#fde047", outline: null });
+            ctx.restore();
+          }
+        }
+      });
+    }
+
+    // 3. Dedicated South Metro Platform Benches & Live LED Next-Train Departure Displays (z = 696 — Exclusively in the Rail Wing!)
+    const depTxt =
+      dk === "swiss_shopville" ? "S3  2'  •  S11  5'"
+      : dk === "london_tube" ? "JUBILEE  1'  •  ELZ  3'"
+      : dk === "nyc_mta" ? "A EXP  2'  •  1 LOC  4'"
+      : dk === "tokyo_chikagai" || dk === "osaka_namba" || dk === "kyoto_porta" ? "快速  1分  •  各停  4分"
+      : dk === "china_psd" || dk === "beijing_imperial" ? "2号线 1分 • 10号线 3分"
+      : dk === "korea_mall" ? "2호선  1분  •  급행  4분"
+      : dk === "hongkong_mtr" ? "ISL  1 min  •  TWL  3 min"
+      : dk === "berlin_ubahn" || dk === "munich_ubahn" || dk === "frankfurt_bebene" ? "U2  2 Min  •  S1  5 Min"
+      : "NEXT TRAIN  2 min";
+    for (const bx of [360, 920, 1480, 2040]) {
+      renderables.push({
+        wx: bx,
+        wz: 696,
+        z: 696,
+        nativeIso: true,
+        draw: () => {
+          const seatCol = dk === "swiss_shopville" || dk === "kyoto_porta" || dk === "london_tube" ? "#92400e" : "#64748b";
+          const seatTop = dk === "swiss_shopville" || dk === "kyoto_porta" || dk === "london_tube" ? "#b45309" : "#94a3b8";
+          drawIsoTexturedBox(ctx, bx - 44, 690, 11, 88, 16, 4, {
+            topMat: seatTop, wallUMat: seatCol, wallVMat: "#334155", shadow: true, relief: false
+          }, camX, camZ);
+          drawIsoTexturedBox(ctx, bx - 44, 688, 15, 88, 4, 12, {
+            topMat: seatTop, wallUMat: seatCol, wallVMat: "#334155", shadow: false, relief: false
+          }, camX, camZ);
+          if (drawBox && drawTxt) {
+            const mP = projectIso(bx, 696, 108, camX, camZ);
+            drawBox(ctx, mP.sx - 66, mP.sy - 12, 132, 22, 4, "#0b1220", accent, 1.5);
+            drawTxt(ctx, depTxt, mP.sx, mP.sy + 3, { size: 8.6, align: "center", family: Z.FONT_MONO, color: "#fde047", outline: null });
+          }
+        }
+      });
+    }
+
+    // 4. Translucent Glass Platform Screen Doors (PSD) Along South Rail Edge (z = 796, for modern metros!)
+    if (["china_psd", "korea_mall", "singapore_bio", "hongkong_mtr", "dubai_mashrabiya", "cph_skylight"].includes(dk)) {
+      for (let px0 = 80; px0 < wMax - 120; px0 += 200) {
+        renderables.push({
+          wx: px0 + 100,
+          wz: 796,
+          z: 796,
+          nativeIso: true,
+          draw: () => {
+            const nearP = Boolean(player && player.z > 725 && Math.abs(player.x - (px0 + 100)) < 150);
+            ctx.save();
+            if (nearP) ctx.globalAlpha = 0.24;
+            fillIsoWallU(ctx, px0 + 4, 796, 2, 190, 52, "rgba(186, 230, 253, 0.22)", camX, camZ);
+            fillIsoWallU(ctx, px0 + 2, 796, 54, 194, 7, accent, camX, camZ);
+            ctx.restore();
+          }
+        });
+      }
+    }
+
+    // 5. LIVE GLIDING 3-CAR SUBTERRANEAN LOCAL METRO / S-BAHN TRAIN IN DEDICATED SOUTH RAIL TRENCH (z = 858, y = -20)!
+    const cycle = ((time || 0) * 0.00024) % 1;
+    let trainCenter = wMax * 0.5;
+    if (cycle < 0.30) {
+      const u = cycle / 0.30;
+      const ease = 1 - Math.pow(1 - u, 2.2);
+      trainCenter = -440 + (wMax * 0.5 + 440) * ease;
+    } else if (cycle > 0.72) {
+      const u = (cycle - 0.72) / 0.28;
+      trainCenter = wMax * 0.5 + (wMax + 540 - wMax * 0.5) * (u * u);
+    }
+    for (let ci = 2; ci >= 0; ci--) {
+      const cx = trainCenter + (ci - 1) * 246;
+      renderables.push({
+        wx: cx,
+        wz: 858,
+        z: 858,
+        nativeIso: true,
+        draw: () => {
+          if (cx + 160 < camX - 1400 || cx - 160 > camX + 1400) return;
+          const nearP = Boolean(player && player.z > 730 && Math.abs(player.x - cx) < 180);
+          ctx.save();
+          if (nearP) ctx.globalAlpha = 0.45;
+          drawIsoTexturedBox(ctx, cx - 116, 826, -20, 232, 58, 66, {
+            topMat: uProf.trainCol || "#e2e8f0",
+            wallUMat: uProf.trainCol || "#e2e8f0",
+            wallVMat: "#334155",
+            shadow: false,
+            relief: false
+          }, camX, camZ);
+          fillIsoWallU(ctx, cx - 112, 884, 0, 224, 12, uProf.trainStripe || "#dc2626", camX, camZ);
+          for (let wi = 0; wi < 4; wi++) {
+            fillIsoWallU(ctx, cx - 98 + wi * 52, 884.4, 16, 38, 22, "#fef9c3", camX, camZ);
+          }
+          ctx.restore();
+        }
+      });
+    }
+  }
+
+  // --- AAA 3D ISOMETRIC ROOFTOP COCKTAIL BAR & TERRACE RESTAURANT PAVILIONS ---
+  function drawIsoRooftopVenue3D(ctx, door, isNear, isNight, isSunset, camX, camZ, time) {
+    const Z = window.ZCR || {};
+    const drawTxt = Z.drawCrispText;
+    const drawBox = Z.drawRoundedBox;
+    const vx = door.x;
+    const vz = Z_MIN - 24;
+    const midPt = projectIso(vx, vz, 36, camX, camZ);
+    if (midPt.sx < -280 || midPt.sx > VIEW_W + 280) return;
+
+    const isBar = door.venueKind === "rooftop_bar";
+    const accent = door.color || (isBar ? "#b45309" : "#991b1b");
+
+    // Warm hospitality terrace deck platform + ambient evening glow pool!
+    fillIsoGroundRect(ctx, vx - 102, Z_MIN - 22, 204, 52, 0.7, "#78492a", camX, camZ, "rgba(254, 243, 199, 0.08)", "#451a03");
+    const glowPt = projectIso(vx, Z_MIN + 10, 1.5, camX, camZ);
+    ctx.save();
+    const gRad = ctx.createRadialGradient(glowPt.sx, glowPt.sy, 8, glowPt.sx, glowPt.sy, 108);
+    gRad.addColorStop(0, isNear ? "rgba(253, 224, 71, 0.42)" : (isNight || isSunset ? "rgba(251, 191, 36, 0.32)" : "rgba(254, 243, 199, 0.18)"));
+    gRad.addColorStop(1, "rgba(251, 191, 36, 0)");
+    ctx.fillStyle = gRad;
+    ctx.beginPath(); ctx.ellipse(glowPt.sx, glowPt.sy, 108, 44, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    if (isBar) {
+      // === ROOFTOP COCKTAIL BAR PAVILION ===
+      // 1. Backlit dark-walnut & marble bar pavilion backdrop with glowing 3-tier spirit bottle display shelf!
+      drawIsoTexturedBox(ctx, vx - 88, vz - 42, 0, 176, 26, 78, {
+        topMat: "#1e293b", wallUMat: "#1c1917", wallVMat: "#0f172a", shadow: true, relief: false
+      }, camX, camZ);
+      // Warm amber illuminated backlit liquor wall alcove!
+      fillIsoWallU(ctx, vx - 72, vz - 15.4, 24, 144, 42, "#78350f", camX, camZ);
+      fillIsoWallU(ctx, vx - 68, vz - 15.1, 28, 136, 34, "#fef08a", camX, camZ);
+      const bCols = ["#f59e0b", "#10b981", "#ef4444", "#38bdf8", "#a855f7", "#eab308", "#fb923c"];
+      for (let tier = 0; tier < 2; tier++) {
+        const ty = 31 + tier * 15;
+        fillIsoWallU(ctx, vx - 68, vz - 14.8, ty, 136, 2.2, "#451a03", camX, camZ);
+        for (let bi = 0; bi < 10; bi++) {
+          fillIsoWallU(ctx, vx - 64 + bi * 13, vz - 14.5, ty + 2.2, 6, 10, bCols[(bi + tier * 3) % bCols.length], camX, camZ);
+        }
+      }
+      // 2. Sculpted White-Marble & Dark-Teak Front Cocktail Bar Counter + Under-Counter Amber LED Glow!
+      drawIsoTexturedBox(ctx, vx - 82, vz + 2, 0, 164, 22, 26, {
+        topMat: "#f8fafc", wallUMat: "#292524", wallVMat: "#1c1917", shadow: true, relief: false
+      }, camX, camZ);
+      fillIsoWallU(ctx, vx - 78, vz + 24.5, 22, 156, 3.5, "#fde047", camX, camZ);
+      // 3. Four Brass & Leather Swivel Barstools in front of the bar counter!
+      ctx.save();
+      for (let si = 0; si < 4; si++) {
+        const bx = vx - 56 + si * 37;
+        const bz = vz + 32;
+        const sFoot = projectIso(bx, bz, 0, camX, camZ);
+        const sTop = projectIso(bx, bz, 16, camX, camZ);
+        ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(sFoot.sx, sFoot.sy); ctx.lineTo(sTop.sx, sTop.sy); ctx.stroke();
+        ctx.fillStyle = "#b45309"; ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(sTop.sx, sTop.sy, 8.5, 4.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+      // 4. Sleek Dark-Bronze Bar Pergola Canopy + Warm Edison Festoon String Lights!
+      for (const ox of [-84, 80]) {
+        drawIsoTexturedBox(ctx, vx + ox, vz + 18, 0, 6, 6, 78, {
+          topMat: "#334155", wallUMat: "#475569", wallVMat: "#0f172a", shadow: false, relief: false
+        }, camX, camZ);
+      }
+      drawIsoTexturedBox(ctx, vx - 92, vz - 44, 76, 184, 72, 7, {
+        topMat: "#334155", wallUMat: accent, wallVMat: "#0f172a", shadow: true, relief: false
+      }, camX, camZ);
+      ctx.save();
+      const sL = projectIso(vx - 82, vz + 24, 74, camX, camZ);
+      const sR = projectIso(vx + 82, vz + 24, 74, camX, camZ);
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(sL.sx, sL.sy); ctx.quadraticCurveTo((sL.sx + sR.sx) * 0.5, (sL.sy + sR.sy) * 0.5 + 8, sR.sx, sR.sy); ctx.stroke();
+      for (let li = 1; li <= 7; li++) {
+        const u = li / 8;
+        const lx = sL.sx + (sR.sx - sL.sx) * u;
+        const ly = sL.sy + (sR.sy - sL.sy) * u + Math.sin(u * Math.PI) * 5;
+        ctx.fillStyle = "rgba(253, 224, 71, 0.42)";
+        ctx.beginPath(); ctx.arc(lx, ly, 6.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath(); ctx.arc(lx, ly, 2.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    } else {
+      // === ROOFTOP TERRACE RESTAURANT PAVILION ===
+      // 1. Warm Glass-and-Limestone Open Kitchen Bistro Pavilion
+      drawIsoTexturedBox(ctx, vx - 86, vz - 44, 0, 172, 34, 80, {
+        topMat: "#475569", wallUMat: "#e7e5e4", wallVMat: "#57534e", shadow: true, relief: false
+      }, camX, camZ);
+      // Warm backlit panoramic kitchen & dining windows + striped bistro awning
+      fillIsoWallU(ctx, vx - 76, vz - 9.4, 14, 100, 44, isNight || isSunset ? "#fde68a" : "#fef3c7", camX, camZ);
+      fillIsoWallU(ctx, vx + 34, vz - 9.4, 2, 40, 56, isNear ? "#fef08a" : "#78350f", camX, camZ);
+      // Crisp striped bistro terrace awning canopy
+      drawIsoTexturedBox(ctx, vx - 90, vz - 12, 60, 180, 22, 8, {
+        topMat: accent, wallUMat: "#f8fafc", wallVMat: accent, shadow: true, relief: false
+      }, camX, camZ);
+      // 2. Two Candlelit White-Tablecloth Outdoor Terrace Dining Tables + Bistro Chairs + Chic Patio Umbrella!
+      for (const tx of [vx - 46, vx + 44]) {
+        const tz = vz + 26;
+        // Bistro chairs flanking table
+        for (const cxOff of [-22, 22]) {
+          const chP = projectIso(tx + cxOff, tz, 12, camX, camZ);
+          const chF = projectIso(tx + cxOff, tz, 0, camX, camZ);
+          ctx.save();
+          ctx.strokeStyle = "#44403c"; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(chF.sx, chF.sy); ctx.lineTo(chP.sx, chP.sy); ctx.stroke();
+          ctx.fillStyle = "#78350f";
+          ctx.beginPath(); ctx.ellipse(chP.sx, chP.sy, 7.5, 4, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        // White tablecloth dining table + glowing table candle + ruby wine glasses
+        const tFoot = projectIso(tx, tz, 0, camX, camZ);
+        const tTop = projectIso(tx, tz, 20, camX, camZ);
+        ctx.save();
+        ctx.strokeStyle = "#334155"; ctx.lineWidth = 3.0;
+        ctx.beginPath(); ctx.moveTo(tFoot.sx, tFoot.sy); ctx.lineTo(tTop.sx, tTop.sy); ctx.stroke();
+        ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(tTop.sx, tTop.sy, 17, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Glowing warm table candle
+        ctx.fillStyle = "rgba(253, 224, 71, 0.55)";
+        ctx.beginPath(); ctx.arc(tTop.sx, tTop.sy - 3, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath(); ctx.arc(tTop.sx, tTop.sy - 3, 2.2, 0, Math.PI * 2); ctx.fill();
+        // Wine glasses
+        ctx.fillStyle = "#be123c";
+        ctx.fillRect(tTop.sx - 9, tTop.sy - 4, 3, 4);
+        ctx.fillRect(tTop.sx + 6, tTop.sy - 4, 3, 4);
+        ctx.restore();
+      }
+      // Chic ivory patio umbrella rising above left dining table!
+      const uPoleB = projectIso(vx - 46, vz + 26, 20, camX, camZ);
+      const uPoleT = projectIso(vx - 46, vz + 26, 66, camX, camZ);
+      ctx.save();
+      ctx.strokeStyle = "#78350f"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(uPoleB.sx, uPoleB.sy); ctx.lineTo(uPoleT.sx, uPoleT.sy); ctx.stroke();
+      ctx.fillStyle = "#fef9c3"; ctx.strokeStyle = accent; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(uPoleT.sx, uPoleT.sy - 10);
+      ctx.lineTo(uPoleT.sx + 34, uPoleT.sy + 4);
+      ctx.quadraticCurveTo(uPoleT.sx, uPoleT.sy + 14, uPoleT.sx - 34, uPoleT.sy + 4);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Floating Illuminated Rooftop Venue Marquee + Interactive [E] Action Pill!
+    if (drawBox && drawTxt) {
+      const mPt = projectIso(vx, vz + 6, 94, camX, camZ);
+      const lbl = door.label || (isBar ? "🍸 ROOFTOP BAR" : "🍽️ TERRACE RESTAURANT");
+      const mw = Math.min(246, Math.max(150, lbl.length * 6.8 + 26));
+      drawBox(ctx, mPt.sx - mw * 0.5, mPt.sy - 12, mw, 24, 5.5, accent, isNear ? "#fde047" : "#ffffff", isNear ? 2.4 : 1.5);
+      drawTxt(ctx, lbl, mPt.sx, mPt.sy + 4, {
+        size: 9.8, align: "center", color: isNear ? "#fde047" : "#ffffff", outline: null, maxWidth: mw - 12
+      });
+      if (isNear) {
+        const bob = Math.sin((time || 0) * 0.009) * 3;
+        const pPt = projectIso(vx, vz + 12, 122, camX, camZ);
+        const promptLbl = isBar ? "[E] ENTER SKY BAR" : "[E] ENTER RESTAURANT";
+        drawBox(ctx, pPt.sx - 76, pPt.sy - 12 + bob, 152, 23, 6, "rgba(15, 23, 42, 0.94)", "#fde047", 2.0);
+        drawTxt(ctx, promptLbl, pPt.sx, pPt.sy + 3.5 + bob, {
+          size: 10, align: "center", color: "#fde047", outline: null
+        });
+      }
+    }
+  }
+
   // --- AAA 3D ISOMETRIC HIGH-ALTITUDE ROOFTOP, SKYBRIDGE & ALPINE RIDGE RENDERER ---
-  function drawTrueIsoRooftopWorld(ctx, zone, allZones, camX, camZ, time, player) {
+  function drawTrueIsoRooftopWorld(ctx, zone, allZones, camX, camZ, time, player, nearDoor = null) {
     const Z = window.ZCR || {};
     const env = Z.game || null;
     const isNight = Boolean(env && env.timePhase === "night");
@@ -13658,9 +14253,11 @@
     const unitSpan = 480;
     const uMin = Math.floor((camX - padSpan) / unitSpan);
     const uMax = Math.ceil((camX + padSpan) / unitSpan);
+    const rDoors = Array.isArray(zone.doors) ? zone.doors : [];
     for (let ui = uMax; ui >= uMin; ui--) {
       const ux = ui * unitSpan + 160;
       const uz = Z_MIN - 66;
+      if (rDoors.some((rd) => Math.abs(ux - rd.x) < 175)) continue;
       if (fk === "watertower_brick") {
         if (Math.abs(ui) % 2 === 0) {
           for (const [ox, oz] of [[-22, -16], [22, -16], [-22, 16], [22, 16]]) {
@@ -13851,7 +14448,15 @@
       }
     }
 
-    // 6. Rooftop Skybridge / Ridge Boundary Gates (walkLeft / walkRight)
+    // 5b. Enterable 3D Rooftop Cocktail Bars & Terrace Restaurants!
+    if (rDoors.length > 0) {
+      const sortedVenues = [...rDoors].sort((a, b) => b.x - a.x);
+      for (const vd of sortedVenues) {
+        drawIsoRooftopVenue3D(ctx, vd, Boolean(nearDoor && nearDoor === vd), isNight, isSunset, camX, camZ, time);
+      }
+    }
+
+    // 6. Rooftop Panoramic Edge Balustrades (NO building-to-building rooftop crossing; alpine cliff ridges connect!)
     const gateProf = {
       gateStyle: fk === "alpine_ridge" ? "alpine" : "modern",
       wallMat: rProf.parapetCol || "#475569",
@@ -13866,11 +14471,11 @@
   // --- MAIN TRUE 45° ISOMETRIC WORLD BASE RENDERER (Bottom-Left -> Top-Right!) ---
   function drawTrueIsoWorldBase(ctx, zone, allZones, camX, camZ, time, nearDoor, nearTransit, player) {
     if (zone && zone.isUnderground) {
-      drawTrueIsoUndergroundWorld(ctx, zone, allZones, camX, camZ, time, player);
+      drawTrueIsoUndergroundWorld(ctx, zone, allZones, camX, camZ, time, player, nearDoor);
       return;
     }
     if (zone && zone.isUpperFloor) {
-      drawTrueIsoRooftopWorld(ctx, zone, allZones, camX, camZ, time, player);
+      drawTrueIsoRooftopWorld(ctx, zone, allZones, camX, camZ, time, player, nearDoor);
       return;
     }
     const prof = getZoneCityProfile(zone);
@@ -14188,29 +14793,7 @@
     const camZoomFg = Math.max(0.36, Math.min(1.85, (envFg && typeof envFg.cameraZoom === "number") ? envFg.cameraZoom : 1.0));
     const fgSpan = Math.ceil(1650 / Math.min(1.0, camZoomFg));
     if (zone.isUnderground) {
-      // Sleek Continuous Brushed-Steel & Smoked-Glass Concourse Safety Railing Along South Edge (ZERO random little cubes!)
-      const frontZ = Z_MAX + 26;
-      const segSpan = 240;
-      const sMin = Math.floor((camX - fgSpan) / segSpan);
-      const sMax = Math.ceil((camX + fgSpan) / segSpan);
-      const uProf = zone.underProfile || {};
-      const railCol = uProf.trimCol || "#94a3b8";
-      for (let si = sMax; si >= sMin; si--) {
-        const sxWorld = si * segSpan;
-        const nearHero = Boolean(player && player.z > Z_MAX - 64 && Math.abs(player.x - (sxWorld + segSpan * 0.5)) < 165);
-        ctx.save();
-        ctx.globalAlpha = nearHero ? 0.18 : 0.68;
-        fillIsoWallU(ctx, sxWorld + 6, frontZ, 4, segSpan - 12, 18, "rgba(148, 163, 184, 0.22)", camX, camZ);
-        const rA = projectIso(sxWorld, frontZ, 23, camX, camZ);
-        const rB = projectIso(sxWorld + segSpan, frontZ, 23, camX, camZ);
-        ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.moveTo(rA.sx, rA.sy); ctx.lineTo(rB.sx, rB.sy); ctx.stroke();
-        const pB = projectIso(sxWorld, frontZ, 0, camX, camZ);
-        const pT = projectIso(sxWorld, frontZ, 24, camX, camZ);
-        ctx.strokeStyle = railCol; ctx.lineWidth = 3.0;
-        ctx.beginPath(); ctx.moveTo(pB.sx, pB.sy); ctx.lineTo(pT.sx, pT.sy); ctx.stroke();
-        ctx.restore();
-      }
+      // Expansive full-3D Underpass already depth-sorts its Fare-Gate Gallery, South Platform, PSDs & Gliding Metro Train in pushUndergroundIsoRenderables!
       return;
     }
     if (zone.isUpperFloor) {
@@ -14622,7 +15205,7 @@
 
       // 8. Illuminated International Green/Branded Exit Sign Mounted Right on Overhead Portal Canopy!
       if (Z.drawRoundedBox && Z.drawCrispText) {
-        const sP = projectIso(x1 + 4, (zFar + zNear) * 0.5, baseY + topH + 56, camX, camZ);
+        const sP = projectIso(x1 + 10, (zFar + zNear) * 0.5, baseY + topH + 54, camX, camZ);
         const eTxt = `⬆ ${vp.exitSign || "EXIT 1F"}`;
         const sw = Math.max(98, eTxt.length * 6.8 + 18);
         Z.drawRoundedBox(ctx, sP.sx - sw * 0.5, sP.sy - 10, sw, 20, 4, "#15803d", "#dcfce7", 1.6);
@@ -14885,8 +15468,10 @@
     }
     if (window.ZCR && window.ZCR.drawRoundedBox && window.ZCR.drawCrispText) {
       const bob = isNear ? Math.sin((time || 0) * 0.01) * 4 : 0;
-      const badgeY = vp.isUnderExit ? 156 : isUp && vp.style === "ladder" ? 148 : isUp ? 98 : vp.isRoofReturn ? 68 : 38;
-      const pt = projectIso(vp.x, vp.z, baseY + badgeY + bob, camX, camZ);
+      const badgeX = vp.isUnderExit ? vp.x - 24 : vp.x;
+      const badgeZ = vp.isUnderExit ? vp.z + 10 : vp.z;
+      const badgeY = vp.isUnderExit ? 64 : isUp && vp.style === "ladder" ? 148 : isUp ? 98 : vp.isRoofReturn ? 68 : 38;
+      const pt = projectIso(badgeX, badgeZ, baseY + badgeY + bob, camX, camZ);
       const lbl = vp.label || (isUp ? "▲ 2F STAIRS [E]" : "▼ B1 SUBWAY [E]");
       const bw = Math.max(115, lbl.length * 7.6 + 22);
       const badgeBg = isNear ? "#facc15" : isUp ? "#0369a1" : (vp.portalColor || "#92400e");
@@ -16072,9 +16657,12 @@
     const carWall = o.wallCol || (isUS ? "#16a34a" : "#dc2626");
     const carDark = o.darkCol || (isUS ? "#14532d" : "#991b1b");
 
+    const carBrand = o.brand || (isUS ? "zipcar" : "mobility");
+    const carBadge = o.badge || (carBrand === "mobility" ? "M" : "EV");
+    const carPlate = o.plate || (isUS ? "CA" : "ZH");
     drawIsoSculptedCar3D(ctx, wx, wz, baseY, heading, {
       style: "hatchback",
-      brand: isUS ? "zipcar" : "mobility",
+      brand: carBrand,
       len: 102,
       wid: 40,
       bodyCol: carWall,
@@ -16084,10 +16672,12 @@
       isDriving: Boolean(o.isDriving),
       braking: Boolean(o.braking),
       wheelPhase: o.isDriving ? ((time || 0) * 0.015) : 0,
-      badge: isUS ? "EV" : "M",
+      badge: carBadge,
       badgeBg: "#ffffff",
-      badgeFg: isUS ? "#15803d" : "#dc2626",
-      plate: isUS ? "CA" : "ZH",
+      badgeFg: carBrand === "mobility" ? "#dc2626" : carWall,
+      plate: carPlate,
+      isEV: Boolean(o.isEV || carBrand === "byd" || carBrand === "zipcar"),
+      plateSeed: Math.abs(Math.round((wx * 0.13 + wz * 0.19) | 0)),
       shadow: baseY < 2
     }, camX, camZ, time);
 
@@ -16741,8 +17331,12 @@
           window.ZCR.drawCrispText(ctx, "US", shX + 19, midY - 4, { size: 6.5, align: "center", family: window.ZCR.FONT_MONO, color: "#090d16", outline: null });
           window.ZCR.drawCrispText(ctx, shNum, shX + 19, midY + 10, { size: 12.8, align: "center", family: window.ZCR.FONT_MONO, color: "#090d16", outline: null });
         } else {
-          window.ZCR.drawRoundedBox(ctx, shX, midY - 14, 38, 28, 8, "#15803d", "#f8fafc", 1.8);
-          window.ZCR.drawCrispText(ctx, "CA", shX + 19, midY - 4, { size: 6.5, align: "center", family: window.ZCR.FONT_MONO, color: "#fef08a", outline: null });
+          const hwInfoUpper = `${codeStr} ${String(info.name || "")} ${String(info.destEW || "")} ${String(info.destNS || "")}`.toUpperCase();
+          const isCanadaShield = /QEW|GARDINER|DVP|DON VALLEY|HWY\s*401|HWY\s*1\b|HWY\s*99|TORONTO|VANCOUVER|TRANS-CANADA/.test(hwInfoUpper);
+          const isNyNjShield = /FDR|BQE|NJTPK|TURNPIKE|NEWARK|MANHATTAN|BROOKLYN|QUEENS|BRONX|JFK|EWR|LGA|I-?95|I-?78|I-?278|I-?495/.test(hwInfoUpper);
+          const shieldTopTag = isCanadaShield ? "HWY" : isNyNjShield ? "NY" : "CA";
+          window.ZCR.drawRoundedBox(ctx, shX, midY - 14, 38, 28, 8, isCanadaShield ? "#1e3a8a" : "#15803d", "#f8fafc", 1.8);
+          window.ZCR.drawCrispText(ctx, shieldTopTag, shX + 19, midY - 4, { size: 6.5, align: "center", family: window.ZCR.FONT_MONO, color: "#fef08a", outline: null });
           window.ZCR.drawCrispText(ctx, shNum, shX + 19, midY + 10, { size: 12.2, align: "center", family: window.ZCR.FONT_MONO, color: "#ffffff", outline: null });
         }
       } else if (isCN) {
@@ -16782,11 +17376,21 @@
         color: "#ffffff",
         outline: null
       });
-      const isHawaiiHwy = isUS && (/^H-?\d/i.test(codeStr) || String(info.name || "").toUpperCase().includes("OʻAHU") || String(info.name || "").toUpperCase().includes("HAWAII"));
+      const hwMetaU = `${codeStr} ${String(info.name || "")} ${String(info.destEW || "")} ${String(info.destNS || "")}`.toUpperCase();
+      const isHawaiiHwy = isUS && (/^H-?\d/i.test(codeStr) || hwMetaU.includes("OʻAHU") || hwMetaU.includes("HAWAII"));
+      const isCanadaHwy = isUS && /QEW|GARDINER|DVP|DON VALLEY|HWY\s*401|HWY\s*1\b|HWY\s*99|TORONTO|VANCOUVER|TRANS-CANADA/.test(hwMetaU);
+      const isCaFreeway = isUS && !isHawaiiHwy && !isCanadaHwy && (
+        /^CA-|^US-101|^I-280|^I-880|^I-80|^I-580|^I-680|^SR-/.test(codeStr.toUpperCase()) ||
+        /SAN FRANCISCO|BAY BRIDGE|GOLDEN GATE|SILICON VALLEY|PALO ALTO|SAN JOSE|OAKLAND|CUPERTINO|MOUNTAIN VIEW|SFO|TAHOE|HALF MOON/.test(hwMetaU)
+      );
       const subFooter = isHawaiiHwy
         ? `▼   HAWAIʻI INTERSTATE • ${info.speedMph || 60} MPH   ▼`
-        : isUS
+        : isCanadaHwy
+        ? `▼   CANADIAN EXPRESSWAY • ${info.speedKmh || 100} km/h   ▼`
+        : isCaFreeway
         ? `▼   CALIFORNIA FREEWAY • ${info.speedMph || 65} MPH   ▼`
+        : isUS
+        ? `▼   INTERSTATE EXPRESSWAY • ${info.speedMph || 55} MPH   ▼`
         : isCnNationalG
         ? `▼   国家高速 ${codeStr.includes("六环") ? "北京六环" : codeStr.includes("绕城") ? "绕城/郊环" : "京津冀干线"} • ${info.speedKmh || 100} km/h   ▼`
         : isCnProvS
@@ -18523,20 +19127,22 @@
     ctx.lineTo(totT.sx, totT.sy);
     ctx.stroke();
 
-    // Official Swiss Green/Yellow 'H' (Haltestelle) Top Roundel!
-    ctx.fillStyle = "#facc15";
-    ctx.strokeStyle = "#15803d";
-    ctx.lineWidth = 2.4;
+    // Authentic Transit Stop Totem Roundel: Swiss/German yellow-green 'H' (Haltestelle) ONLY in DACH, clean local Transit Icon worldwide!
+    const isDachAgency = /^(VBZ|ZVV|BVB|BLT|TPG|VBG|POSTAUTO|SBB|CFF|FFS|MVG|BVG|RMV|WIENER|ÖBB|RBS|TL|TPL|VBL|VBSG|TPF|TILO|RhB|MGB|BLS|SOB|ZB|BERNMOBIL|SBM)$/i.test(agencyTag) ||
+      /^(ZVV|TNW|UNIRESO|LIBERO|MVV|VBB|RMV|VOR|SBB)$/i.test(netTag);
+    ctx.fillStyle = isDachAgency ? "#facc15" : agencyColor;
+    ctx.strokeStyle = isDachAgency ? "#15803d" : "#ffffff";
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.arc(totT.sx, totT.sy - 8, 8.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     if (Z.drawCrispText) {
-      Z.drawCrispText(ctx, "H", totT.sx, totT.sy - 4.5, {
+      Z.drawCrispText(ctx, isDachAgency ? "H" : "T", totT.sx, totT.sy - 4.5, {
         size: 10.2,
         align: "center",
         family: Z.FONT_MONO,
-        color: "#14532d",
+        color: isDachAgency ? "#14532d" : "#ffffff",
         outline: null
       });
     }
@@ -18545,8 +19151,9 @@
     const roofPt = projectIso(wx, wz, 76, camX, camZ);
     const pulse = hasStop ? 0.5 + 0.5 * Math.sin((time || 0) * 0.014) : 0;
     const headerTxt = netTag && netTag !== agencyTag ? `${agencyTag} • ${netTag}` : agencyTag;
-    const subTxt = hasStop ? `● HALT • ${stopName}` : `H ${stopName}`;
-    const bw = Math.max(96, Math.max(headerTxt.length, subTxt.length) * 6.4 + 20);
+    const cleanStop = stopName.length > 18 ? `${stopName.slice(0, 17)}…` : stopName;
+    const subTxt = hasStop ? `● ${isDachAgency ? "HALT" : "STOP"} • ${cleanStop}` : `${isDachAgency ? "H" : "●"} ${cleanStop}`;
+    const bw = Math.min(188, Math.max(96, Math.max(headerTxt.length, subTxt.length) * 6.2 + 20));
     if (Z.drawRoundedBox && Z.drawCrispText) {
       // Agency Colored Header + Dark DFI Departure Strip
       Z.drawRoundedBox(
@@ -19807,17 +20414,325 @@
         ctx.beginPath(); ctx.arc(bp.sx, bp.sy, 3.0, 0, Math.PI * 2); ctx.fill();
       }
     }
-    // Crisp Local License Plate (visible at normal & close-up zoom!)
-    if (camZoom >= 0.85 && s.plate && Z.drawCrispText) {
-      const plPt = projectIso(drawX - fx * (len * 0.515), drawZ - fz * (len * 0.515), 9.2 + baseY, camX, camZ);
-      const plW = Math.max(16, String(s.plate).length * 5.2 + 6);
-      ctx.fillStyle = s.plateBg || "#ffffff";
-      ctx.strokeStyle = s.plateBg && s.plateBg !== "#ffffff" ? "#ffffff" : "#0f172a";
-      ctx.lineWidth = 0.8;
-      ctx.fillRect(plPt.sx - plW * 0.5, plPt.sy - 3.5, plW, 7);
-      ctx.strokeRect(plPt.sx - plW * 0.5, plPt.sy - 3.5, plW, 7);
-      Z.drawCrispText(ctx, s.plate, plPt.sx, plPt.sy + 2.2, { size: 5.8, align: "center", family: Z.FONT_MONO, color: s.plateFg || "#090d16", outline: null });
+    // === AUTHENTIC REAL-WORLD CITY LICENSE PLATE EMBEDDED FLUSH ON THE 3D CAR BUMPER (Same Isometric Projection as Logos!) ===
+    if (camZoom >= 0.55 && (s.plate || s.plateSpec) && Z.drawCrispText) {
+      const pSpec = s.plateSpec || buildAuthenticPlateSpec(s.plate, {
+        plateBg: s.plateBg,
+        plateFg: s.plateFg,
+        isEV: Boolean(s.isEV || s.brand === "tesla" || s.brand === "cybertruck" || s.brand === "byd" || s.brand === "nio" || s.brand === "xiaomi" || s.brand === "waymo"),
+        isCommercial: Boolean(s.style === "taxi" || s.style === "london_cab" || s.style === "nyc_cab" || s.style === "van"),
+        seed: Math.abs(Math.round((s.plateSeed || (drawX * 0.37 + drawZ * 0.53)) | 0))
+      });
+      // Project 100% FLUSH onto whichever 3D bumper faces the camera (front or rear), fitting snugly between the lamps!
+      const mountSign = rearFacesCam ? -1 : 1;
+      const plX = drawX + fx * (len * 0.509 * mountSign);
+      const plZ = drawZ + fz * (len * 0.509 * mountSign);
+      const plY = (isSuper ? 6.5 : isCyber ? 10.6 : isVan ? 8.2 : 7.4) + baseY;
+      const st = (pSpec && pSpec.style) || "ch";
+      const isShortPlate = st.startsWith("us_") || st.startsWith("ca_") || st.startsWith("jp_") || st === "hk" || st === "ae_dxb";
+      const plateW = Math.min(isShortPlate ? 13.8 : 16.8, wid * (isShortPlate ? 0.48 : 0.58));
+      const plateH = isShortPlate ? 5.6 : 4.7;
+      drawIsoBodyPlaneDecal(ctx, plX, plZ, plY, rx, rz, camX, camZ, () => {
+        drawAuthenticLicensePlate(ctx, 0, 0, pSpec, 1.0, !rearFacesCam, {
+          embedded: true,
+          w: plateW,
+          h: plateH
+        });
+      });
     }
+    ctx.restore();
+  }
+
+  // --- REAL-WORLD LICENSE PLATE GENERATOR & VECTOR RENDERER (ALL 36+ GLOBAL CITIES & 26 SWISS CANTONS!) ---
+  const SWISS_CANTON_CODES_SET = new Set([
+    "ZH", "BE", "LU", "UR", "SZ", "OW", "NW", "GL", "ZG", "FR", "SO", "BS", "BL",
+    "SH", "AR", "AI", "SG", "GR", "AG", "TG", "TI", "VD", "VS", "NE", "GE", "JU"
+  ]);
+  const SWISS_CANTON_SHIELD_COLS = {
+    ZH: ["#0284c7", "#ffffff"], BE: ["#dc2626", "#facc15"], LU: ["#0284c7", "#ffffff"],
+    BS: ["#0f172a", "#ffffff"], GE: ["#facc15", "#dc2626"], VD: ["#16a34a", "#ffffff"],
+    TI: ["#dc2626", "#2563eb"], SG: ["#16a34a", "#ffffff"], GR: ["#0f172a", "#0284c7"],
+    VS: ["#ffffff", "#dc2626"], ZG: ["#ffffff", "#0284c7"], AG: ["#0f172a", "#0284c7"],
+    NE: ["#16a34a", "#dc2626"], FR: ["#0f172a", "#ffffff"], SO: ["#dc2626", "#ffffff"],
+    SH: ["#facc15", "#0f172a"], TG: ["#16a34a", "#ffffff"], UR: ["#facc15", "#0f172a"]
+  };
+
+  function buildAuthenticPlateSpec(rawCode, opts = {}) {
+    const raw = String(rawCode || "ZH").trim();
+    const up = raw.toUpperCase();
+    const seed = Math.abs((opts.seed || 17) | 0);
+    const digits = (n) => {
+      let s = "";
+      let v = seed * 2654435761 + 1013904223;
+      for (let i = 0; i < n; i++) {
+        v = (Math.imul(v, 1664525) + 1013904223) >>> 0;
+        s += String(v % 10);
+      }
+      return s;
+    };
+    const letters = (n) => {
+      const alpha = "ABCDEFGHJKLMNPRSTUVWXYZ";
+      let s = "";
+      let v = seed * 1103515245 + 12345;
+      for (let i = 0; i < n; i++) {
+        v = (Math.imul(v, 1664525) + 1013904223) >>> 0;
+        s += alpha[v % alpha.length];
+      }
+      return s;
+    };
+    const isEV = Boolean(opts.isEV);
+    const isCom = Boolean(opts.isCommercial);
+
+    // 1. CHINA (Shanghai 沪A/沪AD, Beijing 京A/京AD, Hangzhou 浙A/浙AD, Ningbo 浙B/浙BD)
+    if (/^[沪京浙粤苏川渝津]/.test(raw)) {
+      const pref = raw.slice(0, 2);
+      const cnEv = isEV || raw.length >= 3 || opts.plateBg === "#16a34a";
+      return cnEv
+        ? { style: "cn_ev", text: `${pref}D•${digits(5)}`, bg: "#dcfce7", fg: "#090d16" }
+        : { style: "cn_blue", text: `${pref}•${digits(2)}${letters(1)}${digits(2)}`, bg: "#1d4ed8", fg: "#ffffff" };
+    }
+    // 2. JAPAN (Tokyo 品川, Osaka 大阪/なにわ, Kyoto 京都)
+    if (/^(品川|大阪|京都|なにわ)/.test(raw)) {
+      const jpArea = raw.startsWith("大阪") ? "なにわ" : raw.slice(0, 2);
+      const num = `${digits(2)}-${digits(2)}`;
+      if (isCom) return { style: "jp_green", area: jpArea, text: `${jpArea} ${num}`, bg: "#14532d", fg: "#ffffff" };
+      if (seed % 5 === 0) return { style: "jp_yellow", area: jpArea, text: `${jpArea} ${num}`, bg: "#facc15", fg: "#090d16" };
+      return { style: "jp_white", area: jpArea, text: `${jpArea} ${num}`, bg: "#ffffff", fg: "#14532d" };
+    }
+    // 3. SOUTH KOREA (Seoul 서울, Busan 부산)
+    if (/^(서울|부산)/.test(raw)) {
+      const krHangul = ["가", "나", "다", "라", "서", "부"][seed % 6];
+      if (isCom) return { style: "kr_taxi", text: `${raw.slice(0, 2)}${digits(2)}바${digits(4)}`, bg: "#facc15", fg: "#090d16" };
+      if (isEV) return { style: "kr_ev", text: `${110 + (seed % 780)}${krHangul}${digits(4)}`, bg: "#bae6fd", fg: "#0f172a" };
+      return { style: "kr_white", text: `${110 + (seed % 780)}${krHangul}${digits(4)}`, bg: "#ffffff", fg: "#0f172a" };
+    }
+    // 4. HONG KONG
+    if (up === "HK") {
+      return { style: "hk", text: `${letters(2)} ${1000 + (seed % 8999)}`, bg: "#facc15", fg: "#090d16" };
+    }
+    // 5. SINGAPORE (Iconic Jet-Black Plate with Crisp White Text!)
+    if (up === "SG") {
+      return { style: "sg", text: `S${letters(2)} ${digits(4)}${letters(1)}`, bg: "#090d16", fg: "#ffffff" };
+    }
+    // 6. USA (California, New York, Hawaiʻi Rainbow!)
+    if (up === "CA") {
+      return { style: "us_ca", text: `${1 + (seed % 9)}${letters(3)}${digits(3)}`, bg: "#ffffff", fg: "#1e3a8a" };
+    }
+    if (up === "NY") {
+      return isCom
+        ? { style: "us_ny_taxi", text: `T${digits(6)}C`, bg: "#facc15", fg: "#0f172a" }
+        : { style: "us_ny", text: `${letters(3)}-${digits(4)}`, bg: "#ffffff", fg: "#1e3a8a" };
+    }
+    if (up === "HI") {
+      return { style: "us_hi", text: `${letters(3)} ${digits(3)}`, bg: "#ffffff", fg: "#0f172a" };
+    }
+    // 7. CANADA (Ontario Toronto / British Columbia Vancouver)
+    if (up === "ON") {
+      return { style: "ca_on", text: `${letters(4)} ${digits(3)}`, bg: "#ffffff", fg: "#1d4ed8" };
+    }
+    if (up === "BC") {
+      return { style: "ca_bc", text: `${letters(2)}${digits(1)} ${digits(2)}${letters(1)}`, bg: "#ffffff", fg: "#1d4ed8" };
+    }
+    // 8. AUSTRALIA (NSW Sydney Gold-Yellow) & NEW ZEALAND (White) & DUBAI UAE
+    if (up === "NSW") {
+      return { style: "au_nsw", text: `${letters(2)}•${digits(2)}•${letters(2)}`, bg: "#facc15", fg: "#090d16" };
+    }
+    if (up === "NZ") {
+      return { style: "nz", text: `${letters(3)}${digits(3)}`, bg: "#ffffff", fg: "#090d16" };
+    }
+    if (up === "DXB") {
+      return { style: "ae_dxb", text: `${letters(1)} ${digits(5)}`, bg: "#ffffff", fg: "#090d16" };
+    }
+    // 9. UNITED KINGDOM (Golden-Yellow Rear / White Front + UK Blue Band!)
+    if (up === "GB" || up === "UK") {
+      return { style: "gb", euro: "UK", text: `LD${21 + (seed % 4)}${letters(3)}`, bg: "#facc15", fg: "#090d16" };
+    }
+    // 10. FRANCE (Dual Blue Bands: Left F, Right 75 Paris!)
+    if (up === "FR" && opts.country !== "CH") {
+      return { style: "eu_fr", euro: "F", rightBand: "75", text: `${letters(2)}-${digits(3)}-${letters(2)}`, bg: "#ffffff", fg: "#090d16" };
+    }
+    // 11. ITALY (Dual Blue Bands: Left I, Right RM/MI!)
+    if (up === "IT" || up === "MI") {
+      return { style: "eu_it", euro: "I", rightBand: up === "MI" ? "MI" : "RM", text: `${letters(2)}${digits(3)}${letters(2)}`, bg: "#ffffff", fg: "#090d16" };
+    }
+    // 12. GERMANY (M Munich, B Berlin, F Frankfurt + TÜV & State Seal Dots!)
+    if (up === "M" || up === "B" || up === "F") {
+      return { style: "eu_de", euro: "D", city: up, text: `${up}•${letters(2)} ${digits(3)}`, bg: "#ffffff", fg: "#090d16" };
+    }
+    // 13. AUSTRIA (W Vienna + Red-White-Red Stripes!)
+    if (up === "W") {
+      return { style: "eu_at", euro: "A", text: `W•${digits(4)}${letters(1)}`, bg: "#ffffff", fg: "#090d16" };
+    }
+    // 14. NETHERLANDS & LUXEMBOURG (Iconic Bright Yellow EU Plate!)
+    if (up === "NL") {
+      return { style: "eu_yellow", euro: "NL", text: `${letters(2)}-${digits(3)}-${letters(1)}`, bg: "#facc15", fg: "#090d16" };
+    }
+    if (up === "LU") {
+      return { style: "eu_yellow", euro: "L", text: `${letters(2)} ${digits(4)}`, bg: "#facc15", fg: "#090d16" };
+    }
+    // 15. BELGIUM (Signature Crimson-Red Characters + Red Rim!)
+    if (up === "BE" && opts.country !== "CH") {
+      return { style: "eu_be", euro: "B", text: `1-${letters(3)}-${digits(3)}`, bg: "#ffffff", fg: "#991b1b" };
+    }
+    // 16. SPAIN, PORTUGAL, IRELAND, SWEDEN, FINLAND, DENMARK, NORWAY, ICELAND
+    if (up === "ES") return { style: "eu_white", euro: "E", text: `${digits(4)} ${letters(3)}`, bg: "#ffffff", fg: "#090d16" };
+    if (up === "PT") return { style: "eu_pt", euro: "P", text: `${letters(2)}-${digits(2)}-${letters(2)}`, bg: "#ffffff", fg: "#090d16" };
+    if (up === "IRL") return { style: "eu_white", euro: "IRL", text: `241-D-${digits(4)}`, bg: "#ffffff", fg: "#090d16" };
+    if (up === "SE") return { style: "eu_white", euro: "S", text: `${letters(3)} ${digits(2)}${letters(1)}`, bg: "#ffffff", fg: "#090d16" };
+    if (up === "FIN") return { style: "eu_white", euro: "FIN", text: `${letters(3)}-${digits(3)}`, bg: "#ffffff", fg: "#090d16" };
+    if (up === "DK") return { style: "eu_dk", euro: "DK", text: `${letters(2)} ${digits(5)}`, bg: "#ffffff", fg: "#090d16" };
+    if (up === "NO") return { style: "eu_white", euro: "N", text: `${isEV || seed % 2 === 0 ? "EL" : "EK"} ${digits(5)}`, bg: "#ffffff", fg: "#090d16" };
+    if (up === "IS") return { style: "eu_white", euro: "IS", text: `${letters(2)} ${letters(1)}${digits(2)}`, bg: "#ffffff", fg: "#1d4ed8" };
+    // 17. SWITZERLAND (All 26 Cantons: Left Swiss Cross + Canton Code + 5-Digit Number + Right Canton Coat-of-Arms!)
+    const chCode = SWISS_CANTON_CODES_SET.has(up) ? up : "ZH";
+    return { style: "ch", canton: chCode, text: `${chCode} ${10000 + (seed % 89999)}`, bg: "#ffffff", fg: "#090d16" };
+  }
+
+  function drawAuthenticLicensePlate(ctx, sx, sy, spec, camZoom, isFront, embedOpts = null) {
+    const Z = window.ZCR || {};
+    if (!spec || !Z.drawCrispText) return;
+    const st = spec.style || "ch";
+    const isShortPlate = st.startsWith("us_") || st.startsWith("ca_") || st.startsWith("jp_") || st === "hk" || st === "ae_dxb";
+    const isEmbedded = Boolean(embedOpts && embedOpts.embedded);
+    // For bumper-embedded 3D decals: render at 4x hi-res virtual canvas and downscale by 0.25x so font & emblems stay razor-sharp with zero browser min-font clamp!
+    const hiRes = isEmbedded ? 4.0 : 1.0;
+    const scale = isEmbedded ? 1.0 : Math.max(0.88, Math.min(1.38, camZoom || 1.0));
+    const w = isEmbedded ? (embedOpts.w || (isShortPlate ? 13.5 : 16.5)) * hiRes : Math.round((isShortPlate ? 27 : 34) * scale);
+    const h = isEmbedded ? (embedOpts.h || (isShortPlate ? 5.6 : 4.7)) * hiRes : Math.round((isShortPlate ? 11 : 9.2) * scale);
+    const x0 = -w * 0.5;
+    const y0 = -h * 0.5;
+
+    ctx.save();
+    ctx.translate(sx, sy);
+    if (isEmbedded) ctx.scale(1 / hiRes, 1 / hiRes);
+    // Recessed dark bumper license-plate housing surround (grounds the plate cleanly into the bumper!)
+    ctx.fillStyle = "rgba(9, 13, 22, 0.72)";
+    ctx.fillRect(x0 - 1.2 * hiRes * 0.5, y0 - 1.0 * hiRes * 0.5, w + 1.2 * hiRes, h + 1.0 * hiRes);
+
+    // 1. Plate Background Fill (Authentic per country!)
+    if (st === "cn_ev") {
+      // China Iconic New-Energy White-to-Emerald-Green Vertical Gradient Plate (新能源绿牌!)
+      const g = ctx.createLinearGradient(x0, y0, x0, y0 + h);
+      g.addColorStop(0, "#f8fafc");
+      g.addColorStop(0.32, "#bbf7d0");
+      g.addColorStop(1, "#22c55e");
+      ctx.fillStyle = g;
+      ctx.fillRect(x0, y0, w, h);
+    } else if ((st === "gb" || st === "hk") && isFront) {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(x0, y0, w, h);
+    } else {
+      ctx.fillStyle = spec.bg || "#ffffff";
+      ctx.fillRect(x0, y0, w, h);
+    }
+
+    // 2. Signature National Bands, Coats-of-Arms, Stripes & Headers!
+    let txtLeft = x0 + h * 0.14;
+    let txtRight = x0 + w - h * 0.14;
+    if (st === "ch") {
+      // Left Swiss Cross Shield + Right Canton Coat-of-Arms Shield!
+      const sw = Math.max(3.6, h * 0.46);
+      const pad = h * 0.13;
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(x0 + pad, y0 + pad, sw, h - pad * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(x0 + pad + sw * 0.36, y0 + pad * 1.6, sw * 0.28, h - pad * 3.2);
+      ctx.fillRect(x0 + pad + sw * 0.14, y0 + h * 0.40, sw * 0.72, h * 0.20);
+      const cCols = SWISS_CANTON_SHIELD_COLS[spec.canton] || ["#0284c7", "#ffffff"];
+      const rx = x0 + w - sw - pad;
+      ctx.fillStyle = cCols[0];
+      ctx.fillRect(rx, y0 + pad, sw, (h - pad * 2) * 0.5);
+      ctx.fillStyle = cCols[1];
+      ctx.fillRect(rx, y0 + pad + (h - pad * 2) * 0.5, sw, (h - pad * 2) * 0.5);
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = Math.max(0.5, h * 0.04);
+      ctx.strokeRect(rx, y0 + pad, sw, h - pad * 2);
+      txtLeft = x0 + sw + pad * 1.4;
+      txtRight = rx - pad * 0.6;
+    } else if (st.startsWith("eu_") || st === "gb") {
+      // Left Blue Euro/UK Band with Gold Star Ring + Country Code!
+      const bw = Math.max(4.4, w * 0.145);
+      ctx.fillStyle = "#1d4ed8";
+      ctx.fillRect(x0, y0, bw, h);
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath(); ctx.arc(x0 + bw * 0.5, y0 + h * 0.30, Math.max(1.0, h * 0.13), 0, Math.PI * 2); ctx.fill();
+      txtLeft = x0 + bw + h * 0.08;
+      if (st === "eu_fr" || st === "eu_it") {
+        ctx.fillStyle = "#1d4ed8";
+        ctx.fillRect(x0 + w - bw, y0, bw, h);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(x0 + w - bw + bw * 0.18, y0 + h * 0.28, bw * 0.64, h * 0.14);
+        txtRight = x0 + w - bw - h * 0.08;
+      } else if (st === "eu_pt") {
+        ctx.fillStyle = "#facc15";
+        ctx.fillRect(x0 + w - bw * 0.85, y0, bw * 0.85, h);
+        txtRight = x0 + w - bw * 0.85 - h * 0.06;
+      } else if (st === "eu_at") {
+        ctx.fillStyle = "#dc2626";
+        ctx.fillRect(x0 + bw, y0 + h * 0.05, w - bw, h * 0.11);
+        ctx.fillRect(x0 + bw, y0 + h * 0.84, w - bw, h * 0.11);
+      } else if (st === "eu_de") {
+        const dotX = x0 + bw + w * 0.16;
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath(); ctx.arc(dotX, y0 + h * 0.34, h * 0.11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0284c7";
+        ctx.beginPath(); ctx.arc(dotX, y0 + h * 0.68, h * 0.11, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (st === "us_ca") {
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(x0 + w * 0.22, y0 + h * 0.08, w * 0.56, h * 0.16);
+      ctx.fillStyle = "#1d4ed8";
+      ctx.fillRect(x0 + w * 0.86, y0 + h * 0.08, w * 0.10, h * 0.15);
+    } else if (st === "us_ny") {
+      ctx.fillStyle = "#1e3a8a";
+      ctx.fillRect(x0, y0, w, h * 0.20);
+      ctx.fillRect(x0, y0 + h * 0.84, w, h * 0.16);
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(x0, y0 + h * 0.20, w, h * 0.08);
+    } else if (st === "us_hi") {
+      const rCols = ["#ef4444", "#f97316", "#facc15", "#0ea5e9"];
+      for (let ri = 0; ri < rCols.length; ri++) {
+        ctx.strokeStyle = rCols[ri]; ctx.lineWidth = Math.max(0.95, h * 0.08);
+        ctx.beginPath();
+        ctx.arc(0, y0 + h * 0.92, w * 0.44 - ri * h * 0.09, Math.PI * 1.12, Math.PI * 1.88);
+        ctx.stroke();
+      }
+    } else if (st === "kr_white" || st === "kr_ev") {
+      const kw = Math.max(4.0, w * 0.13);
+      ctx.fillStyle = "#2563eb";
+      ctx.fillRect(x0, y0, kw, h);
+      txtLeft = x0 + kw + h * 0.08;
+    } else if (st === "ae_dxb") {
+      ctx.fillStyle = "#0ea5e9";
+      ctx.fillRect(x0 + h * 0.1, y0 + h * 0.1, w * 0.28, h * 0.34);
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(x0 + h * 0.1, y0 + h * 0.44, w * 0.28, h * 0.30);
+      txtLeft = x0 + w * 0.32;
+    } else if (st === "ca_on" || st === "ca_bc") {
+      ctx.fillStyle = "#1d4ed8";
+      ctx.fillRect(x0 + w * 0.22, y0 + h * 0.08, w * 0.56, h * 0.13);
+    }
+
+    // 3. Outer Plate Border Rim
+    ctx.strokeStyle =
+      st === "eu_be" || st === "eu_dk" ? "#b91c1c"
+      : st === "cn_blue" || st === "sg" || st === "jp_green" ? "#e2e8f0"
+      : "#1e293b";
+    ctx.lineWidth = Math.max(0.85, h * 0.08);
+    ctx.strokeRect(x0, y0, w, h);
+
+    // 4. Crisp Embossed Alphanumeric Registration Text!
+    const txtCenterX = (txtLeft + txtRight) * 0.5;
+    const availW = Math.max(10, txtRight - txtLeft);
+    const fontSz = Math.max(4.8, h * (isShortPlate ? 0.54 : 0.64));
+    const textY = y0 + h * (st === "us_ca" || st === "us_hi" || st === "us_ny" ? 0.78 : 0.74);
+    Z.drawCrispText(ctx, spec.text, txtCenterX, textY, {
+      size: fontSz,
+      align: "center",
+      family: Z.FONT_MONO,
+      color: spec.fg || "#090d16",
+      outline: null,
+      maxWidth: availW
+    });
     ctx.restore();
   }
 
@@ -20120,6 +21035,9 @@
       plate: v.plate,
       plateBg: v.plateBg,
       plateFg: v.plateFg,
+      plateSpec: v.plateSpec || null,
+      plateSeed: v.rbTurnSeed || 17,
+      isEV: Boolean(v.isEV),
       shadow: baseY < 2
     }, camX, camZ, time);
   }
@@ -20791,9 +21709,12 @@
 
     // 1. SHANGHAI TOWER 632m (上海中心大厦 — FULL NW BLOCK HELICAL TWISTING GLASS SUPERTALL!)
     if (towerKind === "shanghai_tower") {
+      const lsSh = getChineseLightshowContext({ ...o, cityKey: "SH" }, wx + lenX * 0.5, wz + lenZ * 0.5);
+      const tMs = typeof time === "number" && Number.isFinite(time) ? time : 0;
+      const showAct = Math.floor((tMs * 0.000125) % 4);
       // Grand Granite & Glass Lujiazui Podium Base (houses real walk-in lobby entrance [E]!)
       drawIsoTexturedBox(ctx, wx + 4, wz + 6, 0, lenX - 8, lenZ - 12, 68, {
-        topMat: "#0f172a", wallMat: "modern_glass", windows: true, doorCenterX: o.doorCenterX || null, isNight, shadow: true
+        topMat: "#0f172a", wallMat: "modern_glass", windows: true, doorCenterX: o.doorCenterX || null, isNight, noLightshow: true, shadow: true
       }, camX, camZ);
       // 9 Stacked Helical Twisting Curved Glass Atrium Drums rising to 378px!
       const cx = wx + lenX * 0.5;
@@ -20812,12 +21733,38 @@
         const p0 = projectIso(cx, cz, y0, camX, camZ);
         const p1 = projectIso(cx, cz, y1, camX, camZ);
         const grad = ctx.createLinearGradient(p0.sx - rx, p0.sy, p0.sx + rx, p0.sy);
-        grad.addColorStop(0, isNight ? "#0c4a6e" : "#7dd3fc");
-        grad.addColorStop(0.38, isNight ? "#38bdf8" : "#e0f2fe");
-        grad.addColorStop(0.72, isNight ? "#0284c7" : "#93c5fd");
-        grad.addColorStop(1, isNight ? "#082f49" : "#334155");
+        if (lsSh.active) {
+          // Evening & Night Synchronized Shanghai Tower Helical LED Media Facade Lightshow!
+          const wave = Math.sin(tMs * 0.0032 - zi * 0.65);
+          if (showAct === 0) {
+            grad.addColorStop(0, "#7f1d1d");
+            grad.addColorStop(0.42, wave > 0 ? "#f59e0b" : "#dc2626");
+            grad.addColorStop(0.75, wave > 0.2 ? "#fde047" : "#ef4444");
+            grad.addColorStop(1, "#450a0a");
+          } else if (showAct === 1) {
+            grad.addColorStop(0, "#0c4a6e");
+            grad.addColorStop(0.38, wave > 0 ? "#22d3ee" : "#a855f7");
+            grad.addColorStop(0.72, wave > 0 ? "#34d399" : "#ec4899");
+            grad.addColorStop(1, "#1e1b4b");
+          } else if (showAct === 2) {
+            grad.addColorStop(0, "#1e1b4b");
+            grad.addColorStop(0.45, zi % 2 === 0 ? "#0284c7" : "#be123c");
+            grad.addColorStop(0.8, "#fde047");
+            grad.addColorStop(1, "#0f172a");
+          } else {
+            grad.addColorStop(0, "#0f172a");
+            grad.addColorStop(0.45, wave > 0 ? "#38bdf8" : "#facc15");
+            grad.addColorStop(0.8, "#818cf8");
+            grad.addColorStop(1, "#020617");
+          }
+        } else {
+          grad.addColorStop(0, isNight ? "#0c4a6e" : "#7dd3fc");
+          grad.addColorStop(0.38, isNight ? "#38bdf8" : "#e0f2fe");
+          grad.addColorStop(0.72, isNight ? "#0284c7" : "#93c5fd");
+          grad.addColorStop(1, isNight ? "#082f49" : "#334155");
+        }
         ctx.fillStyle = grad;
-        ctx.strokeStyle = isNight ? "#7dd3fc" : "#1e3a8a";
+        ctx.strokeStyle = lsSh.active ? "#fde047" : isNight ? "#7dd3fc" : "#1e3a8a";
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.ellipse(p0.sx + twist * 0.4, p0.sy, rx, ry, 0, 0, Math.PI);
@@ -20827,8 +21774,11 @@
         ctx.fill();
         ctx.stroke();
         // Glowing Sky-Atrium Ring Band separating each vertical neighborhood!
-        ctx.strokeStyle = isNight ? "rgba(186, 230, 253, 0.92)" : "rgba(255, 255, 255, 0.85)";
-        ctx.lineWidth = 2.0;
+        const pulseGlow = lsSh.active ? 0.65 + 0.35 * Math.sin(tMs * 0.005 - zi * 0.7) : 1;
+        ctx.strokeStyle = lsSh.active
+          ? (showAct === 0 ? `rgba(253, 224, 71, ${pulseGlow.toFixed(2)})` : `rgba(103, 232, 249, ${pulseGlow.toFixed(2)})`)
+          : isNight ? "rgba(186, 230, 253, 0.92)" : "rgba(255, 255, 255, 0.85)";
+        ctx.lineWidth = lsSh.active ? 2.8 : 2.0;
         ctx.beginPath();
         ctx.ellipse(p1.sx + twist, p1.sy, rx * 0.94, ry * 0.94, 0, 0, Math.PI);
         ctx.stroke();
@@ -20837,11 +21787,34 @@
       const spBot = projectIso(cx - 56, cz + 18, baseY, camX, camZ);
       const spMid = projectIso(cx + 28, cz + 12, baseY + 160, camX, camZ);
       const spTop = projectIso(cx + 38, cz - 4, baseY + numZones * zoneH + 14, camX, camZ);
-      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 3.8;
+      ctx.strokeStyle = lsSh.active ? (showAct === 0 ? "#fde047" : "#38bdf8") : "#f8fafc";
+      ctx.lineWidth = lsSh.active ? 4.8 : 3.8;
       ctx.beginPath(); ctx.moveTo(spBot.sx, spBot.sy); ctx.bezierCurveTo(spMid.sx - 24, spMid.sy, spMid.sx + 22, spMid.sy - 30, spTop.sx, spTop.sy); ctx.stroke();
-      // Asymmetric Spiral Crown Rim & Blinking Aviation Beacon!
+      // Asymmetric Spiral Crown Rim & Sweeping Evening Lightshow Sky-Beams!
       const crPt = projectIso(cx, cz, baseY + numZones * zoneH, camX, camZ);
-      ctx.fillStyle = "#0f172a"; ctx.strokeStyle = "#bae6fd"; ctx.lineWidth = 2.4;
+      if (lsSh.active) {
+        const beamSweep = Math.sin(tMs * 0.0014) * 95;
+        for (const [bDx, bCol] of [[-55 + beamSweep, "rgba(56, 189, 248, 0.22)"], [58 - beamSweep * 0.8, "rgba(250, 204, 21, 0.20)"]]) {
+          const bg = ctx.createLinearGradient(crPt.sx, crPt.sy, crPt.sx + bDx, crPt.sy - 210);
+          bg.addColorStop(0, bCol);
+          bg.addColorStop(1, "rgba(56, 189, 248, 0)");
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.moveTo(crPt.sx - 10, crPt.sy);
+          ctx.lineTo(crPt.sx + 10, crPt.sy);
+          ctx.lineTo(crPt.sx + bDx + 32, crPt.sy - 210);
+          ctx.lineTo(crPt.sx + bDx - 32, crPt.sy - 210);
+          ctx.closePath();
+          ctx.fill();
+        }
+        // Iconic glowing "I ❤ SH" vertical LED message on Shanghai Tower mid-section during Act 2!
+        if (showAct === 2 && Z.drawCrispText) {
+          const mPt = projectIso(cx, cz + 14, baseY + 172, camX, camZ);
+          Z.drawCrispText(ctx, "I ❤ SH", mPt.sx, mPt.sy, { size: 17, align: "center", color: "#fde047", outline: "#be123c", outlineWidth: 3 });
+          Z.drawCrispText(ctx, "上海中心", mPt.sx, mPt.sy + 20, { size: 12, align: "center", color: "#f8fafc", outline: "#0f172a", outlineWidth: 2 });
+        }
+      }
+      ctx.fillStyle = "#0f172a"; ctx.strokeStyle = lsSh.active ? "#fde047" : "#bae6fd"; ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.ellipse(crPt.sx + 4, crPt.sy, 44, 20, -0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       if (Math.sin((time || 0) * 0.008) > -0.1) {
         ctx.fillStyle = "#ef4444";
@@ -20854,8 +21827,11 @@
 
     // 2. SHANGHAI WORLD FINANCIAL CENTER 492m (上海环球金融中心 "开瓶器" — FULL SW BLOCK WITH TRUE HOLLOW TRAPEZOID SKY-BRIDGE CROWN!)
     if (towerKind === "swfc_tower") {
+      const lsSw = getChineseLightshowContext({ ...o, cityKey: "SH" }, wx + lenX * 0.5, wz + lenZ * 0.5);
+      const tMs = typeof time === "number" && Number.isFinite(time) ? time : 0;
+      const showAct = Math.floor((tMs * 0.000125) % 4);
       drawIsoTexturedBox(ctx, wx + 4, wz + 6, 0, lenX - 8, lenZ - 12, 62, {
-        topMat: "#1e293b", wallMat: "modern_glass", windows: true, doorCenterX: o.doorCenterX || null, isNight, shadow: true
+        topMat: "#1e293b", wallMat: "modern_glass", windows: true, doorCenterX: o.doorCenterX || null, isNight, noLightshow: true, shadow: true
       }, camX, camZ);
       const cx = wx + lenX * 0.5;
       const cz = wz + lenZ * 0.48;
@@ -20877,14 +21853,24 @@
       const hTL = projectIso(cx - 38, cz + 8, apTopY, camX, camZ);
       ctx.save();
       // Right Shaded Metallic Side Facet
-      ctx.fillStyle = isNight ? "#0c4a6e" : "#1e40af";
-      ctx.strokeStyle = "#93c5fd"; ctx.lineWidth = 1.6;
+      ctx.fillStyle = lsSw.active ? (showAct === 0 ? "#7f1d1d" : "#1e1b4b") : isNight ? "#0c4a6e" : "#1e40af";
+      ctx.strokeStyle = lsSw.active ? "#fde047" : "#93c5fd"; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.moveTo(pFR.sx, pFR.sy); ctx.lineTo(pBR.sx, pBR.sy); ctx.lineTo(tBR.sx, tBR.sy); ctx.lineTo(tR.sx, tR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
       // Main Cobalt-Silver Chisel Front Face WITH TRUE HOLLOW TRAPEZOID CUTOUT (evenodd fill!)
       const fGrad = ctx.createLinearGradient(pFL.sx, tL.sy, pFR.sx, pFL.sy);
-      fGrad.addColorStop(0, isNight ? "#1d4ed8" : "#60a5fa");
-      fGrad.addColorStop(0.5, isNight ? "#0284c7" : "#3b82f6");
-      fGrad.addColorStop(1, isNight ? "#0c4a6e" : "#1d4ed8");
+      if (lsSw.active) {
+        if (showAct === 0) {
+          fGrad.addColorStop(0, "#b91c1c"); fGrad.addColorStop(0.5, "#f59e0b"); fGrad.addColorStop(1, "#7f1d1d");
+        } else if (showAct === 1) {
+          fGrad.addColorStop(0, "#0284c7"); fGrad.addColorStop(0.5, "#a855f7"); fGrad.addColorStop(1, "#0f766e");
+        } else {
+          fGrad.addColorStop(0, "#1d4ed8"); fGrad.addColorStop(0.5, "#ec4899"); fGrad.addColorStop(1, "#0f172a");
+        }
+      } else {
+        fGrad.addColorStop(0, isNight ? "#1d4ed8" : "#60a5fa");
+        fGrad.addColorStop(0.5, isNight ? "#0284c7" : "#3b82f6");
+        fGrad.addColorStop(1, isNight ? "#0c4a6e" : "#1d4ed8");
+      }
       ctx.fillStyle = fGrad;
       ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = 2.0;
       ctx.beginPath();
@@ -20895,15 +21881,31 @@
       ctx.fill("evenodd");
       // Crisp Architectural Borders & Glowing 100F Sky-Walk Top Beam!
       ctx.beginPath(); ctx.moveTo(pFL.sx, pFL.sy); ctx.lineTo(pFR.sx, pFR.sy); ctx.lineTo(tR.sx, tR.sy); ctx.lineTo(tL.sx, tL.sy); ctx.closePath(); ctx.stroke();
-      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.6;
+      ctx.strokeStyle = lsSw.active ? (showAct === 0 ? "#fde047" : "#38bdf8") : "#f8fafc";
+      ctx.lineWidth = lsSw.active ? 3.8 : 2.6;
       ctx.beginPath(); ctx.moveTo(hBL.sx, hBL.sy); ctx.lineTo(hBR.sx, hBR.sy); ctx.lineTo(hTR.sx, hTR.sy); ctx.lineTo(hTL.sx, hTL.sy); ctx.closePath(); ctx.stroke();
-      // Subtle Horizontal Floor Curtain-Wall Stripes below the aperture
-      ctx.strokeStyle = "rgba(224, 242, 254, 0.35)"; ctx.lineWidth = 1.1;
-      for (let fy = bY + 26; fy < apBotY - 8; fy += 24) {
+      // Synchronized Glowing Horizontal LED Facade Bands rippling up the SWFC chisel wall!
+      for (let fy = bY + 22, idx = 0; fy < apBotY - 8; fy += 20, idx++) {
         const frac = (fy - bY) / (topY - bY);
         const sL = projectIso(cx - (72 - 14 * frac), cz + (38 - 32 * frac), fy, camX, camZ);
         const sR = projectIso(cx + (72 - 14 * frac), cz + (38 - 32 * frac), fy, camX, camZ);
+        if (lsSw.active) {
+          const glow = 0.45 + 0.55 * Math.sin(tMs * 0.004 - idx * 0.55);
+          ctx.strokeStyle = showAct === 0
+            ? `rgba(253, 224, 71, ${glow.toFixed(2)})`
+            : showAct === 1
+            ? `rgba(56, 189, 248, ${glow.toFixed(2)})`
+            : `rgba(244, 114, 182, ${glow.toFixed(2)})`;
+          ctx.lineWidth = 2.8;
+        } else {
+          ctx.strokeStyle = "rgba(224, 242, 254, 0.35)";
+          ctx.lineWidth = 1.1;
+        }
         ctx.beginPath(); ctx.moveTo(sL.sx, sL.sy); ctx.lineTo(sR.sx, sR.sy); ctx.stroke();
+      }
+      if (lsSw.active && showAct === 2 && Z.drawCrispText) {
+        const mSw = projectIso(cx, cz + 22, 168, camX, camZ);
+        Z.drawCrispText(ctx, "上海之夜", mSw.sx, mSw.sy, { size: 14, align: "center", color: "#fde047", outline: "#0f172a", outlineWidth: 2.5 });
       }
       ctx.restore();
       drawSkyBadge(cx, cz, topY + 28, "🏢 SWFC 492m • 上海环球金融中心 100F", "rgba(15, 23, 42, 0.92)", "#60a5fa", "#e0f2fe");
@@ -20912,11 +21914,14 @@
 
     // 3. JIN MAO TOWER 420m (金茂大厦) + ORIENTAL PEARL TV TOWER 468m (东方明珠) — FULL SE BLOCK!
     if (towerKind === "jinmao_pearl") {
+      const lsJp = getChineseLightshowContext({ ...o, cityKey: "SH" }, wx + lenX * 0.5, wz + lenZ * 0.5);
+      const tMs = typeof time === "number" && Number.isFinite(time) ? time : 0;
+      const showAct = Math.floor((tMs * 0.000125) % 4);
       // (a) EAST HALF: FULL-SCALE 420m JIN MAO TOWER (Stepped Art-Deco Neo-Chinese Stainless-Steel Pagoda!) — drawn FIRST (back in 45° Iso)!
       const jmX = wx + Math.round(lenX * 0.48);
       const jmW = lenX - Math.round(lenX * 0.48) - 6;
       drawIsoTexturedBox(ctx, jmX, wz + 10, 0, jmW, lenZ - 20, 56, {
-        topMat: "#cbd5e1", wallMat: "modern_glass", windows: true, doorCenterX: o.doorCenterX || null, isNight, shadow: true
+        topMat: "#cbd5e1", wallMat: "modern_glass", windows: true, doorCenterX: o.doorCenterX || null, isNight, noLightshow: true, shadow: true
       }, camX, camZ);
       const jmCx = jmX + jmW * 0.5;
       const jmCz = wz + lenZ * 0.48;
@@ -20924,16 +21929,21 @@
         [56, 44, 114, 100], [100, 40, 96, 84], [140, 36, 80, 70],
         [176, 32, 64, 56],  [208, 28, 50, 44], [236, 24, 38, 34], [260, 22, 26, 24]
       ];
-      for (const [ty, th, tw, td] of tiers) {
+      for (let ti = 0; ti < tiers.length; ti++) {
+        const [ty, th, tw, td] = tiers[ti];
+        const waveOn = lsJp.active && Math.sin(tMs * 0.0045 - ti * 0.72) > -0.15;
+        const tierWallU = lsJp.active
+          ? (showAct === 0 ? (waveOn ? "#f59e0b" : "#991b1b") : showAct === 1 ? (waveOn ? "#06b6d4" : "#3b82f6") : (waveOn ? "#ec4899" : "#6366f1"))
+          : "#64748b";
         drawIsoTexturedBox(ctx, jmCx - tw * 0.5, jmCz - td * 0.5, ty, tw, td, th, {
-          topMat: "#f1f5f9", wallUMat: "#64748b", wallVMat: "#334155", windows: true, isNight, shadow: false, relief: false
+          topMat: lsJp.active ? "#fde047" : "#f1f5f9", wallUMat: tierWallU, wallVMat: lsJp.active ? "#1e1b4b" : "#334155", windows: true, isNight, noLightshow: true, shadow: false, relief: false
         }, camX, camZ);
       }
-      // Jin Mao Gleaming Silver Needle Spire
+      // Jin Mao Gleaming Silver Needle Spire (Illuminated Golden/Cyan during evening lightshow!)
       const spB = projectIso(jmCx, jmCz, 282, camX, camZ);
       const spT = projectIso(jmCx, jmCz, 342, camX, camZ);
       ctx.save();
-      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 4.2;
+      ctx.strokeStyle = lsJp.active ? "#fde047" : "#f8fafc"; ctx.lineWidth = lsJp.active ? 5.0 : 4.2;
       ctx.beginPath(); ctx.moveTo(spB.sx, spB.sy); ctx.lineTo(spT.sx, spT.sy); ctx.stroke();
       ctx.restore();
 
@@ -20952,34 +21962,45 @@
       ctx.fillStyle = "#cbd5e1";
       ctx.beginPath(); ctx.ellipse(baseP.sx, baseP.sy, 46, 22, 0, 0, Math.PI * 2); ctx.fill();
       // Three Angled Tripod Structural Support Legs anchoring the Lower Pearl
-      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 6.5; ctx.lineCap = "round";
+      ctx.strokeStyle = lsJp.active ? "#bae6fd" : "#e2e8f0"; ctx.lineWidth = 6.5; ctx.lineCap = "round";
       for (const [lx, lz] of [[-46, 18], [46, 18], [0, -34]]) {
         const lp = projectIso(opCx + lx, opCz + lz, 4, camX, camZ);
         ctx.beginPath(); ctx.moveTo(lp.sx, lp.sy); ctx.lineTo(sphLo.sx, sphLo.sy); ctx.stroke();
       }
       // Three Parallel Elevator Shafts rising between Lower & Upper Spheres
-      ctx.strokeStyle = "#f1f5f9"; ctx.lineWidth = 4.2;
+      ctx.strokeStyle = lsJp.active ? "#fde047" : "#f1f5f9"; ctx.lineWidth = 4.2;
       for (const dx of [-10, 0, 10]) {
         ctx.beginPath(); ctx.moveTo(sphLo.sx + dx, sphLo.sy); ctx.lineTo(sphHi.sx + dx * 0.72, sphHi.sy); ctx.stroke();
       }
-      // Glowing Ruby-Magenta Lower & Upper Observation Spheres + Space Module Capsule!
-      const drawPearlSphere = (sx, sy, rad) => {
+      // Glowing Ruby-Magenta / Synchronized Rainbow Lightshow Observation Spheres + Space Module Capsule!
+      const drawPearlSphere = (sx, sy, rad, salt) => {
+        if (lsJp.active) {
+          const halo = ctx.createRadialGradient(sx, sy, rad * 0.6, sx, sy, rad * 1.9);
+          halo.addColorStop(0, showAct === 0 ? "rgba(250, 204, 21, 0.42)" : showAct === 1 ? "rgba(56, 189, 248, 0.45)" : "rgba(236, 72, 153, 0.48)");
+          halo.addColorStop(1, "rgba(236, 72, 153, 0)");
+          ctx.fillStyle = halo;
+          ctx.beginPath(); ctx.arc(sx, sy, rad * 1.9, 0, Math.PI * 2); ctx.fill();
+        }
         const sg = ctx.createRadialGradient(sx - rad * 0.3, sy - rad * 0.3, rad * 0.12, sx, sy, rad);
-        sg.addColorStop(0, "#fbcfe8");
-        sg.addColorStop(0.45, "#ec4899");
-        sg.addColorStop(1, "#831843");
+        if (lsJp.active && showAct === 1) {
+          sg.addColorStop(0, "#cffafe"); sg.addColorStop(0.45, salt % 2 === 0 ? "#06b6d4" : "#a855f7"); sg.addColorStop(1, "#1e1b4b");
+        } else if (lsJp.active && showAct === 0) {
+          sg.addColorStop(0, "#fef08a"); sg.addColorStop(0.45, "#f97316"); sg.addColorStop(1, "#991b1b");
+        } else {
+          sg.addColorStop(0, "#fbcfe8"); sg.addColorStop(0.45, "#ec4899"); sg.addColorStop(1, "#831843");
+        }
         ctx.fillStyle = sg; ctx.strokeStyle = "#fdf2f8"; ctx.lineWidth = 1.8;
         ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         // Equatorial illuminated glass ring around each sphere
-        ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.0;
+        ctx.strokeStyle = "#fde047"; ctx.lineWidth = lsJp.active ? 2.6 : 2.0;
         ctx.beginPath(); ctx.ellipse(sx, sy, rad * 0.96, rad * 0.28, 0, 0, Math.PI); ctx.stroke();
       };
-      drawPearlSphere(sphLo.sx, sphLo.sy, 32);
-      drawPearlSphere(sphHi.sx, sphHi.sy, 22);
+      drawPearlSphere(sphLo.sx, sphLo.sy, 32, 0);
+      drawPearlSphere(sphHi.sx, sphHi.sy, 22, 1);
       // Tall Broadcast Needle Mast & Space Module Capsule!
-      ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 4.0;
+      ctx.strokeStyle = lsJp.active ? "#fde047" : "#f43f5e"; ctx.lineWidth = 4.0;
       ctx.beginPath(); ctx.moveTo(sphHi.sx, sphHi.sy - 20); ctx.lineTo(mastTop.sx, mastTop.sy); ctx.stroke();
-      drawPearlSphere(sphCap.sx, sphCap.sy, 10.5);
+      drawPearlSphere(sphCap.sx, sphCap.sy, 10.5, 2);
       ctx.fillStyle = "#fde047";
       ctx.beginPath(); ctx.arc(mastTop.sx, mastTop.sy, 3.6, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
@@ -26744,21 +27765,16 @@
       return true;
     }
 
-    // --- NYC: TIMES SQUARE (ONE TIMES SQUARE NEON BILLBOARDS & TKTS RED STEPS!) ---
+    // --- NYC: TIMES SQUARE (ONE TIMES SQUARE LIVE ANIMATED BROADWAY LED VIDEO BILLBOARDS & TKTS RED STEPS!) ---
     if (style === "nyc_times_square") {
       drawPlazaBase("#334155", "#64748b", 0);
       drawIsoTexturedBox(ctx, bx + 12, bz + 14, 0, bw - 24, bd - 24, 286, { topMat: "#0f172a", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight: true, shadow: true }, camX, camZ);
-      // Stacked Blazing Multi-Color Animated Broadway LED Mega-Billboards!
-      const bCols = ["#ef4444", "#38bdf8", "#facc15", "#ec4899", "#22c55e", "#a855f7"];
-      ctx.save();
-      for (let bi = 0; bi < 6; bi++) {
-        const y0 = 64 + bi * 36;
-        const p0 = projectIso(bx + 24, frontZ - 9.4, y0, camX, camZ), p1 = projectIso(bx + bw - 24, frontZ - 9.4, y0, camX, camZ);
-        const p2 = projectIso(bx + bw - 24, frontZ - 9.4, y0 + 28, camX, camZ), p3 = projectIso(bx + 24, frontZ - 9.4, y0 + 28, camX, camZ);
-        ctx.fillStyle = bCols[(bi + Math.floor(tSec * 1.5)) % bCols.length]; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
-      }
+      // 3 Stacked Live Animated Broadway & Wall Street LED Video Billboards!
+      drawIsoVideoBillboard3D(ctx, bx + 22, bx + bw - 22, frontZ - 9.2, 62, 128, { theme: "nyc", seed: 1, isNight: true }, camX, camZ, time);
+      drawIsoVideoBillboard3D(ctx, bx + 22, bx + bw - 22, frontZ - 9.2, 136, 202, { theme: "nyc", seed: 2, isNight: true }, camX, camZ, time);
+      drawIsoVideoBillboard3D(ctx, bx + 22, bx + bw - 22, frontZ - 9.2, 210, 272, { theme: "nyc", seed: 3, isNight: true }, camX, camZ, time);
       // Glowing Crimson TKTS Red Stairs in Front!
+      ctx.save();
       const tk = projectIso(bx + 68, frontZ - 2, 16, camX, camZ);
       ctx.fillStyle = "#dc2626"; ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.6;
       ctx.fillRect(tk.sx - 34, tk.sy - 18, 68, 22); ctx.strokeRect(tk.sx - 34, tk.sy - 18, 68, 22);
@@ -26866,11 +27882,11 @@
       return true;
     }
 
-    // --- TOKYO: SHIBUYA 109 CYLINDER & SCRAMBLE NEON SCREENS ---
+    // --- TOKYO: SHIBUYA 109 CYLINDER & LIVE ANIMATED SCRAMBLE Q-FRONT VIDEO AD BILLBOARDS! ---
     if (style === "tokyo_shibuya") {
       drawPlazaBase("#334155", "#64748b", 0);
       drawIsoTexturedBox(ctx, bx + 14, bz + 14, 0, bw - 28, bd - 24, 224, { topMat: "#334155", wallMat: "modern_glass", windows: true, doorCenterX: doorX, isNight: true, shadow: true }, camX, camZ);
-      // Iconic Metallic Cylindrical SHIBUYA 109 Corner Drum + Giant Neon Scramble Video Wall!
+      // Iconic Metallic Cylindrical SHIBUYA 109 Corner Drum
       ctx.save();
       for (let hy = 0; hy <= 238; hy += 14) {
         const cp = projectIso(bx + 76, frontZ - 26, hy, camX, camZ);
@@ -26878,36 +27894,55 @@
         ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.ellipse(cp.sx, cp.sy, 38, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
-      const s0 = projectIso(bx + 148, frontZ - 9, 98, camX, camZ), s1 = projectIso(bx + bw - 22, frontZ - 9, 98, camX, camZ);
-      const s2 = projectIso(bx + bw - 22, frontZ - 9, 198, camX, camZ), s3 = projectIso(bx + 148, frontZ - 9, 198, camX, camZ);
-      ctx.fillStyle = Math.sin(tSec * 2) > 0 ? "#ec4899" : "#38bdf8"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.0;
-      ctx.beginPath(); ctx.moveTo(s0.sx, s0.sy); ctx.lineTo(s1.sx, s1.sy); ctx.lineTo(s2.sx, s2.sy); ctx.lineTo(s3.sx, s3.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (window.ZCR && window.ZCR.drawCrispText) {
+        const logoP = projectIso(bx + 76, frontZ - 26, 226, camX, camZ);
+        window.ZCR.drawCrispText(ctx, "109", logoP.sx, logoP.sy + 4, { size: 12, align: "center", color: "#ffffff", outline: "#7f1d1d", outlineWidth: 2 });
+      }
       ctx.restore();
+      // Giant Live Animated Shibuya Q-FRONT LED Video Jumbotron (3D Cat, Matcha Sparkle, Anime Premiere, Shinkansen!)
+      drawIsoVideoBillboard3D(ctx, bx + 132, bx + bw - 18, frontZ - 8.6, 86, 206, {
+        theme: "tokyo",
+        seed: 0,
+        isNight: true
+      }, camX, camZ, time);
       drawPlaque(cx, cz, 250, "🚦 SHIBUYA 109 & SCRAMBLE CROSSING", "#ec4899", "#fce7f3");
       return true;
     }
 
-    // --- TOKYO: SHINJUKU METROPOLITAN GOV TWIN TOWERS & MODE GAKUEN COCOON ---
+    // --- TOKYO: SHINJUKU METROPOLITAN GOV TWIN TOWERS, MODE GAKUEN COCOON & CROSS SHINJUKU 3D CAT VISION! ---
     if (style === "tokyo_shinjuku") {
       drawPlazaBase("#cbd5e1", "#64748b", 0);
       // Kenzo Tange Twin Split-Crown Neo-Gothic Skyscraper (East)
       drawIsoTexturedBox(ctx, bx + bw - 146, bz + 16, 0, 128, bd - 28, 224, { topMat: "#475569", wallMat: "tokyo_tile_concrete", windows: true, isNight, shadow: true }, camX, camZ);
       drawIsoTexturedBox(ctx, bx + bw - 146, bz + 16, 224, 54, bd - 28, 134, { topMat: "#94a3b8", wallMat: "tokyo_tile_concrete", windows: true, isNight, shadow: false }, camX, camZ);
       drawIsoTexturedBox(ctx, bx + bw - 72, bz + 16, 224, 54, bd - 28, 134, { topMat: "#94a3b8", wallMat: "tokyo_tile_concrete", windows: true, isNight, shadow: false }, camX, camZ);
+      // Famous Cross Shinjuku 3D Giant Calico Cat Video Screen mounted cleanly on Shinjuku frontage!
+      drawIsoVideoBillboard3D(ctx, bx + bw - 138, bx + bw - 26, frontZ - 11.2, 74, 152, {
+        theme: "tokyo",
+        seed: 0,
+        pinAd: 0,
+        isNight: true
+      }, camX, camZ, time);
       // West: Iconic White-Webbed Elliptical Mode Gakuen Cocoon Tower!
       ctx.save();
       const cb = projectIso(bx + 92, cz, 2, camX, camZ), ct = projectIso(bx + 92, cz, 316, camX, camZ);
       ctx.fillStyle = "#0ea5e9"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.ellipse((cb.sx + ct.sx) * 0.5, (cb.sy + ct.sy) * 0.5, 42, (cb.sy - ct.sy) * 0.52, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.restore();
-      drawPlaque(cx, cz, 252, "🏙️ SHINJUKU METRO TOWERS & COCOON", "#38bdf8", "#e0f2fe");
+      drawPlaque(cx, cz, 252, "🏙️ SHINJUKU METRO TOWERS & 3D CAT", "#38bdf8", "#e0f2fe");
       return true;
     }
 
-    // --- TOKYO: ODAIBA FUJI TV SPHERE & RAINBOW BRIDGE ---
+    // --- TOKYO: ODAIBA FUJI TV SPHERE, LIVE BROADCAST SCREEN & RAINBOW BRIDGE ---
     if (style === "tokyo_odaiba") {
       drawPlazaBase("#cbd5e1", "#64748b", 0);
       drawIsoTexturedBox(ctx, bx + 20, bz + 18, 0, bw - 40, bd - 30, 196, { topMat: "#94a3b8", wallUMat: "#cbd5e1", wallVMat: "#64748b", windows: true, doorCenterX: doorX, isNight, shadow: true }, camX, camZ);
+      // Live Fuji TV Broadcast Video Screen beneath the suspended Titanium Sphere!
+      drawIsoVideoBillboard3D(ctx, bx + 38, bx + bw - 38, frontZ - 11.2, 34, 92, {
+        theme: "tokyo",
+        seed: 3,
+        isNight: true
+      }, camX, camZ, time);
       // Iconic Futuristic Suspended Silver Titanium Fuji TV Sphere!
       const sp = projectIso(cx, frontZ - 14, 142, camX, camZ);
       ctx.save();
@@ -26920,30 +27955,57 @@
       return true;
     }
 
-    // --- BEIJING: CCTV HQ ("大裤衩") & CHINA ZUN (528m) — GUOMAO CBD ---
+    // --- BEIJING: CCTV HQ ("大裤衩") & CHINA ZUN (528m) — GUOMAO CBD + EVENING LIGHTSHOW! ---
     if (style === "beijing_cctv") {
       drawPlazaBase("#cbd5e1", "#64748b", 0);
+      const lsBj = getChineseLightshowContext({ cityKey: "BJ", isNight }, cx, cz);
+      const tMs = typeof time === "number" && Number.isFinite(time) ? time : 0;
+      const bjAct = Math.floor((tMs * 0.000125) % 4);
       // East: Gracefully Waisted 528m CITIC China Zun Tower (中国尊 — 474px!)
       const zX = bx + bw - 82, zZ = cz;
       const zbL = projectIso(zX - 42, zZ + 20, 2, camX, camZ), zbR = projectIso(zX + 42, zZ + 20, 2, camX, camZ);
       const zmL = projectIso(zX - 28, zZ + 20, 270, camX, camZ), zmR = projectIso(zX + 28, zZ + 20, 270, camX, camZ);
       const ztL = projectIso(zX - 36, zZ + 20, 474, camX, camZ), ztR = projectIso(zX + 36, zZ + 20, 474, camX, camZ);
       ctx.save();
-      ctx.fillStyle = "#1e3a5f"; ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 2.0;
+      if (lsBj.active) {
+        const zg = ctx.createLinearGradient(ztL.sx, ztL.sy, zbR.sx, zbR.sy);
+        if (bjAct === 0) { zg.addColorStop(0, "#fde047"); zg.addColorStop(0.5, "#dc2626"); zg.addColorStop(1, "#7f1d1d"); }
+        else if (bjAct === 1) { zg.addColorStop(0, "#22d3ee"); zg.addColorStop(0.5, "#2563eb"); zg.addColorStop(1, "#7c3aed"); }
+        else { zg.addColorStop(0, "#f43f5e"); zg.addColorStop(0.5, "#1d4ed8"); zg.addColorStop(1, "#0f172a"); }
+        ctx.fillStyle = zg;
+        ctx.strokeStyle = "#fde047";
+      } else {
+        ctx.fillStyle = "#1e3a5f"; ctx.strokeStyle = "#7dd3fc";
+      }
+      ctx.lineWidth = 2.0;
       ctx.beginPath(); ctx.moveTo(zbL.sx, zbL.sy); ctx.quadraticCurveTo(zmL.sx, zmL.sy, ztL.sx, ztL.sy);
       ctx.lineTo(ztR.sx, ztR.sy); ctx.quadraticCurveTo(zmR.sx, zmR.sy, zbR.sx, zbR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (lsBj.active) {
+        // Animated horizontal LED bands & glowing crown beacon on China Zun!
+        for (let hy = 60; hy <= 430; hy += 36) {
+          const glow = 0.45 + 0.55 * Math.sin(tMs * 0.004 - hy * 0.02);
+          const sL = projectIso(zX - 30, zZ + 21, hy, camX, camZ), sR = projectIso(zX + 30, zZ + 21, hy, camX, camZ);
+          ctx.strokeStyle = bjAct === 0 ? `rgba(253, 224, 71, ${glow.toFixed(2)})` : `rgba(56, 189, 248, ${glow.toFixed(2)})`;
+          ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.moveTo(sL.sx, sL.sy); ctx.lineTo(sR.sx, sR.sy); ctx.stroke();
+        }
+      }
       // West: OMA's Unmistakable Leaning Cantilevered CCTV Headquarters Loop ("大裤衩"!)
       const lB0 = projectIso(bx + 24, frontZ - 26, 2, camX, camZ), lB1 = projectIso(bx + 82, frontZ - 26, 2, camX, camZ);
       const rB0 = projectIso(bx + 148, frontZ - 26, 2, camX, camZ), rB1 = projectIso(bx + 202, frontZ - 26, 2, camX, camZ);
       const lT0 = projectIso(bx + 48, frontZ - 26, 286, camX, camZ), lT1 = projectIso(bx + 102, frontZ - 26, 286, camX, camZ);
       const rT0 = projectIso(bx + 128, frontZ - 26, 286, camX, camZ), rT1 = projectIso(bx + 186, frontZ - 26, 286, camX, camZ);
-      ctx.fillStyle = "#334155"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2.0;
+      ctx.fillStyle = lsBj.active ? "#1e293b" : "#334155"; ctx.strokeStyle = lsBj.active ? "#fde047" : "#94a3b8"; ctx.lineWidth = lsBj.active ? 2.6 : 2.0;
       ctx.beginPath(); ctx.moveTo(lB0.sx, lB0.sy); ctx.lineTo(lB1.sx, lB1.sy); ctx.lineTo(lT1.sx, lT1.sy); ctx.lineTo(lT0.sx, lT0.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(rB0.sx, rB0.sy); ctx.lineTo(rB1.sx, rB1.sy); ctx.lineTo(rT1.sx, rT1.sy); ctx.lineTo(rT0.sx, rT0.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
       // Dramatic Horizontal Cantilevered Sky-Bridge Overhang!
       const cTL = projectIso(bx + 42, frontZ - 26, 336, camX, camZ), cTR = projectIso(bx + 192, frontZ - 26, 336, camX, camZ);
-      ctx.fillStyle = "#475569";
+      ctx.fillStyle = lsBj.active ? (bjAct === 0 ? "#b91c1c" : "#0284c7") : "#475569";
       ctx.beginPath(); ctx.moveTo(lT0.sx, lT0.sy); ctx.lineTo(rT1.sx, rT1.sy); ctx.lineTo(cTR.sx, cTR.sy); ctx.lineTo(cTL.sx, cTL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (lsBj.active && window.ZCR && window.ZCR.drawCrispText) {
+        const bPt = projectIso(bx + 116, frontZ - 24, 308, camX, camZ);
+        window.ZCR.drawCrispText(ctx, bjAct === 2 ? "北京 CBD" : "★ CCTV ★", bPt.sx, bPt.sy, { size: 12, align: "center", color: "#fde047", outline: "#090d16", outlineWidth: 2 });
+      }
       ctx.restore();
       drawPlaque(cx, cz, 254, "🏢 CCTV HQ 央视 & CHINA ZUN 528m", "#38bdf8", "#e0f2fe");
       return true;
@@ -28301,6 +29363,509 @@
   // AUTHENTIC SHANGHAI METROPOLIS 3D COMMERCIAL TOWER & SHIKUMEN RENDERER
   // Renders real Shanghai urban architecture: Lujiazui glass podium towers +
   // LED crown bands, Bund Art Deco limestone banks, Xuhui red-brick Shikumen
+  // =========================================================================
+  // AAA 3D ISOMETRIC LIVE ANIMATED VIDEO BILLBOARD / JUMBOTRON RENDERER
+  // Renders true animated commercial video ads projected 100% FLUSH onto
+  // isometric Tokyo (Shibuya 109, Shinjuku 3D Cat, Odaiba, Commercial Towers),
+  // Osaka, and NYC Times Square skyscrapers — ZERO blank solid-color rectangles!
+  // =========================================================================
+  function drawIsoVideoBillboard3D(ctx, x0, x1, zFace, y0, y1, opts, camX, camZ, time) {
+    if (!ctx || x1 - x0 < 28 || y1 - y0 < 24) return;
+    const o = opts || {};
+    const theme = o.theme || "tokyo";
+    const seed = Math.abs((o.seed || 0) | 0);
+    const tMs = typeof time === "number" && Number.isFinite(time) ? time : (typeof performance !== "undefined" ? performance.now() : 0);
+    const tSec = tMs * 0.001;
+    const pTL = projectIso(x0, zFace, y1, camX, camZ);
+    const pTR = projectIso(x1, zFace, y1, camX, camZ);
+    const pBR = projectIso(x1, zFace, y0, camX, camZ);
+    const pBL = projectIso(x0, zFace, y0, camX, camZ);
+
+    const VW = 240;
+    const VH = 135;
+    const ux = (pTR.sx - pTL.sx) / VW;
+    const uy = (pTR.sy - pTL.sy) / VW;
+    const vx = (pBL.sx - pTL.sx) / VH;
+    const vy = (pBL.sy - pTL.sy) / VH;
+    const det = ux * vy - uy * vx;
+    if (!Number.isFinite(det) || Math.abs(det) < 1e-4) return;
+
+    ctx.save();
+    // 1. Sleek Dark Architectural LED Screen Housing Frame + Subtle Night Ambient Light Spill
+    if (o.isNight) {
+      const mx = (pTL.sx + pBR.sx) * 0.5;
+      const my = (pTL.sy + pBR.sy) * 0.5;
+      const rad = Math.max(40, Math.hypot(pTR.sx - pTL.sx, pBL.sy - pTL.sy) * 0.68);
+      const glow = ctx.createRadialGradient(mx, my, rad * 0.2, mx, my, rad);
+      glow.addColorStop(0, "rgba(56, 189, 248, 0.24)");
+      glow.addColorStop(1, "rgba(56, 189, 248, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(mx, my, rad, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = "#090d16";
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(pTL.sx, pTL.sy); ctx.lineTo(pTR.sx, pTR.sy); ctx.lineTo(pBR.sx, pBR.sy); ctx.lineTo(pBL.sx, pBL.sy);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 2. Project Exact 240x135 HD Animated Video Screen Flush onto the 3D Isometric Wall Plane!
+    ctx.transform(ux, uy, vx, vy, pTL.sx, pTL.sy);
+    ctx.beginPath();
+    ctx.rect(4, 4, VW - 8, VH - 8);
+    ctx.clip();
+
+    const spotDur = 5.5;
+    const rawSpot = Math.floor((tSec + seed * 3.1) / spotDur) % 4;
+    const adIdx = typeof o.pinAd === "number" ? o.pinAd : rawSpot;
+    const localT = ((tSec + seed * 3.1) % spotDur) / spotDur;
+
+    if (theme === "nyc") {
+      if (adIdx === 0) {
+        // NYC AD 0: BROADWAY GOLDEN MUSICAL MARQUEE WITH SWEEPING SPOTLIGHTS!
+        const bg = ctx.createLinearGradient(0, 0, VW, VH);
+        bg.addColorStop(0, "#450a0a"); bg.addColorStop(0.5, "#991b1b"); bg.addColorStop(1, "#1e1b4b");
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, VW, VH);
+        const sw = Math.sin(tSec * 2.2) * 58;
+        ctx.fillStyle = "rgba(253, 224, 71, 0.22)";
+        ctx.beginPath(); ctx.moveTo(45, VH); ctx.lineTo(95 + sw, 0); ctx.lineTo(145 + sw, 0); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(195, VH); ctx.lineTo(115 - sw, 0); ctx.lineTo(155 - sw, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#fde047"; ctx.font = "900 22px system-ui, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("BROADWAY LIVE!", VW * 0.5, 56);
+        ctx.fillStyle = "#ffffff"; ctx.font = "700 13px system-ui, sans-serif";
+        ctx.fillText("★ TONIGHT 8 PM • TIMES SQ ★", VW * 0.5, 84);
+      } else if (adIdx === 1) {
+        // NYC AD 1: LIVE WALL STREET MARKET CHART & GREEN TICKER!
+        ctx.fillStyle = "#020617"; ctx.fillRect(0, 0, VW, VH);
+        ctx.strokeStyle = "rgba(34, 197, 94, 0.22)"; ctx.lineWidth = 1;
+        for (let gy = 20; gy < VH - 22; gy += 22) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(VW, gy); ctx.stroke(); }
+        ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        for (let x = 10; x <= VW - 10; x += 12) {
+          const y = 78 - Math.sin(x * 0.05 + tSec * 2.5) * 18 - (x / VW) * 28;
+          if (x === 10) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.fillStyle = "#4ade80"; ctx.font = "900 18px monospace"; ctx.textAlign = "left";
+        ctx.fillText("NYSE ▲ +3.42%", 14, 32);
+      } else if (adIdx === 2) {
+        // NYC AD 2: ELECTRIC MUSIC FESTIVAL EQUALIZER VISUALIZER!
+        const bg = ctx.createLinearGradient(0, 0, VW, VH);
+        bg.addColorStop(0, "#1e1b4b"); bg.addColorStop(1, "#831843");
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, VW, VH);
+        const eqCols = ["#38bdf8", "#a855f7", "#ec4899", "#facc15", "#34d399"];
+        for (let bi = 0; bi < 12; bi++) {
+          const bh = 18 + Math.abs(Math.sin(tSec * 4.5 + bi * 0.7)) * 62;
+          ctx.fillStyle = eqCols[bi % eqCols.length];
+          ctx.fillRect(14 + bi * 18, VH - 26 - bh, 12, bh);
+        }
+        ctx.fillStyle = "#ffffff"; ctx.font = "900 18px system-ui, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("NYC SOUND FEST", VW * 0.5, 32);
+      } else {
+        // NYC AD 3: GLOBAL CITY BREAKING CHYRON!
+        ctx.fillStyle = "#0c4a6e"; ctx.fillRect(0, 0, VW, VH);
+        ctx.fillStyle = "#dc2626"; ctx.fillRect(10, 14, 78, 22);
+        ctx.fillStyle = "#ffffff"; ctx.font = "900 12px system-ui, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("● NYC LIVE", 49, 29);
+        ctx.font = "900 21px system-ui, sans-serif";
+        ctx.fillText("TIMES SQUARE", VW * 0.5, 74);
+        ctx.fillStyle = "#fde047"; ctx.font = "700 13px system-ui, sans-serif";
+        ctx.fillText("WELCOME TO NEW YORK", VW * 0.5, 98);
+      }
+    } else {
+      // === TOKYO / SHIBUYA / SHINJUKU / OSAKA AUTHENTIC ANIMATED COMMERCIAL SPOTS ===
+      if (adIdx === 0) {
+        // TOKYO AD 0: WORLD-FAMOUS SHIBUYA / SHINJUKU 3D GIANT CALICO CAT LIVE VISION!
+        const roomBg = ctx.createLinearGradient(0, 0, 0, VH);
+        roomBg.addColorStop(0, "#0284c7"); roomBg.addColorStop(0.55, "#38bdf8"); roomBg.addColorStop(1, "#bae6fd");
+        ctx.fillStyle = roomBg; ctx.fillRect(0, 0, VW, VH);
+        // Virtual 3D studio floor deck
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 92, VW, 44);
+        ctx.strokeStyle = "rgba(2, 132, 199, 0.25)"; ctx.lineWidth = 1.5;
+        for (let gx = 0; gx <= VW; gx += 28) { ctx.beginPath(); ctx.moveTo(gx, 92); ctx.lineTo(gx - 22, VH); ctx.stroke(); }
+        // Giant Cute Animated 3D Calico Cat peeking, blinking & waving paw!
+        const bob = Math.sin(tSec * 2.8) * 3.5;
+        const blink = Math.sin(tSec * 1.9) > 0.94;
+        const pawWave = Math.sin(tSec * 5.2) * 11;
+        const cx = 104, cy = 78 + bob;
+        // Fluffy white body & calico orange/black ear patches
+        ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#334155"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.ellipse(cx, cy + 20, 44, 28, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Ears
+        ctx.fillStyle = "#f97316";
+        ctx.beginPath(); ctx.moveTo(cx - 28, cy - 16); ctx.lineTo(cx - 34, cy - 42); ctx.lineTo(cx - 10, cy - 26); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath(); ctx.moveTo(cx + 28, cy - 16); ctx.lineTo(cx + 34, cy - 42); ctx.lineTo(cx + 10, cy - 26); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Round head
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.ellipse(cx, cy - 6, 34, 27, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Orange forehead patch
+        ctx.fillStyle = "#fb923c";
+        ctx.beginPath(); ctx.ellipse(cx - 14, cy - 22, 14, 9, -0.3, 0, Math.PI * 2); ctx.fill();
+        // Blinking amber eyes, pink nose & smile
+        if (blink) {
+          ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(cx - 16, cy - 7); ctx.lineTo(cx - 7, cy - 7); ctx.moveTo(cx + 7, cy - 7); ctx.lineTo(cx + 16, cy - 7); ctx.stroke();
+        } else {
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath(); ctx.arc(cx - 12, cy - 7, 4.6, 0, Math.PI * 2); ctx.arc(cx + 12, cy - 7, 4.6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(cx - 13.5, cy - 8.5, 1.8, 0, Math.PI * 2); ctx.arc(cx + 10.5, cy - 8.5, 1.8, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = "#f472b6";
+        ctx.beginPath(); ctx.arc(cx, cy + 1, 3.2, 0, Math.PI * 2); ctx.fill();
+        // Waving right paw!
+        ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#334155"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(cx + 42, cy + 6 + pawWave, 11, 15, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Speech pill & red LIVE 3D badge
+        ctx.fillStyle = "#dc2626"; ctx.fillRect(10, 10, 64, 18);
+        ctx.fillStyle = "#ffffff"; ctx.font = "900 10px system-ui, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("● LIVE 3D", 42, 23);
+        ctx.fillStyle = "#fef08a"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2;
+        ctx.fillRect(148, 22, 82, 34); ctx.strokeRect(148, 22, 82, 34);
+        ctx.fillStyle = "#0f172a"; ctx.font = "900 13px 'Hiragino Sans', sans-serif";
+        ctx.fillText("にゃー! 3D", 189, 38);
+        ctx.font = "800 10px system-ui, sans-serif";
+        ctx.fillText("SHIBUYA CAT", 189, 51);
+      } else if (adIdx === 1) {
+        // TOKYO AD 1: KYOTO MATCHA & YUZU SPARKLING SODA COMMERCIAL!
+        const bg = ctx.createLinearGradient(0, 0, VW, VH);
+        bg.addColorStop(0, "#065f46"); bg.addColorStop(0.5, "#10b981"); bg.addColorStop(1, "#0284c7");
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, VW, VH);
+        // Rising fizzy soda bubbles!
+        ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
+        for (let b = 0; b < 9; b++) {
+          const bx = 24 + ((b * 29) % 192);
+          const by = VH - (((tSec * 36 + b * 27) % (VH + 20)));
+          ctx.beginPath(); ctx.arc(bx, by, 4 + (b % 3) * 2.5, 0, Math.PI * 2); ctx.fill();
+        }
+        // Tilted gleaming chilled matcha soda can on left
+        ctx.save();
+        ctx.translate(58, 66);
+        ctx.rotate(-0.22 + Math.sin(tSec * 2.6) * 0.06);
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(-18, -32, 36, 64);
+        ctx.fillStyle = "#16a34a"; ctx.fillRect(-18, -24, 36, 48);
+        ctx.fillStyle = "#fde047"; ctx.fillRect(-18, -6, 36, 14);
+        ctx.fillStyle = "#0f172a"; ctx.font = "900 10px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("抹茶", 0, 5);
+        ctx.restore();
+        // Bold commercial headline & starburst price tag
+        ctx.fillStyle = "#fef08a"; ctx.font = "900 18px 'Hiragino Sans', sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("京都抹茶ラテ", 96, 44);
+        ctx.fillStyle = "#ffffff"; ctx.font = "900 14px system-ui, sans-serif";
+        ctx.fillText("TOKYO SPARKLE!", 96, 68);
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath(); ctx.arc(196, 94, 19, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#dc2626"; ctx.font = "900 12px system-ui, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("¥180", 196, 98);
+      } else if (adIdx === 2) {
+        // TOKYO AD 2: ANIME CYBER-MECHA BLOCKBUSTER MOVIE TRAILER!
+        const bg = ctx.createLinearGradient(0, 0, VW, VH);
+        bg.addColorStop(0, "#0f172a"); bg.addColorStop(0.55, "#4c1d95"); bg.addColorStop(1, "#be185d");
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, VW, VH);
+        // Dynamic anime speed lines!
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.35)"; ctx.lineWidth = 2;
+        for (let l = 0; l < 10; l++) {
+          const ly = 12 + l * 12;
+          const shift = ((tSec * 140 + l * 31) % 90);
+          ctx.beginPath(); ctx.moveTo(shift - 40, ly); ctx.lineTo(shift + 50, ly - 8); ctx.stroke();
+        }
+        // Glowing Cyber-Mecha Helmet Silhouette & Sweeping Cyan Energy Visor!
+        ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(32, 98); ctx.lineTo(42, 34); ctx.lineTo(66, 20); ctx.lineTo(90, 34); ctx.lineTo(96, 98);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#22d3ee";
+        ctx.beginPath(); ctx.moveTo(44, 54); ctx.lineTo(88, 48); ctx.lineTo(84, 62); ctx.lineTo(48, 64); ctx.closePath(); ctx.fill();
+        // Kinetic neon cinema title
+        ctx.fillStyle = "#fde047"; ctx.font = "900 18px system-ui, sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("NEO TOKYO", 108, 46);
+        ctx.fillStyle = "#38bdf8"; ctx.font = "900 22px system-ui, sans-serif";
+        ctx.fillText("2099", 108, 72);
+        ctx.fillStyle = "#ec4899"; ctx.fillRect(108, 82, 118, 20);
+        ctx.fillStyle = "#ffffff"; ctx.font = "900 11px 'Hiragino Sans', sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("劇場版 大ヒット公開中!", 167, 96);
+      } else {
+        // TOKYO AD 3: SHINKANSEN N700S & SHIBUYA 109 FASHION LIVE VISION!
+        const bg = ctx.createLinearGradient(0, 0, 0, VH);
+        bg.addColorStop(0, "#1e1b4b"); bg.addColorStop(0.52, "#db2777"); bg.addColorStop(1, "#f97316");
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, VW, VH);
+        // Iconic Mt. Fuji snow-capped silhouette
+        ctx.fillStyle = "#1e3a8a";
+        ctx.beginPath(); ctx.moveTo(70, 108); ctx.lineTo(132, 46); ctx.lineTo(156, 46); ctx.lineTo(222, 108); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath(); ctx.moveTo(116, 64); ctx.lineTo(132, 46); ctx.lineTo(156, 46); ctx.lineTo(172, 64); ctx.lineTo(154, 58); ctx.lineTo(144, 66); ctx.lineTo(130, 58); ctx.closePath(); ctx.fill();
+        // Animated White-and-Blue N700S Shinkansen bullet train gliding smoothly across frame!
+        const trX = ((localT * 340) % 340) - 95;
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath(); ctx.roundRect(trX, 82, 92, 18, [4, 12, 3, 2]); ctx.fill();
+        ctx.fillStyle = "#0284c7"; ctx.fillRect(trX + 2, 92, 86, 4);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(trX + 12, 86, 62, 4);
+        // Header Title & Live Weather Widget
+        ctx.fillStyle = "#ffffff"; ctx.font = "900 16px system-ui, sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("SHIBUYA 109", 12, 30);
+        ctx.fillStyle = "#fde047"; ctx.font = "800 12px monospace"; ctx.textAlign = "right";
+        ctx.fillText("TOKYO 22°C ☀", VW - 12, 30);
+      }
+    }
+
+    // 3. Animated Scrolling Bottom LED News / Commercial Ticker Tape!
+    ctx.fillStyle = "rgba(9, 13, 22, 0.88)";
+    ctx.fillRect(0, VH - 20, VW, 20);
+    const tickerTxt = theme === "nyc"
+      ? "  ★ TIMES SQUARE LIVE ★ BROADWAY SHOWS TONIGHT ★ GLOBAL CITY EXPRESS ★  "
+      : "  ★ 渋谷・新宿 3Dビジョン放送中 ★ SHIBUYA 109 NEW COLLECTION ★ JR新幹線 東京⇄大阪 ★  ";
+    const scrollX = -((tSec * 46 + seed * 40) % 280);
+    ctx.fillStyle = "#fde047";
+    ctx.font = "700 10.5px 'Hiragino Sans', system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(tickerTxt + tickerTxt, scrollX, VH - 6);
+
+    // 4. Subtle Authentic LED Video Wall Horizontal Scanlines + Glass Sheen!
+    ctx.fillStyle = "rgba(0, 0, 0, 0.11)";
+    for (let sy = 4; sy < VH - 4; sy += 5) ctx.fillRect(4, sy, VW - 8, 1.5);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+    ctx.beginPath(); ctx.moveTo(4, 4); ctx.lineTo(95, 4); ctx.lineTo(35, VH - 4); ctx.lineTo(4, VH - 4); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // SYNCHRONIZED CHINESE EVENING & NIGHT BUILDING FACADE LIGHTSHOW (灯光秀!)
+  // Active strictly during EVENING (dusk/sunset) & NIGHT in Chinese & HK cities:
+  // Shanghai (浦江灯光秀), Hangzhou (钱江新城灯光秀), Ningbo (三江口灯光秀),
+  // Beijing (国贸 CBD 灯光秀), Hong Kong (幻彩咏香江)!
+  // =========================================================================
+  function getChineseLightshowContext(opts, wx = 0, wz = 0) {
+    const o = opts || {};
+    const Z = window.ZCR || {};
+    const env = Z.game || null;
+    const phase = o.timePhase || (env && env.timePhase) || (o.isNight ? "night" : "day");
+    const isEveOrNight = Boolean(o.forceLightshow || phase === "dusk" || phase === "night" || phase === "sunset");
+    if (!isEveOrNight) return { active: false, cityKey: null, intensity: 0 };
+
+    let cityKey = o.cityKey || null;
+    if (!cityKey && env && Z.ZONES) {
+      const z = Z.ZONES[env.zoneIndex];
+      if (z) {
+        if (z.id === 24) {
+          const yrdKey = Z.getYrdActiveCityKey ? Z.getYrdActiveCityKey(wx || (env.player && env.player.x) || 0, wz || (env.player && env.player.z) || 0) : "shanghai";
+          cityKey = yrdKey === "hangzhou" ? "HZ" : yrdKey === "ningbo" ? "NB" : "SH";
+        } else if (z.id === 124) {
+          cityKey = "BJ";
+        } else if (z.id === 125 || z.country === "HK") {
+          cityKey = "HK";
+        } else if (z.country === "CN") {
+          cityKey = "SH";
+        }
+      }
+    }
+    if (!cityKey) return { active: false, cityKey: null, intensity: 0 };
+    return {
+      active: true,
+      cityKey,
+      intensity: phase === "night" ? 1.0 : 0.80
+    };
+  }
+
+  function drawChineseFacadeLightshow(ctx, wx, wz, lenX, lenZ, baseY, showH, opts, camX, camZ, time) {
+    if (!ctx || showH < 36 || lenX < 48) return;
+    const o = opts || {};
+    const intensity = typeof o.intensity === "number" ? o.intensity : 0.9;
+    const cityKey = o.cityKey || "SH";
+    const tMs = typeof time === "number" && Number.isFinite(time) ? time : (typeof performance !== "undefined" ? performance.now() : 0);
+    const frontZ = wz + lenZ + 0.9;
+    const topY = baseY + showH;
+    const cycle = (tMs * 0.000125) % 4; // 4 synchronized acts (~8s each) rippling across the entire skyline!
+    const act = Math.floor(cycle);
+    const actT = cycle - act;
+    const spatialPhase = (wx * 0.0028 + wz * 0.0014);
+
+    // City-specific real-world lightshow slogans for Act 2 LED Media Wall!
+    const SLOGANS = {
+      SH: ["I ❤ SH", "上海之夜", "浦江幻彩"],
+      HZ: ["钱江新城", "最忆杭州", "I ❤ HZ"],
+      NB: ["宁波三江口", "港通天下", "I ❤ NB"],
+      BJ: ["北京 CBD", "京城华灯", "I ❤ BJ"],
+      HK: ["幻彩咏香江", "I ❤ HK", "维港璀璨"]
+    };
+    const cityLines = SLOGANS[cityKey] || SLOGANS.SH;
+    const sloganIdx = Math.abs(Math.floor(wx / 260) + Math.floor(tMs / 8000)) % cityLines.length;
+
+    ctx.save();
+    // 1. Darkened LED Curtain-Wall Media Backdrop on Both Visible Facades (Front U & Shaded West V)
+    const u0 = projectIso(wx + 4, frontZ, baseY, camX, camZ);
+    const u1 = projectIso(wx + lenX - 4, frontZ, baseY, camX, camZ);
+    const u2 = projectIso(wx + lenX - 4, frontZ, topY, camX, camZ);
+    const u3 = projectIso(wx + 4, frontZ, topY, camX, camZ);
+    ctx.fillStyle = `rgba(9, 14, 34, ${(0.56 * intensity).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.moveTo(u0.sx, u0.sy); ctx.lineTo(u1.sx, u1.sy); ctx.lineTo(u2.sx, u2.sy); ctx.lineTo(u3.sx, u3.sy);
+    ctx.closePath();
+    ctx.fill();
+
+    const hasSideV = lenZ >= 46;
+    if (hasSideV) {
+      const v0 = projectIso(wx - 0.9, wz + 4, baseY, camX, camZ);
+      const v1 = projectIso(wx - 0.9, wz + lenZ - 4, baseY, camX, camZ);
+      const v2 = projectIso(wx - 0.9, wz + lenZ - 4, topY, camX, camZ);
+      const v3 = projectIso(wx - 0.9, wz + 4, topY, camX, camZ);
+      ctx.fillStyle = `rgba(7, 11, 28, ${(0.52 * intensity).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.moveTo(v0.sx, v0.sy); ctx.lineTo(v1.sx, v1.sy); ctx.lineTo(v2.sx, v2.sy); ctx.lineTo(v3.sx, v3.sy);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 2. Synchronized Animated Multi-Row LED Media Curtain Bands (Rippling Smoothly Across Neighboring Skyscrapers!)
+    const rows = Math.max(4, Math.min(12, Math.floor(showH / 16)));
+    const rowH = showH / rows;
+    for (let ri = 0; ri < rows; ri++) {
+      const ry0 = baseY + ri * rowH + 2;
+      const ry1 = ry0 + Math.max(4, rowH - 5);
+      const wave = Math.sin(tMs * 0.0032 - ri * 0.58 - spatialPhase);
+      const wave2 = Math.cos(tMs * 0.0024 + ri * 0.42 - spatialPhase * 0.7);
+      let colU = null;
+      let colV = null;
+      if (act === 0) {
+        // Act 0: 盛世华章 — Imperial Crimson & Sweeping Liquid-Gold Silk Wave!
+        const a = (0.34 + 0.52 * Math.max(0, wave)) * intensity;
+        colU = wave > 0.35
+          ? `rgba(253, 224, 71, ${a.toFixed(2)})`
+          : wave > -0.25
+          ? `rgba(239, 68, 68, ${(a * 0.92).toFixed(2)})`
+          : `rgba(180, 83, 9, ${(0.28 * intensity).toFixed(2)})`;
+        colV = wave > 0.2 ? `rgba(251, 191, 36, ${(a * 0.72).toFixed(2)})` : `rgba(185, 28, 28, ${(0.36 * intensity).toFixed(2)})`;
+      } else if (act === 1) {
+        // Act 1: 浦江幻彩 / 钱江潮 — Electric Sapphire, Cyan-Jade & Neon-Magenta Aurora!
+        const a = (0.38 + 0.48 * Math.abs(wave)) * intensity;
+        colU = wave > 0.35
+          ? `rgba(34, 211, 238, ${a.toFixed(2)})`
+          : wave2 > 0.2
+          ? `rgba(236, 72, 153, ${(a * 0.88).toFixed(2)})`
+          : `rgba(52, 211, 153, ${(a * 0.82).toFixed(2)})`;
+        colV = wave > 0 ? `rgba(56, 189, 248, ${(a * 0.70).toFixed(2)})` : `rgba(168, 85, 247, ${(a * 0.68).toFixed(2)})`;
+      } else if (act === 2) {
+        // Act 2: 地标字幕巨幕 — Top/Bottom Festive Neon Ribbons framing the Glowing Isometric City Slogan!
+        const isBorder = ri === 0 || ri === rows - 1;
+        if (isBorder) {
+          colU = `rgba(253, 224, 71, ${(0.82 * intensity).toFixed(2)})`;
+          colV = `rgba(244, 63, 94, ${(0.72 * intensity).toFixed(2)})`;
+        } else {
+          colU = `rgba(30, 64, 175, ${(0.34 * intensity).toFixed(2)})`;
+          colV = `rgba(56, 189, 248, ${(0.26 * intensity).toFixed(2)})`;
+        }
+      } else {
+        // Act 3: 星河瀑布 — Cascading Digital Starlight Columns & Golden Twinkle Pulses!
+        const spark = Math.sin(tMs * 0.0055 + ri * 1.3 + spatialPhase * 2);
+        const a = (0.28 + 0.56 * Math.max(0, spark)) * intensity;
+        colU = spark > 0.4
+          ? `rgba(254, 240, 138, ${a.toFixed(2)})`
+          : `rgba(129, 140, 248, ${(a * 0.85).toFixed(2)})`;
+        colV = `rgba(56, 189, 248, ${(a * 0.65).toFixed(2)})`;
+      }
+
+      const b0 = projectIso(wx + 6, frontZ + 0.2, ry0, camX, camZ);
+      const b1 = projectIso(wx + lenX - 6, frontZ + 0.2, ry0, camX, camZ);
+      const b2 = projectIso(wx + lenX - 6, frontZ + 0.2, ry1, camX, camZ);
+      const b3 = projectIso(wx + 6, frontZ + 0.2, ry1, camX, camZ);
+      ctx.fillStyle = colU;
+      ctx.beginPath();
+      ctx.moveTo(b0.sx, b0.sy); ctx.lineTo(b1.sx, b1.sy); ctx.lineTo(b2.sx, b2.sy); ctx.lineTo(b3.sx, b3.sy);
+      ctx.closePath();
+      ctx.fill();
+
+      if (hasSideV && colV) {
+        const s0 = projectIso(wx - 1.1, wz + 6, ry0, camX, camZ);
+        const s1 = projectIso(wx - 1.1, wz + lenZ - 6, ry0, camX, camZ);
+        const s2 = projectIso(wx - 1.1, wz + lenZ - 6, ry1, camX, camZ);
+        const s3 = projectIso(wx - 1.1, wz + 6, ry1, camX, camZ);
+        ctx.fillStyle = colV;
+        ctx.beginPath();
+        ctx.moveTo(s0.sx, s0.sy); ctx.lineTo(s1.sx, s1.sy); ctx.lineTo(s2.sx, s2.sy); ctx.lineTo(s3.sx, s3.sy);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    // 3. Act 2: True Isometric-Plane Glowing LED City Marquee Text ("I ❤ SH", "钱江新城", "北京 CBD", "幻彩咏香江"!)
+    if (act === 2 && lenX >= 76 && showH >= 52) {
+      const midY = baseY + showH * 0.52;
+      const pL = projectIso(wx + 8, frontZ + 0.6, midY, camX, camZ);
+      const pR = projectIso(wx + lenX - 8, frontZ + 0.6, midY, camX, camZ);
+      const dx = pR.sx - pL.sx;
+      const dy = pR.sy - pL.sy;
+      const wallPx = Math.hypot(dx, dy);
+      if (wallPx > 46 && Math.abs(dx) > 20) {
+        const ax = dx / wallPx;
+        const ay = dy / wallPx;
+        const midSx = (pL.sx + pR.sx) * 0.5;
+        const midSy = (pL.sy + pR.sy) * 0.5;
+        const txt = cityLines[sloganIdx];
+        const fontSize = Math.max(10, Math.min(20, Math.round(Math.min(wallPx / Math.max(3.6, txt.length * 0.86), showH * 0.34))));
+        const pulse = 0.85 + 0.15 * Math.sin(tMs * 0.008);
+        ctx.save();
+        ctx.transform(ax, ay, 0, 1, midSx, midSy);
+        ctx.font = `900 ${fontSize}px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        // Soft luminous LED bloom stroke + crisp golden/white LED core!
+        ctx.lineWidth = 4.2;
+        ctx.strokeStyle = cityKey === "SH" || cityKey === "BJ"
+          ? `rgba(225, 29, 72, ${(0.85 * intensity * pulse).toFixed(2)})`
+          : `rgba(2, 132, 199, ${(0.85 * intensity * pulse).toFixed(2)})`;
+        ctx.strokeText(txt, 0, 0, wallPx - 12);
+        ctx.fillStyle = `rgba(254, 249, 195, ${(0.96 * intensity * pulse).toFixed(2)})`;
+        ctx.fillText(txt, 0, 0, wallPx - 12);
+        ctx.restore();
+      }
+    }
+
+    // 4. Vertical Chasing LED Accent Mullions & Luminous Roofline Crown Halo!
+    const crownCol =
+      act === 0 ? `rgba(253, 224, 71, ${(0.92 * intensity).toFixed(2)})`
+      : act === 1 ? `rgba(34, 211, 238, ${(0.92 * intensity).toFixed(2)})`
+      : act === 2 ? `rgba(244, 63, 94, ${(0.92 * intensity).toFixed(2)})`
+      : `rgba(167, 139, 250, ${(0.92 * intensity).toFixed(2)})`;
+    const cV = projectIso(wx, wz, topY + 2, camX, camZ);
+    const cC = projectIso(wx, wz + lenZ, topY + 2, camX, camZ);
+    const cU = projectIso(wx + lenX, wz + lenZ, topY + 2, camX, camZ);
+    ctx.strokeStyle = crownCol;
+    ctx.lineWidth = 3.0;
+    ctx.beginPath();
+    ctx.moveTo(cV.sx, cV.sy); ctx.lineTo(cC.sx, cC.sy); ctx.lineTo(cU.sx, cU.sy);
+    ctx.stroke();
+
+    // Vertical glowing corner edge LED strip!
+    const eBot = projectIso(wx, wz + lenZ, baseY, camX, camZ);
+    ctx.strokeStyle = crownCol;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(eBot.sx, eBot.sy); ctx.lineTo(cC.sx, cC.sy); ctx.stroke();
+
+    // 5. Optional Soft Volumetric Skyward Crown Searchlight Beam on Tall Flagship Skyscrapers!
+    if (o.crownSearchlight) {
+      const roofMid = projectIso(wx + lenX * 0.5, wz + lenZ * 0.5, topY + 6, camX, camZ);
+      const sweep = Math.sin(tMs * 0.0012 + spatialPhase) * 68;
+      const beamH = 148 + Math.sin(actT * Math.PI) * 32;
+      const bg = ctx.createLinearGradient(roofMid.sx, roofMid.sy, roofMid.sx + sweep, roofMid.sy - beamH);
+      bg.addColorStop(0, act === 0 ? `rgba(253, 224, 71, ${(0.22 * intensity).toFixed(2)})` : `rgba(56, 189, 248, ${(0.22 * intensity).toFixed(2)})`);
+      bg.addColorStop(1, "rgba(56, 189, 248, 0)");
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.moveTo(roofMid.sx - 7, roofMid.sy);
+      ctx.lineTo(roofMid.sx + 7, roofMid.sy);
+      ctx.lineTo(roofMid.sx + sweep + 24, roofMid.sy - beamH);
+      ctx.lineTo(roofMid.sx + sweep - 24, roofMid.sy - beamH);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // AUTHENTIC SHANGHAI MODERN COMMERCIAL & LANDMARK BUILDING RENDERER!
+  // Replaces monotonous generic food stalls with real malls, bank HQs,
   // cafés & bookstores, Zhangjiang tech labs, and bilingual retail signage!
   // =========================================================================
   function drawIsoShanghaiBuilding3D(ctx, wx, wz, lenX, lenZ, heightY, spec, camX, camZ, time) {
@@ -28517,8 +30082,21 @@
       awningColor: null,
       doorCenterX: s.doorCenterX || null,
       isNight,
+      noLightshow: true,
       shadow: true
     }, camX, camZ);
+
+    // 1b. SYNCHRONIZED CHINESE EVENING & NIGHT BUILDING FACADE LIGHTSHOW (浦江 / 钱江 / 三江口 灯光秀!)
+    if (!isHeritage && !isShikumen && heightY >= 92 && lenX >= 68) {
+      const lsCtx = getChineseLightshowContext(s, wx + lenX * 0.5, wz + lenZ * 0.5);
+      if (lsCtx.active) {
+        drawChineseFacadeLightshow(ctx, wx, wz, lenX, lenZ, podiumH + 4, heightY - podiumH - 8, {
+          cityKey: lsCtx.cityKey,
+          intensity: lsCtx.intensity,
+          crownSearchlight: heightY >= 168
+        }, camX, camZ, time);
+      }
+    }
 
     // Sculpted Architectural Rooftop Crowns (5 Distinct Silhouettes — KPF Illuminated Lantern Fins, Sloped Wedge, Curved Mall Atrium Skylight, Terraced Sky-Garden, Cantilevered Halo!)
     if (!isHeritage && !isShikumen && lenX >= 110 && lenZ >= 95 && heightY >= 120) {
@@ -29472,6 +31050,8 @@
     drawIsoHorizontalPlaneDecal,
     drawBrandEmblem2D,
     drawIsoSculptedCar3D,
+    buildAuthenticPlateSpec,
+    drawAuthenticLicensePlate,
     drawIsoSwissCivilianVehicle3D,
     drawIsoMountainPeak3D,
     drawOpenWorldMountainSkylineBackdrop,
@@ -29490,6 +31070,9 @@
     drawIsoSbbGleisfeldCatenary3D,
     isModernCurtainMat,
     pickModernArchitecturalWallMat,
+    drawIsoVideoBillboard3D,
+    getChineseLightshowContext,
+    drawChineseFacadeLightshow,
     drawIsoShanghaiBuilding3D,
     drawIsoSkiGondolaStation3D,
     drawIsoSkiGondolaPylon3D,
@@ -29499,6 +31082,7 @@
     drawIsoSkiChair3D,
     drawIsoSkiResortProp3D,
     drawTrueIsoWorldBase,
+    pushUndergroundIsoRenderables,
     drawTrueIsoForegroundFrame,
     drawIsoPlatform3D,
     drawIsoCrate3D,

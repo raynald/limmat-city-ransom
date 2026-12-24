@@ -1583,33 +1583,33 @@
           {
             done: s1,
             text: L({
-              en: "Stage 1 (SF Frontier AI Labs #133): Secure 100K-GPU Model Weights [E] (+CHF 350)",
-              zh: "第1站（旧金山前沿AI实验室 #133）：保护10万卡模型权重 [E] (+CHF 350)",
-              de: "Etappe 1 (SF Frontier AI Labs #133): 100K-GPU Gewichte sichern [E] (+CHF 350)"
+              en: "Stage 1 (SF Frontier AI Labs #133): Secure 100K-GPU Model Weights [E] (+$350)",
+              zh: "第1站（旧金山前沿AI实验室 #133）：保护10万卡模型权重 [E] (+$350)",
+              de: "Etappe 1 (SF Frontier AI Labs #133): 100K-GPU Gewichte sichern [E] (+$350)"
             })
           },
           {
             done: s2,
             text: L({
-              en: "Stage 2 (SoMa Incubator #134): Pitch at Startup Demo Day [E] (+CHF 600 Seed Round)",
-              zh: "第2站（SoMa 孵化器 #134）：参加创业 Demo Day 路演 [E] (+CHF 600 种子轮)",
-              de: "Etappe 2 (SoMa Incubator #134): Demo Day Pitch [E] (+CHF 600 Seed-Runde)"
+              en: "Stage 2 (SoMa Incubator #134): Pitch at Startup Demo Day [E] (+$600 Seed Round)",
+              zh: "第2站（SoMa 孵化器 #134）：参加创业 Demo Day 路演 [E] (+$600 种子轮)",
+              de: "Etappe 2 (SoMa Incubator #134): Demo Day Pitch [E] (+$600 Seed-Runde)"
             })
           },
           {
             done: s3,
             text: L({
-              en: `Stage 3 (Sand Hill Rd a16z #135): Close a16z Series A (+CHF 1,200) & Angel Invest (${angels} deals)`,
-              zh: `第3站（门洛帕克沙丘路 a16z #135）：拿下A轮融资 (+CHF 1,200) 并体验天使投资（已投${angels}笔）`,
-              de: `Etappe 3 (Sand Hill Rd a16z #135): a16z Series A (+CHF 1'200) & Angel-Invest (${angels} Deals)`
+              en: `Stage 3 (Sand Hill Rd a16z #135): Close a16z Series A (+$1,200) & Angel Invest (${angels} deals)`,
+              zh: `第3站（门洛帕克沙丘路 a16z #135）：拿下A轮融资 (+$1,200) 并体验天使投资（已投${angels}笔）`,
+              de: `Etappe 3 (Sand Hill Rd a16z #135): a16z Series A (+$1'200) & Angel-Invest (${angels} Deals)`
             })
           },
           {
             done: s4,
             text: L({
-              en: "Stage 4 (Santa Clara GPU Forge #138): Lock Exascale GPU Vault [E] (+CHF 1,500 + Free Drone!)",
-              zh: "第4站（圣克拉拉 GPU 铸造厂 #138）：锁定百亿亿次 GPU 晶圆金库 [E] (+CHF 1,500 + 无人机！)",
-              de: "Etappe 4 (Santa Clara GPU Forge #138): Exascale GPU-Tresor sperren [E] (+CHF 1'500 + Drohne!)"
+              en: "Stage 4 (Santa Clara GPU Forge #138): Lock Exascale GPU Vault [E] (+$1,500 + Free Drone!)",
+              zh: "第4站（圣克拉拉 GPU 铸造厂 #138）：锁定百亿亿次 GPU 晶圆金库 [E] (+$1,500 + 无人机！)",
+              de: "Etappe 4 (Santa Clara GPU Forge #138): Exascale GPU-Tresor sperren [E] (+$1'500 + Drohne!)"
             })
           }
         ];
@@ -1681,9 +1681,9 @@
           return L(
             st.zoneIndex === 134
               ? {
-                  en: "🚀 SV 2/4: Enter SOUTH PARK INCUBATOR [E] & pitch at ★ Demo Day (+CHF 600 Seed Round)!",
-                  zh: "🚀 硅谷 2/4：进入【SoMa 创业孵化器】[E] 参加 ★ Demo Day 路演拿下种子轮 (+CHF 600)！",
-                  de: "🚀 SV 2/4: Im SOUTH PARK INCUBATOR [E] beim ★ Demo Day pitchen (+CHF 600)!"
+                  en: "🚀 SV 2/4: Enter SOUTH PARK INCUBATOR [E] & pitch at ★ Demo Day (+$600 Seed Round)!",
+                  zh: "🚀 硅谷 2/4：进入【SoMa 创业孵化器】[E] 参加 ★ Demo Day 路演拿下种子轮 (+$600)！",
+                  de: "🚀 SV 2/4: Im SOUTH PARK INCUBATOR [E] beim ★ Demo Day pitchen (+$600)!"
                 }
               : {
                   en: "🚀 SV 2/4: Walk RIGHT ► or take BART/Caltrain [E] to SOMA STARTUPS / YC (#134)!",
@@ -1696,7 +1696,7 @@
           return L(
             st.zoneIndex === 135
               ? {
-                  en: "💎 SV 3/4: Meet a16z PARTNERS [E] or enter SAND HILL RD VENTURE SALON [E] (+CHF 1,200 & Angel VC)!",
+                  en: "💎 SV 3/4: Meet a16z PARTNERS [E] or enter SAND HILL RD VENTURE SALON [E] (+$1,200 & Angel VC)!",
                   zh: "💎 硅谷 3/4：与 a16z 合伙人对话 [E] 或进沙丘路风投沙龙拿下 A 轮融资与天使投资！",
                   de: "💎 SV 3/4: Triff die a16z PARTNER [E] oder betritt den SAND HILL RD SALON [E]!"
                 }

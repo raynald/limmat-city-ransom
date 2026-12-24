@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GLOBAL CITY RANSOM: World Heroes &amp; Global City RPG</title>
+  <title>GLOBAL CITY RANSOM — 3D Open-World Urban Action RPG</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='55%25' stop-color='%231d4ed8'/%3E%3Cstop offset='100%25' stop-color='%230b1220'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='28' fill='url(%23g)' stroke='%23fde047' stroke-width='3.5'/%3E%3Cellipse cx='32' cy='32' rx='14' ry='27' fill='none' stroke='%237dd3fc' stroke-opacity='0.45' stroke-width='1.5'/%3E%3Cline x1='5' y1='32' x2='59' y2='32' stroke='%237dd3fc' stroke-opacity='0.45' stroke-width='1.5'/%3E%3Cpath d='M12 46 V32 H16 V24 L18 18 L20 24 V34 H24 V22 H29 V12 L32 8 L35 12 V22 H40 V29 H44 V20 H49 V35 H52 V46 Z' fill='%230f172a' stroke='%23fde047' stroke-width='1.4'/%3E%3Cpath d='M8 42 Q32 54 57 22' fill='none' stroke='%23ef4444' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='55' cy='23' r='3.2' fill='%23fde047'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="css/style.css?v=4.0.0" />
+  <link rel="stylesheet" href="css/style.css?v=8.2.1" />
 </head>
 <body>
   <div id="cabinet">
@@ -79,29 +79,40 @@
     </header>
 
     <main id="screen-wrapper">
+      <canvas id="webgl-canvas" width="1280" height="720"></canvas>
       <canvas id="game-canvas" width="1280" height="720"></canvas>
     </main>
 
     <footer id="controls-bar">
-      <div class="ctrl-group"><kbd>WASD</kbd> Move / Climb Ladder &bull; <kbd>Shift</kbd> Dash-Dodge / Parry</div>
+      <div class="ctrl-group"><kbd>WASD</kbd> Move / Climb &bull; <kbd>Shift</kbd> Dash-Dodge / Parry</div>
       <div class="ctrl-group"><kbd>J</kbd>/<kbd>K</kbd> 3-Hit Combo &bull; <kbd>Space</kbd> Jump &bull; <kbd>↓+J</kbd> Air Slam</div>
-      <div class="ctrl-group"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> Hero Skills (Auto-Target)</div>
-      <div class="ctrl-group"><kbd>F</kbd> Robot / Tank / Jet &bull; <kbd>V</kbd>/<kbd>G</kbd> Bike &bull; <kbd>P</kbd> Paraglide &bull; <kbd>H</kbd> Swim/Hydrofly &bull; <kbd>Y</kbd> Watch</div>
-      <div class="ctrl-group"><kbd>U</kbd> Use HP/MP Item</div>
-      <div class="ctrl-group"><kbd>E</kbd> Shop / Station / Tank / Console</div>
-      <div class="ctrl-group"><kbd>B</kbd>/<kbd>N</kbd> Mission Guide <kbd>C</kbd> World Missions <kbd>Tab</kbd> Stats &bull; <kbd>Scroll</kbd>/<kbd>+−</kbd> Zoom &bull; <kbd>Drag/Click</kbd> Move Map</div>
+      <div class="ctrl-group"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> Hero Skills</div>
+      <div class="ctrl-group"><kbd>F</kbd> Robot / Tank / Jet &bull; <kbd>G</kbd> Hijack/Drive Car &bull; <kbd>V</kbd> Bike &bull; <kbd>P</kbd> Paraglide &bull; <kbd>H</kbd> Swim</div>
+      <div class="ctrl-group"><kbd>E</kbd> Shop / Station / Portal &bull; <kbd>U</kbd> Item</div>
+      <div class="ctrl-group"><kbd>Scroll</kbd>/<kbd>+−</kbd> Zoom &bull; <kbd>Right-Drag</kbd>/<kbd>[ ]</kbd> Orbit 3D Angle &bull; <kbd>Drag/Click</kbd> Move Map</div>
     </footer>
   </div>
 
-  <script src="js/audio.js?v=4.0.0"></script>
-  <script src="js/data.js?v=4.0.0"></script>
-  <script src="js/heroes.js?v=4.0.0"></script>
-  <script src="js/story.js?v=4.0.0"></script>
-  <script src="js/rpg.js?v=4.0.0"></script>
-  <script src="js/vehicles.js?v=4.0.0"></script>
-  <script src="js/iso_world.js?v=4.0.0"></script>
-  <script src="js/open_world.js?v=4.0.0"></script>
-  <script src="js/sprites.js?v=4.0.0"></script>
-  <script src="js/game.js?v=4.0.0"></script>
+  <script src="js/audio.js?v=8.0.0"></script>
+  <script src="js/data.js?v=8.0.0"></script>
+  <script src="js/heroes.js?v=10.1.0"></script>
+  <script src="js/story.js?v=5.0.0"></script>
+  <script src="js/rpg.js?v=5.0.0"></script>
+  <script src="js/vehicles.js?v=5.0.0"></script>
+  <script src="js/iso_world.js?v=5.0.0"></script>
+  <script src="js/open_world.js?v=10.0.0"></script>
+  <script src="js/sprites.js?v=9.0.0"></script>
+  <script src="js/three.min.js?v=10.0.0"></script>
+  <script src="js/three_loaders.js?v=10.0.0"></script>
+  <script src="js/web_aaa_assets.js?v=10.1.1"></script>
+  <script src="js/web_aaa_shaders.js?v=10.0.0"></script>
+  <script src="js/web_aaa_models.js?v=10.1.0"></script>
+  <script src="js/web_aaa_characters.js?v=10.0.0"></script>
+  <script src="js/web_aaa_shop_interior.js?v=10.1.0"></script>
+  <script src="js/web_aaa_gta_systems.js?v=10.0.0"></script>
+  <script src="js/web_aaa_special_scenes.js?v=10.1.0"></script>
+  <script src="js/web_aaa_landmarks_stations.js?v=10.1.0"></script>
+  <script src="js/three_engine.js?v=10.1.0"></script>
+  <script src="js/game.js?v=10.1.0"></script>
 </body>
 </html>

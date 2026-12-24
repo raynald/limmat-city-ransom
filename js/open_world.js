@@ -13,6 +13,8 @@
   const TILE_W = 1280;
   const TILE_H = 1040;
   const VIADUCT_DECK_H = 44;     // True 3D Elevated High Bridge (高架桥) deck height above ground & railway tracks!
+  const FLYOVER_CLEARANCE_H = 78; // True 2-Level Grade-Separated Highway Flyover Overpass clearance above lower highway!
+  const FLYOVER_RAMP_LEN = 240;   // Smooth 3D concrete flyover approach ramp length!
   const SH_METRO_VIADUCT_H = 56; // Authentic Shanghai Elevated Rail / Maglev Concrete Viaduct (轨交高架桥 / 磁浮高架梁) deck height!
   const VIADUCT_RAMP_LEN = 220;  // Smooth 3D concrete on/off ramp length transitioning between ground (0) & viaduct deck (44)!
   const SWISS_GRID_COLS = 60;
@@ -76,9 +78,9 @@
     train: 34,     // Segregated SBB Heavy-Rail Corridor Centerline
     trainE: 49,    // Eastbound SBB Heavy-Rail Track (dir > 0, Parallel Doppelspur!)
     ebikeN: 328,
-    busW: 372,     // Westbound Swiss BUS Sub-Lane (dir < 0)
-    bus: 385,
-    busE: 398,     // Eastbound Swiss BUS Sub-Lane (dir > 0)
+    busW: 362,     // Westbound Swiss BUS Sub-Lane (dir < 0, 40px clean clearance vs busE!)
+    bus: 382,
+    busE: 402,     // Eastbound Swiss BUS Sub-Lane (dir > 0)
     tramW: 442,    // Westbound Street TRAM Track (dir < 0, Parallel Doppelgleis!)
     tram: 468,
     tramE: 494,    // Eastbound Street TRAM Track (dir > 0, Parallel Doppelgleis!)
@@ -92,9 +94,9 @@
     train: 34,     // Segregated N-S SBB Heavy-Rail Corridor Centerline
     trainS: 49,    // Southbound SBB Heavy-Rail Track (dir > 0, Parallel Doppelspur!)
     ebikeW: 479,
-    busN: 521,     // Northbound Swiss BUS Sub-Lane (dir < 0)
-    bus: 534,
-    busS: 547,     // Southbound Swiss BUS Sub-Lane (dir > 0)
+    busN: 508,     // Northbound Swiss BUS Sub-Lane (dir < 0, 40px clean clearance vs busS!)
+    bus: 528,
+    busS: 548,     // Southbound Swiss BUS Sub-Lane (dir > 0)
     tramN: 588,    // Northbound Street TRAM Track (dir < 0, Parallel Doppelgleis!)
     tram: 610,
     tramS: 632,    // Southbound Street TRAM Track (dir > 0, Parallel Doppelgleis!)
@@ -7819,6 +7821,19 @@
     return !DISTRICT_BY_CELL[ck] && Boolean(CELL_HIGHWAY_EW[ck] || CELL_HIGHWAY_NS[ck]);
   }
 
+  // Returns true whenever two full continuous countryside highways cross in a 4-way interchange (Autobahnkreuz / 立交桥):
+  // The N-S highway rises smoothly into a True 2-Level Elevated Flyover Overpass (+78px above the E-W highway!)
+  // so crossing motorways NEVER intersect flat on the same plane!
+  function isGradeSeparatedHighwayInterchange(c, r) {
+    if (c < 0 || c >= GRID_COLS || r < 0 || r >= GRID_ROWS) return false;
+    const ck = `${c}_${r}`;
+    if (DISTRICT_BY_CELL[ck] || COUNTRYSIDE_LAKES[ck] || isHighwayTunnelCell(c, r) || isEuropaalleeCorridorCell(c, r)) return false;
+    const conn = getCellRoadConnections(c, r);
+    // True 4-way through-highway crossings are always 2-level grade-separated flyovers (EW lower, NS upper +78px!).
+    // 3-way T-junctions stay single-level (elevated y=44 T-viaduct or ground Kreisel) so branch traffic smoothly turns onto the through highway!
+    return Boolean(conn.connW && conn.connE && conn.connN && conn.connS);
+  }
+
   // Exact Road & Viaduct Connectivity per Cell — eliminates dead-end asphalt/rail stubs into empty lawns and drives smooth ramps!
   function getCellRoadConnections(c, r) {
     if (c < 0 || c >= GRID_COLS || r < 0 || r >= GRID_ROWS) {
@@ -7853,10 +7868,71 @@
     return { isCity, hasEW, hasNS, isElevated, connW, connE, connN, connS, rampW, rampE, rampN, rampS };
   }
 
+  // Dynamic Fleet Track Corridor Registry (Guarantees 100% of EVERY train & tram patrol cell in ALL 38 regions has continuous tracks underneath!)
+  const FLEET_CORRIDOR_MAP = {};
+
+  function registerFleetTrackCorridors(regionKey, fleet) {
+    if (!regionKey || !Array.isArray(fleet)) return fleet;
+    const regWorld = WORLD_REGIONS[regionKey] || ACTIVE_WORLD;
+    const cols = (regWorld && regWorld.cols) || GRID_COLS;
+    const rows = (regWorld && regWorld.rows) || GRID_ROWS;
+    const rec = { ewRail: Object.create(null), nsRail: Object.create(null), ewTram: Object.create(null), nsTram: Object.create(null) };
+    for (let i = 0; i < fleet.length; i++) {
+      const tr = fleet[i];
+      if (!tr) continue;
+      // Snap EVERY ambient train, tram, bus & car onto its exact directional parallel rail/sub-lane!
+      if (!tr._isExpressPlayer) {
+        const laneOff = getLaneOffsetForKind(tr.kind, tr.axis, tr.dir);
+        if (tr.axis === "x") {
+          const rr = Math.max(0, Math.min(rows - 1, Math.floor(tr.z / TILE_H)));
+          tr.z = rr * TILE_H + laneOff;
+        } else {
+          const cc = Math.max(0, Math.min(cols - 1, Math.floor(tr.x / TILE_W)));
+          tr.x = cc * TILE_W + laneOff;
+        }
+      }
+      if (tr.kind !== "train" && tr.kind !== "tram") continue;
+      if (tr.metroLevel === "underground") continue;
+      const halfL = tr.kind === "train" ? 264 : 192;
+      const minP = Math.max(0, (typeof tr.minPos === "number" ? tr.minPos : 0) - halfL);
+      const maxP = (typeof tr.maxPos === "number" ? tr.maxPos : (tr.axis === "x" ? cols * TILE_W : rows * TILE_H)) + halfL;
+      if (tr.axis === "x") {
+        const r = Math.max(0, Math.min(rows - 1, Math.floor(tr.z / TILE_H)));
+        const c0 = Math.max(0, Math.floor(minP / TILE_W));
+        const c1 = Math.min(cols - 1, Math.floor(maxP / TILE_W));
+        for (let c = c0; c <= c1; c++) {
+          const k = `${c}_${r}`;
+          if (tr.kind === "train") rec.ewRail[k] = true;
+          else rec.ewTram[k] = true;
+        }
+      } else {
+        const c = Math.max(0, Math.min(cols - 1, Math.floor(tr.x / TILE_W)));
+        const r0 = Math.max(0, Math.floor(minP / TILE_H));
+        const r1 = Math.min(rows - 1, Math.floor(maxP / TILE_H));
+        for (let r = r0; r <= r1; r++) {
+          const k = `${c}_${r}`;
+          if (tr.kind === "train") rec.nsRail[k] = true;
+          else rec.nsTram[k] = true;
+        }
+      }
+    }
+    FLEET_CORRIDOR_MAP[regionKey] = rec;
+    return fleet;
+  }
+
+  function ensureFleetCorridorsForActiveRegion() {
+    const rid = ACTIVE_REGION_ID || "switzerland";
+    if (!FLEET_CORRIDOR_MAP[rid]) {
+      createOpenWorldTrams(rid);
+    }
+    return FLEET_CORRIDOR_MAP[rid] || null;
+  }
+
   // Exact Heavy-Rail Graph Topology at Junction J(c, r) = (c * TILE_W + 34, r * TILE_H + 34):
   // Determines connected W/E/N/S rail arms, collision-safe curve radii (R = 148 in open countryside, 56..112 near city blocks),
   // and exact straight-track tangent trim distances so L-corners & T-junction stems sweep into natural railway curves with ZERO unnatural 90° crosses!
   function getCellRailTopology(c, r, zones) {
+    zones = zones || (window.ZCR && window.ZCR.ZONES);
     const empty = {
       isCityRail: false,
       armW: false, armE: false, armN: false, armS: false,
@@ -7866,9 +7942,11 @@
       trimW: 0, trimE: 0, trimN: 0, trimS: 0
     };
     if (c < 0 || c >= GRID_COLS || r < 0 || r >= GRID_ROWS) return empty;
+    const fc = ensureFleetCorridorsForActiveRegion();
     const cellEw = (cc, rr) => {
       if (cc < 0 || cc >= GRID_COLS || rr < 0 || rr >= GRID_ROWS) return false;
       const k = `${cc}_${rr}`;
+      if (fc && fc.ewRail[k]) return true;
       const d = DISTRICT_BY_CELL[k];
       if (d) {
         // Real Zürich Europaallee (Zone 2) borders the massive Zürich HB SBB Gleisfeld railway tracks along its entire North edge!
@@ -7880,6 +7958,7 @@
     const cellNs = (cc, rr) => {
       if (cc < 0 || cc >= GRID_COLS || rr < 0 || rr >= GRID_ROWS) return false;
       const k = `${cc}_${rr}`;
+      if (fc && fc.nsRail[k]) return true;
       const d = DISTRICT_BY_CELL[k];
       if (d) return zones && zones[d.zoneId] ? hasSbbHeavyRail(zones[d.zoneId]) : true;
       return Boolean(CELL_NS_RAIL[k]);
@@ -7890,11 +7969,11 @@
     const hasEwHere = cellEw(c, r);
     const hasNsHere = cellNs(c, r);
 
-    const armW = hasEwHere && cellEw(c - 1, r);
+    const armW = hasEwHere && (cellEw(c - 1, r) || Boolean(fc && fc.ewRail[ck]));
     const contE = hasEwHere && cellEw(c + 1, r);
-    const armE = isCityRail || contE;
-    const armN = hasNsHere && cellNs(c, r - 1);
-    const armS = hasNsHere && cellNs(c, r + 1);
+    const armE = isCityRail || contE || Boolean(fc && fc.ewRail[ck]);
+    const armN = hasNsHere && (cellNs(c, r - 1) || Boolean(fc && fc.nsRail[ck]));
+    const armS = hasNsHere && (cellNs(c, r + 1) || Boolean(fc && fc.nsRail[ck]));
     const contS = armS;
 
     const hasTurnES = armE && armS;
@@ -8150,27 +8229,68 @@
     };
   }
 
-  // Exact Continuous 3D Roadway Surface Elevation (wy = 0 in cities/ground roads, smooth 0..44 ramp over 220px, flat wy = 44 on Elevated High Bridges — 100% synced with Curved Swiss Viaducts & L-Turns!)
-  function getOpenWorldRoadElevation(wx, wz) {
+  // Exact Continuous 3D Roadway Surface Elevation (axis-aware for True 2-Level Grade-Separated Highway Flyover Interchanges!):
+  // - Single-corridor elevated viaduct: wy = 0 -> smooth 220px ramp -> wy = 44
+  // - 2-Level Highway Interchange (Autobahnkreuz / 立交桥):
+  //     • E-W Highway (axis === "x"): Lower Level (wy = 0 or 44) passing cleanly UNDER the bridge
+  //     • N-S Highway (axis === "z"): Upper Flyover Overpass rising smoothly to lowerH + 78px OVER the E-W highway!
+  function getOpenWorldRoadElevation(wx, wz, axis = null) {
     const c = Math.floor(wx / TILE_W);
     const r = Math.floor(wz / TILE_H);
     if (c < 0 || c >= GRID_COLS || r < 0 || r >= GRID_ROWS) return 0;
-    if (!isElevatedViaductCell(c, r)) return 0;
+
+    const lx = wx - c * TILE_W;
+    const lz = wz - r * TILE_H;
+    const conn = getCellRoadConnections(c, r);
+    const isElev = conn.isElevated;
+    const isFlyover = isGradeSeparatedHighwayInterchange(c, r);
+    if (!isElev && !isFlyover) return 0;
 
     // 1. Curved 90° L-Turn Elevated Viaduct (O(1) analytic circular-arc elevation!)
     const lTurn = getCountrysideLTurnSpec(c, r);
     if (lTurn) return lTurn.evalElevation(wx, wz);
 
-    const lx = wx - c * TILE_W;
-    const lz = wz - r * TILE_H;
-    const conn = getCellRoadConnections(c, r);
     const rw = getLocalRoadWidthSpec(ACTIVE_REGION_ID);
     const vx0 = rw.viaNsX0;
     const vx1 = rw.viaNsX1;
     const vz0 = rw.viaEwZ0;
     const vz1 = rw.viaEwZ1;
 
-    // 2. Curved Pure Through-Corridor Elevated Viaduct (Swiss A1-A13 & Scenic Bay Area Hills!)
+    // 2. True 2-Level Grade-Separated Highway Flyover Interchange (NS soars +78px OVER EW!)
+    if (isFlyover) {
+      const lowerBase = isElev ? VIADUCT_DECK_H : 0;
+      const evalEW = () => {
+        if (!isElev) return 0;
+        if (conn.rampW && lx < VIADUCT_RAMP_LEN) return VIADUCT_DECK_H * (lx / VIADUCT_RAMP_LEN);
+        if (conn.rampE && TILE_W - lx < VIADUCT_RAMP_LEN) return VIADUCT_DECK_H * ((TILE_W - lx) / VIADUCT_RAMP_LEN);
+        return VIADUCT_DECK_H;
+      };
+      const evalNSFlyover = () => {
+        const upperTop = lowerBase + FLYOVER_CLEARANCE_H;
+        const nStartY = conn.rampN ? 0 : lowerBase;
+        const sStartY = conn.rampS ? 0 : lowerBase;
+        if (lz < FLYOVER_RAMP_LEN) {
+          const u = Math.max(0, Math.min(1, lz / FLYOVER_RAMP_LEN));
+          return nStartY + (upperTop - nStartY) * u;
+        }
+        if (TILE_H - lz < FLYOVER_RAMP_LEN) {
+          const u = Math.max(0, Math.min(1, (TILE_H - lz) / FLYOVER_RAMP_LEN));
+          return sStartY + (upperTop - sStartY) * u;
+        }
+        return upperTop;
+      };
+      if (axis === "z") return evalNSFlyover();
+      if (axis === "x") return evalEW();
+      // Axis-agnostic query (e.g., hero or general ground check): on NS approaches outside EW band, follow NS flyover!
+      if (lx >= vx0 - 6 && lx <= vx1 + 6 && (lz < vz0 - 12 || lz > vz1 + 12)) {
+        return evalNSFlyover();
+      }
+      if (lz >= vz0 && lz <= vz1) return evalEW();
+      if (lx >= vx0 && lx <= vx1) return evalNSFlyover();
+      return 0;
+    }
+
+    // 3. Curved Pure Through-Corridor Elevated Viaduct (Swiss A1-A13 & Scenic Bay Area Hills!)
     if (conn.connW && conn.connE && !conn.connN && !conn.connS) {
       const cv = getCountrysideRoadCurveOffset(c, r, "x", lx);
       const shiftedZ = lz - cv.offset;
@@ -8192,23 +8312,20 @@
       return 0;
     }
 
-    // 3. Multi-Arm 3-Way / 4-Way Elevated Interchange Hub
-    if (lx >= vx0 && lx <= vx1 && lz >= vz0 && lz <= vz1) {
-      return VIADUCT_DECK_H;
-    }
-    if (conn.connW && lx >= 0 && lx < vx0 && lz >= vz0 && lz <= vz1) {
+    // 4. 3-Way Elevated Autobahn T-Viaducts & Single-Arm Stubs (STRICTLY zero elevation on unconnected meadow/lawns!)
+    if (!isElev) return 0;
+    if (lx >= vx0 && lx <= vx1 && lz >= vz0 && lz <= vz1) return VIADUCT_DECK_H;
+    if (conn.connW && lx < vx0 && lz >= vz0 && lz <= vz1) {
       return conn.rampW && lx < VIADUCT_RAMP_LEN ? VIADUCT_DECK_H * (lx / VIADUCT_RAMP_LEN) : VIADUCT_DECK_H;
     }
-    if (conn.connE && lx > vx1 && lx <= TILE_W && lz >= vz0 && lz <= vz1) {
-      const d = TILE_W - lx;
-      return conn.rampE && d < VIADUCT_RAMP_LEN ? VIADUCT_DECK_H * (d / VIADUCT_RAMP_LEN) : VIADUCT_DECK_H;
+    if (conn.connE && lx > vx1 && lz >= vz0 && lz <= vz1) {
+      return conn.rampE && TILE_W - lx < VIADUCT_RAMP_LEN ? VIADUCT_DECK_H * ((TILE_W - lx) / VIADUCT_RAMP_LEN) : VIADUCT_DECK_H;
     }
-    if (conn.connN && lz >= 0 && lz < vz0 && lx >= vx0 && lx <= vx1) {
+    if (conn.connN && lz < vz0 && lx >= vx0 && lx <= vx1) {
       return conn.rampN && lz < VIADUCT_RAMP_LEN ? VIADUCT_DECK_H * (lz / VIADUCT_RAMP_LEN) : VIADUCT_DECK_H;
     }
-    if (conn.connS && lz > vz1 && lz <= TILE_H && lx >= vx0 && lx <= vx1) {
-      const d = TILE_H - lz;
-      return conn.rampS && d < VIADUCT_RAMP_LEN ? VIADUCT_DECK_H * (d / VIADUCT_RAMP_LEN) : VIADUCT_DECK_H;
+    if (conn.connS && lz > vz1 && lx >= vx0 && lx <= vx1) {
+      return conn.rampS && TILE_H - lz < VIADUCT_RAMP_LEN ? VIADUCT_DECK_H * ((TILE_H - lz) / VIADUCT_RAMP_LEN) : VIADUCT_DECK_H;
     }
     return 0;
   }
@@ -8296,17 +8413,50 @@
     const o = opts || {};
     let rx = nextX;
     let rz = nextZ;
-    const prevElev = getOpenWorldRoadElevation(prevX, prevZ);
-    const nextElev = getOpenWorldRoadElevation(rx, rz);
+    const nc = Math.floor(rx / TILE_W);
+    const nr = Math.floor(rz / TILE_H);
+    const flyHere = isGradeSeparatedHighwayInterchange(nc, nr);
+    const prevAxisHint = prevLayer === 2 ? "z" : (o.axis || null);
+    const prevElev = getOpenWorldRoadElevation(prevX, prevZ, prevAxisHint);
+    const nextElev = getOpenWorldRoadElevation(rx, rz, prevAxisHint);
 
     // Explicit teleport/spawn snap (e.g., placing a vehicle directly on a highway cell)
     if (o.forceSnapLayer || Math.hypot(rx - prevX, rz - prevZ) > 120) {
-      const snappedLayer = nextElev >= 4 ? 1 : 0;
+      const snappedLayer = nextElev >= VIADUCT_DECK_H + 24 ? 2 : nextElev >= 4 ? 1 : 0;
       return { x: rx, z: rz, roadLayer: snappedLayer, wy: nextElev > 0 ? nextElev : 0, underViaduct: false, blockedByParapet: false };
     }
 
+    // Upper Level-2 Flyover Overpass (roadLayer === 2): smoothly stay on NS flyover OVER the lower EW highway!
+    if (prevLayer === 2 || (flyHere && prevElev >= (isElevatedViaductCell(nc, nr) ? VIADUCT_DECK_H : 0) + 28)) {
+      const flyElev = getOpenWorldRoadElevation(rx, rz, "z");
+      const rw = getLocalRoadWidthSpec(ACTIVE_REGION_ID);
+      const lx = rx - nc * TILE_W;
+      if (flyHere && (lx < rw.viaNsX0 + 6 || lx > rw.viaNsX1 - 6)) {
+        rx = Math.max(nc * TILE_W + rw.viaNsX0 + 8, Math.min(nc * TILE_W + rw.viaNsX1 - 8, rx));
+      }
+      const nextLayer = flyElev >= (isElevatedViaductCell(nc, nr) ? VIADUCT_DECK_H : 0) + 20 ? 2 : flyElev >= 4 ? 1 : 0;
+      return { x: rx, z: rz, roadLayer: nextLayer, wy: flyElev, underViaduct: false, blockedByParapet: false };
+    }
+
     if (prevLayer === 1) {
-      // Currently ON TOP of the elevated high bridge deck (wy > 0)
+      // Currently ON TOP of the Level-1 elevated viaduct deck (wy > 0)
+      if (flyHere) {
+        // On a 4-way flyover interchange from Level-1: EW stays smoothly on lower deck under the flyover; NS approaches climb to Level-2!
+        const pc = Math.floor(prevX / TILE_W), pr = Math.floor(prevZ / TILE_H);
+        const lz = rz - nr * TILE_H;
+        const rw = getLocalRoadWidthSpec(ACTIVE_REGION_ID);
+        if (lz >= rw.viaEwZ0 - 8 && lz <= rw.viaEwZ1 + 8 && Math.abs(rx - prevX) >= Math.abs(rz - prevZ) * 0.5) {
+          const ewEl = getOpenWorldRoadElevation(rx, rz, "x");
+          return { x: rx, z: rz, roadLayer: ewEl >= 4 ? 1 : 0, wy: ewEl, underViaduct: true, blockedByParapet: false };
+        }
+        const nsEl = getOpenWorldRoadElevation(rx, rz, "z");
+        if (nsEl >= VIADUCT_DECK_H + 20) {
+          return { x: rx, z: rz, roadLayer: 2, wy: nsEl, underViaduct: false, blockedByParapet: false };
+        }
+        if (pc === nc && pr === nr) {
+          return { x: rx, z: rz, roadLayer: 1, wy: nsEl, underViaduct: false, blockedByParapet: false };
+        }
+      }
       if (nextElev === 0 && prevElev >= 14) {
         // Attempting to walk/drive sideways through the solid 44px concrete bridge parapet -> slide along the barrier!
         const tryX = getOpenWorldRoadElevation(rx, prevZ);
@@ -8330,9 +8480,9 @@
     }
 
     // Currently ON GROUND LEVEL (roadLayer === 0)
-    // 1. Entering a sloped concrete on-ramp mouth cleanly (gradual elevation step <= 12px from ground)!
-    if (nextElev > 0 && nextElev <= 18 && prevElev <= 18 && Math.abs(nextElev - prevElev) <= 12) {
-      const climbedLayer = nextElev >= 4 ? 1 : 0;
+    // 1. Entering a sloped concrete on-ramp mouth cleanly (gradual elevation step <= 14px from ground)!
+    if (nextElev > 0 && nextElev <= 22 && prevElev <= 22 && Math.abs(nextElev - prevElev) <= 14) {
+      const climbedLayer = nextElev >= 4 ? (flyHere && nextElev >= 18 ? 2 : 1) : 0;
       return { x: rx, z: rz, roadLayer: climbedLayer, wy: nextElev, underViaduct: false, blockedByParapet: false };
     }
 
@@ -9084,7 +9234,9 @@
     const isVanGranville  = vanSubId === "granville";
     const isVanCoalHarbour = vanSubId === "coal_harbour";
     const isVanYaletown   = vanSubId === "yaletown";
-    const nwZ = isAir ? oz + 122 : isEurpGleisfeld ? oz + 108 : isRailC ? oz + 114 : oz + 66;
+    const distCk = `${dist.col}_${dist.row}`;
+    const hasEwRailHere = isRailC || Boolean(CELL_EW_RAIL[distCk] || CELL_EW_RAIL[`${dist.col - 1}_${dist.row}`] || CELL_EW_RAIL[`${dist.col + 1}_${dist.row}`]);
+    const nwZ = isAir ? oz + 122 : isEurpGleisfeld ? oz + 108 : hasEwRailHere ? oz + 114 : oz + 66;
     const nwD = oz + 270 - nwZ;
     if (isOerlikonSkyline) {
       // BAHNHOF OERLIKON NW (Right beside SBB Tracks!): 2 Separate Freestanding 80m High-Rise Towers — FRANKLINTURM (West) & ANDREASTURM (East, houses [E] entrance!) with 78px walkable alley (+6px 45° Iso sky slit)!
@@ -9178,13 +9330,15 @@
         hasDoor: true
       });
     }
-    // NE Block (holds Iconic City Landmark & Flight Terminal / Station entrance at ox+976, oz+270; backs directly onto Rail Platform / Europaallee SBB Gleisfeld!)
+    // NE Block (holds Iconic City Landmark & Flight Terminal / Station entrance at ox+976, oz+270; pushed cleanly south of oz+106 on rail corridors so sweeping R=136px trains NEVER clip station walls!)
+    const neZ = isAir ? oz + 96 : isEurpGleisfeld ? oz + 108 : hasEwRailHere ? oz + 106 : oz + 66;
+    const neD = oz + 270 - neZ;
     blocks.push({
       id: `${dist.col}_${dist.row}_ne`,
       x: ox + 856,
-      z: isAir ? oz + 96 : isEurpGleisfeld ? oz + 108 : oz + 66,
+      z: neZ,
       w: 388,
-      d: isAir ? 174 : isEurpGleisfeld ? 162 : 204,
+      d: neD,
       h: hProf.ne,
       tier: hProf.tier,
       approxMeters: hProf.approxMeters,
@@ -9703,7 +9857,34 @@
     return out;
   }
 
-  // Smooth Sliding AABB + Circular Collision Around All Nearby 3D City Blocks, Countryside Buildings, Traffic Islands (Verkehrsinseln) & Roundabouts (Kreisel)!
+  // Live heavy-rail train snapshot updated every tick so collision & 3D boom gates stay 100% synced!
+  let LIVE_HEAVY_TRAINS = [];
+
+  function isHeavyRailCrossingClosed(c, r, railKind, trainsOpt) {
+    const trList = Array.isArray(trainsOpt) ? trainsOpt : LIVE_HEAVY_TRAINS;
+    if (!trList || trList.length === 0) return false;
+    if (ACTIVE_WORLD && ACTIVE_WORLD.id === "city_24") return false;
+    if (railKind === "ew_rail") {
+      const crossX = c * TILE_W + 640;
+      const crossZ = r * TILE_H + 34;
+      for (let i = 0; i < trList.length; i++) {
+        const tr = trList[i];
+        if (!tr || tr.kind !== "train") continue;
+        if (Math.abs(tr.z - crossZ) < 82 && Math.abs(tr.x - crossX) < 490) return true;
+      }
+      return false;
+    }
+    const crossX = c * TILE_W + 34;
+    const crossZ = r * TILE_H + 520;
+    for (let i = 0; i < trList.length; i++) {
+      const tr = trList[i];
+      if (!tr || tr.kind !== "train") continue;
+      if (Math.abs(tr.x - crossX) < 82 && Math.abs(tr.z - crossZ) < 490) return true;
+    }
+    return false;
+  }
+
+  // Smooth Sliding AABB + Circular Collision Around All Nearby 3D City Blocks, Countryside Buildings, Fenced Heavy-Rail Tracks, Active Crossing Gates, Traffic Islands & Roundabouts!
   function resolveOpenWorldBuildingCollision(prevX, prevZ, nextX, nextZ, zones, pad = 24, opts = null) {
     if (ACTIVE_WORLD && ACTIVE_WORLD.isSpecialArena && ACTIVE_WORLD.arenaCfg) {
       const ac = ACTIVE_WORLD.arenaCfg;
@@ -9776,6 +9957,38 @@
           const ruralBlocks = getCountrysideBuildingBlocks(c, r, zones);
           for (const rb of ruralBlocks) {
             resolveBox(rb.x - pad, rb.x + rb.w + pad, rb.z - pad, rb.z + rb.d + pad);
+          }
+        }
+        // Solid Heavy-Rail Track Safety Fences & Automated Level-Crossing Boom Barriers (Cars & Humans NEVER cross fenced train tracks or closed crossing gates!)
+        const onElevRoad = Boolean(opts && (opts.roadLayer || 0) >= 1);
+        if (airY < 26 && !onElevRoad && (!ACTIVE_WORLD || ACTIVE_WORLD.id !== "city_24")) {
+          const rt = getCellRailTopology(c, r);
+          const railPad = Math.min(pad, 14);
+          if (rt && (rt.armW || rt.armE || rt.contE)) {
+            const cOx = c * TILE_W;
+            const cOz = r * TILE_H;
+            const bedMaxZ = cOz + (isEuropaalleeCorridorCell(c, r) ? 106 : 68) + railPad;
+            // Fenced EW Heavy-Rail Tracks West & East of the N-S Street Level Crossing (422..858)
+            resolveBox(cOx, cOx + 422, cOz - railPad, bedMaxZ);
+            resolveBox(cOx + 858, cOx + TILE_W, cOz - railPad, bedMaxZ);
+            // Active Level-Crossing Boom Gate closes the N-S Street Crossing while a train approaches/passes!
+            if (isHeavyRailCrossingClosed(c, r, "ew_rail")) {
+              resolveBox(cOx + 422, cOx + 858, cOz - railPad, bedMaxZ);
+            }
+          }
+          if (rt && (rt.armN || rt.armS || rt.contS)) {
+            const cOx = c * TILE_W;
+            const cOz = r * TILE_H;
+            const isApRail = Boolean(dist && zones && zones[dist.zoneId] && isAirportDistrictCell(dist, zones[dist.zoneId]));
+            const maxRailZ = isApRail ? cOz + 514 : cOz + TILE_H;
+            const bedMaxX = cOx + 68 + railPad;
+            // Fenced NS Heavy-Rail Tracks North & South of the E-W Avenue Level Crossing (268..740)
+            resolveBox(cOx - railPad, bedMaxX, cOz, Math.min(maxRailZ, cOz + 268));
+            if (!isApRail) resolveBox(cOx - railPad, bedMaxX, cOz + 740, maxRailZ);
+            // Active Level-Crossing Boom Gate closes the E-W Avenue Crossing while a train approaches/passes!
+            if (isHeavyRailCrossingClosed(c, r, "ns_rail")) {
+              resolveBox(cOx - railPad, bedMaxX, cOz + 268, Math.min(maxRailZ, cOz + 740));
+            }
           }
         }
         // Solid 3D Swiss Traffic Islands, Bollards & Roundabout Central Islands (jumping high >= 22 clears low curbs!)
@@ -10572,11 +10785,11 @@
           bellCooldown: 0
         }
       ];
-      return shFleet;
+      return registerFleetTrackCorridors(reg, shFleet);
     }
     if (targetWorld && targetWorld.isBeijingMetro) {
       // === BEIJING METROPOLITAN MULTI-MODAL TRANSIT FLEET (2 AIRPORT EXPRESSES, S1 MAGLEV, FUXING HSR, SUBWAY L1/L2/L4/L10/L13, BUS 1 & TAXIS!) ===
-      return [
+      const bjFleet = [
         {
           id: "bj_aex", kind: "train", subKind: "city_metro", metroLevel: "elevated",
           agency: "BJ-AIR", network: "AEX", lineNum: "AEX", name: "CAPITAL AIRPORT EXPRESS 首都机场线 (PEK)",
@@ -10658,6 +10871,7 @@
           dir: 1, speed: 4.8, waitTimer: 0, atStationStop: false, bellCooldown: 0
         }
       ];
+      return registerFleetTrackCorridors(reg, bjFleet);
     }
     if (targetWorld && targetWorld.worldCity) {
       const cfg = targetWorld.worldCity;
@@ -10820,7 +11034,7 @@
           bellCooldown: 0
         });
       }
-      return fleet;
+      return registerFleetTrackCorridors(reg, fleet);
     }
     if (reg === "bay_area") {
       const B = (id) => BAY_AREA_WORLD.districtByZone[id];
@@ -11187,7 +11401,7 @@
           v.x = c * TILE_W + laneOff;
         }
       }
-      return bayFleet;
+      return registerFleetTrackCorridors(reg, bayFleet);
     }
 
     const D = (id) => SWISS_WORLD.districtByZone[id];
@@ -11670,26 +11884,26 @@
         v.x = col * TILE_W + getLaneOffsetForKind(v.kind, "z", v.dir);
       }
     }
-    return fleet;
+    return registerFleetTrackCorridors(reg, fleet);
   }
 
-  // --- SWISS STREET SAFETY & ANTI-COLLISION ENGINE (PARALLEL DOUBLE-TRACKS + ZERO RUNNING OVER PEOPLE + ZERO CRASHES!) ---
+  // --- SWISS STREET SAFETY & ANTI-COLLISION ENGINE (EXACT 3D HULL DIMENSIONS — ZERO T-BONES, ZERO CAR-TRAM OVERLAPS!) ---
   function getVehicleFootprint(tr) {
     const k = (tr && tr.kind) || "tram";
     const isX = !tr || tr.axis === "x";
-    let halfLen = 196;
-    let halfWid = 14;
-    let brakeAhead = 74;
+    let halfLen = 192;
+    let halfWid = 17.5;
+    let brakeAhead = 78;
     let prio = 4;
     if (k === "train") {
       halfLen = 264;
-      halfWid = 13;
-      brakeAhead = 72;
+      halfWid = 19.5;
+      brakeAhead = 78;
       prio = 5;
     } else if (k === "bus") {
       halfLen = 88;
-      halfWid = 12;
-      brakeAhead = 68;
+      halfWid = 17;
+      brakeAhead = 72;
       prio = 3;
     } else if (k === "car") {
       halfLen = 56;
@@ -11717,7 +11931,7 @@
     if (getShanghaiMetroElevationAt(tr.x, tr.z, tr)) return false;
     const fp = getVehicleFootprint(tr);
     const latMargin = fp.halfWid + 18;
-    const trElev = tr.kind === "train" ? 0 : getOpenWorldRoadElevation(tr.x, tr.z);
+    const trElev = tr.kind === "train" ? 0 : getOpenWorldRoadElevation(tr.x, tr.z, tr.axis);
     const checkPerson = (px, pz, py, pWy, npcRef, nudgeThreshold) => {
       if ((py || 0) >= 28) return false;
       // Separate vertical layers: elevated bridge traffic never brakes for ground walkers 44px below (and vice versa!)
@@ -11755,17 +11969,70 @@
     return false;
   }
 
-  function hasVehicleConflict(tr, trIdx, moveAxis, moveDir, stepDist, allTrams) {
-    // Active deadlock-release grace allows a stalled vehicle to cleanly clear the crossing without re-locking!
-    if ((tr.clearCrossingGrace || 0) > 0) return false;
+  // === EXACT 2D ORIENTED BOUNDING BOX (SAT) VEHICLE COLLISION CHECKER ===
+  // Guarantees ZERO vehicle-to-vehicle, car-to-tram, car-to-bus, or roundabout overlap!
+  function vehiclesOBBOverlap(ax, az, aAng, aHL, aHW, bx, bz, bAng, bHL, bHW, pad = 6) {
+    const dx = bx - ax;
+    const dz = bz - az;
+    const maxR = aHL + aHW + bHL + bHW + pad * 2;
+    if (dx * dx + dz * dz > maxR * maxR) return false;
+    const ac = Math.cos(aAng), as = Math.sin(aAng);
+    const bc = Math.cos(bAng), bs = Math.sin(bAng);
+    const aL = aHL + pad, aW = aHW + pad;
+    const bL = bHL + pad, bW = bHW + pad;
+    const axes = [
+      [ac, as],
+      [-as, ac],
+      [bc, bs],
+      [-bs, bc]
+    ];
+    for (let i = 0; i < 4; i++) {
+      const ux = axes[i][0], uz = axes[i][1];
+      const dist = Math.abs(dx * ux + dz * uz);
+      const rA = Math.abs(ac * ux + as * uz) * aL + Math.abs(-as * ux + ac * uz) * aW;
+      const rB = Math.abs(bc * ux + bs * uz) * bL + Math.abs(-bs * ux + bc * uz) * bW;
+      if (dist > rA + rB) return false;
+    }
+    return true;
+  }
+
+  function hasVehicleConflict(tr, trIdx, moveAxis, moveDir, stepDist, allTrams, civs = null) {
     const fpA = getVehicleFootprint(tr);
     const shElA = getShanghaiMetroElevationAt(tr.x, tr.z, tr);
-    const elevA = shElA ? shElA.altY : tr.kind === "train" ? 0 : getOpenWorldRoadElevation(tr.x, tr.z);
+    const elevA = shElA ? shElA.altY : tr.kind === "train" ? 0 : getOpenWorldRoadElevation(tr.x, tr.z, moveAxis);
     const nx = tr.x + (moveAxis === "x" ? moveDir * stepDist : 0);
     const nz = tr.z + (moveAxis === "z" ? moveDir * stepDist : 0);
+    const trAng = moveAxis === "x" ? (moveDir >= 0 ? 0 : Math.PI) : (moveDir >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
     const pad = 16;
 
-    // Lookahead bounding box extending brakeAhead in front of tr's nose
+    // 0. Street Trams, Buses & PostAuto MUST ALWAYS yield to any civilian car/van physically ahead in their path (EXACT 3D OBB — NEVER ram or clip a car/van!)
+    if (tr.kind !== "train" && Array.isArray(civs)) {
+      const lookX = nx + (moveAxis === "x" ? moveDir * 10 : 0);
+      const lookZ = nz + (moveAxis === "z" ? moveDir * 10 : 0);
+      const lookHL = fpA.halfLen + 14;
+      const trPhysHW = fpA.halfWid;
+      for (let ci = 0; ci < civs.length; ci++) {
+        const cv = civs[ci];
+        if (!cv || cv.kind === "cyclist") continue;
+        if (Math.abs(elevA - (cv.altY || 0)) >= 22) continue;
+        // Parallel same-axis cars in separate adjacent lanes (e.g., busE vs carE) glide cleanly past each other!
+        if (cv.mode === "lane" && cv.axis === moveAxis) {
+          const latGap = moveAxis === "x" ? Math.abs(cv.z - tr.z) : Math.abs(cv.x - tr.x);
+          if (latGap >= fpA.halfWid + 20) continue;
+        }
+        const relFwd = moveAxis === "x" ? (cv.x - tr.x) * moveDir : (cv.z - tr.z) * moveDir;
+        if (relFwd < -(fpA.halfLen + 56)) continue;
+        const cvAng = typeof cv.angle === "number" ? cv.angle : (cv.axis === "x" ? (cv.dir >= 0 ? 0 : Math.PI) : (cv.dir >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5));
+        const isCvVan = String(cv.kind || "").startsWith("van");
+        const cvHL = isCvVan ? 53.5 : 48.5;
+        const cvHW = isCvVan ? 16.0 : 15.2;
+        if (vehiclesOBBOverlap(lookX, lookZ, trAng, lookHL, trPhysHW, cv.x, cv.z, cvAng, cvHL, cvHW, 3.5)) {
+          return true;
+        }
+      }
+    }
+
+    // Lookahead bounding box extending brakeAhead in front of tr's nose (STRICT INTERLOCKING — NEVER ghost through another tram/bus!)
     const minAX = nx - fpA.halfX - pad - (moveAxis === "x" && moveDir < 0 ? fpA.brakeAhead : 0);
     const maxAX = nx + fpA.halfX + pad + (moveAxis === "x" && moveDir > 0 ? fpA.brakeAhead : 0);
     const minAZ = nz - fpA.halfZ - pad - (moveAxis === "z" && moveDir < 0 ? fpA.brakeAhead : 0);
@@ -11778,102 +12045,93 @@
       if ((tr.kind === "train") !== (other.kind === "train")) continue;
       // Separate vertical layers (high bridge vs ground road vs underground subway tunnel) never conflict!
       const shElB = getShanghaiMetroElevationAt(other.x, other.z, other);
-      const elevB = shElB ? shElB.altY : other.kind === "train" ? 0 : getOpenWorldRoadElevation(other.x, other.z);
+      const elevB = shElB ? shElB.altY : other.kind === "train" ? 0 : getOpenWorldRoadElevation(other.x, other.z, other.axis);
       if (Math.abs(elevA - elevB) >= 22) continue;
 
+      const fpB = getVehicleFootprint(other);
       // Same-axis vehicles on SEPARATE parallel double-tracks (trainW vs trainE, tramW vs tramE, busW vs busE, carW vs carE) glide cleanly past each other with ZERO stops!
       if (other.axis === moveAxis) {
         const lateralGap = moveAxis === "x" ? Math.abs(other.z - tr.z) : Math.abs(other.x - tr.x);
-        if (lateralGap >= 20) continue;
+        if (lateralGap >= fpA.halfWid + fpB.halfWid + 3) continue;
       }
-      const fpB = getVehicleFootprint(other);
+      const otherAng = other.axis === "x" ? (other.dir >= 0 ? 0 : Math.PI) : (other.dir >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+
+      // 1. STRICT PERPENDICULAR 4-WAY INTERSECTION INTERLOCKING (MATHEMATICALLY IMPOSSIBLE FOR TWO TRAMS TO T-BONE INTO A '+' CROSS!)
+      if (other.axis !== moveAxis) {
+        const crossX = moveAxis === "x" ? other.x : tr.x;
+        const crossZ = moveAxis === "x" ? tr.z : other.z;
+        const progA = (moveAxis === "x" ? (tr.x - crossX) : (tr.z - crossZ)) * moveDir;
+        const progB = (other.axis === "x" ? (other.x - crossX) : (other.z - crossZ)) * other.dir;
+        const clearA = fpA.halfLen + fpB.halfWid + 20;
+        const clearB = fpB.halfLen + fpA.halfWid + 20;
+        // Already completely cleared the intersection moving away -> keep exiting freely!
+        if (progA > clearA) continue;
+        // Far away from the crossing -> no conflict yet!
+        if (progA < -(clearA + fpA.brakeAhead + 32)) continue;
+        // Other vehicle is far away from the crossing -> we can proceed cleanly!
+        if (Math.abs(progB) > clearB + fpB.brakeAhead + 28) continue;
+
+        const otherInCrossing = Math.abs(progB) <= clearB;
+        const iAmBeforeCrossing = progA < -(fpA.halfLen + fpB.halfWid + 4);
+        const wouldOverlap = vehiclesOBBOverlap(nx, nz, trAng, fpA.halfLen + 4, fpA.halfWid, other.x, other.z, otherAng, fpB.halfLen + 4, fpB.halfWid, 4);
+
+        // HARD PHYSICAL INTERLOCK: NEVER advance nose-first into another tram/bus's hull!
+        if (wouldOverlap) {
+          // Only allow an already-past vehicle (progA > 12) OR the leader of a pre-spawned intersection entanglement to pull clear!
+          const alreadyEntangled = vehiclesOBBOverlap(tr.x, tr.z, trAng, fpA.halfLen + 4, fpA.halfWid, other.x, other.z, otherAng, fpB.halfLen + 4, fpB.halfWid, 4);
+          if ((progA > 12 && progA > progB) || (alreadyEntangled && (progA > progB + 1 || (Math.abs(progA - progB) <= 1 && trIdx < oi)))) continue;
+          return true;
+        }
+        // If the other vehicle is ALREADY occupying the crossing zone, any approaching tram/bus MUST halt cleanly outside!
+        if (otherInCrossing && iAmBeforeCrossing) {
+          return true;
+        }
+        // Both approaching the same crossing from outside -> strict deterministic right-of-way (only ONE enters, zero mutual deadlock!)
+        const otherApproaching = progB < clearB && progB > -(clearB + fpB.brakeAhead + 18);
+        if (iAmBeforeCrossing && otherApproaching) {
+          const iHavePriority = fpA.prio > fpB.prio || (fpA.prio === fpB.prio && (progA > progB + 18 || (Math.abs(progA - progB) <= 18 && trIdx < oi)));
+          if (!iHavePriority) return true;
+        }
+        continue;
+      }
+
+      // 2. SAME-AXIS FOLLOWING / HEAD-ON PROTECTION
       const minBX = other.x - fpB.halfX - 10;
       const maxBX = other.x + fpB.halfX + 10;
       const minBZ = other.z - fpB.halfZ - 10;
       const maxBZ = other.z + fpB.halfZ + 10;
-
-      // Only yield to vehicles that are actually ahead (or overlapping our path), never strictly behind our tail!
       const relFwd = moveAxis === "x" ? (other.x - tr.x) * moveDir : (other.z - tr.z) * moveDir;
       if (relFwd < -(fpA.halfLen + fpB.halfLen * 0.5)) continue;
-
       const overlapsLookahead = maxAX > minBX && minAX < maxBX && maxAZ > minBZ && minAZ < maxBZ;
       if (!overlapsLookahead) continue;
 
-      // Strict priority tie-breaker when BOTH vehicles are genuinely mutually stalled (NEVER plow through a moving vehicle!)
-      const iHavePriority = fpA.prio > fpB.prio || (fpA.prio === fpB.prio && trIdx < oi);
-      const bothMutuallyStalled = Boolean(
-        (tr.vehYieldTicks || 0) >= 6 && other.blockedByVehicle && (other.vehYieldTicks || 0) >= 6
-      );
-      const otherInOurLane =
-        moveAxis === "x"
-          ? Math.abs(other.z - tr.z) < fpA.halfZ + fpB.halfZ - 2
-          : Math.abs(other.x - tr.x) < fpA.halfX + fpB.halfX - 2;
-
-      // Check whether the other vehicle is ALREADY physically touching our immediate body footprint (crisp 2px margin!)
-      const immediateOverlap =
-        nx + fpA.halfX + 2 > other.x - fpB.halfX &&
-        nx - fpA.halfX - 2 < other.x + fpB.halfX &&
-        nz + fpA.halfZ + 2 > other.z - fpB.halfZ &&
-        nz - fpA.halfZ - 2 < other.z + fpB.halfZ;
-
-      if (immediateOverlap) {
-        if (bothMutuallyStalled && iHavePriority) {
-          tr.clearCrossingGrace = 36;
-          continue;
-        }
-        const otherAlreadyInside = relFwd > 10 && otherInOurLane;
-        if (otherAlreadyInside || !iHavePriority) {
-          return true;
-        }
-        continue;
-      }
-
-      // Crossing / Following Lookahead:
-      // 1. Same axis ahead -> trailing vehicle brakes smoothly behind leading vehicle (with head-on & stalled-leader anti-deadlock!)
-      if (other.axis === moveAxis) {
-        if (relFwd > 0) {
-          if (other.dir === -moveDir) {
-            // Head-on on same single track: lower-priority ambient vehicle shifts to its opposite parallel track & reverses!
-            if (!tr._isExpressPlayer && (tr.vehYieldTicks || 0) > 14) {
-              tr.dir = -tr.dir;
-              const tileCoord = moveAxis === "x" ? Math.floor(tr.z / TILE_H) * TILE_H : Math.floor(tr.x / TILE_W) * TILE_W;
-              const oppOff = getLaneOffsetForKind(tr.kind, moveAxis, tr.dir);
-              if (moveAxis === "x") tr.z = tileCoord + oppOff;
-              else tr.x = tileCoord + oppOff;
-              tr.vehYieldTicks = 0;
-              return false;
-            }
-            if (!other._isExpressPlayer && tr._isExpressPlayer) {
-              other.dir = moveDir;
-              other.waitTimer = 0;
-              if (moveAxis === "x") other.x += moveDir * 28;
-              else other.z += moveDir * 28;
-            }
-          } else if ((tr.vehYieldTicks || 0) > 36 && (other.waitTimer || 0) > 8 && !other._isExpressPlayer) {
-            // If leading ambient vehicle is idling at a station while another vehicle waits behind it, nudge departure cleanly!
-            other.waitTimer = 4;
+      if (relFwd > 0) {
+        if (other.dir === -moveDir) {
+          if (!tr._isExpressPlayer && (tr.vehYieldTicks || 0) > 14) {
+            tr.dir = -tr.dir;
+            const tileCoord = moveAxis === "x" ? Math.floor(tr.z / TILE_H) * TILE_H : Math.floor(tr.x / TILE_W) * TILE_W;
+            const oppOff = getLaneOffsetForKind(tr.kind, moveAxis, tr.dir);
+            if (moveAxis === "x") tr.z = tileCoord + oppOff;
+            else tr.x = tileCoord + oppOff;
+            tr.vehYieldTicks = 0;
+            return false;
           }
-          return true;
+          if (!other._isExpressPlayer && tr._isExpressPlayer) {
+            other.dir = moveDir;
+            other.waitTimer = 0;
+            if (moveAxis === "x") other.x += moveDir * 28;
+            else other.z += moveDir * 28;
+          }
+        } else if ((tr.vehYieldTicks || 0) > 36 && (other.waitTimer || 0) > 8 && !other._isExpressPlayer) {
+          other.waitTimer = 4;
         }
-        continue;
-      }
-      // 2. Perpendicular 4-way crossing -> yield if other is occupying our centerline OR has higher Swiss right-of-way (Tram > Bus > Car > E-Bike);
-      //    break any mutual stall smoothly by granting continuous crossing clearance to the higher-priority vehicle!
-      if (otherInOurLane) {
-        if (bothMutuallyStalled && iHavePriority) {
-          tr.clearCrossingGrace = 36;
-          continue;
-        }
-        return true;
-      }
-      if (!iHavePriority) {
         return true;
       }
     }
     return false;
   }
 
-  function updateOpenWorldTrams(trams, player, audio, expressRide, enemies, summons) {
+  function updateOpenWorldTrams(trams, player, audio, expressRide, enemies, summons, civs = null) {
     if (!Array.isArray(trams)) return;
     // Dynamic plaza stops across the entire 13x9 Swiss grid (ONLY pause at actual Swiss city cells, cruise nonstop through countryside!)
     const ewStops = [];
@@ -11883,11 +12141,13 @@
       railEwStops.push(c * TILE_W + STATION_DOOR_OX);
     }
     const nsStops = [];
+    const nsTramStops = [];
     const railNsStops = [];
     for (let r = 0; r < GRID_ROWS; r++) {
-      // Dry North-West sidewalk Haltestelle stop (oz + 248) so every N-S tram/bus halts on dry street curb, NEVER on a lake bridge!
-      nsStops.push(r * TILE_H + 248);
-      railNsStops.push(r * TILE_H + LANE_EW.train);
+      // Dry North-West Haltestelle stops strictly CLEAR of the EW Bus/Tram/Car lanes AND EW SBB Heavy-Rail Corridor!
+      nsStops.push(r * TILE_H + 245);
+      nsTramStops.push(r * TILE_H + 165);
+      railNsStops.push(r * TILE_H + 345);
     }
 
     for (let ti = 0; ti < trams.length; ti++) {
@@ -11908,6 +12168,7 @@
         if (!tr._isExpressPlayer) {
           // Ambient straight-corridor vehicles ALWAYS stay aligned to their axis (never skewed by terminus return-track lane shift!)
           tr.heading = straightH;
+          tr.renderHeading = straightH;
           tr.trail = [{ x: tr.x, z: tr.z, h: straightH }];
           return;
         }
@@ -11925,7 +12186,7 @@
             let dh = targetH - tr.heading;
             while (dh > Math.PI) dh -= Math.PI * 2;
             while (dh < -Math.PI) dh += Math.PI * 2;
-            const maxStep = 0.24;
+            const maxStep = 0.28;
             tr.heading += Math.max(-maxStep, Math.min(maxStep, dh));
             if (!Array.isArray(tr.trail)) tr.trail = [];
             if (!lastPt || Math.hypot(tr.x - lastPt.x, tr.z - lastPt.z) >= 10) {
@@ -11936,6 +12197,7 @@
         } else if (typeof tr.heading !== "number") {
           tr.heading = straightH;
         }
+        tr.renderHeading = tr.heading;
       };
 
       // Chartered Point-to-Point Real Ride along Real Swiss Highway & SBB Corridor Waypoints!
@@ -12101,17 +12363,25 @@
             continue;
           }
           tr.personYieldTicks = 0;
-          if (hasVehicleConflict(tr, ti, moveAxis, moveDir, stepDist, trams)) {
+          if (hasVehicleConflict(tr, ti, moveAxis, moveDir, stepDist, trams, civs)) {
             tr.blockedByVehicle = true;
             tr.vehYieldTicks = (tr.vehYieldTicks || 0) + 1;
-            // If an ambient vehicle stalls ahead of a chartered player express ride for >0.35s, dispatch it smoothly past the crossing!
-            if (tr.vehYieldTicks > 20) {
+            // If an ambient vehicle or car stalls ahead of a chartered player express ride, dispatch/yield it cleanly out of the crossing!
+            if (tr.vehYieldTicks > 10) {
               for (const other of trams) {
                 if (!other || other.id === tr.id || other._isExpressPlayer) continue;
                 if (Math.hypot(other.x - tr.x, other.z - tr.z) < 520) {
                   other.waitTimer = 0;
                   if (other.axis === "x") other.x += (other.dir || 1) * 42;
                   else other.z += (other.dir || 1) * 42;
+                }
+              }
+              if (Array.isArray(civs)) {
+                for (let ci = civs.length - 1; ci >= 0; ci--) {
+                  const cv = civs[ci];
+                  if (cv && Math.hypot(cv.x - tr.x, cv.z - tr.z) < 280) {
+                    civs.splice(ci, 1);
+                  }
                 }
               }
             }
@@ -12144,7 +12414,9 @@
       const worldCap = tr.axis === "x" ? WORLD_W - 260 : WORLD_H - 260;
       const minAxisPos = typeof tr.minPos === "number" ? tr.minPos : 220;
       const maxAxisPos = typeof tr.maxPos === "number" ? Math.min(worldCap, tr.maxPos) : worldCap;
-      const axisStops = isRailTrain ? (tr.axis === "x" ? railEwStops : railNsStops) : tr.axis === "x" ? ewStops : nsStops;
+      const axisStops = isRailTrain
+        ? (tr.axis === "x" ? railEwStops : railNsStops)
+        : tr.axis === "x" ? ewStops : (tr.kind === "tram" ? nsTramStops : nsStops);
       const shouldStopAtPlazas = tr.kind === "tram" || tr.kind === "train" || tr.kind === "bus";
 
       // Smooth approaching-stop deceleration easing (brisk electric-motor torque out of crossings & stops, gentle glide into Haltestellen!)
@@ -12184,12 +12456,11 @@
       tr.personYieldTicks = 0;
 
       // SAFETY CHECK 2: NEVER collide with or overlap another tram, bus, car, train, or e-bike — AND never deadlock permanently!
-      if (hasVehicleConflict(tr, ti, tr.axis, tr.dir, spd, trams)) {
+      if (hasVehicleConflict(tr, ti, tr.axis, tr.dir, spd, trams, civs)) {
         tr.blockedByVehicle = true;
         tr.braking = true;
         tr.vehYieldTicks = (tr.vehYieldTicks || 0) + 1;
-        // Anti-Deadlock Watchdog: NEVER plow into a moving vehicle!
-        // Only intervene if a blocking ambient vehicle is ITSELF stopped (waitTimer > 0 or mutually blockedByVehicle) for >= 45 ticks -> dispatch the BLOCKER smoothly out of the crossing!
+        // Anti-Deadlock Watchdog: NEVER ghost through a moving vehicle — ONLY wake an idling stopped blocker!
         if (tr.vehYieldTicks >= 45) {
           for (let oi = 0; oi < trams.length; oi++) {
             const other = trams[oi];
@@ -12200,16 +12471,6 @@
                 other.waitTimer = 0;
                 other.atStationStop = false;
               }
-              if (other.blockedByVehicle && (other.vehYieldTicks || 0) >= 24) {
-                // True mutual deadlock -> release the higher-priority / lower-index vehicle cleanly!
-                const fpA = getVehicleFootprint(tr);
-                const fpB = getVehicleFootprint(other);
-                const winner = fpA.prio > fpB.prio || (fpA.prio === fpB.prio && ti < oi) ? tr : other;
-                winner.clearCrossingGrace = 56;
-                winner.waitTimer = 0;
-                winner.vehYieldTicks = 0;
-                winner.blockedByVehicle = false;
-              }
             }
           }
         }
@@ -12217,25 +12478,61 @@
       }
       tr.vehYieldTicks = 0;
 
+      const isTerminusSwitchClear = (candX, candZ, nextAxis, nextDir) => {
+        const fpT = getVehicleFootprint(tr);
+        const tAng = nextAxis === "x" ? (nextDir >= 0 ? 0 : Math.PI) : (nextDir >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+        for (let oi = 0; oi < trams.length; oi++) {
+          const other = trams[oi];
+          if (!other || other.id === tr.id) continue;
+          if ((tr.kind === "train") !== (other.kind === "train")) continue;
+          const fpO = getVehicleFootprint(other);
+          const oAng = other.axis === "x" ? (other.dir >= 0 ? 0 : Math.PI) : (other.dir >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+          if (vehiclesOBBOverlap(candX, candZ, tAng, fpT.halfLen, fpT.halfWid, other.x, other.z, oAng, fpO.halfLen, fpO.halfWid, 6)) {
+            return false;
+          }
+        }
+        if (tr.kind === "train" || !Array.isArray(civs)) return true;
+        for (let ci = 0; ci < civs.length; ci++) {
+          const cv = civs[ci];
+          if (!cv || cv.kind === "cyclist") continue;
+          const isCvVan = String(cv.kind || "").startsWith("van");
+          const cvAng = typeof cv.angle === "number" ? cv.angle : 0;
+          if (vehiclesOBBOverlap(candX, candZ, tAng, fpT.halfLen, fpT.halfWid, cv.x, cv.z, cvAng, isCvVan ? 53.5 : 48.5, isCvVan ? 16.0 : 15.2, 4)) {
+            return false;
+          }
+        }
+        return true;
+      };
+
       if (tr.axis === "x") {
         const prev = tr.x;
         tr.x += tr.dir * spd;
         if (tr.x >= maxAxisPos) {
           tr.x = maxAxisPos;
-          tr.dir = -1;
           const curRow = Math.max(0, Math.min(GRID_ROWS - 1, Math.floor(tr.z / TILE_H)));
-          tr.z = curRow * TILE_H + getLaneOffsetForKind(tr.kind, "x", tr.dir);
-          const atCityTerm = Boolean(shouldStopAtPlazas && getExactCityCellAt(tr.x, tr.z));
-          tr.atStationStop = atCityTerm;
-          tr.waitTimer = atCityTerm ? 150 : shouldStopAtPlazas ? 105 : 24;
+          const nextZ = curRow * TILE_H + getLaneOffsetForKind(tr.kind, "x", -1);
+          if (!isTerminusSwitchClear(tr.x, nextZ, "x", -1)) {
+            tr.waitTimer = 8;
+          } else {
+            tr.dir = -1;
+            tr.z = nextZ;
+            const atCityTerm = Boolean(shouldStopAtPlazas && getExactCityCellAt(tr.x, tr.z));
+            tr.atStationStop = atCityTerm;
+            tr.waitTimer = atCityTerm ? 150 : shouldStopAtPlazas ? 105 : 24;
+          }
         } else if (tr.x <= minAxisPos) {
           tr.x = minAxisPos;
-          tr.dir = 1;
           const curRow = Math.max(0, Math.min(GRID_ROWS - 1, Math.floor(tr.z / TILE_H)));
-          tr.z = curRow * TILE_H + getLaneOffsetForKind(tr.kind, "x", tr.dir);
-          const atCityTerm = Boolean(shouldStopAtPlazas && getExactCityCellAt(tr.x, tr.z));
-          tr.atStationStop = atCityTerm;
-          tr.waitTimer = atCityTerm ? 150 : shouldStopAtPlazas ? 105 : 24;
+          const nextZ = curRow * TILE_H + getLaneOffsetForKind(tr.kind, "x", 1);
+          if (!isTerminusSwitchClear(tr.x, nextZ, "x", 1)) {
+            tr.waitTimer = 8;
+          } else {
+            tr.dir = 1;
+            tr.z = nextZ;
+            const atCityTerm = Boolean(shouldStopAtPlazas && getExactCityCellAt(tr.x, tr.z));
+            tr.atStationStop = atCityTerm;
+            tr.waitTimer = atCityTerm ? 150 : shouldStopAtPlazas ? 105 : 24;
+          }
         } else if (shouldStopAtPlazas) {
           const curRow = Math.max(0, Math.min(GRID_ROWS - 1, Math.floor(tr.z / TILE_H)));
           for (let ci = 0; ci < axisStops.length; ci++) {
@@ -12258,20 +12555,30 @@
         tr.z += tr.dir * spd;
         if (tr.z >= maxAxisPos) {
           tr.z = maxAxisPos;
-          tr.dir = -1;
           const curCol = Math.max(0, Math.min(GRID_COLS - 1, Math.floor(tr.x / TILE_W)));
-          tr.x = curCol * TILE_W + getLaneOffsetForKind(tr.kind, "z", tr.dir);
-          const atCityTerm = Boolean(shouldStopAtPlazas && getExactCityCellAt(tr.x, tr.z));
-          tr.atStationStop = atCityTerm;
-          tr.waitTimer = atCityTerm ? 150 : shouldStopAtPlazas ? 105 : 24;
+          const nextX = curCol * TILE_W + getLaneOffsetForKind(tr.kind, "z", -1);
+          if (!isTerminusSwitchClear(nextX, tr.z, "z", -1)) {
+            tr.waitTimer = 8;
+          } else {
+            tr.dir = -1;
+            tr.x = nextX;
+            const atCityTerm = Boolean(shouldStopAtPlazas && getExactCityCellAt(tr.x, tr.z));
+            tr.atStationStop = atCityTerm;
+            tr.waitTimer = atCityTerm ? 150 : shouldStopAtPlazas ? 105 : 24;
+          }
         } else if (tr.z <= minAxisPos) {
           tr.z = minAxisPos;
-          tr.dir = 1;
           const curCol = Math.max(0, Math.min(GRID_COLS - 1, Math.floor(tr.x / TILE_W)));
-          tr.x = curCol * TILE_W + getLaneOffsetForKind(tr.kind, "z", tr.dir);
-          const atCityTerm = Boolean(shouldStopAtPlazas && getExactCityCellAt(tr.x, tr.z));
-          tr.atStationStop = atCityTerm;
-          tr.waitTimer = atCityTerm ? 150 : shouldStopAtPlazas ? 105 : 24;
+          const nextX = curCol * TILE_W + getLaneOffsetForKind(tr.kind, "z", 1);
+          if (!isTerminusSwitchClear(nextX, tr.z, "z", 1)) {
+            tr.waitTimer = 8;
+          } else {
+            tr.dir = 1;
+            tr.x = nextX;
+            const atCityTerm = Boolean(shouldStopAtPlazas && getExactCityCellAt(tr.x, tr.z));
+            tr.atStationStop = atCityTerm;
+            tr.waitTimer = atCityTerm ? 150 : shouldStopAtPlazas ? 105 : 24;
+          }
         } else if (shouldStopAtPlazas) {
           const curCol = Math.max(0, Math.min(GRID_COLS - 1, Math.floor(tr.x / TILE_W)));
           for (let ri = 0; ri < axisStops.length; ri++) {
@@ -13010,28 +13317,36 @@
   // Determines connected W/E/N/S tram arms (trimming dead-end stubs into lakes or non-tram boundaries)
   // and sweeping R = 128px curved street tram turnouts (Gleisbögen) so left/right tram curves look bold and natural!
   function getCellTramTopology(c, r, zones) {
-    const dist = DISTRICT_BY_CELL[`${c}_${r}`];
-    if (!dist || !zones || !zones[dist.zoneId] || !hasCityStreetTrams(zones[dist.zoneId])) {
+    zones = zones || (window.ZCR && window.ZCR.ZONES);
+    const ck = `${c}_${r}`;
+    const fc = ensureFleetCorridorsForActiveRegion();
+    const fleetEw = Boolean(fc && fc.ewTram[ck]);
+    const fleetNs = Boolean(fc && fc.nsTram[ck]);
+    const dist = DISTRICT_BY_CELL[ck];
+    const cityHasTrams = Boolean(dist && zones && zones[dist.zoneId] && hasCityStreetTrams(zones[dist.zoneId]));
+    if (!cityHasTrams && !fleetEw && !fleetNs) {
       return { hasTram: false, armW: false, armE: false, armN: false, armS: false, turnR: 128 };
     }
-    const zone = zones[dist.zoneId];
-    const hasWaterSouth = Boolean(getDistrictWaterInfo(zone, dist));
-    const isAirCell = isAirportDistrictCell(dist, zone);
+    const zone = dist && zones ? zones[dist.zoneId] : null;
+    const hasWaterSouth = Boolean(zone && dist && getDistrictWaterInfo(zone, dist));
+    const isAirCell = Boolean(zone && dist && isAirportDistrictCell(dist, zone));
     const conn = getCellRoadConnections(c, r);
-    const neighborHasTramOrCity = (nc, nr) => {
+    const neighborHasTramOrCity = (nc, nr, axisHint) => {
       if (nc < 0 || nc >= GRID_COLS || nr < 0 || nr >= GRID_ROWS) return false;
-      const nd = DISTRICT_BY_CELL[`${nc}_${nr}`];
-      if (nd) return Boolean(zones[nd.zoneId] && hasCityStreetTrams(zones[nd.zoneId]));
+      const nk = `${nc}_${nr}`;
+      if (fc && (axisHint === "x" ? fc.ewTram[nk] : fc.nsTram[nk])) return true;
+      const nd = DISTRICT_BY_CELL[nk];
+      if (nd) return Boolean(zones && zones[nd.zoneId] && hasCityStreetTrams(zones[nd.zoneId]));
       return false;
     };
-    const tramW = neighborHasTramOrCity(c - 1, r) || conn.connW;
-    const tramE = neighborHasTramOrCity(c + 1, r) || conn.connE;
-    const tramN = neighborHasTramOrCity(c, r - 1) || conn.connN;
+    const tramW = fleetEw || (cityHasTrams && (neighborHasTramOrCity(c - 1, r, "x") || conn.connW));
+    const tramE = fleetEw || (cityHasTrams && (neighborHasTramOrCity(c + 1, r, "x") || conn.connE));
+    const tramN = fleetNs || (cityHasTrams && (neighborHasTramOrCity(c, r - 1, "z") || conn.connN));
     // STRICT AIRSIDE ENCAPSULATION: Tram tracks NEVER extend South into an Airport Airside Apron (oz+528..1040)!
-    const tramS = !hasWaterSouth && !isAirCell && (neighborHasTramOrCity(c, r + 1) || conn.connS);
+    const tramS = !hasWaterSouth && !isAirCell && (fleetNs || (cityHasTrams && (neighborHasTramOrCity(c, r + 1, "z") || conn.connS)));
     // Guarantee at least E-W tramway through every tram city station plaza
-    const armW = tramW || (!tramE && !tramN && !tramS);
-    const armE = tramE || (!tramW && !tramN && !tramS);
+    const armW = tramW || (cityHasTrams && !tramE && !tramN && !tramS);
+    const armE = tramE || (cityHasTrams && !tramW && !tramN && !tramS);
     const armN = tramN;
     const armS = tramS;
     return {
@@ -13220,6 +13535,14 @@
       if (Z.drawIsoSculptedCar3D) {
         const wcCar = ACTIVE_WORLD && ACTIVE_WORLD.worldCity;
         const wcId = wcCar ? wcCar.id : "";
+        const isBayCar = ACTIVE_REGION_ID === "bay_area";
+        const yrdKeyCar = ACTIVE_WORLD && ACTIVE_WORLD.isShanghaiMetro ? getYrdActiveCityKey(drawX, drawZ) : null;
+        const carPlateCode =
+          yrdKeyCar === "HZ" ? "浙A"
+          : yrdKeyCar === "NB" ? "浙B"
+          : wcCar ? (wcCar.plate || "ZH")
+          : isBayCar ? "CA"
+          : "ZH";
         const taxiBrand =
           tr.subKind === "waymo"
             ? "waymo"
@@ -13239,6 +13562,9 @@
           braking: Boolean(tr.braking || tr.blockedByPerson || tr.blockedByVehicle),
           wheelPhase: tr.wheelPhase || 0,
           badge: tr.subKind === "waymo" || tr.subKind === "taxi" ? null : "M",
+          plate: carPlateCode,
+          isEV: Boolean(tr.subKind === "waymo" || taxiBrand === "byd"),
+          plateSeed: tr.id ? tr.id.length * 137 + tr.id.charCodeAt(0) * 31 : 42,
           shadow: roadAlt < 2
         }, camX, camZ, time);
       } else if (Z.drawIsoOrientedBox3D) {
@@ -14904,20 +15230,21 @@
         wx: depX, wz: depZ, z: depZ, nativeIso: true,
         draw: () => {
           const pt = Z.projectIso(depX, depZ, 0, camX, camZ);
-          ctx.save();
-          ctx.translate(pt.sx - (depX - (gameEnv.camX || 0)), pt.sy - depZ);
           Z.drawSwissPlayerTank(
             ctx,
             {
-              x: depX, z: depZ, y: 0, facing: 1, vx: 0, vz: 0,
+              facing: 1,
+              isParkedTank: true,
               tankHp: p.tankHp || (zone.isTankBattleZone ? 750 : 650),
               tankMaxHp: p.tankMaxHp || (zone.isTankBattleZone ? 750 : 650),
+              tankBarrelPitch: 0,
               tankRecoil: 0
             },
-            gameEnv.camX || 0,
+            pt.sx,
+            pt.sy - 4,
+            pt.sy,
             time
           );
-          ctx.restore();
           const lp = Z.projectIso(depX, depZ, 94, camX, camZ);
           if (Z.drawCrispText) {
             Z.drawCrispText(ctx, "🛡️ [E] BOARD SWISS PANZER 87", lp.sx, lp.sy, { size: 12.5, align: "center", color: "#fde047", outline: "#090d16", outlineWidth: 3 });
@@ -15495,15 +15822,51 @@
               ctx.restore();
             }
           } else if (lake) {
-            // Natural Lake / San Francisco Bay Basin: Rim -> Shore -> Turquoise Shallows -> Deep Cobalt!
-            drawQuad(ox, oz, TILE_W, TILE_H, 0, isBay ? "#8b8361" : "#4b7b3e");
-            drawQuad(ox + 26, oz + 24, TILE_W - 52, TILE_H - 48, -1, "#cbd5e1");
-            if (Z.fillIsoWallU) {
-              Z.fillIsoWallU(ctx, ox + 36, oz + 34, -10, TILE_W - 72, 10, "masonry_wall", camX, camZ, "rgba(15, 23, 42, 0.28)", null);
+            // Natural Lake / River / Bay Basin: Seamless Neighbor-Aware Open Water (ZERO concrete cross-dams between adjacent water tiles!)
+            const isWaterNbr = (nc, nr) =>
+              Boolean(COUNTRYSIDE_LAKES[`${nc}_${nr}`]) || (isBay && nc === 10 && nr === 7);
+            const lakeW = isWaterNbr(c - 1, r);
+            const lakeE = isWaterNbr(c + 1, r);
+            const lakeN = isWaterNbr(c, r - 1);
+            const lakeS = isWaterNbr(c, r + 1);
+            const rimW = lakeW ? 0 : 26;
+            const rimE = lakeE ? 0 : 26;
+            const rimN = lakeN ? 0 : 24;
+            const rimS = lakeS ? 0 : 24;
+            const shW = lakeW ? 0 : 36;
+            const shE = lakeE ? 0 : 36;
+            const shN = lakeN ? 0 : 34;
+            const shS = lakeS ? 0 : 34;
+            const midW = lakeW ? 0 : 84;
+            const midE = lakeE ? 0 : 84;
+            const midN = lakeN ? 0 : 82;
+            const midS = lakeS ? 0 : 82;
+            const dpW = lakeW ? 0 : 164;
+            const dpE = lakeE ? 0 : 164;
+            const dpN = lakeN ? 0 : 160;
+            const dpS = lakeS ? 0 : 160;
+            const fullyWater = lakeW && lakeE && lakeN && lakeS;
+
+            if (!fullyWater) {
+              drawQuad(ox, oz, TILE_W, TILE_H, 0, isBay ? "#8b8361" : "#4b7b3e");
+              drawQuad(ox + rimW, oz + rimN, TILE_W - rimW - rimE, TILE_H - rimN - rimS, -1, "#cbd5e1");
+              if (!lakeN && Z.fillIsoWallU) {
+                Z.fillIsoWallU(ctx, ox + shW, oz + shN, -10, TILE_W - shW - shE, 10, "masonry_wall", camX, camZ, "rgba(15, 23, 42, 0.28)", null);
+              }
             }
-            drawQuad(ox + 36, oz + 34, TILE_W - 72, TILE_H - 68, -6, "#0891b2", "rgba(186, 230, 253, 0.55)");
-            drawQuad(ox + 84, oz + 82, TILE_W - 168, TILE_H - 164, -7, lake.color);
-            drawQuad(ox + 164, oz + 160, TILE_W - 328, TILE_H - 320, -7.5, "#075985");
+            // Flush continuous water tiers with +1.5px subpixel bleed on joined water edges so ZERO hairline seams ever show!
+            const ovW = lakeW ? 1.5 : 0;
+            const ovE = lakeE ? 1.5 : 0;
+            const ovN = lakeN ? 1.5 : 0;
+            const ovS = lakeS ? 1.5 : 0;
+            drawQuad(ox + shW - ovW, oz + shN - ovN, TILE_W - shW - shE + ovW + ovE, TILE_H - shN - shS + ovN + ovS, -6, "#0891b2", null);
+            drawQuad(ox + midW - ovW, oz + midN - ovN, TILE_W - midW - midE + ovW + ovE, TILE_H - midN - midS + ovN + ovS, -7, lake.color, null);
+            drawQuad(ox + dpW - ovW, oz + dpN - ovN, TILE_W - dpW - dpE + ovW + ovE, TILE_H - dpN - dpS + ovN + ovS, -7.5, "#075985", null);
+            // Crisp shore foam highlight ONLY along genuine dry-land edges!
+            if (!lakeN) drawIsoLine(ox + shW, oz + shN + 2, ox + TILE_W - shE, oz + shN + 2, -5.8, "rgba(186, 230, 253, 0.58)", 2.2);
+            if (!lakeS) drawIsoLine(ox + shW, oz + TILE_H - shS - 2, ox + TILE_W - shE, oz + TILE_H - shS - 2, -5.8, "rgba(186, 230, 253, 0.45)", 2.0);
+            if (!lakeW) drawIsoLine(ox + shW + 2, oz + shN, ox + shW + 2, oz + TILE_H - shS, -5.8, "rgba(186, 230, 253, 0.52)", 2.0);
+            if (!lakeE) drawIsoLine(ox + TILE_W - shE - 2, oz + shN, ox + TILE_W - shE - 2, oz + TILE_H - shS, -5.8, "rgba(186, 230, 253, 0.45)", 2.0);
             // Shimmering open water waves!
             ctx.save();
             ctx.strokeStyle = "rgba(224, 242, 254, 0.44)";
@@ -15517,14 +15880,18 @@
               }
             }
             ctx.restore();
-            if (!CELL_EW_ROAD[cellKey] && !CELL_NS_ROAD[cellKey] && !(isBay && c === 8 && r === 5)) {
+            if (!CELL_EW_ROAD[cellKey] && !CELL_NS_ROAD[cellKey] && !(isBay && c === 8 && r === 5) && !lakeN && !lakeS) {
               drawQuad(ox + 560, oz, 160, TILE_H, 2.2, isBay ? "#b45309" : "#a16207", "#451a03");
               for (let pz = oz + 18; pz < oz + TILE_H - 12; pz += 28) {
                 drawIsoLine(ox + 564, pz, ox + 716, pz, 2.5, "rgba(69, 26, 3, 0.45)", 1.6);
               }
               drawLaneLabel(ox + 640, oz + 516, isBay ? "🌉 BAY TRAIL BRIDGE" : "🌉 LAKE FOOTBRIDGE", "#fef08a", true);
             }
-            drawLaneLabel(ox + 280, oz + 185, `🌊 ${lake.name}`, "rgba(224, 242, 254, 0.94)", true);
+            const prevNameN = COUNTRYSIDE_LAKES[`${c}_${r - 1}`] && COUNTRYSIDE_LAKES[`${c}_${r - 1}`].name === lake.name;
+            const prevNameW = COUNTRYSIDE_LAKES[`${c - 1}_${r}`] && COUNTRYSIDE_LAKES[`${c - 1}_${r}`].name === lake.name;
+            if (!(prevNameN && prevNameW) || (c + r) % 2 === 0) {
+              drawLaneLabel(ox + 340, oz + 240, `🌊 ${lake.name}`, "rgba(224, 242, 254, 0.94)", true);
+            }
           } else if (isBay && c === 10 && r === 7) {
             // DRY YERBA BUENA / TREASURE ISLAND IN THE MIDDLE OF CENTRAL SAN FRANCISCO BAY ON I-80 BAY BRIDGE!
             drawQuad(ox, oz, TILE_W, TILE_H, -6, "#0284c7");
@@ -17982,7 +18349,7 @@
     if (Math.abs(camX - dist.cx) > TILE_W * 0.68 || Math.abs(camZ - dist.cz) > TILE_H * 0.68) return;
     const mtnInfo = MOUNTAIN_BACKDROP_BY_ZONE[dist.zoneId];
     if (!mtnInfo) return;
-    const isNight = Boolean(gameEnv && gameEnv.timePhase === "night");
+    const isNight = Boolean(gameEnv && (gameEnv.timePhase === "night" || gameEnv.timePhase === "dusk"));
     const isClassic = Boolean(gameEnv && gameEnv.cameraView === "classic");
     const camZoom = Z.getCameraZoom ? Z.getCameraZoom() : 1.0;
     Z.drawOpenWorldMountainSkylineBackdrop(ctx, mtnInfo, isNight, camX, camZ, time, isClassic, camZoom);
@@ -17997,7 +18364,7 @@
     const Z = window.ZCR;
     if (!Z || !Z.drawIsoTexturedBox || !Z.getZoneCityProfile) return;
     const p = gameEnv.player;
-    const isNight = Boolean(gameEnv && gameEnv.timePhase === "night");
+    const isNight = Boolean(gameEnv && (gameEnv.timePhase === "night" || gameEnv.timePhase === "dusk"));
     const camZoom = Z.getCameraZoom ? Z.getCameraZoom() : 1.0;
     const spanX = Math.ceil(1720 / Math.min(1.0, camZoom));
     const spanZ = Math.ceil(1420 / Math.min(1.0, camZoom));
@@ -20389,9 +20756,11 @@
             : nearMb
             ? loc({ en: "🚗 [E] RENT MOBILITY CAR", de: "🚗 [E] MOBILITY AUTO MIETEN", zh: "🚗 按 [E] 租借共享汽车自驾" })
             : "🚗 MOBILITY";
+          const yrdMbCity = ACTIVE_WORLD && ACTIVE_WORLD.isShanghaiMetro ? getYrdActiveCityKey(mbX, mbZ, dist) : null;
+          const mbPlate = yrdMbCity === "HZ" ? "浙AD" : yrdMbCity === "NB" ? "浙BD" : wcDistObj ? (wcDistObj.evPlate || wcDistObj.plate || wcDistObj.code || "EV") : isBayDist ? "CA" : "ZH";
           const mbStyle = wcDistObj
-            ? { isNear: nearMb, label: mbLbl, topCol: wcDistObj.carShare.topCol, wallCol: wcDistObj.carShare.wallCol, darkCol: wcDistObj.carShare.darkCol }
-            : { isNear: nearMb, label: mbLbl, isUS: isBayDist };
+            ? { isNear: nearMb, label: mbLbl, brand: "byd", badge: "EV", isEV: true, plate: mbPlate, topCol: wcDistObj.carShare.topCol, wallCol: wcDistObj.carShare.wallCol, darkCol: wcDistObj.carShare.darkCol }
+            : { isNear: nearMb, label: mbLbl, isUS: isBayDist, isEV: isBayDist, plate: mbPlate };
           renderables.push({
             wx: mbX,
             wz: mbZ,
@@ -20563,8 +20932,9 @@
               Math.abs(t.x - (dist.ox + STATION_DOOR_OX)) < 160 &&
               Math.floor(t.z / TILE_H) === dist.row
           );
-          const ewStopX = dist.ox + 1038;
-          const ewStopZ = dist.oz + Math.max(280, rwFurn.ewZ0 - 8);
+          // Position E-W bus/tram shelter cleanly west of STATION_DOOR_OX (976) so shelter DFI signage NEVER overlaps station plaques or metro transfers!
+          const ewStopX = dist.ox + 872;
+          const ewStopZ = dist.oz + Math.max(284, rwFurn.ewZ0 - 6);
           renderables.push({
             wx: ewStopX,
             wz: ewStopZ,
@@ -20774,10 +21144,10 @@
         });
         continue;
       }
-      // Heavy SBB trains travel underground in the Weinberg / Hirschengraben tunnels when passing beneath non-SBB urban districts (Irchel, Landesmuseum, Grossmünster)!
+      // Heavy SBB / regional trains travel underground in tunnels when passing beneath non-SBB urban districts (Irchel, Landesmuseum, Grossmünster)!
       if (tr.kind === "train" && !isRiding) {
         const curCell = getExactCityCellAt(tr.x, tr.z);
-        if (curCell && !hasSbbHeavyRail(zones[curCell.zoneId])) continue;
+        if (curCell && zones[curCell.zoneId] && !hasSbbHeavyRail(zones[curCell.zoneId])) continue;
       }
       // Strict Airport Airside Encapsulation: surface buses, trams & N-S trains pass through the underground Flughafen tunnel beneath active aircraft aprons (z > oz + 512)!
       if (!isRiding) {
@@ -20792,7 +21162,7 @@
       const canBoard = isVehicleAtStationStop(tr);
       const boardRadius = tr.kind === "car" ? 148 : 218;
       const isNear = Boolean(canBoard && p && !p.ridingTramId && Math.hypot(p.x - tr.x, p.z - tr.z) <= boardRadius);
-      const trElev = tr.kind === "train" ? 0 : getOpenWorldRoadElevation(tr.x, tr.z);
+      const trElev = tr.kind === "train" ? 0 : getOpenWorldRoadElevation(tr.x, tr.z, tr.axis);
       renderables.push({
         wx: tr.x,
         wz: tr.z,
@@ -21187,6 +21557,9 @@
   }
 
   // --- LIVE GEOGRAPHICALLY ACCURATE OPEN-WORLD MINIMAP (SWITZERLAND 91-HUB MAP + SF BAY AREA & SILICON VALLEY MAP!) ---
+  // Offscreen static minimap layer cache (prevents redrawing 100+ 10m geographic polygons & 27 subway lines 60 times/sec!)
+  let _minimapStaticCache = null;
+
   function drawOpenWorldMinimap(ctx, zones, gameEnv, time) {
     if (ACTIVE_WORLD && ACTIVE_WORLD.isSpecialArena) {
       drawSpecialArenaOpenWorldMinimap(ctx, zones, gameEnv, time);
@@ -21230,6 +21603,46 @@
       ? (wz) => mapY + Math.max(6, Math.min(mapH - 6, (0.06 + 0.88 * (wz / WORLD_H)) * mapH))
       : (wz) => mapY + Math.max(2, Math.min(mapH - 2, (wz / WORLD_H) * mapH));
 
+    const loc = Z.locText || ((o) => (o && o.en) || "");
+    const curZoneObj = zones[gameEnv.zoneIndex];
+    const curCityTag = isBay
+      ? (curZoneObj && curZoneObj.shortName ? curZoneObj.shortName.split("•")[0].trim().slice(0, 14) : "SF BAY")
+      : curZoneObj
+      ? curZoneObj.city
+      : "SWITZERLAND";
+    const isIso = true;
+    const shHeaderSub =
+      isMultiCity && exactPlayerDist && exactPlayerDist.subDistrict
+        ? exactPlayerDist.subDistrict.shortLabel
+        : wcMap
+        ? wcMap.mapSub.split("•")[0].trim()
+        : "";
+    const activeHeaderCityName = yrdMeta ? yrdMeta.title : wcMap ? wcMap.cityName : "";
+
+    // Use cached offscreen static minimap layer in live browser (0.08ms drawImage instead of 5ms polygon re-stroking every frame!)
+    const canUseCache = Boolean(typeof document !== "undefined" && typeof HTMLCanvasElement !== "undefined" && ctx && typeof ctx.drawImage === "function" && ctx.canvas && ctx.canvas instanceof HTMLCanvasElement);
+    const cacheKey = `${ACTIVE_REGION_ID}|${yrdCity || ""}|${curCityTag}|${shHeaderSub}|${Z.getLang ? Z.getLang() : "en"}`;
+    const mainCtx = ctx;
+    let buildingCache = false;
+    if (canUseCache) {
+      if (_minimapStaticCache && _minimapStaticCache.key === cacheKey) {
+        mainCtx.save();
+        mainCtx.drawImage(_minimapStaticCache.canvas, bx, by, boxW, boxH);
+      } else {
+        const cDpr = Math.min(1.5, window.devicePixelRatio || 1);
+        const off = (_minimapStaticCache && _minimapStaticCache.canvas) || document.createElement("canvas");
+        off.width = Math.round(boxW * cDpr);
+        off.height = Math.round(boxH * cDpr);
+        const octx = off.getContext("2d");
+        octx.setTransform(cDpr, 0, 0, cDpr, -bx * cDpr, -by * cDpr);
+        octx.clearRect(bx, by, boxW, boxH);
+        _minimapStaticCache = { key: cacheKey, canvas: off };
+        ctx = octx;
+        buildingCache = true;
+      }
+    }
+
+    if (!canUseCache || buildingCache) {
     ctx.save();
     Z.drawRoundedBox(
       ctx,
@@ -21243,40 +21656,24 @@
       2.2
     );
     Z.drawRoundedBox(ctx, bx + 2, by + 2, boxW - 4, 17, 6, "rgba(30, 41, 59, 0.96)", null, 0);
-    const loc = Z.locText || ((o) => (o && o.en) || "");
-    const curZoneObj = zones[gameEnv.zoneIndex];
-    const curCityTag = isBay
-      ? (curZoneObj && curZoneObj.shortName ? curZoneObj.shortName.split("•")[0].trim().slice(0, 14) : "SF BAY")
-      : curZoneObj
-      ? curZoneObj.city
-      : "SWITZERLAND";
-    const isIso = !Z.isTrueIsoView || Z.isTrueIsoView();
-    const viewTag = isIso ? "3D [0]" : "2.5D [0]";
-    const shHeaderSub =
-      isMultiCity && exactPlayerDist && exactPlayerDist.subDistrict
-        ? exactPlayerDist.subDistrict.shortLabel
-        : wcMap
-        ? wcMap.mapSub.split("•")[0].trim()
-        : "";
-    const activeHeaderCityName = yrdMeta ? yrdMeta.title : wcMap ? wcMap.cityName : "";
     Z.drawCrispText(
       ctx,
       wcMap
-        ? `${wcMap.flag} ${activeHeaderCityName} • ${shHeaderSub} • ${viewTag}`
+        ? `${wcMap.flag} ${activeHeaderCityName} • ${shHeaderSub}`
         : isBay
         ? loc({
-            en: `🇺🇸 ${curCityTag} • SF BAY AREA • ${viewTag}`,
-            de: `🇺🇸 ${curCityTag} • SF BAY AREA • ${viewTag}`,
-            zh: `🇺🇸 ${curCityTag} • 硅谷湾区全图 • ${viewTag}`
+            en: `🇺🇸 ${curCityTag} • SF BAY AREA`,
+            de: `🇺🇸 ${curCityTag} • SF BAY AREA`,
+            zh: `🇺🇸 ${curCityTag} • 硅谷湾区全图`
           })
         : loc({
-            en: `🇨🇭 ${curCityTag} • SWISS MAP • ${viewTag}`,
-            de: `🇨🇭 ${curCityTag} • SCHWEIZ • ${viewTag}`,
-            zh: `🇨🇭 ${curCityTag} • 瑞士全图 • ${viewTag}`
+            en: `🇨🇭 ${curCityTag} • SWISS MAP`,
+            de: `🇨🇭 ${curCityTag} • SCHWEIZ`,
+            zh: `🇨🇭 ${curCityTag} • 瑞士全图`
           }),
       bx + boxW * 0.5,
       by + 14,
-      { size: 10.0, align: "center", family: Z.FONT_MONO, color: isIso ? "#fde047" : "#93c5fd", outline: null }
+      { size: 10.0, align: "center", family: Z.FONT_MONO, color: "#fde047", outline: null }
     );
 
     if (isShanghai && yrdMeta) {
@@ -22101,6 +22498,13 @@
       }
       ctx.restore();
     }
+    if (buildingCache) {
+      ctx.restore();
+      ctx = mainCtx;
+      mainCtx.save();
+      mainCtx.drawImage(_minimapStaticCache.canvas, bx, by, boxW, boxH);
+    }
+    } // end static minimap layer cache block
 
     // Helper to keep clipped single-city minimaps (SH / HZ / NB) completely uncluttered by off-city hubs/trams/enemies!
     const inMiniView = (wx, wz) =>
@@ -22327,7 +22731,7 @@
     }
 
     ctx.restore();
-    gameEnv._cameraToggleRect = { x: bx, y: by, w: boxW, h: 22 };
+    gameEnv._cameraToggleRect = null;
     gameEnv._minimapMapRect = {
       x: mapX,
       y: mapY,
@@ -22819,7 +23223,7 @@
           mode: "lane",
           x: vx,
           z: vz,
-          altY: getOpenWorldRoadElevation(vx, vz),
+          altY: getOpenWorldRoadElevation(vx, vz, axis),
           minPos: minAlong,
           maxPos: maxAlong,
           baseSpeed: 1.95 + (h % 3) * 0.25,
@@ -22888,10 +23292,25 @@
           ? { body: "#f8fafc", dark: "#cbd5e1", roof: "#ea580c" }
           : pickedCar || CIV_BRAND_POOLS.euro[0];
       const baseSpeed = (pickedCar && pickedCar.style === "supercar" ? 3.4 : 2.7) + (h % 4) * 0.32;
+      const isEvCar = Boolean((pickedCar && pickedCar.isEV) || kind === "waymo_civ");
+      const yrdCivCity = ACTIVE_WORLD && ACTIVE_WORLD.isShanghaiMetro ? getYrdActiveCityKey(vx, vz, dist) : null;
+      const cnBasePlate = yrdCivCity === "HZ" ? "浙A" : yrdCivCity === "NB" ? "浙B" : (wcCiv && wcCiv.plate) || "沪A";
+      const cnEvPlate = yrdCivCity === "HZ" ? "浙AD" : yrdCivCity === "NB" ? "浙BD" : (wcCiv && wcCiv.evPlate) || "沪AD";
       const isEvCn = Boolean(wcCiv && wcCiv.evPlate && (pickedCar ? pickedCar.isEV : mod % 3 === 0));
-      const plateTxt = wcCiv ? (isEvCn ? wcCiv.evPlate : wcCiv.plate) : isBayCiv ? "CA" : String(cantonPlate || "ZH").slice(0, 2).toUpperCase();
+      const plateTxt = wcCiv ? (isEvCn ? cnEvPlate : cnBasePlate) : isBayCiv ? "CA" : String(cantonPlate || "ZH").slice(0, 2).toUpperCase();
       const plateBg = wcCiv ? (isEvCn ? "#16a34a" : wcCiv.plateBg || "#ffffff") : "#ffffff";
       const plateFg = wcCiv ? (isEvCn ? "#ffffff" : wcCiv.plateFg || "#090d16") : "#090d16";
+      const plateSpec =
+        window.ZCR && window.ZCR.buildAuthenticPlateSpec
+          ? window.ZCR.buildAuthenticPlateSpec(plateTxt, {
+              plateBg,
+              plateFg,
+              country: wcCiv ? (wcCiv.regionTheme || "").toUpperCase() : isBayCiv ? "US" : "CH",
+              isEV: isEvCar || isEvCn,
+              isCommercial: String(kind).startsWith("van_"),
+              seed: h + idx * 97
+            })
+          : null;
       return {
         id: `civ_${cellKey}_${idx}`,
         cellKey,
@@ -22900,13 +23319,14 @@
         kind,
         brand: kind === "waymo_civ" ? "waymo" : (pickedCar ? pickedCar.brand : null),
         carStyle: kind === "waymo_civ" ? "waymo" : (pickedCar ? pickedCar.style : null),
+        isEV: isEvCar || isEvCn,
         axis,
         dir,
         mode: "lane",
         angle: axis === "x" ? (dir >= 0 ? 0 : Math.PI) : (dir >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5),
         x: vx,
         z: vz,
-        altY: getOpenWorldRoadElevation(vx, vz),
+        altY: getOpenWorldRoadElevation(vx, vz, axis),
         minPos: minAlong,
         maxPos: maxAlong,
         baseSpeed,
@@ -22917,6 +23337,7 @@
         plate: plateTxt,
         plateBg,
         plateFg,
+        plateSpec,
         braking: false,
         blinkingRight: false,
         rbCooldown: 0,
@@ -22967,6 +23388,7 @@
   }
 
   function syncAndUpdateOpenWorldTraffic(civs, zones, player, trams, peds, enemies, summons, time) {
+    LIVE_HEAVY_TRAINS = Array.isArray(trams) ? trams.filter((t) => t && t.kind === "train") : [];
     if (!Array.isArray(civs) || !player) return;
     if (ACTIVE_WORLD && ACTIVE_WORLD.isSpecialArena) {
       if (civs.length > 0) civs.length = 0;
@@ -23006,8 +23428,30 @@
       const fresh = spawnCivTrafficForCell(cellKey, parseInt(cs, 10), parseInt(rs, 10), zones);
       for (const fv of fresh) {
         if (!isBootstrapping && Math.hypot(fv.x - player.x, fv.z - player.z) < 520) continue;
-        // Never spawn a fresh car directly overlapping an already-driving civilian vehicle!
-        if (civs.some((ex) => ex && Math.hypot(ex.x - fv.x, ex.z - fv.z) < 64)) continue;
+        const fvAng = typeof fv.angle === "number" ? fv.angle : (fv.axis === "x" ? (fv.dir >= 0 ? 0 : Math.PI) : (fv.dir >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5));
+        const isFvVan = String(fv.kind || "").startsWith("van");
+        const fvHL = isFvVan ? 49 : fv.kind === "cyclist" ? 18 : 44;
+        const fvHW = isFvVan ? 13.5 : fv.kind === "cyclist" ? 8 : 12.5;
+        // Strict OBB Spawn Guard: NEVER spawn a fresh car overlapping ANY existing civilian vehicle OR any street tram/bus!
+        const hitsCiv = civs.some((ex) => {
+          if (!ex) return false;
+          if (Math.abs((fv.altY || 0) - (ex.altY || 0)) >= 22) return false;
+          const exAng = typeof ex.angle === "number" ? ex.angle : 0;
+          const isExVan = String(ex.kind || "").startsWith("van");
+          const exHL = isExVan ? 49 : ex.kind === "cyclist" ? 18 : 44;
+          const exHW = isExVan ? 13.5 : ex.kind === "cyclist" ? 8 : 12.5;
+          return vehiclesOBBOverlap(fv.x, fv.z, fvAng, fvHL, fvHW, ex.x, ex.z, exAng, exHL, exHW, 18);
+        });
+        if (hitsCiv) continue;
+        const hitsTram = Array.isArray(trams) && trams.some((tr) => {
+          if (!tr || tr.kind === "train") return false;
+          const trElevSpawn = getOpenWorldRoadElevation(tr.x, tr.z, tr.axis);
+          if (Math.abs((fv.altY || 0) - trElevSpawn) >= 22) return false;
+          const fp = getVehicleFootprint(tr);
+          const trAng = tr.axis === "x" ? (tr.dir >= 0 ? 0 : Math.PI) : (tr.dir >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+          return vehiclesOBBOverlap(fv.x, fv.z, fvAng, fvHL, fvHW, tr.x, tr.z, trAng, fp.halfLen, 13, 24);
+        });
+        if (hitsTram) continue;
         civs.push(fv);
       }
     }
@@ -23113,13 +23557,13 @@
       }
     };
 
-    // Exact Swiss Roundabout (R=50) Right-Hand Entry & Exit Arm Geometry (100% continuous with carE=620, carW=552, carS=684, carN=746!)
-    const RB_R = 50;
+    // Exact Swiss Roundabout (R=38 — wide 9px+ clearance around compact R=13.5 island & strictly clear of LANE_NS.tramS=632!) Right-Hand Entry & Exit Arm Geometry
+    const RB_R = 38;
     const RB_EXITS = {
-      E: { orbA: Math.atan2(34, Math.sqrt(RB_R * RB_R - 34 * 34)),  axis: "x", dir: 1,  laneOff: LANE_EW.carE, heading: 0 },
-      N: { orbA: Math.atan2(-Math.sqrt(RB_R * RB_R - 30 * 30), 30), axis: "z", dir: -1, laneOff: LANE_NS.carN, heading: -Math.PI * 0.5 },
-      W: { orbA: Math.atan2(-34, -Math.sqrt(RB_R * RB_R - 34 * 34)),axis: "x", dir: -1, laneOff: LANE_EW.carW, heading: Math.PI },
-      S: { orbA: Math.atan2(Math.sqrt(RB_R * RB_R - 32 * 32), -32), axis: "z", dir: 1,  laneOff: LANE_NS.carS, heading: Math.PI * 0.5 }
+      E: { orbA: Math.atan2(34, Math.sqrt(Math.max(1, RB_R * RB_R - 34 * 34))),  axis: "x", dir: 1,  laneOff: LANE_EW.carE, heading: 0 },
+      N: { orbA: Math.atan2(-Math.sqrt(Math.max(1, RB_R * RB_R - 30 * 30)), 30), axis: "z", dir: -1, laneOff: LANE_NS.carN, heading: -Math.PI * 0.5 },
+      W: { orbA: Math.atan2(-34, -Math.sqrt(Math.max(1, RB_R * RB_R - 34 * 34))),axis: "x", dir: -1, laneOff: LANE_EW.carW, heading: Math.PI },
+      S: { orbA: Math.atan2(Math.sqrt(Math.max(1, RB_R * RB_R - 32 * 32)), -32), axis: "z", dir: 1,  laneOff: LANE_NS.carS, heading: Math.PI * 0.5 }
     };
 
     // Advance every civilian car/van/cyclist politely — obeying Traffic Lights, Roundabouts, Elevated Viaduct Curves & Continuous Cross-Border Driving!
@@ -23196,15 +23640,61 @@
             }
           }
         }
-        // Only yield to another vehicle orbiting THIS SAME roundabout strictly ahead along the counter-clockwise circle!
-        if (!rbBlocked && (v.deadlockGrace || 0) <= 0 && v.rbRemaining > 0.16) {
+        // Strict OBB check against ALL Trams, Buses & ALL Civilian Cars on the same elevation layer (including exit transition!)
+        const willExitRb = v.rbRemaining <= Math.max(0.015, v.speed * 0.88) / (v.rbR || RB_R);
+        const exInfo = RB_EXITS[v.rbExitKey] || RB_EXITS.E;
+        const nextRbAng = v.rbAngle - Math.max(0.015, v.speed * 0.88) / (v.rbR || RB_R);
+        const nextRbX = willExitRb
+          ? (exInfo.axis === "x" ? v.rbX + Math.cos(exInfo.orbA) * (v.rbR || RB_R) + exInfo.dir * 4 : curOx + exInfo.laneOff)
+          : (v.rbX + Math.cos(nextRbAng) * (v.rbR || RB_R));
+        const nextRbZ = willExitRb
+          ? (exInfo.axis === "x" ? curOz + exInfo.laneOff : v.rbZ + Math.sin(exInfo.orbA) * (v.rbR || RB_R) + exInfo.dir * 4)
+          : (v.rbZ + Math.sin(nextRbAng) * (v.rbR || RB_R));
+        const nextRbH = willExitRb ? exInfo.heading : (nextRbAng - Math.PI * 0.5);
+        const isMyRbVan = String(v.kind || "").startsWith("van");
+        const myRbHL = isMyRbVan ? 53.5 : 48.5;
+        const myRbHW = isMyRbVan ? 16.0 : 15.2;
+        if (!rbBlocked && Array.isArray(trams)) {
+          for (const tr of trams) {
+            if (!tr || tr.kind === "train") continue;
+            const trWy = getOpenWorldRoadElevation(tr.x, tr.z, tr.axis);
+            if (Math.abs(vWy - trWy) >= 22) continue;
+            const fp = getVehicleFootprint(tr);
+            // A 3-car tram's center can be 190px behind while its nose is directly in front of the car!
+            const relFwdTr = (tr.x - v.x) * fx + (tr.z - v.z) * fz;
+            if (relFwdTr < -(fp.halfLen + myRbHL + 14)) continue;
+            const trAng = tr.axis === "x" ? (tr.dir >= 0 ? 0 : Math.PI) : (tr.dir >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+            if (vehiclesOBBOverlap(nextRbX, nextRbZ, nextRbH, myRbHL, myRbHW, tr.x, tr.z, trAng, fp.halfLen, fp.halfWid, 5)) {
+              rbBlocked = true;
+              break;
+            }
+          }
+        }
+        if (!rbBlocked) {
           for (let oi = 0; oi < civs.length; oi++) {
             if (oi === vi) continue;
             const o = civs[oi];
-            if (!o || o.mode !== "roundabout" || Math.hypot(o.rbX - v.rbX, o.rbZ - v.rbZ) > 22) continue;
-            // Counter-clockwise orbit decreases rbAngle, so arcAhead > 0 means o is strictly ahead of v!
-            const arcAhead = normAng(v.rbAngle - o.rbAngle);
-            if (arcAhead > 0.04 && arcAhead < 1.05) {
+            if (!o || o.kind === "cyclist") continue;
+            if (Math.abs(vWy - (o.altY || 0)) >= 22) continue;
+            // Swiss Kreisel-Vortritt: an orbiting vehicle NEVER deadlocks against a vehicle waiting politely outside the ring on an entry arm!
+            if (
+              !willExitRb &&
+              o.mode === "lane" &&
+              Math.hypot(o.x - v.rbX, o.z - v.rbZ) > (v.rbR || RB_R) + 14
+            ) {
+              const toCenterX = v.rbX - o.x;
+              const toCenterZ = v.rbZ - o.z;
+              const oFwdX = o.axis === "x" ? o.dir : 0;
+              const oFwdZ = o.axis === "z" ? o.dir : 0;
+              if (toCenterX * oFwdX + toCenterZ * oFwdZ > 0) continue;
+            }
+            const relFwdO = (o.x - v.x) * fx + (o.z - v.z) * fz;
+            if (relFwdO < 4) continue;
+            const oAng = typeof o.angle === "number" ? o.angle : 0;
+            const isOVan = String(o.kind || "").startsWith("van");
+            const oHL = isOVan ? 49 : 44;
+            const oHW = isOVan ? 13.5 : 12.5;
+            if (vehiclesOBBOverlap(nextRbX, nextRbZ, nextRbH, myRbHL, myRbHW, o.x, o.z, oAng, oHL, oHW, 4)) {
               rbBlocked = true;
               break;
             }
@@ -23212,20 +23702,9 @@
         }
         v.braking = rbBlocked;
         if (rbBlocked) {
-          if (!rbBlockedByPlayer) {
-            v.stuckTicks = (v.stuckTicks || 0) + 1;
-            if (v.stuckTicks >= 42) {
-              v.deadlockGrace = 46;
-              v.stuckTicks = 0;
-              v.braking = false;
-            } else {
-              v.altY = getOpenWorldRoadElevation(v.x, v.z);
-              continue;
-            }
-          } else {
-            v.altY = getOpenWorldRoadElevation(v.x, v.z);
-            continue;
-          }
+          v.curSpeed = Math.max(0, (v.curSpeed || 0) * 0.65);
+          v.altY = getOpenWorldRoadElevation(v.x, v.z, v.axis);
+          continue;
         } else {
           v.stuckTicks = 0;
         }
@@ -23266,7 +23745,7 @@
           v.angle = v.rbAngle - Math.PI * 0.5;
           smoothVehAngle(v, v.angle, 0.34);
         }
-        v.altY = getOpenWorldRoadElevation(v.x, v.z);
+        v.altY = getOpenWorldRoadElevation(v.x, v.z, v.axis);
         continue;
       }
 
@@ -23306,15 +23785,53 @@
             }
           }
         }
-        // Only yield to another turning car on the SAME elevation layer that is strictly further along the turn!
-        if (!turnBlocked && (v.deadlockGrace || 0) <= 0) {
+        // Strict OBB check for turning / U-turning cars against ALL Trams, Buses & ALL Civilian Cars (ZERO ghosting!)
+        const nextT = Math.min(1, ts.t + ts.dt);
+        let candTx = v.x, candTz = v.z, candTAng = v.angle || 0;
+        if (ts.turnKind === "bezier") {
+          const nu = 1 - nextT;
+          candTx = nu * nu * ts.x0 + 2 * nu * nextT * ts.cx + nextT * nextT * ts.x1;
+          candTz = nu * nu * ts.z0 + 2 * nu * nextT * ts.cz + nextT * nextT * ts.z1;
+          const dtx = 2 * nu * (ts.cx - ts.x0) + 2 * nextT * (ts.x1 - ts.cx);
+          const dtz = 2 * nu * (ts.cz - ts.z0) + 2 * nextT * (ts.z1 - ts.cz);
+          if (Math.hypot(dtx, dtz) > 0.01) candTAng = Math.atan2(dtz, dtx);
+        } else {
+          const nang = ts.a0 + ts.sweep * nextT;
+          candTx = ts.centerX + Math.cos(nang) * ts.R;
+          candTz = ts.centerZ + Math.sin(nang) * ts.R;
+          candTAng = nang - Math.PI * 0.5;
+        }
+        const isTurnVan = String(v.kind || "").startsWith("van");
+        const myTurnHL = isTurnVan ? 53.5 : 48.5;
+        const myTurnHW = isTurnVan ? 16.0 : 15.2;
+        if (!turnBlocked && Array.isArray(trams)) {
+          for (const tr of trams) {
+            if (!tr || tr.kind === "train") continue;
+            const trWy = getOpenWorldRoadElevation(tr.x, tr.z, tr.axis);
+            if (Math.abs(vWy - trWy) >= 22) continue;
+            const fp = getVehicleFootprint(tr);
+            const relFwdTr = (tr.x - v.x) * fx + (tr.z - v.z) * fz;
+            if (relFwdTr < -(fp.halfLen + myTurnHL + 14)) continue;
+            const trAng = tr.axis === "x" ? (tr.dir >= 0 ? 0 : Math.PI) : (tr.dir >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+            if (vehiclesOBBOverlap(candTx, candTz, candTAng, myTurnHL, myTurnHW, tr.x, tr.z, trAng, fp.halfLen, fp.halfWid, 4)) {
+              turnBlocked = true;
+              break;
+            }
+          }
+        }
+        if (!turnBlocked) {
           for (let oi = 0; oi < civs.length; oi++) {
             if (oi === vi) continue;
             const o = civs[oi];
-            if (!o || o.mode !== "turn" || !o.turnSpec) continue;
+            if (!o || o.kind === "cyclist") continue;
             if (Math.abs(vWy - (o.altY || 0)) >= 22) continue;
-            const otherFurther = o.turnSpec.t > ts.t + 0.01 || (Math.abs(o.turnSpec.t - ts.t) <= 0.01 && vi > oi);
-            if (otherFurther && aheadInTurn(o.x, o.z, 26)) {
+            const relFwdO = (o.x - v.x) * fx + (o.z - v.z) * fz;
+            if (relFwdO < -54) continue;
+            const oAng = typeof o.angle === "number" ? o.angle : 0;
+            const isOVan = String(o.kind || "").startsWith("van");
+            const oHL = isOVan ? 53.5 : 48.5;
+            const oHW = isOVan ? 16.0 : 15.2;
+            if (vehiclesOBBOverlap(candTx, candTz, candTAng, myTurnHL, myTurnHW, o.x, o.z, oAng, oHL, oHW, 4)) {
               turnBlocked = true;
               break;
             }
@@ -23322,20 +23839,9 @@
         }
         v.braking = turnBlocked;
         if (turnBlocked) {
-          if (!turnBlockedByPlayer) {
-            v.stuckTicks = (v.stuckTicks || 0) + 1;
-            if (v.stuckTicks >= 42) {
-              v.deadlockGrace = 46;
-              v.stuckTicks = 0;
-              v.braking = false;
-            } else {
-              v.altY = getOpenWorldRoadElevation(v.x, v.z);
-              continue;
-            }
-          } else {
-            v.altY = getOpenWorldRoadElevation(v.x, v.z);
-            continue;
-          }
+          v.curSpeed = Math.max(0, (v.curSpeed || 0) * 0.65);
+          v.altY = getOpenWorldRoadElevation(v.x, v.z, v.axis);
+          continue;
         } else {
           v.stuckTicks = 0;
         }
@@ -23378,7 +23884,7 @@
           v.turnCooldown = 44;
           v.rbTurnSeed = ((v.rbTurnSeed || 0) + 1) % 997;
         }
-        v.altY = getOpenWorldRoadElevation(v.x, v.z);
+        v.altY = getOpenWorldRoadElevation(v.x, v.z, v.axis);
         continue;
       }
 
@@ -23416,12 +23922,46 @@
         }
       }
 
-      // 0b. REAL SWISS ROUNDABOUT (KREISEL) ENTRY CHECK & VORTRITT (Max 2 spaced vehicles in R=50 ring -> ZERO gridlock!)
+      // 0a2. AUTOMATED HEAVY-RAIL LEVEL CROSSING BOOM BARRIER GATE OBEDIENCE (Cars STOP safely behind closed gates when a train approaches!)
+      if (!blocked && v.kind !== "cyclist" && (v.altY || 0) < 20 && (!ACTIVE_WORLD || ACTIVE_WORLD.id !== "city_24")) {
+        if (isX) {
+          const checkCols = v.dir > 0 ? [curCol, Math.min(GRID_COLS - 1, curCol + 1)] : [curCol];
+          for (const tc of checkCols) {
+            const rtN = getCellRailTopology(tc, curRow);
+            if (rtN && (rtN.armN || rtN.armS || rtN.contS) && isHeavyRailCrossingClosed(tc, curRow, "ns_rail", trams)) {
+              const gateX = tc * TILE_W + (v.dir > 0 ? -4 : 74);
+              const dGate = (gateX - v.x) * v.dir;
+              if (dGate >= 24 && dGate <= 112) {
+                blocked = true;
+                blockedByRedLight = true;
+                break;
+              }
+            }
+          }
+        } else {
+          const checkRows = v.dir > 0 ? [curRow, Math.min(GRID_ROWS - 1, curRow + 1)] : [curRow];
+          for (const trw of checkRows) {
+            const rtE = getCellRailTopology(curCol, trw);
+            if (rtE && (rtE.armW || rtE.armE || rtE.contE) && isHeavyRailCrossingClosed(curCol, trw, "ew_rail", trams)) {
+              const gateZ = trw * TILE_H + (v.dir > 0 ? -4 : 74);
+              const dGate = (gateZ - v.z) * v.dir;
+              if (dGate >= 24 && dGate <= 112) {
+                blocked = true;
+                blockedByRedLight = true;
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      // 0b. REAL SWISS ROUNDABOUT (KREISEL) ENTRY CHECK & VORTRITT (ONLY in cities — countryside highway crossings are True 2-Level Flyover Overpasses!)
       const hasRoundaboutHere = Boolean(
         ACTIVE_WORLD.hasRoundabouts &&
         v.kind !== "cyclist" &&
         !v.isAirportLandside &&
         (v.rbCooldown || 0) <= 0 &&
+        !isGradeSeparatedHighwayInterchange(curCol, curRow) &&
         (
           (curDist && curZone && !isPedestrianTramBoulevard(curZone) && !isAirportDistrictCell(curDist, curZone)) ||
           (!curDist && !COUNTRYSIDE_LAKES[curKey] && (conn.connW || conn.connE) && (conn.connN || conn.connS) && !conn.isElevated)
@@ -23453,26 +23993,83 @@
         }
         if (onArm) {
           const distToEntry = isX ? (entryPos - v.x) * v.dir : (entryPos - v.z) * v.dir;
-          if (distToEntry >= -8 && distToEntry <= 52) {
+          if (distToEntry >= 56 && distToEntry <= 124) {
             const entryPtX = rbX + Math.cos(entryOrbA) * RB_R;
             const entryPtZ = rbZ + Math.sin(entryOrbA) * RB_R;
             let conflictInCircle = false;
             let inCircleCount = 0;
-            for (let oi = 0; oi < civs.length; oi++) {
-              if (oi === vi) continue;
-              const o = civs[oi];
-              if (!o) continue;
-              if (o.mode === "roundabout" && Math.hypot(o.rbX - rbX, o.rbZ - rbZ) < 22) {
-                inCircleCount++;
-                const rel = normAng(o.rbAngle - entryOrbA);
-                // Yield to any orbiting car approaching from the left OR occupying our entry mouth!
-                if (rel > -0.45 && rel < 1.85) { conflictInCircle = true; break; }
-              } else if (Math.hypot(o.x - entryPtX, o.z - entryPtZ) < 46 && Math.abs(vWy - (o.altY || 0)) < 22) {
-                conflictInCircle = true;
-                break;
+            // Strict Single-Vehicle Roundabout + Tram/Bus Exclusion: NEVER enter a Kreisel if ANY Tram/Bus is crossing OR another vehicle is orbiting/entering!
+            if (Array.isArray(trams)) {
+              for (const tr of trams) {
+                if (!tr || tr.kind === "train") continue;
+                const trWy = getOpenWorldRoadElevation(tr.x, tr.z, tr.axis);
+                if (Math.abs(vWy - trWy) >= 22) continue;
+                if (Math.hypot(tr.x - rbX, tr.z - rbZ) < 365) {
+                  conflictInCircle = true;
+                  break;
+                }
               }
             }
-            if (inCircleCount >= 2) conflictInCircle = true;
+            if (!conflictInCircle) {
+              const myDistRb = Math.hypot(v.x - rbX, v.z - rbZ);
+              for (let oi = 0; oi < civs.length; oi++) {
+                if (oi === vi) continue;
+                const o = civs[oi];
+                if (!o) continue;
+                if (o.mode === "roundabout" && Math.hypot(o.rbX - rbX, o.rbZ - rbZ) < 22) {
+                  inCircleCount++;
+                  conflictInCircle = true;
+                  break;
+                } else if (Math.abs(vWy - (o.altY || 0)) < 22) {
+                  const oDistRb = Math.hypot(o.x - rbX, o.z - rbZ);
+                  const oDistEnt = Math.hypot(o.x - entryPtX, o.z - entryPtZ);
+                  const oHasPrio = oDistRb < myDistRb - 4 || (Math.abs(oDistRb - myDistRb) <= 4 && oi < vi);
+                  if (oDistEnt < 76 || ((oDistRb < 126 || oDistEnt < 126) && oHasPrio)) {
+                    conflictInCircle = true;
+                    break;
+                  }
+                }
+              }
+            }
+            if (inCircleCount >= 1) conflictInCircle = true;
+            if (conflictInCircle) {
+              blocked = true;
+            }
+          } else if (distToEntry >= -8 && distToEntry < 56) {
+            const entryPtX = rbX + Math.cos(entryOrbA) * RB_R;
+            const entryPtZ = rbZ + Math.sin(entryOrbA) * RB_R;
+            let conflictInCircle = false;
+            if (Array.isArray(trams)) {
+              for (const tr of trams) {
+                if (!tr || tr.kind === "train") continue;
+                const trWy = getOpenWorldRoadElevation(tr.x, tr.z, tr.axis);
+                if (Math.abs(vWy - trWy) >= 22) continue;
+                if (Math.hypot(tr.x - rbX, tr.z - rbZ) < 365) {
+                  conflictInCircle = true;
+                  break;
+                }
+              }
+            }
+            if (!conflictInCircle) {
+              const myDistRb = Math.hypot(v.x - rbX, v.z - rbZ);
+              for (let oi = 0; oi < civs.length; oi++) {
+                if (oi === vi) continue;
+                const o = civs[oi];
+                if (!o) continue;
+                if (o.mode === "roundabout" && Math.hypot(o.rbX - rbX, o.rbZ - rbZ) < 22) {
+                  conflictInCircle = true;
+                  break;
+                } else if (Math.abs(vWy - (o.altY || 0)) < 22) {
+                  const oDistRb = Math.hypot(o.x - rbX, o.z - rbZ);
+                  const oDistEnt = Math.hypot(o.x - entryPtX, o.z - entryPtZ);
+                  const oHasPrio = oDistRb < myDistRb - 4 || (Math.abs(oDistRb - myDistRb) <= 4 && oi < vi);
+                  if (oDistEnt < 76 || ((oDistRb < 118 || oDistEnt < 118) && oHasPrio)) {
+                    conflictInCircle = true;
+                    break;
+                  }
+                }
+              }
+            }
             if (conflictInCircle) {
               blocked = true;
             } else if (distToEntry <= v.speed + 3) {
@@ -23521,44 +24118,83 @@
           }
         }
       }
-      // 3. Yield right-of-way to Trams, Buses, Taxis & Waymo Robotaxis on the SAME elevation layer!
-      if (!blocked && (v.deadlockGrace || 0) <= 0 && Array.isArray(trams)) {
+      // 3. Yield right-of-way to Trams, Buses, Taxis & Waymo Robotaxis on the SAME elevation layer (EXACT 3D OBB — NEVER ghost through trams/buses!)
+      const isMyLaneVan = String(v.kind || "").startsWith("van");
+      const myLaneHL = isMyLaneVan ? 53.5 : v.kind === "cyclist" ? 18 : 48.5;
+      const myLaneHW = isMyLaneVan ? 16.0 : v.kind === "cyclist" ? 8 : 15.2;
+      const candStep = Math.max(2.6, v.speed || 2.8);
+      const candX = isX ? v.x + v.dir * (candStep + 32) : v.x;
+      const candZ = isX ? v.z : v.z + v.dir * (candStep + 32);
+      if (!blocked && Array.isArray(trams)) {
         for (const tr of trams) {
           if (!tr || tr.kind === "train") continue;
-          const trWy = getOpenWorldRoadElevation(tr.x, tr.z);
+          const trWy = getOpenWorldRoadElevation(tr.x, tr.z, tr.axis);
           if (Math.abs(vWy - trWy) >= 22) continue;
           const fp = getVehicleFootprint(tr);
-          if (isAhead(tr.x, tr.z, fp.halfX, fp.halfZ)) { blocked = true; break; }
+          // Adjacent parallel lanes (e.g., busE vs carE, tramW vs carW) glide smoothly side-by-side ONLY when physically clear!
+          if (tr.axis === v.axis) {
+            const latGapTr = isX ? Math.abs(tr.z - v.z) : Math.abs(tr.x - v.x);
+            if (latGapTr >= myLaneHW + fp.halfWid + 4) continue;
+          }
+          const relFwdTr = isX ? (tr.x - v.x) * v.dir : (tr.z - v.z) * v.dir;
+          const trAlongV = tr.axis === v.axis ? fp.halfLen : fp.halfWid;
+          if (relFwdTr < -(trAlongV + myLaneHL + 10)) continue;
+          const trAng = tr.axis === "x" ? (tr.dir >= 0 ? 0 : Math.PI) : (tr.dir >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+          const trPhysHW = fp.halfWid;
+          const crossLead = tr.axis !== v.axis ? 52 : 0;
+          const trLookX = tr.x + (tr.axis === "x" ? tr.dir * crossLead : 0);
+          const trLookZ = tr.z + (tr.axis === "z" ? tr.dir * crossLead : 0);
+          if (
+            isAhead(tr.x, tr.z, fp.halfX, fp.halfZ) ||
+            vehiclesOBBOverlap(candX, candZ, v.angle, myLaneHL + 14, myLaneHW, trLookX, trLookZ, trAng, fp.halfLen + crossLead, trPhysHW, 4)
+          ) {
+            blocked = true;
+            break;
+          }
         }
       }
-      // 4. Maintain safe following distance behind & at crossings with other civilian vehicles (with strict anti-deadlock priority!)
-      if (!blocked && (v.deadlockGrace || 0) <= 0) {
+      // 4. Maintain safe OBB separation behind & at crossings with ALL other civilian vehicles (ZERO clipping!)
+      if (!blocked) {
         for (let oi = 0; oi < civs.length; oi++) {
           if (oi === vi) continue;
           const o = civs[oi];
           if (!o) continue;
           if (Math.abs(vWy - (o.altY || 0)) >= 22) continue;
+          const isOVan = String(o.kind || "").startsWith("van");
+          const oHL = isOVan ? 53.5 : o.kind === "cyclist" ? 18 : 48.5;
+          const oHW = isOVan ? 16.0 : o.kind === "cyclist" ? 8 : 15.2;
+          if (o.mode === "lane" && o.axis === v.axis) {
+            const latGap = isX ? Math.abs(o.z - v.z) : Math.abs(o.x - v.x);
+            if (latGap >= myLaneHW + oHW + 4) continue;
+          }
+          const relFwdO = isX ? (o.x - v.x) * v.dir : (o.z - v.z) * v.dir;
+          if (o.mode === "lane" && o.axis === v.axis) {
+            if (relFwdO < 2) continue;
+          } else if (relFwdO < -(oHL + myLaneHL + 6)) {
+            continue;
+          }
+          const oAng = typeof o.angle === "number" ? o.angle : (o.axis === "x" ? (o.dir >= 0 ? 0 : Math.PI) : (o.dir >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5));
+          if (vehiclesOBBOverlap(candX, candZ, v.angle, myLaneHL + 8, myLaneHW, o.x, o.z, oAng, oHL, oHW, 3)) {
+            if (o.axis === v.axis && o.dir === -v.dir) blockedByHeadOn = true;
+            blocked = true;
+            break;
+          }
           const oHalf = o.kind === "cyclist" ? 20 : 48;
           const oWid = o.kind === "cyclist" ? 12 : 18;
           const rx = o.axis === "x" ? oHalf : oWid;
           const rz = o.axis === "x" ? oWid : oHalf;
           if (o.mode === "roundabout" || o.mode === "turn") {
-            if (isAhead(o.x, o.z, 30, 30)) { blocked = true; break; }
+            if (isAhead(o.x, o.z, 34, 34)) { blocked = true; break; }
           } else if (o.axis === v.axis) {
-            const latGap = isX ? Math.abs(o.z - v.z) : Math.abs(o.x - v.x);
-            if (latGap >= 26) continue;
             const fwdO = isX ? (o.x - v.x) * v.dir : (o.z - v.z) * v.dir;
             if (fwdO > 0 && isAhead(o.x, o.z, rx, rz)) {
-              if (o.dir === -v.dir && vi < oi) continue; // Lower-index wins head-on tie-break!
               if (o.dir === -v.dir) blockedByHeadOn = true;
               blocked = true;
               break;
             }
           } else if (isAhead(o.x, o.z, rx, rz)) {
-            if (!o.braking || vi > oi) {
-              blocked = true;
-              break;
-            }
+            blocked = true;
+            break;
           }
         }
       }
@@ -23570,27 +24206,17 @@
         smoothVehAngle(v, v.angle, 0.18);
         if (!blockedByRedLight && !blockedByPlayer) {
           v.stuckTicks = (v.stuckTicks || 0) + 1;
-          // Auto-recover from any head-on or crossing stall so NO civilian vehicle ever freezes permanently!
           if (blockedByHeadOn && v.stuckTicks >= 24 && v.kind !== "cyclist") {
             v.mode = "turn";
             v.turnSpec = buildUTurn(v, curOx, curOz);
             v.stuckTicks = 0;
             v.braking = false;
-            v.altY = getOpenWorldRoadElevation(v.x, v.z);
+            v.altY = getOpenWorldRoadElevation(v.x, v.z, v.axis);
             continue;
           }
-          if (v.stuckTicks >= 56) {
-            v.deadlockGrace = 46;
-            v.stuckTicks = 0;
-            v.braking = false;
-          } else {
-            v.altY = getOpenWorldRoadElevation(v.x, v.z);
-            continue;
-          }
-        } else {
-          v.altY = getOpenWorldRoadElevation(v.x, v.z);
-          continue;
         }
+        v.altY = getOpenWorldRoadElevation(v.x, v.z, v.axis);
+        continue;
       } else {
         v.stuckTicks = 0;
       }
@@ -23632,7 +24258,7 @@
         v.x = v.rbX + Math.cos(v.rbAngle) * RB_R;
         v.z = v.rbZ + Math.sin(v.rbAngle) * RB_R;
         v.angle = v.rbAngle - Math.PI * 0.5;
-        v.altY = getOpenWorldRoadElevation(v.x, v.z);
+        v.altY = getOpenWorldRoadElevation(v.x, v.z, v.axis);
         continue;
       }
 
@@ -23656,7 +24282,7 @@
             const keepLandsideBike = Boolean(v.isAirportLandside || (curDist && curZone && isAirportDistrictCell(curDist, curZone)));
             v.z = isX ? (keepLandsideBike ? curOz + LANE_EW.ebikeN : (v.dir > 0 ? curOz + LANE_EW.ebikeS : curOz + LANE_EW.ebikeN)) : v.z;
             v.turnCooldown = 30;
-            v.altY = getOpenWorldRoadElevation(v.x, v.z);
+            v.altY = getOpenWorldRoadElevation(v.x, v.z, v.axis);
             continue;
           }
         } else {
@@ -23683,7 +24309,7 @@
             if (distToPivot <= v.speed + 4 && distToPivot >= -120) {
               v.mode = "turn";
               v.turnSpec = buildBezierTurn(v, curOx, curOz, targetDir);
-              v.altY = getOpenWorldRoadElevation(v.x, v.z);
+              v.altY = getOpenWorldRoadElevation(v.x, v.z, v.axis);
               continue;
             }
           } else {
@@ -23695,7 +24321,7 @@
             if (distToU <= v.speed + 4 && distToU >= -140) {
               v.mode = "turn";
               v.turnSpec = buildUTurn(v, curOx, curOz);
-              v.altY = getOpenWorldRoadElevation(v.x, v.z);
+              v.altY = getOpenWorldRoadElevation(v.x, v.z, v.axis);
               continue;
             }
           }
@@ -23768,7 +24394,7 @@
         vi--;
         continue;
       }
-      v.altY = getOpenWorldRoadElevation(v.x, v.z);
+      v.altY = getOpenWorldRoadElevation(v.x, v.z, v.axis);
     }
   }
 
@@ -23782,6 +24408,43 @@
   function getCitySubDistrictById(zoneId, subId) {
     const reg = WORLD_REGIONS[`city_${zoneId}`];
     return (reg && reg.districtBySubId && reg.districtBySubId[subId]) || null;
+  }
+
+  function getAdjacentUnderpassSubDistricts(zoneId, subDistrictId, baseZone = null) {
+    const dists = getCitySubDistricts(zoneId);
+    if (!dists || dists.length < 2) return { left: null, right: null };
+    const cur =
+      (subDistrictId ? dists.find((d) => d.subDistrict && d.subDistrict.id === subDistrictId) : null) ||
+      dists.find((d) => d.subDistrict && !d.isAirport) ||
+      dists[0];
+    if (!cur || !cur.subDistrict) return { left: null, right: null };
+    const curReg = zoneId === 24 ? (cur.subDistrict.metroRegion || "SH") : null;
+    const vsFn = window.ZCR && window.ZCR.zoneSupportsVerticalScenes;
+    const zRef = baseZone || (window.ZCR && window.ZCR.ZONES && window.ZCR.ZONES[zoneId]) || null;
+    const cands = dists.filter((d) => {
+      if (!d || d === cur || !d.subDistrict || d.isAirport || d.subDistrict.isBusOnly) return false;
+      if (zoneId === 24 && (d.subDistrict.metroRegion || "SH") !== curReg) return false;
+      if (vsFn && zRef) {
+        const sp = vsFn(zRef, d.subDistrict);
+        if (!sp || !sp.hasUnderground) return false;
+      }
+      return true;
+    });
+    if (!cands.length) return { left: null, right: null };
+    const distTo = (d) => Math.hypot((d.cx || 0) - (cur.cx || 0), (d.cz || 0) - (cur.cz || 0));
+    cands.sort((a, b) => distTo(a) - distTo(b));
+    let left = cands.find((d) => (d.cx || 0) < (cur.cx || 0) - 40) || null;
+    let right = cands.find((d) => d !== left && (d.cx || 0) > (cur.cx || 0) + 40) || null;
+    if (!right) right = cands.find((d) => d !== left) || null;
+    if (!left) left = cands.find((d) => d !== right) || null;
+    const pack = (d) =>
+      d && d.subDistrict
+        ? {
+            id: d.subDistrict.id,
+            name: d.subDistrict.shortLabel || d.subDistrict.enName || d.subDistrict.zhName || d.subDistrict.id
+          }
+        : null;
+    return { left: pack(left), right: pack(right) };
   }
 
   function getCityAirportDistrict(zoneId) {
@@ -25480,6 +26143,7 @@
   Object.assign(window.ZCR, {
     getCitySubDistricts,
     getCitySubDistrictById,
+    getAdjacentUnderpassSubDistricts,
     getCityAirportDistrict,
     getCityMetroLines,
     getCityMetroMeta,
@@ -25523,6 +26187,7 @@
     setOpenWorldRegion,
     setOpenWorldRegionForZone,
     getOpenWorldRegion,
+    getActiveWorldGridSize: () => ({ cols: GRID_COLS, rows: GRID_ROWS, worldW: WORLD_W, worldH: WORLD_H }),
     getOpenWorldRegionForZone,
     getOpenWorldRegionMeta,
     sameOpenWorldRegion,
@@ -25532,6 +26197,15 @@
     getLocalRoadWidthSpec,
     ROAD_WIDTH_TIERS,
     VIADUCT_DECK_H,
+    FLYOVER_CLEARANCE_H,
+    FLYOVER_RAMP_LEN,
+    isElevatedViaductCell,
+    isGradeSeparatedHighwayInterchange,
+    getCountrysideRoadCurveOffset,
+    getCountrysideLTurnSpec,
+    getLocalRoadWidthSpec,
+    isEuropaalleeCorridorCell,
+    getCountrysideLakeAt: (c, r) => COUNTRYSIDE_LAKES[`${c}_${r}`] || null,
     SH_METRO_VIADUCT_H,
     isShanghaiElevatedRailCorridor,
     getShanghaiMetroElevationAt,
@@ -25578,6 +26252,7 @@
     getCountrysideBuildingBlocks,
     getOpenWorldShopDoors,
     getCellStreetObstacles,
+    isHeavyRailCrossingClosed,
     resolveOpenWorldBuildingCollision,
     resolveOpenWorldVehicleCollision,
     isOpenWorldWater,
@@ -25610,6 +26285,7 @@
     drawOpenWorldGlobalRailMap,
     isPedestrianBlockedAt,
     syncAndUpdateOpenWorldPedestrians,
+    vehiclesOBBOverlap,
     syncAndUpdateOpenWorldTraffic
   });
 })();

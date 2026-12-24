@@ -1924,6 +1924,80 @@
     };
 
     // =========================================================================
+    // 0. MODERN HUMAN URBAN STREET FIGHTERS (6 Protagonists — Clean Modern Streetwear, ZERO Horses / Medieval Armor!)
+    // =========================================================================
+    if (hs.startsWith("urban_")) {
+      const skinCol = f.skin || "#f1c29b";
+      const shadeCol = hs === "urban_enforcer" ? "#6d3f18" : "#d8a078";
+      const hairCol = f.hair || "#18181b";
+      const jacketCol = f.shirt || "#1e3a8a";
+      const pantsCol = f.pants || "#1e293b";
+      const accCol = f.accent || "#38bdf8";
+      const isFem = hs === "urban_striker" || hs === "urban_kickboxer";
+      const isHeavy = hs === "urban_enforcer";
+      const isTech = hs === "urban_tactician";
+      const torsoW = isHeavy ? 12.4 : isFem ? 9.8 : 11.0;
+
+      // Back Leg & Sneaker
+      drawRoundedBox(ctx, -4.6 - legA * 0.55, -13.5, 4.4, 11.2, 1.8, "#0f172a", "#090d16", 0.85);
+      drawRoundedBox(ctx, -5.2 - legA * 0.55, -3.5, 6.2, 3.6, 1.4, "#e2e8f0", "#090d16", 0.8);
+      drawRoundedBox(ctx, -4.8 - legA * 0.55, -1.8, 5.6, 1.5, 0.7, accCol);
+
+      // Back Arm & Hand Wrap
+      drawRoundedBox(ctx, -torsoW * 0.52 - 2.6 - swing * 0.35, -24.5 - bob * 0.7, 3.8, 10.2, 1.6, jacketCol, "#090d16", 0.85);
+      drawRoundedBox(ctx, -torsoW * 0.52 - 2.4 - swing * 0.35, -15.4 - bob * 0.7, 3.8, 3.6, 1.4, skinCol, "#090d16", 0.75);
+
+      // Front Leg & Sneaker
+      drawRoundedBox(ctx, 0.4 + legA * 0.55, -13.5, 4.6, 11.2, 1.8, pantsCol, "#090d16", 0.85);
+      drawRoundedBox(ctx, 0.2 + legA * 0.55, -3.5, 6.4, 3.6, 1.4, "#f8fafc", "#090d16", 0.8);
+      drawRoundedBox(ctx, 0.6 + legA * 0.55, -1.8, 5.8, 1.5, 0.7, accCol);
+
+      // Athletic Modern Streetwear Bomber Jacket + White Tee + Accent Stripe
+      const ty = -26.5 - bob * 0.8;
+      drawRoundedBox(ctx, -torsoW * 0.5, ty, torsoW, 14.2, 3.0, jacketCol, "#090d16", 0.95);
+      // Crisp white inner tee V-panel + sleek accent zipper/trim
+      drawRoundedBox(ctx, -2.1, ty + 1.0, 4.4, 12.2, 1.2, "#f8fafc");
+      drawRoundedBox(ctx, -0.5, ty + 1.5, 1.4, 11.5, 0.6, accCol);
+      // Belt & waist cuff
+      drawRoundedBox(ctx, -torsoW * 0.52, ty + 12.2, torsoW * 1.04, 2.4, 0.9, "#0f172a", "#090d16", 0.7);
+      drawRoundedBox(ctx, -1.4, ty + 12.4, 2.8, 2.0, 0.6, "#eab308");
+
+      // Sculpted Modern Human Head & Stylish Hair!
+      const hy = ty - 11.6;
+      if (isFem) {
+        // Flowing modern ponytail behind head
+        drawFlowingHairTail(-4.2, hy + 2.8, 10.5, 10.5, hairCol, "#475569");
+      }
+      drawSculptedFace(0.6, hy, skinCol, shadeCol, isTech ? "#38bdf8" : "#1e293b", { feminine: isFem, browCol: hairCol });
+      // Modern Styled Hair Crown & Swept Bangs
+      ctx.fillStyle = hairCol;
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(-5.6, hy + 4.4);
+      ctx.quadraticCurveTo(-6.2, hy - 2.6, 0.4, hy - 3.2);
+      ctx.quadraticCurveTo(6.8, hy - 2.6, 6.8, hy + 3.2);
+      ctx.quadraticCurveTo(4.0, hy + 0.4, 1.0, hy + 1.8);
+      ctx.quadraticCurveTo(-1.8, hy + 0.6, -5.6, hy + 4.4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Futuristic Cyan Cyber-Visor for Sora Lin ('urban_tactician')
+      if (isTech) {
+        drawRoundedBox(ctx, -0.4, hy + 3.4, 7.2, 2.8, 1.0, "#0ea5e9", "#e0f2fe", 0.8);
+      }
+
+      // Front Striking Arm + Athletic Hand Wraps / Optional Picked-Up Weapon
+      const armX = 2.6 + swing * 0.55;
+      const armY = ty + 2.2;
+      drawRoundedBox(ctx, armX - 1.2, armY, 4.2, 10.4, 1.7, jacketCol, "#090d16", 0.85);
+      drawRoundedBox(ctx, armX - 1.0, armY + 8.4, 4.4, 4.0, 1.6, accCol, "#090d16", 0.8);
+      drawHeldItemIfAny(armX + 2.0, armY + 10.2);
+      return;
+    }
+
+    // =========================================================================
     // 1. KEEPER OF THE GROVE — Ethereal Woodland Stag-Prince Demigod!
     // =========================================================================
     if (hs === "keeper") {
@@ -12092,10 +12166,29 @@
   // --- SHOP & SKILL TRAINING LAB INTERIOR ---
   function drawShopInterior(ctx, shop, shopState, player, time, currentZone) {
     const W = 1280;
-    drawRect(ctx, 0, 64, W, 230, shop.wallColor);
-    drawRect(ctx, 0, 294, W, 68, shop.floorColor);
+    const use3DShop = Boolean(window.ZCR && window.ZCR.isShop3DActive && window.ZCR.isShop3DActive());
+    if (use3DShop) {
+      ctx.clearRect(0, 0, W, 720);
+      // Floating live greeting speech bubble right beside the animated waving 3D Shopkeeper!
+      if (shop && shopState && shopState.message) {
+        const bubbleTxt = String(shopState.message).slice(0, 74);
+        const bw = Math.min(510, Math.max(220, bubbleTxt.length * 7.2 + 34));
+        const bx = 54;
+        const by = 84 + Math.sin((time || 0) * 0.004) * 2.5;
+        drawRoundedBox(ctx, bx, by, bw, 46, 12, "rgba(15, 23, 42, 0.86)", shop.accentColor || "#fde047", 2.2);
+        drawCrispText(ctx, `👋 ${shop.keeperName || "HOST"}:`, bx + 14, by + 17, {
+          size: 11.5, color: shop.accentColor || "#fde047", outline: null
+        });
+        drawCrispText(ctx, bubbleTxt, bx + 14, by + 35, {
+          size: 12.5, color: "#f8fafc", outline: null, maxWidth: bw - 26
+        });
+      }
+    } else {
+      drawRect(ctx, 0, 64, W, 230, shop.wallColor);
+      drawRect(ctx, 0, 294, W, 68, shop.floorColor);
+    }
 
-    if (shop.theme === "drones") {
+    if (!use3DShop && shop.theme === "drones") {
       // ZÜRICH AUTONOMOUS DRONE SHOP FLIGHT CAGE & SQUADRON TELEMETRY!
       drawRoundedBox(ctx, 78, 86, 460, 198, 10, "#090d16", "#4ade80", 2.5);
       for (let gx = 110; gx < 520; gx += 46) {
@@ -12243,16 +12336,30 @@
         // Subtle animated specular glint across display glass
         drawRect(ctx, vx + 16 + vi * 6, 114, 10, 4, `rgba(255,255,255,${(glint * 0.45).toFixed(2)})`);
       }
-      // Luxury Salon Plaque & Swiss Crest on Right Wall
+      // Luxury Salon Plaque & Authentic Local City/Country Crest on Right Wall (NEVER hardcode Bahnhofstrasse Zürich in Paris/Shanghai/NYC!)
+      const luxCountry =
+        (currentZone && currentZone.country) ||
+        (shop && shop.country) ||
+        (window.ZCR && window.ZCR.getZoneCountryCode ? window.ZCR.getZoneCountryCode(currentZone) : "CH");
+      const isZurichLuxury = (!luxCountry || luxCountry === "CH") && (!currentZone || currentZone.city === "ZÜRICH" || currentZone.id === 1);
+      const luxHeader = isZurichLuxury
+        ? "BAHNHOFSTRASSE • ZÜRICH"
+        : currentZone && currentZone.city
+        ? `${(currentZone.shortName || shop.name || "FLAGSHIP BOUTIQUE").slice(0, 22)} • ${currentZone.city}`
+        : (shop.name || "GRAND FLAGSHIP BOUTIQUE").slice(0, 30);
       drawRoundedBox(ctx, 760, 110, 462, 164, 12, "rgba(9, 13, 22, 0.86)", "#d4af37", 3);
-      drawSwissFlag(ctx, 782, 128, 28);
-      drawCrispText(ctx, "BAHNHOFSTRASSE • ZÜRICH", 822, 148, { size: 17.5, color: "#fde047" });
+      if (luxCountry && luxCountry !== "CH" && window.ZCR && window.ZCR.drawCountryFlag) {
+        window.ZCR.drawCountryFlag(ctx, luxCountry, 782, 128, 28);
+      } else {
+        drawSwissFlag(ctx, 782, 128, 28);
+      }
+      drawCrispText(ctx, luxHeader, 822, 148, { size: 17.0, color: "#fde047", maxWidth: 388 });
       drawCrispText(
         ctx,
         luxKind === "watches"
-          ? "⌚ HAUTE HORLOGERIE SUISSE"
+          ? (isZurichLuxury ? "⌚ HAUTE HORLOGERIE SUISSE" : "⌚ HAUTE HORLOGERIE • GRAND SALON")
           : luxKind === "jewelry"
-          ? "💎 HAUTE JOAILLERIE • PARADEPLATZ"
+          ? (isZurichLuxury ? "💎 HAUTE JOAILLERIE • PARADEPLATZ" : "💎 HAUTE JOAILLERIE • LUXURY SALON")
           : "👗 HAUTE COUTURE & MAROQUINERIE",
         991,
         192,
@@ -12272,7 +12379,7 @@
       // Marble & Brass Boutique Counter
       drawRoundedBox(ctx, 148, 218, 444, 100, 6, "#f5f0e6", "#b45309", 3);
       drawRect(ctx, 154, 226, 432, 8, "#d4af37");
-    } else if (shop.theme === "lab") {
+    } else if (!use3DShop && shop.theme === "lab") {
       // High-Tech Google Zürich / CERN LHC / Roche / CSCS Lab Interior!
       for (let rx = 90; rx < 560; rx += 110) {
         drawRoundedBox(ctx, rx, 92, 84, 195, 6, "#090d16", shop.accentColor, 2.5);
@@ -12294,45 +12401,47 @@
         220,
         { size: 18, align: "center", color: "#4ade80" }
       );
-    } else {
+    } else if (!use3DShop) {
       drawCountryFlag(ctx, shop.country || getZoneCountryCode(currentZone), 110, 96, 56);
       drawRoundedBox(ctx, 140, 216, 450, 102, 6, "#78350f", "#291d18", 3);
     }
 
-    const kx = 375;
-    const ky = 216;
-    drawRoundedBox(ctx, kx - 30, ky - 56, 60, 58, 8, shop.keeperShirt, "#0f172a", 2.5);
-    drawRoundedBox(ctx, kx - 22, ky - 50, 44, 52, 4, shop.keeperApron);
-    drawRoundedBox(ctx, kx - 28, ky - 106, 56, 52, 10, "#f4c29f", "#0f172a", 2.5);
-    drawRoundedBox(ctx, kx - 32, ky - 116, 64, 20, 6, shop.keeperHair, "#0f172a", 2);
-    drawRect(ctx, kx - 15, ky - 88, 7, 8, "#111827");
-    drawRect(ctx, kx + 8, ky - 88, 7, 8, "#111827");
+    if (!use3DShop) {
+      const kx = 375;
+      const ky = 216;
+      drawRoundedBox(ctx, kx - 30, ky - 56, 60, 58, 8, shop.keeperShirt, "#0f172a", 2.5);
+      drawRoundedBox(ctx, kx - 22, ky - 50, 44, 52, 4, shop.keeperApron);
+      drawRoundedBox(ctx, kx - 28, ky - 106, 56, 52, 10, "#f4c29f", "#0f172a", 2.5);
+      drawRoundedBox(ctx, kx - 32, ky - 116, 64, 20, 6, shop.keeperHair, "#0f172a", 2);
+      drawRect(ctx, kx - 15, ky - 88, 7, 8, "#111827");
+      drawRect(ctx, kx + 8, ky - 88, 7, 8, "#111827");
 
-    drawFighter(
-      ctx,
-      {
-        x: 660,
-        z: 332,
-        y: 0,
-        facing: -1,
-        state: "idle",
-        isPlayer: true,
-        heroStyle: player.heroStyle,
-        inRobot: Boolean(player.inRobot && (player.robotHp || 0) > 0),
-        inShopPreview: true,
-        robotModel: player.robotModel,
-        robotHp: player.robotHp,
-        robotMaxHp: player.robotMaxHp,
-        scale: player.inRobot ? 0.78 : 1,
-        shirt: player.shirt || "#dc2626",
-        pants: player.pants || "#1d4ed8",
-        skin: player.skin || "#f4c29f",
-        hair: player.hair || "#291d18",
-        accent: player.accent || "#fde047"
-      },
-      0,
-      time
-    );
+      drawFighter(
+        ctx,
+        {
+          x: 660,
+          z: 332,
+          y: 0,
+          facing: -1,
+          state: "idle",
+          isPlayer: true,
+          heroStyle: player.heroStyle,
+          inRobot: Boolean(player.inRobot && (player.robotHp || 0) > 0),
+          inShopPreview: true,
+          robotModel: player.robotModel,
+          robotHp: player.robotHp,
+          robotMaxHp: player.robotMaxHp,
+          scale: player.inRobot ? 0.78 : 1,
+          shirt: player.shirt || "#dc2626",
+          pants: player.pants || "#1d4ed8",
+          skin: player.skin || "#f4c29f",
+          hair: player.hair || "#291d18",
+          accent: player.accent || "#fde047"
+        },
+        0,
+        time
+      );
+    }
 
     // SWISSLOS SCRATCH CARD / SWISS LOTTO POPUP TICKET ON COUNTER!
     const shopZoneOrCountry = shop && shop.dynamicLocal ? currentZone : shop.country || currentZone;
@@ -12412,8 +12521,8 @@
       family: FONT_MONO
     });
 
-    drawRoundedBox(ctx, 20, 348, W - 40, 356, 12, "#0f172a", "#475569", 3);
-    drawRoundedBox(ctx, 36, 362, W - 72, 62, 8, "#1e293b", shop.accentColor, 2);
+    drawRoundedBox(ctx, 20, 348, W - 40, 356, 12, use3DShop ? "rgba(15, 23, 42, 0.90)" : "#0f172a", "#475569", 3);
+    drawRoundedBox(ctx, 36, 362, W - 72, 62, 8, use3DShop ? "rgba(30, 41, 59, 0.88)" : "#1e293b", shop.accentColor, 2);
     drawCrispText(ctx, `${shop.keeperName}:`, 54, 385, { size: 15.5, color: shop.accentColor });
     drawCrispText(ctx, shopState.message, 54, 410, { size: 16.5, weight: "600", color: "#f8fafc", maxWidth: W - 108 });
 
@@ -15000,88 +15109,50 @@
     ctx.restore();
   }
 
-  // --- 10-SECOND HERO RESURRECTION CEREMONY (GOLDEN ALTAR CIRCLE, SKY PILLAR, WINGS & OVERLAY BANNER!) ---
+  // --- MODERN URBAN EMERGENCY MEDICAL RECOVERY EFFECT (PARAMEDIC PULSE RING & HOSPITAL RECOVERY!) ---
   function drawResurrectionCeremony(ctx, p, camX, time) {
     if (!p || (p.resurrectTimer || 0) <= 0) return;
     const maxT = p.resurrectMaxTimer || 600;
     const progress = Math.max(0, Math.min(1, 1 - p.resurrectTimer / maxT));
     const sx = p.x - camX;
     const groundY = p.z - (p.supportY || 0);
-    const bodyY = p.z - (p.y || 0);
     const pulse = Math.sin(time * 0.012) * 5;
 
     ctx.save();
 
-    // 1. Sacred Golden Altar Rune Circle on the Pavement
-    const outerR = 68 + pulse;
-    ctx.fillStyle = "rgba(250, 204, 21, 0.24)";
+    // 1. Modern Emergency Medical / Paramedic Recovery Ring on the Pavement
+    const outerR = 64 + pulse;
+    ctx.fillStyle = "rgba(34, 197, 94, 0.20)";
     ctx.beginPath();
-    ctx.ellipse(sx, groundY, outerR, 20, 0, 0, Math.PI * 2);
+    ctx.ellipse(sx, groundY, outerR, 19, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "#fde047";
+    ctx.strokeStyle = "#4ade80";
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    ctx.strokeStyle = "#ffffff";
+    ctx.strokeStyle = "#38bdf8";
     ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.ellipse(sx, groundY, 44 - pulse * 0.5, 13, 0, 0, Math.PI * 2);
+    ctx.ellipse(sx, groundY, 42 - pulse * 0.5, 12, 0, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Rotating 8-point Altar Runes around the ground circle
-    for (let i = 0; i < 8; i++) {
-      const ang = time * 0.003 + (i * Math.PI) / 4;
-      const rx = sx + Math.cos(ang) * 58;
-      const ry = groundY + Math.sin(ang) * 16;
-      drawRoundedBox(ctx, rx - 4, ry - 4, 8, 8, 2, i % 2 === 0 ? "#fde047" : "#38bdf8", "#ffffff", 1);
+    // Soft rising emerald-cyan vitals beacon
+    const beamAlpha = progress < 0.15 ? progress / 0.15 : progress > 0.92 ? (1 - progress) / 0.08 + 0.35 : 0.72;
+    const outerBeamW = 76 + Math.sin(time * 0.016) * 8;
+    ctx.fillStyle = `rgba(56, 189, 248, ${(0.14 * Math.min(1, beamAlpha)).toFixed(3)})`;
+    ctx.fillRect(sx - outerBeamW / 2, Math.max(0, groundY - 260), outerBeamW, 266);
+
+    // Rising Medical Cross (+) Healing Motes
+    for (let m = 0; m < 6; m++) {
+      const cycle = ((time * 0.0018 + m * 0.166) % 1);
+      const mx = sx + Math.sin(time * 0.008 + m * 1.4) * 34;
+      const my = groundY - cycle * 190;
+      ctx.fillStyle = m % 2 === 0 ? "#4ade80" : "#ffffff";
+      ctx.fillRect(mx - 4, my - 1.5, 8, 3);
+      ctx.fillRect(mx - 1.5, my - 4, 3, 8);
     }
 
-    // 2. Towering Celestial Pillar of Light from Sky to Altar!
-    const beamAlpha = progress < 0.15 ? progress / 0.15 : progress > 0.92 ? (1 - progress) / 0.08 + 0.35 : 1;
-    const outerBeamW = 96 + Math.sin(time * 0.016) * 10;
-    const innerBeamW = 46 + Math.cos(time * 0.02) * 6;
-    ctx.fillStyle = `rgba(250, 204, 21, ${(0.22 * Math.min(1, beamAlpha)).toFixed(3)})`;
-    ctx.fillRect(sx - outerBeamW / 2, 0, outerBeamW, groundY + 6);
-    ctx.fillStyle = `rgba(254, 249, 195, ${(0.34 * Math.min(1, beamAlpha)).toFixed(3)})`;
-    ctx.fillRect(sx - innerBeamW / 2, 0, innerBeamW, groundY + 4);
-
-    // 3. Unfurling Radiant Golden Light-Wings behind Ascending Hero (3s -> 10s)!
-    if (progress >= 0.26) {
-      const wingSpan = 56 + Math.sin(time * 0.015) * 9;
-      const wingCenterY = bodyY - 46;
-      ctx.fillStyle = "rgba(253, 224, 71, 0.62)";
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 2;
-      for (const side of [-1, 1]) {
-        ctx.beginPath();
-        ctx.moveTo(sx, wingCenterY + 6);
-        ctx.quadraticCurveTo(sx + side * (wingSpan * 0.65), wingCenterY - 44, sx + side * wingSpan, wingCenterY - 18);
-        ctx.quadraticCurveTo(sx + side * (wingSpan * 0.72), wingCenterY + 12, sx, wingCenterY + 18);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      }
-    } else {
-      // Early Phase (0s -> 3s): Translucent Golden Soul Rising Above Fallen Body!
-      const soulFloat = progress * 110;
-      ctx.globalAlpha = 0.55;
-      drawRoundedBox(ctx, sx - 13, groundY - 42 - soulFloat, 26, 36, 10, "#fde047", "#ffffff", 2);
-      ctx.globalAlpha = 1;
-    }
-
-    // 4. Spiraling Golden Light Orbs & Swiss Cross Motes Rising Up the Pillar!
-    for (let m = 0; m < 8; m++) {
-      const cycle = ((time * 0.0018 + m * 0.125) % 1);
-      const mx = sx + Math.sin(time * 0.008 + m * 1.4) * 38;
-      const my = groundY - cycle * 260;
-      const r = 4.5 + (1 - cycle) * 3.5;
-      ctx.fillStyle = m % 2 === 0 ? "#fde047" : "#ffffff";
-      ctx.beginPath();
-      ctx.arc(mx, my, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 5. Overhead World Countdown Badge Above Hero!
+    // 5. Overhead World Countdown Badge Above Player!
     const remSec = (p.resurrectTimer / 60).toFixed(1);
     const badgeY = Math.max(92, bodyY - 108);
     drawRoundedBox(ctx, sx - 58, badgeY - 22, 116, 26, 8, "rgba(15, 23, 42, 0.92)", "#fde047", 2);
@@ -15772,8 +15843,8 @@
     const mapW = boxW - padX * 2;
     const mapH = boxH - 28;
     const zW = Math.max(1280, zone.width || 2400);
-    const zMin = 416;
-    const zMax = 696;
+    const zMin = zone.isUnderground ? 280 : 416;
+    const zMax = zone.isUnderground ? 920 : 696;
     const toMx = (wx) => mapX + Math.max(2, Math.min(mapW - 2, (wx / zW) * mapW));
     const toMy = (wz) => mapY + Math.max(2, Math.min(mapH - 2, ((wz - zMin) / (zMax - zMin)) * mapH));
 
@@ -15783,15 +15854,12 @@
     drawRoundedBox(ctx, bx + 2, by + 2, boxW - 4, 17, 6, "rgba(30, 41, 59, 0.92)", null, 0);
 
     const loc = window.ZCR.locText || ((o) => (o && o.en) || "");
-    const iso = isIso45View();
-    const camLabel = iso
-      ? loc({ en: "📐 45° 3D VIEW [0]", de: "📐 45° 3D [0]", zh: "📐 45° 3D视角 [0]" })
-      : loc({ en: "🎞️ CLASSIC 2.5D [0]", de: "🎞️ KLASSIK 2.5D [0]", zh: "🎞️ 经典2.5D [0]" });
+    const camLabel = loc({ en: "🧭 TACTICAL MAP", de: "🧭 TAKTIKKARTE", zh: "🧭 战术地图" });
     drawCrispText(ctx, camLabel, bx + boxW / 2, by + 14, {
       size: 10.5,
       align: "center",
       family: FONT_MONO,
-      color: iso ? "#fde047" : "#cbd5e1",
+      color: "#fde047",
       outline: null
     });
 
@@ -15817,6 +15885,23 @@
       ctx.moveTo(mapX + dx + mapH, mapY);
       ctx.lineTo(mapX + dx, mapY + mapH);
       ctx.stroke();
+    }
+    if (zone.isUnderground) {
+      // Full 3D Underpass Floorplan Minimap: North Mall Stores + Fare-Gate Line + Dedicated South Rail Wing!
+      const uProf = zone.underProfile || {};
+      ctx.fillStyle = "rgba(226, 232, 240, 0.24)";
+      ctx.fillRect(mapX, mapY, mapW, toMy(600) - mapY);
+      if (uProf.hasTracks) {
+        const fgY = toMy(602);
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.72)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(mapX, fgY); ctx.lineTo(mapX + mapW, fgY); ctx.stroke();
+        const trY = toMy(796);
+        ctx.fillStyle = "#090d16";
+        ctx.fillRect(mapX, trY, mapW, mapY + mapH - trY);
+        ctx.fillStyle = "#facc15";
+        ctx.fillRect(mapX, trY - 1, mapW, 1.5);
+      }
     }
     if (zone.hasSwimmableLake) {
       const wy = toMy(zone.waterZStart || (zone.isIndoorPool ? 492 : 536));
@@ -15889,7 +15974,7 @@
     ctx.restore();
 
     // Save clickable rect on gameEnv so clicking the badge toggles 45° ISO <-> CLASSIC!
-    gameEnv._cameraToggleRect = { x: bx, y: by, w: boxW, h: 22 };
+    gameEnv._cameraToggleRect = null;
   }
 
   // --- HARMLESS INVULNERABLE SWISS PEDESTRIANS (STREETS, PARKS, MEADOWS & LAKE SWIMMERS!) ---

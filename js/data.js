@@ -4046,6 +4046,181 @@
         { id: "world_dojo", name: "🥋 GLOBAL MARTIAL ARTS & ENDURANCE CLINIC (+1 SKILL LEVEL!)", price: 78, trainingId: "global_dojo_train", grantLevels: 1, desc: "+1 SKILL LEVEL! +12 MAX HP, +12 MAX MP, +5 PUNCH/KICK!", stats: { hp: 999, mp: 999, maxHp: 12, maxMp: 12, punch: 5, kick: 5 } },
         { id: "world_espresso", name: "☕ ARTISANAL TRAVELER'S ESPRESSO PACK (TAKEAWAY +85 HP / +90 MP)", price: 12, takeaway: true, desc: "[TAKEAWAY] Press [U] anytime (+85 HP & +90 MP)!", stats: { hp: 85, mp: 90, agility: 2 } }
       ]
+    },
+    rooftop_sky_bar: {
+      id: "rooftop_sky_bar",
+      country: null,
+      dynamicLocal: true,
+      voiceLang: "en-GB",
+      voiceGreeting: "Welcome up to the Rooftop Sky Bar! Enjoy panoramic city views and signature craft drinks!",
+      name: "PANORAMIC ROOFTOP SKY BAR & COCKTAIL LOUNGE",
+      theme: "luxury",
+      wallColor: "#0f172a",
+      floorColor: "#3f2e21",
+      accentColor: "#f59e0b",
+      keeperName: "MIXOLOGIST MARCO",
+      keeperHair: "#1e293b",
+      keeperApron: "#0f172a",
+      keeperShirt: "#fef3c7",
+      greeting: "Welcome to the 2F Rooftop Cocktail Bar! Take in the skyline panorama with signature craft cocktails, mocktails & tapas!",
+      buyQuote: "Cheers! Nothing beats a drink above the city lights!",
+      poorQuote: "Not enough local currency for the rooftop tab!",
+      dineIn: true,
+      items: [
+        { id: "roof_signature_spritz", name: "🍸 SKYLINE CRAFT COCKTAIL & TAPAS BOARD (FULL HP & MP!)", price: 28, desc: "Signature rooftop cocktail & chef tapas! FULL HP & MP, +4 WILL, +4 AGILITY!", stats: { hp: 999, mp: 999, maxMp: 6, will: 4, agility: 4 } },
+        { id: "roof_yuzu_highball", name: "🥃 BARREL-AGED HIGHBALL & TRUFFLE FRIES (+80 HP / +110 MP)", price: 22, desc: "Crisp sparkling highball + warm truffle frites! +80 HP, +110 MP, +3 PUNCH!", stats: { hp: 80, mp: 110, punch: 3, will: 2 } },
+        { id: "roof_espresso_tonic", name: "☕ ROOFTOP ESPRESSO TONIC BOTTLE (TAKEAWAY +75 HP / +90 MP)", price: 14, takeaway: true, desc: "[TAKEAWAY BAR BOTTLE] Press [U] anytime (+75 HP & +90 MP, +2 AGI)!", stats: { hp: 75, mp: 90, agility: 2 } }
+      ]
+    },
+    rooftop_terrace_dining: {
+      id: "rooftop_terrace_dining",
+      country: null,
+      dynamicLocal: true,
+      voiceLang: "en-GB",
+      voiceGreeting: "Good evening! Your candlelit table on the rooftop terrace is ready!",
+      name: "ROOFTOP TERRACE RESTAURANT & SKYLINE GRILL",
+      theme: "fondue",
+      wallColor: "#1c1917",
+      floorColor: "#57534e",
+      accentColor: "#fde047",
+      keeperName: "CHEF SOPHIE",
+      keeperHair: "#78350f",
+      keeperApron: "#7f1d1d",
+      keeperShirt: "#ffffff",
+      greeting: "Welcome to our open-air Rooftop Terrace Restaurant! Wood-fired specialties, panoramic sunset dining & artisanal desserts!",
+      buyQuote: "Bon appétit! Enjoy the open-air terrace vista!",
+      poorQuote: "Not enough local currency for terrace dining!",
+      dineIn: true,
+      items: [
+        { id: "roof_tasting_menu", name: "🍽️ CHEF'S SKYLINE TASTING COURSE (FULL HP & MP + MAX HP!)", price: 46, desc: "3-course wood-fired rooftop dinner! FULL HP & MP, +10 MAX HP, +4 STR/DEF!", stats: { hp: 999, mp: 999, maxHp: 10, strength: 4, defense: 4 } },
+        { id: "roof_charcuterie", name: "🧀 ARTISAN TERRACE CHEESE & GRILL PLATTER (+95 HP / +75 MP)", price: 26, desc: "Shared rooftop grill & mountain cheese board! +95 HP, +75 MP, +3 VIT/DEF!", stats: { hp: 95, mp: 75, defense: 3, strength: 2 } },
+        { id: "roof_tiramisu_box", name: "🍰 TERRACE PATISSERIE DESSERT BOX (TAKEAWAY +80 HP / +80 MP)", price: 16, takeaway: true, desc: "[TAKEAWAY DESSERT] Press [U] anytime (+80 HP & +80 MP, +2 WILL)!", stats: { hp: 80, mp: 80, will: 2 } }
+      ]
+    },
+    underpass_convenience: {
+      id: "underpass_convenience",
+      country: null,
+      dynamicLocal: true,
+      voiceLang: "en-GB",
+      voiceGreeting: "Welcome to the Underground Express Mart! Fresh bento, drinks and snacks 24/7!",
+      name: "B1 CONCOURSE CONVENIENCE & EXPRESS MART",
+      theme: "kiosk",
+      wallColor: "#f8fafc",
+      floorColor: "#cbd5e1",
+      accentColor: "#16a34a",
+      keeperName: "CLERK KENJI",
+      keeperHair: "#0f172a",
+      keeperApron: "#16a34a",
+      keeperShirt: "#ffffff",
+      greeting: "Welcome to B1 Express Mart! Grab fresh chilled sandwiches, onigiri, iced coffee, and commuter recovery packs!",
+      buyQuote: "Thank you! Have a smooth underground commute!",
+      poorQuote: "Need a bit more local currency!",
+      dineIn: false,
+      items: [
+        { id: "b1_bento_combo", name: "🍱 FRESH COMMUTER BENTO & GREEN TEA (TAKEAWAY +85 HP / +75 MP)", price: 11, takeaway: true, desc: "[TAKEAWAY B1 MART] Press [U] anytime (+85 HP & +75 MP, +2 AGI)!", stats: { hp: 85, mp: 75, agility: 2 } },
+        { id: "b1_energy_tonic", name: "⚡ METRO VITAMIN ENERGY SHOT (+55 HP / +110 MP)", price: 8, desc: "Instant underground stamina boost! +55 HP, +110 MP, +2 WILL!", stats: { hp: 55, mp: 110, will: 2 } },
+        { id: "b1_snack_bundle", name: "🍙 CONVENIENCE SNACK & RICE BALL PACK (+70 HP / +60 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY SNACK] Press [U] anytime (+70 HP & +60 MP, +1 DEF)!", stats: { hp: 70, mp: 60, defense: 1 } }
+      ]
+    },
+    underpass_bakery_cafe: {
+      id: "underpass_bakery_cafe",
+      country: null,
+      dynamicLocal: true,
+      voiceLang: "en-GB",
+      voiceGreeting: "Fresh pastries, bubble tea and hot espresso straight from our underground bakery!",
+      name: "B1 UNDERGROUND ARTISAN BAKERY & TEA CAFÉ",
+      theme: "pastry",
+      wallColor: "#fef3c7",
+      floorColor: "#78716c",
+      accentColor: "#d97706",
+      keeperName: "BARISTA LINA",
+      keeperHair: "#7c2d12",
+      keeperApron: "#92400e",
+      keeperShirt: "#fffbeb",
+      greeting: "Smell that fresh butter crust! Warm croissants, signature milk tea, chocolate truffles & artisan espresso right in the underpass!",
+      buyQuote: "Fresh out of the oven — enjoy!",
+      poorQuote: "Not enough local currency!",
+      dineIn: true,
+      items: [
+        { id: "b1_artisan_pastry", name: "🥐 WARM BUTTER CROISSANT & LATTE COMBO (FULL HP & MP!)", price: 16, desc: "Warm flaky pastry & fresh espresso/milk tea! FULL HP & MP, +3 WILL/AGI!", stats: { hp: 999, mp: 999, will: 3, agility: 3 } },
+        { id: "b1_boba_tea", name: "🧋 SIGNATURE BROWN SUGAR BOBA / FLAT WHITE (TAKEAWAY +65 HP / +95 MP)", price: 10, takeaway: true, desc: "[TAKEAWAY DRINK] Press [U] anytime (+65 HP & +95 MP)!", stats: { hp: 65, mp: 95, will: 2 } },
+        { id: "b1_truffle_box", name: "🍫 ARTISAN TRUFFLE & MACARON GIFT BOX (TAKEAWAY +90 HP / +90 MP)", price: 20, takeaway: true, desc: "[TAKEAWAY PATISSERIE] Press [U] anytime (+90 HP & +90 MP, +2 DEF)!", stats: { hp: 90, mp: 90, defense: 2 } }
+      ]
+    },
+    underpass_swiss_pretzel_grill: {
+      id: "underpass_swiss_pretzel_grill",
+      country: "CH",
+      dynamicLocal: false,
+      voiceLang: "de-CH",
+      voiceGreeting: "Grüezi! Fresh Swiss Butterbrezel, Bratwurst and Rivella straight off the ShopVille grill!",
+      name: "🥨 BREZELKÖNIG & SWISS GRILL — B1 SHOPVILLE",
+      theme: "bakery",
+      wallColor: "#3b2c20",
+      floorColor: "#5c4430",
+      accentColor: "#b91c1c",
+      keeperName: "MEISTER HANS",
+      keeperHair: "#78350f",
+      keeperApron: "#b91c1c",
+      keeperShirt: "#f8fafc",
+      greeting: "Grüezi! Fresh oven-warm Laugenbrezel, Olma Bratwurst & chilled Rivella Red right at Zürich HB ShopVille!",
+      buyQuote: "En Guete! Enjoy your fresh Swiss Brezel & Grill!",
+      poorQuote: "Sorry — not enough CHF for a fresh Brezel!",
+      dineIn: true,
+      items: [
+        { id: "ch_b1_butterbrezel", name: "🥨 WARM SWISS BUTTERBREZEL & RIVELLA RED (FULL HP & MP!)", price: 14, desc: "Oven-fresh crispy lye pretzel with Alpine butter & Rivella! FULL HP & MP, +3 STR/WILL!", stats: { hp: 999, mp: 999, strength: 3, will: 3 } },
+        { id: "ch_b1_bratwurst", name: "🌭 ST. GALLER OLMA BRATWURST & BÜRLI (TAKEAWAY +90 HP / +65 MP)", price: 12, takeaway: true, desc: "[TAKEAWAY SWISS GRILL] Press [U] anytime (+90 HP & +65 MP, +3 PUNCH)!", stats: { hp: 90, mp: 65, punch: 3 } },
+        { id: "ch_b1_kaesekuechlein", name: "🧀 GRUYÈRE KÄSEKÜCHLEIN & ESPRESSO (+10 MAX HP & +3 DEF!)", price: 20, desc: "Warm Swiss cheese tart & espresso! +10 MAX HP, +3 DEF, +85 HP!", stats: { hp: 85, maxHp: 10, defense: 3 } }
+      ]
+    },
+    underpass_noodle_bistro: {
+      id: "underpass_noodle_bistro",
+      country: null,
+      dynamicLocal: true,
+      voiceLang: "en-GB",
+      voiceGreeting: "Hot broth, dumplings and sizzling station grill ready in 60 seconds!",
+      name: "B1 UNDERPASS NOODLE BAR & HOT KITCHEN",
+      theme: "grill",
+      wallColor: "#292524",
+      floorColor: "#44403c",
+      accentColor: "#ef4444",
+      keeperName: "CHEF TAO",
+      keeperHair: "#111827",
+      keeperApron: "#b91c1c",
+      keeperShirt: "#f8fafc",
+      greeting: "Step into our steaming B1 station noodle & dumpling counter! Rich broth, crispy dumplings & quick hot plates!",
+      buyQuote: "Piping hot! That'll power you through every tunnel!",
+      poorQuote: "Not enough local currency for a hot bowl!",
+      dineIn: true,
+      items: [
+        { id: "b1_signature_ramen", name: "🍜 CHEF'S SIGNATURE HOT BROTH & DUMPLINGS (FULL HP & MP!)", price: 18, desc: "Steaming local noodle & dumpling feast! FULL HP & MP, +4 PUNCH, +3 STR!", stats: { hp: 999, mp: 999, punch: 4, strength: 3 } },
+        { id: "b1_dumpling_box", name: "🥟 HOT STATION DUMPLING / GRILL BOX (TAKEAWAY +85 HP / +70 MP)", price: 13, takeaway: true, desc: "[TAKEAWAY HOT MEAL] Press [U] anytime (+85 HP & +70 MP, +2 KICK)!", stats: { hp: 85, mp: 70, kick: 2 } },
+        { id: "b1_spiced_broth", name: "🔥 SPICY POWER BROTH (+10 MAX HP & +3 DEFENSE!)", price: 24, desc: "Fortifying subterranean broth! +10 MAX HP, +3 DEF, +90 HP!", stats: { hp: 90, maxHp: 10, defense: 3 } }
+      ]
+    },
+    underpass_lifestyle_store: {
+      id: "underpass_lifestyle_store",
+      country: null,
+      dynamicLocal: true,
+      voiceLang: "en-GB",
+      voiceGreeting: "Browse books, travel gear, electronics and underground arcade exclusives!",
+      name: "B1 UNDERGROUND BOOKSTORE & LIFESTYLE BOUTIQUE",
+      theme: "books",
+      wallColor: "#1e293b",
+      floorColor: "#475569",
+      accentColor: "#38bdf8",
+      keeperName: "CURATOR CLAIRE",
+      keeperHair: "#eab308",
+      keeperApron: "#0284c7",
+      keeperShirt: "#ffffff",
+      greeting: "Welcome to the Underground Shopping Arcade! Rare martial arts manuals, city guides, wellness tonics & stylish transit gear!",
+      buyQuote: "Excellent choice! Knowledge and gear win every fight!",
+      poorQuote: "Not enough local currency!",
+      dineIn: false,
+      items: [
+        { id: "b1_street_manual", name: "📘 UNDERGROUND STREET-COMBAT MANUAL (+4 PUNCH / +4 KICK / +3 AGI!)", price: 42, desc: "Illustrated martial handbook! +4 PUNCH, +4 KICK, +3 AGILITY, +8 MAX MP!", stats: { punch: 4, kick: 4, agility: 3, maxMp: 8 } },
+        { id: "b1_wellness_kit", name: "💊 PHARMACY FIRST-AID & RECOVERY KIT (TAKEAWAY +120 HP / +100 MP)", price: 22, takeaway: true, desc: "[TAKEAWAY MEDKIT] Press [U] anytime (+120 HP & +100 MP, +2 DEF)!", stats: { hp: 120, mp: 100, defense: 2 } },
+        { id: "b1_transit_charm", name: "🍀 LUCKY CITY SUBWAY CHARM (+6 MAX HP / +6 MAX MP / +3 WILL!)", price: 30, desc: "Collectible local transit charm! +6 MAX HP, +6 MAX MP, +3 WILL!", stats: { maxHp: 6, maxMp: 6, will: 3 } }
+      ]
     }
   };
 
@@ -8509,6 +8684,260 @@
     return { spec, upX, downX, upZ, downZ };
   }
 
+  function buildRooftopVenueDoors(baseZone, subWidth, retX, subObj = null) {
+    const city = String((baseZone && baseZone.city) || "").toLowerCase();
+    const country = String((baseZone && baseZone.country) || "CH").toUpperCase();
+    const subId = String((subObj && subObj.id) || "").toLowerCase();
+    const isHZ = subId.includes("hangzhou") || subId.includes("xihu") || subId.includes("qianjiang") || subId.includes("alibaba");
+    const isNB = subId.includes("ningbo") || subId.includes("cixi") || subId.includes("qianwan") || subId.includes("sanjiangkou");
+    let barName = "🍸 SKYLINE ROOFTOP BAR";
+    let restName = "🍽️ PANORAMIC TERRACE BISTRO";
+    let barCol = "#b45309";
+    let restCol = "#991b1b";
+
+    if (country === "CH" || !baseZone.country) {
+      if (city.includes("zürich") || city.includes("zurich") || baseZone.id <= 16) {
+        barName = "🍸 CLOUDS & HILTL SKY BAR";
+        restName = "🍽️ LIMMAT TERRACE RESTAURANT";
+        barCol = "#0369a1"; restCol = "#991b1b";
+      } else if (city.includes("geneva") || city.includes("genève")) {
+        barName = "🍸 ROOFTOP°42 GENÈVE BAR";
+        restName = "🍽️ LÉMAN TERRACE BISTRO";
+      } else if (city.includes("basel")) {
+        barName = "🍸 BAR ROUGE 31F SKY BAR";
+        restName = "🍽️ RHEINBLICK ROOFTOP GRILL";
+      } else {
+        barName = "🍸 ALPENGLOW ROOFTOP BAR";
+        restName = "🍽️ SWISS TERRACE RESTAURANT";
+      }
+    } else if (baseZone.id === 24 || city.includes("shanghai")) {
+      if (isHZ) {
+        barName = "🍸 QIANJIANG SKY LOUNGE (钱江云端酒吧)";
+        restName = "🍽️ WEST LAKE TERRACE (西湖观景餐厅)";
+        barCol = "#0284c7"; restCol = "#b45309";
+      } else if (isNB) {
+        barName = "🍸 SANJIANGKOU SKY BAR (三江口高空酒吧)";
+        restName = "🍽️ HARBOUR TERRACE (甬江露台餐厅)";
+        barCol = "#0369a1"; restCol = "#b91c1c";
+      } else {
+        barName = "🍸 FLAIR BUND SKY BAR (外滩云端酒吧)";
+        restName = "🍽️ LUJIAZUI SKY BISTRO (陆家嘴观景餐厅)";
+        barCol = "#be123c"; restCol = "#b45309";
+      }
+    } else if (baseZone.id === 124 || city.includes("beijing")) {
+      barName = "🍸 ATMOSPHERE 80F BAR (国贸云酷酒吧)";
+      restName = "🍽️ SANLITUN TERRACE (京城露台餐厅)";
+      barCol = "#991b1b"; restCol = "#b45309";
+    } else if (baseZone.id === 125 || country === "HK") {
+      barName = "🍸 OZONE 118F SKY BAR (维港天际酒吧)";
+      restName = "🍽️ HARBOUR TERRACE DINING (香港露台餐厅)";
+      barCol = "#7c3aed"; restCol = "#be123c";
+    } else if (country === "JP") {
+      barName = city.includes("osaka") ? "🍸 NAMBA SKY BAR (難波ルーフトップ)" : "🍸 NEW YORK SKY BAR (東京屋上バー)";
+      restName = city.includes("kyoto") ? "🍽️ KAMOGAWA TERRACE (京都テラス)" : "🍽️ SKYLINE TEPPAN GRILL (屋上レストラン)";
+      barCol = "#1d4ed8"; restCol = "#b91c1c";
+    } else if (country === "KR") {
+      barName = "🍸 NAMSAN ROOFTOP BAR (루프탑 바)";
+      restName = "🍽️ SEOUL SKY BISTRO (스카이 레스토랑)";
+      barCol = "#0284c7"; restCol = "#be123c";
+    } else if (country === "FR") {
+      barName = "🍸 LE PERCHOIR ROOFTOP BAR";
+      restName = "🍽️ TERRASSE PANORAMIQUE";
+      barCol = "#7c2d12"; restCol = "#1e3a8a";
+    } else if (country === "GB") {
+      barName = "🍸 SKY GARDEN COCKTAIL BAR";
+      restName = "🍽️ DUCK & WAFFLE TERRACE";
+      barCol = "#065f46"; restCol = "#991b1b";
+    } else if (country === "US") {
+      if (city.includes("new york") || baseZone.id === 131) {
+        barName = "🍸 230 FIFTH ROOFTOP BAR";
+        restName = "🍽️ MANHATTAN SKYLINE GRILL";
+      } else if (city.includes("honolulu") || city.includes("hawaii")) {
+        barName = "🍸 WAIKIKI SUNSET TIKI BAR";
+        restName = "🍽️ ALOHA OCEAN TERRACE";
+        barCol = "#0d9488"; restCol = "#ea580c";
+      } else {
+        barName = "🍸 BAYVIEW ROOFTOP COCKTAIL BAR";
+        restName = "🍽️ CALIFORNIA TERRACE KITCHEN";
+        barCol = "#0369a1"; restCol = "#c2410c";
+      }
+    } else if (country === "SG") {
+      barName = "🍸 CÉ LA VI SKYPARK BAR";
+      restName = "🍽️ MARINA BAY SKY BISTRO";
+      barCol = "#0284c7"; restCol = "#be123c";
+    } else if (country === "AE") {
+      barName = "🍸 AT.MOSPHERE BURJ SKY BAR";
+      restName = "🍽️ PALM VIEW TERRACE GRILL";
+      barCol = "#b45309"; restCol = "#0f766e";
+    } else if (country === "DE" || country === "AT") {
+      barName = "🍸 SKYLINE ROOFTOP BAR";
+      restName = "🍽️ DACHTERRASSE RESTAURANT";
+      barCol = "#1e40af"; restCol = "#991b1b";
+    } else if (country === "CA") {
+      barName = "🍸 HARBOURFRONT SKY LOUNGE";
+      restName = "🍽️ CANOE ROOFTOP TERRACE";
+    } else if (country === "ES" || country === "IT" || country === "PT") {
+      barName = "🍸 TERRAZZA APERITIVO BAR";
+      restName = "🍽️ RISTORANTE PANORAMICO";
+      barCol = "#c2410c"; restCol = "#991b1b";
+    }
+
+    const safeSlot = (preferred, otherBlocked = []) => {
+      const blocked = [retX, ...otherBlocked].filter((v) => typeof v === "number");
+      for (const off of [0, -180, 180, -320, 320, -460, 460]) {
+        const cx = Math.max(300, Math.min(subWidth - 300, Math.round(preferred + off)));
+        if (blocked.every((bx) => Math.abs(cx - bx) >= 220)) return cx;
+      }
+      return Math.max(300, Math.min(subWidth - 300, Math.round(preferred)));
+    };
+    const barX = safeSlot(subWidth * 0.30);
+    const restX = safeSlot(subWidth * 0.72, [barX]);
+    return [
+      {
+        x: barX,
+        z: 452,
+        exitZ: 492,
+        label: barName,
+        shopId: "rooftop_sky_bar",
+        venueKind: "rooftop_bar",
+        color: barCol
+      },
+      {
+        x: restX,
+        z: 452,
+        exitZ: 492,
+        label: restName,
+        shopId: "rooftop_terrace_dining",
+        venueKind: "rooftop_restaurant",
+        color: restCol
+      }
+    ];
+  }
+
+  function buildUnderpassStoreDoors(baseZone, subWidth, retX, subObj = null) {
+    const city = String((baseZone && baseZone.city) || "").toLowerCase();
+    const country = String((baseZone && baseZone.country) || "CH").toUpperCase();
+    let specs = [
+      { label: "🏪 METRO EXPRESS MART", shopId: "underpass_convenience", storeKind: "convenience", color: "#16a34a" },
+      { label: "☕ CONCOURSE BAKERY & CAFÉ", shopId: "underpass_bakery_cafe", storeKind: "bakery", color: "#d97706" },
+      { label: "🍜 UNDERPASS NOODLE BAR", shopId: "underpass_noodle_bistro", storeKind: "noodle", color: "#dc2626" },
+      { label: "🛍️ ARCADE BOOKS & GIFTS", shopId: "underpass_lifestyle_store", storeKind: "boutique", color: "#0284c7" }
+    ];
+
+    if (country === "CH" || !baseZone.country) {
+      specs = [
+        { label: "🍫 SPRÜNGLI SHOPVILLE", shopId: "underpass_bakery_cafe", storeKind: "bakery", color: "#003d82" },
+        { label: "🛒 MIGROS / COOP PRONTO", shopId: "underpass_convenience", storeKind: "convenience", color: "#ea580c" },
+        { label: "🥨 BREZELKÖNIG & GRILL", shopId: "underpass_swiss_pretzel_grill", storeKind: "bakery", color: "#b91c1c" },
+        { label: "📚 ORELL FÜSSLI B1", shopId: "underpass_lifestyle_store", storeKind: "boutique", color: "#0284c7" }
+      ];
+    } else if (baseZone.id === 24 || city.includes("shanghai")) {
+      specs = [
+        { label: "🏪 FAMILYMART 全家便利店", shopId: "underpass_convenience", storeKind: "convenience", color: "#16a34a" },
+        { label: "🧋 HEYTEA 喜茶地下店", shopId: "underpass_bakery_cafe", storeKind: "bakery", color: "#0f172a" },
+        { label: "🥟 NANXIANG 小笼包馆", shopId: "underpass_noodle_bistro", storeKind: "noodle", color: "#b91c1c" },
+        { label: "🛍️ MINISO 名创优品", shopId: "underpass_lifestyle_store", storeKind: "boutique", color: "#dc2626" }
+      ];
+    } else if (baseZone.id === 124 || city.includes("beijing")) {
+      specs = [
+        { label: "🏪 7-ELEVEN 地铁便利店", shopId: "underpass_convenience", storeKind: "convenience", color: "#ea580c" },
+        { label: "🧋 NAYUKI 奈雪的茶", shopId: "underpass_bakery_cafe", storeKind: "bakery", color: "#15803d" },
+        { label: "🍜 OLD BEIJING 炸酱面馆", shopId: "underpass_noodle_bistro", storeKind: "noodle", color: "#991b1b" },
+        { label: "📚 XINHUA 地铁书屋", shopId: "underpass_lifestyle_store", storeKind: "boutique", color: "#1d4ed8" }
+      ];
+    } else if (baseZone.id === 125 || country === "HK") {
+      specs = [
+        { label: "🏪 7-ELEVEN MTR SHOP", shopId: "underpass_convenience", storeKind: "convenience", color: "#ea580c" },
+        { label: "🧋 LAN FONG YUEN 丝袜奶茶", shopId: "underpass_bakery_cafe", storeKind: "bakery", color: "#b45309" },
+        { label: "🥟 MAXIM'S 港式点心", shopId: "underpass_noodle_bistro", storeKind: "noodle", color: "#dc2626" },
+        { label: "🛍️ MANNINGS 万宁药妆", shopId: "underpass_lifestyle_store", storeKind: "boutique", color: "#f97316" }
+      ];
+    } else if (country === "JP") {
+      specs = [
+        { label: "🏪 7-ELEVEN 地下街店", shopId: "underpass_convenience", storeKind: "convenience", color: "#16a34a" },
+        { label: "☕ DOUTOR COFFEE ドトール", shopId: "underpass_bakery_cafe", storeKind: "bakery", color: "#ca8a04" },
+        { label: "🍜 ICHIRAN RAMEN 一蘭", shopId: "underpass_noodle_bistro", storeKind: "noodle", color: "#b91c1c" },
+        { label: "🛍️ MATSUMOTO KIYOSHI 薬局", shopId: "underpass_lifestyle_store", storeKind: "boutique", color: "#1d4ed8" }
+      ];
+    } else if (country === "KR") {
+      specs = [
+        { label: "🏪 CU CONVENIENCE 편의점", shopId: "underpass_convenience", storeKind: "convenience", color: "#7c3aed" },
+        { label: "☕ MEGA COFFEE 메가커피", shopId: "underpass_bakery_cafe", storeKind: "bakery", color: "#ca8a04" },
+        { label: "🍜 MYEONGDONG 떡볶이", shopId: "underpass_noodle_bistro", storeKind: "noodle", color: "#dc2626" },
+        { label: "🛍️ OLIVE YOUNG 올리브영", shopId: "underpass_lifestyle_store", storeKind: "boutique", color: "#65a30d" }
+      ];
+    } else if (country === "CA") {
+      specs = [
+        { label: "☕ TIM HORTONS PATH", shopId: "underpass_bakery_cafe", storeKind: "bakery", color: "#b91c1c" },
+        { label: "🏪 SHOPPERS DRUG MART", shopId: "underpass_convenience", storeKind: "convenience", color: "#dc2626" },
+        { label: "🍔 PATH FOOD HALL", shopId: "underpass_noodle_bistro", storeKind: "noodle", color: "#ea580c" },
+        { label: "📚 INDIGO BOOKS PATH", shopId: "underpass_lifestyle_store", storeKind: "boutique", color: "#1d4ed8" }
+      ];
+    } else if (country === "GB") {
+      specs = [
+        { label: "☕ PRET A MANGER", shopId: "underpass_bakery_cafe", storeKind: "bakery", color: "#7f1d1d" },
+        { label: "🏪 M&S SIMPLY FOOD", shopId: "underpass_convenience", storeKind: "convenience", color: "#15803d" },
+        { label: "🥧 CORNISH PASTY CO.", shopId: "underpass_noodle_bistro", storeKind: "noodle", color: "#b45309" },
+        { label: "📚 WHSMITH STATION", shopId: "underpass_lifestyle_store", storeKind: "boutique", color: "#1e40af" }
+      ];
+    } else if (country === "FR") {
+      specs = [
+        { label: "🥐 PAUL BOULANGERIE", shopId: "underpass_bakery_cafe", storeKind: "bakery", color: "#1c1917" },
+        { label: "🏪 MONOP' DAILY", shopId: "underpass_convenience", storeKind: "convenience", color: "#dc2626" },
+        { label: "🥖 CRÊPERIE DU MÉTRO", shopId: "underpass_noodle_bistro", storeKind: "noodle", color: "#b45309" },
+        { label: "📚 RELAY PRESSE & BOOKS", shopId: "underpass_lifestyle_store", storeKind: "boutique", color: "#b91c1c" }
+      ];
+    } else if (country === "US") {
+      specs = [
+        { label: "☕ DUNKIN' / BLUE BOTTLE", shopId: "underpass_bakery_cafe", storeKind: "bakery", color: "#ea580c" },
+        { label: "🏪 HUDSON NEWSSTAND", shopId: "underpass_convenience", storeKind: "convenience", color: "#0369a1" },
+        { label: "🍕 CONCOURSE SLICE & DELI", shopId: "underpass_noodle_bistro", storeKind: "noodle", color: "#b91c1c" },
+        { label: "🛍️ METRO BOOKS & TECH", shopId: "underpass_lifestyle_store", storeKind: "boutique", color: "#1d4ed8" }
+      ];
+    } else if (country === "DE" || country === "AT") {
+      specs = [
+        { label: "🥨 BACKWERK BÄCKEREI", shopId: "underpass_bakery_cafe", storeKind: "bakery", color: "#b45309" },
+        { label: "🏪 REWE TO GO", shopId: "underpass_convenience", storeKind: "convenience", color: "#dc2626" },
+        { label: "🌭 CURRYWURST EXPRESS", shopId: "underpass_noodle_bistro", storeKind: "noodle", color: "#ca8a04" },
+        { label: "📚 HUGENDUBEL B-EBENE", shopId: "underpass_lifestyle_store", storeKind: "boutique", color: "#0369a1" }
+      ];
+    } else if (country === "SG") {
+      specs = [
+        { label: "☕ YA KUN KAYA TOAST", shopId: "underpass_bakery_cafe", storeKind: "bakery", color: "#78350f" },
+        { label: "🏪 7-ELEVEN MRT LINK", shopId: "underpass_convenience", storeKind: "convenience", color: "#16a34a" },
+        { label: "🥟 OLD CHANG KEE", shopId: "underpass_noodle_bistro", storeKind: "noodle", color: "#ca8a04" },
+        { label: "🛍️ WATSONS LINKWAY", shopId: "underpass_lifestyle_store", storeKind: "boutique", color: "#0d9488" }
+      ];
+    } else if (country === "AE") {
+      specs = [
+        { label: "☕ BATEEL METRO CAFÉ", shopId: "underpass_bakery_cafe", storeKind: "bakery", color: "#92400e" },
+        { label: "🏪 ZOOM METRO MART", shopId: "underpass_convenience", storeKind: "convenience", color: "#15803d" },
+        { label: "🥙 SHAWARMA STATION", shopId: "underpass_noodle_bistro", storeKind: "noodle", color: "#b91c1c" },
+        { label: "🛍️ DUBAI CONCOURSE BOUTIQUE", shopId: "underpass_lifestyle_store", storeKind: "boutique", color: "#ca8a04" }
+      ];
+    }
+
+    const slots = [];
+    // Full-scale 320px-wide architectural anchor stores embedded deeply into the North Mall Wall (z = 294),
+    // leaving a spacious Central Atrium Plaza around x = subWidth * 0.50 for the ▲ 1F STREET Skylight Escalator!
+    const anchorXs = [
+      Math.round(subWidth * 0.16),
+      Math.round(subWidth * 0.37),
+      Math.round(subWidth * 0.63),
+      Math.round(subWidth * 0.84)
+    ];
+    for (let i = 0; i < specs.length; i++) {
+      slots.push({
+        x: anchorXs[i],
+        z: 294,
+        exitZ: 342,
+        storeWidth: 320,
+        ...specs[i]
+      });
+    }
+    return slots;
+  }
+
   function buildSubLevelZone(baseZone, verticalLevel, subDistrict = null) {
     if (!baseZone || !verticalLevel) return baseZone;
     const spec = zoneSupportsVerticalScenes(baseZone, subDistrict);
@@ -8520,7 +8949,15 @@
     const subDistrictName = (subObj && (subObj.shortLabel || subObj.enName)) || null;
     const placeLabel = subDistrictName ? `${subDistrictName}` : baseZone.shortName;
 
-    const subWidth = Math.max(1920, Math.min(2400, Math.round((baseZone.width || 2200) * 0.85)));
+    const subWidth =
+      verticalLevel < 0
+        ? 2400
+        : Math.max(1920, Math.min(2400, Math.round((baseZone.width || 2200) * 0.85)));
+    const { upX, downX } = getZoneVerticalPortalAnchors(baseZone, subObj);
+    const mapToSubX = (streetX) =>
+      typeof streetX === "number"
+        ? Math.max(250, Math.min(subWidth - 250, Math.round((streetX / (baseZone.width || 2200)) * subWidth)))
+        : Math.round(subWidth * 0.5);
     const checkNeighbor = (nId) => {
       if (nId === null || nId === undefined || !ZONES[nId]) return null;
       const nSpec = zoneSupportsVerticalScenes(ZONES[nId]);
@@ -8534,8 +8971,8 @@
         rooftop: {
           theme: "upper_rooftop",
           tag: "2F ROOFTOP",
-          titleSuffix: "ROOFTOP TERRACE (2F)",
-          subtitle: "High-Altitude Rooftop Arena • Skybridge & Ladder Access",
+          titleSuffix: "ROOFTOP BAR & TERRACE (2F)",
+          subtitle: "Panoramic Rooftop Cocktail Bar & Terrace Restaurant • Stairs / Elevator Access",
           skyTop: "#0c4a6e",
           skyBottom: "#7dd3fc",
           streetColor: "#475569",
@@ -8543,9 +8980,9 @@
         },
         skybridge: {
           theme: "upper_skybridge",
-          tag: "2F SKYBRIDGE",
-          titleSuffix: "SKYBRIDGE DECK (2F)",
-          subtitle: "Upper Glass-and-Steel Lab Terrace • Skyline Panorama",
+          tag: "2F TERRACE",
+          titleSuffix: "SKYLINE ROOFTOP LOUNGE (2F)",
+          subtitle: "Upper Glass Terrace Bar & Bistro • Panoramic City View",
           skyTop: "#0f172a",
           skyBottom: "#38bdf8",
           streetColor: "#334155",
@@ -8572,6 +9009,8 @@
         theme: upperMeta.theme
       };
       const roofProfile = getRooftopStyleProfile(draftUp, subObj);
+      const isMountainRidge = spec.upperKind === "cliff_ridge";
+      const roofDoors = isMountainRidge ? [] : buildRooftopVenueDoors(baseZone, subWidth, mapToSubX(upX), subObj);
 
       return {
         ...baseZone,
@@ -8597,13 +9036,14 @@
         isIndoorPool: false,
         isSkiZone: false,
         hasStreetTram: false,
-        doors: [],
+        doors: roofDoors,
         transitStops: [],
         elevators: [],
         props: [],
         foxtrailPost: null,
-        walkLeft: checkNeighbor(baseZone.walkLeft),
-        walkRight: checkNeighbor(baseZone.walkRight),
+        // REALITY CHECK: City rooftops NEVER cross building-to-building! Only alpine cliff ridges connect horizontally.
+        walkLeft: isMountainRidge ? checkNeighbor(baseZone.walkLeft) : null,
+        walkRight: isMountainRidge ? checkNeighbor(baseZone.walkRight) : null,
         levelBonus: 1,
         initialWeapons: [
           { type: "pipe", x: Math.round(subWidth * 0.28), z: 540 },
@@ -8615,9 +9055,9 @@
     const underMeta = {
       subway: {
         theme: "under_subway",
-        tag: "B1 METRO",
-        titleSuffix: "UNDERGROUND METRO (B1)",
-        subtitle: "Subterranean Rail Concourse • Tunnel Passage & Vault Loot",
+        tag: "B1 UNDERPASS",
+        titleSuffix: "UNDERGROUND PASSAGE & SHOPS (B1)",
+        subtitle: "Connected Underground Shopping Arcade • Walk Across Districts & Enter Stores",
         skyTop: "#090d16",
         skyBottom: "#1e293b",
         streetColor: "#1f2937",
@@ -8626,8 +9066,8 @@
       vault: {
         theme: "under_vault",
         tag: "B1 VAULT",
-        titleSuffix: "SWISS GOLD VAULT (B1)",
-        subtitle: "Armored Subterranean Bank Vaults • High-Security Tunnel",
+        titleSuffix: "SWISS GOLD VAULT & PASSAGE (B1)",
+        subtitle: "Armored Subterranean Bank Vaults & Underground Arcade Passage",
         skyTop: "#090d16",
         skyBottom: "#1e1b4b",
         streetColor: "#1e293b",
@@ -8674,6 +9114,25 @@
       theme: underMeta.theme
     };
     const underProfile = getUndergroundStyleProfile(draftUnder, subObj);
+    const hasMallShops = spec.underKind === "subway" || spec.underKind === "vault";
+    const underDoors = hasMallShops ? buildUnderpassStoreDoors(baseZone, subWidth, mapToSubX(downX), subObj) : [];
+
+    let walkLeft = checkNeighbor(baseZone.walkLeft);
+    let walkRight = checkNeighbor(baseZone.walkRight);
+    let walkLeftSub = null;
+    let walkRightSub = null;
+    if (
+      walkLeft === null &&
+      walkRight === null &&
+      window.ZCR &&
+      window.ZCR.getAdjacentUnderpassSubDistricts
+    ) {
+      const adjSub = window.ZCR.getAdjacentUnderpassSubDistricts(baseZone.id, subDistrictId, baseZone);
+      if (adjSub) {
+        walkLeftSub = adjSub.left || null;
+        walkRightSub = adjSub.right || null;
+      }
+    }
 
     return {
       ...baseZone,
@@ -8688,7 +9147,9 @@
       width: subWidth,
       name: underProfile.title || `${placeLabel} • ${underMeta.titleSuffix}`,
       shortName: `${placeLabel} ${underProfile.badgeTag || underMeta.tag}`,
-      subtitle: underProfile.subtitle || underMeta.subtitle,
+      subtitle: hasMallShops
+        ? `${underProfile.subtitle || underMeta.subtitle} • [E] Enter B1 Shops`
+        : underProfile.subtitle || underMeta.subtitle,
       theme: underMeta.theme,
       parentTheme: baseZone.theme,
       skyTop: underProfile.ceilingCol || underMeta.skyTop,
@@ -8699,17 +9160,19 @@
       isIndoorPool: false,
       isSkiZone: false,
       hasStreetTram: false,
-      doors: [],
+      doors: underDoors,
       transitStops: [],
       elevators: [],
       props: [],
       foxtrailPost: null,
-      walkLeft: checkNeighbor(baseZone.walkLeft),
-      walkRight: checkNeighbor(baseZone.walkRight),
+      walkLeft,
+      walkRight,
+      walkLeftSub,
+      walkRightSub,
       levelBonus: 1,
       initialWeapons: [
-        { type: "bat", x: Math.round(subWidth * 0.26), z: 552 },
-        { type: "pipe", x: Math.round(subWidth * 0.74), z: 572 }
+        { type: "bat", x: Math.round(subWidth * 0.28), z: 502 },
+        { type: "pipe", x: Math.round(subWidth * 0.72), z: 518 }
       ]
     };
   }
@@ -8720,7 +9183,10 @@
     const { spec, upX, downX, upZ, downZ } = getZoneVerticalPortalAnchors(baseZone, subDistrict);
     const vLvl = zone.verticalLevel || 0;
     const portals = [];
-    const subWidth = Math.max(1920, Math.min(2400, Math.round((baseZone.width || 2200) * 0.85)));
+    const subWidth =
+      vLvl < 0
+        ? 2400
+        : Math.max(1920, Math.min(2400, Math.round((baseZone.width || 2200) * 0.85)));
     const mapToSubX = (streetX) =>
       Math.max(250, Math.min(subWidth - 250, Math.round((streetX / (baseZone.width || 2200)) * subWidth)));
 
@@ -8774,7 +9240,7 @@
           label: `▼ ${downLabel}`,
           prompt: spec.underEntryStyle === "manhole" ? "▼ CLIMB DOWN [S / ↓ or E]" : "▼ GO DOWN [S / ↓ or E]",
           isSubwayStairs: spec.underEntryStyle !== "manhole",
-          pairX: mapToSubX(downX)
+          pairX: 1200
         });
       }
     } else if (vLvl > 0 && upX !== null) {
@@ -8800,7 +9266,9 @@
         pairX: upX
       });
     } else if (vLvl < 0 && downX !== null) {
-      const retX = mapToSubX(downX);
+      // Place the ▲ 1F STREET Skylight Escalator Atrium cleanly in the Central Shopping Promenade Plaza (x=1200, z=432),
+      // completely clear of the 4 full-scale North Mall stores (x=384, 888, 1512, 2016) and the South Rail Wing!
+      const retX = Math.round(subWidth * 0.50);
       const isLadder = spec.underEntryStyle === "manhole";
       const uProf = zone.underProfile || getUndergroundStyleProfile(baseZone, subDistrict);
       const ctry = String(baseZone.country || "CH").toUpperCase();
@@ -8832,7 +9300,7 @@
         exitSign,
         targetLevel: 0,
         x: retX,
-        z: 458,
+        z: 432,
         bottomY: 0,
         topY: 168,
         label: "▲ 1F STREET",
