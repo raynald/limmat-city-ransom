@@ -1729,58 +1729,51 @@
   }
 
   // --- SCULPTED MYTHIC HERO SILHOUETTES FOR ALL 26 SWISS CANTON HEROES! ---
-  function drawMythicHeroBody(ctx, f, walkCycle, bob, time, isDemon, isAvatar, isVengeance) {
+  function drawMythicHeroBody(ctx, f, walkCycle, bob, time, isDemon, isAvatar, isVengeance, pose) {
     const hs = isDemon ? "demon_form" : f.heroStyle || "paladin";
     const atk = f.state === "punch" || f.state === "kick" || f.state === "jumpkick" || f.state === "plungeslam";
-    const maxT = f.attackMaxTimer || 15;
-    const prog = atk ? Math.max(0, Math.min(1, 1 - (f.stateTimer || 0) / maxT)) : 0;
     const combo = f.comboStep || 1;
-    let swing = -walkCycle * 3;
+    const armExt = pose ? pose.armExtend : 0;
+    let swing = -walkCycle * 4.4;
     if (f.onLadder) {
       swing = Math.sin((f.y || 0) * 0.22) * 3.5;
     } else if (atk) {
-      if (prog < 0.22) swing = -4.5; // Crisp wind-up coil!
-      else if (prog <= 0.74) swing = 8.5 + combo * 1.8; // Full explosive extension!
-      else swing = 3.5; // Smooth follow-through!
+      // Smooth continuous 3-phase action-movie weapon/fist whip (wind-up recoil -> blazing forward thrust -> elastic settle)
+      swing = armExt * (9.2 + combo * 2.4);
+    } else if (f.state === "run" || (f.dodgeTimer || 0) > 0) {
+      swing = -walkCycle * 6.0;
     }
-    const legA = f.onLadder ? Math.sin((f.y || 0) * 0.22) * 3.2 : walkCycle * 4.2;
+    const legA = f.onLadder
+      ? Math.sin((f.y || 0) * 0.22) * 3.6
+      : f.state === "kick" || f.state === "jumpkick"
+      ? armExt * 7.8
+      : walkCycle * (f.state === "run" ? 6.2 : 4.8);
 
-    if (atk) {
-      if (f.state === "plungeslam") {
-        ctx.translate(2, 2);
-        ctx.rotate(0.24);
-        ctx.scale(1.08, 0.94);
-      } else if (prog < 0.22) {
-        ctx.rotate(-0.11);
-        ctx.scale(0.95, 1.05);
-      } else if (prog <= 0.74) {
-        if (combo === 3) {
-          ctx.translate(2.5, -3.5);
-          ctx.rotate(-0.16);
-          ctx.scale(1.14, 1.06);
-        } else if (combo === 2) {
-          ctx.translate(2, -1);
-          ctx.rotate(0.18);
-          ctx.scale(1.11, 0.94);
-        } else {
-          ctx.translate(1.5, 0);
-          ctx.rotate(0.13);
-          ctx.scale(1.07, 0.96);
-        }
-      }
-    }
+    // Note: Whole-body 3-phase lean, shear, squash/stretch, lunge & recovery are driven cleanly by
+    // computeFighterActionPose in drawFighter — keep a light heroic combo-finisher flourish only for weapon angle!
+    const weaponAtkRot = atk
+      ? pose && pose.phase === "windup"
+        ? -0.95
+        : combo === 3
+        ? 1.15
+        : combo === 2
+        ? 0.92
+        : 0.72
+      : -0.32 + Math.sin(time * 0.008 + (f.id || 0)) * 0.06;
 
     const drawHeldItemIfAny = (wx, wy) => {
       if (!f.weapon) return false;
       ctx.save();
       ctx.scale(1 / 2.45, 1 / 2.45);
-      drawWeaponSprite(ctx, f.weapon, wx * 2.45, wy * 2.45, atk ? 0.65 : -0.35);
+      drawWeaponSprite(ctx, f.weapon, wx * 2.45, wy * 2.45, weaponAtkRot);
       ctx.restore();
       return true;
     };
 
     const onMicro = Boolean(f.microRide);
-    const capeWave = Math.sin(time * 0.008 + (f.id || 0)) * 2.2;
+    const capeWave =
+      Math.sin(time * (f.state === "run" || atk ? 0.018 : 0.009) + (f.id || 0)) * (f.state === "run" || atk ? 4.2 : 2.4) +
+      (atk ? armExt * 3.0 : 0);
 
     // --- SHARED HEROIC SCULPTED ARTISTRY HELPERS (Chiseled Jawlines, Starlight Eyes, Flowing Silk & Hair!) ---
     const drawSculptedFace = (cx, hy, skinCol, shadeCol, eyeCol, opts = {}) => {
@@ -2471,11 +2464,7 @@
     // 6. TAUREN CHIEFTAIN — Towering Minotaur Earth-Titan with X-Crossed Totems!
     // =========================================================================
     if (hs === "tauren") {
-      for (const [lx, ph] of [[-8, -legA * 0.7], [1.5, legA * 0.7]]) {
-        drawRoundedBox(ctx, lx, -13, 7, 10.5, 2.2, "#451a03", "#090d16", 1);
-        drawRect(ctx, lx + 0.5, -5, 6, 2, "#78350f");
-        drawRoundedBox(ctx, lx - 0.5, -3.2, 8, 3.2, 1, "#1c1917", "#94a3b8", 0.8);
-      }
+      drawArticulatedMartialLegs(ctx, f, pose, walkCycle, { pants: "#451a03", boots: "#1c1917", trim: "#78350f", hipY: -12.8 });
 
       const by = -29.5 - bob;
       for (const tilt of [-0.26, 0.26]) {
@@ -2563,10 +2552,12 @@
       const fel = hs === "demon_form";
       const flap = Math.sin(time * 0.016) * 4.5;
 
-      for (const [lx, ph] of [[-6.2, -legA * 0.7], [1.2, legA * 0.7]]) {
-        drawRoundedBox(ctx, lx, -13.5, 5.2, 11.2, 1.6, fel ? "#090d16" : "#1e1b4b", fel ? "#4ade80" : "#facc15", 0.95);
-        drawRoundedBox(ctx, lx - 0.4, -3, 6, 3, 1, "#090d16", fel ? "#22c55e" : "#94a3b8", 0.85);
-      }
+      drawArticulatedMartialLegs(ctx, f, pose, walkCycle, {
+        pants: fel ? "#090d16" : "#1e1b4b",
+        boots: "#090d16",
+        trim: fel ? "#4ade80" : "#facc15",
+        hipY: -13
+      });
 
       const by = -28 - bob;
       // Massive Ribbed Bat-Wings with Hooked Wing-Claws
@@ -2686,12 +2677,8 @@
     // 8. DEMON HUNTER — Lean, Handsome Blindfolded Fel-Blade Antihero!
     // =========================================================================
     if (hs === "demonhunter") {
-      // Sleek Dark-Violet Hakama + Gold Ankle-Wraps & Agile Boots (Tall heroic legs!)
-      for (const [lx, ph] of [[-6.2, -legA * 0.72], [1, legA * 0.72]]) {
-        drawRoundedBox(ctx, lx, -13.5, 5.6, 11.2, 2, "#2e1065", "#090d16", 0.95);
-        drawRect(ctx, lx + 0.5, -4.5, 4.6, 1.7, "#facc15");
-        drawRoundedBox(ctx, lx, -2.6, 5.6, 2.6, 1, "#1e1b4b", "#090d16", 0.8);
-      }
+      // Articulated Dark-Violet Hakama + Gold Ankle-Wraps & Agile Martial Kicks!
+      drawArticulatedMartialLegs(ctx, f, pose, walkCycle, { pants: "#2e1065", boots: "#1e1b4b", trim: "#facc15", hipY: -13 });
 
       const by = -27.5 - bob;
       // OFF-HAND TWIN CRESCENT WARGLAIVE (Swept Back Behind Body!)
@@ -2798,9 +2785,12 @@
     // =========================================================================
     if (hs === "warden" || isVengeance) {
       const veng = Boolean(isVengeance);
-      for (const [lx, ph] of [[-5.6, -legA * 0.65], [1, legA * 0.65]]) {
-        drawRoundedBox(ctx, lx, -13.5, 4.8, 12, 1.5, veng ? "#090d16" : "#064e3b", veng ? "#a855f7" : "#facc15", 0.95);
-      }
+      drawArticulatedMartialLegs(ctx, f, pose, walkCycle, {
+        pants: veng ? "#090d16" : "#064e3b",
+        boots: "#090d16",
+        trim: veng ? "#a855f7" : "#facc15",
+        hipY: -13
+      });
 
       const by = -27 - bob;
       ctx.save();
@@ -2907,13 +2897,8 @@
       // 1. Flowing Crimson & Burnished-Gold Heroic Cape (Same format as Dawn Knight!)
       drawFlowingCape(-4.5, -28 - bob, 16, 22, "#991b1b", "#facc15", "#dc2626");
 
-      // 2. Tall Animated Steel-Slate Greaves with Gold Knee-Guards (Clean visible stride!)
-      for (const [lx, ph] of [[-6.4, -legA * 0.65], [1.2, legA * 0.65]]) {
-        const ox = lx + ph * 0.42;
-        drawRoundedBox(ctx, ox, -13.5, 5.5, 11.8, 1.6, "#334155", "#090d16", 0.95);
-        drawRect(ctx, ox + 0.5, -9.5, 4.5, 2.0, "#facc15");
-        drawRoundedBox(ctx, ox - 0.2, -2.8, 6.1, 2.8, 1, "#1e293b", "#090d16", 0.85);
-      }
+      // 2. Articulated Animated Steel-Slate Greaves with Gold Knee-Guards (Dynamic Sprint & High Roundhouse Kicks!)
+      drawArticulatedMartialLegs(ctx, f, pose, walkCycle, { pants: "#334155", boots: "#1e293b", trim: "#facc15", hipY: -13 });
 
       const by = -28 - bob;
       // 3. Sculpted V-Taper Steel-and-Crimson Lamellar Cuirass + Gold-Trimmed Center Tabard!
@@ -3085,10 +3070,7 @@
     // 12. SHADOW HUNTER — Charismatic Agile Spirit Blade-Dancer!
     // =========================================================================
     if (hs === "shadowhunter") {
-      for (const [lx, ph] of [[-5.6, -legA * 0.72], [1.2, legA * 0.72]]) {
-        drawRoundedBox(ctx, lx, -13, 4.6, 11.5, 1.5, "#0d9488", "#090d16", 0.9);
-        drawRoundedBox(ctx, lx - 0.2, -8, 5, 4.5, 1, "#78350f", "#facc15", 0.75);
-      }
+      drawArticulatedMartialLegs(ctx, f, pose, walkCycle, { pants: "#0d9488", boots: "#78350f", trim: "#facc15", hipY: -12.8 });
 
       const by = -26 - bob;
       drawRect(ctx, -10.5, by - 14, 2.4, 24, "#92400e");
@@ -3183,12 +3165,8 @@
         ctx.fill();
       }
 
-      // Tall Heroic Silver-Steel Plate Greaves with Gold Knee-Guards
-      for (const [lx, ph] of [[-6.4, -legA * 0.62], [1.2, legA * 0.62]]) {
-        drawRoundedBox(ctx, lx, -13.5, 5.6, 11.8, 1.6, "#cbd5e1", "#090d16", 0.95);
-        drawRect(ctx, lx + 0.5, -9.5, 4.6, 2.0, "#facc15");
-        drawRoundedBox(ctx, lx - 0.2, -2.8, 6.2, 2.8, 1, "#94a3b8", "#090d16", 0.85);
-      }
+      // Articulated Silver-Steel Plate Greaves with Gold Knee-Guards!
+      drawArticulatedMartialLegs(ctx, f, pose, walkCycle, { pants: "#cbd5e1", boots: "#94a3b8", trim: "#facc15", hipY: -13 });
 
       const by = -28 - bob;
       // Sculpted V-Taper Silver-and-Gold Royal Lion Cuirass + Cobalt Tabard + Holy Libram!
@@ -3260,9 +3238,12 @@
       const stone = Boolean(isAvatar);
       drawFlowingCape(-5.5, -23 - bob * 0.7, 14, 18, stone ? "#475569" : "#1e3a8a", "#facc15", stone ? "#64748b" : "#2563eb");
 
-      for (const [lx, ph] of [[-7.6, -legA * 0.55], [1.4, legA * 0.55]]) {
-        drawRoundedBox(ctx, lx, -11, 6.4, 9.8, 1.6, stone ? "#64748b" : "#334155", stone ? "#38bdf8" : "#facc15", 1);
-      }
+      drawArticulatedMartialLegs(ctx, f, pose, walkCycle, {
+        pants: stone ? "#64748b" : "#334155",
+        boots: "#1e293b",
+        trim: stone ? "#38bdf8" : "#facc15",
+        hipY: -11.5
+      });
 
       const by = -23.5 - bob * 0.7;
       ctx.save();
@@ -3357,9 +3338,7 @@
       ctx.fill();
       ctx.stroke();
 
-      for (const [lx, ph] of [[-5.2, -legA * 0.55], [1, legA * 0.55]]) {
-        drawRoundedBox(ctx, lx, -13, 4.5, 11.5, 1.5, "#450a0a", "#facc15", 0.9);
-      }
+      drawArticulatedMartialLegs(ctx, f, pose, walkCycle, { pants: "#450a0a", boots: "#1c1917", trim: "#facc15", hipY: -12.8 });
 
       const by = -28 - bob;
       // Dramatic Upturned Crimson-and-Gold Feathered Phoenix-Wing Collar!
@@ -4155,7 +4134,578 @@
     }
   }
 
-  // --- GLOWING MULTI-LAYERED WEAPON / COMBO SLASH ARCS & PLUNGE METEOR STREAKS! ---
+  // --- ATTACK-ON-TITAN / LEVI ACKERMAN WEIGHTED 3-PHASE KINETIC RIG ENGINE ---
+  // Deliberate human anticipation, razor-crisp grounded strike pivot & calm poised recovery (ZERO hyperactive bouncing or cartoon rubber ballooning!)
+  function computeFighterActionPose(f, time) {
+    const pose = {
+      offsetX: 0,
+      offsetY: 0,
+      leanRad: 0,
+      shearX: 0,
+      scaleX: 1,
+      scaleY: 1,
+      armExtend: 0,
+      kickExtend: 0,
+      phase: "idle",
+      prog: 0,
+      combo: f.comboStep || 1,
+      windupRatio: 0,
+      guardBob: 0,
+      stridePhase: 0
+    };
+
+    const idSeed = (f.id || 0) * 1.37;
+    const isWindup = !f.isPlayer && (f.attackWindup || 0) > 0;
+    const isAttack = f.state === "punch" || f.state === "kick" || f.state === "jumpkick" || f.state === "plungeslam";
+    const isDodge = (f.dodgeTimer || 0) > 0;
+    const isBackstep = (f.backstepTimer || 0) > 0;
+    const isHurt = f.state === "hurt";
+    const isRun = f.state === "run";
+    const isWalk = f.state === "walk" || f._forcePortalWalk;
+    const isAirborne = (f.y || 0) > (f.supportY || 0) + 5 && !f.isParagliding && !f.isHydroflying && !f.isAerial;
+
+    if (isWindup) {
+      const wMax = Math.max(1, f.attackWindupMax || 13);
+      const wp = Math.max(0, Math.min(1, 1 - (f.attackWindup || 0) / wMax));
+      const coil = Math.sin(wp * Math.PI * 0.5);
+      pose.phase = "windup";
+      pose.windupRatio = wp;
+      pose.offsetX = -2.8 * coil;
+      pose.offsetY = 1.2 * coil;
+      pose.leanRad = -0.14 * coil;
+      pose.shearX = -0.04 * coil;
+      pose.scaleX = 1 - 0.025 * coil;
+      pose.scaleY = 1 + 0.025 * coil;
+      pose.armExtend = -0.72 * coil;
+      pose.kickExtend = -0.52 * coil;
+    } else if (isAttack) {
+      const maxT = Math.max(1, f.attackMaxTimer || (f.isPlayer ? 21 : 20));
+      const prog = Math.max(0, Math.min(1, 1 - (f.stateTimer || 0) / maxT));
+      const combo = f.comboStep || 1;
+      const isKick = f.state === "kick" || f.state === "jumpkick";
+      pose.prog = prog;
+      pose.combo = combo;
+
+      if (f.state === "plungeslam") {
+        pose.phase = "strike";
+        pose.offsetX = 2.0;
+        pose.offsetY = 1.8;
+        pose.leanRad = 0.24;
+        pose.shearX = 0.06;
+        pose.scaleX = 0.97;
+        pose.scaleY = 1.04;
+        pose.armExtend = 1.15;
+        pose.kickExtend = 0.9;
+      } else if (prog < 0.24) {
+        // Phase 1: Poised Human Weight-Shift & Shoulder Coil
+        const t1 = prog / 0.24;
+        const c1 = Math.sin(t1 * Math.PI * 0.5);
+        pose.phase = "windup";
+        pose.offsetX = -2.4 * c1;
+        pose.offsetY = 0.9 * c1;
+        pose.leanRad = (isKick ? 0.10 : -0.13) * c1;
+        pose.shearX = -0.04 * c1;
+        pose.scaleX = 1 - 0.02 * c1;
+        pose.scaleY = 1 + 0.02 * c1;
+        pose.armExtend = -0.64 * c1;
+        pose.kickExtend = -0.48 * c1;
+      } else if (prog <= 0.56) {
+        // Phase 2: Surgical Levi-Style Whip Snap (Crisp Pivot & Controlled Grounded Extension!)
+        const t2 = (prog - 0.24) / 0.32;
+        const snap = Math.sin(Math.min(1, t2 * 1.5) * Math.PI * 0.5);
+        const hold = 1 - Math.max(0, (t2 - 0.65) / 0.35) * 0.18;
+        const pwr = snap * hold;
+        pose.phase = "strike";
+
+        if (f.state === "jumpkick") {
+          pose.offsetX = 4.6 * pwr;
+          pose.offsetY = -2.2 * pwr;
+          pose.leanRad = -0.22 * pwr;
+          pose.shearX = 0.08 * pwr;
+          pose.scaleX = 1 + 0.04 * pwr;
+          pose.scaleY = 1 - 0.03 * pwr;
+          pose.armExtend = 0.85 * pwr;
+          pose.kickExtend = 1.24 * pwr;
+        } else if (combo === 3) {
+          // Combo 3 Finisher: Controlled Pivoting Slash / Spinning Crescent Kick!
+          pose.offsetX = 5.2 * pwr;
+          pose.offsetY = (isKick ? -2.8 : -2.2) * pwr;
+          pose.leanRad = (isKick ? -0.22 : 0.20) * pwr;
+          pose.shearX = 0.09 * pwr;
+          pose.scaleX = 1 + 0.04 * pwr;
+          pose.scaleY = 1 - 0.025 * pwr;
+          pose.armExtend = 1.26 * pwr;
+          pose.kickExtend = 1.28 * pwr;
+        } else if (combo === 2) {
+          // Combo 2: Sharp Reverse Cross / High Side-Kick!
+          pose.offsetX = 4.2 * pwr;
+          pose.offsetY = (isKick ? -1.4 : 0.6) * pwr;
+          pose.leanRad = (isKick ? -0.18 : 0.18) * pwr;
+          pose.shearX = 0.07 * pwr;
+          pose.scaleX = 1 + 0.03 * pwr;
+          pose.scaleY = 1 - 0.02 * pwr;
+          pose.armExtend = 1.12 * pwr;
+          pose.kickExtend = 1.14 * pwr;
+        } else {
+          // Combo 1: Surgical Lead Strike / Front Snap-Kick!
+          pose.offsetX = 3.2 * pwr;
+          pose.offsetY = (isKick ? -0.8 : 0.4) * pwr;
+          pose.leanRad = (isKick ? -0.14 : 0.14) * pwr;
+          pose.shearX = 0.05 * pwr;
+          pose.scaleX = 1 + 0.025 * pwr;
+          pose.scaleY = 1 - 0.015 * pwr;
+          pose.armExtend = 1.0 * pwr;
+          pose.kickExtend = 1.02 * pwr;
+        }
+      } else {
+        // Phase 3: Poised Follow-Through & Calm Guard Reset!
+        const t3 = (prog - 0.56) / 0.44;
+        const rem = (1 - t3) * (1 - t3);
+        pose.phase = "recover";
+        pose.offsetX = (combo === 3 ? 3.8 : 2.6) * rem;
+        pose.offsetY = (combo === 3 ? -1.0 : 0.3) * rem;
+        pose.leanRad = (isKick ? -0.12 : 0.11) * rem;
+        pose.shearX = 0.04 * rem;
+        pose.scaleX = 1 + 0.015 * rem;
+        pose.scaleY = 1 - 0.01 * rem;
+        pose.armExtend = 0.58 * rem;
+        pose.kickExtend = 0.55 * rem;
+      }
+    } else if (isDodge) {
+      // Sleek Low-Center-of-Gravity Evasive Sidestep Lean!
+      pose.phase = "dodge";
+      pose.offsetX = 2.6;
+      pose.offsetY = 1.6;
+      pose.leanRad = 0.24;
+      pose.shearX = 0.08;
+      pose.scaleX = 1.03;
+      pose.scaleY = 0.96;
+      pose.armExtend = 0.45;
+    } else if (isBackstep) {
+      // Controlled Martial Retreat Step!
+      pose.phase = "backstep";
+      pose.offsetX = -2.2;
+      pose.offsetY = -0.8;
+      pose.leanRad = -0.14;
+      pose.shearX = -0.04;
+      pose.scaleX = 0.98;
+      pose.scaleY = 1.02;
+    } else if (isHurt) {
+      // Grounded Calm Human Impact Recoil & Flinch (Upright, Zero Flipping!)
+      const hProg = Math.max(0, Math.min(1, (f.stateTimer || 0) / 20));
+      const shudder = Math.sin(time * 0.055 + idSeed) * 0.55 * hProg;
+      pose.phase = "hurt";
+      pose.offsetX = -2.4 * hProg + shudder;
+      pose.offsetY = -0.2 * hProg;
+      pose.leanRad = -0.15 * hProg;
+      pose.shearX = -0.04 * hProg;
+      pose.scaleX = 1 - 0.02 * hProg;
+      pose.scaleY = 1 + 0.02 * hProg;
+    } else if (isAirborne) {
+      const vyNorm = Math.max(-1, Math.min(1, (f.vy || 0) / 12));
+      pose.phase = "air";
+      pose.leanRad = 0.08 - vyNorm * 0.06;
+      pose.scaleX = 1 - Math.abs(vyNorm) * 0.02;
+      pose.scaleY = 1 + Math.abs(vyNorm) * 0.02;
+    } else if (isRun) {
+      const sp = time * 0.0102 + idSeed;
+      pose.phase = "run";
+      pose.stridePhase = sp;
+      pose.offsetY = -Math.abs(Math.sin(sp)) * 1.1;
+      pose.leanRad = 0.13 + Math.sin(sp * 2) * 0.015;
+      pose.shearX = 0.03;
+      pose.scaleX = 1.01;
+      pose.scaleY = 0.992;
+    } else if (isWalk) {
+      const sp = time * 0.0066 + idSeed;
+      pose.phase = "walk";
+      pose.stridePhase = sp;
+      pose.offsetY = -Math.abs(Math.sin(sp)) * 0.65;
+      pose.leanRad = 0.045 + Math.sin(sp * 2) * 0.01;
+      pose.shearX = 0.012;
+      pose.scaleX = 1.004;
+      pose.scaleY = 0.996;
+    } else {
+      // Calm, Intense Levi-Ackerman Readiness (Subtle Steady Breathing — ZERO Frantic Bouncing!)
+      const breath = Math.sin(time * 0.0024 + idSeed);
+      pose.phase = "idle";
+      pose.guardBob = breath * 0.35;
+      pose.offsetY = -Math.abs(breath) * 0.2;
+      pose.leanRad = 0.03 + breath * 0.008;
+      pose.scaleX = 1 - breath * 0.006;
+      pose.scaleY = 1 + breath * 0.008;
+    }
+
+    // Subtle Restrained External Weight Compression (Clamped so human anatomy NEVER distorts!)
+    if (typeof f.squashX === "number" && Math.abs(f.squashX - 1) > 0.004) {
+      pose.scaleX *= Math.max(0.92, Math.min(1.08, f.squashX));
+    }
+    if (typeof f.squashY === "number" && Math.abs(f.squashY - 1) > 0.004) {
+      pose.scaleY *= Math.max(0.92, Math.min(1.08, f.squashY));
+    }
+    if ((f.hitFlashTimer || 0) > 0 && !isHurt) {
+      pose.offsetX += Math.sin(time * 0.18 + idSeed) * 0.9;
+    }
+    return pose;
+  }
+
+  // --- ARTICULATED 2-SEGMENT MARTIAL LEGS (BENT KNEES, THRUSTING KICKS & ATHLETIC STRIDE!) ---
+  function drawArticulatedMartialLegs(ctx, f, pose, walkCycle, opts = {}) {
+    const pantCol = opts.pants || f.pants || "#1e293b";
+    const bootCol = opts.boots || "#111827";
+    const trimCol = opts.trim || null;
+    const isBarefoot = Boolean(opts.barefoot);
+    const hipY = opts.hipY || -12.5;
+    const isKick = f.state === "kick" || f.state === "jumpkick";
+    const isRun = f.state === "run" || (f.dodgeTimer || 0) > 0;
+    const isWalk = f.state === "walk" || isRun || f._forcePortalWalk;
+
+    const drawSingleLeg = (hipX, thighAng, kneeAng, isFront) => {
+      const thighLen = 6.2;
+      const shinLen = 6.0;
+      const kx = hipX + Math.sin(thighAng) * thighLen;
+      const ky = hipY + Math.cos(thighAng) * thighLen;
+      const fx = kx + Math.sin(thighAng + kneeAng) * shinLen;
+      const fy = ky + Math.cos(thighAng + kneeAng) * shinLen;
+
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      // Dark Ink Outline Silhouette
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = isFront ? 6.8 : 6.4;
+      ctx.beginPath();
+      ctx.moveTo(hipX, hipY);
+      ctx.lineTo(kx, ky);
+      ctx.lineTo(fx, fy);
+      ctx.stroke();
+      // Main Trouser / Leg Fill
+      ctx.strokeStyle = pantCol;
+      ctx.lineWidth = isFront ? 4.8 : 4.4;
+      ctx.beginPath();
+      ctx.moveTo(hipX, hipY);
+      ctx.lineTo(kx, ky);
+      ctx.lineTo(fx, fy);
+      ctx.stroke();
+      // Boot / Bare Foot with Natural Angle
+      ctx.translate(fx, fy);
+      ctx.rotate(-(thighAng + kneeAng) * 0.45);
+      drawRoundedBox(ctx, -2.5, -1.6, 6.8, 3.4, 1.2, isBarefoot ? f.skin || "#f4c29f" : bootCol, "#090d16", 0.9);
+      if (trimCol) drawRect(ctx, -1.6, -1.0, 3.8, 1.2, trimCol);
+      ctx.restore();
+    };
+
+    if (isKick) {
+      const kExt = pose ? pose.kickExtend : 1;
+      const combo = pose ? pose.combo : 1;
+      if (kExt < 0) {
+        // Chambered Knee Wind-Up Before Explosive Kick!
+        drawSingleLeg(-4.5, -0.22, 0.35, false);
+        drawSingleLeg(2.2, 0.85, -1.35, true);
+      } else {
+        // Planted Pivot Leg + High Whipping Snap / Roundhouse / Tornado Kick!
+        const kickLift = combo === 3 ? 1.88 : combo === 2 ? 1.72 : 1.56;
+        const kAng = kickLift * Math.min(1.15, kExt);
+        if (kExt > 0.52) {
+          // Action-Movie Curved Kick Motion-Smear Fan Following the Kicking Boot!
+          ctx.save();
+          ctx.globalAlpha = Math.min(0.65, (kExt - 0.45) * 0.85);
+          ctx.fillStyle = combo === 3 ? "#fde047" : f.isPlayer ? f.accent || "#38bdf8" : f.gloveColor || "#fb923c";
+          ctx.beginPath();
+          ctx.moveTo(2, hipY);
+          ctx.arc(2, hipY, 15.5, 0.35, -0.78, true);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+        drawSingleLeg(-5.2, -0.34, 0.28, false);
+        drawSingleLeg(2.2, kAng, -0.14, true);
+        if (f.dragonFeetFx) {
+          drawRect(ctx, 11, -21, 10, 3.5, "#38bdf8");
+          drawRect(ctx, 13, -9.5, 9, 3, "#fde047");
+        }
+      }
+      return;
+    }
+
+    if (pose && pose.phase === "windup") {
+      // Deep Coiled Martial Crouch Stance!
+      drawSingleLeg(-5.5, -0.42, 0.58, false);
+      drawSingleLeg(3.6, 0.34, -0.52, true);
+      return;
+    }
+
+    if (pose && (pose.phase === "strike" || pose.phase === "recover") && f.state === "punch") {
+      // Wide Lunging Martial Punch Stance (Rear Push Leg Extended, Front Knee Bent Driving Forward!)
+      const ext = Math.max(0, Math.min(1.2, pose.armExtend));
+      drawSingleLeg(-5.8, -0.58 * ext - 0.15, 0.25, false);
+      drawSingleLeg(4.2, 0.48 * ext + 0.12, -0.58 * ext, true);
+      return;
+    }
+
+    if (isWalk) {
+      const strideAmp = isRun ? 0.82 : 0.56;
+      const a1 = walkCycle * strideAmp;
+      const a2 = -walkCycle * strideAmp;
+      const knee1 = a1 > 0 ? -Math.abs(a1) * 0.52 : -0.16;
+      const knee2 = a2 > 0 ? -Math.abs(a2) * 0.52 : -0.16;
+      drawSingleLeg(-3.0, a2, knee2, false);
+      drawSingleLeg(2.8, a1, knee1, true);
+      return;
+    }
+
+    // Athletic Fighting Stance (Slightly Split Grounded Martial Guard — Never Straight Toy Pegs!)
+    const gShift = pose ? pose.guardBob * 0.04 : 0;
+    drawSingleLeg(-4.6, -0.24 - gShift, 0.26, false);
+    drawSingleLeg(3.4, 0.22 + gShift, -0.28, true);
+  }
+
+  // --- ARTICULATED 2-SEGMENT MARTIAL ARMS (BENT ELBOWS, GUARD STANCE & EXPLOSIVE STRIKE SMEAR!) ---
+  function drawArticulatedMartialArms(ctx, f, pose, walkCycle, time, opts = {}) {
+    const sleeveCol = opts.sleeve || f.skin || "#f4c29f";
+    const forearmCol = opts.forearm || f.skin || "#f4c29f";
+    const gloveCol = opts.glove || f.skin || "#f4c29f";
+    const cuffCol = opts.cuff || null;
+    const gloveSize = opts.gloveSize || 2.8;
+    const shY = opts.shoulderY !== undefined ? opts.shoulderY : -21;
+    const armThick = opts.thick || 4.0;
+    const isPunch = f.state === "punch";
+    const isKick = f.state === "kick" || f.state === "jumpkick";
+    const isWindup = pose && pose.phase === "windup";
+    const ext = pose ? pose.armExtend : 0;
+    const combo = pose ? pose.combo : 1;
+    const gBob = pose ? pose.guardBob || 0 : 0;
+
+    const drawArmSeg = (sx0, sy0, ex, ey, hx, hy, isFront) => {
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      // Ink Outline
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = armThick + 2.0;
+      ctx.beginPath();
+      ctx.moveTo(sx0, sy0);
+      ctx.lineTo(ex, ey);
+      ctx.lineTo(hx, hy);
+      ctx.stroke();
+      // Upper Arm / Sleeve
+      ctx.strokeStyle = sleeveCol;
+      ctx.lineWidth = armThick;
+      ctx.beginPath();
+      ctx.moveTo(sx0, sy0);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+      // Forearm
+      ctx.strokeStyle = forearmCol;
+      ctx.lineWidth = Math.max(2.6, armThick - 0.35);
+      ctx.beginPath();
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(hx, hy);
+      ctx.stroke();
+      // Optional Wrist Cuff / Tape
+      if (cuffCol) {
+        const cx = ex + (hx - ex) * 0.72;
+        const cy = ey + (hy - ey) * 0.72;
+        ctx.fillStyle = cuffCol;
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.max(1.5, armThick * 0.48), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Clenched Fist / Sparring or Boxing Glove
+      ctx.fillStyle = gloveCol;
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.arc(hx, hy, isFront ? gloveSize * 1.08 : gloveSize * 0.94, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Glossy Knuckle Highlight on Oversized Gloves
+      if (gloveSize >= 3.6) {
+        ctx.fillStyle = "rgba(255,255,255,0.65)";
+        ctx.beginPath();
+        ctx.arc(hx + 0.8, hy - 1.0, gloveSize * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+
+    if (isKick) {
+      // Athletic Martial Counterbalance Arms During High Kicks (Rear Arm Flared Back, Front Arm Guarding Chest!)
+      drawArmSeg(-5.5, shY, -11.5, shY + 3.5, -15.5, shY - 1.5, false);
+      drawArmSeg(4.0, shY, 8.2, shY + 4.8, 12.2, shY + 1.8, true);
+      return;
+    }
+
+    if (isWindup) {
+      // Deep Coiled Chamber: Lead Arm Curled Defensive, Rear Fist Pulled Tight Behind Hip!
+      drawArmSeg(-5.5, shY, -11.5, shY + 5.2, -9.0, shY + 1.5, false);
+      drawArmSeg(4.5, shY, 7.5, shY + 4.0, 5.5, shY - 1.8, true);
+      return;
+    }
+
+    if (isPunch) {
+      const reach = Math.max(-5.5, ext * 14.5);
+      const liftY = combo === 3 ? -7.5 * Math.max(0, ext) : combo === 2 ? -2.2 * Math.max(0, ext) : 0.4;
+      const hx = 9.0 + reach;
+      const hy = shY + 1.2 + liftY;
+      const ex = 3.5 + reach * 0.46;
+      const ey = shY + 3.0 + liftY * 0.38;
+
+      // Action-Movie Kinetic Punch-Blur Speed Cone Behind Fist on Peak Strike!
+      if (ext > 0.55) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(0.68, (ext - 0.45) * 0.92);
+        ctx.fillStyle = combo === 3 ? "#fde047" : gloveCol === f.skin ? "#fde047" : gloveCol;
+        ctx.beginPath();
+        ctx.moveTo(2, shY + 1);
+        ctx.lineTo(hx + 2, hy - gloveSize * 1.15);
+        ctx.lineTo(hx + 5, hy);
+        ctx.lineTo(hx + 2, hy + gloveSize * 1.15);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(4, hy);
+        ctx.lineTo(hx + 4, hy);
+        ctx.stroke();
+        ctx.restore();
+      }
+      // Rear Chambered Hikite Fist + Explosive Straight/Hook/Uppercut Lead Arm!
+      drawArmSeg(-5.5, shY, -10.5, shY + 5.0, -7.2, shY + 6.2, false);
+      drawArmSeg(4.0, shY, ex, ey, hx, hy, true);
+      return;
+    }
+
+    if (f.state === "run" || (f.dodgeTimer || 0) > 0) {
+      // Dynamic Pumping Sprinter / Action-Dash Elbows!
+      const p1 = walkCycle * 6.5;
+      drawArmSeg(-5.0, shY, -7.5 - p1 * 0.65, shY + 4.8, -4.0 - p1, shY + 1.5, false);
+      drawArmSeg(4.2, shY, 6.2 + p1 * 0.65, shY + 4.8, 10.5 + p1, shY + 0.8, true);
+      return;
+    }
+
+    // Alive High Martial-Arts Fighting Guard (Bent Elbows Protecting Chin & Ribs!)
+    const sw = walkCycle * 2.8;
+    const wb = Math.sin(time * 0.018 + (f.id || 0)) * 1.1;
+    drawArmSeg(-5.5, shY, -9.2 - sw * 0.5, shY + 5.2, -3.5 - sw * 0.3, shY + 2.5 + wb, false);
+    drawArmSeg(4.5, shY, 8.8 + sw * 0.5, shY + 4.6 + gBob, 11.4 + sw * 0.4, shY - 1.4 + gBob - wb, true);
+  }
+
+  // --- ACTION-MOVIE TAPERED MARTIAL SLASH / KICK CRESCENTS, SPEED LINES & TELEGRAPH GLINTS! ---
+  function drawTaperedCrescent(ctx, cx, cy, rOuter, rInner, startA, endA, fillCol, coreCol) {
+    const steps = 14;
+    ctx.fillStyle = fillCol;
+    ctx.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const a = startA + (endA - startA) * t;
+      const x = cx + Math.cos(a) * rOuter;
+      const y = cy + Math.sin(a) * rOuter;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    for (let i = steps; i >= 0; i--) {
+      const t = i / steps;
+      const a = startA + (endA - startA) * t;
+      // Taper thickness smoothly from needle point (0) -> thick razor arc belly -> sharp leading tip
+      const bulge = Math.sin(Math.pow(t, 0.72) * Math.PI);
+      const r = rOuter - (rOuter - rInner) * bulge;
+      ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    if (coreCol) {
+      ctx.fillStyle = coreCol;
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const a = startA + (endA - startA) * (0.14 + t * 0.82);
+        const x = cx + Math.cos(a) * (rOuter - 1.5);
+        const y = cy + Math.sin(a) * (rOuter - 1.5);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      for (let i = steps; i >= 0; i--) {
+        const t = i / steps;
+        const a = startA + (endA - startA) * (0.14 + t * 0.82);
+        const bulge = Math.sin(Math.pow(t, 0.78) * Math.PI);
+        const r = rOuter - 1.5 - (rOuter - rInner) * 0.44 * bulge;
+        ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  function drawEnemyTelegraphGlint(ctx, f, sx, sy, unit, time) {
+    if (f.isPlayer || (f.attackWindup || 0) <= 0 || f.hp <= 0 || f.state === "ko") return;
+    const wMax = Math.max(1, f.attackWindupMax || 13);
+    const wp = Math.max(0, Math.min(1, 1 - f.attackWindup / wMax));
+    const dir = f.facing || -1;
+    const gx = sx + dir * (10 * (f.scale || 1));
+    const gy = sy - (78 * (f.scale || 1));
+    const ray = (7 + Math.sin(wp * Math.PI) * 11) * (f.scale || 1);
+
+    ctx.save();
+    // Subtle Ground Dueling Commitment Ring
+    ctx.strokeStyle = wp > 0.6 ? "rgba(248, 250, 252, 0.72)" : "rgba(220, 38, 38, 0.58)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(sx, f.z - (f.supportY || 0) - 1, (32 - wp * 10) * (f.scale || 1), (8.5 - wp * 2.5) * (f.scale || 1), 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Sharp Attack-on-Titan Razor 4-Point Eye/Blade Glint!
+    ctx.translate(gx, gy);
+    ctx.fillStyle = wp > 0.62 ? "#ffffff" : "#ef4444";
+    ctx.beginPath();
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4;
+      const r = k % 2 === 0 ? (k === 0 || k === 4 ? ray * 1.25 : ray * 0.85) : ray * 0.14;
+      if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawHitImpactFlash(ctx, f, sx, sy, unit, time) {
+    if ((f.hitFlashTimer || 0) <= 0 || f.state === "ko") return;
+    const ratio = Math.min(1, (f.hitFlashTimer || 0) / 5);
+    const sc = f.scale || 1;
+    const ix = sx + (f.hitDir || -(f.facing || 1)) * 9 * sc;
+    const iy = sy - 58 * sc;
+
+    ctx.save();
+    ctx.globalAlpha = 0.82 * ratio;
+    ctx.translate(ix, iy);
+    ctx.rotate((f.id || 1) * 0.7);
+    // Crisp Hajime Isayama Manga-Ink Impact Needles & Tight Steel-White Flash!
+    ctx.strokeStyle = "#090d16";
+    ctx.lineWidth = 2.0 * ratio;
+    const spk = (12 + (1 - ratio) * 14) * sc;
+    for (let k = 0; k < 6; k++) {
+      const a = (k * Math.PI) / 3 + 0.25;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 5 * sc, Math.sin(a) * 5 * sc);
+      ctx.lineTo(Math.cos(a) * spk, Math.sin(a) * spk);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(0, 0, (5.5 + (1 - ratio) * 4) * sc, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = ratio > 0.5 ? "#e2e8f0" : "#94a3b8";
+    ctx.lineWidth = 1.6 * ratio;
+    ctx.beginPath();
+    ctx.arc(0, 0, (9 + (1 - ratio) * 18) * sc, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // --- SLEEK ATTACK-ON-TITAN STEEL-SILVER & INK-STROKE SLASH ARCS (RAZOR-THIN, REALISTIC & LETHAL!) ---
   function drawAttackSlashArc(ctx, f, sx, sy, unit, time) {
     const atk = f.state === "punch" || f.state === "kick" || f.state === "jumpkick" || f.state === "plungeslam";
     if (!atk) return;
@@ -4163,54 +4713,812 @@
     if (f.state === "plungeslam") {
       ctx.save();
       ctx.translate(sx, sy - 28);
-      ctx.strokeStyle = f.accent || "#fde047";
-      ctx.lineWidth = 4;
-      for (const dx of [-22, 0, 22]) {
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 2.6;
+      for (const dx of [-18, 0, 18]) {
         ctx.beginPath();
-        ctx.moveTo(dx, -48);
-        ctx.lineTo(dx * 0.4, 24);
+        ctx.moveTo(dx, -46);
+        ctx.lineTo(dx * 0.35, 22);
         ctx.stroke();
       }
-      ctx.fillStyle = "rgba(250, 204, 21, 0.34)";
-      ctx.beginPath();
-      ctx.moveTo(-30, -28);
-      ctx.lineTo(0, 32);
-      ctx.lineTo(30, -28);
-      ctx.closePath();
-      ctx.fill();
       ctx.restore();
       return;
     }
 
-    const maxT = f.attackMaxTimer || 15;
+    const maxT = f.attackMaxTimer || (f.isPlayer ? 21 : 20);
     const prog = Math.max(0, Math.min(1, 1 - (f.stateTimer || 0) / maxT));
-    if (prog < 0.18 || prog > 0.78) return;
+    if (prog < 0.22 || prog > 0.68) return;
 
     const combo = f.comboStep || 1;
-    const mainCol = combo === 3 ? "#fde047" : f.accent || (f.isPlayer ? "#38bdf8" : "#fb923c");
-    const radius = (combo === 3 ? 52 : combo === 2 ? 44 : 36) * (f.scale || 1);
+    const isKick = f.state === "kick" || f.state === "jumpkick";
+    const fade = prog > 0.46 ? Math.max(0, 1 - (prog - 0.46) / 0.22) : 1;
+    const sc = f.scale || 1;
+    // Sleek steel-silver / subtle tinted ink arc (never loud neon yellow cartoon blobs!)
+    const steelCol =
+      combo === 3
+        ? "rgba(241, 245, 249, 0.92)"
+        : f.isPlayer
+        ? "rgba(226, 232, 240, 0.86)"
+        : f.isSceneLeader
+        ? "rgba(253, 224, 71, 0.78)"
+        : "rgba(203, 213, 225, 0.82)";
+    const radius = (combo === 3 ? 48 : combo === 2 ? 41 : 34) * sc;
+    const thickness = (combo === 3 ? 9.5 : combo === 2 ? 7.5 : 5.8) * sc;
 
     ctx.save();
-    ctx.translate(sx + f.facing * 18, sy - 42);
+    ctx.globalAlpha = Math.min(0.88, fade * 0.88);
+    ctx.translate(sx + f.facing * (18 * sc), sy - (isKick ? 40 : 54) * sc);
     ctx.scale(f.facing, 1);
-    if (combo === 2) ctx.scale(1, -0.85);
-    if (combo === 3) ctx.rotate(-0.38);
 
-    // Outer Colored Crescent Sweep
-    ctx.strokeStyle = mainCol;
-    ctx.lineWidth = combo === 3 ? 9 : 6.5;
-    ctx.lineCap = "round";
+    if (isKick) {
+      ctx.rotate(combo === 3 ? -0.42 : combo === 2 ? -0.18 : 0.06);
+      drawTaperedCrescent(ctx, 0, 0, radius, Math.max(10, radius - thickness), -1.12, 0.92, steelCol, "#ffffff");
+    } else if (combo === 3) {
+      ctx.rotate(-0.48);
+      drawTaperedCrescent(ctx, 0, 0, radius, Math.max(10, radius - thickness), -1.28, 0.82, steelCol, "#ffffff");
+    } else if (combo === 2) {
+      ctx.scale(1, -0.86);
+      drawTaperedCrescent(ctx, 0, 0, radius, Math.max(10, radius - thickness), -1.04, 0.96, steelCol, "#ffffff");
+    } else {
+      drawTaperedCrescent(ctx, -3 * sc, 0, radius * 0.92, Math.max(10, radius * 0.92 - thickness), -0.82, 0.82, steelCol, "#ffffff");
+    }
+
+    // Signature Hajime Isayama Fine Black-Ink Motion Stroke Trailing Inside the Steel Arc!
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.72)";
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.arc(0, 0, radius, -0.95, 0.95);
+    ctx.arc(0, 0, radius - thickness * 0.45, -0.85, 0.75);
     ctx.stroke();
-
-    // Inner Hot-White Core Streak
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = combo === 3 ? 3.5 : 2.2;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
+    ctx.lineWidth = 1.1;
     ctx.beginPath();
-    ctx.arc(2, 0, radius * 0.94, -0.72, 0.72);
+    ctx.arc(0, 0, radius + 1.5, -0.70, 0.78);
     ctx.stroke();
     ctx.restore();
+  }
+
+  // --- ATTACK ON TITAN / HAJIME ISAYAMA REALISTIC HUMAN FIGHTER ENGINE (ALL HUMAN ENEMIES!) ---
+  // Sleek ~1:5.6 realistic anime human proportions: tapered jawline & chin, anatomical neck w/ chin shadow,
+  // sharp Levi-Ackerman eyes & dark brow crease, layered windswept hair, sculpted V-taper athletic torso with
+  // Isayama ink cross-hatching, billowing coat/scarf/haori tails, long 2-segment tapered human legs & arms,
+  // and reverse-grip / grounded martial choreography!
+  function drawAoTHumanEnemy(ctx, f, pose, walkCycle, bob, time, isAvatar) {
+    const st = f.style || "rowdy";
+    const idSeed = (f.id || 0) * 1.13;
+    const ink = "#0c111b";
+    const skin = isAvatar ? "#cbd5e1" : (f.skin || "#f3c7a6");
+    const skinShade = isAvatar ? "#94a3b8" : "#c79270";
+    const hairCol = f.hair || "#111827";
+    const shirtCol = isAvatar ? "#64748b" : (f.shirt || "#1e293b");
+    const pantCol = f.pants || "#0f172a";
+    const trimCol = f.trimColor || f.bandColor || f.sashColor || "#cbd5e1";
+
+    const isHeavyBuild =
+      st === "boxer" ||
+      st === "gym_bro" ||
+      st === "viking_berserker" ||
+      st === "terrorist_heavy" ||
+      st === "knight_sentinel" ||
+      st === "boss" ||
+      st === "bunker_commander";
+    const isSkater = st === "street_skater";
+    const isKick = f.state === "kick" || f.state === "jumpkick";
+    const isPunch = f.state === "punch";
+    const isWindup = pose && pose.phase === "windup";
+    const isRun = f.state === "run" || (f.dodgeTimer || 0) > 0;
+    const isWalk = f.state === "walk" || isRun || f._forcePortalWalk;
+    const ext = pose ? pose.armExtend : 0;
+    const combo = pose ? pose.combo : 1;
+    const breath = Math.sin(time * 0.0024 + idSeed);
+    const clothSway =
+      Math.sin(time * 0.0040 + idSeed) * 1.4 +
+      (isRun ? 3.4 : isWalk ? 1.8 : 0) +
+      (isPunch || isKick ? Math.max(0, ext) * 3.5 : 0);
+
+    // Special Move Flags (Preserving All Authentic Archetype Special VFX!)
+    const isLariat = st === "gym_bro" && (f.lariatTimer || 0) > 0;
+    const isBoxerUpper = st === "boxer" && f.boxerMove === "uppercut" && (f.boxerMoveTimer || 0) > 0;
+    const isBoxerDash = st === "boxer" && f.boxerMove === "dash_straight" && (f.boxerMoveTimer || 0) > 0;
+    const isKarateUpper = st === "karate" && f.karateMove === "uppercut" && (f.karateMoveTimer || 0) > 0;
+    const isKarateHadou = st === "karate" && f.karateMove === "hadou" && (f.karateMoveTimer || 0) > 0;
+    const isKarateHurr = st === "karate" && f.karateMove === "hurricane" && (f.karateMoveTimer || 0) > 0;
+    const isFlashKick = st === "soldier" && f.soldierMove === "flash_kick" && (f.soldierMoveTimer || 0) > 0;
+    const isSonic = st === "soldier" && f.soldierMove === "sonic_blade" && (f.soldierMoveTimer || 0) > 0;
+
+    // Subtle Sleek Afterimage for Matrix Agents / Dash / High-Speed Moves
+    if ((st === "matrix_agent" && (isRun || isPunch || isKick)) || isBoxerDash) {
+      ctx.save();
+      ctx.globalAlpha = 0.22;
+      ctx.fillStyle = st === "matrix_agent" ? (f.shadeGlint || "#4ade80") : "#cbd5e1";
+      ctx.beginPath();
+      ctx.moveTo(-14, -44); ctx.lineTo(-6, -44); ctx.lineTo(-8, -2); ctx.lineTo(-17, -2);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    // Ground/Air Special Rings (Restrained Sleek Ink/Steel)
+    if (isKarateHurr || isLariat) {
+      ctx.save();
+      ctx.strokeStyle = isLariat ? "rgba(250, 204, 21, 0.72)" : "rgba(186, 230, 253, 0.78)";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(0, -24, 22, 5.5, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    if (isFlashKick) {
+      ctx.save();
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.arc(4, -26, 22, -Math.PI * 0.85, Math.PI * 0.2); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Skateboard Underlay for Urban Skater
+    if (isSkater) {
+      const bdCol = f.boardColor || "#22d3ee";
+      const ws = (time * 0.022 + (f.id || 0)) % (Math.PI * 2);
+      drawRoundedBox(ctx, -15, -4.6, 30, 2.8, 1.4, bdCol, ink, 0.95);
+      for (const wx of [-9, 9]) {
+        ctx.fillStyle = "#facc15"; ctx.strokeStyle = ink; ctx.lineWidth = 0.85;
+        ctx.beginPath(); ctx.arc(wx, -1.5, 2.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(wx, -1.5); ctx.lineTo(wx + Math.cos(ws) * 1.6, -1.5 + Math.sin(ws) * 1.6); ctx.stroke();
+      }
+    }
+
+    // Helper: Draw a Tapered Anatomical Limb Segment (Sculpted Polygon w/ Cel-Shadow & Ink Outline!)
+    const drawTaperedLimb = (x0, y0, x1, y1, w0, w1, fillCol, shadeCol) => {
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x0 - nx * w0, y0 - ny * w0);
+      ctx.lineTo(x0 + nx * w0, y0 + ny * w0);
+      ctx.lineTo(x1 + nx * w1, y1 + ny * w1);
+      ctx.lineTo(x1 - nx * w1, y1 - ny * w1);
+      ctx.closePath();
+      ctx.fillStyle = fillCol;
+      ctx.fill();
+      // Directional Shadow Half on Trailing Edge (Isayama Cel-Shading!)
+      if (shadeCol) {
+        ctx.beginPath();
+        ctx.moveTo(x0 - nx * w0, y0 - ny * w0);
+        ctx.lineTo(x0 - nx * (w0 * 0.15), y0 - ny * (w0 * 0.15));
+        ctx.lineTo(x1 - nx * (w1 * 0.15), y1 - ny * (w1 * 0.15));
+        ctx.lineTo(x1 - nx * w1, y1 - ny * w1);
+        ctx.closePath();
+        ctx.fillStyle = shadeCol;
+        ctx.fill();
+      }
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 0.9;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(x0 - nx * w0, y0 - ny * w0);
+      ctx.lineTo(x1 - nx * w1, y1 - ny * w1);
+      ctx.moveTo(x0 + nx * w0, y0 + ny * w0);
+      ctx.lineTo(x1 + nx * w1, y1 + ny * w1);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    // === 1. LONG REALISTIC HUMAN LEGS (hipY = -20.6, thigh = 10.6, shin = 10.0) ===
+    const hipY = isSkater ? -23.0 : -20.6 - bob * 0.35;
+    const isBareLegs = st === "boxer" || st === "gym_bro";
+    const isBarefoot = st === "karate";
+    const isWideHakama = st === "samurai_ronin";
+    const legCol = isBareLegs ? skin : st === "knight_sentinel" ? "#64748b" : pantCol;
+    const legShade = isBareLegs ? skinShade : "rgba(6, 10, 20, 0.34)";
+    const bootCol =
+      isBarefoot ? skin :
+      st === "boxer" ? "#f8fafc" :
+      st === "gym_bro" ? shirtCol :
+      st === "viking_berserker" ? "#451a03" :
+      st === "knight_sentinel" ? "#334155" :
+      "#111827";
+
+    const drawHumanLeg = (hx, thighAng, kneeAng, isFront) => {
+      const thighLen = 10.6;
+      const shinLen = 10.0;
+      const kx = hx + Math.sin(thighAng) * thighLen;
+      const ky = hipY + Math.cos(thighAng) * thighLen;
+      const ax = kx + Math.sin(thighAng + kneeAng) * shinLen;
+      const ay = ky + Math.cos(thighAng + kneeAng) * shinLen;
+      const thighW = isWideHakama ? 4.4 : isHeavyBuild ? 4.1 : 3.45;
+      const kneeW = isWideHakama ? 3.8 : isHeavyBuild ? 3.2 : 2.65;
+      const ankleW = isWideHakama ? 3.1 : isHeavyBuild ? 2.3 : 1.95;
+      const legAlpha = isFront ? 1.0 : 0.90;
+
+      ctx.save();
+      ctx.globalAlpha *= legAlpha;
+      drawTaperedLimb(hx, hipY, kx, ky, thighW, kneeW, legCol, legShade);
+      drawTaperedLimb(kx, ky, ax, ay, kneeW, ankleW, isBareLegs ? skin : legCol, legShade);
+      // Isayama Knee Fabric Fold Crease + Survey-Style Thigh Harness Strap!
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(kx - 2.2, ky - 0.6); ctx.lineTo(kx + 2.2, ky + 0.7);
+      ctx.stroke();
+      if (st === "soldier" || st === "terrorist_commando" || st === "street_ninja" || st === "boss" || st === "rowdy") {
+        // Survey-Corps-Inspired Leather Thigh Harness Straps!
+        ctx.strokeStyle = "#451a03";
+        ctx.lineWidth = 1.15;
+        const mx = (hx + kx) * 0.5;
+        const my = (hipY + ky) * 0.5;
+        ctx.beginPath(); ctx.moveTo(mx - thighW * 0.9, my - 0.6); ctx.lineTo(mx + thighW * 0.9, my + 0.6); ctx.stroke();
+      }
+      // Sculpted Solid Combat Boot / High-Top / Bare Foot!
+      ctx.translate(ax, ay);
+      ctx.rotate(-(thighAng + kneeAng) * 0.42);
+      if (!isBarefoot) {
+        // Broader Sturdy Ankle Cuff & Boot Profile
+        ctx.fillStyle = bootCol;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(-2.4, -4.0); ctx.lineTo(2.2, -4.0);
+        ctx.lineTo(2.6, -0.4); ctx.lineTo(6.2, 0.2); ctx.lineTo(6.2, 2.1); ctx.lineTo(-2.8, 2.1);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        if (st === "boxer" || st === "knight_sentinel" || st === "cyber_enforcer") {
+          ctx.fillStyle = st === "boxer" ? (f.gloveColor || "#dc2626") : trimCol;
+          ctx.fillRect(-2.1, -3.6, 4.2, 1.2);
+        }
+      } else {
+        ctx.fillStyle = skin; ctx.strokeStyle = ink; ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(-2.1, -0.9); ctx.lineTo(5.4, 0.4); ctx.lineTo(5.2, 2.0); ctx.lineTo(-2.5, 2.0);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    // === 2. BILLOWING BACK CLOTH (Trenchcoat / Survey Jacket Hem / Haori / Cape / Obi / Scarf!) ===
+    const shoulderY = hipY - 15.6;
+    const waistY = hipY - 4.4;
+    if (st === "matrix_agent" || st === "axe_gang" || st === "samurai_ronin" || st === "boss" || st === "viking_berserker" || st === "knight_sentinel" || st === "suit") {
+      ctx.save();
+      const tailCol = st === "viking_berserker" ? (f.furColor || "#78350f") : st === "knight_sentinel" ? (f.plumeColor || "#b91c1c") : shirtCol;
+      ctx.fillStyle = tailCol;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 0.95;
+      ctx.beginPath();
+      ctx.moveTo(-7.2, waistY);
+      ctx.quadraticCurveTo(-11.2 - clothSway * 0.6, hipY + 4, -13.2 - clothSway, hipY + 12.5);
+      ctx.lineTo(-4.5 - clothSway * 0.45, hipY + 10.8);
+      ctx.lineTo(3.2, hipY + 2.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Fine Isayama Ink Cloth-Fold Lines
+      ctx.strokeStyle = "rgba(9, 13, 22, 0.48)";
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(-7.5, waistY + 2); ctx.quadraticCurveTo(-9.5 - clothSway * 0.4, hipY + 4, -10.8 - clothSway * 0.7, hipY + 10);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Leg Pose Solver (Wider Grounded Athletic Stance, Calm Stride, Chambered Kick, High Spinning Kick!)
+    if (isSkater) {
+      drawHumanLeg(-4.8, -0.26, 0.32, false);
+      drawHumanLeg(4.2, 0.22, -0.28, true);
+    } else if (isKick) {
+      const kExt = pose ? pose.kickExtend : 1;
+      if (kExt < 0) {
+        drawHumanLeg(-4.2, -0.18, 0.24, false);
+        drawHumanLeg(3.0, 0.74, -1.20, true);
+      } else {
+        const kickAng = (combo === 3 ? 1.72 : combo === 2 ? 1.58 : 1.44) * Math.min(1.06, kExt);
+        drawHumanLeg(-4.8, -0.24, 0.22, false);
+        drawHumanLeg(3.0, kickAng, -0.12, true);
+      }
+    } else if (isWindup) {
+      // Deep Grounded Athletic Coil
+      drawHumanLeg(-5.2, -0.36, 0.50, false);
+      drawHumanLeg(4.4, 0.30, -0.44, true);
+    } else if ((pose && (pose.phase === "strike" || pose.phase === "recover")) && isPunch) {
+      // Wide Grounded Fencing/Martial Lunge Stance!
+      const le = Math.max(0, Math.min(1.05, ext));
+      drawHumanLeg(-5.4, -0.46 * le - 0.14, 0.20, false);
+      drawHumanLeg(4.6, 0.40 * le + 0.12, -0.46 * le, true);
+    } else if (isWalk) {
+      const strideAmp = isRun ? 0.58 : 0.40;
+      const a1 = walkCycle * strideAmp;
+      const a2 = -walkCycle * strideAmp;
+      const k1 = a1 > 0 ? -Math.abs(a1) * 0.52 : -0.12;
+      const k2 = a2 > 0 ? -Math.abs(a2) * 0.52 : -0.12;
+      drawHumanLeg(-3.0, a2, k2, false);
+      drawHumanLeg(3.0, a1, k1, true);
+    } else {
+      // Poised Calm Grounded Athletic Stance!
+      drawHumanLeg(-4.6, -0.20, 0.22, false);
+      drawHumanLeg(3.8, 0.18, -0.22, true);
+    }
+
+    // === 3. REAR ARM (Broader Solid Muscular/Athletic Build — Drawn Behind Torso for True Depth!) ===
+    const shHalf = isHeavyBuild ? 10.2 : 8.4;
+    const wstHalf = isHeavyBuild ? 7.6 : 6.2;
+    const isBareArms = st === "boxer" || st === "karate" || st === "gym_bro" || st === "soldier";
+    const sleeveCol = isBareArms ? skin : shirtCol;
+    const gloveCol = st === "boxer" || st === "karate" ? (f.gloveColor || "#dc2626") : st === "street_ninja" || st === "terrorist_commando" ? "#1e293b" : skin;
+
+    const drawHumanArm = (sx0, sy0, ex, ey, hx, hy, isFront) => {
+      const uW = isHeavyBuild ? 3.15 : 2.55;
+      const fW = isHeavyBuild ? 2.55 : 2.05;
+      const wrW = isHeavyBuild ? 1.95 : 1.60;
+      ctx.save();
+      drawTaperedLimb(sx0, sy0, ex, ey, uW, fW, sleeveCol, isBareArms ? skinShade : "rgba(6, 10, 20, 0.30)");
+      drawTaperedLimb(ex, ey, hx, hy, fW, wrW, isBareArms ? skin : sleeveCol, isBareArms ? skinShade : "rgba(6, 10, 20, 0.28)");
+      // Optional White Suit Cuff / Wrist Wrap
+      if (st === "matrix_agent" || st === "axe_gang" || st === "suit") {
+        const cx = ex + (hx - ex) * 0.82;
+        const cy = ey + (hy - ey) * 0.82;
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath(); ctx.arc(cx, cy, 1.8, 0, Math.PI * 2); ctx.fill();
+      }
+      // Sculpted Real Human Fist OR Laced Boxing Glove
+      ctx.translate(hx, hy);
+      const ang = Math.atan2(hy - ey, hx - ex);
+      ctx.rotate(ang);
+      if (st === "boxer") {
+        ctx.fillStyle = gloveCol; ctx.strokeStyle = ink; ctx.lineWidth = 0.95;
+        ctx.beginPath(); ctx.ellipse(2.0, 0, 4.3, 3.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(-2.0, -2.0, 1.8, 4.0);
+      } else {
+        ctx.fillStyle = gloveCol; ctx.strokeStyle = ink; ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(-1.4, -1.8); ctx.lineTo(2.7, -1.7); ctx.lineTo(3.4, 0.1);
+        ctx.lineTo(2.5, 2.0); ctx.lineTo(-1.4, 1.8);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    // Compute Arm Joint Coordinates (Scaled Cleanly to Broad Athletic Shoulders!)
+    const shY = shoulderY + 2.4;
+    let rEx, rEy, rHx, rHy, fEx, fEy, fHx, fHy;
+    if (isLariat) {
+      rEx = -15; rEy = shY + 0.5; rHx = -24; rHy = shY;
+      fEx = 15; fEy = shY + 0.5; fHx = 24; fHy = shY;
+    } else if (isBoxerUpper || isKarateUpper) {
+      rEx = -10.2; rEy = shY + 4.8; rHx = -6.5; rHy = shY + 2.5;
+      fEx = 6.8; fEy = shY - 5.5; fHx = 8.2; fHy = shY - 13.8;
+    } else if (isKarateHadou) {
+      rEx = 6.2; rEy = shY + 3.4; rHx = 15.2; rHy = shY + 2.2;
+      fEx = 7.2; fEy = shY + 1.0; fHx = 16.2; fHy = shY + 0.4;
+    } else if (isKick) {
+      rEx = -12.2; rEy = shY + 4.2; rHx = -16.2; rHy = shY + 0.8;
+      fEx = 7.8; fEy = shY + 5.4; fHx = 12.2; fHy = shY + 2.6;
+    } else if (isWindup) {
+      rEx = -13.0; rEy = shY + 4.4; rHx = -16.0; rHy = shY + 8.6;
+      fEx = 7.4; fEy = shY + 4.0; fHx = 9.4; fHy = shY - 1.0;
+    } else if (isPunch) {
+      const reach = Math.max(-3.5, ext * 12.8);
+      const liftY = combo === 3 ? -5.6 * Math.max(0, ext) : combo === 2 ? -1.8 * Math.max(0, ext) : 0.2;
+      rEx = -11.4; rEy = shY + 4.8; rHx = -8.4; rHy = shY + 7.4;
+      fEx = 4.6 + reach * 0.48; fEy = shY + 2.4 + liftY * 0.4;
+      fHx = 10.4 + reach; fHy = shY + 0.6 + liftY;
+    } else if (isRun) {
+      const p1 = walkCycle * 4.2;
+      rEx = -8.8 - p1 * 0.55; rEy = shY + 4.8; rHx = -6.2 - p1; rHy = shY + 2.2;
+      fEx = 6.8 + p1 * 0.55; fEy = shY + 4.8; fHx = 11.0 + p1; fHy = shY + 1.6;
+    } else {
+      const sw = walkCycle * 1.8;
+      rEx = -10.2 - sw * 0.4; rEy = shY + 5.8; rHx = -8.0 - sw * 0.3; rHy = shY + 10.8 + breath * 0.35;
+      fEx = 8.6 + sw * 0.4; fEy = shY + 5.2; fHx = 12.4 + sw * 0.35; fHy = shY + 0.8 + breath * 0.4;
+    }
+    drawHumanArm(-shHalf + 1.4, shY, rEx, rEy, rHx, rHy, false);
+
+    // Rear-Hand Reverse-Grip Levi Blade on Shinobi / Samurai / Boss!
+    if (st === "street_ninja" && !isKick) {
+      ctx.save();
+      ctx.translate(rHx, rHy);
+      ctx.rotate(isPunch ? 2.5 : 2.15);
+      ctx.fillStyle = "#e2e8f0"; ctx.strokeStyle = ink; ctx.lineWidth = 0.7;
+      ctx.beginPath(); ctx.moveTo(-2, -1); ctx.lineTo(13, -0.7); ctx.lineTo(15, 0.3); ctx.lineTo(-2, 1.0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    // === 4. ATHLETIC V-TAPER SCULPTED HUMAN TORSO + HAJIME ISAYAMA INK SHADING & HATCHING ===
+    ctx.save();
+    // Main Tapered Athletic Torso Polygon
+    ctx.beginPath();
+    ctx.moveTo(-shHalf, shoulderY + 1.5);
+    ctx.quadraticCurveTo(0, shoulderY - 1.2, shHalf, shoulderY + 1.5);
+    ctx.lineTo(wstHalf + 0.4, waistY);
+    ctx.lineTo(wstHalf + 1.2, hipY + 1.5);
+    ctx.lineTo(-wstHalf - 1.2, hipY + 1.5);
+    ctx.lineTo(-wstHalf - 0.4, waistY);
+    ctx.closePath();
+    ctx.fillStyle = shirtCol;
+    ctx.fill();
+
+    // Directional Cel-Shaded Left/Back Torso Shadow Plane + Isayama Fine Cross-Hatching!
+    ctx.beginPath();
+    ctx.moveTo(-shHalf, shoulderY + 1.5);
+    ctx.lineTo(-1.0, shoulderY + 0.5);
+    ctx.lineTo(-1.4, waistY);
+    ctx.lineTo(-wstHalf - 1.2, hipY + 1.5);
+    ctx.lineTo(-wstHalf - 0.4, waistY);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(6, 10, 20, 0.26)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(12, 17, 27, 0.45)";
+    ctx.lineWidth = 0.55;
+    for (let hi = 0; hi < 4; hi++) {
+      const hy0 = shoulderY + 4.5 + hi * 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-shHalf + 1.2, hy0);
+      ctx.lineTo(-1.6, hy0 + 1.5);
+      ctx.stroke();
+    }
+
+    // Crisp Ink Torso Outline
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 0.95;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(-shHalf, shoulderY + 1.5);
+    ctx.quadraticCurveTo(0, shoulderY - 1.2, shHalf, shoulderY + 1.5);
+    ctx.lineTo(wstHalf + 0.4, waistY);
+    ctx.lineTo(wstHalf + 1.2, hipY + 1.5);
+    ctx.lineTo(-wstHalf - 1.2, hipY + 1.5);
+    ctx.lineTo(-wstHalf - 0.4, waistY);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Archetype-Specific Authentic Clothing & Gear Layering on Realistic Torso!
+    if (st === "boxer" || st === "gym_bro") {
+      // Bare Athletic Shoulders/Collarbone + Satin Trunks & Championship Waistband!
+      ctx.fillStyle = skin;
+      ctx.beginPath();
+      ctx.moveTo(-shHalf, shoulderY + 1.5); ctx.lineTo(-shHalf + 2.4, shoulderY + 0.2);
+      ctx.lineTo(-shHalf + 2.8, shoulderY + 5.5); ctx.lineTo(-shHalf, shoulderY + 5.0); ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(shHalf, shoulderY + 1.5); ctx.lineTo(shHalf - 2.4, shoulderY + 0.2);
+      ctx.lineTo(shHalf - 2.8, shoulderY + 5.5); ctx.lineTo(shHalf, shoulderY + 5.0); ctx.closePath(); ctx.fill();
+      // Satin Trunks + Gold Championship Belt
+      ctx.fillStyle = pantCol;
+      ctx.fillRect(-wstHalf - 1.2, hipY - 2.2, (wstHalf + 1.2) * 2, 5.5);
+      ctx.fillStyle = trimCol;
+      ctx.fillRect(-wstHalf - 1.2, hipY - 2.6, (wstHalf + 1.2) * 2, 2.0);
+    } else if (st === "karate") {
+      // Crossed Martial Gi Lapels + Exposed Chest V + Black Obi Belt & Swaying Tails!
+      ctx.fillStyle = skin;
+      ctx.beginPath(); ctx.moveTo(-1.8, shoulderY + 0.5); ctx.lineTo(2.6, shoulderY + 0.5); ctx.lineTo(0.8, shoulderY + 6.5); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = ink; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(-2.4, shoulderY + 0.5); ctx.lineTo(2.4, waistY - 1); ctx.moveTo(3.0, shoulderY + 0.5); ctx.lineTo(-0.5, waistY - 3); ctx.stroke();
+      ctx.fillStyle = f.beltColor || "#111827";
+      ctx.fillRect(-wstHalf - 0.6, waistY - 1.2, (wstHalf + 0.6) * 2, 2.3);
+      ctx.strokeStyle = f.beltColor || "#111827"; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(0.5, waistY + 1); ctx.quadraticCurveTo(-1 - clothSway * 0.4, hipY + 3, -2 - clothSway * 0.6, hipY + 7.5);
+      ctx.moveTo(2.0, waistY + 1); ctx.quadraticCurveTo(2 - clothSway * 0.2, hipY + 3, 1.5 - clothSway * 0.4, hipY + 6.5);
+      ctx.stroke();
+    } else if (st === "matrix_agent" || st === "axe_gang" || st === "tie" || st === "suit" || st === "boss") {
+      // Crisp White Shirt Collar, Slim Tie / Levi-Style Cravat & Tailored Lapels!
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath(); ctx.moveTo(-2.0, shoulderY + 0.5); ctx.lineTo(2.6, shoulderY + 0.5); ctx.lineTo(0.6, shoulderY + 8.5); ctx.closePath(); ctx.fill();
+      if (st === "axe_gang") {
+        ctx.fillStyle = f.hatRibbon || "#dc2626";
+        ctx.fillRect(-1.4, shoulderY + 1.4, 3.4, 1.6);
+      } else if (st === "boss") {
+        // Levi-Inspired Crisp White Ascot Cravat + Gold Military Epaulettes!
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(-1.8, shoulderY + 0.5, 4.2, 4.2);
+        ctx.fillStyle = "#facc15";
+        ctx.fillRect(-shHalf, shoulderY + 0.2, 3.2, 1.8);
+        ctx.fillRect(shHalf - 3.2, shoulderY + 0.2, 3.2, 1.8);
+      } else {
+        ctx.fillStyle = f.tieColor || "#111827";
+        ctx.fillRect(0.0, shoulderY + 1.0, 1.3, 7.5);
+      }
+      // Leather Waist Belt
+      ctx.fillStyle = "#18181b";
+      ctx.fillRect(-wstHalf - 0.5, waistY - 0.8, (wstHalf + 0.5) * 2, 1.8);
+    } else if (st === "soldier" || st === "terrorist_commando" || st === "terrorist_heavy" || st === "nuclear_commander" || st === "bunker_commander") {
+      // ODM/Tactical Chest Harness Straps + Ballistic Plate Carrier + Dog Tags!
+      ctx.strokeStyle = "#451a03"; ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(-shHalf + 1.2, shoulderY + 1); ctx.lineTo(-wstHalf + 0.8, hipY + 1);
+      ctx.moveTo(shHalf - 1.2, shoulderY + 1); ctx.lineTo(wstHalf - 0.8, hipY + 1);
+      ctx.moveTo(-wstHalf - 0.6, waistY); ctx.lineTo(wstHalf + 0.6, waistY);
+      ctx.stroke();
+      if (st === "soldier") {
+        ctx.fillStyle = "#cbd5e1"; ctx.fillRect(-0.8, shoulderY + 3.8, 2.2, 2.8);
+      } else {
+        ctx.fillStyle = "#27272a"; ctx.fillRect(-5.0, shoulderY + 3.2, 10.0, 6.8);
+        ctx.fillStyle = st === "nuclear_commander" ? "#4ade80" : "#ef4444";
+        ctx.fillRect(-3.0, shoulderY + 5.4, 6.0, 1.5);
+      }
+    } else if (st === "kungfu_master" || st === "samurai_ronin") {
+      // Silk Frog Clasps / Gold Obi Sash + Swaying Waist Ribbon!
+      if (st === "kungfu_master") {
+        ctx.fillStyle = trimCol;
+        for (let ci = 0; ci < 3; ci++) ctx.fillRect(-1.8, shoulderY + 2.8 + ci * 2.6, 4.2, 0.9);
+      }
+      ctx.fillStyle = trimCol;
+      ctx.fillRect(-wstHalf - 0.6, waistY - 1.2, (wstHalf + 0.6) * 2, 2.6);
+      ctx.strokeStyle = trimCol; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(-2.5, waistY + 1.2); ctx.quadraticCurveTo(-7 - clothSway * 0.5, hipY + 4, -10 - clothSway * 0.8, hipY + 9); ctx.stroke();
+    } else if (st === "street_ninja") {
+      // Survey-Style Diagonal Tactical Chest Harness + Long Billowing Shinobi Scarf!
+      ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(-shHalf + 1, shoulderY + 1); ctx.lineTo(wstHalf, hipY); ctx.stroke();
+      const scCol = f.scarfColor || "#dc2626";
+      ctx.fillStyle = scCol;
+      ctx.fillRect(-4.6, shoulderY - 0.5, 9.2, 2.6);
+      ctx.strokeStyle = scCol; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-3.5, shoulderY + 1.0);
+      ctx.quadraticCurveTo(-11 - clothSway * 0.7, shoulderY + 2 + Math.sin(time * 0.008 + idSeed) * 2.2, -19 - clothSway * 1.1, shoulderY + 6.5);
+      ctx.stroke();
+    } else if (st === "viking_berserker") {
+      // Rugged Wolf-Fur Shoulder Mantle!
+      ctx.fillStyle = f.furColor || "#d6d3d1"; ctx.strokeStyle = ink; ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.ellipse(0, shoulderY + 1.8, shHalf + 1.8, 3.0, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    } else if (st === "knight_sentinel") {
+      ctx.fillStyle = trimCol;
+      ctx.fillRect(-0.8, shoulderY + 2.2, 1.8, 8.8);
+      ctx.fillRect(-3.5, shoulderY + 4.8, 7.2, 1.8);
+    } else if (st === "cyber_enforcer") {
+      ctx.fillStyle = f.visorColor || "#06b6d4";
+      ctx.beginPath(); ctx.arc(0.8, shoulderY + 5.5, 2.0, 0, Math.PI * 2); ctx.fill();
+    } else {
+      // Street Fighters (Rowdy / Punk / Cap / Mohawk / Skier / Skater): Cropped Tactical Jacket Collar + Belt!
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(-1.5, shoulderY + 0.8); ctx.lineTo(0.8, waistY - 0.5); ctx.stroke();
+      ctx.fillStyle = "#18181b";
+      ctx.fillRect(-wstHalf - 0.5, waistY - 0.6, (wstHalf + 0.5) * 2, 1.8);
+    }
+    ctx.restore();
+
+    // === 5. ANATOMICAL NECK, CHIN-CAST SHADOW & PROPORTIONAL BROADER ANIME HUMAN HEAD ===
+    const neckBotY = shoulderY + 0.5;
+    const headCy = shoulderY - 7.0;
+    ctx.save();
+    // Sturdy Athletic Neck + Sharp Isayama Chin-Cast Shadow!
+    ctx.fillStyle = skin; ctx.strokeStyle = ink; ctx.lineWidth = 0.9;
+    ctx.fillRect(-2.5, neckBotY - 3.8, 5.2, 4.3);
+    ctx.beginPath(); ctx.moveTo(-2.5, neckBotY - 3.8); ctx.lineTo(-2.5, neckBotY); ctx.moveTo(2.7, neckBotY - 3.8); ctx.lineTo(2.7, neckBotY); ctx.stroke();
+    ctx.fillStyle = skinShade;
+    ctx.beginPath(); ctx.moveTo(-2.4, neckBotY - 3.6); ctx.lineTo(2.6, neckBotY - 3.6); ctx.lineTo(-2.4, neckBotY - 0.9); ctx.closePath(); ctx.fill();
+
+    // Sculpted 3/4 Anime Human Head Contour (Broader Proportion Matching Athletic Shoulders!)
+    const maskedFace = st === "terrorist_commando" || st === "terrorist_heavy" || st === "cyber_enforcer" || st === "knight_sentinel";
+    const headBaseCol =
+      st === "knight_sentinel" ? "#cbd5e1" :
+      st === "cyber_enforcer" ? "#0f172a" :
+      st === "terrorist_commando" ? "#18181b" :
+      st === "terrorist_heavy" ? "#450a0a" :
+      skin;
+    ctx.fillStyle = headBaseCol;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 0.95;
+    ctx.beginPath();
+    ctx.moveTo(-5.0, headCy - 1.6);                   // Back-left temple
+    ctx.quadraticCurveTo(-4.9, headCy - 5.8, 0.2, headCy - 5.6); // Top cranium
+    ctx.quadraticCurveTo(5.1, headCy - 5.4, 5.2, headCy - 1.3);  // Forehead & brow
+    ctx.lineTo(5.6, headCy + 0.9);                    // Subtle nose tip
+    ctx.lineTo(4.9, headCy + 2.9);                    // Sculpted cheek
+    ctx.lineTo(2.2, headCy + 4.9);                    // Sharp anime jawline -> chin!
+    ctx.quadraticCurveTo(-1.8, headCy + 4.5, -4.4, headCy + 2.0); // Jawline to ear
+    ctx.closePath();
+    ctx.fill();
+    // Subtle Cheekbone & Temple Cel-Shadow
+    if (!maskedFace) {
+      ctx.fillStyle = "rgba(138, 86, 56, 0.22)";
+      ctx.beginPath();
+      ctx.moveTo(-4.9, headCy - 1.6); ctx.lineTo(-1.8, headCy - 1.6);
+      ctx.lineTo(-1.5, headCy + 4.0); ctx.lineTo(-4.4, headCy + 2.0);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.stroke();
+
+    // Focused Levi-Ackerman Eyes, Dark Brow Shadow & Expression!
+    if (st === "cyber_enforcer") {
+      drawRoundedBox(ctx, -0.5, headCy - 1.6, 6.0, 2.5, 0.8, f.visorColor || "#06b6d4", ink, 0.75);
+    } else if (st === "knight_sentinel") {
+      ctx.fillStyle = ink; ctx.fillRect(0.2, headCy - 1.3, 5.1, 1.6);
+    } else if (st === "terrorist_commando" || st === "terrorist_heavy") {
+      drawRoundedBox(ctx, 0.0, headCy - 1.5, 5.5, 2.3, 0.6, st === "terrorist_heavy" ? "#f97316" : "#ef4444", ink, 0.7);
+    } else if (st === "matrix_agent" || st === "street_skater" || st === "boss") {
+      // Sleek Narrow Wraparound Shades w/ Crisp Specular Reflection
+      ctx.fillStyle = "#020617"; ctx.strokeStyle = "#475569"; ctx.lineWidth = 0.65;
+      ctx.fillRect(-0.3, headCy - 1.6, 5.8, 2.2); ctx.strokeRect(-0.3, headCy - 1.6, 5.8, 2.2);
+      ctx.fillStyle = st === "matrix_agent" ? (f.shadeGlint || "#4ade80") : "rgba(255,255,255,0.65)";
+      ctx.fillRect(0.8, headCy - 1.2, 2.0, 0.7);
+      // Stoic Tight Mouth Line
+      ctx.strokeStyle = "#5c3024"; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(1.5, headCy + 2.8); ctx.lineTo(4.0, headCy + 2.7); ctx.stroke();
+    } else {
+      // Signature Attack-on-Titan Narrow Intense Eyes & Shadowed Upper Eyelids
+      if (st === "street_ninja") {
+        ctx.fillStyle = shirtCol; ctx.strokeStyle = ink; ctx.lineWidth = 0.75;
+        ctx.beginPath();
+        ctx.moveTo(-4.4, headCy + 0.6); ctx.lineTo(5.3, headCy + 0.7);
+        ctx.lineTo(4.9, headCy + 2.9); ctx.lineTo(2.2, headCy + 4.9); ctx.lineTo(-4.4, headCy + 2.0);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.strokeStyle = ink; ctx.lineWidth = 1.05;
+      ctx.beginPath(); ctx.moveTo(0.2, headCy - 1.9); ctx.lineTo(5.0, headCy - 1.2); ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(1.0, headCy - 1.0, 3.4, 1.5);
+      ctx.fillStyle = st === "street_ninja" ? (f.bladeColor || "#22d3ee") : "#1e293b";
+      ctx.fillRect(2.5, headCy - 1.0, 1.7, 1.5);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(3.2, headCy - 0.9, 0.55, 0.55);
+      ctx.strokeStyle = "rgba(12, 17, 27, 0.35)"; ctx.lineWidth = 0.55;
+      ctx.beginPath(); ctx.moveTo(1.0, headCy + 0.9); ctx.lineTo(3.9, headCy + 0.8); ctx.stroke();
+      if (st === "viking_berserker" || st === "gym_bro") {
+        ctx.fillStyle = hairCol; ctx.strokeStyle = ink; ctx.lineWidth = 0.75;
+        ctx.beginPath();
+        ctx.moveTo(-1.6, headCy + 2.0); ctx.lineTo(5.1, headCy + 2.2);
+        ctx.lineTo(3.0, headCy + (st === "viking_berserker" ? 7.2 : 5.5));
+        ctx.lineTo(-1.8, headCy + 4.7); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (st !== "street_ninja") {
+        ctx.strokeStyle = "#5c2c22"; ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        if (isPunch || isKick || f.state === "hurt") {
+          ctx.fillStyle = "#7f1d1d"; ctx.fillRect(1.7, headCy + 2.2, 2.5, 1.4);
+        } else {
+          ctx.moveTo(1.5, headCy + 2.8); ctx.lineTo(4.1, headCy + 2.6); ctx.stroke();
+        }
+      }
+    }
+
+    // Layered Windswept Anime Hair / Iconic Headgear (Proportionally Broadened!)
+    const hSway = Math.sin(time * 0.0040 + idSeed) * 0.65 + (isRun ? 1.3 : 0);
+    if (st === "samurai_ronin") {
+      ctx.fillStyle = "rgba(12, 17, 27, 0.34)";
+      ctx.fillRect(-4.6, headCy - 2.4, 9.6, 2.2);
+      ctx.fillStyle = "#b45309"; ctx.strokeStyle = ink; ctx.lineWidth = 1.05;
+      ctx.beginPath(); ctx.moveTo(-14.5, headCy - 1.9); ctx.lineTo(0.2, headCy - 9.4); ctx.lineTo(14.5, headCy - 1.9); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = trimCol; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(-10.5, headCy - 2.8); ctx.lineTo(10.5, headCy - 2.8); ctx.stroke();
+    } else if (st === "axe_gang") {
+      ctx.fillStyle = "#111827"; ctx.strokeStyle = ink; ctx.lineWidth = 0.95;
+      ctx.beginPath(); ctx.ellipse(0, headCy - 4.2, 8.6, 1.6, -0.05, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      drawRoundedBox(ctx, -5.6, headCy - 12.2, 11.2, 8.4, 1.1, "#111827", "#334155", 0.9);
+      ctx.fillStyle = f.hatRibbon || "#dc2626"; ctx.fillRect(-5.4, headCy - 5.6, 10.8, 1.8);
+    } else if (st === "soldier") {
+      ctx.fillStyle = hairCol; ctx.strokeStyle = ink; ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(-5.2, headCy - 1.6); ctx.lineTo(-7.6, headCy - 9.6);
+      ctx.lineTo(7.4, headCy - 9.6); ctx.lineTo(5.2, headCy - 2.4);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (st === "viking_berserker") {
+      ctx.fillStyle = "#64748b"; ctx.strokeStyle = ink; ctx.lineWidth = 0.95;
+      ctx.beginPath(); ctx.arc(0, headCy - 2.2, 5.8, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 2.3; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-5.0, headCy - 3.2); ctx.quadraticCurveTo(-10.6, headCy - 6.0, -8.8, headCy - 11.2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(5.0, headCy - 3.2); ctx.quadraticCurveTo(10.6, headCy - 6.0, 8.8, headCy - 11.2); ctx.stroke();
+    } else if (st === "knight_sentinel") {
+      ctx.fillStyle = f.plumeColor || "#dc2626"; ctx.strokeStyle = ink; ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(-1, headCy - 5.8);
+      ctx.quadraticCurveTo(-9.5 - hSway, headCy - 9.0, -14 - hSway * 1.4, headCy - 3.6);
+      ctx.quadraticCurveTo(-7, headCy - 4.0, 1.8, headCy - 4.8);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (st === "nuclear_commander" || st === "bunker_commander") {
+      drawRoundedBox(ctx, -6.4, headCy - 7.6, 13.6, 4.6, 1.3, st === "nuclear_commander" ? "#b91c1c" : "#1e293b", "#fde047", 0.9);
+    } else if (!maskedFace) {
+      ctx.fillStyle = hairCol; ctx.strokeStyle = ink; ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(-5.6 - hSway * 0.4, headCy + 1.4);
+      ctx.lineTo(-6.2 - hSway * 0.3, headCy - 2.6);
+      ctx.quadraticCurveTo(-5.4, headCy - 7.2, 0.2, headCy - 7.0);
+      ctx.quadraticCurveTo(5.9, headCy - 6.6, 6.4 + hSway * 0.2, headCy - 2.2);
+      ctx.lineTo(4.2, headCy - 0.9);
+      ctx.lineTo(3.0, headCy - 2.9);
+      ctx.lineTo(1.0, headCy - 0.7);
+      ctx.lineTo(-1.0, headCy - 2.7);
+      ctx.lineTo(-3.0, headCy + 0.7);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      if (st === "mohawk" || st === "gym_bro") {
+        ctx.beginPath();
+        ctx.moveTo(-2.5, headCy - 6.4); ctx.lineTo(-0.6, headCy - 11.2); ctx.lineTo(3.0, headCy - 6.2);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      if (st === "karate") {
+        const bCol = f.bandColor || "#dc2626";
+        ctx.fillStyle = bCol; ctx.fillRect(-5.4, headCy - 4.0, 10.8, 1.7);
+        ctx.strokeStyle = bCol; ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-5.2, headCy - 3.1); ctx.quadraticCurveTo(-11 - clothSway * 0.6, headCy - 3.8 + hSway, -16 - clothSway, headCy + 0.5 + hSway);
+        ctx.moveTo(-5.2, headCy - 2.6); ctx.quadraticCurveTo(-10 - clothSway * 0.4, headCy + 0.5 - hSway * 0.5, -14 - clothSway * 0.8, headCy + 3.4);
+        ctx.stroke();
+      } else if (st === "cap" || st === "street_skater" || st === "skier") {
+        ctx.fillStyle = st === "skier" ? "#e11d48" : st === "street_skater" ? shirtCol : "#1d4ed8";
+        ctx.fillRect(-5.8, headCy - 6.0, 11.6, 2.9);
+        ctx.fillRect(st === "street_skater" ? -9.8 : 1.8, headCy - 4.0, 6.4, 1.5);
+      }
+    }
+    ctx.restore();
+
+    // === 6. FRONT ARM + LEVI REVERSE-GRIP BLADES / KATANA / AXE / STAFF / WEAPONS! ===
+    drawHumanArm(shHalf - 1.4, shY, fEx, fEy, fHx, fHy, true);
+
+    // Special Move Energy Glow (Karate Uppercut / Hadou / Sonic Blade)
+    if (isKarateUpper) {
+      ctx.save();
+      ctx.fillStyle = "rgba(249, 115, 22, 0.55)"; ctx.beginPath(); ctx.ellipse(fHx, fHy - 2, 5.5, 9.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(fHx, fHy - 3, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (isKarateHadou) {
+      ctx.save();
+      ctx.fillStyle = "rgba(56, 189, 248, 0.65)"; ctx.beginPath(); ctx.arc(fHx + 4.5, fHy + 1, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(fHx + 4.5, fHy + 1, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (isSonic) {
+      ctx.save();
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.ellipse(fHx + 5, fHy, 7, 3.2, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Authentic Handheld Weapons & Levi Ackerman Reverse-Grip Steel Blades Attached Directly to Front Hand (fHx, fHy)!
+    if (st === "samurai_ronin") {
+      // Sleek Curved Katana (Iaijutsu Low Coil -> Razor Overhead/Horizontal Cleave!)
+      const kAng = isWindup ? -2.25 : isPunch || isKick ? -0.9 + ext * 1.55 : -0.65;
+      ctx.save(); ctx.translate(fHx, fHy); ctx.rotate(kAng);
+      ctx.fillStyle = "#111827"; ctx.fillRect(-3.5, -1.0, 5.5, 2.0);
+      ctx.fillStyle = trimCol; ctx.fillRect(1.8, -2.6, 1.5, 5.2);
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(3.2, 0); ctx.quadraticCurveTo(14, -1.8, 25, -0.6); ctx.stroke();
+      ctx.strokeStyle = ink; ctx.lineWidth = 0.65; ctx.stroke();
+      ctx.restore();
+    } else if (st === "street_ninja") {
+      // Iconic Levi Ackerman Reverse-Grip Ultrahard Steel Blade!
+      const bAng = isWindup ? 2.55 : isPunch ? 0.35 + ext * 1.2 : 2.25;
+      ctx.save(); ctx.translate(fHx, fHy); ctx.rotate(bAng);
+      ctx.fillStyle = "#334155"; ctx.fillRect(-2.8, -1.1, 4.5, 2.2);
+      ctx.fillStyle = "#e2e8f0"; ctx.strokeStyle = ink; ctx.lineWidth = 0.7;
+      ctx.beginPath(); ctx.moveTo(1.5, -1.0); ctx.lineTo(17.5, -0.7); ctx.lineTo(19.5, 0.4); ctx.lineTo(1.5, 1.0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Iconic Segmented ODM Snap-Blade Etch Marks!
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.55)"; ctx.lineWidth = 0.55;
+      for (let bx = 5.5; bx <= 14.5; bx += 3.0) { ctx.beginPath(); ctx.moveTo(bx, -0.8); ctx.lineTo(bx - 0.8, 0.8); ctx.stroke(); }
+      ctx.restore();
+    } else if (st === "axe_gang") {
+      const aAng = isWindup ? -1.4 : isPunch ? -0.4 + ext * 1.35 : -0.35;
+      ctx.save(); ctx.translate(fHx, fHy); ctx.rotate(aAng);
+      drawRoundedBox(ctx, -1.2, -12, 2.2, 15, 0.8, "#78350f", ink, 0.7);
+      ctx.fillStyle = "#e2e8f0"; ctx.strokeStyle = ink; ctx.lineWidth = 0.85;
+      ctx.beginPath(); ctx.moveTo(0.8, -12); ctx.lineTo(7.5, -13.5); ctx.quadraticCurveTo(8.8, -9, 7.2, -5.5); ctx.lineTo(0.8, -7.2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    } else if (st === "kungfu_master") {
+      const sAng = isWindup ? -1.05 : isPunch ? -0.35 + ext * 0.8 : -0.45;
+      ctx.save(); ctx.translate(fHx, fHy); ctx.rotate(sAng);
+      drawRoundedBox(ctx, -14, -1.2, 34, 2.4, 1.0, "#b45309", ink, 0.75);
+      ctx.fillStyle = trimCol; ctx.fillRect(16, -1.3, 3.5, 2.6);
+      ctx.restore();
+    } else if (st === "viking_berserker") {
+      const vAng = isWindup ? -1.3 : isPunch ? -0.35 + ext * 1.3 : -0.32;
+      ctx.save(); ctx.translate(fHx, fHy); ctx.rotate(vAng);
+      ctx.fillStyle = "#78350f"; ctx.fillRect(-1.2, -14, 2.4, 20);
+      drawRoundedBox(ctx, 1.0, -13, 8.2, 7.2, 2.0, "#cbd5e1", ink, 0.9);
+      ctx.restore();
+    } else if (st === "knight_sentinel") {
+      const hAng = isWindup ? -0.95 : isPunch ? -0.2 + ext * 1.1 : -0.18;
+      ctx.save(); ctx.translate(fHx, fHy); ctx.rotate(hAng);
+      ctx.fillStyle = "#78350f"; ctx.fillRect(-1.1, -22, 2.2, 30);
+      drawRoundedBox(ctx, 0.8, -21, 7.2, 8.2, 1.2, "#e2e8f0", ink, 0.85);
+      ctx.restore();
+    } else if (st === "cyber_enforcer") {
+      ctx.save(); ctx.translate(fHx, fHy); ctx.rotate(isPunch ? 0.15 : -0.35);
+      drawRoundedBox(ctx, -2, -1.3, 14, 2.6, 1.0, f.visorColor || "#06b6d4", ink, 0.75);
+      ctx.restore();
+    } else if (st === "terrorist_heavy") {
+      drawRoundedBox(ctx, fHx - 2, fHy - 9, 5.2, 17, 1.2, "#3f3f46", "#fde047", 0.85);
+    } else if (f.weapon) {
+      ctx.save();
+      ctx.scale(1 / 2.45, 1 / 2.45);
+      drawWeaponSprite(ctx, f.weapon, fHx * 2.45, fHy * 2.45, isWindup ? -0.9 : isPunch ? 0.72 : -0.32);
+      ctx.restore();
+    }
   }
 
   // --- ZÜRICH ROBOTICS STARTUP GIANT PILOTED EXO-MECH (4 SIZE TIERS: 5k M, 10k L, 35k XL, 100k XXL!) ---
@@ -5215,14 +6523,71 @@
     }
 
     if (f.state === "down" || f.state === "ko") {
-      ctx.translate(-12, -5);
-      drawRoundedBox(ctx, -7, -1, 12, 7, 1.5, f.pants, "#090d16", 1);
-      drawRoundedBox(ctx, 3, -3, 13, 9, 1.5, f.shirt, "#090d16", 1);
-      drawRoundedBox(ctx, 15, -6, 13, 12, 2, f.skin, "#090d16", 1);
-      drawRect(ctx, 18, -8, 10, 5, f.hair);
-      drawRect(ctx, 20, -2, 2, 2, "#111827");
-      drawRect(ctx, 21, 2, 3, 3, "#7f1d1d");
+      const airH = Math.max(0, (f.y || 0) - (f.supportY || 0));
+      const inkC = "#0c111b";
+      if (airH > 6) {
+        // Grounded Upright Knockback Recoil (ZERO Upside-Down Flipping or Somersault Spin!)
+        const leanBack = -Math.min(0.26, 0.14 + airH * 0.004);
+        ctx.translate(0, -18);
+        ctx.rotate(leanBack);
+        ctx.translate(0, 18);
+        // Subtle Motion Dust Streaks Behind
+        ctx.strokeStyle = "rgba(226, 232, 240, 0.42)";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(-12, -28); ctx.lineTo(-22, -28);
+        ctx.moveTo(-10, -16); ctx.lineTo(-19, -15);
+        ctx.stroke();
+        // Broader Athletic Staggered Legs & Boots (Staying Upright!)
+        ctx.strokeStyle = inkC; ctx.lineWidth = 6.6; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(-4, -20); ctx.lineTo(-6, -10); ctx.lineTo(-3, -2); ctx.stroke();
+        ctx.strokeStyle = f.pants || "#1e293b"; ctx.lineWidth = 4.6; ctx.stroke();
+        ctx.strokeStyle = inkC; ctx.lineWidth = 6.6;
+        ctx.beginPath(); ctx.moveTo(4, -20); ctx.lineTo(7, -11); ctx.lineTo(6, -3); ctx.stroke();
+        ctx.strokeStyle = f.pants || "#1e293b"; ctx.lineWidth = 4.6; ctx.stroke();
+        // Broader Athletic Torso Leaning Slightly Back
+        ctx.fillStyle = f.shirt || "#dc2626"; ctx.strokeStyle = inkC; ctx.lineWidth = 0.95;
+        ctx.beginPath();
+        ctx.moveTo(-8.4, -35); ctx.lineTo(8.4, -35); ctx.lineTo(6.4, -19.5); ctx.lineTo(-6.4, -19.5);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Bracing Arms
+        ctx.strokeStyle = inkC; ctx.lineWidth = 5.0;
+        ctx.beginPath(); ctx.moveTo(-7, -33); ctx.lineTo(-12, -26); ctx.lineTo(-10, -20); ctx.stroke();
+        ctx.strokeStyle = f.skin || "#f4c29f"; ctx.lineWidth = 3.2; ctx.stroke();
+        ctx.strokeStyle = inkC; ctx.lineWidth = 5.0;
+        ctx.beginPath(); ctx.moveTo(7, -33); ctx.lineTo(13, -28); ctx.lineTo(11, -22); ctx.stroke();
+        ctx.strokeStyle = f.skin || "#f4c29f"; ctx.lineWidth = 3.2; ctx.stroke();
+        // Broader Sculpted Head Staying Upright with Gritty Impact Grimace!
+        ctx.fillStyle = f.skin || "#f4c29f"; ctx.strokeStyle = inkC; ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.ellipse(0, -42.5, 5.1, 4.9, -0.08, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = f.hair || "#111827";
+        ctx.beginPath(); ctx.arc(0, -44.2, 4.9, Math.PI * 0.95, Math.PI * 2.08); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = inkC; ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.moveTo(0.8, -43.2); ctx.lineTo(3.4, -42.4); ctx.lineTo(1.2, -41.4); ctx.stroke();
+        ctx.fillStyle = "#7f1d1d"; ctx.fillRect(1.6, -40.2, 2.2, 1.2);
+      } else {
+        // Grounded Realistic Fallen Human Pose (Broader Athletic Proportions!)
+        const sqX = typeof f.squashX === "number" ? Math.max(0.94, Math.min(1.06, f.squashX)) : 1.0;
+        const sqY = typeof f.squashY === "number" ? Math.max(0.94, Math.min(1.06, f.squashY)) : 1.0;
+        ctx.scale(sqX, sqY);
+        ctx.translate(-8, -4.5);
+        // Solid Athletic Legs + Combat Boots
+        drawRoundedBox(ctx, -16, -2.0, 17, 6.2, 1.8, f.pants || "#1e293b", inkC, 0.95);
+        drawRoundedBox(ctx, -19.5, -2.4, 5.0, 6.4, 1.2, "#111827", inkC, 0.9);
+        // Broader Athletic Torso + Belt + Arm
+        drawRoundedBox(ctx, 0, -4.0, 15.0, 8.8, 1.8, f.shirt || "#dc2626", inkC, 0.95);
+        drawRect(ctx, 2.5, -3.8, 2.4, 8.4, f.beltColor || "#111827");
+        drawRoundedBox(ctx, 3.5, 3.2, 11.5, 3.6, 1.2, f.skin || "#f4c29f", inkC, 0.8);
+        // Proportional Sculpted Anime Head + Eyes Closed
+        ctx.fillStyle = f.skin || "#f4c29f"; ctx.strokeStyle = inkC; ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.ellipse(19.5, -0.2, 5.2, 4.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = f.hair || "#111827";
+        ctx.beginPath(); ctx.arc(21.2, -1.6, 4.2, -1.0, Math.PI * 0.72); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = inkC; ctx.lineWidth = 0.85;
+        ctx.beginPath(); ctx.moveTo(16.8, -0.8); ctx.lineTo(19.4, -0.2); ctx.moveTo(17.5, 1.8); ctx.lineTo(19.6, 1.8); ctx.stroke();
+      }
       ctx.restore();
+      drawHitImpactFlash(ctx, f, sx, sy, unit, time);
       return;
     }
 
@@ -5242,24 +6607,42 @@
     }
 
     const walkCycle = f._forcePortalWalk
-      ? Math.sin(time * 0.024)
+      ? Math.sin(time * 0.014)
       : onScooter
       ? 0
       : onBike
-      ? Math.sin(time * (f.state === "walk" || f.state === "run" ? 0.03 : 0.015))
+      ? Math.sin(time * (f.state === "walk" || f.state === "run" ? 0.022 : 0.012))
       : !f.onSkis && !f.isParagliding && (f.state === "walk" || f.state === "run")
-      ? Math.sin(time * (f.state === "run" ? 0.025 : 0.015))
+      ? Math.sin(time * (f.state === "run" ? 0.0102 : 0.0066) + (f.id || 0))
       : 0;
     const legOffset = walkCycle * 4.2;
     const bob = f._forcePortalWalk
-      ? Math.abs(walkCycle * 1.6)
+      ? Math.abs(walkCycle * 1.2)
       : onBike || onScooter
-      ? 0.5
+      ? 0.4
       : f.onSkis || f.isParagliding
-      ? 1
-      : Math.abs(walkCycle * 1.5);
+      ? 0.6
+      : Math.abs(walkCycle * (f.state === "run" ? 1.5 : 0.95));
 
-    // ALL 16 PLAYABLE HEROES (AND MIRROR IMAGE CLONES!) RENDER AS DISTINCT NON-HUMAN MYTHIC BEINGS!
+    // UNIFIED ACTION-MOVIE 3-PHASE KINETIC RIG TRANSFORM (Applies cleanly to ALL 26 Heroes & ALL Enemy Archetypes!)
+    const pose = computeFighterActionPose(f, time);
+    if (!onBike && !onScooter && !f.onSkis && !f.isParagliding && !f.isHydroflying && !f.onLadder) {
+      ctx.translate(pose.offsetX, pose.offsetY);
+      if (pose.leanRad !== 0) ctx.rotate(pose.leanRad);
+      if (pose.shearX !== 0) ctx.transform(1, 0, -pose.shearX, 1, 0, 0);
+      if (pose.scaleX !== 1 || pose.scaleY !== 1) ctx.scale(pose.scaleX, pose.scaleY);
+    }
+
+    // Shared Enemy Overlay Helper: guarantees saveDepth === 0 + action-movie slash arcs, telegraph glints & impact flashes!
+    const finishEnemyDraw = (hdrOffY) => {
+      ctx.restore();
+      drawAttackSlashArc(ctx, f, sx, sy, unit, time);
+      drawEnemyTelegraphGlint(ctx, f, sx, sy, unit, time);
+      drawHitImpactFlash(ctx, f, sx, sy, unit, time);
+      if (f.hp > 0) drawEnemyHeader(ctx, f, sx, sy - hdrOffY, playerLevel);
+    };
+
+    // ALL 26 PLAYABLE HEROES (AND MIRROR IMAGE CLONES!) RENDER AS DISTINCT MYTHIC HEROES WITH ACTION-MOVIE KINEMATICS!
     if (f.isPlayer && f.heroStyle) {
       // Blademaster Wind Walk: Semi-transparent stealth + swift wind streaks!
       if ((f.windWalkTimer || 0) > 0) {
@@ -5278,7 +6661,7 @@
       if (f.cantonCode && !isDemon && !isAvatar) {
         drawCantonFlagBackCape(ctx, f, walkCycle, bob, time);
       }
-      drawMythicHeroBody(ctx, f, walkCycle, bob, time, isDemon, isAvatar, isVengeance);
+      drawMythicHeroBody(ctx, f, walkCycle, bob, time, isDemon, isAvatar, isVengeance, pose);
       if (f.cantonCode && !isDemon && !isAvatar) {
         drawCantonFlagSurcoat(ctx, f, walkCycle, bob, time);
       }
@@ -5360,6 +6743,7 @@
       }
 
       drawAttackSlashArc(ctx, f, sx, sy, unit, time);
+      drawHitImpactFlash(ctx, f, sx, sy, unit, time);
 
       // EQUIPPED SWISS WATCH ON CHARACTER'S WRIST + CHRONOMETER SPEED STREAKS!
       if (f.isPlayer && f.equippedWatch && !f.isIllusion && !(f._portalAlpha < 0.25)) {
@@ -5450,7 +6834,7 @@
         });
       }
 
-      // 🎅 FESTIVE CHRISTMAS SANTA HAT ON HEROES (When Holiday Theme is ON!)
+      // 🎅 FESTIVE CHRISTMAS SANTA HAT ON HEROES (Follows Hero Action Lean & Lunge Cleanly — Never Detaches!)
       const holHatOn =
         f.isPlayer &&
         !f.isIllusion &&
@@ -5465,11 +6849,19 @@
         window.ZCR.isHolidayMode();
       if (holHatOn) {
         const isMountedHero = ["archmage", "farseer", "dk", "potm", "keeper"].includes(f.heroStyle);
-        const hatTopY = sy - (isMountedHero && !onBike && !onScooter ? 104 : f.heroStyle === "mk" ? 84 : 96) * (f.scale || 1);
+        const headLocalH = isMountedHero && !onBike && !onScooter ? 42 : f.heroStyle === "mk" ? 34 : 39;
+        const faceDir = f.facing || 1;
+        const poseActive = !onBike && !onScooter && !f.onSkis && !f.isParagliding && !f.isHydroflying && !f.onLadder;
+        const hatShiftX = poseActive
+          ? faceDir * (pose.offsetX + Math.sin(pose.leanRad) * headLocalH + pose.shearX * headLocalH) * unit
+          : 0;
+        const hatShiftY = poseActive ? pose.offsetY * unit : 0;
+        const hatTopY = sy - (isMountedHero && !onBike && !onScooter ? 104 : f.heroStyle === "mk" ? 84 : 96) * (f.scale || 1) + hatShiftY;
         const hatSway = Math.sin(time * 0.008 + (f.id || 0)) * 2.2;
         ctx.save();
-        ctx.translate(sx, hatTopY);
-        ctx.scale((f.facing || 1) * (f.scale || 1), f.scale || 1);
+        ctx.translate(sx + hatShiftX, hatTopY);
+        ctx.scale(faceDir * (f.scale || 1), f.scale || 1);
+        if (poseActive && pose.leanRad) ctx.rotate(pose.leanRad * 0.85);
         // Crimson Tilted Santa Cap
         ctx.fillStyle = "#dc2626";
         ctx.strokeStyle = "#090d16";
@@ -5580,7 +6972,65 @@
       return;
     }
 
-    // ==================== CUSTOM DISTINCT SCENE ENEMY ARCHETYPES (ARCADE WORLD-WARRIOR INSPIRED!) ====================
+    // ==================== ATTACK ON TITAN / LEVI-INSPIRED REALISTIC HUMAN ENEMIES ====================
+    // All human enemy archetypes use sleek 1:5.6 anime human proportions, sculpted faces, layered hair,
+    // billowing cloth, Hajime Isayama ink cross-hatching & weighted grounded martial choreography!
+    // (Non-human zombies, mech_bots & special NPCs Federer/Heidi keep their dedicated renderers below!)
+    const isNonHumanOrNpc =
+      f.style === "zombie" ||
+      f.style === "mech_bot" ||
+      f.style === "federer" ||
+      f.style === "heidi";
+    if (!f.isPlayer && !isNonHumanOrNpc) {
+      drawAoTHumanEnemy(ctx, f, pose, walkCycle, bob, time, isAvatar);
+      ctx.restore();
+      drawAttackSlashArc(ctx, f, sx, sy, unit, time);
+      drawEnemyTelegraphGlint(ctx, f, sx, sy, unit, time);
+      drawHitImpactFlash(ctx, f, sx, sy, unit, time);
+      if (isBladestorm) {
+        ctx.save();
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 2.6;
+        for (let b = 0; b < 3; b++) {
+          ctx.beginPath();
+          ctx.ellipse(sx, sy - 24 - b * 18, 48 - b * 5, 10, (time * 0.016) % Math.PI, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      if (f.rootTimer > 0 && f.hp > 0) {
+        ctx.save();
+        ctx.strokeStyle = "#16a34a"; ctx.lineWidth = 4.0;
+        for (let r = 0; r < 3; r++) {
+          ctx.beginPath(); ctx.ellipse(sx, sy - 8 - r * 11, 22 - r * 2, 6.5, r % 2 === 0 ? 0.18 : -0.18, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      if (f.stunTimer > 0 && f.hp > 0) {
+        const spin = time * 0.008;
+        for (let s = 0; s < 3; s++) {
+          const ang = spin + s * 2.09;
+          drawRoundedBox(ctx, sx + Math.cos(ang) * 16 - 3.5, sy - 114 + Math.sin(ang) * 4.5, 7, 7, 3.5, "#fde047", "#090d16", 1);
+        }
+      }
+      if (f.sleepTimer > 0 && f.hp > 0) {
+        drawCrispText(ctx, "Zzz", sx + 16, sy - 114 - Math.sin(time * 0.006) * 5, { size: 14, color: "#c084fc" });
+      }
+      if ((f.quillPoisonTimer || 0) > 0 && f.hp > 0) {
+        for (let vp = 0; vp < 3; vp++) {
+          const vx = sx - 11 + vp * 11;
+          const vy = sy - 38 - ((time * 0.03 + vp * 9) % 22);
+          drawRoundedBox(ctx, vx - 2.6, vy - 2.6, 5.2, 5.2, 2.6, "#4ade80", "#14532d", 0.9);
+        }
+      }
+      if (f.hp > 0 && f.type !== "boss") {
+        const hdrY = f.isParagliding ? 192 : (f.style === "axe_gang" || f.style === "viking_berserker" || f.style === "soldier") ? 132 : 124;
+        drawEnemyHeader(ctx, f, sx, sy - hdrY, playerLevel);
+      }
+      return;
+    }
+
+    // ==================== NON-HUMAN ENEMY ARCHETYPES (ZOMBIE, MECH BOT) & SPECIAL NPCS ====================
     if (!f.isPlayer && f.style === "boxer") {
       // HEAVYWEIGHT CHAMPIONSHIP BOXER — Satin Trunks, Gold Waistband, Sleeveless Vest, High-Top Laced Boots, Oversized Boxing Gloves, Peek-a-Boo Bob & Weave, Dash Straight & Turn Uppercut!
       const vestCol = f.shirt || "#1d4ed8";
@@ -5607,13 +7057,13 @@
         ctx.restore();
       }
 
-      // Muscular Calves + High-Top Laced Championship Boxing Boots!
-      drawRoundedBox(ctx, -8 - legOffset * 0.85, -11, 6.2, 8.5, 1.3, f.skin, "#090d16", 1);
-      drawRoundedBox(ctx, 2 + legOffset * 0.85, -11, 6.2, 8.5, 1.3, f.skin, "#090d16", 1);
-      drawRoundedBox(ctx, -8.8 - legOffset * 0.85, -6.5, 7.6, 6.6, 1.3, "#f8fafc", "#090d16", 1); // Laced High-Top Boot
-      drawRect(ctx, -7 - legOffset * 0.85, -5.5, 4.5, 1.4, gloveCol);
-      drawRoundedBox(ctx, 1.8 + legOffset * 0.85, -6.5, 7.6, 6.6, 1.3, "#f8fafc", "#090d16", 1);
-      drawRect(ctx, 3.2 + legOffset * 0.85, -5.5, 4.5, 1.4, gloveCol);
+      // Articulated Boxing Footwork Legs + High-Top Laced Championship Boots!
+      drawArticulatedMartialLegs(ctx, f, pose, walkCycle, {
+        pants: f.skin,
+        boots: "#f8fafc",
+        trim: gloveCol,
+        hipY: -12.5
+      });
 
       // Glossy Satin Boxing Trunks + Thick Gold Championship Waistband + Vertical Trim!
       drawRoundedBox(ctx, -9.5, -17.5, 19.5, 9.5, 1.8, trunkCol, "#090d16", 1.05);
@@ -5638,7 +7088,7 @@
       drawRect(ctx, 0.5, headY + 3.6, 7.8, 1.3, "#090d16");
       drawRect(ctx, 2, headY + 9.6, 4.4, 2, "#ffffff");
 
-      // ICONIC OVERSIZED LACED BOXING GLOVES (Peek-a-Boo Guard / Dash Straight / Corkscrew Uppercut!)
+      // ICONIC OVERSIZED LACED BOXING GLOVES (Articulated 2-Segment Boxing Guard / Dash Straight / Corkscrew Uppercut!)
       if (isUpper) {
         // Rising Corkscrew Turn Uppercut Skyward with Blazing Gold Arc!
         drawRoundedBox(ctx, -11, bodyY + 4, 6, 7.5, 2, f.skin, "#090d16", 0.9);
@@ -5651,36 +7101,19 @@
         ctx.beginPath();
         ctx.arc(4, headY - 2, 14, -Math.PI * 0.85, -Math.PI * 0.05);
         ctx.stroke();
-      } else if (isDash || f.state === "punch") {
-        // Guarding Rear Glove + Exploding Straight Heavyweight Punch!
-        drawRoundedBox(ctx, -7, bodyY + 1, 7.5, 7, 3, gloveCol, "#090d16", 1);
-        drawRoundedBox(ctx, 3, bodyY + 2, 13.5, 5.8, 2, f.skin, "#090d16", 1);
-        drawRect(ctx, 13.5, bodyY + 2, 2.8, 5.6, "#ffffff"); // Taped Wrist Cuff
-        drawRoundedBox(ctx, 15.5, bodyY - 0.5, 10.5, 9.8, 4.2, gloveCol, "#090d16", 1.15); // Giant Laced Boxing Glove!
-        drawRect(ctx, 18.5, bodyY + 1.5, 3, 2, "#ffffff"); // Glossy Leather Shine
-        if (isDash) {
-          ctx.strokeStyle = "#fde047";
-          ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          ctx.arc(24, bodyY + 4.5, 8.5, -1.1, 1.1);
-          ctx.stroke();
-        }
       } else {
-        // Authentic Peek-a-Boo Boxing Guard: Both Oversized Gloves Held High Protecting the Chin!
-        const gb = Math.sin(time * 0.02 + f.id) * 1.5;
-        // Back shoulder & high guard glove
-        drawRoundedBox(ctx, -10.5, bodyY + 2, 5.8, 7.5, 2, f.skin, "#090d16", 0.9);
-        drawRoundedBox(ctx, -4.5, headY + 7 + gb, 8.2, 7.6, 3.4, gloveCol, "#090d16", 1.05);
-        drawRect(ctx, -3, headY + 13.2 + gb, 5.5, 1.8, "#ffffff");
-        // Lead jab glove bobbing forward!
-        drawRoundedBox(ctx, 6.5, bodyY + 1 - gb, 5.8, 7.5, 2, f.skin, "#090d16", 0.9);
-        drawRoundedBox(ctx, 7.5, headY + 6 - gb, 8.8, 8.2, 3.6, gloveCol, "#090d16", 1.1);
-        drawRect(ctx, 9, headY + 12.6 - gb, 6, 1.8, "#ffffff");
-        drawRect(ctx, 11.5, headY + 7.5 - gb, 2.5, 1.6, "#ffffff");
+        drawArticulatedMartialArms(ctx, f, pose, walkCycle, time, {
+          sleeve: f.skin,
+          forearm: f.skin,
+          glove: gloveCol,
+          cuff: "#ffffff",
+          gloveSize: 4.5,
+          shoulderY: bodyY + 3.2,
+          thick: 4.4
+        });
       }
       ctx.restore(); // restore weaveX
-      ctx.restore(); // restore main fighter transform
-      if (f.hp > 0) drawEnemyHeader(ctx, f, sx, sy - 118, playerLevel);
+      finishEnemyDraw(118);
       return;
     }
 
@@ -5693,7 +7126,7 @@
       const gloveCol = f.gloveColor || "#dc2626";
       const bodyY = -23 - bob;
       const headY = bodyY - 14.5;
-      const ribbonWave = Math.sin(time * 0.024 + f.id) * 2.8;
+      const ribbonWave = Math.sin(time * 0.026 + f.id) * 3.4 + (pose.phase === "strike" ? pose.armExtend * 3.2 : 0);
       const isUpper = f.karateMove === "uppercut" && (f.karateMoveTimer || 0) > 0;
       const isHadou = f.karateMove === "hadou" && (f.karateMoveTimer || 0) > 0;
       const isHurricane = f.karateMove === "hurricane" && (f.karateMoveTimer || 0) > 0;
@@ -5714,29 +7147,25 @@
         ctx.restore();
       }
 
-      const tiltedKick = !isUpper && (isHurricane || f.state === "kick" || f.state === "jumpkick");
+      const tiltedKick = !isUpper && isHurricane;
       if (tiltedKick) {
         ctx.save();
-        ctx.rotate(isHurricane ? -0.1 : -0.24);
+        ctx.rotate(-0.14);
         drawRoundedBox(ctx, -6.5, -12, 5.5, 11.5, 1.2, giPants, "#090d16", 1);
         drawRoundedBox(ctx, -6.5, -2.5, 6.2, 2.8, 1, f.skin, "#090d16", 0.8);
         ctx.save();
         ctx.translate(1, -15);
-        ctx.rotate(isHurricane ? -0.05 : -0.42);
-        drawRoundedBox(ctx, 0, -3, 18, 5.5, 1.5, giPants, "#090d16", 1);
-        drawRoundedBox(ctx, 17, -3.5, 5.5, 5, 1.2, f.skin, "#090d16", 0.9);
-        ctx.strokeStyle = isHurricane ? "#38bdf8" : "#fde047";
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.arc(15, 0, 11, -0.85, 0.85);
-        ctx.stroke();
+        ctx.rotate(-0.08);
+        drawRoundedBox(ctx, 0, -3, 19, 5.5, 1.5, giPants, "#090d16", 1);
+        drawRoundedBox(ctx, 18, -3.5, 5.5, 5, 1.2, f.skin, "#090d16", 0.9);
         ctx.restore();
       } else {
-        // Wide Balanced Karate Fighting Stance + Bare Feet!
-        drawRoundedBox(ctx, -8.5 - legOffset * 0.8, -11.5, 6.2, 10, 1.2, giPants, "#090d16", 1);
-        drawRoundedBox(ctx, -9 - legOffset * 0.8, -2.6, 6.8, 2.8, 1, f.skin, "#090d16", 0.8);
-        drawRoundedBox(ctx, 2 + legOffset * 0.8, -11.5, 6.2, 10, 1.2, giPants, "#090d16", 1);
-        drawRoundedBox(ctx, 2 + legOffset * 0.8, -2.6, 6.8, 2.8, 1, f.skin, "#090d16", 0.8);
+        // Articulated Barefoot Shotokan Stance, High Roundhouse Kick & Dynamic Lunge!
+        drawArticulatedMartialLegs(ctx, f, pose, walkCycle, {
+          pants: giPants,
+          barefoot: true,
+          hipY: -12.2
+        });
       }
 
       // Classic Sleeveless Torn-Shoulder Karate Gi (Showing Muscular Bare Arms!) + Knotted Black Obi Belt!
@@ -5810,27 +7239,19 @@
         ctx.beginPath();
         ctx.arc(23, bodyY + 5.5, 3.8, 0, Math.PI * 2);
         ctx.fill();
-      } else if (f.state === "punch") {
-        // Chambered Rear Fist (Hikite) + Straight Bare-Arm Gloved Reverse-Punch!
-        drawRoundedBox(ctx, -8.5, bodyY + 6.5, 5.5, 4.5, 1.2, gloveCol, "#090d16", 0.9);
-        drawRoundedBox(ctx, 2, bodyY + 2, 13.5, 4.8, 1.2, f.skin, "#090d16", 0.95);
-        drawRoundedBox(ctx, 14.5, bodyY + 1.2, 6.8, 5.6, 1.5, gloveCol, "#090d16", 1);
-        ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.arc(22, bodyY + 4, 5.5, 0, Math.PI * 2);
-        ctx.stroke();
       } else {
-        // Classic Shotokan Ready Stance (Gloved Front Hand Forward, Rear Fist Tight at Ribs)
-        const guardBob = Math.sin(time * 0.016 + f.id) * 1.4;
-        drawRoundedBox(ctx, -7.5, bodyY + 6, 5.2, 4.8, 1.2, f.skin, "#090d16", 0.9);
-        drawRoundedBox(ctx, -4.5, bodyY + 7.2, 4.6, 4.2, 1.2, gloveCol, "#090d16", 0.85);
-        drawRoundedBox(ctx, 3, bodyY + 1 + guardBob, 7.5, 4.5, 1.2, f.skin, "#090d16", 0.9);
-        drawRoundedBox(ctx, 9.5, bodyY - 1.5 + guardBob, 5, 5.8, 1.4, gloveCol, "#090d16", 0.95);
+        // Articulated 2-Segment Shotokan Bare-Arm Sparring Guard & Explosive Reverse-Punch!
+        drawArticulatedMartialArms(ctx, f, pose, walkCycle, time, {
+          sleeve: f.skin,
+          forearm: f.skin,
+          glove: gloveCol,
+          gloveSize: 3.1,
+          shoulderY: bodyY + 3.2,
+          thick: 3.9
+        });
       }
       if (tiltedKick) ctx.restore();
-      ctx.restore();
-      if (f.hp > 0) drawEnemyHeader(ctx, f, sx, sy - 110, playerLevel);
+      finishEnemyDraw(110);
       return;
     }
 
@@ -5858,17 +7279,13 @@
         ctx.restore();
       }
 
-      // Muscular Legs + Wrestling Trunks & High Boots
-      if (f.state === "kick" || f.state === "jumpkick") {
-        drawRoundedBox(ctx, -7, -11.5, 6.5, 10.5, 1.5, f.skin, "#090d16", 1);
-        drawRoundedBox(ctx, 1, -16, 15, 6.5, 1.8, f.skin, "#090d16", 1);
-        drawRoundedBox(ctx, 14, -17, 6.5, 7, 1.5, tankCol, "#090d16", 1);
-      } else {
-        drawRoundedBox(ctx, -7.5 - legOffset, -11, 6.8, 9.5, 1.4, f.skin, "#090d16", 1);
-        drawRoundedBox(ctx, 1.5 + legOffset, -11, 6.8, 9.5, 1.4, f.skin, "#090d16", 1);
-        drawRoundedBox(ctx, -8.5 - legOffset, -5, 8, 5.2, 1.2, tankCol, "#090d16", 0.9);
-        drawRoundedBox(ctx, 1.5 + legOffset, -5, 8, 5.2, 1.2, tankCol, "#090d16", 0.9);
-      }
+      // Articulated Muscular Wrestling Legs & High Boots
+      drawArticulatedMartialLegs(ctx, f, pose, walkCycle, {
+        pants: f.skin,
+        boots: tankCol,
+        trim: bandCol,
+        hipY: -12.5
+      });
       // Wrestling Trunks + Thick Gold Championship Belt!
       drawRoundedBox(ctx, -9, -15, 18.5, 7, 1.5, f.pants || tankCol, "#090d16", 1);
       drawRect(ctx, -9, -15.5, 18.5, 2.8, bandCol);
@@ -5902,19 +7319,19 @@
         drawRoundedBox(ctx, 10, bodyY + 2, 14, 6.2, 2.4, f.skin, "#090d16", 1.1);
         drawRect(ctx, -21, bodyY + 2.2, 3, 5.8, bandCol);
         drawRect(ctx, 18, bodyY + 2.2, 3, 5.8, bandCol);
-      } else if (f.state === "punch") {
-        drawRoundedBox(ctx, 4, bodyY + 1, 14, 7.5, 2.8, f.skin, "#090d16", 1.1);
-        drawRect(ctx, 13, bodyY + 1.5, 3, 6.5, bandCol);
-        drawRoundedBox(ctx, 16.5, bodyY, 7.5, 8.2, 2.5, f.skin, "#090d16", 1.1);
+      } else if (f.state === "punch" || pose.phase === "windup") {
+        const gReach = Math.max(-5, pose.armExtend * 11.5);
+        drawRoundedBox(ctx, 3 + Math.min(0, gReach), bodyY + 1, Math.max(7, 8 + gReach), 7.5, 2.8, f.skin, "#090d16", 1.1);
+        drawRect(ctx, 8 + gReach, bodyY + 1.5, 3, 6.5, bandCol);
+        drawRoundedBox(ctx, 11 + gReach, bodyY, 7.5, 8.2, 2.5, f.skin, "#090d16", 1.1);
       } else {
-        const flex = Math.sin(time * 0.012 + f.id) * 1.2;
+        const flex = Math.sin(time * 0.014 + f.id) * 1.4;
         drawRoundedBox(ctx, -14.5, bodyY + 1 + flex, 6.5, 10.5, 2.8, f.skin, "#090d16", 1);
         drawRect(ctx, -14, bodyY + 9 + flex, 5.5, 2.2, bandCol);
         drawRoundedBox(ctx, 8, bodyY + 0.5 - flex, 7, 10.5, 2.8, f.skin, "#090d16", 1);
         drawRect(ctx, 8.5, bodyY + 8.5 - flex, 6, 2.2, bandCol);
       }
-      ctx.restore();
-      if (f.hp > 0) drawEnemyHeader(ctx, f, sx, sy - 118, playerLevel);
+      finishEnemyDraw(118);
       return;
     }
 
@@ -5927,25 +7344,20 @@
       const headY = bodyY - 15;
 
       // Bullet-Time Emerald Afterimage Trail When Moving or Striking!
-      if (f.state === "walk" || f.state === "punch" || f.state === "kick") {
+      if (f.state === "walk" || f.state === "run" || f.state === "punch" || f.state === "kick") {
         ctx.save();
-        ctx.globalAlpha = 0.25;
-        drawRoundedBox(ctx, -14, bodyY, 15, 24, 2, glintCol);
-        drawRoundedBox(ctx, -13, headY, 15, 14, 2, glintCol);
+        ctx.globalAlpha = 0.28;
+        drawRoundedBox(ctx, -16, bodyY, 15, 24, 2, glintCol);
+        drawRoundedBox(ctx, -15, headY, 15, 14, 2, glintCol);
         ctx.restore();
       }
 
-      // Tailored Suit Trousers & Dress Shoes
-      if (f.state === "kick" || f.state === "jumpkick") {
-        drawRoundedBox(ctx, -6, -11, 5.5, 10, 1, f.pants || suitCol, "#090d16", 1);
-        drawRoundedBox(ctx, 1, -16, 15, 5.5, 1, f.pants || suitCol, "#090d16", 1);
-        drawRoundedBox(ctx, 14.5, -16.5, 5.5, 5.5, 1, "#090d16", "#475569", 0.9);
-      } else {
-        drawRoundedBox(ctx, -6 - legOffset, -11, 5.5, 9.5, 1, f.pants || suitCol, "#090d16", 1);
-        drawRoundedBox(ctx, 1 + legOffset, -11, 5.5, 9.5, 1, f.pants || suitCol, "#090d16", 1);
-        drawRect(ctx, -6.5 - legOffset, -2.5, 6.5, 2.6, "#020617");
-        drawRect(ctx, 1 + legOffset, -2.5, 6.5, 2.6, "#020617");
-      }
+      // Articulated Tailored Suit Legs & Martial Kicks
+      drawArticulatedMartialLegs(ctx, f, pose, walkCycle, {
+        pants: f.pants || suitCol,
+        boots: "#020617",
+        hipY: -12
+      });
 
       // Crisp Black Suit Jacket + White Dress Shirt + Slim Black Tie + Silver Tie Clip!
       drawRoundedBox(ctx, -7.8, bodyY, 15.6, 14.5, 1.5, suitCol, "#334155", 1);
@@ -5975,19 +7387,17 @@
       drawRect(ctx, -0.2 + glintShift * 0.8, headY + 4.8, 2.4, 1.4, glintCol);
       drawRect(ctx, 2, headY + 10.5, 3.8, 1.1, "#475569"); // Stoic Straight Face!
 
-      // Rapid Upright Martial Palm-Strike Arms
-      if (f.state === "punch") {
-        drawRoundedBox(ctx, 3, bodyY + 2, 13.5, 4.8, 1.2, suitCol, "#334155", 0.9);
-        drawRoundedBox(ctx, 15.5, bodyY + 1.2, 5.5, 5.8, 1.2, f.skin, "#090d16", 0.9);
-        drawRect(ctx, 14.5, bodyY + 2.2, 1.6, 4.4, "#ffffff"); // White Shirt Cuff
-      } else {
-        const armSw = -walkCycle * 2.5;
-        drawRoundedBox(ctx, -3 + armSw, bodyY + 2, 5.4, 9, 1.2, suitCol, "#334155", 0.9);
-        drawRect(ctx, -2.6 + armSw, bodyY + 10, 4.6, 1.6, "#ffffff");
-        drawRoundedBox(ctx, -2.5 + armSw, bodyY + 11.2, 4.5, 3.2, 1, f.skin, "#090d16", 0.8);
-      }
-      ctx.restore();
-      if (f.hp > 0) drawEnemyHeader(ctx, f, sx, sy - 112, playerLevel);
+      // Articulated 2-Segment Matrix Kung-Fu Suit Arms (Bent Elbows, White Cuffs & Explosive Palm-Strike!)
+      drawArticulatedMartialArms(ctx, f, pose, walkCycle, time, {
+        sleeve: suitCol,
+        forearm: suitCol,
+        glove: f.skin,
+        cuff: "#ffffff",
+        gloveSize: 2.7,
+        shoulderY: bodyY + 3.2,
+        thick: 3.9
+      });
+      finishEnemyDraw(112);
       return;
     }
 
@@ -5998,16 +7408,12 @@
       const bodyY = -24 - bob;
       const headY = bodyY - 15;
 
-      // Tuxedo Trousers
-      if (f.state === "kick" || f.state === "jumpkick") {
-        drawRoundedBox(ctx, -6, -11, 5.5, 10, 1, f.pants || "#090d16", "#090d16", 1);
-        drawRoundedBox(ctx, 1, -15.5, 14, 5.5, 1, f.pants || "#090d16", "#090d16", 1);
-      } else {
-        drawRoundedBox(ctx, -6 - legOffset, -11, 5.5, 9.5, 1, f.pants || "#090d16", "#090d16", 1);
-        drawRoundedBox(ctx, 1 + legOffset, -11, 5.5, 9.5, 1, f.pants || "#090d16", "#090d16", 1);
-        drawRect(ctx, -6.5 - legOffset, -2.6, 6.5, 2.8, "#020617");
-        drawRect(ctx, 1 + legOffset, -2.6, 6.5, 2.8, "#020617");
-      }
+      // Articulated Tuxedo Legs
+      drawArticulatedMartialLegs(ctx, f, pose, walkCycle, {
+        pants: f.pants || "#090d16",
+        boots: "#020617",
+        hipY: -12
+      });
 
       // Tuxedo Coat + Crisp White Bib Shirt + Classic Black Bow-Tie!
       drawRoundedBox(ctx, -8, bodyY, 16, 14, 1.5, tuxCol, "#475569", 1);
@@ -6027,10 +7433,16 @@
       drawRect(ctx, 5.2, headY + 4.8, 2.4, 2.4, "#090d16");
       drawRect(ctx, 1.5, headY + 9.8, 5, 1.8, "#7f1d1d");
 
-      // Arm Holding Iconic Gleaming Silver AXE GANG HATCHET (Cleaves Overhead on Punch!)
+      // Arm Holding Iconic Gleaming Silver AXE GANG HATCHET (3-Phase Overhead Cock-Back -> Whipping Downward Cleave!)
+      const axeAng =
+        pose.phase === "windup"
+          ? -1.35
+          : f.state === "punch"
+          ? -0.45 + pose.armExtend * 1.45
+          : -0.42 + Math.sin(time * 0.014 + f.id) * 0.14;
       ctx.save();
       ctx.translate(4, bodyY + 4);
-      ctx.rotate(f.state === "punch" ? 0.45 : -0.48 + Math.sin(time * 0.012 + f.id) * 0.12);
+      ctx.rotate(axeAng);
       drawRoundedBox(ctx, -2, -2, 8.5, 4.5, 1.2, tuxCol, "#475569", 0.9);
       drawRoundedBox(ctx, 5.5, -2, 4, 4.2, 1, f.skin, "#090d16", 0.8);
       // Wooden Hatchet Handle
@@ -6049,8 +7461,7 @@
       ctx.stroke();
       drawRect(ctx, 15.8, -14.5, 1.6, 7.5, "#ffffff"); // Razor Gleam Edge!
       ctx.restore();
-      ctx.restore();
-      if (f.hp > 0) drawEnemyHeader(ctx, f, sx, sy - 122, playerLevel);
+      finishEnemyDraw(122);
       return;
     }
 
@@ -6081,19 +7492,13 @@
         ctx.restore();
       }
 
-      // Camo Combat Fatigues & Heavy Boots
-      if (isFlash || f.state === "kick" || f.state === "jumpkick") {
-        drawRoundedBox(ctx, -6, -11, 5.8, 10, 1, camoDark, "#090d16", 1);
-        drawRoundedBox(ctx, 1, -16.5, 15.5, 5.8, 1, camoDark, "#090d16", 1);
-        drawRoundedBox(ctx, 15, -17.5, 6, 6.2, 1.2, "#18181b", "#090d16", 1);
-      } else {
-        drawRoundedBox(ctx, -6.8 - legOffset, -11, 6.2, 9.5, 1, camoDark, "#090d16", 1);
-        drawRoundedBox(ctx, 1 + legOffset, -11, 6.2, 9.5, 1, camoDark, "#090d16", 1);
-        drawRect(ctx, -5.5 - legOffset, -8, 3.2, 2.8, camoSpot);
-        drawRect(ctx, 2.5 + legOffset, -7, 3.2, 2.8, camoSpot);
-        drawRoundedBox(ctx, -7.2 - legOffset, -3.6, 7.2, 3.6, 1, "#18181b", "#090d16", 0.9);
-        drawRoundedBox(ctx, 1 + legOffset, -3.6, 7.2, 3.6, 1, "#18181b", "#090d16", 0.9);
-      }
+      // Articulated Camo Combat Fatigues & Heavy Boots
+      drawArticulatedMartialLegs(ctx, f, pose, walkCycle, {
+        pants: camoDark,
+        boots: "#18181b",
+        trim: camoSpot,
+        hipY: -12.2
+      });
 
       // Sleeveless Commando Combat Tank (Muscular Bare Shoulders) + Hanging Silver Dog Tags!
       drawRoundedBox(ctx, -9.8, bodyY, 19.6, 14, 2, f.skin, "#090d16", 1);
@@ -6135,16 +7540,17 @@
         ctx.beginPath();
         ctx.ellipse(20, bodyY + 4.5, 9, 4.5, 0, 0, Math.PI * 2);
         ctx.stroke();
-      } else if (f.state === "punch") {
-        drawRoundedBox(ctx, 3, bodyY + 2, 13.5, 5.2, 1.5, f.skin, "#090d16", 1);
-        drawRoundedBox(ctx, 15.5, bodyY + 1.2, 6, 6, 1.6, f.skin, "#090d16", 1);
       } else {
-        const gBob = Math.sin(time * 0.015 + f.id) * 1.2;
-        drawRoundedBox(ctx, -11.5, bodyY + 2 + gBob, 5, 9, 1.5, f.skin, "#090d16", 0.9);
-        drawRoundedBox(ctx, 6.5, bodyY + 1 - gBob, 5.5, 9, 1.5, f.skin, "#090d16", 0.9);
+        drawArticulatedMartialArms(ctx, f, pose, walkCycle, time, {
+          sleeve: f.skin,
+          forearm: f.skin,
+          glove: f.skin,
+          gloveSize: 3.0,
+          shoulderY: bodyY + 3.2,
+          thick: 4.1
+        });
       }
-      ctx.restore();
-      if (f.hp > 0) drawEnemyHeader(ctx, f, sx, sy - 118, playerLevel);
+      finishEnemyDraw(118);
       return;
     }
 
@@ -6259,7 +7665,7 @@
       }
 
       // Outstretched Stiff Shambling Zombie Arms Reaching Forward (Lunging Bite/Claw when attacking!)
-      const reach = f.state === "punch" || f.state === "kick" ? 5.5 : 0;
+      const reach = f.state === "punch" || f.state === "kick" ? Math.max(-2, pose.armExtend * 7.5) : pose.phase === "windup" ? -3 : 0;
       const armWave = Math.sin(time * 0.011 + f.id) * 1.8;
       drawRoundedBox(ctx, 2, bodyY + 1 + armWave, 14 + reach, 4.2, 1.4, coatCol, "#090d16", 1);
       drawRoundedBox(ctx, 14 + reach, bodyY + 0.8 + armWave, 4.6, 4.4, 1.4, skinCol, "#090d16", 0.9);
@@ -6267,12 +7673,11 @@
       drawRoundedBox(ctx, 14 + reach, bodyY + 5.4 - armWave, 4.4, 4.2, 1.4, skinCol, "#090d16", 0.9);
       ctx.restore();
 
-      ctx.restore();
-      if (f.hp > 0) drawEnemyHeader(ctx, f, sx, sy - (zVar === "cone" || zVar === "bucket" ? 124 : 114), playerLevel);
+      finishEnemyDraw(zVar === "cone" || zVar === "bucket" ? 124 : 114);
       return;
     }
 
-    // === AAA CULTURAL GLOBAL FACTION ENEMY RENDERERS (7 DISTINCT SILHOUETTES & ANIMATED WEAPONS!) ===
+    // === AAA CULTURAL GLOBAL FACTION ENEMY RENDERERS (7 DISTINCT SILHOUETTES & 3-PHASE ANIMATED WEAPONS!) ===
     if (
       !f.isPlayer &&
       (f.style === "samurai_ronin" ||
@@ -6287,13 +7692,14 @@
       const headY = bodyY - 14;
       const atk = f.state === "punch" || f.state === "kick" || f.state === "jumpkick";
       const st = f.style;
+      const wExt = pose.armExtend;
 
       if (st === "street_skater") {
         // URBAN SKATEBOARD STRIKER — Neon Skateboard Deck + Spinning Wheels + Graffiti Hoodie + Backwards Cap + Kickflip Spin!
         const bdCol = f.boardColor || "#22d3ee";
-        const wheelSpin = (time * 0.035 + f.id) % (Math.PI * 2);
+        const wheelSpin = (time * 0.038 + f.id) % (Math.PI * 2);
         ctx.save();
-        if (atk) ctx.rotate(-0.18);
+        if (atk) ctx.rotate(-0.18 + wExt * 0.14);
         // Skateboard Deck & Spinning Trucks/Wheels
         drawRoundedBox(ctx, -16, -5.5, 32, 3.6, 1.8, bdCol, "#090d16", 1.1);
         drawRect(ctx, -12, -4.6, 24, 1.4, f.trimColor || "#fde047");
@@ -6314,21 +7720,15 @@
         drawRoundedBox(ctx, -8.5, headY - 3, 16, 5.2, 2, f.shirt || "#ea580c", "#090d16", 1);
         drawRoundedBox(ctx, -12.5, headY - 0.5, 6, 2.5, 1, "#090d16", "#090d16", 0.8); // Backwards cap brim
         drawRect(ctx, 0.5, headY + 4.5, 7.5, 3.2, "#090d16"); // Cool sunglasses
-        // Dynamic balance / strike arms
-        drawRoundedBox(ctx, atk ? 6 : 4, bodyY + 2, atk ? 13 : 9, 4.2, 1.5, f.shirt || "#ea580c", "#090d16", 0.9);
-        drawRoundedBox(ctx, -13, bodyY + 3, 8, 4, 1.5, f.shirt || "#ea580c", "#090d16", 0.9);
-        if (atk) {
-          ctx.strokeStyle = bdCol; ctx.lineWidth = 2.6;
-          ctx.beginPath(); ctx.arc(14, -12, 14, -0.9, 0.9); ctx.stroke();
-        }
+        // Dynamic balance / 3-phase strike arms
+        drawRoundedBox(ctx, 4 + wExt * 4, bodyY + 2, 9 + Math.max(0, wExt * 6), 4.2, 1.5, f.shirt || "#ea580c", "#090d16", 0.9);
+        drawRoundedBox(ctx, -13 - wExt * 2, bodyY + 3, 8, 4, 1.5, f.shirt || "#ea580c", "#090d16", 0.9);
         ctx.restore();
       } else if (st === "samurai_ronin") {
-        // RONIN KATANA BLADE — Wide Flowing Hakama, Armored Haori, Woven Conical Straw Kasa Hat & Glowing Curved Katana Slash!
+        // RONIN KATANA BLADE — Articulated Hakama, Armored Haori, Woven Kasa Hat & 3-Phase Blazing Iaijutsu Katana Draw/Cleave!
         const trim = f.trimColor || "#facc15";
         const bCol = f.bladeColor || "#38bdf8";
-        // Wide pleated samurai hakama
-        drawRoundedBox(ctx, -10.5 - legOffset * 0.5, -12.5, 9, 11.5, 1.5, f.pants || "#111827", "#090d16", 1);
-        drawRoundedBox(ctx, 1.5 + legOffset * 0.5, -12.5, 9, 11.5, 1.5, f.pants || "#111827", "#090d16", 1);
+        drawArticulatedMartialLegs(ctx, f, pose, walkCycle, { pants: f.pants || "#111827", boots: "#1e293b", hipY: -12.5 });
         // Haori coat + gold sash obi
         drawRoundedBox(ctx, -9.5, bodyY, 19, 14, 1.8, f.shirt || "#7f1d1d", "#090d16", 1.05);
         drawRect(ctx, -9.5, bodyY + 9.2, 19, 3.2, trim);
@@ -6338,78 +7738,66 @@
         ctx.beginPath(); ctx.moveTo(-16.5, headY + 2.5); ctx.lineTo(0, headY - 8.5); ctx.lineTo(16.5, headY + 2.5); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.strokeStyle = trim; ctx.lineWidth = 1.4;
         ctx.beginPath(); ctx.moveTo(-12, headY + 1); ctx.lineTo(12, headY + 1); ctx.stroke();
-        // Glowing Curved Katana Blade (Sheathed stance -> Blazing Iaijutsu Arc when attacking!)
+        // Glowing Curved Katana Blade (Deep Iaijutsu Coil -> Full Whipping Cleave!)
+        const katanaRot = pose.phase === "windup" ? -1.85 : atk ? -0.95 + wExt * 1.65 : -1.05 + Math.sin(time * 0.01 + f.id) * 0.08;
         ctx.save();
-        ctx.translate(6, bodyY + 6);
-        ctx.rotate(atk ? -0.45 : -1.1);
+        ctx.translate(6 + wExt * 3.5, bodyY + 6);
+        ctx.rotate(katanaRot);
         drawRect(ctx, -2, -1.8, 6, 3.6, "#111827"); // Hilt
         drawRect(ctx, 3.5, -3.5, 2.2, 7, trim); // Tsuba guard
         ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 3.0;
         ctx.beginPath(); ctx.moveTo(5.5, 0); ctx.quadraticCurveTo(17, -2.5, 27, -1); ctx.stroke();
         ctx.strokeStyle = bCol; ctx.lineWidth = 1.4; ctx.stroke();
         ctx.restore();
-        if (atk) {
-          ctx.strokeStyle = bCol; ctx.lineWidth = 3.2;
-          ctx.beginPath(); ctx.arc(10, bodyY + 4, 22, -1.1, 0.7); ctx.stroke();
-        }
       } else if (st === "kungfu_master") {
-        // WING CHUN / SHAOLIN KUNG FU MASTER — Silk Tangzhuang with Golden Frog Clasps, Flowing Dragon Sash & Bo-Staff / Chain Palm!
+        // WING CHUN / SHAOLIN KUNG FU MASTER — Articulated Martial Legs, Silk Tangzhuang, Flowing Dragon Sash & 3-Phase Bo-Staff Thrust!
         const trim = f.trimColor || "#fde047";
         const sash = f.sashColor || "#eab308";
-        drawRoundedBox(ctx, -8 - legOffset * 0.7, -12, 6.5, 10.5, 1.4, f.pants || "#18181b", "#090d16", 1);
-        drawRoundedBox(ctx, 2 + legOffset * 0.7, -12, 6.5, 10.5, 1.4, f.pants || "#18181b", "#090d16", 1);
+        drawArticulatedMartialLegs(ctx, f, pose, walkCycle, { pants: f.pants || "#18181b", boots: "#090d16", trim: "#ffffff", hipY: -12.2 });
         // Tangzhuang mandarin-collar silk martial tunic + 3 gold frog clasps!
         drawRoundedBox(ctx, -8.5, bodyY, 17, 13.5, 1.8, f.shirt || "#b91c1c", "#090d16", 1.05);
         for (let ci = 0; ci < 3; ci++) drawRect(ctx, -3, bodyY + 2 + ci * 3, 6, 1.4, trim);
         drawRect(ctx, -8.5, bodyY + 10, 17, 2.8, sash);
         // Flowing sash tail
-        const sw = Math.sin(time * 0.02 + f.id) * 2.5;
+        const sw = Math.sin(time * 0.024 + f.id) * 3.2 + wExt * 3;
         ctx.strokeStyle = sash; ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.moveTo(-4, bodyY + 12); ctx.quadraticCurveTo(-11, bodyY + 16 + sw, -14, bodyY + 21); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-4, bodyY + 12); ctx.quadraticCurveTo(-11, bodyY + 16 + sw, -15, bodyY + 21); ctx.stroke();
         drawRoundedBox(ctx, -7, headY, 14.5, 13.5, 2.4, f.skin || "#f4c29f", "#090d16", 1);
         drawRoundedBox(ctx, -7.5, headY - 2.5, 15.5, 5, 2, f.hair || "#111827", "#090d16", 0.9);
         drawRect(ctx, 1, headY + 5.5, 2.2, 2.2, "#090d16");
         drawRect(ctx, 5, headY + 5.5, 2.2, 2.2, "#090d16");
-        // Rapid Wing Chun Chain-Palm & Golden Dragon Staff!
+        // Rapid 3-Phase Bo-Staff Thrust & Overhead Whip!
+        const staffRot = pose.phase === "windup" ? -1.1 : atk ? -0.4 + wExt * 0.85 : -0.52 + Math.sin(time * 0.012 + f.id) * 0.1;
         ctx.save();
-        ctx.translate(6, bodyY + 5);
-        ctx.rotate(atk ? 0.25 : -0.55);
+        ctx.translate(6 + wExt * 5.5, bodyY + 5);
+        ctx.rotate(staffRot);
         drawRoundedBox(ctx, -14, -1.6, 36, 3.2, 1.4, "#d97706", "#090d16", 0.9);
         drawRect(ctx, 18, -1.8, 4, 3.6, trim);
         ctx.restore();
-        if (atk) {
-          ctx.strokeStyle = trim; ctx.lineWidth = 2.8;
-          ctx.beginPath(); ctx.arc(14, bodyY + 4, 15, -0.9, 0.9); ctx.stroke();
-        }
       } else if (st === "street_ninja") {
-        // CYBER-SHINOBI ASSASSIN — Stealth Hood/Mask, Long Neon Scarf, Glowing Kunai & Spinning Shuriken!
+        // CYBER-SHINOBI ASSASSIN — Agile Articulated Shinobi Legs, Fluttering Neon Scarf & 3-Phase Kunai Slash!
         const scCol = f.scarfColor || "#ec4899";
         const bCol = f.bladeColor || "#22d3ee";
-        const sw = Math.sin(time * 0.028 + f.id) * 3.5;
-        drawRoundedBox(ctx, -8 - legOffset * 0.85, -12, 6, 10.5, 1.4, f.pants || "#090d16", "#090d16", 1);
-        drawRoundedBox(ctx, 2 + legOffset * 0.85, -12, 6, 10.5, 1.4, f.pants || "#090d16", "#090d16", 1);
+        const sw = Math.sin(time * 0.032 + f.id) * 4.2 + wExt * 3.5;
+        drawArticulatedMartialLegs(ctx, f, pose, walkCycle, { pants: f.pants || "#090d16", boots: "#1e1b4b", trim: scCol, hipY: -12.2 });
         drawRoundedBox(ctx, -8, bodyY, 16, 13, 1.8, f.shirt || "#1e1b4b", "#090d16", 1.05);
         // Fluttering Neon Shinobi Scarf
         ctx.strokeStyle = scCol; ctx.lineWidth = 3.2; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(-5, bodyY + 2); ctx.quadraticCurveTo(-15, bodyY + sw, -23, bodyY + 5 - sw * 0.6); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-5, bodyY + 2); ctx.quadraticCurveTo(-15, bodyY + sw, -25, bodyY + 5 - sw * 0.6); ctx.stroke();
         // Masked Stealth Cowl + Narrow Glowing Eyes
         drawRoundedBox(ctx, -7, headY, 14.5, 13.5, 2.8, f.shirt || "#1e1b4b", "#090d16", 1.05);
         drawRect(ctx, -2, headY + 4.2, 9.5, 3.8, f.skin || "#f4c29f");
         drawRect(ctx, 1, headY + 5.2, 2.4, 1.8, bCol);
         drawRect(ctx, 5, headY + 5.2, 2.4, 1.8, bCol);
         drawRect(ctx, -7.5, bodyY - 0.5, 15.5, 3, scCol);
-        // Glowing Cyber-Kunai Blade!
-        drawRoundedBox(ctx, 7, bodyY + 4, atk ? 15 : 10, 3.2, 1.2, bCol, "#090d16", 0.9);
-        if (atk) {
-          ctx.strokeStyle = scCol; ctx.lineWidth = 2.4;
-          ctx.beginPath(); ctx.arc(17, bodyY + 5, 12, -1.0, 1.0); ctx.stroke();
-        }
+        // Glowing 3-Phase Cyber-Kunai Slash!
+        const kLen = Math.max(7, 10 + wExt * 8.5);
+        drawRoundedBox(ctx, 6 + Math.min(0, wExt * 4), bodyY + 4, kLen, 3.2, 1.2, bCol, "#090d16", 0.9);
       } else if (st === "cyber_enforcer") {
-        // EXOSUIT CYBER ENFORCER — Sleek Visor Helmet, Glowing Chest Reactor Core, Armored Pauldrons & Plasma Tonfa!
+        // EXOSUIT CYBER ENFORCER — Articulated Armored Legs, Glowing Reactor Core & 3-Phase Plasma Tonfa Strike!
         const vCol = f.visorColor || "#06b6d4";
         const trim = f.trimColor || "#38bdf8";
-        drawRoundedBox(ctx, -9 - legOffset * 0.6, -12.5, 7, 11, 1.6, f.pants || "#1e293b", "#090d16", 1.05);
-        drawRoundedBox(ctx, 2 + legOffset * 0.6, -12.5, 7, 11, 1.6, f.pants || "#1e293b", "#090d16", 1.05);
+        drawArticulatedMartialLegs(ctx, f, pose, walkCycle, { pants: f.pants || "#1e293b", boots: "#0f172a", trim: vCol, hipY: -12.5 });
         // Exosuit Armored Chassis + Glowing Reactor Core
         drawRoundedBox(ctx, -10, bodyY, 20, 14, 2.4, f.shirt || "#0f172a", trim, 1.2);
         ctx.fillStyle = vCol; ctx.beginPath(); ctx.arc(1, bodyY + 6.5, 3.2, 0, Math.PI * 2); ctx.fill();
@@ -6419,18 +7807,13 @@
         // Sleek Cyber Visor Helmet
         drawRoundedBox(ctx, -7.5, headY - 1, 15.5, 14, 4, f.shirt || "#0f172a", trim, 1.15);
         drawRoundedBox(ctx, -2.5, headY + 4, 10.5, 4.2, 1.8, vCol, "#090d16", 0.9);
-        // Twin Glowing Plasma Tonfa!
-        drawRoundedBox(ctx, 6, bodyY + 5, atk ? 17 : 12, 3.6, 1.5, vCol, "#090d16", 1);
-        if (atk) {
-          ctx.strokeStyle = vCol; ctx.lineWidth = 3.0;
-          ctx.beginPath(); ctx.arc(16, bodyY + 6, 15, -0.95, 0.95); ctx.stroke();
-        }
+        // Twin Glowing 3-Phase Plasma Tonfa!
+        drawRoundedBox(ctx, 6 + Math.min(0, wExt * 4), bodyY + 5, Math.max(8, 12 + wExt * 8), 3.6, 1.5, vCol, "#090d16", 1);
       } else if (st === "viking_berserker") {
-        // NORDIC VIKING BERSERKER — Horned Steel Helm, Fur Mantle, Braided Beard & Twin Forged Battle-Axes!
+        // NORDIC VIKING BERSERKER — Articulated Legs, Fur Mantle & 3-Phase Overhead Forged Battle-Axe Cleave!
         const fur = f.furColor || "#d6d3d1";
         const steel = f.trimColor || "#cbd5e1";
-        drawRoundedBox(ctx, -9.5 - legOffset * 0.6, -12.5, 7.5, 11, 1.6, f.pants || "#1c1917", "#090d16", 1.1);
-        drawRoundedBox(ctx, 2 + legOffset * 0.6, -12.5, 7.5, 11, 1.6, f.pants || "#1c1917", "#090d16", 1.1);
+        drawArticulatedMartialLegs(ctx, f, pose, walkCycle, { pants: f.pants || "#1c1917", boots: "#451a03", trim: fur, hipY: -12.5 });
         // Leather Tunic + Thick Wolf-Fur Shoulder Mantle!
         drawRoundedBox(ctx, -10.5, bodyY, 21, 14.5, 2.2, f.shirt || "#78350f", "#090d16", 1.1);
         drawRoundedBox(ctx, -12.5, bodyY - 2, 25, 5.5, 2.5, fur, "#090d16", 1);
@@ -6442,19 +7825,19 @@
         ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 3.2; ctx.lineCap = "round";
         ctx.beginPath(); ctx.moveTo(-7.5, headY - 1); ctx.quadraticCurveTo(-15, headY - 6, -12, headY - 12); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(7.5, headY - 1); ctx.quadraticCurveTo(15, headY - 6, 12, headY - 12); ctx.stroke();
-        // Forged Bearded Battle-Axe!
+        // 3-Phase Overhead Forged Bearded Battle-Axe!
+        const vRot = pose.phase === "windup" ? -1.25 : atk ? -0.35 + wExt * 1.35 : -0.35 + Math.sin(time * 0.012 + f.id) * 0.1;
         ctx.save();
-        ctx.translate(8, bodyY + 4);
-        ctx.rotate(atk ? 0.55 : -0.35);
+        ctx.translate(8 + wExt * 2.5, bodyY + 4);
+        ctx.rotate(vRot);
         drawRect(ctx, -1.5, -14, 3, 22, "#78350f");
         drawRoundedBox(ctx, 1, -13, 9.5, 8.5, 2.5, steel, "#090d16", 1.1);
         ctx.restore();
       } else {
-        // ROYAL HALBERD SENTINEL (knight_sentinel) — Plumed Polished Steel Helm, Heraldic Tabard, Kite Shield & Halberd!
+        // ROYAL HALBERD SENTINEL (knight_sentinel) — Articulated Plate Legs, Plumed Helm & 3-Phase Halberd Cleave!
         const plume = f.plumeColor || "#dc2626";
         const gold = f.trimColor || "#facc15";
-        drawRoundedBox(ctx, -8.5 - legOffset * 0.55, -12.5, 7, 11, 1.5, "#64748b", "#090d16", 1.05);
-        drawRoundedBox(ctx, 1.5 + legOffset * 0.55, -12.5, 7, 11, 1.5, "#64748b", "#090d16", 1.05);
+        drawArticulatedMartialLegs(ctx, f, pose, walkCycle, { pants: "#64748b", boots: "#334155", trim: gold, hipY: -12.5 });
         // Royal Heraldic Tabard over Plate Armor
         drawRoundedBox(ctx, -9.5, bodyY, 19, 14, 2, f.shirt || "#1d4ed8", gold, 1.2);
         drawRect(ctx, -1.5, bodyY + 2, 3, 10, gold);
@@ -6464,18 +7847,18 @@
         drawRect(ctx, 0, headY + 4.5, 7.5, 2.6, "#090d16"); // Helmet visor slit
         ctx.fillStyle = plume; ctx.strokeStyle = "#090d16"; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.ellipse(-3, headY - 4.5, 9, 3.8, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        // Kite Shield + Gleaming Halberd Polearm!
+        // Kite Shield + 3-Phase Gleaming Halberd Polearm!
         drawRoundedBox(ctx, -13, bodyY + 2, 7.5, 12, 2.5, f.shirt || "#1d4ed8", gold, 1.15);
+        const hRot = pose.phase === "windup" ? -0.95 : atk ? -0.2 + wExt * 1.15 : -0.18 + Math.sin(time * 0.011 + f.id) * 0.08;
         ctx.save();
-        ctx.translate(9, bodyY + 5);
-        ctx.rotate(atk ? 0.6 : -0.18);
+        ctx.translate(9 + wExt * 2.5, bodyY + 5);
+        ctx.rotate(hRot);
         drawRect(ctx, -1.4, -22, 2.8, 32, "#78350f");
         drawRoundedBox(ctx, 1, -21, 8, 9, 1.6, "#e2e8f0", "#090d16", 1.05);
         ctx.restore();
       }
 
-      ctx.restore();
-      if (f.hp > 0) drawEnemyHeader(ctx, f, sx, sy - 118, playerLevel);
+      finishEnemyDraw(118);
       return;
     }
 
@@ -6487,11 +7870,8 @@
       const bodyY = -25 - bob;
       const headY = bodyY - 14.5;
 
-      // Piston Robotic Legs & Thruster Boots
-      drawRoundedBox(ctx, -7.5 - legOffset, -12, 6, 10.5, 1.4, darkCol, "#090d16", 1);
-      drawRoundedBox(ctx, 1.5 + legOffset, -12, 6, 10.5, 1.4, darkCol, "#090d16", 1);
-      drawRoundedBox(ctx, -8.5 - legOffset, -4, 7.5, 4, 1.2, chassisCol, "#090d16", 1);
-      drawRoundedBox(ctx, 1 + legOffset, -4, 7.5, 4, 1.2, chassisCol, "#090d16", 1);
+      // Articulated Piston Robotic Legs & Thruster Boots
+      drawArticulatedMartialLegs(ctx, f, pose, walkCycle, { pants: darkCol, boots: chassisCol, trim: glowCol, hipY: -12.5 });
 
       // Armored Metallic Chassis + Glowing Plasma Core + Twin Shoulder Pads!
       drawRoundedBox(ctx, -10.5, bodyY - 1, 21, 15, 2.2, chassisCol, "#090d16", 1.1);
@@ -6516,34 +7896,24 @@
       drawRect(ctx, scanX, headY + 4.3, 3.2, 2.4, glowCol);
 
       // Heavy Mechanical Arm & Integrated Plasma Cannon!
-      if (f.state === "punch" || f.state === "kick") {
-        drawRoundedBox(ctx, 4, bodyY + 2, 14.5, 6.2, 1.6, darkCol, "#090d16", 1);
-        drawRoundedBox(ctx, 17, bodyY + 1, 6, 7.5, 2, glowCol, "#ffffff", 1);
+      if (f.state === "punch" || f.state === "kick" || pose.phase === "windup") {
+        const mExt = Math.max(-4, pose.armExtend * 9);
+        drawRoundedBox(ctx, 4 + Math.min(0, mExt), bodyY + 2, Math.max(8, 10 + mExt), 6.2, 1.6, darkCol, "#090d16", 1);
+        drawRoundedBox(ctx, 13 + mExt, bodyY + 1, 6, 7.5, 2, glowCol, "#ffffff", 1);
       } else {
         drawRoundedBox(ctx, 5, bodyY + 3, 10, 5.5, 1.5, darkCol, "#090d16", 1);
         drawRect(ctx, 13.5, bodyY + 4.5, 3, 2.6, glowCol);
       }
-      ctx.restore();
-      if (f.hp > 0) drawEnemyHeader(ctx, f, sx, sy - 118, playerLevel);
+      finishEnemyDraw(118);
       return;
     }
 
-    // LEGS (Street Gang Enemies & NPCs)
-    if (f.state === "kick" || f.state === "jumpkick") {
-      drawRoundedBox(ctx, -6, -11, 5.5, 10, 1, f.pants, "#090d16", 1);
-      drawRect(ctx, -7, -2, 6.5, 3, "#111827");
-      drawRoundedBox(ctx, 1, -15.5, 14, 5.5, 1, f.pants, "#090d16", 1);
-      drawRoundedBox(ctx, 13.5, -16.5, 5.5, 6.5, 1, "#f8fafc", "#090d16", 1);
-      if (f.dragonFeetFx) {
-        drawRect(ctx, 10, -21, 10, 3.5, "#38bdf8");
-        drawRect(ctx, 12, -9.5, 9, 3, "#fde047");
-      }
-    } else {
-      drawRoundedBox(ctx, -6 - legOffset, -11, 5.5, 9.5, 1, f.pants, "#090d16", 1);
-      drawRect(ctx, -6.5 - legOffset, -3, 6.5, 3, "#111827");
-      drawRoundedBox(ctx, 1 + legOffset, -11, 5.5, 9.5, 1, f.pants, "#090d16", 1);
-      drawRect(ctx, 1 + legOffset, -3, 6.5, 3, "#111827");
-    }
+    // ARTICULATED MARTIAL LEGS (Street Gang Enemies, Terrorists, Bosses & NPCs!)
+    drawArticulatedMartialLegs(ctx, f, pose, walkCycle, {
+      pants: f.pants || "#1e293b",
+      boots: f.state === "kick" || f.state === "jumpkick" ? "#f8fafc" : "#111827",
+      hipY: -12
+    });
 
     // TORSO (Enemies & NPCs)
     const bodyY = -24 - bob;
@@ -6705,31 +8075,35 @@
     }
     drawRect(ctx, 2, headY + 10.2, 4, f.state === "punch" || f.state === "kick" ? 2.4 : 1.2, "#7f1d1d");
 
-    if (f.state === "punch") {
-      drawRoundedBox(ctx, 3, bodyY + 2, 12.5, 5.5, 1, f.shirt, "#090d16", 1);
-      drawRoundedBox(ctx, 14.5, bodyY + 1, 6.5, 6.5, 1.5, f.skin, "#090d16", 1);
-      if (f.weapon) {
-        ctx.save();
-        ctx.scale(1 / 2.45, 1 / 2.45);
-        drawWeaponSprite(ctx, f.weapon, 54, (bodyY + 3) * 2.45, 0.7);
-        ctx.restore();
-      }
-    } else {
-      const armSwing = -walkCycle * 3;
-      drawRoundedBox(ctx, -3 + armSwing, bodyY + 2, 5.5, 8.5, 1, f.shirt, "#090d16", 1);
-      drawRoundedBox(ctx, -3 + armSwing, bodyY + 9, 5.5, 4.2, 1, f.skin, "#090d16", 1);
-      if (f.isAirportCriminal) {
-        drawRoundedBox(ctx, 3, bodyY + 10, 9, 7, 1.5, "#facc15", "#090d16", 1);
-      } else if (f.weapon) {
-        ctx.save();
-        ctx.scale(1 / 2.45, 1 / 2.45);
-        drawWeaponSprite(ctx, f.weapon, 18, (bodyY + 9) * 2.45, -0.35);
-        ctx.restore();
-      }
+    // Articulated 2-Segment Street Brawler / Boss Arms + Held Weapon!
+    drawArticulatedMartialArms(ctx, f, pose, walkCycle, time, {
+      sleeve: f.shirt,
+      forearm: f.shirt,
+      glove: f.skin,
+      gloveSize: 2.9,
+      shoulderY: bodyY + 3.2,
+      thick: 4.0
+    });
+    if (f.isAirportCriminal && f.state !== "punch") {
+      drawRoundedBox(ctx, 3, bodyY + 10, 9, 7, 1.5, "#facc15", "#090d16", 1);
+    } else if (f.weapon) {
+      const pReach = Math.max(-5, pose.armExtend * 11);
+      ctx.save();
+      ctx.scale(1 / 2.45, 1 / 2.45);
+      drawWeaponSprite(
+        ctx,
+        f.weapon,
+        (f.state === "punch" ? 15 + pReach : 13) * 2.45,
+        (bodyY + (f.state === "punch" ? 3 : 6)) * 2.45,
+        pose.phase === "windup" ? -0.9 : f.state === "punch" ? 0.82 : -0.35
+      );
+      ctx.restore();
     }
 
     ctx.restore();
     drawAttackSlashArc(ctx, f, sx, sy, unit, time);
+    drawEnemyTelegraphGlint(ctx, f, sx, sy, unit, time);
+    drawHitImpactFlash(ctx, f, sx, sy, unit, time);
 
     // Enemy Bladestorm Spinning Cyclone!
     if (isBladestorm) {
@@ -7354,21 +8728,26 @@
       zone.theme === "under_server" ||
       zone.theme === "under_cavern"
     ) {
-      // SUBTERRANEAN UNDERGROUND ARENA: Vaulted Arches, Overhead Tube/Torch Lighting & Theme Architecture!
-      const isVault = zone.theme === "under_vault";
-      const isCatacomb = zone.theme === "under_catacomb";
-      const isServer = zone.theme === "under_server";
-      const isCavern = zone.theme === "under_cavern";
-      const wallBack = isCatacomb ? "#1c1917" : isCavern ? "#0f172a" : isServer ? "#020617" : "#111827";
-      const pillarFace = isCatacomb ? "#44403c" : isCavern ? "#334155" : isVault ? "#475569" : "#334155";
-      const pillarTop = isCatacomb ? "#78716c" : isServer ? "#0ea5e9" : "#64748b";
-      const accentGlow = isServer ? "#22d3ee" : isCavern ? "#38bdf8" : isCatacomb ? "#f97316" : isVault ? "#facc15" : "#fef08a";
+      // SUBTERRANEAN UNDERGROUND ARENA: City-Specific Vaulted Arches, Overhead Tube/Torch Lighting & Real Architecture!
+      const uProf =
+        zone.underProfile ||
+        (window.ZCR && window.ZCR.getUndergroundStyleProfile ? window.ZCR.getUndergroundStyleProfile(zone) : null) ||
+        {};
+      const dk = uProf.detailKind || "";
+      const isVault = zone.theme === "under_vault" || dk === "vault";
+      const isCatacomb = zone.theme === "under_catacomb" || dk.includes("catacomb");
+      const isServer = zone.theme === "under_server" || dk === "server" || dk === "cern_lhc";
+      const isCavern = zone.theme === "under_cavern" || dk === "cavern";
+      const wallBack = uProf.wallBack || (isCatacomb ? "#1c1917" : isCavern ? "#0f172a" : isServer ? "#020617" : "#111827");
+      const pillarFace = uProf.pillarCol || (isCatacomb ? "#44403c" : isCavern ? "#334155" : isVault ? "#475569" : "#334155");
+      const pillarTop = uProf.trimCol || (isCatacomb ? "#78716c" : isServer ? "#0ea5e9" : "#64748b");
+      const accentGlow = uProf.lightCol || (isServer ? "#22d3ee" : isCavern ? "#38bdf8" : isCatacomb ? "#f97316" : isVault ? "#facc15" : "#fef08a");
 
       // Solid Subterranean Ceiling & Back Tunnel Wall
       drawRect(ctx, 0, 56, W, 412, wallBack);
       // Heavy Ceiling Cross-Beams
-      drawRect(ctx, 0, 56, W, 38, "#090d16");
-      drawRect(ctx, 0, 92, W, 6, isServer ? "#0284c7" : "#334155");
+      drawRect(ctx, 0, 56, W, 38, uProf.ceilingCol || "#090d16");
+      drawRect(ctx, 0, 92, W, 6, uProf.trimCol || (isServer ? "#0284c7" : "#334155"));
 
       // Repeating 3D Tunnel Arches, Pillars & Overhead Lighting Cones
       const bayW = 340;
@@ -7377,8 +8756,8 @@
         const bx = bi * bayW - camX;
         if (bx > W + 80 || bx + bayW < -80) continue;
 
-        // Recessed Arch Interior
-        ctx.fillStyle = isCatacomb ? "#292524" : isCavern ? "#164e63" : isServer ? "#0f172a" : "#1e293b";
+        // Recessed Arch Interior colored to match each city's signature tile/stone/bedrock!
+        ctx.fillStyle = uProf.wallArchFill || (isCatacomb ? "#292524" : isCavern ? "#164e63" : isServer ? "#0f172a" : "#1e293b");
         ctx.beginPath();
         ctx.moveTo(bx + 36, 464);
         ctx.lineTo(bx + 36, 185);
@@ -7477,13 +8856,40 @@
             drawRect(ctx, cx - 50, gy, 100, 4, "#57534e");
           }
         } else {
-          // Classic Urban Underground Subway Concourse: Ceramic Tiles, Metro Sign & Rail Pit!
+          // City-Specific Underground Concourse: London Roundel, NYC Bullets, Stockholm Art, Berlin Yellow, Swiss Mondaine Clock, Asian Arcade, etc.!
           for (let ty = 210; ty < 420; ty += 28) {
-            drawRect(ctx, bx + 40, ty, bayW - 80, 1.5, "rgba(148, 163, 184, 0.14)");
+            drawRect(ctx, bx + 40, ty, bayW - 80, 1.5, "rgba(15, 23, 42, 0.16)");
           }
-          // Illuminated Metro Station Nameplate
-          drawIsoBox(ctx, cx - 98, 224, 196, 36, 6, 4, "#1d4ed8", "#3b82f6", "#1e3a8a", { stroke: "#ffffff", lineWidth: 2 });
-          drawCrispText(ctx, `U • B1 ${zone.shortName.replace(/ B1.*$/i, "")}`, cx, 248, { size: 13.5, align: "center", color: "#ffffff", outline: null });
+          if (dk === "london_tube") {
+            ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 9;
+            ctx.beginPath(); ctx.arc(cx, 286, 30, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath(); ctx.arc(cx, 286, 22, 0, Math.PI * 2); ctx.fill();
+            drawRect(ctx, cx - 44, 276, 88, 20, "#1d4ed8");
+            drawCrispText(ctx, "UNDERGROUND", cx, 290, { size: 9.8, align: "center", color: "#ffffff", outline: null });
+          } else if (dk === "nyc_mta") {
+            drawRect(ctx, bx + 42, 206, bayW - 84, 16, "#14532d");
+            drawRect(ctx, cx - 102, 238, 204, 42, "#090d16");
+            for (const [ox, ch, col] of [[-62, "A", "#2563eb"], [-32, "C", "#2563eb"], [-2, "1", "#dc2626"]]) {
+              ctx.fillStyle = col;
+              ctx.beginPath(); ctx.arc(cx + ox, 259, 11, 0, Math.PI * 2); ctx.fill();
+              drawCrispText(ctx, ch, cx + ox, 263, { size: 12, align: "center", color: "#ffffff", outline: null });
+            }
+            drawCrispText(ctx, "SUBWAY", cx + 48, 263, { size: 12, align: "center", color: "#ffffff", outline: null });
+          } else if (dk === "swiss_shopville") {
+            drawIsoBox(ctx, cx - 104, 222, 208, 36, 6, 4, "#005bbb", "#1d4ed8", "#1e3a8a", { stroke: "#ffffff", lineWidth: 2 });
+            drawCrispText(ctx, uProf.stationLabel || "SHOPVILLE • SBB", cx, 246, { size: 12.5, align: "center", color: "#ffffff", outline: null });
+            ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#334155"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(cx, 314, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2;
+            const sa = (time * 0.004) % (Math.PI * 2);
+            ctx.beginPath(); ctx.moveTo(cx, 314); ctx.lineTo(cx + Math.cos(sa) * 14, 314 + Math.sin(sa) * 14); ctx.stroke();
+          } else {
+            // Illuminated City-Branded Metro Station Nameplate
+            const signCol = uProf.portalColor || "#1d4ed8";
+            drawIsoBox(ctx, cx - 106, 224, 212, 36, 6, 4, signCol, uProf.trimCol || "#3b82f6", "#0f172a", { stroke: "#ffffff", lineWidth: 2 });
+            drawCrispText(ctx, uProf.stationLabel || `U • B1 ${zone.shortName.replace(/ B1.*$/i, "")}`, cx, 248, { size: 12.5, align: "center", color: "#ffffff", outline: null, maxWidth: 196 });
+          }
           // Recessed Metro Track Bed & Steel Rails
           drawRect(ctx, bx + 38, 396, bayW - 76, 68, "#090d16");
           drawRect(ctx, bx + 38, 412, bayW - 76, 4, "#94a3b8");

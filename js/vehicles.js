@@ -166,8 +166,23 @@
       ? "SF CABLE CAR"
       : routeLabel.includes("VTA")
       ? "VTA LIGHT RAIL"
-      : "TRAMWAY";
-    text(ctx, tramBanner, 263, 88, { size: 12, align: "center", color: "#ffffff", outline: null });
+      : "VBZ • ZVV";
+    // Heraldic Zürich diagonal accent stripe & embodied VBZ + ZVV badge directly on tram flank!
+    if (tramBanner === "VBZ • ZVV") {
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(191, 66);
+      ctx.lineTo(208, 66);
+      ctx.lineTo(198, 102);
+      ctx.lineTo(191, 102);
+      ctx.closePath();
+      ctx.fill();
+      rbox(ctx, 212, 74, 34, 18, 3, "#ffffff");
+      text(ctx, "ZVV", 229, 87, { size: 10.5, align: "center", color: liveryColor, outline: null });
+      text(ctx, "VBZ", 274, 88, { size: 13.5, align: "center", color: "#ffffff", outline: null });
+    } else {
+      text(ctx, tramBanner, 263, 88, { size: 12, align: "center", color: "#ffffff", outline: null });
+    }
 
     ctx.beginPath();
     ctx.moveTo(353, 2);
@@ -890,7 +905,7 @@
     }
 
     const bodyCol =
-      isViaRail ? "#e2e8f0" : isBart ? "#f1f5f9" : isCaltrain ? "#f8fafc" : isEuroRail ? "#f8fafc" : isTGV ? "#e2e8f0" : isSZU ? "#ea580c" : "#dc2626";
+      isViaRail ? "#e2e8f0" : isBart ? "#f1f5f9" : isCaltrain ? "#f8fafc" : isEuroRail ? "#f8fafc" : isTGV ? "#e2e8f0" : isSZU ? "#ea580c" : "#ffffff";
     ctx.beginPath();
     ctx.moveTo(isAerodynamic ? 68 : 32, 0);
     ctx.lineTo(548, 0);
@@ -948,9 +963,28 @@
       rbox(ctx, 68, 56, 152, 28, 4, "#ea580c");
       text(ctx, "SZU S10 • UETLIBERG", 144, 75, { size: 12.5, align: "center", color: "#ffffff", outline: null });
     } else {
-      rect(ctx, 28, 48, 517, 46, "#f8fafc");
-      rbox(ctx, 74, 56, 136, 28, 4, "#dc2626");
-      text(ctx, "◄► SBB CFF FFS", 142, 75, { size: 13, align: "center", color: "#ffffff", outline: null });
+      // Authentic SBB IC 2000 / RABe 511 KISS Double-Decker: Crisp White Body, Bold Red Cab Nose, Golden 1st-Class Roof Stripe, Black Window Ribbon & Red <+> SBB CFF FFS!
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath();
+      ctx.moveTo(32, 0);
+      ctx.lineTo(106, 0);
+      ctx.lineTo(106, 114);
+      ctx.lineTo(8, 114);
+      ctx.lineTo(0, 86);
+      ctx.closePath();
+      ctx.fill();
+      rect(ctx, 106, 2, 439, 7, "#facc15"); // Signature SBB 1st-class yellow roof stripe
+      rect(ctx, 106, 108, 439, 6, "#dc2626"); // Lower red sill line
+      rbox(ctx, 114, 56, 28, 20, 2, "#dc2626");
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(118, 66); ctx.lineTo(138, 66);
+      ctx.moveTo(128, 60); ctx.lineTo(128, 72);
+      ctx.moveTo(122, 61); ctx.lineTo(118, 66); ctx.lineTo(122, 71);
+      ctx.moveTo(134, 61); ctx.lineTo(138, 66); ctx.lineTo(134, 71);
+      ctx.stroke();
+      text(ctx, "SBB CFF FFS", 148, 71, { size: 13.5, align: "left", color: "#0f172a", outline: null });
     }
     rect(ctx, 10, 114, 535, 17, "#334155");
 

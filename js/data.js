@@ -3252,6 +3252,190 @@
         { id: "nb_xiangshan_tea", name: "🧋 XIANGSHAN SEA-BREEZE CITRUS TEA (+65 HP / +90 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +65 HP & +90 MP [U]", stats: { hp: 65, mp: 90 } }
       ]
     },
+    sh_gubei_takashimaya: {
+      id: "sh_gubei_takashimaya",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到古北黄金城道与高岛屋精品百货！",
+      name: "GUBEI TAKASHIMAYA & GOLDEN ST PAVILION (古北高岛屋 • 黄金城道)",
+      theme: "luxury",
+      wallColor: "#292524",
+      floorColor: "#fef3c7",
+      accentColor: "#ca8a04",
+      keeperName: "MANAGER TAKAHASHI (古北)",
+      keeperHair: "#1c1917",
+      keeperApron: "#b45309",
+      keeperShirt: "#ffffff",
+      greeting: "古北国际社区、高岛屋百货 & 黄金城道银杏步行街! Artisanal bakery & Kyoto matcha lounge!",
+      buyQuote: "品质之选! Refined stamina boost!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "sh_gubei_wagyu", name: "🥩 GUBEI WAGYU BENTO & MATCHA SET (古北和牛便当 • FULL!)", price: 24, desc: "FULL HP & FULL MP, +7 POWER, +6 MAX HP", stats: { hp: 999, mp: 999, power: 7, maxHp: 6 } },
+        { id: "sh_gubei_latte", name: "🍵 GOLDEN ST GINKGO MATCHA LATTE (+75 HP / +90 MP)", price: 7, takeaway: true, desc: "[TAKEAWAY] +75 HP & +90 MP [U]", stats: { hp: 75, mp: 90 } }
+      ]
+    },
+    sh_qibao_tangyuan: {
+      id: "sh_qibao_tangyuan",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎光临七宝老街千年古镇汤圆坊！",
+      name: "QIBAO ANCIENT STREET TANGYUAN HALL (七宝老街汤圆 • 白切羊肉)",
+      theme: "cafe",
+      wallColor: "#1c1917",
+      floorColor: "#fef3c7",
+      accentColor: "#0f766e",
+      keeperName: "AUNTIE ZHOU (七宝老街)",
+      keeperHair: "#374151",
+      keeperApron: "#0f766e",
+      keeperShirt: "#ffffff",
+      greeting: "蒲汇塘古桥畔百年七宝老街! Hand-rolled sesame tangyuan & braised Chongming lamb!",
+      buyQuote: "热腾腾的七宝汤圆来啦! Warm Jiangnan vigor!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "sh_qibao_lamb", name: "🍲 QIBAO BRAISED LAMB & TANGYUAN FEAST (七宝白切羊肉 • FULL!)", price: 16, desc: "FULL HP & FULL MP, +8 MAX HP, +5 DEFENSE", stats: { hp: 999, mp: 999, maxHp: 8, defense: 5 } },
+        { id: "sh_qibao_cake", name: "🥮 BEGONIA CARAMEL CAKE (七宝海棠糕 +65 HP / +80 MP)", price: 5, takeaway: true, desc: "[TAKEAWAY] +65 HP & +80 MP [U]", stats: { hp: 65, mp: 80 } }
+      ]
+    },
+    sh_century_park_cafe: {
+      id: "sh_century_park_cafe",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到浦东世纪公园镜天湖与碧云联洋社区！",
+      name: "CENTURY PARK & BIYUN LAKESIDE PAVILION (世纪公园 • 联洋碧云)",
+      theme: "cafe",
+      wallColor: "#14532d",
+      floorColor: "#f0fdf4",
+      accentColor: "#15803d",
+      keeperName: "BARISTA LIN (世纪公园)",
+      keeperHair: "#1e293b",
+      keeperApron: "#15803d",
+      keeperShirt: "#ffffff",
+      greeting: "上海图书馆东馆、浦东碧云国际社区与世纪公园绿肺! Fresh cold-brew & runner's recovery bowls!",
+      buyQuote: "活力满满! Parkside energy restored!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "sh_cp_brunch", name: "🥗 BIYUN GARDEN BRUNCH & ESPRESSO (碧云花园早午餐 • FULL!)", price: 20, desc: "FULL HP & FULL MP, +6 SPEED, +6 DEFENSE", stats: { hp: 999, mp: 999, speed: 6, defense: 6 } },
+        { id: "sh_cp_coldbrew", name: "☕ PUDONG LIBRARY COLD BREW (+70 HP / +95 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +70 HP & +95 MP [U]", stats: { hp: 70, mp: 95 } }
+      ]
+    },
+    sh_chuansha_plaza: {
+      id: "sh_chuansha_plaza",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到浦东川沙古城墙与唐镇科创广场！",
+      name: "CHUANSHA HISTORIC TOWN & TANGZHEN HUB (川沙古城 • 百联广场)",
+      theme: "cafe",
+      wallColor: "#1e293b",
+      floorColor: "#f8fafc",
+      accentColor: "#0f766e",
+      keeperName: "MASTER WU (川沙古城)",
+      keeperHair: "#1c1917",
+      keeperApron: "#0f766e",
+      keeperShirt: "#ffffff",
+      greeting: "明代川沙古城墙、浦东三黄鸡名菜与唐镇芯片港! Authentic Pudong heritage flavors!",
+      buyQuote: "地道浦东本帮好味道! Strength boosted!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "sh_cs_chicken", name: "🍗 PUDONG SANHUANG CHICKEN BANQUET (浦东三黄鸡宴 • FULL!)", price: 17, desc: "FULL HP & FULL MP, +7 POWER, +6 MAX HP", stats: { hp: 999, mp: 999, power: 7, maxHp: 6 } },
+        { id: "sh_cs_tabing", name: "🫓 CHUANSHA GOLDEN RICE CAKE (川沙老街塌饼 +60 HP / +85 MP)", price: 5, takeaway: true, desc: "[TAKEAWAY] +60 HP & +85 MP [U]", stats: { hp: 60, mp: 85 } }
+      ]
+    },
+    sh_qiantan_skybridge: {
+      id: "sh_qiantan_skybridge",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎光临前滩太古里悦目桥与茑屋书店！",
+      name: "QIANTAN TAIKOO LI SKYBRIDGE GALLERY (前滩太古里 • 悦目桥)",
+      theme: "luxury",
+      wallColor: "#1c1917",
+      floorColor: "#fafaf9",
+      accentColor: "#b45309",
+      keeperName: "CONCIERGE CHEN (前滩太古里)",
+      keeperHair: "#0f172a",
+      keeperApron: "#78350f",
+      keeperShirt: "#ffffff",
+      greeting: "前滩第二个陆家嘴! Rooftop Sky Loop running track, Tsutaya Books & Waldorf Astoria lounge!",
+      buyQuote: "前滩格调拉满! Luxury stats upgraded!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "sh_qt_tasting", name: "🍽️ QIANTAN WALDORF CHEF'S TABLE (前滩华尔道夫臻宴 • FULL!)", price: 28, desc: "FULL HP & FULL MP, +8 POWER, +8 DEFENSE", stats: { hp: 999, mp: 999, power: 8, defense: 8 } },
+        { id: "sh_qt_tea", name: "🫖 TSUTAYA ARTISAN OOLONG (+80 HP / +100 MP)", price: 7, takeaway: true, desc: "[TAKEAWAY] +80 HP & +100 MP [U]", stats: { hp: 80, mp: 100 } }
+      ]
+    },
+    hz_hubin_hefang_tea: {
+      id: "hz_hubin_hefang_tea",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到杭州湖滨银泰与南宋御街河坊街！",
+      name: "HUBIN IN77 & HEFANG IMPERIAL STREET (湖滨银泰 • 河坊街知味观)",
+      theme: "cafe",
+      wallColor: "#7f1d1d",
+      floorColor: "#fef3c7",
+      accentColor: "#dc2626",
+      keeperName: "SHOPKEEPER SONG (河坊街)",
+      keeperHair: "#1c1917",
+      keeperApron: "#b91c1c",
+      keeperShirt: "#ffffff",
+      greeting: "南宋御街河坊街、胡庆余堂国药号与西湖东岸湖滨银泰 in77! Classic Hangzhou delicacies!",
+      buyQuote: "西湖风雅，精神焕发! Song Dynasty vitality restored!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "hz_hf_pork", name: "🍖 DONGPO BRAISED PORK & LOTUS ROOT (知味观东坡肉宴 • FULL!)", price: 18, desc: "FULL HP & FULL MP, +9 MAX HP, +6 POWER", stats: { hp: 999, mp: 999, maxHp: 9, power: 6 } },
+        { id: "hz_hf_cake", name: "🍡 DINGSHENG OSMANTHUS RICE CAKE (定胜糕桂花茶 +70 HP / +85 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +70 HP & +85 MP [U]", stats: { hp: 70, mp: 85 } }
+      ]
+    },
+    hz_olympic_lotus_mall: {
+      id: "hz_olympic_lotus_mall",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到杭州奥体中心大莲花与钱江世纪城！",
+      name: "HANGZHOU OLYMPIC 'BIG LOTUS' & H-GATE (杭州奥体大莲花 • 杭州之门)",
+      theme: "luxury",
+      wallColor: "#0f172a",
+      floorColor: "#f0f9ff",
+      accentColor: "#0284c7",
+      keeperName: "HOST ZHANG (奥体大莲花)",
+      keeperHair: "#1e293b",
+      keeperApron: "#0284c7",
+      keeperShirt: "#ffffff",
+      greeting: "杭州亚运会大莲花体育场、310m 杭州之门双子塔 & 杭州 SKP! Athlete recovery fuel!",
+      buyQuote: "亚运级体能补给! Champion stamina maxed!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "hz_ol_feast", name: "🏆 ASIAN GAMES CHAMPION STEAK SET (大莲花冠军能量餐 • FULL!)", price: 24, desc: "FULL HP & FULL MP, +9 POWER, +6 SPEED", stats: { hp: 999, mp: 999, power: 9, speed: 6 } },
+        { id: "hz_ol_drink", name: "⚡ QIANJIANG ELECTROLYTE TONIC (+80 HP / +95 MP)", price: 6, takeaway: true, desc: "[TAKEAWAY] +80 HP & +95 MP [U]", stats: { hp: 80, mp: 95 } }
+      ]
+    },
+    nb_south_cbd_museum: {
+      id: "nb_south_cbd_museum",
+      country: "CN",
+      voiceLang: "zh-CN",
+      voiceGreeting: "欢迎来到宁波南部商务区与普利兹克奖宁波博物馆！",
+      name: "NINGBO SOUTHERN CBD & WANG SHU MUSEUM (南部商务区 • 宁波博物馆)",
+      theme: "cafe",
+      wallColor: "#1e293b",
+      floorColor: "#fefce8",
+      accentColor: "#ca8a04",
+      keeperName: "DOCENT ZHOU (宁波博物馆)",
+      keeperHair: "#1c1917",
+      keeperApron: "#ca8a04",
+      keeperShirt: "#ffffff",
+      greeting: "王澍瓦爿墙宁波博物馆、南部商务区水街与缸鸭狗百年汤圆! Authentic Ningbo craft & cuisine!",
+      buyQuote: "百年宁波汤圆，元气满满! Ningbo stamina restored!",
+      poorQuote: "Need more cash!",
+      dineIn: true,
+      items: [
+        { id: "nb_cbd_crab", name: "🦀 NINGBO RED-ROE CRAB & TANGYUAN (红膏炝蟹汤圆宴 • FULL!)", price: 21, desc: "FULL HP & FULL MP, +8 POWER, +7 DEFENSE", stats: { hp: 999, mp: 999, power: 8, defense: 7 } },
+        { id: "nb_cbd_sesame", name: "🥣 GANGYAGOU BLACK SESAME TANGYUAN (+70 HP / +90 MP)", price: 5, takeaway: true, desc: "[TAKEAWAY] +70 HP & +90 MP [U]", stats: { hp: 70, mp: 90 } }
+      ]
+    },
 
     nb_beilun_port: {
       id: "nb_beilun_port",
@@ -7252,7 +7436,37 @@
     { squadName: "ARMORED TANK DIVISION", enemyType: "terrorist_tank" }
   ];
 
-  function zoneSupportsVerticalScenes(zone) {
+  // Non-underground rural, wetland, ancient-town, mountain-peak & theme-park sub-districts inside multi-district cities!
+  const NO_UNDERGROUND_SUB_IDS = new Set([
+    "nb_hzw_wetland",
+    "nb_qianwan_fantawild",
+    "zhujiajiao",
+    "disneyland",
+    "legoland",
+    "great_wall",
+    "fragrant_hills",
+    "summer_palace",
+    "universal_bj",
+    "stanley_park",
+    "kitsilano",
+    "north_van",
+    "peak",
+    "hnl_northshore",
+    "hnl_kailua",
+    "hnl_hanauma",
+    "holmenkollen",
+    "bygdoy",
+    "sentosa",
+    "bondi",
+    "manly",
+    "taronga",
+    "versailles",
+    "coney_island",
+    "pus_gamcheon",
+    "kyo_arashiyama"
+  ]);
+
+  function zoneSupportsVerticalScenes(zone, subDistrict = null) {
     if (
       !zone ||
       zone.isParaglideZone ||
@@ -7321,31 +7535,37 @@
     const upperKind = isTech ? "skybridge" : isAlpine ? "cliff_ridge" : "rooftop";
     const upperEntryStyle = isAlpine ? "ladder" : zone.id % 2 === 0 ? "ladder" : "stairs";
 
-    // Authentic Underground / Tunnel Eligibility — NOT every city or town has a subway/tunnel!
-    // Only major cities with real underground subways/metros, subterranean Swiss bank vaults,
-    // famous historic catacombs, deep underground physics/AI tunnels, or alpine glacier caverns get B1 tunnels.
-    // Cities without underground subways (Reykjavik, Dublin, Auckland, Luxembourg) and small/rural Swiss towns,
-    // lakeside villages, forests, parks & Silicon Valley suburbs cleanly have ZERO tunnels!
+    // Authentic Underground / Tunnel Eligibility — NOT every city, town or sub-district has an underground pass!
+    // Only major cities with real underground subways/metros/arcades, subterranean Swiss bank vaults,
+    // famous historic catacombs, deep underground physics/AI tunnels, or alpine glacier caverns get B1 passes.
+    // Cities without underground subways (Reykjavík 120, Dublin 121, Auckland 126, Luxembourg 128, Hawaiʻi 158 — elevated Skyline only!)
+    // plus small/rural Swiss towns, lakeside villages, Marin/Silicon Valley suburbs, and bus-only/wetland/ancient-town sub-districts have ZERO underground!
     const VAULT_ZONES = new Set([1]); // Zürich Bahnhofstrasse / Paradeplatz Swiss Bank Gold Vaults
     const CATACOMB_ZONES = new Set([40, 21, 111, 123]); // Zürich Grossmünster Crypt, Paris, Rome, Vienna Catacombs
     const SERVER_TUNNEL_ZONES = new Set([2, 11, 14, 43, 133]); // Google ZH, Roche Basel, CERN LHC Ring, ETH Hönggerberg, SF AI Labs
     const CAVERN_ZONES = new Set([78, 85]); // Zermatt Matterhorn Glacier Cavern, Andermatt Gotthard Alpine Cavern
     const SUBWAY_TUNNEL_ZONES = new Set([
-      // Switzerland real underground rail/metro hubs (Zürich HB/Stadelhofen/Oerlikon/ZRH, Basel, Bern, Genève, Lausanne M1/M2)
+      // Switzerland real underground rail/metro/ShopVille hubs (Zürich HB/Stadelhofen/Oerlikon/ZRH, Basel, Bern, Genève, Lausanne M1/M2)
       0, 4, 10, 13, 28, 31, 45, 52, 106,
-      // SF Bay Area real underground BART / Muni Metro hubs (SFO, SF SoMa)
-      22, 134,
-      // Global cities with real underground Metro / Subway systems (excludes Reykjavík 120, Dublin 121, Auckland 126, Luxembourg 128!)
+      // SF Bay Area real underground BART / Muni Metro hubs (SFO, SF SoMa, Downtown Berkeley, 12th/19th St Oakland — excludes Marin/Silicon Valley suburbs!)
+      22, 134, 150, 151,
+      // Global cities with real underground Metro / Subway / Underground Shopping Passes (excludes Reykjavík 120, Dublin 121, Auckland 126, Luxembourg 128, Hawaiʻi 158!)
       24, 25, 26, 27, 35, 36, 37, 38, 39,
-      112, 113, 114, 115, 116, 117, 118, 119, 122, 124, 125, 127, 129, 130, 131
+      112, 113, 114, 115, 116, 117, 118, 119, 122, 124, 125, 127, 129, 130, 131,
+      154, 155, 156, 157
     ]);
 
+    const subObj = subDistrict && subDistrict.subDistrict ? subDistrict.subDistrict : subDistrict;
+    const subBlocked = Boolean(subObj && (subObj.isBusOnly || NO_UNDERGROUND_SUB_IDS.has(subObj.id)));
+
     let underKind = null;
-    if (VAULT_ZONES.has(zone.id)) underKind = "vault";
-    else if (CATACOMB_ZONES.has(zone.id)) underKind = "catacomb";
-    else if (SERVER_TUNNEL_ZONES.has(zone.id)) underKind = "server_under";
-    else if (CAVERN_ZONES.has(zone.id)) underKind = "cavern";
-    else if (SUBWAY_TUNNEL_ZONES.has(zone.id)) underKind = "subway";
+    if (!subBlocked) {
+      if (VAULT_ZONES.has(zone.id)) underKind = "vault";
+      else if (CATACOMB_ZONES.has(zone.id)) underKind = "catacomb";
+      else if (SERVER_TUNNEL_ZONES.has(zone.id)) underKind = "server_under";
+      else if (CAVERN_ZONES.has(zone.id)) underKind = "cavern";
+      else if (SUBWAY_TUNNEL_ZONES.has(zone.id)) underKind = "subway";
+    }
 
     const hasUnderground = underKind !== null;
     const underEntryStyle = hasUnderground
@@ -7364,8 +7584,891 @@
     };
   }
 
-  function getZoneVerticalPortalAnchors(baseZone) {
-    const spec = zoneSupportsVerticalScenes(baseZone);
+  // --- 24 AUTHENTIC CITY-SPECIFIC UNDERGROUND PASS ARCHITECTURAL PROFILES ---
+  function getUndergroundStyleProfile(zone, subDistrict = null) {
+    const baseId = zone && zone.parentZoneId !== undefined ? zone.parentZoneId : zone ? zone.id : 0;
+    const subObj = subDistrict && subDistrict.subDistrict ? subDistrict.subDistrict : subDistrict;
+    const subId = (subObj && subObj.id) || (zone && zone.subDistrictId) || "";
+    const subName = (subObj && (subObj.shortLabel || subObj.enName)) || (zone && zone.subDistrictName) || "";
+    const uTheme = (zone && zone.theme) || "";
+    const rawShort = subName || ((zone && zone.shortName) || "METRO").replace(/ B1.*$/i, "").trim();
+
+    if (uTheme === "under_vault" || baseId === 1) {
+      return {
+        archId: "swiss_gold_vault",
+        title: "PARADEPLATZ SWISS GOLD VAULT (B1)",
+        subtitle: "Armored Granite Bank Bullion Hall • Circular Vault Doors & Laser Grid",
+        badgeTag: "B1 GOLD VAULT",
+        agency: "SWISS BULLION VAULT",
+        signPrefix: "🏦 CH-VAULT",
+        portalStyle: "swiss_vault",
+        portalColor: "#ca8a04",
+        floorColor: "#1e293b",
+        floorTileCol: "#334155",
+        floorGridStyle: "granite",
+        wallBack: "#0f172a",
+        wallArchFill: "#1e293b",
+        wallTileCol: "#475569",
+        pillarCol: "#334155",
+        trimCol: "#eab308",
+        accentCol: "#fde047",
+        ceilingCol: "#090d16",
+        lightCol: "#fde047",
+        lightRgba: "rgba(250, 204, 21, 0.22)",
+        hasTracks: false,
+        detailKind: "vault",
+        stationLabel: "PARADEPLATZ • BULLION VAULT B1"
+      };
+    }
+    if (uTheme === "under_cavern" || [8, 78, 85, 144].includes(baseId)) {
+      const isTahoe = baseId === 144;
+      return {
+        archId: "alpine_ice_cavern",
+        title: isTahoe ? "SIERRA GRANITE ICE CAVERN (B1)" : "GLACIER ICE PALACE & CAVERN (B1)",
+        subtitle: isTahoe ? "Subterranean Sierra Crystal Mine & Timber Shaft" : "Carved Glacial Ice Vaults • Glowing Alpine Crystal Grotto",
+        badgeTag: "B1 ICE CAVERN",
+        agency: isTahoe ? "SIERRA GROTTO" : "GLACIER PALACE",
+        signPrefix: "❄️ CAVERN",
+        portalStyle: "cavern",
+        portalColor: "#0284c7",
+        floorColor: "#164e63",
+        floorTileCol: "#0e7490",
+        floorGridStyle: "ice",
+        wallBack: "#082f49",
+        wallArchFill: "#0c4a6e",
+        wallTileCol: "#38bdf8",
+        pillarCol: "#0369a1",
+        trimCol: "#7dd3fc",
+        accentCol: "#bae6fd",
+        ceilingCol: "#02182b",
+        lightCol: "#38bdf8",
+        lightRgba: "rgba(56, 189, 248, 0.26)",
+        hasTracks: false,
+        detailKind: "cavern",
+        stationLabel: `${rawShort} • ICE PALACE B1`
+      };
+    }
+    if (uTheme === "under_server" || [2, 11, 14, 43, 133].includes(baseId)) {
+      const isCern = baseId === 14;
+      return {
+        archId: isCern ? "cern_lhc" : "tech_server",
+        title: isCern ? "CERN LHC SUPERCONDUCTING RING (B1)" : `${rawShort} SUBTERRANEAN AI CONDUIT (B1)`,
+        subtitle: isCern ? "27km Large Hadron Collider Dipole Tunnel • 100m Underground" : "Liquid-Cooled Fiber Conduit & Quantum Compute Bunker",
+        badgeTag: isCern ? "B1 LHC RING" : "B1 AI TUNNEL",
+        agency: isCern ? "CERN LHC-27KM" : "FIBER CORE",
+        signPrefix: isCern ? "⚛️ LHC" : "⚡ CORE",
+        portalStyle: "tech_hatch",
+        portalColor: "#0284c7",
+        floorColor: "#0f172a",
+        floorTileCol: "#1e293b",
+        floorGridStyle: "tech_grid",
+        wallBack: "#020617",
+        wallArchFill: "#0f172a",
+        wallTileCol: isCern ? "#1d4ed8" : "#0e7490",
+        pillarCol: "#1e293b",
+        trimCol: isCern ? "#facc15" : "#22d3ee",
+        accentCol: isCern ? "#38bdf8" : "#4ade80",
+        ceilingCol: "#020617",
+        lightCol: "#22d3ee",
+        lightRgba: "rgba(34, 211, 238, 0.24)",
+        hasTracks: false,
+        detailKind: isCern ? "cern_lhc" : "server",
+        stationLabel: isCern ? "CERN • LHC SECTOR 4–5 (-100M)" : `${rawShort} • AI COMPUTE B1`
+      };
+    }
+    if (uTheme === "under_catacomb" || [21, 40, 111, 123].includes(baseId)) {
+      if (baseId === 21) {
+        return {
+          archId: "paris_catacomb",
+          title: "CATACOMBES DE PARIS & MÉTRO PASS (B1)",
+          subtitle: "Lutetian Limestone Quarries • Hector Guimard Art Nouveau Entry",
+          badgeTag: "B1 CATACOMBES",
+          agency: "MÉTROPOLITAIN / CATACOMBES",
+          signPrefix: "⚜️ PARIS",
+          portalStyle: "paris_guimard",
+          portalColor: "#15803d",
+          floorColor: "#3f3a34",
+          floorTileCol: "#57534e",
+          floorGridStyle: "cobble_stone",
+          wallBack: "#292524",
+          wallArchFill: "#44403c",
+          wallTileCol: "#d6c7ae",
+          pillarCol: "#78716c",
+          trimCol: "#b45309",
+          accentCol: "#fb923c",
+          ceilingCol: "#1c1917",
+          lightCol: "#fb923c",
+          lightRgba: "rgba(251, 146, 60, 0.24)",
+          hasTracks: false,
+          detailKind: "paris_catacomb",
+          stationLabel: "ARRÊTE! CATACOMBES DE PARIS"
+        };
+      }
+      if (baseId === 111) {
+        return {
+          archId: "rome_catacomb",
+          title: "ROMA SOTTERRANEA • ROMAN CATACOMBS (B1)",
+          subtitle: "Ancient Travertine & Opus Latericium Red-Brick Arches",
+          badgeTag: "B1 CATACOMBE",
+          agency: "ROMA SOTTERRANEA",
+          signPrefix: "🏛️ SPQR",
+          portalStyle: "stone_arch",
+          portalColor: "#9a3412",
+          floorColor: "#44342b",
+          floorTileCol: "#6b4f3f",
+          floorGridStyle: "roman_mosaic",
+          wallBack: "#2d1d16",
+          wallArchFill: "#4a2c20",
+          wallTileCol: "#b45309",
+          pillarCol: "#7c2d12",
+          trimCol: "#f59e0b",
+          accentCol: "#fde68a",
+          ceilingCol: "#1c120d",
+          lightCol: "#f59e0b",
+          lightRgba: "rgba(245, 158, 11, 0.24)",
+          hasTracks: false,
+          detailKind: "rome_catacomb",
+          stationLabel: "ROMA SOTTERRANEA • VIA APPIA B1"
+        };
+      }
+      if (baseId === 123) {
+        return {
+          archId: "vienna_catacomb",
+          title: "WIEN STEPHANSDOM & HOFBURG VAULTS (B1)",
+          subtitle: "Imperial Baroque Vaulted Brick Cellars & Danube Passage",
+          badgeTag: "B1 KATAKOMBEN",
+          agency: "WIENER KATAKOMBEN",
+          signPrefix: "👑 WIEN",
+          portalStyle: "stone_arch",
+          portalColor: "#92400e",
+          floorColor: "#332c27",
+          floorTileCol: "#574b42",
+          floorGridStyle: "cobble_stone",
+          wallBack: "#231e1b",
+          wallArchFill: "#3b322b",
+          wallTileCol: "#a16207",
+          pillarCol: "#57534e",
+          trimCol: "#eab308",
+          accentCol: "#fef08a",
+          ceilingCol: "#14110f",
+          lightCol: "#fbbf24",
+          lightRgba: "rgba(251, 191, 36, 0.22)",
+          hasTracks: false,
+          detailKind: "vienna_catacomb",
+          stationLabel: "WIEN • STEPHANSDOM GEWÖLBE B1"
+        };
+      }
+      return {
+        archId: "zurich_crypt",
+        title: "GROSSMÜNSTER ROMANESQUE CRYPT (B1)",
+        subtitle: "12th-Century Medieval Sandstone Crypt & Limmat Passage",
+        badgeTag: "B1 KRYPTA",
+        agency: "ZÜRICH KRYPTA",
+        signPrefix: "⛪ ZH",
+        portalStyle: "stone_arch",
+        portalColor: "#78350f",
+        floorColor: "#33302c",
+        floorTileCol: "#524c44",
+        floorGridStyle: "cobble_stone",
+        wallBack: "#1c1917",
+        wallArchFill: "#332e29",
+        wallTileCol: "#78716c",
+        pillarCol: "#57534e",
+        trimCol: "#d97706",
+        accentCol: "#fed7aa",
+        ceilingCol: "#12100e",
+        lightCol: "#fb923c",
+        lightRgba: "rgba(251, 146, 60, 0.22)",
+        hasTracks: false,
+        detailKind: "catacomb",
+        stationLabel: "GROSSMÜNSTER • KRYPTA B1"
+      };
+    }
+
+    // --- CITY-SPECIFIC SUBWAY / UNDERGROUND CONCOURSE & SHOPPING PASSES (EACH UNIQUE TO ITS REAL CITY!) ---
+    if (baseId === 36) {
+      return {
+        archId: "london_tube",
+        title: "LONDON UNDERGROUND • THE TUBE (B1)",
+        subtitle: "Deep-Bore Glazed Cream Ceramic Vaults • Mind The Gap",
+        badgeTag: "B1 TUBE",
+        agency: "UNDERGROUND",
+        signPrefix: "⭕",
+        portalStyle: "london_roundel",
+        portalColor: "#dc2626",
+        floorColor: "#334155",
+        floorTileCol: "#475569",
+        floorGridStyle: "terrazzo",
+        wallBack: "#1e293b",
+        wallArchFill: "#f1ebd8",
+        wallTileCol: "#e2d9c2",
+        pillarCol: "#7f1d1d",
+        trimCol: "#dc2626",
+        accentCol: "#1d4ed8",
+        ceilingCol: "#27272a",
+        lightCol: "#fef3c7",
+        lightRgba: "rgba(254, 243, 199, 0.20)",
+        hasTracks: true,
+        trainCol: "#dc2626",
+        trainStripe: "#1d4ed8",
+        detailKind: "london_tube",
+        stationLabel: `${rawShort} • MIND THE GAP`
+      };
+    }
+    if (baseId === 131) {
+      return {
+        archId: "nyc_mta",
+        title: "NYC MTA SUBWAY • EXPRESS CONCOURSE (B1)",
+        subtitle: "Riveted Green Steel I-Beams • White Subway Tile & Mosaic Bands",
+        badgeTag: "B1 SUBWAY",
+        agency: "MTA SUBWAY",
+        signPrefix: "Ⓜ️",
+        portalStyle: "nyc_globe",
+        portalColor: "#15803d",
+        floorColor: "#27272a",
+        floorTileCol: "#3f3f46",
+        floorGridStyle: "concrete",
+        wallBack: "#18181b",
+        wallArchFill: "#e2e8f0",
+        wallTileCol: "#cbd5e1",
+        pillarCol: "#14532d",
+        trimCol: "#18181b",
+        accentCol: "#facc15",
+        ceilingCol: "#18181b",
+        lightCol: "#fef9c3",
+        lightRgba: "rgba(254, 249, 195, 0.18)",
+        hasTracks: true,
+        trainCol: "#cbd5e1",
+        trainStripe: "#2563eb",
+        detailKind: "nyc_mta",
+        stationLabel: `${rawShort} • A C E / 1 2 3`
+      };
+    }
+    if (baseId === 118) {
+      return {
+        archId: "stockholm_art",
+        title: "STOCKHOLM TUNNELBANA • ART CAVE (B1)",
+        subtitle: "World's Longest Art Gallery • Painted Cobalt Bedrock Vaults",
+        badgeTag: "B1 T-BANA",
+        agency: "SL TUNNELBANA",
+        signPrefix: "🔵 T",
+        portalStyle: "nordic_t",
+        portalColor: "#0284c7",
+        floorColor: "#1e293b",
+        floorTileCol: "#334155",
+        floorGridStyle: "granite",
+        wallBack: "#0c2d57",
+        wallArchFill: "#1d4ed8",
+        wallTileCol: "#38bdf8",
+        pillarCol: "#1e3a8a",
+        trimCol: "#facc15",
+        accentCol: "#93c5fd",
+        ceilingCol: "#0a2140",
+        lightCol: "#bae6fd",
+        lightRgba: "rgba(125, 211, 252, 0.24)",
+        hasTracks: true,
+        trainCol: "#0284c7",
+        trainStripe: "#f8fafc",
+        detailKind: "stockholm_art",
+        stationLabel: "T-CENTRALEN • TUNNELBANA"
+      };
+    }
+    if (baseId === 26 || baseId === 155) {
+      const isOsaka = baseId === 155;
+      return {
+        archId: isOsaka ? "osaka_namba" : "tokyo_chikagai",
+        title: isOsaka ? "OSAKA NAMBA WALK • なんば地下街 (B1)" : "TOKYO CHIKAGAI • 東京地下街 & METRO (B1)",
+        subtitle: isOsaka ? "Kansai Neon Underground Shopping Arcade & Midosuji Line" : "Shinjuku/Shibuya Gleaming Terrazzo Arcade, Vending & Metro Gates",
+        badgeTag: isOsaka ? "B1 地下街" : "B1 地下街",
+        agency: isOsaka ? "OSAKA METRO" : "TOKYO METRO",
+        signPrefix: "出口",
+        portalStyle: "jp_metro",
+        portalColor: isOsaka ? "#dc2626" : "#0284c7",
+        floorColor: "#cbd5e1",
+        floorTileCol: "#e2e8f0",
+        floorGridStyle: "terrazzo",
+        wallBack: "#1e293b",
+        wallArchFill: isOsaka ? "#fef3c7" : "#f1f5f9",
+        wallTileCol: isOsaka ? "#fde68a" : "#e2e8f0",
+        pillarCol: isOsaka ? "#b91c1c" : "#0369a1",
+        trimCol: "#facc15",
+        accentCol: isOsaka ? "#ef4444" : "#38bdf8",
+        ceilingCol: "#334155",
+        lightCol: "#ffffff",
+        lightRgba: "rgba(255, 255, 255, 0.22)",
+        hasTracks: true,
+        trainCol: "#e2e8f0",
+        trainStripe: isOsaka ? "#dc2626" : "#f97316",
+        detailKind: isOsaka ? "osaka_namba" : "tokyo_chikagai",
+        stationLabel: isOsaka ? "なんばウォーク • NAMBA / UMEDA B1" : `${rawShort} • 出口 EXIT B12`
+      };
+    }
+    if (baseId === 156) {
+      return {
+        archId: "kyoto_porta",
+        title: "KYOTO PORTA • 京都地下街 & KARASUMA (B1)",
+        subtitle: "Cedar Timber Lattice, Stone Pavers & Warm Lantern Passage",
+        badgeTag: "B1 京都地下",
+        agency: "KYOTO SUBWAY",
+        signPrefix: "京",
+        portalStyle: "jp_metro",
+        portalColor: "#15803d",
+        floorColor: "#44403c",
+        floorTileCol: "#57534e",
+        floorGridStyle: "granite",
+        wallBack: "#292524",
+        wallArchFill: "#e7e5e4",
+        wallTileCol: "#78350f",
+        pillarCol: "#451a03",
+        trimCol: "#15803d",
+        accentCol: "#fde68a",
+        ceilingCol: "#1c1917",
+        lightCol: "#fef08a",
+        lightRgba: "rgba(254, 240, 138, 0.22)",
+        hasTracks: true,
+        trainCol: "#e2e8f0",
+        trainStripe: "#16a34a",
+        detailKind: "kyoto_porta",
+        stationLabel: "京都駅 PORTA • 烏丸線 KARASUMA"
+      };
+    }
+    if (baseId === 24) {
+      const yrdK = subObj && subObj.metroRegion === "HZ" ? "HZ" : subObj && subObj.metroRegion === "NB" ? "NB" : "SH";
+      const cityCn = yrdK === "HZ" ? "杭州地铁 HANGZHOU" : yrdK === "NB" ? "宁波地铁 NINGBO" : "上海地铁 SHANGHAI";
+      const lineAccent = yrdK === "HZ" ? "#e4004f" : yrdK === "NB" ? "#0284c7" : "#16a34a";
+      return {
+        archId: "shanghai_metro",
+        title: `${cityCn} • MODERN METRO CONCOURSE (B1)`,
+        subtitle: "Full-Height Glass Platform Screen Doors & Illuminated LED Strip Maps",
+        badgeTag: yrdK === "HZ" ? "B1 杭州地铁" : yrdK === "NB" ? "B1 宁波地铁" : "B1 上海地铁",
+        agency: cityCn,
+        signPrefix: "🚇",
+        portalStyle: "cn_metro",
+        portalColor: lineAccent,
+        floorColor: "#cbd5e1",
+        floorTileCol: "#e2e8f0",
+        floorGridStyle: "polished_marble",
+        wallBack: "#1e293b",
+        wallArchFill: "#f8fafc",
+        wallTileCol: "#cbd5e1",
+        pillarCol: "#475569",
+        trimCol: lineAccent,
+        accentCol: "#38bdf8",
+        ceilingCol: "#1e293b",
+        lightCol: "#f0f9ff",
+        lightRgba: "rgba(224, 242, 254, 0.24)",
+        hasTracks: true,
+        trainCol: "#f8fafc",
+        trainStripe: lineAccent,
+        detailKind: "china_psd",
+        stationLabel: `${rawShort} • ${cityCn} B1`
+      };
+    }
+    if (baseId === 124) {
+      return {
+        archId: "beijing_imperial",
+        title: "BEIJING SUBWAY • 北京地铁文化大厅 (B1)",
+        subtitle: "Imperial Crimson Columns, Carved Gold Reliefs & Bright Marble Hall",
+        badgeTag: "B1 北京地铁",
+        agency: "北京地铁 BJSUBWAY",
+        signPrefix: "🚇 京",
+        portalStyle: "cn_metro",
+        portalColor: "#b91c1c",
+        floorColor: "#d6d3d1",
+        floorTileCol: "#e7e5e4",
+        floorGridStyle: "polished_marble",
+        wallBack: "#450a0a",
+        wallArchFill: "#fef3c7",
+        wallTileCol: "#b91c1c",
+        pillarCol: "#991b1b",
+        trimCol: "#eab308",
+        accentCol: "#fde047",
+        ceilingCol: "#1c1917",
+        lightCol: "#fef3c7",
+        lightRgba: "rgba(254, 243, 199, 0.22)",
+        hasTracks: true,
+        trainCol: "#f8fafc",
+        trainStripe: "#dc2626",
+        detailKind: "beijing_imperial",
+        stationLabel: `${rawShort} • 北京地铁 B1`
+      };
+    }
+    if (baseId === 125) {
+      const hkCol = subId === "tsimshatsui" ? "#047857" : subId === "mongkok" ? "#b91c1c" : "#1d4ed8";
+      return {
+        archId: "hongkong_mtr",
+        title: "HONG KONG MTR • 港鐵地下大堂 (B1)",
+        subtitle: "Signature Single-Color Mosaic Tiles & Calligraphic Brushstroke Wall",
+        badgeTag: "B1 港鐵MTR",
+        agency: "港鐵 MTR",
+        signPrefix: "Ⓜ️ 港鐵",
+        portalStyle: "cn_metro",
+        portalColor: "#b91c1c",
+        floorColor: "#94a3b8",
+        floorTileCol: "#cbd5e1",
+        floorGridStyle: "terrazzo",
+        wallBack: "#0f172a",
+        wallArchFill: hkCol,
+        wallTileCol: hkCol,
+        pillarCol: "#e2e8f0",
+        trimCol: "#ffffff",
+        accentCol: "#f8fafc",
+        ceilingCol: "#1e293b",
+        lightCol: "#ffffff",
+        lightRgba: "rgba(255, 255, 255, 0.22)",
+        hasTracks: true,
+        trainCol: "#e2e8f0",
+        trainStripe: "#dc2626",
+        detailKind: "hongkong_mtr",
+        stationLabel: `中環 / ${rawShort} • 港鐵 MTR`
+      };
+    }
+    if (baseId === 39 || baseId === 157) {
+      const isBusan = baseId === 157;
+      return {
+        archId: isBusan ? "busan_seomyeon" : "seoul_mall",
+        title: isBusan ? "BUSAN SEOMYEON • 서면 지하상가 (B1)" : "SEOUL GANGNAM • 강남 지하상가 & METRO (B1)",
+        subtitle: "Bright Korean Underground Fashion Arcade, Neon Boutiques & PSD",
+        badgeTag: isBusan ? "B1 서면지하" : "B1 지하상가",
+        agency: isBusan ? "부산도시철도" : "서울교통공사",
+        signPrefix: "출구",
+        portalStyle: "kr_metro",
+        portalColor: isBusan ? "#f97316" : "#0284c7",
+        floorColor: "#cbd5e1",
+        floorTileCol: "#e2e8f0",
+        floorGridStyle: "polished_marble",
+        wallBack: "#1e293b",
+        wallArchFill: "#f8fafc",
+        wallTileCol: "#bae6fd",
+        pillarCol: isBusan ? "#ea580c" : "#0284c7",
+        trimCol: "#38bdf8",
+        accentCol: "#f472b6",
+        ceilingCol: "#1e293b",
+        lightCol: "#ffffff",
+        lightRgba: "rgba(240, 249, 255, 0.24)",
+        hasTracks: true,
+        trainCol: "#f1f5f9",
+        trainStripe: isBusan ? "#f97316" : "#16a34a",
+        detailKind: "korea_mall",
+        stationLabel: isBusan ? "서면 지하상가 • SEOMYEON B1" : `${rawShort} • 출구 EXIT B1`
+      };
+    }
+    if (baseId === 25) {
+      return {
+        archId: "singapore_mrt",
+        title: "SINGAPORE MRT • BIOPHILIC CONCOURSE (B1)",
+        subtitle: "Spotless White Marble, Living Fern Wall Panels & Glass PSD",
+        badgeTag: "B1 MRT",
+        agency: "SMRT SINGAPORE",
+        signPrefix: "🌿 MRT",
+        portalStyle: "cn_metro",
+        portalColor: "#15803d",
+        floorColor: "#e2e8f0",
+        floorTileCol: "#f1f5f9",
+        floorGridStyle: "polished_marble",
+        wallBack: "#0f172a",
+        wallArchFill: "#f8fafc",
+        wallTileCol: "#15803d",
+        pillarCol: "#334155",
+        trimCol: "#22c55e",
+        accentCol: "#4ade80",
+        ceilingCol: "#1e293b",
+        lightCol: "#ffffff",
+        lightRgba: "rgba(255, 255, 255, 0.22)",
+        hasTracks: true,
+        trainCol: "#f8fafc",
+        trainStripe: "#16a34a",
+        detailKind: "singapore_bio",
+        stationLabel: `${rawShort} • SINGAPORE MRT B1`
+      };
+    }
+    if (baseId === 130) {
+      return {
+        archId: "dubai_metro",
+        title: "DUBAI METRO • GOLDEN MASHRABIYA HALL (B1)",
+        subtitle: "Champagne-Gold Arabesque Lattice Arches & Travertine Marble",
+        badgeTag: "B1 DUBAI METRO",
+        agency: "RTA DUBAI METRO",
+        signPrefix: "✦ RTA",
+        portalStyle: "dubai_gold",
+        portalColor: "#ca8a04",
+        floorColor: "#e7dbc5",
+        floorTileCol: "#f5efe0",
+        floorGridStyle: "polished_marble",
+        wallBack: "#1e293b",
+        wallArchFill: "#f5e6c8",
+        wallTileCol: "#ca8a04",
+        pillarCol: "#b45309",
+        trimCol: "#facc15",
+        accentCol: "#06b6d4",
+        ceilingCol: "#0c4a6e",
+        lightCol: "#fef3c7",
+        lightRgba: "rgba(254, 243, 199, 0.24)",
+        hasTracks: true,
+        trainCol: "#f8fafc",
+        trainStripe: "#06b6d4",
+        detailKind: "dubai_mashrabiya",
+        stationLabel: `${rawShort} • RTA METRO B1`
+      };
+    }
+    if (baseId === 113) {
+      return {
+        archId: "berlin_ubahn",
+        title: "BERLIN U-BAHN • ALEXANDERPLATZ PASSAGE (B1)",
+        subtitle: "Iconic Canary-Yellow Glazed Tiles, Iron Pillars & BVG U-Bahn",
+        badgeTag: "B1 U-BAHN",
+        agency: "BVG U-BAHN",
+        signPrefix: "🟦 U",
+        portalStyle: "german_ubahn",
+        portalColor: "#1d4ed8",
+        floorColor: "#334155",
+        floorTileCol: "#475569",
+        floorGridStyle: "concrete",
+        wallBack: "#1e293b",
+        wallArchFill: "#facc15",
+        wallTileCol: "#eab308",
+        pillarCol: "#3f6212",
+        trimCol: "#0f172a",
+        accentCol: "#fde047",
+        ceilingCol: "#1e293b",
+        lightCol: "#fef9c3",
+        lightRgba: "rgba(254, 249, 195, 0.22)",
+        hasTracks: true,
+        trainCol: "#facc15",
+        trainStripe: "#0f172a",
+        detailKind: "berlin_ubahn",
+        stationLabel: `${rawShort} • U2 / U5 / U8`
+      };
+    }
+    if (baseId === 35) {
+      return {
+        archId: "munich_ubahn",
+        title: "MÜNCHEN MVG U-BAHN • MARIENPLATZ (B1)",
+        subtitle: "Vivid Cobalt-Blue & Signal-Orange Enamel Panels • Giant Dome Lamps",
+        badgeTag: "B1 U-BAHN",
+        agency: "MVG MÜNCHEN",
+        signPrefix: "🟦 U",
+        portalStyle: "german_ubahn",
+        portalColor: "#1d4ed8",
+        floorColor: "#334155",
+        floorTileCol: "#475569",
+        floorGridStyle: "terrazzo",
+        wallBack: "#0f172a",
+        wallArchFill: "#ea580c",
+        wallTileCol: "#1d4ed8",
+        pillarCol: "#1e3a8a",
+        trimCol: "#f97316",
+        accentCol: "#38bdf8",
+        ceilingCol: "#0f172a",
+        lightCol: "#fb923c",
+        lightRgba: "rgba(251, 146, 60, 0.24)",
+        hasTracks: true,
+        trainCol: "#1d4ed8",
+        trainStripe: "#f8fafc",
+        detailKind: "munich_ubahn",
+        stationLabel: "MARIENPLATZ • U3 / U6"
+      };
+    }
+    if (baseId === 154) {
+      return {
+        archId: "frankfurt_bebene",
+        title: "FRANKFURT HAUPTWACHE • B-EBENE (B1)",
+        subtitle: "Financial Hub Subterranean Shopping Concourse • U-Bahn & S-Bahn",
+        badgeTag: "B1 B-EBENE",
+        agency: "RMV U/S-BAHN",
+        signPrefix: "🟦 U/S",
+        portalStyle: "german_ubahn",
+        portalColor: "#1d4ed8",
+        floorColor: "#94a3b8",
+        floorTileCol: "#cbd5e1",
+        floorGridStyle: "granite",
+        wallBack: "#1e293b",
+        wallArchFill: "#e2e8f0",
+        wallTileCol: "#64748b",
+        pillarCol: "#334155",
+        trimCol: "#15803d",
+        accentCol: "#38bdf8",
+        ceilingCol: "#1e293b",
+        lightCol: "#f8fafc",
+        lightRgba: "rgba(241, 245, 249, 0.22)",
+        hasTracks: true,
+        trainCol: "#0d9488",
+        trainStripe: "#f8fafc",
+        detailKind: "frankfurt_bebene",
+        stationLabel: "HAUPTWACHE • B-EBENE U/S"
+      };
+    }
+    if (baseId === 116) {
+      return {
+        archId: "lisbon_azulejo",
+        title: "METRO DE LISBOA • AZULEJO GALLERY (B1)",
+        subtitle: "Hand-Painted Cobalt-Blue Ceramic Tile Murals & Vaulted Arches",
+        badgeTag: "B1 METRO",
+        agency: "METRO LISBOA",
+        signPrefix: "Ⓜ️",
+        portalStyle: "azulejo",
+        portalColor: "#0284c7",
+        floorColor: "#cbd5e1",
+        floorTileCol: "#e2e8f0",
+        floorGridStyle: "granite",
+        wallBack: "#1e3a8a",
+        wallArchFill: "#eff6ff",
+        wallTileCol: "#1d4ed8",
+        pillarCol: "#1e40af",
+        trimCol: "#38bdf8",
+        accentCol: "#facc15",
+        ceilingCol: "#1e293b",
+        lightCol: "#f0f9ff",
+        lightRgba: "rgba(186, 230, 253, 0.22)",
+        hasTracks: true,
+        trainCol: "#e2e8f0",
+        trainStripe: "#dc2626",
+        detailKind: "lisbon_azulejo",
+        stationLabel: "BAIXA-CHIADO • AZULEJO B1"
+      };
+    }
+    if ([117, 119, 122].includes(baseId)) {
+      const isHel = baseId === 122;
+      const isCph = baseId === 119;
+      return {
+        archId: "nordic_metro",
+        title: isHel ? "HELSINKI METRO • KAMPPI GRANITE HALL (B1)" : isCph ? "KØBENHAVN METRO • DAYLIGHT PRISM (B1)" : "OSLO T-BANE • NATIONALTHEATRET (B1)",
+        subtitle: isHel ? "Deep Carved Finnish Granite & Vivid Orange Metro Accents" : isCph ? "Scandinavian Glass Skylight Shafts & Concrete Minimalism" : "Nordic Birch-Slat Ceilings & Carved Granite Concourse",
+        badgeTag: isHel ? "B1 METRO" : isCph ? "B1 METRO" : "B1 T-BANE",
+        agency: isHel ? "HSL METRO" : isCph ? "CPH METRO" : "RUTER T-BANE",
+        signPrefix: isHel ? "🟧 M" : isCph ? "Ⓜ️" : "🔵 T",
+        portalStyle: isHel ? "helsinki_m" : "nordic_t",
+        portalColor: isHel ? "#ea580c" : "#0284c7",
+        floorColor: "#94a3b8",
+        floorTileCol: "#cbd5e1",
+        floorGridStyle: "granite",
+        wallBack: "#1e293b",
+        wallArchFill: isCph ? "#f1f5f9" : "#d6d3d1",
+        wallTileCol: isHel ? "#ea580c" : "#64748b",
+        pillarCol: "#475569",
+        trimCol: isHel ? "#f97316" : "#38bdf8",
+        accentCol: isHel ? "#fb923c" : "#bae6fd",
+        ceilingCol: isCph ? "#334155" : "#1e293b",
+        lightCol: "#f8fafc",
+        lightRgba: "rgba(224, 242, 254, 0.26)",
+        hasTracks: true,
+        trainCol: isHel ? "#f97316" : "#e2e8f0",
+        trainStripe: isHel ? "#0f172a" : "#0284c7",
+        detailKind: isCph ? "cph_skylight" : "nordic_granite",
+        stationLabel: isHel ? "RAUTATIENTORI • HSL METRO" : isCph ? "KONGENS NYTORV • CPH METRO" : "OSLO S / NATIONALTHEATRET T"
+      };
+    }
+    if ([22, 134, 150, 151].includes(baseId)) {
+      return {
+        archId: "sf_bart",
+        title: `SF BAY BART • ${rawShort} UNDERGROUND (B1)`,
+        subtitle: "1970s Coffered Brutalist Concrete Ceiling & Travertine Concourse",
+        badgeTag: "B1 BART",
+        agency: "BART / MUNI",
+        signPrefix: "🚆 BART",
+        portalStyle: "bart",
+        portalColor: "#0284c7",
+        floorColor: "#57534e",
+        floorTileCol: "#78716c",
+        floorGridStyle: "concrete",
+        wallBack: "#292524",
+        wallArchFill: "#d6c7b2",
+        wallTileCol: "#a8a29e",
+        pillarCol: "#57534e",
+        trimCol: "#0ea5e9",
+        accentCol: "#38bdf8",
+        ceilingCol: "#1c1917",
+        lightCol: "#fde68a",
+        lightRgba: "rgba(253, 230, 138, 0.20)",
+        hasTracks: true,
+        trainCol: "#e2e8f0",
+        trainStripe: "#0ea5e9",
+        detailKind: "sf_bart",
+        stationLabel: `${rawShort} • BART STATION B1`
+      };
+    }
+    if (baseId === 37 || baseId === 38) {
+      const isVan = baseId === 38;
+      return {
+        archId: isVan ? "vancouver_skytrain" : "toronto_path",
+        title: isVan ? "VANCOUVER CANADA LINE & PACIFIC CENTRE (B1)" : "TORONTO PATH & TTC SUBWAY (B1)",
+        subtitle: isVan ? "Pacific Cedar Acoustic Soffit & Glass Waterfront Concourse" : "Iconic Vitrolite Cream Tiles, TTC Red Chevron & PATH Pedestrian City",
+        badgeTag: isVan ? "B1 CANADA LINE" : "B1 PATH / TTC",
+        agency: isVan ? "TRANSLINK" : "TTC / PATH",
+        signPrefix: isVan ? "🚆" : "🍁 TTC",
+        portalStyle: isVan ? "cn_metro" : "ttc_path",
+        portalColor: isVan ? "#0284c7" : "#dc2626",
+        floorColor: "#cbd5e1",
+        floorTileCol: "#e2e8f0",
+        floorGridStyle: "terrazzo",
+        wallBack: "#1e293b",
+        wallArchFill: isVan ? "#e2e8f0" : "#ecfdf5",
+        wallTileCol: isVan ? "#92400e" : "#a7f3d0",
+        pillarCol: isVan ? "#78350f" : "#991b1b",
+        trimCol: isVan ? "#0284c7" : "#dc2626",
+        accentCol: isVan ? "#38bdf8" : "#f87171",
+        ceilingCol: "#1e293b",
+        lightCol: "#ffffff",
+        lightRgba: "rgba(241, 245, 249, 0.22)",
+        hasTracks: true,
+        trainCol: "#e2e8f0",
+        trainStripe: isVan ? "#0284c7" : "#dc2626",
+        detailKind: isVan ? "nordic_granite" : "toronto_ttc",
+        stationLabel: isVan ? "WATERFRONT • CANADA LINE B1" : "UNION • TTC / PATH B1"
+      };
+    }
+    if ([0, 4, 10, 13, 28, 31, 45, 52, 106].includes(baseId)) {
+      const isLaus = baseId === 52 || baseId === 106;
+      return {
+        archId: "zurich_shopville",
+        title: baseId === 0 ? "ZÜRICH HB • SHOPVILLE & S-BAHN (B1)" : isLaus ? "LAUSANNE MÉTRO M2 • UNDERGROUND (B1)" : `${rawShort} • SBB UNTERFÜHRUNG (B1)`,
+        subtitle: baseId === 0 ? "Swiss Jura Granite Shopping Passage, Mondaine Clocks & S-Bahn Tracks" : "Precision Swiss Railway Underpass, Blue SBB Signage & Boutiques",
+        badgeTag: baseId === 0 ? "B1 SHOPVILLE" : isLaus ? "B1 MÉTRO M2" : "B1 SBB PASS",
+        agency: isLaus ? "TL MÉTRO M2" : "SBB CFF FFS",
+        signPrefix: "🇨🇭 SBB",
+        portalStyle: "swiss_sbb",
+        portalColor: "#005bbb",
+        floorColor: "#94a3b8",
+        floorTileCol: "#cbd5e1",
+        floorGridStyle: "granite",
+        wallBack: "#1e293b",
+        wallArchFill: "#e2e8f0",
+        wallTileCol: "#cbd5e1",
+        pillarCol: "#334155",
+        trimCol: "#005bbb",
+        accentCol: "#dc2626",
+        ceilingCol: "#1e293b",
+        lightCol: "#ffffff",
+        lightRgba: "rgba(248, 250, 252, 0.22)",
+        hasTracks: true,
+        trainCol: "#f8fafc",
+        trainStripe: "#dc2626",
+        detailKind: "swiss_shopville",
+        stationLabel: baseId === 0 ? "SHOPVILLE • GLEIS 31–34" : `${rawShort} • SBB B1`
+      };
+    }
+
+    // Tailored European / Sydney Metro Concourse (Milan, Madrid, Barcelona, Amsterdam, Brussels, Sydney)
+    const isSyd = baseId === 27;
+    const isMil = baseId === 112;
+    const isSpa = baseId === 114 || baseId === 115;
+    return {
+      archId: isSyd ? "sydney_sandstone" : isMil ? "milan_albini" : "euro_metro",
+      title: `${rawShort} • UNDERGROUND METRO PASS (B1)`,
+      subtitle: isSyd ? "Warm Sydney Sandstone & Opal Metro Concourse" : isMil ? "Iconic Milanese Red-Handrail Albini Metro Design" : "European Vaulted Ceramic Metro Passage",
+      badgeTag: "B1 METRO",
+      agency: isSyd ? "SYDNEY METRO" : isMil ? "ATM MILANO" : isSpa ? "METRO" : "METRO",
+      signPrefix: "Ⓜ️",
+      portalStyle: "euro_metro",
+      portalColor: isMil ? "#dc2626" : isSyd ? "#0284c7" : "#1d4ed8",
+      floorColor: isSyd ? "#a89274" : "#475569",
+      floorTileCol: isSyd ? "#cbb89d" : "#64748b",
+      floorGridStyle: "terrazzo",
+      wallBack: "#1e293b",
+      wallArchFill: isSyd ? "#e8dcc4" : "#e2e8f0",
+      wallTileCol: isMil ? "#dc2626" : isSpa ? "#eab308" : "#94a3b8",
+      pillarCol: isMil ? "#991b1b" : "#334155",
+      trimCol: isMil ? "#ef4444" : "#38bdf8",
+      accentCol: "#fde047",
+      ceilingCol: "#0f172a",
+      lightCol: "#fef9c3",
+      lightRgba: "rgba(254, 249, 195, 0.20)",
+      hasTracks: true,
+      trainCol: "#f1f5f9",
+      trainStripe: isMil ? "#dc2626" : "#0284c7",
+      detailKind: isMil ? "milan_albini" : "euro_metro",
+      stationLabel: `${rawShort} • METRO B1`
+    };
+  }
+
+  // --- CITY-SPECIFIC ROOFTOP, SKYBRIDGE & ALPINE RIDGE ARCHITECTURAL PROFILES ---
+  function getRooftopStyleProfile(zone, subDistrict = null) {
+    const baseId = zone && zone.parentZoneId !== undefined ? zone.parentZoneId : zone ? zone.id : 0;
+    const uTheme = (zone && zone.theme) || "upper_rooftop";
+    const subObj = subDistrict && subDistrict.subDistrict ? subDistrict.subDistrict : subDistrict;
+    const subName = (subObj && (subObj.shortLabel || subObj.enName)) || (zone && zone.subDistrictName) || "";
+    const cityName = (zone && zone.city) || "CITY";
+
+    if (uTheme === "upper_ridge") {
+      return {
+        styleId: "alpine_ridge",
+        deckColor: "#6b665e",
+        deckAccent: "#8c857b",
+        deckPattern: "granite_trail",
+        parapetCol: "#78350f",
+        railCol: "#b45309",
+        skylineKind: "alps_peaks",
+        featureKind: "alpine_ridge",
+        cityTag: subName || cityName
+      };
+    }
+    if (uTheme === "upper_skybridge") {
+      return {
+        styleId: "tech_skybridge",
+        deckColor: "#334155",
+        deckAccent: "#38bdf8",
+        deckPattern: "glass_steel",
+        parapetCol: "#0f172a",
+        railCol: "#38bdf8",
+        skylineKind: "tech_campus",
+        featureKind: "tech_skybridge",
+        cityTag: subName || cityName
+      };
+    }
+    if ([131, 37, 38].includes(baseId)) {
+      return {
+        styleId: "nyc_watertower",
+        deckColor: "#475569",
+        deckAccent: "#64748b",
+        deckPattern: "tar_gravel",
+        parapetCol: "#7f1d1d",
+        railCol: "#94a3b8",
+        skylineKind: baseId === 131 ? "nyc" : baseId === 37 ? "toronto" : "vancouver",
+        featureKind: "watertower_brick",
+        cityTag: subName || cityName
+      };
+    }
+    if ([25, 130, 27, 158].includes(baseId)) {
+      return {
+        styleId: "tropical_skygarden",
+        deckColor: "#927656",
+        deckAccent: "#15803d",
+        deckPattern: "teak_garden",
+        parapetCol: "#334155",
+        railCol: "#7dd3fc",
+        skylineKind: baseId === 25 ? "singapore" : baseId === 130 ? "dubai" : baseId === 27 ? "sydney" : "hawaii",
+        featureKind: "skygarden_pool",
+        cityTag: subName || cityName
+      };
+    }
+    if ([24, 26, 39, 124, 125, 155, 157].includes(baseId)) {
+      return {
+        styleId: "asian_neon_helipad",
+        deckColor: "#4b5563",
+        deckAccent: "#10b981",
+        deckPattern: "waterproof_concrete",
+        parapetCol: "#334155",
+        railCol: "#cbd5e1",
+        skylineKind: baseId === 24 ? "shanghai" : baseId === 26 || baseId === 155 ? "tokyo" : baseId === 125 ? "hongkong" : baseId === 39 || baseId === 157 ? "seoul" : "beijing",
+        featureKind: "neon_helipad",
+        cityTag: subName || cityName
+      };
+    }
+    return {
+      styleId: "euro_mansard_terrace",
+      deckColor: "#64748b",
+      deckAccent: "#94a3b8",
+      deckPattern: "zinc_terrace",
+      parapetCol: "#cbd5e1",
+      railCol: "#334155",
+      skylineKind: baseId === 21 ? "paris" : baseId === 36 ? "london" : baseId === 156 ? "kyoto" : "swiss_euro",
+      featureKind: "euro_terrace",
+      cityTag: subName || cityName
+    };
+  }
+
+  function getZoneVerticalPortalAnchors(baseZone, subDistrict = null) {
+    const spec = zoneSupportsVerticalScenes(baseZone, subDistrict);
     if (!baseZone || (!spec.hasUpper && !spec.hasUnderground)) {
       return { spec, upX: null, downX: null, upZ: 458, downZ: 468 };
     }
@@ -7406,11 +8509,16 @@
     return { spec, upX, downX, upZ, downZ };
   }
 
-  function buildSubLevelZone(baseZone, verticalLevel) {
+  function buildSubLevelZone(baseZone, verticalLevel, subDistrict = null) {
     if (!baseZone || !verticalLevel) return baseZone;
-    const spec = zoneSupportsVerticalScenes(baseZone);
+    const spec = zoneSupportsVerticalScenes(baseZone, subDistrict);
     if (verticalLevel > 0 && !spec.hasUpper) return baseZone;
     if (verticalLevel < 0 && !spec.hasUnderground) return baseZone;
+
+    const subObj = subDistrict && subDistrict.subDistrict ? subDistrict.subDistrict : subDistrict;
+    const subDistrictId = (subObj && subObj.id) || null;
+    const subDistrictName = (subObj && (subObj.shortLabel || subObj.enName)) || null;
+    const placeLabel = subDistrictName ? `${subDistrictName}` : baseZone.shortName;
 
     const subWidth = Math.max(1920, Math.min(2400, Math.round((baseZone.width || 2200) * 0.85)));
     const checkNeighbor = (nId) => {
@@ -7455,23 +8563,36 @@
         }
       }[spec.upperKind || "rooftop"];
 
+      const draftUp = {
+        ...baseZone,
+        verticalLevel: 1,
+        parentZoneId: baseZone.id,
+        subDistrictId,
+        subDistrictName,
+        theme: upperMeta.theme
+      };
+      const roofProfile = getRooftopStyleProfile(draftUp, subObj);
+
       return {
         ...baseZone,
         verticalLevel: 1,
         parentZoneId: baseZone.id,
+        subDistrictId,
+        subDistrictName,
+        roofProfile,
         isSubScene: true,
         isUpperFloor: true,
         isUnderground: false,
         width: subWidth,
-        name: `${baseZone.shortName} • ${upperMeta.titleSuffix}`,
-        shortName: `${baseZone.shortName} ${upperMeta.tag}`,
+        name: `${placeLabel} • ${upperMeta.titleSuffix}`,
+        shortName: `${placeLabel} ${upperMeta.tag}`,
         subtitle: upperMeta.subtitle,
         theme: upperMeta.theme,
         parentTheme: baseZone.theme,
         skyTop: upperMeta.skyTop,
         skyBottom: upperMeta.skyBottom,
-        streetColor: upperMeta.streetColor,
-        sidewalkColor: upperMeta.sidewalkColor,
+        streetColor: roofProfile.deckColor || upperMeta.streetColor,
+        sidewalkColor: roofProfile.deckAccent || upperMeta.sidewalkColor,
         hasSwimmableLake: false,
         isIndoorPool: false,
         isSkiZone: false,
@@ -7544,23 +8665,36 @@
       }
     }[spec.underKind || "subway"];
 
+    const draftUnder = {
+      ...baseZone,
+      verticalLevel: -1,
+      parentZoneId: baseZone.id,
+      subDistrictId,
+      subDistrictName,
+      theme: underMeta.theme
+    };
+    const underProfile = getUndergroundStyleProfile(draftUnder, subObj);
+
     return {
       ...baseZone,
       verticalLevel: -1,
       parentZoneId: baseZone.id,
+      subDistrictId,
+      subDistrictName,
+      underProfile,
       isSubScene: true,
       isUpperFloor: false,
       isUnderground: true,
       width: subWidth,
-      name: `${baseZone.shortName} • ${underMeta.titleSuffix}`,
-      shortName: `${baseZone.shortName} ${underMeta.tag}`,
-      subtitle: underMeta.subtitle,
+      name: underProfile.title || `${placeLabel} • ${underMeta.titleSuffix}`,
+      shortName: `${placeLabel} ${underProfile.badgeTag || underMeta.tag}`,
+      subtitle: underProfile.subtitle || underMeta.subtitle,
       theme: underMeta.theme,
       parentTheme: baseZone.theme,
-      skyTop: underMeta.skyTop,
-      skyBottom: underMeta.skyBottom,
-      streetColor: underMeta.streetColor,
-      sidewalkColor: underMeta.sidewalkColor,
+      skyTop: underProfile.ceilingCol || underMeta.skyTop,
+      skyBottom: underProfile.wallBack || underMeta.skyBottom,
+      streetColor: underProfile.floorColor || underMeta.streetColor,
+      sidewalkColor: underProfile.floorTileCol || underMeta.sidewalkColor,
       hasSwimmableLake: false,
       isIndoorPool: false,
       isSkiZone: false,
@@ -7580,10 +8714,10 @@
     };
   }
 
-  function getZoneVerticalPortals(zone) {
+  function getZoneVerticalPortals(zone, subDistrict = null) {
     if (!zone) return [];
     const baseZone = ZONES[zone.parentZoneId !== undefined ? zone.parentZoneId : zone.id] || zone;
-    const { spec, upX, downX, upZ, downZ } = getZoneVerticalPortalAnchors(baseZone);
+    const { spec, upX, downX, upZ, downZ } = getZoneVerticalPortalAnchors(baseZone, subDistrict);
     const vLvl = zone.verticalLevel || 0;
     const portals = [];
     const subWidth = Math.max(1920, Math.min(2400, Math.round((baseZone.width || 2200) * 0.85)));
@@ -7613,8 +8747,10 @@
         });
       }
       if (spec.hasUnderground && downX !== null) {
+        const uProf = getUndergroundStyleProfile(baseZone, subDistrict);
         const downLabel =
-          spec.underKind === "vault"
+          (uProf && uProf.badgeTag) ||
+          (spec.underKind === "vault"
             ? "B1 VAULT"
             : spec.underKind === "catacomb"
             ? "B1 CATACOMBS"
@@ -7622,11 +8758,14 @@
             ? "B1 AI TUNNEL"
             : spec.underKind === "cavern"
             ? "B1 CAVERN"
-            : "B1 SUBWAY";
+            : "B1 SUBWAY");
         portals.push({
           id: `vport_down_${baseZone.id}`,
           dir: "down",
           style: spec.underEntryStyle || "stairs",
+          portalStyle: (uProf && uProf.portalStyle) || "euro_metro",
+          portalColor: (uProf && uProf.portalColor) || "#92400e",
+          signPrefix: (uProf && uProf.signPrefix) || "Ⓜ️",
           targetLevel: -1,
           x: downX,
           z: downZ,
@@ -7641,11 +8780,16 @@
     } else if (vLvl > 0 && upX !== null) {
       const retX = mapToSubX(upX);
       const isLadder = spec.upperEntryStyle === "ladder";
+      const rProf = zone.roofProfile || getRooftopStyleProfile(zone, subDistrict);
       portals.push({
         id: `vport_ret_down_${baseZone.id}`,
         dir: "down",
         style: isLadder ? "manhole" : "stairs",
         isRoofHatch: isLadder,
+        isRoofReturn: true,
+        fromLevel: 1,
+        roofStyleId: (rProf && rProf.styleId) || "euro_mansard_terrace",
+        portalColor: (rProf && rProf.accentCol) || "#0284c7",
         targetLevel: 0,
         x: retX,
         z: isLadder ? 506 : 466,
@@ -7658,11 +8802,34 @@
     } else if (vLvl < 0 && downX !== null) {
       const retX = mapToSubX(downX);
       const isLadder = spec.underEntryStyle === "manhole";
+      const uProf = zone.underProfile || getUndergroundStyleProfile(baseZone, subDistrict);
+      const ctry = String(baseZone.country || "CH").toUpperCase();
+      const exitSign =
+        ctry === "CN" || ctry === "HK" || ctry === "JP"
+          ? "出口 EXIT 1F"
+          : ctry === "KR"
+          ? "출구 EXIT 1F"
+          : ctry === "FR"
+          ? "SORTIE 1F"
+          : ctry === "DE" || ctry === "AT" || ctry === "CH"
+          ? "AUSGANG 1F"
+          : ctry === "GB"
+          ? "WAY OUT 1F"
+          : ctry === "IT"
+          ? "USCITA 1F"
+          : ctry === "ES"
+          ? "SALIDA 1F"
+          : "EXIT 1F";
       portals.push({
         id: `vport_ret_up_${baseZone.id}`,
         dir: "up",
         style: isLadder ? "ladder" : "stairs",
         isUnderExit: true,
+        fromLevel: -1,
+        underDetailKind: (uProf && uProf.detailKind) || "euro_metro",
+        hasEscalator: Boolean(uProf && uProf.hasTracks),
+        portalColor: (uProf && uProf.portalColor) || "#0369a1",
+        exitSign,
         targetLevel: 0,
         x: retX,
         z: 458,
@@ -8203,37 +9370,29 @@
       const isUp = (zone.verticalLevel || 0) > 0;
       const portals = getZoneVerticalPortals(zone);
       const pBlocked = portals.map((pt) => pt.x);
-      const findSubX = (preferred, minGap = 155) => {
-        for (const off of [0, 140, -140, 260, -260, 380, -380]) {
-          const cand = Math.max(220, Math.min(zone.width - 220, preferred + off));
+      const findSubX = (preferred, minGap = 175) => {
+        for (const off of [0, 160, -160, 290, -290, 420, -420]) {
+          const cand = Math.max(240, Math.min(zone.width - 240, preferred + off));
           if (pBlocked.every((bx) => Math.abs(cand - bx) >= minGap)) return cand;
         }
-        return Math.max(220, Math.min(zone.width - 220, preferred));
+        return Math.max(240, Math.min(zone.width - 240, preferred));
       };
-      const sp1 = findSubX(Math.round(zone.width * 0.25), 145);
-      const sp2 = findSubX(Math.round(zone.width * 0.74), 145);
-      const ch1 = findSubX(Math.round(zone.width * 0.84), 155);
-      const ch2 = findSubX(Math.round(zone.width * 0.16), 155);
-      const mb1 = findSubX(Math.round(zone.width * 0.48), 140);
-      const pStyle = isUp ? "tech_pod" : "cargo_pallet";
+      const ch1 = findSubX(Math.round(zone.width * 0.84), 175);
+      const ch2 = findSubX(Math.round(zone.width * 0.18), 175);
+      const mb1 = findSubX(Math.round(zone.width * 0.52), 170);
       const tag = isUp ? "up" : "sub";
+      // ZERO random blocky platforms or floating crates cluttering underground metro concourses or rooftop terraces!
+      // Keep only clean edge-aligned reward chests & 1 grounded Serendipity (?) box so the real architecture shines.
       return {
-        platforms: [
-          { id: `plat_${tag}_1_${zone.id}`, x: sp1, z: 530, w: 136, zHalf: 26, height: 52, style: pStyle },
-          { id: `plat_${tag}_2_${zone.id}`, x: sp2, z: 590, w: 136, zHalf: 26, height: 52, style: pStyle }
-        ],
+        platforms: [],
         ladders: [],
         chests: [
-          { id: `chest_${tag}_1_${zone.id}`, x: ch1, z: 520, y: 0, rewardChf: isUp ? 210 : 240, rewardHp: 70, rewardMp: 60 },
-          { id: `chest_${tag}_2_${zone.id}`, x: ch2, z: 575, y: 0, rewardChf: isUp ? 175 : 195, rewardHp: 60, rewardMp: 50 }
+          { id: `chest_${tag}_1_${zone.id}`, x: ch1, z: 488, y: 0, rewardChf: isUp ? 210 : 240, rewardHp: 70, rewardMp: 60 },
+          { id: `chest_${tag}_2_${zone.id}`, x: ch2, z: 598, y: 0, rewardChf: isUp ? 175 : 195, rewardHp: 60, rewardMp: 50 }
         ],
-        crates: [
-          { x: Math.max(200, sp1 + 98), z: 584, y: 0, kind: isUp ? "tech_crate" : "barrel" },
-          { x: sp2, z: 590, y: 52, kind: isUp ? "tech_crate" : "crate" }
-        ],
+        crates: [],
         mysteryBoxes: [
-          { id: `mbox_${tag}_1_${zone.id}`, x: mb1, z: 560, y: 0, floating: false },
-          { id: `mbox_${tag}_2_${zone.id}`, x: sp1, z: 530, y: 0, floating: false }
+          { id: `mbox_${tag}_1_${zone.id}`, x: mb1, z: 548, y: 0, floating: false }
         ],
         hazardKind: null
       };
@@ -10957,7 +12116,10 @@
     getZoneEnemySquadPlan,
     getZoneOutfitVariant,
     getZoneVerticalLayout,
+    NO_UNDERGROUND_SUB_IDS,
     zoneSupportsVerticalScenes,
+    getUndergroundStyleProfile,
+    getRooftopStyleProfile,
     buildSubLevelZone,
     getZoneVerticalPortals,
     getTimeOfDayInfo,

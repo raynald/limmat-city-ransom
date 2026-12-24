@@ -2947,7 +2947,7 @@
         { id: "rautatientori", col: 3, row: 2, code: "CENTR", isPrimary: true, shortLabel: "HELSINKI CENTRAL", enName: "RAUTATIENTORI • CATHEDRAL", streets: { ew: "Kaivokatu", ns: "Mannerheimintie", stop: "Rautatientori HSL" }, stationLabel: "HELSINKI CENTRAL • I/P/M1/M2", metroLines: ["I_P", "M1", "M2", "T2", "T4"], water: null },
         { id: "kauppatori", col: 4, row: 3, code: "HARB", shortLabel: "MARKET SQ • SENATE", enName: "KAUPPATORI • SOUTH HARBOUR", streets: { ew: "Esplanadi", ns: "Unioninkatu", stop: "Kauppatori Tram 2/4/Ferry" }, stationLabel: "KAUPPATORI • TRAM 2/4/FERRY", metroLines: ["T2", "T4", "FRY"], water: { name: "BALTIC SEA • HARBOUR", color: "#0369a1", bridgeName: "🌉 MARKET SQ PIER" } },
         { id: "kamppi", col: 2, row: 2, code: "KAMP", shortLabel: "KAMPPI", enName: "KAMPPI • AMOS REX • WEST HARBOUR", streets: { ew: "Fredrikinkatu", ns: "Runeberginkatu", stop: "Kamppi Metro M1/M2" }, stationLabel: "KAMPPI • METRO M1/M2/TRAM 2", metroLines: ["M1", "M2", "T2"], water: null },
-        { id: "hakaniemi", col: 4, row: 1, code: "KALL", shortLabel: "HAKANIEMI • KALLIO", enName: "PITKÄSILTA BRIDGE • KALLIO", streets: { ew: "Siltasaarenkatu", ns: "Hämeentie", stop: "Hakaniemi M1/M2" }, stationLabel: "HAKANIEMI • M1/M2/TRAM 2", metroLines: ["M1", "M2", "T2"], water: { name: "SILTAVUORENSALMI", color: "#0369a1", bridgeName: "🌉 PITKÄSILTA BRIDGE" } },
+        { id: "hakaniemi", col: 4, row: 1, code: "HAKA", shortLabel: "HAKANIEMI • KALLIO", enName: "PITKÄSILTA BRIDGE • KALLIO", streets: { ew: "Siltasaarenkatu", ns: "Hämeentie", stop: "Hakaniemi M1/M2" }, stationLabel: "HAKANIEMI • M1/M2/TRAM 2", metroLines: ["M1", "M2", "T2"], water: { name: "SILTAVUORENSALMI", color: "#0369a1", bridgeName: "🌉 PITKÄSILTA BRIDGE" } },
         { id: "pasila", col: 3, row: 1, code: "PASIL", shortLabel: "PASILA HUB", enName: "PASILA • TRIPLA RAIL JUNCTION", streets: { ew: "Pasilansilta", ns: "Ratapihantie", stop: "Pasila I/P Train" }, stationLabel: "PASILA • RING RAIL I/P", metroLines: ["I_P", "T2"], water: null },
         { id: "suomenlinna", col: 4, row: 4, code: "SUOM", shortLabel: "SUOMENLINNA", enName: "UNESCO SEA FORTRESS ISLANDS", streets: { ew: "Susisaari", ns: "Iso Mustasaari", stop: "Suomenlinna HSL Ferry" }, stationLabel: "SUOMENLINNA • HSL FERRY", metroLines: ["FRY"], water: { name: "GULF OF FINLAND", color: "#0369a1", bridgeName: "🌉 SUOMENLINNA BRIDGE" } },
         { id: "hel_airport", col: 3, row: 0, code: "HEL", isAirport: true, shortLabel: "HELSINKI HEL", enName: "HELSINKI-VANTAA INT'L (HEL)", streets: { ew: "Lentoasemantie", ns: "Kehä III / E18", stop: "Lentoasema I/P" }, stationLabel: "✈ HELSINKI-VANTAA (HEL) • FLIGHTS", expressBadge: "RING RAIL HEL", metroLines: ["I_P"], water: null }
@@ -3640,7 +3640,10 @@
         mkCivDist("nyu_village", 4, 4, "NYU", "NYU • GREENWICH VLG", "GREENWICH VILLAGE • NYU & LANGONE HEALTH", "W 4th St", "Washington Sq", "W 4 St–Wash Sq (A/C/E/B/D/F/M)", "NYU VILLAGE • A/C/E/F/M/6", ["A", "C", "E", "B", "D", "F", "M", "6", "N", "Q", "R", "W"], "civic_university", "🎓 NEW YORK UNIVERSITY (NYU)", "#7c3aed"),
         mkCivDist("lga_airport", 8, 1, "LGA", "LAGUARDIA LGA", "LAGUARDIA INT'L AIRPORT (LGA) • QUEENS", "Grand Central Pkwy", "Terminal B/C", "LaGuardia Link / Mets-Willets (7/LIRR)", "LAGUARDIA LGA • Q70 / 7 / LIRR", ["7", "LIRR", "MNR"], null, null, null, { isAirport: true }),
         mkCivDist("ewr_airport", 0, 5, "EWR", "NEWARK EWR • NJ", "NEWARK LIBERTY INT'L AIRPORT (EWR) • NJ / NYC", "Brewster Rd / I-78", "US-1/9 Newark", "Newark Liberty Airport (AirTrain / NJT / PATH)", "✈ NEWARK LIBERTY INT'L (EWR) • NJ/NYC FLIGHTS", ["NJT", "EWR", "PATH"], null, null, null, { isAirport: true }),
-        mkCivDist("staten_island", 2, 7, "STATN", "STATEN ISLAND", "ST. GEORGE • STATEN ISLAND FERRY & SIR", "Bay St", "Richmond Terrace", "St. George Terminal (SIR)", "STATEN ISLAND • SIR / FERRY", ["SIR", "1", "R"], "civic_company_hq", "⛴️ STATEN ISLAND FERRY TERMINAL", "#f97316", { water: { name: "NEW YORK HARBOR", color: "#0284c7", bridgeName: "🌉 VERRAZZANO BRIDGE" } })
+        mkCivDist("staten_island", 2, 7, "STATN", "STATEN ISLAND", "ST. GEORGE • STATEN ISLAND FERRY & SIR", "Bay St", "Richmond Terrace", "St. George Terminal (SIR)", "STATEN ISLAND • SIR / FERRY", ["SIR", "1", "R"], "civic_company_hq", "⛴️ STATEN ISLAND FERRY TERMINAL", "#f97316", { water: { name: "NEW YORK HARBOR", color: "#0284c7", bridgeName: "🌉 VERRAZZANO BRIDGE" } }),
+        mkCivDist("upper_west_side", 3, 2, "UWS", "UPPER WEST • LINCOLN CTR", "UPPER WEST SIDE • LINCOLN CENTER & AMNH", "W 72nd St", "Broadway / Central Park W", "72 St / 66 St–Lincoln Center (1/2/3/B/C)", "UPPER WEST SIDE • 1/2/3/B/C", ["1", "2", "3", "B", "C"], "civic_university", "🎭 LINCOLN CENTER & AMNH • UWS", "#b45309"),
+        mkCivDist("chelsea_flatiron", 3, 4, "CHELS", "CHELSEA • HIGH LINE", "CHELSEA MARKET • HIGH LINE & FLATIRON", "W 23rd St", "5th Ave / 10th Ave", "23 St / 14 St–Union Sq (1/A/C/E/F/M/N/Q/R/W)", "CHELSEA & FLATIRON • 1/A/C/E/F/M", ["1", "A", "C", "E", "F", "M", "N", "Q", "R", "W"], "civic_company_hq", "🌿 CHELSEA HIGH LINE & FLATIRON", "#0f766e"),
+        mkCivDist("chinatown_les", 4, 5, "CHINA", "CHINATOWN • LITTLE ITALY", "CHINATOWN • LITTLE ITALY & LOWER EAST SIDE", "Canal St", "Bowery / Mott St", "Canal St / Grand St (B/D/F/M/J/Z/6)", "CHINATOWN • B/D/F/M/J/Z/6", ["B", "D", "F", "M", "J", "Z", "6"], "civic_company_hq", "🏮 MANHATTAN CHINATOWN & LES", "#dc2626")
       ],
       addLines: [
         { code: "SIR", num: "SIR", name: "STATEN ISLAND RAILWAY (ST. GEORGE–TOTTENVILLE)", color: "#1d4ed8", districts: ["staten_island", "wall_st"] },
@@ -3666,7 +3669,10 @@
         mkCivDist("shoreditch", 6, 2, "TECH", "SHOREDITCH • TECH CITY", "OLD STREET • SILICON ROUNDABOUT", "Old Street", "Shoreditch High St", "Old Street / Liverpool St (Nor/Ovg/Elz)", "SHOREDITCH • NOR / OVG / ELZ", ["NOR", "OVG", "ELZ"], "civic_company_hq", "🏢 LONDON TECH CITY & FINTECH HQ", "#0284c7"),
         mkCivDist("stratford", 8, 1, "STRAT", "STRATFORD • OLYMPIC", "QUEEN ELIZABETH OLYMPIC PARK • STRATFORD", "Montfichet Rd", "Great Eastern Rd", "Stratford (Elz/Cen/Jub/DLR/Ovg)", "STRATFORD • ELZ / CEN / JUB / DLR", ["ELZ", "CEN", "JUB", "DLR", "OVG"], "civic_company_hq", "🏟️ LONDON OLYMPIC PARK • STRATFORD", "#7c3aed"),
         mkCivDist("greenwich", 7, 5, "GRNW", "GREENWICH • 0°", "ROYAL OBSERVATORY GREENWICH & O2", "Romney Rd", "Greenwich High Rd", "Cutty Sark DLR / North Greenwich (Jub)", "GREENWICH • DLR / JUB / TLK", ["DLR", "JUB", "TLK", "TRM"], "civic_university", "🔭 ROYAL OBSERVATORY GREENWICH 0°", "#0f766e"),
-        mkCivDist("lcy_airport", 9, 4, "LCY", "LONDON CITY LCY", "LONDON CITY AIRPORT (LCY) • ROYAL DOCKS", "Hartmann Rd", "Royal Albert Way", "London City Airport DLR", "LONDON CITY LCY • DLR", ["DLR", "ELZ"], null, null, null, { isAirport: true })
+        mkCivDist("lcy_airport", 9, 4, "LCY", "LONDON CITY LCY", "LONDON CITY AIRPORT (LCY) • ROYAL DOCKS", "Hartmann Rd", "Royal Albert Way", "London City Airport DLR", "LONDON CITY LCY • DLR", ["DLR", "ELZ"], null, null, null, { isAirport: true }),
+        mkCivDist("marylebone", 3, 2, "BAKER", "MARYLEBONE • BAKER ST", "MARYLEBONE • BAKER STREET & REGENT'S PARK", "Marylebone Rd", "Baker St", "Baker Street (Bakerloo/Jubilee/Met/Circle/H&C)", "BAKER ST • BAK / JUB / MET / CIR", ["BAK", "JUB", "MET", "CIR", "HAC"], "civic_university", "🔍 221B BAKER ST & REGENT'S PARK", "#78350f"),
+        mkCivDist("hyde_park_mayfair", 2, 3, "HYDE", "HYDE PARK • MAYFAIR", "HYDE PARK • MAYFAIR & KNIGHTSBRIDGE", "Park Lane", "Oxford St / Piccadilly", "Marble Arch / Hyde Park Corner (Cen/Pic/Elz)", "HYDE PARK • CEN / PIC / ELZ", ["CEN", "PIC", "JUB", "ELZ"], "civic_company_hq", "🌳 HYDE PARK & MAYFAIR • LONDON", "#15803d"),
+        mkCivDist("tower_bridge", 5, 4, "TOWR", "TOWER BRIDGE • BOROUGH", "TOWER OF LONDON • TOWER BRIDGE & BOROUGH MARKET", "Tower Hill", "Borough High St", "Tower Hill / London Bridge (Jub/Nor/Cir/Dis/DLR)", "TOWER BRIDGE • JUB / NOR / CIR / DLR", ["JUB", "NOR", "CIR", "DIS", "DLR"], "civic_company_hq", "🌉 TOWER BRIDGE & TOWER OF LONDON", "#0369a1", { water: { name: "RIVER THAMES", color: "#0369a1", bridgeName: "🌉 TOWER BRIDGE" } })
       ],
       addLines: [
         { code: "TRM", num: "TRM", name: "LONDON TRAMS SOUTH (WIMBLEDON–CROYDON)", color: "#84cc16", districts: ["southbank", "greenwich"] },
@@ -3689,7 +3695,10 @@
         mkCivDist("quartier_latin", 5, 4, "SORB", "QUARTIER LATIN • SORBONNE", "SORBONNE UNIVERSITÉ • PANTHÉON", "Bd Saint-Germain", "Bd Saint-Michel", "Cluny–La Sorbonne (M10/M4/RER B/C)", "SORBONNE • M4/M10/RER B/C", ["M4", "M10", "RERB", "RERC"], "civic_university", "🎓 SORBONNE UNIVERSITÉ (1257)", "#1e3a8a"),
         mkCivDist("salpetriere", 6, 5, "HÔP", "PITIÉ-SALPÊTRIÈRE", "HÔPITAL PITIÉ-SALPÊTRIÈRE • STATION F", "Bd de l'Hôpital", "Av. Vincent Auriol", "Saint-Marcel / Chevaleret (M5/M6/M14)", "SALPÊTRIÈRE • M5/M6/M14/RER C", ["M5", "M6", "M14", "RERC", "T3A"], "civic_hospital", "🏥 HÔPITAL PITIÉ-SALPÊTRIÈRE (AP-HP)", "#dc2626"),
         mkCivDist("versailles", 0, 5, "VERS", "VERSAILLES", "CHÂTEAU DE VERSAILLES • RER C", "Av. de Paris", "Place d'Armes", "Versailles Château Rive Gauche (RER C)", "VERSAILLES • RER C", ["RERC"], "civic_university", "👑 CHÂTEAU DE VERSAILLES", "#ca8a04"),
-        mkCivDist("ory_airport", 5, 6, "ORY", "PARIS ORLY ORY", "AÉROPORT DE PARIS-ORLY (ORY) • M14", "Av. de l'Union", "Orly 1-2-3-4", "Aéroport d'Orly (M14 / Orlyval)", "PARIS ORLY ORY • M14 / ORLYVAL", ["M14", "ORV", "RERB", "T3A"], null, null, null, { isAirport: true })
+        mkCivDist("ory_airport", 5, 6, "ORY", "PARIS ORLY ORY", "AÉROPORT DE PARIS-ORLY (ORY) • M14", "Av. de l'Union", "Orly 1-2-3-4", "Aéroport d'Orly (M14 / Orlyval)", "PARIS ORLY ORY • M14 / ORLYVAL", ["M14", "ORV", "RERB", "T3A"], null, null, null, { isAirport: true }),
+        mkCivDist("le_marais", 5, 2, "MARA", "LE MARAIS • POMPIDOU", "LE MARAIS • CENTRE POMPIDOU & PLACE DES VOSGES", "Rue de Rivoli", "Rue des Francs-Bourgeois", "Rambuteau / Saint-Paul (M1/M11/M8)", "LE MARAIS • M1 / M11 / M8", ["M1", "M11", "M8"], "civic_company_hq", "🎨 LE MARAIS & CENTRE POMPIDOU", "#dc2626"),
+        mkCivDist("saint_germain", 4, 3, "ORSA", "ST-GERMAIN • ORSAY", "SAINT-GERMAIN-DES-PRÉS • MUSÉE D'ORSAY", "Bd Saint-Germain", "Quai Anatole-France", "Saint-Germain-des-Prés / Musée d'Orsay (M4/M12/RER C)", "ST-GERMAIN • M4 / M12 / RER C", ["M4", "M12", "RERC"], "civic_university", "🏛️ MUSÉE D'ORSAY & SAINT-GERMAIN", "#b45309", { water: { name: "LA SEINE", color: "#0284c7", bridgeName: "🌉 PONT DES ARTS" } }),
+        mkCivDist("invalides", 3, 4, "INVL", "LES INVALIDES", "HÔTEL DES INVALIDES • PONT ALEXANDRE III", "Esplanade des Invalides", "Av. de Tourville", "Invalides / École Militaire (M8/M13/RER C)", "INVALIDES • M8 / M13 / RER C", ["M8", "M13", "RERC"], "civic_university", "⚜️ HÔTEL DES INVALIDES • PARIS", "#ca8a04")
       ],
       addLines: [
         { code: "ORV", num: "ORV", name: "ORLYVAL AUTOMATIC AIRPORT SHUTTLE", color: "#0284c7", isExpress: true, districts: ["ory_airport", "quartier_latin", "chatelet"] },
@@ -3715,7 +3724,10 @@
         mkCivDist("waseda", 2, 2, "WASE", "WASEDA 早稲田大学", "WASEDA UNIVERSITY • TAKADANOBABA", "Waseda-dori 早稲田通り", "Meiji-dori", "Waseda / Takadanobaba (T/JY/F)", "WASEDA 早稲田 • T/JY/F", ["T", "JY", "F"], "civic_university", "🎓 WASEDA UNIVERSITY 早稲田大学", "#991b1b"),
         mkCivDist("shinagawa", 4, 5, "SHIN", "SHINAGAWA • SONY HQ", "SHINAGAWA SHINKANSEN • SONY GLOBAL HQ", "Daiichi-Keihin", "Konan-guchi", "Shinagawa (JY/JK/KK/SHK/NEX)", "SHINAGAWA 品川 • SHK/JY/KK", ["JY", "JK", "KK", "SHK", "NEX", "A"], "civic_company_hq", "🏢 SONY GLOBAL HQ • SHINAGAWA", "#0f172a"),
         mkCivDist("shimokitazawa", 1, 4, "SHIM", "SHIMOKITAZAWA 下北沢", "SETAGAYA • SHIMOKITAZAWA INDIE DISTRICT", "Chazawa-dori", "Inokashira-dori", "Shimokitazawa (Odakyu / Keio / JS)", "SHIMOKITAZAWA • JS / JC", ["JS", "JC", "Z"], "civic_company_hq", "🎸 SHIMOKITAZAWA • SETAGAYA", "#ea580c"),
-        mkCivDist("nrt_airport", 9, 1, "NRT", "NARITA 成田 NRT", "NARITA INT'L AIRPORT (NRT) • N'EX / SKYLINER", "Narita Airport Expwy", "Terminal 1/2/3", "Narita Airport (N'EX / Skyliner)", "NARITA 成田 NRT • N'EX / SKY", ["NEX", "SKY", "JB"], null, null, null, { isAirport: true })
+        mkCivDist("nrt_airport", 9, 1, "NRT", "NARITA 成田 NRT", "NARITA INT'L AIRPORT (NRT) • N'EX / SKYLINER", "Narita Airport Expwy", "Terminal 1/2/3", "Narita Airport (N'EX / Skyliner)", "NARITA 成田 NRT • N'EX / SKY", ["NEX", "SKY", "JB"], null, null, null, { isAirport: true }),
+        mkCivDist("harajuku_omotesando", 3, 3, "HARA", "HARAJUKU 原宿・表参道", "HARAJUKU • OMOTESANDO & MEIJI JINGU SHRINE", "Omotesando 表参道", "Meiji-dori 明治通り", "Harajuku / Meiji-Jingumae (JY/C/F/Z)", "原宿・表参道 • JY / C / F / Z", ["JY", "C", "F", "Z"], "civic_company_hq", "⛩️ MEIJI SHRINE & HARAJUKU 表参道", "#15803d"),
+        mkCivDist("imperial_palace", 4, 3, "KOKY", "IMPERIAL PALACE 皇居", "IMPERIAL PALACE • MARUNOUCHI & OTEMACHI", "Uchibori-dori 内堀通り", "Marunouchi Naka-dori", "Otemachi / Nijubashimae (M/C/T/Z/I)", "皇居・大手町 • M / C / T / Z / I", ["M", "C", "T", "Z", "I"], "civic_university", "🏯 IMPERIAL PALACE 皇居 & 丸の内", "#0f766e", { water: { name: "IMPERIAL MOAT 皇居お堀", color: "#0284c7", bridgeName: "🌉 NIJUBASHI 二重橋" } }),
+        mkCivDist("shimbashi_tsukiji", 5, 4, "TSUK", "SHIMBASHI 新橋・築地", "SHIMBASHI • SHIODOME & TSUKIJI OUTER MARKET", "Harumi-dori 晴海通り", "Sotobori-dori 外堀通り", "Shimbashi / Tsukiji (JY/G/A/E/H)", "新橋・築地 • JY / G / A / E / H", ["JY", "G", "A", "E", "H"], "civic_company_hq", "🍣 TSUKIJI MARKET & SHIODOME 築地", "#dc2626")
       ],
       addLines: [
         { code: "JB", num: "JB", name: "JR CHUO-SOBU LINE 中央・総武線", color: "#eab308", districts: ["shinjuku", "akihabara", "asakusa", "nrt_airport"] },
@@ -4524,14 +4536,14 @@
     const SH_HW_HZRING = { code: "杭州中河高架", shortCode: "中河高架", shieldType: "cn", usStyle: false, name: "HANGZHOU ZHONGHE & QIANTANG EXPY 杭州中河高架", destEW: "阿里未来科技城 ◄ 杭州快速路 ► 杭州东/萧山机场", destNS: "武林/DeepSeek ◄ 中河高架 ► 西湖/钱江新城/滨江网易", speedKmh: 80 };
     const SH_HW_NBRING = { code: "宁波机场高架", shortCode: "宁波高架", shieldType: "cn", usStyle: false, name: "NINGBO AIRPORT & RING EXPY 宁波绕城高架", destEW: "宁波站/栎社机场 ◄ 宁波高架 ► 三江口/东部新城/北仑港", destNS: "庄桥/宁波站 ◄ 机场高架 ► 栎社机场 NGB / 鄞州东钱湖", speedKmh: 80 };
 
-    const SH_GLASS_PROF = { id: "shanghai_lujiazui", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "armored_steel", wallMat: "modern_glass", accentWallMat: "armored_steel", roofStyle: "flat", roofMat: "slate_roof", awningColor: "#0284c7", treeKind: "tree", gateStyle: "modern", isCity: true };
+    const SH_GLASS_PROF = { id: "shanghai_lujiazui", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "armored_steel", wallMat: "champagne_glass", accentWallMat: "smoked_glass", roofStyle: "flat", roofMat: "slate_roof", awningColor: "#0284c7", treeKind: "tree", gateStyle: "modern", isCity: true };
     const SH_BUND_PROF  = { id: "shanghai_bund_heritage", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "swiss_cobble", wallMat: "zurich_limestone", accentWallMat: "bern_sandstone", roofStyle: "flat", roofMat: "copper_roof", awningColor: "#047857", treeKind: "tree", gateStyle: "modern", isCity: true };
     const SH_XUHUI_PROF = { id: "shanghai_xuhui_concession", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "swiss_cobble", wallMat: "red_brick", accentWallMat: "bern_sandstone", roofStyle: "mansard", roofMat: "terracotta_roof", awningColor: "#b91c1c", treeKind: "tree", gateStyle: "modern", isCity: true };
-    const SH_JINGAN_PROF = { id: "shanghai_jingan_luxury", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "armored_steel", wallMat: "modern_glass", accentWallMat: "bern_sandstone", roofStyle: "flat", roofMat: "slate_roof", awningColor: "#ca8a04", treeKind: "tree", gateStyle: "modern", isCity: true };
-    const SH_TECH_PROF  = { id: "shanghai_zhangjiang_tech", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "armored_steel", wallMat: "modern_glass", accentWallMat: "modern_glass", roofStyle: "flat", roofMat: "slate_roof", awningColor: "#06b6d4", treeKind: "tree", gateStyle: "modern", isCity: true };
-    const SH_EXPO_PROF  = { id: "shanghai_expo_culture", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "swiss_cobble", wallMat: "modern_glass", accentWallMat: "red_brick", roofStyle: "flat", roofMat: "slate_roof", awningColor: "#dc2626", treeKind: "tree", gateStyle: "modern", isCity: true };
+    const SH_JINGAN_PROF = { id: "shanghai_jingan_luxury", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "armored_steel", wallMat: "travertine_modern", accentWallMat: "champagne_glass", roofStyle: "flat", roofMat: "slate_roof", awningColor: "#ca8a04", treeKind: "tree", gateStyle: "modern", isCity: true };
+    const SH_TECH_PROF  = { id: "shanghai_zhangjiang_tech", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "armored_steel", wallMat: "white_alabaster_glass", accentWallMat: "smoked_glass", roofStyle: "flat", roofMat: "slate_roof", awningColor: "#06b6d4", treeKind: "tree", gateStyle: "modern", isCity: true };
+    const SH_EXPO_PROF  = { id: "shanghai_expo_culture", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "swiss_cobble", wallMat: "terracotta_modern", accentWallMat: "travertine_modern", roofStyle: "flat", roofMat: "slate_roof", awningColor: "#dc2626", treeKind: "tree", gateStyle: "modern", isCity: true };
     const SH_ANCIENT_PROF = { id: "shanghai_zhujiajiao_ancient", outerGround: "swiss_cobble", roadGround: "swiss_cobble", sidewalkMat: "swiss_cobble", wallMat: "zurich_limestone", accentWallMat: "zurich_limestone", roofStyle: "gable", roofMat: "slate_roof", awningColor: "#0f766e", treeKind: "tree", gateStyle: "swiss_city", isCity: true };
-    const SH_WETLAND_PROF = { id: "hangzhou_bay_wetland", outerGround: "alpine_grass", roadGround: "swiss_cobble", sidewalkMat: "swiss_cobble", wallMat: "timber_chalet", accentWallMat: "modern_glass", roofStyle: "gable", roofMat: "copper_roof", awningColor: "#0f766e", treeKind: "tree", gateStyle: "swiss_city", isCity: true };
+    const SH_WETLAND_PROF = { id: "hangzhou_bay_wetland", outerGround: "alpine_grass", roadGround: "swiss_cobble", sidewalkMat: "swiss_cobble", wallMat: "timber_chalet", accentWallMat: "emerald_glass", roofStyle: "gable", roofMat: "copper_roof", awningColor: "#0f766e", treeKind: "tree", gateStyle: "swiss_city", isCity: true };
 
     // =========================================================================
     // ALL 22 REAL SHANGHAI METRO / SUBURBAN RAIL / MAGLEV / AIRPORT LINK LINES
@@ -4543,20 +4555,20 @@
       { code: "APX",  num: "机场",   name: "AIRPORT LINK 市域机场线 160 km/h",         color: "#0284c7", dark: "#0c4a6e", isExpress: true, districts: ["hongqiao", "shanghai_south", "oriental_sports", "disneyland", "shanghai_east", "pvg"] },
       { code: "JS",   num: "金山",   name: "JINSHAN RAILWAY 金山铁路 (上海南↔松江↔金山)", color: "#1e3a8a", dark: "#172554", isExpress: true, isSuburbanRail: true, districts: ["shanghai_south", "songjiang_hsr", "legoland"] },
       { code: "M1",   num: "1",     name: "METRO LINE 1 地铁1号线(宝山/上海站/人民广场/南站)", color: "#e4002b", dark: "#7f1d1d", districts: ["baoshan_hsr", "shanghai_station", "nanjing_road", "bund", "xintiandi", "xuhui", "shanghai_south"] },
-      { code: "M2",   num: "2",     name: "METRO LINE 2 地铁2号线(虹桥/南京路/陆家嘴/浦东)",  color: "#16a34a", dark: "#14532d", districts: ["hongqiao", "zhongshan_park", "jingan", "nanjing_road", "bund", "lujiazui", "century_ave", "longyang", "zhangjiang", "shanghai_east", "pvg"] },
+      { code: "M2",   num: "2",     name: "METRO LINE 2 地铁2号线(虹桥/南京路/陆家嘴/世纪公园/川沙/浦东)", color: "#16a34a", dark: "#14532d", districts: ["hongqiao", "zhongshan_park", "jingan", "nanjing_road", "bund", "lujiazui", "century_ave", "century_park", "longyang", "zhangjiang", "chuansha_tangzhen", "shanghai_east", "pvg"] },
       { code: "M3",   num: "3",     name: "METRO LINE 3 地铁3号线(明珠线高架:宝山/上海站/南站)", color: "#ffd100", dark: "#854d0e", districts: ["baoshan_hsr", "hongkou", "shanghai_station", "zhongshan_park", "xuhui", "shanghai_south"] },
       { code: "M4",   num: "4",     name: "METRO LINE 4 地铁4号线(紫色环线)",           color: "#5f259f", dark: "#4c1d95", isLoop: true, districts: ["shanghai_station", "hongkou", "lujiazui", "century_ave", "expo", "xuhui", "zhongshan_park", "shanghai_station"] },
       { code: "M5",   num: "5",     name: "METRO LINE 5 地铁5号线(闵行交大/金山)",       color: "#a855f7", dark: "#581c87", districts: ["xuhui", "shanghai_south", "sjtu", "legoland"] },
-      { code: "M6",   num: "6",     name: "METRO LINE 6 地铁6号线(浦东滨江/东体)",       color: "#d9027d", dark: "#831843", districts: ["yangpu", "lujiazui", "century_ave", "expo", "oriental_sports"] },
-      { code: "M7",   num: "7",     name: "METRO LINE 7 地铁7号线(宝山/静安/龙阳)",      color: "#f97316", dark: "#9a3412", districts: ["baoshan_hsr", "jingan", "xuhui", "expo", "longyang"] },
-      { code: "M8",   num: "8",     name: "METRO LINE 8 地铁8号线(五角场/人民广场/东体)", color: "#00a3e0", dark: "#0369a1", districts: ["yangpu", "hongkou", "nanjing_road", "bund", "expo", "oriental_sports"] },
-      { code: "M9",   num: "9",     name: "METRO LINE 9 地铁9号线(松江枢纽/徐家汇/张江)", color: "#71c5e8", dark: "#0369a1", districts: ["songjiang_hsr", "xuhui", "xintiandi", "century_ave", "zhangjiang"] },
-      { code: "M10",  num: "10",    name: "METRO LINE 10 地铁10号线(虹桥/新天地/豫园/复旦)", color: "#c1a7e2", dark: "#6b21a8", districts: ["hongqiao", "xuhui", "xintiandi", "yuyuan", "nanjing_road", "bund", "hongkou", "yangpu", "fudan"] },
-      { code: "M11",  num: "11",    name: "METRO LINE 11 地铁11号线(嘉定上赛道/西站/迪士尼)", color: "#8b2332", dark: "#4c0519", districts: ["jiading", "shanghai_west", "zhongshan_park", "xuhui", "oriental_sports", "expo", "disneyland"] },
+      { code: "M6",   num: "6",     name: "METRO LINE 6 地铁6号线(浦东滨江/前滩/东体)",  color: "#d9027d", dark: "#831843", districts: ["yangpu", "lujiazui", "century_ave", "expo", "qiantan_taikooli", "oriental_sports"] },
+      { code: "M7",   num: "7",     name: "METRO LINE 7 地铁7号线(宝山/静安/世纪公园/龙阳)", color: "#f97316", dark: "#9a3412", districts: ["baoshan_hsr", "jingan", "xuhui", "expo", "century_park", "longyang"] },
+      { code: "M8",   num: "8",     name: "METRO LINE 8 地铁8号线(五角场/人民广场/前滩/东体)", color: "#00a3e0", dark: "#0369a1", districts: ["yangpu", "hongkou", "nanjing_road", "bund", "expo", "qiantan_taikooli", "oriental_sports"] },
+      { code: "M9",   num: "9",     name: "METRO LINE 9 地铁9号线(松江/七宝古镇/徐家汇/张江)", color: "#71c5e8", dark: "#0369a1", districts: ["songjiang_hsr", "qibao_ancient", "xuhui", "xintiandi", "century_ave", "zhangjiang"] },
+      { code: "M10",  num: "10",    name: "METRO LINE 10 地铁10号线(虹桥/古北/新天地/豫园/复旦)", color: "#c1a7e2", dark: "#6b21a8", districts: ["hongqiao", "gubei_hongqiao", "xuhui", "xintiandi", "yuyuan", "nanjing_road", "bund", "hongkou", "yangpu", "fudan"] },
+      { code: "M11",  num: "11",    name: "METRO LINE 11 地铁11号线(嘉定/西站/前滩/迪士尼)", color: "#8b2332", dark: "#4c0519", districts: ["jiading", "shanghai_west", "zhongshan_park", "xuhui", "oriental_sports", "qiantan_taikooli", "expo", "disneyland"] },
       { code: "M12",  num: "12",    name: "METRO LINE 12 地铁12号线(换乘之王)",         color: "#007a53", dark: "#134e4a", districts: ["xuhui", "jingan", "shanghai_station", "hongkou", "yangpu"] },
       { code: "M13",  num: "13",    name: "METRO LINE 13 地铁13号线(嘉定/新天地/张江)",  color: "#ef95cf", dark: "#831843", districts: ["jiading", "shanghai_west", "jingan", "xintiandi", "expo", "zhangjiang"] },
       { code: "M14",  num: "14",    name: "METRO LINE 14 地铁14号线(嘉定/静安/豫园/陆家嘴)", color: "#827a04", dark: "#422006", districts: ["jiading", "jingan", "yuyuan", "bund", "lujiazui", "zhangjiang"] },
-      { code: "M15",  num: "15",    name: "METRO LINE 15 地铁15号线(宝山/西站/南站/交大)", color: "#bca88e", dark: "#44403c", districts: ["baoshan_hsr", "shanghai_west", "hongqiao", "shanghai_south", "sjtu"] },
+      { code: "M15",  num: "15",    name: "METRO LINE 15 地铁15号线(宝山/西站/古北/南站/交大)", color: "#bca88e", dark: "#44403c", districts: ["baoshan_hsr", "shanghai_west", "hongqiao", "gubei_hongqiao", "shanghai_south", "sjtu"] },
       { code: "M16",  num: "16",    name: "METRO LINE 16 地铁16号线(龙阳/上海东站/滴水湖)", color: "#2cd5c4", dark: "#115e59", districts: ["longyang", "zhangjiang", "disneyland", "shanghai_east", "lingang"] },
       { code: "M17",  num: "17",    name: "METRO LINE 17 地铁17号线(虹桥/朱家角古镇)",   color: "#bc796f", dark: "#78350f", districts: ["zhujiajiao", "hongqiao"] },
       { code: "M18",  num: "18",    name: "METRO LINE 18 地铁18号线(复旦/龙阳/东体)",    color: "#d6a461", dark: "#78350f", districts: ["fudan", "yangpu", "longyang", "oriental_sports"] },
@@ -4566,13 +4578,13 @@
       { code: "HYG",   num: "杭甬",   metroRegion: "HSR", isExpress: true, isHsrLine: true, name: "HANGZHOU–NINGBO HSR 杭甬高铁 (7站 • 350 km/h)",  color: "#0284c7", dark: "#0c4a6e", districts: ["hz_east", "hz_south", "shaoxing_north", "shaoxing_east", "yuyao_north", "zhuangqiao", "nb_station"] },
       { code: "TSJYG", num: "通苏嘉甬", metroRegion: "HSR", isExpress: true, isHsrLine: true, name: "HANGZHOU BAY SEA HSR 通苏嘉甬高铁 (嘉兴南↔慈溪站↔庄桥↔宁波站 • 350 km/h)", color: "#f59e0b", dark: "#92400e", districts: ["jiaxing_south", "nb_cixi", "zhuangqiao", "nb_station"] },
       // === ALL 13 HANGZHOU METRO & INTERCITY RAIL LINES (杭州地铁全网 1-10, 16, 19机场快线 & 杭海城际!) ===
-      { code: "HZ1",  num: "杭1",   metroRegion: "HZ", name: "HANGZHOU METRO 1 杭州地铁1号线(西湖/武林/东站/下沙/萧山机场)", color: "#e4004f", dark: "#881337", districts: ["hz_westlake", "hz_wulin_deepseek", "hz_east", "hz_binjiang_netease", "hz_xiasha", "hz_hgh"] },
+      { code: "HZ1",  num: "杭1",   metroRegion: "HZ", name: "HANGZHOU METRO 1 杭州地铁1号线(西湖/湖滨in77/武林/东站/下沙/萧山机场)", color: "#e4004f", dark: "#881337", districts: ["hz_westlake", "hz_hubin_hefang", "hz_wulin_deepseek", "hz_east", "hz_binjiang_netease", "hz_xiasha", "hz_hgh"] },
       { code: "HZ2",  num: "杭2",   metroRegion: "HZ", name: "HANGZHOU METRO 2 杭州地铁2号线(武林/钱江新城/萧山南站)",     color: "#f58220", dark: "#9a3412", districts: ["hz_westlake", "hz_wulin_deepseek", "hz_qianjiang", "hz_south"] },
       { code: "HZ3",  num: "杭3",   metroRegion: "HZ", name: "HANGZHOU METRO 3 杭州地铁3号线(西站/阿里西溪/武林/临平)",     color: "#facc15", dark: "#854d0e", districts: ["hz_west", "hz_alibaba", "hz_westlake", "hz_wulin_deepseek", "linping_south"] },
       { code: "HZ4",  num: "杭4",   metroRegion: "HZ", name: "HANGZHOU METRO 4 杭州地铁4号线(滨江网易/钱江/杭州东站)",      color: "#4caf50", dark: "#166534", districts: ["hz_binjiang_netease", "hz_qianjiang", "hz_east", "hz_wulin_deepseek"] },
       { code: "HZ5",  num: "杭5",   metroRegion: "HZ", name: "HANGZHOU METRO 5 杭州地铁5号线(换乘之王:阿里/武林/滨江/南站)", color: "#00a0b0", dark: "#155e75", districts: ["hz_alibaba", "hz_wulin_deepseek", "hz_binjiang_netease", "hz_south"] },
-      { code: "HZ6",  num: "杭6",   metroRegion: "HZ", name: "HANGZHOU METRO 6 杭州地铁6号线(西湖/滨江网易/大莲花/杭州东)",  color: "#0066b3", dark: "#1e3a8a", districts: ["hz_westlake", "hz_binjiang_netease", "hz_qianjiang", "hz_east"] },
-      { code: "HZ7",  num: "杭7",   metroRegion: "HZ", name: "HANGZHOU METRO 7 杭州地铁7号线(西湖吴山/大莲花/萧山机场)",    color: "#8b5cf6", dark: "#4c1d95", districts: ["hz_westlake", "hz_qianjiang", "hz_binjiang_netease", "hz_hgh"] },
+      { code: "HZ6",  num: "杭6",   metroRegion: "HZ", name: "HANGZHOU METRO 6 杭州地铁6号线(西湖/滨江网易/奥体大莲花/杭州东)", color: "#0066b3", dark: "#1e3a8a", districts: ["hz_westlake", "hz_binjiang_netease", "hz_olympic_lotus", "hz_qianjiang", "hz_east"] },
+      { code: "HZ7",  num: "杭7",   metroRegion: "HZ", name: "HANGZHOU METRO 7 杭州地铁7号线(吴山河坊街/奥体大莲花/萧山机场)", color: "#8b5cf6", dark: "#4c1d95", districts: ["hz_westlake", "hz_hubin_hefang", "hz_qianjiang", "hz_olympic_lotus", "hz_hgh"] },
       { code: "HZ8",  num: "杭8",   metroRegion: "HZ", name: "HANGZHOU METRO 8 杭州地铁8号线(下沙钱塘跨江/萧山机场)",      color: "#ec4899", dark: "#831843", districts: ["hz_xiasha", "hz_hgh"] },
       { code: "HZ9",  num: "杭9",   metroRegion: "HZ", name: "HANGZHOU METRO 9 杭州地铁9号线(钱江新城/临平南站)",          color: "#b45309", dark: "#78350f", districts: ["hz_qianjiang", "hz_east", "linping_south"] },
       { code: "HZ10", num: "杭10",  metroRegion: "HZ", name: "HANGZHOU METRO 10 杭州地铁10号线(黄龙西湖/武林城北)",        color: "#ca8a04", dark: "#713f12", districts: ["hz_westlake", "hz_wulin_deepseek"] },
@@ -4582,12 +4594,12 @@
       // === ALL 10 NINGBO RAIL TRANSIT METRO LINES (宁波轨道交通全网 1-8号线, 10号线宁慈线 & 12号线象山跨海线!) ===
       { code: "NB1",  num: "甬1",   metroRegion: "NB", name: "NINGBO METRO 1 宁波地铁1号线(天一广场/东部新城/北仑港)",     color: "#418bc4", dark: "#1e3a8a", districts: ["nb_tianyi_bund", "nb_east_cbd", "nb_beilun"] },
       { code: "NB2",  num: "甬2",   metroRegion: "NB", name: "NINGBO METRO 2 宁波地铁2号线(栎社机场NGB/宁波站/老外滩/北仑)", color: "#c52e25", dark: "#7f1d1d", districts: ["nb_lishe_ngb", "nb_station", "nb_tianyi_bund", "nb_beilun"] },
-      { code: "NB3",  num: "甬3",   metroRegion: "NB", name: "NINGBO METRO 3 宁波地铁3号线(三江口/鄞州南部CBD/奉化)",      color: "#e1b241", dark: "#854d0e", districts: ["nb_tianyi_bund", "nb_yinzhou_lake"] },
+      { code: "NB3",  num: "甬3",   metroRegion: "NB", name: "NINGBO METRO 3 宁波地铁3号线(三江口/南部商务区/鄞州/奉化)",  color: "#e1b241", dark: "#854d0e", districts: ["nb_tianyi_bund", "nb_south_cbd", "nb_yinzhou_lake"] },
       { code: "NB4",  num: "甬4",   metroRegion: "NB", name: "NINGBO METRO 4 宁波地铁4号线(庄桥高铁/宁波站/天一/东钱湖)",   color: "#8bb845", dark: "#3f6212", districts: ["zhuangqiao", "nb_station", "nb_tianyi_bund", "nb_yinzhou_lake"] },
-      { code: "NB5",  num: "甬5",   metroRegion: "NB", name: "NINGBO METRO 5 宁波地铁5号线(全自动环线:栎社/鄞州/东部新城)",  color: "#101689", dark: "#1e1b4b", districts: ["nb_lishe_ngb", "nb_yinzhou_lake", "nb_east_cbd"] },
+      { code: "NB5",  num: "甬5",   metroRegion: "NB", name: "NINGBO METRO 5 宁波地铁5号线(全自动环线:栎社/鄞州/东部新城)",  color: "#101689", dark: "#1e1b4b", districts: ["nb_lishe_ngb", "nb_south_cbd", "nb_yinzhou_lake", "nb_east_cbd"] },
       { code: "NB6",  num: "甬6",   metroRegion: "NB", name: "NINGBO METRO 6 宁波地铁6号线(天一三江口/东部新城/北仑)",      color: "#2e7032", dark: "#14532d", districts: ["nb_tianyi_bund", "nb_east_cbd", "nb_beilun"] },
       { code: "NB7",  num: "甬7",   metroRegion: "NB", name: "NINGBO METRO 7 宁波地铁7号线(庄桥/三江口老外滩/东部/鄞州)",   color: "#7e592c", dark: "#451a03", districts: ["zhuangqiao", "nb_tianyi_bund", "nb_east_cbd", "nb_yinzhou_lake"] },
-      { code: "NB8",  num: "甬8",   metroRegion: "NB", name: "NINGBO METRO 8 宁波地铁8号线(栎社/宁波站/天一/鄞州南商)",     color: "#d43276", dark: "#831843", districts: ["nb_lishe_ngb", "nb_station", "nb_tianyi_bund", "nb_yinzhou_lake"] },
+      { code: "NB8",  num: "甬8",   metroRegion: "NB", name: "NINGBO METRO 8 宁波地铁8号线(栎社/宁波站/天一/南部商务区)",   color: "#d43276", dark: "#831843", districts: ["nb_lishe_ngb", "nb_station", "nb_tianyi_bund", "nb_south_cbd", "nb_yinzhou_lake"] },
       { code: "NB10", num: "宁慈10", metroRegion: "NB", isExpress: true, name: "NINGBO LINE 10 NING-CI RAIL 宁慈线 (三江口/庄桥↔慈溪火车站)", color: "#7c3aed", dark: "#4c1d95", districts: ["nb_tianyi_bund", "zhuangqiao", "nb_cixi"] },
       { code: "NB12", num: "甬12",  metroRegion: "NB", isExpress: true, name: "NINGBO LINE 12 宁波象山跨海市域线 (鄞州/东钱湖↔北仑象山)", color: "#66c9d8", dark: "#0e7490", districts: ["nb_yinzhou_lake", "nb_beilun"] },
       // === REAL YANGTZE RIVER DELTA LONG-DISTANCE COACH & SHUTTLE BUS NETWORK (长途汽车客运站: 上海南站/虹桥/杭州东↔前湾东方神画/湿地公园/慈溪/宁波!) ===
@@ -5836,6 +5848,161 @@
         streets: { ew: "钱湖南路 Qianhu S. Rd", ns: "天童南路 Tiantong S. Rd", stop: "南部商务区 / 东钱湖站 (NB3/4/5/7/8/12象山跨海)" },
         water: { name: "DONGQIAN LAKE 东钱湖", color: "#0284c7", bridgeName: "🌉 DONGQIAN LAKE CAUSEWAY 陶公堤桥" },
         highway: SH_HW_NBRING, profile: SH_EXPO_PROF
+      },
+      // === GOOGLE-MAPS INFILL FLAGSHIP DISTRICTS ACROSS SHANGHAI, HANGZHOU & NINGBO ===
+      {
+        col: 1, row: 2, code: "古北长风", major: true,
+        id: "gubei_hongqiao", shortLabel: "古北 • 虹桥长风", enName: "GUBEI • HONGQIAO & GLOBAL HARBOR (GOLDEN ST & TAKASHIMAYA)", zhName: "古北国际社区 • 虹桥开发区 & 黄金城道 (地铁10/15号线)",
+        ringZone: "中环内 • 古北长风黄金城道",
+        metroLines: ["M10", "M15"],
+        metroStationKind: "underground",
+        stationStyle: "intl_shanghai_metro", stationLabel: "🏙️ 伊犁路 / 长风公园 • 10/15号线", metroLineCode: "M10", metroLineColor: "#c1a7e2",
+        shopDoor: { shopId: "sh_gubei_takashimaya", label: "🛍️ 古北高岛屋百货 & 黄金城道咖啡廊", awning: "#ca8a04", storeColor: "#292524", displayKind: "luxury" },
+        storefronts: {
+          nwSign: "🏙️ 古北 1699 • 上海高岛屋 TAKASHIMAYA",
+          nwAccent: "#b45309",
+          swLeft: { label: "🛍️ 高岛屋百货 TAKASHIMAYA", color: "#b45309", kind: "mall" },
+          swRight: { label: "🍂 黄金城道银杏步行街", color: "#d97706", kind: "cafe" },
+          seLeft: { label: "🏢 尚嘉中心 L'AVENUE LV靴楼", color: "#f8fafc", kind: "luxury" },
+          seRight: { label: "🏨 虹桥南丰城 • 国际贸易中心", color: "#1e3a8a", kind: "glass" }
+        },
+        streets: { ew: "延安西路高架 Yan'an W. Rd", ns: "古北路 Gubei Rd", stop: "伊犁路 / 红宝石路站 (M10 / M15)" },
+        water: null, highway: SH_HW_YANAN, profile: SH_JINGAN_PROF
+      },
+      {
+        col: 1, row: 4, code: "七宝", major: true,
+        id: "qibao_ancient", shortLabel: "七宝古镇 QIBAO", enName: "QIBAO ANCIENT WATER TOWN • PUHUI TANG CANAL (LINE 9)", zhName: "七宝古镇 • 蒲汇塘古桥 & 老街夜市 (地铁9号线)",
+        ringZone: "外环边 • 千年江南古镇",
+        metroLines: ["M9"],
+        metroStationKind: "underground",
+        stationStyle: "intl_shanghai_metro", stationLabel: "🏮 七宝古镇站 • 地铁9号线", metroLineCode: "M9", metroLineColor: "#71c5e8",
+        shopDoor: { shopId: "sh_qibao_tangyuan", label: "🏮 七宝老街汤圆坊 • 白切羊肉馆", awning: "#0f766e", storeColor: "#1c1917", displayKind: "ancient_jiangnan" },
+        storefronts: {
+          nwSign: "🏮 七宝老街 • 千年江南水乡古镇",
+          nwAccent: "#0f766e",
+          swLeft: { label: "🥟 七宝老街汤圆 • 海棠糕", color: "#b91c1c", kind: "heritage", canalFront: true },
+          swRight: { label: "🏮 七宝教寺 & 蒲汇塘桥", color: "#0f766e", kind: "heritage", canalFront: true },
+          seLeft: { label: "🏬 七宝领展广场 & 万科 Mall", color: "#0284c7", kind: "mall" },
+          seRight: { label: "🍵 古镇河畔茶楼 & 皮影馆", color: "#78350f", kind: "cafe" }
+        },
+        streets: { ew: "漕宝路 Caobao Rd", ns: "七莘路 Qishen Rd", stop: "七宝站 (M9)" },
+        water: { name: "PUHUI TANG 蒲汇塘古河", color: "#0d9488", bridgeName: "🌉 PUHUI ANCIENT BRIDGE 蒲汇塘古桥" },
+        highway: SH_HW_OUTER, profile: SH_ANCIENT_PROF
+      },
+      {
+        col: 7, row: 2, code: "世纪碧云", major: true,
+        id: "century_park", shortLabel: "世纪公园 • 联洋碧云", enName: "CENTURY PARK • SHANGHAI SCIENCE MUSEUM & BIYUN LIANYANG", zhName: "世纪公园 • 上海科技馆 & 联洋碧云国际社区 (地铁2/7号线)",
+        ringZone: "浦东内中环 • 世纪大道绿肺",
+        metroLines: ["M2", "M7"],
+        metroStationKind: "underground",
+        stationStyle: "intl_shanghai_metro", stationLabel: "🌳 世纪公园 / 科技馆站 • 2/7号线", metroLineCode: "M2", metroLineColor: "#16a34a",
+        shopDoor: { shopId: "sh_century_park_cafe", label: "🌳 世纪公园镜天湖廊 • 联洋大拇指广场", awning: "#15803d", storeColor: "#14532d", displayKind: "mall" },
+        storefronts: {
+          nwSign: "🌳 世纪公园 (140公顷) • 上海科技馆",
+          nwAccent: "#16a34a",
+          swLeft: { label: "🏛️ 上海科技馆 & 东方艺术中心", color: "#0284c7", kind: "tech" },
+          swRight: { label: "📚 上海图书馆东馆 PUDONG LIB", color: "#475569", kind: "books" },
+          seLeft: { label: "🏬 联洋大拇指广场 & 丁香国际", color: "#15803d", kind: "mall" },
+          seRight: { label: "☕ 花木锦绣坊公园咖啡", color: "#b45309", kind: "cafe" }
+        },
+        streets: { ew: "锦绣路 Jinxiu Rd", ns: "芳甸路 Fangdian Rd", stop: "世纪公园 / 上海科技馆站 (M2 / M7)" },
+        water: { name: "MIRROR LAKE 镜天湖", color: "#0284c7", bridgeName: "🌉 CENTURY PARK BRIDGE 镜天湖桥" },
+        highway: SH_HW_INNER, profile: SH_EXPO_PROF
+      },
+      {
+        col: 7, row: 4, code: "川沙", major: true,
+        id: "chuansha_tangzhen", shortLabel: "川沙 • 唐镇", enName: "CHUANSHA HISTORIC TOWN • TANGZHEN INNOVATION HUB (LINE 2)", zhName: "川沙古城墙 • 唐镇科创高地 (浦东2号线)",
+        ringZone: "浦东外环外 • 华夏高架 / 2号线",
+        metroLines: ["M2"],
+        metroStationKind: "underground",
+        stationStyle: "intl_shanghai_metro", stationLabel: "🚇 川沙 / 唐镇站 • 地铁2号线", metroLineCode: "M2", metroLineColor: "#16a34a",
+        shopDoor: { shopId: "sh_chuansha_plaza", label: "🏯 川沙百联广场 • 浦东古城茶坊", awning: "#0f766e", storeColor: "#1e293b", displayKind: "mall" },
+        storefronts: {
+          nwSign: "🏯 川沙古城 • 百联川沙购物中心",
+          nwAccent: "#0f766e",
+          swLeft: { label: "🏯 川沙古城墙 & 内史第故居", color: "#78350f", kind: "heritage" },
+          swRight: { label: "🏬 百联川沙 & 阳光天地 Mall", color: "#dc2626", kind: "mall" },
+          seLeft: { label: "🔬 唐镇银行卡产业园 & 芯片港", color: "#0891b2", kind: "tech" },
+          seRight: { label: "🍜 川沙老街塌饼 & 三黄鸡坊", color: "#b45309", kind: "cafe" }
+        },
+        streets: { ew: "华夏东路高架 Huaxia E. Expy", ns: "川沙路 Chuansha Rd", stop: "川沙 / 唐镇站 (M2)" },
+        water: null, highway: SH_HW_S1, profile: SH_TECH_PROF
+      },
+      {
+        col: 6, row: 5, code: "前滩", major: true,
+        id: "qiantan_taikooli", shortLabel: "前滩太古里 QIANTAN", enName: "QIANTAN TAIKOO LI • NEW BUND SKY BRIDGE CBD (M6/M8/M11)", zhName: "前滩太古里 • 前滩国际商务区 & 晶耀前滩 (6/8/11号线)",
+        ringZone: "浦东中环 • 前滩第二个陆家嘴",
+        metroLines: ["M6", "M8", "M11"],
+        metroStationKind: "underground",
+        stationStyle: "intl_shanghai_metro", stationLabel: "🛍️ 前滩太古里 / 东方体育中心 • 6/8/11号线", metroLineCode: "M8", metroLineColor: "#00a3e0",
+        shopDoor: { shopId: "sh_qiantan_skybridge", label: "🛍️ 前滩太古里 • 茑屋书店 & 悦目桥", awning: "#78350f", storeColor: "#1c1917", displayKind: "luxury" },
+        storefronts: {
+          nwSign: "🛍️ 前滩太古里 TAIKOO LI QIANTAN",
+          nwAccent: "#b45309",
+          swLeft: { label: "📚 茑屋书店 TSUTAYA BOOKS 前滩", color: "#78350f", kind: "books" },
+          swRight: { label: "💎 前滩太古里石区 / 木区奢侈廊", color: "#ca8a04", kind: "luxury" },
+          seLeft: { label: "🏢 前滩中心 280M & 华尔道夫酒店", color: "#1e293b", kind: "glass" },
+          seRight: { label: "🎓 上海纽约大学 NYU SHANGHAI", color: "#7c3aed", kind: "heritage" }
+        },
+        streets: { ew: "杨思西路 Yangsi W. Rd", ns: "东育路 Dongyu Rd", stop: "前滩太古里 / 东育路站 (M6 / M8 / M11)" },
+        water: null, highway: SH_HW_MIDDLE, profile: SH_JINGAN_PROF
+      },
+      {
+        col: 2, row: 12, code: "湖滨河坊", major: true, metroRegion: "HZ",
+        id: "hz_hubin_hefang", shortLabel: "湖滨in77 • 河坊街", enName: "HANGZHOU HUBIN IN77 • HEFANG ANCIENT IMPERIAL STREET (HZ1/HZ7)", zhName: "杭州湖滨银泰 in77 • 南宋御街 & 河坊街 (杭1/7号线)",
+        ringZone: "杭州上城 • 西湖东岸湖滨商圈",
+        metroLines: ["HZ1", "HZ7"],
+        metroStationKind: "underground",
+        stationStyle: "intl_shanghai_metro", stationLabel: "🏮 龙翔桥 / 吴山广场 • 杭1/7号线", metroLineCode: "HZ1", metroLineColor: "#e4004f",
+        shopDoor: { shopId: "hz_hubin_hefang_tea", label: "🏮 湖滨银泰 in77 • 河坊街胡庆余堂", awning: "#dc2626", storeColor: "#7f1d1d", displayKind: "heritage" },
+        storefronts: {
+          nwSign: "🏮 湖滨银泰 in77 • 南宋御街河坊街",
+          nwAccent: "#dc2626",
+          swLeft: { label: "🛍️ 湖滨银泰 in77 APPLE旗舰店", color: "#e4004f", kind: "mall" },
+          swRight: { label: "🏮 河坊街 & 胡庆余堂国药号", color: "#9a3412", kind: "heritage" },
+          seLeft: { label: "🍵 知味观 • 定胜糕 & 西湖藕粉", color: "#15803d", kind: "cafe" },
+          seRight: { label: "🏯 城隍阁 • 吴山历史文化街区", color: "#b45309", kind: "heritage" }
+        },
+        streets: { ew: "河坊街 Hefang Ancient St", ns: "延安路 Yan'an Rd", stop: "龙翔桥 / 吴山广场站 (HZ1 / HZ7)" },
+        water: null, highway: SH_HW_HZRING, profile: SH_ANCIENT_PROF
+      },
+      {
+        col: 4, row: 12, code: "奥体大莲花", major: true, metroRegion: "HZ",
+        id: "hz_olympic_lotus", shortLabel: "杭州奥体 • 大莲花", enName: "HANGZHOU OLYMPIC SPORTS CENTER ('BIG LOTUS' STADIUM • HZ6/HZ7)", zhName: "杭州奥体中心「大莲花」• 亚运会主场馆 & 杭州之门 310m (杭6/7号线)",
+        ringZone: "杭州萧山钱江世纪城 • 亚运核心",
+        metroLines: ["HZ6", "HZ7"],
+        metroStationKind: "underground",
+        stationStyle: "intl_shanghai_metro", stationLabel: "🏟️ 奥体中心大莲花 • 杭6/7号线", metroLineCode: "HZ6", metroLineColor: "#0066b3",
+        shopDoor: { shopId: "hz_olympic_lotus_mall", label: "🏟️ 奥体印象城 & 杭州之门云端廊", awning: "#0284c7", storeColor: "#0f172a", displayKind: "mall" },
+        storefronts: {
+          nwSign: "🏟️ 杭州奥体中心「大莲花」• 杭州之门",
+          nwAccent: "#0284c7",
+          swLeft: { label: "🏟️ 大莲花体育场 & 小莲花网球馆", color: "#0066b3", kind: "glass" },
+          swRight: { label: "🏙️ 杭州之门 H-GATE 双子塔 310M", color: "#0f172a", kind: "glass" },
+          seLeft: { label: "🛍️ 杭州SKP & 钱江世纪城公园", color: "#ca8a04", kind: "luxury" },
+          seRight: { label: "🏛️ 杭州国际博览中心 G20 会馆", color: "#475569", kind: "mall" }
+        },
+        streets: { ew: "奔竞大道 Benjing Ave", ns: "飞虹路 Feihong Rd", stop: "奥体中心站 (HZ6 / HZ7)" },
+        water: null, highway: SH_HW_HZRING, profile: SH_GLASS_PROF
+      },
+      {
+        col: 11, row: 16, code: "南部商务区", major: true, metroRegion: "NB",
+        id: "nb_south_cbd", shortLabel: "宁波南部CBD • 博物馆", enName: "NINGBO SOUTHERN BUSINESS DISTRICT • WANG SHU NINGBO MUSEUM", zhName: "宁波南部商务区 • 王澍宁波博物馆 & 环球银泰城 (甬3/5/8号线)",
+        ringZone: "宁波鄞州核心 • 南部商务区摩天群",
+        metroLines: ["NB3", "NB5", "NB8"],
+        metroStationKind: "underground",
+        stationStyle: "intl_shanghai_metro", stationLabel: "🏢 南部商务区站 • 甬3/5/8号线", metroLineCode: "NB3", metroLineColor: "#e1b241",
+        shopDoor: { shopId: "nb_south_cbd_museum", label: "🏛️ 宁波博物馆瓦爿墙廊 • 罗蒙环球城", awning: "#ca8a04", storeColor: "#1e293b", displayKind: "mall" },
+        storefronts: {
+          nwSign: "🏢 宁波南部商务区 • 王澍宁波博物馆",
+          nwAccent: "#ca8a04",
+          swLeft: { label: "🏛️ 宁波博物馆 (普利兹克奖瓦爿墙)", color: "#57534e", kind: "heritage" },
+          swRight: { label: "🛍️ 宁波环球银泰城 & 罗蒙乐园", color: "#dc2626", kind: "mall" },
+          seLeft: { label: "🏢 南部商务区水街 • 摩天总部群", color: "#1e3a8a", kind: "glass" },
+          seRight: { label: "🥟 缸鸭狗宁波汤圆 & 甬帮菜馆", color: "#0f766e", kind: "cafe" }
+        },
+        streets: { ew: "泰康中路 Taikang Mid Rd", ns: "天童南路 Tiantong S. Rd", stop: "南部商务区站 (NB3 / NB5 / NB8)" },
+        water: null, highway: SH_HW_NBRING, profile: SH_GLASS_PROF
       }
     ];
 
@@ -6074,21 +6241,21 @@
       { code: "AEX", num: "首都", name: "CAPITAL AIRPORT EXPRESS 首都机场线",          color: "#a192b2", dark: "#581c87", isExpress: true, districts: ["dongzhimen", "sanlitun", "wangjing", "pek_airport"] },
       { code: "DAX", num: "大兴", name: "DAXING AIRPORT EXPRESS 大兴机场线 160 km/h",  color: "#0049a5", dark: "#172554", isExpress: true, districts: ["beijing_south", "caoqiao", "pkx_airport"] },
       { code: "S1",  num: "S1磁", name: "LINE S1 MAGLEV 磁浮S1线(首钢/门头沟)",         color: "#a45a2a", dark: "#7c2d12", isMaglev: true,  districts: ["shougang", "wukesong"] },
-      { code: "L1",  num: "1",   name: "LINE 1 / BATONG 地铁1号线八通线(长安街)",       color: "#a4343a", dark: "#7f1d1d", districts: ["shougang", "wukesong", "xidan", "tiananmen", "beijing_station", "guomao", "tongzhou", "universal_bj"] },
+      { code: "L1",  num: "1",   name: "LINE 1 / BATONG 地铁1号线八通线(长安街/大望路)", color: "#a4343a", dark: "#7f1d1d", districts: ["shougang", "wukesong", "xidan", "tiananmen", "beijing_station", "guomao", "dawanglu_skp", "tongzhou", "universal_bj"] },
       { code: "L2",  num: "2",   name: "LINE 2 LOOP 地铁2号线(二环环线)",               color: "#004b87", dark: "#1e3a8a", isLoop: true, districts: ["beijing_north", "dongzhimen", "beijing_station", "tiantan", "xidan", "beijing_north"] },
       { code: "L3",  num: "3",   name: "LINE 3 地铁3号线(工体/朝阳高铁站)",             color: "#f59e0b", dark: "#92400e", districts: ["dongzhimen", "sanlitun", "beijing_chaoyang"] },
       { code: "L4",  num: "4",   name: "LINE 4 / DAXING 地铁4号线大兴线(中关村/南站)",  color: "#008c95", dark: "#115e59", districts: ["summer_palace", "zhongguancun", "beijing_north", "xidan", "beijing_south", "caoqiao"] },
-      { code: "L5",  num: "5",   name: "LINE 5 地铁5号线(雍和宫/天坛)",                 color: "#aa0061", dark: "#701a75", districts: ["olympic", "dongzhimen", "tiananmen", "tiantan", "yizhuang"] },
-      { code: "L6",  num: "6",   name: "LINE 6 地铁6号线(副中心/通州)",                 color: "#d29700", dark: "#854d0e", districts: ["shougang", "wukesong", "xidan", "tiananmen", "guomao", "beijing_chaoyang", "tongzhou"] },
+      { code: "L5",  num: "5",   name: "LINE 5 地铁5号线(亚运村/雍和宫/天坛)",          color: "#aa0061", dark: "#701a75", districts: ["olympic", "yayuncun_anzhen", "dongzhimen", "tiananmen", "tiantan", "yizhuang"] },
+      { code: "L6",  num: "6",   name: "LINE 6 地铁6号线(北海故宫/副中心通州)",         color: "#d29700", dark: "#854d0e", districts: ["shougang", "wukesong", "xidan", "forbidden_city_shichahai", "tiananmen", "guomao", "beijing_chaoyang", "tongzhou"] },
       { code: "L7",  num: "7",   name: "LINE 7 地铁7号线(北京西站/环球影城)",           color: "#ffc56e", dark: "#b45309", districts: ["beijing_west", "beijing_south", "tiantan", "guomao", "universal_bj"] },
-      { code: "L8",  num: "8",   name: "LINE 8 地铁8号线(北京中轴线/鸟巢)",             color: "#009b77", dark: "#065f46", districts: ["great_wall", "olympic", "tiananmen", "tiantan", "caoqiao"] },
+      { code: "L8",  num: "8",   name: "LINE 8 地铁8号线(北京中轴线:鸟巢/亚运村/故宫什刹海)", color: "#009b77", dark: "#065f46", districts: ["great_wall", "olympic", "yayuncun_anzhen", "forbidden_city_shichahai", "tiananmen", "tiantan", "caoqiao"] },
       { code: "L9",  num: "9",   name: "LINE 9 地铁9号线(北京西站/丰台)",               color: "#97d700", dark: "#3f6212", districts: ["zhongguancun", "beijing_west", "beijing_fengtai", "fangshan"] },
-      { code: "L10", num: "10",  name: "LINE 10 LOOP 地铁10号线(三环大环线)",           color: "#0092bc", dark: "#0369a1", isLoop: true, districts: ["zhongguancun", "olympic", "wangjing", "sanlitun", "guomao", "yizhuang", "caoqiao", "beijing_fengtai", "wukesong", "zhongguancun"] },
+      { code: "L10", num: "10",  name: "LINE 10 LOOP 地铁10号线(三环大环线)",           color: "#0092bc", dark: "#0369a1", isLoop: true, districts: ["zhongguancun", "olympic", "yayuncun_anzhen", "wangjing", "sanlitun", "guomao", "yizhuang", "caoqiao", "beijing_fengtai", "wukesong", "zhongguancun"] },
       { code: "L11", num: "11",  name: "LINE 11 地铁11号线(冬奥支线/首钢园)",           color: "#ff8674", dark: "#9a3412", districts: ["shougang", "wukesong", "beijing_west"] },
       { code: "L12", num: "12",  name: "LINE 12 地铁12号线(北三环四季青/朝阳)",         color: "#9c4f21", dark: "#78350f", districts: ["zhongguancun", "olympic", "wangjing", "beijing_chaoyang"] },
-      { code: "L13", num: "13",  name: "LINE 13 地铁13号线(高架城铁:西直门/清河/望京)", color: "#f4da40", dark: "#854d0e", districts: ["beijing_north", "zhongguancun", "qinghe_hsr", "olympic", "wangjing", "dongzhimen"] },
-      { code: "L14", num: "14",  name: "LINE 14 地铁14号线(北京南站/国贸/望京)",        color: "#d592aa", dark: "#831843", districts: ["beijing_fengtai", "beijing_south", "tiantan", "guomao", "sanlitun", "wangjing"] },
-      { code: "L15", num: "15",  name: "LINE 15 地铁15号线(清河/奥林匹克/顺义首都)",    color: "#653279", dark: "#4c1d95", districts: ["qinghe_hsr", "olympic", "wangjing", "pek_airport"] },
+      { code: "L13", num: "13",  name: "LINE 13 地铁13号线(高架城铁:西直门/五道口清华/清河/望京)", color: "#f4da40", dark: "#854d0e", districts: ["beijing_north", "zhongguancun", "tsinghua_wudaokou", "qinghe_hsr", "olympic", "wangjing", "dongzhimen"] },
+      { code: "L14", num: "14",  name: "LINE 14 地铁14号线(北京南站/国贸/大望路SKP/望京)", color: "#d592aa", dark: "#831843", districts: ["beijing_fengtai", "beijing_south", "tiantan", "guomao", "dawanglu_skp", "sanlitun", "wangjing"] },
+      { code: "L15", num: "15",  name: "LINE 15 地铁15号线(清华东路/奥林匹克/顺义首都)", color: "#653279", dark: "#4c1d95", districts: ["tsinghua_wudaokou", "qinghe_hsr", "olympic", "wangjing", "pek_airport"] },
       { code: "L16", num: "16",  name: "LINE 16 地铁16号线(海淀/西苑/丰台站)",          color: "#6ba539", dark: "#166534", districts: ["summer_palace", "zhongguancun", "beijing_west", "beijing_fengtai", "fangshan"] },
       { code: "L17", num: "17",  name: "LINE 17 地铁17号线(工体/亦庄南北快线)",         color: "#00a9a9", dark: "#0f766e", districts: ["olympic", "sanlitun", "guomao", "yizhuang"] },
       { code: "L18", num: "18",  name: "LINE 18 地铁18号线(昌平/清河/回龙观)",          color: "#38bdf8", dark: "#0369a1", districts: ["great_wall", "qinghe_hsr", "olympic", "wangjing"] },
@@ -6441,6 +6608,56 @@
         shopDoor: { shopId: "bj_universal_citywalk", label: "🌍 北京环球城市大道 • 三把扫帚餐厅", awning: "#f59e0b", storeColor: "#1e1b4b", displayKind: "luxury" },
         streets: { ew: "京哈高速 G1 Jing-Ha Expy", ns: "东六环 G4501 E. 6th Ring", stop: "环球度假区地铁总站 (1号线八通/7号线)" },
         water: null, highway: BJ_HW_G1
+      },
+      // === GOOGLE-MAPS CENTRAL & UNIVERSITY BEIJING FLAGSHIP DISTRICTS ===
+      {
+        col: 4, row: 5, code: "故宫前门", major: true,
+        id: "forbidden_city_shichahai", shortLabel: "故宫 • 什刹海前门", enName: "FORBIDDEN CITY • SHICHAHAI & QIANMEN DASHILAR HUTONGS (L6/L8)", zhName: "故宫博物院 • 什刹海 & 前门大栅栏胡同 (6/8号线中轴线)",
+        ringZone: "二环中轴核心 • 故宫 × 什刹海胡同",
+        metroLines: ["L6", "L8"],
+        metroStationKind: "underground",
+        landmarkStyle: "civic_university", landmarkLabel: "🏯 FORBIDDEN CITY & SHICHAHAI • 故宫什刹海前门",
+        stationStyle: "intl_beijing_subway", stationLabel: "🏯 什刹海 / 南锣鼓巷 • 6/8号线", metroLineCode: "L8", metroLineColor: "#009b77",
+        shopDoor: { shopId: "bj_imperial_gardens", label: "🏮 故宫角楼咖啡 • 什刹海胡同茶馆", awning: "#b91c1c", storeColor: "#7f1d1d", displayKind: "heritage" },
+        streets: { ew: "平安大街 Ping'an Ave", ns: "地安门外大街 Di'anmen Outer St", stop: "什刹海 / 南锣鼓巷站 (6/8号线)" },
+        water: { name: "SHICHAHAI 什刹海后海", color: "#0284c7", bridgeName: "🌉 YINDING BRIDGE 银锭桥" },
+        highway: BJ_HW_R2
+      },
+      {
+        col: 3, row: 3, code: "清华五道口", major: true,
+        id: "tsinghua_wudaokou", shortLabel: "清华大学 • 五道口", enName: "TSINGHUA UNIVERSITY • WUDAOKOU 'CENTER OF THE UNIVERSE' (L13/L15)", zhName: "清华大学二校门 • 五道口宇宙中心 (13/15号线)",
+        ringZone: "海淀北四环 • 清华科技园 × 五道口",
+        metroLines: ["L13", "L15"],
+        metroStationKind: "elevated",
+        landmarkStyle: "civic_university", landmarkLabel: "🎓 TSINGHUA UNIVERSITY • 清华大学 & 五道口",
+        stationStyle: "intl_beijing_subway", stationLabel: "🎓 五道口 / 清华东路 • 13/15号线", metroLineCode: "L13", metroLineColor: "#f4da40",
+        shopDoor: { shopId: "bj_zgc_campus", label: "🎓 清华园水木书屋 • 五道口枣糕王", awning: "#7c3aed", storeColor: "#3b0764", displayKind: "books" },
+        streets: { ew: "成府路 Chengfu Rd", ns: "中关村东路 Zhongguancun E. Rd", stop: "五道口 / 清华东路西口站 (13/15号线)" },
+        water: null, highway: BJ_HW_R4
+      },
+      {
+        col: 5, row: 2, code: "亚运村", major: true,
+        id: "yayuncun_anzhen", shortLabel: "亚运村 • 安贞", enName: "ASIAN GAMES VILLAGE • ANZHEN & NORTH 3RD RING (L5/L8/L10)", zhName: "亚运村 • 安贞门 & 北辰荟 (北三环/北四环 • 5/8/10号线)",
+        ringZone: "北三环中轴 • 亚运村国际社区",
+        metroLines: ["L5", "L8", "L10"],
+        metroStationKind: "underground",
+        landmarkStyle: "civic_company_hq", landmarkLabel: "🏙️ ASIAN GAMES VILLAGE • 亚运村安贞",
+        stationStyle: "intl_beijing_subway", stationLabel: "🚇 安华桥 / 惠新西街 • 5/8/10号线", metroLineCode: "L10", metroLineColor: "#0092bc",
+        shopDoor: { shopId: "bj_shougang_olympic", label: "🏬 亚运村北辰荟 • 安贞老北京涮肉", awning: "#0284c7", storeColor: "#0f172a", displayKind: "mall" },
+        streets: { ew: "北三环中路 N. 3rd Ring Mid Rd", ns: "北辰路 Beichen Rd", stop: "安华桥 / 安贞门站 (5/8/10号线)" },
+        water: null, highway: BJ_HW_R3
+      },
+      {
+        col: 8, row: 4, code: "大望路SKP", major: true,
+        id: "dawanglu_skp", shortLabel: "大望路 SKP • 华贸", enName: "DAWANGLU • BEIJING SKP LUXURY FLAGSHIP & CHINA CENTRAL PLACE", zhName: "大望路 • 北京 SKP 亚洲顶奢百货 & 华贸中心 (东四环 • 1/14号线)",
+        ringZone: "东四环长安街 • 北京 SKP 奢华商圈",
+        metroLines: ["L1", "L14"],
+        metroStationKind: "underground",
+        landmarkStyle: "civic_company_hq", landmarkLabel: "💎 BEIJING SKP & CHINA CENTRAL • 大望路华贸",
+        stationStyle: "intl_beijing_subway", stationLabel: "💎 大望路站 • 1/14号线", metroLineCode: "L14", metroLineColor: "#d592aa",
+        shopDoor: { shopId: "bj_guomao_cbd", label: "💎 北京 SKP-S 未来旗舰馆 • 华贸中心", awning: "#ca8a04", storeColor: "#18181b", displayKind: "luxury" },
+        streets: { ew: "建国路 Jianguo Rd", ns: "西大望路 W. Dawang Rd", stop: "大望路站 (1/14号线)" },
+        water: null, highway: BJ_HW_CHANGAN
       }
     ];
 
@@ -9277,12 +9494,114 @@
     return { boxes, circles };
   }
 
-  // Single Source of Truth for ALL Countryside 3D Buildings (Bay Area Silicon Valley Glass Office Campuses & Swiss Mittelland Alpine Chalets)!
+  // Natural/rural sub-districts whose surrounding infill cells should stay lush parkland/low-rise garden neighborhoods instead of dense urban mid-rises
+  const INFILL_SCENIC_SUB_IDS = new Set([
+    "great_wall_badaling", "diamond_head", "north_shore", "kailua",
+    "zhujiajiao", "qianwan_wetland", "xixi_wetland", "dongqian_lake",
+    "arashiyama", "fushimi_inari", "mount_victoria", "peak", "stanley",
+    "stanley_park", "holmenkollen", "djurgarden", "bondi", "blue_mountains"
+  ]);
+
+  // Urban Infill Classifier for ALL 36 Global World Cities:
+  // Eliminates empty Swiss-pasture gaps inside world metropolises by turning every unassigned dry cell into
+  // either a dense paved metropolitan city block ("urban_blocks"), a manicured pocket park with perimeter blocks
+  // ("urban_park"), or a low-rise garden neighborhood ("suburban_urban"), inheriting the nearest real district's
+  // architectural profile & true skyline scale!
+  function getWorldCityInfillInfo(c, r, zones) {
+    if (!ACTIVE_WORLD || !ACTIVE_WORLD.worldCity || ACTIVE_WORLD.isSpecialArena) return null;
+    if (c < 0 || c >= GRID_COLS || r < 0 || r >= GRID_ROWS) return null;
+    const cellKey = `${c}_${r}`;
+    if (!ACTIVE_WORLD._infillCache) ACTIVE_WORLD._infillCache = {};
+    if (Object.prototype.hasOwnProperty.call(ACTIVE_WORLD._infillCache, cellKey)) {
+      return ACTIVE_WORLD._infillCache[cellKey];
+    }
+    if (DISTRICT_BY_CELL[cellKey] || COUNTRYSIDE_LAKES[cellKey] || isEuropaalleeCorridorCell(c, r) ||
+        getAirportAirfieldExpansion(c, r, zones) || getCountrysideMountainPlacements(c, r, zones).length > 0) {
+      ACTIVE_WORLD._infillCache[cellKey] = null;
+      return null;
+    }
+
+    const wc = ACTIVE_WORLD.worldCity;
+    const dists = ACTIVE_WORLD.allDistricts || [];
+    if (!ACTIVE_WORLD._infillBounds) {
+      let minC = GRID_COLS, maxC = -1, minR = GRID_ROWS, maxR = -1;
+      for (let i = 0; i < dists.length; i++) {
+        const d = dists[i];
+        if (d.col < minC) minC = d.col;
+        if (d.col > maxC) maxC = d.col;
+        if (d.row < minR) minR = d.row;
+        if (d.row > maxR) maxR = d.row;
+      }
+      ACTIVE_WORLD._infillBounds = { minC, maxC, minR, maxR };
+    }
+    const bnd = ACTIVE_WORLD._infillBounds;
+
+    let nearestDist = dists[0] || null;
+    let minCheb = 999;
+    let minSq = 1e9;
+    for (let i = 0; i < dists.length; i++) {
+      const d = dists[i];
+      const dc = Math.abs(d.col - c);
+      const dr = Math.abs(d.row - r);
+      const cheb = Math.max(dc, dr);
+      const sq = dc * dc + dr * dr;
+      if (cheb < minCheb || (cheb === minCheb && sq < minSq)) {
+        minCheb = cheb;
+        minSq = sq;
+        nearestDist = d;
+      }
+    }
+
+    const insideCoreBbox = c >= bnd.minC && c <= bnd.maxC && r >= bnd.minR && r <= bnd.maxR;
+    const nearSub = nearestDist && nearestDist.subDistrict;
+    const nearSubId = nearSub ? String(nearSub.id || "") : "";
+    const isScenicNear = INFILL_SCENIC_SUB_IDS.has(nearSubId) ||
+      Boolean(nearSub && nearSub.prof && nearSub.prof.outerGround === "alpine_grass");
+    const seed = ((c * 37 + r * 23 + (wc.zoneId || 0) * 11) & 0xffff);
+
+    let kind;
+    if (isScenicNear) {
+      kind = (seed % 3 === 0) ? "urban_park" : "suburban_urban";
+    } else if (minCheb <= 2 || insideCoreBbox) {
+      kind = (seed % 5 === 0) ? "urban_park" : "urban_blocks";
+    } else {
+      kind = (seed % 4 === 0) ? "urban_park" : "suburban_urban";
+    }
+
+    const nearZone = (zones && nearestDist && zones[nearestDist.zoneId]) || (zones && zones[wc.zoneId]) || null;
+    const hProf = nearZone ? getCityRealBuildingHeightProfile(nearZone, nearestDist) : { nw: 110, se: 116, tier: "midrise", roofOverride: null };
+    const avgRealH = Math.round(((hProf.nw || 110) + (hProf.se || 116)) * 0.5);
+    const heightScale = kind === "urban_blocks" ? (minCheb <= 1 ? 0.78 : 0.68) : kind === "urban_park" ? 0.62 : 0.52;
+    const baseH = Math.max(
+      kind === "suburban_urban" ? 58 : 74,
+      Math.min(kind === "urban_blocks" ? 186 : 124, Math.round(avgRealH * heightScale))
+    );
+
+    const info = {
+      kind,
+      seed,
+      minCheb,
+      baseH,
+      tier: hProf.tier || "midrise",
+      roofOverride: kind === "urban_blocks" && baseH >= 140 ? "flat" : (hProf.roofOverride || null),
+      nearZoneId: nearestDist ? nearestDist.zoneId : wc.zoneId,
+      nearProf: (nearSub && nearSub.prof) || null,
+      nearLabel: (nearSub && (nearSub.name || nearSub.label)) || wc.cityName || ""
+    };
+    ACTIVE_WORLD._infillCache[cellKey] = info;
+    return info;
+  }
+
+  // Single Source of Truth for ALL Non-District 3D Buildings (Bay Area Silicon Valley Glass Office Campuses,
+  // Swiss Mittelland Alpine Chalets, AND All 36 Global World City Urban Infill Neighborhood Blocks)!
   // Shared by the 3D renderer, hero/enemy/vehicle collision (resolveOpenWorldBuildingCollision), AND pedestrian collision (isPedestrianBlockedAt)
-  // so NO character, enemy, or harmless pedestrian (or dog!) can EVER spawn inside or pass through ANY countryside building!
+  // so NO character, enemy, or harmless pedestrian (or dog!) can EVER spawn inside or pass through ANY building!
   function getCountrysideBuildingBlocks(c, r, zones) {
     if (c < 0 || c >= GRID_COLS || r < 0 || r >= GRID_ROWS) return [];
     const cellKey = `${c}_${r}`;
+    if (ACTIVE_WORLD && ACTIVE_WORLD._infillBlockCache && Object.prototype.hasOwnProperty.call(ACTIVE_WORLD._infillBlockCache, cellKey)) {
+      return ACTIVE_WORLD._infillBlockCache[cellKey];
+    }
     if (DISTRICT_BY_CELL[cellKey] || COUNTRYSIDE_LAKES[cellKey]) return [];
     if (isEuropaalleeCorridorCell(c, r)) return [];
     if (getAirportAirfieldExpansion(c, r, zones)) return [];
@@ -9309,21 +9628,78 @@
           h: 58
         });
       }
-    } else if (isSwiss && !isSwissHighAlpsCell(c, r) && !isSwissJuraCell(c, r)) {
-      for (const [chX, chZ] of [[ox + 215, oz + 155], [ox + 1015, oz + 820]]) {
-        out.push({
-          id: `${c}_${r}_swiss_chalet_${chX > ox + 640 ? "se" : "nw"}`,
-          kind: "swiss_chalet",
-          cx: chX,
-          cz: chZ,
-          x: chX - 54,
-          z: chZ - 36,
-          w: 108,
-          d: 72,
-          h: 54
-        });
-      }
+      return out;
     }
+
+    if (isSwiss) {
+      if (!isSwissHighAlpsCell(c, r) && !isSwissJuraCell(c, r)) {
+        for (const [chX, chZ] of [[ox + 215, oz + 155], [ox + 1015, oz + 820]]) {
+          out.push({
+            id: `${c}_${r}_swiss_chalet_${chX > ox + 640 ? "se" : "nw"}`,
+            kind: "swiss_chalet",
+            cx: chX,
+            cz: chZ,
+            x: chX - 54,
+            z: chZ - 36,
+            w: 108,
+            d: 72,
+            h: 54
+          });
+        }
+      }
+      return out;
+    }
+
+    // === GLOBAL WORLD CITIES (ALL 36 METROPOLITAN MAPS): DENSE ROAD-SAFE URBAN INFILL NEIGHBORHOOD BLOCKS! ===
+    const infill = getWorldCityInfillInfo(c, r, zones);
+    if (!infill) return out;
+    if (ACTIVE_WORLD._infillBlockCache && Object.prototype.hasOwnProperty.call(ACTIVE_WORLD._infillBlockCache, cellKey)) {
+      return ACTIVE_WORLD._infillBlockCache[cellKey];
+    }
+
+    const railTopo = getCellRailTopology(c, r, zones);
+    const skipNwForRailCurve = Boolean(railTopo && railTopo.hasTurnES);
+
+    // 4 Road-Safe & Rail-Safe Corner Quadrants (strictly outside even the widest US/CN 8-lane roads & viaducts
+    // [ewZ=282..718, nsX=436..824] AND heavy-rail corridors [x<=74, z<=74], with >= 30px sidewalk buffer!):
+    const allPlots = [
+      { corner: "nw", x: ox + 86,  z: oz + 96,  w: 308, d: 156, hOff: 8 },
+      { corner: "ne", x: ox + 864, z: oz + 96,  w: 336, d: 156, hOff: 14 },
+      { corner: "sw", x: ox + 86,  z: oz + 754, w: 308, d: 212, hOff: -4 },
+      { corner: "se", x: ox + 864, z: oz + 754, w: 336, d: 212, hOff: 10 }
+    ];
+
+    const activeCorners = infill.kind === "urban_blocks"
+      ? ["nw", "ne", "sw", "se"]
+      : ["nw", "se"]; // urban_park & suburban_urban keep NE & SW open for landscaped pocket parks & fountains!
+
+    for (let i = 0; i < allPlots.length; i++) {
+      const pl = allPlots[i];
+      if (!activeCorners.includes(pl.corner)) continue;
+      if (pl.corner === "nw" && skipNwForRailCurve) continue;
+      const bH = Math.max(54, infill.baseH + pl.hOff + (((infill.seed + i * 7) % 3) - 1) * 8);
+      out.push({
+        id: `${c}_${r}_city_infill_${pl.corner}`,
+        kind: infill.kind === "suburban_urban" ? "city_infill_suburb" : "city_infill",
+        corner: pl.corner,
+        infillKind: infill.kind,
+        seed: (infill.seed + i * 19) & 0xffff,
+        nearZoneId: infill.nearZoneId,
+        nearProf: infill.nearProf,
+        tier: infill.tier,
+        roofOverride: infill.roofOverride,
+        cx: pl.x + pl.w * 0.5,
+        cz: pl.z + pl.d * 0.5,
+        x: pl.x,
+        z: pl.z,
+        w: pl.w,
+        d: pl.d,
+        h: bH
+      });
+    }
+
+    if (!ACTIVE_WORLD._infillBlockCache) ACTIVE_WORLD._infillBlockCache = {};
+    ACTIVE_WORLD._infillBlockCache[cellKey] = out;
     return out;
   }
 
@@ -11751,14 +12127,19 @@
 
       if (tr.waitTimer > 0) {
         tr.waitTimer--;
+        tr.curSpeed = Math.max(0, (tr.curSpeed || 0) * 0.72);
+        tr.braking = true;
         if (tr.waitTimer <= 0) tr.atStationStop = false;
-        if (!tr._isExpressPlayer) tr.heading = getAxisStraightH();
+        if (!tr._isExpressPlayer) {
+          tr.heading = getAxisStraightH();
+          tr.renderHeading = tr.heading;
+        }
         continue;
       }
       // Once rolling (or yielding mid-street to traffic/pedestrians), vehicle is NOT stopped at a Haltestelle!
       tr.atStationStop = false;
 
-      const spd = isPlayerOnThis ? tr.speed * 2.15 : tr.speed;
+      const targetSpd = isPlayerOnThis ? tr.speed * 2.15 : tr.speed;
       const isRailTrain = tr.kind === "train";
       const worldCap = tr.axis === "x" ? WORLD_W - 260 : WORLD_H - 260;
       const minAxisPos = typeof tr.minPos === "number" ? tr.minPos : 220;
@@ -11766,9 +12147,33 @@
       const axisStops = isRailTrain ? (tr.axis === "x" ? railEwStops : railNsStops) : tr.axis === "x" ? ewStops : nsStops;
       const shouldStopAtPlazas = tr.kind === "tram" || tr.kind === "train" || tr.kind === "bus";
 
+      // Smooth approaching-stop deceleration easing (brisk electric-motor torque out of crossings & stops, gentle glide into Haltestellen!)
+      let desiredSpd = targetSpd;
+      if (shouldStopAtPlazas && !isPlayerOnThis && (tr.clearCrossingGrace || 0) <= 0) {
+        const curPosA = tr.axis === "x" ? tr.x : tr.z;
+        const curCellC = Math.max(0, Math.min(GRID_COLS - 1, Math.floor(tr.x / TILE_W)));
+        const curCellR = Math.max(0, Math.min(GRID_ROWS - 1, Math.floor(tr.z / TILE_H)));
+        for (let si = 0; si < axisStops.length; si++) {
+          const st = axisStops[si];
+          const okCell = tr.axis === "x" ? DISTRICT_BY_CELL[`${si}_${curCellR}`] : DISTRICT_BY_CELL[`${curCellC}_${si}`];
+          if (!okCell) continue;
+          const remToStop = (st - curPosA) * tr.dir;
+          if (remToStop > 2 && remToStop < 30) {
+            desiredSpd = Math.max(3.4, targetSpd * (0.78 + 0.22 * (remToStop / 30)));
+            break;
+          }
+        }
+      }
+      if (typeof tr.curSpeed !== "number" || (tr.clearCrossingGrace || 0) > 0) tr.curSpeed = desiredSpd;
+      else if (desiredSpd > tr.curSpeed && tr.curSpeed < desiredSpd * 0.86) tr.curSpeed = desiredSpd * 0.90;
+      else tr.curSpeed += (desiredSpd - tr.curSpeed) * (desiredSpd < tr.curSpeed ? 0.35 : 0.65);
+      tr.braking = desiredSpd < tr.curSpeed - 0.15;
+      const spd = Math.max(3.0, tr.curSpeed);
+
       // SAFETY CHECK 1: NEVER run over ANY standing/walking person (Player, Ally, or Enemy)!
       if (hasPersonInVehiclePath(tr, tr.axis, tr.dir, player, enemies, summons, isPlayerOnThis, isPlayerOnThis)) {
         tr.blockedByPerson = true;
+        tr.braking = true;
         tr.personYieldTicks = (tr.personYieldTicks || 0) + 1;
         if (player && Math.hypot(player.x - tr.x, player.z - tr.z) < 520 && tr.bellCooldown <= 0 && audio && audio.sfxTramBell) {
           audio.sfxTramBell();
@@ -11781,6 +12186,7 @@
       // SAFETY CHECK 2: NEVER collide with or overlap another tram, bus, car, train, or e-bike — AND never deadlock permanently!
       if (hasVehicleConflict(tr, ti, tr.axis, tr.dir, spd, trams)) {
         tr.blockedByVehicle = true;
+        tr.braking = true;
         tr.vehYieldTicks = (tr.vehYieldTicks || 0) + 1;
         // Anti-Deadlock Watchdog: NEVER plow into a moving vehicle!
         // Only intervene if a blocking ambient vehicle is ITSELF stopped (waitTimer > 0 or mutually blockedByVehicle) for >= 45 ticks -> dispatch the BLOCKER smoothly out of the crossing!
@@ -11884,16 +12290,18 @@
           }
         }
       }
+      tr.wheelPhase = (tr.wheelPhase || 0) + spd * 0.22;
       recordMotionHeadingAndTrail();
     }
   }
 
-  // Helper: Draw a sleek flush dark-framed Swiss window band (real VBZ Cobra/Flexity, SBB IC2000 & PostAuto flush glazing!)
+  // Helper: Draw a sleek flush dark-framed panoramic window band with sky-reflection glass gradients & warm night cabin illumination!
   function drawVehicleWindowRow(ctx, Z, c, isX, yBot, yTop, count, fillCol, camX, camZ, darkRibbon = false) {
     const pad = 10;
     const span = (isX ? c.lx : c.lz) - pad * 2;
     const gap = 5;
     const winW = Math.max(8, (span - gap * (count - 1)) / count);
+    const isNight = Boolean(Z.game && (Z.game.isNight || Z.game.timePhase === "dusk"));
     // Optional continuous dark-anthracite flush window ribbon behind panes (authentic SBB IC2000 / VBZ Cobra / PostAuto!)
     if (darkRibbon) {
       const r0 = isX ? Z.projectIso(c.x + 5, c.z + c.lz + 0.4, yTop + 1.5, camX, camZ) : Z.projectIso(c.x - 0.4, c.z + 5, yTop + 1.5, camX, camZ);
@@ -11904,7 +12312,7 @@
       ctx.beginPath();
       ctx.moveTo(r0.sx, r0.sy); ctx.lineTo(r1.sx, r1.sy); ctx.lineTo(r2.sx, r2.sy); ctx.lineTo(r3.sx, r3.sy);
       ctx.closePath();
-      ctx.fillStyle = "#0f172a";
+      ctx.fillStyle = "#090d16";
       ctx.fill();
       ctx.restore();
     }
@@ -11926,131 +12334,549 @@
       ctx.beginPath();
       ctx.moveTo(w0.sx, w0.sy); ctx.lineTo(w1.sx, w1.sy); ctx.lineTo(w2.sx, w2.sy); ctx.lineTo(w3.sx, w3.sy);
       ctx.closePath();
-      ctx.fillStyle = fillCol;
+      const wg = ctx.createLinearGradient(w0.sx, w0.sy, w2.sx, w2.sy);
+      if (fillCol === "#fde047" || isNight) {
+        wg.addColorStop(0, isNight ? "#fef08a" : "#fef9c3");
+        wg.addColorStop(0.55, isNight ? "#fbbf24" : "#fde047");
+        wg.addColorStop(1, isNight ? "#92400e" : "#ca8a04");
+      } else {
+        wg.addColorStop(0, "#475569");
+        wg.addColorStop(0.42, "#1e293b");
+        wg.addColorStop(1, "#090d16");
+      }
+      ctx.fillStyle = wg;
       ctx.fill();
+      // Subtle diagonal sky specular reflection streak on smoked transit glass
+      ctx.strokeStyle = isNight ? "rgba(255, 255, 255, 0.28)" : "rgba(186, 230, 253, 0.34)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(w3.sx + (w2.sx - w3.sx) * 0.16, w3.sy + (w2.sy - w3.sy) * 0.16);
+      ctx.lineTo(w0.sx + (w1.sx - w0.sx) * 0.44, w0.sy + (w1.sy - w0.sy) * 0.44);
+      ctx.stroke();
       ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(w0.sx, w0.sy); ctx.lineTo(w1.sx, w1.sy); ctx.lineTo(w2.sx, w2.sy); ctx.lineTo(w3.sx, w3.sy);
+      ctx.closePath();
       ctx.stroke();
       ctx.restore();
     }
   }
 
-  // Helper: Paint official Swiss transit company & network logos directly onto the 3D hull flank (SBB <+>, ZVV, VBZ, VBG, PostAuto 📯, BVB, BERNMOBIL, tpg, VBL, ZVB, VBSG, TPL!)
-  function drawSwissVehicleLogoOnHull(ctx, Z, c, isX, wy, tr, camX, camZ) {
-    if (!Z.drawCrispText) return;
-    const pt = isX
-      ? Z.projectIso(c.x + c.lx * 0.5, c.z + c.lz + 1.2, wy, camX, camZ)
-      : Z.projectIso(c.x - 1.2, c.z + c.lz * 0.5, wy, camX, camZ);
+  // Helper: Draw flush panoramic windows, sliding boarding doors, sculpted aerodynamic nose & wheels on ANY 360° curving Bus/Tram/Train Coach!
+  function drawOrientedCoachDetails3D(ctx, Z, cx, cz, len, wid, hRad, spec, camX, camZ, time) {
+    const s = spec || {};
+    const fx = Math.cos(hRad);
+    const fz = Math.sin(hRad);
+    const rx = -fz;
+    const rz = fx;
+    // Choose the camera-facing lateral flank (+right or -left) cleanly in 360° iso projection!
+    const nearSideSign = (rz - rx) >= 0 ? 1 : -1;
+    const flankOff = nearSideSign * (wid * 0.5 + 0.7);
+    const isNight = Boolean(Z.game && (Z.game.isNight || Z.game.timePhase === "dusk"));
+    const winFill = s.winCol || "#38bdf8";
+
+    const drawRibbonRow = (yBot, yTop, count) => {
+      const halfSpan = len * 0.44;
+      const p0 = Z.projectIso(cx - fx * halfSpan + rx * flankOff, cz - fz * halfSpan + rz * flankOff, yTop + 1.4, camX, camZ);
+      const p1 = Z.projectIso(cx + fx * halfSpan + rx * flankOff, cz + fz * halfSpan + rz * flankOff, yTop + 1.4, camX, camZ);
+      const p2 = Z.projectIso(cx + fx * halfSpan + rx * flankOff, cz + fz * halfSpan + rz * flankOff, yBot - 1.4, camX, camZ);
+      const p3 = Z.projectIso(cx - fx * halfSpan + rx * flankOff, cz - fz * halfSpan + rz * flankOff, yBot - 1.4, camX, camZ);
+      ctx.save();
+      ctx.fillStyle = "#090d16";
+      ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.closePath(); ctx.fill();
+      const totalSpan = len * 0.82;
+      const gap = 5;
+      const paneW = Math.max(8, (totalSpan - gap * (count - 1)) / count);
+      for (let wi = 0; wi < count; wi++) {
+        const a0 = -totalSpan * 0.5 + wi * (paneW + gap);
+        const a1 = a0 + paneW;
+        const w0 = Z.projectIso(cx + fx * a0 + rx * (flankOff + nearSideSign * 0.3), cz + fz * a0 + rz * (flankOff + nearSideSign * 0.3), yTop, camX, camZ);
+        const w1 = Z.projectIso(cx + fx * a1 + rx * (flankOff + nearSideSign * 0.3), cz + fz * a1 + rz * (flankOff + nearSideSign * 0.3), yTop, camX, camZ);
+        const w2 = Z.projectIso(cx + fx * a1 + rx * (flankOff + nearSideSign * 0.3), cz + fz * a1 + rz * (flankOff + nearSideSign * 0.3), yBot, camX, camZ);
+        const w3 = Z.projectIso(cx + fx * a0 + rx * (flankOff + nearSideSign * 0.3), cz + fz * a0 + rz * (flankOff + nearSideSign * 0.3), yBot, camX, camZ);
+        const wg = ctx.createLinearGradient(w0.sx, w0.sy, w2.sx, w2.sy);
+        if (winFill === "#fde047" || isNight) {
+          wg.addColorStop(0, "#fef08a"); wg.addColorStop(0.6, "#fbbf24"); wg.addColorStop(1, "#92400e");
+        } else {
+          wg.addColorStop(0, "#bae6fd"); wg.addColorStop(0.5, winFill); wg.addColorStop(1, "#0f172a");
+        }
+        ctx.fillStyle = wg;
+        ctx.beginPath(); ctx.moveTo(w0.sx, w0.sy); ctx.lineTo(w1.sx, w1.sy); ctx.lineTo(w2.sx, w2.sy); ctx.lineTo(w3.sx, w3.sy); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.34)"; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(w3.sx + (w2.sx - w3.sx) * 0.2, w3.sy + (w2.sy - w3.sy) * 0.2); ctx.lineTo(w0.sx + (w1.sx - w0.sx) * 0.45, w0.sy + (w1.sy - w0.sy) * 0.45); ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    for (const row of s.windowRows || []) {
+      drawRibbonRow(row[0], row[1], row[2] || 4);
+    }
+
+    // Recessed Low-Floor Boarding Doors along Camera-Facing Flank!
+    if (Array.isArray(s.doors)) {
+      ctx.save();
+      for (const dOff of s.doors) {
+        const d0 = Z.projectIso(cx + fx * (dOff - 8) + rx * (flankOff + nearSideSign * 0.4), cz + fz * (dOff - 8) + rz * (flankOff + nearSideSign * 0.4), s.doorTop || 68, camX, camZ);
+        const d1 = Z.projectIso(cx + fx * (dOff + 8) + rx * (flankOff + nearSideSign * 0.4), cz + fz * (dOff + 8) + rz * (flankOff + nearSideSign * 0.4), s.doorTop || 68, camX, camZ);
+        const d2 = Z.projectIso(cx + fx * (dOff + 8) + rx * (flankOff + nearSideSign * 0.4), cz + fz * (dOff + 8) + rz * (flankOff + nearSideSign * 0.4), s.doorBot || 12, camX, camZ);
+        const d3 = Z.projectIso(cx + fx * (dOff - 8) + rx * (flankOff + nearSideSign * 0.4), cz + fz * (dOff - 8) + rz * (flankOff + nearSideSign * 0.4), s.doorBot || 12, camX, camZ);
+        ctx.fillStyle = s.doorsOpen ? "#4ade80" : (s.doorCol || "#1e293b");
+        ctx.strokeStyle = "#090d16"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(d0.sx, d0.sy); ctx.lineTo(d1.sx, d1.sy); ctx.lineTo(d2.sx, d2.sy); ctx.lineTo(d3.sx, d3.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Flush Two-Tier Aerodynamic Cab Nose Cap (Strictly only painted in front when facing the SW camera — NEVER overpaints the coach body when driving NE/NW!)
+    if (s.isLead && Z.drawIsoOrientedFrustum3D) {
+      const noseLen = s.noseLen || 14;
+      const nx = cx + fx * (len * 0.5 + noseLen * 0.44);
+      const nz = cz + fz * (len * 0.5 + noseLen * 0.44);
+      const noseFacingCam = Z.getIsoDepth ? Z.getIsoDepth(nx, nz) >= Z.getIsoDepth(cx, cz) : true;
+      if (noseFacingCam) {
+        const baseY0 = s.noseBaseY || 11;
+        const totalH = s.noseH || 66;
+        const skirtH = Math.round(totalH * 0.44);
+        const glassH = totalH - skirtH;
+        Z.drawIsoOrientedFrustum3D(ctx, nx, nz, baseY0, noseLen, wid - 1, skirtH, hRad, {
+          topCol: s.noseCol || "#dc2626",
+          frontCol: s.noseCol || "#dc2626",
+          sideCol: s.noseCol || "#dc2626",
+          rearCol: s.noseCol || "#dc2626",
+          darkCol: s.noseDarkCol || "#991b1b",
+          topFrontInset: 2.0,
+          topRearInset: 0,
+          topSideInset: 1.0,
+          stroke: "#090d16",
+          shadow: false
+        }, camX, camZ);
+        Z.drawIsoOrientedFrustum3D(ctx, nx - fx * 1.0, nz - fz * 1.0, baseY0 + skirtH, Math.max(8, noseLen - 2), wid - 2, glassH, hRad, {
+          topCol: s.noseRoofCol || "#e2e8f0",
+          frontCol: "#0284c7",
+          sideCol: s.noseUpperCol || "#f8fafc",
+          rearCol: s.noseUpperCol || "#f8fafc",
+          darkCol: "#cbd5e1",
+          frontGlaze: ["#bae6fd", "#0284c7", "#0f172a"],
+          topFrontInset: Math.min(noseLen * 0.58, 9.5),
+          topRearInset: 0,
+          topSideInset: 2.2,
+          stroke: "#090d16",
+          shadow: false
+        }, camX, camZ);
+      }
+    }
+
+    // Recessed Rolling Wheels / Bogie Wheels along Near Flank!
+    if (Array.isArray(s.wheelOffs)) {
+      ctx.save();
+      const wp = s.wheelPhase || 0;
+      for (const wo of s.wheelOffs) {
+        const wPt = Z.projectIso(cx + fx * wo + rx * (flankOff + nearSideSign * 0.5), cz + fz * wo + rz * (flankOff + nearSideSign * 0.5), 6.2, camX, camZ);
+        ctx.fillStyle = "#090d16";
+        ctx.beginPath(); ctx.ellipse(wPt.sx, wPt.sy, 8.6, 6.4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#e2e8f0";
+        ctx.beginPath(); ctx.ellipse(wPt.sx, wPt.sy, 4.2, 3.1, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#475569"; ctx.lineWidth = 0.9;
+        for (let k = 0; k < 3; k++) {
+          const a = wp + (k * Math.PI) / 3;
+          ctx.beginPath(); ctx.moveTo(wPt.sx - Math.cos(a) * 3.5, wPt.sy - Math.sin(a) * 2.6); ctx.lineTo(wPt.sx + Math.cos(a) * 3.5, wPt.sy + Math.sin(a) * 2.6); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  // Classify ANY Open-World Train, Metro, Tram, or Bus into its Authentic Real-World Prototype Archetype!
+  function getRealTransitArchetype(tr) {
+    if (!tr) return "standard";
+    const kind = tr.kind || "tram";
+    const ag = String(tr.agency || "").toUpperCase();
+    const nm = String(tr.name || "").toUpperCase();
+    const sk = String(tr.subKind || "").toLowerCase();
+
+    if (kind === "train") {
+      if (sk === "maglev" || ag === "MAGLEV" || nm.includes("MAGLEV")) return "maglev";
+      if (sk === "sh_metro" || ag === "SH-METRO") return "sh_metro";
+      if (sk === "city_metro") return "city_metro";
+      if (ag === "BART" || nm.includes("BART")) return "bart";
+      if (ag === "CALTRAIN" || nm.includes("CALTRAIN")) return "caltrain";
+      if (ag === "MVG" || ag === "BVG" || ag === "DB" || nm.includes("ICE")) return "db_ice";
+      if (ag === "JR-EAST" || ag === "JR" || nm.includes("SHINKANSEN") || nm.includes("YAMANOTE")) return "shinkansen";
+      if (ag === "BJ-METRO" || ag === "CRH" || ag === "CRH-HSR" || nm.includes("FUXING") || nm.includes("CRH")) return "fuxing";
+      if (ag === "KORAIL" || nm.includes("KTX")) return "ktx";
+      if (ag === "RATP" || ag === "SNCF" || nm.includes("TGV")) return "tgv";
+      if (ag === "TFL" || nm.includes("EUROSTAR") || nm.includes("ELIZABETH") || nm.includes("TUBE")) return "tfl_tube";
+      if (ag === "MTA" || nm.includes("SUBWAY") || nm.includes("LIRR")) return "mta_subway";
+      if (ag === "MTR" || nm.includes("MTR")) return "mtr";
+      if (ag === "ATAC" || ag === "ATM" || nm.includes("FRECCIAROSSA")) return "frecciarossa";
+      if (ag === "GVB" || ag === "NS" || nm.includes("NS INTERCITY")) return "ns_ic";
+      if (ag === "WL" || nm.includes("RAILJET")) return "railjet";
+      if (ag === "TFNSW" || nm.includes("SYDNEY TRAINS")) return "waratah";
+      if (ag === "SMRT" || nm.includes("SMRT")) return "smrt";
+      if (ag === "RUTER" || nm.includes("FLYTOGET")) return "flytoget";
+      if (ag === "EMT" || ag === "TMB" || nm.includes("AVE")) return "ave";
+      if (ag === "SBB" || nm.includes("SBB") || tr.network === "ZVV" || tr.network === "CH") return "sbb_kiss";
+      return "global_rail";
+    }
+    if (kind === "bus") {
+      if (ag === "POSTAUTO" || nm.includes("POSTAUTO")) return "postauto";
+      if (ag === "TFL" || nm.includes("ROUTEMASTER") || nm.includes("DOUBLE-DECKER") || nm.includes("KMB") || ag === "BVG" || ag === "LUAS") {
+        return "double_decker_bus";
+      }
+      return "standard_bus";
+    }
+    // Street Trams
+    if (ag === "MUNI" || nm.includes("CABLE CAR")) return "sf_cablecar";
+    if (ag === "MTR" || nm.includes("DING DING") || nm.includes("叮叮")) return "hk_dingding";
+    if (ag === "VBZ" || ag === "VBG" || tr.network === "ZVV") return "vbz_flexity";
+    if (ag === "BVB") return "bvb_flexity";
+    if (ag === "BERNMOBIL") return "bernmobil";
+    if (ag === "TPG") return "tpg_tango";
+    if (ag === "BVG") return "bvg_tram";
+    if (ag === "RATP") return "ratp_tram";
+    if (ag === "CARRIS" || (ag === "ATM" && nm.includes("VINTAGE"))) return "heritage_yellow_tram";
+    return "standard_tram";
+  }
+
+  // Helper: Draw 3D Body-Embodied Company Logos, Line Numbers, Diagonal Stripes & Class Badges FLUSH onto ANY 3D Vehicle Flank!
+  // Uses Z.drawIsoBodyPlaneDecal so every logo, emblem & digit matches the exact 3D isometric slope of the train/tram/bus wall!
+  function drawEmbodiedVehicleFlank3D(ctx, Z, cx, cz, len, wid, hRad, wy, tr, arch, camX, camZ) {
+    if (!Z.drawIsoBodyPlaneDecal) return;
+    const fx = Math.cos(hRad);
+    const fz = Math.sin(hRad);
+    const rx = -fz;
+    const rz = fx;
+    const nearSideSign = (rz - rx) >= 0 ? 1 : -1;
+    const flankX = cx + rx * (nearSideSign * (wid * 0.5 + 0.9));
+    const flankZ = cz + rz * (nearSideSign * (wid * 0.5 + 0.9));
+
     const ag = tr.agency || (tr.kind === "train" ? "SBB" : "VBZ");
     const net = tr.network || "";
     const lineNum = tr.lineNum || "";
+    const drawTxt = (txt, x, y, opts) => {
+      if (Z.drawCrispText) Z.drawCrispText(ctx, txt, x, y, opts);
+    };
 
-    ctx.save();
-    if (ag === "SBB") {
-      // Iconic SBB Red Box with Crisp White Double-Arrow (<+>) + Black 'SBB CFF FFS' Wordmark!
-      const lx = pt.sx - 34;
-      const ly = pt.sy - 6;
-      ctx.fillStyle = "#dc2626";
-      ctx.fillRect(lx, ly, 16, 11);
-      // White Swiss Cross + Double Arrows (<+>)
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(lx + 3, ly + 5.5); ctx.lineTo(lx + 13, ly + 5.5);
-      ctx.moveTo(lx + 8, ly + 2); ctx.lineTo(lx + 8, ly + 9);
-      ctx.moveTo(lx + 5.2, ly + 2.8); ctx.lineTo(lx + 2.6, ly + 5.5); ctx.lineTo(lx + 5.2, ly + 8.2);
-      ctx.moveTo(lx + 10.8, ly + 2.8); ctx.lineTo(lx + 13.4, ly + 5.5); ctx.lineTo(lx + 10.8, ly + 8.2);
-      ctx.stroke();
-      Z.drawCrispText(ctx, "SBB CFF FFS", lx + 19, ly + 8.6, {
-        size: 7.4,
-        align: "left",
-        family: Z.FONT_MONO,
-        color: "#0f172a",
-        outline: "#ffffff",
-        outlineWidth: 1.6
-      });
-      if (net === "ZVV") {
-        // Blue-and-White ZVV S-Bahn Badge!
-        ctx.fillStyle = "#005bbb";
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 1.0;
-        ctx.fillRect(lx - 24, ly, 21, 11);
-        ctx.strokeRect(lx - 24, ly, 21, 11);
-        Z.drawCrispText(ctx, "ZVV", lx - 13.5, ly + 8.4, {
-          size: 7.4,
-          align: "center",
-          family: Z.FONT_MONO,
+    Z.drawIsoBodyPlaneDecal(ctx, flankX, flankZ, wy, fx, fz, camX, camZ, () => {
+      if (arch === "sbb_kiss") {
+        // === REAL SBB CFF FFS DOUBLE-DECKER FLANK (IC 2000 / RABe 511 KISS): CRISP WHITE MID-DECK + CRIMSON <+> EMBLEM + HELVETICA WORDMARK + ZVV SHIELD! ===
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(-len * 0.44, -7.2, len * 0.88, 14.4);
+        ctx.fillStyle = "#dc2626";
+        ctx.fillRect(-len * 0.44, 5.8, len * 0.88, 1.5);
+        if (Z.drawBrandEmblem2D) Z.drawBrandEmblem2D(ctx, "sbb", -34, -0.4, 5.4);
+        drawTxt("SBB CFF FFS", -22, 3.0, {
+          size: 8.8,
+          align: "left",
+          family: Z.FONT_UI || "sans-serif",
+          color: "#0f172a",
+          outline: null
+        });
+        if (net === "ZVV" || String(net).toUpperCase().includes("ZVV")) {
+          ctx.fillStyle = "#005bbb";
+          ctx.fillRect(-64, -5.8, 22, 11.2);
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 0.9;
+          ctx.strokeRect(-64, -5.8, 22, 11.2);
+          drawTxt("ZVV", -53, 2.8, { size: 7.4, align: "center", family: Z.FONT_MONO, color: "#ffffff", outline: null });
+        }
+        // Flush LED Line Matrix Badge on White Mid-Deck
+        if (lineNum) {
+          ctx.fillStyle = "#090d16";
+          ctx.fillRect(42, -5.8, 24, 11.2);
+          drawTxt(lineNum, 54, 2.8, { size: 7.4, align: "center", family: Z.FONT_MONO, color: "#fbbf24", outline: null });
+        }
+      } else if (arch === "vbz_flexity") {
+        // === REAL ZÜRICH VBZ / ZVV FLEXITY & COBRA TRAM: BOLD HERALDIC DIAGONAL BLUE-WHITE SLASH + EMBODIED LINE BOX + VBZ + ZVV CREST! ===
+        // Bold Zürich heraldic diagonal white-over-blue slash cleanly spaced left of the line badge!
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(-72, -13);
+        ctx.lineTo(-58, -13);
+        ctx.lineTo(-65, 13);
+        ctx.lineTo(-79, 13);
+        ctx.closePath();
+        ctx.fill();
+        // Flush Official VBZ Colored Square Line Number Badge embodied right onto the tram hull!
+        let curX = -38;
+        if (lineNum) {
+          const lw = Math.max(17, lineNum.length * 7.2 + 7);
+          ctx.fillStyle = tr.zvvBadge || "#090d16";
+          ctx.fillRect(curX, -7.8, lw, 15.6);
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(curX, -7.8, lw, 15.6);
+          drawTxt(lineNum, curX + lw * 0.5, 4.0, {
+            size: 10.6,
+            align: "center",
+            family: Z.FONT_UI || "sans-serif",
+            color: "#ffffff",
+            outline: null
+          });
+          curX += lw + 7;
+        }
+        // Crisp Embodied "VBZ" White Helvetica Wordmark directly on Cobalt Blue Body!
+        drawTxt(ag, curX, 4.0, {
+          size: 11.2,
+          align: "left",
+          family: Z.FONT_UI || "sans-serif",
           color: "#ffffff",
           outline: null
         });
-      }
-    } else if (ag === "PostAuto") {
-      // Iconic Swiss PostAuto Black Badge with White Swiss Post Horn + Bold 'PostAuto' Lettering!
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(pt.sx - 30, pt.sy - 6, 14, 11);
-      // Stylized white Swiss Post Horn ring
-      ctx.strokeStyle = "#facc15";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.arc(pt.sx - 23, pt.sy - 0.5, 3.2, 0, Math.PI * 2);
-      ctx.moveTo(pt.sx - 26, pt.sy - 0.5); ctx.lineTo(pt.sx - 18, pt.sy - 2.2);
-      ctx.stroke();
-      Z.drawCrispText(ctx, "PostAuto", pt.sx - 13, pt.sy + 2.8, {
-        size: 8.2,
-        align: "left",
-        family: Z.FONT_MONO,
-        color: "#090d16",
-        outline: "#fef08a",
-        outlineWidth: 1.4
-      });
-    } else {
-      // Official Painted Transit Line Box + Company Logo (VBZ, VBG, BVB, BERNMOBIL, tpg, VBL, ZVB, VBSG, TPL) + Network Pill (ZVV/TNW/LIBERO/UNIRESO)!
-      let curX = pt.sx - 30;
-      if (lineNum) {
-        const lw = Math.max(14, lineNum.length * 6.2 + 5);
-        ctx.fillStyle = tr.zvvBadge || "#0f172a";
-        ctx.strokeStyle = "#ffffff";
+        curX += ag.length * 8.0 + 8;
+        // Official Embodied Blue-on-White ZVV Crest!
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(curX, -6.8, 25, 13.6);
+        ctx.strokeStyle = "#003d82";
         ctx.lineWidth = 1.0;
-        ctx.fillRect(curX, pt.sy - 6, lw, 11);
-        ctx.strokeRect(curX, pt.sy - 6, lw, 11);
-        Z.drawCrispText(ctx, lineNum, curX + lw * 0.5, pt.sy + 2.4, {
-          size: 7.6,
+        ctx.strokeRect(curX, -6.8, 25, 13.6);
+        drawTxt("ZVV", curX + 12.5, 3.4, {
+          size: 8.8,
           align: "center",
-          family: Z.FONT_MONO,
-          color: "#ffffff",
+          family: Z.FONT_UI || "sans-serif",
+          color: "#005bbb",
           outline: null
         });
-        curX += lw + 4;
-      }
-      // Crisp Company Logo Wordmark painted directly on flank
-      Z.drawCrispText(ctx, ag, curX, pt.sy + 2.6, {
-        size: 8.4,
-        align: "left",
-        family: Z.FONT_MONO,
-        color: "#ffffff",
-        outline: "#090d16",
-        outlineWidth: 1.8
-      });
-      curX += ag.length * 5.6 + 6;
-      if (net === "ZVV" || net === "TNW") {
-        ctx.fillStyle = net === "ZVV" ? "#ffffff" : "#dcfce7";
-        ctx.strokeStyle = net === "ZVV" ? "#005bbb" : "#15803d";
-        ctx.lineWidth = 1.1;
-        ctx.fillRect(curX, pt.sy - 5.5, 20, 10);
-        ctx.strokeRect(curX, pt.sy - 5.5, 20, 10);
-        Z.drawCrispText(ctx, net, curX + 10, pt.sy + 2.3, {
-          size: 7.0,
-          align: "center",
-          family: Z.FONT_MONO,
-          color: net === "ZVV" ? "#005bbb" : "#14532d",
+      } else if (arch === "postauto") {
+        // === REAL SWISS POSTAUTO: SWEEPING RED-WHITE-BLACK RIBBON + GOLDEN POSTHORN EMBLEM + BOLD 'PostAuto' ===
+        ctx.fillStyle = "#dc2626";
+        ctx.fillRect(-len * 0.45, -13, len * 0.90, 4.2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(-len * 0.45, -8.8, len * 0.90, 2.2);
+        if (Z.drawBrandEmblem2D) Z.drawBrandEmblem2D(ctx, "posthorn", -34, 2, 5.2);
+        drawTxt("PostAuto", -18, 5.4, {
+          size: 9.8,
+          align: "left",
+          family: Z.FONT_UI || "sans-serif",
+          color: "#090d16",
           outline: null
         });
+        if (lineNum) {
+          ctx.fillStyle = "#090d16";
+          ctx.fillRect(40, -3.5, 22, 11);
+          drawTxt(lineNum, 51, 4.8, { size: 7.8, align: "center", family: Z.FONT_MONO, color: "#fbbf24", outline: null });
+        }
+      } else if (arch === "db_ice") {
+        // === REAL DEUTSCHE BAHN ICE 4 / ICE 3: CONTINUOUS SIGNAL-RED STRIPE + BOXED 'DB' LOGO + 'ICE' ===
+        ctx.fillStyle = "#dc2626";
+        ctx.fillRect(-len * 0.46, 5, len * 0.92, 5.5);
+        if (Z.drawBrandEmblem2D) Z.drawBrandEmblem2D(ctx, "db", -24, -4, 5.4);
+        drawTxt("ICE", -6, -0.5, { size: 10.5, align: "left", family: Z.FONT_UI || "sans-serif", color: "#dc2626", outline: null });
+      } else if (arch === "shinkansen") {
+        // === REAL JR SHINKANSEN N700S: TWIN ROYAL-BLUE SPEED BANDS + 'JR' + 'N700S' ===
+        ctx.fillStyle = "#003da5";
+        ctx.fillRect(-len * 0.46, -6, len * 0.92, 4.8);
+        ctx.fillRect(-len * 0.46, 2, len * 0.92, 2.4);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(-28, -9, 20, 12);
+        drawTxt("JR", -18, 0.2, { size: 9.2, align: "center", family: Z.FONT_UI || "sans-serif", color: "#003da5", outline: null });
+        drawTxt("N700S", -2, 0.2, { size: 8.6, align: "left", family: Z.FONT_MONO, color: "#003da5", outline: null });
+      } else if (arch === "fuxing") {
+        // === REAL CRH FUXING CR400BF (复兴号): GOLDEN PHOENIX STRIPE + CRIMSON/BLUE 'CR' + '复兴号' ===
+        ctx.fillStyle = "#eab308";
+        ctx.fillRect(-len * 0.46, -5, len * 0.92, 4.2);
+        ctx.fillStyle = "#dc2626";
+        ctx.fillRect(-len * 0.46, -0.8, len * 0.92, 2.6);
+        ctx.fillStyle = "#dc2626";
+        ctx.fillRect(-34, -8, 18, 11);
+        drawTxt("CR", -25, 0.5, { size: 8.6, align: "center", family: Z.FONT_UI || "sans-serif", color: "#ffffff", outline: null });
+        drawTxt("复兴号 CR400BF", -12, 0.6, { size: 8.4, align: "left", family: Z.FONT_UI || "sans-serif", color: "#991b1b", outline: null });
+      } else if (arch === "ktx") {
+        // === REAL KORAIL KTX-CHEONGRYONG ===
+        ctx.fillStyle = "#1d4ed8";
+        ctx.fillRect(-len * 0.46, -4, len * 0.92, 5.5);
+        drawTxt("KTX", -26, 2.2, { size: 10.5, align: "left", family: Z.FONT_UI || "sans-serif", color: "#ffffff", outline: null });
+        drawTxt("KORAIL", 4, 2.2, { size: 8.2, align: "left", family: Z.FONT_MONO, color: "#bae6fd", outline: null });
+      } else if (arch === "tgv") {
+        // === REAL SNCF TGV INOUI ===
+        ctx.fillStyle = "#991b1b";
+        ctx.fillRect(-len * 0.46, -6, len * 0.92, 6);
+        drawTxt("TGV inOui", -32, 0.5, { size: 9.2, align: "left", family: Z.FONT_UI || "sans-serif", color: "#ffffff", outline: null });
+        drawTxt("SNCF", 24, 0.5, { size: 8.0, align: "left", family: Z.FONT_MONO, color: "#f8fafc", outline: null });
+      } else if (arch === "tfl_tube" || arch === "double_decker_bus") {
+        // === REAL LONDON UNDERGROUND & RED ROUTEMASTER BUS: ICONIC RED-RING BLUE-BAR ROUNDEL! ===
+        if (String(ag).toUpperCase() === "TFL") {
+          if (Z.drawBrandEmblem2D) Z.drawBrandEmblem2D(ctx, "tfl", -26, 0, 6.2);
+          drawTxt(arch === "tfl_tube" ? "UNDERGROUND" : "LONDON", -12, 3.2, {
+            size: 8.4, align: "left", family: Z.FONT_UI || "sans-serif", color: arch === "tfl_tube" ? "#1e3a8a" : "#fde047", outline: null
+          });
+        } else {
+          drawTxt(ag, -24, 3.2, { size: 9.6, align: "left", family: Z.FONT_UI || "sans-serif", color: "#ffffff", outline: null });
+        }
+        if (lineNum) {
+          ctx.fillStyle = "#090d16";
+          ctx.fillRect(36, -6, 20, 12);
+          drawTxt(lineNum, 46, 3.2, { size: 8.4, align: "center", family: Z.FONT_MONO, color: "#fde047", outline: null });
+        }
+      } else if (arch === "mta_subway") {
+        // === REAL NYC MTA SUBWAY: COLORED CIRCULAR LINE BULLET + 'MTA' ON STAINLESS STEEL! ===
+        const bCol = tr.livery && tr.livery !== "#94a3b8" ? tr.livery : "#1d4ed8";
+        ctx.fillStyle = bCol;
+        ctx.beginPath(); ctx.arc(-26, 0, 7.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.0; ctx.stroke();
+        drawTxt((lineNum || "A").slice(0, 2), -26, 3.2, { size: 9.2, align: "center", family: Z.FONT_UI || "sans-serif", color: "#ffffff", outline: null });
+        drawTxt("MTA NEW YORK", -14, 3.0, { size: 8.0, align: "left", family: Z.FONT_UI || "sans-serif", color: "#0f172a", outline: null });
+      } else if (arch === "sf_cablecar") {
+        // === REAL SAN FRANCISCO POWELL-HYDE CABLE CAR ===
+        ctx.fillStyle = "#fef3c7";
+        ctx.strokeStyle = "#92400e";
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(-46, -6.5, 92, 13);
+        ctx.strokeRect(-46, -6.5, 92, 13);
+        drawTxt("POWELL & HYDE", 0, 3.0, { size: 8.4, align: "center", family: Z.FONT_UI || "sans-serif", color: "#7f1d1d", outline: null });
+      } else if (arch === "maglev") {
+        drawTxt("SMT MAGLEV 431", 0, 3.2, { size: 8.8, align: "center", family: Z.FONT_MONO, color: "#0369a1", outline: null });
+      } else if (arch === "sh_metro" || arch === "city_metro" || arch === "mtr") {
+        const mCol = tr.livery || "#16a34a";
+        ctx.fillStyle = arch === "mtr" ? "#b91c1c" : "#dc2626";
+        ctx.beginPath(); ctx.arc(-28, 0, 7.0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.0; ctx.stroke();
+        drawTxt(arch === "mtr" ? "MTR" : "M", -28, 2.8, { size: arch === "mtr" ? 5.8 : 8.5, align: "center", family: Z.FONT_UI || "sans-serif", color: "#ffffff", outline: null });
+        drawTxt(lineNum || ag, -16, 3.2, { size: 9.2, align: "left", family: Z.FONT_MONO, color: mCol === "#f8fafc" ? "#0f172a" : mCol, outline: null });
+      } else if (arch === "frecciarossa") {
+        drawTxt("FRECCIAROSSA 1000", 0, 3.2, { size: 8.4, align: "center", family: Z.FONT_UI || "sans-serif", color: "#ffffff", outline: null });
+      } else if (arch === "ns_ic") {
+        ctx.fillStyle = "#1d4ed8";
+        ctx.fillRect(-len * 0.46, 4, len * 0.92, 5);
+        drawTxt("NS INTERCITY", -18, 1.8, { size: 9.0, align: "center", family: Z.FONT_UI || "sans-serif", color: "#1d4ed8", outline: null });
+      } else if (arch === "railjet") {
+        drawTxt("ÖBB railjet", 0, 3.2, { size: 9.2, align: "center", family: Z.FONT_UI || "sans-serif", color: "#ffffff", outline: null });
+      } else {
+        // Universal Real Embodied Transit Agency + Line Box (BVB/TNW, BERNMOBIL, tpg, BVG, RATP, VBL, ZVB, VBSG, BART, Caltrain, Ruter, etc.)!
+        let curX = -38;
+        if (lineNum) {
+          const lw = Math.max(16, lineNum.length * 6.8 + 6);
+          ctx.fillStyle = tr.zvvBadge || "#090d16";
+          ctx.fillRect(curX, -7, lw, 14);
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.0;
+          ctx.strokeRect(curX, -7, lw, 14);
+          drawTxt(lineNum, curX + lw * 0.5, 3.4, { size: 9.0, align: "center", family: Z.FONT_MONO, color: "#ffffff", outline: null });
+          curX += lw + 6;
+        }
+        const isLightHull = tr.livery === "#facc15" || tr.livery === "#eab308" || tr.livery === "#f8fafc" || tr.livery === "#e2e8f0";
+        drawTxt(ag, curX, 3.4, {
+          size: 9.4,
+          align: "left",
+          family: Z.FONT_UI || "sans-serif",
+          color: isLightHull ? "#0f172a" : "#ffffff",
+          outline: null
+        });
+        if (net === "ZVV" || net === "TNW") {
+          curX += ag.length * 6.8 + 8;
+          ctx.fillStyle = net === "ZVV" ? "#ffffff" : "#dcfce7";
+          ctx.fillRect(curX, -6, 22, 12);
+          ctx.strokeStyle = net === "ZVV" ? "#005bbb" : "#15803d";
+          ctx.lineWidth = 1.0;
+          ctx.strokeRect(curX, -6, 22, 12);
+          drawTxt(net, curX + 11, 3.0, { size: 7.8, align: "center", family: Z.FONT_MONO, color: net === "ZVV" ? "#005bbb" : "#14532d", outline: null });
+        }
       }
-    }
-    ctx.restore();
+    });
   }
 
-  // Helper: Draw Swiss Boarding Doors + Glowing Emerald Open-Door Indicators when stopped at a Haltestelle!
+  // Helper: Draw 3D Body-Embodied Front OR Rear Fascia (Flush Amber/VBZ LED Destination Matrix, Nose Brand Logo & Authentic Headlights / Glowing Red Taillights!)
+  function drawEmbodiedVehicleFront3D(ctx, Z, noseX, noseZ, bodyX, bodyZ, wid, hRad, baseY, noseH, tr, arch, camX, camZ, isRear = false) {
+    if (!Z.drawIsoBodyPlaneDecal) return;
+    // Strictly paint ONLY when this fascia faces the SW camera (never overpaint the far end!)
+    if (Z.getIsoDepth && Z.getIsoDepth(noseX, noseZ) < Z.getIsoDepth(bodyX, bodyZ)) return;
+    const rx = -Math.sin(hRad);
+    const rz = Math.cos(hRad);
+    const lineNum = tr.lineNum || "";
+    const drawTxt = (txt, x, y, opts) => {
+      if (Z.drawCrispText) Z.drawCrispText(ctx, txt, x, y, opts);
+    };
+
+    // 1. Flush Glowing Amber/Colored LED Destination Display Embedded Directly in the Upper Windshield / Rear Window Brow!
+    const ledY = baseY + noseH - 7;
+    const ledInset = isRear && tr.kind === "bus" ? 0.5 : (tr.kind === "train" ? 7.5 : 4.2);
+    const ledX = noseX - Math.cos(hRad) * ledInset;
+    const ledZ = noseZ - Math.sin(hRad) * ledInset;
+    if (lineNum || arch === "sbb_kiss" || arch === "db_ice") {
+      Z.drawIsoBodyPlaneDecal(ctx, ledX, ledZ, ledY, rx, rz, camX, camZ, () => {
+        const bw = Math.min(wid * 0.72, 26);
+        ctx.fillStyle = "#090d16";
+        ctx.fillRect(-bw * 0.5, -5.2, bw, 10.4);
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 0.85;
+        ctx.strokeRect(-bw * 0.5, -5.2, bw, 10.4);
+        if (arch === "vbz_flexity" && lineNum) {
+          ctx.fillStyle = tr.zvvBadge || "#005bbb";
+          ctx.fillRect(-bw * 0.45, -4.2, bw * 0.9, 8.4);
+          drawTxt(lineNum, 0, 2.8, { size: 7.8, align: "center", family: Z.FONT_UI || "sans-serif", color: "#ffffff", outline: null });
+        } else {
+          const disp = lineNum || (arch === "db_ice" ? "ICE" : arch === "sbb_kiss" ? "IC 8" : "");
+          if (disp) {
+            drawTxt(disp, 0, 2.6, { size: 7.4, align: "center", family: Z.FONT_MONO, color: "#fbbf24", outline: null });
+          }
+        }
+      });
+    }
+
+    // 2. Front/Rear Brand Emblem & Authentic Lamp Signature (Warm White Headlights on Lead vs Glowing Red Taillights on Tail!)
+    const badgeY = baseY + Math.round(noseH * 0.28);
+    Z.drawIsoBodyPlaneDecal(ctx, noseX, noseZ, badgeY, rx, rz, camX, camZ, () => {
+      const hw = wid * 0.34;
+      if (isRear) {
+        // Authentic Glowing Red LED Rear Taillights (Twin Red Lamps + Upper Brake Bar!)
+        ctx.fillStyle = "rgba(239, 68, 68, 0.38)";
+        ctx.beginPath(); ctx.arc(-hw, 2, 5.8, 0, Math.PI * 2); ctx.arc(hw, 2, 5.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ef4444";
+        ctx.strokeStyle = "#991b1b"; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.arc(-hw, 2, 2.9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(hw, 2, 2.9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else {
+        // Warm White Headlight Lenses
+        ctx.fillStyle = "rgba(254, 249, 195, 0.34)";
+        ctx.beginPath(); ctx.arc(-hw, 2, 5.5, 0, Math.PI * 2); ctx.arc(hw, 2, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fef9c3";
+        ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.arc(-hw, 2, 2.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(hw, 2, 2.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Signature Swiss SBB 3rd Top-Center Headlight (Inverted Triangle!)
+        if (arch === "sbb_kiss" || arch === "caltrain") {
+          ctx.beginPath(); ctx.arc(0, -18, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+      }
+      // Embodied Center Nose/Tail Brand Logo!
+      const agUp = String(tr.agency || "").toUpperCase();
+      if (arch === "sbb_kiss" && Z.drawBrandEmblem2D) {
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 0.9;
+        ctx.strokeRect(-6.8, -6.2, 13.6, 8.4);
+        Z.drawBrandEmblem2D(ctx, "sbb", 0, -2, 3.8);
+      } else if (arch === "db_ice" && Z.drawBrandEmblem2D) {
+        Z.drawBrandEmblem2D(ctx, "db", 0, -2, 4.0);
+      } else if ((arch === "tfl_tube" || (arch === "double_decker_bus" && agUp === "TFL")) && Z.drawBrandEmblem2D) {
+        Z.drawBrandEmblem2D(ctx, "tfl", 0, -2, 4.4);
+      } else if (arch === "postauto" && Z.drawBrandEmblem2D) {
+        Z.drawBrandEmblem2D(ctx, "posthorn", 0, -2, 4.0);
+      } else if (arch === "vbz_flexity") {
+        drawTxt("VBZ", 0, 2.4, { size: 7.4, align: "center", family: Z.FONT_UI || "sans-serif", color: "#ffffff", outline: null });
+      } else if (arch === "mta_subway") {
+        ctx.fillStyle = tr.livery && tr.livery !== "#94a3b8" ? tr.livery : "#1d4ed8";
+        ctx.beginPath(); ctx.arc(0, -2, 5.2, 0, Math.PI * 2); ctx.fill();
+        drawTxt((lineNum || "A").slice(0, 2), 0, 0.8, { size: 6.8, align: "center", family: Z.FONT_UI || "sans-serif", color: "#ffffff", outline: null });
+      }
+      // Lower Dark Coupler / Bumper Bar
+      ctx.fillStyle = "#090d16";
+      ctx.fillRect(-wid * 0.36, 7.5, wid * 0.72, 4.2);
+    });
+  }
+
+  // Legacy wrapper delegating cleanly to the new 3D Affine Body-Embodied Flank Renderer!
+  function drawSwissVehicleLogoOnHull(ctx, Z, c, isX, wy, tr, camX, camZ) {
+    const cx = c.x + c.lx * 0.5;
+    const cz = c.z + c.lz * 0.5;
+    const len = isX ? c.lx : c.lz;
+    const wid = isX ? c.lz : c.lx;
+    const hRad = isX ? (tr.dir >= 0 ? 0 : Math.PI) : (tr.dir >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+    const arch = getRealTransitArchetype(tr);
+    drawEmbodiedVehicleFlank3D(ctx, Z, cx, cz, len, wid, hRad, wy, tr, arch, camX, camZ);
+  }
+
+  // Helper: Draw Authentic Sliding Double Boarding Doors (Parted Leaves + Warm Interior Vestibule Glow when Open at a Station!)
   function drawVehicleDoors(ctx, Z, c, isX, doorOffsets, doorCol, doorsOpen, yBot, yTop, camX, camZ) {
     ctx.save();
     for (const off of doorOffsets) {
@@ -12070,38 +12896,73 @@
       ctx.beginPath();
       ctx.moveTo(d0.sx, d0.sy); ctx.lineTo(d1.sx, d1.sy); ctx.lineTo(d2.sx, d2.sy); ctx.lineTo(d3.sx, d3.sy);
       ctx.closePath();
-      ctx.fillStyle = doorsOpen ? "#0f172a" : doorCol;
+      ctx.fillStyle = doorsOpen ? "#fef3c7" : doorCol;
       ctx.fill();
-      ctx.strokeStyle = doorsOpen ? "#4ade80" : "#090d16";
-      ctx.lineWidth = doorsOpen ? 2.0 : 1.2;
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 1.25;
       ctx.stroke();
-      // Glowing green Swiss door-release ring LED when stopped at a Haltestelle!
       if (doorsOpen) {
-        const mx = (d0.sx + d1.sx) * 0.5;
-        const my = (d0.sy + d1.sy) * 0.5 - 2;
-        ctx.fillStyle = "#4ade80";
-        ctx.beginPath();
-        ctx.arc(mx, my, 2.8, 0, Math.PI * 2);
-        ctx.fill();
+        // Subtle parted sliding door leaves on left & right edge + warm yellow boarding threshold
+        const lerpPt = (a, b, t) => ({ sx: a.sx + (b.sx - a.sx) * t, sy: a.sy + (b.sy - a.sy) * t });
+        const lTop = lerpPt(d0, d1, 0.24), lBot = lerpPt(d3, d2, 0.24);
+        const rTop = lerpPt(d0, d1, 0.76), rBot = lerpPt(d3, d2, 0.76);
+        ctx.fillStyle = doorCol;
+        ctx.beginPath(); ctx.moveTo(d0.sx, d0.sy); ctx.lineTo(lTop.sx, lTop.sy); ctx.lineTo(lBot.sx, lBot.sy); ctx.lineTo(d3.sx, d3.sy); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(rTop.sx, rTop.sy); ctx.lineTo(d1.sx, d1.sy); ctx.lineTo(d2.sx, d2.sy); ctx.lineTo(rBot.sx, rBot.sy); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(d3.sx, d3.sy); ctx.lineTo(d2.sx, d2.sy); ctx.stroke();
+      } else {
+        // Crisp vertical double-leaf center split line
+        const mTopX = (d0.sx + d1.sx) * 0.5, mTopY = (d0.sy + d1.sy) * 0.5;
+        const mBotX = (d2.sx + d3.sx) * 0.5, mBotY = (d2.sy + d3.sy) * 0.5;
+        ctx.strokeStyle = "rgba(9, 13, 22, 0.65)";
+        ctx.lineWidth = 0.95;
+        ctx.beginPath(); ctx.moveTo(mTopX, mTopY); ctx.lineTo(mBotX, mBotY); ctx.stroke();
       }
     }
     ctx.restore();
   }
 
-  // Helper: Draw dark rubber wheels along the visible side of buses & Mobility cars
-  function drawVehicleWheels(ctx, Z, c, isX, wheelOffsets, radius, camX, camZ) {
+  // Helper: Draw sculpted rubber tires + rotating multi-spoke alloy hubs along the visible side of buses & coaches!
+  function drawVehicleWheels(ctx, Z, c, isX, wheelOffsets, radius, camX, camZ, wheelPhase = 0) {
     ctx.save();
     for (const off of wheelOffsets) {
       const pt = isX
-        ? Z.projectIso(c.x + off, c.z + c.lz + 1, radius * 0.55, camX, camZ)
-        : Z.projectIso(c.x - 1, c.z + off, radius * 0.55, camX, camZ);
+        ? Z.projectIso(c.x + off, c.z + c.lz + 1, radius * 0.58, camX, camZ)
+        : Z.projectIso(c.x - 1, c.z + off, radius * 0.58, camX, camZ);
+      // Recessed dark wheel-well arch
+      ctx.fillStyle = "#020617";
+      ctx.beginPath();
+      ctx.ellipse(pt.sx, pt.sy - 1.5, radius * 1.15, radius * 0.85, 0, Math.PI, 0);
+      ctx.fill();
+      // Tire rubber & sidewall highlight
       ctx.fillStyle = "#090d16";
       ctx.beginPath();
-      ctx.ellipse(pt.sx, pt.sy, radius, radius * 0.72, 0, 0, Math.PI * 2);
+      ctx.ellipse(pt.sx, pt.sy, radius, radius * 0.74, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#cbd5e1";
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.ellipse(pt.sx, pt.sy, radius * 0.45, radius * 0.34, 0, 0, Math.PI * 2);
+      ctx.ellipse(pt.sx, pt.sy, radius * 0.8, radius * 0.58, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      // Brushed alloy wheel hub + rotating spokes
+      ctx.fillStyle = "#e2e8f0";
+      ctx.beginPath();
+      ctx.ellipse(pt.sx, pt.sy, radius * 0.50, radius * 0.37, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 0.95;
+      for (let sp = 0; sp < 3; sp++) {
+        const a = wheelPhase + (sp * Math.PI) / 3;
+        ctx.beginPath();
+        ctx.moveTo(pt.sx - Math.cos(a) * radius * 0.42, pt.sy - Math.sin(a) * radius * 0.31);
+        ctx.lineTo(pt.sx + Math.cos(a) * radius * 0.42, pt.sy + Math.sin(a) * radius * 0.31);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(pt.sx, pt.sy, 1.5, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -12155,6 +13016,7 @@
     }
     const zone = zones[dist.zoneId];
     const hasWaterSouth = Boolean(getDistrictWaterInfo(zone, dist));
+    const isAirCell = isAirportDistrictCell(dist, zone);
     const conn = getCellRoadConnections(c, r);
     const neighborHasTramOrCity = (nc, nr) => {
       if (nc < 0 || nc >= GRID_COLS || nr < 0 || nr >= GRID_ROWS) return false;
@@ -12165,7 +13027,8 @@
     const tramW = neighborHasTramOrCity(c - 1, r) || conn.connW;
     const tramE = neighborHasTramOrCity(c + 1, r) || conn.connE;
     const tramN = neighborHasTramOrCity(c, r - 1) || conn.connN;
-    const tramS = !hasWaterSouth && (neighborHasTramOrCity(c, r + 1) || conn.connS);
+    // STRICT AIRSIDE ENCAPSULATION: Tram tracks NEVER extend South into an Airport Airside Apron (oz+528..1040)!
+    const tramS = !hasWaterSouth && !isAirCell && (neighborHasTramOrCity(c, r + 1) || conn.connS);
     // Guarantee at least E-W tramway through every tram city station plaza
     const armW = tramW || (!tramE && !tramN && !tramS);
     const armE = tramE || (!tramW && !tramN && !tramS);
@@ -12354,102 +13217,97 @@
       }
       labelAlt = 78;
 
-      if (Z.drawIsoOrientedBox3D) {
-        const fx = Math.cos(heading);
-        const fz = Math.sin(heading);
-        const rx = -fz;
-        const rz = fx;
+      if (Z.drawIsoSculptedCar3D) {
+        const wcCar = ACTIVE_WORLD && ACTIVE_WORLD.worldCity;
+        const wcId = wcCar ? wcCar.id : "";
+        const taxiBrand =
+          tr.subKind === "waymo"
+            ? "waymo"
+            : tr.subKind === "taxi"
+            ? (wcId === "london" ? "london_cab" : wcId === "nyc" ? "nyc_cab" : (wcId === "shanghai" || wcId === "beijing") ? "byd" : (wcId === "tokyo" || wcId === "osaka" || wcId === "kyoto") ? "toyota" : "mercedes")
+            : "mobility";
+        Z.drawIsoSculptedCar3D(ctx, drawX, drawZ, 0, heading, {
+          style: tr.subKind === "waymo" ? "waymo" : (tr.subKind === "taxi" && wcId === "london") ? "london_cab" : tr.subKind === "taxi" ? "taxi" : "hatchback",
+          brand: taxiBrand,
+          len: carLen,
+          wid: carWid,
+          bodyCol: tr.livery,
+          darkCol: tr.liveryDark,
+          roofCol: tr.livery,
+          cabinRoofCol: tr.subKind === "taxi" ? tr.livery : "#f8fafc",
+          isDriving: Boolean(isRiding),
+          braking: Boolean(tr.braking || tr.blockedByPerson || tr.blockedByVehicle),
+          wheelPhase: tr.wheelPhase || 0,
+          badge: tr.subKind === "waymo" || tr.subKind === "taxi" ? null : "M",
+          shadow: roadAlt < 2
+        }, camX, camZ, time);
+      } else if (Z.drawIsoOrientedBox3D) {
         Z.drawIsoOrientedBox3D(ctx, drawX, drawZ, 7, carLen, carWid, 18, heading, {
           topCol: tr.livery, frontCol: tr.livery, sideCol: tr.livery, rearCol: tr.liveryDark, darkCol: tr.liveryDark, shadow: roadAlt < 2
         }, camX, camZ);
-        Z.drawIsoOrientedBox3D(ctx, drawX - fx * 3, drawZ - fz * 3, 25, carLen - 34, carWid - 6, 17, heading, {
-          topCol: tr.livery, frontCol: winCol, sideCol: winCol, rearCol: isRiding ? "#facc15" : "#0284c7", darkCol: isRiding ? "#facc15" : "#0284c7", shadow: false
-        }, camX, camZ);
-        ctx.save();
-        for (const fOff of [-carLen * 0.28, carLen * 0.28]) {
-          for (const rOff of [-carWid * 0.5, carWid * 0.5]) {
-            if (rOff * (rz - rx) < 0) continue;
-            const wx = drawX + fx * fOff + rx * rOff;
-            const wz = drawZ + fz * fOff + rz * rOff;
-            const wPt = Z.projectIso(wx, wz, 5.2, camX, camZ);
-            ctx.fillStyle = "#090d16";
-            ctx.beginPath(); ctx.ellipse(wPt.sx, wPt.sy, 6.2, 4.4, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#cbd5e1";
-            ctx.beginPath(); ctx.ellipse(wPt.sx, wPt.sy, 2.5, 1.8, 0, 0, Math.PI * 2); ctx.fill();
-          }
-        }
-        ctx.restore();
-      } else {
-        const c = isX
-          ? { x: drawX - carLen * 0.5, z: drawZ - carWid * 0.5, lx: carLen, lz: carWid }
-          : { x: drawX - carWid * 0.5, z: drawZ - carLen * 0.5, lx: carWid, lz: carLen };
-        Z.drawIsoTexturedBox(ctx, c.x, c.z, 7, c.lx, c.lz, 20, {
-          topMat: tr.livery, wallUMat: tr.livery, wallVMat: tr.liveryDark, shadow: true, strokeU: "#090d16", strokeV: "#090d16"
-        }, camX, camZ);
       }
-
-      const roofC = Z.projectIso(drawX, drawZ, 45, camX, camZ);
-      ctx.save();
-      if (tr.subKind === "waymo") {
-        // Iconic Waymo Jaguar I-PACE Autonomous Spinning Black 360° Rooftop LiDAR Dome + Glowing Teal Ring!
-        ctx.fillStyle = "#0f172a";
-        ctx.strokeStyle = "#14b8a6";
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.ellipse(roofC.sx, roofC.sy - 4, 11, 6.2, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        // Spinning LiDAR sensor turret top
-        const spinA = ((time || 0) * 0.012) % (Math.PI * 2);
-        ctx.fillStyle = "#2dd4bf";
-        ctx.beginPath();
-        ctx.arc(roofC.sx + Math.cos(spinA) * 4.5, roofC.sy - 5 + Math.sin(spinA) * 2, 2.2, 0, Math.PI * 2);
-        ctx.fill();
-        if (Z.drawCrispText) Z.drawCrispText(ctx, "WAYMO", roofC.sx, roofC.sy - 13, { size: 7.4, align: "center", family: Z.FONT_MONO, color: "#0f766e", outline: "#ffffff", outlineWidth: 2 });
-      } else if (tr.subKind === "taxi") {
-        ctx.fillStyle = "#fef08a";
-        ctx.strokeStyle = "#090d16";
-        ctx.lineWidth = 1.6;
-        ctx.fillRect(roofC.sx - 14, roofC.sy - 8, 28, 10);
-        ctx.strokeRect(roofC.sx - 14, roofC.sy - 8, 28, 10);
-        if (Z.drawCrispText) Z.drawCrispText(ctx, "TAXI", roofC.sx, roofC.sy, { size: 7.5, align: "center", color: "#090d16", outline: null });
-      } else {
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(roofC.sx, roofC.sy - 2, 7, 0, Math.PI * 2);
-        ctx.fill();
-        if (Z.drawCrispText) Z.drawCrispText(ctx, "M", roofC.sx, roofC.sy + 1, { size: 9, align: "center", color: "#dc2626", outline: null });
-      }
-      ctx.restore();
     } else if (kind === "bus") {
-      // --- 🚌 REAL 3D SWISS VBG GLATTALBUS / VBZ TROLLEYBUS / POSTAUTO / VBL / ZVB / VBSG / TPL BUS ---
-      const busLen = 172;
+      // --- 🚌 REAL 3D SWISS POSTAUTO / VBZ-VBG / LONDON ROUTEMASTER DOUBLE-DECKER / GLOBAL METRO BUS ---
+      const busArch = getRealTransitArchetype(tr);
+      const isDoubleDecker = busArch === "double_decker_bus";
+      const busLen = isDoubleDecker ? 168 : 172;
       const busWid = 42;
-      const bodyH = 74;
-      labelAlt = 110;
+      const bodyH = isDoubleDecker ? 98 : 74;
+      labelAlt = isDoubleDecker ? 130 : 110;
       const busH = typeof tr.heading === "number" ? tr.heading : isX ? (tr.dir >= 0 ? 0 : Math.PI) : (tr.dir >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+      const busWinRows = isDoubleDecker ? [[42, 62, 5], [70, 91, 5]] : [[44, 68, 5]];
+      const busUpperCol = isDoubleDecker ? (tr.upper || tr.livery) : (tr.upper || "#f8fafc");
+      const busRoofCol = isDoubleDecker ? tr.livery : "#f8fafc";
+
       if (Z.drawIsoOrientedBox3D && Math.abs(Math.sin(busH * 2)) > 0.045) {
-        // Smooth 360° Curved Corner Rotation for Buses!
+        // Smooth 360° Curved Corner Rotation for Buses with FULL Windows, Embodied Logos, Sloped Windshield & Wheels!
         Z.drawIsoOrientedBox3D(ctx, tr.x, tr.z, 8, busLen, busWid, 26, busH, {
           topCol: tr.livery, frontCol: tr.livery, sideCol: tr.livery, rearCol: tr.liveryDark, darkCol: tr.liveryDark, shadow: roadAlt < 2
         }, camX, camZ);
         Z.drawIsoOrientedBox3D(ctx, tr.x, tr.z, 34, busLen, busWid, 5, busH, {
           topCol: tr.stripe || "#dc2626", frontCol: tr.stripe || "#dc2626", sideCol: tr.stripe || "#dc2626", rearCol: tr.liveryDark, darkCol: tr.liveryDark, shadow: false
         }, camX, camZ);
-        Z.drawIsoOrientedBox3D(ctx, tr.x, tr.z, 39, busLen, busWid, 35, busH, {
-          topCol: "#f8fafc", frontCol: winCol, sideCol: tr.upper || "#f8fafc", rearCol: tr.liveryDark, darkCol: "#cbd5e1", shadow: false
+        Z.drawIsoOrientedBox3D(ctx, tr.x, tr.z, 39, busLen, busWid, bodyH - 39, busH, {
+          topCol: busRoofCol, frontCol: winCol, sideCol: busUpperCol, rearCol: tr.liveryDark, darkCol: "#cbd5e1", shadow: false
         }, camX, camZ);
-        Z.drawIsoOrientedBox3D(ctx, tr.x, tr.z, bodyH, 80, busWid - 14, 8, busH, {
-          topCol: "#cbd5e1", frontCol: tr.livery, sideCol: tr.livery, rearCol: "#475569", darkCol: "#475569", shadow: false
-        }, camX, camZ);
-        const fPt = Z.projectIso(tr.x + Math.cos(busH) * (busLen * 0.5 + 1), tr.z + Math.sin(busH) * (busLen * 0.5 + 1), 18, camX, camZ);
-        ctx.save();
-        ctx.fillStyle = "#fef08a";
-        ctx.beginPath();
-        ctx.arc(fPt.sx - 5, fPt.sy, 3.0, 0, Math.PI * 2);
-        ctx.arc(fPt.sx + 5, fPt.sy, 3.0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        if (!isDoubleDecker) {
+          Z.drawIsoOrientedBox3D(ctx, tr.x, tr.z, bodyH, 80, busWid - 14, 7, busH, {
+            topCol: "#cbd5e1", frontCol: tr.livery, sideCol: tr.livery, rearCol: "#475569", darkCol: "#475569", shadow: false
+          }, camX, camZ);
+        }
+        drawOrientedCoachDetails3D(ctx, Z, tr.x, tr.z, busLen, busWid, busH, {
+          winCol,
+          windowRows: busWinRows,
+          doors: [-52, 52],
+          doorBot: 12,
+          doorTop: 64,
+          doorCol: tr.liveryDark || "#1e293b",
+          doorsOpen,
+          isLead: true,
+          noseLen: 13,
+          noseBaseY: 10,
+          noseH: bodyH - 12,
+          noseCol: tr.livery,
+          noseUpperCol: busUpperCol,
+          noseDarkCol: tr.liveryDark,
+          noseRoofCol: busRoofCol,
+          wheelOffs: [-54, 54],
+          wheelPhase: tr.wheelPhase || 0
+        }, camX, camZ, time);
+        // 3D Affine-Projected Side Livery & Front/Rear Fascia LED!
+        drawEmbodiedVehicleFlank3D(ctx, Z, tr.x, tr.z, busLen, busWid, busH, isDoubleDecker ? 66 : 22, tr, busArch, camX, camZ);
+        drawEmbodiedVehicleFront3D(
+          ctx, Z,
+          tr.x + Math.cos(busH) * (busLen * 0.5 + 11),
+          tr.z + Math.sin(busH) * (busLen * 0.5 + 11),
+          tr.x, tr.z, busWid, busH, 10, bodyH - 12, tr, busArch, camX, camZ, false
+        );
+        drawEmbodiedVehicleFront3D(
+          ctx, Z,
+          tr.x - Math.cos(busH) * (busLen * 0.5 + 0.8),
+          tr.z - Math.sin(busH) * (busLen * 0.5 + 0.8),
+          tr.x, tr.z, busWid, busH + Math.PI, 10, bodyH - 12, tr, busArch, camX, camZ, true
+        );
       } else {
       const c = isX
         ? { x: tr.x - busLen * 0.5, z: tr.z - busWid * 0.5, lx: busLen, lz: busWid }
@@ -12459,54 +13317,36 @@
       Z.drawIsoTexturedBox(ctx, c.x, c.z, 8, c.lx, c.lz, 26, {
         topMat: tr.livery, wallUMat: tr.livery, wallVMat: tr.liveryDark, shadow: true, strokeU: "#090d16", strokeV: "#090d16"
       }, camX, camZ);
-      // Signature Waist Livery Stripe (Red for PostAuto, Yellow for VBG/VBZ, Sky-Blue for VBL/ZVB!)
+      // Signature Waist Livery Stripe
       Z.drawIsoTexturedBox(ctx, c.x, c.z, 34, c.lx, c.lz, 5, {
         topMat: tr.stripe || "#dc2626", wallUMat: tr.stripe || "#dc2626", wallVMat: tr.liveryDark, shadow: false
       }, camX, camZ);
-      // Tall Flush-Glazed Upper Deck + Crisp White Roof
-      Z.drawIsoTexturedBox(ctx, c.x, c.z, 39, c.lx, c.lz, 35, {
-        topMat: "#f8fafc", wallUMat: tr.upper || "#f8fafc", wallVMat: tr.liveryDark, shadow: false, strokeU: "#1e293b", strokeV: "#1e293b"
+      // Tall Flush-Glazed Upper Body (Double-Decker for London/HK/Berlin/Dublin, Single-Deck for Swiss PostAuto/VBZ!)
+      Z.drawIsoTexturedBox(ctx, c.x, c.z, 39, c.lx, c.lz, bodyH - 39, {
+        topMat: busRoofCol, wallUMat: busUpperCol, wallVMat: tr.liveryDark, shadow: false, strokeU: "#1e293b", strokeV: "#1e293b"
       }, camX, camZ);
-      // Roof HVAC / Electric Battery Pod
-      const ac = isX
-        ? { x: c.x + 42, z: c.z + 7, lx: 80, lz: busWid - 14 }
-        : { x: c.x + 7, z: c.z + 42, lx: busWid - 14, lz: 80 };
-      Z.drawIsoTexturedBox(ctx, ac.x, ac.z, bodyH, ac.lx, ac.lz, 8, {
-        topMat: "#cbd5e1", wallUMat: tr.livery, wallVMat: "#475569", shadow: false
-      }, camX, camZ);
-
-      // Sleek Flush Black Panoramic Window Ribbon + Low-Floor Boarding Doors!
-      drawVehicleWindowRow(ctx, Z, c, isX, 44, 68, 5, winCol, camX, camZ, true);
-      drawVehicleDoors(ctx, Z, c, isX, [18, busLen - 34], tr.liveryDark || "#1e293b", doorsOpen, 12, 66, camX, camZ);
-
-      // Official Painted Company & Tariff Network Logo (VBG + ZVV, VBZ + ZVV, PostAuto 📯, VBL, ZVB, VBSG, TPL!)
-      drawSwissVehicleLogoOnHull(ctx, Z, c, isX, 21, tr, camX, camZ);
-
-      // Front LED Headlights + Amber Line Destination Matrix!
-      const noseX = isX ? (tr.dir >= 0 ? c.x + c.lx : c.x) : c.x + c.lx * 0.5;
-      const noseZ = isX ? c.z + c.lz * 0.5 : (tr.dir >= 0 ? c.z + c.lz : c.z);
-      const hlPt = Z.projectIso(noseX, noseZ, 18, camX, camZ);
-      const ledPt = Z.projectIso(noseX, noseZ, 68, camX, camZ);
-      ctx.save();
-      ctx.fillStyle = "#fef08a";
-      ctx.beginPath();
-      ctx.arc(hlPt.sx - 6, hlPt.sy, 3.0, 0, Math.PI * 2);
-      ctx.arc(hlPt.sx + 6, hlPt.sy, 3.0, 0, Math.PI * 2);
-      ctx.fill();
-      if (tr.lineNum && Z.drawCrispText) {
-        ctx.fillStyle = "#090d16";
-        ctx.fillRect(ledPt.sx - 12, ledPt.sy - 6, 24, 10);
-        Z.drawCrispText(ctx, tr.lineNum, ledPt.sx, ledPt.sy + 2, {
-          size: 7.4,
-          align: "center",
-          family: Z.FONT_MONO,
-          color: "#fbbf24",
-          outline: null
-        });
+      if (!isDoubleDecker) {
+        const ac = isX
+          ? { x: c.x + 42, z: c.z + 7, lx: 80, lz: busWid - 14 }
+          : { x: c.x + 7, z: c.z + 42, lx: busWid - 14, lz: 80 };
+        Z.drawIsoTexturedBox(ctx, ac.x, ac.z, bodyH, ac.lx, ac.lz, 7, {
+          topMat: "#cbd5e1", wallUMat: tr.livery, wallVMat: "#475569", shadow: false
+        }, camX, camZ);
       }
+
+      // Sleek Flush Black Panoramic Window Ribbon(s) + Low-Floor Boarding Doors!
+      for (const wr of busWinRows) {
+        drawVehicleWindowRow(ctx, Z, c, isX, wr[0], wr[1], wr[2], winCol, camX, camZ, true);
+      }
+      drawVehicleDoors(ctx, Z, c, isX, [18, busLen - 34], tr.liveryDark || "#1e293b", doorsOpen, 12, 64, camX, camZ);
+
+      // Official 3D Body-Embodied Company Logo, Posthorn / Roundel & Line Number FLUSH on Side Panel!
+      drawEmbodiedVehicleFlank3D(ctx, Z, tr.x, tr.z, busLen, busWid, busH, isDoubleDecker ? 66 : 22, tr, busArch, camX, camZ);
+
       // Real Twin Articulated Swiss Trolleybus Poles on VBZ 31, VBL 1 & VBSG 1!
       if (tr.isTrolley) {
         const tp = Z.projectIso(tr.x, tr.z, bodyH + 7, camX, camZ);
+        ctx.save();
         ctx.strokeStyle = "#334155";
         ctx.lineWidth = 2.0;
         ctx.beginPath();
@@ -12515,17 +13355,92 @@
         ctx.stroke();
         ctx.fillStyle = "#facc15";
         ctx.fillRect(tp.sx - 26, tp.sy - 30, 12, 3);
+        ctx.restore();
       }
-      ctx.restore();
 
-      drawVehicleWheels(ctx, Z, c, isX, [32, busLen - 32], 10.5, camX, camZ);
+      // Flush Two-Tier Aerodynamic Bus Cab Nose + 3D Body-Embodied Front LED Destination Matrix & Headlights!
+      const busNoseFacesCam = isX ? tr.dir < 0 : tr.dir > 0;
+      if (busNoseFacesCam && Z.drawIsoOrientedFrustum3D) {
+        const bNoseX = isX ? (tr.dir >= 0 ? c.x + c.lx + 4.5 : c.x - 4.5) : c.x + c.lx * 0.5;
+        const bNoseZ = isX ? c.z + c.lz * 0.5 : (tr.dir >= 0 ? c.z + c.lz + 4.5 : c.z - 4.5);
+        Z.drawIsoOrientedFrustum3D(ctx, bNoseX, bNoseZ, 8, 10, busWid - 1, 30, busH, {
+          topCol: tr.livery, frontCol: tr.livery, sideCol: tr.livery, rearCol: tr.livery, darkCol: tr.liveryDark,
+          topFrontInset: 1.5, topRearInset: 0, topSideInset: 0.8, stroke: "#090d16", shadow: false
+        }, camX, camZ);
+        Z.drawIsoOrientedFrustum3D(ctx, bNoseX - Math.cos(busH) * 0.8, bNoseZ - Math.sin(busH) * 0.8, 38, 9, busWid - 2, bodyH - 38, busH, {
+          topCol: busRoofCol, frontCol: "#0284c7", sideCol: busUpperCol, rearCol: busUpperCol, darkCol: "#cbd5e1",
+          frontGlaze: ["#bae6fd", "#0284c7", "#0f172a"],
+          topFrontInset: 5.5, topRearInset: 0, topSideInset: 1.8, stroke: "#090d16", shadow: false
+        }, camX, camZ);
+        drawEmbodiedVehicleFront3D(
+          ctx, Z,
+          bNoseX + Math.cos(busH) * 4.8,
+          bNoseZ + Math.sin(busH) * 4.8,
+          tr.x, tr.z, busWid - 2, busH, 9, bodyH - 10, tr, busArch, camX, camZ, false
+        );
+      } else {
+        // Camera-Facing Rear Bus Fascia: Flush Rear Window, Embodied Line LED, Logo & Glowing Red Taillights!
+        const bRearX = isX ? (tr.dir >= 0 ? c.x - 0.8 : c.x + c.lx + 0.8) : c.x + c.lx * 0.5;
+        const bRearZ = isX ? c.z + c.lz * 0.5 : (tr.dir >= 0 ? c.z - 0.8 : c.z + c.lz + 0.8);
+        drawEmbodiedVehicleFront3D(
+          ctx, Z,
+          bRearX, bRearZ, tr.x, tr.z, busWid - 2, busH + Math.PI, 9, bodyH - 10, tr, busArch, camX, camZ, true
+        );
+      }
+
+      drawVehicleWheels(ctx, Z, c, isX, [32, busLen - 32], 10.5, camX, camZ, tr.wheelPhase || 0);
       }
     } else if (kind === "train") {
-      // --- 🚆 REAL 3D SBB IC2000 / RABe 511 KISS DOUBLE-DECKER EXPRESS TRAIN (AUTHENTIC BLACK WINDOW RIBBONS, CRIMSON DOORS & CAB NOSE, YELLOW 1ST CLASS STRIPE, <+> SBB CFF FFS LOGO & TRIPLE SWISS HEADLIGHTS!) ---
+      // --- 🚆 REAL 3D GLOBAL RAIL & METRO FLEET: SBB IC2000/KISS, DB ICE 4, SHINKANSEN N700S, FUXING CR400BF, MAGLEV, KTX, TGV INOUI, LONDON TUBE, NYC MTA, HK MTR, FRECCIAROSSA, NS VIRM, RAILJET, BART & CALTRAIN! ---
+      const trainArch = getRealTransitArchetype(tr);
+      const isMaglev = trainArch === "maglev";
+      const isShMetro = trainArch === "sh_metro" || trainArch === "city_metro";
+
+      // Exact Real-World Rolling Stock Spec Table (ZERO generic Swiss trains in foreign cities!)
+      const trainSpecMap = {
+        sbb_kiss:     { doubleDeck: true,  bodyH: 92, lowerCol: "#ffffff", midStripe: "#f8fafc", upperCol: "#ffffff", roofCol: "#475569", doorCol: "#dc2626", noseCol: "#dc2626", noseUpperCol: "#dc2626", noseDark: "#991b1b", noseLen: 22, classStripe: "#facc15", pantoCol: "#dc2626", flankWy: 48 },
+        caltrain:     { doubleDeck: true,  bodyH: 92, lowerCol: "#f1f5f9", midStripe: "#dc2626", upperCol: "#f8fafc", roofCol: "#991b1b", doorCol: "#dc2626", noseCol: "#dc2626", noseUpperCol: "#dc2626", noseDark: "#991b1b", noseLen: 22, classStripe: null, pantoCol: "#dc2626", flankWy: 49 },
+        db_ice:       { doubleDeck: false, bodyH: 78, lowerCol: "#f8fafc", midStripe: "#dc2626", upperCol: "#f8fafc", roofCol: "#e2e8f0", doorCol: "#e2e8f0", noseCol: "#f8fafc", noseUpperCol: "#f8fafc", noseDark: "#cbd5e1", noseLen: 30, classStripe: null, pantoCol: "#dc2626", flankWy: 27 },
+        shinkansen:   { doubleDeck: false, bodyH: 76, lowerCol: "#ffffff", midStripe: "#003da5", upperCol: "#ffffff", roofCol: "#f1f5f9", doorCol: "#e2e8f0", noseCol: "#ffffff", noseUpperCol: "#ffffff", noseDark: "#cbd5e1", noseLen: 34, classStripe: null, pantoCol: "#334155", flankWy: 26 },
+        fuxing:       { doubleDeck: false, bodyH: 78, lowerCol: "#f1f5f9", midStripe: "#eab308", upperCol: "#f8fafc", roofCol: "#cbd5e1", doorCol: "#dc2626", noseCol: "#f1f5f9", noseUpperCol: "#f8fafc", noseDark: "#b45309", noseLen: 32, classStripe: null, pantoCol: "#dc2626", flankWy: 27 },
+        ktx:          { doubleDeck: false, bodyH: 78, lowerCol: "#f8fafc", midStripe: "#1d4ed8", upperCol: "#f8fafc", roofCol: "#1e3a8a", doorCol: "#1d4ed8", noseCol: "#1d4ed8", noseUpperCol: "#1d4ed8", noseDark: "#1e3a8a", noseLen: 30, classStripe: null, pantoCol: "#334155", flankWy: 27 },
+        tgv:          { doubleDeck: true,  bodyH: 90, lowerCol: "#e2e8f0", midStripe: "#991b1b", upperCol: "#f8fafc", roofCol: "#334155", doorCol: "#991b1b", noseCol: "#991b1b", noseUpperCol: "#991b1b", noseDark: "#450a0a", noseLen: 30, classStripe: null, pantoCol: "#334155", flankWy: 48 },
+        tfl_tube:     { doubleDeck: false, bodyH: 72, lowerCol: "#1d4ed8", midStripe: "#ffffff", upperCol: "#f8fafc", roofCol: "#cbd5e1", doorCol: "#dc2626", noseCol: "#dc2626", noseUpperCol: "#dc2626", noseDark: "#991b1b", noseLen: 15, classStripe: null, pantoCol: null, flankWy: 26 },
+        mta_subway:   { doubleDeck: false, bodyH: 76, lowerCol: "#cbd5e1", midStripe: "#1e3a8a", upperCol: "#e2e8f0", roofCol: "#94a3b8", doorCol: "#94a3b8", noseCol: "#0f172a", noseUpperCol: "#1e3a8a", noseDark: "#090d16", noseLen: 11, classStripe: null, pantoCol: null, flankWy: 26 },
+        mtr:          { doubleDeck: false, bodyH: 78, lowerCol: "#e2e8f0", midStripe: "#dc2626", upperCol: "#f1f5f9", roofCol: "#94a3b8", doorCol: "#dc2626", noseCol: "#e2e8f0", noseUpperCol: "#dc2626", noseDark: "#991b1b", noseLen: 18, classStripe: null, pantoCol: "#334155", flankWy: 26 },
+        frecciarossa: { doubleDeck: false, bodyH: 78, lowerCol: "#b91c1c", midStripe: "#1e293b", upperCol: "#dc2626", roofCol: "#450a0a", doorCol: "#991b1b", noseCol: "#b91c1c", noseUpperCol: "#b91c1c", noseDark: "#450a0a", noseLen: 32, classStripe: null, pantoCol: "#334155", flankWy: 27 },
+        ns_ic:        { doubleDeck: true,  bodyH: 92, lowerCol: "#facc15", midStripe: "#1d4ed8", upperCol: "#facc15", roofCol: "#1e3a8a", doorCol: "#1d4ed8", noseCol: "#facc15", noseUpperCol: "#facc15", noseDark: "#1d4ed8", noseLen: 20, classStripe: null, pantoCol: "#1d4ed8", flankWy: 49 },
+        railjet:      { doubleDeck: false, bodyH: 78, lowerCol: "#991b1b", midStripe: "#cbd5e1", upperCol: "#b91c1c", roofCol: "#450a0a", doorCol: "#7f1d1d", noseCol: "#991b1b", noseUpperCol: "#991b1b", noseDark: "#450a0a", noseLen: 26, classStripe: null, pantoCol: "#dc2626", flankWy: 27 },
+        waratah:      { doubleDeck: true,  bodyH: 90, lowerCol: "#cbd5e1", midStripe: "#ea580c", upperCol: "#e2e8f0", roofCol: "#64748b", doorCol: "#facc15", noseCol: "#facc15", noseUpperCol: "#facc15", noseDark: "#ea580c", noseLen: 18, classStripe: null, pantoCol: "#334155", flankWy: 48 },
+        bart:         { doubleDeck: false, bodyH: 78, lowerCol: "#e2e8f0", midStripe: "#0284c7", upperCol: "#f1f5f9", roofCol: "#94a3b8", doorCol: "#0284c7", noseCol: "#0284c7", noseUpperCol: "#0284c7", noseDark: "#0369a1", noseLen: 20, classStripe: null, pantoCol: null, flankWy: 26 },
+        maglev:       { doubleDeck: false, bodyH: 74, lowerCol: "#f8fafc", midStripe: "#0284c7", upperCol: "#f8fafc", roofCol: "#ffffff", doorCol: "#0284c7", noseCol: "#0284c7", noseUpperCol: "#f8fafc", noseDark: "#0369a1", noseLen: 34, classStripe: null, pantoCol: null, flankWy: 25 },
+        smrt:         { doubleDeck: false, bodyH: 78, lowerCol: "#f8fafc", midStripe: "#dc2626", upperCol: "#f8fafc", roofCol: "#cbd5e1", doorCol: "#dc2626", noseCol: "#dc2626", noseUpperCol: "#f8fafc", noseDark: "#991b1b", noseLen: 18, classStripe: null, pantoCol: null, flankWy: 26 },
+        flytoget:     { doubleDeck: false, bodyH: 78, lowerCol: "#e2e8f0", midStripe: "#ea580c", upperCol: "#f8fafc", roofCol: "#475569", doorCol: "#ea580c", noseCol: "#f8fafc", noseUpperCol: "#ea580c", noseDark: "#9a3412", noseLen: 26, classStripe: null, pantoCol: "#334155", flankWy: 27 },
+        ave:          { doubleDeck: false, bodyH: 78, lowerCol: "#f8fafc", midStripe: "#7c3aed", upperCol: "#f8fafc", roofCol: "#e2e8f0", doorCol: "#7c3aed", noseCol: "#f8fafc", noseUpperCol: "#7c3aed", noseDark: "#4c1d95", noseLen: 32, classStripe: null, pantoCol: "#334155", flankWy: 27 }
+      };
+      const mCol = tr.livery || "#16a34a";
+      const mDark = tr.liveryDark || "#14532d";
+      const sp = trainSpecMap[trainArch] || {
+        doubleDeck: false,
+        bodyH: 78,
+        lowerCol: isShMetro ? "#f1f5f9" : tr.upper || "#f1f5f9",
+        midStripe: mCol,
+        upperCol: "#f8fafc",
+        roofCol: "#cbd5e1",
+        doorCol: mCol,
+        noseCol: mCol,
+        noseUpperCol: mCol,
+        noseDark: mDark,
+        noseLen: 20,
+        classStripe: null,
+        pantoCol: isShMetro ? null : "#334155",
+        flankWy: 26
+      };
+
       const carLen = 166;
       const carWid = 46;
-      const bodyH = 92;
-      labelAlt = 136;
+      const bodyH = sp.bodyH;
+      labelAlt = bodyH + 42;
       const trainH0 = typeof tr.heading === "number" ? tr.heading : isX ? (tr.dir >= 0 ? 0 : Math.PI) : (tr.dir >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
       const tRearSample = sampleVehicleTrail(tr, carLen + 10, trainH0);
       const tMidSample = sampleVehicleTrail(tr, 24, trainH0);
@@ -12534,11 +13449,7 @@
         (Math.abs(Math.sin(trainH0 * 2)) > 0.045 ||
           Math.abs(Math.sin(tMidSample.h * 2)) > 0.045 ||
           Math.abs(Math.sin(tRearSample.h * 2)) > 0.045);
-
-      const isBart = tr.agency === "BART";
-      const isCaltrain = tr.agency === "Caltrain";
-      const isMaglev = tr.subKind === "maglev";
-      const isShMetro = tr.subKind === "sh_metro" || tr.subKind === "city_metro";
+      const winRows = sp.doubleDeck ? [[16, 38, 4], [57, 79, 4]] : [[49, 71, 5]];
 
       if (trainCurving) {
         // Smooth 360° Articulated 3-Coach Curve Bending along Sweeping Curved Railway Tracks!
@@ -12548,38 +13459,61 @@
           { cx: tRearSample.x, cz: tRearSample.z, h: tRearSample.h, isLead: false, isCenter: false }
         ];
         coaches.sort((a, b) => (Z.getIsoDepth ? Z.getIsoDepth(a.cx, a.cz) - Z.getIsoDepth(b.cx, b.cz) : a.cz - b.cz));
-        const stripeCol = isMaglev ? "#0284c7" : isShMetro ? tr.livery || "#16a34a" : isBart ? "#0284c7" : isCaltrain ? "#dc2626" : "#1e293b";
-        const roofCol = isMaglev ? "#ffffff" : isCaltrain ? "#991b1b" : isShMetro ? "#cbd5e1" : "#334155";
-        const cabCol = isMaglev ? "#0284c7" : isShMetro ? tr.livery || "#16a34a" : isBart ? "#0284c7" : "#dc2626";
+        const lowerH = sp.doubleDeck ? 35 : 26;
+        const stripeY = 10 + lowerH;
+        const stripeH = sp.doubleDeck ? 6 : 9;
+        const upperY = stripeY + stripeH;
+        const upperH = Math.max(24, bodyH - upperY);
+
         for (const ch of coaches) {
-          Z.drawIsoOrientedBox3D(ctx, ch.cx, ch.cz, 0, carLen - 8, carWid - 8, 10, ch.h, {
-            topCol: "#1e293b", frontCol: "#1e293b", sideCol: "#1e293b", rearCol: "#090d16", darkCol: "#090d16", shadow: true
-          }, camX, camZ);
-          Z.drawIsoOrientedBox3D(ctx, ch.cx, ch.cz, 10, carLen, carWid, 34, ch.h, {
-            topCol: "#f8fafc", frontCol: ch.isLead ? cabCol : "#e2e8f0", sideCol: "#f8fafc", rearCol: "#cbd5e1", darkCol: "#e2e8f0", shadow: false
-          }, camX, camZ);
-          Z.drawIsoOrientedBox3D(ctx, ch.cx, ch.cz, 44, carLen, carWid, 7, ch.h, {
-            topCol: stripeCol, frontCol: ch.isLead ? cabCol : stripeCol, sideCol: stripeCol, rearCol: stripeCol, darkCol: stripeCol, shadow: false
-          }, camX, camZ);
-          Z.drawIsoOrientedBox3D(ctx, ch.cx, ch.cz, 51, carLen, carWid, 36, ch.h, {
-            topCol: roofCol, frontCol: ch.isLead ? cabCol : winCol, sideCol: "#f8fafc", rearCol: "#cbd5e1", darkCol: "#cbd5e1", shadow: false
-          }, camX, camZ);
-          if (ch.isLead) {
-            const hl = Z.projectIso(ch.cx + Math.cos(ch.h) * (carLen * 0.5 + 2), ch.cz + Math.sin(ch.h) * (carLen * 0.5 + 2), 24, camX, camZ);
-            ctx.save();
-            ctx.fillStyle = "#fef9c3";
-            ctx.beginPath();
-            ctx.arc(hl.sx - 6, hl.sy, 3.0, 0, Math.PI * 2);
-            ctx.arc(hl.sx + 6, hl.sy, 3.0, 0, Math.PI * 2);
-            ctx.arc(hl.sx, hl.sy - 12, 2.8, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
+          if (!isMaglev) {
+            Z.drawIsoOrientedBox3D(ctx, ch.cx, ch.cz, 0, carLen - 8, carWid - 8, 10, ch.h, {
+              topCol: "#1e293b", frontCol: "#1e293b", sideCol: "#1e293b", rearCol: "#090d16", darkCol: "#090d16", shadow: true
+            }, camX, camZ);
           }
-          if (ch.isCenter && !isMaglev) {
-            drawSwissVehicleLogoOnHull(ctx, Z, { x: ch.cx - 40, z: ch.cz - 22, lx: 80, lz: 44 }, true, 49, tr, camX, camZ);
-            const pB = Z.projectIso(ch.cx, ch.cz, 89, camX, camZ);
+          Z.drawIsoOrientedBox3D(ctx, ch.cx, ch.cz, 10, carLen, carWid, lowerH, ch.h, {
+            topCol: sp.lowerCol, frontCol: ch.isLead ? sp.noseCol : sp.lowerCol, sideCol: sp.lowerCol, rearCol: "#cbd5e1", darkCol: "#cbd5e1", shadow: isMaglev
+          }, camX, camZ);
+          Z.drawIsoOrientedBox3D(ctx, ch.cx, ch.cz, stripeY, carLen, carWid, stripeH, ch.h, {
+            topCol: sp.midStripe, frontCol: ch.isLead ? sp.noseCol : sp.midStripe, sideCol: sp.midStripe, rearCol: sp.midStripe, darkCol: sp.midStripe, shadow: false
+          }, camX, camZ);
+          Z.drawIsoOrientedBox3D(ctx, ch.cx, ch.cz, upperY, carLen, carWid, upperH, ch.h, {
+            topCol: sp.roofCol, frontCol: ch.isLead ? sp.noseUpperCol : winCol, sideCol: sp.upperCol, rearCol: "#cbd5e1", darkCol: "#cbd5e1", shadow: false
+          }, camX, camZ);
+          drawOrientedCoachDetails3D(ctx, Z, ch.cx, ch.cz, carLen, carWid, ch.h, {
+            winCol: isMaglev ? "#0ea5e9" : winCol,
+            windowRows: winRows,
+            doors: [-52, 52],
+            doorBot: 12,
+            doorTop: sp.doubleDeck ? 46 : bodyH - 6,
+            doorCol: sp.doorCol,
+            doorsOpen,
+            isLead: ch.isLead,
+            noseLen: sp.noseLen,
+            noseBaseY: 10,
+            noseH: bodyH - 12,
+            noseCol: sp.noseCol,
+            noseUpperCol: sp.noseUpperCol,
+            noseDarkCol: sp.noseDark,
+            noseRoofCol: sp.roofCol,
+            wheelOffs: isMaglev ? [] : [-54, 54],
+            wheelPhase: tr.wheelPhase || 0
+          }, camX, camZ, time);
+          if (ch.isCenter || ch.isLead) {
+            drawEmbodiedVehicleFlank3D(ctx, Z, ch.cx, ch.cz, carLen, carWid, ch.h, sp.flankWy, tr, trainArch, camX, camZ);
+          }
+          if (ch.isLead) {
+            drawEmbodiedVehicleFront3D(
+              ctx, Z,
+              ch.cx + Math.cos(ch.h) * (carLen * 0.5 + sp.noseLen * 0.88),
+              ch.cz + Math.sin(ch.h) * (carLen * 0.5 + sp.noseLen * 0.88),
+              ch.cx, ch.cz, carWid - 2, ch.h, 10, bodyH - 12, tr, trainArch, camX, camZ
+            );
+          }
+          if (ch.isCenter && sp.pantoCol) {
+            const pB = Z.projectIso(ch.cx, ch.cz, bodyH + 1, camX, camZ);
             ctx.save();
-            ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.6;
+            ctx.strokeStyle = sp.pantoCol; ctx.lineWidth = 2.6;
             ctx.beginPath(); ctx.moveTo(pB.sx, pB.sy); ctx.lineTo(pB.sx - 12, pB.sy - 18); ctx.lineTo(pB.sx, pB.sy - 32); ctx.stroke();
             ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 3.0;
             ctx.beginPath(); ctx.moveTo(pB.sx - 16, pB.sy - 32); ctx.lineTo(pB.sx + 16, pB.sy - 32); ctx.stroke();
@@ -12589,169 +13523,118 @@
       } else {
       const offsets = isX ? [carLen + 10, 0, -(carLen + 10)] : [-(carLen + 10), 0, carLen + 10];
       const leadIdx = isX ? (tr.dir >= 0 ? 0 : 2) : (tr.dir >= 0 ? 2 : 0);
+      const tailIdx = 2 - leadIdx;
       const cars = offsets.map((off, idx) =>
         isX
-          ? { x: tr.x + off - carLen * 0.5, z: tr.z - carWid * 0.5, lx: carLen, lz: carWid, isLead: idx === leadIdx, isCenter: idx === 1 }
-          : { x: tr.x - carWid * 0.5, z: tr.z + off - carLen * 0.5, lx: carWid, lz: carLen, isLead: idx === leadIdx, isCenter: idx === 1 }
+          ? { x: tr.x + off - carLen * 0.5, z: tr.z - carWid * 0.5, lx: carLen, lz: carWid, isLead: idx === leadIdx, isTail: idx === tailIdx, isCenter: idx === 1 }
+          : { x: tr.x - carWid * 0.5, z: tr.z + off - carLen * 0.5, lx: carWid, lz: carLen, isLead: idx === leadIdx, isTail: idx === tailIdx, isCenter: idx === 1 }
       );
+      const lowerH = sp.doubleDeck ? 36 : 26;
+      const stripeY = 10 + lowerH;
+      const stripeH = sp.doubleDeck ? 6 : 9;
+      const upperY = stripeY + stripeH;
+      const upperH = Math.max(24, bodyH - upperY);
+
       for (let ci = 0; ci < cars.length; ci++) {
         const c = cars[ci];
+        const cCx = c.x + c.lx * 0.5;
+        const cCz = c.z + c.lz * 0.5;
         if (isMaglev) {
-          // === SHANGHAI MAGLEV SMT 431 km/h (上海磁浮 — HOVERING ELECTROMAGNETIC LEVITATION GLOW + AERODYNAMIC WHITE-BLUE TRANSRAPID BODY!) ===
+          // Hovering Electromagnetic Levitation Cyan Cushion under Shanghai Maglev!
           const magGlow = 0.62 + Math.sin((time || 0) * 0.018 + ci) * 0.30;
           const levA = Z.projectIso(c.x + 8, c.z + c.lz * 0.5, 4, camX, camZ);
           const levB = Z.projectIso(c.x + c.lx - 8, c.z + c.lz * 0.5, 4, camX, camZ);
           ctx.save();
           ctx.strokeStyle = `rgba(34, 211, 238, ${magGlow.toFixed(2)})`;
-          ctx.lineWidth = 11;
-          ctx.lineCap = "round";
+          ctx.lineWidth = 11; ctx.lineCap = "round";
           ctx.beginPath(); ctx.moveTo(levA.sx, levA.sy); ctx.lineTo(levB.sx, levB.sy); ctx.stroke();
-          ctx.strokeStyle = "rgba(224, 242, 254, 0.90)";
-          ctx.lineWidth = 3.5;
-          ctx.stroke();
+          ctx.strokeStyle = "rgba(224, 242, 254, 0.90)"; ctx.lineWidth = 3.5; ctx.stroke();
           ctx.restore();
-          Z.drawIsoTexturedBox(ctx, c.x, c.z, 12, c.lx, c.lz, 22, {
-            topMat: "#f8fafc", wallUMat: "#f8fafc", wallVMat: c.isLead ? "#0284c7" : "#e0f2fe", shadow: true, strokeU: "#0c4a6e", strokeV: "#0c4a6e"
-          }, camX, camZ);
-          Z.drawIsoTexturedBox(ctx, c.x, c.z, 34, c.lx, c.lz, 10, {
-            topMat: "#0284c7", wallUMat: "#0284c7", wallVMat: "#06b6d4", shadow: false
-          }, camX, camZ);
-          Z.drawIsoTexturedBox(ctx, c.x, c.z, 44, c.lx, c.lz, 30, {
-            topMat: "#ffffff", wallUMat: "#f8fafc", wallVMat: c.isLead ? "#0369a1" : "#e2e8f0", shadow: false, strokeU: "#0f172a", strokeV: "#0f172a"
-          }, camX, camZ);
-          drawVehicleWindowRow(ctx, Z, c, isX, 47, 68, 5, "#0ea5e9", camX, camZ, true);
-          drawVehicleDoors(ctx, Z, c, isX, [24, carLen - 38], "#0284c7", doorsOpen, 14, 66, camX, camZ);
-          if (Z.drawCrispText && (c.isCenter || c.isLead)) {
-            const mp = isX
-              ? Z.projectIso(c.x + c.lx * 0.5, c.z + c.lz + 1.2, 24, camX, camZ)
-              : Z.projectIso(c.x - 1.2, c.z + c.lz * 0.5, 24, camX, camZ);
-            Z.drawCrispText(ctx, "MAGLEV 431", mp.sx, mp.sy + 3, {
-              size: 8.0, align: "center", family: Z.FONT_MONO, color: "#0369a1", outline: "#e0f2fe", outlineWidth: 1.8
-            });
-          }
-          continue;
-        }
-        // Bogie underframe
-        Z.drawIsoTexturedBox(ctx, c.x + 4, c.z + 4, 0, c.lx - 8, c.lz - 8, 10, {
-          topMat: "#1e293b", wallUMat: "#1e293b", wallVMat: "#090d16", shadow: true
-        }, camX, camZ);
-        if (isShMetro) {
-          // === SHANGHAI METRO (上海地铁 M1红 / M2绿 / M10紫): BRUSHED-SILVER BODY + OFFICIAL LINE-COLOR WAISTBAND + RED 'M' EMBLEM! ===
-          const mCol = tr.livery || "#16a34a";
-          const mDark = tr.liveryDark || "#14532d";
-          Z.drawIsoTexturedBox(ctx, c.x, c.z, 10, c.lx, c.lz, 26, {
-            topMat: "#e2e8f0", wallUMat: "#f1f5f9", wallVMat: c.isLead ? mCol : "#cbd5e1", shadow: false, strokeU: "#0f172a", strokeV: "#0f172a"
-          }, camX, camZ);
-          Z.drawIsoTexturedBox(ctx, c.x, c.z, 36, c.lx, c.lz, 10, {
-            topMat: mCol, wallUMat: mCol, wallVMat: mDark, shadow: false
-          }, camX, camZ);
-          Z.drawIsoTexturedBox(ctx, c.x, c.z, 46, c.lx, c.lz, 32, {
-            topMat: "#cbd5e1", wallUMat: "#f8fafc", wallVMat: c.isLead ? mCol : "#e2e8f0", shadow: false, strokeU: "#0f172a", strokeV: "#0f172a"
-          }, camX, camZ);
-          drawVehicleWindowRow(ctx, Z, c, isX, 49, 71, 5, winCol, camX, camZ, true);
-          drawVehicleDoors(ctx, Z, c, isX, [24, carLen - 38], mCol, doorsOpen, 12, 68, camX, camZ);
-          if (c.isCenter || c.isLead) {
-            const mp = isX
-              ? Z.projectIso(c.x + c.lx * 0.5, c.z + c.lz + 1.2, 24, camX, camZ)
-              : Z.projectIso(c.x - 1.2, c.z + c.lz * 0.5, 24, camX, camZ);
-            ctx.save();
-            ctx.fillStyle = tr.subKind === "city_metro" ? mDark : "#dc2626";
-            ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4;
-            ctx.beginPath(); ctx.arc(mp.sx - 18, mp.sy, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            if (Z.drawCrispText) {
-              const badgeCh = tr.subKind === "city_metro" ? (tr.lineNum && tr.lineNum[0] ? tr.lineNum[0] : "M") : "M";
-              Z.drawCrispText(ctx, badgeCh, mp.sx - 18, mp.sy + 2.6, { size: 7.4, align: "center", family: Z.FONT_MONO, color: "#ffffff", outline: null });
-              Z.drawCrispText(ctx, tr.lineNum || "M2", mp.sx + 4, mp.sy + 3, { size: 8.2, align: "left", family: Z.FONT_MONO, color: mCol, outline: "#ffffff", outlineWidth: 1.8 });
-            }
-            ctx.restore();
-          }
-          continue;
-        }
-        if (isBart) {
-          // Authentic BART Fleet of the Future: Sleek Brushed-Silver Aluminum + Cyan-Blue Waist Stripe + Blue Cab Nose!
-          Z.drawIsoTexturedBox(ctx, c.x, c.z, 10, c.lx, c.lz, 28, {
-            topMat: "#e2e8f0", wallUMat: "#e2e8f0", wallVMat: c.isLead ? "#0284c7" : "#cbd5e1", shadow: false, strokeU: "#0f172a", strokeV: "#0f172a"
-          }, camX, camZ);
-          Z.drawIsoTexturedBox(ctx, c.x, c.z, 38, c.lx, c.lz, 8, {
-            topMat: "#0284c7", wallUMat: "#0284c7", wallVMat: "#0369a1", shadow: false
-          }, camX, camZ);
-          Z.drawIsoTexturedBox(ctx, c.x, c.z, 46, c.lx, c.lz, 32, {
-            topMat: "#94a3b8", wallUMat: "#f1f5f9", wallVMat: c.isLead ? "#0284c7" : "#cbd5e1", shadow: false, strokeU: "#0f172a", strokeV: "#0f172a"
-          }, camX, camZ);
-          drawVehicleWindowRow(ctx, Z, c, isX, 49, 71, 5, winCol, camX, camZ, true);
-          drawVehicleDoors(ctx, Z, c, isX, [24, carLen - 38], "#0284c7", doorsOpen, 12, 68, camX, camZ);
-          if (c.isCenter || c.isLead) {
-            drawSwissVehicleLogoOnHull(ctx, Z, c, isX, 26, tr, camX, camZ);
-          }
-          continue;
-        }
-        // SBB / Caltrain Stadler KISS Lower White Hull Deck (Bi-Level!)
-        Z.drawIsoTexturedBox(ctx, c.x, c.z, 10, c.lx, c.lz, 37, {
-          topMat: "#f8fafc", wallUMat: isCaltrain ? "#f1f5f9" : "#f8fafc", wallVMat: c.isLead ? "#dc2626" : "#e2e8f0", shadow: false, strokeU: "#0f172a", strokeV: "#0f172a"
-        }, camX, camZ);
-        // Inter-Deck Stripe (Crimson Caltrain Waist Stripe OR SBB Slate Pinstripe)
-        Z.drawIsoTexturedBox(ctx, c.x, c.z, 47, c.lx, c.lz, 5, {
-          topMat: isCaltrain ? "#dc2626" : "#1e293b", wallUMat: isCaltrain ? "#dc2626" : "#e2e8f0", wallVMat: c.isLead ? "#b91c1c" : "#cbd5e1", shadow: false
-        }, camX, camZ);
-        // Upper White Deck + Aerodynamic Charcoal-Slate Roof (Lead cab nose wears Crimson Red!)
-        Z.drawIsoTexturedBox(ctx, c.x, c.z, 52, c.lx, c.lz, 40, {
-          topMat: isCaltrain ? "#991b1b" : "#334155", wallUMat: "#f8fafc", wallVMat: c.isLead ? "#dc2626" : "#cbd5e1", shadow: false, strokeU: "#0f172a", strokeV: "#0f172a"
-        }, camX, camZ);
-        // SBB Golden-Yellow 1st-Class Roof Stripe (Switzerland only)
-        if (c.isLead && !isCaltrain) {
-          Z.drawIsoTexturedBox(ctx, c.x + 4, c.z + 1, 86, c.lx - 8, c.lz - 2, 4, {
-            topMat: "#facc15", wallUMat: "#facc15", wallVMat: "#eab308", shadow: false
+        } else {
+          // Dark Bogie Underframe
+          Z.drawIsoTexturedBox(ctx, c.x + 4, c.z + 4, 0, c.lx - 8, c.lz - 8, 10, {
+            topMat: "#1e293b", wallUMat: "#1e293b", wallVMat: "#090d16", shadow: true
           }, camX, camZ);
         }
 
-        // TWO FULL DECKS OF AUTHENTIC SBB IC2000 BLACK-RIBBON PANORAMIC WINDOWS!
-        drawVehicleWindowRow(ctx, Z, c, isX, 17, 39, 4, winCol, camX, camZ, true);
-        drawVehicleWindowRow(ctx, Z, c, isX, 58, 80, 4, winCol, camX, camZ, true);
+        // 1. Lower Deck / Skirt
+        Z.drawIsoTexturedBox(ctx, c.x, c.z, 10, c.lx, c.lz, lowerH, {
+          topMat: sp.lowerCol, wallUMat: sp.lowerCol, wallVMat: c.isLead ? sp.noseCol : sp.lowerCol, shadow: isMaglev, strokeU: "#0f172a", strokeV: "#0f172a"
+        }, camX, camZ);
+        // 2. Signature Mid-Hull Waist Band (SBB Charcoal / DB Red / Shinkansen Blue / Fuxing Gold / Metro Line Color!)
+        Z.drawIsoTexturedBox(ctx, c.x, c.z, stripeY, c.lx, c.lz, stripeH, {
+          topMat: sp.midStripe, wallUMat: sp.midStripe, wallVMat: c.isLead ? sp.noseDark : sp.midStripe, shadow: false
+        }, camX, camZ);
+        // 3. Upper Deck & Roof
+        Z.drawIsoTexturedBox(ctx, c.x, c.z, upperY, c.lx, c.lz, upperH, {
+          topMat: sp.roofCol, wallUMat: sp.upperCol, wallVMat: c.isLead ? sp.noseUpperCol : "#cbd5e1", shadow: false, strokeU: "#0f172a", strokeV: "#0f172a"
+        }, camX, camZ);
+        // SBB Golden-Yellow 1st-Class Roof Stripe on Lead Coach!
+        if (c.isLead && sp.classStripe) {
+          Z.drawIsoTexturedBox(ctx, c.x + 4, c.z + 1, bodyH - 6, c.lx - 8, c.lz - 2, 4, {
+            topMat: sp.classStripe, wallUMat: sp.classStripe, wallVMat: "#eab308", shadow: false
+          }, camX, camZ);
+        }
 
-        // Iconic SBB Bright-Red Double Sliding Boarding Doors flanking each bi-level coach!
-        drawVehicleDoors(ctx, Z, c, isX, [14, carLen - 29], "#dc2626", doorsOpen, 12, 45, camX, camZ);
+        // Flush Dark-Ribbon Panoramic Window Decks (Bi-Level for SBB KISS / Caltrain / TGV / NS / Sydney; Sleek Single-Deck for ICE / Shinkansen / Fuxing / Tube / MTA / Metro!)
+        for (const wr of winRows) {
+          drawVehicleWindowRow(ctx, Z, c, isX, wr[0], wr[1], wr[2], isMaglev ? "#0ea5e9" : winCol, camX, camZ, true);
+        }
 
-        // Official Crimson-Box White Double-Arrow (<+>) SBB CFF FFS Logo (and ZVV S-Bahn badge on S16/IR36!)
+        // Authentic Full-Height Sliding Boarding Doors!
+        drawVehicleDoors(ctx, Z, c, isX, [16, carLen - 31], sp.doorCol, doorsOpen, 12, sp.doubleDeck ? 45 : bodyH - 6, camX, camZ);
+
+        // 3D Affine-Projected Side Livery, Real Agency Emblem & Embodied Class Numbers (`1` / `2`) FLUSH on Coach Wall!
         if (c.isCenter || c.isLead) {
-          drawSwissVehicleLogoOnHull(ctx, Z, c, isX, 49, tr, camX, camZ);
+          drawEmbodiedVehicleFlank3D(ctx, Z, cCx, cCz, carLen, carWid, trainH0, sp.flankWy, tr, trainArch, camX, camZ);
         }
-
-        // 1st / 2nd Class Marker ('1' yellow on lead car, '2' slate on standard coach)
-        if (Z.drawCrispText) {
-          const clPt = isX
-            ? Z.projectIso(c.x + 38, c.z + c.lz + 1.1, 49, camX, camZ)
-            : Z.projectIso(c.x - 1.1, c.z + 38, 49, camX, camZ);
-          Z.drawCrispText(ctx, c.isLead ? "1" : "2", clPt.sx, clPt.sy + 2, {
-            size: 9.0,
-            align: "center",
-            family: Z.FONT_MONO,
-            color: c.isLead ? "#eab308" : "#0f172a",
-            outline: "#ffffff",
-            outlineWidth: 1.5
+        if (trainArch === "sbb_kiss" && Z.drawIsoBodyPlaneDecal && Z.drawCrispText) {
+          const rx0 = -Math.sin(trainH0);
+          const rz0 = Math.cos(trainH0);
+          const nearS = (rz0 - rx0) >= 0 ? 1 : -1;
+          const clWx = cCx - Math.cos(trainH0) * (carLen * 0.34) + rx0 * nearS * (carWid * 0.5 + 0.9);
+          const clWz = cCz - Math.sin(trainH0) * (carLen * 0.34) + rz0 * nearS * (carWid * 0.5 + 0.9);
+          Z.drawIsoBodyPlaneDecal(ctx, clWx, clWz, 49, Math.cos(trainH0), Math.sin(trainH0), camX, camZ, () => {
+            Z.drawCrispText(ctx, c.isLead ? "1" : "2", 0, 3.2, {
+              size: 9.2, align: "center", family: Z.FONT_UI || "sans-serif", color: c.isLead ? "#eab308" : "#0f172a", outline: null
+            });
           });
         }
 
-        // Iconic Swiss Triple Triangular Headlights on Lead SBB Cab Nose!
-        if (c.isLead) {
-          const nX = isX ? (tr.dir >= 0 ? c.x + c.lx + 1 : c.x - 1) : c.x + c.lx * 0.5;
-          const nZ = isX ? c.z + c.lz * 0.5 : (tr.dir >= 0 ? c.z + c.lz + 1 : c.z - 1);
-          const hBot = Z.projectIso(nX, nZ, 22, camX, camZ);
-          const hTop = Z.projectIso(nX, nZ, 44, camX, camZ);
-          ctx.save();
-          ctx.fillStyle = "#fef9c3";
-          ctx.strokeStyle = "#f59e0b";
-          ctx.lineWidth = 1.0;
-          for (const [hx, hy] of [[hBot.sx - 7, hBot.sy], [hBot.sx + 7, hBot.sy], [hTop.sx, hTop.sy]]) {
-            ctx.beginPath(); ctx.arc(hx, hy, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Flush Two-Tier Aerodynamic Cab Nose on BOTH Lead (Headlights) AND Tail (Red Taillights) Coaches — Authentic Double-Ended EMUs!
+        if ((c.isLead || c.isTail) && Z.drawIsoOrientedFrustum3D) {
+          const endHeading = c.isLead ? trainH0 : trainH0 + Math.PI;
+          const endDir = c.isLead ? tr.dir : -tr.dir;
+          const endFacesCam = isX ? endDir < 0 : endDir > 0;
+          if (endFacesCam) {
+            const nLen = sp.noseLen;
+            const cNoseX = isX ? (endDir >= 0 ? c.x + c.lx + nLen * 0.46 : c.x - nLen * 0.46) : c.x + c.lx * 0.5;
+            const cNoseZ = isX ? c.z + c.lz * 0.5 : (endDir >= 0 ? c.z + c.lz + nLen * 0.46 : c.z - nLen * 0.46);
+            const skirtH = Math.round((bodyH - 10) * 0.45);
+            const glassH = (bodyH - 10) - skirtH;
+            Z.drawIsoOrientedFrustum3D(ctx, cNoseX, cNoseZ, 10, nLen, carWid - 1, skirtH, endHeading, {
+              topCol: sp.noseCol, frontCol: sp.noseCol, sideCol: sp.noseCol, rearCol: sp.noseCol, darkCol: sp.noseDark,
+              topFrontInset: Math.min(8, nLen * 0.25), topRearInset: 0, topSideInset: 1.4, stroke: "#090d16", shadow: false
+            }, camX, camZ);
+            Z.drawIsoOrientedFrustum3D(ctx, cNoseX - Math.cos(endHeading) * 1.6, cNoseZ - Math.sin(endHeading) * 1.6, 10 + skirtH, Math.max(10, nLen - 3), carWid - 2, glassH, endHeading, {
+              topCol: sp.roofCol, frontCol: "#1e293b", sideCol: sp.noseUpperCol, rearCol: sp.noseUpperCol, darkCol: sp.noseDark,
+              frontGlaze: ["#475569", "#1e293b", "#090d16"],
+              topFrontInset: Math.min(14, nLen * 0.55), topRearInset: 0, topSideInset: 2.8, stroke: "#090d16", shadow: false
+            }, camX, camZ);
+            drawEmbodiedVehicleFront3D(
+              ctx, Z,
+              cNoseX + Math.cos(endHeading) * (nLen * 0.48),
+              cNoseZ + Math.sin(endHeading) * (nLen * 0.48),
+              cCx, cCz, carWid - 2, endHeading, 10, bodyH - 12, tr, trainArch, camX, camZ, Boolean(c.isTail)
+            );
           }
-          ctx.restore();
         }
 
-        // Roof Pantograph on Center Car
-        if (ci === 1) {
-          const pB = Z.projectIso(c.x + c.lx * 0.5, c.z + c.lz * 0.5, bodyH + 2, camX, camZ);
+        // Roof Pantograph on Center Car (when overhead-catenary electrified!)
+        if (ci === 1 && sp.pantoCol) {
+          const pB = Z.projectIso(cCx, cCz, bodyH + 2, camX, camZ);
           ctx.save();
-          ctx.strokeStyle = "#dc2626";
+          ctx.strokeStyle = sp.pantoCol;
           ctx.lineWidth = 2.6;
           ctx.beginPath();
           ctx.moveTo(pB.sx, pB.sy);
@@ -12769,16 +13652,21 @@
       }
       }
     } else {
-      // --- 🚋 REAL 3D ARTICULATED SWISS TRAM (VBZ COBRA / FLEXITY + ZVV, BVB FLEXITY, BERNMOBIL COMBINO, TPG TANGO!) ---
-      const carLen = 186;
-      const carWid = 42;
-      const bodyH = 78;
-      labelAlt = 124;
+      // --- 🚋 REAL 3D ARTICULATED TRAM (VBZ/ZVV FLEXITY & COBRA, SF CABLE CAR, HK DING DING 2-DECK, BVG, BVB, BERNMOBIL, TPG, RATP, LISBON 28!) ---
+      const tramArch = getRealTransitArchetype(tr);
+      const isCableCar = tramArch === "sf_cablecar";
+      const isDingDing = tramArch === "hk_dingding";
+      const carLen = isCableCar ? 148 : isDingDing ? 140 : 186;
+      const carWid = isDingDing ? 38 : 42;
+      const bodyH = isDingDing ? 104 : isCableCar ? 76 : 78;
+      labelAlt = bodyH + 42;
 
       const tramH0 = typeof tr.heading === "number" ? tr.heading : isX ? (tr.dir >= 0 ? 0 : Math.PI) : (tr.dir >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
       const tramRear = sampleVehicleTrail(tr, 101, tramH0);
       const tramCurving =
         Boolean(Z.drawIsoOrientedBox3D) &&
+        !isCableCar &&
+        !isDingDing &&
         (Math.abs(Math.sin(tramH0 * 2)) > 0.045 || Math.abs(Math.sin(tramRear.h * 2)) > 0.045);
 
       if (tramCurving) {
@@ -12808,16 +13696,36 @@
           Z.drawIsoOrientedBox3D(ctx, prt.cx, prt.cz, bodyH, carLen - 56, carWid - 14, 6, prt.h, {
             topCol: "#cbd5e1", frontCol: tr.livery, sideCol: tr.livery, rearCol: tr.liveryDark, darkCol: tr.liveryDark, shadow: false
           }, camX, camZ);
+          drawOrientedCoachDetails3D(ctx, Z, prt.cx, prt.cz, carLen, carWid, prt.h, {
+            winCol,
+            windowRows: [[44, 72, 4]],
+            doors: [-54, 54],
+            doorBot: 13,
+            doorTop: 70,
+            doorCol: tr.liveryDark || "#0f172a",
+            doorsOpen,
+            isLead: prt.isFront,
+            noseLen: 18,
+            noseBaseY: 12,
+            noseH: 64,
+            noseCol: tr.livery,
+            noseUpperCol: tr.upper || "#f8fafc",
+            noseDarkCol: tr.liveryDark,
+            noseRoofCol: "#e2e8f0",
+            wheelOffs: [-56, 56],
+            wheelPhase: tr.wheelPhase || 0
+          }, camX, camZ, time);
+          // 3D Affine-Projected Side Livery (VBZ + ZVV + Line # embodied directly onto BOTH curving modules!)
+          drawEmbodiedVehicleFlank3D(ctx, Z, prt.cx, prt.cz, carLen, carWid, prt.h, 25, tr, tramArch, camX, camZ);
           if (prt.isFront) {
-            drawSwissVehicleLogoOnHull(ctx, Z, { x: prt.cx - 40, z: prt.cz - 20, lx: 80, lz: 40 }, true, 25, tr, camX, camZ);
-            const nPt = Z.projectIso(prt.cx + Math.cos(prt.h) * (carLen * 0.5 + 2), prt.cz + Math.sin(prt.h) * (carLen * 0.5 + 2), 19, camX, camZ);
-            ctx.save();
-            ctx.fillStyle = "#fef08a";
-            ctx.beginPath();
-            ctx.arc(nPt.sx - 6, nPt.sy, 3.0, 0, Math.PI * 2);
-            ctx.arc(nPt.sx + 6, nPt.sy, 3.0, 0, Math.PI * 2);
-            ctx.fill();
+            drawEmbodiedVehicleFront3D(
+              ctx, Z,
+              prt.cx + Math.cos(prt.h) * (carLen * 0.5 + 15),
+              prt.cz + Math.sin(prt.h) * (carLen * 0.5 + 15),
+              prt.cx, prt.cz, carWid - 2, prt.h, 12, 64, tr, tramArch, camX, camZ
+            );
             const pB = Z.projectIso(prt.cx, prt.cz, bodyH + 6, camX, camZ);
+            ctx.save();
             ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 2.6;
             ctx.beginPath(); ctx.moveTo(pB.sx, pB.sy); ctx.lineTo(pB.sx - 12, pB.sy - 20); ctx.lineTo(pB.sx, pB.sy - 36); ctx.stroke();
             ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 3.2;
@@ -12826,7 +13734,13 @@
           }
         }
       } else {
-      const cars = isX
+      const cars = isCableCar || isDingDing
+        ? [
+            isX
+              ? { x: tr.x - carLen * 0.5, z: tr.z - carWid * 0.5, lx: carLen, lz: carWid, isFront: true }
+              : { x: tr.x - carWid * 0.5, z: tr.z - carLen * 0.5, lx: carWid, lz: carLen, isFront: true }
+          ]
+        : isX
         ? [
             { x: tr.x + 8, z: tr.z - carWid * 0.5, lx: carLen, lz: carWid, isFront: tr.dir >= 0 },
             { x: tr.x - carLen - 8, z: tr.z - carWid * 0.5, lx: carLen, lz: carWid, isFront: tr.dir < 0 }
@@ -12838,6 +13752,8 @@
 
       for (let ci = 0; ci < cars.length; ci++) {
         const c = cars[ci];
+        const cCx = c.x + c.lx * 0.5;
+        const cCz = c.z + c.lz * 0.5;
         if (ci === 1) {
           // Ribbed Dark Rubber Articulation Bellows Joining the Two Modules
           Z.drawIsoTexturedBox(
@@ -12857,72 +13773,86 @@
         Z.drawIsoTexturedBox(ctx, c.x + 3, c.z + 3, 0, c.lx - 6, c.lz - 6, 11, {
           topMat: "#1e293b", wallUMat: "#1e293b", wallVMat: "#090d16", shadow: true
         }, camX, camZ);
-        // Official Swiss Lower Livery Skirt (VBZ Cobalt Blue #005bbb, BVB Emerald Green, BERNMOBIL Red, TPG Orange!)
+        // Lower Livery Skirt (Burgundy/Wood for SF Cable Car, Emerald for HK Ding Ding, VBZ Cobalt Blue #005bbb for Zürich!)
         Z.drawIsoTexturedBox(ctx, c.x, c.z, 11, c.lx, c.lz, 29, {
-          topMat: tr.livery, wallUMat: tr.livery, wallVMat: tr.liveryDark, shadow: false, strokeU: "#090d16", strokeV: "#090d16"
+          topMat: isCableCar ? "#7f1d1d" : tr.livery,
+          wallUMat: isCableCar ? "#991b1b" : tr.livery,
+          wallVMat: isCableCar ? "#451a03" : tr.liveryDark,
+          shadow: false, strokeU: "#090d16", strokeV: "#090d16"
         }, camX, camZ);
-        // Crisp White Upper Window Cantrail & Modern Roof Cowling (with subtle agency roof trim!)
-        Z.drawIsoTexturedBox(ctx, c.x, c.z, 40, c.lx, c.lz, 38, {
-          topMat: "#e2e8f0", wallUMat: tr.upper, wallVMat: "#cbd5e1", shadow: false, strokeU: "#1e293b", strokeV: "#1e293b"
+        // Upper Window Deck(s)
+        Z.drawIsoTexturedBox(ctx, c.x, c.z, 40, c.lx, c.lz, bodyH - 40, {
+          topMat: isCableCar ? "#92400e" : isDingDing ? "#15803d" : "#e2e8f0",
+          wallUMat: isCableCar ? "#fef3c7" : isDingDing ? "#dcfce7" : tr.upper,
+          wallVMat: isCableCar ? "#78350f" : "#cbd5e1",
+          shadow: false, strokeU: "#1e293b", strokeV: "#1e293b"
         }, camX, camZ);
-        // Modern Low-Floor Roof Equipment Shroud
+
+        // Raised Wooden Clerestory Roof (SF Cable Car) OR Modern Low-Floor HVAC Roof Shroud!
         const sh = isX
-          ? { x: c.x + 28, z: c.z + 7, lx: carLen - 56, lz: carWid - 14 }
-          : { x: c.x + 7, z: c.z + 28, lx: carWid - 14, lz: carLen - 56 };
-        Z.drawIsoTexturedBox(ctx, sh.x, sh.z, bodyH, sh.lx, sh.lz, 6, {
-          topMat: "#cbd5e1", wallUMat: tr.livery, wallVMat: tr.liveryDark, shadow: false
+          ? { x: c.x + 24, z: c.z + 7, lx: carLen - 48, lz: carWid - 14 }
+          : { x: c.x + 7, z: c.z + 24, lx: carWid - 14, lz: carLen - 48 };
+        Z.drawIsoTexturedBox(ctx, sh.x, sh.z, bodyH, sh.lx, sh.lz, isCableCar ? 9 : 6, {
+          topMat: isCableCar ? "#78350f" : "#cbd5e1",
+          wallUMat: isCableCar ? "#fde68a" : tr.livery,
+          wallVMat: isCableCar ? "#451a03" : tr.liveryDark,
+          shadow: false
         }, camX, camZ);
 
-        // Sleek Flush Dark-Graphite Panoramic Window Ribbon (authentic Cobra / Flexity / Tango styling!)
-        drawVehicleWindowRow(ctx, Z, c, isX, 44, 72, 4, winCol, camX, camZ, true);
-
-        // Low-Floor Double Boarding Doors (glow emerald green when stopped at a Haltestelle!)
-        drawVehicleDoors(ctx, Z, c, isX, [24, carLen - 40], tr.liveryDark || "#0f172a", doorsOpen, 13, 70, camX, camZ);
-
-        // Authentic Diagonal White VBZ Accent Stripe on Zürich Trams + Official Painted Company & Network Logos!
-        if (tr.agency === "VBZ" || tr.agency === "VBG") {
-          const dA = isX ? Z.projectIso(c.x + 12, c.z + c.lz + 0.9, 13, camX, camZ) : Z.projectIso(c.x - 0.9, c.z + 12, 13, camX, camZ);
-          const dB = isX ? Z.projectIso(c.x + 24, c.z + c.lz + 0.9, 39, camX, camZ) : Z.projectIso(c.x - 0.9, c.z + 24, 39, camX, camZ);
-          ctx.save();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3.2;
-          ctx.beginPath(); ctx.moveTo(dA.sx, dA.sy); ctx.lineTo(dB.sx, dB.sy); ctx.stroke();
-          ctx.restore();
+        // Panoramic Windows (2 Stacked Decks on HK Ding Ding Double-Decker, Classic Arched Bays on Cable Car, Dark Ribbon on Modern Flexity!)
+        if (isDingDing) {
+          drawVehicleWindowRow(ctx, Z, c, isX, 43, 66, 4, winCol, camX, camZ, true);
+          drawVehicleWindowRow(ctx, Z, c, isX, 74, 97, 4, winCol, camX, camZ, true);
+        } else {
+          drawVehicleWindowRow(ctx, Z, c, isX, 44, 72, 4, isCableCar ? "#fef08a" : winCol, camX, camZ, !isCableCar);
         }
-        drawSwissVehicleLogoOnHull(ctx, Z, c, isX, 25, tr, camX, camZ);
 
-        // Front Cab Headlights & Glowing Amber LED Line-Number Display on Lead Module!
-        if (c.isFront) {
-          const nX = isX ? (tr.dir >= 0 ? c.x + c.lx + 1 : c.x - 1) : c.x + c.lx * 0.5;
-          const nZ = isX ? c.z + c.lz * 0.5 : (tr.dir >= 0 ? c.z + c.lz + 1 : c.z - 1);
-          const hlPt = Z.projectIso(nX, nZ, 19, camX, camZ);
-          const ledPt = Z.projectIso(nX, nZ, 73, camX, camZ);
-          ctx.save();
-          ctx.fillStyle = "#fef08a";
-          ctx.beginPath();
-          ctx.arc(hlPt.sx - 7, hlPt.sy, 3.0, 0, Math.PI * 2);
-          ctx.arc(hlPt.sx + 7, hlPt.sy, 3.0, 0, Math.PI * 2);
-          ctx.fill();
-          if (tr.lineNum && Z.drawCrispText) {
-            ctx.fillStyle = tr.zvvBadge || "#090d16";
-            ctx.strokeStyle = "#ffffff";
-            ctx.lineWidth = 1.0;
-            ctx.fillRect(ledPt.sx - 11, ledPt.sy - 6, 22, 11);
-            ctx.strokeRect(ledPt.sx - 11, ledPt.sy - 6, 22, 11);
-            Z.drawCrispText(ctx, tr.lineNum, ledPt.sx, ledPt.sy + 2.5, {
-              size: 8.0,
-              align: "center",
-              family: Z.FONT_MONO,
-              color: "#ffffff",
-              outline: null
-            });
+        // Low-Floor Double Boarding Doors
+        if (!isCableCar) {
+          drawVehicleDoors(ctx, Z, c, isX, [24, carLen - 40], tr.liveryDark || "#0f172a", doorsOpen, 13, 70, camX, camZ);
+        }
+
+        // 3D Affine-Projected Side Livery, Heraldic Diagonal Stripe, Official Line Badge & Agency Logo EMBODIED FLUSH ON BODY!
+        drawEmbodiedVehicleFlank3D(ctx, Z, cCx, cCz, carLen, carWid, tramH0, isDingDing ? 70 : 25, tr, tramArch, camX, camZ);
+
+        // Front & Rear Bi-Directional Tram Cab Nose + 3D Body-Embodied LED Line Matrix, VBZ Emblem & Headlights / Red Taillights!
+        if (Z.drawIsoOrientedFrustum3D) {
+          const isRearEnd = !c.isFront;
+          const endDir = c.isFront ? tr.dir : -tr.dir;
+          const endHeading = c.isFront ? tramH0 : tramH0 + Math.PI;
+          const tramEndFacesCam = isX ? endDir < 0 : endDir > 0;
+          if (tramEndFacesCam) {
+            const tNoseX = isX ? (endDir >= 0 ? c.x + c.lx + 5.0 : c.x - 5.0) : c.x + c.lx * 0.5;
+            const tNoseZ = isX ? c.z + c.lz * 0.5 : (endDir >= 0 ? c.z + c.lz + 5.0 : c.z - 5.0);
+            Z.drawIsoOrientedFrustum3D(ctx, tNoseX, tNoseZ, 11, 11, carWid - 1, 29, endHeading, {
+              topCol: isCableCar ? "#991b1b" : tr.livery,
+              frontCol: isCableCar ? "#991b1b" : tr.livery,
+              sideCol: isCableCar ? "#991b1b" : tr.livery,
+              rearCol: tr.livery,
+              darkCol: tr.liveryDark,
+              topFrontInset: 1.8, topRearInset: 0, topSideInset: 0.9, stroke: "#090d16", shadow: false
+            }, camX, camZ);
+            Z.drawIsoOrientedFrustum3D(ctx, tNoseX - Math.cos(endHeading) * 0.9, tNoseZ - Math.sin(endHeading) * 0.9, 40, 10, carWid - 2, bodyH - 40, endHeading, {
+              topCol: isCableCar ? "#92400e" : "#e2e8f0",
+              frontCol: "#1e293b",
+              sideCol: tr.upper || "#f8fafc",
+              rearCol: tr.upper || "#f8fafc",
+              darkCol: "#cbd5e1",
+              frontGlaze: ["#475569", "#1e293b", "#090d16"],
+              topFrontInset: isCableCar || isDingDing ? 2.2 : 6.5, topRearInset: 0, topSideInset: 2.0, stroke: "#090d16", shadow: false
+            }, camX, camZ);
+            drawEmbodiedVehicleFront3D(
+              ctx, Z,
+              tNoseX + Math.cos(endHeading) * 5.2,
+              tNoseZ + Math.sin(endHeading) * 5.2,
+              cCx, cCz, carWid - 2, endHeading, 11, bodyH - 12, tr, tramArch, camX, camZ, isRearEnd
+            );
           }
-          ctx.restore();
         }
 
-        // Tall Overhead Catenary Pantograph on Lead Car
-        if (ci === 0) {
-          const pB = Z.projectIso(c.x + c.lx * 0.5, c.z + c.lz * 0.5, bodyH + 6, camX, camZ);
+        // Tall Overhead Catenary Pantograph on Lead Car (Electric Trams — never on Cable Cars!)
+        if (ci === 0 && !isCableCar) {
+          const pB = Z.projectIso(cCx, cCz, bodyH + 6, camX, camZ);
           ctx.save();
           ctx.strokeStyle = "#1e293b";
           ctx.lineWidth = 2.6;
@@ -12943,10 +13873,8 @@
       }
     }
 
-    // Floating Vehicle Badge & Localized [E] Prompt:
-    // - SBB Trains NEVER show street [E] board/hop-off!
-    // - Street Trams & Buses ONLY show yellow [E] BOARD when STOPPED AT A PROPER HALTESTELLE STATION (isVehicleAtStationStop(tr))!
-    if (Z.drawRoundedBox && Z.drawCrispText) {
+    // Floating Vehicle Action Pill — shown ONLY when Riding, Near Enough to Board, or Yielding so embodied body logos/numbers shine cleanly!
+    if (Z.drawRoundedBox && Z.drawCrispText && (isRiding || isNearPlayer || tr.blockedByPerson)) {
       const canBoardNow = isVehicleAtStationStop(tr);
       const canShowYellowBoard = Boolean(isNearPlayer && canBoardNow && !isRiding);
       const lblPt = Z.projectIso(tr.x, tr.z, labelAlt + (canShowYellowBoard ? Math.sin(time * 0.01) * 4 : 0), camX, camZ);
@@ -14250,8 +15178,8 @@
     ctx.fillStyle = "#46733b";
     ctx.fillRect(-padScreenX, -padScreenY, 1280 + padScreenX * 2, 720 + padScreenY * 2);
 
-    const spanX = Math.ceil(1550 / camZoom);
-    const spanZ = Math.ceil(1250 / camZoom);
+    const spanX = Math.ceil(1720 / Math.min(1.0, camZoom));
+    const spanZ = Math.ceil(1420 / Math.min(1.0, camZoom));
     const col0 = Math.max(0, Math.floor((camX - spanX) / TILE_W));
     const col1 = Math.min(GRID_COLS - 1, Math.floor((camX + spanX) / TILE_W));
     const row0 = Math.max(0, Math.floor((camZ - spanZ) / TILE_H));
@@ -14454,10 +15382,17 @@
           const isBayRedwoods = isBay && isBayAreaRedwoodsCell(c, r);
           const isBayGoldenHills = isBay && isBayAreaGoldenHillsCell(c, r);
           const isEurpCorr = isEuropaalleeCorridorCell(c, r);
+          const infillInfo = !lake && !isEurpCorr ? getWorldCityInfillInfo(c, r, zones) : null;
           const grassCol = isEurpCorr
             ? "#8f949c"
             : lake
             ? lake.color
+            : infillInfo
+            ? (infillInfo.kind === "urban_blocks"
+                ? "#939aa3"
+                : infillInfo.kind === "urban_park"
+                ? "#52824c"
+                : "#6b8861")
             : wc
             ? wc.landTint || "#4b7845"
             : isBay
@@ -14610,6 +15545,63 @@
               "rgba(254, 249, 195, 0.90)",
               true
             );
+          } else if (infillInfo) {
+            // === METROPOLITAN URBAN INFILL STREETSCAPE & MANICURED POCKET PARKS (ALL 36 WORLD CITIES!) ===
+            const rwInf = getLocalRoadWidthSpec(ACTIVE_REGION_ID);
+            const connInf = getCellRoadConnections(c, r);
+            const isParkInf = infillInfo.kind === "urban_park";
+            const isSubInf = infillInfo.kind === "suburban_urban";
+            const plazaCol = wc && (wc.regionTheme === "fr" || wc.regionTheme === "it" || wc.regionTheme === "es" || wc.regionTheme === "at")
+              ? "#c7c2b6"
+              : wc && (wc.regionTheme === "ae" || wc.regionTheme === "au")
+              ? "#d6ccb8"
+              : "#b4bcc6";
+
+            // Paved neighborhood local avenue grid when not already covered by an arterial intercity road or viaduct
+            if (!connInf.isElevated && !(connInf.connW || connInf.connE || connInf.connN || connInf.connS)) {
+              const ewZ0 = rwInf.gndEwZ0 + 18;
+              const ewH = Math.max(180, (rwInf.gndEwZ1 - rwInf.gndEwZ0) - 36);
+              const nsX0 = rwInf.gndNsX0 + 18;
+              const nsW = Math.max(180, (rwInf.gndNsX1 - rwInf.gndNsX0) - 36);
+              // Sidewalk apron bands
+              drawQuad(ox, ewZ0 - 28, TILE_W, ewH + 56, 0.55, plazaCol, "rgba(15, 23, 42, 0.10)");
+              drawQuad(nsX0 - 28, oz, nsW + 56, TILE_H, 0.55, plazaCol, "rgba(15, 23, 42, 0.10)");
+              // Crisp Neighborhood Asphalt Carriageways & Subtle Center Dashes
+              drawQuad(ox, ewZ0, TILE_W, ewH, 0.75, "#3f4652");
+              drawQuad(nsX0, oz, nsW, TILE_H, 0.75, "#3f4652");
+              drawIsoLine(ox, ewZ0 + ewH * 0.5, ox + TILE_W, ewZ0 + ewH * 0.5, 1.0, "rgba(248, 250, 252, 0.60)", 1.6, [20, 18]);
+              drawIsoLine(nsX0 + nsW * 0.5, oz, nsX0 + nsW * 0.5, oz + TILE_H, 1.0, "rgba(248, 250, 252, 0.60)", 1.6, [20, 18]);
+              // Subtle intersection crosswalk bars
+              for (let k = 0; k < 5; k++) {
+                drawQuad(nsX0 - 24, ewZ0 + 18 + k * Math.floor((ewH - 36) / 5), 18, 12, 1.0, "rgba(248, 250, 252, 0.72)");
+                drawQuad(nsX0 + nsW + 6, ewZ0 + 18 + k * Math.floor((ewH - 36) / 5), 18, 12, 1.0, "rgba(248, 250, 252, 0.72)");
+              }
+            }
+
+            // Crisp architectural building plot aprons under each active corner block
+            drawQuad(ox + 68, oz + 82, 342, 184, 0.9, plazaCol, "rgba(30, 41, 59, 0.16)");
+            drawQuad(ox + 848, oz + 738, 368, 242, 0.9, plazaCol, "rgba(30, 41, 59, 0.16)");
+            if (!isParkInf && !isSubInf) {
+              drawQuad(ox + 848, oz + 82, 368, 184, 0.9, plazaCol, "rgba(30, 41, 59, 0.16)");
+              drawQuad(ox + 68, oz + 738, 342, 242, 0.9, plazaCol, "rgba(30, 41, 59, 0.16)");
+            } else {
+              // Manicured Urban Pocket Park Lawns, Diagonal Stone Walkways & Fountain Basin in NE & SW Quadrants!
+              const lawnCol = isParkInf ? "#3f7d47" : "#4f8449";
+              drawQuad(ox + 856, oz + 88, 356, 174, 0.85, lawnCol, "rgba(226, 232, 240, 0.35)");
+              drawQuad(ox + 74, oz + 744, 330, 230, 0.85, lawnCol, "rgba(226, 232, 240, 0.35)");
+              // Diagonal stone garden paths
+              drawIsoLine(ox + 862, oz + 96, ox + 1204, oz + 254, 1.15, "#cbd5e1", 12);
+              drawIsoLine(ox + 1204, oz + 96, ox + 862, oz + 254, 1.15, "#cbd5e1", 12);
+              drawIsoLine(ox + 82, oz + 752, ox + 396, oz + 966, 1.15, "#cbd5e1", 12);
+              drawIsoLine(ox + 396, oz + 752, ox + 82, oz + 966, 1.15, "#cbd5e1", 12);
+              if (isParkInf) {
+                // Circular Stone Fountain Plazas at NE & SW park centers
+                drawIsoCircle(ox + 1034, oz + 175, 42, 1.25, "#cbd5e1", "#64748b", 2.0, null, 20);
+                drawIsoCircle(ox + 1034, oz + 175, 28, 1.45, "#0ea5e9", "#e0f2fe", 1.8, null, 18);
+                drawIsoCircle(ox + 239, oz + 859, 44, 1.25, "#cbd5e1", "#64748b", 2.0, null, 20);
+                drawIsoCircle(ox + 239, oz + 859, 28, 1.45, "#0ea5e9", "#e0f2fe", 1.8, null, 18);
+              }
+            }
           } else if (isHighAlps) {
             // High Swiss Alpine Meadow, Glacial Tarn & Snowfields Beneath 4 Towering 3D Snow-Capped Mountain Massifs!
             drawQuad(ox + 58, oz + 54, 380, 210, 0.6, "#7b9987", "rgba(226, 232, 240, 0.24)");
@@ -15918,11 +16910,13 @@
           }
         }
 
-        // Straight N-S double track (starts cleanly at J(c, r) + trimS, ends cleanly at J(c, r+1) - next.trimN!)
+        // Straight N-S double track (enters underground Airport Rail Tunnel at oz+516 so tracks NEVER cut across an Airport Airside Apron or Runway!)
         if (topo.contS) {
           const nextS = getTopo(c, r + 1);
+          const distRailHere = DISTRICT_BY_CELL[`${c}_${r}`];
+          const isAirRailHere = Boolean(distRailHere && zones && zones[distRailHere.zoneId] && isAirportDistrictCell(distRailHere, zones[distRailHere.zoneId]));
           const zStart = oz + 34 + topo.trimS;
-          const zEnd = (r + 1) * TILE_H + 34 - nextS.trimN;
+          const zEnd = isAirRailHere ? Math.min((r + 1) * TILE_H + 34 - nextS.trimN, oz + 514) : (r + 1) * TILE_H + 34 - nextS.trimN;
           if (zEnd > zStart + 2) {
             for (const trackOff of [LANE_NS.trainN, LANE_NS.trainS]) {
               const railX = ox + trackOff;
@@ -16671,8 +17665,8 @@
     const drawer = createViaductDeckDrawer(ctx, camX, camZ, time);
     if (!drawer) return;
     const camZoom = Z.getCameraZoom ? Z.getCameraZoom() : 1.0;
-    const spanX = Math.ceil(1550 / camZoom);
-    const spanZ = Math.ceil(1250 / camZoom);
+    const spanX = Math.ceil(1720 / Math.min(1.0, camZoom));
+    const spanZ = Math.ceil(1420 / Math.min(1.0, camZoom));
     const col0 = Math.max(0, Math.floor((camX - spanX) / TILE_W));
     const col1 = Math.min(GRID_COLS - 1, Math.floor((camX + spanX) / TILE_W));
     const row0 = Math.max(0, Math.floor((camZ - spanZ) / TILE_H));
@@ -16707,8 +17701,8 @@
       return;
     }
     const camZoom = Z && Z.getCameraZoom ? Z.getCameraZoom() : 1.0;
-    const spanX = Math.ceil(1550 / camZoom);
-    const spanZ = Math.ceil(1250 / camZoom);
+    const spanX = Math.ceil(1720 / Math.min(1.0, camZoom));
+    const spanZ = Math.ceil(1420 / Math.min(1.0, camZoom));
     const col0 = Math.max(0, Math.floor((camX - spanX) / TILE_W));
     const col1 = Math.min(GRID_COLS - 1, Math.floor((camX + spanX) / TILE_W));
     const row0 = Math.max(0, Math.floor((camZ - spanZ) / TILE_H));
@@ -17005,8 +17999,8 @@
     const p = gameEnv.player;
     const isNight = Boolean(gameEnv && gameEnv.timePhase === "night");
     const camZoom = Z.getCameraZoom ? Z.getCameraZoom() : 1.0;
-    const spanX = Math.ceil(1500 / camZoom);
-    const spanZ = Math.ceil(1200 / camZoom);
+    const spanX = Math.ceil(1720 / Math.min(1.0, camZoom));
+    const spanZ = Math.ceil(1420 / Math.min(1.0, camZoom));
     const col0 = Math.max(0, Math.floor((camX - spanX) / TILE_W));
     const col1 = Math.min(GRID_COLS - 1, Math.floor((camX + spanX) / TILE_W));
     const row0 = Math.max(0, Math.floor((camZ - spanZ) / TILE_H));
@@ -17543,20 +18537,118 @@
                       );
                       ctx.save();
                       if (heroBehind) ctx.globalAlpha = 0.42;
-                      if (rb.kind === "bay_office") {
+                      if (rb.kind === "city_infill" || rb.kind === "city_infill_suburb") {
+                        // === AUTHENTIC METROPOLITAN URBAN INFILL ARCHITECTURE (ALL 36 GLOBAL WORLD CITIES!) ===
+                        const infZone = (zones && rb.nearZoneId != null && zones[rb.nearZoneId]) ||
+                          (zones && ACTIVE_WORLD && ACTIVE_WORLD.worldCity && zones[ACTIVE_WORLD.worldCity.zoneId]) || null;
+                        const infProf = rb.nearProf || (infZone && Z.getZoneCityProfile ? Z.getZoneCityProfile(infZone) : null) || {
+                          wallMat: "travertine_modern", accentWallMat: "champagne_glass", roofStyle: "flat", roofMat: "slate_roof"
+                        };
+                        const infCityName = (infZone && infZone.name) || (ACTIVE_WORLD && ACTIVE_WORLD.worldCity && ACTIVE_WORLD.worldCity.cityName) || "";
+                        const infSeed = rb.seed || 0;
+                        const effRoof = rb.roofOverride || (rb.h >= 150 ? "flat" : (infProf.roofStyle || "flat"));
+                        const isFlatInf = effRoof === "flat";
+                        const pickMat = (rawMat, salt) => {
+                          if (!isFlatInf && rawMat && rawMat !== "modern_glass") return rawMat;
+                          if (rawMat && rawMat !== "modern_glass" && rb.h < 138) return rawMat;
+                          return Z.pickModernArchitecturalWallMat
+                            ? Z.pickModernArchitecturalWallMat(infSeed + salt, rb.kind === "city_infill_suburb" ? "mall" : "", infCityName)
+                            : "champagne_glass";
+                        };
+                        const matA = pickMat(infProf.wallMat, 1);
+                        const matB = pickMat(infProf.accentWallMat || infProf.wallMat, 5);
+                        const altRoof = infProf.roofMat === "terracotta_roof" ? "slate_roof" : infProf.roofMat === "slate_roof" ? "copper_roof" : "terracotta_roof";
+                        const splitL = Math.round(rb.w * (0.46 + (infSeed % 3) * 0.05));
+                        const splitR = rb.w - splitL;
+                        const hL = Math.max(54, rb.h + (((infSeed % 5) - 2) * 7));
+                        const hR = Math.max(54, rb.h + ((((infSeed >> 2) % 5) - 2) * 8));
+                        const roofHInf = isFlatInf ? 0 : (effRoof === "chalet" ? 30 : 36);
+
+                        // Painter's order in 45° Iso (+wx = NE/back, -wx = SW/front): East wing FIRST, West wing SECOND!
+                        Z.drawIsoTexturedBox(ctx, rb.x + splitL, rb.z + 8, 0, splitR, rb.d - 8, hR, {
+                          topMat: isFlatInf ? (infSeed % 3 === 0 ? "#166534" : "slate_roof") : altRoof,
+                          wallMat: matB,
+                          roofStyle: isFlatInf ? "flat" : (effRoof === "mansard" ? "mansard" : "gable"),
+                          roofMat: altRoof,
+                          roofH: roofHInf,
+                          windows: true,
+                          shutterColor: isFlatInf ? null : infProf.shutterColor,
+                          flowerBoxes: Boolean(!isFlatInf && infProf.flowerBoxes),
+                          facadeStyle: infProf.facadeStyle || null,
+                          isNight,
+                          shadow: true
+                        }, camX, camZ);
+                        Z.drawIsoTexturedBox(ctx, rb.x, rb.z, 0, splitL, rb.d, hL, {
+                          topMat: isFlatInf ? "slate_roof" : (infProf.roofMat || "slate_roof"),
+                          wallMat: matA,
+                          roofStyle: effRoof,
+                          roofMat: infProf.roofMat || "slate_roof",
+                          roofH: roofHInf,
+                          windows: true,
+                          groundArcade: Boolean(!isFlatInf && infProf.groundArcade),
+                          shutterColor: isFlatInf ? null : infProf.shutterColor,
+                          flowerBoxes: Boolean(!isFlatInf && infProf.flowerBoxes),
+                          facadeStyle: infProf.facadeStyle || null,
+                          awningColor: infProf.awningColor || null,
+                          isNight,
+                          shadow: true
+                        }, camX, camZ);
+                        // Sculpted Rooftop Penthouse / Sky-Garden Setback on taller flat-roof infill blocks!
+                        if (isFlatInf && Math.max(hL, hR) >= 128) {
+                          const tallLeft = hL >= hR;
+                          const px = tallLeft ? rb.x + Math.round(splitL * 0.18) : rb.x + splitL + Math.round(splitR * 0.18);
+                          const pz = (tallLeft ? rb.z : rb.z + 8) + Math.round((rb.d - 8) * 0.2);
+                          const pw = Math.max(32, Math.round((tallLeft ? splitL : splitR) * 0.64));
+                          const pd = Math.max(28, Math.round((rb.d - 8) * 0.58));
+                          const py = tallLeft ? hL : hR;
+                          Z.drawIsoTexturedBox(ctx, px, pz, py, pw, pd, 20 + (infSeed % 12), {
+                            topMat: infSeed % 2 === 0 ? "#1e293b" : "#cbd5e1",
+                            wallMat: tallLeft ? matB : matA,
+                            roofStyle: "flat",
+                            windows: true,
+                            isNight,
+                            shadow: false,
+                            relief: false
+                          }, camX, camZ);
+                        }
+                        // Street-level architectural lobby entrance facing the main boulevard (South +z for NW/NE blocks)
+                        if ((rb.corner === "nw" || rb.corner === "ne") && Z.drawIsoArchedEntrance) {
+                          Z.drawIsoArchedEntrance(ctx, rb.x + splitL * 0.5, rb.z + rb.d, 44, 34, {
+                            label: "",
+                            modernAirport: isFlatInf,
+                            accentColor: infProf.awningColor || "#334155",
+                            frameColor: "#f8fafc",
+                            time
+                          }, camX, camZ);
+                        }
+                      } else if (rb.kind === "bay_office") {
+                        const baySeed = (c * 13 + r * 29 + (rb.cx > ox + 640 ? 5 : 1)) & 0xffff;
+                        const bayMats = ["white_alabaster_glass", "travertine_modern", "terracotta_modern", "smoked_glass", "emerald_glass", "champagne_glass"];
+                        const bayTops = ["#e2e8f0", "#cbd5e1", "#1e293b", "#15803d", "#f1f5f9", "#334155"];
+                        const bayMat = bayMats[baySeed % bayMats.length];
+                        const bayTop = bayTops[baySeed % bayTops.length];
                         Z.drawIsoTexturedBox(ctx, rb.x, rb.z, 0, rb.w, rb.d, rb.h, {
-                          topMat: "#e2e8f0",
-                          wallMat: "modern_glass",
+                          topMat: bayTop,
+                          wallMat: bayMat,
                           windows: true,
                           isNight,
                           shadow: true
+                        }, camX, camZ);
+                        // Sculpted Silicon Valley Solar Roof Canopy / Penthouse Clerestory
+                        Z.drawIsoTexturedBox(ctx, rb.x + 14, rb.z + 12, rb.h, rb.w - 28, rb.d - 24, 12, {
+                          topMat: baySeed % 2 === 0 ? "#1e3a5f" : "#334155",
+                          wallMat: baySeed % 2 === 0 ? "white_alabaster_glass" : "champagne_glass",
+                          windows: false,
+                          isNight,
+                          shadow: false,
+                          relief: false
                         }, camX, camZ);
                         // Sleek Sliding Glass Lobby Entrance on the South (+z) Frontage
                         if (Z.drawIsoArchedEntrance) {
                           Z.drawIsoArchedEntrance(ctx, rb.cx, rb.z + rb.d, 44, 34, {
                             label: "",
                             modernAirport: true,
-                            accentColor: "#0284c7",
+                            accentColor: baySeed % 3 === 0 ? "#0f766e" : baySeed % 3 === 1 ? "#b45309" : "#334155",
                             frameColor: "#f8fafc",
                             time
                           }, camX, camZ);
@@ -17619,11 +18711,12 @@
                 }
               }
             }
-            // Lush 3D Countryside Groves (Swiss Pines in Switzerland / Regional Trees in World Cities!) — skip inside open-air Airport Airfield Expansions!
+            // Lush 3D Countryside Groves (Swiss Pines in Switzerland) OR Boulevard/Pocket-Park Trees in World City Infill Cells!
             const wcTree = ACTIVE_WORLD && ACTIVE_WORLD.worldCity;
+            const infillTreeInfo = wcTree ? getWorldCityInfillInfo(c, r, zones) : null;
             if (!airfieldExpR && !isBay && Z.drawIsoTree3D) {
               const groveKind = wcTree
-                ? (wcTree.regionTheme === "ae" || wcTree.regionTheme === "sg" || wcTree.regionTheme === "au" || wcTree.regionTheme === "nz" || wcTree.regionTheme === "hk" || wcTree.regionTheme === "es" || wcTree.regionTheme === "pt"
+                ? (wcTree.regionTheme === "ae" || wcTree.regionTheme === "sg" || wcTree.regionTheme === "au" || wcTree.regionTheme === "nz" || wcTree.regionTheme === "hk" || wcTree.regionTheme === "es" || wcTree.regionTheme === "pt" || wcTree.regionTheme === "us_hi"
                     ? "palm"
                     : wcTree.regionTheme === "it"
                     ? "cypress"
@@ -17631,20 +18724,82 @@
                     ? "pine"
                     : "tree")
                 : "pine";
-              for (const [tx, tz] of [
-                [ox + 145, oz + 235],
-                [ox + 360, oz + 240],
-                [ox + 980, oz + 185],
-                [ox + 220, oz + 845],
-                [ox + 930, oz + 915]
-              ]) {
-                renderables.push({
-                  wx: tx,
-                  wz: tz,
-                  z: tz,
-                  nativeIso: true,
-                  draw: () => Z.drawIsoTree3D(ctx, tx, tz, groveKind, camX, camZ, time)
-                });
+              if (infillTreeInfo) {
+                // Road-safe & Building-safe Urban Boulevard Sidewalk Trees!
+                const urbTrees = [
+                  [ox + 414, oz + 264],
+                  [ox + 844, oz + 264],
+                  [ox + 414, oz + 738],
+                  [ox + 844, oz + 738]
+                ];
+                // Extra ornamental pocket-park grove inside open NE & SW quadrants for urban_park / suburban_urban cells!
+                if (infillTreeInfo.kind !== "urban_blocks") {
+                  urbTrees.push(
+                    [ox + 912, oz + 128],
+                    [ox + 1152, oz + 224],
+                    [ox + 132, oz + 788],
+                    [ox + 342, oz + 932]
+                  );
+                }
+                for (const [tx, tz] of urbTrees) {
+                  renderables.push({
+                    wx: tx,
+                    wz: tz,
+                    z: tz,
+                    nativeIso: true,
+                    draw: () => Z.drawIsoTree3D(ctx, tx, tz, groveKind, camX, camZ, time)
+                  });
+                }
+                // 3D Stone Sculptural Fountain Jet in Urban Pocket Parks (NE & SW Plazas)!
+                if (infillTreeInfo.kind === "urban_park") {
+                  for (const [fx, fz] of [[ox + 1034, oz + 175], [ox + 239, oz + 859]]) {
+                    renderables.push({
+                      wx: fx,
+                      wz: fz,
+                      z: fz,
+                      nativeIso: true,
+                      draw: () => {
+                        const baseP = Z.projectIso(fx, fz, 4, camX, camZ);
+                        const jetP = Z.projectIso(fx, fz, 26 + Math.sin((time || 0) * 0.008 + fx) * 4, camX, camZ);
+                        ctx.save();
+                        ctx.fillStyle = "#cbd5e1";
+                        ctx.strokeStyle = "#475569";
+                        ctx.lineWidth = 1.4;
+                        ctx.beginPath();
+                        ctx.ellipse(baseP.sx, baseP.sy, 11, 5.5, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.strokeStyle = "rgba(186, 230, 253, 0.90)";
+                        ctx.lineWidth = 2.6;
+                        ctx.beginPath();
+                        ctx.moveTo(baseP.sx, baseP.sy - 2);
+                        ctx.lineTo(jetP.sx, jetP.sy);
+                        ctx.stroke();
+                        ctx.fillStyle = "rgba(224, 242, 254, 0.85)";
+                        ctx.beginPath();
+                        ctx.arc(jetP.sx, jetP.sy, 4.2, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                      }
+                    });
+                  }
+                }
+              } else {
+                for (const [tx, tz] of [
+                  [ox + 145, oz + 235],
+                  [ox + 360, oz + 240],
+                  [ox + 980, oz + 185],
+                  [ox + 220, oz + 845],
+                  [ox + 930, oz + 915]
+                ]) {
+                  renderables.push({
+                    wx: tx,
+                    wz: tz,
+                    z: tz,
+                    nativeIso: true,
+                    draw: () => Z.drawIsoTree3D(ctx, tx, tz, groveKind, camX, camZ, time)
+                  });
+                }
               }
             }
           }
@@ -18270,9 +19425,14 @@
                 const primaryDoor = distDoors[0] || (zone.doors && zone.doors[0]) || null;
                 const hasFrontLandmark = Boolean(b.hasDoor && lmSpec && lmSpec.placement === "nw_front" && Z.drawCityLandmarkTower);
                 const shSf = zone.id === 24 && dist.subDistrict && dist.subDistrict.storefronts ? dist.subDistrict.storefronts : null;
-                // Preserve dedicated regional skyscraper textures (Dubai gold glass, NYC cast-iron/limestone, HK pastel mosaic, Tokyo concrete, Seoul granite, Sydney sandstone) instead of flattening tall towers to generic blue glass!
+                // Preserve dedicated regional skyscraper textures AND diversify modern curtain-wall towers across champagne, smoked, emerald, travertine, terracotta, white alabaster & silver-steel!
                 const KEEP_TALL_WALL_MATS = {
-                  modern_glass: true,
+                  champagne_glass: true,
+                  smoked_glass: true,
+                  emerald_glass: true,
+                  travertine_modern: true,
+                  terracotta_modern: true,
+                  white_alabaster_glass: true,
                   dubai_gold_glass: true,
                   nyc_soho_castiron: true,
                   hk_pastel_mosaic: true,
@@ -18283,9 +19443,79 @@
                   red_brick: true,
                   singapore_peranakan: true
                 };
-                const resolveTallWallMat = (mat, isFlatTall) => {
-                  if (!isFlatTall) return mat;
-                  return KEEP_TALL_WALL_MATS[mat] ? mat : "modern_glass";
+                const cityHintName = (zone && zone.name) || (ACTIVE_WORLD && ACTIVE_WORLD.worldCity && ACTIVE_WORLD.worldCity.cityName) || "";
+                const resolveTallWallMat = (mat, isFlatTall, wingSeed) => {
+                  if (!isFlatTall) {
+                    if (mat === "modern_glass" && Z.pickModernArchitecturalWallMat) {
+                      return Z.pickModernArchitecturalWallMat(wingSeed || 0, "", cityHintName);
+                    }
+                    return mat;
+                  }
+                  if (KEEP_TALL_WALL_MATS[mat]) return mat;
+                  return Z.pickModernArchitecturalWallMat
+                    ? Z.pickModernArchitecturalWallMat(wingSeed || 0, "", cityHintName)
+                    : "champagne_glass";
+                };
+                // Helper: Sculpted Modern Architectural Tower Crowns (4 Varied Silhouettes: Glowing Fin Lantern, Landscaped Sky-Garden Deck, Cantilevered Halo Canopy, Stepped Mechanical Parapet!)
+                const drawModernTowerCrown = (cX, cZ, baseY, cW, cD, cH, crownMat, tier, seedVal, beaconSalt) => {
+                  const styleIdx = Math.abs(seedVal | 0) % 4;
+                  const topCol = styleIdx === 1 ? "#15803d" : styleIdx === 2 ? "#e2e8f0" : styleIdx === 3 ? "#cbd5e1" : "#1e293b";
+                  if (styleIdx === 1) {
+                    // Landscaped Rooftop Sky-Garden Terrace + Glass Penthouse Pavilion
+                    Z.drawIsoTexturedBox(ctx, cX - 8, cZ - 6, baseY, cW + 16, cD + 12, 8, {
+                      topMat: "#166534", wallMat: "travertine_modern", roofStyle: "flat", windows: false, isNight, shadow: false, relief: false
+                    }, camX, camZ);
+                    Z.drawIsoTexturedBox(ctx, cX + 8, cZ + 6, baseY + 8, Math.max(24, cW - 16), Math.max(22, cD - 12), Math.max(18, cH - 8), {
+                      topMat: "#e2e8f0", wallMat: crownMat, roofStyle: "flat", windows: true, isNight, shadow: false, relief: false
+                    }, camX, camZ);
+                  } else if (styleIdx === 2) {
+                    // Two-Tier Tapered Architectural Setback with Cantilevered Steel Halo Frame
+                    const h1 = Math.round(cH * 0.62);
+                    Z.drawIsoTexturedBox(ctx, cX, cZ, baseY, cW, cD, h1, {
+                      topMat: "#334155", wallMat: crownMat, roofStyle: "flat", windows: true, isNight, shadow: false, relief: false
+                    }, camX, camZ);
+                    Z.drawIsoTexturedBox(ctx, cX + 7, cZ + 6, baseY + h1, Math.max(22, cW - 14), Math.max(20, cD - 12), Math.max(12, cH - h1), {
+                      topMat: "#f1f5f9", wallMat: "white_alabaster_glass", roofStyle: "flat", windows: false, isNight, shadow: false, relief: false
+                    }, camX, camZ);
+                  } else {
+                    // Style 0 (Glowing KPF Vertical Fin Lantern) & Style 3 (Stepped Architectural Mechanical Crown)
+                    Z.drawIsoTexturedBox(ctx, cX, cZ, baseY, cW, cD, cH, {
+                      topMat: topCol, wallMat: crownMat, roofStyle: "flat", windows: true, isNight, shadow: false, relief: false
+                    }, camX, camZ);
+                    // Illuminated crown cornice accent band along front-south & east parapets
+                    const pFL = Z.projectIso(cX, cZ + cD, baseY + cH - 3, camX, camZ);
+                    const pFR = Z.projectIso(cX + cW, cZ + cD, baseY + cH - 3, camX, camZ);
+                    const pBR = Z.projectIso(cX + cW, cZ, baseY + cH - 3, camX, camZ);
+                    ctx.save();
+                    ctx.strokeStyle = isNight
+                      ? (styleIdx === 0 ? "rgba(254, 240, 138, 0.88)" : "rgba(186, 230, 253, 0.82)")
+                      : (styleIdx === 0 ? "rgba(255, 251, 235, 0.72)" : "rgba(226, 232, 240, 0.76)");
+                    ctx.lineWidth = isNight ? 2.6 : 1.8;
+                    ctx.beginPath();
+                    ctx.moveTo(pFL.sx, pFL.sy);
+                    ctx.lineTo(pFR.sx, pFR.sy);
+                    ctx.lineTo(pBR.sx, pBR.sy);
+                    ctx.stroke();
+                    ctx.restore();
+                  }
+                  if (tier === "supertall") {
+                    const spBase = Z.projectIso(cX + cW * 0.5, cZ + cD * 0.5, baseY + cH, camX, camZ);
+                    const spTip = Z.projectIso(cX + cW * 0.5, cZ + cD * 0.5, baseY + cH + 36, camX, camZ);
+                    ctx.save();
+                    ctx.strokeStyle = "#cbd5e1";
+                    ctx.lineWidth = 2.1;
+                    ctx.beginPath();
+                    ctx.moveTo(spBase.sx, spBase.sy);
+                    ctx.lineTo(spTip.sx, spTip.sy);
+                    ctx.stroke();
+                    if (Math.sin((time || 0) * 0.008 + beaconSalt) > -0.15) {
+                      ctx.fillStyle = "#ef4444";
+                      ctx.beginPath();
+                      ctx.arc(spTip.sx, spTip.sy, 3.2, 0, Math.PI * 2);
+                      ctx.fill();
+                    }
+                    ctx.restore();
+                  }
                 };
 
                 const apProfNw = isAirCellEarly && b.hasDoor && Z.getAirportTerminalProfile ? Z.getAirportTerminalProfile(zone, dist) : null;
@@ -18558,8 +19788,9 @@
                   // NW Shop Block without front tower (Airports / Waterfront-landmark cities / Modern CBDs): East Taller Corner Wing FIRST, West Shop Wing SECOND!
                   const effRoofStyle = b.roofOverride || (b.h >= 205 ? "flat" : prof.roofStyle);
                   const isFlatTall = b.roofOverride === "flat" && b.h >= 205;
-                  const effWallMat = resolveTallWallMat(prof.wallMat, isFlatTall);
-                  const effAccentMat = resolveTallWallMat(prof.accentWallMat || prof.wallMat, isFlatTall);
+                  const nwSeed = (dist.col * 31 + dist.row * 17 + (zone.id || 0) * 5) | 0;
+                  const effWallMat = resolveTallWallMat(prof.wallMat, isFlatTall, nwSeed + 1);
+                  const effAccentMat = resolveTallWallMat(prof.accentWallMat || prof.wallMat, isFlatTall, nwSeed + 4);
                   const wMain = 246;
                   const wWing = b.w - wMain;
                   const wingAdd = b.tier === "supertall" ? 44 : b.tier === "highrise" ? 30 : b.tier === "lowrise" ? 8 : 22;
@@ -18601,34 +19832,7 @@
                     const cW = Math.max(36, Math.round(wWing * 0.68));
                     const cD = Math.max(36, Math.round((b.d - 10) * 0.64));
                     const cH = b.tier === "supertall" ? 48 : 28;
-                    Z.drawIsoTexturedBox(ctx, cX, cZ, wingH, cW, cD, cH, {
-                      topMat: "#0f172a",
-                      wallMat: effAccentMat,
-                      roofStyle: "flat",
-                      windows: true,
-                      isNight,
-                      shadow: false,
-                      relief: false
-                    }, camX, camZ);
-                    // Aviation red beacon spire on supertall towers
-                    if (b.tier === "supertall") {
-                      const spBase = Z.projectIso(cX + cW * 0.5, cZ + cD * 0.5, wingH + cH, camX, camZ);
-                      const spTip = Z.projectIso(cX + cW * 0.5, cZ + cD * 0.5, wingH + cH + 34, camX, camZ);
-                      ctx.save();
-                      ctx.strokeStyle = "#cbd5e1";
-                      ctx.lineWidth = 2;
-                      ctx.beginPath();
-                      ctx.moveTo(spBase.sx, spBase.sy);
-                      ctx.lineTo(spTip.sx, spTip.sy);
-                      ctx.stroke();
-                      if (Math.sin((time || 0) * 0.008 + b.x) > -0.15) {
-                        ctx.fillStyle = "#ef4444";
-                        ctx.beginPath();
-                        ctx.arc(spTip.sx, spTip.sy, 3.2, 0, Math.PI * 2);
-                        ctx.fill();
-                      }
-                      ctx.restore();
-                    }
+                    drawModernTowerCrown(cX, cZ, wingH, cW, cD, cH, effAccentMat, b.tier, nwSeed + 2, b.x);
                   }
                 } else if (b.isSouth && !prof.isFortress) {
                   // AUTHENTIC SILICON VALLEY MULTI-BUILDING TECH CAMPUSES ON SW & SE BLOCKS!
@@ -18660,8 +19864,9 @@
                   // SW & SE South Blocks: Stepped Twin Architectural Wings Reflecting Real City Skyline Heights!
                   const effRoofStyle = b.roofOverride || (b.h >= 205 ? "flat" : prof.roofStyle);
                   const isFlatTall = b.roofOverride === "flat" && b.h >= 205;
-                  const effWallMat = resolveTallWallMat(prof.wallMat, isFlatTall);
-                  const effAccentMat = resolveTallWallMat(prof.accentWallMat || prof.wallMat, isFlatTall);
+                  const sSeed = (dist.col * 37 + dist.row * 19 + (b.corner === "sw" ? 3 : 11) + (zone.id || 0) * 7) | 0;
+                  const effWallMat = resolveTallWallMat(prof.wallMat, isFlatTall, sSeed + 2);
+                  const effAccentMat = resolveTallWallMat(prof.accentWallMat || prof.wallMat, isFlatTall, sSeed + 5);
                   const splitLeft = b.corner === "sw" ? Math.round(b.w * 0.56) : Math.round(b.w * 0.44);
                   const splitRight = b.w - splitLeft;
                   const tallAdd = b.tier === "supertall" ? 44 : b.tier === "highrise" ? 32 : b.tier === "lowrise" ? 8 : 18;
@@ -18690,33 +19895,7 @@
                     const cW = Math.max(40, Math.round(splitRight * 0.68));
                     const cD = Math.max(40, Math.round((b.d - 12) * 0.64));
                     const cH = b.tier === "supertall" ? 54 : 30;
-                    Z.drawIsoTexturedBox(ctx, cX, cZ, hRight, cW, cD, cH, {
-                      topMat: "#0f172a",
-                      wallMat: b.corner === "sw" ? effWallMat : effAccentMat,
-                      roofStyle: "flat",
-                      windows: true,
-                      isNight,
-                      shadow: false,
-                      relief: false
-                    }, camX, camZ);
-                    if (b.tier === "supertall") {
-                      const spBase = Z.projectIso(cX + cW * 0.5, cZ + cD * 0.5, hRight + cH, camX, camZ);
-                      const spTip = Z.projectIso(cX + cW * 0.5, cZ + cD * 0.5, hRight + cH + 38, camX, camZ);
-                      ctx.save();
-                      ctx.strokeStyle = "#cbd5e1";
-                      ctx.lineWidth = 2.2;
-                      ctx.beginPath();
-                      ctx.moveTo(spBase.sx, spBase.sy);
-                      ctx.lineTo(spTip.sx, spTip.sy);
-                      ctx.stroke();
-                      if (Math.sin((time || 0) * 0.008 + b.z) > -0.15) {
-                        ctx.fillStyle = "#ef4444";
-                        ctx.beginPath();
-                        ctx.arc(spTip.sx, spTip.sy, 3.2, 0, Math.PI * 2);
-                        ctx.fill();
-                      }
-                      ctx.restore();
-                    }
+                    drawModernTowerCrown(cX, cZ, hRight, cW, cD, cH, b.corner === "sw" ? effWallMat : effAccentMat, b.tier, sSeed + 1, b.z);
                   }
                   Z.drawIsoTexturedBox(ctx, b.x, b.z, 0, splitLeft, b.d, hLeft, {
                     topMat: effRoofStyle === "flat" ? "slate_roof" : prof.roofMat,
@@ -18740,15 +19919,7 @@
                     const cW = Math.max(40, Math.round(splitLeft * 0.68));
                     const cD = Math.max(40, Math.round(b.d * 0.64));
                     const cH = b.tier === "supertall" ? 50 : 28;
-                    Z.drawIsoTexturedBox(ctx, cX, cZ, hLeft, cW, cD, cH, {
-                      topMat: "#0f172a",
-                      wallMat: b.corner === "sw" ? effAccentMat : effWallMat,
-                      roofStyle: "flat",
-                      windows: true,
-                      isNight,
-                      shadow: false,
-                      relief: false
-                    }, camX, camZ);
+                    drawModernTowerCrown(cX, cZ, hLeft, cW, cD, cH, b.corner === "sw" ? effAccentMat : effWallMat, b.tier, sSeed + 3, b.x);
                   }
                   // Authentic Global City Street-View Storefront Marquee Fascia Signs (with Night Neon Glow!) on SW & SE blocks!
                   const globSf = dist.subDistrict && dist.subDistrict.storefronts;
@@ -19340,8 +20511,8 @@
                 time
               )
           });
-          // 2) SE Intersection Corner Signpost: Secondary Regional City Pointer + Street Name!
-          if (westNbr || eastNbr || wcDistObj) {
+          // 2) SE Intersection Corner Signpost: Secondary Regional City Pointer + Street Name (NEVER inside an Airport Airside Apron!)
+          if (!isAirDistNow && (westNbr || eastNbr || wcDistObj)) {
             const seSignX = dist.ox + Math.min(838, rwFurn.nsX1 + 10);
             const seSignZ = wInfo ? dist.oz + Math.min(716, rwFurn.ewZ1 + 4) : dist.oz + Math.min(726, rwFurn.ewZ1 + 10);
             renderables.push({
@@ -19608,6 +20779,13 @@
         const curCell = getExactCityCellAt(tr.x, tr.z);
         if (curCell && !hasSbbHeavyRail(zones[curCell.zoneId])) continue;
       }
+      // Strict Airport Airside Encapsulation: surface buses, trams & N-S trains pass through the underground Flughafen tunnel beneath active aircraft aprons (z > oz + 512)!
+      if (!isRiding) {
+        const airCellChk = getExactCityCellAt(tr.x, tr.z);
+        if (airCellChk && zones[airCellChk.zoneId] && isAirportDistrictCell(airCellChk, zones[airCellChk.zoneId]) && tr.z > airCellChk.oz + 512) {
+          continue;
+        }
+      }
       // Strict Swiss Boarding Prompt:
       // - SBB Trains NEVER show street-level [E] boarding!
       // - Trams & Buses ONLY show [E] BOARD when STOPPED AT A PROPER HALTESTELLE STATION (isVehicleAtStationStop)!
@@ -19688,6 +20866,326 @@
     [[0.635, 0.89], [0.68, 0.91], [0.67, 0.95], [0.63, 0.93]]                                           // Lago di Lugano
   ];
 
+  // =========================================================================
+  // NATURAL EARTH 10m REAL-GEOGRAPHY MINIMAP ATLAS (ALL 38 OPEN-WORLD REGIONS!)
+  // Includes exact country/municipal/metropolitan borders, inner cantons/boroughs/districts,
+  // neighboring country/province context, 10m coastlines & lakes encoded as 6-bit varint deltas!
+  // =========================================================================
+  const MINIMAP_GEO_ATLAS_PACKED = {"switzerland":{"bg":"land","bt":"country","n":["vCvC-YALyBEkBgByCvB8BKWLIEWHOXHGkBVc9BOdbGvBrCLPKIoBbeZsC8BPSeDMhBqBAwB1D0FFQGUJYdmBjCuBFkBI4BN6BGsBnC2C_BmDMiBjB2CD2BkB0BTkE5BkBKqBJsBeRkBIsCpDDXPFJxBmBxCqBPmBpBcJ-CeMkBR0BiByCZ8DEQqBYJeCkBcCgB6BOmCX8BpBaAQLJRMHgBEsC3OA","ghCoEZHZkBbNBrBRKIiBF0BOkBJkCXgBdmCbajBGObIvC3BOLvBMZZ_BRIPhC5BABlBLLLGV2BnBKbL3D9DhBFFPpCHvBcVTHRIDZfJABcVAHfGfxDAFiBTYBmBecwBZSIDaHHDyBVfZSFYpBETNHXXHXInB0BTI5BAFdhBHXqBjBMfVMAKhBfOCZfnCDjBMxByqBA","ghCubjCSNTCrClB_BZiBHsBZAP8BdWlDpCPZBxCxCpBnBBQzBPzBLNEfRlC4B9EAtBbdP5B4BMiB_BMFY6BwBHQiCSHW0BCYJOMwB4BNHwCNckBFcZelCYfKjCNjBGzBHhBSJCsBcOajBaI","ghCghC30BAF3BKzBSLKMCRiBNgBnCewBcE6BlBwBDgClCsBScqB8BIS5BsBZShDmBjBKhBBnBX7BGTuBlBmBhCIRFROdkBTMEImBJwEIqBeeqB6CgBcUNKQcEMYd4CuBmBSiCF8BSHaOcxCXbLnBOdFvBaXOvCgBjBa9BWpDF5CJVU_BeAOgBWfEiEoBwC-BIOVGnBUMiChBUQG8BYoBEqBiBJShBdvCWjCxBtBIVHRCzBYrC6BXGKCuBaagCOKrBBvBbPLjBOhCMVDtBMZErBgBWyBT","-yBqTP0BjBBJNQlBLpCQ7CSmCDgBMO"],"b":["y-BgkBB2BNU1BLddBtBFJ5BYFsBRgBB0BISHWGOoBUAkBLUFiBemCFUdaPBDpBXnBF7BTPbElBeTLFoBNW9BHNXHlBRRDhEVgBNTALdATgCKWG6CVqDRcHiBfkBHUF8BZYGwBNeMoBSMGQbyCZNRIG7BRhCtBlBe3CLXbDJPTOfbpB5CddHpBKvEHlBLDjBUNeGSHSPSVwBtBmBFUY8BCoBJiBlBkBFiCLgBlBSLsBHAHa9BNVnBrBRPc9B0BhBF5BmBlBNVtBL9Bf5BbBBjBKdpBXAzBW3ChBxCOhBElBLP_Bb5BIlBqBpBQNUX-BKyBQGEY9B-CNMjBHdSKrBLdMXyBfCxBQpCLbXXGNBnBkB1CLhBgClDoC1CCZHRO5BH3BGjBkCtBelBKXFTGPabBROHyB3CelBAvBiBpBELRd7BQIdSZATcdHnBQJsCMHeCSecqCVKdFZYIGLBXKBCRJJehBmBVKBFcPGgBWkBLYpBiBIGe6BAUHoBzBYHYIIYUOqBDGXaRQkBGDExBIIEZRHvBadbClBUXGhByDAFgBIgBWACbKAagBHEISWUiBJORqCIGQiBG4D-DQ6BceAuBlC2GBkBMqCPwBmBMwBDyCqBGSDgCGO6BmBQceSmBTQ7BaAIrBKVUJiB-BCSH8CLkBEuBLWBkBLeMkBSE"],"s":["0LysBS9BiBCMeAcQOyB4E4BlCM1BiB5BQHIYgBfuBCWTHJkBnBsBY2B_BYFcfAXQTyBMeakBNkBnBW1CKIF4BGgBYiBLcXQDqBnBiBBqBpBqCtBmBFUY8BCoBJiBlBkBRiDlBSbmC9BNVnBrBRPc9B0BhBFrBiBpBAdvBNlCf5BbBBjBKdpBXAzBW3C","iiB4oBEdYPkBxCuBMSNwBSwBXIfSLESgBWF0CKkBOBImCRgEKmCmB6BfmBNwCZYGwBNeMoBYcN2BNcZNRIG7BRhCtBlBe3CLXbDJPTOfbpB5CddHpBInFFNRB","4lB8iBI1BiBtBYDK7BUXWQkBTU5BcKkBXUjBIOyCakBpDX1C2CIyCqBIgDoD0CmBTQ7BaAIrBefkBwCH8CLkBEuBLWNiCMkBSEMgBB2BNU1BLddBtBFJ5BYFsBRgBB0BISHWuBiBAkBR2BemCFUdaPBDpBXnBF7BTPbElBeTLFoBNW9BHV9BRRDhEVgBNfdATgCKWEwDT0CRcHgBlB5BJlCS_DHlCNCJjBG1CfTHRNMBcbU7BCNL","woBLHEGSVLVmBZFDtBRBTqBhBAZUdbAdWfGhByDAFgBIgBWACb","iyBwFnBWJVZmBPbDdbQOGCQVYtBfPWlBHLOOYBURIX6BRdIdPvBGzBTRFhBlBnBGHSOGPGTHbHEGTuBgBwBbqCIGQiBG4D-D","iqBoMV0BXUXDNkBjBYHOCUVFZxBhCFRjCQJMnBLIFnBNPOhBVzCCfclCMBUlBSIIQJYKOMpBApBIIEZFBUpBSCAgBMUSAYVIcLkBRNFMmBkBEeYaHwBQwBHeUiB","8iB2LLoBPKMsBFcE0CVPb3DLPhBgCLFCNfTdUPlBLCDgBvBQFnBOtBUdqBEOjCNLHpBPPBVPHV5BJBTkBBTVTYNQhBiBIGe6BAUHoBzBYHYIMeuBGbmCBgBW0CNiBOQGoB","kY6CJiBLAQQBWNNJIdd","mcwHDsBbQFSbYHafddFDjBQJS3BVZVIAwBrB0BVHPUTjBgBHPfBpBOCEmBiBJBhBRFDNKFCRJJQVeeKHOOCVkBAWUCUUjBKCW6BQI","szB2HD-BhCmGKuDP0BYyClBsDxCbFNJxDHLTIJLQTEhCtBNdpBHGPbCTtCFOjBYEYTUvBNnCY5BSHCTNXMNmBIQVuBgBWXBPNFcPS4BcjBKWoBVOoB","sWsHhBKDlBkBF","mdkKNwBpBDhBsCnBITjBtBSoBuDPYjBNlB8BBgBHEDXRGJXaFGdSLDfhBgBX3B2C7CMXBVTdjBLGRYIOVSDBPSLAvBWHWaR4BPKIoBaCgBeIZcXGRcPErBKKIqBOM","4WkMbOvBFHLnBoBrBJJ0BlBGf-BrBgBXN0BzCAvBmB1BRd7BQa3BATaTFxBMHwCKFwBecsBPoB4BsBSMUHW","oFiwBrCqDjBHdSKrBLdMXwBXM5CYgBSJKsBQG","kCkqBE1BkB1CLhBgClDkCrCGRHjBMzBiBF6C3CegFSKkBFGpCLLKFVlBORa4BIJIoBP0BTkBIWdyCbMAsCqBMPiBPFEmBkBLYeKwBkC3CmBdGYJyCLUB4BOWBiBXuC3BmCxB3EPNAbLdhBBLZ_Bb5BIlBqBpBQjBkCBURKXfIdFb","yQmad0BpBlDiBtBSM","oH8ZGjBkCtBelBKXFTGPiC_CWgBF0BoCjBAOYYBiBTWJwBvD6ERjD9C6CdE","-iBwgBBURECiBLUNkCjBoBjBOdZxBLPUAYbgBXG1BgCrBXjBoBIKVUtBBfgBJXjBqBChBNVC3BMTK7BFtBiBhBG_BUHCjBdhBDbExDSFAfhCPA9BOXDRnCaRLKvBUVAlBVTANnCkBGtBRjBYK4BvBQrBmBFKzBsBKoBnBIMwBGaLFW1C8CY4BiBfEgBRMFeZGKaSHEYMJAbkB5BkBOQXnBtDuBRUkBoBHYqDBiEKoBYIJ8BXYBwCyBsCoBJkBeSHkBImBfOWUA","2jBoWPaPRHOTJxBMLIASfMCWjByBNwDbKvBrCDdGxBYXK7BXHJnBG1CVtDwBPEfMBQmBeTgBUBOMGa9BOEiBiEWQSePSHkBeO","miBwPGbEUUOwBDayBeQb8BZOhBFHbPGRd","6pBwaFWbaAgBTaJ6BXEhBuBH2BK6BROrBNZ4BRPLrBG9BHrBUHD_BQVBbMvBLHFzBmBpBIvBQCEciBQIWYRWGQwBmBhB","iiB0UKfYbQgBiBGaNc7BJfYd0CFOGBUQcNgDb6BekCDiBtBqBPvBVFVUJXhBPHdrBIJNOLAVRZXD","6tBmZZ0BhBUbJHoBRYdMRPBZiBpBFtBIHEhBdjCYrBStDGFgBqBuBODiCPUKMUHIM","wkBuXJuBjBmBG0BTAJNLKFNE2BWoBNKbtBElDTXIhBlBLORyBLUKINagB","qUmhBDoBXOB8BlC6BjC4CJvBXdjBMDlBQGQhBpBRAlCcLexCHViBzCFpBJGX1BQXqBmDezBTzCoCZESNYA-BiCQAgBRGDyDEc","kOsdLYpBDNbDjBwBhCWmBJGMMHyB","6hB8dlBgBjBHRIxBdITFhBQnCMAahCmBLWMHiBUYDmD","4hBqb8BULwBCchBIDFOJVnB","itB8KQtByCLGXqBlBmBUZKQcTUCbFLHIJYA2B_BfR2CO2B3BXBtBIT","mxBgLP4CVaNIPNN1BW5C"],"w":["mOgqBJUTCpCV3CQHUpBsBLXZDxBwEVkBUlD-B9EOReFoBvBwBBuDiC","20BuFXAHWPNLOXNZapB7BLpBnClCJZKBAJVtCaAGgBqBuBiBIqBaS4BuC4B","osBKxBJdcbBOAgBhBIRbfGPWSJVkBgB","uoByyBtBsCEuCHYlB0BRqBGyCVyBU6BRTLxBIdA1BTbLpBcGaXqB3CFrBEfmB3B"],"t":[["FR",0.07,0.269,"n"],["AT",0.888,0.232,"n"]]},"bay_area":{"bg":"sea","bt":"metro","l":["ghCghCnuBBVRhBrCUVa5DVN5CjIJrEjBlCxBRPeZnDIrCJzCYTKxFXvKiBdQxCiBWoEV0ByCWmD8BsCRsBhBFHahBHMgDUCBcOiBPWFuByBOYkBNObLHWmBeoDICOqBS2DYS2B-BeLuB8C4BUD-B4EmBW0CJOpBnBbCtBNvBVRvBAfjBP_BtB7CZpHrBnDXdLiB5BlCZ5BgBP4BOHpBhBIhDVnBZGVZDFOzBRQvCjBCDPQReCOZbPwCnBTlBdCDHWBxBtB5EAIP3BNvBlBwCKGR4CVZRKLmFC2BPERiDX6DsB2Dd8EJ0T4BSJzCJyCZMhBgBNANnBIRmBTM1Ca1CPKV6E1BeVKb_DoCvDe1CLnDY9BHqBX9DE3Cb6BNbftDExEuDrBAlBZ5ELnCpBtH1B9CkBtEMSKGiBboC2DoBlDSQiBbCAUiEyBxBOAKrClBAacQDIYazBqBJPViBJxBrBnB3CzBfHhBQhBLHV3BhBxB7B1BVAvDwBsBHbnBnBA9CwjCA"],"b":["86B68BXerBPFeoBaLS3CA3CevDd7EArBNVdrBAtB5BrBPAdpBNdjBJhC5B3BV_B7CnB3B1DZAAnBbAAlBbAAnBZAAjBbAAdbAAbxCbb5BtDbAbjE_CEnEXvKiBdQxCiBWoEV0ByCWmD8BsCRsBhBFHahBHMgDUCBcOiBPWFuByBOYkBNObLHWmBe8CI4BgB2DYS2B-BeLuB8C4BUD-B4EmBW0CJOpBnBbCtBNvBVRvBAfjBP_BtB7CZpHrBnDXdLiB5BlCZ5BgBP4BOHpBhBIhDVnBZGVZDFOzBRQvCjBCDPQReCOZbPwCnBTlBdCDHWBxBtB5EAIP3BNvBlBwCKGR4CVZRKLmFC2BPGRiDV5C8BgBGHM3BqBpCcuDoBAa2CAiBwFiBAAwBiBAAiBeuBGyDsBP0BKgDmCZmFE8BsB2C4CeuB0CiC6BWsFW6B6CsEsB0DiCsCAeWABYYGAe","09B8bPU1DOJaLGhCAJdLBzD6B9BZJbbLb5BtBfA_CrBfA_BVAA_BVALxDM5CeDUYQmDcMqDLB0BT6BMoCSakCoBMasDtBwBOWgCkC_BcB8BiB","ivBqHPW_CErBqB3CMtBcpCPfKZVCXiCdJnB5BnBPzBjBBhBZ4DqB2DdeIqC-B","g_B4HlCcnBBPNObCXjCAVajEnBjGLzDpBMV0COmBFBL-KkBkDc8B2B","skB-CTYrBAlBZ5ELhDvBHjC0CNgDOYaKqByBoB"]},"city_24":{"bg":"sea","bt":"city","l":["vCvC6XAKIKqBRGYiBqJQyIiB2CaAMsCsBGSPO_EKpP7B3DtBzBmBxBRBTnBnB5BPxBBtDsBtCXjBfEbJGjBjB9CLiBSjBemBLoBKFSIIkDyBoCOiDXELiDOWuBDIdRGQ2CuBmBmB2ByDmB0B2DmBmJ2B4HuEgDgDW4BNgB1BQjOQ_HsBjBgCnBeX2BVIVeN2BEoBNOGWf8BFEdvCrCFRKRiDpBblBuDKBiB1CgBqBe1D8BDKKQkDMWjB6DSqBcBIYHhBZBNfkBtDUMEgBUSetBuB3DgBPmBQqCuD-FyF6CiC4CYPUqCNyH-BWiBkDAqBVUEGWzG-CtBARerEkB3D2BzGOlCcNBJVzBATOEYHOEkBMnBoBFTSkBC3BaIQsCR-BlBoHrBiBO0BHJWiBU4BNeZcC3BRvDE0CjBkGbwBgBAQXMGKnBIkBSAMWUJcdFGGNMIGHWQQbEMI9FEiCL1CHUdVAtBKeoBloBA","q1B6lBbUYOZoB1BN1BnBURgDb","m5BsjBfPzBKJJMDLVMJqBUSNCOOE","irB8MZUzBIhCxBiDB","2FYxBPMXtBVsBA","g0Bo5BTMGNjBEdlBxBDefoBFGa","w3B4yBMZQQSFCuBJmCLRCrB","wsB4vBhBsBdI5BLNROPCpBahBwBMGQmBS","23B4vBReLmC1BxBrDnBjCUFHCdhBfGhBN5B2DByBaIUuBMYacC","4uBwJHQ_EapO5BtEhB5BvBpBzCabkDyBqIgCiNwB0BY","q3B-2BhBFjBdkCGFI","-uBuzBPUXDJTWhB","s2BsoBsBpBkBBEWFSFbPY","-lB4MZOpJtCoHY"],"n":["q1B6lBbUYOZoB1BN1BnB0DtB","m5BsjBfPzBKJjBMJqBUSN","2yB00BzG-CtBARerEkB3D2BzGOlCcXXzBATODmBEkBMnBoBFTSkBC3BaIQsCR-BlBoHrB2CGJWiBUyDlB3BRvDE0CjBkGbwBgBAQXMGKnBI6ByBJcdFHuBQQbEMI9FEiCL1CHUdVAtBKeoBloBAAxciBFPTN7BDvDYpBSiBQFU7CkBhCYrHUbqDCQgC0C2DcS0BNGmBUHUyDiBrCoBVFpC0CfIQAoEQQSbOqBcUM8BtBqCrBmBN2BEoBNOGWf8BjBrCrCFRKRiDpBblBuDKBiB1CgBqBe1D8BDmBkEjB6DSqBcBIYHhBZBNfkBtDsB-BetBuB3DgBPmBQqCuD-FyF6CiC4CYPUqCNyH-BWiBkDAqBVUE","g0Bo5BTMGNjBEdlBxBDefoBFGa","w3B4yBMZQQSFCuBJmCLRCrB","wsB4vBhBsBdInCdOPCpBahBwBMsBiB","23B4vBReLmC1BxBrDnBjCUDlBhBfGhBN5B2DBgE0CcC","s2BsoBsBpBkBBEWFSFbPY","2FYxBPMXtBVsBA","vCvC6XAUyBRGYiB8RyB2CayCqC1CYhKVhIlB3DtBzBmBxBRBTnBnB5BPxBB9CsBhCJ7BpBAfjBZnDPiBSjBeyCAJQsD6B6CO0CjBiDOWuBhBJGQ8D0C8B8DvBaPuDTMAyC7BQKyDhCUGqCnBWhBsCTxDTIFlBzBObRzC1DP_BrCJhCmBnDzBD5BNC"],"b":["irB8MZUzBIhCxBiDB","wuBkXNgB1BQjOQjHgBnBYX0BRKL7BbTNpBRcPPAvEVHN9C8BXAxCULOnDUZaFkBqB2DmBmJ2B4HuEgDgD","4uBwJHQ_EapO5BtEhB5BvBpBzCabkDyBqIgCiNwB0BY","-lB4MZOpJtCoHY"],"s":["utBw0BvCP3DYrBLjBlB3DmB2BaAOjBI5GcpEHHNE1BX5BEpBUAAaiEBeLAXyBFeXkFgCqCNyH-B","yoB4SrBMSkBRAAc5CKAyCjFJRVAfwEJUZtHJjBRWfDN1BASSbQZwBgBiBEMRASciCZaIAa4BerIiBReFZMX6BhB_BJZUIjBSBAZhBnBNeHFRnBZGM6BLRJcHJBVMfL3BCjDISCjBcRJxBjCNItC4BrBwByBKFLHExB4BuCgM8C0CuBqD-CLI","uPoDTWEWZDFuBPBLlCpCfRKMkBTWEsBMVaAIcQIMmCfiBAQfCRJAdOeIdfPCzBTGMFDbjBcAbLXvBIdhBFnBhBT-FNuCdaANa2BBSOJKIM","6OqvBP0CfHxBtFTMbPRtBTYFhDPAJYUoCCoBLIXhBIzCRKChBLRjBCGjCgBSWVTxCYQ2BFUzBYHSqBH0BZJeSCWNkBNLPKfkDKBcvCa6BOFGhBSSErBiBICURgBCmBOyBOR"],"w":["gO2SpCoD9BgBdRxC1DThE2BzDBTkBFqBxBDKeIFePdCsCoBlBWKHwBRGLiBWNHeUYLQoBECUPoBCeRBR8BYcW3CcEG3B","uBkHVmBPEFaJTOjCeF","kFmHNmBGKXiBRONJqBtESC","2QyLfQIVFCpBeSNQ5BESJgBSfAZMEDcKbAyBIR"],"t":[["江苏",0.171,0.147,"n"],["浙江",0.145,0.89,"n"]]},"city_24_sh":{"bg":"sea","bt":"city","l":["vCvCoYA6BMeYyQYgO0BuBqBBSwBuBxBQxNNrNbzMzBlIuBxDNHJAV5C9BvEXAoBmDG0BmCLInBFXRKY2J8B8EkC2DuC4E4BuBqCmHoFmH0C-H2EuEwFiF0HgC4HOuEFwCtBQpSW3LmBrEe3DgCrGmBzCmBbchCSjBYZmB3HA","24BsVN6CNcNExCzGcPmCEW0B","g7BwJBWjDoC9D9BpIhBxJRtLlCrEhBrBfpFlBiCTiFAgcuDgJSgCaqBe","6zB8UFwBlBM7DnDnKlGnBhBSLqCGmGkC8CuBkDwCgBoB"],"n":["oQ07BvDazCmBbchCS9B-B3HAAzKmCXDvDNzBIjBeFiBjBkBLeSWlBgBBOOGcIsEJoCMuBHiBoBQehB4B0BmESuBe","vCvCoYA6BMeY8VqB2IiB8CqDxBQxNNrNbzMzBlIuBxDNHf5C9BvEXAoBmDG0BmCzBCXRKY2J8B8EkC2E4C_EInCSRYlC2GKsET6DNORLXkBCoIpCmB_BAA8BQ8BOuENiBlBNjBMhBkBdGHkBO0BGoD9BiBJB"],"b":["24BsVN6CNcNExCzGcPmCEW0B","-6BuzBFwCtBQ3ZqB1IwB3DgC7CMbzBtBdlER3BzBdiBnBPIhBLtBKnCJ9ERXfCNtETjDMb4BI2BRUTGvBH3GYjBSMONU5DJrEGlBqChGgDZwEF4DuBuBqCmHoFmH0C-H2EuEwFiF0HgC4H","g7BwJBWjDoC9D9BpIhBxJRtLlCrEhBrBfpFlBiCTiFAgcuDgJSgCaqBe","6zB8UFwBlBM7DnDnKlGnBhBSLqCGmGkC8CuBkDwCgBoB"],"s":["s3BooBvBgBAaaoBEcdAAmC9BW3CCA0G7BbzGEd7BAxCuHXiBlClCb3GQpDJjBrBXDEfetBDnB5CAFQkBgBtBqBNsCduB0B2CIgBdAewBAWsDhCqBUAmC-CuBlOqB_CkBZd-BbgEZSRhBbpBA5BgBdBRXhBYlDICVYRQjB-CDAlCTV5BH_ClCPGAYxBQBepBNhB3BJAAYjBXPtB5CAFQQwBMkDVAHvBPKH-BPXH3BYNInCJ5CVxBM_FDhCMIEmBI9CuCxBnB1CAhEJDVgBNCI9BHdhBkCZFBfjBFJXEpIKpCaGGTkBBiBhBeJoBWwDQ0B0BYCuBfzBNDJWZJT4CUkFgCuBqCmHoFmH0C2E6C6B2BsEyFmFyHJWMB","vC0PI9BgB8CAgBQAd0BAUoBpBMgBoBAWfI-CoBeW8DMEcjBFgCNYhCkBA9BPALjDHJNsBXID_Bd8CAkDAYHAM0CCiEZeVfNhCAnCIYQAHlCPL"],"w":["mD0PBcZevBQBnBWzBNIhB2CzB6BATiB3BD3BW5EOPIEAsBVuEoBnEGvBLLIFaGHWC6BI_BMPAuFSpC"],"t":[["江苏",0.07,0.137,"n"],["浙江",0.07,0.91,"n"],["崇明岛",0.474,0.088,"c"],["东海",0.949,0.501,"w"],["杭州湾",0.474,0.94,"w"]]},"city_24_hz":{"bg":"sea","bt":"metro","l":["vCvCwjCAAmchB5CRhEjB_B3BnC7Bf9CRxIK_C4BtBuEjB-HRmCbSrBVzBhC7Bf1BCjBmB1CgH9CoE-BHkDrEmBpEwBdqBDmC2DmBiBiBAgBjBoC9G6B9H0BX8CL-FU8B2BK8C2BiIcwC0BkBSqB1CsEvB8DnC-DEyBqBuC6BoCkBQsBE-BbgBOArBNJhDOzBRtBvBjBjCsDnHiDjFoBQA-cvjCA"],"n":["ghCghCvjCAAvjCwjCAAmchB5CRhE7CnE7Bf9CRxIK_C4BtBuEjB-HRmCbSrBVzBhC7Bf1BCjBmB1CgH9CoE-BHkDrEmBpEwBdqBDmC2DmBiBiBAgBjBoC9G6B9HwEjB-FU8B2BgC-KcwC0BkBSqB1CsEvB8DnC-DEyBqBuC6BoCkBQsBE-BbgBOArBNJhDOzBRtBvBjBjCsDnHiDjFoBQ"],"b":["g7Bo7BvB4F1IFA5CVA3CjEArBVAAtBTAHdNlDVAV5CZFzC0BTtBnENlBdrB3CVTAXjC-CnBFPtCb1IpCGXcJ4BSsDiC2ECuEtBapDzDAxFkB3BIfJnBrByBhBJK5D3BlCvCRlCgBI5GOvBgDmCuBO2BnBoBhCElE_BrFX1DSFa0BkBFYkBwBd4CsBiCrBgCAsB5BgCxGYAgCjBuBDqBoBAsBqB6CAsBWArByFC6CtBTlC_BlBmBgB8BuEeAsBIKGJGOJ8BtBsEfaxCtB1BCjBmB1CgH9CoE-BHkDrEmBpEQHSI6C6EoBsBSP6BJOdU5CY8B2BYSPIxDQvBuDuBsCAGPMmCHDLYtBkBf6BEuEWsBkBQcgBA2CoBTgBfARICO-BuByDCQHCSgDUUI6BmB4B","6feD4BbStCOpBqCPFxBjCPYIgCNuBRUjCYtBrECxCgCAW5C2BcMSAsBiC3B2BhD4BAUsC","wR21BDmCZsCjB6BpBSArB1BZLRAxFMV2BVAtBOIImBsBAAsB"],"t":[["浙江",0.128,0.84,"n"],["绍兴",0.852,0.86,"n"],["钱塘江口",0.882,0.321,"w"]]},"city_24_nb":{"bg":"sea","bt":"metro","l":["vCvCsIAjB6CDgBMwBLUhBMWoBbKlBmDR-CViBVKRtBPvCJjDrBzBA2NagBIoBhBoDAiJgCLcqBHtBTP_BCA1F0B9E-BuBOsDaemBI-BhCoBnC0DrIyBhFmCtBqEnB2DmBkDyBuC4D8FwO2EqGwC0CqBiB8DsBXkBmDXiCUsF-BiBaKgC8BAYnBMGEmBhB8CpBwCX6CPwDJXRUXoC_F4BpG6CzGSpBHrCqBLBHhBJBjDYUYsLAoDhB4BDQUoCLGKTUkEAgBbmBEFLjCP7EIIRsDlB8FXSPcuBAaPQEOROOY17BA","89ByKRyCAYOcNmEhBtBfrEQ1CYfe5CEiD","4gCkDlBffWFpCITCQKAMWQdEeSI","i9By7BLUCVJIANJMR3BZKDNS5DUdIgBCgD","k_BupBKzBKiBYNF-BGWLqDG6CJPJhCGzC","44BgkBLwCVOvCXTdSdEpCY1BMH8BWO-B","o_BgkBJ2BH-Df5C_BlCRDVmBDlCJLJrBE7BHnDGLgCIOoBQGEmBcUOwBQC","i_B01BDURrBT9DIdMBU0B","g6ByqBHmBNHHhBO_B","u-B2TctEaNIKGqCH6BH7CRyC"],"n":["89ByKRyCO0BNmEhBtBfrEQ1CYfe5CEiD","4gCkDlBffWFpCITCQWWQdEeSI","o8B2sBrCsFnBqGJXRUXoC_F4BpG6C9HKrCqBLBRjBjDYUYsLAgFlBQUuCBTUkEAgBbmBEpCb7EIIRsDlB8FXSPcuBAaPQEOROOY17BAAvjCsIAjB6CIwCLUhBMWoBbKlBmDR-CViBVKhB9DJjDrBzBA2NagBIoBhBoDAiJgCLcqBHtBTP_BCA1F0B9E-BuBOsDaemBI-BhCoBnC0DrIyBhFmCtBqEnB6G4CuC4D8FwO2EqGwC0CqBiB8DsBXkBmDXiCUsF-BiBaKgC8BAYnBMG","i9By7BLUCVTGR3BZKDNS5DUdKgE","k_BupBKzBKiBYNF-BGWLqDG6CTxCGzC","44BgkBLwCVOvCXTdSdEpCkB9B8BW","o_BgkBR0Ff5C_BlCRDVmBDlCT3BDjFGLgCIOoBQGEmBcUOwBQC","i_B01BDURrBT9DIdMBU0B","g6ByqBHmBNHHhBO_B","u-B2TctEaNIKGqCH6BH7CRyC"],"b":["a8gBAjBkCWKWUKO6BH2BVkBhBMjBNBvBYzCFV","8JuhBW1BWVAViCAAW6BWgBkCLsBNQpBGfmBXIfXVABtC","-X-YAgC_CWzCqBZCVrB5CtB5BUdwBXpBJtDWAMpBsBAApBsDOaNgBvBMGAqBiCAW0CqCQ","k5BysBRdJArEULWNA7BTxBjC9BIlD6BqCgCA2BxBmBnG4BxBAd4BTIxBf7CFZZCPRPiB9CDRNNA1BfVHRpBDHRZDBjBQrBCfuCHWIAuB8EDmBRAtBkCLWLSd6BuBuFgCFGmDXuHyCiBa"],"t":[["杭州湾",0.51,0.062,"w"],["舟山 • 东海",0.935,0.58,"w"],["浙江",0.09,0.92,"n"]]},"city_124":{"bg":"land","bt":"city","n":["vCvCwjCAAwjC_FAVjBtBRAxEPjBrBhBHbO3EPTZGhBRV4BvB5BI1BDlBZbH1BPXNxEGvCH5BMPyBwBuCBIZXvBIlB3BdNvBhB3BpE3EV_BBxDd_BInBWrBsBbsBDOvBaPBN9CAhClB7BUrC1C5DlHJ3BnBApBoBV8B1Bb8BiG5BAbgBlBfxBiEtBiCXI1BTzCkC4C6HSaGgCxBkEpEsCvCkECcmByBC0CgB6BbYZDNmBW2EoBgB2BCO4BkBwBYnBmCnBoBW2CZOIUuCkB2B6BWSjBT5B4BtBOrBaP8CKAsEgB8ENgFW0B7nBAM1EUtBE7BgBtDG5BhBtCVRP1BA3GLXZAA_OgChBevBfd9BB","8sB-nBpByBKwBL2EJaTC9DvCAhBazCF3BFNLOxB9BT3CI_BSViDDoBjB6CftBsFQwC","mlBgzBC7BsBhD-DwCcRO_EJvBqBxBrBhBP5CuBhFkBRe3CD5CwBkB2BiCiB4BOwB4BeHmBYwBHanCEzBxBPMI-BFwCOyEQYI2BacBiDcSSiBW3BiBSaFQUNgF8BkCKgCBoD_BUViB1PAVzBO_Ef7E"],"b":["kPqjBerBiBzC8E7CYvCazBF_BRZ3ClHEZwC9B2BUYHuBhCyBhEMAagBcfyBGKL7B9EBdIDaiBUBW7BqBnBoBAK4B6DmHsC2C8BTiCmBgCHeICOZQNwBrBEhBSnBwCGoBYmBEiEUwBkByBGuBAkBd8C_D2BnBkBvCBhBUJwCUwCyB-BMNM0BZmDAiBrBiD_CJXUPuBrBcHeUoBDWNO5BVjB1BbzC_CajBXlCoBXoBjBvBN3BVHXItBbJbNpEObaEcXf5BBzCXZ"],"s":["mxB0_BRKCiB_HAARqBPEzBHzCf1CIxBMPYIImCFoBQeDWMacKiBjBAkCYbAZGMWZQGOUFoBLAAaXMOwBiBAXhBGRWegBjBIB","ghC0sBlBkCCSQULcNrBNOSxBR1DJOH0BJAXoBEoCRgBB4BRPbMF8CHHIrBhBaLZBtBPTMhCMAAZQLSnBAnBKDxBxDmB7BOIEaYALaA0BLOMMLcKOcXEdKEKmBSIG_BSFSUKNJnBKcYMOqB","ilBwbDiBJOAoBLArBoCNuBMoBiBLAaYaFaQiCLeCYzBdVILWGuCLoBdxBVKRNP2BRMN2BNNhBvEHCVkBJiCzBcAMbENgBJJL2BhB7CFpDefUAIVoBiCiBAVhELaLNEVODRhDMGMnBUBIXKaMFJHQhCMAEhCRhBHzCXaJRBpCQIePKVCQiBJeyBXwCS4BMQSFApBOJiBqDeNAjCOOQNEhCMOM1BYsBmBD"],"t":[["河北",0.18,0.3,"n"],["天津",0.817,0.894,"n"]]},"city_122":{"bg":"sea","bt":"metro","l":["ghCuNtD8BAkBYaK-BBwCHwCdsBJkDVwBpHGC3CTpB9BdM8DxBgB5EEHIB6CJgBvB1BByB8BkCUuBNUVCa6BhBsBjDsBjBDMzCnCuCRyBgBkBJkBZAZ0BdTVjCWpBQxCI7CLjCfJXuClB6IRwBrEUhBVTlC-BjBDpDrB1C5BWiBkF5C6D1CWjCwBLcE0DHaXAVjFTpBlDnDXLHSSgCyB6BKcNqCVqBrBuBNoCwDvCV-ChBiCiBqBAmBRWxLAOlDvCLnBWNiBA6BAvjCwjCA","ghC8elB7CH1DcrDSW"],"n":["ghCuNtD8BAkBYaIuEHwCdsBJkDVwBpHGC3CTpB9BdM8DxBgB5EEHIL6DvB1BByB8BkCUuBjBWa6BhBsBjDsBjBDMzCnCuCRyBgBkBJkBZAZ0BdTVjCWpBQxCI7CLjCfJXuClB6IRwBrEUhBVTlC-BjBDpDrB1C5BWiBkF5C6D1CWjCwBLcE0DHaXAVjFTpB9DzDHSSgCyB6BKcNqChC4CNoCwDvCV-ChBiCiBqBAmBRWxLAOlDvCLnBWNiBA6BAvjCwjCA","ghC8elB7CH1DcrDSW"],"b":["-nBiaDoC3BmCiBsDIsCHwCToBpClBRiBCjBLjCfJXuClB6IRwBrEUhBVTlC-BjBDpDrB1CvBSnBzGJnD2BAHtBtBzCAjGPdBjBSlGckCIiEWGiBpEmB8BQG4BhC2CPoBtCSrD-BsCOnESCmBgCAmDlB8BAkDKiCyCA","kTwiBPiDfiBjBNb1BQjDWCeiB"],"t":[["GULF OF FINLAND",0.616,0.912,"w"],["ESPOO",0.252,0.501,"n"],["VANTAA",0.583,0.207,"n"]]},"city_39":{"bg":"sea","bt":"city","l":["ghCghClfAdVfCNlBhBJZObBvD1BhDjEF5BqCjFHhBzDZ3B6D3BrC0BpFR3BtCpCG5CHnCWjC0CxBEpBdPHsBtBKLxBD7CK5Db1DrB_DZrBJnFX9EP5GkJANkDA2DkCmD4CiC2BGpBtChElFgBzE2qBA","0O6gBnB0B3BMrC8BbsBPyBhDiEzBHJ9BRTNUFzBLBXoBnBXOZjB9CIjBOHSSmD9D6DLuBrBQvDgBTauByC2Be8B","M6EX2BrBGXfA7G4CwE","L6KmCfQTUzBlDhKmKAYkDI0FHqBiBoDdeZqDViBPE3BpCdiB1DKrBjB"],"n":["ghCghClfAdVfCNlBhBJ1BMvD1BhDjEF5BqCjFmClBuB7BgBrDW7DV9BjBpBXhDA1DjE_G5GMb1DrB_DZrBxB_QkJANkDA2DkCmD4CiC2BGpBtChElFgBzE2qBA","M6EX2BrBGXfA7G4CwE","L6KmCfkBnClDhKmKAYkDI0FHqBiBoDdeZqDViBPE3BpCdiB1DKrBjB","uP0jBWjC0CxBEpBdPHsBtBKPtEK5D6GLkEgHA2DYiDkBqBW-BV8DfsDtB8BlCmBHhBzDZ3B6D3BrC0BpFR3BtCpCG5C","0O6gBnB0B3BMrC8BrB-ChDiEzBHJ9BRTNUFzBLBXoBnBXOZjB9CIjBOHSSmD9D6DLuBrBQvDgBTauByC2B"],"b":["y5ByYFqChCkCC6CSkB7B-E5B-B_BahC6BZnDvD2BnBoBpBM_CFhC5E_BhBtBzBLvEhDjHiB9DgCGoCuC2BfuBzBSlFkDP0BzDgB1DsB1CmCdyCMmB2DOgFYuDC6DTuE8BA2BhBuBB"],"s":["0O6gBnB0B3BMrC8BrB-ChDiEzBHFjBUTAtBxBtC3CMVzBIjBOHSSmD9D6DLuBrBQvDgBTauByC2Be8B","ghCghClfAdVfCNlBhBJ1BMvD1BhDjEF5BqCjFHhBzDZ3B6D3BrC0BpFR3BtCpCG5CHnCWjC0CxBEpBdPHsBtBKLxBD7CK5Db1DrB_DZrBJnFX9EP5GkJANkDA2DkCmD4CiC2BGpBtChElFgBzEonBAAwCKwBkB4BalBxBnBA5CQPoCA"],"t":[["경기도",0.95,0.15,"n"],["인천",0.23,0.701,"n"]]},"city_157":{"bg":"sea","bt":"city","l":["vCvCq9BAEqBtBoEoB0CDsC1BgBxB0BlC-D9BDLuCDoDhBiDQsDlCiItBgDpB6EjEE5BcBuCU2BEgCNqC5BwB_C9EhCgEfkDJuDTaL3Bf5BKmFTBHjBLJzB8BPlBV7De_HCvCLTlDyJhBEA5GRDV4CRkE_BLpFEJlDP1BX6EZW7BvBb7CdHnB2BAxHJTVQTyBA2CpB3BfvChBzBzBmBMvCVtDKpBZxENPFKAkPmC-FG0BLqCmCmBtBkBtCJJhC","8EghCcnBwBoB","2N-8BInBabeFaOSmCB4D1CACnB"],"n":["vCvCwqBAwE6E8ByCQ6E4BiD0C8BPyFhBiDQsDlCiItBgDbsDnD7G7BzCtBvDN5DxB5BhCD7BsBvB-BlBwCZoKhD-HLTlDyJhBEA5GRDnB8GpHHJlDP1BX6EZW7BvBb7CdHnB2BAxHJTVQTyBA2CrD7FzBmBMvCVtDKpBZxENPFuPmC-FG0BLqCmCmBtBkBzBCZLJhC","2N-8BInBabeFaOSmCB4D1CACnB","-6BlBtBoEoB0CDsC1BgBxB0BlC-D9BAzC7B3BhDP5E7BxCvE5E6SA"],"b":["2tBipBNuBjEE5BcBuCU2BEgCNqC5BwB_C9EhCgEfkDJuDTaL3Bf5BKmFTBHjBLJzB8BPlBV7DgBvKiD9HanKmBvCwB9B8BrBiCEyB6BO6DuBwD8B0C"],"s":["vC-BwBDsB6CkBaQBM7BwBzBgDJCffbClC8LAmBqCK4D1DkF1BUYoDEwEmCIQHA7DaD8BiC6B9BoBYQmBUlBB9CK1B6BA6B7D4B3F2BhB0BAqBjByCAcyD4BQc5BLnC-FAIoBN8C3BAGgEW4BfiDXe5BDW-E4B6CgCM6BpCA7DcAA7DkBrCSLEhDiB6BgE2CY0BhBiBlC-D9BDP2FhBiDQsDlCiItBgDpB6EjEE5BcBuCU2BEgCNqC5BwB_C9EhCgEfkDJuDTaL3Bf5BKmFTBTtBzB8BPlBV7De_HCvCLTlDyJhBEA5GRDnB8G_BLpFEJlDP1BX6EZW7BvBb7CdHnB2BAxHJTVQTyBA2CpB3BfvChBzBzBmBMvCVtDKpBZxETF","-6BlBjBqDvEtCRCL8BVPlB7CZXkJA"],"t":[["KOREA STRAIT",0.809,0.861,"w"],["경남",0.14,0.223,"n"]]},"city_26":{"bg":"sea","bt":"city","l":["vCvCwjCAAuhB1FgJxC-GxBiKmBqHDY3XA7C9BALcCefA3BUjBIvBgCiBUpBJhEShBmBXYnBgBFgBrB6CrGYGKpBGhBVAHrDrBvCzB1CRKPjBtBJnBeaqC5BiCHZ3BpBPkCRXFtBRAXoDTrBCjCNjBJgC4BsIPmBAqBLgB3CuDhBKdTTKLe8BiCFmBG2BxBdTaKoBUgBLoHGQKAGROStFADrBXQ1BGZlBlCPpGsCpKA"],"n":["ghCiN5C5C5DJ9DoBdkCjBOpGU5Bd1GvFxBnCxDlIygBA","ghC-e1FgJxC-GxBiKiBiI3XA7CpCcCefA3BUjBIvBgCiBUpBJhEShBmBXYnBgBFgBrB6CrGYGQrCVAHrD_ClFRKPjBtBJnBeaqC5BiCHZjBZe_FdtHKrIF5BxBvEzBnIsCAyDmIyBoC2GwF6BeqGTkBNejC-DnB0EYgCsC","6d-sBhDqEhBKdTTKLe8BiCFmBG2BxBdTaeoCLoHGQQROStFADrBtCWZlBlCPpGsCpKAAhRuCrCa9BYrFDnEKjCkBMsCsC0C8D2EsBee2CkGKAGZD9DYxBvBhDCPsBQUtBiBRsFyE6BsC","yhB6NN0GvExB5B4BjDBzB0B7CWXrCvDqCjCH3E9E9IhEzB3BApOygBAgC0JmBkD"],"b":["vC6L0B4B-IiE4E-EkBK4BNqC9BWIQkC8CV0BzBkDCiBrBYLgCOwCkBeuHdgGTPPkCRXFtBRAXoDTrBCjCNjBJgC4BsIPmBBuB3DtC5BrCrFxEhBSTuBrBPBQwBiDDaNAFYEiDJ4BLLvC5Fdd1ErBbd3B9CrCrCjBLzD7DRhB"],"s":["ghC8dLiBlBUAgBpCAIsCUS1CuExC-GxBiKK6BLOhBDPgBtBAPdChClBmBFaBsBuBWAgB8BAAgBuCvBIsDpEAHZPDPelBAhB7BGpCmB3CAddjCAfXJ7BUTWPiCVDlBpBPMiBqCB4BffNiCdAT2BnBsBH9BfHXgD_EA7C9BALcCefA3BUjBIvBgCiBUpBJhEShBmBXYnBgBFgBrB6CrGYGKpBGhBVAHrDrBvCzB1CRKPjBtBJnBeaqC5BiCHZ3BpBPkCRXFtBRAXoDTrBCjCNjBJgC4BsIPmBAqBLgB3CuDhBKdTTKLe8BiCFmBG2BxBdTaeoCLoHGQQROStFADrBtCWZlBlCPpGsC9GAzBvFItCYAkBgCUXWrCgCdAfegBuBfegBIZWpGNxBOPXpClC5DL_CqBHS5BAhDdfQhDdhBIvCGRQAPhEeAQlHmB5BGnBBTbLNlHpBrD5DAOqBPgBAiBNAPiD7BAfiBNBHTZ1DAjDkhCAGoDUEQXOzCUA"],"t":[["東京湾 TOKYO BAY",0.595,0.78,"w"],["埼玉",0.317,0.118,"n"],["千葉",0.811,0.648,"n"],["神奈川",0.229,0.853,"n"]]},"city_155":{"bg":"sea","bt":"city","l":["vCvCwjCAAwjC1rBA4BbiClD2C3EoChFClDYNYxBIzBC1ERxEO_CrBgBXXd3BrCICqCtBKClCvBee0DrBLHhCZIBmCjDgBrBkBtBInBxBrCDflCnBdlD_DtBbrCpDhCbzDS","uPuqBlBwCZmElB-BpCiGHmEEmCYgBAQpIAoDtKmC1CuB7EsC_B6B3EePiByB","-Wi4BwBnCW4BrB6BTR"],"n":["vCvC2hBAb2B1B2BAaiBoCEiEsB2C4B8BHkKU-FTkCbqBrBgB1BvCrCICqCtBKClCvBee0DrBLHhCZIBmC9FsCnBxBrCDflCnBdlD_DtBbrCpDhCbzDS","uPuqBlBwCZmElB-BpCiGHmEEmCYwBpIAoDtKmC1CuB7EsC_B6B3EePiByB","w6B8dJkBbWnDxCfBxCsCXBrDvC_BhDMrCJrClDhJvBdhB5CV0BIyBhBSnCzClBrDTZtDnBdzBDtB2B1Bc1BqSAPiG2BmGGgFUkB6BCSUU8B-BuC","ghCghCjEAX5CD5CiBrC0CfqBvBAjFVRZnC1BHpCrCJjBIhEb1BwB3BRnEflBtBpFsDvCqB_CP9BCfORoDa","qhBghC-CA0DnD-BJOyD","ghCsQnDZNSBgBQ-BpBgDrDwCB5BR7B9BtCT7BRTnBGfZJtBBjE1BlGQhGwPA","ghCw2BpBwBzCgBViBN8CeiEzSANxDSJOnBKtFPjEzBjEHtBiBrEc3G2B5HgCiDsDwCYCyCrCgBCoDyCcVKjBgBmBSoEvB4Bc2BHiEKkB0B6BsCaaoCWS"],"b":["qVghC4Bb4E9HoChFClDYNYxBIzBC1ERxEO_CoBnCIlBT9FIjKJVtBlBrB1CDhEuDoBUamBsDoC0CYBKPHxBEVSdMMWuCwBeSgB0CiIKsChCmKb4GhBsEIuBgB-BUmCM0CF-GNoBvCUzDoD","-Wi4BwBnCW4BrB6BTR"],"s":["upBwDFgBnBiBHclBEAfjBTJLAhBNAAhDffM9ByDAM-D","ghCgjBXoBFqDRcjBDfgBZRnBhCXNGnBST0BDAhCbvCBxBehBAhEfdCjBUQmCxCAiBuBhCIxCQRAyLH6BlCbVcQuBac6BU","ghCgNtBlB1BnFtBAFbhBFFiBtBA7BiDAiBdAdiCPAJpCvBpENATwBAgBNAKsGJ6BOgBuBlBeGAqBrBYdmBP8BCwBsByCeAuBiCDStBmBdwDE-COgBNiDS6HMMtBiEdgBAiCPAAgBQiDboBDYrBBfddiDNAAgBPItXA4BbiClD2C3EoChFClDYNYxBIzBC1ERxEO_CrBgB1BvCrCICqCtBKClCvBee0DrBLHhCZIBmCjDgBrBkBtBInBxBrCDflCnBdlD_DtBbrCpDhCbzDSAhNyBFgB_BamBH8DakBOLC3EPhBKzBiCvEQAAfqBkBUDPkEYFoBzBcHIa6BmBKfAhDOAnB9EEhByBAQ4BAmCUWkBPUcCqBP4CM6DLqBPAdiDGWoBMuBoBOHOhCSAC0BcwDuBhCoBHEXF5BlCnCEZcnBAhCOAUxBqBSwBFMGWwCSaWpBOwBRmEEwCKcwCGmBZInCVvB5BDLvC2CVWrCAhC6CAQfegBdkE7BfBqBuBWAiBgBgBC6DMqBkBV4BrCOhCgBgBWZ0ClBP5CQvJgCTqCpCwCAA4CKmB-B_BC9BeAjBgEWiDiBiBOvBA_DiB1BGdoKA"],"t":[["大阪湾",0.267,0.707,"w"],["兵庫",0.24,0.177,"n"],["奈良",0.801,0.619,"n"]]},"city_156":{"bg":"land","bt":"city","n":["vCmNmDcmB0CUO0BRYQ4C6DOyBIuBF0BjBiCtCuCAiBwBmDG2FgC6DgC2BOgBBgHLsEC8CUqEtNA","ghCghC5TAN1B4EvD8BlEX3CCtBWXWFsDoB0DBqEhC0BxB","iGoiB8E4BcmB2B4EiB4BiC-BkBDOVLlCGdarBQSewDYauBOYsB4DuLMsDPmD7PATpEB7CMrEC_GNf_B1B_B5D","ghCiwBzByBpEiCzDCrDnBVGVYBuBY4C7BmE3EwDBvCZ1C3CrDb1CZb3BItBlBN_BD3FrC3IsBzRjB9JU1ED9BdhC8fA"],"b":["vCvC0jBAeiCE-BT2EkB-JrB0RsC4IKgHcyB4BOaJacc2CiCkCmB2CM4DO2BrSAQlDLrDNvBpD9JXrBZRTEXZdvDPRZsBFeMmCNWjBEhC9BhB3B1B3EblBZPnCH5BfpBnCF_BuCtCkBhCGzBHtBNxB3C5DXPzBSTNlBzCbRpCJ"],"s":["0W0hBHsB3ByBJmB1BIAtBzBbLRAvBVAApErBtBsBnHgCAI8BYcgBEWoHqBuBMwB","6wB0-BAxBeYkDzDAuB0BjCMXUpE4EABYWWBgBnB8BLyBJ2FTBrBrBfsBCiB3FAAf","4_BoGFqBTACsCPwBSqIHkHRuCrBuBA6FVKzCJKoCmBoCWuEC2DH6B7CtD5ClCrCrH_BAJnBvBJFEAuBhCA1CqEAuBpBAf2CfINnDjChGTBbkCAuBTAOgJNyCSsBiC1BsBKA8B_BgBnB2BX0CCkCOwBmB4B9mBAA3ZKGewDYmBgB5BUiCX8FE0DOmBmBSsCJ2BjBMlBB_BfjCvCFPvD6DdcrDA7CePkDQMnBUAgBoBrB4FzCtBB8BiCgBAuBqBuBEuFS6BcFkDjEW9CsBuBejB4D3BX7DYtN6CbqEpE-CTT0DU0D2C7CEzCZhGSXgBlEcnCN7FemBUEkBpBW7CiBkB3BoFR4IL8B7C0IL-BKqCWiCaqBWEUjCA1FOjBkBlBmB1IMe4B_BsDjBiBlBKlBjBXMlB-CZA7D-ClCyE7FQhBqDAEoE"],"w":["w7BvCNiBzE8FxD2CzB-BhBsDkBaJmBhBmBrDiBhBcXoBLfjB2IjBmBNkBA2FTmCVFZpBVhCJpCM_B8CzIM5BI5GK9BmBnE0DnGUzB"],"t":[["琵琶湖 BIWA",0.79,0.292,"w"],["滋賀",0.829,0.709,"n"],["大阪",0.21,0.875,"n"]]},"city_125":{"bg":"sea","bt":"country","l":["gWvCJiCvBCXzBRPhJAH0FxCYjBLRUB4BlCsFftEZfXzDFxD4BTQP","48B8TpBhBbHpBwESRkB8CQ0EJEDhBhBBM6BN8BTgBhBUL8CRvBA1ClBqBJvBXvBGrDxBjBF7BfmBjBQxBhCdAf4CQmDY6BLwBhBzBDlCbaJqBkBiCayFiCcEuCqBJcgCxByCfLC8CmBVM2BAyBXahCzCG9BXvDdrBE_ClBrBP2DGiCxBgDhDlGKgCHA9B1DfiCSuBAWbVH0BhBoBRlBEtCLhCTAAxBZpBjD9CDiBjBrDH5CXbZwBhCTDUbALcfPnEqCTTAlB5BAZjBfRV1CNFHvBVsBkB8BlCOlB2BxBvBRApBvBOxCbpCvBlCsBjCuCHkBvBwB7E0ChCuCrGyBQF8CkClBGZD7CqBlB6BbcpCIF6XADiBaEQoBgBe8DrCKmBrDiF5CmCpB2BRwBjBsBdAzB7DzBQRVJgBG8BSQEwBZJBfZbpBKNiBjCYgF-FH2BScTmCYLclDmBhCOpCWAagB6BAIkBHiCUsBOlCsBpBrB7DsBhCuBVB5ByCnDEiBWIVkCoBQIqDTsBS6BSpBSmDSDD3DerEesBB8BKqB4BGyBWH0B","mbq-BKpEYSOuCe6BaRAqBZiB2CFSQxECA3C","ssB-gCzBCf3BBnCJvCZjBTeUOA0BNGX2BYmCDSnBAKbJhBlBiBPRQjBXbQpBHlBfJE7BtB2BNmBHAN1Cff5BFZVjBrEXPEpBIL0C_BgDgCwBAiC1CkCsBWqBWJcWc6CcmBAmCVwBgB8DRM","vCs6BeAAjCaNApBVf-B_CgBJaxBgB7CoDGawB4DvD2BWarCeJaxCgC5CMwB0C3DoBiCPwDPVzBJFsD9BPA8CiBZP4CEoFzBAfVqBsD1BsCyCgD1BsChC2BDnG9DA9B8CZALgBmBQAsBhBmBtBIrBtCFvBfQvCyDpCA"],"n":["gWvCJiCvBCpBjChJAH0FxCYjBLRUB4BlCsFftEZfXzDFxDoCjB"],"b":["48B8TpBhBbHpBwESRkB8CQ0EJEDhBhBBM6BN8BTgBhBUL8CRvBA1ClBqBJvBXvBGrDxBjBF7BfmBjBQxBhCdAf4CQmDY6BLwBhBzBDlCbaJqBkBiCayFiCcEuCqBJcgCxByCfLC8CmBVM2BAyBXahCzCG9BXvDdrBE_ClBrBP2DGiCxBgDhDlGKgCHA9B1DfiCSuBAWbVH0BhBoBRlBEtCLhCTAAxBZpBjD9CDiBjBrDH5CXbZwBhCTDUbALcfPnEqCTTAlB5BAZjBfRV1CNFHvBVsBkB8BlCOlB2BxBvBRApBvBOxCbpCvBlCsBjCuCHkBvBwB7E0ChCuCrGyBQF8CkClBGZD7CqBlB6BbcpCIF6XADiBaEQoBgBe8DrCKmBrDiF5CmCpB2BRwBjBsBdAzB7DzBQRVJgBG8BSQEwBZJBfZbpBKNiBjCYgF-FH2BScTmCYLclDmBhCOpCWAagB6BAIkBHiCUsBOlCsBpBrB7DsBhCuBVB5ByCnDEiBWIVkCoBQIqDTsBS6BSpBSmDSDD3DerEesBB8BKqB4BGyBWH0B","mbq-BKpEYSOuCe6BaRAqBZiB2CFSQxECA3C","ssB-gCzBCf3BBnCJvCZjBTeUOA0BNGX2BYmCDSnBAKbJhBlBiBPRQjBXbQpBHlBfJE7BtB2BNmBHAN1Cff5BFZVjBrEXPEpBIL0C_BgDgCwBAiC1CkCsBWqBWJcWc6CcmBAmCVwBgB8DRM","vCs6BeAAjCaNApBVf-B_CgBJaxBgB7CoDGawB4DvD2BWarCeJaxCgC5CMwB0C3DoBiCPwDPVzBJFsD9BPA8CiBZP4CEoFzBAfVqBsD1BsCyCgD1BsChC2BDnG9DA9B8CZALgBmBQAsBhBmBtBIrBtCFvBfQvCyDpCA"],"s":["g1BvBhC8C9B2B1BThFUhB5BvBFzDsDTPpBQF2B3C6BdjBnDUlB9JkVADiBaEQoBgBe","mbq-BKpEYSOuCe6BaRAqBZiB2CFSQxECA3C","vCs6BeAAjCaNApBVf-B_CgBJ6BtEoDGawB4DvD2BWarCeJMjB-DDByB9BPA8CiBZP4CEoFzBAfVqBsD1BsCyCgD1BsChC2BDnG9DA9B8CZALgBmBQAsBhBmBtBIrBtCFvBfQvCyDpCA","ssB-gCzBCf3BL3EZjBTeUOA0BNGX2BYmCDSnBAKbJhBlBiBPRQjBXbQpBHlBfJE7BjC8CN1Cff5BFZVjBrEXP2BCyCgD6FPqDQqC6BVwBgB8DRM","kcqyBEpBIL0C_BgDgCJyEtBGxC_C","ulB8xBViD9CIKxEwBA","0jB0wBiC1CkCsBWqBWJcWc6CcmBAmCpC5B3ENWhD","-O6oBOtBgC5CMwB0C3DoBiCPwDPVzBJD6B","4RqhBkB5Cf5B0BlCkE1CmJ9E-BBI0ExCsGd5CdUQ6CdY_BSD3BXbZwBhCTDUbALcfP","q1BJrDiF5CmC_CyEdAzB7DzBQRVJgBG8BSQEwBZJBfZbpBKNiBjCYoEiF1CuBjDE7BmBpBxIyBxD4C5BG1BqBPUQ0DrDwBGiB6BiFT2BU-B1BiC7C","g5B6KR4EEwExB8BzDrDjEiEtDgBAzH6BAIkBHiCUsBOlCsBpBrB7DsBhCuBVB5ByCnDEiBWIVkCoBQIqDTsBS6BSpBSmDSDD3DerE","8rB-TB2DlDyIlHgDfrFyCrGHzEmBB2CtBYcH2BScTmCYLclDmBhCOpCWAagB","48B8TlCpBpBwESRkB8CQ0EJEDhBhBBM6BN8BTgBhBUL8CRvBA1ClBqBhB_CGrDxBjBF7BfmBjBQxBhCdAf4CQmDY6BLwBhBzBDlCbaJqBkBiCayFiCcEuCqBJcgCxByCfLC8CmBVM2BAyBXahCzCG9BXvDdrBE_ClBrBP2DGiChBiCZnDU_DjC3HmDxIuDfkEhE0DsDyB7BDvEQ7CKqBqDcH0B","-qBmvBPehDlGXlFoDKc8CTgE","2nB-rBHA9B1DfiCSkCbVH0BRYF_EG3EX5B4BVemDqBJ","uhBsnB6BDGiEB6CPQRlBEtCLhCTA","8fqlBKvBuCnBY6BD8C5BE","kc4f-CpBP5CeTe6CgBsFnBUJwBrClCDiBjBrD","6D4UsBjCuCHkBvBsF8EoFAE4EzBmCgB6BjB6CTTAlB5BAZjBfRV1CNFHvBVsBkB8BlCOlB2BxBvBRApBvBOxCbpC","4I8QwB7E0ChCuCrGyBQF8CkClBC1DkDhCkBvC2CAmB-JoDTekBxByDqByIpH4DjE2CD3EnFA","skB8hBoE1BoB8EnDJpBK"],"t":[["深圳 SHENZHEN",0.464,0.086,"n"],["维多利亚港",0.554,0.742,"w"]]},"city_25":{"bg":"sea","bt":"country","l":["vCvC49BAMgELiElFwHjHhD5M1L1DQ9FuFjDqB9FbnCMrCqCxH4QtEoGpBN","q6B-Y1BgFvCsFhDoEpD4BzDW7C-BlFoGnBqC1CiBxDD5BZ_BjFhDvC1DvBlDTrGKzCjBhBxDUjEuE_KU9EY5C0B9C-BjCuBLoDWqDViEvDmCjB-DM6DmCiL6JmE0C2DuBiCsB"],"n":["vCvC49BAMgELiElFwHjHhD5M1L1DQ9FuFjDqB9FbnCMrCqCxH4QtEoGpBN"],"b":["q6B-Y1BgFvCsFhDoEpD4BzDW7C-BlFoGnBqC1CiBxDD5BZ_BjFhDvC1DvBlDTrGKzCjBhBxDUjEuE_KU9EY5C0B9C-BjCuBLoDWqDViEvDmCjB-DM6DmCiL6JmE0C2DuBiCsB"],"s":["ojByzBlBwB9BQxDD5BZ_BjFhDvC1DvBlDTrGKzCjBhBxDUjEuE_KU9EY5C0B9C-BjCuBLoDWqDVPsFBmF6B4DuCwDE2BjBmCImBmBWsCiECyFMwCuB2CsBsB","od6lByChEA1CV7Ba_B0ClDFhCR_Bd7BMlCkB_B8ELiBlCkE0DV0BbmFlC2BhB8BRyCKmFsD8JvBgB_F0H3CzBrBrBtB1CLvC","q6B-Y1BgFvCsFhDoEpD4BzDWrBerD7JJlFSxCiB7BmC1BFiDoB2ByDwCYmBiBAO7CA_BsBfkB1BQ3BgFwC","40B8UP4BjB2BrBgBAgCN8ChBAXlBxDvCnB1BQ3FSvCWzBsDgD","qoBqLhBmC7EMjBgCLmCe8BSgCGiCzCmDZgCW8BA2CxCiErChElBVHlBkBlCD1BvDrFX7BA_CSxHiEvDmCjB-DM6DmC"],"t":[["JOHOR (MY)",0.406,0.083,"n"],["SINGAPORE STRAIT",0.642,0.917,"w"]]},"city_21":{"bg":"land","bt":"city","n":["vCvCkwBAHuEb0D9BkCxDyGlCqBvGhD7ByC1BK3CkC3CuEhCwBlCwF7BTFvEgBjFiC7CMhBQ7CNrC7BzBxDRtBeZoCpB4FlB2BjBXPtCQvDnBjEZvBnBZnBCjE6CdvD","vCmEewDkE5CoBBoBaawBoBkEPwDQuCkBYmB1BqB3FanCuBdyDS8B0BOsCP8CLiBhC8CfkFGwE8BUC0HcqEmE2HnBC5F0DToBPqCRoFT8BXUxBMXiBlMA","2JghCYhBqCfU7BiBxHUnB6FzDoBBcgC-B6BwBuEcGalBOnCqBiBkCsDoBSoHnCeUoC2GcamBNEgB","wsByFczDItEsTAAwjCjTADtDwBvEMtDV9NnBlGE7CsBpIA1CvB5GS7DJ1BVlB"],"b":["kWuiBO9CiBlDoB3CwHAiBYwB6DiBsBgD6BhB-GfgBzHHnF9DrBc","qdgpBbqGF-DKqCNoCZmBbFvBtE9B5BhF1JbpEBzHYrBuBjEiCvB4CtE4CjC2BJY6BFoDRsBxCqCf4BnB4ChBmDN-CSwDsBb","8YyZgB3ByCpCSrBGnDX5B8BxCwGiDmCpByDxG-BjCYQWmBK2BR8DwB6GA2CLiDfoFD8CoBmGIkDzCzE1ClD7FvDhBrBvB5DhBX","0vB01BLuDvBwEAuClBObZX5BvB7EdTnHoCnBRjCrDpBhBJpCG9DcpG0HIgBfiB9G8C2B2CmD0C0E"],"s":["kWuiBO9CqC9FwHAiBYwB6DiBsBgD6BhB-GfgBzHHnF9DrBc"],"t":[["ÎLE-DE-FRANCE",0.149,0.118,"n"]]},"city_36":{"bg":"land","bt":"city","n":["ghCidXkBfnBDxBhD7B3HhCR5CjBVVpBhBzEZHlCqBvDSZ4BRGvC1CPlCzB3BUrLYhCobA","o_B-crE0BV8DTsBvD6CbJXvCnCevCzBJXEjBkB3BI7CmBOMrB2C5BZtC4HiCiD8B","ghCghChZAJlFWgBmBZEhDkB3BSpCkB5BWzEN7DgB3CuBzCShCwC0BoCdYwCcKuE7BMNUpCgCfrBuDD8BIwBgBGKoBLsDpCoFNsDmBA0BnBuBUqCyD","ghCm4BpCxDtBTlCuBTFBbQvCqCnFMrDJnBfFHvBE7BYpCUjBkBRsCUA-ItBoBuB6C","vC6zB6CsC2BsFIgDFuCxEA","6IvC-cAXiCR0HxGzBlBkDpBSZkBR_BNPX6DlDsBxC2C3CDpBUPbRGRsDnBnCJrCClCoBzDChBPPtBSDvCPhCEhBkBzBDdVRjBe","vCvCqLAkBmCkBdWSEejB0BDiBQiCEwCuBRQQBiBnB0DBmCKsCoBoCgB0FRwHTqCXIRjEzBIFrCJXREHavBpBpBQHcUyD_BBjB3BY3FPpBhBTlBGZeVFrCqB","vCwjBsFmCuBgDE2D1BwBYwDhBOjCsE5CrCApFQrBElF","uJ2mBjB4FfkC7BY9BiCXvD2BvBD1DtB_CrFlCAxKsCpBWGadmBFiBUQqBX4FkB4BaM4CLmBwC","uM0iBNuDGwBVYhCzBFhERxBTdxBCTxDIbqBPwBqBIZSDKYGsC0BH","-nBghC7lBAGtCH_C1BrFkCrEiBN-BhC8BXgBjCkB3FiC0BWXFvBOtDYHkByCyBWAkCOiBwBWuC0D6BaU-CZmDGkDcTmBtEoBzBmB4CBsDuBxBQCqB-EkB8BoBPavCeVcEgBjCoBGawBI8DoBVKW"],"b":["ghCghCnDAvCrEjCXAvEiBvBI5EKlBF_BXVpDJHtBJDtByBVgDRLd3ETSAyBhBAHoBVG9B8BJmBzBvBRuBPyEnBtCZZjBIReSiDAgCboBnBIBtCS_CAhCREduBTBHzBHET8BNkHhBARgDjBkChFAoBAGTiBAiBvBAvBeRB3BvBfNKAwBzBvBvBiDTBA_FZiBdmEdYLnCtBQZnBqB5CIFY6CKGGhBMNDtBfnCPpC3CANwBJJF1C9BzEF9CTOCmDS-DdmDHkCdWGzCLdtBdD1DLZbVnBtFBtB4DAC_BNflBvBRAAvBNMViC1CkCfBC5BavBGlBX3BtC4BDZpB_B3BHD1BO9BWnBUMAwBqBcScIoBMTW7DcJqC6BiBAkBsDQLAvBMkBE8BgBjBMfQ1E4BpCmBlFiBZEzBlBrBB_BU5CJlFkBvDGzBhBFP4BRwEvC9EDzB6FAAwDPAcmDOkESWY0CgBaeCQtBJ_DRGdmBTECvCgBxCDrDdcPBhBtBA_BqEAAqEQWuC-BoBNSvBKSYgE0CwBBbfTF7CJDG1BQjBWPYIIoBSUI2CKREjBC7CeQa6BUWK_CYHKnBQ2BSsH6EwBQiD0BAQgDkBxBQC2B6IgB6BKHG5CiBAAvBWCqByBWDOpBKjDaBPxE9BMT0C9BvBZiDJNOpDYpCdxEIfKwC0B8BQLAvBiBAAvBKCIuByBAAwBc2BIwBB8CkCAcVkB_BWJQwBwBsBAiNXkBXpBpBEpDyBRkDrBFJVB-BO0BxBqBwBNMoDKYQDUZQAAvBmB2BOFGdFxDaQqB6DuBkCbgBiBwCMKA2HNEFoBJI3C5BfKWgDgE-C","nBu0BMxBaEiBmC6BmCPgDE0CW6CFmBvDAGTAzBPzCA3BOVCZ","iHghCkCzDH5B7B1CUvCoBT-CEF4CR-BrB6CamCqBaDU"],"s":["mZ2lBGfeFQvBWYeLuC_CImCduCO-BCyDhBDfhBTpB1CQ","qf0tBbsBXRhDmBd1CLtE6CNQoBgBiBiBEHeQM","8aqcMZaWalBeC6B-DvByCHpBbGrB5D","keyhBpBwBrBtCFjCTlBIfWIuB8DcF","2ZihBjByBtCOTiBMoBvCaNqBgBUrB-CXxBvBVNhBAjCWGMRCpBmB3DqBYoBT6BOSVcHWSUJ","wRob8BvCgCDmBgBI0BUJOa6BAAoCLiCNKbRbIRW5BNnBUpBXgB3CAdpBR","qZigBMhCAnCcKKIHkBUiBC2BwB8CpBWRN","6agjBPwBfKA2DNBnBoBXZLEGkDL8CHhB5BZlB9BPDsB_CZHDbSdqCTLnBUhBuCNkBxB","8hBiexBBH7BYNQO","yhBmdKxBSTgBDiBtBWgEYyBVQDoCVIRjBAfhCzB","8kBsLR0BD8BTkBAyB5EbQ3ClClDA3CatCyG0BIyBJmC","of-NXoEHEHXDIE6BTgBF2BhB2BdKfhCPEHPF9BnClGBnB8BZOjDKVOQSgCwCrCA4C","qmBkONiBKsBFmDEmEzBIPbXAX_BsC9JkBqB","qsB8RVgBTsFtCsBDxBbnBtBkBDlEGlDJrBOhBGYwC2CSFa3B4BH","k1B8Z1C6BLsBlBNH8CbqBzBclBrCIrDiB9DN1BhBUThDG_BFvC4BJmCpBaIiB0EWqBkBW","4vB6gBLyBKYRiCtB0Cf4CKyCrB7BtBFpBtCO7BB9CMXmBRBxDsBJeaiBoC","4fizBFsBdOJ2CjBIX1CPBtByBCrDlB3CczBScQVsCTYSILW2B","sT4Y7BoCGamBKMcjCwGLkCVE3BZjBxCUpCSvHfzFKbIvCSFQcqBTwBC","ucwbNWXVLaZPlCBFXbIHzBlBfUxDuBdCdWzBiBsCG-BIQQD","6R2PoBCyC1CqBRCoBmB6DV0BBetBeTyD_BE","sgBmdBaVgB1B5DhBFNQnBlDeJiB1ByBKe6DAmB","4e0WiBb6BsDZyCXOLPAlB","meklBexCHlCe3BOaEuCY2CRoCcwDDUnBLjBoBPHIhBBxD","8jB8gBjBeG6COqBHeVST0CLIbvDSnCX1CDtCNZkBb-CkC","0lB03BTlBnBFfkCbDdWZwCnBQjB7BRnCkBHK1CgBPHhEV1BUfL5BkBnBoBMe-CiBoBa8B","knB6pBHQbLZuBhBfpCJUzCWRIdV9DenBIEDeSWIyBMJaKB2B","mdqWG1BUfD5BEHOYKzB6EchB4D5BMFwBZvBde","oa8uBjCoDlBuEbUFjDalDL7BM7CDlDiBYoBnBOCMuE","wkBuZAnBqCNOfKCcoBG4CkBqCDwCpCerBxBXxB","6qBsiBlBWLYAoDhB4CjBhCZADrBNZCvBZJLKHxBRZEZSkBSBItCWPsByBkBFqCtB","wgBmXGvB6BLS8BeEQ0BhB-BfERUJyBX1BatC","ouBgYhB-DHsDZVdCxBeE3CbpBJ9BuCrBUrFWfFqCSyCKKaX","ktBuuBV0EjB6BRqCjB4BDiDlBaf1BnBWH7D1B9GZ7BhBnBd9CQbqCKiBgBatBiBGZrCSFoBmCajBqBuCuBGsB8B"],"t":[["SURREY",0.255,0.913,"n"],["ESSEX",0.868,0.175,"n"]]},"city_113":{"bg":"land","bt":"city","n":["ghCghCvjCAAvjCwjCA"],"b":["owB2oBRkBJ-CpBoCH6E7B8BVyCPABLJzEPnBbCpBX7CrCVGTadBbnCPNnBWNWC-DzBBdXxBjD7BeXhClCwBpBzBTFjC4BZoB_BXrB9BqB3DLnCI3CmC_DAdZxCMzHFtBM7BIL0CgCOBLtCSpDkChBSdQlCMPWGFWGsCMcaW-BGaLOxBmB5BgBmBMDMlBuBhCuBgDDyDGsBsDgHmC2C8BcCmBnBgFC0BgCNUUgBmCiC2BYsB"],"s":["-1BufjB-CAqD1BAT2BjBARqDrBhBJTAzBlBAvB3BXC3BwCjBkEjB0BYwDcmBoBIA0BRsDK-BUuBWGU9BOKEqBJmCpB2D5BAAd1BzBSpDbnCNtCGxDlBI9B4BR3D3B6BrBBDsEOwGJqCRLTxEjBZRvBAzC2BAJ9B9B_ChBmDVEUpDNPFjBjB0BRqD1B1B9B2BrBGnB7BDtCQlBqBpBS9EkBAU9EL_B9B9CHGjBXFoDb-DhByBRFdpBVDQzHPnCJMKoBRqDfjCDlBKHIrBT1BfJlBoBTzCH9CJJRaDsCO-BaFhB8Bb3BP5DEzE8BakCmEYJgB_CQEawBMAKVIzC-BnEMrC7B3KNZEnBmBBMZ0FANkCS0BAqDkBAAqDaDiCxCiCXG6BkBAA0BqC2BG0CMWkBADzENLlBePdInCWXsCHC1B4BAkB1BoCMULQ3BC_BqBAFuFjBAhBqEhBgBX-CCgBiBWIqEeUAqDiCwFmBqBqBFKTIpEeqB0BaamBU0BkBxBSBWiDOI","wR20B3B6EZpBThCZ7EVDhBuD1B1BRnDPXBxCoC1BS2BoBdQeSoDeS0BLawB"],"t":[["BRANDENBURG",0.139,0.143,"n"]]},"city_35":{"bg":"land","bt":"metro","b":["grBpBtBH1B4ChBWKkBOAgBlB0BLGlBMcCqBNyCT0BdBhC1BR4BjBjCBhBmBzBNpEmFA","sqB8fVIfoBVEAoC4BuCT0CtBYxBNjBpBboBGmEPuCjDANyBXZL3BBpF_CyBTkDNEpB1BTAAxBlBAAxBrCATlD9CAJpB1BzBTDVmEbnElBAAxBlBjBlBhCOpC8BjCU7BkBiCCiBlB0BM8BQmBkC0BIrBfxFEhEyB9BInBoBgB6B8D2BDBzChB1CBzCuBbqCrD0BPAsGyBnBHvHiBpCYCKiBGyD2BCexBG5CNxDkBQuCoENqChC2BPqCUqC4BFoBiBA0ESoDiCZyBMiBmC"],"t":[["BAYERN",0.139,0.137,"n"]]},"city_154":{"bg":"land","bt":"metro","n":["ghCghCnMAVpEEvLsBUV9CC3BRxBJzDZXjBUbjBUvBgBTGlESzBmCfiDvCwCqCP8BGImBrBgBjCKxCgClBuBK","vCvCkCAkB-FDuBPWzCIA2lBkG1DoCGceiGoMkBqFbsFIkB5PA","ghC4YtBJ_BmBJyCfkClBsBFHQ7BvCpChDwC7BYZqBH4EfUTwBckBkBTaYK0DSyBB4BW-CrBTDwLWqEtnBAHjBcrFjBpFhGnMxBnBxBEjG2DA1lB4BEsBhBC5BhBxFshCA"],"b":["i4BqRGlF4BhC6BkBUuElBE7B6B","mvBw3BEzDgBjBoBPa1BgB4CdsD1BkC","4NyW7BAAtDRXJrDRLrCgBAnDNvDO_B2BIUkBQoFYaIgD0BkC","0_BktBAoCTuBnBwBlBuDXCM4HOuDpCAIxCTtDRGtBRPMA4B9B3BvCAC9CaVoCEDhGlBvCtC5BdjDlBTpBe1BwFf0BtBcMmEIgBgB8BEqBf8CRSvBKEzFHhChCtBd1EnB3BQ7CgBtCMrCnB3CnBAd3CdlBpBQBoC-B-CIuCCuFMwChBJTabgDnB2BGyBqBwDM8BBqE3NAF7DT5BjBJnB2BAsBUkCFalFAKxCFpBhBjCTlF9B2BT1BnBALUHyEMSL8CbFnB3BfIRiBmBmDvCABpEMVyBfU_HUtCL7B5C-BFlDNJxBiBJWAmFjBIA3MgDrBKvBsBXcnBoBtDWnBc0BeLwCvDmBtDYAOiCPyFW4CmBxBFrGwBVJmEKgBUAA4BqBAIwBMGaL2BhDHlDTnCzBnDEdkBZOZarEeLcYsBiDkCxDUnD0BzDA3BQHYgCalBuB1EehBiBKciB6B6DPiCZPdnBbHK6DeoCsBe6BBMnBbnDFvCWAUlFcMAyEMgC8BAkByBcSmBLKtBKJkDoFeH-B1BeGU-GiBtBuBJCmDXMfNZMTwDnB4BW8EBiCqBG8B5BmBDMqDLyKiBIoB5BcFT9GkBYYeOwBGgCnB4BUwDiD_B"],"t":[["HESSEN",0.191,0.176,"n"]]},"city_123":{"bg":"land","bt":"city","n":["vCvCu_BAPkDG-C6Ba4B2CIsBP2COWUkDAqnBdXrBIvBoBzCwD5CqCvBCtBkB3BgDx1BA","ghCghC9NA4B_CuBjBwBB6CpC0CvDwBnBsBHeY"],"b":["wqBunBxEvBhDKfQPaNwBfwBjCLhChCvDU_DTXXlBzDS9EPlCfxCI7CiB1CyBsB4BR0B7CuEhFuDxCQXIrBiCMsC8GUjCoBL2B8DQwDYgCb8I"],"s":["ouB6qBhB4DNEA9BhBsBjBuC7C5DhDJRKVuBTLzB_CdeNmCBwG7F2HU8EvHAQhCqChCY9BOxEFhBpBbVjBvBzEOnBKmBiBfOzGW_BL5CvChBX7BMxDmBTwBQqBFQjBe1EmC7BHnB9BVRtCbtBQxCuBlDI_BvBxDAnC8BpBYBiBsBW-ByBlCUIV8DMqBkBAWUc-ESccDMpBGrEqCJqBgEewFqBqEWAA-B6BkBMaA4HKkBaGKSA4H","vCkGgBJsBOiBREtDgBKO0BtB4HtBAnByBbF"],"t":[["NIEDERÖSTERREICH",0.164,0.167,"n"]]},"city_111":{"bg":"sea","bt":"metro","l":["vCvCwjCAAwjC3mBAzEjHzBdftB7CrBfjCPxCR5InC3HtBxD5GlJRlBT_CrCfvCjE"],"n":["ynBghCgPAD_DI1BwE1BiBwBe8F","vCvCy5BAcwCYAmC_BiCoCajBMzB8CALmCMuHAmiBTmBVyFqBwDAuN5DAd7FhBvBvE2BH2BEgEpcAzEjHzBdftB7CrBfjCPxCR5InC3HtBxD5GlJRlBT_CrCfvCjE","k-BvCL0BZkBhCnClCgCXAbvC"],"b":["ghC65BrBxB5CpInBIfoElBQApDLvDEjCyBzBLlBfhB9BHvBwBVoDtBAA0GvC_DddnCuFnBkBS8B6BXkBSUsEYSoBdqBhE0BzBQ6BP6EKqBuCKe8D3IAnBRES_GAtBRnBpDbAAnDW1BVvDDjCsBzBvB_G5BnCLAL2BS6CC2BTiCTAtBzBnCyCpBapB3BnBkCDmBGsCIeIAPoBpCiCjBwBjBvBzBdftB7CrBfjCPxCR5InC3HjB3CejCQMUiDwB8CqBkBUoEmBFIGA0BsBAA2BiCAgCuBaGuCzBiBAE_DnBxEJ_CLBDONqCNUnBUDgBLCJdC1BUXA9EsBAAzBkC_EtB9EdKNqBZfETafDVVAG3DQ7CYJ6B6CeZA1BeyBOE6CvEsBPO8DqBiBkB5BB5EMMEaGmCUoCWkFYyCuB0BVqDWAA0BQMoCLAsDiBuBgBYY8CWwBkBT2B9FHhB7BThCzBDlCWVwBNDzCZ1DlBhDrBRNeLoDRYXETtDrBpDXpDrBAfhDfjBVnDiCAUuCUOoBDY6CyCWiBmBMsB4DYaNA1BmBuB-B8DiBqBcC2BvBcFA0B2CkCamBLmCRmB7B0BjCIdWLsCesCiBM8CjBAoI6BjBWA0B4BkCiBIUOyC","qLyQZkBpBYjBTH9CNeH2FOYTqCrDtERlBT_CdHULsDmBgBzBAvCtBxBCxCUF0BSQLCzBsBaQgBK4DGWYY","gjBghC9GAK_DMvBuB0BK5BMGXhDhBWhBuBTVYvEuBX2B8B2BsDA0BWAA0BgB4B","-QwC6B_E2DAJqC3BkFZDtBtBPyB"],"t":[["TYRRHENIAN SEA",0.159,0.858,"w"],["LAZIO",0.801,0.191,"n"]]},"city_112":{"bg":"land","bt":"city","n":["ubkRFedU1BQbJTfFvDnCBjCkCRqC5BwBlBlDbhBrC6ExBARcC5BPhBC7CzBjECNUBGRHxDDNnBRAxERbfNjB5C6QAcgDR0CzB8CIiBgB6CoBlBgB5BauDmD1BH4E","ykBxBR8B1B0CZoFREpB7C5BjBnCsBL-ClD2BZtDf6BnBmBnB7DgCjEAvCV7ByPA","ghCuiBT4DLExBbDhCVhCdzBdT9B0FXN5B9ChBdVGjBwBXnBTrCrBjDgB1DGlCJ1FnCtIpBvDLpGuSA","ghCghClCAtD5GvBXnD1EpBrGZdF-BPkBXGXT_B3DXPHvDK5EgClI4C4GkBvBWFiBe6B-CYO-BzFeUe0BWiCEiC-BYU3D","owBqHxBoCbKhB1CTApBmCJfdflBeNJbxCL_EX5BrBFAdgKAMqG","-wB0KX0DfkCrEoFbKnBNLQC-BbArD7CdtBnBLf5BjCcdFNXG9D1CBU1HoCrBeKcaqB8CSDanF2BzCS7BsBGMYUuCE0DcyCOKmBdegBKgBqBlCUAiB2CcJyBnC","6-BghCpSA3BtDfd9BFiB1DIxEaBkBcB7CTrCC1CYtC2BnCIzFcjCaBgBsCPsCIwGYQgC4DYUYFQjBG9BaeqBsGoD2EwBY","vCyrBkBKUyBGsCtBwBCoBgCyBV2Cc6BGiDWsBBkCO6B_DA","wsBghC_qBAN5BCjCVrBFhDb5BoB7DexEWbuDmB-BwF-BgBSxDkC9CjBpCwB9BqDjC0BiG6D8GiC8EsB3BCfTtBP7CmBRMCkB4CsGSuCvD2CO2BPwB8BHyEhB2D-BGgBe","vCvC2GAkB6CsBcIiBFuDOeYBKUIyDFSTCBO0BkEB8CQiBB6BUoEyB6CmBc-BoIgBuCpDkCvB-BkBqCjC-CRyD9Bf9BvFzClBpBIjBmFRmB_BxBBnBuBvBLnDNVjBJ"],"b":["6yBuVFmC5CqLT_BLLZCf8CE2DHmB1BoCXuCB2CUsCC8CjBbnBFhBzBPFlBW1CNtCwDrGRLHXvCLBlBSQ8CUuBBgBrB4BhC7E5D7GzBhGftCzBtHJZlBbrBlCZ7ESbyBAsC5EciBmBmD6BvBSpCkCjCoCCGwDUgBcK0CjBGdP3D2CCF-DOYeGkCbgB6BoBMeuBsD8CcAB9BMPoBOcJsEnFgBjCYzDiB0CQwC"],"s":["o-B8rBtByEXmBlBARtBrErBR3CRAR5BR3DoCAAkESEgBtBUBA6CgBQEcoBpCM7BA3COFWyBiBAAsBkBsB","oJo7BEdwBNA3CkBjEaAamCSSA2BjBuCPmEfMXP","ghCiRfZfQKiFRuBEiBOKR4CtCdbeRAAuBjBtBPuBXUrBtBTaAsBpC5CfAZmCJsDTbEjFTdVIvB6ElBkBK-DHsChBAAsBZwBbuFOoBsBaDkCUAgB5C0BAKlBsBFA4CmCuBImBuByBVmClDZ1B-B5C2FfWB5BU1DRtBC7BQbNlC7CRHlBZV3B1DHrBfBdmErB4BHiBZtBJ3ClC4DxBW3BzBOtGN9BtBsBRmIpByBAxFKtCqBvEXlGJXTkBrBfpBDjBuBRBE8ByBqCRyFRAUmEBsBjBsBHmBvC-CjBVXnDxCFBpCS1CC9BwEFgBnBBdf5BAjEhBPBbtBmBvB8FtBoBRlEjBAArBlCAArBvC8DZIRrB1BAHlBrBxBSxFiBAA5CeEGvBkBAArBmCAyBhDmB9DR3CpBErBuDjBUAlEjBrBcjDJhBQ1Bc-CaEWrCONLpDZ5BnDNRrBhBAR5CbGJZTAvBiCiBsIP4CZhBf3EArHWUKTyEAiBwCcgBONnBhD4BAiBUqDASsBUlBCZkkBAW6EyBKEiBQjCCtD-BgBiBzBsCAEUqCkCkCjC2BT0CAjCiCIkDkBiBcA"],"t":[["LOMBARDIA",0.802,0.141,"n"]]},"city_114":{"bg":"land","bt":"metro","n":["vCy2BsBxBUC2C2EoCeiC_BSE-B2B4B4DsE4CzRA","vCvCsCAJiFVerBa","ghCg5BhBmCPAPhBDjCWnHwBpDA7Md3B3BvBRrK5CnERFzBsBVJM1CLlCtBjCTnCQnHNJZYPDnB7BwNA","ghCghC7xBArE3C3B3D9B1BRDhCgCnCd1C1ETBrByBAnyBsBZWdKhF0zBAoB8BQEaXOKPoHUoCuBkCMmCL2CWK0BrBSG6CoESsK4BwBe4BA8MvBqDVoHEkCQiBQAiBlC"],"b":["mxBgvBB0DVoDMyGL2BbDVrCTXREZS7DuF5EAlBhDDGuBxG6CACmCXsEaDYtC0EhEezBAnDdahEaA9EnBjCF9CGxBUjBsBPbhDpB9BhBmBJ0CAkGXAV-EhC9BZKNeHgEX0BNwCyBsEKiDzBZrD5FZmCT4CfnBCpDN_BjCEtBwBXxGlBKtCbrBSd6CPQrBBAnD_ByBbCjCpDWpDB5BT7CA7BiBAgByCYWQRIrEWhDR_BhB9BP9CgBlB-BqCqBSC_BtB9CNlEJZNGfkDrBAA2BTBlBfrBvCLIA0BVRnBlDdlBKjC2B7BEzCV1BdJ9BKjCzBZGnBwBLAA_HiFnBsCxCgWAE6BYFgBzBiBAJyBLIYmDkBoBoBWkBwBX0DCqByDAEzCVlBzBjBApDhBZLXC3BYgBYAYfS5B9CAsIAK6BmBH6BgCS3BSkCxBiFN4ChBzBB1F3BdRYD8FtBAA0BlB4BL8BEgDS-BGHRiClBwBNsBSqBcKkC9EUEkBcyC0FwBxBUDA2BWAemEQYpBsEdyBpBWMqCaU2BMA0B0B0C","25B4jBhBAfzChDxBpBtCVAbwBRGbjDRFBtCmBnCQpDeRKrBcHgC8BmCaUcAuCjBsCJ4BEuDsC-B","ghC8CbetBuFtBAhByDXehBlBKvD8BjIWzBA5B4DA","iRw8BYhDmBtBuBA0BmBAiDQqDLuBzBJ5BhE"],"t":[["COMUNIDAD DE MADRID",0.192,0.143,"n"]]},"city_115":{"bg":"sea","bt":"metro","l":["vCvCijCAvKyIvB6CnEmFvFkElC-C9B6EzDkLjCoFrC-DlFiF_CwBhFe9EoCnCgCvCFjKuF"],"n":["ygCvCvKyIvB6CnEmFvFkElC-C9B6EzDkLjCoFrC-DlFiF_CwBhFe9EoCnCgCvCFjKuFA3hC"],"b":["ygCvCvKyIvB6CnEmFvFkElC-C9B6EzDkLjCoFrC-DlFiF_CwBhFe9EoCnCgCvCFjKuFAzd-B2BDhCK5FF3BZAa7D0BAEzBdnCIvF7BjEjBpBAvJ0DAPSLwCW8BiBXsChDoBEiBnB"],"t":[["MEDITERRANEAN",0.736,0.806,"w"],["CATALUNYA",0.193,0.195,"n"]]},"city_116":{"bg":"sea","bt":"metro","l":["ghCghC_iBAb5DrCxGhBlFsBrB8GpB0B4BYiCQAPxDmBhByDrBAjBsCzEgGvIAhBzB3FPxDS1C3BIZ5CjBpIqC7InBA1EmQrC6EZqCP8CUmNhBkE7DkCrEsB_EbtB-BrBgD_CpDrDvC7BRnDaxBbCvDQ9CfxHA3DOzB6CtFwChOD3Fw0BA","sqB-OP0Cf6CtByCPLuBxFgClD"],"n":["2ZuxBsBrB8GpB0B4BYiCQAPxDmBhByDrBAjBsCzE2FnImBVUCBmCM0CUmB0BK2DxCuBYW2B2CuBqBXkB1CSjDAgiB_iBAb5DrCxG","msBsGqC7I6HAhDmOjB6D1BwDAkC0B2DckFvBMAhBzB3FPxDS1C3BIZ5C","otBvC1EmQlDkHP8CUmNhBkE7DkCrEsB_EbtB-BrBgD_CpDrDvC7BRnDaxBbCvDQ9CfxHA3DOzB6CtFwChOD3F","sqB-OvBuFtByCPLuBxFgClD","ghCgfRkDjB2CpBY1CtBV1BtBX1DyCzBJTlBb3I9B7EAjC2BvDkB5DiDlO2KA"],"b":["m0Bs-BQzBgBaqCEegBKqC1EA","8qBsFpCqIrC6EZqCP8CUmNhBkE7DkCrEsB_EbtB-BrBgD_CpDrDvC7BRnDabPe_EcbiCAYdqB9DoB_B2BEDxCVnB9B9BrBHdmChBtB8BrEoEM4ByByCAgBuDWOmBXmBvCmCdKRWlESgBwBGQxBMLoCBqBiBW8CWdG3G2BAOpBS3DYXUhCsBB","2ZuxBsBrB8GpB0B4BYiCQAPxDmBhBwDrBSgBwBFmG7DCwCVa7BSvC6DdAeyBoBPgBOIqExBE3H2G5C3BxBlDZAlCrDxDF"],"t":[["RIO TEJO",0.672,0.667,"w"],["ATLANTIC",0.132,0.834,"w"]]},"city_127":{"bg":"sea","bt":"metro","l":["ghCghC_gCAqEnL4FxSuD9RQ7FkBlEY1JkxBA"],"n":["ghCghCAhBtClBLjBY3BEzBrC9DW5HeU2CT","AghCqEnL4FxSP2B6CoCgBMmBhBqBSrCgHP8EXmCEmBUBamB6BC-FvDOSOmDUS6BjCsB0DoBc4CmEPYGuB","g7B-rB_BUlDAVShBiDvCuLjBsBjDJ1EkCT9FOrDehCjB1CNlCIX4BnBpCLbYRjBXHtBsBzBINSZ2CnCSnBkBZyB5DuC5BkCTRNlDNRvDqCtCmBrBCnBpBTCDlBYlCQ7EsC_GpBRlBiB5DzC-DzTQ7FkBlEY1JgcAgBkI4CmHwBoH9BAnDqFEqFkD8F4BYqDH-BiB","ghCwuB1CUhBXhHnI9BhBpDI3BXjD7FDpFoDpF-BAvBnH3ClHfjIkVA","ghCghChjBAFtBQX3ClEnBbrBzD0CrBoD3DoCRa1COR0BHuBrBYISkBcXqCM3BoBHYOmCkB2CdiCNsDU-F2EjCkDKkBrBwCtLiBhDWRmDA-BTuCyCV6HsC-DD0BX4BMkBuCmB"],"b":["unB-gBbwEXiBEYUATiDZajBF9BpCRQA6BRbBdjBmBvByDRwCayEOesBcOuBEkDTFrBSRLAtFnBAPrBXNbkBLyCAoHZmBJDFhBnBAPaDgBTZT1EpBtFNKZqD1BOFsBImB0BUoB6BJiCvUAqEnL4FxSuD9RQ7FkBlEEvBSEkD_ESpDoCAHwBEYc6BIkBLwEHgBTAA2DTAKqDJyBpBUW6CBaTAagD0BqBEmBWlBV3DArCmBjBgBJgBKoBiBJ5D_BpDH5DqB_CkBbYgCoB8BUqHoBAA6BqBAA8BwCA8B-KcA","ghC8sBNOrCGxBjBrD7ExBxBLvEdtBXsDEoBnCvBxDAjBlBlB5GgBf0B5CyDtDwB1CqCuHkBqCIuCQYGqCPwCgBmFQaYEQXEvGMJwBKU1DoB6BMLKtBQAAmE5BqBOuCqBuD","yyBi0BPgDb4BhDwCPhDDlEyCAB5CTjCXTP8BVjBW3DArC-BAmBsECiBTAU0D","ghCo_BX4BjGAHXGzBWrCWxEuBagCmE0BOQZ"],"w":["ghC-vBtBUtCLvChCnF7GlBFtCSrBL7DnElBXxCLdRxD5DalBAlBaIYeAlBcmBenEWpBULUdelDdZX5CVf0BfNrCkBjCNhEzBxG6XA"],"t":[["NORTH SEA",0.099,0.29,"w"],["IJSSELMEER",0.81,0.211,"w"]]},"city_129":{"bg":"land","bt":"city","n":["vCygC0EIwBjCsBc4BzBSsBiBvDgCmBeCrBWHoDlMA","vCvCsWAXyE3BsBrCvBjBmEgB8FA0C3BmCrDxCUgE9B0CiB2BBmCvD-I-BUUiDhB8FnCsDnBchB3BnB8C9B1Cdcd4DyB4DDkB3BY","mgCvClIAnByCUxCnHAfkEjBArCvCpBoCxCtDpB0D1B_CvEgCLhD","vCm4B4BXEjBxB3De3Deb-B2CoB7CiB4BoBboCrDiB7FThD9BTwD9IClChB1B-BzCT_DsDyC4BlCAzCf7FkBlEsCwB4BrBYxEgMAMiDwE_B2BgDqBzDyCuDqBnCsCwCkBAgBjEoHATyCoBxCgJAAyzBApCvBHxB1EjD7B_BoBT0CJxBpBqB7D3BJqFsBoDvB-CtCINvE3BsDnDsBFyCrCtCLfMtCjBHzBe1C2DzDgBLkDtBFtBtDPkBYiCzBCFkDPkBjBUhCnBtB8BtCvD_BCzB_DVPXQRqC5BBRiC_BlBhBwDRrB3B0BrBbvBkCxEF","ghCghCp3BABRK1CsBVdBShC6BCSpCYPWQ0BgEgCBuCwDuB7BiCoBkBTQjBGjD0BBXhCQjBuBuDuBGMjD0Df2C1D0BdkBILuCMgBsCuCGxCoDrB4BrDOwEuCHwB9CrBnDKpF8D4BqBpBKyBUzCgCnBkD8ByB2EwBI"],"b":["2mB2qBhG4FxBUzBPhCvC_BrHrBoB3C3CclD8BRQvDZpCuB9E4CtCmDe-BrDoB4BmByDBgCjBkCgDsDmB0GzBMT6B"],"s":["ghCmIJbVN_BoEb4DMyDcAMqFOmCa6BP6BTBNxBBvCrBgCZyDlBqI3BJnBzBXhDLnEjBiClCwJjBTPzIlClBZvBQnEZC1BoCe-JsC-DZ0EmB2DqBgCAoBQJKpEgDvBKjDwB-CG2BNQN6BiBkO_BAExCblBCjBPMPwE7IAxCxC_BqBRoBjKAR7ExBnEB1CtBChBkFZ4BamCsBegB4B1IAJJmB5FmErJoBxFC_CbxIlBqDRKxBpBInGY3EwB3CuCFYzBW_CG_CZzB0B7C2BkBqDiEiB1BU9Cb3DvBE3BsB1BBAzE9BtBRbOtCpIAN-ECuE5CZ7BtDvBjFpBACsCaAEkLW6C2BAgB-DUW2BAawGaQhB-BlB_B7B7GnB2BO8JlBJ_CpEzBAZzE5BRNoFhBrCbzE9CvELvCG_CuB9CcpDFhBdpBhBWduCNiDAxIwvBAbiHhB1BtBTfsBpCyFIwCcesBD2BfapC0BAwCzEQvFMxB2PAgByB"],"t":[["FLANDERS",0.166,0.201,"n"],["WALLONIA",0.786,0.867,"n"]]},"city_128":{"bg":"land","bt":"country","n":["vCud-BZwBoCwBiBsC8EUK6BTkBkCGkBNyBGgBUAMd6B2BqBoEGuDSK-BjCwBYOzBWT6BeWhBSFeYqB6CuCqBQcMkCmDXSdIpBeJFVsCD6CgDYEqBXwCmCQaMkCqBwCAiBPCDUesC7tBA","ghCghCzVAdrCETQBAhBpBvCLjCPZvClCxBYGnI6BrFNnBOhBgCnCDdMCLzBOxEhBX5BH1BpCbMN9B3B9BrBlFHiBnB1EBrCPbMjBJBKjDQjCLbGlBgBZGVD1BLVyhBA","vCvC-hBAQwBFyBdSHuBMcJgBLJF_BJRnBaVLNzBfWR6C7BsCFmCXwBAmCdmBI8BHgBhBoBlBmEDWmB4BXDDkBIONiBG6BKciBmBWoCCyBoBSGgBJwCeWEiBvBwEOOHkBnB4BnBbdsB5BdVUN0BvBX9BkCRJFtDpBnEzB1BXiBRNA3BMPFjBjBjC5BUTJrC7EvBhBvBnC9Ba"],"b":["kpB4cFwDHiBM0BLBEe_BoCNiBOoB5BsFFoInBZpB5BxBTxBIGWdKHqBRelDYLjCPbtCpBpB5CURUlBIjBNNwBvEDhBdVDPO_BFfnBRBxBVnChBlBJbF5BOhBHNEjBYElB3BqB7EiBnBIfHbAfelBAlCYvBGlC8BrCS5CUBMTO0BMKeDUTKSGgCMKPoEKCLkBQcCsCoB2EIhBQsBc6D4B-BO-BcL2BqC6BI"],"s":["wjB6YbSFeImBR0BbVZvBfJbQnBdVMjBoDH8D_BsB3BMDTnBRBxBVnChBlBJbF5BOhBHNEjBYElB3BqB7EiBnBIfH7BelBAlCYvBGlC8BrCS5CgBVO0BMKeDUTKSGgCMKPoEKCLkBQcGgDkBiEIhBQsBc6D4B-B","kpB4cNyEM0BLBEe_BoCNiBOoB5BsFFoInBZpB3BN3DGzB0BpCNjBYrBXvDdhBhCDoBtDSXUAK3BZvBSzBHlBKnBYHGgBcL2BqC6BI","4V8vBoB3BIjBNNwBvEDhBXNJXMrC4BLgCrBI7Dc1CWdwBecPgBKuCwDH-BTARYnBuDiCEYUe-DXsBOYBaVMhBkCO4ExBVxBIGWdKHqBdmB5CQLjCPbtCpB"],"t":[["BE",0.199,0.395,"n"],["DE",0.753,0.395,"n"],["FR",0.483,0.929,"n"]]},"city_121":{"bg":"sea","bt":"city","l":["vCvCkzBAEyCN2CjBmD1BiITuBP9BjBLrBchBuBoE0DSuEUuBd2CkBe2CKmBsBVwDbE5BnCrB5CTIzBmB5DqFFmCO0ByB8CoBuDcsB8BYWgBqBeAyBRsCBqEOyFQuBjyBA"],"n":["0UghCmCnDgGoD4EAc5BMDyB-B4DAkBTcU","kgBqJHwCd0DHoC9C0CzB2ExC2EjDhB5BrBzC6BtC3BvCZlC5C1ErBhBKdgBxBqDvCJTJA5c4cAWkDqBoC0ByBgB2C","vCqakDUyBpDefiBJ2EsBmC6CwCauC4B0C5B6BsBkDiB1BiGRiF3BoEZkFImCoB-BhB2CCqByCOSeOiClCoDjXA"],"b":["6rBgePI5DqFFmCO0BgCmE3DApCwBxBlCtCnBVlC5BYLtBatCkBfI1CiC7EgCjD4BmByBHgB1C-DY","0vBghCvFAbTjBU3DAxB9BMzFDzDclCK1CR7DqCvB4DAakCcsB8BYWgBqBeAyBRsCBqEOyF","qyBoeVwDbE5BnCrB5C3BmBPrG9DXf2CxBI3BlB_BkDhC8EH2Cb1ClBAXYhBXrBAX4BbGpBnBgBzDyC1EoB_DWlB0CjCInCmBhFH3BfvBf1CzBxBpBnCVjDsWAEyCN2CjBmD1BiITuBP9BjBLrBchBuBoE0DSuEUuBd2CkBe2CK","4SmyBajF4BnEShFWtCqBoBcFY3BsBAiBYYXmBAc2CjBgBZuCMuB6BXWmCuCoByBmCS8DJ2CbmCE0DL0FLEb6B3EA_FnDNhCRdxCNBpBgBhCCTNjBZZ"],"s":["srB4HI9CkB9B-DnCLkCvB-E","0vBghC7BAdrHVAXpE7Ec3BbJ7BNHlCkCpHAPtBHlHNvB3B7CbzDxBhBjBGdsBTkDTND1BEpBsBdWpEkBCuCmCyBBUdBxFGlCKFmBG4CnC0BC0DsCwBjBYxFsBQyB0FYMOvCa-BeSUvBAvFiBeSuEUuBd2CWSBoBLTnCuB5DqFFmCO0B2D2H8BYgC-BAyBRsCBqEOyF"],"t":[["DUBLIN BAY",0.796,0.595,"w"]]},"city_117":{"bg":"sea","bt":"city","l":["ghCghCnrBAAxD-BhLwB_Ce6DsByLwBvOPjEIdNZhBVbtBZ-CzBdf8BtCB_BmEAkBcgBLoCDyDO6IzGAXtBjBffER8BKOhMAAvjCwjCA"],"n":["ghCsNjFhHRrCD1CM3DuFA","ghCy5BVyBLqENyBlLApB3FtC5CZCJoCBoGtHArBThBU3PABXC5C-BhLwB_Ce6DsByLuB3NsE4BoBnBalDEzOHhCxC_F9D5M1ChCiBvBoBSIRyB3JsdAL4DKgEsB6CkEqF","ghCghCvbAiBTsBUuHACnGKnCaBuC6CqB4FmLAOxBMpEWxB","vCvCgSAgGoHwC6DzCuLVsBzBe7BiCrCyHE6EfwHBwFO4BsBmCwBY4BDA8FM6EzGAXtBjBffER8BKOhMA","mevCxB4JHSnBRhBwBhCFvC5D_FnH"],"b":["8N6vBCxDgBvHD5EKnBiCpG8BhC0BdWrBWlC-BnJiCGgCmBWc-D6MyCgGIiCD0OZmDnBoBrE3BN7EIdNZhBVbtBZ-CzBdf8BtCBXsBnB6CAkBcgBN-D3BEvBXrBlCN3B"],"s":["6sB6PdoBCsCBSLAA8CNAL8CZAAwBJJRzCLAZuBCcYUAuBoBuBNqEMYCyBf5BDnBVRHINgEZAAuBLAAuBNAZtBEtBkBvBmB7CX9B7BThB3BS5CaAwBqBWrBErEJ1BjBjCFtDUpBYBwBsBOvBA3CNvEbElBqCZQC5DZtEBzCqCAU4CevBiBTK8BQiBAmCZ0DOmBSLQKEoDVlBLEAgCiBQoBwB","sMwzBN2BZuBY-EIsEpBrBhBIT5CLJD7BO3BatBNpESNyBWYH","ohBkrBHefrC7CAzB7CAZkB5CcbOEcuB0BJMMEsBPsE"],"t":[["OSLOFJORD",0.382,0.876,"w"],["AKERSHUS",0.748,0.356,"n"]]},"city_118":{"bg":"sea","bt":"metro","l":["o1BCT-BXmBbvBNBcsDvBuCrBkB5BkD5BqBpC8EhB0BjBMtCPAYiByBNWpBCkBwBFyBQeuBUfqB7BB9BjBdzBYVaWHnDFTLFlB0BTnBNCb4BOsDhBqBXBhBnBsE0HjBQPJAqBwCCYbMGIuBGAiB5EiCvBqCY8B4BVwBgBSMFOlBjBpFyBA7B1CL9B8BIaWcsBIqCmCoCLsB5BT6CsCO8BH2BRY1BGxBe7BxBjDUbVIrCTAROhB-BaqBQ4BAYhBBJSGsBwDwDa2BOgC9CpEVGAsBQakBQYgDUVPoCoBTEiBJqCJOhBZrC6BRmBWBMuB_C0CdM4BnCNXOVAVhBElBoCvBSb-CrLAD9BO9DLTZqBHmFnBATvBcxFLtCX3BQ6Db-CjByBI-CxTAAvjC62BAF2BNc","uoBonB4DEgCiB8CsDrCFXnBCwCQYuBHbiCfJ1BzClBVRnCPZ","ktBy-BXuC7CAFVgD5EOC","w1B4xBzCuDJJgBxDOJ","u3BsoBjBkELCpBlBCjBiBtCgBH","8xB0fKN8BCkBoCGkCFqBNezBsBDPOrBD1B","slB4fvBCU0BLkBVMzBlBRbRrCCZQN2D6B","87BseLUPVVxBAZITOCWsB","k7BoYfgDVFL3BM3BaTSB","4tB4SEbYRMKIoBEhBSNdNCnB8B9DuBPWQOsB0BZBS5ByBrBwCFiBdLCSJEKoCDmBJONpBE4DTIFWLX","k9BuCBOfYbPVsETQXRDpByC_FON","21BsIqBxBmC5E-B3CAeT2BzCyF3BqB"],"n":["yQvCXWT8EI2CamCD8B5BoGFiFtB6CnB4FbrDXrBjDtDd3BX9CtB9B1BhBvCU7BVAnQ","o1BCrBkDbvBNBcsDvBuCrBkB5BkD5BqBrDwGjBMtCPAYiByBNWpBCkBwBFyBQeuBUfqB7BB9BjBdzBYVaWHnDRZlB0BTnBNCb4BOsDhBqBXBhBnBsE0HzBGAqBwCCYbMGIuBoB5EiCvBqCY8B4BVwBsBMOlBjBpFyBA7B1CL9B8BIaWcsBIqCmCoCLsB5BT6CsCO8BH2BRY1BGxBe7BxBjDUbVIrCTAzBsCqBiDAYhBBJSGsBwDwDoB2D9CpEVGAsBQakBQYgDUVPoCoBTEiBJqCJOhBZrC6BRmBWBMuB9DgD4BnCNXOrBhBElBoCvBSb-CrLAD9BO9DLTZqBHmFnBATvBcxFLtCX3BQ6Db-CjByBI-C3IAN9FnB1FNpFMtBoBrCK5HMrBalBoCfGlCJfgB_E2BxDGhF-BpHZ_CH1CanFqkBJF2BNc","uoBonB4DEgCiB8CsDrCFXnBCwCQYuBHbiCfJ1BzClBVRnCPZ","ktBy-BXuC7CAFVgD5EOC","w1B4xBzCuDJJgBxDOJ","u3BsoBjBkE1BjBCjBiBtCgBH","8xB0fKN8BCkBoCGkCToCzBsBGxD","slB4fvBCU0BLkBVMzBlBRbRrCCZQN2D6B","87BseLUPVVrCITOCWsB","k7BoYfgDVFL3BM3BaTSB","4tB4SEbYRUyBEhBSNdNCnB8B9DuBPWQOsB0BZBS5ByBrBwCFiBdLCSJEGuDJONpBE4DTIFW","k9BuChBmBbPVsETQXRDpByC_FON","21BsIqBxBmC5E-B3CAeT2BzCyF3BqB","vC4N8BWwCT2BiBuB-BY-Ce4BgC8B8B-CmBsEFmCnCgBZmBLsBJ6HnBsCLuBOqFoB2FO-F5KA"],"b":["mPqJNwCPlBnBuBCnFtBAXnBOvCUjBeMCLqB2FEnBOOEqC","whB4hBBmBhBBAQlD3BrCmBfP5BjCEnEPhBDfKzBWcoBHSSXlLIHQlCSEMdaiCBiCf0BAoBOYBQLAEmBeyCYmGUMgBhB","8hB4rBNgEVALlBVAAvC3BFZhBAnB5ByBVJFpBWrBsBpBbxCWnBUNiBkBsCCAOYAA-CKAAuCMA","4gB-MNYfUAmBhBlBLvCtBAV3DxBsCTELnBAvCVALnBhBnBA_EPpBdCCRsBAMSUR0CAKS8BRISVoEXehBFE8BgCqCwBaKwC4BdOe","uBgBJ8BpBgDPOAQN1BPeXOD_IgDA"],"w":["sgBmkBtCAfjBTKnCoENqCG6DN6BLVChDnBpB5CDAWqBYJoBVYVERTeZxBtBIvBhCtBfAduBQYIoBEqDFWX7DhCxCnBxCrBnBxChBQ6EM8BWcAW9FVAXkBJiBlBpBxEiCjBKZH7BXVzBF7CxBtBF5B4BHlCXhBAvR6BCJ1BlBjCJ1BaRShBe-DuB2CaW4BBWkC2DwFUBJrCITuBwDGBBhDR3CO3BpBpGd9CyBxDLgEGwBYUiBiD0B-CWDanBQWPkDRaSkCYeOvBWBwCsBeuESgBQNIrBJ7B-B_GjBpFdrB1D3DjBhCLjBAnBxBAAyBNgBckEIuEvB1GPhBGhCbpBiGALYnBMmBgCwCmCQBHnFcAUgGQoBoBkBGaD-Ce0DZWb8BPwCG0CX4EgB4D4B2CyB4BeQsClBmD2B"],"t":[["MÄLAREN",0.222,0.538,"w"],["BALTIC SEA",0.851,0.769,"w"]]},"city_119":{"bg":"sea","bt":"metro","l":["ghCghCvKA7BzFRlEU_EuB9CuDvEkBlDSnEJhDtB7CXvC5BKNhDnBEdTRpCUFOVKnDT5G3BhD_B9BtBpDRtCDjCsSA","-nB4uB3ByD1BuBrBsChBQhB9CXnEAvDS_B6BtDsB5FWxB","vCigByB7FT1DQhEavDYrB6BdcbatElC5J2CA2BiCJyEIgCasCeyEcwGEiGnBqD5BlBbIXsE3BgDTmCgBMuBlBmBjCEvCaRaOWqBOgCxBdFMKuBYiB2BoBOnDkB_EGtDhCjRAxFZzGgYA4BmFkBuIqBgFX2KYmDhBuC_B8G7BqCZ4DjBWhChCfBzD2DjE2HvCkJCS3SA"],"n":["ghCghCvKA7BzFRlEU_EuB9CuDvEkBlDSnEJhDtB7CXvC5BKNhDnBEdTRpCiBbKnDT5G3BhD_B9BtBpDVxEsSA"],"b":["skBgehBuC_B8G7BqCZ4DjBWhChCfBzD2DjE2HvCkJCSlCAJnCEhCkB4BA3BQAEfDlEkB3BA1BSASnF0BAkB1BVnCff3CHTkBUyDAoCjKzJblDMjBEvCaRaOWqBOgCxBdFMKuBYiB2BoBOnDejEsCCWhBiBpDWZiBO-BqCuBYKNYhCCdThBCVSARvDXcHHD7FgCY-BXC8CRuDBsCafyCOiBjBA3B6BIUXK_CAtD2BAL_DMnBqBgBKYWwDI2E6BuBL6G","ghCq1BJ1FLXTFP0DNYJsCtBwFrBlBpCQpBfI8DoCyCCqBtCADZPafA7BzFRlEU_EuB9CuDvEkBlDSnEJhDtB7CXvC5BKNhDPCS3DhBtJIrCmB-CgBmBmByEcTYhISKS-EOGmB9BkB4BHsCPKtBd1B2BEyFDuBRASmFQOoCNiByDUDQrBUxFWf","giB8C3D0CbmC1BmGhBAAuDjBAR1BjBAV1CvBxCC5BiBtDMnCG_CiBUyB6CoBCWhCC5DoEA","-nB4uBVsBLbpDlBvC3CZgEArDS_B6BtDsB5FWxB"],"s":["oYouBtBsBjE2HvCkJCS3SAA9gByB3F-BHYhBaMsC0CXsE3BgDTmCgBMuBlBmBjCEvCaRaOWqBOgCxBdFMKuBuCqCyBnIGtDd5H6BA4C4E0DkBVmBCawByCFW5E6FO0BFyCMsDwBmBgBBehBUauBL6BM","-nB4uB3ByD1BuBrBsChBQhB9CXnEAvDS_B6BtDsB5FWxB","xBwWqBxHYrB2C5BatElC5J2CA2BiCJyEIgCasCeyEcwGEiGnBqD5BlBbIlD_CXiB9BI","mIvCgYA4BmFkBuIqBgFX2KYmDhBuC_B8G7BqCZ4DjBWhChCfBlCqCjC7B5BLtBMTZdiBfCvBlBLrDGxCNzB6E5FGVvBxCBZWlBzDjB3C3E5BAjBpJAxF"],"t":[["ØRESUND",0.692,0.351,"w"],["SWEDEN (SE)",0.883,0.701,"n"]]},"city_120":{"bg":"sea","bt":"city","l":["ghCghClCAd1CGnBBzBL5DsDIAvC_CnChCgBxC2EAiBiC0BiByBQuCZZ7BP7BOjBaTyBt2BAlB1CUzBa_FMpB6BAIRF1BLAdkBZLbjBVjCHhDYvEBjIIrBe5BUMoBwCsB4BkB-CgBgESoETAW4BgBSgEMeNUjBNnBIpBiB9BSP-BT-BpCkCqCiBVgChDsDlBkBrBe3CUkBQjBAfVpBfnBfRVYOzCgBpBkBFaYjBoBYW0BBWTAnBZAajBvClErBnBtBFoB1BkGgCY-BoBqBUDUlBbCZlBkBnCZjBiBVuBasBBcpDtBuBXEJhBI_B-BjCZdnBHnBMbaI5CNnB_BHVWJaxBRoB7BMpBFtCoC7C0dA"],"n":["ghCghClCAd1CE7CL5DsDIAvC_CnChCgBxC2EAiBiC0BiByBQuCZZ7BP7BOjBaTyB7VAkKvU8BBS7D-BxEoFpSUjETrGWzDQvBwCxE4IA","lBytBYvEBjIIrBe5BUMoBwCsB4BkC-GSoETAW4BgBSgEMeNUjBNnBIpBiB9BwCjB-BpCkCqCiBVgChD0D-GyJdgGmBjKwUxgBAlB1CUzBa_FMpB6BAIRF1BpBkB1BvBVjC","4XqlBsDlBkBrBe3CMeQFI3BVpB_B5BVYOzCgBpBkBFaYjBoBYWaGwBbAnBZAajBvClErBnBtBFoB1BkGgCY-BoBqBUDUlBbCZlBkBnCZjBiBVuBasBBcpDtBuBXEJhBI_B-BjCZdnBHnBMbaI5CNnBZLxBKTqBxBRoB7BMpBFtCYf2FJ8EiDO4L_BoRtH0F5DiHnEO"],"b":["o4BvCvCyEPwBV0DUsGTkEnFqS9ByER8D7BC_FlBpFQ6DhHuHzFgCnRN3L7EhD1FKwB7B"],"s":["qnBoYrB2D5BAd6BpBArB2D_BKPbK7BTjBSzCqBDWTAnBZAajBnBjCe_DsCaY-BoBqBUDUlBbCZlBkBnCZjBiBVgCsG","Y4tBClDiCvJiBqBkB-CgBgESoETAMgBPqB7B-BHyBZKBUDlBZOAtBTX","mtBqNd9BNCbwFxBGJ0BlCrCmBBcpDtBuBXEJhBI_B-BjCZdzBDEnCIHsEBYSSuBA8BOA"],"t":[["FAXAFLÓI BAY",0.278,0.212,"w"]]},"city_131":{"bg":"sea","bt":"metro","l":["vCvC-1BAjCkEd0CLgDLW1BELwBF4DiBmCQkC5EG9BqBrCDLjCApB2BhHJlCTZ4B_HtBAzC0MnEoPlBwIlBoCzBmCnB-CPuCtCyBZFI9BqC3HNhCfsC1BuGXIhCmCrBwCN-GNoD9BwBZ6BBuE1QA","ufskBMhFUnEwEnQa5DWOE8BxB6FDsCQ4C3CqJHsE","ghCy3BnCmBSvC2Bd","8cm0BtD-HnCyDfJtB0B_EADrCUtB4B_BWhEOjHuBvCoBgB-BWgD1CQEM6BHUG4B","ghCiuBpBM1E8D5BkCZLSbCvBbpB_BYhB8BCuCwJKNuB7IKlDPhBTlDe9I8GAnCyKpHwB_CFZ7BtCnC3B3CuBzB2CByBUoCOiDfaNhB_BBNgBTQpDcjBFRtBaVGfPnB3BrBXpCKlDc1BYxCFjCoB_CgChCYzCEhD8B9EyBxCwBuBmBLWgB2CvDiDcyBuDQpDfhDU3DkBH4B8EabO9BH9BpC1BE3Ba9BiBDmC2BUgDasCSjBRhGwBnF4EvC0BHAyDPUQgB"],"n":["uzBvCjCkEd0CLgDLW1BELwBF4DiBmCQkC5EG9BqBrCDLtD2BhHJlCTZ4B_H","ufskBgBpJwEnQa5DWOE8BxB6FDsCQ4C3CqJHsE","ghCy3BnCmBSvC2Bd","8cm0BtD-HnCyDfJtB0B_EADrCUtB4B_BWhEOjHuBvCmD2BgD1CQEM6BHUG4B","ghCiuBpBM1E8D5BkCZLSbCvBbpB_BYhB8BCuCwJKNuB7IKlDPhBTlDe9I8GAnCyKpHwB_CFZ7BtCnC3B3CuBzB2CByBiBqFfaNhB_BBhBwBpDcjBFRtBaVGfPnB3BrBXpCKlD0BnEFjCoB_CgChCYzCEhD8B9EyBxCwBuBmBLWgB2CvDiDcyBuDQpDfhDU3DkBH4B8EabO9BH9BpC1BE3Ba9BiBDmC2BuBsFSjBRhGwBnF4EvC0BHAyDPUQgB","vCvCgpBAzC0MnEoPlBwI5CuEnB-CPuCtCyBZFI9BqC3HNhCfsC1BuG5CuCrBwCbmK9BwBZ6BBuE1QA"],"b":["wmBvCzC0MnEoPlBwIlBoCzBmCnB-CPuCtCyBZFI9BqC3HNhCfsC1BuGXIhCmCrBwCN-GNoD9BwBZ6BBuE1QAApYOZsCnCsBlEGpBDxCNjCXzBhD7CAlYoBOyB8BYD0B3B2EAgB1B","ghCiuBpBM1E8D5BkCZLSbCvBbpB_BYhB8BCuCwJKNuB7IKlDPhBTlDe9I8GAnCyKpHwB_CFZ7BtCnC3B3CuBzB2CByBUoCOiDfaNhB_BBNgBTQpDcjBFRtBaVGfPnB3BrBXpCKlDc1BYxCFjCoB_CgChCYzCEhD8B9EyBxCwBuBmBLWgB2CvDiDcyBuDQpDfhDU3DkBH4B8EabO9BH9BpC1BE3Ba9BiBDmC2BUgDasCSjBRhGuB_EyEsJOVIrBCtDkBJ","uzBvCjCkEd0CLgDLW1BELwBF4DiBmCQkC5EG9BqBrCDLtD2BhHJlCTZ4B_H","8cm0BtD-HnCyDfJtB0B_EADrCUtB4B_BWhEOjHuBvCoBgB-BWgD1CQEM6BHUG4B"],"t":[["NEW JERSEY",0.229,0.422,"n"],["ATLANTIC",0.749,0.921,"w"]]},"city_37":{"bg":"land","bt":"metro","b":["ghC4ER0BEyBlDkCnBM9DVZMhBpEFpDCrD4BiB6BhBeEanBsCyC2CVOM","0ComBUrCuBXyBQkBmBZiDlBYrBZ","m1BsM3BiCjBQrBDfevByEvD-DnEmHhD2D5BuD_DfnBQ_BoGrDqCfuBT0BZsIrC-GjGAFlCmBtBsCrEN3B9BxCzB9EXZG5CuBhDG5CNjCnChBbjBAvGIpCepB4BA4BxCULU-CmBtB0ByBYDcjBKvCAxG0BkBUNsBpE2CRSbKyBaUItBHlBJHK1BgBnCO7BoBUsB6DesBmBPanBgBhEMIa0CYBejBcqBgBDMyBB6DI8BSACuBSAAwBkBQCe4B9CU7CmBAA7CSAAvBUASpE6BuBA8CmBAAuBSA"],"w":["ghCghCzuBAsC9GarI0BhDsDpCgCnGoBPgEe6BrDiD1DoElHwD9DgBvDiB5B6BBkBRuD_DqBV-DW8ExC"],"t":[["LAKE ONTARIO",0.619,0.855,"w"],["ONTARIO",0.124,0.167,"n"]]},"city_38":{"bg":"sea","bt":"metro","l":["ghCghCtUAZ7BCpDW5CF9BdhB1BLhDgBvF-FjB6CG0B9DAJpBhBtCfnBHpBcxC2D1FuBlDejF3CmE7CoC_CC_CzCAnBYjCJzHO7CqBZwBcsB4BNlClC9CrCtC3BtCVvE-Bb8CQoCTpB1DQxBiBDUYO-BgBiBoBAkBhBOqBYnBkBJoBOgBkBkDgB0CnDgCnG2BhLvBAnDwMzFwD_MzGjBD7CwBblFXnBWpCwB_BhRAtBetBHBVwjCA","kGkGI5DQvCoBpCoFAP4BAOICVkDxB-D3BsBjCJVP"],"b":["y2B0UXwDnBoCnDuCMuBaQ6BEXmKNgB5BiBtBkDjDeL2BLM3BLVVRfXhEVLzBSXFXhEvBArBjEbA_B8CjCuJzBqB_CC_CzCAnBYjCJzHO7CqBZwBcsB4BNlClC9C3B3BwBzHwCfT3BgCbegBoBAkBhBOqBYnBkBJoBOgBkBkDgBYboCuDgCtB-D9F0DdIEI0DuC-CUuB","ugC8epFACqDsBwDCsD3BCxClC3BEA1BatCwBhCbzEEvBUL2BUWHpB1FStCewBqB0GkBKuBPiBW","i1BozBC9CKxB-BzBY_BoBMqByBe0CIyD","8hBwNrJ5EDrCyHAc8B"],"t":[["SALISH SEA",0.152,0.589,"w"]]},"city_27":{"bg":"sea","bt":"metro","l":["vCvCwrBAGqCiBpCwBA1BqIJwEc6CR0EJiGZSzBFb-BL8BCwBOegBKUZQ9BO8BD-ClBmGQiCdgEjBgDhDjGnBULoDX6BnBMtCLX8B-BamB2BKDY9ByEcBmCJenDBVkBfmDZSWQwBAOOAwBPqBzBwC_hBA"],"b":["nBgLGhDsBrBeNoBKuEsEeD2B7BG1ByBfOlBeE4BqBcC0GpEyCFJsGM0CyBXoBnCUlDQpBgBAYgGfapBAnBWEwBgCwBAyBuBAAwBWAAwB6CvBUjBQE4BwCYnBBlCT_BZRGbIDKgBiBJuC3CHbDnCEvCQzB8C7BlBwFJwEc6CR0EJiGZSzBFb-BL8BCwBOegBKUZQ9BO8BD-ClBmGQiCdgEjBgDhDjGnBULoDX6BnBMtCLX8B-BamB2BKDY9ByEcBmCJenDBVkBR8BlDzBxDrDfFBxBSvBetBhB7CvBdrCXJrBND3E-ELiCnBSHkCDmFJ4BtByBVAAwBxDwBX_CRVDrCdHPnBjBFtByBfEIxCiC1BDpD2BHqBWayBOyCSLElBkB7CLjDSb4B5EaxDJrEtBvBK5BmBvCB3BtBvEVBpBsBZGVvBXAAvBjBEpBrB3BoCvBfA_CjBnC"],"t":[["TASMAN SEA",0.786,0.586,"w"]]},"city_126":{"bg":"sea","bt":"metro","l":["ghC2T5DuB1BNlDlCUpB3B7CZJfyBXQJhCG9CUjC0EAaeW4BaauB1BwDrF","ghCghCzvBAN3DqBHmCemD1BkBWawBF6BJYyOAYhB-BJWsBiEANrBE7B_D7CvBpCnBaXnCnB7F_BoEjB1BF7DelCcNenBa3BK9BhFzBpFQzCsBjC6CVkCbkGX6BTC7BhDjBiD1B2C5BkBzBtBbhDlD5T3BrQvB3HvDtL8fAiEmW3BbfzBjBVhCgCVbHhBM5CvBTjB3EjBA5CyCnBwBpBwCAmBwDTsBUzCgEOsB0BgCAsIMsCeeWbGpGQqBsBzD8BpCmBL2DuB-EA2BgCHoFZiCXkBLyBKqDcuDSFY9BkC_SSA2BmIUgEDwE6BZgCDepBnBnEJ7C6BZwCQ2BmBegEb-HgBgDmBS8B3BqBZyB9B"],"b":["-iBkQDmBlBZhCgCVbHhBM5CvBTjB3EjBAnBkBblCH5BO_B2B9BOvBQLwDAFwBiBqCD6BX2CAqBQgCuCmD","8wBu7BH8BxB2DNrBE7B_D7CvBpCnBaXnCnB7F_BoEjB1BF7DelCcNenBa3BK9BhFzBpFQzCsBXgBZ9CNNRxB_BzBNdpBtERzFsBhHyBoCiCiH0BoCaFCwDMqCegBWbGpGQqBsBzD8BpCmBL2DuB-EA2BgCHoFZiCXkBLyBKqDcuDSFY9BuBzMciDceJY1B-PAgCW4DqB6C"],"t":[["HAURAKI GULF",0.802,0.166,"w"],["TASMAN",0.173,0.75,"w"]]},"city_130":{"bg":"sea","bt":"city","l":["ghCghCl9BAgDhDPrD6CfMQqGjN0ItTOzCBpCyBxCsBMoBmDOoCLmChBgDqCnBO9CTzD9B7GQtBwC7EYRoBELhCC_BQzBgBhBcqB2BxCahCobA"],"n":["ghCghCtJAXhEaxC-BtDQhDtChShBrDpBvC_FlH_BnD1C5CjCnExDiCtCItErCmBrCYRoBELhCC_BQzBgBhBcqB2BxCahC-BAmDsC-CkBkHWiBbgBpDgKA","g3BvCfqDhBcjHV9CjBlDrC"],"b":["i6B-0BPgC9BuDZyCYiE3zBAgDhDPrD6CfMQqGjN0ItTOzCBpCyBxCsBMoBmDOoCLmChBgDqCnBO9CTzD9B7G6B9DuEsCuCHyDhCkCoE2C6CgCoDgGmHqBwCiBsD"],"s":["8rBvCbiDhBHxBtBjBFQsDPuJpBD5B9BxBIRkEsB8GEuFpCwBxCgEhC2BJrD_EuC7CoGlB4D9B4CtBF0ItTOzCBpCyBxCsBMoBmDOoCLmChBgDqCnBO9CTzD9B7GgDpGYRoBELhCC_BQzBgBhBcqB2BxCahC"],"t":[["PERSIAN GULF",0.122,0.184,"w"],["SHARJAH",0.797,0.158,"n"]]},"city_158":{"bg":"sea","bt":"country","l":["s2BiwBpD-FXOHZCpBTdvDmBlCwCjBCRNb1CxD5ChBpDAnBtBiCWwB_CMCTONRbjBCJnEqChCKlBjCpCJSH2BTRd_BA6BOkCJOnCpDSmC2CwELkCpBe7GuCJHlBpBrBnIzB9DpBlBLzDN9BhC7CZrCD3GPlBhDzEiDpBoGDcNkBOStCsDpEBZmBhEUd2HACwBUSCmBSmBJwC8B-DQsCYYMsCSHYQmBgDAkDRBLaSiGwBgBoBqDiBWGgBWQmB3CjBnBExBaT4BMcNGiBhB8BFuCE-BmBqBe0BImBJyBIyBYkC"],"b":["s2BiwBpD-FXOHZCpBTdvDmBlCwCjBCRNb1CxD5ChBpDAnBtBiCWwB_CMCTONRbjBCJnEqChCKlBjCpCJSH2BTRd_BA6BOkCJOnCpDSmC2CwELkCpBe7GuCJHlBpBrBnIzB9DpBlBLzDN9BhC7CZrCD3GPlBhDzEiDpBoGDcNkBOStCsDpEBZmBhEUd2HACwBUSCmBSmBJwC8B-DQsCYYMsCSHYQmBgDAkDRBLaSiGwBgBoBqDiBWGgBWQmB3CjBnBExBaT4BMcNGiBhB8BFuCE-BmBqBe0BImBJyBIyBYkC"],"s":["sxBuzBrDkBlCwCjBCRNb1CxD5ChBpDAnBtBiCWwB_CMQhBRbjBCJnEqChCKlBjCpCRoCTRd9BAdGHaeWxCwCqBgF0ISCuBpBY4BU2DSqBiBUsDhCmBIcqBFuB"],"t":[["PACIFIC OCEAN",0.122,0.783,"w"],["OʻAHU",0.443,0.326,"c"]]}};
+
+  const _MINIMAP_B64_LUT = (() => {
+    const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    const lut = new Int8Array(128).fill(-1);
+    for (let i = 0; i < alpha.length; i++) lut[alpha.charCodeAt(i)] = i;
+    return lut;
+  })();
+
+  function decodeMinimapRing(enc) {
+    const vals = [];
+    const n = enc.length;
+    let idx = 0;
+    while (idx < n) {
+      let shift = 0;
+      let u = 0;
+      while (idx < n) {
+        const c = _MINIMAP_B64_LUT[enc.charCodeAt(idx++)];
+        u |= (c & 31) << shift;
+        shift += 5;
+        if (!(c & 32)) break;
+      }
+      vals.push((u & 1) ? -((u + 1) >> 1) : (u >> 1));
+    }
+    const count = vals.length >> 1;
+    const pts = new Float32Array(count * 2);
+    let px = 0, py = 0;
+    for (let i = 0; i < count; i++) {
+      px += vals[i * 2];
+      py += vals[i * 2 + 1];
+      pts[i * 2] = px * 0.001;
+      pts[i * 2 + 1] = py * 0.001;
+    }
+    return { pts, count };
+  }
+
+  const _MINIMAP_GEO_CACHE = {};
+  function getDecodedMinimapGeo(regionKey) {
+    if (_MINIMAP_GEO_CACHE[regionKey]) return _MINIMAP_GEO_CACHE[regionKey];
+    const raw = MINIMAP_GEO_ATLAS_PACKED[regionKey];
+    if (!raw) return null;
+    const decList = (arr) => (Array.isArray(arr) ? arr.map(decodeMinimapRing).filter((r) => r.count >= 3) : []);
+    const decoded = {
+      bg: raw.bg || "land",
+      bt: raw.bt || "metro",
+      lands: decList(raw.l),
+      neighbors: decList(raw.n),
+      borders: decList(raw.b),
+      subs: decList(raw.s),
+      lakes: decList(raw.w),
+      tags: Array.isArray(raw.t) ? raw.t : []
+    };
+    _MINIMAP_GEO_CACHE[regionKey] = decoded;
+    return decoded;
+  }
+
+  // Shared Satellite-Atlas Real-Geography Minimap Base Renderer (Bathymetry + 10m Coastlines + Neighbors + Official City/Metro/Country Borders + Sub-Districts + Lakes!)
+  function drawMinimapRealGeoLayer(ctx, regionKey, opts) {
+    const Z = window.ZCR;
+    const geo = getDecodedMinimapGeo(regionKey);
+    if (!geo) return false;
+    const { mapX, mapY, mapW, mapH } = opts;
+    const isDesert = opts.landTint === "#c2a56c" || regionKey === "city_130";
+    const isSwiss = regionKey === "switzerland";
+
+    const traceNormRing = (r) => {
+      const p = r.pts;
+      const n = r.count;
+      ctx.moveTo(mapX + p[0] * mapW, mapY + p[1] * mapH);
+      for (let i = 1; i < n; i++) {
+        ctx.lineTo(mapX + p[i * 2] * mapW, mapY + p[i * 2 + 1] * mapH);
+      }
+      ctx.closePath();
+    };
+
+    const traceRingList = (list) => {
+      ctx.beginPath();
+      for (let i = 0; i < list.length; i++) traceNormRing(list[i]);
+    };
+
+    // 1. Deep Bathymetric Ocean OR Muted Exterior Territory Backdrop
+    const bgGrad = ctx.createLinearGradient(mapX, mapY, mapX, mapY + mapH);
+    if (geo.bg === "sea") {
+      bgGrad.addColorStop(0, "#051d36");
+      bgGrad.addColorStop(0.5, "#0a3357");
+      bgGrad.addColorStop(1, "#06213c");
+    } else if (isSwiss) {
+      bgGrad.addColorStop(0, "#121e2b");
+      bgGrad.addColorStop(1, "#0e1824");
+    } else if (isDesert) {
+      bgGrad.addColorStop(0, "#3d3525");
+      bgGrad.addColorStop(1, "#332c1f");
+    } else {
+      bgGrad.addColorStop(0, "#14261f");
+      bgGrad.addColorStop(1, "#182e25");
+    }
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(mapX, mapY, mapW, mapH);
+
+    // 2. Coastal Bathymetry Continental-Shelf Turquoise Glow + Real 10m Coastline Landmasses
+    if (geo.lands.length > 0) {
+      ctx.save();
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      traceRingList(geo.lands);
+      ctx.strokeStyle = "rgba(34, 211, 238, 0.22)";
+      ctx.lineWidth = 4.5;
+      ctx.stroke();
+
+      ctx.fillStyle = isDesert ? "#4d422e" : "#1c3f2e";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.50)";
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3. Neighboring Countries / Provinces / States Outside the City or Country Border
+    if (geo.neighbors.length > 0) {
+      ctx.save();
+      ctx.lineJoin = "round";
+      traceRingList(geo.neighbors);
+      ctx.fillStyle = isSwiss
+        ? "rgba(26, 40, 52, 0.78)"
+        : isDesert
+        ? "rgba(62, 53, 37, 0.65)"
+        : "rgba(22, 46, 37, 0.62)";
+      ctx.fill();
+      ctx.strokeStyle = isSwiss ? "rgba(148, 184, 212, 0.44)" : "rgba(148, 198, 218, 0.36)";
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 4. Primary Official City / Metropolitan / Country Territory Fill (+ Optional Clipped Relief/Lakes!)
+    if (geo.borders.length > 0) {
+      ctx.save();
+      ctx.lineJoin = "round";
+      traceRingList(geo.borders);
+      ctx.fillStyle = isSwiss
+        ? "#1f5434"
+        : isDesert
+        ? "#69583b"
+        : geo.bt === "country"
+        ? "#225c3e"
+        : geo.bt === "city"
+        ? "#245a3d"
+        : "#26593e";
+      ctx.fill();
+
+      if (typeof opts.extraClipDraw === "function") {
+        ctx.save();
+        traceRingList(geo.borders);
+        ctx.clip();
+        opts.extraClipDraw();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // 5. Inner Administrative Sub-Divisions (26 Real Swiss Cantons, 33 London Boroughs, 18 HK Districts, Ville de Paris, Urban Cores!)
+    if (geo.subs.length > 0) {
+      ctx.save();
+      ctx.lineJoin = "round";
+      traceRingList(geo.subs);
+      if (geo.bt === "city" && regionKey !== "city_36" && regionKey !== "city_21") {
+        ctx.fillStyle = "rgba(52, 211, 153, 0.14)";
+        ctx.fill();
+      }
+      ctx.strokeStyle = isSwiss
+        ? "rgba(248, 250, 252, 0.30)"
+        : regionKey === "city_21"
+        ? "rgba(253, 224, 71, 0.72)"
+        : "rgba(226, 232, 240, 0.30)";
+      ctx.lineWidth = regionKey === "city_21" ? 1.05 : 0.72;
+      if (regionKey !== "city_21") ctx.setLineDash([2.3, 1.8]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    // 6. Real Natural Earth 10m Inland Lakes (Lake Geneva, Bodensee, Lake Ontario, Lake Mälaren, Biwa Ko, Tai Hu, IJsselmeer!)
+    if (geo.lakes.length > 0) {
+      ctx.save();
+      ctx.lineJoin = "round";
+      traceRingList(geo.lakes);
+      ctx.fillStyle = "#083459";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.58)";
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 7. Luminous Official Primary Border Outline (Country = Crimson-White / Cyan-Sky, City = Gold-Ivory, Metro = Emerald-Mint!)
+    if (geo.borders.length > 0 && !opts.skipBorderStroke) {
+      ctx.save();
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      traceRingList(geo.borders);
+      if (isSwiss) {
+        ctx.strokeStyle = "rgba(239, 68, 68, 0.78)";
+        ctx.lineWidth = 2.7;
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(248, 250, 252, 0.94)";
+        ctx.lineWidth = 1.05;
+        ctx.stroke();
+      } else if (geo.bt === "country") {
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.48)";
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(224, 242, 254, 0.92)";
+        ctx.lineWidth = 1.15;
+        ctx.stroke();
+      } else if (geo.bt === "city") {
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.40)";
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(254, 249, 195, 0.90)";
+        ctx.lineWidth = 1.15;
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = "rgba(52, 211, 153, 0.36)";
+        ctx.lineWidth = 2.3;
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(167, 243, 208, 0.86)";
+        ctx.lineWidth = 1.05;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 8. Crisp Micro-Context Tags (Neighboring Countries/Provinces & Seas/Lakes)
+    if (geo.tags.length > 0 && !opts.skipTags && Z && Z.drawCrispText) {
+      for (let i = 0; i < geo.tags.length; i++) {
+        const [txt, u, v, kind] = geo.tags[i];
+        const tx = mapX + u * mapW;
+        const ty = mapY + v * mapH;
+        Z.drawCrispText(ctx, txt, tx, ty, {
+          size: kind === "w" ? 5.6 : 5.5,
+          align: "center",
+          family: Z.FONT_MONO,
+          color: kind === "w"
+            ? "rgba(186, 230, 253, 0.84)"
+            : kind === "c"
+            ? "rgba(254, 240, 138, 0.85)"
+            : "rgba(203, 213, 225, 0.64)",
+          outline: "rgba(6, 14, 24, 0.80)",
+          outlineWidth: 1.5
+        });
+      }
+    }
+    return true;
+  }
+
+  // --- YANGTZE RIVER DELTA (SHANGHAI / HANGZHOU / NINGBO) 3-CITY SPLIT MINIMAP METADATA & BORDER DETECTION ---
+  const YRD_CITY_MINIMAP_META = {
+    SH: {
+      key: "SH",
+      geoKey: "city_24_sh",
+      title: "SHANGHAI",
+      titleZh: "上海",
+      fullLabel: "SHANGHAI • 上海",
+      borderColor: "#38bdf8",
+      c0: -0.65, c1: 11.85, r0: -1.10, r1: 7.85
+    },
+    HZ: {
+      key: "HZ",
+      geoKey: "city_24_hz",
+      title: "HANGZHOU",
+      titleZh: "杭州",
+      fullLabel: "HANGZHOU • 杭州",
+      borderColor: "#34d399",
+      c0: -0.55, c1: 5.95, r0: 9.45, r1: 14.05
+    },
+    NB: {
+      key: "NB",
+      geoKey: "city_24_nb",
+      title: "NINGBO",
+      titleZh: "宁波",
+      fullLabel: "NINGBO • 宁波",
+      borderColor: "#fb923c",
+      c0: 7.35, c1: 14.35, r0: 10.10, r1: 17.20
+    }
+  };
+
+  function getYrdActiveCityKey(wx, wz, exactDist) {
+    const sub = exactDist && exactDist.subDistrict ? exactDist.subDistrict : null;
+    if (sub) {
+      if (sub.metroRegion === "NB" || sub.id === "yuyao_north") return "NB";
+      if (
+        sub.metroRegion === "HZ" ||
+        sub.id === "haining_west" ||
+        sub.id === "tongxiang" ||
+        sub.id === "shaoxing_north" ||
+        sub.id === "shaoxing_east"
+      ) {
+        return "HZ";
+      }
+      if (
+        sub.metroRegion === "SH" ||
+        sub.id === "jinshan_north" ||
+        sub.id === "jiashan_south" ||
+        sub.id === "jiaxing_south"
+      ) {
+        return "SH";
+      }
+    }
+    const col = Number.isFinite(wx) ? wx / TILE_W : 5;
+    const row = Number.isFinite(wz) ? wz / TILE_H : 3;
+    if (col >= 7.35 && row >= 9.6) return "NB";
+    if (row >= 9.6) return "HZ";
+    return "SH";
+  }
+
   // --- LIVE GEOGRAPHICALLY ACCURATE OPEN-WORLD MINIMAP (SWITZERLAND 91-HUB MAP + SF BAY AREA & SILICON VALLEY MAP!) ---
   function drawOpenWorldMinimap(ctx, zones, gameEnv, time) {
     if (ACTIVE_WORLD && ACTIVE_WORLD.isSpecialArena) {
@@ -19711,19 +21209,39 @@
     const mapH = boxH - 28;
     const isShanghai = Boolean(ACTIVE_WORLD && ACTIVE_WORLD.isShanghaiMetro);
     const isMultiCity = Boolean(ACTIVE_WORLD && (ACTIVE_WORLD.isShanghaiMetro || ACTIVE_WORLD.isMultiDistrictCity));
-    const toMx = isShanghai
-      ? (wx) => mapX + Math.max(4, Math.min(mapW - 4, (0.05 + 0.90 * (wx / WORLD_W)) * mapW))
+    const exactPlayerDist = isMultiCity
+      ? getExactCityCellAt(gameEnv.player.x, gameEnv.player.z) || getDistrictAt(gameEnv.player.x, gameEnv.player.z)
+      : null;
+    const yrdCity = isShanghai ? getYrdActiveCityKey(gameEnv.player.x, gameEnv.player.z, exactPlayerDist) : null;
+    const yrdMeta = yrdCity ? YRD_CITY_MINIMAP_META[yrdCity] : null;
+    const viewMinX = yrdMeta ? yrdMeta.c0 * TILE_W : 0;
+    const viewMaxX = yrdMeta ? yrdMeta.c1 * TILE_W : WORLD_W;
+    const viewMinZ = yrdMeta ? yrdMeta.r0 * TILE_H : 0;
+    const viewMaxZ = yrdMeta ? yrdMeta.r1 * TILE_H : WORLD_H;
+
+    const toMx = yrdMeta
+      ? (wx) => mapX + ((wx - viewMinX) / Math.max(1, viewMaxX - viewMinX)) * mapW
       : isMultiCity
       ? (wx) => mapX + Math.max(6, Math.min(mapW - 6, (0.04 + 0.92 * (wx / WORLD_W)) * mapW))
       : (wx) => mapX + Math.max(2, Math.min(mapW - 2, (wx / WORLD_W) * mapW));
-    const toMy = isShanghai
-      ? (wz) => mapY + Math.max(4, Math.min(mapH - 4, (0.09 + 0.86 * (wz / WORLD_H)) * mapH))
+    const toMy = yrdMeta
+      ? (wz) => mapY + ((wz - viewMinZ) / Math.max(1, viewMaxZ - viewMinZ)) * mapH
       : isMultiCity
       ? (wz) => mapY + Math.max(6, Math.min(mapH - 6, (0.06 + 0.88 * (wz / WORLD_H)) * mapH))
       : (wz) => mapY + Math.max(2, Math.min(mapH - 2, (wz / WORLD_H) * mapH));
 
     ctx.save();
-    Z.drawRoundedBox(ctx, bx, by, boxW, boxH, 9, "rgba(9, 13, 22, 0.90)", wcMap ? "#38bdf8" : isBay ? "#0284c7" : "#ca8a04", 2.2);
+    Z.drawRoundedBox(
+      ctx,
+      bx,
+      by,
+      boxW,
+      boxH,
+      9,
+      "rgba(9, 13, 22, 0.90)",
+      yrdMeta ? yrdMeta.borderColor : wcMap ? "#38bdf8" : isBay ? "#0284c7" : "#ca8a04",
+      2.2
+    );
     Z.drawRoundedBox(ctx, bx + 2, by + 2, boxW - 4, 17, 6, "rgba(30, 41, 59, 0.96)", null, 0);
     const loc = Z.locText || ((o) => (o && o.en) || "");
     const curZoneObj = zones[gameEnv.zoneIndex];
@@ -19734,19 +21252,17 @@
       : "SWITZERLAND";
     const isIso = !Z.isTrueIsoView || Z.isTrueIsoView();
     const viewTag = isIso ? "3D [0]" : "2.5D [0]";
-    const exactPlayerDist = isMultiCity
-      ? getExactCityCellAt(gameEnv.player.x, gameEnv.player.z) || getDistrictAt(gameEnv.player.x, gameEnv.player.z)
-      : null;
     const shHeaderSub =
       isMultiCity && exactPlayerDist && exactPlayerDist.subDistrict
         ? exactPlayerDist.subDistrict.shortLabel
         : wcMap
         ? wcMap.mapSub.split("•")[0].trim()
         : "";
+    const activeHeaderCityName = yrdMeta ? yrdMeta.title : wcMap ? wcMap.cityName : "";
     Z.drawCrispText(
       ctx,
       wcMap
-        ? `${wcMap.flag} ${wcMap.cityName} • ${shHeaderSub} • ${viewTag}`
+        ? `${wcMap.flag} ${activeHeaderCityName} • ${shHeaderSub} • ${viewTag}`
         : isBay
         ? loc({
             en: `🇺🇸 ${curCityTag} • SF BAY AREA • ${viewTag}`,
@@ -19763,74 +21279,21 @@
       { size: 10.0, align: "center", family: Z.FONT_MONO, color: isIso ? "#fde047" : "#93c5fd", outline: null }
     );
 
-    if (isShanghai) {
-      // === TRUE-GEOGRAPHY YANGTZE RIVER DELTA (长三角 • 沪杭甬: 上海 + 杭州 + 宁波) SILHOUETTE MINIMAP! ===
-      // North: Shanghai (崇明岛 + 黄浦江 + 4 Rings + 申字形 + 22 Metro Lines + 7 HSR)
-      // Middle: Hangzhou Bay (杭州湾) + 36 km Hangzhou Bay Cross-Sea Bridge (杭州湾跨海大桥)
-      // Southwest: Hangzhou (西湖 + 钱塘江 + 13 Metro Lines + 阿里/DeepSeek/网易 + HGH)
-      // Southeast: Ningbo (三江口 + 东钱湖 + 9 Metro Lines + 舟山港 + NGB)
-      // Intercity Spine: 沪杭高铁 (9站) & 杭甬高铁 (7站)!
-      Z.drawRoundedBox(ctx, mapX, mapY, mapW, mapH, 5, "#0c4a6e", "#38bdf8", 1.2);
+    if (isShanghai && yrdMeta) {
+      // === SPLIT INDIVIDUAL CITY MINIMAPS FOR SHANGHAI (上海), HANGZHOU (杭州), AND NINGBO (宁波)! ===
+      // Each city shows ONLY its own 10m real coastline/border, rivers/lakes, ring expressways, local metro lines, and hubs!
+      // Automatically switches when crossing borders or arriving via intercity HSR / Long-Distance Coach!
+      Z.drawRoundedBox(ctx, mapX, mapY, mapW, mapH, 5, "#0c4a6e", yrdMeta.borderColor, 1.2);
       ctx.save();
       ctx.beginPath();
       ctx.rect(mapX + 1, mapY + 1, mapW - 2, mapH - 2);
       ctx.clip();
 
-      const pxAt = (u) => mapX + u * mapW;
-      const pyAt = (v) => mapY + v * mapH;
       const cellCx = (c) => toMx((c + 0.5) * TILE_W);
       const cellCy = (r) => toMy((r + 0.5) * TILE_H);
+      const shLines = ACTIVE_WORLD.metroLines || [];
+      const shById = ACTIVE_WORLD.districtBySubId || {};
 
-      const drawPoly = (pts, fill, stroke, lw = 1.2) => {
-        ctx.beginPath();
-        for (let i = 0; i < pts.length; i++) {
-          const x = pxAt(pts[i][0]);
-          const y = pyAt(pts[i][1]);
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.closePath();
-        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
-      };
-
-      // 1. Real Yangtze River Delta Mainland Coastline wrapping Shanghai (North), Jiaxing/Hangzhou (SW around Hangzhou Bay funnel),
-      //    Qianwan/Cixi South-Shore Peninsula (前湾新区/湿地公园/慈溪) & Shaoxing/Ningbo Peninsula (SE)!
-      const YRD_MAINLAND = [
-        [0.0, 0.0], [0.28, 0.0], [0.46, 0.08], [0.64, 0.17], [0.71, 0.30], [0.66, 0.43],
-        [0.54, 0.45], [0.34, 0.46], [0.27, 0.56], [0.33, 0.65], [0.46, 0.65],
-        [0.52, 0.60], [0.66, 0.60], [0.71, 0.66], [0.85, 0.72], [0.92, 0.80], [0.91, 0.95], [0.74, 1.0], [0.0, 1.0]
-      ];
-      drawPoly(YRD_MAINLAND, "#244c37", "#eab308", 1.4);
-      // Hangzhou Bay National Wetland Park (杭州湾湿地公园) emerald coastal reed-marsh patch on Qianwan NW tip!
-      ctx.fillStyle = "#14b8a6";
-      ctx.beginPath(); ctx.ellipse(cellCx(8.0), cellCy(11.0), 5.2, 3.0, -0.15, 0, Math.PI * 2); ctx.fill();
-
-      // 2. Yangtze Estuary Islands: Chongming (崇明岛), Changxing & Hengsha!
-      drawPoly([[0.22, 0.02], [0.40, 0.015], [0.56, 0.035], [0.65, 0.07], [0.56, 0.09], [0.38, 0.055], [0.24, 0.035]], "#2a583f", "#eab308", 1.0);
-      drawPoly([[0.48, 0.08], [0.58, 0.10], [0.56, 0.12], [0.47, 0.10]], "#2a583f", "#eab308", 0.8);
-
-      // 3. Key Delta Waterbodies: Huangpu River (黄浦江), West Lake (西湖), Qiantang River (钱塘江), Sanjiangkou (三江口), Dishui Lake (滴水湖) & Dongqian Lake (东钱湖)!
-      ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 3.2; ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(cellCx(1.5), cellCy(5.5));
-      ctx.quadraticCurveTo(cellCx(4.2), cellCy(5.8), cellCx(4.65), cellCy(3.2));
-      ctx.lineTo(cellCx(4.5), cellCy(0.3));
-      ctx.stroke(); // 黄浦江
-      // Qiantang River flowing NE from Hangzhou into Hangzhou Bay!
-      ctx.lineWidth = 3.0;
-      ctx.beginPath();
-      ctx.moveTo(cellCx(0.8), cellCy(13.8));
-      ctx.quadraticCurveTo(cellCx(2.8), cellCy(12.6), cellCx(4.6), cellCy(11.6));
-      ctx.lineTo(cellCx(5.6), cellCy(10.6));
-      ctx.stroke();
-      // West Lake (西湖), Dishui Lake (滴水湖) & Dongqian Lake (东钱湖)
-      ctx.fillStyle = "#38bdf8";
-      ctx.beginPath(); ctx.ellipse(cellCx(1.0), cellCy(12.0), 4.0, 3.0, 0, 0, Math.PI * 2); ctx.fill(); // 西湖
-      ctx.beginPath(); ctx.arc(cellCx(8.0), cellCy(6.0), 2.5, 0, Math.PI * 2); ctx.fill(); // 滴水湖
-      ctx.beginPath(); ctx.ellipse(cellCx(12.3), cellCy(16.3), 3.4, 2.4, 0.2, 0, Math.PI * 2); ctx.fill(); // 东钱湖
-
-      // 4. ALL 4 SHANGHAI CONCENTRIC RING EXPRESSWAYS (G1503 绕城, S20 外环, 中环, 内环) + "申字形" (延安高架 & 南北高架) + HANGZHOU BAY CROSS-SEA BRIDGE (36km)!
       const drawRoundedLoop = (x0, y0, x1, y1, rad, col, lw, dash = null) => {
         const r = Math.min(rad, Math.max(2, (x1 - x0) * 0.35), Math.max(2, (y1 - y0) * 0.35));
         const trace = () => {
@@ -19846,98 +21309,161 @@
         trace(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke();
         if (dash) ctx.setLineDash([]);
       };
-      drawRoundedLoop(cellCx(0.05), cellCy(0.0), cellCx(9.1), cellCy(7.0), 14, "#10b981", 1.5, [4.0, 2.0]); // G1503
-      drawRoundedLoop(cellCx(1), cellCy(0.25), cellCx(8.1), cellCy(6.4), 11, "#22c55e", 1.35);             // S20 外环
-      drawRoundedLoop(cellCx(2), cellCy(1), cellCx(7), cellCy(6), 9, "#f59e0b", 1.25);                     // 中环
-      drawRoundedLoop(cellCx(3), cellCy(2), cellCx(6), cellCy(5), 6, "#38bdf8", 1.25);                     // 内环
-
       const drawBoldHwy = (x0, y0, x1, y1, col, lw) => {
         ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
         ctx.strokeStyle = "rgba(9, 13, 22, 0.85)"; ctx.lineWidth = lw + 1.5; ctx.stroke();
         ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke();
       };
-      drawBoldHwy(cellCx(0), cellCy(3), cellCx(8.1), cellCy(3), "#facc15", 1.7);  // 延安高架
-      drawBoldHwy(cellCx(4), cellCy(0), cellCx(4), cellCy(7.0), "#fb923c", 1.7);  // 南北高架
-      drawBoldHwy(cellCx(6), cellCy(4), cellCx(10), cellCy(4), "#38bdf8", 1.2);   // S1 迎宾高速
-      // Iconic 36 km Hangzhou Bay Cross-Sea Bridge (G15 杭州湾跨海大桥) & 胜陆高架快速路 (前湾新区↔慈溪↔余姚/宁波)!
-      drawBoldHwy(cellCx(1), cellCy(9), cellCx(9), cellCy(9), "#38bdf8", 1.4);
-      drawBoldHwy(cellCx(9), cellCy(7), cellCx(9), cellCy(11), "#fde047", 2.1);      // 杭州湾跨海大桥 -> 前湾新区
-      drawBoldHwy(cellCx(9), cellCy(11), cellCx(9), cellCy(15), "#fb923c", 2.0);     // 胜陆高架快速路 (前湾↔慈溪↔庄桥)
-      drawBoldHwy(cellCx(9), cellCy(13), cellCx(8), cellCy(13), "#fb923c", 1.6);     // 胜陆高架西联
-      drawBoldHwy(cellCx(8), cellCy(13), cellCx(8), cellCy(15), "#fb923c", 1.6);     // 胜陆高架南延 -> 余姚北/G92
-
-      // 5. ALL 46 YANGTZE RIVER DELTA TRANSIT LINES (22 Shanghai + 13 Hangzhou + 9 Ningbo + 沪杭高铁 + 杭甬高铁)!
-      const shLines = ACTIVE_WORLD.metroLines || [];
-      const shById = ACTIVE_WORLD.districtBySubId || {};
-      ctx.save();
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      for (let li = 0; li < shLines.length; li++) {
-        const ln = shLines[li];
-        if (ln.isCoachLine) continue;
-        const dList = ln.districts || [];
-        if (dList.length < 2) continue;
-        const ox = ((li % 5) - 2) * 0.65;
-        const oy = ((li % 3) - 1) * 0.65;
-        ctx.beginPath();
-        let started = false;
-        for (let si = 0; si < dList.length; si++) {
-          const dd = shById[dList[si]];
-          if (!dd) continue;
-          const sx = toMx(dd.cx) + ox;
-          const sy = toMy(dd.cz) + oy;
-          if (!started) { ctx.moveTo(sx, sy); started = true; } else { ctx.lineTo(sx, sy); }
+      const drawYrdBadge = (bx0, by0, txt, bg, topStripe = null, borderCol = "#f8fafc") => {
+        if (!Z.drawRoundedBox || !Z.drawCrispText) return;
+        const bw = Math.max(18, txt.length * 4.9 + 6);
+        Z.drawRoundedBox(ctx, bx0 - bw * 0.5, by0 - 4.4, bw, 8.8, 2.0, bg, borderCol, 0.85);
+        if (topStripe) {
+          ctx.fillStyle = topStripe;
+          ctx.fillRect(bx0 - bw * 0.5 + 1.0, by0 - 3.6, bw - 2.0, 1.8);
         }
-        if (!started) continue;
-        if (ln.isMaglev) {
-          ctx.setLineDash([]);
-          ctx.strokeStyle = "rgba(9, 13, 22, 0.85)"; ctx.lineWidth = 3.0; ctx.stroke();
-          ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 1.8; ctx.stroke();
-        } else if (ln.isHsrLine) {
-          ctx.setLineDash([4.5, 2.0]);
-          ctx.strokeStyle = "rgba(9, 13, 22, 0.85)"; ctx.lineWidth = 3.1; ctx.stroke();
-          ctx.strokeStyle = ln.color; ctx.lineWidth = 1.9; ctx.stroke();
-        } else if (ln.isExpress) {
-          ctx.setLineDash([3.0, 1.8]);
-          ctx.strokeStyle = ln.color; ctx.lineWidth = 1.35; ctx.stroke();
-        } else {
-          ctx.setLineDash([]);
-          ctx.strokeStyle = ln.color; ctx.lineWidth = ln.isLoop ? 1.45 : 0.95; ctx.stroke();
-        }
-      }
-      ctx.setLineDash([]);
-      ctx.restore();
-
-      // 6. Geographic Labels (崇明岛, 东海, 杭州湾, 杭州西湖, 宁波三江口) + ALL 6 Shanghai Expressway Shields + Hangzhou Bay Bridge & HSR Shields!
-      if (Z.drawCrispText) {
-        Z.drawCrispText(ctx, "崇明岛", pxAt(0.42), pyAt(0.05), { size: 5.8, align: "center", family: Z.FONT_MONO, color: "#fef08a", outline: "rgba(9, 13, 22, 0.85)", outlineWidth: 1.4 });
-        Z.drawCrispText(ctx, "东海", pxAt(0.90), pyAt(0.30), { size: 6.0, align: "center", family: Z.FONT_MONO, color: "rgba(186, 230, 253, 0.88)", outline: null });
-        Z.drawCrispText(ctx, "杭州湾", cellCx(6.8), cellCy(9.4), { size: 6.2, align: "center", family: Z.FONT_MONO, color: "rgba(186, 230, 253, 0.92)", outline: null });
-        Z.drawCrispText(ctx, "杭州 • 西湖", cellCx(2.0), cellCy(15.0), { size: 6.0, align: "center", family: Z.FONT_MONO, color: "#fef08a", outline: "rgba(9, 13, 22, 0.9)", outlineWidth: 1.5 });
-        Z.drawCrispText(ctx, "宁波 • 三江口", cellCx(11.8), cellCy(17.2), { size: 6.0, align: "center", family: Z.FONT_MONO, color: "#7dd3fc", outline: "rgba(9, 13, 22, 0.9)", outlineWidth: 1.5 });
-      }
-      if (Z.drawRoundedBox && Z.drawCrispText) {
-        const drawShBadge = (bx0, by0, txt, bg, topStripe = null, borderCol = "#f8fafc") => {
-          const bw = Math.max(18, txt.length * 4.9 + 6);
-          Z.drawRoundedBox(ctx, bx0 - bw * 0.5, by0 - 4.4, bw, 8.8, 2.0, bg, borderCol, 0.85);
-          if (topStripe) {
-            ctx.fillStyle = topStripe;
-            ctx.fillRect(bx0 - bw * 0.5 + 1.0, by0 - 3.6, bw - 2.0, 1.8);
+        Z.drawCrispText(ctx, txt, bx0, by0 + 2.4, { size: 5.1, align: "center", family: Z.FONT_MONO, color: "#ffffff", outline: null });
+      };
+      const drawCityMetroLines = (filterFn) => {
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        for (let li = 0; li < shLines.length; li++) {
+          const ln = shLines[li];
+          if (!filterFn(ln)) continue;
+          const dList = ln.districts || [];
+          if (dList.length < 2) continue;
+          const ox = ((li % 5) - 2) * 0.7;
+          const oy = ((li % 3) - 1) * 0.7;
+          ctx.beginPath();
+          let started = false;
+          for (let si = 0; si < dList.length; si++) {
+            const dd = shById[dList[si]];
+            if (!dd) continue;
+            const sx = toMx(dd.cx) + ox;
+            const sy = toMy(dd.cz) + oy;
+            if (!started) { ctx.moveTo(sx, sy); started = true; } else { ctx.lineTo(sx, sy); }
           }
-          Z.drawCrispText(ctx, txt, bx0, by0 + 2.4, { size: 5.0, align: "center", family: Z.FONT_MONO, color: "#ffffff", outline: null });
-        };
-        drawShBadge(cellCx(2.2), cellCy(7.1), "G1503 绕城", "#15803d", "#dc2626");
-        drawShBadge(cellCx(6.6), cellCy(0.25), "S20 外环", "#15803d", "#eab308");
-        drawShBadge(cellCx(6.6), cellCy(1.2), "中环", "#b45309");
-        drawShBadge(cellCx(5.6), cellCy(2.1), "内环", "#0284c7");
-        drawShBadge(cellCx(1.3), cellCy(2.6), "延安高架", "#1d4ed8", null, "#facc15");
-        drawShBadge(cellCx(4.2), cellCy(6.4), "南北高架", "#1d4ed8", null, "#fb923c");
-        drawShBadge(cellCx(8.6), cellCy(3.6), "磁浮431", "#0e7490");
-        drawShBadge(cellCx(11.3), cellCy(9.5), "杭州湾跨海大桥", "#0369a1", null, "#fde047");
-        drawShBadge(cellCx(11.8), cellCy(11.2), "前湾•东方神画", "#991b1b", null, "#fde047");
-        drawShBadge(cellCx(6.4), cellCy(11.2), "湿地公园", "#0f766e", null, "#5eead4");
-        drawShBadge(cellCx(11.6), cellCy(13.0), "胜陆高架•慈溪", "#c2410c", null, "#fde047");
-        drawShBadge(cellCx(6.0), cellCy(16.6), "沪杭甬高铁", "#b91c1c", null, "#fef08a");
+          if (!started) continue;
+          if (ln.isMaglev) {
+            ctx.setLineDash([]);
+            ctx.strokeStyle = "rgba(9, 13, 22, 0.85)"; ctx.lineWidth = 3.2; ctx.stroke();
+            ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 1.9; ctx.stroke();
+          } else if (ln.isHsrLine) {
+            ctx.setLineDash([4.5, 2.0]);
+            ctx.strokeStyle = "rgba(9, 13, 22, 0.85)"; ctx.lineWidth = 3.0; ctx.stroke();
+            ctx.strokeStyle = ln.color; ctx.lineWidth = 1.8; ctx.stroke();
+          } else if (ln.isCoachLine) {
+            ctx.setLineDash([3.5, 2.2]);
+            ctx.strokeStyle = "rgba(9, 13, 22, 0.80)"; ctx.lineWidth = 2.8; ctx.stroke();
+            ctx.strokeStyle = ln.color || "#fb923c"; ctx.lineWidth = 1.65; ctx.stroke();
+          } else if (ln.isExpress) {
+            ctx.setLineDash([3.0, 1.8]);
+            ctx.strokeStyle = ln.color; ctx.lineWidth = 1.5; ctx.stroke();
+          } else {
+            ctx.setLineDash([]);
+            ctx.strokeStyle = ln.color; ctx.lineWidth = ln.isLoop ? 1.6 : 1.1; ctx.stroke();
+          }
+        }
+        ctx.setLineDash([]);
+        ctx.restore();
+      };
+
+      // 1. Real Natural Earth 10m Individual City Coastlines, Borders, Islands & Tags!
+      drawMinimapRealGeoLayer(ctx, yrdMeta.geoKey, { mapX, mapY, mapW, mapH });
+
+      if (yrdCity === "SH") {
+        // --- SHANGHAI ONLY (上海市: 黄浦江 + 滴水湖 + 四条环线 + 申字形高架 + 22条上海地铁/磁浮!) ---
+        ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 3.8; ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(cellCx(1.2), cellCy(5.8));
+        ctx.quadraticCurveTo(cellCx(4.2), cellCy(5.9), cellCx(4.65), cellCy(3.2));
+        ctx.lineTo(cellCx(4.5), cellCy(-0.2));
+        ctx.stroke(); // 黄浦江
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath(); ctx.arc(cellCx(8.1), cellCy(6.1), 3.4, 0, Math.PI * 2); ctx.fill(); // 滴水湖
+
+        drawRoundedLoop(cellCx(0.05), cellCy(0.0), cellCx(9.1), cellCy(6.85), 16, "#10b981", 1.6, [4.2, 2.0]); // G1503 绕城
+        drawRoundedLoop(cellCx(1.0), cellCy(0.35), cellCx(8.1), cellCy(6.25), 13, "#22c55e", 1.45);             // S20 外环
+        drawRoundedLoop(cellCx(2.0), cellCy(1.0), cellCx(7.0), cellCy(5.8), 10, "#f59e0b", 1.35);               // 中环
+        drawRoundedLoop(cellCx(3.0), cellCy(2.0), cellCx(6.0), cellCy(5.0), 7, "#38bdf8", 1.35);                // 内环
+
+        drawBoldHwy(cellCx(0), cellCy(3), cellCx(8.1), cellCy(3), "#facc15", 1.9);  // 延安高架
+        drawBoldHwy(cellCx(4), cellCy(0), cellCx(4), cellCy(6.8), "#fb923c", 1.9);  // 南北高架
+        drawBoldHwy(cellCx(6), cellCy(4), cellCx(10), cellCy(4), "#38bdf8", 1.4);   // S1 迎宾高速
+
+        // ONLY Shanghai Metro/Maglev Lines + HHG exiting SW toward Hangzhou!
+        drawCityMetroLines((ln) => !ln.isCoachLine && (!ln.metroRegion || ln.metroRegion === "SH" || ln.code === "HHG"));
+
+        drawYrdBadge(cellCx(2.6), cellCy(6.95), "G1503 绕城", "#15803d", "#dc2626");
+        drawYrdBadge(cellCx(6.8), cellCy(0.28), "S20 外环", "#15803d", "#eab308");
+        drawYrdBadge(cellCx(6.9), cellCy(1.15), "中环", "#b45309");
+        drawYrdBadge(cellCx(5.7), cellCy(2.05), "内环", "#0284c7");
+        drawYrdBadge(cellCx(1.3), cellCy(2.55), "延安高架", "#1d4ed8", null, "#facc15");
+        drawYrdBadge(cellCx(4.3), cellCy(6.25), "南北高架", "#1d4ed8", null, "#fb923c");
+        drawYrdBadge(cellCx(8.5), cellCy(3.55), "磁浮431", "#0e7490");
+      } else if (yrdCity === "HZ") {
+        // --- HANGZHOU ONLY (杭州市: 钱塘江 + 西湖 + 杭州绕城 + 机场高速 + 13条杭州地铁 + 沪杭/杭甬高铁出口!) ---
+        ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 4.6; ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(cellCx(-0.2), cellCy(13.85));
+        ctx.quadraticCurveTo(cellCx(2.5), cellCy(12.65), cellCx(4.5), cellCy(11.65));
+        ctx.quadraticCurveTo(cellCx(5.2), cellCy(11.15), cellCx(6.0), cellCy(10.35));
+        ctx.stroke(); // 钱塘江 Qiantang River
+        ctx.strokeStyle = "rgba(186, 230, 253, 0.55)"; ctx.lineWidth = 1.4;
+        ctx.stroke();
+        // West Lake (西湖) iconic emerald-sky lake basin at (1, 12)!
+        ctx.fillStyle = "#0ea5e9"; ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(cellCx(1.0), cellCy(12.0), 8.2, 6.2, -0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(cellCx(0.86), cellCy(11.82)); ctx.lineTo(cellCx(0.86), cellCy(12.18)); ctx.stroke(); // 苏堤
+
+        drawRoundedLoop(cellCx(0.1), cellCy(10.15), cellCx(4.6), cellCy(13.45), 16, "#10b981", 1.55, [4.5, 2.2]); // G2504 杭州绕城
+        drawBoldHwy(cellCx(2.0), cellCy(10.2), cellCx(2.0), cellCy(13.5), "#fb923c", 1.6); // 中河/秋石高架
+        drawBoldHwy(cellCx(3.0), cellCy(12.0), cellCx(5.1), cellCy(12.0), "#38bdf8", 1.55); // 机场高速 -> HGH
+
+        // ONLY Hangzhou Metro Lines (HZ1-HZ10, HZ16, HZ19, HH) + HSR spines!
+        drawCityMetroLines((ln) => !ln.isCoachLine && (ln.metroRegion === "HZ" || ln.code === "HHG" || ln.code === "HYG"));
+
+        if (Z.drawCrispText) {
+          Z.drawCrispText(ctx, "西湖", cellCx(0.45), cellCy(12.35), { size: 6.2, align: "center", family: Z.FONT_MONO, color: "#fef08a", outline: "rgba(9, 13, 22, 0.9)", outlineWidth: 1.6 });
+          Z.drawCrispText(ctx, "钱塘江", cellCx(4.15), cellCy(12.35), { size: 6.0, align: "center", family: Z.FONT_MONO, color: "#bae6fd", outline: "rgba(9, 13, 22, 0.85)", outlineWidth: 1.5 });
+        }
+        drawYrdBadge(cellCx(1.1), cellCy(10.1), "G2504 绕城", "#15803d", "#dc2626");
+        drawYrdBadge(cellCx(4.25), cellCy(11.55), "机场快线19", "#0284c7");
+        drawYrdBadge(cellCx(3.45), cellCy(9.72), "↑ 沪杭高铁→上海", "#b91c1c", null, "#fef08a");
+        drawYrdBadge(cellCx(4.65), cellCy(13.55), "→ 杭甬高铁→宁波", "#0369a1", null, "#bae6fd");
+      } else {
+        // --- NINGBO & QIANWAN ONLY (宁波市 & 前湾新区/慈溪: 杭州湾湿地公园 + 跨海大桥 + 胜陆高架 + 三江口 + 东钱湖 + 9条宁波地铁!) ---
+        // Hangzhou Bay National Wetland Park emerald coastal reed-marsh patch!
+        ctx.fillStyle = "#14b8a6"; ctx.strokeStyle = "#5eead4"; ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.ellipse(cellCx(8.0), cellCy(11.0), 8.0, 4.6, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Sanjiangkou (三江口: 姚江 + 奉化江 -> 甬江 flowing east to Beilun/Zhoushan!)
+        ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 3.2; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(cellCx(8.6), cellCy(14.5)); ctx.lineTo(cellCx(11.0), cellCy(15.0)); ctx.lineTo(cellCx(13.8), cellCy(14.6)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cellCx(10.6), cellCy(16.9)); ctx.lineTo(cellCx(11.0), cellCy(15.0)); ctx.stroke();
+        // Dongqian Lake (东钱湖)
+        ctx.fillStyle = "#38bdf8"; ctx.strokeStyle = "#bae6fd"; ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.ellipse(cellCx(12.2), cellCy(16.15), 6.2, 4.4, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // G15 Hangzhou Bay Cross-Sea Bridge northern approach (杭州湾跨海大桥 -> 前湾新区) + 胜陆高架快速路 + G1504 宁波绕城!
+        drawBoldHwy(cellCx(9.0), cellCy(10.0), cellCx(9.0), cellCy(11.1), "#fde047", 2.3);      // 杭州湾跨海大桥 ↑上海
+        drawBoldHwy(cellCx(9.0), cellCy(11.1), cellCx(9.0), cellCy(15.0), "#fb923c", 2.1);      // 胜陆高架快速路 (前湾↔慈溪↔庄桥)
+        drawBoldHwy(cellCx(9.0), cellCy(13.0), cellCx(8.0), cellCy(13.0), "#fb923c", 1.7);      // 胜陆高架西联
+        drawBoldHwy(cellCx(8.0), cellCy(13.0), cellCx(8.0), cellCy(15.0), "#fb923c", 1.7);      // 胜陆高架南延 -> 余姚北
+        drawRoundedLoop(cellCx(9.35), cellCy(14.45), cellCx(12.75), cellCy(16.55), 12, "#10b981", 1.45, [4.2, 2.0]); // G1504 宁波绕城
+
+        // ONLY Ningbo Metro Lines (NB1-NB8, NB10, NB12), Qianwan-Cixi Coach Shuttle & Ningbo HSR spines!
+        drawCityMetroLines((ln) => ln.metroRegion === "NB" || ln.code === "COACH_QW" || ln.code === "HYG" || ln.code === "TSJYG");
+
+        if (Z.drawCrispText) {
+          Z.drawCrispText(ctx, "三江口", cellCx(11.35), cellCy(14.55), { size: 5.8, align: "center", family: Z.FONT_MONO, color: "#bae6fd", outline: "rgba(9, 13, 22, 0.9)", outlineWidth: 1.5 });
+        }
+        drawYrdBadge(cellCx(10.95), cellCy(10.62), "跨海大桥 ↑上海", "#0369a1", null, "#fde047");
+        drawYrdBadge(cellCx(10.85), cellCy(11.38), "前湾•东方神画", "#991b1b", null, "#fde047");
+        drawYrdBadge(cellCx(10.55), cellCy(12.85), "胜陆高架", "#c2410c", null, "#fde047");
+        drawYrdBadge(cellCx(11.25), cellCy(14.08), "G1504 绕城", "#15803d", "#dc2626");
+        drawYrdBadge(cellCx(8.35), cellCy(16.35), "← 杭甬高铁→杭州", "#0369a1", null, "#bae6fd");
       }
       ctx.restore();
     } else if (ACTIVE_WORLD.isBeijingMetro) {
@@ -19957,6 +21483,8 @@
       const cellCx = (c) => toMx((c + 0.5) * TILE_W);
       const cellCy = (r) => toMy((r + 0.5) * TILE_H);
 
+      // 0. Real Natural Earth 10m Beijing Municipal Border (北京市界) surrounded by Hebei (河北) & Tianjin (天津) + Urban Core!
+      drawMinimapRealGeoLayer(ctx, "city_124", { mapX, mapY, mapW, mapH });
       // 1. Real Beijing Mountain Arc: Western Hills (西山/香山) West & Yanshan Mountains (燕山/八达岭长城) North!
       ctx.fillStyle = "rgba(120, 96, 62, 0.36)";
       ctx.beginPath();
@@ -20086,8 +21614,9 @@
       const cellCx = (c) => toMx((c + 0.5) * TILE_W);
       const cellCy = (r) => toMy((r + 0.5) * TILE_H);
 
-      // 1. Real Coastline / Peninsula / Island Landmasses (Oslofjord, Manhattan, HK Island/Kowloon, Singapore, Stockholm 14-Islands, etc.!)
-      if (Array.isArray(geo.lands) && geo.lands.length > 0) {
+      // 1. Real Natural Earth 10m Coastlines, Official City/Metropolitan/Country Borders, Inner Boroughs/Districts & Lakes!
+      const drewRealCityGeo = drawMinimapRealGeoLayer(ctx, ACTIVE_REGION_ID, { mapX, mapY, mapW, mapH, landTint: wcMap.landTint });
+      if (!drewRealCityGeo && Array.isArray(geo.lands) && geo.lands.length > 0) {
         for (const poly of geo.lands) {
           ctx.beginPath();
           for (let i = 0; i < poly.length; i++) {
@@ -20196,9 +21725,13 @@
       }
       ctx.setLineDash([]);
 
-      // 6. Geographic Water / Fjord / River / Bay Labels
+      // 6. Geographic Water / Fjord / River / Bay Labels (de-duplicated against 10m real-geo tags!)
       if (Array.isArray(geo.waterLabels) && Z.drawCrispText) {
+        const realGeo = getDecodedMinimapGeo(ACTIVE_REGION_ID);
+        const existingTags = realGeo ? realGeo.tags.map((t) => String(t[0]).toUpperCase()) : [];
         for (const wl of geo.waterLabels) {
+          const wUp = String(wl.text || "").toUpperCase();
+          if (existingTags.some((et) => et === wUp || et.includes(wUp) || wUp.includes(et))) continue;
           Z.drawCrispText(ctx, wl.text, pxAt(wl.u), pyAt(wl.v), {
             size: 6.1,
             align: "center",
@@ -20289,54 +21822,33 @@
       ctx.rect(mapX + 1, mapY + 1, mapW - 2, mapH - 2);
       ctx.clip();
 
-      // 1. Marin County Peninsula (North of the Golden Gate Strait — c=3..6.5, r=0..4.9)
-      ctx.fillStyle = "#2f5e3b";
-      ctx.beginPath();
-      ctx.moveTo(cellX(2.9), cellY(0));
-      ctx.lineTo(cellX(7.4), cellY(0));
-      ctx.lineTo(cellX(6.1), cellY(2.2));
-      ctx.lineTo(cellX(6.9), cellY(3.5)); // Tiburon Peninsula
-      ctx.lineTo(cellX(6.4), cellY(4.9)); // Sausalito / Marin Headlands North Shore
-      ctx.lineTo(cellX(3.1), cellY(4.9)); // Point Bonita
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "rgba(186, 230, 253, 0.65)";
-      ctx.lineWidth = 1.0;
-      ctx.stroke();
+      // 1-2. Real Natural Earth 10m Landmark-Aligned SF Bay & Pacific Coastlines + SF/Oakland/Silicon Valley Metropolitan Border!
+      drawMinimapRealGeoLayer(ctx, "bay_area", { mapX, mapY, mapW, mapH });
 
-      // 2. San Francisco Peninsula + Silicon Valley + East Bay Mainland (wrapping San Pablo, Central & South SF Bay!)
-      ctx.fillStyle = "#2b5c39";
-      ctx.beginPath();
-      // SF North Shore directly SOUTH of Golden Gate Strait (r=6.9, c=4..8.9)
-      ctx.moveTo(cellX(3.9), cellY(6.9));
-      ctx.lineTo(cellX(8.9), cellY(6.9)); // SF Embarcadero / SoMa
-      ctx.lineTo(cellX(8.9), cellY(13.6)); // SF Mission -> SFO Bayshore
-      ctx.lineTo(cellX(9.9), cellY(15.2)); // San Mateo
-      ctx.lineTo(cellX(12.8), cellY(16.2)); // Redwood City
-      ctx.lineTo(cellX(14.9), cellY(17.1)); // Menlo Park Meta HQ (West Dumbarton!)
-      ctx.lineTo(cellX(17.7), cellY(19.6)); // Palo Alto / Mountain View Shoreline
-      ctx.lineTo(cellX(18.9), cellY(21.0)); // Alviso South Bay Tip
-      ctx.lineTo(cellX(20.0), cellY(17.0)); // Fremont Tesla HQ (East Dumbarton!)
-      ctx.lineTo(cellX(18.0), cellY(14.8)); // Hayward (East CA-92!)
-      ctx.lineTo(cellX(16.0), cellY(11.0)); // San Leandro / OAK Airport
-      ctx.lineTo(cellX(13.0), cellY(9.8));  // Alameda / Oakland Harbor
-      ctx.lineTo(cellX(13.0), cellY(6.8));  // Oakland Bay Bridge Touchdown
-      ctx.lineTo(cellX(12.0), cellY(4.2));  // UC Berkeley / Emeryville
-      ctx.lineTo(cellX(11.9), cellY(0.0));  // Richmond / San Pablo East Shore
-      ctx.lineTo(cellX(28.0), cellY(0.0));
-      ctx.lineTo(cellX(28.0), cellY(26.0));
-      ctx.lineTo(cellX(10.8), cellY(26.0)); // Santa Cruz / Monterey Bay Coast
-      ctx.lineTo(cellX(4.9), cellY(19.2));  // Pescadero / San Gregorio
-      ctx.lineTo(cellX(4.9), cellY(15.0));  // Half Moon Bay
-      ctx.lineTo(cellX(3.9), cellY(10.5));  // Pacifica / Ocean Beach
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "rgba(186, 230, 253, 0.65)";
-      ctx.lineWidth = 1.1;
-      ctx.stroke();
+      // Crisp Dashed Bay Area County Boundaries (Marin / SF / San Mateo / Santa Clara / Alameda / Contra Costa)
+      ctx.save();
+      ctx.strokeStyle = "rgba(241, 245, 249, 0.28)";
+      ctx.lineWidth = 0.8;
+      ctx.setLineDash([2.5, 2.0]);
+      const countyLines = [
+        [[4.0, 10.6], [8.8, 10.6]],                                 // San Francisco | San Mateo County
+        [[5.0, 19.0], [11.2, 18.2], [15.5, 18.0]],                  // San Mateo | Santa Clara County
+        [[18.8, 20.6], [23.5, 18.2], [27.8, 17.8]],                 // Alameda | Santa Clara County
+        [[12.2, 5.2], [17.5, 5.6], [27.8, 7.2]]                     // Contra Costa | Alameda County
+      ];
+      for (const ln of countyLines) {
+        ctx.beginPath();
+        for (let i = 0; i < ln.length; i++) {
+          const x = cellX(ln[i][0]), y = cellY(ln[i][1]);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.restore();
 
-      // Golden California Coastal & East Bay Foothills Relief (Santa Cruz Mtns SW & Mt. Diablo / Mission Peak / Mt. Hamilton East!)
-      ctx.fillStyle = "rgba(180, 152, 84, 0.28)";
+      // Subtle Coastal & East Bay Foothills Relief (Santa Cruz Mtns SW & Mt. Diablo / Mission Peak East)
+      ctx.fillStyle = "rgba(180, 152, 84, 0.18)";
       ctx.beginPath();
       ctx.moveTo(cellX(5.2), cellY(15.5));
       ctx.lineTo(cellX(10.2), cellY(19.5));
@@ -20463,94 +21975,59 @@
       }
       ctx.restore();
     } else {
-      // === SWITZERLAND GEOGRAPHIC MINIMAP ===
-      // 1. Deep Alpine Slate Backdrop (Surrounding Neighbors: DE / FR / IT / AT)
-      Z.drawRoundedBox(ctx, mapX, mapY, mapW, mapH, 5, "#0f172a", "#334155", 1.2);
-
-      // 2. Real Jagged Switzerland Country Silhouette Filled with Mittelland Green + Snow-Capped Southern Alps!
-      const traceSwissBorder = () => {
-        ctx.beginPath();
-        for (let i = 0; i < SWISS_BORDER_POLY.length; i++) {
-          const vx = mapX + SWISS_BORDER_POLY[i][0] * mapW;
-          const vy = mapY + SWISS_BORDER_POLY[i][1] * mapH;
-          if (i === 0) ctx.moveTo(vx, vy);
-          else ctx.lineTo(vx, vy);
-        }
-        ctx.closePath();
-      };
-
+      // === SWITZERLAND REAL NATURAL EARTH 10m NATIONAL & 26-CANTON GEOGRAPHIC MINIMAP ===
+      Z.drawRoundedBox(ctx, mapX, mapY, mapW, mapH, 5, "#0e1824", "#334155", 1.2);
       ctx.save();
-      traceSwissBorder();
-      ctx.fillStyle = "#1f4e30"; // Lush Swiss Mittelland green!
-      ctx.fill();
+      ctx.beginPath();
+      ctx.rect(mapX + 1, mapY + 1, mapW - 2, mapH - 2);
       ctx.clip();
 
-      // Southern High Alps Snow-Capped Relief Band (Valais -> Gotthard -> Graubünden -> Engadin!)
-      ctx.fillStyle = "rgba(226, 232, 240, 0.22)";
-      ctx.beginPath();
-      ctx.moveTo(mapX + 0.16 * mapW, mapY + 0.88 * mapH);
-      ctx.lineTo(mapX + 0.36 * mapW, mapY + 0.62 * mapH);
-      ctx.lineTo(mapX + 0.62 * mapW, mapY + 0.58 * mapH);
-      ctx.lineTo(mapX + 0.85 * mapW, mapY + 0.45 * mapH);
-      ctx.lineTo(mapX + 1.00 * mapW, mapY + 0.48 * mapH);
-      ctx.lineTo(mapX + 1.00 * mapW, mapY + 1.00 * mapH);
-      ctx.lineTo(mapX + 0.16 * mapW, mapY + 1.00 * mapH);
-      ctx.closePath();
-      ctx.fill();
+      drawMinimapRealGeoLayer(ctx, "switzerland", {
+        mapX, mapY, mapW, mapH,
+        extraClipDraw: () => {
+          // Southern High Alps Snow-Capped Relief Band (Valais -> Gotthard -> Graubünden -> Engadin!)
+          ctx.fillStyle = "rgba(226, 232, 240, 0.22)";
+          ctx.beginPath();
+          ctx.moveTo(mapX + 0.16 * mapW, mapY + 0.88 * mapH);
+          ctx.lineTo(mapX + 0.36 * mapW, mapY + 0.62 * mapH);
+          ctx.lineTo(mapX + 0.62 * mapW, mapY + 0.58 * mapH);
+          ctx.lineTo(mapX + 0.85 * mapW, mapY + 0.45 * mapH);
+          ctx.lineTo(mapX + 1.00 * mapW, mapY + 0.48 * mapH);
+          ctx.lineTo(mapX + 1.00 * mapW, mapY + 1.00 * mapH);
+          ctx.lineTo(mapX + 0.16 * mapW, mapY + 1.00 * mapH);
+          ctx.closePath();
+          ctx.fill();
 
-      // NW Jura Forest Ridge Tint
-      ctx.fillStyle = "rgba(20, 83, 45, 0.42)";
-      ctx.beginPath();
-      ctx.moveTo(mapX + 0.12 * mapW, mapY + 0.56 * mapH);
-      ctx.lineTo(mapX + 0.24 * mapW, mapY + 0.04 * mapH);
-      ctx.lineTo(mapX + 0.38 * mapW, mapY + 0.16 * mapH);
-      ctx.lineTo(mapX + 0.22 * mapW, mapY + 0.58 * mapH);
-      ctx.closePath();
-      ctx.fill();
+          // NW Jura Forest Ridge Tint
+          ctx.fillStyle = "rgba(20, 83, 45, 0.36)";
+          ctx.beginPath();
+          ctx.moveTo(mapX + 0.12 * mapW, mapY + 0.56 * mapH);
+          ctx.lineTo(mapX + 0.24 * mapW, mapY + 0.04 * mapH);
+          ctx.lineTo(mapX + 0.38 * mapW, mapY + 0.16 * mapH);
+          ctx.lineTo(mapX + 0.22 * mapW, mapY + 0.58 * mapH);
+          ctx.closePath();
+          ctx.fill();
 
-      // 3. All Real Geographic Swiss Lakes in Luminous Alpine Azure!
-      ctx.fillStyle = "#0ea5e9";
-      ctx.strokeStyle = "rgba(186, 230, 253, 0.65)";
-      ctx.lineWidth = 0.8;
-      for (const poly of SWISS_MINIMAP_LAKES) {
-        ctx.beginPath();
-        for (let i = 0; i < poly.length; i++) {
-          const lx = mapX + poly[i][0] * mapW;
-          const ly = mapY + poly[i][1] * mapH;
-          if (i === 0) ctx.moveTo(lx, ly);
-          else ctx.lineTo(lx, ly);
+          // Inner Alpine Swiss Lakes (Neuchâtel, Thunersee/Brienzersee, Vierwaldstättersee, Zugersee, Zürichsee, Walensee, Lugano — complementing 10m Lac Léman & Bodensee!)
+          ctx.fillStyle = "#0ea5e9";
+          ctx.strokeStyle = "rgba(186, 230, 253, 0.62)";
+          ctx.lineWidth = 0.7;
+          for (let li = 1; li < SWISS_MINIMAP_LAKES.length; li++) {
+            if (li === 7) continue; // Bodensee already rendered at 10m precision by drawMinimapRealGeoLayer!
+            const poly = SWISS_MINIMAP_LAKES[li];
+            ctx.beginPath();
+            for (let i = 0; i < poly.length; i++) {
+              const lx = mapX + poly[i][0] * mapW;
+              const ly = mapY + poly[i][1] * mapH;
+              if (i === 0) ctx.moveTo(lx, ly);
+              else ctx.lineTo(lx, ly);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
         }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      }
-      // 3b. Subtle Proportional Swiss Canton Borders (showing true canton proportions: GR #1, BE #2, VS #3, VD #4, TI #5, SG #6 & compact North-Central ZH!)
-      ctx.strokeStyle = "rgba(248, 250, 252, 0.24)";
-      ctx.lineWidth = 0.75;
-      ctx.setLineDash([2.5, 2.0]);
-      for (const line of SWISS_MINIMAP_CANTON_BORDERS) {
-        ctx.beginPath();
-        for (let i = 0; i < line.length; i++) {
-          const cx = mapX + line[i][0] * mapW;
-          const cy = mapY + line[i][1] * mapH;
-          if (i === 0) ctx.moveTo(cx, cy);
-          else ctx.lineTo(cx, cy);
-        }
-        ctx.stroke();
-      }
-      ctx.setLineDash([]);
-      ctx.restore();
-
-      // Crisp Swiss Crimson & White National Border Outline!
-      ctx.save();
-      traceSwissBorder();
-      ctx.strokeStyle = "rgba(239, 68, 68, 0.72)";
-      ctx.lineWidth = 2.6;
-      ctx.stroke();
-      traceSwissBorder();
-      ctx.strokeStyle = "rgba(248, 250, 252, 0.88)";
-      ctx.lineWidth = 1.0;
-      ctx.stroke();
+      });
       ctx.restore();
 
       // 4. Organic Curved Swiss Roads & Authentic Swiss Emerald-Green National Autobahn Network (A1, A2, A3, A4, A8, A9, A13)!
@@ -20625,7 +22102,17 @@
       ctx.restore();
     }
 
+    // Helper to keep clipped single-city minimaps (SH / HZ / NB) completely uncluttered by off-city hubs/trams/enemies!
+    const inMiniView = (wx, wz) =>
+      !yrdMeta || (wx >= viewMinX && wx <= viewMaxX && wz >= viewMinZ && wz <= viewMaxZ);
+
     // 5. Active Live Express Route Highlight (SBB / Bus / Tram / Mobility) OR Direct Red-White REGA 1414 Air Flight Path!
+    ctx.save();
+    if (yrdMeta) {
+      ctx.beginPath();
+      ctx.rect(mapX + 1, mapY + 1, mapW - 2, mapH - 2);
+      ctx.clip();
+    }
     if (gameEnv.openWorldRegaFlight) {
       const rf = gameEnv.openWorldRegaFlight;
       ctx.save();
@@ -20672,9 +22159,12 @@
       ctx.stroke();
       ctx.restore();
     }
+    ctx.restore();
 
-    // 6. Plot All District Hubs (Airports = Wide Sky-Blue Runway Footprints + Aviation Diamonds showing HUGE Airport Complex; Major Districts = Crisp Nodes + Codes!)
+    // 6. Plot All District Hubs (Airports = Wide Sky-Blue Runway Footprints + Aviation Diamonds showing HUGE Airport Complex; Major Districts = Crisp Nodes + De-Overlapped Codes!)
+    const hubLabelCandidates = [];
     for (const d of ALL_DISTRICTS) {
+      if (!inMiniView(d.cx, d.cz)) continue;
       const dx = toMx(d.cx);
       const dy = toMy(d.cz);
       const isCurCell = isMultiCity
@@ -20724,19 +22214,56 @@
         ctx.fill();
       }
       if ((isBay || d.major || d.isAirport || isHsrNode || isCurCell) && d.code && Z.drawCrispText) {
-        Z.drawCrispText(ctx, isHsrNode && !d.isAirport ? `🚄${d.code}` : d.code, dx, dy - 5, {
-          size: isCurCell ? 8.2 : isHsrNode ? 7.2 : 6.9,
-          align: "center",
-          family: Z.FONT_MONO,
-          color: isCurCell ? "#fef08a" : isHsrNode ? "#fca5a5" : d.isAirport ? "#7dd3fc" : "rgba(241, 245, 249, 0.88)",
-          outline: "rgba(9, 13, 22, 0.88)",
-          outlineWidth: 2
-        });
+        const prio = isCurCell ? 4 : d.isAirport ? 3 : isHsrNode ? 2 : 1;
+        hubLabelCandidates.push({ d, dx, dy, isCurCell, isHsrNode, prio });
       }
+    }
+    // Priority-sorted smart above/below hub label de-overlapping so dense downtown corridors stay crisp & legible!
+    hubLabelCandidates.sort((a, b) => b.prio - a.prio);
+    const placedMiniBoxes = [];
+    const tryPlaceMiniLabel = (cx, cy, w, h, force) => {
+      if (!force) {
+        for (let i = 0; i < placedMiniBoxes.length; i++) {
+          const b = placedMiniBoxes[i];
+          if (Math.abs(cx - b.x) < (w + b.w) * 0.5 && Math.abs(cy - b.y) < (h + b.h) * 0.5) return false;
+        }
+      }
+      placedMiniBoxes.push({ x: cx, y: cy, w, h });
+      return true;
+    };
+    for (let i = 0; i < hubLabelCandidates.length; i++) {
+      const item = hubLabelCandidates[i];
+      const { d, dx, dy, isCurCell, isHsrNode } = item;
+      const txt = isHsrNode && !d.isAirport ? `🚄${d.code}` : d.code;
+      const sz = isCurCell ? 8.0 : isHsrNode ? 7.0 : 6.7;
+      const estW = Math.max(14, txt.length * (sz * 0.62) + 4);
+      const estH = sz + 1.8;
+      const clampedX = Math.max(mapX + estW * 0.5 + 2, Math.min(mapX + mapW - estW * 0.5 - 2, dx));
+      let ly = dy - 5;
+      const force = isCurCell || d.isAirport;
+      if (!tryPlaceMiniLabel(clampedX, ly - sz * 0.35, estW, estH, false)) {
+        const altY = dy + 10.5;
+        if (altY <= mapY + mapH - 3 && tryPlaceMiniLabel(clampedX, altY - sz * 0.35, estW, estH, false)) {
+          ly = altY;
+        } else if (force) {
+          tryPlaceMiniLabel(clampedX, ly - sz * 0.35, estW, estH, true);
+        } else {
+          continue;
+        }
+      }
+      Z.drawCrispText(ctx, txt, clampedX, ly, {
+        size: sz,
+        align: "center",
+        family: Z.FONT_MONO,
+        color: isCurCell ? "#fef08a" : isHsrNode ? "#fca5a5" : d.isAirport ? "#7dd3fc" : "rgba(241, 245, 249, 0.90)",
+        outline: "rgba(9, 13, 22, 0.90)",
+        outlineWidth: 2
+      });
     }
 
     // 7. Live Moving Multi-Modal Fleet Dots (Cyan=Tram, Red=SBB Train, Yellow=Bus, Orange=Mobility/Taxi, Teal=E-Bike)
     for (const tr of gameEnv.openWorldTrams || []) {
+      if (!inMiniView(tr.x, tr.z)) continue;
       const tx = toMx(tr.x);
       const ty = toMy(tr.z);
       ctx.fillStyle =
@@ -20760,6 +22287,7 @@
     // 8. Enemies (Red Dots + Gold-Haloed Scene Leaders!)
     for (const en of gameEnv.enemies || []) {
       if (en.state === "ko" || en.hp <= 0) continue;
+      if (!inMiniView(en.x, en.z)) continue;
       const enx = toMx(en.x);
       const eny = toMy(en.z);
       if (en.isSceneLeader) {
@@ -20773,9 +22301,9 @@
       }
     }
 
-    // 9. Pulsing Hero Emerald-White Diamond Marker
-    const px = toMx(gameEnv.player.x);
-    const py = toMy(gameEnv.player.z);
+    // 9. Pulsing Hero Emerald-White Diamond Marker (clamped inside map frame when on border transition corridor)
+    const px = Math.max(mapX + 4, Math.min(mapX + mapW - 4, toMx(gameEnv.player.x)));
+    const py = Math.max(mapY + 4, Math.min(mapY + mapH - 4, toMy(gameEnv.player.z)));
     const pulse = 1 + Math.sin(time * 0.012) * 0.24;
     ctx.fillStyle = "#4ade80";
     ctx.strokeStyle = "#ffffff";
@@ -20789,8 +22317,32 @@
     ctx.fill();
     ctx.stroke();
 
+    // 9b. Live Cyan Camera Viewport Box When User Pans Map Away From Hero!
+    if (Math.hypot(gameEnv.mapPanX || 0, gameEnv.mapPanZ || 0) > 14 && Number.isFinite(gameEnv.isoCamX) && Number.isFinite(gameEnv.isoCamZ) && inMiniView(gameEnv.isoCamX, gameEnv.isoCamZ)) {
+      const camMx = toMx(gameEnv.isoCamX);
+      const camMy = toMy(gameEnv.isoCamZ);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(camMx - 9, camMy - 6, 18, 12);
+    }
+
     ctx.restore();
     gameEnv._cameraToggleRect = { x: bx, y: by, w: boxW, h: 22 };
+    gameEnv._minimapMapRect = {
+      x: mapX,
+      y: mapY,
+      w: mapW,
+      h: mapH,
+      isShanghai,
+      isMultiCity,
+      worldW: WORLD_W,
+      worldH: WORLD_H,
+      viewMinX,
+      viewMaxX,
+      viewMinZ,
+      viewMaxZ,
+      yrdCity
+    };
   }
 
   // --- HARMLESS INVULNERABLE SWISS PEDESTRIANS (STREETS, PARKS, MEADOWS & LAKES) ---
@@ -21154,17 +22706,79 @@
     }
   }
 
-  // --- HARMLESS INVULNERABLE SWISS CIVILIAN ROAD TRAFFIC (SEDANS, COMPACTS, DIE POST / MIGROS / COOP VANS & RADSTREIFEN CYCLISTS!) ---
-  // Stored strictly in game.civVehicles — 100% untargetable/unharmable AND always brakes politely before people, trams, buses & cars!
-  const CIV_CAR_PAINTS = [
-    { body: "#f1f5f9", dark: "#94a3b8", roof: "#e2e8f0" }, // Alpine White
-    { body: "#cbd5e1", dark: "#64748b", roof: "#94a3b8" }, // Metallic Silver
-    { body: "#1e3a8a", dark: "#172554", roof: "#1e40af" }, // Swiss Navy
-    { body: "#334155", dark: "#0f172a", roof: "#475569" }, // Charcoal Slate
-    { body: "#166534", dark: "#14532d", roof: "#15803d" }, // Alpine Forest Green
-    { body: "#881337", dark: "#4c0519", roof: "#9f1239" }, // Burgundy
-    { body: "#0369a1", dark: "#0c4a6e", roof: "#0284c7" }  // Glacier Blue EV
-  ];
+  // --- HARMLESS INVULNERABLE REAL-BRAND GLOBAL CIVILIAN ROAD TRAFFIC (BMW, MERCEDES, AUDI, PORSCHE, TESLA, CYBERTRUCK, FERRARI, LAMBORGHINI, BYD, XIAOMI SU7, NIO, TOYOTA, HYUNDAI, MINI, LONDON CAB, WAYMO & REGIONAL DELIVERY VANS!) ---
+  const CIV_BRAND_POOLS = {
+    euro: [
+      { brand: "bmw",        style: "sedan",     body: "#f8fafc", dark: "#94a3b8", roof: "#f1f5f9" }, // BMW Alpine White
+      { brand: "mercedes",   style: "sedan",     body: "#cbd5e1", dark: "#64748b", roof: "#94a3b8" }, // Mercedes Polar Silver
+      { brand: "audi",       style: "sedan",     body: "#64748b", dark: "#334155", roof: "#475569" }, // Audi Nardo Grey
+      { brand: "porsche",    style: "coupe",     body: "#dc2626", dark: "#991b1b", roof: "#b91c1c" }, // Porsche 911 Guards Red
+      { brand: "tesla",      style: "sedan",     body: "#f8fafc", dark: "#94a3b8", roof: "#0f172a", isEV: true }, // Tesla Model 3/Y
+      { brand: "vw",         style: "hatchback", body: "#0369a1", dark: "#0c4a6e", roof: "#0284c7" }, // VW Golf Atlantic Blue
+      { brand: "bmw",        style: "sedan",     body: "#1e3a8a", dark: "#172554", roof: "#1e40af" }, // BMW Tanzanite Blue
+      { brand: "mercedes",   style: "sedan",     body: "#111827", dark: "#090d16", roof: "#1f2937" }, // Mercedes Obsidian Black
+      { brand: "mini",       style: "compact",   body: "#14532d", dark: "#052e16", roof: "#ffffff" }, // Mini Cooper BRG + White Roof
+      { brand: "porsche",    style: "coupe",     body: "#e2e8f0", dark: "#64748b", roof: "#0f172a", isEV: true }, // Porsche Taycan Chalk
+      { brand: "ferrari",    style: "supercar",  body: "#dc2626", dark: "#7f1d1d", roof: "#b91c1c" }, // Ferrari Rosso Corsa
+      { brand: "lamborghini",style: "supercar",  body: "#facc15", dark: "#a16207", roof: "#0f172a" }  // Lamborghini Giallo Orion
+    ],
+    uk: [
+      { brand: "london_cab", style: "london_cab",body: "#090d16", dark: "#1e293b", roof: "#090d16" }, // LEVC TX London Black Cab
+      { brand: "mini",       style: "compact",   body: "#dc2626", dark: "#991b1b", roof: "#ffffff" }, // Chili Red Mini Cooper
+      { brand: "mini",       style: "compact",   body: "#14532d", dark: "#052e16", roof: "#ffffff" }, // British Racing Green Mini
+      { brand: "bmw",        style: "sedan",     body: "#1e293b", dark: "#090d16", roof: "#334155" },
+      { brand: "mercedes",   style: "sedan",     body: "#cbd5e1", dark: "#64748b", roof: "#94a3b8" },
+      { brand: "porsche",    style: "coupe",     body: "#1e40af", dark: "#172554", roof: "#1e3a8a" },
+      { brand: "tesla",      style: "sedan",     body: "#f8fafc", dark: "#94a3b8", roof: "#0f172a", isEV: true },
+      { brand: "london_cab", style: "london_cab",body: "#090d16", dark: "#1e293b", roof: "#090d16" }
+    ],
+    us_bay: [
+      { brand: "tesla",      style: "sedan",     body: "#f8fafc", dark: "#94a3b8", roof: "#0f172a", isEV: true }, // Tesla Pearl White
+      { brand: "cybertruck", style: "cybertruck",body: "#cbd5e1", dark: "#64748b", roof: "#94a3b8", isEV: true }, // Tesla Cybertruck Stainless
+      { brand: "tesla",      style: "sedan",     body: "#334155", dark: "#0f172a", roof: "#090d16", isEV: true }, // Tesla Midnight Silver
+      { brand: "porsche",    style: "coupe",     body: "#e2e8f0", dark: "#64748b", roof: "#0f172a", isEV: true }, // Porsche Taycan
+      { brand: "bmw",        style: "sedan",     body: "#1e3a8a", dark: "#172554", roof: "#1e40af" },
+      { brand: "mercedes",   style: "sedan",     body: "#111827", dark: "#090d16", roof: "#1f2937" },
+      { brand: "toyota",     style: "sedan",     body: "#cbd5e1", dark: "#64748b", roof: "#94a3b8" }
+    ],
+    us_nyc: [
+      { brand: "nyc_cab",    style: "taxi",      body: "#facc15", dark: "#ca8a04", roof: "#facc15" }, // Iconic NYC Yellow Checker Cab
+      { brand: "nyc_cab",    style: "taxi",      body: "#facc15", dark: "#ca8a04", roof: "#facc15" },
+      { brand: "tesla",      style: "sedan",     body: "#f8fafc", dark: "#94a3b8", roof: "#0f172a", isEV: true },
+      { brand: "cybertruck", style: "cybertruck",body: "#cbd5e1", dark: "#64748b", roof: "#94a3b8", isEV: true },
+      { brand: "mercedes",   style: "sedan",     body: "#0f172a", dark: "#090d16", roof: "#1e293b" },
+      { brand: "bmw",        style: "sedan",     body: "#cbd5e1", dark: "#64748b", roof: "#94a3b8" },
+      { brand: "porsche",    style: "coupe",     body: "#dc2626", dark: "#991b1b", roof: "#b91c1c" }
+    ],
+    china: [
+      { brand: "byd",        style: "sedan",     body: "#f8fafc", dark: "#94a3b8", roof: "#0f172a", isEV: true }, // BYD Han EV White
+      { brand: "xiaomi",     style: "coupe",     body: "#38bdf8", dark: "#0284c7", roof: "#0f172a", isEV: true }, // Xiaomi SU7 Aqua Gulf Blue!
+      { brand: "nio",        style: "sedan",     body: "#f1f5f9", dark: "#64748b", roof: "#0f172a", isEV: true }, // NIO ET7 w/ Watchtower LiDAR!
+      { brand: "byd",        style: "sedan",     body: "#1e293b", dark: "#090d16", roof: "#0f172a", isEV: true }, // BYD Seal Obsidian
+      { brand: "xiaomi",     style: "coupe",     body: "#15803d", dark: "#14532d", roof: "#0f172a", isEV: true }, // Xiaomi SU7 Olive Emerald!
+      { brand: "tesla",      style: "sedan",     body: "#b91c1c", dark: "#7f1d1d", roof: "#0f172a", isEV: true }, // Shanghai Gigafactory Model Y
+      { brand: "bmw",        style: "sedan",     body: "#f8fafc", dark: "#94a3b8", roof: "#e2e8f0" },
+      { brand: "mercedes",   style: "sedan",     body: "#0f172a", dark: "#090d16", roof: "#1e293b" },
+      { brand: "audi",       style: "sedan",     body: "#cbd5e1", dark: "#64748b", roof: "#94a3b8" }
+    ],
+    japan: [
+      { brand: "toyota",     style: "taxi",      body: "#0f172a", dark: "#020617", roof: "#0f172a" }, // Iconic Tokyo Deep-Indigo JPN Taxi
+      { brand: "toyota",     style: "sedan",     body: "#f8fafc", dark: "#94a3b8", roof: "#e2e8f0" }, // Toyota Crown Pearl White
+      { brand: "toyota",     style: "sedan",     body: "#cbd5e1", dark: "#64748b", roof: "#94a3b8" },
+      { brand: "porsche",    style: "coupe",     body: "#dc2626", dark: "#991b1b", roof: "#b91c1c" },
+      { brand: "mercedes",   style: "sedan",     body: "#111827", dark: "#090d16", roof: "#1f2937" },
+      { brand: "bmw",        style: "sedan",     body: "#f8fafc", dark: "#94a3b8", roof: "#e2e8f0" },
+      { brand: "mini",       style: "compact",   body: "#0284c7", dark: "#0369a1", roof: "#ffffff" }
+    ],
+    korea: [
+      { brand: "hyundai",    style: "hatchback", body: "#cbd5e1", dark: "#64748b", roof: "#0f172a", isEV: true }, // Hyundai IONIQ 5 Cyber Gray
+      { brand: "hyundai",    style: "sedan",     body: "#f8fafc", dark: "#94a3b8", roof: "#e2e8f0", isEV: true }, // Hyundai IONIQ 6
+      { brand: "hyundai",    style: "sedan",     body: "#1e293b", dark: "#090d16", roof: "#334155" },
+      { brand: "mercedes",   style: "sedan",     body: "#f8fafc", dark: "#94a3b8", roof: "#e2e8f0" },
+      { brand: "bmw",        style: "sedan",     body: "#1e3a8a", dark: "#172554", roof: "#1e40af" },
+      { brand: "tesla",      style: "sedan",     body: "#f8fafc", dark: "#94a3b8", roof: "#0f172a", isEV: true }
+    ]
+  };
   const CIV_PLATES = ["ZH", "BE", "BS", "GE", "LU", "ZG", "SG", "VD", "TI", "AG", "SO", "GR"];
 
   function spawnCivTrafficForCell(cellKey, c, r, zones) {
@@ -21220,17 +22834,29 @@
       }
       const isBayCiv = ACTIVE_REGION_ID === "bay_area";
       const wcCiv = ACTIVE_WORLD && ACTIVE_WORLD.worldCity;
+      const wcId = wcCiv ? wcCiv.id : "";
       const mod = h % 10;
       let kind;
       if (wcCiv) {
         const vanPool = wcCiv.vans && wcCiv.vans.length > 0 ? wcCiv.vans : ["van_dhl", "van_dpd"];
-        kind = mod < 5 ? "sedan" : mod < 7 ? "compact" : vanPool[mod % vanPool.length];
+        kind = mod < 7 ? "sedan" : vanPool[mod % vanPool.length];
       } else if (isBayCiv) {
         kind =
-          mod < 4 ? "sedan" : mod < 6 ? "waymo_civ" : mod === 6 ? "compact" : mod === 7 ? "van_usps" : mod === 8 ? "van_amazon" : "van_fedex";
+          mod < 5 ? "sedan" : mod < 7 ? "waymo_civ" : mod === 7 ? "van_usps" : mod === 8 ? "van_amazon" : "van_fedex";
       } else {
-        kind = mod < 5 ? "sedan" : mod < 7 ? "compact" : mod === 7 ? "van_post" : mod === 8 ? "van_migros" : "van_coop";
+        kind = mod < 7 ? "sedan" : mod === 7 ? "van_post" : mod === 8 ? "van_migros" : "van_coop";
       }
+      // Select authentic local automotive brand model for passenger cars!
+      const brandPoolKey =
+        isBayCiv ? "us_bay" :
+        wcId === "london" ? "uk" :
+        wcId === "nyc" || wcId === "hawaii" ? "us_nyc" :
+        wcId === "shanghai" || wcId === "beijing" || wcId === "hongkong" ? "china" :
+        wcId === "tokyo" || wcId === "osaka" || wcId === "kyoto" ? "japan" :
+        wcId === "seoul" || wcId === "busan" ? "korea" :
+        "euro";
+      const bPool = CIV_BRAND_POOLS[brandPoolKey] || CIV_BRAND_POOLS.euro;
+      const pickedCar = kind === "sedan" ? bPool[h % bPool.length] : null;
       const paint =
         kind === "waymo_civ"
           ? { body: "#f8fafc", dark: "#94a3b8", roof: "#ffffff" }
@@ -21260,9 +22886,9 @@
           ? { body: "#f8fafc", dark: "#cbd5e1", roof: "#f97316" }
           : kind === "van_coop"
           ? { body: "#f8fafc", dark: "#cbd5e1", roof: "#ea580c" }
-          : CIV_CAR_PAINTS[h % CIV_CAR_PAINTS.length];
-      const baseSpeed = 2.7 + (h % 4) * 0.32;
-      const isEvCn = Boolean(wcCiv && wcCiv.evPlate && mod % 3 === 0);
+          : pickedCar || CIV_BRAND_POOLS.euro[0];
+      const baseSpeed = (pickedCar && pickedCar.style === "supercar" ? 3.4 : 2.7) + (h % 4) * 0.32;
+      const isEvCn = Boolean(wcCiv && wcCiv.evPlate && (pickedCar ? pickedCar.isEV : mod % 3 === 0));
       const plateTxt = wcCiv ? (isEvCn ? wcCiv.evPlate : wcCiv.plate) : isBayCiv ? "CA" : String(cantonPlate || "ZH").slice(0, 2).toUpperCase();
       const plateBg = wcCiv ? (isEvCn ? "#16a34a" : wcCiv.plateBg || "#ffffff") : "#ffffff";
       const plateFg = wcCiv ? (isEvCn ? "#ffffff" : wcCiv.plateFg || "#090d16") : "#090d16";
@@ -21272,6 +22898,8 @@
         harmless: true,
         invulnerable: true,
         kind,
+        brand: kind === "waymo_civ" ? "waymo" : (pickedCar ? pickedCar.brand : null),
+        carStyle: kind === "waymo_civ" ? "waymo" : (pickedCar ? pickedCar.style : null),
         axis,
         dir,
         mode: "lane",
@@ -21348,10 +22976,13 @@
     const pRow = Math.max(0, Math.min(GRID_ROWS - 1, Math.floor(player.z / TILE_H)));
     const heroCellKey = `${pCol}_${pRow}`;
 
-    // Keep live ambient civilian road traffic strictly within the active 3x3 cell neighborhood around the hero!
+    // Keep live ambient civilian road traffic across the active 3x3 (or 5x5 when zoomed out for panoramic vistas!) neighborhood around the hero!
+    const trafficZoom = window.ZCR && window.ZCR.getCameraZoom ? window.ZCR.getCameraZoom() : 1.0;
+    const cellRad = trafficZoom < 0.72 ? 2 : 1;
+    const maxCivCap = trafficZoom < 0.72 ? 44 : 34;
     const activeCells = new Set();
-    for (let r = Math.max(0, pRow - 1); r <= Math.min(GRID_ROWS - 1, pRow + 1); r++) {
-      for (let c = Math.max(0, pCol - 1); c <= Math.min(GRID_COLS - 1, pCol + 1); c++) {
+    for (let r = Math.max(0, pRow - cellRad); r <= Math.min(GRID_ROWS - 1, pRow + cellRad); r++) {
+      for (let c = Math.max(0, pCol - cellRad); c <= Math.min(GRID_COLS - 1, pCol + cellRad); c++) {
         activeCells.add(`${c}_${r}`);
       }
     }
@@ -21370,7 +23001,7 @@
       if (populated.has(cellKey)) continue;
       // Avoid popping brand-new cars into the hero's immediate tile once ambient traffic is already flowing!
       if (!isBootstrapping && cellKey === heroCellKey) continue;
-      if (civs.length >= 34) break;
+      if (civs.length >= maxCivCap) break;
       const [cs, rs] = cellKey.split("_");
       const fresh = spawnCivTrafficForCell(cellKey, parseInt(cs, 10), parseInt(rs, 10), zones);
       for (const fv of fresh) {
@@ -21509,6 +23140,18 @@
       const curZone = curDist && zones ? zones[curDist.zoneId] : null;
       const conn = getCellRoadConnections(curCol, curRow);
 
+      // Smooth shortest-arc render heading interpolation & kinematic speed smoothing for every civilian car/van!
+      const smoothVehAngle = (veh, targetA, rate = 0.24) => {
+        if (typeof veh.renderAngle !== "number") {
+          veh.renderAngle = targetA;
+          return;
+        }
+        const diff = normAng(targetA - veh.renderAngle);
+        veh.renderAngle = Math.abs(diff) < 0.008 ? targetA : veh.renderAngle + diff * rate;
+      };
+      if (typeof v.curSpeed !== "number") v.curSpeed = v.speed || 2.8;
+      v.decelerating = false;
+
       // === MODE A: TRUE COUNTER-CLOCKWISE CIRCULAR SWISS ROUNDABOUT (KREISEL) ORBIT! ===
       // Strict Swiss Kreisel-Vortritt: vehicles ALREADY orbiting the roundabout NEVER yield to waiting cars on entry arms,
       // and yield ONLY to another orbiting car strictly ahead along the counter-clockwise arc (mathematically deadlock-free!)
@@ -21587,8 +23230,11 @@
           v.stuckTicks = 0;
         }
 
-        // Advance smoothly COUNTER-CLOCKWISE (decreasing angle in +x East / +z South world space!)
-        const dAng = (v.speed * 0.88) / (v.rbR || RB_R);
+        // Advance smoothly COUNTER-CLOCKWISE with velocity easing & smooth renderAngle!
+        const rbTargetSpd = v.speed * 0.88;
+        v.curSpeed += (rbTargetSpd - v.curSpeed) * 0.16;
+        const dAng = Math.max(0.015, v.curSpeed) / (v.rbR || RB_R);
+        v.wheelPhase = (v.wheelPhase || 0) + v.curSpeed * 0.24;
         v.rbAngle -= dAng;
         v.rbRemaining -= dAng;
         if (v.rbRemaining <= 0.78) {
@@ -21600,6 +23246,7 @@
           v.axis = ex.axis;
           v.dir = ex.dir;
           v.angle = ex.heading;
+          smoothVehAngle(v, v.angle, 0.28);
           if (ex.axis === "x") {
             v.x = v.rbX + Math.cos(ex.orbA) * (v.rbR || RB_R) + ex.dir * 4;
             v.z = curOz + ex.laneOff;
@@ -21617,6 +23264,7 @@
           v.x = v.rbX + Math.cos(v.rbAngle) * (v.rbR || RB_R);
           v.z = v.rbZ + Math.sin(v.rbAngle) * (v.rbR || RB_R);
           v.angle = v.rbAngle - Math.PI * 0.5;
+          smoothVehAngle(v, v.angle, 0.34);
         }
         v.altY = getOpenWorldRoadElevation(v.x, v.z);
         continue;
@@ -21692,7 +23340,11 @@
           v.stuckTicks = 0;
         }
         v.blinkingRight = Boolean(ts.isRightTurn || ts.turnKind === "uturn");
-        ts.t = Math.min(1, ts.t + ts.dt);
+        const turnTargetSpd = v.speed * 0.86;
+        v.curSpeed += (turnTargetSpd - v.curSpeed) * 0.16;
+        const speedRatio = Math.max(0.45, Math.min(1.1, v.curSpeed / Math.max(0.8, v.speed * 0.86)));
+        ts.t = Math.min(1, ts.t + ts.dt * speedRatio);
+        v.wheelPhase = (v.wheelPhase || 0) + v.curSpeed * 0.24;
         if (ts.turnKind === "bezier") {
           const u = 1 - ts.t;
           v.x = u * u * ts.x0 + 2 * u * ts.t * ts.cx + ts.t * ts.t * ts.x1;
@@ -21706,6 +23358,7 @@
           v.z = ts.centerZ + Math.sin(ang) * ts.R;
           v.angle = ang - Math.PI * 0.5;
         }
+        smoothVehAngle(v, v.angle, 0.34);
         if (ts.t >= 1) {
           v.mode = "lane";
           v.axis = ts.endAxis;
@@ -21912,6 +23565,9 @@
 
       v.braking = blocked;
       if (blocked) {
+        v.curSpeed = Math.max(0, (v.curSpeed || 0) * 0.72);
+        v.decelerating = true;
+        smoothVehAngle(v, v.angle, 0.18);
         if (!blockedByRedLight && !blockedByPlayer) {
           v.stuckTicks = (v.stuckTicks || 0) + 1;
           // Auto-recover from any head-on or crossing stall so NO civilian vehicle ever freezes permanently!
@@ -22046,11 +23702,15 @@
         }
       }
 
-      // 6. CONTINUOUS MULTI-CELL DRIVING + ORGANIC CURVED SWISS ROAD TRACKING (Seamless across tile borders — ZERO teleporting or off-road clipping!)
+      // 6. CONTINUOUS MULTI-CELL DRIVING WITH SMOOTH ACCELERATION & ORGANIC CURVED ROAD STEERING!
+      const accelRate = v.speed > v.curSpeed ? 0.12 : 0.22;
+      v.curSpeed += (v.speed - v.curSpeed) * accelRate;
+      const moveStep = Math.max(0.35, v.curSpeed);
+      v.wheelPhase = (v.wheelPhase || 0) + moveStep * 0.25;
       if (isX) {
-        v.x += v.dir * v.speed;
+        v.x += v.dir * moveStep;
       } else {
-        v.z += v.dir * v.speed;
+        v.z += v.dir * moveStep;
       }
 
       // Seamless cross-border cell handoff when naturally crossing by 1 adjacent connected cell
@@ -22081,6 +23741,7 @@
         } else if (DISTRICT_BY_CELL[newKey] || getCountrysideLTurnSpec(newCol, newRow) === null) {
           v.angle = isX ? (v.dir >= 0 ? 0 : Math.PI) : (v.dir >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
         }
+        smoothVehAngle(v, v.angle, 0.22);
       }
       // Hard world-border turnaround safety (only at outer world edges [0..WORLD_W], never mid-map!)
       if (isX && (v.x < 40 || v.x > WORLD_W - 40)) {
@@ -22258,7 +23919,7 @@
     22:  { lat: 37.62, lon: -122.38, iata: "SFO", name: "SAN FRANCISCO", country: "US" },
     24:  { lat: 31.14, lon: 121.81,  iata: "PVG", name: "SHANGHAI",      country: "CN" },
     25:  { lat: 1.36,  lon: 103.99,  iata: "SIN", name: "SINGAPORE",     country: "SG" },
-    26:  { lat: 35.77, lon: 140.39,  iata: "NRT", name: "TOKYO",         country: "JP" },
+    26:  { lat: 35.55, lon: 139.78,  iata: "HND", name: "TOKYO",         country: "JP" },
     27:  { lat: -33.95,lon: 151.18,  iata: "SYD", name: "SYDNEY",        country: "AU" },
     35:  { lat: 48.35, lon: 11.78,   iata: "MUC", name: "MUNICH",        country: "DE" },
     36:  { lat: 51.47, lon: -0.45,   iata: "LHR", name: "LONDON",        country: "GB" },
@@ -22376,49 +24037,356 @@
     return pts;
   }
 
-  // Stylized Geographically Accurate World Continents ([lon, lat] polygons for Seamless Global Flight Map!)
-  const WORLD_CONTINENT_POLYS = [
-    // North & Central America
-    [[-166,65],[-156,71],[-138,70],[-124,70],[-108,68],[-94,69],[-84,65],[-78,62],[-64,58],[-55,52],[-60,46],[-67,45],[-71,42],[-75,38],[-80,32],[-81,25],[-83,29],[-90,29],[-97,26],[-97,19],[-88,21],[-84,11],[-78,8],[-82,9],[-88,13],[-93,15],[-105,19],[-111,24],[-117,32],[-122,37],[-124,42],[-124,49],[-132,54],[-141,60],[-152,59],[-162,55],[-166,60]],
-    // Greenland
-    [[-52,60],[-42,60],[-34,68],[-20,76],[-22,82],[-42,83],[-62,81],[-70,76],[-56,70]],
-    // South America
-    [[-78,9],[-72,12],[-62,10],[-50,2],[-35,-6],[-38,-14],[-42,-23],[-49,-28],[-54,-34],[-62,-40],[-67,-54],[-73,-53],[-75,-46],[-71,-34],[-71,-18],[-81,-5],[-79,2]],
-    // Mainland Europe (Iberia, France, Alps, Italy, Balkans, Eastern Europe)
-    [[-9,37],[-9,43],[-2,43],[-5,48],[2,51],[8,54],[10,57],[14,54],[20,55],[28,60],[36,64],[44,66],[58,68],[60,55],[52,47],[42,45],[36,46],[29,42],[24,38],[19,40],[16,44],[14,45],[18,40],[15,38],[12,42],[8,44],[4,43],[0,39],[-5,36]],
-    // Scandinavia (Norway, Sweden, Finland)
-    [[5,60],[7,62],[11,65],[17,69],[26,71],[31,70],[29,65],[22,60],[18,59],[15,56],[11,58],[8,58]],
-    // Great Britain & Ireland
-    [[-5,50],[1,51],[1,54],[-2,58],[-5,58],[-4,54],[-5,51]],
-    [[-10,52],[-6,52],[-6,55],[-9,55]],
-    // Iceland
-    [[-24,64],[-14,64],[-14,66],[-23,66]],
-    // Africa
-    [[-17,15],[-13,28],[-6,36],[10,37],[15,32],[25,31],[33,31],[38,22],[43,12],[51,11],[41,-2],[40,-14],[35,-24],[28,-33],[18,-34],[14,-22],[12,-6],[9,4],[2,6],[-8,5],[-15,11]],
-    // Madagascar
-    [[44,-25],[47,-25],[50,-15],[48,-12],[44,-18]],
-    // Asia & Middle East (Arabia, India, China, Siberia, SE Asia)
-    [[26,40],[36,37],[35,31],[40,21],[45,13],[56,22],[59,25],[67,25],[72,21],[77,8],[81,13],[88,22],[92,20],[98,16],[100,6],[104,2],[104,10],[109,13],[107,20],[114,22],[121,25],[122,31],[120,36],[122,40],[126,38],[129,35],[129,40],[135,44],[141,53],[156,51],[162,60],[178,66],[160,70],[130,72],[102,75],[74,72],[60,68],[56,54],[48,46],[40,42]],
-    // Japan
-    [[130,31],[136,34],[141,36],[142,41],[145,44],[141,45],[139,39],[134,35],[130,33]],
-    // Taiwan & Philippines
-    [[120,22],[122,25],[121,25],[120,23]],
-    [[120,18],[123,14],[126,7],[122,6],[120,13]],
-    // Maritime SE Asia (Sumatra, Java, Borneo)
-    [[96,5],[105,-5],[104,-6],[95,3]],
-    [[106,-6],[114,-8],[114,-7],[106,-5]],
-    [[109,1],[118,5],[118,-3],[110,-3]],
-    // Australia & Tasmania
-    [[114,-22],[122,-17],[131,-12],[136,-12],[142,-11],[146,-18],[153,-27],[150,-37],[141,-38],[135,-34],[124,-34],[115,-34],[113,-26]],
-    [[145,-41],[148,-41],[147,-43]],
-    // New Zealand
-    [[173,-35],[178,-38],[175,-41],[174,-39]],
-    [[167,-46],[171,-44],[174,-41],[171,-42],[168,-45]],
-    // Hawaiian Islands (Oʻahu, Maui, Hawaiʻi Big Island)
-    [[-158.3,21.65],[-157.62,21.55],[-157.68,21.22],[-158.18,21.30]],
-    [[-156.68,20.95],[-155.98,20.78],[-156.32,20.56],[-156.68,20.82]],
-    [[-156.05,20.28],[-154.82,19.55],[-155.68,18.92],[-156.06,19.72]]
-  ];
+  // High-Precision Natural Earth 50m World Atlas (205 Countries with Topologically Exact Shared Borders + 77 Major Lakes)
+  // Encoded as URL-safe 6-bit ZigZag varint deltas at 0.01 deg precision and projected via Conformal Web Mercator!
+  const WORLD_ATLAS_PACKED = {"countries":[["RU","B",["6wZsoIfwBKQfWgBQiDSmBgDRgCSqC3B6E-CcwCmCaRgGpBiBUQoCyBWO4BcQKkBgBWCyBiC-DFiBYW-BWeoBjB8BUuBrCY5CTpChBhCC1CftBvBvJAtB-BOgCxB0BOiBNSlCGrEkD1CD7BYEKRMrEF5BUfaLkBUuBxBcFoCtCuCVyCTMBalBuBhB2C_ByBGajBabEPexDgB1BNvH0C7CB9DPjBGtIpB5BVjE5CGRUFmCEcJS9CvBxB3CxB7DzF5B5BmBZRpBjDV9BXzDhC7DWxDoB7CmB9EVpEiC3CIxEzB3EhDlJf9DrBlJmB9DB_DiCJ8BpEInDgChDBnFiBjI_B7EKpGuCjB4ExEUnF0B7DKtGoCxB_B5BPZpBjBLnBvCmBxCyBVFtBxB5BxCTtBhBdBrBelEExBUtDR1FWzBoBTkClHIfkB9BR3BiBfftCBrCrBxIrCNVjCPCjBxCRZZ3FJNlB9BThDNpE-CKsBjD3B9FYvB4ClEkBpCqD1DsB3DT1BfrGCPsB_BCMsBtCU5BVFtB1CjBpN0PzI2ELauBAmB6B3IlCrBnB5EvBTfhDa5ChBT0BqCsBBa3CT5DiBhBlBzBuClBX1FAUuC5CuEvDdpEoBlDG5EtBJjB3QnCtC3B9DI5P1CrEOxBvCuDT7BNFf8CL0CrBVN3FG3B5BsBjC_FxC2C3B6GhCf7C5CfnDDnCiBxB1B5BRNaxDOnDqCnDGvCnB1CkBnDJ_E3CxG2CP9CzCkD_E4C5EAlCuB5DtB1BAjBiBpCQ_CxChFvBjBtBlDxBjBCqB3DPP1CN7DoDpBE5DrERhCuBrBhCjCHvCwCjBG3BoBpBmBMqER-E7FPL_BKDdqE1BddvCTKlBvBGrFlChBUOdjB9B1BvCPM3B_BGbwD_BerDmBgClBnF-GvH7E_D9CQxDqD_BQ9EgCO6BpCG9CuBTbzBanEjBJkBrG0CrHK5F-BjDIhBd7HuFrDahC4BlCA7B2BxDkB-BcrBQeMkCf4CWHkBgC4CQKOXUgB-BAzDgCbuByEELeqF8BRgBjBARRrCFqBWtDhBgBoDqDyBwFGkBsCX2BnBKesBqBC9BmB0CwBFiC7BB5D6BxBHjEuBpBZ9DiD_EnBjDoBpDHjBiBPgD1BkBpFMR0C4BUjEwD5FRpCM_BzBnCKjBqBD6C7B0BgBkBwEVwDyBCQvBaDcrEYQsB1CiBhC6BQclCekB2BhBuBOgChEyB5BA7ChBT0B5BQ7BPtBevBHhBSKYT6BxB8BpBAmB4C5BcFQfEmB2BwBOVMhB6BGsBTmCiC0BcuByBSbWK8B2BRmBgB2CDoBiBiGZKS5CwBhEB1CmBdgBaJGYbOtEb6DoCoFuC4C0BwF0DqCmBmCyBwBgCDOhCyB3E6B1CwBsBM6BsBGMHgBrCaXeAIaQBSHI5BGPKTYEOmBOEIDKjBEDGUSEaSUTKgBIsBEBWlB8BtBmBpByBtCoCEQeasE6CKY9C0BjBahEaZgBRcCK2BuBEOLGzBAHGwDYwBQkBoB4CM0BOSqB4CVwBCMWJaoEPwBYqBBDcgGnBDdzEORH6Bd8DBDT-CMX3BlBP8BMwBkBuDA8ER4BMyDR2LjDsEhCwCH0ExByBBBSyD_B2DXgB3CuBLhBrClErCzCdhJtB1EG3FiBlJapEqBjCLFUjImB7BkBQOtGO4DfHPwCnBgCHId4CR7BV2ET0D3BSjBpCpCuCxCetBPnBiBXuCRsBGkDlBqBlB4GlBqDcScVuBpBQvDC3DsCJe0BKSkB0BEuCPgDtBwCDoH5BmBC8BmBsCC_DyDEyBmDeoCqB-EgByEwCuCT-DA0ChBVZ8BE0BZAuBuC2CL2BbgBlDe6C2EFyBFQnFkCwEXuGGiFT-ElDCXnHR9DlCIL8DfiC7B4DRqHkBqB4DgGUPsByCF0J6CiIsB8BPVRsBDgCahBWpBEkJuCqEBpEPiBNpBpBiBlBTLhDHPNuEHmDMwBVcEMiBkDoB8DQ6GTwGkCOLWSuES-B1BzBXBjB-DRqBgBHoB2DE4C0BNgBnBHhDgD0E0BqPhBmFd0EnBFPaE2I_B0DPyEnCgEnBaIgE4DrCFrBKzC2BVwBtCUvDWfbTmBa2BcAiBURWaoDbU3CDewBfDJI4BoB8DayE2BgHgI8BEKTgLG2CRoDFoCTvBnE5B9BpCdHRqBdkDfYlBAjDtBlBWjIuBd0ExBIR5C7BNxC_CjBzEzDjBN7BEiB3BnBC7DhBjCQ-BexCLvCgBtFLkBpB-EjBoCLsGEuEVyBQUuB4FyB6CmB4ByCsEoCF8BlCmCmBiCsDWsIY8ElDNpE4DpBmHEpIgBJ0BYkBkCOlCgEpKkCzDA5Dd5CKrCFnBSWsB9BsCyBsCmDwClFoEzCkB0DyCoI6BOyC1B0BoCIsBJuBrBc3B9CjCDdyBfrBrBKRwCNqGNmBNOK2DByEvBsEEMKnCDtBK3BwB7BK1CBxGwBvCoCuCU6CEoElBgEOhBkBvBE5BHPIMQkDcmDM8FBqDfiFZUXgFxB8GImCHYJxBrBjElBE5CjBpBMnBqCiD4BMkBZDvBlCnCkBXsBBBmB2COwBoB1DuDsCyCAiBhCmBtDMvDkClGY1BUhBsBkBwBhCcRcgBkC4HS4KCwHSkCHqCCgBSgIOcN7FvB7BbGVsFrBtEwBFW4CW0EK6CmBnCO_DoCxDQkBUsBGkDXiCG_EuB_DMSSkBBcS6CbqBIwDsBKOpDMOUgBEkDL0GwB0DU6BB0DakIMqCO-NmBQK9CHXIfLtBMVJjBAQiBaJgBOuCJ6COyCBOI8CHsDGkDL1ClBSD6EcSDTTqFceJiBUyBC0Ee0FZqBPhCtBUA-BaDqBrGkCMGuEH0ECoDK4ERQK1EOiBcjBYOiBqDqB6G-BoDY2CA6CUiBA-DPgBL0ELmCbhCHlCVrHbiJAMTWAiCKwDHuBEkCHeL9EnCzBEGP2BAeFiCIwDAkBKaeeE8CDyEG6DHiDKgEHmFhBeNdToCKgCJkBxBbP2CQMIfO4BC6BnC8BG5BlCjBW3FgBiD1B4BIYPqCPXfpE1BxG3BxDP5FlBbRtCLFdxEbvFjC1CNjDA1D5BhDDlDlCrDjByDM6E8B-HG4Dc0EOwBWqDD2FsBUIdK9DNrCGgBmBuCSgFPOW0CD_BLiBb2EXiEIcSTYmBJuCzBzBlBiCVD7BjCrBkBhBmCF3CkBgCwBEkBiCYlCQFOuDQ4EGoDSoHDiFPkHB0CJOL_CDFpBqDZ-EbqFAwCH2EG4BNmDDqBGxBMGK-DN8CwB7BwBUqBOG-BHsBQoDI4GtBDNiEUIf0BLgDsBuENsDdDLiCB8BNEPmBAjDpB0CFuBflFhBsFTaXZtBlCBhHmCNDsHhEqBMAaSFyBjBtBAtCPQLqBB-D9C8EtBaASO0BpByCQ6DyCmBwC0C6BgD_BwDjByCJ4DCgCasDSqDCuGnBkF5BTU-CUtCK-BsB8BHyBO2ClB6EK3BqBEkBnCO4BKqBekCIxDIlBNxBAHiB8CiBqFB-DUVa_BYgBKkDF2EbkJDwKZyGZDRhJGlBNzCJ8BRyDSmLItBjBhDjBTCsBmB9CSTfUZlCJlCINjBoBJwFWuHoDkHD8Gd8ChBMRbLlFHPVqDFwDdsDCOLxDtBuFe6DRmD1BhCH2EdgIKmNsB2JF6HZiEdwD3BUnB3B3CUR4GhBalD8BlBpBzB1BVwBE-CmCRuC-CyB2CU6JSwDZ6HF0GPiFwBuBB6Bde9BqGlB8B5B6FI8CsBAQzC6CzCKkCuBByB-MbwEdgBamDPoFBiHIoGxBiMzBURgCHyE3BAtYtDxB5FrB5EYxD6B7BOrDFsEJkBbdNpGiB3BX1HfiHUsCY6BlBpBXqCSiCJ2DaA_BoDrBkBEUYyBtBFXoBHQ7BzBTkBBShBKealB-CnBZbyBdMhBtCrBLd7GuBxEKKkB_BALXoBT7CJpCfhKvCpBZpCD_BXnBIhD9B1BMKfjBAdXjBDBVjL9DzB7CpCUnCqCtCgB5GF1Ff_FtDZYqBkD9HrCZzBzCsBzCfGQvCKrCxBR_ChClBGXlFrDjBpCQfmCnB0BuB0Df9CtDI1CYRkCFQ7CpCnBjCoByC6BtDXIb5ChBnC1DuC1ErCrB3CBfQnCLrElCtBxCmBhE3CWnFhC3BYHNkBRXhDtCxDtInFtByCfiHxBoCtDyO0CsJuF2DakBlB4BQK0DAsBsB6DB6FmDgE6D8LsGgCgC0F-BsCEoCYfW8C-BpBYsByBmB0DuCkB6DTmBYnCG7DkB5Gd9BjEBTyBRhBZTFZiB9CJjK1F3DVqBuC1DNoD6F3EhBnCqB_GjB3DK9E_BJpBxD1BjC_B1E7BnEtDb7BYJ-BMuCRoBRBhB7CJvBQ5Cb9BcjCBRXlBBzBdjDUtBX3EFpBoBkHc7CU5CwB_BGpBZjCGmBOtGqBxDbabvCILfsBAJRjBDvBAtBe1EbhGmB1BvBrBJjDwBvKAnEHrFrBxEjDhFlCjChD5CXrIvEhGlFtNtGhC1BKV2Dd-FIXpEYdoCIUqBXeqDUhCjBiDdzDvCsEK0DoCIb_B7BoBEyBiCH2CkEVuCS-CtBmD5CoE9BGVrBfjCO0CxBZvCoCzBXzB3C7BxCjFUvEfhBP9F1BrDzEpD7ElFxBnDhEvExFhEjEnE1BXzEnF_GzDpFxB5CkBxCAC2C3CpBOoB7ElE5CGYb","gwKitOwFmBsE8CgFQ_CMPOiCiB2DgBfKjCBjBSUQwBEyCR-BcHWyBGoDHiBiB-BQFOkFmBoHawBY6CAqBFsBoByCG0FNkDCqJciDUiFU2DwBgDUsESgGP6CrBHbxE5B5L7BrQ9B9JvB5CVzBB_DvB3CLHH0BNzCbhCBPb1CQnBnBVFvCIS1BjBTlEXUfVP5COuBjBzD5BpDNvFMrDSvBA9CThBaOM","5khB88MTLhCCrCbZxB1EmBqCzBXJzEApDiBjCC2CjBNJmBCPjBlCFqCHQfrCb_CL2BLTfyCRWVnCDfYDfvBRrBOKmBvCjBnFoC9CSvCCxCmBBsBtBwBhGc1CV3FARwB3C6BmBDsBuCjCpBvBIFenBRCZ5BFLKV3B0CzBEXlChC7BXAuYiHtBiCfpBOMV2DZIf0BQxDuBoF3BLN6BAmMrDYtBbRqCQeRRzBiB9Bdf0CPWnB-BaCvB8BoB7CoBsBePgB7CeuFKoDNjBfQNOeuBJ4CChDWyHZ4CxBqFjCRR8BIMX8CF","sxT0yP3BdT9BbHjDCgDf6BFYbhDZtGHpFI1Ee7CIhEBhBSlDJpCQ1C2B7CKhDCnBIiCagEasBOSWgEgB6BNsBQkEB-IO-BNYPtChBERyCc6BDyBiBqEFqDX","wsci4OvDVNJeT9ChBtCLpFQlCeXkBGS0BSJQ9DDrBFW1B0CzBmDfjEd_CiB3Kb1DWlC1BtBFpGcxCqB7CW1BqBGI-BDDwCSGmCDpBeaQsHqB4HpCkCF2BhBgBAYOK0BkDkBsH3BoDJkDK6J1B","2jT44PBL_DJVHPN0BnBaDvBPpQVrEXrBAhJiBVI5CKXSsCYoEKoE0BhDDjBCgDqB6BIoJWsBKUQgECmEjB4BbkEX6BB","moLi6N_CbjDMzBQZD8BXZF5BUJHdGbFVO_DDvCOJLzHmBuBIMkBmBDFMiCAxDiBGGpBCAmBjDFhDI5DJrBQf0BewB-BQoCDqCiB8BqCvBCZSoCa8CEjBkBiBYuCO6CB4DW2JfKRpBVNrBvCHThBrBJHbgBlBrB3BmHlF","syUmrPFRxDf3CAzDPvEAnBNjBG7IFjEbpERlCEpBMyE8BwCyCoBKkCBTckC2BkCKKUiBEyBVwBANWUMmDH-BRrBJ9CxCsDsBqFS6BboCJAPkBHyBC2BF","uocgwJjE6D_BM9DVpDhHBhCkE9F2BHStCdhCdqDrEcjD7ExBqDqBqEP6CsB0C9B0E2BkFN0Gc2DhDoDLqDoBoDB4D6BW4BRawBaEB8BjC-BsBAcc6B3BLlCwClFZrG-DrK","kjKq4PtDRlBL9GHLNnBJpEBrBN4BFEVvCIlBTrBG1CJVGmCURGxBC7BLlCBlCY8HuBkDIuBL8CCe8BwFUoEB","0ud41OvBvBjGdtDA_FM7CahDIlGoBuCsCqBNKb0BB4CQ6FFgBhBiDEsGH2CX","yoL-4PvFZ5FF3EY5CBbI7CGDMgCGmCsB2ETsEC8BF","-kM-4PdhBvCFPL9BFvBP5EO9DLlCSBKUciCaqCCmBJoBAgHSkDD","6gc6pO7BFpFGzEM7FcxERbATOqEKsEuCqFIuEVsEtB","4mMk5P4DekGGqBkB2BEsBAqCLqBPMZ3CV5CLrHLpCC","-xGkgJOYwDXuBZwBCWlBoBL8CxCuEayCLlB_BnDLvCSrC7BpCChEtC9BD9BegBoCJmBxG8BmHuD","guL88PlBFlDDgBXVJ7CL9DU9BLdAhBI9CFxBY-BEsCF6FwB4BAmCEcJ0DJ","r1iBk9N_BdrIZzBDzDOAuD-BIsECgEL","m5R8zPoCO0EAmKdnBPlEX7EDrGsB","qwJw4PLR1DIhCUxCffAZJhCAhBPpCFhBYhCFzEOsBIwKWuDSuDH6CC","gjEw5KpC7ByCPmBIKgCeEoErBkDAMRmBTb9BSnB5TU0BiBW6BuDOsC8B","o6J6vNXJNS7C1B_FZtBOfwBa-BsDgB4BA8FxB","qkL-2POE4IFiDH6BPrFDbX7CT9CMbwB","qwLm5PNJrBBlCBlCGlBUjCGnBUoBGyBD4CQoDN","g6L60NHfrBHzDGbenCKlBF_CsCgCgB0BG","g1N4oOQ4BmCYmEE6D3BAJ5HXjCB","u8iBi8N0BkB-G-BAtDlCRrFP","2kWgxOZZ_ChBlEM9CWbQsCCoBmBuFN","glLg2PZxB9HG6BUCcgEBKGuBC","qmK01P-CMiBQkCCkEbhCPjEDnDI","24gBw0N2Ba8BKqGbMJjBtBhCFxDS","q8Rk7PlCP3HKPMiBIwGBqCD","s3Lk6PqDWuFCWJ1CT9BD","-pL4-PsBWiHEeDJN3IL","0tPq5PwBW2DE8DJRL9BD5FH","0rb0vOoBQuDCmBFMNRhBjDPhCQ","ugPgkOuE-BsEPSN1DhB9DF","mkMw-PiBGmDC4FFOHxBJhECnCK","whKyzPlGBnCMqFW-BHBL","yuam3OyB8C-CvBrBnB","owL8zPGM2DQ0BHWRzDN","urPqnOqDwBsChBVpBtDI","u9fkuL8BsBGsB4EqBczBHPjEdhDtB","-kP8wP7FBBKhDITMUEsBHUEyFP","uzSshP8HmBGLlCfnCDhBK","67S08ODHvBBJRlGSOQqBHoBIoCDYI","ysK48NlBlB3BqB5CSJM2BMsBFKI","4uf6xN2CuBWJPdlBNY9CBU_BW","qwKg3POaqDNGHfP","41Jg1PgCOqCBOJlCV","6_a-3KhDpCzBqBtBPmCyC"]],["GL","I",["5mI0jQqEA_fA2bAqgEA_JjBzEF3jBZlBFXPQR2BD8DM4GK6QJwDX8BjBiEIcGwCwBsDI0HEqBbThChDxBtIzCZPQN6Ba0EWwH0BuF4BuCQyCAOZqEBoGTuBG-GmCwDKoIDsDD-HVoGnBTLrEVzFrB_BJnGJsBXnBR3ELlCN7EA3CPiBLiEPCFvDdnDLjBCvFFjHSrBAvExBQvBwEHLrC0BDgBdxEVhCtBxDHlDbiBT5EpFeLwE0BsDJmFbmBTAFhBDpEYnDNsBhBuBP0CHmDVwCM8CDeZJpB1BfhJiBvFHDJhEdzDUbA3BRuBRkDHYhB2BZ4DGiCL8CDwBTTX6CvBcpCfpB1BDvCe3BA1CdjCFvCVzDUqDfgEYaFavBvBfkBByBSmByBqBIuBH4CnCyBNP1B3BD5DEGPzCL_CFjFamBwBjBSFjBlCRYRbdqBN-GJiERbnCvGL_DffAvFapDcvCsB5BZtBFnFyByEjCnDPnCbtCHxHmBUN-DXlBPlFFqBNgBM4CBuIgBkCY6FCuBBkEpBwBDeRiFfFnDpBLBrBjLsCvDsDnCF1BR3InB2BJ8JuBgB_BJNjDXQH6CS4G7B6GtBabyCFrDvBEXMZYkBkCQqBFuB9FVL9BF3CELwCxBzC_DC_DoB7BwC5BiBpImC_GMdFKN-HJcVHlBjGtBvKIyCRPnBnGzBqDIoDP4IMIT7DTnCbNRyBHmCqBuFK-DU0LpB2IBBTzEZDVjFJadvDAAdxFjBUR5CXff7EpBpRrC7DChCVnDKWZpCL3CO1F-BejBlBJqBrB9FhClG5FhBTdApBnBvDjBrBC7CkBwB7B1E9BBabKbrBzBBZSzBPRZjCNxBYqB2BmDgCvFSyCZtCnCrCW8BhBEZ3CRxJL2DrBNJ3DvBzCMxCBBLYhB-BKgD3C7BbrBBPV_EQuDjByCCOvCrBTBT1BDLvB3BpB5CChCcsDvB3BtBtGD-EdhBzCqB5B_Cb2BHFLpCpF_BxBvFQuEpBShCnBZ_DU8BhBxBHpBCKSjCAmBmCtCxB5EkBCiBwCSqBoB7DrBlEkBRgB2B4CbXrF3BlCHnCOrBDOT3BBtBS-CmB7DAHmBhDSZwBvBOUUlBoBuDmB5BGtBT1BBOuB5EwBEyBmDgC3DrB3GkFPqCiIoBtBAKUjHpBZWgDmCwCADQiDImCtBVyBjBQrBBvC2Cc5C3CXQgBXFxDpDtBYnBgF3BkB4FsCqDO9DL9DzBnBApBa3CASuCfCRQkI4CoFqCrLnExDJD0BqBwBsCkBiEKxGIxBOlBeQ4BmF2B8CO4DTyEDyDVvDgB4BSPG_ENxDU_DP3ClB_BD2DkE2Jf2CkC5BAhBXxDJzDS3DBkC-B4CU8BBoEhBiDOkBQcc3CPiBuC8EIvBQrDH4B6C6CcdcqBOlDB9BMtCN1EO5EwBlGYhDwBMS2BO4GJoEPyFxByDP6BMjEiBM0BlDgB0EDlCanEA9CQ_CDVauBe4FcoBO1CH7CIlDZ1BIHMkCiBlBDRqB1BgBXagBO3BH-C1C_BpBvBDMnBxERhEMxBYPcmC0CgD2B_CjBzBDLYkCK7BUcKkCAoBOkBaAiBhCerBRrCQDUiCSOafa5BPbYrBMaoBaAtCqCzBKzEJoDSBqB8CU5DgB_BoB7DepCqBtCUFImCY1BkB1Q-C1FQ_DCtDUtDZXBlCW3Dd7CHzDWnDTnDOLLsChBfBpJYxGwBVO8DgB2ESVGtGCjDMbQoBgB1EjBhBCjBKMM5BKZS6BW0BC8FIoEFuCc6CIwHDuDPLWciBlDatFhB5CC_COlCVrCD9DQjCcrBC2Cc7BA_BJrDErCSlDMjEuBwBSZQwBYkFc0EE8FcwGSTOiEUuGQ6EEkDDyBKsD2BkDwD6DUzBIrDLxCAzCL_DMtCAnCcegBoEoBwEWiH-BgFMqEhBpBmBGM-BQ4DFkENoBCkC2BTmCoCWyCMqDC8DJqFlB6FdgEfwBDvBUlGoBhG0B5CMuDWqNcwGEqBK-EKwDNgCXWlDoDsBWiBhBQQoBwBA6LzCqDCiDDiCGpFoBtD0BJQ-FCsHLsJvB0ENqI1BwDJoBOVyBSgB-BWRUxBGjGA","rkKgzNpBVjEZjGT1CcoDOfO1FOlBUawB-CB5CWLQYakCM2GVyD1BoEZ","9nJ0jQkMAiDDiBPV_BpBBzCU7HkB","t-E65NtFvBrCUjITbIiCsBSoBsCH8DCyFgB8BX","z3DizPcS6COyDKmDFORpBV1CX7DCpCK","1sDg1OnBJ3GCrBOGyBsBOmBL6CQWpBaL0BC","z0Dy_PVHzBEvDgBDSYIkBA","j0Do7OXDtCyCG0BkBCeL","14D0pP8BUahCxBhB","73K-mOtDtB_DgBsBM-CA-BM","hlO2jPKMmCEkEPvBLlCB"]],["CA","B",["1sZq9KNsBVFnBINWhBGRQjCMjDoBvBBJoBtBOOiB9BKWYtHkHEOzC8B_CmBbmBjDoBZeEc1CqB5CZtCLONTNXAAjBVZtBA9DxBPEIOVwBvGuDPYhCSdSW0B3DB5Bd_CYPP9CQAu6B2DJ2CEgFTiDnBkFtB6DZsDN4DBsFnBhBgB7CSFMkCIhCQsBoBQDWKqBFegBoECHSSWiBBgBVoBJ5BzBgDYqDMwBoBoDGhBIQIgBCiBJwEsB8BBqBc0BQiBCiCJuBA0BUcPVVrHlC9GXtCrBnCJZJ3DpCONeFMCjBOEG2DHaIIIfCHEEgBgFqBaQAMuBGsBDEPgBSUASvB6CoCiBSuBMqGgBqBSHRnBJDFWToBK8CqBWe4De5BGNIKGjBMIUcKwBJoDrB8DxDuDzBiCRkCFsBQjBuBaOEUYB-BiBrBI2CYYHFlBMd6BPnCzBcNiFGgCekB2BgGCsDHyDXkF3B-HX6ErBuFZiFFoCHjBa8BBaGkFb0DlBgCrBaHbZhBDjDEPN3BNHVzBX8BP2BBiGTiJFoBKkEG6BM8BF8DgBeAeI4CzByCAkBHmB1BagBWE0BnBoCbQTPLtBJ3BI4HpE5CkCDwBUEaLUCwBNlBiBOK5BiBPwB7BmBBYoBSGKNQwFOyBWyBDEYaMuBGkBOWWjBK9BLrBLdfvBG7BRdA_BGXHMRJF1DDvCeyC-BuFQgIuB-CReVgB9B4BVcCKL0BDBPiBR8BF6BC2CQ-D1BoDV4CCiCL6GeqEF8DRuBCmDQ5BgBDOSGsEnCgDR6BWJajCUlBEpCPPE9BoBYC1BuBkBEyBL2COXMDOUC4BLcGcJ6BlBmCBoBM5B1BmBESS-CUtBpDhBpBgBVOZ0CKLbyBGWJAdbHpBAxBKnBDZONDqD9BUXKO3BkBDOyCDuBGc-BnBmClBamB4BiCM2BHYGiFwCgDelBCH0BhBWpBrBzCHXMIWgDqBjBGCgB-DWnBhBODgCeVACUXIpCNxBCnCmBPAVN5EkBpCIpDgCLSAYyBkBkBKwBBVOUOpCJ5BiBQ0BJMUKFMuCiBiCPiBCeenCETMmEiC-CQiBAQZiBRkDCMFBTkDjB-BnBOlBDdPN8DrB-BvBARYBWK0BfLFvBDzBInBOlBbMDgCAeH1FpC0DAQDEJ8BNmBEkCUkBBGD1BReC8DDsBHGDzBFpBfVCLIjBFkDjB0BtBRxCqCpB8BuBuBoDuCyBsBC0CpB0Cb0BpBenCPTrBAZSVJIjCWjBsExCcjBSAuE8BgBgC6C2BsBsCAkBSOeOqBFyCGvBOGOgBKMWxBUhBAVMFgCPUKaPMWCwCJqCKiCBiEbyGByBJZVxBH4CPQf4BGsBDgCLSL_DzB0DFYNDXxBTrCT7BK5BFJFiC7BOBcKRnBYZyDzBYTBbhB5BfN7BF1BpB3ChB9BHlCfrBD_CoCpBCfOUG1Ba9BMzBbSDgBOYBoDxBuCtCGJNFzCQlBVdG9CYjCqBfG7CJhEAHTML0DZeVPT5HlEnEArE0BNOlCMjEoBlBBKL1CM5GGqCZFMSG0Gb-F1C6ENiFDoCLAbxBtB5D1CVfhEtB9BAvBUOb1BOTFXEbOJQtBHkBjB9BEgBjBbVrBNtBIpBPxEetCGJMVHxBC5GwB1BYUVLTUN6BFVW0HzB9BZkBA6CcmDlBoCN0BbCvBPRhCJjCXzDMhCHKVmCNEJNJnBKjCHHPjBRwBpBjCcjCK8BbfNKLJF3BFQNLFxBCSRkBP3D5BEblBHCf3CrDLLlBHWPb9CAnEPjBRDkBJWdSAgBXaFHzCqB4CkCG4DH2E5IXpBxBlBkCYgBCLP6H2BoDDgFvBgGhB2EjC4D5CoLzC8CxBd1B-BqBsDF6DKsETsBEYN6BBmBPiBzBnBxD4BzCDvDZtBqE3DBVrBToCDkDtB-BpBsBpCxC1BqCmBsCF0BViDxCnCoCEuBmBsBoBKINsBRczBIkBaYxB2BqDiDPKFkBjBiBEoBjBkBnB8DMgBSCZUQOvBUSOpBSlCyC2HkCsE4B6DqCyCkCgBoBO8BHoE_B0D1B0BtCsB1FoCLQSsBmEgDTUaUAUcAwBTbUgBYHaQS7BOcMtB4BkBWpBIPMmBmB1BH9BGmC0BUaBuBuBYlD2BV6CuBeqDciDH0GpBcNVN6CagCJuCbDS8F0BmFjCmBBMRblB0BQ4BRmBdjBRoBEeQuBNEJtBZoBFRNgCjBuCF-BN4CCYJMbWD4BKScMCSJOfvBfVnBCfWZHX5BLpECGJyFLevBVlBCd4BAMHVXIRXrBXJZcRT5BNCFoCNoDmByDEgCfezBZ_BVP_CVRN-De8B0CSEalBhBf8B0BQxCWsBuDsB8BMoC8BYDeVStBQcXyBmBGNMQOcBDKkBBgBKtBKRUSAUcUHNgBqBBuBNpCePWMacI0BJZMBQwBkCWQWCqBNQTlCfiDKURJtBiBQ-B9BrBTEFiBFANcMUBYbtBV_BFkBDsDILHSTLLuBCYVMTnDrBdXiCcQLuCQeDrB1B5ClB4CYiCEkBjBmBBsBTRREfpCZfCUHgDFOJZXkBLiBB8BhBHhCfFpDK9BOOMnBFUNkEnB1BPOFmDL3BNALmCBMhBdJ0BHURSBiBUSDkBpBQQcFNZsBhB1CzCyCkB6COOVyBDvCpC0DuC0BJsB9BsCNkBIEMwBCGVUJ2CZ7BnB5CHNLrBLlBjB5BDzDnB_BAvBTPZzBK8BflBTIJPNkBIgCmBmDcmEkCuEWrCEHMiBM6EN6BpCtCjBaJMRiD2BsCGWdwBFcXiBzBRpBSnCnDTyDNGPLFtBGgCdBT_HnE_CC9BH_BXzCBjEnDhEnCNTlBNxEA1FdnBa_EOzCBTJ5DO_BH7GKhDLnBGhBRpCC3CrB1C_D1FdMJ_BRtCtB3C3C7BlBtI0BkBRkCD-DjBSNpBnC7C_BzB3BvDjClCTzBB_BZ_C1B7BPjD9CtBFhCpB3BGgCTGPzElC9CTrE_C1BX9BvBnC1CnKAtCJ_BVWlBGzBWPXbxH1CtGfnHrDxBCjCeVeBgBQgBoDgCc6C2BkDxCkLvG-CYiBdanCHVeL-BxCPrBkBT0B7V4I3G7B3CAlBYhEDjBW3DdhDwBfIvBLRgBjDiBrCChCRlCavDQjB0BJ8B9BOArC1sFAhBQXRAeXEFW4BGOWbPzBESkCZTDXlBLnCSbWIciBdwBSjBDVQFwBYWTQNCQVTjBhBT1BBpCwB3BwCoBsBAuBnBnCdF1BELeTjBZI_BB9BGJMuDW5DDcgBdGAmBVb1CJ7BQlCoBEmB2B2ByEShECTFnBnBNCbkBBeaiBZAMoBoCiBoBIMRiBD8BtBtByBrBQJWqBgBGYJMJlB5C5B1BN9BjDRqBhBgBgCgBBaWUTDtBhBsBuD_BPPKN0BZU1CaRgBegBiBCLbqCbkBIuBHoBd3BqB7BAhBOPoBKMkBKhBMlBRNCxBnBJrB7BhBzBgBRcfG1BcyB0BKeyCU5CJpBSbeQwBaOiC2CiC8BbDTYHvBpBzBHKUyBTiC","3tM0jQiBAhBAuDAfFAD6EK8EBsBD2BZLL1FvB5IlBrDL9BJZBjEChBDTJnBD5FF3BZjLnBFFkBBwRwBkDE8CDJJhEflFZzCVvGjBrFjB3F7BjBBrBAlBGxDckDzBJJnFHpCH7CBZDABWDiCD0EK-BFCDnBN3DRyBFAFlBNRDlFNrBApGcpEKxBB1BFYDiDH0DDwBXGHfTlDA_BH5DArEJ1BE7BIlFIIDmBBqCNkBPiBDmCNmDHoCIyBBJjBVB1DAnEQpJLhCApDE_BAEFkCFkCP0GQ8BA0BB-BJeNwCB8BDgDTaBMFXThCPnDDxDC5CD4BDiERyBHKFnCV_BpBTDtCAlCJzBBhDEtDANTAhCnBVpBHrCHvGFjEC7BKlDY3BKgBTsBLDFrBFrDBsBR-BAyCM6CF6CR8BI0CCgBHOZJJUHwBJmBBiCSiBC6BZET7BjBhEXzDbhIbfCHGiBgBAIbMnBIzCFZC9Bc3BGrBM2BdGTnHFjDChCuBL_BrFLrDK3CQhCetBnBlEObcBnB3DE7BAToCVXMtBxBI5EGOkCyEgBqBQyCK-EEuDIpCexBEfIlCqBdYOM0BMoDKsBA-DPsBL0D5BgERqBB6EGyBEkFgCmBYWclFpClCRtCB_BIpCLtBEnBIAoBzBiB6F2BwCDhCOnCBa6BvBrBvChBhBF9DF8B0BlDb_CN1CApBKMwBsDwBcWyDKuDE8CMuBCqBFwFHgEN4BOuDA6BEqCSGG3BDxCL7DI5GEzBIfOIGeEYA4CLwBB7DkB1G2ClBGxDGtCalB2BWcmBMmHJgDC8DDkCFwGvBmG7BiEPwDAoCM1DA7BEpF2B9CWlCU3BWFI6CM4JO6FQ0CY4HayJQCErDG5DBtDEhBGSSkCa2EemDOcI3GTrCNrCVnBFbCZBVF7BpBnDXvFVvIRvBA1BEWKuDcvDF7DFxBH1CVbDnBBxEBfCzCKpCDdC3BGRGEGgBOmBM6DauCOyDKqIMMKtIJjHL5CR7G3BrCB5BEzGenBQSG4EMsGB8CC6CImEQyEacI1BAlBA_CJzEXjEHhKDlDFrBAnCSGKuCMmCE1CKFGwBMsDQ2BGiDEmDBEEjDGrCAjDDnIbXClBEMGsEeGElDA7BGnBD7CNVC3BMGI2CW4BI6CKiCCqDAyBGkDU-BImDI0CBwBHsCREGiBIoBEyBAsBD6BJsBFWAcGoCA1BM9HeHG2CGwCImDYsCIgBBqCNuDDuBD0DlBsCL2BBGEhCORIWKUAgGZuGXwCD8CR2BHpBQjDUrIgBpDSxBMnBMAG2CMkCC3CA8nBAiBA1JA0IA","j_LygNBHrBJpCYrBH-CbORCH5BL7BGpBOjBAcRXRsDlBxBFrCCiBNOXtBVJP9BDnBI5BmBIbtBJ-BHDtCHVpBlB5BkBfCRJnBUQuB5B3BtDkC5B8BsBkBiCQ6ByBWKpBFjCpBzCRxCCLEGOoBWnBLnBBzCe9B4BnBOEPVDtBIBJaRHXbCjDiBBDkBnBoDvBhBTnBB3BK9D4B5BJ4BFyBRHbONgCTNpBqCQiBJUVkBHrBR2BVUfcBaxBMkB0CdPNSL2BiBiBH0BbQEgBTzBZmCCWNbb7BENFuBLoBbDLiDABNVHsBDiBlBdFKzCdB1BmCzBgBgB_BDpBsC9BnBHzBOFDWtBLN7CwBhBMRDtCoBBXjBIvBuBCjBPA3BuBjBAPG9DuCiB9B5E-BpCEJJ6EpD8CPLPqCTuCpBkCToC7B8BRdVOlBnBHrH4B7GW1DgB9CmCnBE3CFvDe9BSgBY7BPTG_DmCsCEuBcZCrBYvDEYgBhCNjBoB5EsCkBkBnCETFjBCHVVJNmBhCGrBmBvBHAD4BpBJLrCHzCQtBDJZlCB5BPdAfLvDIlCQZA5BcXYDaoB2B-DkBTgBaSqFPiEb-BhBNdcNSiB3C6B-DDmBUiDBmCa0BEiCFnB4BpDwBbgBoFkC8BgByBMwB8B2CUcYZSrC-C3D8CKSnCNjBOLOUmBNQ1BAad3BBdItBaJUVBTEgBOCEpBKuBSRCvCdxBKLBTL5DfhBHlBCG-BkBI6BDuBGmBUEKTStEiBLY6BO3BEtBVlCODGyBWfMxDCjBuClDBjCY5CyB3BXLPgDVgBlBJR1BP1CHlHgBxFMRDuBNSA-BXkBVPL_DqBxETrFiBrCJhCAjEKtCOnDGlCNzCOfMbkBUY7BPzCEJBWNvDBrBNLAjDmBzBGlBKnCwBxB8B4EBsFVkEKIEtBIjDgBxHQ5DafOjB8CUU2BWnBSIsB8CiCa-ByBcsBMKS8E2B8CS0GSkIHaJCNtEtB_Bd9D3CHVmC7BDjCYrBkBZsGzCtCXrDN_DdIDuBGoEauDASBJPkBLoB4CFmB_DOzBiB9BYoCWuBa8BBmEhBOCnCanBYsBOtBG9BFtBMtBgBDiBmBgBmBEoGdBI9GqBNM2CuBwCKoBOiCA-BHXWiDU2EUuEAkCF2BTmB5BYLqBHsBRClBgBVeJHJ1FxCBFgDkBeBRVvBZyBVtBFBfaEyCsBqBM8BFtBeOMqBMyBbeGWKgCXBtB0Cf1BsBIiBYQ2BN-BAuCTqBADI1EclBWaa4DYiDEqCDsEdiDAyCRiBTOdjClBdFrC5BiD0BqDYoDFWFMLVbxDV9BDwBH0BChBjBGRnBjBIBwBYgBwBWOmCG2BSgBDAFhD_BcGmCgBuBVQVsBRZoBGMsCcgCNsBAgDJ0CTaLcXFHpCdlCApEzBgCA8BkB2BIqCNkBAoCamBTDbTPzBXxDT7BbgBFyBcgBBITd7B6C6C0CgB6DWeDUH8BAuBFmEdcRLPpCXhEN7DjBAF0BCgCWsEIMJ5BhB2BHyBY0BKTOaUcIoBHkDxBgBhBDZXB9CMpBBlCZ9CDtCNDH0EO4DXmBEgDDoDdCbzFAhCQzBJpBG9DZKDyDS2DTQFAVZd3CMxCFhDMVCCD6CTsDFkBJALqBT4BG8CP8CBDHvBJFHoBVRdmBMOTGkBUIgCGLvBzBjBSFkDwBFVWHgBOmBDFnBcTDqBoCecAQHlBTHNKFmBBmBMgDrBcGiBPtBNOdpEAgCJEHoDAEMuBM2BH4BTXNTd3CnB0EamBDMEiCH0BceF","12Tq0NFRTJ7BIbchBdzDcpCXOTRN7BC3CaNDCLqCbN1BwBc2Cc8BCiBLRREPkBDQLNfvGnBxDB3DM3BMrBLrDKLIeY_GQnBMDgBjBMrBF1BtBxCjB3FN1DhBnDPzIT3BCjBJ1JL1BCpBW3BwBGYTwB9DOjIC_CMxCQ1DsCTyBMK2DQoMamMP6CKyCBeI_CcpKwBxDBlDLlHFjCGjED3DGlE0BXQWM8Ca2IkBqDIfIOKyBE0BDiBE5BMtHVnHJxBKHGQM2BGcUnFB5BIXWKmBmCkBsCS1BiBWUwBUuF4BqEciMgC2CNgBtBLpBxC1BkBAiEQWDQICaoBasBKgCBsET8EjBRbxBZ5BPsBL0CgBBTaCoCgBkCUuBGCUlCUbQGOiEFyFxBePDJwBJwDlFsCRYSkCUFMOCtC0BrDoGIG0BIbMKO-BD6DbgBSYBsGzBuCrBmBpCmC3CiDvCGnBnBxBKNkCZsBhBqCZkDXQGJY8Bb4EtB-BBYb-CAYV","vzQwvPxBN_EV9DXvBBXTrDlBvBGLIFiBYapBJXNBjBPPyBJEPLJVBZE7BUfDalBpBnBdBZG7FwCHLyDlCDHjDa1BI_BBFBwBLQNLDrBB_EIhDK5CO7CYHGYGsFKLE9EKtDA3BUNM8CCzESpBMLICEqBKkEU6CEgBGaSoEIyDK9FAtBOjCC9GffCDEiBOhBC5BBrETrBMjCINGOWkHcYOzFR3CCXC3DkBZOjBsBmGNuCD8ECGQgCKhCC3DNrBCvBSxBDxCMPKMGgCG8CB3DkBEcoBGsBCoBH4BAoBHcPgGB1BKvCGlBWvESAEwBc6BK8CDqEQuCFeEKMhBK_CArBCPEHQKEqFE8BB8DNyCRyBbgDnB2DfIT8ERmBGeCmBBSDWNNFKJJTkCRgCHqBAaDjBYtBGFaYGuCC6CLKjBvBLJFwELsBdftBfPMB-BE4BM-BDgBDiBZiCckDtB","nwPo0OVH1CJzBMdCoBTVrBhGBtET9COhCBlBIlBYEazCQCJiBRlBhBzFPtCGvBONRpBEZMNN1BFdAdItBFtCKMNTB1DEtBFlFEbQsBqBlBKdFhBVRUXHZBBTnCR3BAnDMlBAtBSlBESUxBPARpBEhBDnCSRKpB0BSO9BcDekCyBXmBzFkDrBCnCR3FGxCH1BAjBUtCMnBOGEsBGcI_BBvFgBJEEK6BHcCKGpCSCQsEQ0CCuIdgDAqDZQVhCrBqDiB4BD0CEmDMwBC2CFsCPoBPPH7EKDJyDD6JbILhBJzFF9FOdBaL0BD-BL8CFsBPYAYJSNmBCuBLQHLLtCZqCBoCVYKJYcIcBqCb-COmBT4Bc6CZyDP6BBKIhBMUGuCKqBBsCOuCC2DaQIqENyFQoBAwFNYDHLODgFFoBNbP4DFelBXL1EhBwBHgDGcF","lxWsrOZP_FhBvPxDhBNrC9BzBLxCFzBzDjBXrDT9BDdMZBxChBtCP5BRzBBpBQpCgChCmBhI6B9CBPESgBkBIJOyBiBuCiBEyByCUFOtBKEOqBWiBkB-BWQWuBaNMrBGTIlD6CgUoBkBD6EjB6DTsCDhBX0BS0BASjBiDqB2CIiDDmDPyBNmGlC6CZ","nzUu5OrCvDtBThGfvCEnCKxCJvBA3BIYGnBIlEjBxFNtDhB9Eb9EPjDDhEK3DeVOOKkBKiFWgDUqHI2DkBKGLGRA3CR1DHtCQzBRpFJZIBeSM6BUxCHbKdlBzBIPAeVRPxDVzBYZC_BbxCOjCanDBjDITOSSyBUsHG0EaoBMEG1FTvCD3DCZImBWiBEgGOoCAiDMtID9BKBGWMHQsCS-IDvBI7EIFKKMoBQiFOwBBkCJadwBRiEK-CLmFzBlBVmDB2BpBuBL2DCiJJUQFWrFgBNO0CSES3BUnBC5BOVQIKyCUoDwBwBK2BCoCPfdYdgCVOTzBVBJsDBaLHLzBbUAsBQgBEgCBiBHchBEUoBIZKFQiBO4BIkDJ2BL","vjNq6IxBATWIgChBEnBWBuI1C2BrEbVMAgBlBG5E1EL1BjBlBJjCXhB3BlBCXVFNZZOZPnBGlB3B9TB-FwCoBGwC0D2CiB8DqCqFqB0E2B6CmC4D2DgD-B2EmCoEuB0ImCkEMoEP2BRmCtBCL7BG0BdT1B3BLlBf3CjBrBC5CgBdRpCExBTkCImDdwBvB6DkBJLkBCiBPddLnBxC1BaJeIqBFPhBSlBSFQ9BWX8DNSLtBRoCfmBCsBXkBGyCHJR2BFoDyBkBpB6BGcXOZjBNmCDQLNLjBC1M3D5BIMbNLpBGjBaTdNUXHJVMVzD7CtBbbATLBXbFzBIdwBRCLNROLiCSuBuBoBNCpBbMMiBY8BMYQtBLmF0C6CcAQYFDhBqBXHaSOwEc1HKdRXGIaoDoChBFdcIblBhB7GzCtBUQUdPOPhCfNInCNJQ","36SilOPTXJfDqBXjBdePCbjCH1BXnCH3DGTMHabPuBpBGXpBRxBJhCOjBAJEjBiBhCoBrFuCpBKjBC1BWxBHrBGxBkB1CU9BmBqBuB8BO4BDiEjCqCC0CIQqBiBPUCGKbcRGnBCBMUKUE2BLwBAjBGnCYrBL7BDvDeNMoBQkCG8CdRahBGhBQHQOI4CGiDHQKvBBPKuBMoFrBqGSgCMyBCyCNiBdfPtBFTFVCCNYEkBFMHHFpDT7D1BAPKB2CW8BBgBHkBNPLcDgBPPXWAkBK4BE","1xWmjPdH1DRXHoDnBTFnBCbD-BfHJvBP7EPHflBRzBBlCOdOEgBmBqBTGzCNhBlB_BHBJgBHAR3CpBRCPG1BkBLBNJCXTHmBNEJrCbjDFdkBxBiBRDXblBHrBA_CKhDRZCVMSOHQ9BFgD0BsFM8CqB6DakBW0HyC4GO2DLcBaK-BDcIhCKBIoBMiCE8BFkEf","10R2tOrBjBnCf_BtB7BLYJFHhCtBhChB1BF9FQtFH4CRwBhBFP9BhBhBrBTFnCIlDFjBEL-ClCsCJ4EQSkBGuCN8BFnBMtBgBCWeKiDOsDEgBBqCMkFTqCV2DMsDD8CL","3qTwnPhBb9EN9DUhBSNWvBUtBC3EQtDFfMIM9FJ1BLpCClBExBMtBYBKSGkBGiGLmBESKVG1CCSGqCGmBKdGhDBjBE-BY1BSvBFlCZfDNKuBaBIdE_DDHQOaYQsDBkHIoDJ4BN0BZPZaFELgBKGQ0CO2BAkEbRbqBDgDI2CRuBViBHNRhBJOVGFmBD2Cf","rgTs3O9BStBRGfmBVBDZB1BQQdtEH7CChBG7BN3DGLElBgBEG-BGzDUEM2CKoDiBuDIEGxEDhIRxBE3GTfGTMuDkBDGaOoBAoEXcAeI_BBrBaQO5BETGHMiCYFElCBtBK4BgBkBCkCHoBLQT-F5BwBHUCQG5BOZSWE8CC7CKjBAtBIKGgCEMElBK_CIhBINIMI4CS0DEcBkDhB4BEZc-BQkBD6BRmDPBfsBnBZfKZRJnBHGD6CN","hpKmpJzCtFTFpBMlBPFoDxC9BRDNMgCwDbgCnBU7B7CNDSiBjBbpBD7C_C9CHfMGS2Cc8B6BgCYSShBHzCILfdF3BM1BF0BSCuBfLTGbZlDT3JYBK1BTlDLbMTwBSamEyC2BWnFAAIiCmBNTmBJgCgDyCRVSYepBGDamBeuBJbqBkDiFUUeAXSyBgBCeqBYqBuB2DqBkCTBSkBIMLXd5CLGZkBBEfhEhE3BpCXvBGfgEkDMJHXuBQiBL0BEPRvD1B2BKDRnBZ2BOcR8BMIXMcKAGTdhCiBgBeOKHgD0BKnBSSwCEkCXKjBhCxBzBT-BEXT0BJPZ_Bb-CYSFiDkBIRXhB9ClBIX7BNuBBrBpBENOPiBCgCkCoCeKL3BnCDrBKJiBSiBsBOD","z1P4uM9EjC1FoBzCKRsBvDSHctBD3BPdxB5Bd5BN_B3BhCV1CPVE1BwDhFHjCRtBEHI0B2BoEwBX2CkB4CYoD0B8B0BSqChBOZZVkBNiBlB4BoBWCuBRmBd2DR6BhBqDjBwCLsBP0BpBWrBALpBZuDMgCJUOSB0BfTF","x7OwnORHrBD_IQ9CDjFVpCB3CUvBoC3CKfMHUQKRKFcIOoBGqBA6BL2EN4GGuBDqFdoBbyBJmBd4BPDP","hxS4pP3CZuBJgBNdXVDxBBvDN9CDlCLfANKIKxCOtBW8DGUGrCKjDGDGpBODMjBINKAI0BI3BmBaKmFD0FVqBNONuBDyCCeDsCN","jtV8nPdT7GZeJ2CCcFGbPT_CNpBDjCAvERzCE1BQ5BGtBMJKSKfkBSUyFU6GQkCByCEgFD","joS8zOVlBxCFvEA1DezDIrBURERFXQhBBHIsBkBoBGMYiBQ4BS8DSwCAuCPmDlByBpBJR","tzSmuNnBPrBBnBVlDfnBBxCQ7CAtBSrDWPUrBHvBEXWfBFLtBEXIXWUUuDIyCcKIVWWETSgBAiBRkBDxBiBEYmBQ6BGsCXEHPFMHiBIoCf0DhBuD3CgBLsBK","viY8uJJJXEXVhJuCXW6BqBIkBXnB5DL5BcmBUnBSVFCePFrBOLLbOVFCiByCQrBBjBMdgBrBMPLZAb0BTRXWtCFEgBXMKU2BGePHcMI3BGENhCH5BoBWagCG0HjCqHjB4D5DUnBmF9BkBbgCjDQY","rrViqPJN_BH9BEvCFjCExCQlCXvBCpCSvGRXKcQ6BMiEQkDEgEc6CKqBA-CP8BRcBcR","j1OwpNNVA1C1BhBrCR1FH9BGfcd8BkBwBuC4BsCSiDEwEV","t8UurOkCmBiIOqBF8CZUbFXpBjB3BhB1BRxE6BVUlCWtCO","hmSslPpBFnBf7BDxDE7JC1BWDIcQ8COoBCyBHwDGwHDiBD","x9T06OxCNfRxED2BgBfIxDNrBImBW3CChBMMO6HaqCAeFSjB","95RokPQe2BEiBAkDL6CdGLLRjCPbA3EYfM","ppTizPNVVDlCMFMlBK_CBRIHQQSyBK8EFoBN","92U6lPqBE2BBaHuCdWZmBBuBNSRHRrBHlDMjCiB","lgQgpMftB1F3CnCG_BPLcdaqD-CSEgCJ0BOyBAiCIaF","lqX04O4E6BiDQuCYwBBCDtC1B3CtB3BLpBAhDO","91Lq_IvD_B3BLxDDpBeJsBSuBsD-DsCqBQBQzBf9CRTpDtBwBIhBTOHXRGJoCOwBoB1BBgBUOcoBWOVoCHLb","hzM63JoCKwGhByGrCsBVYbTJzCBjFcpDkBpBoBjEuB","9jU29OhBL1BHxFAvByBUK2CIWFLL8BEcLuCL","92ZsyKrB1CNvCtCXhBAtBYMM2BF1CiBxByCKwBuCFUL0BGcrBxCnBsCAMmCmBC","xvU21OwBoBkBMYE4BBsBJqBpBhBPjDJ_BG","9uWqnPcCwDUKPmDTeNpBP3BFjBA_BKpCe","tvP2kMTrBtCpClDsBBiBUsB-BmBgCCQF","vgUwmPGIqDE4BB6CLmBRvCB1CHxBA7BI","rtT8tOOGmCGkBM4EQoCCIHnBTxCTzCBZHdB","zjMkiJlDrBBhBMFzBFbGDOXAaKhBUQU5BXYBLFnCKfQNQIGlCGFiBxBIBKyCqCCdVZqBhBFTaLUWuDbiGO","_1R2_OeM8CGsBPIHZRSXvBDlBGZM","lzOkpNIKiCEkDN8BAcJIbBHpBBrFEnBW","3tW-_OmBMuBGqDC8BHUNrBNvGK","vzZsmKTNnBSbgB5DsCReYGAIhCOPOwCE0BOcFUTEjBjCHwBX2BLZXgBfiBALXkBB","pwP4uNiBa-BOaYcEFOSI2BEUR7DrC1CP","v_Q0pN0BqBaDeVIxBNVlBRxBWIiB","3gQyrKmBcuEE2CrCDP3BClFoB","_vP2zNlBPhCDhBEOXjBGVMLBXMjCIMK0BAKMqBASLeAsCOgBD","h0Pu9KiD0CMqBPnCeUYgC-BjBKT1B1CRGasBHO_BjCVCdN0B4BHInCzB","xkPurMZV3BJ_Ba3BkB-BOmCDkBH","r-S23OIIuDUMIyCTnBNPBTIXDzBVnBA","ljZ8oKhBhCN-CdR3BgCe6B6BTWNQhB","jyPo6OqE2BgBHpBXCXhDH","loQ46MTR3BOHHbCSSVGnBHVEDehCiBMI8CTyBVFX","zjP-wNIaeI4CHQFhCtBrBA","jxSy6OMEkCIoBnBFDnBDrBE","h7T4-O4CO4BO2BCmCD_FdzBA","n3OusNWcsBB2BrBHRXFlCa","r0Qq8MGKqBBkClCNPVB_BmB","94MqhMgDIgBFYNFXfXpDqB","j0SuyNLZbHdCMSRYZpBTIAQKUcMoBF","7-S0oOGOqBM0BXNV1BFdO","pnPozNjDbrCD2BgB4BGUOiBF","j9N-oMuDLuBPiBdbHnCMrBmB","90TkuNEiBSKmBHeTNXXJZMTD","38Q01NpBH7CIZMAEqBKoBHsBCQB","vjPutMuBSqCVWNFVTB3BO","t_TotN8BekBFWPBNXL","3vZ0uKOSyBP0BVmBnBTNPC","prN-4L4B4BkBJSRTV9BTbC","tlUyoPgBQcEQAUJhCRZC","h3SkyOmBMeAgBJQNPDRCjCI","xwUwsNcE-BDgBVTHfC1BO","9jVulNEoBQGgBrBLX","zyMymMLNjBH7BQaICM8BB","n1Ty5NcE0BPHT7BM","9iT2xOiCYaJNJ7BL","rqNkzN-BMgBJlBTzBK","31Xu5OqBUIQQCGFNXZH","5uPuqNEWoBCYPtBR"]],["CN","T",["6iVumEpBexCJrC-B9BMVoDuB4BvBazBJZW9BJ5Be1B4BzCpBLtBVR_BXtBUnBzB_BwBZlBfkBlC_BlD8BjCpCVMjBJTWrBxBQzBcfDnDQTTLfQ5BFVqCLmB_C5B5CCJkBfUD2BxEUoBsEYaRWvDYF2Cd6BgBqBzBJpCInDpBZCegCHebWK4BgBUFgBWsBmBIa4BmBEcoBmBOTqBaYK4DR8EnBSdVvBgE7CiC3B7BvBe7BAjBSpBRVI8BmCb6B7BZDgBwBiBZAlBoBnDvBZhB7Dcda3DlCJTpBZlDTZtBzCxBLRKNbV5CNXPlCGCgBpCgBxBV7BUpCCAgBpCOjDxBpD3DLbZWS4CRiBjBK9CfALhGFpD0BnBhB1BkBdnB9BqCvDII2BnCFxDmCZ-BfMnCTzC2C9BO9DsCjB2BvCMrBJvB7BhBYDQ9BiBhDgBHsBnCkB7BErCyCTCHPtBBM8BVYKsBvB0BV8B-BQsBvB8BcD6CTUIYjCiCNmDwBsBAO7BsBjCS_BgEGuBdFRKlCDnEkBpBWBYpCPViBfOMiCnB-BnBOdDNiBnBMzBDnBSdDhBcoCagBLuBgBtBqBKiBf0CG2BpDoBdATXtBOTwBWYnB0BEsBmBISSNsBewB0CU2BiBeECewCAgCeY_BmBBuCaMPgBUkBiCyBwBmEFsDSgCkCqFoCgDYOUsCGBgBKKTuCIUKO6BOfUCOuBSaFIM1C8FA6CYgBrBUzBBZQmBa-EYoFsBUXeNiCMyBRUgBBa3BUBOuEgKME6FvBiEAYb4CqByBEkBmBZmEsB-CgFciBiBCwBQWwBM2BDiDOMfZXSRuBPPdsDjBMf-CrB2CG8BnByBKOZuBRiBpCsB5BeJgBrCX7BStB5B9BJnBsBhCiBEqDboFNqCGyET4C1BwBDmD7BkCR8BEDvBoBRiClE4ClCSpBkFOkOrBmDWwJbgBH-B3BmBL2FdgEzB-EaArBgDLsBc6JuD4IgBqHB0GiC6DyDsDgBsCqBRsBvBkBnB0BsB8C4BuBmDA8BjBwFZiDsBkCuBcmB4DAoDOoD4BCemCwC8BU-CFWuB8BNiBUwCUyCFYOiDdsCAgBMGmBlB6BtDsCPY_BWzBsBlCKrCHzCjC3BgB9BMpDBhChB3BkBR0B0BYGiCqBoBiEwGyDnB8DV0DiC-BYkDWSqBlBa6B6B8D0F4CyBwByBR-CbKlCDTGFSkE6C6BWuIqBkBF-DQ8CCwHzC2BOyDfQdcDkBZFZgCxBiB1CmBtBCZULWxCuCtCGnCyBbTtBMjBgBZ6BTsEGSLDJ8BX2CEsEjDmCFORNhByBzBN_BuB9BwJAuBwB2CgBiCBqCiB6CUsCXTtBkB7BdnB9BVXVGhBhC9DBxBfVJjBbPN3BxBVPnChBT_FqBZSvClC9Cb4B5ERpCS_BlB_ChDRfPgBVJPhBSVWBefQLBXIXrBPhCTBPLTMVFRTDR3BjB5DBzBHDR0B5BAJbhBbM_BBlDShBqBVIVLNAXPV3BPHzCzCzBFPRLAhBXlCVNRVAjDnCFTxBflCDVMNRzElBlDtBlC_BXJjBAFZhDbJmByDmBJWmBiBrDBBgByBUAoB4BWuCyCSkBzC8BFaTXvDKvC9B5BnCxFhCnBdhBjCvBtBlCAhCVzBgBzBTtB3CW1BmCvBqDR0BIcRejCTLH9BkClB-CEaSBU2C2BJMiDeyFpCgCBUQ4BXiCBTPEbbVOXjBXTEPWtBAvFlCvBESlBlBFN3BxBPLkBdFRPmBbtBX7DvDzB5CGTeAuBhBqE9BuB9DqC7DDnCiDtBMrBmCrBWhBCXlBChCerCCjBgB1BQ_ChBeF-BWsBHOf2BT4DvCsBvC7CZzCtBjBpBpCIzBd8BMchB2BGoCciBNyBxBwCVxDtCsCeQbJlCnBYlBDPVuBjBbDYPjBpBalCTGvBTJaNDlB5BpBFQXvB9BEhBhC9BlB1CXPRELwBVXXKKfcNUrBzC3B_BOmBhB6BKPxCQnB3CMBRYZ9BDN3B1BRQRLZnCJpBMPdhBBINcDIZrBvBTAVhBfATxBPYpBZhBOJnBtBTONfTNtBrBGRR9BRpBKbZ7BUlCnBTCTaTtBpBMNJPENANDFFlBUpByBA2BTFPfVFsB_BIvBLTHBBHhCXLab7BbGrBftBoBGjBRLnCWNZRAjBf3BN7BEDPtBHnBjBVEJWHhBrBtBGPmBDLhBqBpBjBhBrBFvBUSSVMnByCEqBUqBcICUhBQNHXiBFdtCVNCEehCIdcFaVAE1BjBMNZ","61V86DlBTjB1BlBrDvCvBFRnBDbdfFjFgCLqCGuC6D8CTCaa6ESSMsBNAQoBPCYQI0BlB"]],["US","T",["9yOo5I-TCmB4BoBFaQaNOaWGBY4BmBYiBKkCkBmBM2B6E2EmBFAfWLsEc2C1BCtIoBViBDH_BUVyBAC3BYLnBdhBE5BblBENZdNRYZCRLPMPxB3BQUUPCGYnBbjBtCrCbHQLTFWPbNMBbLKTFAO7BlBOH_B3B9BnDSfYACJrBNrBrB-BTYlBHJuBtBaF8BUVoBZMaBaXG3B5CJzBTHkB9CrBE0BXNXYGTf_B_FT3CCjE1BxC1BY-BTmBIjChCrCENwBBGJV5DEoBnBrCNNPCDfhBTlB5BfJKoBvBMrC4BU8B2BQQWTRtBLlBlBoBtD8B9BTlBYBGdFLJIHdlBlBvBlDrBZX3BJyBgCuDlBEKYZQOmBlBPpBgBAgBwBGlBaZJIWaGDObBAIEMYDKSCIRLDaSa2BMXGaUTBCSTFPfPDFMFXJQRjBdKcbHTRIOXBzCWfjBOViBCN0B1BOjB1CiBTaDTVgBtBHCaoBwBBWDVpBjBBxBsBCcfoCV6BnBPpBdA5C0ChBOwDjDwBTLHUFCbbGJX9BwBgD7CXLtBuB7DW0DfkB1ByBKwBH-C5GnB4BrBwDHlBiBnChCiBAZXIINdCjBVXMJeA1BkECB3BQGEkBaMSXBlBvC7B_BKRafT7BUqDzBXnBdP5BgBUXuBR4BKUJPT5BZvCAhBVVaGnBpCxBjBjCDuBLzBvCC1CnB7B9BJhBHgBJzB9BbDRlBXZEBbzChB1BCgBRVZNWLLRWWtBfVNhBlBLIRZRGRRNQBnBjBSRNRPGPvC2BpGmCzEsCvDLrBYpCd4BAkCPjBAwBdkBSrCsE5JPjGFKpBtDVT9DRFiBiBRGIhBWxB8CnCed8CRKaoBpBbGyChBDATVGzC-D8BoC1BUOjBZNTckBgECwC_DwDvCgDlCiB1BHNd7FtBRSAOUPHYhCwBOGJIMUbJDNpEuBiCCbQ7FdqBSBcNNTIVnBnBJGUhBZtCFsBMrBwCZ_BtDBrBMxCN1BjBrDoBTCTTPbuBV4CcOJdVmBVcgBSBKtBpCnBqBnBiCPgBbbjBPMbTGShBkB1BQRa3BQWnBJfVPhBoBpBFfbrDgBcGTwBPJjBKfmBdANSxBbMVjBFxCI5DmBtDLJQWcNGVhBMXpBDjE5BuBiBxBAIoBdNZEahCrCxC_F9CsBcnCGPNlBYYrBUFzBXRQNtBJFHMtBPEPWGbpBzBHchBdjCPDxBeQhBoBJL1BW_C6BpDtBRzCiB_COlFkCX-BtB8BJiD9E8EFiBzCoE9DwDhBO3CBlCMtCrBfzCnBjBhBHjHyDrB4BL4BvB6C1HuF7BgC_KCA5C1RB3XuHYqBhPlBBYTCP4CdoB5D0ChCEEYXgB_BA9BSZejCgBtFKfWDsDnBSHsBrCyB3DiEHwBagBDYNS3BKtBsBViCBuBMGepBuBV_BgDQK8EKjDMXJvBORFC1BJBxCuBNNEwBUVFQpByBzD8CX8CByChD-CJwBSsBMBGOYqEhBiCGmBdcJ8CZuBmBqDeQRBc4BsB6LLgEgCHeIYNkBAvBY5DCGiCSjBMuBjBQHY2BU1BQFRvBuE3B-BJyCyEpBqEJaGmBPmBOYzBXbHK_BvCIHkBMdBEQ4CoCESMBCdVPENNBYdDhBZGLTLYnBnBiCFmC0BJyCgBuBjBiBGTZQAOWMzBkBiBIBgBJWZCToB2sFAAsC-BNK7BkBzBwDPmCZiCSsCBkDhBSfwBMgBHiDvB4DekBViEEmBX4CA4G8B8V3IUzBsBjByCQM9BWdoCIeZXhBwG9CyCjL1BjDb5CnD_BPfCfWdkCdyBBoHsDuGgByH2CYcVQF0BVmBgCWuCKoKAoC2C-BwB2BYsEgD","1sZq9KXvBWlChB1BpCzB1BInBmCOQuBQVILsCpBsBUa1EpBhBhChBERkBqCyC6BKjCGZcfIjBqBXEBYdGfUDgBhEWGiBpB8BUM2CZvCqBDKGKgCApCINLRD9BuBDsBiBuBhC5BxDsBpBgCbOtB0DJTNBQTTBWViC1EFRpBC1BehCBIkBjBwBqBQlBFZkBGtBVJrBQXSzCSITVLkBC2BNoBVNP0BDgBdDRrCFdR5FkChDoC_BelBGGKpCOxF6B0BiBNkBOOkBNI1BOqBuBExBKlBYRCvCpBjDTzCIxDeYUXYHTrBJvFYvCCrFRjCCMMTO5COzBYqBiCvD5BhEUuBiB_CCTSxBJNGkBQxBSIegCM7BE5BZVDrBEfRpBQRPtBDXQwByB3Bb5BDNJoBEZjBrBD8BdHTpBBZPoDSgBTrBRDrBZJTZ_BHxBGXKdFZWnBjCVeRjBpBIIRtBXbCdHXENZxBjBxBKCLnBCpCLpBQOYgDamCyBHEnCb9BKRQYqBiC4BSoBJyB4F8BiCRgDEuDNLM5CK7CkB-BmByCcTA1BF3BlBhDDTKrCVnBV3CVbNDfxBN1BdCXVN3BTpCMoChBGRZX5CPiBFBP9BNBOVBhBNGJZRjCdRnBKH-CPwBPSPVZzCffTNXnBNQBHZ_BHBL1CHbb3CdlBfrBFLRjBAnBRFJOVtBlBdAnCjBxBDlBjB5BEfLJHeF_CPbZgBBWTrBbRYnBlBxEjBbjBDmBRE3DnBZTZCbNZGnBT3BHTGIWOKiBDfOfCZLRhBhCxB_BRNGKGRUZICpBJHnBJZUXCBbpBPM4BiBOoBC2EoD8CmBgDWGN6BIVTqBbSY0CLxBoBwB8BmDyBmDaoCmBGLqBFEyBkC0B-CuBWEoBNQGVGZcSqCKSqCK7BMFiB6BsB0BUNGuBoChCxBxG1BVGnBqBOemCDjCWRDhBbZIGNPjBO3BfHvEmDxBRtBSpBc7CjB1CNVZvCLrCG0CeNuBeSxBFROHaeeIgBxC2DjBU4BiCkBSjBBrDzCeNHpBfAhDb7CJtBCtBSCSjCgBlBebCzBUGS_BIiCoBYaSEiDXKJTZqCkBWDgBfoBOWUhDSgCKfOvBV_GONI-BcpBDJUNHPELGOOXLCTlBBXoBhBIJMWSJKVCZHLIDUoCKpBKLK-COXSEcoDqCmBMwBFPQeGUUnBRLkBKYYU8BCdUYS8BIiBBgCXXVwBSqBLkCMiCgBkC0BiBAcPsEKiBM2BiBKSpB2CtBe1BGQUsBB0BMSUDQ1BiBjCb5BGVP7CZrCtBTBNe_BaTHaPYBRTlCarBI1DBtCNNErBPnHalBKdUMoBZErCqBiBFuBEQUiCCHG3Ha1DeTSgBSENiCQiBUkCEgCiBmCSmBGoBJsCCOI3BQMOiCSuCG4DeyEGSJxBCWJXdCRbNiCbiFE8BJsCE4BFWCoCuB0BLSEQJRczCQ5BHRIGQ7BoBZIdCNONQyBMWFYXWDFVcVgCT2CImDZ0CKASZU3BBrBOlBDlCThBI5BWDU0BkBTIxBGzCFDQhBPzCCpDOlBUrB4BlBa7H4CxDW3BYtDQwBMTJQBmBOoBqCFSqHB0EM2CUiCasCsBOsBce2GyDYN9BT2GcqCemDcgBDdTUDRXmBAIJMsBaD6BInCCpBUXAwCgBqCSYDCFfJSFyBKsCAcIyDE2DkBsD4B-BSOBhBLUJkFVOLrBXlCNkBRUB6BMyCqBuBD2BRXT2DR4BQ0CC2BI6FPOHpBPFPOFaBEHQBwCAhBVwEFSG-CMuCPwCQ4DB0DPqBTkCIUHiBDgBPiEJgCE4FF8Dd0DFoBMoCC-BKuCBcGmDRyCf4DT6BXyCAAt6B-CPQQgDX6Be4DCVzBeRiCRQXwGtDWvBHNQD-DyBuBAWaAkBYAUONOuCM6Ca2CpBDbadkDnBclBgDlB0C7BDNuHjHVX-BJNhBuBNKnBwBCkDnBkCLSPiBFOVoBHWG","r3dgoLlBdpDKLFsBDUTnBFhBPrBB7CjBQDCNhClBTK4BiBpBMTFMUnBEbHWASRPTPCfYpBiCiBmB0CSSDsB1BYJdiCeElBUDMSMWBqBbUOiBAKWLKOC-BNHZ2BQmBDJZ","74Zi5KAxCHNVDpBoBpBINmBPBATPEjC4BgBOXUKS1BENQjBAZUUKiBHSIQQJUPE9BTPMuBeLOEYqCDYZDTkCRgBT2CzCjCWXXqBC0BfJT","v-gB2rMZblDA_BpBbgBpCQPQzBUzCOxDXrBMPSOsBUGoBV0CF4DW-BPUZwCLOL","9qa-nLLV9DmBZxBrBGhBsBhD8BMacIKQkBXKU8BOoBXFRNDQJwBaqCNOTHZzBAVJoCJ","9qgBu2LlDLJRlGyB7BoBmBEyCBMQ8BQ8BEcNoBEcNBpB","ppa4hLNrChBUZoBUgBbDbOAShBAYsBZIViBpBrBdDISJaGSiBGiBkBUA4BVyBzB","rkamoLTIzBkCVGEfiC7BFZMP5DhCTgBa4BhBgBX4CdyBCEQFgBf4CD2B1B","n7f21K3BOrBV1DFtBdlBJtBEPYCOkBQuBsBqBB8Ce0BBiBrB","pveu7DuB0BNgBMW-D5BavB2BtBxBnBzBLpC5BnBUB-B","h4Zs6KoBiBGwBmCa8B5BH5BjBhBtBOFa9BvB","9-ZqjLBhBNL7BqBiBrBDbzCBPkC7BqBWMyDTUGoBN","9ugBixK_BnBwBF7CrBrFrBjBMmEqBYiBqBJGQhCQOaqCOUfoBe","51dusLbdfSLHEPtBFLMjBbnBDvCSwCqBqBDNciBG6BTMMmBHKL","rhO0gIhIxCtEPQSlBPDMeekBQKFQQ8FOoCgB9BtBwCa","7jaiiLXNR5CHFPGXJLYKqBYKpBYTiBYiBaCsBdSA","r9Zo_KgC8B-BzBL7BfBXGHUpBE","5ghBmqK6BqBWmB-BKDaWS8BMmBPNRvCdvBnB","l8c-1LUW2CyBgBiBsBNnCpBrBpB9BN","zniBklKmGoBKKjBK2BUeRFPZJMLrBLtFR","78Zi3KRpB7BiBvBiChBGFKEIaGoBXwB_BSI","g8hBqqKnCHbLfKLStBKmBO0CB","9ue4hEXX7BFNmBbEPaWQaXkBI","n5emlEfHjBWALZAf2B-BW","t0hB84LxCG1CgBEQaIMTiCXcC","3uiB8jKBP_BVNKXPSmBaKIeeJHV","15iBokKwBI-BR5BpBdOSO","l0Zk3KrBCESVKJDBMEgBOCWJ","jxcy5LjDbTacQmBL","1mf4pEqBkBuBAKVftB","9-ZyhLWsB2BpBlBNhBC","_ga86KpCtBCcTSuCM"]],["AU","D",["kgelzFDjBxB3CP3DvBlEElCVnDdnCtBzBRtCxBvBPAEPlCbhC5CJhBbLBlCfPWD1B1BRnBNlDTFBbXFpC7DvBrGFnE5CvBzHLrCT_C5BrD3C_DNYfaKCtBPPvB4BRIZNduBjBCpBYceLelBATbtBXvBgBmBAqByBtBmBhDvB2BNxDxB5BvB1BX9BQ5EmC1BB1BYnBCZXhBGxC4BrCKvBa5DiEHmBYwCZ6BzBoCjD2CUDWQWRBuBRG9BlBnCTjCGsB4BW-BD0BvC2DhB5BtBnEhFTagCsCCU-BA4CgB8B4B4BPsCcWPgCZmBCvBlCpCnB3ChFvCrD9DQ_BjBYbPhC8BnBKUUgBVOEtB8DhCiCT8BjBc9BEZmBNuBaEAkBvDkC7CG5CsBtDJhD-BzDoBnCThEErHXvFpC1ElB3IHnHzDnDb1DjF3CdxBWhFVRYhEIlGZxDBpBZlB1BnBRlCD3ElDvDVzGWpDmBzCqC5BadHXQD0EmBXkBAgBWgBkCLoDW2BFuE7DiHVoDB6DT6BtB2BRiCpC8CbyEpFqHcLIgBsB_CeHWUCiBzBuBlBuCKW0BtBC7BKFQec9BUNaUB4C9E6IOyD2B6CImDX2BkC4EUKEhEwBciCoD2EiCuD8CsEsC2CC2BP-EkCuDYmC0BiDHoFoByDwBkC4BiDoFoDqCCOXOR0CCwBUiB8CmCyBmCiBzC0CjEGiDwBRIoBrC2CcODoBYGalBkBY0BZ-CBpCUEiBgBEOwBAMdfXqBM2BYBauBqChBCafANeoBgBgCXEUbQLuBUa8BUKsBOFHvBQSQFOdaaSsCLaaDQfcciBbqBoBAiBYKwD5B0EvEZzDSUSNPoBKUoCuBgDVgB3BK6BmBLiBpBC6BqBExBkBUS_BiBQkByBuBayC8BYYeZeImBeQQmBsBIAsBYAaZAmBeGAaoBGOWepB8DAmBSgBVUiBoBCPQIuClBgBlCB9BoBcYoBZUWODmC5BkBYUDuB7BkCVqCBoDrB-BO8BpBmBFsEuCRXMHlBrBwBMc1BkBBOYLkBiBkBUBOhB6BVKVxC1CKrBZtBhBSnCfE9DNrB9C5DIf4E_CQhB6BbYEAbQLsBCsElCuDhD4EjBwB1C-EpC-CQgCqBcwCyBoCmB0DI8CkBuDV2DOgCXmCkBsDHgCiBgBcDCMPgBhBSCckBqCSNqB8GqCwBOHLXiBbY7BGlD-BZNlC6BjCmB_EH7BqB5DoBVmDuBkBzBgE5CDrDmBzDFlCgC9CgBFBfuBxDT9D8B3BF5BQb-BpB-BNcZ4BCgCtC-EjCuBjBYlBdCJVoDtDalCYTO3CkBzCYKefFwBQcoDtCQmBcpBQvF-B_BmCtBiCV8B_CiCnBmBvC0BtBCzBwB1BPjCQnEHpB8CxG","k_c7nIJFBWTQGSlB5BT9BG5DfHRUJUYEGOtBQFdRFdwBKbT5BPHhBUQXpBhChBCdSlDHJiBwBEDIjCGrCoCrBuCN-BiBVUdKclBoBTJCkB7C4DZ4CO-BgCXwBEmFlCqBHwCQaRCWaOiCGaHiBgByBFgBS0BhB","o_ahgHVLjCCPZbHvBSLLtCCrBcUcqEgByBFMHHP6CD","k2ZvnCPdlDjC3C-BbyCMGmBnBaA2BKyBc","-3az4CLVtDQSQB2BwBkBUhBSUIHbhC","g_c76HpBXrByBBUVIgBcOF8BtBJV","k8d1_EMoCmBkBJyBUEQvB9B_E","gjcr5HIoBYYSLK9BTZbH","qwZ7pCxDGGWaEJkBmBcYjC"]],["BR","R",["_hN0HqD5CmEqBqB5B4MmJIyBjEShB6GxDqE6ElCoECgDlCe2C2KoDwCyCbyB4DIBtE6Cde5C7BjCbzFuB9EqDnD4ChBmJ2EoFDuDJpBqCkB0BkGQoC1BiDpBoCuB0BTkBSUbiCCgCgCyBiEwDiFYOUyBiCrBmDnM2E9CMjDzI5HrE_HnEjBuEH0GiEiD3G6G6BhC5F2C0EsF4CTiCiCyCwEWkMxEanCyByB2C3BW7BrBrBgCUMnBjClFiDyEIjCiF2C8LrDwJMoJrFmItHkLjCwDhLA9FlD7HzMzMjErIrCrC5BmCfhBvB_EqBlO1BvLjDtDZnIpHtKJ3EtE9BhC_D3FDlBwBNzB7INOpBxFpDlDAzF3CpIrHpDKiCtBlClEoB5FxBzI9F7EpH7L_GpFD4B-EmCqEwGEmB7CX3BkCEvEpE9DnE_KvE3DfyDwC2C9DoEvLyHvCtBH8B9EmE7EP4LuM6L4GiBmFrB8DxESsCyJtCwB9Eb1CoK3DuBhDlBrGgBa-GhCoF8BkB1BwB-DyJhCsExD4BK-FtLCL-EjCsC-BCvBkIxD8BtEH_HsFtIuBxD8CvCyEB0JrHlB3MxH_FgBzGLU6JrEpDzFHvBkDlFUwB0CtG-I4ByBHwC8D4CTqCmCkGiN-FmFNyDiTtBoE3CqCEwE0FQfuCrDCAiEuKCB2ByBvBsDqCgC5F","ruJlC5CvGjGvCrEA5BwFkC2E"]],["KZ","S",["u7NioInLjFxDtDBzBdApCmBMsBhBiB1HDpBiFhDCSmG7BV7B2C1DwC9Cf1HQzHbjG0FpPqHjQxDA9WtDDzDmExEqCzGlBxDpCWkG_DSjC-B_BCA-B9CuEjDcPagBgBiHRnDgCwCmDkLF1CwBqC8DNmE1DajCf_F4BhIlDrDPXjBpE2BEegCJQM9E8FpESlBLnBqBF4BvCkBIwCiCkCtBsBSiC6DsEqBD8DnD2COQQpB4DkBBmDyBkBuBiFwBgDyCqCPkBhB2BA6DuBmCtB6EAgF3C0CjDQ-CyG1CgF4CoDK2CjBwCoBoDFoDpCyDNOZ6BSyB2BoChBoDE6CgBgB8C5GiC1C4BgGyCrBkC4B6B4FFWOzCsB7CMGgB8BOtDUyBwCsEN6P2C-DHuC4B4QoCKkB6EuBmDFqEnBwDe6CtETtC2FAmBY0BtCiBmB6DhB4CUCZpCrBUzB6CiBiDZUgB6EwBsBoB4ImClB5BtBAMZ0I1EqNzP2CkBGuB6BWuCTLrBgCBQrBsGB2BgB4DU2DrBqCpDmEjBwB3C-FXkD4BJrBqE9C1BEvBLPVBvBhBhB_EbrB9CalEjBlBxBD3CpBXchEA5FwBLDtE_JCN4BTCZTfxBShCLdOTYnFrB9EXlBZaP0BCsBTXfA5C2C7FHLZGtBRBNgBT5BNJNHTUtCJJ5BsBhDO7B8BrNmBjKZnHwChEvBN1D5KyCjDRpCtC"]],["AR","S",["hoL18F1DnOhCtLyBrC-GnEhBlE2D_BQjDvF3H9DlC_QpD9IiBG3CyBZlClFApEzH1B5H0CzBbczHyDhC8DgCkB1DxCjB7CqC_CfiE7B5F3DDtErCrCClCtDK1E7BjE9EStCyExD6FdI_CzClB0CVrKpG3CtGlCXxCmCClB_BLwDfnDrBzChEgBIcvDxCFuDZgDhEvJmCxMK3C0COsFhFL1CoHY2BgCCqDmDgCwDtBmCkF2HJ2GwCmCtE8CgFCUoBjEkBOkHlCiBHiDGiCoCoBlB8HsBmHgCsEsDkChCgL-E8EfiFuEuGG8FzBQ3C6MoEiGlBsFqC2FiF8HqDkB1BkDqB0IjBkCwHwEmCuGjBkBiGsG6C7BoHZ4B3DyCgF4GGmBtBkKxJkHhCiO3H_FrMwNvB4BuB6CRwF4EqB2GyERsB7DhBlF5L3G","htN52KE4NuC1ClBELnBiCJuFzEyG_C0Gd5BtBvGX"]],["IN","R",["iqNk1EuDUMmCuGboEwBuBhBgCgBtC-HtCIfoBK4D_DuBGsCsF2FwC_B2GyB-C-EwD4BgD0F2CgBSmCyE2DVgBI-D4EwCRerDYF2B9BCJsB7BoBegChBqB2BuBlCaOgBjBciB2BkCY6I1BwFwB8CqC2EuCSJeGFtBgC_DkCR8BrBANvBrBOlDkChCHXUTE5C7BbrBwB9BPW7BwBzBJrBWXL7BuBCIQUBsCxC8BDoCjBIrBiDf-BhBEP5D1ChCzFmCrBiBI8H7EmFnBKdwDdgFYoDlBQzBuD5ByCQctBsBKqEpBgCY2BnBuEEgBkCjByCa0EAM-CgBkBJShBR3CaVdbYrB2EvB0EiBuCX8HQQ4CRgBvCWIoBmCFYQ6COcWJOMS0CyBauBmDUqBaKU4DmCeZ8DbaiBoDwBmBnBaAvBhBEf8Bac5B7BlCWHqBSkBR8BAwBdE3B7ClCsB9CpCqBrDNzGjEAvDtDvEa1BzDpH_EkBMvE9B7DOhDlBtB1BaXd_B0K_BC9BtEjBsBXTfwDqB2CmDWsBqBa-CqBFGSzCuBhKB5DaBiEd2BXnBjBAlCwCJfbAxCgCEnBnC_CuF9DhDN3CvDsEnCd3DezCqBLPdoB9FTdU5BlBSdXNkDL7CZJfeHbZEQkDzBuBsBxBpB5BpFhCvBzBYrDtBtCpC7BZIFd_DpBPoBxBZNhB0BIlEjDlEnF7KtHTrDjDtB9CC9BzDhCcnClBvB_D0B7JdsBTT4BxBVlEpCrEhBnEgBVBvFpDLpCpEQvBuCb1CQvDftBrBZlDrD7B5CwBnD0DtBuDPgDsBtCVsC9DgJ5EwHxDiM1C0DX2DdKjC2E9C8NckCHabhBFUCsBkBDnBQX-CsBoF1BsEWUXBkD6BxDJgB2BjBCGkB0BO9DISjBtB1BqB5BtBpCnGzCpDUvJiJQeuBd0F4B-BoDlFhCzCS3DkCrBsCoC4BtDxB"]],["MN","S",["6kRozJ-BUOmB4FKaayCSBkBkCQOWyIsCsCsBuCCgBgB4BhB-BSgBjBmHHUjC0BnB2FVuDSyBTmEDsBdeCuBiByCUyB6BGuBxBWlByCoBwCkBMaqB6BQyBgCuGnC8DJoFzByETkB3EqGtC8EJkIgCoFhBiDCoD_BqEHK7BgEhC-DCmJlB-DsBmJgB4EiDyE0B4CHqEhC-EW8ClBhEvGpBnBFhCzBXSzB4BjBiCiBqDC-BL4Bf0CkCsCImCJ0BrBgCVQXuDrCmB5BFlBfLrCAhDeXNxCGvCThBT7BOVtB9CG7BTlCvCBdnD3BnDN3DAblBjCtBhDrBvFa7BkBlDA3BtBrB7CoBzBwBjBSrBrCpBrDf5DxDzGhCpHC3If5JtDrBb_CMAsB9EZ_D0B1FelBM9B4BfIvJclDVjOsBjFNRqB3CmChCmEnBSEwB7BDjCSlD8BvBE3C2BxEUpCFnFOpDchBDrBiCKoB6B-BRuBY8BfsCdKrB6BhBqCtBSNaxBJ7BoB1CF9CsBLgBrDkBQetBQRSaY"]],["DZ","D",["01B8mHpCzCIlL1EzFmFhIuE9CgDvLpBVkD7FW1IHnH1CvDiFnJ6H3B8C9EhcxQnK1IhKjChGZZoFzIgDzDiDD4BplBsYjYqOAqCE0GsJyFoDHgByBuGcgDmDkIiDfsEiFiBgBwBmKIgBoC5DqFX-IzCmCuDQ4HoEsCFmIqE4PsCkGAsDxBuH4C4ChB2BiBuEtB"]],["MX","M",["h8WqrGiPmBXpB4XtH2RCA6CgLB8B_B2HtFwB5CM3BsB3BkHxDiBIoBkBgB0CuCsBmCL4CCiBN-DvD0CnEGhB-E7EKhDuB7BY9BmFjCgDN0ChBuBSBpBlCzEf7DPhJR1CQvCkB7B2BxBT5BG8BpC8CW1CaXgC3EyEpFiBpDmDpDbC6BZKAbQsDNsClByBjCSA2BGgEuBmEIiBc2BO-CISPFVsCNyBgBL4BZNGMgD0BsBoBKsCoBsBC6Da6CqD0B8FcyCgB8CG4EdMUjBEkCEqBhBK1BfnChDvDDpCxBrBIRuBGLbjBRARgBGzBnFXjBjByBGgChBXTxBrBD5B_CRLdSPFFftLCAxDzCCsEtDQnBqBXF_BhIA7C9EapBRVPxC5F0F1E4D5CuBLJ2CpBjEkBIehBLNafbsBNhCFhCpB1E3B7BHlE0BxDMtCwBrCSvBuB5FmBhCoBlF4B1E6C_B-B7EUzE2B9CkDtGgDrDmElByCaW4BQNiBjBM2B-BGqCrBarBqCAkCb8B5DyDrDoEjF2DuBVEa3CYhC-CcLSKhE-BRgBvBLHOkBkB9BbjBcJ8BuB4BQLf4BnBkB1BBlBsC3CepB-BMgC1DWvGyGLyBfQFmB5BsCXsCvBmCLwCQIBSxDiBBY_BgBJTdD7EuCcxBRhDkBtCKpDUrB-EhEqB1BKhBYEMbWBY5BsBRc1DwC9BchCmBVcvCgBTXkBEYuBhBwBzDIjCcrBYHctCoB1BH3BOxB6BvBWwB6CvCa3B0BjBP_B_BvBlBFlCuE1BcxGkFXDJarBiBLoBMqDTkCpB8B3BWnC0BbqCVfhCNvByB5DyBRqB5C-BJU-CL2BSARuBTVeESVCsBkDTkB9E0ExEyCboBBkCjBWLuCvBiBFuBhCoCLiBUGAStBe","n9Vq1FPvBxBYW-BaI"]],["CD","R",["mgGlzBxL7BjDxEyBpI1BrGoE7E2CN-B0BD_HtBmBrDX3DqFnF6BxCiEjCtC9EQnE2BLyC1FpBB6BvC0B7KxBIsF7C-EFwNpHGDoCtENlCdlBlF_KZlH4N_UI7DbvBwB6BMJ-D8D4CkCpB-BuCgEeKpD8BJgI-GuB-JkE-FuFoEgCgQsDmJDuF2F8E0GlE0LhC4C2D6NyB8CkC2LnB-E3EqJwBoH7GVtGoDzClIzHnC5NrEpGa_BuC5KczLmExE"]],["SA","D",["8kK42DrSzCtFzCxExG7BffAxBgC7JgB1HVjDoBtBfDlEpC_BlD0GrD8CnD-E9C4GtG-D5C0D5B2FOuE3DgHrDgDrCUnCqDScXiCpMkRvDGiCiIgHdqEmEuEakBiCiCiBrGmG2N-D0HjB0KrFsQ3LwLT0FVwB7C6ECoCjF4CtBiB9B0EnDbEoBpCJpBZCKdwEpHiBrB8BIcHTtB0BJEpBiGlH8P9BSQ6CrEjEvM"]],["IR","D",["-wKspH-EaoB-BgD2ByFGiBiB2EFgBxB2F7BwDCgDhBezBkDpBuCvC8EAcrGjB3ElCjCgBnBxBBdrBE5CyCZnC5C2BhFB1EoFXe9ChGxGyGlIuF9BAlGsDTbjDvER3DhCxBtGjBT1EkBdgBVZ7FiBxCL3KqClCgHhBkB5CW_JpExGsBrG2DpB8BxFwB9B2BvC6FnBSF2B_CkDT4BnDhBnD8BmBcrBIPtCpCfrBiC_BkBAoDhCCe-E7C-D7HsDI2BhBwBzDkDcyBHoCcBIuB6CiCZgD2BgBhDKzCoB1DgHEerBeE2BrCoBwB0CdMF6CxBsDqCIoBmCuBXkE_D-DZsCGuJ6EgC3BrBfmBrB5BhB2D3C4BGqB5EyGzBwCvC2D1B2GX8J-BeAvBP6BF"]],["SE","B",["mnCgxLQZiBEgBoCX8BeWUgBwBKgCoBUkC7BuDuCKoB8B3BmB3CkBcyDlB8BAiCWQrB6BqBoBFW6DwCyCQ4ENkBgBL6B1CYmFwEeiDRkCkDI4CcLkBkGwDGW7B2BMQ2BIaQmB2BsDoB4Db0BwBDiCcG2EN4FZ2BY1BM2BaWkBBKrBYkDE4BLEN0BP6BbqDhB8EZODyBVQXcBeViBNbNAjBIRRd4BHIRbTCTIL0BlBKNTTDZhBTDHElBKLgBHcfWjB1BFnBK9CHXJlCapBPbOVVHdfCMLtBDGLNJ9BBJJSTnBMgBlB1C_BsClCJP5CnBzB9BvDpB5BJlBdrBKBRbM_BvBpBEIJxBFPXrBLmBBHRpBJPLTAEKbBNISdNLcLpBTVANJvBMEjBoBTXLb7BUlB1BIELRPYvFWLuBBOR8BKoBjBwCfDTyBNcbIjBpE_B_BPiBHcK6BEMLpBHXjB7CfLE9E_BjECVD0DJaT1BLYrBNJBvBRBHTS9BhBtBKnBjBnClChDhBTnBO7BHtDCNFITlBEfNjBdDTcnBhBZnCGhDP1CMQkCjDsDwBJSEbkBoBCMOHUfI7ByB1BgCTsBRDPyBdIFyBdGTYDsBjBGT8DKSUC","o3DwpL1BZDtBYPZHPXrBPbjBlBLcgBjBmBG6B2BoBaOkBGSFSS","umDghL6DoFGGSF_D3GPO"]],["LY","D",["w7B-8FsEuDK0F2HyEA6E8E_BoGK8LnDqD_FoNjDiIjE2DsBwC-CjBsFmBwCwJwEiJ_BoBxC-JtB2BhC7B_BWhEzB_C4BrGA7sBAvMnGAAjD_xB2YnG5C3ErCzEwDtJkC7C-E5H4BhFoJ2CwDIoHV2IjD8F"]],["SD","D",["g1Gk7BnBEGsE7EyDOmJ_CAEpBlEAmC3F9HnItCH3EuDnH9F9EAhB2BzHX_E6FhEPnE_IrCrB5DeWoG9E8GM0ChCwBvB4GnDawCsDX-C2CoCfuCuD6DAqCwGmBC0XAkDoGAAwM-mBBmBqBGnBgiBAuCxFqBpOkHhFvH9FvCAzDhMStFtCrJ7CbvD_EjB_F1DnB"]],["FI","B",["g3Eq7MVkBbgBfIJMDmBEIiBUEaUUJOzBmBHMBUcUHS3BISeHSAkBcOhBOdWbCPYxBWNE7EapDiB5BczBQDO3BMMGqBAkBFMIPWEEoBMgCAuExCWbkEJOFkBCuCMcUeBiCRqCLUHcDeKQaQKWIsBGiBUE6BQSWsBWUwBSsBcqBCuCD8CagBEcAgBRoCduCRkCLmBnBbTjClBDLcTvDXIF0BAMFDN1BtBBJSbafiEZkBZ-CzBJXrE5CdZDPuCnCqBxBuBlBmB7BCVrBDfHUJRTDZTREFkBDEJDHlBNDNUXQJ6BFIHCRZPAHYdsCZIfFL5BrBrBL2CvB4E5BiCxBENvB_BlCxBpClBvFzD3CzBnFtC5DnCjCPxBQZBZLtBBlBJBMSgBHBVdPJjBBfMPAQZRClBPHALMnBNlBBVLvDPdRVE7DNzBE3BdfDLCuBcCKXGRKPWHCJXNHTFlBADMGMFCGISCGEAGNABEOU_BEhCUPCHQnBLhBOFIF0CUWGWAoBMANOSEEEtBgCXQSuBBMDMdONqBIYgCqBCQkBCPODSyBIUFsBGoBOPaGCQBFMQBaSAOuBGyBcwBQwBaWCKS2BcUY0BayBsBGMUCSImBGmBAQFQCBMJGcMFSPISkCVOvCWhBCRSKUtBPfG","0-D04LNNdBBRtBBJEPaEISECPMCEQPKUMKJeB","ksE84LVFKTTANOVKKOKCiBB","05Ew2MOGcEqBJVBHHdFXE","8lEqrMAJJCLJLBTKNQgBABLcI"]],["NO","B",["8gEwvNjDDsBXCJVjB1BZ2BL1BX3Fa1EObFEhCzBvB3DcrDnBlB1BZP1BHLP8B1BFVjGvDMjB3CbjDHSjCdhDlFvE2CXM5BjBf3EOxCP5DvCGVpBnBsB5BVPAhCmB7BbxD4CjB4BlBnB7BtCJ8BtDTjC_BnBvBJTfdVY7BfnChBDPaDMrDQlBqBHqCNLIVhBNGvBxB1BTEvBNnBgBPBcTHHlCVSJPLPBvE3ClCdrEZ3BGlBFXaPANPbGOgB1BCjCWjCclBqBS4BiDb0BazBJpBeQSDW6C0BnF1BnBXlBBHOiByCiBO8BJUOmCStCFTOkCsBOesCkBKJHpBmB2B4BShERnBN1B3BjBLpBjBjClBJSWoC4BDoBKvCSdwBmDwBxCXXOVwCSGyCB-CM4CHoCMmBPOVAcwDYnBCJQSaVLJlBjCD3BKLQVbVD7BI3EL7BcDkBkCMhBKvBiBAiBsDEuDV6CE0BM3DDjEUnBBVELOIaUGYHiBgBsCWiBNkDMWMtDLDIuBgB6DEgCFqBLoBKfECMwDMJI_DLhBI7CJJEqBqB6CSkBQqDBWRyCd7C-BWaqCKJSnBEFKsBU0BK8BLLRQHgBWsCKgCtBMI0BI0CBRUMMgEkBLQZE4BUdKvCZcNXPtFzBbCdkBjBDDGIQyBaegBuBUiCwB0BOUS8BU6BMWOhCLKgBcOmEoBeRoBCuBWkBajDfRMnBIBQeqBoCwBMSaKqBCxBc6DQ4BAoCYLEpFRJoBGWSAEUyCekCAzBMJMuBKuBgBmEOgECCKZCrFC-BuBqBO6CTkBXBSWQFEhBFvBSFMaOJIzBRlBDNCEciCgB2BJsBGBIxBCHOqEgBWnBmBdJYaSZKLkBmBOuBEiCL4DQEEbGtBD7DCNMcUuBMyBA0BWgBoBeUwCMDiBkBcsBViBHqBBMG7BSBMsCOKUgBSiDKJrCgCwCWMyBOOPJxB7BzBCFMCsCoByBDpBiBEgBOMmCCMFaASWkBCkDnBIEhBwBvCUHMkBGwBFsBMKBiBGUJUQ0BG0BNWnBqBVSBKIVQSe4BewBQcCyBiBaIDKZEBMwCiBUCkDhBkBOiCLCFlD1BXtBfTKViBGqBUKU4E4C4BaeGORJVXNQFJtBwCUmBuBaMwBACG5BQFIoCcsDJyBLLd1CdUDsBIKFNRBhC0CmDsBU2BA8BZwBDULiCKiBPFPuCDiCXCZ9CNpBPhCDlHKELgFVSvBwCDecWFQVKOuCBKZLVvBB3CWRpBzBN3CLjBnBvBPbUEMkCmBcUlBoBjCMtCSnCefSbAfD7CZtCEpBBrBbvBRVTVrBPRD5BhBTrBFVHPJPZdJbETIpCMhCSdCbTtCLjBBNGjEKVctEyC_BAnBLDDQVLHjBGpBA","2lEksP5BLrCBvGL7D5BTbITjBHxBCZDb5CNLrCDtBTjBhB5BjBUP1BfQdXJvBFvBGjCaxDe1CoB1Ec_BiBJWOK-BEgCJsBgBiISkFEXULC9ELtBAvBExBBhDP3EB7BQVkBSIiBEqCPLM0EQmCOoCCHOYGqCE-DAsBEiBKjBDzBClBIRKiCgBxBA1DhBzBDzBAhBYakBLCjBXXFZCTOTCrBHKTRRqBP3BJxBR_FFhDcvCqBtCQXUCIUEhDYkBGwEPaKdGfAVKRYmBYTEvCBINTLjBHZE9CuCOYZYOGYC4BPUM6CI2DVNSMEgCJeCoCK0DGsBHCLbHzEF_CXkEEWDKRsBDoCXOAGIDqBcGyCkBwBFsBRuElD0DlB7CsDLgBcgBcIBagBIcAwCbUCQIyBDoCLyBPaT1BhBIJLR4DqBaCkBHwBbBZZHoBFqBNwCE0BFcRsBEKO8BDeDgBJ1BPsBNqCLsBJ","gqFuzPtH5BpCrBhDL9BGRBpCLxBPjBFxGInBUiBQ_FFxGETI9DK7CUeImEAOMsBM_BEjCCrBHjDB7CCrBEvCULOiCI2BOnDEzCQiBGqEEwDNoBIlBGfOBOQC-BRkBDMUnBaYE-DPsDdUBuDAuBTYBuCPecCqBUEYBuBMWA-BHpBvBwBBkCG0BS4BAOMUAqBNkBCYDwDJqCJ4DA0CDgBFaN","07EgmP5ETtCnBnCP3BC7BVxBBXKMIJOwBOKIHC5BEjCNpGLXELWiCKaegCe3CShBKnBWJQzBQGSlBBbOaGqEKwCIgBAcF6BC0BlCeBsDGaBiCR7BLFTwDVoBDoCI","unDwtNFRhCRpBbrBCPJvBJTEAKLBRLdFVG7BVpCBAOiCcmDI-BkBeyBXKIYiD0BgBFbfjBRY5BfjBcUeGSgBkBI","4rC-oPdBrCiBrBKhBAPEhD6BNSAMqBBmBHgBTHLiBPCNgBCoBNqBH","gxD4xNbNCZrCHPIxClBAI1BEGIaGGsBQI4BDCMbIEEoBGKOYLgBEsBL","y6D01N3BnBnBBXJnBXFLlDHbENIEGeCYagBAWIKFEWmBYSGQAQoBQCKjBQLgBI","4kG20PkKY4BCyBDNDtGP9FH","ogD8tNJVZJhCBdOrBJXGFKkBWyBFOYiBDAWMC","wyE06NpCtBvBJhBETHnBBlBKjBUoCAOI4CGUDwBWoBE","05FktPtCJjFI5CLdEuBMyBEIGUCkCAoBL8BA8BC","4zEs4N5BblBHLEBQPFRGUWcGSB8BW","74B66N0DkBkBWkCIELDP_DT9BTTB","o4CyqNjCdnBBPHPGNNXBFSUOaAWSwBG","ujFg8NDHpCJjBCTMhBC4BWoCHaN","ilFssPKGaAoBRsBDZJdA1BO","k1D81PrBJnCIaOuBB","w1DyxOMEgCCSLJNXH","8zE45NYO8BTLPlBHfO","y_Do2NQQgBGiBDRb1BC","y9Dk2NPDtBAjBmBQASJcD","kjCu1M4BWWAYNNN"]],["ZA","M",["w3F1qEiMpBsE7MHrJzEYzC3FoErDiDBe-C8EB3DhL9F3ExIjMpQ3M5FvC7DEvB7BxDOvCnB5MgB3EnC7HRlDhCtH2CP4BjCrBE0DzDyFgDiCX4E_KwT6D2DuClEiEhB0GNkFiDA-WiFjHTzFgGF-FwE8CkFyKlDqEW-CgG6FmDyBkEgHyF"]],["ML","D",["lnCwtCAsDjEqEtBsHkCQ4C2E4DhDoB2B6HIUsBiBjB-WAe8E1B6B_F00BiLCqlBrYE3B0DhD0I_CanFiGaArNxCpI_B9B3NRlC5BxENjGcxH1Db5B_CMnCzD7BCJrCpFG3BhGrFlDtB3InEnBLiDtCLpCnD_C8BhD3BlCmFhCE2BoCzC8BrByEhCQrC5CnDkB3C9BrB-BrClB"]],["TD","D",["81E85DBzXvGlBApCtD5DgBtC1CnCY9CvCrDoDZwB3GiCvBLzCpCQvEnCRlCrInHzIlBe3BtD5D1FNtF1CtBgC1DnC_CCnCwG_GuGwBuC6IGnDgE3ByLtCoDvCM5C8DfoE0M6P2B2SsB6C7EqHnBoJoG6C"]],["PE","S",["p1NvalFOhN9FlCjGUpC7D3CIvC3BxBuG9IvBzCmFTwBjD0FIsEqDT5J0GMyF1JrCrHoBhDhD9DmB3CxBvCoBlDsClB7ErFW9BjClBPlDhDb5MoKtQkItHgIO4E5IgNhH2Q1HyLlHuE0B0CvCoIgG6FchD9BZCzCoFD-B_C8BHoE6JuKoF-GuG-B8FpC-CmCCgDRuD5E2D3BwEjHqMkBuF5C_D_GwCF"]],["UA","T",["6uHqmJlED1EnCtBKxEbjFlD2BiBJgBrCxBe7CnBMVmBvBBtBavDYNXfHtBYvEThEoBkBe7CYiFPsBerDE3ByDe3BH3BjCCGYfd3DPzDnE1DdQ7C9BgB_DlBtDsB6BOBe8CsCCyCuBMCbUSyCDaT6BOpBYH6B9BaF-BxCsBA-CpBBdiB9BFhBezEwB_BVrCEtBZ9BLdpBrEP_ClBjDuB7BHvGkBzBbVgBlBEtBaTeXACgBgBYwBsC2BJIIbWLqCMOoG6E0BGYYV0BYQ3C4CJqBUY2BJsC4B-IKuIhBgBduCFCRgBWgCE0CNaVqCoByBxBiFUsCpBBiCuB8BgCkBoEEoCJgC0BqCL6FSkEvD3BTSzCqFL2BjBQ_CkBhBqDIkDnBgFoB-DhDqBakEtByBI6D5B8BCGhCzCvB-BlBpBBdrBoBJY1BjBrCvFFpDxB"]],["AO","R",["61E9jCBnNrMBMrUsIzItQrClLsBvDwCrbB3F4CvI3BC8IgF-O4HmKIwFlF4LsCoE7GiO-E0BgVHmH3NgLamBmFmCeuEOEnCqHFGvN8C9EHrF","2xC9c7D3CK9D5BLlB4E8EyD"]],["NE","D",["i1C01ClH5DrMwBrFnDlLqDxFhC_DiEhFqBlFblD1BjD5FJlF9EoE3CfE_B_ByCGuCrDLxDwCAgCqBA5E6DpB8FyEOmC6B4NSgC-ByCqIAsNiKkCoK2IicyQuJjC0EvD4EsCoBnJ8EpHrB5C1B1SzM5P"]],["EG","D",["umHwpE_hBAFoBlBpB9mBCA8sB3BsG0BgDViE8BgCkN1BsLtDyM6EiFLyBnBxBcXlBiCnBYoBsCrBgKyBKViE5KnE3KhGiFnE4IpBjCsDzGiElEyC5H2HxN2DrD3BfoBlF"]],["TR","M",["ujIwjIgGP4BcqE9C4BtCdvBUlC8DRgDjCKJtBYnBlCpCHyBrDG5CeLvBzCsCnBD1BsBdDdfIhCnBhBgC1CN1FcxCzBfmBnEpBhFCtIzC1DCzDqB1EzB7EgBXjCUtBzBLtBjCzBSPuCsCmCbyBjEhCpEwBpG_DzFbxCcnCoC7E4B3DKlB3D3EV9CgBxBwClES3BjBMY9DHwDYuBoBjGJIewBG9CkDeOCyB7F8BeoCuB7B-CWtBGduByBkBnBOIgBhBiBsB0B9EPOoDwDyCsDMoBbyBCYKXUcGYDFXyGErBciBUyFazEkBI4BkNVqBqBqFyC2G6ByIL0BUcFe7B0BTiDKoCxCqCS6BjBmIzByGmBoFd","ivFqmImBzCsF_BTrB9EOlEVvB3BhDlBxDzCKuBsDgCnEDNYOEsBoBA6B2BWEKHoBzBY8BwB8Da6BhB"]],["BO","S",["tyNttDV-B8EsFrCmBnBmDyBwClB4CiD-DnBiDsCsHxF2JgGf4MyHsHmBCzJwCxEyD7CuItBgIrFuEIyD7BwBjI9BBkCrCM9EuLBJ9FyD3BiCrE9DxJ2BvB7BjBDkC1FqD1QnCnD1FpCtKlBuB3GFxC_E3B4DnHa5C8BhGrGpEA_BwJvDwF8BmGlD8CX4F"]],["MR","D",["3sCy8ChH6H_G4D1KZ7BpEmD6MjB-G7BoC8BuFvEwFX7BSoD0YAZqJiHiEA6P8UAAiIkYpOhLBgGz0B2B5Bd7E9WAhBkBTrB5HHnB1B3DiD3C1E"]],["PK","D",["6_O8-G4BtD7CpCvFvB5I2BjCXhB1BkBbNfmCZ1BtBiBpBd_B8BnBKrB-BBG1BsDXSd3EvCH9DWfxE1DRlC1Cf_CzFvD3B9C9E1GxBvCgCrF1FFrCgEtBJ3DgBnBuCHuC9H_BftBiBnEvBtGcLlCtDTJVzBe7BDxB6Bb2D9CUAqCrCqClBVkCHxKbXZ3DsBjDJNb7LByBuG4DiCwESckDrDUAmGtF-BxGmIoK5C6GSqDV6BeuEE4G4BaaImFgD8C8DF6BWfiB0D6B4CA2BhByC-BHiD0B2D4E2BpCwE4ELwCUKgCZgBiEiEJqCjCyDsG6DuFc4FHkDmBeEoBR0BEoBLOhBeEoBNoB9BLhCgBNWhBqCQCX"]],["ET","S",["u8GqiBvDqHhFqFzFuC4BsD-EWC2F0BwH2DoBkBgGwDgF8CcuCsJ0EmB-B7B-BsEuDzC2DoBwHnB4D_B4JnK1D7ECtEgHEzBvCkBvCkHtH4SpGoGA_SpT3INrKrFzEDpC-B_HhF3ImBrH4ExFM1BuF"]],["CO","R",["39NkqC_DlBxElFnEpKyDPyCjFP5E8ChD4LPsElFmMMrCtKuD5GtD9DiEvCiCpHnBF_B6FrDpCxBwBC1BtKBAhEsDBgBtCzFPDvE4CpCuBnExDhTpC2CvCGgEgHtF6CpMjBvEkH1D4BtD6E_CSlGuDrBnB1Fe7B6CnH8DhBgB6CeB2D8EoCyEuH3C8BuBmDvBkF4BwBXgFpDiEc-CsBZkCwC3BqDWgB0DxEZgEgIwFU4EhBNuFiGmDVNtB0BuDmFDgKgH6CP"]],["FR","T",["0vBupJZHNRPFbALMhBHNLUNhC5BpBPJlBxBdRdBFMJDTZNALIBmBKOMHQoBUiCBMbJVyBvBrBXBNoCnCNbvBTdALDAJWdyBRIVNHXhBMhBOLmCbgCEIPnBrBCRJDLDjEnCdhB5CZ9BGvCaRWxBGBOlCNhDWhBWbFhEpCpB1BIhCYf_BGrBNDJ5CQhBN_BeAUpBINHbW1DcNflEAzBc5BFhBczCQXQNLRCKmBjCQHSgBGeYuBoGiBaNOTRiBsFyBdc5BcRvB-CxCwBBMkBFXyDvBIvCgB1B8BFWOYjBYiBW6BJvBSpCFdGFOUSXMrBDISLGhBFnBS3BE7CaxCDXexBOmCaxBYkCCdOhCBAkBmBQ-CSmCAwBUwBGuBJ-BxBwBWqCAQNSYSN4CElBgBBuCtB6BJmB4DAGlBSTkGR0De5BMMmB2CgB-DckCyBBiDSewBU6DWQbAPgBZQH2BOYXIZKD4BFShBMGoBASDaNFVKJHXsBFkBEWIKUWKIBNjBKJGXcB2BTuBhB4BGGFQDMHKAMAKIMCMBUHmBLqBtBeKWFINyCIgBRoDRCP7BxBrB_CRhD","r1KyOsBaoBoCAgCmB-BAiBjC2CZ-EGiB6BmCiBgCcUwCrBuDZ6DhDFhBUSgBbUpBHfiB6BkBzDXNvDhFxBhE_B_BhCBTcjBRzBUnCtB","47BwnIpC7ErCqBQWhBMEiBXGQcZYWMVQcmB2CkBiBDEuBSQ","m5KzjEQgB6BEwBzBHnBvBDnBS","l8Ly6CFLnBIKaZKPeSQoBX","liM8lDIMoBRBrBVRRU","zgM8lDOqB8BxBlCF"]],["CL","M",["j4N1yDiDcQmDkCmB0CrDY3FmD7C7BlGwDvFgCvJqEAkBjBlCtGvHvEkBjCpBzI2BjDpDjBhF7HpC1FmBrFnEhG4C5M0BPF7FtEtGgBhF9E7EiC_KrDjC_BrErBlHmB7HnCnBFhCIhDmChBNjHkEjBTnB_EBuE7CvClCK1GjF1HuBlC_BvDpDlD_BBX1B2CnHiFMNrF4CzCyMJwJlC_EerCxBrH9BnBpG7BTtFyBvB4B-CYexBwDmExG_B1BhCjDsBgCgD0HevHOxCpDpDuBqDmC9CnBzCKxBsD2CZee0CP8CqBY1CgBYDuD9D0ByDlC3FvBnEoC2BMBmCtFqB3BsCwCEK8BmFzDgB6ChCjCpBkCwBDnEgC8BsBqCDnCqBGkB6CBxBkBgByC5B_CdUGgFiCY7CEV8CuHdhCiDlD9BzC2BoDWlCgBgCyBduCnBTjDeBuBnDlBWtB3Be-E8Dd6B2FUoBqCLjEpCf0COuBkCV3E0BmEb0C8CakCTlDqBIcwEmDEe5D2BmBqFgC4BB8EoCZRyC_BOkDyCrBlBxCkBxD5B5CoE0E8L1C4L4CiBoG-M6EoPzB8LuC-GnBwEuFoQ0BoRnB-BkDiL","9sNhpKD3NnFBtBe7ET9I4BiHoBUfuCHtD0CiCgDenCxBDuCjCkDIiDxBqBe9F8BfsB-E-ChGIV6B-BexBmB4CNqDiCwBjB","9wOluImC-ImDTW5BJ3B_BXmClChCxC","ppNt7KjFcDqB7BOhBZkBhBtBGzD-BWyB8IPdnBiCT","rxOx2JvBhCjBiCgB2BlC1CjDe8EmG0BT","pjOpwKjE_BW2B3BGhBfV2BpDiBwCcmCTKY","ryOh3I-DmD6BZ7B1Be_ExBC","37NhzKbXhCc_CNzByBqBiB6BHqElB","hyO1vJlCHhC4D0CkB","njN14KzBbdWzDHtBwByGA"]],["NA","D",["kyEnuDuIYqD1BzFlB3E_CrC8ChO_BC3WnGHArRA9WjFhDzGOhEiBtCmE5D1D9G2HpC2G9CoNH-K3Q6bH2EwI4B4F3CsbCwDvCmLrB"]],["TZ","S",["4tG56B5LiF3ByCrDmHlEyEb0LuDcoFwGB6BlCWY-CiC0BpC2GmVOsX5MF5CiKtHzCzI2E9FzBjDC3F2C3JyE7CpM9FxDYrCtC1HFvC0B9FZlCkD5BuI"]],["NG","R",["i1C01C6C7DcrE0CtBH7DvFjE3F5MtDrDpCnH7DlE9D6DlF7B7EnF3CnH9BgBInChDHvEoBfhCdiCSlC7EP1DuDXkDkBalCM0BQlCGnEuEjGQ2BiBpGtBM4Q2BG-EyJjC-EW8BKmFkD6FmD2BmFciFpBgEhEyFiCmLpDsFoDsMvB"]],["AF","D",["4_MupH4HjB-BrBoFsCuCpBmB2CsEGEkCmEsDsCdEtC8BBd7EwB1CmGiCwBwBgDmBkCHNjBsEkB-BFuBffMnCZiBbjDlB3FItFbrG5DkCxDKpChEhEafJ_BvCT3EMqCvE3E1BzB1DIhDxC9B1BiB3CAzD5BgBhB5BV7DG_C7CHlFZZ3G3BtED5BdpDW5GRnK6CiGyGd-CnFYC2E1BiFoC6CxCaD6CesByBCfoBmCkCkB4EoClBoCCiC1BsCSqCmBOwCwFgBkDiC-B-EyEYsBgC"]],["VE","R",["j3Lu1BiB7BtFtEqCrD_E9BE_CzB1BiEzEcxBvCxC1KnDd1C_CmCnEB5EmCyDpEiB5GkERHxB3MlJpB6BlEpBpD6ChCqHhEwCuD-DtD6GsCuKlMLrEmF3LQ7CiDQ6ExCkFxDQoEqKyEmFgEmB_D5BqC1FnDnFiD5EsCWmBuDzC6HuKmDhD0C6B6BqCrE2H_B0BlE6LcgHvD4I2CxDckPUtGpBiB9CmBcuBzCwBoBkClCe0BgFpD7C3EpCAgClB"]],["DE","T",["w7BgpJjCe7BBJITAfQZJHHKHYABFVDxBC1BJ9BGRQSiDsBgD8ByBBQnDSfSxCHHOVGdJpBuBlBMCMGSGIGIIGCIAKhBILGLKLKFMAMCGMWkBSDafOBGOKxBeMelBaQCmBWJOYuBVmBbYAIsBQmBLMIUBsBMIGEIPMAI0BaMiBNMrBELOES8BCEEgBmCC4BdUEUsBoBwECgBdLNcDQgBgBTCXGuCSU4BH-BEsCzBmBJdK_B0BhCOPOC0BZKbDCW8BOCO3ByBBWuBA6BLMFqCKYF4BfCRfV2BEOPeGqCX4BMKTJTnBTINyBA8BNwCqB-BE-C8B6CLYZ8Bb2BCe7BePwBHepD3B_BiDlCNhBoB3BdxBcnBDVmBLWpBpBtCHHVCJGCKNQtBKLHWT9CbjCLRPFDNEZHLNfDPPhBErBHTHhBhBVWPCYnByBbKLXf6BhCaPWAsBhBeLWXIDWA0BlBDjBNJHDlBMXrB9CfbRmBrBAPJRaDEHHjBnBMHUPGpBF1BQDT9CHhCRRNzBFLCVY1CGNjBLLZFEQZGBMRMrBOTJ","61CwzKDHtBMXRhBQFOQwBkBMOPiBLPT"]],["MZ","R",["yjG_rEkH8GMgEkDoE5BwG6B0DHqK1KqE_EEHoChBiEySkG4CvDqEgBkBlBGrE5B1DsG1HTwDmBwCwCUaqH_DmGpEsDnBwH0BsDkCI-FawCzB2HGsCuCyDXqM-FD3PwC7K3B1EvEhGxOhH9GvHhJvG7BWmE7Qc4BOZHrLjDzD3NlGnBnC0B1BUmBL5E7ECfwFIsJ"]],["ES","M",["lLqvIIRkCPJlBSBOMYP0CPiBb6BG0BbmEAOgB2DbcVEf0BMgCdiBO6CPEKsBOgCFUbbFDTSPCbxBhBpE7BtBjBxGtB_BvBkBT5BV5F5Ga7CwC7BvE3C5BtDSbTJlDD9BhB9C5DPFzBQjCXnCK3BJvCKrDH7BpBjDRlB5BPEDPhBHxCgBlBwBHiBVIFSmBkBjBP_CoCESVP3CDRyCMcyB4BiBGMedBtB4BMyBuBoBKeHKZGboBFaVORY0CEQGMSQsBZesBiBHUCkCP0BcOSU6BiBmBeTWtBGDoBLOxCCXGJDBLlBN5BMtBBtBNNSSYPWLC_BRlBVTCBgBoBgBZESYPMAiBrBJUqBVCnBiBMmB-BgBoBB-BQWIBcwDkBoBDwBdoBHyHUqItB4FUuDdiBQsDX","0Vk4HrB9BhBR1BSTenBLZSyC4BsCYBjByBB","1pDkxFuCOoBeoBEAJpBdpBlCXD","x6C0vF0BYuBiDWGMJT3CvClB","jgD-uFBXhBXdGTqBagB0BC","gY85HCQqBEiBJSZHN","z2Cu0FOmByBQQUIHLlB7Bf","0HkzHakBqBIMPpBjB","vwD4zFOQaCOZFdTP"]],["PL","T",["yzEgiKKpB4C3CXPWzBXXzBFnG5ELNMpCcVHH1BKnDcZaxBOvDCPPZFxBQzBAnBNTb7BECiBbIlBmB5BnBjBAFUVCDUrBeFYpBKHD3BafNvBeHIYGGIHQ3BL1Ba1BKWlB9BbHA9B2BTEDGOMUIIKbS1BJLMrBOjCMVQDQ1BKBXhBFqBuCVqBlBMEWboBeyBnB4BOiBhDmC4BgCdqDgCRDkBlCKAQiBF2FsB0FeqC0BiCKqCa0DSgDE4CfIJnCWuB9BiBLyDEmBO6TTYGgDlBQLGnBsClFMjCPV1CbtBtB-CxBDtBRT"]],["UZ","D",["u7NioI4BRpCZjEnDiDLiBtBqDTGsBiBBOqBsBjC4BFGb-FrBrD3BnBKHjBtBI3C5BtCcjCJnCFtBiBsCkClCgCpErClCWdnBMpC_DFkCPhBHObtBNjB7BzEQ5BdNxB6BRIb4CLH7C0BzBrDvEJ_B3HkBKkE3DuBnCAjI0EtDkB_HkFzD-GvCmBzBR9EGnCkBBoCYIzBiBKwB_DW3E8CVXhCFgChC3CmBrB7BnDNhCzBgBlDTRvGMA-WkQyDqPpHkGzF0Hc2HP-CgB2DvC8B1C8BWRlGiDBqBhF2HEiBhBLrBqClBeAC0ByDuD"]],["ZM","R",["g-F3hD1FLzD5BdrDlFpC1FzG_KiBpD2BtIXrI0ILsUsMCCoNwCzBC5B2FqBMxCoE1B-EPkCuCyChEoF5B4DpFsDYuBlBEgI9BzB1COnE8E2BsGxBqIkDyEyL8B4BxC6LhF0EjHvCjCBzH0BvBhD3BlC_FqDzCxSjG"]],["MA","D",["7Ns7G0ClCY9I6DpFfnClKHfvBhFhBgBrEjIhD_ClDtGbfxBnDIrJxFDzGVrDtG1B7FiB9DbhC7EjCVpCnHjJjHhCzIpDhFhOP8GkPoGwFiDyJmFiD-DqH4IwCuI2GqDyEbmIwDmH0EoEiKwEkGsLgEWG5B8DvC4HA0CoBa3B"]],["TM","D",["89KoiIwGLUSfmDiC0BoDOsB8B4ClB_BiCiCGWY4E7CgEVJvB0BhBXHCnCoCjB-EF0BSwClB0D9GgIjFuDjBkIzEoCA4DtBJjE1EsBrB_BxEX9B9EjDhCvFfNvCpClBrCRhC2BnCBnCmBbsG7EAtCwCjDqBd0B_CiBvDB1F8BfyB1EGhBhBxFF_C1BnB9B9EZHiKhB0BnCajBPQmCoCLVoCjDQKrB9B-DqBgEqBrB-CAyBhBmDILcqCICoB5D6C5B4D_DFlBVf1BIlDnC0DyDqC0GmByEpC0DlE"]],["MM","R",["4xTg_DtBU1CLGpBzCJdhCzFDnB5BNtFrCN0BtBQhDyEjFsBhEuBE7B7BFnEpChBCrB8F7HDpEiD5HpF_GL9CbfTiE0CwGvBEL8IrCkFR1BnB8FWApBqBTsGZceuDlCJjB0DlC8BMpCb_BjCpBvB2BahCvD1BpC5CHsChB1BvBBJoCtB3BI6DzBzCrBNqC2JjCqHjBeFwCVtC3C-CiCZkBoBtCkCUa7CgBXpBZqBO-BvBnBMgBdsBDzBvCiDbkDee8BZLmEYe2BZmBuBNiD-B8DLwEgFjB0DqHZ2BuDwEAwD0GkEsDOqCpBrB-C8CmCD4B4B8B8ChCwB_DeWoBRS7EJ3DZXUpBlBNbnBlBDZ3BlBHVrBGffTJ3BcVIdd_BaBoDqBqCH0BKfpBe5BG1CwDXSVXZnBrEyETE1BgBTKjB6CBgD6BMlB3C_BfzBQZpCZ"]],["BW","D",["89ElvD2F9KqGvDUrC0CJFpDkChDsGxBiCtClHjD_GxFxBjE5FlD9C_FpEVxKmD7CjF9FvE_FGU0FhFkHAsRoGIB4WiOgCsC7C4EgD"]],["MG","R",["w7JlgD1BxD_BkDtBLkBhGtC1ER7GxOvpBvJzDnHiCjEuFGmF7C6HwB4FwFoIO6DlDyLkDsI4KkDwBjBQyC8C6BgBpByBkEavBgDkClB8BagE0F8CBgF0CuCyElG"]],["SS","R",["s0GsahD7ChDYrFnCjC4BhEB9B7BnH8GpJvB9E4EzB6D9DmCdyD3G-E1CuEvDebsCsCsBoEgJiEQgF5F0HYiB1B-EAoH-F4EtDuCI-HoIlC4FmEADqBgDANlJ8ExDFrEoBDB1F9EV3BrD0FtCiFpFwDpH"]],["CF","R",["-2Em2BcrCwDd2CtE4G9EexD-DlC0B5D1LoB7CjC5NxB3C1DzLiCzGmE1F7EEtF_GqBvFjB1C3HXgE5F4FvC6E7BgJyGoJgDB2DoCuB_BuF2C2FOuD6Dd4B0ImBsIoHSmCwEoCqCP-E7GVnG"]],["GB","T",["pmBuiLUKeEeOZKYMecGaTUZKBSsBQTELUaqB0BAGEgBDxBmBMOCUiCEPYEcKKUEWDSLuBMMLwBK0EMmBGqBDLVAVTR7EnCJVkBFrBbJT0BE-CWoCHkBE8DBiBEWDSNSbvBpBvBvChC7BlBP1BFzBR0CIwBPDNTJpBBnBVjBJjCGRIkBPwDNqBQwBA6CZiDhCwBrDmBhCQJgDd8BrB6BfZTiCxCPGVAnBUtCDqCF0CrBcZSjBLPxBhBuBTUEkBc2BA4CJuChBMNGpBlBrCvBZRCIXhBLbEpBPeHGHHPRF5BHRFWCOBSPoBFoDABjBnCZPXlBARH9CZxCKlEHtDaSPlBNlCFfCOTPF9BIPHXEtBSrBCvCRRPRtBTPVBvCgBVFpBD9BPtBZNRVDRMVElBJHQSOuBKkCyBWG-ByBMoBsBKWgBmCI8CFwBCUIgBgB6CiC9BfvBH9Bd1BEhCkBjCDcSlBEVMpBA7BV1BWFYLEQOgFyBgBQwB0BNEFKISPYEUzBDrBRTAIQuBYQUsBWmCSWBgCKuBRNaWIcXMDWEfIdgBAQacTIAcaKKkBDI7BJdUxBwBDSaqBmBcuBItCCXBVLXDjBRhBAXO1BR7BSNPDPXOVUFaKEMDSgB6BmCHUhBUEiBMOuBAzBWIWZZfHDJRBFHCkBsBgBPFhCnBEtBhBrCLLVAHMSuBkBkBNBJECyBsB6CoByB7CtBpBGPKFQ","7mBiyKPATFxBAAUdKPYZQHAdVILnBXxBENKhBGFMvBaDIEGqCWAGbKDGIEaBmBMUWKYkBSIFQBOGQUyBCsBKmCDSPKV2BpBCLhBPAHcGgBBWfBLROTIChBUBJTrBFVdPH","rsBsrLCIQKYJgBCJWgDmBMCKLBPZhBJBHHZJWAIJjBTTFXPJAVPXMsBWnBQOKRG","tjB2lLvBhBPDHgBZDfEXavBGPQMMMDMGHKwBIEOKAcPG3BOFoCB","xG45Ld1CTZLGOwBFIfDHMXCDIiBCYIPcXEgBWWCCbKEQN","xnBggLeIIahBMEMmBIeXmBHDdvCJZA","pZmtKFJ5BZJKJAPQDaWGcAiBX","nRwwLFJNDZKjBDJEDMRFDKIWeCcLJPyBD","7lBk8KFHrBJIMDUHAXNJCScOEGBkBO","1hB07KOSOCMFSXCPDHhBCJE","psBmoLRTbAnBSKGoBCME","ruB2lLCeWAGBEvBHDRE","1G68JjBT9BQyBU"]],["IQ","D",["4oI-nHyC0B2Fb2COiB_BiCoBgBH2D_G0CnBiDJ1Bfa_C5ChCHtBbCInCbxB0DjDiBvBH1B8HrD8C9Dd9EiCBAnDgCjBsBhCxDEjCYhDT7DzFvLUrQ4LzKsFzHkBcYHWpBH1B0G8N0GoBkCgBuFJ0EiDsB"]],["KE","S",["8zGnGIqHwGgKrD4L7CyDiI-HgDd2BtFyFLsH3E4IlBgIiFqC9B0EE3FpHE_WuDlFlIlGnGvMhKuHG6C"]],["BY","B",["wmG0lKnED_BjBtB7BChCrCqBhFTxByBpCnBZWzCO_BDfVBStCGfetIiB9IJrC3B1BKTXNmBSUEuB9CyBuBuB2CcQWLkCrCmFyBF8CIaL8BSeBUkBkBDyCgBKZwBAAUnBOiBuBM2BQSgCQOYmCCkBc_BOaiCuBIuBYqDFMW0BiByBMiBRwBIuBd8BQ6BPUzB8CiB6BAiExBN_BiBtBjB1BmCdPbiC5B2ChBPrBsEXEbwBZBPvDxBvEWfjB8BzBE5C"]],["IS","I",["30C82MHLJDZBNDEFDTlBXTFxBICNRHKLBHXRPFfHtBPvBAxDXtBNxClBhBJ5BFxFZRNGJNJZHLAVGGL1CL3DGpDUzCE5BaEMWCJKjBNLAPGAEdCzBSDEKGbAnBPvHFRmBIMKAcRgCKaGmBWoBiBqBGlBE7BRTAeQNAFEKUoCYPExBRvBDXKHGOWrBMxBA9DG9CPVITQEISEuBBkCIeKSFqBGWKmBD6BE0CASMEQzBLLA7BGVIoBSwCWOKhBI7BBPMxBGhBDRGnGhB_BQtBCFGcOSCSAkBLYBdQBOROEEkBB6BReCkBMxCGZOSGsBAzBcIK-BJhBSKCEIQEeBwBPIVSCWBUMMBKJBVOIWABgBnCQbMSIsCEhBGHIZD7BEAEuBQiBBgBEaD0BXoBJkChBsBLDHRDaFQHLfRHnBEKHcHIFFFOCGBNVYBQHUdmB8BcOYEaPUBSeBuBCQOKQEWD6C3BgBFMIFiBQUkBE6BQMAcH0BjBiBPcdIUrB0BEOuCDoCjBwCwBSAsBNSA0BOMQViBKGwBIqBC4BbKFCNgBLWBmBI2BUWE0BA9BTpBdAFuBLUESHGLDLdXCDOAqCGMZbPiBKaCuBDUFKLYEKFJXZJQLOACBBHTJiBJ"]],["TH","R",["4xTg_DoBOoBpBXzCWpBsEAQxDvBrDS7BjB3DqBH6FuE0DtCqCqBgCuC0DT-ErFQlGkFhFdvCClE_BvBVX5BoB7JThEzEpBFgBxF0BvBDjCmBrCjCiDJRrEqD7FCM8EnCcnCRxBvBUlBTvFjFxLQxG2DEerE6B_B2BvG5BsDThB0BxC4DhCgDC4D9DtBxClBJXa7BXddZaUmBF4BjBCXqBvCSRaPBLtBzC4CTgDvBCjEyFXQ1BVNsD8C8IM-CqFgHhD6HEqE7F8HBsBqCiBGoE8B8BtBDrBiExEkFPiDzBuBsCOOuFoB6B0FEeiC0CKFqB2CM"]],["ID","R",["mtV2MRZW5BsF1E2DmBuEH2BaW8B6BY8CCOb6DlB4BmBiDOYJgCqDH2BuC2BTWCqBgBmBoBAIUQiFWyBkBgBgBLiDQ2DF-ChBTR-BtCvEN6BlBAvB0BZHZkD5D3B5BuHxG5ChB7D6BKpB3ChEIpGhE5ChBkBC5B9C5CcAGbbrB0BfHpBpBHClCfFSnB7B9C9HxDf-ElBLAoB9DrBT0B1BJ9BgCLzBpBZ_CAzCtBhBkE3EjBFgBnBVZa9BPfiGbcE2DlB0BpDoBWiBpBeHsBc8B_BiCckH8B0C","82UjUrBtCK3IbhFvC2B1BnB3CuBHrC5EkFhI6F_FkGpE4F3DiJ7DqFlD8BvDuJzFkDViDrEgF5CiBrFoFpC8DE4BiBOqFnCkILsE_EM_B8I1F-ElGqCvBL6BsBE2CxDsDxBqC3DgEzBDf7CnB-E6BwBXqBjCnCvBCtC4B9BkEjBc1EiC1BnBlDgCuB2CB","ixbpQCrXXtCYhBA5NjG4FY4BlBjBrDRbqBnCzBoBiEjCkC2CMzDyB0BQzCoDNkDhBGcaxBFFwB7EoDjI0C7EQnDqCqBc3FY5BkCgB2C_BnCXhDdfjCAf6E7EkD0BWiDV-CmCmDjBoBuBVUamBhKb5ByBR2C5FkB0BoDiHkD4GpCkDB6B7DdnCQ1D2BnDEyBeI0BlEoCfwBEqCmCqDyEoEgBK2BqEoCsMtF","smXnR-B4BuBuDBoDoBkDoBuBajBX6EuD0GiCX2BwCqBQmDzBqFJwChBuBS8ET0CkBwEoEwBnBvE7F5BjBpEPpDmBjPI5CnCNxE6DhFgDG2CmDuCT-BiB6DALUkCSyBbH5B_CUhEjE3DjC5BE6FtGW5BdzC4C7CgBEEhC3EdN5B5COTkBaiDxEyDgB6EvCQvCrCmBjEf_Ie3CtETnCsCyByFXuFxDO","osWx2BtI4CxDXpHU9N6DvID_DyBjFUMgC_BY_FeaYWX4DuF2ElBsBoB4BPkCvBkENmCjD6DPkHP-BgDuBGqBxBoCIoG3ByBpCAxBsBV0GG-BbC_D","0lZsBjGsBMpE6C_DdE1D-DP6GlBwCqB2DyCoCdpCYjDrCtCyBVkCyD-CiBC7C3CrC","8xZpWJ5BhGqDhCAHX5DsBjCrBtC6BpBlCH6BgCmC-EIaV0CeoFnB","6sXr2BM4BuDiBsGhCqDYmChBqDiCAqBgBvBtB3BhH5B7KI","yoXl2BhElBTmBlBhBhHzB5BcO2CgCgByCLwB3BwCM3CqCemBqC1B0BSgBbsBW","4sY73BEVqBClBhBW7B_D_DnEnBdQYmBZWYoCiC2B4BNYsB","07UhQpBhCMhBXCtDwBpBgEjEciC-CaIWnBEoBmBG8C_F","q8at0BoC2E6BoB-CKsB9BnBnChDlC","mzX3-BtCxBnFoDlDMZmBkGsB","o7Y1VBfrDlBlDwBdyC8EU","kzWx0BvD3CP4B1DwCwEU"]],["YE","D",["6rKioD3EnCfhCK7B7D_BhOrEnE1DnEAzDtC7DlBhHZ7DnDtGpBnDSzByDK0ClBgCd6F3B6BcUAwGqCgCEmEuBgBkDnB2HW8JfyB_BgBA8BgByEyGuF0CsS0C"]],["RO","T",["qwFi8IuDrBgEmB-BfdzClDPKsBpBL7BrHpCGjCsB5CGjCetFfvEjCjQgBJYgBa_BgBrBoBwBaRQbMxChBxE6BiBOjBWccrEgCB4BrDoC2BMUHeYoCGcaMoBkBSgBkCkCoCAW6BsBgCI2BkB0BcwGjB8BIkDtBgDmBsEQeqB-BMoCToCnDyEjEiBjChBvG"]],["SO","D",["yjIzKtDmFDgX4FqHsKsF4IOgTqTgGiJAqLqH2BoE6C8CdrB1IoCD7CPV1FhLrUxN_R3TlP","8xJsmCApL_FhJnGA3SqGjHuHjBwC0BwCiCkDkH1G-IyC2ERmF0C"]],["IT","M",["8rBi_IWJyCUyBLoBUccFW2BkBKAInBkBbkBFHPiBhBOEGGJayB4BCmBIEaDUhBWBwBOMBUXSADYNYKYWEOLgBBCOHKKmBwBBcNgBAcgBWIsDCuCSGDNPEHwBvB8EZqDJDLnBRPJDLIJqBFdhBGHUBFdcJeddDMIdcNARLzBMjBZ1BTzBPNCWOJCrBTHpBMFUhBaNLXPJTGFVK5BUpB6BtBsBNuCtB0BXwBtCqBhDiBjBoC1BiClB8BXuBDwDGoBHGRHJvBbBVWNsDpBuDhBqCrBgDjBST6BlBadGXd3BXGbSpBkCtCGrBSPUdCTJzB_Bb3BBVQVsBL6BnBCvBKbNPdElBJbRLRB7B1BfrB9BjCANSBeMQYIQkBDaSUuBKCkBTQRiChB4BfoCTM7BEjCiBDOMOHSVgBNI1CNYadQ1BACMlB0BZWLCXD7BMfJvBiBrBMtD-C1BchBqBjCafFHGQIBQtBoBbMRcnBGCuBNiBZcNkCLUbO_BQ3CsBnDUrBNtD9ClDVBSoBsBHQ_BDlCcNMLiBYiBOIHWxBSVeAKMEeAwBUOcnCoCCO","4tCssHWuBkBaiBdeKCKUMaAMBGJyCd0BMwBDsBG4BYiCDsCcaDvChDZ_BEZWRLFadBJhBhBBdrBGVB3BSZiBVQXKtBAVI3CqBlBaxBS3BEVQ","q9Bk9HhBtBOxBdpFNFtBQVDRIHnBJPRJtBEtB4BD2BKQAgBEGODCWJMREAYMSAgBLMLefeBYIccLqBAyBUyC-BKLkBJQTQFNRaV"]],["PY","T",["vrL_9DiCnFZ9GsGfiDmB4DtB2CnK-EcuCvBrCxJpB1GvF3E5CS3BtBvNwBgGsMhO4HjHiCjKyJqCuKoD2F2QoC2FpD"]],["CM","R",["w1B4d4CoH8EoFmF8B-D5D8DmEqCoHuDsD4F6MwFkEI8DzCuBbsEwCLuCnD4BxLoD_D5IFvBtCgHtGoCvGxGnJ8B_IwC5E6F3FY_DX1DnJoDhIHnMCxJae8EtCwEa0BpEGP8ClCD"]],["ZW","S",["yjG_rEhMqBhCuCrGyBjCiDGqDzCKTsCpGwD1F-KgLhB2F0GmFqCesD0D6B2FMInCgFD2KpEIpK5BzD6BvGjDnEL_D"]],["PG","R",["kxb_4BA6NXiBYuCBsX8PjFwDrCyCDiIlGDzDsLjEuBzBKjCzFhBwBtD8FvE6C9F8DEM9C2ElBxBXWnBkGtBvCNoBpBhCZxD8BrM4B1EoELiChCW3DuFvJmDpClBhD8B6B_CzCLSnB5GX9BY0F1B2B5BBnBvEpCzCgB7GJ","y4djbL_CpCxBUtCvDR5BpC3EjCjFFlI8DSoB4IJ0BmDSlDuDC4DuDkCQPoE","4ue5pBvBhBrCcbyChDwDE-B2BTkFnF","mudjRQiBwHnEmGrFWvBvB_CpBiCBqCtCuD"]],["VN","R",["6iVumEvDtBxBhC_CKOzBtB5CrDlCnChG2B9C6DtDDtBVGkJ9IoBC-E9FgDvJFzDe_BEnCTeXTD5FpBrCzF3CRjBzE_BxB0BLzBrBcXPef7BAiCjBlBzB7CoC0CjDPfhE4CkC3DlE9BtC7CjCFaeJsFuBuChEyC0CYoBiBAqB0BL6CcwCnBAyB7ByBBmCgBYuCNC0B8GyCU4G3BqEmB0DH2BiB4B_CsDuBwBtDgDlBFf8C1IkJC2B1H8DiBkBFoBwDLkCwCPkB_CwBqBqB_C8B7CxBrDmBxBsCUyCZafZpDsEkCqCmD7BmCgCgBjBamBgCvBoB0BuBTgCYWSMuB0CqB2B3B6Bd-BKaV0BKwBZtB3BWnD-BLsC9ByCK"]],["JP","T",["u3by3HRjDvBbVpBPnCnCLjB5BWzDHnCFVjBdLXTtBL1BKhByBjC1BRbXN5BhCjBbbXMIKB6B0BwBCKVQfBHJDXXPERONLTHBPURMrBDRNNpClBpBLBPQI2BUMPOTEbFhCnCLZpBI3CE_CPEIqBQBOxBANMFBCTFBHEDyBKMTCVNf7BSR0BfFVnDbxC7DrBNxBM1BmCJWCiBHWqBaUaCOLG_BD7BchDL3BjBnDT9BZXGnCPvBUVFNRRtCxCqBzBFxBNfOdHF4BWamCE0BqByBWwC6BoC6BQWsBSmCKWTwBKwBDmCKyBS0CG6BSUFHZULmCFsBWoBgBPUBYMaSUoBckCsCKqBFyBYkBgDcEPlBftBVDJSRGlBUNaDSEiBkBiF2B-ByB0BqCoCiBWSgBwC4BsCWmCakBEqBBaLWHGbBNIEIeMUwBRkCWaiBIQQMgBDeEIKGwBFK9BOLKAQUMCkBLWWGWDWHGvCTM6BQQiBJgBVmBKL7BMhDmBbejBkB5C","uvcmvIpBTVXfC1CjB5BJ1CEtBRtC3BdjBLRLxBNPZE3DwBjEgC3CFzCpB3BsBtBAZXDdoBfoBB0C9BdNjBEfMhBdVdtBTVKHWWiCJgBfYLSDWO0BsBQgCsBMURYBaUI6BZoCFgBEOQIUB0BwBsCEwBUsBEwBLsBbsBCUQcgBIWOgDtC8C5CyC1BoCjBWRkCFsCdwBDeK-CmCGADTrBnCFVITOPa3BeDkBW","i5Z4tGlC5CnB1DApBX1B1BIFLMXnBdpBRUyBR-BUIDSXCTfDfUZJRtCWJYcIGeZiBAgCaKOQyBwCbIOODUVYLcbSVPIRCfeACdRDTOTE3BnBMgBbeBkBUNKTOHSARiB_BsBGUKEkBHBYwBQUQoBGWoBwBUYBWJWnBWNoBFqBQYJCThBtBoCDJZUNHP","kqaszGnCpBbhBLlBrBoB1BOvCfb3BZTHbVRtBCOcpBEBSLKQuBTIAUrCR6DmCc8BgBWKBcfsBKYBgBUCMHWWAwBWaC0CdcEAlBMVFP","69YujFQgBAYOEecLIEMYHOEeqBQNNf9BlBPDGVVNCVNJPB","-_ausHKEIYNEASMQmBgBJvBaBPhBfP","onZywFgBWmBIkBYEJAHxBfBLPP","osZwpGMKHMGiBgBEGnBnBd","2paq2GgBkBiBORbEVVRRC","-nZ62GMeASYQGHAVTXBV","-uZ-9FWQiBTJVVDLE"]],["OM","D",["6rKioD9G2O4SoGkEwM5CsECiCiC-ELYQK4COLgBhBEKWHcGeAuBYUQDEHJJSXiCwByBlDgDhDwHnC0BEmBXkErFuCdD5B1CvE9CtC1CrEzBCIkBPB9BlCdvDUjE9DXlCdhBfVzChBjBzFdrBxBE1BrB3B5BPnBOjDD7CxB","8_KqgFJDVMGoCRCQeeGUWHtD"]],["KG","S",["w7Nw7HkCKuCb4C6BuBHIkBoBJsD4B9FsBFc3BGrBkCNpBhBCFrBpDUhBuBhDMkEoDqCa3BSLSqCuCkDS6KxCO2DiEwBoHvCkKasNlB8B7BiDN6BrBCfrCFNT_CXpFnC_BjCrDRlEGxBvBjBhCfTLQtCZlBCXgC_BdvCABddD1BhBzCTdvBOrBRRlBH1GNhChBlBczBN9BgClEpB7BoBvHNDwCoBAKkB4CUuDxB"]],["CG","R",["ylCvYqCwCsCdKmCtCgDOkDoFCckDwC_C-CR2B0B0BlCuC4DSoI5DqCSuDgDuDxB-C_FXO2FiIIoJnDY2D2C4HwFkBgHpBrDlJ_B_PtFnEjE9FtB9J_H9G7BKJqD_Dd9BtCjCqB1BoB7ExD"]],["CI","R",["9xBw_BiD4BgD7BqCoDuCMMhDoEoByFvE6ImBoDzCmB9HxE3IiDzI1B7BjBsBdrBhMQsBPvP7ESqJlHmE8B-ClB0D0BAsBoDnBwCqDN1BsCK-DvBQ"]],["BF","S",["0F2kChGazDlBzNOavJnD0C5IlBxFwEuB4IsFmD4BiGqFFKsC8BBoC0DgDLc6ByH2DkGbqB7F6E5DpBAA_ByDvCsDMFtCgCxCxC_CtDG"]],["NZ","T",["6hiB7gIARZXbLFLEPOJPVcBMLHNlC_BAPJL5BxBnB_BZbhCbhBbTBCFUJFJhBLgBEKFOd0BLKXFHNJTATENMxBFDCUMTIPJJPJBzBiBcnBnDrBrBDPVXBOHf5DdAaNDLhBjBX7BXfSVBPnCNPJdhB1BhBtBrBlCNvBBhCMnBHTERDJMBUZSlCBfkBbIhBR1BBpCKDOqBiBlBRPCQQBOVNXABMGSiCIgBMlBCEUgBOzBBKacAHIBMIAyBTHSWGnBOAUUOMHOCRQwBiBMZBgBwBgBSIYLJgBmD0C4BWgBD0BaWJHSGImCgB-BQCQOCJEgBQsBmBMEUHFKNEgBOeJRQeKONAUuBqBIHAZISDUgBoBYILMwB6DKGmBIsBkBckCKyBamBoBcwBYuBDpBDFZOTsBPa1CWAmD6BqBOKAVRGLXnBUGGKDGWSDQqBACFQATbfPUB","87iBxrHd1BX1DlBbTFN7BMXLTXa1BIrBJhBNTPPTBlBGJcL1BhDdZPdrBtBxCrD5BnBrCnBRIJeXGhBFEkBFEJHEFPHXEEMmBmB-B4CSiCRkBdgBnBSvBKrBiBzCaXQHgBOauBWiCOoBiBYwDYqBHYaUnBmCIWLCXuBEGKDOZEOKIaGdcjBJXKTqBlBwBMCeXKSAMTOIcXQDRpBaZqBCVyB9BNLJGTkBrDgEsBsBJCPJXbNMHUHCVYOSAU_CwDiCGPVgC3CiBcBRGDsBLULKI0BVIfMBYMsBhCFROXlBECFwClDJjBOXTtBiBNMMmCbSrBeCGIP6BCYVmBCMMEsB1BSCWrBW_CcdPGBHOJkBFgDpBkDTkBGWMiBmB4BgB0BD","07gB9lJPNfDVLTCZNfDEMSMEUSGAKMKFWCUkBCkBhBCHVCAHYLQC","jtiBrxIRDVVFWVDQHLHMRKAMTlBNPCFOWcHKNGrBASMSBUK","6sgBx9JGKeQGcaCIFLJCPHDMbhBGLIHH"]],["SY","D",["qgHwgH0BRuBkC0BMTuBYkC8Ef2E0B0DpB2DBuI0CiFBoEqBgBlBxDlDhDrBKzEftFnBjC7NzGlMxG5COzDkCKqEmBiBHgBsCSRS8B6BxB4BKgBvCFP-Ebe"]],["GA","R",["izCwNN1FgGYyB9C_CtDRtD6DpCRnItC3DzBmC1BzB9CSvCgDbjDnFBNjDuC_CJlCrCepCvC5IiJkCP3CkBzD0GgD5B7C8BnCuEyBTmCkCKqE6C7BoBenEoC8BGF6C-KFBqH"]],["LA","R",["q-T8rEqDrEgBaaZTxCyBrCsDlB8CyBgD7BpBpBgDvBQjBjCvCvDMGnBhBjB2H7DB1B2IjJgB7CmBGuD_CtBvBgDrDhB3BI1BzDrC3CyBnDvBSzCrDwBjBJhBwBgCwBBmEewCjFiFPmG9EsFzDU_BtCpCpBzDuC5FtEpBIkB4DR8BwBsDPyDrEAVqBY0CnBqBnBNayCqCaPagB0B4CgCWpC6BGgBPUMPUEoDbgBP0BsByBUVkBK"]],["GN","R",["ngCi1B1CdqBmClB8DzDqEnHTrFpFvCiDAuCzEgCfoD5CiBoCyD-FuBrBgDwBSDoCqIhCqGMQrCsCmBsB9B4C-BoDjBsC6CiCPsBxE0C7B1BnCiCDmClFdjEwBPJ9D2BrCpDOoBvCrBnDzBAhBa7C9CjCoBL6F"]],["UY","T",["xtK7yG_E5FxEzB5EezDX3F6CjEFxDyDIyE2BqBVkD2DoO8EQ-ElEI7BwCuBwLxH-DnEvC1C"]],["EC","R",["v2OVlCBqC9C9B7F9GtGtKnFnE5J7BI9BgDnFEB0C-BabiD2DiFVmDR_CPoB1BnChE4CiBkCbqF8D8CnByB2CqDH8DuH2CIyBoH7D8B5C2FdsBoB"]],["UG","R",["8zGnGlVNzDvClCQoC6NmI0HnD0CWuG-B8BiECkC3BsFoCiDXiD8C8CxDsD3LvG_J"]],["GH","R",["NwlCD5C-CrCdlF8BLf_DgCxCfrJkE3EvB3BpEJjOnG9GiCEIOA2B8BhD0IyE4IlB-HZwJ0NN"]],["TJ","S",["wnNqoHKgCsDwEzB0BI8C3CMHc5BSOyB6Be0EPkB8BuBONciBIjCQgEGLqCeoBmCVqEsCmC_BrCjCuBhBoCG3C5BtDyB3CTJjBnBAEvCwHO8BnBmEqB-B_B0BOmBbiCiB2GODrBoBzBVXUvBuBNUYeAqDnBF1BgBzCJhBuBpBtBftBgB9BGrEjBOkBjCI_ClBvBvBlGhCvB2Ce8E7BCDuCrCelErDDjCrEFlB1CtCqBnFrC"]],["TN","D",["8nCsvGA5E1HxEJzFrEtD_CwLtE-ClFiI2E0FHmLqC0C-GwCcnBqCOqB_CgEkCQnBhEpEgE7F3G7G2BxCwCHCjBwBY"]],["LV","B",["mmF-7K9BQ7DmC1DUtBqBpCZlCD9BO5DIfJfQ_EC1CT3DvBE2E4BoBW8B2ByBkFeUXiD3BetBoCX4BI6CwBL8D-EmBeLEKuEpB-BvBgBLmDOsCPgBDGP6BblB3CqBAyB7BU5BJXxBLzBhBLVpDGtBX"]],["GY","R",["z7LwgBhE0E0B2BDgDgF-BpCsDuFuEhB8BuJlHfpG0B8C2CL2E5DI9DbpD1DnBZvEwCtEmCBUpDwE1FnFElJ1E3CiBpDoDtB-Ec0F8BkCd6C5CeCuE"]],["SN","S",["3sCy8CuBrHkEpEArDpGLpIiClJCtJhC2B0B7BDD-C6FUoEwC0F_B0CiB_HwCvCrBxGApB-Bec3FwEuCgB6D4F8BqE2KagH3D"]],["KP","T",["qiZsxHnBzBZJ1EAnBFzCnCBXFDzBUhBJPRNaVAhBYNFXbZRRBJY_BS0BaHEpBA9BKkBUCWmBsBwBWwBEZMXBZOBMyB0CJwBzBM_BiBHDBRRFPiBpBYCSGUkDoCWAOSmCWiBYMAQS0BG0C0CQIW4BYQOAWMWHiBpBmDRgCCcLciBAKzB6BES0BI6DC4BkBESSUWGULQMUCQiCYsBYHMCgBPCdWViBRgBvBJFjBGrBXLPhBVZjBXTNXBTQTCRLjBGlBFNpCZRNbhBxChBlBlBpBRlBBbFTT7BXHPEvBFPLEHFFfwCZkBjB4Bd"]],["BG","T",["ivFqmI_CJ5BiB7DZ7BvBXEVHDFSvBDHrBPbEpDRzBYbGPFhBQVYTHhCCJNZAvBNvCBPLvBEQwCfyBjDgCkBaJwCwBI0B0BzC-BjBiCKuB6BuBgCffZKXkQfwEkCuFgBkCd6CFkCrBqCFXlCjCCnBpBH3CxC3B"]],["HU","T",["qqEyuJYAUduBZmBDWf1BjB_BH5BrBAVjCnCfjCjBRLnBbZnCFdXTI1BL9DMhChBlBEjBRvBDbVhBJtDInBY7BS3CkClCgBvBoClBAgBWoBIIWJGDOIKDakBKMSHOrBMaQUBcL4BGHaMYMKiBD4CrBgGEOqBoEWgBWgCNsCegBuBsCEoBHsCI2BnB"]],["LT","B",["quE4zKRoBc-BlBULSjDAnEsBdDlBiF4DwB2CUgFBgBPgBK6DH-BNmCEqCauBpB2DT8DlC-BPZhCgCNjBblCBNX_BPPRL1BhBtBoBNATvBAJaxCfjBETjBdC7BRZM7CHxBGFoBPM_CmB"]],["MY","R",["6-Wia9CiB1DGhDPfMjBfVxBPhFHTnBAflBBpBUVtC1BI1B_BpDXKhDN3BlB5DmBNc7CB5BXV7B1BZtEI1DlBrF2EV6BSauB1BiDHuF_BlBgBwB0DLwBGMoBLOoCoJ0C6F4GM-BQIgBVUrBiCrBmBmCRiC4BkBQlDkBHD4BZ2BuBGeYMcVMJgBkBmBoBLQO0BoDwC6CqBwCQFEXLrBYKsB-BUFMzBgChBQfNdEnBbXgCMkBWYlBlBNIPsCUqBZGRqCf0BDKTJd9BbhEFNfyCpCJPrDZ9BS","4xTooBMuBQCSZwCRYpBkBBG3BTlBaZee8BYYZmBKuByCwBNmB9ByD5CgCvDK7CV7DSxBB1DUf2BlByCrFGhCbEZqBChB7BApBXXsB9D-B9IuGKYJwBzDwEQKlBmCA4BzB8FBuC"]],["IE","T",["jtBq4KjBRJXTVlBLZCHDEFcJAFpCVDFEHwBZGLiBFOJyBDoBYHMeWIAaPQXeJATyBAUGQAMNdBHNqBnCBpBU3BEfblBJnBZbVJcTvBLrBEVJPSFPPFbA9BHRVxBJPNVHRDbQXAMHCLBJLFNAVLbBPLhDPfG3BLTCaYmBQLCrDRKMgCgBeK_CTZCFGTBHOeU4BWII_CCGQuBOmBHiBCNIBSLE4BeqFabGNKlBZpBBhBGnBNfBkBQ4BiBOQNKgBe8BMOKpBIpCBXSbBVEQK5BEIONOwCKlBMCOeKiBGAOhBCfFKwBNDJWVFGUkDKwBBiBReQ6CJNWeSwBOUahCF7BOIKkBKgBWBaMIMS0BK0BBBMSCIDOXNNIDNLkBQHoBMGgBENMMCmCZ"]],["KH","R",["ggV-7ClBzD4BpET3G7GxCBzBtCOfXClC8BxBAxBvCoB5CbzBMApBnBhBzCXvDyB3BVakClB0BjBtBnBBDuDnByBlBsCEkCzBwBfyFqBGiE0E8JU6BnBWYiBvBkBKsDvBR0CoDwB4CxB"]],["NP","S",["2mRmuFZzEkBxCfjCtED1BoB_BXpEqBrBJbuBxCPtD6BP0BnDmB_EXvDeJelFoB7H8EhBHlCsBiC0F6D2CiBXwB8BsBKwCLkB1B-DrC-BN0C1CoCUgBLa9ByDlCoCGH1BwDH-BpCeoB2BjBoBiBqDzB"]],["CZ","T",["21Du1JtBDvBdnBPNlBjBNdV3BL5BGJDlBvBNUjCULAVL9BCtBWZAtCWdDRKPANtBTAFDPPDNnBGXJ_BELSjBQzBmBVAHEVYdMrBiBVAZQ5BiCYgBJMxBcXoBQBWViBiBUIsBIiBDQQgBEMOaIODGESQkCM-CcVUMIuBJOPBJKFWBIIiBGCY2BJEPWPkCLsBNML2BKcRHJTHNLEFUD-B1BIA-BcVmB2BJ2BZ4BMIPFHXFIHwBdgBO4BZIEqBJGXsBd"]],["AT","T",["y7BunJUoBVKaCUKsBNSLCLaFDPaGMMOkB2CFWXMB0BGSOiCS-CIEU2BPqBGQFIToBLIkBDIZEKSAQlBsBcS-CgBYsBmBLIEOKEkBkBPMRgCDYKoBFEOQQGEUAOuBQASJeEuCVaAuBV-BBWMMAkCTOTRfCJsBlCMFLJLXIZ3BFbMTCZPsBLINLRjBJEZHJENKFHVnBHfVVLDXlBGbBlBNrBChCFZVpBTpFYpDK7EavBwBDIOQFEtCRrDBVHbffAbOvBCHULErBZxBSFO1BKGKBEFGBG"]],["GR","M",["wkF4kI0BXInBDJ1BVA5BrBnBNDFIdOnCKhBKPBdM9BZVCnBQTHdXdN_BGDNcbJLILgBBkBPajBjBaxBQRCRHBHyBjBGRJJVKjBoBtBIHHITwBfHHtBONUDaxCkBJSOUVBjBPCZNxBEPyBvBcvBYNaZUlBVNNAFGIahBONDPJatBUC1BbtBF6CZYNWBYZoBHWb6BNKbIpCHRJAtCiCPEPHtBFdPWPKjBoBHSbhCVLGAQPIvBWJJIduBpCOxBFZYlBjBQnB0BLAVBXpBAXLGLGCmB7BiCXHNxBdYfsBAYWWBQVevBaHUdQDImBcSiBeHWEgBeaB6BZgCPwBZYDFSuBEMMFK_BKxCqBTPlCKjDRbiBFXXDNGX2BXaRGBMCMWCsBHIEFWjCDNGvBsBhBOVsBlBgBaJYEMYOANkBUOoBGKIeiCcIQaNgBAOoCEQIkBHoBQegByBK-BHWEYIMecCwBDQMwCCwBOaAKOiCBUIWXiBPQGcF0BXqDScDsBQEIRwBEGWI","wkF48GP3BNDjCCtGTJEHcxBOzDSvBBPMBYEWIIMLKIEWKTMDgBBQMQCGLRHOHQCKVyCM4BBULsCHyBIEpBIDwBUcA","25EouHBTHHjBIdUDQdmB3BCVIFWpCyBrBORFNG4BagBGqBrBoCXsBDUZBPSvBQL","omFi0HVEMPfDtBMJKgBYRBVRfINMOSkBCOGCIkBCMJDLcT","otF4gHIWHUUWSOgCQRrBNPELXDZXND","yhFixHgBGeLAvBfbZWYQbgB","-hEsuHFNdKRBNYTJMgBGEIHICIcMnBQD","09Dk2HrBQNafcAImBKSJCDRPKJMdYH","y8E85HCEiBCMJgBORrBTCBOLLZE","kpF2rHrBNXObCMMkBGsBH","o5Ei-HAIUUUAORDPXH","m8EgsHFNxBqBBMSGOPUB"]],["BD","R",["ysRiqEnB-FQepBMd0Ce4DrEoC4CwDiDOtF-DoCgDDoByC_BcAKgBmCvCkBAYoBe1BChE6DZiKC0CtBFRpBGZ9CrBpBlDVpB1CgBvDYUkBrB-BuEgCBgCzKMlE7BaddcjDzBsCnBsHrCqDzBvB1BH5B2CLwDHhB5BIgClBdnDkBtCtCpDfMc2BzBbI6CjBhDvBpBRmDEpCdlBzBe"]],["EE","B",["-qFynLrCQlDNfM9BwBtEqBDJdM9ElBqBgDlBGTRZDjCSzB8BiBajBANaSQFoB6BQ8BCFQaCoBSoBB8BMwDAQIBQ-GRmCT4FHYOcVxBRbtBhCzBUlCFrBiB5BWLvBN","4xEqtLlBBvCpBnCB5B3BPBBOoBejCeaSXWsBDmBGMOsBKyCD","8pEswLwCGmBYQNkBFUfhBJNIVVXDNELe"]],["RS","T",["-tEw0I5BtBJtBkBhC0C9BzBzBvBHKvCjBZ7ELmB0CnCQ1DmD7C1C9EsCnCgC-BWxBiCiCO7CgCuBoDjCBSUHiBQMyBFCIvCmBMWbSPwBOSkBSmBDiCiB-DLsDnCC3BsE_BbbkBVhBNyE5ByCiBcLSPvBZ"]],["PT","M",["72BkmImBWgCSMBQVRXORuBOuBC6BLmBOCMKEYFyCBMNEnBuBFUVlBd5BhBRTbNQzBBjCITrBhBadPrBLRPFzCDSXWNGZcnBaFIJJdtBnBLxBuB3BeCLdhBFxB3BLbSxCPBjCfVAnBO7CIbJVCRLLCmBwCE8BRuBQsBBYNeqBFZUxCNCSJYuBSIKDUMUeQfLlB3BrBHVGBOa6CDSsBoB-B0DJMEQUmCScEkCd-CASKKRCHKCO","poD4sGdVjBCdMNSKMcJYE","r9EwsHBPxBH5BITODIOIaN"]],["KR","T",["u3YksHGECY0CoCoBG2EAaKoB0ByB3C2CjD6BxCQpBK_BPzCC1BMHWIdtDpB_BZLxDDRPEdlCMJShBJfDNLUVDLRFVeXDBPSVfhBdSSWBUrBdZhBdObVFPJBJkBrBkBIKsBDJMYMhBAZiCOOa4BYOXIAIuBYGUTKISdgBC-BLqBTHpBIDQMU2BcSCWLSBSZWYVIXqBIUbgBCUTiB","y0YmwGiBeoCSoBFGPLT5BT7BH","0kZw5GRLfakBcKA"]],["SR","R",["vyKwhB5BlCFhBa9EkC1CAhBlB9BA_BnBnCrBZnC2BjGPjBzBqBpCtDKvE2FTqDlCCvCuEawE2DoBcqDsB4C2G5BO0BoGG8EjB"]],["AZ","S",["uxJowH3BF1D4C6BiBlBsBsBgB_B4BtJ5ER4BkBGpBkBWgB3BG7DuC-BIOqBlD8BNcqBkBnDuBYOlBc4BgBgEzB6DTcoBhDqCyBuBgCPyDpD-CP8EgEyFvGgCrBwCPmBrB5CIpCZtBzDIzBlB_BfUf5B","k4I63HJK0BOcnB6DDBhBqBbanC9Da"]],["NI","R",["3nQ29CxBfsBhDrCrGM1FXKIyBfpBO_CdfkBrBrBjCuBrC3BjBtE-B3BTlEwBfZhMwLQcyBLiCG4B2BAgDwCC6B4B-BlBuDgDmByCsDV"]],["ER","D",["okHk5CRuF0DiMwCAwH-FsHhSOmCkC7CkGtCkM9LzChC_BS3JoK3DgCvHoB1DnBtD0C9BrE9B8B"]],["GE","T",["wvI-gIpE-C3Bb_FQyB6C1BqEtJ4EiBekDH6F9BsHJsGzCKjBoEkB0BZUc-CtBqCFN5B-E_BxBtBiDpCbnB5DU_D0B3Bf"]],["MW","R",["wvGx3CpD0CmCgGiD4BzBwBC0HwCkCzEkH4I_B6BtImCjDjCHzBrDoBvHqErDgElGZpHvCTlBvCUvDrG2H6B2DFsEjBmBpEf"]],["CU","R",["rvOu-DVdtFjBFWbXtFU3JZ8DuDZuBxFYpC6BvBsDrDF_F-BzByBtDJdoBhBhBhDWtBkBqCWZiBzFE_D9CnDJZtB9CfAetCNwDqBF-BwBwBsFmCoHsBiJRmFpBsD_C2DHyGxDcOoCtBtBFYZeWuBzBmHrBYXX3BoFL"]],["HN","R",["3nQ29ChIlCrDWlBxCtD_C9BmB5B3BvCBA_C3B1BhCFdqC_BKCiDlCUhCb_DoDvBKmBmBA2C8FqEqDkB-EduDEqCwBmDXmDSuEhBiDxCnBWZX4DjBde"]],["BJ","S",["kK8mBD2R1B-FxDuCc4DqD8CuDFyCgDDgC4CgB-EnEV7BkC9E9ExJ1BFL3Q"]],["JO","D",["2_GysG0DjC6CNmMyG2BzGqBIIVbX1N9DsGlGhChBjBhCtEZpElE_GeEqBgDgMU4FEwB"]],["GT","R",["vgS-6CQyCSWZqB8C-EiIAGgCpBYPoBrEuD0CBAyDuLBP_LmCA6BZCmBoCrB7FpEA1ClBlBpBFEdjDjCJflDmB5EM"]],["PH","R",["8nYwxCP9CTEBiC_DYdwC7DiDMzErBiC3D0C3C5BjDuBnBPDuCgC8CnCuBP3CzCyC_BwHO4BiC3BuBWFoJwBuFkDWqFhC2BqBUjBhBjEqCrDrC7FrDxBCzBrBlC-BzDJzBepC4BfqBKJkBuCc8BZiB3CoBSEsBkDrB1BlB2BrCFf","m3YmvBHpCnChCArDpCsGnCzCPrBqBrBQhD_BrCX-C7BlBpFoDR2DsByCrD0CjBBTvC5B6BzBhBJmBhBI_ChFvBakCuFmEqBc2BsC2B0C1BJrCwCkBoBqCiCHcyC2BTOgB6BDF2EwE_Ca3CjBvBuBX","-xYmlCnDQnBmBVsBQoBtDuCf0C-FH8BjCJ3D","g9Xs9B8C2BHyCgBuC4BU-BpBxC3FgBrDZtBnBF","08Wq0BakC2LiL4BuFmBpFjD3CxCblCjE","4hYkoCtCvEjFrCewHpBecW0DjCuBIKf","03XgvCdjC1BJ3CwFjC4BaWyERgC7B","-uYugCZXdkBIjCxBcC6DZkBpBHbyDiCjB6BMQzD"]],["SK","T",["8sE2yJvBrCfXBfxCL1BoBrCHnBIrCDftBrCd_BOfVnEVNpB_FD3CsBhBELGrBmCBKSgBmBwBKE6BF4BMeWkBOOmBoBQwBeuBEWBGTkBA6BoBmBlBcHBhB8BDUcoBO0BAyBPaGQQwDByBNaZ"]],["EH","D",["n2B8sFApCAhI7UAA5PhHhEapJzYARnDK6DiOQqDiFiC0IkJkHqCoHkCWiC8E-Dc8FhBuG2B"]],["HR","M",["80Cw8I8BRWQsCFoBkBsBjBuDBLWOQPMsCcBkC6BQcSgBACWQKoBFmCf4CjC8BRoBXuDHiBKcWwBENRQvBcRLVwClBBHxBGPLIhBRThBCjBoBjEMlBLfQdHpCKpBWZPzBEvBpBzBkBvBBJxCoCxBoBvC8E3DmBNEboC7BLNpE6ClDevCDJc3CyB9B0BNSmCChDiCPWJqC7BsBvBIjCjDVAtB2BVqC","ozDgqIQZrEqC5EqBiBEkDjBJKaA"]],["BA","T",["-3DiwIvBAQvBjBMtB_BfFSnCVP_DkCZAPIMOnC8BDclBO7E4DnBwCnCyBKyCwBC0BjBwBqB0BDaQqBVqCJeIgBPmBMkELkBnBiBBkCCtBnD8C_BhCNyBhC"]],["LR","R",["9nCmrB2H8J4EbM5FkCnB8C-CiBZmBzD7B9CmHlERpJ9JsE"]],["NL","T",["ulBm9J7BEJOWWQkBFElBKZShBFTEVONYRLRBRSZNZKXHELFBbGrBKlBFtBIbSUKmBCeFyBVaC1BakBCtBoBakBaO2ByBQaYqCSaYFiBK8BcSWQMkCWmBG4EGeVuBJB3BflCDD7BBDRMNsBDOLLhBzBZAHQLDHHFrBLTCLHlBMrBPAHcXWlBXtBKNlBVPBmBZ","uamhKLP1BT_BQdHPawBE6BJaKUH"]],["DK","T",["88B22KXGpCJLG5BMtBAFeNQUGJ0BhDkBOsCPgBI-CYC2BLYLOaeWkBKaRK-BbGXDrB5BhBDZJnBSCUkC0BmBAuBK0BBaEYMyCmC8BI2BYQAZRHRUVDpBrBvBDrCqBToCAQPNbVLpBHVQLFJHbjCfCXHYPXJ9BrBQrBFNbPJPoBDQJDH","0kCo8KkCGcaCMgBEOJBjBaFUaCOLOiBQkBOUAqBHQJRVKvBLHlBJPJDNMLWDETRJtBJHpClBJXeR2BhBElBBXaEcLMBOVI","0jC45KFlBhBPjBA5CWZoBAgB2CSaJSAWKOJ","ypC41K9BJzCcEiBoBC4BXYAQD","47Cs4KGcMMoCfCJRRfG","8-Bi3KTDdIHeMAiBN","siC62KwBoBMWGArBxCHA","uuCy3KHDdCjBNLEeeIDgBD"]],["CH","T",["w7BgpJWJTnBJTANCHSA2BJGNyBRsBaMDITJlBIJBNfCNMVDJXOXEXRATYLCvBNVCTiBZEHDBlBxB3BKZFFNDhBiBIQjBGjBcHoBJA1BjBGVbbnBTxBMxCTVKxBwBKWLchCCnBTIPNLlBJHCAMaOEULKCGSeyBeKmBqBQiC6BTOOMiBIMLcAQGOSaI-BF2BKyBBWECGXAJIIIaKgBPUAKH8BC"]],["AE","D",["8_KqgFMPG1DhCvBRYKKDIPEXTAtBFdIbJViBDMf3CNPJMXhC9EBhCRP7P-BhGmHDqBIKKRWAEjBKL4BHqDkBmHPmCUyBWmCqDmCuB0C8C0C6Bc2BSBFnCWL"]],["BE","T",["uamhKcFGCDMYIaJaOSRSCSMOXWNUDiBGaRmBJGDPjBVVKN8BDyBdNJCFgBNEZjBRLVFGHANEVRPXJHALBFBDOJSXHLJH3BFtBiB1BUbCFYJKOkBHCVJJTVHjBDrBGIYJKGWZOREnBALFRiB3BGJEHaXY1BNPIfaAQPc4CiBuCWQZeIgCP2BU"]],["PA","R",["xjPk2BVf4BpDjCvCrBab9CnDmF4BiCsCzBjCqCXTjBWBdT2BzDqCzCFvBpCtEtC6CtE1CtBxCJpBoEpB1BtBStB0ClDiBrDBTtBd2BiBWL6BmBkBpBcAuCsCasBpCeDJf8CNVkBsDnC0H2CuDuCsJnC"]],["SL","R",["ngCi1B1H7JrI2FzC6DsCoB5BJY8BtBiBsFqFoHU0DpEmB7DpBlC"]],["MD","T",["smF0tJuBasCDgCW0EvBiBd-BGehBqBCA9CyCrBG9B-BZI5BqBX5BNZUxCETRBctBLBxC7CrCCd5BNbeiBwGhBkCxEkEnCoD"]],["LK","R",["4_P8rBhBlDhC1BjEzB5CGxCkFd4HIsBMvB6BoHBqCkCT7C-B4BCgHxI8CnG"]],["TG","S",["0F2kCb3DyDtC2B9FE1R1CZjE4EgBsJ_ByCgBgE7BMemF9CsCE6C"]],["CR","R",["_jQ87BrCZAtCqBblBjBM5BhBVe1BxC2DjBKkB7B9BOZaYmBZmCnF0CZiC_BsBtBcqC3CrBvBxDsChBiCkB8CvBeiBgBgBamEvB4BUuE9B4BkB6B3D"]],["DO","R",["xgO4wDC8BvB0B0BaN0BgBiBZwDsBkB6DC4E1BuBGsBpCmDFtCd8FrBkC5BlCvCvBoBjCGjDAtErBfYtCNxC9D"]],["AM","S",["63Ik4H_CkC7DSTmCewB3BuC4JkBmBbXNoDtBpBjBObmD7BNpB9BH8DtC4BFVfqBjBjBFS3BrCFZoCpBcCiB5DEboB"]],["BT","T",["28RwtFHnBwCVSfP3C7HPtCYzEhB1EwBXsBecMcqD4DkDyBqCNAfqCB8BTyBWqCf"]],["AL","M",["84D2lIL8BqC8Ccd2BO2ChCQlCP3DsBjCyBPANOfPZbHdhCJHnBFTNOjBNALXXDZKdiCpDqCcAXyBwBkGAe"]],["MK","T",["4mEioI8EMkD_BgBxBPvCbBLdXHVD9BIxBJdfnBPjBIPHnCDxBQrBkCQ4DeAMoB4BUuBN"]],["TW","R",["uuX2wEOyBE-B-C6EyCuDiCaQScGgCrBERVdC5BrB_CpBvFTnBlC9CVzDTIJOBaToBzBmB"]],["SI","T",["onD0iJnBGPJBVfAbR5BPCjCrCbQLNPMVtDCrBkBnBjBrCGVP7BScOeEdebKGeTCFIeiBpBGHKEMQKoBSEMqFXqBUaWiCGsBBmBOcCmBFEYWMmBA"]],["LS","S",["ipFr5FqEwEyFoC4EpE5BhEtEtBpChD9DgC"]],["GW","S",["toDmtCuJiCmJBEnCvBRsB_C9FtBnCxD3C-CyCmB1CY0CyBrFjBtC0BSmB"]],["IL","D",["ggH8wGJpErBRDvBnCaXNX7DyBRhClC0DQ_C_LNPhE6KuBqC-DsJ8BA"]],["HT","R",["zgOo7DavDfhBOzBzBZwBzBB7B5BmBjFPlDUhDpB3DyCyBqBgJtByCc1CkDWqCrEsBAeoDY"]],["BI","R",["--F_OX9CmCVC5BnFvGtDbtC6KqENuB6C"]],["GQ","S",["6mCyNCpH9KGnBWyCoH"]],["BZ","R",["ntRqvDGgBQGeRSM6BgDsBEJVsBBIXjB7DHjGzDzElCA"]],["ME","M",["-3DiwIoC_B-ErC5BNCpB1BNbepC7CM7BpEyDZBPaWQRoCgBGuBgCkBLPwB"]],["RW","R",["84F1ImCP0DwCqC1GhCzB7DMtB5CpEOZgC"]],["KW","D",["4uJsyF5EBvB8CzFW8D0FiDUkCXgBxChBKxBtBiCF"]],["DJ","D",["quI8nChCjD_GDBuE2D8EgCR0CiC0B7DrFnD"]],["SV","R",["vuRk6CwBJgEnDiCcmCTBhDXrB3EUkBT9JwDKgBkDkCDe"]],["XK","T",["k_D2rI8C2C2DlDoCPlBzC1BdtBO3BTLnBdAPmC1CiCBqB"]],["NC","T",["4zgBjrEtBX7BY1HyE9EsExC4DESsCb2EhD-CjDgIjF"]],["SZ","S",["2nGniFgBvFd9ChDCnEsD0C4F"]],["TF","T",["g5NvzJhBtB9DAiDTZhBhGiB3BjBTgE6ByCBzCsDWJ5B8EoB"]],["TL","R",["2tYt7BV8BmBiBpBBDW8CoC-J0BiCTrC7B"]],["FK","R",["lpL3iKxF7BGftDQadhCbxBuB2DuCc0CiDJPfwBRCe4BI","tyLthK9GvEzDSwE6BjCMiCO_B4B"]],["LB","T",["8gHu4GwCGJfyB3B7B5BSRrCRIflBhB1CjC7BAsDqH"]],["QA","D",["ugK65E7BHhBsBKURuDwBsD0BiB4BxBJrCY9CjBrC"]],["JM","R",["p8O-vD_DMlCzBxDiBxDyC-CuB6DL2F9B"]],["FJ","T",["28iB_wDjFhB9CaZqBqC6CyDewCjC","07iB9oDQiB8I-C3ChDCVoCuBArBxEGhD1B"]],["GM","S",["vnD-0CyGAwCsBgIvCzChBzFgCnEvC5FTS0C0BpBkGoB3FZ"]],["PR","R",["j6MgyDlC1B5FD7BILqCoBgBmGJ4CR"]],["GS","T",["3_Gn2K5BV_EqDhHiCoIT"]],["CY","M",["usG67GqBP2BQmBBUfuCSaDKPlCD5BrBlCPJTbSjBBvBQZsBDaSF","w0Gm7GZEtCRTgBlBC1BPpBQiBCMqBmEH-F-B7DpCFR"]],["PS","D",["m-GwqGT3FzDPiCmCxBSY8DYO"]],["LU","T",["omBo5JBFALGLMJMJMFiBHAJBHHFFHFHFRBLTILCLBJHLAJALIPEFGKIIMRYNKCECGAMKIQYWSODIA"]],["TT","R",["9iM--ByCoBEiChBYyEYVhBErD"]],["SB","T",["ktfz9BhGOvB4CcQsBfsCC"]],["BN","R",["-uW0e3BjBShClBlChCsBTsBfWoCO0DoCKA"]],["BS","R",["7lPk5E7BpBVoB5BcoBEQuD0ChD"]],["VU","T",["g1gBvgD3ClBtBuFQYoBnD2BsB"]],["KA","T",["yhPu7G3BuDoEjBmCE"]],["FO","T",["tpB-kMFbjBGWhB3CkCqBG"]],["WS","T",["j0hBv1CHX_BCvB2B6CK"]],["MU","T",["omL1_D0B2CqBpBb1B"]],["IM","T",["9d-xKqCkCQb1BpB"]],["PF","T",["lkdpvD1CQLiB0BI"]],["HK","R",["0oW2sEGGOEOAQDEHBHKDCHJFAHDFZKVGRDHIAGWK"]],["HM","T",["6pOjrK2DZpCN"]],["DM","T",["ngMihDEUcHOrBZb"]],["KM","S",["muItpCWsCehD"]],["BH","D",["q7J2jFEISEGBFHKPCXBXHNFENcES"]],["AD","T",["2K0pIzBLDgBOIqBH"]],["CV","S",["vyE69ClCOIyB"]],["GU","T",["iocmzCmB-BUJnB9B"]],["SG","R",["6nUqIMSWGSFSJFHdL"]],["ST","S",["uoBuB4BUlB3B"]],["MT","M",["i7CigHHFRARKAWUDSN"]],["JE","T",["xMszJtBAES"]],["TO","T",["nmiBhkEPZnBe"]],["LC","T",["19L22CkBcL5B"]],["LI","T",["87BkmJRABIAOKUGPCFGFCD"]],["KI","T",["r2e8KvCgBcJAkB"]],["PM","T",["tgLmmJapBXH"]],["BB","T",["50LkzCsBdjBJ"]],["FM","T",["q8ekrBoBBNT"]],["KY","T",["96P24D5BFDS"]],["VC","T",["_-LyyCgBQJZ"]],["PW","T",["2oawuBesBL3B"]],["AG","T",["5iM8qDoBALT"]],["MO","T",["olW4qECIICEF"]]],"lakes":["swD6yLTLlDENDXS1BS5EATG2CIUSQJUDSKqDREQcHgBADKSGKNHb","w6F2-LKMmBJCMUGKkBuBDcKDO0BiBkBNORcEOFKEwBpBII0Bb-DnBMXkBVOjBUNXfrBKQbRHBbrBL7BQnCCTNFnBLJ9CGWMHcdWVkBNCLWlBOFqBpBiB1CkB","rnQqoIBrB4BNkBIcVUiBsDsBALcmBiCkBoCG-FVnCMuBgBYGuEQiCDcMdmBkBJCzBhCvB_GnDzF1BhDzBvCDnCRfOtCDiCQZKZHjDoB4B-B","k8C4xCPTbAhBTNEDUeqBwBA","s8Gn5CERHFnCuCLpBVHfqBMsCnBcReC4CZ8BDsBVOHcGgB0BwCR0CHgEOcvBmCV8BS8BgCtBoB7BMjDQjBJpCgBzBQBSVBxCNjBfdBrBUrBD_BUzEmBH","g5GRQpB_BJDdvBMbbBbSfzBpCIRVDSdtBEBdRXrBNNReAOP5BN6BR2BIDXjCrBBN_CWLvBQlBnBZAWUWJwBhBQRN1BuBjBVKZfFCpBPSXXCiBNSISTgBDmCqBoFDONCLsB2B-CHmB0BccAMQYDYkBMNHLqBKQLkBcKkBiBIFTeLHHIJUAUUMVuBAGtBaNBNgBlBce","0uVk7KVlCCdvB_CFjBKzBhC5BFlBdAGmBXGxClC-BQQDOXLVfLVE1BbRJGNHJjCpBpFvBfNZb9BKlBLXnCrBlBhBNhGpBhBBjDMzCaDIOE2EK2BSoCIwCoB6B4BoBYgDoBkC0BBMTBQQsBc8CoBUiB2DqCqCmDoBkBcuBBKaQYgBEmCKGkCoBkBAoBT","p6Si9JQVTCdUNjBGPTNlBELIJsBIsC-B0BTKjBfNBwBmCRgBJCtBPFbVLA2CViBbHNPFOUcvBCJtBFDbItBmCvBUHWjCuBRoB4CYvBI5BFvBcGgBgBqBW-BYGoBL-BBuCZCI7BaTU4B4CSFJLgBDzBTZhBeTMO2BQFNrBHmBtC4CtDNNEPoBpBqBrDgBlBBNaLJJILsB5BqBfTf","rpVyoMUDRTvBRJYTElCMpDGrCATNlDTAHsFOoEHpCRjEBWNJPxBAjCXDJ3BTJNcBXT9CpBXX3EtBXS1BH_BbJZQBEJnBVzBDPGvDTjBAzCNtDCrDUVQrEI3CwB4DfiCOLQIGwDLyBRFMYMjBQgCMFOmBuBsBIaBKF-BGoBSDOnCiBBOZOXAAwBxCCVWjBQJKIIwBJIL2CJYR2BJmBR2BBgBIKDCPoBH6CxB0BD2BEYKGFoCGuBMoDwBuCmC-BYyCS6DEqGX","15Og2IHPnD5BINcIDPYAZZPAQ7B1BLxBhBvBP9BGzBD9BShCGnDFhEftCKHKoB4BmD0BqIiBKGaDKLwBAJBIFQGDNgBAiBMfCkBevBJDYjBNFKxBLyBS2BGKLUKdROH8Be4BI","vgXk_M8BMGDfXBR9BbONdAZZIP-BCRX_BJlBCXHpCcnEAPFAH1BRDF6CjBGHJFhCD1Bb1F3BfNbATKBKQI-BGSICI4CqBcYIUBKRElBG_BLxDlBN1BzCZ5IgBDGGG2DUQMAOXQoDiBgBSKOpCYDKgBE8DL8BCkBICSlFc1FGGRZXPKnBIpCBxEERHARJBRGRTbOZeGSyBG4BAiGesCSSJyBM-BGCIkBDoCM6CQ8BWuIoBYHkEPdP_BPlDTJJnBLANdJGD2CD8BNaAUGyEB0COeYmBQ8BMCLhBb","43CoxLIETtBjBd3CTXVRCAQVAzCrBNAEKvBLAM4BmBjBkBIaSVesBWIsBNQRYBbkCKUUHGKwCGOL4BBEPXdED","hyQsmCIbZPlDa1BerBsCGwCmBH0C3B","xxNrlDVIGerCqBDTfSKkBgBHb6BoBasCvBMV0BjBKZmBHNhB4BTAJ_BZKZHHnBWMoBeOlBaLd","9sTwsKVdjBchCR1FmCwDcF-BfEqBKFyB8CFnCjBWhBkDoBfnB3CpBwBbSvB6CS","0jH2_LLtB_CpBGJJF9BOdUrBHfMlBDBaeI0BHjBFSL8BDSHUSDSpBmB5E0BvBePOsBLMahCuBASTQjBOHSSC8BxBCLyBTMCHuBOAEEhBmBiBVcZKXkBbUKXa6BPkBMKQrBuBnBIpBQTJTGzByBKKiBPqBDuDrBIE2BXKdZ9B0C1C","57VogICLbLRVjBNVwBTRdiBPoBhBqBDkB0BKAXqBXSnBOGAqBaNkBCDJfALN","3xQm-IrBDALVTATgBT5BJfPBxBfzBMsBThBLEQqC5BxBnBHNhBZJHpCrBzBQzBThBgCzEP_CtCxDrCjBjCBdWvB4CEsDV0BBuBoBgDA0BiBmBAsBmBuCPSjBDlBnBjBTLOQcYkBoBSIegDmDauBIrBmBgBmBEANZVOPSakBQQWeGqBFoDiB0CXqBZ","1vQ4iJSClBRTIvCGM0BHC5DRlDAlDvBRIjBBXMhCD3B-BbM3CMtBdDqBjBsB7BlBvCflCH5ClB_BN1BWFHhBFiB6BNKnGzBdAXM8HmFsG-BgDsBamBEc2CafvBoBIkB4BKiBUCQTxBpBCPYWqBIYkBVSHUmBGqFrBwCBaIWLeCefkBtCmBjB8BR4ECf9BOTmCrBlB_BgBPaEUFCLhBHCVKIKDZjBOL","jvQ6iJiBGQJAd-DX2CLoECeL2CFAHeMQJTFINoCAOKCNMB4BC-BnCUGMrBiBLAMYFLdWNPH0BhBMXOMDXnBKBKjBJWfPfrCSpBevBVCgBLGhBHgBoBfJBKXMFqBxCCkC1BQjCXjBfTdtBFzElCzBrBRVDHMnB6ErBoBVCtCbGHXdnBVjBIRQMsB2BUUqBkBWGyCdoBEOeBnB6B1DiBhBanDeIiBSSWL8DBbWBOnBIKQ","3iUysLbLIT_BXNlCFgB9CPiBcbGyBmD4DO","1qVyxLnFjBhCjBEZpCFLTRYhBZtBuBEM0BFkKoF4DTLVgEQ4NjBxKKZXpCL","znO2_JvDnC6BqC7CjChBrBDtCvCduCmBBuCRjBnBLwB0DkFyCGPyBI3BlBsCQ","2kBwoKpC9B7CSG4BkBWjBmB-BcIlBwBDHlB","4xHmrL7BCMTZERoB_BKzEwCBgByC7BOS4CTNgC5BOvBNoBiBFamCEiBPDW2BHhBVrCEyFpDwBJjBrClBQ","spPmqI1CfdlBpBL1DCjCU_BIHW2EiBqCMmBDeKyDGZR","5rSy0JNfZ0BvCFZTuEjB_D7B5BU9BFKqB4BMFiBoCuB7CbHgBsBHkCcD2B8B7BLZ","lmRo4JVJH3CzBPTgBPXdGgBmBtCXOsBfKeEwB2CyCTJaiBdLb","37T-pLkBCATxDtC2BflBPOhBlCjBftBlDvBfIZZD0BkB-Ba5ByC2BXsCvBewBiCgE0CQdeUArB","piey1LvDbPjBhHXbKGgB2DY6Fa","owQyrJ3BrBxHkD-CSVyBQ-BiE8BxEiDsBHmCYtBlB-DrCpFlCUpC-BHjCZ","v-NogNqBwCuBEiBFqCvBiGhBfbwCCGHpCpBtCMvCNvBS5DhCRImBkC","olH8PVZdgC1B-B3BwDDkBU6ESBSWOrBE_FqB7CsBd","h9TkrMsCwBuBNIUcL2CYIjBpCPNXuBpBjBTGTzBRR0Bd1BLY3CcZwB","tvSgxMsCHLVlJK5CaHWsGF","n9WirMHLrCHxF2BqDmB","-1TohK_B_E3BVmBkGkBc","ghSs6JPWiEyB-CrC3E1B","i-Zy5InBjChCbpBiBAuDmDC","ytU2tC9BafuB5BgBV0BGIyBNyBzCqBHGfQJ","21TimHJrBNFnBQ9CI9BuBiBKFmBiBO-BN","u-GomGHnCZFA6BUc","u9I8rHQHAXWdFRhBJXfRERQZqDbaBUWYDGdASYyBAURDnCIL","j4U0oLeJFvBvCPzBG3BbC0B","2pLilInDnB5BeqB0D4BH","6xFqxN-BSpBXEPhBbdDfJAFwBRCFlCETDUNXJRKZLlBGjBJDGiBMBIzBQgCQ2BamBKeDTSIIOCILSCWO","snFuyMSckCFgBhBuDKfb2CV9Dc7Bd","qsF6rLNFNYlBePoBlBgBAOcOmBIsBEgBFONO1CvBhB","4xXqiGpBXdFbGXYHgBKcuBcKRWBJVUXHTeG","x7OuvKwBmBwDIWP8CItDjBoFAlDTpEMAT7BNlBKqBa","z7O8vKCN1EhBvDELYtBI2BYoDKiBabSoCDJWmBG0BN_DvC","66G-sMwCLvBNjCKa9BTnBLyC3CqCbRawBmDZ","u7FyrMAdkC9BlBVQexC4BzCGlC6BISsE1B","orGy5MmBbtEkBhDuBsDQ","nnOw-PsUwB6DExGT5QhB","u5Wk2FHHhBEC_BxC-BZoBYyBBcYKGJX1BSNJVsBFBNWUiBB","-qBmiJDJlDDpBfGUkBgByBO","q9CsvLHlBMPzBXlB7BxB3BRBHYSuB8ByC0C6B","2sI2vHZajBDhCIWmBOMuDMQIPOOGyCGKF_BbPRDXaVhBd","77di5NpFP9CiBiEQ","7qMqyKIfzCIGP7BNjFyBHd5DnB4BjClDOJK0BMD4B7GoEYxChBYZyBM0DsBXRhBwBhC-E9C0DO_CsCQmBkCjDkEGzBSQ-CQrByDzC","s3T0tOQanB2BhDQrEAnBMkEIgCcLchCcoCezCSBKgBA0CVPhBkBVmCP2EHgJIkGalCYGMwBYgCDuCjB6CLEHjFN7FdxJRY1BxEaLYlDDwBN6ClDDH","gnRsyN1CCX8BzBQMWwCUgBH9Bb","-tDqkJVJpBEuDiB0BcQHDJ","z9Xw-K_DV_DGYxBiDnCGpB1BmC9DsCCS_CWmCDnEmE2DjDkBBUlByEFmEamCb","pkT-mMvBcbNVqBsEGaYE_B6BnBXHjCSZJ","x5Nq0MlCUrBd3BFvCYbmBsBBJNYDyBUbMSUlBiCyGtC8B1ChCG","68BipJ3BDnBSbiB","2B2pBhBhC5E8CoBPQWiCnBBoBmBeVuBiBQZmB5BIyBENU1DRuDqBrB4B3CMgBOvC8CdPxBmB9BViCiBgCPRwC4BpDQiBQXNhB8BzB4BAZJ-BpCmB8BK2BZmBWmBT9BmBTVXSXfdeHMnC","usL05IWuBaYgB0CaACSqBFEKUBYOLVbClBVHlBTHTTHnBKZZXOlBLJP1BXPXIQcTyB","87LigJFGOQTiBbPtBWrBHbQCa6BaYnBKYYLiBQrBWKGuBFFhBWVwBDaKLQWOsBGxBtBLpB","2tPmkJSMgBZDNZFNZZPzCEDRZKvBDpBUrBBrBQhCJnCQjDEpBHzCAXSMORALLKVHFVKRRXGjBLb5BrBT1BBEpBLHOPrBfBfQPL3BPEDkBfOtByBhBUSYRQYCkBmBPKEYkCENScc4BS0BuB-BOeByBPiDSqCHyBbsBGYH6BBSLUK2DI4BLgBXUmBQHUUkBAMO","ygGz1BbQbPIOVCAYWYAc5B2BZuD5DuDLwB5B-CAYcYIkB1ByDE8CQQKyCDGPzBRCQ2FMOaJG9C6BvDJ_CmBbF1CmBtCnBhBFpBuBzBsBEoC3CGdJJSzCoCzDAXkBpBK3BhBL","w4FokMFNYNQEOJFT7BXfXhBFpCSTFDDkBFVFCPVBtBXoCAgBTPJjDXjCBNSSGuBFZOpBEtBHrBKGINGTBCiCKIGfUBGUGHOAiBQCGdOCIwBTkBlBaGQoBkBGUO2BBGG3CqB9CMZ8BxBDZSXDXODGkBLMMoBROELSO-BRBFJNC9BsBMyBViBLEJDXQ4BLGTeTThBkBZiBBgBLAeYPYEUFwBGnBVAZWbuCZyBbRBdIfQOABElBOTDTbNCIUPePIZBPHGJHJgBdYDNd-BAIGSJgBDaWFMUHUVPLIJqCKaBNsBEqBKAGN2BVHWIOOCuBjBfXZAHHKJ-BLEFNBnBG","uoF6oMcBNBAFbAYlBTCPLGLQDDDhBGJWVlBdHBJBUUAKOFKdGVDFNOVFFVEHPPOLEFBIPJbNOJLKZVJZDMLVTGDUIBpBXBDTODTJCRGDwCJULQWYMDXVCSfbbNAOcNONERDnBUJBIJZTOLJDNMNFJEceFKLFbUPYAMqBKEKpBgBkBAKKZICEmBGgBanBQoBAwBmBBWLBpBoBeEKQMBNOWYTUpBMTTPANIOIAQkBSMPWJKIMDkBXNDmCnBCHNAtBSRVKPXERHCPWNgBMDTQFEgBkBQSAEOVeoBbuBTGSxBoBgBLAY2BOGBPTLA","syam9GQQaXrClC","-9a71FZM3CCTcRAPXXMLYBsCWcTyBVIEKuBW8BVYXyBJOpBR7BuBjCULAH"],"labels":[["FI","FINLAND",26.2,62.9,1.5],["SE","SWEDEN",15.6,62.2,1.5],["NO","NORWAY",9.6,61.5,1.6],["DK","DENMARK",9.6,56.1,2.2],["IS","ICELAND",-18.8,65.0,1.7],["KR","SOUTH KOREA",127.8,36.4,1.8],["KP","N. KOREA",126.9,40.0,2.3],["JP","JAPAN",138.2,36.6,1.4],["CN","CHINA",104.2,35.2,1.05],["TW","TAIWAN",121.0,23.7,2.4],["MN","MONGOLIA",103.8,46.8,1.5],["RU","RUSSIA",94.0,61.5,1.05],["CH","SWITZERLAND",8.2,46.8,2.4],["DE","GERMANY",10.4,51.2,1.7],["FR","FRANCE",2.3,46.6,1.5],["GB","UNITED KINGDOM",-2.2,54.4,1.7],["IE","IRELAND",-8.0,53.3,2.3],["IT","ITALY",12.6,42.8,1.7],["ES","SPAIN",-3.7,40.3,1.5],["PT","PORTUGAL",-8.1,39.6,2.4],["NL","NETHERLANDS",5.3,52.3,2.6],["BE","BELGIUM",4.6,50.6,2.9],["AT","AUSTRIA",14.3,47.6,2.4],["PL","POLAND",19.4,52.1,1.8],["CZ","CZECHIA",15.5,49.8,2.5],["UA","UKRAINE",31.3,48.9,1.6],["GR","GREECE",22.4,39.2,2.2],["TR","TÜRKİYE",35.2,39.1,1.6],["US","UNITED STATES",-98.5,39.5,1.05],["CA","CANADA",-106.0,57.5,1.05],["MX","MEXICO",-102.5,23.6,1.3],["BR","BRAZIL",-52.5,-11.5,1.05],["AR","ARGENTINA",-64.5,-35.0,1.3],["AU","AUSTRALIA",134.0,-25.5,1.05],["NZ","NEW ZEALAND",172.5,-42.5,1.7],["IN","INDIA",79.0,22.5,1.15],["SA","SAUDI ARABIA",45.0,24.0,1.4],["AE","UAE",54.4,24.1,2.6],["EG","EGYPT",30.2,26.8,1.6],["ZA","SOUTH AFRICA",24.5,-29.0,1.4],["ID","INDONESIA",114.0,-1.8,1.5],["TH","THAILAND",101.0,15.3,1.9],["VN","VIETNAM",107.8,15.8,2.0],["MY","MALAYSIA",102.2,4.1,2.2],["PH","PHILIPPINES",122.2,12.6,2.0],["GL","GREENLAND",-42.0,72.5,1.15],["KZ","KAZAKHSTAN",67.0,48.0,1.35],["IR","IRAN",53.7,32.4,1.6]]};
+
+  const WORLD_ATLAS_B64_LUT = (() => {
+    const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    const lut = new Int8Array(128).fill(-1);
+    for (let i = 0; i < alpha.length; i++) lut[alpha.charCodeAt(i)] = i;
+    return lut;
+  })();
+
+  function latToMercDeg(lat) {
+    const c = Math.max(-72, Math.min(82.5, lat));
+    return (180 / Math.PI) * Math.log(Math.tan(Math.PI * 0.25 + (c * Math.PI) / 360));
+  }
+
+  function decodeAtlasRingMerc(enc) {
+    const vals = [];
+    const n = enc.length;
+    let idx = 0;
+    while (idx < n) {
+      let shift = 0;
+      let u = 0;
+      while (idx < n) {
+        const c = WORLD_ATLAS_B64_LUT[enc.charCodeAt(idx++)];
+        u |= (c & 31) << shift;
+        shift += 5;
+        if (!(c & 32)) break;
+      }
+      vals.push((u & 1) ? -((u + 1) >> 1) : (u >> 1));
+    }
+    const count = vals.length >> 1;
+    const pts = new Float32Array(count * 2);
+    const degPts = new Float32Array(count * 2);
+    let px = 0, py = 0;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (let i = 0; i < count; i++) {
+      px += vals[i * 2];
+      py += vals[i * 2 + 1];
+      const lon = px * 0.01;
+      const lat = py * 0.01;
+      const my = latToMercDeg(lat);
+      pts[i * 2] = lon;
+      pts[i * 2 + 1] = my;
+      degPts[i * 2] = lon;
+      degPts[i * 2 + 1] = lat;
+      if (lon < minX) minX = lon;
+      if (lon > maxX) maxX = lon;
+      if (my < minY) minY = my;
+      if (my > maxY) maxY = my;
+    }
+    return { pts, degPts, count, minX, maxX, minY, maxY };
+  }
+
+  let _CACHED_WORLD_ATLAS = null;
+  function getDecodedWorldAtlas() {
+    if (_CACHED_WORLD_ATLAS) return _CACHED_WORLD_ATLAS;
+    const countries = [];
+    const byId = {};
+    for (const entry of WORLD_ATLAS_PACKED.countries) {
+      const id = entry[0];
+      const biome = entry[1];
+      const rings = [];
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const enc of entry[2]) {
+        const r = decodeAtlasRingMerc(enc);
+        if (r.count >= 3) {
+          rings.push(r);
+          if (r.minX < minX) minX = r.minX;
+          if (r.maxX > maxX) maxX = r.maxX;
+          if (r.minY < minY) minY = r.minY;
+          if (r.maxY > maxY) maxY = r.maxY;
+        }
+      }
+      const shadeIdx = ((id.charCodeAt(0) || 65) * 7 + (id.charCodeAt(1) || 65) * 13) % 3;
+      const obj = { id, biome, shadeIdx, rings, minX, maxX, minY, maxY };
+      countries.push(obj);
+      byId[id] = obj;
+    }
+    const lakes = [];
+    for (const enc of WORLD_ATLAS_PACKED.lakes) {
+      const r = decodeAtlasRingMerc(enc);
+      if (r.count >= 3) lakes.push(r);
+    }
+    const labels = [];
+    for (const l of WORLD_ATLAS_PACKED.labels) {
+      labels.push({ id: l[0], label: l[1], lon: l[2], my: latToMercDeg(l[3]), lat: l[3], minScale: l[4] });
+    }
+    _CACHED_WORLD_ATLAS = { countries, byId, lakes, labels };
+    return _CACHED_WORLD_ATLAS;
+  }
+
+  function isPointInCountryPolygon(iso, lon, lat) {
+    const atlas = getDecodedWorldAtlas();
+    const c = atlas.byId[String(iso || "").toUpperCase()];
+    if (!c) return false;
+    for (const r of c.rings) {
+      const d = r.degPts;
+      const n = r.count;
+      let inside = false;
+      for (let i = 0, j = n - 1; i < n; j = i++) {
+        const xi = d[i * 2], yi = d[i * 2 + 1];
+        const xj = d[j * 2], yj = d[j * 2 + 1];
+        if (((yi > lat) !== (yj > lat)) && (lon < ((xj - xi) * (lat - yi)) / (yj - yi + 1e-12) + xi)) {
+          inside = !inside;
+        }
+      }
+      if (inside) return true;
+    }
+    return false;
+  }
+
+  const ATLAS_BIOME_PALETTE_FLIGHT = {
+    B: ["#1a473e", "#1e5147", "#163f37"], // Boreal Nordic pine-emerald
+    T: ["#225240", "#275c48", "#1e4939"], // Temperate satellite forest
+    M: ["#39573b", "#416142", "#334e35"], // Mediterranean olive-sage
+    D: ["#584e39", "#635840", "#4f4633"], // Arid desert ochre-sand
+    S: ["#3b4f41", "#44594a", "#34463a"], // Steppe & alpine highland
+    R: ["#17503c", "#1b5a44", "#144735"], // Tropical lush rainforest
+    I: ["#4a6678", "#537185", "#435c6d"]  // Polar glacial slate
+  };
+
+  const ATLAS_BIOME_PALETTE_RAIL = {
+    B: ["#1e5246", "#235c4f", "#1a4a3f"],
+    T: ["#28604a", "#2e6b53", "#235542"],
+    M: ["#426343", "#4a6e4b", "#3b593c"],
+    D: ["#635840", "#6e6248", "#594f39"],
+    S: ["#455c4c", "#4e6756", "#3d5243"],
+    R: ["#1b5c45", "#20684e", "#17523d"],
+    I: ["#527084", "#5c7d92", "#496577"]
+  };
+
+  // Shared High-Precision Cartographic World Atlas Layer (Conformal Web Mercator + 205 Countries + Bathymetry + 77 Lakes + Borders!)
+  function drawWorldAtlasBaseLayer(ctx, opts) {
+    const Z = window.ZCR;
+    const atlas = getDecodedWorldAtlas();
+    const W = opts.W || 1280;
+    const H = opts.H || 720;
+    const camLon = opts.camLon;
+    const camMY = opts.camMY;
+    const pxPerDeg = opts.pxPerDeg;
+    const mapScale = opts.mapScale;
+    const centerY = H * 0.51;
+    const originIso = String(opts.originCountry || "").toUpperCase();
+    const destIso = String(opts.destCountry || "").toUpperCase();
+    const isRail = Boolean(opts.isRail);
+    const palette = isRail ? ATLAS_BIOME_PALETTE_RAIL : ATLAS_BIOME_PALETTE_FLIGHT;
+
+    // 1. Multi-Stop Deep Bathymetric Ocean Gradient + Subtle Oceanic Horizon Glow
+    const oceanGrad = ctx.createLinearGradient(0, 0, 0, H);
+    if (isRail) {
+      oceanGrad.addColorStop(0, "#07203a");
+      oceanGrad.addColorStop(0.5, "#0c3558");
+      oceanGrad.addColorStop(1, "#061b31");
+    } else {
+      oceanGrad.addColorStop(0, "#041428");
+      oceanGrad.addColorStop(0.48, "#092a49");
+      oceanGrad.addColorStop(1, "#051930");
+    }
+    ctx.fillStyle = oceanGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    const sheen = ctx.createRadialGradient(W * 0.5, centerY, 40, W * 0.5, centerY, W * 0.62);
+    sheen.addColorStop(0, "rgba(56, 189, 248, 0.08)");
+    sheen.addColorStop(1, "rgba(4, 20, 40, 0)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. Crisp Latitude / Longitude Cartographic Graticule (Mercator-projected!)
+    const latStep = mapScale >= 3.2 ? 5 : 15;
+    const lonStep = mapScale >= 3.2 ? 10 : 30;
+    ctx.save();
+    ctx.strokeStyle = "rgba(125, 211, 252, 0.095)";
+    ctx.lineWidth = 1;
+    for (let lat = -60; lat <= 75; lat += latStep) {
+      const y = centerY - (latToMercDeg(lat) - camMY) * pxPerDeg;
+      if (y >= -10 && y <= H + 10) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+    }
+    const baseWrap = Math.round(camLon / 360) * 360;
+    const visHalfLon = (W * 0.55) / pxPerDeg;
+    const lonStart = Math.floor((camLon - visHalfLon) / lonStep) * lonStep;
+    const lonEnd = Math.ceil((camLon + visHalfLon) / lonStep) * lonStep;
+    for (let lon = lonStart; lon <= lonEnd; lon += lonStep) {
+      const x = W * 0.5 + (lon - camLon) * pxPerDeg;
+      if (x >= -10 && x <= W + 10) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+    }
+    // Subtle Equator, Tropics & Arctic Circle dashed parallels
+    ctx.strokeStyle = "rgba(125, 211, 252, 0.16)";
+    ctx.setLineDash([4, 6]);
+    for (const refLat of [66.56, 23.44, 0, -23.44]) {
+      const y = centerY - (latToMercDeg(refLat) - camMY) * pxPerDeg;
+      if (y >= 64 && y <= H - 58) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // Compute Mercator viewport bounds for fast frustum culling
+    const viewMinLon = camLon - (W * 0.5 + 48) / pxPerDeg;
+    const viewMaxLon = camLon + (W * 0.5 + 48) / pxPerDeg;
+    const viewMinMY = camMY - (H - centerY + 48) / pxPerDeg;
+    const viewMaxMY = camMY + (centerY + 48) / pxPerDeg;
+
+    const traceRing = (r, wrapOff) => {
+      const pts = r.pts;
+      const n = r.count;
+      ctx.moveTo(W * 0.5 + (pts[0] + wrapOff - camLon) * pxPerDeg, centerY - (pts[1] - camMY) * pxPerDeg);
+      for (let i = 1; i < n; i++) {
+        ctx.lineTo(W * 0.5 + (pts[i * 2] + wrapOff - camLon) * pxPerDeg, centerY - (pts[i * 2 + 1] - camMY) * pxPerDeg);
+      }
+      ctx.closePath();
+    };
+
+    // Collect visible (country, wrapOff) pairs once for multi-pass bathymetry -> land -> borders rendering!
+    const visibleList = [];
+    for (const dWrap of [-360, 0, 360]) {
+      const wrapOff = baseWrap + dWrap;
+      for (let ci = 0; ci < atlas.countries.length; ci++) {
+        const c = atlas.countries[ci];
+        if (c.maxY < viewMinMY || c.minY > viewMaxMY) continue;
+        if (c.maxX + wrapOff < viewMinLon || c.minX + wrapOff > viewMaxLon) continue;
+        visibleList.push({ c, wrapOff });
+      }
+    }
+
+    // 3. Soft Continental Shelf Shallow-Water Halo around All Visible Coastlines!
+    ctx.save();
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    for (let i = 0; i < visibleList.length; i++) {
+      const { c, wrapOff } = visibleList[i];
+      for (let ri = 0; ri < c.rings.length; ri++) {
+        const r = c.rings[ri];
+        if (r.maxY < viewMinMY || r.minY > viewMaxMY || r.maxX + wrapOff < viewMinLon || r.minX + wrapOff > viewMaxLon) continue;
+        traceRing(r, wrapOff);
+      }
+    }
+    ctx.strokeStyle = isRail ? "rgba(56, 189, 248, 0.16)" : "rgba(34, 211, 238, 0.14)";
+    ctx.lineWidth = Math.max(3.5, Math.min(8.5, 3.0 + mapScale * 0.65));
+    ctx.stroke();
+    ctx.restore();
+
+    // 4. Biome-Shaded Landfills for All 205 Natural Earth Countries (with Subtle Origin/Destination Highlight!)
+    ctx.save();
+    ctx.lineJoin = "round";
+    const borderStroke = isRail ? "rgba(167, 243, 208, 0.44)" : "rgba(148, 210, 224, 0.40)";
+    const borderW = Math.min(1.35, 0.62 + mapScale * 0.11);
+    for (let i = 0; i < visibleList.length; i++) {
+      const { c, wrapOff } = visibleList[i];
+      const isOrigin = originIso && c.id === originIso;
+      const isDest = destIso && c.id === destIso;
+      ctx.beginPath();
+      let drewAny = false;
+      for (let ri = 0; ri < c.rings.length; ri++) {
+        const r = c.rings[ri];
+        if (r.maxY < viewMinMY || r.minY > viewMaxMY || r.maxX + wrapOff < viewMinLon || r.minX + wrapOff > viewMaxLon) continue;
+        traceRing(r, wrapOff);
+        drewAny = true;
+      }
+      if (!drewAny) continue;
+      const shades = palette[c.biome] || palette.T;
+      ctx.fillStyle = isDest
+        ? (isRail ? "#2d7859" : "#256a4f")
+        : isOrigin
+        ? (isRail ? "#246468" : "#1d5863")
+        : shades[c.shadeIdx];
+      ctx.fill();
+      ctx.strokeStyle = borderStroke;
+      ctx.lineWidth = borderW;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 5. Major Real Inland Lakes (Great Lakes, Lake Saimaa, Inarijärvi, Lake Geneva, Bodensee, Vänern, Biwa Ko, Baikal, Victoria, etc.)
+    ctx.save();
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    for (const dWrap of [-360, 0, 360]) {
+      const wrapOff = baseWrap + dWrap;
+      for (let li = 0; li < atlas.lakes.length; li++) {
+        const r = atlas.lakes[li];
+        if (r.maxY < viewMinMY || r.minY > viewMaxMY || r.maxX + wrapOff < viewMinLon || r.minX + wrapOff > viewMaxLon) continue;
+        traceRing(r, wrapOff);
+      }
+    }
+    ctx.fillStyle = isRail ? "#0a2f50" : "#072542";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(94, 234, 212, 0.32)";
+    ctx.lineWidth = Math.min(1.0, 0.45 + mapScale * 0.08);
+    ctx.stroke();
+    ctx.restore();
+
+    // 6. Luminous Origin & Destination Country Borders (makes Finland, South Korea, Switzerland, etc. stand out crisply!)
+    if (originIso || destIso) {
+      ctx.save();
+      ctx.lineJoin = "round";
+      for (let i = 0; i < visibleList.length; i++) {
+        const { c, wrapOff } = visibleList[i];
+        const isOrigin = originIso && c.id === originIso;
+        const isDest = destIso && c.id === destIso;
+        if (!isOrigin && !isDest) continue;
+        ctx.beginPath();
+        for (let ri = 0; ri < c.rings.length; ri++) {
+          const r = c.rings[ri];
+          if (r.maxY < viewMinMY || r.minY > viewMaxMY || r.maxX + wrapOff < viewMinLon || r.minX + wrapOff > viewMaxLon) continue;
+          traceRing(r, wrapOff);
+        }
+        ctx.strokeStyle = isDest ? "rgba(74, 222, 128, 0.90)" : "rgba(56, 189, 248, 0.85)";
+        ctx.lineWidth = Math.min(2.3, 1.35 + mapScale * 0.14);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 7. Subtle De-Overlapped Country Name Watermarks
+    if (Z && Z.drawCrispText) {
+      const reserveBox = opts.reserveBox;
+      for (const dWrap of [-360, 0, 360]) {
+        const wrapOff = baseWrap + dWrap;
+        for (let i = 0; i < atlas.labels.length; i++) {
+          const lb = atlas.labels[i];
+          const isFocus = lb.id === originIso || lb.id === destIso;
+          const threshold = isFocus ? Math.max(1.0, lb.minScale * 0.72) : lb.minScale;
+          if (mapScale < threshold) continue;
+          const sx = W * 0.5 + (lb.lon + wrapOff - camLon) * pxPerDeg;
+          const sy = centerY - (lb.my - camMY) * pxPerDeg;
+          if (sx < 42 || sx > W - 42 || sy < 82 || sy > H - 68) continue;
+          const fontSize = isFocus ? Math.min(12, 9.5 + mapScale * 0.35) : Math.min(10.5, 8.2 + mapScale * 0.25);
+          const estW = lb.label.length * fontSize * 0.78 + 16;
+          if (reserveBox && !reserveBox(sx, sy, estW, fontSize + 14)) continue;
+          Z.drawCrispText(ctx, lb.label, sx, sy, {
+            size: fontSize,
+            align: "center",
+            color: lb.id === destIso
+              ? "rgba(187, 247, 208, 0.88)"
+              : lb.id === originIso
+              ? "rgba(186, 230, 253, 0.85)"
+              : "rgba(226, 232, 240, 0.52)",
+            outline: "rgba(4, 15, 30, 0.78)",
+            outlineWidth: 2.2
+          });
+        }
+      }
+    }
+  }
 
   const AIRLINE_LIVERIES_OW = {
     swiss:      { name: "SWISS INT'L",     code: "LX", body: "#f8fafc", tail: "#dc2626", stripe: "#dc2626", accent: "#ffffff", cross: true },
@@ -22436,7 +24404,8 @@
     klm:        { name: "KLM ROYAL DUTCH", code: "KL", body: "#e0f2fe", tail: "#0284c7", stripe: "#0369a1", accent: "#ffffff" },
     korean:     { name: "KOREAN AIR",      code: "KE", body: "#e0f2fe", tail: "#38bdf8", stripe: "#0284c7", accent: "#dc2626" },
     aircanada:  { name: "AIR CANADA",      code: "AC", body: "#f8fafc", tail: "#0f172a", stripe: "#dc2626", accent: "#ef4444" },
-    sas:        { name: "SAS SCANDINAVIAN",code: "SK", body: "#f8fafc", tail: "#1d4ed8", stripe: "#38bdf8", accent: "#ffffff" }
+    sas:        { name: "SAS SCANDINAVIAN",code: "SK", body: "#f8fafc", tail: "#1d4ed8", stripe: "#38bdf8", accent: "#ffffff" },
+    finnair:    { name: "FINNAIR",         code: "AY", body: "#f8fafc", tail: "#0b1560", stripe: "#0b1560", accent: "#ffffff" }
   };
 
   function getAirlineLiveryForFlight(airlineKey, destCountry) {
@@ -22444,7 +24413,7 @@
     const byCtry = {
       US: "united", CN: "airchina", HK: "cathay", JP: "ana", SG: "singapore",
       AE: "emirates", DE: "lufthansa", FR: "airfrance", GB: "ba", AU: "qantas",
-      NL: "klm", KR: "korean", CA: "aircanada", NO: "sas", SE: "sas", DK: "sas"
+      NL: "klm", KR: "korean", CA: "aircanada", NO: "sas", SE: "sas", DK: "sas", FI: "finnair"
     };
     const key = byCtry[String(destCountry || "").toUpperCase()] || "swiss";
     return AIRLINE_LIVERIES_OW[key] || AIRLINE_LIVERIES_OW.swiss;
@@ -22633,7 +24602,7 @@
     ctx.restore();
   }
 
-  // Interactive Zooming Satellite World Map Overlay (Zoom-Out from Origin -> Animated Great-Circle Flight Path -> Zoom-In to Destination!)
+  // Interactive Zooming Satellite World Map Overlay (Conformal Web Mercator + 205 Natural Earth 50m Countries!)
   function drawOpenWorldGlobalFlightMap(ctx, flight, zones, time) {
     const Z = window.ZCR;
     if (!Z || !flight) return;
@@ -22648,119 +24617,106 @@
     const liv = getAirlineLiveryForFlight(flight.airlineKey, toC.country);
     const progress = Math.max(0, Math.min(1, flight.cruiseProgress || 0));
 
-    // Exact current plane position & heading along the curved Great-Circle route!
+    // Exact current plane position along the curved Great-Circle route!
     const exactIdx = progress * (routePts.length - 1);
     const i0 = Math.min(routePts.length - 2, Math.floor(exactIdx));
     const frac = exactIdx - i0;
     const curLat = routePts[i0].lat + (routePts[i0 + 1].lat - routePts[i0].lat) * frac;
     const curLon = routePts[i0].lon + (routePts[i0 + 1].lon - routePts[i0].lon) * frac;
 
-    // Compute route bounding box for optimal mid-flight world-framing zoom!
-    let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+    // Compute route bounding box in Conformal Web Mercator space for distortion-free framing!
+    let minLon = Infinity, maxLon = -Infinity, minMY = Infinity, maxMY = -Infinity;
     for (const pt of routePts) {
+      const my = latToMercDeg(pt.lat);
       if (pt.lon < minLon) minLon = pt.lon;
       if (pt.lon > maxLon) maxLon = pt.lon;
-      if (pt.lat < minLat) minLat = pt.lat;
-      if (pt.lat > maxLat) maxLat = pt.lat;
+      if (my < minMY) minMY = my;
+      if (my > maxMY) maxMY = my;
     }
     const midLon = (minLon + maxLon) * 0.5;
-    const midLat = Math.max(-42, Math.min(58, (minLat + maxLat) * 0.5));
-    const spanLon = Math.max(18, maxLon - minLon);
-    const spanLat = Math.max(14, maxLat - minLat);
-    const fitScale = Math.max(1.06, Math.min(2.85, Math.min(235 / spanLon, 108 / spanLat)));
+    const midMY = Math.max(-52, Math.min(92, (minMY + maxMY) * 0.5));
+    const spanLon = Math.max(14, maxLon - minLon);
+    const spanMY = Math.max(11, maxMY - minMY);
+    // Usable map viewport inside HUD is ~960x440 -> pxPerDeg = (W/360) * mapScale
+    const fitScale = Math.max(1.06, Math.min(4.8, Math.min(260 / spanLon, 122 / spanMY)));
 
-    // Smooth Google-Earth style Zoom-Out (from Departure 5.2x -> Global Fit) & Zoom-In (to Destination 5.4x)!
+    // Smooth Google-Earth style Zoom-Out (from Departure -> Global Fit) & Zoom-In (to Destination)!
     const zoomOutEase = Math.min(1, progress / 0.22);
     const zoomInEase = Math.min(1, (1 - progress) / 0.22);
     const smoothOut = zoomOutEase * zoomOutEase * (3 - 2 * zoomOutEase);
     const smoothIn = zoomInEase * zoomInEase * (3 - 2 * zoomInEase);
     const env = Math.min(smoothOut, smoothIn);
-    const closeScale = progress < 0.5 ? 5.2 : 5.4;
+    const closeScale = Math.max(fitScale + 1.5, progress < 0.5 ? 6.0 : 6.4);
     const mapScale = closeScale - env * (closeScale - fitScale);
 
-    // Smooth camera pan: locks onto Origin during early zoom-out -> Route Center at cruise -> Destination during final zoom-in!
-    const anchorLon = progress < 0.5 ? fromC.lon : routePts[routePts.length - 1].lon;
-    const anchorLat = progress < 0.5 ? fromC.lat : routePts[routePts.length - 1].lat;
+    // Smooth camera pan in Mercator coordinates
+    const endPt = routePts[routePts.length - 1];
+    const anchorLon = progress < 0.5 ? routePts[0].lon : endPt.lon;
+    const anchorMY = progress < 0.5 ? latToMercDeg(routePts[0].lat) : latToMercDeg(endPt.lat);
     const camLon = anchorLon + (midLon - anchorLon) * env;
-    const camLat = anchorLat + (midLat - anchorLat) * env;
+    const camMY = anchorMY + (midMY - anchorMY) * env;
 
-    const pxPerDegX = (W / 360) * mapScale;
-    const pxPerDegY = (H / 168) * mapScale;
+    // Conformal Web Mercator projection: IDENTICAL pxPerDeg in X and Y preserves exact country shapes everywhere!
+    const pxPerDeg = (W / 360) * mapScale;
+    const centerY = H * 0.51;
     const proj = (lat, lon) => ({
-      x: W * 0.5 + (lon - camLon) * pxPerDegX,
-      y: H * 0.51 - (lat - camLat) * pxPerDegY
+      x: W * 0.5 + (lon - camLon) * pxPerDeg,
+      y: centerY - (latToMercDeg(lat) - camMY) * pxPerDeg
     });
 
     ctx.save();
     ctx.globalAlpha = alpha;
 
-    // 1. Deep Atmospheric Ocean Bathymetry Gradient
-    const oceanGrad = ctx.createLinearGradient(0, 0, 0, H);
-    oceanGrad.addColorStop(0, "#061b33");
-    oceanGrad.addColorStop(0.5, "#0b3154");
-    oceanGrad.addColorStop(1, "#06203a");
-    ctx.fillStyle = oceanGrad;
-    ctx.fillRect(0, 0, W, H);
-
-    // 2. Subtle Latitude / Longitude Graticule Lines
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.12)";
-    ctx.lineWidth = 1;
-    for (let lat = -60; lat <= 75; lat += 15) {
-      const pL = proj(lat, camLon - 260);
-      const pR = proj(lat, camLon + 260);
-      if (pL.y >= -20 && pL.y <= H + 20) {
-        ctx.beginPath(); ctx.moveTo(0, pL.y); ctx.lineTo(W, pR.y); ctx.stroke();
+    // Reserve departure & arrival pin badge boxes first so country watermarks and hub IATA codes never clash!
+    const placedLabels = [];
+    const reserveBox = (lx, ly, lw, lh) => {
+      for (let i = 0; i < placedLabels.length; i++) {
+        const b = placedLabels[i];
+        if (Math.abs(lx - b.x) < (lw + b.w) * 0.5 && Math.abs(ly - b.y) < (lh + b.h) * 0.5) return false;
       }
-    }
-    for (let lon = -360; lon <= 540; lon += 30) {
-      const pT = proj(85, lon);
-      if (pT.x >= -20 && pT.x <= W + 20) {
-        ctx.beginPath(); ctx.moveTo(pT.x, 0); ctx.lineTo(pT.x, H); ctx.stroke();
-      }
-    }
+      placedLabels.push({ x: lx, y: ly, w: lw, h: lh });
+      return true;
+    };
+    const pStart = proj(routePts[0].lat, routePts[0].lon);
+    const pEnd = proj(endPt.lat, endPt.lon);
+    const startPinBelow = pStart.y < 125 || (pStart.y > pEnd.y + 22 && pStart.y < H - 108);
+    const endPinBelow = pEnd.y < 125 || (pEnd.y > pStart.y + 22 && pEnd.y < H - 108);
+    reserveBox(pStart.x, startPinBelow ? pStart.y + 27 : pStart.y - 25, 186, 38);
+    reserveBox(pEnd.x, endPinBelow ? pEnd.y + 27 : pEnd.y - 25, 186, 38);
 
-    // 3. Vector Continents & Islands (with -360 / 0 / +360 seamless world wrap for Pacific & Atlantic flights!)
-    ctx.fillStyle = "#1f4f3c";
-    ctx.strokeStyle = "#4ade80";
-    ctx.lineWidth = 1.15;
-    for (const wrapOff of [-360, 0, 360]) {
-      for (const poly of WORLD_CONTINENT_POLYS) {
-        ctx.beginPath();
-        for (let k = 0; k < poly.length; k++) {
-          const pt = proj(poly[k][1], poly[k][0] + wrapOff);
-          if (k === 0) ctx.moveTo(pt.x, pt.y);
-          else ctx.lineTo(pt.x, pt.y);
-        }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      }
-    }
+    // 1-3. Conformal Web Mercator Satellite Atlas Base (Ocean Bathymetry + 205 Countries + 77 Lakes + Borders + Labels!)
+    drawWorldAtlasBaseLayer(ctx, {
+      W, H, camLon, camMY, pxPerDeg, mapScale,
+      originCountry: fromC.country,
+      destCountry: toC.country,
+      isRail: false,
+      reserveBox
+    });
 
-    // 4. Plot Global Airport Network Hub Dots (all 36 major world airports!)
+    // 4. Plot Global Airport Network Hub Dots (seamless antimeridian wrap!)
+    const baseWrap = Math.round(camLon / 360) * 360;
     for (const [zIdStr, ap] of Object.entries(WORLD_AIRPORT_COORDS)) {
       const zId = Number(zIdStr);
       const isEndpoint = zId === flight.fromZoneId || zId === flight.targetZoneId || ap.iata === fromC.iata || ap.iata === toC.iata;
-      for (const wrapOff of [-360, 0, 360]) {
-        const pAp = proj(ap.lat, ap.lon + wrapOff);
-        if (pAp.x < -30 || pAp.x > W + 30 || pAp.y < 60 || pAp.y > H - 60) continue;
-        if (!isEndpoint) {
-          ctx.fillStyle = "rgba(186, 230, 253, 0.55)";
-          ctx.beginPath();
-          ctx.arc(pAp.x, pAp.y, 2.5, 0, Math.PI * 2);
-          ctx.fill();
-          if (mapScale >= 1.7) {
-            Z.drawCrispText(ctx, ap.iata, pAp.x, pAp.y - 6, { size: 9, align: "center", color: "rgba(203, 213, 225, 0.72)", outline: null });
-          }
+      if (isEndpoint) continue;
+      for (const dWrap of [-360, 0, 360]) {
+        const pAp = proj(ap.lat, ap.lon + baseWrap + dWrap);
+        if (pAp.x < 16 || pAp.x > W - 16 || pAp.y < 72 || pAp.y > H - 64) continue;
+        ctx.fillStyle = "rgba(186, 230, 253, 0.62)";
+        ctx.beginPath();
+        ctx.arc(pAp.x, pAp.y, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+        if (mapScale >= 1.85 && reserveBox(pAp.x, pAp.y - 9, 40, 20)) {
+          Z.drawCrispText(ctx, ap.iata, pAp.x, pAp.y - 6, { size: 8.8, align: "center", color: "rgba(224, 242, 254, 0.78)", outline: "rgba(4, 15, 30, 0.8)", outlineWidth: 2 });
         }
       }
     }
 
-    // 5. Planned Great-Circle Route (Dashed Cyan/Gold Arc)
+    // 5. Planned Great-Circle Route (Soft Halo + Dashed Cyan/Sky Arc)
     ctx.save();
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.65)";
-    ctx.lineWidth = 2.8;
-    ctx.setLineDash([10, 8]);
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.20)";
+    ctx.lineWidth = 7;
     ctx.beginPath();
     for (let i = 0; i < routePts.length; i++) {
       const pR = proj(routePts[i].lat, routePts[i].lon);
@@ -22768,13 +24724,18 @@
       else ctx.lineTo(pR.x, pR.y);
     }
     ctx.stroke();
+
+    ctx.strokeStyle = "rgba(125, 211, 252, 0.78)";
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([9, 7]);
+    ctx.stroke();
     ctx.restore();
 
     // 6. Glowing Flown Path Trail behind the Aircraft
     if (progress > 0.005) {
       ctx.save();
-      ctx.strokeStyle = "rgba(250, 204, 21, 0.32)";
-      ctx.lineWidth = 9;
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.30)";
+      ctx.lineWidth = 9.5;
       ctx.lineCap = "round";
       ctx.beginPath();
       for (let i = 0; i <= i0; i++) {
@@ -22787,17 +24748,14 @@
       ctx.stroke();
 
       ctx.strokeStyle = "#fde047";
-      ctx.lineWidth = 3.4;
+      ctx.lineWidth = 3.2;
       ctx.stroke();
       ctx.restore();
     }
 
     // 7. Pulsing Departure & Arrival Airport Radar Pins + Crisp IATA Badges
-    const pStart = proj(routePts[0].lat, routePts[0].lon);
-    const pEnd = proj(routePts[routePts.length - 1].lat, routePts[routePts.length - 1].lon);
     const pulseR = 11 + Math.sin((time || 0) * 0.008) * 3.5;
-
-    const drawPin = (pt, ap, col, tagPrefix) => {
+    const drawPin = (pt, ap, col, tagPrefix, preferBelow) => {
       ctx.strokeStyle = col;
       ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.arc(pt.x, pt.y, pulseR, 0, Math.PI * 2); ctx.stroke();
@@ -22808,12 +24766,12 @@
       const lbl = `${tagPrefix} ${ap.iata} • ${ap.name}`;
       const bw = Math.max(106, lbl.length * 7.2 + 18);
       const bx = Math.max(12, Math.min(W - bw - 12, pt.x - bw * 0.5));
-      const by = pt.y > 125 ? pt.y - 36 : pt.y + 16;
-      Z.drawRoundedBox(ctx, bx, by, bw, 22, 6, "rgba(9, 13, 22, 0.88)", col, 1.6);
+      const by = preferBelow ? Math.min(H - 86, pt.y + 16) : Math.max(76, pt.y - 36);
+      Z.drawRoundedBox(ctx, bx, by, bw, 22, 6, "rgba(9, 13, 22, 0.90)", col, 1.6);
       Z.drawCrispText(ctx, lbl, bx + bw * 0.5, by + 15, { size: 11, align: "center", color: "#ffffff", outline: null });
     };
-    drawPin(pStart, fromC, "#38bdf8", "🛫");
-    drawPin(pEnd, toC, "#4ade80", "🛬");
+    drawPin(pStart, fromC, "#38bdf8", "🛫", startPinBelow);
+    drawPin(pEnd, toC, "#4ade80", "🛬", endPinBelow);
 
     // 8. Top-Down Widebody Airliner Gliding Along the Great-Circle Tangent!
     const pNow = proj(curLat, curLon);
@@ -22823,8 +24781,15 @@
     ctx.save();
     ctx.translate(pNow.x, pNow.y);
     ctx.rotate(hdg);
+    // Twin subtle high-altitude wingtip contrails
+    const trailGrad = ctx.createLinearGradient(-52, 0, -10, 0);
+    trailGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
+    trailGrad.addColorStop(1, "rgba(224, 242, 254, 0.52)");
+    ctx.strokeStyle = trailGrad;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(-12, -11); ctx.lineTo(-52, -13); ctx.moveTo(-12, 11); ctx.lineTo(-52, 13); ctx.stroke();
     // Soft shadow under high-altitude jet
-    ctx.fillStyle = "rgba(0, 0, 0, 0.32)";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
     ctx.beginPath(); ctx.ellipse(-4, 14, 18, 8, 0, 0, Math.PI * 2); ctx.fill();
     // Swept Wings
     ctx.fillStyle = "#e2e8f0";
@@ -22847,7 +24812,7 @@
     ctx.beginPath();
     ctx.ellipse(0, 0, 22, 4.2, 0, 0, Math.PI * 2);
     ctx.fill(); ctx.stroke();
-    // Cockpit glass + strobe
+    // Cockpit glass + navigation lights
     ctx.fillStyle = "#0284c7";
     ctx.fillRect(14, -2, 4, 4);
     ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(-13, -23, 2.4, 0, Math.PI * 2); ctx.fill();
@@ -22863,20 +24828,25 @@
         ? "🛬 FINAL APPROACH • DESCENDING TO RUNWAY"
         : `✈️ CRUISING  •  ${Math.round(35000 + Math.sin(progress * Math.PI) * 4000).toLocaleString()} FT  •  910 KM/H`;
 
-    Z.drawRoundedBox(ctx, 20, 14, W - 40, 52, 11, "rgba(9, 13, 22, 0.88)", liv.tail, 2.2);
-    Z.drawRoundedBox(ctx, 30, 23, 180, 34, 7, liv.tail, "#ffffff", 1.2);
-    Z.drawCrispText(ctx, `✈ ${flight.flightNo || liv.code + " 142"}  •  ${liv.name}`, 120, 45, {
-      size: 11.5, align: "center", color: "#ffffff", outline: null
+    Z.drawRoundedBox(ctx, 20, 14, W - 40, 52, 11, "rgba(9, 13, 22, 0.90)", liv.tail, 2.2);
+    Z.drawRoundedBox(ctx, 30, 23, 212, 34, 7, liv.tail, "#ffffff", 1.2);
+    const rawFno = String(flight.flightNo || `${liv.code} 142`).trim();
+    const livFirst = String(liv.name || "").split(/\s+/)[0].toUpperCase();
+    const badgeLabel = livFirst && rawFno.toUpperCase().includes(livFirst)
+      ? `✈ ${rawFno}`
+      : `✈ ${rawFno} • ${liv.name}`;
+    Z.drawCrispText(ctx, badgeLabel, 136, 45, {
+      size: 11.2, align: "center", color: "#ffffff", outline: null, maxWidth: 196
     });
-    Z.drawCrispText(ctx, `${fromC.iata} (${fromC.name})   ➔   ${toC.iata} (${toC.name})   •   ${distKm.toLocaleString()} KM`, W * 0.5 + 42, 37, {
-      size: 16, align: "center", color: "#fde047", outline: "#090d16", outlineWidth: 3
+    Z.drawCrispText(ctx, `${fromC.iata} (${fromC.name})   ➔   ${toC.iata} (${toC.name})   •   ${distKm.toLocaleString()} KM`, W * 0.5 + 56, 37, {
+      size: 16, align: "center", color: "#fde047", outline: "#090d16", outlineWidth: 3, maxWidth: 960
     });
-    Z.drawCrispText(ctx, phaseTxt, W * 0.5 + 42, 57, {
-      size: 11.5, align: "center", color: "#bae6fd", outline: null
+    Z.drawCrispText(ctx, phaseTxt, W * 0.5 + 56, 57, {
+      size: 11.5, align: "center", color: "#bae6fd", outline: null, maxWidth: 960
     });
 
     // Bottom Flight Progress Bar & [SPACE] Fast-Land Hint (clean gap between % and button!)
-    Z.drawRoundedBox(ctx, 180, H - 56, W - 360, 40, 10, "rgba(9, 13, 22, 0.88)", "#38bdf8", 1.8);
+    Z.drawRoundedBox(ctx, 180, H - 56, W - 360, 40, 10, "rgba(9, 13, 22, 0.90)", "#38bdf8", 1.8);
     const barX = 204;
     const barW = W - 640;
     Z.drawRoundedBox(ctx, barX, H - 41, barW, 11, 5, "#1e293b", "#475569", 1);
@@ -22893,12 +24863,149 @@
   }
 
   // =========================================================================
+  // YANGTZE RIVER DELTA (沪杭甬) REAL WGS84 INTERCITY STATION & BRIDGE CORRIDOR DATA
+  // =========================================================================
+  const YRD_SUB_GEO_COORDS = {
+    hongqiao:              { lat: 31.194, lon: 121.320, name: "SHANGHAI HONGQIAO 上海虹桥", country: "CN", cityKey: "SH" },
+    shanghai_station:      { lat: 31.249, lon: 121.456, name: "SHANGHAI STATION 上海站", country: "CN", cityKey: "SH" },
+    shanghai_south:        { lat: 31.153, lon: 121.429, name: "SHANGHAI SOUTH 上海南站", country: "CN", cityKey: "SH" },
+    shanghai_west:         { lat: 31.262, lon: 121.402, name: "SHANGHAI WEST 上海西站", country: "CN", cityKey: "SH" },
+    songjiang_hsr:         { lat: 30.985, lon: 121.231, name: "SONGJIANG 上海松江站", country: "CN", cityKey: "SH" },
+    shanghai_east:         { lat: 31.062, lon: 121.842, name: "SHANGHAI EAST 上海东站", country: "CN", cityKey: "SH" },
+    baoshan_hsr:           { lat: 31.410, lon: 121.430, name: "BAOSHAN 上海宝山站", country: "CN", cityKey: "SH" },
+    pvg:                   { lat: 31.144, lon: 121.808, name: "SHANGHAI PVG 浦东机场", country: "CN", cityKey: "SH" },
+    lujiazui:              { lat: 31.239, lon: 121.499, name: "SHANGHAI LUJIAZUI 陆家嘴", country: "CN", cityKey: "SH" },
+    bund:                  { lat: 31.240, lon: 121.490, name: "SHANGHAI BUND 外滩", country: "CN", cityKey: "SH" },
+    gubei_hongqiao:        { lat: 31.202, lon: 121.396, name: "GUBEI 古北虹桥", country: "CN", cityKey: "SH" },
+    qibao_ancient:         { lat: 31.155, lon: 121.351, name: "QIBAO 七宝古镇", country: "CN", cityKey: "SH" },
+    century_park:          { lat: 31.216, lon: 121.552, name: "CENTURY PARK 世纪公园", country: "CN", cityKey: "SH" },
+    chuansha_tangzhen:     { lat: 31.196, lon: 121.698, name: "CHUANSHA 川沙唐镇", country: "CN", cityKey: "SH" },
+    qiantan_taikooli:      { lat: 31.152, lon: 121.479, name: "QIANTAN 前滩太古里", country: "CN", cityKey: "SH" },
+    jinshan_north:         { lat: 30.892, lon: 121.095, name: "JINSHAN NORTH 金山北站", country: "CN", cityKey: "SH" },
+    jiashan_south:         { lat: 30.806, lon: 120.922, name: "JIASHAN SOUTH 嘉善南站", country: "CN", cityKey: "SH" },
+    jiaxing_south:         { lat: 30.715, lon: 120.807, name: "JIAXING SOUTH 嘉兴南站", country: "CN", cityKey: "SH" },
+    tongxiang:             { lat: 30.578, lon: 120.525, name: "TONGXIANG 桐乡站", country: "CN", cityKey: "HZ" },
+    haining_west:          { lat: 30.464, lon: 120.415, name: "HAINING WEST 海宁西站", country: "CN", cityKey: "HZ" },
+    linping_south:         { lat: 30.398, lon: 120.301, name: "LINPING SOUTH 临平南站", country: "CN", cityKey: "HZ" },
+    hz_east:               { lat: 30.291, lon: 120.213, name: "HANGZHOU EAST 杭州东站", country: "CN", cityKey: "HZ" },
+    hz_west:               { lat: 30.315, lon: 119.992, name: "HANGZHOU WEST 杭州西站", country: "CN", cityKey: "HZ" },
+    hz_south:              { lat: 30.172, lon: 120.292, name: "HANGZHOU SOUTH 杭州南站", country: "CN", cityKey: "HZ" },
+    hz_hgh:                { lat: 30.230, lon: 120.434, name: "HANGZHOU HGH 萧山机场", country: "CN", cityKey: "HZ" },
+    hz_westlake:           { lat: 30.259, lon: 120.149, name: "HANGZHOU WEST LAKE 西湖", country: "CN", cityKey: "HZ" },
+    hz_hubin_hefang:       { lat: 30.244, lon: 120.166, name: "HANGZHOU HUBIN 湖滨河坊街", country: "CN", cityKey: "HZ" },
+    hz_olympic_lotus:      { lat: 30.228, lon: 120.231, name: "HANGZHOU OLYMPIC 奥体大莲花", country: "CN", cityKey: "HZ" },
+    shaoxing_north:        { lat: 30.115, lon: 120.542, name: "SHAOXING NORTH 绍兴北站", country: "CN", cityKey: "HZ" },
+    shaoxing_east:         { lat: 30.056, lon: 120.838, name: "SHAOXING EAST 绍兴东站", country: "CN", cityKey: "HZ" },
+    yuyao_north:           { lat: 30.107, lon: 121.152, name: "YUYAO NORTH 余姚北站", country: "CN", cityKey: "NB" },
+    nb_hzw_wetland:        { lat: 30.326, lon: 121.148, name: "HANGZHOU BAY WETLAND 湿地公园", country: "CN", cityKey: "NB" },
+    nb_qianwan_fantawild:  { lat: 30.332, lon: 121.218, name: "QIANWAN NEW AREA 前湾新区", country: "CN", cityKey: "NB" },
+    nb_cixi:               { lat: 30.205, lon: 121.266, name: "CIXI 慈溪", country: "CN", cityKey: "NB" },
+    zhuangqiao:            { lat: 29.932, lon: 121.531, name: "ZHUANGQIAO 庄桥站", country: "CN", cityKey: "NB" },
+    nb_station:            { lat: 29.863, lon: 121.537, name: "NINGBO STATION 宁波站", country: "CN", cityKey: "NB" },
+    nb_lishe_ngb:          { lat: 29.827, lon: 121.462, name: "NINGBO NGB 栎社机场", country: "CN", cityKey: "NB" },
+    nb_south_cbd:          { lat: 29.805, lon: 121.548, name: "NINGBO SOUTH CBD 南部商务区", country: "CN", cityKey: "NB" }
+  };
+
+  function getYrdSubGeoCoord(subId, fallbackCityKey = "SH") {
+    if (subId && YRD_SUB_GEO_COORDS[subId]) return YRD_SUB_GEO_COORDS[subId];
+    if (fallbackCityKey === "HZ") return { lat: 30.274, lon: 120.155, name: "HANGZHOU 杭州", country: "CN", cityKey: "HZ" };
+    if (fallbackCityKey === "NB") return { lat: 29.868, lon: 121.544, name: "NINGBO 宁波", country: "CN", cityKey: "NB" };
+    return { lat: 31.230, lon: 121.474, name: "SHANGHAI 上海", country: "CN", cityKey: "SH" };
+  }
+
+  function buildYrdIntercityRoute(fromSubId, toSubId, isCoach, chosenLineCode) {
+    const fromGeo = getYrdSubGeoCoord(fromSubId);
+    const toGeo = getYrdSubGeoCoord(toSubId);
+    const fromK = fromGeo.cityKey || "SH";
+    const toK = toGeo.cityKey || "SH";
+    const isShNbPair = (fromK === "SH" && toK === "NB") || (fromK === "NB" && toK === "SH");
+    const isShHzPair = (fromK === "SH" && toK === "HZ") || (fromK === "HZ" && toK === "SH");
+    const isHzNbPair = (fromK === "HZ" && toK === "NB") || (fromK === "NB" && toK === "HZ");
+    const usesBayBridge =
+      isShNbPair &&
+      (isCoach ||
+        chosenLineCode === "TSJYG" ||
+        fromSubId === "nb_cixi" ||
+        toSubId === "nb_cixi" ||
+        fromSubId === "nb_qianwan_fantawild" ||
+        toSubId === "nb_qianwan_fantawild" ||
+        fromSubId === "nb_hzw_wetland" ||
+        toSubId === "nb_hzw_wetland");
+
+    let viaPoints = [];
+    let midStopNames = [];
+    let lineBadge = "";
+
+    if (usesBayBridge) {
+      const bridgeN = { lat: 30.652, lon: 121.115 };
+      const bridgeMid = { lat: 30.485, lon: 121.132 };
+      const bridgeS = { lat: 30.338, lon: 121.178 };
+      if (fromK === "SH") {
+        viaPoints = [bridgeN, bridgeMid, bridgeS];
+        midStopNames = isCoach ? ["G15 沈海高速", "杭州湾跨海大桥 (36km)", "前湾新区"] : ["嘉兴南", "杭州湾跨海高铁桥", "慈溪"];
+      } else {
+        viaPoints = [bridgeS, bridgeMid, bridgeN];
+        midStopNames = isCoach ? ["前湾新区", "杭州湾跨海大桥 (36km)", "G15 沈海高速"] : ["慈溪", "杭州湾跨海高铁桥", "嘉兴南"];
+      }
+      lineBadge = isCoach ? "🚌 长途客运 • 杭州湾跨海大桥" : "🚄 复兴号高铁 • 通苏嘉甬跨海";
+    } else if (isShNbPair) {
+      const arc = [
+        { lat: 30.715, lon: 120.807 },
+        { lat: 30.291, lon: 120.213 },
+        { lat: 30.115, lon: 120.542 },
+        { lat: 30.107, lon: 121.152 }
+      ];
+      const names = ["嘉兴南", "杭州东", "绍兴北", "余姚北"];
+      viaPoints = fromK === "SH" ? arc : arc.slice().reverse();
+      midStopNames = fromK === "SH" ? names : names.slice().reverse();
+      lineBadge = "🚄 复兴号高铁 • 沪杭甬 CR400BF";
+    } else if (isShHzPair) {
+      const arc = [
+        { lat: 30.806, lon: 120.922 },
+        { lat: 30.715, lon: 120.807 },
+        { lat: 30.464, lon: 120.415 }
+      ];
+      const names = isCoach ? ["G60 沪昆高速", "嘉兴服务区", "临平"] : ["嘉善南", "嘉兴南", "海宁西"];
+      viaPoints = fromK === "SH" ? arc : arc.slice().reverse();
+      midStopNames = fromK === "SH" ? names : names.slice().reverse();
+      lineBadge = isCoach ? "🚌 长途客运 • G60 沪杭高速" : "🚄 复兴号高铁 • 沪杭高铁";
+    } else if (isHzNbPair) {
+      const arc = [
+        { lat: 30.115, lon: 120.542 },
+        { lat: 30.056, lon: 120.838 },
+        { lat: 30.107, lon: 121.152 }
+      ];
+      const names = isCoach ? ["G92 杭甬高速", "绍兴", "余姚/胜陆高架"] : ["绍兴北", "绍兴东", "余姚北"];
+      viaPoints = fromK === "HZ" ? arc : arc.slice().reverse();
+      midStopNames = fromK === "HZ" ? names : names.slice().reverse();
+      lineBadge = isCoach ? "🚌 长途客运 • G92 杭甬高速" : "🚄 复兴号高铁 • 杭甬高铁";
+    } else {
+      lineBadge = isCoach ? "🚌 长途客运 • 长三角城际" : "🚄 复兴号高铁 • 长三角城际";
+    }
+
+    const stops = [fromGeo.name.split(" ").pop() || fromGeo.name, ...midStopNames, toGeo.name.split(" ").pop() || toGeo.name];
+    const routePts = sampleRailRoutePoints(fromGeo, toGeo, 64, { viaPoints });
+    let distanceKm = 0;
+    for (let i = 1; i < routePts.length; i++) {
+      distanceKm += computeGeoDistanceKm(routePts[i - 1].lat, routePts[i - 1].lon, routePts[i].lat, routePts[i].lon);
+    }
+    distanceKm = Math.max(32, Math.round(distanceKm));
+    return { fromGeo, toGeo, routePts, stops, lineBadge, distanceKm, usesBayBridge };
+  }
+
+  // =========================================================================
   // OPEN-WORLD CROSS-BORDER EXPRESS RAIL & REGIONAL/WORLD RAIL MAP ENGINE
   // (3D Station Departure -> Zoom-Out to World/Continental Rail Map -> 3D Station Arrival & Zoom-In!)
   // =========================================================================
   function getRailOperatorLivery(mode, lineBadge, destCountry) {
     const b = String(lineBadge || "").toUpperCase();
     const c = String(destCountry || "").toUpperCase();
+    if (mode === "coach" || mode === "bus" || b.includes("COACH") || b.includes("长途")) {
+      return { name: "长途客运 COACH EXPRESS", body: "#f8fafc", roof: "#ea580c", stripe: "#ea580c", badge: "#ea580c", speedKmh: 100, isCoach: true };
+    }
+    if (b.includes("复兴") || b.includes("FUXING") || b.includes("高铁") || b.includes("HHG") || b.includes("HYG") || b.includes("TSJYG") || c === "CN") {
+      return { name: "复兴号 FUXING CR400BF", body: "#f8fafc", roof: "#d97706", stripe: "#dc2626", badge: "#b91c1c", speedKmh: 350 };
+    }
     if (b.includes("EUROSTAR")) {
       return { name: "EUROSTAR", body: "#1e3a8a", roof: "#facc15", stripe: "#facc15", badge: "#1e3a8a", speedKmh: 300 };
     }
@@ -22932,7 +25039,42 @@
     return { name: "SBB EUROCITY", body: "#f8fafc", roof: "#dc2626", stripe: "#dc2626", badge: "#dc2626", speedKmh: 250 };
   }
 
-  function sampleRailRoutePoints(fromC, toC, steps = 64) {
+  function sampleRailRoutePoints(fromC, toC, steps = 64, opts = null) {
+    // Support multi-waypoint regional corridors (e.g. Hangzhou Bay Cross-Sea Bridge / 沪杭甬 HSR arc!)
+    if (opts && Array.isArray(opts.viaPoints) && opts.viaPoints.length > 0) {
+      const anchors = [fromC, ...opts.viaPoints, toC];
+      const segLens = [];
+      let totalLen = 0;
+      for (let i = 1; i < anchors.length; i++) {
+        const d = Math.hypot(anchors[i].lon - anchors[i - 1].lon, anchors[i].lat - anchors[i - 1].lat) || 0.001;
+        segLens.push(d);
+        totalLen += d;
+      }
+      const pts = [];
+      for (let s = 0; s <= steps; s++) {
+        const targetD = (s / steps) * totalLen;
+        let acc = 0;
+        let segIdx = 0;
+        while (segIdx < segLens.length - 1 && acc + segLens[segIdx] < targetD) {
+          acc += segLens[segIdx];
+          segIdx++;
+        }
+        const u = Math.max(0, Math.min(1, (targetD - acc) / segLens[segIdx]));
+        const p0 = anchors[Math.max(0, segIdx - 1)];
+        const p1 = anchors[segIdx];
+        const p2 = anchors[Math.min(anchors.length - 1, segIdx + 1)];
+        const p3 = anchors[Math.min(anchors.length - 1, segIdx + 2)];
+        const u2 = u * u;
+        const u3 = u2 * u;
+        const catmull = (a, b, c, d) =>
+          0.5 * ((2 * b) + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3);
+        pts.push({
+          lat: catmull(p0.lat, p1.lat, p2.lat, p3.lat),
+          lon: catmull(p0.lon, p1.lon, p2.lon, p3.lon)
+        });
+      }
+      return pts;
+    }
     // Smooth gently curved overland railway corridor between origin & destination cities
     const pts = [];
     let dLon = toC.lon - fromC.lon;
@@ -22956,7 +25098,7 @@
     return pts;
   }
 
-  // Interactive Zooming Continental/World Rail Map Overlay (Zoom-Out a Bit -> Animated Express Train + Railway Track + Stops -> Zoom-In!)
+  // Interactive Zooming Continental/World Rail Map Overlay (Conformal Web Mercator + 205 Natural Earth 50m Countries!)
   function drawOpenWorldGlobalRailMap(ctx, trip, zones, time) {
     const Z = window.ZCR;
     if (!Z || !trip) return;
@@ -22969,6 +25111,8 @@
     const toC = trip.toGeo || getZoneGeoCoord(trip.targetZoneId, zones);
     const routePts = trip.routePts || sampleRailRoutePoints(fromC, toC, 64);
     const liv = trip.livery || getRailOperatorLivery(trip.mode, trip.lineBadge, toC.country);
+    const isCoach = Boolean(trip.isCoachTrip || (liv && liv.isCoach));
+    const isRegionalYrd = Boolean(trip.isRegionalYrd);
     const progress = Math.max(0, Math.min(1, trip.cruiseProgress || 0));
 
     const exactIdx = progress * (routePts.length - 1);
@@ -22977,166 +25121,188 @@
     const curLat = routePts[i0].lat + (routePts[i0 + 1].lat - routePts[i0].lat) * frac;
     const curLon = routePts[i0].lon + (routePts[i0 + 1].lon - routePts[i0].lon) * frac;
 
-    let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+    let minLon = Infinity, maxLon = -Infinity, minMY = Infinity, maxMY = -Infinity;
     for (const pt of routePts) {
+      const my = latToMercDeg(pt.lat);
       if (pt.lon < minLon) minLon = pt.lon;
       if (pt.lon > maxLon) maxLon = pt.lon;
-      if (pt.lat < minLat) minLat = pt.lat;
-      if (pt.lat > maxLat) maxLat = pt.lat;
+      if (my < minMY) minMY = my;
+      if (my > maxMY) maxMY = my;
     }
     const midLon = (minLon + maxLon) * 0.5;
-    const midLat = Math.max(-42, Math.min(62, (minLat + maxLat) * 0.5));
-    const spanLon = Math.max(5.5, maxLon - minLon);
-    const spanLat = Math.max(3.8, maxLat - minLat);
-    // Closer continental/regional rail framing (e.g. ~5.2x for Zürich->Milan Alps, ~4.2x for Zürich->Paris, ~2.3x for Toronto->Vancouver!)
-    const fitScale = Math.max(1.85, Math.min(5.6, Math.min(205 / spanLon, 92 / spanLat)));
+    const midMY = Math.max(-52, Math.min(92, (minMY + maxMY) * 0.5));
+    const spanLon = Math.max(isRegionalYrd ? 2.4 : 6.0, maxLon - minLon);
+    const spanMY = Math.max(isRegionalYrd ? 1.9 : 5.0, maxMY - minMY);
+    // Crisp continental OR regional Yangtze River Delta framing in Conformal Web Mercator!
+    const maxFit = isRegionalYrd ? 18.5 : 7.2;
+    const fitScale = Math.max(1.85, Math.min(maxFit, Math.min((isRegionalYrd ? 140 : 230) / spanLon, (isRegionalYrd ? 66 : 108) / spanMY)));
 
     const zoomOutEase = Math.min(1, progress / 0.22);
     const zoomInEase = Math.min(1, (1 - progress) / 0.22);
     const smoothOut = zoomOutEase * zoomOutEase * (3 - 2 * zoomOutEase);
     const smoothIn = zoomInEase * zoomInEase * (3 - 2 * zoomInEase);
     const env = Math.min(smoothOut, smoothIn);
-    const closeScale = Math.max(fitScale + 1.8, progress < 0.5 ? 6.8 : 7.0);
+    const closeScale = isRegionalYrd
+      ? Math.max(fitScale + 4.5, Math.min(28.0, fitScale * 1.48))
+      : Math.max(fitScale + 1.8, progress < 0.5 ? 7.6 : 8.0);
     const mapScale = closeScale - env * (closeScale - fitScale);
 
-    const anchorLon = progress < 0.5 ? fromC.lon : routePts[routePts.length - 1].lon;
-    const anchorLat = progress < 0.5 ? fromC.lat : routePts[routePts.length - 1].lat;
+    const endPt = routePts[routePts.length - 1];
+    const anchorLon = progress < 0.5 ? routePts[0].lon : endPt.lon;
+    const anchorMY = progress < 0.5 ? latToMercDeg(routePts[0].lat) : latToMercDeg(endPt.lat);
     const camLon = anchorLon + (midLon - anchorLon) * env;
-    const camLat = anchorLat + (midLat - anchorLat) * env;
+    const camMY = anchorMY + (midMY - anchorMY) * env;
 
-    const pxPerDegX = (W / 360) * mapScale;
-    const pxPerDegY = (H / 168) * mapScale;
+    const pxPerDeg = (W / 360) * mapScale;
+    const centerY = H * 0.51;
     const proj = (lat, lon) => ({
-      x: W * 0.5 + (lon - camLon) * pxPerDegX,
-      y: H * 0.51 - (lat - camLat) * pxPerDegY
+      x: W * 0.5 + (lon - camLon) * pxPerDeg,
+      y: centerY - (latToMercDeg(lat) - camMY) * pxPerDeg
     });
 
     ctx.save();
     ctx.globalAlpha = alpha;
 
-    // 1. Crisp Regional Cartographic Ocean & Continental Terrain Backdrop
-    const oceanGrad = ctx.createLinearGradient(0, 0, 0, H);
-    oceanGrad.addColorStop(0, "#0b2948");
-    oceanGrad.addColorStop(0.5, "#0e3a5e");
-    oceanGrad.addColorStop(1, "#09233d");
-    ctx.fillStyle = oceanGrad;
-    ctx.fillRect(0, 0, W, H);
-
-    // Subtle railway-atlas coordinate grid
-    ctx.strokeStyle = "rgba(125, 211, 252, 0.11)";
-    ctx.lineWidth = 1;
-    for (let lat = -60; lat <= 75; lat += 5) {
-      const pL = proj(lat, camLon - 180);
-      if (pL.y >= -10 && pL.y <= H + 10) {
-        ctx.beginPath(); ctx.moveTo(0, pL.y); ctx.lineTo(W, pL.y); ctx.stroke();
-      }
-    }
-    for (let lon = -360; lon <= 540; lon += 10) {
-      const pT = proj(80, lon);
-      if (pT.x >= -10 && pT.x <= W + 10) {
-        ctx.beginPath(); ctx.moveTo(pT.x, 0); ctx.lineTo(pT.x, H); ctx.stroke();
-      }
-    }
-
-    // 2. Continents & Alpine Landmasses
-    ctx.fillStyle = "#265941";
-    ctx.strokeStyle = "#86efac";
-    ctx.lineWidth = 1.25;
-    for (const wrapOff of [-360, 0, 360]) {
-      for (const poly of WORLD_CONTINENT_POLYS) {
-        ctx.beginPath();
-        for (let k = 0; k < poly.length; k++) {
-          const pt = proj(poly[k][1], poly[k][0] + wrapOff);
-          if (k === 0) ctx.moveTo(pt.x, pt.y);
-          else ctx.lineTo(pt.x, pt.y);
-        }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      }
-    }
-
-    // Alpine Snow-Ridge Highlight across Swiss/Italian/Austrian Alps when viewing Europe!
-    const alpC = proj(46.55, 8.8);
-    if (alpC.x > -240 && alpC.x < W + 240 && alpC.y > -160 && alpC.y < H + 160) {
-      ctx.save();
-      ctx.fillStyle = "rgba(226, 232, 240, 0.22)";
-      ctx.beginPath();
-      ctx.ellipse(alpC.x, alpC.y, 4.6 * pxPerDegX, 1.15 * pxPerDegY, -0.14, 0, Math.PI * 2);
-      ctx.fill();
-      if (mapScale >= 3.2) {
-        Z.drawCrispText(ctx, "🏔️ ALPS / GOTTHARD CORRIDOR", alpC.x, alpC.y + 4, {
-          size: 10.5, align: "center", color: "rgba(241, 245, 249, 0.72)", outline: null
-        });
-      }
-      ctx.restore();
-    }
-
-    // 3. Nearby Regional Cities & De-Overlapped Labels on the Rail Atlas
     const placedLabels = [];
     const reserveBox = (lx, ly, lw, lh) => {
-      for (const b of placedLabels) {
+      for (let i = 0; i < placedLabels.length; i++) {
+        const b = placedLabels[i];
         if (Math.abs(lx - b.x) < (lw + b.w) * 0.5 && Math.abs(ly - b.y) < (lh + b.h) * 0.5) return false;
       }
       placedLabels.push({ x: lx, y: ly, w: lw, h: lh });
       return true;
     };
     const pStart = proj(routePts[0].lat, routePts[0].lon);
-    const pEnd = proj(routePts[routePts.length - 1].lat, routePts[routePts.length - 1].lon);
-    // Reserve origin & destination station pin boxes + Alpine banner box first so background cities never overlap them!
-    reserveBox(pStart.x, pStart.y > 125 ? pStart.y - 25 : pStart.y + 27, 178, 36);
-    reserveBox(pEnd.x, pEnd.y > 125 ? pEnd.y - 25 : pEnd.y + 27, 178, 36);
-    if (alpC.x > -240 && alpC.x < W + 240 && alpC.y > -160 && alpC.y < H + 160) {
+    const pEnd = proj(endPt.lat, endPt.lon);
+    const startRailBelow = pStart.y < 125 || (pStart.y > pEnd.y + 18 && pStart.y < H - 108);
+    const endRailBelow = pEnd.y < 125 || (pEnd.y > pStart.y + 18 && pEnd.y < H - 108);
+    reserveBox(pStart.x, startRailBelow ? pStart.y + 27 : pStart.y - 25, 186, 38);
+    reserveBox(pEnd.x, endRailBelow ? pEnd.y + 27 : pEnd.y - 25, 186, 38);
+
+    const alpC = proj(46.55, 8.8);
+    if (alpC.x > -240 && alpC.x < W + 240 && alpC.y > -160 && alpC.y < H + 160 && mapScale >= 3.2) {
       reserveBox(alpC.x, alpC.y + 4, 210, 26);
     }
 
+    // 1-2. Conformal Web Mercator Continental Rail Atlas Base (205 Countries + 77 Lakes + National Borders!)
+    drawWorldAtlasBaseLayer(ctx, {
+      W, H, camLon, camMY, pxPerDeg, mapScale,
+      originCountry: fromC.country,
+      destCountry: toC.country,
+      isRail: true,
+      reserveBox
+    });
+
+    // Regional Yangtze River Delta Coastal & Bay Callouts when zooming across Shanghai ↔ Hangzhou ↔ Ningbo!
+    if (isRegionalYrd) {
+      const yrdWaterTags = [
+        { txt: "🌊 HANGZHOU BAY • 杭州湾", lat: 30.50, lon: 121.38, col: "rgba(186, 230, 253, 0.88)" },
+        { txt: "EAST CHINA SEA • 东海", lat: 30.85, lon: 122.75, col: "rgba(147, 197, 253, 0.78)" },
+        { txt: "崇明岛 CHONGMING", lat: 31.66, lon: 121.48, col: "rgba(254, 240, 138, 0.85)" }
+      ];
+      for (const yt of yrdWaterTags) {
+        const pt = proj(yt.lat, yt.lon);
+        if (pt.x > 60 && pt.x < W - 60 && pt.y > 88 && pt.y < H - 72 && reserveBox(pt.x, pt.y, 165, 20)) {
+          Z.drawCrispText(ctx, yt.txt, pt.x, pt.y, {
+            size: 10.5, align: "center", color: yt.col, outline: "rgba(4, 15, 30, 0.82)", outlineWidth: 2.2
+          });
+        }
+      }
+      const yrdCityAnchors = [
+        { txt: "上海 SHANGHAI", lat: 31.23, lon: 121.48 },
+        { txt: "杭州 HANGZHOU", lat: 30.26, lon: 120.16 },
+        { txt: "宁波 NINGBO", lat: 29.87, lon: 121.55 }
+      ];
+      for (const yc of yrdCityAnchors) {
+        const pt = proj(yc.lat, yc.lon);
+        if (pt.x < 40 || pt.x > W - 40 || pt.y < 86 || pt.y > H - 72) continue;
+        ctx.fillStyle = "rgba(254, 240, 138, 0.78)";
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, 3.6, 0, Math.PI * 2); ctx.fill();
+        if (reserveBox(pt.x, pt.y - 12, 118, 20)) {
+          Z.drawCrispText(ctx, yc.txt, pt.x, pt.y - 8, {
+            size: 10.2, align: "center", color: "#fef08a", outline: "rgba(4, 15, 30, 0.88)", outlineWidth: 2.2
+          });
+        }
+      }
+    }
+
+    // Alpine Snow-Ridge Highlight across Swiss/Italian/Austrian Alps when viewing Europe!
+    if (alpC.x > -240 && alpC.x < W + 240 && alpC.y > -160 && alpC.y < H + 160) {
+      ctx.save();
+      ctx.fillStyle = "rgba(226, 232, 240, 0.16)";
+      ctx.beginPath();
+      ctx.ellipse(alpC.x, alpC.y, 4.2 * pxPerDeg, 1.55 * pxPerDeg, -0.14, 0, Math.PI * 2);
+      ctx.fill();
+      if (mapScale >= 3.2) {
+        Z.drawCrispText(ctx, "🏔️ ALPS / GOTTHARD CORRIDOR", alpC.x, alpC.y + 4, {
+          size: 10.2, align: "center", color: "rgba(241, 245, 249, 0.78)", outline: "rgba(4, 15, 30, 0.75)", outlineWidth: 2
+        });
+      }
+      ctx.restore();
+    }
+
+    // 3. Nearby Regional Cities & De-Overlapped Labels on the Rail Atlas
+    const baseWrap = Math.round(camLon / 360) * 360;
     for (const ap of Object.values(WORLD_AIRPORT_COORDS)) {
       if (ap.name === fromC.name || ap.name === toC.name) continue;
-      for (const wrapOff of [-360, 0, 360]) {
-        const pAp = proj(ap.lat, ap.lon + wrapOff);
+      if (isRegionalYrd && (ap.name === "SHANGHAI" || ap.name === "HANGZHOU" || ap.name === "NINGBO")) continue;
+      for (const dWrap of [-360, 0, 360]) {
+        const pAp = proj(ap.lat, ap.lon + baseWrap + dWrap);
         if (pAp.x < 30 || pAp.x > W - 30 || pAp.y < 84 || pAp.y > H - 72) continue;
-        ctx.fillStyle = "rgba(226, 232, 240, 0.55)";
+        ctx.fillStyle = "rgba(226, 232, 240, 0.58)";
         ctx.beginPath(); ctx.arc(pAp.x, pAp.y, 2.8, 0, Math.PI * 2); ctx.fill();
         if (mapScale >= 2.6) {
           const estW = Math.max(58, ap.name.length * 6.4 + 14);
           if (reserveBox(pAp.x, pAp.y - 10, estW, 18)) {
-            Z.drawCrispText(ctx, ap.name, pAp.x, pAp.y - 7, { size: 9.5, align: "center", color: "rgba(226, 232, 240, 0.72)", outline: null });
+            Z.drawCrispText(ctx, ap.name, pAp.x, pAp.y - 7, { size: 9.5, align: "center", color: "rgba(226, 232, 240, 0.78)", outline: "rgba(4, 15, 30, 0.8)", outlineWidth: 2 });
           }
         }
       }
     }
 
-    // 4. Authentic Railway Track Bed (Ballast + Cross-Tie Sleepers + Steel Rails!)
+    // 4. Authentic Railway Track Bed (Ballast + Sleepers + Steel Rails) OR Expressway / Cross-Sea Bridge Deck for Long-Distance Coach!
     ctx.save();
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.strokeStyle = "#334155";
-    ctx.lineWidth = 10;
     ctx.beginPath();
     for (let i = 0; i < routePts.length; i++) {
       const pR = proj(routePts[i].lat, routePts[i].lon);
       if (i === 0) ctx.moveTo(pR.x, pR.y);
       else ctx.lineTo(pR.x, pR.y);
     }
-    ctx.stroke();
-
-    // Cross-tie sleepers along track
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.lineWidth = 7.5;
-    ctx.setLineDash([2.5, 7]);
-    ctx.stroke();
-
-    // Twin Steel Rail Core
-    ctx.setLineDash([]);
-    ctx.strokeStyle = "#94a3b8";
-    ctx.lineWidth = 2.6;
-    ctx.stroke();
+    if (isCoach) {
+      ctx.strokeStyle = "#15803d";
+      ctx.lineWidth = 11.5;
+      ctx.stroke();
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 7.8;
+      ctx.stroke();
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([7, 5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    } else {
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 10;
+      ctx.stroke();
+      // Cross-tie sleepers along track
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 7.5;
+      ctx.setLineDash([2.5, 7]);
+      ctx.stroke();
+      // Twin Steel Rail Core
+      ctx.setLineDash([]);
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+    }
     ctx.restore();
 
-    // 5. Electrified Completed Rail Trail behind the Express Train!
+    // 5. Electrified Completed Rail / Expressway Trail behind the Express Train or Coach!
     if (progress > 0.005) {
       ctx.save();
-      ctx.strokeStyle = liv.badge || "#dc2626";
+      ctx.strokeStyle = isCoach ? "#ea580c" : liv.badge || "#dc2626";
       ctx.lineWidth = 5.0;
       ctx.lineCap = "round";
       ctx.beginPath();
@@ -23180,9 +25346,9 @@
       }
     });
 
-    // 7. Origin & Destination Railway Station Pins
+    // 7. Origin & Destination Station / Coach Terminal Pins
     const pulseR = 11 + Math.sin((time || 0) * 0.008) * 3.2;
-    const drawRailPin = (pt, cityName, col, icon) => {
+    const drawRailPin = (pt, cityName, col, icon, preferBelow) => {
       ctx.strokeStyle = col;
       ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.arc(pt.x, pt.y, pulseR, 0, Math.PI * 2); ctx.stroke();
@@ -23190,17 +25356,19 @@
       ctx.beginPath(); ctx.arc(pt.x, pt.y, 5.8, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#ffffff";
       ctx.beginPath(); ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2); ctx.fill();
-      const lbl = `${icon} ${cityName} STATION`;
-      const bw = Math.max(118, lbl.length * 7.1 + 18);
+      const hasSuffix = /STATION|TERMINAL|AIRPORT|站|机场|新区|公园/i.test(cityName);
+      const suffix = hasSuffix ? "" : isCoach ? " COACH" : " STATION";
+      const lbl = `${icon} ${cityName}${suffix}`;
+      const bw = Math.max(122, lbl.length * 7.4 + 20);
       const bx = Math.max(12, Math.min(W - bw - 12, pt.x - bw * 0.5));
-      const by = pt.y > 125 ? pt.y - 36 : pt.y + 16;
-      Z.drawRoundedBox(ctx, bx, by, bw, 22, 6, "rgba(9, 13, 22, 0.88)", col, 1.6);
-      Z.drawCrispText(ctx, lbl, bx + bw * 0.5, by + 15, { size: 11, align: "center", color: "#ffffff", outline: null });
+      const by = preferBelow ? Math.min(H - 86, pt.y + 16) : Math.max(76, pt.y - 36);
+      Z.drawRoundedBox(ctx, bx, by, bw, 22, 6, "rgba(9, 13, 22, 0.90)", col, 1.6);
+      Z.drawCrispText(ctx, lbl, bx + bw * 0.5, by + 15, { size: 11, align: "center", color: "#ffffff", outline: null, maxWidth: bw - 10 });
     };
-    drawRailPin(pStart, fromC.name, "#38bdf8", "🚉");
-    drawRailPin(pEnd, toC.name, "#4ade80", "🏁");
+    drawRailPin(pStart, fromC.name, "#38bdf8", isCoach ? "🚌" : "🚉", startRailBelow);
+    drawRailPin(pEnd, toC.name, "#4ade80", "🏁", endRailBelow);
 
-    // 8. Top-Down Articulated High-Speed Express Train Gliding Along the Track Tangent!
+    // 8. Top-Down Express Train OR Orange-White Long-Distance Highway Coach Gliding Along the Route Tangent!
     const pNow = proj(curLat, curLon);
     const nextIdx = Math.min(routePts.length - 1, i0 + 1);
     const pAhead = proj(routePts[nextIdx].lat, routePts[nextIdx].lon);
@@ -23208,67 +25376,91 @@
     ctx.save();
     ctx.translate(pNow.x, pNow.y);
     ctx.rotate(hdg);
-    // Warm Dual Headlight Beam Cone ahead on the rails
+    // Warm Dual Headlight Beam Cone ahead on the corridor
     ctx.fillStyle = "rgba(254, 240, 138, 0.34)";
     ctx.beginPath();
-    ctx.moveTo(22, -3);
-    ctx.lineTo(64, -14);
-    ctx.lineTo(64, 14);
-    ctx.lineTo(22, 3);
+    ctx.moveTo(isCoach ? 15 : 22, -3);
+    ctx.lineTo(isCoach ? 52 : 64, -13);
+    ctx.lineTo(isCoach ? 52 : 64, 13);
+    ctx.lineTo(isCoach ? 15 : 22, 3);
     ctx.closePath();
     ctx.fill();
-    // 3 Articulated High-Speed Coaches (Rear, Mid, Aerodynamic Nose!)
-    const cars = [-26, -7, 12];
-    for (let ci = 0; ci < cars.length; ci++) {
-      const cx = cars[ci];
-      ctx.fillStyle = liv.body;
+    if (isCoach) {
+      ctx.fillStyle = "#f8fafc";
       ctx.strokeStyle = "#090d16";
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      if (ci === 2) {
-        ctx.moveTo(cx - 8, -5.2);
-        ctx.lineTo(cx + 6, -5.2);
-        ctx.quadraticCurveTo(cx + 15, 0, cx + 6, 5.2);
-        ctx.lineTo(cx - 8, 5.2);
-        ctx.closePath();
-      } else {
-        ctx.roundRect(cx - 8, -5.2, 16, 10.4, 2.5);
-      }
+      ctx.roundRect(-16, -6.2, 32, 12.4, 3.6);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = liv.stripe;
-      ctx.fillRect(cx - 6.5, -1.6, ci === 2 ? 12 : 13, 3.2);
+      ctx.fillStyle = "#ea580c";
+      ctx.fillRect(-14, -5.6, 26, 2.2);
+      ctx.fillRect(-14, 3.4, 26, 2.2);
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillRect(-7, -3.0, 9, 6.0);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(10.5, -4.6, 4.2, 9.2);
+    } else {
+      // 3 Articulated High-Speed Coaches (Rear, Mid, Aerodynamic Nose!)
+      const cars = [-26, -7, 12];
+      for (let ci = 0; ci < cars.length; ci++) {
+        const cx = cars[ci];
+        ctx.fillStyle = liv.body;
+        ctx.strokeStyle = "#090d16";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        if (ci === 2) {
+          ctx.moveTo(cx - 8, -5.2);
+          ctx.lineTo(cx + 6, -5.2);
+          ctx.quadraticCurveTo(cx + 15, 0, cx + 6, 5.2);
+          ctx.lineTo(cx - 8, 5.2);
+          ctx.closePath();
+        } else {
+          ctx.roundRect(cx - 8, -5.2, 16, 10.4, 2.5);
+        }
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = liv.stripe;
+        ctx.fillRect(cx - 6.5, -1.6, ci === 2 ? 12 : 13, 3.2);
+      }
+      // Cockpit Windshield
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(18, -3.5, 4, 7);
     }
-    // Cockpit Windshield
-    ctx.fillStyle = "#0f172a";
-    ctx.fillRect(18, -3.5, 4, 7);
     ctx.restore();
 
-    // 9. Sleek Rail Telemetry Top & Bottom Glass Panels
+    // 9. Sleek Rail / Coach Telemetry Top & Bottom Glass Panels
     const distKm = trip.distanceKm || computeGeoDistanceKm(fromC.lat, fromC.lon, toC.lat, toC.lon);
     const curSpd = Math.round((liv.speedKmh || 250) * Math.min(1, 0.35 + Math.sin(progress * Math.PI) * 0.85));
-    const phaseTxt =
-      trip.phase === "depart"
-        ? `🚉 DEPARTING ${fromC.name} CENTRAL STATION • ACCELERATING`
+    const phaseTxt = isCoach
+      ? trip.phase === "depart"
+        ? `🚌 DEPARTING ${fromC.name} • ENTERING EXPRESSWAY`
         : trip.phase === "arrive"
-        ? `🏁 APPROACHING ${toC.name} CENTRAL STATION • BRAKING`
-        : `🚄 ${curSpd} KM/H  •  PASSING: ${currentStopLabel}`;
+        ? `🏁 APPROACHING ${toC.name} • EXITING EXPRESSWAY`
+        : `🚌 ${curSpd} KM/H  •  PASSING: ${currentStopLabel}`
+      : trip.phase === "depart"
+      ? `🚉 DEPARTING ${fromC.name} • ACCELERATING`
+      : trip.phase === "arrive"
+      ? `🏁 APPROACHING ${toC.name} • BRAKING`
+      : `🚄 ${curSpd} KM/H  •  PASSING: ${currentStopLabel}`;
 
-    Z.drawRoundedBox(ctx, 20, 14, W - 40, 52, 11, "rgba(9, 13, 22, 0.88)", liv.badge, 2.2);
+    Z.drawRoundedBox(ctx, 20, 14, W - 40, 52, 11, "rgba(9, 13, 22, 0.90)", liv.badge, 2.2);
     Z.drawRoundedBox(ctx, 30, 23, 224, 34, 7, liv.badge, "#ffffff", 1.2);
     const badgeShort = String(trip.lineBadge || liv.name).split("•")[0].trim();
-    Z.drawCrispText(ctx, badgeShort.includes("🚄") || badgeShort.includes("🚅") || badgeShort.includes("🚆") ? badgeShort : `🚆 ${badgeShort}`, 142, 45, {
+    const hasLeadingIcon = /🚄|🚅|🚆|🚌/.test(badgeShort);
+    Z.drawCrispText(ctx, hasLeadingIcon ? badgeShort : `${isCoach ? "🚌" : "🚆"} ${badgeShort}`, 142, 45, {
       size: 11, align: "center", color: "#ffffff", outline: null, maxWidth: 208
     });
-    Z.drawCrispText(ctx, `${fromC.name}   ➔   ${toC.name}   •   ${distKm.toLocaleString()} KM RAIL`, W * 0.5 + 62, 37, {
-      size: 16, align: "center", color: "#fde047", outline: "#090d16", outlineWidth: 3, maxWidth: 940
+    const modeSuffix = isCoach ? "KM COACH" : "KM RAIL";
+    Z.drawCrispText(ctx, `${fromC.name}   ➔   ${toC.name}   •   ${distKm.toLocaleString()} ${modeSuffix}`, W * 0.5 + 62, 37, {
+      size: 15.5, align: "center", color: "#fde047", outline: "#090d16", outlineWidth: 3, maxWidth: 940
     });
     Z.drawCrispText(ctx, phaseTxt, W * 0.5 + 62, 57, {
       size: 11.5, align: "center", color: "#bae6fd", outline: null, maxWidth: 940
     });
 
     // Bottom Progress Bar & [SPACE] Fast Arrive Hint (clean gap between % and button!)
-    Z.drawRoundedBox(ctx, 180, H - 56, W - 360, 40, 10, "rgba(9, 13, 22, 0.88)", "#facc15", 1.8);
+    Z.drawRoundedBox(ctx, 180, H - 56, W - 360, 40, 10, "rgba(9, 13, 22, 0.90)", "#facc15", 1.8);
     const barX = 204;
     const barW = W - 640;
     Z.drawRoundedBox(ctx, barX, H - 41, barW, 11, 5, "#1e293b", "#475569", 1);
@@ -23382,6 +25574,7 @@
     buildOpenWorldRouteWaypoints,
     getCityRealBuildingHeightProfile,
     getDistrictCityBlocks,
+    getWorldCityInfillInfo,
     getCountrysideBuildingBlocks,
     getOpenWorldShopDoors,
     getCellStreetObstacles,
@@ -23396,13 +25589,22 @@
     getMountainInfoForZone,
     getCountrysideMountainPlacements,
     pushOpenWorldRenderables,
+    getDecodedMinimapGeo,
+    YRD_CITY_MINIMAP_META,
+    getYrdActiveCityKey,
     drawOpenWorldMinimap,
     WORLD_AIRPORT_COORDS,
+    latToMercDeg,
+    getDecodedWorldAtlas,
+    isPointInCountryPolygon,
     getZoneGeoCoord,
     computeGeoDistanceKm,
     sampleGreatCircleRoute,
     drawIsoFlyingAirliner3D,
     drawOpenWorldGlobalFlightMap,
+    YRD_SUB_GEO_COORDS,
+    getYrdSubGeoCoord,
+    buildYrdIntercityRoute,
     getRailOperatorLivery,
     sampleRailRoutePoints,
     drawOpenWorldGlobalRailMap,

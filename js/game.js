@@ -511,24 +511,211 @@
     toggleOverlayModal("stats");
   });
 
-  // Live Mouse Tracking & Right-Click Cancel for Hero Skill Targeting!
+  function mapMinimapPointToWorld(mx, my) {
+    const mr = game && game._minimapMapRect;
+    if (!mr || mx < mr.x || mx > mr.x + mr.w || my < mr.y || my > mr.y + mr.h) return null;
+    const uRaw = (mx - mr.x) / Math.max(1, mr.w);
+    const vRaw = (my - mr.y) / Math.max(1, mr.h);
+    if (mr.yrdCity && Number.isFinite(mr.viewMinX) && Number.isFinite(mr.viewMaxX) && Number.isFinite(mr.viewMinZ) && Number.isFinite(mr.viewMaxZ)) {
+      const wx = mr.viewMinX + uRaw * (mr.viewMaxX - mr.viewMinX);
+      const wz = mr.viewMinZ + vRaw * (mr.viewMaxZ - mr.viewMinZ);
+      return {
+        wx: Math.max(120, Math.min(mr.worldW - 120, wx)),
+        wz: Math.max(120, Math.min(mr.worldH - 120, wz))
+      };
+    }
+    const u = mr.isShanghai ? (uRaw - 0.05) / 0.90 : mr.isMultiCity ? (uRaw - 0.04) / 0.92 : uRaw;
+    const v = mr.isShanghai ? (vRaw - 0.09) / 0.86 : mr.isMultiCity ? (vRaw - 0.06) / 0.88 : vRaw;
+    return {
+      wx: Math.max(120, Math.min(mr.worldW - 120, u * mr.worldW)),
+      wz: Math.max(120, Math.min(mr.worldH - 120, v * mr.worldH))
+    };
+  }
+
+  function clampMapPan(panX, panZ) {
+    if (!game || !game.player) return { x: 0, z: 0 };
+    const p = game.player;
+    const zone = getActiveZone();
+    if (game.openWorldMode && !isSpecialArenaOpenWorld()) {
+      const wW = getCurOpenWorldW();
+      const wH = getCurOpenWorldH();
+      const tx = Math.max(120, Math.min(wW - 120, p.x + panX));
+      const tz = Math.max(120, Math.min(wH - 120, p.z + panZ));
+      return { x: tx - p.x, z: tz - p.z };
+    }
+    const maxW = zone ? zone.width : VIEW_W;
+    const tx = Math.max(160, Math.min(Math.max(160, maxW - 160), p.x + panX));
+    const tz = Math.max(440, Math.min(640, p.z + panZ));
+    return { x: tx - p.x, z: tz - p.z };
+  }
+
+  function recenterMap(instant = false) {
+    if (!game) return;
+    game.mapPanDragging = false;
+    game.mapPanMinimapDrag = false;
+    if (instant) {
+      game.mapPanX = 0;
+      game.mapPanZ = 0;
+      game.mapPanReturning = false;
+    } else {
+      game.mapPanReturning = true;
+    }
+  }
+
+  function panMapBy(dxWorld, dzWorld) {
+    if (!game || !game.player) return { x: 0, z: 0 };
+    game.mapPanReturning = false;
+    const cl = clampMapPan((game.mapPanX || 0) + (dxWorld || 0), (game.mapPanZ || 0) + (dzWorld || 0));
+    game.mapPanX = cl.x;
+    game.mapPanZ = cl.z;
+    return cl;
+  }
+
+  // Live Mouse Tracking, Click-and-Drag 1-to-1 Map Panning & Minimap Scrubbing!
+  canvas.addEventListener("mousedown", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect || !rect.width || !rect.height) return;
+    const mx = ((e.clientX - rect.left) / rect.width) * VIEW_W;
+    const my = ((e.clientY - rect.top) / rect.height) * VIEW_H;
+    game.mouse.screenX = mx;
+    game.mouse.screenY = my;
+    game.mouse.active = true;
+    if (game.mode !== "street" || !game.player || (game.player.resurrectTimer || 0) > 0) return;
+    if (game.openWorldRegaFlight || game.openWorldAirFlight || game.openWorldRailTrip || game.openWorldExpressRide) return;
+    if (my <= 128) return;
+    // Skip interactive HUD pills (zoom, recenter, minimap header toggle)
+    if (game._zoomHudRects) {
+      const zr = game._zoomHudRects;
+      for (const key of ["minus", "reset", "plus", "recenter"]) {
+        const b = zr[key];
+        if (b && mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h) return;
+      }
+    }
+    if (game._cameraToggleRect) {
+      const cr = game._cameraToggleRect;
+      if (mx >= cr.x && mx <= cr.x + cr.w && my >= cr.y && my <= cr.y + cr.h) return;
+    }
+    // Minimap Click/Drag -> Jump & Pan Camera Across the Entire Open World!
+    const mmWorld = mapMinimapPointToWorld(mx, my);
+    if (mmWorld) {
+      game.mapPanMinimapDrag = true;
+      game.mapPanMoved = true;
+      game.mapPanReturning = false;
+      game.clickMoveTarget = null;
+      const cl = clampMapPan(mmWorld.wx - game.player.x, mmWorld.wz - game.player.z);
+      game.mapPanX = cl.x;
+      game.mapPanZ = cl.z;
+      if (canvas.style) canvas.style.cursor = "grabbing";
+      return;
+    }
+    if (e.button === 0 || e.button === 1 || e.button === 2) {
+      game.mapPanDragging = true;
+      game.mapPanMoved = false;
+      game.mapPanStartMx = mx;
+      game.mapPanStartMy = my;
+      game.mapPanStartPanX = game.mapPanX || 0;
+      game.mapPanStartPanZ = game.mapPanZ || 0;
+      game.mapPanStartCamX = Number.isFinite(game.isoCamX) ? game.isoCamX : game.player.x;
+      game.mapPanStartCamZ = Number.isFinite(game.isoCamZ) ? game.isoCamZ : game.player.z;
+    }
+  });
+
   canvas.addEventListener("mousemove", (e) => {
     const rect = canvas.getBoundingClientRect();
     if (!rect || !rect.width || !rect.height) return;
-    game.mouse.screenX = ((e.clientX - rect.left) / rect.width) * VIEW_W;
-    game.mouse.screenY = ((e.clientY - rect.top) / rect.height) * VIEW_H;
+    const mx = ((e.clientX - rect.left) / rect.width) * VIEW_W;
+    const my = ((e.clientY - rect.top) / rect.height) * VIEW_H;
+    game.mouse.screenX = mx;
+    game.mouse.screenY = my;
     game.mouse.active = true;
+
+    if (game.mapPanMinimapDrag && game.mode === "street" && game.player) {
+      const mmWorld = mapMinimapPointToWorld(mx, my);
+      if (mmWorld) {
+        const cl = clampMapPan(mmWorld.wx - game.player.x, mmWorld.wz - game.player.z);
+        game.mapPanX = cl.x;
+        game.mapPanZ = cl.z;
+      }
+      return;
+    }
+
+    if (game.mapPanDragging && game.mode === "street" && game.player) {
+      const dMx = mx - (game.mapPanStartMx || mx);
+      const dMy = my - (game.mapPanStartMy || my);
+      if (!game.mapPanMoved && Math.hypot(dMx, dMy) > 6) {
+        game.mapPanMoved = true;
+        game.mapPanReturning = false;
+        game.clickMoveTarget = null;
+        if (canvas.style) canvas.style.cursor = "grabbing";
+      }
+      if (game.mapPanMoved) {
+        const curZ = typeof game.cameraZoom === "number" ? Math.max(0.36, Math.min(2.1, game.cameraZoom)) : 1.0;
+        const sZmx = VIEW_W * 0.5 + (game.mapPanStartMx - VIEW_W * 0.5) / curZ;
+        const sZmy = VIEW_H * 0.5 + (game.mapPanStartMy - VIEW_H * 0.5) / curZ;
+        const cZmx = VIEW_W * 0.5 + (mx - VIEW_W * 0.5) / curZ;
+        const cZmy = VIEW_H * 0.5 + (my - VIEW_H * 0.5) / curZ;
+        let dwx, dwz;
+        if (unprojectIso) {
+          const w0 = unprojectIso(sZmx, sZmy, game.mapPanStartCamX, game.mapPanStartCamZ, 0);
+          const w1 = unprojectIso(cZmx, cZmy, game.mapPanStartCamX, game.mapPanStartCamZ, 0);
+          dwx = w0.wx - w1.wx;
+          dwz = w0.wz - w1.wz;
+        } else {
+          dwx = (game.mapPanStartMx - mx) / curZ;
+          dwz = (game.mapPanStartMy - my) / curZ;
+        }
+        const cl = clampMapPan((game.mapPanStartPanX || 0) + dwx, (game.mapPanStartPanZ || 0) + dwz);
+        game.mapPanX = cl.x;
+        game.mapPanZ = cl.z;
+      }
+    }
   });
 
+  function endMapPanDrag() {
+    if (!game) return;
+    if (game.mapPanMoved || game.mapPanMinimapDrag) {
+      game._suppressNextClick = true;
+    }
+    game.mapPanDragging = false;
+    game.mapPanMinimapDrag = false;
+    game.mapPanMoved = false;
+    if (canvas && canvas.style) canvas.style.cursor = "";
+  }
+  window.addEventListener("mouseup", endMapPanDrag);
+  canvas.addEventListener("mouseleave", endMapPanDrag);
+
+  const USER_ZOOM_MIN = 0.42;
+  const USER_ZOOM_MAX = 2.1;
+  function adjustUserZoom(val, isAbsolute = false, snapDefault = false) {
+    if (!game) return 1.0;
+    const cur = typeof game.userZoomTarget === "number" ? game.userZoomTarget : 1.0;
+    let next = isAbsolute ? Number(val) : cur * Number(val);
+    if (!Number.isFinite(next)) next = 1.0;
+    next = Math.max(USER_ZOOM_MIN, Math.min(USER_ZOOM_MAX, next));
+    if (snapDefault && Math.abs(next - 1.0) < 0.045) next = 1.0;
+    game.userZoomTarget = Number(next.toFixed(3));
+    game.zoomHudFlash = 75;
+    return game.userZoomTarget;
+  }
+
   canvas.addEventListener("wheel", (e) => {
-    if (game.mode !== "transit_menu" || !game.transitState) return;
-    const cityZones = getZonesInSelectedGroup();
-    if (!cityZones || cityZones.length <= 1) return;
-    e.preventDefault();
-    const dir = e.deltaY >= 0 ? 1 : -1;
-    game.transitState.zoneRow = Math.max(0, Math.min(cityZones.length - 1, (game.transitState.zoneRow || 0) + dir));
-    syncValidTransitMode();
-    audio.sfxCursor();
+    if (game.mode === "transit_menu" && game.transitState) {
+      const cityZones = getZonesInSelectedGroup();
+      if (!cityZones || cityZones.length <= 1) return;
+      e.preventDefault();
+      const dir = e.deltaY >= 0 ? 1 : -1;
+      game.transitState.zoneRow = Math.max(0, Math.min(cityZones.length - 1, (game.transitState.zoneRow || 0) + dir));
+      syncValidTransitMode();
+      audio.sfxCursor();
+      return;
+    }
+    if (game.mode === "street") {
+      // Smooth interactive zoom-in (up to 1.75x detail view) & zoom-out (down to 0.42x panoramic cityscape) via wheel or trackpad pinch!
+      e.preventDefault();
+      const clampedDelta = Math.max(-140, Math.min(140, e.deltaY || 0));
+      const factor = Math.exp(-clampedDelta * (e.ctrlKey ? 0.0085 : 0.0016));
+      adjustUserZoom(factor, false, false);
+    }
   }, { passive: false });
 
   // Mouse Click Support across Screens!
@@ -802,6 +989,35 @@
     }
 
     if (game.mode === "street") {
+      if (game._suppressNextClick) {
+        game._suppressNextClick = false;
+        return;
+      }
+      // Clickable Interactive Camera Zoom & Map Recenter Control Pill (Bottom-Left: [-] / 100% / [+] / [⌖ CENTER]!)
+      if (game._zoomHudRects) {
+        const zr = game._zoomHudRects;
+        if (mx >= zr.minus.x && mx <= zr.minus.x + zr.minus.w && my >= zr.minus.y && my <= zr.minus.y + zr.minus.h) {
+          adjustUserZoom(1 / 1.18, false, true);
+          audio.sfxCursor();
+          return;
+        }
+        if (mx >= zr.plus.x && mx <= zr.plus.x + zr.plus.w && my >= zr.plus.y && my <= zr.plus.y + zr.plus.h) {
+          adjustUserZoom(1.18, false, true);
+          audio.sfxCursor();
+          return;
+        }
+        if (mx >= zr.reset.x && mx <= zr.reset.x + zr.reset.w && my >= zr.reset.y && my <= zr.reset.y + zr.reset.h) {
+          adjustUserZoom(1.0, true, false);
+          recenterMap(false);
+          audio.sfxCursor();
+          return;
+        }
+        if (zr.recenter && mx >= zr.recenter.x && mx <= zr.recenter.x + zr.recenter.w && my >= zr.recenter.y && my <= zr.recenter.y + zr.recenter.h) {
+          recenterMap(false);
+          audio.sfxCursor();
+          return;
+        }
+      }
       if (game.player && (game.player.resurrectTimer || 0) > 0) return;
       const activeSkills = (game.player && game.player.heroSkills) || HERO_SKILLS;
       if (my >= 9 && my <= 55) {
@@ -836,6 +1052,9 @@
           return;
         }
       }
+      const clickZoom = typeof game.cameraZoom === "number" ? Math.max(0.36, Math.min(1.85, game.cameraZoom)) : 1.0;
+      const zmx = VIEW_W * 0.5 + (mx - VIEW_W * 0.5) / clickZoom;
+      const zmy = VIEW_H * 0.5 + (my - VIEW_H * 0.5) / clickZoom;
       // Click directly on an unopened Serendipity (?) Box on screen -> Smash & Open It Effortlessly!
       if (game.player && my > 128 && Array.isArray(game.mysteryBoxes) && game.mysteryBoxes.length > 0) {
         const useIsoClickMb = Boolean(projectIso);
@@ -844,7 +1063,7 @@
           const ptMb = useIsoClickMb
             ? projectIso(mb.x, mb.z, (mb.y || 0) + 18, game.isoCamX || game.player.x, game.isoCamZ || game.player.z)
             : { sx: mb.x - game.camX, sy: (worldZToScreenY ? worldZToScreenY(mb.z) : mb.z) - (mb.y || 0) - 18 };
-          if (Math.hypot(mx - ptMb.sx, my - ptMb.sy) <= 52) {
+          if (Math.hypot(zmx - ptMb.sx, zmy - ptMb.sy) <= 52 / Math.min(1.0, clickZoom)) {
             const dP = Math.hypot(mb.x - game.player.x, mb.z - game.player.z);
             if (dP <= 320 || game.player.combatRange === "ranged") {
               game.player.facing = mb.x >= game.player.x ? 1 : -1;
@@ -858,8 +1077,8 @@
       if (game.player && game.player.inTank && (game.player.tankHp || 0) > 0 && my > 128) {
         const useIsoClick = Boolean(unprojectIso);
         const clickWorld = useIsoClick
-          ? unprojectIso(mx, my, game.isoCamX || game.player.x, game.isoCamZ || game.player.z, 0)
-          : { wx: mx + game.camX, wz: screenYToWorldZ ? screenYToWorldZ(my) : my };
+          ? unprojectIso(zmx, zmy, game.isoCamX || game.player.x, game.isoCamZ || game.player.z, 0)
+          : { wx: zmx + game.camX, wz: screenYToWorldZ ? screenYToWorldZ(zmy) : zmy };
         const dxClick = clickWorld.wx - game.player.x;
         if (Math.abs(dxClick) > 12) {
           game.player.facing = dxClick >= 0 ? 1 : -1;
@@ -867,10 +1086,37 @@
         const turretY = useIsoClick
           ? projectIso(game.player.x, game.player.z, 55, game.isoCamX || game.player.x, game.isoCamZ || game.player.z).sy
           : (worldZToScreenY ? worldZToScreenY(game.player.z) : game.player.z) - 55;
-        const dyClick = my - turretY;
+        const dyClick = zmy - turretY;
         const rawPitch = Math.atan2(dyClick, Math.max(45, Math.abs(dxClick)));
         game.player.tankBarrelPitch = Math.max(-0.42, Math.min(0.18, rawPitch));
         performPlayerAttack("punch", clickWorld.wz);
+        return;
+      }
+      // Single Left-Click on Map Ground -> Smooth Click-to-Move Hero Navigation (Never Interferes with Minimap/HUD/Skill Target!)
+      if (
+        game.player &&
+        my > 128 &&
+        !game.skillTarget &&
+        !game.openWorldRegaFlight &&
+        !game.openWorldAirFlight &&
+        !game.openWorldRailTrip &&
+        !game.openWorldExpressRide &&
+        !mapMinimapPointToWorld(mx, my)
+      ) {
+        const useIsoMove = Boolean(unprojectIso);
+        const destW = useIsoMove
+          ? unprojectIso(zmx, zmy, game.isoCamX || game.player.x, game.isoCamZ || game.player.z, 0)
+          : { wx: zmx + game.camX, wz: screenYToWorldZ ? screenYToWorldZ(zmy) : zmy };
+        const zoneNow = getActiveZone();
+        const maxWx = game.openWorldMode && !isSpecialArenaOpenWorld() ? getCurOpenWorldW() - 55 : (zoneNow ? zoneNow.width - 42 : VIEW_W);
+        const minWz = game.openWorldMode && !isSpecialArenaOpenWorld() ? 55 : getWorldMinZ();
+        const maxWz = game.openWorldMode && !isSpecialArenaOpenWorld() ? getCurOpenWorldH() - 55 : getWorldMaxZ();
+        const clX = Math.max(55, Math.min(maxWx, destW.wx));
+        const clZ = Math.max(minWz, Math.min(maxWz, destW.wz));
+        if (Math.hypot(clX - game.player.x, clZ - game.player.z) > 20) {
+          game.clickMoveTarget = { x: clX, z: clZ, pulse: 28, stuckTicks: 0 };
+          game.mapPanReturning = true;
+        }
         return;
       }
     }
@@ -1024,7 +1270,18 @@
     weather: "sunny", // sunny | rainy | snowy | indoor
     weatherTimer: 2100,
     cameraView: "iso45", // Default True 45° Oblique Isometric 2.5D View (热血传奇 / Warcraft III)! Toggle with [0]!
-    cameraZoom: 1.0, // Smooth Movie Zoom-Out (1.0 -> 0.42) during long-distance SBB Panoramic Swiss Train journeys!
+    cameraZoom: 1.0, // Smooth Interactive Zoom (0.42x panoramic cityscape .. 1.75x close-up craft) + Scenic Rail/Flight Zoom!
+    userZoom: 1.0,
+    userZoomTarget: 1.0,
+    zoomHudFlash: 0,
+    mapPanX: 0,
+    mapPanZ: 0,
+    mapPanDragging: false,
+    mapPanMinimapDrag: false,
+    mapPanMoved: false,
+    mapPanReturning: false,
+    _suppressNextClick: false,
+    clickMoveTarget: null,
     isoCamX: 640,
     isoCamZ: 556,
     openWorldMode: false,
@@ -2043,7 +2300,7 @@
       facing: -1,
       state: "idle",
       stateTimer: 0,
-      aiCooldown: 24 + Math.floor(Math.random() * 32),
+      aiCooldown: 34 + Math.floor(Math.random() * 68),
       hp: scaledHp,
       maxHp: scaledHp,
       mp: maxMp,
@@ -2383,7 +2640,36 @@
     }
   }
 
-  function loadZone(index, spawnX, speakArrival = false, verticalLevel = 0) {
+  function buildOpenWorldSidewalkPortals(owDist, baseZone) {
+    if (!owDist || !baseZone || !getZoneVerticalPortals) return [];
+    const subObj = owDist.subDistrict || null;
+    const rawOwPortals = getZoneVerticalPortals(baseZone, subObj);
+    const owPortals = [];
+    const upP = rawOwPortals.find((vp) => vp.dir === "up");
+    const dnP = rawOwPortals.find((vp) => vp.dir === "down");
+    const isAirOw = Boolean(isAirportDistrictCell && isAirportDistrictCell(owDist, baseZone));
+    if (upP) {
+      owPortals.push({
+        ...upP,
+        x: owDist.ox + (isAirOw ? 342 : 372),
+        z: owDist.oz + 286,
+        isOpenWorldSidewalk: true,
+        subDistrictId: subObj ? subObj.id : null
+      });
+    }
+    if (dnP) {
+      owPortals.push({
+        ...dnP,
+        x: owDist.ox + (isAirOw ? 414 : 126),
+        z: owDist.oz + 288,
+        isOpenWorldSidewalk: true,
+        subDistrictId: subObj ? subObj.id : null
+      });
+    }
+    return owPortals;
+  }
+
+  function loadZone(index, spawnX, speakArrival = false, verticalLevel = 0, subDistrict = null) {
     const prevZoneIndex = game.zoneIndex;
     const prevVerticalLevel = game.verticalLevel || 0;
     const prevCity = prevZoneIndex !== undefined && prevZoneIndex >= 0 && ZONES[prevZoneIndex] ? ZONES[prevZoneIndex].city : null;
@@ -2396,7 +2682,7 @@
       }
     }
     const baseZone = ZONES[index];
-    const zone = resolvedLevel && buildSubLevelZone ? buildSubLevelZone(baseZone, resolvedLevel) : baseZone;
+    const zone = resolvedLevel && buildSubLevelZone ? buildSubLevelZone(baseZone, resolvedLevel, subDistrict) : baseZone;
     game.zoneIndex = index;
     game.verticalLevel = zone.verticalLevel || 0;
     game.activeZoneObj = zone;
@@ -2564,6 +2850,8 @@
     p.vPortalCooldown = 0;
     p.comboStep = 1;
     p.comboWindowTimer = 0;
+    recenterMap(true);
+    game.clickMoveTarget = null;
     if (p.drones && p.drones.length > 0) {
       p.drones.forEach((dr, di) => {
         dr.x = p.x + (di === 0 ? -42 : di === 1 ? 44 : -76);
@@ -2613,27 +2901,16 @@
     if (owDist && !isSpecialArenaDist) {
       game.platforms = [];
       game.ladders = [];
-      // Spawn real climbable 2F Stairs/Ladder & B1 Underground Portals on Open-World city sidewalks so 2F Rooftops & B1 Subway/ShopVille work seamlessly!
-      const rawOwPortals = getZoneVerticalPortals ? getZoneVerticalPortals(baseZone) : [];
-      const owPortals = [];
-      const upP = rawOwPortals.find((vp) => vp.dir === "up");
-      const dnP = rawOwPortals.find((vp) => vp.dir === "down");
-      const isAirOw = Boolean(isAirportDistrictCell && isAirportDistrictCell(owDist, baseZone));
-      if (upP) {
-        owPortals.push({ ...upP, x: owDist.ox + (isAirOw ? 342 : 372), z: owDist.oz + 286, isOpenWorldSidewalk: true });
-      }
-      if (dnP) {
-        // On open-air airports, place B1 access cleanly east of the shop so it NEVER overlaps the Airport Bus Station (ox + 108)!
-        owPortals.push({ ...dnP, x: owDist.ox + (isAirOw ? 414 : 126), z: owDist.oz + 288, isOpenWorldSidewalk: true });
-      }
-      game.verticalPortals = owPortals;
+      // Spawn real climbable 2F Stairs/Ladder & city-accurate B1 Underground Portals on Open-World city sidewalks!
+      game.verticalPortals = buildOpenWorldSidewalkPortals(owDist, baseZone);
       game.chests = [];
       game.mysteryBoxes = [
         { id: `ow_mb_${owDist.col}_${owDist.row}`, x: owDist.ox + 848, z: owDist.oz + 312, y: 0, floating: false, opened: false, bonkOffset: 0 }
       ];
+      const isAirSpawnCrate = Boolean(isAirportDistrictCell && isAirportDistrictCell(owDist, ZONES[owDist.zoneId]));
       game.crates = [
         { id: uidCounter++, x: owDist.ox + 818, z: owDist.oz + 374, y: 0, hp: 16, maxHp: 16, hitShake: 0, kind: "crate" },
-        { id: uidCounter++, x: owDist.ox + 462, z: owDist.oz + 632, y: 0, hp: 16, maxHp: 16, hitShake: 0, kind: "crate" }
+        { id: uidCounter++, x: owDist.ox + (isAirSpawnCrate ? 330 : 462), z: owDist.oz + (isAirSpawnCrate ? 378 : 632), y: 0, hp: 16, maxHp: 16, hitShake: 0, kind: "crate" }
       ];
       game.airRings = [];
       game.sunOrbs = [];
@@ -2679,6 +2956,9 @@
         addFloatText(t("allyFollowedToast"), p.x - game.camX, p.z - 125, "#4ade80");
       }
       game.currentSubDistrictKey = getOpenWorldDistrictKey(owDist);
+      if (zone.id === 24 && window.ZCR && window.ZCR.getYrdActiveCityKey) {
+        game._lastYrdCity = window.ZCR.getYrdActiveCityKey(p.x, p.z, owDist);
+      }
       spawnOpenWorldDistrictEnemies(owDist);
       p._floorEnemiesLeft = game.enemies.filter((e) => !e.inWater).length;
       audio.playMusic(getZoneLocalMusic(zone));
@@ -3045,22 +3325,116 @@
 
   function addFloatText(text, x, y, color = "#fde047") {
     const isBanner = Math.abs(x - VIEW_W / 2) <= 4;
+    // De-spam duplicate non-damage skill callouts within 36 frames so crowds never pile identical banners on top of each other!
+    const isNumericHit = /^[+-]\d|^💥|^★/.test(String(text || "").trim());
+    if (!isBanner && !isNumericHit) {
+      if (!game._recentFloatTags) game._recentFloatTags = new Map();
+      const nowF = game.frameCount || 0;
+      const prevF = game._recentFloatTags.get(text);
+      if (typeof prevF === "number" && nowF - prevF < 36) return;
+      game._recentFloatTags.set(text, nowF);
+      if (game._recentFloatTags.size > 40) game._recentFloatTags.clear();
+    }
+    let fx = x;
+    let fy = y;
     if (!isBanner && projectIso && y > 220) {
       const wx = x + game.camX;
       const wz = Math.max(getWorldMinZ(), Math.min(getWorldMaxZ(), y + 72));
       const pt = projectIso(wx, wz, 72, game.isoCamX || (game.player ? game.player.x : 640), game.isoCamZ || 556);
-      game.floatTexts.push({ text, x: pt.sx, y: pt.sy, vy: -1.2, timer: 56, color });
-      return;
+      fx = pt.sx;
+      fy = Math.max(152, pt.sy);
+    } else if (isBanner) {
+      fy = Math.max(198, y);
     }
-    let safeY = isBanner ? Math.max(198, y) : y;
-    if (isBanner) {
+    // Stagger cleanly against ANY overlapping active float text (both horizontal and vertical!)
+    for (let pass = 0; pass < 4; pass++) {
+      let collided = false;
       for (const ft of game.floatTexts) {
-        if (Math.abs(ft.x - x) < 160 && Math.abs(ft.y - safeY) < 32) {
-          safeY = Math.max(safeY, ft.y + 34);
+        if (Math.abs(ft.x - fx) < (isBanner ? 200 : 152) && Math.abs(ft.y - fy) < 25) {
+          fy = isBanner ? Math.max(fy, ft.y + 32) : Math.max(146, ft.y - 26);
+          collided = true;
         }
       }
+      if (!collided) break;
     }
-    game.floatTexts.push({ text, x, y: safeY, vy: -1.2, timer: 56, color });
+    game.floatTexts.push({ text, x: fx, y: fy, vy: -1.15, timer: isNumericHit ? 48 : 42, color });
+  }
+
+  function projectCombatFxPoint(wx, wz, wy = 0) {
+    if (game.cameraView === "iso45" && projectIso) {
+      const pt = projectIso(wx, wz, wy, game.isoCamX || (game.player ? game.player.x : 640), game.isoCamZ || 556);
+      return { x: pt.sx, y: pt.sy };
+    }
+    return { x: wx - game.camX, y: wz - wy };
+  }
+
+  function spawnActionDust(wx, wz, wy = 0, dirX = 0, count = 4, color = "rgba(226, 232, 240, 0.72)") {
+    const base = projectCombatFxPoint(wx, wz, wy);
+    for (let i = 0; i < count; i++) {
+      const spread = (Math.random() - 0.5) * 2.2;
+      const vx = dirX * (1.2 + Math.random() * 2.4) + spread;
+      const vy = -0.6 - Math.random() * 1.6;
+      const life = 14 + Math.floor(Math.random() * 8);
+      game.particles.push({
+        kind: "dust",
+        x: base.x + (Math.random() - 0.5) * 14,
+        y: base.y + (Math.random() - 0.5) * 6,
+        vx,
+        vy,
+        size: 4.5 + Math.random() * 4.5,
+        timer: life,
+        maxTimer: life,
+        color
+      });
+    }
+  }
+
+  function spawnImpactBurst(wx, wz, wy = 44, dir = 1, color = "#fde047", heavy = false) {
+    const base = projectCombatFxPoint(wx, wz, wy);
+    const d = dir >= 0 ? 1 : -1;
+    // 1. Blazing Action-Movie 8-Point Impact Cross-Star Flash!
+    game.particles.push({
+      kind: "star",
+      x: base.x,
+      y: base.y,
+      vx: d * 0.4,
+      vy: 0,
+      size: heavy ? 28 : 19,
+      angle: Math.random() * 0.8,
+      timer: heavy ? 9 : 6,
+      maxTimer: heavy ? 9 : 6,
+      color
+    });
+    // 2. Fast-Expanding Kinetic Air-Shock Ring!
+    game.particles.push({
+      kind: "ring",
+      x: base.x,
+      y: base.y,
+      vx: d * 0.6,
+      vy: 0,
+      size: heavy ? 46 : 30,
+      timer: heavy ? 12 : 9,
+      maxTimer: heavy ? 12 : 9,
+      color
+    });
+    // 3. Directional Cone of Razor-Sharp Velocity Sparks Blasting Along the Strike Vector!
+    const sparkCount = heavy ? 14 : 8;
+    for (let i = 0; i < sparkCount; i++) {
+      const coneAng = (d > 0 ? 0 : Math.PI) + (Math.random() - 0.5) * 1.45;
+      const spd = (heavy ? 5.2 : 3.8) + Math.random() * (heavy ? 6.8 : 4.8);
+      const life = (heavy ? 14 : 11) + Math.floor(Math.random() * 6);
+      game.particles.push({
+        kind: "streak",
+        x: base.x,
+        y: base.y,
+        vx: Math.cos(coneAng) * spd,
+        vy: Math.sin(coneAng) * spd - 0.8,
+        size: heavy ? 3.2 : 2.4,
+        timer: life,
+        maxTimer: life,
+        color: i % 3 === 0 ? "#ffffff" : color
+      });
+    }
   }
 
   function addHitSparks(x, y, color = "#fef08a", count = 8) {
@@ -3075,8 +3449,19 @@
     }
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
-      const spd = 2.8 + Math.random() * 4.5;
-      game.particles.push({ x: px, y: py, vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd, timer: 15 + Math.floor(Math.random() * 8), color });
+      const spd = 3.2 + Math.random() * 5.2;
+      const life = 13 + Math.floor(Math.random() * 7);
+      game.particles.push({
+        kind: "streak",
+        x: px,
+        y: py,
+        vx: Math.cos(angle) * spd,
+        vy: Math.sin(angle) * spd,
+        size: 2.6,
+        timer: life,
+        maxTimer: life,
+        color
+      });
     }
   }
 
@@ -3827,9 +4212,9 @@
     const dx = dirX !== 0 || dirZ !== 0 ? dirX : (p.facing || 1);
     const dz = dirZ || 0;
     const len = Math.hypot(dx, dz) || 1;
-    const dashSpeed = 12.2 + Math.min(4.0, ((p.stats && p.stats.agility) || 5) * 0.16);
-    p.dodgeTimer = 14;
-    p.dodgeCooldown = 36;
+    const dashSpeed = 6.0 + Math.min(1.6, ((p.stats && p.stats.agility) || 5) * 0.06);
+    p.dodgeTimer = 16;
+    p.dodgeCooldown = 56;
     p.dodgeVx = (dx / len) * dashSpeed;
     p.dodgeVz = (dz / len) * dashSpeed * 0.72;
     if (dx !== 0) p.facing = dx > 0 ? 1 : -1;
@@ -3841,15 +4226,18 @@
       z: p.z,
       y: p.y || 0,
       facing: p.facing || 1,
-      life: 16,
-      maxLife: 16,
-      color: "#38bdf8",
+      life: 14,
+      maxLife: 14,
+      color: "#94a3b8",
       roadLayer: p.roadLayer || 0,
       roadWy: p.roadWy || 0
     });
     if (audio && audio.sfxDodgeDash) audio.sfxDodgeDash();
     else if (audio && audio.sfxEvasion) audio.sfxEvasion();
-    addHitSparks(p.x - game.camX, p.z - (p.y || 0) - 34, "#38bdf8", 7);
+    p.squashX = 1.06;
+    p.squashY = 0.94;
+    spawnActionDust(p.x - (p.facing || 1) * 12, p.z, p.y || 0, -(p.facing || 1), 4, "rgba(203, 213, 225, 0.65)");
+    addHitSparks(p.x - game.camX, p.z - (p.y || 0) - 34, "#cbd5e1", 4);
     return true;
   }
 
@@ -3967,24 +4355,60 @@
     if (!g) return;
     const sx = g.x - game.camX;
     const sy = g.z - (g.y || 0);
-    const alpha = Math.max(0, Math.min(0.65, (g.life / Math.max(1, g.maxLife)) * 0.62));
+    const dir = g.facing || 1;
+    const ratio = Math.max(0, Math.min(1, g.life / Math.max(1, g.maxLife)));
+    const alpha = ratio * 0.62;
+    const col = g.color || "#38bdf8";
+    const poseKind = g.pose || "dodge";
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = g.color || "#38bdf8";
+    ctx.translate(sx, sy);
+    ctx.scale(dir, 1);
+
+    // Stylized Action-Movie Fighter Motion-Blur Silhouette (Leaning Torso, Head + Flowing Scarf, Striding/Kicking Limbs!)
+    ctx.save();
+    ctx.rotate(poseKind === "finisher" ? -0.18 : 0.32);
+    ctx.transform(1, 0, poseKind === "finisher" ? -0.22 : -0.26, 1, 0, 0);
+    ctx.fillStyle = col;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.8;
+    // Trailing Stride / Kick Legs
     ctx.beginPath();
-    ctx.ellipse(sx, sy - 38, 16, 26, (g.facing || 1) * 0.22, 0, Math.PI * 2);
+    ctx.moveTo(-6, -24);
+    ctx.lineTo(-18, -4);
+    ctx.lineTo(-10, -2);
+    ctx.lineTo(0, -18);
+    ctx.lineTo(poseKind === "kick" ? 28 : 14, poseKind === "kick" ? -28 : -2);
+    ctx.lineTo(poseKind === "kick" ? 22 : 6, poseKind === "kick" ? -20 : -2);
+    ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = "#fef08a";
+    // Sculpted Torso + Leading Striking Arm
+    drawRoundedBox(ctx, -11, -54, 22, 32, 7, col, "#ffffff", 1.4);
+    drawRoundedBox(ctx, 6, -50, poseKind === "finisher" ? 26 : 16, 10, 4, col, "#ffffff", 1.2);
+    // Flowing Action Scarf / Cape Ribbon
     ctx.beginPath();
-    ctx.arc(sx + (g.facing || 1) * 4, sy - 64, 11, 0, Math.PI * 2);
+    ctx.moveTo(-9, -52);
+    ctx.quadraticCurveTo(-28, -56, -42, -44);
+    ctx.lineTo(-34, -36);
+    ctx.quadraticCurveTo(-20, -44, -8, -44);
+    ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = "#7dd3fc";
-    ctx.lineWidth = 3;
+    // Head Silhouette
+    ctx.beginPath();
+    ctx.arc(2, -66, 11.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Crisp Trailing Speed Lines
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = "round";
     for (let k = 0; k < 3; k++) {
-      const ly = sy - 54 + k * 18;
+      const ly = -58 + k * 18;
       ctx.beginPath();
-      ctx.moveTo(sx - (g.facing || 1) * 10, ly);
-      ctx.lineTo(sx - (g.facing || 1) * 38, ly + 2);
+      ctx.moveTo(-14, ly);
+      ctx.lineTo(-42 - (1 - ratio) * 14, ly + 2);
       ctx.stroke();
     }
     ctx.restore();
@@ -5326,11 +5750,33 @@
     if (!vp || !p) return;
     const targetLevel = vp.targetLevel || 0;
     const spawnX = typeof vp.pairX === "number" ? vp.pairX : p.x;
-    loadZone(game.zoneIndex, spawnX, false, targetLevel);
+    let activeSub = null;
+    if (targetLevel !== 0) {
+      const curOwCell = game.openWorldMode && getExactCityCellAt ? getExactCityCellAt(p.x, p.z) : null;
+      activeSub = curOwCell && curOwCell.subDistrict ? curOwCell.subDistrict : null;
+      game._returnSubDistrictId = activeSub ? activeSub.id : (vp.subDistrictId || null);
+    }
+    const returnSubId = targetLevel === 0 ? game._returnSubDistrictId : null;
+    loadZone(game.zoneIndex, spawnX, false, targetLevel, activeSub);
 
     // Match the corresponding return portal in the destination scene so the hero emerges smoothly from it!
     const destZone = getActiveZone();
-    const owDestDist = game.openWorldMode && getDistrictByZoneId ? getDistrictByZoneId(game.zoneIndex) : null;
+    let owDestDist =
+      game.openWorldMode && returnSubId && window.ZCR && window.ZCR.getCitySubDistrictById
+        ? window.ZCR.getCitySubDistrictById(game.zoneIndex, returnSubId)
+        : null;
+    if (!owDestDist && game.openWorldMode && getDistrictByZoneId) {
+      owDestDist = getDistrictByZoneId(game.zoneIndex);
+    }
+    if (owDestDist && targetLevel === 0) {
+      game.verticalPortals = buildOpenWorldSidewalkPortals(owDestDist, ZONES[game.zoneIndex]);
+      game.currentSubDistrictKey = getOpenWorldDistrictKey(owDestDist);
+      if (game.zoneIndex === 24 && window.ZCR && window.ZCR.getYrdActiveCityKey) {
+        game._lastYrdCity = window.ZCR.getYrdActiveCityKey(owDestDist.cx, owDestDist.cz, owDestDist);
+      }
+      spawnOpenWorldDistrictEnemies(owDestDist);
+      game._returnSubDistrictId = null;
+    }
     const arrivalPortal = owDestDist
       ? (game.verticalPortals || []).find((pt) => pt.dir === (vp.dir === "up" ? "down" : "up")) ||
         (game.verticalPortals && game.verticalPortals[0]) ||
@@ -6925,6 +7371,114 @@
       vKind === "train" && window.ZCR && window.ZCR.pickBestCityMetroLine
         ? window.ZCR.pickBestCityMetroLine(zid, curSubId, subDistId)
         : null;
+
+    // 🚄🚌 CINEMATIC ZOOM-OUT YANGTZE RIVER DELTA INTERCITY TRANSITION (SHANGHAI ↔ HANGZHOU ↔ NINGBO!)
+    // Matches the continental rail & flight animation: Station/Terminal Departure + Zoom-Out -> Real 50m Conformal YRD Map -> Destination Arrival + Zoom-In!
+    // Same-city metro & local Qianwan shuttles (Wetland <-> Fantawild <-> Cixi) stay as fast local open-world street rides!
+    const curYrdCityKey =
+      zid === 24 && window.ZCR && window.ZCR.getYrdActiveCityKey
+        ? window.ZCR.getYrdActiveCityKey(p.x, p.z, curDist)
+        : null;
+    const destYrdCityKey =
+      zid === 24 && window.ZCR && window.ZCR.getYrdActiveCityKey
+        ? window.ZCR.getYrdActiveCityKey(destDist.cx, destDist.cz, destDist)
+        : null;
+    const shouldZoomIntercityYrd =
+      zid === 24 &&
+      Boolean(isYrdHsrRide || (isYrdCoachRide && curYrdCityKey && destYrdCityKey && curYrdCityKey !== destYrdCityKey)) &&
+      window.ZCR &&
+      window.ZCR.buildYrdIntercityRoute &&
+      window.ZCR.getRailOperatorLivery;
+
+    if (shouldZoomIntercityYrd) {
+      const yrdRoute = window.ZCR.buildYrdIntercityRoute(curSubId, subDistId, isYrdCoachRide, chosenLine && chosenLine.code);
+      const liv = window.ZCR.getRailOperatorLivery(isYrdCoachRide ? "coach" : "hsr", yrdRoute.lineBadge, "CN");
+      const startTrackX = curDist.ox + (isYrdCoachRide ? (OPEN_WORLD_BUS_STATION_OX || 1054) : (OPEN_WORLD_STATION_OX || 976));
+      const startTrackZ = isYrdCoachRide
+        ? curDist.oz + (OPEN_WORLD_BUS_STATION_OZ || 236)
+        : curDist.oz + (OPEN_WORLD_LANE_EW && OPEN_WORLD_LANE_EW.trainE ? OPEN_WORLD_LANE_EW.trainE : 34);
+      const trainObj = {
+        id: isYrdCoachRide ? `yrd_coach_trip_${Date.now()}` : `yrd_hsr_trip_${Date.now()}`,
+        kind: isYrdCoachRide ? "bus" : "train",
+        subKind: isYrdCoachRide ? "coach" : "hsr",
+        metroLevel: isYrdCoachRide ? "surface" : "elevated",
+        agency: liv.name,
+        network: isYrdCoachRide ? "长途" : "CRH",
+        lineNum: isYrdCoachRide ? "长途" : (chosenLine && chosenLine.code) || "G",
+        name: yrdRoute.lineBadge,
+        livery: isYrdCoachRide ? "#ea580c" : liv.body,
+        liveryDark: isYrdCoachRide ? "#9a3412" : liv.roof,
+        upper: liv.body,
+        stripe: liv.stripe,
+        zvvBadge: liv.badge,
+        axis: "x",
+        dir: 1,
+        x: startTrackX,
+        z: startTrackZ,
+        speed: isYrdCoachRide ? 7.2 : 10.5,
+        doorsOpen: false
+      };
+      p.ridingTramId = null;
+      p.hiddenInTram = true;
+      p.x = startTrackX;
+      p.z = startTrackZ;
+      p.y = 0;
+      p.vx = 0;
+      p.vz = 0;
+      p.vy = 0;
+      p.facing = 1;
+      game.openWorldExpressRide = null;
+      game.openWorldRailTrip = {
+        phase: "depart",
+        phaseTick: 0,
+        departTicks: 64,
+        cruiseTicks: 185,
+        arriveTicks: 66,
+        fromZoneId: zid,
+        targetZoneId: zid,
+        fromSubDistrictId: curSubId,
+        targetSubDistrictId: subDistId,
+        finalSpecialZoneId: null,
+        isRegionalYrd: true,
+        isCoachTrip: Boolean(isYrdCoachRide),
+        mode: isYrdCoachRide ? "coach" : "sbb",
+        lineBadge: yrdRoute.lineBadge,
+        stops: yrdRoute.stops,
+        livery: liv,
+        fromGeo: yrdRoute.fromGeo,
+        toGeo: yrdRoute.toGeo,
+        routePts: yrdRoute.routePts,
+        distanceKm: yrdRoute.distanceKm,
+        startTrackX,
+        startTrackZ,
+        departEndX: startTrackX + 1120,
+        arriveStartX: 0,
+        arriveStopX: 0,
+        arriveTrackZ: startTrackZ,
+        trainObj,
+        worldMapAlpha: 0,
+        cruiseProgress: 0,
+        arrived: false
+      };
+      game.cameraZoom = 1.0;
+      game.isoCamX = startTrackX;
+      game.isoCamZ = startTrackZ + 70;
+      game.camX = Math.max(0, Math.min(getCurOpenWorldW() - VIEW_W, game.isoCamX - VIEW_W * 0.5));
+      game.mode = "street";
+      syncHeaderButtonStates();
+      if (!isYrdCoachRide && audio.sfxCrossBorderTrainDepart) audio.sfxCrossBorderTrainDepart("sbb");
+      else if (audio.sfxTramBell) audio.sfxTramBell();
+      audio.playMusic("transit");
+      const icon = isYrdCoachRide ? "🚌" : "🚄";
+      addFloatText(
+        `${icon} ${yrdRoute.lineBadge} • ${yrdRoute.fromGeo.name} ➔ ${yrdRoute.toGeo.name} (${yrdRoute.distanceKm} KM) • [SPACE] FAST ARRIVE`,
+        VIEW_W / 2,
+        158,
+        isYrdCoachRide ? "#fb923c" : "#fde047"
+      );
+      return true;
+    }
+
     const isMaglevTrip = Boolean(vKind === "train" && chosenLine && chosenLine.isMaglev);
     const metroSubKind = zid === 24 ? "sh_metro" : "city_metro";
     if (!Array.isArray(game.openWorldTrams) || game.openWorldTrams.length === 0) {
@@ -9549,6 +10103,22 @@
       p.acroSpin = p.skills.acroCircus || p.onSkis;
       p.stateTimer = 22;
       p.attackMaxTimer = 22;
+      p.vx = p.facing * Math.max(Math.abs(p.vx || 0), 7.8);
+      p.squashX = 1.22;
+      p.squashY = 0.82;
+      if (!game.dodgeGhosts) game.dodgeGhosts = [];
+      game.dodgeGhosts.push({
+        x: p.x,
+        z: p.z,
+        y: p.y || 0,
+        facing: p.facing || 1,
+        life: 12,
+        maxLife: 12,
+        pose: "kick",
+        color: p.accent || "#38bdf8",
+        roadLayer: p.roadLayer || 0,
+        roadWy: p.roadWy || 0
+      });
       return audio.sfxSwing();
     }
 
@@ -9558,7 +10128,7 @@
     } else {
       p.comboStep = 1;
     }
-    p.comboWindowTimer = 38;
+    p.comboWindowTimer = 52;
     p._lastAttackWasRanged = false;
 
     // 🏹✨ AUTHENTIC RANGED HERO BASIC ATTACKS (All 13 Ranged Swiss Canton Heroes: Bow Arrows, Frost/Fire/Arcane/Lightning/Nature Bolts, Alchemical Flasks, Spirit Darts & Chrono-Gears!)
@@ -9577,7 +10147,7 @@
       const isArrowHero = p.projKind === "hero_arrow";
       p._lastAttackWasRanged = true;
       p.state = isPowerShot ? "kick" : "punch";
-      const dur = isPowerShot ? 16 : p.comboStep === 3 ? 15 : 12;
+      const dur = isPowerShot ? 23 : p.comboStep === 3 ? 21 : 18;
       p.stateTimer = dur;
       p.attackMaxTimer = dur;
 
@@ -9664,6 +10234,47 @@
       return;
     }
 
+    // Smart Melee Target-Seeking Micro-Lunge (closes gaps cleanly like a real martial artist instead of whiffing stiffly!)
+    const applyMeleeActionLunge = (isKickAtk) => {
+      let nearestFoe = null;
+      let bestDist = 128;
+      for (const foe of game.enemies) {
+        if (foe.state === "ko" || foe.hp <= 0 || foe.inWater !== p.inWater) continue;
+        const edx = (foe.x - p.x) * p.facing;
+        const edz = Math.abs(foe.z - p.z);
+        if (edx >= -12 && edx <= 128 && edz <= 42 && edx < bestDist) {
+          bestDist = edx;
+          nearestFoe = foe;
+        }
+      }
+      const stepSpd = p.comboStep === 3 ? (isKickAtk ? 2.6 : 2.3) : p.comboStep === 2 ? (isKickAtk ? 2.0 : 1.7) : isKickAtk ? 1.5 : 1.2;
+      if (nearestFoe && bestDist > 42) {
+        p.vx = p.facing * Math.min(stepSpd + 0.7, (bestDist - 36) * 0.11);
+        p.vz = Math.max(-1.2, Math.min(1.2, (nearestFoe.z - p.z) * 0.08));
+      } else {
+        p.vx = p.facing * stepSpd;
+      }
+      p.squashX = p.comboStep === 3 ? 1.05 : 1.03;
+      p.squashY = p.comboStep === 3 ? 0.96 : 0.98;
+      spawnActionDust(p.x - p.facing * 12, p.z, p.y || 0, -p.facing, p.comboStep === 3 ? 3 : 1);
+      if (p.comboStep === 3) {
+        // Deliberate Grounded 3rd-Hit Martial Finisher (No Arcade Hop!)
+        if (!game.dodgeGhosts) game.dodgeGhosts = [];
+        game.dodgeGhosts.push({
+          x: p.x - p.facing * 10,
+          z: p.z,
+          y: p.y || 0,
+          facing: p.facing || 1,
+          life: 10,
+          maxLife: 10,
+          pose: isKickAtk ? "kick" : "finisher",
+          color: "#cbd5e1",
+          roadLayer: p.roadLayer || 0,
+          roadWy: p.roadWy || 0
+        });
+      }
+    };
+
     if (type === "punch") {
       const gw = findNearbyGroundWeapon();
       if (gw && p.y <= 12) {
@@ -9675,10 +10286,10 @@
       }
       p.state = "punch";
       p.stoneHandsFx = !p.weapon && p.skills.stoneHands;
-      const dur = p.weapon && p.skills.grandSlam ? 11 : p.comboStep === 3 ? 18 : p.stoneHandsFx ? 16 : 14;
+      const dur = p.weapon && p.skills.grandSlam ? 22 : p.comboStep === 3 ? 32 : p.stoneHandsFx ? 28 : 26;
       p.stateTimer = dur;
       p.attackMaxTimer = dur;
-      if (p.comboStep >= 2) p.vx = p.facing * (p.comboStep === 3 ? 4.5 : 2.5);
+      applyMeleeActionLunge(false);
       if (p.inWater) audio.sfxSplash();
       else audio.sfxSwing();
     } else if (type === "kick") {
@@ -9686,8 +10297,8 @@
         const wType = p.weapon;
         p.weapon = null;
         p.state = "punch";
-        p.stateTimer = 13;
-        p.attackMaxTimer = 13;
+        p.stateTimer = 22;
+        p.attackMaxTimer = 22;
         audio.sfxSwing();
         game.thrownWeapons.push({
           id: uidCounter++,
@@ -9695,7 +10306,7 @@
           x: p.x + p.facing * 36,
           z: p.z,
           y: (p.y || 0) + 44,
-          vx: p.facing * (13.5 + p.stats.throw * 0.3),
+          vx: p.facing * (11.5 + p.stats.throw * 0.25),
           angle: 0,
           damage: WEAPON_TYPES[wType].throwDamage + p.level * 3,
           hitSet: new Set()
@@ -9704,10 +10315,10 @@
       }
       p.state = "kick";
       p.dragonFeetFx = p.skills.dragonFeet;
-      const dur = p.comboStep === 3 ? 19 : p.dragonFeetFx ? 18 : 15;
+      const dur = p.comboStep === 3 ? 34 : p.dragonFeetFx ? 30 : 28;
       p.stateTimer = dur;
       p.attackMaxTimer = dur;
-      if (p.comboStep >= 2) p.vx = p.facing * (p.comboStep === 3 ? 5.2 : 3.0);
+      applyMeleeActionLunge(true);
       if (p.inWater) audio.sfxSplash();
       else audio.sfxSwing();
     }
@@ -10148,7 +10759,7 @@
     let rawDmg = 5;
     let knockback = 8.5;
     let knockdown = combo === 3;
-    let launchVy = combo === 3 ? 11.2 : 0;
+    let launchVy = combo === 3 ? 6.4 : 0;
 
     if (p.state === "punch") {
       if (p.weapon) {
@@ -10342,12 +10953,24 @@
     }
 
     e.hp -= finalDmg;
-    e.vx = knockVx;
-    if (knockVx !== 0) e.facing = knockVx > 0 ? -1 : 1;
+    e.vx = knockVx * 0.54;
+    // NEVER mirror-flip e.facing or somersault-flip enemies when hit — keep upright grounded stagger!
+    e.hitFlashTimer = forceDown || isPerfectCounter ? 6 : 4;
+    e.hitDir = Math.sign(knockVx || -e.facing || 1);
+    e.squashX = forceDown ? 0.94 : 0.96;
+    e.squashY = forceDown ? 1.05 : 1.03;
+    e.attackWindup = 0;
 
     const sx = e.x - game.camX;
     const sy = e.z - e.y - (e.inWater ? 32 : 62);
-    addHitSparks(sx, sy, e.inWater ? "#7dd3fc" : forceDown ? "#fb923c" : "#fef08a", forceDown ? 13 : 9);
+    spawnImpactBurst(
+      e.x,
+      e.z,
+      (e.y || 0) + (e.inWater ? 26 : 48),
+      Math.sign(knockVx || (p ? p.facing : 1) || 1),
+      e.inWater ? "#7dd3fc" : isPerfectCounter ? "#fde047" : forceDown ? "#fb923c" : "#fef08a",
+      forceDown || isPerfectCounter || e.hp <= 0
+    );
 
     if (!isPerfectCounter) {
       const armorNote = e.level >= p.level + 2 ? `-${finalDmg} (!)` : `-${finalDmg}`;
@@ -10358,11 +10981,14 @@
       registerStyleAction(e.isSceneLeader || e.type === "boss" ? 32 : 18, "ko_finish", false, e.isSceneLeader ? "👑 LEADER K.O.!" : "💥 KNOCKOUT!");
       e.hp = 0;
       e.state = "ko";
-      e.stateTimer = 46;
-      e.vy = e.inWater || e.isParagliding ? 1.5 : Math.max(6.5, launchVy);
+      e.stateTimer = 54;
+      e.vy = e.inWater || e.isParagliding ? 1.2 : Math.max(4.6, Math.min(6.4, launchVy * 0.72));
+      e.knockSpin = 0;
+      e.knockSpinVel = 0;
+      e.hasBounced = false;
       if (!e.isParagliding && !e.isAerial) e.y = Math.max(e.y, (e.supportY || 0) + 4);
       audio.sfxKO();
-      triggerImpact(3, 7, 4.5);
+      triggerImpact(4, 9, 5.5);
 
       if (e.isSceneLeader) {
         // Defeating the Hero Scene Leader breaks enemy squad coordination & triggers Morale Shock!
@@ -10411,20 +11037,25 @@
         addBubble(quote, e, 78, true);
         audio.speakEnemyKO(zone);
       }
-    } else if ((forceDown || dmg >= 22) && !e.isParagliding && !e.isTurret && !e.isEnemyTank) {
+    } else if ((forceDown || dmg >= 44) && !e.isParagliding && !e.isTurret && !e.isEnemyTank) {
       e.state = "down";
-      e.stateTimer = launchVy > 8 ? 44 : 36;
+      e.stateTimer = launchVy > 6 ? 44 : 38;
       e.beastWindup = 0;
       e.bearSlamWindup = 0;
       e.beastChargeTimer = 0;
       e.motoWindup = 0;
       e.motoChargeTimer = 0;
-      e.vy = e.inWater ? 2.0 : launchVy > 0 ? launchVy : 5.5;
+      e.vy = e.inWater ? 1.4 : launchVy > 0 ? Math.min(6.4, launchVy * 0.72) : 4.2;
+      e.knockSpin = 0;
+      e.knockSpinVel = 0;
+      e.hasBounced = false;
       if (!e.isAerial) e.y = Math.max(e.y, (e.supportY || 0) + 4);
       audio.sfxHeavyHit();
     } else if (!e.superArmor) {
       e.state = "hurt";
-      e.stateTimer = 14;
+      e.stateTimer = 20;
+      e.knockSpin = 0;
+      e.knockSpinVel = 0;
       e.beastWindup = 0;
       audio.sfxPunch();
     } else {
@@ -10673,13 +11304,16 @@
       game.comboRank.tier = getStyleTierForScore(game.comboRank.score);
       game.comboRank.lastActionTag = "";
     }
-    p.vx = dir * 7.5;
-    p.facing = -dir;
+    p.vx = dir * 4.5;
+    p.hitFlashTimer = 6;
+    p.hitDir = -dir;
+    p.squashX = 0.93;
+    p.squashY = 1.06;
     p.stoneHandsFx = false;
     p.dragonFeetFx = false;
     p.acroSpin = false;
 
-    addHitSparks(sx, sy, "#f87171", 8);
+    spawnImpactBurst(p.x, p.z, (p.y || 0) + 46, dir, "#f87171", reduced >= p.maxHp * 0.14);
     addFloatText(`-${reduced}`, sx, sy - 18, "#f87171");
 
     if (p.hp <= 0) {
@@ -10785,17 +11419,21 @@
       game.cameraZoom = 1.0;
       return;
     }
+    const isSameRegionSubTrip = Boolean(rt.targetSubDistrictId && rt.targetZoneId === game.zoneIndex && game.openWorldMode);
     if (rt.phase !== "arrive") {
-      const stopMatch = (destZone.transitStops && destZone.transitStops.find((s) => s.mode === rt.mode)) || (destZone.transitStops && destZone.transitStops[0]);
-      loadZone(destZone.id, stopMatch ? stopMatch.x : 440, false);
-      if (audio.sfxCrossBorderTrainArrive) audio.sfxCrossBorderTrainArrive();
+      if (!isSameRegionSubTrip) {
+        const stopMatch = (destZone.transitStops && destZone.transitStops.find((s) => s.mode === rt.mode)) || (destZone.transitStops && destZone.transitStops[0]);
+        loadZone(destZone.id, stopMatch ? stopMatch.x : 440, false);
+      }
+      if (!rt.isCoachTrip && audio.sfxCrossBorderTrainArrive) audio.sfxCrossBorderTrainArrive();
+      else if (audio.sfxTramBell) audio.sfxTramBell();
     }
     p.hiddenInTram = false;
     p.hp = Math.min(p.maxHp, p.hp + 12);
     p.mp = Math.min(p.maxMp, (p.mp || 0) + 18);
-    advanceWorldMinutes(55, false);
+    advanceWorldMinutes(rt.isRegionalYrd ? 38 : 55, false);
 
-    // Place hero cleanly at the destination Open-World Central Railway Station plaza!
+    // Place hero cleanly at the destination Open-World Railway Station or Coach Terminal plaza!
     const INTERCITY_RAIL_PRIMARY_SUB = {
       35: "muenchen_hbf", 113: "berlin_hbf", 154: "fra_hbf",
       26: "tokyo_sta", 155: "osa_shinosaka", 156: "kyo_station",
@@ -10805,34 +11443,44 @@
       127: "centraal", 128: "gare_lux", 129: "midi", 117: "oslo_s",
       118: "t_centralen", 119: "kobenhavn_h", 37: "union_to", 38: "waterfront_yvr"
     };
-    const railSubId = INTERCITY_RAIL_PRIMARY_SUB[destZone.id];
+    const railSubId = rt.targetSubDistrictId || INTERCITY_RAIL_PRIMARY_SUB[destZone.id];
     const destDist =
       (railSubId && window.ZCR && window.ZCR.getCitySubDistrictById && window.ZCR.getCitySubDistrictById(destZone.id, railSubId)) ||
       (getDistrictByZoneId && getDistrictByZoneId(destZone.id));
     if (destDist && !destDist.isSpecialArena) {
-      p.x = destDist.ox + (OPEN_WORLD_STATION_OX || 976);
+      const stopOx = rt.isCoachTrip ? (OPEN_WORLD_BUS_STATION_OX || 1054) : (OPEN_WORLD_STATION_OX || 976);
+      p.x = destDist.ox + stopOx;
       p.z = destDist.oz + 318;
       game.isoCamX = p.x;
       game.isoCamZ = p.z;
       game.camX = Math.max(0, Math.min(getCurOpenWorldW() - VIEW_W, p.x - VIEW_W * 0.5));
       game.cameraZoom = 1.0;
+      game.currentSubDistrictKey = getOpenWorldDistrictKey(destDist);
+      game.verticalPortals = buildOpenWorldSidewalkPortals(destDist, destZone);
+      if (destZone.id === 24 && window.ZCR && window.ZCR.getYrdActiveCityKey) {
+        game._lastYrdCity = window.ZCR.getYrdActiveCityKey(p.x, p.z, destDist);
+      }
       spawnOpenWorldDistrictEnemies(destDist);
     } else {
       game.cameraZoom = 1.0;
     }
 
     const finalSpecial = rt.finalSpecialZoneId;
+    const wasCoach = Boolean(rt.isCoachTrip);
+    const wasRegionalYrd = Boolean(rt.isRegionalYrd);
     game.openWorldRailTrip = null;
     game.mode = "street";
     syncHeaderButtonStates();
     const toGeo = rt.toGeo || { name: destZone.city };
-    addFloatText(
-      `🚆 ARRIVED AT ${toGeo.name} CENTRAL STATION • +12 HP / +18 MP`,
-      VIEW_W / 2,
-      166,
-      "#4ade80"
-    );
-    if (audio && audio.speakZoneArrival) audio.speakZoneArrival(destZone);
+    const destYrdMeta =
+      wasRegionalYrd && game._lastYrdCity && window.ZCR && window.ZCR.YRD_CITY_MINIMAP_META
+        ? window.ZCR.YRD_CITY_MINIMAP_META[game._lastYrdCity]
+        : null;
+    const arrMsg = destYrdMeta
+      ? `${wasCoach ? "🚌" : "🚄"} ARRIVED AT ${toGeo.name} • 🗺️ ${destYrdMeta.fullLabel} • +12 HP / +18 MP`
+      : `🚆 ARRIVED AT ${toGeo.name} CENTRAL STATION • +12 HP / +18 MP`;
+    addFloatText(arrMsg, VIEW_W / 2, 166, "#4ade80");
+    if (audio && audio.speakZoneArrival && !wasRegionalYrd) audio.speakZoneArrival(destZone);
     audio.playMusic(getZoneLocalMusic(destZone));
     if (finalSpecial !== null && finalSpecial !== undefined) {
       enterOrExitSpecialArenaSmoothly(finalSpecial);
@@ -10888,10 +11536,13 @@
         p.hiddenInTram = true;
 
         if (rt.phaseTick >= rt.cruiseTicks) {
-          const destZ = ZONES[rt.targetZoneId];
-          const stopMatch = destZ && ((destZ.transitStops && destZ.transitStops.find((s) => s.mode === rt.mode)) || (destZ.transitStops && destZ.transitStops[0]));
-          loadZone(rt.targetZoneId, stopMatch ? stopMatch.x : 440, false);
-          game.openWorldRailTrip = rt;
+          const isSameRegionSub = Boolean(rt.targetSubDistrictId && rt.targetZoneId === game.zoneIndex && game.openWorldMode);
+          if (!isSameRegionSub) {
+            const destZ = ZONES[rt.targetZoneId];
+            const stopMatch = destZ && ((destZ.transitStops && destZ.transitStops.find((s) => s.mode === rt.mode)) || (destZ.transitStops && destZ.transitStops[0]));
+            loadZone(rt.targetZoneId, stopMatch ? stopMatch.x : 440, false);
+            game.openWorldRailTrip = rt;
+          }
           const INTERCITY_ARRIVE_SUB = {
             35: "muenchen_hbf", 113: "berlin_hbf", 154: "fra_hbf",
             26: "tokyo_sta", 155: "osa_shinosaka", 156: "kyo_station",
@@ -10901,13 +11552,16 @@
             127: "centraal", 128: "gare_lux", 129: "midi", 117: "oslo_s",
             118: "t_centralen", 119: "kobenhavn_h", 37: "union_to", 38: "waterfront_yvr"
           };
-          const arrSubId = INTERCITY_ARRIVE_SUB[rt.targetZoneId];
+          const arrSubId = rt.targetSubDistrictId || INTERCITY_ARRIVE_SUB[rt.targetZoneId];
           const destDist =
             (arrSubId && window.ZCR && window.ZCR.getCitySubDistrictById && window.ZCR.getCitySubDistrictById(rt.targetZoneId, arrSubId)) ||
             (getDistrictByZoneId && getDistrictByZoneId(rt.targetZoneId));
-          rt.arriveStopX = destDist ? destDist.ox + (OPEN_WORLD_STATION_OX || 976) : 976;
+          const arrStopOx = rt.isCoachTrip ? (OPEN_WORLD_BUS_STATION_OX || 1054) : (OPEN_WORLD_STATION_OX || 976);
+          rt.arriveStopX = destDist ? destDist.ox + arrStopOx : arrStopOx;
           rt.arriveStartX = rt.arriveStopX - 960;
-          rt.arriveTrackZ = destDist ? destDist.oz + (OPEN_WORLD_LANE_EW && OPEN_WORLD_LANE_EW.trainE ? OPEN_WORLD_LANE_EW.trainE : 34) : 34;
+          rt.arriveTrackZ = rt.isCoachTrip
+            ? destDist ? destDist.oz + (OPEN_WORLD_BUS_STATION_OZ || 236) : 236
+            : destDist ? destDist.oz + (OPEN_WORLD_LANE_EW && OPEN_WORLD_LANE_EW.trainE ? OPEN_WORLD_LANE_EW.trainE : 34) : 34;
           rt.trainObj.x = rt.arriveStartX;
           rt.trainObj.z = rt.arriveTrackZ;
           rt.trainObj.dir = 1;
@@ -10917,12 +11571,16 @@
           p.x = rt.arriveStopX;
           p.z = rt.arriveTrackZ;
           p.hiddenInTram = true;
+          if (destDist && rt.targetZoneId === 24 && window.ZCR && window.ZCR.getYrdActiveCityKey) {
+            game._lastYrdCity = window.ZCR.getYrdActiveCityKey(destDist.cx, destDist.cz, destDist);
+          }
           game.cameraZoom = 0.42;
           game.isoCamX = rt.arriveStopX - 180;
           game.isoCamZ = rt.arriveTrackZ + 70;
           game.camX = Math.max(0, Math.min(getCurOpenWorldW() - VIEW_W, game.isoCamX - VIEW_W * 0.5));
           game.transitionAlpha = 0;
-          if (audio.sfxCrossBorderTrainArrive) audio.sfxCrossBorderTrainArrive();
+          if (!rt.isCoachTrip && audio.sfxCrossBorderTrainArrive) audio.sfxCrossBorderTrainArrive();
+          else if (audio.sfxTramBell) audio.sfxTramBell();
         }
       } else if (rt.phase === "arrive") {
         const u = Math.min(1, rt.phaseTick / Math.max(1, rt.arriveTicks));
@@ -11415,6 +12073,7 @@
               const destD = rideInfo.targetDist || (getDistrictByZoneId && getDistrictByZoneId(destZ.id));
               if (destD) {
                 game.currentSubDistrictKey = getOpenWorldDistrictKey(destD);
+                game.verticalPortals = buildOpenWorldSidewalkPortals(destD, destZ);
                 spawnOpenWorldDistrictEnemies(destD);
               }
             }
@@ -11440,29 +12099,37 @@
       }
     }
 
-    // Smooth panoramic wide-angle camera zoom inside giant Open-Air Airports (0.72) AND all 10 Open-World Special Arenas (e.g. 0.74 aerial jet zoom over Meiringen/Brienzersee/Glacier)!
+    // Smooth interactive player zoom + panoramic wide-angle camera zoom inside giant Open-Air Airports (0.72) AND all 10 Open-World Special Arenas!
+    if (typeof game.userZoomTarget === "number") {
+      const uz = typeof game.userZoom === "number" ? game.userZoom : 1.0;
+      game.userZoom = Math.abs(game.userZoomTarget - uz) < 0.002 ? game.userZoomTarget : uz + (game.userZoomTarget - uz) * 0.16;
+    }
+    if ((game.zoomHudFlash || 0) > 0) game.zoomHudFlash--;
+
     if (!p.ridingTramId && !game.openWorldRegaFlight && !game.openWorldAirFlight && !game.openWorldRailTrip && !game.activeSkiLiftRide && typeof game.cameraZoom === "number") {
-      let desiredZoom = 1.0;
+      let baseZoom = 1.0;
       if (isSpecialArenaOpenWorld()) {
         const ac = getSpecialArenaConfig ? getSpecialArenaConfig() : null;
         if (ac) {
-          desiredZoom = p.inFighterJet || p.isParagliding ? (ac.zoomAir || 0.74) : (ac.zoomGround || 0.88);
+          baseZoom = p.inFighterJet || p.isParagliding ? (ac.zoomAir || 0.74) : (ac.zoomGround || 0.88);
         }
       } else if (game.openWorldMode) {
         const curCellZ = getExactCityCellAt ? getExactCityCellAt(p.x, p.z) : null;
         if (curCellZ && isAirportDistrictCell && isAirportDistrictCell(curCellZ, ZONES[curCellZ.zoneId])) {
-          desiredZoom = 0.72;
+          baseZoom = 0.72;
         } else if (!curCellZ && getAirportAirfieldExpansion) {
           const pC = Math.floor(p.x / 1280);
           const pR = Math.floor(p.z / 1040);
-          if (getAirportAirfieldExpansion(pC, pR, ZONES)) desiredZoom = 0.72;
+          if (getAirportAirfieldExpansion(pC, pR, ZONES)) baseZoom = 0.72;
         }
       }
+      const userMul = typeof game.userZoom === "number" ? game.userZoom : 1.0;
+      const desiredZoom = Math.max(0.38, Math.min(1.85, baseZoom * userMul));
       if (game.cameraZoom !== desiredZoom) {
         game.cameraZoom =
-          Math.abs(desiredZoom - game.cameraZoom) < 0.004
+          Math.abs(desiredZoom - game.cameraZoom) < 0.003
             ? desiredZoom
-            : game.cameraZoom + (desiredZoom - game.cameraZoom) * 0.14;
+            : game.cameraZoom + (desiredZoom - game.cameraZoom) * 0.16;
       }
     }
 
@@ -12425,10 +13092,16 @@
       p.blinkHide = false;
     }
 
-    // Tick AAA Dodge / Counter / Style Rank / Street Vault Courier Timers!
+    // Tick AAA Dodge / Counter / Style Rank / Action-Movie Elastic Squash & Hit-Flash Timers!
     if ((p.dodgeCooldown || 0) > 0) p.dodgeCooldown--;
     if ((p.perfectDodgeCooldown || 0) > 0) p.perfectDodgeCooldown--;
     if ((p.counterEmpowerTimer || 0) > 0) p.counterEmpowerTimer--;
+    if ((p.hitFlashTimer || 0) > 0) p.hitFlashTimer--;
+    if ((p.backstepTimer || 0) > 0) p.backstepTimer--;
+    if (typeof p.squashX === "number") p.squashX += (1 - p.squashX) * 0.24;
+    else p.squashX = 1;
+    if (typeof p.squashY === "number") p.squashY += (1 - p.squashY) * 0.24;
+    else p.squashY = 1;
     if ((game.perfectDodgeFlash || 0) > 0) game.perfectDodgeFlash--;
     if (game.comboRank && game.comboRank.timer > 0) {
       if ((game.comboRank.flashTimer || 0) > 0) game.comboRank.flashTimer--;
@@ -12487,11 +13160,38 @@
 
     let inputDx = 0;
     let inputDz = 0;
+    let hasKeyboardMove = false;
     if (p.rootTimer <= 0 && p.stunTimer <= 0) {
       if (keys["ArrowLeft"] || keys["KeyA"]) inputDx -= 1;
       if (keys["ArrowRight"] || keys["KeyD"]) inputDx += 1;
       if (keys["ArrowUp"] || keys["KeyW"]) inputDz -= 1;
       if (keys["ArrowDown"] || keys["KeyS"]) inputDz += 1;
+      hasKeyboardMove = inputDx !== 0 || inputDz !== 0;
+      if (hasKeyboardMove) {
+        game.clickMoveTarget = null;
+        if (!game.mapPanDragging && !game.mapPanMinimapDrag && (Math.abs(game.mapPanX || 0) > 1 || Math.abs(game.mapPanZ || 0) > 1)) {
+          game.mapPanReturning = true;
+        }
+      } else if (game.clickMoveTarget && !p.onLadder && !p.ridingTramId) {
+        const cm = game.clickMoveTarget;
+        const cdx = cm.x - p.x;
+        const cdz = cm.z - p.z;
+        const cdist = Math.hypot(cdx, cdz);
+        if (cdist <= 18 || (cm.stuckTicks || 0) > 18) {
+          game.clickMoveTarget = null;
+        } else {
+          inputDx = cdx / cdist;
+          inputDz = cdz / cdist;
+          if (cm.pulse > 0) cm.pulse--;
+          if (typeof cm.lastPx === "number" && Math.hypot(p.x - cm.lastPx, p.z - cm.lastPz) < 0.45) {
+            cm.stuckTicks = (cm.stuckTicks || 0) + 1;
+          } else {
+            cm.stuckTicks = 0;
+          }
+          cm.lastPx = p.x;
+          cm.lastPz = p.z;
+        }
+      }
     }
 
     // --- CLIMBING LADDER MOVEMENT (`W / ↑` & `S / ↓` + `Space` Jump-Off!) ---
@@ -12625,19 +13325,19 @@
             ? 1.16
             : 1) *
           (p.poisonTimer > 0 ? 0.36 : p.slowTimer > 0 && !hasUnlockedPassive(p, "mountain_stride") ? 0.58 : 1);
-        let baseSpd = (4.5 + p.stats.agility * 0.14) * auraSpeedMult;
-        if (p.inFighterJet) baseSpd *= 1.82;
-        else if (p.inMobilityCar) baseSpd *= 2.15;
-        else if (p.inTank) baseSpd *= 1.18;
-        else if (p.isParagliding) baseSpd *= 1.38;
-        else if (p.isHydroflying) baseSpd *= 1.46;
-        else if (p.microRide === "escooter") baseSpd *= 1.62;
-        else if (p.microRide === "publibike") baseSpd *= 1.55;
-        else if (zone.isSkiZone) baseSpd *= p.onSkis ? 1.65 : 0.88;
+        let baseSpd = (3.9 + p.stats.agility * 0.11) * auraSpeedMult;
+        if (p.inFighterJet) baseSpd *= 1.98;
+        else if (p.inMobilityCar) baseSpd *= 2.35;
+        else if (p.inTank) baseSpd *= 1.28;
+        else if (p.isParagliding) baseSpd *= 1.50;
+        else if (p.isHydroflying) baseSpd *= 1.58;
+        else if (p.microRide === "escooter") baseSpd *= 1.74;
+        else if (p.microRide === "publibike") baseSpd *= 1.68;
+        else if (zone.isSkiZone) baseSpd *= p.onSkis ? 1.74 : 0.90;
         else if (p.inWater) baseSpd *= 0.88;
 
         const canSprint = isRunning && !p.inMobilityCar && !p.onSkis && !zone.isSkiZone && !p.inFighterJet && !p.isParagliding && !p.isHydroflying;
-        const moveSpd = canSprint ? baseSpd * 1.52 : baseSpd;
+        const moveSpd = canSprint ? baseSpd * 1.35 : baseSpd;
 
         if (p.inMobilityCar) {
           const curHw = game.openWorldMode && getHighwayAt ? getHighwayAt(p.x, p.z, p.roadLayer || 0) : null;
@@ -12681,8 +13381,19 @@
               addHitSparks(p.x - game.camX - p.facing * 18, p.z, "#ffffff", 2);
             }
           } else {
+            const prevVxMove = p.vx || 0;
             p.vx = inputDx * moveSpd;
-            p.vz = inputDz * (baseSpd * 0.72);
+            p.vz = inputDz * (baseSpd * (game.openWorldMode ? 0.88 : 0.72));
+            // Action-Movie Sprint Footstep Dust & Sharp Direction-Reversal Skid Puffs!
+            if (!p.inWater && !p.microRide && !p.inTank) {
+              if (prevVxMove * inputDx < -3.0) {
+                spawnActionDust(p.x, p.z, p.y || 0, Math.sign(prevVxMove), 5);
+                p.squashX = 0.88;
+                p.squashY = 1.12;
+              } else if (isRunning && (game.frameCount || 0) % 7 === 0) {
+                spawnActionDust(p.x - p.facing * 10, p.z, p.y || 0, -p.facing, 2);
+              }
+            }
           }
           if (inputDx !== 0 || inputDz !== 0) p.facing = getScreenFacingForDelta(inputDx, inputDz, p.facing);
           if (inputDx !== 0 || inputDz !== 0) p.state = isRunning ? "run" : "walk";
@@ -12731,6 +13442,9 @@
             p.vy = jumpBase + p.stats.agility * 0.15;
             p.y = (p.supportY || 0) + 2;
             p.state = "jump";
+            p.squashX = 0.82;
+            p.squashY = 1.24;
+            if (!p.inWater) spawnActionDust(p.x, p.z, p.supportY || 0, 0, 4);
             if (p.inWater) audio.sfxSplash();
             else audio.sfxJump();
           }
@@ -12747,11 +13461,11 @@
       } else if (groundedOnSurface && !p.isParagliding) {
         p.vx *= p.onSkis ? 0.92 : 0.78;
         p.vz = 0;
-        // Responsive combo-cancel window during attack follow-through!
+        // Responsive rhythmic combo-cancel window during deliberate follow-through!
         if (
           p.stunTimer <= 0 &&
           (p.state === "punch" || p.state === "kick") &&
-          p.stateTimer <= 6 &&
+          p.stateTimer <= 13 &&
           !p.weapon
         ) {
           if (justPressed["KeyJ"] || justPressed["KeyZ"]) performPlayerAttack("punch");
@@ -13080,6 +13794,9 @@
           p.acroSpin = false;
           if (wasSlamming) {
             // Meteor Plunge Ground-Slam AoE Shockwave!
+            p.squashX = 1.38;
+            p.squashY = 0.66;
+            spawnActionDust(p.x, p.z, p.y || 0, 0, 10, "rgba(253, 224, 71, 0.78)");
             audio.sfxGroundSlam();
             triggerImpact(4, 12, 7.5);
             game.groundWaves.push({
@@ -13121,6 +13838,9 @@
           } else if (p.state === "jump" || p.state === "jumpkick") {
             p.state = "idle";
             p.stateTimer = 0;
+            p.squashX = 1.26;
+            p.squashY = 0.76;
+            if (!p.inWater) spawnActionDust(p.x, p.z, p.y || 0, 0, 4);
           }
         }
       } else {
@@ -13177,8 +13897,21 @@
       p.z = Math.max(55, Math.min(getCurOpenWorldH() - 55, p.z));
       if (!Number.isFinite(game.isoCamX)) game.isoCamX = p.x;
       if (!Number.isFinite(game.isoCamZ)) game.isoCamZ = p.z;
-      game.isoCamX += (p.x - game.isoCamX) * 0.16;
-      game.isoCamZ += (p.z - game.isoCamZ) * 0.16;
+      if (game.mapPanReturning && !game.mapPanDragging && !game.mapPanMinimapDrag) {
+        game.mapPanX = (game.mapPanX || 0) * 0.80;
+        game.mapPanZ = (game.mapPanZ || 0) * 0.80;
+        if (Math.hypot(game.mapPanX, game.mapPanZ) < 1.5) {
+          game.mapPanX = 0;
+          game.mapPanZ = 0;
+          game.mapPanReturning = false;
+        }
+      }
+      const clampedPan = clampMapPan(game.mapPanX || 0, game.mapPanZ || 0);
+      game.mapPanX = clampedPan.x;
+      game.mapPanZ = clampedPan.z;
+      const panLerp = game.mapPanDragging || game.mapPanMinimapDrag ? 0.52 : 0.16;
+      game.isoCamX += (p.x + game.mapPanX - game.isoCamX) * panLerp;
+      game.isoCamZ += (p.z + game.mapPanZ - game.isoCamZ) * panLerp;
       game.camX = Math.max(0, Math.min(getCurOpenWorldW() - VIEW_W, game.isoCamX - VIEW_W * 0.5));
 
       // ZERO-FADE SEAMLESS CITY & SUB-DISTRICT STREAMING (Walk freely across all Swiss cities & multi-district global cities like Shanghai!)
@@ -13207,7 +13940,18 @@
             const sName =
               (curDist.subDistrict && curDist.subDistrict.shortLabel) ||
               (getZoneShortName ? getZoneShortName(newZ) : newZ.shortName);
-            addFloatText(`📍 ${sName} • ${newZ.city}`, VIEW_W / 2, 162, "#fde047");
+            let cityLabel = newZ.city;
+            if (curDist.zoneId === 24 && window.ZCR && window.ZCR.getYrdActiveCityKey) {
+              const nextYrd = window.ZCR.getYrdActiveCityKey(p.x, p.z, curDist);
+              const yrdMeta = window.ZCR.YRD_CITY_MINIMAP_META && window.ZCR.YRD_CITY_MINIMAP_META[nextYrd];
+              if (yrdMeta) cityLabel = yrdMeta.fullLabel;
+              if (game._lastYrdCity && game._lastYrdCity !== nextYrd && yrdMeta) {
+                addFloatText(`🏙️ ENTERING ${yrdMeta.fullLabel} • MINIMAP SWITCHED`, VIEW_W / 2, 134, yrdMeta.borderColor || "#38bdf8");
+              }
+              game._lastYrdCity = nextYrd;
+            }
+            addFloatText(`📍 ${sName} • ${cityLabel}`, VIEW_W / 2, 162, "#fde047");
+            game.verticalPortals = buildOpenWorldSidewalkPortals(curDist, newZ);
             spawnOpenWorldDistrictEnemies(curDist);
             if (changedZone && audio && audio.playMusic && audio.getMusicTrackForZone) {
               audio.playMusic(audio.getMusicTrackForZone(newZ));
@@ -13226,13 +13970,23 @@
       else if (p.x - game.camX > VIEW_W - 180) game.camX = p.x - (VIEW_W - 180);
       game.camX = Math.max(0, Math.min(maxCamX, game.camX));
 
-      // Smooth True 45° Isometric Camera Follow (keeps hero framed amid textured courtyard & North 3D architecture!)
-      const targetIsoX = Math.max(160, Math.min(zone.width - 160, p.x));
-      const targetIsoZ = Math.max(470, Math.min(615, p.z - 16));
+      // Smooth True 45° Isometric Camera Follow + Optional Mouse Map Pan!
+      if (game.mapPanReturning && !game.mapPanDragging && !game.mapPanMinimapDrag) {
+        game.mapPanX = (game.mapPanX || 0) * 0.80;
+        game.mapPanZ = (game.mapPanZ || 0) * 0.80;
+        if (Math.hypot(game.mapPanX, game.mapPanZ) < 1.5) {
+          game.mapPanX = 0;
+          game.mapPanZ = 0;
+          game.mapPanReturning = false;
+        }
+      }
+      const targetIsoX = Math.max(160, Math.min(zone.width - 160, p.x + (game.mapPanX || 0)));
+      const targetIsoZ = Math.max(440, Math.min(640, p.z - 16 + (game.mapPanZ || 0)));
       if (!Number.isFinite(game.isoCamX)) game.isoCamX = targetIsoX;
       if (!Number.isFinite(game.isoCamZ)) game.isoCamZ = targetIsoZ;
-      game.isoCamX += (targetIsoX - game.isoCamX) * 0.16;
-      game.isoCamZ += (targetIsoZ - game.isoCamZ) * 0.14;
+      const arenaLerp = game.mapPanDragging ? 0.52 : 0.16;
+      game.isoCamX += (targetIsoX - game.isoCamX) * arenaLerp;
+      game.isoCamZ += (targetIsoZ - game.isoCamZ) * arenaLerp;
     }
 
     if (zone.hasStreetTram) {
@@ -14022,13 +14776,13 @@
           p.dizzyTimer = 96; // 1.6s Dizzy!
           p.ccImmuneTimer = 185;
           addHitSparks(p.x - game.camX, p.z - p.y - 64, "#f472b6", 10);
-          addFloatText(`💫 ${t("statusDizzyTimer", { sec: "1.6" })}`, p.x - game.camX, p.z - p.y - 98, "#f472b6");
+          addFloatText("💫 DIZZY!", p.x - game.camX, p.z - p.y - 98, "#f472b6");
           broadcastSquadComboRush(eo.owner, "💫 DIZZIED! SURROUND NOW!");
         } else if (eo.slow && canApplyCC) {
           p.slowTimer = 135; // 2.25s Speed Slow!
           p.ccImmuneTimer = 175;
           addHitSparks(p.x - game.camX, p.z - p.y - 42, "#38bdf8", 10);
-          addFloatText(`❄️ ${t("statusFrozenTimer", { sec: "2.3" })}`, p.x - game.camX, p.z - p.y - 98, "#38bdf8");
+          addFloatText("❄️ SLOWED!", p.x - game.camX, p.z - p.y - 98, "#38bdf8");
           broadcastSquadComboRush(eo.owner, "❄️ SPEED SLOWED! FLANK!");
         } else if (eo.stun && canApplyCC) {
           p.stunTimer = 46;
@@ -14257,11 +15011,11 @@
       if (e.isSceneLeader) {
         if (!e.leaderSkillCds) e.leaderSkillCds = {};
         if (!e.leaderSkillsUsed) e.leaderSkillsUsed = new Set();
-        e.leaderSkillCds[chosen] = 240;
+        e.leaderSkillCds[chosen] = 280;
         e.leaderSkillsUsed.add(chosen);
-        e.skillCd = 135 + Math.floor(Math.random() * 40);
+        e.skillCd = 195 + Math.floor(Math.random() * 55);
       } else {
-        e.skillCd = e.type === "boss" ? 120 : 165 + Math.floor(Math.random() * 55);
+        e.skillCd = e.type === "boss" ? 165 : 225 + Math.floor(Math.random() * 65);
       }
       e.facing = p.x >= e.x ? 1 : -1;
       const sx = e.x - game.camX;
@@ -14374,7 +15128,8 @@
               x2: mate.x,
               y2: mate.z - (mate.y || 0) - 48,
               color: "#facc15",
-              timer: 20
+              isTacticLink: true,
+              timer: 14
             });
           }
           addHitSparks(mate.x - game.camX, mate.z - (mate.y || 0) - 42, isOrder ? "#fde047" : "#fb923c", 7);
@@ -14392,7 +15147,8 @@
             x2: targetMate.x,
             y2: targetMate.z - 46,
             color: "#4ade80",
-            timer: 18
+            isTacticLink: true,
+            timer: 14
           });
           addBubble("💚 COVERING YOU!", e, 54, false);
         }
@@ -14720,9 +15476,8 @@
     const forestAggroMult = zone.isForestZone ? 1.25 : 1.0;
     const playerCCActive = (p.dizzyTimer || 0) > 0 || (p.slowTimer || 0) > 0 || (p.stunTimer || 0) > 0 || (p.rootTimer || 0) > 0;
     const maxSimultaneousAttackers =
-      (game.timePhase === "night" ? 4 : 3) +
-      (zone.isForestZone || zone.isAirBaseZone ? 2 : 0) +
-      (playerCCActive ? 1 : 0);
+      (game.timePhase === "night" ? 3 : 2) +
+      (zone.isForestZone || zone.isAirBaseZone ? 1 : 0);
 
     // --- SCENE LEADER WISDOM & TACTICAL SQUAD COORDINATION ENGINE ---
     const activeLeader = game.enemies.find(
@@ -14772,7 +15527,8 @@
             x2: mate.x,
             y2: mate.z - (mate.y || 0) - 46,
             color: activeLeaderTactic === "regroup_heal" ? "#4ade80" : "#facc15",
-            timer: 14
+            isTacticLink: true,
+            timer: 10
           });
         }
       }
@@ -14869,8 +15625,9 @@
       }
       const venomMoveMult = hasQuillVenom ? 0.52 : (e.frostSlowTimer || 0) > 0 ? 0.48 : 1.0;
       const venomAtkRateMult = hasQuillVenom ? 0.48 : (e.frostSlowTimer || 0) > 0 ? 0.65 : 1.0;
-      const squadBuffMult = (e.allyBuffTimer || 0) > 0 ? 1.26 : (e.collabRushTimer || 0) > 0 ? 1.18 : 1.0;
-      const effSpeed = e.speed * nightSpdMult * forestAggroMult * squadBuffMult * venomMoveMult;
+      const squadBuffMult = (e.allyBuffTimer || 0) > 0 ? 1.08 : (e.collabRushTimer || 0) > 0 ? 1.05 : 1.0;
+      const humanPaceMult = !e.isBeast && !e.isMotoGang && !e.isAerial && !e.onSkis ? 0.46 : 1.0;
+      const effSpeed = e.speed * humanPaceMult * nightSpdMult * forestAggroMult * squadBuffMult * venomMoveMult;
 
       if (e.windWalkTimer > 0) e.windWalkTimer--;
       if (e.enemyAvatarTimer > 0) e.enemyAvatarTimer--;
@@ -14880,6 +15637,12 @@
         e.mpRegenTick = 0;
         e.mp = Math.min(e.maxMp || 40, (e.mp || 0) + 2);
       }
+      // Tick Action-Movie Hit-Flash, Elastic Squash/Stretch & Tactical Backstep Timers!
+      if ((e.hitFlashTimer || 0) > 0) e.hitFlashTimer--;
+      if (typeof e.squashX === "number") e.squashX += (1 - e.squashX) * 0.22;
+      else e.squashX = 1;
+      if (typeof e.squashY === "number") e.squashY += (1 - e.squashY) * 0.22;
+      else e.squashY = 1;
 
       const prevEY = e.y;
       clampEnemyToOpenWorld(e, e.x, e.z);
@@ -14887,11 +15650,32 @@
         const eFloorY = e.inWater ? 0 : getSupportingPlatformY(e.x, e.z, e.y, prevEY, false);
         e.supportY = eFloorY;
         if (e.y > eFloorY || e.vy !== 0) {
+          const prevEVy = e.vy;
           e.y += e.vy;
-          e.vy -= 0.78;
+          e.vy -= 0.72;
+          // ZERO mid-air somersault flipping on hit or KO!
+          e.knockSpin = 0;
+          e.knockSpinVel = 0;
           if (e.vy <= 0 && e.y <= eFloorY) {
-            e.y = eFloorY;
-            e.vy = 0;
+            if ((e.state === "down" || e.state === "ko") && !e.hasBounced && Math.abs(prevEVy) > 2.6 && !e.inWater) {
+              // Grounded Realistic Pavement Impact & Subtle Recoil Settle (Zero Flipping!)
+              e.hasBounced = true;
+              e.y = eFloorY + 1;
+              e.vy = Math.min(3.4, Math.abs(prevEVy) * 0.34);
+              e.vx *= 0.62;
+              e.squashX = 1.12;
+              e.squashY = 0.88;
+              spawnActionDust(e.x, e.z, eFloorY, -Math.sign(e.vx || 1), 5, "rgba(226, 232, 240, 0.78)");
+            } else {
+              e.y = eFloorY;
+              e.vy = 0;
+              e.knockSpin = 0;
+              if (prevEVy < -2.8 && !e.inWater) {
+                e.squashX = 1.08;
+                e.squashY = 0.92;
+                spawnActionDust(e.x, e.z, eFloorY, 0, 2);
+              }
+            }
           }
         } else {
           e.y = eFloorY;
@@ -15167,7 +15951,7 @@
           }
         }
         e.x = nextEX;
-        e.vx *= 0.82;
+        e.vx *= 0.78;
         e.stateTimer--;
         if (e.stateTimer <= 0) e.state = "idle";
         continue;
@@ -15248,11 +16032,99 @@
         continue;
       }
 
+      // --- DELIBERATE ATTACK-ON-TITAN ENEMY TELEGRAPH WIND-UP (POISED COIL -> SURGICAL STRIKE LUNGE!) ---
+      if ((e.attackWindup || 0) > 0) {
+        e.attackWindup--;
+        e.state = "idle";
+        e.facing = getScreenFacingForDelta(p.x - e.x, p.z - e.z, e.facing);
+        if (e.attackWindup <= 0) {
+          const nextAtk = e.pendingAttack || "punch";
+          const nextDur = e.pendingAttackDur || 30;
+          e.state = nextAtk;
+          e.stateTimer = nextDur;
+          e.attackMaxTimer = nextDur;
+          e.comboStep = e.pendingCombo || 1;
+          e.lungeVx = e.facing * (nextAtk === "kick" || nextAtk === "jumpkick" ? 1.9 : 1.5);
+          e.squashX = 1.04;
+          e.squashY = 0.97;
+          if (nextAtk === "jumpkick" && e.y <= (e.supportY || 0) + 2) {
+            e.vy = 4.2;
+            e.y = (e.supportY || 0) + 2;
+          }
+          if (!e.inWater) {
+            spawnActionDust(e.x - e.facing * 10, e.z, e.y || 0, -e.facing, 2);
+          }
+          if ((e.comboStep >= 2 || nextAtk === "jumpkick" || e.isSceneLeader) && game.dodgeGhosts) {
+            game.dodgeGhosts.push({
+              x: e.x - e.facing * 8,
+              z: e.z,
+              y: e.y || 0,
+              facing: e.facing || -1,
+              life: 10,
+              maxLife: 10,
+              pose: nextAtk === "kick" || nextAtk === "jumpkick" ? "kick" : "finisher",
+              color: e.isSceneLeader ? e.leaderAura || "#facc15" : "#94a3b8",
+              roadLayer: e.roadLayer || 0,
+              roadWy: e.roadWy || 0
+            });
+          }
+        }
+        continue;
+      }
+
+      // --- AGILE MARTIAL TACTICAL BACKSTEP HOP (CREATES CINEMATIC ACTION-MOVIE SPACING!) ---
+      if ((e.backstepTimer || 0) > 0) {
+        e.backstepTimer--;
+        e.state = "idle";
+        e.facing = getScreenFacingForDelta(p.x - e.x, p.z - e.z, e.facing);
+        const prevBX = e.x;
+        const prevBZ = e.z;
+        let nextBX = Math.max(65, Math.min(getWorldMaxX(zone), e.x + (e.backstepVx || 0)));
+        e.backstepVx = (e.backstepVx || 0) * 0.86;
+        if (!e.isAerial && !e.isParagliding && !e.inWater) {
+          if (game.openWorldMode && resolveOpenWorldBuildingCollision) {
+            const bOW = resolveOpenWorldBuildingCollision(prevBX, prevBZ, nextBX, prevBZ, ZONES, 22);
+            nextBX = bOW.x;
+          } else {
+            const maxDryZ = zone.hasSwimmableLake ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) - 8 : Z_MAX;
+            const bObs = resolveWorldObstacleCollision(prevBX, prevBZ, nextBX, prevBZ, e.y || 0, { maxZ: maxDryZ });
+            nextBX = bObs.x;
+          }
+        }
+        e.x = nextBX;
+        e._lastOWX = e.x;
+        continue;
+      }
+
       if (e.state === "punch" || e.state === "kick" || e.state === "jumpkick") {
+        // Drive explosive forward strike lunge momentum during the opening strike phase!
+        if (Math.abs(e.lungeVx || 0) > 0.35 && !e.isTurret && !e.isEnemyTank) {
+          const prevSX = e.x;
+          const prevSZ = e.z;
+          let nextSX = Math.max(65, Math.min(getWorldMaxX(zone), e.x + e.lungeVx));
+          // Stop cleanly right at melee spacing so enemies don't overlap straight through the hero
+          if (Math.abs(nextSX - p.x) < 34 && Math.abs(e.z - p.z) < 28) {
+            nextSX = prevSX;
+            e.lungeVx = 0;
+          } else if (!e.isAerial && !e.isParagliding && !e.inWater) {
+            if (game.openWorldMode && resolveOpenWorldBuildingCollision) {
+              const sOW = resolveOpenWorldBuildingCollision(prevSX, prevSZ, nextSX, prevSZ, ZONES, 22);
+              nextSX = sOW.x;
+            } else {
+              const maxDryZ = zone.hasSwimmableLake ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) - 8 : Z_MAX;
+              const sObs = resolveWorldObstacleCollision(prevSX, prevSZ, nextSX, prevSZ, e.y || 0, { maxZ: maxDryZ });
+              nextSX = sObs.x;
+            }
+          }
+          e.x = nextSX;
+          e._lastOWX = e.x;
+          e.lungeVx *= 0.72;
+        }
         if (!hasQuillVenom || e.quillPoisonTimer % 2 === 0) {
           e.stateTimer--;
         }
-        if (e.stateTimer === 7 && (!hasQuillVenom || e.quillPoisonTimer % 2 === 0)) {
+        const hitFrame = Math.max(4, Math.floor((e.attackMaxTimer || 12) * 0.56));
+        if (e.stateTimer === hitFrame && (!hasQuillVenom || e.quillPoisonTimer % 2 === 0)) {
           // Check if a Blademaster Mirror Image Decoy (剑圣分身) intercepts the enemy swing!
           const decoyClone = game.summons.find(
             (s) =>
@@ -15270,7 +16142,7 @@
             const dx = (p.x - e.x) * e.facing;
             const dz = Math.abs(p.z - e.z);
             const dy = Math.abs(p.y - e.y);
-            if (dx >= -10 && dx <= 68 && dz <= 38 && dy <= 55) {
+            if (dx >= -10 && dx <= 72 && dz <= 38 && dy <= 55) {
               let hitDmg = e.damage;
               if ((e.mp || 0) >= 24) {
                 e.mp -= 14;
@@ -15281,9 +16153,52 @@
           }
         }
         if (e.stateTimer <= 0) {
-          e.state = "idle";
-          const baseCd = Math.round((28 + Math.floor(Math.random() * 26)) * (hasQuillVenom ? 1.65 : 1));
-          e.aiCooldown = game.isNight ? Math.max(12, Math.round(baseCd * 0.62)) : baseCd;
+          const isMartialFoe = Boolean(
+            e.isKarate ||
+              e.isBoxer ||
+              e.isMatrixAgent ||
+              e.isSceneLeader ||
+              e.style === "kungfu_master" ||
+              e.style === "samurai_ronin" ||
+              e.style === "street_ninja"
+          );
+          // Measured 14% chance for martial masters to follow up with a deliberate 2-Hit Combo!
+          if (
+            isMartialFoe &&
+            (e.comboStep || 1) === 1 &&
+            Math.hypot(p.x - e.x, p.z - e.z) <= 92 &&
+            Math.random() < 0.14
+          ) {
+            const prevAtkState = e.state;
+            e.state = "idle";
+            e.pendingAttack = e.isBoxer ? "punch" : prevAtkState === "punch" ? "kick" : "punch";
+            e.pendingAttackDur = 28;
+            e.pendingCombo = 2;
+            e.attackWindup = 15;
+            e.attackWindupMax = 15;
+            e.lungeVx = 0;
+          } else {
+            e.state = "idle";
+            e.comboStep = 1;
+            e.lungeVx = 0;
+            const baseCd = Math.round((88 + Math.floor(Math.random() * 50)) * (hasQuillVenom ? 1.55 : 1));
+            e.aiCooldown = game.isNight ? Math.max(54, Math.round(baseCd * 0.72)) : baseCd;
+            // Controlled 10% Grounded Tactical Step-Back after trading blows!
+            if (
+              isMartialFoe &&
+              !e.inWater &&
+              !e.isParagliding &&
+              !e.isHydroflying &&
+              (e.y || 0) <= (e.supportY || 0) + 2 &&
+              Math.random() < 0.10
+            ) {
+              e.backstepTimer = 24;
+              e.backstepVx = -e.facing * 1.65;
+              e.squashX = 0.97;
+              e.squashY = 1.03;
+              spawnActionDust(e.x, e.z, e.supportY || 0, e.facing, 2);
+            }
+          }
         }
         continue;
       }
@@ -15765,7 +16680,7 @@
         e.isHydroflying ||
         e.isAirportCriminal;
 
-      // Subtle Squad Anti-Clump Separation so collaborating enemies fan out cleanly!
+      // Crisp Attack-on-Titan Dueling Ring Separation so human fighters spread cleanly instead of clustering!
       let sepX = 0;
       let sepZ = 0;
       if (squadHumanEnemies.length >= 2) {
@@ -15773,9 +16688,9 @@
           if (other === e || other.state === "ko" || other.inWater !== e.inWater) continue;
           const ox = e.x - other.x;
           const oz = e.z - other.z;
-          if (Math.abs(ox) < 34 && Math.abs(oz) < 18) {
-            sepX += (ox >= 0 ? 1 : -1) * 0.85;
-            sepZ += (oz >= 0 ? 1 : -1) * 0.55;
+          if (Math.abs(ox) < 76 && Math.abs(oz) < 36) {
+            sepX += (ox >= 0 ? 1 : -1) * 1.35;
+            sepZ += (oz >= 0 ? 1 : -1) * 0.85;
           }
         }
       }
@@ -15784,48 +16699,70 @@
         attackersCount++;
         if (e.isParagliding || e.isHydroflying) e.y += (Math.max(e.isHydroflying ? 48 : 0, p.y) - e.y) * 0.09;
         const desiredSide = plan ? plan.side : -e.facing;
-        const rawTargetX = p.x + desiredSide * 52;
+        const rawTargetX = p.x + desiredSide * 62;
         const targetX = Math.max(65, Math.min(getWorldMaxX(zone), rawTargetX));
-        const targetZ = p.z + (plan ? plan.zOff * 0.5 : 0);
+        const targetZ = p.z + (plan ? plan.zOff * 0.65 : 0);
         const dx = targetX - e.x;
         const dz = targetZ - e.z;
         e.facing = getScreenFacingForDelta(p.x - e.x, p.z - e.z, e.facing);
 
-        if (Math.abs(dx) <= 22 && Math.abs(dz) <= 24) {
-          e.state = "idle";
+        if (Math.abs(dx) <= 24 && Math.abs(dz) <= 24) {
           if (e.aiCooldown <= 0) {
+            let chosenAtk = "punch";
             if (e.isBoxer) {
               // Pure Heavyweight Championship Boxer: snappy jabs, crosses & hooks ONLY — never kicks!
-              e.state = "punch";
+              chosenAtk = "punch";
             } else if (e.isKarate) {
               // Authentic Shotokan Karateka: crisp high kicks & flying jump-kicks mixed with reverse chops!
               const rK = Math.random();
-              e.state = rK < 0.56 ? "kick" : rK < 0.72 ? "jumpkick" : "punch";
-              if (e.state === "jumpkick" && e.y <= (e.supportY || 0) + 2) {
-                e.vy = 6.2;
-                e.y = (e.supportY || 0) + 2;
-              }
+              chosenAtk = rK < 0.56 ? "kick" : rK < 0.72 ? "jumpkick" : "punch";
             } else if (e.isMatrixAgent) {
-              e.state = Math.random() < 0.52 ? "kick" : "punch";
+              chosenAtk = Math.random() < 0.52 ? "kick" : "punch";
             } else if (e.isAxeGang || e.isSoldier || e.isGymBro || e.isMechBot) {
-              e.state = Math.random() < 0.22 ? "kick" : "punch";
+              chosenAtk = Math.random() < 0.22 ? "kick" : "punch";
             } else {
-              e.state = Math.random() < 0.38 ? "kick" : "punch";
+              chosenAtk = Math.random() < 0.38 ? "kick" : "punch";
             }
-            e.stateTimer = e.isBoxer ? 11 : e.onSkis || e.isParagliding || e.isKarate || e.isMatrixAgent ? 12 : (e.allyBuffTimer || 0) > 0 || game.isNight ? 11 : 14;
+            const atkDur = e.isBoxer ? 28 : e.onSkis || e.isParagliding || e.isKarate || e.isMatrixAgent ? 30 : (e.allyBuffTimer || 0) > 0 || game.isNight ? 28 : 34;
+            // Calm, Readable Realistic Telegraph Wind-Up (20-24 frames: deliberate weighted coil before striking!)
+            const windFrames = e.isBoxer || e.isMatrixAgent || e.style === "street_ninja" ? 20 : e.isKarate || game.isNight ? 22 : 24;
+            e.pendingAttack = chosenAtk;
+            e.pendingAttackDur = atkDur;
+            e.pendingCombo = 1;
+            e.attackWindup = windFrames;
+            e.attackWindupMax = windFrames;
+            e.state = "idle";
+          } else {
+            // Calm Poised Duellist Footwork Circle while reading the opponent's guard!
+            const weave = Math.sin(performance.now() * 0.0020 + e.id * 2.1);
+            e.state = Math.abs(weave) > 0.84 ? "walk" : "idle";
+            const prevWZ = e.z;
+            const nextWZ = Math.max(getWorldMinZ(), Math.min(getWorldMaxZ(), e.z + weave * 0.16));
+            if (game.openWorldMode && resolveOpenWorldBuildingCollision && !e.inWater) {
+              const wOW = resolveOpenWorldBuildingCollision(e.x, prevWZ, e.x, nextWZ, ZONES, 22);
+              e.z = wOW.z;
+            } else {
+              e.z = nextWZ;
+            }
           }
         } else {
-          e.state = "walk";
           const prevEX = e.x;
           const prevEZ = e.z;
           const worldLimX = getWorldMaxX(zone);
           const chaseDist = Math.hypot(dx, dz) || 1;
+          // Close distance with deliberate, grounded human footwork; only jog in when far (>240px)!
+          const isSprintingIn = chaseDist > 240 && !e.isZombie && !e.inWater && !e.isParagliding && !e.isHydroflying;
+          e.state = isSprintingIn ? "run" : "walk";
+          const chaseSpd = isSprintingIn ? effSpeed * 1.04 : effSpeed;
           const stepEX = game.openWorldMode
-            ? (dx / chaseDist) * Math.min(chaseDist, effSpeed)
-            : Math.sign(dx) * Math.min(Math.abs(dx), effSpeed);
+            ? (dx / chaseDist) * Math.min(chaseDist, chaseSpd)
+            : Math.sign(dx) * Math.min(Math.abs(dx), chaseSpd);
           const stepEZ = game.openWorldMode
-            ? (dz / chaseDist) * Math.min(chaseDist, effSpeed)
-            : Math.sign(dz) * Math.min(Math.abs(dz), effSpeed * 0.75);
+            ? (dz / chaseDist) * Math.min(chaseDist, chaseSpd)
+            : Math.sign(dz) * Math.min(Math.abs(dz), chaseSpd * 0.75);
+          if (isSprintingIn && (game.frameCount || 0) % 11 === e.id % 11) {
+            spawnActionDust(e.x - e.facing * 8, e.z, e.y || 0, -e.facing, 1);
+          }
           let nextEX = Math.max(65, Math.min(worldLimX, e.x + stepEX + sepX));
           if (e.isParagliding) nextEX = Math.max(820, nextEX);
           let nextEZ = e.z + stepEZ + sepZ;
@@ -15881,12 +16818,13 @@
           }
         }
       } else {
-        // Tactical Caster / Flanker Standoff Position: Maintain clear spell sightlines & flank readiness!
+        // Tactical Caster / Flanker Standoff Position: Live Martial Circle-Strafing around the hero!
         const flankSide = plan ? plan.side : e.x >= p.x ? 1 : -1;
         const standoffDist = plan && plan.mode === "caster_flank" ? 175 : 118;
+        const strafeWave = Math.sin(performance.now() * 0.0024 + e.id * 1.9);
         const worldLimX = getWorldMaxX(zone);
-        const desiredFlankX = Math.max(75, Math.min(worldLimX, p.x + flankSide * standoffDist));
-        const desiredFlankZ = p.z + (plan ? plan.zOff : 0);
+        const desiredFlankX = Math.max(75, Math.min(worldLimX, p.x + flankSide * (standoffDist + strafeWave * 22)));
+        const desiredFlankZ = p.z + (plan ? plan.zOff : 0) + Math.cos(performance.now() * 0.0028 + e.id * 1.5) * 28;
         const fDx = desiredFlankX - e.x;
         const fDz = desiredFlankZ - e.z;
         e.facing = getScreenFacingForDelta(p.x - e.x, p.z - e.z, e.facing);
@@ -16006,6 +16944,14 @@
       const pt = game.particles[i];
       pt.x += pt.vx;
       pt.y += pt.vy;
+      if (pt.kind === "dust") {
+        pt.vx *= 0.88;
+        pt.vy *= 0.92;
+        pt.size = (pt.size || 5) + 0.55;
+      } else if (pt.kind === "streak") {
+        pt.vx *= 0.90;
+        pt.vy = pt.vy * 0.90 + 0.18;
+      }
       if (--pt.timer <= 0) game.particles.splice(i, 1);
     }
     for (let i = game.bubbles.length - 1; i >= 0; i--) {
@@ -16767,6 +17713,56 @@
       drawStyleRankHUD();
     }
 
+    // LIVE INTERACTIVE CAMERA ZOOM CONTROL PILL (Bottom-Left: Scroll / +/- / Clickable [-][100%][+], cleanly hides when cinema card is active!)
+    game._zoomHudRects = null;
+    if (game.mode === "street" && !game.openWorldRegaFlight && !(game.openWorldExpressRide && game.openWorldExpressRide.isScenicLongRail)) {
+      const zNow = typeof game.cameraZoom === "number" ? game.cameraZoom : 1.0;
+      const pctNow = Math.round(zNow * 100);
+      const zx = 14;
+      const zy = VIEW_H - 44;
+      const zw = 184;
+      const zh = 32;
+      const activeFlash = (game.zoomHudFlash || 0) > 0 || Math.abs((game.userZoomTarget || 1.0) - 1.0) > 0.02;
+      const zBorder = zNow > 1.04 ? "#38bdf8" : zNow < 0.94 ? "#facc15" : activeFlash ? "#93c5fd" : "#475569";
+      drawRoundedBox(ctx, zx, zy, zw, zh, 9, "rgba(9, 13, 22, 0.88)", zBorder, activeFlash ? 2.0 : 1.5);
+      // [-] Zoom Out button
+      drawRoundedBox(ctx, zx + 4, zy + 4, 30, 24, 6, "#1e293b", "#64748b", 1.2);
+      drawCrispText(ctx, "−", zx + 19, zy + 21, { size: 17, align: "center", color: "#f8fafc", outline: null });
+      // Center Reset/Readout (shows mode icon: 🔭 wide vista / 🔍 detail zoom / 🎥 100%)
+      const zIcon = zNow >= 1.18 ? "🔎" : zNow <= 0.72 ? "🌇" : "🔍";
+      drawCrispText(ctx, `${zIcon} ${pctNow}%`, zx + 92, zy + 20, {
+        size: 12.2,
+        align: "center",
+        family: FONT_MONO,
+        color: zNow > 1.04 ? "#7dd3fc" : zNow < 0.94 ? "#fde047" : "#e2e8f0",
+        outline: null
+      });
+      // [+] Zoom In button
+      drawRoundedBox(ctx, zx + zw - 34, zy + 4, 30, 24, 6, "#1e293b", "#64748b", 1.2);
+      drawCrispText(ctx, "+", zx + zw - 19, zy + 21, { size: 16, align: "center", color: "#f8fafc", outline: null });
+      const isPanned = Math.hypot(game.mapPanX || 0, game.mapPanZ || 0) > 14;
+      let recenterRect = null;
+      if (isPanned) {
+        const rx = zx + zw + 8;
+        const rw = 104;
+        drawRoundedBox(ctx, rx, zy, rw, zh, 9, "rgba(15, 23, 42, 0.92)", "#38bdf8", 1.8);
+        drawCrispText(ctx, "⌖ CENTER", rx + rw * 0.5, zy + 20, {
+          size: 11.5,
+          align: "center",
+          family: FONT_MONO,
+          color: "#7dd3fc",
+          outline: null
+        });
+        recenterRect = { x: rx, y: zy, w: rw, h: zh };
+      }
+      game._zoomHudRects = {
+        minus: { x: zx + 2, y: zy + 2, w: 34, h: 28 },
+        reset: { x: zx + 38, y: zy + 2, w: zw - 76, h: 28 },
+        plus: { x: zx + zw - 36, y: zy + 2, w: 34, h: 28 },
+        recenter: recenterRect
+      };
+    }
+
     // LIVE SEAMLESS OPEN-WORLD SWITZERLAND MINIMAP OR SINGLE-ZONE TACTICAL MINIMAP + [0] VIEW SWITCHER!
     if (game.openWorldMode && drawOpenWorldMinimap && (game.mode === "street" || game.mode === "portal_anim")) {
       drawOpenWorldMinimap(ctx, ZONES, game, performance.now());
@@ -16777,7 +17773,11 @@
 
   function drawSpeechBubbles() {
     const useIso = Boolean(projectIso);
-    for (const b of game.bubbles) {
+    const placedBoxes = [];
+    const styleActive = Boolean(game.comboRank && game.comboRank.timer > 0);
+    // Show at most the 2 freshest bubbles so brawls stay crisp and readable!
+    const activeBubbles = game.bubbles.slice(-2);
+    for (const b of activeBubbles) {
       let sx;
       let sy;
       if (useIso) {
@@ -16789,12 +17789,21 @@
         sy = (worldZToScreenY ? worldZToScreenY(b.z) : b.z) - 122;
       }
       if (sx < -150 || sx > VIEW_W + 150) continue;
-      ctx.font = `700 16px ${window.ZCR.FONT_UI}`;
-      const w = Math.max(90, ctx.measureText(b.text).width + 28);
-      const bx = Math.max(12, Math.min(VIEW_W - w - 12, sx - w / 2));
-      drawRoundedBox(ctx, bx, sy - 28, w, 34, 10, b.isKO ? "#fef08a" : "#ffffff", "#090d16", 2.5);
-      drawCrispText(ctx, b.text, bx + w / 2, sy - 5, {
-        size: 16,
+      ctx.font = `700 13px ${window.ZCR.FONT_UI}`;
+      const w = Math.max(82, ctx.measureText(b.text).width + 20);
+      // Keep speech bubbles strictly below top HUD & floor pill AND clear of the right-hand Style Rank card!
+      let by = Math.max(168, Math.min(VIEW_H - 96, sy - 24));
+      const rightMargin = styleActive && by >= 165 && by <= 345 ? 210 : 16;
+      const bx = Math.max(12, Math.min(VIEW_W - w - rightMargin, sx - w / 2));
+      for (const prev of placedBoxes) {
+        if (bx < prev.x + prev.w + 8 && bx + w + 8 > prev.x && Math.abs(by - prev.y) < 30) {
+          by = Math.min(VIEW_H - 96, prev.y + 31);
+        }
+      }
+      placedBoxes.push({ x: bx, y: by, w });
+      drawRoundedBox(ctx, bx, by, w, 26, 8, b.isKO ? "rgba(254, 240, 138, 0.94)" : "rgba(255, 255, 255, 0.92)", "#090d16", 1.8);
+      drawCrispText(ctx, b.text, bx + w / 2, by + 17.5, {
+        size: 13,
         align: "center",
         color: b.isKO ? "#991b1b" : "#0f172a",
         outline: null
@@ -17034,8 +18043,8 @@
     const isoCamX = Number.isFinite(game.isoCamX) ? game.isoCamX : (game.player ? game.player.x : game.camX + 640);
     const isoCamZ = Number.isFinite(game.isoCamZ) ? game.isoCamZ : (game.player ? game.player.z : 556);
     const camZoom =
-      useOpenWorld && typeof game.cameraZoom === "number"
-        ? Math.max(0.36, Math.min(1.0, game.cameraZoom))
+      typeof game.cameraZoom === "number"
+        ? Math.max(0.36, Math.min(1.85, game.cameraZoom))
         : 1.0;
     const isScenicZoomed = Math.abs(camZoom - 1.0) > 0.002;
     if (isScenicZoomed) {
@@ -17074,6 +18083,26 @@
       }
     }
 
+    // Crisp Subtle Click-to-Move Ground Waypoint Ring!
+    if (game.clickMoveTarget && game.mode === "street") {
+      const cm = game.clickMoveTarget;
+      const wpPt = useTrueIso && projectIso
+        ? projectIso(cm.x, cm.z, 1.5, isoCamX, isoCamZ)
+        : { sx: cm.x - game.camX, sy: worldZToScreenY ? worldZToScreenY(cm.z) : cm.z };
+      const pulse = 1 + Math.sin(time * 0.01) * 0.16;
+      ctx.save();
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.ellipse(wpPt.sx, wpPt.sy, 16 * pulse, 8 * pulse, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(125, 211, 252, 0.90)";
+      ctx.beginPath();
+      ctx.arc(wpPt.sx, wpPt.sy, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     const renderables = [];
     const pRef = game.player;
 
@@ -17095,6 +18124,10 @@
       if (
         game.tram &&
         (zone.localTram || zone.city === "ZÜRICH" || zone.city === "KLOTEN" || zone.city === "BASEL" || zone.city === "BERN" || zone.city === "GENÈVE") &&
+        !zone.isSubScene &&
+        !zone.isUpperFloor &&
+        !zone.isUnderground &&
+        !zone.isIndoorPool &&
         !zone.hasSwimmableLake &&
         !zone.isZombieLawnZone &&
         !zone.isTankBattleZone &&
@@ -17573,7 +18606,15 @@
               ctx.restore();
             }
             drawFighter(ctx, game.player, game.camX, time, game.player.level);
-            if (drawPlayerStatusTimerBadge) {
+            // Only show compact overhead status badge when the top-center HUD CC banner is NOT already displaying the exact same countdown!
+            const hasHudCcBanner =
+              (game.player.resurrectTimer || 0) <= 0 &&
+              ((game.player.dizzyTimer || 0) > 0 ||
+                (game.player.stunTimer || 0) > 0 ||
+                (game.player.rootTimer || 0) > 0 ||
+                (game.player.slowTimer || 0) > 0 ||
+                (game.player.poisonTimer || 0) > 0);
+            if (drawPlayerStatusTimerBadge && !hasHudCcBanner) {
               drawPlayerStatusTimerBadge(ctx, game.player, game.camX, time);
             }
           }
@@ -17890,11 +18931,6 @@
       for (const r of renderables) r.draw();
     }
 
-    // Foreground Day/Sunset/Night Lighting Cones & Dynamic Weather (Sunny Rays / Rain + Splashes / Snowflakes)!
-    if (drawWorldAtmosphereAndWeather) {
-      drawWorldAtmosphereAndWeather(ctx, zone, game.camX, game, time);
-    }
-
     // Draw Spell Beams (projected onto true 45° isometric targets!)
     for (const bm of game.spellBeams) {
       let bx1 = bm.x1 - game.camX;
@@ -17912,23 +18948,93 @@
         by2 = p2.sy;
       }
       ctx.save();
-      ctx.strokeStyle = bm.color;
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.moveTo(bx1, by1);
-      ctx.lineTo((bx1 + bx2) / 2, (by1 + by2) / 2 - 12);
-      ctx.lineTo(bx2, by2);
-      ctx.stroke();
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      if (bm.isTacticLink) {
+        // Subtle, non-intrusive translucent tactical pulse arc for Scene Leader squad orders (zero laser clutter!)
+        ctx.globalAlpha = Math.max(0.08, Math.min(0.36, ((bm.timer || 8) / 14) * 0.36));
+        ctx.strokeStyle = bm.color;
+        ctx.lineWidth = 1.6;
+        if (ctx.setLineDash) ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(bx1, by1);
+        ctx.quadraticCurveTo((bx1 + bx2) / 2, (by1 + by2) / 2 - 16, bx2, by2);
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = bm.color;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(bx1, by1);
+        ctx.lineTo((bx1 + bx2) / 2, (by1 + by2) / 2 - 12);
+        ctx.lineTo(bx2, by2);
+        ctx.stroke();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
       ctx.restore();
     }
 
-    for (const pt of game.particles) drawRoundedBox(ctx, pt.x - 3, pt.y - 3, 7, 7, 2, pt.color);
+    for (const pt of game.particles) {
+      const ratio = pt.maxTimer ? Math.max(0, Math.min(1, pt.timer / pt.maxTimer)) : 1;
+      if (pt.kind === "dust") {
+        ctx.save();
+        ctx.globalAlpha = ratio * 0.62;
+        ctx.fillStyle = pt.color || "rgba(226, 232, 240, 0.72)";
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size || 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (pt.kind === "star") {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ratio * 1.2);
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate((pt.angle || 0) + (1 - ratio) * 0.35);
+        const rO = (pt.size || 22) * (0.65 + (1 - ratio) * 0.55);
+        ctx.fillStyle = pt.color || "#fde047";
+        ctx.beginPath();
+        for (let k = 0; k < 16; k++) {
+          const a = (k * Math.PI) / 8;
+          const r = k % 2 === 0 ? (k % 4 === 0 ? rO : rO * 0.62) : rO * 0.22;
+          if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(0, 0, rO * 0.26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (pt.kind === "ring") {
+        ctx.save();
+        ctx.globalAlpha = ratio * 0.85;
+        ctx.strokeStyle = pt.color || "#fde047";
+        ctx.lineWidth = Math.max(1.2, 4.2 * ratio);
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, (pt.size || 32) * (0.28 + (1 - ratio) * 0.82), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (pt.kind === "streak") {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ratio * 1.15);
+        ctx.strokeStyle = pt.color || "#fef08a";
+        ctx.lineWidth = Math.max(1.2, (pt.size || 2.6) * ratio);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(pt.x, pt.y);
+        ctx.lineTo(pt.x - pt.vx * 2.4, pt.y - pt.vy * 2.4);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        drawRoundedBox(ctx, pt.x - 3, pt.y - 3, 7, 7, 2, pt.color);
+      }
+    }
     drawSpeechBubbles();
     if (isScenicZoomed) {
       ctx.restore();
+    }
+    // Full-Viewport Day/Sunset/Night Atmospheric Lighting & Weather (drawn cleanly OUTSIDE zoom transform so edges NEVER clip at 0.42x–1.85x!)
+    if (drawWorldAtmosphereAndWeather) {
+      drawWorldAtmosphereAndWeather(ctx, zone, game.camX, game, time);
     }
     for (const ft of game.floatTexts) drawCrispText(ctx, ft.text, ft.x, ft.y, { size: 20, align: "center", color: ft.color });
 
@@ -17944,12 +19050,14 @@
         ctx.globalAlpha = rA;
         const fromG = rt.fromGeo || { name: "" };
         const toG = rt.toGeo || { name: "" };
+        const leadIcon = rt.isCoachTrip ? "🚌" : "🚄";
+        const arrLabel = rt.isCoachTrip ? "TERMINAL" : "STATION";
         const rBanner =
           rt.phase === "depart"
-            ? `🚄 ${rt.lineBadge} DEPARTING ${fromG.name}  ➔  ${toG.name}  •  [SPACE] FAST ARRIVE`
-            : `🏁 ${rt.lineBadge} ARRIVING AT ${toG.name} CENTRAL STATION!`;
+            ? `${leadIcon} ${rt.lineBadge} DEPARTING ${fromG.name}  ➔  ${toG.name}  •  [SPACE] FAST ARRIVE`
+            : `🏁 ${rt.lineBadge} ARRIVING AT ${toG.name}${/STATION|TERMINAL|站|新区|公园/i.test(toG.name) ? "" : " " + arrLabel}!`;
         const bw = Math.min(1060, Math.max(540, rBanner.length * 8.4 + 44));
-        drawRoundedBox(ctx, (VIEW_W - bw) * 0.5, 18, bw, 40, 10, "rgba(9, 13, 22, 0.88)", rt.phase === "depart" ? "#ef4444" : "#4ade80", 2.2);
+        drawRoundedBox(ctx, (VIEW_W - bw) * 0.5, 18, bw, 40, 10, "rgba(9, 13, 22, 0.88)", rt.phase === "depart" ? (rt.isCoachTrip ? "#ea580c" : "#ef4444") : "#4ade80", 2.2);
         drawCrispText(ctx, rBanner, VIEW_W * 0.5, 43, { size: 14, align: "center", color: "#fde047", outline: null, maxWidth: bw - 28 });
         ctx.restore();
       }
@@ -18332,6 +19440,20 @@
       const muted = audio.toggleMute();
       btnMute.textContent = muted ? t("btnSoundOff") : t("btnSoundOn");
       delete justPressed["KeyM"];
+    }
+    if (game.mode === "street") {
+      if (justPressed["Equal"] || justPressed["NumpadAdd"]) {
+        adjustUserZoom(1.18, false, true);
+        delete justPressed["Equal"];
+        delete justPressed["NumpadAdd"];
+      } else if (justPressed["Minus"] || justPressed["NumpadSubtract"]) {
+        adjustUserZoom(1 / 1.18, false, true);
+        delete justPressed["Minus"];
+        delete justPressed["NumpadSubtract"];
+      } else if (justPressed["Digit9"]) {
+        adjustUserZoom(1.0, true, false);
+        delete justPressed["Digit9"];
+      }
     }
 
     // Freeze-frame hitstop with arcade input buffering (preserves justPressed for the next active frame!)
@@ -18944,8 +20066,18 @@
   window.ZCR.getStyleRewardMult = getStyleRewardMult;
   window.ZCR.damagePlayer = damagePlayer;
   window.ZCR.damageEnemy = damageEnemy;
+  window.ZCR.setUserZoom = (z) => {
+    const clamped = adjustUserZoom(z, true, false);
+    game.userZoom = clamped;
+    game.cameraZoom = clamped;
+    return clamped;
+  };
+  window.ZCR.getUserZoom = () => game.userZoom || 1.0;
+  window.ZCR.adjustUserZoom = adjustUserZoom;
+  window.ZCR.panMapBy = panMapBy;
+  window.ZCR.recenterMap = recenterMap;
 
-  // Deep-link URL city/district launcher (?zone=154&sub=fra_bankenviertel) for direct city exploration!
+  // Deep-link URL city/district launcher (?zone=154&sub=fra_bankenviertel&zoom=1.55&time=day) for direct city exploration!
   try {
     if (typeof location !== "undefined" && location.search && typeof URLSearchParams !== "undefined") {
       const sp = new URLSearchParams(location.search);
@@ -18958,17 +20090,27 @@
           if (subParam && window.ZCR.getCitySubDistrictById) {
             const subD = window.ZCR.getCitySubDistrictById(zId, subParam);
             if (subD && game.player) {
-              game.player.x = subD.ox + 390;
-              game.player.z = subD.oz + 388;
-              game.cameraX = game.player.x;
-              game.cameraZ = game.player.z;
+              game.player.x = subD.ox + 420;
+              game.player.z = subD.oz + 440;
+              game.isoCamX = game.player.x;
+              game.isoCamZ = game.player.z;
+              game.camX = Math.max(0, game.player.x - VIEW_W * 0.5);
               game.activeDistrict = subD;
-              if (typeof spawnZoneEntities === "function") spawnZoneEntities(ZONES[zId]);
+              if (typeof spawnOpenWorldDistrictEnemies === "function") spawnOpenWorldDistrictEnemies(subD);
             }
           }
           const tParam = sp.get("time");
           if (tParam === "day" || tParam === "dusk" || tParam === "night") {
             setWorldTime(tParam === "day" ? 13 * 60 : tParam === "dusk" ? 19 * 60 : 22 * 60);
+          }
+          const zmParam = sp.get("zoom");
+          if (zmParam !== null && zmParam !== "") {
+            const zv = parseFloat(zmParam);
+            if (Number.isFinite(zv) && zv >= 0.36 && zv <= 2.2) {
+              const clampedZ = adjustUserZoom(zv, true, false);
+              game.userZoom = clampedZ;
+              game.cameraZoom = Math.max(0.38, Math.min(1.85, (game.cameraZoom || 1.0) * clampedZ));
+            }
           }
         }
       }
