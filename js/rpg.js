@@ -667,41 +667,45 @@
     }
   };
 
-  // Dynamically adapts Act 1 & Resistance mission titles/zones/notes to the hero's Home Canton!
+  // Dynamically adapts Act 1-4 Campaign Missions to the player's ACTUAL active City & Country worldwide (never hardcoded to Switzerland when abroad!)
   function getMissionForRpg(missionId, rpg) {
     const base = RPG_STORY_MISSIONS[missionId];
     if (!base) return null;
-    const cnEn = (rpg && rpg.homeCantonName && rpg.homeCantonName.en) || "Zürich";
-    const cnZh = (rpg && rpg.homeCantonName && rpg.homeCantonName.zh) || "苏黎世州";
-    const cnDe = (rpg && rpg.homeCantonName && rpg.homeCantonName.de) || "Zürich";
-    const st = (rpg && rpg.homeStation) || "Bahnhofstrasse / Zürich HB";
-    const hz = rpg && typeof rpg.homeZoneId === "number" ? rpg.homeZoneId : base.targetZoneId;
+    const Z = window.ZCR || {};
+    const curZ = Z.ZONES && Z.game ? Z.ZONES[Z.game.zoneIndex || 0] : null;
+    const liveCity = (curZ && (curZ.shortName || curZ.city)) || (rpg && rpg.homeStation) || "Zürich";
+    const liveCm = curZ && Z.getCountryMissionForZone ? Z.getCountryMissionForZone(curZ) : null;
+    const cnEn = (liveCm && liveCm.countryName && liveCm.countryName.en) || (rpg && rpg.homeCantonName && rpg.homeCantonName.en) || "Zürich";
+    const cnZh = (liveCm && liveCm.countryName && liveCm.countryName.zh) || (rpg && rpg.homeCantonName && rpg.homeCantonName.zh) || "苏黎世";
+    const cnDe = (liveCm && liveCm.countryName && liveCm.countryName.de) || (rpg && rpg.homeCantonName && rpg.homeCantonName.de) || "Zürich";
+    const st = liveCity;
+    const hz = (curZ && typeof curZ.id === "number") ? curZ.id : (rpg && typeof rpg.homeZoneId === "number" ? rpg.homeZoneId : base.targetZoneId);
 
     if (missionId === "act1_foxtrail_heist") {
       return Object.assign({}, base, {
         targetZoneId: hz,
         title: {
-          en: `ACT 1A: Defense of ${cnEn} (${st})`,
-          zh: `第一幕 A：保卫家乡【${cnZh}】(${st})`,
-          de: `AKT 1A: Verteidigung von ${cnDe} (${st})`
+          en: `ACT 1A: ${st} Syndicate Takedown`,
+          zh: `第一幕 A：肃清【${st}】街头黑帮`,
+          de: `AKT 1A: ${st} Syndikats-Einsatz`
         },
         summary: {
-          en: `Syndicate hackers are breaching ${cnEn}'s cantonal vault at ${st}! Defeat 4 foes within 95s.`,
-          zh: `黑帮黑客正在入侵【${cnZh}】(${st})的州立金库！95秒内击败 4 名敌人（成功→峰会线 / 失败→戒严线）！`,
-          de: `Syndikats-Hacker greifen ${cnDe} (${st}) an! Besiege 4 Gegner in 95s (Erfolg/Scheitern verzweigt!).`
+          en: `Syndicate hackers are breaching ${st} (${cnEn})! Defeat 4 street foes (fists, skills, or guns) within 95s.`,
+          zh: `黑帮分子正在突袭【${st}】(${cnZh})！95秒内击败 4 名街头强敌（成功→联盟线 / 失败→戒严线）！`,
+          de: `Syndikats-Hacker greifen ${st} (${cnDe}) an! Besiege 4 Gegner in 95s (Erfolg/Scheitern verzweigt!).`
         },
         onSuccess: Object.assign({}, base.onSuccess, {
           outcomeNote: {
-            en: `${cnEn} Cipher saved! Bern calls the 26-Canton Diplomatic Summit (Act 2A).`,
-            zh: `成功保住【${cnZh}】密钥！伯尔尼召开 26 州外交峰会（开启第二幕 A：外交联盟线）！`,
-            de: `${cnDe} gerettet! Der Bund ruft den 26-Kantone-Gipfel aus (Akt 2A).`
+            en: `${st} secured! Global Alliance calls the Emergency Summit (Act 2A).`,
+            zh: `成功保卫【${st}】！国际联盟召开紧急峰会（开启第二幕 A：联盟线）！`,
+            de: `${st} gesichert! Allianz ruft den Gipfel aus (Akt 2A).`
           }
         }),
         onFailure: Object.assign({}, base.onFailure, {
           outcomeNote: {
-            en: `${cnEn} fell into Syndicate LOCKDOWN! Underground Resistance begins (Act 2B)!`,
-            zh: `【${cnZh}】失守陷入黑帮戒严！被迫转入第二幕 B：家乡地下抵抗组织线！`,
-            de: `${cnDe} im LOCKDOWN! Untergrund-Widerstand beginnt (Akt 2B)!`
+            en: `${st} fell into Syndicate LOCKDOWN! Underground Resistance begins (Act 2B)!`,
+            zh: `【${st}】失守陷入黑帮戒严！转入第二幕 B：地下抵抗组织线！`,
+            de: `${st} im LOCKDOWN! Untergrund-Widerstand beginnt (Akt 2B)!`
           }
         })
       });
@@ -711,26 +715,26 @@
       return Object.assign({}, base, {
         targetZoneId: hz,
         title: {
-          en: `ACT 1B: ${st} Commuter Rescue`,
-          zh: `第一幕 B：${st} 车站市民救援`,
-          de: `AKT 1B: Pendler-Rettung am ${st}`
+          en: `ACT 1B: ${st} Transit & Boulevard Rescue`,
+          zh: `第一幕 B：${st} 交通枢纽与商业街救援`,
+          de: `AKT 1B: Pendler-Rettung in ${st}`
         },
         summary: {
-          en: `Biker gangs are trapping commuters at ${st} (${cnEn})! Defeat 4 enforcers within 95s.`,
-          zh: `飞车党在【${cnZh}】${st} 围困通勤市民！95秒内击退 4 名暴徒（成功→峰会线 / 失败→戒严线）！`,
-          de: `Rocker blockieren Pendler am ${st} (${cnDe})! Besiege 4 Gegner in 95s!`
+          en: `Syndicate crews are disrupting ${st} commuters! Defeat 4 enforcers (or win a Sports Match!) within 95s.`,
+          zh: `黑帮暴徒正在骚扰【${st}】市民与车站！95秒内击退 4 名暴徒（或赢得体育赛事）！`,
+          de: `Gangs stören Pendler in ${st}! Besiege 4 Gegner in 95s!`
         },
         onSuccess: Object.assign({}, base.onSuccess, {
           outcomeNote: {
-            en: `${st} commuters rescued! ${cnEn} earns nationwide acclaim -> Diplomatic Summit (Act 2A)!`,
-            zh: `成功解救 ${st} 市民！【${cnZh}】赢得全瑞赞誉，开启第二幕 A：联邦外交峰会线！`,
-            de: `Pendler am ${st} gerettet! ${cnDe} glänzt -> Diplomatengipfel (Akt 2A)!`
+            en: `${st} commuters rescued! ${cnEn} earns global acclaim -> Alliance Summit (Act 2A)!`,
+            zh: `成功解救 ${st} 市民！【${cnZh}】赢得赞誉，开启第二幕 A：联盟峰会线！`,
+            de: `Pendler in ${st} gerettet! ${cnDe} glänzt -> Allianz-Gipfel (Akt 2A)!`
           }
         }),
         onFailure: Object.assign({}, base.onFailure, {
           outcomeNote: {
-            en: `${st} fell into chaos! LOCKDOWN forces you into ${cnEn}'s Underground Resistance (Act 2B)!`,
-            zh: `${st} 沦陷戒严！你被迫在【${cnZh}】转入地下抵抗，开启第二幕 B！`,
+            en: `${st} fell into chaos! LOCKDOWN forces you into Underground Resistance (Act 2B)!`,
+            zh: `${st} 陷入戒严！你被迫转入地下通道，开启第二幕 B 抵抗线！`,
             de: `${st} im Lockdown! Du wechselst in den Untergrund-Widerstand (Akt 2B)!`
           }
         })
@@ -1810,7 +1814,7 @@
   function drawStoryAndCareerBoard(ctx, rpg, player, game, time) {
     const W = 1280;
     const H = 720;
-    const { drawRoundedBox, drawCrispText, drawCantonFlag, FONT_MONO } = window.ZCR;
+    const { drawRoundedBox, drawCrispText, drawCantonFlag, drawCountryFlag, FONT_MONO } = window.ZCR;
     if (!rpg) return;
     rpg._uiRects = {};
 
@@ -1818,11 +1822,17 @@
     ctx.fillRect(0, 0, W, H);
     drawRoundedBox(ctx, 42, 24, W - 84, H - 48, 16, "#0f172a", "#facc15", 3);
 
-    // Top Identity + World State (left x: 62..524) + 3 Live Faction Meters (right x: 536..1218 — ZERO overlap!)
-    if (player && drawCantonFlag) {
+    // Top Identity + Live Global Country Flag & Active City (ZERO hardcoded Switzerland when playing abroad!)
+    const curZoneObjTop = game && window.ZCR && window.ZCR.ZONES ? window.ZCR.ZONES[game.zoneIndex || 0] : null;
+    const topCm = curZoneObjTop && window.ZCR && window.ZCR.getCountryMissionForZone ? window.ZCR.getCountryMissionForZone(curZoneObjTop) : null;
+    const topCode = (topCm && topCm.country) || (curZoneObjTop && curZoneObjTop.country) || "CH";
+    const topCity = (curZoneObjTop && (curZoneObjTop.shortName || curZoneObjTop.city)) || "ZÜRICH";
+    if (drawCountryFlag) {
+      drawCountryFlag(ctx, topCode, 62, 42, 34);
+    } else if (player && drawCantonFlag) {
       drawCantonFlag(ctx, player.cantonCode || "ZH", 62, 38, 46);
     }
-    const idHeader = `${(player && player.name) || "Hero"} (${(player && player.cantonCode) || "ZH"}) • 📍 ${rpg.homeStation || "Switzerland"}`;
+    const idHeader = `${(player && player.name) || "Hero"} • LV.${(player && player.level) || 1} • 📍 ${topCity} (${topCode})`;
     drawCrispText(ctx, fitSingleLine(ctx, idHeader, 405, 15.5), 118, 57, { size: 15.5, color: "#fde047" });
     const wsColors = {
       peaceful: "#16a34a",
@@ -1844,18 +1854,23 @@
     drawMeterBar(ctx, 764, 44, 218, 22, "CIVIC REP", rpg.civic, "#16a34a");
     drawMeterBar(ctx, 992, 44, 218, 22, "HEAT", rpg.heat, "#dc2626");
 
-    // 2 Clean Top Tabs: Story Arcs & Fate | Special Ops & Campaign
-    const activeTab = rpg.boardTab === 1 ? 1 : 0;
-    const tabs = [T("rpgTabStory"), T("rpgTabOps")];
+    // 3 Clean Unified AAA Tabs: [1] Campaign & Country | [2] Special Ops (10 Arenas) | [3] Lifestyle & Sports (8)
+    const activeTab = rpg.boardTab === 2 ? 2 : rpg.boardTab === 1 ? 1 : 0;
+    const tabs = [
+      L({ en: "[1] 📜 CAMPAIGN & COUNTRY", zh: "[1] 📜 剧情与国家任务", de: "[1] 📜 STORY & LAND" }),
+      L({ en: "[2] ⚔️ SPECIAL OPS (10 ARENAS)", zh: "[2] ⚔️ 特战与3D副本 (10)", de: "[2] ⚔️ SPEZIAL-OPS (10)" }),
+      L({ en: "[3] 🌟 LIFESTYLE & SPORTS (8)", zh: "[3] 🌟 潜水/漂流/球赛/时尚 (8)", de: "[3] 🌟 LIFESTYLE & SPORT (8)" })
+    ];
     rpg._uiRects.tabs = [];
     tabs.forEach((lbl, i) => {
-      const tx = 62 + i * 584;
-      const rect = { x: tx, y: 102, w: 572, h: 42, idx: i };
+      const tw = 376;
+      const tx = 62 + i * (tw + 14);
+      const rect = { x: tx, y: 102, w: tw, h: 40, idx: i };
       rpg._uiRects.tabs.push(rect);
       const active = activeTab === i;
       drawRoundedBox(ctx, rect.x, rect.y, rect.w, rect.h, 9, active ? "#1d4ed8" : "#162033", active ? "#fde047" : "#475569", active ? 2.5 : 1.5);
-      drawCrispText(ctx, lbl, rect.x + rect.w / 2, rect.y + 27, {
-        size: 15.5,
+      drawCrispText(ctx, lbl, rect.x + rect.w / 2, rect.y + 25.5, {
+        size: 13.8,
         align: "center",
         color: active ? "#fde047" : "#cbd5e1",
         outline: null
@@ -2012,11 +2027,17 @@
             : `+CHF ${localCm.rewardChf}`;
         drawCrispText(
           ctx,
-          `🌍 ${doneCountries}/${totalCountries} Countries [C]  •  Reward: ${localRewStr} & +1 LV`,
+          `🌍 ${doneCountries}/${totalCountries} [C] • ${localRewStr} & +1 LV`,
           742,
           topY + 128,
-          { size: 11.2, family: FONT_MONO, color: "#fde047", outline: null }
+          { size: 11.2, family: FONT_MONO, color: "#fde047", outline: null, maxWidth: 334 }
         );
+        const passBtn = { x: 1086, y: topY + 106, w: 120, h: 30 };
+        rpg._uiRects.passportBtn = passBtn;
+        drawRoundedBox(ctx, passBtn.x, passBtn.y, passBtn.w, passBtn.h, 6, "#0369a1", "#38bdf8", 1.5);
+        drawCrispText(ctx, "✈ PASSPORT [C]", passBtn.x + passBtn.w / 2, passBtn.y + 19.5, {
+          size: 10.5, align: "center", family: FONT_MONO, color: "#ffffff", outline: null
+        });
       }
 
       const logY = topY + cardH;
@@ -2048,31 +2069,31 @@
       }
     }
 
-    // ==================== TAB 1: TACTICAL SPECIAL OPS & ARCADE CAMPAIGNS ====================
+    // ==================== TAB 1: ALL 10 TACTICAL SPECIAL OPS & 3D ARENAS ====================
     if (activeTab === 1) {
       rpg._uiRects.specialOpButtons = [];
-      drawRoundedBox(ctx, 62, 158, W - 124, H - 236, 12, "#111b2e", "#ef4444", 2);
+      drawRoundedBox(ctx, 62, 152, W - 124, H - 228, 12, "#111b2e", "#ef4444", 2);
       drawCrispText(
         ctx,
         L({
-          en: "⚔️ SWISS SPECIAL OPS & ARCADE OPERATIONS (CLICK DEPLOY TO PLAY)",
-          de: "⚔️ SCHWEIZER SPEZIAL-OPS & ARCADE-EINSÄTZE (KLICKEN ZUM STARTEN)",
-          zh: "⚔️ 瑞士特战任务与街机副本（点击右侧按钮立即前往）"
+          en: "⚔️ GLOBAL SPECIAL OPS & 3D SET-PIECE ARENAS (CLICK ▶ DEPLOY TO PLAY INSTANTLY)",
+          de: "⚔️ GLOBALE SPEZIAL-OPS & 3D-ARENEN (KLICKEN ZUM SOFORTIGEN START)",
+          zh: "⚔️ 全球 10 大特战任务与 3D 史诗副本（点击右侧 ▶ 前往 立即空降体验）"
         }),
         84,
-        190,
-        { size: 16.5, color: "#fde047" }
+        180,
+        { size: 15.2, color: "#fde047" }
       );
       const ops = (window.ZCR && window.ZCR.SPECIAL_MISSIONS) || [];
       const spState = (game && game.story && game.story.specialOps) || {};
       const colW = 548;
-      const rowH = 92;
-      const rowGap = 100;
-      ops.forEach((op, idx) => {
+      const rowH = 74;
+      const rowGap = 80;
+      ops.slice(0, 10).forEach((op, idx) => {
         const col = idx % 2;
         const row = Math.floor(idx / 2);
         const ox = 82 + col * (colW + 20);
-        const oy = 206 + row * rowGap;
+        const oy = 192 + row * rowGap;
         const opObj = op.opKey && spState[op.opKey] ? spState[op.opKey] : null;
         const done = Boolean(opObj && opObj.completed);
         const isTracked = Boolean(game && game.story && game.story.trackedMissionId === op.id);
@@ -2082,41 +2103,40 @@
           oy,
           colW,
           rowH,
-          9,
+          8,
           done ? "#052e16" : isTracked ? "#1e3a5f" : "#162033",
           done ? "#4ade80" : isTracked ? "#fde047" : "#475569",
-          isTracked ? 2.4 : 1.6
+          isTracked ? 2.2 : 1.5
         );
-        drawCrispText(ctx, `${done ? "✅" : op.icon || "🎯"} ${L(op.shortTitle || op.codeName)}`, ox + 14, oy + 26, {
-          size: 14.5,
+        drawCrispText(ctx, fitSingleLine(ctx, `${done ? "✅" : op.icon || "🎯"} ${L(op.shortTitle || op.codeName)}`, colW - 152, 13.5), ox + 14, oy + 22, {
+          size: 13.5,
           color: done ? "#86efac" : "#fde047",
           outline: null
         });
-        drawCrispText(ctx, L(op.subTag || op.rewardLabel), ox + 14, oy + 48, {
-          size: 11.5,
+        drawCrispText(ctx, fitSingleLine(ctx, L(op.subTag || op.rewardLabel), colW - 152, 11), ox + 14, oy + 42, {
+          size: 11,
           color: "#cbd5e1",
           outline: null
         });
-        drawCrispText(ctx, L(op.rewardLabel), ox + 14, oy + 72, {
-          size: 11,
+        drawCrispText(ctx, fitSingleLine(ctx, L(op.rewardLabel), colW - 152, 10.5), ox + 14, oy + 61, {
+          size: 10.5,
           family: FONT_MONO,
           color: "#4ade80",
           outline: null
         });
 
-        const btn = { x: ox + colW - 134, y: oy + 24, w: 122, h: 42, opId: op.id, targetZoneId: op.targetZoneId };
+        const btn = { x: ox + colW - 128, y: oy + 17, w: 116, h: 40, opId: op.id, targetZoneId: op.targetZoneId };
         rpg._uiRects.specialOpButtons.push(btn);
         drawRoundedBox(ctx, btn.x, btn.y, btn.w, btn.h, 8, done ? "#14532d" : "#dc2626", "#fde047", 1.8);
         drawCrispText(
           ctx,
           L(done ? { en: "▶ REPLAY", de: "▶ ERNEUT", zh: "▶ 重玩" } : { en: "▶ DEPLOY", de: "▶ START", zh: "▶ 前往" }),
           btn.x + btn.w / 2,
-          btn.y + 26,
-          { size: 12.5, align: "center", color: "#ffffff", outline: null }
+          btn.y + 24.5,
+          { size: 12, align: "center", color: "#ffffff", outline: null }
         );
       });
 
-      const doneCantons = game && game.completedCantons ? game.completedCantons.size : 0;
       const doneCountries =
         game && game.story && window.ZCR && window.ZCR.getCompletedCountryMissionsCount
           ? window.ZCR.getCompletedCountryMissionsCount(game.story)
@@ -2128,13 +2148,78 @@
       drawCrispText(
         ctx,
         L({
-          en: `🌍 World Missions: ${doneCountries}/${totalCountries} [C]  •  Special Ops: ${doneOps}/${ops.length}  •  🇨🇭 Swiss Cantons: ${doneCantons}/26`,
-          de: `🌍 Weltmissionen: ${doneCountries}/${totalCountries} [C]  •  Spezial-Ops: ${doneOps}/${ops.length}  •  🇨🇭 Kantone: ${doneCantons}/26`,
-          zh: `🌍 全球任务: ${doneCountries}/${totalCountries} [C]  •  特战副本: ${doneOps}/${ops.length}  •  🇨🇭 瑞士州徽: ${doneCantons}/26`
+          en: `🌍 World Missions: ${doneCountries}/${totalCountries} [C]  •  Special Ops Cleared: ${doneOps}/${ops.length}  •  Every Arena includes a 3D [E] Exit Portal!`,
+          de: `🌍 Weltmissionen: ${doneCountries}/${totalCountries} [C]  •  Spezial-Ops: ${doneOps}/${ops.length}  •  Jede Arena hat ein [E] Ausgangsportal!`,
+          zh: `🌍 全球国家任务: ${doneCountries}/${totalCountries} [C]  •  特战副本通关: ${doneOps}/${ops.length}  •  每个副本均配备 3D [E] 返回城市出口！`
         }),
         84,
-        H - 96,
-        { size: 12.2, family: FONT_MONO, color: "#86efac", outline: null }
+        H - 88,
+        { size: 11.8, family: FONT_MONO, color: "#86efac", outline: null }
+      );
+    }
+
+    // ==================== TAB 2: LIFESTYLE, SPORTS & ADVENTURE CHALLENGES (8 INTERCONNECTED!) ====================
+    if (activeTab === 2) {
+      rpg._uiRects.challengeButtons = [];
+      drawRoundedBox(ctx, 62, 152, W - 124, H - 228, 12, "#111b2e", "#22d3ee", 2);
+      drawCrispText(
+        ctx,
+        L({
+          en: "🌟 GLOBAL LIFESTYLE, SPORTS & ADVENTURE CHALLENGES (CLICK ▶ TO JUMP RIGHT IN!)",
+          de: "🌟 LIFESTYLE, SPORT & ABENTEUER-HERAUSFORDERUNGEN (KLICKEN ZUM STARTEN!)",
+          zh: "🌟 环球生活方式、体育竞技与极限探索挑战（点击右侧按钮一键畅玩并联动主线奖励！）"
+        }),
+        84,
+        180,
+        { size: 15.2, color: "#67e8f9" }
+      );
+      const chList = (window.ZCR && window.ZCR.LIFESTYLE_CHALLENGES) || [];
+      const chMap = (game && game.story && game.story.challenges) || {};
+      const colW = 548;
+      const rowH = 92;
+      const rowGap = 99;
+      let doneChCount = 0;
+      chList.slice(0, 8).forEach((ch, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const ox = 82 + col * (colW + 20);
+        const oy = 194 + row * rowGap;
+        const curVal = ch.statKey === "foxStep" ? ((game && game.story && game.story.foxStep) || 0) : Math.floor(chMap[ch.statKey] || 0);
+        const done = Boolean((chMap.completed && chMap.completed[ch.id]) || curVal >= ch.target);
+        if (done) doneChCount++;
+        const pct = Math.max(0, Math.min(1, curVal / Math.max(1, ch.target)));
+        drawRoundedBox(ctx, ox, oy, colW, rowH, 9, done ? "#052e16" : "#162033", done ? "#4ade80" : "#38bdf8", done ? 2.2 : 1.5);
+        drawCrispText(ctx, fitSingleLine(ctx, `${done ? "✅" : ch.icon} ${L(ch.title)}`, colW - 152, 13.8), ox + 14, oy + 23, {
+          size: 13.8, color: done ? "#86efac" : "#fde047", outline: null
+        });
+        drawCrispText(ctx, fitSingleLine(ctx, L(ch.desc), colW - 152, 10.8), ox + 14, oy + 44, {
+          size: 10.8, color: "#cbd5e1", outline: null
+        });
+        // Progress Bar + Reward Label
+        drawRoundedBox(ctx, ox + 14, oy + 55, 165, 12, 5, "#090d16", "#334155", 1);
+        if (pct > 0) drawRoundedBox(ctx, ox + 15, oy + 56, Math.max(8, Math.round(163 * pct)), 10, 4, done ? "#22c55e" : "#38bdf8");
+        drawCrispText(ctx, `${Math.min(ch.target, curVal)}/${ch.target}  •  ${ch.rewardLabel}`, ox + 188, oy + 65, {
+          size: 10.2, family: FONT_MONO, color: "#4ade80", outline: null, maxWidth: colW - 332
+        });
+
+        const btn = { x: ox + colW - 130, y: oy + 24, w: 118, h: 44, challengeId: ch.id, launchKind: ch.launchKind };
+        rpg._uiRects.challengeButtons.push(btn);
+        drawRoundedBox(ctx, btn.x, btn.y, btn.w, btn.h, 8, done ? "#0f766e" : "#0284c7", "#fde047", 1.8);
+        drawCrispText(ctx, L(ch.actionLabel), btn.x + btn.w / 2, btn.y + 26.5, {
+          size: 11.8, align: "center", color: "#ffffff", outline: null
+        });
+      });
+
+      drawCrispText(
+        ctx,
+        L({
+          en: `🏆 Challenges Cleared: ${doneChCount}/${chList.length}  •  Dining, Outfits, Scuba, Rafting & Sports also credit your Local Country Mission & RPG Campaign!`,
+          de: `🏆 Herausforderungen: ${doneChCount}/${chList.length}  •  Alle Aktivitäten zählen auch für Landesmissionen & Kampagne!`,
+          zh: `🏆 已完成挑战: ${doneChCount}/${chList.length}  •  美食、换装、潜水、漂流与球赛胜利均同步推进当地国家任务与主线！`
+        }),
+        84,
+        H - 88,
+        { size: 11.5, family: FONT_MONO, color: "#bae6fd", outline: null }
       );
     }
 
@@ -2142,7 +2227,7 @@
     const closeBtn = { x: 62, y: H - 68, w: W - 124, h: 36 };
     rpg._uiRects.closeBtn = closeBtn;
     drawRoundedBox(ctx, closeBtn.x, closeBtn.y, closeBtn.w, closeBtn.h, 8, "#1e293b", "#64748b", 1.5);
-    drawCrispText(ctx, "[1/2] Switch Tabs   •   [C] 27-Country Passport   •   [B / ESC] Resume Adventure!", W / 2, H - 45, {
+    drawCrispText(ctx, "[1 / 2 / 3] Switch Tabs   •   [C] 27-Country Passport   •   [B / ESC] Resume Adventure!", W / 2, H - 45, {
       size: 13.5,
       align: "center",
       color: "#cbd5e1",

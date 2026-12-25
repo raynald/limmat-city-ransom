@@ -527,9 +527,13 @@
       update(game, timeMs) {
         const t = (timeMs || 0) * 0.0022;
         windsock.rotation.y = Math.sin(t * 2.4) * 0.25;
-        for (const th of thermals) {
-          th.mesh.position.y = th.baseY + Math.sin(t + th.phase) * 26;
+        const gRings = (game && game.airRings) || [];
+        for (let i = 0; i < thermals.length; i++) {
+          const th = thermals[i];
+          const passed = Boolean(gRings[i] && gRings[i].passed);
+          th.mesh.position.y = (gRings[i] ? gRings[i].y : th.baseY) + Math.sin(t + th.phase) * 14;
           th.mesh.rotation.z = t * 0.8 + th.phase;
+          th.mesh.material = getMat(passed ? "#22c55e" : "#38bdf8", { emissive: passed ? "#22c55e" : "#38bdf8", ei: passed ? 1.8 : 2.2, op: 0.78 });
         }
       }
     };
@@ -688,6 +692,14 @@
       }
     }
 
+    // 3D Glass & Chrome Sky-Elevator Portal Doors for Floor 18 <-> Floor 35!
+    for (const ev of zone.elevators || []) {
+      const ex = ev.x || 1560;
+      addBox(grp, 74, 104, 18, ex, 52, 366, getMat("#334155", { metal: 0.78, rough: 0.25 }));
+      addBox(grp, 56, 86, 6, ex, 43, 376, getMat("#38bdf8", { emissive: "#0284c7", ei: 1.2, op: 0.55 }), false, false);
+      addSignboard(grp, `🛗 LIFT -> FL.${ev.floorLabel || "35"}`, "#0369a1", "#fde047", ex, 114, 376, 128, 18, helpers);
+    }
+
     addExitPortalArch(grp, zone, helpers);
     return {
       group: grp,
@@ -743,6 +755,21 @@
     }
     addAlpineMountainBackdrop(grp, zw + 800, 120, { baseY: -100, baseH: 480, rockCol: "#4a596a" });
 
+    // Sculpted 3D Parked FREE Swiss F/A-18 Hornet Fighter Jet on Runway (hides automatically once player takes off!)
+    const parkedJet = new T.Group();
+    parkedJet.position.set(515, 10, 540);
+    const jetGrey = getMat("#64748b", { metal: 0.58, rough: 0.34 });
+    const jetRed = getMat("#dc2626", { rough: 0.42 });
+    addBox(parkedJet, 64, 10, 14, 0, 6, 0, jetGrey);
+    addBox(parkedJet, 20, 7, 10, 36, 5, 0, getMat("#1e293b", { rough: 0.35 }));
+    addBox(parkedJet, 24, 3.5, 58, -2, 6, 0, jetGrey);
+    addBox(parkedJet, 14, 3, 28, -26, 7, 0, jetGrey);
+    addBox(parkedJet, 12, 16, 2.5, -24, 15, -7, jetRed);
+    addBox(parkedJet, 12, 16, 2.5, -24, 15, 7, jetRed);
+    const canopy = new T.Mesh(geos.sphere, getMat("#38bdf8", { emissive: "#0284c7", ei: 0.85, metal: 0.8, rough: 0.12 }));
+    canopy.scale.set(22, 9, 10); canopy.position.set(14, 12, 0); parkedJet.add(canopy);
+    grp.add(parkedJet);
+
     // Pool of LIVE 3D Glowing HDR Aerial Boost Rings synced 1:1 with game.airRings!
     const ringPool = [];
     for (let i = 0; i < 8; i++) {
@@ -759,6 +786,7 @@
       group: grp,
       lightingMode: "outdoor",
       update(game, timeMs) {
+        parkedJet.visible = !(game && game.player && game.player.inFighterJet);
         const rings = (game && game.airRings) || [];
         for (let i = 0; i < ringPool.length; i++) {
           const m = ringPool[i];
@@ -851,11 +879,44 @@
       bcn.scale.set(8, 8, 8); bcn.position.set(px, 152, 336); grp.add(bcn);
     }
 
+    // Parked FREE Swiss Panzer 87 Battle Tank at KKW Leibstadt Depot (hides when boarded!)
+    const parkedNucTank = new T.Group();
+    parkedNucTank.position.set(zone.tankDepotX || 600, 0, 545);
+    const oliveM = getMat("#3f5a36", { rough: 0.62, metal: 0.35 });
+    addBox(parkedNucTank, 62, 16, 36, 0, 12, 0, oliveM);
+    addBox(parkedNucTank, 66, 10, 8, 0, 6, -18, getMat("#1e293b", { rough: 0.8 }));
+    addBox(parkedNucTank, 66, 10, 8, 0, 6, 18, getMat("#1e293b", { rough: 0.8 }));
+    addBox(parkedNucTank, 34, 12, 24, -2, 24, 0, oliveM);
+    addBox(parkedNucTank, 44, 4.2, 4.2, 28, 25, 0, getMat("#1f2937", { metal: 0.72, rough: 0.3 }));
+    grp.add(parkedNucTank);
+
+    // 3 Live Interactive 3D Nuclear Reactor Control Consoles (Amber Locked -> Blazing Emerald Secured!)
+    const nucConMeshes = [];
+    for (const con of zone.nuclearConsoles || []) {
+      const cg = new T.Group();
+      cg.position.set(con.x, 0, 404);
+      addBox(cg, 34, 44, 24, 0, 22, 0, getMat("#1e293b", { metal: 0.65, rough: 0.35 }));
+      const scr = addBox(cg, 26, 16, 4, 0, 34, 12.5, getMat("#f59e0b", { emissive: "#f59e0b", ei: 2.3 }), false, false);
+      const bcn = new T.Mesh(geos.sphere, getMat("#f59e0b", { emissive: "#f59e0b", ei: 2.4 }));
+      bcn.scale.set(10, 10, 10); bcn.position.set(0, 52, 0); cg.add(bcn);
+      grp.add(cg);
+      nucConMeshes.push({ id: con.id, scr, bcn });
+    }
+
     addExitPortalArch(grp, zone, helpers);
     return {
       group: grp,
       lightingMode: "outdoor",
       update(game, timeMs) {
+        parkedNucTank.visible = !(game && game.player && game.player.inTank);
+        const nucOp = game && game.story && game.story.specialOps ? game.story.specialOps.nuclear : null;
+        for (const cm of nucConMeshes) {
+          const ok = Boolean(nucOp && (nucOp.completed || (nucOp.consolesSecured && nucOp.consolesSecured.has(cm.id))));
+          const col = ok ? "#22c55e" : "#f59e0b";
+          cm.scr.material = getMat(col, { emissive: col, ei: 2.3 });
+          cm.bcn.material = getMat(col, { emissive: col, ei: 2.5 });
+          cm.bcn.position.y = 52 + Math.sin((timeMs || 0) * 0.005) * 4;
+        }
         const t = (timeMs || 0) * 0.00028;
         for (const sp of steamPuffs) {
           const u = (sp.phase + t) % 1;
@@ -922,11 +983,21 @@
       gateMeshes.push({ id: gt.id, leaf, led });
     }
 
+    // Live 3D Deep Redoubt Command Terminal at end of Bunker Vault (x = bunkerTerminalX || 2620)!
+    const termX = zone.bunkerTerminalX || 2620;
+    const termGrp = new T.Group();
+    termGrp.position.set(termX, 0, 412);
+    addBox(termGrp, 58, 44, 30, 0, 22, 0, getMat("#1e293b", { metal: 0.72, rough: 0.3 }));
+    const termScr = addBox(termGrp, 44, 22, 4, 0, 38, 15.5, getMat("#facc15", { emissive: "#eab308", ei: 2.2 }), false, false);
+    const termOrb = new T.Mesh(geos.sphere, getMat("#facc15", { emissive: "#f59e0b", ei: 2.6 }));
+    termOrb.scale.set(13, 13, 13); termOrb.position.set(0, 62, 0); termGrp.add(termOrb);
+    grp.add(termGrp);
+
     addExitPortalArch(grp, zone, helpers);
     return {
       group: grp,
       lightingMode: "bunker",
-      update(game) {
+      update(game, timeMs) {
         const anims = (game && game.bunkerGateAnims) || {};
         for (const gm of gateMeshes) {
           const openF = Math.max(0, Math.min(1, anims[gm.id] || 0));
@@ -934,6 +1005,11 @@
           gm.leaf.visible = openF < 0.98;
           gm.led.material = getMat(openF > 0.5 ? "#22c55e" : "#ef4444", { emissive: openF > 0.5 ? "#22c55e" : "#ef4444", ei: 2.2 });
         }
+        const bDone = Boolean(game && game.story && game.story.specialOps && game.story.specialOps.bunker && game.story.specialOps.bunker.completed);
+        const tCol = bDone ? "#22c55e" : "#facc15";
+        termScr.material = getMat(tCol, { emissive: tCol, ei: 2.2 });
+        termOrb.material = getMat(tCol, { emissive: tCol, ei: 2.5 });
+        termOrb.position.y = 62 + Math.sin((timeMs || 0) * 0.005) * 4.5;
       }
     };
   }
@@ -988,8 +1064,25 @@
       addBox(grp, 84, 54, 48, sx, 27, sz, steelBlockMat, true, true);
     }
 
+    // Parked FREE Swiss Panzer 87 Battle Tank at Thun Proving Ground (hides once player rolls out!)
+    const parkedBattleTank = new T.Group();
+    parkedBattleTank.position.set(zone.tankDepotX || 460, 0, 548);
+    const oliveT = getMat("#3f5a36", { rough: 0.62, metal: 0.35 });
+    addBox(parkedBattleTank, 62, 16, 36, 0, 12, 0, oliveT);
+    addBox(parkedBattleTank, 66, 10, 8, 0, 6, -18, getMat("#1e293b", { rough: 0.8 }));
+    addBox(parkedBattleTank, 66, 10, 8, 0, 6, 18, getMat("#1e293b", { rough: 0.8 }));
+    addBox(parkedBattleTank, 34, 12, 24, -2, 24, 0, oliveT);
+    addBox(parkedBattleTank, 44, 4.2, 4.2, 28, 25, 0, getMat("#1f2937", { metal: 0.72, rough: 0.3 }));
+    grp.add(parkedBattleTank);
+
     addExitPortalArch(grp, zone, helpers);
-    return { group: grp, lightingMode: "outdoor", update() {} };
+    return {
+      group: grp,
+      lightingMode: "outdoor",
+      update(game) {
+        parkedBattleTank.visible = !(game && game.player && game.player.inTank);
+      }
+    };
   }
 
   // =========================================================================
@@ -1225,6 +1318,24 @@
       addTree(grp, tx + 120, 765, false, 1.0, "autumn");
     }
 
+    // 3 Interactive 3D Ming Dynasty Signal Fire Beacons (烽火台) prominently positioned on the Great Wall Battlement Deck for OP GREAT WALL!
+    const gwBeacons = [];
+    for (const [bi, bx] of [[1, 1100], [2, 2460], [3, 3820]]) {
+      const bg = new T.Group();
+      bg.position.set(bx, 0, 448);
+      addCyl(bg, 18, 22, 20, 0, 10, 0, getMat("#78716c", { rough: 0.85 }), 10);
+      addCyl(bg, 15, 12, 8, 0, 22, 0, getMat("#292524", { metal: 0.5, rough: 0.45 }), 10);
+      const flame = new T.Mesh(geos.cone, getMat("#f97316", { emissive: "#fb923c", ei: 3.2 }));
+      flame.scale.set(22, 44, 22); flame.position.set(0, 44, 0);
+      const innerFlame = new T.Mesh(geos.sphere, getMat("#fef08a", { emissive: "#fde047", ei: 3.6 }));
+      innerFlame.scale.set(16, 20, 16); innerFlame.position.set(0, 34, 0);
+      const unlitRing = new T.Mesh(geos.ring, getMat("#fde047", { emissive: "#f59e0b", ei: 2.0, ds: true }));
+      unlitRing.scale.set(28, 1, 28); unlitRing.position.set(0, 2, 0);
+      bg.add(flame, innerFlame, unlitRing);
+      grp.add(bg);
+      gwBeacons.push({ id: bi, flame, innerFlame, unlitRing });
+    }
+
     addExitPortalArch(grp, zone, helpers);
     return {
       group: grp,
@@ -1232,6 +1343,20 @@
       update(game, timeMs) {
         const t = (timeMs || 0) * 0.004;
         for (const b of banners) b.mesh.rotation.y = Math.sin(t + b.phase) * 0.28;
+        const litSet = game && game.story && game.story.specialOps && game.story.specialOps.greatWall && game.story.specialOps.greatWall.beaconsLit;
+        for (const bk of gwBeacons) {
+          const isLit = Boolean(litSet && litSet.has(bk.id));
+          bk.flame.visible = isLit;
+          bk.innerFlame.visible = isLit;
+          bk.unlitRing.visible = !isLit;
+          if (isLit) {
+            const fl = 1 + Math.sin(t * 4.5 + bk.id) * 0.16;
+            bk.flame.scale.set(24 * fl, 52 * fl, 24 * fl);
+          } else {
+            const pulse = 26 + Math.sin(t * 2.4 + bk.id) * 4;
+            bk.unlitRing.scale.set(pulse, 1, pulse);
+          }
+        }
       }
     };
   }

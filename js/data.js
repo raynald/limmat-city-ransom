@@ -357,10 +357,85 @@
   };
 
   const WEAPON_TYPES = {
-    cowbell: { id: "cowbell", name: "SWISS COWBELL", damage: 8, throwDamage: 12, range: 72 },
-    toblerone: { id: "toblerone", name: "JUMBO TOBLERONE", damage: 10, throwDamage: 14, range: 84 },
-    skipole: { id: "skipole", name: "CARBON SKI POLE", damage: 10, throwDamage: 13, range: 96 },
-    crate: { id: "crate", name: "CARGO CRATE", damage: 13, throwDamage: 17, range: 68 }
+    cowbell: { id: "cowbell", name: "SWISS COWBELL", icon: "🔔", damage: 10, throwDamage: 14, range: 72 },
+    toblerone: { id: "toblerone", name: "JUMBO TOBLERONE", icon: "🍫", damage: 12, throwDamage: 16, range: 84 },
+    skipole: { id: "skipole", name: "CARBON SKI POLE", icon: "⛷️", damage: 12, throwDamage: 15, range: 96 },
+    crate: { id: "crate", name: "CARGO CRATE", icon: "📦", damage: 15, throwDamage: 20, range: 68 },
+    baseball_bat: { id: "baseball_bat", name: "PRO BASEBALL BAT", icon: "🏏", damage: 18, throwDamage: 22, range: 88 },
+    steel_pipe: { id: "steel_pipe", name: "HEAVY STEEL PIPE", icon: "🔧", damage: 20, throwDamage: 24, range: 86 },
+    crowbar: { id: "crowbar", name: "TACTICAL CROWBAR", icon: "🪛", damage: 22, throwDamage: 26, range: 84 },
+    katana_tool: { id: "katana_tool", name: "CARBON KATANA", icon: "⚔️", damage: 28, throwDamage: 32, range: 98 }
+  };
+
+  // Real-World Firearm Legality Registry (Licensed civilian firearm & sporting armory shops ONLY appear in countries where civilian gun retail is legal!)
+  // Strictly excluded in strict-ban nations (CN, JP, KR, SG, HK, GB, FR, DE, IT, ES, PT, NL, BE, DK, IE, IS, AU, NZ, AE).
+  const GUN_LEGAL_COUNTRIES = new Set(["US", "CH", "CA", "AT", "FI", "NO", "SE"]);
+  function isGunShopLegalCountry(countryCode) {
+    if (!countryCode) return false;
+    return GUN_LEGAL_COUNTRIES.has(String(countryCode).toUpperCase());
+  }
+
+  // Authentic Counter-Strike 2 / CS:GO Inspired Tactical Firearm & Equipment Catalog!
+  const CS_WEAPONS = {
+    knife: {
+      id: "knife", slot: 2, category: "melee", icon: "🔪",
+      name: "KARAMBIT KNIFE", shortName: "KNIFE",
+      price: 0, damage: 28, hsMult: 1.6, fireCd: 16, range: 86,
+      auto: false, magSize: 0, maxReserve: 0, reloadTicks: 0,
+      recoil: 0, spread: 0, moveSpeedMult: 1.09, color: "#94a3b8"
+    },
+    glock18: {
+      id: "glock18", slot: 1, category: "pistol", icon: "🔫",
+      name: "GLOCK-18 9MM", shortName: "GLOCK-18",
+      price: 90, damage: 26, hsMult: 2.2, fireCd: 10, range: 760,
+      auto: false, magSize: 20, maxReserve: 120, reloadTicks: 76,
+      recoil: 1.25, spread: 0.016, moveSpeedMult: 1.02, color: "#475569", tracerColor: "#fde047"
+    },
+    deagle: {
+      id: "deagle", slot: 1, category: "pistol", icon: "🔫",
+      name: "DESERT EAGLE .50 AE", shortName: "DEAGLE",
+      price: 180, damage: 68, hsMult: 2.4, fireCd: 22, range: 880,
+      auto: false, magSize: 7, maxReserve: 42, reloadTicks: 92,
+      recoil: 3.4, spread: 0.011, moveSpeedMult: 0.99, color: "#cbd5e1", tracerColor: "#fb923c"
+    },
+    mp5: {
+      id: "mp5", slot: 0, category: "smg", icon: "🔫",
+      name: "MP5-SD TACTICAL SMG", shortName: "MP5-SD",
+      price: 240, damage: 24, hsMult: 2.0, fireCd: 5, range: 740,
+      auto: true, suppressed: true, magSize: 30, maxReserve: 150, reloadTicks: 100,
+      recoil: 1.05, spread: 0.025, moveSpeedMult: 1.01, color: "#334155", tracerColor: "#93c5fd"
+    },
+    m4a1s: {
+      id: "m4a1s", slot: 0, category: "rifle", icon: "🔫",
+      name: "M4A1-S CARBINE", shortName: "M4A1-S",
+      price: 360, damage: 38, hsMult: 2.2, fireCd: 6, range: 960,
+      auto: true, suppressed: true, magSize: 25, maxReserve: 125, reloadTicks: 108,
+      recoil: 1.5, spread: 0.014, moveSpeedMult: 0.97, color: "#1e293b", tracerColor: "#bae6fd"
+    },
+    ak47: {
+      id: "ak47", slot: 0, category: "rifle", icon: "🔫",
+      name: "AK-47 KALASHNIKOV", shortName: "AK-47",
+      price: 390, damage: 48, hsMult: 2.5, fireCd: 7, range: 980,
+      auto: true, magSize: 30, maxReserve: 120, reloadTicks: 114,
+      recoil: 2.15, spread: 0.018, moveSpeedMult: 0.95, color: "#b45309", tracerColor: "#facc15"
+    },
+    awp: {
+      id: "awp", slot: 0, category: "sniper", icon: "🎯",
+      name: "AWP MAGNUM SNIPER", shortName: "AWP",
+      price: 580, damage: 148, hsMult: 2.6, fireCd: 56, range: 1500,
+      auto: false, hasScope: true, pierce: true, magSize: 5, maxReserve: 25, reloadTicks: 136,
+      recoil: 4.8, spread: 0.003, moveSpeedMult: 0.91, color: "#3f6212", tracerColor: "#fef08a"
+    },
+    he_grenade: {
+      id: "he_grenade", slot: 3, category: "throwable", icon: "💣",
+      name: "HE FRAG GRENADE", shortName: "HE GRENADE",
+      price: 60, damage: 125, radius: 170, fireCd: 34, color: "#4d7c0f"
+    },
+    medkit: {
+      id: "medkit", slot: 4, category: "utility", icon: "🩹",
+      name: "TACTICAL MEDKIT", shortName: "MEDKIT",
+      price: 45, healHp: 95, healMp: 55, color: "#dc2626"
+    }
   };
 
   // --- DEFAULT MYTHIC HERO ABILITIES (FEL STALKER) ---
@@ -417,7 +492,261 @@
     }
   ];
 
+  const ARMORY_COMMON_ITEMS = [
+    { id: "gun_glock18", name: "🔫 GLOCK-18 9MM PISTOL (20/120 • SEMI)", price: 90, grantCsWeapon: "glock18", desc: "[SIDEARM • SLOT 6] Reliable 9mm tactical sidearm (26 dmg • 2.2x HEADSHOT)!" },
+    { id: "gun_deagle", name: "🔫 DESERT EAGLE .50 AE (7/42 • ONE-TAP)", price: 180, grantCsWeapon: "deagle", desc: "[SIDEARM • SLOT 6] Iconic CS hand-cannon (68 dmg • 2.4x ONE-TAP HEADSHOT)!" },
+    { id: "gun_mp5", name: "🔫 MP5-SD TACTICAL SMG (30/150 • FULL AUTO)", price: 240, grantCsWeapon: "mp5", desc: "[PRIMARY • SLOT 5] High-RPM silenced SMG — hold LMB/[J] for rapid full-auto spray!" },
+    { id: "gun_m4a1s", name: "🔫 M4A1-S SILENCED CARBINE (25/125 • LASER)", price: 360, grantCsWeapon: "m4a1s", desc: "[PRIMARY • SLOT 5] Laser-accurate silenced rifle (38 dmg • tight recoil • RMB ADS)!" },
+    { id: "gun_ak47", name: "🔫 AK-47 KALASHNIKOV (30/120 • 1-TAP RIFLE)", price: 390, grantCsWeapon: "ak47", desc: "[PRIMARY • SLOT 5] Legendary Counter-Strike rifle (48 dmg • 2.5x HEADSHOT • full-auto)!" },
+    { id: "gun_awp", name: "🎯 AWP MAGNUM SNIPER (5/25 • RMB SCOPE!)", price: 580, grantCsWeapon: "awp", desc: "[PRIMARY • SLOT 5] Piercing 148 dmg bolt-action sniper! Right-Click toggles 2.5x/4.5x Scope!" },
+    { id: "tool_he_grenade", name: "💣 HE FRAG GRENADE (+2 TO 装备栏 SLOT 8)", price: 60, grantCsTool: "he_grenade", qty: 2, desc: "[THROWABLE • SLOT 8] Throw 3D explosive frag grenades (125 AoE dmg)!" },
+    { id: "tool_medkit", name: "🩹 TACTICAL MEDKIT (+2 TO 装备栏 SLOT 9)", price: 45, grantCsTool: "medkit", qty: 2, desc: "[UTILITY • SLOT 9] Instant +95 HP & +55 MP field medkit from your Equipment Bar!" },
+    { id: "gear_kevlar", name: "🦺 KEVLAR VEST + HELMET (100 ARMOR AP)", price: 110, grantKevlar: 100, desc: "[ARMOR] Absorbs 55% of all incoming melee & bullet damage (100 AP)!" },
+    { id: "ammo_refill", name: "📦 FULL TACTICAL AMMO REFILL (ALL GUNS)", price: 35, refillCsAmmo: true, desc: "[AMMO] Refills magazines & reserve ammo to 100% for every firearm you own!" }
+  ];
+
   const SHOPS = {
+    us_gun_shop: {
+      id: "us_gun_shop",
+      name: "🇺🇸 LIBERTY ARMS & TACTICAL GUN SHOP",
+      country: "US",
+      theme: "armory",
+      wallColor: "#181c24",
+      floorColor: "#262b36",
+      accentColor: "#f59e0b",
+      keeperName: "SGT. MILLER (FFL DEALER)",
+      keeperHair: "#334155",
+      keeperApron: "#1e293b",
+      keeperShirt: "#475569",
+      greeting: "Welcome to Liberty Arms! ID & 2A check cleared — gear up with Glock, Deagle, MP5, M4A1-S, AK-47, AWP & Kevlar!",
+      buyQuote: "Locked and loaded! Equip from your 装备栏 [5-9] & press [V] for CS 1st-Person!",
+      poorQuote: "Not enough USD! Defeat street gangs or finish missions to earn cash!",
+      dineIn: false,
+      items: ARMORY_COMMON_ITEMS
+    },
+
+    ch_gun_shop: {
+      id: "ch_gun_shop",
+      name: "🇨🇭 SCHWEIZER WAFFENGESCHÄFT • SIG / B&T ARMORY",
+      country: "CH",
+      theme: "armory",
+      wallColor: "#1a1f28",
+      floorColor: "#272d38",
+      accentColor: "#dc2626",
+      keeperName: "BÜCHSENMACHER MEIER",
+      keeperHair: "#475569",
+      keeperApron: "#7f1d1d",
+      keeperShirt: "#e2e8f0",
+      greeting: "Grüezi! Waffenerwerbsschein verified — Swiss precision SIG, B&T MP9/MP5, M4A1-S, AK-47, AWP & Kevlar ready!",
+      buyQuote: "Präzision! Equip in 装备栏 [5-9], aim with Mouse & press [V] for CS 1st-Person!",
+      poorQuote: "Not enough CHF! Complete missions or defeat gangs outside!",
+      dineIn: false,
+      items: ARMORY_COMMON_ITEMS
+    },
+
+    ca_gun_shop: {
+      id: "ca_gun_shop",
+      name: "🇨🇦 NORTHWOODS SPORTING ARMS & TACTICAL",
+      country: "CA",
+      theme: "armory",
+      wallColor: "#181d26",
+      floorColor: "#252c36",
+      accentColor: "#ef4444",
+      keeperName: "RANGER BROOKS (PAL ARMORY)",
+      keeperHair: "#3f2e21",
+      keeperApron: "#14532d",
+      keeperShirt: "#cbd5e1",
+      greeting: "Welcome! PAL sporting license verified — grab pistols, tactical rifles, AWP sniper, grenades & Kevlar!",
+      buyQuote: "All set! Switch gear in 装备栏 [5-9] & press [V] for FPS sights!",
+      poorQuote: "Need more CAD! Earn cash on the street!",
+      dineIn: false,
+      items: ARMORY_COMMON_ITEMS
+    },
+
+    eu_gun_shop: {
+      id: "eu_gun_shop",
+      name: "🎯 LICENSED EUROPEAN SPORTING & TACTICAL ARMORY",
+      dynamicLocal: true,
+      theme: "armory",
+      wallColor: "#191e27",
+      floorColor: "#262b35",
+      accentColor: "#f59e0b",
+      keeperName: "ARMORER LINDQVIST",
+      keeperHair: "#cbd5e1",
+      keeperApron: "#1e293b",
+      keeperShirt: "#334155",
+      greeting: "Welcome! European sporting arms permit checked — select sidearms, carbines, AWP, grenades & Kevlar!",
+      buyQuote: "Ready for action! Use 装备栏 [5-9] & [V] for Counter-Strike 1st-Person!",
+      poorQuote: "Need more local funds!",
+      dineIn: false,
+      items: ARMORY_COMMON_ITEMS
+    },
+
+    // --- 🍽️ PROPER WALK-IN RESTAURANTS WITH AUTHENTIC MULTI-COURSE MENUS (RECOVER HP & MP!) ---
+    ch_restaurant_kronenhalle: {
+      id: "ch_restaurant_kronenhalle",
+      country: "CH",
+      theme: "restaurant",
+      voiceLang: "de-CH",
+      name: "🍽️ KRONENHALLE & ZEUGHAUSKELLER • ZÜRICH FINE DINING",
+      wallColor: "#3b2318",
+      floorColor: "#5c4033",
+      accentColor: "#f59e0b",
+      keeperName: "MAÎTRE D' BEAT",
+      keeperHair: "#e2e8f0",
+      keeperApron: "#ffffff",
+      keeperShirt: "#111827",
+      greeting: "Grüezi! Welcome to Zürich's iconic dining room — browse our multi-course Swiss menu to restore HP & MP!",
+      buyQuote: "En Guete! Freshly plated from our kitchen — HP & MP restored!",
+      poorQuote: "Not enough CHF for this dish!",
+      dineIn: true,
+      items: [
+        { id: "rest_ch_soup", course: "STARTER", name: "🥗 [STARTER] BÜNDNER GERSTENSUPPE & GARLIC BREAD (+45 HP / +35 MP)", price: 12, desc: "Warm Graubünden barley soup with mountain herbs (+45 HP, +35 MP)!", stats: { hp: 45, mp: 35 } },
+        { id: "rest_ch_geschnetz", course: "MAIN", name: "🍲 [MAIN] ZÜRCHER GESCHNETZELTES MIT GOLD-RÖSTI (FULL HP / +75 MP)", price: 28, desc: "Zürich's signature veal in white-wine cream sauce & crispy Rösti (FULL HP, +75 MP, +2 STR)!", stats: { hp: 999, mp: 75, strength: 2 } },
+        { id: "rest_ch_fondue", course: "MAIN", name: "🧀 [MAIN] MOITIÉ-MOITIÉ ALPINE CHEESE FONDUE (FULL HP & FULL MP!)", price: 32, desc: "Aged Gruyère & Vacherin pot for two — restores 100% HP & 100% MP +3 DEF!", stats: { hp: 999, mp: 999, defense: 3 } },
+        { id: "rest_ch_cordon", course: "MAIN", name: "🥩 [MAIN] APPENZELLER CORDON BLEU & POMMES (+120 HP / +60 MP)", price: 26, desc: "Crispy golden veal cutlet stuffed with melted Appenzeller (+120 HP, +60 MP, +2 PUNCH)!", stats: { hp: 120, mp: 60, punch: 2 } },
+        { id: "rest_ch_mousse", course: "DESSERT", name: "🍰 [DESSERT] KRONENHALLE DARK CHOCOLATE MOUSSE (+55 HP / +95 MP)", price: 14, desc: "Legendary Swiss dark-chocolate mousse with whipped cream (+55 HP, +95 MP)!", stats: { hp: 55, mp: 95, will: 2 } },
+        { id: "rest_ch_drink", course: "DRINK", name: "🍷 [DRINK] RIVELLA ROT & ALPINE ESPRESSO (+30 HP / FULL MP!)", price: 9, desc: "Chilled Swiss Rivella & double espresso shot (+30 HP, FULL MP)!", stats: { hp: 30, mp: 999, agility: 1 } }
+      ]
+    },
+
+    us_restaurant_bistro: {
+      id: "us_restaurant_bistro",
+      country: "US",
+      theme: "restaurant",
+      name: "🍽️ EMBARCADERO PRIME STEAKHOUSE & BISTRO",
+      wallColor: "#2e1a16",
+      floorColor: "#4a3728",
+      accentColor: "#f59e0b",
+      keeperName: "CHEF MARCUS (EXECUTIVE CHEF)",
+      keeperHair: "#1e293b",
+      keeperApron: "#f8fafc",
+      keeperShirt: "#111827",
+      greeting: "Welcome in! Grab a booth and order from our chef's grill, seafood & dessert menu to recover HP & MP!",
+      buyQuote: "Order up! Sizzling straight from the kitchen — enjoy your meal!",
+      poorQuote: "Not enough USD for that plate!",
+      dineIn: true,
+      items: [
+        { id: "rest_us_chowder", course: "STARTER", name: "🥗 [STARTER] SF SOURDOUGH CLAM CHOWDER BOWL (+55 HP / +40 MP)", price: 14, desc: "Creamy Pacific clam chowder in fresh sourdough bread (+55 HP, +40 MP)!", stats: { hp: 55, mp: 40 } },
+        { id: "rest_us_ribeye", course: "MAIN", name: "🥩 [MAIN] DRY-AGED PRIME RIBEYE & TRUFFLE FRIES (FULL HP / +80 MP)", price: 34, desc: "Char-grilled 14oz prime ribeye steak & truffle fries (FULL HP, +80 MP, +3 STR)!", stats: { hp: 999, mp: 80, strength: 3 } },
+        { id: "rest_us_lobster", course: "MAIN", name: "🦞 [MAIN] BUTTER-POACHED MAINE LOBSTER PASTA (FULL HP & FULL MP!)", price: 38, desc: "Rich lobster linguine with garlic herb butter (FULL HP & FULL MP, +2 WILL)!", stats: { hp: 999, mp: 999, will: 2 } },
+        { id: "rest_us_burger", course: "MAIN", name: "🍔 [MAIN] WAGYU SMASH BURGER & SHAKES (+110 HP / +65 MP)", price: 22, desc: "Double seared Wagyu burger with caramelized onions (+110 HP, +65 MP, +2 PUNCH)!", stats: { hp: 110, mp: 65, punch: 2 } },
+        { id: "rest_us_cake", course: "DESSERT", name: "🍰 [DESSERT] NEW YORK CHEESECAKE & BERRY COULIS (+50 HP / +95 MP)", price: 13, desc: "Velvety baked cheesecake with fresh berries (+50 HP, +95 MP)!", stats: { hp: 50, mp: 95 } },
+        { id: "rest_us_brew", course: "DRINK", name: "☕ [DRINK] ARTISAN COLD BREW & CRAFT SODA (+30 HP / FULL MP!)", price: 8, desc: "Double-shot specialty cold brew (+30 HP, FULL MP, +1 AGI)!", stats: { hp: 30, mp: 999, agility: 1 } }
+      ]
+    },
+
+    cn_restaurant_benbang: {
+      id: "cn_restaurant_benbang",
+      country: "CN",
+      theme: "restaurant",
+      voiceLang: "zh-CN",
+      name: "🍽️ 老正兴本帮菜馆 • GRAND CHINESE RESTAURANT",
+      wallColor: "#450a0a",
+      floorColor: "#57534e",
+      accentColor: "#facc15",
+      keeperName: "主厨张师傅 (CHEF ZHANG)",
+      keeperHair: "#111827",
+      keeperApron: "#ffffff",
+      keeperShirt: "#991b1b",
+      greeting: "欢迎光临! Welcome! Order authentic dim sum, Peking duck, braised pork & oolong tea to restore HP & MP!",
+      buyQuote: "上菜啦! Fresh from the wok — HP & MP fully replenished!",
+      poorQuote: "余额不足! Need more CNY!",
+      dineIn: true,
+      items: [
+        { id: "rest_cn_xlb", course: "STARTER", name: "🥟 [STARTER] 蟹粉小笼包 CRAB-ROE XIAOLONGBAO (+55 HP / +45 MP)", price: 11, desc: "Steaming soup dumplings with ginger vinegar (+55 HP, +45 MP)!", stats: { hp: 55, mp: 45 } },
+        { id: "rest_cn_duck", course: "MAIN", name: "🦆 [MAIN] 北京烤鸭 ROAST PEKING DUCK PLATTER (FULL HP & FULL MP!)", price: 30, desc: "Crispy lacquered roast duck with pancakes & plum sauce (FULL HP & FULL MP, +3 STR)!", stats: { hp: 999, mp: 999, strength: 3 } },
+        { id: "rest_cn_hongshao", course: "MAIN", name: "🍲 [MAIN] 本帮红烧肉 SHANGHAI BRAISED PORK BELLY (FULL HP / +75 MP)", price: 22, desc: "Caramelized melt-in-mouth braised pork & jasmine rice (FULL HP, +75 MP, +2 DEF)!", stats: { hp: 999, mp: 75, defense: 2 } },
+        { id: "rest_cn_hotpot", course: "MAIN", name: "🌶️ [MAIN] 川味九宫格火锅 SICHUAN SPICY HOTPOT (+130 HP / +85 MP)", price: 25, desc: "Fiery aromatic beef & lotus hotpot (+130 HP, +85 MP, +3 PUNCH)!", stats: { hp: 130, mp: 85, punch: 3 } },
+        { id: "rest_cn_mango", course: "DESSERT", name: "🍮 [DESSERT] 杨枝甘露 MANGO POMELO SAGO (+50 HP / +95 MP)", price: 9, desc: "Chilled sweet mango cream with pomelo pearls (+50 HP, +95 MP)!", stats: { hp: 50, mp: 95 } },
+        { id: "rest_cn_tea", course: "DRINK", name: "🍵 [DRINK] 西湖龙井茶 WEST LAKE LONGJING TEA (+30 HP / FULL MP!)", price: 7, desc: "Fragrant imperial green tea (+30 HP, FULL MP, +2 WILL)!", stats: { hp: 30, mp: 999, will: 2 } }
+      ]
+    },
+
+    jp_restaurant_izakaya: {
+      id: "jp_restaurant_izakaya",
+      country: "JP",
+      theme: "restaurant",
+      voiceLang: "ja-JP",
+      name: "🍽️ 銀座寿司・ラーメン GINZA OMAKASE & RAMEN HOUSE",
+      wallColor: "#292524",
+      floorColor: "#785338",
+      accentColor: "#ef4444",
+      keeperName: "板前 健太 (CHEF KENTA)",
+      keeperHair: "#111827",
+      keeperApron: "#1e3a8a",
+      keeperShirt: "#f8fafc",
+      greeting: "いらっしゃいませ! Take a counter seat for Omakase Bluefin Sushi, Wagyu, Tonkotsu Ramen & Uji Matcha!",
+      buyQuote: "お待たせしました! Crafted fresh at the counter — HP & MP restored!",
+      poorQuote: "Not enough JPY!",
+      dineIn: true,
+      items: [
+        { id: "rest_jp_gyoza", course: "STARTER", name: "🥟 [STARTER] CRISPY YAKI-GYOZA & EDAMAME (+50 HP / +40 MP)", price: 10, desc: "Pan-seared pork dumplings & sea-salt edamame (+50 HP, +40 MP)!", stats: { hp: 50, mp: 40 } },
+        { id: "rest_jp_ramen", course: "MAIN", name: "🍜 [MAIN] ICHIRAN TONKOTSU CHASHU RAMEN (FULL HP / +80 MP)", price: 18, desc: "24-hour bone broth ramen with soft ajitama egg (FULL HP, +80 MP, +2 AGI)!", stats: { hp: 999, mp: 80, agility: 2 } },
+        { id: "rest_jp_omakase", course: "MAIN", name: "🍣 [MAIN] GINZA OMAKASE OTORO & A5 WAGYU (FULL HP & FULL MP!)", price: 36, desc: "Chef's 10-piece Bluefin Otoro & Kobe A5 Wagyu course (FULL HP & FULL MP, +3 WILL)!", stats: { hp: 999, mp: 999, will: 3 } },
+        { id: "rest_jp_katsu", course: "MAIN", name: "🍛 [MAIN] KUROBUTA TONKATSU CURRY (+120 HP / +65 MP)", price: 19, desc: "Crispy panko pork cutlet with rich Japanese curry (+120 HP, +65 MP, +2 STR)!", stats: { hp: 120, mp: 65, strength: 2 } },
+        { id: "rest_jp_mochi", course: "DESSERT", name: "🍡 [DESSERT] UJI MATCHA PARFAIT & ICHIGO DAIFUKU (+45 HP / +100 MP)", price: 11, desc: "Kyoto matcha parfait & strawberry mochi (+45 HP, +100 MP)!", stats: { hp: 45, mp: 100 } },
+        { id: "rest_jp_tea", course: "DRINK", name: "🍵 [DRINK] CEREMONIAL UJI MATCHA & YUZU SODA (+30 HP / FULL MP!)", price: 8, desc: "Whisked ceremonial matcha (+30 HP, FULL MP)!", stats: { hp: 30, mp: 999 } }
+      ]
+    },
+
+    eu_restaurant_brasserie: {
+      id: "eu_restaurant_brasserie",
+      dynamicLocal: true,
+      theme: "restaurant",
+      name: "🍽️ GRAND BRASSERIE & TRATTORIA • FINE DINING",
+      wallColor: "#36201a",
+      floorColor: "#6b5442",
+      accentColor: "#f59e0b",
+      keeperName: "CHEF LAURENT / MARCO",
+      keeperHair: "#3f2e21",
+      keeperApron: "#ffffff",
+      keeperShirt: "#1e293b",
+      greeting: "Bienvenue / Benvenuti! Sit down and order from our European bistro menu to recover HP & MP!",
+      buyQuote: "Bon appétit! Plated fresh from our kitchen — HP & MP restored!",
+      poorQuote: "Not enough local currency!",
+      dineIn: true,
+      items: [
+        { id: "rest_eu_onion", course: "STARTER", name: "🥗 [STARTER] FRENCH ONION SOUP & BRUSCHETTA (+55 HP / +40 MP)", price: 13, desc: "Caramelized onion soup with melted Gruyère crouton (+55 HP, +40 MP)!", stats: { hp: 55, mp: 40 } },
+        { id: "rest_eu_steak", course: "MAIN", name: "🥩 [MAIN] STEAK FRITES & TRUFFLE TAGLIATELLE (FULL HP / +80 MP)", price: 29, desc: "Seared entrecôte with béarnaise & truffle pasta (FULL HP, +80 MP, +2 STR)!", stats: { hp: 999, mp: 80, strength: 2 } },
+        { id: "rest_eu_paella", course: "MAIN", name: "🥘 [MAIN] MEDITERRANEAN SEAFOOD RISOTTO & PAELLA (FULL HP & FULL MP!)", price: 34, desc: "Saffron king prawns, mussels & aged Parmesan (FULL HP & FULL MP, +2 DEF)!", stats: { hp: 999, mp: 999, defense: 2 } },
+        { id: "rest_eu_pizza", course: "MAIN", name: "🍕 [MAIN] WOOD-FIRED BURRATA MARGHERITA (+115 HP / +65 MP)", price: 20, desc: "Neapolitan wood-fired crust with fresh buffalo burrata (+115 HP, +65 MP)!", stats: { hp: 115, mp: 65, agility: 2 } },
+        { id: "rest_eu_tiramisu", course: "DESSERT", name: "🍰 [DESSERT] CRÈME BRÛLÉE & ARTISAN TIRAMISU (+50 HP / +95 MP)", price: 12, desc: "Torched vanilla custard & espresso mascarpone (+50 HP, +95 MP)!", stats: { hp: 50, mp: 95 } },
+        { id: "rest_eu_espresso", course: "DRINK", name: "☕ [DRINK] DOPPIO ESPRESSO & SPARKLING SAN PELLEGRINO (+30 HP / FULL MP!)", price: 8, desc: "Italian double espresso & citrus spritz (+30 HP, FULL MP)!", stats: { hp: 30, mp: 999 } }
+      ]
+    },
+
+    // --- 👔 GLOBAL LUXURY & STREETWEAR FASHION BOUTIQUE (LIVE 3D OUTFIT TRY-ON & WARDROBE!) ---
+    global_fashion_boutique: {
+      id: "global_fashion_boutique",
+      dynamicLocal: true,
+      theme: "boutique",
+      luxuryKind: "couture",
+      wallColor: "#1c1917",
+      floorColor: "#e7ddd0",
+      accentColor: "#f5d08a",
+      keeperName: "STYLE DIRECTOR MILA",
+      keeperHair: "#1e293b",
+      keeperApron: "#0f172a",
+      keeperShirt: "#fef3c7",
+      greeting: "Welcome to our Luxury & Streetwear Flagship! Highlight any outfit for LIVE 3D TRY-ON — owned outfits switch for FREE!",
+      buyQuote: "Stunning look! Your new 3D outfit is now tailored and saved to your Wardrobe!",
+      poorQuote: "Luxury fashion requires a bit more cash!",
+      dineIn: false,
+      items: [
+        { id: "out_lv_monogram", name: "🧥 LOUIS VUITTON MONOGRAM CASHMERE TRENCH (+6 DEF)", price: 220, grantOutfit: "lv_monogram_coat", desc: "[LUXURY] Espresso cashmere trench, gold lapel hardware & luxury scarf (+6 DEF, +10 MAX HP)!", stats: { defense: 6, maxHp: 10 } },
+        { id: "out_gucci_emerald", name: "🤵 GUCCI MILANO EMERALD VELVET SUIT (+5 AGI / +5 PUNCH)", price: 240, grantOutfit: "gucci_emerald_suit", desc: "[LUXURY] Emerald tailored suit with red-gold web trim & designer sunglasses!", stats: { agility: 5, punch: 5 } },
+        { id: "out_chanel_tweed", name: "🤍 CHANEL PARIS IVORY BOUCLÉ JACKET (+6 WILL / +12 MAX MP)", price: 250, grantOutfit: "chanel_tweed", desc: "[LUXURY] Iconic ivory tweed jacket with onyx trim & pearl gold crest!", stats: { will: 6, maxMp: 12 } },
+        { id: "out_prada_rossa", name: "🕶️ PRADA LINEA ROSSA TECH JACKET (+6 AGI / +4 DEF)", price: 210, grantOutfit: "prada_nylon_tech", desc: "[LUXURY] Matte obsidian technical nylon shell with crimson stripe & sport visor!", stats: { agility: 6, defense: 4 } },
+        { id: "out_moncler_alpine", name: "🏔️ MONCLER SWISS ALPINE DOWN PUFFER (+7 DEF / +12 MAX HP)", price: 230, grantOutfit: "moncler_alpine", desc: "[LUXURY ALPINE] Glossy crimson-navy insulated puffer jacket for city & ski slopes!", stats: { defense: 7, maxHp: 12 } },
+        { id: "out_hermes_camel", name: "🧣 HERMÈS CAMEL COAT & SIGNATURE ORANGE SCARF (+5 WILL / +5 DEF)", price: 260, grantOutfit: "hermes_equestrian", desc: "[LUXURY] Warm camel cashmere overcoat with signature Hermès orange silk scarf!", stats: { will: 5, defense: 5 } },
+        { id: "out_tokyo_tech", name: "⚡ SHIBUYA CYBER STREETWEAR HOODIE (+5 AGI / +4 KICK)", price: 95, grantOutfit: "street_tokyo_tech", desc: "[STREETWEAR] Matte-black urban cargo techwear with neon cyan accent piping!", stats: { agility: 5, kick: 4 } },
+        { id: "out_nba_jersey", name: "🏀 CITY ALL-STAR #23 BASKETBALL JERSEY (+4 AGI / +4 KICK)", price: 75, grantOutfit: "street_nba_jersey", desc: "[SPORTS] Gold & royal-blue pro basketball court jersey & high-top sneakers!", stats: { agility: 4, kick: 4 } },
+        { id: "out_fc_kit", name: "⚽ EURO CHAMPIONS #10 FOOTBALL KIT (+4 AGI / +4 STR)", price: 75, grantOutfit: "street_fc_kit", desc: "[SPORTS] Breathable white-and-royal stadium match jersey & cleats!", stats: { agility: 4, strength: 4 } },
+        { id: "out_default_reset", name: "🔄 DEFAULT HERO OUTFIT (FREE WARDROBE RESET)", price: 0, grantOutfit: "__default__", desc: "Switch back to your character's original signature hero attire anytime for free!" }
+      ]
+    },
+
     sbb_center: {
       id: "sbb_center",
       name: "SBB REISEZENTRUM & k kiosk SWISSLOS",
@@ -2757,9 +3086,9 @@
       id: "bahnhof_couture",
       country: "CH",
       voiceLang: "de-CH",
-      voiceGreeting: "Grüezi und Bonjour! Willkommen im Maison Valois Flagship an der Bahnhofstrasse Zürich!",
-      name: "MAISON VALOIS • HAUTE COUTURE (BAHNHOFSTRASSE 32)",
-      theme: "luxury",
+      voiceGreeting: "Grüezi und Bonjour! Willkommen an der Bahnhofstrasse Zürich Luxury Fashion Flagship!",
+      name: "👔 BAHNHOFSTRASSE 32 • LUXURY FASHION MAISON (LV / GUCCI / PRADA / MONCLER)",
+      theme: "boutique",
       luxuryKind: "couture",
       wallColor: "#1c1917",
       floorColor: "#e7ddd0",
@@ -2768,15 +3097,21 @@
       keeperHair: "#451a03",
       keeperApron: "#0f172a",
       keeperShirt: "#fef3c7",
-      greeting: "Bienvenue to Bahnhofstrasse 32! Dress in bespoke Swiss-Parisian Haute Couture for lasting armor, agility & style!",
-      buyQuote: "Magnifique! Tailored to perfection for the Bahnhofstrasse!",
-      poorQuote: "Haute Couture demands a few more Swiss Francs, cherie!",
-      dineIn: true,
+      greeting: "Bienvenue to Bahnhofstrasse 32! Highlight any Haute Couture outfit for LIVE 3D TRY-ON — owned outfits equip FREE!",
+      buyQuote: "Magnifique! Tailored to perfection for Zürich Bahnhofstrasse & saved in your Wardrobe!",
+      poorQuote: "Bahnhofstrasse Haute Couture demands a few more Swiss Francs, cherie!",
+      dineIn: false,
       items: [
-        { id: "couture_trench", name: "🧥 CASHMERE BAHNHOFSTRASSE TRENCH (+6 DEF, +10 MAX HP & FULL HP!)", price: 145, desc: "[HAUTE COUTURE] Double-faced Swiss cashmere! +6 DEF, +3 WILL, +10 MAX HP & FULL HP!", stats: { hp: 999, maxHp: 10, defense: 6, will: 3 } },
-        { id: "couture_tuxedo", name: "🤵 PARADEPLATZ BESPOKE SILK SUIT (+5 PUNCH, +5 KICK, +4 DEF!)", price: 185, desc: "[HAUTE COUTURE] Hand-stitched Savile/Zürich tailoring! +5 PUNCH, +5 KICK, +4 DEF!", stats: { punch: 5, kick: 5, defense: 4 } },
-        { id: "couture_boots", name: "👢 ATELIER ALPINE CALFSKIN BOOTS (+6 AGI, +4 KICK, +3 DEF!)", price: 165, desc: "[MAROQUINERIE] Handcrafted calfskin leather boots! +6 AGILITY, +4 KICK, +3 DEF!", stats: { agility: 6, kick: 4, defense: 3 } },
-        { id: "couture_champagne", name: "🥂 VIP SALON CHAMPAGNE & MACARON GIFT BOX (TAKEAWAY +80 HP / +90 MP)", price: 16, takeaway: true, desc: "[TAKEAWAY LUXURY] Press [U] anytime (+80 HP & +90 MP, +2 WILL)!", stats: { hp: 80, mp: 90, will: 2 } }
+        { id: "out_lv_monogram", name: "🧥 LOUIS VUITTON MONOGRAM CASHMERE TRENCH (+6 DEF)", price: 220, grantOutfit: "lv_monogram_coat", desc: "[BAHNHOFSTRASSE LUXURY] Espresso cashmere trench, gold hardware & scarf (+6 DEF, +10 MAX HP)!", stats: { defense: 6, maxHp: 10 } },
+        { id: "out_gucci_emerald", name: "🤵 GUCCI MILANO EMERALD VELVET SUIT (+5 AGI / +5 PUNCH)", price: 240, grantOutfit: "gucci_emerald_suit", desc: "[BAHNHOFSTRASSE LUXURY] Emerald tailored suit, red-gold web trim & designer shades!", stats: { agility: 5, punch: 5 } },
+        { id: "out_chanel_tweed", name: "🤍 CHANEL PARIS IVORY BOUCLÉ JACKET (+6 WILL / +12 MAX MP)", price: 250, grantOutfit: "chanel_tweed", desc: "[BAHNHOFSTRASSE LUXURY] Ivory bouclé jacket with onyx trim & gold buttons!", stats: { will: 6, maxMp: 12 } },
+        { id: "out_prada_rossa", name: "🕶️ PRADA LINEA ROSSA TECH JACKET (+6 AGI / +4 DEF)", price: 210, grantOutfit: "prada_nylon_tech", desc: "[BAHNHOFSTRASSE LUXURY] Matte obsidian technical jacket with crimson chest stripe & visor!", stats: { agility: 6, defense: 4 } },
+        { id: "out_moncler_alpine", name: "🏔️ MONCLER SWISS ALPINE DOWN PUFFER (+7 DEF / +12 MAX HP)", price: 230, grantOutfit: "moncler_alpine", desc: "[ALPINE LUXURY] Glossy crimson-navy down puffer built for Bahnhofstrasse & Zermatt!", stats: { defense: 7, maxHp: 12 } },
+        { id: "out_hermes_camel", name: "🧣 HERMÈS CAMEL COAT & ORANGE SILK SCARF (+5 WILL / +5 DEF)", price: 260, grantOutfit: "hermes_equestrian", desc: "[BAHNHOFSTRASSE LUXURY] Warm camel cashmere coat with signature Hermès orange scarf!", stats: { will: 5, defense: 5 } },
+        { id: "out_zegna_tux", name: "🎩 ERMENEGILDO ZEGNA PARADEPLATZ TUXEDO (+6 PUNCH / +6 KICK)", price: 280, grantOutfit: "zegna_bespoke", desc: "[BESPOKE] Savile/Zürich charcoal evening tuxedo with crisp white collar & gold lapel!", stats: { punch: 6, kick: 6, defense: 4 } },
+        { id: "out_burberry_check", name: "🧥 BURBERRY HERITAGE HONEY TRENCH (+5 DEF / +5 AGI)", price: 215, grantOutfit: "burberry_trench", desc: "[HERITAGE] Warm honey gabardine trench coat with iconic tartan scarf collar!", stats: { defense: 5, agility: 5 } },
+        { id: "out_aloha_resort", name: "🌺 WAIKIKI ALOHA SILK RESORT SHIRT (+5 AGI / +5 WILL)", price: 85, grantOutfit: "street_aloha_resort", desc: "[RESORT] Coral-turquoise silk vacation shirt & gold aviators for beach & diving!", stats: { agility: 5, will: 5 } },
+        { id: "out_default_reset", name: "🔄 DEFAULT HERO OUTFIT (FREE WARDROBE RESET)", price: 0, grantOutfit: "__default__", desc: "Switch back to your character's original signature attire anytime for free!" }
       ]
     },
 
@@ -12541,7 +12876,121 @@
     return getZoneLocalizedField(cg, "tramAgencyI18n", "tramAgency");
   }
 
+  // =========================================================================
+  // 🤿 SCUBA DIVING REGISTRY, 🚣 RIVER RAFTING, 👔 3D LUXURY OUTFIT CATALOG & 🏀⚽ CULTURAL SPORTS EVENTS!
+  // =========================================================================
+  const SCUBA_DIVING_COUNTRIES = new Set([
+    "US", "AU", "SG", "AE", "ES", "IT", "PT", "JP", "KR", "HK", "CA", "CH", "IS", "NO", "SE", "NZ", "FR", "GB"
+  ]);
+
+  function getScubaSiteInfo(zone, dist) {
+    if (!zone) return null;
+    const ctry = String(zone.country || "CH").toUpperCase();
+    if (!SCUBA_DIVING_COUNTRIES.has(ctry)) return null;
+    const subId = dist && dist.subDistrict ? String(dist.subDistrict.id || "") : "";
+    const city = String(zone.city || "").toUpperCase();
+    const hasWaterHere = Boolean(
+      zone.hasSwimmableLake || zone.isRiver ||
+      (window.ZCR && window.ZCR.getDistrictWaterInfo && window.ZCR.getDistrictWaterInfo(zone, dist)) ||
+      zone.id === 158 || zone.id === 28 || zone.id === 25 || zone.id === 29 || zone.id === 115
+    );
+    if (!hasWaterHere) return null;
+
+    if (zone.id === 158 || /waikiki|honolulu|hawaii/i.test(city + " " + subId)) {
+      return { biome: "tropical_coral", name: "🌺 HANAUMA BAY & WAIKIKI CORAL REEF", waterCol: "#06b6d4", fogCol: "#085b73", depthMax: 24, species: ["Clownfish", "Green Sea Turtle", "Manta Ray", "Reef Shark"] };
+    }
+    if (ctry === "AU" || ctry === "NZ" || /bondi|sydney/i.test(city + " " + subId)) {
+      return { biome: "tropical_coral", name: "🐠 SYDNEY BONDI & CORAL SEA REEF", waterCol: "#0284c7", fogCol: "#074d6e", depthMax: 26, species: ["Blue Tang", "Sea Turtle", "Manta Ray", "Grey Nurse Shark"] };
+    }
+    if (ctry === "SG" || ctry === "AE" || ctry === "HK") {
+      return { biome: "tropical_coral", name: ctry === "AE" ? "🏝️ DUBAI JUMEIRAH CORAL SANCTUARY" : ctry === "SG" ? "🏝️ SENTOSA SISTERS' ISLANDS REEF" : "🏝️ HONG KONG SAI KUNG CORAL PARK", waterCol: "#0ea5e9", fogCol: "#0c4a6e", depthMax: 22, species: ["Clownfish", "Butterflyfish", "Manta Ray", "Reef Shark"] };
+    }
+    if (ctry === "ES" || ctry === "IT" || ctry === "PT" || ctry === "FR") {
+      return { biome: "mediterranean", name: "🏛️ MEDITERRANEAN AMPHORA & REEF COVE", waterCol: "#0369a1", fogCol: "#0a3b5c", depthMax: 25, species: ["Sea Bream", "Octopus", "Sea Turtle", "Barracuda"] };
+    }
+    if (ctry === "CH" || ctry === "IS" || ctry === "NO" || ctry === "SE") {
+      return { biome: "alpine_crystal", name: ctry === "IS" ? "❄️ SILFRA TECTONIC FISSURE DIVE" : ctry === "CH" ? "🏔️ CRYSTAL SWISS LAKE & VERZASCA DIVE" : "🌊 NORDIC FJORD KELP DIVE", waterCol: "#0f766e", fogCol: "#0c3c42", depthMax: 22, species: ["Alpine Char", "Lake Perch", "Silver Trout", "Sunken Relic"] };
+    }
+    return { biome: "pacific_kelp", name: ctry === "US" ? "🌊 MONTEREY & PACIFIC KELP REEF" : ctry === "JP" || ctry === "KR" ? "🌊 PACIFIC CORAL & KELP REEF" : "🌊 PACIFIC COAST KELP FOREST", waterCol: "#0284c7", fogCol: "#083a54", depthMax: 24, species: ["Garibaldi", "Kelp Bass", "Manta Ray", "Leopard Shark"] };
+  }
+
+  function getRiverRaftInfo(zone, dist) {
+    if (!zone) return null;
+    const wInfo = window.ZCR && window.ZCR.getDistrictWaterInfo ? window.ZCR.getDistrictWaterInfo(zone, dist) : null;
+    if (!wInfo && !zone.hasSwimmableLake && !zone.isRiver) return null;
+    const wName = String((wInfo && wInfo.name) || zone.waterName || zone.name || "").toUpperCase();
+    const city = String(zone.city || "").toUpperCase();
+    if (zone.id === 40 || zone.id === 41 || /LIMMAT|ZÜRICH/.test(wName + " " + city)) {
+      return { title: "🚣 LIMMATBÖÖTLE • LIMMAT RIVER FLOAT", riverName: "LIMMAT", currentX: 2.2, color: "#f97316" };
+    }
+    if (zone.id === 76 || /AARE|BERN/.test(wName + " " + city)) {
+      return { title: "🚣 AAREBÖÖTLE • AARE RIVER DRIFT", riverName: "AARE", currentX: 2.4, color: "#f97316" };
+    }
+    if (zone.id === 11 || zone.id === 98 || /RHEIN|RHINE|BASEL/.test(wName + " " + city)) {
+      return { title: "🚣 RHEINSCHWIMMEN • RHINE RIVER RAFT", riverName: "RHINE", currentX: 2.1, color: "#ef4444" };
+    }
+    if (zone.id === 21 || /SEINE|PARIS/.test(wName + " " + city)) {
+      return { title: "🚣 SEINE RIVER DRIFT • PARIS", riverName: "SEINE", currentX: 1.9, color: "#0ea5e9" };
+    }
+    if (zone.id === 24 || /HUANGPU|SHANGHAI|黄浦/.test(wName + " " + city)) {
+      return { title: "🚣 HUANGPU RIVER RAFT • 黄浦江漂流", riverName: "HUANGPU", currentX: 1.9, color: "#f59e0b" };
+    }
+    if (zone.id === 158 || /WAIKIKI|HONOLULU|HAWAII/.test(wName + " " + city)) {
+      return { title: "🚣 WAIKIKI OUTRIGGER RAFT • OʻAHU", riverName: "PACIFIC", currentX: 1.7, color: "#14b8a6" };
+    }
+    return { title: `🚣 ${wName || city} RIVER RAFTING & DRIFT`, riverName: wName || city, currentX: 1.95, color: "#f97316" };
+  }
+
+  const OUTFIT_CATALOG = {
+    lv_monogram_coat: { id: "lv_monogram_coat", brand: "LOUIS VUITTON", name: "LV Monogram Cashmere Trench", shirt: "#4a2c18", pants: "#1c1917", accent: "#eab308", boots: "#291a10", coat: true, scarf: "#d4af37", sunglasses: true },
+    gucci_emerald_suit: { id: "gucci_emerald_suit", brand: "GUCCI", name: "Gucci Milano Emerald Suit", shirt: "#065f46", pants: "#064e3b", accent: "#dc2626", boots: "#111827", blazer: true, scarf: "#dc2626", sunglasses: true },
+    chanel_tweed: { id: "chanel_tweed", brand: "CHANEL", name: "Chanel Paris Ivory Bouclé", shirt: "#f5f5f4", pants: "#18181b", accent: "#facc15", boots: "#090d16", blazer: true, hat: "#18181b" },
+    prada_nylon_tech: { id: "prada_nylon_tech", brand: "PRADA", name: "Prada Linea Rossa Jacket", shirt: "#111827", pants: "#0f172a", accent: "#ef4444", boots: "#18181b", puffer: true, sunglasses: true },
+    moncler_alpine: { id: "moncler_alpine", brand: "MONCLER", name: "Moncler Alpine Down Puffer", shirt: "#b91c1c", pants: "#1e293b", accent: "#f8fafc", boots: "#0f172a", puffer: true, hat: "#1e293b" },
+    hermes_equestrian: { id: "hermes_equestrian", brand: "HERMÈS", name: "Hermès Camel & Orange Coat", shirt: "#b47b44", pants: "#3f2e21", accent: "#f97316", boots: "#451a03", coat: true, scarf: "#f97316" },
+    zegna_bespoke: { id: "zegna_bespoke", brand: "ZEGNA", name: "Zegna Paradeplatz Tuxedo", shirt: "#1e293b", pants: "#0f172a", accent: "#facc15", boots: "#090d16", blazer: true, scarf: "#f8fafc", sunglasses: true },
+    burberry_trench: { id: "burberry_trench", brand: "BURBERRY", name: "Burberry Heritage Trench", shirt: "#c69c6d", pants: "#1e293b", accent: "#b91c1c", boots: "#291a10", coat: true, scarf: "#b91c1c" },
+    street_tokyo_tech: { id: "street_tokyo_tech", brand: "SHIBUYA TECH", name: "Shibuya Cyber Techwear", shirt: "#0f172a", pants: "#111827", accent: "#22d3ee", boots: "#1e293b", puffer: true, sunglasses: true },
+    street_nba_jersey: { id: "street_nba_jersey", brand: "ALL-STAR 23", name: "City All-Star #23 Jersey", shirt: "#1d4ed8", pants: "#1e3a8a", accent: "#facc15", boots: "#f8fafc" },
+    street_fc_kit: { id: "street_fc_kit", brand: "EURO FC 10", name: "Euro Champions #10 Kit", shirt: "#f8fafc", pants: "#1d4ed8", accent: "#2563eb", boots: "#ef4444" },
+    street_aloha_resort: { id: "street_aloha_resort", brand: "WAIKIKI SILK", name: "Waikiki Aloha Silk Shirt", shirt: "#0d9488", pants: "#f5f5f4", accent: "#f43f5e", boots: "#78350f", sunglasses: true }
+  };
+
+  function getSportsEventVenue(zone) {
+    const city = String((zone && zone.city) || "ZÜRICH").toUpperCase();
+    const zid = zone ? zone.id : 1;
+    const ctry = String((zone && zone.country) || "CH").toUpperCase();
+    const bballMap = {
+      US: { venue: zid >= 132 && zid <= 151 ? "CHASE CENTER • SAN FRANCISCO" : zid === 158 ? "STAN SHERIFF ARENA • HONOLULU" : "MADISON SQUARE GARDEN • NYC", home: "BAY WARRIORS", away: "LA ROYALS", homeCol: "#1d4ed8", awayCol: "#7e22ce" },
+      CH: { venue: "HALLENSTADION COURT • ZÜRICH", home: "ZÜRICH LIONS", away: "GENEVA DRAGONS", homeCol: "#0284c7", awayCol: "#dc2626" },
+      CN: { venue: "MERCEDES-BENZ ARENA • SHANGHAI", home: "SHANGHAI SHARKS", away: "BEIJING DUCKS", homeCol: "#dc2626", awayCol: "#2563eb" },
+      JP: { venue: "YOYOGI NATIONAL ARENA • TOKYO", home: "TOKYO ALVARK", away: "OSAKA EVESSA", homeCol: "#111827", awayCol: "#dc2626" },
+      FR: { venue: "ACCOR ARENA BERCY • PARIS", home: "PARIS BASKET", away: "LYON ASVEL", homeCol: "#1e3a8a", awayCol: "#475569" }
+    };
+    const fballMap = {
+      CH: { venue: "LETZIGRUND STADIUM • ZÜRICH", home: "FC ZÜRICH", away: "FC BASEL", homeCol: "#f8fafc", awayCol: "#dc2626" },
+      US: { venue: zid >= 132 && zid <= 151 ? "LEVI'S STADIUM • BAY AREA" : "METLIFE STADIUM • NYC", home: "BAY UNITED FC", away: "METRO CITY FC", homeCol: "#0284c7", awayCol: "#ef4444" },
+      GB: { venue: "WEMBLEY STADIUM • LONDON", home: "LONDON ROYALS", away: "MANCHESTER RED", homeCol: "#f8fafc", awayCol: "#dc2626" },
+      FR: { venue: "PARC DES PRINCES • PARIS", home: "PARIS SG", away: "MARSEILLE OM", homeCol: "#1e3a8a", awayCol: "#38bdf8" },
+      DE: { venue: "ALLIANZ ARENA • MUNICH", home: "BAYERN RED", away: "DORTMUND BVB", homeCol: "#dc2626", awayCol: "#facc15" },
+      IT: { venue: "SAN SIRO STADIUM • MILAN", home: "MILANO NERO", away: "ROMA GIALLO", homeCol: "#1d4ed8", awayCol: "#b91c1c" },
+      ES: { venue: "CAMP NOU / BERNABÉU • SPAIN", home: "CATALUNYA FC", away: "MADRID BLANCO", homeCol: "#1d4ed8", awayCol: "#f8fafc" },
+      CN: { venue: "HONGKOU FOOTBALL STADIUM • SHANGHAI", home: "SHANGHAI SHENHUA", away: "SHANGHAI PORT", homeCol: "#1d4ed8", awayCol: "#dc2626" },
+      JP: { venue: "JAPAN NATIONAL STADIUM • TOKYO", home: "SAMURAI BLUE", away: "OSAKA GAMBA", homeCol: "#1d4ed8", awayCol: "#0f172a" },
+      KR: { venue: "SEOUL WORLD CUP STADIUM", home: "FC SEOUL", away: "BUSAN IPARK", homeCol: "#dc2626", awayCol: "#1d4ed8" }
+    };
+    return {
+      basketball: bballMap[ctry] || { venue: `${city} PRO BASKETBALL ARENA`, home: `${city.slice(0, 6)} STARS`, away: "WORLD ALL-STARS", homeCol: "#1d4ed8", awayCol: "#dc2626" },
+      football: fballMap[ctry] || { venue: `${city} NATIONAL STADIUM`, home: `${city.slice(0, 6)} FC`, away: "EURO UNITED", homeCol: "#f8fafc", awayCol: "#dc2626" }
+    };
+  }
+
   Object.assign(window.ZCR, {
+    SCUBA_DIVING_COUNTRIES,
+    getScubaSiteInfo,
+    getRiverRaftInfo,
+    OUTFIT_CATALOG,
+    getSportsEventVenue,
     getZoneShortName,
     getZoneName,
     getZoneSubtitle,
@@ -12563,6 +13012,9 @@
     getAirportFlightDisplay,
     TRANSIT_MODES,
     WEAPON_TYPES,
+    GUN_LEGAL_COUNTRIES,
+    isGunShopLegalCountry,
+    CS_WEAPONS,
     HERO_SKILLS,
     SHOPS,
     WORLD_CURRENCIES,

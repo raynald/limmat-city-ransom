@@ -83,14 +83,17 @@
     c.width = 256; c.height = 256;
     const g = c.getContext("2d");
     const pal =
-      theme === "tech" ? ["#1e293b", "#263449", "#0f172a"]
+      theme === "armory" ? ["#1c212b", "#242b38", "#0f172a"]
+      : theme === "boutique" ? ["#ece3d4", "#dfd3be", "#c2b197"]
+      : theme === "restaurant" ? ["#5c3a21", "#4e301a", "#382111"]
+      : theme === "tech" ? ["#1e293b", "#263449", "#0f172a"]
       : theme === "watch" ? ["#3b2c20", "#4d3a2a", "#2b1f16"]
       : theme === "kiosk" ? ["#cbd5e1", "#b8c4d4", "#94a3b8"]
       : theme === "dojo" ? ["#b6985e", "#a88b52", "#7a6337"]
       : ["#8c6239", "#7b532e", "#634020"];
     g.fillStyle = pal[0];
     g.fillRect(0, 0, 256, 256);
-    if (theme === "kiosk" || theme === "tech") {
+    if (theme === "kiosk" || theme === "tech" || theme === "armory" || theme === "boutique") {
       for (let y = 0; y < 256; y += 64) {
         for (let x = 0; x < 256; x += 64) {
           g.fillStyle = ((x + y) / 64) % 2 === 0 ? pal[0] : pal[1];
@@ -152,8 +155,11 @@
   function classifyShopTheme(shop) {
     if (!shop) return "bakery";
     const s = `${shop.id || ""} ${shop.name || ""} ${shop.theme || ""} ${shop.keeperName || ""}`.toLowerCase();
+    if (/armory|gun_shop|gun shop|waffen|liberty arms|sporting arms|tactical/.test(s)) return "armory";
+    if (shop.theme === "boutique" || /couture|fashion|boutique/.test(s)) return "boutique";
+    if (shop.theme === "restaurant" || /restaurant|kronenhalle|steakhouse|brasserie|trattoria|omakase|本帮/.test(s)) return "restaurant";
     if (/tech|google|cern|lab|robot|cyber|apple|nvidia|tesla|pharma|clinic|hospital/.test(s)) return "tech";
-    if (/watch|rolex|omega|patek|luxury|fashion|boutique|book|orell|miniso|gift/.test(s)) return "watch";
+    if (/watch|rolex|omega|patek|luxury|book|orell|miniso|gift/.test(s)) return "watch";
     if (/sbb|kiosk|swisslos|station|airport|ticket|foxtrail|pronto|mart|7-eleven|familymart/.test(s)) return "kiosk";
     if (/dojo|gym|martial|ski|sport|bike|surf|swim/.test(s)) return "dojo";
     if (/noodle|ramen|sushi|bistro|grill|fondue|döner|kebab|restaurant|bar|pub|izakaya|dim sum|xiaolongbao/.test(s)) return "bistro";
@@ -208,25 +214,31 @@
     const theme = classifyShopTheme(shop);
     const accent = (shop && shop.accentColor) || "#d97706";
     const wallCol =
-      theme === "tech" ? "#1e293b"
+      theme === "armory" ? "#1e242f"
+      : theme === "boutique" ? "#f5efe6"
+      : theme === "restaurant" ? "#3b1f17"
+      : theme === "tech" ? "#1e293b"
       : theme === "watch" ? "#292524"
       : theme === "bistro" ? "#3b2820"
       : theme === "kiosk" ? "#cbd5e1"
       : theme === "dojo" ? "#d6c5a3"
       : "#d4c1a3";
     const trimCol =
-      theme === "tech" ? "#0ea5e9"
+      theme === "armory" ? "#d97706"
+      : theme === "boutique" ? "#d4af37"
+      : theme === "restaurant" ? "#ca8a04"
+      : theme === "tech" ? "#0ea5e9"
       : theme === "watch" ? "#ca8a04"
       : theme === "bistro" ? "#b91c1c"
       : theme === "kiosk" ? "#dc2626"
       : "#5c3d24";
 
-    const wallSurf = theme === "bistro" ? "brick" : (theme === "tech" || theme === "kiosk") ? "concrete" : "plaster";
-    const wallMat = getMat(wallCol, { surface: wallSurf, rough: 0.82 });
-    const trimMat = getMat(trimCol, { rough: 0.42, metal: theme === "tech" || theme === "watch" ? 0.55 : 0.15 });
-    const woodMat = getMat("#6b4428", { rough: 0.62 });
-    const counterBaseMat = getMat(theme === "tech" ? "#0f172a" : theme === "kiosk" ? "#b91c1c" : theme === "watch" ? "#1c1917" : "#5c3a21", { rough: 0.45 });
-    const counterTopMat = getMat(theme === "tech" ? "#38bdf8" : "#f1ede4", { rough: 0.25, metal: theme === "tech" ? 0.4 : 0.08 });
+    const wallSurf = (theme === "bistro" || theme === "restaurant") ? "brick" : (theme === "tech" || theme === "kiosk" || theme === "armory") ? "concrete" : "plaster";
+    const wallMat = getMat(wallCol, { surface: wallSurf, rough: theme === "boutique" ? 0.55 : 0.82 });
+    const trimMat = getMat(trimCol, { rough: 0.36, metal: (theme === "tech" || theme === "watch" || theme === "armory" || theme === "boutique") ? 0.68 : 0.15 });
+    const woodMat = getMat(theme === "armory" ? "#1e293b" : theme === "boutique" ? "#292524" : "#6b4428", { rough: theme === "armory" ? 0.45 : 0.58, metal: (theme === "armory" || theme === "boutique") ? 0.45 : 0.05 });
+    const counterBaseMat = getMat(theme === "armory" ? "#111827" : theme === "boutique" ? "#1c1917" : theme === "restaurant" ? "#451a03" : theme === "tech" ? "#0f172a" : theme === "kiosk" ? "#b91c1c" : theme === "watch" ? "#1c1917" : "#5c3a21", { rough: 0.42 });
+    const counterTopMat = getMat(theme === "armory" ? "#64748b" : theme === "boutique" ? "#fefce8" : theme === "tech" ? "#38bdf8" : "#f1ede4", { rough: 0.22, metal: (theme === "tech" || theme === "armory") ? 0.55 : 0.08 });
     const glassMat = getMat("#bae6fd", { rough: 0.08, metal: 0.45, op: 0.34 });
 
     // 1. Floor, Back Wall, Side Walls, Wainscoting & Ceiling
@@ -246,10 +258,60 @@
     g.add(sgnMesh);
     addBox(g, 176, 36, 3, -14, 92, -91.5, trimMat, false, false);
 
-    // 3. Stocked 3D Backwall Shelving Units (Real 3D Products — ZERO Flat Cards!)
+    // 3. Stocked 3D Backwall Shelving Units / Tactical Armory 3D Wall-Mounted Gun Racks!
     for (const sx of [-128, -22, 86]) {
-      // Back shelf wooden frame
+      // Back pegboard / shelf frame
       addBox(g, 82, 74, 4, sx, 48, -89, woodMat, false, true);
+      if (theme === "armory") {
+        // Illuminated Amber LED Backlight Strip + 3 Horizontal 3D Tactical Firearms on Pegboard Wall!
+        addBox(g, 76, 1.8, 2, sx, 83, -86.5, getMat("#f59e0b", { emissive: "#f59e0b", ei: 2.0 }), false, false);
+        const steelM = getMat("#1f2937", { metal: 0.78, rough: 0.28 });
+        const walnutM = getMat("#78350f", { rough: 0.55 });
+        const oliveM = getMat("#3f6212", { rough: 0.48 });
+        for (const [ry, rKind] of [[68, "awp"], [48, "ak47"], [28, "m4"]]) {
+          addBox(g, 64, 2.5, 4, sx, ry - 4, -85, getMat("#334155", { metal: 0.65 }), false, false);
+          if (rKind === "awp") {
+            addBox(g, 52, 4.2, 3.6, sx - 2, ry + 2, -84, oliveM, true, false);
+            addBox(g, 28, 2.0, 2.0, sx + 22, ry + 3.2, -84, steelM, false, false);
+            addBox(g, 16, 3.4, 3.0, sx - 2, ry + 6.5, -84, steelM, false, false); // Sniper Scope!
+          } else if (rKind === "ak47") {
+            addBox(g, 42, 4.4, 3.4, sx - 2, ry + 2, -84, steelM, true, false);
+            addBox(g, 16, 4.8, 3.8, sx - 20, ry + 1.5, -84, walnutM, false, false); // Walnut stock!
+            addBox(g, 12, 3.8, 3.8, sx + 6, ry + 2.0, -84, walnutM, false, false); // Handguard!
+            addBox(g, 4.2, 10, 3.0, sx + 2, ry - 4.5, -84, steelM, false, false); // Banana mag!
+          } else {
+            addBox(g, 48, 4.0, 3.2, sx, ry + 2, -84, steelM, true, false);
+            addBox(g, 4.0, 8.5, 2.8, sx + 3, ry - 3.5, -84, steelM, false, false);
+          }
+        }
+        continue;
+      }
+      if (theme === "boutique") {
+        // Bahnhofsstrasse Luxury Fashion Boutique: Gold Garment Rails, Hanging Designer Coats & Illuminated Showcase Niches!
+        addBox(g, 76, 1.8, 2, sx, 83, -86.5, getMat("#facc15", { emissive: "#fde047", ei: 1.8 }), false, false);
+        addBox(g, 70, 2.2, 2.2, sx, 62, -79, trimMat, false, false);
+        const hangCols = ["#4a2c18", "#065f46", "#f5f5f4", "#b91c1c", "#111827"];
+        for (let hi = -2; hi <= 2; hi++) {
+          const hc = hangCols[(hi + 2 + Math.abs(sx)) % hangCols.length];
+          addBox(g, 10, 28, 6, sx + hi * 13, 46, -79, getMat(hc, { rough: 0.58 }), true, false);
+        }
+        continue;
+      }
+      if (theme === "restaurant") {
+        // Fine-Dining Wine Cellar Backwall: Warm Amber Accent Strip + 3 Tiers of 3D Bordeaux & Vintage Champagne Bottles!
+        addBox(g, 76, 1.8, 2, sx, 83, -86.5, getMat("#f59e0b", { emissive: "#fbbf24", ei: 1.6 }), false, false);
+        const wCols = ["#14532d", "#450a0a", "#1e3a2f", "#713f12", "#3f0f1c"];
+        for (const sy of [26, 48, 70]) {
+          addBox(g, 80, 2.6, 15, sx, sy, -82, getMat("#451a03", { rough: 0.52 }), true, true);
+          for (let wi = -3; wi <= 3; wi++) {
+            const wx = sx + wi * 10.5;
+            const bCol = wCols[(wi + 4 + sy) % wCols.length];
+            addCyl(g, 2.4, 11.5, wx, sy + 7.2, -80, getMat(bCol, { rough: 0.16, metal: 0.22 }));
+            addCyl(g, 1.1, 4.2, wx, sy + 14.5, -80, getMat("#ca8a04", { metal: 0.72, rough: 0.25 }));
+          }
+        }
+        continue;
+      }
       for (const sy of [26, 48, 70]) {
         addBox(g, 80, 3, 16, sx, sy, -82, woodMat, true, true);
         // Stock each shelf with actual 3D bottles, pastries, books, watches, or tech modules!
@@ -290,15 +352,57 @@
       addBox(g, 3, 24, 2, cx, 14, 9, trimMat, false, false);
     }
 
-    // Glass Pastry / Watch / Goods Showcase perched on left side of counter!
+    // Glass Showcase perched on left side of counter (3D Pistols & Tactical Gear in Gun Shops, Watches/Pastries elsewhere!)
     addBox(g, 58, 20, 26, -78, 41, -7, glassMat, false, false);
     addBox(g, 60, 2, 28, -78, 51.5, -7, getMat("#334155", { metal: 0.7 }), false, false);
     for (let gi = -1; gi <= 1; gi++) {
-      const colG = theme === "watch" ? "#facc15" : theme === "tech" ? "#38bdf8" : "#d97706";
-      const item = new T.Mesh(theme === "watch" ? geos.torus : geos.sphere, getMat(colG, { rough: 0.35, metal: theme === "watch" ? 0.8 : 0.1 }));
-      item.scale.set(theme === "watch" ? 5.5 : 11, 6.5, 9);
-      item.position.set(-78 + gi * 16, 35.5, -6);
-      g.add(item);
+      if (theme === "armory") {
+        const px = -78 + gi * 17;
+        addBox(g, 12, 2.2, 10, px, 32.5, -6, getMat("#1e293b", { rough: 0.5 }), false, false);
+        if (gi === 1) {
+          // Olive tactical ammo / frag box
+          addBox(g, 9.5, 6.2, 7.5, px, 36.8, -6, getMat("#4d6b3b", { rough: 0.5 }), true, false);
+          addBox(g, 9.8, 1.4, 7.8, px, 38.2, -6, getMat("#facc15", { rough: 0.35 }), false, false);
+        } else {
+          // Sculpted 3D Display Handgun (Brushed Chrome Desert Eagle & Matte Black Glock-18!)
+          const slideM = getMat(gi === -1 ? "#e2e8f0" : "#1f2937", { metal: gi === -1 ? 0.9 : 0.7, rough: gi === -1 ? 0.16 : 0.32 });
+          addBox(g, 11.5, 3.0, 2.6, px + 0.5, 38.2, -6, slideM, true, false);
+          addBox(g, 3.2, 5.2, 2.4, px - 3.0, 35.2, -6, getMat("#0f172a", { rough: 0.7 }), false, false);
+        }
+      } else if (theme === "boutique") {
+        // Bahnhofsstrasse Luxury Glass Vitrine: Hermès Tote, Chanel Quilted Bag & Designer Gold Clasp!
+        const px = -78 + gi * 17;
+        addBox(g, 12, 2.4, 10, px, 32.4, -6, getMat("#fefce8", { rough: 0.35 }), false, false);
+        const bagCol = gi === -1 ? "#ea580c" : gi === 0 ? "#111827" : "#78350f";
+        addBox(g, 9.2, 8.2, 4.8, px, 37.8, -6, getMat(bagCol, { rough: 0.38 }), true, false);
+        addBox(g, 3.0, 2.0, 5.2, px, 38.2, -6, getMat("#facc15", { metal: 0.85, rough: 0.18 }), false, false);
+        const hdl = new T.Mesh(geos.torus, getMat(bagCol, { rough: 0.42 }));
+        hdl.scale.set(4.8, 4.2, 1.6); hdl.position.set(px, 42.4, -6); g.add(hdl);
+      } else if (theme === "restaurant") {
+        // Fine-Dining Counter Showcase: Silver Dining Cloche Dome, Vintage Wine Decanter & Patisserie Torte!
+        const px = -78 + gi * 17;
+        addCyl(g, 6.2, 1.2, px, 32.2, -6, getMat("#f8fafc", { rough: 0.15 }), false);
+        if (gi === -1) {
+          // Layered Cream & Berry Gateau
+          addCyl(g, 5.0, 5.8, px, 35.6, -6, getMat("#fef3c7", { rough: 0.45 }), true);
+          addCyl(g, 5.2, 1.6, px, 38.8, -6, getMat("#991b1b", { rough: 0.25 }), false);
+        } else if (gi === 0) {
+          // Brushed Silver Service Cloche Dome
+          const cloche = new T.Mesh(geos.sphere, getMat("#e2e8f0", { metal: 0.92, rough: 0.14 }));
+          cloche.scale.set(11.5, 9.0, 11.5); cloche.position.set(px, 34.5, -6); g.add(cloche);
+          addCyl(g, 1.4, 2.0, px, 39.8, -6, getMat("#facc15", { metal: 0.85, rough: 0.2 }), false);
+        } else {
+          // Crystal Ruby Wine Decanter
+          addCyl(g, 4.0, 5.5, px, 35.4, -6, getMat("#7f1d1d", { rough: 0.12, metal: 0.25 }), true);
+          addCyl(g, 1.6, 5.2, px, 40.2, -6, getMat("#e0f2fe", { op: 0.65, rough: 0.08 }), false);
+        }
+      } else {
+        const colG = theme === "watch" ? "#facc15" : theme === "tech" ? "#38bdf8" : "#d97706";
+        const item = new T.Mesh(theme === "watch" ? geos.torus : geos.sphere, getMat(colG, { rough: 0.35, metal: theme === "watch" ? 0.8 : 0.1 }));
+        item.scale.set(theme === "watch" ? 5.5 : 11, 6.5, 9);
+        item.position.set(-78 + gi * 16, 35.5, -6);
+        g.add(item);
+      }
     }
 
     // Chrome 3D Espresso Machine / POS Cash Register on right end of counter!
@@ -316,9 +420,28 @@
       u.pendants.push(bulb);
     }
 
-    // 6. Cozy Café Bistro Table & Potted Plant on Right Side!
-    addCyl(g, 18, 3, 134, 24, 18, counterTopMat, true);
-    addCyl(g, 2.5, 24, 134, 12, 18, getMat("#334155", { metal: 0.65 }), true);
+    // 6. Cozy Café Bistro Table / Fine Dining White-Tablecloth Candle Table / Luxury Boutique Gilded Mirror!
+    if (theme === "restaurant") {
+      // Fine-dining white-tablecloth table with glowing candle, wine glasses & steaming plated dish!
+      addCyl(g, 24, 3, 134, 24, 18, getMat("#f8fafc", { rough: 0.55 }), true);
+      addCyl(g, 22, 10, 134, 18, 18, getMat("#f1f5f9", { rough: 0.62 }), false);
+      addCyl(g, 3.0, 22, 134, 11, 18, getMat("#78350f", { rough: 0.6 }), true);
+      addCyl(g, 1.4, 5, 134, 28.5, 18, getMat("#fef08a", { emissive: "#f59e0b", ei: 2.8 }), false);
+      const plate = addCyl(g, 7.5, 1.4, 122, 26.2, 14, getMat("#ffffff", { rough: 0.15 }), false);
+      const dish = new T.Mesh(geos.sphere, getMat("#b45309", { rough: 0.45 }));
+      dish.scale.set(9, 4.5, 9); dish.position.set(122, 28.5, 14); g.add(dish);
+      addCyl(g, 1.8, 6, 145, 29, 14, getMat("#dc2626", { op: 0.72, rough: 0.1 }), false);
+      u.restaurantDish = dish; u.restaurantPlate = plate;
+    } else if (theme === "boutique") {
+      // Gilded Bahnhofstrasse Full-Length Fitting Mirror + Velvet Runway Podium!
+      addBox(g, 48, 86, 4, 142, 46, -42, trimMat, true, false);
+      addBox(g, 40, 78, 5, 142, 46, -41, getMat("#dbeafe", { metal: 0.92, rough: 0.08 }), false, false);
+      addCyl(g, 26, 4, 78, 2, -12, getMat("#1c1917", { rough: 0.35 }), false);
+      addCyl(g, 27, 1.5, 78, 4.2, -12, trimMat, false);
+    } else {
+      addCyl(g, 18, 3, 134, 24, 18, counterTopMat, true);
+      addCyl(g, 2.5, 24, 134, 12, 18, getMat("#334155", { metal: 0.65 }), true);
+    }
     // Potted indoor botanical plant in corner
     addCyl(g, 10, 18, -158, 9, -48, getMat("#9a3412", { rough: 0.78 }), true);
     for (let li = 0; li < 4; li++) {
@@ -375,23 +498,31 @@
       }
     }
 
-    // Animate Player's 3D Hero standing UPRIGHT right across the counter in FULL VIEW, facing the Shopkeeper & cheering on purchase!
+    // Animate Player's 3D Hero standing UPRIGHT right across the counter in FULL VIEW — with LIVE 360° 3D OUTFIT TRY-ON in Luxury Fashion Boutiques!
     if (u.heroRig && player && window.ZCR && window.ZCR.WebAAACharacters) {
       const cheering = Boolean(shopState && shopState.eatingAnim > 0);
+      let previewOutfitId = player.outfitId || null;
+      if (theme === "boutique" && shop && Array.isArray(shop.items) && shopState) {
+        const hiItem = shop.items[shopState.cursor || 0];
+        if (hiItem && hiItem.grantOutfit) {
+          previewOutfitId = hiItem.grantOutfit === "__default__" ? null : hiItem.grantOutfit;
+        }
+      }
       const heroEnt = {
         ...player,
         id: 9002,
         isPlayer: true,
-        x: 78, z: -12, y: cheering ? Math.abs(Math.sin(t * 11)) * 10 : 0, roadWy: 0,
+        outfitId: previewOutfitId,
+        x: 78, z: -12, y: cheering ? Math.abs(Math.sin(t * 11)) * 10 : (theme === "boutique" ? 4.5 : 0), roadWy: 0,
         vx: 0, vz: 0, facing: -1,
         inMobilityCar: false, inTank: false, inFighterJet: false, inRobot: false,
         state: cheering ? "special" : "idle",
         hp: 100, maxHp: 100
       };
       window.ZCR.WebAAACharacters.updateRiggedActor3D(u.heroRig, heroEnt, { playerLevel: player.level || 1 }, timeMs);
-      u.heroRig.rotation.y = Math.PI * 0.86;
+      u.heroRig.rotation.y = theme === "boutique" ? (t * 0.95) : (Math.PI * 0.84);
       const hu = u.heroRig.userData;
-      if (hu && hu.humanGrp) hu.humanGrp.scale.setScalar(1.44);
+      if (hu && hu.humanGrp) hu.humanGrp.scale.setScalar(theme === "boutique" ? 1.54 : 1.44);
       if (hu && hu.badge) hu.badge.visible = false;
     }
   }

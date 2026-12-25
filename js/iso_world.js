@@ -20483,21 +20483,21 @@
     const isEV = Boolean(opts.isEV);
     const isCom = Boolean(opts.isCommercial);
 
-    // 1. CHINA (Shanghai 沪A/沪AD, Beijing 京A/京AD, Hangzhou 浙A/浙AD, Ningbo 浙B/浙BD)
-    if (/^[沪京浙粤苏川渝津]/.test(raw)) {
-      const pref = raw.slice(0, 2);
-      const cnEv = isEV || raw.length >= 3 || opts.plateBg === "#16a34a";
-      return cnEv
-        ? { style: "cn_ev", text: `${pref}D•${digits(5)}`, bg: "#dcfce7", fg: "#090d16" }
-        : { style: "cn_blue", text: `${pref}•${digits(2)}${letters(1)}${digits(2)}`, bg: "#1d4ed8", fg: "#ffffff" };
-    }
-    // 2. JAPAN (Tokyo 品川, Osaka 大阪/なにわ, Kyoto 京都)
+    // 1. JAPAN (Tokyo 品川, Osaka 大阪/なにわ, Kyoto 京都 — checked BEFORE China so 京都 isn't matched by 京!)
     if (/^(品川|大阪|京都|なにわ)/.test(raw)) {
       const jpArea = raw.startsWith("大阪") ? "なにわ" : raw.slice(0, 2);
       const num = `${digits(2)}-${digits(2)}`;
       if (isCom) return { style: "jp_green", area: jpArea, text: `${jpArea} ${num}`, bg: "#14532d", fg: "#ffffff" };
       if (seed % 5 === 0) return { style: "jp_yellow", area: jpArea, text: `${jpArea} ${num}`, bg: "#facc15", fg: "#090d16" };
       return { style: "jp_white", area: jpArea, text: `${jpArea} ${num}`, bg: "#ffffff", fg: "#14532d" };
+    }
+    // 2. CHINA (Shanghai 沪A/沪AD, Beijing 京A/京AD, Hangzhou 浙A/浙AD, Ningbo 浙B/浙BD)
+    if (/^[沪京浙粤苏川渝津]/.test(raw)) {
+      const pref = raw.slice(0, 2);
+      const cnEv = isEV || raw.length >= 3 || opts.plateBg === "#16a34a";
+      return cnEv
+        ? { style: "cn_ev", text: `${pref}D•${digits(5)}`, bg: "#dcfce7", fg: "#090d16" }
+        : { style: "cn_blue", text: `${pref}•${digits(2)}${letters(1)}${digits(2)}`, bg: "#1d4ed8", fg: "#ffffff" };
     }
     // 3. SOUTH KOREA (Seoul 서울, Busan 부산)
     if (/^(서울|부산)/.test(raw)) {
@@ -20590,7 +20590,7 @@
 
   function drawAuthenticLicensePlate(ctx, sx, sy, spec, camZoom, isFront, embedOpts = null) {
     const Z = window.ZCR || {};
-    if (!spec || !Z.drawCrispText) return;
+    if (!spec) return;
     const st = spec.style || "ch";
     const isShortPlate = st.startsWith("us_") || st.startsWith("ca_") || st.startsWith("jp_") || st === "hk" || st === "ae_dxb";
     const isEmbedded = Boolean(embedOpts && embedOpts.embedded);
@@ -20601,12 +20601,26 @@
     const h = isEmbedded ? (embedOpts.h || (isShortPlate ? 5.6 : 4.7)) * hiRes : Math.round((isShortPlate ? 11 : 9.2) * scale);
     const x0 = -w * 0.5;
     const y0 = -h * 0.5;
+    const drawPlateTxt = (str, tx, ty, sz, col, maxW, fam) => {
+      if (Z.drawCrispText) {
+        Z.drawCrispText(ctx, str, tx, ty, { size: sz, weight: "900", align: "center", family: fam || Z.FONT_MONO || "monospace", color: col, outline: null, maxWidth: maxW });
+      } else {
+        ctx.save();
+        ctx.fillStyle = col;
+        ctx.font = `900 ${sz.toFixed(1)}px ${fam || '"SF Mono", Menlo, Consolas, monospace'}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "alphabetic";
+        if (maxW > 0) ctx.fillText(str, tx, ty, maxW);
+        else ctx.fillText(str, tx, ty);
+        ctx.restore();
+      }
+    };
 
     ctx.save();
     ctx.translate(sx, sy);
     if (isEmbedded) ctx.scale(1 / hiRes, 1 / hiRes);
     // Recessed dark bumper license-plate housing surround (grounds the plate cleanly into the bumper!)
-    ctx.fillStyle = "rgba(9, 13, 22, 0.72)";
+    ctx.fillStyle = "rgba(9, 13, 22, 0.78)";
     ctx.fillRect(x0 - 1.2 * hiRes * 0.5, y0 - 1.0 * hiRes * 0.5, w + 1.2 * hiRes, h + 1.0 * hiRes);
 
     // 1. Plate Background Fill (Authentic per country!)
@@ -20631,8 +20645,8 @@
     let txtRight = x0 + w - h * 0.14;
     if (st === "ch") {
       // Left Swiss Cross Shield + Right Canton Coat-of-Arms Shield!
-      const sw = Math.max(3.6, h * 0.46);
-      const pad = h * 0.13;
+      const sw = Math.max(3.6, h * 0.48);
+      const pad = h * 0.12;
       ctx.fillStyle = "#dc2626";
       ctx.fillRect(x0 + pad, y0 + pad, sw, h - pad * 2);
       ctx.fillStyle = "#ffffff";
@@ -20649,18 +20663,24 @@
       txtLeft = x0 + sw + pad * 1.4;
       txtRight = rx - pad * 0.6;
     } else if (st.startsWith("eu_") || st === "gb") {
-      // Left Blue Euro/UK Band with Gold Star Ring + Country Code!
-      const bw = Math.max(4.4, w * 0.145);
+      // Left Blue Euro/UK Band with Gold Star Ring + Authentic White Country Code (D, F, I, NL, UK, E, A, B, etc.)!
+      const bw = Math.max(4.4, w * 0.135);
       ctx.fillStyle = "#1d4ed8";
       ctx.fillRect(x0, y0, bw, h);
-      ctx.fillStyle = "#facc15";
-      ctx.beginPath(); ctx.arc(x0 + bw * 0.5, y0 + h * 0.30, Math.max(1.0, h * 0.13), 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = Math.max(1.2, h * 0.055);
+      ctx.beginPath(); ctx.arc(x0 + bw * 0.5, y0 + h * 0.28, Math.max(1.4, h * 0.14), 0, Math.PI * 2); ctx.stroke();
+      if (spec.euro) {
+        drawPlateTxt(String(spec.euro), x0 + bw * 0.5, y0 + h * 0.84, Math.max(4.5, h * 0.34), "#ffffff", bw * 0.88, "system-ui, sans-serif");
+      }
       txtLeft = x0 + bw + h * 0.08;
       if (st === "eu_fr" || st === "eu_it") {
         ctx.fillStyle = "#1d4ed8";
         ctx.fillRect(x0 + w - bw, y0, bw, h);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(x0 + w - bw + bw * 0.18, y0 + h * 0.28, bw * 0.64, h * 0.14);
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath(); ctx.arc(x0 + w - bw * 0.5, y0 + h * 0.28, Math.max(1.2, h * 0.11), 0, Math.PI * 2); ctx.fill();
+        if (spec.rightBand) {
+          drawPlateTxt(String(spec.rightBand), x0 + w - bw * 0.5, y0 + h * 0.84, Math.max(4.5, h * 0.34), "#ffffff", bw * 0.88, "system-ui, sans-serif");
+        }
         txtRight = x0 + w - bw - h * 0.08;
       } else if (st === "eu_pt") {
         ctx.fillStyle = "#facc15";
@@ -20671,45 +20691,62 @@
         ctx.fillRect(x0 + bw, y0 + h * 0.05, w - bw, h * 0.11);
         ctx.fillRect(x0 + bw, y0 + h * 0.84, w - bw, h * 0.11);
       } else if (st === "eu_de") {
-        const dotX = x0 + bw + w * 0.16;
+        const dotX = x0 + bw + w * 0.17;
         ctx.fillStyle = "#f59e0b";
         ctx.beginPath(); ctx.arc(dotX, y0 + h * 0.34, h * 0.11, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#0284c7";
         ctx.beginPath(); ctx.arc(dotX, y0 + h * 0.68, h * 0.11, 0, Math.PI * 2); ctx.fill();
       }
     } else if (st === "us_ca") {
-      ctx.fillStyle = "#dc2626";
-      ctx.fillRect(x0 + w * 0.22, y0 + h * 0.08, w * 0.56, h * 0.16);
+      // California iconic red script header + registration sticker!
+      drawPlateTxt("CALIFORNIA", 0, y0 + h * 0.26, Math.max(4.5, h * 0.22), "#dc2626", w * 0.66, "Georgia, serif");
       ctx.fillStyle = "#1d4ed8";
-      ctx.fillRect(x0 + w * 0.86, y0 + h * 0.08, w * 0.10, h * 0.15);
+      ctx.fillRect(x0 + w * 0.85, y0 + h * 0.08, w * 0.11, h * 0.16);
     } else if (st === "us_ny") {
       ctx.fillStyle = "#1e3a8a";
-      ctx.fillRect(x0, y0, w, h * 0.20);
+      ctx.fillRect(x0, y0, w, h * 0.24);
       ctx.fillRect(x0, y0 + h * 0.84, w, h * 0.16);
       ctx.fillStyle = "#facc15";
-      ctx.fillRect(x0, y0 + h * 0.20, w, h * 0.08);
+      ctx.fillRect(x0, y0 + h * 0.24, w, h * 0.07);
+      drawPlateTxt("NEW YORK", 0, y0 + h * 0.19, Math.max(4.2, h * 0.18), "#facc15", w * 0.78, "system-ui, sans-serif");
     } else if (st === "us_hi") {
       const rCols = ["#ef4444", "#f97316", "#facc15", "#0ea5e9"];
       for (let ri = 0; ri < rCols.length; ri++) {
-        ctx.strokeStyle = rCols[ri]; ctx.lineWidth = Math.max(0.95, h * 0.08);
+        ctx.strokeStyle = rCols[ri]; ctx.lineWidth = Math.max(1.1, h * 0.08);
         ctx.beginPath();
-        ctx.arc(0, y0 + h * 0.92, w * 0.44 - ri * h * 0.09, Math.PI * 1.12, Math.PI * 1.88);
+        ctx.arc(0, y0 + h * 0.96, w * 0.45 - ri * h * 0.09, Math.PI * 1.12, Math.PI * 1.88);
         ctx.stroke();
       }
+      drawPlateTxt("HAWAIʻI", 0, y0 + h * 0.24, Math.max(4.2, h * 0.19), "#1e3a8a", w * 0.65, "system-ui, sans-serif");
     } else if (st === "kr_white" || st === "kr_ev") {
       const kw = Math.max(4.0, w * 0.13);
       ctx.fillStyle = "#2563eb";
       ctx.fillRect(x0, y0, kw, h);
+      drawPlateTxt("KOR", x0 + kw * 0.5, y0 + h * 0.78, Math.max(4.0, h * 0.26), "#ffffff", kw * 0.86, "system-ui, sans-serif");
       txtLeft = x0 + kw + h * 0.08;
     } else if (st === "ae_dxb") {
       ctx.fillStyle = "#0ea5e9";
-      ctx.fillRect(x0 + h * 0.1, y0 + h * 0.1, w * 0.28, h * 0.34);
+      ctx.fillRect(x0 + h * 0.08, y0 + h * 0.10, w * 0.28, h * 0.36);
       ctx.fillStyle = "#ef4444";
-      ctx.fillRect(x0 + h * 0.1, y0 + h * 0.44, w * 0.28, h * 0.30);
-      txtLeft = x0 + w * 0.32;
+      ctx.fillRect(x0 + h * 0.08, y0 + h * 0.46, w * 0.28, h * 0.34);
+      drawPlateTxt("DUBAI", x0 + h * 0.08 + w * 0.14, y0 + h * 0.35, Math.max(4.0, h * 0.18), "#ffffff", w * 0.26, "system-ui, sans-serif");
+      txtLeft = x0 + w * 0.33;
     } else if (st === "ca_on" || st === "ca_bc") {
-      ctx.fillStyle = "#1d4ed8";
-      ctx.fillRect(x0 + w * 0.22, y0 + h * 0.08, w * 0.56, h * 0.13);
+      drawPlateTxt(st === "ca_on" ? "ONTARIO" : "BRITISH COLUMBIA", 0, y0 + h * 0.23, Math.max(4.0, h * 0.17), "#1d4ed8", w * 0.78, "system-ui, sans-serif");
+    } else if (st === "au_nsw") {
+      drawPlateTxt("NEW SOUTH WALES", 0, y0 + h * 0.22, Math.max(3.8, h * 0.16), "#090d16", w * 0.82, "system-ui, sans-serif");
+    } else if (st === "jp_white" || st === "jp_green" || st === "jp_yellow") {
+      // Authentic Japanese 2-row plate header (Area + Class 330/500!) & big 4-digit registration below!
+      const jpParts = String(spec.text || "品川 33-08").split(" ");
+      const jpArea = jpParts[0] || spec.area || "品川";
+      const jpNum = jpParts[1] || "33-08";
+      drawPlateTxt(`${jpArea} 330`, 0, y0 + h * 0.33, Math.max(4.5, h * 0.27), spec.fg || "#14532d", w * 0.86, '"Hiragino Sans", sans-serif');
+      ctx.strokeStyle = st === "jp_green" ? "#e2e8f0" : "#1e293b";
+      ctx.lineWidth = Math.max(0.85, h * 0.07);
+      ctx.strokeRect(x0, y0, w, h);
+      drawPlateTxt(jpNum, 0, y0 + h * 0.83, Math.max(5.5, h * 0.50), spec.fg || "#14532d", w * 0.86);
+      ctx.restore();
+      return;
     }
 
     // 3. Outer Plate Border Rim
@@ -20717,22 +20754,15 @@
       st === "eu_be" || st === "eu_dk" ? "#b91c1c"
       : st === "cn_blue" || st === "sg" || st === "jp_green" ? "#e2e8f0"
       : "#1e293b";
-    ctx.lineWidth = Math.max(0.85, h * 0.08);
+    ctx.lineWidth = Math.max(0.85, h * 0.075);
     ctx.strokeRect(x0, y0, w, h);
 
     // 4. Crisp Embossed Alphanumeric Registration Text!
     const txtCenterX = (txtLeft + txtRight) * 0.5;
     const availW = Math.max(10, txtRight - txtLeft);
-    const fontSz = Math.max(4.8, h * (isShortPlate ? 0.54 : 0.64));
-    const textY = y0 + h * (st === "us_ca" || st === "us_hi" || st === "us_ny" ? 0.78 : 0.74);
-    Z.drawCrispText(ctx, spec.text, txtCenterX, textY, {
-      size: fontSz,
-      align: "center",
-      family: Z.FONT_MONO,
-      color: spec.fg || "#090d16",
-      outline: null,
-      maxWidth: availW
-    });
+    const fontSz = Math.max(4.8, h * (isShortPlate ? 0.52 : 0.64));
+    const textY = y0 + h * (st === "us_ca" || st === "us_hi" || st === "us_ny" || st === "ca_on" || st === "ca_bc" || st === "au_nsw" ? 0.80 : 0.74);
+    drawPlateTxt(spec.text, txtCenterX, textY, fontSz, spec.fg || "#090d16", availW);
     ctx.restore();
   }
 

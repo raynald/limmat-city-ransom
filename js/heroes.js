@@ -48,11 +48,11 @@
       btnCrtOn: "CRT: ON",
       btnSoundOn: "SOUND: ON [M]",
       btnSoundOff: "SOUND: OFF [M]",
-      ctrlMove: "Move / Climb",
-      ctrlDodge: "Dash-Dodge / Parry",
-      ctrlCombat: "3-Hit Combo / Jump / ↓+J Slam",
+      ctrlMove: "Move / Drive",
+      ctrlDodge: "Dodge / 🔥 Nitro Boost",
+      ctrlCombat: "3-Hit Combo / Jump / 💨 Drift",
       ctrlSkills: "Hero Skills (4 = Lv.6 Ult)",
-      ctrlRobot: "Robot [F] / Bike [V]",
+      ctrlRobot: "Robot [F] / Car·Bike [G] / View [V]",
       ctrlItem: "Use HP/MP Item",
       ctrlInteract: "Shop / Enter Station / Rega / Lift",
       ctrlMenus: "Mission / Stats",
@@ -298,11 +298,11 @@
       btnCrtOn: "扫描线: 开",
       btnSoundOn: "音效: 开 [M]",
       btnSoundOff: "音效: 关 [M]",
-      ctrlMove: "移动 / 爬梯",
-      ctrlDodge: "闪避 / 弹反",
-      ctrlCombat: "三连击 / 跳跃 / ↓+J空砸",
+      ctrlMove: "移动 / 驾驶",
+      ctrlDodge: "闪避 / 🔥 氮气加速",
+      ctrlCombat: "三连击 / 跳跃 / 💨 漂移",
       ctrlSkills: "英雄技能 (4键=6级大招)",
-      ctrlRobot: "机甲[F] / 单车滑板[V]",
+      ctrlRobot: "机甲[F] / 租车单车[G] / 视角[V]",
       ctrlItem: "使用红蓝补给",
       ctrlInteract: "进店 / 进车站 / Rega停机坪 / 电梯",
       ctrlMenus: "任务 / 状态",
@@ -548,11 +548,11 @@
       btnCrtOn: "CRT: EIN",
       btnSoundOn: "TON: EIN [M]",
       btnSoundOff: "TON: AUS [M]",
-      ctrlMove: "Bewegen / Leiter",
-      ctrlDodge: "Ausweichen / Parade",
-      ctrlCombat: "3er-Kombo / Sprung / ↓+J Slam",
+      ctrlMove: "Bewegen / Fahren",
+      ctrlDodge: "Ausweichen / 🔥 Turbo",
+      ctrlCombat: "3er-Kombo / Sprung / 💨 Drift",
       ctrlSkills: "Helden-Skills (4 = Lv.6 Ult)",
-      ctrlRobot: "Roboter [F] / Velo [V]",
+      ctrlRobot: "Roboter [F] / Auto·Velo [G] / Sicht [V]",
       ctrlItem: "HP/MP-Item nutzen",
       ctrlInteract: "Laden / Station / Rega / Lift",
       ctrlMenus: "Mission / Werte",
@@ -1148,10 +1148,9 @@
     if (bar) {
       bar.innerHTML =
         `<div class="ctrl-group"><kbd>WASD</kbd> ${t("ctrlMove")} &bull; <kbd>Shift</kbd> ${t("ctrlDodge")}</div>` +
-        `<div class="ctrl-group"><kbd>J</kbd>/<kbd>K</kbd>/<kbd>Space</kbd> ${t("ctrlCombat")}</div>` +
-        `<div class="ctrl-group"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> ${t("ctrlSkills")}</div>` +
-        `<div class="ctrl-group"><kbd>F</kbd>/<kbd>V</kbd> ${t("ctrlRobot")}</div>` +
-        `<div class="ctrl-group"><kbd>U</kbd> ${t("ctrlItem")}</div>` +
+        `<div class="ctrl-group"><kbd>LMB</kbd>/<kbd>J</kbd> Fire/Atk &bull; <kbd>RMB</kbd>/<kbd>K</kbd> Scope/Kick &bull; <kbd>R</kbd> Reload</div>` +
+        `<div class="ctrl-group"><kbd>1</kbd>-<kbd>4</kbd> ${t("ctrlSkills")} &bull; <kbd>5</kbd>-<kbd>0</kbd>/<kbd>Q</kbd> 装备栏</div>` +
+        `<div class="ctrl-group"><kbd>F</kbd>/<kbd>G</kbd>/<kbd>V</kbd> ${t("ctrlRobot")}</div>` +
         `<div class="ctrl-group"><kbd>E</kbd> ${t("ctrlInteract")}</div>` +
         `<div class="ctrl-group"><kbd>B</kbd>/<kbd>C</kbd>/<kbd>Tab</kbd> ${t("ctrlMenus")}</div>`;
     }

@@ -185,27 +185,27 @@
       return geo;
     };
 
-    // 1. High-Poly Sculpted Aerodynamic Sedan Lower Body (L=92, W=29, Y from 6..28, smooth wheel-arch contour!)
+    // 1. High-Poly Sculpted Wide-Stance Aerodynamic Sports Sedan / EV Body (L=94, W=36.2, low grounded stance Y=5.4..22.8, sleek W:H=1.12!)
     geoCache.sedanBody = makeProfile([
-      [-45, 7.5], [-46.5, 14.5], [-44, 23.5], [-31, 26], [19, 26.2], [38, 23.2], [44.8, 18.5], [46.4, 12.2], [44.5, 7.5],
-      [36, 7.5], [34, 13.5], [25, 13.5], [23, 7.5], [-23, 7.5], [-25, 13.5], [-34, 13.5], [-36, 7.5]
-    ], 25.4, 1.75);
+      [-45.8, 5.4], [-47.2, 11.2], [-46.4, 18.8], [-43.4, 22.4], [-31, 23.0], [19, 23.2], [38.5, 20.8], [45.2, 16.8], [46.8, 10.8], [45.2, 5.4],
+      [36.5, 5.4], [34.5, 13.4], [24.5, 13.4], [22.5, 5.4], [-22.5, 5.4], [-24.5, 13.4], [-34.5, 13.4], [-36.5, 5.4]
+    ], 32.4, 1.85);
 
-    // 1b. High-Poly Sculpted Aerodynamic Sedan Fastback Glass Greenhouse
+    // 1b. High-Poly Sculpted Sleek Fastback Glass Greenhouse (athletic tapered cabin width 27.3 showing muscular rear haunches!)
     geoCache.sedanCabin = makeProfile([
-      [-28.5, 24.5], [-17.5, 39.2], [10.5, 39.2], [23.5, 24.5]
-    ], 21.8, 1.55);
+      [-31.5, 21.8], [-17.8, 32.2], [9.5, 32.2], [23.8, 21.8]
+    ], 24.4, 1.45);
 
-    // 2. High-Poly Sculpted Modern SUV / Crossover Body (L=94, W=30, muscular stance & wheel arches!)
+    // 2. High-Poly Sculpted Wide-Stance Modern SUV / Crossover Body (L=95, W=36.9, muscular grounded stance & crisp rear fascia!)
     geoCache.suvBody = makeProfile([
-      [-46, 8], [-47.2, 16.5], [-45, 27], [-34, 28.2], [21, 28.2], [41, 25.2], [46.2, 19.2], [47.2, 12], [45, 8],
-      [36, 8], [34, 14.5], [25, 14.5], [23, 8], [-23, 8], [-25, 14.5], [-34, 14.5], [-36, 8]
-    ], 26.4, 1.85);
+      [-46.2, 5.8], [-47.5, 13.0], [-46.8, 22.0], [-44.2, 25.2], [-34, 25.8], [21, 25.8], [41.5, 23.2], [46.5, 17.8], [47.4, 10.8], [45.4, 5.8],
+      [36.5, 5.8], [34.5, 14.0], [24.5, 14.0], [22.5, 5.8], [-22.5, 5.8], [-24.5, 14.0], [-34.5, 14.0], [-36.5, 5.8]
+    ], 33.2, 1.85);
 
     // 2b. Sculpted SUV Curved Glass Greenhouse
     geoCache.suvCabin = makeProfile([
-      [-40, 26], [-34, 44], [14, 44], [25, 26]
-    ], 22.8, 1.3);
+      [-40, 24.0], [-34, 38.0], [14, 38.0], [25, 24.0]
+    ], 25.4, 1.3);
 
     // 3. Sculpted European Delivery Sprinter Van Body (L=104, W=31, aerodynamic short nose!)
     geoCache.vanCabNose = makeProfile([
@@ -216,6 +216,20 @@
     geoCache.vanCargo = makeProfile([
       [-51, 9], [-51, 49], [31, 49], [31, 9]
     ], 28.4, 1.3);
+
+    // 4. Tesla Cybertruck Sharp Angular Brushed-Stainless Wedge Silhouette!
+    geoCache.cyberBody = makeProfile([
+      [-48, 9], [-49, 24], [-46, 26], [30, 26], [49, 20.5], [50, 12], [46, 9],
+      [36, 9], [34, 15.5], [25, 15.5], [23, 9], [-23, 9], [-25, 15.5], [-34, 15.5], [-36, 9]
+    ], 27.6, 0.75);
+    geoCache.cyberCabin = makeProfile([
+      [-45, 25.5], [5, 44.5], [38, 25.5]
+    ], 24.4, 0.65);
+
+    // 5. Iconic Tall London Black Cab Hackney Silhouette!
+    geoCache.londonCabCabin = makeProfile([
+      [-36, 25.5], [-32, 46.5], [14, 46.5], [22, 25.5]
+    ], 23.2, 1.35);
   }
 
   // =========================================================================
@@ -257,32 +271,83 @@
     const mirL = new T.Mesh(geoCache.box, darkTrim);
     const mirR = new T.Mesh(geoCache.box, darkTrim);
 
-    // High-HDR Projecting LED Headlights & Full-Width Rear Brake Bar (triggers real HDR Bloom!)
+    // High-HDR Projecting LED Headlights & AAA Recessed Automotive Rear Light Assembly (Smoked Housing + Razor LED Strip + Outer Brake Pods + Reverse Pips + CHMSL + Carbon Diffuser + Twin Exhausts + Trunk Lip Spoiler!)
     const hlMat = getMat("#fffde7", { emissive: "#fef08a", ei: 2.3, rough: 0.1 });
     const hlL = new T.Mesh(geoCache.box, hlMat);
     const hlR = new T.Mesh(geoCache.box, hlMat);
-    const tlBar = new T.Mesh(geoCache.box, getMat("#ef4444", { emissive: "#ef4444", ei: 1.3, rough: 0.15 }));
+    const smokedGlassMat = getMat("#0b0f18", { rough: 0.12, metal: 0.65 });
+    const carbonDiffMat = getMat("#151b26", { rough: 0.48, metal: 0.34 });
+    const tlHousing = new T.Mesh(geoCache.box, smokedGlassMat);
+    const tlBar = new T.Mesh(geoCache.box, getMat("#dc2626", { emissive: "#dc2626", ei: 1.15, rough: 0.12 }));
+    const tlPodL = new T.Mesh(geoCache.box, getMat("#ef4444", { emissive: "#ef4444", ei: 1.45, rough: 0.10 }));
+    const tlPodR = new T.Mesh(geoCache.box, getMat("#ef4444", { emissive: "#ef4444", ei: 1.45, rough: 0.10 }));
+    const revL = new T.Mesh(geoCache.box, getMat("#cbd5e1", { rough: 0.25 }));
+    const revR = new T.Mesh(geoCache.box, getMat("#cbd5e1", { rough: 0.25 }));
+    const chmslBar = new T.Mesh(geoCache.box, getMat("#991b1b", { emissive: "#dc2626", ei: 0.7, rough: 0.15 }));
+    const rearSpoiler = new T.Mesh(geoCache.box, carbonDiffMat);
+    const rearDiffuser = new T.Mesh(geoCache.box, carbonDiffMat);
+    const exhaustL = new T.Mesh(geoCache.cyl12, chromeMat);
+    exhaustL.rotation.z = Math.PI * 0.5;
+    const exhaustR = new T.Mesh(geoCache.cyl12, chromeMat);
+    exhaustR.rotation.z = Math.PI * 0.5;
 
-    // Flush 3D Bumper License Plates
-    const plateF = new T.Mesh(new T.PlaneGeometry(17, 5.2), getMat("#ffffff", { rough: 0.3 }));
+    // Flush 3D Bumper License Plates + Recessed Dark Housing Frames!
+    const plateFrameMat = getMat("#090d16", { rough: 0.72, metal: 0.25 });
+    const plateFrameF = new T.Mesh(geoCache.box, plateFrameMat);
+    const plateFrameR = new T.Mesh(geoCache.box, plateFrameMat);
+    const plateF = new T.Mesh(new T.PlaneGeometry(17.4, 5.0), getMat("#ffffff", { rough: 0.28 }));
     plateF.rotation.y = Math.PI * 0.5;
-    const plateR = new T.Mesh(new T.PlaneGeometry(17, 5.2), getMat("#ffffff", { rough: 0.3 }));
+    const plateR = new T.Mesh(new T.PlaneGeometry(17.4, 5.0), getMat("#ffffff", { rough: 0.28 }));
     plateR.rotation.y = -Math.PI * 0.5;
 
-    // 4 Realistic Multi-Spoke Wheels with Dark Tires, Brushed Alloy Rims & Lug Spokes
-    const tireMat = getMat("#0b0f17", { rough: 0.90, metal: 0.04 });
+    // Authentic 3D Hood & Rear Trunk Car Brand Emblem Decals (BMW, Mercedes, Audi, Porsche, Tesla, VW, BYD, Xiaomi, NIO, Toyota, Hyundai, Mini!)
+    const hoodBadge = new T.Mesh(new T.PlaneGeometry(14.5, 14.5), getMat("#ffffff", { op: 0.01 }));
+    hoodBadge.rotation.order = "YXZ";
+    hoodBadge.rotation.x = -Math.PI * 0.5;
+    hoodBadge.visible = false;
+    const rearBadge = new T.Mesh(new T.PlaneGeometry(5.6, 5.6), getMat("#ffffff", { op: 0.01 }));
+    rearBadge.rotation.y = -Math.PI * 0.5;
+    rearBadge.visible = false;
+
+    // Authentic 3D Side-Door Liveries (Swiss Mobility, Zipcar, Waymo, NYC/Global Taxi Checker!)
+    const doorDecalL = new T.Mesh(new T.PlaneGeometry(42, 11.5), getMat("#ffffff", { op: 0.01 }));
+    doorDecalL.visible = false;
+    const doorDecalR = new T.Mesh(new T.PlaneGeometry(42, 11.5), getMat("#ffffff", { op: 0.01 }));
+    doorDecalR.rotation.y = Math.PI;
+    doorDecalR.visible = false;
+
+    // Rooftop Special Modules: Illuminated TAXI Sign, Waymo Spinning LiDAR Dome & NIO Aquila 3-Pod LiDAR!
+    const taxiSign = new T.Mesh(geoCache.box, getMat("#facc15", { emissive: "#fde047", ei: 1.9, rough: 0.25 }));
+    taxiSign.scale.set(6.5, 5.0, 14.5);
+    taxiSign.visible = false;
+    const waymoLidar = new T.Group();
+    const wlBase = new T.Mesh(geoCache.box, darkTrim); wlBase.scale.set(16, 2.4, 18); wlBase.position.set(0, 1.2, 0);
+    const wlDome = new T.Mesh(geoCache.cyl12, darkTrim); wlDome.scale.set(11.5, 6.2, 11.5); wlDome.position.set(0, 5.2, 0);
+    const wlRing = new T.Mesh(geoCache.cyl12, getMat("#2dd4bf", { emissive: "#14b8a6", ei: 2.2 })); wlRing.scale.set(12.2, 1.8, 12.2); wlRing.position.set(0, 6.0, 0);
+    waymoLidar.add(wlBase, wlDome, wlRing);
+    waymoLidar.visible = false;
+    const nioLidar = new T.Mesh(geoCache.box, darkTrim);
+    nioLidar.scale.set(5.2, 2.4, 9.5);
+    nioLidar.visible = false;
+
+    // 4 Realistic Wide-Stance Multi-Spoke Wheels with Dark Tires, Brushed Alloy Rims & Performance Calipers
+    const tireMat = getMat("#0b0f17", { rough: 0.88, metal: 0.04 });
+    const caliperMat = getMat("#dc2626", { rough: 0.35, metal: 0.45 });
     const wheels = [];
     for (let i = 0; i < 4; i++) {
       const wg = new T.Group();
       const tire = new T.Mesh(geoCache.wheel, tireMat);
-      tire.scale.set(14, 14, 5.4);
+      tire.scale.set(13.8, 13.8, 7.2);
       const rim = new T.Mesh(geoCache.wheel, chromeMat);
-      rim.scale.set(8.6, 8.6, 5.8);
+      rim.scale.set(9.0, 9.0, 7.5);
       const spoke1 = new T.Mesh(geoCache.box, darkTrim);
-      spoke1.scale.set(7.6, 1.8, 6.2);
+      spoke1.scale.set(8.0, 1.6, 7.8);
       const spoke2 = new T.Mesh(geoCache.box, darkTrim);
-      spoke2.scale.set(1.8, 7.6, 6.2);
-      wg.add(tire, rim, spoke1, spoke2);
+      spoke2.scale.set(1.6, 8.0, 7.8);
+      const cal = new T.Mesh(geoCache.box, caliperMat);
+      cal.scale.set(2.4, 4.2, 5.8);
+      cal.position.set(i < 2 ? -2.8 : 2.8, 0.5, 0);
+      wg.add(tire, rim, spoke1, spoke2, cal);
       wheels.push(wg);
       g.add(wg);
     }
@@ -315,13 +380,39 @@
     const glbTruckHost = new T.Group();
     glbTruckHost.visible = false;
 
-    g.add(contactShadow, glbSedanHost, glbTruckHost, bodyMesh, cabinMesh, roofCap, vanPanelL, vanPanelR, skirt, grille, mirL, mirR, hlL, hlR, tlBar, plateF, plateR, bikeGrp);
+    // Twin 3D Nitro Turbo Afterburner Exhaust Flames (electric cyan + fiery gold cones shooting from tailpipes during [SHIFT] Boost!)
+    const nitroGrp = new T.Group();
+    const nOuterMat = getMat("#38bdf8", { emissive: "#0ea5e9", ei: 3.4, op: 0.84, add: true });
+    const nInnerMat = getMat("#fef9c3", { emissive: "#fde047", ei: 4.0, op: 0.94, add: true });
+    const nOuterL = new T.Mesh(geoCache.cone, nOuterMat);
+    nOuterL.rotation.z = Math.PI * 0.5;
+    nOuterL.scale.set(4.4, 17.5, 4.4);
+    nOuterL.position.set(-8.5, 0, -10.2);
+    const nInnerL = new T.Mesh(geoCache.cone, nInnerMat);
+    nInnerL.rotation.z = Math.PI * 0.5;
+    nInnerL.scale.set(2.3, 11.0, 2.3);
+    nInnerL.position.set(-5.2, 0, -10.2);
+    const nOuterR = new T.Mesh(geoCache.cone, nOuterMat);
+    nOuterR.rotation.z = Math.PI * 0.5;
+    nOuterR.scale.set(4.4, 17.5, 4.4);
+    nOuterR.position.set(-8.5, 0, 10.2);
+    const nInnerR = new T.Mesh(geoCache.cone, nInnerMat);
+    nInnerR.rotation.z = Math.PI * 0.5;
+    nInnerR.scale.set(2.3, 11.0, 2.3);
+    nInnerR.position.set(-5.2, 0, 10.2);
+    nitroGrp.add(nOuterL, nInnerL, nOuterR, nInnerR);
+    nitroGrp.visible = false;
+
+    g.add(contactShadow, glbSedanHost, glbTruckHost, bodyMesh, cabinMesh, roofCap, vanPanelL, vanPanelR, skirt, grille, mirL, mirR, hlL, hlR, tlHousing, tlBar, tlPodL, tlPodR, revL, revR, chmslBar, rearSpoiler, rearDiffuser, exhaustL, exhaustR, plateFrameF, plateFrameR, plateF, plateR, hoodBadge, rearBadge, doorDecalL, doorDecalR, taxiSign, waymoLidar, nioLidar, nitroGrp, bikeGrp);
     g.userData = {
       contactShadow, glbSedanHost, glbTruckHost, glbSedanReady: false, glbSedanBodyMeshes: [], glbSedanWheels: [],
       glbTruckReady: false, glbTruckBodyMeshes: [],
       bodyMesh, cabinMesh, roofCap, vanPanelL, vanPanelR,
-      skirt, grille, mirL, mirR, hlL, hlR, tlBar, plateF, plateR,
-      wheels, bikeGrp, bikeTorso: bTorso, lastShape: "sedan", lastColKey: "", lastPlateKey: ""
+      skirt, grille, mirL, mirR, hlL, hlR, tlHousing, tlBar, tlPodL, tlPodR, revL, revR, chmslBar, rearSpoiler, rearDiffuser, exhaustL, exhaustR,
+      plateFrameF, plateFrameR, plateF, plateR,
+      hoodBadge, rearBadge, doorDecalL, doorDecalR, taxiSign, waymoLidar, nioLidar, nitroGrp,
+      wheels, bikeGrp, bikeTorso: bTorso,
+      lastShape: "sedan", lastColKey: "", lastPlateKey: "", lastBrandKey: "", lastDoorKey: ""
     };
     return g;
   }
@@ -368,17 +459,30 @@
     ensureSharedModels();
     const u = g.userData;
     const kindStr = String(v.kind || "sedan");
+    const brandStr = String(v.brand || "").toLowerCase();
+    const carStyleStr = String(v.carStyle || v.style || "").toLowerCase();
     const isVan = kindStr.startsWith("van");
     const isCyc = kindStr === "cyclist";
-    const isSuv = kindStr === "suv" || kindStr === "taxi";
-    const shapeKind = isCyc ? "cyclist" : isVan ? "van" : isSuv ? "suv" : "sedan";
+    const isCyber = carStyleStr === "cybertruck" || brandStr === "cybertruck";
+    const isLondonCab = carStyleStr === "london_cab" || brandStr === "london_cab";
+    const isWaymo = kindStr === "waymo_civ" || carStyleStr === "waymo" || brandStr === "waymo";
+    const isTaxi = kindStr === "taxi" || carStyleStr === "taxi" || isLondonCab || brandStr === "nyc_cab";
+    const isSuper = carStyleStr === "supercar" || carStyleStr === "coupe" || brandStr === "ferrari" || brandStr === "lamborghini" || brandStr === "porsche";
+    const isSuv = !isCyber && !isLondonCab && (kindStr === "suv" || isWaymo || isTaxi);
+    const shapeKind = isCyc ? "cyclist" : isVan ? "van" : isCyber ? "cybertruck" : isLondonCab ? "london_cab" : isSuv ? "suv" : "sedan";
 
-    const L = isCyc ? 28 : isVan ? 104 : isSuv ? 94 : 92;
-    const W = isCyc ? 10 : isVan ? 31 : isSuv ? 30 : 29;
+    const L = isCyc ? 28 : isVan ? 104 : isCyber ? 100 : isSuv || isLondonCab ? 95 : 94;
+    const W = isCyc ? 10 : isVan ? 31 : isCyber ? 31 : isSuv || isLondonCab ? 36.8 : 36.0;
     const col = v.bodyCol || v.color || (
-      kindStr === "van_post" ? "#facc15"
+      kindStr === "van_post" || kindStr === "van_dhl" || kindStr === "van_laposte" ? "#facc15"
       : kindStr === "van_migros" ? "#f97316"
+      : kindStr === "van_ups" ? "#5c3317"
+      : kindStr === "van_jd" || kindStr === "van_royalmail" ? "#dc2626"
+      : kindStr === "van_sf" ? "#111827"
+      : kindStr === "van_amazon" ? "#334155"
       : kindStr === "van_coop" ? "#f8fafc"
+      : isCyber ? "#cbd5e1"
+      : isLondonCab ? "#111827"
       : "#dc2626"
     );
 
@@ -387,6 +491,12 @@
       if (shapeKind === "van") {
         u.bodyMesh.geometry = geoCache.vanCargo;
         u.cabinMesh.geometry = geoCache.vanCabNose;
+      } else if (shapeKind === "cybertruck") {
+        u.bodyMesh.geometry = geoCache.cyberBody;
+        u.cabinMesh.geometry = geoCache.cyberCabin;
+      } else if (shapeKind === "london_cab") {
+        u.bodyMesh.geometry = geoCache.suvBody;
+        u.cabinMesh.geometry = geoCache.londonCabCabin;
       } else if (shapeKind === "suv") {
         u.bodyMesh.geometry = geoCache.suvBody;
         u.cabinMesh.geometry = geoCache.suvCabin;
@@ -397,8 +507,8 @@
       u.lastShape = shapeKind;
     }
 
-    // Use real high-detail sculpted .GLB coupe for sedans/sports cars once loaded (preserving exact L=92, W=30 footprint!)
-    const useGlbSedan = shapeKind === "sedan" && ensureGlbSedanAttached(u);
+    // Reserve sculpted Ferrari .GLB strictly for Supercars & Sports Coupes so everyday sedans, Mobility cars, Waymos, Cybertrucks & Taxis keep their authentic brand bodies & liveries!
+    const useGlbSedan = shapeKind === "sedan" && isSuper && !v.isPlayerCar && !v.isBayCar && ensureGlbSedanAttached(u);
     const useGlbTruck = shapeKind === "van" && kindStr === "van" && ensureGlbTruckAttached(u);
 
     const colKey = `${shapeKind}_${kindStr}_${col}_${useGlbSedan ? 1 : 0}_${useGlbTruck ? 1 : 0}`;
@@ -466,42 +576,110 @@
       u.cabinMesh.scale.set(1, 1, 1); u.cabinMesh.position.set(0, 0, 0);
       u.roofCap.visible = true;
       u.roofCap.rotation.z = 0;
-      if (isSuv) {
-        u.roofCap.scale.set(48, 2.2, 21.4); u.roofCap.position.set(-10, 44.5, 0);
+      if (isCyber) {
+        u.roofCap.visible = false;
+        u.skirt.scale.set(96, 4.5, 29); u.skirt.position.set(0, 7.6, 0);
+        u.grille.scale.set(2.2, 3.0, 26.5); u.grille.position.set(50.2, 20.5, 0);
+        u.mirL.scale.set(3, 3.2, 3.8); u.mirL.position.set(16, 28, -16.0);
+        u.mirR.scale.set(3, 3.2, 3.8); u.mirR.position.set(16, 28, 16.0);
+      } else if (isLondonCab) {
+        u.roofCap.scale.set(46, 2.2, 22.0); u.roofCap.position.set(-9, 47.0, 0);
         u.skirt.scale.set(92, 4.5, 27.5); u.skirt.position.set(0, 7.2, 0);
-        u.grille.scale.set(2.4, 7.5, 16); u.grille.position.set(48.6, 16.5, 0);
-        u.mirL.scale.set(3, 3.5, 4); u.mirL.position.set(16, 29, -15.6);
-        u.mirR.scale.set(3, 3.5, 4); u.mirR.position.set(16, 29, 15.6);
+        u.grille.scale.set(2.8, 10.0, 12.5); u.grille.position.set(48.6, 17.5, 0);
+        u.mirL.scale.set(3, 3.8, 4); u.mirL.position.set(18, 30, -15.6);
+        u.mirR.scale.set(3, 3.8, 4); u.mirR.position.set(18, 30, 15.6);
+      } else if (isSuv) {
+        u.roofCap.scale.set(48, 1.8, 24.4); u.roofCap.position.set(-10, 38.6, 0);
+        u.skirt.scale.set(92, 4.0, 34.4); u.skirt.position.set(0, 6.2, 0);
+        u.grille.scale.set(2.4, 7.0, 19); u.grille.position.set(49.0, 15.2, 0);
+        u.mirL.scale.set(3, 3.2, 4.4); u.mirL.position.set(16, 26.2, -19.2);
+        u.mirR.scale.set(3, 3.2, 4.4); u.mirR.position.set(16, 26.2, 19.2);
       } else {
-        u.roofCap.scale.set(27, 2.0, 20.6); u.roofCap.position.set(-3.5, 40.0, 0);
-        u.skirt.scale.set(90, 4.2, 26.5); u.skirt.position.set(0, 6.8, 0);
-        u.grille.scale.set(2.4, 6.5, 15.5); u.grille.position.set(47.6, 15, 0);
-        u.mirL.scale.set(3, 3.2, 3.8); u.mirL.position.set(14, 26.5, -15.0);
-        u.mirR.scale.set(3, 3.2, 3.8); u.mirR.position.set(14, 26.5, 15.0);
+        u.roofCap.scale.set(27, 1.6, 23.4); u.roofCap.position.set(-4.0, 32.8, 0);
+        u.skirt.scale.set(90, 3.8, 33.6); u.skirt.position.set(0, 5.8, 0);
+        u.grille.scale.set(2.4, 5.6, 18.5); u.grille.position.set(48.2, 13.8, 0);
+        u.mirL.scale.set(3, 2.8, 4.2); u.mirL.position.set(14, 23.6, -18.8);
+        u.mirR.scale.set(3, 2.8, 4.2); u.mirR.position.set(14, 23.6, 18.8);
       }
     }
 
-    const frontX = isVan ? 53.5 : isSuv ? 48.6 : 47.6;
-    const rearX = isVan ? -52.8 : isSuv ? -48.6 : -47.6;
-    const lightY = isVan ? 17 : isSuv ? 18 : 16.5;
+    const frontX = isVan ? 53.5 : isCyber ? 50.6 : (isSuv || isLondonCab) ? 49.0 : 48.2;
+    const rearX = isVan ? -52.8 : isCyber ? -49.8 : (isSuv || isLondonCab) ? -49.0 : -48.2;
+    const lightY = isVan ? 17 : isCyber ? 20.5 : (isSuv || isLondonCab) ? 17.6 : 16.0;
     u.hlL.visible = showProcCar; u.hlR.visible = showProcCar; u.tlBar.visible = showProcCar;
-    u.hlL.scale.set(2.8, 4.4, 6.4); u.hlL.position.set(frontX, lightY, -W * 0.34);
-    u.hlR.scale.set(2.8, 4.4, 6.4); u.hlR.position.set(frontX, lightY, W * 0.34);
-    // Sleek full-width modern LED taillight bar that blazes bright HDR red when braking!
-    u.tlBar.scale.set(2.6, 4.4, W * 0.78);
-    u.tlBar.position.set(rearX, lightY + 2.5, 0);
-    const brkCol = v.braking ? "#ff2424" : "#b91c1c";
-    u.tlBar.material = getMat(brkCol, { emissive: brkCol, ei: v.braking ? 3.2 : 0.9, rough: 0.12 });
+    const showCarRearDetail = showProcCar && !isVan;
+    if (u.tlHousing) u.tlHousing.visible = showProcCar;
+    if (u.tlPodL) u.tlPodL.visible = showCarRearDetail && !isCyber;
+    if (u.tlPodR) u.tlPodR.visible = showCarRearDetail && !isCyber;
+    if (u.revL) u.revL.visible = showCarRearDetail && !isCyber;
+    if (u.revR) u.revR.visible = showCarRearDetail && !isCyber;
+    if (u.chmslBar) u.chmslBar.visible = showCarRearDetail && !isCyber;
+    if (u.rearSpoiler) u.rearSpoiler.visible = showCarRearDetail && !isCyber && !isLondonCab;
+    if (u.rearDiffuser) u.rearDiffuser.visible = showCarRearDetail;
+    if (u.exhaustL) u.exhaustL.visible = showCarRearDetail && !isCyber;
+    if (u.exhaustR) u.exhaustR.visible = showCarRearDetail && !isCyber;
+
+    if (isCyber) {
+      // Cybertruck unmistakable full-width razor LED front lightbar!
+      u.hlL.scale.set(2.4, 2.6, 26.0); u.hlL.position.set(frontX, lightY, 0);
+      u.hlR.visible = false;
+    } else {
+      u.hlL.scale.set(2.8, 3.8, 7.6); u.hlL.position.set(frontX, lightY, -W * 0.34);
+      u.hlR.scale.set(2.8, 3.8, 7.6); u.hlR.position.set(frontX, lightY, W * 0.34);
+    }
+
+    // AAA Recessed Smoked-Glass Taillight Channel + Razor-Thin Modern LED Lightbar + Bright Outer Brake Pods + Reverse Pips!
+    const tlY = isVan ? 16.5 : isCyber ? 21.6 : (isSuv || isLondonCab) ? 18.8 : 16.4;
+    if (u.tlHousing) {
+      u.tlHousing.scale.set(1.8, isCyber ? 2.4 : 2.9, W * 0.86);
+      u.tlHousing.position.set(rearX + 0.4, tlY, 0);
+    }
+    u.tlBar.scale.set(1.2, isCyber ? 1.5 : 1.05, W * 0.80);
+    u.tlBar.position.set(rearX - 0.15, tlY, 0);
+    const brkCol = v.braking ? "#ff1f1f" : "#dc2626";
+    const brkEi = v.braking ? 3.4 : 1.05;
+    const tlBarMat = getMat(brkCol, { emissive: brkCol, ei: brkEi, rough: 0.10 });
+    const tlPodMat = getMat(v.braking ? "#ff3b30" : "#ef4444", { emissive: v.braking ? "#ff2a2a" : "#dc2626", ei: v.braking ? 3.8 : 1.55, rough: 0.08 });
+    u.tlBar.material = tlBarMat;
+    if (showCarRearDetail && !isCyber) {
+      u.tlPodL.scale.set(1.6, 2.4, 6.8); u.tlPodL.position.set(rearX - 0.15, tlY, -W * 0.32); u.tlPodL.material = tlPodMat;
+      u.tlPodR.scale.set(1.6, 2.4, 6.8); u.tlPodR.position.set(rearX - 0.15, tlY, W * 0.32); u.tlPodR.material = tlPodMat;
+      const revMat = v.reversing
+        ? getMat("#ffffff", { emissive: "#f8fafc", ei: 2.8, rough: 0.08 })
+        : getMat("#94a3b8", { rough: 0.25, metal: 0.35 });
+      u.revL.scale.set(1.3, 0.95, 2.8); u.revL.position.set(rearX - 0.25, tlY - 0.65, -W * 0.21); u.revL.material = revMat;
+      u.revR.scale.set(1.3, 0.95, 2.8); u.revR.position.set(rearX - 0.25, tlY - 0.65, W * 0.21); u.revR.material = revMat;
+      // Sleek 3rd Brake Light Strip (CHMSL) tucked cleanly at top of rear fastback glass!
+      u.chmslBar.scale.set(1.4, 1.0, 8.8);
+      u.chmslBar.position.set(isSuv || isLondonCab ? -34.2 : -18.2, isSuv || isLondonCab ? 37.2 : 31.6, 0);
+      u.chmslBar.material = getMat(v.braking ? "#ff1f1f" : "#7f1d1d", { emissive: "#ef4444", ei: v.braking ? 3.5 : 0.45, rough: 0.12 });
+    }
+    if (showCarRearDetail) {
+      if (u.rearSpoiler && u.rearSpoiler.visible) {
+        u.rearSpoiler.scale.set(3.4, 1.4, W * 0.86);
+        u.rearSpoiler.position.set(isSuv ? -44.2 : -43.4, isSuv ? 25.6 : 22.8, 0);
+      }
+      // Sculpted Wide Matte-Carbon Aerodynamic Rear Diffuser closing the gap beneath the bumper cleanly down to y = 4.2!
+      u.rearDiffuser.scale.set(5.4, 4.0, W * 0.88);
+      u.rearDiffuser.position.set(rearX + 2.2, 6.2, 0);
+      if (u.exhaustL && u.exhaustL.visible) {
+        u.exhaustL.scale.set(2.3, 3.6, 2.9); u.exhaustL.position.set(rearX + 0.1, 6.3, -W * 0.285);
+        u.exhaustR.scale.set(2.3, 3.6, 2.9); u.exhaustR.position.set(rearX + 0.1, 6.3, W * 0.285);
+      }
+    }
 
     const wx = isVan ? 34 : 29.5;
-    const wz = W * 0.45;
-    const wSc = isVan ? 1.06 : 0.98;
-    const wpos = [[wx, 7.2 * wSc, -wz], [wx, 7.2 * wSc, wz], [-wx, 7.2 * wSc, -wz], [-wx, 7.2 * wSc, wz]];
+    const wz = isVan ? W * 0.46 : W * 0.465;
+    const wSc = isVan ? 1.06 : 1.0;
+    const wpos = [[wx, 6.9 * wSc, -wz], [wx, 6.9 * wSc, wz], [-wx, 6.9 * wSc, -wz], [-wx, 6.9 * wSc, wz]];
     const wPhase = -(v.wheelPhase || 0);
+    const frontSteerYaw = -(v.steerAngle || 0) * 0.44;
     for (let i = 0; i < 4; i++) {
       u.wheels[i].visible = showProcCar;
       u.wheels[i].scale.setScalar(wSc);
       u.wheels[i].position.set(wpos[i][0], wpos[i][1], wpos[i][2]);
+      u.wheels[i].rotation.order = "YXZ";
+      u.wheels[i].rotation.y = i < 2 ? frontSteerYaw : 0;
       u.wheels[i].rotation.z = wPhase;
     }
     if (useGlbSedan && u.glbSedanWheels && u.glbSedanWheels.length) {
@@ -510,30 +688,133 @@
       }
     }
 
+    // === 1. AUTHENTIC BUMPER-EMBEDDED REGIONAL LICENSE PLATES (PROUD OUTSIDE BUMPER + RECESSED FRAME!) ===
     u.plateF.visible = !isCyc;
     u.plateR.visible = !isCyc;
+    if (u.plateFrameF) u.plateFrameF.visible = !isCyc;
+    if (u.plateFrameR) u.plateFrameR.visible = !isCyc;
     if (!isCyc) {
-      if (useGlbSedan) {
-        // Flush on sculpted Ferrari coupe front intake & rear bumper fascia (ZERO floating offset!)
-        u.plateF.scale.set(0.82, 0.82, 1);
-        u.plateR.scale.set(0.82, 0.82, 1);
-        u.plateF.position.set(44.2, 8.8, 0);
-        u.plateR.position.set(-44.6, 12.6, 0);
-      } else {
-        u.plateF.scale.set(1, 1, 1);
-        u.plateR.scale.set(1, 1, 1);
-        u.plateF.position.set(frontX + 0.9, 10.8, 0);
-        u.plateR.position.set(rearX - 0.9, 11.6, 0);
-      }
-      const pKey = `${v.plate || "ZH"}_${v.rbTurnSeed || 17}_${v.isEV ? 1 : 0}`;
-      if (u.lastPlateKey !== pKey && Z.buildAuthenticPlateSpec && helpers && helpers.getPlateMaterial) {
-        const pSpec = v.plateSpec || Z.buildAuthenticPlateSpec(v.plate || "ZH", {
-          isEV: Boolean(v.isEV),
-          seed: Math.abs(Math.round(v.rbTurnSeed || 17))
+      let pSpec = v.plateSpec || null;
+      if (!pSpec && Z.buildAuthenticPlateSpec) {
+        pSpec = Z.buildAuthenticPlateSpec(v.plate || "ZH", {
+          plateBg: v.plateBg,
+          plateFg: v.plateFg,
+          country: v.country,
+          isEV: Boolean(v.isEV || brandStr === "tesla" || brandStr === "cybertruck" || brandStr === "byd" || brandStr === "nio" || brandStr === "xiaomi" || isWaymo),
+          isCommercial: Boolean(isVan || isTaxi),
+          seed: Math.abs(Math.round(v.plateSeed || v.rbTurnSeed || 17))
         });
+      }
+      const pStyle = (pSpec && pSpec.style) || "ch";
+      const isShortPlate = pStyle.startsWith("us_") || pStyle.startsWith("ca_") || pStyle.startsWith("jp_") || pStyle === "hk" || pStyle === "ae_dxb";
+      const plSx = isShortPlate ? 0.84 : 1.0;
+      const plSy = isShortPlate ? 1.18 : 1.0;
+      const plW = (useGlbSedan ? 13.8 : 17.4) * plSx;
+      const plH = (useGlbSedan ? 4.0 : 5.0) * plSy;
+      let pfx, pfy, prx, pry;
+      if (useGlbSedan) {
+        // Snugly recessed onto Ferrari coupe front bumper nose & rear fascia (zero floating gap!)
+        pfx = 44.8; pfy = 8.0;
+        prx = -46.2; pry = 12.6;
+      } else if (useGlbTruck) {
+        // Proud outside Delivery Truck GLB front & rear bumper (L=102 -> ±51.0!)
+        pfx = 52.0; pfy = 11.2;
+        prx = -52.0; pry = 12.0;
+      } else {
+        pfx = frontX + 1.1; pfy = isCyber ? 12.6 : 9.8;
+        prx = rearX - 1.1; pry = isCyber ? 14.2 : (isSuv || isLondonCab) ? 11.8 : 10.6;
+      }
+      const glbPlMul = useGlbSedan ? 0.79 : 1.0;
+      u.plateF.scale.set(plSx * glbPlMul, plSy * glbPlMul, 1);
+      u.plateR.scale.set(plSx * glbPlMul, plSy * glbPlMul, 1);
+      u.plateF.position.set(pfx, pfy, 0);
+      u.plateR.position.set(prx, pry, 0);
+      if (u.plateFrameF) {
+        u.plateFrameF.scale.set(1.0, plH + 1.0, plW + 1.2);
+        u.plateFrameF.position.set(pfx - 0.65, pfy, 0);
+      }
+      if (u.plateFrameR) {
+        u.plateFrameR.scale.set(1.0, plH + 1.0, plW + 1.2);
+        u.plateFrameR.position.set(prx + 0.65, pry, 0);
+      }
+      const pKey = `${pStyle}_${(pSpec && pSpec.text) || (v.plate || "ZH")}_${isShortPlate ? 1 : 0}`;
+      if (u.lastPlateKey !== pKey && pSpec && helpers && helpers.getPlateMaterial) {
         u.plateF.material = helpers.getPlateMaterial(pSpec, true);
         u.plateR.material = helpers.getPlateMaterial(pSpec, false);
         u.lastPlateKey = pKey;
+      }
+    }
+
+    // === 2. AUTHENTIC 3D HOOD & REAR TRUNK CAR BRAND EMBLEMS (BMW, MERCEDES, AUDI, PORSCHE, TESLA, BYD, XIAOMI, NIO, TOYOTA, HYUNDAI, MINI!) ===
+    const showEmblem = showProcCar && !isVan && !isCyber && Boolean(brandStr) && brandStr !== "mobility" && brandStr !== "zipcar" && brandStr !== "waymo" && brandStr !== "nyc_cab" && brandStr !== "london_cab";
+    if (u.hoodBadge && u.rearBadge) {
+      u.hoodBadge.visible = showEmblem;
+      u.rearBadge.visible = showEmblem;
+      if (showEmblem && helpers && helpers.getBrandBadgeMaterial) {
+        const bKey = brandStr;
+        if (u.lastBrandKey !== bKey) {
+          u.hoodBadge.material = helpers.getBrandBadgeMaterial(brandStr, true);
+          u.rearBadge.material = helpers.getBrandBadgeMaterial(brandStr, false);
+          u.lastBrandKey = bKey;
+        }
+        const hoodY = isSuv || isLondonCab ? 25.8 : 23.4;
+        u.hoodBadge.position.set(32.5, hoodY, 0);
+        u.hoodBadge.rotation.z = -Math.PI * 0.5;
+        u.hoodBadge.scale.setScalar(brandStr === "mini" ? 1.45 : 0.85);
+        // Cleanly tucked on the upper rear fascia right above the smoked LED taillight channel & below the trunk lip spoiler!
+        u.rearBadge.position.set(rearX + 0.5, isSuv || isLondonCab ? 22.4 : 19.8, 0);
+      }
+    }
+
+    // === 3. AUTHENTIC 3D SIDE-DOOR LIVERIES (SWISS MOBILITY, ZIPCAR, WAYMO, TAXI CHECKER!) & ROOFTOP MODULES ===
+    const doorKey = !showProcCar || isVan ? "" : (
+      isWaymo ? "waymo"
+      : (brandStr === "nyc_cab" ? "nyc_cab" : isTaxi ? "taxi" : "")
+      || (brandStr === "mobility" ? "mobility" : brandStr === "zipcar" ? "zipcar" : v.carShareBrand ? `carshare:${v.carShareBrand}` : "")
+    );
+    if (u.doorDecalL && u.doorDecalR) {
+      u.doorDecalL.visible = Boolean(doorKey);
+      u.doorDecalR.visible = Boolean(doorKey);
+      if (doorKey && helpers && helpers.getDoorLiveryMaterial) {
+        if (u.lastDoorKey !== doorKey) {
+          const dMat = helpers.getDoorLiveryMaterial(doorKey);
+          u.doorDecalL.material = dMat;
+          u.doorDecalR.material = dMat;
+          u.lastDoorKey = doorKey;
+        }
+        const doorZ = (isSuv || isLondonCab ? 18.6 : 18.2);
+        const doorY = (isSuv || isLondonCab ? 16.5 : 15.2);
+        u.doorDecalL.position.set(-2, doorY, doorZ);
+        u.doorDecalR.position.set(-2, doorY, -doorZ);
+      }
+    }
+    if (u.taxiSign) {
+      u.taxiSign.visible = showProcCar && isTaxi;
+      if (u.taxiSign.visible) {
+        u.taxiSign.position.set(isLondonCab ? 12 : -4, isLondonCab ? 49.5 : 41.2, 0);
+      }
+    }
+    if (u.waymoLidar) {
+      u.waymoLidar.visible = showProcCar && isWaymo;
+      if (u.waymoLidar.visible) {
+        u.waymoLidar.position.set(-6, 39.4, 0);
+        u.waymoLidar.rotation.y = (v.wheelPhase || 0) * 0.45;
+      }
+    }
+    if (u.nioLidar) {
+      u.nioLidar.visible = showProcCar && brandStr === "nio";
+      if (u.nioLidar.visible) {
+        u.nioLidar.position.set(9.5, isSuv ? 39.8 : 34.4, 0);
+      }
+    }
+    // Twin Blazing Nitro Exhaust Afterburner Flames aligned cleanly with twin brushed-chrome tailpipes when [SHIFT] Turbo Boost is Active!
+    if (u.nitroGrp) {
+      const showNitro = Boolean(v.boosting && !isCyc);
+      u.nitroGrp.visible = showNitro;
+      if (showNitro) {
+        const flicker = 0.82 + Math.abs(Math.sin((performance.now ? performance.now() : 0) * 0.048)) * 0.56;
+        u.nitroGrp.position.set(rearX - 0.8, 6.3, 0);
+        u.nitroGrp.scale.set(flicker, 0.88 + flicker * 0.16, 0.88 + flicker * 0.16);
       }
     }
 
@@ -550,8 +831,9 @@
     }
     g.position.set(v.x, elevNow, v.z);
     g.rotation.order = "YXZ";
-    g.rotation.y = -ang;
-    g.rotation.z = slopePitch;
+    g.rotation.y = -(ang + (v.driftAngle || 0));
+    g.rotation.z = slopePitch + (v.accelPitch || 0);
+    g.rotation.x = v.bodyRoll || 0;
   }
 
   // =========================================================================

@@ -12158,8 +12158,8 @@
     const yTop = 430;
     const availH = 216;
     const rowStep = Math.min(40, Math.floor(availH / safeCount));
-    const fontSize = safeCount >= 8 ? 13.5 : safeCount >= 6 ? 15 : 17;
-    const textOffsetY = Math.round(rowStep * 0.68);
+    const fontSize = safeCount >= 10 ? 12.2 : safeCount >= 8 ? 13.5 : safeCount >= 6 ? 15 : 17;
+    const textOffsetY = Math.round(rowStep * 0.72);
     return { yTop, rowStep, fontSize, textOffsetY };
   }
 
@@ -12171,16 +12171,25 @@
       ctx.clearRect(0, 0, W, 720);
       // Floating live greeting speech bubble right beside the animated waving 3D Shopkeeper!
       if (shop && shopState && shopState.message) {
-        const bubbleTxt = String(shopState.message).slice(0, 74);
-        const bw = Math.min(510, Math.max(220, bubbleTxt.length * 7.2 + 34));
+        const rawMsg = String(shopState.message).trim();
+        let bubbleTxt = rawMsg;
+        if (bubbleTxt.length > 68) {
+          const cut = bubbleTxt.lastIndexOf(" ", 66);
+          bubbleTxt = `${bubbleTxt.slice(0, cut > 36 ? cut : 64).trim()}…`;
+        }
+        ctx.save();
+        ctx.font = `700 12.5px ${FONT_UI}`;
+        const measuredW = Math.ceil(ctx.measureText(bubbleTxt).width);
+        ctx.restore();
+        const bw = Math.min(550, Math.max(240, measuredW + 34));
         const bx = 54;
         const by = 84 + Math.sin((time || 0) * 0.004) * 2.5;
         drawRoundedBox(ctx, bx, by, bw, 46, 12, "rgba(15, 23, 42, 0.86)", shop.accentColor || "#fde047", 2.2);
         drawCrispText(ctx, `👋 ${shop.keeperName || "HOST"}:`, bx + 14, by + 17, {
-          size: 11.5, color: shop.accentColor || "#fde047", outline: null
+          size: 11.5, color: shop.accentColor || "#fde047", outline: null, maxWidth: bw - 28
         });
         drawCrispText(ctx, bubbleTxt, bx + 14, by + 35, {
-          size: 12.5, color: "#f8fafc", outline: null, maxWidth: bw - 26
+          size: 12.5, color: "#f8fafc", outline: null, maxWidth: bw - 28
         });
       }
     } else {
@@ -12533,30 +12542,35 @@
       const rowTop = layout.yTop + idx * layout.rowStep;
       const iy = rowTop + layout.textOffsetY;
       const selected = idx === shopState.cursor;
+      const ownedCsGun = Boolean(item.grantCsWeapon && player.ownedCsGuns && player.ownedCsGuns[item.grantCsWeapon]);
+      const ownedOutfit = Boolean(item.grantOutfit && item.grantOutfit !== "__default__" && Array.isArray(player.ownedOutfits) && player.ownedOutfits.includes(item.grantOutfit));
+      const wornOutfit = Boolean(item.grantOutfit && ((item.grantOutfit === "__default__" && !player.outfitId) || player.outfitId === item.grantOutfit));
+      const fullKevlar = Boolean(item.grantKevlar && (player.kevlar || 0) >= 100);
       const owned =
         (item.skill && player.skills[item.skill]) ||
         (item.grantWatch && Array.isArray(player.ownedWatches) && player.ownedWatches.includes(item.grantWatch)) ||
         (item.grantGear && !item.storyTrigger && player[item.grantGear]) ||
         (item.robotModel && player.robotModel === item.robotModel && player.robotHp >= player.robotMaxHp) ||
-        (item.trainingId && player.completedTrainings.has(item.trainingId));
+        (item.trainingId && player.completedTrainings.has(item.trainingId)) ||
+        fullKevlar;
 
       if (selected) {
-        drawRoundedBox(ctx, 36, rowTop, 760, Math.max(20, layout.rowStep - 2), 7, "#1d4ed8", "#fde047", 2);
+        drawRoundedBox(ctx, 36, rowTop, 760, Math.max(18, layout.rowStep - 1), 7, shop.theme === "boutique" ? "#78350f" : shop.theme === "restaurant" ? "#7f1d1d" : "#1d4ed8", "#fde047", 2);
       }
 
-      const nameCol = item.isExit ? "#fca5a5" : owned ? "#94a3b8" : selected ? "#fde047" : "#f8fafc";
+      const nameCol = item.isExit ? "#fca5a5" : wornOutfit ? "#fde047" : (owned || ownedCsGun || ownedOutfit) ? "#7dd3fc" : selected ? "#fde047" : "#f8fafc";
       drawCrispText(ctx, (selected ? "►  " : "    ") + item.name, 48, iy, { size: layout.fontSize, color: nameCol, maxWidth: 600 });
 
       if (!item.isExit) {
         const effCostChf = window.ZCR.getEffectiveShopItemPriceChf
           ? window.ZCR.getEffectiveShopItemPriceChf(shop, item, currentZone)
           : item.price;
-        const priceStr = owned ? t("shopCompleted") : fmtShopMoney(effCostChf, { prettyPrice: true });
+        const priceStr = wornOutfit ? "★ WEARING" : ownedOutfit ? "EQUIP (FREE)" : ownedCsGun ? "EQUIP (OWNED)" : owned ? t("shopCompleted") : effCostChf === 0 ? "FREE" : fmtShopMoney(effCostChf, { prettyPrice: true });
         drawCrispText(ctx, priceStr, 780, iy, {
           size: layout.fontSize,
           align: "right",
           family: FONT_MONO,
-          color: owned ? "#38bdf8" : player.chf >= effCostChf ? "#4ade80" : "#f87171"
+          color: wornOutfit ? "#fde047" : (owned || ownedCsGun || ownedOutfit) ? "#38bdf8" : player.chf >= effCostChf ? "#4ade80" : "#f87171"
         });
       }
     });
@@ -12582,6 +12596,14 @@
     );
 
     const eq = [];
+    if (player.outfitId && window.ZCR && window.ZCR.OUTFIT_CATALOG && window.ZCR.OUTFIT_CATALOG[player.outfitId]) {
+      eq.push(`👔 ${window.ZCR.OUTFIT_CATALOG[player.outfitId].brand}`);
+    }
+    if (player.ownedCsGuns) {
+      const gunList = Object.keys(player.ownedCsGuns).map((id) => id.toUpperCase());
+      if (gunList.length) eq.push(`🔫 ${gunList.slice(0, 3).join("/")}`);
+    }
+    if ((player.kevlar || 0) > 0) eq.push(`🦺 ${Math.round(player.kevlar)} AP`);
     if (player.robotModel && (player.robotHp || 0) > 0) eq.push("ROBOT [F]");
     if (Array.isArray(player.ownedWatches) && player.ownedWatches.length > 0) eq.push("⌚ WATCH [Y]");
     if (player.hydroflyGear) eq.push("HYDROFLY [H]");
@@ -12589,15 +12611,29 @@
     if (player.skiGear) eq.push("SKIS");
     if (player.paraglideGear) eq.push("PARAGLIDE [P]");
     drawCrispText(ctx, `${t("shopGear")}: ${eq.length ? eq.join(" • ") : t("shopGearNone")}`, 838, 554, {
-      size: 14,
+      size: 13.5,
       color: "#38bdf8",
       maxWidth: 392
     });
-    drawCrispText(ctx, `${t("shopPocket")}: ${player.bag ? player.bag.name : t("shopPocketEmpty")}`, 838, 584, {
-      size: 15,
-      color: "#cbd5e1",
-      maxWidth: 392
-    });
+    if (shop.theme === "boutique") {
+      drawCrispText(ctx, `✨ LIVE 3D TRY-ON ACTIVE • OWNED: ${(player.ownedOutfits && player.ownedOutfits.length) || 0} OUTFITS`, 838, 584, {
+        size: 13.5,
+        color: "#fde047",
+        maxWidth: 392
+      });
+    } else if (shop.theme === "restaurant") {
+      drawCrispText(ctx, `🍽️ MULTI-COURSE MENU • ORDER TO RESTORE HP & MP!`, 838, 584, {
+        size: 13.5,
+        color: "#4ade80",
+        maxWidth: 392
+      });
+    } else {
+      drawCrispText(ctx, `${t("shopPocket")}: ${player.bag ? player.bag.name : t("shopPocketEmpty")}`, 838, 584, {
+        size: 15,
+        color: "#cbd5e1",
+        maxWidth: 392
+      });
+    }
 
     const curr = allChoices[shopState.cursor];
     drawRoundedBox(ctx, 36, 650, W - 72, 42, 8, "#090d16", "#334155", 1.5);
@@ -14046,12 +14082,16 @@
     const gapY = 6;
     const cardW = Math.floor((W - padX * 2 - gapX * (cols - 1)) / cols); // 381px
     const cardH = 50;
+    if (window.ZCR) window.ZCR._worldPassportRects = [];
 
     countries.forEach((cm, idx) => {
       const col = idx % cols;
       const row = Math.floor(idx / cols);
       const cx = padX + col * (cardW + gapX);
       const cy = padY + row * (cardH + gapY);
+      if (window.ZCR && window.ZCR._worldPassportRects) {
+        window.ZCR._worldPassportRects.push({ x: cx, y: cy, w: cardW, h: cardH, country: cm.country, primaryZoneId: cm.primaryZoneId, name: loc(cm.countryName) });
+      }
       const st = story && getCmState ? getCmState(story, cm.country) : { kills: 0, leaderDefeated: false, exploredLocal: false, completed: false };
       const done = Boolean(st && st.completed);
       const isHere = currCountry === cm.country;
@@ -14132,12 +14172,22 @@
       outline: null
     });
 
-    drawCrispText(ctx, t("cantonsResume"), W / 2, 682, {
-      size: 13.5,
-      align: "center",
-      color: "#93c5fd",
-      outline: null
-    });
+    drawCrispText(
+      ctx,
+      loc({
+        en: "✈ CLICK ANY COUNTRY CARD TO TRAVEL DIRECTLY THERE  •  [C / ESC] CLOSE",
+        zh: "✈ 点击任意国家卡片即可直飞该国首都执行任务  •  按 [C / ESC] 关闭",
+        de: "✈ KLICKE AUF EIN LAND FÜR DIREKTREISE  •  [C / ESC] SCHLIESSEN"
+      }),
+      W / 2,
+      682,
+      {
+        size: 13.5,
+        align: "center",
+        color: "#fde047",
+        outline: null
+      }
+    );
   }
 
   // --- AUTHENTIC ANIMATED HERO SUMMONS, MIRROR IMAGES, SPELL ZONES & SHAPED PROJECTILES (ZERO PLAIN BOXES!) ---
@@ -15778,17 +15828,19 @@
     const pulse = Math.sin(time * 0.009) * 5;
     let targetScreenX = waypoint.worldX !== null && waypoint.worldX !== undefined ? waypoint.worldX - camX : null;
     const Z = window.ZCR;
-    if (
-      targetScreenX !== null &&
-      Z &&
-      Z.projectIso &&
-      Z.game
-    ) {
+    if (targetScreenX !== null && Z && Z.game) {
       const gEnv = Z.game;
-      const isoX = typeof gEnv.isoCamX === "number" ? gEnv.isoCamX : (gEnv.player ? gEnv.player.x : camX + 640);
-      const isoZ = typeof gEnv.isoCamZ === "number" ? gEnv.isoCamZ : (gEnv.player ? gEnv.player.z : 556);
       const wz = typeof waypoint.worldZ === "number" ? waypoint.worldZ : (gEnv.player ? gEnv.player.z : 540);
-      targetScreenX = Z.projectIso(waypoint.worldX, wz, 40, isoX, isoZ).sx;
+      if (Z.ThreeEngine && Z.ThreeEngine.isAvailable && Z.ThreeEngine.isAvailable() && Z.ThreeEngine.projectWorldToScreen) {
+        const pt3 = Z.ThreeEngine.projectWorldToScreen(waypoint.worldX, 46, wz);
+        if (pt3 && typeof pt3.sx === "number") {
+          targetScreenX = pt3.visible ? pt3.sx : (pt3.sx < W * 0.5 ? -999 : W + 999);
+        }
+      } else if (Z.projectIso) {
+        const isoX = typeof gEnv.isoCamX === "number" ? gEnv.isoCamX : (gEnv.player ? gEnv.player.x : camX + 640);
+        const isoZ = typeof gEnv.isoCamZ === "number" ? gEnv.isoCamZ : (gEnv.player ? gEnv.player.z : 556);
+        targetScreenX = Z.projectIso(waypoint.worldX, wz, 40, isoX, isoZ).sx;
+      }
     }
 
     ctx.save();
@@ -15812,16 +15864,18 @@
         outline: null
       });
     } else if (targetScreenX !== null) {
-      // Target is right on screen! Bounce a crisp golden chevron marker directly above it!
-      const clampedX = Math.max(110, Math.min(W - 110, targetScreenX));
-      const markerY = 236 + pulse;
-      const bw = Math.min(300, Math.max(165, waypoint.label.length * 7.4 + 26));
-      drawRoundedBox(ctx, clampedX - bw / 2, markerY - 30, bw, 28, 8, "rgba(15, 23, 42, 0.92)", "#fde047", 2.2);
-      drawCrispText(ctx, `▼ ${waypoint.label}`, clampedX, markerY - 11, {
+      // Target is right on screen! Bounce a crisp golden chevron marker cleanly above its 3D world label!
+      const clampedX = Math.max(120, Math.min(W - 120, targetScreenX));
+      const markerY = 186 + pulse * 0.5;
+      ctx.font = `700 11.5px ${FONT_UI}`;
+      const bw = Math.min(340, Math.max(170, Math.ceil(ctx.measureText(`▼ ${waypoint.label}`).width) + 28));
+      drawRoundedBox(ctx, clampedX - bw / 2, markerY - 26, bw, 26, 8, "rgba(15, 23, 42, 0.92)", "#fde047", 2.0);
+      drawCrispText(ctx, `▼ ${waypoint.label}`, clampedX, markerY - 9, {
         size: 11.5,
         align: "center",
         color: "#fde047",
-        outline: null
+        outline: null,
+        maxWidth: bw - 16
       });
     }
     ctx.restore();

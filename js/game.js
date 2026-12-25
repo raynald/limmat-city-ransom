@@ -16,6 +16,13 @@
     getEffectiveShopItemPriceChf,
     TRANSIT_MODES,
     WEAPON_TYPES,
+    CS_WEAPONS,
+    isGunShopLegalCountry,
+    SCUBA_DIVING_COUNTRIES,
+    getScubaSiteInfo,
+    getRiverRaftInfo,
+    OUTFIT_CATALOG,
+    getSportsEventVenue,
     HERO_SKILLS,
     HERO_FACTIONS,
     MYTHIC_HEROES,
@@ -175,6 +182,9 @@
     OPEN_WORLD_MOBILITY_OZ,
     isPedestrianTramBoulevard,
     getHighwayAt,
+    isPedestrianAccessibleHighwayBridge,
+    isVehicleOnlyHighwayAt,
+    resolveVehicleOnlyHighwayCollision,
     getOpenWorldRoadElevation,
     resolveViaductLayerMovement,
     drawOpenWorldViaductDecks,
@@ -278,7 +288,10 @@
     if (Math.abs(sdx) > 0.15) return sdx >= 0 ? 1 : -1;
     return fallback || 1;
   }
-  // Guarantees NO non-aerial, non-water enemy (bears, wolves, soldiers, bosses) can ever clip into a 3D building wall, deep water, or get buried underneath an elevated highway ramp/deck!
+  // Guarantees NO non-aerial, non-water enemy (bears, wolves, soldiers, bosses) can ever clip into a 3D building wall, deep water, vehicle-only highway, or get buried underneath an elevated highway ramp/deck!
+  function enemyCanUseHighway(e) {
+    return Boolean(e && (e.isEnemyTank || e.isMotoGang || e.isAerial || e.isParagliding));
+  }
   function clampEnemyToOpenWorld(e, prevEX, prevEZ) {
     if (!game.openWorldMode || !e || e.isAerial || e.isParagliding || e.isHydroflying || e.inWater) return;
     const hasExplicitPrev = typeof prevEX === "number" && typeof prevEZ === "number" && (prevEX !== e.x || prevEZ !== e.z);
@@ -289,12 +302,29 @@
       e.x = ow.x;
       e.z = ow.z;
     }
+    const eAllowHw = enemyCanUseHighway(e);
+    if (!isSpecialArenaOpenWorld() && !eAllowHw && resolveVehicleOnlyHighwayCollision) {
+      const hwE = resolveVehicleOnlyHighwayCollision(pX, pZ, e.x, e.z, e.roadLayer || 0, 14);
+      if (hwE.blocked) {
+        e.x = hwE.x;
+        e.z = hwE.z;
+        if (hwE.ejected) {
+          e.roadLayer = 0;
+          e.roadWy = 0;
+        }
+      }
+    }
     if (!isSpecialArenaOpenWorld() && resolveViaductLayerMovement) {
-      const vRes = resolveViaductLayerMovement(pX, pZ, e.x, e.z, e.roadLayer || 0, e.isEnemyTank ? 24 : 16);
-      e.x = vRes.x;
-      e.z = vRes.z;
-      e.roadLayer = vRes.roadLayer;
-      e.roadWy = vRes.wy;
+      if (eAllowHw) {
+        const vRes = resolveViaductLayerMovement(pX, pZ, e.x, e.z, e.roadLayer || 0, e.isEnemyTank ? 24 : 16, { allowHighway: true });
+        e.x = vRes.x;
+        e.z = vRes.z;
+        e.roadLayer = vRes.roadLayer;
+        e.roadWy = vRes.wy;
+      } else {
+        e.roadLayer = 0;
+        e.roadWy = 0;
+      }
     }
     if (isOpenWorldWater && isOpenWorldWater(e.x, e.z, ZONES)) {
       if (!isOpenWorldWater(pX, pZ, ZONES)) {
@@ -447,7 +477,8 @@
     // Interlaken Ost, AND all B1 Underground & 2F Rooftop Vertical Sub-Scenes — render through our unified Web-AAA 3D Engine!
     const streetModes = [
       "street", "shop", "portal_anim", "scene_transition", "dialogue",
-      "dossier", "transit_menu", "cantons", "stats", "game_over", "altar_revive"
+      "dossier", "transit_menu", "cantons", "stats", "game_over", "altar_revive",
+      "scuba", "basketball", "football", "sports_select"
     ];
     if (!streetModes.includes(game.mode)) return false;
     const z = typeof getActiveZone === "function" ? getActiveZone() : null;
@@ -618,6 +649,70 @@
     if (game.mode !== "street" || !game.player || (game.player.resurrectTimer || 0) > 0) return;
     if (game.openWorldRegaFlight || game.openWorldAirFlight || game.openWorldRailTrip || game.openWorldExpressRide) return;
     if (my <= 128) return;
+    // Direct click on any 装备栏 (Equipment Hotbar) slot -> Immediately equip/cycle/use that slot!
+    if (game._equipHudRects && game._equipHudRects.length > 0 && e.button === 0) {
+      for (const er of game._equipHudRects) {
+        if (mx >= er.x && mx <= er.x + er.w && my >= er.y && my <= er.y + er.h) {
+          selectEquipSlot(er.slot, true);
+          game._suppressNextClick = true;
+          return;
+        }
+      }
+    }
+    // Skip interactive HUD pills (zoom, orbit, recenter, 1st-person toggle, minimap)
+    let overBottomHud = false;
+    if (game._fpDriveHudRect) {
+      const f = game._fpDriveHudRect;
+      if (mx >= f.x && mx <= f.x + f.w && my >= f.y && my <= f.y + f.h) overBottomHud = true;
+    }
+    if (game._orbitHudRects && isThree3DActive()) {
+      const or = game._orbitHudRects;
+      for (const key of ["left", "reset", "right", "pitchUp", "pitchDown"]) {
+        const b = or[key];
+        if (b && mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h) overBottomHud = true;
+      }
+    }
+    if (game._zoomHudRects) {
+      const zr = game._zoomHudRects;
+      for (const key of ["minus", "reset", "plus", "recenter"]) {
+        const b = zr[key];
+        if (b && mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h) overBottomHud = true;
+      }
+    }
+    const mmWorldCheck = mapMinimapPointToWorld(mx, my);
+    // Counter-Strike Active Firearm / Grenade / Medkit Left-Click -> FIRE / THROW / HEAL (Full-Auto Hold Supported!)
+    const pCsDown = game.player;
+    const csReadyDown = Boolean(
+      pCsDown && !pCsDown.inMobilityCar && !pCsDown.ridingTramId && !pCsDown.inRobot && !pCsDown.inTank && !pCsDown.inFighterJet && !pCsDown.hiddenInTram &&
+      (pCsDown.equippedGunId || pCsDown.equippedToolId === "he_grenade" || pCsDown.equippedToolId === "medkit")
+    );
+    if (e.button === 0 && csReadyDown && !overBottomHud && !mmWorldCheck && !game.skillTarget) {
+      game.mouse.leftDown = true;
+      game._suppressNextClick = true;
+      useActiveEquipSlot();
+      if (game.firstPersonView && typeof document !== "undefined" && document.pointerLockElement !== canvas && canvas.requestPointerLock) {
+        try {
+          const plRes = canvas.requestPointerLock();
+          if (plRes && typeof plRes.catch === "function") plRes.catch(() => {});
+        } catch (_) {}
+      }
+      return;
+    }
+    // Right-Click with CS Firearm Equipped -> Quick-Tap Toggles AWP Scope / Tactical ADS (Drag still orbits/looks!)
+    if (e.button === 2 && pCsDown && pCsDown.equippedGunId && !pCsDown.inMobilityCar && !overBottomHud) {
+      e.preventDefault();
+      if (typeof document !== "undefined" && document.pointerLockElement === canvas) {
+        toggleCsScope();
+        return;
+      }
+      game._rmbDownTime = performance.now();
+      game._rmbStartMx = mx;
+      game._rmbStartMy = my;
+      game.orbitDragging = true;
+      game.orbitStartMx = mx;
+      game.orbitStartMy = my;
+      return;
+    }
     // Right-Click Drag OR Alt+Left-Drag in Three.js 3D Mode -> Smoothly Orbit 3D Camera Around City!
     if ((e.button === 2 || (e.button === 0 && e.altKey)) && isThree3DActive()) {
       e.preventDefault();
@@ -627,29 +722,14 @@
       if (canvas.style) canvas.style.cursor = "grabbing";
       return;
     }
-    // Skip interactive HUD pills (zoom, orbit, recenter, minimap header toggle)
-    if (game._orbitHudRects && isThree3DActive()) {
-      const or = game._orbitHudRects;
-      for (const key of ["left", "reset", "right"]) {
-        const b = or[key];
-        if (b && mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h) return;
-      }
-    }
-    if (game._zoomHudRects) {
-      const zr = game._zoomHudRects;
-      for (const key of ["minus", "reset", "plus", "recenter"]) {
-        const b = zr[key];
-        if (b && mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h) return;
-      }
-    }
+    if (overBottomHud) return;
     // Minimap Click/Drag -> Jump & Pan Camera Across the Entire Open World!
-    const mmWorld = mapMinimapPointToWorld(mx, my);
-    if (mmWorld) {
+    if (mmWorldCheck) {
       game.mapPanMinimapDrag = true;
       game.mapPanMoved = true;
       game.mapPanReturning = false;
       game.clickMoveTarget = null;
-      const cl = clampMapPan(mmWorld.wx - game.player.x, mmWorld.wz - game.player.z);
+      const cl = clampMapPan(mmWorldCheck.wx - game.player.x, mmWorldCheck.wz - game.player.z);
       game.mapPanX = cl.x;
       game.mapPanZ = cl.z;
       if (canvas.style) canvas.style.cursor = "grabbing";
@@ -676,12 +756,37 @@
     game.mouse.screenY = my;
     game.mouse.active = true;
 
+    // Counter-Strike 1st-Person Pointer Lock 1:1 Precision Mouse Aim (Automatic Scope Sensitivity Scaling!)
+    if (typeof document !== "undefined" && document.pointerLockElement === canvas && game.mode === "street" && game.firstPersonView && game.player) {
+      const pPl = game.player;
+      const scSens = pPl.equippedGunId === "awp" && pPl.scopeLevel === 2 ? 0.24 : pPl.scopeLevel > 0 ? 0.44 : 1.0;
+      const mdx = e.movementX || 0;
+      const mdy = e.movementY || 0;
+      if (pPl.inMobilityCar || pPl.ridingTramId || game.activeSkiLiftRide) {
+        pPl.fpLookYawOffset = Math.max(-1.65, Math.min(1.65, (pPl.fpLookYawOffset || 0) + mdx * 0.0028 * scSens));
+      } else {
+        pPl.fpYaw = (typeof pPl.fpYaw === "number" ? pPl.fpYaw : 0) + mdx * 0.0028 * scSens;
+      }
+      pPl.fpPitch = Math.max(-0.56, Math.min(0.72, (pPl.fpPitch || 0) - mdy * 0.0024 * scSens));
+      return;
+    }
+
     if (game.orbitDragging && isThree3DActive() && ThreeEngine) {
       const dx = mx - (game.orbitStartMx || mx);
       const dy = my - (game.orbitStartMy || my);
       game.orbitStartMx = mx;
       game.orbitStartMy = my;
-      ThreeEngine.orbitBy(-dx * 0.0065, dy * 0.0042);
+      if (game.firstPersonView && game.player) {
+        const p = game.player;
+        if (p.inMobilityCar || p.ridingTramId || game.activeSkiLiftRide) {
+          p.fpLookYawOffset = Math.max(-1.65, Math.min(1.65, (p.fpLookYawOffset || 0) + dx * 0.0062));
+        } else {
+          p.fpYaw = (typeof p.fpYaw === "number" ? p.fpYaw : 0) + dx * 0.0062;
+        }
+        p.fpPitch = Math.max(-0.56, Math.min(0.72, (p.fpPitch || 0) - dy * 0.0046));
+      } else {
+        ThreeEngine.orbitBy(-dx * 0.0065, dy * 0.0042);
+      }
       return;
     }
 
@@ -705,6 +810,20 @@
         if (canvas.style) canvas.style.cursor = "grabbing";
       }
       if (game.mapPanMoved) {
+        if (game.firstPersonView && game.player) {
+          const p = game.player;
+          const ldx = mx - (game._fpDragLastMx !== undefined ? game._fpDragLastMx : game.mapPanStartMx);
+          const ldy = my - (game._fpDragLastMy !== undefined ? game._fpDragLastMy : game.mapPanStartMy);
+          game._fpDragLastMx = mx;
+          game._fpDragLastMy = my;
+          if (p.inMobilityCar || p.ridingTramId || game.activeSkiLiftRide) {
+            p.fpLookYawOffset = Math.max(-1.65, Math.min(1.65, (p.fpLookYawOffset || 0) + ldx * 0.0058));
+          } else {
+            p.fpYaw = (typeof p.fpYaw === "number" ? p.fpYaw : 0) + ldx * 0.0058;
+          }
+          p.fpPitch = Math.max(-0.56, Math.min(0.72, (p.fpPitch || 0) - ldy * 0.0044));
+          return;
+        }
         const curZ = typeof game.cameraZoom === "number" ? Math.max(0.36, Math.min(2.1, game.cameraZoom)) : 1.0;
         const sZmx = VIEW_W * 0.5 + (game.mapPanStartMx - VIEW_W * 0.5) / curZ;
         const sZmy = VIEW_H * 0.5 + (game.mapPanStartMy - VIEW_H * 0.5) / curZ;
@@ -737,14 +856,27 @@
     }
   });
 
-  function endMapPanDrag() {
+  function endMapPanDrag(e) {
     if (!game) return;
+    if (game.mouse) game.mouse.leftDown = false;
+    // Quick Right-Click tap with CS Firearm equipped -> Toggle AWP Scope / Tactical ADS!
+    if (
+      e && e.button === 2 && game._rmbDownTime &&
+      (performance.now() - game._rmbDownTime) < 320 &&
+      Math.hypot((game.mouse.screenX || 0) - (game._rmbStartMx || 0), (game.mouse.screenY || 0) - (game._rmbStartMy || 0)) <= 7 &&
+      game.mode === "street" && game.player && game.player.equippedGunId && !game.player.inMobilityCar
+    ) {
+      toggleCsScope();
+    }
+    game._rmbDownTime = 0;
     if (game.mapPanMoved || game.mapPanMinimapDrag || game.orbitDragging) {
       game._suppressNextClick = true;
     }
     game.orbitDragging = false;
     game.mapPanDragging = false;
     game.mapPanMinimapDrag = false;
+    game._fpDragLastMx = undefined;
+    game._fpDragLastMy = undefined;
     game.mapPanMoved = false;
     if (canvas && canvas.style) canvas.style.cursor = "";
   }
@@ -947,6 +1079,12 @@
         for (const ob of ur.specialOpButtons || []) {
           if (mx >= ob.x && mx <= ob.x + ob.w && my >= ob.y && my <= ob.y + ob.h) {
             if (game.story) game.story.trackedMissionId = ob.opId;
+            if ((ob.targetZoneId === 8 || ob.targetZoneId === 144) && game.player) {
+              game.player.skiGear = true; game.player.onSkis = true;
+            }
+            if (ob.targetZoneId === 9 && game.player) {
+              game.player.paraglideGear = true;
+            }
             if (typeof ob.targetZoneId === "number" && ZONES[ob.targetZoneId] && game.zoneIndex !== ob.targetZoneId) {
               startSceneTransition({
                 targetZoneId: ob.targetZoneId,
@@ -960,6 +1098,18 @@
               syncHeaderButtonStates();
             }
             audio.sfxConfirm();
+            return;
+          }
+        }
+        if (ur.passportBtn && mx >= ur.passportBtn.x && mx <= ur.passportBtn.x + ur.passportBtn.w && my >= ur.passportBtn.y && my <= ur.passportBtn.y + ur.passportBtn.h) {
+          game.mode = "cantons";
+          syncHeaderButtonStates();
+          audio.sfxCursor();
+          return;
+        }
+        for (const cb of ur.challengeButtons || []) {
+          if (mx >= cb.x && mx <= cb.x + cb.w && my >= cb.y && my <= cb.y + cb.h) {
+            launchLifestyleChallenge(cb.challengeId, cb.launchKind);
             return;
           }
         }
@@ -1018,6 +1168,26 @@
     }
 
     if (game.mode === "cantons") {
+      const pRects = (window.ZCR && window.ZCR._worldPassportRects) || [];
+      for (const r of pRects) {
+        if (mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h) {
+          if (game.story) game.story.trackedMissionId = `country_${r.country}`;
+          if (typeof r.primaryZoneId === "number" && ZONES[r.primaryZoneId] && game.zoneIndex !== r.primaryZoneId) {
+            startSceneTransition({
+              targetZoneId: r.primaryZoneId,
+              spawnX: 420,
+              verticalLevel: 0,
+              speakArrival: true,
+              kind: "flight"
+            });
+          } else {
+            game.mode = "street";
+            syncHeaderButtonStates();
+          }
+          audio.sfxConfirm();
+          return;
+        }
+      }
       game.mode = "street";
       syncHeaderButtonStates();
       audio.sfxCursor();
@@ -1064,31 +1234,44 @@
         game._suppressNextClick = false;
         return;
       }
+      // Clickable Universal 1st-Person / 3rd-Person View Toggle Pill (Works Everywhere: Foot, Bike, Car, Tram, Underpass, Rooftop & Arenas!)
+      if (game._fpDriveHudRect && game.player) {
+        const fpr = game._fpDriveHudRect;
+        if (mx >= fpr.x && mx <= fpr.x + fpr.w && my >= fpr.y && my <= fpr.y + fpr.h) {
+          toggleFirstPersonView();
+          return;
+        }
+      }
       // Clickable 3D Angle & Street-Level Pitch Controls Pill (Bottom-Left Right Beside Zoom Bar: [⟲] [3D 45°] [⟳] [▲] [▼]!)
       if (game._orbitHudRects && isThree3DActive() && ThreeEngine) {
         const or = game._orbitHudRects;
         if (mx >= or.left.x && mx <= or.left.x + or.left.w && my >= or.left.y && my <= or.left.y + or.left.h) {
-          ThreeEngine.orbitBy(-Math.PI / 12, 0);
+          if (game.firstPersonView && game.player) game.player.fpYaw = (game.player.fpYaw || 0) - Math.PI / 8;
+          else ThreeEngine.orbitBy(-Math.PI / 12, 0);
           audio.sfxCursor();
           return;
         }
         if (mx >= or.reset.x && mx <= or.reset.x + or.reset.w && my >= or.reset.y && my <= or.reset.y + or.reset.h) {
-          ThreeEngine.resetOrbit();
+          if (game.firstPersonView && game.player) { game.player.fpPitch = 0; game.player.fpLookYawOffset = 0; }
+          else ThreeEngine.resetOrbit();
           audio.sfxCursor();
           return;
         }
         if (mx >= or.right.x && mx <= or.right.x + or.right.w && my >= or.right.y && my <= or.right.y + or.right.h) {
-          ThreeEngine.orbitBy(Math.PI / 12, 0);
+          if (game.firstPersonView && game.player) game.player.fpYaw = (game.player.fpYaw || 0) + Math.PI / 8;
+          else ThreeEngine.orbitBy(Math.PI / 12, 0);
           audio.sfxCursor();
           return;
         }
         if (or.pitchUp && mx >= or.pitchUp.x && mx <= or.pitchUp.x + or.pitchUp.w && my >= or.pitchUp.y && my <= or.pitchUp.y + or.pitchUp.h) {
-          ThreeEngine.orbitBy(0, 0.14);
+          if (game.firstPersonView && game.player) game.player.fpPitch = Math.min(0.72, (game.player.fpPitch || 0) + 0.14);
+          else ThreeEngine.orbitBy(0, 0.14);
           audio.sfxCursor();
           return;
         }
         if (or.pitchDown && mx >= or.pitchDown.x && mx <= or.pitchDown.x + or.pitchDown.w && my >= or.pitchDown.y && my <= or.pitchDown.y + or.pitchDown.h) {
-          ThreeEngine.orbitBy(0, -0.14);
+          if (game.firstPersonView && game.player) game.player.fpPitch = Math.max(-0.56, (game.player.fpPitch || 0) - 0.14);
+          else ThreeEngine.orbitBy(0, -0.14);
           audio.sfxCursor();
           return;
         }
@@ -1192,9 +1375,10 @@
         performPlayerAttack("punch", clickWorld.wz);
         return;
       }
-      // Single Left-Click on Map Ground -> Smooth Click-to-Move Hero Navigation (Never Interferes with Minimap/HUD/Skill Target!)
+      // Single Left-Click on Map Ground -> Smooth Click-to-Move Hero Navigation (Never Interferes with Minimap/HUD/Skill Target or 1st-Person View!)
       if (
         game.player &&
+        !game.firstPersonView &&
         my > 128 &&
         !game.skillTarget &&
         !game.openWorldRegaFlight &&
@@ -1290,6 +1474,27 @@
             }
           }
         }
+      }
+      return;
+    }
+
+    if (game.mode === "sports_select" && game.sportsSelectState) {
+      if (my >= 210 && my <= 490) {
+        if (mx >= 225 && mx <= 615) {
+          game.sportsSelectState = null;
+          startBasketballEvent();
+          return;
+        }
+        if (mx >= 665 && mx <= 1055) {
+          game.sportsSelectState = null;
+          startFootballEvent();
+          return;
+        }
+      }
+      if (mx < 180 || mx > 1100 || my < 120 || my > 580) {
+        game.sportsSelectState = null;
+        game.mode = "street";
+        audio.sfxCursor();
       }
       return;
     }
@@ -1395,6 +1600,15 @@
     openWorldRailTrip: null,
     activeSkiLiftRide: null,
     slalomCleared: {},
+    bulletTracers: [],
+    csGrenades: [],
+    csKillFeed: [],
+    csHitmarker: { timer: 0, isHeadshot: false },
+    _equipHudRects: null,
+    scubaState: null,
+    basketballState: null,
+    footballState: null,
+    sportsSelectState: null,
     slalomResetTimer: 0,
     lastSkiValleyHostId: null,
     lastTahoeHostId: null,
@@ -1638,7 +1852,35 @@
       parkedMicro: null,
       inMobilityCar: false,
       mobilityAxis: "x",
-      parkedMobility: null
+      parkedMobility: null,
+      rentedCarBayKey: null,
+      // 装备栏 (6-Slot Interactive Equipment Hotbar) & Counter-Strike Combat State!
+      equipBar: [null, null, { kind: "cs", id: "knife" }, null, null, null],
+      activeEquipSlot: 5,
+      lastEquipSlot: 2,
+      ownedCsGuns: {},
+      ownedStreetTools: ["knife"],
+      equippedGunId: null,
+      equippedToolId: null,
+      kevlar: 0,
+      gunFireCd: 0,
+      gunReloadTimer: 0,
+      gunReloadMax: 0,
+      gunRecoilKick: 0,
+      gunSpreadBloom: 0,
+      gunMuzzleTimer: 0,
+      gunShellTimer: 0,
+      scopeLevel: 0,
+      aimYaw: 0,
+      fpRecoilRecover: 0,
+      // Luxury Fashion Wardrobe, River Rafting ("Limmatböötle"), GTA Skiing & Scuba State!
+      outfitId: null,
+      ownedOutfits: [],
+      riverCraft: null,
+      raftHeading: 0,
+      skiHeading: 0,
+      skiLean: 0,
+      isScubaDiving: false
     };
     applyHeroToPlayer(p, heroId, true);
     return p;
@@ -2008,12 +2250,109 @@
 
   function gainCombatXP(amount) {
     const p = game.player;
-    const boosted = Math.max(1, Math.round(amount * (p.jobXpGainMult || 1)));
+    const wellFedMult = (p && (p.wellFedTimer || 0) > 0) ? 1.15 : 1.0;
+    const boosted = Math.max(1, Math.round(amount * (p.jobXpGainMult || 1) * wellFedMult));
     p.xp += boosted;
     while (p.xp >= p.xpNext) {
       p.xp -= p.xpNext;
       grantPlayerLevelUp(1);
     }
+  }
+
+  // --- 🌟 UNIFIED LIFESTYLE, SPORTS & ADVENTURE CHALLENGE PROGRESS & 1-CLICK LAUNCHER ---
+  function recordLifestyleProgress(statKey, delta = 1) {
+    if (!game.story || !game.player) return;
+    if (!game.story.challenges) {
+      game.story.challenges = { scubaChests: 0, raftDist: 0, basketballWins: 0, footballWins: 0, mealsEaten: 0, outfitsBought: 0, gunKills: 0, completed: {} };
+    }
+    const chMap = game.story.challenges;
+    if (statKey !== "foxStep") {
+      chMap[statKey] = (chMap[statKey] || 0) + delta;
+    }
+    const list = (window.ZCR && window.ZCR.LIFESTYLE_CHALLENGES) || [];
+    const p = game.player;
+    for (const ch of list) {
+      if (ch.statKey !== statKey) continue;
+      if (chMap.completed && chMap.completed[ch.id]) continue;
+      const cur = statKey === "foxStep" ? (game.story.foxStep || 0) : Math.floor(chMap[statKey] || 0);
+      if (cur >= ch.target) {
+        chMap.completed[ch.id] = true;
+        if (ch.rewardChf) p.chf += ch.rewardChf;
+        if (ch.rewardLevels) grantPlayerLevelUp(ch.rewardLevels);
+        if (ch.id === "ch_scuba") { p.maxMp += 10; p.mp = p.maxMp; }
+        else if (ch.id === "ch_raft") { p.stats.agility += 5; }
+        else if (ch.id === "ch_basketball") { p.stats.punch += 6; }
+        else if (ch.id === "ch_football") { p.stats.kick += 6; }
+        else if (ch.id === "ch_gourmet") { p.maxHp += 20; p.maxMp += 20; p.hp = p.maxHp; p.mp = p.maxMp; }
+        else if (ch.id === "ch_fashion") { p.stats.defense += 6; }
+        else if (ch.id === "ch_gunplay") { p.stats.weapon += 6; }
+        if (audio && audio.sfxMissionComplete) audio.sfxMissionComplete();
+        addFloatText(
+          `🏆 ${ch.icon} ${locText(ch.title)} COMPLETE! ${ch.rewardLabel}`,
+          VIEW_W * 0.5,
+          164,
+          "#4ade80"
+        );
+      }
+    }
+  }
+
+  function launchLifestyleChallenge(challengeId, launchKind) {
+    if (game.story && challengeId) game.story.trackedMissionId = challengeId;
+    const z = ZONES[game.zoneIndex];
+    const ctry = String((z && z.country) || "CH").toUpperCase();
+    audio.sfxConfirm();
+    if (launchKind === "basketball") {
+      game.mode = "street"; syncHeaderButtonStates(); startBasketballEvent(); return;
+    }
+    if (launchKind === "football") {
+      game.mode = "street"; syncHeaderButtonStates(); startFootballEvent(); return;
+    }
+    if (launchKind === "restaurant") {
+      const rId = ctry === "CH" ? "ch_restaurant_kronenhalle" : ctry === "US" ? "us_restaurant_bistro" : ctry === "CN" ? "cn_restaurant_benbang" : ctry === "JP" ? "jp_restaurant_izakaya" : "eu_restaurant_brasserie";
+      enterShop(rId); return;
+    }
+    if (launchKind === "boutique") {
+      enterShop(game.zoneIndex === 1 ? "bahnhof_couture" : "global_fashion_boutique"); return;
+    }
+    if (launchKind === "gunshop") {
+      const legal = window.ZCR && window.ZCR.isGunShopLegalCountry && window.ZCR.isGunShopLegalCountry(ctry);
+      if (legal) {
+        const gId = ctry === "US" ? "us_gun_shop" : ctry === "CH" ? "ch_gun_shop" : ctry === "CA" ? "ca_gun_shop" : "eu_gun_shop";
+        enterShop(gId);
+      } else {
+        startSceneTransition({ targetZoneId: 1, spawnX: 420, verticalLevel: 0, speakArrival: true, kind: "deploy" });
+        addFloatText("✈️ FLEW TO ZÜRICH (LEGAL ARMORY COUNTRY) — ENTER GUN SHOP [E]!", VIEW_W * 0.5, 178, "#fde047");
+      }
+      return;
+    }
+    if (launchKind === "scuba") {
+      game.mode = "street"; syncHeaderButtonStates();
+      if (!startScubaDive()) {
+        startSceneTransition({
+          targetZoneId: 158, spawnX: 420, verticalLevel: 0, speakArrival: false, kind: "flight",
+          onArrive: () => startScubaDive()
+        });
+      }
+      return;
+    }
+    if (launchKind === "raft") {
+      game.mode = "street"; syncHeaderButtonStates();
+      if (!toggleRiverRafting(true)) {
+        startSceneTransition({
+          targetZoneId: 3, spawnX: 620, verticalLevel: 0, speakArrival: false, kind: "deploy",
+          onArrive: () => toggleRiverRafting(true)
+        });
+      }
+      return;
+    }
+    if (launchKind === "foxtrail") {
+      const fStep = (game.story && game.story.foxStep) || 0;
+      const targetFox = fStep === 0 ? 28 : fStep === 1 ? 29 : 30;
+      startSceneTransition({ targetZoneId: targetFox, spawnX: 420, verticalLevel: 0, speakArrival: true, kind: "deploy" });
+      return;
+    }
+    game.mode = "street"; syncHeaderButtonStates();
   }
 
   function advanceStoryChapter(nextChap, rewardChf = 0, rewardLevels = 0) {
@@ -2334,7 +2673,10 @@
       skillBadge = "💫";
     }
 
-    const startY = isPara ? 78 + Math.random() * 30 : isHydro ? 68 + Math.random() * 14 : tpl.isAerial ? tpl.hoverY || 74 : 0;
+    const realInWater = game.openWorldMode && !isSpecialArenaOpenWorld() && isOpenWorldWater
+      ? isOpenWorldWater(x, z, ZONES, 0)
+      : Boolean(inWater || tpl.inWaterOnly);
+    const startY = isPara ? 78 + Math.random() * 30 : (isHydro && realInWater) ? 26 + Math.random() * 8 : tpl.isAerial ? tpl.hoverY || 74 : 0;
 
     return {
       id: uidCounter++,
@@ -2447,7 +2789,7 @@
       onSkis: Boolean(tpl.onSkis),
       isParagliding: isPara,
       isHydroflying: isHydro,
-      inWater: Boolean(inWater || tpl.inWaterOnly),
+      inWater: realInWater,
       weapon: null,
       invulnTimer: 0,
       blinkHide: false
@@ -2678,13 +3020,13 @@
     const isWaterSquad = Boolean(pureTpl.inWaterOnly && zone.hasSwimmableLake);
 
     const isAirportDistrict = Boolean(isAirportDistrictCell && isAirportDistrictCell(dist, zone));
-    // 6 Pure Single-Type Street Patrol Spots Distributed Cleanly on Plazas, Sidewalks & Outer Lanes (Clear of Tram Tracks, Bus Lanes & Encapsulated Airport Runways!)
+    // 6 Pure Single-Type Street Patrol Spots Distributed Cleanly on Plazas, Sidewalks & Outer Lanes (Clear of Tram Tracks, Bus Lanes, Dry Bridges & Encapsulated Airport Runways!)
     const streetSpots = isWaterSquad
       ? [
-          [dist.ox + 280, dist.oz + 770],
-          [dist.ox + 540, dist.oz + 830],
-          [dist.ox + 820, dist.oz + 780],
-          [dist.ox + 1040, dist.oz + 860]
+          [dist.ox + 95, dist.oz + 815],
+          [dist.ox + 318, dist.oz + 870],
+          [dist.ox + 960, dist.oz + 820],
+          [dist.ox + 1145, dist.oz + 885]
         ]
       : isAirportDistrict
       ? [
@@ -2751,6 +3093,35 @@
         bFoe.openWorldDistrictKey = dKey;
         bFoe.openWorldDistrictId = dist.zoneId;
         game.enemies.push(bFoe);
+      }
+    }
+
+    // Spawn 2 authentic pickable street tools on dry city sidewalks so players can pick up tools directly into 装备栏 [7]!
+    if (!isWaterSquad && !isAirportDistrict && Array.isArray(game.groundWeapons)) {
+      const alreadyHere = game.groundWeapons.filter((gw) => gw && gw.openWorldDistrictKey === dKey).length;
+      if (alreadyHere === 0 && game.groundWeapons.length < 14) {
+        const toolPool = ["baseball_bat", "steel_pipe", "crowbar", "katana_tool", "cowbell", "toblerone", "skipole"];
+        const seedIdx = Math.abs((dist.col * 7 + dist.row * 13 + dist.zoneId) | 0);
+        const spots = [
+          [dist.ox + 330, dist.oz + 455],
+          [dist.ox + 895, dist.oz + 662]
+        ];
+        spots.forEach(([tx, tz], ti) => {
+          const toolId = toolPool[(seedIdx + ti * 3) % toolPool.length];
+          let gx = tx, gz = tz;
+          if (resolveOpenWorldBuildingCollision) {
+            const r = resolveOpenWorldBuildingCollision(gx, gz, gx, gz, ZONES, 20);
+            gx = r.x; gz = r.z;
+          }
+          game.groundWeapons.push({
+            id: uidCounter++,
+            type: toolId,
+            x: gx,
+            z: gz,
+            roadWy: 0,
+            openWorldDistrictKey: dKey
+          });
+        });
       }
     }
   }
@@ -2828,6 +3199,7 @@
     p.hiddenInTram = false;
     p.inMobilityCar = false;
     p.parkedMobility = null;
+    p.rentedCarBayKey = null;
     game.pedestrians = [];
     game.civVehicles = [];
     game.dodgeGhosts = [];
@@ -3117,7 +3489,18 @@
             y: 118,
             passed: false
           }))
+        : zone.isParaglideZone
+        ? [0, 1, 2, 3, 4, 5].map((idx) => ({
+            id: `para_ring_${idx}`,
+            x: (zone.cliffLaunchX || 740) + 240 + idx * 270,
+            z: 490 + ((idx % 3) * 68),
+            y: 44 + (idx % 2) * 34,
+            passed: false
+          }))
         : [];
+    // Bulletproof Arena Gear: Free rental Paraglider Wing on First Cliff (Zone 9) & Free Ski Gear on Alpine Ski Resorts so players never hit soft-locks!
+    if (zone.isParaglideZone && p) p.paraglideGear = true;
+    if (zone.isSkiZone && p) p.skiGear = true;
     game.sunOrbs = [];
     game.sunEnergy = 100;
     game.sunSpawnTimer = 140;
@@ -4186,6 +4569,12 @@
         res = { x: res.x, z: dAirLoot.oz + 518 };
         bouncedX = true;
       }
+    }
+    // Never drop foot-unreachable loot onto a Vehicle-Only Highway / Expressway Ramp!
+    if (!isSpecialArenaOpenWorld() && resolveVehicleOnlyHighwayCollision && isVehicleOnlyHighwayAt && isVehicleOnlyHighwayAt(res.x, res.z, 0, 12)) {
+      const safeLootHw = resolveVehicleOnlyHighwayCollision(safeOrigin.x, safeOrigin.z, res.x, res.z, 0, 12);
+      res = { x: safeLootHw.x, z: safeLootHw.z };
+      bouncedX = true;
     }
     return { x: res.x, z: res.z, bouncedX };
   }
@@ -5396,7 +5785,7 @@
       return null;
     }
     if (p.parkedMobility && Math.hypot(p.x - p.parkedMobility.x, p.z - p.parkedMobility.z) <= 135) {
-      return { x: p.parkedMobility.x, z: p.parkedMobility.z, isParked: true };
+      return { x: p.parkedMobility.x, z: p.parkedMobility.z, bayKey: p.parkedMobility.bayKey || null, isParked: true };
     }
     const dist = (getExactCityCellAt && getExactCityCellAt(p.x, p.z)) || (getDistrictAt && getDistrictAt(p.x, p.z));
     if (!dist) return null;
@@ -5404,38 +5793,154 @@
     if (isPedestrianTramBoulevard && isPedestrianTramBoulevard(zObj)) return null;
     const isShAirDist = Boolean(dist.subDistrict && dist.subDistrict.isAirport);
     const mbX = dist.ox + (isShAirDist ? 1090 : OPEN_WORLD_MOBILITY_OX || 1142);
-    const mbZ = dist.oz + (isShAirDist ? 704 : OPEN_WORLD_MOBILITY_OZ || 294);
-    if (Math.hypot(p.x - mbX, p.z - mbZ) <= 122) {
-      return { x: mbX, z: mbZ, zoneId: dist.zoneId, isParked: false };
+    const mbZ = dist.oz + (OPEN_WORLD_MOBILITY_OZ || 294);
+    if (Math.hypot(p.x - mbX, p.z - mbZ) <= 128) {
+      const bayKey = `${dist.col}_${dist.row}`;
+      const isEmptyBay = Boolean(p.parkedMobility && p.parkedMobility.bayKey === bayKey);
+      return { x: mbX, z: mbZ, zoneId: dist.zoneId, bayKey, isEmptyBay, isParked: false };
     }
     return null;
   }
+
+  // Universal First-Person View Toggle — Works Everywhere (On Foot, PubliBike, E-Scooter, Car Cockpit, Tram/Train/Bus, Tank, Jet, Ski, Swim, B1 Underpass, 2F Rooftop & Special Arenas!)
+  function toggleFirstPersonView() {
+    const p = game.player;
+    if (!p || game.mode !== "street") return false;
+    game.firstPersonView = !game.firstPersonView;
+    game.firstPersonDrive = Boolean(game.firstPersonView && p.inMobilityCar);
+    game.clickMoveTarget = null;
+    if (game.firstPersonView) {
+      const initYaw = p.inMobilityCar
+        ? (typeof p.carHeading === "number" && Number.isFinite(p.carHeading)
+            ? p.carHeading
+            : (p.mobilityAxis === "z" ? (p.facing >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5) : (p.facing >= 0 ? 0 : Math.PI)))
+        : (typeof p.fpYaw === "number" && Number.isFinite(p.fpYaw)
+            ? p.fpYaw
+            : (p.facing >= 0 ? 0 : Math.PI));
+      p.fpYaw = initYaw;
+      p.fpPitch = 0;
+      p.fpLookYawOffset = 0;
+      if (p.inMobilityCar) {
+        p.carHeading = initYaw;
+        p.carSpeed = Math.hypot(p.vx || 0, p.vz || 0);
+        p.carSteer = 0;
+      }
+      audio.sfxCursor();
+      addFloatText(
+        p.inMobilityCar
+          ? locText({
+              en: "👁️ 1ST-PERSON COCKPIT • [W/S] GAS • [A/D] STEER • [V] 3RD",
+              de: "👁️ COCKPIT • [W/S] GAS • [A/D] LENKEN • [V] 3RD",
+              zh: "👁️ 第一人称驾驶 • [W/S] 油门 • [A/D] 转向 • [V] 切回"
+            })
+          : locText({
+              en: "👁️ 1ST-PERSON FPS • [WASD] MOVE • MOUSE AIM • [V] 3RD",
+              de: "👁️ EGO-FPS • [WASD] LAUFEN • MAUS ZIELEN • [V] 3RD",
+              zh: "👁️ 第一人称射击视角 • [WASD] 移动 • 鼠标瞄准 • [V] 切回"
+            }),
+        VIEW_W / 2,
+        204,
+        "#38bdf8"
+      );
+    } else {
+      if (p.inMobilityCar && typeof p.carHeading === "number" && Number.isFinite(p.carHeading)) {
+        const cx = Math.cos(p.carHeading);
+        const cz = Math.sin(p.carHeading);
+        if (Math.abs(cx) >= Math.abs(cz)) {
+          p.mobilityAxis = "x";
+          p.facing = cx >= 0 ? 1 : -1;
+        } else {
+          p.mobilityAxis = "z";
+          p.facing = cz >= 0 ? 1 : -1;
+        }
+      } else if (typeof p.fpYaw === "number" && Number.isFinite(p.fpYaw)) {
+        p.facing = Math.cos(p.fpYaw) >= 0 ? 1 : -1;
+      }
+      p.carSteer = 0;
+      p.fpLookYawOffset = 0;
+      audio.sfxCursor();
+      addFloatText(
+        locText({
+          en: "🎥 3RD-PERSON VIEW ([V] FOR 1ST-PERSON VIEW ANYWHERE)",
+          de: "🎥 3RD-PERSON ANSICHT ([V] FÜR EGO-PERSPEKTIVE ÜBERALL)",
+          zh: "🎥 已切回第三人称视角（随时按 [V] 切换第一人称）"
+        }),
+        VIEW_W / 2,
+        166,
+        "#fde047"
+      );
+    }
+    return true;
+  }
+  const toggleFirstPersonDrive = toggleFirstPersonView;
 
   function toggleMobilityCarRental(fromStationOrFree = false) {
     const p = game.player;
     if (!p || game.mode !== "street" || (p.resurrectTimer || 0) > 0 || p.onLadder || p.inFighterJet || p.inWater) {
       return false;
     }
-    // 1. Currently driving a Mobility / Hijacked GTA Car -> Park & step out onto the street ([G])!
+    // 1. Currently driving your Mobility Car -> Park & step out onto the street ([G])!
     if (p.inMobilityCar) {
-      const gc = p.gtaCar;
+      // Strictly forbid exiting the car on foot while on a Vehicle-Only Highway / Expressway / Autobahn!
+      if (game.openWorldMode && !isSpecialArenaOpenWorld() && isVehicleOnlyHighwayAt) {
+        const exitStepZ = Math.min(getWorldMaxZ(), p.z + 28);
+        const hwHere =
+          isVehicleOnlyHighwayAt(p.x, p.z, p.roadLayer || 0, 8) ||
+          isVehicleOnlyHighwayAt(p.x, exitStepZ, p.roadLayer || 0, 8);
+        if (hwHere) {
+          audio.sfxError();
+          const hwCode = (hwHere.hw && hwHere.hw.code) || "HIGHWAY";
+          addFloatText(
+            locText({
+              en: `🛣️ CANNOT EXIT CAR ON ${hwCode} — DRIVE OFF TO A CITY STREET FIRST!`,
+              de: `🛣️ AUSSTEIGEN AUF ${hwCode} VERBOTEN — ERST AUSFAHRT NEHMEN!`,
+              zh: `🛣️ 禁止在 ${hwCode} 高速/高架上停车下车！请先驶出匝道进入市区！`
+            }),
+            VIEW_W / 2,
+            166,
+            "#fca5a5"
+          );
+          return false;
+        }
+      }
+      const msCur = p.mobilityStyle || null;
       p.parkedMobility = {
         x: p.x,
         z: p.z,
+        roadWy: p.roadWy || 0,
         axis: p.mobilityAxis || "x",
         dir: p.facing || 1,
-        angle: gc ? gc.angle : undefined,
-        kind: gc ? gc.kind : "sedan",
-        bodyCol: gc ? gc.bodyCol : "#dc2626",
-        plate: gc ? gc.plate : "ZH"
+        angle: typeof p.carHeading === "number" && Number.isFinite(p.carHeading) ? p.carHeading : undefined,
+        kind: "sedan",
+        bodyCol: (msCur && msCur.bodyCol) || "#dc2626",
+        plate: (msCur && msCur.plate) || "ZH",
+        country: (msCur && msCur.country) || "CH",
+        brand: (msCur && msCur.brand) || "MOBILITY",
+        isEV: msCur && typeof msCur.isEV === "boolean" ? msCur.isEV : true,
+        plateBg: msCur && msCur.plateBg,
+        plateFg: msCur && msCur.plateFg,
+        bayKey: p.rentedCarBayKey || null
       };
       p.inMobilityCar = false;
-      p.gtaCar = null;
+      p.rentedCarBayKey = null;
+      p._carPushBlocks = 0;
+      game.firstPersonDrive = false;
+      if (typeof p.carHeading === "number" && Number.isFinite(p.carHeading)) p.fpYaw = p.carHeading;
+      p.fpLookYawOffset = 0;
+      p.carSpeed = 0;
+      p.carSteer = 0;
+      p.carBoosting = false;
+      p.carBraking = false;
+      p.carDrifting = false;
+      p.carDriftAngle = 0;
+      p.carPitch = 0;
+      p.carRoll = 0;
       p.z = Math.min(getWorldMaxZ(), p.z + 28);
       p.vx = 0;
       p.vz = 0;
       p.state = "idle";
-      audio.sfxCursor();
+      if (audio.sfxCarDoor) audio.sfxCarDoor();
+      else audio.sfxCursor();
       addFloatText(
         locText({
           en: "🚗 MOBILITY CAR PARKED! ([G] or [E] TO RE-ENTER)",
@@ -5461,7 +5966,30 @@
       p.x = pm.x;
       p.z = pm.z;
       p.mobilityAxis = pm.axis || "x";
+      p.mobilityStyle = {
+        bodyCol: pm.bodyCol || "#dc2626",
+        plate: pm.plate || "ZH",
+        country: pm.country || "CH",
+        brand: pm.brand || "MOBILITY",
+        isEV: typeof pm.isEV === "boolean" ? pm.isEV : true,
+        plateBg: pm.plateBg,
+        plateFg: pm.plateFg
+      };
       p.facing = pm.dir || 1;
+      p.carHeading = typeof pm.angle === "number" ? pm.angle : (p.mobilityAxis === "z" ? (p.facing >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5) : (p.facing >= 0 ? 0 : Math.PI));
+      p.carSpeed = 0;
+      p.carSteer = 0;
+      p.carNitro = typeof p.carNitro === "number" ? Math.max(40, p.carNitro) : 100;
+      p.carGear = 1;
+      p.carBoosting = false;
+      p.carBraking = false;
+      p.carDrifting = false;
+      p.carDriftAngle = 0;
+      p.carPitch = 0;
+      p.carRoll = 0;
+      p.carWheelPhase = p.carWheelPhase || 0;
+      p.rentedCarBayKey = pm.bayKey || null;
+      p._carPushBlocks = 0;
       p.parkedMobility = null;
       p.microRide = null;
       p.microTimer = 0;
@@ -5472,13 +6000,14 @@
       p.onSkis = false;
       p.inMobilityCar = true;
       p.y = 0;
-      if (audio.sfxEasyRide) audio.sfxEasyRide();
+      if (audio.sfxCarDoor) audio.sfxCarDoor();
+      if (audio.sfxCarEngine) audio.sfxCarEngine();
       else audio.sfxCursor();
       addFloatText(
         locText({
-          en: "🚗 BACK IN MOBILITY DRIVER'S SEAT! DRIVE WITH [WASD] • [G] PARK",
-          de: "🚗 WIEDER AM STEUER! SELBST FAHREN [WASD] • [G] PARKEN",
-          zh: "🚗 已回到共享汽车驾驶座！[WASD] 自己驾驶 • [G] 停车"
+          en: "🚗 BACK IN DRIVER'S SEAT! [W/S] GAS/BRAKE • [A/D] STEER • [SHIFT] 🔥 NITRO • [SPACE] 💨 DRIFT • [V] VIEW",
+          de: "🚗 WIEDER AM STEUER! [W/S] GAS • [A/D] LENKEN • [SHIFT] 🔥 TURBO • [LEERTASTE] DRIFT • [V] SICHT",
+          zh: "🚗 已回到驾驶座！[W/S] 油门/刹车 • [A/D] 转向 • [SHIFT] 🔥 氮气加速 • [空格] 💨 漂移 • [V] 视角"
         }),
         VIEW_W / 2,
         166,
@@ -5489,6 +6018,20 @@
 
     // 3. Standing at a Street Mobility Bay (or Station Rental) -> Unlock & Self-Drive!
     const nearBay = findNearbyMobilityBay();
+    if (!fromStationOrFree && nearBay && nearBay.isEmptyBay) {
+      audio.sfxError();
+      addFloatText(
+        locText({
+          en: "🅿️ THIS BAY IS EMPTY — YOU ALREADY TOOK THIS CAR!",
+          de: "🅿️ DIESER PLATZ IST LEER — DU HAST DIESES AUTO BEREITS!",
+          zh: "🅿️ 此车位已空 —— 这辆共享汽车已经被你开走了！"
+        }),
+        VIEW_W / 2,
+        166,
+        "#fde047"
+      );
+      return false;
+    }
     if (!fromStationOrFree && !nearBay) {
       audio.sfxError();
       addFloatText(
@@ -5524,18 +6067,92 @@
     p.onSkis = false;
     p.inMobilityCar = true;
     p.mobilityAxis = "x";
+    // North-side car bay faces Westbound (-X) in Right-Hand Traffic countries (CH/EU/US/CN) and Eastbound (+X) in Left-Hand Traffic countries (UK/JP/HK/SG/AU/NZ/IE)!
+    const isLHTSpawn = Boolean(window.ZCR && window.ZCR.isLeftHandTrafficRegion && window.ZCR.isLeftHandTrafficRegion());
+    p.facing = isLHTSpawn ? 1 : -1;
+    p.carHeading = isLHTSpawn ? 0 : Math.PI;
+    p.carSpeed = 0;
+    p.carSteer = 0;
+    p.carNitro = 100;
+    p.carNitroLockout = false;
+    p.carGear = 1;
+    p.carBoosting = false;
+    p.carBraking = false;
+    p.carDrifting = false;
+    p.carDriftAngle = 0;
+    p.carPitch = 0;
+    p.carRoll = 0;
+    p.carWheelPhase = 0;
+    p._carPushBlocks = 0;
     p.y = 0;
+    const rentDistCell = (getExactCityCellAt && getExactCityCellAt(p.x, p.z)) || (getDistrictAt && getDistrictAt(p.x, p.z));
+    p.rentedCarBayKey = (nearBay && nearBay.bayKey) || (rentDistCell ? `${rentDistCell.col}_${rentDistCell.row}` : null);
+    const regRent = getOpenWorldRegionMeta ? getOpenWorldRegionMeta(p.x, p.z) : null;
+    const csRent = regRent && regRent.carShare ? regRent.carShare : null;
+    const rentZone = (rentDistCell && ZONES[rentDistCell.zoneId]) || ZONES[game.zoneIndex];
+    const wcRent = window.ZCR && window.ZCR.WORLD_CITY_CONFIGS && rentZone ? window.ZCR.WORLD_CITY_CONFIGS[rentZone.id] : null;
+    const yrdRent = window.ZCR && window.ZCR.getYrdActiveCityKey && (getOpenWorldRegion && getOpenWorldRegion() === "shanghai")
+      ? window.ZCR.getYrdActiveCityKey(p.x, p.z, rentDistCell)
+      : null;
+    const rentPlate = yrdRent === "HZ"
+      ? "浙AD"
+      : yrdRent === "NB"
+      ? "浙BD"
+      : wcRent
+      ? (wcRent.evPlate || wcRent.plate || wcRent.code || "EV")
+      : (isBayAreaOpenWorld && isBayAreaOpenWorld()
+        ? "CA"
+        : String((rentZone && rentZone.canton) || (rentDistCell && rentDistCell.code) || "ZH").slice(0, 2).toUpperCase());
+    const rentCountry = yrdRent
+      ? "CN"
+      : wcRent
+      ? String((rentZone && rentZone.country) || wcRent.regionTheme || "").toUpperCase()
+      : (isBayAreaOpenWorld && isBayAreaOpenWorld() ? "US" : "CH");
+    const rentBodyCol = csRent ? (csRent.wallCol === "#0f172a" ? (csRent.topCol || "#e2e8f0") : (csRent.wallCol || "#dc2626")) : "#dc2626";
+    p.mobilityStyle = {
+      bodyCol: rentBodyCol,
+      plate: rentPlate,
+      country: rentCountry,
+      isEV: true,
+      plateBg: yrdRent || (wcRent && wcRent.evPlate) ? "#16a34a" : (wcRent && wcRent.plateBg) || "#ffffff",
+      plateFg: yrdRent || (wcRent && wcRent.evPlate) ? "#ffffff" : (wcRent && wcRent.plateFg) || "#090d16",
+      brand: (csRent && csRent.brand) || "MOBILITY"
+    };
     if (nearBay && !fromStationOrFree) {
-      p.x = nearBay.x;
-      p.z = Math.min(getWorldMaxZ(), nearBay.z + 44);
+      // Pull cleanly out onto the open street lane beside the Mobility bay (never wedged on the narrow sidewalk next to the NE building wall!)
+      const thB = OPEN_WORLD_TILE_H || 1040;
+      const bayOz = Math.floor(nearBay.z / thB) * thB;
+      let spawnCarX = nearBay.x - 14;
+      let spawnCarZ = Math.min(getWorldMaxZ(), Math.max(nearBay.z + 52, bayOz + 356));
+      if (game.openWorldMode && resolveOpenWorldBuildingCollision) {
+        const scRes = resolveOpenWorldBuildingCollision(spawnCarX, Math.min(getWorldMaxZ(), bayOz + 552), spawnCarX, spawnCarZ, ZONES, 24);
+        spawnCarX = scRes.x;
+        spawnCarZ = scRes.z;
+      }
+      p.x = spawnCarX;
+      p.z = spawnCarZ;
     }
-    if (audio.sfxEasyRide) audio.sfxEasyRide();
+    // Gently clear loitering street enemies back from car doors & rear bumper so they never block the Chase Cam right on boarding!
+    if (Array.isArray(game.enemies)) {
+      for (const e of game.enemies) {
+        if (!e || e.state === "ko" || e.hp <= 0) continue;
+        const dEx = e.x - p.x, dEz = e.z - p.z;
+        const dEd = Math.hypot(dEx, dEz);
+        if (dEd < 125) {
+          const pushAng = dEd > 2 ? Math.atan2(dEz, dEx) : Math.PI * 0.5;
+          e.x += Math.cos(pushAng) * (130 - dEd);
+          e.z += Math.sin(pushAng) * (130 - dEd);
+        }
+      }
+    }
+    if (audio.sfxCarDoor) audio.sfxCarDoor();
+    if (audio.sfxCarEngine) audio.sfxCarEngine();
     else audio.sfxCursor();
     addFloatText(
       locText({
-        en: "🚗 MOBILITY CAR UNLOCKED! DRIVE YOURSELF [WASD] • [SPACE] HORN • [G] PARK",
-        de: "🚗 MOBILITY AUTO ENTSPERRT! SELBST FAHREN [WASD] • [G] PARKEN",
-        zh: "🚗 瑞士共享汽车已解锁！[WASD] 自己驾驶 • [空格] 鸣笛 • [G] 停车"
+        en: "🚗 CAR READY! [W/S] GAS/BRAKE • [A/D] STEER • [SHIFT] 🔥 TURBO NITRO • [SPACE] 💨 DRIFT • [V] 1ST PERSON",
+        de: "🚗 AUTO STARTKLAR! [W/S] GAS • [A/D] LENKEN • [SHIFT] 🔥 TURBO • [LEERTASTE] DRIFT • [V] EGO-SICHT",
+        zh: "🚗 汽车已启动！[W/S] 油门/刹车 • [A/D] 转向 • [SHIFT] 🔥 氮气加速 • [空格] 💨 手刹漂移 • [V] 第一人称"
       }),
       VIEW_W / 2,
       166,
@@ -5553,13 +6170,9 @@
       return false;
     }
 
-    // 0. Currently driving or standing next to a parked Car -> Park / Re-enter via [G]!
+    // 0. Currently driving or standing next to your parked Mobility Car -> Park / Re-enter via [G]!
     if (p.inMobilityCar || (!p.microRide && p.parkedMobility && Math.hypot(p.x - p.parkedMobility.x, p.z - p.parkedMobility.z) <= 165)) {
       return toggleMobilityCarRental(false);
-    }
-    // 0b. GTA CAR HIJACKING: Standing near ANY civilian car/SUV/van -> Commandeer it via [G]!
-    if (game.openWorldMode && window.ZCR && window.ZCR.WebAAAGTA && window.ZCR.WebAAAGTA.tryHijackNearbyCar) {
-      if (window.ZCR.WebAAAGTA.tryHijackNearbyCar(game, window.ZCR, audio, addFloatText)) return true;
     }
 
     // 1. Currently riding PubliBike or Swiss E-Scooter -> Hop off / Leave immediately ([G])!
@@ -5575,6 +6188,7 @@
         zoneId: game.zoneIndex,
         x: p.x,
         z: p.z,
+        roadWy: p.roadWy || 0,
         facing: p.facing
       };
       p.microRide = null;
@@ -5732,19 +6346,1813 @@
     return null;
   }
 
-  function findNearbyGroundWeapon() {
+  function findNearbyGroundWeapon(allowEquipped = false) {
     const p = game.player;
-    if (p.weapon || p.y > 12 || p.inWater || p.isParagliding) return null;
+    if (!p || (!allowEquipped && p.weapon) || p.y > 16 || p.inWater || p.isParagliding || p.inMobilityCar) return null;
     let best = null;
-    let bestDist = 66;
+    let bestDist = allowEquipped ? 82 : 66;
     for (const gw of game.groundWeapons) {
-      const d = Math.hypot(p.x - gw.x, (p.z - gw.z) * 1.3);
+      if (!gw) continue;
+      const d = Math.hypot(p.x - gw.x, (p.z - gw.z) * 1.2);
       if (d < bestDist) {
         bestDist = d;
         best = gw;
       }
     }
     return best;
+  }
+
+  // =========================================================================
+  // AAA COUNTER-STRIKE GUNPLAY, 装备栏 (6-SLOT EQUIPMENT BAR) & STREET TOOLS!
+  // =========================================================================
+  const CS_PRIMARY_IDS = ["ak47", "m4a1s", "awp", "mp5"];
+  const CS_SIDEARM_IDS = ["deagle", "glock18"];
+
+  function ensurePlayerEquipBar(p) {
+    if (!p) return;
+    if (!Array.isArray(p.equipBar) || p.equipBar.length !== 6) {
+      p.equipBar = [null, null, { kind: "cs", id: "knife" }, null, null, null];
+    }
+    if (!p.ownedCsGuns || typeof p.ownedCsGuns !== "object") p.ownedCsGuns = {};
+    if (!Array.isArray(p.ownedStreetTools) || p.ownedStreetTools.length === 0) p.ownedStreetTools = ["knife"];
+    if (typeof p.activeEquipSlot !== "number") p.activeEquipSlot = 5;
+    if (typeof p.lastEquipSlot !== "number") p.lastEquipSlot = 2;
+  }
+
+  function isFirearmCsSpec(csSpec) {
+    return Boolean(
+      csSpec && (
+        csSpec.slot === 0 || csSpec.slot === 1 ||
+        csSpec.category === "primary" || csSpec.category === "sidearm" ||
+        csSpec.category === "pistol" || csSpec.category === "smg" ||
+        csSpec.category === "rifle" || csSpec.category === "sniper"
+      )
+    );
+  }
+
+  function syncPlayerEquippedFlags(p) {
+    if (!p) return;
+    ensurePlayerEquipBar(p);
+    const slotItem = p.equipBar[p.activeEquipSlot];
+    if (!slotItem) {
+      p.equippedGunId = null;
+      p.equippedToolId = null;
+      if (p.weapon && WEAPON_TYPES[p.weapon] && p.activeEquipSlot === 5) p.weapon = null;
+      p.scopeLevel = 0;
+      return;
+    }
+    const csSpec = CS_WEAPONS && CS_WEAPONS[slotItem.id];
+    if (slotItem.kind === "cs" && isFirearmCsSpec(csSpec)) {
+      p.equippedGunId = csSpec.id;
+      p.equippedToolId = null;
+      p.weapon = null;
+    } else if (slotItem.kind === "cs" && csSpec) {
+      p.equippedGunId = null;
+      p.equippedToolId = csSpec.id;
+      p.weapon = null;
+      p.scopeLevel = 0;
+    } else if (slotItem.kind === "street_tool") {
+      p.equippedGunId = null;
+      p.equippedToolId = slotItem.id;
+      p.weapon = slotItem.id;
+      p.scopeLevel = 0;
+    }
+  }
+
+  function selectEquipSlot(slotIdx, allowCycle = true) {
+    const p = game.player;
+    if (!p || slotIdx < 0 || slotIdx > 5) return false;
+    ensurePlayerEquipBar(p);
+    // Cycle between multiple owned weapons/tools when tapping the already-active slot!
+    if (allowCycle && p.activeEquipSlot === slotIdx) {
+      if (slotIdx === 0) {
+        const ownedP = CS_PRIMARY_IDS.filter((id) => p.ownedCsGuns[id]);
+        if (ownedP.length > 1) {
+          const curId = p.equipBar[0] ? p.equipBar[0].id : ownedP[0];
+          const nextId = ownedP[(ownedP.indexOf(curId) + 1) % ownedP.length];
+          p.equipBar[0] = { kind: "cs", id: nextId };
+        }
+      } else if (slotIdx === 1) {
+        const ownedS = CS_SIDEARM_IDS.filter((id) => p.ownedCsGuns[id]);
+        if (ownedS.length > 1) {
+          const curId = p.equipBar[1] ? p.equipBar[1].id : ownedS[0];
+          const nextId = ownedS[(ownedS.indexOf(curId) + 1) % ownedS.length];
+          p.equipBar[1] = { kind: "cs", id: nextId };
+        }
+      } else if (slotIdx === 2 && p.ownedStreetTools.length > 1) {
+        const curId = p.equipBar[2] ? p.equipBar[2].id : "knife";
+        const nextId = p.ownedStreetTools[(p.ownedStreetTools.indexOf(curId) + 1) % p.ownedStreetTools.length];
+        p.equipBar[2] = nextId === "knife" ? { kind: "cs", id: "knife" } : { kind: "street_tool", id: nextId };
+      } else if (slotIdx === 4 && p.equipBar[4] && (p.equipBar[4].qty || 0) > 0) {
+        // Double-tap [9] Medkit -> Instant Field Heal!
+        return useCsMedkit();
+      }
+    }
+    if (slotIdx !== 5 && !p.equipBar[slotIdx]) {
+      audio.sfxError();
+      addFloatText(slotIdx <= 1 ? "🔒 BUY AT GUN SHOP (US/CH/CA/EU)" : "📦 SLOT EMPTY", VIEW_W * 0.5, VIEW_H - 135, "#94a3b8");
+      return false;
+    }
+    if (p.activeEquipSlot !== slotIdx) p.lastEquipSlot = p.activeEquipSlot;
+    p.activeEquipSlot = slotIdx;
+    p.gunReloadTimer = 0;
+    p.scopeLevel = 0;
+    syncPlayerEquippedFlags(p);
+    if (p.equippedGunId && audio.sfxGunReload) audio.sfxGunReload("end");
+    else audio.sfxCursor();
+    const sl = p.equipBar[slotIdx];
+    const lbl = !sl ? "✊ UNARMED / MARTIAL ARTS"
+      : (CS_WEAPONS && CS_WEAPONS[sl.id]) ? `${CS_WEAPONS[sl.id].icon} ${CS_WEAPONS[sl.id].name}`
+      : (WEAPON_TYPES[sl.id] ? `${WEAPON_TYPES[sl.id].icon || "🔧"} ${WEAPON_TYPES[sl.id].name}` : sl.id);
+    addFloatText(lbl, VIEW_W * 0.5, VIEW_H - 135, "#fde047");
+    return true;
+  }
+
+  function quickSwitchEquipSlot() {
+    const p = game.player;
+    if (!p) return false;
+    ensurePlayerEquipBar(p);
+    let target = p.lastEquipSlot;
+    if (target === p.activeEquipSlot || (target !== 5 && !p.equipBar[target])) {
+      target = p.equipBar[0] && p.activeEquipSlot !== 0 ? 0
+        : p.equipBar[1] && p.activeEquipSlot !== 1 ? 1
+        : p.activeEquipSlot !== 2 ? 2 : 5;
+    }
+    return selectEquipSlot(target, false);
+  }
+
+  function grantCsWeaponToPlayer(weaponId, autoEquip = true) {
+    const p = game.player;
+    const spec = CS_WEAPONS && CS_WEAPONS[weaponId];
+    if (!p || !spec) return false;
+    ensurePlayerEquipBar(p);
+    if (!p.ownedCsGuns[weaponId]) {
+      p.ownedCsGuns[weaponId] = { mag: spec.magSize, reserve: spec.maxReserve };
+    }
+    p.equipBar[spec.slot] = { kind: "cs", id: weaponId };
+    if (autoEquip) {
+      if (p.activeEquipSlot !== spec.slot) p.lastEquipSlot = p.activeEquipSlot;
+      p.activeEquipSlot = spec.slot;
+      p.gunReloadTimer = 0;
+      p.scopeLevel = 0;
+    }
+    syncPlayerEquippedFlags(p);
+    return true;
+  }
+
+  function grantCsToolToPlayer(toolId, qty = 1, autoEquip = false) {
+    const p = game.player;
+    const spec = CS_WEAPONS && CS_WEAPONS[toolId];
+    if (!p || !spec) return false;
+    ensurePlayerEquipBar(p);
+    const prevQty = (p.equipBar[spec.slot] && p.equipBar[spec.slot].qty) || 0;
+    const nextQty = Math.min(8, prevQty + qty);
+    p.equipBar[spec.slot] = { kind: "cs", id: toolId, qty: nextQty };
+    if (autoEquip) {
+      if (p.activeEquipSlot !== spec.slot) p.lastEquipSlot = p.activeEquipSlot;
+      p.activeEquipSlot = spec.slot;
+    }
+    syncPlayerEquippedFlags(p);
+    return true;
+  }
+
+  function pickupGroundToolIntoEquipBar(gw) {
+    const p = game.player;
+    if (!p || !gw) return false;
+    ensurePlayerEquipBar(p);
+    game.groundWeapons = game.groundWeapons.filter((w) => w && w.id !== gw.id);
+    if (gw.type === "ammo_pack") {
+      let refilled = 0;
+      for (const gid in p.ownedCsGuns) {
+        const sp = CS_WEAPONS && CS_WEAPONS[gid];
+        if (!sp) continue;
+        p.ownedCsGuns[gid].reserve = Math.min(sp.maxReserve, p.ownedCsGuns[gid].reserve + sp.magSize * 2);
+        refilled++;
+      }
+      if (audio.sfxGunReload) audio.sfxGunReload("end"); else audio.sfxCoin();
+      addFloatText(refilled > 0 ? "📦 +TACTICAL AMMO PACK!" : "📦 AMMO FOUND (+CHF 20)!", p.x - game.camX, p.z - (p.y || 0) - 96, "#fde047");
+      if (refilled === 0) p.chf += 20;
+      return true;
+    }
+    if (gw.type === "medkit_pack") {
+      grantCsToolToPlayer("medkit", 1, false);
+      audio.sfxBuyEat();
+      addFloatText("🩹 +1 MEDKIT -> 装备栏 [9]!", p.x - game.camX, p.z - (p.y || 0) - 96, "#4ade80");
+      return true;
+    }
+    if (!p.ownedStreetTools.includes(gw.type)) p.ownedStreetTools.push(gw.type);
+    p.equipBar[2] = { kind: "street_tool", id: gw.type };
+    if (p.activeEquipSlot !== 2) p.lastEquipSlot = p.activeEquipSlot;
+    p.activeEquipSlot = 2;
+    p.gunReloadTimer = 0;
+    p.scopeLevel = 0;
+    syncPlayerEquippedFlags(p);
+    audio.sfxCursor();
+    const wMeta = WEAPON_TYPES[gw.type] || { name: gw.type, icon: "🔧" };
+    addFloatText(`${wMeta.icon || "🔧"} ${wMeta.name} -> 装备栏 [7]!`, p.x - game.camX, p.z - (p.y || 0) - 98, "#38bdf8");
+    return true;
+  }
+
+  function startCsReload() {
+    const p = game.player;
+    if (!p || !p.equippedGunId || (p.gunReloadTimer || 0) > 0) return false;
+    const spec = CS_WEAPONS && CS_WEAPONS[p.equippedGunId];
+    const ammo = p.ownedCsGuns && p.ownedCsGuns[p.equippedGunId];
+    if (!spec || !ammo) return false;
+    if (ammo.mag >= spec.magSize) return false;
+    if (ammo.reserve <= 0) {
+      if (audio.sfxEmptyClick) audio.sfxEmptyClick();
+      addFloatText("❌ NO RESERVE AMMO! BUY AT GUN SHOP", VIEW_W * 0.5, VIEW_H - 135, "#f87171");
+      return false;
+    }
+    p.scopeLevel = 0;
+    p.gunReloadTimer = spec.reloadTicks || 75;
+    p.gunReloadMax = p.gunReloadTimer;
+    if (audio.sfxGunReload) audio.sfxGunReload("start");
+    return true;
+  }
+
+  function toggleCsScope() {
+    const p = game.player;
+    if (!p || !p.equippedGunId || (p.gunReloadTimer || 0) > 0) return false;
+    const spec = CS_WEAPONS && CS_WEAPONS[p.equippedGunId];
+    if (!spec) return false;
+    if (spec.hasScope) {
+      p.scopeLevel = ((p.scopeLevel || 0) + 1) % 3; // 0 -> 1 (2.5x) -> 2 (4.5x) -> 0
+    } else {
+      p.scopeLevel = (p.scopeLevel || 0) > 0 ? 0 : 1; // Tactical ADS zoom!
+    }
+    if (audio.sfxScopeZoom) audio.sfxScopeZoom();
+    return true;
+  }
+
+  function pushCsKillFeed(weaponIcon, weaponName, victimName, isHeadshot) {
+    if (!Array.isArray(game.csKillFeed)) game.csKillFeed = [];
+    const p = game.player;
+    const killerName = (p && p.heroNameObj && locText ? locText(p.heroNameObj) : (p && p.name)) || "HERO";
+    game.csKillFeed.unshift({
+      killer: String(killerName).toUpperCase(),
+      weapon: `${weaponIcon} ${weaponName}`,
+      victim: String(victimName || "HOSTILE").toUpperCase(),
+      isHeadshot: Boolean(isHeadshot),
+      life: 270,
+      maxLife: 270
+    });
+    if (game.csKillFeed.length > 5) game.csKillFeed.length = 5;
+  }
+
+  function fireEquippedCsWeapon() {
+    const p = game.player;
+    if (!p || !p.equippedGunId || game.mode !== "street") return false;
+    if ((p.gunReloadTimer || 0) > 0 || (p.gunFireCd || 0) > 0) return false;
+    const spec = CS_WEAPONS && CS_WEAPONS[p.equippedGunId];
+    const ammo = p.ownedCsGuns && p.ownedCsGuns[p.equippedGunId];
+    if (!spec || !ammo) return false;
+
+    if (ammo.mag <= 0) {
+      if (audio.sfxEmptyClick) audio.sfxEmptyClick();
+      p.gunFireCd = 14;
+      if (ammo.reserve > 0) startCsReload();
+      return false;
+    }
+
+    // Consume 1 round, kick recoil, muzzle flash, brass shell & authentic CS gunshot audio!
+    ammo.mag--;
+    p.gunFireCd = spec.fireCd || 8;
+    p.gunMuzzleTimer = spec.suppressed ? 3 : 4;
+    p.gunShellTimer = 14;
+    p.gunRecoilKick = Math.min(3.5, (p.gunRecoilKick || 0) + (spec.recoil || 0.03) * 28);
+    const spdMove = Math.hypot(p.vx || 0, p.vz || 0);
+    const scopedTight = p.scopeLevel > 0 ? (spec.hasScope ? 0.12 : 0.45) : 1.0;
+    const spreadRad = ((spec.spread || 0.015) + (p.gunSpreadBloom || 0) + Math.min(0.035, spdMove * 0.004)) * scopedTight;
+    p.gunSpreadBloom = Math.min(0.075, (p.gunSpreadBloom || 0) + (spec.recoil || 0.03) * 0.55);
+
+    if (game.firstPersonView) {
+      const pitchKick = (spec.recoil || 0.03) * (p.scopeLevel > 0 ? 0.42 : 0.72);
+      p.fpPitch = Math.min(0.72, (p.fpPitch || 0) + pitchKick);
+      p.fpRecoilRecover = (p.fpRecoilRecover || 0) + pitchKick;
+    }
+    if (audio.sfxGunshot) audio.sfxGunshot(spec.id);
+    else audio.sfxPunch();
+    triggerImpact(0, spec.id === "awp" ? 8 : spec.id === "deagle" ? 6 : 3, spec.id === "awp" ? 5.2 : 2.2);
+
+    // Exact 3D Camera Ray for 100% Pixel-Accurate CS Ballistics (BOTH 1st-Person Crosshair & 3rd-Person Cursor!)
+    const isFP = Boolean(game.firstPersonView);
+    let ray = ThreeEngine && ThreeEngine.getAimRay3D
+      ? ThreeEngine.getAimRay3D(game.mouse.screenX, game.mouse.screenY, isFP)
+      : null;
+
+    const pWy = (p.roadWy || 0) + Math.max(0, p.y || 0);
+    let aimYaw = isFP
+      ? (typeof p.fpYaw === "number" ? p.fpYaw : (p.facing >= 0 ? 0 : Math.PI))
+      : (typeof p.aimYaw === "number" ? p.aimYaw : (p.facing >= 0 ? 0 : Math.PI));
+
+    if (!isFP && ThreeEngine && ThreeEngine.unprojectScreenToGround && game.mouse && game.mouse.active) {
+      const gHit = ThreeEngine.unprojectScreenToGround(game.mouse.screenX, game.mouse.screenY, pWy + 22);
+      if (gHit) {
+        aimYaw = Math.atan2(gHit.wz - p.z, gHit.wx - p.x);
+        p.aimYaw = aimYaw;
+        p.facing = Math.cos(aimYaw) >= 0 ? 1 : -1;
+      }
+    }
+    if (!ray) {
+      ray = {
+        ox: p.x, oy: pWy + 28, oz: p.z,
+        dx: Math.cos(aimYaw), dy: 0, dz: Math.sin(aimYaw)
+      };
+    }
+
+    // Apply CS accuracy spread cone around aim ray
+    const jx = (Math.random() - 0.5) * spreadRad * 1.4;
+    const jy = (Math.random() - 0.5) * spreadRad * 1.1;
+    const jz = (Math.random() - 0.5) * spreadRad * 1.4;
+    let rdx = ray.dx + jx, rdy = ray.dy + jy, rdz = ray.dz + jz;
+    const rLen = Math.hypot(rdx, rdy, rdz) || 1;
+    rdx /= rLen; rdy /= rLen; rdz /= rLen;
+
+    const maxDist = spec.range || 900;
+    const muzzleX = isFP ? ray.ox + (-rdz * 1.8) + rdx * 9 : p.x + Math.cos(aimYaw) * 18;
+    const muzzleY = isFP ? ray.oy - 1.5 + rdy * 9 : pWy + 27;
+    const muzzleZ = isFP ? ray.oz + (rdx * 1.8) + rdz * 9 : p.z + Math.sin(aimYaw) * 18;
+
+    // 1. Check solid city building wall stop distance so bullets spark cleanly on concrete facades!
+    let wallHitT = maxDist;
+    const getBlocksFn = window.ZCR && window.ZCR.getDistrictCityBlocks;
+    if (game.openWorldMode && getExactCityCellAt && getBlocksFn) {
+      const checkSteps = 22;
+      for (let si = 1; si <= checkSteps; si++) {
+        const dt = (maxDist * si) / checkSteps;
+        const tx = ray.ox + rdx * dt;
+        const ty = ray.oy + rdy * dt;
+        const tz = ray.oz + rdz * dt;
+        if (ty <= 0.5) { wallHitT = dt; break; }
+        const cell = getExactCityCellAt(tx, tz);
+        if (cell && ZONES[cell.zoneId]) {
+          const blks = getBlocksFn(cell, ZONES[cell.zoneId]) || [];
+          let blocked = false;
+          for (let bi = 0; bi < blks.length; bi++) {
+            const bl = blks[bi];
+            const bh = Math.round((bl.h || 140) * 1.38);
+            if (ty < bh && tx >= bl.x && tx <= bl.x + bl.w && tz >= bl.z && tz <= bl.z + bl.d) {
+              wallHitT = dt; blocked = true; break;
+            }
+          }
+          if (blocked) break;
+        }
+      }
+    }
+
+    // 2. Exact 3D Ray-to-Enemy Head Sphere & Body Cylinder Intersection (with true Headshot Detection!)
+    const hits = [];
+    for (const e of game.enemies) {
+      if (!e || e.state === "ko" || e.hp <= 0) continue;
+      if (Math.hypot(e.x - p.x, e.z - p.z) > maxDist + 80) continue;
+      const sc = e.isBoss ? 1.38 : e.isSceneLeader ? 1.20 : 1.04;
+      const eWy = (e.roadWy || 0) + Math.max(0, e.y || 0);
+
+      // Head sphere at top of rig
+      const hx = e.x, hy = eWy + 35.5 * sc, hz = e.z, hr = 11.8 * sc;
+      const ocHx = hx - ray.ox, ocHy = hy - ray.oy, ocHz = hz - ray.oz;
+      const tHead = ocHx * rdx + ocHy * rdy + ocHz * rdz;
+      let hitHead = false;
+      if (tHead > 4 && tHead < wallHitT) {
+        const px = ray.ox + rdx * tHead - hx;
+        const py = ray.oy + rdy * tHead - hy;
+        const pz = ray.oz + rdz * tHead - hz;
+        if (px * px + py * py + pz * pz <= hr * hr) hitHead = true;
+      }
+
+      // Torso / Upper-Body capsule
+      const bx = e.x, by = eWy + 18.5 * sc, bz = e.z, br = 15.2 * sc;
+      const ocBx = bx - ray.ox, ocBy = by - ray.oy, ocBz = bz - ray.oz;
+      const tBody = ocBx * rdx + ocBy * rdy + ocBz * rdz;
+      let hitBody = false;
+      if (tBody > 4 && tBody < wallHitT) {
+        const cpx = ray.ox + rdx * tBody - bx;
+        const cpy = ray.oy + rdy * tBody - by;
+        const cpz = ray.oz + rdz * tBody - bz;
+        if (cpx * cpx + cpz * cpz <= br * br && Math.abs(cpy) <= 17.5 * sc) hitBody = true;
+      }
+
+      if (hitHead || hitBody) {
+        hits.push({
+          enemy: e,
+          t: hitHead ? tHead : tBody,
+          isHeadshot: hitHead,
+          hx: ray.ox + rdx * (hitHead ? tHead : tBody),
+          hy: ray.oy + rdy * (hitHead ? tHead : tBody),
+          hz: ray.oz + rdz * (hitHead ? tHead : tBody)
+        });
+      }
+    }
+    hits.sort((a, b) => a.t - b.t);
+
+    const maxPierce = spec.pierce || 1;
+    let endX = ray.ox + rdx * wallHitT;
+    let endY = Math.max(2, ray.oy + rdy * wallHitT);
+    let endZ = ray.oz + rdz * wallHitT;
+
+    if (hits.length > 0) {
+      const hitCount = Math.min(maxPierce, hits.length);
+      for (let hi = 0; hi < hitCount; hi++) {
+        const h = hits[hi];
+        const e = h.enemy;
+        const dmg = Math.round(spec.damage * (h.isHeadshot ? (spec.hsMult || 2.2) : 1.0));
+        const knockDir = Math.sign(rdx) || p.facing || 1;
+        const wasAlive = e.hp > 0;
+        damageEnemy(e, dmg, knockDir * (spec.id === "awp" ? 11 : 4.2), h.isHeadshot || spec.id === "awp", h.isHeadshot ? 4.5 : 1.8);
+        game.csHitmarker = { timer: 16, isHeadshot: h.isHeadshot };
+        if (h.isHeadshot) {
+          if (audio.sfxHeadshotDink) audio.sfxHeadshotDink();
+          const scr = ThreeEngine && ThreeEngine.projectWorldToScreen ? ThreeEngine.projectWorldToScreen(h.hx, h.hy + 14, h.hz) : { sx: VIEW_W * 0.5, sy: VIEW_H * 0.42 };
+          addFloatText(`🎯 HEADSHOT! -${dmg}!!`, scr.sx, scr.sy, "#ff3b30");
+          addHitSparks(h.hx - game.camX, h.hz - h.hy, "#ff3b30", 16);
+        } else {
+          addHitSparks(h.hx - game.camX, h.hz - h.hy, "#fde047", 8);
+        }
+        if (wasAlive && e.hp <= 0) {
+          pushCsKillFeed(spec.icon, spec.shortName, e.name || e.type || "HOSTILE", h.isHeadshot);
+          // 28% chance for defeated enemy to drop glowing Tactical Ammo or Medkit pickup!
+          if (Math.random() < 0.28 && game.groundWeapons.length < 18) {
+            game.groundWeapons.push({
+              id: uidCounter++,
+              type: Math.random() < 0.65 ? "ammo_pack" : "medkit_pack",
+              x: e.x,
+              z: e.z,
+              roadWy: e.roadWy || 0
+            });
+          }
+        }
+        endX = h.hx; endY = h.hy; endZ = h.hz;
+      }
+    } else {
+      // Also allow shooting open street crates & [?] Mystery Boxes!
+      for (const mb of game.mysteryBoxes || []) {
+        if (!mb || mb.opened) continue;
+        const ocx = mb.x - ray.ox, ocy = (mb.y || 0) + 22 - ray.oy, ocz = mb.z - ray.oz;
+        const tm = ocx * rdx + ocy * rdy + ocz * rdz;
+        if (tm > 4 && tm < wallHitT) {
+          const dxm = ray.ox + rdx * tm - mb.x, dym = ray.oy + rdy * tm - ((mb.y || 0) + 22), dzm = ray.oz + rdz * tm - mb.z;
+          if (dxm * dxm + dym * dym + dzm * dzm <= 28 * 28) {
+            if (typeof triggerMysteryBoxSerendipity === "function") triggerMysteryBoxSerendipity(mb);
+            endX = mb.x; endY = (mb.y || 0) + 22; endZ = mb.z;
+            break;
+          }
+        }
+      }
+      for (const cr of game.crates || []) {
+        if (!cr || cr.hp <= 0) continue;
+        const ocx = cr.x - ray.ox, ocy = (cr.y || 0) + 18 - ray.oy, ocz = cr.z - ray.oz;
+        const tc = ocx * rdx + ocy * rdy + ocz * rdz;
+        if (tc > 4 && tc < wallHitT) {
+          const dxc = ray.ox + rdx * tc - cr.x, dyc = ray.oy + rdy * tc - ((cr.y || 0) + 18), dzc = ray.oz + rdz * tc - cr.z;
+          if (dxc * dxc + dyc * dyc + dzc * dzc <= 28 * 28) {
+            cr.hp = Math.max(0, cr.hp - 1);
+            audio.sfxCrateBreak();
+            endX = cr.x; endY = (cr.y || 0) + 18; endZ = cr.z;
+            break;
+          }
+        }
+      }
+      // Concrete/asphalt impact sparks
+      addHitSparks(endX - game.camX, endZ - endY, "#e2e8f0", 5);
+    }
+
+    // Spawn 3D Glowing Bullet Tracer Streak!
+    game.bulletTracers.push({
+      x1: muzzleX, y1: muzzleY, z1: muzzleZ,
+      x2: endX, y2: endY, z2: endZ,
+      color: spec.tracerColor || "#fde047",
+      thick: spec.id === "awp" ? 2.6 : spec.id === "deagle" ? 1.9 : 1.35,
+      life: spec.id === "awp" ? 14 : 6,
+      maxLife: spec.id === "awp" ? 14 : 6
+    });
+
+    // Authentic CS AWP Bolt-Cycle auto-unscope pulse after firing
+    if (spec.id === "awp" && p.scopeLevel > 0) {
+      p.scopeLevel = 0;
+    }
+    if (ammo.mag <= 0 && ammo.reserve > 0) {
+      startCsReload();
+    }
+    return true;
+  }
+
+  function throwCsGrenade() {
+    const p = game.player;
+    if (!p || !p.equipBar || !p.equipBar[3] || (p.equipBar[3].qty || 0) <= 0) return false;
+    if ((p.gunFireCd || 0) > 0) return false;
+    p.equipBar[3].qty--;
+    p.gunFireCd = 28;
+    const isFP = Boolean(game.firstPersonView);
+    const yaw = isFP ? (p.fpYaw || 0) : (typeof p.aimYaw === "number" ? p.aimYaw : (p.facing >= 0 ? 0 : Math.PI));
+    const pitch = isFP ? Math.max(-0.2, Math.min(0.55, (p.fpPitch || 0) + 0.18)) : 0.28;
+    const throwSpd = 12.8;
+    game.csGrenades.push({
+      id: uidCounter++,
+      x: p.x + Math.cos(yaw) * 18,
+      y: Math.max(0, p.y || 0) + 28,
+      z: p.z + Math.sin(yaw) * 18,
+      roadWy: p.roadWy || 0,
+      vx: Math.cos(yaw) * Math.cos(pitch) * throwSpd,
+      vy: Math.sin(pitch) * throwSpd + 4.2,
+      vz: Math.sin(yaw) * Math.cos(pitch) * throwSpd,
+      life: 72
+    });
+    audio.sfxSwing();
+    addFloatText("💣 FIRE IN THE HOLE!!", VIEW_W * 0.5, VIEW_H - 138, "#fb923c");
+    if (p.equipBar[3].qty <= 0) {
+      p.equipBar[3] = null;
+      quickSwitchEquipSlot();
+    }
+    return true;
+  }
+
+  function useCsMedkit() {
+    const p = game.player;
+    if (!p || !p.equipBar || !p.equipBar[4] || (p.equipBar[4].qty || 0) <= 0) return false;
+    if (p.hp >= p.maxHp && p.mp >= p.maxMp) {
+      addFloatText("❤️ ALREADY FULL HP & MP!", VIEW_W * 0.5, VIEW_H - 135, "#4ade80");
+      return false;
+    }
+    p.equipBar[4].qty--;
+    p.hp = Math.min(p.maxHp, p.hp + 95);
+    p.mp = Math.min(p.maxMp, p.mp + 55);
+    audio.sfxBuyEat();
+    addHitSparks(p.x - game.camX, p.z - (p.y || 0) - 44, "#4ade80", 16);
+    addFloatText("🩹 MEDKIT USED! +95 HP • +55 MP!", VIEW_W * 0.5, VIEW_H - 138, "#4ade80");
+    if (p.equipBar[4].qty <= 0) {
+      p.equipBar[4] = null;
+      quickSwitchEquipSlot();
+    }
+    return true;
+  }
+
+  function useActiveEquipSlot() {
+    const p = game.player;
+    if (!p || game.mode !== "street") return false;
+    ensurePlayerEquipBar(p);
+    syncPlayerEquippedFlags(p);
+    if (p.equippedGunId) return fireEquippedCsWeapon();
+    if (p.equippedToolId === "he_grenade") return throwCsGrenade();
+    if (p.equippedToolId === "medkit") return useCsMedkit();
+    performPlayerAttack("punch");
+    return true;
+  }
+
+  function updateCounterStrikeSystems() {
+    const p = game.player;
+    if (!p) return;
+    ensurePlayerEquipBar(p);
+    syncPlayerEquippedFlags(p);
+
+    if ((p.gunFireCd || 0) > 0) p.gunFireCd--;
+    if ((p.gunMuzzleTimer || 0) > 0) p.gunMuzzleTimer--;
+    if ((p.gunShellTimer || 0) > 0) p.gunShellTimer--;
+    if ((p.gunRecoilKick || 0) > 0) p.gunRecoilKick = Math.max(0, p.gunRecoilKick * 0.78 - 0.02);
+    if ((p.gunSpreadBloom || 0) > 0) p.gunSpreadBloom = Math.max(0, p.gunSpreadBloom * 0.88 - 0.0012);
+    if ((p.fpRecoilRecover || 0) > 0.001 && (p.gunFireCd || 0) <= 2) {
+      const recStep = p.fpRecoilRecover * 0.18;
+      p.fpPitch = Math.max(-0.56, (p.fpPitch || 0) - recStep);
+      p.fpRecoilRecover -= recStep;
+    }
+
+    // Tactical Reload Completion
+    if ((p.gunReloadTimer || 0) > 0) {
+      p.gunReloadTimer--;
+      if (p.gunReloadTimer <= 0 && p.equippedGunId) {
+        const spec = CS_WEAPONS && CS_WEAPONS[p.equippedGunId];
+        const ammo = p.ownedCsGuns && p.ownedCsGuns[p.equippedGunId];
+        if (spec && ammo) {
+          const need = Math.max(0, spec.magSize - ammo.mag);
+          const take = Math.min(need, ammo.reserve);
+          ammo.mag += take;
+          ammo.reserve -= take;
+          if (audio.sfxGunReload) audio.sfxGunReload("end");
+        }
+      }
+    }
+
+    // Track 3rd-Person Character Aim Yaw Smoothly Toward Mouse Cursor When Holding Firearm!
+    if (!game.firstPersonView && p.equippedGunId && !p.inMobilityCar && game.mouse && game.mouse.active && ThreeEngine && ThreeEngine.unprojectScreenToGround) {
+      const gHit = ThreeEngine.unprojectScreenToGround(game.mouse.screenX, game.mouse.screenY, (p.roadWy || 0) + 22);
+      if (gHit) {
+        p.aimYaw = Math.atan2(gHit.wz - p.z, gHit.wx - p.x);
+        p.facing = Math.cos(p.aimYaw) >= 0 ? 1 : -1;
+      }
+    }
+
+    // Hold-to-Fire Full-Auto Support (LMB or [J] held down on AK-47, M4A1-S, MP5-SD!)
+    if (
+      p.equippedGunId && !p.inMobilityCar && !p.ridingTramId && !p.hiddenInTram &&
+      (game.mouse.leftDown || keys["KeyJ"]) && (p.gunFireCd || 0) <= 0 && (p.gunReloadTimer || 0) <= 0
+    ) {
+      const spec = CS_WEAPONS && CS_WEAPONS[p.equippedGunId];
+      if (spec && spec.auto) fireEquippedCsWeapon();
+    }
+
+    // Tick Hitmarker, Tracers & Kill Feed
+    if (game.csHitmarker && game.csHitmarker.timer > 0) game.csHitmarker.timer--;
+    for (let i = game.bulletTracers.length - 1; i >= 0; i--) {
+      if (--game.bulletTracers[i].life <= 0) game.bulletTracers.splice(i, 1);
+    }
+    for (let i = game.csKillFeed.length - 1; i >= 0; i--) {
+      if (--game.csKillFeed[i].life <= 0) game.csKillFeed.splice(i, 1);
+    }
+
+    // Update 3D Parabolic Bouncing HE Frag Grenades!
+    for (let i = game.csGrenades.length - 1; i >= 0; i--) {
+      const gr = game.csGrenades[i];
+      gr.x += gr.vx;
+      gr.z += gr.vz;
+      gr.y += gr.vy;
+      gr.vy -= 0.42;
+      if (gr.y <= 3) {
+        gr.y = 3;
+        if (Math.abs(gr.vy) > 1.8) {
+          gr.vy = -gr.vy * 0.48;
+          gr.vx *= 0.68;
+          gr.vz *= 0.68;
+          if (audio.sfxEmptyClick) audio.sfxEmptyClick();
+        } else {
+          gr.vy = 0;
+          gr.vx *= 0.85;
+          gr.vz *= 0.85;
+        }
+      }
+      gr.life--;
+      if (gr.life <= 0) {
+        // 💥 DETONATE HE FRAG GRENADE!
+        if (audio.sfxGrenadeExplode) audio.sfxGrenadeExplode();
+        else audio.sfxCrateBreak();
+        triggerImpact(4, 14, 7.5);
+        game.groundWaves.push({ x: gr.x, z: gr.z, radius: 18, maxRadius: 215, life: 22, maxLife: 22, color: "#f97316", isPlayerWave: true });
+        addHitSparks(gr.x - game.camX, gr.z - gr.y - 16, "#f97316", 28);
+        addHitSparks(gr.x - game.camX, gr.z - gr.y - 24, "#fde047", 20);
+        for (const e of game.enemies) {
+          if (!e || e.state === "ko" || e.hp <= 0) continue;
+          const dist = Math.hypot(e.x - gr.x, e.z - gr.z);
+          if (dist <= 205) {
+            const falloff = 1.0 - (dist / 230) * 0.55;
+            const dmg = Math.round(135 * falloff);
+            const wasAlive = e.hp > 0;
+            damageEnemy(e, dmg, Math.sign(e.x - gr.x || 1) * 9.5, true, 7.2);
+            if (wasAlive && e.hp <= 0) {
+              pushCsKillFeed("💣", "HE GRENADE", e.name || e.type || "HOSTILE", false);
+            }
+          }
+        }
+        game.csGrenades.splice(i, 1);
+      }
+    }
+  }
+
+  // AAA Counter-Strike HUD: AWP Optical Scope, Dynamic Crosshair, Hitmarkers, CS2 Kill Feed, Ammo/Kevlar & 6-Slot 装备栏!
+  function drawCounterStrikeHUD(time) {
+    const p = game.player;
+    if (!p || game.mode !== "street") {
+      game._equipHudRects = null;
+      return;
+    }
+    ensurePlayerEquipBar(p);
+    syncPlayerEquippedFlags(p);
+    const isFP = Boolean(game.firstPersonView);
+    const eqGun = p.equippedGunId ? (CS_WEAPONS && CS_WEAPONS[p.equippedGunId]) : null;
+    const isDriving = Boolean(p.inMobilityCar || p.hiddenInTram || game.openWorldRegaFlight || game.openWorldAirFlight || game.openWorldRailTrip);
+
+    // 1. AUTHENTIC FULL-SCREEN COUNTER-STRIKE AWP OPTICAL SNIPER SCOPE OVERLAY!
+    if (isFP && eqGun && eqGun.hasScope && (p.scopeLevel || 0) > 0 && !isDriving) {
+      const cx = VIEW_W * 0.5, cy = VIEW_H * 0.5;
+      const swayX = Math.sin((time || 0) * 0.0024) * (p.scopeLevel === 2 ? 3.5 : 1.8);
+      const swayY = Math.cos((time || 0) * 0.0019) * (p.scopeLevel === 2 ? 2.8 : 1.4);
+      const scX = cx + swayX, scY = cy + swayY;
+      const scopeR = VIEW_H * 0.455;
+      ctx.save();
+      // Pitch-black peripheral matte mask outside optical tube
+      ctx.fillStyle = "rgba(2, 5, 12, 0.985)";
+      ctx.beginPath();
+      ctx.rect(0, 0, VIEW_W, VIEW_H);
+      ctx.arc(scX, scY, scopeR, 0, Math.PI * 2, true);
+      ctx.fill("evenodd");
+      // Subtle cool optical glass edge vignette inside scope
+      const lensVig = ctx.createRadialGradient(scX, scY, scopeR * 0.72, scX, scY, scopeR);
+      lensVig.addColorStop(0, "rgba(0,0,0,0)");
+      lensVig.addColorStop(1, "rgba(0,0,0,0.48)");
+      ctx.fillStyle = lensVig;
+      ctx.beginPath(); ctx.arc(scX, scY, scopeR, 0, Math.PI * 2); ctx.fill();
+      // Razor-sharp black hairline CS sniper crosshairs + heavy outer posts + mil-dot range ticks!
+      ctx.strokeStyle = "#05070d";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(scX - scopeR, scY); ctx.lineTo(scX + scopeR, scY);
+      ctx.moveTo(scX, scY - scopeR); ctx.lineTo(scX, scY + scopeR);
+      ctx.stroke();
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.moveTo(scX - scopeR, scY); ctx.lineTo(scX - 96, scY);
+      ctx.moveTo(scX + 96, scY); ctx.lineTo(scX + scopeR, scY);
+      ctx.moveTo(scX, scY + 86); ctx.lineTo(scX, scY + scopeR);
+      ctx.stroke();
+      ctx.lineWidth = 1.6;
+      for (let ti = -3; ti <= 3; ti++) {
+        if (ti === 0) continue;
+        const off = ti * 26;
+        ctx.beginPath(); ctx.moveTo(scX + off, scY - 5); ctx.lineTo(scX + off, scY + 5); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(scX - 5, scY + off); ctx.lineTo(scX + 5, scY + off); ctx.stroke();
+      }
+      // Glowing crimson center micro-dot & scope rim
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath(); ctx.arc(scX, scY, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(scX, scY, scopeR, 0, Math.PI * 2); ctx.stroke();
+      // Digital tactical scope magnification badge (positioned cleanly below top HUD bar inside upper optical lens!)
+      drawCrispText(ctx, `AWP MAGNUM  •  ${p.scopeLevel === 2 ? "4.5× ULTRA ZOOM" : "2.5× SCOPE"}  •  [RMB] ZOOM`, cx, 152, {
+        size: 11.5, align: "center", family: FONT_MONO, color: "#4ade80", outline: "#020617"
+      });
+      ctx.restore();
+    }
+
+    // 2. DYNAMIC COUNTER-STRIKE NEON-GREEN CROSSHAIR + X HITMARKER + CIRCULAR RELOAD RING!
+    const showCrosshair = !isDriving && (eqGun || p.equippedToolId === "he_grenade" || (isFP && p.equippedToolId)) && !(isFP && eqGun && eqGun.hasScope && (p.scopeLevel || 0) > 0);
+    if (showCrosshair) {
+      const chX = isFP ? VIEW_W * 0.5 : (game.mouse.active ? game.mouse.screenX : VIEW_W * 0.5);
+      const chY = isFP ? VIEW_H * 0.5 : (game.mouse.active ? game.mouse.screenY : VIEW_H * 0.5);
+      const spdMove = Math.hypot(p.vx || 0, p.vz || 0);
+      const gap = Math.round(5 + Math.min(18, (p.gunSpreadBloom || 0) * 240 + (p.gunRecoilKick || 0) * 3.5 + spdMove * 1.1));
+      const len = p.scopeLevel > 0 ? 7 : 10;
+      ctx.save();
+      // Crisp 4-arm CS classic green crosshair with high-contrast dark outline
+      const drawArm = (x1, y1, x2, y2) => {
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.85)"; ctx.lineWidth = 4.2;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      };
+      drawArm(chX - gap - len, chY, chX - gap, chY);
+      drawArm(chX + gap, chY, chX + gap + len, chY);
+      drawArm(chX, chY - gap - len, chX, chY - gap);
+      drawArm(chX, chY + gap, chX, chY + gap + len);
+      ctx.fillStyle = "#4ade80";
+      ctx.fillRect(chX - 1.2, chY - 1.2, 2.4, 2.4);
+
+      // Crisp X Hitmarker (White on body hit, Glowing Crimson on Headshot!)
+      if (game.csHitmarker && game.csHitmarker.timer > 0) {
+        const hmCol = game.csHitmarker.isHeadshot ? "#ff2a2a" : "#ffffff";
+        const hmSize = game.csHitmarker.isHeadshot ? 13 : 9;
+        ctx.strokeStyle = hmCol;
+        ctx.lineWidth = game.csHitmarker.isHeadshot ? 3.2 : 2.2;
+        for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+          ctx.beginPath();
+          ctx.moveTo(chX + sx * 4, chY + sy * 4);
+          ctx.lineTo(chX + sx * (4 + hmSize), chY + sy * (4 + hmSize));
+          ctx.stroke();
+        }
+      }
+
+      // Circular Tactical Reload Progress Ring around Crosshair!
+      if ((p.gunReloadTimer || 0) > 0 && (p.gunReloadMax || 0) > 0) {
+        const prog = 1 - p.gunReloadTimer / p.gunReloadMax;
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.8)";
+        ctx.lineWidth = 4.5;
+        ctx.beginPath(); ctx.arc(chX, chY, 22, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.arc(chX, chY, 22, -Math.PI * 0.5, -Math.PI * 0.5 + prog * Math.PI * 2); ctx.stroke();
+        drawCrispText(ctx, "RELOADING...", chX, chY + 38, {
+          size: 11.5, align: "center", family: FONT_MONO, color: "#7dd3fc", outline: "#020617"
+        });
+      }
+      ctx.restore();
+    }
+
+    // 3. FLOATING PICKUP PROMPT ABOVE NEARBY STREET TOOL / AMMO / MEDKIT!
+    if (!isDriving) {
+      const nearGw = findNearbyGroundWeapon(true);
+      if (nearGw) {
+        const scr = ThreeEngine && ThreeEngine.projectWorldToScreen
+          ? ThreeEngine.projectWorldToScreen(nearGw.x, (nearGw.roadWy || 0) + 34, nearGw.z)
+          : { sx: VIEW_W * 0.5, sy: VIEW_H * 0.55, visible: true };
+        if (scr.visible) {
+          const isAmmo = nearGw.type === "ammo_pack";
+          const isMed = nearGw.type === "medkit_pack";
+          const wMeta = WEAPON_TYPES[nearGw.type] || { name: nearGw.type, icon: "🔧" };
+          const pTxt = isAmmo ? "[E] PICK UP 📦 AMMO PACK"
+            : isMed ? "[E] PICK UP 🩹 MEDKIT -> 装备栏 [9]"
+            : `[E] PICK UP ${wMeta.icon || "🔧"} ${wMeta.name} -> 装备栏 [7]`;
+          const pw = Math.min(340, pTxt.length * 7.8 + 26);
+          const bx = Math.max(14, Math.min(VIEW_W - pw - 14, scr.sx - pw * 0.5));
+          const by = Math.max(136, Math.min(VIEW_H - 135, scr.sy - 26));
+          drawRoundedBox(ctx, bx, by, pw, 28, 7, "rgba(15, 23, 42, 0.94)", "#38bdf8", 1.8);
+          drawCrispText(ctx, pTxt, bx + pw * 0.5, by + 18.5, {
+            size: 11.8, align: "center", family: FONT_MONO, color: "#fde047", outline: null
+          });
+        }
+      }
+    }
+
+    // 3b. FLOATING GUN SHOP SIGNPOST BADGE (ONLY in legal firearm countries when within 520px of a Gun Shop!)
+    if (!isDriving && game.openWorldMode && getExactCityCellAt && getOpenWorldShopDoors) {
+      const curCellG = getExactCityCellAt(p.x, p.z);
+      const curZG = curCellG ? ZONES[curCellG.zoneId] : ZONES[game.zoneIndex];
+      if (curCellG && curZG) {
+        const gDoors = getOpenWorldShopDoors(curCellG, curZG) || [];
+        const gunDoor = gDoors.find((d) => d && d.isGunShop);
+        const gunDist = gunDoor ? Math.hypot(p.x - gunDoor.x, p.z - gunDoor.z) : 9999;
+        if (gunDoor && gunDist >= 115 && gunDist < 560) {
+          const gScr = ThreeEngine && ThreeEngine.projectWorldToScreen
+            ? ThreeEngine.projectWorldToScreen(gunDoor.x, 78, gunDoor.z)
+            : { sx: VIEW_W * 0.5, sy: VIEW_H * 0.45, visible: true };
+          if (gScr.visible && gScr.sx > 80 && gScr.sx < VIEW_W - 80 && gScr.sy > 140 && gScr.sy < VIEW_H - 135) {
+            const gTxt = `${gunDoor.label || "🔫 GUN SHOP"} [E]`;
+            const gwW = Math.min(310, Math.max(185, gTxt.length * 7.8 + 24));
+            drawRoundedBox(ctx, gScr.sx - gwW * 0.5, gScr.sy - 16, gwW, 26, 7, "rgba(120, 53, 15, 0.94)", "#fde047", 1.8);
+            drawCrispText(ctx, gTxt, gScr.sx, gScr.sy + 1, {
+              size: 11.4, align: "center", family: FONT_MONO, color: "#fef08a", outline: null
+            });
+          }
+        }
+      }
+    }
+
+    // 4. CS2 TOP-RIGHT KILL FEED!
+    if (Array.isArray(game.csKillFeed) && game.csKillFeed.length > 0) {
+      let ky = 176;
+      for (const kf of game.csKillFeed) {
+        const alpha = Math.min(1, kf.life / 35);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        const txt = `${kf.killer}  [${kf.weapon}${kf.isHeadshot ? " 🎯" : ""}]  ${kf.victim}`;
+        const kw = Math.min(365, Math.max(210, txt.length * 7.6 + 24));
+        const kx = VIEW_W - kw - 14;
+        drawRoundedBox(ctx, kx, ky, kw, 25, 6, "rgba(9, 13, 22, 0.88)", kf.isHeadshot ? "#ef4444" : "#f59e0b", 1.6);
+        drawCrispText(ctx, txt, kx + kw * 0.5, ky + 16.8, {
+          size: 11.5, align: "center", family: FONT_MONO, color: kf.isHeadshot ? "#fca5a5" : "#fef08a", outline: null
+        });
+        ctx.restore();
+        ky += 29;
+      }
+    }
+
+    // 5. 装备栏 (6-SLOT INTERACTIVE EQUIPMENT HOTBAR) + CS AMMO / KEVLAR TACTICAL STRIP (Center-Bottom, ZERO Overlap!)
+    game._equipHudRects = null;
+    if (isDriving) return;
+
+    const barX = 574;
+    const barW = 384;
+    const barY = VIEW_H - 68;
+    const barH = 56;
+    const slotW = 60;
+    const slotGap = 4;
+
+    // 5a. Tactical CS Ammo & Kevlar Strip directly above 装备栏 whenever holding a gun or wearing Kevlar!
+    if (eqGun || (p.kevlar || 0) > 0) {
+      const stY = barY - 30;
+      const ammo = eqGun && p.ownedCsGuns ? p.ownedCsGuns[eqGun.id] : null;
+      const lowAmmo = Boolean(ammo && ammo.mag <= Math.max(2, Math.floor((eqGun.magSize || 10) * 0.22)));
+      drawRoundedBox(ctx, barX, stY, barW, 25, 7, "rgba(9, 13, 22, 0.92)", lowAmmo ? "#ef4444" : "#f59e0b", 1.6);
+      const parts = [];
+      if (eqGun && ammo) {
+        const magStr = (p.gunReloadTimer || 0) > 0 ? "RELOADING" : `${ammo.mag}/${ammo.reserve}`;
+        parts.push(`${eqGun.icon} ${eqGun.shortName} ${magStr}`);
+      }
+      if ((p.kevlar || 0) > 0) parts.push(`🦺 ${Math.round(p.kevlar)} AP`);
+      if (eqGun) parts.push(eqGun.hasScope ? "[RMB] SCOPE • [R] RLD" : "[RMB] ADS • [R] RLD");
+      drawCrispText(ctx, parts.join("  •  "), barX + barW * 0.5, stY + 16.5, {
+        size: 11.0, align: "center", family: FONT_MONO, color: lowAmmo ? "#fca5a5" : "#fef08a", outline: null
+      });
+    }
+
+    // 5b. Sleek Dark Carbon-Glass 6-Slot 装备栏 Container
+    drawRoundedBox(ctx, barX - 4, barY - 12, barW + 8, barH + 16, 10, "rgba(9, 13, 22, 0.86)", "#475569", 1.6);
+    drawCrispText(ctx, "装备栏 EQUIPMENT  [5-0 / Q QUICK-SWITCH]", barX + barW * 0.5, barY - 1, {
+      size: 9.2, align: "center", family: FONT_MONO, color: "#94a3b8", outline: null
+    });
+
+    const slotDefs = [
+      { key: "5", fallback: "PRI", icon: "🔫" },
+      { key: "6", fallback: "SEC", icon: "🔫" },
+      { key: "7", fallback: "TOOL", icon: "🔪" },
+      { key: "8", fallback: "HE", icon: "💣" },
+      { key: "9", fallback: "MED", icon: "🩹" },
+      { key: "0", fallback: "FIST", icon: "✊" }
+    ];
+    const rects = [];
+    for (let si = 0; si < 6; si++) {
+      const sx = barX + 2 + si * (slotW + slotGap);
+      const sy = barY + 2;
+      const sh = 50;
+      const item = p.equipBar[si];
+      const active = p.activeEquipSlot === si;
+      const isEmpty = si !== 5 && !item;
+      const bg = active ? "rgba(180, 83, 9, 0.48)" : isEmpty ? "rgba(15, 23, 42, 0.55)" : "rgba(30, 41, 59, 0.90)";
+      const bd = active ? "#fde047" : isEmpty ? "#334155" : "#64748b";
+      drawRoundedBox(ctx, sx, sy, slotW, sh, 7, bg, bd, active ? 2.2 : 1.2);
+      // Key number corner badge
+      drawCrispText(ctx, slotDefs[si].key, sx + 6, sy + 11, {
+        size: 9.5, align: "left", family: FONT_MONO, color: active ? "#fde047" : "#94a3b8", outline: null
+      });
+
+      let iconStr = slotDefs[si].icon;
+      let nameStr = slotDefs[si].fallback;
+      let subStr = "";
+      if (si === 5) {
+        iconStr = "✊"; nameStr = "FISTS"; subStr = "MELEE";
+      } else if (item) {
+        const csW = CS_WEAPONS && CS_WEAPONS[item.id];
+        if (csW) {
+          iconStr = csW.icon;
+          nameStr = csW.shortName;
+          if (isFirearmCsSpec(csW)) {
+            const am = p.ownedCsGuns && p.ownedCsGuns[csW.id];
+            subStr = am ? `${am.mag}/${am.reserve}` : "";
+          } else if (item.qty) {
+            subStr = `×${item.qty}`;
+          } else {
+            subStr = "CS";
+          }
+        } else {
+          const wt = WEAPON_TYPES[item.id] || {};
+          iconStr = wt.icon || "🔧";
+          nameStr = String(wt.name || item.id).split(" ")[0].slice(0, 7).toUpperCase();
+          subStr = "TOOL";
+        }
+      } else {
+        iconStr = "·"; nameStr = slotDefs[si].fallback; subStr = "";
+      }
+
+      drawCrispText(ctx, iconStr, sx + slotW * 0.5, sy + 24, {
+        size: isEmpty ? 13 : 16, align: "center", color: isEmpty ? "#475569" : "#ffffff", outline: null
+      });
+      drawCrispText(ctx, nameStr, sx + slotW * 0.5, sy + 36.5, {
+        size: 8.8, align: "center", family: FONT_MONO, color: active ? "#fef08a" : isEmpty ? "#475569" : "#e2e8f0", outline: null
+      });
+      if (subStr) {
+        drawCrispText(ctx, subStr, sx + slotW * 0.5, sy + 46.5, {
+          size: 8.2, align: "center", family: FONT_MONO, color: active ? "#4ade80" : "#7dd3fc", outline: null
+        });
+      }
+      rects.push({ slot: si, x: sx, y: sy, w: slotW, h: sh });
+    }
+    game._equipHudRects = rects;
+  }
+
+  // =========================================================================
+  // 🤿 SCUBA DIVING (1ST-PERSON REEF VIEW!), 🚣 RIVER RAFTING (LIMMATBÖÖTLE),
+  // 🏀 NBA 2K BASKETBALL & ⚽ EA SPORTS FC FOOTBALL CULTURAL EVENTS!
+  // =========================================================================
+  function startScubaDive(forceSite = null) {
+    const p = game.player;
+    const zone = getActiveZone();
+    if (!p || !zone) return false;
+    const curDist = game.openWorldMode && getExactCityCellAt ? getExactCityCellAt(p.x, p.z) : null;
+    const site = forceSite || (getScubaSiteInfo && getScubaSiteInfo(zone, curDist));
+    if (!site) {
+      audio.sfxError();
+      addFloatText("❌ NO SCUBA REEF AVAILABLE IN THIS CITY — VISIT HAWAII, SYDNEY, SWISS LAKES OR COASTAL CITIES!", VIEW_W * 0.5, 200, "#fca5a5");
+      return false;
+    }
+    const chests = [];
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 + 0.5;
+      const d = 105 + (i % 3) * 65;
+      chests.push({ id: i, x: Math.cos(a) * d, y: 4, z: Math.sin(a) * d, opened: false, reward: 160 + i * 45 });
+    }
+    game.scubaState = {
+      site,
+      x: 0, y: 78, z: 120,
+      yaw: -Math.PI * 0.5, pitch: -0.10, speed: 0,
+      firstPerson: true, // Amazing 1st-Person Underwater Dive Mask View by default ([V] toggles 3rd-Person)!
+      o2Bar: 200,
+      breathTick: 0,
+      chests,
+      chestsFound: 0,
+      speciesSpotted: new Set(),
+      toast: `🤿 DIVING: ${site.name} — [WASD] SWIM • [SPACE] UP • [SHIFT] DIVE • [V] 1ST/3RD`,
+      toastTimer: 200
+    };
+    game.mode = "scuba";
+    if (audio.sfxScubaBreath) audio.sfxScubaBreath();
+    else audio.sfxSplash();
+    return true;
+  }
+
+  function updateScuba() {
+    const sc = game.scubaState;
+    const p = game.player;
+    if (!sc || !p) { game.mode = "street"; return; }
+    if (justPressed["Escape"]) {
+      game.scubaState = null;
+      game.mode = "street";
+      if (audio.sfxSplash) audio.sfxSplash();
+      addFloatText("🌊 SURFACED SAFELY! WELCOME BACK TO SHORE!", VIEW_W * 0.5, 195, "#38bdf8");
+      return;
+    }
+    if (justPressed["KeyV"]) {
+      sc.firstPerson = !sc.firstPerson;
+      audio.sfxCursor();
+    }
+    const fwd = (keys["KeyW"] || keys["ArrowUp"] ? 1 : 0) - (keys["KeyS"] || keys["ArrowDown"] ? 1 : 0);
+    const turn = (keys["KeyD"] || keys["ArrowRight"] ? 1 : 0) - (keys["KeyA"] || keys["ArrowLeft"] ? 1 : 0);
+    const vert = (keys["Space"] ? 1 : 0) - ((keys["ShiftLeft"] || keys["ShiftRight"] || keys["KeyC"]) ? 1 : 0);
+
+    sc.yaw += turn * 0.036;
+    if (keys["KeyQ"]) sc.pitch = Math.min(0.62, sc.pitch + 0.025);
+    if (keys["KeyZ"]) sc.pitch = Math.max(-0.62, sc.pitch - 0.025);
+    const swimSpd = fwd > 0 ? 3.2 : fwd < 0 ? -1.8 : 0.35;
+    sc.speed = Math.abs(swimSpd);
+    const fx = Math.cos(sc.yaw), fz = Math.sin(sc.yaw);
+    sc.x = Math.max(-360, Math.min(360, sc.x + fx * swimSpd));
+    sc.z = Math.max(-360, Math.min(360, sc.z + fz * swimSpd));
+    sc.y = Math.max(16, Math.min(185, sc.y + vert * 2.1 + Math.sin((game.frameCount || 0) * 0.04) * 0.08));
+
+    // Periodic realistic scuba regulator breathing sound & gentle O2 consumption
+    sc.breathTick++;
+    if (sc.breathTick % 210 === 0) {
+      if (audio.sfxScubaBreath) audio.sfxScubaBreath();
+      sc.o2Bar = Math.max(25, sc.o2Bar - 1);
+    }
+    if (sc.toastTimer > 0) sc.toastTimer--;
+
+    // Open nearby glowing 3D sunken treasure chests via [E] or swimming right over them!
+    for (const ch of sc.chests) {
+      if (ch.opened) continue;
+      const dist = Math.hypot(sc.x - ch.x, sc.z - ch.z, sc.y - 18);
+      if (dist < 46 && (justPressed["KeyE"] || justPressed["Enter"] || dist < 24)) {
+        ch.opened = true;
+        sc.chestsFound++;
+        p.chf += ch.reward;
+        p.xp += 35;
+        sc.o2Bar = Math.min(200, sc.o2Bar + 15);
+        sc.toast = `💎 SUNKEN REEF TREASURE FOUND! +${fmtCash(ch.reward, ZONES[game.zoneIndex])} • +35 XP!`;
+        sc.toastTimer = 150;
+        recordLifestyleProgress("scubaChests", 1);
+        recordCountryMissionProgress(ZONES[game.zoneIndex], "explore");
+        if (audio.sfxScubaTreasure) audio.sfxScubaTreasure();
+        else audio.sfxCoin();
+      }
+    }
+  }
+
+  function drawScubaHUD(time) {
+    const sc = game.scubaState;
+    if (!sc) return;
+    // 1. Immersive 1st-Person Translucent Scuba Dive Mask Rim & Rising Oxygen Bubbles!
+    if (sc.firstPerson) {
+      ctx.save();
+      const maskVig = ctx.createRadialGradient(VIEW_W * 0.5, VIEW_H * 0.5, VIEW_H * 0.36, VIEW_W * 0.5, VIEW_H * 0.5, VIEW_W * 0.60);
+      maskVig.addColorStop(0, "rgba(6, 182, 212, 0)");
+      maskVig.addColorStop(0.78, "rgba(8, 51, 68, 0.24)");
+      maskVig.addColorStop(0.92, "rgba(6, 15, 28, 0.72)");
+      maskVig.addColorStop(1, "rgba(2, 6, 14, 0.94)");
+      ctx.fillStyle = maskVig;
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+      // Sleek curved dive mask silicone bezel outline + nose bridge notch
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.85)";
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.roundRect(14, 14, VIEW_W - 28, VIEW_H - 28, 68);
+      ctx.stroke();
+      // Rising shimmering translucent breath bubbles around edges of mask!
+      for (let bi = 0; bi < 14; bi++) {
+        const bx = (bi % 2 === 0 ? 75 + (bi * 29) % 140 : VIEW_W - 75 - (bi * 31) % 140) + Math.sin((time || 0) * 0.003 + bi) * 16;
+        const by = VIEW_H - (((time || 0) * (0.09 + (bi % 4) * 0.025) + bi * 85) % (VIEW_H + 40));
+        const br = 3 + (bi % 4) * 2.2;
+        ctx.strokeStyle = "rgba(224, 242, 254, 0.48)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 2. Top Dive Computer Telemetry Bar
+    const depthM = Math.max(1.2, ((210 - sc.y) / 210) * (sc.site.depthMax || 24)).toFixed(1);
+    drawRoundedBox(ctx, 18, 16, 560, 56, 11, "rgba(7, 25, 42, 0.88)", "#22d3ee", 2.0);
+    drawCrispText(ctx, `🤿 ${sc.site.name}`, 34, 38, { size: 15.5, color: "#fde047", outline: null });
+    drawCrispText(ctx, `DEPTH: -${depthM}m  •  O₂ TANK: ${Math.round(sc.o2Bar)} BAR  •  💎 TREASURE: ${sc.chestsFound}/${sc.chests.length}`, 34, 60, {
+      size: 12.2, family: FONT_MONO, color: "#67e8f9", outline: null
+    });
+
+    // Right Wildlife Log Pill (generous padding so 4 species never crowd border!)
+    const spList = (sc.site && sc.site.species) || ["Clownfish", "Sea Turtle", "Manta Ray", "Reef Shark"];
+    const spStr = spList.join(" • ");
+    drawRoundedBox(ctx, VIEW_W - 358, 16, 340, 56, 11, "rgba(7, 25, 42, 0.86)", "#38bdf8", 1.8);
+    drawCrispText(ctx, "🐠 REEF MARINE LIFE", VIEW_W - 188, 36, { size: 12.5, align: "center", family: FONT_MONO, color: "#fde047", outline: null });
+    drawCrispText(ctx, spStr, VIEW_W - 188, 56, { size: 10.5, align: "center", family: FONT_MONO, color: "#bae6fd", outline: null, maxWidth: 320 });
+
+    if (sc.toastTimer > 0 && sc.toast) {
+      ctx.save();
+      ctx.font = `700 12px ${FONT_MONO}`;
+      const tw = Math.min(VIEW_W - 48, Math.max(460, Math.ceil(ctx.measureText(sc.toast).width) + 42));
+      ctx.restore();
+      drawRoundedBox(ctx, VIEW_W * 0.5 - tw * 0.5, 88, tw, 32, 8, "rgba(6, 78, 59, 0.90)", "#4ade80", 1.8);
+      drawCrispText(ctx, sc.toast, VIEW_W * 0.5, 108, { size: 12, align: "center", family: FONT_MONO, color: "#fef08a", outline: null, maxWidth: tw - 24 });
+    }
+
+    // Bottom Controls Strip
+    const scCtrl = `[WASD] SWIM • [SPACE] ASCEND • [SHIFT] DIVE • [E] OPEN CHEST • [V] ${sc.firstPerson ? "3RD" : "1ST"} PERSON • [ESC] SURFACE`;
+    ctx.save();
+    ctx.font = `700 11.2px ${FONT_MONO}`;
+    const cw = Math.min(VIEW_W - 40, Math.max(640, Math.ceil(ctx.measureText(scCtrl).width) + 38));
+    ctx.restore();
+    drawRoundedBox(ctx, VIEW_W * 0.5 - cw * 0.5, VIEW_H - 46, cw, 34, 9, "rgba(7, 19, 34, 0.90)", "#22d3ee", 1.6);
+    drawCrispText(ctx, scCtrl, VIEW_W * 0.5, VIEW_H - 25, {
+      size: 11.2, align: "center", family: FONT_MONO, color: "#e0f2fe", outline: null, maxWidth: cw - 20
+    });
+  }
+
+  // --- 🚣 RIVER RAFTING / LIMMATBÖÖTLE (3RD-PERSON GTA CHASE CAM ON LIMMAT & GLOBAL RIVERS!) ---
+  function toggleRiverRafting(forceOn = null) {
+    const p = game.player;
+    const zone = getActiveZone();
+    if (!p || !zone || game.mode !== "street") return false;
+    const curDist = game.openWorldMode && getExactCityCellAt ? getExactCityCellAt(p.x, p.z) : null;
+    const raftInfo = getRiverRaftInfo ? getRiverRaftInfo(zone, curDist) : null;
+    const turningOn = forceOn !== null ? Boolean(forceOn) : !p.riverCraft;
+    if (turningOn) {
+      if (!raftInfo) {
+        audio.sfxError();
+        addFloatText("❌ NO RIVER OR WATERFRONT HERE — VISIT LIMMAT, AARE, RHINE, SEINE OR COAST!", VIEW_W * 0.5, 195, "#fca5a5");
+        return false;
+      }
+      p.inMobilityCar = false;
+      p.microRide = null;
+      p.onSkis = false;
+      p.isParagliding = false;
+      p.isHydroflying = false;
+      p.riverCraft = "raft";
+      p.waterGearMode = "swim";
+      p.inWater = true;
+      p.y = 0;
+      p.roadWy = 0;
+      p.raftHeading = 0;
+      p.facing = 1;
+      // Place smoothly onto the open wide mid-river channel well east of bridge traffic so 3rd-person chase camera is 100% unobstructed!
+      if (game.openWorldMode && curDist && isOpenWorldWater && !isOpenWorldWater(p.x, p.z, ZONES)) {
+        p.x = curDist.ox + 760;
+        p.z = curDist.oz + 868;
+      } else if (!game.openWorldMode && zone.hasSwimmableLake) {
+        p.z = Math.max(p.z, (zone.waterZStart || 540) + 48);
+      }
+      // Keep nearby water foes clear of the trailing 3rd-person chase camera lens!
+      for (const en of game.enemies || []) {
+        if (en && en.hp > 0 && Math.hypot(en.x - p.x, en.z - p.z) < 230) {
+          en.x = p.x + 250 + Math.random() * 60;
+        }
+      }
+      if (audio.sfxRaftPaddle) audio.sfxRaftPaddle();
+      else audio.sfxSplash();
+      addFloatText(`${raftInfo.title} — [WASD] PADDLE • [SPACE] SURGE • [V] 1ST/3RD!`, VIEW_W * 0.5, 195, "#fde047");
+      return true;
+    } else {
+      p.riverCraft = null;
+      p.waterGearMode = null;
+      p.inWater = false;
+      if (game.openWorldMode && curDist) {
+        p.z = Math.min(p.z, curDist.oz + 690);
+      } else if (!game.openWorldMode && zone.hasSwimmableLake) {
+        p.z = Math.min(p.z, (zone.waterZStart || 540) - 22);
+      }
+      audio.sfxSplash();
+      addFloatText("🛶 LANDED RIVER RAFT SAFELY ON SHORE!", VIEW_W * 0.5, 195, "#38bdf8");
+      return true;
+    }
+  }
+
+  // --- 🏀 NBA 2K-STYLE PLAYABLE 3D BASKETBALL (3v3 COURT, ARC SHOT METER, SWISH & DUNKS!) ---
+  function startBasketballEvent() {
+    const p = game.player;
+    const zone = getActiveZone();
+    if (!p || !zone) return false;
+    const vInfo = (getSportsEventVenue ? getSportsEventVenue(zone).basketball : null) || { venue: "CITY PRO ARENA", home: "HOME", away: "AWAY", homeCol: "#1d4ed8", awayCol: "#dc2626" };
+    const mkPl = (id, team, isUser, x, z, col) => ({
+      id, team, isUser, x, z, y: 0, vx: 0, vz: 0, facing: team === "home" ? 1 : -1,
+      shirt: col, pants: "#0f172a", accent: "#fde047", skin: "#e8be9e", hair: "#1e293b",
+      outfitId: isUser ? p.outfitId : null, shootTimer: 0
+    });
+    const players = [
+      mkPl(1, "home", true, -110, 0, vInfo.homeCol),
+      mkPl(2, "home", false, -45, -95, vInfo.homeCol),
+      mkPl(3, "home", false, -45, 95, vInfo.homeCol),
+      mkPl(4, "away", false, 95, 0, vInfo.awayCol),
+      mkPl(5, "away", false, 145, -80, vInfo.awayCol),
+      mkPl(6, "away", false, 145, 80, vInfo.awayCol)
+    ];
+    game.basketballState = {
+      venueInfo: vInfo,
+      players,
+      carrierIdx: 0,
+      ball: { x: -96, y: 24, z: 0, vx: 0, vy: 0, vz: 0, inFlight: false, targetHoop: 1, shooterTeam: "home", isThree: false, scored: false, quality: 0.9 },
+      scoreHome: 0, scoreAway: 0,
+      clockTicks: 120 * 60, // 2:00 pro quarter
+      shotClock: 24 * 60,
+      meterActive: false, meterVal: 0, meterDir: 1,
+      netRipple: [0, 0],
+      banner: `🏀 ${vInfo.venue} — HOLD [SPACE/J] FOR 2K GREEN-LIGHT SHOT • [K] PASS/STEAL!`,
+      bannerTimer: 190,
+      bannerCol: "#fde047",
+      finished: false
+    };
+    game.mode = "basketball";
+    if (audio.sfxBasketballBounce) audio.sfxBasketballBounce();
+    return true;
+  }
+
+  function releaseBasketballShot(bb) {
+    const shooter = bb.players[bb.carrierIdx];
+    if (!shooter) return;
+    const isHome = shooter.team === "home";
+    const hoopX = isHome ? 281 : -281;
+    const hoopZ = 0;
+    const dist = Math.hypot(hoopX - shooter.x, hoopZ - shooter.z);
+    const isDunk = dist < 68;
+    const isThree = dist > 195;
+    // NBA 2K Green-Window sweet spot sits around 0.72..0.88!
+    const qErr = Math.abs(bb.meterVal - 0.80);
+    const isGreen = isDunk || qErr <= 0.11;
+    const isMake = isDunk || isGreen || (qErr <= 0.22 && Math.random() < 0.65);
+
+    bb.meterActive = false;
+    bb.carrierIdx = -1;
+    shooter.shootTimer = 26;
+    const flightTicks = isDunk ? 18 : Math.max(30, Math.min(54, Math.round(dist * 0.17)));
+    const b = bb.ball;
+    b.inFlight = true;
+    b.targetHoop = isHome ? 1 : 0;
+    b.shooterTeam = shooter.team;
+    b.isThree = isThree;
+    b.isDunk = isDunk;
+    b.isMake = isMake;
+    b.isGreen = isGreen;
+    b.scored = false;
+    b.flightTicks = flightTicks;
+    b.elapsed = 0;
+    b.sx = shooter.x; b.sy = 38; b.sz = shooter.z;
+    b.tx = hoopX + (isMake ? 0 : (Math.random() - 0.5) * 24);
+    b.ty = 68;
+    b.tz = hoopZ + (isMake ? 0 : (Math.random() - 0.5) * 20);
+    b.peakY = isDunk ? 86 : Math.max(108, 78 + dist * 0.24);
+    if (audio.sfxSwing) audio.sfxSwing();
+    if (shooter.isUser) {
+      bb.banner = isDunk ? "💥 POSTER SLAM DUNK!!" : isGreen ? "👌 GREEN LIGHT!! PERFECT RELEASE!" : isMake ? "🏀 GOOD RELEASE!" : "⚠️ EARLY / LATE RELEASE!";
+      bb.bannerCol = isGreen ? "#4ade80" : isMake ? "#fde047" : "#fb923c";
+      bb.bannerTimer = 85;
+    }
+  }
+
+  function updateBasketball() {
+    const bb = game.basketballState;
+    const p = game.player;
+    if (!bb || !p) { game.mode = "street"; return; }
+    if (justPressed["Escape"]) {
+      const won = bb.scoreHome > bb.scoreAway;
+      if (won) {
+        p.chf += 400; gainCombatXP(120);
+        p.hp = p.maxHp; p.mp = p.maxMp;
+        recordLifestyleProgress("basketballWins", 1);
+        recordCountryMissionProgress(ZONES[game.zoneIndex], "explore");
+        recordCountryMissionProgress(ZONES[game.zoneIndex], "kill");
+        recordCountryMissionProgress(ZONES[game.zoneIndex], "kill");
+        if (game.rpg && game.rpg.activeContract) {
+          game.rpg.activeContract.progress = Math.min(game.rpg.activeContract.goalKills, (game.rpg.activeContract.progress || 0) + 2);
+          if (game.rpg.activeContract.progress >= game.rpg.activeContract.goalKills) resolveActiveRpgMission(true, "cleared");
+        }
+        addFloatText("🏆 2K VICTORY! +$400 • +120 XP • FULL HP/MP!", VIEW_W * 0.5, 195, "#fde047");
+      }
+      game.basketballState = null;
+      game.mode = "street";
+      audio.sfxCursor();
+      return;
+    }
+    if (bb.bannerTimer > 0) bb.bannerTimer--;
+    for (let i = 0; i < 2; i++) if (bb.netRipple[i] > 0) bb.netRipple[i]--;
+
+    if (!bb.finished) {
+      bb.clockTicks = Math.max(0, bb.clockTicks - 1);
+      if (bb.clockTicks <= 0 || bb.scoreHome >= 21 || bb.scoreAway >= 21) {
+        bb.finished = true;
+        const win = bb.scoreHome >= bb.scoreAway;
+        bb.banner = win
+          ? `🏆 FINAL: ${bb.venueInfo.home} ${bb.scoreHome} - ${bb.scoreAway} ${bb.venueInfo.away}! (+$400 & +120 XP • [ESC] EXIT)`
+          : `🏀 FINAL: ${bb.venueInfo.home} ${bb.scoreHome} - ${bb.scoreAway} ${bb.venueInfo.away}! ([ESC] EXIT)`;
+        bb.bannerCol = win ? "#4ade80" : "#fca5a5";
+        bb.bannerTimer = 9999;
+        if (win && audio.sfxGoalRoar) audio.sfxGoalRoar();
+        return;
+      }
+    } else return;
+
+    const user = bb.players[0];
+    const hasBall = bb.carrierIdx === 0;
+    const dx = (keys["KeyD"] || keys["ArrowRight"] ? 1 : 0) - (keys["KeyA"] || keys["ArrowLeft"] ? 1 : 0);
+    const dz = (keys["KeyS"] || keys["ArrowDown"] ? 1 : 0) - (keys["KeyW"] || keys["ArrowUp"] ? 1 : 0);
+    const sprint = (keys["ShiftLeft"] || keys["ShiftRight"]) ? 1.38 : 1.0;
+
+    // User movement & NBA 2K Shot Meter Hold-and-Release!
+    if (bb.meterActive && hasBall) {
+      bb.meterVal += 0.024 * bb.meterDir;
+      if (bb.meterVal >= 1.0) { bb.meterVal = 1.0; bb.meterDir = -1; }
+      if (!(keys["Space"] || keys["KeyJ"])) {
+        releaseBasketballShot(bb);
+      }
+      user.vx *= 0.6; user.vz *= 0.6;
+    } else {
+      const spd = 4.6 * sprint;
+      const len = Math.hypot(dx, dz) || 1;
+      user.vx = dx !== 0 || dz !== 0 ? (dx / len) * spd : 0;
+      user.vz = dx !== 0 || dz !== 0 ? (dz / len) * spd : 0;
+      user.x = Math.max(-290, Math.min(290, user.x + user.vx));
+      user.z = Math.max(-165, Math.min(165, user.z + user.vz));
+      if (Math.abs(user.vx) > 0.2) user.facing = user.vx >= 0 ? 1 : -1;
+      if (hasBall && (justPressed["Space"] || justPressed["KeyJ"])) {
+        bb.meterActive = true;
+        bb.meterVal = 0.08;
+        bb.meterDir = 1;
+      }
+      // [K] Pass to open teammate OR Steal from opponent!
+      if (justPressed["KeyK"]) {
+        if (hasBall) {
+          bb.carrierIdx = Math.hypot(user.x - bb.players[1].x, user.z - bb.players[1].z) < Math.hypot(user.x - bb.players[2].x, user.z - bb.players[2].z) ? 2 : 1;
+          audio.sfxSwing();
+          bb.banner = "⚡ CHEST PASS TO TEAMMATE!"; bb.bannerCol = "#38bdf8"; bb.bannerTimer = 45;
+        } else if (bb.carrierIdx >= 3) {
+          const opp = bb.players[bb.carrierIdx];
+          if (opp && Math.hypot(user.x - opp.x, user.z - opp.z) < 52) {
+            bb.carrierIdx = 0;
+            audio.sfxBasketballBounce();
+            bb.banner = "🔥 CLUTCH STEAL!! FAST BREAK!"; bb.bannerCol = "#4ade80"; bb.bannerTimer = 70;
+          }
+        }
+      }
+    }
+
+    // AI Teammates & Defenders
+    for (let i = 1; i < bb.players.length; i++) {
+      const pl = bb.players[i];
+      if (pl.shootTimer > 0) pl.shootTimer--;
+      const isHome = pl.team === "home";
+      let tx = pl.x, tz = pl.z;
+      if (bb.carrierIdx === i) {
+        tx = isHome ? 185 : -185;
+        tz = Math.sin((game.frameCount || 0) * 0.02 + i) * 75;
+        if (Math.hypot(tx - pl.x, tz - pl.z) < 70 && Math.random() < 0.04) {
+          bb.meterVal = isHome ? 0.80 : (0.64 + Math.random() * 0.28);
+          releaseBasketballShot(bb);
+        }
+      } else if (isHome) {
+        tx = Math.min(230, user.x + 85);
+        tz = i === 1 ? -95 : 95;
+      } else {
+        const mark = bb.players[i - 3];
+        tx = mark ? (mark.x + (bb.carrierIdx < 3 ? 28 : -28)) : 110;
+        tz = mark ? mark.z * 0.85 : 0;
+      }
+      const ddx = tx - pl.x, ddz = tz - pl.z, dd = Math.hypot(ddx, ddz) || 1;
+      const aiSpd = bb.carrierIdx === i ? 3.5 : 3.2;
+      if (dd > 8) {
+        pl.vx = (ddx / dd) * aiSpd; pl.vz = (ddz / dd) * aiSpd;
+        pl.x = Math.max(-285, Math.min(285, pl.x + pl.vx));
+        pl.z = Math.max(-162, Math.min(162, pl.z + pl.vz));
+        pl.facing = pl.vx >= 0 ? 1 : -1;
+      } else { pl.vx = 0; pl.vz = 0; }
+    }
+    if (user.shootTimer > 0) user.shootTimer--;
+
+    // Basketball Ball Physics (Dribble synced to carrier OR 3D Parabolic Arc Shot!)
+    const b = bb.ball;
+    if (b.inFlight) {
+      b.elapsed++;
+      const u = Math.min(1, b.elapsed / Math.max(1, b.flightTicks));
+      b.x = b.sx + (b.tx - b.sx) * u;
+      b.z = b.sz + (b.tz - b.sz) * u;
+      b.y = b.sy + (b.ty - b.sy) * u + Math.sin(u * Math.PI) * (b.peakY - Math.max(b.sy, b.ty));
+      if (u >= 1) {
+        b.inFlight = false;
+        if (b.isMake) {
+          const pts = b.isThree ? 3 : 2;
+          if (b.shooterTeam === "home") bb.scoreHome += pts;
+          else bb.scoreAway += pts;
+          bb.netRipple[b.targetHoop] = 26;
+          if (audio.sfxBasketballSwish) audio.sfxBasketballSwish();
+          bb.banner = b.isDunk ? `💥 SLAM DUNK!! +${pts} PTS!` : b.isThree ? `🔥 SPLASH FROM DOWNTOWN!! +3 PTS!` : `🏀 SWISH!! +${pts} PTS!`;
+          bb.bannerCol = b.shooterTeam === "home" ? "#4ade80" : "#f87171";
+          bb.bannerTimer = 95;
+          // Possession swaps cleanly after made basket
+          bb.carrierIdx = b.shooterTeam === "home" ? 3 : 0;
+          bb.players[bb.carrierIdx].x = b.shooterTeam === "home" ? 180 : -180;
+          bb.players[bb.carrierIdx].z = 0;
+          bb.shotClock = 24 * 60;
+        } else {
+          if (audio.sfxBasketballRim) audio.sfxBasketballRim();
+          // Rebound bounces to nearest player!
+          let bestIdx = 0, bestD = 1e9;
+          bb.players.forEach((pl, idx) => {
+            const d = Math.hypot(pl.x - b.x, pl.z - b.z);
+            if (d < bestD) { bestD = d; bestIdx = idx; }
+          });
+          bb.carrierIdx = bestIdx;
+          bb.shotClock = 24 * 60;
+        }
+      }
+    } else if (bb.carrierIdx >= 0 && bb.players[bb.carrierIdx]) {
+      const c = bb.players[bb.carrierIdx];
+      const bounce = Math.abs(Math.sin((game.frameCount || 0) * 0.22));
+      b.x = c.x + (c.facing || 1) * 14;
+      b.z = c.z + 6;
+      b.y = 6 + bounce * 22;
+      if (bounce < 0.08 && (game.frameCount || 0) % 14 === 0 && audio.sfxBasketballBounce) audio.sfxBasketballBounce();
+    }
+  }
+
+  function drawBasketballHUD(time) {
+    const bb = game.basketballState;
+    if (!bb) return;
+    const v = bb.venueInfo;
+    // 1. Authentic NBA 2K Broadcast Scorebug (Top-Center — widened team pills so full names never clip!)
+    const sx = VIEW_W * 0.5 - 296, sy = 14;
+    drawRoundedBox(ctx, sx, sy, 592, 56, 10, "rgba(9, 13, 22, 0.92)", "#f59e0b", 2.0);
+    drawRoundedBox(ctx, sx + 8, sy + 8, 206, 40, 6, v.homeCol || "#1d4ed8", "#fde047", 1.4);
+    drawCrispText(ctx, `${v.home.slice(0, 14)}  ${bb.scoreHome}`, sx + 111, sy + 33, { size: 14, weight: "900", align: "center", family: FONT_MONO, color: "#ffffff", outline: null, maxWidth: 194 });
+    drawRoundedBox(ctx, sx + 378, sy + 8, 206, 40, 6, v.awayCol || "#dc2626", "#94a3b8", 1.4);
+    drawCrispText(ctx, `${bb.scoreAway}  ${v.away.slice(0, 14)}`, sx + 481, sy + 33, { size: 14, weight: "900", align: "center", family: FONT_MONO, color: "#ffffff", outline: null, maxWidth: 194 });
+    const sec = Math.ceil(bb.clockTicks / 60);
+    const mm = Math.floor(sec / 60), ss = String(sec % 60).padStart(2, "0");
+    drawCrispText(ctx, `Q1  ${mm}:${ss}`, sx + 296, sy + 27, { size: 15, weight: "900", align: "center", family: FONT_MONO, color: "#fde047", outline: null });
+    drawCrispText(ctx, "FIRST TO 21", sx + 296, sy + 46, { size: 10.5, align: "center", family: FONT_MONO, color: "#94a3b8", outline: null });
+
+    // 2. Signature NBA 2K Curved Arc Shot Meter when Holding [SPACE] / [J]!
+    if (bb.meterActive && bb.players[0]) {
+      const u = bb.players[0];
+      const scr = ThreeEngine && ThreeEngine.projectWorldToScreen ? ThreeEngine.projectWorldToScreen(u.x, 54, u.z) : { sx: VIEW_W * 0.5, sy: VIEW_H * 0.48 };
+      const mx = Math.max(90, Math.min(VIEW_W - 90, scr.sx + 46));
+      const my = Math.max(110, Math.min(VIEW_H - 110, scr.sy - 16));
+      ctx.save();
+      ctx.lineWidth = 10; ctx.lineCap = "round";
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.90)";
+      ctx.beginPath(); ctx.arc(mx, my, 36, -Math.PI * 0.72, Math.PI * 0.25); ctx.stroke();
+      // Glowing Green Perfect Release Window (0.70..0.90)
+      const a0 = -Math.PI * 0.72, span = Math.PI * 0.97;
+      ctx.strokeStyle = "#22c55e";
+      ctx.beginPath(); ctx.arc(mx, my, 36, a0 + span * 0.69, a0 + span * 0.91); ctx.stroke();
+      // Live Filling Shot Gauge Bar
+      const curA = a0 + span * bb.meterVal;
+      ctx.strokeStyle = Math.abs(bb.meterVal - 0.80) <= 0.11 ? "#4ade80" : "#fde047";
+      ctx.lineWidth = 6.5;
+      ctx.beginPath(); ctx.arc(mx, my, 36, a0, curA); ctx.stroke();
+      drawCrispText(ctx, "RELEASE!", mx + 12, my + 48, { size: 11, align: "center", family: FONT_MONO, color: "#4ade80", outline: "#020617" });
+      ctx.restore();
+    }
+
+    if (bb.bannerTimer > 0 && bb.banner) {
+      ctx.save();
+      ctx.font = `700 13px ${FONT_MONO}`;
+      const bw = Math.min(VIEW_W - 44, Math.max(460, Math.ceil(ctx.measureText(bb.banner).width) + 42));
+      ctx.restore();
+      drawRoundedBox(ctx, VIEW_W * 0.5 - bw * 0.5, 80, bw, 34, 8, "rgba(15, 23, 42, 0.92)", bb.bannerCol || "#fde047", 2.0);
+      drawCrispText(ctx, bb.banner, VIEW_W * 0.5, 101, { size: 13, align: "center", family: FONT_MONO, color: bb.bannerCol || "#fde047", outline: null, maxWidth: bw - 24 });
+    }
+
+    const bbCtrl = "[WASD] DRIBBLE • [SHIFT] TURBO • HOLD [SPACE/J] 2K SHOT METER • [K] PASS / STEAL • [ESC] EXIT";
+    ctx.save();
+    ctx.font = `700 11px ${FONT_MONO}`;
+    const cw = Math.min(VIEW_W - 40, Math.max(620, Math.ceil(ctx.measureText(bbCtrl).width) + 38));
+    ctx.restore();
+    drawRoundedBox(ctx, VIEW_W * 0.5 - cw * 0.5, VIEW_H - 44, cw, 32, 8, "rgba(9, 13, 22, 0.90)", "#f59e0b", 1.6);
+    drawCrispText(ctx, bbCtrl, VIEW_W * 0.5, VIEW_H - 24, {
+      size: 11, align: "center", family: FONT_MONO, color: "#fef08a", outline: null, maxWidth: cw - 20
+    });
+  }
+
+  // --- ⚽ EA SPORTS FC-STYLE PLAYABLE 3D FOOTBALL STADIUM (4v4, POWER SHOT BAR & DIVING GKS!) ---
+  function startFootballEvent() {
+    const p = game.player;
+    const zone = getActiveZone();
+    if (!p || !zone) return false;
+    const vInfo = (getSportsEventVenue ? getSportsEventVenue(zone).football : null) || { venue: "CITY STADIUM", home: "CITY FC", away: "RIVALS FC", homeCol: "#f8fafc", awayCol: "#dc2626" };
+    const mkPl = (id, team, role, isUser, x, z, col) => ({
+      id, team, role, isUser, x, z, y: 0, vx: 0, vz: 0, facing: team === "home" ? 1 : -1,
+      shirt: role === "gk" ? "#facc15" : col, pants: team === "home" ? "#1d4ed8" : "#111827",
+      accent: "#fde047", skin: "#e8be9e", hair: "#1e293b", outfitId: isUser ? p.outfitId : null, kickTimer: 0
+    });
+    const players = [
+      mkPl(1, "home", "st", true, -55, 0, vInfo.homeCol),
+      mkPl(2, "home", "lw", false, -110, -115, vInfo.homeCol),
+      mkPl(3, "home", "rw", false, -110, 115, vInfo.homeCol),
+      mkPl(4, "home", "gk", false, -432, 0, vInfo.homeCol),
+      mkPl(5, "away", "st", false, 85, 0, vInfo.awayCol),
+      mkPl(6, "away", "lw", false, 155, -110, vInfo.awayCol),
+      mkPl(7, "away", "rw", false, 155, 110, vInfo.awayCol),
+      mkPl(8, "away", "gk", false, 432, 0, vInfo.awayCol)
+    ];
+    game.footballState = {
+      venueInfo: vInfo,
+      players,
+      ball: { x: 0, y: 5.5, z: 0, vx: 0, vy: 0, vz: 0, ownerIdx: 0 },
+      scoreHome: 0, scoreAway: 0,
+      clockTicks: 120 * 60,
+      powerActive: false, powerVal: 0,
+      banner: `⚽ ${vInfo.venue} — [WASD] DRIBBLE • HOLD [SPACE/J] POWER SHOT • [K] PASS / TACKLE!`,
+      bannerTimer: 190,
+      bannerCol: "#4ade80",
+      goalFreeze: 0,
+      finished: false
+    };
+    game.mode = "football";
+    if (audio.sfxFootballKick) audio.sfxFootballKick();
+    return true;
+  }
+
+  function resetFootballKickoff(fb, carrierIdx) {
+    const pos = [[-55, 0], [-110, -115], [-110, 115], [-432, 0], [85, 0], [155, -110], [155, 110], [432, 0]];
+    fb.players.forEach((pl, i) => { pl.x = pos[i][0]; pl.z = pos[i][1]; pl.vx = 0; pl.vz = 0; });
+    fb.ball.x = 0; fb.ball.y = 5.5; fb.ball.z = 0; fb.ball.vx = 0; fb.ball.vy = 0; fb.ball.vz = 0;
+    fb.ball.ownerIdx = carrierIdx;
+  }
+
+  function updateFootball() {
+    const fb = game.footballState;
+    const p = game.player;
+    if (!fb || !p) { game.mode = "street"; return; }
+    if (justPressed["Escape"]) {
+      if (fb.scoreHome > fb.scoreAway) {
+        p.chf += 450; gainCombatXP(140);
+        p.hp = p.maxHp; p.mp = p.maxMp;
+        recordLifestyleProgress("footballWins", 1);
+        recordCountryMissionProgress(ZONES[game.zoneIndex], "explore");
+        recordCountryMissionProgress(ZONES[game.zoneIndex], "kill");
+        recordCountryMissionProgress(ZONES[game.zoneIndex], "kill");
+        if (game.rpg && game.rpg.activeContract) {
+          game.rpg.activeContract.progress = Math.min(game.rpg.activeContract.goalKills, (game.rpg.activeContract.progress || 0) + 2);
+          if (game.rpg.activeContract.progress >= game.rpg.activeContract.goalKills) resolveActiveRpgMission(true, "cleared");
+        }
+        addFloatText("🏆 STADIUM VICTORY! +$450 • +140 XP • FULL HP/MP!", VIEW_W * 0.5, 195, "#4ade80");
+      }
+      game.footballState = null;
+      game.mode = "street";
+      audio.sfxCursor();
+      return;
+    }
+    if (fb.bannerTimer > 0) fb.bannerTimer--;
+    if (fb.goalFreeze > 0) {
+      fb.goalFreeze--;
+      if (fb.goalFreeze === 0) resetFootballKickoff(fb, 0);
+      return;
+    }
+    if (!fb.finished) {
+      fb.clockTicks = Math.max(0, fb.clockTicks - 1);
+      if (fb.clockTicks <= 0 || fb.scoreHome >= 5 || fb.scoreAway >= 5) {
+        fb.finished = true;
+        const win = fb.scoreHome >= fb.scoreAway;
+        fb.banner = win
+          ? `🏆 FULL TIME: ${fb.venueInfo.home} ${fb.scoreHome} - ${fb.scoreAway} ${fb.venueInfo.away}! (+$450 & +140 XP • [ESC] EXIT)`
+          : `⚽ FULL TIME: ${fb.venueInfo.home} ${fb.scoreHome} - ${fb.scoreAway} ${fb.venueInfo.away}! ([ESC] EXIT)`;
+        fb.bannerCol = win ? "#4ade80" : "#fca5a5";
+        fb.bannerTimer = 9999;
+        return;
+      }
+    } else return;
+
+    const user = fb.players[0];
+    const b = fb.ball;
+    const hasBall = b.ownerIdx === 0;
+    const dx = (keys["KeyD"] || keys["ArrowRight"] ? 1 : 0) - (keys["KeyA"] || keys["ArrowLeft"] ? 1 : 0);
+    const dz = (keys["KeyS"] || keys["ArrowDown"] ? 1 : 0) - (keys["KeyW"] || keys["ArrowUp"] ? 1 : 0);
+    const spd = ((keys["ShiftLeft"] || keys["ShiftRight"]) ? 6.4 : 4.8) * (hasBall ? 0.94 : 1.0);
+    const len = Math.hypot(dx, dz) || 1;
+    user.vx = (dx || dz) ? (dx / len) * spd : 0;
+    user.vz = (dx || dz) ? (dz / len) * spd : 0;
+    user.x = Math.max(-445, Math.min(445, user.x + user.vx));
+    user.z = Math.max(-262, Math.min(262, user.z + user.vz));
+    if (Math.abs(user.vx) > 0.2) user.facing = user.vx >= 0 ? 1 : -1;
+    if (user.kickTimer > 0) user.kickTimer--;
+
+    // EA Sports FC Power Shot Bar ([SPACE] / [J] hold & release!)
+    if (hasBall && (justPressed["Space"] || justPressed["KeyJ"])) {
+      fb.powerActive = true;
+      fb.powerVal = 0.15;
+    }
+    if (fb.powerActive && hasBall) {
+      fb.powerVal = Math.min(1.0, fb.powerVal + 0.032);
+      if (!(keys["Space"] || keys["KeyJ"]) || fb.powerVal >= 1.0) {
+        fb.powerActive = false;
+        b.ownerIdx = -1;
+        user.kickTimer = 18;
+        const aimZ = (dz !== 0 ? dz * 48 : (Math.random() - 0.5) * 44);
+        const adx = 460 - user.x, adz = aimZ - user.z, ad = Math.hypot(adx, adz) || 1;
+        const shotSpd = 10.5 + fb.powerVal * 9.5;
+        b.vx = (adx / ad) * shotSpd;
+        b.vz = (adz / ad) * shotSpd;
+        b.vy = 2.8 + fb.powerVal * 5.2;
+        if (audio.sfxFootballKick) audio.sfxFootballKick();
+      }
+    } else {
+      fb.powerActive = false;
+    }
+
+    // [K] Through Pass to Teammate / Slide Tackle
+    if (justPressed["KeyK"]) {
+      if (hasBall) {
+        const mate = fb.players[1].x > fb.players[2].x ? fb.players[1] : fb.players[2];
+        b.ownerIdx = -1;
+        user.kickTimer = 14;
+        const pdx = mate.x - user.x, pdz = mate.z - user.z, pd = Math.hypot(pdx, pdz) || 1;
+        b.vx = (pdx / pd) * 11.5; b.vz = (pdz / pd) * 11.5; b.vy = 1.6;
+        if (audio.sfxFootballKick) audio.sfxFootballKick();
+      } else if (b.ownerIdx >= 4 && Math.hypot(user.x - b.x, user.z - b.z) < 62) {
+        b.ownerIdx = 0;
+        if (audio.sfxFootballKick) audio.sfxFootballKick();
+        fb.banner = "⚡ CLEAN SLIDE TACKLE!! POSSESSION WON!"; fb.bannerCol = "#38bdf8"; fb.bannerTimer = 65;
+      }
+    }
+
+    // AI Footballers & Diving Goalkeepers
+    for (let i = 1; i < fb.players.length; i++) {
+      const pl = fb.players[i];
+      if (pl.kickTimer > 0) pl.kickTimer--;
+      let tx = pl.x, tz = pl.z;
+      if (pl.role === "gk") {
+        tx = pl.team === "home" ? -432 : 432;
+        tz = Math.max(-56, Math.min(56, b.z * 0.72));
+      } else if (b.ownerIdx === i) {
+        tx = pl.team === "home" ? 360 : -360;
+        tz = Math.sin((game.frameCount || 0) * 0.02 + i) * 70;
+        if (Math.abs(tx - pl.x) < 160 && Math.random() < 0.045) {
+          b.ownerIdx = -1; pl.kickTimer = 18;
+          const gx = pl.team === "home" ? 460 : -460;
+          const gz = (Math.random() - 0.5) * 90;
+          const gd = Math.hypot(gx - pl.x, gz - pl.z) || 1;
+          b.vx = ((gx - pl.x) / gd) * 14.5; b.vz = ((gz - pl.z) / gd) * 14.5; b.vy = 3.8;
+          if (audio.sfxFootballKick) audio.sfxFootballKick();
+        }
+      } else if (pl.team === "home") {
+        tx = Math.min(340, Math.max(-260, b.x + (pl.role === "lw" ? 70 : 40)));
+        tz = pl.role === "lw" ? -125 : 125;
+      } else {
+        tx = b.x + (i === 4 ? 14 : 65);
+        tz = b.z + (i === 5 ? -75 : i === 6 ? 75 : 0);
+      }
+      const ddx = tx - pl.x, ddz = tz - pl.z, dd = Math.hypot(ddx, ddz) || 1;
+      const aiSpd = pl.role === "gk" ? 3.8 : 3.6;
+      if (dd > 6) {
+        pl.vx = (ddx / dd) * aiSpd; pl.vz = (ddz / dd) * aiSpd;
+        pl.x = Math.max(-445, Math.min(445, pl.x + pl.vx));
+        pl.z = Math.max(-262, Math.min(262, pl.z + pl.vz));
+        pl.facing = pl.vx >= 0 ? 1 : -1;
+      } else { pl.vx = 0; pl.vz = 0; }
+    }
+
+    // Ball Physics, Stealing, Goalkeeper Saves & GOAL Detection!
+    if (b.ownerIdx >= 0 && fb.players[b.ownerIdx]) {
+      const c = fb.players[b.ownerIdx];
+      b.x = c.x + (c.facing || 1) * 14;
+      b.z = c.z;
+      b.y = 5.5;
+      b.vx = c.vx; b.vz = c.vz; b.vy = 0;
+    } else {
+      b.x += b.vx; b.z += b.vz; b.y += b.vy;
+      b.vy -= 0.28;
+      if (b.y <= 5.5) {
+        b.y = 5.5;
+        if (Math.abs(b.vy) > 1.6) b.vy = -b.vy * 0.48;
+        else b.vy = 0;
+        b.vx *= 0.972; b.vz *= 0.972;
+      }
+      if (Math.abs(b.z) > 266) { b.z = Math.sign(b.z) * 266; b.vz = -b.vz * 0.72; }
+
+      // Goal Check (`|x| > 454` & `|z| < 62` & `y < 52`)!
+      if (Math.abs(b.x) > 454 && Math.abs(b.z) < 62 && b.y < 52) {
+        const homeScored = b.x > 0;
+        if (homeScored) fb.scoreHome++;
+        else fb.scoreAway++;
+        fb.goalFreeze = 95;
+        fb.banner = homeScored
+          ? `⚽ GOOOAAALLL!! ${fb.venueInfo.home} ${fb.scoreHome} - ${fb.scoreAway} ${fb.venueInfo.away}!!`
+          : `⚽ GOAL FOR ${fb.venueInfo.away}! (${fb.scoreHome} - ${fb.scoreAway})`;
+        fb.bannerCol = homeScored ? "#4ade80" : "#f87171";
+        fb.bannerTimer = 115;
+        if (audio.sfxGoalRoar) audio.sfxGoalRoar();
+        return;
+      }
+      if (Math.abs(b.x) > 456) { b.x = Math.sign(b.x) * 456; b.vx = -b.vx * 0.65; }
+
+      // Pickup / Goalkeeper Parry Check
+      for (let i = 0; i < fb.players.length; i++) {
+        const pl = fb.players[i];
+        if (pl.kickTimer > 0) continue;
+        if (b.y < 24 && Math.hypot(pl.x - b.x, pl.z - b.z) < (pl.role === "gk" ? 26 : 21)) {
+          if (pl.role === "gk" && Math.hypot(b.vx, b.vz) > 7.5) {
+            b.vx = (pl.team === "home" ? 1 : -1) * 11;
+            b.vz = (Math.random() - 0.5) * 7;
+            b.vy = 3.5;
+            pl.kickTimer = 24;
+            if (audio.sfxFootballKick) audio.sfxFootballKick();
+            fb.banner = "🧤 DIVING SAVE BY THE KEEPER!!"; fb.bannerCol = "#fde047"; fb.bannerTimer = 65;
+          } else {
+            b.ownerIdx = i;
+          }
+          break;
+        }
+      }
+    }
+  }
+
+  function drawFootballHUD(time) {
+    const fb = game.footballState;
+    if (!fb) return;
+    const v = fb.venueInfo;
+    // 1. Authentic EA Sports FC Broadcast Scorebug (Top-Left!)
+    drawRoundedBox(ctx, 18, 14, 396, 48, 8, "rgba(9, 13, 22, 0.92)", "#22c55e", 2.0);
+    const min = Math.min(90, Math.floor(((120 * 60 - fb.clockTicks) / (120 * 60)) * 90));
+    drawRoundedBox(ctx, 24, 20, 56, 36, 5, "#16a34a", null, 0);
+    drawCrispText(ctx, `${min}'`, 52, 44, { size: 16, weight: "900", align: "center", family: FONT_MONO, color: "#ffffff", outline: null });
+    drawCrispText(ctx, `${v.home.slice(0, 9)}  ${fb.scoreHome} - ${fb.scoreAway}  ${v.away.slice(0, 9)}`, 246, 44, {
+      size: 14.5, weight: "900", align: "center", family: FONT_MONO, color: "#ffffff", outline: null
+    });
+
+    // 2. EA Sports FC Power Shot Bar above User!
+    if (fb.powerActive && fb.players[0]) {
+      const u = fb.players[0];
+      const scr = ThreeEngine && ThreeEngine.projectWorldToScreen ? ThreeEngine.projectWorldToScreen(u.x, 54, u.z) : { sx: VIEW_W * 0.5, sy: VIEW_H * 0.5 };
+      const bx = scr.sx - 38, by = scr.sy - 24;
+      drawRoundedBox(ctx, bx, by, 76, 12, 4, "rgba(9, 13, 22, 0.90)", "#ffffff", 1.4);
+      const pwCol = fb.powerVal > 0.85 ? "#ef4444" : fb.powerVal > 0.55 ? "#4ade80" : "#fde047";
+      drawRoundedBox(ctx, bx + 2, by + 2, Math.round(72 * fb.powerVal), 8, 3, pwCol, null, 0);
+    }
+
+    if (fb.bannerTimer > 0 && fb.banner) {
+      ctx.save();
+      ctx.font = `800 13.5px ${FONT_MONO}`;
+      const bw = Math.min(VIEW_W - 44, Math.max(460, Math.ceil(ctx.measureText(fb.banner).width) + 42));
+      ctx.restore();
+      drawRoundedBox(ctx, VIEW_W * 0.5 - bw * 0.5, 74, bw, 36, 9, "rgba(9, 13, 22, 0.92)", fb.bannerCol || "#4ade80", 2.2);
+      drawCrispText(ctx, fb.banner, VIEW_W * 0.5, 97, { size: 13.5, weight: "800", align: "center", family: FONT_MONO, color: fb.bannerCol || "#4ade80", outline: null, maxWidth: bw - 24 });
+    }
+
+    const fbCtrl = "[WASD] DRIBBLE • [SHIFT] SPRINT • HOLD [SPACE/J] POWER SHOT • [K] PASS / TACKLE • [ESC] EXIT";
+    ctx.save();
+    ctx.font = `700 11px ${FONT_MONO}`;
+    const cw = Math.min(VIEW_W - 40, Math.max(640, Math.ceil(ctx.measureText(fbCtrl).width) + 38));
+    ctx.restore();
+    drawRoundedBox(ctx, VIEW_W * 0.5 - cw * 0.5, VIEW_H - 44, cw, 32, 8, "rgba(9, 13, 22, 0.90)", "#22c55e", 1.6);
+    drawCrispText(ctx, fbCtrl, VIEW_W * 0.5, VIEW_H - 24, {
+      size: 11, align: "center", family: FONT_MONO, color: "#bbf7d0", outline: null, maxWidth: cw - 20
+    });
+  }
+
+  // --- 🏆 CULTURAL SPORTS ARENA SELECTOR (NBA 2K BASKETBALL OR EA SPORTS FC FOOTBALL!) ---
+  function openSportsEventSelector() {
+    const zone = getActiveZone();
+    const venues = getSportsEventVenue ? getSportsEventVenue(zone) : { basketball: { venue: "PRO ARENA" }, football: { venue: "STADIUM" } };
+    game.sportsSelectState = { cursor: 0, venues };
+    game.mode = "sports_select";
+    audio.sfxCursor();
+  }
+
+  function updateSportsSelect() {
+    const ss = game.sportsSelectState;
+    if (!ss) { game.mode = "street"; return; }
+    if (justPressed["Escape"]) { game.sportsSelectState = null; game.mode = "street"; audio.sfxCursor(); return; }
+    if (justPressed["ArrowLeft"] || justPressed["KeyA"] || justPressed["ArrowRight"] || justPressed["KeyD"]) {
+      ss.cursor = ss.cursor === 0 ? 1 : 0;
+      audio.sfxCursor();
+    }
+    if (justPressed["Digit1"]) { game.sportsSelectState = null; startBasketballEvent(); return; }
+    if (justPressed["Digit2"]) { game.sportsSelectState = null; startFootballEvent(); return; }
+    if (justPressed["Enter"] || justPressed["Space"] || justPressed["KeyJ"] || justPressed["KeyE"]) {
+      const c = ss.cursor;
+      game.sportsSelectState = null;
+      if (c === 0) startBasketballEvent();
+      else startFootballEvent();
+    }
+  }
+
+  function drawSportsSelectModal() {
+    const ss = game.sportsSelectState;
+    if (!ss) return;
+    ctx.save();
+    ctx.fillStyle = "rgba(5, 10, 22, 0.78)";
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    drawRoundedBox(ctx, 180, 120, 920, 460, 16, "rgba(15, 23, 42, 0.96)", "#fde047", 2.8);
+    drawCrispText(ctx, "🏆 CULTURAL SPORTS EVENTS — CHOOSE YOUR ARENA", VIEW_W * 0.5, 168, { size: 22, align: "center", color: "#fde047" });
+
+    const cards = [
+      { idx: 0, x: 225, title: "🏀 PRO BASKETBALL 3v3", sub: "NBA 2K STYLE • ARC SHOT METER • DUNKS", venue: ss.venues.basketball.venue, col: "#f97316", prize: "WIN PRIZE: +$400 & +120 XP • PRESS [1]" },
+      { idx: 1, x: 665, title: "⚽ STADIUM FOOTBALL 4v4", sub: "EA SPORTS FC STYLE • POWER SHOTS • GKS", venue: ss.venues.football.venue, col: "#22c55e", prize: "WIN PRIZE: +$450 & +140 XP • PRESS [2]" }
+    ];
+    for (const cd of cards) {
+      const sel = ss.cursor === cd.idx;
+      drawRoundedBox(ctx, cd.x, 210, 390, 280, 14, sel ? "rgba(30, 58, 138, 0.92)" : "rgba(15, 23, 42, 0.92)", sel ? "#fde047" : cd.col, sel ? 3.2 : 2.0);
+      drawCrispText(ctx, cd.title, cd.x + 195, 272, { size: 22, align: "center", color: sel ? "#fde047" : "#ffffff" });
+      drawCrispText(ctx, cd.venue, cd.x + 195, 314, { size: 13.5, align: "center", family: FONT_MONO, color: "#7dd3fc", outline: null });
+      drawCrispText(ctx, cd.sub, cd.x + 195, 356, { size: 12.5, align: "center", family: FONT_MONO, color: "#e2e8f0", outline: null });
+      drawRoundedBox(ctx, cd.x + 42, 396, 306, 48, 9, cd.col, "#ffffff", 1.6);
+      drawCrispText(ctx, sel ? "► PLAY NOW [ENTER]" : "SELECT EVENT", cd.x + 195, 426, { size: 15, weight: "900", align: "center", color: "#090d16", outline: null });
+      drawCrispText(ctx, cd.prize, cd.x + 195, 474, { size: 11.2, align: "center", family: FONT_MONO, color: "#4ade80", outline: null });
+    }
+    drawCrispText(ctx, "Click a Sport Card or press [1] Basketball • [2] Football • [ESC] Back to City", VIEW_W * 0.5, 550, {
+      size: 13.5, align: "center", family: FONT_MONO, color: "#cbd5e1", outline: null
+    });
+    ctx.restore();
   }
 
   // --- DOOR OPEN + CHARACTER WALK-IN / WALK-OUT PORTAL ANIMATIONS (SHOPS, BUILDINGS, ELEVATORS & STATIONS!) ---
@@ -6280,7 +8688,8 @@
       arriveStartX: 180,
       arriveEndX: 180,
       destZone: previewDest || targetZone,
-      loaded: false
+      loaded: false,
+      onArrive: typeof opts.onArrive === "function" ? opts.onArrive : null
     };
     return true;
   }
@@ -6375,6 +8784,7 @@
         p._portalAlpha = 1;
       }
       if (st.timer >= st.inTicks) {
+        const cbArrive = st.onArrive;
         if (!game.openWorldMode || isSpecialArenaOpenWorld()) p.x = st.arriveEndX;
         p._portalAlpha = 1;
         p._forcePortalWalk = false;
@@ -6383,6 +8793,7 @@
         game.sceneTransition = null;
         game.mode = "street";
         syncHeaderButtonStates();
+        if (typeof cbArrive === "function") cbArrive();
       }
     }
   }
@@ -6788,6 +9199,7 @@
       p.ridingTramId = null;
       p.inMobilityCar = false;
       p.parkedMobility = null;
+      p.rentedCarBayKey = null;
       p.microRide = null;
       p.microHp = 0;
       p.microMaxHp = 0;
@@ -6924,6 +9336,7 @@
       p.ridingTramId = null;
       p.inMobilityCar = false;
       p.parkedMobility = null;
+      p.rentedCarBayKey = null;
       p.microRide = null;
       p.microHp = 0;
       p.microMaxHp = 0;
@@ -7101,7 +9514,13 @@
         if (actualMode === "mobility") {
           p.inMobilityCar = true;
           p.mobilityAxis = "x";
+          p.facing = 1;
+          p.carHeading = 0;
+          p.carSpeed = 0;
+          p.carSteer = 0;
+          p._carPushBlocks = 0;
           p.parkedMobility = null;
+          p.rentedCarBayKey = curDist ? `${curDist.col}_${curDist.row}` : null;
           p.microRide = null;
           p.microTimer = 0;
           if (curDist && p.z < curDist.oz + 315) {
@@ -7982,6 +10401,10 @@
 
   // --- SHOPS & STORY TRIGGERS ---
   function enterShop(shopId) {
+    if (shopId === "__sports_arena__") {
+      openSportsEventSelector();
+      return;
+    }
     const shop = SHOPS[shopId];
     if (!shop) return;
     recordCountryMissionProgress(ZONES[game.zoneIndex], "explore");
@@ -8096,7 +10519,39 @@
       (choice.grantWatch && Array.isArray(p.ownedWatches) && p.ownedWatches.includes(choice.grantWatch)) ||
       (choice.grantGear && !choice.storyTrigger && p[choice.grantGear]) ||
       (choice.robotModel && p.robotModel === choice.robotModel && p.robotHp >= p.robotMaxHp) ||
-      (choice.trainingId && p.completedTrainings.has(choice.trainingId));
+      (choice.trainingId && p.completedTrainings.has(choice.trainingId)) ||
+      (choice.grantKevlar && (p.kevlar || 0) >= 100);
+
+    // If player already owns a Counter-Strike firearm, selecting it in the Gun Shop equips it immediately for FREE!
+    if (choice.grantCsWeapon && p.ownedCsGuns && p.ownedCsGuns[choice.grantCsWeapon]) {
+      grantCsWeaponToPlayer(choice.grantCsWeapon, true);
+      if (audio.sfxGunReload) audio.sfxGunReload("end"); else audio.sfxCursor();
+      ss.message = `Equipped your ${CS_WEAPONS[choice.grantCsWeapon].name} into 装备栏!`;
+      ss.talkTimer = 95;
+      return;
+    }
+
+    // 👔 LUXURY & STREETWEAR BOUTIQUE: Free wardrobe switch for already-owned outfits or default reset!
+    if (choice.grantOutfit) {
+      if (choice.grantOutfit === "__default__") {
+        p.outfitId = null;
+        ss.eatingAnim = 36;
+        if (audio.sfxBoutiqueChange) audio.sfxBoutiqueChange(); else audio.sfxCursor();
+        ss.message = "Switched back to your signature default Hero outfit!";
+        ss.talkTimer = 90;
+        return;
+      }
+      p.ownedOutfits = Array.isArray(p.ownedOutfits) ? p.ownedOutfits : [];
+      if (p.ownedOutfits.includes(choice.grantOutfit)) {
+        p.outfitId = choice.grantOutfit;
+        ss.eatingAnim = 36;
+        if (audio.sfxBoutiqueChange) audio.sfxBoutiqueChange(); else audio.sfxCursor();
+        const oSpec = OUTFIT_CATALOG && OUTFIT_CATALOG[choice.grantOutfit];
+        ss.message = `👔 Equipped your owned ${oSpec ? oSpec.name : choice.grantOutfit} from Wardrobe (FREE)!`;
+        ss.talkTimer = 95;
+        return;
+      }
+    }
 
     if (alreadyOwned) {
       ss.message = "Already completed / equipped!";
@@ -8132,6 +10587,68 @@
     }
 
     p.chf -= itemCostChf;
+
+    // --- 👔 LUXURY FASHION & STREETWEAR OUTFIT PURCHASE (LIVE 3D WARDROBE!) ---
+    if (choice.grantOutfit && choice.grantOutfit !== "__default__") {
+      p.ownedOutfits = Array.isArray(p.ownedOutfits) ? p.ownedOutfits : [];
+      if (!p.ownedOutfits.includes(choice.grantOutfit)) p.ownedOutfits.push(choice.grantOutfit);
+      p.outfitId = choice.grantOutfit;
+      const boostText = applyItemStats(choice);
+      ss.eatingAnim = 54;
+      if (audio.sfxBoutiqueChange) audio.sfxBoutiqueChange(); else audio.sfxBuyEat();
+      const oSpec = OUTFIT_CATALOG && OUTFIT_CATALOG[choice.grantOutfit];
+      recordLifestyleProgress("outfitsBought", 1);
+      ss.message = `${shop.buyQuote} [👔 ${oSpec ? oSpec.brand : "LUXURY"} EQUIPPED • ${boostText}]`;
+      ss.talkTimer = 135;
+      return;
+    }
+
+    // --- 🔫 LEGAL GUN SHOP & TACTICAL ARMORY PURCHASES (US, CH, CA, AT, FI, NO, SE ONLY!) ---
+    if (choice.grantCsWeapon) {
+      grantCsWeaponToPlayer(choice.grantCsWeapon, true);
+      if (audio.sfxGunReload) audio.sfxGunReload("end"); else audio.sfxBuyEat();
+      const csW = CS_WEAPONS[choice.grantCsWeapon];
+      ss.message = `${shop.buyQuote} [${csW.name} -> 装备栏 SLOT ${csW.slot === 0 ? "5" : "6"}!]`;
+      ss.talkTimer = 135;
+      return;
+    }
+    if (choice.grantCsTool) {
+      grantCsToolToPlayer(choice.grantCsTool, choice.qty || 1, false);
+      audio.sfxBuyEat();
+      const csT = CS_WEAPONS[choice.grantCsTool];
+      const totQty = p.equipBar[csT.slot] ? p.equipBar[csT.slot].qty : (choice.qty || 1);
+      ss.message = `${shop.buyQuote} [${csT.name} ×${totQty} in 装备栏 SLOT ${csT.slot === 3 ? "8" : "9"}!]`;
+      ss.talkTimer = 125;
+      return;
+    }
+    if (choice.grantKevlar) {
+      p.kevlar = Math.min(100, (p.kevlar || 0) + choice.grantKevlar);
+      if (audio.sfxGunReload) audio.sfxGunReload("end"); else audio.sfxBuyEat();
+      ss.message = `${shop.buyQuote} [🦺 KEVLAR ARMOR ${Math.round(p.kevlar)}/100 AP — ABSORBS 55% DMG!]`;
+      ss.talkTimer = 125;
+      return;
+    }
+    if (choice.refillCsAmmo) {
+      ensurePlayerEquipBar(p);
+      let gunCount = 0;
+      for (const gid in p.ownedCsGuns) {
+        const sp = CS_WEAPONS && CS_WEAPONS[gid];
+        if (!sp) continue;
+        p.ownedCsGuns[gid].mag = sp.magSize;
+        p.ownedCsGuns[gid].reserve = sp.maxReserve;
+        gunCount++;
+      }
+      if (gunCount === 0) {
+        p.chf += itemCostChf;
+        ss.message = "Buy a firearm first before refilling ammo!";
+        ss.talkTimer = 85;
+        return audio.sfxError();
+      }
+      if (audio.sfxGunReload) audio.sfxGunReload("end"); else audio.sfxBuyEat();
+      ss.message = `📦 ALL ${gunCount} FIREARM(S) TOPPED UP TO 100% AMMO!`;
+      ss.talkTimer = 115;
+      return;
+    }
 
     // --- 🤖 ZÜRICH ROBOTICS STARTUP: BOARD MULTI-SIZE EXO-MECH (CHF 5k – 100k)! ---
     if (choice.robotModel) {
@@ -8531,7 +11048,14 @@
       return;
     }
 
-    audio.sfxBuyEat();
+    if (shop && shop.theme === "restaurant") {
+      if (audio.sfxRestaurantServe) audio.sfxRestaurantServe();
+      else audio.sfxBuyEat();
+      p.wellFedTimer = 10800; // 3 full minutes of +15% DMG & +15% XP Gourmet Well-Fed Buff!
+      recordLifestyleProgress("mealsEaten", 1);
+    } else {
+      audio.sfxBuyEat();
+    }
 
     if (choice.grantWatch) {
       const wSpec = grantAndEquipWatch(p, choice.grantWatch, false);
@@ -10350,12 +12874,9 @@
     // 🏹✨ AUTHENTIC RANGED HERO BASIC ATTACKS (All 13 Ranged Swiss Canton Heroes: Bow Arrows, Frost/Fire/Arcane/Lightning/Nature Bolts, Alchemical Flasks, Spirit Darts & Chrono-Gears!)
     if (p.combatRange === "ranged" && !p.weapon && !(p.inRobot && p.robotHp > 0)) {
       if (type === "punch") {
-        const gw = findNearbyGroundWeapon();
-        if (gw && p.y <= 12 && Math.hypot(gw.x - p.x, gw.z - p.z) <= 32) {
-          p.weapon = gw.type;
-          game.groundWeapons = game.groundWeapons.filter((w) => w.id !== gw.id);
-          audio.sfxCursor();
-          addFloatText(WEAPON_TYPES[gw.type].name, p.x - game.camX, p.z - p.y - 108, "#fde047");
+        const gw = findNearbyGroundWeapon(true);
+        if (gw && p.y <= 12 && Math.hypot(gw.x - p.x, gw.z - p.z) <= 44) {
+          pickupGroundToolIntoEquipBar(gw);
           return;
         }
       }
@@ -10492,12 +13013,9 @@
     };
 
     if (type === "punch") {
-      const gw = findNearbyGroundWeapon();
-      if (gw && p.y <= 12) {
-        p.weapon = gw.type;
-        game.groundWeapons = game.groundWeapons.filter((w) => w.id !== gw.id);
-        audio.sfxCursor();
-        addFloatText(WEAPON_TYPES[gw.type].name, p.x - game.camX, p.z - p.y - 108, "#fde047");
+      const gw = findNearbyGroundWeapon(true);
+      if (gw && p.y <= 12 && Math.hypot(gw.x - p.x, gw.z - p.z) <= 44) {
+        pickupGroundToolIntoEquipBar(gw);
         return;
       }
       p.state = "punch";
@@ -10512,6 +13030,12 @@
       if (p.weapon) {
         const wType = p.weapon;
         p.weapon = null;
+        if (p.equipBar && p.equipBar[2] && p.equipBar[2].id === wType) {
+          p.ownedStreetTools = (p.ownedStreetTools || ["knife"]).filter((id) => id !== wType);
+          if (!p.ownedStreetTools.includes("knife")) p.ownedStreetTools.unshift("knife");
+          p.equipBar[2] = { kind: "cs", id: "knife" };
+          syncPlayerEquippedFlags(p);
+        }
         p.state = "punch";
         p.stateTimer = 22;
         p.attackMaxTimer = 22;
@@ -10794,6 +13318,24 @@
   function exitSwissTank() {
     const p = game.player;
     if (!p || !p.inTank) return false;
+    if (game.openWorldMode && !isSpecialArenaOpenWorld() && isVehicleOnlyHighwayAt) {
+      const hwTank = isVehicleOnlyHighwayAt(p.x, p.z, p.roadLayer || 0, 8);
+      if (hwTank) {
+        audio.sfxError();
+        const hwCode = (hwTank.hw && hwTank.hw.code) || "HIGHWAY";
+        addFloatText(
+          locText({
+            en: `🛣️ CANNOT EXIT VEHICLE ON ${hwCode} — DRIVE OFF THE HIGHWAY FIRST!`,
+            de: `🛣️ AUSSTEIGEN AUF ${hwCode} VERBOTEN — ERST AUTOBAHN VERLASSEN!`,
+            zh: `🛣️ 禁止在 ${hwCode} 高速/高架上下车！请先驶离高速公路！`
+          }),
+          VIEW_W / 2,
+          166,
+          "#fca5a5"
+        );
+        return false;
+      }
+    }
     p.inTank = false;
     p.parkedTank = {
       zoneId: game.zoneIndex,
@@ -11151,15 +13693,24 @@
       registerStyleAction(forceDown ? 13 : 9, styleKey, true);
     }
 
-    // 26-CANTON CONFEDERATION SHIELD ON FINAL BOSS BIG UELI: All 26 Swiss Cantons must be completed to finish the game!
-    if (e.type === "boss" && game.completedCantons.size < 26) {
+    // Apply Well-Fed Fine-Dining Buff (+15% DMG)!
+    if ((p.wellFedTimer || 0) > 0 && finalDmg > 0) {
+      finalDmg = Math.max(1, Math.round(finalDmg * 1.15));
+    }
+
+    // UNIFIED GLOBAL FINALE SHIELD ON BIG UELI: Break Big Ueli's shield by completing ANY 3 Country Missions, Special Ops, or Swiss Cantons (no tedious 26-canton grind!)
+    const globalUnlocksDone =
+      game.completedCantons.size +
+      (getCompletedCountryMissionsCount ? getCompletedCountryMissionsCount(game.story) : 0) +
+      (getCompletedSpecialOpsCount ? getCompletedSpecialOpsCount(game.story) : 0);
+    if (e.type === "boss" && globalUnlocksDone < 3) {
       const minShieldHp = Math.ceil(e.maxHp * 0.15);
       if (e.hp - finalDmg < minShieldHp) {
         e.hp = minShieldHp;
         audio.sfxError();
         addHitSparks(e.x - game.camX, e.z - 64, "#fde047", 12);
         addFloatText(
-          t("bossCantonShieldMsg", { done: game.completedCantons.size }),
+          `🛡️ BIG UELI SHIELD (${globalUnlocksDone}/3): Complete any 3 Country Missions or Special Ops [B]/[C]!`,
           VIEW_W / 2,
           168,
           "#fde047"
@@ -11345,6 +13896,22 @@
     const p = game.player;
     if ((p.resurrectTimer || 0) > 0 || game.mode !== "street") return;
 
+    // 🚗 SEALED CAR CHASSIS PROTECTION: While driving inside a car, enemies CANNOT harm, stun, or knock down the driver!
+    if (p.inMobilityCar) {
+      const nowF = game.frameCount || 0;
+      if (nowF - (p._lastCarDeflectFrame || -99) >= 16) {
+        p._lastCarDeflectFrame = nowF;
+        if (audio && audio.sfxRobotHit) audio.sfxRobotHit();
+        else if (audio && audio.sfxPunch) audio.sfxPunch();
+        addHitSparks(p.x - game.camX, p.z - (p.y || 0) - 34, "#e2e8f0", 7);
+        addHitSparks(p.x - game.camX, p.z - (p.y || 0) - 34, "#fde047", 4);
+      }
+      if (attackerEnemy && attackerEnemy.hp > 0 && !attackerEnemy.isEnemyTank) {
+        attackerEnemy.vx = -(dir || Math.sign(p.x - attackerEnemy.x) || 1) * 2.2;
+      }
+      return;
+    }
+
     // ⚡ AAA PERFECT DODGE / BULLET-TIME PARRY! Dodging cleanly through an enemy attack triggers Witch-Time Counter!
     if ((p.dodgeTimer || 0) > 0 && (p.perfectDodgeCooldown || 0) <= 0) {
       p.invulnTimer = Math.max(p.invulnTimer || 0, 34);
@@ -11514,7 +14081,16 @@
       return;
     }
 
-    p.hp = Math.max(0, p.hp - reduced);
+    // 🦺 COUNTER-STRIKE KEVLAR VEST + HELMET: Absorbs 55% of incoming melee & bullet damage!
+    let hpLoss = reduced;
+    if ((p.kevlar || 0) > 0) {
+      const absorbed = Math.min(p.kevlar, Math.ceil(reduced * 0.55));
+      p.kevlar = Math.max(0, p.kevlar - absorbed);
+      hpLoss = Math.max(1, reduced - absorbed);
+      addHitSparks(sx, sy - 10, "#38bdf8", 8);
+    }
+
+    p.hp = Math.max(0, p.hp - hpLoss);
     // Taking unblocked HP damage breaks the current combo streak & drops Style score by 45%
     if (game.comboRank && game.comboRank.score > 0) {
       game.comboRank.hits = 0;
@@ -11711,6 +14287,17 @@
     const zone = getActiveZone();
 
     if (game.shakeTimer > 0) game.shakeTimer--;
+
+    // [V] Universal First-Person / Third-Person View Switch — ALWAYS works everywhere!
+    // [Q] Performs Counter-Strike Quick-Switch between active 装备栏 slots when player owns CS weapons/tools (or toggles view when none owned)!
+    if (justPressed["KeyV"]) {
+      toggleFirstPersonView();
+    } else if (justPressed["KeyQ"]) {
+      const hasCsGear = Boolean(p && ((p.ownedCsGuns && Object.keys(p.ownedCsGuns).length > 0) || (p.equipBar && (p.equipBar[3] || p.equipBar[4]))));
+      if (hasCsGear) quickSwitchEquipSlot();
+      else toggleFirstPersonView();
+    }
+    game.firstPersonDrive = Boolean(game.firstPersonView && p && p.inMobilityCar && game.openWorldMode && game.mode === "street");
 
     // 🚄 CINEMATIC 4-PHASE OPEN-WORLD CROSS-BORDER EXPRESS RAIL UPDATE (Station Depart + Zoom-Out -> World Rail Map -> Station Arrive + Zoom-In!)
     if (game.openWorldRailTrip) {
@@ -12126,10 +14713,21 @@
           if (audio.sfxCoin) audio.sfxCoin();
           addFloatText(`⛷️ SLALOM GATE! +${fmtCash(10, zone)}`, VIEW_W / 2, 186, "#fde047");
           const clearedCnt = Object.keys(game.slalomCleared).length;
+          const skiOp = game.story && game.story.specialOps ? game.story.specialOps.alpineSki : null;
+          if (skiOp && clearedCnt > (skiOp.gatesCleared || 0)) skiOp.gatesCleared = clearedCnt;
           if (clearedCnt >= SKI_RESORT_LAYOUT.slalomGates.length) {
             p.chf += 50;
+            if (skiOp && !skiOp.completed) {
+              skiOp.completed = true;
+              skiOp.gatesCleared = 6;
+              p.chf += 800;
+              grantPlayerLevelUp(1);
+              if (!game.completedCantons.has("OW")) completeCantonMission("OW");
+              addFloatText(`🏆 ALPINE SKI SLALOM CHAMPION! +${fmtCash(800, zone)} & +1 LV!`, VIEW_W / 2, 146, "#4ade80");
+            } else {
+              addFloatText(`🏆 ALL 6 GIANT SLALOM GATES! +${fmtCash(50, zone)} BONUS!`, VIEW_W / 2, 154, "#4ade80");
+            }
             if (audio.sfxMissionComplete) audio.sfxMissionComplete();
-            addFloatText(`🏆 ALL 6 GIANT SLALOM GATES! +${fmtCash(50, zone)} BONUS!`, VIEW_W / 2, 154, "#4ade80");
             game.slalomResetTimer = 240;
           }
         }
@@ -12142,9 +14740,6 @@
     }
     if (game.openWorldMode && syncAndUpdateOpenWorldTraffic) {
       syncAndUpdateOpenWorldTraffic(game.civVehicles, ZONES, p, game.openWorldTrams, game.pedestrians, game.enemies, game.summons, performance.now());
-    }
-    if (game.openWorldMode && window.ZCR && window.ZCR.WebAAAGTA && window.ZCR.WebAAAGTA.tickGTASystems) {
-      window.ZCR.WebAAAGTA.tickGTASystems(game, window.ZCR, audio, performance.now());
     }
     if (!game.openWorldMode && Array.isArray(game.pedestrians) && game.pedestrians.length > 0) {
       for (const pd of game.pedestrians) {
@@ -12361,6 +14956,7 @@
         resolveActiveRpgMission(false, "timeout");
       }
     }
+    if (p && (p.wellFedTimer || 0) > 0) p.wellFedTimer--;
 
     if (game.bannerTimer > 0) game.bannerTimer--;
     if (game.fountainCooldown > 0) game.fountainCooldown--;
@@ -12685,6 +15281,15 @@
     if (justPressed["Digit2"]) triggerSkillSlot(1);
     if (justPressed["Digit3"]) triggerSkillSlot(2);
     if (justPressed["Digit4"]) triggerSkillSlot(3);
+    // 装备栏 (6-Slot Interactive Equipment Hotbar): [5] Primary • [6] Sidearm • [7] Melee/Street Tool • [8] HE Grenade • [9] Medkit • [0] Unarmed!
+    if (justPressed["Digit5"]) selectEquipSlot(0, true);
+    if (justPressed["Digit6"]) selectEquipSlot(1, true);
+    if (justPressed["Digit7"]) selectEquipSlot(2, true);
+    if (justPressed["Digit8"]) selectEquipSlot(3, true);
+    if (justPressed["Digit9"]) selectEquipSlot(4, true);
+    if (justPressed["Digit0"]) selectEquipSlot(5, true);
+    if (justPressed["KeyR"] && p.equippedGunId) startCsReload();
+    updateCounterStrikeSystems();
 
     if (justPressed["KeyB"] || justPressed["KeyN"]) {
       toggleOverlayModal("dossier");
@@ -12722,11 +15327,8 @@
     if (justPressed["KeyY"]) {
       toggleOrCycleSwissWatch();
     }
-    // [V] Shortcut: Rent / Switch PubliBike or Swiss E-Scooter at Dock (or Leave away from Dock)!
-    if (justPressed["KeyV"]) {
-      toggleStreetMicromobility();
-    }
-    // [G] Shortcut: Immediately Leave / Re-Mount PubliBike or Swiss E-Scooter Anywhere!
+    game.firstPersonDrive = Boolean(game.firstPersonView && p.inMobilityCar && game.openWorldMode && game.mode === "street");
+    // [G] Shortcut: Immediately Rent / Leave / Re-Mount Car, PubliBike, or E-Scooter!
     if (justPressed["KeyG"]) {
       toggleLeaveEnterMicroRide();
     }
@@ -12734,11 +15336,26 @@
     if (justPressed["KeyP"]) {
       toggleParaglideMount();
     }
-    // [H] / [O] Shortcut: Mount / Switch / Unmount Hydro-Flyboard & Swiss Swimsuit (persists on streets)!
+    // [H] Shortcut: On rivers/waterfronts, cycles into 🚣 Limmatböötle / River Rafting (or Hydrofly/Swim); [O] Launches 🤿 1st-Person Scuba Diving in available coastal/lake countries!
     if (justPressed["KeyH"]) {
-      toggleWaterGearMount(null);
+      const curDWater = game.openWorldMode && getExactCityCellAt ? getExactCityCellAt(p.x, p.z) : null;
+      const rInfo = getRiverRaftInfo ? getRiverRaftInfo(zone, curDWater) : null;
+      if (p.riverCraft) {
+        toggleRiverRafting(false);
+      } else if (rInfo && (!p.hydroflyGear && !p.swimGear || p.waterGearMode === "swim" || !p.waterGearMode)) {
+        toggleRiverRafting(true);
+      } else {
+        toggleWaterGearMount(null);
+      }
     } else if (justPressed["KeyO"]) {
-      toggleWaterGearMount("swim");
+      const curDScuba = game.openWorldMode && getExactCityCellAt ? getExactCityCellAt(p.x, p.z) : null;
+      const scSite = getScubaSiteInfo ? getScubaSiteInfo(zone, curDScuba) : null;
+      if (scSite) {
+        startScubaDive(scSite);
+        return;
+      } else {
+        toggleWaterGearMount("swim");
+      }
     }
     if (p.microRide && p.microTimer > 0) {
       p.microTimer--;
@@ -13090,38 +15707,74 @@
       }
     }
 
-    // 0f. ⚛️ CERN OP ANTIMATTER: LHC CONTAINMENT CONSOLE ([E]) IN ZONE 14 (Street level)!
-    if (!zone.isSubScene && zone.id === 14 && interactPressed && !nearTransit && Math.abs(p.x - 1580) <= 115) {
-      const cOp = game.story && game.story.specialOps ? game.story.specialOps.cern : null;
-      if (cOp && cOp.completed) {
-        addBubble("✅ CERN LHC ANTIMATTER VAULT ALREADY LOCKED!", p, 70);
-        audio.sfxCursor();
-        return;
-      }
-      const nearRaiders = game.enemies.some((e) => e.state !== "ko" && Math.abs(e.x - 1580) <= 280);
-      if (nearRaiders) {
-        audio.sfxError();
-        addBubble("⚠️ DEFEAT TERRORIST RAIDERS NEAR THE LHC CONSOLE FIRST!", p, 95);
-        return;
-      }
-      if (cOp) {
-        cOp.consoleSecured = true;
-        cOp.completed = true;
-        p.chf += 700;
-        p.maxMp += 25;
-        p.mp = p.maxMp;
-        p.hp = p.maxHp;
-        grantPlayerLevelUp(1);
-        if (!game.completedCantons.has("GE")) {
-          completeCantonMission("GE");
+    // 0f. ⚛️ CERN OP ANTIMATTER: LHC CONTAINMENT CONSOLE ([E]) IN ZONE 14 (Synced for Open World & Street!)
+    if (!zone.isSubScene && zone.id === 14 && interactPressed && !nearTransit) {
+      const cernDist = game.openWorldMode && getDistrictByZoneId ? getDistrictByZoneId(14) : null;
+      const cernX = cernDist ? cernDist.ox + 640 : 1580;
+      const cernZ = cernDist ? cernDist.oz + 292 : 430;
+      if (Math.hypot(p.x - cernX, p.z - cernZ) <= 125) {
+        const cOp = game.story && game.story.specialOps ? game.story.specialOps.cern : null;
+        if (cOp && cOp.completed) {
+          addBubble("✅ CERN LHC ANTIMATTER VAULT ALREADY LOCKED!", p, 70);
+          audio.sfxCursor();
+          return;
         }
-        if (audio.sfxConsoleHack) audio.sfxConsoleHack();
-        audio.sfxMissionComplete();
-        addHitSparks(1580 - game.camX, 400, "#4ade80", 22);
-        addBubble("⚛️✅ CERN LHC VAULT LOCKED! +CHF 700 • +1 LV • +25 MAX MP!", p, 145);
-        addFloatText("🏆 OP ANTIMATTER COMPLETE! +CHF 700 • +25 MAX MP!", VIEW_W / 2, 180, "#4ade80");
+        const nearRaiders = game.enemies.some((e) => e.state !== "ko" && Math.hypot(e.x - cernX, e.z - cernZ) <= 320);
+        if (nearRaiders) {
+          audio.sfxError();
+          addBubble("⚠️ DEFEAT TERRORIST RAIDERS NEAR THE LHC CONSOLE FIRST!", p, 95);
+          return;
+        }
+        if (cOp) {
+          cOp.consoleSecured = true;
+          cOp.completed = true;
+          p.chf += 700;
+          p.maxMp += 25;
+          p.mp = p.maxMp;
+          p.hp = p.maxHp;
+          grantPlayerLevelUp(1);
+          if (!game.completedCantons.has("GE")) completeCantonMission("GE");
+          if (audio.sfxConsoleHack) audio.sfxConsoleHack();
+          audio.sfxMissionComplete();
+          addHitSparks(cernX - game.camX, 400, "#4ade80", 22);
+          addBubble("⚛️✅ CERN LHC VAULT LOCKED! +CHF 700 • +1 LV • +25 MAX MP!", p, 145);
+          addFloatText("🏆 OP ANTIMATTER COMPLETE! +CHF 700 • +25 MAX MP!", VIEW_W / 2, 180, "#4ade80");
+        }
+        return;
       }
-      return;
+    }
+
+    // 0g. 🏯 THE GREAT WALL OF CHINA (ZONE 153): IGNITE 3 MING DYNASTY SIGNAL FIRE BEACONS (烽火台 [E])!
+    if (zone.isGreatWallZone && interactPressed && !nearTransit) {
+      const gwOp = game.story && game.story.specialOps ? game.story.specialOps.greatWall : null;
+      const beacons = [{ id: 1, x: 1100, label: "BEACON #1 (居庸关)" }, { id: 2, x: 2460, label: "BEACON #2 (八达岭)" }, { id: 3, x: 3820, label: "BEACON #3 (慕田峪)" }];
+      for (const bk of beacons) {
+        if (Math.abs(p.x - bk.x) <= 122 && Math.abs(p.z - 448) <= 125) {
+          if (gwOp && (gwOp.completed || (gwOp.beaconsLit && gwOp.beaconsLit.has(bk.id)))) {
+            addBubble(`🔥 ${bk.label} ALREADY BLAZING!`, p, 70);
+            audio.sfxCursor();
+            return;
+          }
+          if (gwOp) {
+            if (!gwOp.beaconsLit) gwOp.beaconsLit = new Set();
+            gwOp.beaconsLit.add(bk.id);
+            p.chf += 150;
+            if (audio.sfxConsoleHack) audio.sfxConsoleHack();
+            else audio.sfxMissionComplete();
+            addHitSparks(bk.x - game.camX, 390, "#f97316", 24);
+            addFloatText(`🔥 ${bk.label} IGNITED (${gwOp.beaconsLit.size}/3)! +${fmtCash(150, zone)}`, VIEW_W * 0.5, 178, "#fde047");
+            if (gwOp.beaconsLit.size >= 3 && (gwOp.raidersDefeated || 0) >= (gwOp.raidersRequired || 6) && !gwOp.completed) {
+              gwOp.completed = true;
+              p.chf += 1100; p.hp = p.maxHp; p.mp = p.maxMp;
+              grantPlayerLevelUp(1);
+              recordCountryMissionProgress(zone, "explore");
+              audio.sfxMissionComplete();
+              addFloatText(`🏆 OP GREAT WALL COMPLETE! +${fmtCash(1100, zone)} & +1 LV!`, VIEW_W * 0.5, 148, "#4ade80");
+            }
+          }
+          return;
+        }
+      }
     }
 
     // 1. Story NPC Interaction (Roger Federer in Basel, Heidi in Maienfeld, Ambassador Keller at HB, or Agent Céline at ZRH!)
@@ -13203,6 +15856,7 @@
         audio.sfxError();
       } else {
         game.story.foxStep = nearFox.id;
+        recordLifestyleProgress("foxStep", 0);
         audio.sfxMissionComplete();
         addFloatText(locText(FOXTRAIL_CLUES[nearFox.id]), p.x - game.camX, p.z - 135, "#fde047");
         if (nearFox.id === 1) {
@@ -13295,6 +15949,15 @@
     if (nearMobilityBay && interactPressed) {
       toggleMobilityCarRental(false);
       return;
+    }
+
+    // 4d2. 🔧 Pick Up Street Tools, Ammo Packs & Medkits directly into 装备栏 [E]!
+    if (interactPressed) {
+      const nearPickTool = findNearbyGroundWeapon(true);
+      if (nearPickTool) {
+        pickupGroundToolIntoEquipBar(nearPickTool);
+        return;
+      }
     }
 
     // 4e. Helpful Swiss Transit Rule Feedback if Player Tries Pressing [E] Beside a Moving Tram/Bus Mid-Street!
@@ -13390,14 +16053,18 @@
 
     let inputDx = 0;
     let inputDz = 0;
+    let rawDriveThrottle = 0;
+    let rawDriveSteer = 0;
     let hasKeyboardMove = false;
     if (p.rootTimer <= 0 && p.stunTimer <= 0) {
       if (keys["ArrowLeft"] || keys["KeyA"]) inputDx -= 1;
       if (keys["ArrowRight"] || keys["KeyD"]) inputDx += 1;
       if (keys["ArrowUp"] || keys["KeyW"]) inputDz -= 1;
       if (keys["ArrowDown"] || keys["KeyS"]) inputDz += 1;
+      rawDriveThrottle = -inputDz; // +1 Forward/Gas (W/Up), -1 Back/Brake (S/Down)
+      rawDriveSteer = inputDx;     // -1 Turn Left (A/Left), +1 Turn Right (D/Right)
       hasKeyboardMove = inputDx !== 0 || inputDz !== 0;
-      if (hasKeyboardMove && isThree3DActive() && ThreeEngine) {
+      if (hasKeyboardMove && !game.firstPersonView && isThree3DActive() && ThreeEngine) {
         // Rotate WASD movement smoothly ONLY by manual user 3D orbit offset so BOTH Classic View & 45° Iso View feel 100% natural!
         const cs = ThreeEngine.getCameraState();
         const dYaw = cs ? (cs.userOrbitYaw || 0) : 0;
@@ -13582,25 +16249,201 @@
         const moveSpd = canSprint ? baseSpd * 1.35 : baseSpd;
 
         if (p.inMobilityCar) {
-          if (game.openWorldMode && window.ZCR && window.ZCR.WebAAAGTA && window.ZCR.WebAAAGTA.updatePlayerDrivePhysics) {
-            window.ZCR.WebAAAGTA.updatePlayerDrivePhysics(game, keys, window.ZCR, audio, addFloatText);
-            p.vx = 0;
-            p.vz = 0;
-            p.state = p.gtaCar && Math.abs(p.gtaCar.speed) > 0.3 ? "walk" : "idle";
-          } else {
-            const curHw = game.openWorldMode && getHighwayAt ? getHighwayAt(p.x, p.z, p.roadLayer || 0) : null;
-            const hwMult = curHw && curHw.isOpenAutobahn ? 1.38 : 1.0;
-            p.vx = inputDx * baseSpd * hwMult;
-            p.vz = inputDz * (baseSpd * 0.84 * hwMult);
-            if (inputDx !== 0 && Math.abs(inputDx) >= Math.abs(inputDz)) {
-              p.mobilityAxis = "x";
-              p.facing = inputDx;
-            } else if (inputDz !== 0) {
-              p.mobilityAxis = "z";
-              p.facing = inputDz;
-            }
-            p.state = inputDx !== 0 || inputDz !== 0 ? "walk" : "idle";
+          // === AAA GTA V ARCADE-REALISM DRIVING ENGINE (UNIFIED IN BOTH 3RD-PERSON CHASE & 1ST-PERSON COCKPIT!) ===
+          const curHw = game.openWorldMode && getHighwayAt ? getHighwayAt(p.x, p.z, p.roadLayer || 0) : null;
+          const onFastHighway = Boolean(curHw && curHw.isOpenAutobahn);
+          if (typeof p.carHeading !== "number" || !Number.isFinite(p.carHeading)) {
+            p.carHeading = p.mobilityAxis === "z" ? (p.facing >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5) : (p.facing >= 0 ? 0 : Math.PI);
           }
+          if (typeof p.carNitro !== "number" || !Number.isFinite(p.carNitro)) p.carNitro = 100;
+
+          let spd = typeof p.carSpeed === "number" && Number.isFinite(p.carSpeed) ? p.carSpeed : 0;
+          const prevSpd = spd;
+          const shiftHeld = Boolean(keys["ShiftLeft"] || keys["ShiftRight"]);
+          const spaceHeld = Boolean(keys["Space"]);
+
+          // 🔥 SPORT / PLAID BOOST ([SHIFT]): Authentic Tesla Performance / Plaid Surge (0-100 km/h in ~2.5s vs ~4.6s normal!)
+          if (p.carNitro <= 1.5) p.carNitroLockout = true;
+          else if (p.carNitro >= 14) p.carNitroLockout = false;
+          const wantsBoost = shiftHeld && !p.carNitroLockout && p.carNitro > 1.5 && (rawDriveThrottle > 0 || spd > 1.5);
+          const wasBoosting = Boolean(p.carBoosting);
+          p.carBoosting = wantsBoost;
+          if (wantsBoost && !wasBoosting) {
+            if (audio.sfxNitroBoost) audio.sfxNitroBoost();
+            triggerImpact(0, 4, 1.8);
+          }
+
+          // Realistic Tesla Model 3 Performance / Model S Plaid Speed & Acceleration Calibration (at 60 FPS, 1.0 u/f = 10.5 km/h -> 100 km/h = 9.52 u/f):
+          // • Normal Throttle [W]: 0–100 km/h in ~3.6s | City max ~130 km/h, Highway max ~165 km/h
+          // • Boost Mode [SHIFT]:  0–100 km/h in ~2.0s (Plaid!) | City max ~185 km/h, Autobahn max ~250 km/h
+          const normalMaxFwd = onFastHighway ? 15.7 : 12.4;
+          const maxFwd = wantsBoost ? (onFastHighway ? 23.8 : 17.6) : normalMaxFwd;
+          const maxRev = -5.8;
+          const isHandbrakeDrift = spaceHeld && Math.abs(spd) > 4.2 && Math.abs(rawDriveSteer) > 0.05;
+          const isHardBrake = rawDriveThrottle < 0 && spd > 0.35;
+          p.carBraking = isHardBrake || (spaceHeld && Math.abs(spd) > 1.0 && !isHandbrakeDrift);
+          p.carDrifting = isHandbrakeDrift;
+
+          if (wantsBoost) {
+            p.carNitro = Math.max(0, p.carNitro - 0.24);
+            // Exhilarating Tesla Model S Plaid electric torque surge (~2.0s 0-100 km/h!)
+            const boostAccel = spd < 0 ? 0.28 : spd < 5.0 ? 0.095 : spd < 11.0 ? 0.072 : spd < 16.5 ? 0.048 : 0.028;
+            spd = Math.min(maxFwd, spd + boostAccel);
+          } else if (rawDriveThrottle > 0) {
+            // Smooth Responsive Tesla Model 3 Long Range EV torque curve (~3.6s 0–100 km/h!)
+            const accel = spd < 0 ? 0.24 : spd < 5.0 ? 0.054 : spd < 10.0 ? 0.039 : spd < 13.5 ? 0.025 : 0.015;
+            spd = Math.min(maxFwd, spd + accel);
+          } else if (rawDriveThrottle < 0) {
+            if (spd > 0.30) {
+              // Crisp Progressive ABS Braking (100->0 km/h in ~1.0s)
+              spd = Math.max(0, spd - 0.175);
+            } else {
+              // Instant, snappy reverse engagement so backing out of tight curbs takes <0.3s!
+              spd = Math.max(maxRev, spd - 0.105);
+            }
+          } else {
+            // Smooth EV regenerative coasting (handbrake [SPACE] slows briskly!)
+            spd *= (spaceHeld ? 0.90 : 0.984);
+            if (Math.abs(spd) < 0.04) spd = 0;
+          }
+
+          // Smooth aerodynamic decel back toward normalMaxFwd once Boost ends
+          if (!wantsBoost && spd > normalMaxFwd + 0.15) {
+            spd += (normalMaxFwd - spd) * 0.022;
+          }
+
+          // Auto-recharge Boost battery while driving normally, and 3x FASTER during Handbrake Drifts!
+          if (!wantsBoost) {
+            const recharge = isHandbrakeDrift ? 0.85 : Math.abs(spd) > 2.0 ? 0.22 : 0.14;
+            p.carNitro = Math.min(100, p.carNitro + recharge);
+          }
+
+          // Calm, Speed-Sensitive Progressive Steering (smooth turn-in, crisp return-to-center, rock-steady on highways!)
+          const steerBlend = rawDriveSteer !== 0 ? 0.13 : 0.26;
+          p.carSteer = (p.carSteer || 0) + (rawDriveSteer - (p.carSteer || 0)) * steerBlend;
+          if (rawDriveSteer === 0 && Math.abs(p.carSteer) < 0.015) p.carSteer = 0;
+          const absSpd = Math.abs(spd);
+          if (Math.abs(p.carSteer) > 0.01 && absSpd > 0.10) {
+            const lowSpdRamp = Math.min(1.0, 0.28 + absSpd / 4.0);
+            const speedGrip = 1.0 / (1.0 + Math.max(0, absSpd - 3.5) * 0.115);
+            const driftMult = isHandbrakeDrift ? 1.38 : 1.0;
+            const turnRate = 0.023 * lowSpdRamp * speedGrip * driftMult * (spd >= -0.05 ? 1 : -1);
+            p.carHeading += p.carSteer * turnRate;
+          } else if (Math.abs(p.carSteer) > 0.01 && absSpd <= 0.10 && rawDriveThrottle !== 0) {
+            p.carHeading += p.carSteer * 0.010;
+          }
+
+          // Dramatic Visual Drift Tail-Slide Angle + Tire Smoke + Suspension Squat/Dive & Corner Roll!
+          const targetDrift = isHandbrakeDrift ? p.carSteer * Math.min(0.42, 0.18 + absSpd * 0.018) : 0;
+          p.carDriftAngle = (p.carDriftAngle || 0) + (targetDrift - (p.carDriftAngle || 0)) * (isHandbrakeDrift ? 0.18 : 0.14);
+          if (isHandbrakeDrift) {
+            spd *= 0.992; // Slight scrubbing drag in tight drift
+          }
+          const deltaSpd = spd - prevSpd;
+          const targetPitch = wantsBoost && absSpd > 1.2 ? 0.034 : isHardBrake ? -0.040 : Math.max(-0.028, Math.min(0.026, deltaSpd * 0.42));
+          const targetRoll = -p.carSteer * Math.min(0.055, absSpd * 0.0044) * (isHandbrakeDrift ? 1.35 : 1.0);
+          p.carPitch = (p.carPitch || 0) + (targetPitch - (p.carPitch || 0)) * 0.20;
+          p.carRoll = (p.carRoll || 0) + (targetRoll - (p.carRoll || 0)) * 0.20;
+          p.carSpeed = spd;
+          p.carWheelPhase = (p.carWheelPhase || 0) + spd * 0.14;
+
+          // Automatic 6-Speed Display / EV Drive Gear + Subtle Shift Audio!
+          const prevGear = p.carGear || 1;
+          const nextGear = spd < -0.12 ? -1
+            : absSpd < 0.12 ? 0
+            : absSpd < 3.6 ? 1
+            : absSpd < 7.0 ? 2
+            : absSpd < 10.5 ? 3
+            : absSpd < 14.2 ? 4
+            : absSpd < 18.8 ? 5
+            : 6;
+          if (nextGear > prevGear && prevGear >= 1 && nextGear >= 2 && audio.sfxGearShift) {
+            audio.sfxGearShift();
+          }
+          p.carGear = nextGear;
+
+          // Engine RPM Audio + Turbo Whine + Tire Screech!
+          if (audio.tickEngineAndDrift) {
+            audio.tickEngineAndDrift(absSpd / 18.0, isHandbrakeDrift, wantsBoost, Math.max(1, nextGear));
+          }
+
+          // Drift Tire Smoke, Peeling-Out Sparks & Nitro Tailpipe Embers!
+          const hCos = Math.cos(p.carHeading);
+          const hSin = Math.sin(p.carHeading);
+          if (isHandbrakeDrift && (game.frameCount || 0) % 2 === 0) {
+            spawnActionDust(p.x - hCos * 34, p.z - hSin * 34, p.roadWy || 0, -Math.sign(hCos || 1), 3);
+            if ((game.frameCount || 0) % 4 === 0) {
+              addHitSparks(p.x - hCos * 36 - game.camX, p.z - hSin * 36 - 8, "#e2e8f0", 3);
+            }
+          } else if (wantsBoost && (game.frameCount || 0) % 2 === 0) {
+            addHitSparks(p.x - hCos * 48 - game.camX, p.z - hSin * 48 - 10, "#38bdf8", 3);
+          }
+
+          // True Velocity Vector (blends slight lateral momentum during drifts for buttery cornering!)
+          const travelHdg = p.carHeading - (p.carDriftAngle || 0) * 0.55;
+          p.vx = Math.cos(travelHdg) * spd;
+          p.vz = Math.sin(travelHdg) * spd;
+          p.fpYaw = p.carHeading;
+          if (!game.orbitDragging && !game.mapPanDragging && absSpd > 0.6 && Math.abs(p.fpLookYawOffset || 0) > 0.004) {
+            p.fpLookYawOffset *= 0.92;
+          }
+          if (Math.abs(hCos) >= Math.abs(hSin)) {
+            p.mobilityAxis = "x";
+            p.facing = hCos >= 0 ? 1 : -1;
+          } else {
+            p.mobilityAxis = "z";
+            p.facing = hSin >= 0 ? 1 : -1;
+          }
+          p.state = absSpd > 0.12 ? "walk" : "idle";
+
+          // [X] Honk Anytime, or [SPACE] Honk when Stopped/Slow!
+          if (justPressed["KeyX"] || (justPressed["Space"] && absSpd <= 4.2)) {
+            if (audio.sfxCarHorn) audio.sfxCarHorn();
+            else audio.sfxCursor();
+          }
+        } else if (game.firstPersonView) {
+          // Universal Smooth 360° First-Person Controls for Foot, PubliBike, E-Scooter, Ski, Swim, Tank, Paraglider & Fighter Jet!
+          if (typeof p.fpYaw !== "number" || !Number.isFinite(p.fpYaw)) p.fpYaw = p.facing >= 0 ? 0 : Math.PI;
+          const isMicroFP = Boolean(p.microRide === "publibike" || p.microRide === "escooter");
+          const isPointerLockedCs = Boolean(typeof document !== "undefined" && document.pointerLockElement === canvas && !isMicroFP && !p.inFighterJet && !p.inTank);
+          const fpTurnRate = p.inFighterJet || p.inTank ? 0.036 : isMicroFP ? 0.042 : 0.048;
+          p.carSteer = (p.carSteer || 0) + (rawDriveSteer - (p.carSteer || 0)) * 0.24;
+          if (!isPointerLockedCs && rawDriveSteer !== 0) {
+            p.fpYaw += rawDriveSteer * fpTurnRate;
+          }
+          const fpGunSpdMult = p.equippedGunId && CS_WEAPONS && CS_WEAPONS[p.equippedGunId]
+            ? (CS_WEAPONS[p.equippedGunId].moveSpeedMult || 0.92) * ((p.scopeLevel || 0) > 0 ? 0.65 : 1.0)
+            : 1.0;
+          const fpFwdSpd = (rawDriveThrottle > 0 ? moveSpd : rawDriveThrottle < 0 ? -moveSpd * 0.72 : 0) * fpGunSpdMult;
+          const fpStrafeSpd = isPointerLockedCs ? rawDriveSteer * moveSpd * 0.84 * fpGunSpdMult : 0;
+          const fx = Math.cos(p.fpYaw);
+          const fz = Math.sin(p.fpYaw);
+          const rx = -fz;
+          const rz = fx;
+          if (p.inFighterJet || p.isParagliding || p.isHydroflying || p.onSkis) {
+            const blend = p.inFighterJet ? 0.26 : p.onSkis ? 0.18 : 0.22;
+            p.vx += (fx * fpFwdSpd - p.vx) * blend;
+            p.vz += (fz * fpFwdSpd - p.vz) * blend;
+            if (p.onSkis && Math.hypot(p.vx, p.vz) > 3.5 && Math.random() < 0.35) {
+              addHitSparks(p.x - game.camX - fx * 18, p.z, "#ffffff", 2);
+            }
+            if ((p.inFighterJet || p.isParagliding || p.isHydroflying) && (justPressed["Space"] || justPressed["KeyL"])) {
+              p.y = Math.min(p.inFighterJet ? 182 : p.isHydroflying ? 128 : 135, p.y + (p.inFighterJet ? 32 : 26));
+              if (p.inFighterJet) {
+                if (audio.sfxJetAfterburner) audio.sfxJetAfterburner();
+              } else if (p.isHydroflying) {
+                if (audio.sfxHydroJet) audio.sfxHydroJet();
+              } else {
+                audio.sfxParaglideWind();
+              }
+            }
+          } else {
+            p.vx = fx * fpFwdSpd + rx * fpStrafeSpd;
+            p.vz = fz * fpFwdSpd + rz * fpStrafeSpd;
+          }
+          p.facing = fx >= 0 ? 1 : -1;
+          if (Math.hypot(p.vx, p.vz) > 0.1) p.state = (keys["ShiftLeft"] || keys["ShiftRight"]) && !isMicroFP ? "run" : "walk";
+          else if (p.state === "walk" || p.state === "run") p.state = "idle";
         } else if (p.inFighterJet || p.isParagliding || p.isHydroflying) {
           p.vx += (inputDx * moveSpd - p.vx) * (p.inFighterJet ? 0.26 : 0.2);
           p.vz = inputDz * (baseSpd * (p.inFighterJet ? 0.85 : 0.78));
@@ -13618,11 +16461,42 @@
             }
           }
         } else if (groundedOnSurface) {
-          if (p.onSkis) {
-            p.vx += (inputDx * moveSpd - p.vx) * 0.18;
-            p.vz = inputDz * (baseSpd * 0.68);
-            if (Math.abs(p.vx) > 3.5 && Math.random() < 0.35) {
-              addHitSparks(p.x - game.camX - p.facing * 18, p.z, "#ffffff", 2);
+          if (p.riverCraft) {
+            // 🚣 GTA-LIKE 3RD-PERSON RIVER RAFTING / LIMMATBÖÖTLE DRIFT PHYSICS!
+            const curDRaft = game.openWorldMode && getExactCityCellAt ? getExactCityCellAt(p.x, p.z) : null;
+            const rMeta = (getRiverRaftInfo && getRiverRaftInfo(zone, curDRaft)) || { currentX: 1.9 };
+            const rThrot = (keys["KeyW"] || keys["ArrowUp"] ? 1 : 0) - (keys["KeyS"] || keys["ArrowDown"] ? 1 : 0);
+            const rSteer = (keys["KeyD"] || keys["ArrowRight"] ? 1 : 0) - (keys["KeyA"] || keys["ArrowLeft"] ? 1 : 0);
+            p.raftHeading = (typeof p.raftHeading === "number" ? p.raftHeading : 0) + rSteer * 0.044;
+            const rFx = Math.cos(p.raftHeading), rFz = Math.sin(p.raftHeading);
+            const surge = (justPressed["Space"] || keys["ShiftLeft"] || keys["ShiftRight"]) ? 1.55 : 1.0;
+            if (justPressed["Space"] && audio.sfxRaftPaddle) audio.sfxRaftPaddle();
+            const padSpd = (rThrot > 0 ? 5.6 : rThrot < 0 ? -2.4 : 0.6) * surge;
+            p.vx += ((rFx * padSpd + (rMeta.currentX || 1.8) * 0.62) - p.vx) * 0.14;
+            p.vz += ((rFz * padSpd) - p.vz) * 0.14;
+            p.facing = Math.cos(p.raftHeading) >= 0 ? 1 : -1;
+            const raftSpdNow = Math.hypot(p.vx, p.vz);
+            p.state = raftSpdNow > 0.4 ? "walk" : "idle";
+            if (raftSpdNow > 0.6) recordLifestyleProgress("raftDist", raftSpdNow * 0.25);
+            if ((game.frameCount || 0) % 10 === 0 && raftSpdNow > 2.0) {
+              addHitSparks(p.x - game.camX - rFx * 18, p.z, "#bae6fd", 2);
+            }
+          } else if (p.onSkis) {
+            // ⛷️ GTA-LIKE 3RD-PERSON ALPINE SKIING WITH FLUID EDGE-CARVING & SUPER-TUCK SPEED BOOST!
+            const sThrot = (keys["KeyW"] || keys["ArrowUp"] ? 1 : 0) - (keys["KeyS"] || keys["ArrowDown"] ? 1 : 0);
+            const sSteer = (keys["KeyD"] || keys["ArrowRight"] ? 1 : 0) - (keys["KeyA"] || keys["ArrowLeft"] ? 1 : 0);
+            const sTuck = (keys["ShiftLeft"] || keys["ShiftRight"]) ? 1.48 : 1.0;
+            p.skiHeading = (typeof p.skiHeading === "number" ? p.skiHeading : 0) + sSteer * 0.042;
+            p.skiLean = (p.skiLean || 0) + (sSteer * 0.36 - (p.skiLean || 0)) * 0.22;
+            const sFx = Math.cos(p.skiHeading), sFz = Math.sin(p.skiHeading);
+            const targetSpd = sThrot > 0 ? (moveSpd * 1.32 * sTuck) : sThrot < 0 ? Math.max(0, Math.hypot(p.vx || 0, p.vz || 0) * 0.85) : (Math.hypot(p.vx || 0, p.vz || 0) * 0.96);
+            p.vx += (sFx * targetSpd - p.vx) * 0.16;
+            p.vz += (sFz * targetSpd - p.vz) * 0.16;
+            p.facing = sFx >= 0 ? 1 : -1;
+            p.state = targetSpd > 0.6 ? "run" : "idle";
+            if (Math.abs(sSteer) > 0.1 && Math.hypot(p.vx, p.vz) > 3.2 && (game.frameCount || 0) % 5 === 0) {
+              addHitSparks(p.x - game.camX - sFx * 16, p.z, "#ffffff", 3);
+              if ((game.frameCount || 0) % 20 === 0 && audio.sfxSkiCarve) audio.sfxSkiCarve();
             }
           } else {
             const prevVxMove = p.vx || 0;
@@ -13696,9 +16570,11 @@
 
         if (justPressed["KeyJ"] || justPressed["KeyZ"]) {
           if (p.inMobilityCar) toggleMobilityCarRental(false);
+          else if (p.equippedGunId || p.equippedToolId === "he_grenade" || p.equippedToolId === "medkit") useActiveEquipSlot();
           else performPlayerAttack("punch");
         } else if (justPressed["KeyK"] || justPressed["KeyX"]) {
           if (p.inMobilityCar) toggleMobilityCarRental(false);
+          else if (p.equippedGunId) toggleCsScope();
           else performPlayerAttack("kick");
         }
         }
@@ -13733,19 +16609,31 @@
       if (p.inFighterJet) {
         p.y += (118 - p.y) * 0.045;
       }
-      // ✈️ FLY THROUGH GOLDEN ALPINE BOOST RINGS FOR AFTERBURNER SPEED, MP & CHF!
-      if (p.inFighterJet && game.airRings && game.airRings.length > 0) {
+      // ✈️ / 🪂 FLY OR PARAGLIDE THROUGH GOLDEN ALPINE SKY RINGS FOR BOOST, MP, CHF & OP PARAGLIDE!
+      if ((p.inFighterJet || p.isParagliding) && game.airRings && game.airRings.length > 0) {
         for (const ring of game.airRings) {
-          if (!ring.passed && Math.abs(nextX - ring.x) < 46 && Math.abs(nextZ - ring.z) < 74) {
+          if (!ring.passed && Math.abs(nextX - ring.x) < 58 && Math.abs(nextZ - ring.z) < 82) {
             ring.passed = true;
             p.chf += 40;
             p.hp = Math.min(p.maxHp, p.hp + 20);
             p.mp = Math.min(p.maxMp, p.mp + 25);
             p.orchardHasteTimer = Math.max(p.orchardHasteTimer || 0, 180);
+            if (p.isParagliding && zone.isParaglideZone && game.story && game.story.specialOps && game.story.specialOps.paraglide) {
+              const pOp = game.story.specialOps.paraglide;
+              pOp.ringsPassed = (pOp.ringsPassed || 0) + 1;
+              if (pOp.ringsPassed >= 5 && !pOp.completed) {
+                pOp.completed = true;
+                p.chf += 850;
+                grantPlayerLevelUp(1);
+                if (!game.completedCantons.has("BE")) completeCantonMission("BE");
+                audio.sfxMissionComplete();
+                addFloatText("🏆 OP PARAGLIDE COMPLETE! +CHF 850 & +1 LV!", VIEW_W * 0.5, 148, "#4ade80");
+              }
+            }
             if (audio.sfxJetAfterburner) audio.sfxJetAfterburner();
             else audio.sfxCoin();
             addHitSparks(ring.x - game.camX, ring.z - ring.y, "#fde047", 16);
-            addFloatText("⚡ AFTERBURNER BOOST! +CHF 40 • +20 HP!", ring.x - game.camX, ring.z - ring.y - 54, "#4ade80");
+            addFloatText(p.isParagliding ? "🪂 SKY RING! +CHF 40 • +20 HP!" : "⚡ AFTERBURNER BOOST! +CHF 40 • +20 HP!", ring.x - game.camX, ring.z - ring.y - 54, "#4ade80");
           }
         }
       }
@@ -13813,19 +16701,29 @@
     }
 
     if (game.openWorldMode && isOpenWorldWater) {
-      const targetInLake = isOpenWorldWater(nextX, nextZ, ZONES);
+      // Cars/tanks entering over-water highway bridge ramps treat the bridge deck as dry (null); on-foot walkers at roadLayer=0 stay on real water below over-water viaducts!
+      const waterLayerHint = p.inMobilityCar || p.inTank ? null : (p.roadLayer || 0);
+      const targetInLake = isOpenWorldWater(nextX, nextZ, ZONES, waterLayerHint);
+      if (p.riverCraft && !targetInLake && isOpenWorldWater(p.x, p.z, ZONES, waterLayerHint)) {
+        // Keep inflatable river raft gliding cleanly inside the river channel along stone embankments!
+        const xInWater = isOpenWorldWater(nextX, p.z, ZONES, waterLayerHint);
+        const zInWater = isOpenWorldWater(p.x, nextZ, ZONES, waterLayerHint);
+        if (xInWater) { nextZ = p.z; p.vz *= -0.25; }
+        else if (zInWater) { nextX = p.x; p.vx *= -0.25; }
+        else { nextX = p.x; nextZ = p.z; p.vx *= -0.25; p.vz *= -0.25; }
+      }
       const blockedByWater = Boolean(targetInLake && (p.inRobot || p.inMobilityCar || (!p.isParagliding && !p.waterGearMode)));
       if (blockedByWater) {
         // True Axis-Separated Shoreline & Bridge-Parapet Sliding (NEVER teleports across lakes or traps hero on wrong side!)
-        const xOnlyWater = isOpenWorldWater(nextX, p.z, ZONES);
-        const zOnlyWater = isOpenWorldWater(p.x, nextZ, ZONES);
+        const xOnlyWater = isOpenWorldWater(nextX, p.z, ZONES, waterLayerHint);
+        const zOnlyWater = isOpenWorldWater(p.x, nextZ, ZONES, waterLayerHint);
         if (!xOnlyWater) {
           nextZ = p.z;
           p.vz = 0;
         } else if (!zOnlyWater) {
           nextX = p.x;
           p.vx = 0;
-        } else if (isOpenWorldWater(p.x, p.z, ZONES)) {
+        } else if (isOpenWorldWater(p.x, p.z, ZONES, waterLayerHint)) {
           // Player became stranded inside water (e.g. unmounted Swim/Paraglide gear mid-lake) -> gently rescue onto nearest dry deck/bridge!
           if (isSpecialArenaOpenWorld()) {
             nextZ = 468;
@@ -13935,39 +16833,95 @@
     // Solid 3D City-Block Collision (Open World) OR Street Blockage / Brick-Wall / Platform Collision (Special Arenas & 2F/B1)!
     if (!p.onLadder && !p.inFighterJet && !p.isParagliding && !p.inWater) {
       if (game.openWorldMode && !isSpecialArenaOpenWorld() && resolveOpenWorldBuildingCollision) {
+        const canUseHighway = Boolean(p.inMobilityCar || p.inTank);
         // Detect direct teleport/spawn onto an elevated highway cell before resolving smooth 2-layer viaduct physics!
         if (typeof p._lastOWX === "number" && Math.hypot(p.x - p._lastOWX, p.z - p._lastOWZ) > 95 && getOpenWorldRoadElevation) {
-          const snapE = getOpenWorldRoadElevation(p.x, p.z);
-          p.roadLayer = snapE >= 18 ? 1 : 0;
-          p.roadWy = p.roadLayer === 1 ? snapE : 0;
+          const snapC = Math.floor(p.x / (OPEN_WORLD_TILE_W || 1280));
+          const snapR = Math.floor(p.z / (OPEN_WORLD_TILE_H || 1040));
+          const onPedBridge = Boolean(isPedestrianAccessibleHighwayBridge && isPedestrianAccessibleHighwayBridge(snapC, snapR));
+          if (canUseHighway || onPedBridge) {
+            const snapE = getOpenWorldRoadElevation(p.x, p.z);
+            p.roadLayer = snapE >= 18 ? 1 : 0;
+            p.roadWy = p.roadLayer === 1 ? snapE : 0;
+          } else {
+            p.roadLayer = 0;
+            p.roadWy = 0;
+          }
         }
-        if (resolveOpenWorldVehicleCollision) {
-          const vehPad = p.inTank ? 28 : p.inMobilityCar ? 22 : 16;
-          const vehCol = resolveOpenWorldVehicleCollision(p.x, p.z, nextX, nextZ, game.civVehicles, game.openWorldTrams, vehPad, {
-            airY: p.y || 0,
-            entityWy: p.roadWy || 0,
-            ignoreTramId: p.ridingTramId
-          });
-          if (Math.abs(vehCol.x - nextX) > 0.1) p.vx = 0;
-          if (Math.abs(vehCol.z - nextZ) > 0.1) p.vz = 0;
-          nextX = vehCol.x;
-          nextZ = vehCol.z;
+        // High-speed anti-tunneling sub-stepping for Nitro-boosted cars (> 12 px/frame -> 2 clean substeps!)
+        const carStepDist = p.inMobilityCar ? Math.hypot(nextX - p.x, nextZ - p.z) : 0;
+        const subSteps = carStepDist > 12 ? 2 : 1;
+        let stepCurX = p.x, stepCurZ = p.z;
+        const stepGoalDx = (nextX - p.x) / subSteps;
+        const stepGoalDz = (nextZ - p.z) / subSteps;
+        for (let ss = 0; ss < subSteps; ss++) {
+          let subNextX = stepCurX + stepGoalDx;
+          let subNextZ = stepCurZ + stepGoalDz;
+          if (resolveOpenWorldVehicleCollision) {
+            const vehPad = p.inTank ? 28 : p.inMobilityCar ? 22 : 16;
+            const vehCol = resolveOpenWorldVehicleCollision(stepCurX, stepCurZ, subNextX, subNextZ, game.civVehicles, game.openWorldTrams, vehPad, {
+              airY: p.y || 0,
+              entityWy: p.roadWy || 0,
+              ignoreTramId: p.ridingTramId
+            });
+            if (Math.abs(vehCol.x - subNextX) > 0.1) p.vx = 0;
+            if (Math.abs(vehCol.z - subNextZ) > 0.1) p.vz = 0;
+            subNextX = vehCol.x;
+            subNextZ = vehCol.z;
+          }
+          const owCol = resolveOpenWorldBuildingCollision(stepCurX, stepCurZ, subNextX, subNextZ, ZONES, p.inTank ? 36 : p.inRobot ? 30 : 24, { airY: p.y || 0, roadLayer: p.roadLayer || 0 });
+          if (Math.abs(owCol.x - subNextX) > 0.1) p.vx = 0;
+          if (Math.abs(owCol.z - subNextZ) > 0.1) p.vz = 0;
+          subNextX = owCol.x;
+          subNextZ = owCol.z;
+          // Strict Vehicle-Only Highway / Expressway Rule: Characters on foot (or bike / e-scooter) CANNOT walk onto highways, Autobahns, or expressway ramps!
+          if (!canUseHighway && resolveVehicleOnlyHighwayCollision) {
+            const hwCol = resolveVehicleOnlyHighwayCollision(stepCurX, stepCurZ, subNextX, subNextZ, p.roadLayer || 0, p.inRobot ? 20 : 14);
+            if (hwCol.blocked) {
+              subNextX = hwCol.x;
+              subNextZ = hwCol.z;
+              if (hwCol.blockedX) p.vx = 0;
+              if (hwCol.blockedZ) p.vz = 0;
+              if (hwCol.ejected) {
+                p.roadLayer = 0;
+                p.roadWy = 0;
+              }
+              if (game.clickMoveTarget) game.clickMoveTarget = null;
+              if (game.warnCooldown <= 0 && (inputDx !== 0 || inputDz !== 0)) {
+                game.warnCooldown = 95;
+                audio.sfxError();
+                const hwCode = (hwCol.highway && hwCol.highway.code) || "EXPRESSWAY";
+                const msg = p.microRide
+                  ? locText({
+                      en: `🛣️ ${hwCode} IS MOTOR VEHICLES ONLY — NO BIKES / SCOOTERS! RENT A CAR ([G])`,
+                      de: `🛣️ ${hwCode} NUR FÜR KRAFTFAHRZEUGE — KEINE VELOS/SCOOTER! AUTO MIETEN ([G])`,
+                      zh: `🛣️ ${hwCode} 高速/高架禁止单车与滑板车通行！请租汽车 ([G]) 驶入`
+                    })
+                  : locText({
+                      en: `🛣️ ${hwCode} IS VEHICLES ONLY — NO PEDESTRIANS! RENT A CAR ([G] AT RED BAY)`,
+                      de: `🛣️ ${hwCode} NUR FÜR FAHRZEUGE — KEINE FUSSGÄNGER! MOBILITY AUTO ([G])`,
+                      zh: `🛣️ ${hwCode} 高速/高架仅供车辆通行，禁止行人进入！请去红色共享汽车点租车 ([G])`
+                    });
+                addBubble(msg, p, 95);
+                addFloatText(msg, VIEW_W / 2, 166, "#fca5a5");
+              }
+            }
+          }
+          // True 2-Layer High-Bridge Physics: walk UNDERNEATH elevated viaducts between concrete piers unless driving a vehicle up an on-ramp!
+          if (resolveViaductLayerMovement) {
+            const vRes = resolveViaductLayerMovement(stepCurX, stepCurZ, subNextX, subNextZ, p.roadLayer || 0, p.inTank ? 24 : p.inMobilityCar ? 20 : 16, { allowHighway: canUseHighway });
+            if (Math.abs(vRes.x - subNextX) > 0.1) p.vx = 0;
+            if (Math.abs(vRes.z - subNextZ) > 0.1) p.vz = 0;
+            subNextX = vRes.x;
+            subNextZ = vRes.z;
+            p.roadLayer = vRes.roadLayer;
+            p.roadWy = vRes.wy;
+          }
+          stepCurX = subNextX;
+          stepCurZ = subNextZ;
         }
-        const owCol = resolveOpenWorldBuildingCollision(p.x, p.z, nextX, nextZ, ZONES, p.inTank ? 36 : p.inRobot ? 30 : 24, { airY: p.y || 0 });
-        if (Math.abs(owCol.x - nextX) > 0.1) p.vx = 0;
-        if (Math.abs(owCol.z - nextZ) > 0.1) p.vz = 0;
-        nextX = owCol.x;
-        nextZ = owCol.z;
-        // True 2-Layer High-Bridge Physics: walk UNDERNEATH elevated viaducts between concrete piers unless climbing an on-ramp!
-        if (resolveViaductLayerMovement) {
-          const vRes = resolveViaductLayerMovement(p.x, p.z, nextX, nextZ, p.roadLayer || 0, p.inTank ? 24 : p.inMobilityCar ? 20 : 16);
-          if (Math.abs(vRes.x - nextX) > 0.1) p.vx = 0;
-          if (Math.abs(vRes.z - nextZ) > 0.1) p.vz = 0;
-          nextX = vRes.x;
-          nextZ = vRes.z;
-          p.roadLayer = vRes.roadLayer;
-          p.roadWy = vRes.wy;
-        }
+        nextX = stepCurX;
+        nextZ = stepCurZ;
       } else {
         const maxWalkZ = zone.hasSwimmableLake && !p.waterGearMode ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) - 5 : getWorldMaxZ();
         const obsCol = resolveWorldObstacleCollision(p.x, p.z, nextX, nextZ, p.y, {
@@ -13983,8 +16937,167 @@
       }
     }
 
+    const prevCarX = p.x;
+    const prevCarZ = p.z;
     p.x = nextX;
     p.z = nextZ;
+    // 🚗 CAR-VS-ENEMY PHYSICS: Enemies physically block a slow/stopped car, and get RUN OVER with speed-scaled damage & launch when driving!
+    if (p.inMobilityCar && Array.isArray(game.enemies) && game.enemies.length > 0) {
+      const isGasPressed = Math.abs(rawDriveThrottle || 0) > 0.05 || Boolean(p.carBoosting);
+      const carAng = (typeof p.carHeading === "number" && Number.isFinite(p.carHeading))
+        ? p.carHeading
+        : (p.mobilityAxis === "z" ? (p.facing >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5) : (p.facing >= 0 ? 0 : Math.PI));
+      const fwdX = Math.cos(carAng);
+      const fwdZ = Math.sin(carAng);
+      const rightX = -fwdZ;
+      const rightZ = fwdX;
+      const moveDx = p.x - prevCarX;
+      const moveDz = p.z - prevCarZ;
+      const carSpd = Math.max(Math.hypot(moveDx, moveDz), Math.hypot(p.vx || 0, p.vz || 0));
+      const carHalfLen = 46;
+      const carHalfWid = 24;
+      const worldMaxX = getWorldMaxX(zone);
+      const worldMinZ = getWorldMinZ();
+      const worldMaxZ = getWorldMaxZ();
+      let hadBlockingEnemy = false;
+
+      for (let ei = 0; ei < game.enemies.length; ei++) {
+        const e = game.enemies[ei];
+        if (!e || e.state === "ko" || e.hp <= 0 || e.isAerial || e.isParagliding || e.inWater) continue;
+        if ((e.y || 0) > 48 || Math.abs((e.roadWy || 0) - (p.roadWy || 0)) >= 28) continue;
+        const rx = e.x - p.x;
+        const rz = e.z - p.z;
+        if (rx * rx + rz * rz > 112 * 112) continue;
+
+        const localFwd = rx * fwdX + rz * fwdZ;
+        const localLat = rx * rightX + rz * rightZ;
+        const eRad = e.isEnemyTank ? 34 : 16;
+        const limFwd = carHalfLen + eRad;
+        const limLat = carHalfWid + eRad;
+        if (Math.abs(localFwd) >= limFwd || Math.abs(localLat) >= limLat) continue;
+
+        const penFwd = limFwd - Math.abs(localFwd);
+        const penLat = limLat - Math.abs(localLat);
+        let sepNx = 0, sepNz = 0, sepPen = 0;
+        if (penFwd <= penLat) {
+          const s = localFwd >= 0 ? 1 : -1;
+          sepNx = fwdX * s;
+          sepNz = fwdZ * s;
+          sepPen = penFwd;
+        } else {
+          const s = localLat >= 0 ? 1 : -1;
+          sepNx = rightX * s;
+          sepNz = rightZ * s;
+          sepPen = penLat;
+        }
+
+        // Enemy Tank (60 tons) physically blocks a passenger car!
+        if (e.isEnemyTank) {
+          p.x = Math.max(65, Math.min(worldMaxX, p.x - sepNx * (sepPen + 2)));
+          p.z = Math.max(worldMinZ, Math.min(worldMaxZ, p.z - sepNz * (sepPen + 2)));
+          p.vx = 0;
+          p.vz = 0;
+          p.carSpeed = 0;
+          continue;
+        }
+
+        const velX = Math.abs(moveDx) > 0.05 || Math.abs(moveDz) > 0.05 ? moveDx : (p.vx || 0);
+        const velZ = Math.abs(moveDx) > 0.05 || Math.abs(moveDz) > 0.05 ? moveDz : (p.vz || 0);
+        const velDot = velX * rx + velZ * rz;
+        const canRunOver =
+          (carSpd >= 2.6 && velDot > -18) ||
+          (isGasPressed && (p._carPushBlocks || 0) >= 9 && velDot > -12);
+
+        if (canRunOver) {
+          // Run over the enemy! Feel brief hood resistance, then plow them aside with speed-scaled damage & launch!
+          const nowF = game.frameCount || 0;
+          const vMag = Math.max(0.01, Math.hypot(velX || fwdX, velZ || fwdZ));
+          const dirX = (velX || fwdX) / vMag;
+          const dirZ = (velZ || fwdZ) / vMag;
+          const latSign = localLat >= 0 ? 1 : -1;
+          const outX = dirX * 0.56 + rightX * latSign * 0.83;
+          const outZ = dirZ * 0.56 + rightZ * latSign * 0.83;
+
+          if (nowF - (e._lastCarHitFrame || -99) >= 18) {
+            e._lastCarHitFrame = nowF;
+            const effRamSpd = Math.max(carSpd, isGasPressed ? 4.8 : 2.8);
+            const ramDmg = computePlayerScaledDamage(Math.round(Math.max(28, effRamSpd * 8.5)), e);
+            damageEnemy(e, ramDmg, outX * Math.max(8, effRamSpd * 1.15), true, Math.min(7.8, 5.0 + effRamSpd * 0.24));
+            if (e.state !== "ko") {
+              e.stunTimer = Math.max(e.stunTimer || 0, 18);
+            }
+            addHitSparks(e.x - game.camX, e.z - (e.y || 0) - 32, "#fb923c", 10);
+            spawnActionDust(e.x, e.z, e.y || 0, Math.sign(dirX || 1), 4);
+            triggerImpact(0, 5, 3.2);
+            // Tactile vehicle impact drag on contact!
+            p.carSpeed *= (e.isBoss || e.isSceneLeader ? 0.72 : 0.90);
+            p.x -= moveDx * 0.20;
+            p.z -= moveDz * 0.20;
+          }
+          // Toss enemy cleanly off the car's bumper/fender so they never clip inside the cabin
+          const prevEX = e.x, prevEZ = e.z;
+          const tossDist = Math.max(28, sepPen + 18);
+          e.x = Math.max(65, Math.min(worldMaxX, e.x + outX * tossDist));
+          e.z = Math.max(worldMinZ, Math.min(worldMaxZ, e.z + outZ * tossDist));
+          clampEnemyToOpenWorld(e, prevEX, prevEZ);
+        } else if (isGasPressed) {
+          // Pressing gas immediately pushes blocking street thugs cleanly out of your path (no sluggish 0-1 km/h stall!)
+          const knockSpd = Math.max(6.5, carSpd * 1.35);
+          e.x = Math.max(65, Math.min(worldMaxX, e.x + sepNx * (sepPen + 12)));
+          e.z = Math.max(worldMinZ, Math.min(worldMaxZ, e.z + sepNz * (sepPen + 12)));
+          e.vx = sepNx * knockSpd;
+          e.vz = sepNz * knockSpd * 0.5;
+          damageEnemy(e, computePlayerScaledDamage(14 + p.level * 2, e), Math.sign(sepNx || 1) * 9, false);
+          addHitSparks(e.x - game.camX, e.z - 22, "#fde047", 5);
+          clampEnemyToOpenWorld(e, e.x, e.z);
+        } else {
+          // Parked/stopped car with zero gas: enemy stays cleanly outside bumper/doors
+          hadBlockingEnemy = true;
+          const prevEX = e.x, prevEZ = e.z;
+          e.x = Math.max(65, Math.min(worldMaxX, e.x + sepNx * (sepPen + 2.0)));
+          e.z = Math.max(worldMinZ, Math.min(worldMaxZ, e.z + sepNz * (sepPen + 2.0)));
+          clampEnemyToOpenWorld(e, prevEX, prevEZ);
+          p.vx *= 0.25;
+          p.vz *= 0.25;
+          p.carSpeed *= 0.35;
+        }
+      }
+      if (hadBlockingEnemy && isGasPressed) {
+        p._carPushBlocks = Math.min(20, (p._carPushBlocks || 0) + 1);
+      } else if (!hadBlockingEnemy) {
+        p._carPushBlocks = 0;
+      }
+    }
+    if (p.inMobilityCar) {
+      const movedDx = p.x - prevCarX;
+      const movedDz = p.z - prevCarZ;
+      const movedDist = Math.hypot(movedDx, movedDz);
+      const absCarSpd = Math.abs(p.carSpeed || 0);
+      if (absCarSpd > 0.35 && movedDist + 0.55 < absCarSpd) {
+        const spdSign = p.carSpeed >= 0 ? 1 : -1;
+        const slideRatio = movedDist / Math.max(0.001, absCarSpd);
+        if (slideRatio < 0.26) {
+          // Solid head-on bumper collision -> sharp deceleration + subtle metallic sparks!
+          if (absCarSpd > 4.2 && (game.frameCount || 0) % 6 === 0) {
+            const hCosC = Math.cos(p.carHeading || 0), hSinC = Math.sin(p.carHeading || 0);
+            addHitSparks(p.x + hCosC * 42 * spdSign - game.camX, p.z + hSinC * 42 * spdSign - 12, "#fde047", 5);
+          }
+          p.carSpeed = spdSign * movedDist * 0.30;
+        } else {
+          // Smooth GTA V glancing guardrail / wall slide -> preserve tangential speed & gently align nose parallel to barrier!
+          p.carSpeed = (p.carSpeed * 0.45 + spdSign * movedDist * 0.55);
+          if (spdSign > 0 && movedDist > 0.5) {
+            const slideAng = Math.atan2(movedDz, movedDx);
+            let angDiff = slideAng - (p.carHeading || 0);
+            while (angDiff > Math.PI) angDiff -= Math.PI * 2;
+            while (angDiff < -Math.PI) angDiff += Math.PI * 2;
+            if (Math.abs(angDiff) < 0.75) {
+              p.carHeading += angDiff * 0.14;
+            }
+          }
+        }
+      }
+    }
     if (game.openWorldMode) {
       p._lastOWX = p.x;
       p._lastOWZ = p.z;
@@ -15055,7 +18168,7 @@
         }
       }
       if (hitP) {
-        const canApplyCC = p.ccImmuneTimer <= 0 && p.invulnTimer <= 0 && p.invulnShieldTimer <= 0 && p.evasionBuffTimer <= 0;
+        const canApplyCC = p.ccImmuneTimer <= 0 && p.invulnTimer <= 0 && p.invulnShieldTimer <= 0 && p.evasionBuffTimer <= 0 && !p.inMobilityCar;
         if (eo.dizzy && canApplyCC) {
           p.dizzyTimer = 96; // 1.6s Dizzy!
           p.ccImmuneTimer = 185;
@@ -15967,7 +19080,16 @@
       } else if ((e.isAerial || e.isHydroflying) && e.state === "ko") {
         e.y = Math.max(0, e.y - 3.2);
       } else if (e.isHydroflying) {
-        e.y += (68 + Math.sin(performance.now() * 0.005 + e.id) * 12 - e.y) * 0.1;
+        // Re-verify real water underneath every tick: ONLY hover on water-jet flyboard while over genuine open water (NEVER float over dry streets, sidewalks, or bridges!)
+        const overRealWater = game.openWorldMode && !isSpecialArenaOpenWorld() && isOpenWorldWater
+          ? isOpenWorldWater(e.x, e.z, ZONES, 0)
+          : Boolean(e.inWater);
+        e.inWater = overRealWater;
+        if (overRealWater) {
+          e.y += (26 + Math.sin(performance.now() * 0.005 + e.id) * 6 - e.y) * 0.12;
+        } else {
+          e.y = Math.max(0, (e.y || 0) - 4.2);
+        }
       }
 
       if (e.state === "ko") {
@@ -15999,7 +19121,23 @@
 
           gainCombatXP(Math.round((e.xp || 22) * nightRewardMult * styleRewardMult));
 
-          // Track active Branching Story RPG Mission / Career Shift kill progress!
+          // Track active Branching Story RPG Mission / Career Shift kill progress + Gun/Tool Sharpshooter Challenge + Great Wall Raiders!
+          if (p.equippedGunId || p.weapon) {
+            recordLifestyleProgress("gunKills", 1);
+          }
+          if (zone.isGreatWallZone && game.story && game.story.specialOps && game.story.specialOps.greatWall && !game.story.specialOps.greatWall.completed) {
+            const gwOp = game.story.specialOps.greatWall;
+            gwOp.raidersDefeated = (gwOp.raidersDefeated || 0) + 1;
+            const bCnt = gwOp.beaconsLit ? gwOp.beaconsLit.size : 0;
+            if (gwOp.raidersDefeated >= (gwOp.raidersRequired || 6) && bCnt >= 3) {
+              gwOp.completed = true;
+              p.chf += 1100; p.hp = p.maxHp; p.mp = p.maxMp;
+              grantPlayerLevelUp(1);
+              recordCountryMissionProgress(zone, "explore");
+              audio.sfxMissionComplete();
+              addFloatText(`🏆 OP GREAT WALL COMPLETE! +${fmtCash(1100, zone)} & +1 LV!`, VIEW_W * 0.5, 148, "#4ade80");
+            }
+          }
           if (game.rpg && game.rpg.activeContract) {
             game.rpg.activeContract.progress = (game.rpg.activeContract.progress || 0) + 1;
             if (game.rpg.activeContract.progress >= game.rpg.activeContract.goalKills) {
@@ -16544,12 +19682,22 @@
             const lOW = resolveOpenWorldBuildingCollision(prevLX, prevLZ, nextLX, nextLZ, ZONES, 22);
             nextLX = lOW.x;
             nextLZ = lOW.z;
+            if (!isSpecialArenaOpenWorld() && !enemyCanUseHighway(e) && resolveVehicleOnlyHighwayCollision) {
+              const lHw = resolveVehicleOnlyHighwayCollision(prevLX, prevLZ, nextLX, nextLZ, e.roadLayer || 0, 14);
+              nextLX = lHw.x;
+              nextLZ = lHw.z;
+            }
             if (!isSpecialArenaOpenWorld() && resolveViaductLayerMovement) {
-              const lVia = resolveViaductLayerMovement(prevLX, prevLZ, nextLX, nextLZ, e.roadLayer || 0, 16);
-              nextLX = lVia.x;
-              nextLZ = lVia.z;
-              e.roadLayer = lVia.roadLayer;
-              e.roadWy = lVia.wy;
+              if (enemyCanUseHighway(e)) {
+                const lVia = resolveViaductLayerMovement(prevLX, prevLZ, nextLX, nextLZ, e.roadLayer || 0, 16, { allowHighway: true });
+                nextLX = lVia.x;
+                nextLZ = lVia.z;
+                e.roadLayer = lVia.roadLayer;
+                e.roadWy = lVia.wy;
+              } else {
+                e.roadLayer = 0;
+                e.roadWy = 0;
+              }
             }
           } else {
             const maxDryZ = zone.hasSwimmableLake ? (zone.waterZStart || (zone.isIndoorPool ? 492 : 536)) - 8 : Z_MAX;
@@ -16597,7 +19745,7 @@
             e.x = mOW.x;
             e.z = mOW.z;
             if (!isSpecialArenaOpenWorld() && resolveViaductLayerMovement) {
-              const mVia = resolveViaductLayerMovement(prevMX, prevMZ, e.x, e.z, e.roadLayer || 0, 18);
+              const mVia = resolveViaductLayerMovement(prevMX, prevMZ, e.x, e.z, e.roadLayer || 0, 18, { allowHighway: true });
               e.x = mVia.x;
               e.z = mVia.z;
               e.roadLayer = mVia.roadLayer;
@@ -16979,6 +20127,32 @@
         }
       }
 
+      // While player is driving a car, street enemies step aside / hold ground instead of dogpiling the rear bumper & blocking the Chase Camera!
+      if (p.inMobilityCar && !e.isEnemyTank && !e.isTurret) {
+        if (e.inWater || e.isHydroflying) {
+          e.state = "idle";
+          continue;
+        }
+        const dCarX = e.x - p.x, dCarZ = e.z - p.z;
+        const dCar = Math.hypot(dCarX, dCarZ);
+        if (dCar < 170) {
+          // Step calmly away toward nearest sidewalk so they never crowd behind the car!
+          const sideDir = dCar > 4 ? Math.sign(dCarZ || 1) : 1;
+          const prevEZ = e.z;
+          const nextEZ = Math.max(getWorldMinZ(), Math.min(getWorldMaxZ(), e.z + sideDir * 1.45));
+          if (game.openWorldMode && resolveOpenWorldBuildingCollision && !e.inWater) {
+            e.z = resolveOpenWorldBuildingCollision(e.x, prevEZ, e.x, nextEZ, ZONES, 22).z;
+          } else {
+            e.z = nextEZ;
+          }
+          e.state = "walk";
+          e.facing = getScreenFacingForDelta(p.x - e.x, p.z - e.z, e.facing);
+          continue;
+        }
+        e.state = "idle";
+        continue;
+      }
+
       if (canEngageMelee) {
         attackersCount++;
         if (e.isParagliding || e.isHydroflying) e.y += (Math.max(e.isHydroflying ? 48 : 0, p.y) - e.y) * 0.09;
@@ -17061,8 +20235,59 @@
               const owE = resolveOpenWorldBuildingCollision(prevEX, prevEZ, nextEX, nextEZ, ZONES, e.isEnemyTank ? 34 : 22);
               nextEX = owE.x;
               nextEZ = owE.z;
+              // Keep ground enemies cleanly outside the player's active or parked Mobility Car chassis so they surround & block instead of clipping inside!
+              const pCarBox = p.inMobilityCar
+                ? {
+                    x: p.x,
+                    z: p.z,
+                    wy: p.roadWy || 0,
+                    ang: (typeof p.carHeading === "number" && Number.isFinite(p.carHeading))
+                      ? p.carHeading
+                      : (p.mobilityAxis === "z" ? (p.facing >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5) : (p.facing >= 0 ? 0 : Math.PI))
+                  }
+                : p.parkedMobility
+                ? {
+                    x: p.parkedMobility.x,
+                    z: p.parkedMobility.z,
+                    wy: p.parkedMobility.roadWy || 0,
+                    ang: typeof p.parkedMobility.angle === "number"
+                      ? p.parkedMobility.angle
+                      : (p.parkedMobility.axis === "z" ? ((p.parkedMobility.dir || 1) >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5) : ((p.parkedMobility.dir || 1) >= 0 ? 0 : Math.PI))
+                  }
+                : null;
+              if (pCarBox && Math.abs((e.roadWy || 0) - pCarBox.wy) < 28) {
+                const crx = nextEX - pCarBox.x;
+                const crz = nextEZ - pCarBox.z;
+                if (crx * crx + crz * crz < 96 * 96) {
+                  const cfX = Math.cos(pCarBox.ang), cfZ = Math.sin(pCarBox.ang);
+                  const clX = -cfZ, clZ = cfX;
+                  const lF = crx * cfX + crz * cfZ;
+                  const lL = crx * clX + crz * clZ;
+                  const eR = e.isEnemyTank ? 34 : 16;
+                  const limF = 46 + eR, limL = 24 + eR;
+                  if (Math.abs(lF) < limF && Math.abs(lL) < limL) {
+                    const pF = limF - Math.abs(lF);
+                    const pL = limL - Math.abs(lL);
+                    if (pF <= pL) {
+                      const s = lF >= 0 ? 1 : -1;
+                      nextEX += cfX * s * pF;
+                      nextEZ += cfZ * s * pF;
+                    } else {
+                      const s = lL >= 0 ? 1 : -1;
+                      nextEX += clX * s * pL;
+                      nextEZ += clZ * s * pL;
+                    }
+                  }
+                }
+              }
+              const eAllowHw1 = enemyCanUseHighway(e);
+              if (!isSpecialArenaOpenWorld() && !eAllowHw1 && resolveVehicleOnlyHighwayCollision) {
+                const hwE1 = resolveVehicleOnlyHighwayCollision(prevEX, prevEZ, nextEX, nextEZ, e.roadLayer || 0, 14);
+                nextEX = hwE1.x;
+                nextEZ = hwE1.z;
+              }
               if (!isSpecialArenaOpenWorld() && resolveViaductLayerMovement) {
-                const viaE = resolveViaductLayerMovement(prevEX, prevEZ, nextEX, nextEZ, e.roadLayer || 0, e.isEnemyTank ? 24 : 16);
+                const viaE = resolveViaductLayerMovement(prevEX, prevEZ, nextEX, nextEZ, e.roadLayer || 0, e.isEnemyTank ? 24 : 16, { allowHighway: eAllowHw1 });
                 nextEX = viaE.x;
                 nextEZ = viaE.z;
                 e.roadLayer = viaE.roadLayer;
@@ -17136,8 +20361,59 @@
               const owE = resolveOpenWorldBuildingCollision(prevEX, prevEZ, nextEX, nextEZ, ZONES, e.isEnemyTank ? 34 : 22);
               nextEX = owE.x;
               nextEZ = owE.z;
+              // Keep ground enemies cleanly outside the player's active or parked Mobility Car chassis so they surround & block instead of clipping inside!
+              const pCarBox = p.inMobilityCar
+                ? {
+                    x: p.x,
+                    z: p.z,
+                    wy: p.roadWy || 0,
+                    ang: (typeof p.carHeading === "number" && Number.isFinite(p.carHeading))
+                      ? p.carHeading
+                      : (p.mobilityAxis === "z" ? (p.facing >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5) : (p.facing >= 0 ? 0 : Math.PI))
+                  }
+                : p.parkedMobility
+                ? {
+                    x: p.parkedMobility.x,
+                    z: p.parkedMobility.z,
+                    wy: p.parkedMobility.roadWy || 0,
+                    ang: typeof p.parkedMobility.angle === "number"
+                      ? p.parkedMobility.angle
+                      : (p.parkedMobility.axis === "z" ? ((p.parkedMobility.dir || 1) >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5) : ((p.parkedMobility.dir || 1) >= 0 ? 0 : Math.PI))
+                  }
+                : null;
+              if (pCarBox && Math.abs((e.roadWy || 0) - pCarBox.wy) < 28) {
+                const crx = nextEX - pCarBox.x;
+                const crz = nextEZ - pCarBox.z;
+                if (crx * crx + crz * crz < 96 * 96) {
+                  const cfX = Math.cos(pCarBox.ang), cfZ = Math.sin(pCarBox.ang);
+                  const clX = -cfZ, clZ = cfX;
+                  const lF = crx * cfX + crz * cfZ;
+                  const lL = crx * clX + crz * clZ;
+                  const eR = e.isEnemyTank ? 34 : 16;
+                  const limF = 46 + eR, limL = 24 + eR;
+                  if (Math.abs(lF) < limF && Math.abs(lL) < limL) {
+                    const pF = limF - Math.abs(lF);
+                    const pL = limL - Math.abs(lL);
+                    if (pF <= pL) {
+                      const s = lF >= 0 ? 1 : -1;
+                      nextEX += cfX * s * pF;
+                      nextEZ += cfZ * s * pF;
+                    } else {
+                      const s = lL >= 0 ? 1 : -1;
+                      nextEX += clX * s * pL;
+                      nextEZ += clZ * s * pL;
+                    }
+                  }
+                }
+              }
+              const eAllowHw1 = enemyCanUseHighway(e);
+              if (!isSpecialArenaOpenWorld() && !eAllowHw1 && resolveVehicleOnlyHighwayCollision) {
+                const hwE1 = resolveVehicleOnlyHighwayCollision(prevEX, prevEZ, nextEX, nextEZ, e.roadLayer || 0, 14);
+                nextEX = hwE1.x;
+                nextEZ = hwE1.z;
+              }
               if (!isSpecialArenaOpenWorld() && resolveViaductLayerMovement) {
-                const viaE = resolveViaductLayerMovement(prevEX, prevEZ, nextEX, nextEZ, e.roadLayer || 0, e.isEnemyTank ? 24 : 16);
+                const viaE = resolveViaductLayerMovement(prevEX, prevEZ, nextEX, nextEZ, e.roadLayer || 0, e.isEnemyTank ? 24 : 16, { allowHighway: eAllowHw1 });
                 nextEX = viaE.x;
                 nextEZ = viaE.z;
                 e.roadLayer = viaE.roadLayer;
@@ -17851,13 +21127,13 @@
       );
     }
 
-    // LIVE VERTICAL FLOOR INDICATOR (2F UPPER ROOFTOP / 1F STREET / B1 UNDERGROUND)!
+    // LIVE VERTICAL FLOOR INDICATOR (2F UPPER ROOFTOP / 1F STREET / B1 UNDERGROUND — hidden while driving, rafting, or skiing so top chase HUD stays uncluttered!)
     const baseZ = ZONES[game.zoneIndex];
     const activeOwSub =
       game.openWorldMode && p && getExactCityCellAt
         ? (getExactCityCellAt(p.x, p.z) || {}).subDistrict || null
         : null;
-    const vSpec = zoneSupportsVerticalScenes ? zoneSupportsVerticalScenes(baseZ, activeOwSub) : null;
+    const vSpec = zoneSupportsVerticalScenes && !(p && (p.inMobilityCar || p.riverCraft || p.onSkis)) ? zoneSupportsVerticalScenes(baseZ, activeOwSub) : null;
     if (vSpec && (vSpec.hasUpper || vSpec.hasUnderground)) {
       const vLvl = game.verticalLevel || 0;
       const fBg =
@@ -17955,7 +21231,7 @@
         color: "#fef08a",
         outline: null
       });
-    } else if (game.openWorldMode && p && (p.inMobilityCar || p.microRide || game.selfDriveNav) && !(p.inMobilityCar && p.gtaCar && isThree3DActive() && !game.selfDriveNav)) {
+    } else if (game.openWorldMode && p && (p.inMobilityCar || p.microRide || game.selfDriveNav)) {
       // LIVE SELF-DRIVE RENTAL STATUS, AUTOBAHN SHIELD & GPS ROUTE PILL (MOBILITY CAR / PUBLIBIKE / E-SCOOTER)!
       const nav = game.selfDriveNav;
       const curHw = getHighwayAt ? getHighwayAt(p.x, p.z, p.roadLayer || 0) : null;
@@ -17970,20 +21246,37 @@
         : p.microRide === "escooter"
         ? "E-SCOOTER"
         : (regMeta && regMeta.bikeShare ? regMeta.bikeShare.brand : isBayHud ? "BAY WHEELS / GBIKE" : "PUBLIBIKE");
-      const selfTxt = nav
+      const isCarMode = Boolean(p.inMobilityCar);
+      const liveUnit = regMeta && regMeta.isImperial ? "MPH" : "km/h";
+      const liveSpdNum = Math.round(Math.abs(p.carSpeed || 0) * (regMeta && regMeta.isImperial ? 6.5 : 10.5));
+      const camHint = game.firstPersonView
+        ? locText({ en: "  •  [V] 🎥 3RD PERSON", de: "  •  [V] 🎥 3RD PERSON", zh: "  •  [V] 🎥 第三人称" })
+        : locText({ en: "  •  [V] 👁️ 1ST PERSON", de: "  •  [V] 👁️ EGO-SICHT", zh: "  •  [V] 👁️ 第一人称" });
+      const selfTxt = isCarMode
         ? locText({
-            en: `${modeIcon} SELF-DRIVING ${modeName} ➔ ${nav.destName} (${navKm} km)${hwTag}  •  [G] PARK`,
-            de: `${modeIcon} SELBSTFAHRT ${modeName} ➔ ${nav.destName} (${navKm} km)${hwTag}  •  [G] PARKEN`,
-            zh: `${modeIcon} 自驾 ${modeName} ➔ ${nav.destName} (${navKm} km)${hwTag}  •  [G] 停车`
+            en: `${p.carBoosting ? "🔥" : "🚗"} ${modeName} • ${liveSpdNum} ${liveUnit}${hwTag}  •  [SHIFT] 🔥 NITRO  •  [SPACE] 💨 DRIFT${camHint}  •  [G] PARK`,
+            de: `${p.carBoosting ? "🔥" : "🚗"} ${modeName} • ${liveSpdNum} ${liveUnit}${hwTag}  •  [SHIFT] 🔥 TURBO  •  [SPACE] 💨 DRIFT${camHint}  •  [G] PARKEN`,
+            zh: `${p.carBoosting ? "🔥" : "🚗"} ${modeName} • ${liveSpdNum} ${liveUnit}${hwTag}  •  [SHIFT] 🔥 氮气加速  •  [空格] 💨 漂移${camHint}  •  [G] 停车`
+          })
+        : nav
+        ? locText({
+            en: `${modeIcon} SELF-DRIVING ${modeName} ➔ ${nav.destName} (${navKm} km)${hwTag}${camHint}  •  [G] PARK`,
+            de: `${modeIcon} SELBSTFAHRT ${modeName} ➔ ${nav.destName} (${navKm} km)${hwTag}${camHint}  •  [G] PARKEN`,
+            zh: `${modeIcon} 自驾 ${modeName} ➔ ${nav.destName} (${navKm} km)${hwTag}${camHint}  •  [G] 停车`
           })
         : locText({
-            en: `${modeIcon} SELF-DRIVING ${modeName}${hwTag}  •  [WASD] DRIVE  •  [G] PARK`,
-            de: `${modeIcon} SELBSTFAHRT ${modeName}${hwTag}  •  [WASD] FAHREN  •  [G] PARKEN`,
-            zh: `${modeIcon} 正在自驾 ${modeName}${hwTag}  •  [WASD] 驾驶  •  [G] 停车`
+            en: `${modeIcon} SELF-DRIVING ${modeName}${hwTag}  •  [WASD] DRIVE${camHint}  •  [G] PARK`,
+            de: `${modeIcon} SELBSTFAHRT ${modeName}${hwTag}  •  [WASD] FAHREN${camHint}  •  [G] PARKEN`,
+            zh: `${modeIcon} 正在自驾 ${modeName}${hwTag}  •  [WASD] 驾驶${camHint}  •  [G] 停车`
           });
-      const pw = Math.min(860, Math.max(460, selfTxt.length * 8.1 + 36));
-      const bg = curHw && curHw.isOpenAutobahn && p.inMobilityCar ? "rgba(21, 128, 61, 0.94)" : "rgba(15, 23, 42, 0.92)";
-      drawRoundedBox(ctx, (VIEW_W - pw) * 0.5, 136, pw, 32, 9, bg, "#4ade80", 2.2);
+      const pw = Math.min(980, Math.max(480, selfTxt.length * 7.8 + 36));
+      const bg = p.carBoosting
+        ? "rgba(8, 47, 73, 0.96)"
+        : curHw && curHw.isOpenAutobahn && p.inMobilityCar
+        ? "rgba(21, 128, 61, 0.94)"
+        : "rgba(15, 23, 42, 0.92)";
+      const borderCol = p.carBoosting ? "#38bdf8" : "#4ade80";
+      drawRoundedBox(ctx, (VIEW_W - pw) * 0.5, 136, pw, 32, 9, bg, borderCol, 2.2);
       drawCrispText(ctx, selfTxt, VIEW_W * 0.5, 157, {
         size: 13.0,
         align: "center",
@@ -18008,7 +21301,9 @@
           : regMetaHw && regMetaHw.isWorldCity
           ? `${regMetaHw.cityName} EXPRESSWAY`
           : "SWISS AUTOBAHN";
-        const hwTxt = curHw.usStyle && !isCanadaHw
+        const hwTxt = curHw.isPedestrianBridge && !p.inMobilityCar && !p.inTank
+          ? `🌉 GOLDEN GATE BRIDGE • PEDESTRIAN & BIKE WALKWAY (${curHw.code})`
+          : curHw.usStyle && !isCanadaHw
           ? `🛣️ ${hwPrefix} ${curHw.code}  •  ${curHw.speedMph || 65} MPH  •  ${curHw.axis === "x" ? curHw.destEW : curHw.destNS}`
           : `🛣️ ${hwPrefix} ${curHw.code}  •  ${curHw.speedKmh || 100} km/h  •  ${curHw.axis === "x" ? curHw.destEW : curHw.destNS}`;
         const pw = Math.min(820, Math.max(420, hwTxt.length * 7.8 + 34));
@@ -18411,6 +21706,80 @@
         const pt = ThreeEngine.projectWorldToScreen(nearTransit.x, 58, nearTransit.z);
         if (pt.visible) drawPill(pt.sx, pt.sy, `[E] 🚉 ${nearTransit.label || "TRANSIT STATION"}`, "rgba(2, 132, 199, 0.92)", "#fde047", "#ffffff", 12);
       }
+      // 2a. Always-Discoverable 3D Bike / E-Scooter Rental Docks & Mobility Car-Sharing Bays + Parked Personal Rides!
+      const rentDist = (getExactCityCellAt && getExactCityCellAt(camX, camZ)) || (getDistrictAt && getDistrictAt(camX, camZ));
+      if (rentDist) {
+        const rZone = ZONES[rentDist.zoneId];
+        const rMeta = getOpenWorldRegionMeta ? getOpenWorldRegionMeta(rentDist.cx, rentDist.cz) : null;
+        const bikeBrand = (rMeta && rMeta.bikeShare && rMeta.bikeShare.brand) || "PUBLIBIKE";
+        const carBrand = (rMeta && rMeta.carShare && rMeta.carShare.brand) || "MOBILITY";
+        const dkX = rentDist.ox + (OPEN_WORLD_PUBLIBIKE_OX || 372);
+        const dkZ = rentDist.oz + (OPEN_WORLD_PUBLIBIKE_OZ || 290);
+        if (Math.hypot(dkX - camX, dkZ - camZ) < 920) {
+          const nearDk = Boolean(p && !p.ridingTramId && !p.inMobilityCar && Math.hypot(p.x - dkX, p.z - dkZ) <= 116);
+          const ptDk = ThreeEngine.projectWorldToScreen(dkX, 58, dkZ);
+          const dkHitsBottom = (ptDk.sx < 345 && ptDk.sy > VIEW_H - 74) || (ptDk.sx > VIEW_W - 295 && ptDk.sy > VIEW_H - 188);
+          if (ptDk.visible && ptDk.sy >= 156 && !dkHitsBottom) {
+            const dkLbl = nearDk
+              ? p.microRide === "publibike"
+                ? `[E]/[G] 🛴 SWITCH TO E-SCOOTER`
+                : p.microRide === "escooter"
+                ? `[E]/[G] 🅿️ RETURN E-SCOOTER`
+                : `[E]/[G] 🚲 ${bikeBrand} / 🛴 E-SCOOTER`
+              : `🚲 ${bikeBrand} • 🛴 E-SCOOTER`;
+            drawPill(ptDk.sx, ptDk.sy, dkLbl, nearDk ? "rgba(3, 105, 161, 0.95)" : "rgba(15, 23, 42, 0.84)", nearDk ? "#fde047" : "#38bdf8", nearDk ? "#fde047" : "#e0f2fe", nearDk ? 11.5 : 10.5);
+          }
+        }
+        if (!(isPedestrianTramBoulevard && rZone && isPedestrianTramBoulevard(rZone))) {
+          const isShAirR = Boolean(rentDist.subDistrict && rentDist.subDistrict.isAirport);
+          const mbX = rentDist.ox + (isShAirR ? 1090 : OPEN_WORLD_MOBILITY_OX || 1142);
+          const mbZ = rentDist.oz + (OPEN_WORLD_MOBILITY_OZ || 294);
+          if (Math.hypot(mbX - camX, mbZ - camZ) < 920) {
+            const bayCellKey = `${rentDist.col}_${rentDist.row}`;
+            const isBayTaken = Boolean(
+              p &&
+                ((p.inMobilityCar && p.rentedCarBayKey === bayCellKey) ||
+                  (!p.inMobilityCar && p.parkedMobility && p.parkedMobility.bayKey === bayCellKey))
+            );
+            const nearMb = Boolean(p && !p.ridingTramId && !p.inMobilityCar && !isBayTaken && Math.hypot(p.x - mbX, p.z - mbZ) <= 128);
+            const ptMb = ThreeEngine.projectWorldToScreen(mbX - 8, 58, mbZ);
+            const mbHitsBottom = (ptMb.sx < 345 && ptMb.sy > VIEW_H - 74) || (ptMb.sx > VIEW_W - 295 && ptMb.sy > VIEW_H - 188);
+            if (ptMb.visible && ptMb.sy >= 156 && !mbHitsBottom) {
+              const mbLbl = isBayTaken
+                ? `🅿️ ${carBrand} BAY (CAR OUT)`
+                : nearMb
+                ? `[G]/[E] 🚗 RENT ${carBrand} CAR`
+                : `🚗 ${carBrand} CAR SHARE`;
+              drawPill(
+                ptMb.sx,
+                ptMb.sy,
+                mbLbl,
+                isBayTaken ? "rgba(30, 41, 59, 0.80)" : nearMb ? "rgba(185, 28, 28, 0.95)" : "rgba(127, 29, 29, 0.86)",
+                isBayTaken ? "#64748b" : nearMb ? "#fde047" : "#f87171",
+                isBayTaken ? "#cbd5e1" : nearMb ? "#fde047" : "#ffffff",
+                nearMb ? 11.5 : 10.5
+              );
+            }
+          }
+        }
+      }
+      if (p && !p.inMobilityCar && p.parkedMobility && Math.hypot(p.parkedMobility.x - camX, p.parkedMobility.z - camZ) < 880) {
+        const pm = p.parkedMobility;
+        const nearPm = Math.hypot(p.x - pm.x, p.z - pm.z) <= 165;
+        const ptPm = ThreeEngine.projectWorldToScreen(pm.x, (pm.roadWy || 0) + 46, pm.z);
+        if (ptPm.visible && ptPm.sy >= 156) {
+          drawPill(ptPm.sx, ptPm.sy, nearPm ? "[G]/[E] 🚗 RE-ENTER CAR" : "🚗 PARKED CAR", nearPm ? "rgba(21, 128, 61, 0.94)" : "rgba(15, 23, 42, 0.84)", nearPm ? "#fde047" : "#4ade80", "#ffffff", 11);
+        }
+      }
+      if (p && !p.microRide && p.parkedMicro && Math.hypot(p.parkedMicro.x - camX, p.parkedMicro.z - camZ) < 880) {
+        const pmc = p.parkedMicro;
+        const nearPmc = Math.hypot(p.x - pmc.x, p.z - pmc.z) <= 180;
+        const isSc = pmc.kind === "escooter";
+        const ptPmc = ThreeEngine.projectWorldToScreen(pmc.x, (pmc.roadWy || 0) + 42, pmc.z);
+        if (ptPmc.visible && ptPmc.sy >= 156) {
+          drawPill(ptPmc.sx, ptPmc.sy, nearPmc ? `[G] ${isSc ? "🛴 RE-MOUNT E-SCOOTER" : "🚲 RE-MOUNT BIKE"}` : (isSc ? "🛴 PARKED SCOOTER" : "🚲 PARKED BIKE"), nearPmc ? "rgba(3, 105, 161, 0.94)" : "rgba(15, 23, 42, 0.84)", nearPmc ? "#fde047" : "#38bdf8", "#ffffff", 11);
+        }
+      }
     } else if (zone && Array.isArray(zone.doors)) {
       for (const door of zone.doors) {
         const isN = Boolean(nearDoor && nearDoor === door);
@@ -18474,10 +21843,50 @@
             if (ptG.visible) drawPill(ptG.sx, ptG.sy, `[E] 🔓 OPEN ${gt.label}`, "#92400e", "#fde047", "#fef08a", 11.5);
           }
         }
+        const termX = zone.bunkerTerminalX || 2620;
+        if (bOp && !bOp.completed && Math.abs(p.x - termX) < 340) {
+          const ptT = ThreeEngine.projectWorldToScreen(termX, 74, 412);
+          if (ptT.visible) drawPill(ptT.sx, ptT.sy, "[E] 🏔️ SECURE REDOUBT TERMINAL", "#854d0e", "#fde047", "#fef08a", 11.5);
+        }
+      }
+      if ((zone.isNuclearPlantZone || zone.isTankBattleZone) && p && !p.inTank) {
+        const tkX = p.parkedTank && p.parkedTank.zoneId === game.zoneIndex ? p.parkedTank.x : (zone.tankDepotX || 600);
+        const ptTk = ThreeEngine.projectWorldToScreen(tkX, 54, 546);
+        if (ptTk.visible && Math.abs(p.x - tkX) < 420) {
+          drawPill(ptTk.sx, ptTk.sy, "[E/F] 🛡️ BOARD FREE PANZER 87 TANK", "#14532d", "#fde047", "#fef08a", 11.5);
+        }
+      }
+      if (zone.isNuclearPlantZone && Array.isArray(zone.nuclearConsoles) && p) {
+        const nucOp = game.story && game.story.specialOps ? game.story.specialOps.nuclear : null;
+        for (const con of zone.nuclearConsoles) {
+          const ok = Boolean(nucOp && (nucOp.completed || (nucOp.consolesSecured && nucOp.consolesSecured.has(con.id))));
+          if (Math.abs(p.x - con.x) < 340) {
+            const ptN = ThreeEngine.projectWorldToScreen(con.x, 68, 404);
+            if (ptN.visible) drawPill(ptN.sx, ptN.sy, ok ? `✅ ${con.label}` : `[E] ☢️ OVERRIDE ${con.label}`, ok ? "#14532d" : "#92400e", ok ? "#4ade80" : "#fde047", "#ffffff", 11);
+          }
+        }
+      }
+      if (zone.isGreatWallZone && p) {
+        const gwOp = game.story && game.story.specialOps ? game.story.specialOps.greatWall : null;
+        for (const bk of [{ id: 1, x: 1100, lbl: "烽火台 #1" }, { id: 2, x: 2460, lbl: "烽火台 #2" }, { id: 3, x: 3820, lbl: "烽火台 #3" }]) {
+          const lit = Boolean(gwOp && gwOp.beaconsLit && gwOp.beaconsLit.has(bk.id));
+          if (Math.abs(p.x - bk.x) < 380) {
+            const ptB = ThreeEngine.projectWorldToScreen(bk.x, 68, 448);
+            if (ptB.visible) drawPill(ptB.sx, ptB.sy, lit ? `🔥 ${bk.lbl} BLAZING` : `[E] 🔥 IGNITE ${bk.lbl}`, lit ? "#9a3412" : "#991b1b", "#fde047", "#fef08a", 11.5);
+          }
+        }
+      }
+      if (Array.isArray(zone.elevators) && p) {
+        for (const ev of zone.elevators) {
+          if (Math.abs(p.x - ev.x) < 340) {
+            const ptEv = ThreeEngine.projectWorldToScreen(ev.x, 96, 372);
+            if (ptEv.visible) drawPill(ptEv.sx, ptEv.sy, `[E] 🛗 LIFT -> FL.${ev.floorLabel || "35"}`, "#0369a1", "#fde047", "#ffffff", 11.5);
+          }
+        }
       }
       if (zone.isParaglideZone && !p.isParagliding) {
         const ptC = ThreeEngine.projectWorldToScreen(zone.cliffLaunchX || 740, 68, 550);
-        if (ptC.visible) drawPill(ptC.sx, ptC.sy, "🪂 PARAGLIDE LAUNCH CLIFF [P]", "#0369a1", "#fde047", "#ffffff", 11.5);
+        if (ptC.visible) drawPill(ptC.sx, ptC.sy, "🪂 PARAGLIDE LAUNCH CLIFF [P] (FREE WING!)", "#0369a1", "#fde047", "#ffffff", 11.5);
       }
       if (zone.isAirBaseZone && !p.inFighterJet) {
         const ptJ = ThreeEngine.projectWorldToScreen(zone.jetLaunchX || 620, 62, 540);
@@ -18499,6 +21908,7 @@
     if (game.openWorldMode && !zone.isSubScene) {
       for (const tr of game.openWorldTrams || []) {
         if (!tr || Math.hypot(tr.x - camX, tr.z - camZ) > 760) continue;
+        if (game.firstPersonView && p && p.ridingTramId === tr.id) continue;
         const shElPill = window.ZCR && window.ZCR.getShanghaiMetroElevationAt ? window.ZCR.getShanghaiMetroElevationAt(tr.x, tr.z, tr) : null;
         if (shElPill && shElPill.mode === "underground" && (!game.player || game.player.ridingTramId !== tr.id)) continue;
         const pt = ThreeEngine.projectWorldToScreen(tr.x, tr.kind === "train" ? (shElPill ? shElPill.altY + 96 : 96) : 86, tr.z);
@@ -18520,7 +21930,30 @@
       }
     }
 
-    // 4. Story NPC & Friendly Summon Badges (NOTE: All Enemy HP/MP Bars, Lv Tags & Golden Scene Leader Crowns render directly on our crisp HD-2D 3D Billboards — ZERO duplicate overlapping bars!)
+    // 4. Story NPC, Open-World 3D Mission Totems (Foxtrail / CERN LHC / Prime Lift) & Friendly Summon Badges!
+    if (game.openWorldMode && !isSpecArenaUI && getDistrictByZoneId) {
+      const owMD = getDistrictByZoneId(zone.id);
+      if (owMD && zone.foxtrailPost) {
+        const fSolved = Boolean(game.story && game.story.foxStep >= zone.foxtrailPost.id);
+        const ptF = ThreeEngine.projectWorldToScreen(owMD.ox + 780, 74, owMD.oz + 292);
+        if (ptF.visible && ptF.sy >= 146) {
+          drawPill(ptF.sx, ptF.sy, fSolved ? `✅ 🦊 ${zone.foxtrailPost.title}` : `[E] 🦊 ${zone.foxtrailPost.title}`, fSolved ? "#14532d" : "#c2410c", "#fde047", "#fef08a", 11.5);
+        }
+      }
+      if (owMD && zone.id === 14) {
+        const cDone = Boolean(game.story && game.story.specialOps && game.story.specialOps.cern && game.story.specialOps.cern.completed);
+        const ptC = ThreeEngine.projectWorldToScreen(owMD.ox + 640, 78, owMD.oz + 292);
+        if (ptC.visible && ptC.sy >= 146) {
+          drawPill(ptC.sx, ptC.sy, cDone ? "✅ ⚛️ LHC VAULT LOCKED" : "[E] ⚛️ LOCK LHC ANTIMATTER CONSOLE", cDone ? "#14532d" : "#0e7490", "#fde047", "#e0f2fe", 11.5);
+        }
+      }
+      if (owMD && Array.isArray(zone.elevators) && zone.elevators.length > 0) {
+        const ptE = ThreeEngine.projectWorldToScreen(owMD.ox + 332, 92, owMD.oz + 276);
+        if (ptE.visible && ptE.sy >= 146) {
+          drawPill(ptE.sx, ptE.sy, `[E] 🛗 PRIME ELEVATOR -> FL.${zone.elevators[0].floorLabel || "18"}`, "#0369a1", "#fde047", "#ffffff", 11.5);
+        }
+      }
+    }
     if (storyNPC) {
       const pt = ThreeEngine.projectWorldToScreen(storyNPC.x, 60, storyNPC.z);
       if (pt.visible && pt.sy >= 146) {
@@ -18583,45 +22016,14 @@
       }
     }
 
-    // 6. Driving GTA Car HUD, [G] Car Hijack Prompt, 5-Star Wanted Police HUD, Speech Bubbles & Floating Numbers!
-    if (p && p.inMobilityCar) {
-      const gc = p.gtaCar;
-      const kmh = gc ? Math.round(Math.abs(gc.speed || 0) * 11) : 0;
-      const tag = gc && gc.nitro ? " ⚡ NITRO!" : gc && gc.drifting ? " 🔥 DRIFT!" : "";
-      const hpStr = gc && gc.hp < (gc.maxHp || 160) ? ` • HP ${Math.round((gc.hp / (gc.maxHp || 160)) * 100)}%` : "";
-      const pt = ThreeEngine.projectWorldToScreen(p.x, 58, p.z);
-      if (pt.visible && pt.sy >= 144) drawPill(pt.sx, pt.sy, `🚗 ${kmh} KM/H${tag}${hpStr} • [SPACE] DRIFT • [SHIFT] NITRO • [G] EXIT`, "rgba(15,23,42,0.92)", tag ? "#f97316" : "#fde047", "#fde047", 10.8);
-    } else if (p && game.openWorldMode && !zone.isSubScene && !isSpecArenaUI) {
-      // Show crisp GTA [G] HIJACK CAR prompt over the closest street vehicle!
-      let nearCar = null, nearD = 115;
-      for (const cv of game.civVehicles || []) {
-        if (!cv || cv.kind === "cyclist") continue;
-        const d = Math.hypot(cv.x - p.x, cv.z - p.z);
-        if (d < nearD) { nearD = d; nearCar = cv; }
-      }
-      if (nearCar) {
-        const ptC = ThreeEngine.projectWorldToScreen(nearCar.x, 54, nearCar.z);
-        if (ptC.visible && ptC.sy >= 146) drawPill(ptC.sx, ptC.sy, "[G] 🚗 HIJACK / DRIVE CAR", "rgba(153, 27, 27, 0.92)", "#fde047", "#fef08a", 11.5);
-      }
-    }
-    if ((game.wantedStars || 0) > 0 && window.ZCR && window.ZCR.WebAAAGTA) {
-      const ag = window.ZCR.WebAAAGTA.getLocalPoliceAgency(zone);
-      const flash = Math.floor((time || 0) / 220) % 2 === 0;
-      const starStr = "★".repeat(game.wantedStars) + "☆".repeat(Math.max(0, 5 - game.wantedStars));
-      const heliTag = game.policeHeli && game.policeHeli.active ? " 🚁" : "";
-      drawPill(
-        VIEW_W - 180,
-        228,
-        `${starStr} ${ag.name}${heliTag}`,
-        flash ? "rgba(153, 27, 27, 0.94)" : "rgba(30, 58, 138, 0.94)",
-        flash ? "#fca5a5" : "#93c5fd",
-        "#fde047",
-        12
-      );
-    }
+    // 6. Speech Bubbles & Floating Damage/Reward Numbers!
     const placedBubbles = [];
     for (const b of game.bubbles || []) {
       if (!b) continue;
+      if (game.firstPersonView && b.target === p) {
+        drawPill(VIEW_W * 0.5, 198, b.text, b.isKO ? "rgba(254, 240, 138, 0.94)" : "rgba(15, 23, 42, 0.92)", "#fde047", b.isKO ? "#991b1b" : "#ffffff", 11.5);
+        continue;
+      }
       const bx = b.target ? b.target.x : b.x;
       const bz = b.target ? b.target.z : b.z;
       const by = b.target ? (b.target.y || 0) + 66 : 62;
@@ -18668,8 +22070,272 @@
       pitchUp: { x: obX + 136, y: obY, w: 30, h: 32 },
       pitchDown: { x: obX + 166, y: obY, w: 32, h: 32 }
     };
+    // Always-Available Clickable 1st-Person / 3rd-Person View Toggle Pill (Works Everywhere: Foot, Bike, Scooter, Car, Tram, Underpass, Rooftop & Arenas!)
+    game._fpDriveHudRect = null;
+    if (p) {
+      const fpX = obX + 206;
+      const fpW = 148;
+      const isFPNow = Boolean(game.firstPersonView);
+      drawRoundedBox(ctx, fpX, obY, fpW, 32, 8, isFPNow ? "rgba(21, 128, 61, 0.94)" : "rgba(3, 105, 161, 0.92)", "#fde047", 1.8);
+      drawCrispText(ctx, isFPNow ? "🎥 3RD PERSON [V]" : "👁️ 1ST PERSON [V]", fpX + fpW * 0.5, obY + 20, {
+        size: 11,
+        align: "center",
+        family: FONT_MONO,
+        color: "#fef08a",
+        outline: null
+      });
+      game._fpDriveHudRect = { x: fpX, y: obY, w: fpW, h: 32 };
+    }
 
-    // 6. Lightweight Weather Streaks (Rain / Snow over WebGL without duplicating dark 2D night veil!)
+    // 6. AAA GTA / FORZA DRIVING SPEEDOMETER CLUSTER + RADIAL NITRO SPEED LINES (BOTH 3RD-PERSON CHASE & 1ST-PERSON COCKPIT!)
+    if (p && p.inMobilityCar && !p.hiddenInTram && game.mode === "street") {
+      const absSpd = Math.abs(p.carSpeed || 0);
+      const regSpd = getOpenWorldRegionMeta ? getOpenWorldRegionMeta(p.x, p.z) : null;
+      const curHwHud = getHighwayAt ? getHighwayAt(p.x, p.z, p.roadLayer || 0) : null;
+      const isImp = Boolean((regSpd && regSpd.isImperial) || (curHwHud && curHwHud.usStyle));
+      const unitStr = isImp ? "MPH" : "km/h";
+      const spdVal = Math.round(absSpd * (isImp ? 6.5 : 10.5));
+      const maxDial = isImp ? 180 : 280;
+      const dialFrac = Math.min(1, spdVal / maxDial);
+      const nitroPct = Math.max(0, Math.min(100, typeof p.carNitro === "number" ? p.carNitro : 100));
+      const isBoost = Boolean(p.carBoosting);
+      const isDrift = Boolean(p.carDrifting);
+
+      // 6a. Visceral Radial Speed Streaks & Subtle Electric Nitro Vignette at High Speed (120+ km/h) or Boost!
+      if ((isBoost && absSpd >= 5.5) || absSpd >= 11.5) {
+        const boostRamp = Math.min(1, Math.max(0, (absSpd - 5.5) / 8.0));
+        const intensity = isBoost ? (0.35 + boostRamp * 0.50) : Math.min(0.55, (absSpd - 11.5) / 10.0);
+        ctx.save();
+        if (isBoost) {
+          const vg = ctx.createRadialGradient(VIEW_W * 0.5, VIEW_H * 0.5, VIEW_H * 0.34, VIEW_W * 0.5, VIEW_H * 0.5, VIEW_W * 0.62);
+          vg.addColorStop(0, "rgba(14, 165, 233, 0)");
+          vg.addColorStop(1, "rgba(14, 165, 233, 0.22)");
+          ctx.fillStyle = vg;
+          ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+        }
+        const streakCount = isBoost ? 28 : 16;
+        const tPhase = (time || 0) * (isBoost ? 0.022 : 0.014);
+        ctx.lineCap = "round";
+        for (let si = 0; si < streakCount; si++) {
+          const ang = (si / streakCount) * Math.PI * 2 + Math.sin(si * 7.3) * 0.14;
+          const rStart = 390 + ((si * 67 + tPhase * 120) % 165);
+          const rLen = (isBoost ? 140 : 85) * intensity;
+          ctx.strokeStyle = isBoost && si % 2 === 0
+            ? `rgba(125, 211, 252, ${(0.34 * intensity).toFixed(3)})`
+            : `rgba(255, 255, 255, ${(0.24 * intensity).toFixed(3)})`;
+          ctx.lineWidth = isBoost ? 2.4 : 1.6;
+          ctx.beginPath();
+          ctx.moveTo(VIEW_W * 0.5 + Math.cos(ang) * rStart, VIEW_H * 0.5 + Math.sin(ang) * rStart * 0.62);
+          ctx.lineTo(VIEW_W * 0.5 + Math.cos(ang) * (rStart + rLen), VIEW_H * 0.5 + Math.sin(ang) * (rStart + rLen) * 0.62);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 6b. Sleek Carbon-Glass Automotive Speedometer Cluster (Bottom Center-Right, Zero Overlap with 1st-Person Steering Wheel OR Minimap!)
+      const isFPCockpitDial = Boolean(game.firstPersonView);
+      const cx = isFPCockpitDial ? VIEW_W - 368 : VIEW_W - 386;
+      const cy = VIEW_H - 104;
+      const radD = isFPCockpitDial ? 58 : 66;
+      ctx.save();
+      // Outer carbon bezel + subtle turbo halo
+      ctx.beginPath();
+      ctx.arc(cx, cy, radD + 6, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(7, 11, 20, 0.88)";
+      ctx.fill();
+      ctx.lineWidth = isBoost ? 3.0 : 2.0;
+      ctx.strokeStyle = isBoost ? "#38bdf8" : isDrift ? "#facc15" : dialFrac > 0.78 ? "#ef4444" : "#475569";
+      ctx.stroke();
+
+      // 240° Sweeping Speed / RPM Track (150° -> 390°)
+      const a0 = Math.PI * 0.833;
+      const aSpan = Math.PI * 1.334;
+      const aRed = a0 + aSpan * 0.80;
+      ctx.lineWidth = 8.5;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "rgba(51, 65, 85, 0.65)";
+      ctx.beginPath(); ctx.arc(cx, cy, radD - 8, a0, a0 + aSpan); ctx.stroke();
+      // Redline zone
+      ctx.strokeStyle = "rgba(239, 68, 68, 0.45)";
+      ctx.beginPath(); ctx.arc(cx, cy, radD - 8, aRed, a0 + aSpan); ctx.stroke();
+      // Live glowing speed progress arc!
+      if (dialFrac > 0.005) {
+        const arcCol = isBoost ? "#22d3ee" : dialFrac > 0.80 ? "#ef4444" : dialFrac > 0.52 ? "#f59e0b" : "#38bdf8";
+        ctx.strokeStyle = arcCol;
+        ctx.beginPath(); ctx.arc(cx, cy, radD - 8, a0, a0 + aSpan * dialFrac); ctx.stroke();
+      }
+      // Graduated ticks
+      for (let ti = 0; ti <= 10; ti++) {
+        const ta = a0 + aSpan * (ti / 10);
+        const rIn = ti % 2 === 0 ? radD - 18 : radD - 15;
+        ctx.strokeStyle = ti >= 8 ? "#f87171" : "rgba(226, 232, 240, 0.75)";
+        ctx.lineWidth = ti % 2 === 0 ? 2.0 : 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ta) * rIn, cy + Math.sin(ta) * rIn);
+        ctx.lineTo(cx + Math.cos(ta) * (radD - 11), cy + Math.sin(ta) * (radD - 11));
+        ctx.stroke();
+      }
+      // Crisp glowing needle tip
+      const needleA = a0 + aSpan * dialFrac;
+      ctx.strokeStyle = isBoost ? "#fde047" : "#ef4444";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(needleA) * (radD - 27), cy + Math.sin(needleA) * (radD - 27));
+      ctx.lineTo(cx + Math.cos(needleA) * (radD - 4), cy + Math.sin(needleA) * (radD - 4));
+      ctx.stroke();
+
+      // Huge Crisp Digital Speed Number + Unit
+      drawCrispText(ctx, String(spdVal), cx, cy + 8, {
+        size: 34,
+        weight: "900",
+        align: "center",
+        family: FONT_MONO,
+        color: isBoost ? "#7dd3fc" : dialFrac > 0.80 ? "#fca5a5" : "#ffffff",
+        outline: "#020617",
+        outlineWidth: 3
+      });
+      drawCrispText(ctx, unitStr, cx, cy + 25, {
+        size: 11,
+        weight: "800",
+        align: "center",
+        family: FONT_MONO,
+        color: "#94a3b8",
+        outline: null
+      });
+
+      // Live Automatic 6-Speed Gear Badge (R / N / 1..6)
+      const gNum = typeof p.carGear === "number" ? p.carGear : 0;
+      const gearStr = gNum < 0 ? "R" : gNum === 0 ? "N" : String(gNum);
+      drawRoundedBox(ctx, cx - 14, cy + 33, 28, 20, 5, isBoost ? "rgba(14, 165, 233, 0.92)" : "rgba(30, 41, 59, 0.95)", isBoost ? "#fde047" : "#38bdf8", 1.5);
+      drawCrispText(ctx, gearStr, cx, cy + 47, {
+        size: 12.5,
+        weight: "900",
+        align: "center",
+        family: FONT_MONO,
+        color: isBoost ? "#fef08a" : "#e0f2fe",
+        outline: null
+      });
+
+      // Authentic Road / Highway Speed Limit Sign + Live Upcoming Traffic Light Indicator Tucked at Top-Left of Dial!
+      const roadLim = curHwHud && curHwHud.isOpenAutobahn
+        ? (isImp ? (curHwHud.speedMph || 65) : (curHwHud.speedKmh || 120))
+        : (isImp ? 35 : (regSpd && regSpd.speedLimit) || 50);
+      const slX = cx - radD - 10;
+      const slY = cy - radD + 14;
+      if (isImp) {
+        drawRoundedBox(ctx, slX - 16, slY - 19, 32, 38, 4, "#ffffff", "#0f172a", 2.0);
+        drawCrispText(ctx, "LIMIT", slX, slY - 8, { size: 6.5, weight: "800", align: "center", color: "#0f172a", outline: null });
+        drawCrispText(ctx, String(roadLim), slX, slY + 12, { size: 15, weight: "900", align: "center", family: FONT_MONO, color: "#0f172a", outline: null });
+      } else {
+        ctx.beginPath(); ctx.arc(slX, slY, 17, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff"; ctx.fill();
+        ctx.lineWidth = 3.8; ctx.strokeStyle = "#dc2626"; ctx.stroke();
+        drawCrispText(ctx, String(roadLim), slX, slY + 5, { size: 13.5, weight: "900", align: "center", family: FONT_MONO, color: "#090d16", outline: null });
+      }
+
+      // Live Intersection Traffic Light Indicator directly beside the Speedometer when driving in a signalized city district!
+      const sigDist = getExactCityCellAt ? getExactCityCellAt(p.x, p.z) : null;
+      if (sigDist && window.ZCR && window.ZCR.getSwissTrafficLightState && !(isPedestrianTramBoulevard && ZONES[sigDist.zoneId] && isPedestrianTramBoulevard(ZONES[sigDist.zoneId]))) {
+        const sigState = window.ZCR.getSwissTrafficLightState(time || performance.now(), sigDist.col, sigDist.row);
+        const hCosS = Math.cos(p.carHeading || 0), hSinS = Math.sin(p.carHeading || 0);
+        const myAxisS = Math.abs(hCosS) >= Math.abs(hSinS) ? "ew" : "ns";
+        const myLight = myAxisS === "ew" ? sigState.ew : sigState.ns;
+        const tlX = slX;
+        const tlY = slY + 46;
+        drawRoundedBox(ctx, tlX - 13, tlY - 24, 26, 48, 6, "rgba(9, 13, 22, 0.94)", "#475569", 1.6);
+        const rOn = myLight === "red" || myLight === "red_amber";
+        const yOn = myLight === "amber" || myLight === "red_amber";
+        const gOn = myLight === "green";
+        for (const [ly, on, onC, offC] of [
+          [tlY - 14, rOn, "#ff2a2a", "#3f1414"],
+          [tlY,      yOn, "#fde047", "#3d330f"],
+          [tlY + 14, gOn, "#22c55e", "#10381e"]
+        ]) {
+          ctx.beginPath(); ctx.arc(tlX, ly, 5.4, 0, Math.PI * 2);
+          ctx.fillStyle = on ? onC : offC;
+          ctx.fill();
+        }
+      }
+
+      // 🔥 Horizontal Plasma NITRO TURBO Gauge Directly Underneath Dial ([SHIFT] Boost • [SPACE] Drift!)
+      const nbW = 152, nbH = 22;
+      const nbX = cx - nbW * 0.5;
+      const nbY = cy + radD + 10;
+      drawRoundedBox(ctx, nbX, nbY, nbW, nbH, 6, "rgba(7, 11, 20, 0.90)", isBoost ? "#fde047" : "#38bdf8", 1.6);
+      const fillW = Math.max(0, Math.round((nbW - 6) * (nitroPct / 100)));
+      if (fillW > 2) {
+        const ng = ctx.createLinearGradient(nbX + 3, nbY, nbX + nbW - 3, nbY);
+        ng.addColorStop(0, isBoost ? "#0284c7" : "#0369a1");
+        ng.addColorStop(0.55, isBoost ? "#38bdf8" : "#0ea5e9");
+        ng.addColorStop(1, isBoost ? "#fde047" : "#38bdf8");
+        drawRoundedBox(ctx, nbX + 3, nbY + 3, fillW, nbH - 6, 4, ng, null, 0);
+      }
+      const nLbl = isBoost
+        ? "⚡ TURBO BOOST!!"
+        : isDrift
+        ? `💨 DRIFT +NITRO ${Math.round(nitroPct)}%`
+        : p.carNitroLockout
+        ? `⏳ RECHARGING ${Math.round(nitroPct)}%`
+        : `🔥 NITRO [SHIFT] ${Math.round(nitroPct)}%`;
+      drawCrispText(ctx, nLbl, cx, nbY + 15, {
+        size: 9.8,
+        weight: "900",
+        align: "center",
+        family: FONT_MONO,
+        color: isBoost ? "#fef08a" : "#ffffff",
+        outline: "#020617",
+        outlineWidth: 2.5
+      });
+      ctx.restore();
+    }
+
+    // 6b. AAA Counter-Strike 装备栏 (6-Slot Equipment Bar), Ammo/Kevlar Strip, Dynamic Crosshair, Hitmarkers, Kill Feed & AWP Scope!
+    drawCounterStrikeHUD(time);
+
+    // 6c. GTA-Style 3rd-Person Skiing, Limmatböötle River Rafting & Waterfront Scuba/Raft Activity HUDs!
+    if (p && game.mode === "street" && !p.inMobilityCar && !p.hiddenInTram) {
+      const curDAct = game.openWorldMode && getExactCityCellAt ? getExactCityCellAt(p.x, p.z) : null;
+      if (p.riverCraft) {
+        const rMeta = (getRiverRaftInfo && getRiverRaftInfo(zone, curDAct)) || { title: "🚣 RIVER RAFTING" };
+        const kmh = Math.round(Math.hypot(p.vx || 0, p.vz || 0) * 6.5);
+        const rTxt = `${rMeta.title} • ${kmh} km/h • [WASD] PADDLE • [SPACE] SURGE • [H] LAND • [O] SCUBA`;
+        ctx.save();
+        ctx.font = `700 11.2px ${FONT_MONO}`;
+        const rw = Math.min(VIEW_W - 44, Math.max(540, Math.ceil(ctx.measureText(rTxt).width) + 38));
+        ctx.restore();
+        drawRoundedBox(ctx, VIEW_W * 0.5 - rw * 0.5, 134, rw, 32, 8, "rgba(12, 74, 110, 0.92)", "#fde047", 1.8);
+        drawCrispText(ctx, rTxt, VIEW_W * 0.5, 154, {
+          size: 11.2, align: "center", family: FONT_MONO, color: "#fef08a", outline: null, maxWidth: rw - 22
+        });
+      } else if (p.onSkis && !game.activeSkiLiftRide) {
+        const kmh = Math.round(Math.hypot(p.vx || 0, p.vz || 0) * 9.5);
+        const sTxt = `⛷️ ALPINE 3RD-PERSON CHASE • ${kmh} km/h • [A/D] CARVE • [SHIFT] TUCK • [SPACE] JUMP • [V] 1ST/3RD`;
+        ctx.save();
+        ctx.font = `700 11.2px ${FONT_MONO}`;
+        const sw = Math.min(VIEW_W - 44, Math.max(540, Math.ceil(ctx.measureText(sTxt).width) + 38));
+        ctx.restore();
+        drawRoundedBox(ctx, VIEW_W * 0.5 - sw * 0.5, 134, sw, 32, 8, "rgba(15, 23, 42, 0.90)", "#38bdf8", 1.8);
+        drawCrispText(ctx, sTxt, VIEW_W * 0.5, 154, {
+          size: 11.2, align: "center", family: FONT_MONO, color: "#bae6fd", outline: null, maxWidth: sw - 22
+        });
+      } else {
+        const rHere = getRiverRaftInfo && getRiverRaftInfo(zone, curDAct);
+        const scHere = getScubaSiteInfo && getScubaSiteInfo(zone, curDAct);
+        if (rHere || scHere) {
+          const wHints = [];
+          if (rHere) wHints.push(`[H] 🚣 ${rHere.riverName} RAFT`);
+          if (scHere) wHints.push(`[O] 🤿 SCUBA DIVE (1ST-PERSON!)`);
+          const wTxt = wHints.join("   •   ");
+          const wW = Math.min(540, Math.max(250, wTxt.length * 7.8 + 28));
+          drawRoundedBox(ctx, 14, 174, wW, 28, 7, "rgba(8, 47, 73, 0.90)", "#22d3ee", 1.6);
+          drawCrispText(ctx, wTxt, 14 + wW * 0.5, 192.5, {
+            size: 11.2, align: "center", family: FONT_MONO, color: "#67e8f9", outline: null
+          });
+        }
+      }
+    }
+
+    // 7. Lightweight Weather Streaks (Rain / Snow over WebGL without duplicating dark 2D night veil!)
     if (!zone.isUnderground && (game.weather === "rainy" || game.weather === "snowy")) {
       ctx.save();
       if (game.weather === "rainy") {
@@ -20211,6 +23877,19 @@
         } else if (justPressed["Digit2"]) {
           game.rpg.boardTab = 1;
           audio.sfxCursor();
+        } else if (justPressed["Digit3"]) {
+          game.rpg.boardTab = 2;
+          audio.sfxCursor();
+        } else if (justPressed["ArrowLeft"]) {
+          game.rpg.boardTab = ((game.rpg.boardTab || 0) + 2) % 3;
+          audio.sfxCursor();
+        } else if (justPressed["ArrowRight"]) {
+          game.rpg.boardTab = ((game.rpg.boardTab || 0) + 1) % 3;
+          audio.sfxCursor();
+        } else if (justPressed["KeyC"]) {
+          game.mode = "cantons";
+          syncHeaderButtonStates();
+          audio.sfxCursor();
         } else if (justPressed["KeyB"] || justPressed["KeyN"] || justPressed["Escape"]) {
           game.mode = "street";
           syncHeaderButtonStates();
@@ -20258,6 +23937,14 @@
       updateSceneTransition();
     } else if (game.mode === "shop") {
       updateShop();
+    } else if (game.mode === "scuba") {
+      updateScuba();
+    } else if (game.mode === "basketball") {
+      updateBasketball();
+    } else if (game.mode === "football") {
+      updateFootball();
+    } else if (game.mode === "sports_select") {
+      updateSportsSelect();
     } else if (game.mode === "transit_menu") {
       updateTransitMenu();
     } else if (game.mode === "transit_ride") {
@@ -20324,6 +24011,18 @@
     else if (game.mode === "shop") {
       if (isThree3DActive() && ThreeEngine) ThreeEngine.renderFrame(game, ZONES, now);
       drawShopInterior(ctx, SHOPS[game.shopState.shopId], game.shopState, game.player, now, ZONES[game.zoneIndex]);
+    } else if (game.mode === "scuba") {
+      if (isThree3DActive() && ThreeEngine) ThreeEngine.renderFrame(game, ZONES, now);
+      drawScubaHUD(now);
+    } else if (game.mode === "basketball") {
+      if (isThree3DActive() && ThreeEngine) ThreeEngine.renderFrame(game, ZONES, now);
+      drawBasketballHUD(now);
+    } else if (game.mode === "football") {
+      if (isThree3DActive() && ThreeEngine) ThreeEngine.renderFrame(game, ZONES, now);
+      drawFootballHUD(now);
+    } else if (game.mode === "sports_select") {
+      drawStreetScene(now);
+      drawSportsSelectModal();
     }
     else if (game.mode === "transit_menu") {
       drawStreetScene(now);
@@ -20408,6 +24107,9 @@
     else if (game.zoneIndex === 69 && !ops.airbase.completed) activeId = "op_airbase";
     else if (game.zoneIndex === 140 && ops.tankBattle && !ops.tankBattle.completed) activeId = "op_tank_battle";
     else if (game.zoneIndex === 141 && ops.zombieLawn && !ops.zombieLawn.completed) activeId = "op_zombie_lawn";
+    else if (game.zoneIndex === 153 && ops.greatWall && !ops.greatWall.completed) activeId = "op_great_wall";
+    else if ((game.zoneIndex === 8 || game.zoneIndex === 144) && ops.alpineSki && !ops.alpineSki.completed) activeId = "op_alpine_ski";
+    else if (game.zoneIndex === 9 && ops.paraglide && !ops.paraglide.completed) activeId = "op_paraglide";
     else if (game.zoneIndex === 14 && !ops.cern.completed) activeId = "op_cern";
     else if ([132, 133, 134, 135, 136, 137, 138, 139].includes(game.zoneIndex) && ops.siliconValley && !ops.siliconValley.completed) {
       activeId = "op_silicon_valley";
@@ -20536,7 +24238,10 @@
     }
 
     if (activeId === "op_cern" && !ops.cern.completed) {
-      if (game.zoneIndex === 14) return { worldX: 1580, label: "LHC ANTIMATTER CONSOLE [E]" };
+      if (game.zoneIndex === 14) {
+        const cD = game.openWorldMode && getDistrictByZoneId ? getDistrictByZoneId(14) : null;
+        return { worldX: cD ? cD.ox + 640 : 1580, worldZ: cD ? cD.oz + 292 : 430, label: "⚛️ LHC ANTIMATTER CONSOLE [E]" };
+      }
       if (game.zoneIndex === 13) return { edge: "right", label: "WALK RIGHT TO CERN" };
       if (zone.isSBBHub && zone.transitStops && zone.transitStops.length > 0) {
         const sbb = zone.transitStops.find((s) => s.mode === "sbb") || zone.transitStops[0];
@@ -20544,6 +24249,35 @@
       }
       if (zone.walkLeft === 0) return { edge: "left", label: "WALK LEFT TO ZÜRICH HB (SBB)" };
       return null;
+    }
+
+    if (activeId === "op_great_wall" && ops.greatWall && !ops.greatWall.completed) {
+      if (game.zoneIndex === 153) {
+        const lit = ops.greatWall.beaconsLit || new Set();
+        const nextBk = [{ id: 1, x: 1100 }, { id: 2, x: 2460 }, { id: 3, x: 3820 }].find((b) => !lit.has(b.id));
+        if (nextBk) return { worldX: nextBk.x, worldZ: 448, label: `🔥 SIGNAL BEACON #${nextBk.id} [E]` };
+        const raider = game.enemies.find((e) => e.state !== "ko");
+        if (raider) return { worldX: raider.x, worldZ: raider.z, label: `⚔️ GREAT WALL RAIDER (${ops.greatWall.raidersDefeated}/${ops.greatWall.raidersRequired})` };
+      }
+      return null;
+    }
+
+    if (activeId === "op_alpine_ski" && ops.alpineSki && !ops.alpineSki.completed && (game.zoneIndex === 8 || game.zoneIndex === 144) && SKI_RESORT_LAYOUT) {
+      const nextGate = (SKI_RESORT_LAYOUT.slalomGates || []).find((sg) => !(game.slalomCleared && game.slalomCleared[sg.id]));
+      if (nextGate) return { worldX: nextGate.x, worldZ: nextGate.z, label: `⛷️ SLALOM GATE (${Object.keys(game.slalomCleared || {}).length}/6)` };
+      return null;
+    }
+
+    if (activeId === "op_paraglide" && ops.paraglide && !ops.paraglide.completed && game.zoneIndex === 9) {
+      if (!p.isParagliding) return { worldX: zone.cliffLaunchX || 740, worldZ: 550, label: "🪂 CLIFF LAUNCH [P]" };
+      const nextR = (game.airRings || []).find((r) => !r.passed);
+      if (nextR) return { worldX: nextR.x, worldZ: nextR.z, label: `🪂 SKY RING (${ops.paraglide.ringsPassed || 0}/5)` };
+      return null;
+    }
+
+    if (zone.foxtrailPost && game.story.foxStep < zone.foxtrailPost.id && game.openWorldMode && getDistrictByZoneId) {
+      const fD = getDistrictByZoneId(zone.id);
+      if (fD) return { worldX: fD.ox + 780, worldZ: fD.oz + 292, label: `🦊 ${zone.foxtrailPost.title} [E]` };
     }
 
     return null;
@@ -20757,6 +24491,8 @@
   window.ZCR.findNearbyMicroDock = findNearbyMicroDock;
   window.ZCR.findNearbyMobilityBay = findNearbyMobilityBay;
   window.ZCR.toggleMobilityCarRental = toggleMobilityCarRental;
+  window.ZCR.toggleFirstPersonView = toggleFirstPersonView;
+  window.ZCR.toggleFirstPersonDrive = toggleFirstPersonView;
   window.ZCR.toggleLeaveEnterMicroRide = toggleLeaveEnterMicroRide;
   window.ZCR.toggleStreetMicromobility = toggleStreetMicromobility;
   window.ZCR.boardOpenWorldTram = boardOpenWorldTram;
@@ -20774,6 +24510,20 @@
   window.ZCR.getStyleRewardMult = getStyleRewardMult;
   window.ZCR.damagePlayer = damagePlayer;
   window.ZCR.damageEnemy = damageEnemy;
+  window.ZCR.grantCsWeaponToPlayer = grantCsWeaponToPlayer;
+  window.ZCR.grantCsToolToPlayer = grantCsToolToPlayer;
+  window.ZCR.selectEquipSlot = selectEquipSlot;
+  window.ZCR.fireEquippedCsWeapon = fireEquippedCsWeapon;
+  window.ZCR.throwCsGrenade = throwCsGrenade;
+  window.ZCR.useCsMedkit = useCsMedkit;
+  window.ZCR.toggleCsScope = toggleCsScope;
+  window.ZCR.startCsReload = startCsReload;
+  window.ZCR.pickupGroundToolIntoEquipBar = pickupGroundToolIntoEquipBar;
+  window.ZCR.startScubaDive = startScubaDive;
+  window.ZCR.toggleRiverRafting = toggleRiverRafting;
+  window.ZCR.startBasketballEvent = startBasketballEvent;
+  window.ZCR.startFootballEvent = startFootballEvent;
+  window.ZCR.openSportsEventSelector = openSportsEventSelector;
   window.ZCR.setUserZoom = (z) => {
     const clamped = adjustUserZoom(z, true, false);
     game.userZoom = clamped;
@@ -20792,7 +24542,7 @@
     if (typeof location !== "undefined" && location.search && typeof URLSearchParams !== "undefined") {
       const sp = new URLSearchParams(location.search);
       const zParam = sp.get("zone");
-      const hasDirectMod = Boolean(sp.get("time") || sp.get("weather") || sp.get("wanted") || sp.get("drive") === "1");
+      const hasDirectMod = Boolean(sp.get("time") || sp.get("weather") || sp.get("drive") === "1");
       if ((zParam !== null && zParam !== "") || hasDirectMod) {
         const zId = (zParam !== null && zParam !== "") ? parseInt(zParam, 10) : 1;
         if (Number.isInteger(zId) && zId >= 0 && zId < ZONES.length) {
@@ -20819,21 +24569,22 @@
             game.weather = wParam;
             game.weatherTimer = 99999;
           }
-          const wantedParam = parseInt(sp.get("wanted") || "0", 10);
-          if (wantedParam > 0 && window.ZCR && window.ZCR.WebAAAGTA) {
-            const exactHeat = Math.min(480, Math.max(30, (wantedParam - 1) * 85 + 35));
-            window.ZCR.WebAAAGTA.addWantedHeat(game, exactHeat, "HIGH-SPEED CHASE", getActiveZone(), audio, null);
-          }
           if (sp.get("drive") === "1" && game.player) {
-            game.player.inMobilityCar = true;
-            // Place player car on the open E-W boulevard lane clear of roundabout center for instant driving & nitro!
-            game.player.z = Math.floor(game.player.z / 1040) * 1040 + 620;
-            game.player.x -= 220;
-            game.player.gtaCar = {
-              kind: "sedan", bodyCol: "#dc2626", plate: "ZH", rbTurnSeed: 88,
-              angle: 0, speed: 10.5, steer: 0, driftSlip: 0.22, drifting: false,
-              pitch: 0.04, roll: 0, hp: 180, maxHp: 180, wheelPhase: 0
-            };
+            const dCellSpawn = getExactCityCellAt ? getExactCityCellAt(game.player.x, game.player.z) : null;
+            const zSpawn = dCellSpawn ? ZONES[dCellSpawn.zoneId] : ZONES[game.zoneIndex];
+            const isAirSp = Boolean(dCellSpawn && zSpawn && isAirportDistrictCell && isAirportDistrictCell(dCellSpawn, zSpawn));
+            const cellOzSp = Math.floor(game.player.z / 1040) * 1040;
+            const cellOxSp = Math.floor(game.player.x / 1280) * 1280;
+            const isLhtSp = Boolean(window.ZCR && window.ZCR.isLeftHandTrafficRegion && window.ZCR.isLeftHandTrafficRegion());
+            const legSp = window.ZCR && window.ZCR.getLegalCarLanes ? window.ZCR.getLegalCarLanes() : { carE: 620, carW: 552 };
+            // Spawn cleanly on an open legal driving lane (Landside Boulevard on airports so NEVER inside restricted airside fence!)
+            game.player.x = cellOxSp + (isAirSp ? 640 : 420);
+            game.player.z = cellOzSp + (isAirSp ? 448 : legSp.carE);
+            toggleMobilityCarRental(true);
+            game.player.facing = isLhtSp ? -1 : 1;
+            game.player.carHeading = isLhtSp ? Math.PI : 0;
+            game.isoCamX = game.player.x;
+            game.isoCamZ = game.player.z;
           }
           const zmParam = sp.get("zoom");
           if (zmParam !== null && zmParam !== "") {
@@ -20843,6 +24594,90 @@
               game.userZoom = clampedZ;
               game.cameraZoom = Math.max(0.38, Math.min(1.85, (game.cameraZoom || 1.0) * clampedZ));
             }
+          }
+          // Optional Counter-Strike / Gun Shop QA deep-link modifiers (?cash=, ?gunshop=1, ?cs=1, ?gun=, ?fp=1, ?scope=1)
+          const cashParam = sp.get("cash");
+          if (cashParam && game.player && Number.isFinite(parseInt(cashParam, 10))) {
+            game.player.chf = Math.max(game.player.chf, parseInt(cashParam, 10));
+          }
+          if (sp.get("gunshop") === "1" && game.player && getExactCityCellAt && getOpenWorldShopDoors) {
+            const gCell = getExactCityCellAt(game.player.x, game.player.z);
+            const gZ = gCell ? ZONES[gCell.zoneId] : ZONES[game.zoneIndex];
+            const gDoor = gCell && gZ ? (getOpenWorldShopDoors(gCell, gZ) || []).find((d) => d && d.isGunShop) : null;
+            if (gDoor) {
+              game.player.x = gDoor.exitX || gDoor.x;
+              game.player.z = gDoor.exitZ || (gDoor.z - 46);
+              game.isoCamX = game.player.x;
+              game.isoCamZ = game.player.z;
+            }
+          }
+          if (sp.get("cs") === "1" && game.player) {
+            grantCsWeaponToPlayer("deagle", false);
+            grantCsWeaponToPlayer("awp", false);
+            grantCsWeaponToPlayer("ak47", true);
+            grantCsToolToPlayer("he_grenade", 3, false);
+            grantCsToolToPlayer("medkit", 3, false);
+            game.player.kevlar = 100;
+            game.player.chf = Math.max(game.player.chf, 2500);
+          }
+          const gunParam = sp.get("gun");
+          if (gunParam && CS_WEAPONS && CS_WEAPONS[gunParam] && game.player) {
+            grantCsWeaponToPlayer(gunParam, true);
+          }
+          if (sp.get("fp") === "1" && game.player) {
+            if (!game.firstPersonView) toggleFirstPersonView();
+            const nearFoe = (game.enemies || []).find((e) => e && e.hp > 0);
+            if (nearFoe) {
+              game.player.fpYaw = Math.atan2(nearFoe.z - game.player.z, nearFoe.x - game.player.x);
+              game.player.fpPitch = 0;
+            }
+          }
+          if (sp.get("scope") === "1" && game.player && game.player.equippedGunId) {
+            game.player.scopeLevel = 1;
+          }
+          // Optional Activity QA deep-link launchers (?scuba=1, ?raft=1, ?ski=1, ?restaurant=1, ?boutique=1, ?basketball=1, ?football=1, ?outfit=)
+          const outfitParam = sp.get("outfit");
+          if (outfitParam && OUTFIT_CATALOG && OUTFIT_CATALOG[outfitParam] && game.player) {
+            game.player.outfitId = outfitParam;
+            game.player.ownedOutfits = game.player.ownedOutfits || [];
+            if (!game.player.ownedOutfits.includes(outfitParam)) game.player.ownedOutfits.push(outfitParam);
+          }
+          if (sp.get("ski") === "1" && game.player) {
+            game.player.skiGear = true;
+            game.player.onSkis = true;
+            game.player.skiHeading = 0;
+            game.player.vx = 6.5;
+          }
+          if (sp.get("raft") === "1" && game.player) {
+            toggleRiverRafting(true);
+          }
+          if (sp.get("scuba") === "1" && game.player) {
+            startScubaDive();
+          }
+          if (sp.get("restaurant") === "1" && game.player) {
+            const zR = ZONES[game.zoneIndex];
+            const cR = String((zR && zR.country) || "CH").toUpperCase();
+            const rId = cR === "CH" ? "ch_restaurant_kronenhalle" : cR === "US" ? "us_restaurant_bistro" : cR === "CN" ? "cn_restaurant_benbang" : cR === "JP" ? "jp_restaurant_izakaya" : "eu_restaurant_brasserie";
+            enterShop(rId);
+          }
+          if (sp.get("boutique") === "1" && game.player) {
+            enterShop(game.zoneIndex === 1 ? "bahnhof_couture" : "global_fashion_boutique");
+          }
+          if (sp.get("basketball") === "1" && game.player) {
+            startBasketballEvent();
+          }
+          if (sp.get("football") === "1" && game.player) {
+            startFootballEvent();
+          }
+          if (sp.get("hub") === "1" && game.player) {
+            const tabIdx = parseInt(sp.get("tab") || "0", 10);
+            if (game.rpg && Number.isFinite(tabIdx)) game.rpg.boardTab = Math.max(0, Math.min(2, tabIdx));
+            game.mode = "dossier";
+            syncHeaderButtonStates();
+          }
+          if (sp.get("passport") === "1" && game.player) {
+            game.mode = "cantons";
+            syncHeaderButtonStates();
           }
         }
       }

@@ -956,6 +956,65 @@
       this.playNoise(0.09, 0.07, 3200);
     }
 
+    sfxScubaBreath() {
+      // Muffled deep scuba regulator inhale + rising underwater bubbles!
+      this.playNoise(0.24, 0.06, 480);
+      for (let i = 0; i < 4; i++) {
+        this.playTone(220 + i * 95, 0.065, "sine", 0.055, 420 + i * 110, 0.12 + i * 0.055);
+      }
+    }
+
+    sfxScubaTreasure() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, i) => this.playTone(n, 0.18, "sine", 0.08, n * 1.02, i * 0.075));
+    }
+
+    sfxRaftPaddle() {
+      this.playNoise(0.16, 0.10, 920);
+      this.playTone(170, 0.11, "sine", 0.06, 95, 0.02);
+    }
+
+    sfxBasketballBounce() {
+      this.playTone(138, 0.07, "sine", 0.10, 68);
+      this.playNoise(0.03, 0.04, 800);
+    }
+
+    sfxBasketballSwish() {
+      this.playNoise(0.14, 0.11, 2800);
+      this.playTone(660, 0.12, "triangle", 0.08, 880, 0.08);
+      this.playTone(880, 0.22, "triangle", 0.09, 1175, 0.16);
+    }
+
+    sfxBasketballRim() {
+      this.playTone(420, 0.08, "square", 0.08, 240);
+      this.playTone(280, 0.10, "triangle", 0.06, 150, 0.04);
+    }
+
+    sfxFootballKick() {
+      this.playTone(125, 0.09, "sine", 0.13, 48);
+      this.playNoise(0.06, 0.09, 900);
+    }
+
+    sfxGoalRoar() {
+      // Referee whistle + triumphant stadium crowd roar + chord!
+      this.playTone(2480, 0.18, "sine", 0.09, 2560, 0);
+      this.playNoise(0.85, 0.14, 1100, 0.06);
+      [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+        this.playTone(n, 0.36, "triangle", 0.08, null, 0.10 + i * 0.06);
+      });
+    }
+
+    sfxRestaurantServe() {
+      this.playTone(1318.5, 0.10, "sine", 0.07);
+      this.playTone(1567.98, 0.18, "sine", 0.08, null, 0.08);
+    }
+
+    sfxBoutiqueChange() {
+      this.playNoise(0.12, 0.05, 3600);
+      this.playTone(587.33, 0.11, "triangle", 0.07, 880, 0.04);
+      this.playTone(880, 0.18, "sine", 0.08, 1174.66, 0.11);
+    }
+
     sfxParaglideWind() {
       this.playNoise(0.32, 0.09, 1450);
       this.playTone(320, 0.22, "sine", 0.06, 540);
@@ -2647,6 +2706,28 @@
       this.playNoise(0.06, 0.09, 650);
     }
 
+    sfxCarHorn() {
+      if (this.muted) return;
+      // Crisp European Dual-Tone Automotive Horn (F4 + A4 harmonic chord!)
+      this.playTone(415.3, 0.22, "sawtooth", 0.058, 415.3, 0);
+      this.playTone(523.25, 0.22, "sawtooth", 0.052, 523.25, 0);
+    }
+
+    sfxNitroBoost() {
+      if (this.muted) return;
+      // Visceral Turbo Spool-Up + Sub-Bass Afterburner Ignition Whoosh!
+      this.playTone(95, 0.34, "sawtooth", 0.095, 290, 0);
+      this.playTone(420, 0.30, "sine", 0.055, 1180, 0.02);
+      this.playNoise(0.32, 0.09, 2400);
+    }
+
+    sfxGearShift() {
+      if (this.muted) return;
+      // Subtle crisp sports exhaust burble / wastegate flutter on upshift!
+      this.playTone(110, 0.07, "triangle", 0.05, 62, 0);
+      this.playNoise(0.055, 0.04, 1600);
+    }
+
     sfxWaterSplash() {
       if (this.muted) return;
       this.playNoise(0.35, 0.14, 1800);
@@ -2685,19 +2766,100 @@
       }
     }
 
-    tickEngineAndDrift(speedFrac = 0, isDrifting = false) {
+    tickEngineAndDrift(speedFrac = 0, isDrifting = false, isBoosting = false, gearNum = 1) {
       if (this.muted) return;
       const now = performance.now();
-      if (speedFrac > 0.08 && now - (this._lastEngMs || 0) >= 130) {
+      const sf = Math.max(0, Math.min(1.6, speedFrac || 0));
+      if (sf > 0.05 && now - (this._lastEngMs || 0) >= (isBoosting ? 92 : 120)) {
         this._lastEngMs = now;
-        const rpmFreq = 58 + speedFrac * 138;
-        this.playTone(rpmFreq, 0.12, "sawtooth", 0.024 + speedFrac * 0.022, rpmFreq * 1.06);
+        const g = Math.max(1, Math.min(6, gearNum || 1));
+        const gearBand = Math.min(1, ((sf * 1.15) - (g - 1) * 0.16) / 0.28);
+        const rpmFreq = 56 + gearBand * 98 + sf * 52 + (isBoosting ? 38 : 0);
+        this.playTone(rpmFreq, 0.11, "sawtooth", 0.020 + Math.min(0.032, sf * 0.022), rpmFreq * (isBoosting ? 1.12 : 1.05));
+        if (isBoosting) {
+          // Audible turbocharger whine + exhaust roar during Nitro Boost!
+          this.playTone(620 + sf * 380, 0.10, "sine", 0.024, 720 + sf * 420);
+          this.playNoise(0.09, 0.032, 2600);
+        }
       }
-      if (isDrifting && now - (this._lastDriftMs || 0) >= 110) {
+      if (isDrifting && now - (this._lastDriftMs || 0) >= 95) {
         this._lastDriftMs = now;
-        this.playNoise(0.11, 0.055, 3600);
-        this.playTone(1180, 0.09, "triangle", 0.022, 920);
+        this.playNoise(0.11, 0.06, 3600);
+        this.playTone(1180, 0.09, "triangle", 0.024, 880);
       }
+    }
+
+    // === COUNTER-STRIKE TACTICAL FIREARM & BALLISTICS WEB-AUDIO SUITE ===
+    sfxGunshot(weaponId = "ak47") {
+      if (this.muted) return;
+      const w = String(weaponId || "ak47");
+      if (w === "awp") {
+        // Thunderous iconic AWP Magnum Boom + supersonic crack + crisp bolt-action cycle!
+        this.playNoise(0.24, 0.24, 1650, 0);
+        this.playTone(115, 0.22, "sawtooth", 0.20, 32, 0);
+        this.playTone(62, 0.30, "triangle", 0.22, 24, 0.01);
+        this.playNoise(0.18, 0.11, 4200, 0.02);
+        // Bolt rack clack-clack after shot
+        this.playTone(980, 0.045, "square", 0.045, 720, 0.42);
+        this.playTone(1240, 0.055, "square", 0.05, 860, 0.56);
+      } else if (w === "deagle") {
+        // Heavy .50 AE Desert Eagle hand-cannon punch + bright metallic ring
+        this.playNoise(0.16, 0.21, 2100, 0);
+        this.playTone(145, 0.16, "sawtooth", 0.18, 42, 0);
+        this.playTone(540, 0.09, "triangle", 0.08, 180, 0.01);
+      } else if (w === "ak47") {
+        // Unmistakable deep AK-47 Kalashnikov bark + crisp bolt slam!
+        this.playNoise(0.11, 0.17, 1950, 0);
+        this.playTone(165, 0.10, "sawtooth", 0.14, 52, 0);
+        this.playTone(420, 0.05, "square", 0.06, 130, 0.005);
+      } else if (w === "m4a1s" || w === "mp5") {
+        // Crisp suppressed tactical *thwip-crack* (CS M4A1-S / MP5-SD signature!)
+        this.playNoise(0.065, 0.095, 3400, 0);
+        this.playTone(320, 0.055, "triangle", 0.085, 110, 0);
+        this.playTone(1480, 0.035, "sine", 0.04, 620, 0);
+      } else {
+        // Glock-18 snappy 9mm tactical pop
+        this.playNoise(0.08, 0.13, 2700, 0);
+        this.playTone(220, 0.075, "triangle", 0.11, 78, 0);
+      }
+    }
+
+    sfxGunReload(phase = "start") {
+      if (this.muted) return;
+      if (phase === "start") {
+        this.playTone(620, 0.05, "square", 0.055, 380, 0);
+        this.playNoise(0.04, 0.04, 2400, 0.02);
+      } else {
+        // Crisp mag lock + bolt/slide rack!
+        this.playTone(480, 0.045, "square", 0.06, 860, 0);
+        this.playTone(1120, 0.055, "triangle", 0.065, 1480, 0.11);
+        this.playNoise(0.05, 0.05, 3200, 0.10);
+      }
+    }
+
+    sfxEmptyClick() {
+      if (this.muted) return;
+      this.playTone(1450, 0.025, "square", 0.05, 920, 0);
+    }
+
+    sfxHeadshotDink() {
+      if (this.muted) return;
+      // Iconic metallic Counter-Strike helmet DINK!
+      this.playTone(2480, 0.075, "sine", 0.11, 1860, 0);
+      this.playTone(3720, 0.06, "triangle", 0.085, 2940, 0.008);
+      this.playNoise(0.05, 0.08, 4800, 0);
+    }
+
+    sfxScopeZoom() {
+      if (this.muted) return;
+      this.playTone(1280, 0.03, "sine", 0.055, 1680, 0);
+    }
+
+    sfxGrenadeExplode() {
+      if (this.muted) return;
+      this.playTone(84, 0.42, "sawtooth", 0.24, 22, 0);
+      this.playNoise(0.45, 0.24, 900, 0);
+      this.playNoise(0.28, 0.14, 3400, 0.04);
     }
   }
 

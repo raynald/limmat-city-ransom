@@ -550,45 +550,45 @@
         en: [
           "SEOUL CHIP + SINGAPORE MICROFILM COMBINED! Big Ueli is holding",
           "AMBASSADOR KELLER captive right above Zürich on ETH POLYTERRASSE!",
-          "1) Complete missions in ALL 26 SWISS CANTONS via SBB (Press [C] to check flags!).",
-          "2) Fly back to ZRH [E] (+CHF 1,650) & ride SBB across any remaining cantons.",
-          "3) With all 26/26 Canton Seals, storm ETH POLYTERRASSE & defeat BIG UELI!"
+          "1) Complete ANY 3 Country Missions, 3 Special Ops, OR 3 Swiss Cantons ([B]/[C])!",
+          "2) Fly or ride SBB back to ZÜRICH -> ETH POLYTERRASSE (Zone 5).",
+          "3) Storm ETH POLYTERRASSE & defeat BIG UELI to rescue Ambassador Keller!"
         ],
         zh: [
           "首尔芯片与新加坡胶片成功合体！总头目 Big Ueli 正将凯勒大使",
           "囚禁在俯瞰苏黎世全城的【ETH 联邦理工观景露台 (POLYTERRASSE)】！",
-          "1) 乘 SBB 火车完成瑞士全部 26 个州的任务（按 [C] 查看26州州旗与完成进度！）。",
-          "2) 飞回苏黎世机场 ZRH [E]（已发 CHF 1,650），乘 SBB 走遍尚未解放的州。",
-          "3) 集齐 26/26 州徽印章破除护盾，登上 ETH 露台击败 BIG UELI 救出大使！"
+          "1) 完成任意 3 个国家任务、或 3 个特战副本、或 3 个瑞士州徽（按 [B]/[C] 查看）！",
+          "2) 返回苏黎世并登上【ETH 观景露台 (ETH POLYTERRASSE)】。",
+          "3) 击败终极头目 BIG UELI，解救凯勒大使迎来大结局！"
         ],
         de: [
           "SEOUL-CHIP + SINGAPUR-MIKROFILM KOMBINIERT! Big Ueli hält",
           "BOTSCHAFTER KELLER hoch über Zürich auf der ETH POLYTERRASSE gefangen!",
-          "1) Löse per SBB die Missionen in ALLEN 26 SCHWEIZER KANTONEN ([C] für Wappen!).",
-          "2) Fliege zurück nach ZRH [E] (+CHF 1'650) & bereise offene Kantone per SBB.",
-          "3) Mit allen 26/26 Kantonswappen auf der ETH POLYTERRASSE BIG UELI besiegen!"
+          "1) Schliesse 3 Landesmissionen, 3 Spezial-Ops ODER 3 Kantone ab ([B]/[C])!",
+          "2) Reise zurück nach ZÜRICH -> ETH POLYTERRASSE.",
+          "3) Stürme die ETH POLYTERRASSE & besiege BIG UELI!"
         ]
       },
       hudHint: (st) => {
-        const cDone = st.cantonsDone || 0;
-        if (cDone < 26) {
+        const cDone = (st.cantonsDone || 0) + (st.countriesDone || 0) + (st.opsDone || 0);
+        if (cDone < 3) {
           return L({
-            en: `🇨🇭 CONFEDERATION QUEST (${cDone}/26 CANTONS): Ride SBB [E] to remaining Swiss Cantons & press [E] at Canton Posts ([C] Map)!`,
-            zh: `🇨🇭 瑞士26州任务 (${cDone}/26 州)：进入 SBB 火车站 [E] 前往未完成的州，在州旗柱按 [E] 解放（按 [C] 查看26州州旗）！`,
-            de: `🇨🇭 26-KANTONE-MISSION (${cDone}/26): Fahre per SBB [E] in offene Kantone & sichere den Kantonsposten ([C] Übersicht)!`
+            en: `🏆 FINALE PREP (${cDone}/3): Complete any 3 Country Missions, Special Ops, or Cantons ([B]/[C]) to break Big Ueli's shield!`,
+            zh: `🏆 终战准备 (${cDone}/3)：完成任意 3 个国家任务/特战副本/州徽 ([B]/[C]) 即可破除 Big Ueli 护盾！`,
+            de: `🏆 FINALE-VORBEREITUNG (${cDone}/3): 3 Missionen/Ops ([B]/[C]) abschliessen, um Big Uelis Schild zu brechen!`
           });
         }
         return L(
           st.zoneIndex === 5
             ? {
-                en: "🏆 ALL 26/26 CANTONS UNITED! Defeat BIG UELI on ETH Polyterrasse to rescue Ambassador Keller!",
-                zh: "🏆 26/26 州全部解放！在 ETH 露台击败总头目 BIG UELI，救出凯勒大使！",
-                de: "🏆 ALLE 26/26 KANTONE VEREINT! Besiege BIG UELI auf der ETH Polyterrasse!"
+                en: "🏆 SHIELD BROKEN! Defeat BIG UELI on ETH Polyterrasse to rescue Ambassador Keller!",
+                zh: "🏆 护盾已破！在 ETH 露台击败总头目 BIG UELI，救出凯勒大使！",
+                de: "🏆 SCHILD GEBROCHEN! Besiege BIG UELI auf der ETH Polyterrasse!"
               }
             : {
-                en: "🏆 ALL 26/26 CANTONS UNITED! Travel [E] -> ZÜRICH -> ETH POLYTERRASSE & defeat BIG UELI!",
-                zh: "🏆 26/26 州全部解放！进站 [E] 前往苏黎世【ETH POLYTERRASSE】击败 BIG UELI！",
-                de: "🏆 ALLE 26/26 KANTONE VEREINT! Station [E] -> ZÜRICH -> ETH POLYTERRASSE!"
+                en: "🏆 READY FOR FINALE! Travel [E] -> ZÜRICH -> ETH POLYTERRASSE & defeat BIG UELI!",
+                zh: "🏆 终战就绪！进站 [E] 前往苏黎世【ETH POLYTERRASSE】击败 BIG UELI！",
+                de: "🏆 BEREIT FÜRS FINALE! Station [E] -> ZÜRICH -> ETH POLYTERRASSE!"
               }
         );
       }
@@ -1729,6 +1729,411 @@
   // Every country worldwide has its own authentic operation (defeat local
   // street squad, defeat Hero-Class Scene Leader, & visit a local venue/metro)!
   // =========================================================================
+  const COUNTRY_MISSIONS_ANCHOR_PRE = true;
+  // Append 3 brand-new 3D Special Ops (The Great Wall Defense, Mount Titlis Ski Slalom, First Cliff Paraglide) right into SPECIAL_MISSIONS!
+  SPECIAL_MISSIONS.push(
+    {
+      id: "op_great_wall",
+      opKey: "greatWall",
+      targetZoneId: 153,
+      canton: null,
+      rewardChf: 1100,
+      rewardLevels: 1,
+      icon: "🏯",
+      shortTitle: {
+        en: "GREAT WALL BEACON DEFENSE",
+        zh: "万里长城 • 点燃三座烽火台",
+        de: "GROSSE MAUER: LEUCHTFEUER"
+      },
+      subTag: {
+        en: "Badaling Great Wall (CN) • 3 Beacons",
+        zh: "八达岭长城(CN) • 3座烽火台与激战",
+        de: "Badaling Mauer (CN) • 3 Feuer"
+      },
+      codeName: {
+        en: "🏯 OP GREAT WALL: BADALING",
+        zh: "🏯 万里长城行动：点燃烽火击退强敌",
+        de: "🏯 OP GROSSE MAUER: BADALING"
+      },
+      title: {
+        en: "DEFEND THE GREAT WALL OF CHINA — IGNITE 3 SIGNAL BEACONS (烽火台)!",
+        zh: "镇守万里长城八达岭 —— 击败突袭敌军并点燃 3 座古代烽火台！",
+        de: "VERTEIDIGE DIE GROSSE MAUER — ENTZÜNDE 3 SIGNALFEUER!"
+      },
+      giver: {
+        en: "BEIJING IMPERIAL HERITAGE GUARD (BADALING)",
+        zh: "北京长城守卫指挥部（八达岭 / 慕田峪）",
+        de: "PEKING MAUER-GARDE (BADALING)"
+      },
+      rewardLabel: {
+        en: "+CHF 1,100 • +1 LV • CN HONOR",
+        zh: "+CHF 1,100 • +1级 • 好汉勋章",
+        de: "+CHF 1'100 • +1 STUFE • EHRENMEDAILLE"
+      },
+      getChecklist: (story) => {
+        const op = story && story.specialOps ? story.specialOps.greatWall : null;
+        const bDone = op && op.beaconsLit ? op.beaconsLit.size : 0;
+        const rDone = op ? Math.min(op.raidersRequired || 6, op.raidersDefeated || 0) : 0;
+        return [
+          {
+            done: Boolean(op && (op.completed || rDone >= (op.raidersRequired || 6))),
+            text: L({
+              en: `Defeat Syndicate Raiders along the Great Wall battlements (${rDone}/${(op && op.raidersRequired) || 6})`,
+              zh: `在万里长城城墙上击退突袭敌军 (${rDone}/${(op && op.raidersRequired) || 6})`,
+              de: `Besiege Angreifer auf der Grossen Mauer (${rDone}/${(op && op.raidersRequired) || 6})`
+            })
+          },
+          {
+            done: Boolean(op && (op.completed || bDone >= 3)),
+            text: L({
+              en: `Ignite all 3 glowing Watchtower Signal Beacons [E] along the Wall (${bDone}/3 lit)`,
+              zh: `在沿线 3 座烽火台火盆按 [E] 点燃狼烟烽火 (${bDone}/3 已点燃)`,
+              de: `Entzünde alle 3 Signalfeuer-Türme [E] auf der Mauer (${bDone}/3)`
+            })
+          }
+        ];
+      },
+      getRouteSteps: (zoneIndex) => L(
+        zoneIndex === 153
+          ? {
+              en: ["✓ ON THE GREAT WALL OF CHINA!", "• Fight along the battlements & press [E] at all 3 glowing 烽火台 Signal Beacons!"],
+              zh: ["✓ 已登上【万里长城八达岭】！", "• 沿城墙击退强敌，并在 3 座发光烽火台按 [E] 点燃狼烟！"],
+              de: ["✓ AUF DER GROSSEN MAUER!", "• Besiege Gegner & entzünde alle 3 Leuchtfeuer [E]!"]
+            }
+          : {
+              en: ["1) Click [▶ DEPLOY] in Mission Guide [B] -> Tab 2, or travel to Beijing -> Great Wall!"],
+              zh: ["1) 在任务指南 [B] 第二页点击【▶ 前往】直达长城，或由北京八达岭高铁直达！"],
+              de: ["1) Im Missions-Guide [B] Tab 2 auf [▶ START] klicken oder ab Peking anreisen!"]
+            }
+      ),
+      hudHint: (st) => {
+        const op = st.specialOps ? st.specialOps.greatWall : null;
+        if (op && op.completed) {
+          return L({
+            en: "✅ GREAT WALL DEFENDED! All 3 Beacons blazing! Open Mission Hub [B]!",
+            zh: "✅ 万里长城守卫成功！三座烽火台狼烟冲天！按 [B] 切换下个任务！",
+            de: "✅ GROSSE MAUER GESICHERT! Alle 3 Signalfeuer brennen!"
+          });
+        }
+        const bDone = op && op.beaconsLit ? op.beaconsLit.size : 0;
+        const rDone = op ? Math.min(op.raidersRequired || 6, op.raidersDefeated || 0) : 0;
+        return L({
+          en: `🏯 GREAT WALL DEFENSE: Raiders ${rDone}/${(op && op.raidersRequired) || 6} • 🔥 Signal Beacons [E] ${bDone}/3`,
+          zh: `🏯 万里长城保卫战：击败敌军 ${rDone}/${(op && op.raidersRequired) || 6} • 🔥 点燃烽火台 [E] ${bDone}/3`,
+          de: `🏯 GROSSE MAUER: Gegner ${rDone}/${(op && op.raidersRequired) || 6} • 🔥 Signalfeuer [E] ${bDone}/3`
+        });
+      }
+    },
+    {
+      id: "op_alpine_ski",
+      opKey: "alpineSki",
+      targetZoneId: 8,
+      canton: "OW",
+      rewardChf: 800,
+      rewardLevels: 1,
+      icon: "⛷️",
+      shortTitle: {
+        en: "ALPINE SKI SLALOM CUP",
+        zh: "阿尔卑斯高山滑雪回转赛",
+        de: "ALPEN SKI-SLALOM CUP"
+      },
+      subTag: {
+        en: "Mount Titlis / Tahoe • 6 Slalom Gates",
+        zh: "铁力士雪山 / 太浩湖 • 6道旗门",
+        de: "Titlis / Tahoe • 6 Slalom-Tore"
+      },
+      codeName: {
+        en: "⛷️ OP ALPINE SLALOM",
+        zh: "⛷️ 高山大回转竞速赛",
+        de: "⛷️ OP ALPEN-SLALOM"
+      },
+      title: {
+        en: "CARVE THE 3,020M ALPINE PISTE IN 3RD-PERSON CHASE — CLEAR ALL 6 SLALOM GATES!",
+        zh: "第三人称追踪视角驰骋3,020米雪山 —— 滑行穿越全部 6 道大回转旗门！",
+        de: "IN 3RD-PERSON-ANSICHT DURCH ALLE 6 ALPEN-SLALOM-TORE CARVEN!"
+      },
+      giver: {
+        en: "TITLIS & TAHOE ALPINE SKI FEDERATION",
+        zh: "瑞士铁力士 & 太浩湖高山滑雪联盟",
+        de: "TITLIS & TAHOE SKI-VERBAND"
+      },
+      rewardLabel: {
+        en: "+CHF 800 • +1 LV • FREE SKIS",
+        zh: "+CHF 800 • +1级 • 赠滑雪装备",
+        de: "+CHF 800 • +1 STUFE • GRATIS SKI"
+      },
+      getChecklist: (story) => {
+        const op = story && story.specialOps ? story.specialOps.alpineSki : null;
+        const gDone = op ? Math.min(6, op.gatesCleared || 0) : 0;
+        return [
+          {
+            done: Boolean(op && (op.completed || gDone >= 6)),
+            text: L({
+              en: `Carve through all 6 Giant Slalom Gates on Mount Titlis (Zone 8) or Lake Tahoe (${gDone}/6)`,
+              zh: `在铁力士雪山或太浩湖滑雪场穿越全部 6 道高山旗门 (${gDone}/6)`,
+              de: `Fahre durch alle 6 Riesenslalom-Tore am Titlis oder Lake Tahoe (${gDone}/6)`
+            })
+          }
+        ];
+      },
+      getRouteSteps: (zoneIndex) => L(
+        zoneIndex === 8 || zoneIndex === 144
+          ? {
+              en: ["✓ ON THE SNOWY ALPINE SKI PISTE!", "• Hold [D] + [SHIFT] to tuck & carve through all 6 red/blue Slalom Gates!"],
+              zh: ["✓ 已抵达高山滑雪雪道！", "• 按住 [D] 与 [SHIFT] 俯身冲刺，滑过沿途全部 6 道红蓝回转旗门！"],
+              de: ["✓ AUF DER SCHNEEPISTE!", "• Mit [D] + [SHIFT] durch alle 6 Slalom-Tore carven!"]
+            }
+          : {
+              en: ["1) Click [▶ DEPLOY] in Mission Hub [B] -> Tab 2 to deploy right onto Mount Titlis with free skis!"],
+              zh: ["1) 在任务指南 [B] 第二页点击【▶ 前往】即免费配备雪板直达铁力士雪山！"],
+              de: ["1) Im Missions-Guide [B] Tab 2 auf [▶ START] klicken — Ski gratis dabei!"]
+            }
+      ),
+      hudHint: (st) => {
+        const op = st.specialOps ? st.specialOps.alpineSki : null;
+        if (op && op.completed) {
+          return L({
+            en: "✅ ALPINE SKI SLALOM CHAMPION! Open Mission Hub [B] for more operations!",
+            zh: "✅ 高山大回转冠军！按 [B] 开启下一个挑战！",
+            de: "✅ SKI-SLALOM CHAMPION! Öffne [B] für mehr Einsätze!"
+          });
+        }
+        const gDone = op ? Math.min(6, op.gatesCleared || 0) : 0;
+        return L({
+          en: `⛷️ ALPINE SLALOM CUP: Carve Giant Slalom Gates (${gDone}/6) • [SHIFT] Tuck • [V] 1st/3rd Cam`,
+          zh: `⛷️ 高山滑雪回转赛：滑行穿越旗门 (${gDone}/6) • [SHIFT] 俯身加速 • [V] 切换视角`,
+          de: `⛷️ ALPEN-SLALOM: Tore durchfahren (${gDone}/6) • [SHIFT] Hocke • [V] Kamera`
+        });
+      }
+    },
+    {
+      id: "op_paraglide",
+      opKey: "paraglide",
+      targetZoneId: 9,
+      canton: "BE",
+      rewardChf: 850,
+      rewardLevels: 1,
+      icon: "🪂",
+      shortTitle: {
+        en: "FIRST CLIFF PARAGLIDE RUN",
+        zh: "格林德瓦悬崖滑翔伞飞行",
+        de: "FIRST-KLIPPE PARAGLIDING"
+      },
+      subTag: {
+        en: "Grindelwald 2,450m • 5 Sky Rings",
+        zh: "格林德瓦 2,450米悬崖 • 5道空中环",
+        de: "Grindelwald 2'450m • 5 Ringe"
+      },
+      codeName: {
+        en: "🪂 OP ALPINE PARAGLIDE",
+        zh: "🪂 阿尔卑斯悬崖滑翔行动",
+        de: "🪂 OP ALPEN-PARAGLIDE"
+      },
+      title: {
+        en: "LAUNCH OFF GRINDELWALD FIRST 2,450M CLIFF [P] & SOAR THROUGH 5 SKY RINGS!",
+        zh: "从格林德瓦 2,450 米悬崖起飞滑翔伞 [P] —— 穿越 5 道空中光环！",
+        de: "VON DER FIRST-KLIPPE (2'450M) STARTEN [P] & DURCH 5 HIMMELSRINGE FLIEGEN!"
+      },
+      giver: {
+        en: "GRINDELWALD FIRST AERO CLUB",
+        zh: "格林德瓦 First 航空滑翔俱乐部",
+        de: "GRINDELWALD FIRST AERO CLUB"
+      },
+      rewardLabel: {
+        en: "+CHF 850 • +1 LV • FREE WING",
+        zh: "+CHF 850 • +1级 • 赠滑翔伞",
+        de: "+CHF 850 • +1 STUFE • GRATIS SCHIRM"
+      },
+      getChecklist: (story) => {
+        const op = story && story.specialOps ? story.specialOps.paraglide : null;
+        const rDone = op ? Math.min(5, op.ringsPassed || 0) : 0;
+        return [
+          {
+            done: Boolean(op && (op.completed || rDone >= 5)),
+            text: L({
+              en: `Press [P] at Grindelwald First Cliff & glide through 5 Alpine Sky Rings (${rDone}/5)`,
+              zh: `在格林德瓦悬崖按 [P] 张开滑翔伞并飞越 5 道空中光环 (${rDone}/5)`,
+              de: `An der First-Klippe [P] drücken & durch 5 Himmelsringe gleiten (${rDone}/5)`
+            })
+          }
+        ];
+      },
+      getRouteSteps: (zoneIndex) => L(
+        zoneIndex === 9
+          ? {
+              en: ["✓ AT GRINDELWALD FIRST CLIFF (FREE WING EQUIPPED)!", "• Press [P] to launch off the cliff & steer through glowing golden Sky Rings!"],
+              zh: ["✓ 已抵达格林德瓦悬崖（已免费配备滑翔伞）！", "• 按 [P] 跃下悬崖滑翔，穿越空中金色加速光环！"],
+              de: ["✓ AN DER FIRST-KLIPPE (GRATIS GLEITSCHIRM)!", "• [P] drücken zum Abheben & durch 5 goldene Ringe gleiten!"]
+            }
+          : {
+              en: ["1) Click [▶ DEPLOY] in Mission Hub [B] -> Tab 2 to deploy to First Cliff with a free wing!"],
+              zh: ["1) 在任务指南 [B] 第二页点击【▶ 前往】即免费配备滑翔伞直达格林德瓦悬崖！"],
+              de: ["1) Im Missions-Guide [B] Tab 2 auf [▶ START] klicken — Gleitschirm gratis!"]
+            }
+      ),
+      hudHint: (st) => {
+        const op = st.specialOps ? st.specialOps.paraglide : null;
+        if (op && op.completed) {
+          return L({
+            en: "✅ FIRST CLIFF PARAGLIDE ACE! Open Mission Hub [B] for more operations!",
+            zh: "✅ 格林德瓦滑翔伞王牌通关！按 [B] 选择下一个挑战！",
+            de: "✅ FIRST-KLIPPE PARAGLIDE-ASS! Öffne [B] für mehr!"
+          });
+        }
+        const rDone = op ? Math.min(5, op.ringsPassed || 0) : 0;
+        return L({
+          en: `🪂 FIRST CLIFF PARAGLIDE: Press [P] to Launch • Soar through Sky Rings (${rDone}/5)`,
+          zh: `🪂 悬崖滑翔伞：按 [P] 起飞 • 穿越金色空中光环 (${rDone}/5)`,
+          de: `🪂 PARAGLIDING: [P] Starten • Durch Himmelsringe fliegen (${rDone}/5)`
+        });
+      }
+    }
+  );
+
+  // ==================== 8 INTERCONNECTED LIFESTYLE, SPORTS & ADVENTURE CHALLENGES ====================
+  const LIFESTYLE_CHALLENGES = [
+    {
+      id: "ch_scuba",
+      icon: "🤿",
+      target: 3,
+      statKey: "scubaChests",
+      rewardChf: 600,
+      rewardLevels: 1,
+      rewardLabel: "+CHF 600 • +1 LV • +10 MP",
+      title: { en: "REEF TREASURE DIVER", zh: "海底珊瑚寻宝潜水员", de: "RIFF-SCHATZTAUCHER" },
+      desc: {
+        en: "Dive in 1st-person [O] at a reef & open 3 sunken treasure chests!",
+        zh: "在海滨按 [O] 第一人称深潜，寻获并开启 3 座海底沉船宝箱！",
+        de: "Tauche [O] in 1st-Person am Riff & öffne 3 Schatztruhen!"
+      },
+      actionLabel: { en: "▶ DIVE REEF", zh: "▶ 立即潜水", de: "▶ TAUCHEN" },
+      launchKind: "scuba"
+    },
+    {
+      id: "ch_raft",
+      icon: "🚣",
+      target: 900,
+      statKey: "raftDist",
+      rewardChf: 450,
+      rewardLevels: 1,
+      rewardLabel: "+CHF 450 • +1 LV • +5 AGI",
+      title: { en: "LIMMATBÖÖTLE RIVER CAPTAIN", zh: "利马特河漂流船长", de: "LIMMATBÖÖTLE-KAPITÄN" },
+      desc: {
+        en: "Launch your raft [H] on Limmat/Aare/global rivers & drift 900m!",
+        zh: "在利马特河或全球江河按 [H] 乘充气艇漂流并加速划行 900 米！",
+        de: "Starte dein Boot [H] auf Limmat/Aare & drifte 900m!"
+      },
+      actionLabel: { en: "▶ RAFT NOW", zh: "▶ 立即漂流", de: "▶ RAFTING" },
+      launchKind: "raft"
+    },
+    {
+      id: "ch_basketball",
+      icon: "🏀",
+      target: 1,
+      statKey: "basketballWins",
+      rewardChf: 650,
+      rewardLevels: 1,
+      rewardLabel: "+CHF 650 • +1 LV • +6 PUNCH",
+      title: { en: "NBA 2K STREETBALL CHAMPION", zh: "NBA 2K 3v3 篮球总冠军", de: "NBA 2K STREETBALL-CHAMPION" },
+      desc: {
+        en: "Enter any city Sports Arena [E] and win a 3v3 Pro Basketball game!",
+        zh: "走进任意城市体育馆 [E]，用完美投篮条赢得 1 场 3v3 职业篮球赛！",
+        de: "Betritt eine Sport-Arena [E] & gewinne ein 3v3 Pro-Basketball-Spiel!"
+      },
+      actionLabel: { en: "▶ TIP-OFF", zh: "▶ 开球比赛", de: "▶ ANPFIFF" },
+      launchKind: "basketball"
+    },
+    {
+      id: "ch_football",
+      icon: "⚽",
+      target: 1,
+      statKey: "footballWins",
+      rewardChf: 700,
+      rewardLevels: 1,
+      rewardLabel: "+CHF 700 • +1 LV • +6 KICK",
+      title: { en: "EA SPORTS FC STADIUM CUP", zh: "EA SPORTS FC 绿茵冠军杯", de: "EA SPORTS FC STADION-POKALSIEGER" },
+      desc: {
+        en: "Enter any city Sports Arena [E] and win a 4v4 Stadium Football match!",
+        zh: "走进任意城市体育馆 [E]，射破门将十指关赢得 1 场 4v4 绿茵足球赛！",
+        de: "Betritt ein Stadion [E] & gewinne ein 4v4 Fussball-Match!"
+      },
+      actionLabel: { en: "▶ KICKOFF", zh: "▶ 绿茵开赛", de: "▶ ANSTOSS" },
+      launchKind: "football"
+    },
+    {
+      id: "ch_gourmet",
+      icon: "🍽️",
+      target: 3,
+      statKey: "mealsEaten",
+      rewardChf: 400,
+      rewardLevels: 0,
+      rewardLabel: "+CHF 400 • +20 HP/MP • BUFF",
+      title: { en: "MICHELIN WORLD GOURMET", zh: "米其林环球美食鉴赏家", de: "MICHELIN WELT-GOURMET" },
+      desc: {
+        en: "Order 3 courses at Walk-In Restaurants (heals HP/MP + buff)!",
+        zh: "造访城市高端餐厅点选 3 道主菜/甜点（回满血蓝并激活美食增益）！",
+        de: "Geniesse 3 Gänge im Restaurant (heilt LP/MP + Buff)!"
+      },
+      actionLabel: { en: "▶ DINE NOW", zh: "▶ 进店品鉴", de: "▶ SPEISEN" },
+      launchKind: "restaurant"
+    },
+    {
+      id: "ch_fashion",
+      icon: "👔",
+      target: 1,
+      statKey: "outfitsBought",
+      rewardChf: 500,
+      rewardLevels: 1,
+      rewardLabel: "+CHF 500 • +1 LV • +6 DEF",
+      title: { en: "BAHNHOFSTRASSE COUTURE", zh: "班霍夫大街高定奢华风尚", de: "BAHNHOFSTRASSE HAUTE COUTURE" },
+      desc: {
+        en: "Visit Bahnhofstrasse 32 or any Boutique & buy a 3D luxury outfit!",
+        zh: "走进班霍夫大街或任意城市奢侈品精品店，购买并换上 1 套 3D 奢华大牌服饰！",
+        de: "Kaufe & trage ein 3D-Designer-Outfit in einer Luxus-Boutique!"
+      },
+      actionLabel: { en: "▶ BOUTIQUE", zh: "▶ 换装试穿", de: "▶ BOUTIQUE" },
+      launchKind: "boutique"
+    },
+    {
+      id: "ch_gunplay",
+      icon: "🎯",
+      target: 3,
+      statKey: "gunKills",
+      rewardChf: 750,
+      rewardLevels: 1,
+      rewardLabel: "+CHF 750 • +1 LV • +6 WEAPON",
+      title: { en: "COUNTER-STRIKE SHARPSHOOTER", zh: "反恐精英神枪手 / 装备栏大师", de: "COUNTER-STRIKE SCHARFSCHÜTZE" },
+      desc: {
+        en: "Use a Gun Shop firearm or 装备栏 [5-7] tool for 3 eliminations!",
+        zh: "在合法枪店购枪或拾取街头武器入装备栏 [5-7]，击倒 3 名黑帮强敌！",
+        de: "Nutze Waffen aus dem Gun Shop oder Tools [5-7] für 3 Kills!"
+      },
+      actionLabel: { en: "▶ GUN SHOP", zh: "▶ 前往枪店", de: "▶ WAFFENLADEN" },
+      launchKind: "gunshop"
+    },
+    {
+      id: "ch_foxtrail",
+      icon: "🦊",
+      target: 3,
+      statKey: "foxStep",
+      rewardChf: 500,
+      rewardLevels: 1,
+      rewardLabel: "+CHF 500 • +1 LV • ZH SEAL",
+      title: { en: "ZÜRICH FOXTRAIL 3D MYSTERY", zh: "苏黎世 3D 狐狸寻踪大冒险", de: "ZÜRICH FOXTRAIL 3D-RÄTSEL" },
+      desc: {
+        en: "Inspect all 3 glowing 3D Foxtrail Totems (Stadelhofen/Zoo/Uetli)!",
+        zh: "探访施塔德尔霍芬、苏黎世动物园与玉特利山，激活全部 3 座 3D 发光狐狸图腾！",
+        de: "Untersuche alle 3 3D-Foxtrail-Posten (Stadelhofen, Zoo, Uetliberg)!"
+      },
+      actionLabel: { en: "▶ FOXTRAIL", zh: "▶ 前往寻踪", de: "▶ FOXTRAIL" },
+      launchKind: "foxtrail"
+    }
+  ];
+
+  function getLifestyleChallengeById(id) {
+    return LIFESTYLE_CHALLENGES.find((c) => c.id === id) || null;
+  }
+
   const COUNTRY_MISSIONS = [
     {
       country: "CH", flag: "🇨🇭", primaryZoneId: 0, killTarget: 4, rewardChf: 350, rewardLevels: 1,
@@ -2182,7 +2587,31 @@
           a16zDone: false,
           gpuVaultDone: false,
           angelInvestments: 0
+        },
+        greatWall: {
+          completed: false,
+          raidersDefeated: 0,
+          raidersRequired: 6,
+          beaconsLit: new Set()
+        },
+        alpineSki: {
+          completed: false,
+          gatesCleared: 0
+        },
+        paraglide: {
+          completed: false,
+          ringsPassed: 0
         }
+      },
+      challenges: {
+        scubaChests: 0,
+        raftDist: 0,
+        basketballWins: 0,
+        footballWins: 0,
+        mealsEaten: 0,
+        outfitsBought: 0,
+        gunKills: 0,
+        completed: {}
       },
       countryMissions: {},
       showDossier: true
@@ -2248,13 +2677,9 @@
   function getCompletedSpecialOpsCount(story) {
     if (!story || !story.specialOps) return 0;
     let c = 0;
-    if (story.specialOps.nuclear && story.specialOps.nuclear.completed) c++;
-    if (story.specialOps.bunker && story.specialOps.bunker.completed) c++;
-    if (story.specialOps.airbase && story.specialOps.airbase.completed) c++;
-    if (story.specialOps.tankBattle && story.specialOps.tankBattle.completed) c++;
-    if (story.specialOps.zombieLawn && story.specialOps.zombieLawn.completed) c++;
-    if (story.specialOps.cern && story.specialOps.cern.completed) c++;
-    if (story.specialOps.siliconValley && story.specialOps.siliconValley.completed) c++;
+    for (const sm of SPECIAL_MISSIONS) {
+      if (sm && sm.opKey && story.specialOps[sm.opKey] && story.specialOps[sm.opKey].completed) c++;
+    }
     return c;
   }
 
@@ -2267,6 +2692,9 @@
     else if (zoneIndex === 69 && ops && ops.airbase && !ops.airbase.completed) activeId = "op_airbase";
     else if (zoneIndex === 140 && ops && ops.tankBattle && !ops.tankBattle.completed) activeId = "op_tank_battle";
     else if (zoneIndex === 141 && ops && ops.zombieLawn && !ops.zombieLawn.completed) activeId = "op_zombie_lawn";
+    else if (zoneIndex === 153 && ops && ops.greatWall && !ops.greatWall.completed) activeId = "op_great_wall";
+    else if ((zoneIndex === 8 || zoneIndex === 144) && ops && ops.alpineSki && !ops.alpineSki.completed) activeId = "op_alpine_ski";
+    else if (zoneIndex === 9 && ops && ops.paraglide && !ops.paraglide.completed) activeId = "op_paraglide";
     else if (zoneIndex === 14 && ops && ops.cern && !ops.cern.completed) activeId = "op_cern";
     else if ([132, 133, 134, 135, 136, 137, 138, 139].includes(zoneIndex) && ops && ops.siliconValley && !ops.siliconValley.completed) {
       activeId = "op_silicon_valley";
@@ -2284,10 +2712,29 @@
       singaporeDone: Boolean(story && story.singaporeDone),
       apacCleared: (story && story.apacCleared) || new Set(),
       cantonsDone,
+      countriesDone: getCompletedCountryMissionsCount(story),
+      opsDone: getCompletedSpecialOpsCount(story),
       specialOps: ops,
       inTank: Boolean(player && player.inTank),
       inFighterJet: Boolean(player && player.inFighterJet)
     };
+
+    const chObj = typeof activeId === "string" && activeId.startsWith("ch_") ? getLifestyleChallengeById(activeId) : null;
+    if (chObj) {
+      const chMap = (story && story.challenges) || {};
+      const val = chObj.statKey === "foxStep" ? (story ? story.foxStep || 0 : 0) : Math.floor(chMap[chObj.statKey] || 0);
+      const done = Boolean((chMap.completed && chMap.completed[chObj.id]) || val >= chObj.target);
+      return {
+        missionId: chObj.id,
+        isChallenge: true,
+        isSpecialOp: false,
+        targetZoneId: null,
+        completed: done,
+        hintText: done
+          ? `✅ ${chObj.icon} ${L(chObj.title)} COMPLETE! Press [B] for your next challenge!`
+          : `${chObj.icon} ${L(chObj.title)} (${Math.min(chObj.target, val)}/${chObj.target}) — ${L(chObj.desc)}`
+      };
+    }
 
     const sp = getSpecialMissionById(activeId);
     if (sp) {
@@ -2308,7 +2755,7 @@
     const explicitCountry = typeof activeId === "string" && activeId.startsWith("country_")
       ? getCountryMissionByCode(activeId.slice(8))
       : null;
-    const activeCm = explicitCountry || (localCode !== "CH" ? localCm : null);
+    const activeCm = explicitCountry || (localCode !== "CH" ? localCm : (story && story.chapter === 1 && story.foxStep === 0 && !explicitCountry ? localCm : null));
     if (activeCm) {
       const cSt = getCountryMissionState(story, activeCm.country);
       return {
@@ -2875,12 +3322,14 @@
   Object.assign(window.ZCR, {
     MISSIONS,
     SPECIAL_MISSIONS,
+    LIFESTYLE_CHALLENGES,
     COUNTRY_MISSIONS,
     GUIDE_LAYOUT,
     FOXTRAIL_CLUES,
     createStoryState,
     getCurrentMission,
     getSpecialMissionById,
+    getLifestyleChallengeById,
     getCountryMissionByCode,
     getCountryMissionForZone,
     getCountryMissionState,

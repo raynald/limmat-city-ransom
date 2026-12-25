@@ -220,23 +220,30 @@
   const poolCivCars = [];
   const poolTrams = [];
   const poolRunwayPlanes = [];
+  const poolWaterBoats = [];
   const poolBillboards = [];
   const poolRiggedActors = [];
-  const poolPoliceCars = [];
-  const poolGeysers = [];
-  const poolFlyingProps = [];
-  const poolDriftSparks = [];
   const poolWeatherDrops = [];
   const poolProps = [];
   const poolCoins = [];
   const poolVfx = [];
   const poolBeams = [];
   const poolSlashArcs = [];
+  const poolBulletTracers = [];
+  const poolCsGrenades = [];
+  const poolGroundTools = [];
   let playerCarGroup = null;
   let parkedCarGroup = null;
-  let policeHeliGroup = null;
+  let parkedMicroGroup = null;
+  let cockpitGroup = null;
+  let fpBikeGroup = null;
+  let fpScooterGroup = null;
+  let fpGunGroup = null;
   let underTrainGroup = null;
   let shopInteriorRoot = null;
+  let scubaRoot = null;
+  let basketballRoot = null;
+  let footballRoot = null;
   let subSlideDoors = [];
   let raycaster = null;
   let groundPlane = null;
@@ -1438,25 +1445,170 @@
   function getPlateMaterial(plateSpec, isFront) {
     const T = window.THREE;
     const Z = window.ZCR || {};
-    const key = `${(plateSpec && plateSpec.style) || "ch"}_${(plateSpec && plateSpec.text) || "ZH"}_${isFront ? "F" : "R"}`;
+    const st = (plateSpec && plateSpec.style) || "ch";
+    const isShortPlate = st.startsWith("us_") || st.startsWith("ca_") || st.startsWith("jp_") || st === "hk" || st === "ae_dxb";
+    const key = `pl2_${st}_${(plateSpec && plateSpec.text) || "ZH"}_${isFront ? "F" : "R"}`;
     if (plateTexCache.has(key)) return plateTexCache.get(key);
     const c = document.createElement("canvas");
-    c.width = 160; c.height = 46;
+    c.width = isShortPlate ? 204 : 256;
+    c.height = isShortPlate ? 84 : 72;
     const g = c.getContext("2d");
     g.fillStyle = "#090d16";
-    g.fillRect(0, 0, 160, 46);
-    if (Z.drawAuthenticLicensePlate) {
-      Z.drawAuthenticLicensePlate(g, 80, 23, plateSpec, 1.28, isFront, { embedded: true, w: 30, h: 8.6 });
+    g.fillRect(0, 0, c.width, c.height);
+    if (Z.drawAuthenticLicensePlate && plateSpec) {
+      // Fill 96% of the crisp hi-res texture edge-to-edge (drawAuthenticLicensePlate supersamples 4x internally!)
+      Z.drawAuthenticLicensePlate(g, c.width * 0.5, c.height * 0.5, plateSpec, 1.0, isFront, {
+        embedded: true,
+        w: c.width - 8,
+        h: c.height - 8
+      });
     } else {
-      g.fillStyle = "#ffffff"; g.fillRect(4, 4, 152, 38);
-      g.fillStyle = "#090d16"; g.font = "bold 22px monospace"; g.textAlign = "center";
-      g.fillText((plateSpec && plateSpec.text) || "ZH 11888", 80, 30);
+      g.fillStyle = "#ffffff"; g.fillRect(5, 5, c.width - 10, c.height - 10);
+      g.fillStyle = "#090d16"; g.font = "900 34px monospace"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText((plateSpec && plateSpec.text) || "ZH 11888", c.width * 0.5, c.height * 0.52);
     }
     const tex = new T.CanvasTexture(c);
     tex.colorSpace = T.SRGBColorSpace;
-    const mat = new T.MeshStandardMaterial({ map: tex, roughness: 0.32, metalness: 0.15 });
+    tex.anisotropy = 8;
+    // Retroreflective automotive license plate finish (crisp & readable in daylight, dusk & headlights!)
+    const mat = new T.MeshStandardMaterial({
+      map: tex,
+      emissive: new T.Color("#ffffff"),
+      emissiveMap: tex,
+      emissiveIntensity: 0.18,
+      roughness: 0.28,
+      metalness: 0.14
+    });
     plateTexCache.set(key, mat);
     return mat;
+  }
+
+  function getBrandBadgeMaterial(brand, isHood) {
+    const T = window.THREE;
+    const Z = window.ZCR || {};
+    const bId = String(brand || "").toLowerCase();
+    const key = `badge_${bId}_${isHood ? "H" : "R"}`;
+    if (brandHoodCache.has(key)) return brandHoodCache.get(key);
+    const c = document.createElement("canvas");
+    c.width = 128; c.height = 128;
+    const g = c.getContext("2d");
+    g.clearRect(0, 0, 128, 128);
+    if (bId === "mini" && isHood) {
+      // Iconic Twin White Mini Cooper Bonnet Stripes flanking the winged Mini roundel!
+      g.fillStyle = "rgba(255, 255, 255, 0.92)";
+      g.fillRect(22, 6, 18, 116);
+      g.fillRect(88, 6, 18, 116);
+    }
+    if (Z.drawBrandEmblem2D) {
+      Z.drawBrandEmblem2D(g, bId, 64, 64, bId === "mini" && isHood ? 24 : 36);
+    }
+    const tex = new T.CanvasTexture(c);
+    tex.colorSpace = T.SRGBColorSpace;
+    tex.anisotropy = 4;
+    const mat = new T.MeshStandardMaterial({
+      map: tex,
+      transparent: true,
+      alphaTest: 0.08,
+      roughness: 0.22,
+      metalness: 0.55,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2
+    });
+    brandHoodCache.set(key, mat);
+    return mat;
+  }
+
+  function getDoorLiveryMaterial(liveryKey) {
+    const T = window.THREE;
+    const key = `door_${liveryKey}`;
+    if (brandHoodCache.has(key)) return brandHoodCache.get(key);
+    const c = document.createElement("canvas");
+    c.width = 256; c.height = 64;
+    const g = c.getContext("2d");
+    g.clearRect(0, 0, 256, 64);
+    if (liveryKey === "mobility") {
+      // Iconic Swiss Mobility Crimson Door with Diagonal White Slash + Crisp White Wordmark!
+      g.fillStyle = "#ffffff";
+      g.beginPath();
+      g.moveTo(22, 8); g.lineTo(44, 8); g.lineTo(30, 56); g.lineTo(8, 56);
+      g.closePath(); g.fill();
+      g.fillStyle = "#ffffff";
+      g.font = '900 30px "Avenir Next", system-ui, sans-serif';
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText("mobility", 146, 34);
+    } else if (liveryKey === "zipcar") {
+      g.fillStyle = "#16a34a";
+      g.fillRect(10, 10, 236, 44);
+      g.fillStyle = "#ffffff";
+      g.font = '900 30px "Avenir Next", system-ui, sans-serif';
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText("zipcar", 128, 33);
+    } else if (liveryKey === "waymo") {
+      g.fillStyle = "#0f766e";
+      g.fillRect(12, 46, 232, 10);
+      g.fillStyle = "#0d9488";
+      g.font = '900 28px "Avenir Next", system-ui, sans-serif';
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText("WAYMO", 128, 28);
+    } else if (liveryKey === "nyc_cab" || liveryKey === "taxi") {
+      for (let cx = 8; cx < 248; cx += 16) {
+        g.fillStyle = Math.floor(cx / 16) % 2 === 0 ? "#090d16" : "#ffffff";
+        g.fillRect(cx, 40, 16, 14);
+      }
+      g.fillStyle = "#090d16";
+      g.font = '900 26px "Avenir Next", system-ui, sans-serif';
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(liveryKey === "nyc_cab" ? "NYC TAXI" : "TAXI", 128, 22);
+    } else if (liveryKey.startsWith("carshare:")) {
+      const lbl = liveryKey.slice(9).trim().slice(0, 14);
+      g.fillStyle = "rgba(15, 23, 42, 0.78)";
+      g.fillRect(14, 12, 228, 40);
+      g.fillStyle = "#ffffff";
+      g.font = '900 22px "Avenir Next", system-ui, sans-serif';
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(lbl, 128, 33, 214);
+    }
+    const tex = new T.CanvasTexture(c);
+    tex.colorSpace = T.SRGBColorSpace;
+    tex.anisotropy = 4;
+    const mat = new T.MeshStandardMaterial({
+      map: tex,
+      transparent: true,
+      alphaTest: 0.08,
+      roughness: 0.30,
+      metalness: 0.25,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2
+    });
+    brandHoodCache.set(key, mat);
+    return mat;
+  }
+
+  function resolveLocalPlateInfo(x, z, zone, Z, preferEV = false) {
+    const regId = (Z.getOpenWorldRegion && Z.getOpenWorldRegion()) || "switzerland";
+    const dist = (Z.getExactCityCellAt && Z.getExactCityCellAt(x, z)) || (Z.getDistrictAt && Z.getDistrictAt(x, z));
+    const zObj = (dist && Z.ZONES && Z.ZONES[dist.zoneId]) || zone || null;
+    const wc = Z.WORLD_CITY_CONFIGS && zObj ? Z.WORLD_CITY_CONFIGS[zObj.id] : null;
+    const yrdKey = regId === "shanghai" && Z.getYrdActiveCityKey ? Z.getYrdActiveCityKey(x, z, dist) : null;
+    if (yrdKey === "HZ") return { plate: preferEV ? "浙AD" : "浙A", country: "CN", isEV: preferEV, plateBg: preferEV ? "#16a34a" : "#1d4ed8", plateFg: "#ffffff" };
+    if (yrdKey === "NB") return { plate: preferEV ? "浙BD" : "浙B", country: "CN", isEV: preferEV, plateBg: preferEV ? "#16a34a" : "#1d4ed8", plateFg: "#ffffff" };
+    if (wc) {
+      const useEv = Boolean(preferEV && wc.evPlate);
+      return {
+        plate: useEv ? wc.evPlate : (wc.plate || wc.code || "EV"),
+        country: String((zObj && zObj.country) || wc.regionTheme || "").toUpperCase(),
+        isEV: preferEV,
+        plateBg: useEv ? "#16a34a" : (wc.plateBg || "#ffffff"),
+        plateFg: useEv ? "#ffffff" : (wc.plateFg || "#090d16")
+      };
+    }
+    if (regId === "bay_area" || (zObj && zObj.country === "US")) {
+      return { plate: "CA", country: "US", isEV: preferEV, plateBg: "#ffffff", plateFg: "#1e3a8a" };
+    }
+    const ct = String((zObj && zObj.canton) || (dist && dist.code) || "ZH").slice(0, 2).toUpperCase();
+    return { plate: ct, country: "CH", isEV: preferEV, plateBg: "#ffffff", plateFg: "#090d16" };
   }
 
   function getVanSideMaterial(kind, bodyCol) {
@@ -1467,12 +1619,20 @@
     c.width = 256; c.height = 128;
     const g = c.getContext("2d");
     const specs = {
-      van_post:   { bg: "#facc15", band: "#111827", txt: "DIE POST", tc: "#111827" },
-      van_migros: { bg: "#f97316", band: "#ffffff", txt: "MIGROS", tc: "#ffffff" },
-      van_coop:   { bg: "#ffffff", band: "#ea580c", txt: "COOP", tc: "#ea580c" },
-      van_dhl:    { bg: "#facc15", band: "#dc2626", txt: "DHL EXPRESS", tc: "#dc2626" },
-      van_sf:     { bg: "#111827", band: "#dc2626", txt: "SF 顺丰速运", tc: "#ffffff" },
-      van_yamato: { bg: "#facc15", band: "#15803d", txt: "ヤマト運輸", tc: "#15803d" }
+      van_post:      { bg: "#facc15", band: "#111827", txt: "DIE POST", tc: "#111827" },
+      van_migros:    { bg: "#f97316", band: "#ffffff", txt: "MIGROS", tc: "#ffffff" },
+      van_coop:      { bg: "#ffffff", band: "#ea580c", txt: "COOP", tc: "#ea580c" },
+      van_dhl:       { bg: "#facc15", band: "#dc2626", txt: "DHL EXPRESS", tc: "#dc2626" },
+      van_sf:        { bg: "#111827", band: "#dc2626", txt: "SF 顺丰速运", tc: "#ffffff" },
+      van_jd:        { bg: "#dc2626", band: "#ffffff", txt: "JD 京东物流", tc: "#ffffff" },
+      van_yamato:    { bg: "#facc15", band: "#15803d", txt: "ヤマト運輸", tc: "#15803d" },
+      van_amazon:    { bg: "#334155", band: "#38bdf8", txt: "amazon prime", tc: "#ffffff" },
+      van_fedex:     { bg: "#f8fafc", band: "#ea580c", txt: "FedEx", tc: "#4c1d95" },
+      van_ups:       { bg: "#5c3317", band: "#facc15", txt: "UPS", tc: "#facc15" },
+      van_usps:      { bg: "#f8fafc", band: "#1d4ed8", txt: "USPS MAIL", tc: "#1e3a8a" },
+      van_laposte:   { bg: "#facc15", band: "#1d4ed8", txt: "LA POSTE", tc: "#1e3a8a" },
+      van_royalmail: { bg: "#dc2626", band: "#facc15", txt: "Royal Mail", tc: "#fef08a" },
+      van_dpd:       { bg: "#f8fafc", band: "#dc2626", txt: "dpd", tc: "#dc2626" }
     };
     const sp = specs[kind] || { bg: bodyCol || "#f8fafc", band: "#0284c7", txt: "EXPRESS CARGO", tc: "#0f172a" };
     // Realistic satin automotive cargo panel with subtle vertical seam ribs & lower rocker grime!
@@ -2058,6 +2218,264 @@
   }
 
   // =========================================================================
+  // 2B. AUTHENTIC GLOBAL 3D ROAD SIGNAGE TEXTURES (Autobahn Gantries, Ausfahrt/Sortie/Uscita/EXIT/出口, Ortstafel & Wegweiser!)
+  // =========================================================================
+  function createRoadSignTextureMat(key, w, h, drawFn, isNight) {
+    const T = window.THREE;
+    const fKey = `${key}_${isNight ? "N" : "D"}`;
+    if (signTexCache.has(fKey)) return signTexCache.get(fKey);
+    const cv = document.createElement("canvas");
+    cv.width = w; cv.height = h;
+    const g = cv.getContext("2d");
+    drawFn(g, w, h);
+    const tex = new T.CanvasTexture(cv);
+    tex.colorSpace = T.SRGBColorSpace;
+    tex.anisotropy = 8;
+    const mat = new T.MeshStandardMaterial({
+      map: tex,
+      emissive: new T.Color("#ffffff"),
+      emissiveMap: tex,
+      emissiveIntensity: isNight ? 0.62 : 0.24,
+      roughness: 0.32,
+      metalness: 0.08
+    });
+    signTexCache.set(fKey, mat);
+    return mat;
+  }
+
+  // 1. Overhead Highway Gantry Portal Board (Shield + Destinations + Lane Arrows + Optional Ausfahrt/Sortie/Uscita/EXIT/出口 Panel!)
+  function getHighwayGantrySignMaterial(opts, isNight) {
+    const o = opts || {};
+    const hs = o.hwyStyle || { bg: "#15803d", border: "#ffffff", text: "#ffffff", shieldBg: "#dc2626", shieldText: "#ffffff", kind: "ch" };
+    const code = String(o.code || "A1").slice(0, 12);
+    const dest = String(o.dest || "CITY CENTER").slice(0, 24);
+    const exitWord = String(o.exitWord || "EXIT").slice(0, 16);
+    const exitDest = o.exitDest ? String(o.exitDest).slice(0, 20) : "";
+    const distTxt = o.distTxt ? String(o.distTxt) : "";
+    const key = `hwg_${hs.bg}_${hs.kind}_${code}_${dest}_${exitWord}_${exitDest}_${distTxt}`;
+    return createRoadSignTextureMat(key, 640, 192, (g, w, h) => {
+      // Main reflective sign face
+      g.fillStyle = hs.bg || "#15803d";
+      g.fillRect(0, 0, w, h);
+      if (hs.topRibbon) {
+        g.fillStyle = hs.topRibbon;
+        g.fillRect(0, 0, w, 24);
+      }
+      // Crisp white rounded highway frame
+      g.strokeStyle = hs.border || "#ffffff";
+      g.lineWidth = 7;
+      g.strokeRect(7, 7, w - 14, h - 14);
+
+      const hasExit = Boolean(exitDest);
+      const mainW = hasExit ? Math.round(w * 0.58) : w;
+
+      // Highway Route Shield (left side)
+      const shX = 24, shY = hs.topRibbon ? 34 : 26, shW = code.length > 4 ? 118 : 88, shH = 52;
+      g.fillStyle = hs.shieldBg || "#dc2626";
+      g.fillRect(shX, shY, shW, shH);
+      g.strokeStyle = "#ffffff";
+      g.lineWidth = 4;
+      g.strokeRect(shX, shY, shW, shH);
+      if (hs.kind === "us") {
+        g.fillStyle = "#dc2626";
+        g.fillRect(shX + 2, shY + 2, shW - 4, 14);
+      }
+      g.fillStyle = hs.shieldText || "#ffffff";
+      g.font = `900 ${code.length > 5 ? 20 : 28}px "PingFang SC", "Helvetica Neue", system-ui, sans-serif`;
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(code, shX + shW * 0.5, shY + shH * 0.54);
+
+      // Through-Route City Destination
+      g.fillStyle = hs.text || "#ffffff";
+      g.font = `900 ${dest.length > 15 ? 26 : 33}px "PingFang SC", "Hiragino Sans", "Helvetica Neue", system-ui, sans-serif`;
+      g.textAlign = "left"; g.textBaseline = "middle";
+      g.fillText(dest, shX + shW + 18, shY + shH * 0.52, mainW - (shX + shW + 30));
+
+      // Distance + Bold Downward Lane Arrows (↓  ↓)
+      g.font = '900 32px "Helvetica Neue", system-ui, sans-serif';
+      g.textAlign = "center";
+      g.fillText("↓     ↓", mainW * 0.48, h - 38);
+      if (distTxt) {
+        g.font = '800 21px "Helvetica Neue", system-ui, sans-serif';
+        g.textAlign = "right";
+        g.fillText(distTxt, mainW - 22, h - 36);
+      }
+
+      // Dedicated EXIT / Ausfahrt / Sortie / Uscita / 出口 Split Panel!
+      if (hasExit) {
+        g.strokeStyle = "#ffffff";
+        g.lineWidth = 5;
+        g.beginPath(); g.moveTo(mainW, 10); g.lineTo(mainW, h - 10); g.stroke();
+        // Highlighted exit header bar
+        g.fillStyle = hs.kind === "us" ? "#facc15" : "rgba(255,255,255,0.16)";
+        g.fillRect(mainW + 4, 12, w - mainW - 14, 52);
+        g.fillStyle = hs.kind === "us" ? "#0f172a" : "#fde047";
+        g.font = '900 28px "PingFang SC", "Helvetica Neue", system-ui, sans-serif';
+        g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText(`↗ ${exitWord}`, mainW + (w - mainW) * 0.5, 38);
+        // Exit City Name
+        g.fillStyle = "#ffffff";
+        g.font = `900 ${exitDest.length > 13 ? 24 : 30}px "PingFang SC", "Hiragino Sans", "Helvetica Neue", system-ui, sans-serif`;
+        g.fillText(exitDest, mainW + (w - mainW) * 0.5, 106, w - mainW - 24);
+        // Exit Distance
+        g.fillStyle = "#e2e8f0";
+        g.font = '800 22px "Helvetica Neue", system-ui, sans-serif';
+        g.fillText(o.isImperial ? "EXIT 1/4 MI ↗" : "500 m ↗", mainW + (w - mainW) * 0.5, h - 34);
+      }
+    }, isNight);
+  }
+
+  // 2. Roadside Highway Exit Ramp Sign (Ausfahrt / Sortie / Uscita / EXIT / 出口 + Destination + Speed Limit)
+  function getExitRampSignMaterial(opts, isNight) {
+    const o = opts || {};
+    const hs = o.hwyStyle || { bg: "#15803d", border: "#ffffff", text: "#ffffff" };
+    const exitWord = String(o.exitWord || "EXIT").slice(0, 16);
+    const dest = String(o.dest || "CITY").slice(0, 22);
+    const spd = o.speedLimit || 50;
+    const isImp = Boolean(o.isImperial);
+    const key = `exr_${hs.bg}_${exitWord}_${dest}_${spd}_${isImp ? 1 : 0}`;
+    return createRoadSignTextureMat(key, 512, 192, (g, w, h) => {
+      g.fillStyle = hs.bg || "#15803d";
+      g.fillRect(0, 0, w, h);
+      g.strokeStyle = hs.border || "#ffffff";
+      g.lineWidth = 8;
+      g.strokeRect(8, 8, w - 16, h - 16);
+      // Top Exit Banner (↗ Ausfahrt / ↗ Sortie / ↗ EXIT / ↗ 出口)
+      g.fillStyle = "#fde047";
+      g.font = '900 36px "PingFang SC", "Helvetica Neue", system-ui, sans-serif';
+      g.textAlign = "left"; g.textBaseline = "middle";
+      g.fillText(`↗ ${exitWord}`, 26, 54);
+      // City Name
+      g.fillStyle = "#ffffff";
+      g.font = `900 ${dest.length > 14 ? 30 : 38}px "PingFang SC", "Hiragino Sans", system-ui, sans-serif`;
+      g.fillText(dest, 26, 126, w - 150);
+      // Authentic Speed Limit Disc on right
+      const cx = w - 72, cy = h * 0.5;
+      if (isImp) {
+        g.fillStyle = "#ffffff"; g.fillRect(cx - 44, cy - 54, 88, 108);
+        g.strokeStyle = "#0f172a"; g.lineWidth = 5; g.strokeRect(cx - 40, cy - 50, 80, 100);
+        g.fillStyle = "#0f172a"; g.textAlign = "center";
+        g.font = '800 15px system-ui, sans-serif'; g.fillText("LIMIT", cx, cy - 28);
+        g.font = '900 40px system-ui, sans-serif'; g.fillText(String(spd), cx, cy + 16);
+      } else {
+        g.beginPath(); g.arc(cx, cy, 46, 0, Math.PI * 2); g.fillStyle = "#ffffff"; g.fill();
+        g.lineWidth = 10; g.strokeStyle = "#dc2626"; g.stroke();
+        g.fillStyle = "#0f172a"; g.textAlign = "center"; g.font = '900 38px system-ui, sans-serif';
+        g.fillText(String(spd), cx, cy + 3);
+      }
+    }, isNight);
+  }
+
+  // 3. Authentic Regional City Entrance Sign (Swiss Blue Ortstafel, German Yellow Ortstafel, French Red-Border, Chinese Blue, US Green!)
+  function getCityEntrySignMaterial(opts, isNight) {
+    const o = opts || {};
+    const es = o.entryStyle || { bg: "#1d4ed8", border: "#ffffff", text: "#ffffff", badgeBg: "#dc2626", speedLimit: 50, isImperial: false };
+    const name = String(o.name || "ZÜRICH").slice(0, 22);
+    const code = String(o.code || "").slice(0, 6);
+    const spd = es.speedLimit || 50;
+    const key = `ort_${es.bg}_${es.border}_${name}_${code}_${spd}`;
+    return createRoadSignTextureMat(key, 512, 176, (g, w, h) => {
+      g.fillStyle = es.bg;
+      g.fillRect(0, 0, w, h);
+      g.strokeStyle = es.border;
+      g.lineWidth = 10;
+      g.strokeRect(9, 9, w - 18, h - 18);
+      // City / District Name
+      g.fillStyle = es.text;
+      g.font = `900 ${name.length > 14 ? 34 : 44}px "PingFang SC", "Hiragino Sans", "Helvetica Neue", system-ui, sans-serif`;
+      g.textAlign = "left"; g.textBaseline = "middle";
+      g.fillText(name, 28, code ? 68 : 88, w - 148);
+      if (code) {
+        g.fillStyle = es.badgeBg || "#dc2626";
+        g.fillRect(28, 108, 72, 36);
+        g.fillStyle = "#ffffff";
+        g.font = '900 22px system-ui, sans-serif';
+        g.textAlign = "center";
+        g.fillText(code, 64, 127);
+      }
+      // Speed Limit Disc
+      const cx = w - 70, cy = h * 0.5;
+      if (es.isImperial) {
+        g.fillStyle = "#ffffff"; g.fillRect(cx - 42, cy - 50, 84, 100);
+        g.strokeStyle = "#0f172a"; g.lineWidth = 4; g.strokeRect(cx - 38, cy - 46, 76, 92);
+        g.fillStyle = "#0f172a"; g.textAlign = "center";
+        g.font = '800 14px system-ui, sans-serif'; g.fillText("MPH", cx, cy - 26);
+        g.font = '900 38px system-ui, sans-serif'; g.fillText(String(spd), cx, cy + 16);
+      } else {
+        g.beginPath(); g.arc(cx, cy, 44, 0, Math.PI * 2); g.fillStyle = "#ffffff"; g.fill();
+        g.lineWidth = 9; g.strokeStyle = "#dc2626"; g.stroke();
+        g.fillStyle = "#0f172a"; g.textAlign = "center"; g.font = '900 36px system-ui, sans-serif';
+        g.fillText(String(spd), cx, cy + 3);
+      }
+    }, isNight);
+  }
+
+  // 4. City Intersection Directional Guidepost (Street Name Plate + Directional Arrows to Adjacent Districts & Highways!)
+  function getStreetGuideSignMaterial(opts, isNight) {
+    const o = opts || {};
+    const street = String(o.street || "Bahnhofstrasse").slice(0, 26);
+    const rows = Array.isArray(o.rows) ? o.rows.slice(0, 3) : [];
+    const hwyBg = (o.hwyStyle && o.hwyStyle.bg) || "#15803d";
+    const key = `wgr_${street}_${hwyBg}_${rows.map((r) => `${r.arrow}${r.label}${r.isHwy ? 1 : 0}`).join("|")}`;
+    return createRoadSignTextureMat(key, 512, 224, (g, w, h) => {
+      g.fillStyle = "#0f172a";
+      g.fillRect(0, 0, w, h);
+      // Top Street Name Plate
+      g.fillStyle = "#1d4ed8";
+      g.fillRect(6, 6, w - 12, 54);
+      g.strokeStyle = "#ffffff"; g.lineWidth = 4; g.strokeRect(6, 6, w - 12, 54);
+      g.fillStyle = "#ffffff";
+      g.font = `900 ${street.length > 18 ? 22 : 27}px "PingFang SC", "Hiragino Sans", system-ui, sans-serif`;
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(street, w * 0.5, 34, w - 28);
+      // Directional Blades (Green/Blue for Highway pointers, Crisp White/Blue for City Streets!)
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const ry = 68 + i * 50;
+        g.fillStyle = row.isHwy ? hwyBg : "#f8fafc";
+        g.fillRect(6, ry, w - 12, 44);
+        g.strokeStyle = row.isHwy ? "#ffffff" : "#1d4ed8";
+        g.lineWidth = 3;
+        g.strokeRect(6, ry, w - 12, 44);
+        g.fillStyle = row.isHwy ? "#fde047" : "#1d4ed8";
+        g.font = '900 28px system-ui, sans-serif';
+        g.textAlign = "left"; g.textBaseline = "middle";
+        g.fillText(row.arrow || "→", 18, ry + 23);
+        g.fillStyle = row.isHwy ? "#ffffff" : "#0f172a";
+        g.font = '900 24px "PingFang SC", "Hiragino Sans", system-ui, sans-serif';
+        g.fillText(String(row.label || "").slice(0, 24), 56, ry + 23, w - 74);
+      }
+    }, isNight);
+  }
+
+  // Helper: Mount a Crisp 3D Double-Post Roadside Sign Facing a Specific Compass Direction (Zero Mirroring!)
+  // faceDir: "W" (seen driving East +X), "E" (seen driving West -X), "N" (seen driving South +Z), "S" (seen driving North -Z)
+  function addRoadsideSign3D(grp, wx, wy, wz, boardW, boardH, faceDir, mat, postH = 26) {
+    const T = window.THREE;
+    const steel = getFlatMat("#94a3b8", { metal: 0.72, rough: 0.28 });
+    const backMat = getFlatMat("#64748b", { metal: 0.55, rough: 0.45 });
+    const holder = new T.Group();
+    holder.position.set(wx, wy, wz);
+    holder.rotation.y = faceDir === "W" ? -Math.PI * 0.5 : faceDir === "E" ? Math.PI * 0.5 : faceDir === "N" ? Math.PI : 0;
+    const botY = postH;
+    const midY = botY + boardH * 0.5;
+    // Twin galvanized steel posts
+    const pOff = Math.max(8, boardW * 0.34);
+    for (const sx of [-pOff, pOff]) {
+      addCylinder(holder, 1.1, 1.3, botY + boardH * 0.55, sx, (botY + boardH * 0.55) * 0.5, -1.2, steel, 6);
+    }
+    // Thin aluminum backing plate
+    addBox(holder, boardW + 1.4, boardH + 1.4, 1.4, 0, midY, -0.8, backMat, true, false);
+    // Crisp retro-reflective front sign face
+    const pGeo = new T.PlaneGeometry(boardW, boardH);
+    const face = new T.Mesh(pGeo, mat);
+    face._chunkOwnedGeo = true;
+    face.position.set(0, midY, 0.1);
+    holder.add(face);
+    grp.add(holder);
+  }
+
+  // =========================================================================
   // 3. RAZOR-SHARP 1024x832 DISTRICT GROUND & RAIL TEXTURE BUILDER (Streamed Async <= 6.5ms/frame!)
   // =========================================================================
   function buildCellGroundTexture(c, r, dist, zone, Z, blocksForAO = null) {
@@ -2210,15 +2628,28 @@
         g.beginPath(); g.moveTo(tx * sx, 690 * sz); g.lineTo(tx * sx, 810 * sz); g.stroke();
       }
     } else if (countryLake) {
-      // Sparkling Alpine Lake / Bay / River Cell (Zürichsee, Lac Léman, Vierwaldstättersee, SF Bay, Huangpu River!)
-      const lg = g.createLinearGradient(0, 0, cw, ch);
-      lg.addColorStop(0, "#0369a1"); lg.addColorStop(0.5, "#0284c7"); lg.addColorStop(1, "#075985");
-      g.fillStyle = lg;
-      g.fillRect(0, 0, cw, ch);
-      g.fillStyle = "rgba(186, 230, 253, 0.22)";
-      for (let wi = 0; wi < 24; wi++) {
-        g.fillRect(((wi * 107) % (cw - 60)) + 16, ((wi * 67) % (ch - 30)) + 12, 46 + (wi % 3) * 18, 3);
+      // Natural Submerged Lakebed / Sandy-Pebble Coastal Shelf (visible right through translucent shallow water & caustics!)
+      const isOceanic = reg === "bay_area" || reg === "city_158" || reg === "city_27" || reg === "city_24" || reg === "city_25" || reg === "city_26" || reg === "city_29" || reg === "city_38" || reg === "city_40" || reg === "city_41" || reg === "city_42" || reg === "city_43" || reg === "city_44" || reg === "city_45" || reg === "city_47" || reg === "city_48" || reg === "city_157";
+      const bedSlug = isOceanic ? "gravel" : "gravel";
+      if (!fillPhoto(bedSlug, 160, 0, 0, cw, ch, isOceanic ? "#8d8268" : "#5e635a", 0.52)) {
+        const lg = g.createLinearGradient(0, 0, cw, ch);
+        lg.addColorStop(0, isOceanic ? "#7c7258" : "#4b554e");
+        lg.addColorStop(0.5, isOceanic ? "#47555f" : "#2f444c");
+        lg.addColorStop(1, isOceanic ? "#263b4d" : "#1d3845");
+        g.fillStyle = lg;
+        g.fillRect(0, 0, cw, ch);
       }
+      // Subtle organic pebble shoreline border ONLY along edges adjoining dry land!
+      const nbW = Boolean(Z.getCountrysideLakeAt && Z.getCountrysideLakeAt(c - 1, r));
+      const nbE = Boolean(Z.getCountrysideLakeAt && Z.getCountrysideLakeAt(c + 1, r));
+      const nbN = Boolean(Z.getCountrysideLakeAt && Z.getCountrysideLakeAt(c, r - 1));
+      const nbS = Boolean(Z.getCountrysideLakeAt && Z.getCountrysideLakeAt(c, r + 1));
+      const shoreCol = isOceanic ? "rgba(196, 179, 140, 0.72)" : "rgba(148, 145, 132, 0.68)";
+      const rim = 34;
+      if (!nbW) { const gr = g.createLinearGradient(0, 0, rim, 0); gr.addColorStop(0, shoreCol); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, rim, ch); }
+      if (!nbE) { const gr = g.createLinearGradient(cw, 0, cw - rim, 0); gr.addColorStop(0, shoreCol); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(cw - rim, 0, rim, ch); }
+      if (!nbN) { const gr = g.createLinearGradient(0, 0, 0, rim); gr.addColorStop(0, shoreCol); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, cw, rim); }
+      if (!nbS) { const gr = g.createLinearGradient(0, ch, 0, ch - rim); gr.addColorStop(0, shoreCol); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, ch - rim, cw, rim); }
     } else if (dist) {
       // REAL Photographed CC0 Stone Sidewalk Pavers / Historic Cobblestones tinted subtly per city!
       const swTone =
@@ -2308,10 +2739,30 @@
       const isElevCell = Boolean(!dist && conn && conn.isElevated);
       const hasEW = Boolean(dist || (!isElevCell && (conn.connE || conn.connW)));
       const hasNS = Boolean(dist || (!isElevCell && !isFlyoverCell && (conn.connN || conn.connS)));
+      const isLHT = Boolean(Z.isLeftHandTrafficRegion && Z.isLeftHandTrafficRegion(reg));
+      const legalLanes = Z.getLegalCarLanes ? Z.getLegalCarLanes(reg) : { carE: 620, carW: 552, carS: 684, carN: 746 };
+      const drawRoadArrow = (wx, wz, dirAxis, dirSign) => {
+        const ax = wx * sx, az = wz * sz;
+        g.save();
+        g.translate(ax, az);
+        const rot = dirAxis === "x" ? (dirSign >= 0 ? 0 : Math.PI) : (dirSign >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+        g.rotate(rot);
+        g.fillStyle = "rgba(244, 246, 248, 0.74)";
+        g.fillRect(-13, -2.1, 16, 4.2);
+        g.beginPath();
+        g.moveTo(3, -6.5); g.lineTo(13, 0); g.lineTo(3, 6.5);
+        g.closePath(); g.fill();
+        g.restore();
+      };
+      const rwGnd = Z.getLocalRoadWidthSpec ? Z.getLocalRoadWidthSpec(reg, zone) : { ewZ0: 334, ewZ1: 672, nsX0: 488, nsX1: 792 };
+      const gEwZ0 = rwGnd.ewZ0 ?? 334;
+      const gEwZ1 = rwGnd.ewZ1 ?? 672;
+      const gNsX0 = rwGnd.nsX0 ?? 488;
+      const gNsX1 = rwGnd.nsX1 ?? 792;
       if (hasEW) {
-        const ewX0 = dist || conn.connW ? 0 : 488;
-        const ewX1 = dist || conn.connE ? TW : 792;
-        drawAsphaltRoad(ewX0, 334, ewX1 - ewX0, 338);
+        const ewX0 = dist || conn.connW ? 0 : gNsX0;
+        const ewX1 = dist || conn.connE ? TW : gNsX1;
+        drawAsphaltRoad(ewX0, gEwZ0, ewX1 - ewX0, gEwZ1 - gEwZ0);
         if (dist) {
           // Authentic local dedicated transit / bike lane surface tint (Zürich red Radweg, Tokyo terracotta bus/turn lane, Paris/EU green cycle lane!)
           if (arch === "east_asia_metro") {
@@ -2334,11 +2785,16 @@
         g.moveTo(ewX0 * sx, 638 * sz); g.lineTo(ewX1 * sx, 638 * sz);
         g.stroke();
         g.setLineDash([]);
+        for (const ax of dist ? [185, 428, 902, 1110] : [260, 640, 1020]) {
+          if (ax < ewX0 + 40 || ax > ewX1 - 40) continue;
+          drawRoadArrow(ax, legalLanes.carE, "x", 1);
+          drawRoadArrow(ax, legalLanes.carW, "x", -1);
+        }
       }
       if (hasNS) {
-        const nsZ0 = dist || conn.connN ? 0 : 334;
-        const nsZ1 = dist || conn.connS ? TH : 672;
-        drawAsphaltRoad(488, nsZ0, 304, nsZ1 - nsZ0);
+        const nsZ0 = dist || conn.connN ? 0 : gEwZ0;
+        const nsZ1 = dist || conn.connS ? TH : gEwZ1;
+        drawAsphaltRoad(gNsX0, nsZ0, gNsX1 - gNsX0, nsZ1 - nsZ0);
         const medColNS = arch === "north_american_metro" || arch === "east_asia_metro" ? "#e0b63a" : "rgba(236, 238, 240, 0.85)";
         g.strokeStyle = medColNS; g.lineWidth = 2.4;
         g.beginPath(); g.moveTo(716 * sx, nsZ0 * sz); g.lineTo(716 * sx, nsZ1 * sz); g.stroke();
@@ -2350,6 +2806,11 @@
         g.moveTo(768 * sx, nsZ0 * sz); g.lineTo(768 * sx, nsZ1 * sz);
         g.stroke();
         g.setLineDash([]);
+        for (const az of dist ? [150, 218, 782, 910] : [220, 520, 820]) {
+          if (az < nsZ0 + 40 || az > nsZ1 - 40) continue;
+          drawRoadArrow(legalLanes.carS, az, "z", 1);
+          drawRoadArrow(legalLanes.carN, az, "z", -1);
+        }
       }
       if (dist && hasEW && hasNS) {
         // Authentic city crosswalk stripes with realistic worn asphalt transparency (never flat glowing plastic stickers!)
@@ -2372,10 +2833,14 @@
           g.fillRect(496 * sx, 285 * sz, 345 * sx, 430 * sz);
           g.restore();
         }
-        // Crisp stop lines + manhole covers in intersection
-        g.fillStyle = "rgba(240, 242, 245, 0.78)";
-        g.fillRect(496 * sx, 592 * sz, 4 * sx, 74 * sz);
-        g.fillRect(834 * sx, 520 * sz, 4 * sx, 64 * sz);
+        // ALL 4 Crisp White Haltelinie Stop Bars synced 1:1 with Traffic Light Stop Physics (492 / 838 / 276 / 720)!
+        g.fillStyle = "rgba(246, 248, 250, 0.90)";
+        // Eastbound stop bar (x = 492 across legal Eastbound lane) & Westbound stop bar (x = 838 across legal Westbound lane)
+        g.fillRect(490 * sx, (isLHT ? 518 : 590) * sz, 5.5 * sx, 66 * sz);
+        g.fillRect(836 * sx, (isLHT ? 590 : 518) * sz, 5.5 * sx, 66 * sz);
+        // Southbound stop bar (z = 276 across legal Southbound lane) & Northbound stop bar (z = 720 across legal Northbound lane)
+        g.fillRect((isLHT ? 720 : 654) * sx, 274 * sz, 58 * sx, 5.5 * sz);
+        g.fillRect((isLHT ? 654 : 720) * sx, 718 * sz, 58 * sx, 5.5 * sz);
         g.fillStyle = "rgba(30, 34, 40, 0.42)";
         g.beginPath(); g.arc(648 * sx, 560 * sz, 5.5, 0, Math.PI * 2); g.fill();
         g.beginPath(); g.arc(746 * sx, 624 * sz, 4.5, 0, Math.PI * 2); g.fill();
@@ -2469,17 +2934,17 @@
       }
     }
 
-    // EXACT HEAVY-RAIL DOUBLE-TRACK CORRIDOR (synced 1:1 with LANE_EW.trainW=19/trainE=49 & LANE_NS.trainN=19/trainS=49!)
+    // EXACT MULTI-TRACK HEAVY-RAIL CORRIDOR (Wide 36px Double-Track [16, 52] OR Quad-Track Mainline Vierspur [16, 52, 88, 124]!)
     // Skipped on surface in Shanghai (city_24), where Shanghai Metro runs strictly on 3D Elevated Viaducts or Underground!
     const isShReg = reg === "city_24";
     const hasRailEW = Boolean(!isShReg && !airfieldExp && !countryLake && railTop && (railTop.armW || railTop.armE || railTop.contE));
     const hasRailNS = Boolean(!isShReg && !airfieldExp && !countryLake && railTop && (railTop.armN || railTop.armS || railTop.contS));
     if (hasRailEW || hasRailNS) {
-      const isEurpYard = Boolean(Z.isEuropaalleeCorridorCell && Z.isEuropaalleeCorridorCell(c, r));
       if (hasRailEW) {
+        const ewTr = Z.getCellRailTracks ? Z.getCellRailTracks(c, r, "x") : { tracks: [16, 52], bedMax: 70 };
         const rx0 = railTop.armW ? 0 : 12;
-        const rx1 = (railTop.armE || railTop.contE) ? TW : 64;
-        const bedH = isEurpYard ? 102 : 62;
+        const rx1 = (railTop.armE || railTop.contE) ? TW : ewTr.bedMax;
+        const bedH = Math.max(66, ewTr.bedMax - 4);
         // REAL Photographed Crushed Granite Rail Ballast Bed!
         if (!fillPhoto("gravel", 96, rx0 * sx, 2 * sz, (rx1 - rx0) * sx, bedH * sz, "#3b424c", 0.36)) {
           g.fillStyle = "#475569";
@@ -2488,8 +2953,7 @@
         g.fillStyle = "#334155";
         g.fillRect(rx0 * sx, 2 * sz, (rx1 - rx0) * sx, 3);
         g.fillRect(rx0 * sx, (2 + bedH) * sz - 3, (rx1 - rx0) * sx, 3);
-        const tracks = isEurpYard ? [19, 49, 72, 90] : [19, 49];
-        for (const rz of tracks) {
+        for (const rz of ewTr.tracks) {
           // Timber/concrete railway sleepers
           g.fillStyle = "#292524";
           for (let sxPos = rx0 + 8; sxPos < rx1 - 6; sxPos += 24) {
@@ -2505,14 +2969,16 @@
         }
       }
       if (hasRailNS) {
+        const nsTr = Z.getCellRailTracks ? Z.getCellRailTracks(c, r, "z") : { tracks: [16, 52], bedMax: 70 };
         const rz0 = railTop.armN ? 0 : 12;
         // On Airport District cells, heavy-rail enters the underground Airport Rail Tunnel North of oz+516 (NEVER crosses runway!)
-        const rz1 = isAirport ? 512 : ((railTop.armS || railTop.contS) ? TH : 64);
-        if (!fillPhoto("gravel", 96, 2 * sx, rz0 * sz, 62 * sx, (rz1 - rz0) * sz, "#3b424c", 0.36)) {
+        const rz1 = isAirport ? 512 : ((railTop.armS || railTop.contS) ? TH : nsTr.bedMax);
+        const bedW = Math.max(66, nsTr.bedMax - 4);
+        if (!fillPhoto("gravel", 96, 2 * sx, rz0 * sz, bedW * sx, (rz1 - rz0) * sz, "#3b424c", 0.36)) {
           g.fillStyle = "#475569";
-          g.fillRect(2 * sx, rz0 * sz, 62 * sx, (rz1 - rz0) * sz);
+          g.fillRect(2 * sx, rz0 * sz, bedW * sx, (rz1 - rz0) * sz);
         }
-        for (const rx of [19, 49]) {
+        for (const rx of nsTr.tracks) {
           g.fillStyle = "#292524";
           for (let szPos = rz0 + 8; szPos < rz1 - 6; szPos += 24) {
             g.fillRect((rx - 9) * sx, szPos * sz, 18 * sx, 4.5 * sz);
@@ -2923,60 +3389,78 @@
     let slideDoorRef = null;
     if (opts.hasDoor) {
       const dX = opts.doorX || cx;
-      const dZ = opts.doorZ || (z + d + 2.5);
+      const dZ = opts.doorZ || (opts.isSouth ? (z - 2.5) : (z + d + 2.5));
       const awCol = opts.awningColor || "#b91c1c";
-      const frameMat = getFlatMat("#1e242c", { rough: 0.38, metal: 0.55 });
+      const isGun = Boolean(opts.isGunShop);
+      const frameMat = getFlatMat(isGun ? "#111827" : "#1e242c", { rough: 0.34, metal: 0.65 });
       const glassMat = getFlatMat("#bae6fd", { rough: 0.08, metal: 0.65, op: 0.30 });
-      const wallIntMat = getFlatMat("#e8dcc8", { rough: 0.72 });
-      const shelfMat = getFlatMat("#5c3a21", { rough: 0.65 });
-      // Deep 30-Unit 3D Walk-In Glass Storefront Vestibule Shell (Wood Floor, Ceiling, Warm Interior Walls!)
-      addBox(bGrp, 96, 2.6, 30, dX, 1.3, dZ + 12, getFlatMat("#7c5838", { rough: 0.58 }), false, true);
-      addBox(bGrp, 98, 4.5, 32, dX, 52, dZ + 12, frameMat, true, false);
-      addBox(bGrp, 90, 48, 3, dX, 26, dZ - 2, wallIntMat, false, true);
-      // Real 3D Stocked Backwall Shelves with Colorful 3D Bottles / Pastries / Boxes (ZERO Flat Card!)
-      for (const sy of [18, 32]) {
-        addBox(bGrp, 76, 2.2, 8, dX, sy, dZ + 2, shelfMat, false, true);
-        for (let pi = -3; pi <= 3; pi++) {
-          const pCol = ["#dc2626", "#f59e0b", "#16a34a", "#2563eb", "#eab308"][(pi + 4) % 5];
-          addCylinder(bGrp, 2.2, 2.2, 7.5, dX + pi * 10, sy + 4.8, dZ + 2.5, getFlatMat(pCol, { rough: 0.32 }));
+      const wallIntMat = getFlatMat(isGun ? "#1e293b" : "#e8dcc8", { rough: 0.72 });
+      const shelfMat = getFlatMat(isGun ? "#0f172a" : "#5c3a21", { rough: 0.58, metal: isGun ? 0.55 : 0.05 });
+      const storeGrp = new T.Group();
+      storeGrp.position.set(dX, 0, dZ);
+      if (opts.isSouth) storeGrp.rotation.y = Math.PI;
+      // Deep 30-Unit 3D Walk-In Glass Storefront Vestibule Shell (Floor, Ceiling, Interior Walls!)
+      addBox(storeGrp, 96, 2.6, 30, 0, 1.3, 12, getFlatMat(isGun ? "#334155" : "#7c5838", { rough: 0.58 }), false, true);
+      addBox(storeGrp, 98, 4.5, 32, 0, 52, 12, frameMat, true, false);
+      addBox(storeGrp, 90, 48, 3, 0, 26, -2, wallIntMat, false, true);
+      if (isGun) {
+        // Illuminated 3D Wall-Mounted Armory Rifle Display Racks visible right through the glass storefront!
+        addBox(storeGrp, 78, 2.0, 2.5, 0, 41, 1.2, getFlatMat("#f59e0b", { emissive: "#f59e0b", ei: 2.0 }), false, false);
+        for (const ry of [19, 31]) {
+          addBox(storeGrp, 76, 1.8, 5, 0, ry, 2, shelfMat, false, true);
+          for (const rx of [-22, 0, 22]) {
+            addBox(storeGrp, 16, 2.6, 2.0, rx, ry + 3.2, 2.5, getFlatMat(rx === 0 ? "#4d6b3b" : "#1f2937", { metal: 0.65, rough: 0.3 }), false, false);
+            addBox(storeGrp, 8, 1.1, 1.2, rx + 10, ry + 3.6, 2.5, getFlatMat("#0f172a", { metal: 0.85, rough: 0.2 }), false, false);
+          }
+        }
+      } else {
+        // Real 3D Stocked Backwall Shelves with Colorful 3D Bottles / Pastries / Boxes
+        for (const sy of [18, 32]) {
+          addBox(storeGrp, 76, 2.2, 8, 0, sy, 2, shelfMat, false, true);
+          for (let pi = -3; pi <= 3; pi++) {
+            const pCol = ["#dc2626", "#f59e0b", "#16a34a", "#2563eb", "#eab308"][(pi + 4) % 5];
+            addCylinder(storeGrp, 2.2, 2.2, 7.5, pi * 10, sy + 4.8, 2.5, getFlatMat(pCol, { rough: 0.32 }));
+          }
         }
       }
-      // Inside Marble Checkout Counter + 3D Espresso Machine / POS Terminal + Live Visible 3D Shopkeeper Behind Counter!
-      addBox(bGrp, 52, 16, 11, dX - 16, 9, dZ + 11, getFlatMat("#334155", { rough: 0.45 }), true, true);
-      addBox(bGrp, 54, 2.2, 13, dX - 16, 17.5, dZ + 11, getFlatMat("#f1ede4", { rough: 0.3 }), false, false);
-      addBox(bGrp, 9, 8, 7, dX - 34, 22.5, dZ + 11, getFlatMat("#94a3b8", { metal: 0.75, rough: 0.22 }), false, false);
-      // Mini 3D Shopkeeper greeting behind the counter!
-      addBox(bGrp, 8, 12, 6, dX - 12, 22, dZ + 5.5, getFlatMat(awCol, { rough: 0.55 }), false, false);
+      // Inside Counter + POS Terminal + Live Visible 3D Shopkeeper Behind Counter!
+      addBox(storeGrp, 52, 16, 11, -16, 9, 11, getFlatMat(isGun ? "#1e293b" : "#334155", { rough: 0.45 }), true, true);
+      addBox(storeGrp, 54, 2.2, 13, -16, 17.5, 11, getFlatMat(isGun ? "#b45309" : "#f1ede4", { rough: 0.3 }), false, false);
+      addBox(storeGrp, 9, 8, 7, -34, 22.5, 11, getFlatMat("#94a3b8", { metal: 0.75, rough: 0.22 }), false, false);
+      addBox(storeGrp, 8, 12, 6, -12, 22, 5.5, getFlatMat(awCol, { rough: 0.55 }), false, false);
       const skHead = new T.Mesh(sharedGeos.sphere, getFlatMat("#f3c7a6", { rough: 0.65 }));
-      skHead.scale.set(7, 7.5, 7); skHead.position.set(dX - 12, 31.5, dZ + 5.5); bGrp.add(skHead);
+      skHead.scale.set(7, 7.5, 7); skHead.position.set(-12, 31.5, 5.5); storeGrp.add(skHead);
       for (const lx of [-22, 22]) {
-        addCylinder(bGrp, 0.7, 0.7, 8, dX + lx, 47, dZ + 11, frameMat);
-        const lp = new T.Mesh(sharedGeos.sphere, getFlatMat("#fef08a", { emissive: "#f59e0b", ei: opts.isNight ? 2.5 : 1.2 }));
-        lp.scale.set(6, 6, 6); lp.position.set(dX + lx, 43, dZ + 11); bGrp.add(lp);
+        addCylinder(storeGrp, 0.7, 0.7, 8, lx, 47, 11, frameMat);
+        const lp = new T.Mesh(sharedGeos.sphere, getFlatMat("#fef08a", { emissive: "#f59e0b", ei: (opts.isNight || isGun) ? 2.5 : 1.2 }));
+        lp.scale.set(6, 6, 6); lp.position.set(lx, 43, 11); storeGrp.add(lp);
       }
       // Side Transparent Glass Showcase Windows & Corner Mullions
-      addBox(bGrp, 3, 50, 28, dX - 47, 26, dZ + 12, glassMat, false, false);
-      addBox(bGrp, 3, 50, 28, dX + 47, 26, dZ + 12, glassMat, false, false);
-      addBox(bGrp, 4, 52, 4, dX - 48, 26, dZ + 26, frameMat, false, false);
-      addBox(bGrp, 4, 52, 4, dX + 48, 26, dZ + 26, frameMat, false, false);
-      // Twin Animated 3D Sliding Glass Entrance Doors (with aluminum stiles so motion is unmistakable!)
+      addBox(storeGrp, 3, 50, 28, -47, 26, 12, glassMat, false, false);
+      addBox(storeGrp, 3, 50, 28, 47, 26, 12, glassMat, false, false);
+      addBox(storeGrp, 4, 52, 4, -48, 26, 26, frameMat, false, false);
+      addBox(storeGrp, 4, 52, 4, 48, 26, 26, frameMat, false, false);
+      // Twin Animated 3D Sliding Glass Entrance Doors
       const doorL = new T.Group();
       addBox(doorL, 24, 46, 2.0, 0, 24, 0, glassMat, false, false);
       addBox(doorL, 2.2, 46, 2.8, 11, 24, 0, frameMat, false, false);
-      doorL.position.set(dX - 12, 0, dZ + 26); bGrp.add(doorL);
+      doorL.position.set(-12, 0, 26); storeGrp.add(doorL);
       const doorR = new T.Group();
       addBox(doorR, 24, 46, 2.0, 0, 24, 0, glassMat, false, false);
       addBox(doorR, 2.2, 46, 2.8, -11, 24, 0, frameMat, false, false);
-      doorR.position.set(dX + 12, 0, dZ + 26); bGrp.add(doorR);
-      slideDoorRef = { x: dX, z: dZ + 26, doorL, doorR, baseL: dX - 12, baseR: dX + 12, openF: 0 };
-      // Striped Retail Awning & Illuminated Storefront Signboard
-      const aw = addBox(bGrp, 102, 6.5, 24, dX, 56, dZ + 19, getFlatMat(awCol, { rough: 0.56 }), true, false);
+      doorR.position.set(12, 0, 26); storeGrp.add(doorR);
+      slideDoorRef = { x: dX, z: dZ + (opts.isSouth ? -26 : 26), doorL, doorR, baseL: -12, baseR: 12, openF: 0 };
+      // Striped Retail Awning & Illuminated Storefront Signboard (double-sided so visible from any angle!)
+      const aw = addBox(storeGrp, 102, 6.5, 24, 0, 56, 19, getFlatMat(awCol, { rough: 0.56 }), true, false);
       aw.rotation.x = 0.24;
       if (opts.doorLabel) {
-        const sgn = new T.Mesh(new T.PlaneGeometry(Math.min(w - 14, 156), 23), getStoreSignMaterial(opts.doorLabel, awCol, "#ffffff"));
-        sgn.position.set(dX, 74, dZ + 14);
-        bGrp.add(sgn);
+        const sgnMat = getStoreSignMaterial(opts.doorLabel, isGun ? "#92400e" : awCol, isGun ? "#fef08a" : "#ffffff");
+        sgnMat.side = T.DoubleSide;
+        const sgn = new T.Mesh(new T.PlaneGeometry(Math.min(w - 14, 178), 25), sgnMat);
+        sgn.position.set(0, 74, 14);
+        storeGrp.add(sgn);
       }
+      bGrp.add(storeGrp);
     }
 
     bGrp.userData = { cutaway: Boolean(opts.isSouth || effH > 110), cx, cz, w, d, effH, slideDoorRef };
@@ -3750,6 +4234,709 @@
     addBox(parent, 44, 9, 10, x, 9.5, z - 2, getFlatMat("#8f6239", { rough: 0.75 }), true, true);
   }
 
+  // Sculpted 3D Regional Bike-Share & E-Scooter Rental Station (PubliBike CH, Bay Wheels SF, HelloBike Shanghai, Vélib' Paris, Santander London, Citi Bike NYC, Docomo Tokyo, etc.!)
+  function build3DBikeScooterDock(grp, wx, wz, bikeShare, isNight) {
+    const T = window.THREE;
+    const bs = bikeShare || { brand: "PUBLIBIKE", kioskCol: "#0369a1", topCol: "#dc2626", bikeCols: ["#0ea5e9", "#0ea5e9", "#14b8a6"] };
+    const brandName = String(bs.brand || "PUBLIBIKE");
+    const kioskCol = bs.kioskCol || "#0369a1";
+    const topCol = bs.topCol || "#dc2626";
+    const bikeCols = Array.isArray(bs.bikeCols) && bs.bikeCols.length ? bs.bikeCols : ["#0ea5e9", "#0ea5e9", "#14b8a6"];
+
+    // Raised concrete & steel docking apron with bright curb safety stripe
+    addBox(grp, 96, 2.2, 24, wx + 4, 1.1, wz, getFlatMat("#475569", { rough: 0.78, metal: 0.2 }), false, true);
+    addBox(grp, 96, 0.8, 2.4, wx + 4, 2.4, wz + 11.2, getFlatMat(kioskCol, { emissive: isNight ? kioskCol : null, ei: 0.55 }), false, false);
+
+    // Illuminated Rental Terminal Kiosk Pylon (left end of dock)
+    const kx = wx - 38;
+    addBox(grp, 11, 30, 9, kx, 16, wz - 2, getFlatMat(kioskCol, { rough: 0.32, metal: 0.48 }), true, true);
+    addBox(grp, 13, 5, 11, kx, 33, wz - 2, getFlatMat(topCol, { rough: 0.28, metal: 0.4, emissive: isNight ? topCol : null, ei: 0.5 }), true, false);
+    // Glowing interactive touchscreen panel on front of kiosk
+    addBox(grp, 7.2, 10, 1.2, kx, 19, wz + 2.8, getFlatMat("#bae6fd", { emissive: "#38bdf8", ei: isNight ? 1.8 : 0.9 }), false, false);
+    // Overhead illuminated station header signboard
+    addCylinder(grp, 1.1, 1.3, 18, kx, 42, wz - 2, getFlatMat("#94a3b8", { metal: 0.75, rough: 0.28 }), 6);
+    const signBox = addBox(grp, 42, 11, 3.6, kx + 14, 48, wz - 2, getFlatMat("#0f172a", { rough: 0.35, metal: 0.45 }), true, false);
+    const signTexMat = getStoreSignMaterial(`🚲 ${brandName} • 🛴`, kioskCol, "#ffffff");
+    const signF = new T.Mesh(new T.PlaneGeometry(40, 9.6), signTexMat);
+    signF._chunkOwnedGeo = true;
+    signF.position.set(kx + 14, 48, wz + 0.1);
+    const signB = new T.Mesh(new T.PlaneGeometry(40, 9.6), signTexMat);
+    signB._chunkOwnedGeo = true;
+    signB.position.set(kx + 14, 48, wz - 4.1);
+    signB.rotation.y = Math.PI;
+    grp.add(signF, signB);
+    void signBox;
+
+    // 3 Docked Sculpted 3D Rental Bicycles (angled slightly outward, with tires, diamond frame, saddle, handlebars & front wire basket!)
+    const rubberMat = getFlatMat("#0f172a", { rough: 0.9 });
+    const rimMat = getFlatMat("#cbd5e1", { metal: 0.8, rough: 0.25 });
+    const postMat = getFlatMat("#64748b", { metal: 0.65, rough: 0.35 });
+    const ledReadyMat = getFlatMat("#4ade80", { emissive: "#22c55e", ei: isNight ? 2.2 : 1.1 });
+    for (let i = 0; i < 3; i++) {
+      const bx = wx - 16 + i * 17;
+      const bCol = bikeCols[i % bikeCols.length];
+      const frameMat = getFlatMat(bCol, { rough: 0.28, metal: 0.58 });
+      // Steel docking bollard + green available LED
+      addBox(grp, 3.2, 12, 3.6, bx, 7, wz - 8.5, postMat, true, false);
+      addBox(grp, 2.2, 2.2, 1.2, bx, 11.5, wz - 6.4, ledReadyMat, false, false);
+
+      // Bike oriented along Z (front facing South toward rider)
+      const bg = new T.Group();
+      bg.position.set(bx, 2.2, wz + 1);
+      bg.rotation.y = Math.PI * 0.5 + (i - 1) * 0.08;
+      // Rear & front wheels
+      for (const wxOff of [-8.5, 8.5]) {
+        const wTire = new T.Mesh(sharedGeos.wheel, rubberMat);
+        wTire.scale.set(9.5, 9.5, 1.8); wTire.position.set(wxOff, 5.2, 0); wTire.castShadow = true; bg.add(wTire);
+        const wRim = new T.Mesh(sharedGeos.wheel, rimMat);
+        wRim.scale.set(6.2, 6.2, 2.1); wRim.position.set(wxOff, 5.2, 0); bg.add(wRim);
+      }
+      // Step-through aluminum diamond frame, seatpost & fork
+      addBox(bg, 16, 2.0, 2.0, 0, 7.6, 0, frameMat, true, false);
+      addBox(bg, 2.0, 9.5, 2.0, -3.5, 9.5, 0, frameMat, false, false);
+      addBox(bg, 2.0, 11.5, 2.0, 6.8, 10.2, 0, frameMat, false, false);
+      // Saddle, wide handlebar & signature PubliBike front basket!
+      addBox(bg, 4.8, 1.8, 3.0, -4.2, 14.6, 0, rubberMat, false, false);
+      addBox(bg, 2.2, 1.6, 10.5, 6.8, 16.0, 0, rimMat, false, false);
+      addBox(bg, 5.2, 4.4, 6.2, 10.4, 13.6, 0, getFlatMat("#334155", { metal: 0.55, rough: 0.45 }), false, false);
+      grp.add(bg);
+    }
+
+    // 2 Sculpted 3D Electric Kick-Scooters docked right beside the bicycles (Tier/Lime/Voi teal & lime livery!)
+    const scootCols = ["#14b8a6", "#22c55e"];
+    for (let s = 0; s < 2; s++) {
+      const sx = wx + 34 + s * 11;
+      const sg = new T.Group();
+      sg.position.set(sx, 2.2, wz + 2);
+      sg.rotation.y = Math.PI * 0.5 - 0.14 + s * 0.22;
+      const deckMat = getFlatMat(scootCols[s], { rough: 0.3, metal: 0.5, emissive: isNight ? scootCols[s] : null, ei: 0.35 });
+      for (const wxOff of [-6.5, 6.5]) {
+        const sw = new T.Mesh(sharedGeos.wheel, rubberMat);
+        sw.scale.set(4.8, 4.8, 1.8); sw.position.set(wxOff, 2.6, 0); sg.add(sw);
+      }
+      addBox(sg, 14.5, 1.6, 3.8, 0, 3.4, 0, deckMat, true, false);
+      const stem = addBox(sg, 1.8, 15.5, 1.8, 5.8, 10.6, 0, deckMat, true, false);
+      stem.rotation.z = 0.16;
+      addBox(sg, 1.8, 1.6, 8.8, 4.8, 18.2, 0, rubberMat, false, false);
+      addBox(sg, 1.4, 1.8, 2.2, 6.4, 17.5, 0, getFlatMat("#fef9c3", { emissive: "#fde047", ei: 1.5 }), false, false);
+      grp.add(sg);
+    }
+  }
+
+  // Sculpted 3D Regional Car-Sharing Rental Bay (Swiss Mobility Crimson Bay, Bay Area Zipcar EV, Shanghai BYD/NIO, Beijing Xiaomi SU7, Tokyo Times Car, etc.!)
+  function build3DMobilityCarBay(grp, wx, wz, carShare, plateInfo, isNight, Z) {
+    const T = window.THREE;
+    const cs = carShare || { brand: "MOBILITY", topCol: "#ef4444", wallCol: "#dc2626", darkCol: "#991b1b" };
+    const brandName = String(cs.brand || "MOBILITY");
+    const accentCol = cs.wallCol || "#dc2626";
+    const bodyCol = cs.wallCol === "#0f172a" ? (cs.topCol || "#e2e8f0") : (cs.wallCol || "#dc2626");
+    const bayX = wx - 10;
+    const bayZ = wz + 6;
+    const pObj = typeof plateInfo === "string" ? { plate: plateInfo, country: "CH", isEV: true } : (plateInfo || { plate: "ZH", country: "CH", isEV: true });
+    const bayBrandKey = /MOBILITY/i.test(brandName) ? "mobility" : /ZIPCAR/i.test(brandName) ? "zipcar" : /BYD/i.test(brandName) ? "byd" : /XIAOMI/i.test(brandName) ? "xiaomi" : /BMW/i.test(brandName) ? "bmw" : "";
+
+    // Reserved Car-Share Parking Bay Markings (crisp painted bay box + bold red/brand curb stripe!)
+    addBox(grp, 92, 0.7, 36, bayX, 0.35, bayZ, getFlatMat("#1e293b", { rough: 0.85 }), false, true);
+    const stripeMat = getFlatMat(accentCol, { emissive: isNight ? accentCol : null, ei: 0.45 });
+    addBox(grp, 94, 0.9, 2.4, bayX, 0.55, bayZ - 17.5, stripeMat, false, false);
+    addBox(grp, 94, 0.9, 2.4, bayX, 0.55, bayZ + 17.5, stripeMat, false, false);
+    addBox(grp, 2.4, 0.9, 36, bayX - 46, 0.55, bayZ, stripeMat, false, false);
+    addBox(grp, 2.4, 0.9, 36, bayX + 46, 0.55, bayZ, stripeMat, false, false);
+
+    // Tall Illuminated Car-Share Sign Pylon & EV Charging Pedestal behind the bay
+    const px = bayX - 42;
+    const pz = bayZ - 21;
+    addBox(grp, 7, 16, 6, px + 10, 8, pz, getFlatMat("#e2e8f0", { rough: 0.35, metal: 0.45 }), true, true);
+    addBox(grp, 3.4, 3.4, 1.2, px + 10, 12, pz + 3.2, getFlatMat("#4ade80", { emissive: "#22c55e", ei: 1.8 }), false, false);
+    addCylinder(grp, 1.3, 1.6, 44, px, 22, pz, getFlatMat("#cbd5e1", { metal: 0.72, rough: 0.28 }), 6);
+    addBox(grp, 44, 12, 4, px + 18, 44, pz, getFlatMat(accentCol, { rough: 0.3, metal: 0.35, emissive: isNight ? accentCol : null, ei: 0.45 }), true, false);
+    const baySignMat = getStoreSignMaterial(`🚗 ${brandName}`, accentCol, "#ffffff");
+    const bsF = new T.Mesh(new T.PlaneGeometry(42, 10.5), baySignMat);
+    bsF._chunkOwnedGeo = true;
+    bsF.position.set(px + 18, 44, pz + 2.2);
+    const bsB = new T.Mesh(new T.PlaneGeometry(42, 10.5), baySignMat);
+    bsB._chunkOwnedGeo = true;
+    bsB.position.set(px + 18, 44, pz - 2.2);
+    bsB.rotation.y = Math.PI;
+    grp.add(bsF, bsB);
+
+    // Full Sculpted 3D Parked Rental Car Waiting Inside the Bay (facing legal adjacent lane direction!)
+    const bayLHT = Boolean(Z.isLeftHandTrafficRegion && Z.isLeftHandTrafficRegion());
+    const bayFaceAng = bayLHT ? 0 : Math.PI;
+    const displayCar = createCarMesh3D();
+    updateCarMesh3D(displayCar, {
+      x: bayX + 2,
+      z: bayZ + 1,
+      altY: 0.6,
+      axis: "x",
+      angle: bayFaceAng,
+      renderAngle: bayFaceAng,
+      kind: "sedan",
+      isBayCar: true,
+      brand: bayBrandKey,
+      carShareBrand: brandName,
+      bodyCol,
+      plate: pObj.plate || "ZH",
+      country: pObj.country || "CH",
+      isEV: Boolean(pObj.isEV),
+      plateBg: pObj.plateBg,
+      plateFg: pObj.plateFg,
+      rbTurnSeed: 88,
+      braking: false
+    }, Z);
+    displayCar.scale.setScalar(0.86);
+    grp.add(displayCar);
+    return displayCar;
+  }
+
+  // Reusable 3D Parked PubliBike / E-Scooter Group (shown whenever the player hops off their rented bike or scooter via [G]!)
+  function createParkedMicroGroup3D() {
+    const T = window.THREE;
+    const root = new T.Group();
+    const rubberMat = getFlatMat("#0f172a", { rough: 0.9 });
+    const rimMat = getFlatMat("#e2e8f0", { metal: 0.8, rough: 0.25 });
+
+    // Sub-group A: Sculpted 3D PubliBike Bicycle
+    const bikeSub = new T.Group();
+    const bFrameMat = getFlatMat("#0ea5e9", { metal: 0.62, rough: 0.26 });
+    for (const wxOff of [-11, 11]) {
+      const wt = new T.Mesh(sharedGeos.wheel, rubberMat);
+      wt.scale.set(11.5, 11.5, 2.2); wt.position.set(wxOff, 6.0, 0); wt.castShadow = true; bikeSub.add(wt);
+      const wr = new T.Mesh(sharedGeos.wheel, rimMat);
+      wr.scale.set(7.4, 7.4, 2.5); wr.position.set(wxOff, 6.0, 0); bikeSub.add(wr);
+    }
+    addBox(bikeSub, 20, 2.4, 2.2, 0, 9.2, 0, bFrameMat, true, false);
+    addBox(bikeSub, 2.2, 11, 2.2, -4.5, 11.2, 0, bFrameMat, false, false);
+    addBox(bikeSub, 2.2, 13.5, 2.2, 8.8, 12.0, 0, bFrameMat, false, false);
+    addBox(bikeSub, 5.8, 2.0, 3.6, -5.2, 17.4, 0, rubberMat, false, false);
+    addBox(bikeSub, 2.4, 1.8, 12.5, 8.8, 18.8, 0, rimMat, false, false);
+    addBox(bikeSub, 6.2, 5.2, 7.2, 13.0, 15.6, 0, getFlatMat("#334155", { metal: 0.55 }), false, false);
+    bikeSub.rotation.x = 0.14; // Subtle parked kickstand lean!
+
+    // Sub-group B: Sculpted 3D Electric Kick-Scooter
+    const scooterSub = new T.Group();
+    const sMat = getFlatMat("#14b8a6", { metal: 0.52, rough: 0.28 });
+    for (const wxOff of [-8.5, 8.5]) {
+      const sw = new T.Mesh(sharedGeos.wheel, rubberMat);
+      sw.scale.set(6.0, 6.0, 2.2); sw.position.set(wxOff, 3.2, 0); sw.castShadow = true; scooterSub.add(sw);
+    }
+    addBox(scooterSub, 19, 2.0, 4.8, 0, 4.2, 0, sMat, true, false);
+    const sStem = addBox(scooterSub, 2.2, 20, 2.2, 7.5, 13.6, 0, sMat, true, false);
+    sStem.rotation.z = 0.16;
+    addBox(scooterSub, 2.2, 1.8, 11.0, 6.2, 23.4, 0, rubberMat, false, false);
+    addBox(scooterSub, 1.8, 2.2, 2.8, 8.2, 22.4, 0, getFlatMat("#fef9c3", { emissive: "#fde047", ei: 1.4 }), false, false);
+    scooterSub.rotation.x = 0.12;
+
+    root.add(bikeSub, scooterSub);
+    root.userData = { bikeSub, scooterSub };
+    root.visible = false;
+    return root;
+  }
+
+  // Sculpted 3D First-Person Car Cockpit Interior (Hood, Stitched Leather Dash, Live Turning Steering Wheel, Digital Gauges, Center GPS, A-Pillars & Mirror!)
+  function createDriverCockpit3D() {
+    const T = window.THREE;
+    const root = new T.Group();
+    const leatherMat = getFlatMat("#141923", { rough: 0.72, metal: 0.12 });
+    const trimMat = getFlatMat("#94a3b8", { rough: 0.28, metal: 0.78 });
+    const pillarMat = getFlatMat("#1e293b", { rough: 0.65, metal: 0.18 });
+    const hoodMat = getFlatMat("#dc2626", { rough: 0.20, metal: 0.58 });
+
+    // 1. Sculpted Painted Front Car Hood / Bonnet visible out the front windshield!
+    const hoodMain = new T.Mesh(sharedGeos.box, hoodMat);
+    hoodMain.scale.set(34, 2.2, 27);
+    hoodMain.position.set(29, 16.4, 0);
+    hoodMain.rotation.z = -0.055;
+    hoodMain.receiveShadow = true;
+    const hoodRidge = new T.Mesh(sharedGeos.box, hoodMat);
+    hoodRidge.scale.set(28, 1.1, 12);
+    hoodRidge.position.set(28, 17.5, 0);
+    hoodRidge.rotation.z = -0.05;
+    // Wiper blades tucked cleanly at the base of the windshield
+    const wiperL = addBox(root, 1.0, 0.7, 9.5, 13.8, 18.2, -5.2, getFlatMat("#0f172a"), false, false);
+    const wiperR = addBox(root, 1.0, 0.7, 9.5, 13.8, 18.2, 5.2, getFlatMat("#0f172a"), false, false);
+    wiperL.rotation.y = 0.18; wiperR.rotation.y = 0.18;
+
+    // 2. Full-Width Stitched Dark Leather Dashboard + Brushed Aluminum Accent Strip
+    addBox(root, 11.5, 4.8, 30, 10.5, 16.0, 0, leatherMat, false, true);
+    addBox(root, 1.0, 0.85, 29, 5.1, 17.6, 0, trimMat, false, false);
+    // Center GPS / Infotainment Display Screen (subtle glowing map telemetry)
+    addBox(root, 1.2, 3.8, 7.6, 6.2, 19.3, 0, getFlatMat("#0f172a", { rough: 0.2, metal: 0.4 }), false, false);
+    addBox(root, 0.5, 3.0, 6.8, 5.55, 19.3, 0, getFlatMat("#0284c7", { emissive: "#0ea5e9", ei: 0.95 }), false, false);
+    addBox(root, 0.35, 0.45, 3.6, 5.28, 19.4, 0, getFlatMat("#4ade80", { emissive: "#4ade80", ei: 1.5 }), false, false);
+
+    // 3. Driver-Side Sub-Group (slides smoothly between LHD z=-6.5 and RHD z=+6.5 based on country!)
+    const driverSideGrp = new T.Group();
+    driverSideGrp.position.set(0, 0, -6.5);
+    // Instrument Binnacle Hood & Glowing Digital Speedometer/RPM Cluster
+    addBox(driverSideGrp, 5.5, 3.6, 9.2, 8.6, 19.6, 0, leatherMat, false, false);
+    addBox(driverSideGrp, 0.6, 2.4, 7.8, 5.8, 19.4, 0, getFlatMat("#0b1526", { emissive: "#38bdf8", ei: 0.78 }), false, false);
+    addBox(driverSideGrp, 0.4, 0.5, 5.6, 5.45, 20.0, 0, getFlatMat("#22d3ee", { emissive: "#22d3ee", ei: 1.6 }), false, false);
+    // Steering Column & Interactive Rotating 3D Steering Wheel!
+    const colShaft = addCylinder(driverSideGrp, 1.1, 1.2, 4.8, 5.8, 18.2, 0, leatherMat, 8);
+    colShaft.rotation.z = Math.PI * 0.5 - 0.30;
+    const wheelTilt = new T.Group();
+    wheelTilt.position.set(4.2, 18.6, 0);
+    wheelTilt.rotation.z = -0.30; // Ergonomic low-slung panoramic windshield framing!
+    const wheelSpin = new T.Group();
+    // Sculpted circular steering wheel rim (torus lying in YZ plane facing driver along -X!)
+    const rimGeo = new T.TorusGeometry(3.55, 0.48, 10, 28);
+    const rimMesh = new T.Mesh(rimGeo, getFlatMat("#0f172a", { rough: 0.58, metal: 0.15 }));
+    rimMesh.rotation.y = Math.PI * 0.5;
+    // Top-center sporty red centering stripe on steering rim
+    const topMark = addBox(wheelSpin, 0.85, 0.92, 0.65, 0, 3.55, 0, getFlatMat("#ef4444", { emissive: "#dc2626", ei: 0.4 }), false, false);
+    // Smooth 16-segment airbag hub + brushed aluminum emblem + 3 athletic spokes
+    const hub = addCylinder(wheelSpin, 1.25, 1.35, 1.1, 0, 0, 0, leatherMat, 16);
+    hub.rotation.z = Math.PI * 0.5;
+    const badge = addCylinder(wheelSpin, 0.55, 0.55, 1.25, -0.1, 0, 0, trimMat, 16);
+    badge.rotation.z = Math.PI * 0.5;
+    addBox(wheelSpin, 0.65, 0.72, 6.6, 0, 0, 0, trimMat, false, false);
+    addBox(wheelSpin, 0.65, 3.2, 0.85, 0, -1.7, 0, trimMat, false, false);
+    wheelSpin.add(rimMesh, topMark);
+    wheelTilt.add(wheelSpin);
+    driverSideGrp.add(wheelTilt);
+
+    // 4. Windshield Frame A-Pillars, Thin Overhead Roof Visor & Compact Rear-View Mirror (clean panoramic framing!)
+    const pilL = addBox(root, 1.8, 16.5, 1.5, 11.5, 25.2, -16.8, pillarMat, false, false);
+    pilL.rotation.z = 0.52;
+    const pilR = addBox(root, 1.8, 16.5, 1.5, 11.5, 25.2, 16.8, pillarMat, false, false);
+    pilR.rotation.z = 0.52;
+    addBox(root, 5.5, 1.3, 34, 5.0, 31.6, 0, pillarMat, false, false);
+    // Compact Rear-View Mirror at top center of windshield
+    addCylinder(root, 0.32, 0.32, 1.8, 5.6, 30.7, 0, pillarMat, 6);
+    addBox(root, 0.85, 1.6, 5.2, 5.8, 29.7, 0, getFlatMat("#0f172a", { rough: 0.25, metal: 0.6 }), false, false);
+    addBox(root, 0.2, 1.25, 4.7, 5.32, 29.7, 0, getFlatMat("#93c5fd", { rough: 0.08, metal: 0.92 }), false, false);
+
+    root.add(hoodMain, hoodRidge, driverSideGrp);
+    root.userData = { hoodMain, hoodRidge, driverSideGrp, wheelSpin, lastBodyCol: "#dc2626" };
+    root.visible = false;
+    return root;
+  }
+
+  // First-Person 3D PubliBike Handlebar + Front Wire Basket + Bell (Steers Smoothly as You Turn!)
+  function createFirstPersonBikeBars3D() {
+    const T = window.THREE;
+    const root = new T.Group();
+    const metalMat = getFlatMat("#cbd5e1", { metal: 0.78, rough: 0.25 });
+    const gripMat = getFlatMat("#0f172a", { rough: 0.85 });
+    const basketMat = getFlatMat("#334155", { metal: 0.55, rough: 0.45 });
+    const steerPivot = new T.Group();
+    steerPivot.position.set(7.5, 29.5, 0);
+    // Stem + swept handlebar + ergonomic rubber grips + brass bike bell + front wire basket!
+    addCylinder(steerPivot, 0.75, 0.85, 8.5, 0, -4.0, 0, metalMat, 8);
+    addBox(steerPivot, 1.3, 1.3, 15.5, 0, 0, 0, metalMat, false, false);
+    addBox(steerPivot, 1.7, 1.7, 3.8, -0.4, 0, -6.8, gripMat, false, false);
+    addBox(steerPivot, 1.7, 1.7, 3.8, -0.4, 0, 6.8, gripMat, false, false);
+    addCylinder(steerPivot, 0.9, 0.9, 0.9, 0.5, 1.1, -3.5, getFlatMat("#facc15", { metal: 0.72 }), 8);
+    // Front basket visible ahead of handlebars
+    addBox(steerPivot, 7.5, 5.2, 9.6, 5.6, -3.6, 0, basketMat, false, false);
+    addBox(steerPivot, 7.8, 0.7, 10.0, 5.6, -1.0, 0, getFlatMat("#0ea5e9", { metal: 0.6 }), false, false);
+    root.add(steerPivot);
+    root.userData = { steerPivot };
+    root.visible = false;
+    return root;
+  }
+
+  // First-Person 3D Electric Kick-Scooter T-Bar + Glowing Speed Display (Steers Smoothly as You Turn!)
+  function createFirstPersonScooterBars3D() {
+    const T = window.THREE;
+    const root = new T.Group();
+    const tealMat = getFlatMat("#14b8a6", { metal: 0.55, rough: 0.28 });
+    const gripMat = getFlatMat("#0f172a", { rough: 0.85 });
+    const steerPivot = new T.Group();
+    steerPivot.position.set(7.8, 30.8, 0);
+    const stem = addBox(steerPivot, 1.4, 14.0, 1.4, 1.2, -7.2, 0, tealMat, false, false);
+    stem.rotation.z = 0.16;
+    addBox(steerPivot, 1.4, 1.4, 13.5, 0, 0, 0, gripMat, false, false);
+    // Glowing cyan digital scooter dash module in center of T-bar
+    addBox(steerPivot, 2.2, 1.4, 3.4, 0.2, 0.8, 0, getFlatMat("#0f172a"), false, false);
+    addBox(steerPivot, 1.6, 0.3, 2.6, 0.1, 1.55, 0, getFlatMat("#22d3ee", { emissive: "#22d3ee", ei: 1.6 }), false, false);
+    root.add(steerPivot);
+    root.userData = { steerPivot };
+    root.visible = false;
+    return root;
+  }
+
+  // First-Person AAA Counter-Strike 3D Weapon Viewmodel (Camera-Locked: AK-47, M4A1-S, MP5-SD, AWP, Deagle, Glock-18, Karambit, HE Grenade, Medkit & Street Tools!)
+  function createFirstPersonGunViewmodel3D() {
+    const T = window.THREE;
+    const root = new T.Group();
+    const swayPivot = new T.Group();
+    root.add(swayPivot);
+
+    // Subtle local rim light so metallic slide/barrel & walnut wood always gleam crisply in day & night!
+    const vmLight = new T.PointLight("#e2e8f0", 0.55, 16);
+    vmLight.position.set(-1.5, 2.2, 1.5);
+    root.add(vmLight);
+
+    // Materials
+    const gunSteel = getFlatMat("#1e293b", { metal: 0.78, rough: 0.28 });
+    const gunDark = getFlatMat("#0f172a", { metal: 0.65, rough: 0.36 });
+    const chromeMat = getFlatMat("#e2e8f0", { metal: 0.90, rough: 0.14 });
+    const walnutMat = getFlatMat("#7c2d12", { rough: 0.58, metal: 0.04 });
+    const woodLight = getFlatMat("#b45309", { rough: 0.62, metal: 0.04 });
+    const awpOlive = getFlatMat("#4d6b3b", { rough: 0.52, metal: 0.14 });
+    const gloveMat = getFlatMat("#1e293b", { rough: 0.78, metal: 0.05 });
+    const knuckleMat = getFlatMat("#475569", { rough: 0.42, metal: 0.35 });
+    const sleeveMat = getFlatMat("#172554", { rough: 0.84, metal: 0.02 });
+    const lensMat = getFlatMat("#1d4ed8", { metal: 0.9, rough: 0.08, emissive: "#38bdf8", ei: 0.45 });
+    const tritiumGreen = getFlatMat("#4ade80", { emissive: "#22c55e", ei: 2.0 });
+    const brassMat = getFlatMat("#facc15", { metal: 0.86, rough: 0.22 });
+    const redMat = getFlatMat("#dc2626", { rough: 0.38, metal: 0.12 });
+    const whiteMat = getFlatMat("#f8fafc", { rough: 0.32 });
+
+    // Reusable helper: in Three.js camera space, -Z is straight ahead into the screen, +X is right, +Y is up!
+    const mk = (parent, w, h, d, x, y, z, mat) => addBox(parent, w, h, d, x, y, z, mat, false, false);
+    const mkCylZ = (parent, r1, r2, len, x, y, z, mat, seg = 12) => {
+      const m = new T.Mesh(new T.CylinderGeometry(r1, r2, len, seg), mat);
+      m.rotation.x = Math.PI * 0.5;
+      m.position.set(x, y, z);
+      parent.add(m);
+      return m;
+    };
+
+    // Tactical Gloved Forearms & Trigger/Support Hands (Counter-Strike 2 Operator Style!)
+    const handsGrp = new T.Group();
+    const rSleeve = mk(handsGrp, 0.54, 0.52, 2.2, 0.22, -0.78, 1.35, sleeveMat);
+    rSleeve.rotation.set(0.24, -0.18, 0.08);
+    mk(handsGrp, 0.46, 0.48, 0.62, 0.04, -0.44, 0.32, gloveMat);
+    mk(handsGrp, 0.48, 0.16, 0.44, 0.04, -0.26, 0.26, knuckleMat);
+    const lArmGrp = new T.Group();
+    const lSleeve = mk(lArmGrp, 0.42, 0.40, 2.1, -0.52, -0.68, 0.38, sleeveMat);
+    lSleeve.rotation.set(0.24, 0.34, -0.14);
+    mk(lArmGrp, 0.40, 0.38, 0.62, -0.14, -0.24, -0.85, gloveMat);
+    mk(lArmGrp, 0.16, 0.28, 0.50, -0.28, -0.18, -0.85, knuckleMat);
+    handsGrp.add(lArmGrp);
+    swayPivot.add(handsGrp);
+
+    const models = {};
+
+    // 1. AK-47 KALASHNIKOV (Stamped Steel Receiver, Laminated Walnut Wood, Curved Banana Mag, Iron Sights!)
+    {
+      const g = new T.Group();
+      mk(g, 0.34, 0.42, 1.85, 0, 0.04, -0.35, gunSteel);
+      mk(g, 0.30, 0.18, 1.75, 0, 0.28, -0.32, gunDark);
+      mk(g, 0.38, 0.38, 1.15, 0, -0.02, -1.68, walnutMat);
+      mk(g, 0.32, 0.22, 0.95, 0, 0.22, -1.62, walnutMat);
+      mk(g, 0.30, 0.44, 1.20, 0.02, -0.14, 1.05, walnutMat);
+      mk(g, 0.24, 0.62, 0.30, 0, -0.44, 0.22, walnutMat);
+      const mag1 = mk(g, 0.24, 0.72, 0.38, 0, -0.52, -0.78, walnutMat); mag1.rotation.x = 0.22;
+      const mag2 = mk(g, 0.24, 0.66, 0.36, 0, -1.06, -0.96, walnutMat); mag2.rotation.x = 0.42;
+      mkCylZ(g, 0.075, 0.075, 2.0, 0, 0.08, -2.75, gunDark);
+      mkCylZ(g, 0.065, 0.065, 1.2, 0, 0.24, -2.25, gunSteel);
+      mk(g, 0.06, 0.28, 0.08, 0, 0.30, -3.55, gunDark);
+      mk(g, 0.24, 0.10, 0.12, 0, 0.38, -0.95, gunDark);
+      mk(g, 0.20, 0.08, 0.16, 0.22, 0.12, -0.25, chromeMat);
+      g.userData = { muzzleZ: -3.95, muzzleY: 0.08, lArmPos: [0, 0, -0.35], basePos: [1.18, -0.92, -2.55] };
+      swayPivot.add(g); models.ak47 = g;
+    }
+
+    // 2. M4A1-S SILENCED CARBINE (Quad Rail, Holographic Red-Dot Sight, Matte Black Suppressor!)
+    {
+      const g = new T.Group();
+      mk(g, 0.34, 0.44, 1.75, 0, 0.04, -0.28, gunDark);
+      mk(g, 0.36, 0.38, 1.35, 0, 0.05, -1.68, gunSteel);
+      mk(g, 0.38, 0.08, 2.40, 0, 0.28, -0.98, gunDark);
+      mk(g, 0.24, 0.48, 0.34, 0, -0.45, -0.68, gunDark);
+      mk(g, 0.24, 0.56, 0.28, 0, -0.42, 0.24, gunDark);
+      mk(g, 0.32, 0.44, 1.15, 0, -0.06, 1.02, gunDark);
+      mkCylZ(g, 0.12, 0.12, 1.85, 0, 0.06, -3.22, gunDark, 14);
+      mk(g, 0.34, 0.32, 0.55, 0, 0.46, -0.35, gunDark);
+      mk(g, 0.06, 0.06, 0.06, 0, 0.48, -0.35, tritiumGreen);
+      g.userData = { muzzleZ: -4.25, muzzleY: 0.06, lArmPos: [0, 0, -0.30], basePos: [1.16, -0.92, -2.52] };
+      swayPivot.add(g); models.m4a1s = g;
+    }
+
+    // 3. MP5-SD TACTICAL SMG (Compact H&K Receiver, Ribbed Integrated Silencer, Curved 30rd Stick Mag!)
+    {
+      const g = new T.Group();
+      mk(g, 0.32, 0.40, 1.45, 0, 0.04, -0.24, gunDark);
+      mkCylZ(g, 0.15, 0.15, 1.75, 0, 0.06, -1.72, gunSteel, 14);
+      const smgMag = mk(g, 0.18, 0.85, 0.24, 0, -0.56, -0.76, gunDark); smgMag.rotation.x = 0.24;
+      mk(g, 0.22, 0.52, 0.26, 0, -0.40, 0.16, gunDark);
+      mk(g, 0.22, 0.24, 0.42, 0, 0.36, -0.32, gunSteel);
+      mk(g, 0.05, 0.05, 0.05, 0, 0.38, -0.32, tritiumGreen);
+      g.userData = { muzzleZ: -2.72, muzzleY: 0.06, lArmPos: [0.05, 0, -0.05], basePos: [1.06, -0.90, -2.42] };
+      swayPivot.add(g); models.mp5 = g;
+    }
+
+    // 4. AWP MAGNUM SNIPER RIFLE (Iconic Olive-Drab Chassis, Heavy Fluted Barrel, Big Dual-Ring Optical Scope!)
+    {
+      const g = new T.Group();
+      mk(g, 0.38, 0.48, 2.55, 0, -0.02, -0.58, awpOlive);
+      mk(g, 0.34, 0.52, 1.35, 0, -0.10, 1.15, awpOlive);
+      mk(g, 0.26, 0.34, 0.42, 0, -0.40, -0.68, gunDark);
+      mkCylZ(g, 0.10, 0.11, 2.75, 0, 0.14, -3.12, gunDark, 14);
+      mk(g, 0.26, 0.22, 0.38, 0, 0.14, -4.48, gunSteel);
+      mkCylZ(g, 0.16, 0.13, 1.65, 0, 0.56, -0.72, gunDark, 14);
+      mkCylZ(g, 0.20, 0.16, 0.42, 0, 0.56, -1.62, gunDark, 14);
+      mkCylZ(g, 0.17, 0.17, 0.06, 0, 0.56, -1.84, lensMat, 14);
+      mk(g, 0.14, 0.24, 0.14, 0, 0.32, -0.36, gunSteel);
+      mk(g, 0.14, 0.24, 0.14, 0, 0.32, -1.10, gunSteel);
+      mk(g, 0.36, 0.08, 0.08, 0.26, 0.14, -0.02, chromeMat);
+      g.userData = { muzzleZ: -4.72, muzzleY: 0.14, lArmPos: [0, -0.02, -0.50], basePos: [1.22, -0.96, -2.55] };
+      swayPivot.add(g); models.awp = g;
+    }
+
+    // 5. DESERT EAGLE .50 AE (Heavy Brushed Chrome Triangular Slide, Oversized Bore!)
+    {
+      const g = new T.Group();
+      mk(g, 0.32, 0.34, 1.48, 0, 0.12, -0.58, chromeMat);
+      mk(g, 0.28, 0.18, 1.15, 0, -0.10, -0.45, gunSteel);
+      mk(g, 0.26, 0.62, 0.34, 0, -0.42, 0.02, gunDark);
+      mk(g, 0.05, 0.06, 0.05, -0.08, 0.32, 0.08, tritiumGreen);
+      mk(g, 0.05, 0.06, 0.05, 0.08, 0.32, 0.08, tritiumGreen);
+      mk(g, 0.06, 0.09, 0.06, 0, 0.33, -1.24, tritiumGreen);
+      g.userData = { muzzleZ: -1.42, muzzleY: 0.14, lArmPos: [0.22, -0.22, 0.78], basePos: [0.92, -0.84, -2.35] };
+      swayPivot.add(g); models.deagle = g;
+    }
+
+    // 6. GLOCK-18 (Sleek Polymer Tactical Frame, Matte Slide, Glowing Green Night Sights!)
+    {
+      const g = new T.Group();
+      mk(g, 0.26, 0.26, 1.24, 0, 0.10, -0.46, gunDark);
+      mk(g, 0.24, 0.16, 1.12, 0, -0.08, -0.40, gunSteel);
+      mk(g, 0.23, 0.56, 0.30, 0, -0.38, 0.02, gunDark);
+      mk(g, 0.05, 0.05, 0.05, -0.07, 0.26, 0.10, tritiumGreen);
+      mk(g, 0.05, 0.05, 0.05, 0.07, 0.26, 0.10, tritiumGreen);
+      mk(g, 0.05, 0.07, 0.05, 0, 0.27, -1.04, tritiumGreen);
+      g.userData = { muzzleZ: -1.16, muzzleY: 0.12, lArmPos: [0.22, -0.24, 0.80], basePos: [0.88, -0.84, -2.30] };
+      swayPivot.add(g); models.glock18 = g;
+    }
+
+    // 7. KARAMBIT TACTICAL KNIFE (Curved Brushed Titanium Blade + Gold/Cyan Edge!)
+    {
+      const g = new T.Group();
+      mk(g, 0.18, 0.52, 0.22, 0, -0.28, -0.08, gunDark);
+      const b1 = mk(g, 0.08, 0.65, 0.28, -0.10, 0.14, -0.38, chromeMat); b1.rotation.set(0.45, 0.12, 0.24);
+      const b2 = mk(g, 0.06, 0.52, 0.20, -0.34, 0.44, -0.78, getFlatMat("#38bdf8", { metal: 0.9, rough: 0.12, emissive: "#0ea5e9", ei: 0.5 })); b2.rotation.set(0.95, 0.18, 0.42);
+      g.userData = { muzzleZ: -1.0, muzzleY: 0.1, lArmPos: [-0.9, -0.5, 0.4], basePos: [0.95, -0.82, -2.15] };
+      swayPivot.add(g); models.knife = g;
+    }
+
+    // 8. HE FRAG GRENADE (Olive-Drab Segmented Body, Yellow Explosive Band, Pull-Pin Ring!)
+    {
+      const g = new T.Group();
+      const body = new T.Mesh(new T.SphereGeometry(0.36, 12, 10), awpOlive);
+      body.scale.set(0.95, 1.15, 0.95);
+      body.position.set(0, -0.04, -0.22);
+      g.add(body);
+      mkCylZ(g, 0.37, 0.37, 0.12, 0, 0.16, -0.22, brassMat, 12);
+      mk(g, 0.18, 0.22, 0.18, 0, 0.42, -0.22, gunSteel);
+      mk(g, 0.06, 0.42, 0.12, 0.24, 0.18, -0.22, gunSteel);
+      g.userData = { muzzleZ: -0.6, muzzleY: 0, lArmPos: [-0.25, -0.1, 0.45], basePos: [0.84, -0.78, -2.05] };
+      swayPivot.add(g); models.he_grenade = g;
+    }
+
+    // 9. TACTICAL MEDKIT (Crisp White/Red Trauma Case!)
+    {
+      const g = new T.Group();
+      mk(g, 0.88, 0.62, 0.34, -0.16, -0.06, -0.25, whiteMat);
+      mk(g, 0.36, 0.12, 0.38, -0.16, -0.06, -0.25, redMat);
+      mk(g, 0.12, 0.36, 0.38, -0.16, -0.06, -0.25, redMat);
+      g.userData = { muzzleZ: -0.6, muzzleY: 0, lArmPos: [-0.36, -0.06, 0.55], basePos: [0.64, -0.78, -2.02] };
+      swayPivot.add(g); models.medkit = g;
+    }
+
+    // 10. STREET MELEE TOOLS (Baseball Bat / Steel Pipe / Crowbar / Katana / Cowbell / Toblerone!)
+    {
+      const g = new T.Group();
+      const shaft = mk(g, 0.22, 1.85, 0.22, -0.08, 0.45, -0.45, woodLight);
+      shaft.rotation.set(-0.28, 0.0, 0.24);
+      const grip = mk(g, 0.20, 0.52, 0.20, 0.02, -0.34, -0.12, gunDark);
+      grip.rotation.set(-0.28, 0.0, 0.24);
+      g.userData = { shaft, muzzleZ: -1.0, muzzleY: 0.2, lArmPos: [-0.85, -0.55, 0.5], basePos: [1.02, -0.88, -2.18] };
+      swayPivot.add(g); models.street_tool = g;
+    }
+
+    // Blazing 3D HDR Muzzle Flash Star + Ejecting Golden Brass Shell Casing!
+    const muzzleFlash = new T.Group();
+    const mfMat = getFlatMat("#fef08a", { emissive: "#fb923c", ei: 4.0, op: 0.94 });
+    const mfCore = new T.Mesh(new T.SphereGeometry(0.32, 8, 8), getFlatMat("#ffffff", { emissive: "#fde047", ei: 4.5 }));
+    const mfFin1 = mk(muzzleFlash, 1.45, 0.22, 0.22, 0, 0, 0, mfMat);
+    const mfFin2 = mk(muzzleFlash, 0.22, 1.45, 0.22, 0, 0, 0, mfMat);
+    const mfFin3 = mk(muzzleFlash, 0.26, 0.26, 1.55, 0, 0, -0.42, mfMat);
+    muzzleFlash.add(mfCore, mfFin1, mfFin2, mfFin3);
+    muzzleFlash.visible = false;
+    swayPivot.add(muzzleFlash);
+
+    const brassShell = mkCylZ(swayPivot, 0.045, 0.045, 0.22, 0.45, 0.16, -0.45, brassMat, 8);
+    brassShell.visible = false;
+
+    for (const k in models) models[k].visible = false;
+    root.scale.setScalar(0.74);
+    root.visible = false;
+    root.userData = { swayPivot, lArmGrp, models, muzzleFlash, brassShell, activeKey: "" };
+    return root;
+  }
+
+  // Exact 3D Aim Ray for Counter-Strike Ballistics (100% pixel-exact in BOTH 1st-Person Crosshair & 3rd-Person Cursor!)
+  function getAimRay3D(screenX, screenY, isFP) {
+    if (!camera) return null;
+    const T = window.THREE;
+    if (isFP) {
+      const dir = new T.Vector3();
+      camera.getWorldDirection(dir);
+      return {
+        ox: camera.position.x, oy: camera.position.y, oz: camera.position.z,
+        dx: dir.x, dy: dir.y, dz: dir.z
+      };
+    }
+    if (!raycaster || !tmpNdc) return null;
+    const sx = typeof screenX === "number" ? screenX : VIEW_W * 0.5;
+    const sy = typeof screenY === "number" ? screenY : VIEW_H * 0.5;
+    tmpNdc.set((sx / VIEW_W) * 2 - 1, -(sy / VIEW_H) * 2 + 1);
+    raycaster.setFromCamera(tmpNdc, camera);
+    const r = raycaster.ray;
+    return {
+      ox: r.origin.x, oy: r.origin.y, oz: r.origin.z,
+      dx: r.direction.x, dy: r.direction.y, dz: r.direction.z
+    };
+  }
+
+  // =========================================================================
+  // 4A. SUBDIVIDED 3D GERSTNER WATER SURFACE + NATURAL SHORELINES + LIVING 3D BOATS
+  // =========================================================================
+  const TROPICAL_WATER_SUBS = new Set(["bondi", "barceloneta", "sentosa", "jumeirah", "waikiki", "mission_bay"]);
+  const OCEAN_REGIONS = new Set(["bay_area", "city_24", "city_25", "city_26", "city_27", "city_28", "city_29", "city_38", "city_40", "city_41", "city_42", "city_43", "city_44", "city_45", "city_46", "city_47", "city_48", "city_49", "city_157", "city_158"]);
+  const RIVER_REGIONS = new Set(["city_30", "city_31", "city_32", "city_33", "city_34", "city_35", "city_36", "city_37", "city_39", "city_153", "city_154", "city_155", "city_156"]);
+
+  function classifyChunkWaterType(regionId, zone, dist, countryLake) {
+    const subId = dist && dist.subDistrict ? String(dist.subDistrict.id || "") : "";
+    const lakeName = countryLake && countryLake.name ? String(countryLake.name).toLowerCase() : "";
+    if (regionId === "city_158" || (zone && zone.id === 142) || TROPICAL_WATER_SUBS.has(subId) || /waikiki|beach|coral|lagoon/.test(lakeName)) {
+      return 0.96; // Luminous tropical turquoise beach & surf rollers
+    }
+    if (regionId === "switzerland" || /west lake|西湖|lake|see|léman|tahoe/.test(lakeName)) {
+      // Swiss Limmat/Aare/Rhine city rivers vs wide Alpine lakes!
+      if (dist && !countryLake && zone && /limmat|aare|rhein|rhône|river/.test(String(zone.waterName || zone.name || "").toLowerCase())) {
+        return 0.30; // Clear Alpine city river
+      }
+      return 0.04; // Crystal glacial Alpine lake
+    }
+    if (OCEAN_REGIONS.has(regionId) || /bay|sea|ocean|harbour|harbor|strait|fjord|gulf/.test(lakeName)) {
+      return 0.68; // Deep oceanic bay/sea swells + whitecaps
+    }
+    if (RIVER_REGIONS.has(regionId) || /river|seine|thames|hudson|huangpu|han|danube|tiber/.test(lakeName)) {
+      return 0.33; // Urban river / canal
+    }
+    return dist ? 0.33 : 0.66;
+  }
+
+  // Builds a real 3D subdivided water mesh (36x28) with exact per-vertex shoreline distance (`aWater`) for
+  // seamless multi-tile Gerstner swells, Beer-Lambert depth absorption, refracted caustics & breaking shoreline foam!
+  function createSubdividedWaterMesh3D(width, depth, segX, segZ, opts) {
+    const T = window.THREE;
+    const o = opts || {};
+    const geo = new T.PlaneGeometry(width, depth, segX, segZ);
+    geo.rotateX(-Math.PI * 0.5);
+    const pos = geo.attributes.position;
+    const count = pos.count;
+    const aWater = new Float32Array(count * 4);
+    const landW = Boolean(o.landW);
+    const landE = Boolean(o.landE);
+    const landN = Boolean(o.landN);
+    const landS = Boolean(o.landS);
+    const waterType = typeof o.waterType === "number" ? o.waterType : 0.04;
+    const isQuayN = Boolean(o.isQuayN);
+    const hasBridgeCenter = Boolean(o.hasBridgeCenter);
+    const halfW = width * 0.5;
+    const halfD = depth * 0.5;
+
+    for (let i = 0; i < count; i++) {
+      const lx = pos.getX(i) + halfW; // 0 .. width
+      const lz = pos.getZ(i) + halfD; // 0 .. depth
+      let sd = 260.0;
+      if (landW) sd = Math.min(sd, lx);
+      if (landE) sd = Math.min(sd, width - lx);
+      if (landN) sd = Math.min(sd, isQuayN ? Math.max(8.5, lz + 4.0) : lz);
+      if (landS) sd = Math.min(sd, depth - lz);
+      // Slight gentle shoreline foam around river bridge abutments without clipping the water!
+      if (hasBridgeCenter && Math.abs(lx - halfW) <= 165) {
+        const edgeDist = Math.abs(Math.abs(lx - halfW) - 156);
+        sd = Math.min(sd, Math.max(10.0, edgeDist + 10.0));
+      }
+      const shoreDamp = Math.max(0.0, Math.min(1.0, (sd - 6.0) / 72.0));
+      const idx = i * 4;
+      aWater[idx] = sd;
+      aWater[idx + 1] = waterType;
+      aWater[idx + 2] = shoreDamp;
+      aWater[idx + 3] = 0.0; // 0.0 flags valid bound aWater attribute!
+    }
+    geo.setAttribute("aWater", new T.BufferAttribute(aWater, 4));
+    const mesh = new T.Mesh(geo, sharedWaterMat);
+    mesh._chunkOwnedGeo = true;
+    mesh.renderOrder = 2;
+    return mesh;
+  }
+
+  // Sculpted 3D Living Boats: Swiss Lake Steamer / Harbor Ferry & White-Sailed Yacht with Foamy V-Wake!
+  function createWaterBoatMesh3D(kind = "sailboat") {
+    const T = window.THREE;
+    const g = new T.Group();
+    const hullWhite = getFlatMat("#f8fafc", { rough: 0.25, metal: 0.15 });
+    const hullNavy = getFlatMat("#0f294a", { rough: 0.30, metal: 0.22 });
+    const teakMat = getFlatMat("#8a5a34", { rough: 0.68 });
+    const glassMat = getFlatMat("#1e3a5f", { rough: 0.08, metal: 0.85 });
+    const wakeMat = new T.MeshBasicMaterial({ color: 0xe8f6ff, transparent: true, opacity: 0.48, depthWrite: false });
+
+    if (kind === "ferry") {
+      // Classic Lake Steamer / Kursschiff / Harbor Ferry (48u long!)
+      addBox(g, 46, 5.2, 14, 0, 2.4, 0, hullNavy, true, true);
+      addBox(g, 48, 3.4, 15.2, 0.5, 5.8, 0, hullWhite, true, true);
+      addBox(g, 9, 4.8, 10, 24.5, 4.4, 0, hullWhite, true, false); // Tapered bow
+      addBox(g, 36, 1.2, 13.5, -1, 7.6, 0, teakMat, false, true);
+      // Lower & upper panoramic glass salon decks
+      addBox(g, 30, 6.2, 11.8, -1, 10.8, 0, glassMat, true, false);
+      addBox(g, 32, 1.6, 12.6, -1, 14.5, 0, hullWhite, true, true);
+      addBox(g, 14, 4.6, 9.6, 4, 17.2, 0, hullWhite, true, false);
+      addBox(g, 4, 3.0, 9.8, 9.5, 17.5, 0, glassMat, false, false);
+      // Funnel & warm cabin glow strip
+      addCylinder(g, 1.6, 1.9, 6.5, -8, 18.2, 0, getFlatMat("#dc2626", { rough: 0.4 }), 8);
+      addBox(g, 28, 1.2, 12.2, -1, 10.6, 0, getFlatMat("#fef08a", { emissive: "#fde047", ei: 0.9 }), false, false);
+    } else {
+      // Crisp Sculpted Sailboat / Yacht with Billowing White Mainsail & Jib!
+      addBox(g, 28, 3.6, 9.2, 0, 1.6, 0, hullWhite, true, true);
+      addBox(g, 29, 1.2, 9.6, 0.5, 3.4, 0, hullNavy, false, false);
+      addBox(g, 18, 1.0, 7.2, -1, 3.8, 0, teakMat, false, true);
+      addBox(g, 8, 2.4, 5.4, -3, 5.0, 0, hullWhite, true, false);
+      // Tall aluminum mast + crisp white triangular mainsail & foresail
+      addCylinder(g, 0.45, 0.6, 30, 1.5, 18.5, 0, getFlatMat("#cbd5e1", { metal: 0.78 }), 6);
+      const sailMat = getFlatMat("#f8fafc", { rough: 0.55, metal: 0.02 });
+      const sMain = new T.Mesh(sharedGeos.cone, sailMat);
+      sMain.scale.set(14.5, 25, 1.2);
+      sMain.position.set(-4.5, 18.0, 0.6);
+      sMain.rotation.z = 0.14;
+      sMain.castShadow = true;
+      const sJib = new T.Mesh(sharedGeos.cone, sailMat);
+      sJib.scale.set(9.5, 20, 1.0);
+      sJib.position.set(6.8, 16.0, -0.4);
+      sJib.rotation.z = -0.18;
+      sJib.castShadow = true;
+      g.add(sMain, sJib);
+    }
+    // Trailing foamy V-shaped wake on the water surface!
+    const wakeLen = kind === "ferry" ? 42 : 26;
+    for (const s of [-1, 1]) {
+      const wk = new T.Mesh(sharedGeos.plane, wakeMat);
+      wk.scale.set(wakeLen, 1, kind === "ferry" ? 3.8 : 2.2);
+      wk.position.set(-wakeLen * 0.5 - (kind === "ferry" ? 18 : 10), 0.35, s * (kind === "ferry" ? 7.5 : 4.5));
+      wk.rotation.y = s * 0.22;
+      g.add(wk);
+    }
+    g.userData = { boatKind: kind };
+    return g;
+  }
+
+  function evalGerstnerWaveY(wx, wz, tSec, waterType) {
+    let typeAmp = 0.95 + Math.max(0, Math.min(1, (waterType - 0.25) / 0.6)) * 1.60;
+    if (waterType > 0.18 && waterType < 0.48) typeAmp = 0.52;
+    const h1 = Math.sin(wx * 0.0145 + wz * 0.0062 + tSec * 1.18) * 0.55;
+    const h2 = Math.sin(-wx * 0.0098 + wz * 0.0168 - tSec * 1.42) * 0.42;
+    const h3 = Math.sin(wx * 0.0260 - wz * 0.0215 + tSec * 1.95) * 0.24;
+    return (h1 + h2 + h3) * typeAmp;
+  }
+
   function buildDistrictChunk3D(c, r, zones, isNight, regionId, Z) {
     const T = window.THREE;
     const TW = Z.OPEN_WORLD_TILE_W || 1280;
@@ -3851,19 +5038,24 @@
       const isElevCell = Boolean(!dist && conn && conn.isElevated);
       const hasEW = Boolean(dist || (!isElevCell && (conn.connE || conn.connW)));
       const hasNS = Boolean(dist || (!isElevCell && !isFlyoverCell && (conn.connN || conn.connS)));
+      const rwRgh = Z.getLocalRoadWidthSpec ? Z.getLocalRoadWidthSpec(reg, zone) : { ewZ0: 334, ewZ1: 672, nsX0: 488, nsX1: 792 };
+      const rEwZ0 = rwRgh.ewZ0 ?? 334;
+      const rEwZ1 = rwRgh.ewZ1 ?? 672;
+      const rNsX0 = rwRgh.nsX0 ?? 488;
+      const rNsX1 = rwRgh.nsX1 ?? 792;
       if (hasEW) {
-        const x0 = (dist || conn.connW ? 0 : 488) * sx;
-        const x1 = (dist || conn.connE ? TW : 792) * sx;
-        fillAsphaltRough(x0, 334 * sz, x1 - x0, 338 * sz);
+        const x0 = (dist || conn.connW ? 0 : rNsX0) * sx;
+        const x1 = (dist || conn.connE ? TW : rNsX1) * sx;
+        fillAsphaltRough(x0, rEwZ0 * sz, x1 - x0, (rEwZ1 - rEwZ0) * sz);
         // Subtle polished tire-wear wheel tracks (~0.48) catching grazing sunlight!
         g.fillStyle = "rgba(108, 108, 108, 0.52)";
         g.fillRect(x0, 540 * sz, x1 - x0, 24 * sz);
         g.fillRect(x0, 608 * sz, x1 - x0, 24 * sz);
       }
       if (hasNS) {
-        const z0 = (dist || conn.connN ? 0 : 334) * sz;
-        const z1 = (dist || conn.connS ? TH : 672) * sz;
-        fillAsphaltRough(488 * sx, z0, 304 * sx, z1 - z0);
+        const z0 = (dist || conn.connN ? 0 : rEwZ0) * sz;
+        const z1 = (dist || conn.connS ? TH : rEwZ1) * sz;
+        fillAsphaltRough(rNsX0 * sx, z0, (rNsX1 - rNsX0) * sx, z1 - z0);
         g.fillStyle = "rgba(108, 108, 108, 0.52)";
         g.fillRect(672 * sx, z0, 24 * sx, z1 - z0);
         g.fillRect(734 * sx, z0, 24 * sx, z1 - z0);
@@ -3884,19 +5076,21 @@
         }
       }
     }
-    // Gleaming specular steel heavy-rail tracks on matte crushed ballast (#f0f0f0)
+    // Gleaming specular steel heavy-rail tracks on matte crushed ballast (#f0f0f0) — synced to 2-track / 4-track mainlines!
     if (reg !== "city_24" && !airfieldExp && !countryLake && railTop) {
       if (railTop.armW || railTop.armE || railTop.contE) {
-        const rx0 = (railTop.armW ? 0 : 12) * sx, rx1 = ((railTop.armE || railTop.contE) ? TW : 64) * sx;
-        g.fillStyle = "#efefef"; g.fillRect(rx0, 2 * sz, rx1 - rx0, 62 * sz);
+        const ewRghTr = Z.getCellRailTracks ? Z.getCellRailTracks(c, r, "x") : { tracks: [16, 52], bedMax: 70 };
+        const rx0 = (railTop.armW ? 0 : 12) * sx, rx1 = ((railTop.armE || railTop.contE) ? TW : ewRghTr.bedMax) * sx;
+        g.fillStyle = "#efefef"; g.fillRect(rx0, 2 * sz, rx1 - rx0, (ewRghTr.bedMax - 4) * sz);
         g.strokeStyle = "#202020"; g.lineWidth = 2.2;
-        for (const rz of [19, 49]) for (const off of [-6.5, 6.5]) { g.beginPath(); g.moveTo(rx0, (rz + off) * sz); g.lineTo(rx1, (rz + off) * sz); g.stroke(); }
+        for (const rz of ewRghTr.tracks) for (const off of [-6.5, 6.5]) { g.beginPath(); g.moveTo(rx0, (rz + off) * sz); g.lineTo(rx1, (rz + off) * sz); g.stroke(); }
       }
       if (railTop.armN || railTop.armS || railTop.contS) {
-        const rz0 = (railTop.armN ? 0 : 12) * sz, rz1 = (isAirport ? 512 : ((railTop.armS || railTop.contS) ? TH : 64)) * sz;
-        g.fillStyle = "#efefef"; g.fillRect(2 * sx, rz0, 62 * sx, rz1 - rz0);
+        const nsRghTr = Z.getCellRailTracks ? Z.getCellRailTracks(c, r, "z") : { tracks: [16, 52], bedMax: 70 };
+        const rz0 = (railTop.armN ? 0 : 12) * sz, rz1 = (isAirport ? 512 : ((railTop.armS || railTop.contS) ? TH : nsRghTr.bedMax)) * sz;
+        g.fillStyle = "#efefef"; g.fillRect(2 * sx, rz0, (nsRghTr.bedMax - 4) * sx, rz1 - rz0);
         g.strokeStyle = "#202020"; g.lineWidth = 2.2;
-        for (const rx of [19, 49]) for (const off of [-6.5, 6.5]) { g.beginPath(); g.moveTo((rx + off) * sx, rz0); g.lineTo((rx + off) * sx, rz1); g.stroke(); }
+        for (const rx of nsRghTr.tracks) for (const off of [-6.5, 6.5]) { g.beginPath(); g.moveTo((rx + off) * sx, rz0); g.lineTo((rx + off) * sx, rz1); g.stroke(); }
       }
     }
     const rTex = new T.CanvasTexture(cv);
@@ -3936,13 +5130,71 @@
       grp.add(pMesh);
     }
 
-    // 1b. Web-AAA Animated Reflective GLSL Water Planes over All Lakes, Rivers, Harbors & Waterfronts!
+    // 1b. Next-Gen AAA Subdivided 3D Gerstner Optical Water over All Lakes, Rivers, Harbors, Oceans & Beaches!
+    const waterBoats = [];
+    let bayCar = null;
     if (sharedWaterMat) {
       if (countryLake) {
-        const wPlane = new T.Mesh(sharedGeos.plane, sharedWaterMat);
-        wPlane.scale.set(TW, 1, TH);
-        wPlane.position.set(ox + TW * 0.5, 0.8, oz + TH * 0.5);
+        const hasWaterW = Boolean(Z.getCountrysideLakeAt && Z.getCountrysideLakeAt(c - 1, r));
+        const hasWaterE = Boolean(Z.getCountrysideLakeAt && Z.getCountrysideLakeAt(c + 1, r));
+        const northDist = Z.getExactCityCellAt ? Z.getExactCityCellAt(c * TW + 640, (r - 1) * TH + 520) : null;
+        const northDistHasWater = Boolean(northDist && zones[northDist.zoneId] && Z.getDistrictWaterInfo && Z.getDistrictWaterInfo(zones[northDist.zoneId], northDist));
+        const hasWaterN = Boolean((Z.getCountrysideLakeAt && Z.getCountrysideLakeAt(c, r - 1)) || northDistHasWater);
+        const hasWaterS = Boolean(Z.getCountrysideLakeAt && Z.getCountrysideLakeAt(c, r + 1));
+        const wType = classifyChunkWaterType(regionId, zone, null, countryLake);
+        const wPlane = createSubdividedWaterMesh3D(TW, TH, 36, 28, {
+          landW: !hasWaterW,
+          landE: !hasWaterE,
+          landN: !hasWaterN,
+          landS: !hasWaterS,
+          waterType: wType
+        });
+        wPlane.position.set(ox + TW * 0.5, 1.2, oz + TH * 0.5);
         grp.add(wPlane);
+
+        // Sculpted natural coastal granite boulders along dry-land shoreline rims!
+        const rockMat = getFlatMat("#6b7280", { rough: 0.90, metal: 0.04 });
+        const rockDark = getFlatMat("#475569", { rough: 0.92 });
+        const addBoulderCluster = (bx, bz) => {
+          for (const [dx, dz, sx, sy, sz, m] of [[0, 0, 18, 9, 15, rockMat], [14, 7, 11, 6, 10, rockDark], [-11, 6, 13, 7, 12, rockMat]]) {
+            const b = new T.Mesh(sharedGeos.sphere, m);
+            b.scale.set(sx, sy, sz); b.position.set(bx + dx, sy * 0.36, bz + dz);
+            b.castShadow = true; b.receiveShadow = true; grp.add(b);
+          }
+        };
+        if (!hasWaterN && !hasWaterW) addBoulderCluster(ox + 44, oz + 44);
+        if (!hasWaterN && !hasWaterE) addBoulderCluster(ox + TW - 44, oz + 44);
+        if (!hasWaterS && !hasWaterW) addBoulderCluster(ox + 44, oz + TH - 44);
+        if (!hasWaterS && !hasWaterE) addBoulderCluster(ox + TW - 44, oz + TH - 44);
+
+        // Register 1-2 living scenic boats/sailboats gliding across open water (safely away from any highway/bridge spans!)
+        const cConnW = Z.getCellRoadConnections ? Z.getCellRoadConnections(c, r) : null;
+        const clearNorth = !cConnW || !cConnW.hasEW;
+        const clearWest = !cConnW || !cConnW.hasNS;
+        if (clearNorth) {
+          waterBoats.push({
+            kind: (c + r) % 2 === 0 ? "ferry" : "sailboat",
+            cx: ox + TW * 0.5,
+            cz: oz + 230,
+            ampX: 340,
+            ampZ: 45,
+            speed: (c + r) % 2 === 0 ? 0.00018 : 0.00024,
+            phase: (c * 1.7 + r * 2.9),
+            waterType: wType
+          });
+        }
+        if (clearWest) {
+          waterBoats.push({
+            kind: "sailboat",
+            cx: ox + 250,
+            cz: oz + 810,
+            ampX: 110,
+            ampZ: 85,
+            speed: 0.00022,
+            phase: (c * 3.1 + r * 1.3),
+            waterType: wType
+          });
+        }
       } else if (dist && zone && Z.getDistrictWaterInfo) {
         const wInfoChunk = Z.getDistrictWaterInfo(zone, dist);
         if (wInfoChunk) {
@@ -3950,17 +5202,67 @@
           const rawWz = isApWater ? 1014 : (wInfoChunk.waterZStart || 780);
           const wDepth = Math.max(0, TH - rawWz);
           if (wDepth > 12) {
-            const wPlane = new T.Mesh(sharedGeos.plane, sharedWaterMat);
-            wPlane.scale.set(TW, 1, wDepth);
-            wPlane.position.set(ox + TW * 0.5, 0.8, oz + rawWz + wDepth * 0.5);
+            const hasLakeSouth = Boolean(Z.getCountrysideLakeAt && Z.getCountrysideLakeAt(c, r + 1));
+            const wType = classifyChunkWaterType(regionId, zone, dist, null);
+            const wPlane = createSubdividedWaterMesh3D(TW, wDepth, 32, 12, {
+              landW: false,
+              landE: false,
+              landN: true,
+              landS: !hasLakeSouth && !isApWater,
+              isQuayN: !isApWater,
+              hasBridgeCenter: !isApWater,
+              waterType: wType
+            });
+            wPlane.position.set(ox + TW * 0.5, 1.15, oz + rawWz + wDepth * 0.5);
             grp.add(wPlane);
-            // Architectural Stone Riverbank Quay Wall + 3D Stone Arch Road Bridge carrying N-S Avenue traffic cleanly ABOVE the water!
+            // Architectural Stone Riverbank Quay Wall, Wet Waterline Stone, Lakeside Timber Ferry Pier & 3D Stone Arch Bridge!
             if (!isApWater) {
               const quayMat = getFlatMat(arch === "paris_haussmann" ? "#d5cebe" : "#b8b4aa", { rough: 0.78 });
+              const wetQuayMat = getFlatMat("#4a4f52", { rough: 0.24, metal: 0.12 });
               const capMat = getFlatMat("#e5e0d5", { rough: 0.72 });
-              // Left & Right Quay Wall Embankments flanking the Bridge
+              const railMat = getFlatMat("#1e293b", { metal: 0.78, rough: 0.35 });
+              // Left & Right Quay Wall Embankments + Darkened Wet Splash Line + Cast-Iron Promenade Railing!
               addBox(grp, 488, 6.5, 12, ox + 244, 3.25, oz + rawWz - 2, quayMat, true, true);
+              addBox(grp, 488, 2.6, 13.0, ox + 244, 1.3, oz + rawWz - 1.5, wetQuayMat, false, true);
+              addBox(grp, 488, 1.4, 2.2, ox + 244, 12.2, oz + rawWz - 6, railMat, false, false);
               addBox(grp, TW - 792, 6.5, 12, ox + 792 + (TW - 792) * 0.5, 3.25, oz + rawWz - 2, quayMat, true, true);
+              addBox(grp, TW - 792, 2.6, 13.0, ox + 792 + (TW - 792) * 0.5, 1.3, oz + rawWz - 1.5, wetQuayMat, false, true);
+              addBox(grp, TW - 792, 1.4, 2.2, ox + 792 + (TW - 792) * 0.5, 12.2, oz + rawWz - 6, railMat, false, false);
+              for (let rx = ox + 40; rx < ox + 470; rx += 64) addBox(grp, 1.6, 6.5, 1.6, rx, 9.0, oz + rawWz - 6, railMat, false, false);
+              for (let rx = ox + 818; rx < ox + TW - 30; rx += 64) addBox(grp, 1.6, 6.5, 1.6, rx, 9.0, oz + rawWz - 6, railMat, false, false);
+
+              // Classic Weathered Timber Ferry Pier / Lakeside Jetty (matches dry walkway lx=146..218, lz=722..810!)
+              const pierW = 68, pierD = Math.min(84, wDepth - 12);
+              if (pierD >= 36) {
+                const pierX = ox + 182;
+                const pierZ = oz + rawWz + pierD * 0.5;
+                const woodMat = getFlatMat("#855d3c", { rough: 0.84 });
+                const pilingMat = getFlatMat("#4a3321", { rough: 0.88 });
+                addBox(grp, pierW, 2.6, pierD, pierX, 5.2, pierZ, woodMat, true, true);
+                for (const pxOff of [-28, 0, 28]) {
+                  for (const pzOff of [-pierD * 0.42, 0, pierD * 0.42]) {
+                    addCylinder(grp, 2.0, 2.2, 12, pierX + pxOff, 4.0, pierZ + pzOff, pilingMat, 6);
+                  }
+                }
+                // Warm Pier Mooring Lantern on end of jetty
+                addCylinder(grp, 1.2, 1.5, 22, pierX + 26, 17, pierZ + pierD * 0.42, railMat, 6);
+                const pGlb = new T.Mesh(sharedGeos.sphere, getFlatMat("#fef08a", { emissive: "#facc15", ei: isNight ? 2.4 : 0.4 }));
+                pGlb.scale.set(5.2, 5.2, 5.2); pGlb.position.set(pierX + 26, 29, pierZ + pierD * 0.42); grp.add(pGlb);
+              }
+              // Scenic passing sailboat/ferry in wide east waterfront basin!
+              if (wDepth >= 160) {
+                waterBoats.push({
+                  kind: (c + r) % 2 === 0 ? "sailboat" : "ferry",
+                  cx: ox + 1020,
+                  cz: oz + rawWz + wDepth * 0.58,
+                  ampX: 135,
+                  ampZ: 18,
+                  speed: 0.00018,
+                  phase: c * 2.1 + r * 1.4,
+                  waterType: wType
+                });
+              }
+
               // 3D Stone Parapet River Bridge spanning N-S Avenue (x=488..792) cleanly over the animated GLSL river!
               ensurePropMaterials();
               const brDeck = new T.Mesh(sharedGeos.box, [quayMat, quayMat, hwyDeckMatNS, quayMat, quayMat, quayMat]);
@@ -4084,14 +5386,42 @@
           isNight,
           cnCityKey: cnCityKey && b.h >= 96 ? cnCityKey : null,
           tokyoVideo: isTokyoArea && b.h >= 115 && (bi === 0 || bi === 2),
-          hasDoor: Boolean(b.hasDoor && primaryDoor),
-          doorX: primaryDoor ? primaryDoor.x : undefined,
-          doorZ: primaryDoor ? primaryDoor.z : undefined,
-          doorLabel: primaryDoor ? (primaryDoor.label || primaryDoor.name) : null,
-          awningColor: (primaryDoor && primaryDoor.awning) || prof.awningColor || "#0284c7"
+          ...(() => {
+            const matchedDoor = (doors || []).find((dr) =>
+              dr && dr.x >= b.x - 18 && dr.x <= b.x + b.w + 18 &&
+              (b.isSouth ? dr.side === "south" : dr.side !== "south")
+            ) || (b.hasDoor ? primaryDoor : null);
+            return {
+              hasDoor: Boolean(matchedDoor),
+              isGunShop: Boolean(matchedDoor && matchedDoor.isGunShop),
+              doorX: matchedDoor ? matchedDoor.x : undefined,
+              doorZ: matchedDoor ? matchedDoor.z : undefined,
+              doorLabel: matchedDoor ? (matchedDoor.label || matchedDoor.name) : null,
+              awningColor: (matchedDoor && matchedDoor.awning) || prof.awningColor || "#0284c7"
+            };
+          })()
         });
         if (b.isSouth) cutaways.push(bObj);
         if (bObj && bObj.userData && bObj.userData.slideDoorRef) slideDoors.push(bObj.userData.slideDoorRef);
+      }
+
+      // Guarantee every special storefront door (Gun Shop, Restaurant, Luxury Boutique & Sports Arena) renders its 3D illuminated vestibule & sign!
+      if (!isAp && Array.isArray(doors)) {
+        for (const spDoor of doors) {
+          if (!spDoor || !(spDoor.isGunShop || spDoor.isRestaurant || spDoor.isBoutique || spDoor.isSportsVenue)) continue;
+          const alreadyBuiltSp = slideDoors.some((sd) => Math.hypot(sd.x - spDoor.x, sd.z - (spDoor.z + (spDoor.side === "south" ? -26 : 26))) < 46);
+          if (!alreadyBuiltSp) {
+            const gObj = build3DBuilding(grp, spDoor.x - 52, spDoor.z - 22, 104, 22, 62, {
+              isNight, wallMat: "concrete", roofStyle: "flat",
+              isSouth: spDoor.side === "south",
+              hasDoor: true, isGunShop: Boolean(spDoor.isGunShop),
+              doorX: spDoor.x, doorZ: spDoor.z,
+              doorLabel: spDoor.label || "SHOP",
+              awningColor: spDoor.awning || "#b45309"
+            });
+            if (gObj && gObj.userData && gObj.userData.slideDoorRef) slideDoors.push(gObj.userData.slideDoorRef);
+          }
+        }
       }
 
       if (isAp) {
@@ -4137,8 +5467,8 @@
         // Realistic Curb-Planted Botanical Avenue Trees (Sakura in Japan, Olive/Linden in Europe, Forest in North America!) + Authentic Local Transit Shelter!
         const treeVar = isTokyoArea ? "sakura" : (arch === "nordic_europe" || arch === "north_american_metro") ? "forest" : ((c + r) % 5 === 0 ? "autumn" : "olive");
         const treeXs = (arch === "paris_haussmann" || arch === "mediterranean_eixample" || arch === "swiss_alpine")
-          ? [ox + 102, ox + 432, ox + 868, ox + 1180]
-          : [ox + 115, ox + 1165];
+          ? [ox + 102, ox + 432, ox + 868, ox + 1222]
+          : [ox + 115, ox + 1222];
         for (const tx of treeXs) build3DTree(grp, tx, oz + 300, prof.treeKind === "pine", 0.95, treeVar);
         if (arch === "mediterranean_eixample" || arch === "paris_haussmann" || arch === "swiss_alpine") {
           for (const sxT of [ox + 108, ox + 422, ox + 860, ox + 1175]) {
@@ -4155,21 +5485,59 @@
             bulb.scale.set(10, 10, 10); bulb.position.set(lx, 70, oz + 308); grp.add(bulb);
           }
         }
-        // LIVE 3D Traffic Signal Poles on SAFE DRY SIDEWALK CORNERS (NEVER inside tram tracks or bus lanes!) with Overhead Cantilever Signal Arm!
-        for (const [tx, tz, axis, armDx, armDz] of [
-          [ox + 452, oz + 300, "ew", 36, 0],
-          [ox + 832, oz + 706, "ns", 0, -34]
-        ]) {
-          addCylinder(grp, 2.4, 3.4, 92, tx, 46, tz, getFlatMat("#1e293b", { metal: 0.65 }), 6);
-          if (armDx !== 0) addBox(grp, Math.abs(armDx), 2.8, 2.8, tx + armDx * 0.5, 90, tz, getFlatMat("#334155", { metal: 0.7 }), false, false);
-          if (armDz !== 0) addBox(grp, 2.8, 2.8, Math.abs(armDz), tx, 90, tz + armDz * 0.5, getFlatMat("#334155", { metal: 0.7 }), false, false);
-          const hx = tx + armDx * 0.75, hz = tz + armDz * 0.75;
-          addBox(grp, 9, 24, 9, hx, 78, hz, getFlatMat("#0f172a", { metal: 0.45 }), false, false);
-          const ledR = addBox(grp, 5.2, 5.2, 10.4, hx, 84, hz, getFlatMat("#ef4444", { emissive: "#ef4444", ei: 1.5 }), false, false);
-          const ledY = addBox(grp, 5.2, 5.2, 10.4, hx, 78, hz, getFlatMat("#facc15", { emissive: "#facc15", ei: 0.2 }), false, false);
-          const ledG = addBox(grp, 5.2, 5.2, 10.4, hx, 72, hz, getFlatMat("#22c55e", { emissive: "#22c55e", ei: 1.5 }), false, false);
+        // LIVE 4-CORNER REAL-WORLD 3D CANTILEVERED TRAFFIC SIGNAL GANTRIES (Curb-Anchored OUTSIDE Every Road Width Tier + High Clearance Above Chase Cam!)
+        const isLHTSig = Boolean(Z.isLeftHandTrafficRegion && Z.isLeftHandTrafficRegion(regionId));
+        const legSig = Z.getLegalCarLanes ? Z.getLegalCarLanes(regionId) : { carE: 620, carW: 552, carS: 684, carN: 746 };
+        const rwSig = Z.getLocalRoadWidthSpec ? Z.getLocalRoadWidthSpec(regionId, zone) : { ewZ0: 334, ewZ1: 672, nsX0: 488, nsX1: 792 };
+        const sigNorthZ = oz + Math.max(276, (rwSig.ewZ0 ?? 334) - 8);
+        const sigSouthZ = oz + Math.min(726, (rwSig.ewZ1 ?? 672) + 8);
+        const sigWestX = ox + Math.max(430, (rwSig.nsX0 ?? 488) - 10);
+        const sigEastX = ox + Math.min(846, (rwSig.nsX1 ?? 792) + 10);
+        const mastH = 88;
+        const headY = 72;
+        const poleMatSig = getFlatMat("#1e293b", { metal: 0.68, rough: 0.32 });
+        const armMatSig = getFlatMat("#334155", { metal: 0.72, rough: 0.28 });
+        const housingMatSig = getFlatMat("#090d16", { metal: 0.42, rough: 0.45 });
+        const addSignalHead = (hx, hy, hz, axis) => {
+          const isEW = axis === "ew";
+          addBox(grp, isEW ? 9.5 : 10.5, 25, isEW ? 10.5 : 9.5, hx, hy, hz, housingMatSig, false, false);
+          for (const vy of [hy + 8.5, hy + 2.5, hy - 3.5]) {
+            addBox(grp, isEW ? 12.2 : 8.2, 1.4, isEW ? 8.2 : 12.2, hx, vy, hz, poleMatSig, false, false);
+          }
+          const lx = isEW ? 11.4 : 5.8;
+          const lz = isEW ? 5.8 : 11.4;
+          const ledR = addBox(grp, lx, 5.4, lz, hx, hy + 6.4, hz, getFlatMat("#ef4444", { emissive: "#ef4444", ei: 2.2 }), false, false);
+          const ledY = addBox(grp, lx, 5.4, lz, hx, hy, hz, getFlatMat("#facc15", { emissive: "#facc15", ei: 0.2 }), false, false);
+          const ledG = addBox(grp, lx, 5.4, lz, hx, hy - 6.4, hz, getFlatMat("#22c55e", { emissive: "#22c55e", ei: 2.2 }), false, false);
           signals.push({ col: c, row: r, axis, ledR, ledY, ledG });
-        }
+        };
+
+        // 1. West Approach EW Stop Bar (x = 492): Pole on South Curb + Overhead Cantilever Directly Above Eastbound Lane!
+        addCylinder(grp, 2.2, 3.2, mastH, ox + 492, mastH * 0.5, sigSouthZ, poleMatSig, 6);
+        const ewWHeadZ = oz + legSig.carE;
+        addBox(grp, 3.0, 3.0, Math.abs(sigSouthZ - ewWHeadZ) + 8, ox + 492, mastH - 1, (sigSouthZ + ewWHeadZ) * 0.5, armMatSig, false, false);
+        addSignalHead(ox + 492, headY, ewWHeadZ, "ew");
+        addSignalHead(ox + 492, 34, sigSouthZ - 3, "ew");
+
+        // 2. East Approach EW Stop Bar (x = 838): Twin Curb Masts + High Overhead Span Directly Above Westbound Lane!
+        addCylinder(grp, 2.2, 3.2, mastH, ox + 838, mastH * 0.5, sigNorthZ, poleMatSig, 6);
+        addCylinder(grp, 2.2, 3.2, mastH, ox + 838, mastH * 0.5, sigSouthZ, poleMatSig, 6);
+        addBox(grp, 3.0, 3.0, (sigSouthZ - sigNorthZ) + 4, ox + 838, mastH - 1, (sigNorthZ + sigSouthZ) * 0.5, armMatSig, false, false);
+        addSignalHead(ox + 838, headY, oz + legSig.carW, "ew");
+        addSignalHead(ox + 838, 34, isLHTSig ? sigSouthZ - 3 : sigNorthZ + 3, "ew");
+
+        // 3. North Approach NS Stop Bar (z = 276): Twin Curb Masts + High Overhead Span Directly Above Southbound Lane!
+        addCylinder(grp, 2.2, 3.2, mastH, sigWestX, mastH * 0.5, oz + 276, poleMatSig, 6);
+        addCylinder(grp, 2.2, 3.2, mastH, sigEastX, mastH * 0.5, oz + 276, poleMatSig, 6);
+        addBox(grp, (sigEastX - sigWestX) + 4, 3.0, 3.0, (sigWestX + sigEastX) * 0.5, mastH - 1, oz + 276, armMatSig, false, false);
+        addSignalHead(ox + legSig.carS, headY, oz + 276, "ns");
+
+        // 4. South Approach NS Stop Bar (z = 720): Pole on East Curb + Overhead Cantilever Directly Above Northbound Lane!
+        addCylinder(grp, 2.2, 3.2, mastH, sigEastX, mastH * 0.5, oz + 720, poleMatSig, 6);
+        const nsSHeadX = ox + legSig.carN;
+        addBox(grp, Math.abs(sigEastX - nsSHeadX) + 8, 3.0, 3.0, (sigEastX + nsSHeadX) * 0.5, mastH - 1, oz + 720, armMatSig, false, false);
+        addSignalHead(nsSHeadX, headY, oz + 720, "ns");
+        addSignalHead(sigEastX - 3, 34, oz + 720, "ns");
         const isSwissReg = (Z.getOpenWorldRegion ? Z.getOpenWorldRegion() : "switzerland") === "switzerland";
         if (isSwissReg && !(Z.isPedestrianTramBoulevard && Z.isPedestrianTramBoulevard(zone))) {
           // Compact Sculpted Swiss Kreisel Centerpiece (R=13.5 granite curb leaves 9px+ clean asphalt orbit lane around island so cars NEVER touch curb!)
@@ -4189,6 +5557,72 @@
           signDisc.scale.set(8.6, 2.2, 8.6); signDisc.rotation.x = Math.PI * 0.5;
           signDisc.position.set(ox + 716, 25.5, oz + 586); grp.add(signDisc);
         }
+      }
+      // 3D Regional Bike-Share + E-Scooter Rental Dock & Mobility / Car-Sharing Bay on EVERY City District & Airport Landside Boulevard!
+      const rentMeta = Z.getOpenWorldRegionMeta ? Z.getOpenWorldRegionMeta(dist.cx, dist.cz) : null;
+      const bikeShareCfg = (rentMeta && rentMeta.bikeShare) || { brand: "PUBLIBIKE", kioskCol: "#0369a1", topCol: "#dc2626", bikeCols: ["#0ea5e9", "#0ea5e9", "#14b8a6"] };
+      const carShareCfg = (rentMeta && rentMeta.carShare) || { brand: "MOBILITY", topCol: "#ef4444", wallCol: "#dc2626", darkCol: "#991b1b" };
+      const dkX = ox + (Z.OPEN_WORLD_PUBLIBIKE_OX || 372);
+      const dkZ = oz + (Z.OPEN_WORLD_PUBLIBIKE_OZ || 290);
+      build3DBikeScooterDock(grp, dkX, dkZ, bikeShareCfg, isNight);
+      if (!(Z.isPedestrianTramBoulevard && Z.isPedestrianTramBoulevard(zone))) {
+        const isShAirBay = Boolean(dist.subDistrict && dist.subDistrict.isAirport);
+        const mbX = ox + (isShAirBay ? 1090 : (Z.OPEN_WORLD_MOBILITY_OX || 1142));
+        const mbZ = oz + (Z.OPEN_WORLD_MOBILITY_OZ || 294);
+        const bayPlateInfo = resolveLocalPlateInfo(mbX, mbZ, zone, Z, true);
+        const bayCarMesh = build3DMobilityCarBay(grp, mbX, mbZ, carShareCfg, bayPlateInfo, isNight, Z);
+        if (bayCarMesh) bayCar = { cellKey: `${c}_${r}`, mesh: bayCarMesh };
+      }
+
+      // Authentic Eye-Level City Entrance Signs (Ortstafel) & Intersection Directional Guideposts (Wegweiser + Street Names!)
+      const signInfo = Z.getCellRoadSignageInfo ? Z.getCellRoadSignageInfo(c, r, zones) : null;
+      if (signInfo && signInfo.cityHere) {
+        const ortMat = getCityEntrySignMaterial({
+          name: signInfo.cityHere.name,
+          code: signInfo.cityHere.code,
+          entryStyle: signInfo.entryStyle
+        }, isNight);
+        const dConn = Z.getCellRoadConnections ? Z.getCellRoadConnections(c, r) : null;
+        // City Welcome Ortstafel cleanly on incoming curb sides (readable head-on in 1st-Person Cockpit & 3rd-Person!)
+        if (!dConn || dConn.connW) addRoadsideSign3D(grp, ox + 66, 0, oz + 706, 44, 16, "W", ortMat, 22);
+        if (!dConn || dConn.connE) addRoadsideSign3D(grp, ox + TW - 66, 0, oz + 286, 44, 16, "E", ortMat, 22);
+        if (!dConn || dConn.connN) addRoadsideSign3D(grp, ox + 448, 0, oz + 84, 44, 16, "N", ortMat, 22);
+        if (!dConn || dConn.connS) addRoadsideSign3D(grp, ox + 834, 0, oz + TH - 84, 44, 16, "S", ortMat, 22);
+
+        // Eye-Level Intersection Directional Guideposts (Street Name + Arrows to Neighboring Cities & Highway On-Ramps!)
+        const nb = signInfo.neighbors;
+        const ewStreet = (signInfo.streets && signInfo.streets.ew) || signInfo.cityHere.name;
+        const nsStreet = (signInfo.streets && signInfo.streets.ns) || signInfo.cityHere.name;
+        const mkRow = (arrow, n) => ({
+          arrow,
+          label: n && n.isHighway && n.hwyCode ? `${n.hwyCode} • ${n.label || ""}` : ((n && n.label) || "Zentrum"),
+          isHwy: Boolean(n && n.isHighway)
+        });
+        const guideEWMat = getStreetGuideSignMaterial({
+          street: ewStreet,
+          hwyStyle: signInfo.hwyStyle,
+          rows: [mkRow("↑", nb.E), mkRow("←", nb.N), mkRow("→", nb.S)]
+        }, isNight);
+        const guideWMat = getStreetGuideSignMaterial({
+          street: ewStreet,
+          hwyStyle: signInfo.hwyStyle,
+          rows: [mkRow("↑", nb.W), mkRow("→", nb.N), mkRow("←", nb.S)]
+        }, isNight);
+        const guideNSMat = getStreetGuideSignMaterial({
+          street: nsStreet,
+          hwyStyle: signInfo.hwyStyle,
+          rows: [mkRow("↑", nb.N), mkRow("←", nb.W), mkRow("→", nb.E)]
+        }, isNight);
+        const guideSMat = getStreetGuideSignMaterial({
+          street: nsStreet,
+          hwyStyle: signInfo.hwyStyle,
+          rows: [mkRow("↑", nb.S), mkRow("→", nb.W), mkRow("←", nb.E)]
+        }, isNight);
+        // Mounted cleanly on dry sidewalk corners (clear of both narrow EU avenues & wide 8-lane US/Chinese boulevards!)
+        addRoadsideSign3D(grp, ox + 424, 0, oz + 718, 46, 20, "W", guideEWMat, 21);
+        addRoadsideSign3D(grp, ox + 846, 0, oz + 276, 46, 20, "E", guideWMat, 21);
+        addRoadsideSign3D(grp, ox + 844, 0, oz + 720, 46, 20, "S", guideNSMat, 21);
+        addRoadsideSign3D(grp, ox + 426, 0, oz + 276, 46, 20, "N", guideSMat, 21);
       }
     } else if (airfieldExp) {
       // === FULL 3D AIRPORT AIRFIELD EXPANSION CELL (MIDFIELD SATELLITE TERMINAL, AVIATION HANGAR, 2 REMOTE WIDEBODY JETS & LIVE RUNWAY!) ===
@@ -4297,11 +5731,18 @@
       const barrierMat = getFlatMat("#e2e8f0", { rough: 0.65 });
       const trimStripe = getFlatMat("#facc15", { rough: 0.45 });
       const deckThick = 11;
-      // Exact corridor geometry synced 1:1 with LANE_EW (bus 372..398, tram 442..494, car 552..620) & LANE_NS (bus 521..547, tram 588..632, car 684..746)!
-      const ewWidth = 338;
-      const nsWidth = 308;
-      const ewMidZ = oz + 503;
-      const nsMidX = ox + 638;
+      // Exact corridor geometry synced 1:1 with getLocalRoadWidthSpec(regionId) so US/CN (436x388), INTL (380x352) & EU (338x308) decks match physics parapets to the exact pixel!
+      const rwVia = Z.getLocalRoadWidthSpec ? Z.getLocalRoadWidthSpec(regionId) : { viaEwZ0: 334, viaEwZ1: 672, viaNsX0: 484, viaNsX1: 792 };
+      const viaEwZ0 = rwVia.viaEwZ0 ?? 334;
+      const viaEwZ1 = rwVia.viaEwZ1 ?? 672;
+      const viaNsX0 = rwVia.viaNsX0 ?? 484;
+      const viaNsX1 = rwVia.viaNsX1 ?? 792;
+      const ewWidth = viaEwZ1 - viaEwZ0;
+      const nsWidth = viaNsX1 - viaNsX0;
+      const ewMidZ = oz + (viaEwZ0 + viaEwZ1) * 0.5;
+      const nsMidX = ox + (viaNsX0 + viaNsX1) * 0.5;
+      const ewMedianLocalZ = (oz + 586) - ewMidZ;
+      const nsMedianLocalX = (ox + 715) - nsMidX;
       const isSwissReg = regionId === "switzerland";
       const darkAsph = getFlatMat("#222934", { rough: 0.84, metal: 0.05 });
 
@@ -4319,6 +5760,7 @@
         const deck = new T.Mesh(sharedGeos.box, mats);
         const skipNegBarrier = Boolean(opts.skipNegBarrier);
         const skipPosBarrier = Boolean(opts.skipPosBarrier);
+        const isSlopedRamp = Math.abs(dy) > 2;
         if (axis === "x") {
           deck.scale.set(hyp + 2, deckThick, width);
           segGrp.position.set(midA, midY, fixedCoord);
@@ -4328,6 +5770,11 @@
             addBox(segGrp, hyp + 2, 11, 7, 0, deckThick * 0.5 + 5.5, side * (width * 0.5 - 3.5), barrierMat, true, true);
             addBox(segGrp, hyp + 2, 2.2, 4, 0, deckThick * 0.5 + 11.6, side * (width * 0.5 - 3.5), trimStripe, false, false);
           }
+          // Physical 3D Concrete Center Jersey Median Divider (Leitplanke) on flat straight highway decks ONLY (never blocks sloped ramp mouths or T-junction turns!)
+          if (!opts.skipCenterMedian && !isSlopedRamp && span >= 120) {
+            addBox(segGrp, hyp - 28, 7.5, 4.4, 0, deckThick * 0.5 + 3.8, ewMedianLocalZ, barrierMat, true, true);
+            addBox(segGrp, hyp - 28, 1.4, 2.2, 0, deckThick * 0.5 + 8.0, ewMedianLocalZ, getFlatMat("#dc2626", { emissive: isNight ? "#ef4444" : null, ei: 0.45 }), false, false);
+          }
         } else {
           deck.scale.set(width, deckThick, hyp + 2);
           segGrp.position.set(fixedCoord, midY, midA);
@@ -4336,6 +5783,10 @@
             if ((side < 0 && skipNegBarrier) || (side > 0 && skipPosBarrier)) continue;
             addBox(segGrp, 7, 11, hyp + 2, side * (width * 0.5 - 3.5), deckThick * 0.5 + 5.5, 0, barrierMat, true, true);
             addBox(segGrp, 4, 2.2, hyp + 2, side * (width * 0.5 - 3.5), deckThick * 0.5 + 11.6, 0, trimStripe, false, false);
+          }
+          if (!opts.skipCenterMedian && !isSlopedRamp && span >= 120) {
+            addBox(segGrp, 4.4, 7.5, hyp - 28, nsMedianLocalX, deckThick * 0.5 + 3.8, 0, barrierMat, true, true);
+            addBox(segGrp, 2.2, 1.4, hyp - 28, nsMedianLocalX, deckThick * 0.5 + 8.0, 0, getFlatMat("#dc2626", { emissive: isNight ? "#ef4444" : null, ei: 0.45 }), false, false);
           }
         }
         deck.castShadow = true;
@@ -4362,19 +5813,213 @@
         }
       };
 
+      const hwSignInfo = Z.getCellRoadSignageInfo ? Z.getCellRoadSignageInfo(c, r, zones) : null;
+      const hwStyleCell = (hwSignInfo && hwSignInfo.hwyStyle) || { bg: isSwissReg ? "#15803d" : "#1d4ed8", border: "#ffffff", text: "#ffffff", shieldBg: "#dc2626", shieldText: "#ffffff", kind: isSwissReg ? "ch" : "de" };
+      const exitWordCell = (hwSignInfo && hwSignInfo.exitWord) || (isSwissReg ? "Ausfahrt" : "EXIT");
+      const nbHw = (hwSignInfo && hwSignInfo.neighbors) || {};
+      const isImpCell = Boolean(hwSignInfo && hwSignInfo.entryStyle && hwSignInfo.entryStyle.isImperial);
+      const citySpdLim = (hwSignInfo && hwSignInfo.entryStyle && hwSignInfo.entryStyle.speedLimit) || 50;
+
+      // Double-Sided Authentic Overhead Highway Gantry Portal (High Clearance Strictly Above 3rd-Person Chase Cam, Posts Outside Parapets!)
       const addHighwayGantry = (gx, gz, baseY, width, axis) => {
-        const postH = 68;
-        const signCol = isSwissReg ? "#15803d" : "#1d4ed8";
+        const postH = 112;
+        const boardW = Math.min(230, width - 40);
+        const boardH = 38;
+        const boardY = baseY + postH - 14;
         const steel = getFlatMat("#94a3b8", { metal: 0.65, rough: 0.3 });
+        const hwObj = axis === "x"
+          ? ((hwSignInfo && (hwSignInfo.hwyEW || hwSignInfo.hwyNS)) || { code: isSwissReg ? "A1" : "HWY" })
+          : ((hwSignInfo && (hwSignInfo.hwyNS || hwSignInfo.hwyEW)) || { code: isSwissReg ? "A2" : "HWY" });
+        const hCode = hwObj.code || (isSwissReg ? "A1" : "HWY");
+
         if (axis === "x") {
-          for (const s of [-1, 1]) addBox(grp, 6, postH, 6, gx, baseY + postH * 0.5, gz + s * (width * 0.5 + 4), steel);
-          addBox(grp, 6, 8, width + 14, gx, baseY + postH, gz, steel);
-          addBox(grp, 4, 24, 118, gx + 4, baseY + postH - 4, gz + 38, getFlatMat(signCol, { emissive: isNight ? signCol : null, ei: 0.45 }));
+          for (const s of [-1, 1]) addBox(grp, 6, postH, 6, gx, baseY + postH * 0.5, gz + s * (width * 0.5 + 5.5), steel);
+          // Steel crossbeam (thickness 4.4 -> +-2.2) sits cleanly BEHIND the bolted double-sided sign faces (+-3.4)!
+          addBox(grp, 4.4, 6.5, width + 17, gx, baseY + postH - 2, gz, steel);
+          addBox(grp, 5.4, boardH + 2, boardW + 2, gx, boardY, gz, steel, true, false);
+          // Front face facing West (-X): seen by Eastbound drivers (+X) heading toward nbHw.E!
+          const eastMat = getHighwayGantrySignMaterial({
+            hwyStyle: hwStyleCell, code: hCode,
+            dest: (nbHw.E && nbHw.E.label) || hwObj.destEW || "CITY",
+            exitWord: exitWordCell,
+            exitDest: conn && conn.rampE ? ((nbHw.E && nbHw.E.label) || "CITY") : "",
+            distTxt: nbHw.E && nbHw.E.distKm ? (isImpCell ? `${Math.max(1, Math.round(nbHw.E.distKm * 0.62))} MI` : `${nbHw.E.distKm} km`) : "",
+            isImperial: isImpCell
+          }, isNight);
+          const fE = new T.Mesh(new T.PlaneGeometry(boardW, boardH), eastMat);
+          fE._chunkOwnedGeo = true;
+          fE.position.set(gx - 3.4, boardY, gz);
+          fE.rotation.y = -Math.PI * 0.5;
+          // Back face facing East (+X): seen by Westbound drivers (-X) heading toward nbHw.W!
+          const westMat = getHighwayGantrySignMaterial({
+            hwyStyle: hwStyleCell, code: hCode,
+            dest: (nbHw.W && nbHw.W.label) || hwObj.destEW || "CITY",
+            exitWord: exitWordCell,
+            exitDest: conn && conn.rampW ? ((nbHw.W && nbHw.W.label) || "CITY") : "",
+            distTxt: nbHw.W && nbHw.W.distKm ? (isImpCell ? `${Math.max(1, Math.round(nbHw.W.distKm * 0.62))} MI` : `${nbHw.W.distKm} km`) : "",
+            isImperial: isImpCell
+          }, isNight);
+          const fW = new T.Mesh(new T.PlaneGeometry(boardW, boardH), westMat);
+          fW._chunkOwnedGeo = true;
+          fW.position.set(gx + 3.4, boardY, gz);
+          fW.rotation.y = Math.PI * 0.5;
+          grp.add(fE, fW);
         } else {
-          for (const s of [-1, 1]) addBox(grp, 6, postH, 6, gx + s * (width * 0.5 + 4), baseY + postH * 0.5, gz, steel);
-          addBox(grp, width + 14, 8, 6, gx, baseY + postH, gz, steel);
-          addBox(grp, 118, 24, 4, gx + 36, baseY + postH - 4, gz + 4, getFlatMat(signCol, { emissive: isNight ? signCol : null, ei: 0.45 }));
+          for (const s of [-1, 1]) addBox(grp, 6, postH, 6, gx + s * (width * 0.5 + 5.5), baseY + postH * 0.5, gz, steel);
+          // Steel crossbeam (thickness 4.4 -> +-2.2) sits cleanly BEHIND the bolted double-sided sign faces (+-3.4)!
+          addBox(grp, width + 17, 6.5, 4.4, gx, baseY + postH - 2, gz, steel);
+          addBox(grp, boardW + 2, boardH + 2, 5.4, gx, boardY, gz, steel, true, false);
+          // Face pointing North (-Z): seen by Southbound drivers (+Z) heading toward nbHw.S!
+          const southMat = getHighwayGantrySignMaterial({
+            hwyStyle: hwStyleCell, code: hCode,
+            dest: (nbHw.S && nbHw.S.label) || hwObj.destNS || "CITY",
+            exitWord: exitWordCell,
+            exitDest: conn && conn.rampS ? ((nbHw.S && nbHw.S.label) || "CITY") : "",
+            distTxt: nbHw.S && nbHw.S.distKm ? (isImpCell ? `${Math.max(1, Math.round(nbHw.S.distKm * 0.62))} MI` : `${nbHw.S.distKm} km`) : "",
+            isImperial: isImpCell
+          }, isNight);
+          const fS = new T.Mesh(new T.PlaneGeometry(boardW, boardH), southMat);
+          fS._chunkOwnedGeo = true;
+          fS.position.set(gx, boardY, gz - 3.4);
+          fS.rotation.y = Math.PI;
+          // Face pointing South (+Z): seen by Northbound drivers (-Z) heading toward nbHw.N!
+          const northMat = getHighwayGantrySignMaterial({
+            hwyStyle: hwStyleCell, code: hCode,
+            dest: (nbHw.N && nbHw.N.label) || hwObj.destNS || "CITY",
+            exitWord: exitWordCell,
+            exitDest: conn && conn.rampN ? ((nbHw.N && nbHw.N.label) || "CITY") : "",
+            distTxt: nbHw.N && nbHw.N.distKm ? (isImpCell ? `${Math.max(1, Math.round(nbHw.N.distKm * 0.62))} MI` : `${nbHw.N.distKm} km`) : "",
+            isImperial: isImpCell
+          }, isNight);
+          const fN = new T.Mesh(new T.PlaneGeometry(boardW, boardH), northMat);
+          fN._chunkOwnedGeo = true;
+          fN.position.set(gx, boardY, gz + 3.4);
+          grp.add(fS, fN);
         }
+      };
+
+      // Unmistakable Real-World Highway ENTRANCE & EXIT Portals (Overhead ON-RAMP / OFF-RAMP Archways, Green Lane Open Chevrons, Red Do-Not-Enter Wrong-Way Signs & Yellow-Black Gore Crash Cushions!)
+      const addRampExitSigns = () => {
+        if (!conn) return;
+        const exW = 58, exH = 24;
+        const hwEWObj = (hwSignInfo && (hwSignInfo.hwyEW || hwSignInfo.hwyNS)) || { code: isSwissReg ? "A1" : "HWY" };
+        const hwNSObj = (hwSignInfo && (hwSignInfo.hwyNS || hwSignInfo.hwyEW)) || { code: isSwissReg ? "A2" : "HWY" };
+        const isLHTRamp = Boolean(Z.isLeftHandTrafficRegion && Z.isLeftHandTrafficRegion(regionId));
+        const legR = Z.getLegalCarLanes ? Z.getLegalCarLanes(regionId) : { carE: 620, carW: 552, carS: 684, carN: 746 };
+        const entWord = /Ausfahrt/i.test(exitWordCell) ? "EINFAHRT" : /Sortie/i.test(exitWordCell) ? "ENTRÉE" : /Uscita/i.test(exitWordCell) ? "ENTRATA" : /出口/.test(exitWordCell) ? "高速入口" : /출구/.test(exitWordCell) ? "진입로" : "ENTRANCE";
+        const steelPortal = getFlatMat("#94a3b8", { metal: 0.68, rough: 0.28 });
+        const goreYellow = getFlatMat("#facc15", { rough: 0.42, emissive: isNight ? "#eab308" : null, ei: 0.35 });
+        const goreBlack = getFlatMat("#0f172a", { rough: 0.65 });
+        const greenArrowMat = getFlatMat("#22c55e", { emissive: "#4ade80", ei: 2.2 });
+        const noEntryMat = getStoreSignMaterial("⛔ NO ENTRY", "#dc2626", "#ffffff");
+        const onRampBadgeMat = getStoreSignMaterial(`▼ ${entWord}`, "#15803d", "#ffffff");
+
+        const addRampPortalArch = (axis, px, pz, spanW, enterMat, exitMat, onLaneCoord, offLaneCoord, goreCoord, enterFaceSign) => {
+          // Tall ramp portal arch (sign bottom y=111) so Chase Cam climbing the y=0->44 sloped ramp NEVER clips the back of the overhead green sign!
+          const postH = 144;
+          const bW = Math.min(220, spanW - 44);
+          const bH = 34;
+          const bY = postH - 16;
+          if (axis === "x") {
+            // Spanning across Z at fixed X = px — posts anchored strictly outside the concrete parapets, high clearance above Chase Cam!
+            for (const s of [-1, 1]) addBox(grp, 5.5, postH, 5.5, px, postH * 0.5, pz + s * (spanW * 0.5 + 5.5), steelPortal);
+            addBox(grp, 4.2, 6.0, spanW + 17, px, postH - 2, pz, steelPortal);
+            addBox(grp, 5.0, bH + 2, bW + 2, px, bY, pz, steelPortal, true, false);
+            // Facing incoming city drivers entering the highway
+            const fEnt = new T.Mesh(new T.PlaneGeometry(bW, bH), enterMat);
+            fEnt._chunkOwnedGeo = true;
+            fEnt.position.set(px - enterFaceSign * 3.2, bY, pz);
+            fEnt.rotation.y = enterFaceSign > 0 ? -Math.PI * 0.5 : Math.PI * 0.5;
+            // Facing highway drivers exiting into the city
+            const fExt = new T.Mesh(new T.PlaneGeometry(bW, bH), exitMat);
+            fExt._chunkOwnedGeo = true;
+            fExt.position.set(px + enterFaceSign * 3.2, bY, pz);
+            fExt.rotation.y = enterFaceSign > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
+            // Overhead Green ON-RAMP Lane Indicator directly above the legal entrance lane + Red NO ENTRY above opposing off-ramp lane (y=62..54, well above cars & Chase Cam!)
+            const onSign = new T.Mesh(new T.PlaneGeometry(46, 12), onRampBadgeMat);
+            onSign._chunkOwnedGeo = true;
+            onSign.position.set(px - enterFaceSign * 3.2, bY - bH * 0.5 - 8, onLaneCoord);
+            onSign.rotation.y = fEnt.rotation.y;
+            addBox(grp, 4.2, 4.2, 7.5, px - enterFaceSign * 2.0, bY - bH * 0.5 - 16, onLaneCoord, greenArrowMat, false, false);
+            const noSign = new T.Mesh(new T.PlaneGeometry(46, 12), noEntryMat);
+            noSign._chunkOwnedGeo = true;
+            noSign.position.set(px - enterFaceSign * 3.2, bY - bH * 0.5 - 8, offLaneCoord);
+            noSign.rotation.y = fEnt.rotation.y;
+            grp.add(fEnt, fExt, onSign, noSign);
+            // Low-Profile Yellow-Black Striped Crash-Cushion Gore Nose dividing ON-RAMP vs OFF-RAMP cleanly at median centerline!
+            addBox(grp, 22, 6.8, 5.4, px + enterFaceSign * 14, 3.4, goreCoord, goreYellow, true, true);
+            addBox(grp, 9, 7.0, 5.8, px + enterFaceSign * 8, 3.5, goreCoord, goreBlack, false, false);
+            addBox(grp, 5, 7.0, 5.8, px + enterFaceSign * 21, 3.5, goreCoord, goreBlack, false, false);
+          } else {
+            // Spanning across X at fixed Z = pz
+            for (const s of [-1, 1]) addBox(grp, 5.5, postH, 5.5, px + s * (spanW * 0.5 + 5.5), postH * 0.5, pz, steelPortal);
+            addBox(grp, spanW + 17, 6.0, 4.2, px, postH - 2, pz, steelPortal);
+            addBox(grp, bW + 2, bH + 2, 5.0, px, bY, pz, steelPortal, true, false);
+            const fEnt = new T.Mesh(new T.PlaneGeometry(bW, bH), enterMat);
+            fEnt._chunkOwnedGeo = true;
+            fEnt.position.set(px, bY, pz - enterFaceSign * 3.2);
+            fEnt.rotation.y = enterFaceSign > 0 ? Math.PI : 0;
+            const fExt = new T.Mesh(new T.PlaneGeometry(bW, bH), exitMat);
+            fExt._chunkOwnedGeo = true;
+            fExt.position.set(px, bY, pz + enterFaceSign * 3.2);
+            fExt.rotation.y = enterFaceSign > 0 ? 0 : Math.PI;
+            const onSign = new T.Mesh(new T.PlaneGeometry(46, 12), onRampBadgeMat);
+            onSign._chunkOwnedGeo = true;
+            onSign.position.set(onLaneCoord, bY - bH * 0.5 - 8, pz - enterFaceSign * 3.2);
+            onSign.rotation.y = fEnt.rotation.y;
+            addBox(grp, 7.5, 4.2, 4.2, onLaneCoord, bY - bH * 0.5 - 16, pz - enterFaceSign * 2.0, greenArrowMat, false, false);
+            const noSign = new T.Mesh(new T.PlaneGeometry(46, 12), noEntryMat);
+            noSign._chunkOwnedGeo = true;
+            noSign.position.set(offLaneCoord, bY - bH * 0.5 - 8, pz - enterFaceSign * 3.2);
+            noSign.rotation.y = fEnt.rotation.y;
+            grp.add(fEnt, fExt, onSign, noSign);
+            addBox(grp, 5.4, 6.8, 22, goreCoord, 3.4, pz + enterFaceSign * 14, goreYellow, true, true);
+            addBox(grp, 5.8, 7.0, 9, goreCoord, 3.5, pz + enterFaceSign * 8, goreBlack, false, false);
+            addBox(grp, 5.8, 7.0, 5, goreCoord, 3.5, pz + enterFaceSign * 21, goreBlack, false, false);
+          }
+        };
+
+        if (conn.rampW) {
+          const entW = getHighwayGantrySignMaterial({
+            hwyStyle: hwStyleCell, code: hwEWObj.code || "A1",
+            dest: `${entWord} ▶ ${(nbHw.E && nbHw.E.label) || hwEWObj.destEW || "EXPRESSWAY"}`,
+            distTxt: isImpCell ? `${hwEWObj.speedMph || 65} MPH` : `${hwEWObj.speedKmh || 120} km/h`
+          }, isNight);
+          const extW = getExitRampSignMaterial({ hwyStyle: hwStyleCell, exitWord: exitWordCell, dest: (nbHw.W && nbHw.W.label) || "CITY", speedLimit: citySpdLim, isImperial: isImpCell }, isNight);
+          addRampPortalArch("x", ox + 22, ewMidZ, ewWidth, entW, extW, oz + legR.carE, oz + legR.carW, oz + 586, 1);
+          addRoadsideSign3D(grp, ox + rampLen + 26, deckH, ewMidZ - ewWidth * 0.5 + 8, exW, exH, "E", extW, 18);
+        }
+        if (conn.rampE) {
+          const entE = getHighwayGantrySignMaterial({
+            hwyStyle: hwStyleCell, code: hwEWObj.code || "A1",
+            dest: `${entWord} ▶ ${(nbHw.W && nbHw.W.label) || hwEWObj.destEW || "EXPRESSWAY"}`,
+            distTxt: isImpCell ? `${hwEWObj.speedMph || 65} MPH` : `${hwEWObj.speedKmh || 120} km/h`
+          }, isNight);
+          const extE = getExitRampSignMaterial({ hwyStyle: hwStyleCell, exitWord: exitWordCell, dest: (nbHw.E && nbHw.E.label) || "CITY", speedLimit: citySpdLim, isImperial: isImpCell }, isNight);
+          addRampPortalArch("x", ox + TW - 22, ewMidZ, ewWidth, entE, extE, oz + legR.carW, oz + legR.carE, oz + 586, -1);
+          addRoadsideSign3D(grp, ox + TW - rampLen - 26, deckH, ewMidZ + ewWidth * 0.5 - 8, exW, exH, "W", extE, 18);
+        }
+        if (conn.rampN) {
+          const entN = getHighwayGantrySignMaterial({
+            hwyStyle: hwStyleCell, code: hwNSObj.code || "A2",
+            dest: `${entWord} ▶ ${(nbHw.S && nbHw.S.label) || hwNSObj.destNS || "EXPRESSWAY"}`,
+            distTxt: isImpCell ? `${hwNSObj.speedMph || 65} MPH` : `${hwNSObj.speedKmh || 120} km/h`
+          }, isNight);
+          const extN = getExitRampSignMaterial({ hwyStyle: hwStyleCell, exitWord: exitWordCell, dest: (nbHw.N && nbHw.N.label) || "CITY", speedLimit: citySpdLim, isImperial: isImpCell }, isNight);
+          addRampPortalArch("z", nsMidX, oz + 22, nsWidth, entN, extN, ox + legR.carS, ox + legR.carN, ox + 715, 1);
+          addRoadsideSign3D(grp, nsMidX + nsWidth * 0.5 - 8, deckH, oz + rampLen + 26, exW, exH, "S", extN, 18);
+        }
+        if (conn.rampS) {
+          const entS = getHighwayGantrySignMaterial({
+            hwyStyle: hwStyleCell, code: hwNSObj.code || "A2",
+            dest: `${entWord} ▶ ${(nbHw.N && nbHw.N.label) || hwNSObj.destNS || "EXPRESSWAY"}`,
+            distTxt: isImpCell ? `${hwNSObj.speedMph || 65} MPH` : `${hwNSObj.speedKmh || 120} km/h`
+          }, isNight);
+          const extS = getExitRampSignMaterial({ hwyStyle: hwStyleCell, exitWord: exitWordCell, dest: (nbHw.S && nbHw.S.label) || "CITY", speedLimit: citySpdLim, isImperial: isImpCell }, isNight);
+          addRampPortalArch("z", nsMidX, oz + TH - 22, nsWidth, entS, extS, ox + legR.carN, ox + legR.carS, ox + 715, -1);
+          addRoadsideSign3D(grp, nsMidX - nsWidth * 0.5 + 8, deckH, oz + TH - rampLen - 26, exW, exH, "N", extS, 18);
+        }
+        void isLHTRamp;
       };
 
       const lTurn = isElev && !isFlyover && Z.getCountrysideLTurnSpec ? Z.getCountrysideLTurnSpec(c, r) : null;
@@ -4401,6 +6046,8 @@
             }
           }
         }
+        if (conn.connW) addHighwayGantry(ox + 260, ewMidZ, deckH, ewWidth, "x");
+        else if (conn.connE) addHighwayGantry(ox + TW - 260, ewMidZ, deckH, ewWidth, "x");
       } else if (isFlyover) {
         // CASE 2: TRUE 2-LEVEL GRADE-SEPARATED 4-WAY HIGHWAY FLYOVER INTERCHANGE (Autobahnkreuz / 立交桥)!
         // Level 1 (Lower EW Highway): y = lowerBase (0 or 44) passing cleanly UNDER the bridge!
@@ -4423,24 +6070,24 @@
         addBridgeSegment("z", oz, nStartY, oz + flyRampLen, upperTop, nsMidX, nsWidth);
         addBridgeSegment("z", oz + flyRampLen, upperTop, oz + TH - flyRampLen, upperTop, nsMidX, nsWidth);
         addBridgeSegment("z", oz + TH - flyRampLen, upperTop, oz + TH, sStartY, nsMidX, nsWidth);
-        // Monumental Straddle Piers framing the Lower EW Highway (oz + 334..672) cleanly OUTSIDE its lanes!
-        addTwinPier(nsMidX, oz + 278, upperTop, nsWidth, "z");
-        addTwinPier(nsMidX, oz + 736, upperTop, nsWidth, "z");
+        // Monumental Straddle Piers framing the Lower EW Highway cleanly OUTSIDE its exact regional road lanes!
+        addTwinPier(nsMidX, oz + Math.max(190, viaEwZ0 - 44), upperTop, nsWidth, "z");
+        addTwinPier(nsMidX, oz + Math.min(860, viaEwZ1 + 44), upperTop, nsWidth, "z");
         addHighwayGantry(nsMidX, oz + 370, upperTop, nsWidth, "z");
       } else if (isElev && (conn.connW || conn.connE) && (conn.connN || conn.connS)) {
-        // CASE 3: 3-Way Elevated Autobahn T-Viaduct (Autobahndreieck at y = 44) with OPEN T-mouth (zero barrier slicing road!)
-        const ewFlat0 = conn.rampW ? ox + rampLen : (conn.connW ? ox : ox + 484);
-        const ewFlat1 = conn.rampE ? ox + TW - rampLen : (conn.connE ? ox + TW : ox + 792);
-        if (conn.rampW) addBridgeSegment("x", ox, 0, ox + rampLen, deckH, ewMidZ, ewWidth);
-        if (conn.connW) addBridgeSegment("x", ewFlat0, deckH, ox + 484, deckH, ewMidZ, ewWidth);
-        if (conn.connE) addBridgeSegment("x", ox + 792, deckH, ewFlat1, deckH, ewMidZ, ewWidth);
-        if (conn.rampE) addBridgeSegment("x", ox + TW - rampLen, deckH, ox + TW, 0, ewMidZ, ewWidth);
-        const nsFlat0 = conn.rampN ? oz + rampLen : (conn.connN ? oz : oz + 334);
-        const nsFlat1 = conn.rampS ? oz + TH - rampLen : (conn.connS ? oz + TH : oz + 672);
-        if (conn.rampN) addBridgeSegment("z", oz, 0, oz + rampLen, deckH, nsMidX, nsWidth);
-        if (conn.connN) addBridgeSegment("z", nsFlat0, deckH, oz + 334, deckH, nsMidX, nsWidth);
-        if (conn.connS) addBridgeSegment("z", oz + 672, deckH, nsFlat1, deckH, nsMidX, nsWidth);
-        if (conn.rampS) addBridgeSegment("z", oz + TH - rampLen, deckH, oz + TH, 0, nsMidX, nsWidth);
+        // CASE 3: 3-Way Elevated Autobahn T-Viaduct (Autobahndreieck at y = 44) synced 1:1 with exact regional viaduct bounds (zero barrier gap or overlap!)
+        const ewFlat0 = conn.rampW ? ox + rampLen : (conn.connW ? ox : ox + viaNsX0);
+        const ewFlat1 = conn.rampE ? ox + TW - rampLen : (conn.connE ? ox + TW : ox + viaNsX1);
+        if (conn.rampW) addBridgeSegment("x", ox, 0, ox + rampLen, deckH, ewMidZ, ewWidth, { skipCenterMedian: true });
+        if (conn.connW) addBridgeSegment("x", ewFlat0, deckH, ox + viaNsX0, deckH, ewMidZ, ewWidth, { skipCenterMedian: true });
+        if (conn.connE) addBridgeSegment("x", ox + viaNsX1, deckH, ewFlat1, deckH, ewMidZ, ewWidth, { skipCenterMedian: true });
+        if (conn.rampE) addBridgeSegment("x", ox + TW - rampLen, deckH, ox + TW, 0, ewMidZ, ewWidth, { skipCenterMedian: true });
+        const nsFlat0 = conn.rampN ? oz + rampLen : (conn.connN ? oz : oz + viaEwZ0);
+        const nsFlat1 = conn.rampS ? oz + TH - rampLen : (conn.connS ? oz + TH : oz + viaEwZ1);
+        if (conn.rampN) addBridgeSegment("z", oz, 0, oz + rampLen, deckH, nsMidX, nsWidth, { skipCenterMedian: true });
+        if (conn.connN) addBridgeSegment("z", nsFlat0, deckH, oz + viaEwZ0, deckH, nsMidX, nsWidth, { skipCenterMedian: true });
+        if (conn.connS) addBridgeSegment("z", oz + viaEwZ1, deckH, nsFlat1, deckH, nsMidX, nsWidth, { skipCenterMedian: true });
+        if (conn.rampS) addBridgeSegment("z", oz + TH - rampLen, deckH, oz + TH, 0, nsMidX, nsWidth, { skipCenterMedian: true });
         // Central T-junction elevated deck pad (barriers ONLY on closed sides!)
         const hub = new T.Mesh(sharedGeos.box, [concSide, concSide, darkAsph, concBot, concSide, concSide]);
         hub.scale.set(nsWidth + 4, deckThick, ewWidth + 4);
@@ -4448,25 +6095,33 @@
         hub.castShadow = true; hub.receiveShadow = true;
         grp.add(hub);
         if (!conn.connN) {
-          addBox(grp, nsWidth, 11, 7, nsMidX, deckH + 5.5, oz + 334 + 3.5, barrierMat, true, true);
-          addBox(grp, nsWidth, 2.2, 4, nsMidX, deckH + 11.6, oz + 334 + 3.5, trimStripe, false, false);
+          addBox(grp, nsWidth, 11, 7, nsMidX, deckH + 5.5, oz + viaEwZ0 + 3.5, barrierMat, true, true);
+          addBox(grp, nsWidth, 2.2, 4, nsMidX, deckH + 11.6, oz + viaEwZ0 + 3.5, trimStripe, false, false);
         }
         if (!conn.connS) {
-          addBox(grp, nsWidth, 11, 7, nsMidX, deckH + 5.5, oz + 672 - 3.5, barrierMat, true, true);
-          addBox(grp, nsWidth, 2.2, 4, nsMidX, deckH + 11.6, oz + 672 - 3.5, trimStripe, false, false);
+          addBox(grp, nsWidth, 11, 7, nsMidX, deckH + 5.5, oz + viaEwZ1 - 3.5, barrierMat, true, true);
+          addBox(grp, nsWidth, 2.2, 4, nsMidX, deckH + 11.6, oz + viaEwZ1 - 3.5, trimStripe, false, false);
         }
         if (!conn.connW) {
-          addBox(grp, 7, 11, ewWidth, ox + 484 + 3.5, deckH + 5.5, ewMidZ, barrierMat, true, true);
-          addBox(grp, 4, 2.2, ewWidth, ox + 484 + 3.5, deckH + 11.6, ewMidZ, trimStripe, false, false);
+          addBox(grp, 7, 11, ewWidth, ox + viaNsX0 + 3.5, deckH + 5.5, ewMidZ, barrierMat, true, true);
+          addBox(grp, 4, 2.2, ewWidth, ox + viaNsX0 + 3.5, deckH + 11.6, ewMidZ, trimStripe, false, false);
         }
         if (!conn.connE) {
-          addBox(grp, 7, 11, ewWidth, ox + 792 - 3.5, deckH + 5.5, ewMidZ, barrierMat, true, true);
-          addBox(grp, 4, 2.2, ewWidth, ox + 792 - 3.5, deckH + 11.6, ewMidZ, trimStripe, false, false);
+          addBox(grp, 7, 11, ewWidth, ox + viaNsX1 - 3.5, deckH + 5.5, ewMidZ, barrierMat, true, true);
+          addBox(grp, 4, 2.2, ewWidth, ox + viaNsX1 - 3.5, deckH + 11.6, ewMidZ, trimStripe, false, false);
         }
-        addTwinPier(nsMidX, oz + 370, deckH, nsWidth, "z");
-        addTwinPier(nsMidX, oz + 636, deckH, nsWidth, "z");
-        if (conn.connW) addTwinPier(ox + 280, ewMidZ, deckH, ewWidth, "x");
-        if (conn.connE) addTwinPier(ox + 1000, ewMidZ, deckH, ewWidth, "x");
+        addTwinPier(nsMidX, oz + viaEwZ0 + 36, deckH, nsWidth, "z");
+        addTwinPier(nsMidX, oz + viaEwZ1 - 36, deckH, nsWidth, "z");
+        if (conn.connW) {
+          addTwinPier(ox + 280, ewMidZ, deckH, ewWidth, "x");
+          addHighwayGantry(ox + 320, ewMidZ, deckH, ewWidth, "x");
+        }
+        if (conn.connE) {
+          addTwinPier(ox + 1000, ewMidZ, deckH, ewWidth, "x");
+          addHighwayGantry(ox + 960, ewMidZ, deckH, ewWidth, "x");
+        }
+        if (conn.connN) addHighwayGantry(nsMidX, oz + 270, deckH, nsWidth, "z");
+        if (conn.connS) addHighwayGantry(nsMidX, oz + 770, deckH, nsWidth, "z");
       } else if (isElev && (conn.connW || conn.connE)) {
         // CASE 4A: Seamless Continuous Lofted EW Elevated Viaduct (ZERO segment cracks on Swiss valley S-curves!)
         const sampleCv = Z.getCountrysideRoadCurveOffset ? Z.getCountrysideRoadCurveOffset(c, r, "x", TW * 0.5) : { amp: 0, offset: 0 };
@@ -4490,13 +6145,13 @@
             if (cl[idx].y >= deckH - 4) addTwinPier(cl[idx].x, cl[idx].z, deckH, ewWidth, "x");
           }
         } else {
-          const w0 = conn.connW ? ox : ox + 484;
-          const e1 = conn.connE ? ox + TW : ox + 792;
+          const w0 = conn.connW ? ox : ox + viaNsX0;
+          const e1 = conn.connE ? ox + TW : ox + viaNsX1;
           const flatStart = conn.rampW ? ox + rampLen : w0;
           const flatEnd = conn.rampE ? ox + TW - rampLen : e1;
-          if (conn.rampW) addBridgeSegment("x", ox, 0, ox + rampLen, deckH, ewMidZ, ewWidth);
+          if (conn.rampW) addBridgeSegment("x", ox, 0, ox + rampLen, deckH, ewMidZ, ewWidth, { skipCenterMedian: true });
           addBridgeSegment("x", flatStart, deckH, flatEnd, deckH, ewMidZ, ewWidth);
-          if (conn.rampE) addBridgeSegment("x", ox + TW - rampLen, deckH, ox + TW, 0, ewMidZ, ewWidth);
+          if (conn.rampE) addBridgeSegment("x", ox + TW - rampLen, deckH, ox + TW, 0, ewMidZ, ewWidth, { skipCenterMedian: true });
           for (const px of [ox + 280, ox + 640, ox + 1000]) {
             if (px >= flatStart - 10 && px <= flatEnd + 10) addTwinPier(px, ewMidZ, deckH, ewWidth, "x");
           }
@@ -4525,18 +6180,54 @@
             if (cl[idx].y >= deckH - 4) addTwinPier(cl[idx].x, cl[idx].z, deckH, nsWidth, "z");
           }
         } else {
-          const n0 = conn.connN ? oz : oz + 334;
-          const s1 = conn.connS ? oz + TH : oz + 672;
+          const n0 = conn.connN ? oz : oz + viaEwZ0;
+          const s1 = conn.connS ? oz + TH : oz + viaEwZ1;
           const flatN = conn.rampN ? oz + rampLen : n0;
           const flatS = conn.rampS ? oz + TH - rampLen : s1;
-          if (conn.rampN) addBridgeSegment("z", oz, 0, oz + rampLen, deckH, nsMidX, nsWidth);
+          if (conn.rampN) addBridgeSegment("z", oz, 0, oz + rampLen, deckH, nsMidX, nsWidth, { skipCenterMedian: true });
           addBridgeSegment("z", flatN, deckH, flatS, deckH, nsMidX, nsWidth);
-          if (conn.rampS) addBridgeSegment("z", oz + TH - rampLen, deckH, oz + TH, 0, nsMidX, nsWidth);
+          if (conn.rampS) addBridgeSegment("z", oz + TH - rampLen, deckH, oz + TH, 0, nsMidX, nsWidth, { skipCenterMedian: true });
           for (const pz of [oz + 260, oz + 520, oz + 780]) {
             if (pz >= flatN - 10 && pz <= flatS + 10) addTwinPier(nsMidX, pz, deckH, nsWidth, "z");
           }
         }
         addHighwayGantry(nsMidX + sampleCv.offset, oz + 360, deckH, nsWidth, "z");
+      }
+      addRampExitSigns();
+    } else if (!dist && Z.isHighwayTunnelCell && Z.isHighwayTunnelCell(c, r)) {
+      // Swiss Alpine Ground-Level Autobahn Tunnel Entrance Overhead Gantries (A2 Gotthard, A13 San Bernardino, A8)!
+      const tunSign = Z.getCellRoadSignageInfo ? Z.getCellRoadSignageInfo(c, r, zones) : null;
+      if (tunSign) {
+        const tHw = tunSign.hwyEW || tunSign.hwyNS || { code: "A2" };
+        const isEW = Boolean(tunSign.hwyEW);
+        const steel = getFlatMat("#94a3b8", { metal: 0.65, rough: 0.3 });
+        const gx = ox + 638, gz = oz + 503;
+        const postH = 60, bW = 196, bH = 36, bY = postH - 10;
+        const mA = getHighwayGantrySignMaterial({
+          hwyStyle: tunSign.hwyStyle, code: tHw.code || "A2",
+          dest: `${isEW ? (tunSign.neighbors.E.label || "ALPINE") : (tunSign.neighbors.S.label || "LUGANO")} (TUNNEL)`,
+          exitWord: tunSign.exitWord, distTxt: "80 km/h"
+        }, isNight);
+        const mB = getHighwayGantrySignMaterial({
+          hwyStyle: tunSign.hwyStyle, code: tHw.code || "A2",
+          dest: `${isEW ? (tunSign.neighbors.W.label || "ALPINE") : (tunSign.neighbors.N.label || "LUZERN")} (TUNNEL)`,
+          exitWord: tunSign.exitWord, distTxt: "80 km/h"
+        }, isNight);
+        if (isEW) {
+          for (const s of [-1, 1]) addBox(grp, 6, postH, 6, ox + 360, postH * 0.5, gz + s * 165, steel);
+          addBox(grp, 4.4, 6.5, 340, ox + 360, postH - 2, gz, steel);
+          addBox(grp, 5.4, bH + 2, bW + 2, ox + 360, bY, gz, steel, true, false);
+          const f1 = new T.Mesh(new T.PlaneGeometry(bW, bH), mA); f1._chunkOwnedGeo = true; f1.position.set(ox + 356.6, bY, gz); f1.rotation.y = -Math.PI * 0.5;
+          const f2 = new T.Mesh(new T.PlaneGeometry(bW, bH), mB); f2._chunkOwnedGeo = true; f2.position.set(ox + 363.4, bY, gz); f2.rotation.y = Math.PI * 0.5;
+          grp.add(f1, f2);
+        } else {
+          for (const s of [-1, 1]) addBox(grp, 6, postH, 6, gx + s * 155, postH * 0.5, oz + 360, steel);
+          addBox(grp, 320, 6.5, 4.4, gx, postH - 2, oz + 360, steel);
+          addBox(grp, bW + 2, bH + 2, 5.4, gx, bY, oz + 360, steel, true, false);
+          const f1 = new T.Mesh(new T.PlaneGeometry(bW, bH), mA); f1._chunkOwnedGeo = true; f1.position.set(gx, bY, oz + 356.6); f1.rotation.y = Math.PI;
+          const f2 = new T.Mesh(new T.PlaneGeometry(bW, bH), mB); f2._chunkOwnedGeo = true; f2.position.set(gx, bY, oz + 363.4);
+          grp.add(f1, f2);
+        }
       }
     }
 
@@ -4562,25 +6253,32 @@
       const isMaglev = r === 4 && c >= 6;
       const accentStrip = getFlatMat(isMaglev ? "#0ea5e9" : "#22c55e", { emissive: isMaglev ? "#38bdf8" : "#22c55e", ei: isNight ? 1.1 : 0.4 });
       if (Z.isShanghaiElevatedRailCorridor(c, r, "x")) {
-        addBox(grp, TW, 10, 68, ox + TW * 0.5, shH - 5, oz + 34, shMat, true, true);
-        addBox(grp, TW, 2, 54, ox + TW * 0.5, shH + 1, oz + 34, railDark, false, true);
-        addBox(grp, TW, 10, 4, ox + TW * 0.5, shH + 5, oz + 2, shMat, false, false);
-        addBox(grp, TW, 10, 4, ox + TW * 0.5, shH + 5, oz + 66, shMat, false, false);
-        addBox(grp, TW, 2.5, 4, ox + TW * 0.5, shH + 11, oz + 66, accentStrip, false, false);
+        const shEwTr = Z.getCellRailTracks ? Z.getCellRailTracks(c, r, "x") : { span: 68, mid: 34, bedMax: 70 };
+        const shDeckW = shEwTr.span + 4;
+        const shMidZ = oz + shEwTr.mid;
+        addBox(grp, TW, 10, shDeckW, ox + TW * 0.5, shH - 5, shMidZ, shMat, true, true);
+        addBox(grp, TW, 2, shDeckW - 14, ox + TW * 0.5, shH + 1, shMidZ, railDark, false, true);
+        addBox(grp, TW, 10, 4, ox + TW * 0.5, shH + 5, shMidZ - shDeckW * 0.5 + 2, shMat, false, false);
+        addBox(grp, TW, 10, 4, ox + TW * 0.5, shH + 5, shMidZ + shDeckW * 0.5 - 2, shMat, false, false);
+        addBox(grp, TW, 2.5, 4, ox + TW * 0.5, shH + 11, shMidZ + shDeckW * 0.5 - 2, accentStrip, false, false);
         for (const px of [ox + 220, ox + 640, ox + 1060]) {
-          addBox(grp, 22, shH - 10, 22, px, (shH - 10) * 0.5, oz + 34, shPier, true, true);
-          addBox(grp, 26, 8, 56, px, shH - 12, oz + 34, shMat, true, false);
+          addBox(grp, 22, shH - 10, 22, px, (shH - 10) * 0.5, shMidZ, shPier, true, true);
+          addBox(grp, 26, 8, shDeckW - 12, px, shH - 12, shMidZ, shMat, true, false);
         }
       }
       if (Z.isShanghaiElevatedRailCorridor(c, r, "z")) {
-        addBox(grp, 68, 10, TH, ox + 34, shH - 5, oz + TH * 0.5, shMat, true, true);
-        addBox(grp, 54, 2, TH, ox + 34, shH + 1, oz + TH * 0.5, railDark, false, true);
-        addBox(grp, 4, 10, TH, ox + 2, shH + 5, oz + TH * 0.5, shMat, false, false);
-        addBox(grp, 4, 10, TH, ox + 66, shH + 5, oz + TH * 0.5, shMat, false, false);
-        addBox(grp, 4, 2.5, TH, ox + 66, shH + 11, oz + TH * 0.5, accentStrip, false, false);
+        const shHNS = shH + 46; // Grade-separated upper N-S elevated viaduct clearing E-W Maglev/HSR/Metro viaducts cleanly!
+        const shNsTr = Z.getCellRailTracks ? Z.getCellRailTracks(c, r, "z") : { span: 68, mid: 34, bedMax: 70 };
+        const shDeckW = shNsTr.span + 4;
+        const shMidX = ox + shNsTr.mid;
+        addBox(grp, shDeckW, 10, TH, shMidX, shHNS - 5, oz + TH * 0.5, shMat, true, true);
+        addBox(grp, shDeckW - 14, 2, TH, shMidX, shHNS + 1, oz + TH * 0.5, railDark, false, true);
+        addBox(grp, 4, 10, TH, shMidX - shDeckW * 0.5 + 2, shHNS + 5, oz + TH * 0.5, shMat, false, false);
+        addBox(grp, 4, 10, TH, shMidX + shDeckW * 0.5 - 2, shHNS + 5, oz + TH * 0.5, shMat, false, false);
+        addBox(grp, 4, 2.5, TH, shMidX + shDeckW * 0.5 - 2, shHNS + 11, oz + TH * 0.5, accentStrip, false, false);
         for (const pz of [oz + 200, oz + 520, oz + 840]) {
-          addBox(grp, 22, shH - 10, 22, ox + 34, (shH - 10) * 0.5, pz, shPier, true, true);
-          addBox(grp, 56, 8, 26, ox + 34, shH - 12, pz, shMat, true, false);
+          addBox(grp, 22, shHNS - 10, 22, shMidX, (shHNS - 10) * 0.5, pz, shPier, true, true);
+          addBox(grp, shDeckW - 12, 8, 26, shMidX, shHNS - 12, pz, shMat, true, false);
         }
       }
     } else if (!airfieldExp && !countryLake && railTopChunk) {
@@ -4588,28 +6286,33 @@
       const wireMat = getFlatMat("#94a3b8", { metal: 0.8 });
       const isApHere = Boolean(dist && zone && Z.isAirportDistrictCell && Z.isAirportDistrictCell(dist, zone));
       if (railTopChunk.armW || railTopChunk.armE || railTopChunk.contE) {
-        const isEurp = Boolean(Z.isEuropaalleeCorridorCell && Z.isEuropaalleeCorridorCell(c, r));
-        const spanZ = isEurp ? 104 : 68;
-        const midZ = isEurp ? oz + 54 : oz + 34;
+        const ewCat = Z.getCellRailTracks ? Z.getCellRailTracks(c, r, "x") : { tracks: [16, 52], span: 68, mid: 34 };
+        const spanZ = ewCat.span + 4;
+        const midZ = oz + ewCat.mid;
         for (const px of [ox + 260, ox + 780, ox + 1180]) {
           addBox(grp, 4, 106, 4, px, 53, midZ - spanZ * 0.5, catMat, false, false);
           addBox(grp, 4, 106, 4, px, 53, midZ + spanZ * 0.5, catMat, false, false);
           addBox(grp, 4, 4, spanZ + 4, px, 104, midZ, catMat, false, false);
         }
-        addBox(grp, TW, 1.4, 1.4, ox + TW * 0.5, 101, oz + 19, wireMat, false, false);
-        addBox(grp, TW, 1.4, 1.4, ox + TW * 0.5, 101, oz + 49, wireMat, false, false);
+        for (const tz of ewCat.tracks) {
+          addBox(grp, TW, 1.4, 1.4, ox + TW * 0.5, 101, oz + tz, wireMat, false, false);
+        }
       }
       if (railTopChunk.armN || railTopChunk.armS || railTopChunk.contS) {
+        const nsCat = Z.getCellRailTracks ? Z.getCellRailTracks(c, r, "z") : { tracks: [16, 52], span: 68, mid: 34 };
+        const spanX = nsCat.span + 4;
+        const midX = ox + nsCat.mid;
         const maxZ = isApHere ? oz + 490 : oz + TH;
         for (const pz of [oz + 200, oz + 560, oz + 920]) {
           if (pz > maxZ - 20) continue;
-          addBox(grp, 4, 106, 4, ox + 2, 53, pz, catMat, false, false);
-          addBox(grp, 4, 106, 4, ox + 66, 53, pz, catMat, false, false);
-          addBox(grp, 68, 4, 4, ox + 34, 104, pz, catMat, false, false);
+          addBox(grp, 4, 106, 4, midX - spanX * 0.5, 53, pz, catMat, false, false);
+          addBox(grp, 4, 106, 4, midX + spanX * 0.5, 53, pz, catMat, false, false);
+          addBox(grp, spanX + 4, 4, 4, midX, 104, pz, catMat, false, false);
         }
         const zSpan = maxZ - oz;
-        addBox(grp, 1.4, 1.4, zSpan, ox + 19, 101, oz + zSpan * 0.5, wireMat, false, false);
-        addBox(grp, 1.4, 1.4, zSpan, ox + 49, 101, oz + zSpan * 0.5, wireMat, false, false);
+        for (const tx of nsCat.tracks) {
+          addBox(grp, 1.4, 1.4, zSpan, ox + tx, 101, oz + zSpan * 0.5, wireMat, false, false);
+        }
       }
     }
 
@@ -4657,10 +6360,11 @@
         railGates.push({ col: c, row: r, railKind, armPivot, lamp, angle: 1.38 });
       };
       const isApHereG = Boolean(dist && zone && Z.isAirportDistrictCell && Z.isAirportDistrictCell(dist, zone));
+      const ewFenceSpec = Z.getCellRailTracks ? Z.getCellRailTracks(c, r, "x") : { bedMax: 70 };
+      const nsFenceSpec = Z.getCellRailTracks ? Z.getCellRailTracks(c, r, "z") : { bedMax: 70 };
       if (railTopChunk.armW || railTopChunk.armE || railTopChunk.contE) {
-        const isEurpG = Boolean(Z.isEuropaalleeCorridorCell && Z.isEuropaalleeCorridorCell(c, r));
-        const zSouthF = oz + (isEurpG ? 106 : 68);
-        makeFenceSeg(ox + 68, zSouthF, ox + 422, zSouthF);
+        const zSouthF = oz + ewFenceSpec.bedMax;
+        makeFenceSeg(ox + nsFenceSpec.bedMax, zSouthF, ox + 422, zSouthF);
         makeFenceSeg(ox + 858, zSouthF, ox + TW, zSouthF);
         // Twin Automated Red/White Boom Gates at the N-S Street Level Crossing (422..858)!
         addBoomGate(ox + 422, zSouthF + 4, 0, 195, "ew_rail");
@@ -4668,11 +6372,12 @@
       }
       if (railTopChunk.armN || railTopChunk.armS || railTopChunk.contS) {
         const maxZG = isApHereG ? oz + 514 : oz + TH;
-        makeFenceSeg(ox + 68, oz + 68, ox + 68, Math.min(maxZG, oz + 268));
-        if (!isApHereG) makeFenceSeg(ox + 68, oz + 740, ox + 68, maxZG);
+        const xEastF = ox + nsFenceSpec.bedMax;
+        makeFenceSeg(xEastF, oz + ewFenceSpec.bedMax, xEastF, Math.min(maxZG, oz + 268));
+        if (!isApHereG) makeFenceSeg(xEastF, oz + 740, xEastF, maxZG);
         // Twin Automated Red/White Boom Gates at the E-W Avenue Level Crossing (268..740)!
-        addBoomGate(ox + 72, oz + 268, -Math.PI * 0.5, 210, "ns_rail");
-        if (!isApHereG) addBoomGate(ox + 72, oz + 740, Math.PI * 0.5, 210, "ns_rail");
+        addBoomGate(xEastF + 4, oz + 268, -Math.PI * 0.5, 210, "ns_rail");
+        if (!isApHereG) addBoomGate(xEastF + 4, oz + 740, Math.PI * 0.5, 210, "ns_rail");
       }
     }
 
@@ -4691,11 +6396,12 @@
       if (railGates[i].armPivot) dynamicRoots.push(railGates[i].armPivot);
       if (railGates[i].lamp) dynamicRoots.push(railGates[i].lamp);
     }
+    if (bayCar && bayCar.mesh) dynamicRoots.push(bayCar.mesh);
     optimizeStaticChunkGroup(grp, dynamicRoots);
     grp.matrixAutoUpdate = false;
     grp.updateMatrix();
 
-    return { group: grp, cutaways, signals, runways, slideDoors, railGates };
+    return { group: grp, cutaways, signals, runways, boats: waterBoats, bayCar, slideDoors, railGates };
   }
 
   // =========================================================================
@@ -5209,7 +6915,7 @@
 
   function updateCarMesh3D(g, v, Z) {
     if (g && g.userData && g.userData.bodyMesh && window.ZCR && window.ZCR.WebAAAModels && window.ZCR.WebAAAModels.updateSculptedCarMesh3D) {
-      window.ZCR.WebAAAModels.updateSculptedCarMesh3D(g, v, Z, { getVanSideMaterial, getPlateMaterial });
+      window.ZCR.WebAAAModels.updateSculptedCarMesh3D(g, v, Z, { getVanSideMaterial, getPlateMaterial, getBrandBadgeMaterial, getDoorLiveryMaterial });
       return;
     }
     const u = g.userData;
@@ -5399,8 +7105,18 @@
     transitShadow.rotation.x = -Math.PI * 0.5;
     transitShadow.position.set(0, 0.72, 0);
 
-    g.add(transitShadow, noseF, noseR, frontFacePlane, rearFacePlane, roofCrown, clerestoryRoof, bumperSkirt, destBar, cabWin, hlL, hlR, tlBar, roofTrough, hvac, hvac2, pantoGrp);
-    g.userData = { transitShadow, cars, bellows, noseF, noseR, frontFacePlane, rearFacePlane, roofCrown, clerestoryRoof, bumperSkirt, destBar, cabWin, hlL, hlR, tlBar, roofTrough, hvac, hvac2, pantoGrp, wheels, rims, lastKey: "", lastNoseShape: "" };
+    // Authentic 3D Bumper License Plates for City Buses, Waymos & Street Taxis!
+    const busPlateFrameF = new T.Mesh(sharedGeos.box, getFlatMat("#090d16", { rough: 0.72 }));
+    const busPlateFrameR = new T.Mesh(sharedGeos.box, getFlatMat("#090d16", { rough: 0.72 }));
+    const busPlateF = new T.Mesh(new T.PlaneGeometry(19.5, 5.8), getFlatMat("#ffffff", { rough: 0.28 }));
+    busPlateF.rotation.y = Math.PI * 0.5;
+    const busPlateR = new T.Mesh(new T.PlaneGeometry(19.5, 5.8), getFlatMat("#ffffff", { rough: 0.28 }));
+    busPlateR.rotation.y = -Math.PI * 0.5;
+    busPlateFrameF.visible = false; busPlateFrameR.visible = false;
+    busPlateF.visible = false; busPlateR.visible = false;
+
+    g.add(transitShadow, noseF, noseR, frontFacePlane, rearFacePlane, roofCrown, clerestoryRoof, bumperSkirt, destBar, cabWin, hlL, hlR, tlBar, roofTrough, hvac, hvac2, pantoGrp, busPlateFrameF, busPlateFrameR, busPlateF, busPlateR);
+    g.userData = { transitShadow, cars, bellows, noseF, noseR, frontFacePlane, rearFacePlane, roofCrown, clerestoryRoof, bumperSkirt, destBar, cabWin, hlL, hlR, tlBar, roofTrough, hvac, hvac2, pantoGrp, busPlateFrameF, busPlateFrameR, busPlateF, busPlateR, wheels, rims, lastKey: "", lastNoseShape: "", lastPlateKey: "" };
     return g;
   }
 
@@ -5441,7 +7157,7 @@
     // FULL REAL-WORLD PROPORTIONS MATCHING `getVehicleFootprint` (Vintage Single Tram/Cable Car 124, Bus 168, Tram 374, Train 510!)
     const numCars = isEbike || isTaxi || isBus || isVintage ? 1 : isTrain ? 4 : 3;
     const carL = isEbike ? 34 : isTaxi ? 94 : isVintage ? 132 : isBus ? 162 : isTrain ? 118 : 114;
-    const carW = isEbike ? 12 : isTaxi ? 30 : spec.isDingDing ? 26 : isTrain ? 38 : 34;
+    const carW = isEbike ? 12 : isTaxi ? 30 : spec.isDingDing ? 26 : isTrain ? 30 : 34;
     const carH = isEbike ? 24 : isTaxi ? 38 : spec.isDingDing ? 88 : isBus ? (isDoubleDeck ? 84 : 64) : isTrain ? (isDoubleDeck ? 82 : 74) : 64;
     const gap = isTrain ? 6 : 8;
     const totalL = numCars * carL + (numCars - 1) * gap;
@@ -5482,6 +7198,13 @@
             const tw = new window.THREE.Mesh(sharedGeos.wheel, tireM); tw.scale.set(14, 14, 5.2); tw.position.set(wx, 7, wz); wh.add(tw);
             const trm = new window.THREE.Mesh(sharedGeos.wheel, rimM); trm.scale.set(8.5, 8.5, 5.6); trm.position.set(wx, 7, wz); wh.add(trm);
           }
+          // Flush WAYMO Teal Side-Door Wordmark Decals on Both Doors!
+          const wDoorMat = getDoorLiveryMaterial("waymo");
+          const wdL = new window.THREE.Mesh(new window.THREE.PlaneGeometry(42, 11.5), wDoorMat);
+          wdL.position.set(-2, 17, 14.9);
+          const wdR = new window.THREE.Mesh(new window.THREE.PlaneGeometry(42, 11.5), wDoorMat);
+          wdR.position.set(-2, 17, -14.9); wdR.rotation.y = Math.PI;
+          wh.add(wdL, wdR);
           g.add(wh);
           u.waymoHost = wh;
         }
@@ -5491,7 +7214,14 @@
         if (u.waymoHost) u.waymoHost.visible = false;
         if (!u.taxiGlbHost) {
           u.taxiGlbHost = new window.THREE.Group();
-          u.taxiSign = addBox(u.taxiGlbHost, 7.0, 5.2, 13, -2, 31, 0, getFlatMat("#facc15", { emissive: "#fde047", ei: 2.0 }), false, false);
+          const taxiSignMat = getStoreSignMaterial("TAXI", "#facc15", "#090d16");
+          const tsBox = addBox(u.taxiGlbHost, 7.2, 5.2, 15.0, -2, 32.5, 0, getFlatMat("#facc15", { emissive: "#fde047", ei: 1.8 }), false, false);
+          const tsF = new window.THREE.Mesh(new window.THREE.PlaneGeometry(14.0, 4.4), taxiSignMat);
+          tsF.position.set(1.8, 32.5, 0); tsF.rotation.y = Math.PI * 0.5;
+          const tsB = new window.THREE.Mesh(new window.THREE.PlaneGeometry(14.0, 4.4), taxiSignMat);
+          tsB.position.set(-5.8, 32.5, 0); tsB.rotation.y = -Math.PI * 0.5;
+          u.taxiSign = tsBox;
+          u.taxiGlbHost.add(tsF, tsB);
           g.add(u.taxiGlbHost);
         }
         const AssetsT = window.ZCR && window.ZCR.WebAAAAssets;
@@ -5532,6 +7262,41 @@
         for (const w of u.wheels) w.visible = false;
         for (const rm of (u.rims || [])) rm.visible = false;
         if (u.transitShadow) { u.transitShadow.visible = true; u.transitShadow.scale.set(112, 42, 1); }
+        // Proud Front & Rear Authentic Regional License Plates on Every Live Street Taxi & Waymo!
+        if (u.busPlateF && u.busPlateR && Z.buildAuthenticPlateSpec) {
+          const pInfo = resolveLocalPlateInfo(tr.x, tr.z, null, Z, isWaymo);
+          const pSpec = Z.buildAuthenticPlateSpec(pInfo.plate, {
+            plateBg: pInfo.plateBg,
+            plateFg: pInfo.plateFg,
+            country: pInfo.country,
+            isEV: isWaymo,
+            isCommercial: !isWaymo,
+            seed: (tr.id ? tr.id.length * 137 + tr.id.charCodeAt(0) * 31 : 42)
+          });
+          const pSt = (pSpec && pSpec.style) || "ch";
+          const isShort = pSt.startsWith("us_") || pSt.startsWith("ca_") || pSt.startsWith("jp_") || pSt === "hk" || pSt === "ae_dxb";
+          const pSx = isShort ? 0.84 : 1.0, pSy = isShort ? 1.18 : 1.0;
+          const tFX = isWaymo ? 45.2 : 47.0;
+          const tRX = isWaymo ? -45.2 : -47.0;
+          const tFY = isWaymo ? 10.6 : 9.4;
+          const tRY = isWaymo ? 11.8 : 12.8;
+          u.busPlateF.visible = true; u.busPlateR.visible = true;
+          u.busPlateF.scale.set(pSx, pSy, 1); u.busPlateR.scale.set(pSx, pSy, 1);
+          u.busPlateF.position.set(tFX, tFY, 0); u.busPlateR.position.set(tRX, tRY, 0);
+          if (u.busPlateFrameF && u.busPlateFrameR) {
+            u.busPlateFrameF.visible = true; u.busPlateFrameR.visible = true;
+            u.busPlateFrameF.scale.set(1.0, 5.8 * pSy + 1.0, 19.5 * pSx + 1.2);
+            u.busPlateFrameF.position.set(tFX - 0.65, tFY, 0);
+            u.busPlateFrameR.scale.set(1.0, 5.8 * pSy + 1.0, 19.5 * pSx + 1.2);
+            u.busPlateFrameR.position.set(tRX + 0.65, tRY, 0);
+          }
+          const tPKey = `${pSt}_${pSpec.text}`;
+          if (u.lastPlateKey !== tPKey) {
+            u.busPlateF.material = getPlateMaterial(pSpec, true);
+            u.busPlateR.material = getPlateMaterial(pSpec, false);
+            u.lastPlateKey = tPKey;
+          }
+        }
         const tAng = typeof tr.renderAngle === "number" ? tr.renderAngle : (typeof tr.angle === "number" ? tr.angle : 0);
         const tElev = Z.getOpenWorldRoadElevation ? Z.getOpenWorldRoadElevation(tr.x, tr.z, tr.axis || null) : 0;
         g.position.set(tr.x, tElev, tr.z);
@@ -5672,6 +7437,44 @@
     u.hlL.scale.set(2.8, 5.2, 5.8); u.hlL.position.set(hlX, 17, -carW * 0.32);
     u.hlR.scale.set(2.8, 5.2, 5.8); u.hlR.position.set(hlX, 17, carW * 0.32);
     u.tlBar.scale.set(2.8, 4.6, carW * 0.74); u.tlBar.position.set(tlX, 18, 0);
+
+    // Authentic 3D Front & Rear Regional License Plates on Every Wheeled City Bus (PostAuto, Routemaster, BVG, MTA, Seoul, Kyoto, TheBus, etc.)!
+    if (u.busPlateF && u.busPlateR) {
+      const showBusPlates = isBus && Boolean(Z.buildAuthenticPlateSpec);
+      u.busPlateF.visible = showBusPlates;
+      u.busPlateR.visible = showBusPlates;
+      if (u.busPlateFrameF) u.busPlateFrameF.visible = showBusPlates;
+      if (u.busPlateFrameR) u.busPlateFrameR.visible = showBusPlates;
+      if (showBusPlates) {
+        const pInfo = resolveLocalPlateInfo(tr.x, tr.z, null, Z, false);
+        const pSpec = Z.buildAuthenticPlateSpec(pInfo.plate, {
+          plateBg: pInfo.plateBg,
+          plateFg: pInfo.plateFg,
+          country: pInfo.country,
+          isCommercial: true,
+          seed: (tr.id ? tr.id.length * 193 + tr.id.charCodeAt(0) * 41 : 73)
+        });
+        const pSt = (pSpec && pSpec.style) || "ch";
+        const isShort = pSt.startsWith("us_") || pSt.startsWith("ca_") || pSt.startsWith("jp_") || pSt === "hk" || pSt === "ae_dxb";
+        const pSx = isShort ? 0.86 : 1.05, pSy = isShort ? 1.18 : 1.05;
+        const bFX = hlX + 1.6;
+        const bRX = tlX - 1.6;
+        u.busPlateF.scale.set(pSx, pSy, 1); u.busPlateR.scale.set(pSx, pSy, 1);
+        u.busPlateF.position.set(bFX, 12.2, 0); u.busPlateR.position.set(bRX, 12.6, 0);
+        if (u.busPlateFrameF && u.busPlateFrameR) {
+          u.busPlateFrameF.scale.set(1.0, 5.8 * pSy + 1.0, 19.5 * pSx + 1.2);
+          u.busPlateFrameF.position.set(bFX - 0.65, 12.2, 0);
+          u.busPlateFrameR.scale.set(1.0, 5.8 * pSy + 1.0, 19.5 * pSx + 1.2);
+          u.busPlateFrameR.position.set(bRX + 0.65, 12.6, 0);
+        }
+        const bPKey = `${pSt}_${pSpec.text}`;
+        if (u.lastPlateKey !== bPKey) {
+          u.busPlateF.material = getPlateMaterial(pSpec, true);
+          u.busPlateR.material = getPlateMaterial(pSpec, false);
+          u.lastPlateKey = bPKey;
+        }
+      }
+    }
 
     u.roofTrough.visible = !isVintage && (isBus || kind === "tram" || isTrain);
     u.roofTrough.scale.set(totalL * 0.88, 3.2, carW * 0.68);
@@ -5878,6 +7681,7 @@
       billboardTintColor = new T.Color("#ffffff");
 
       camera = new T.PerspectiveCamera(34, VIEW_W / VIEW_H, 42, 18000);
+      scene.add(camera);
 
       // Atmospheric 3D Sky Dome wrapping the entire open world!
       const skyGeo = new T.SphereGeometry(11000, 20, 12);
@@ -5926,11 +7730,28 @@
         shopInteriorRoot = window.ZCR.WebAAAShopInterior.createShopInteriorScene3D();
         scene.add(shopInteriorRoot);
       }
+      if (window.ZCR && window.ZCR.WebAAAActivities) {
+        scubaRoot = window.ZCR.WebAAAActivities.createScubaScene3D();
+        basketballRoot = window.ZCR.WebAAAActivities.createBasketballArena3D();
+        footballRoot = window.ZCR.WebAAAActivities.createFootballStadium3D();
+        scene.add(scubaRoot, basketballRoot, footballRoot);
+      }
 
       playerCarGroup = createCarMesh3D();
       playerCarGroup.visible = false;
       parkedCarGroup = createCarMesh3D();
       parkedCarGroup.visible = false;
+      parkedMicroGroup = createParkedMicroGroup3D();
+      parkedMicroGroup.visible = false;
+      cockpitGroup = createDriverCockpit3D();
+      cockpitGroup.visible = false;
+      fpBikeGroup = createFirstPersonBikeBars3D();
+      fpBikeGroup.visible = false;
+      fpScooterGroup = createFirstPersonScooterBars3D();
+      fpScooterGroup.visible = false;
+      fpGunGroup = createFirstPersonGunViewmodel3D();
+      fpGunGroup.visible = false;
+      camera.add(fpGunGroup);
       // Subtle always-visible AAA ground beacon ring so player stays locatable if ever behind a tall skyscraper (ZERO building shrinking!)
       heroXrayRing = new T.Mesh(
         sharedGeos.ring,
@@ -5939,11 +7760,7 @@
       heroXrayRing.rotation.x = -Math.PI * 0.5;
       heroXrayRing.renderOrder = 999;
       heroXrayRing.visible = false;
-      actorsRoot.add(playerCarGroup, parkedCarGroup, heroXrayRing);
-      if (window.ZCR && window.ZCR.WebAAAGTA && window.ZCR.WebAAAGTA.createPoliceHeliMesh3D) {
-        policeHeliGroup = window.ZCR.WebAAAGTA.createPoliceHeliMesh3D();
-        actorsRoot.add(policeHeliGroup);
-      }
+      actorsRoot.add(playerCarGroup, parkedCarGroup, parkedMicroGroup, cockpitGroup, fpBikeGroup, fpScooterGroup, heroXrayRing);
 
       webglAvailable = true;
       return true;
@@ -5968,8 +7785,412 @@
     camState.userOrbitPitch = 0;
   }
 
+  // Universal First-Person Camera (Car Cockpit, PubliBike, E-Scooter, On Foot, Tram/Train/Bus Cab, Ski, Swim, Tank, Jet, B1 Underpass, 2F Rooftop & Special Arenas!)
+  function updateFirstPersonCamera(game, p, zone, timeMs) {
+    if (!camera || !p) return;
+    if (cockpitGroup) cockpitGroup.visible = false;
+    if (fpBikeGroup) fpBikeGroup.visible = false;
+    if (fpScooterGroup) fpScooterGroup.visible = false;
+    if (fpGunGroup) fpGunGroup.visible = false;
+
+    const isCar = Boolean(p.inMobilityCar && !p.hiddenInTram);
+    const isBike = Boolean(!isCar && p.microRide === "publibike");
+    const isScooter = Boolean(!isCar && p.microRide === "escooter");
+    const activeTram = p.ridingTramId && Array.isArray(game.openWorldTrams)
+      ? game.openWorldTrams.find((t) => t && t.id === p.ridingTramId)
+      : null;
+
+    let baseHdg;
+    if (activeTram) {
+      baseHdg = activeTram.axis === "z" ? ((activeTram.dir || 1) >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5) : ((activeTram.dir || 1) >= 0 ? 0 : Math.PI);
+    } else if (isCar) {
+      baseHdg = typeof p.carHeading === "number" && Number.isFinite(p.carHeading)
+        ? p.carHeading
+        : (p.mobilityAxis === "z" ? (p.facing >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5) : (p.facing >= 0 ? 0 : Math.PI));
+    } else {
+      baseHdg = typeof p.fpYaw === "number" && Number.isFinite(p.fpYaw) ? p.fpYaw : (p.facing >= 0 ? 0 : Math.PI);
+    }
+
+    if (typeof camState.fpHeading !== "number" || !Number.isFinite(camState.fpHeading) || !camState.wasFPView) {
+      camState.fpHeading = baseHdg;
+    } else {
+      let diff = baseHdg - camState.fpHeading;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      camState.fpHeading += diff * (isCar ? 0.34 : 0.42);
+    }
+    camState.wasFPView = true;
+
+    const hdg = camState.fpHeading;
+    const lookOff = (isCar || activeTram || game.activeSkiLiftRide) ? (p.fpLookYawOffset || 0) : 0;
+    const viewHdg = hdg + lookOff;
+    const pitch = Math.max(-0.56, Math.min(0.72, p.fpPitch || 0));
+
+    const fx = Math.cos(hdg), fz = Math.sin(hdg);
+    const rx = -fz, rz = fx;
+    const vfx = Math.cos(viewHdg), vfz = Math.sin(viewHdg);
+    const spd = Math.hypot(p.vx || 0, p.vz || 0);
+    const speedT = Math.min(1, spd / (isCar ? 12.5 : 8.5));
+
+    let eyeX = p.x, eyeZ = p.z, eyeY = (p.roadWy || 0) + Math.max(0, p.y || 0) + 36.5;
+    let targetFov = 66 + speedT * 6;
+
+    if (isCar) {
+      const ctry = String((zone && zone.country) || "CH").toUpperCase();
+      const isRHD = ctry === "GB" || ctry === "JP" || ctry === "AU" || ctry === "NZ" || ctry === "HK" || ctry === "SG" || ctry === "IE";
+      const sideZ = isRHD ? 6.5 : -6.5;
+      const speedCarT = Math.min(1.4, spd / 15.0);
+      const boostNow = p.carBoosting ? Math.min(1.0, spd / 9.5) : 0.0;
+      const roadBob = spd > 0.3
+        ? Math.sin((timeMs || 0) * (0.018 + speedCarT * 0.012)) * (0.22 + boostNow * 0.24) * Math.min(1, speedCarT)
+        : 0;
+      const eyeFwdOff = -5.5 - boostNow * 1.4;
+      eyeX = p.x + fx * eyeFwdOff + rx * sideZ;
+      eyeZ = p.z + fz * eyeFwdOff + rz * sideZ;
+      eyeY = (p.roadWy || 0) + 24.4 + roadBob;
+      // Smooth speed-linked GTA Cockpit FOV Warp during high speed & [SHIFT] Plaid Boost (64° -> 84°!)
+      targetFov = 64 + Math.min(11, speedCarT * 8.5) + boostNow * 9.0;
+
+      if (cockpitGroup) {
+        cockpitGroup.visible = true;
+        cockpitGroup.position.set(p.x, (p.roadWy || 0) + roadBob * 0.45, p.z);
+        cockpitGroup.rotation.order = "YXZ";
+        cockpitGroup.rotation.y = -(hdg + (p.carDriftAngle || 0) * 0.35);
+        cockpitGroup.rotation.x = -(p.carSteer || 0) * Math.min(1, speedCarT) * 0.028;
+        cockpitGroup.rotation.z = (p.carPitch || 0) * 0.75;
+        const cu = cockpitGroup.userData;
+        if (cu) {
+          cu.driverSideGrp.position.z = sideZ;
+          cu.wheelSpin.rotation.x = (p.carSteer || 0) * 1.45;
+          const bodyCol = (p.mobilityStyle && p.mobilityStyle.bodyCol) || "#dc2626";
+          if (cu.lastBodyCol !== bodyCol) {
+            const hm = (window.ZCR && window.ZCR.WebAAAShaders && window.ZCR.WebAAAShaders.getClearcoatCarMaterial)
+              ? window.ZCR.WebAAAShaders.getClearcoatCarMaterial(bodyCol)
+              : getFlatMat(bodyCol, { rough: 0.20, metal: 0.58 });
+            cu.hoodMain.material = hm;
+            cu.hoodRidge.material = hm;
+            cu.lastBodyCol = bodyCol;
+          }
+        }
+      }
+    } else if (activeTram) {
+      // Panoramic Front Cab Windshield View aboard Live VBZ Tram, SBB Train, Shinkansen, PostAuto, Cable Car or Waymo!
+      const isTrn = activeTram.kind === "train";
+      const isBs = activeTram.kind === "bus";
+      const shEl = window.ZCR && window.ZCR.getShanghaiMetroElevationAt ? window.ZCR.getShanghaiMetroElevationAt(activeTram.x, activeTram.z, activeTram) : null;
+      const baseAlt = shEl ? Math.max(0, shEl.altY) : (activeTram.altY || 0);
+      const cabFwd = isTrn ? 245 : isBs ? 86 : activeTram.kind === "car" ? 28 : 176;
+      eyeX = activeTram.x + fx * cabFwd;
+      eyeZ = activeTram.z + fz * cabFwd;
+      eyeY = baseAlt + (isTrn ? 46 : isBs ? 44 : activeTram.kind === "car" ? 24 : 42);
+      targetFov = 68;
+    } else if (isBike || isScooter) {
+      const pedBob = spd > 0.25 ? Math.sin((timeMs || 0) * 0.015) * 0.42 * speedT : 0;
+      eyeX = p.x;
+      eyeZ = p.z;
+      eyeY = (p.roadWy || 0) + Math.max(0, p.y || 0) + (isBike ? 40.2 : 41.2) + pedBob;
+      targetFov = 66 + speedT * 6;
+      const bars = isBike ? fpBikeGroup : fpScooterGroup;
+      if (bars) {
+        bars.visible = true;
+        bars.position.set(p.x, (p.roadWy || 0) + Math.max(0, p.y || 0) + pedBob * 0.35, p.z);
+        bars.rotation.order = "YXZ";
+        bars.rotation.y = -hdg;
+        bars.rotation.x = -(p.carSteer || 0) * speedT * 0.04;
+        if (bars.userData && bars.userData.steerPivot) {
+          bars.userData.steerPivot.rotation.y = -(p.carSteer || 0) * 0.32;
+        }
+      }
+    } else {
+      // On Foot, Running, Combat, Skiing, Swimming, Paragliding, Robot Mech, Tank, Fighter Jet, B1 Underpass & 2F Rooftop!
+      const walkBob = (!p.inWater && !p.isParagliding && !p.inFighterJet && !p.isHydroflying && spd > 0.25)
+        ? Math.sin((timeMs || 0) * (spd > 5.0 ? 0.017 : 0.012)) * (spd > 5.0 ? 0.85 : 0.50)
+        : 0;
+      const baseEyeH = game.activeSkiLiftRide ? 32
+        : p.inWater ? 14.5
+        : p.inRobot ? 52
+        : p.inTank ? 36
+        : p.inFighterJet ? 44
+        : 36.5;
+      eyeX = p.x;
+      eyeZ = p.z;
+      eyeY = (p.roadWy || 0) + Math.max(0, p.y || 0) + baseEyeH + walkBob;
+      // Authentic Counter-Strike Optical Scope & ADS FOV Zoom!
+      const isAwpScoped = Boolean(p.equippedGunId === "awp" && (p.scopeLevel || 0) > 0);
+      const isAdsZoom = Boolean(p.equippedGunId && p.equippedGunId !== "awp" && (p.scopeLevel || 0) > 0);
+      targetFov = p.inFighterJet ? 74
+        : isAwpScoped ? (p.scopeLevel === 2 ? 14 : 26)
+        : isAdsZoom ? 48
+        : 66 + speedT * 5;
+
+      // Sync Camera-Locked 3D Counter-Strike First-Person Weapon Viewmodel!
+      const vmKey = p.equippedGunId || p.equippedToolId || "";
+      if (fpGunGroup && vmKey && !isAwpScoped && !p.inRobot && !p.inTank && !p.inFighterJet && !p.isParagliding && !game.activeSkiLiftRide) {
+        fpGunGroup.visible = true;
+        const u = fpGunGroup.userData;
+        const modelId = u.models[vmKey] ? vmKey : "street_tool";
+        if (u.activeKey !== vmKey) {
+          u.activeKey = vmKey;
+          for (const mk in u.models) u.models[mk].visible = (mk === modelId);
+          if (modelId === "street_tool" && u.models.street_tool && u.models.street_tool.userData.shaft) {
+            const stCol = vmKey === "crowbar" ? "#dc2626" : vmKey === "steel_pipe" ? "#64748b" : vmKey === "katana_tool" ? "#e2e8f0" : vmKey === "toblerone" ? "#eab308" : vmKey === "cowbell" ? "#d97706" : "#b45309";
+            u.models.street_tool.userData.shaft.material = getFlatMat(stCol, { metal: vmKey === "baseball_bat" || vmKey === "toblerone" ? 0.08 : 0.82, rough: 0.28 });
+          }
+        }
+        const activeM = u.models[modelId];
+        const cfg = (activeM && activeM.userData) || { muzzleZ: -2.0, muzzleY: 0.1, lArmPos: [0, 0, 0], basePos: [1.05, -0.88, -2.35] };
+        const adsT = isAdsZoom ? 1.0 : 0.0;
+        const recoil = Math.min(1.0, (p.gunRecoilKick || 0) * 0.25);
+        const relMax = Math.max(1, p.gunReloadMax || 1);
+        const relPhase = (p.gunReloadTimer || 0) > 0 ? Math.sin((1 - (p.gunReloadTimer / relMax)) * Math.PI) : 0;
+        const meleeSwing = (p.state === "punch" || p.state === "kick") ? Math.sin((timeMs || 0) * 0.032) : 0;
+        const bobX = spd > 0.25 ? Math.cos((timeMs || 0) * 0.011) * 0.075 * speedT : Math.sin((timeMs || 0) * 0.0022) * 0.014;
+        const bobY = spd > 0.25 ? Math.abs(Math.sin((timeMs || 0) * 0.011)) * -0.075 * speedT : Math.cos((timeMs || 0) * 0.0022) * 0.014;
+
+        const bx = (cfg.basePos[0] + 0.14) * (1 - adsT * 0.72);
+        const by = cfg.basePos[1] - 0.10 + adsT * 0.28 - relPhase * 0.62;
+        const bz = cfg.basePos[2] - 0.22 + recoil * 0.42 + adsT * 0.18;
+        fpGunGroup.position.set(bx + bobX, by + bobY, bz);
+        u.swayPivot.rotation.set(
+          recoil * 0.24 - relPhase * 0.58 + meleeSwing * 0.45,
+          adsT * 0.04 - relPhase * 0.36 + meleeSwing * 0.32,
+          relPhase * 0.48 - meleeSwing * 0.28
+        );
+        u.lArmGrp.position.set(cfg.lArmPos[0], cfg.lArmPos[1], cfg.lArmPos[2]);
+
+        const mfOn = Boolean(p.equippedGunId && (p.gunMuzzleTimer || 0) > 0);
+        u.muzzleFlash.visible = mfOn;
+        if (mfOn) {
+          u.muzzleFlash.position.set(0, cfg.muzzleY, cfg.muzzleZ);
+          u.muzzleFlash.rotation.z = (timeMs || 0) * 0.09;
+          const suppressed = p.equippedGunId === "m4a1s" || p.equippedGunId === "mp5";
+          const mfS = (suppressed ? 0.34 : p.equippedGunId === "awp" ? 1.15 : 0.78) * (0.85 + Math.random() * 0.3);
+          u.muzzleFlash.scale.set(mfS, mfS, mfS);
+        }
+        const shOn = Boolean(p.equippedGunId && (p.gunShellTimer || 0) > 0);
+        u.brassShell.visible = shOn;
+        if (shOn) {
+          const stProg = 1.0 - Math.max(0, Math.min(1, (p.gunShellTimer || 0) / 14));
+          u.brassShell.position.set(0.28 + stProg * 1.45, 0.18 + Math.sin(stProg * Math.PI) * 0.55 - stProg * 0.4, -0.35 + stProg * 0.35);
+          u.brassShell.rotation.set(stProg * 8.5, stProg * 5.2, stProg * 7.1);
+        }
+      }
+    }
+
+    const fovLerp = (p.equippedGunId && (p.scopeLevel || 0) > 0) ? 0.42 : 0.16;
+    camera.fov += (targetFov - camera.fov) * fovLerp;
+    const targetNearFP = (fpGunGroup && fpGunGroup.visible) ? 0.55 : 1.8;
+    if (Math.abs(camera.near - targetNearFP) > 0.08) camera.near = targetNearFP;
+    const lookDist = 280;
+    const horiz = Math.cos(pitch) * lookDist;
+    const vert = Math.sin(pitch) * lookDist - (isCar ? 5.5 : 4.0);
+    camera.position.set(eyeX, eyeY, eyeZ);
+    camera.lookAt(eyeX + vfx * horiz, eyeY + vert, eyeZ + vfz * horiz);
+    camera.updateMatrixWorld();
+    camera.updateProjectionMatrix();
+
+    camState.lookX = eyeX;
+    camState.lookZ = eyeZ;
+    if (skyDome) skyDome.position.set(eyeX, 0, eyeZ);
+    if (horizonGround) horizonGround.position.set(eyeX, -3.5, eyeZ);
+  }
+
+  // Cinematic GTA V Third-Person Chase Camera Behind Driving Car (Smooth Trailing Yaw, Drift Angle Showcase, Nitro FOV Warp & Building Spring-Arm!)
+  function updateCarChaseCamera(game, p, camZoom, timeMs) {
+    if (!camera || !p) return;
+    camState.wasFPView = false;
+    if (cockpitGroup) cockpitGroup.visible = false;
+    if (fpBikeGroup) fpBikeGroup.visible = false;
+    if (fpScooterGroup) fpScooterGroup.visible = false;
+    if (fpGunGroup) fpGunGroup.visible = false;
+
+    const carHdg = typeof p.carHeading === "number" && Number.isFinite(p.carHeading)
+      ? p.carHeading
+      : (p.mobilityAxis === "z" ? (p.facing >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5) : (p.facing >= 0 ? 0 : Math.PI));
+
+    if (!camState.wasCarChase || typeof camState.chaseHeading !== "number" || !Number.isFinite(camState.chaseHeading)) {
+      camState.chaseHeading = carHdg;
+      camState.chaseBoost = 0;
+      camState.userOrbitYaw = 0;
+      camState.userOrbitPitch = 0;
+    } else {
+      let diff = carHdg - camState.chaseHeading;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      // Trail gently slower during drifts so you see the dramatic sideways slide like GTA V / Forza!
+      const followRate = p.carDrifting ? 0.085 : (Math.abs(p.carSpeed || 0) > 1.0 ? 0.17 : 0.08);
+      camState.chaseHeading += diff * followRate;
+    }
+    camState.wasCarChase = true;
+
+    // Auto-recenter manual camera orbit smoothly once driving forward again (just like GTA V!)
+    if (!game.orbitDragging && !game.mapPanDragging && Math.abs(p.carSpeed || 0) > 2.2) {
+      if (Math.abs(camState.userOrbitYaw || 0) > 0.005) camState.userOrbitYaw *= 0.93;
+    }
+
+    const absSpd = Math.abs(p.carSpeed || 0);
+    const speedT = Math.min(1.4, absSpd / 16.0);
+    const targetBoost = p.carBoosting ? Math.min(1.0, absSpd / 9.5) : 0.0;
+    camState.chaseBoost = (camState.chaseBoost || 0) + (targetBoost - (camState.chaseBoost || 0)) * 0.14;
+    const boostT = camState.chaseBoost;
+
+    const viewHdg = camState.chaseHeading + (camState.userOrbitYaw || 0);
+    const fx = Math.cos(viewHdg), fz = Math.sin(viewHdg);
+    const zScale = Math.max(0.62, Math.min(1.55, camZoom || 1.0));
+    // Authentic GTA V / Forza Low-Profile Chase Framing: car in lower-third, crystal-clear road, traffic lights & highway gantries straight ahead!
+    const rawDist = (202 + Math.min(44, speedT * 32) + boostT * 32) / zScale;
+    const rawHeight = Math.max(42, Math.min(190, (56 + (camState.userOrbitPitch || 0) * 90 + Math.min(9, speedT * 7)) / Math.max(0.76, Math.min(1.38, zScale))));
+
+    const targetBaseY = p.roadWy || 0;
+    if (typeof camState.chaseBaseY !== "number" || !Number.isFinite(camState.chaseBaseY)) camState.chaseBaseY = targetBaseY;
+    camState.chaseBaseY += (targetBaseY - camState.chaseBaseY) * 0.22;
+    const baseY = camState.chaseBaseY;
+
+    const lookAhead = 92 + Math.min(62, speedT * 44) + boostT * 26;
+    const lookX = p.x + fx * lookAhead;
+    const lookZ = p.z + fz * lookAhead;
+    const lookY = baseY + 26;
+
+    // Spring-arm building avoidance (checks BOTH city district blocks AND countryside/urban infill blocks!) so camera never clips inside roofs or walls!
+    let effDist = rawDist;
+    const Zcam = window.ZCR || {};
+    if (Zcam.ZONES) {
+      const twCam = Zcam.OPEN_WORLD_TILE_W || 1280;
+      const thCam = Zcam.OPEN_WORLD_TILE_H || 1040;
+      const midCamX = p.x - fx * rawDist * 0.55;
+      const midCamZ = p.z - fz * rawDist * 0.55;
+      const cA = Math.floor(p.x / twCam), rA = Math.floor(p.z / thCam);
+      const cB = Math.floor(midCamX / twCam), rB = Math.floor(midCamZ / thCam);
+      const seenCells = new Set();
+      const blocksNearby = [];
+      const gatherCellBlocks = (cc, rr) => {
+        const key = `${cc}_${rr}`;
+        if (seenCells.has(key)) return;
+        seenCells.add(key);
+        const exCell = Zcam.getExactCityCellAt ? Zcam.getExactCityCellAt(cc * twCam + 640, rr * thCam + 520) : null;
+        if (exCell && Zcam.getDistrictCityBlocks && Zcam.ZONES[exCell.zoneId]) {
+          const dbs = Zcam.getDistrictCityBlocks(exCell, Zcam.ZONES[exCell.zoneId]) || [];
+          for (let i = 0; i < dbs.length; i++) blocksNearby.push(dbs[i]);
+        } else if (Zcam.getCountrysideBuildingBlocks) {
+          const rbs = Zcam.getCountrysideBuildingBlocks(cc, rr, Zcam.ZONES) || [];
+          for (let i = 0; i < rbs.length; i++) blocksNearby.push(rbs[i]);
+        }
+      };
+      gatherCellBlocks(cA, rA);
+      gatherCellBlocks(cB, rB);
+      if (blocksNearby.length > 0) {
+        const pad = 18;
+        for (let si = 2; si <= 12; si++) {
+          const frac = si / 12;
+          const dTest = rawDist * frac;
+          const tx = p.x - fx * dTest;
+          const tz = p.z - fz * dTest;
+          const ty = baseY + 26 + (rawHeight - 26) * frac;
+          let hit = false;
+          for (let bi = 0; bi < blocksNearby.length; bi++) {
+            const bl = blocksNearby[bi];
+            if (!bl) continue;
+            const bh = Math.round((bl.h || 140) * 1.38) + 28;
+            if (ty < bh && tx >= bl.x - pad && tx <= bl.x + bl.w + pad && tz >= bl.z - pad && tz <= bl.z + bl.d + pad) {
+              hit = true; break;
+            }
+          }
+          if (hit) {
+            effDist = Math.max(134, rawDist * Math.max(0.42, (si - 1.2) / 12));
+            break;
+          }
+        }
+      }
+    }
+    if (typeof camState.smoothChaseDist !== "number") camState.smoothChaseDist = effDist;
+    camState.smoothChaseDist += (effDist - camState.smoothChaseDist) * (effDist < camState.smoothChaseDist ? 0.32 : 0.14);
+    const finalDist = camState.smoothChaseDist;
+    // Scale chase height gently with spring-arm pull-in so tight alleys NEVER drop into a steep roof-top angle!
+    const distRatio = Math.max(0.68, Math.min(1.0, finalDist / Math.max(1, rawDist)));
+    const effHeight = 28 + (rawHeight - 28) * distRatio;
+
+    // Dynamic GTA FOV Warp (48° cruising -> 58° high speed -> 68° Blazing Nitro Boost!) + Subtle Speed Rumble!
+    const targetFov = 48 + Math.min(10, speedT * 8.0) + boostT * 10.0;
+    camera.fov += (targetFov - camera.fov) * 0.16;
+    if (Math.abs(camera.near - 6) > 0.5) camera.near = 6;
+
+    const rumbleY = (speedT > 0.72 || boostT > 0.18)
+      ? Math.sin((timeMs || 0) * 0.055) * (0.28 + boostT * 0.52)
+      : 0;
+    const camPosX = p.x - fx * finalDist;
+    const camPosZ = p.z - fz * finalDist;
+    const camPosY = Math.max(baseY + 38, baseY + effHeight + rumbleY);
+
+    camera.position.set(camPosX, camPosY, camPosZ);
+    camera.lookAt(lookX, lookY, lookZ);
+    camera.updateMatrixWorld();
+    camera.updateProjectionMatrix();
+
+    camState.lookX = p.x;
+    camState.lookZ = p.z;
+    camState.zoom = zScale;
+    if (skyDome) skyDome.position.set(p.x, 0, p.z);
+    if (horizonGround) horizonGround.position.set(p.x, -3.5, p.z);
+  }
+
+  // Cinematic GTA-Style Third-Person Action Chase Camera for Alpine Skiing & Limmatböötle River Rafting!
+  function updateActionChaseCamera(game, p, camZoom, timeMs, kind) {
+    if (!camera || !p) return;
+    camState.wasFPView = false;
+    camState.wasCarChase = false;
+    if (cockpitGroup) cockpitGroup.visible = false;
+    if (fpBikeGroup) fpBikeGroup.visible = false;
+    if (fpScooterGroup) fpScooterGroup.visible = false;
+    if (fpGunGroup) fpGunGroup.visible = false;
+
+    const isSki = kind === "ski";
+    const targetHdg = isSki
+      ? (typeof p.skiHeading === "number" && Number.isFinite(p.skiHeading) ? p.skiHeading : (p.facing >= 0 ? 0 : Math.PI))
+      : (typeof p.raftHeading === "number" && Number.isFinite(p.raftHeading) ? p.raftHeading : (p.facing >= 0 ? 0 : Math.PI));
+
+    if (typeof camState.actChaseHeading !== "number" || !Number.isFinite(camState.actChaseHeading) || camState.lastActChaseKind !== kind) {
+      camState.actChaseHeading = targetHdg;
+      camState.lastActChaseKind = kind;
+    } else {
+      let diff = targetHdg - camState.actChaseHeading;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      camState.actChaseHeading += diff * (isSki ? 0.14 : 0.11);
+    }
+
+    const viewHdg = camState.actChaseHeading + (camState.userOrbitYaw || 0);
+    const fx = Math.cos(viewHdg), fz = Math.sin(viewHdg);
+    const spd = Math.hypot(p.vx || 0, p.vz || 0);
+    const speedT = Math.min(1.4, spd / (isSki ? 11.5 : 7.5));
+    const zScale = Math.max(0.65, Math.min(1.5, camZoom || 1.0));
+    const baseY = (p.roadWy || 0) + Math.max(0, p.y || 0);
+    const dist = ((isSki ? 178 : 196) + speedT * (isSki ? 34 : 24)) / zScale;
+    const height = Math.max(38, ((isSki ? 62 : 70) + (camState.userOrbitPitch || 0) * 85) / Math.max(0.75, Math.min(1.35, zScale)));
+    const targetFov = (isSki ? 52 : 50) + speedT * (isSki ? 15 : 8);
+    camera.fov += (targetFov - camera.fov) * 0.14;
+    if (Math.abs(camera.near - 4) > 0.5) camera.near = 4;
+
+    const bob = !isSki ? Math.sin((timeMs || 0) * 0.004) * 1.4 : (spd > 4 ? Math.sin((timeMs || 0) * 0.032) * 0.45 : 0);
+    camera.position.set(p.x - fx * dist, baseY + height + bob, p.z - fz * dist);
+    camera.lookAt(p.x + fx * (isSki ? 112 : 95), baseY + 24, p.z + fz * (isSki ? 112 : 95));
+    camera.updateMatrixWorld();
+    camera.updateProjectionMatrix();
+
+    camState.lookX = p.x;
+    camState.lookZ = p.z;
+    camState.zoom = zScale;
+    if (skyDome) skyDome.position.set(p.x, 0, p.z);
+    if (horizonGround) horizonGround.position.set(p.x, -3.5, p.z);
+  }
+
   function updateCamera(camX, camZ, camZoom, viewMode, targetLookY = 24) {
     if (!camera) return;
+    camState.wasFPView = false;
+    camState.wasCarChase = false;
+    if (cockpitGroup) cockpitGroup.visible = false;
+    if (fpBikeGroup) fpBikeGroup.visible = false;
+    if (fpScooterGroup) fpScooterGroup.visible = false;
+    if (fpGunGroup) fpGunGroup.visible = false;
     const isClassic = viewMode === "classic";
     if (camState.viewMode !== (isClassic ? "classic" : "iso45")) {
       camState.viewMode = isClassic ? "classic" : "iso45";
@@ -6207,6 +8428,44 @@
     frameCounter++;
     setVisible(true);
 
+    // === REAL-TIME 3D DEDICATED ACTIVITY WORLDS (🤿 SCUBA REEF • 🏀 NBA 2K COURT • ⚽ EA FC STADIUM!) ===
+    if (scubaRoot) scubaRoot.visible = false;
+    if (basketballRoot) basketballRoot.visible = false;
+    if (footballRoot) footballRoot.visible = false;
+    if (Z.WebAAAActivities && (game.mode === "scuba" || game.mode === "basketball" || game.mode === "football")) {
+      openWorldRoot.visible = false;
+      if (horizonGround) horizonGround.visible = false;
+      if (skyDome) skyDome.visible = false;
+      subSceneRoot.visible = false;
+      actorsRoot.visible = false;
+      vfxRoot.visible = false;
+      if (shopInteriorRoot) shopInteriorRoot.visible = false;
+      if (cockpitGroup) cockpitGroup.visible = false;
+      if (fpBikeGroup) fpBikeGroup.visible = false;
+      if (fpScooterGroup) fpScooterGroup.visible = false;
+      if (fpGunGroup) fpGunGroup.visible = false;
+      if (game.mode === "scuba" && scubaRoot && game.scubaState) {
+        scubaRoot.visible = true;
+        if (hemiLight) { hemiLight.color.set("#67e8f9"); hemiLight.groundColor.set("#0e4a5c"); hemiLight.intensity = 1.05; }
+        if (sunLight) { sunLight.color.set("#bae6fd"); sunLight.intensity = 1.85; sunLight.position.set(160, 320, 120); sunLight.target.position.set(0, 0, 0); sunLight.target.updateMatrixWorld(); }
+        Z.WebAAAActivities.syncScubaScene3D(scubaRoot, scene, camera, game.scubaState, game.player, timeMs);
+      } else if (game.mode === "basketball" && basketballRoot && game.basketballState) {
+        basketballRoot.visible = true;
+        if (hemiLight) { hemiLight.color.set("#fef3c7"); hemiLight.groundColor.set("#1e293b"); hemiLight.intensity = 0.92; }
+        if (sunLight) { sunLight.color.set("#fff7ed"); sunLight.intensity = 2.15; sunLight.position.set(120, 420, 260); sunLight.target.position.set(0, 0, 0); sunLight.target.updateMatrixWorld(); }
+        Z.WebAAAActivities.syncBasketballArena3D(basketballRoot, scene, camera, game.basketballState, timeMs);
+      } else if (game.mode === "football" && footballRoot && game.footballState) {
+        footballRoot.visible = true;
+        if (hemiLight) { hemiLight.color.set("#dcfce7"); hemiLight.groundColor.set("#14532d"); hemiLight.intensity = 0.95; }
+        if (sunLight) { sunLight.color.set("#fefce8"); sunLight.intensity = 2.35; sunLight.position.set(-220, 460, 280); sunLight.target.position.set(0, 0, 0); sunLight.target.updateMatrixWorld(); }
+        Z.WebAAAActivities.syncFootballStadium3D(footballRoot, scene, camera, game.footballState, timeMs);
+      }
+      if (postFX && postFX.enabled) postFX.render(scene, camera, { isNight: game.mode !== "scuba", isDusk: false, isUnder: game.mode === "scuba" });
+      else renderer.render(scene, camera);
+      return true;
+    }
+    if (skyDome) skyDome.visible = true;
+
     // === REAL-TIME 3D INTERACTIVE WALK-IN SHOP INTERIOR SCENE (WITH LIVE WAVING 3D SHOPKEEPER!) ===
     if (game.mode === "shop" && shopInteriorRoot && Z.WebAAAShopInterior && Z.SHOPS && game.shopState) {
       const shopObj = Z.SHOPS[game.shopState.shopId];
@@ -6279,8 +8538,23 @@
       : pCam && (pCam.inFighterJet || pCam.isParagliding) ? Math.max(28, (pCam.y || 0) * 0.65)
       : 24;
     const specLightMode = activeSpecialScene ? activeSpecialScene.lightingMode : null;
-    updateCamera(camX, camZ, camZoom, game.cameraView || "iso45", lookYTarget);
-    syncLighting(zone, game, camX, camZ, specLightMode);
+    const isFPView = Boolean(game.firstPersonView && pCam && game.mode === "street");
+    const isCarChaseView = Boolean(!isFPView && pCam && pCam.inMobilityCar && !pCam.hiddenInTram && game.mode === "street");
+    const isSkiChaseView = Boolean(!isFPView && !isCarChaseView && pCam && pCam.onSkis && !pCam.hiddenInTram && !game.activeSkiLiftRide && game.mode === "street");
+    const isRaftChaseView = Boolean(!isFPView && !isCarChaseView && !isSkiChaseView && pCam && pCam.riverCraft && !pCam.hiddenInTram && game.mode === "street");
+    const isAnyChase = isCarChaseView || isSkiChaseView || isRaftChaseView;
+    if (isFPView) {
+      updateFirstPersonCamera(game, pCam, zone, timeMs);
+    } else if (isCarChaseView) {
+      updateCarChaseCamera(game, pCam, camZoom, timeMs);
+    } else if (isSkiChaseView) {
+      updateActionChaseCamera(game, pCam, camZoom, timeMs, "ski");
+    } else if (isRaftChaseView) {
+      updateActionChaseCamera(game, pCam, camZoom, timeMs, "raft");
+    } else {
+      updateCamera(camX, camZ, camZoom, game.cameraView || "iso45", lookYTarget);
+    }
+    syncLighting(zone, game, (isFPView || isAnyChase) ? pCam.x : camX, (isFPView || isAnyChase) ? pCam.z : camZ, specLightMode);
 
     // Sync scene-integrated HD-2D ambient lighting tint & Animated GLSL Water uniforms!
     const isUnderNow = Boolean((zone && zone.isUnderground) || specLightMode === "bunker" || specLightMode === "cyber");
@@ -6293,13 +8567,23 @@
       const wu = sharedWaterMat.uniforms;
       const isPoolNow = Boolean(zone && zone.isIndoorPool);
       wu.uTime.value = (timeMs || 0) * 0.001;
-      wu.uNightMix.value = isPoolNow ? 0.0 : isNightNow ? 1.0 : isDuskNow ? 0.42 : 0.0;
-      wu.uDeepCol.value.set(isPoolNow ? "#0284c7" : isNightNow ? "#041226" : isDuskNow ? "#102844" : "#0b3b5c");
-      wu.uShallowCol.value.set(isPoolNow ? "#22d3ee" : isNightNow ? "#0d2948" : isDuskNow ? "#225170" : "#1c7394");
-      wu.uSkyCol.value.set(isPoolNow ? "#bae6fd" : isNightNow ? "#1b3058" : isDuskNow ? "#e0956a" : "#9ac7e6");
-      wu.uSunCol.value.set(isPoolNow ? "#ffffff" : isNightNow ? "#93c5fd" : isDuskNow ? "#ffba75" : "#fff6e0");
+      wu.uNightMix.value = isPoolNow ? 0.0 : isNightNow ? 1.0 : isDuskNow ? 0.22 : 0.0;
+      if (wu.uDuskMix) wu.uDuskMix.value = isPoolNow ? 0.0 : isDuskNow ? 1.0 : 0.0;
+      wu.uDeepCol.value.set(isPoolNow ? "#0284c7" : isNightNow ? "#041226" : isDuskNow ? "#0f233c" : "#072f4d");
+      wu.uShallowCol.value.set(isPoolNow ? "#22d3ee" : isNightNow ? "#0c2b48" : isDuskNow ? "#24647a" : "#16869e");
+      wu.uSkyCol.value.set(isPoolNow ? "#bae6fd" : isNightNow ? "#1b3058" : isDuskNow ? "#e89c68" : "#9ac7e6");
+      wu.uSunCol.value.set(isPoolNow ? "#ffffff" : isNightNow ? "#93c5fd" : isDuskNow ? "#ffb468" : "#fff7e2");
       wu.uFogColor.value.copy(scene.fog.color);
       wu.uFogDensity.value = scene.fog.density;
+      // Sync Sun direction vector & Real Poly Haven HDRI / Sky Dome Reflection Map directly into water shader!
+      if (wu.uSunDir) wu.uSunDir.value.set(-0.78, 0.86, 0.52).normalize();
+      if (wu.uSkyMap && skyDome && skyDome.material && skyDome.material.map) {
+        const curSkyKey = isUnderNow ? "indoor" : isNightNow ? "night" : isDuskNow ? "dusk" : "day";
+        const isRealHdr = Boolean(hdriEqMapCache.get(curSkyKey) && skyDome.material.map === hdriEqMapCache.get(curSkyKey));
+        wu.uSkyMap.value = skyDome.material.map;
+        if (wu.uHasSkyMap) wu.uHasSkyMap.value = isPoolNow ? 0.0 : 1.0;
+        if (wu.uSkyMapIsHDR) wu.uSkyMapIsHDR.value = isRealHdr ? 1.0 : 0.0;
+      }
     }
     if (sharedPuddleMat && sharedPuddleMat.uniforms) {
       const targetWet = (game.weather === "rainy" && !isUnderNow) ? 1.0 : 0.0;
@@ -6322,9 +8606,11 @@
       const TW = Z.OPEN_WORLD_TILE_W || 1280;
       const TH = Z.OPEN_WORLD_TILE_H || 1040;
       const bounds = Z.getActiveOpenWorldBounds ? Z.getActiveOpenWorldBounds() : { cols: 20, rows: 16 };
-      // Smart view-fitted streaming radius: 3x3 (9 chunks) at normal zoom, 5x5 at wide zoom-out!
-      const rad = camZoom >= 0.70 ? 1 : camZoom >= 0.44 ? 2 : 3;
-      const cc = Math.floor(camX / TW), cr = Math.floor(camZ / TH);
+      // Smart view-fitted streaming radius: 5x5 in 1st-person & GTA Car/Ski/Raft Chase view (long forward horizon!), 3x3 at normal zoom, 5x5 at wide zoom-out!
+      const rad = (isFPView || isAnyChase) ? 2 : camZoom >= 0.70 ? 1 : camZoom >= 0.44 ? 2 : 3;
+      const streamX = (isFPView || isAnyChase) ? pCam.x : camX;
+      const streamZ = (isFPView || isAnyChase) ? pCam.z : camZ;
+      const cc = Math.floor(streamX / TW), cr = Math.floor(streamZ / TH);
       const c0 = Math.max(0, cc - rad), c1 = Math.min(bounds.cols - 1, cc + rad);
       const r0 = Math.max(0, cr - rad), r1 = Math.min(bounds.rows - 1, cr + rad);
 
@@ -6355,7 +8641,7 @@
           if (!isImmediateCore && builtNow >= 1 && (((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now()) - buildT0) > 6.5) break;
           const built = buildDistrictChunk3D(mc.c, mc.r, zones, isEveOrNight, regId, Z);
           openWorldRoot.add(built.group);
-          const rec = { group: built.group, cutaways: built.cutaways, signals: built.signals, runways: built.runways || [], slideDoors: built.slideDoors || [], railGates: built.railGates || [], lastUsed: frameCounter };
+          const rec = { group: built.group, cutaways: built.cutaways, signals: built.signals, runways: built.runways || [], boats: built.boats || [], bayCar: built.bayCar || null, slideDoors: built.slideDoors || [], railGates: built.railGates || [], lastUsed: frameCounter };
           districtChunkCache.set(mc.ck, rec);
           activeRecs.push(rec);
           builtNow++;
@@ -6377,10 +8663,20 @@
         }
       }
 
+      // Collect active runways & scenic water boats from visible chunks & hide any taken rental bay car!
       const visibleRunways = [];
+      const visibleBoats = [];
       const flashOnGate = Math.floor((timeMs || 0) / 260) % 2 === 0;
+      const takenBayKey = pCam
+        ? (pCam.inMobilityCar
+            ? (pCam.rentedCarBayKey || null)
+            : (pCam.parkedMobility && pCam.parkedMobility.bayKey) || null)
+        : null;
       for (let ri = 0; ri < activeRecs.length; ri++) {
         const rec = activeRecs[ri];
+        if (rec.bayCar && rec.bayCar.mesh) {
+          rec.bayCar.mesh.visible = !(takenBayKey && rec.bayCar.cellKey === takenBayKey);
+        }
         // Animate Seamless Walk-In 3D Sliding Glass Storefront Doors when Hero approaches or strides through portal!
         if (rec.slideDoors && rec.slideDoors.length > 0 && game.player) {
           for (const sd of rec.slideDoors) {
@@ -6408,6 +8704,9 @@
         }
         if (rec.runways && rec.runways.length > 0) {
           for (const rw of rec.runways) visibleRunways.push(rw);
+        }
+        if (rec.boats && rec.boats.length > 0) {
+          for (const bt of rec.boats) visibleBoats.push(bt);
         }
 
         // Sync live Red / Amber / Green LEDs on 3D intersection traffic light poles (dirty-checked!)
@@ -6484,9 +8783,42 @@
       for (let i = visibleRunways.length; i < poolRunwayPlanes.length; i++) {
         if (poolRunwayPlanes[i]) poolRunwayPlanes[i].visible = false;
       }
+
+      // === LIVE ANIMATED 3D SAILBOATS & LAKE FERRIES BOBBING ON REAL GERSTNER WAVES WITH FOAMY V-WAKES! ===
+      const maxBoats = Math.min(12, visibleBoats.length);
+      const tSecBoat = (timeMs || 0) * 0.001;
+      for (let bi = 0; bi < maxBoats; bi++) {
+        const bd = visibleBoats[bi];
+        if (!poolWaterBoats[bi] || poolWaterBoats[bi].userData.boatKind !== bd.kind) {
+          if (poolWaterBoats[bi]) actorsRoot.remove(poolWaterBoats[bi]);
+          poolWaterBoats[bi] = createWaterBoatMesh3D(bd.kind);
+          actorsRoot.add(poolWaterBoats[bi]);
+        }
+        const bm = poolWaterBoats[bi];
+        bm.visible = true;
+        const ang = (timeMs || 0) * bd.speed + bd.phase;
+        const bx = bd.cx + Math.cos(ang) * bd.ampX;
+        const bz = bd.cz + Math.sin(ang * 2.0) * bd.ampZ;
+        const vx = -Math.sin(ang) * bd.ampX;
+        const vz = Math.cos(ang * 2.0) * 2.0 * bd.ampZ;
+        const hdg = Math.atan2(vz, vx);
+        const wY = evalGerstnerWaveY(bx, bz, tSecBoat, bd.waterType || 0.04);
+        const wAhead = evalGerstnerWaveY(bx + Math.cos(hdg) * 18, bz + Math.sin(hdg) * 18, tSecBoat, bd.waterType || 0.04);
+        bm.position.set(bx, 1.3 + wY, bz);
+        bm.rotation.order = "YXZ";
+        bm.rotation.y = -hdg;
+        bm.rotation.z = Math.atan2(wAhead - wY, 18) * 0.7;
+        bm.rotation.x = Math.sin(tSecBoat * 1.6 + bd.phase) * (bd.kind === "sailboat" ? 0.09 : 0.035);
+      }
+      for (let bi = maxBoats; bi < poolWaterBoats.length; bi++) {
+        if (poolWaterBoats[bi]) poolWaterBoats[bi].visible = false;
+      }
     } else {
       for (let i = 0; i < poolRunwayPlanes.length; i++) {
         if (poolRunwayPlanes[i]) poolRunwayPlanes[i].visible = false;
+      }
+      for (let bi = 0; bi < poolWaterBoats.length; bi++) {
+        if (poolWaterBoats[bi]) poolWaterBoats[bi].visible = false;
       }
       if (subSlideDoors.length > 0 && game.player) {
         for (const sd of subSlideDoors) {
@@ -6525,11 +8857,12 @@
       return rm;
     };
 
-    // 1a. Player Hero (3D Articulated Skeletal Rig OR Sculpted GTA Free-Roam Driving Vehicle with Suspension Roll/Pitch!)
+    // 1a. Player Hero (3D Articulated Skeletal Rig OR Sculpted Self-Drive Rental Mobility Car / Parked Ride!)
     if (playerCarGroup) playerCarGroup.visible = false;
     if (parkedCarGroup) parkedCarGroup.visible = false;
+    if (parkedMicroGroup) parkedMicroGroup.visible = false;
     if (heroXrayRing) {
-      if (p && !p.hiddenInTram) {
+      if (p && !p.hiddenInTram && !isFPView && !p.inMobilityCar) {
         heroXrayRing.visible = true;
         heroXrayRing.position.set(p.x, (p.roadWy || 0) + 1.4, p.z);
         heroXrayRing.scale.set(34, 34, 1);
@@ -6539,27 +8872,42 @@
     }
     if (p && !p.hiddenInTram) {
       if (isOW && p.inMobilityCar && playerCarGroup) {
-        playerCarGroup.visible = true;
-        const gc = p.gtaCar;
-        const pAng = gc ? gc.angle : (p.mobilityAxis === "z" ? (p.facing >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5) : (p.facing >= 0 ? 0 : Math.PI));
-        updateCarMesh3D(playerCarGroup, {
-          x: p.x, z: p.z, altY: p.roadWy || 0, axis: p.mobilityAxis || "x", isPlayerCar: true,
-          angle: pAng, renderAngle: pAng,
-          kind: (gc && gc.kind) || "sedan",
-          bodyCol: (gc && gc.bodyCol) || "#dc2626",
-          plate: (gc && gc.plate) || (zone && zone.country === "US" ? "CA" : "ZH"),
-          rbTurnSeed: (gc && gc.rbTurnSeed) || 88,
-          wheelPhase: (gc && gc.wheelPhase) || 0,
-          braking: Boolean(gc && (gc.drifting || gc.speed < -0.5))
-        }, Z);
-        if (gc) {
-          playerCarGroup.rotation.z += gc.pitch || 0;
-          playerCarGroup.rotation.x = gc.roll || 0;
+        if (!isFPView) {
+          playerCarGroup.visible = true;
+          const pAng = typeof p.carHeading === "number" && Number.isFinite(p.carHeading)
+            ? p.carHeading
+            : (p.mobilityAxis === "z" ? (p.facing >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5) : (p.facing >= 0 ? 0 : Math.PI));
+          const ms = p.mobilityStyle || null;
+          const pLoc = resolveLocalPlateInfo(p.x, p.z, zone, Z, true);
+          const pBrandTxt = (ms && ms.brand) || "MOBILITY";
+          const pBrandKey = /MOBILITY/i.test(pBrandTxt) ? "mobility" : /ZIPCAR/i.test(pBrandTxt) ? "zipcar" : /BYD/i.test(pBrandTxt) ? "byd" : /XIAOMI/i.test(pBrandTxt) ? "xiaomi" : /BMW/i.test(pBrandTxt) ? "bmw" : "";
+          updateCarMesh3D(playerCarGroup, {
+            x: p.x, z: p.z, altY: p.roadWy || 0, axis: p.mobilityAxis || "x", isPlayerCar: true,
+            angle: pAng, renderAngle: pAng,
+            kind: "sedan",
+            brand: pBrandKey,
+            carShareBrand: pBrandTxt,
+            bodyCol: (ms && ms.bodyCol) || "#dc2626",
+            plate: (ms && ms.plate) || pLoc.plate,
+            country: (ms && ms.country) || pLoc.country,
+            isEV: ms && typeof ms.isEV === "boolean" ? ms.isEV : pLoc.isEV,
+            plateBg: (ms && ms.plateBg) || pLoc.plateBg,
+            plateFg: (ms && ms.plateFg) || pLoc.plateFg,
+            rbTurnSeed: 88,
+            wheelPhase: typeof p.carWheelPhase === "number" ? p.carWheelPhase : 0,
+            steerAngle: p.carSteer || 0,
+            driftAngle: p.carDriftAngle || 0,
+            accelPitch: p.carPitch || 0,
+            bodyRoll: p.carRoll || 0,
+            boosting: Boolean(p.carBoosting),
+            braking: Boolean(p.carBraking),
+            reversing: (p.carSpeed || 0) < -0.15
+          }, Z);
         }
-      } else if (useRig3D) {
+      } else if (!isFPView && useRig3D) {
         const rig = acquireRig(rigIdx++);
         Z.WebAAACharacters.updateRiggedActor3D(rig, { ...p, isPlayer: true }, { playerLevel }, timeMs);
-      } else if (Z.drawFighter) {
+      } else if (!isFPView && Z.drawFighter) {
         const isLarge = Boolean(p.inRobot || p.inTank || p.inFighterJet || p.isParagliding || p.mount || p.microRide);
         const qSize = p.inFighterJet ? 138 : isLarge ? 122 : 96;
         const slot = acquireBillboard(bbIdx++);
@@ -6570,16 +8918,35 @@
           Z.drawFighter(g2, pSnap, p.x - 128, timeMs, playerLevel);
         }, 1, `player_${p.heroId || 0}`);
       }
-      // Parked Vehicle if player exited via [G]
+      // Parked Mobility Rental Car if player exited via [G]
       if (isOW && !p.inMobilityCar && p.parkedMobility && parkedCarGroup) {
         parkedCarGroup.visible = true;
         const pm = p.parkedMobility;
         const pAng = typeof pm.angle === "number" ? pm.angle : (pm.axis === "z" ? ((pm.dir || 1) >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5) : ((pm.dir || 1) >= 0 ? 0 : Math.PI));
+        const pmLoc = resolveLocalPlateInfo(pm.x, pm.z, zone, Z, true);
+        const pmBrandTxt = pm.brand || "MOBILITY";
+        const pmBrandKey = /MOBILITY/i.test(pmBrandTxt) ? "mobility" : /ZIPCAR/i.test(pmBrandTxt) ? "zipcar" : /BYD/i.test(pmBrandTxt) ? "byd" : /XIAOMI/i.test(pmBrandTxt) ? "xiaomi" : /BMW/i.test(pmBrandTxt) ? "bmw" : "";
         updateCarMesh3D(parkedCarGroup, {
           x: pm.x, z: pm.z, altY: pm.roadWy || 0, axis: pm.axis || "x", isPlayerCar: true,
           angle: pAng, renderAngle: pAng, kind: pm.kind || "sedan",
-          bodyCol: pm.bodyCol || "#dc2626", plate: pm.plate || (zone && zone.country === "US" ? "CA" : "ZH"), rbTurnSeed: 88
+          brand: pmBrandKey, carShareBrand: pmBrandTxt,
+          bodyCol: pm.bodyCol || "#dc2626",
+          plate: pm.plate || pmLoc.plate,
+          country: pm.country || pmLoc.country,
+          isEV: typeof pm.isEV === "boolean" ? pm.isEV : pmLoc.isEV,
+          plateBg: pm.plateBg || pmLoc.plateBg,
+          plateFg: pm.plateFg || pmLoc.plateFg,
+          rbTurnSeed: 88
         }, Z);
+      }
+      // Parked PubliBike or E-Scooter if player hopped off via [G] / [V]
+      if (!p.microRide && p.parkedMicro && parkedMicroGroup && (isOW || p.parkedMicro.zoneId === game.zoneIndex)) {
+        const pmc = p.parkedMicro;
+        parkedMicroGroup.visible = true;
+        parkedMicroGroup.position.set(pmc.x, pmc.roadWy || 0, pmc.z);
+        parkedMicroGroup.rotation.y = (pmc.facing || 1) >= 0 ? 0 : Math.PI;
+        parkedMicroGroup.userData.bikeSub.visible = pmc.kind !== "escooter";
+        parkedMicroGroup.userData.scooterSub.visible = pmc.kind === "escooter";
       }
     }
 
@@ -6631,7 +8998,75 @@
       }
     }
 
-    // 1d. Story NPC (Ambassador Keller / Federer / Heidi) & Harmless Civilians in True 3D!
+    // 1d. Story NPC (Ambassador Keller / Federer / Heidi), 3D Open-World Mission Totems (Foxtrail / CERN LHC / Prime Lift) & Civilians in True 3D!
+    if (isOW && scene && window.THREE) {
+      if (!scene.userData.owMissionProps) {
+        const T = window.THREE;
+        const mpGrp = new T.Group();
+        const foxGrp = new T.Group();
+        const foxBase = new T.Mesh(new T.CylinderGeometry(11, 14, 42, 10), new T.MeshStandardMaterial({ color: "#ea580c", roughness: 0.42, metalness: 0.2 }));
+        foxBase.position.y = 21;
+        const foxTop = new T.Mesh(new T.OctahedronGeometry(11, 0), new T.MeshStandardMaterial({ color: "#fde047", emissive: "#f59e0b", emissiveIntensity: 2.2, roughness: 0.2 }));
+        foxTop.position.y = 54;
+        foxGrp.add(foxBase, foxTop);
+        foxGrp.visible = false;
+
+        const cernGrp = new T.Group();
+        const cernBody = new T.Mesh(new T.BoxGeometry(44, 46, 26), new T.MeshStandardMaterial({ color: "#0f172a", metalness: 0.65, roughness: 0.3 }));
+        cernBody.position.y = 23;
+        const cernRing = new T.Mesh(new T.TorusGeometry(15, 3, 10, 22), new T.MeshStandardMaterial({ color: "#22d3ee", emissive: "#06b6d4", emissiveIntensity: 2.6 }));
+        cernRing.position.y = 60;
+        cernGrp.add(cernBody, cernRing);
+        cernGrp.visible = false;
+
+        const elevGrp = new T.Group();
+        const elevFrame = new T.Mesh(new T.BoxGeometry(66, 94, 18), new T.MeshStandardMaterial({ color: "#334155", metalness: 0.72, roughness: 0.28 }));
+        elevFrame.position.y = 47;
+        const elevGlass = new T.Mesh(new T.BoxGeometry(48, 78, 20), new T.MeshStandardMaterial({ color: "#38bdf8", emissive: "#0284c7", emissiveIntensity: 1.4, transparent: true, opacity: 0.52 }));
+        elevGlass.position.y = 42;
+        elevGrp.add(elevFrame, elevGlass);
+        elevGrp.visible = false;
+
+        mpGrp.add(foxGrp, cernGrp, elevGrp);
+        scene.add(mpGrp);
+        scene.userData.owMissionProps = { mpGrp, foxGrp, foxTop, cernGrp, cernRing, elevGrp };
+      }
+      const mp = scene.userData.owMissionProps;
+      const curD = Z.getDistrictByZoneId ? Z.getDistrictByZoneId(zone.id) : null;
+      const tSec = (timeMs || 0) * 0.0025;
+      if (curD && zone.foxtrailPost) {
+        mp.foxGrp.visible = true;
+        mp.foxGrp.position.set(curD.ox + 780, 0, curD.oz + 292);
+        mp.foxTop.rotation.y = tSec;
+        mp.foxTop.position.y = 54 + Math.sin(tSec * 2) * 4;
+        const solvedFox = Boolean(game.story && game.story.foxStep >= zone.foxtrailPost.id);
+        mp.foxTop.material.color.set(solvedFox ? "#4ade80" : "#fde047");
+        mp.foxTop.material.emissive.set(solvedFox ? "#22c55e" : "#f59e0b");
+      } else {
+        mp.foxGrp.visible = false;
+      }
+      if (curD && zone.id === 14) {
+        mp.cernGrp.visible = true;
+        mp.cernGrp.position.set(curD.ox + 640, 0, curD.oz + 292);
+        mp.cernRing.rotation.y = tSec * 1.4;
+        const cDone = Boolean(game.story && game.story.specialOps && game.story.specialOps.cern && game.story.specialOps.cern.completed);
+        mp.cernRing.material.color.set(cDone ? "#4ade80" : "#22d3ee");
+        mp.cernRing.material.emissive.set(cDone ? "#22c55e" : "#06b6d4");
+      } else {
+        mp.cernGrp.visible = false;
+      }
+      if (curD && Array.isArray(zone.elevators) && zone.elevators.length > 0) {
+        mp.elevGrp.visible = true;
+        mp.elevGrp.position.set(curD.ox + 332, 0, curD.oz + 276);
+      } else {
+        mp.elevGrp.visible = false;
+      }
+    } else if (scene && scene.userData && scene.userData.owMissionProps) {
+      scene.userData.owMissionProps.foxGrp.visible = false;
+      scene.userData.owMissionProps.cernGrp.visible = false;
+      scene.userData.owMissionProps.elevGrp.visible = false;
+    }
+
     const storyNPC = Z.getActiveStoryNPC ? Z.getActiveStoryNPC() : null;
     if (storyNPC) {
       if (useRig3D && rigIdx < 72) {
@@ -6842,54 +9277,80 @@
       m.quaternion.setFromUnitVectors(upAxis, dir.normalize());
     }
 
-    // === 5. GTA POLICE CRUISERS (BLAZING HDR SIRENS!), 3★+ PURSUIT HELICOPTER, WATER GEYSERS, FLYING PROPS, DRIFT SPARKS & 3D RAIN/SNOW! ===
-    if (Z.WebAAAGTA) {
-      const polCars = isOW ? (game.policeCars || []) : [];
-      ensurePoolSize(poolPoliceCars, polCars.length, Z.WebAAAGTA.createPoliceCruiserMesh3D, actorsRoot);
-      for (let i = 0; i < polCars.length; i++) {
-        Z.WebAAAGTA.updatePoliceCruiserMesh3D(poolPoliceCars[i], polCars[i], Z, timeMs, { getVanSideMaterial, getPlateMaterial });
-      }
-      if (policeHeliGroup) {
-        const heli = game.policeHeli;
-        policeHeliGroup.visible = Boolean(isOW && heli && heli.active);
-        if (policeHeliGroup.visible) {
-          policeHeliGroup.position.set(heli.x, heli.y, heli.z);
-          policeHeliGroup.rotation.y = -heli.yaw;
-          policeHeliGroup.userData.mainRotor.rotation.y = timeMs * 0.025;
-          policeHeliGroup.userData.tailRotor.rotation.x = timeMs * 0.032;
-          policeHeliGroup.userData.strobe.visible = Math.floor(timeMs / 220) % 2 === 0;
-          policeHeliGroup.userData.beam.rotation.z = 0.22 + Math.sin(heli.sweepPhase || 0) * 0.14;
-        }
-      }
-      const geysers = isOW ? (game.waterGeysers || []) : [];
-      ensurePoolSize(poolGeysers, geysers.length, Z.WebAAAGTA.createWaterGeyserMesh3D, vfxRoot);
-      for (let i = 0; i < geysers.length; i++) {
-        const gy = geysers[i], gm = poolGeysers[i];
-        const pulse = 0.85 + Math.sin(timeMs * 0.025 + i) * 0.22;
-        gm.position.set(gy.x, gy.y || 0, gy.z);
-        gm.scale.set(1, pulse, 1);
-      }
-      const fProps = isOW ? (game.flyingProps || []) : [];
-      ensurePoolSize(poolFlyingProps, fProps.length, () => new window.THREE.Mesh(sharedGeos.cyl, getFlatMat("#dc2626", { rough: 0.4, metal: 0.5 })), actorsRoot);
-      for (let i = 0; i < fProps.length; i++) {
-        const fp = fProps[i], fm = poolFlyingProps[i];
-        fm.material = getFlatMat(fp.kind === "hydrant" ? "#dc2626" : fp.kind === "umbrella" ? "#1d4ed8" : "#334155", { rough: 0.45, metal: 0.5 });
-        fm.scale.set(fp.kind === "umbrella" ? 26 : 8, fp.kind === "umbrella" ? 10 : 18, fp.kind === "umbrella" ? 26 : 8);
-        fm.position.set(fp.x, fp.y, fp.z);
-        fm.rotation.set(fp.rx, fp.rx * 0.5, fp.rz);
-      }
-      const sparks = isOW ? (game.driftSparks || []) : [];
-      ensurePoolSize(poolDriftSparks, sparks.length, () => new window.THREE.Mesh(sharedGeos.sphere, getFlatMat("#fde047", { emissive: "#fde047", ei: 2.2 })), vfxRoot);
-      for (let i = 0; i < sparks.length; i++) {
-        const sp = sparks[i], sm = poolDriftSparks[i];
-        sm.material = getFlatMat(sp.col, { emissive: sp.isSmoke ? null : sp.col, ei: 2.4, op: sp.isSmoke ? 0.52 : 0.92 });
-        const sc = sp.isSmoke ? 12 : 5.5;
-        sm.scale.set(sc, sc, sc);
-        sm.position.set(sp.x, sp.y, sp.z);
-      }
+    // 4c. Counter-Strike 3D HDR Bullet Tracers, Thrown HE Frag Grenades & Hovering Pickable Street Tools!
+    const tracers = (game.bulletTracers || []).filter((tr) => tr && tr.life > 0);
+    ensurePoolSize(poolBulletTracers, tracers.length, () => new window.THREE.Mesh(sharedGeos.cyl, getFlatMat("#fde047", { emissive: "#f59e0b", ei: 3.4, op: 0.92 })), vfxRoot);
+    for (let i = 0; i < tracers.length; i++) {
+      const tr = tracers[i], m = poolBulletTracers[i];
+      const p1 = tmpVec3.set(tr.x1, tr.y1, tr.z1);
+      const p2 = tmpVecB.set(tr.x2, tr.y2, tr.z2);
+      const dir = p2.clone().sub(p1);
+      const len = Math.max(4, dir.length());
+      const frac = Math.max(0.15, Math.min(1, tr.life / Math.max(1, tr.maxLife || 8)));
+      const col = tr.color || "#fde047";
+      const rad = (tr.thick || 1.45) * frac;
+      m.material = getFlatMat(col, { emissive: col, ei: 3.4, op: 0.92 * frac });
+      m.position.copy(p1).addScaledVector(dir, 0.5);
+      m.scale.set(rad, len, rad);
+      m.quaternion.setFromUnitVectors(upAxis, dir.normalize());
     }
 
-    // 5b. 3D Volumetric Falling Rain Streaks & Delicate Fine Snow Flurries in True World Space!
+    const csGrens = (game.csGrenades || []).filter((g) => g && g.life > 0);
+    ensurePoolSize(poolCsGrenades, csGrens.length, () => {
+      const grp = new window.THREE.Group();
+      const body = new window.THREE.Mesh(sharedGeos.sphere, getFlatMat("#4d6b3b", { rough: 0.55, metal: 0.2 }));
+      body.scale.set(5.5, 6.8, 5.5);
+      const led = new window.THREE.Mesh(sharedGeos.sphere, getFlatMat("#ef4444", { emissive: "#ef4444", ei: 3.2 }));
+      led.scale.set(2.4, 2.4, 2.4);
+      led.position.set(0, 4.2, 0);
+      grp.add(body, led);
+      grp.userData = { led };
+      return grp;
+    }, vfxRoot);
+    for (let i = 0; i < csGrens.length; i++) {
+      const gr = csGrens[i], gm = poolCsGrenades[i];
+      gm.position.set(gr.x, (gr.roadWy || 0) + Math.max(3, gr.y || 3), gr.z);
+      gm.rotation.set(timeMs * 0.015 + i, timeMs * 0.012, timeMs * 0.018);
+      if (gm.userData && gm.userData.led) gm.userData.led.visible = Math.floor(timeMs / 90) % 2 === 0;
+    }
+
+    const gTools = (game.groundWeapons || []).filter((gw) => gw && Math.hypot(gw.x - camX, gw.z - camZ) < 1500);
+    ensurePoolSize(poolGroundTools, gTools.length, () => {
+      const grp = new window.THREE.Group();
+      const ring = new window.THREE.Mesh(sharedGeos.ring, getFlatMat("#38bdf8", { emissive: "#38bdf8", ei: 1.8, op: 0.72, ds: true }));
+      ring.rotation.x = -Math.PI * 0.5;
+      ring.scale.set(22, 22, 1);
+      ring.position.y = 1.6;
+      const body = new window.THREE.Mesh(sharedGeos.box, getFlatMat("#b45309", { rough: 0.45, metal: 0.35 }));
+      body.position.y = 12;
+      body.castShadow = true;
+      grp.add(ring, body);
+      grp.userData = { ring, body };
+      return grp;
+    }, actorsRoot);
+    for (let i = 0; i < gTools.length; i++) {
+      const gt = gTools[i], gm = poolGroundTools[i];
+      const bob = Math.sin(timeMs * 0.005 + i * 1.4) * 3.0;
+      gm.position.set(gt.x, (gt.roadWy || 0), gt.z);
+      const b = gm.userData.body;
+      const r = gm.userData.ring;
+      const isAmmo = gt.type === "ammo_pack";
+      const isMed = gt.type === "medkit_pack";
+      const isBat = gt.type === "baseball_bat";
+      const isCrow = gt.type === "crowbar";
+      const isPipe = gt.type === "steel_pipe";
+      const isKat = gt.type === "katana_tool";
+      const col = isAmmo ? "#d97706" : isMed ? "#ef4444" : isBat ? "#b45309" : isCrow ? "#dc2626" : isPipe ? "#64748b" : isKat ? "#e2e8f0" : "#eab308";
+      const rCol = isAmmo ? "#f59e0b" : isMed ? "#22c55e" : "#38bdf8";
+      r.material = getFlatMat(rCol, { emissive: rCol, ei: 1.8, op: 0.70, ds: true });
+      b.material = getFlatMat(col, { metal: (isPipe || isKat || isCrow) ? 0.8 : 0.25, rough: 0.35 });
+      if (isAmmo || isMed) b.scale.set(14, 10, 10);
+      else b.scale.set(isKat ? 24 : 18, 3.6, 3.6);
+      b.position.y = 11 + bob;
+      b.rotation.set(0.28, timeMs * 0.0028 + i, 0.35);
+    }
+
+    // === 5. 3D VOLUMETRIC FALLING RAIN STREAKS & DELICATE FINE SNOW FLURRIES IN TRUE WORLD SPACE! ===
     const isRain = !isUnderNow && game.weather === "rainy";
     const isSnow = !isUnderNow && game.weather === "snowy";
     const dropCount = isRain ? 84 : isSnow ? 64 : 0;
@@ -6951,6 +9412,7 @@
     resetOrbit,
     projectWorldToScreen,
     unprojectScreenToGround,
+    getAimRay3D,
     renderFrame,
     getCameraState: () => camState
   };
