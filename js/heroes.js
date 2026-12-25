@@ -1128,6 +1128,14 @@
     if (cabEl && cabEl.classList) {
       cabEl.classList.toggle("holiday-mode", isHolidayMode());
     }
+    const dnBtn = document.getElementById("btn-daynight");
+    if (dnBtn) {
+      const isN = Boolean(window.ZCR && window.ZCR.game && window.ZCR.game.isNight);
+      dnBtn.textContent = isN
+        ? locText({ en: "🌙 NIGHT", zh: "🌙 夜晚", de: "🌙 NACHT" })
+        : locText({ en: "☀️ DAY", zh: "☀️ 白天", de: "☀️ TAG" });
+      if (dnBtn.classList) dnBtn.classList.toggle("active", isN);
+    }
     const holBtn = document.getElementById("btn-holiday");
     if (holBtn) {
       holBtn.textContent = isHolidayMode() ? t("btnHolidayOn") : t("btnHolidayOff");
@@ -1148,8 +1156,8 @@
     if (bar) {
       bar.innerHTML =
         `<div class="ctrl-group"><kbd>WASD</kbd> ${t("ctrlMove")} &bull; <kbd>Shift</kbd> ${t("ctrlDodge")}</div>` +
-        `<div class="ctrl-group"><kbd>LMB</kbd>/<kbd>J</kbd> Fire/Atk &bull; <kbd>RMB</kbd>/<kbd>K</kbd> Scope/Kick &bull; <kbd>R</kbd> Reload</div>` +
-        `<div class="ctrl-group"><kbd>1</kbd>-<kbd>4</kbd> ${t("ctrlSkills")} &bull; <kbd>5</kbd>-<kbd>0</kbd>/<kbd>Q</kbd> 装备栏</div>` +
+        `<div class="ctrl-group"><kbd>LMB</kbd>/<kbd>J</kbd> ${locText({ en: "Fire/Atk", de: "Feuer/Schlag", zh: "射击/出拳" })} &bull; <kbd>RMB</kbd>/<kbd>K</kbd> ${locText({ en: "Scope/Kick", de: "Zielen/Tritt", zh: "瞄准/踢腿" })} &bull; <kbd>R</kbd> ${locText({ en: "Reload", de: "Nachladen", zh: "换弹" })}</div>` +
+        `<div class="ctrl-group"><kbd>1</kbd>-<kbd>4</kbd> ${t("ctrlSkills")} &bull; <kbd>5</kbd>-<kbd>0</kbd>/<kbd>Q</kbd> ${locText({ en: "Gear", de: "Ausrüstung", zh: "装备栏" })}</div>` +
         `<div class="ctrl-group"><kbd>F</kbd>/<kbd>G</kbd>/<kbd>V</kbd> ${t("ctrlRobot")}</div>` +
         `<div class="ctrl-group"><kbd>E</kbd> ${t("ctrlInteract")}</div>` +
         `<div class="ctrl-group"><kbd>B</kbd>/<kbd>C</kbd>/<kbd>Tab</kbd> ${t("ctrlMenus")}</div>`;

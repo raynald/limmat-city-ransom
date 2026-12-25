@@ -507,17 +507,18 @@
     addAlpineMountainBackdrop(grp, zw + 600, 140, { baseY: -200, baseH: 520, rockCol: "#4f5e70" });
     for (let tx = 80; tx < cliffX - 80; tx += 150) addTree(grp, tx, 330, true, 0.95, "forest");
 
-    // 3. Glowing Animated 3D Updraft Thermal Rings soaring across the Chasm!
+    // 3. Glowing Animated 3D Upright Vertical Sky Hoops soaring across the Alpine Chasm!
     const thermals = [];
     for (let i = 0; i < 6; i++) {
       const rx = cliffX + 240 + i * 270;
       const rz = 490 + ((i % 3) * 68);
-      const ring = new T.Mesh(geos.torus, getMat("#38bdf8", { emissive: "#38bdf8", ei: 1.9, op: 0.72 }));
-      ring.rotation.x = Math.PI * 0.5;
-      ring.scale.set(44, 44, 44);
-      ring.position.set(rx, -10 + (i % 2) * 32, rz);
+      const baseY = 66 + (i % 2) * 28;
+      const ring = new T.Mesh(geos.torus, getMat("#38bdf8", { emissive: "#38bdf8", ei: 2.2, op: 0.85 }));
+      ring.rotation.y = Math.PI * 0.5;
+      ring.scale.set(48, 48, 48);
+      ring.position.set(rx, baseY, rz);
       grp.add(ring);
-      thermals.push({ mesh: ring, baseY: -10 + (i % 2) * 32, phase: i * 1.1 });
+      thermals.push({ mesh: ring, baseY, phase: i * 1.1 });
     }
     addExitPortalArch(grp, zone, helpers);
 
@@ -531,8 +532,10 @@
         for (let i = 0; i < thermals.length; i++) {
           const th = thermals[i];
           const passed = Boolean(gRings[i] && gRings[i].passed);
-          th.mesh.position.y = (gRings[i] ? gRings[i].y : th.baseY) + Math.sin(t + th.phase) * 14;
-          th.mesh.rotation.z = t * 0.8 + th.phase;
+          th.mesh.position.y = (gRings[i] ? gRings[i].y : th.baseY) + Math.sin(t + th.phase) * 10;
+          th.mesh.rotation.x = t * 0.8 + th.phase;
+          th.mesh.rotation.y = Math.PI * 0.5;
+          th.mesh.rotation.z = 0;
           th.mesh.material = getMat(passed ? "#22c55e" : "#38bdf8", { emissive: passed ? "#22c55e" : "#38bdf8", ei: passed ? 1.8 : 2.2, op: 0.78 });
         }
       }

@@ -13,6 +13,7 @@
     SHOPS,
     formatLocalMoney,
     getCurrencyForZone,
+    decomposeLocalBanknotes,
     getEffectiveShopItemPriceChf,
     TRANSIT_MODES,
     WEAPON_TYPES,
@@ -87,6 +88,9 @@
     getCountryMissionForZone,
     getCountryMissionState,
     getCompletedCountryMissionsCount,
+    getCompletedSpecialOpsCount,
+    LIFESTYLE_CHALLENGES,
+    getLifestyleChallengeById,
     getCurrentMission,
     getSpecialMissionById,
     getGuideEntries,
@@ -213,6 +217,9 @@
     getActiveOpenWorldBounds,
     buildOpenWorldRouteWaypoints,
     resolveOpenWorldBuildingCollision,
+    getBuildingBlockRoofHeight3D,
+    getOpenWorldSurfaceAt,
+    resolveParaglideObstacleCollision,
     resolveOpenWorldVehicleCollision,
     isOpenWorldWater,
     createOpenWorldTrams,
@@ -458,6 +465,7 @@
   }
 
   // Header Buttons (Always-On Full 3D WebGL Engine — no 2D mode toggle button!)
+  const btnDayNight = document.getElementById("btn-daynight");
   const btnHoliday = document.getElementById("btn-holiday");
   const btnLang = document.getElementById("btn-lang");
   const btnMission = document.getElementById("btn-mission");
@@ -483,8 +491,8 @@
     if (!streetModes.includes(game.mode)) return false;
     const z = typeof getActiveZone === "function" ? getActiveZone() : null;
     if (!z) return false;
-    if (game.openWorldAirFlight && (game.openWorldAirFlight.worldMapAlpha || 0) > 0.04) return false;
-    if (game.openWorldRailTrip && (game.openWorldRailTrip.worldMapAlpha || 0) > 0.04) return false;
+    if (game.openWorldAirFlight && (game.openWorldAirFlight.worldMapAlpha || 0) >= 0.99) return false;
+    if (game.openWorldRailTrip && (game.openWorldRailTrip.worldMapAlpha || 0) >= 0.99) return false;
     return true;
   }
 
@@ -517,6 +525,13 @@
     document.addEventListener("fullscreenchange", () => {
       updateFsLabel();
       syncRetinaResolution();
+    });
+  }
+
+  if (btnDayNight) {
+    btnDayNight.addEventListener("click", (e) => {
+      if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+      toggleDayNightMode();
     });
   }
 
@@ -937,20 +952,16 @@
 
     // Tick Hero Level-Up Celebration Timer Across Street / Shop / Dialogue + Trigger Pending Street Pillar on Return!
     if (game.player) {
-      if (game.mode === "street" && game.player.levelUpPendingStreetBurst) {
+      if (game.mode === "street" && game.player.levelUpPendingStreetBurst && !game.player.ridingTramId && !game.player.hiddenInTram && !game.openWorldRailTrip && !game.openWorldAirFlight) {
         game.player.levelUpPendingStreetBurst = false;
         game.player.levelUpMaxTimer = Math.max(game.player.levelUpMaxTimer || 210, 150);
         game.player.levelUpTimer = Math.max(game.player.levelUpTimer || 0, 150);
         game.shakeTimer = Math.max(game.shakeTimer || 0, 10);
         game.shakeMag = Math.max(game.shakeMag || 0, 4.5);
         game.groundWaves.push({ x: game.player.x, z: game.player.z, radius: 18, maxRadius: 175, life: 22, maxLife: 22, isPlayerWave: true });
-        addHitSparks(game.player.x - game.camX, game.player.z - game.player.y - 44, "#fde047", 18);
       }
       if ((game.player.levelUpTimer || 0) > 0 && ["street", "portal_anim", "shop", "dialogue", "dossier"].includes(game.mode)) {
         game.player.levelUpTimer--;
-        if (game.mode === "street" && game.player.levelUpTimer > 45 && game.player.levelUpTimer % 12 === 0) {
-          addHitSparks(game.player.x - game.camX, game.player.z - game.player.y - 52, "#fde047", 3);
-        }
       }
     }
 
@@ -1172,9 +1183,23 @@
       for (const r of pRects) {
         if (mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h) {
           if (game.story) game.story.trackedMissionId = `country_${r.country}`;
-          if (typeof r.primaryZoneId === "number" && ZONES[r.primaryZoneId] && game.zoneIndex !== r.primaryZoneId) {
+          // Passport flights land in the iconic city centre (never on an airport apron): US -> SF Golden Gate,
+          // multi-district world cities -> their primary downtown district (Shanghai -> The Bund).
+          const passportZoneId = r.country === "US" ? 132 : r.primaryZoneId;
+          if (typeof passportZoneId === "number" && ZONES[passportZoneId] && game.zoneIndex !== passportZoneId) {
+            let destSub = null;
+            if (window.ZCR && window.ZCR.getCitySubDistrictById && passportZoneId === 24) {
+              destSub = window.ZCR.getCitySubDistrictById(24, "bund");
+            } else if (window.ZCR && window.ZCR.getCitySubDistricts) {
+              const subs = window.ZCR.getCitySubDistricts(passportZoneId) || [];
+              destSub =
+                subs.find((d) => d && d.subDistrict && d.subDistrict.isPrimary && !d.isAirport && !d.subDistrict.isAirport) ||
+                subs.find((d) => d && d.subDistrict && !d.isAirport && !d.subDistrict.isAirport) ||
+                null;
+            }
             startSceneTransition({
-              targetZoneId: r.primaryZoneId,
+              targetZoneId: passportZoneId,
+              subDistrict: destSub,
               spawnX: 420,
               verticalLevel: 0,
               speakArrival: true,
@@ -1233,6 +1258,14 @@
       if (game._suppressNextClick) {
         game._suppressNextClick = false;
         return;
+      }
+      // Clickable Top-Right Day/Night Switch Pill!
+      if (game._dayNightHudRect) {
+        const dnr = game._dayNightHudRect;
+        if (mx >= dnr.x && mx <= dnr.x + dnr.w && my >= dnr.y && my <= dnr.y + dnr.h) {
+          toggleDayNightMode();
+          return;
+        }
       }
       // Clickable Universal 1st-Person / 3rd-Person View Toggle Pill (Works Everywhere: Foot, Bike, Car, Tram, Underpass, Rooftop & Arenas!)
       if (game._fpDriveHudRect && game.player) {
@@ -3050,7 +3083,7 @@
     streetSpots.forEach(([sx, sz], i) => {
       const slotKey = `ow_${dKey}_${i}`;
       if (zResp && zResp.killedSlots && zResp.killedSlots.has(slotKey)) return;
-      if (Math.hypot(sx - p.x, sz - p.z) < 150) return;
+      if (Math.hypot(sx - p.x, sz - p.z) < 320) return;
       const foe = spawnEnemy(pureType, sx, sz, isWaterSquad, zone);
       if (!foe) return;
       if (!zone.isNuclearPlantZone && !zone.isTankBattleZone && foe.isEnemyTank) {
@@ -3173,6 +3206,8 @@
     game.verticalLevel = zone.verticalLevel || 0;
     game.activeZoneObj = zone;
     const p = game.player;
+    // Arrival grace: 2.5s of invulnerability after any zone/floor/flight arrival so nobody gets KO'd before their first input.
+    if (p) p.invulnTimer = Math.max(p.invulnTimer || 0, 150);
 
     const prevOwRegion = getOpenWorldRegion ? getOpenWorldRegion() : "switzerland";
     const owDist =
@@ -3494,7 +3529,7 @@
             id: `para_ring_${idx}`,
             x: (zone.cliffLaunchX || 740) + 240 + idx * 270,
             z: 490 + ((idx % 3) * 68),
-            y: 44 + (idx % 2) * 34,
+            y: 66 + (idx % 2) * 28,
             passed: false
           }))
         : [];
@@ -3760,8 +3795,8 @@
         pushZoneSlotEnemy(`forest_${i}`, pureType, px, pz, false);
       });
     } else if (zone.isParaglideZone) {
-      // Pure Paraglider Squadron (100% paragliders — zero mixed bats!)
-      [980, 1260, 1540, 1820, 2100].forEach((px, i) => {
+      // Pure Paraglider Squadron spaced out over the Grindelwald chasm (clear of the launch cliff ramp!)
+      [1180, 1480, 1780, 2080, 2320].forEach((px, i) => {
         pushZoneSlotEnemy(`para_${i}`, "paraglider", px, 535 + (i % 3) * 38, false);
       });
     } else if (zone.isPrimeTower) {
@@ -3784,6 +3819,8 @@
       const positions =
         pureType === "terrorist_tank"
           ? [680, 1040, 1420, 1780, 2060]
+          : zone.isSkiZone
+          ? [1080, 1460, 1840, 2240, 2660]
           : zone.hasBoss
           ? [640, 880, 1120, 1340, 1520, 1640]
           : [540, 770, 1020, 1280, 1540, 1790, 2010];
@@ -3849,12 +3886,17 @@
       if (isThree3DActive() && ThreeEngine) {
         const pt3 = ThreeEngine.projectWorldToScreen(wx, 52, wz);
         fx = pt3.sx;
-        fy = Math.max(152, pt3.sy);
+        fy = Math.max(176, pt3.sy);
       } else if (projectIso) {
         const pt = projectIso(wx, wz, 72, game.isoCamX || (game.player ? game.player.x : 640), game.isoCamZ || 556);
         fx = pt.sx;
-        fy = Math.max(152, pt.sy);
+        fy = Math.max(176, pt.sy);
       }
+    }
+    if (!isBanner) {
+      fy = Math.max(176, Math.min(VIEW_H - 125, fy));
+      if (fy < 236) fx = Math.max(190, Math.min(VIEW_W - 370, fx));
+      else fx = Math.max(120, Math.min(VIEW_W - 210, fx));
     } else if (isBanner) {
       fy = Math.max(198, y);
     }
@@ -3954,9 +3996,25 @@
   }
 
   function addHitSparks(x, y, color = "#fef08a", count = 8) {
+    // Never render 2D combat/celebration starburst marks over trains, trams, buses, helicopters, or airplanes!
+    if (
+      game.openWorldRailTrip ||
+      game.openWorldAirFlight ||
+      game.openWorldRegaFlight ||
+      (game.player && (game.player.ridingTramId || game.player.hiddenInTram))
+    ) {
+      return;
+    }
     let px = x;
     let py = y;
-    if (projectIso && y > 220) {
+    if (isThree3DActive() && ThreeEngine && y > 120) {
+      const wx = x + game.camX;
+      const wz = Math.max(getWorldMinZ(), Math.min(getWorldMaxZ(), y + 48));
+      const pt = ThreeEngine.projectWorldToScreen(wx, 48, wz);
+      if (!pt || !pt.visible) return;
+      px = pt.sx;
+      py = pt.sy;
+    } else if (projectIso && y > 220) {
       const wx = x + game.camX;
       const wz = Math.max(getWorldMinZ(), Math.min(getWorldMaxZ(), y + 48));
       const pt = projectIso(wx, wz, 48, game.isoCamX || (game.player ? game.player.x : 640), game.isoCamZ || 556);
@@ -4032,7 +4090,13 @@
         addFloatText(t("daybreakMsg"), VIEW_W / 2, 162, "#fde047");
       }
     }
+    syncDOMLanguage();
     return info;
+  }
+
+  function toggleDayNightMode() {
+    const nextIsNight = !Boolean(game.isNight);
+    return setWorldTime(nextIsNight ? 22 * 60 : 13 * 60, true);
   }
 
   function setWeather(weatherKind) {
@@ -4158,6 +4222,15 @@
       if (Math.abs(x - plat.x) <= halfW && Math.abs(z - plat.z) <= halfZ) {
         if (prevY >= plat.height - 10 && plat.height > bestH) {
           bestH = plat.height;
+        }
+      }
+    }
+    // Support standing, walking & jumping on top of any 3D Open-World Building Rooftop or Mountain Ridge!
+    if (game.openWorldMode && !isSpecialArenaOpenWorld() && getOpenWorldSurfaceAt) {
+      const surf = getOpenWorldSurfaceAt(x, z, ZONES, { roofPad: 8 });
+      if (surf && (surf.type === "rooftop" || surf.type === "mountain") && surf.height > bestH) {
+        if (prevY >= surf.height - 20 || currY >= surf.height - 14) {
+          bestH = surf.height;
         }
       }
     }
@@ -4580,39 +4653,39 @@
   }
 
   function dropCoins(x, z, minVal, maxVal, inWater = false, roadLayer = 0) {
-    // Anchor spawn origin strictly onto walkable/reachable terrain first so coins never originate inside a building corner!
+    // Anchor spawn origin strictly onto walkable/reachable terrain first so cash notes never originate inside a building corner!
     const origin = clampLootToReachableOpenWorld(x, z, x, z, inWater);
-    let total = minVal + Math.floor(Math.random() * (maxVal - minVal + 1));
-    while (total > 0) {
-      let val = 1;
-      if (total >= 10000) val = 10000;
-      else if (total >= 5000) val = 5000;
-      else if (total >= 1000) val = 1000;
-      else if (total >= 500) val = 500;
-      else if (total >= 200) val = 200;
-      else if (total >= 100) val = 100;
-      else if (total >= 50) val = 50;
-      else if (total >= 20) val = 20;
-      else if (total >= 10) val = 10;
-      else if (total >= 5) val = 5;
-      else if (total >= 2) val = 2;
-      total -= val;
-      const rawX = origin.x + (Math.random() * 46 - 23);
-      const rawZ = origin.z + (Math.random() * 34 - 17);
+    const totalChf = minVal + Math.floor(Math.random() * (maxVal - minVal + 1));
+    const curZone = getActiveZone ? getActiveZone() : (ZONES && ZONES[game.zoneIndex]);
+    const notes = decomposeLocalBanknotes
+      ? decomposeLocalBanknotes(totalChf, curZone, 6)
+      : [{ denom: Math.max(10, Math.round(totalChf / 10) * 10), chfValue: Math.max(10, Math.round(totalChf / 10) * 10), currencyCode: "CHF", symbol: "CHF ", tag: "CHF", bg: "#eab308", border: "#fef9c3", ink: "#111827", accent: "#a16207" }];
+    for (const note of notes) {
+      const rawX = origin.x + (Math.random() * 62 - 31);
+      const rawZ = origin.z + (Math.random() * 44 - 22);
       const safePos = clampLootToReachableOpenWorld(origin.x, origin.z, rawX, rawZ, inWater);
       const cElev = game.openWorldMode && getOpenWorldRoadElevation ? getOpenWorldRoadElevation(safePos.x, safePos.z) : 0;
       const cLayer = roadLayer === 1 || (cElev > 0 && cElev < 18) ? 1 : 0;
       game.coins.push({
         id: uidCounter++,
-        value: val,
+        isBanknote: true,
+        value: note.chfValue,
+        denom: note.denom,
+        currencyCode: note.currencyCode,
+        symbol: note.symbol,
+        tag: note.tag,
+        bg: note.bg,
+        border: note.border,
+        ink: note.ink,
+        accent: note.accent,
         inWater,
         x: safePos.x,
         z: safePos.z,
         roadLayer: cLayer,
         roadWy: cLayer === 1 ? cElev : 0,
-        y: 18,
-        vy: 6.0 + Math.random() * 3.0,
-        vx: (Math.random() - 0.5) * 4.6
+        y: 22,
+        vy: 5.8 + Math.random() * 2.8,
+        vx: (Math.random() - 0.5) * 4.8
       });
     }
   }
@@ -5371,7 +5444,7 @@
       if (!dist) return null;
       const fX = dist.ox + 780;
       const fZ = dist.oz + 292;
-      if (Math.hypot(p.x - fX, p.z - fZ) <= 95) return { ...zone.foxtrailPost, x: fX, z: fZ };
+      if (Math.hypot(p.x - fX, p.z - fZ) <= 148) return { ...zone.foxtrailPost, x: fX, z: fZ };
       return null;
     }
     if (p.z > 615) return null;
@@ -5609,6 +5682,7 @@
     const isEbike = tr.kind === "ebike";
     p.ridingTramId = tr.id;
     p.hiddenInTram = !isEbike;
+    if (!isEbike && Array.isArray(game.particles)) game.particles.length = 0;
     recordCountryMissionProgress(ZONES[game.zoneIndex], "explore");
     if (isEbike) {
       const sub = tr.subKind || "publibike";
@@ -6537,7 +6611,7 @@
     if (gw.type === "medkit_pack") {
       grantCsToolToPlayer("medkit", 1, false);
       audio.sfxBuyEat();
-      addFloatText("🩹 +1 MEDKIT -> 装备栏 [9]!", p.x - game.camX, p.z - (p.y || 0) - 96, "#4ade80");
+      addFloatText(`🩹 +1 MEDKIT -> ${locText({ en: "GEAR", de: "GEAR", zh: "装备栏" })} [9]!`, p.x - game.camX, p.z - (p.y || 0) - 96, "#4ade80");
       return true;
     }
     if (!p.ownedStreetTools.includes(gw.type)) p.ownedStreetTools.push(gw.type);
@@ -6549,7 +6623,7 @@
     syncPlayerEquippedFlags(p);
     audio.sfxCursor();
     const wMeta = WEAPON_TYPES[gw.type] || { name: gw.type, icon: "🔧" };
-    addFloatText(`${wMeta.icon || "🔧"} ${wMeta.name} -> 装备栏 [7]!`, p.x - game.camX, p.z - (p.y || 0) - 98, "#38bdf8");
+    addFloatText(`${wMeta.icon || "🔧"} ${wMeta.name} -> ${locText({ en: "GEAR", de: "GEAR", zh: "装备栏" })} [7]!`, p.x - game.camX, p.z - (p.y || 0) - 98, "#38bdf8");
     return true;
   }
 
@@ -7138,8 +7212,8 @@
           const isMed = nearGw.type === "medkit_pack";
           const wMeta = WEAPON_TYPES[nearGw.type] || { name: nearGw.type, icon: "🔧" };
           const pTxt = isAmmo ? "[E] PICK UP 📦 AMMO PACK"
-            : isMed ? "[E] PICK UP 🩹 MEDKIT -> 装备栏 [9]"
-            : `[E] PICK UP ${wMeta.icon || "🔧"} ${wMeta.name} -> 装备栏 [7]`;
+            : isMed ? `[E] PICK UP 🩹 MEDKIT -> ${locText({ en: "GEAR", de: "GEAR", zh: "装备栏" })} [9]`
+            : `[E] PICK UP ${wMeta.icon || "🔧"} ${wMeta.name} -> ${locText({ en: "GEAR", de: "GEAR", zh: "装备栏" })} [7]`;
           const pw = Math.min(340, pTxt.length * 7.8 + 26);
           const bx = Math.max(14, Math.min(VIEW_W - pw - 14, scr.sx - pw * 0.5));
           const by = Math.max(136, Math.min(VIEW_H - 135, scr.sy - 26));
@@ -7223,9 +7297,9 @@
       });
     }
 
-    // 5b. Sleek Dark Carbon-Glass 6-Slot 装备栏 Container
+    // 5b. Sleek Dark Carbon-Glass 6-Slot Equipment Hotbar Container
     drawRoundedBox(ctx, barX - 4, barY - 12, barW + 8, barH + 16, 10, "rgba(9, 13, 22, 0.86)", "#475569", 1.6);
-    drawCrispText(ctx, "装备栏 EQUIPMENT  [5-0 / Q QUICK-SWITCH]", barX + barW * 0.5, barY - 1, {
+    drawCrispText(ctx, locText({ en: "EQUIPMENT  [5-0 / Q QUICK-SWITCH]", de: "AUSRÜSTUNG  [5-0 / Q WECHSELN]", zh: "装备栏 EQUIPMENT  [5-0 / Q 快速切换]" }), barX + barW * 0.5, barY - 1, {
       size: 9.2, align: "center", family: FONT_MONO, color: "#94a3b8", outline: null
     });
 
@@ -7617,7 +7691,7 @@
           game.rpg.activeContract.progress = Math.min(game.rpg.activeContract.goalKills, (game.rpg.activeContract.progress || 0) + 2);
           if (game.rpg.activeContract.progress >= game.rpg.activeContract.goalKills) resolveActiveRpgMission(true, "cleared");
         }
-        addFloatText("🏆 2K VICTORY! +$400 • +120 XP • FULL HP/MP!", VIEW_W * 0.5, 195, "#fde047");
+        addFloatText(`🏆 2K VICTORY! ${fmtCash(400, ZONES[game.zoneIndex], { signed: true, prettyPrice: true })} • +120 XP • FULL HP/MP!`, VIEW_W * 0.5, 195, "#fde047");
       }
       game.basketballState = null;
       game.mode = "street";
@@ -7633,7 +7707,7 @@
         bb.finished = true;
         const win = bb.scoreHome >= bb.scoreAway;
         bb.banner = win
-          ? `🏆 FINAL: ${bb.venueInfo.home} ${bb.scoreHome} - ${bb.scoreAway} ${bb.venueInfo.away}! (+$400 & +120 XP • [ESC] EXIT)`
+          ? `🏆 FINAL: ${bb.venueInfo.home} ${bb.scoreHome} - ${bb.scoreAway} ${bb.venueInfo.away}! (${fmtCash(400, ZONES[game.zoneIndex], { signed: true, prettyPrice: true })} & +120 XP • [ESC] EXIT)`
           : `🏀 FINAL: ${bb.venueInfo.home} ${bb.scoreHome} - ${bb.scoreAway} ${bb.venueInfo.away}! ([ESC] EXIT)`;
         bb.bannerCol = win ? "#4ade80" : "#fca5a5";
         bb.bannerTimer = 9999;
@@ -7885,7 +7959,7 @@
           game.rpg.activeContract.progress = Math.min(game.rpg.activeContract.goalKills, (game.rpg.activeContract.progress || 0) + 2);
           if (game.rpg.activeContract.progress >= game.rpg.activeContract.goalKills) resolveActiveRpgMission(true, "cleared");
         }
-        addFloatText("🏆 STADIUM VICTORY! +$450 • +140 XP • FULL HP/MP!", VIEW_W * 0.5, 195, "#4ade80");
+        addFloatText(`🏆 STADIUM VICTORY! ${fmtCash(450, ZONES[game.zoneIndex], { signed: true, prettyPrice: true })} • +140 XP • FULL HP/MP!`, VIEW_W * 0.5, 195, "#4ade80");
       }
       game.footballState = null;
       game.mode = "street";
@@ -7904,7 +7978,7 @@
         fb.finished = true;
         const win = fb.scoreHome >= fb.scoreAway;
         fb.banner = win
-          ? `🏆 FULL TIME: ${fb.venueInfo.home} ${fb.scoreHome} - ${fb.scoreAway} ${fb.venueInfo.away}! (+$450 & +140 XP • [ESC] EXIT)`
+          ? `🏆 FULL TIME: ${fb.venueInfo.home} ${fb.scoreHome} - ${fb.scoreAway} ${fb.venueInfo.away}! (${fmtCash(450, ZONES[game.zoneIndex], { signed: true, prettyPrice: true })} & +140 XP • [ESC] EXIT)`
           : `⚽ FULL TIME: ${fb.venueInfo.home} ${fb.scoreHome} - ${fb.scoreAway} ${fb.venueInfo.away}! ([ESC] EXIT)`;
         fb.bannerCol = win ? "#4ade80" : "#fca5a5";
         fb.bannerTimer = 9999;
@@ -8060,13 +8134,13 @@
     const fb = game.footballState;
     if (!fb) return;
     const v = fb.venueInfo;
-    // 1. Authentic EA Sports FC Broadcast Scorebug (Top-Left!)
-    drawRoundedBox(ctx, 18, 14, 396, 48, 8, "rgba(9, 13, 22, 0.92)", "#22c55e", 2.0);
+    // 1. Authentic EA Sports FC Broadcast Scorebug (Top-Left — wide pill so full club names never clip!)
+    drawRoundedBox(ctx, 18, 14, 444, 48, 8, "rgba(9, 13, 22, 0.92)", "#22c55e", 2.0);
     const min = Math.min(90, Math.floor(((120 * 60 - fb.clockTicks) / (120 * 60)) * 90));
     drawRoundedBox(ctx, 24, 20, 56, 36, 5, "#16a34a", null, 0);
     drawCrispText(ctx, `${min}'`, 52, 44, { size: 16, weight: "900", align: "center", family: FONT_MONO, color: "#ffffff", outline: null });
-    drawCrispText(ctx, `${v.home.slice(0, 9)}  ${fb.scoreHome} - ${fb.scoreAway}  ${v.away.slice(0, 9)}`, 246, 44, {
-      size: 14.5, weight: "900", align: "center", family: FONT_MONO, color: "#ffffff", outline: null
+    drawCrispText(ctx, `${v.home.slice(0, 12)}  ${fb.scoreHome} - ${fb.scoreAway}  ${v.away.slice(0, 12)}`, 270, 44, {
+      size: 14, weight: "900", align: "center", family: FONT_MONO, color: "#ffffff", outline: null, maxWidth: 368
     });
 
     // 2. EA Sports FC Power Shot Bar above User!
@@ -8136,8 +8210,8 @@
     drawCrispText(ctx, "🏆 CULTURAL SPORTS EVENTS — CHOOSE YOUR ARENA", VIEW_W * 0.5, 168, { size: 22, align: "center", color: "#fde047" });
 
     const cards = [
-      { idx: 0, x: 225, title: "🏀 PRO BASKETBALL 3v3", sub: "NBA 2K STYLE • ARC SHOT METER • DUNKS", venue: ss.venues.basketball.venue, col: "#f97316", prize: "WIN PRIZE: +$400 & +120 XP • PRESS [1]" },
-      { idx: 1, x: 665, title: "⚽ STADIUM FOOTBALL 4v4", sub: "EA SPORTS FC STYLE • POWER SHOTS • GKS", venue: ss.venues.football.venue, col: "#22c55e", prize: "WIN PRIZE: +$450 & +140 XP • PRESS [2]" }
+      { idx: 0, x: 225, title: "🏀 PRO BASKETBALL 3v3", sub: "NBA 2K STYLE • ARC SHOT METER • DUNKS", venue: ss.venues.basketball.venue, col: "#f97316", prize: `WIN PRIZE: ${fmtCash(400, ZONES[game.zoneIndex], { signed: true, prettyPrice: true })} & +120 XP • PRESS [1]` },
+      { idx: 1, x: 665, title: "⚽ STADIUM FOOTBALL 4v4", sub: "EA SPORTS FC STYLE • POWER SHOTS • GKS", venue: ss.venues.football.venue, col: "#22c55e", prize: `WIN PRIZE: ${fmtCash(450, ZONES[game.zoneIndex], { signed: true, prettyPrice: true })} & +140 XP • PRESS [2]` }
     ];
     for (const cd of cards) {
       const sel = ss.cursor === cd.idx;
@@ -8745,6 +8819,12 @@
             if (resolvedSubId) game._returnSubDistrictId = resolvedSubId;
           }
           loadZone(st.targetZoneId, finalSpawnX, st.speakArrival, vLvl, destSub);
+          if (game.openWorldMode && !isSpecialArenaOpenWorld() && destSub && typeof destSub.cx === "number") {
+            p.x = destSub.cx;
+            p.z = destSub.cz;
+            p._lastOWX = p.x;
+            p._lastOWZ = p.z;
+          }
           game.transitionAlpha = 1.0;
           game.zoneGateCooldown = 55;
           if (!game.openWorldMode || isSpecialArenaOpenWorld()) {
@@ -9215,9 +9295,9 @@
       game.openWorldAirFlight = {
         phase: "takeoff",
         phaseTick: 0,
-        takeoffTicks: 92,
+        takeoffTicks: 148,
         cruiseTicks,
-        landTicks: 102,
+        landTicks: 158,
         fromZoneId: game.zoneIndex,
         targetZoneId: destZoneId,
         mode: actualMode,
@@ -9240,6 +9320,16 @@
         targetFinalZoom: 0.72,
         altY: 0,
         pitch: 0,
+        bank: 0,
+        yaw: 0,
+        gearDeploy: 1,
+        spoilersDeploy: 0,
+        thrustLevel: 0.25,
+        airspeedKt: 0,
+        altFt: 0,
+        camShake: 0,
+        phaseU: 0,
+        touchdownSmokeTick: 0,
         facing: 1,
         engineThrust: true,
         touchdownFlash: 0,
@@ -9828,36 +9918,15 @@
       }
     }
 
-    // ~2.3 seconds (138 ticks @ 60fps) per station so every intermediate stop is easy to read!
-    const rideDuration = Math.max(380, lineDetails.stops.length * 138);
-
-    const hasBoardingAnim = ["sbb", "tgv", "via_rail", "bart", "caltrain", "euro_rail", "tram", "bus"].includes(actualMode);
-    game.mode = "transit_ride";
-    game.transitRide = {
-      mode: actualMode,
-      fromZoneId: game.zoneIndex,
-      targetZoneId: destZoneId,
-      airlineKey: lineDetails.airlineKey || null,
-      lineBadge: lineDetails.lineBadge,
-      badgeColor: lineDetails.badgeColor,
-      isSZU: Boolean(lineDetails.isSZU),
-      stops: lineDetails.stops,
-      lastChimeIdx: 0,
-      paused: false,
-      fareToBill: 0,
-      usedEasyRide: false,
-      receiptText: receipt,
-      phase: hasBoardingAnim ? "boarding" : "cruising",
-      phaseTimer: hasBoardingAnim ? 52 : 0,
-      phaseMaxTimer: 52,
-      timer: rideDuration,
-      totalTimer: rideDuration
-    };
-    if (hasBoardingAnim && audio.sfxSlideDoor) {
-      audio.sfxSlideDoor(true);
-    }
+    // Smooth 3D Open-World Scene Transition for Gondolas, Lake/Bay Ferries, Beijing<->Great Wall HSR/Bus & Mystery Journeys
+    // (100% replaces the legacy 2D cartoon `transit_ride` map screen!)
+    const modeInfo = TRANSIT_MODES[actualMode] || { icon: "🚆", name: "TRANSIT" };
+    const destObj = ZONES[destZoneId];
+    const destLabel = destObj ? (getZoneShortName ? getZoneShortName(destObj) : destObj.shortName) : "DESTINATION";
+    if (actualMode === "gondola" && audio.sfxWind) audio.sfxWind();
+    else if (actualMode === "ship" && audio.sfxTramBell) audio.sfxTramBell();
+    else if (audio.sfxConfirm) audio.sfxConfirm();
     if (actualMode === "publibike" || actualMode === "escooter") {
-      // Arriving via short-distance PubliBike / E-Scooter also lets you keep riding on the street (or press [G] to leave)!
       const mMax = actualMode === "publibike" ? PUBLIBIKE_MAX_HP : ESCOOTER_MAX_HP;
       p.microRide = actualMode;
       p.microMaxHp = mMax;
@@ -9871,9 +9940,25 @@
       p.microTimer = 0;
       p.parkedMicro = null;
     }
-    advanceWorldMinutes(actualMode === "flight" || actualMode === "united" ? 195 : ["sbb", "via_rail", "euro_rail", "tgv"].includes(actualMode) ? 55 : 25, false);
+    const destSpawnX =
+      destObj && destObj.transitStops && destObj.transitStops.length > 0
+        ? destObj.transitStops[0].x
+        : 240;
+    startSceneTransition({
+      targetZoneId: destZoneId,
+      spawnX: destSpawnX,
+      verticalLevel: 0,
+      speakArrival: true,
+      kind: actualMode === "gondola" ? "deploy" : "transit"
+    });
+    addFloatText(
+      `${modeInfo.icon || "🚆"} ${lineDetails.lineBadge || modeInfo.name} → ${destLabel} (${receipt})`,
+      VIEW_W / 2,
+      166,
+      "#4ade80"
+    );
+    // Day/Night is strictly player-controlled (do NOT auto-advance clock on transit!)
     audio.sfxTransitDepart(actualMode);
-    audio.playMusic("transit");
   }
 
   function travelToRandomUnvisitedDestination() {
@@ -10235,6 +10320,9 @@
 
     if (justPressed["KeyL"]) return buyTransitSwisslos();
     if (justPressed["KeyT"] || justPressed["KeyF"]) return travelToRandomUnvisitedDestination();
+    // Input guard: ignore confirm keys for the first ~0.3s so the [E] that opened the board never auto-buys a ticket.
+    ts.openTicks = (ts.openTicks || 0) + 1;
+    const confirmArmed = ts.openTicks > 18;
 
     if (justPressed["Escape"] || justPressed["KeyK"] || justPressed["KeyX"]) {
       closeTransitBoard();
@@ -10285,7 +10373,7 @@
       }
     }
 
-    if (justPressed["Enter"] || justPressed["Space"] || justPressed["KeyJ"] || justPressed["KeyZ"] || justPressed["KeyE"]) {
+    if (confirmArmed && (justPressed["Enter"] || justPressed["Space"] || justPressed["KeyJ"] || justPressed["KeyZ"] || justPressed["KeyE"])) {
       confirmTransitSelection();
     }
   }
@@ -10407,6 +10495,24 @@
     }
     const shop = SHOPS[shopId];
     if (!shop) return;
+    // Bulletproof Global Story Shop Resilience: if player enters any local shop/restaurant in a Chapter 4-6 Story City
+    // whose sub-district shop replaced the legacy story shop, inject that city's ★ STORY INTEL item cleanly!
+    const storyFallbackByZone = {
+      35: { done: () => Boolean(game.story && game.story.munichDone), srcShop: "munich_brauhaus", trig: "munich_intel" },
+      21: { done: () => Boolean(game.story && game.story.parisDone), srcShop: "paris_bistro", trig: "paris_intel" },
+      36: { done: () => Boolean(game.story && game.story.chapter >= 5), srcShop: "london_pub", trig: "london_intel" },
+      38: { done: () => Boolean(game.story && game.story.canadaDone), srcShop: "vancouver_shop", trig: "canada_intel" },
+      39: { done: () => Boolean(game.story && game.story.seoulDone), srcShop: "seoul_shop", trig: "seoul_intel" },
+      25: { done: () => Boolean(game.story && game.story.singaporeDone), srcShop: "singapore_shop", trig: "singapore_intel" }
+    };
+    const fbRule = storyFallbackByZone[game.zoneIndex];
+    if (fbRule && !fbRule.done() && shop.theme !== "armory" && shop.theme !== "boutique" && Array.isArray(shop.items)) {
+      const hasTrig = shop.items.some((it) => it && it.storyTrigger === fbRule.trig);
+      if (!hasTrig && SHOPS[fbRule.srcShop] && Array.isArray(SHOPS[fbRule.srcShop].items)) {
+        const stItem = SHOPS[fbRule.srcShop].items.find((it) => it && it.storyTrigger === fbRule.trig);
+        if (stItem) shop.items.unshift(stItem);
+      }
+    }
     recordCountryMissionProgress(ZONES[game.zoneIndex], "explore");
     audio.sfxDoor();
     audio.playMusic("shop");
@@ -10526,7 +10632,7 @@
     if (choice.grantCsWeapon && p.ownedCsGuns && p.ownedCsGuns[choice.grantCsWeapon]) {
       grantCsWeaponToPlayer(choice.grantCsWeapon, true);
       if (audio.sfxGunReload) audio.sfxGunReload("end"); else audio.sfxCursor();
-      ss.message = `Equipped your ${CS_WEAPONS[choice.grantCsWeapon].name} into 装备栏!`;
+      ss.message = `Equipped your ${CS_WEAPONS[choice.grantCsWeapon].name} into ${locText({ en: "Gear", de: "Ausrüstung", zh: "装备栏" })}!`;
       ss.talkTimer = 95;
       return;
     }
@@ -10608,7 +10714,7 @@
       grantCsWeaponToPlayer(choice.grantCsWeapon, true);
       if (audio.sfxGunReload) audio.sfxGunReload("end"); else audio.sfxBuyEat();
       const csW = CS_WEAPONS[choice.grantCsWeapon];
-      ss.message = `${shop.buyQuote} [${csW.name} -> 装备栏 SLOT ${csW.slot === 0 ? "5" : "6"}!]`;
+      ss.message = `${shop.buyQuote} [${csW.name} -> ${locText({ en: "GEAR", de: "GEAR", zh: "装备栏" })} SLOT ${csW.slot === 0 ? "5" : "6"}!]`;
       ss.talkTimer = 135;
       return;
     }
@@ -10617,7 +10723,7 @@
       audio.sfxBuyEat();
       const csT = CS_WEAPONS[choice.grantCsTool];
       const totQty = p.equipBar[csT.slot] ? p.equipBar[csT.slot].qty : (choice.qty || 1);
-      ss.message = `${shop.buyQuote} [${csT.name} ×${totQty} in 装备栏 SLOT ${csT.slot === 3 ? "8" : "9"}!]`;
+      ss.message = `${shop.buyQuote} [${csT.name} ×${totQty} in ${locText({ en: "GEAR", de: "GEAR", zh: "装备栏" })} SLOT ${csT.slot === 3 ? "8" : "9"}!]`;
       ss.talkTimer = 125;
       return;
     }
@@ -10892,8 +10998,8 @@
         grantPlayerLevelUp(choice.grantLevels || 1);
         audio.sfxMissionComplete();
         audio.speakText("Frontier AI weights locked in Cerebral Valley! Head to SoMa Startup Incubator for Demo Day!", "en-US", "en");
-        ss.message = "🧠 STAGE 1/4 DONE (+CHF 350, +1 LV, +25 MAX MP)! Next: Walk ► or BART to SoMa Startup Demo Day (#134)!";
-        addFloatText("🧠 FRONTIER AI WEIGHTS SECURED! +CHF 350", VIEW_W / 2, 180, "#38bdf8");
+        ss.message = "🧠 STAGE 1/4 DONE (+$350, +1 LV, +25 MAX MP)! Next: Walk ► or BART to SoMa Startup Demo Day (#134)!";
+        addFloatText("🧠 FRONTIER AI WEIGHTS SECURED! +$350", VIEW_W / 2, 180, "#38bdf8");
       } else {
         audio.sfxBuyEat();
         ss.message = shop.buyQuote;
@@ -10910,8 +11016,8 @@
         grantPlayerLevelUp(choice.grantLevels || 1);
         audio.sfxMissionComplete();
         audio.speakText("Standing ovation at Demo Day! Seed round oversubscribed! Take Caltrain south to a16z on Sand Hill Road!", "en-US", "en");
-        ss.message = "🚀 STAGE 2/4 SEED ROUND CLOSED (+CHF 600, +1 LV)! Next: Caltrain to Sand Hill Road a16z (#135)!";
-        addFloatText("🚀 DEMO DAY SEED ROUND! +CHF 600", VIEW_W / 2, 180, "#fb923c");
+        ss.message = "🚀 STAGE 2/4 SEED ROUND CLOSED (+$600, +1 LV)! Next: Caltrain to Sand Hill Road a16z (#135)!";
+        addFloatText("🚀 DEMO DAY SEED ROUND! +$600", VIEW_W / 2, 180, "#fb923c");
       } else {
         audio.sfxBuyEat();
         ss.message = shop.buyQuote;
@@ -10928,8 +11034,8 @@
         grantPlayerLevelUp(choice.grantLevels || 1);
         audio.sfxMissionComplete();
         audio.speakText("Term sheet signed at Andreessen Horowitz! Software is eating the world! Next stop: Santa Clara Exascale GPU Forge!", "en-US", "en");
-        ss.message = "💎 STAGE 3/4 a16z SERIES A CLOSED (+CHF 1,200, +1 LV)! Also try Angel Investing or ride Caltrain to Santa Clara GPU Forge (#138)!";
-        addFloatText("💎 a16z SERIES A TERM SHEET! +CHF 1,200", VIEW_W / 2, 180, "#fde047");
+        ss.message = "💎 STAGE 3/4 a16z SERIES A CLOSED (+$1,200, +1 LV)! Also try Angel Investing or ride Caltrain to Santa Clara GPU Forge (#138)!";
+        addFloatText("💎 a16z SERIES A TERM SHEET! +$1,200", VIEW_W / 2, 180, "#fde047");
       } else {
         audio.sfxBuyEat();
         ss.message = shop.buyQuote;
@@ -10945,19 +11051,19 @@
         p.chf += 1400;
         audio.sfxMissionComplete();
         audio.speakText("Ten X AI Unicorn Exit! Legendary angel investment!", "en-US", "en");
-        ss.message = `🦄 10X UNICORN EXIT!! Your Bay Area AI startup IPO'd (+CHF 1,400 payout! Deal #${svOp ? svOp.angelInvestments : 1})!`;
-        addFloatText("🦄 10X UNICORN EXIT! +CHF 1,400!!", VIEW_W / 2, 175, "#fde047");
+        ss.message = `🦄 10X UNICORN EXIT!! Your Bay Area AI startup IPO'd (+$1,400 payout! Deal #${svOp ? svOp.angelInvestments : 1})!`;
+        addFloatText("🦄 10X UNICORN EXIT! +$1,400!!", VIEW_W / 2, 175, "#fde047");
       } else if (roll < 0.54) {
         p.chf += 550;
         audio.sfxMissionComplete();
         audio.speakText("Series B markup! Great Silicon Valley angel return!", "en-US", "en");
-        ss.message = `🚀 SERIES B MARKUP! Startup valued at $500M (+CHF 550 return! Deal #${svOp ? svOp.angelInvestments : 1})!`;
-        addFloatText("🚀 SERIES B MARKUP! +CHF 550!", VIEW_W / 2, 175, "#4ade80");
+        ss.message = `🚀 SERIES B MARKUP! Startup valued at $500M (+$550 return! Deal #${svOp ? svOp.angelInvestments : 1})!`;
+        addFloatText("🚀 SERIES B MARKUP! +$550!", VIEW_W / 2, 175, "#4ade80");
       } else if (roll < 0.82) {
         p.chf += 280;
         audio.sfxBuyEat();
-        ss.message = `🤝 BIG TECH ACQUI-HIRE! Mountain View acquired the team (+CHF 280 return! Deal #${svOp ? svOp.angelInvestments : 1})!`;
-        addFloatText("🤝 ACQUI-HIRE! +CHF 280", VIEW_W / 2, 175, "#38bdf8");
+        ss.message = `🤝 BIG TECH ACQUI-HIRE! Mountain View acquired the team (+$280 return! Deal #${svOp ? svOp.angelInvestments : 1})!`;
+        addFloatText("🤝 ACQUI-HIRE! +$280", VIEW_W / 2, 175, "#38bdf8");
       } else {
         p.will = (p.will || 0) + 3;
         p.xp = (p.xp || 0) + 180;
@@ -11016,8 +11122,8 @@
         else p.drones.push(exaDrone);
         audio.sfxMissionComplete();
         audio.speakText("Exascale GPU Foundry locked down! Operation Cerebral Valley complete! Enjoy your autonomous combat drone!", "en-US", "en");
-        ss.message = "🏆 OP CEREBRAL VALLEY COMPLETE!! +CHF 1,500, +2 LV & FREE EXASCALE-GPU COMBAT DRONE DEPLOYED!";
-        addFloatText("🏆 OP CEREBRAL VALLEY COMPLETE! +CHF 1,500 & GPU DRONE!", VIEW_W / 2, 175, "#4ade80");
+        ss.message = "🏆 OP CEREBRAL VALLEY COMPLETE!! +$1,500, +2 LV & FREE EXASCALE-GPU COMBAT DRONE DEPLOYED!";
+        addFloatText("🏆 OP CEREBRAL VALLEY COMPLETE! +$1,500 & GPU DRONE!", VIEW_W / 2, 175, "#4ade80");
       } else {
         audio.sfxBuyEat();
         ss.message = shop.buyQuote;
@@ -13071,11 +13177,32 @@
     const zone = getActiveZone();
 
     if (p.paraglideMounted || p.isParagliding) {
+      let landedRoof = false;
+      let landedMtn = false;
       if (game.openWorldMode) {
-        if (p.inWater || (isOpenWorldWater && isOpenWorldWater(p.x, p.z, ZONES))) {
+        const surfLand = (!isSpecialArenaOpenWorld() && getOpenWorldSurfaceAt)
+          ? getOpenWorldSurfaceAt(p.x, p.z, ZONES, { roofPad: 8 })
+          : null;
+        if (surfLand && surfLand.type === "rooftop" && (p.y || 0) >= surfLand.height - 20) {
+          // Land cleanly right onto the 3D building rooftop!
+          p.y = surfLand.height;
+          p.supportY = surfLand.height;
+          p.onRoofBlock = surfLand.block;
+          p.inWater = false;
+          landedRoof = true;
+        } else if (surfLand && surfLand.type === "mountain" && (p.y || 0) >= surfLand.height - 14) {
+          p.y = surfLand.height;
+          p.supportY = surfLand.height;
+          p.onRoofBlock = null;
+          p.inWater = false;
+          landedMtn = true;
+        } else if (p.inWater || (isOpenWorldWater && isOpenWorldWater(p.x, p.z, ZONES))) {
           const curD = getExactCityCellAt ? getExactCityCellAt(p.x, p.z) : getDistrictByZoneId && getDistrictByZoneId(game.zoneIndex);
           if (curD) p.z = curD.oz + 704;
           p.inWater = false;
+          p.onRoofBlock = null;
+        } else {
+          p.onRoofBlock = null;
         }
       } else {
         if (zone && zone.isParaglideZone && p.x >= (zone.cliffLaunchX || 740)) {
@@ -13088,9 +13215,33 @@
       }
       p.paraglideMounted = false;
       p.isParagliding = false;
+      p.paraPitch = 0;
+      p._paraSurfaceBelow = null;
       p.vy = 0;
       audio.sfxCursor();
-      addFloatText(t("paraUnmountToast"), p.x - game.camX, p.z - Math.max(0, p.y) - 96, "#fde047");
+      if (landedRoof) {
+        spawnActionDust(p.x, p.z, p.y || 0, 0, 6);
+        addFloatText(
+          locText({
+            en: "🏢 LANDED ON ROOFTOP! WALK FREELY • [P] LAUNCH OFF",
+            de: "🏢 AUF DACH GELANDET! FREI LAUFEN • [P] ABHEBEN",
+            zh: "🏢 已降落建筑屋顶！可自由行走 • 按 [P] 滑翔起飞"
+          }),
+          VIEW_W * 0.5, 162, "#4ade80"
+        );
+      } else if (landedMtn) {
+        spawnActionDust(p.x, p.z, p.y || 0, 0, 6);
+        addFloatText(
+          locText({
+            en: "⛰️ LANDED ON MOUNTAIN RIDGE! • [P] LAUNCH OFF",
+            de: "⛰️ AUF BERGKAMM GELANDET! • [P] ABHEBEN",
+            zh: "⛰️ 已降落山脊！• 按 [P] 滑翔起飞"
+          }),
+          VIEW_W * 0.5, 162, "#4ade80"
+        );
+      } else {
+        addFloatText(t("paraUnmountToast"), p.x - game.camX, p.z - Math.max(0, p.y) - 96, "#fde047");
+      }
       return true;
     }
 
@@ -13131,10 +13282,20 @@
     p.onSkis = false;
     p.paraglideMounted = true;
     p.isParagliding = true;
-    p.y = Math.max(p.y || 0, 85);
+    p.onRoofBlock = null;
+    // Launch smoothly above current height (e.g. launching right off a 160px skyscraper rooftop starts cleanly at 182px!)
+    p.y = Math.max((p.y || 0) + 22, 95);
     p.vy = 0;
+    p.paraPitch = 0;
     audio.sfxParaglideWind();
-    addFloatText(t("paraMountToast"), p.x - game.camX, p.z - p.y - 98, "#4ade80");
+    addFloatText(
+      locText({
+        en: "🪂 PARAGLIDER! [SPACE] CLIMB • [SHIFT/C] DESCEND • LAND ON ROOFTOPS!",
+        de: "🪂 GLEITSCHIRM! [LEERTASTE] STEIGEN • [SHIFT/C] SINKEN • AUF DÄCHERN LANDEN!",
+        zh: "🪂 滑翔伞起飞！[空格] 爬升 • [SHIFT/C] 下降 • 可降落楼顶！"
+      }),
+      VIEW_W * 0.5, 158, "#4ade80"
+    );
     return true;
   }
 
@@ -13871,15 +14032,19 @@
     game.groundWaves.push({ x: p.x, z: p.z, radius: 20, maxRadius: 195, life: 24, maxLife: 24, isPlayerWave: true });
     addHitSparks(sx, sy, "#fde047", 20);
 
-    // Push nearby enemies out of the sacred Altar sanctuary circle
+    // Push nearby enemies radially (2D: X & Z) out of the recovery sanctuary circle so nobody re-KOs the hero
     for (const e of game.enemies) {
       if (e.state === "ko") continue;
       const dx = e.x - p.x;
-      if (Math.abs(dx) < 165) {
-        const pushDir = dx >= 0 ? 1 : -1;
-        e.x = Math.max(65, Math.min(getWorldMaxX(zone), p.x + pushDir * 175));
-        e.vx = pushDir * 6;
-        e.stunTimer = Math.max(e.stunTimer || 0, 45);
+      const dz = game.openWorldMode ? e.z - p.z : 0;
+      const dd = Math.hypot(dx, dz);
+      if (dd < 260) {
+        const ux = dd > 0.5 ? dx / dd : (dx >= 0 ? 1 : -1);
+        const uz = dd > 0.5 ? dz / dd : 0;
+        e.x = Math.max(65, Math.min(getWorldMaxX(zone), p.x + ux * 280));
+        if (game.openWorldMode) e.z = p.z + uz * 280;
+        e.vx = ux * 6;
+        e.stunTimer = Math.max(e.stunTimer || 0, 60);
       }
     }
 
@@ -14129,6 +14294,13 @@
         beginHeroResurrection(reviveCost, false);
         return;
       }
+      // Open-world: never hard game-over — public hospital takes whatever cash is left (GTA-style "Wasted" recovery).
+      if (game.openWorldMode) {
+        const paidAll = Math.max(0, Math.floor(p.chf || 0));
+        p.chf = 0;
+        beginHeroResurrection(paidAll, false);
+        return;
+      }
 
       // Not enough CHF left -> True GAME OVER!
       audio.sfxKO();
@@ -14170,7 +14342,7 @@
     p.hiddenInTram = false;
     p.hp = Math.min(p.maxHp, p.hp + 12);
     p.mp = Math.min(p.maxMp, (p.mp || 0) + 18);
-    advanceWorldMinutes(195, false);
+    // Day/Night is strictly player-controlled (flights never flip Day/Night automatically)
 
     // Place hero cleanly at the destination Airport Terminal (dedicated Flight Terminal entrance!)
     const airDist =
@@ -14225,7 +14397,7 @@
     p.hiddenInTram = false;
     p.hp = Math.min(p.maxHp, p.hp + 12);
     p.mp = Math.min(p.maxMp, (p.mp || 0) + 18);
-    advanceWorldMinutes(rt.isRegionalYrd ? 38 : 55, false);
+    // Day/Night is strictly player-controlled (rail trips never flip Day/Night automatically)
 
     // Place hero cleanly at the destination Open-World Railway Station or Coach Terminal plaza!
     const INTERCITY_RAIL_PRIMARY_SUB = {
@@ -14310,12 +14482,20 @@
         updateOpenWorldTrams(game.openWorldTrams, p, audio, null, game.enemies, game.summons, game.civVehicles);
       }
       rt.phaseTick++;
+      const railAudioProf = /MAGLEV|磁浮/i.test(rt.lineBadge || "")
+        ? "maglev"
+        : (rt.mode === "tgv" || /ICE|TGV|SHINKANSEN|KTX|CRH|FUXING|EUROSTAR|新幹線|复兴号|HIGH-SPEED/i.test(rt.lineBadge || ""))
+        ? "hsr"
+        : "rail";
 
       if (rt.phase === "depart") {
         const u = Math.min(1, rt.phaseTick / Math.max(1, rt.departTicks));
         const smoothU = u * u * (3 - 2 * u);
         rt.trainObj.x = rt.startTrackX + (rt.departEndX - rt.startTrackX) * (u * u * 1.15);
         rt.trainObj.z = rt.startTrackZ;
+        if (!rt.isCoachTrip && audio.tickTrainRunning) {
+          audio.tickTrainRunning(Math.min(1.05, 0.14 + u * 0.92), railAudioProf, { isAccelerating: u < 0.85, isBraking: false });
+        }
         // Moderate scenic Open-World zoom-out (1.0x -> 0.42x) as the express train pulls out of the station!
         game.cameraZoom = 1.0 - smoothU * 0.58;
         game.isoCamX += (rt.trainObj.x + 110 - game.isoCamX) * 0.16;
@@ -14339,6 +14519,10 @@
         rt.worldMapAlpha = 1;
         game.cameraZoom = 0.42;
         p.hiddenInTram = true;
+        if (!rt.isCoachTrip && audio.tickTrainRunning) {
+          const cruiseSpd = rawT < 0.12 ? 0.72 + (rawT / 0.12) * 0.28 : rawT > 0.88 ? 1.0 - ((rawT - 0.88) / 0.12) * 0.25 : 1.0;
+          audio.tickTrainRunning(cruiseSpd, railAudioProf, { quietCruise: true, isAccelerating: rawT < 0.12, isBraking: rawT > 0.88 });
+        }
 
         if (rt.phaseTick >= rt.cruiseTicks) {
           const isSameRegionSub = Boolean(rt.targetSubDistrictId && rt.targetZoneId === game.zoneIndex && game.openWorldMode);
@@ -14396,6 +14580,10 @@
         game.cameraZoom = 0.42 + smoothU * 0.58;
         rt.trainObj.x = rt.arriveStartX + (rt.arriveStopX - rt.arriveStartX) * decel;
         rt.trainObj.z = rt.arriveTrackZ;
+        if (!rt.isCoachTrip && audio.tickTrainRunning && u < 0.96) {
+          const remSpd = Math.max(0.05, Math.pow(1 - u, 1.25));
+          audio.tickTrainRunning(remSpd, railAudioProf, { isAccelerating: false, isBraking: u > 0.14 });
+        }
         p.x = rt.trainObj.x;
         p.z = rt.trainObj.z;
         p.hiddenInTram = true;
@@ -14411,6 +14599,7 @@
 
       if (game.bannerTimer > 0) game.bannerTimer--;
       if (game.transitionAlpha > 0) game.transitionAlpha = Math.max(0, game.transitionAlpha - 0.045);
+      if (Array.isArray(game.particles) && game.particles.length > 0) game.particles.length = 0;
       for (let i = game.floatTexts.length - 1; i >= 0; i--) {
         game.floatTexts[i].y += game.floatTexts[i].vy;
         if (--game.floatTexts[i].timer <= 0) game.floatTexts.splice(i, 1);
@@ -14418,7 +14607,7 @@
       return;
     }
 
-    // ✈️ CINEMATIC 4-PHASE OPEN-WORLD COMMERCIAL AIR FLIGHT UPDATE (Takeoff -> World Map Zoom-Out & Path -> Destination Approach, Landing & Zoom-In!)
+    // ✈️ CINEMATIC 4-PHASE OPEN-WORLD COMMERCIAL AIR FLIGHT UPDATE (Realistic 3D TOGA Spool-Up, Vr Rotation, Gear-Up Climb -> World Map -> Glideslope Flare, Tire-Smoke Touchdown & Spoiler Rollout!)
     if (game.openWorldAirFlight) {
       const af = game.openWorldAirFlight;
       if (justPressed["Space"]) {
@@ -14433,23 +14622,79 @@
       if (af.phase === "takeoff") {
         const u = Math.min(1, af.phaseTick / Math.max(1, af.takeoffTicks));
         const smoothU = u * u * (3 - 2 * u);
-        af.x = af.startX + (af.runwayEndX - af.startX) * (u * u * 1.12);
-        af.z = af.startZ;
+        af.phaseU = u;
+        const rwySpan = af.runwayEndX - af.startX;
         af.engineThrust = true;
-        if (u >= 0.42) {
-          const climbU = Math.min(1, (u - 0.42) / 0.58);
-          af.altY = climbU * climbU * 290;
-          af.pitch = Math.min(0.24, climbU * 0.34);
-        } else {
+        af.spoilersDeploy = 0;
+
+        if (u < 0.10) {
+          // Stage 1: TOGA Brake-Hold Spool-Up on Runway Threshold (nose squats lightly under thrust!)
+          const sU = u / 0.10;
+          af.x = af.startX + sU * sU * 14;
+          af.z = af.startZ;
           af.altY = 0;
-          af.pitch = 0;
+          af.pitch = -0.016 * Math.sin(sU * Math.PI);
+          af.bank = 0;
+          af.yaw = 0;
+          af.gearDeploy = 1;
+          af.thrustLevel = 0.25 + sU * 0.75;
+          af.airspeedKt = Math.round(sU * 18);
+          af.altFt = 0;
+          af.camShake = 0.18 * sU;
+        } else if (u < 0.48) {
+          // Stage 2: High-Thrust Runway Acceleration Roll to V1 / Vr (18 kt -> 152 kt!)
+          const rU = (u - 0.10) / 0.38;
+          af.x = af.startX + 14 + Math.pow(rU, 1.82) * (rwySpan * 0.56);
+          af.z = af.startZ;
+          af.altY = 0;
+          af.pitch = rU > 0.85 ? ((rU - 0.85) / 0.15) * 0.035 : 0;
+          af.bank = 0;
+          af.yaw = 0;
+          af.gearDeploy = 1;
+          af.thrustLevel = 1.0;
+          af.airspeedKt = Math.round(18 + Math.pow(rU, 1.15) * 134);
+          af.altFt = 0;
+          af.camShake = Math.min(0.62, 0.18 + rU * 0.44);
+        } else if (u < 0.60) {
+          // Stage 3: Vr Nose-Up Rotation (+14.5°) & Smooth Main-Gear Liftoff off the Runway Shadow!
+          const rotU = (u - 0.48) / 0.12;
+          const rotEase = rotU * rotU * (3 - 2 * rotU);
+          const liftU = Math.max(0, (rotU - 0.32) / 0.68);
+          af.x = af.startX + 14 + rwySpan * 0.56 + rotU * (rwySpan * 0.18);
+          af.z = af.startZ;
+          af.altY = liftU * liftU * 34;
+          af.pitch = 0.035 + rotEase * 0.225;
+          af.bank = 0;
+          af.yaw = 0;
+          af.gearDeploy = 1;
+          af.thrustLevel = 1.0;
+          af.airspeedKt = Math.round(152 + rotU * 26);
+          af.altFt = Math.round(af.altY * 6.5);
+          af.camShake = liftU > 0 ? Math.max(0, (1 - liftU * 2.2) * 0.42) : 0.48;
+        } else {
+          // Stage 4: Positive-Rate Climb-Out + Retracting Tricycle Gear + Gentle Scenic Departure Bank!
+          const clU = (u - 0.60) / 0.40;
+          const bankEase = Math.sin(Math.min(1, clU * 1.25) * Math.PI * 0.5);
+          const turnLat = Math.pow(clU, 1.85) * 86;
+          af.x = af.startX + 14 + rwySpan * 0.74 + clU * (rwySpan * 0.68);
+          af.z = af.startZ - turnLat;
+          af.altY = 34 + Math.pow(clU, 1.32) * 320;
+          af.pitch = 0.26 - clU * 0.055;
+          af.bank = -0.13 * bankEase;
+          af.yaw = 0.095 * bankEase;
+          af.gearDeploy = Math.max(0, 1 - Math.max(0, (clU - 0.06) / 0.42));
+          af.thrustLevel = 0.94 - clU * 0.14;
+          af.airspeedKt = Math.round(178 + clU * 64);
+          af.altFt = Math.round(af.altY * 6.8);
+          af.camShake = 0;
         }
-        // Smooth Open-World Zoom-Out (0.72 -> 0.36) + Cross-Fade into Global World Map!
-        game.cameraZoom = 0.72 - smoothU * 0.36;
-        game.isoCamX += (af.x + 140 - game.isoCamX) * 0.16;
-        game.isoCamZ += (af.z - 36 - game.isoCamZ) * 0.16;
+
+        // Smooth Open-World Zoom-Out + Cross-Fade into Global World Map (late fade so full liftoff & gear-up stay 100% 3D!)
+        game.cameraZoom = 0.78 - smoothU * 0.40;
+        game.isoCamX += (af.x + 110 - game.isoCamX) * 0.16;
+        game.isoCamZ += (af.z - 28 - game.isoCamZ) * 0.16;
         game.camX = Math.max(0, Math.min(getCurOpenWorldW() - VIEW_W, game.isoCamX - VIEW_W * 0.5));
-        af.worldMapAlpha = u >= 0.62 ? Math.min(1, (u - 0.62) / 0.38) : 0;
+        af.worldMapAlpha = u >= 0.74 ? Math.min(1, (u - 0.74) / 0.26) : 0;
         p.x = af.x;
         p.z = af.z;
         p.hiddenInTram = true;
@@ -14459,18 +14704,19 @@
           af.phaseTick = 0;
           af.worldMapAlpha = 1;
           af.cruiseProgress = 0;
-          game.cameraZoom = 0.36;
+          af.camShake = 0;
+          game.cameraZoom = 0.38;
         }
       } else if (af.phase === "world_cruise") {
         const rawT = Math.min(1, af.phaseTick / Math.max(1, af.cruiseTicks));
         // Gentle departure acceleration & approach deceleration along Great-Circle route
         af.cruiseProgress = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) * 0.5;
         af.worldMapAlpha = 1;
-        game.cameraZoom = 0.36;
+        game.cameraZoom = 0.38;
         p.hiddenInTram = true;
 
         if (af.phaseTick >= af.cruiseTicks) {
-          // Silently switch Open-World map to Destination City/Airport zoomed out (0.36) ready for final approach & landing zoom-in!
+          // Silently switch Open-World map to Destination City/Airport ready for 3D final approach & landing!
           const destZ = ZONES[af.targetZoneId];
           const stopMatch = destZ && ((destZ.transitStops && destZ.transitStops.find((s) => s.mode === af.mode)) || (destZ.transitStops && destZ.transitStops[0]));
           loadZone(af.targetZoneId, stopMatch ? stopMatch.x : 440, false);
@@ -14480,15 +14726,25 @@
             (window.ZCR && window.ZCR.getCityAirportDistrict && window.ZCR.getCityAirportDistrict(af.targetZoneId)) ||
             (getDistrictByZoneId && getDistrictByZoneId(af.targetZoneId));
           const isDestAir = Boolean(destAirDist && destZ && isAirportDistrictCell && isAirportDistrictCell(destAirDist, destZ));
-          af.approachStartX = destAirDist ? destAirDist.ox - 260 : 120;
-          af.touchdownX = destAirDist ? (isDestAir ? destAirDist.ox + 420 : destAirDist.cx - 80) : 520;
-          af.stopX = destAirDist ? (isDestAir ? destAirDist.ox + 1020 : destAirDist.cx + 240) : 960;
+          af.approachStartX = destAirDist ? destAirDist.ox - 340 : 80;
+          af.touchdownX = destAirDist ? (isDestAir ? destAirDist.ox + 410 : destAirDist.cx - 80) : 520;
+          af.stopX = destAirDist ? (isDestAir ? destAirDist.ox + 1050 : destAirDist.cx + 260) : 980;
           af.landZ = destAirDist ? (isDestAir ? destAirDist.oz + 872 : destAirDist.cz) : 556;
           af.targetFinalZoom = isDestAir ? 0.72 : 1.0;
           af.x = af.approachStartX;
           af.z = af.landZ;
-          af.altY = 250;
-          af.pitch = -0.05;
+          af.altY = 265;
+          af.pitch = -0.055;
+          af.bank = 0.04;
+          af.yaw = 0;
+          af.gearDeploy = 0.45;
+          af.spoilersDeploy = 0;
+          af.thrustLevel = 0.35;
+          af.airspeedKt = 162;
+          af.altFt = 1800;
+          af.camShake = 0;
+          af.phaseU = 0;
+          af.touchdownSmokeTick = 0;
           af.engineThrust = false;
           af.touchdownPlayed = false;
           af.touchdownFlash = 0;
@@ -14498,7 +14754,7 @@
           p.x = af.touchdownX;
           p.z = af.landZ;
           p.hiddenInTram = true;
-          game.cameraZoom = 0.36;
+          game.cameraZoom = 0.38;
           game.isoCamX = af.touchdownX;
           game.isoCamZ = af.landZ - 24;
           game.camX = Math.max(0, Math.min(getCurOpenWorldW() - VIEW_W, game.isoCamX - VIEW_W * 0.5));
@@ -14508,33 +14764,75 @@
       } else if (af.phase === "approach_land") {
         const u = Math.min(1, af.phaseTick / Math.max(1, af.landTicks));
         const smoothU = u * u * (3 - 2 * u);
-        // Smooth Cross-Fade from World Map down into Real Destination 3D Open-World Airport + Smooth Camera Zoom-IN (0.36 -> 0.72 / 1.0)!
-        af.worldMapAlpha = u <= 0.30 ? Math.max(0, 1 - u / 0.30) : 0;
-        game.cameraZoom = 0.36 + smoothU * ((af.targetFinalZoom || 0.72) - 0.36);
+        af.phaseU = u;
+        // Fast clean Cross-Fade from World Map down into Real Destination 3D Open-World Airport!
+        af.worldMapAlpha = u <= 0.24 ? Math.max(0, 1 - u / 0.24) : 0;
+        game.cameraZoom = 0.38 + smoothU * ((af.targetFinalZoom || 0.72) - 0.38);
 
-        if (u < 0.52) {
-          // Final glide descent onto runway threshold + gentle landing flare right before wheel contact!
-          const aU = u / 0.52;
-          af.x = af.approachStartX + (af.touchdownX - af.approachStartX) * aU;
+        if (u < 0.44) {
+          // Stage 1: Stabilized -3.5° Glideslope Final Approach + Landing Gear Extending & Locking Down!
+          const aU = u / 0.44;
+          af.x = af.approachStartX + (af.touchdownX - af.approachStartX) * (aU * 0.80);
           af.z = af.landZ;
-          af.altY = Math.max(0, 250 * Math.pow(1 - aU, 1.45));
-          af.pitch = aU > 0.78 ? 0.08 : -0.04;
+          af.altY = 26 + (265 - 26) * Math.pow(1 - aU, 1.28);
+          af.pitch = -0.055 + aU * 0.015;
+          af.bank = 0.045 * (1 - aU) * Math.cos(aU * Math.PI * 1.4);
+          af.yaw = 0;
+          af.gearDeploy = Math.min(1, 0.45 + aU * 1.15);
+          af.spoilersDeploy = 0;
+          af.thrustLevel = 0.34;
           af.engineThrust = false;
+          af.airspeedKt = Math.round(162 - aU * 18);
+          af.altFt = Math.round(af.altY * 6.8);
+          af.camShake = 0;
+        } else if (u < 0.54) {
+          // Stage 2: Smooth Landing Flare Right Over Runway Piano Keys (nose rises -2.3° -> +6.2°, sink cushions to zero!)
+          const fU = (u - 0.44) / 0.10;
+          const fEase = fU * fU * (3 - 2 * fU);
+          af.x = af.approachStartX + (af.touchdownX - af.approachStartX) * (0.80 + fU * 0.20);
+          af.z = af.landZ;
+          af.altY = Math.max(0, 26 * Math.pow(1 - fU, 1.85));
+          af.pitch = -0.040 + fEase * 0.150;
+          af.bank = 0;
+          af.yaw = 0;
+          af.gearDeploy = 1;
+          af.spoilersDeploy = 0;
+          af.thrustLevel = Math.max(0.08, 0.34 * (1 - fU));
+          af.engineThrust = false;
+          af.airspeedKt = Math.round(144 - fU * 12);
+          af.altFt = Math.round(af.altY * 6.8);
+          af.camShake = 0;
         } else {
-          // TOUCHDOWN + Reverse-Thrust Deceleration Rollout!
+          // Stage 3 & 4: MAIN-GEAR TOUCHDOWN -> Tire-Smoke Plume -> Nosewheel Derotation Settle -> Wing Spoilers + Reverse-Thrust Rollout!
           if (!af.touchdownPlayed) {
             af.touchdownPlayed = true;
             af.touchdownFlash = 1.0;
+            af.touchdownSmokeTick = 1;
+            af.camShake = 0.92;
             if (audio.sfxPlaneTouchdown) audio.sfxPlaneTouchdown();
+          } else if (af.touchdownSmokeTick > 0) {
+            af.touchdownSmokeTick++;
           }
-          const rU = (u - 0.52) / 0.48;
-          const decel = 1 - Math.pow(1 - rU, 2.2);
+          const rU = (u - 0.54) / 0.46;
+          const decel = 1 - Math.pow(1 - rU, 2.35);
+          const noseSettleU = Math.min(1, rU / 0.20);
+          const noseEase = noseSettleU * noseSettleU * (3 - 2 * noseSettleU);
           af.x = af.touchdownX + (af.stopX - af.touchdownX) * decel;
           af.z = af.landZ;
           af.altY = 0;
-          af.pitch = 0;
-          af.engineThrust = rU < 0.55;
-          af.touchdownFlash = Math.max(0, (af.touchdownFlash || 0) - 0.045);
+          // Nose gently lowers from +6.3° flare onto nose gear over first 20% of rollout!
+          af.pitch = 0.110 * (1 - noseEase);
+          af.bank = 0;
+          af.yaw = 0;
+          af.gearDeploy = 1;
+          // Wing spoilers snap UP right on main-gear contact and stow cleanly at taxi speed!
+          af.spoilersDeploy = rU < 0.08 ? rU / 0.08 : rU > 0.80 ? Math.max(0, 1 - (rU - 0.80) / 0.16) : 1.0;
+          af.engineThrust = rU < 0.62;
+          af.thrustLevel = rU < 0.62 ? Math.max(0.15, 0.88 * (1 - rU / 0.72)) : 0.12;
+          af.airspeedKt = Math.max(14, Math.round(132 * Math.pow(1 - rU, 1.55)));
+          af.altFt = 0;
+          af.camShake = Math.max(0, (af.camShake || 0) * 0.88);
+          af.touchdownFlash = Math.max(0, (af.touchdownFlash || 0) - 0.042);
         }
         p.x = af.x;
         p.z = af.z;
@@ -14802,6 +15100,32 @@
           p.state = ridingEbike ? "walk" : "idle";
           p.hiddenInTram = !ridingEbike;
           const er = game.openWorldExpressRide;
+          // Continuous realistic train/tram running soundscape (bogie clack-clack, electric traction inverter hum, railbed rumble & brake squeal!)
+          if ((activeTram.kind === "train" || activeTram.kind === "tram") && audio.tickTrainRunning) {
+            const prevAx = typeof activeTram._prevAudioX === "number" ? activeTram._prevAudioX : activeTram.x;
+            const prevAz = typeof activeTram._prevAudioZ === "number" ? activeTram._prevAudioZ : activeTram.z;
+            const frameMove = Math.hypot(activeTram.x - prevAx, activeTram.z - prevAz);
+            activeTram._prevAudioX = activeTram.x;
+            activeTram._prevAudioZ = activeTram.z;
+            const measuredSpd = Math.max(frameMove, typeof activeTram.curSpeed === "number" ? activeTram.curSpeed : 0);
+            const normMax = activeTram.kind === "train" ? 13.5 : 8.5;
+            const spdFrac = Math.min(1.25, measuredSpd / normMax);
+            const lblAll = `${activeTram.shortName || ""} ${activeTram.name || ""} ${(er && er.lineBadge) || ""}`;
+            const railProf = /MAGLEV|磁浮/i.test(lblAll)
+              ? "maglev"
+              : (activeTram.kind === "tram" ? "tram" : /ICE|TGV|SHINKANSEN|KTX|CRH|FUXING|EUROSTAR|新幹線|复兴号/i.test(lblAll) ? "hsr" : "rail");
+            const remDist = er && er.routeDist ? Math.max(0, er.routeDist - (er.traveledDist || 0)) : 9999;
+            const isBrk = Boolean(activeTram.braking || (er && remDist < 480));
+            const isAcc = Boolean(!isBrk && ((er && (er.traveledDist || 0) < 420) || measuredSpd > (activeTram._prevAudioSpd || 0) + 0.08));
+            activeTram._prevAudioSpd = measuredSpd;
+            if (spdFrac > 0.05) {
+              audio.tickTrainRunning(spdFrac, railProf, {
+                isAccelerating: isAcc,
+                isBraking: isBrk,
+                isUnderground: Boolean(activeTram.metroLevel === "underground")
+              });
+            }
+          }
           let camLeadX = 0;
           let camLeadZ = 0;
           if (er && er.isScenicLongRail) {
@@ -14950,10 +15274,33 @@
     }
 
     // Live Branching RPG Mission / Work Shift Countdown Timer (Timeout triggers FAILURE & Story Branch!)
+    // Timer PAUSES while the hero is abroad (outside the contract's country) so contracts never fail on another continent.
     if (game.rpg && game.rpg.activeContract) {
-      game.rpg.activeContract.timerTicks--;
-      if (game.rpg.activeContract.timerTicks <= 0) {
-        resolveActiveRpgMission(false, "timeout");
+      const ac = game.rpg.activeContract;
+      const acZone = typeof ac.targetZoneId === "number" ? ZONES[ac.targetZoneId] : null;
+      const acCountry = acZone ? String(acZone.country || "CH").toUpperCase() : null;
+      const hereCountry = String((zone && zone.country) || "CH").toUpperCase();
+      const abroad = Boolean(acCountry && hereCountry !== acCountry);
+      if (abroad) {
+        if (!ac._pausedNotified) {
+          ac._pausedNotified = true;
+          addFloatText(
+            locText({
+              en: `⏸ CONTRACT PAUSED — return to ${acZone.shortName || acCountry} to resume`,
+              de: `⏸ AUFTRAG PAUSIERT — zurück nach ${acZone.shortName || acCountry}`,
+              zh: `⏸ 任务已暂停 — 返回 ${acZone.shortName || acCountry} 继续`
+            }),
+            VIEW_W / 2,
+            150,
+            "#fde047"
+          );
+        }
+      } else {
+        ac._pausedNotified = false;
+        ac.timerTicks--;
+        if (ac.timerTicks <= 0) {
+          resolveActiveRpgMission(false, "timeout");
+        }
       }
     }
     if (p && (p.wellFedTimer || 0) > 0) p.wellFedTimer--;
@@ -14990,12 +15337,7 @@
       }
     }
 
-    // Advance Dynamic Day/Evening/Night Clock (~1 in-game minute every 7 ticks) & Periodic Weather Shift!
-    game.clockTick = (game.clockTick || 0) + 1;
-    if (game.clockTick >= 7) {
-      game.clockTick = 0;
-      advanceWorldMinutes(1, true);
-    }
+    // Day/Night is strictly player-controlled (no automatic clock progression); only weather shifts periodically.
     if (game.weatherTimer > 0) {
       game.weatherTimer--;
       if (game.weatherTimer === 0 && zone.theme !== "hallenbad" && zone.theme !== "prime_interior") {
@@ -15213,13 +15555,18 @@
         addHitSparks(p.x - game.camX, p.z - p.y - 36, "#fde047", 10);
       }
 
-      // Keep enemies respectfully outside the Altar sanctuary while resurrecting
+      // Keep enemies respectfully outside the recovery sanctuary (2D radial) while resurrecting
       for (const e of game.enemies) {
         if (e.state === "ko") continue;
         e.facing = p.x >= e.x ? 1 : -1;
         const dx = e.x - p.x;
-        if (Math.abs(dx) < 165) {
-          e.x = Math.max(65, Math.min(getWorldMaxX(zone), e.x + (dx >= 0 ? 1 : -1) * 2.5));
+        const dz = game.openWorldMode ? e.z - p.z : 0;
+        const dd = Math.hypot(dx, dz);
+        if (dd < 240) {
+          const ux = dd > 0.5 ? dx / dd : (dx >= 0 ? 1 : -1);
+          const uz = dd > 0.5 ? dz / dd : 0;
+          e.x = Math.max(65, Math.min(getWorldMaxX(zone), e.x + ux * 2.5));
+          if (game.openWorldMode) e.z += uz * 2.5;
           e.state = "walk";
         } else {
           e.state = "idle";
@@ -15262,10 +15609,11 @@
         addHitSparks(p.x - game.camX, p.z - p.y - 48, "#fde047", 24);
         addFloatText(t("resurrectCompleteToast"), p.x - game.camX, p.z - p.y - 84, "#4ade80");
         for (const e of game.enemies) {
-          if (e.state !== "ko" && Math.abs(e.x - p.x) <= 235) {
+          const rdz = game.openWorldMode ? e.z - p.z : 0;
+          if (e.state !== "ko" && Math.hypot(e.x - p.x, rdz) <= 300) {
             const kDir = e.x >= p.x ? 1 : -1;
             e.vx = kDir * 10;
-            e.stunTimer = Math.max(e.stunTimer || 0, 75);
+            e.stunTimer = Math.max(e.stunTimer || 0, 90);
           }
         }
       }
@@ -15370,18 +15718,47 @@
 
     if (justPressed["KeyU"]) useTakeawayBag();
 
-    const nearNPC = findNearbyStoryNPC();
-    const nearFox = findNearbyFoxtrailPost();
-    const nearElev = findNearbyElevator();
-    const nearDoor = findNearbyDoor();
-    const nearTransit = findNearbyTransitStop();
+    let nearNPC = findNearbyStoryNPC();
+    let nearFox = findNearbyFoxtrailPost();
+    let nearElev = findNearbyElevator();
+    let nearDoor = findNearbyDoor();
+    let nearTransit = findNearbyTransitStop();
     const nearStreetTram = findNearbyStreetTram();
-    const nearMicroDock = findNearbyMicroDock();
-    const nearMobilityBay = findNearbyMobilityBay();
+    let nearMicroDock = findNearbyMicroDock();
+    let nearMobilityBay = findNearbyMobilityBay();
     const nearFountain = findNearbyFountain();
     const nearLadder = findNearbyLadder();
-    const nearVPortal = findNearbyVerticalPortal();
+    let nearVPortal = findNearbyVerticalPortal();
     const interactPressedEarly = Boolean(justPressed["KeyE"] || justPressed["Enter"]);
+
+    // Closest-Interactable-Wins [E] resolver: when shop doors, B1/2F stairs, stations, bike docks, car bays,
+    // story NPCs & Foxtrail posts overlap, ONLY the physically nearest one responds (no more armory swallowing B1 stairs!).
+    if (interactPressedEarly && game.openWorldMode && !zone.isSubScene) {
+      const cands = [];
+      const addCand = (k, o) => {
+        if (o && typeof o.x === "number" && typeof o.z === "number") cands.push({ k, d: Math.hypot(p.x - o.x, p.z - o.z) });
+      };
+      addCand("npc", nearNPC);
+      addCand("fox", nearFox);
+      addCand("elev", nearElev);
+      addCand("door", nearDoor);
+      addCand("transit", nearTransit);
+      addCand("micro", nearMicroDock);
+      addCand("mobility", nearMobilityBay);
+      addCand("vportal", nearVPortal);
+      if (cands.length > 1) {
+        cands.sort((a, b) => a.d - b.d);
+        const win = cands[0].k;
+        if (win !== "npc") nearNPC = null;
+        if (win !== "fox") nearFox = null;
+        if (win !== "elev") nearElev = null;
+        if (win !== "door") nearDoor = null;
+        if (win !== "transit") nearTransit = null;
+        if (win !== "micro") nearMicroDock = null;
+        if (win !== "mobility") nearMobilityBay = null;
+        if (win !== "vportal") nearVPortal = null;
+      }
+    }
 
     // Interactive 3D Alpine Ski Resort Gondola & 4-Seat Ski Chairlift + Free Resort Ski Rack take top priority when standing on a boarding pad!
     const nearSkiLift = findNearbySkiLiftStation();
@@ -15816,7 +16193,7 @@
           p.chf += 150;
           audio.sfxMissionComplete();
           audio.speakText("Welcome to Cerebral Valley! Enter our Frontier AI Lab HQ to secure the 100K-GPU weights!", "en-US", "en");
-          addBubble("🧠 DR. MAYA LIN (+CHF 150 GRANT): ENTER FRONTIER AI LAB HQ [E]!", p, 125);
+          addBubble(`🧠 DR. MAYA LIN (${fmtCash(150, zone, { signed: true })} GRANT): ENTER FRONTIER AI LAB HQ [E]!`, p, 125);
         } else {
           audio.sfxBuyEat();
           addBubble("🧠 DR. MAYA LIN: FULL HP/MP! SECURE AI LAB -> SOMA -> a16z -> GPU FORGE!", p, 110);
@@ -16249,9 +16626,17 @@
         const moveSpd = canSprint ? baseSpd * 1.35 : baseSpd;
 
         if (p.inMobilityCar) {
-          // === AAA GTA V ARCADE-REALISM DRIVING ENGINE (UNIFIED IN BOTH 3RD-PERSON CHASE & 1ST-PERSON COCKPIT!) ===
+          // === AAA DRIVING ENGINE WITH STRICT REGIONAL SPEED-LIMIT GOVERNOR (CITY & HIGHWAY!) ===
           const curHw = game.openWorldMode && getHighwayAt ? getHighwayAt(p.x, p.z, p.roadLayer || 0) : null;
+          const regSpd = getOpenWorldRegionMeta ? getOpenWorldRegionMeta(p.x, p.z) : null;
           const onFastHighway = Boolean(curHw && curHw.isOpenAutobahn);
+          const isImpLim = Boolean((regSpd && regSpd.isImperial) || (curHw && curHw.usStyle));
+          const postedLimit = onFastHighway
+            ? (isImpLim ? (curHw.speedMph || 65) : (curHw.speedKmh || 120))
+            : ((regSpd && regSpd.speedLimit) || (isImpLim ? 35 : 50));
+          const unitFactor = isImpLim ? 6.5 : 10.5;
+          const limitMaxFwd = postedLimit / unitFactor;
+          p.carSpeedLimit = postedLimit;
           if (typeof p.carHeading !== "number" || !Number.isFinite(p.carHeading)) {
             p.carHeading = p.mobilityAxis === "z" ? (p.facing >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5) : (p.facing >= 0 ? 0 : Math.PI);
           }
@@ -16262,10 +16647,10 @@
           const shiftHeld = Boolean(keys["ShiftLeft"] || keys["ShiftRight"]);
           const spaceHeld = Boolean(keys["Space"]);
 
-          // 🔥 SPORT / PLAID BOOST ([SHIFT]): Authentic Tesla Performance / Plaid Surge (0-100 km/h in ~2.5s vs ~4.6s normal!)
+          // 🔥 SPORT ACCELERATION ([SHIFT]): Faster Tesla EV torque up to the legal speed limit (NEVER exceeds posted limit!)
           if (p.carNitro <= 1.5) p.carNitroLockout = true;
           else if (p.carNitro >= 14) p.carNitroLockout = false;
-          const wantsBoost = shiftHeld && !p.carNitroLockout && p.carNitro > 1.5 && (rawDriveThrottle > 0 || spd > 1.5);
+          const wantsBoost = shiftHeld && !p.carNitroLockout && p.carNitro > 1.5 && rawDriveThrottle > 0 && spd < limitMaxFwd - 0.08;
           const wasBoosting = Boolean(p.carBoosting);
           p.carBoosting = wantsBoost;
           if (wantsBoost && !wasBoosting) {
@@ -16273,12 +16658,10 @@
             triggerImpact(0, 4, 1.8);
           }
 
-          // Realistic Tesla Model 3 Performance / Model S Plaid Speed & Acceleration Calibration (at 60 FPS, 1.0 u/f = 10.5 km/h -> 100 km/h = 9.52 u/f):
-          // • Normal Throttle [W]: 0–100 km/h in ~3.6s | City max ~130 km/h, Highway max ~165 km/h
-          // • Boost Mode [SHIFT]:  0–100 km/h in ~2.0s (Plaid!) | City max ~185 km/h, Autobahn max ~250 km/h
-          const normalMaxFwd = onFastHighway ? 15.7 : 12.4;
-          const maxFwd = wantsBoost ? (onFastHighway ? 23.8 : 17.6) : normalMaxFwd;
-          const maxRev = -5.8;
+          // Strict Legal Speed Governor: rental car CANNOT exceed the current road / highway speed limit (both [W] and [SHIFT])!
+          const normalMaxFwd = limitMaxFwd;
+          const maxFwd = limitMaxFwd;
+          const maxRev = -Math.min(3.4, limitMaxFwd * 0.65);
           const isHandbrakeDrift = spaceHeld && Math.abs(spd) > 4.2 && Math.abs(rawDriveSteer) > 0.05;
           const isHardBrake = rawDriveThrottle < 0 && spd > 0.35;
           p.carBraking = isHardBrake || (spaceHeld && Math.abs(spd) > 1.0 && !isHandbrakeDrift);
@@ -16286,31 +16669,27 @@
 
           if (wantsBoost) {
             p.carNitro = Math.max(0, p.carNitro - 0.24);
-            // Exhilarating Tesla Model S Plaid electric torque surge (~2.0s 0-100 km/h!)
-            const boostAccel = spd < 0 ? 0.28 : spd < 5.0 ? 0.095 : spd < 11.0 ? 0.072 : spd < 16.5 ? 0.048 : 0.028;
+            const boostAccel = spd < 0 ? 0.28 : spd < 5.0 ? 0.095 : spd < 11.0 ? 0.072 : 0.048;
             spd = Math.min(maxFwd, spd + boostAccel);
           } else if (rawDriveThrottle > 0) {
-            // Smooth Responsive Tesla Model 3 Long Range EV torque curve (~3.6s 0–100 km/h!)
-            const accel = spd < 0 ? 0.24 : spd < 5.0 ? 0.054 : spd < 10.0 ? 0.039 : spd < 13.5 ? 0.025 : 0.015;
-            spd = Math.min(maxFwd, spd + accel);
+            const accel = spd < 0 ? 0.24 : spd < 5.0 ? 0.054 : spd < 10.0 ? 0.039 : 0.025;
+            if (spd < maxFwd) spd = Math.min(maxFwd, spd + accel);
           } else if (rawDriveThrottle < 0) {
             if (spd > 0.30) {
-              // Crisp Progressive ABS Braking (100->0 km/h in ~1.0s)
               spd = Math.max(0, spd - 0.175);
             } else {
-              // Instant, snappy reverse engagement so backing out of tight curbs takes <0.3s!
               spd = Math.max(maxRev, spd - 0.105);
             }
           } else {
-            // Smooth EV regenerative coasting (handbrake [SPACE] slows briskly!)
             spd *= (spaceHeld ? 0.90 : 0.984);
             if (Math.abs(spd) < 0.04) spd = 0;
           }
 
-          // Smooth aerodynamic decel back toward normalMaxFwd once Boost ends
-          if (!wantsBoost && spd > normalMaxFwd + 0.15) {
-            spd += (normalMaxFwd - spd) * 0.022;
+          // Electronic Speed-Limit Governor: smoothly regen-brakes back down to the new posted limit when exiting a highway onto city streets!
+          if (spd > limitMaxFwd) {
+            spd = Math.max(limitMaxFwd, spd - Math.max(0.14, (spd - limitMaxFwd) * 0.12));
           }
+          p.carAtSpeedLimit = Boolean(rawDriveThrottle > 0 && spd >= limitMaxFwd - 0.08);
 
           // Auto-recharge Boost battery while driving normally, and 3x FASTER during Handbrake Drifts!
           if (!wantsBoost) {
@@ -16427,14 +16806,12 @@
             if (p.onSkis && Math.hypot(p.vx, p.vz) > 3.5 && Math.random() < 0.35) {
               addHitSparks(p.x - game.camX - fx * 18, p.z, "#ffffff", 2);
             }
-            if ((p.inFighterJet || p.isParagliding || p.isHydroflying) && (justPressed["Space"] || justPressed["KeyL"])) {
-              p.y = Math.min(p.inFighterJet ? 182 : p.isHydroflying ? 128 : 135, p.y + (p.inFighterJet ? 32 : 26));
+            if ((p.inFighterJet || p.isHydroflying) && (justPressed["Space"] || justPressed["KeyL"])) {
+              p.y = Math.min(p.inFighterJet ? 220 : 140, p.y + (p.inFighterJet ? 32 : 26));
               if (p.inFighterJet) {
                 if (audio.sfxJetAfterburner) audio.sfxJetAfterburner();
-              } else if (p.isHydroflying) {
-                if (audio.sfxHydroJet) audio.sfxHydroJet();
-              } else {
-                audio.sfxParaglideWind();
+              } else if (audio.sfxHydroJet) {
+                audio.sfxHydroJet();
               }
             }
           } else {
@@ -16448,16 +16825,14 @@
           p.vx += (inputDx * moveSpd - p.vx) * (p.inFighterJet ? 0.26 : 0.2);
           p.vz = inputDz * (baseSpd * (p.inFighterJet ? 0.85 : 0.78));
           if (inputDx !== 0) p.facing = inputDx;
-          if (justPressed["Space"] || justPressed["KeyL"]) {
-            p.y = Math.min(p.inFighterJet ? 182 : p.isHydroflying ? 128 : 135, p.y + (p.inFighterJet ? 32 : 26));
+          if ((p.inFighterJet || p.isHydroflying) && (justPressed["Space"] || justPressed["KeyL"])) {
+            p.y = Math.min(p.inFighterJet ? 220 : 140, p.y + (p.inFighterJet ? 32 : 26));
             if (p.inFighterJet) {
               if (audio.sfxJetAfterburner) audio.sfxJetAfterburner();
               addHitSparks(p.x - game.camX - p.facing * 42, p.z - p.y, "#f97316", 8);
-            } else if (p.isHydroflying) {
+            } else {
               if (audio.sfxHydroJet) audio.sfxHydroJet();
               addHitSparks(p.x - game.camX, p.z - 6, "#bae6fd", 8);
-            } else {
-              audio.sfxParaglideWind();
             }
           }
         } else if (groundedOnSurface) {
@@ -16609,37 +16984,38 @@
       if (p.inFighterJet) {
         p.y += (118 - p.y) * 0.045;
       }
-      // ✈️ / 🪂 FLY OR PARAGLIDE THROUGH GOLDEN ALPINE SKY RINGS FOR BOOST, MP, CHF & OP PARAGLIDE!
-      if ((p.inFighterJet || p.isParagliding) && game.airRings && game.airRings.length > 0) {
-        for (const ring of game.airRings) {
-          if (!ring.passed && Math.abs(nextX - ring.x) < 58 && Math.abs(nextZ - ring.z) < 82) {
-            ring.passed = true;
-            p.chf += 40;
-            p.hp = Math.min(p.maxHp, p.hp + 20);
-            p.mp = Math.min(p.maxMp, p.mp + 25);
-            p.orchardHasteTimer = Math.max(p.orchardHasteTimer || 0, 180);
-            if (p.isParagliding && zone.isParaglideZone && game.story && game.story.specialOps && game.story.specialOps.paraglide) {
-              const pOp = game.story.specialOps.paraglide;
-              pOp.ringsPassed = (pOp.ringsPassed || 0) + 1;
-              if (pOp.ringsPassed >= 5 && !pOp.completed) {
-                pOp.completed = true;
-                p.chf += 850;
-                grantPlayerLevelUp(1);
-                if (!game.completedCantons.has("BE")) completeCantonMission("BE");
-                audio.sfxMissionComplete();
-                addFloatText("🏆 OP PARAGLIDE COMPLETE! +CHF 850 & +1 LV!", VIEW_W * 0.5, 148, "#4ade80");
-              }
-            }
-            if (audio.sfxJetAfterburner) audio.sfxJetAfterburner();
-            else audio.sfxCoin();
-            addHitSparks(ring.x - game.camX, ring.z - ring.y, "#fde047", 16);
-            addFloatText(p.isParagliding ? "🪂 SKY RING! +CHF 40 • +20 HP!" : "⚡ AFTERBURNER BOOST! +CHF 40 • +20 HP!", ring.x - game.camX, ring.z - ring.y - 54, "#4ade80");
-          }
-        }
-      }
     } else if (p.inFighterJet) {
       p.inFighterJet = false;
       p.y = 0;
+    }
+
+    // ✈️ / 🪂 FLY OR PARAGLIDE THROUGH GOLDEN ALPINE SKY RINGS FOR BOOST, MP, CHF & OP PARAGLIDE!
+    if ((p.inFighterJet || p.isParagliding) && game.airRings && game.airRings.length > 0) {
+      for (const ring of game.airRings) {
+        if (!ring.passed && Math.abs(nextX - ring.x) < 70 && Math.abs(nextZ - ring.z) < 96) {
+          ring.passed = true;
+          p.chf += 40;
+          p.hp = Math.min(p.maxHp, p.hp + 20);
+          p.mp = Math.min(p.maxMp, p.mp + 25);
+          p.orchardHasteTimer = Math.max(p.orchardHasteTimer || 0, 180);
+          if (p.isParagliding && zone.isParaglideZone && game.story && game.story.specialOps && game.story.specialOps.paraglide) {
+            const pOp = game.story.specialOps.paraglide;
+            pOp.ringsPassed = (pOp.ringsPassed || 0) + 1;
+            if (pOp.ringsPassed >= 5 && !pOp.completed) {
+              pOp.completed = true;
+              p.chf += 850;
+              grantPlayerLevelUp(1);
+              if (!game.completedCantons.has("BE")) completeCantonMission("BE");
+              audio.sfxMissionComplete();
+              addFloatText("🏆 OP PARAGLIDE COMPLETE! +CHF 850 & +1 LV!", VIEW_W * 0.5, 148, "#4ade80");
+            }
+          }
+          if (audio.sfxJetAfterburner) audio.sfxJetAfterburner();
+          else audio.sfxCoin();
+          addHitSparks(ring.x - game.camX, ring.z - ring.y, "#fde047", 16);
+          addFloatText(p.isParagliding ? "🪂 SKY RING! +CHF 40 • +20 HP!" : "⚡ AFTERBURNER BOOST! +CHF 40 • +20 HP!", ring.x - game.camX, ring.z - ring.y - 54, "#4ade80");
+        }
+      }
     }
 
     // 🛡️ 坦克大战: Rolling past Battle Line auto-deploys your FREE Battle Tank!
@@ -16692,12 +17068,134 @@
         }
       }
     }
-    // Keep Paraglider mounted across BOTH cliffs AND streets until the player presses [P] to unmount!
+    // 🪂 FULL PLAYER-CONTROLLED 3D PARAGLIDING PHYSICS (HOLD [SPACE]/[Q] CLIMB UP TO 500px, HOLD [SHIFT]/[C] DESCEND, SOLID BUILDING & MOUNTAIN COLLISION + ROOFTOP LANDING!)
     if (p.paraglideMounted && p.paraglideGear && !p.inRobot && !p.inFighterJet && !zone.isIndoorPool) {
       p.isParagliding = true;
-      p.y += (85 - p.y) * 0.05;
+      const wantsClimb = Boolean(keys["Space"] || keys["KeyQ"] || keys["PageUp"] || keys["KeyL"]);
+      const wantsDescend = Boolean(keys["ShiftLeft"] || keys["ShiftRight"] || keys["KeyC"] || keys["PageDown"]);
+      if (wantsClimb && !wantsDescend) {
+        p.y = Math.min(500, (p.y || 0) + 4.8);
+        p.paraPitch = 1;
+        if ((game.frameCount || 0) % 24 === 0 && audio.sfxParaglideWind) audio.sfxParaglideWind();
+      } else if (wantsDescend && !wantsClimb) {
+        p.y = Math.max(0, (p.y || 0) - 4.8);
+        p.paraPitch = -1;
+      } else {
+        // Realistic gentle natural paraglider glide sink (never snaps back to fixed y=85!)
+        p.y = Math.max(0, (p.y || 0) - 0.22);
+        p.paraPitch = 0;
+      }
+
+      // Solid 3D Building & Mountain Collision + Realistic Alpine Ridge-Lift + Seamless Rooftop Touchdown!
+      if (game.openWorldMode && !isSpecialArenaOpenWorld() && resolveParaglideObstacleCollision) {
+        const paraCol = resolveParaglideObstacleCollision(p.x, p.z, nextX, nextZ, p.y, ZONES, 26);
+        if (Math.abs(paraCol.x - nextX) > 0.1) p.vx *= 0.2;
+        if (Math.abs(paraCol.z - nextZ) > 0.1) p.vz *= 0.2;
+        nextX = paraCol.x;
+        nextZ = paraCol.z;
+        if (paraCol.ridgeLiftY > p.y) {
+          p.y = Math.min(500, p.y + (paraCol.ridgeLiftY - p.y) * 0.42);
+          p.paraPitch = 0.6;
+        }
+        if ((paraCol.hitMountain || paraCol.hitBuilding) && game.warnCooldown <= 0) {
+          game.warnCooldown = 70;
+          audio.sfxError();
+          addBubble(
+            paraCol.hitMountain
+              ? locText({
+                  en: "⛰️ HOLD [SPACE] TO CLIMB OVER MOUNTAIN!",
+                  de: "⛰️ [LEERTASTE] HALTEN UM ÜBER DEN BERG ZU STEIGEN!",
+                  zh: "⛰️ 长按 [空格] 爬升飞越山峰！"
+                })
+              : locText({
+                  en: "🏢 HOLD [SPACE] TO CLIMB OVER BUILDING / LAND ON ROOF!",
+                  de: "🏢 [LEERTASTE] HALTEN UM AUF DAS DACH ZU STEIGEN!",
+                  zh: "🏢 长按 [空格] 爬升飞越或降落楼顶！"
+                }),
+            p,
+            75
+          );
+        }
+
+        // Check surface directly underneath (Building Rooftop, Mountain Ridge, or Ground) for smooth landing!
+        const surfBelow = getOpenWorldSurfaceAt ? getOpenWorldSurfaceAt(nextX, nextZ, ZONES, { roofPad: 6 }) : null;
+        p._paraSurfaceBelow = surfBelow;
+        const overWaterNow = Boolean(isOpenWorldWater && isOpenWorldWater(nextX, nextZ, ZONES));
+
+        if (surfBelow && surfBelow.type === "rooftop" && p.y <= surfBelow.height + 5 && !wantsClimb) {
+          // Smooth Touchdown Right onto the 3D Building Rooftop!
+          p.y = surfBelow.height;
+          p.supportY = surfBelow.height;
+          p.onRoofBlock = surfBelow.block;
+          p.vy = 0;
+          p.vx *= 0.25;
+          p.vz *= 0.25;
+          p.paraglideMounted = false;
+          p.isParagliding = false;
+          p.paraPitch = 0;
+          p._paraSurfaceBelow = null;
+          spawnActionDust(nextX, nextZ, p.y, 0, 7);
+          audio.sfxJump();
+          addFloatText(
+            locText({
+              en: "🏢 LANDED ON ROOFTOP! WALK FREELY • [P] PARAGLIDE OFF",
+              de: "🏢 AUF DACH GELANDET! FREI LAUFEN • [P] ABHEBEN",
+              zh: "🏢 已降落楼顶！可自由行走 • 按 [P] 滑翔起飞"
+            }),
+            VIEW_W * 0.5, 162, "#4ade80"
+          );
+        } else if (surfBelow && surfBelow.type === "mountain" && wantsDescend && p.y <= surfBelow.height + 6) {
+          // Smooth Touchdown onto an Alpine Mountain Slope/Ridge!
+          p.y = surfBelow.height;
+          p.supportY = surfBelow.height;
+          p.onRoofBlock = null;
+          p.vy = 0;
+          p.vx *= 0.25;
+          p.vz *= 0.25;
+          p.paraglideMounted = false;
+          p.isParagliding = false;
+          p.paraPitch = 0;
+          p._paraSurfaceBelow = null;
+          spawnActionDust(nextX, nextZ, p.y, 0, 7);
+          audio.sfxJump();
+          addFloatText(
+            locText({
+              en: "⛰️ LANDED ON MOUNTAIN RIDGE! • [P] PARAGLIDE OFF",
+              de: "⛰️ AUF BERGKAMM GELANDET! • [P] ABHEBEN",
+              zh: "⛰️ 已降落山脊！• 按 [P] 滑翔起飞"
+            }),
+            VIEW_W * 0.5, 162, "#4ade80"
+          );
+        } else if (!overWaterNow && (!surfBelow || surfBelow.type === "ground") && p.y <= 3 && wantsDescend) {
+          // Smooth Street Touchdown when holding Descend all the way to the ground!
+          p.y = 0;
+          p.supportY = 0;
+          p.onRoofBlock = null;
+          p.vy = 0;
+          p.vx *= 0.3;
+          p.vz *= 0.3;
+          p.paraglideMounted = false;
+          p.isParagliding = false;
+          p.paraPitch = 0;
+          p._paraSurfaceBelow = null;
+          spawnActionDust(nextX, nextZ, 0, 0, 6);
+          audio.sfxJump();
+          addFloatText(t("paraUnmountToast"), VIEW_W * 0.5, 162, "#fde047");
+        } else if (overWaterNow && p.y < 14) {
+          p.y = 14;
+        } else if (!wantsDescend && p.y < 10) {
+          // Gentle cushion near street level unless player actively holds [SHIFT/C] to land!
+          p.y = 10;
+        }
+      } else {
+        // Non-open-world special paraglide arena (keep full climb/descend freedom above valley floor!)
+        p.y = Math.max(24, Math.min(260, p.y));
+        p._paraSurfaceBelow = null;
+      }
     } else {
       p.isParagliding = false;
+      p.paraPitch = 0;
+      p._paraSurfaceBelow = null;
     }
 
     if (game.openWorldMode && isOpenWorldWater) {
@@ -16874,8 +17372,8 @@
           if (Math.abs(owCol.z - subNextZ) > 0.1) p.vz = 0;
           subNextX = owCol.x;
           subNextZ = owCol.z;
-          // Strict Vehicle-Only Highway / Expressway Rule: Characters on foot (or bike / e-scooter) CANNOT walk onto highways, Autobahns, or expressway ramps!
-          if (!canUseHighway && resolveVehicleOnlyHighwayCollision) {
+          // Strict Vehicle-Only Highway / Expressway Rule: Characters on foot (or bike / e-scooter) CANNOT walk onto ground highways, Autobahns, or expressway ramps! (Skipped when standing high on a building rooftop!)
+          if (!canUseHighway && (p.y || 0) < 60 && resolveVehicleOnlyHighwayCollision) {
             const hwCol = resolveVehicleOnlyHighwayCollision(stepCurX, stepCurZ, subNextX, subNextZ, p.roadLayer || 0, p.inRobot ? 20 : 14);
             if (hwCol.blocked) {
               subNextX = hwCol.x;
@@ -17148,6 +17646,7 @@
           const wasSlamming = p.state === "plungeslam";
           p.y = targetFloorY;
           p.vy = 0;
+          if (targetFloorY < 20) p.onRoofBlock = null;
           p.acroSpin = false;
           if (wasSlamming) {
             // Meteor Plunge Ground-Slam AoE Shockwave!
@@ -18321,7 +18820,28 @@
       if ((e.skillCd || 0) > 0 || (e.mp || 0) < 14 || game.mode !== "street") return false;
       const dist = Math.abs(p.x - e.x);
       const dz = Math.abs(p.z - e.z);
-      if (dist > 360 || dz > 110) return false;
+      // Strict Grounded Street-Combat Rule: ONLY armed enemies (guns, combat mechs, artillery, turrets, aircraft) may fire remote attacks!
+      // Unarmed / melee human fighters MUST walk up to physical contact range to punch, kick, or execute close-quarters martial moves!
+      const isArmedRanged = Boolean(
+        e.isSoldier ||
+        e.isMechBot ||
+        e.isEnemyTank ||
+        e.isTurret ||
+        e.beastKind === "enemy_jet" ||
+        e.beastKind === "sky_gunship" ||
+        e.beastKind === "enemy_drone" ||
+        e.beastKind === "tatzelwurm" ||
+        e.beastKind === "berggeist"
+      );
+      const REMOTE_SKILLS = new Set([
+        "dizzy_star", "cripple_slow", "storm_bolt", "shockwave",
+        "mana_burn", "frost_nova", "chain_lightning", "entangle",
+        "karate_hadou", "sonic_blade", "karate_kiai", "axe_throw",
+        "rifle_burst", "mech_laser"
+      ]);
+      const allowedMaxDist = isArmedRanged ? 340 : 108;
+      const allowedMaxDz = isArmedRanged ? 96 : 38;
+      if (dist > allowedMaxDist || dz > allowedMaxDz) return false;
 
       // Smart Collaborative Skill Priority:
       // 1) If an ally (or self) is wounded (<72% HP) and we know squad_heal / healing_wave -> Heal wounded teammate!
@@ -18340,66 +18860,50 @@
         (m) => m !== e && m.state !== "ko" && m.hp > 0 && (m.allyBuffTimer || 0) <= 0 && Math.abs(m.x - e.x) <= 320
       );
 
-      // 3) If player is moving freely without CC -> Prioritize Dizzy Star or Cripple Speed-Slow!
-      const playerUnimpaired = p.dizzyTimer <= 0 && p.slowTimer <= 0 && p.stunTimer <= 0 && p.rootTimer <= 0 && p.ccImmuneTimer <= 0;
+      // Filter skill pool: melee human fighters NEVER cast magic beams / floating remote orbs!
+      const isSkillAllowed = (sk) => {
+        if (!sk) return false;
+        if (isArmedRanged) {
+          if (e.isSoldier) return sk === "rifle_burst" || sk === "flash_kick" || sk === "squad_roar" || sk === "tactical_order";
+          if (e.isMechBot) return sk === "mech_laser" || sk === "gym_slam" || sk === "squad_roar";
+          return true;
+        }
+        return !REMOTE_SKILLS.has(sk);
+      };
 
-      // Smart Hero Leader 4-Skill Selector (cycles intelligently across all 4 distinct skills with per-skill cooldowns!)
+      // Smart Hero Leader / Archetype Close-Combat Selector
       let chosen = null;
       if (e.isSceneLeader && Array.isArray(e.leaderSkills) && e.leaderSkills.length >= 4) {
         if (!e.leaderSkillCds) e.leaderSkillCds = {};
-        const readySkills = e.leaderSkills.filter((sk) => (e.leaderSkillCds[sk] || 0) <= 0);
-        const pool = readySkills.length > 0 ? readySkills : e.leaderSkills;
-        const [sk1, sk2, sk3, sk4] = e.leaderSkills;
-        if ((woundedAlly || e.hp < e.maxHp * 0.55) && pool.includes(sk3)) {
-          chosen = sk3;
-        } else if (e.leaderTactic === "focus_strike" && pool.includes(sk4)) {
-          chosen = sk4;
-        } else if (playerUnimpaired && pool.includes(sk2)) {
-          chosen = sk2;
-        } else if (nearbyUnbuffedMates.length >= 1 && (sk3 === "tactical_order" || sk3 === "squad_roar") && pool.includes(sk3)) {
-          chosen = sk3;
-        } else if (e.hp < e.maxHp * 0.65 && pool.includes(sk4)) {
-          chosen = sk4;
-        } else if (pool.includes(sk1)) {
-          chosen = sk1;
-        } else {
-          chosen = pool[0];
+        const permitted = e.leaderSkills.filter(isSkillAllowed);
+        const readySkills = permitted.filter((sk) => (e.leaderSkillCds[sk] || 0) <= 0);
+        const pool = readySkills.length > 0 ? readySkills : permitted;
+        if (pool.length > 0) {
+          if ((woundedAlly || e.hp < e.maxHp * 0.55) && pool.find((s) => s === "squad_heal" || s === "healing_wave")) {
+            chosen = pool.find((s) => s === "squad_heal" || s === "healing_wave");
+          } else if (nearbyUnbuffedMates.length >= 1 && pool.find((s) => s === "tactical_order" || s === "squad_roar")) {
+            chosen = pool.find((s) => s === "tactical_order" || s === "squad_roar");
+          } else {
+            chosen = pool[Math.floor(Math.random() * pool.length)];
+          }
         }
-      } else if (woundedAlly) {
+      } else if (woundedAlly && isSkillAllowed(e.enemySkills.includes("squad_heal") ? "squad_heal" : "healing_wave")) {
         chosen = e.enemySkills.includes("squad_heal") ? "squad_heal" : "healing_wave";
       } else if (e.isBoxer) {
-        chosen = dist > 115 ? "boxer_dash_straight" : Math.random() < 0.56 ? "boxer_uppercut" : "boxer_flurry";
+        chosen = dist > 72 ? "boxer_dash_straight" : Math.random() < 0.56 ? "boxer_uppercut" : "boxer_flurry";
       } else if (e.isKarate) {
-        if (dist > 145) {
-          chosen = Math.random() < 0.74 ? "karate_hadou" : "karate_hurricane";
-        } else {
-          const rK = Math.random();
-          chosen = rK < 0.48 ? "karate_dragon_uppercut" : rK < 0.84 ? "karate_hurricane" : "karate_hadou";
-        }
+        chosen = Math.random() < 0.52 ? "karate_dragon_uppercut" : "karate_hurricane";
       } else if (e.isSoldier) {
-        if (dist <= 118) {
-          chosen = Math.random() < 0.72 ? "flash_kick" : "sonic_blade";
-        } else {
-          chosen = playerUnimpaired && Math.random() < 0.34 ? "dizzy_star" : "sonic_blade";
-        }
+        chosen = dist <= 64 ? "flash_kick" : "rifle_burst";
+      } else if (e.isMechBot) {
+        chosen = dist <= 72 ? "gym_slam" : "mech_laser";
       } else if (e.isGymBro) {
-        if (nearbyUnbuffedMates.length >= 1 && dist > 140 && Math.random() < 0.42) {
-          chosen = "squad_roar";
-        } else if (dist <= 135) {
-          chosen = Math.random() < 0.64 ? "cyclone_lariat" : "gym_slam";
-        } else {
-          chosen = Math.random() < 0.55 ? "gym_slam" : "cyclone_lariat";
-        }
-      } else if (e.enemySkills.includes("squad_roar") && nearbyUnbuffedMates.length >= 1 && Math.random() < 0.55) {
-        chosen = "squad_roar";
-      } else if (playerUnimpaired && e.enemySkills.includes("dizzy_star") && Math.random() < 0.58) {
-        chosen = "dizzy_star";
-      } else if (playerUnimpaired && e.enemySkills.includes("cripple_slow") && Math.random() < 0.62) {
-        chosen = "cripple_slow";
+        chosen = Math.random() < 0.60 ? "cyclone_lariat" : "gym_slam";
       } else {
-        const usable = e.enemySkills.filter((sk) => sk !== "squad_heal" && sk !== "healing_wave");
-        chosen = usable.length > 0 ? usable[Math.floor(Math.random() * usable.length)] : e.enemySkills[0];
+        const usable = e.enemySkills.filter((sk) => sk !== "squad_heal" && sk !== "healing_wave" && isSkillAllowed(sk));
+        if (usable.length > 0) chosen = usable[Math.floor(Math.random() * usable.length)];
       }
+      if (!chosen || !isSkillAllowed(chosen)) return false;
 
       const mpCost = chosen === "bladestorm" || chosen === "avatar" ? 24 : 14;
       if (e.mp < mpCost) return false;
@@ -18596,7 +19100,15 @@
         damagePlayer(Math.round(e.damage * 1.12), e.facing, e);
       } else if (chosen === "entangle") {
         audio.sfxEntangle();
-        if (p.ccImmuneTimer <= 0 && p.invulnTimer <= 0 && p.invulnShieldTimer <= 0) {
+        if (
+          p.ccImmuneTimer <= 0 &&
+          p.invulnTimer <= 0 &&
+          p.invulnShieldTimer <= 0 &&
+          !p.isParagliding &&
+          !p.inFighterJet &&
+          !p.inCar &&
+          !p.inTank
+        ) {
           p.rootTimer = 64;
           p.ccImmuneTimer = 190;
           addHitSparks(p.x - game.camX, p.z - 12, "#22c55e", 10);
@@ -19564,7 +20076,8 @@
             const dx = (p.x - e.x) * e.facing;
             const dz = Math.abs(p.z - e.z);
             const dy = Math.abs(p.y - e.y);
-            if (dx >= -10 && dx <= 72 && dz <= 38 && dy <= 55) {
+            // Physical contact check: enemy fist/foot must actually reach & touch the hero!
+            if (dx >= -8 && dx <= 54 && dz <= 30 && dy <= 48) {
               let hitDmg = e.damage;
               if ((e.mp || 0) >= 24) {
                 e.mp -= 14;
@@ -20157,14 +20670,14 @@
         attackersCount++;
         if (e.isParagliding || e.isHydroflying) e.y += (Math.max(e.isHydroflying ? 48 : 0, p.y) - e.y) * 0.09;
         const desiredSide = plan ? plan.side : -e.facing;
-        const rawTargetX = p.x + desiredSide * 62;
+        const rawTargetX = p.x + desiredSide * 44;
         const targetX = Math.max(65, Math.min(getWorldMaxX(zone), rawTargetX));
-        const targetZ = p.z + (plan ? plan.zOff * 0.65 : 0);
+        const targetZ = p.z + (plan ? plan.zOff * 0.45 : 0);
         const dx = targetX - e.x;
         const dz = targetZ - e.z;
         e.facing = getScreenFacingForDelta(p.x - e.x, p.z - e.z, e.facing);
 
-        if (Math.abs(dx) <= 24 && Math.abs(dz) <= 24) {
+        if (Math.abs(dx) <= 18 && Math.abs(dz) <= 20) {
           if (e.aiCooldown <= 0) {
             let chosenAtk = "punch";
             if (e.isBoxer) {
@@ -20495,7 +21008,10 @@
       if (c.y < 28 && Math.abs(p.x - c.x) < 52 && Math.abs(p.z - c.z) < 44) {
         p.chf += c.value;
         audio.sfxCoin();
-        addFloatText(fmtCash(c.value, zone, { signed: true }), c.x - game.camX, c.z - 52, "#4ade80");
+        const noteTxt = c.isBanknote && c.denom
+          ? `+${c.symbol || ""}${Math.round(c.denom).toLocaleString("en-US")}`
+          : fmtCash(c.value, zone, { signed: true });
+        addFloatText(noteTxt, c.x - game.camX, c.z - 52, c.denom >= 100 && c.currencyCode === "CHF" ? "#fde047" : "#4ade80");
         game.coins.splice(i, 1);
       }
     }
@@ -21013,7 +21529,7 @@
         const secStr = (ccTicks / 60).toFixed(1);
         const boxW = 540;
         const boxX = Math.round((VIEW_W - boxW) / 2);
-        const boxY = boss ? 168 : 138;
+        const boxY = (boss || (p && (p.onSkis || p.riverCraft))) ? 174 : 138;
         drawRoundedBox(ctx, boxX, boxY, boxW, 48, 10, "rgba(15, 23, 42, 0.94)", ccCol, 2.5);
         drawCrispText(ctx, ccTitle, VIEW_W / 2, boxY + 19, {
           size: 14.5,
@@ -21053,7 +21569,8 @@
         ? t("timeDawn")
         : t("timeDay");
     const wKind = game.weather || "sunny";
-    const wIcon = wKind === "rainy" ? "🌧️" : wKind === "snowy" ? "❄️" : wKind === "indoor" ? "🏛️" : "☀️";
+    const isDarkPhase = tdInfo.phase === "night" || tdInfo.phase === "dusk";
+    const wIcon = wKind === "rainy" ? "🌧️" : wKind === "snowy" ? "❄️" : wKind === "indoor" ? "🏛️" : isDarkPhase ? "✨" : "☀️";
     const wLabel =
       wKind === "rainy"
         ? t("weatherRainy")
@@ -21061,14 +21578,17 @@
         ? t("weatherSnowy")
         : wKind === "indoor"
         ? t("weatherIndoor")
+        : isDarkPhase
+        ? locText({ en: "CLEAR", de: "KLAR", zh: "晴朗" })
         : t("weatherSunny");
 
     const envBg = tdInfo.phase === "night" ? "rgba(30, 27, 75, 0.92)" : tdInfo.phase === "dusk" ? "rgba(67, 20, 7, 0.9)" : "rgba(15, 23, 42, 0.88)";
     const envBorder = tdInfo.phase === "night" ? "#f87171" : tdInfo.phase === "dusk" ? "#fb923c" : "#38bdf8";
     drawRoundedBox(ctx, VIEW_W - 298, 98, 286, 30, 8, envBg, envBorder, 1.8);
+    game._dayNightHudRect = { x: VIEW_W - 298, y: 98, w: 286, h: 30 };
     drawCrispText(
       ctx,
-      `${phaseIcon} ${tdInfo.clockStr} ${phaseLabel}  •  ${wIcon} ${wLabel}`,
+      `${phaseIcon} ${phaseLabel}  ⇄  ${wIcon} ${wLabel}`,
       VIEW_W - 155,
       118,
       {
@@ -21966,8 +22486,28 @@
       if (pt.visible && pt.sy >= 146) drawPill(pt.sx, pt.sy, "★ ALLY", "#14532d", "#4ade80", "#fde047", 10.5);
     }
 
-    // 5. Crisp Action-Movie Combat Particles (Impact Star Bursts, Hit Rings, Slash Sparks & Dust!)
-    for (const pt of game.particles || []) {
+    // 4b. Crisp Compact Denomination Tags Over Dropped Local-Currency Cash Notes (e.g. CHF 10 / 20 / 50 / 100 / 200 / 1000!)
+    if (!game.openWorldAirFlight && !game.openWorldRailTrip) {
+      for (const cn of game.coins || []) {
+        if (!cn || Math.hypot(cn.x - camX, cn.z - camZ) > 820) continue;
+        const ptN = ThreeEngine.projectWorldToScreen(cn.x, (cn.roadWy || 0) + (cn.y || 0) + 27, cn.z);
+        if (ptN.visible && ptN.sy >= 146) {
+          const lblN = cn.isBanknote && cn.denom
+            ? `${cn.tag || cn.currencyCode || "CHF"} ${Math.round(cn.denom).toLocaleString("en-US")}`
+            : fmtCash(cn.value, zone);
+          drawPill(ptN.sx, ptN.sy, lblN, cn.bg || "#eab308", cn.border || "#fef9c3", cn.ink || "#111827", 9.5);
+        }
+      }
+    }
+
+    // 5. Crisp Action-Movie Combat Particles (Impact Star Bursts, Hit Rings, Slash Sparks & Dust — hidden while riding transit vehicles!)
+    const inTransitRide = Boolean(
+      (p && (p.ridingTramId || p.hiddenInTram)) ||
+      game.openWorldRailTrip ||
+      game.openWorldAirFlight ||
+      game.openWorldRegaFlight
+    );
+    for (const pt of (inTransitRide ? [] : (game.particles || []))) {
       const ratio = pt.maxTimer ? Math.max(0, Math.min(1, pt.timer / pt.maxTimer)) : 1;
       if (pt.kind === "star") {
         ctx.save();
@@ -22085,6 +22625,43 @@
         outline: null
       });
       game._fpDriveHudRect = { x: fpX, y: obY, w: fpW, h: 32 };
+    }
+
+    // 5b. Live 3D Paraglider Altimeter & Rooftop Landing HUD Pill!
+    if (p && game.mode === "street" && !p.hiddenInTram) {
+      if (p.isParagliding) {
+        const altM = Math.max(0, Math.round((p.y || 0) * 0.55));
+        const sb = p._paraSurfaceBelow;
+        const overRoof = Boolean(sb && sb.type === "rooftop");
+        const roofClearM = overRoof ? Math.max(0, Math.round(((p.y || 0) - sb.height) * 0.55)) : 0;
+        const hudTxt = overRoof
+          ? locText({
+              en: `🪂 ALT ${altM}m  |  🏢 ROOFTOP ${roofClearM}m BELOW — HOLD [SHIFT/C] OR [P] TO LAND!`,
+              de: `🪂 HÖHE ${altM}m  |  🏢 DACH ${roofClearM}m UNTER DIR — [SHIFT/C] ODER [P] ZUM LANDEN!`,
+              zh: `🪂 高度 ${altM}m  |  🏢 下方屋顶距 ${roofClearM}m — 按住 [SHIFT/C] 或 [P] 降落楼顶！`
+            })
+          : locText({
+              en: `🪂 ALT ${altM}m  •  [SPACE / Q] CLIMB  •  [SHIFT / C] DESCEND  •  [P] LAND`,
+              de: `🪂 HÖHE ${altM}m  •  [LEERTASTE / Q] STEIGEN  •  [SHIFT / C] SINKEN  •  [P] LANDEN`,
+              zh: `🪂 高度 ${altM}m  •  [空格 / Q] 爬升  •  [SHIFT / C] 下降  •  [P] 降落`
+            });
+        const pwH = Math.min(760, Math.max(460, hudTxt.length * 7.8 + 40));
+        drawRoundedBox(ctx, (VIEW_W - pwH) * 0.5, VIEW_H - 96, pwH, 34, 10, overRoof ? "rgba(20, 83, 45, 0.92)" : "rgba(15, 23, 42, 0.88)", overRoof ? "#4ade80" : "#38bdf8", 2.0);
+        drawCrispText(ctx, hudTxt, VIEW_W * 0.5, VIEW_H - 74, {
+          size: 12.5, align: "center", family: FONT_MONO, color: overRoof ? "#bbf7d0" : "#fde047", outline: null, maxWidth: pwH - 22
+        });
+      } else if ((p.y || 0) >= 80 && !p.inFighterJet && !p.isHydroflying && !game.activeSkiLiftRide && p.onRoofBlock) {
+        const roofHud = locText({
+          en: "🏢 BUILDING ROOFTOP  •  WALK FREELY OR PRESS [P] TO PARAGLIDE OFF",
+          de: "🏢 GEBÄUDEDACH  •  FREI LAUFEN ODER [P] ZUM ABHEBEN",
+          zh: "🏢 建筑屋顶  •  可自由行走，或按 [P] 滑翔起飞"
+        });
+        const pwR = Math.min(620, Math.max(410, roofHud.length * 7.6 + 38));
+        drawRoundedBox(ctx, (VIEW_W - pwR) * 0.5, VIEW_H - 96, pwR, 32, 10, "rgba(15, 23, 42, 0.86)", "#4ade80", 1.8);
+        drawCrispText(ctx, roofHud, VIEW_W * 0.5, VIEW_H - 75, {
+          size: 12, align: "center", family: FONT_MONO, color: "#86efac", outline: null, maxWidth: pwR - 22
+        });
+      }
     }
 
     // 6. AAA GTA / FORZA DRIVING SPEEDOMETER CLUSTER + RADIAL NITRO SPEED LINES (BOTH 3RD-PERSON CHASE & 1ST-PERSON COCKPIT!)
@@ -22219,18 +22796,21 @@
       // Authentic Road / Highway Speed Limit Sign + Live Upcoming Traffic Light Indicator Tucked at Top-Left of Dial!
       const roadLim = curHwHud && curHwHud.isOpenAutobahn
         ? (isImp ? (curHwHud.speedMph || 65) : (curHwHud.speedKmh || 120))
-        : (isImp ? 35 : (regSpd && regSpd.speedLimit) || 50);
+        : ((regSpd && regSpd.speedLimit) || (isImp ? 35 : 50));
       const slX = cx - radD - 10;
       const slY = cy - radD + 14;
       if (isImp) {
-        drawRoundedBox(ctx, slX - 16, slY - 19, 32, 38, 4, "#ffffff", "#0f172a", 2.0);
+        drawRoundedBox(ctx, slX - 16, slY - 19, 32, 38, 4, "#ffffff", p.carAtSpeedLimit ? "#dc2626" : "#0f172a", p.carAtSpeedLimit ? 2.6 : 2.0);
         drawCrispText(ctx, "LIMIT", slX, slY - 8, { size: 6.5, weight: "800", align: "center", color: "#0f172a", outline: null });
         drawCrispText(ctx, String(roadLim), slX, slY + 12, { size: 15, weight: "900", align: "center", family: FONT_MONO, color: "#0f172a", outline: null });
       } else {
         ctx.beginPath(); ctx.arc(slX, slY, 17, 0, Math.PI * 2);
         ctx.fillStyle = "#ffffff"; ctx.fill();
-        ctx.lineWidth = 3.8; ctx.strokeStyle = "#dc2626"; ctx.stroke();
+        ctx.lineWidth = p.carAtSpeedLimit ? 4.4 : 3.8; ctx.strokeStyle = "#dc2626"; ctx.stroke();
         drawCrispText(ctx, String(roadLim), slX, slY + 5, { size: 13.5, weight: "900", align: "center", family: FONT_MONO, color: "#090d16", outline: null });
+      }
+      if (p.carAtSpeedLimit) {
+        drawCrispText(ctx, "LIMITER", slX, slY + 28, { size: 8, weight: "900", align: "center", family: FONT_MONO, color: "#fca5a5", outline: "#020617", outlineWidth: 2 });
       }
 
       // Live Intersection Traffic Light Indicator directly beside the Speedometer when driving in a signalized city district!
@@ -22371,7 +22951,54 @@
     if (isThree3DActive() && ThreeEngine.renderFrame(game, ZONES, time)) {
       ctx.clearRect(0, 0, VIEW_W, VIEW_H);
       drawThreeWorldOverlay2D(zone, nearDoor, nearTransit, nearVPortal, storyNPC, time);
-      if (game.mode === "street" && drawMissionWaypointArrow) {
+      if (game.openWorldRailTrip) {
+        const rt = game.openWorldRailTrip;
+        if ((rt.worldMapAlpha || 0) > 0.01 && drawOpenWorldGlobalRailMap) {
+          drawOpenWorldGlobalRailMap(ctx, rt, ZONES, time);
+        }
+        if ((rt.worldMapAlpha || 0) < 0.72) {
+          const rA = Math.max(0, Math.min(1, 1 - (rt.worldMapAlpha || 0) * 1.45));
+          ctx.save();
+          ctx.globalAlpha = rA;
+          const fromG = rt.fromGeo || { name: "" };
+          const toG = rt.toGeo || { name: "" };
+          const leadIcon = rt.isCoachTrip ? "🚌" : "🚄";
+          const arrLabel = rt.isCoachTrip ? "TERMINAL" : "STATION";
+          const rBanner =
+            rt.phase === "depart"
+              ? `${leadIcon} ${rt.lineBadge} DEPARTING ${fromG.name}  ➔  ${toG.name}  •  [SPACE] FAST ARRIVE`
+              : `🏁 ${rt.lineBadge} ARRIVING AT ${toG.name}${/STATION|TERMINAL|站|新区|公园/i.test(toG.name) ? "" : " " + arrLabel}!`;
+          const bw = Math.min(1060, Math.max(540, rBanner.length * 8.4 + 44));
+          drawRoundedBox(ctx, (VIEW_W - bw) * 0.5, 18, bw, 40, 10, "rgba(9, 13, 22, 0.88)", rt.phase === "depart" ? (rt.isCoachTrip ? "#ea580c" : "#ef4444") : "#4ade80", 2.2);
+          drawCrispText(ctx, rBanner, VIEW_W * 0.5, 43, { size: 14, align: "center", color: "#fde047", outline: null, maxWidth: bw - 28 });
+          ctx.restore();
+        }
+      } else if (game.openWorldAirFlight) {
+        const af = game.openWorldAirFlight;
+        if ((af.worldMapAlpha || 0) > 0.01 && drawOpenWorldGlobalFlightMap) {
+          drawOpenWorldGlobalFlightMap(ctx, af, ZONES, time);
+        }
+        if ((af.worldMapAlpha || 0) < 0.76) {
+          const fA = Math.max(0, Math.min(1, 1 - (af.worldMapAlpha || 0) * 1.38));
+          ctx.save();
+          ctx.globalAlpha = fA;
+          const fromG = af.fromGeo || { iata: "DEP", name: "" };
+          const toG = af.toGeo || { iata: "ARR", name: "" };
+          const iasStr = `${Math.max(0, Math.round(af.airspeedKt || 0))} KT`;
+          const altStr = (af.altFt || 0) > 15 ? `${Math.round(af.altFt)} FT` : "RWY";
+          const gearStr = (af.gearDeploy || 0) < 0.25 ? "GEAR UP" : (af.spoilersDeploy || 0) > 0.3 ? "SPOILERS" : "GEAR DN";
+          const bannerTxt =
+            af.phase === "takeoff"
+              ? `🛫 ${af.flightNo} • ${fromG.iata} ➔ ${toG.iata}  |  ${iasStr}  •  ${altStr}  •  ${gearStr}  •  [SPACE] FAST LAND`
+              : af.touchdownPlayed
+              ? `🛬 TOUCHDOWN ${toG.iata} (${toG.name})  |  ${iasStr}  •  ${gearStr}  •  ROLLOUT TO TERMINAL`
+              : `🛬 FINAL APPROACH ${toG.iata} (${toG.name})  |  ${iasStr}  •  ${altStr}  •  ${gearStr}  •  [SPACE] FAST LAND`;
+          const bw = Math.min(1120, Math.max(580, bannerTxt.length * 8.1 + 48));
+          drawRoundedBox(ctx, (VIEW_W - bw) * 0.5, 18, bw, 40, 10, "rgba(9, 13, 22, 0.88)", af.phase === "takeoff" ? "#38bdf8" : "#4ade80", 2.2);
+          drawCrispText(ctx, bannerTxt, VIEW_W * 0.5, 43, { size: 14, align: "center", color: "#fde047", outline: null, maxWidth: bw - 28 });
+          ctx.restore();
+        }
+      } else if (game.mode === "street" && drawMissionWaypointArrow) {
         const wp = computeActiveMissionWaypoint();
         if (wp) drawMissionWaypointArrow(ctx, wp, game.camX, time);
       }
@@ -23833,20 +24460,16 @@
 
     // Tick Hero Level-Up Celebration Timer Across Street / Shop / Dialogue + Trigger Pending Street Pillar on Return!
     if (game.player) {
-      if (game.mode === "street" && game.player.levelUpPendingStreetBurst) {
+      if (game.mode === "street" && game.player.levelUpPendingStreetBurst && !game.player.ridingTramId && !game.player.hiddenInTram && !game.openWorldRailTrip && !game.openWorldAirFlight) {
         game.player.levelUpPendingStreetBurst = false;
         game.player.levelUpMaxTimer = Math.max(game.player.levelUpMaxTimer || 210, 150);
         game.player.levelUpTimer = Math.max(game.player.levelUpTimer || 0, 150);
         game.shakeTimer = Math.max(game.shakeTimer || 0, 10);
         game.shakeMag = Math.max(game.shakeMag || 0, 4.5);
         game.groundWaves.push({ x: game.player.x, z: game.player.z, radius: 18, maxRadius: 175, life: 22, maxLife: 22, isPlayerWave: true });
-        addHitSparks(game.player.x - game.camX, game.player.z - game.player.y - 44, "#fde047", 18);
       }
       if ((game.player.levelUpTimer || 0) > 0 && ["street", "portal_anim", "shop", "dialogue", "dossier"].includes(game.mode)) {
         game.player.levelUpTimer--;
-        if (game.mode === "street" && game.player.levelUpTimer > 45 && game.player.levelUpTimer % 12 === 0) {
-          addHitSparks(game.player.x - game.camX, game.player.z - game.player.y - 52, "#fde047", 3);
-        }
       }
     }
 
@@ -24221,6 +24844,10 @@
             : targetId === 135
             ? "💎 a16z SAND HILL SALON [E]"
             : "⚡ EXASCALE GPU VAULT [E]";
+        const svDist = game.openWorldMode && getDistrictByZoneId ? getDistrictByZoneId(targetId) : null;
+        if (svDist) {
+          return { worldX: svDist.ox + 230, worldZ: svDist.oz + 270, label: lbl };
+        }
         return { worldX: zone.doors[0].x, label: lbl };
       }
       if (zone.city === "USA" && zone.transitStops && zone.transitStops.length > 0) {
@@ -24280,6 +24907,55 @@
       if (fD) return { worldX: fD.ox + 780, worldZ: fD.oz + 292, label: `🦊 ${zone.foxtrailPost.title} [E]` };
     }
 
+    // 🎯 Campaign Story Contract / Work Shift waypoint (Act 1–4): nearest foe in target zone, else route to target district/station.
+    const nearestFoe = (preferLeader) => {
+      let best = null;
+      let bestD = Infinity;
+      for (const e of game.enemies || []) {
+        if (!e || e.hp <= 0 || e.state === "ko") continue;
+        const d = Math.hypot(e.x - p.x, (e.z || 0) - p.z) - (preferLeader && (e.isSceneLeader || e.isBoss) ? 100000 : 0);
+        if (d < bestD) { bestD = d; best = e; }
+      }
+      return best;
+    };
+    const ac = game.rpg && game.rpg.activeContract;
+    if (ac && game.openWorldMode) {
+      const acTitle = locText(ac.title || { en: "CONTRACT" });
+      const acProg = `${ac.progress || 0}/${ac.goalKills || 0}`;
+      const tgtZ = typeof ac.targetZoneId === "number" ? ZONES[ac.targetZoneId] : null;
+      const tgtDist = tgtZ && getDistrictByZoneId ? getDistrictByZoneId(ac.targetZoneId) : null;
+      const hereDist = getExactCityCellAt ? getExactCityCellAt(p.x, p.z) : null;
+      const inTarget = !tgtZ || game.zoneIndex === ac.targetZoneId || (hereDist && hereDist.zoneId === ac.targetZoneId);
+      if (inTarget) {
+        const foe = nearestFoe(true);
+        if (foe) return { worldX: foe.x, worldZ: foe.z, label: `🎯 ${acTitle} (${acProg})` };
+      } else if (tgtDist && Math.hypot(tgtDist.cx - p.x, tgtDist.cz - p.z) < 9000) {
+        return { worldX: tgtDist.cx, worldZ: tgtDist.cz, label: `🎯 ${acTitle} → ${tgtZ.shortName}` };
+      } else if (tgtZ) {
+        return { edge: "right", label: `TRANSIT → ${tgtZ.shortName} (${acTitle})` };
+      }
+    }
+
+    // 🌍 Local Country Mission waypoint: Leader → Local Venue/Metro → remaining foes.
+    if (game.openWorldMode && getCountryMissionForZone && getCountryMissionState) {
+      const cm = getCountryMissionForZone(zone);
+      const st = cm ? getCountryMissionState(game.story, cm.country) : null;
+      if (cm && st && !st.completed) {
+        const needKills = (st.kills || 0) < (cm.killTarget || 4);
+        if (!st.leaderDefeated) {
+          const ld = (game.enemies || []).find((e) => e && e.hp > 0 && e.state !== "ko" && (e.isSceneLeader || e.isBoss));
+          if (ld) return { worldX: ld.x, worldZ: ld.z, label: `👑 ${locText({ en: "DEFEAT LEADER", de: "ANFÜHRER BESIEGEN", zh: "击败头目" })}` };
+        }
+        if (!st.exploredLocal) {
+          return { edge: "right", label: locText({ en: "🚇 RIDE LOCAL METRO / VISIT VENUE", de: "🚇 LOKALE BAHN NEHMEN", zh: "🚇 乘坐本地地铁 / 探访地标" }) };
+        }
+        if (needKills) {
+          const foe = nearestFoe(false);
+          if (foe) return { worldX: foe.x, worldZ: foe.z, label: `⚔️ ${st.kills || 0}/${cm.killTarget || 4}` };
+        }
+      }
+    }
+
     return null;
   }
 
@@ -24320,6 +24996,7 @@
   window.ZCR.spawnEnemy = spawnEnemy;
   window.ZCR.triggerMysteryBox = triggerMysteryBox;
   window.ZCR.setWorldTime = setWorldTime;
+  window.ZCR.toggleDayNightMode = toggleDayNightMode;
   window.ZCR.setWeather = setWeather;
   window.ZCR.advanceWorldMinutes = advanceWorldMinutes;
   window.ZCR.completeCantonMission = completeCantonMission;

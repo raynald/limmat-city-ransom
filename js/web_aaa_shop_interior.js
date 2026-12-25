@@ -491,9 +491,12 @@
       if (ku && ku.humanGrp) {
         ku.humanGrp.scale.setScalar(1.38);
         if (waving && ku.armR) {
-          ku.armR.rotation.z = 2.45 + Math.sin(t * 9.5) * 0.36;
-          ku.armL.rotation.z = 0.25;
-          if (ku.headGrp) ku.headGrp.rotation.z = Math.sin(t * 4.2) * 0.08;
+          // Natural human wave: shoulder lifted comfortably, forearm waving warmly from the elbow!
+          ku.armR.rotation.set(-0.28, 0, 1.05);
+          if (ku.elbowR) ku.elbowR.rotation.z = 1.45 + Math.sin(t * 7.5) * 0.30;
+          ku.armL.rotation.set(0.08, 0, 0.08);
+          if (ku.elbowL) ku.elbowL.rotation.z = 0.28;
+          if (ku.headGrp) ku.headGrp.rotation.z = Math.sin(t * 3.8) * 0.06;
         }
       }
     }
@@ -519,7 +522,7 @@
         state: cheering ? "special" : "idle",
         hp: 100, maxHp: 100
       };
-      window.ZCR.WebAAACharacters.updateRiggedActor3D(u.heroRig, heroEnt, { playerLevel: player.level || 1 }, timeMs);
+      window.ZCR.WebAAACharacters.updateRiggedActor3D(u.heroRig, heroEnt, { playerLevel: player.level || 1, relaxedPose: !cheering }, timeMs);
       u.heroRig.rotation.y = theme === "boutique" ? (t * 0.95) : (Math.PI * 0.84);
       const hu = u.heroRig.userData;
       if (hu && hu.humanGrp) hu.humanGrp.scale.setScalar(theme === "boutique" ? 1.54 : 1.44);

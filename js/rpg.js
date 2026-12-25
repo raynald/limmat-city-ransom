@@ -1062,6 +1062,7 @@
     }
 
     if (dialogueId === "dlg_act3a_fail" || dialogueId === "dlg_act3b_fail" || dialogueId === "dlg_act4a_fail_fallback") {
+      const isSiegeFail = dialogueId === "dlg_act4a_fail_fallback";
       return {
         id: dialogueId,
         speaker: { en: "BIG UELI — ENCRYPTED CALL", zh: "头目 BIG UELI — 暗影最后通牒", de: "BIG UELI — ULTIMATUM" },
@@ -1069,17 +1070,23 @@
         speakerIcon: "🕶️",
         lines: {
           en: [
-            `"Your Act 3 failure left Switzerland in darkness, ${heroName}! Meet me at Paradeplatz!"`,
+            isSiegeFail
+              ? `"Your Prime Tower siege collapsed, ${heroName}! My Syndicate still owns the night — meet me at Paradeplatz!"`
+              : `"Your Act 3 failure left Switzerland in darkness, ${heroName}! Meet me at Paradeplatz!"`,
             `DARK FINALE BRANCH -> ACT 4B: THE SHADOW ULTIMATUM!`,
             `Will you fight through the ashes to redeem Switzerland — or seize Big Ueli's empire yourself?`
           ],
           zh: [
-            `“哈哈，${heroName}，你的失利让全瑞士陷入黑暗！来阅兵广场见我吧！”`,
+            isSiegeFail
+              ? `“哈哈，${heroName}，你的 Prime Tower 总攻失败了！黑夜仍属于我的辛迪加——来阅兵广场见我！”`
+              : `“哈哈，${heroName}，你的失利让全瑞士陷入黑暗！来阅兵广场见我吧！”`,
             `【黑暗终章分支】→ 最终幕 B：阅兵广场暗影最后通牒！`,
             `是在废墟中绝地反击重塑联邦，还是反客为主吞并黑帮帝国？由你决定！`
           ],
           de: [
-            `„Dein Scheitern hat die Schweiz verdunkelt, ${heroName}! Wir sehen uns am Paradeplatz!“`,
+            isSiegeFail
+              ? `„Dein Sturm auf den Prime Tower ist gescheitert, ${heroName}! Wir sehen uns am Paradeplatz!“`
+              : `„Dein Scheitern hat die Schweiz verdunkelt, ${heroName}! Wir sehen uns am Paradeplatz!“`,
             `DUNKLES FINALE -> AKT 4B: DAS SCHATTEN-ULTIMATUM!`,
             `Kämpfst du für Erlösung — oder übernimmst du selbst das Imperium?`
           ]
@@ -1850,9 +1857,9 @@
       outline: null
     });
 
-    drawMeterBar(ctx, 536, 44, 218, 22, "TRUST", rpg.trust, "#2563eb");
-    drawMeterBar(ctx, 764, 44, 218, 22, "CIVIC REP", rpg.civic, "#16a34a");
-    drawMeterBar(ctx, 992, 44, 218, 22, "HEAT", rpg.heat, "#dc2626");
+    drawMeterBar(ctx, 536, 44, 218, 22, L({ en: "TRUST", zh: "联邦信任", de: "VERTRAUEN" }), rpg.trust, "#2563eb");
+    drawMeterBar(ctx, 764, 44, 218, 22, L({ en: "CIVIC REP", zh: "市民声望", de: "BÜRGER-RUF" }), rpg.civic, "#16a34a");
+    drawMeterBar(ctx, 992, 44, 218, 22, L({ en: "HEAT", zh: "通缉热度", de: "FAHNDUNG" }), rpg.heat, "#dc2626");
 
     // 3 Clean Unified AAA Tabs: [1] Campaign & Country | [2] Special Ops (10 Arenas) | [3] Lifestyle & Sports (8)
     const activeTab = rpg.boardTab === 2 ? 2 : rpg.boardTab === 1 ? 1 : 0;
@@ -1908,7 +1915,7 @@
       const topY = rpg.activeContract ? 242 : 160;
       // Left Column: Available Story Missions for Current Act & Branch
       drawRoundedBox(ctx, 62, topY, 646, H - topY - 82, 12, "#111b2e", "#38bdf8", 1.8);
-      drawCrispText(ctx, `📜 AVAILABLE STORY MISSIONS (ACT ${Math.min(4, rpg.currentAct)} / 4)`, 82, topY + 28, {
+      drawCrispText(ctx, `📜 ${L({ en: "AVAILABLE STORY MISSIONS", zh: "可接剧情任务", de: "VERFÜGBARE STORY-MISSIONEN" })} (ACT ${Math.min(4, rpg.currentAct)} / 4)`, 82, topY + 28, {
         size: 15.5,
         color: "#7dd3fc"
       });
@@ -1938,7 +1945,7 @@
               : `+CHF ${m.rewardChf}`;
           drawCrispText(
             ctx,
-            `🎯 Defeat ${m.goalKills} foes • ⏱️ ${m.timerSec}s • Reward: ${mRewTxt} & +${m.rewardXp} XP`,
+            L({ en: `🎯 Defeat ${m.goalKills} foes • ⏱️ ${m.timerSec}s • Reward: ${mRewTxt} & +${m.rewardXp} XP`, zh: `🎯 击败 ${m.goalKills} 名敌人 • ⏱️ ${m.timerSec}秒 • 奖励：${mRewTxt} 与 +${m.rewardXp} XP`, de: `🎯 ${m.goalKills} Gegner besiegen • ⏱️ ${m.timerSec}s • Belohnung: ${mRewTxt} & +${m.rewardXp} XP` }),
             98,
             my + 86,
             { size: 11.5, family: FONT_MONO, color: "#86efac", outline: null }
@@ -2013,8 +2020,8 @@
         const kReq = localCm.killTarget || 4;
         const stepStr =
           `${kNow >= kReq ? "✅" : "⚔️"} ${kNow}/${kReq}  •  ` +
-          `${localCmSt.leaderDefeated ? "✅" : "👑"} Leader  •  ` +
-          `${localCmSt.exploredLocal ? "✅" : "🚇"} Hub/Shop`;
+          `${localCmSt.leaderDefeated ? "✅" : "👑"} ${L({ en: "Leader", zh: "头目", de: "Anführer" })}  •  ` +
+          `${localCmSt.exploredLocal ? "✅" : "🚇"} ${L({ en: "Metro/Venue", zh: "地铁/地标", de: "Bahn/Ort" })}`;
         drawCrispText(ctx, stepStr, 742, topY + 104, {
           size: 12,
           family: FONT_MONO,
@@ -2035,14 +2042,14 @@
         const passBtn = { x: 1086, y: topY + 106, w: 120, h: 30 };
         rpg._uiRects.passportBtn = passBtn;
         drawRoundedBox(ctx, passBtn.x, passBtn.y, passBtn.w, passBtn.h, 6, "#0369a1", "#38bdf8", 1.5);
-        drawCrispText(ctx, "✈ PASSPORT [C]", passBtn.x + passBtn.w / 2, passBtn.y + 19.5, {
+        drawCrispText(ctx, L({ en: "✈ PASSPORT [C]", zh: "✈ 世界护照 [C]", de: "✈ REISEPASS [C]" }), passBtn.x + passBtn.w / 2, passBtn.y + 19.5, {
           size: 10.5, align: "center", family: FONT_MONO, color: "#ffffff", outline: null
         });
       }
 
       const logY = topY + cardH;
       drawRoundedBox(ctx, 724, logY, 494, H - logY - 82, 12, "#111b2e", "#facc15", 1.8);
-      drawCrispText(ctx, `📖 STORY FATE LOG (✓ ${rpg.succeededCount} Won • ✗ ${rpg.failedCount} Failed)`, 744, logY + 28, {
+      drawCrispText(ctx, L({ en: `📖 STORY FATE LOG (✓ ${rpg.succeededCount} Won • ✗ ${rpg.failedCount} Failed)`, zh: `📖 命运日志 (✓ ${rpg.succeededCount} 胜 • ✗ ${rpg.failedCount} 败)`, de: `📖 SCHICKSALS-LOG (✓ ${rpg.succeededCount} Siege • ✗ ${rpg.failedCount} Niederlagen)` }), 744, logY + 28, {
         size: 15,
         color: "#fde047"
       });
@@ -2227,7 +2234,7 @@
     const closeBtn = { x: 62, y: H - 68, w: W - 124, h: 36 };
     rpg._uiRects.closeBtn = closeBtn;
     drawRoundedBox(ctx, closeBtn.x, closeBtn.y, closeBtn.w, closeBtn.h, 8, "#1e293b", "#64748b", 1.5);
-    drawCrispText(ctx, "[1 / 2 / 3] Switch Tabs   •   [C] 27-Country Passport   •   [B / ESC] Resume Adventure!", W / 2, H - 45, {
+    drawCrispText(ctx, L({ en: "[1 / 2 / 3] or Click Tabs   •   [Enter] Accept   •   [C] 27-Country Passport   •   [B / ESC] Resume", zh: "[1 / 2 / 3] 或点击切换标签   •   [Enter] 接取   •   [C] 27国护照   •   [B / ESC] 返回游戏", de: "[1 / 2 / 3] oder Klick: Tabs   •   [Enter] Annehmen   •   [C] Reisepass   •   [B / ESC] Weiter" }), W / 2, H - 45, {
       size: 13.5,
       align: "center",
       color: "#cbd5e1",

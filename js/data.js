@@ -499,8 +499,8 @@
     { id: "gun_m4a1s", name: "🔫 M4A1-S SILENCED CARBINE (25/125 • LASER)", price: 360, grantCsWeapon: "m4a1s", desc: "[PRIMARY • SLOT 5] Laser-accurate silenced rifle (38 dmg • tight recoil • RMB ADS)!" },
     { id: "gun_ak47", name: "🔫 AK-47 KALASHNIKOV (30/120 • 1-TAP RIFLE)", price: 390, grantCsWeapon: "ak47", desc: "[PRIMARY • SLOT 5] Legendary Counter-Strike rifle (48 dmg • 2.5x HEADSHOT • full-auto)!" },
     { id: "gun_awp", name: "🎯 AWP MAGNUM SNIPER (5/25 • RMB SCOPE!)", price: 580, grantCsWeapon: "awp", desc: "[PRIMARY • SLOT 5] Piercing 148 dmg bolt-action sniper! Right-Click toggles 2.5x/4.5x Scope!" },
-    { id: "tool_he_grenade", name: "💣 HE FRAG GRENADE (+2 TO 装备栏 SLOT 8)", price: 60, grantCsTool: "he_grenade", qty: 2, desc: "[THROWABLE • SLOT 8] Throw 3D explosive frag grenades (125 AoE dmg)!" },
-    { id: "tool_medkit", name: "🩹 TACTICAL MEDKIT (+2 TO 装备栏 SLOT 9)", price: 45, grantCsTool: "medkit", qty: 2, desc: "[UTILITY • SLOT 9] Instant +95 HP & +55 MP field medkit from your Equipment Bar!" },
+    { id: "tool_he_grenade", name: "💣 HE FRAG GRENADE (+2 TO GEAR SLOT 8)", price: 60, grantCsTool: "he_grenade", qty: 2, desc: "[THROWABLE • SLOT 8] Throw 3D explosive frag grenades (125 AoE dmg)!" },
+    { id: "tool_medkit", name: "🩹 TACTICAL MEDKIT (+2 TO GEAR SLOT 9)", price: 45, grantCsTool: "medkit", qty: 2, desc: "[UTILITY • SLOT 9] Instant +95 HP & +55 MP field medkit from your Equipment Bar!" },
     { id: "gear_kevlar", name: "🦺 KEVLAR VEST + HELMET (100 ARMOR AP)", price: 110, grantKevlar: 100, desc: "[ARMOR] Absorbs 55% of all incoming melee & bullet damage (100 AP)!" },
     { id: "ammo_refill", name: "📦 FULL TACTICAL AMMO REFILL (ALL GUNS)", price: 35, refillCsAmmo: true, desc: "[AMMO] Refills magazines & reserve ammo to 100% for every firearm you own!" }
   ];
@@ -519,7 +519,7 @@
       keeperApron: "#1e293b",
       keeperShirt: "#475569",
       greeting: "Welcome to Liberty Arms! ID & 2A check cleared — gear up with Glock, Deagle, MP5, M4A1-S, AK-47, AWP & Kevlar!",
-      buyQuote: "Locked and loaded! Equip from your 装备栏 [5-9] & press [V] for CS 1st-Person!",
+      buyQuote: "Locked and loaded! Equip from your Gear Bar [5-9] & press [V] for CS 1st-Person!",
       poorQuote: "Not enough USD! Defeat street gangs or finish missions to earn cash!",
       dineIn: false,
       items: ARMORY_COMMON_ITEMS
@@ -538,7 +538,7 @@
       keeperApron: "#7f1d1d",
       keeperShirt: "#e2e8f0",
       greeting: "Grüezi! Waffenerwerbsschein verified — Swiss precision SIG, B&T MP9/MP5, M4A1-S, AK-47, AWP & Kevlar ready!",
-      buyQuote: "Präzision! Equip in 装备栏 [5-9], aim with Mouse & press [V] for CS 1st-Person!",
+      buyQuote: "Präzision! Equip in Gear Bar [5-9], aim with Mouse & press [V] for CS 1st-Person!",
       poorQuote: "Not enough CHF! Complete missions or defeat gangs outside!",
       dineIn: false,
       items: ARMORY_COMMON_ITEMS
@@ -557,7 +557,7 @@
       keeperApron: "#14532d",
       keeperShirt: "#cbd5e1",
       greeting: "Welcome! PAL sporting license verified — grab pistols, tactical rifles, AWP sniper, grenades & Kevlar!",
-      buyQuote: "All set! Switch gear in 装备栏 [5-9] & press [V] for FPS sights!",
+      buyQuote: "All set! Switch gear in Gear Bar [5-9] & press [V] for FPS sights!",
       poorQuote: "Need more CAD! Earn cash on the street!",
       dineIn: false,
       items: ARMORY_COMMON_ITEMS
@@ -576,7 +576,7 @@
       keeperApron: "#1e293b",
       keeperShirt: "#334155",
       greeting: "Welcome! European sporting arms permit checked — select sidearms, carbines, AWP, grenades & Kevlar!",
-      buyQuote: "Ready for action! Use 装备栏 [5-9] & [V] for Counter-Strike 1st-Person!",
+      buyQuote: "Ready for action! Use Gear Bar [5-9] & [V] for Counter-Strike 1st-Person!",
       poorQuote: "Need more local funds!",
       dineIn: false,
       items: ARMORY_COMMON_ITEMS
@@ -785,7 +785,7 @@
       keeperShirt: "#69352c",
       greeting: "Grüezi wohl! Enjoy Swiss Fondue Moitié-Moitié, Zürcher Birchermüesli & Luxemburgerli (HP & MP)!",
       buyQuote: "Wunderbar! En Guete!",
-      poorQuote: "Need a few more CHF!",
+      poorQuote: "Need a few more dollars!",
       dineIn: true,
       items: [
         { id: "fondue_chuchi", name: "🫕 SWISS FONDUE MOITIÉ-MOITIÉ (GRUYÈRE & VACHERIN • FULL HP & MP!)", price: 15, desc: "[SWISS CLASSIC] Melted Gruyère & Vacherin Fribourgeois! FULL HP & FULL MP, +8 MAX HP/MP!", stats: { hp: 999, mp: 999, maxHp: 8, maxMp: 8, defense: 2 } },
@@ -831,7 +831,7 @@
       keeperShirt: "#dc2626",
       greeting: "Right across from Stadelhofen! St. Galler Bratwurst with Bürli & sharp Senf — NEVER ketchup!",
       buyQuote: "Hot off the grill! Check out the Foxtrail post by Calatrava's arches!",
-      poorQuote: "Need a few more CHF!",
+      poorQuote: "Need a few more dollars!",
       dineIn: false,
       items: [
         { id: "bratwurst", name: "🌭 ST. GALLER OLMA-BRATWURST MIT BÜRLI & SENF (+75 HP / +65 MP)", price: 9, desc: "[SWISS CLASSIC] Grilled veal sausage with crusty Bürli roll (+75 HP, +65 MP, +3 PUNCH)!", stats: { hp: 75, mp: 65, punch: 3, strength: 2 } },
@@ -854,7 +854,7 @@
       keeperShirt: "#fef08a",
       greeting: "Willkommen im Zoo Zürich! Feast on crispy Berner Rösti for full HP & MP, and check the Foxtrail Periscope!",
       buyQuote: "En Guete! Ready for Uetliberg!",
-      poorQuote: "Need a few more CHF!",
+      poorQuote: "Need a few more dollars!",
       dineIn: true,
       items: [
         { id: "masoala_bowl", name: "🥔 BERNER RÖSTI MIT SPIEGELEI & ALPKÄSE (FULL HP & MP!)", price: 13, desc: "[SWISS CLASSIC] Golden pan-fried Rösti with Alpine cheese & egg (FULL HP & MP)!", stats: { hp: 999, mp: 999, agility: 4, will: 3 } },
@@ -875,7 +875,7 @@
       keeperShirt: "#991b1b",
       greeting: "871m above Zürich! Enjoy panoramic Zürcher Geschnetzeltes & Rösti (Full HP & MP)!",
       buyQuote: "Best view in Canton Zürich! En Guete!",
-      poorQuote: "Need a few more CHF!",
+      poorQuote: "Need a few more dollars!",
       dineIn: true,
       items: [
         { id: "uto_rosti", name: "🍖 ZÜRCHER GESCHNETZELTES MIT GOLD-RÖSTI (FULL HP & MP!)", price: 15, desc: "[ZÜRICH SIGNATURE DISH] Creamy mushroom veal & crispy Rösti! FULL HP & MP, +10 MAX HP!", stats: { hp: 999, mp: 999, maxHp: 10, maxMp: 8, strength: 4 } },
@@ -962,7 +962,7 @@
       keeperShirt: "#f8fafc",
       greeting: "Grüezi am Tessinerplatz bim Bahnhof Enge! Grab a warm Buttergipfeli before walking up Brandschenkestrasse to Hürlimann-Areal!",
       buyQuote: "En Guete im Kreis 2!",
-      poorQuote: "Need a few more CHF!",
+      poorQuote: "Need a few more dollars!",
       dineIn: true,
       items: [
         { id: "enge_geschnetzeltes", name: "🍲 ZÜRCHER GESCHNETZELTES & RÖSTI (FULL HP & MP!)", price: 28, desc: "[ZÜRICH ENGE CLASSIC] Creamy veal ragout & crispy golden Rösti! FULL HP & MP +4 STR!", stats: { hp: 999, mp: 999, strength: 4, defense: 3 } },
@@ -1027,7 +1027,7 @@
       keeperShirt: "#0284c7",
       greeting: "By Lake Zurich! Buy a Turbo Hydro-Flyboard to soar above rivers & lakes on water jets, or Swim Gear!",
       buyQuote: "Hydro-jets pressurized! Step into the lake or river to fly!",
-      poorQuote: "Need a few more CHF!",
+      poorQuote: "Need a few more dollars!",
       dineIn: true,
       items: [
         { id: "gear_hydro_zh", name: "🌊 SWISS TURBO HYDRO-FLYBOARD & WATER-JETPACK", price: 320, grantGear: "hydroflyGear", desc: "SOAR OVER RIVERS & LAKES ON DUAL WATER JETS! Fight Enemy Hydroflyers!", stats: { agility: 6, kick: 5, defense: 3 } },
@@ -1060,7 +1060,7 @@
 
     duty_free: {
       id: "duty_free",
-      name: "AIRPORT DUTY FREE & SWISSLOS TERMINAL KIOSK",
+      name: "AIRPORT DUTY FREE & TRAVEL LOTTERY KIOSK",
       theme: "kiosk",
       wallColor: "#1e293b",
       floorColor: "#94a3b8",
@@ -1069,14 +1069,14 @@
       keeperHair: "#fde047",
       keeperApron: "#dc2626",
       keeperShirt: "#ffffff",
-      greeting: "Need airfare cash before takeoff? Try SWISSLOS Subito or Swiss Lotto right here at the terminal!",
+      greeting: "Need airfare cash before takeoff? Try a scratch card or the Lotto draw right here at the terminal!",
       buyQuote: "Bon voyage!",
-      poorQuote: "Short on CHF! Catch wanted airport fugitives or complete Ambassador missions!",
+      poorQuote: "Short on cash! Catch wanted airport fugitives or complete local missions!",
       dineIn: false,
       items: [
-        { id: "air_subito", name: "🍀 SWISSLOS 'SUBITO!' SCRATCH CARD (WIN UP TO CHF 600)", price: 10, swisslosType: "subito", desc: "[REPEATABLE] Instant 3-symbol scratch card — win up to CHF 600!" },
-        { id: "air_lotto", name: "🎰 SWISSLOS 'SWISS LOTTO 6/42' (WIN UP TO CHF 3,500!)", price: 25, swisslosType: "lotto", desc: "[REPEATABLE] Win CHF 60, 220, 850, or CHF 3,500 JACKPOT for global flights!" },
-        { id: "air_euro", name: "💎 SWISSLOS 'EUROMILLIONS' SUPER-DRAW (WIN UP TO CHF 100,000!!)", price: 100, swisslosType: "euromillions", desc: "[HIGH-ROLLER] Win CHF 1,200, 5,000, 15,000, or CHF 100,000 MECH JACKPOT!" },
+        { id: "air_subito", name: "🍀 'SUBITO!' SCRATCH CARD (WIN UP TO 60× TICKET)", price: 10, swisslosType: "subito", desc: "[REPEATABLE] Instant 3-symbol scratch card — win up to 60× your ticket!" },
+        { id: "air_lotto", name: "🎰 'LOTTO 6/42' DRAW (WIN UP TO 140× TICKET!)", price: 25, swisslosType: "lotto", desc: "[REPEATABLE] Win 2×, 9×, 34× or the 140× JACKPOT for global flights!" },
+        { id: "air_euro", name: "💎 'MILLIONS' SUPER-DRAW (WIN UP TO 1,000× TICKET!!)", price: 100, swisslosType: "euromillions", desc: "[HIGH-ROLLER] Win 12×, 50×, 150× or the 1,000× MECH JACKPOT!" },
         { id: "duty_watch_pilot", name: "⌚ SCHAFFHAUSEN AVIATOR CHRONO (+28% MOVE SPEED!)", price: 290, grantWatch: "pilot_schaffhausen", desc: "[TAX-FREE SWISS WATCH] Titanium pilot chronograph! Wear to move +28% faster ([Y] switch)!", stats: { agility: 6, defense: 3 } },
         { id: "duty_toblerone", name: "❤️💙 TAX-FREE GOLD REJUVENATION (+70 HP / +70 MP)", price: 11, takeaway: true, desc: "[TAKEAWAY] Press [U] (+70 HP & +70 MP!)", stats: { hp: 70, mp: 70, strength: 2 } },
         { id: "jet_espresso", name: "💙 LOUNGE CLARITY MANA POTION (FULL MP!)", price: 10, desc: "INSTANT FULL MP RESTORE + 45 HP!", stats: { hp: 45, mp: 999, agility: 2 } }
@@ -3042,7 +3042,7 @@
       keeperShirt: "#1e293b",
       greeting: "Welcome to our Cantonal Guildhall! Stamp your 26-Canton Seal or feast on Swiss Fondue, Raclette, Rösti & Capuns (HP & MP)!",
       buyQuote: "Für d'Eidgenosseschaft! En Guete & Canton Seal verified!",
-      poorQuote: "Need a few more CHF!",
+      poorQuote: "Need a few more dollars!",
       dineIn: true,
       items: [
         { id: "canton_seal_dispatch", cantonMissionItem: true, name: "★ SECURE CANTON CONFEDERATION DISPATCH (CANTON MISSION!)", price: 10, desc: "Completes this Swiss Canton's Mission (+CHF 135 Bounty if new!) + FULL HP & MP!", stats: { hp: 999, mp: 999, strength: 2, defense: 2 } },
@@ -3158,7 +3158,7 @@
       keeperShirt: "#fef08a",
       greeting: "Beware the aggressive Lynx, Tatzelwurm wyrms & Sennentuntschi forest ghosts! Stock up on Alpine Pine Elixirs!",
       buyQuote: "Waidmannsheil! Your spirit & blades burn bright against forest beasts & ghosts!",
-      poorQuote: "Need a few more CHF!",
+      poorQuote: "Need a few more dollars!",
       dineIn: true,
       items: [
         { id: "forest_ranger_train", name: "SWISS SAGENPFAD & BEAST-SLAYER LORE (+1 SKILL LV!)", price: 22, trainingId: "swiss_forest_lore", grantLevels: 1, desc: "+1 SKILL LEVEL! +14 MAX HP, +14 MAX MP, +5 AGILITY, +5 WILL!", stats: { hp: 999, mp: 999, maxHp: 14, maxMp: 14, agility: 5, will: 5 } },
@@ -4248,10 +4248,10 @@
       keeperShirt: "#e0f2fe",
       greeting: "Big Ueli's corporate spies are trying to exfiltrate our Frontier AI model weights! Complete the Safety Audit to lock the vault!",
       buyQuote: "FRONTIER WEIGHTS SECURED! +1 LV, +25 MAX MP & Mission Stage 1 Complete!",
-      poorQuote: "Need CHF 18 for Lab Clearance!",
+      poorQuote: "Need $18 for Lab Clearance!",
       dineIn: false,
       items: [
-        { id: "sv_ai_audit", name: "★ FRONTIER AI WEIGHTS SECURITY AUDIT (STAGE 1/4 +1 LV!!)", price: 18, trainingId: "sv_ai_lab_train", grantLevels: 1, storyTrigger: "sv_ai_lab", desc: "[SILICON VALLEY STORY 1/4] Locks Frontier AI Weights! +1 LV, +25 MAX MP, +CHF 350 Grant!", stats: { hp: 999, mp: 999, maxMp: 25, will: 6 } },
+        { id: "sv_ai_audit", name: "★ FRONTIER AI WEIGHTS SECURITY AUDIT (STAGE 1/4 +1 LV!!)", price: 18, trainingId: "sv_ai_lab_train", grantLevels: 1, storyTrigger: "sv_ai_lab", desc: "[SILICON VALLEY STORY 1/4] Locks Frontier AI Weights! +1 LV, +25 MAX MP, +$350 Grant!", stats: { hp: 999, mp: 999, maxMp: 25, will: 6 } },
         { id: "sv_ai_drone", name: "🤖 FRONTIER AUTONOMOUS AI RECON DRONE (FOLLOWS & SHOOTS!)", price: 320, grantDrone: "medium", desc: "Bay Area neural-guided quadcopter drone that hunts nearby enemies!", stats: { will: 4, agility: 3 } },
         { id: "sv_matcha", name: "🍵 CEREBRAL VALLEY CEREMONIAL MATCHA (TAKEAWAY +75 HP / +110 MP)", price: 10, takeaway: true, desc: "[TAKEAWAY] Pure neural focus [U] (+75 HP & +110 MP)!", stats: { hp: 75, mp: 110 } }
       ]
@@ -4272,11 +4272,11 @@
       keeperApron: "#ea580c",
       keeperShirt: "#ffedd5",
       greeting: "Make something people want! Pitch your Swiss-Bay Area Robotics & AI startup at Demo Day to raise Seed Capital & get an intro to a16z!",
-      buyQuote: "DEMO DAY STANDING OVATION!! Seed Round closed (+CHF 600 & +1 LV)! Head to Sand Hill Road (a16z)!",
-      poorQuote: "Demo Day Badge is CHF 15!",
+      buyQuote: "DEMO DAY STANDING OVATION!! Seed Round closed (+$600 & +1 LV)! Head to Sand Hill Road (a16z)!",
+      poorQuote: "Demo Day Badge is $15!",
       dineIn: false,
       items: [
-        { id: "sv_demo_pitch", name: "★ DELIVER DEMO DAY STARTUP PITCH (STAGE 2/4: +CHF 600 & +1 LV!)", price: 15, trainingId: "sv_demo_day_train", grantLevels: 1, storyTrigger: "sv_demo_day", desc: "[SILICON VALLEY STORY 2/4] Wins Seed Round (+CHF 600), +1 LV & unlocks a16z Sand Hill Rd intro!", stats: { hp: 999, mp: 999, agility: 5, will: 5 } },
+        { id: "sv_demo_pitch", name: "★ DELIVER DEMO DAY STARTUP PITCH (STAGE 2/4: +$600 & +1 LV!)", price: 15, trainingId: "sv_demo_day_train", grantLevels: 1, storyTrigger: "sv_demo_day", desc: "[SILICON VALLEY STORY 2/4] Wins Seed Round (+$600), +1 LV & unlocks a16z Sand Hill Rd intro!", stats: { hp: 999, mp: 999, agility: 5, will: 5 } },
         { id: "sv_founder_hoodie", name: "🧥 SILICON VALLEY FOUNDER HOODIE & PATAGONIA VEST (+8 DEF / +6 AGI)", price: 140, desc: "Legendary Bay Area founder armor! +18 MAX HP, +8 DEF, +6 AGI!", stats: { maxHp: 18, defense: 8, agility: 6 } },
         { id: "sv_cold_brew", name: "⚡ HACKATHON NITRO COLD BREW (TAKEAWAY +90 HP / +95 MP)", price: 9, takeaway: true, desc: "[TAKEAWAY] Ship at 3 AM [U] (+90 HP & +95 MP)!", stats: { hp: 90, mp: 95 } }
       ]
@@ -4296,13 +4296,13 @@
       keeperHair: "#e2e8f0",
       keeperApron: "#1e3a8a",
       keeperShirt: "#fef08a",
-      greeting: "Welcome to 2865 Sand Hill Road! Close your a16z Series A Term Sheet OR write CHF 200 Angel Checks into Bay Area AI/Robotics startups!",
+      greeting: "Welcome to 2865 Sand Hill Road! Close your a16z Series A Term Sheet OR write $200 Angel Checks into Bay Area AI/Robotics startups!",
       buyQuote: "TERM SHEET SIGNED! Welcome to the a16z portfolio!",
       poorQuote: "You need more capital to invest on Sand Hill Road!",
       dineIn: false,
       items: [
-        { id: "sv_a16z_series_a", name: "★ CLOSE a16z SERIES A TERM SHEET (STAGE 3/4: +CHF 1,200 & +1 LV!)", price: 20, trainingId: "sv_a16z_train", grantLevels: 1, storyTrigger: "sv_a16z_pitch", desc: "[SILICON VALLEY STORY 3/4] Closes a16z Series A (+CHF 1,200), +1 LV & unlocks Santa Clara GPU Forge!", stats: { hp: 999, mp: 999, maxHp: 16, maxMp: 16, punch: 6, will: 6 } },
-        { id: "sv_angel_ticket", name: "💎 ANGEL INVEST CHECK (CHF 200 -> ROLL UP TO 10X UNICORN +CHF 1,400!)", price: 200, storyTrigger: "sv_angel_invest", desc: "[REPEATABLE ANGEL INVESTING] Back a stealth AI/Bio/Space startup: 10x Unicorn (+CHF 1,400), Series B (+CHF 550), Acqui-Hire (+CHF 280), or Pivot (+XP)!", stats: { will: 2 } },
+        { id: "sv_a16z_series_a", name: "★ CLOSE a16z SERIES A TERM SHEET (STAGE 3/4: +$1,200 & +1 LV!)", price: 20, trainingId: "sv_a16z_train", grantLevels: 1, storyTrigger: "sv_a16z_pitch", desc: "[SILICON VALLEY STORY 3/4] Closes a16z Series A (+$1,200), +1 LV & unlocks Santa Clara GPU Forge!", stats: { hp: 999, mp: 999, maxHp: 16, maxMp: 16, punch: 6, will: 6 } },
+        { id: "sv_angel_ticket", name: "💎 ANGEL INVEST CHECK ($200 -> ROLL UP TO 10X UNICORN +$1,400!)", price: 200, storyTrigger: "sv_angel_invest", desc: "[REPEATABLE ANGEL INVESTING] Back a stealth AI/Bio/Space startup: 10x Unicorn (+$1,400), Series B (+$550), Acqui-Hire (+$280), or Pivot (+XP)!", stats: { will: 2 } },
         { id: "sv_philz_coffee", name: "☕ MENLO PARK MINT MOJITO ICED COFFEE (TAKEAWAY +95 HP / +95 MP)", price: 11, takeaway: true, desc: "[TAKEAWAY] Sand Hill Road's favorite fuel [U]!", stats: { hp: 95, mp: 95 } }
       ]
     },
@@ -4323,7 +4323,7 @@
       keeperShirt: "#f8fafc",
       greeting: "Welcome to Shoreline & Big Tech Row! Fuel up at the Micro-Kitchen Chef Bar or train inside the Cloud TPU Supercluster!",
       buyQuote: "TPU Cluster synced! Enjoy the Mountain View campus!",
-      poorQuote: "Need a few more CHF!",
+      poorQuote: "Need a few more dollars!",
       dineIn: true,
       items: [
         { id: "sv_microkitchen", name: "❤️💙 BIG TECH MICRO-KITCHEN CHEF BUFFET (FULL HP & MP!)", price: 8, desc: "Gourmet California bowls, sushi & espresso! FULL HP & FULL MP, +4 STR/AGI!", stats: { hp: 999, mp: 999, strength: 4, agility: 4 } },
@@ -4348,10 +4348,10 @@
       keeperShirt: "#090d16",
       greeting: "The more you buy, the more you save! Clear the Silicon Baron's raiders outside, then seal the Exascale GPU Vault!",
       buyQuote: "EXASCALE CLUSTER SECURED! The future of AI is safe!",
-      poorQuote: "Need more CHF for GPU foundry hardware!",
+      poorQuote: "Need more USD for GPU foundry hardware!",
       dineIn: false,
       items: [
-        { id: "sv_gpu_lockdown", name: "★ LOCK DOWN EXASCALE GPU VAULT (FINALE 4/4: +CHF 1,500 & +2 LV!)", price: 20, trainingId: "sv_gpu_vault_train", grantLevels: 2, storyTrigger: "sv_gpu_vault", desc: "[SILICON VALLEY FINALE 4/4] Completes Op Cerebral Valley! +CHF 1,500, +2 LV & FREE Strong Combat Drone!", stats: { hp: 999, mp: 999, maxHp: 22, maxMp: 22, strength: 6, defense: 6 } },
+        { id: "sv_gpu_lockdown", name: "★ LOCK DOWN EXASCALE GPU VAULT (FINALE 4/4: +$1,500 & +2 LV!)", price: 20, trainingId: "sv_gpu_vault_train", grantLevels: 2, storyTrigger: "sv_gpu_vault", desc: "[SILICON VALLEY FINALE 4/4] Completes Op Cerebral Valley! +$1,500, +2 LV & FREE Strong Combat Drone!", stats: { hp: 999, mp: 999, maxHp: 22, maxMp: 22, strength: 6, defense: 6 } },
         { id: "sv_leather_jacket", name: "🧥 FOUNDRY KEYNOTE LEATHER JACKET (+12 DEF / +8 STR / +20 MAX HP)", price: 360, desc: "Signature Silicon Valley armored keynote jacket!", stats: { maxHp: 20, defense: 12, strength: 8 } },
         { id: "sv_wafer_cell", name: "💚 LIQUID-COOLED TENSOR CELL (TAKEAWAY FULL MP + 95 HP!)", price: 14, takeaway: true, desc: "[TAKEAWAY] Press [U] for FULL MP & +95 HP!", stats: { hp: 95, mp: 999 } }
       ]
@@ -4668,6 +4668,203 @@
       return `${sign}${cur.symbol}${val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
     return `${sign}${cur.symbol}${Math.round(val).toLocaleString("en-US")}`;
+  }
+
+  // Authentic Real-World Banknote Denominations & Official Series Colors for ALL 16 Currencies (27 Countries)!
+  // Switzerland (CHF) uses authentic 9th-Series Swiss National Bank notes: 10 (yellow), 20 (red), 50 (green), 100 (blue), 200 (brown), 1000 (purple)!
+  const WORLD_BANKNOTES = {
+    CHF: [
+      { denom: 1000, bg: "#9333ea", border: "#e9d5ff", ink: "#ffffff", accent: "#6b21a8", tag: "CHF" },
+      { denom: 200,  bg: "#b45309", border: "#fde68a", ink: "#ffffff", accent: "#78350f", tag: "CHF" },
+      { denom: 100,  bg: "#0284c7", border: "#bae6fd", ink: "#ffffff", accent: "#075985", tag: "CHF" },
+      { denom: 50,   bg: "#16a34a", border: "#bbf7d0", ink: "#ffffff", accent: "#14532d", tag: "CHF" },
+      { denom: 20,   bg: "#dc2626", border: "#fecaca", ink: "#ffffff", accent: "#991b1b", tag: "CHF" },
+      { denom: 10,   bg: "#eab308", border: "#fef9c3", ink: "#111827", accent: "#a16207", tag: "CHF" }
+    ],
+    EUR: [
+      { denom: 500, bg: "#7e22ce", border: "#e9d5ff", ink: "#ffffff", accent: "#581c87", tag: "€" },
+      { denom: 200, bg: "#ca8a04", border: "#fef08a", ink: "#111827", accent: "#854d0e", tag: "€" },
+      { denom: 100, bg: "#15803d", border: "#bbf7d0", ink: "#ffffff", accent: "#14532d", tag: "€" },
+      { denom: 50,  bg: "#ea580c", border: "#fed7aa", ink: "#ffffff", accent: "#9a3412", tag: "€" },
+      { denom: 20,  bg: "#0284c7", border: "#bae6fd", ink: "#ffffff", accent: "#075985", tag: "€" },
+      { denom: 10,  bg: "#dc2626", border: "#fecaca", ink: "#ffffff", accent: "#991b1b", tag: "€" },
+      { denom: 5,   bg: "#64748b", border: "#e2e8f0", ink: "#ffffff", accent: "#334155", tag: "€" }
+    ],
+    USD: [
+      { denom: 100, bg: "#3f6250", border: "#d1fae5", ink: "#f8fafc", accent: "#0284c7", tag: "$" },
+      { denom: 50,  bg: "#4d6b53", border: "#fed7aa", ink: "#f8fafc", accent: "#b45309", tag: "$" },
+      { denom: 20,  bg: "#3f6a46", border: "#d9f99d", ink: "#f8fafc", accent: "#166534", tag: "$" },
+      { denom: 10,  bg: "#5c6b47", border: "#fef08a", ink: "#f8fafc", accent: "#a16207", tag: "$" },
+      { denom: 5,   bg: "#4a6656", border: "#e9d5ff", ink: "#f8fafc", accent: "#6b21a8", tag: "$" },
+      { denom: 1,   bg: "#3a5f42", border: "#dcfce7", ink: "#f8fafc", accent: "#14532d", tag: "$" }
+    ],
+    CNY: [
+      { denom: 100, bg: "#dc2626", border: "#fecaca", ink: "#ffffff", accent: "#991b1b", tag: "¥" },
+      { denom: 50,  bg: "#0f766e", border: "#99f6e4", ink: "#ffffff", accent: "#115e59", tag: "¥" },
+      { denom: 20,  bg: "#b45309", border: "#fde68a", ink: "#ffffff", accent: "#78350f", tag: "¥" },
+      { denom: 10,  bg: "#1d4ed8", border: "#bfdbfe", ink: "#ffffff", accent: "#1e3a8a", tag: "¥" },
+      { denom: 5,   bg: "#7c3aed", border: "#ddd6fe", ink: "#ffffff", accent: "#5b21b6", tag: "¥" },
+      { denom: 1,   bg: "#65a30d", border: "#d9f99d", ink: "#111827", accent: "#3f6212", tag: "¥" }
+    ],
+    JPY: [
+      { denom: 10000, bg: "#92400e", border: "#fde68a", ink: "#ffffff", accent: "#78350f", tag: "¥" },
+      { denom: 5000,  bg: "#7e22ce", border: "#e9d5ff", ink: "#ffffff", accent: "#581c87", tag: "¥" },
+      { denom: 1000,  bg: "#0369a1", border: "#bae6fd", ink: "#ffffff", accent: "#0c4a6e", tag: "¥" }
+    ],
+    KRW: [
+      { denom: 50000, bg: "#d97706", border: "#fef08a", ink: "#111827", accent: "#92400e", tag: "₩" },
+      { denom: 10000, bg: "#15803d", border: "#bbf7d0", ink: "#ffffff", accent: "#14532d", tag: "₩" },
+      { denom: 5000,  bg: "#c2410c", border: "#fed7aa", ink: "#ffffff", accent: "#7c2d12", tag: "₩" },
+      { denom: 1000,  bg: "#0284c7", border: "#bae6fd", ink: "#ffffff", accent: "#075985", tag: "₩" }
+    ],
+    GBP: [
+      { denom: 50, bg: "#dc2626", border: "#fecaca", ink: "#ffffff", accent: "#991b1b", tag: "£" },
+      { denom: 20, bg: "#7e22ce", border: "#e9d5ff", ink: "#ffffff", accent: "#581c87", tag: "£" },
+      { denom: 10, bg: "#c2410c", border: "#fed7aa", ink: "#ffffff", accent: "#7c2d12", tag: "£" },
+      { denom: 5,  bg: "#0d9488", border: "#99f6e4", ink: "#ffffff", accent: "#115e59", tag: "£" }
+    ],
+    HKD: [
+      { denom: 1000, bg: "#ca8a04", border: "#fef08a", ink: "#111827", accent: "#854d0e", tag: "HK$" },
+      { denom: 500,  bg: "#92400e", border: "#fde68a", ink: "#ffffff", accent: "#78350f", tag: "HK$" },
+      { denom: 100,  bg: "#dc2626", border: "#fecaca", ink: "#ffffff", accent: "#991b1b", tag: "HK$" },
+      { denom: 50,   bg: "#16a34a", border: "#bbf7d0", ink: "#ffffff", accent: "#14532d", tag: "HK$" },
+      { denom: 20,   bg: "#0284c7", border: "#bae6fd", ink: "#ffffff", accent: "#075985", tag: "HK$" },
+      { denom: 10,   bg: "#9333ea", border: "#e9d5ff", ink: "#ffffff", accent: "#6b21a8", tag: "HK$" }
+    ],
+    SGD: [
+      { denom: 1000, bg: "#7e22ce", border: "#e9d5ff", ink: "#ffffff", accent: "#581c87", tag: "S$" },
+      { denom: 100,  bg: "#ea580c", border: "#fed7aa", ink: "#ffffff", accent: "#9a3412", tag: "S$" },
+      { denom: 50,   bg: "#0284c7", border: "#bae6fd", ink: "#ffffff", accent: "#075985", tag: "S$" },
+      { denom: 10,   bg: "#dc2626", border: "#fecaca", ink: "#ffffff", accent: "#991b1b", tag: "S$" },
+      { denom: 5,    bg: "#16a34a", border: "#bbf7d0", ink: "#ffffff", accent: "#14532d", tag: "S$" },
+      { denom: 2,    bg: "#9333ea", border: "#e9d5ff", ink: "#ffffff", accent: "#6b21a8", tag: "S$" }
+    ],
+    AUD: [
+      { denom: 100, bg: "#15803d", border: "#bbf7d0", ink: "#ffffff", accent: "#14532d", tag: "A$" },
+      { denom: 50,  bg: "#eab308", border: "#fef9c3", ink: "#111827", accent: "#a16207", tag: "A$" },
+      { denom: 20,  bg: "#dc2626", border: "#fecaca", ink: "#ffffff", accent: "#991b1b", tag: "A$" },
+      { denom: 10,  bg: "#0284c7", border: "#bae6fd", ink: "#ffffff", accent: "#075985", tag: "A$" },
+      { denom: 5,   bg: "#9333ea", border: "#e9d5ff", ink: "#ffffff", accent: "#6b21a8", tag: "A$" }
+    ],
+    NZD: [
+      { denom: 100, bg: "#dc2626", border: "#fecaca", ink: "#ffffff", accent: "#991b1b", tag: "NZ$" },
+      { denom: 50,  bg: "#7e22ce", border: "#e9d5ff", ink: "#ffffff", accent: "#581c87", tag: "NZ$" },
+      { denom: 20,  bg: "#16a34a", border: "#bbf7d0", ink: "#ffffff", accent: "#14532d", tag: "NZ$" },
+      { denom: 10,  bg: "#0284c7", border: "#bae6fd", ink: "#ffffff", accent: "#075985", tag: "NZ$" },
+      { denom: 5,   bg: "#ea580c", border: "#fed7aa", ink: "#ffffff", accent: "#9a3412", tag: "NZ$" }
+    ],
+    CAD: [
+      { denom: 100, bg: "#b45309", border: "#fde68a", ink: "#ffffff", accent: "#78350f", tag: "C$" },
+      { denom: 50,  bg: "#dc2626", border: "#fecaca", ink: "#ffffff", accent: "#991b1b", tag: "C$" },
+      { denom: 20,  bg: "#16a34a", border: "#bbf7d0", ink: "#ffffff", accent: "#14532d", tag: "C$" },
+      { denom: 10,  bg: "#7e22ce", border: "#e9d5ff", ink: "#ffffff", accent: "#581c87", tag: "C$" },
+      { denom: 5,   bg: "#0284c7", border: "#bae6fd", ink: "#ffffff", accent: "#075985", tag: "C$" }
+    ],
+    AED: [
+      { denom: 1000, bg: "#b45309", border: "#fde68a", ink: "#ffffff", accent: "#78350f", tag: "AED" },
+      { denom: 500,  bg: "#0284c7", border: "#bae6fd", ink: "#ffffff", accent: "#075985", tag: "AED" },
+      { denom: 100,  bg: "#dc2626", border: "#fecaca", ink: "#ffffff", accent: "#991b1b", tag: "AED" },
+      { denom: 50,   bg: "#7e22ce", border: "#e9d5ff", ink: "#ffffff", accent: "#581c87", tag: "AED" },
+      { denom: 20,   bg: "#16a34a", border: "#bbf7d0", ink: "#ffffff", accent: "#14532d", tag: "AED" },
+      { denom: 10,   bg: "#0d9488", border: "#99f6e4", ink: "#ffffff", accent: "#115e59", tag: "AED" },
+      { denom: 5,    bg: "#ea580c", border: "#fed7aa", ink: "#ffffff", accent: "#9a3412", tag: "AED" }
+    ],
+    NOK: [
+      { denom: 1000, bg: "#9333ea", border: "#e9d5ff", ink: "#ffffff", accent: "#6b21a8", tag: "NOK" },
+      { denom: 500,  bg: "#ea580c", border: "#fed7aa", ink: "#ffffff", accent: "#9a3412", tag: "NOK" },
+      { denom: 200,  bg: "#0284c7", border: "#bae6fd", ink: "#ffffff", accent: "#075985", tag: "NOK" },
+      { denom: 100,  bg: "#dc2626", border: "#fecaca", ink: "#ffffff", accent: "#991b1b", tag: "NOK" },
+      { denom: 50,   bg: "#16a34a", border: "#bbf7d0", ink: "#ffffff", accent: "#14532d", tag: "NOK" }
+    ],
+    SEK: [
+      { denom: 1000, bg: "#b45309", border: "#fde68a", ink: "#ffffff", accent: "#78350f", tag: "SEK" },
+      { denom: 500,  bg: "#dc2626", border: "#fecaca", ink: "#ffffff", accent: "#991b1b", tag: "SEK" },
+      { denom: 200,  bg: "#16a34a", border: "#bbf7d0", ink: "#ffffff", accent: "#14532d", tag: "SEK" },
+      { denom: 100,  bg: "#0284c7", border: "#bae6fd", ink: "#ffffff", accent: "#075985", tag: "SEK" },
+      { denom: 50,   bg: "#ea580c", border: "#fed7aa", ink: "#ffffff", accent: "#9a3412", tag: "SEK" },
+      { denom: 20,   bg: "#9333ea", border: "#e9d5ff", ink: "#ffffff", accent: "#6b21a8", tag: "SEK" }
+    ],
+    DKK: [
+      { denom: 1000, bg: "#dc2626", border: "#fecaca", ink: "#ffffff", accent: "#991b1b", tag: "DKK" },
+      { denom: 500,  bg: "#0284c7", border: "#bae6fd", ink: "#ffffff", accent: "#075985", tag: "DKK" },
+      { denom: 200,  bg: "#16a34a", border: "#bbf7d0", ink: "#ffffff", accent: "#14532d", tag: "DKK" },
+      { denom: 100,  bg: "#ea580c", border: "#fed7aa", ink: "#ffffff", accent: "#9a3412", tag: "DKK" },
+      { denom: 50,   bg: "#7e22ce", border: "#e9d5ff", ink: "#ffffff", accent: "#581c87", tag: "DKK" }
+    ],
+    ISK: [
+      { denom: 10000, bg: "#0284c7", border: "#bae6fd", ink: "#ffffff", accent: "#075985", tag: "ISK" },
+      { denom: 5000,  bg: "#7e22ce", border: "#e9d5ff", ink: "#ffffff", accent: "#581c87", tag: "ISK" },
+      { denom: 2000,  bg: "#ea580c", border: "#fed7aa", ink: "#ffffff", accent: "#9a3412", tag: "ISK" },
+      { denom: 1000,  bg: "#dc2626", border: "#fecaca", ink: "#ffffff", accent: "#991b1b", tag: "ISK" },
+      { denom: 500,   bg: "#16a34a", border: "#bbf7d0", ink: "#ffffff", accent: "#14532d", tag: "ISK" }
+    ]
+  };
+
+  function getBanknotesForZone(zoneOrCode) {
+    const cur = getCurrencyForZone(zoneOrCode);
+    return {
+      currency: cur,
+      notes: WORLD_BANKNOTES[cur.code] || WORLD_BANKNOTES.CHF
+    };
+  }
+
+  // Decomposes a canonical CHF enemy loot reward into authentic local-currency banknote bills (e.g. CHF 10, 20, 50, 100, 200, 1000 in Zürich!)
+  function decomposeLocalBanknotes(chfAmount, zoneOrCode, maxNotes = 6) {
+    const { currency, notes } = getBanknotesForZone(zoneOrCode);
+    const rate = currency.rate || 1;
+    const smallest = notes[notes.length - 1];
+    const minDenom = smallest.denom;
+    let remLocal = Math.max(minDenom, Math.round((Number(chfAmount) || 0) * rate / minDenom) * minDenom);
+    const out = [];
+    for (let i = 0; i < notes.length && remLocal >= minDenom; i++) {
+      const n = notes[i];
+      while (remLocal >= n.denom && out.length < maxNotes) {
+        out.push({
+          denom: n.denom,
+          chfValue: n.denom / rate,
+          currencyCode: currency.code,
+          symbol: currency.symbol,
+          tag: n.tag,
+          bg: n.bg,
+          border: n.border,
+          ink: n.ink,
+          accent: n.accent
+        });
+        remLocal -= n.denom;
+      }
+    }
+    // If very large boss drop left remainder after maxNotes bills, roll into the highest bill(s) so player gets full value cleanly!
+    if (remLocal >= minDenom && out.length > 0) {
+      const biggest = notes[0];
+      while (remLocal >= biggest.denom && out.length < maxNotes + 4) {
+        out.push({
+          denom: biggest.denom,
+          chfValue: biggest.denom / rate,
+          currencyCode: currency.code,
+          symbol: currency.symbol,
+          tag: biggest.tag,
+          bg: biggest.bg,
+          border: biggest.border,
+          ink: biggest.ink,
+          accent: biggest.accent
+        });
+        remLocal -= biggest.denom;
+      }
+    }
+    if (out.length === 0) {
+      out.push({
+        denom: smallest.denom,
+        chfValue: smallest.denom / rate,
+        currencyCode: currency.code,
+        symbol: currency.symbol,
+        tag: smallest.tag,
+        bg: smallest.bg,
+        border: smallest.border,
+        ink: smallest.ink,
+        accent: smallest.accent
+      });
+    }
+    return out;
   }
 
   // Authentic real-world local shop item costs (in canonical CHF base — displayed in local currency!)
@@ -7070,7 +7267,7 @@
     {
       id: 134, city: "USA", country: "US", hasCaltrain: true, hasBart: true, localTram: true, localBus: true,
       name: "SF SOMA & SOUTH PARK — STARTUP INCUBATOR & DEMO DAY", shortName: "SOMA STARTUPS / YC",
-      subtitle: "🚀 Stage 2/4: Pitch at Demo Day (+CHF 600 Seed Round)! • Walk Left -> AI Labs • Walk Right -> Palo Alto!",
+      subtitle: "🚀 Stage 2/4: Pitch at Demo Day (+$600 Seed Round)! • Walk Left -> AI Labs • Walk Right -> Palo Alto!",
       width: 2450, theme: "sf_soma", kmPos: [-9200, 292], walkLeft: 133, walkRight: 136,
       skyTop: "#1e1b4b", skyBottom: "#fb923c", groundTop: "#cbd5e1", groundBottom: "#64748b", music: "street",
       doors: [{ x: 1100, shopId: "sv_yc_incubator", label: "🚀 SOUTH PARK INCUBATOR & DEMO DAY", awning: "#ea580c" }],
@@ -7084,7 +7281,7 @@
     {
       id: 135, city: "USA", country: "US", hasCaltrain: true, localBus: true,
       name: "MENLO PARK — SAND HILL ROAD & a16z VENTURE ROW", shortName: "a16z / SAND HILL RD",
-      subtitle: "💎 Stage 3/4: Pitch a16z Series A (+CHF 1,200) & Angel Invest! • Walk Left -> Palo Alto • Walk Right -> Big Tech!",
+      subtitle: "💎 Stage 3/4: Pitch a16z Series A (+$1,200) & Angel Invest! • Walk Left -> Palo Alto • Walk Right -> Big Tech!",
       width: 2450, theme: "sv_sandhill", kmPos: [-9199, 326], walkLeft: 136, walkRight: 137,
       skyTop: "#1e1b4b", skyBottom: "#fde047", groundTop: "#d6ccc2", groundBottom: "#78716c", music: "street",
       doors: [{ x: 1120, shopId: "sv_a16z_vc", label: "💎 a16z • SAND HILL ROAD VENTURE & ANGEL SALON", awning: "#ca8a04" }],
@@ -10554,10 +10751,10 @@
       };
     }
 
-    // 3. USA SF BAY AREA & SILICON VALLEY MULTI-MODAL TRANSIT (BART, CALTRAIN, CABLE CAR / VTA, FERRY, WAYMO, TAHOE SKI GONDOLA & BUS!)
+    // 3. USA SF BAY AREA & SILICON VALLEY MULTI-MODAL TRANSIT (BART, CALTRAIN, CABLE CAR / VTA, FERRY, WAYMO, TAHOE SKI BUS!)
     if (fromZ.city === "USA" && toZ.city === "USA") {
       if (fromZoneId === 144 || toZoneId === 144) {
-        return { validModes: ["gondola", "bus", "taxi"], roadKm, blockedReason: null };
+        return { validModes: ["bus", "taxi", "mobility"], roadKm, blockedReason: null };
       }
       const bayModes = [];
       if (fromZ.hasBart && toZ.hasBart) bayModes.push("bart");
@@ -10714,24 +10911,25 @@
       };
     }
 
-    // 5. Car-Free Swiss Alpine Peaks (Ski Resort 8 & Paraglide Cliff 9):
-    //    - Direct Gondola from Alpine Valley Base Towns (Engelberg 93, Kriens 7, Luzern 6, Zermatt 78, St. Moritz 80, Interlaken 34, Sarnen 58, Stans 57) AND between Peaks 8 <-> 9!
-    //    - SBB + Bergbahn Gondola Combo directly from ANY Swiss SBB hub (Zürich HB, Bern, Basel, Zug, Genève, St. Gallen, etc.) so players can ALWAYS find & reach the Ski Resort!
-    //    - Rega 1414 Alpine Helicopter available across Swiss peaks & cities!
+    // 5. Car-Free Swiss Alpine Peaks (Mount Titlis Ski Resort 8 & Grindelwald First Cliff 9):
+    //    REAL-WORLD GEOGRAPHY: Cable-car Gondolas ONLY depart from actual Alpine valley base towns
+    //    (Engelberg 93, Kriens 7, Luzern 6, Interlaken 34, Stans 57, Sarnen 58, Zermatt 78, St. Moritz 80) & between Peaks 8 <-> 9!
+    //    You CANNOT board a Titlis Gondola from Zürich Landesmuseum, Bahnhofstrasse, or flatland cities!
     if (toZ.carFree || fromZ.carFree) {
       const alpineBaseIds = new Set([6, 7, 8, 9, 34, 57, 58, 78, 80, 93]);
       const peakModes = [];
       if (alpineBaseIds.has(fromZoneId) && alpineBaseIds.has(toZoneId)) {
         peakModes.push("gondola");
-      } else if (isSwissZone(fromZ) && isSwissZone(toZ)) {
-        peakModes.push("gondola");
-        if (fromZ.isSBBHub || toZ.isSBBHub) peakModes.push("sbb");
       }
       if (canFlyRega) peakModes.push("rega");
       if (peakModes.length > 0) {
         return { validModes: peakModes, roadKm, blockedReason: null };
       }
-      return { validModes: [], roadKm, blockedReason: "Travel to Switzerland (Engelberg, Luzern, Kriens, Zermatt, or Zürich HB) to take the Alpine Ski Gondola!" };
+      return {
+        validModes: [],
+        roadKm,
+        blockedReason: "Take SBB to Luzern / Engelberg / Interlaken first to board the Alpine Gondola (or deploy via Mission Hub [B])!"
+      };
     }
 
     // 6. Swiss Intercity & Short-Distance PubliBike / E-Scooter Travel!
@@ -13018,8 +13216,11 @@
     HERO_SKILLS,
     SHOPS,
     WORLD_CURRENCIES,
+    WORLD_BANKNOTES,
     getCurrencyForCountry,
     getCurrencyForZone,
+    getBanknotesForZone,
+    decomposeLocalBanknotes,
     getCityCostOfLivingMultiplier,
     convertChfToLocalAmount,
     formatLocalMoney,

@@ -401,62 +401,711 @@
       addSBBClock(grp, cx, 186, cz + 27, 15, isNight);
       addSign(grp, "SF FERRY BUILDING", "#0284c7", "#ffffff", cx, 78, frontZ - 5, 178, 19, helpers);
 
-    } else if (style === "intl_tokyo_jr") {
-      // === TOKYO MARUNOUCHI RED-BRICK STATION + GREEN JR YAMANOTE FASCIA ===
-      addBox(grp, bw - 8, 86, bd - 22, cx, 43, cz + 4, brickRed);
-      addBox(grp, bw - 4, 6, bd - 18, cx, 52, cz + 4, creamMat);
-      addBox(grp, bw - 4, 6, bd - 18, cx, 84, cz + 4, creamMat);
-      for (const dx of [bx + 44, bx + bw - 44]) {
-        const dDome = new T.Mesh(geos.sphere, slateMat);
-        dDome.scale.set(56, 44, 56); dDome.position.set(dx, 102, cz + 4); grp.add(dDome);
+    } else if (style === "paris_gare_de_lyon") {
+      // === PARIS GARE DE LYON (1900 Marius Toudoire Belle Époque Masterpiece — Iconic 67m Tour de l'Horloge Corner Clock Tower, Sweeping Glass Lunette Arches & PLM Coats of Arms!) ===
+      const parisStone = getMat("#efe7d4", { surface: "limestone", rep: 2 });
+      const parisTrim = getMat("#d6c7a8", { surface: "sandstone", rep: 2 });
+      const ironDark = getMat("#1e293b", { metal: 0.78, rough: 0.34 });
+      const goldMat = getMat("#d97706", { metal: 0.72, rough: 0.28, emissive: isNight ? "#f59e0b" : null, ei: isNight ? 0.55 : 0 });
+      // 1. Main Belle Époque Cut-Limestone Facade + Steep Charcoal-Slate Mansard Roof & Corner Pavilions
+      addBox(grp, bw - 8, 92, bd - 24, cx, 46, cz + 2, parisStone);
+      addBox(grp, bw - 2, 6, bd - 20, cx, 50, cz + 2, parisTrim);
+      addBox(grp, bw - 2, 8, bd - 18, cx, 92, cz + 2, parisTrim);
+      addBox(grp, bw - 14, 20, bd - 30, cx, 106, cz + 2, slateMat);
+      // Ornate Sculpted Central Roof Pavilion & Flanking Mansard Dormers
+      addBox(grp, 94, 24, 24, cx - 12, 114, frontZ - 14, parisStone);
+      const cDom = new T.Mesh(geos.cone4, slateMat);
+      cDom.scale.set(98, 24, 28); cDom.position.set(cx - 12, 138, frontZ - 14); grp.add(cDom);
+      addBox(grp, 36, 4, 4, cx - 12, 151, frontZ - 14, goldMat, false, false);
+      // 2. Three Sweeping Belle Époque Glass-and-Iron Lunette Entrance Arches + Painted PLM Coats of Arms (Lyon, Marseille, Nice!)
+      const plmCols = ["#dc2626", "#0284c7", "#eab308", "#16a34a"];
+      for (let i = 0; i < 3; i++) {
+        const ax = cx - 78 + i * 58;
+        const aW = i === 1 ? 42 : 34;
+        const aH = i === 1 ? 56 : 48;
+        addBox(grp, aW, aH, 4, ax, aH * 0.5, frontZ - 8.5, warmHall, false, false);
+        const lun = new T.Mesh(geos.cyl16, glassArch);
+        lun.rotation.x = Math.PI * 0.5; lun.scale.set(aW, 4, aW * 0.85); lun.position.set(ax, aH, frontZ - 8.2); grp.add(lun);
+        const ring = new T.Mesh(geos.halfArch, parisTrim);
+        ring.scale.set(aW + 6, aW * 0.9, 6); ring.position.set(ax, aH, frontZ - 7.4); grp.add(ring);
+        // Sculpted PLM City Coat-of-Arms Shield above arch pier
+        addBox(grp, 10, 13, 3.5, ax + aW * 0.5 + 8, 74, frontZ - 7.5, getMat(plmCols[i % plmCols.length], { rough: 0.4 }), false, false);
       }
-      addBox(grp, 74, 44, 8, cx, 22, frontZ - 6, warmHall, false, false);
-      addSign(grp, lbl.slice(0, 22), "#15803d", "#ffffff", cx, 98, frontZ - 4, 186, 20, helpers);
+      // 3. Dark Wrought-Iron & Glass Barrel-Vaulted Train Shed rising behind the limestone palace
+      const shed = new T.Mesh(geos.cyl16, glassArch);
+      shed.rotation.z = Math.PI * 0.5; shed.scale.set(72, bw - 34, 72); shed.position.set(cx - 8, 102, bz + 24); grp.add(shed);
+      for (let rx = bx + 36; rx <= bx + bw - 54; rx += 36) {
+        const rib = new T.Mesh(geos.cyl16, ironDark);
+        rib.rotation.z = Math.PI * 0.5; rib.scale.set(74, 4, 74); rib.position.set(rx, 102, bz + 24); grp.add(rib);
+      }
+      // 4. UNMISTAKABLE 67m CORNER TOUR DE L'HORLOGE (France's "Big Ben" — Square Belfry Clock Tower with 4 Giant 6.5m Illuminated Clock Dials + Steep Slate Dome Spire!)
+      const tx = bx + bw - 34;
+      const tz = frontZ - 26;
+      addBox(grp, 46, 178, 46, tx, 89, tz, parisStone);
+      // Corner pilasters, stone balcony balustrades & ornate corbel cornices
+      for (const oxP of [-21, 21]) {
+        for (const ozP of [-21, 21]) {
+          addBox(grp, 6, 174, 6, tx + oxP, 87, tz + ozP, parisTrim, false, false);
+        }
+      }
+      addBox(grp, 54, 7, 54, tx, 94, tz, parisTrim);
+      addBox(grp, 56, 8, 56, tx, 136, tz, parisTrim);
+      addBox(grp, 54, 7, 54, tx, 178, tz, parisTrim);
+      // Four giant glowing 6.5m clock faces on all 4 sides of the Tour de l'Horloge!
+      const clkFaceMat = getMat("#fef9c3", { emissive: "#fef08a", ei: isNight ? 1.85 : 0.45, rough: 0.18 });
+      const clkRimMat = getMat("#1e293b", { metal: 0.72, rough: 0.25 });
+      for (const [dx, dz, rotY] of [[0, 24.2, 0], [0, -24.2, Math.PI], [24.2, 0, Math.PI * 0.5], [-24.2, 0, -Math.PI * 0.5]]) {
+        const rim = new T.Mesh(geos.cyl16, clkRimMat);
+        rim.rotation.x = Math.PI * 0.5; rim.rotation.z = rotY;
+        rim.scale.set(28, 3.2, 28); rim.position.set(tx + dx, 157, tz + dz); grp.add(rim);
+        const fc = new T.Mesh(geos.cyl16, clkFaceMat);
+        fc.rotation.x = Math.PI * 0.5; fc.rotation.z = rotY;
+        fc.scale.set(24, 3.6, 24); fc.position.set(tx + dx, 157, tz + dz); grp.add(fc);
+      }
+      // Upper arched belfry lantern + steep curved slate dome spire + gilded finial!
+      addBox(grp, 36, 24, 36, tx, 192, tz, parisStone);
+      addBox(grp, 14, 18, 38, tx, 192, tz, winDark, false, false);
+      addBox(grp, 38, 18, 14, tx, 192, tz, winDark, false, false);
+      const tSpire = new T.Mesh(geos.cone4, slateMat);
+      tSpire.scale.set(44, 46, 44); tSpire.position.set(tx, 227, tz); grp.add(tSpire);
+      addCyl(grp, 1.2, 2.2, 18, tx, 256, tz, goldMat, 6);
+      // 5. Classic Green Hector Guimard Art Nouveau Métro Entrance Arch on forecourt + SNCF Fascia
+      const guimard = getMat("#15803d", { metal: 0.55, rough: 0.35 });
+      addCyl(grp, 2.0, 2.4, 24, bx + 42, 12, frontZ + 4, guimard, 6);
+      addCyl(grp, 2.0, 2.4, 24, bx + 76, 12, frontZ + 4, guimard, 6);
+      addBox(grp, 38, 4, 3, bx + 59, 25, frontZ + 4, guimard, false, false);
+      addSign(grp, "GARE DE LYON • TGV", "#1e3a8a", "#fde047", cx - 22, 84, frontZ - 5, 174, 18, helpers);
 
-    } else if (style === "intl_nyc_grand") {
-      // === NYC GRAND CENTRAL TERMINAL (Beaux-Arts Limestone Triple Arch + Tiffany Clock!) ===
-      addBox(grp, bw - 8, 102, bd - 22, cx, 51, cz + 4, sandMat);
-      for (const ax of [-72, 0, 72]) {
-        addBox(grp, 46, 72, 8, cx + ax, 44, frontZ - 6, warmHall, false, false);
+    } else if (style === "paris_gare_du_nord") {
+      // === PARIS GARE DU NORD (1865 Jacques-Ignace Hittorff — Monumental Beaux-Arts Triumphal Arch, 3 Colossal Iron-and-Glass Bays & 23 Crown City Statues!) ===
+      const parisStone = getMat("#ede5d2", { surface: "limestone", rep: 2 });
+      const parisTrim = getMat("#cfc0a2", { surface: "sandstone", rep: 2 });
+      const ironDark = getMat("#1e293b", { metal: 0.78, rough: 0.34 });
+      addBox(grp, bw - 6, 98, bd - 24, cx, 49, cz + 2, parisStone);
+      addBox(grp, bw, 8, bd - 18, cx, 98, cz + 2, parisTrim);
+      // Central Giant Triumphal Arch Pediment + Paired Fluted Ionic Pilasters!
+      addBox(grp, 118, 124, 34, cx, 62, frontZ - 14, parisStone);
+      const ped = new T.Mesh(geos.cone4, parisTrim);
+      ped.scale.set(124, 26, 36); ped.position.set(cx, 136, frontZ - 14); grp.add(ped);
+      // Three colossal glazed iron-and-glass arch bays exposing the train shed!
+      for (const [ax, aW, aH] of [[-78, 46, 62], [0, 62, 74], [78, 46, 62]]) {
+        addBox(grp, aW, aH, 4.5, cx + ax, aH * 0.5, frontZ + 2.5, warmHall, false, false);
+        const archG = new T.Mesh(geos.cyl16, glassArch);
+        archG.rotation.x = Math.PI * 0.5; archG.scale.set(aW, 4.2, aW * 0.78); archG.position.set(cx + ax, aH, frontZ + 2.6); grp.add(archG);
+        const stoneA = new T.Mesh(geos.halfArch, parisTrim);
+        stoneA.scale.set(aW + 7, aW * 0.84, 7); stoneA.position.set(cx + ax, aH, frontZ + 3.4); grp.add(stoneA);
       }
-      addSBBClock(grp, cx, 104, frontZ - 3, 14, isNight);
-      addSign(grp, lbl.slice(0, 22), "#1e3a8a", "#fde047", cx, 126, frontZ - 3, 186, 20, helpers);
-
-    } else if (style === "intl_london_tube") {
-      // === LONDON ST PANCRAS VICTORIAN RED-BRICK GOTHIC + ICONIC UNDERGROUND ROUNDEL ===
-      addBox(grp, bw - 10, 92, bd - 22, cx, 46, cz + 4, brickRed);
-      for (const sx of [bx + 36, cx, bx + bw - 36]) {
-        const sp = new T.Mesh(geos.cone4, slateMat);
-        sp.scale.set(36, 48, 36); sp.position.set(sx, 116, frontZ - 20); grp.add(sp);
+      // Paired Ionic Stone Pilasters across the facade
+      for (const px of [-108, -50, -38, 38, 50, 108]) {
+        addCyl(grp, 3.6, 4.0, 94, cx + px, 48, frontZ + 4.2, parisStone, 8);
       }
-      // Iconic Red/Blue London Underground Roundel
-      const rRing = new T.Mesh(geos.torus, getMat("#dc2626", { emissive: "#ef4444", ei: isNight ? 1.2 : 0.25 }));
-      rRing.scale.set(22, 22, 16); rRing.position.set(cx, 66, frontZ - 2); grp.add(rRing);
-      addBox(grp, 32, 6, 4, cx, 66, frontZ - 1, getMat("#1d4ed8", { emissive: "#2563eb", ei: 0.6 }), false, false);
-      addSign(grp, lbl.slice(0, 22), "#1d4ed8", "#ffffff", cx, 98, frontZ - 2, 184, 19, helpers);
+      // Iconic Row of Sculpted Stone City Statues (Paris at the apex + European capitals along the balustrade!)
+      addCyl(grp, 3.5, 4.5, 18, cx, 156, frontZ - 12, parisStone, 8);
+      for (const sx of [-98, -72, -46, -24, 24, 46, 72, 98]) {
+        addCyl(grp, 2.8, 3.6, 15, cx + sx, (Math.abs(sx) < 55 ? 131 : 109), frontZ - 6, parisStone, 6);
+      }
+      // Twin massive iron-and-glass pitched train sheds behind
+      const shed = new T.Mesh(geos.cyl16, glassArch);
+      shed.rotation.z = Math.PI * 0.5; shed.scale.set(74, bw - 26, 74); shed.position.set(cx, 104, bz + 22); grp.add(shed);
+      for (let rx = bx + 36; rx <= bx + bw - 36; rx += 34) {
+        const rib = new T.Mesh(geos.cyl16, ironDark);
+        rib.rotation.z = Math.PI * 0.5; rib.scale.set(76, 4.2, 76); rib.position.set(rx, 104, bz + 22); grp.add(rib);
+      }
+      addSBBClock(grp, cx, 118, frontZ + 4.5, 12, isNight);
+      addSign(grp, "GARE DU NORD • EUROSTAR", "#1e3a8a", "#fde047", cx, 98, frontZ + 6, 194, 19, helpers);
 
     } else if (style === "intl_paris_metro") {
-      // === PARIS GARE DU NORD / RATP HAUSSMANN LIMESTONE + ARCHED WINDOWS + ART NOUVEAU GREEN MÉTRO PORTAL ===
+      // === PARIS HAUSSMANN LIMESTONE + AUTHENTIC HECTOR GUIMARD ART NOUVEAU GREEN MÉTROPOLITAIN PORTAL ===
       addBox(grp, bw - 10, 92, bd - 24, cx, 46, cz + 2, creamMat);
       addBox(grp, bw - 4, 6, bd - 20, cx, 92, cz + 2, sandDark);
       addBox(grp, bw - 14, 18, bd - 28, cx, 101, cz + 2, slateMat);
       for (const ax of [-82, -40, 0, 40, 82]) {
-        addBox(grp, 26, 48, 4, cx + ax, 26, frontZ - 8.5, ax === 0 ? warmHall : winDark, false, false);
-        addBox(grp, 22, 22, 4, cx + ax, 68, frontZ - 8.5, winDark, false, false);
+        addBox(grp, 24, 46, 4, cx + ax, 25, frontZ - 8.5, ax === 0 ? warmHall : winDark, false, false);
+        addBox(grp, 20, 22, 4, cx + ax, 68, frontZ - 8.5, winDark, false, false);
       }
-      addSBBClock(grp, cx, 82, frontZ - 5, 11, isNight);
+      // Iconic Green Cast-Iron Guimard Métro Arch + Amber Tulip Lamps
+      const gMat = getMat("#15803d", { metal: 0.58, rough: 0.34 });
+      const amberBulb = getMat("#fb923c", { emissive: "#f97316", ei: isNight ? 2.4 : 0.7 });
+      addCyl(grp, 2.2, 2.8, 34, cx - 32, 17, frontZ + 3, gMat, 6);
+      addCyl(grp, 2.2, 2.8, 34, cx + 32, 17, frontZ + 3, gMat, 6);
+      addBox(grp, 68, 5, 4, cx, 35, frontZ + 3, gMat, false, false);
+      for (const gx of [-32, 32]) {
+        const lamp = new T.Mesh(geos.sphere, amberBulb);
+        lamp.scale.set(6, 7, 6); lamp.position.set(cx + gx, 39, frontZ + 3); grp.add(lamp);
+      }
+      addSign(grp, "MÉTROPOLITAIN", "#15803d", "#fef08a", cx, 39, frontZ + 5.5, 96, 13, helpers);
       addSign(grp, lbl.slice(0, 22), "#0f766e", "#fef08a", cx, 112, frontZ - 5, 184, 19, helpers);
 
+    } else if (style === "london_st_pancras" || style === "intl_london_tube") {
+      // === LONDON ST PANCRAS INTERNATIONAL (1868 Sir George Gilbert Scott Victorian High Gothic Red-Brick Palace + 270ft Gothic Clock Tower + Barlow Iron-Glass Train Shed!) ===
+      const gothicBrick = getMat("#9e3329", { surface: "brick", rep: 3 });
+      const stoneBand = getMat("#ece2cf", { surface: "limestone", rep: 2 });
+      const ironDark = getMat("#1e293b", { metal: 0.76, rough: 0.36 });
+      // Polychromatic Red-Brick Gothic Facade + Cream Limestone Horizontal Banding + Steep Slate Roof
+      addBox(grp, bw - 8, 96, bd - 24, cx, 48, cz + 2, gothicBrick);
+      for (const yB of [26, 56, 86, 96]) addBox(grp, bw - 4, 4.5, bd - 20, cx, yB, cz + 2, stoneBand);
+      addBox(grp, bw - 14, 22, bd - 30, cx, 108, cz + 2, slateMat);
+      // Pointed Gothic Lancet Arched Windows + Dormer Gables
+      for (const wx of [-88, -56, -24, 24, 56, 88]) {
+        addBox(grp, 14, 26, 3.5, cx + wx, 40, frontZ - 8.5, winDark, false, false);
+        addBox(grp, 14, 24, 3.5, cx + wx, 72, frontZ - 8.5, winDark, false, false);
+        const lancet = new T.Mesh(geos.cone4, stoneBand);
+        lancet.scale.set(18, 12, 5); lancet.position.set(cx + wx, 89, frontZ - 8.0); grp.add(lancet);
+      }
+      // Grand Pointed Gothic Central Porte-Cochère + Ornate Gable & Corner Bartizan Turrets
+      addBox(grp, 68, 118, 28, cx - 10, 59, frontZ - 14, gothicBrick);
+      const cGab = new T.Mesh(geos.cone4, slateMat);
+      cGab.scale.set(72, 42, 32); cGab.position.set(cx - 10, 138, frontZ - 14); grp.add(cGab);
+      addBox(grp, 38, 48, 5, cx - 10, 24, frontZ + 1, warmHall, false, false);
+      // Soaring Asymmetrical 270ft St Pancras Gothic Clock Tower (Right Wing) with Slate Spire & Corner Pinnacles!
+      const tx = bx + bw - 34;
+      const tz = frontZ - 24;
+      addBox(grp, 42, 168, 42, tx, 84, tz, gothicBrick);
+      for (const yT of [58, 98, 132, 166]) addBox(grp, 46, 5, 46, tx, yT, tz, stoneBand);
+      for (const oxP of [-18, 18]) {
+        for (const ozP of [-18, 18]) {
+          const pin = new T.Mesh(geos.cone4, stoneBand);
+          pin.scale.set(10, 26, 10); pin.position.set(tx + oxP, 181, tz + ozP); grp.add(pin);
+        }
+      }
+      const sp = new T.Mesh(geos.cone4, slateMat);
+      sp.scale.set(42, 64, 42); sp.position.set(tx, 200, tz); grp.add(sp);
+      addSBBClock(grp, tx, 149, tz + 22, 13, isNight);
+      // Famous William Barlow Single-Span Vaulted Iron & Glass Train Shed rising behind!
+      const barlow = new T.Mesh(geos.cyl16, glassArch);
+      barlow.rotation.z = Math.PI * 0.5; barlow.scale.set(82, bw - 32, 82); barlow.position.set(cx - 10, 104, bz + 22); grp.add(barlow);
+      for (let rx = bx + 32; rx <= bx + bw - 54; rx += 34) {
+        const rib = new T.Mesh(geos.cyl16, ironDark);
+        rib.rotation.z = Math.PI * 0.5; rib.scale.set(84, 4, 84); rib.position.set(rx, 104, bz + 22); grp.add(rib);
+      }
+      // Iconic Red/Blue London Underground Roundel
+      const rRing = new T.Mesh(geos.torus, getMat("#dc2626", { emissive: "#ef4444", ei: isNight ? 1.2 : 0.25 }));
+      rRing.scale.set(19, 19, 14); rRing.position.set(cx - 10, 74, frontZ + 2); grp.add(rRing);
+      addBox(grp, 28, 5.5, 4, cx - 10, 74, frontZ + 3, getMat("#1d4ed8", { emissive: "#2563eb", ei: 0.6 }), false, false);
+      addSign(grp, "ST PANCRAS INT'L", "#1d4ed8", "#ffffff", cx - 10, 106, frontZ + 2, 174, 18, helpers);
+
+    } else if (style === "berlin_hbf") {
+      // === BERLIN HAUPTBAHNHOF (2006 gmp Architekten — Crossing East-West Glass Barrel Vault + Twin 46m Horizontal Glass Office Bow-Bridges "Bügelbauten"!) ===
+      const steelM = getMat("#cbd5e1", { metal: 0.72, rough: 0.28 });
+      const glassB = getMat("#93c5fd", { rough: 0.08, metal: 0.72, op: 0.62, emissive: isNight ? "#38bdf8" : null, ei: isNight ? 0.42 : 0 });
+      const dbRed = getMat("#dc2626", { emissive: "#dc2626", ei: isNight ? 0.9 : 0.2 });
+      // Transparent Glazed Multi-Level Concourse Core
+      addBox(grp, bw - 12, 74, bd - 24, cx, 37, cz + 2, glassB, false, false);
+      // Primary East-West Soaring Curved Glass & Steel Barrel Vault
+      const ewVault = new T.Mesh(geos.cyl16, glassB);
+      ewVault.rotation.z = Math.PI * 0.5; ewVault.scale.set(78, bw + 6, 78); ewVault.position.set(cx, 74, cz + 2); grp.add(ewVault);
+      for (let rx = bx + 16; rx <= bx + bw - 16; rx += 34) {
+        const rib = new T.Mesh(geos.cyl16, steelM);
+        rib.rotation.z = Math.PI * 0.5; rib.scale.set(80, 3.8, 80); rib.position.set(rx, 74, cz + 2); grp.add(rib);
+      }
+      // Perpendicular North-South Glass Spine Vault
+      const nsVault = new T.Mesh(geos.cyl16, glassB);
+      nsVault.rotation.x = Math.PI * 0.5; nsVault.scale.set(66, bd + 8, 66); nsVault.position.set(cx, 72, cz + 2); grp.add(nsVault);
+      // Iconic Twin Towering 46m Horizontal Steel-and-Glass Office Bow-Bridges ("Bügelbauten") Spanning Over the Vault!
+      for (const oxB of [-46, 46]) {
+        addBox(grp, 16, 152, 24, cx + oxB, 76, bz + 26, steelM);
+        addBox(grp, 16, 152, 24, cx + oxB, 76, frontZ - 22, steelM);
+        addBox(grp, 18, 44, bd - 18, cx + oxB, 134, cz + 2, getMat("#e2e8f0", { metal: 0.62, rough: 0.22 }));
+        addBox(grp, 20, 34, bd - 24, cx + oxB, 134, cz + 2, winDark, false, false);
+      }
+      addBox(grp, 26, 22, 4, cx, 108, frontZ - 4, dbRed, false, false);
+      addSign(grp, "DB • BERLIN HBF", "#dc2626", "#ffffff", cx, 90, frontZ - 4, 174, 19, helpers);
+
+    } else if (style === "frankfurt_hbf") {
+      // === FRANKFURT HAUPTBAHNHOF (1888 Hermann Eggert Neo-Renaissance Sandstone Triumphal Arch + Bronze Atlas Globe Statue + 3 Parallel Iron-Glass Train Sheds!) ===
+      const ironDark = getMat("#1e293b", { metal: 0.78, rough: 0.34 });
+      const bronzeMat = getMat("#44403c", { metal: 0.82, rough: 0.32 });
+      addBox(grp, bw - 6, 94, bd - 28, cx, 47, cz + 6, sandMat);
+      addBox(grp, bw, 7, bd - 22, cx, 50, cz + 6, sandDark);
+      addBox(grp, bw, 8, bd - 20, cx, 94, cz + 6, creamMat);
+      // Central Monumental Neo-Renaissance Triumphal Arch + Pediment + Iconic Bronze Atlas Carrying the Celestial Globe!
+      addBox(grp, 114, 122, 34, cx, 61, frontZ - 14, creamMat);
+      addBox(grp, 56, 66, 5, cx, 33, frontZ + 2, warmHall, false, false);
+      const cArch = new T.Mesh(geos.halfArch, sandDark);
+      cArch.scale.set(62, 52, 7); cArch.position.set(cx, 66, frontZ + 3); grp.add(cArch);
+      const ped = new T.Mesh(geos.cone4, sandDark);
+      ped.scale.set(118, 22, 34); ped.position.set(cx, 133, frontZ - 14); grp.add(ped);
+      // Iconic Bronze Atlas Statue Holding the Globe on top of Frankfurt Hbf!
+      addCyl(grp, 4.5, 5.5, 16, cx, 149, frontZ - 12, bronzeMat, 8);
+      const atlasGlobe = new T.Mesh(geos.sphere, getMat("#d97706", { metal: 0.78, rough: 0.26 }));
+      atlasGlobe.scale.set(16, 16, 16); atlasGlobe.position.set(cx, 164, frontZ - 12); grp.add(atlasGlobe);
+      // Three Colossal Parallel Barrel-Vaulted Glass & Dark-Iron Train Sheds Rising Behind the Stone Front!
+      for (const vx of [-76, 0, 76]) {
+        const vlt = new T.Mesh(geos.cyl16, glassArch);
+        vlt.rotation.x = Math.PI * 0.5; vlt.scale.set(66, bd - 32, 66); vlt.position.set(cx + vx, 102, bz + 34); grp.add(vlt);
+        const fRib = new T.Mesh(geos.cyl16, ironDark);
+        fRib.rotation.x = Math.PI * 0.5; fRib.scale.set(68, 5, 68); fRib.position.set(cx + vx, 102, bz + 54); grp.add(fRib);
+      }
+      addSBBClock(grp, cx, 106, frontZ + 4, 11.5, isNight);
+      addSign(grp, "DB • FRANKFURT HBF", "#dc2626", "#ffffff", cx, 84, frontZ + 5, 186, 19, helpers);
+
+    } else if (style === "munich_hbf") {
+      // === MÜNCHEN HAUPTBAHNHOF (Broad Glazed Modernist Concourse + Horizontal Steel Portal Canopy + Blue München Hbf / DB / S / U Signage!) ===
+      const stoneM = getMat("#d6d3cd", { rough: 0.65 });
+      addBox(grp, bw - 8, 86, bd - 26, cx, 43, cz + 2, stoneM);
+      addBox(grp, bw - 18, 62, 6, cx, 36, frontZ - 10, glassArch, false, false);
+      for (let mx = bx + 26; mx <= bx + bw - 26; mx += 28) {
+        addBox(grp, 3.8, 66, 7, mx, 37, frontZ - 9, steelWhite, false, false);
+      }
+      // Sweeping cantilevered concourse roof canopy + multi-bay platform shed behind
+      addBox(grp, bw + 6, 8, 56, cx, 88, frontZ - 14, steelWhite);
+      for (const vx of [-68, 0, 68]) {
+        const vlt = new T.Mesh(geos.cyl16, glassArch);
+        vlt.rotation.x = Math.PI * 0.5; vlt.scale.set(58, bd - 34, 58); vlt.position.set(cx + vx, 92, bz + 28); grp.add(vlt);
+      }
+      addSBBClock(grp, cx - 78, 76, frontZ - 6, 9.5, isNight);
+      addSign(grp, "DB • MÜNCHEN HBF", "#1e3a8a", "#ffffff", cx + 10, 78, frontZ - 6, 178, 19, helpers);
+
+    } else if (style === "amsterdam_centraal") {
+      // === AMSTERDAM CENTRAAL (1889 Pierre Cuypers Dutch Neo-Renaissance Red-Brick & Sandstone Palace + Twin Symmetrical Clock/Wind-Vane Towers!) ===
+      const dutchBrick = getMat("#8f3228", { surface: "brick", rep: 3 });
+      const sandTrim = getMat("#e8dec8", { surface: "sandstone", rep: 2 });
+      const goldFin = getMat("#eab308", { metal: 0.8, rough: 0.25 });
+      addBox(grp, bw - 6, 88, bd - 24, cx, 44, cz + 2, dutchBrick);
+      for (const yB of [28, 58, 86]) addBox(grp, bw - 2, 5, bd - 20, cx, yB, cz + 2, sandTrim);
+      addBox(grp, bw - 14, 20, bd - 28, cx, 98, cz + 2, slateMat);
+      // Ornate Stepped Dutch Central Gable & Grand Portal
+      addBox(grp, 86, 108, 28, cx, 54, frontZ - 14, dutchBrick);
+      const gStep = new T.Mesh(geos.cone4, sandTrim);
+      gStep.scale.set(82, 34, 28); gStep.position.set(cx, 125, frontZ - 14); grp.add(gStep);
+      addBox(grp, 42, 46, 5, cx, 23, frontZ + 1, warmHall, false, false);
+      // Twin Symmetrical Dutch Renaissance Clock & Wind-Vane Towers flanking the central gable!
+      for (const [ti, tx] of [bx + 42, bx + bw - 42].entries()) {
+        addBox(grp, 40, 126, 40, tx, 63, frontZ - 22, dutchBrick);
+        addBox(grp, 44, 5, 44, tx, 94, frontZ - 22, sandTrim);
+        addBox(grp, 44, 6, 44, tx, 124, frontZ - 22, sandTrim);
+        const sp = new T.Mesh(geos.cone4, slateMat);
+        sp.scale.set(44, 48, 44); sp.position.set(tx, 150, frontZ - 22); grp.add(sp);
+        addCyl(grp, 1.2, 2, 16, tx, 180, frontZ - 22, goldFin, 6);
+        addSBBClock(grp, tx, 110, frontZ - 1, 10.5, isNight);
+      }
+      // Grand Iron-Glass Train Shed Vault behind
+      const aVault = new T.Mesh(geos.cyl16, glassArch);
+      aVault.rotation.z = Math.PI * 0.5; aVault.scale.set(66, bw - 36, 66); aVault.position.set(cx, 96, bz + 20); grp.add(aVault);
+      addSign(grp, "NS • AMSTERDAM CENTRAAL", "#1e3a8a", "#fde047", cx, 88, frontZ + 2, 192, 19, helpers);
+
+    } else if (style === "milano_centrale") {
+      // === MILANO CENTRALE (1931 Ulisse Stacchini Monumental Travertine Stone Palace — Colossal Towering Gallery Arches + 5 Sweeping Platform Vaults!) ===
+      const travMat = getMat("#e2dcd0", { surface: "limestone", rep: 2 });
+      const travDark = getMat("#bab1a0", { surface: "sandstone", rep: 2 });
+      const ironDark = getMat("#1e293b", { metal: 0.78, rough: 0.34 });
+      addBox(grp, bw - 4, 114, bd - 24, cx, 57, cz + 2, travMat);
+      addBox(grp, bw + 2, 10, bd - 18, cx, 114, cz + 2, travDark);
+      // Monumental Stepped Attic Crown with Sculpted Winged Relief Piers
+      addBox(grp, 134, 34, 30, cx, 134, frontZ - 14, travMat);
+      addBox(grp, 74, 20, 26, cx, 160, frontZ - 14, travDark);
+      // Three Colossal Monumental Carriage-Gallery Portal Arches + Giant Rusticated Piers!
+      for (const ax of [-72, 0, 72]) {
+        const aW = ax === 0 ? 48 : 38;
+        addBox(grp, aW, 74, 6, cx + ax, 37, frontZ - 8, warmHall, false, false);
+        const mArch = new T.Mesh(geos.halfArch, travDark);
+        mArch.scale.set(aW + 8, aW * 0.9, 8); mArch.position.set(cx + ax, 74, frontZ - 7); grp.add(mArch);
+      }
+      for (const px of [-106, -42, 42, 106]) {
+        addBox(grp, 16, 114, 12, cx + px, 57, frontZ - 6, travDark);
+      }
+      // Five Sweeping Steel-and-Glass Vaults over the Tracks Behind!
+      for (let i = -2; i <= 2; i++) {
+        const vx = cx + i * 44;
+        const rS = i === 0 ? 54 : 38;
+        const vlt = new T.Mesh(geos.cyl16, glassArch);
+        vlt.rotation.x = Math.PI * 0.5; vlt.scale.set(rS, bd - 32, rS); vlt.position.set(vx, 108, bz + 26); grp.add(vlt);
+        const rib = new T.Mesh(geos.cyl16, ironDark);
+        rib.rotation.x = Math.PI * 0.5; rib.scale.set(rS + 2, 4, rS + 2); rib.position.set(vx, 108, bz + 44); grp.add(rib);
+      }
+      addSBBClock(grp, cx, 134, frontZ + 2, 11.5, isNight);
+      addSign(grp, "MILANO CENTRALE FS", "#14532d", "#ffffff", cx, 106, frontZ + 2, 188, 19, helpers);
+
+    } else if (style === "roma_termini") {
+      // === ROMA TERMINI (1950 Montuori "The Dinosaur" — Iconic Sweeping Cantilevered Curved White Travertine Canopy + Continuous Glass Curtain Wall + Ancient Servian Wall!) ===
+      const travMat = getMat("#efe9dc", { surface: "limestone", rep: 2 });
+      const ruinBrick = getMat("#a16244", { surface: "brick", rep: 2 });
+      // Main Travertine Office Bar Behind
+      addBox(grp, bw - 8, 92, bd - 44, cx, 46, bz + 28, travMat);
+      for (let ry = 28; ry <= 78; ry += 16) {
+        addBox(grp, bw - 14, 7, 3, cx, ry, bz + 52, winDark, false, false);
+      }
+      // Iconic "Dinosaur" Sweeping Cantilevered Curved Canopy Projecting Boldly Over Piazza dei Cinquecento!
+      const dinoWave = addBox(grp, bw + 8, 12, 76, cx, 66, frontZ - 26, travMat);
+      dinoWave.rotation.x = 0.12;
+      const dinoLip = addBox(grp, bw + 10, 8, 28, cx, 58, frontZ + 12, travMat);
+      dinoLip.rotation.x = -0.18;
+      // Full-Width Continuous Modernist Glass Curtain Wall Under the Canopy!
+      addBox(grp, bw - 12, 54, 8, cx, 27, frontZ - 14, warmHall, false, false);
+      for (let mx = bx + 20; mx <= bx + bw - 20; mx += 26) {
+        addBox(grp, 2.8, 56, 10, mx, 28, frontZ - 13, steelWhite, false, false);
+      }
+      // Authentic Ancient 6th-Century BC Terracotta-Stone Servian Wall Remnant on the Forecourt!
+      addBox(grp, 58, 26, 14, bx + 44, 13, frontZ + 18, ruinBrick);
+      addSign(grp, "ROMA TERMINI • FS", "#dc2626", "#ffffff", cx, 78, frontZ + 6, 176, 19, helpers);
+
+    } else if (style === "madrid_atocha") {
+      // === MADRID ATOCHA (1892 Palacio Red-Brick & Wrought-Iron Arched Train Shed + Iconic Indoor Tropical Palm-Tree Greenhouse Atrium!) ===
+      const ironDark = getMat("#1e293b", { metal: 0.78, rough: 0.34 });
+      const palmLeaf = getMat("#15803d", { rough: 0.72 });
+      const palmTrunk = getMat("#78350f", { rough: 0.85 });
+      // Flanking Red-Brick & Cream-Stone Classic 19th-Century Towers
+      for (const tx of [bx + 34, bx + bw - 34]) {
+        addBox(grp, 56, 98, bd - 24, tx, 49, cz + 2, brickRed);
+        addBox(grp, 60, 6, bd - 20, tx, 54, cz + 2, creamMat);
+        addBox(grp, 60, 8, bd - 20, tx, 96, cz + 2, creamMat);
+        addBox(grp, 18, 28, 4, tx, 34, frontZ - 8.5, winDark, false, false);
+        addBox(grp, 18, 24, 4, tx, 72, frontZ - 8.5, winDark, false, false);
+      }
+      // Colossal Central Wrought-Iron & Glass Barrel-Vaulted Shed Framing the Sunlit Tropical Palm Garden!
+      const shed = new T.Mesh(geos.cyl16, glassArch);
+      shed.rotation.x = Math.PI * 0.5; shed.scale.set(138, bd - 18, 128); shed.position.set(cx, 54, cz + 2); grp.add(shed);
+      for (let rz = bz + 16; rz <= frontZ - 10; rz += 26) {
+        const rib = new T.Mesh(geos.cyl16, ironDark);
+        rib.rotation.x = Math.PI * 0.5; rib.scale.set(140, 4.2, 130); rib.position.set(cx, 54, rz); grp.add(rib);
+      }
+      // Iconic Lush Green Tropical Palm Tree Crowns Visibly Rising Inside Atocha's Glass Atrium!
+      for (const px of [-36, -12, 14, 38]) {
+        addCyl(grp, 2.5, 3.5, 42, cx + px, 21, frontZ - 20, palmTrunk, 6);
+        const crown = new T.Mesh(geos.sphere, palmLeaf);
+        crown.scale.set(24, 16, 24); crown.position.set(cx + px, 46, frontZ - 20); grp.add(crown);
+      }
+      addSBBClock(grp, cx, 114, frontZ - 6, 11, isNight);
+      addSign(grp, "MADRID ATOCHA • AVE", "#7e22ce", "#ffffff", cx, 92, frontZ - 6, 184, 19, helpers);
+
+    } else if (style === "lisboa_oriente") {
+      // === LISBOA GARE DO ORIENTE (1998 Santiago Calatrava — Sculptural Forest of Branching White-Steel Gothic Rib-Trees & Translucent Glass Lattice!) ===
+      const concBase = getMat("#e2e8f0", { rough: 0.62 });
+      const calaGlass = getMat("#e0f2fe", { rough: 0.10, metal: 0.45, op: 0.62, emissive: isNight ? "#38bdf8" : null, ei: isNight ? 0.55 : 0 });
+      addBox(grp, bw - 12, 34, bd - 24, cx, 17, cz + 2, concBase);
+      // Colonnade of Sculptural White-Steel Calatrava Palm/Gothic Rib-Trees!
+      for (let tx = bx + 38; tx <= bx + bw - 38; tx += 52) {
+        addCyl(grp, 3.2, 4.4, 72, tx, 52, frontZ - 24, steelWhite, 8);
+        addCyl(grp, 3.2, 4.4, 72, tx, 52, bz + 26, steelWhite, 8);
+        // 4 Branching Gothic Steel Ribs fanning out into diamond glass tree canopies!
+        for (const [dx, dz, rx, rz] of [[-16, 0, 0, 0.52], [16, 0, 0, -0.52], [0, -16, -0.52, 0], [0, 16, 0.52, 0]]) {
+          const br = addBox(grp, 3.2, 46, 3.2, tx + dx, 84, frontZ - 24 + dz, steelWhite, false, false);
+          br.rotation.set(rx, 0, rz);
+        }
+        const leafCap = new T.Mesh(geos.cone4, calaGlass);
+        leafCap.scale.set(58, 22, 58); leafCap.position.set(tx, 108, cz + 2); grp.add(leafCap);
+      }
+      addBox(grp, bw + 4, 4, bd - 10, cx, 98, cz + 2, calaGlass, false, false);
+      addSign(grp, "LISBOA ORIENTE • CP", "#0284c7", "#ffffff", cx, 42, frontZ - 6, 184, 19, helpers);
+
+    } else if (style === "wien_hbf") {
+      // === WIEN HAUPTBAHNHOF (2014 Theo Hotz — Iconic Folding Diamond-Faceted Rhombic Roof Canopy + Architectural Concrete & Glass Walls!) ===
+      const wConc = getMat("#94a3b8", { rough: 0.55 });
+      addBox(grp, bw - 12, 66, bd - 26, cx, 33, cz + 2, wConc);
+      addBox(grp, bw - 20, 48, bd - 18, cx, 30, cz + 4, glassArch, false, false);
+      // Signature Rhythmic Zig-Zag Folding Diamond-Shaped White & Glass Roof Canopies!
+      for (let dx = bx + 26; dx <= bx + bw - 26; dx += 44) {
+        const dFacet = new T.Mesh(geos.cone4, steelWhite);
+        dFacet.scale.set(52, 28, bd + 4); dFacet.position.set(dx, 82, cz + 4); grp.add(dFacet);
+      }
+      addBox(grp, bw + 6, 6, bd - 8, cx, 68, cz + 4, getMat("#dc2626", { emissive: "#ef4444", ei: isNight ? 0.8 : 0.15 }));
+      addSign(grp, "ÖBB • WIEN HBF", "#b91c1c", "#ffffff", cx, 56, frontZ - 4, 174, 19, helpers);
+
+    } else if (style === "helsinki_central") {
+      // === HELSINKI CENTRAL (1919 Eliel Saarinen Finnish Art Deco Pink-Granite Masterpiece — 4 Towering Lantern-Bearer Statues + Square Copper-Capped Clock Tower!) ===
+      const pinkGran = getMat("#c49a8e", { surface: "granite", rep: 2 });
+      const pinkDark = getMat("#9c7268", { surface: "granite", rep: 2 });
+      const globeLit = getMat("#fffbeb", { emissive: "#fde047", ei: isNight ? 2.6 : 0.75 });
+      addBox(grp, bw - 8, 92, bd - 24, cx, 46, cz + 2, pinkGran);
+      // Monumental Semicircular Finnish Art Deco Arch Portal!
+      addBox(grp, 74, 58, 6, cx - 12, 29, frontZ - 8, warmHall, false, false);
+      const hArch = new T.Mesh(geos.halfArch, pinkDark);
+      hArch.scale.set(82, 72, 9); hArch.position.set(cx - 12, 58, frontZ - 7); grp.add(hArch);
+      // Iconic 4 Granite Lantern-Bearer Statues (Lyhdynkantajat) Holding Glowing White Globes!
+      for (const lx of [-66, -48, 24, 42]) {
+        addBox(grp, 10, 44, 10, cx - 12 + lx, 34, frontZ - 3, pinkDark);
+        const orb = new T.Mesh(geos.sphere, globeLit);
+        orb.scale.set(9.5, 9.5, 9.5); orb.position.set(cx - 12 + lx, 48, frontZ + 3.5); grp.add(orb);
+      }
+      // Soaring 48.5m Square Pink-Granite Clock Tower with Green Oxidized Copper Dome!
+      const tx = bx + bw - 34;
+      addBox(grp, 38, 168, 38, tx, 84, frontZ - 24, pinkGran);
+      const cDom = new T.Mesh(geos.sphere, copperMat);
+      cDom.scale.set(38, 36, 38); cDom.position.set(tx, 178, frontZ - 24); grp.add(cDom);
+      addSBBClock(grp, tx, 146, frontZ - 4, 12, isNight);
+      addSign(grp, "VR • HELSINKI CENTRAL", "#15803d", "#ffffff", cx - 12, 104, frontZ - 5, 184, 19, helpers);
+
+    } else if (style === "copenhagen_h") {
+      // === KØBENHAVN H (1911 Heinrich Wenck National Romantic Danish Red-Brick Palace + Twin Stepped Gables & Green-Copper Pyramidal Clock Spire!) ===
+      const dkBrick = getMat("#99342a", { surface: "brick", rep: 3 });
+      addBox(grp, bw - 8, 86, bd - 24, cx, 43, cz + 2, dkBrick);
+      addBox(grp, bw - 12, 18, bd - 28, cx, 95, cz + 2, slateMat);
+      for (const gx of [-64, 64]) {
+        const gab = new T.Mesh(geos.cone4, dkBrick);
+        gab.scale.set(62, 34, 28); gab.position.set(cx + gx, 106, frontZ - 14); grp.add(gab);
+        addBox(grp, 28, 44, 5, cx + gx, 22, frontZ - 8, warmHall, false, false);
+      }
+      // Iconic Central Oxidized Green-Copper Clock Tower Spire!
+      addBox(grp, 42, 124, 42, cx, 62, frontZ - 20, dkBrick);
+      const spire = new T.Mesh(geos.cone4, copperMat);
+      spire.scale.set(44, 58, 44); spire.position.set(cx, 152, frontZ - 20); grp.add(spire);
+      addSBBClock(grp, cx, 108, frontZ + 2, 11.5, isNight);
+      addSign(grp, "DSB • KØBENHAVN H", "#b91c1c", "#ffffff", cx, 84, frontZ + 3, 174, 19, helpers);
+
+    } else if (style === "luxembourg_gare") {
+      // === LUXEMBOURG GARE (1913 Moselle Neo-Baroque Sandstone Palace + Tall Asymmetric Corner Belfry Clock Tower with Green-Copper Onion Spire!) ===
+      addBox(grp, bw - 8, 88, bd - 24, cx, 44, cz + 2, sandMat);
+      addBox(grp, bw - 14, 18, bd - 28, cx, 96, cz + 2, slateMat);
+      const cGab = new T.Mesh(geos.cone4, creamMat);
+      cGab.scale.set(78, 30, 26); cGab.position.set(cx - 12, 112, frontZ - 14); grp.add(cGab);
+      addBox(grp, 48, 48, 5, cx - 12, 24, frontZ - 8, warmHall, false, false);
+      // Iconic Corner Belfry Tower with Green-Copper Onion Lantern Dome
+      const tx = bx + bw - 34;
+      addBox(grp, 38, 148, 38, tx, 74, frontZ - 24, creamMat);
+      const onion = new T.Mesh(geos.sphere, copperMat);
+      onion.scale.set(34, 30, 34); onion.position.set(tx, 160, frontZ - 24); grp.add(onion);
+      const tip = new T.Mesh(geos.cone4, copperMat);
+      tip.scale.set(20, 36, 20); tip.position.set(tx, 186, frontZ - 24); grp.add(tip);
+      addSBBClock(grp, tx, 128, frontZ - 4, 11, isNight);
+      addSign(grp, "CFL • GARE LUXEMBOURG", "#991b1b", "#fde047", cx - 12, 86, frontZ - 5, 184, 19, helpers);
+
+    } else if (style === "intl_tokyo_jr") {
+      // === TOKYO STATION MARUNOUCHI (1914 Kingo Tatsuno — Authentic Red-Brick Palace with Crisp White-Granite "Tatsuno" Bands + Twin North & South Octagonal Slate-Copper Domes!) ===
+      const tokyoBrick = getMat("#a83b2e", { surface: "brick", rep: 3 });
+      addBox(grp, bw - 6, 90, bd - 22, cx, 45, cz + 4, tokyoBrick);
+      // Signature Tatsuno Horizontal White-Granite Stripes across the entire red-brick facade!
+      for (const yS of [22, 46, 68, 88]) {
+        addBox(grp, bw - 2, 4.5, bd - 18, cx, yS, cz + 4, creamMat);
+      }
+      addBox(grp, bw - 12, 14, bd - 26, cx, 97, cz + 4, slateMat);
+      // 3 Tiers of White-Trimmed Arched Windows + Central Imperial Pediment Pavilion
+      for (const wx of [-62, -38, 38, 62]) {
+        addBox(grp, 12, 18, 3.5, cx + wx, 34, frontZ - 6.5, winDark, false, false);
+        addBox(grp, 12, 18, 3.5, cx + wx, 58, frontZ - 6.5, winDark, false, false);
+      }
+      addBox(grp, 62, 108, 28, cx, 54, frontZ - 12, tokyoBrick);
+      const impPed = new T.Mesh(geos.cone4, creamMat);
+      impPed.scale.set(66, 20, 30); impPed.position.set(cx, 118, frontZ - 12); grp.add(impPed);
+      addBox(grp, 36, 44, 5, cx, 22, frontZ + 2, warmHall, false, false);
+      // Iconic Twin North & South Octagonal Slate-and-Copper Marunouchi Domes + Ornate Lantern Cupolas!
+      for (const dx of [bx + 36, bx + bw - 36]) {
+        addBox(grp, 56, 106, 56, dx, 53, cz + 4, tokyoBrick);
+        addBox(grp, 60, 5, 60, dx, 104, cz + 4, creamMat);
+        const dDome = new T.Mesh(geos.cyl, slateMat);
+        dDome.scale.set(54, 24, 54); dDome.position.set(dx, 118, cz + 4); grp.add(dDome);
+        const dCap = new T.Mesh(geos.cone, copperMat);
+        dCap.scale.set(56, 30, 56); dCap.position.set(dx, 144, cz + 4); grp.add(dCap);
+      }
+      addSign(grp, "JR 東京駅 TOKYO STA", "#15803d", "#ffffff", cx, 94, frontZ + 4, 186, 20, helpers);
+
+    } else if (style === "kyoto_station") {
+      // === KYOTO STATION (1997 Hiroshi Hara — Futuristic Steel-Lattice "Matrix" Grid & Stepped Grand Glass Canyon Atrium!) ===
+      const kSteel = getMat("#cbd5e1", { metal: 0.72, rough: 0.25 });
+      const kGlass = getMat("#93c5fd", { rough: 0.08, metal: 0.72, op: 0.65, emissive: isNight ? "#38bdf8" : null, ei: isNight ? 0.5 : 0 });
+      // Twin Flanking Sleek Glass Wings Framing the Dramatic Stepped Central Canyon!
+      addBox(grp, 74, 118, bd - 20, bx + 42, 59, cz + 2, kGlass);
+      addBox(grp, 74, 118, bd - 20, bx + bw - 42, 59, cz + 2, kGlass);
+      // Stepped Grand Illuminating Staircase ("Daikaidan") rising inside the central atrium!
+      for (let st = 0; st < 6; st++) {
+        addBox(grp, 102, 14, 14, cx, 7 + st * 14, frontZ - 12 - st * 14, getMat(st % 2 === 0 ? "#64748b" : "#38bdf8", { emissive: isNight ? "#0284c7" : null, ei: 0.45 }));
+      }
+      // Iconic Overhead Steel-Lattice "Matrix" Space-Frame Skyway Spanning Across Both Wings!
+      addBox(grp, bw + 4, 14, bd - 10, cx, 126, cz + 2, kGlass, false, false);
+      for (let mx = bx + 12; mx <= bx + bw - 12; mx += 26) {
+        addBox(grp, 3.5, 18, bd - 8, mx, 126, cz + 2, kSteel, false, false);
+      }
+      for (let mz = bz + 14; mz <= frontZ - 10; mz += 26) {
+        addBox(grp, bw + 4, 3.5, 3.5, cx, 126, mz, kSteel, false, false);
+      }
+      addSign(grp, "JR 京都駅 KYOTO STA", "#0284c7", "#ffffff", cx, 98, frontZ - 2, 186, 20, helpers);
+
+    } else if (style === "osaka_station" || style === "busan_station") {
+      // === OSAKA STATION CITY / BUSAN KTX (Colossal Sweeping Floating Sky-Vault Glass & Silver-Steel Canopy!) ===
+      const isBusan = style === "busan_station";
+      addBox(grp, bw - 16, 68, bd - 26, cx, 34, cz + 2, getMat("#e2e8f0", { metal: 0.52, rough: 0.28 }));
+      addBox(grp, bw - 24, 52, bd - 18, cx, 32, cz + 4, glassArch, false, false);
+      const skyRoof = addBox(grp, bw + 14, 10, bd + 4, cx, 94, cz + 4, steelWhite);
+      skyRoof.rotation.x = isBusan ? -0.14 : 0.10;
+      for (let sx = bx + 28; sx <= bx + bw - 28; sx += 52) {
+        addCyl(grp, 4, 4.5, 92, sx, 46, frontZ - 14, steelWhite, 8);
+      }
+      addSign(grp, isBusan ? "KTX 부산역 BUSAN STA" : "JR 大阪・新大阪 OSAKA", "#0284c7", "#ffffff", cx, 78, frontZ - 4, 192, 20, helpers);
+
+    } else if (style === "seoul_station") {
+      // === SEOUL STATION (1925 Culture Station Seoul 284 Red-Brick Byzantine Green-Copper Dome + Modern Glass KTX Terminal Behind!) ===
+      const sBrick = getMat("#a53d32", { surface: "brick", rep: 3 });
+      // Modern Sleek Blue-Glass KTX Terminal Hall Rising Behind
+      addBox(grp, bw - 6, 98, 56, cx, 49, bz + 32, glassArch);
+      addBox(grp, bw + 4, 8, 62, cx, 100, bz + 32, steelWhite);
+      // Iconic 1925 Red-Brick & White-Granite Front Heritage Station Crowned by Green-Copper Byzantine Dome!
+      addBox(grp, bw - 28, 74, 54, cx, 37, frontZ - 28, sBrick);
+      addBox(grp, bw - 22, 6, 58, cx, 42, frontZ - 28, creamMat);
+      addBox(grp, bw - 22, 6, 58, cx, 74, frontZ - 28, creamMat);
+      addBox(grp, 48, 42, 6, cx, 21, frontZ, warmHall, false, false);
+      // Signature Green-Copper Central Byzantine Dome + Twin Corner Cupolas
+      const sDome = new T.Mesh(geos.sphere, copperMat);
+      sDome.scale.set(66, 54, 62); sDome.position.set(cx, 96, frontZ - 28); grp.add(sDome);
+      addCyl(grp, 2, 3, 20, cx, 128, frontZ - 28, copperMat, 8);
+      for (const tx of [bx + 34, bx + bw - 34]) {
+        const cD = new T.Mesh(geos.sphere, copperMat);
+        cD.scale.set(26, 22, 26); cD.position.set(tx, 86, frontZ - 26); grp.add(cD);
+      }
+      addSign(grp, "KTX 서울역 SEOUL STA", "#0369a1", "#ffffff", cx, 66, frontZ + 2, 186, 19, helpers);
+
+    } else if (style === "beijing_station") {
+      // === BEIJING STATION / BEIJING WEST (1959 Chinese Imperial-Classical Palace — Double-Eaved Golden-Yellow Glazed Palace Roofs & Twin Square Clock Towers!) ===
+      const bjStone = getMat("#e8e0cf", { surface: "limestone", rep: 2 });
+      const impGold = getMat("#d97706", { surface: "clay_roof", rep: 2, metal: 0.25 });
+      const impRed = getMat("#b91c1c", { emissive: "#dc2626", ei: isNight ? 1.1 : 0.25 });
+      addBox(grp, bw - 6, 94, bd - 24, cx, 47, cz + 2, bjStone);
+      // Symmetrical Classical Pilaster Colonnade + Grand Central Portal
+      for (let px = bx + 28; px <= bx + bw - 28; px += 28) {
+        addBox(grp, 6, 86, 6, px, 45, frontZ - 8, creamMat);
+      }
+      addBox(grp, 68, 52, 6, cx, 26, frontZ - 7, warmHall, false, false);
+      // Iconic Double-Eaved Golden-Yellow Glazed Imperial Chinese Hip Roof (歇山顶)!
+      const r1 = new T.Mesh(geos.cone4, impGold);
+      r1.scale.set(bw + 4, 24, bd - 12); r1.position.set(cx, 104, cz + 2); grp.add(r1);
+      const r2 = new T.Mesh(geos.cone4, impGold);
+      r2.scale.set(bw * 0.62, 22, bd * 0.65); r2.position.set(cx, 122, cz + 2); grp.add(r2);
+      // Iconic Twin Symmetrical Square Chinese Clock Towers with Yellow Glazed Pavilion Roofs!
+      for (const tx of [bx + 42, bx + bw - 42]) {
+        addBox(grp, 38, 134, 38, tx, 67, frontZ - 22, bjStone);
+        const tRoof = new T.Mesh(geos.cone4, impGold);
+        tRoof.scale.set(48, 28, 48); tRoof.position.set(tx, 146, frontZ - 22); grp.add(tRoof);
+        addSBBClock(grp, tx, 114, frontZ - 2, 11, isNight);
+      }
+      addBox(grp, 128, 24, 5, cx, 104, frontZ - 5, impRed, false, false);
+      addSign(grp, (opts.hsrSign || "北京站 BEIJING STA").slice(0, 20), "#b91c1c", "#fde047", cx, 104, frontZ - 2, 174, 20, helpers);
+
+    } else if (style === "beijing_south_hsr" || style === "shanghai_south_ufo") {
+      // === BEIJING SOUTH HSR / SHANGHAI SOUTH STATION (Iconic Giant Circular/Oval Glass-Steel UFO Dome Terminal!) ===
+      const isBj = style === "beijing_south_hsr";
+      const ufoDom = new T.Mesh(geos.sphere, steelWhite);
+      ufoDom.scale.set(bw + 16, 76, bd + 8); ufoDom.position.set(cx, 62, cz + 2); grp.add(ufoDom);
+      const glassRing = new T.Mesh(geos.cyl16, glassArch);
+      glassRing.scale.set(bw - 6, 52, bd - 12); glassRing.position.set(cx, 28, cz + 2); grp.add(glassRing);
+      const capRing = new T.Mesh(geos.torus, getMat(isBj ? "#dc2626" : "#0284c7", { metal: 0.65 }));
+      capRing.rotation.x = Math.PI * 0.5; capRing.scale.set(bw * 0.55, bd * 0.52, 8); capRing.position.set(cx, 66, cz + 2); grp.add(capRing);
+      addSign(grp, isBj ? "北京南站 BEIJING SOUTH" : "上海南站 SHANGHAI SOUTH", isBj ? "#b91c1c" : "#0284c7", "#ffffff", cx, 92, frontZ - 4, 200, 21, helpers);
+
+    } else if (style === "hk_west_kowloon") {
+      // === HONG KONG WEST KOWLOON HSR (Aedas Swooping Parametric Wave-Shell Metallic Roof + Green Rooftop Sky-Garden!) ===
+      const waveSteel = getMat("#e2e8f0", { metal: 0.72, rough: 0.24 });
+      const skyGarden = getMat("#16a34a", { rough: 0.80 });
+      addBox(grp, bw - 14, 62, bd - 24, cx, 31, cz + 2, glassArch);
+      // Swooping Parametric Curved Roof Wave + Green Public Sky-Corridor Terraces
+      const wShell = new T.Mesh(geos.cyl16, waveSteel);
+      wShell.rotation.z = Math.PI * 0.5; wShell.scale.set(66, bw + 10, bd * 0.85); wShell.position.set(cx, 72, cz + 2); grp.add(wShell);
+      const wRoof = addBox(grp, bw + 6, 6, 56, cx, 88, cz - 4, skyGarden);
+      wRoof.rotation.x = 0.22;
+      for (let rx = bx + 20; rx <= bx + bw - 20; rx += 26) {
+        const rib = addBox(grp, 3.6, 78, 5, rx, 44, frontZ - 14, waveSteel, false, false);
+        rib.rotation.x = -0.26;
+      }
+      addSign(grp, "西九龍 WEST KOWLOON", "#b91c1c", "#ffffff", cx, 72, frontZ - 6, 192, 20, helpers);
+
+    } else if (style === "intl_nyc_grand") {
+      // === NYC GRAND CENTRAL TERMINAL (1913 Beaux-Arts Indiana Limestone — 3 Colossal 60ft Arched Windows, Paired Corinthian Columns & Tiffany Glass Clock Statuary Crown!) ===
+      const nyStone = getMat("#dfd5be", { surface: "limestone", rep: 2 });
+      const nyDark = getMat("#b8ac94", { surface: "sandstone", rep: 2 });
+      addBox(grp, bw - 6, 108, bd - 22, cx, 54, cz + 4, nyStone);
+      addBox(grp, bw + 2, 10, bd - 16, cx, 108, cz + 4, nyDark);
+      // Elevated Park Avenue Stone Viaduct Balustrade Across Front Plinth
+      addBox(grp, bw + 6, 18, 16, cx, 9, frontZ + 2, nyDark);
+      // 3 Colossal 60ft Recessed Arched Windows Framed by Paired Corinthian Limestone Columns!
+      for (const ax of [-70, 0, 70]) {
+        addBox(grp, 42, 68, 6, cx + ax, 52, frontZ - 6, warmHall, false, false);
+        const gArch = new T.Mesh(geos.halfArch, nyDark);
+        gArch.scale.set(46, 42, 8); gArch.position.set(cx + ax, 84, frontZ - 5); grp.add(gArch);
+      }
+      for (const px of [-98, -92, -40, -34, 34, 40, 92, 98]) {
+        addCyl(grp, 3.2, 3.6, 86, cx + px, 60, frontZ - 2, nyStone, 8);
+      }
+      // Iconic Tiffany Glass Clock + Jules-Félix Coutan "Transportation" Statuary Crown (Mercury, Hercules, Minerva) + American Eagle!
+      addBox(grp, 84, 28, 22, cx, 126, frontZ - 10, nyStone);
+      const stat = new T.Mesh(geos.cone4, nyDark);
+      stat.scale.set(78, 26, 22); stat.position.set(cx, 150, frontZ - 10); grp.add(stat);
+      addSBBClock(grp, cx, 128, frontZ + 2, 14.5, isNight);
+      addSign(grp, "GRAND CENTRAL TERMINAL", "#1e3a8a", "#fde047", cx, 108, frontZ + 4, 198, 19, helpers);
+
+    } else if (style === "toronto_union") {
+      // === TORONTO UNION STATION (1927 Beaux-Arts Bedford Limestone Temple — Colossal Colonnade of Massive Unadorned Tuscan Columns!) ===
+      const bedford = getMat("#ddd5c4", { surface: "limestone", rep: 2 });
+      addBox(grp, bw - 6, 94, bd - 24, cx, 47, cz + 2, bedford);
+      addBox(grp, bw + 2, 12, bd - 18, cx, 96, cz + 2, sandDark);
+      addBox(grp, bw - 34, 68, 12, cx, 36, frontZ - 14, warmHall, false, false);
+      // Iconic Front Street Row of Massive Unadorned Tuscan Limestone Columns!
+      for (let colX = bx + 30; colX <= bx + bw - 30; colX += 24) {
+        addCyl(grp, 4.4, 5.0, 76, colX, 42, frontZ - 4, bedford, 10);
+      }
+      addSign(grp, "UNION STATION • TORONTO", "#1e3a8a", "#fde047", cx, 96, frontZ - 2, 194, 19, helpers);
+
+    } else if (style === "vancouver_waterfront") {
+      // === VANCOUVER WATERFRONT CPR STATION (1914 Neoclassical Red-Brick & White-Limestone Ionic Portico + Classical Triangular Pediment!) ===
+      addBox(grp, bw - 10, 88, bd - 24, cx, 44, cz + 2, brickRed);
+      addBox(grp, bw - 4, 8, bd - 18, cx, 88, cz + 2, creamMat);
+      for (let colX = bx + 34; colX <= bx + bw - 34; colX += 28) {
+        addCyl(grp, 3.6, 4.0, 74, colX, 40, frontZ - 6, creamMat, 8);
+      }
+      const ped = new T.Mesh(geos.cone4, creamMat);
+      ped.scale.set(118, 26, 30); ped.position.set(cx, 104, frontZ - 12); grp.add(ped);
+      addSBBClock(grp, cx, 78, frontZ - 4, 10, isNight);
+      addSign(grp, "WATERFRONT • SKYTRAIN", "#0369a1", "#ffffff", cx, 90, frontZ - 2, 188, 19, helpers);
+
+    } else if (style === "sydney_central") {
+      // === SYDNEY CENTRAL STATION (1906 Edwardian Sydney Honey-Sandstone + 75m Clock Tower + Modern Sculpted White-Aluminum & Glass Northern Concourse Vault!) ===
+      const sydSand = getMat("#d8b98a", { surface: "sandstone", rep: 2 });
+      addBox(grp, bw - 10, 86, bd - 28, cx, 43, cz + 4, sydSand);
+      for (const ax of [-72, -32, 8, 48]) {
+        addBox(grp, 24, 44, 5, cx + ax, 22, frontZ - 8, warmHall, false, false);
+        const sArch = new T.Mesh(geos.halfArch, sandDark);
+        sArch.scale.set(28, 22, 6); sArch.position.set(cx + ax, 44, frontZ - 7); grp.add(sArch);
+      }
+      // Modern Sculpted Vaulted Northern Concourse Roof behind
+      const sVault = new T.Mesh(geos.cyl16, glassArch);
+      sVault.rotation.z = Math.PI * 0.5; sVault.scale.set(62, bw - 36, 62); sVault.position.set(cx - 12, 94, bz + 26); grp.add(sVault);
+      // Iconic 75m Sydney Central Square Sandstone Clock Tower + Oxidized Copper Cupola!
+      const tx = bx + bw - 36;
+      addBox(grp, 40, 174, 40, tx, 87, frontZ - 24, sydSand);
+      const cup = new T.Mesh(geos.sphere, copperMat);
+      cup.scale.set(36, 34, 36); cup.position.set(tx, 184, frontZ - 24); grp.add(cup);
+      addSBBClock(grp, tx, 148, frontZ - 3, 12.5, isNight);
+      addSign(grp, "SYDNEY CENTRAL • METRO", "#ea580c", "#ffffff", cx - 16, 78, frontZ - 5, 184, 19, helpers);
+
+    } else if (style === "dubai_metro") {
+      // === DUBAI METRO STATION (Iconic Futuristic Ribbed Champagne-Gold & Blue-Glass Seashell Capsule Pod!) ===
+      const goldShell = getMat("#d4a853", { metal: 0.76, rough: 0.24 });
+      const dGlass = getMat("#38bdf8", { rough: 0.08, metal: 0.78, op: 0.72, emissive: isNight ? "#0284c7" : null, ei: 0.65 });
+      const pod = new T.Mesh(geos.sphere, goldShell);
+      pod.scale.set(bw + 10, 88, bd - 10); pod.position.set(cx, 48, cz + 2); grp.add(pod);
+      const podGlass = new T.Mesh(geos.cyl16, dGlass);
+      podGlass.rotation.z = Math.PI * 0.5; podGlass.scale.set(56, bw - 14, 56); podGlass.position.set(cx, 46, frontZ - 14); grp.add(podGlass);
+      addSign(grp, "DUBAI METRO • RTA", "#b91c1c", "#fde047", cx, 86, frontZ - 6, 178, 19, helpers);
+
+    } else if (style === "singapore_mrt" || style === "barcelona_sants" || style === "honolulu_skyline" || style === "nordic_central" || style === "auckland_britomart") {
+      // === TAILORED REGIONAL LANDMARK STATIONS (Singapore Tropical MRT, Barcelona Sants, Honolulu Timber Skyline, Oslo/Stockholm Nordic Central, Auckland Britomart!) ===
+      if (style === "auckland_britomart" || style === "nordic_central") {
+        const wallM = style === "auckland_britomart" ? creamMat : getMat("#d6b588", { surface: "sandstone", rep: 2 });
+        addBox(grp, bw - 10, 88, bd - 24, cx, 44, cz + 2, wallM);
+        addBox(grp, bw - 16, 20, bd - 28, cx, 98, cz + 2, style === "auckland_britomart" ? copperMat : slateMat);
+        for (const ax of [-66, 0, 66]) addBox(grp, 36, 48, 5, cx + ax, 24, frontZ - 8, warmHall, false, false);
+        addSBBClock(grp, cx, 78, frontZ - 5, 11, isNight);
+        addSign(grp, lbl.slice(0, 22), "#0369a1", "#ffffff", cx, 112, frontZ - 5, 184, 19, helpers);
+      } else {
+        const roofC = style === "honolulu_skyline" ? getMat("#92400e", { rough: 0.65 }) : style === "singapore_mrt" ? getMat("#15803d", { rough: 0.55 }) : steelWhite;
+        addBox(grp, bw - 14, 66, bd - 24, cx, 33, cz + 2, getMat("#e2e8f0", { rough: 0.45 }));
+        addBox(grp, bw - 22, 48, bd - 18, cx, 30, cz + 4, glassArch, false, false);
+        addBox(grp, bw + 12, 10, bd - 4, cx, 74, cz + 4, roofC);
+        if (style === "singapore_mrt") {
+          for (const gx of [-78, 78]) addBox(grp, 24, 52, 8, cx + gx, 30, frontZ - 6, getMat("#16a34a", { rough: 0.78 }), false, false);
+        }
+        addSign(grp, lbl.slice(0, 22), style === "singapore_mrt" ? "#15803d" : "#0284c7", "#ffffff", cx, 88, frontZ - 3, 186, 19, helpers);
+      }
+
     } else if (style === "intl_shanghai_hub" || style === "intl_beijing_hub" || style === "intl_shanghai_hsr" || style === "intl_shanghai_maglev" || style === "intl_shanghai_metro" || style === "intl_beijing_subway" || style === "intl_cn_coach") {
-      // === MODERN CHINESE HIGH-SPEED RAIL / MAGLEV / METRO TERMINALS (Sweeping Silver Wing Canopy + Glowing Chinese Fascia!) ===
-      const isAncient = false;
+      // === MODERN CHINESE HIGH-SPEED RAIL / MAGLEV / METRO TERMINALS (Sweeping Cantilevered Silver Mega-Wing Roof + Structural V-Columns + Glowing Chinese HSR Fascia!) ===
       addBox(grp, bw - 16, 68, bd - 24, cx, 34, cz + 2, getMat("#cbd5e1", { metal: 0.45, rough: 0.35 }));
       addBox(grp, bw - 22, 52, bd - 18, cx, 32, cz + 4, glassArch, false, false);
+      for (let vx = bx + 36; vx <= bx + bw - 36; vx += 64) {
+        const vL = addBox(grp, 4, 66, 5, vx - 8, 36, frontZ - 8, steelWhite, false, false); vL.rotation.z = -0.22;
+        const vR = addBox(grp, 4, 66, 5, vx + 8, 36, frontZ - 8, steelWhite, false, false); vR.rotation.z = 0.22;
+      }
       const wing = new T.Mesh(geos.cyl16, steelWhite);
       wing.rotation.z = Math.PI * 0.5;
-      wing.scale.set(style === "intl_shanghai_maglev" ? 36 : 28, bw + 14, 118); wing.position.set(cx, 78, cz + 2); grp.add(wing);
+      wing.scale.set(style === "intl_shanghai_maglev" ? 36 : 28, bw + 18, 122); wing.position.set(cx, 78, cz + 2); grp.add(wing);
       const hsrCol = style === "intl_beijing_hub" || style === "intl_beijing_subway" ? "#b91c1c" : style === "intl_shanghai_maglev" ? "#0f766e" : "#0284c7";
-      addSign(grp, (opts.hsrSign || lbl).slice(0, 24), hsrCol, "#ffffff", cx, 94, frontZ - 2, 204, 21, helpers);
+      addSign(grp, (opts.hsrSign || lbl).slice(0, 24), hsrCol, "#ffffff", cx, 96, frontZ - 2, 206, 21, helpers);
 
     } else if (style === "intl_shanghai_ancient") {
       // === ANCIENT JIANGNAN WATER-TOWN TIMBER & WHITE-WALL GATEHOUSE (Zhujiajiao / Yu Garden) ===

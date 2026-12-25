@@ -1689,6 +1689,85 @@
   }
 
   window.ZCR = window.ZCR || {};
+  // Fast Analytic 3D Mountain Elevation Sampler matching buildRealisticMountain3D() — used for solid paraglider/player mountain collision & ridge lift!
+  function sampleMountainHeightAt(wxQuery, wzQuery, opts = {}) {
+    const wx = opts.wx || 0;
+    const wz = opts.wz || 0;
+    const baseY = opts.baseY || 0;
+    const baseW = Math.max(160, opts.baseW || 520);
+    const baseD = Math.max(120, opts.baseD || 420);
+    const peakH = Math.max(110, opts.peakH || 360);
+    const meshW = baseW * 1.28;
+    const meshD = baseD * 1.22;
+    const lx = wxQuery - wx;
+    const lz = wzQuery - wz;
+    const halfW = meshW * 0.5;
+    const halfD = meshD * 0.5;
+    if (Math.abs(lx) >= halfW || Math.abs(lz) >= halfD) return 0;
+
+    const style = String(opts.style || "alpine").toLowerCase();
+    const seed = Math.abs(Math.round(opts.seed || (wx * 0.37 + wz * 0.61 + peakH * 1.3))) | 1;
+    const isMatterhorn = style === "matterhorn";
+    const isJura = style === "jura" || style === "uetliberg";
+    const isBayHills = style === "bay_hills" || style === "mission_peak";
+    const isYan = style === "yan_mountain" || style === "great_wall";
+
+    const footSpan = Math.min(baseW, baseD) * 0.65 + Math.max(baseW, baseD) * 0.35;
+    const maxNaturalH = footSpan * (isMatterhorn ? 0.88 : isJura || isBayHills ? 0.44 : isYan ? 0.68 : 0.74);
+    const effPeakH = Math.max(95, Math.min(peakH, maxNaturalH));
+
+    const nx = lx / halfW;
+    const nz = lz / halfD;
+    const edgeDist = Math.max(Math.abs(nx), Math.abs(nz));
+    const borderFade = Math.max(0, Math.min(1, (0.98 - edgeDist) / 0.28));
+    if (borderFade <= 0.001) return 0;
+    const borderSmooth = borderFade * borderFade * (3 - 2 * borderFade);
+
+    const warpX = (fbm2D(nx * 2.2 + 4.1, nz * 2.2 + 1.7, seed, 3) - 0.5) * 0.34;
+    const warpZ = (fbm2D(nx * 2.2 - 2.3, nz * 2.2 + 5.9, seed + 17, 3) - 0.5) * 0.34;
+    const wxN = nx + warpX;
+    const wzN = nz + warpZ;
+
+    const lobes = isMatterhorn
+      ? [
+          { cx: 0.03, cz: -0.04, rx: 0.74, rz: 0.72, h: 1.00, sharp: 1.12 },
+          { cx: -0.34, cz: 0.14, rx: 0.54, rz: 0.50, h: 0.64, sharp: 0.96 },
+          { cx: 0.34, cz: 0.12, rx: 0.52, rz: 0.50, h: 0.58, sharp: 1.00 },
+          { cx: -0.06, cz: -0.30, rx: 0.52, rz: 0.46, h: 0.70, sharp: 1.05 }
+        ]
+      : [
+          { cx: ((seed % 5) - 2) * 0.05, cz: (((seed >> 2) % 5) - 2) * 0.04, rx: 0.78, rz: 0.74, h: 1.00, sharp: isJura || isBayHills ? 0.72 : 0.95 },
+          { cx: -0.36, cz: 0.10, rx: 0.58, rz: 0.56, h: 0.74, sharp: isJura || isBayHills ? 0.70 : 0.92 },
+          { cx: 0.35, cz: -0.08, rx: 0.56, rz: 0.56, h: 0.68, sharp: isJura || isBayHills ? 0.72 : 0.94 },
+          { cx: 0.06, cz: 0.30, rx: 0.54, rz: 0.48, h: 0.52, sharp: 0.85 }
+        ];
+
+    let baseElev = 0;
+    for (const lb of lobes) {
+      const dx = (wxN - lb.cx) / lb.rx;
+      const dz = (wzN - lb.cz) / lb.rz;
+      const d = Math.hypot(dx, dz);
+      if (d < 1.05) {
+        const t = Math.max(0, 1.0 - d / 1.05);
+        const profile = Math.pow(t, lb.sharp) * (0.58 + 0.42 * t);
+        baseElev = Math.max(baseElev, profile * lb.h);
+      }
+    }
+    if (baseElev <= 0.001) return 0;
+
+    const ridge = ridgedFbm2D(nx * 2.9 + 3.2, nz * 2.9 - 1.4, seed + 31, 5);
+    const fineCrag = ridgedFbm2D(nx * 6.8 - 1.1, nz * 6.8 + 2.8, seed + 89, 3);
+    const ang = Math.atan2(wzN, wxN);
+    const areteCount = isMatterhorn ? 4 : 5;
+    const arete = 0.5 + 0.5 * Math.cos(ang * areteCount + (seed % 7) * 0.6 + ridge * 1.4);
+
+    const ridgeAmp = isJura || isBayHills ? 0.24 : 0.42;
+    const modulated = baseElev * (1.0 - ridgeAmp + ridgeAmp * (ridge * 0.72 + arete * 0.28) + (fineCrag - 0.5) * 0.14);
+    // Account for buildRealisticMountain3D's peak re-normalization (~1.16x typical crest boost) so paragliders never clip rock ridges!
+    const yScaled = Math.min(effPeakH + 6, Math.max(0, modulated * borderSmooth * effPeakH * 1.18));
+    return yScaled > 1.5 ? baseY + yScaled : 0;
+  }
+
   window.ZCR.WebAAAModels = {
     createSculptedCarMesh3D,
     updateSculptedCarMesh3D,
@@ -1699,6 +1778,7 @@
     createSlashArcMesh3D,
     getSoftShadowMaterial,
     buildRealisticMountain3D,
+    sampleMountainHeightAt,
     buildCurvedHighwayRibbon3D
   };
 })();

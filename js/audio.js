@@ -1162,54 +1162,55 @@
       this.playTone(1567.98, 0.14, "sine", 0.025, null, 0);
       this.playTone(622.25, 0.30, "sine", 0.085, null, 0.22);
       if (!this.ensureContext() || !this.noiseBuffer) return;
-      const now = this.ctx.currentTime + 0.16;
+      const now = this.ctx.currentTime + 0.14;
 
-      // 2. Twin high-bypass turbofan spool-up whine (118Hz -> 540Hz)
+      // 2. Twin high-bypass turbofan TOGA spool-up whine (98Hz -> 590Hz -> climb 440Hz)
       const fanOsc = this.ctx.createOscillator();
       const fanFilter = this.ctx.createBiquadFilter();
       const fanGain = this.ctx.createGain();
       fanOsc.type = "sawtooth";
-      fanOsc.frequency.setValueAtTime(118, now);
-      fanOsc.frequency.exponentialRampToValueAtTime(540, now + 1.55);
-      fanOsc.frequency.exponentialRampToValueAtTime(420, now + 2.25);
+      fanOsc.frequency.setValueAtTime(98, now);
+      fanOsc.frequency.exponentialRampToValueAtTime(240, now + 0.42);
+      fanOsc.frequency.exponentialRampToValueAtTime(590, now + 1.85);
+      fanOsc.frequency.exponentialRampToValueAtTime(440, now + 2.85);
       fanFilter.type = "lowpass";
-      fanFilter.frequency.setValueAtTime(420, now);
-      fanFilter.frequency.exponentialRampToValueAtTime(1800, now + 1.45);
+      fanFilter.frequency.setValueAtTime(360, now);
+      fanFilter.frequency.exponentialRampToValueAtTime(2050, now + 1.75);
       fanGain.gain.setValueAtTime(0.004, now);
-      fanGain.gain.linearRampToValueAtTime(0.068, now + 0.95);
-      fanGain.gain.exponentialRampToValueAtTime(0.001, now + 2.30);
+      fanGain.gain.linearRampToValueAtTime(0.072, now + 1.05);
+      fanGain.gain.exponentialRampToValueAtTime(0.001, now + 2.90);
       fanOsc.connect(fanFilter);
       fanFilter.connect(fanGain);
       fanGain.connect(this.ctx.destination);
       fanOsc.start(now);
-      fanOsc.stop(now + 2.34);
+      fanOsc.stop(now + 2.94);
 
-      // 3. Harmonic turbine compressor buzz (240Hz -> 1080Hz)
-      this.playTone(240, 1.65, "triangle", 0.032, 1080, 0.22);
+      // 3. Harmonic turbine compressor buzz (220Hz -> 1140Hz)
+      this.playTone(220, 2.05, "triangle", 0.032, 1140, 0.22);
 
-      // 4. Sweeping jet exhaust thrust roar (looped noise buffer with swelling envelope)
+      // 4. Sweeping jet exhaust thrust roar (looped noise buffer with swelling Vr takeoff envelope)
       const roarSrc = this.ctx.createBufferSource();
       roarSrc.buffer = this.noiseBuffer;
       roarSrc.loop = true;
       const roarFilter = this.ctx.createBiquadFilter();
       roarFilter.type = "bandpass";
-      roarFilter.Q.value = 0.75;
-      roarFilter.frequency.setValueAtTime(280, now);
-      roarFilter.frequency.exponentialRampToValueAtTime(1450, now + 1.35);
-      roarFilter.frequency.exponentialRampToValueAtTime(640, now + 2.25);
+      roarFilter.Q.value = 0.72;
+      roarFilter.frequency.setValueAtTime(250, now);
+      roarFilter.frequency.exponentialRampToValueAtTime(1550, now + 1.65);
+      roarFilter.frequency.exponentialRampToValueAtTime(620, now + 2.85);
       const roarGain = this.ctx.createGain();
       roarGain.gain.setValueAtTime(0.006, now);
-      roarGain.gain.linearRampToValueAtTime(0.155, now + 1.05);
-      roarGain.gain.exponentialRampToValueAtTime(0.001, now + 2.30);
+      roarGain.gain.linearRampToValueAtTime(0.165, now + 1.25);
+      roarGain.gain.exponentialRampToValueAtTime(0.001, now + 2.90);
       roarSrc.connect(roarFilter);
       roarFilter.connect(roarGain);
       roarGain.connect(this.ctx.destination);
       roarSrc.start(now);
-      roarSrc.stop(now + 2.34);
+      roarSrc.stop(now + 2.94);
     }
 
     sfxPlaneLanding() {
-      // Final approach turbine glide-down -> smooth airframe descent whoosh!
+      // Final approach turbine glide-down + flaps/gear airflow whoosh bridging smoothly into flare!
       if (!this.ensureContext() || !this.noiseBuffer) return;
       const now = this.ctx.currentTime;
 
@@ -1217,19 +1218,19 @@
       const appFilter = this.ctx.createBiquadFilter();
       const appGain = this.ctx.createGain();
       appOsc.type = "triangle";
-      appOsc.frequency.setValueAtTime(420, now);
-      appOsc.frequency.exponentialRampToValueAtTime(145, now + 1.35);
+      appOsc.frequency.setValueAtTime(440, now);
+      appOsc.frequency.exponentialRampToValueAtTime(140, now + 1.72);
       appFilter.type = "lowpass";
-      appFilter.frequency.setValueAtTime(1100, now);
-      appFilter.frequency.exponentialRampToValueAtTime(360, now + 1.35);
+      appFilter.frequency.setValueAtTime(1180, now);
+      appFilter.frequency.exponentialRampToValueAtTime(340, now + 1.72);
       appGain.gain.setValueAtTime(0.01, now);
-      appGain.gain.linearRampToValueAtTime(0.055, now + 0.35);
-      appGain.gain.exponentialRampToValueAtTime(0.001, now + 1.40);
+      appGain.gain.linearRampToValueAtTime(0.058, now + 0.42);
+      appGain.gain.exponentialRampToValueAtTime(0.001, now + 1.78);
       appOsc.connect(appFilter);
       appFilter.connect(appGain);
       appGain.connect(this.ctx.destination);
       appOsc.start(now);
-      appOsc.stop(now + 1.44);
+      appOsc.stop(now + 1.82);
 
       const windSrc = this.ctx.createBufferSource();
       windSrc.buffer = this.noiseBuffer;
@@ -1237,24 +1238,25 @@
       const windFilter = this.ctx.createBiquadFilter();
       windFilter.type = "bandpass";
       windFilter.Q.value = 0.85;
-      windFilter.frequency.setValueAtTime(920, now);
-      windFilter.frequency.exponentialRampToValueAtTime(320, now + 1.35);
+      windFilter.frequency.setValueAtTime(960, now);
+      windFilter.frequency.exponentialRampToValueAtTime(300, now + 1.72);
       const windGain = this.ctx.createGain();
-      windGain.gain.setValueAtTime(0.015, now);
-      windGain.gain.linearRampToValueAtTime(0.095, now + 0.45);
-      windGain.gain.exponentialRampToValueAtTime(0.001, now + 1.40);
+      windGain.gain.setValueAtTime(0.014, now);
+      windGain.gain.linearRampToValueAtTime(0.098, now + 0.52);
+      windGain.gain.exponentialRampToValueAtTime(0.001, now + 1.78);
       windSrc.connect(windFilter);
       windFilter.connect(windGain);
       windGain.connect(this.ctx.destination);
       windSrc.start(now);
-      windSrc.stop(now + 1.44);
+      windSrc.stop(now + 1.82);
     }
 
     sfxPlaneTouchdown() {
-      // Wheel contact tire chirp + landing gear suspension thump + reverse-thrust rollout + arrival cabin chime!
-      this.playTone(2350, 0.085, "sine", 0.055, 1480, 0);
-      this.playTone(94, 0.16, "triangle", 0.13, 38, 0.01);
-      this.playNoise(0.11, 0.12, 2200, 0);
+      // Crisp twin main-gear rubber tire chirp + oleo strut compression thump + wing spoiler/reverse-thrust roar + warm arrival chime!
+      this.playTone(2550, 0.075, "sine", 0.062, 1520, 0);
+      this.playTone(2180, 0.065, "sine", 0.042, 1340, 0.045);
+      this.playTone(88, 0.18, "triangle", 0.145, 34, 0.01);
+      this.playNoise(0.12, 0.135, 2400, 0);
       if (this.ensureContext() && this.noiseBuffer) {
         const now = this.ctx.currentTime + 0.08;
         const revSrc = this.ctx.createBufferSource();
@@ -1262,22 +1264,22 @@
         revSrc.loop = true;
         const revFilter = this.ctx.createBiquadFilter();
         revFilter.type = "bandpass";
-        revFilter.Q.value = 0.65;
-        revFilter.frequency.setValueAtTime(680, now);
-        revFilter.frequency.exponentialRampToValueAtTime(195, now + 1.25);
+        revFilter.Q.value = 0.62;
+        revFilter.frequency.setValueAtTime(740, now);
+        revFilter.frequency.exponentialRampToValueAtTime(185, now + 1.48);
         const revGain = this.ctx.createGain();
-        revGain.gain.setValueAtTime(0.015, now);
-        revGain.gain.linearRampToValueAtTime(0.145, now + 0.22);
-        revGain.gain.exponentialRampToValueAtTime(0.001, now + 1.32);
+        revGain.gain.setValueAtTime(0.018, now);
+        revGain.gain.linearRampToValueAtTime(0.155, now + 0.24);
+        revGain.gain.exponentialRampToValueAtTime(0.001, now + 1.56);
         revSrc.connect(revFilter);
         revFilter.connect(revGain);
         revGain.connect(this.ctx.destination);
         revSrc.start(now);
-        revSrc.stop(now + 1.36);
+        revSrc.stop(now + 1.60);
       }
       // Warm arrival cabin chime ("Welcome to your destination!")
-      this.playTone(659.25, 0.18, "sine", 0.075, null, 0.92);
-      this.playTone(880.0, 0.28, "sine", 0.085, null, 1.12);
+      this.playTone(659.25, 0.18, "sine", 0.075, null, 1.12);
+      this.playTone(880.0, 0.28, "sine", 0.085, null, 1.32);
     }
 
     sfxJetTakeoff() {
@@ -2789,6 +2791,84 @@
       }
     }
 
+    // === CONTINUOUS AUTHENTIC RAILWAY RUNNING SOUNDSCAPE (BOGIE CLACK-CLACK, TRACTION INVERTER, RAILBED RUMBLE & BRAKE SQUEAL) ===
+    tickTrainRunning(speedFrac = 0, profile = "rail", opts = {}) {
+      if (this.muted) return;
+      const sf = Math.max(0, Math.min(1.4, speedFrac || 0));
+      if (sf < 0.04) return;
+      const now = performance.now();
+      const prof = String(profile || "rail");
+      const isMaglev = prof === "maglev";
+      const isHsr = prof === "hsr";
+      const isTram = prof === "tram";
+      const isUnderground = Boolean(opts.isUnderground);
+      const isAccel = Boolean(opts.isAccelerating);
+      const isBraking = Boolean(opts.isBraking);
+      const masterScale = opts.quietCruise ? 0.62 : 1.0;
+
+      // 1. Continuous steel-wheel-on-railbed rolling rumble + electric traction inverter hum (~115ms overlapping bed)
+      if (now - (this._lastTrainBedMs || 0) >= 115) {
+        this._lastTrainBedMs = now;
+        const rumbleCutoff = isMaglev
+          ? 340 + sf * 520
+          : isUnderground
+          ? 240 + sf * 380
+          : isHsr
+          ? 420 + sf * 740
+          : isTram
+          ? 360 + sf * 440
+          : 280 + sf * 500;
+        const rumbleVol = (isMaglev ? 0.022 : isUnderground ? 0.056 : isHsr ? 0.038 : isTram ? 0.028 : 0.044) * Math.min(1.15, 0.32 + sf * 0.75) * masterScale;
+        this.playNoise(0.155, rumbleVol, rumbleCutoff, 0);
+
+        // Iconic electric IGBT traction motor hum (Swiss SBB / Shinkansen / ICE / Metro / Maglev harmonic pitch!)
+        const baseMotorHz = isMaglev
+          ? 148 + sf * 260
+          : isHsr
+          ? 135 + sf * 245
+          : isTram
+          ? 175 + sf * 190
+          : 108 + sf * 195;
+        const motorVol = (isAccel ? 0.026 : isBraking ? 0.022 : 0.015) * Math.min(1.1, 0.35 + sf * 0.65) * masterScale;
+        const pitchEnd = isAccel ? baseMotorHz * 1.04 : isBraking ? baseMotorHz * 0.94 : baseMotorHz;
+        this.playTone(baseMotorHz, 0.145, isMaglev ? "sine" : "triangle", motorVol, pitchEnd, 0);
+        if (isMaglev || isHsr || isAccel) {
+          this.playTone(baseMotorHz * 1.5, 0.135, "sine", motorVol * 0.45, pitchEnd * 1.5, 0);
+        }
+      }
+
+      // 2. Rhythmic rail-joint bogie "clack-clack ... clack-clack" (front axle + rear axle of the bogie!)
+      // Skipped for Maglev (contactless levitation!), softer & longer-welded on HSR, punchy & unmistakable on SBB/Rail/Metro/Tram!
+      if (!isMaglev) {
+        const clackIntervalMs = isHsr
+          ? Math.max(255, 620 - sf * 310)
+          : isTram
+          ? Math.max(300, 740 - sf * 370)
+          : Math.max(235, 720 - sf * 410);
+        if (now - (this._lastTrainClackMs || 0) >= clackIntervalMs) {
+          this._lastTrainClackMs = now;
+          const axleDelaySec = Math.max(0.068, Math.min(0.135, 0.128 - sf * 0.048));
+          const clackVol = (isHsr ? 0.036 : isTram ? 0.044 : 0.064) * Math.min(1.15, 0.38 + sf * 0.68) * masterScale;
+          const clickCut = isTram ? 1350 : isHsr ? 1150 : 940;
+          const thudHz = isTram ? 128 : isUnderground ? 76 : 92;
+          // First axle impact ("ba-")
+          this.playNoise(0.032, clackVol, clickCut, 0);
+          this.playTone(thudHz, 0.048, "triangle", clackVol * 0.85, thudHz * 0.52, 0);
+          // Second bogie axle impact ("-dum!")
+          this.playNoise(0.036, clackVol * 0.92, clickCut * 1.12, axleDelaySec);
+          this.playTone(thudHz * 1.08, 0.052, "triangle", clackVol * 0.78, thudHz * 0.56, axleDelaySec);
+        }
+      }
+
+      // 3. Soft metallic station braking flange whisper + regenerative brake hiss when slowing down!
+      if (isBraking && sf > 0.08 && now - (this._lastTrainBrakeMs || 0) >= 165) {
+        this._lastTrainBrakeMs = now;
+        const brkVol = Math.min(0.032, 0.012 + sf * 0.020) * masterScale;
+        this.playTone(1720 + sf * 420, 0.15, "sine", brkVol * 0.48, 1380 + sf * 280, 0);
+        this.playNoise(0.14, brkVol * 0.95, 2900, 0);
+      }
+    }
+
     // === COUNTER-STRIKE TACTICAL FIREARM & BALLISTICS WEB-AUDIO SUITE ===
     sfxGunshot(weaponId = "ak47") {
       if (this.muted) return;
@@ -2860,6 +2940,24 @@
       this.playTone(84, 0.42, "sawtooth", 0.24, 22, 0);
       this.playNoise(0.45, 0.24, 900, 0);
       this.playNoise(0.28, 0.14, 3400, 0.04);
+    }
+
+    sfxConfirm() {
+      if (this.muted) return;
+      this.playTone(660, 0.06, "triangle", 0.09, 880, 0);
+      this.playTone(990, 0.08, "triangle", 0.09, 1320, 0.045);
+    }
+
+    sfxHelicopter() {
+      if (this.muted) return;
+      for (let i = 0; i < 4; i++) {
+        this.playNoise(0.055, 0.075, 420, i * 0.08);
+      }
+    }
+
+    sfxWind() {
+      if (this.muted) return;
+      this.playNoise(0.26, 0.07, 1100, 0);
     }
   }
 

@@ -220,11 +220,570 @@
   const poolCivCars = [];
   const poolTrams = [];
   const poolRunwayPlanes = [];
+  const poolPlaneSmoke = [];
+  let playerFlightPlane3D = null;
+  let playerFlightShadow3D = null;
+  let lastFlightSmokeTick = 0;
   const poolWaterBoats = [];
   const poolBillboards = [];
   const poolRiggedActors = [];
   const poolWeatherDrops = [];
   const poolProps = [];
+  const banknoteMatCache = new Map();
+  const banknoteEdgeMatCache = new Map();
+
+  // Cached High-Res Authentic Real-World Banknote Renderer for ALL 16 Currencies (27 Countries)!
+  // Faithful layouts: Vertical 9th-Series Swiss Francs (globe + hand motif + Swiss cross), Europa-Series Euros (EU stars + architectural arches + Europe map),
+  // US Federal Reserve Notes (oval portrait + Federal/Treasury seals + $100 blue 3D ribbon), 5th-Series Chinese RMB (中国人民银行 + floral & portrait motifs),
+  // 2024 Japanese Yen (日本銀行券 + red seal + portrait + Hokusai/blossom), UK/AU/NZ/CA/SG/AE Polymer Notes (clear foil windows!), Korean Won, HKD, and Nordic Bridge/Pixel-Wave notes!
+  function getBanknoteFaceMaterial(cn) {
+    const T = window.THREE;
+    const cur = (cn && cn.currencyCode) || "CHF";
+    const denom = (cn && cn.denom) || Math.max(10, Math.round((cn && cn.value) || 10));
+    const bg = (cn && cn.bg) || "#eab308";
+    const border = (cn && cn.border) || "#fef9c3";
+    const ink = (cn && cn.ink) || "#111827";
+    const accent = (cn && cn.accent) || "#a16207";
+    const tag = (cn && cn.tag) || cur;
+    const key = `real_v2_${cur}_${denom}_${bg}`;
+    if (banknoteMatCache.has(key)) return banknoteMatCache.get(key);
+
+    const isVerticalChf = cur === "CHF";
+    const W = isVerticalChf ? 224 : 384;
+    const H = isVerticalChf ? 384 : 192;
+    const cv = document.createElement("canvas");
+    cv.width = W;
+    cv.height = H;
+    const g = cv.getContext("2d");
+
+    // Reusable miniature engraved portrait bust (used cleanly on USD, CNY, JPY, GBP, KRW, SGD, SEK, ISK)
+    const drawPortraitOval = (cx, cy, rx, ry, frameCol, coatCol, paperCol) => {
+      g.save();
+      g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      g.fillStyle = paperCol; g.fill();
+      g.strokeStyle = frameCol; g.lineWidth = 3.2; g.stroke();
+      g.clip();
+      // Fine intaglio background cross-hatching
+      g.strokeStyle = frameCol; g.globalAlpha = 0.22; g.lineWidth = 1.2;
+      for (let ly = cy - ry; ly <= cy + ry; ly += 4.5) {
+        g.beginPath(); g.moveTo(cx - rx, ly); g.lineTo(cx + rx, ly); g.stroke();
+      }
+      g.globalAlpha = 0.85;
+      // Shoulders / Formal Coat
+      g.fillStyle = coatCol;
+      g.beginPath(); g.ellipse(cx, cy + ry * 0.85, rx * 0.78, ry * 0.56, 0, 0, Math.PI * 2); g.fill();
+      // Collar / Cravat highlight
+      g.fillStyle = paperCol;
+      g.beginPath(); g.moveTo(cx - rx * 0.18, cy + ry * 0.28); g.lineTo(cx, cy + ry * 0.65); g.lineTo(cx + rx * 0.18, cy + ry * 0.28); g.closePath(); g.fill();
+      // Engraved Head & Hair
+      g.fillStyle = coatCol;
+      g.beginPath(); g.ellipse(cx, cy - ry * 0.14, rx * 0.34, ry * 0.36, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = paperCol; g.globalAlpha = 0.42;
+      g.beginPath(); g.ellipse(cx - rx * 0.04, cy - ry * 0.10, rx * 0.24, ry * 0.27, 0, 0, Math.PI * 2); g.fill();
+      g.restore();
+    };
+
+    // Reusable guilloché wave lines
+    const drawGuillocheWaves = (x0, y0, rw, rh, col, alpha = 0.26) => {
+      g.save();
+      g.strokeStyle = col; g.globalAlpha = alpha; g.lineWidth = 1.6;
+      for (let k = 0; k < 5; k++) {
+        g.beginPath();
+        for (let sx = 0; sx <= rw; sx += 8) {
+          const sy = y0 + rh * 0.5 + Math.sin(sx * 0.055 + k * 0.9) * (rh * 0.28) + (k - 2) * 5;
+          if (sx === 0) g.moveTo(x0 + sx, sy); else g.lineTo(x0 + sx, sy);
+        }
+        g.stroke();
+      }
+      g.restore();
+    };
+
+    const numStr = String(denom);
+
+    if (isVerticalChf) {
+      // =========================================================================
+      // 🇨🇭 AUTHENTIC 9TH-SERIES SWISS FRANC BANKNOTES (VERTICAL LAYOUT!)
+      // 10 Yellow (Time/Baton), 20 Red (Light/Prism), 50 Green (Wind/Dandelion),
+      // 100 Blue (Water/Hands), 200 Brown (Matter/CERN), 1000 Purple (Language/Handshake)
+      // =========================================================================
+      const chfThemes = {
+        10:   { p1: "#fef08a", p2: "#facc15", p3: "#eab308", deep: "#854d0e", ink: "#1c1917", globe: "#fde047", sub: "ZEIT • TEMPS" },
+        20:   { p1: "#fecaca", p2: "#f87171", p3: "#dc2626", deep: "#7f1d1d", ink: "#ffffff", globe: "#fca5a5", sub: "LICHT • LUMIÈRE" },
+        50:   { p1: "#bbf7d0", p2: "#4ade80", p3: "#16a34a", deep: "#14532d", ink: "#ffffff", globe: "#86efac", sub: "WIND • VENT" },
+        100:  { p1: "#bae6fd", p2: "#38bdf8", p3: "#0284c7", deep: "#0c4a6e", ink: "#ffffff", globe: "#7dd3fc", sub: "WASSER • EAU" },
+        200:  { p1: "#fde68a", p2: "#d97706", p3: "#b45309", deep: "#78350f", ink: "#ffffff", globe: "#fcd34d", sub: "MATERIE • MATIÈRE" },
+        1000: { p1: "#e9d5ff", p2: "#c084fc", p3: "#9333ea", deep: "#581c87", ink: "#ffffff", globe: "#d8b4fe", sub: "SPRACHE • LANGAGE" }
+      };
+      const th = chfThemes[denom] || chfThemes[10];
+
+      // Cotton-polymer composite paper margin + multi-band vertical gradient
+      g.fillStyle = "#f8fafc"; g.fillRect(0, 0, W, H);
+      const grad = g.createLinearGradient(0, 8, W, H - 8);
+      grad.addColorStop(0, th.p1);
+      grad.addColorStop(0.38, th.p2);
+      grad.addColorStop(1, th.p3);
+      g.fillStyle = grad; g.fillRect(8, 8, W - 16, H - 16);
+
+      // Left vertical security foil strip (metallic Swiss silver-hologram with micro map)
+      const strip = g.createLinearGradient(14, 12, 38, H - 12);
+      strip.addColorStop(0, "rgba(255,255,255,0.45)");
+      strip.addColorStop(0.5, "rgba(224,242,254,0.88)");
+      strip.addColorStop(1, "rgba(255,255,255,0.35)");
+      g.fillStyle = strip; g.fillRect(16, 12, 18, H - 24);
+      g.strokeStyle = th.deep; g.globalAlpha = 0.25; g.lineWidth = 1;
+      for (let sy = 24; sy < H - 20; sy += 16) { g.strokeRect(18, sy, 14, 10); }
+      g.globalAlpha = 1.0;
+
+      // Iconic SNB Shimmering Globe (Weltkugel) right-center with latitude/longitude arcs!
+      const gx = 148, gy = 188, gr = 56;
+      g.save();
+      const gGrad = g.createRadialGradient(gx - 14, gy - 14, 8, gx, gy, gr);
+      gGrad.addColorStop(0, "#ffffff");
+      gGrad.addColorStop(0.45, th.globe);
+      gGrad.addColorStop(1, th.deep);
+      g.fillStyle = gGrad;
+      g.beginPath(); g.arc(gx, gy, gr, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "rgba(255,255,255,0.68)"; g.lineWidth = 1.4;
+      for (const rScale of [0.32, 0.64, 0.92]) {
+        g.beginPath(); g.ellipse(gx, gy, gr * rScale, gr, 0, 0, Math.PI * 2); g.stroke();
+      }
+      for (let lat = -36; lat <= 36; lat += 18) {
+        const hw = Math.sqrt(Math.max(0, gr * gr - lat * lat));
+        g.beginPath(); g.moveTo(gx - hw, gy + lat); g.lineTo(gx + hw, gy + lat); g.stroke();
+      }
+      g.restore();
+
+      // Authentic Denomination-Specific 9th-Series Central Motif (Lower-Left Hand & Theme Object!)
+      g.save();
+      if (denom === 10) {
+        // Conducting baton + golden precision clockwork gears
+        g.strokeStyle = "#78350f"; g.lineWidth = 5;
+        g.beginPath(); g.moveTo(46, 308); g.lineTo(132, 232); g.stroke();
+        g.strokeStyle = "#ffffff"; g.lineWidth = 3;
+        g.beginPath(); g.arc(82, 286, 26, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.arc(82, 286, 12, 0, Math.PI * 2); g.stroke();
+      } else if (denom === 20) {
+        // Glass prism splitting light rays into rainbow spectrum
+        g.fillStyle = "rgba(255,255,255,0.75)";
+        g.beginPath(); g.moveTo(86, 238); g.lineTo(50, 304); g.lineTo(122, 304); g.closePath(); g.fill();
+        const cols = ["#fef08a", "#4ade80", "#38bdf8", "#a855f7"];
+        cols.forEach((rc, ri) => {
+          g.strokeStyle = rc; g.lineWidth = 3.5;
+          g.beginPath(); g.moveTo(106, 270 + ri * 4); g.lineTo(205, 250 + ri * 14); g.stroke();
+        });
+      } else if (denom === 50) {
+        // Iconic Green 50 CHF Dandelion & floating wind seeds!
+        g.strokeStyle = "#ecfccb"; g.lineWidth = 3;
+        g.beginPath(); g.moveTo(82, 336); g.lineTo(94, 270); g.stroke();
+        g.fillStyle = "#ffffff";
+        g.beginPath(); g.arc(94, 266, 24, 0, Math.PI * 2); g.fill();
+        for (let a = 0; a < 12; a++) {
+          const ang = (a / 12) * Math.PI * 2;
+          g.strokeStyle = "#14532d"; g.lineWidth = 1.6;
+          g.beginPath(); g.moveTo(94, 266); g.lineTo(94 + Math.cos(ang) * 26, 266 + Math.sin(ang) * 26); g.stroke();
+        }
+      } else if (denom === 100) {
+        // Cupped hands with glowing alpine water currents
+        g.strokeStyle = "#e0f2fe"; g.lineWidth = 4;
+        for (let wy = 248; wy <= 308; wy += 15) {
+          g.beginPath();
+          g.moveTo(44, wy); g.quadraticCurveTo(96, wy - 12, 148, wy); g.quadraticCurveTo(180, wy + 10, 206, wy - 4);
+          g.stroke();
+        }
+      } else if (denom === 200) {
+        // Right-hand 3D coordinate vectors + CERN LHC particle collision tracks!
+        g.strokeStyle = "#fef3c7"; g.lineWidth = 3.5;
+        g.beginPath(); g.moveTo(88, 282); g.lineTo(88, 224); g.moveTo(88, 282); g.lineTo(150, 282); g.moveTo(88, 282); g.lineTo(52, 316); g.stroke();
+        g.strokeStyle = "#fde68a"; g.lineWidth = 2;
+        for (let k = 0; k < 6; k++) {
+          g.beginPath(); g.arc(140, 282, 16 + k * 7, -0.8, 0.9); g.stroke();
+        }
+      } else {
+        // Iconic Purple 1000 CHF Handshake & concentric speech waves
+        g.strokeStyle = "#f5d0fe"; g.lineWidth = 3.2;
+        for (let r = 18; r <= 54; r += 12) {
+          g.beginPath(); g.arc(104, 276, r, 0, Math.PI * 2); g.stroke();
+        }
+        g.fillStyle = "#ffffff"; g.fillRect(66, 268, 76, 16);
+      }
+      g.restore();
+
+      // Official Crisp Swiss Cross Emblem (top-left beside foil!)
+      g.fillStyle = "#dc2626"; g.fillRect(46, 22, 36, 36);
+      g.fillStyle = "#ffffff";
+      g.fillRect(60, 28, 8, 24);
+      g.fillRect(52, 36, 24, 8);
+
+      // Official SNB Header & Denomination Typography (Top-Right Bold + Bottom-Center Bold!)
+      g.fillStyle = th.ink;
+      g.font = "800 10px system-ui, sans-serif"; g.textAlign = "left";
+      g.fillText("SCHWEIZERISCHE", 90, 32);
+      g.fillText("NATIONALBANK", 90, 44);
+      g.font = "700 9px system-ui, sans-serif"; g.globalAlpha = 0.85;
+      g.fillText(th.sub, 90, 56);
+      g.globalAlpha = 1.0;
+
+      const chfBig = numStr.length >= 4 ? 54 : numStr.length === 3 ? 66 : 78;
+      g.font = `900 ${chfBig}px system-ui, -apple-system, sans-serif`;
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillStyle = "rgba(0,0,0,0.24)"; g.fillText(numStr, 124, 114);
+      g.fillStyle = th.ink; g.fillText(numStr, 122, 111);
+
+      // Bottom SNB large denomination bar + CHF label
+      g.fillStyle = th.deep; g.fillRect(42, 326, 168, 44);
+      g.fillStyle = "#ffffff";
+      g.font = `900 ${numStr.length >= 4 ? 28 : 34}px system-ui, sans-serif`;
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(`CHF ${numStr}`, 126, 349);
+    } else if (cur === "EUR") {
+      // =========================================================================
+      // 🇪🇺 AUTHENTIC EUROPA-SERIES EURO BANKNOTES (€5 / €10 / €20 / €50 / €100 / €200 / €500)
+      // =========================================================================
+      const eurMap = {
+        5:   { p1: "#e2e8f0", p2: "#94a3b8", deep: "#334155", arch: "roman" },
+        10:  { p1: "#fecaca", p2: "#ef4444", deep: "#991b1b", arch: "romanesque" },
+        20:  { p1: "#bae6fd", p2: "#0284c7", deep: "#0c4a6e", arch: "gothic" },
+        50:  { p1: "#fed7aa", p2: "#ea580c", deep: "#9a3412", arch: "renaissance" },
+        100: { p1: "#bbf7d0", p2: "#16a34a", deep: "#14532d", arch: "baroque" },
+        200: { p1: "#fef08a", p2: "#eab308", deep: "#854d0e", arch: "artnouveau" },
+        500: { p1: "#e9d5ff", p2: "#9333ea", deep: "#581c87", arch: "modern" }
+      };
+      const em = eurMap[denom] || eurMap[20];
+      g.fillStyle = "#f8fafc"; g.fillRect(0, 0, W, H);
+      const gr = g.createLinearGradient(0, 0, W, H);
+      gr.addColorStop(0, em.p1); gr.addColorStop(0.55, em.p2); gr.addColorStop(1, em.p1);
+      g.fillStyle = gr; g.fillRect(7, 7, W - 14, H - 14);
+      drawGuillocheWaves(10, 12, W - 20, H - 24, em.deep, 0.22);
+
+      // EU Flag (Blue Rectangle + 12 Gold Stars Ring, Top-Left!)
+      g.fillStyle = "#1d4ed8"; g.fillRect(16, 16, 56, 36);
+      g.fillStyle = "#facc15";
+      for (let s = 0; s < 12; s++) {
+        const a = (s / 12) * Math.PI * 2;
+        g.beginPath(); g.arc(44 + Math.cos(a) * 11, 34 + Math.sin(a) * 11, 1.8, 0, Math.PI * 2); g.fill();
+      }
+      g.fillStyle = em.deep; g.font = "800 9px system-ui, sans-serif"; g.textAlign = "left";
+      g.fillText("BCE ECB ЕЦБ EZB EKP", 78, 26);
+
+      // Iconic Architectural Portal / Archway Center-Right!
+      const ax = 216, ay = 166;
+      g.save();
+      g.fillStyle = "rgba(255,255,255,0.45)"; g.strokeStyle = em.deep; g.lineWidth = 4;
+      g.fillRect(ax - 54, 48, 108, 118); g.strokeRect(ax - 54, 48, 108, 118);
+      g.fillStyle = em.p1;
+      g.beginPath();
+      if (em.arch === "gothic") {
+        g.moveTo(ax - 34, ay); g.lineTo(ax - 34, 104); g.quadraticCurveTo(ax - 32, 64, ax, 56);
+        g.quadraticCurveTo(ax + 32, 64, ax + 34, 104); g.lineTo(ax + 34, ay);
+      } else {
+        g.moveTo(ax - 36, ay); g.lineTo(ax - 36, 106); g.arc(ax, 106, 36, Math.PI, 0, false); g.lineTo(ax + 36, ay);
+      }
+      g.closePath(); g.fill(); g.stroke();
+      // Pillars
+      g.fillStyle = em.deep; g.fillRect(ax - 48, 56, 8, 108); g.fillRect(ax + 40, 56, 8, 108);
+      g.restore();
+
+      // Right-Side Silver Holographic Europa Stripe
+      const hs = g.createLinearGradient(310, 8, 340, H - 8);
+      hs.addColorStop(0, "rgba(255,255,255,0.4)"); hs.addColorStop(0.5, "rgba(224,242,254,0.9)"); hs.addColorStop(1, "rgba(186,230,253,0.45)");
+      g.fillStyle = hs; g.fillRect(312, 8, 28, H - 16);
+
+      // Emerald-Green Shimmering Bottom-Left Denomination + Bold Top-Right Numeral + EURO / ΕΥΡΩ
+      g.font = `900 ${numStr.length >= 3 ? 56 : 64}px system-ui, sans-serif`;
+      g.textAlign = "left"; g.textBaseline = "middle";
+      const emG = g.createLinearGradient(18, 118, 130, 172);
+      emG.addColorStop(0, "#047857"); emG.addColorStop(0.5, "#10b981"); emG.addColorStop(1, "#0284c7");
+      g.fillStyle = "rgba(255,255,255,0.75)"; g.fillText(numStr, 21, 146);
+      g.fillStyle = emG; g.fillText(numStr, 18, 144);
+
+      g.font = "900 18px system-ui, sans-serif"; g.fillStyle = em.deep;
+      g.fillText("EURO  ΕΥΡΩ", 18, 100);
+      g.textAlign = "right"; g.font = `900 ${numStr.length >= 3 ? 34 : 40}px system-ui, sans-serif`;
+      g.fillStyle = "#ffffff"; g.fillText(`€${numStr}`, W - 16, 40);
+      g.fillStyle = em.deep; g.fillText(`€${numStr}`, W - 18, 38);
+    } else if (cur === "USD") {
+      // =========================================================================
+      // 🇺🇸 AUTHENTIC US FEDERAL RESERVE BANKNOTE ($1 / $5 / $10 / $20 / $50 / $100)
+      // =========================================================================
+      const tint = denom === 100 ? "#e6efe8" : denom === 50 ? "#f2ece4" : denom === 20 ? "#e8efe3" : denom === 10 ? "#f4eedc" : denom === 5 ? "#ece9f0" : "#eaf0e5";
+      g.fillStyle = "#f4f6ef"; g.fillRect(0, 0, W, H);
+      g.fillStyle = tint; g.fillRect(8, 8, W - 16, H - 16);
+      // Ornate Classic Engraved Green Intaglio Frame
+      g.strokeStyle = "#1f4d36"; g.lineWidth = 6; g.strokeRect(12, 12, W - 24, H - 24);
+      g.strokeStyle = "#2d6a4f"; g.lineWidth = 2; g.strokeRect(19, 19, W - 38, H - 38);
+      drawGuillocheWaves(20, 22, W - 40, H - 44, "#2d6a4f", 0.16);
+
+      // Iconic $100 Blue 3D Security Ribbon & Copper Bell-in-Inkwell!
+      if (denom === 100) {
+        g.fillStyle = "rgba(3, 105, 161, 0.72)"; g.fillRect(240, 12, 13, H - 24);
+        g.fillStyle = "#b45309";
+        g.beginPath(); g.ellipse(276, 128, 14, 18, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#4ade80"; g.beginPath(); g.arc(276, 128, 7, 0, Math.PI * 2); g.fill();
+      }
+      // Top Engraved Banner
+      g.fillStyle = "#143624"; g.font = "900 12px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText("THE UNITED STATES OF AMERICA", W * 0.5, 30);
+      g.font = "700 8.5px Georgia, serif";
+      g.fillText("FEDERAL RESERVE NOTE", W * 0.5, 42);
+
+      // Center Oval Presidential Portrait!
+      drawPortraitOval(W * 0.5, 106, 46, 56, "#1f4d36", "#1b3a2b", tint);
+
+      // Left Black Federal Reserve Seal & Right Green Treasury Seal
+      g.strokeStyle = "#111827"; g.lineWidth = 3;
+      g.beginPath(); g.arc(82, 104, 22, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = "#111827"; g.font = "900 18px Georgia, serif"; g.fillText("B", 82, 105);
+      g.strokeStyle = "#15803d"; g.lineWidth = 3;
+      g.beginPath(); g.arc(302, 104, 20, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = "#15803d"; g.font = "900 12px Georgia, serif"; g.fillText("★", 302, 105);
+
+      // Green Serial Number + Crisp Engraved Corner Numerals
+      g.fillStyle = "#15803d"; g.font = "700 11px monospace"; g.textAlign = "left";
+      g.fillText(`LF 0${denom}882419 A`, 46, 62);
+      g.fillStyle = "#143624"; g.font = `900 ${numStr.length >= 3 ? 34 : 40}px Georgia, serif`;
+      g.textAlign = "left"; g.fillText(numStr, 26, 42);
+      g.fillText(numStr, 26, H - 38);
+      g.textAlign = "right"; g.fillText(numStr, W - 26, 42);
+      g.fillStyle = denom >= 10 ? "#92400e" : "#143624";
+      g.fillText(`$${numStr}`, W - 26, H - 38);
+      g.fillStyle = "#143624"; g.font = "900 12px Georgia, serif"; g.textAlign = "center";
+      g.fillText(denom === 1 ? "ONE DOLLAR" : `${numStr} DOLLARS`, W * 0.5, H - 26);
+    } else if (cur === "CNY") {
+      // =========================================================================
+      // 🇨🇳 AUTHENTIC 5TH-SERIES CHINESE RENMINBI (中国人民银行 ¥1–¥100!)
+      // =========================================================================
+      const rmb = {
+        100: { p1: "#fecdd3", p2: "#e11d48", deep: "#881337", flower: "#fb7185" },
+        50:  { p1: "#ccfbf1", p2: "#0d9488", deep: "#134e4a", flower: "#5eead4" },
+        20:  { p1: "#fed7aa", p2: "#d97706", deep: "#78350f", flower: "#fdba74" },
+        10:  { p1: "#dbeafe", p2: "#2563eb", deep: "#1e3a8a", flower: "#93c5fd" },
+        5:   { p1: "#ede9fe", p2: "#7c3aed", deep: "#4c1d95", flower: "#c4b5fd" },
+        1:   { p1: "#ecfccb", p2: "#65a30d", deep: "#365314", flower: "#bef264" }
+      };
+      const rm = rmb[denom] || rmb[100];
+      g.fillStyle = "#fffbeb"; g.fillRect(0, 0, W, H);
+      const gr = g.createLinearGradient(0, 0, W, 0);
+      gr.addColorStop(0, rm.p1); gr.addColorStop(0.65, rm.p2); gr.addColorStop(1, rm.p1);
+      g.fillStyle = gr; g.fillRect(8, 8, W - 16, H - 16);
+      drawGuillocheWaves(14, 16, W - 28, H - 32, rm.deep, 0.20);
+
+      // Top-Left Chinese National Emblem (Red-Gold Circle) + 中国人民银行 Header!
+      g.fillStyle = "#b91c1c"; g.beginPath(); g.arc(34, 34, 16, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#facc15"; g.lineWidth = 2.5; g.stroke();
+      g.fillStyle = "#facc15"; g.font = "900 13px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("★", 34, 34);
+      g.fillStyle = rm.deep; g.font = "900 20px 'PingFang SC', 'Microsoft YaHei', sans-serif"; g.textAlign = "left";
+      g.fillText("中国人民银行", 58, 34);
+
+      // Center Floral Rosette Watermark (Peony / Chrysanthemum / Lotus / Rose!)
+      g.save();
+      g.fillStyle = rm.flower; g.globalAlpha = 0.72;
+      for (let p = 0; p < 8; p++) {
+        const a = (p / 8) * Math.PI * 2;
+        g.beginPath(); g.ellipse(158 + Math.cos(a) * 18, 114 + Math.sin(a) * 18, 14, 8, a, 0, Math.PI * 2); g.fill();
+      }
+      g.fillStyle = "#fef08a"; g.beginPath(); g.arc(158, 114, 9, 0, Math.PI * 2); g.fill();
+      g.restore();
+
+      // Right Engraved Portrait Silhouette + Metallic Optical-Variable Security Thread!
+      drawPortraitOval(302, 108, 44, 58, rm.deep, rm.deep, rm.p1);
+      g.fillStyle = denom === 100 ? "rgba(234, 179, 8, 0.85)" : "rgba(226, 232, 240, 0.85)";
+      g.fillRect(236, 10, 7, H - 20);
+
+      // Signature 2019 5th-Series Bright Optical-Variable Gold/White Center Numeral (`100` / `50` / `20` / `10`)!
+      g.font = `900 ${numStr.length >= 3 ? 62 : 70}px system-ui, sans-serif`;
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillStyle = "rgba(0,0,0,0.28)"; g.fillText(numStr, 160, 108);
+      g.fillStyle = denom === 100 ? "#fde047" : "#ffffff"; g.fillText(numStr, 158, 105);
+
+      g.font = "900 22px system-ui, sans-serif"; g.textAlign = "left"; g.fillStyle = rm.deep;
+      g.fillText(`¥${numStr}`, 20, H - 28);
+      g.textAlign = "right"; g.fillStyle = "#ffffff";
+      g.fillText(numStr, W - 18, 32);
+    } else if (cur === "JPY") {
+      // =========================================================================
+      // 🇯🇵 AUTHENTIC 2024 JAPANESE YEN (日本銀行券 ¥1,000 / ¥5,000 / ¥10,000!)
+      // =========================================================================
+      const jp = denom >= 10000
+        ? { p1: "#fef3c7", p2: "#d6b88d", deep: "#78350f", acc: "#b45309" }
+        : denom >= 5000
+        ? { p1: "#f3e8ff", p2: "#c4b5fd", deep: "#581c87", acc: "#7e22ce" }
+        : { p1: "#e0f2fe", p2: "#7dd3fc", deep: "#0c4a6e", acc: "#0369a1" };
+      g.fillStyle = "#faf8f5"; g.fillRect(0, 0, W, H);
+      const gr = g.createLinearGradient(0, 0, W, H);
+      gr.addColorStop(0, jp.p1); gr.addColorStop(0.55, jp.p2); gr.addColorStop(1, jp.p1);
+      g.fillStyle = gr; g.fillRect(8, 8, W - 16, H - 16);
+      drawGuillocheWaves(16, 18, W - 32, H - 36, jp.deep, 0.22);
+
+      // Authentic Kanji Header + Crimson Red Bank of Japan Governor Seal (総裁之印)!
+      g.fillStyle = jp.deep; g.font = "900 22px 'Hiragino Sans', 'Yu Gothic', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText("日本銀行券", 162, 34);
+      g.fillStyle = "#dc2626"; g.beginPath(); g.arc(178, 146, 18, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#ffffff"; g.font = "900 11px sans-serif"; g.fillText("日銀", 178, 146);
+
+      // Left 3D Hologram Patch + Large 2024 Reiwa Series Numeral
+      const hl = g.createLinearGradient(22, 74, 58, 152);
+      hl.addColorStop(0, "#e0f2fe"); hl.addColorStop(0.5, "#fef08a"); hl.addColorStop(1, "#f5d0fe");
+      g.fillStyle = hl; g.fillRect(22, 80, 28, 76);
+      g.strokeStyle = jp.deep; g.lineWidth = 2; g.strokeRect(22, 80, 28, 76);
+
+      // Right Engraved Portrait Oval!
+      drawPortraitOval(302, 102, 46, 58, jp.deep, jp.deep, jp.p1);
+
+      g.font = `900 ${numStr.length >= 5 ? 46 : 54}px system-ui, sans-serif`;
+      g.textAlign = "left"; g.textBaseline = "middle";
+      g.fillStyle = jp.deep; g.fillText(numStr, 62, 102);
+      g.font = "900 20px system-ui, sans-serif"; g.fillStyle = jp.acc;
+      g.fillText(`¥${denom.toLocaleString("en-US")}`, 64, 146);
+    } else if (cur === "GBP") {
+      // =========================================================================
+      // 🇬🇧 AUTHENTIC UK BANK OF ENGLAND POLYMER BANKNOTES (£5 / £10 / £20 / £50)
+      // =========================================================================
+      const uk = denom >= 50 ? { p1: "#fecaca", p2: "#dc2626", deep: "#7f1d1d" }
+        : denom >= 20 ? { p1: "#e9d5ff", p2: "#7e22ce", deep: "#4c1d95" }
+        : denom >= 10 ? { p1: "#fed7aa", p2: "#c2410c", deep: "#7c2d12" }
+        : { p1: "#ccfbf1", p2: "#0d9488", deep: "#115e59" };
+      g.fillStyle = "#f8fafc"; g.fillRect(0, 0, W, H);
+      const gr = g.createLinearGradient(0, 0, W, H);
+      gr.addColorStop(0, uk.p1); gr.addColorStop(0.5, uk.p2); gr.addColorStop(1, uk.p1);
+      g.fillStyle = gr; g.fillRect(8, 8, W - 16, H - 16);
+      drawGuillocheWaves(16, 16, W - 32, H - 32, uk.deep, 0.22);
+
+      // Signature UK Clear Polymer Window with Gold Foil Big Ben Tower!
+      g.fillStyle = "rgba(224, 242, 254, 0.84)"; g.fillRect(28, 22, 62, 146);
+      g.strokeStyle = "#facc15"; g.lineWidth = 3; g.strokeRect(28, 22, 62, 146);
+      g.fillStyle = "#eab308"; g.fillRect(52, 48, 14, 96); g.beginPath(); g.moveTo(48, 48); g.lineTo(59, 28); g.lineTo(70, 48); g.closePath(); g.fill();
+
+      // Bank of England Calligraphic Header + Monarch Portrait (Right)
+      g.fillStyle = uk.deep; g.font = "italic 900 20px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText("Bank of England", 190, 32);
+      drawPortraitOval(308, 102, 44, 58, uk.deep, uk.deep, uk.p1);
+
+      g.font = "900 66px Georgia, serif"; g.textAlign = "center";
+      g.fillStyle = "rgba(0,0,0,0.24)"; g.fillText(`£${numStr}`, 182, 112);
+      g.fillStyle = "#ffffff"; g.fillText(`£${numStr}`, 180, 109);
+    } else if (cur === "NOK") {
+      // =========================================================================
+      // 🇳🇴 AUTHENTIC NORWEGIAN KRONE (ICONIC MODERN PIXELATED SEA-WAVE DESIGN!)
+      // =========================================================================
+      g.fillStyle = "#f8fafc"; g.fillRect(0, 0, W, H);
+      g.fillStyle = bg; g.fillRect(8, 8, W - 16, H - 16);
+      // Signature Snøhetta colorful horizontal mosaic pixel blocks on the right half!
+      const pxCols = [border, "#ffffff", accent, bg, "#e0f2fe"];
+      for (let py = 12; py < H - 16; py += 16) {
+        for (let px = 190; px < W - 14; px += 22) {
+          g.fillStyle = pxCols[Math.abs(px + py * 3 + denom) % pxCols.length];
+          g.globalAlpha = 0.72;
+          g.fillRect(px, py, 20, 14);
+        }
+      }
+      g.globalAlpha = 1.0;
+      g.fillStyle = ink; g.font = "900 13px system-ui, sans-serif"; g.textAlign = "left"; g.textBaseline = "middle";
+      g.fillText("NORGES BANK", 22, 30);
+      g.font = `900 ${numStr.length >= 4 ? 54 : 66}px system-ui, sans-serif`;
+      g.fillText(numStr, 22, 104);
+      g.font = "800 16px system-ui, sans-serif"; g.fillText("KRONER", 24, 154);
+    } else if (cur === "DKK") {
+      // =========================================================================
+      // 🇩🇰 AUTHENTIC DANISH KRONE (FAMOUS DANISH BRIDGES SERIES!)
+      // =========================================================================
+      g.fillStyle = "#f8fafc"; g.fillRect(0, 0, W, H);
+      const gr = g.createLinearGradient(0, 0, W, H);
+      gr.addColorStop(0, border); gr.addColorStop(0.55, bg); gr.addColorStop(1, accent);
+      g.fillStyle = gr; g.fillRect(8, 8, W - 16, H - 16);
+      // Iconic Danish Suspension / Arch Bridge across center!
+      g.strokeStyle = "#ffffff"; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(22, 134); g.lineTo(W - 22, 134); g.stroke();
+      g.fillStyle = "#ffffff"; g.fillRect(118, 56, 10, 82); g.fillRect(256, 56, 10, 82);
+      g.lineWidth = 2.6;
+      g.beginPath(); g.moveTo(28, 134); g.quadraticCurveTo(75, 118, 123, 58); g.quadraticCurveTo(192, 126, 261, 58); g.quadraticCurveTo(310, 118, 356, 134); g.stroke();
+      g.fillStyle = ink; g.font = "900 12px system-ui, sans-serif"; g.textAlign = "left"; g.textBaseline = "middle";
+      g.fillText("DANMARKS NATIONALBANK", 20, 28);
+      g.font = `900 ${numStr.length >= 4 ? 52 : 62}px system-ui, sans-serif`;
+      g.textAlign = "right"; g.fillText(numStr, W - 22, 54);
+      g.textAlign = "left"; g.font = "900 22px system-ui, sans-serif"; g.fillText(`DKK ${numStr}`, 22, H - 26);
+    } else {
+      // =========================================================================
+      // 🌍 AUTHENTIC POLYMER & PORTRAIT SERIES FOR KRW, HKD, SGD, AUD, NZD, CAD, AED, SEK, ISK
+      // =========================================================================
+      const isPolymerWin = ["AUD", "NZD", "CAD", "SGD", "AED", "HKD"].includes(cur);
+      const hasPortrait = ["KRW", "SGD", "SEK", "ISK", "CAD", "AUD", "NZD"].includes(cur);
+      const bankHeaders = {
+        KRW: "한국은행  BANK OF KOREA",
+        HKD: "香港  HONG KONG",
+        SGD: "SINGAPORE  新加坡",
+        AUD: "AUSTRALIA",
+        NZD: "RESERVE BANK OF NEW ZEALAND",
+        CAD: "BANK OF CANADA • BANQUE DU CANADA",
+        AED: "CENTRAL BANK OF THE U.A.E.",
+        SEK: "SVERIGES RIKSBANK",
+        ISK: "SEÐLABANKI ÍSLANDS"
+      };
+      g.fillStyle = "#f8fafc"; g.fillRect(0, 0, W, H);
+      const gr = g.createLinearGradient(0, 0, W, H);
+      gr.addColorStop(0, border); gr.addColorStop(0.45, bg); gr.addColorStop(1, accent);
+      g.fillStyle = gr; g.fillRect(8, 8, W - 16, H - 16);
+      drawGuillocheWaves(14, 16, W - 28, H - 32, "#ffffff", 0.24);
+      g.strokeStyle = border; g.lineWidth = 3; g.strokeRect(13, 13, W - 26, H - 26);
+
+      // Authentic Full-Height Polymer Clear Window (AUD / NZD / CAD / SGD / AED / HKD)
+      if (isPolymerWin) {
+        const wxP = cur === "CAD" || cur === "AUD" ? 268 : 24;
+        const winG = g.createLinearGradient(wxP, 12, wxP + 46, H - 12);
+        winG.addColorStop(0, "rgba(224,242,254,0.88)"); winG.addColorStop(0.5, "rgba(254,240,138,0.68)"); winG.addColorStop(1, "rgba(186,230,253,0.85)");
+        g.fillStyle = winG; g.fillRect(wxP, 14, 44, H - 28);
+        g.strokeStyle = "#ffffff"; g.lineWidth = 2; g.strokeRect(wxP, 14, 44, H - 28);
+        g.fillStyle = accent; g.font = "900 22px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText(cur === "CAD" ? "🍁" : cur === "HKD" ? "✿" : cur === "AED" ? "🦅" : "✦", wxP + 22, H * 0.5);
+      }
+
+      if (hasPortrait) {
+        const pxP = cur === "CAD" || cur === "AUD" ? 106 : 308;
+        drawPortraitOval(pxP, 106, 40, 52, "#ffffff", accent, border);
+      }
+
+      // Central Bank Header
+      g.fillStyle = ink; g.font = "900 13px system-ui, sans-serif"; g.textAlign = "left"; g.textBaseline = "middle";
+      g.fillText(bankHeaders[cur] || cur, isPolymerWin && cur !== "CAD" && cur !== "AUD" ? 78 : 22, 30);
+
+      // Big High-Contrast Denomination Numeral + Tag
+      const numX = isPolymerWin && cur !== "CAD" && cur !== "AUD" ? 186 : 196;
+      const bigF = numStr.length >= 5 ? 48 : numStr.length === 4 ? 58 : numStr.length === 3 ? 66 : 74;
+      g.font = `900 ${bigF}px system-ui, -apple-system, sans-serif`;
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillStyle = "rgba(0,0,0,0.30)"; g.fillText(numStr, numX + 2, 108);
+      g.fillStyle = ink; g.fillText(numStr, numX, 105);
+
+      g.font = "900 20px system-ui, sans-serif"; g.textAlign = "left";
+      g.fillText(`${tag}${numStr}`, isPolymerWin && cur !== "CAD" && cur !== "AUD" ? 78 : 24, H - 28);
+      g.textAlign = "right"; g.fillText(cur, W - 22, 30);
+    }
+
+    const tex = new T.CanvasTexture(cv);
+    tex.colorSpace = T.SRGBColorSpace;
+    tex.anisotropy = 4;
+    const mat = new T.MeshStandardMaterial({
+      map: tex,
+      emissive: new T.Color("#ffffff"),
+      emissiveMap: tex,
+      emissiveIntensity: 0.24,
+      roughness: 0.44,
+      metalness: 0.08
+    });
+    banknoteMatCache.set(key, mat);
+    return mat;
+  }
+
+  function getBanknoteMaterials(cn) {
+    const face = getBanknoteFaceMaterial(cn);
+    const edgeCol = (cn && cn.border) || "#f8fafc";
+    if (!banknoteEdgeMatCache.has(edgeCol)) {
+      banknoteEdgeMatCache.set(edgeCol, getFlatMat(edgeCol, { rough: 0.55 }));
+    }
+    const edge = banknoteEdgeMatCache.get(edgeCol);
+    // BoxGeometry material order: [+X, -X, +Y (top face), -Y (bottom face), +Z, -Z]
+    return [edge, edge, face, face, edge, edge];
+  }
+
   const poolCoins = [];
   const poolVfx = [];
   const poolBeams = [];
@@ -3900,6 +4459,48 @@
     return arr[((idx % arr.length) + arr.length) % arr.length];
   }
 
+  function resolveFlightLiverySpec(af) {
+    if (!af) return getAirlinerLiverySpec("ZRH", "CH", 0);
+    const key = String(af.airlineKey || "").toLowerCase();
+    const fno = String(af.flightNo || "").toUpperCase();
+    const byKey = {
+      swiss: { name: "SWISS", body: "#f8fafc", belly: "#e2e8f0", tail: "#dc2626", stripe: "#dc2626", emblem: "swiss_cross", titleCol: "#dc2626" },
+      edelweiss: { name: "edelweiss", body: "#f8fafc", belly: "#e2e8f0", tail: "#e11d48", stripe: "#0284c7", emblem: "star", titleCol: "#e11d48" },
+      lufthansa: { name: "Lufthansa", body: "#f8fafc", belly: "#cbd5e1", tail: "#1e3a8a", stripe: "#facc15", emblem: "lh_circle", titleCol: "#1e3a8a" },
+      united: { name: "UNITED", body: "#f8fafc", belly: "#cbd5e1", tail: "#1d4ed8", stripe: "#0284c7", emblem: "globe", titleCol: "#1e3a8a" },
+      delta: { name: "DELTA", body: "#f8fafc", belly: "#cbd5e1", tail: "#1e3a8a", stripe: "#dc2626", emblem: "widget", titleCol: "#1e3a8a" },
+      american: { name: "American", body: "#e2e8f0", belly: "#cbd5e1", tail: "#1d4ed8", stripe: "#dc2626", emblem: "stripes", titleCol: "#1e3a8a" },
+      hawaiian: { name: "HAWAIIAN", body: "#f8fafc", belly: "#e2e8f0", tail: "#7e22ce", stripe: "#ec4899", emblem: "orchid", titleCol: "#7e22ce" },
+      ana: { name: "ANA", body: "#f8fafc", belly: "#e2e8f0", tail: "#1d4ed8", stripe: "#0284c7", emblem: "ana_wing", titleCol: "#1d4ed8" },
+      jal: { name: "JAPAN AIRLINES", body: "#f8fafc", belly: "#e2e8f0", tail: "#f8fafc", stripe: "#dc2626", emblem: "jal_crane", titleCol: "#0f172a" },
+      airfrance: { name: "AIR FRANCE", body: "#f8fafc", belly: "#e2e8f0", tail: "#f8fafc", stripe: "#1d4ed8", emblem: "tricolor", titleCol: "#1e3a8a" },
+      ba: { name: "BRITISH AIRWAYS", body: "#f8fafc", belly: "#1e3a8a", tail: "#1e3a8a", stripe: "#dc2626", emblem: "stripes", titleCol: "#1e3a8a" },
+      singapore: { name: "SINGAPORE AIRLINES", body: "#f8fafc", belly: "#cbd5e1", tail: "#1e3a8a", stripe: "#f59e0b", emblem: "lh_circle", titleCol: "#1e3a8a" },
+      emirates: { name: "Emirates", body: "#f8fafc", belly: "#e2e8f0", tail: "#dc2626", stripe: "#15803d", emblem: "stripes", titleCol: "#b45309" },
+      cathay: { name: "CATHAY PACIFIC", body: "#f8fafc", belly: "#cbd5e1", tail: "#047857", stripe: "#047857", emblem: "ana_wing", titleCol: "#047857" },
+      korean: { name: "KOREAN AIR", body: "#7dd3fc", belly: "#cbd5e1", tail: "#0284c7", stripe: "#dc2626", emblem: "jal_crane", titleCol: "#0f172a" },
+      chinaeastern: { name: "CHINA EASTERN", body: "#f8fafc", belly: "#e2e8f0", tail: "#dc2626", stripe: "#1d4ed8", emblem: "swallow", titleCol: "#1e3a8a" },
+      airchina: { name: "AIR CHINA", body: "#f8fafc", belly: "#e2e8f0", tail: "#b91c1c", stripe: "#1d4ed8", emblem: "phoenix", titleCol: "#b91c1c" }
+    };
+    if (byKey[key]) return byKey[key];
+    if (/^LX\b|SWISS/.test(fno)) return byKey.swiss;
+    if (/^UA\b|UNITED/.test(fno)) return byKey.united;
+    if (/^LH\b|LUFT/.test(fno)) return byKey.lufthansa;
+    if (/^NH\b|ANA/.test(fno)) return byKey.ana;
+    if (/^JL\b|JAL/.test(fno)) return byKey.jal;
+    if (/^AF\b/.test(fno)) return byKey.airfrance;
+    if (/^BA\b/.test(fno)) return byKey.ba;
+    if (/^SQ\b/.test(fno)) return byKey.singapore;
+    if (/^EK\b/.test(fno)) return byKey.emirates;
+    if (/^CX\b/.test(fno)) return byKey.cathay;
+    if (/^KE\b/.test(fno)) return byKey.korean;
+    if (/^HA\b/.test(fno)) return byKey.hawaiian;
+    if (/^MU\b/.test(fno)) return byKey.chinaeastern;
+    if (/^CA\b/.test(fno)) return byKey.airchina;
+    const g = af.fromGeo || af.toGeo || {};
+    return getAirlinerLiverySpec(g.iata || "ZRH", g.country || "CH", 0);
+  }
+
   function getAirlinerTailMaterial(spec) {
     const T = window.THREE;
     const key = `tail_${spec.name}_${spec.tail}_${spec.emblem}`;
@@ -4020,24 +4621,55 @@
     tailCone.castShadow = true;
     grp.add(tailCone);
 
-    // 22° Swept-Back Main Wings + Upturned Winglets + Port Red / Starboard Green Wingtip Nav Lights!
+    // 22° Swept-Back Main Wings + Upturned Winglets + Port Red / Starboard Green Nav + White Strobe + Pop-Up Spoilers + Twin Turbofan Exhausts!
+    const strobes = [];
+    const thrustCones = [];
+    const spoilerPivots = [];
+    const strobeMat = getFlatMat("#ffffff", { emissive: "#ffffff", ei: 3.4 });
+    const thrustMat = new T.MeshBasicMaterial({ color: "#bae6fd", transparent: true, opacity: 0.42, depthWrite: false, side: T.DoubleSide });
+    const spoilerMat = getFlatMat("#94a3b8", { rough: 0.34, metal: 0.55 });
     for (const side of [-1, 1]) {
       const wing = addBox(grp, 38, 4.5, 96, -2, 22, side * 52, wingMat, true, true);
       wing.rotation.y = -side * 0.38;
       // Upturned Sharklet / Winglet painted in airline accent!
       const wl = addBox(grp, 14, 16, 3.2, -20, 29, side * 96, accentMat, true, false);
       wl.rotation.x = side * 0.24;
-      // Wingtip Navigation Light (Red = Port/-Z, Green = Starboard/+Z)
+      // Wingtip Navigation Light (Red = Port/-Z, Green = Starboard/+Z) + High-Intensity White Aviation Strobe!
       const navCol = side < 0 ? "#ef4444" : "#22c55e";
       const nav = new T.Mesh(sharedGeos.sphere, getFlatMat(navCol, { emissive: navCol, ei: 2.2 }));
       nav.scale.set(5, 5, 5);
       nav.position.set(-19, 25, side * 97);
       grp.add(nav);
-      // High-Bypass Under-Wing Turbofan Engine Nacelle + Chrome Intake Lip + Dark Fan Core!
+      const strobe = new T.Mesh(sharedGeos.sphere, strobeMat);
+      strobe.scale.set(7.2, 7.2, 7.2);
+      strobe.position.set(-24, 26, side * 98);
+      strobe.visible = false;
+      grp.add(strobe);
+      strobes.push(strobe);
+
+      // Deployable Upper-Wing Ground Spoilers / Speedbrakes (pop up on main-gear touchdown!)
+      const spPivot = new T.Group();
+      spPivot.position.set(-1, 24.6, side * 46);
+      spPivot.rotation.y = -side * 0.38;
+      const spPanel = new T.Mesh(sharedGeos.box, spoilerMat);
+      spPanel.scale.set(11, 1.4, 38);
+      spPanel.position.set(-5.5, 0.5, 0);
+      spPivot.add(spPanel);
+      grp.add(spPivot);
+      spoilerPivots.push(spPivot);
+
+      // High-Bypass Under-Wing Turbofan Engine Nacelle + Chrome Intake Lip + Dark Fan Core + Jet Exhaust Plume Cone!
       const eng = addCylinder(grp, 6.8, 6.4, 26, 12, 16, side * 34, engMat, 12);
       eng.rotation.z = Math.PI * 0.5;
       addCylinder(grp, 5.2, 5.2, 2.5, 25.2, 16, side * 34, darkMat, 10).rotation.z = Math.PI * 0.5;
       addBox(grp, 18, 7, 4, 8, 20, side * 34, engMat, false, false);
+      const tCone = new T.Mesh(sharedGeos.cone, thrustMat);
+      tCone.rotation.z = Math.PI * 0.5;
+      tCone.scale.set(7.5, 28, 7.5);
+      tCone.position.set(-14, 16, side * 34);
+      tCone.visible = false;
+      grp.add(tCone);
+      thrustCones.push(tCone);
     }
 
     // Swept Vertical Tail Stabilizer with Authentic Airline Emblem + Swept Horizontal Tailplanes!
@@ -4052,38 +4684,111 @@
       hTail.rotation.y = -side * 0.36;
     }
 
-    // Retractable Tricycle Landing Gear (Nose + Dual Main Bogies)
+    // Retractable Tricycle Landing Gear (Pivoted Nose Gear + Dual Folding Main Wing Bogies!)
     const gearGroup = new T.Group();
     const strutMat = getFlatMat("#94a3b8", { metal: 0.7, rough: 0.25 });
     const tireMat = getFlatMat("#0f172a", { rough: 0.9 });
-    // Nose gear
-    addCylinder(gearGroup, 2.2, 2.2, 16, 66, 9, 0, strutMat, 6);
+    // Pivoted Nose Gear (folds smoothly forward/up into nose bay!)
+    const noseGearGrp = new T.Group();
+    noseGearGrp.position.set(66, 17, 0);
+    addCylinder(noseGearGrp, 2.2, 2.2, 16, 0, -8, 0, strutMat, 6);
     for (const tz of [-3.5, 3.5]) {
       const tw = new T.Mesh(sharedGeos.wheel, tireMat);
-      tw.scale.set(8.5, 8.5, 3.2); tw.position.set(66, 4.2, tz); gearGroup.add(tw);
+      tw.scale.set(8.5, 8.5, 3.2); tw.position.set(0, -12.8, tz); noseGearGrp.add(tw);
     }
-    // Dual main wing bogies
+    gearGroup.add(noseGearGrp);
+    // Pivoted Dual Main Wing Bogies (fold cleanly inward into central wing-root belly bay!)
+    const mainGearGrps = [];
     for (const side of [-1, 1]) {
-      addCylinder(gearGroup, 2.8, 2.8, 17, -6, 9.5, side * 18, strutMat, 6);
-      for (const tx of [-11, -1]) {
+      const mg = new T.Group();
+      mg.position.set(-6, 18, side * 18);
+      mg.userData.side = side;
+      addCylinder(mg, 2.8, 2.8, 17, 0, -8.5, 0, strutMat, 6);
+      for (const tx of [-5, 5]) {
         const mw = new T.Mesh(sharedGeos.wheel, tireMat);
-        mw.scale.set(10, 10, 4.2); mw.position.set(tx, 5, side * 18); gearGroup.add(mw);
+        mw.scale.set(10, 10, 4.2); mw.position.set(tx, -13, 0); mg.add(mw);
       }
+      gearGroup.add(mg);
+      mainGearGrps.push(mg);
     }
     grp.add(gearGroup);
 
-    // Bright White Nose Landing Light + Flashing Red Top Beacon
-    const landingLight = new T.Mesh(sharedGeos.sphere, getFlatMat("#fef9c3", { emissive: "#fef08a", ei: 2.5 }));
-    landingLight.scale.set(6, 6, 6);
+    // Bright White Nose Landing Light + Volumetric Forward Runway Light Beams + Flashing Red Top Beacon
+    const landingLight = new T.Mesh(sharedGeos.sphere, getFlatMat("#fef9c3", { emissive: "#fef08a", ei: 2.8 }));
+    landingLight.scale.set(6.4, 6.4, 6.4);
     landingLight.position.set(104, 22, 0);
     landingLight.visible = false;
-    const beacon = new T.Mesh(sharedGeos.sphere, getFlatMat("#ef4444", { emissive: "#ef4444", ei: 2.4 }));
-    beacon.scale.set(4.5, 4.5, 4.5);
+    const beamMat = new T.MeshBasicMaterial({ color: "#fef9c3", transparent: true, opacity: 0.20, depthWrite: false, side: T.DoubleSide });
+    const lightBeam = new T.Mesh(sharedGeos.cone, beamMat);
+    lightBeam.rotation.z = Math.PI * 0.5 - 0.12;
+    lightBeam.scale.set(22, 128, 22);
+    lightBeam.position.set(164, 13, 0);
+    lightBeam.visible = false;
+    const beacon = new T.Mesh(sharedGeos.sphere, getFlatMat("#ef4444", { emissive: "#ef4444", ei: 2.6 }));
+    beacon.scale.set(4.8, 4.8, 4.8);
     beacon.position.set(4, 41, 0);
-    grp.add(landingLight, beacon);
+    grp.add(landingLight, lightBeam, beacon);
 
-    grp.userData = { gearGroup, landingLight, beacon, liveryKey: spec.name };
+    grp.userData = {
+      gearGroup, noseGearGrp, mainGearGrps, landingLight, lightBeam, beacon,
+      strobes, thrustCones, spoilerPivots, liveryKey: spec.name
+    };
     return grp;
+  }
+
+  function applyAirlinerAnimState(jet, st, timeMs) {
+    if (!jet || !jet.userData) return;
+    const u = jet.userData;
+    const gear = Math.max(0, Math.min(1, typeof st.gearDeploy === "number" ? st.gearDeploy : 1));
+    const sp = Math.max(0, Math.min(1, st.spoilersDeploy || 0));
+    const thr = Math.max(0, Math.min(1, st.thrustLevel || 0));
+    const altY = Math.max(0, st.altY || 0);
+
+    // Smooth animated tricycle gear retraction/extension!
+    if (u.gearGroup) {
+      u.gearGroup.visible = gear > 0.03;
+      if (u.noseGearGrp) {
+        u.noseGearGrp.rotation.z = (1 - gear) * 1.48;
+        const gs = 0.25 + 0.75 * gear;
+        u.noseGearGrp.scale.set(gs, gs, gs);
+      }
+      if (u.mainGearGrps) {
+        for (const mg of u.mainGearGrps) {
+          mg.rotation.x = (mg.userData.side || 1) * (1 - gear) * 1.44;
+          const gs = 0.25 + 0.75 * gear;
+          mg.scale.set(gs, gs, gs);
+        }
+      }
+    }
+    // Deployable upper-wing spoilers on touchdown braking rollout!
+    if (u.spoilerPivots) {
+      for (const spP of u.spoilerPivots) {
+        spP.rotation.z = -sp * 0.72;
+      }
+    }
+    // Twin turbofan exhaust heat/thrust cones pulsing cleanly during TOGA takeoff & reverse thrust!
+    if (u.thrustCones) {
+      const pulse = 0.88 + Math.sin((timeMs || 0) * 0.042) * 0.14;
+      for (const tc of u.thrustCones) {
+        tc.visible = thr > 0.16;
+        if (tc.visible) {
+          const len = (14 + thr * 28) * pulse;
+          tc.scale.set(6.5 + thr * 2.5, len, 6.5 + thr * 2.5);
+          tc.position.x = -1 - len * 0.5;
+        }
+      }
+    }
+    // Bright nose LED landing light + volumetric runway light beam below 195px altitude!
+    const lightsOn = altY < 195;
+    if (u.landingLight) u.landingLight.visible = lightsOn;
+    if (u.lightBeam) u.lightBeam.visible = lightsOn && (st.landingBeamOn !== false);
+    // Authentic red fuselage anti-collision beacon + crisp double-flash white wingtip strobes!
+    if (u.beacon) u.beacon.visible = ((timeMs || 0) % 920) < 210;
+    if (u.strobes) {
+      const sMod = (timeMs || 0) % 1280;
+      const strobeOn = (sMod < 75) || (sMod > 165 && sMod < 235);
+      for (const sb of u.strobes) sb.visible = strobeOn;
+    }
   }
 
   function build3DAirportGroundEquipment(parent, x, z) {
@@ -7128,20 +7833,18 @@
     const isTrain = kind === "train";
     const isEbike = kind === "ebike";
 
-    // Shanghai Underground Subways run COMPLETELY underground (NEVER poke half-out of streets/grass!)
+    // Globally hide underground subways (Shanghai, Beijing L1/L2/L10, etc.) so they NEVER float/run across surface streets or grassland!
     const shEl = Z.getShanghaiMetroElevationAt ? Z.getShanghaiMetroElevationAt(tr.x, tr.z, tr) : null;
     const ridingThis = Boolean(player && player.ridingTramId === tr.id);
-    if (shEl && shEl.mode === "underground") {
-      if (!ridingThis) {
-        g.visible = false;
-        return;
-      }
+    if ((tr.metroLevel === "underground" || (shEl && shEl.mode === "underground")) && !ridingThis) {
+      g.visible = false;
+      return;
     }
-    // Real-World Airport Airside Tunnel Encapsulation (e.g. ZRH SBB Flughafentunnel / Glattalbahn passes UNDERNEATH runway/apron!)
-    if (!ridingThis && tr.axis === "z" && Z.getDistrictAt && Z.isAirportDistrictCell) {
+    // Real-World Airport Airside Tunnel Encapsulation (e.g. ZRH SBB Flughafentunnel / Caltrain / CDG / SYD passes UNDERNEATH runway/apron!)
+    if (isTrain && tr.axis === "z" && Z.getDistrictAt && Z.isAirportDistrictCell) {
       const apDist = Z.getDistrictAt(tr.x, tr.z);
       const apZone = apDist && Z.ZONES ? Z.ZONES[apDist.zoneId] : null;
-      if (apDist && apZone && Z.isAirportDistrictCell(apDist, apZone) && (tr.z - apDist.oz) > 515) {
+      if (apDist && apZone && Z.isAirportDistrictCell(apDist, apZone) && (tr.z - apDist.oz) > 512 && !ridingThis) {
         g.visible = false;
         return;
       }
@@ -8226,10 +8929,10 @@
     const vDirY = Math.sin(camState.pitch);
 
     // True AAA GTA Spring-Arm Building-Collision Avoidance!
-    // Prevents low-pitch street-level camera from EVER clipping inside foreground city blocks!
+    // Prevents low-pitch street-level camera from EVER clipping inside foreground city blocks (skipped when flying high or standing on rooftops!).
     let effDist = rawDist;
     const Zcam = window.ZCR || {};
-    if (lowAngleT > 0.12 && Zcam.getDistrictAt && Zcam.getDistrictCityBlocks && Zcam.ZONES) {
+    if (lowAngleT > 0.12 && lookYNow < 85 && Zcam.getDistrictAt && Zcam.getDistrictCityBlocks && Zcam.ZONES) {
       const checkedCells = new Set();
       const blocksNearby = [];
       for (const frac of [0.22, 0.50, 0.80, 1.0]) {
@@ -8289,6 +8992,58 @@
 
     if (skyDome) skyDome.position.set(camX, 0, camZ);
     if (horizonGround) horizonGround.position.set(camX, -3.5, camZ);
+  }
+
+  // Cinematic Low-3/4 Aviation Spotter / Wing-Chase Camera for Commercial Takeoff & Landing!
+  function updateFlightCamera(game, af, timeMs) {
+    if (!camera || !af) return;
+    camState.wasFPView = false;
+    camState.wasCarChase = false;
+    if (cockpitGroup) cockpitGroup.visible = false;
+    if (fpBikeGroup) fpBikeGroup.visible = false;
+    if (fpScooterGroup) fpScooterGroup.visible = false;
+    if (fpGunGroup) fpGunGroup.visible = false;
+
+    const u = Math.max(0, Math.min(1, af.phaseU || 0));
+    const sU = u * u * (3 - 2 * u);
+    const alt = Math.max(0, af.altY || 0);
+    const shake = Math.max(0, af.camShake || 0);
+    const jx = shake > 0.01 ? (Math.sin((timeMs || 0) * 0.085) * 2.8 + Math.cos((timeMs || 0) * 0.17) * 1.6) * shake : 0;
+    const jy = shake > 0.01 ? (Math.cos((timeMs || 0) * 0.12) * 2.4) * shake : 0;
+
+    let camX, camY, camZ, lookX, lookY, lookZ;
+    if (af.phase === "takeoff") {
+      // Dramatic low runway-side sweep: opens ahead of nose during spool-up -> sweeps past wing right at Vr rotation -> rises behind climb-out!
+      const sweepX = 270 - sU * 520;
+      const distZ = 275 + sU * 185;
+      camX = af.x + sweepX + jx;
+      camZ = af.z + distZ;
+      camY = Math.max(66, 74 + alt * 0.72 + sU * 145 + jy);
+      lookX = af.x + 28 - sU * 18;
+      lookY = alt + 26 + sU * 14;
+      lookZ = af.z;
+    } else {
+      // Cinematic final-approach -> low tarmac touchdown-zone spotter view -> smooth spoiler rollout tracking!
+      const flareFocus = Math.sin(Math.min(1, Math.max(0, (u - 0.18) / 0.65)) * Math.PI);
+      const offX = 185 + flareFocus * 85 - (u > 0.55 ? ((u - 0.55) / 0.45) * 110 : 0);
+      const offZ = 365 - flareFocus * 110;
+      camX = af.x + offX + jx;
+      camZ = af.z + offZ;
+      camY = Math.max(64, (u < 0.52 ? 84 + alt * 0.62 : 76 + ((u - 0.52) / 0.48) * 32) + jy);
+      lookX = af.x + 12;
+      lookY = alt + 24;
+      lookZ = af.z;
+    }
+
+    if (Math.abs(camera.fov - 38) > 0.1) camera.fov = 38;
+    if (Math.abs(camera.near - 18) > 0.5) camera.near = 18;
+    camera.position.set(camX, camY, camZ);
+    camera.lookAt(lookX, lookY, lookZ);
+    camera.updateMatrixWorld();
+    camera.updateProjectionMatrix();
+
+    if (skyDome) skyDome.position.set(af.x, 0, af.z);
+    if (horizonGround) horizonGround.position.set(af.x, -3.5, af.z);
   }
 
   function projectWorldToScreen(wx, wy, wz) {
@@ -8535,15 +9290,19 @@
     const pCam = game.player;
     const lookYTarget =
       game.activeSkiLiftRide && pCam ? Math.max(40, (pCam.y || 80) * 0.72)
-      : pCam && (pCam.inFighterJet || pCam.isParagliding) ? Math.max(28, (pCam.y || 0) * 0.65)
+      : pCam && (pCam.inFighterJet || pCam.isParagliding) ? Math.max(28, (pCam.y || 0) * 0.94 + 26)
+      : pCam && (pCam.y || 0) > 16 ? Math.max(24, (pCam.y || 0) + 26)
       : 24;
     const specLightMode = activeSpecialScene ? activeSpecialScene.lightingMode : null;
-    const isFPView = Boolean(game.firstPersonView && pCam && game.mode === "street");
-    const isCarChaseView = Boolean(!isFPView && pCam && pCam.inMobilityCar && !pCam.hiddenInTram && game.mode === "street");
-    const isSkiChaseView = Boolean(!isFPView && !isCarChaseView && pCam && pCam.onSkis && !pCam.hiddenInTram && !game.activeSkiLiftRide && game.mode === "street");
-    const isRaftChaseView = Boolean(!isFPView && !isCarChaseView && !isSkiChaseView && pCam && pCam.riverCraft && !pCam.hiddenInTram && game.mode === "street");
+    const isFlightCam = Boolean(isOW && game.openWorldAirFlight && (game.openWorldAirFlight.worldMapAlpha || 0) < 0.99);
+    const isFPView = Boolean(!isFlightCam && game.firstPersonView && pCam && game.mode === "street");
+    const isCarChaseView = Boolean(!isFlightCam && !isFPView && pCam && pCam.inMobilityCar && !pCam.hiddenInTram && game.mode === "street");
+    const isSkiChaseView = Boolean(!isFlightCam && !isFPView && !isCarChaseView && pCam && pCam.onSkis && !pCam.hiddenInTram && !game.activeSkiLiftRide && game.mode === "street");
+    const isRaftChaseView = Boolean(!isFlightCam && !isFPView && !isCarChaseView && !isSkiChaseView && pCam && pCam.riverCraft && !pCam.hiddenInTram && game.mode === "street");
     const isAnyChase = isCarChaseView || isSkiChaseView || isRaftChaseView;
-    if (isFPView) {
+    if (isFlightCam) {
+      updateFlightCamera(game, game.openWorldAirFlight, timeMs);
+    } else if (isFPView) {
       updateFirstPersonCamera(game, pCam, zone, timeMs);
     } else if (isCarChaseView) {
       updateCarChaseCamera(game, pCam, camZoom, timeMs);
@@ -8554,7 +9313,7 @@
     } else {
       updateCamera(camX, camZ, camZoom, game.cameraView || "iso45", lookYTarget);
     }
-    syncLighting(zone, game, (isFPView || isAnyChase) ? pCam.x : camX, (isFPView || isAnyChase) ? pCam.z : camZ, specLightMode);
+    syncLighting(zone, game, isFlightCam ? game.openWorldAirFlight.x : (isFPView || isAnyChase) ? pCam.x : camX, isFlightCam ? game.openWorldAirFlight.z : (isFPView || isAnyChase) ? pCam.z : camZ, specLightMode);
 
     // Sync scene-integrated HD-2D ambient lighting tint & Animated GLSL Water uniforms!
     const isUnderNow = Boolean((zone && zone.isUnderground) || specLightMode === "bunker" || specLightMode === "cyber");
@@ -8606,10 +9365,10 @@
       const TW = Z.OPEN_WORLD_TILE_W || 1280;
       const TH = Z.OPEN_WORLD_TILE_H || 1040;
       const bounds = Z.getActiveOpenWorldBounds ? Z.getActiveOpenWorldBounds() : { cols: 20, rows: 16 };
-      // Smart view-fitted streaming radius: 5x5 in 1st-person & GTA Car/Ski/Raft Chase view (long forward horizon!), 3x3 at normal zoom, 5x5 at wide zoom-out!
-      const rad = (isFPView || isAnyChase) ? 2 : camZoom >= 0.70 ? 1 : camZoom >= 0.44 ? 2 : 3;
-      const streamX = (isFPView || isAnyChase) ? pCam.x : camX;
-      const streamZ = (isFPView || isAnyChase) ? pCam.z : camZ;
+      // Smart view-fitted streaming radius: 5x5 in 1st-person, Flight Cam & GTA Car/Ski/Raft Chase view, 3x3 at normal zoom, 5x5 at wide zoom-out!
+      const rad = (isFlightCam || isFPView || isAnyChase) ? 2 : camZoom >= 0.70 ? 1 : camZoom >= 0.44 ? 2 : 3;
+      const streamX = isFlightCam ? game.openWorldAirFlight.x : (isFPView || isAnyChase) ? pCam.x : camX;
+      const streamZ = isFlightCam ? game.openWorldAirFlight.z : (isFPView || isAnyChase) ? pCam.z : camZ;
       const cc = Math.floor(streamX / TW), cr = Math.floor(streamZ / TH);
       const c0 = Math.max(0, cc - rad), c1 = Math.min(bounds.cols - 1, cc + rad);
       const r0 = Math.max(0, cr - rad), r1 = Math.min(bounds.rows - 1, cr + rad);
@@ -8730,8 +9489,14 @@
       perfStats.cachedChunks = districtChunkCache.size;
 
       // === LIVE ANIMATED 3D TAKING-OFF & LANDING WIDEBODY COMMERCIAL AIRLINERS ON EVERY VISIBLE AIRPORT RUNWAY! ===
+      const activeAf = game.openWorldAirFlight && (game.openWorldAirFlight.worldMapAlpha || 0) < 0.99 ? game.openWorldAirFlight : null;
       for (let i = 0; i < visibleRunways.length; i++) {
         const rw = visibleRunways[i];
+        // Clear ambient traffic off the active runway whenever the player's hero airliner is taking off or landing there!
+        if (activeAf && Math.hypot((rw.ox + 640) - activeAf.x, rw.rwyZ - activeAf.z) < 1650) {
+          if (poolRunwayPlanes[i]) poolRunwayPlanes[i].visible = false;
+          continue;
+        }
         const liv = getAirlinerLiverySpec(rw.code, rw.country, Math.floor(((timeMs * 0.00004) + rw.seed)) % 3);
         if (!poolRunwayPlanes[i] || poolRunwayPlanes[i].userData.liveryKey !== liv.name) {
           if (poolRunwayPlanes[i]) actorsRoot.remove(poolRunwayPlanes[i]);
@@ -8740,48 +9505,170 @@
         }
         const jet = poolRunwayPlanes[i];
         jet.visible = true;
-        // 22-second continuous takeoff / landing cycle per active runway!
-        const phase = (((timeMs * 0.000046) + (rw.seed * 0.23)) % 2 + 2) % 2;
+        // 24-second continuous takeoff / landing cycle per active runway with realistic Vr rotation, gear retraction, flare & spoiler rollout!
+        const phase = (((timeMs * 0.000042) + (rw.seed * 0.23)) % 2 + 2) % 2;
         const isLanding = phase >= 1.0;
         const t = isLanding ? (phase - 1.0) : phase;
-        let px, py, pitch, gearVis;
+        let px, py, pitch, bank = 0, gearDeploy = 1, spoilersDeploy = 0, thrustLevel = 0.4;
         if (!isLanding) {
-          // TAKEOFF: Accelerate down runway (t: 0..0.52), rotate nose-up (+15°), lift off & climb smoothly to +270px!
-          const rollU = Math.min(1, t / 0.52);
-          px = rw.ox + 70 + (t < 0.52 ? rollU * rollU * 620 : 620 + (t - 0.52) * 1450);
-          if (t < 0.44) {
-            py = 0; pitch = 0; gearVis = true;
-          } else if (t < 0.56) {
-            const u = (t - 0.44) / 0.12;
-            py = u * u * 16; pitch = u * 0.24; gearVis = true;
+          // TAKEOFF: Spool-up -> cubic acceleration -> Vr nose-up rotation -> positive-rate climb with retracting gear & slight climb bank!
+          const rollU = Math.min(1, t / 0.50);
+          px = rw.ox + 70 + (t < 0.50 ? Math.pow(rollU, 1.85) * 610 : 610 + (t - 0.50) * 1420);
+          if (t < 0.42) {
+            py = 0; pitch = 0; gearDeploy = 1; thrustLevel = 0.4 + rollU * 0.6;
+          } else if (t < 0.54) {
+            const u = (t - 0.42) / 0.12;
+            const eU = u * u * (3 - 2 * u);
+            const liftU = Math.max(0, (u - 0.35) / 0.65);
+            py = liftU * liftU * 22; pitch = eU * 0.25; gearDeploy = 1; thrustLevel = 1.0;
           } else {
-            const u = (t - 0.56) / 0.44;
-            py = 16 + Math.pow(u, 1.35) * 265;
-            pitch = 0.24 * (1 - u * 0.25);
-            gearVis = py < 36;
+            const u = (t - 0.54) / 0.46;
+            py = 22 + Math.pow(u, 1.32) * 285;
+            pitch = 0.25 * (1 - u * 0.22);
+            bank = -0.09 * Math.min(1, u * 1.4);
+            gearDeploy = Math.max(0, 1 - Math.max(0, (u - 0.08) / 0.35));
+            thrustLevel = 0.88;
           }
         } else {
-          // LANDING: Approach from West on -6° glideslope, flare smoothly onto runway, roll out to exit taxiway!
-          px = rw.ox - 260 + t * 1460;
-          if (t < 0.52) {
-            const u = 1 - t / 0.52;
-            py = Math.pow(u, 1.3) * 235;
-            pitch = -0.10 + (1 - u) * 0.14;
-            gearVis = py < 120;
+          // LANDING: Stabilized glideslope -> smooth flare -> main-gear touchdown -> nosewheel settle + wing spoiler rollout!
+          if (t < 0.46) {
+            const aU = t / 0.46;
+            px = rw.ox - 280 + aU * 620;
+            py = 22 + (245 - 22) * Math.pow(1 - aU, 1.3);
+            pitch = -0.055;
+            gearDeploy = Math.min(1, 0.35 + aU * 1.3);
+            thrustLevel = 0.32;
+          } else if (t < 0.56) {
+            const fU = (t - 0.46) / 0.10;
+            const fE = fU * fU * (3 - 2 * fU);
+            px = rw.ox + 340 + fU * 130;
+            py = Math.max(0, 22 * Math.pow(1 - fU, 1.8));
+            pitch = -0.055 + fE * 0.16;
+            gearDeploy = 1;
+            thrustLevel = 0.15;
           } else {
-            py = 0; pitch = 0; gearVis = true;
+            const rU = (t - 0.56) / 0.44;
+            const decel = 1 - Math.pow(1 - rU, 2.25);
+            const nU = Math.min(1, rU / 0.22);
+            px = rw.ox + 470 + decel * 690;
+            py = 0;
+            pitch = 0.105 * (1 - nU * nU * (3 - 2 * nU));
+            gearDeploy = 1;
+            spoilersDeploy = rU < 0.10 ? rU / 0.10 : rU > 0.78 ? Math.max(0, 1 - (rU - 0.78) / 0.18) : 1;
+            thrustLevel = rU < 0.55 ? 0.75 * (1 - rU / 0.6) : 0.12;
           }
         }
         jet.position.set(px, py, rw.rwyZ);
         jet.rotation.order = "YXZ";
-        jet.rotation.y = 0; // Flying/rolling cleanly East along active international runway!
+        jet.rotation.y = 0;
         jet.rotation.z = pitch;
-        if (jet.userData.gearGroup) jet.userData.gearGroup.visible = gearVis;
-        if (jet.userData.landingLight) jet.userData.landingLight.visible = py < 160;
-        if (jet.userData.beacon) jet.userData.beacon.visible = Math.floor(timeMs / 420) % 2 === 0;
+        jet.rotation.x = bank;
+        applyAirlinerAnimState(jet, { altY: py, gearDeploy, spoilersDeploy, thrustLevel }, timeMs);
       }
       for (let i = visibleRunways.length; i < poolRunwayPlanes.length; i++) {
         if (poolRunwayPlanes[i]) poolRunwayPlanes[i].visible = false;
+      }
+
+      // === HERO 3D PLAYER COMMERCIAL AIRLINER + GROUND SHADOW + BILLOWING TOUCHDOWN TIRE-SMOKE PUFFS! ===
+      if (activeAf) {
+        const heroLiv = resolveFlightLiverySpec(activeAf);
+        if (!playerFlightPlane3D || playerFlightPlane3D.userData.liveryKey !== heroLiv.name) {
+          if (playerFlightPlane3D) actorsRoot.remove(playerFlightPlane3D);
+          playerFlightPlane3D = createAirlinerMesh3D(heroLiv);
+          actorsRoot.add(playerFlightPlane3D);
+        }
+        playerFlightPlane3D.visible = true;
+        playerFlightPlane3D.position.set(activeAf.x, Math.max(0, activeAf.altY || 0), activeAf.z);
+        playerFlightPlane3D.rotation.order = "YXZ";
+        playerFlightPlane3D.rotation.y = activeAf.yaw || 0;
+        playerFlightPlane3D.rotation.z = activeAf.pitch || 0;
+        playerFlightPlane3D.rotation.x = activeAf.bank || 0;
+        applyAirlinerAnimState(playerFlightPlane3D, {
+          altY: activeAf.altY || 0,
+          gearDeploy: typeof activeAf.gearDeploy === "number" ? activeAf.gearDeploy : 1,
+          spoilersDeploy: activeAf.spoilersDeploy || 0,
+          thrustLevel: typeof activeAf.thrustLevel === "number" ? activeAf.thrustLevel : (activeAf.engineThrust ? 0.9 : 0.25)
+        }, timeMs);
+
+        // Altitude-reactive oval runway shadow pinned directly beneath the aircraft for crisp 3D liftoff/flare depth perception!
+        if (!playerFlightShadow3D) {
+          const shMat = new window.THREE.MeshBasicMaterial({ color: "#050912", transparent: true, opacity: 0.42, depthWrite: false });
+          const shGrp = new window.THREE.Group();
+          const sFuse = new window.THREE.Mesh(sharedGeos.shadowDisc, shMat);
+          sFuse.scale.set(186, 1, 34);
+          const sWing = new window.THREE.Mesh(sharedGeos.shadowDisc, shMat);
+          sWing.scale.set(52, 1, 192);
+          sWing.position.set(-10, 0, 0);
+          shGrp.add(sFuse, sWing);
+          shGrp.userData.mat = shMat;
+          actorsRoot.add(shGrp);
+          playerFlightShadow3D = shGrp;
+        }
+        const altF = Math.max(0, activeAf.altY || 0);
+        const shFade = Math.max(0, 1 - altF / 290);
+        playerFlightShadow3D.visible = shFade > 0.03;
+        playerFlightShadow3D.position.set(activeAf.x, 1.9, activeAf.z);
+        playerFlightShadow3D.rotation.y = activeAf.yaw || 0;
+        const shScale = 1.0 + altF * 0.0022;
+        playerFlightShadow3D.scale.set(shScale, 1, shScale);
+        if (playerFlightShadow3D.userData.mat) playerFlightShadow3D.userData.mat.opacity = 0.44 * shFade * shFade;
+
+        // Billowing 3D white rubber tire-smoke puffs bursting off both main landing gear bogies at touchdown!
+        if (poolPlaneSmoke.length === 0) {
+          for (let si = 0; si < 18; si++) {
+            const smMat = new window.THREE.MeshBasicMaterial({ color: "#f8fafc", transparent: true, opacity: 0.0, depthWrite: false });
+            const sm = new window.THREE.Mesh(sharedGeos.sphere, smMat);
+            sm.visible = false;
+            sm.userData = { life: 0, maxLife: 1, vx: 0, vy: 0, vz: 0, baseR: 8 };
+            vfxRoot.add(sm);
+            poolPlaneSmoke.push(sm);
+          }
+        }
+        const tdTick = activeAf.touchdownSmokeTick || 0;
+        if (tdTick > 0 && tdTick <= 16 && tdTick !== lastFlightSmokeTick) {
+          lastFlightSmokeTick = tdTick;
+          const burstCount = tdTick <= 3 ? 3 : 1;
+          for (let b = 0; b < burstCount; b++) {
+            const slot = poolPlaneSmoke.find((s) => s.userData.life <= 0);
+            if (!slot) break;
+            const side = ((tdTick + b) % 2 === 0) ? -1 : 1;
+            slot.visible = true;
+            slot.position.set(activeAf.x - 10 + (Math.random() - 0.5) * 14, 5 + Math.random() * 4, activeAf.z + side * (16 + Math.random() * 6));
+            slot.userData.life = 1.0;
+            slot.userData.maxLife = 28 + Math.random() * 14;
+            slot.userData.vx = -2.6 - Math.random() * 2.2;
+            slot.userData.vy = 0.55 + Math.random() * 0.65;
+            slot.userData.vz = side * (0.45 + Math.random() * 0.75);
+            slot.userData.baseR = tdTick <= 4 ? 12 + Math.random() * 7 : 8 + Math.random() * 5;
+          }
+        } else if (tdTick === 0) {
+          lastFlightSmokeTick = 0;
+        }
+      } else {
+        if (playerFlightPlane3D) playerFlightPlane3D.visible = false;
+        if (playerFlightShadow3D) playerFlightShadow3D.visible = false;
+        lastFlightSmokeTick = 0;
+      }
+      for (let si = 0; si < poolPlaneSmoke.length; si++) {
+        const sm = poolPlaneSmoke[si];
+        if (!sm || sm.userData.life <= 0) {
+          if (sm) sm.visible = false;
+          continue;
+        }
+        sm.userData.life -= 1 / Math.max(12, sm.userData.maxLife);
+        if (sm.userData.life <= 0) {
+          sm.visible = false;
+        } else {
+          sm.visible = true;
+          sm.position.x += sm.userData.vx;
+          sm.position.y += sm.userData.vy;
+          sm.position.z += sm.userData.vz;
+          sm.userData.vx *= 0.96;
+          const age = 1 - sm.userData.life;
+          const rNow = sm.userData.baseR * (0.85 + age * 2.4);
+          sm.scale.set(rNow * 1.35, rNow * 0.78, rNow);
+          sm.material.opacity = Math.min(0.68, sm.userData.life * 0.72);
+        }
       }
 
       // === LIVE ANIMATED 3D SAILBOATS & LAKE FERRIES BOBBING ON REAL GERSTNER WAVES WITH FOAMY V-WAKES! ===
@@ -8816,6 +9703,11 @@
     } else {
       for (let i = 0; i < poolRunwayPlanes.length; i++) {
         if (poolRunwayPlanes[i]) poolRunwayPlanes[i].visible = false;
+      }
+      if (playerFlightPlane3D) playerFlightPlane3D.visible = false;
+      if (playerFlightShadow3D) playerFlightShadow3D.visible = false;
+      for (let si = 0; si < poolPlaneSmoke.length; si++) {
+        if (poolPlaneSmoke[si]) poolPlaneSmoke[si].visible = false;
       }
       for (let bi = 0; bi < poolWaterBoats.length; bi++) {
         if (poolWaterBoats[bi]) poolWaterBoats[bi].visible = false;
@@ -9150,6 +10042,11 @@
     ensurePoolSize(poolCivCars, civs.length, createCarMesh3D, actorsRoot);
     for (let i = 0; i < civs.length; i++) updateCarMesh3D(poolCivCars[i], civs[i], Z);
 
+    // Also render active cross-border high-speed rail / intercity coach departure & arrival train live in 3D!
+    if (isOW && game.openWorldRailTrip && game.openWorldRailTrip.trainObj && (game.openWorldRailTrip.worldMapAlpha || 0) < 0.99) {
+      heavyTransit.push(game.openWorldRailTrip.trainObj);
+    }
+
     ensurePoolSize(poolTrams, heavyTransit.length, createTransitMesh3D, actorsRoot);
     for (let i = 0; i < heavyTransit.length; i++) updateTransitMesh3D(poolTrams[i], heavyTransit[i], Z, p);
 
@@ -9194,18 +10091,34 @@
       }
     }
 
-    // === 4. SPINNING COINS, ENEMY ORBS, SPELL ZONES, SHOCKWAVES & 3D SPELL BEAMS! ===
+    // === 4. DROPPED LOCAL-CURRENCY 3D BANKNOTES (CHF 10/20/50/100/200/1000, EUR, USD, CNY, JPY, GBP, etc.), ENEMY ORBS & SPELL BEAMS! ===
     const coins = (game.coins || []).filter((c) => c && Math.hypot(c.x - camX, c.z - camZ) < 1600);
     ensurePoolSize(poolCoins, coins.length, () => {
-      const m = new window.THREE.Mesh(sharedGeos.cyl, getFlatMat("#facc15", { emissive: "#eab308", ei: 0.9, metal: 0.75, rough: 0.2 }));
-      m.rotation.x = Math.PI * 0.5;
+      const m = new window.THREE.Mesh(sharedGeos.box, getFlatMat("#facc15", { rough: 0.42 }));
+      m.castShadow = true;
       return m;
     }, vfxRoot);
     for (let i = 0; i < coins.length; i++) {
       const cn = coins[i], m = poolCoins[i];
-      m.scale.set(13, 3.2, 13);
-      m.rotation.z = timeMs * 0.006 + i;
-      m.position.set(cn.x, (cn.y || 0) + 12, cn.z);
+      const noteKey = `${cn.currencyCode || "CHF"}_${cn.denom || cn.value || 10}_${cn.bg || "#eab308"}`;
+      if (m.userData.noteKey !== noteKey) {
+        m.material = getBanknoteMaterials(cn);
+        m.userData.noteKey = noteKey;
+      }
+      // Authentic Real-World Banknote Proportions: Vertical 9th-Series Swiss Francs vs Horizontal Global Notes!
+      const isVerticalChf = (cn.currencyCode || "CHF") === "CHF";
+      const isHighBill = (cn.value || 0) >= 95;
+      const billW = isVerticalChf ? (isHighBill ? 23 : 20) : (isHighBill ? 38 : 34);
+      const billD = isVerticalChf ? (isHighBill ? 39 : 34) : (isHighBill ? 19 : 17);
+      const bob = Math.sin(timeMs * 0.0052 + i * 1.35) * 3.0;
+      const flutter = Math.sin(timeMs * 0.0038 + i * 2.1) * 0.14;
+      m.scale.set(billW, 1.35, billD);
+      m.rotation.order = "YXZ";
+      // Gently angled toward the 3D camera + fluttering slowly so every currency's real design stays unmistakably legible!
+      m.rotation.y = Math.sin(timeMs * 0.0018 + i * 1.7) * 0.40 - 0.32;
+      m.rotation.x = 0.46 + flutter;
+      m.rotation.z = Math.cos(timeMs * 0.0032 + i * 1.1) * 0.12;
+      m.position.set(cn.x, (cn.roadWy || 0) + (cn.y || 0) + (isVerticalChf ? 16 : 12) + bob, cn.z);
     }
 
     const vfxs = [];
@@ -9226,28 +10139,28 @@
       m.position.set(vf.x, vf.y, vf.z);
     }
 
-    // 4b. Glowing 3D HDR Combat Slash Arcs (Triggers real GPU HDR Bloom during melee combos & ultimates!)
+    // 4b. Glowing 3D HDR Skill Arcs — ONLY for Supernatural Hero Ultimates & Boss Specials (NEVER weird blue rings on normal J/K punches or kicks!)
     const activeSlashes = [];
-    const isMeleeAtk = (st) => st === "punch" || st === "kick" || st === "air_slam" || st === "special" || st === "uppercut";
-    if (p && !p.hiddenInTram && isMeleeAtk(p.state)) {
+    const isSkillBurst = (st) => st === "air_slam" || st === "special";
+    if (p && !p.hiddenInTram && isSkillBurst(p.state)) {
       activeSlashes.push({
         x: p.x + (p.facing || 1) * 18,
         y: (p.roadWy || 0) + Math.max(0, p.y || 0) + 24,
         z: p.z,
         facing: p.facing || 1,
-        col: p.state === "special" ? "#fde047" : p.state === "air_slam" ? "#f97316" : "#38bdf8",
-        scale: p.state === "special" ? 32 : 22
+        col: p.state === "special" ? "#fde047" : "#f97316",
+        scale: p.state === "special" ? 30 : 24
       });
     }
     for (const e of (game.enemies || [])) {
-      if (e && isMeleeAtk(e.state) && Math.hypot(e.x - camX, e.z - camZ) < 1200) {
+      if (e && isSkillBurst(e.state) && Math.hypot(e.x - camX, e.z - camZ) < 1200) {
         activeSlashes.push({
           x: e.x + (e.facing || 1) * 16,
           y: (e.roadWy || 0) + Math.max(0, e.y || 0) + 22,
           z: e.z,
           facing: e.facing || 1,
           col: e.isBoss || e.isSceneLeader ? "#f43f5e" : "#fb923c",
-          scale: e.isBoss ? 28 : 20
+          scale: e.isBoss ? 28 : 22
         });
       }
     }

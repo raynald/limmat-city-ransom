@@ -12596,6 +12596,15 @@
     );
 
     const eq = [];
+    if (Array.isArray(player.equipBar) && typeof player.activeEquipSlot === "number" && player.activeEquipSlot !== 5) {
+      const act = player.equipBar[player.activeEquipSlot];
+      if (act && act.id) {
+        const csW = window.ZCR && window.ZCR.CS_WEAPONS && window.ZCR.CS_WEAPONS[act.id];
+        const wt = window.ZCR && window.ZCR.WEAPON_TYPES && window.ZCR.WEAPON_TYPES[act.id];
+        const nm = csW ? `${csW.icon || "🔪"} ${csW.name}` : wt ? `${wt.icon || "🔧"} ${wt.name}` : String(act.id).toUpperCase();
+        eq.push(`[${player.activeEquipSlot + 5}] ${nm}`);
+      }
+    }
     if (player.outfitId && window.ZCR && window.ZCR.OUTFIT_CATALOG && window.ZCR.OUTFIT_CATALOG[player.outfitId]) {
       eq.push(`👔 ${window.ZCR.OUTFIT_CATALOG[player.outfitId].brand}`);
     }
@@ -12638,7 +12647,13 @@
     const curr = allChoices[shopState.cursor];
     drawRoundedBox(ctx, 36, 650, W - 72, 42, 8, "#090d16", "#334155", 1.5);
     const descText = curr.isExit ? t("shopExitDesc") : curr.desc;
-    drawCrispText(ctx, descText, 54, 677, { size: 16, weight: "600", color: "#93c5fd", maxWidth: W - 108 });
+    const shopHint = (window.ZCR && window.ZCR.getLang && window.ZCR.getLang() === "zh")
+      ? "[↑/↓] 选择 • [Enter] 购买 • [ESC] 离开"
+      : (window.ZCR && window.ZCR.getLang && window.ZCR.getLang() === "de")
+      ? "[↑/↓] Wählen • [Enter] Kaufen • [ESC] Verlassen"
+      : "[↑/↓] Select • [Enter] Buy • [ESC] Leave";
+    drawCrispText(ctx, descText, 54, 677, { size: 16, weight: "600", color: "#93c5fd", maxWidth: W - 108 - 330 });
+    drawCrispText(ctx, shopHint, W - 54, 677, { size: 13.5, align: "right", family: FONT_MONO, color: "#94a3b8", maxWidth: 320 });
   }
 
   // --- 2.5D JUMPABLE PLATFORMS, CLIMBABLE LADDERS, TREASURE CHESTS, CRATES & HAZARDS! ---
@@ -15204,6 +15219,7 @@
 
     // 5. Overhead World Countdown Badge Above Player!
     const remSec = (p.resurrectTimer / 60).toFixed(1);
+    const bodyY = groundY - 40;
     const badgeY = Math.max(92, bodyY - 108);
     drawRoundedBox(ctx, sx - 58, badgeY - 22, 116, 26, 8, "rgba(15, 23, 42, 0.92)", "#fde047", 2);
     drawCrispText(ctx, `⚱️ ${remSec}s`, sx, badgeY - 4, {

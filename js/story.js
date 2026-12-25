@@ -1568,9 +1568,9 @@
         de: "DR. MAYA LIN (SF KI-LABS) & a16z SAND HILL ROAD"
       },
       rewardLabel: {
-        en: "+CHF 3,650 • ANGEL VC • DRONE",
-        zh: "+CHF 3,650 • 天使投资 • 战机无人机",
-        de: "+CHF 3'650 • ANGEL-VC • DROHNE"
+        en: "+$3,650 • ANGEL VC • DRONE",
+        zh: "+$3,650 • 天使投资 • 战机无人机",
+        de: "+$3'650 • ANGEL-VC • DROHNE"
       },
       getChecklist: (story) => {
         const op = story && story.specialOps ? story.specialOps.siliconValley : null;
@@ -2104,7 +2104,7 @@
       rewardLabel: "+CHF 750 • +1 LV • +6 WEAPON",
       title: { en: "COUNTER-STRIKE SHARPSHOOTER", zh: "反恐精英神枪手 / 装备栏大师", de: "COUNTER-STRIKE SCHARFSCHÜTZE" },
       desc: {
-        en: "Use a Gun Shop firearm or 装备栏 [5-7] tool for 3 eliminations!",
+        en: "Use a Gun Shop firearm or Gear [5-7] tool for 3 eliminations!",
         zh: "在合法枪店购枪或拾取街头武器入装备栏 [5-7]，击倒 3 名黑帮强敌！",
         de: "Nutze Waffen aus dem Gun Shop oder Tools [5-7] für 3 Kills!"
       },
@@ -2871,40 +2871,6 @@
       };
     }
 
-    const homeRpgZone =
-      window.ZCR && window.ZCR.game && window.ZCR.game.rpg && typeof window.ZCR.game.rpg.homeZoneId === "number"
-        ? window.ZCR.game.rpg.homeZoneId
-        : 1;
-    if ((zoneIndex === 1 || zoneIndex === homeRpgZone) && story.chapter <= 4) {
-      return {
-        id: "ambassador_hb",
-        name: L({ en: "AMBASSADOR KELLER", zh: "凯勒大使", de: "BOTSCHAFTER KELLER" }),
-        role: L({ en: "MISSION GUIDE [E]", zh: "任务指南简报 [E]", de: "MISSIONS-GUIDE [E]" }),
-        x: 270,
-        z: 446,
-        shirt: "#1e3a8a",
-        pants: "#0f172a",
-        hair: "#e2e8f0",
-        skin: "#f4c29f",
-        style: "tie"
-      };
-    }
-
-    if (zoneIndex === 4 && story.chapter <= 3) {
-      return {
-        id: "agent_celine",
-        name: L({ en: "AGENT CÉLINE", zh: "特工塞琳娜", de: "AGENTIN CÉLINE" }),
-        role: L({ en: "ZRH COURIER BONUS [E]", zh: "机场信使奖励 [E]", de: "ZRH KURIER-BONUS [E]" }),
-        x: 1360,
-        z: 454,
-        shirt: "#dc2626",
-        pants: "#1e293b",
-        hair: "#fde047",
-        skin: "#f4c29f",
-        style: "cap"
-      };
-    }
-
     if (zoneIndex === 133) {
       const svOp = story && story.specialOps ? story.specialOps.siliconValley : null;
       return {
@@ -2942,6 +2908,40 @@
         hair: "#475569",
         skin: "#f4c29f",
         style: "tie"
+      };
+    }
+
+    const homeRpgZone =
+      window.ZCR && window.ZCR.game && window.ZCR.game.rpg && typeof window.ZCR.game.rpg.homeZoneId === "number"
+        ? window.ZCR.game.rpg.homeZoneId
+        : 1;
+    if ((zoneIndex === 1 || zoneIndex === homeRpgZone) && story.chapter <= 4) {
+      return {
+        id: "ambassador_hb",
+        name: L({ en: "AMBASSADOR KELLER", zh: "凯勒大使", de: "BOTSCHAFTER KELLER" }),
+        role: L({ en: "MISSION GUIDE [E]", zh: "任务指南简报 [E]", de: "MISSIONS-GUIDE [E]" }),
+        x: 270,
+        z: 446,
+        shirt: "#1e3a8a",
+        pants: "#0f172a",
+        hair: "#e2e8f0",
+        skin: "#f4c29f",
+        style: "tie"
+      };
+    }
+
+    if (zoneIndex === 4 && story.chapter <= 3) {
+      return {
+        id: "agent_celine",
+        name: L({ en: "AGENT CÉLINE", zh: "特工塞琳娜", de: "AGENTIN CÉLINE" }),
+        role: L({ en: "ZRH COURIER BONUS [E]", zh: "机场信使奖励 [E]", de: "ZRH KURIER-BONUS [E]" }),
+        x: 1360,
+        z: 454,
+        shirt: "#dc2626",
+        pants: "#1e293b",
+        hair: "#fde047",
+        skin: "#f4c29f",
+        style: "cap"
       };
     }
 

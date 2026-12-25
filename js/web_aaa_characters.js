@@ -1,12 +1,14 @@
-// Global City Ransom — True Articulated 3D Hierarchical Rigged Characters, Mounts, Mechs, Tanks & Jets!
-// Replaces flat 2D sprite cutouts in 3D mode with real 360°-viewable articulated 3D skeletal rigs
-// preserving all 26 Canton Hero palettes/weapons/crests, 17+ enemy archetypes, beasts, mounts & vehicles!
+// Global City Ransom — True Articulated 3D Anatomical Rigged Characters, Mounts, Mechs, Tanks & Jets!
+// Sculpted anatomical LatheGeometry human bodies, painted facial & tailored clothing PBR textures,
+// 2-bone elbow/knee/ankle skeletal kinematics, layered hairstyles, and zero-GC cached materials.
 (function () {
   "use strict";
 
   const matCache = new Map();
+  const faceMatCache = new Map();
+  const torsoMatCache = new Map();
   let geos = null;
-  let badgeCanvas = null;
+  let hairTex = null;
   let fabricEpoch = 0;
   let assetsHooked = false;
 
@@ -17,14 +19,181 @@
     assetsHooked = true;
     Assets.onTexturesReady(() => {
       matCache.clear();
+      torsoMatCache.clear();
       fabricEpoch++;
     });
+  }
+
+  // Helper: build a smooth LatheGeometry starting at phi = -PI/2 so u = 0.5 aligns cleanly to local +X (front)!
+  function makeLathe(profilePts, segs = 16, sx = 1, sy = 1, sz = 1) {
+    const T = window.THREE;
+    const v2 = profilePts.map(([r, y]) => new T.Vector2(Math.max(0.001, r), y));
+    const g = new T.LatheGeometry(v2, segs, -Math.PI * 0.5, Math.PI * 2);
+    if (sx !== 1 || sy !== 1 || sz !== 1) g.scale(sx, sy, sz);
+    g.computeVertexNormals();
+    return g;
+  }
+
+  // Subtle hair-strand roughness/albedo variation canvas texture (shared once)
+  function getHairStrandTexture() {
+    if (hairTex || typeof document === "undefined") return hairTex;
+    const T = window.THREE;
+    const cv = document.createElement("canvas");
+    cv.width = 64; cv.height = 64;
+    const g = cv.getContext("2d");
+    g.fillStyle = "#e2e2e2";
+    g.fillRect(0, 0, 64, 64);
+    for (let x = 0; x < 64; x += 2) {
+      const v = 195 + ((x * 37) % 52);
+      g.fillStyle = `rgb(${v},${v},${v})`;
+      g.fillRect(x, 0, 1.5, 64);
+    }
+    hairTex = new T.CanvasTexture(cv);
+    hairTex.wrapS = T.RepeatWrapping;
+    hairTex.wrapT = T.RepeatWrapping;
+    hairTex.repeat.set(3, 2);
+    hairTex.colorSpace = T.SRGBColorSpace;
+    return hairTex;
   }
 
   function ensureGeos() {
     const T = window.THREE;
     ensureAssetsHook();
     if (geos || !T) return;
+
+    // 1. Sculpted Anatomical Head (evenly spaced in Y from 0.0 chin -> 6.6 crown so UV v is linear with height!)
+    const anatHead = makeLathe([
+      [0.01, 0.00],
+      [1.35, 0.55],
+      [2.15, 1.32],
+      [2.60, 2.08],
+      [2.84, 2.85],
+      [2.94, 3.62],
+      [2.92, 4.40],
+      [2.72, 5.18],
+      [2.10, 5.92],
+      [0.01, 6.60]
+    ], 22, 1.06, 1.0, 0.90);
+
+    // 2. Sculpted Layered Hair Crown Cap (sits cleanly above forehead hairline & hugs sides/nape!)
+    const anatHairCap = makeLathe([
+      [2.74, 3.90],
+      [3.04, 4.55],
+      [3.12, 5.25],
+      [2.72, 6.02],
+      [1.70, 6.62],
+      [0.01, 6.88]
+    ], 18, 1.07, 1.0, 0.94);
+
+    // 3. Sculpted Neck (smooth sternocleidomastoid taper from collar into skull base)
+    const anatNeck = makeLathe([
+      [1.92, -0.7],
+      [1.62, 0.0],
+      [1.46, 0.85],
+      [1.54, 1.65]
+    ], 14, 1.04, 1.0, 0.96);
+
+    // 4. Sculpted Athletic V-Tapered Torso (y = 0 waist -> y = 12.6 collarbone; wider in Z shoulders, trim depth in X!)
+    const anatTorso = makeLathe([
+      [0.01, -0.2],
+      [3.52, 0.0],
+      [3.64, 1.8],
+      [3.88, 3.8],
+      [4.28, 6.2],
+      [4.66, 8.6],
+      [4.78, 10.4],
+      [4.25, 11.7],
+      [2.60, 12.45],
+      [0.01, 12.65]
+    ], 20, 0.77, 1.0, 1.16);
+
+    // 5. Sculpted Pelvis / Hips Block (smooth trouser waist-to-hip transition)
+    const anatPelvis = makeLathe([
+      [0.01, -2.2],
+      [3.22, -1.9],
+      [3.66, -0.7],
+      [3.64, 0.8],
+      [3.48, 1.9],
+      [0.01, 2.0]
+    ], 18, 0.78, 1.0, 1.14);
+
+    // 5b. Tailored Flared Coat / Trench Skirt (flows seamlessly from waist y=1.6 down to mid-thigh y=-8.2 — NO bubble!)
+    const anatCoatSkirt = makeLathe([
+      [4.35, -8.2],
+      [4.22, -5.6],
+      [3.98, -2.6],
+      [3.72, 0.0],
+      [3.55, 1.6]
+    ], 18, 0.80, 1.0, 1.18);
+
+    // 6. Sculpted Jacket Collar Ring
+    const anatCollar = makeLathe([
+      [2.68, 0.0],
+      [2.42, 0.85],
+      [2.08, 1.50],
+      [1.82, 1.40]
+    ], 16, 0.96, 1.0, 1.06);
+
+    // 7. Sculpted Seamless Upper Arm (rounded dome ends — zero pinched crease or puppet ball!)
+    const anatUpperArm = makeLathe([
+      [0.01, 1.35],
+      [1.15, 1.10],
+      [1.76, 0.45],
+      [1.84, -0.55],
+      [1.68, -2.4],
+      [1.50, -4.4],
+      [1.34, -5.75],
+      [0.95, -6.30],
+      [0.01, -6.55]
+    ], 14, 1.0, 1.0, 0.95);
+
+    // 8. Sculpted Seamless Forearm (tucked cleanly inside elbow — zero exposed specular dome!)
+    const anatForearm = makeLathe([
+      [0.01, 0.40],
+      [1.08, 0.20],
+      [1.24, -0.35],
+      [1.34, -1.45],
+      [1.20, -3.2],
+      [1.00, -5.45],
+      [0.01, -5.65]
+    ], 14, 1.0, 1.0, 0.92);
+
+    // 9. Sculpted Seamless Thigh (tapers smoothly down over knee joint — zero bulging puppet knee balls!)
+    const anatThigh = makeLathe([
+      [0.01, 1.65],
+      [1.55, 1.30],
+      [2.24, 0.45],
+      [2.32, -1.2],
+      [2.14, -4.1],
+      [1.86, -6.8],
+      [1.70, -8.35],
+      [1.45, -8.85],
+      [0.01, -9.05]
+    ], 16, 1.03, 1.0, 0.96);
+
+    // 10. Sculpted Seamless Calf / Shin (tucked smoothly inside thigh at knee — zero exposed horizontal rim!)
+    const anatCalf = makeLathe([
+      [0.01, 0.45],
+      [1.25, 0.25],
+      [1.54, -0.35],
+      [1.74, -2.15],
+      [1.62, -4.35],
+      [1.34, -6.6],
+      [1.18, -8.15],
+      [0.01, -8.35]
+    ], 16, 1.02, 1.0, 0.95);
+
+    // 11. Sculpted Athletic Sneaker / Dress Shoe Upper (origin at ankle; sole sits at y = -2.6!)
+    const anatShoe = new T.SphereGeometry(1, 14, 10);
+    anatShoe.scale(3.05, 1.18, 1.52);
+    anatShoe.translate(0.95, -1.22, 0);
+    anatShoe.computeVertexNormals();
+
+    // 12. Sculpted Contoured Palm (ergonomic flattened hand instead of sphere ball)
+    const anatHand = new T.SphereGeometry(1, 10, 8);
+    anatHand.scale(1.18, 1.52, 0.78);
+    anatHand.computeVertexNormals();
+
     geos = {
       box: new T.BoxGeometry(1, 1, 1),
       sphere: new T.SphereGeometry(0.5, 16, 12),
@@ -33,7 +202,9 @@
       torsoCap: T.CapsuleGeometry ? new T.CapsuleGeometry(0.46, 0.42, 6, 14) : new T.BoxGeometry(1, 1, 1),
       cone: new T.ConeGeometry(0.5, 1, 12),
       plane: new T.PlaneGeometry(1, 1),
-      wheel: new T.CylinderGeometry(0.5, 0.5, 1, 16)
+      wheel: new T.CylinderGeometry(0.5, 0.5, 1, 16),
+      anatHead, anatHairCap, anatNeck, anatTorso, anatPelvis, anatCoatSkirt, anatCollar,
+      anatUpperArm, anatForearm, anatThigh, anatCalf, anatShoe, anatHand
     };
     geos.wheel.rotateX(Math.PI * 0.5);
     geos.plane.rotateX(-Math.PI * 0.5);
@@ -51,21 +222,29 @@
     };
     const Assets = window.ZCR && window.ZCR.WebAAAAssets;
     if (fab === "skin") {
-      // Realistic matte human skin (eliminates plastic Playmobil specular highlight!)
-      p.roughness = 0.84;
+      p.roughness = 0.80;
       p.metalness = 0.0;
-      p.envMapIntensity = 0.36;
-    } else if (Assets && (fab === "cotton" || fab === "denim" || fab === "leather")) {
-      const nor = Assets.getTexture(fab, "nor", 2, 2);
-      const rgh = Assets.getTexture(fab, "rough", 2, 2);
-      if (nor) {
-        p.normalMap = nor;
-        p.normalScale = new T.Vector2(fab === "denim" ? 1.1 : 0.9, fab === "denim" ? 1.1 : 0.9);
+      p.envMapIntensity = 0.34;
+    } else if (fab === "hair") {
+      const ht = getHairStrandTexture();
+      if (ht) p.map = ht;
+      p.roughness = 0.64;
+      p.metalness = 0.05;
+      p.envMapIntensity = 0.52;
+    } else if (fab === "cotton" || fab === "denim" || fab === "leather") {
+      if (Assets) {
+        const nor = Assets.getTexture(fab, "nor", 2, 2);
+        const rgh = Assets.getTexture(fab, "rough", 2, 2);
+        if (nor) {
+          p.normalMap = nor;
+          p.normalScale = new T.Vector2(fab === "denim" ? 0.9 : 0.75, fab === "denim" ? 0.9 : 0.75);
+        }
+        if (rgh) p.roughnessMap = rgh;
       }
-      if (rgh) p.roughnessMap = rgh;
+      // Strictly matte non-plastic fabric/denim (eliminates doll/puppet specular glare on limbs!)
       p.roughness = fab === "leather" ? 0.72 : 0.95;
-      p.metalness = fab === "leather" ? 0.05 : 0.0;
-      p.envMapIntensity = fab === "leather" ? 0.65 : 0.35;
+      p.metalness = fab === "leather" ? 0.04 : 0.0;
+      p.envMapIntensity = fab === "leather" ? 0.45 : 0.22;
     }
     if (opts.emissive) {
       p.emissive = new T.Color(opts.emissive);
@@ -78,6 +257,272 @@
     const m = new T.MeshStandardMaterial(p);
     matCache.set(key, m);
     return m;
+  }
+
+  // Painted Anatomical 256×128 Face Material mapped to anatHead (u = 0.5 is exact +X front center!)
+  function getFaceMaterial(skinCol, hairCol, mood, irisIdx) {
+    const T = window.THREE;
+    const key = `face_${skinCol}_${hairCol}_${mood}_${irisIdx}`;
+    if (faceMatCache.has(key)) return faceMatCache.get(key);
+    if (typeof document === "undefined") return getMat(skinCol, { fabric: "skin" });
+
+    const cv = document.createElement("canvas");
+    cv.width = 256; cv.height = 128;
+    const g = cv.getContext("2d");
+
+    // 1. Natural warm skin base with subtle facial ambient occlusion (chin, brow bone, hairline)
+    g.fillStyle = skinCol || "#f3c7a6";
+    g.fillRect(0, 0, 256, 128);
+
+    const chinAO = g.createLinearGradient(0, 96, 0, 128);
+    chinAO.addColorStop(0, "rgba(65, 28, 16, 0)");
+    chinAO.addColorStop(1, "rgba(65, 28, 16, 0.24)");
+    g.fillStyle = chinAO;
+    g.fillRect(0, 96, 256, 32);
+
+    // Subtle rosy cheek warmth (not clown blush!)
+    if (mood !== "zombie") {
+      for (const cx of [109, 147]) {
+        const rg = g.createRadialGradient(cx, 72, 1, cx, 72, 14);
+        rg.addColorStop(0, "rgba(220, 95, 85, 0.14)");
+        rg.addColorStop(1, "rgba(220, 95, 85, 0)");
+        g.fillStyle = rg;
+        g.fillRect(cx - 14, 58, 28, 28);
+      }
+    }
+
+    // Subtle facial hairline shading at top & back nape
+    const topShade = g.createLinearGradient(0, 0, 0, 32);
+    topShade.addColorStop(0, hairCol || "#271b12");
+    topShade.addColorStop(0.55, "rgba(30,20,14,0.22)");
+    topShade.addColorStop(1, "rgba(30,20,14,0)");
+    g.fillStyle = topShade;
+    g.fillRect(0, 0, 256, 32);
+
+    // 2. Expressive Eyebrows (centered around u = 0.5 -> x = 128; eye centers at 112 & 144, clear of upper hairline!)
+    const browCol = mood === "zombie" ? "#2f3e2e" : (hairCol || "#1e1b18");
+    const fierce = mood === "fighter" || mood === "boss";
+    g.strokeStyle = browCol;
+    g.lineWidth = fierce ? 3.5 : 2.8;
+    g.lineCap = "round";
+    // Left eyebrow (x = 104..120)
+    g.beginPath();
+    g.moveTo(104, fierce ? 45 : 46);
+    g.quadraticCurveTo(112, fierce ? 42 : 41.5, 120, fierce ? 48 : 45.5);
+    g.stroke();
+    // Right eyebrow (x = 136..152)
+    g.beginPath();
+    g.moveTo(152, fierce ? 45 : 46);
+    g.quadraticCurveTo(144, fierce ? 42 : 41.5, 136, fierce ? 48 : 45.5);
+    g.stroke();
+
+    // 3. Sculpted Almond Eyes (crisp readable sclera + iris + pupil + lash line + catchlight!)
+    const irisPal = ["#3b2618", "#1e3a5f", "#2d4c2b", "#4a3222", "#1f2937"];
+    const irisCol = mood === "zombie" ? "#d9f99d" : irisPal[irisIdx % irisPal.length];
+    for (const ex of [112, 144]) {
+      g.fillStyle = "rgba(55, 25, 18, 0.18)";
+      g.beginPath();
+      g.ellipse(ex, 56, 9.2, 5.4, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = mood === "zombie" ? "#ecfccb" : "#ffffff";
+      g.beginPath();
+      g.ellipse(ex, 56.5, 7.6, 4.4, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = irisCol;
+      g.beginPath();
+      g.arc(ex, 56.8, 3.6, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#090d16";
+      g.beginPath();
+      g.arc(ex, 56.8, 2.0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#ffffff";
+      g.beginPath();
+      g.arc(ex - 1.2, 55.4, 1.15, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = "#181210";
+      g.lineWidth = 2.2;
+      g.beginPath();
+      g.moveTo(ex - 8.0, 56.2);
+      g.quadraticCurveTo(ex, 50.6, ex + 8.0, 56.2);
+      g.stroke();
+    }
+
+    // 4. Subtle Nose Shadow & Nostrils (reinforces 3D nose bridge!)
+    g.fillStyle = "rgba(85, 42, 26, 0.24)";
+    g.beginPath();
+    g.ellipse(128, 71.5, 4.8, 2.2, 0, 0, Math.PI * 2);
+    g.fill();
+
+    // 5. Natural Mouth / Lips
+    if (mood === "zombie") {
+      g.strokeStyle = "#293524";
+      g.lineWidth = 2.8;
+      g.beginPath();
+      g.moveTo(119, 85);
+      g.quadraticCurveTo(128, 82, 137, 86);
+      g.stroke();
+    } else if (mood === "civ" || mood === "npc") {
+      g.fillStyle = "rgba(182, 82, 74, 0.68)";
+      g.beginPath();
+      g.ellipse(128, 84.5, 7.6, 2.6, 0, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = "rgba(105, 44, 38, 0.78)";
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.moveTo(119.5, 83.6);
+      g.quadraticCurveTo(128, 88.2, 136.5, 83.6);
+      g.stroke();
+    } else {
+      g.fillStyle = "rgba(164, 76, 68, 0.56)";
+      g.beginPath();
+      g.ellipse(128, 84.8, 7.2, 2.3, 0, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = "rgba(88, 36, 30, 0.82)";
+      g.lineWidth = 1.7;
+      g.beginPath();
+      g.moveTo(120, 84.8);
+      g.quadraticCurveTo(128, 83.8, 136, 84.8);
+      g.stroke();
+    }
+
+    const tex = new T.CanvasTexture(cv);
+    tex.colorSpace = T.SRGBColorSpace;
+    tex.anisotropy = 4;
+    const mat = new T.MeshStandardMaterial({
+      map: tex,
+      roughness: 0.78,
+      metalness: 0.0,
+      envMapIntensity: 0.34
+    });
+    faceMatCache.set(key, mat);
+    return mat;
+  }
+
+  // Tailored Layered Clothing Canvas Texture mapped to anatTorso (u = 0.5 is center-front chest!)
+  function getTorsoClothingMaterial(shirtCol, accCol, styleMode, skinCol) {
+    const T = window.THREE;
+    const key = `torso_${fabricEpoch}_${shirtCol}_${accCol}_${styleMode}_${skinCol}`;
+    if (torsoMatCache.has(key)) return torsoMatCache.get(key);
+    if (typeof document === "undefined") return getMat(shirtCol, { fabric: "cotton" });
+
+    const cv = document.createElement("canvas");
+    cv.width = 256; cv.height = 128;
+    const g = cv.getContext("2d");
+
+    // Base jacket / shirt color with natural ambient crease shading
+    g.fillStyle = shirtCol || "#1d4ed8";
+    g.fillRect(0, 0, 256, 128);
+
+    // Subtle natural chest/waist shading so torso has sculpted depth even in flat shade
+    const shade = g.createLinearGradient(0, 0, 0, 128);
+    shade.addColorStop(0, "rgba(255,255,255,0.10)");
+    shade.addColorStop(0.55, "rgba(0,0,0,0.02)");
+    shade.addColorStop(1, "rgba(0,0,0,0.22)");
+    g.fillStyle = shade;
+    g.fillRect(0, 0, 256, 128);
+
+    // Side seam lines (underarms at u = 0.25 & 0.75 -> x = 64 & 192)
+    g.strokeStyle = "rgba(0,0,0,0.18)";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(64, 18); g.lineTo(64, 124);
+    g.moveTo(192, 18); g.lineTo(192, 124);
+    g.stroke();
+
+    if (styleMode === "karate") {
+      // Crisp crossed martial-arts Gi wrap lapels!
+      g.fillStyle = skinCol || "#f3c7a6";
+      g.beginPath();
+      g.moveTo(112, 0); g.lineTo(144, 0); g.lineTo(128, 42); g.closePath();
+      g.fill();
+      g.strokeStyle = "rgba(15, 23, 42, 0.55)";
+      g.lineWidth = 3.2;
+      g.beginPath();
+      g.moveTo(112, 0); g.lineTo(138, 108);
+      g.moveTo(144, 0); g.lineTo(123, 42);
+      g.stroke();
+    } else if (styleMode === "boxer") {
+      // Athletic singlet / championship tank cutout + vertical racing stripes
+      g.fillStyle = skinCol || "#f3c7a6";
+      g.beginPath();
+      g.moveTo(106, 0); g.lineTo(150, 0); g.quadraticCurveTo(128, 36, 106, 0);
+      g.fill();
+      g.fillStyle = accCol || "#facc15";
+      g.fillRect(102, 12, 4, 112);
+      g.fillRect(150, 12, 4, 112);
+    } else if (styleMode === "suit" || styleMode === "luxury") {
+      // Tailored Blazer / Matrix Suit / Luxury Trench with crisp undershirt V, tie/lapels & buttons!
+      g.fillStyle = styleMode === "suit" ? "#f8fafc" : "#f1f5f9";
+      g.beginPath();
+      g.moveTo(114, 0); g.lineTo(142, 0); g.lineTo(128, 56); g.closePath();
+      g.fill();
+      // Necktie or luxury trim
+      g.fillStyle = styleMode === "suit" ? "#0f172a" : (accCol || "#d97706");
+      g.beginPath();
+      g.moveTo(125, 4); g.lineTo(131, 4); g.lineTo(132, 46); g.lineTo(128, 54); g.lineTo(124, 46); g.closePath();
+      g.fill();
+      // Tailored lapels
+      g.strokeStyle = "rgba(0,0,0,0.34)";
+      g.lineWidth = 2.6;
+      g.beginPath();
+      g.moveTo(114, 0); g.lineTo(104, 24); g.lineTo(128, 58);
+      g.moveTo(142, 0); g.lineTo(152, 24); g.lineTo(128, 58);
+      g.moveTo(128, 58); g.lineTo(128, 126);
+      g.stroke();
+      // Coat buttons
+      g.fillStyle = accCol || "#cbd5e1";
+      for (const by of [68, 86, 104]) {
+        g.beginPath(); g.arc(122, by, 2.3, 0, Math.PI * 2); g.fill();
+        if (styleMode === "luxury") { g.beginPath(); g.arc(134, by, 2.3, 0, Math.PI * 2); g.fill(); }
+      }
+    } else {
+      // Sleek Modern Streetwear Jacket / Hoodie over crisp inner tee (Heroes, Pedestrians & NPCs!)
+      g.fillStyle = "#e2e8f0";
+      g.beginPath();
+      g.moveTo(116, 0); g.lineTo(140, 0); g.lineTo(137, 124); g.lineTo(119, 124); g.closePath();
+      g.fill();
+      // Subtle jacket zipper / collar piping
+      g.strokeStyle = "rgba(15, 23, 42, 0.45)";
+      g.lineWidth = 2.2;
+      g.beginPath();
+      g.moveTo(116, 0); g.lineTo(119, 124);
+      g.moveTo(140, 0); g.lineTo(137, 124);
+      g.stroke();
+      // Crisp accent chest stripe / pocket welt
+      g.fillStyle = accCol || "#38bdf8";
+      g.globalAlpha = 0.65;
+      g.fillRect(94, 34, 16, 3.5);
+      g.fillRect(146, 34, 16, 3.5);
+      g.globalAlpha = 1;
+      // Waist hem ribbing
+      g.fillStyle = "rgba(15, 23, 42, 0.28)";
+      g.fillRect(0, 116, 256, 12);
+    }
+
+    const tex = new T.CanvasTexture(cv);
+    tex.colorSpace = T.SRGBColorSpace;
+    tex.anisotropy = 4;
+
+    const Assets = window.ZCR && window.ZCR.WebAAAAssets;
+    const isLeather = styleMode === "suit" || styleMode === "puffer";
+    const fabKey = isLeather ? "leather" : "cotton";
+    const p = {
+      map: tex,
+      roughness: isLeather ? 0.64 : 0.88,
+      metalness: isLeather ? 0.08 : 0.02,
+      envMapIntensity: isLeather ? 0.56 : 0.34
+    };
+    if (Assets) {
+      const nor = Assets.getTexture(fabKey, "nor", 2, 2);
+      if (nor) {
+        p.normalMap = nor;
+        p.normalScale = new T.Vector2(0.75, 0.75);
+      }
+    }
+    const mat = new T.MeshStandardMaterial(p);
+    torsoMatCache.set(key, mat);
+    return mat;
   }
 
   function mkMesh(geo, mat, sx, sy, sz, px, py, pz, cast = false) {
@@ -125,7 +570,6 @@
     const g = u.ctx;
     g.clearRect(0, 0, 160, 56);
     if (isLead) {
-      // Crisp Golden Scene Leader / Boss Crown
       g.fillStyle = "#facc15";
       g.strokeStyle = "#78350f";
       g.lineWidth = 2.5;
@@ -134,7 +578,6 @@
       g.lineTo(88, 15); g.lineTo(98, 6); g.lineTo(102, 22); g.closePath();
       g.fill(); g.stroke();
     }
-    // Level Tag
     const lvCol = lv > playerLevel + 1 ? "#f87171" : lv === playerLevel ? "#fde047" : "#4ade80";
     g.font = "900 16px system-ui, sans-serif";
     g.textAlign = "center";
@@ -144,7 +587,6 @@
     g.strokeText(lvTxt, 80, isLead ? 36 : 24);
     g.fillStyle = lvCol;
     g.fillText(lvTxt, 80, isLead ? 36 : 24);
-    // Crisp HP Bar
     const barY = isLead ? 42 : 30;
     const barW = ent.isBoss ? 124 : isLead ? 104 : 84;
     const barX = 80 - barW * 0.5;
@@ -159,7 +601,7 @@
   }
 
   // =========================================================================
-  // 1. TRUE HIERARCHICAL ARTICULATED 3D HUMAN + MOUNT + MECH + TANK + JET RIG
+  // 1. TRUE 2-BONE ARTICULATED ANATOMICAL 3D HUMAN + MOUNT/MECH/TANK/JET RIG
   // =========================================================================
   function createRiggedActor3D() {
     const T = window.THREE;
@@ -172,97 +614,137 @@
       : new T.MeshBasicMaterial({ color: 0x050914, transparent: true, opacity: 0.38, depthWrite: false });
     const shadow = new T.Mesh(geos.plane, shMat);
     shadow.position.y = 0.85;
-    shadow.scale.set(28, 1, 20);
+    shadow.scale.set(26, 1, 19);
     root.add(shadow);
 
-    // --- A. HUMAN SKELETAL HIERARCHY (Faces local +X!) ---
+    // --- A. ANATOMICAL 2-BONE HUMAN SKELETON (Faces local +X, height ~40.5u!) ---
     const humanGrp = new T.Group();
     const pelvis = new T.Group();
-    pelvis.position.set(0, 17, 0);
+    pelvis.position.set(0, 19.0, 0);
     humanGrp.add(pelvis);
 
+    const skinM = getMat("#f3c7a6", { fabric: "skin" });
+    const shirtM = getMat("#1d4ed8", { fabric: "cotton" });
+    const pantsM = getMat("#1e293b", { fabric: "denim" });
+    const accentM = getMat("#facc15", { rough: 0.38, metal: 0.35 });
+    const hairM = getMat("#1e293b", { fabric: "hair" });
+    const bootM = getMat("#18181b", { fabric: "leather" });
+    const soleM = getMat("#f1f5f9", { rough: 0.78, metal: 0.02 });
+    const buckleM = getMat("#cbd5e1", { metal: 0.85, rough: 0.22 });
+
+    // Sculpted Hips / Pelvis + Slim Waistband & Metallic Buckle
+    const pelvisMesh = mkMesh(geos.anatPelvis, pantsM, 1, 1, 1, 0, 0.2, 0, true);
+    const belt = mkMesh(geos.cyl12, accentM, 6.2, 1.35, 8.6, 0, 1.5, 0, false);
+    const beltBuckle = mkMesh(geos.box, buckleM, 0.8, 1.45, 1.85, 3.0, 1.5, 0, false);
+    pelvis.add(pelvisMesh, belt, beltBuckle);
+
+    // Spine / Upper Torso Pivot (sits naturally on pelvis at y = 1.4!)
     const torsoGrp = new T.Group();
+    torsoGrp.position.set(0, 1.4, 0);
     pelvis.add(torsoGrp);
 
-    const skinM = getMat("#f3c7a6", { rough: 0.65 });
-    const shirtM = getMat("#1d4ed8", { rough: 0.55 });
-    const pantsM = getMat("#1e293b", { rough: 0.72 });
-    const accentM = getMat("#facc15", { rough: 0.35, metal: 0.35 });
-    const hairM = getMat("#1e293b", { rough: 0.78 });
-    const bootM = getMat("#111827", { rough: 0.62 });
-    const eyeM = getMat("#090d16", { rough: 0.2 });
-
-    // Sculpted Smooth Anatomical Athletic Upper Torso + Jacket Collar + Waist Belt + Shoulder Pads + Flowing Hero Cape!
-    const chest = mkMesh(geos.torsoCap, shirtM, 8.2, 13.0, 11.8, 0, 6.6, 0, true);
-    const belt = mkMesh(geos.cyl12, accentM, 8.3, 2.2, 11.4, 0, 1.2, 0);
-    const crest = mkMesh(geos.box, accentM, 1.4, 5.2, 5.2, 3.9, 7.6, 0, false);
-    const shL = mkMesh(geos.sphere, accentM, 4.6, 4.2, 4.6, 0, 11.6, -6.6);
-    const shR = mkMesh(geos.sphere, accentM, 4.6, 4.2, 4.6, 0, 11.6, 6.6);
-    const cape = mkMesh(geos.box, accentM, 1.4, 15.5, 10.6, -4.4, 3.2, 0);
+    // Sculpted V-Tapered Anatomical Jacket/Shirt Torso + Tailored Collar + Optional Armor Pads & Cape
+    const chest = mkMesh(geos.anatTorso, shirtM, 1, 1, 1, 0, 0, 0, true);
+    const collar = mkMesh(geos.anatCollar, shirtM, 1, 1, 1, 0, 11.45, 0, false);
+    const crest = mkMesh(geos.box, accentM, 0.65, 3.4, 3.4, 3.65, 7.6, 0, false);
+    const shL = mkMesh(geos.sphere, accentM, 4.4, 3.8, 4.4, 0, 10.6, -5.6);
+    const shR = mkMesh(geos.sphere, accentM, 4.4, 3.8, 4.4, 0, 10.6, 5.6);
+    const cape = mkMesh(geos.box, accentM, 1.1, 16.5, 10.2, -3.9, 3.0, 0, false);
     cape.rotation.z = -0.18;
     cape.visible = false;
-    torsoGrp.add(chest, belt, crest, shL, shR, cape);
+    torsoGrp.add(chest, collar, crest, shL, shR, cape);
 
-    // Sculpted 3D Head + Eyes + Hair + Optional Headband / Crown / Helmet / Designer Sunglasses / Luxury Hat!
-    const headGrp = new T.Group();
-    headGrp.position.set(0, 13.8, 0);
-    const head = mkMesh(geos.sphere, skinM, 8.2, 8.6, 7.8, 0, 3.8, 0, true);
-    const eyeL = mkMesh(geos.box, eyeM, 1.2, 1.5, 1.4, 3.7, 4.2, -1.8, false);
-    const eyeR = mkMesh(geos.box, eyeM, 1.2, 1.5, 1.4, 3.7, 4.2, 1.8, false);
-    const hairCap = mkMesh(geos.sphere, hairM, 8.8, 5.4, 8.4, -0.5, 6.6, 0);
-    const headband = mkMesh(geos.box, getMat("#dc2626", { emissive: "#dc2626", ei: 0.3 }), 8.8, 1.8, 8.4, 0, 6.2, 0, false);
-    const bandTail = mkMesh(geos.box, getMat("#dc2626"), 6.5, 1.4, 2.2, -6.2, 5.6, 0, false);
-    bandTail.rotation.z = -0.35;
-    const crown = mkMesh(geos.cone, getMat("#facc15", { metal: 0.72, rough: 0.22, emissive: "#eab308", ei: 0.65 }), 6.8, 5.2, 6.8, 0, 10.6, 0);
-    const helmet = mkMesh(geos.sphere, getMat("#334155", { metal: 0.55, rough: 0.32 }), 9.4, 6.6, 9.0, 0, 6.4, 0);
-    const visor = mkMesh(geos.box, getMat("#38bdf8", { emissive: "#38bdf8", ei: 1.5, rough: 0.1 }), 2.2, 2.2, 7.2, 3.8, 4.6, 0, false);
-    const sunglasses = mkMesh(geos.box, getMat("#090d16", { metal: 0.85, rough: 0.12 }), 1.8, 2.2, 7.4, 4.0, 4.4, 0, false);
-    const fashionHat = new T.Group();
-    fashionHat.add(
-      mkMesh(geos.cyl12, getMat("#18181b", { rough: 0.6 }), 12.2, 1.2, 12.2, 0, 7.8, 0, false),
-      mkMesh(geos.cyl12, getMat("#18181b", { rough: 0.6 }), 7.8, 4.2, 7.8, 0, 10.2, 0, false)
-    );
-    const scubaMask = mkMesh(geos.box, getMat("#22d3ee", { emissive: "#0ea5e9", ei: 0.8, op: 0.78, rough: 0.1 }), 2.2, 3.6, 7.6, 4.1, 4.5, 0, false);
-    headband.visible = false; bandTail.visible = false; crown.visible = false; helmet.visible = false; visor.visible = false;
-    sunglasses.visible = false; fashionHat.visible = false; scubaMask.visible = false;
-    headGrp.add(head, eyeL, eyeR, hairCap, headband, bandTail, crown, helmet, visor, sunglasses, fashionHat, scubaMask);
-    torsoGrp.add(headGrp);
-
-    // Luxury Boutique Outfit Accessories (Tailored Scarf, Trench Coat Skirt & Scuba Air Cylinder!)
-    const luxuryScarf = mkMesh(geos.cyl12, getMat("#f97316", { rough: 0.75 }), 9.0, 2.8, 10.2, 0.2, 12.6, 0, false);
-    const coatSkirt = mkMesh(geos.box, getMat("#4a2c18", { rough: 0.68 }), 9.2, 9.5, 11.4, -0.4, -3.5, 0, false);
+    // Luxury Boutique Outfit Accessories (Tailored Scarf, Flared Trench Coat Skirt & Scuba Air Cylinder)
+    const luxuryScarf = mkMesh(geos.anatCollar, getMat("#f97316", { fabric: "cotton" }), 1.24, 1.45, 1.24, 0.1, 11.0, 0, false);
+    const coatSkirt = mkMesh(geos.anatCoatSkirt, shirtM, 1, 1, 1, 0, 0.1, 0, true);
     const scubaTank = new T.Group();
     scubaTank.add(
-      mkMesh(geos.cyl12, getMat("#facc15", { metal: 0.55, rough: 0.28 }), 4.6, 13.5, 4.6, -5.8, 7.2, 0, true),
-      mkMesh(geos.cyl8, getMat("#334155", { metal: 0.8 }), 2.2, 2.4, 2.2, -5.8, 14.6, 0, false)
+      mkMesh(geos.cyl12, getMat("#facc15", { metal: 0.55, rough: 0.28 }), 4.2, 12.5, 4.2, -5.1, 6.8, 0, true),
+      mkMesh(geos.cyl8, getMat("#334155", { metal: 0.8 }), 2.0, 2.2, 2.0, -5.1, 13.8, 0, false)
     );
     luxuryScarf.visible = false; coatSkirt.visible = false; scubaTank.visible = false;
     torsoGrp.add(luxuryScarf, coatSkirt, scubaTank);
 
-    // Articulated Left & Right Arms (Shoulder Pivots!) + 3D Weapon / Shield / Briefcase!
+    // --- Sculpted Anatomical Neck + Head + Painted Face + Nose + Ears + Layered Hair ---
+    const headGrp = new T.Group();
+    headGrp.position.set(0, 12.4, 0);
+
+    const neck = mkMesh(geos.anatNeck, skinM, 1, 1, 1, 0, 0, 0, true);
+    const head = mkMesh(geos.anatHead, skinM, 1, 1, 1, 0.15, 1.15, 0, true);
+    // Subtle 3D sculpted nose bridge & ears (grounds facial silhouette from side & 3/4 angles!)
+    const nose = mkMesh(geos.cone, skinM, 0.95, 1.35, 0.82, 3.25, 4.15, 0, false);
+    nose.rotation.z = -Math.PI * 0.44;
+    const earL = mkMesh(geos.sphere, skinM, 0.92, 1.55, 0.52, -0.1, 4.45, -2.75, false);
+    const earR = mkMesh(geos.sphere, skinM, 0.92, 1.55, 0.52, -0.1, 4.45, 2.75, false);
+
+    // Layered Sculpted Hair Assembly (framed cleanly ABOVE eyebrows — NEVER covers eyes!)
+    const hairGrp = new T.Group();
+    hairGrp.position.set(0.12, 1.15, 0);
+    const hairCap = mkMesh(geos.anatHairCap, hairM, 1, 1, 1, -0.10, 0.06, 0, true);
+    const hairBangs = mkMesh(geos.sphere, hairM, 2.2, 1.25, 4.7, 1.95, 5.95, 0.18, false);
+    hairBangs.rotation.z = -0.22;
+    hairBangs.rotation.y = 0.14;
+    const hairBack = mkMesh(geos.sphere, hairM, 2.8, 3.8, 4.6, -1.85, 3.55, 0, true);
+    const hairPonytail = mkMesh(geos.cyl8, hairM, 1.55, 4.6, 1.55, -3.2, 2.85, 0, true);
+    hairPonytail.rotation.z = -0.35;
+    hairPonytail.visible = false;
+    hairGrp.add(hairCap, hairBangs, hairBack, hairPonytail);
+
+    // Optional Headgear (Headband, Crown, Helmet, Visor, Sunglasses, Luxury Hat, Scuba Mask)
+    const headband = mkMesh(geos.cyl12, getMat("#dc2626", { emissive: "#dc2626", ei: 0.25 }), 6.5, 1.2, 5.7, 0.15, 5.75, 0, false);
+    const bandTail = mkMesh(geos.box, getMat("#dc2626"), 5.5, 1.1, 1.6, -4.8, 5.2, 0, false);
+    bandTail.rotation.z = -0.32;
+    const crown = mkMesh(geos.cone, getMat("#facc15", { metal: 0.72, rough: 0.22, emissive: "#eab308", ei: 0.55 }), 5.6, 4.2, 5.6, 0.1, 9.2, 0, false);
+    const helmet = mkMesh(geos.sphere, getMat("#334155", { metal: 0.55, rough: 0.32 }), 7.4, 5.6, 6.8, 0.05, 5.8, 0, true);
+    const visor = mkMesh(geos.box, getMat("#38bdf8", { emissive: "#38bdf8", ei: 1.4, rough: 0.1 }), 1.5, 1.65, 5.4, 3.15, 4.75, 0, false);
+    const sunglasses = mkMesh(geos.box, getMat("#090d16", { metal: 0.85, rough: 0.12 }), 1.4, 1.55, 5.5, 3.2, 4.75, 0, false);
+    const fashionHat = new T.Group();
+    fashionHat.add(
+      mkMesh(geos.cyl12, getMat("#18181b", { rough: 0.6 }), 10.6, 0.9, 10.6, 0.1, 7.1, 0, false),
+      mkMesh(geos.cyl12, getMat("#18181b", { rough: 0.6 }), 6.4, 3.5, 6.4, 0.1, 8.9, 0, false)
+    );
+    const scubaMask = mkMesh(geos.box, getMat("#22d3ee", { emissive: "#0ea5e9", ei: 0.8, op: 0.78, rough: 0.1 }), 1.6, 2.8, 5.8, 3.3, 4.75, 0, false);
+    headband.visible = false; bandTail.visible = false; crown.visible = false; helmet.visible = false; visor.visible = false;
+    sunglasses.visible = false; fashionHat.visible = false; scubaMask.visible = false;
+
+    headGrp.add(neck, head, nose, earL, earR, hairGrp, headband, bandTail, crown, helmet, visor, sunglasses, fashionHat, scubaMask);
+    torsoGrp.add(headGrp);
+
+    // --- TRUE 2-BONE ARTICULATED ARMS (Tucked Seamless Shoulders + Recessed Joint Fillers — ZERO Puppet Balls!) ---
     const armL = new T.Group();
-    armL.position.set(0, 11.4, -7.2);
-    const uArmL = mkMesh(geos.cyl8, shirtM, 3.2, 7.2, 3.2, 0, -3.4, 0);
-    const fArmL = mkMesh(geos.cyl8, skinM, 2.8, 6.2, 2.8, 0, -8.8, 0);
-    const handL = mkMesh(geos.sphere, skinM, 3.2, 3.2, 3.2, 0, -12.2, 0);
-    const shieldL = mkMesh(geos.box, accentM, 2.2, 10.5, 8.8, 2.8, -8.5, -1.6);
+    armL.position.set(0, 10.6, -5.05);
+    const deltL = mkMesh(geos.sphere, shirtM, 3.35, 3.35, 3.35, 0, -0.15, 0.55, true);
+    const uArmL = mkMesh(geos.anatUpperArm, shirtM, 1, 1, 1, 0, 0, 0, true);
+    const elbowL = new T.Group();
+    elbowL.position.set(0, -5.75, 0);
+    const elbCapL = mkMesh(geos.sphere, shirtM, 2.0, 2.0, 1.95, 0, 0, 0, false);
+    const fArmL = mkMesh(geos.anatForearm, skinM, 1, 1, 1, 0, 0, 0, true);
+    const cuffL = mkMesh(geos.cyl12, shirtM, 2.32, 0.80, 2.20, 0, -4.65, 0, false);
+    const handL = mkMesh(geos.anatHand, skinM, 1, 1, 1, 0.15, -6.1, 0, true);
+    const shieldL = mkMesh(geos.box, accentM, 2.0, 9.8, 8.2, 2.2, -3.5, -1.6, true);
     shieldL.visible = false;
-    armL.add(uArmL, fArmL, handL, shieldL);
+    elbowL.add(elbCapL, fArmL, cuffL, handL, shieldL);
+    armL.add(deltL, uArmL, elbowL);
 
     const armR = new T.Group();
-    armR.position.set(0, 11.4, 7.2);
-    const uArmR = mkMesh(geos.cyl8, shirtM, 3.2, 7.2, 3.2, 0, -3.4, 0);
-    const fArmR = mkMesh(geos.cyl8, skinM, 2.8, 6.2, 2.8, 0, -8.8, 0);
-    const handR = mkMesh(geos.sphere, skinM, 3.2, 3.2, 3.2, 0, -12.2, 0);
-    // 3D Held Weapon (Sword Blade / Arcane Staff + Glowing HDR Orb / Briefcase / CS Firearms & Street Tools!)
-    const weaponBlade = mkMesh(geos.box, getMat("#e2e8f0", { metal: 0.85, rough: 0.15, emissive: "#38bdf8", ei: 1.4 }), 18, 2.4, 1.2, 9.5, -11.6, 0);
-    const staffOrb = mkMesh(geos.sphere, getMat("#fde047", { emissive: "#fde047", ei: 2.2 }), 5.2, 5.2, 5.2, 18.5, -11.6, 0, false);
-    const propBag = mkMesh(geos.box, getMat("#78350f", { rough: 0.65 }), 7.0, 5.8, 2.8, 1.2, -14.2, 0);
+    armR.position.set(0, 10.6, 5.05);
+    const deltR = mkMesh(geos.sphere, shirtM, 3.35, 3.35, 3.35, 0, -0.15, -0.55, true);
+    const uArmR = mkMesh(geos.anatUpperArm, shirtM, 1, 1, 1, 0, 0, 0, true);
+    const elbowR = new T.Group();
+    elbowR.position.set(0, -5.75, 0);
+    const elbCapR = mkMesh(geos.sphere, shirtM, 2.0, 2.0, 1.95, 0, 0, 0, false);
+    const fArmR = mkMesh(geos.anatForearm, skinM, 1, 1, 1, 0, 0, 0, true);
+    const cuffR = mkMesh(geos.cyl12, shirtM, 2.32, 0.80, 2.20, 0, -4.65, 0, false);
+    const handR = mkMesh(geos.anatHand, skinM, 1, 1, 1, 0.15, -6.1, 0, true);
+
+    // Handheld Weapons, Briefcase & CS Firearms attached cleanly to Right Hand inside elbowR!
+    const weaponBlade = mkMesh(geos.box, getMat("#e2e8f0", { metal: 0.85, rough: 0.15, emissive: "#38bdf8", ei: 1.4 }), 17, 2.1, 1.0, 8.8, -6.0, 0, true);
+    const staffOrb = mkMesh(geos.sphere, getMat("#fde047", { emissive: "#fde047", ei: 2.2 }), 4.8, 4.8, 4.8, 17.5, -6.0, 0, false);
+    const propBag = mkMesh(geos.box, getMat("#78350f", { fabric: "leather" }), 6.8, 5.4, 2.4, 0.6, -8.8, 0, true);
     weaponBlade.visible = false; staffOrb.visible = false; propBag.visible = false;
 
-    // 3D Counter-Strike Held Firearm & Tactical Tool Sub-Assembly (attached to Right Hand!)
     const csGunGrp = new T.Group();
-    csGunGrp.position.set(1.5, -11.6, 0);
+    csGunGrp.position.set(0.6, -6.1, 0);
     const csGunBody = mkMesh(geos.box, getMat("#1f2937", { metal: 0.68, rough: 0.34 }), 14, 2.8, 2.0, 5.0, 0.2, 0);
     const csGunBarrel = mkMesh(geos.cyl8, getMat("#111827", { metal: 0.82, rough: 0.24 }), 1.2, 12.0, 1.2, 15.0, 0.5, 0);
     csGunBarrel.rotation.z = Math.PI * 0.5;
@@ -276,31 +758,50 @@
     csGunGrp.add(csGunBody, csGunBarrel, csGunStock, csGunMag, csGunScope, csGunFlash);
     csGunGrp.visible = false;
 
-    armR.add(uArmR, fArmR, handR, weaponBlade, staffOrb, propBag, csGunGrp);
+    elbowR.add(elbCapR, fArmR, cuffR, handR, weaponBlade, staffOrb, propBag, csGunGrp);
+    armR.add(deltR, uArmR, elbowR);
     torsoGrp.add(armL, armR);
 
-    // Articulated Left & Right Legs (Smooth Anatomical Capsules + Sneakers!)
+    // --- TRUE 2-BONE ARTICULATED LEGS (Seamless Overlapping Thigh/Calf — ZERO Bulging Puppet Knee Balls!) ---
     const legL = new T.Group();
-    legL.position.set(0, 0, -3.1);
-    const thighL = mkMesh(geos.cyl8, pantsM, 4.5, 8.4, 4.5, 0, -4.4, 0, true);
-    const shinL = mkMesh(geos.cyl8, pantsM, 3.7, 7.6, 3.7, 0, -11.6, 0, true);
-    const bootL = mkMesh(geos.torsoCap, bootM, 6.8, 3.6, 4.2, 1.2, -15.4, 0, true);
-    legL.add(thighL, shinL, bootL);
+    legL.position.set(0, -0.2, -2.42);
+    const hipCapL = mkMesh(geos.sphere, pantsM, 3.6, 3.5, 3.5, 0, 0.25, 0.2, false);
+    const thighL = mkMesh(geos.anatThigh, pantsM, 1, 1, 1, 0, 0, 0, true);
+    const kneeL = new T.Group();
+    kneeL.position.set(0, -8.25, 0);
+    const kneeCapL = mkMesh(geos.sphere, pantsM, 2.45, 2.40, 2.40, 0, 0, 0, false);
+    const shinL = mkMesh(geos.anatCalf, pantsM, 1, 1, 1, 0, 0, 0, true);
+    const ankleL = new T.Group();
+    ankleL.position.set(0, -8.1, 0);
+    const bootL = mkMesh(geos.anatShoe, bootM, 1, 1, 1, 0, 0, 0, true);
+    const soleL = mkMesh(geos.box, soleM, 6.1, 0.72, 3.05, 0.95, -2.18, 0, false);
+    ankleL.add(bootL, soleL);
+    kneeL.add(kneeCapL, shinL, ankleL);
+    legL.add(hipCapL, thighL, kneeL);
 
     const legR = new T.Group();
-    legR.position.set(0, 0, 3.1);
-    const thighR = mkMesh(geos.cyl8, pantsM, 4.5, 8.4, 4.5, 0, -4.4, 0, true);
-    const shinR = mkMesh(geos.cyl8, pantsM, 3.7, 7.6, 3.7, 0, -11.6, 0, true);
-    const bootR = mkMesh(geos.torsoCap, bootM, 6.8, 3.6, 4.2, 1.2, -15.4, 0, true);
-    legR.add(thighR, shinR, bootR);
+    legR.position.set(0, -0.2, 2.42);
+    const hipCapR = mkMesh(geos.sphere, pantsM, 3.6, 3.5, 3.5, 0, 0.25, -0.2, false);
+    const thighR = mkMesh(geos.anatThigh, pantsM, 1, 1, 1, 0, 0, 0, true);
+    const kneeR = new T.Group();
+    kneeR.position.set(0, -8.25, 0);
+    const kneeCapR = mkMesh(geos.sphere, pantsM, 2.45, 2.40, 2.40, 0, 0, 0, false);
+    const shinR = mkMesh(geos.anatCalf, pantsM, 1, 1, 1, 0, 0, 0, true);
+    const ankleR = new T.Group();
+    ankleR.position.set(0, -8.1, 0);
+    const bootR = mkMesh(geos.anatShoe, bootM, 1, 1, 1, 0, 0, 0, true);
+    const soleR = mkMesh(geos.box, soleM, 6.1, 0.72, 3.05, 0.95, -2.18, 0, false);
+    ankleR.add(bootR, soleR);
+    kneeR.add(kneeCapR, shinR, ankleR);
+    legR.add(hipCapR, thighR, kneeR);
 
     pelvis.add(legL, legR);
 
-    // --- B. OPTIONAL ATTACHMENTS: ALPINE SKIS, PARAGLIDER WING, PUBLIBIKE / HORSE MOUNT ---
+    // --- B. OPTIONAL ATTACHMENTS: ALPINE SKIS, PARAGLIDER WING, PUBLIBIKE / E-SCOOTER / HYDRO / RAFT ---
     const skisGrp = new T.Group();
     skisGrp.add(
-      mkMesh(geos.box, getMat("#dc2626", { rough: 0.25, metal: 0.35 }), 36, 1.2, 2.6, 2, 1.0, -3.4),
-      mkMesh(geos.box, getMat("#dc2626", { rough: 0.25, metal: 0.35 }), 36, 1.2, 2.6, 2, 1.0, 3.4)
+      mkMesh(geos.box, getMat("#dc2626", { rough: 0.25, metal: 0.35 }), 36, 1.2, 2.6, 2, 1.0, -3.0),
+      mkMesh(geos.box, getMat("#dc2626", { rough: 0.25, metal: 0.35 }), 36, 1.2, 2.6, 2, 1.0, 3.0)
     );
     skisGrp.visible = false;
     humanGrp.add(skisGrp);
@@ -331,7 +832,7 @@
     bikeGrp.visible = false;
     humanGrp.add(bikeGrp);
 
-    // Sculpted 3D Electric Kick-Scooter (Low Teal Footboard Deck + Tall Folding Stem + LED Headlight!)
+    // Sculpted 3D Electric Kick-Scooter
     const scooterGrp = new T.Group();
     const sw1 = mkMesh(geos.wheel, getMat("#0f172a", { rough: 0.88 }), 6.8, 6.8, 2.4, 10, 3.4, 0);
     const sw2 = mkMesh(geos.wheel, getMat("#0f172a", { rough: 0.88 }), 6.8, 6.8, 2.4, -10, 3.4, 0);
@@ -345,7 +846,7 @@
     scooterGrp.visible = false;
     humanGrp.add(scooterGrp);
 
-    // Sculpted 3D Hydro-Flyboard + Twin Pressurized Cyan-White Water-Jet Columns (visually grounds over-water Hydroflyers!)
+    // Sculpted 3D Hydro-Flyboard + Twin Pressurized Water-Jet Columns
     const hydroGrp = new T.Group();
     const hBoard = mkMesh(geos.box, getMat("#0ea5e9", { metal: 0.45, rough: 0.25 }), 12.0, 2.2, 16.5, 0, 0.8, 0);
     const hTrim = mkMesh(geos.box, getMat("#0f172a", { metal: 0.55, rough: 0.35 }), 13.0, 1.2, 17.5, 0, -0.4, 0);
@@ -359,7 +860,7 @@
     hydroGrp.visible = false;
     humanGrp.add(hydroGrp);
 
-    // Sculpted 3D Inflatable River Raft / Swiss "Limmatböötle" Dinghy + Animated Paddles!
+    // Sculpted 3D Inflatable River Raft / Limmatböötle Dinghy + Paddle
     const raftGrp = new T.Group();
     const raftTubeM = getMat("#f97316", { rough: 0.42, metal: 0.08 });
     const raftTrimM = getMat("#fde047", { rough: 0.42 });
@@ -392,7 +893,7 @@
 
     root.add(humanGrp);
 
-    // --- C. 3D ARTICULATED QUADRUPED BEAST / MOUNT RIG (Bear, Wolf, Dog, Horse, Boar, Eagle!) ---
+    // --- C. 3D ARTICULATED QUADRUPED BEAST / MOUNT RIG ---
     const beastGrp = new T.Group();
     const bBody = mkMesh(geos.box, getMat("#78350f", { rough: 0.84 }), 26, 12, 13, 0, 14, 0);
     const bHead = mkMesh(geos.box, getMat("#5c2a0d", { rough: 0.84 }), 11, 9, 9.5, 15, 18, 0);
@@ -455,7 +956,7 @@
     jetGrp.visible = false;
     root.add(jetGrp);
 
-    // --- G. 3D QUADCOPTER HUNTER COMBAT DRONE RIG (Cerebral Valley / Tech City Aerial Drones — NEVER a floating quadruped!) ---
+    // --- G. 3D QUADCOPTER HUNTER COMBAT DRONE RIG ---
     const droneGrp = new T.Group();
     const drBodyMat = getMat("#1e293b", { metal: 0.72, rough: 0.26 });
     const drArmMat = getMat("#334155", { metal: 0.78, rough: 0.24 });
@@ -478,21 +979,22 @@
     const badge = createOverheadBadge();
     root.add(badge);
 
-    // Optional Real Rigged .GLB Armored Soldier / SWAT Troop Slot (lazily instantiated via SkeletonUtils.clone!)
+    // Optional Real Rigged .GLB Armored Soldier / SWAT Troop Slot
     const glbSoldierHost = new T.Group();
     glbSoldierHost.visible = false;
     root.add(glbSoldierHost);
 
     root.userData = {
       shadow, humanGrp, glbSoldierHost, glbSoldierReady: false, glbSoldierMixer: null, glbSoldierActions: null, glbActiveClip: "", lastTimeMs: 0,
-      pelvis, torsoGrp, headGrp,
-      chest, belt, crest, shL, shR, cape,
-      head, hairCap, headband, bandTail, crown, helmet, visor, sunglasses, fashionHat, scubaMask, luxuryScarf, coatSkirt, scubaTank,
-      armL, uArmL, fArmL, handL, shieldL,
-      armR, uArmR, fArmR, handR, weaponBlade, staffOrb, propBag,
+      pelvis, pelvisMesh, belt, beltBuckle, torsoGrp, headGrp,
+      chest, collar, crest, shL, shR, cape,
+      neck, head, nose, earL, earR, hairGrp, hairCap, hairBangs, hairBack, hairPonytail,
+      headband, bandTail, crown, helmet, visor, sunglasses, fashionHat, scubaMask, luxuryScarf, coatSkirt, scubaTank,
+      armL, deltL, uArmL, elbowL, elbCapL, fArmL, cuffL, handL, shieldL,
+      armR, deltR, uArmR, elbowR, elbCapR, fArmR, cuffR, handR, weaponBlade, staffOrb, propBag,
       csGunGrp, csGunBody, csGunBarrel, csGunStock, csGunMag, csGunScope, csGunFlash, lastCsGunKey: "",
-      legL, thighL, shinL, bootL,
-      legR, thighR, shinR, bootR,
+      legL, hipCapL, thighL, kneeL, kneeCapL, shinL, ankleL, bootL, soleL,
+      legR, hipCapR, thighR, kneeR, kneeCapR, shinR, ankleR, bootR, soleR,
       skisGrp, wingGrp, bikeGrp, bw1, bw2, scooterGrp, sw1, sw2, hydroGrp, hJetL, hJetR, hSpray, raftGrp, paddleR, raftWake,
       beastGrp, bBody, bHead, bSnout, bTail, bLegs,
       mechGrp, mTorso, mArmL, mArmR, mLegL, mLegR,
@@ -565,14 +1067,15 @@
     let dYaw = targetYaw - u.smoothYaw;
     while (dYaw > Math.PI) dYaw -= Math.PI * 2;
     while (dYaw < -Math.PI) dYaw += Math.PI * 2;
-    u.smoothYaw += dYaw * (isPlayer && ent.equippedGunId ? 0.55 : 0.25);
+    u.smoothYaw += dYaw * (isPlayer && ent.equippedGunId ? 0.55 : 0.24);
     rig.rotation.y = u.smoothYaw;
 
     // Ground Contact Shadow Scaling
-    const shSc = isTank ? 56 : isJet ? 44 : isMech ? 40 : isBeast ? 30 : isCiv ? 22 : (ent.isBoss ? 34 : ent.isSceneLeader ? 30 : 24);
+    const shSc = isTank ? 56 : isJet ? 44 : isMech ? 40 : isBeast ? 30 : isCiv ? 21 : (ent.isBoss ? 33 : ent.isSceneLeader ? 29 : 23);
     u.shadow.scale.set(shSc, 1, shSc * 0.72);
     u.shadow.position.y = Math.max(0.85, -wy + 0.85);
 
+    const entSeed = Math.abs(Math.round((ent.id || 0) * 13 + (ent.heroId ? String(ent.heroId).charCodeAt(0) : 7)));
     const t = (timeMs || 0) * 0.008 + ((ent.id || 0) * 1.7);
     const moving = spd > 0.18 || ent.state === "walk" || ent.state === "run";
     const st = ent.state || "idle";
@@ -626,7 +1129,7 @@
       return;
     }
 
-    // === HUMAN SKELETAL PALETTE & EQUIPMENT SYNC (Zero Per-Frame Material Allocations!) ===
+    // === HUMAN SKELETAL PALETTE, FACE, TAILORED CLOTHING & HAIR SYNC (Zero Per-Frame Allocations!) ===
     const isZombie = Boolean(ent.isZombie || ent.style === "zombie");
     const isBoxer = Boolean(ent.isBoxer || ent.style === "boxer");
     const isMatrix = Boolean(ent.isMatrixAgent || ent.isCyberEnforcer || ent.style === "matrix" || ent.style === "agent");
@@ -641,48 +1144,98 @@
     const shirtCol = outfitSpec ? outfitSpec.shirt : (isZombie ? "#4d5e48" : (ent.shirt || (isPlayer ? "#1d4ed8" : isMatrix ? "#0f172a" : isKarate ? "#f1f5f9" : isNinja ? "#1e1b4b" : "#334155")));
     const pantsCol = outfitSpec ? outfitSpec.pants : (ent.pants || (isKarate ? "#f8fafc" : isMatrix ? "#0f172a" : "#1e293b"));
     const skinCol  = isZombie ? "#84a973" : (ent.skin || "#f3c7a6");
-    const hairCol  = ent.hair || (isNPC ? "#e2e8f0" : "#271b12");
+    const hairCol  = ent.hair || (isNPC ? "#cbd5e1" : "#271b12");
     const accCol   = outfitSpec ? outfitSpec.accent : (ent.accent || (isPlayer ? "#facc15" : ent.isSceneLeader ? "#dc2626" : isKarate ? "#111827" : "#64748b"));
-    const bootCol  = outfitSpec && outfitSpec.boots ? outfitSpec.boots : "#18181b";
+    const bootCol  = outfitSpec && outfitSpec.boots ? outfitSpec.boots : (isMatrix || isNPC ? "#111827" : "#1f2937");
     const isLead   = Boolean(ent.isSceneLeader || ent.isBoss);
     const isModernHuman = Boolean(isPlayer && !ent.isMedieval);
     const hasHelmet = Boolean(isSoldier || isKnight || isViking);
     const hasWeapon = Boolean((isPlayer && ent.weapon) || isLead || isAxe || isKnight || isSamurai || isViking);
     const hasCape = Boolean((!isModernHuman && isPlayer && !outfitSpec) || ent.isBoss || isKnight || isViking);
+    const isLongSleeve = Boolean(!isBoxer && (isMatrix || isSoldier || isNinja || isNPC || (outfitSpec && (outfitSpec.coat || outfitSpec.puffer)) || (!isKarate && (entSeed % 3 !== 0))));
+    const hairVariant = entSeed % 4; // 0: swept modern, 1: textured quiff, 2: long layered, 3: sleek ponytail
+    const mood = isZombie ? "zombie" : ent.isBoss ? "boss" : (isCiv ? "civ" : isNPC ? "npc" : "fighter");
+    const torsoStyle = isKarate ? "karate" : isBoxer ? "boxer" : isMatrix ? "suit" : (outfitSpec && outfitSpec.puffer) ? "puffer" : (outfitSpec && outfitSpec.coat) ? "luxury" : "street";
 
-    const stKey = `e${fabricEpoch}_${outfitSpec ? outfitSpec.id : ""}_${shirtCol}_${pantsCol}_${bootCol}_${skinCol}_${hairCol}_${accCol}_${isPlayer ? 1 : 0}_${isModernHuman ? 1 : 0}_${isLead ? 1 : 0}_${isKarate ? 1 : 0}_${isBoxer ? 1 : 0}_${isMatrix ? 1 : 0}_${hasHelmet ? 1 : 0}_${hasWeapon ? 1 : 0}_${hasCape ? 1 : 0}_${isCiv ? (ent.kind || "c") : ""}`;
+    const stKey = `v2_e${fabricEpoch}_${outfitSpec ? outfitSpec.id : ""}_${shirtCol}_${pantsCol}_${bootCol}_${skinCol}_${hairCol}_${accCol}_${torsoStyle}_${mood}_${hairVariant}_${isLongSleeve ? 1 : 0}_${isPlayer ? 1 : 0}_${isModernHuman ? 1 : 0}_${isLead ? 1 : 0}_${isBoxer ? 1 : 0}_${isMatrix ? 1 : 0}_${hasHelmet ? 1 : 0}_${hasWeapon ? 1 : 0}_${hasCape ? 1 : 0}_${isCiv ? (ent.kind || "c") : ""}`;
     if (u.lastStyleKey !== stKey) {
       const sM = getMat(shirtCol, { fabric: (isMatrix || isSoldier || (outfitSpec && outfitSpec.puffer)) ? "leather" : "cotton" });
+      const tM = getTorsoClothingMaterial(shirtCol, accCol, torsoStyle, skinCol);
       const pM = getMat(pantsCol, { fabric: isKarate ? "cotton" : "denim" });
       const skM = getMat(skinCol, { fabric: "skin" });
-      const hM = getMat(hairCol, { rough: 0.88, metal: 0.0 });
+      const faceM = getFaceMaterial(skinCol, hairCol, mood, entSeed % 5);
+      const hM = getMat(hairCol, { fabric: "hair" });
       const aM = getMat(accCol, { rough: 0.42, metal: 0.34 });
       const bootLeather = getMat(bootCol, { fabric: "leather" });
       const gloveM = isBoxer ? getMat("#dc2626", { fabric: "leather" }) : skM;
-      u.chest.material = sM; u.uArmL.material = sM; u.uArmR.material = sM;
-      u.chest.scale.set(outfitSpec && outfitSpec.puffer ? 10.2 : 8.2, 13.0, outfitSpec && outfitSpec.puffer ? 13.4 : 11.8);
-      u.thighL.material = pM; u.shinL.material = pM; u.thighR.material = pM; u.shinR.material = pM;
+
+      u.chest.material = tM;
+      u.collar.material = sM;
+      u.collar.visible = !isBoxer;
+      const puffW = outfitSpec && outfitSpec.puffer ? 1.15 : 1.0;
+      u.chest.scale.set(puffW, 1.0, puffW);
+
+      u.pelvisMesh.material = pM;
+      u.hipCapL.material = pM; u.hipCapR.material = pM;
+      u.thighL.material = pM; u.thighR.material = pM;
+      u.kneeCapL.material = pM; u.kneeCapR.material = pM;
+      u.shinL.material = pM; u.shinR.material = pM;
       u.bootL.material = bootLeather; u.bootR.material = bootLeather;
-      u.head.material = skM; u.fArmL.material = skM; u.fArmR.material = skM;
+      u.soleL.visible = Boolean(!isMatrix && !isKnight);
+      u.soleR.visible = Boolean(!isMatrix && !isKnight);
+
+      u.deltL.material = isBoxer ? skM : sM;
+      u.deltR.material = isBoxer ? skM : sM;
+      u.uArmL.material = isBoxer ? skM : sM;
+      u.uArmR.material = isBoxer ? skM : sM;
+      u.elbCapL.material = isLongSleeve ? sM : skM;
+      u.elbCapR.material = isLongSleeve ? sM : skM;
+      u.fArmL.material = isLongSleeve ? sM : skM;
+      u.fArmR.material = isLongSleeve ? sM : skM;
+      u.cuffL.visible = isLongSleeve;
+      u.cuffR.visible = isLongSleeve;
+      u.cuffL.material = sM;
+      u.cuffR.material = sM;
+
+      u.neck.material = skM;
+      u.head.material = faceM;
+      u.nose.material = skM;
+      u.earL.material = skM;
+      u.earR.material = skM;
+
       u.handL.material = gloveM; u.handR.material = gloveM;
-      const hSc = isBoxer ? 5.0 : 3.2;
+      const hSc = isBoxer ? 1.55 : 1.0;
       u.handL.scale.set(hSc, hSc, hSc); u.handR.scale.set(hSc, hSc, hSc);
+
       u.hairCap.material = hM;
+      u.hairBangs.material = hM;
+      u.hairBack.material = hM;
+      u.hairPonytail.material = hM;
+      u.hairGrp.visible = !hasHelmet;
+      if (!hasHelmet) {
+        u.hairBangs.visible = hairVariant !== 2;
+        u.hairBangs.scale.set(hairVariant === 1 ? 2.5 : 2.1, hairVariant === 1 ? 1.5 : 1.15, 4.6);
+        u.hairBack.scale.set(2.8, hairVariant === 2 ? 5.2 : 3.6, hairVariant === 2 ? 5.0 : 4.5);
+        u.hairBack.position.set(-1.85, hairVariant === 2 ? 2.8 : 3.6, 0);
+        u.hairPonytail.visible = hairVariant === 3 && (isCiv || isNPC || isPlayer);
+      }
+
       u.belt.material = isKarate ? getMat("#111827", { fabric: "cotton" }) : outfitSpec ? aM : isModernHuman ? getMat("#1e293b", { fabric: "leather" }) : aM;
-      u.belt.visible = Boolean(!isCiv);
+      u.belt.visible = Boolean(!isCiv || entSeed % 2 === 0);
+      u.beltBuckle.visible = Boolean(u.belt.visible && !isKarate);
       u.crest.material = aM;
-      u.crest.visible = Boolean((!isModernHuman && isPlayer) || isLead || isKnight || Boolean(outfitSpec));
+      u.crest.visible = Boolean((!isModernHuman && isPlayer) || isKnight);
       u.shL.material = aM; u.shR.material = aM;
       u.cape.material = getMat(isPlayer ? accCol : isKnight ? "#b91c1c" : accCol, { fabric: "cotton" });
       u.cape.visible = Boolean(hasCape);
-      u.shL.visible = Boolean((!isModernHuman && isPlayer && !outfitSpec) || isLead || hasHelmet || isSamurai);
-      u.shR.visible = Boolean((!isModernHuman && isPlayer && !outfitSpec) || isLead || hasHelmet || isSamurai);
-      u.headband.visible = Boolean(isKarate || isLead || isNinja);
-      u.bandTail.visible = Boolean(isKarate || isLead || isNinja);
+      u.shL.visible = Boolean((!isModernHuman && isPlayer && !outfitSpec) || hasHelmet || isSamurai);
+      u.shR.visible = Boolean((!isModernHuman && isPlayer && !outfitSpec) || hasHelmet || isSamurai);
+      u.headband.visible = Boolean(isKarate || isNinja);
+      u.bandTail.visible = Boolean(isKarate || isNinja);
       u.crown.visible = Boolean(isLead);
       u.helmet.visible = Boolean(hasHelmet);
       u.visor.visible = Boolean(hasHelmet || isMatrix || (isModernHuman && ent.heroId === "sora" && !outfitSpec));
-      if (u.sunglasses) u.sunglasses.visible = Boolean(outfitSpec && outfitSpec.sunglasses);
+      if (u.sunglasses) u.sunglasses.visible = Boolean((outfitSpec && outfitSpec.sunglasses) || isMatrix);
       if (u.fashionHat) {
         u.fashionHat.visible = Boolean(outfitSpec && outfitSpec.hat);
         if (outfitSpec && outfitSpec.hat) {
@@ -733,14 +1286,14 @@
     }
     u.lastTimeMs = timeMs || 0;
 
-    // Realistic Calibrated City Proportions (Civilian ~36u, Hero ~41u, Regular Foe ~42u, Scene Leader ~49u, Boss ~56u!)
+    // Realistic Calibrated City Proportions (Civilian ~37u, Hero ~42u, Regular Foe ~42u, Scene Leader ~49u, Boss ~56u!)
     const baseScale =
-      isCiv ? 0.90
+      isCiv ? 0.91
       : isNPC ? 0.98
-      : isPlayer ? (ent.ultTimer > 0 ? 1.24 : 1.04)
-      : ent.isBoss ? 1.38
-      : ent.isSceneLeader ? 1.20
-      : 1.04;
+      : isPlayer ? (ent.ultTimer > 0 ? 1.24 : 1.03)
+      : ent.isBoss ? 1.36
+      : ent.isSceneLeader ? 1.18
+      : 1.03;
     u.humanGrp.scale.setScalar(baseScale);
 
     // Optional Skis / Paraglider / Hydro-Flyboard / PubliBike / E-Scooter / River Raft / Scuba Gear attachments
@@ -751,6 +1304,12 @@
     const onHydro = Boolean(ent.isHydroflying && wy > 3);
     u.skisGrp.visible = Boolean(ent.onSkis && !onRaft && !isScuba);
     u.wingGrp.visible = Boolean(ent.isParagliding);
+    if (ent.isParagliding && u.wingGrp) {
+      const pitchGoal = (ent.paraPitch || 0) * 0.24;
+      const rollGoal = Math.max(-0.22, Math.min(0.22, -(ent.vz || 0) * 0.025));
+      u.wingGrp.rotation.z += (pitchGoal - u.wingGrp.rotation.z) * 0.18;
+      u.wingGrp.rotation.x += (rollGoal - u.wingGrp.rotation.x) * 0.18;
+    }
     u.bikeGrp.visible = onBike;
     if (u.scooterGrp) u.scooterGrp.visible = onScooter;
     if (u.raftGrp) {
@@ -787,126 +1346,173 @@
     if (onBike && moving) { u.bw1.rotation.z -= 0.28; u.bw2.rotation.z -= 0.28; }
     if (onScooter && moving && u.sw1 && u.sw2) { u.sw1.rotation.z -= 0.42; u.sw2.rotation.z -= 0.42; }
 
-    // === SMOOTH 3D ACTION-MOVIE SKELETAL KINEMATICS ===
+    // === FLUID 2-BONE ANATOMICAL HUMAN KINEMATICS (Real Knee/Elbow/Ankle Flex + Head Stabilization!) ===
     u.pelvis.rotation.set(0, 0, 0);
     u.torsoGrp.rotation.set(0, 0, 0);
     u.headGrp.rotation.set(0, 0, 0);
-    u.armL.rotation.set(0, 0, 0);
-    u.armR.rotation.set(0, 0, 0);
-    u.legL.rotation.set(0, 0, 0);
-    u.legR.rotation.set(0, 0, 0);
+    u.armL.rotation.set(0, 0, 0); u.elbowL.rotation.set(0, 0, 0);
+    u.armR.rotation.set(0, 0, 0); u.elbowR.rotation.set(0, 0, 0);
+    u.legL.rotation.set(0, 0, 0); u.kneeL.rotation.set(0, 0, 0); u.ankleL.rotation.set(0, 0, 0);
+    u.legR.rotation.set(0, 0, 0); u.kneeR.rotation.set(0, 0, 0); u.ankleR.rotation.set(0, 0, 0);
 
     if (st === "knockdown" || st === "dead" || (ent.hp !== undefined && ent.hp <= 0 && !isCiv && !isNPC)) {
-      // Grounded Knockdown Pose (zero cartoonish spin-flip!)
-      u.pelvis.position.set(0, 4.5, 0);
+      // Natural Supine Knockdown Pose (relaxed bent knee & elbows — zero stiff puppet log!)
+      u.pelvis.position.set(0, 4.2, 0);
       u.pelvis.rotation.z = Math.PI * 0.48;
-      u.armL.rotation.z = 0.4; u.armR.rotation.z = -0.35;
+      u.torsoGrp.rotation.z = -0.06;
+      u.headGrp.rotation.y = 0.22;
+      u.armL.rotation.set(0.32, 0, 0.35); u.elbowL.rotation.z = 0.65;
+      u.armR.rotation.set(-0.28, 0, -0.25); u.elbowR.rotation.z = 0.48;
+      u.legL.rotation.z = 0.28; u.kneeL.rotation.z = -0.52;
+      u.legR.rotation.z = -0.08; u.kneeR.rotation.z = -0.18;
     } else if (st === "punch" || st === "uppercut") {
-      // Action-Movie Forward Straight Punch / Weapon Slash (Hip Twist + Forward Lunge!)
-      const pPhase = Math.sin(t * 3.8);
-      u.pelvis.position.set(2.5, 16.2 + rideLift, 0);
-      u.torsoGrp.rotation.y = 0.58;
+      // Kinetic Straight Punch / Weapon Strike (Hip-Shoulder Whip + Straight Extension + Guard Hand!)
+      const pPhase = Math.sin(t * 3.6);
+      u.pelvis.position.set(2.4, 18.0 + rideLift, 0);
+      u.torsoGrp.rotation.y = 0.60;
       u.torsoGrp.rotation.z = -0.18;
-      u.armR.rotation.z = 1.48 + pPhase * 0.22;
-      u.armL.rotation.z = -0.45;
-      u.legL.rotation.z = 0.42; u.legR.rotation.z = -0.38;
+      u.headGrp.rotation.y = -0.52;
+      u.headGrp.rotation.z = 0.14;
+      u.armR.rotation.set(0.08, 0, 1.48 + pPhase * 0.14);
+      u.elbowR.rotation.z = 0.08;
+      u.armL.rotation.set(-0.24, 0, 0.16);
+      u.elbowL.rotation.z = 1.62;
+      u.legL.rotation.z = 0.48; u.kneeL.rotation.z = -0.44; u.ankleL.rotation.z = -0.04;
+      u.legR.rotation.z = -0.44; u.kneeR.rotation.z = -0.16; u.ankleR.rotation.z = 0.35;
     } else if (st === "kick") {
-      // High Athletic Martial-Arts Roundhouse Kick!
-      u.pelvis.position.set(1.5, 17.5 + rideLift, 0);
-      u.torsoGrp.rotation.z = 0.26;
-      u.torsoGrp.rotation.y = -0.48;
-      u.legR.rotation.z = 1.42;
-      u.legL.rotation.z = -0.15;
-      u.armL.rotation.z = 0.55; u.armR.rotation.z = -0.65;
+      // High Athletic Martial-Arts Roundhouse Kick (Chambered Plant Knee + Tight Bent Guard Arms!)
+      u.pelvis.position.set(1.4, 18.8 + rideLift, 0);
+      u.torsoGrp.rotation.z = 0.24;
+      u.torsoGrp.rotation.y = -0.46;
+      u.headGrp.rotation.y = 0.38;
+      u.headGrp.rotation.z = -0.18;
+      u.legR.rotation.z = 1.44; u.kneeR.rotation.z = -0.14; u.ankleR.rotation.z = -0.25;
+      u.legL.rotation.z = -0.12; u.kneeL.rotation.z = -0.16; u.ankleL.rotation.z = 0.24;
+      u.armL.rotation.set(-0.18, 0, 0.48); u.elbowL.rotation.z = 1.38;
+      u.armR.rotation.set(0.18, 0, -0.24); u.elbowR.rotation.z = 1.22;
     } else if (st === "special" || st === "air_slam") {
-      // Dramatic Hero Skill Cast / Spinning Ultimate Flourish!
-      u.pelvis.position.set(0, 18.2 + rideLift, 0);
-      u.torsoGrp.rotation.y = Math.sin(t * 4.5) * 0.85;
-      u.armR.rotation.z = 2.15;
-      u.armL.rotation.z = 1.75;
+      // Hero Skill Cast / Dynamic Martial Flourish!
+      u.pelvis.position.set(0, 19.6 + rideLift, 0);
+      u.torsoGrp.rotation.y = Math.sin(t * 4.2) * 0.78;
+      u.torsoGrp.rotation.z = -0.10;
+      u.armR.rotation.set(-0.22, 0, 1.85); u.elbowR.rotation.z = 0.42;
+      u.armL.rotation.set(0.22, 0, 1.48); u.elbowL.rotation.z = 0.55;
+      u.legL.rotation.z = 0.28; u.kneeL.rotation.z = -0.36;
+      u.legR.rotation.z = -0.26; u.kneeR.rotation.z = -0.24;
       u.cape.rotation.z = -0.58;
     } else if (st === "hurt") {
-      u.pelvis.position.set(-2.5, 16.5 + rideLift, 0);
-      u.torsoGrp.rotation.z = 0.34;
-      u.armL.rotation.z = 0.4; u.armR.rotation.z = 0.4;
+      u.pelvis.position.set(-2.2, 18.2 + rideLift, 0);
+      u.torsoGrp.rotation.z = 0.30;
+      u.headGrp.rotation.z = 0.16;
+      u.armL.rotation.set(0.22, 0, 0.26); u.elbowL.rotation.z = 0.92;
+      u.armR.rotation.set(-0.22, 0, 0.26); u.elbowR.rotation.z = 0.92;
+      u.legL.rotation.z = 0.16; u.kneeL.rotation.z = -0.32;
+      u.legR.rotation.z = -0.14; u.kneeR.rotation.z = -0.26;
     } else if (onRaft) {
-      // Seated Limmatböötle / River Rafting Posture with Rhythmic Paddling!
+      // Seated Limmatböötle / River Rafting Posture with Bent Knees & Rhythmic Paddling Elbows!
       const stroke = Math.sin(t * (moving ? 4.2 : 1.1));
-      u.pelvis.position.set(0, 12.2 + Math.sin(t * 2.2) * 0.9, 0);
+      u.pelvis.position.set(0, 13.0 + Math.sin(t * 2.2) * 0.9, 0);
       u.torsoGrp.rotation.z = -0.14 + stroke * 0.08;
       u.torsoGrp.rotation.y = stroke * 0.22;
-      u.armR.rotation.z = 1.05 + stroke * 0.42;
-      u.armL.rotation.z = 0.85 - stroke * 0.35;
-      u.legL.rotation.z = 0.85; u.legR.rotation.z = 0.85;
+      u.headGrp.rotation.y = -stroke * 0.16;
+      u.armR.rotation.set(0.10, 0, 0.78 + stroke * 0.36); u.elbowR.rotation.z = 0.58;
+      u.armL.rotation.set(-0.10, 0, 0.64 - stroke * 0.28); u.elbowL.rotation.z = 0.66;
+      u.legL.rotation.z = 1.24; u.kneeL.rotation.z = -1.12;
+      u.legR.rotation.z = 1.24; u.kneeR.rotation.z = -1.12;
     } else if (ent.onSkis && !onBike && !onScooter) {
-      // Authentic Downhill Alpine Ski Tuck & Edge-Carve Lean!
+      // Authentic Downhill Alpine Ski Crouch (Bent Knees + Edge-Carve Lean + Forward Poles!)
       const lean = Math.max(-0.42, Math.min(0.42, ent.skiLean || 0));
-      u.pelvis.position.set(0, 15.8 + rideLift, 0);
+      u.pelvis.position.set(0, 16.4 + rideLift, 0);
       u.pelvis.rotation.x = lean;
-      u.torsoGrp.rotation.z = -0.34;
-      u.headGrp.rotation.z = 0.24;
-      u.armL.rotation.z = 0.78; u.armR.rotation.z = 0.78;
-      u.legL.rotation.z = 0.22; u.legR.rotation.z = 0.22;
+      u.torsoGrp.rotation.z = -0.36;
+      u.headGrp.rotation.z = 0.28;
+      u.armL.rotation.set(0.18, 0, 0.52); u.elbowL.rotation.z = 0.88;
+      u.armR.rotation.set(-0.18, 0, 0.52); u.elbowR.rotation.z = 0.88;
+      u.legL.rotation.z = 0.50; u.kneeL.rotation.z = -0.82; u.ankleL.rotation.z = 0.32;
+      u.legR.rotation.z = 0.50; u.kneeR.rotation.z = -0.82; u.ankleR.rotation.z = 0.32;
     } else if (onBike) {
-      // Authentic Seated Cycling Posture: Both hands firmly gripping handlebars, torso slightly forward, smooth pedaling legs!
+      // Authentic Seated Cycling Posture: Bent Elbows Gripping Handlebars + Bent Knees Pedaling!
       const pedPhase = moving ? t * 1.9 : 0;
-      const roadBob = moving ? Math.sin(pedPhase * 2) * 0.25 : Math.sin(t * 0.45) * 0.18;
+      const roadBob = moving ? Math.sin(pedPhase * 2) * 0.22 : Math.sin(t * 0.45) * 0.14;
       const steerMicro = moving ? Math.sin(pedPhase) * 0.025 : 0;
-      u.pelvis.position.set(-2.6, 18.6 + roadBob, 0);
-      u.torsoGrp.rotation.z = -0.26;
-      u.headGrp.rotation.z = 0.20;
-      // Hands locked onto handlebar grips (zero running arm swing!)
-      u.armL.rotation.z = 1.09 + steerMicro;
-      u.armR.rotation.z = 1.09 - steerMicro;
-      u.armL.rotation.x = 0.06;
-      u.armR.rotation.x = -0.06;
+      u.pelvis.position.set(-2.6, 19.6 + roadBob, 0);
+      u.torsoGrp.rotation.z = -0.28;
+      u.headGrp.rotation.z = 0.22;
+      u.armL.rotation.set(0.08, 0, 0.88 + steerMicro); u.elbowL.rotation.z = 0.32;
+      u.armR.rotation.set(-0.08, 0, 0.88 - steerMicro); u.elbowR.rotation.z = 0.32;
       if (moving) {
-        u.legL.rotation.z = 0.36 + Math.sin(pedPhase) * 0.34;
-        u.legR.rotation.z = 0.36 - Math.sin(pedPhase) * 0.34;
+        const sL = Math.sin(pedPhase), cL = Math.cos(pedPhase);
+        u.legL.rotation.z = 0.76 + sL * 0.42; u.kneeL.rotation.z = -0.82 - cL * 0.36; u.ankleL.rotation.z = 0.14;
+        u.legR.rotation.z = 0.76 - sL * 0.42; u.kneeR.rotation.z = -0.82 + cL * 0.36; u.ankleR.rotation.z = 0.14;
       } else {
-        u.legL.rotation.z = 0.38;
-        u.legR.rotation.z = 0.06;
+        u.legL.rotation.z = 0.68; u.kneeL.rotation.z = -0.74;
+        u.legR.rotation.z = 0.18; u.kneeR.rotation.z = -0.24;
       }
       if (u.cape.visible) u.cape.rotation.z = moving ? -0.45 - Math.abs(Math.sin(pedPhase)) * 0.15 : -0.18;
     } else if (onScooter) {
-      // Authentic Upright E-Scooter Stance: Both hands firmly gripping T-bar, feet planted staggered on deck!
-      const vibe = moving ? Math.sin(t * 3.2) * 0.22 : Math.sin(t * 0.45) * 0.18;
-      u.pelvis.position.set(-1.6, 21.2 + vibe, 0);
+      // Authentic Upright E-Scooter Stance: Bent Elbows Gripping T-Bar + Flexed Knees on Deck!
+      const vibe = moving ? Math.sin(t * 3.2) * 0.20 : Math.sin(t * 0.45) * 0.14;
+      u.pelvis.position.set(-1.6, 22.0 + vibe, 0);
       u.torsoGrp.rotation.z = -0.10;
       u.headGrp.rotation.z = 0.08;
-      u.armL.rotation.z = 0.92;
-      u.armR.rotation.z = 0.92;
-      u.armL.rotation.x = 0.08;
-      u.armR.rotation.x = -0.08;
-      u.legL.rotation.z = 0.18;
-      u.legR.rotation.z = -0.14;
+      u.armL.rotation.set(0.08, 0, 0.68); u.elbowL.rotation.z = 0.38;
+      u.armR.rotation.set(-0.08, 0, 0.68); u.elbowR.rotation.z = 0.38;
+      u.legL.rotation.z = 0.26; u.kneeL.rotation.z = -0.24;
+      u.legR.rotation.z = -0.12; u.kneeR.rotation.z = -0.14;
       if (u.cape.visible) u.cape.rotation.z = moving ? -0.42 : -0.15;
     } else if (moving) {
-      // Natural Athletic Running / Walking Stride + Opposite Arm Swing!
-      const freq = isCiv ? 1.05 : 1.45;
-      const swing = Math.sin(t * freq) * (isCiv ? 0.52 : 0.72);
-      const bob = Math.abs(Math.sin(t * freq)) * (isCiv ? 1.4 : 2.2);
-      u.pelvis.position.set(0, 17.0 + bob + rideLift, 0);
-      u.torsoGrp.rotation.z = isCiv ? -0.06 : -0.14;
-      u.torsoGrp.rotation.y = swing * 0.16;
-      u.legL.rotation.z = swing;
-      u.legR.rotation.z = -swing;
-      u.armL.rotation.z = -swing * 0.85;
-      u.armR.rotation.z = swing * 0.85;
-      if (u.cape.visible) u.cape.rotation.z = -0.25 - Math.abs(swing) * 0.35;
+      // Natural Biomechanical Human Walk / Athletic Run Stride (Knee Lift, Heel Strike, Bent Elbows, Hip Sway, Head Stabilization!)
+      const freq = isCiv ? 0.96 : Math.min(1.52, 0.98 + spd * 0.14);
+      const wAmt = isCiv ? 0.62 : Math.max(0.50, Math.min(1.12, spd / 2.7));
+      const ph = t * freq;
+      const s = Math.sin(ph);
+      const c = Math.cos(ph - 0.35);
+      const bob = Math.abs(s) * (isCiv ? 0.85 : 1.35) * wAmt;
+      u.pelvis.position.set(0, 18.8 + bob + rideLift, 0);
+      u.pelvis.rotation.x = s * 0.045 * wAmt;
+      u.torsoGrp.rotation.z = -(isCiv ? 0.05 : 0.14 * wAmt);
+      u.torsoGrp.rotation.y = s * 0.15 * wAmt;
+      u.headGrp.rotation.z = -u.torsoGrp.rotation.z * 0.72;
+      u.headGrp.rotation.y = -u.torsoGrp.rotation.y * 0.65;
+      // Legs: smooth hip swing + realistic swing-through knee bend + leveling ankle
+      u.legL.rotation.z = s * 0.62 * wAmt;
+      u.kneeL.rotation.z = -0.10 - Math.max(0, c) * 0.86 * wAmt;
+      u.ankleL.rotation.z = -(u.legL.rotation.z + u.kneeL.rotation.z) * 0.42;
+      u.legR.rotation.z = -s * 0.62 * wAmt;
+      u.kneeR.rotation.z = -0.10 - Math.max(0, -c) * 0.86 * wAmt;
+      u.ankleR.rotation.z = -(u.legR.rotation.z + u.kneeR.rotation.z) * 0.42;
+      // Arms: opposite natural swing with bent elbows (more bend on forward upswing!)
+      u.armL.rotation.set(0.09, 0, -s * 0.52 * wAmt);
+      u.elbowL.rotation.z = 0.26 + Math.max(0, -s) * 0.64 * wAmt;
+      u.armR.rotation.set(-0.09, 0, s * 0.52 * wAmt);
+      u.elbowR.rotation.z = 0.26 + Math.max(0, s) * 0.64 * wAmt;
+      if (u.cape.visible) u.cape.rotation.z = -0.22 - Math.abs(s) * 0.32;
     } else {
-      // Breathing Idle / Martial Arts Guard Stance!
-      const breath = Math.sin(t * 0.45) * 0.65;
-      u.pelvis.position.set(0, 17.0 + breath + rideLift, 0);
-      if (!isCiv && !isNPC) {
-        u.torsoGrp.rotation.y = 0.24;
-        u.armL.rotation.z = 0.68 + breath * 0.06;
-        u.armR.rotation.z = 0.82 - breath * 0.06;
-        u.legL.rotation.z = 0.16; u.legR.rotation.z = -0.16;
+      // Natural Breathing Idle / Athletic Boxing-MMA Guard Stance (Never Stiff Wooden Doll!)
+      const breath = Math.sin(t * 0.42);
+      if (!isCiv && !isNPC && !opts.relaxedPose) {
+        u.pelvis.position.set(0, 18.2 + breath * 0.38 + rideLift, 0);
+        u.torsoGrp.rotation.y = 0.34;
+        u.torsoGrp.rotation.z = -0.08;
+        u.headGrp.rotation.y = -0.28;
+        u.headGrp.rotation.z = 0.06;
+        u.legL.rotation.z = 0.26; u.kneeL.rotation.z = -0.28; u.ankleL.rotation.z = 0.02;
+        u.legR.rotation.z = -0.24; u.kneeR.rotation.z = -0.18; u.ankleR.rotation.z = 0.34;
+        u.armL.rotation.set(-0.18, 0, 0.54 + breath * 0.05); u.elbowL.rotation.z = 1.28;
+        u.armR.rotation.set(0.22, 0, 0.36 - breath * 0.05); u.elbowR.rotation.z = 1.48;
       } else {
-        u.armL.rotation.z = 0.06; u.armR.rotation.z = -0.06;
+        // Relaxed contrapposto civilian/shopkeeper stance with gentle breathing & curious head glance!
+        u.pelvis.position.set(0, 18.85 + breath * 0.24 + rideLift, 0);
+        u.pelvis.rotation.x = 0.024;
+        u.torsoGrp.rotation.z = -0.02;
+        u.headGrp.rotation.y = Math.sin(t * 0.16) * 0.18;
+        u.headGrp.rotation.z = Math.sin(t * 0.22) * 0.03;
+        u.legL.rotation.z = 0.06; u.kneeL.rotation.z = -0.12; u.ankleL.rotation.z = 0.06;
+        u.legR.rotation.z = -0.05; u.kneeR.rotation.z = -0.06; u.ankleR.rotation.z = 0.10;
+        u.armL.rotation.set(0.09, 0, 0.04 + breath * 0.02); u.elbowL.rotation.z = 0.22;
+        u.armR.rotation.set(-0.09, 0, -0.03 - breath * 0.02); u.elbowR.rotation.z = 0.24;
       }
-      if (u.cape.visible) u.cape.rotation.z = -0.16 + breath * 0.05;
+      if (u.cape.visible) u.cape.rotation.z = -0.16 + breath * 0.04;
     }
 
     // Sync 3rd-Person Held Counter-Strike Firearm / Grenade / Medkit / Street Tool!
@@ -946,7 +1552,6 @@
             u.csGunBody.scale.set(len, 1.8, 1.6); u.csGunBody.position.set(len * 0.45, 0.4, 0);
             u.csGunBarrel.visible = false; u.csGunStock.visible = false; u.csGunMag.visible = false; u.csGunScope.visible = false;
           } else {
-            // Authentic Counter-Strike Firearms (Glock-18, Desert Eagle, MP5-SD, M4A1-S, AK-47, AWP Sniper!)
             const bodyCol = isAwp ? "#4d6b3b" : gKey === "deagle" ? "#e2e8f0" : "#1f2937";
             const bLen = isAwp ? 16 : isAk || isM4 ? 13 : isMp5 ? 10 : 6.8;
             u.csGunBody.material = getMat(bodyCol, { metal: gKey === "deagle" ? 0.86 : 0.52, rough: gKey === "deagle" ? 0.18 : 0.36 });
@@ -982,25 +1587,27 @@
       }
     }
 
-    // Override Arms to Counter-Strike Two-Handed Firing Stance whenever Player holds a Firearm on foot!
+    // Tactical Two-Handed Counter-Strike Aiming Stance with Natural Bent Support Elbow!
     if (isPlayer && eqGun && !onBike && !onScooter && st !== "knockdown" && st !== "dead") {
       const kick = Math.min(0.42, (ent.gunRecoilKick || 0) * 0.14);
       const reloadTilt = (ent.gunReloadTimer || 0) > 0 ? -0.58 : 0;
-      u.torsoGrp.rotation.y = 0.22;
-      u.armR.rotation.z = 1.48 + kick + reloadTilt;
-      u.armR.rotation.x = -0.10;
-      u.armL.rotation.z = 1.38 + kick * 0.65 + (reloadTilt * 0.4);
-      u.armL.rotation.x = 0.44;
+      u.torsoGrp.rotation.y = 0.26;
+      u.headGrp.rotation.y = -0.24;
+      u.armR.rotation.set(0.14, 0, 1.28 + kick + reloadTilt);
+      u.elbowR.rotation.z = 0.28;
+      u.armL.rotation.set(-0.34, 0, 0.88 + kick * 0.55 + reloadTilt * 0.4);
+      u.elbowL.rotation.z = 0.88;
     }
 
     if (isZombie && st !== "knockdown" && st !== "dead") {
-      // Classic outstretched shambling zombie arms!
-      u.armL.rotation.z = 1.35 + Math.sin(t) * 0.12;
-      u.armR.rotation.z = 1.30 - Math.sin(t) * 0.12;
-      u.torsoGrp.rotation.z = -0.20;
+      // Hunched Shambling Zombie Posture with Crooked Elbows!
+      u.torsoGrp.rotation.z = -0.24;
+      u.headGrp.rotation.z = 0.14;
+      u.armL.rotation.set(0.10, 0, 1.18 + Math.sin(t) * 0.12); u.elbowL.rotation.z = 0.32;
+      u.armR.rotation.set(-0.10, 0, 1.12 - Math.sin(t) * 0.12); u.elbowR.rotation.z = 0.36;
     }
 
-    u.badge.position.set(0, 44 * baseScale + rideLift, 0);
+    u.badge.position.set(0, 45 * baseScale + rideLift, 0);
     updateOverheadBadge(u.badge, ent, opts.playerLevel);
   }
 

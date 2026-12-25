@@ -1669,6 +1669,7 @@
           if (!singleL) cellEwRoad[`${c}_${dB.row}`] = true;
           if (isRailLink) {
             cellEwRail[`${c}_${dA.row}`] = true;
+            cellEwRail[`${c}_${dB.row}`] = true;
           }
         }
       }
@@ -1678,6 +1679,7 @@
           if (!singleL) cellNsRoad[`${dA.col}_${r}`] = true;
           if (isRailLink) {
             cellNsRail[`${dB.col}_${r}`] = true;
+            cellNsRail[`${dA.col}_${r}`] = true;
           }
         }
       }
@@ -1771,6 +1773,26 @@
     hasRoundabouts: true
   });
 
+  // Real-World Urban Geography: Central Zürich (HB, Bahnhofstrasse, Europaallee, Stadelhofen, Lake Zürich, ETH, Irchel, Oerlikon, Zoo, Altstetten, Prime Tower)
+  // and major Swiss city inner cores are WALKABLE city boulevards & tramways — Autobahns (A1/A2/A3/A4) run outside urban centers, never slicing through downtown!
+  for (let r = 6; r <= 10; r++) {
+    for (let c = 30; c <= 36; c++) {
+      const k = `${c}_${r}`;
+      delete SWISS_WORLD.cellHighwayEw[k];
+      delete SWISS_WORLD.cellHighwayNs[k];
+    }
+  }
+  // Keep inner Basel, Bern, Geneva & Luzern urban cores walkable city avenues as well:
+  for (const [c0, c1, r0, r1] of [[15, 18, 4, 6], [18, 21, 14, 16], [1, 4, 24, 26], [29, 32, 15, 17]]) {
+    for (let r = r0; r <= r1; r++) {
+      for (let c = c0; c <= c1; c++) {
+        const k = `${c}_${r}`;
+        delete SWISS_WORLD.cellHighwayEw[k];
+        delete SWISS_WORLD.cellHighwayNs[k];
+      }
+    }
+  }
+
   const BAY_AREA_WORLD = buildWorldRegion({
     id: "bay_area",
     cols: BAY_GRID_COLS,
@@ -1823,6 +1845,17 @@
     BAY_AREA_WORLD.cellEwRoad[`${bc}_17`] = true;
     BAY_AREA_WORLD.cellHighwayEw[`${bc}_17`] = dumbartonCa84;
     delete BAY_AREA_WORLD.cellEwRail[`${bc}_17`];
+  }
+  // Keep inner San Francisco, Berkeley/Oakland & Silicon Valley local urban cores walkable city boulevards (freeways & bridges remain on intercity corridors)!
+  for (const [c0, c1, r0, r1] of [[4, 8, 7, 10], [13, 15, 4, 9], [10, 17, 18, 22]]) {
+    for (let r = r0; r <= r1; r++) {
+      for (let c = c0; c <= c1; c++) {
+        const k = `${c}_${r}`;
+        if (BAY_AREA_WORLD.countrysideLakes && BAY_AREA_WORLD.countrysideLakes[k]) continue;
+        delete BAY_AREA_WORLD.cellHighwayEw[k];
+        delete BAY_AREA_WORLD.cellHighwayNs[k];
+      }
+    }
   }
   // Register Marin (149) <-> UC Berkeley (150) graph adjacency across the I-580 Richmond-San Rafael Bridge!
   if (!BAY_AREA_WORLD.corridorAdj[149]) BAY_AREA_WORLD.corridorAdj[149] = [];
@@ -4494,21 +4527,34 @@
       }
     };
 
+    // Real-World Urban Balance for ALL 30+ Multi-District World Cities (Tokyo, Paris, London, NYC, Munich, Berlin, Seoul, etc.):
+    // Downtown arterials & district connectors are WALKABLE city boulevards (isHw = false);
+    // ONLY the far outer bypass edge (e.g. Périphérique / M25 / A99 / Shuto Outer) is a vehicle-only highway!
     if (atlas.ring) {
       const rg = atlas.ring;
-      addEW(rg.c0, rg.c1, rg.r0, true);
-      addEW(rg.c0, rg.c1, rg.r1, true);
-      addNS(rg.c0, rg.r0, rg.r1, true);
-      addNS(rg.c1, rg.r0, rg.r1, true);
+      for (let c = rg.c0; c <= rg.c1; c++) {
+        for (const r of [rg.r0, rg.r1]) {
+          const k = `${c}_${r}`;
+          cellEwRoad[k] = true;
+          if (Math.abs(r - primaryDist.row) >= 2 && !districtByCell[k]) cellHighwayEw[k] = hw;
+        }
+      }
+      for (let r = rg.r0; r <= rg.r1; r++) {
+        for (const c of [rg.c0, rg.c1]) {
+          const k = `${c}_${r}`;
+          cellNsRoad[k] = true;
+          if (Math.abs(c - primaryDist.col) >= 3 && !districtByCell[k]) cellHighwayNs[k] = hw;
+        }
+      }
     }
     for (const art of atlas.arterials || []) {
-      if (art.ew) addEW(art.ew[0], art.ew[1], art.ew[2], true);
-      if (art.ns) addNS(art.ns[0], art.ns[1], art.ns[2], true);
+      if (art.ew) addEW(art.ew[0], art.ew[1], art.ew[2], false);
+      if (art.ns) addNS(art.ns[0], art.ns[1], art.ns[2], false);
     }
-    // Guarantee every district is road-connected orthogonally to primaryDist!
+    // Guarantee every district is road-connected orthogonally to primaryDist via walkable city avenues!
     for (const d of allDistricts) {
-      addEW(Math.min(d.col, primaryDist.col), Math.max(d.col, primaryDist.col), d.row, true);
-      addNS(primaryDist.col, Math.min(d.row, primaryDist.row), Math.max(d.row, primaryDist.row), true);
+      addEW(Math.min(d.col, primaryDist.col), Math.max(d.col, primaryDist.col), d.row, false);
+      addNS(primaryDist.col, Math.min(d.row, primaryDist.row), Math.max(d.row, primaryDist.row), false);
     }
 
     const countrysideLakes = {};
@@ -6176,6 +6222,20 @@
     addNS(12, 15, 16, SH_HW_NBRING);  // Ningbo East CBD (12,15) <-> Yinzhou/Dongqian Lake (12,16)
     addEW(10, 12, 16, SH_HW_NBRING);  // Lishe Airport NGB (10,16) <-> Yinzhou Southern CBD / Dongqian Lake (12,16)
 
+    // Keep Shanghai downtown & inner urban connectors walkable boulevards while preserving the iconic Yan'an Elevated (r=3),
+    // S20 Outer Ring (c=1, r=0), interchanges (1,3) & (6,3), S1 Airport, G60, G15 Hangzhou Bay Bridge, Shenglu Elevated & G92!
+    for (const [c0, c1, r0, r1] of [[2, 7, 1, 2], [2, 7, 4, 6], [0, 3, 4, 6], [1, 4, 11, 13], [10, 12, 15, 16]]) {
+      for (let r = r0; r <= r1; r++) {
+        for (let c = c0; c <= c1; c++) {
+          const k = `${c}_${r}`;
+          if (k === "1_3" || k === "6_3" || (c === 4 && r <= 7)) continue;
+          if (r === 4 && c >= 7) continue; // Keep S1 Yingbin Expy to PVG
+          delete cellHighwayEw[k];
+          delete cellHighwayNs[k];
+        }
+      }
+    }
+
     // Real Geographic Huangpu River (黄浦江), Hangzhou Bay (杭州湾) & East China Sea (东海) Water Cells!
     const countrysideLakes = {
       "5_0": { name: "HUANGPU RIVER 黄浦江 • 吴淞口", color: "#0369a1" },
@@ -6770,23 +6830,18 @@
     addNS(2, 1, 7, BJ_HW_R4);
     addNS(8, 1, 7, BJ_HW_R4);
 
-    // 4. 3RD RING ROAD (三环路): c=3..7, r=2..6!
-    addEW(3, 7, 2, BJ_HW_R3);
-    addEW(3, 7, 6, BJ_HW_R3);
-    addNS(3, 2, 6, BJ_HW_R3);
-    addNS(7, 2, 6, BJ_HW_R3);
-
-    // 5. 2ND RING ROAD (二环路 — Historic Ming City Wall Footprint): c=4..6, r=3..5!
-    addEW(4, 6, 3, BJ_HW_R2);
-    addEW(4, 6, 5, BJ_HW_R2);
-    addNS(4, 3, 5, BJ_HW_R2);
-    addNS(6, 3, 5, BJ_HW_R2);
-
-    // 6. CHANG'AN AVENUE (长安街 — China's No. 1 East-West Grand Spine): row=4, c=0..10!
-    addEW(0, 10, 4, BJ_HW_CHANGAN);
-
-    // 7. BEIJING CENTRAL AXIS (中轴线) + S3501 DAXING AIRPORT EXPRESSWAY (大兴机场高速): col=5!
-    addNS(5, 0, 6, BJ_HW_R3);
+    // 4. 3RD RING, 2ND RING, CHANG'AN AVENUE & CENTRAL AXIS INSIDE URBAN BEIJING:
+    //    Walkable grand urban boulevards (Tiananmen, Wangfujing, Xidan, Guomao, Sanlitun, Zhongguancun, Tiantan) — 4th/5th/6th Rings & National Expressways remain true highways!
+    addEW(3, 7, 2, null);
+    addEW(3, 7, 6, null);
+    addNS(3, 2, 6, null);
+    addNS(7, 2, 6, null);
+    addEW(4, 6, 3, null);
+    addEW(4, 6, 5, null);
+    addNS(4, 3, 5, null);
+    addNS(6, 3, 5, null);
+    addEW(0, 10, 4, null);
+    addNS(5, 0, 6, null);
     addNS(5, 6, 8, BJ_HW_S3501);
 
     // 8. NATIONAL EXPRESSWAYS & CAPITAL AIRPORT VIADUCT (S12, G6, G1, G2, G4)!
@@ -6796,6 +6851,17 @@
     addEW(7, 9, 5, BJ_HW_G1);     // G1 京哈高速 -> Universal Beijing (9,5)
     addNS(7, 6, 8, BJ_HW_G2);     // G2 京沪高速 -> Yizhuang (7,6) -> South
     addEW(1, 3, 6, BJ_HW_G4);     // G4 京港澳高速 -> Fangshan (1,6) -> Fengtai (3,6)
+    // Clear highway tags on urban Beijing boulevards (Chang'an Ave c=2..8 r=4, Central Axis c=5 r=1..5, inner 2nd/3rd Ring c=2..8 r=2..6)
+    // so pedestrians can stroll freely across downtown Beijing while 4th/5th/6th Outer Rings & National Expressways remain true highways!
+    for (let r = 2; r <= 6; r++) {
+      for (let c = 2; c <= 8; c++) {
+        if ((c === 2 || c === 8) && r !== 4) continue;
+        const k = `${c}_${r}`;
+        delete cellHighwayEw[k];
+        delete cellHighwayNs[k];
+      }
+    }
+    delete cellHighwayNs["5_1"]; delete cellHighwayEw["5_1"];
     // Extra local district grid connectors without overwriting named ring/national expressways
     addEW(1, 3, 2, null);
     addEW(7, 8, 3, null);
@@ -8280,9 +8346,9 @@
     const ck = `${c}_${r}`;
     if (DISTRICT_BY_CELL[ck] || COUNTRYSIDE_LAKES[ck] || isHighwayTunnelCell(c, r) || isEuropaalleeCorridorCell(c, r)) return false;
     const conn = getCellRoadConnections(c, r);
-    // True 4-way through-highway crossings are always 2-level grade-separated flyovers (EW lower, NS upper +78px!).
-    // 3-way T-junctions stay single-level (elevated y=44 T-viaduct or ground Kreisel) so branch traffic smoothly turns onto the through highway!
-    return Boolean(conn.connW && conn.connE && conn.connN && conn.connS);
+    // True 4-way through-highway crossings (BOTH E-W and N-S are actual highways!) become 2-level grade-separated flyovers (EW lower, NS upper +78px!).
+    // Normal walkable city street 4-way crossings stay ground-level intersections with crosswalks!
+    return Boolean(CELL_HIGHWAY_EW[ck] && CELL_HIGHWAY_NS[ck] && conn.connW && conn.connE && conn.connN && conn.connS);
   }
 
   // Exact Road & Viaduct Connectivity per Cell — eliminates dead-end asphalt/rail stubs into empty lawns and drives smooth ramps!
@@ -8464,22 +8530,22 @@
     const cellEw = (cc, rr) => {
       if (cc < 0 || cc >= GRID_COLS || rr < 0 || rr >= GRID_ROWS) return false;
       const k = `${cc}_${rr}`;
-      if (fc && fc.ewRail[k]) return true;
+      if ((fc && fc.ewRail[k]) || CELL_EW_RAIL[k]) return true;
       const d = DISTRICT_BY_CELL[k];
       if (d) {
         // Real Zürich Europaallee (Zone 2) borders the massive Zürich HB SBB Gleisfeld railway tracks along its entire North edge!
         if (d.zoneId === 2 && ACTIVE_REGION_ID === "switzerland") return true;
         return zones && zones[d.zoneId] ? hasSbbHeavyRail(zones[d.zoneId]) : true;
       }
-      return Boolean(CELL_EW_RAIL[k]);
+      return false;
     };
     const cellNs = (cc, rr) => {
       if (cc < 0 || cc >= GRID_COLS || rr < 0 || rr >= GRID_ROWS) return false;
       const k = `${cc}_${rr}`;
-      if (fc && fc.nsRail[k]) return true;
+      if ((fc && fc.nsRail[k]) || CELL_NS_RAIL[k]) return true;
       const d = DISTRICT_BY_CELL[k];
       if (d) return zones && zones[d.zoneId] ? hasSbbHeavyRail(zones[d.zoneId]) : true;
-      return Boolean(CELL_NS_RAIL[k]);
+      return false;
     };
     const ck = `${c}_${r}`;
     const dCur = DISTRICT_BY_CELL[ck];
@@ -9275,6 +9341,10 @@
 
       if (dA.row === dB.row) {
         // Pure East-West highway / rail corridor hop
+        if (isRail && region.cellEwRail) {
+          const cLo = Math.min(dA.col, dB.col), cHi = Math.max(dA.col, dB.col);
+          for (let c = cLo; c <= cHi; c++) region.cellEwRail[`${c}_${dA.row}`] = true;
+        }
         const targetZ = laneZ(dB.row, stepDirX);
         if (Math.abs(curZ - targetZ) > 2) {
           pushPt(curX, targetZ);
@@ -9285,6 +9355,10 @@
         curX = nextX;
       } else if (dA.col === dB.col) {
         // Pure North-South highway / rail corridor hop (e.g. Zürich HB -> Oerlikon -> Flughafen Zürich!)
+        if (isRail && region.cellNsRail) {
+          const rLo = Math.min(dA.row, dB.row), rHi = Math.max(dA.row, dB.row);
+          for (let r = rLo; r <= rHi; r++) region.cellNsRail[`${dA.col}_${r}`] = true;
+        }
         const nsX = laneX(dA.col, stepDirZ);
         if (Math.abs(curX - nsX) > 2) {
           pushPt(nsX, curZ);
@@ -9294,18 +9368,51 @@
         pushPt(curX, nextZ);
         curZ = nextZ;
       } else {
-        // Orthogonal L-hop along corridor: horizontal along dA.row to dB.col, then vertical along dB.col to dB.row
-        const rowZ = laneZ(dA.row, stepDirX);
-        if (Math.abs(curZ - rowZ) > 2) {
-          pushPt(curX, rowZ);
-          curZ = rowZ;
+        // Orthogonal L-hop along corridor: for heavy rail, pick whichever L-leg (A.row->B.col vs A.col->B.row) has painted steel rail tracks!
+        const hasRailSpanEW = (row, c0, c1) => {
+          const lo = Math.min(c0, c1), hi = Math.max(c0, c1);
+          for (let c = lo; c <= hi; c++) {
+            const k = `${c}_${row}`;
+            if (!(region.cellEwRail && region.cellEwRail[k]) && !DISTRICT_BY_CELL[k]) return false;
+          }
+          return true;
+        };
+        const hasRailSpanNS = (col, r0, r1) => {
+          const lo = Math.min(r0, r1), hi = Math.max(r0, r1);
+          for (let r = lo; r <= hi; r++) {
+            const k = `${col}_${r}`;
+            if (!(region.cellNsRail && region.cellNsRail[k]) && !DISTRICT_BY_CELL[k]) return false;
+          }
+          return true;
+        };
+        const leg1Ok = !isRail || (hasRailSpanEW(dA.row, dA.col, dB.col) && hasRailSpanNS(dB.col, dA.row, dB.row));
+        const leg2Ok = isRail && !leg1Ok && hasRailSpanNS(dA.col, dA.row, dB.row) && hasRailSpanEW(dB.row, dA.col, dB.col);
+        if (leg2Ok) {
+          const turnX = laneX(dA.col, stepDirZ);
+          if (Math.abs(curX - turnX) > 2) { pushPt(turnX, curZ); curX = turnX; }
+          const destZ = laneZ(dB.row, stepDirX);
+          pushPt(curX, destZ);
+          curZ = destZ;
+        } else {
+          // Ensure every cell of the traversed heavy-rail L-leg is registered in cellEwRail/cellNsRail so tracks ALWAYS render under the train!
+          if (isRail && region.cellEwRail && region.cellNsRail) {
+            const cLo = Math.min(dA.col, dB.col), cHi = Math.max(dA.col, dB.col);
+            for (let c = cLo; c <= cHi; c++) region.cellEwRail[`${c}_${dA.row}`] = true;
+            const rLo = Math.min(dA.row, dB.row), rHi = Math.max(dA.row, dB.row);
+            for (let r = rLo; r <= rHi; r++) region.cellNsRail[`${dB.col}_${r}`] = true;
+          }
+          const rowZ = laneZ(dA.row, stepDirX);
+          if (Math.abs(curZ - rowZ) > 2) {
+            pushPt(curX, rowZ);
+            curZ = rowZ;
+          }
+          const turnX = laneX(dB.col, stepDirZ);
+          pushPt(turnX, curZ);
+          curX = turnX;
+          const destZ = laneZ(dB.row, stepDirX);
+          pushPt(curX, destZ);
+          curZ = destZ;
         }
-        const turnX = laneX(dB.col, stepDirZ);
-        pushPt(turnX, curZ);
-        curX = turnX;
-        const destZ = laneZ(dB.row, stepDirX);
-        pushPt(curX, destZ);
-        curZ = destZ;
       }
     }
 
@@ -9363,14 +9470,8 @@
           // Matches our sweeping R = 128px curved street tram turnouts centered in the building-free intersection [424..856] x [270..736]!
           maxR = 126;
         } else {
-          // Pick matching heavy-rail corner radius: huge 210px sweep in open countryside, sweeping 124px curve in cities!
-          const cCol = Math.floor((cur.x + 20) / TILE_W);
-          const cRow = Math.floor((cur.z + 20) / TILE_H);
-          const nearCity =
-            Boolean(DISTRICT_BY_CELL[`${cCol}_${cRow}`]) ||
-            Boolean(DISTRICT_BY_CELL[`${cCol - 1}_${cRow}`]) ||
-            Boolean(DISTRICT_BY_CELL[`${cCol}_${cRow - 1}`]);
-          maxR = nearCity ? 124 : 210;
+          // Keep heavy-rail corner fillet strictly inside the 0..70px granite ballast rail junction so trains NEVER swing out onto bare grassland!
+          maxR = 26;
         }
         const turnR = Math.min(maxR, len1 * 0.44, len2 * 0.44);
         if (turnR < 22) {
@@ -10257,7 +10358,7 @@
         : ctryCode === "JP" ? "🍽️ GINZA OMAKASE & RAMEN"
         : ctryCode === "US" ? "🍽️ PRIME STEAKHOUSE & BISTRO"
         : "🍽️ GRAND BRASSERIE RESTAURANT";
-      const hasAt = (tx, side) => baseDoors.some((d) => d && (side === "south" ? d.side === "south" : d.side !== "south") && Math.abs(d.x - tx) < 88);
+      const hasAt = (tx, side) => baseDoors.some((d) => d && (side === "south" ? d.side === "south" : (!d.side || d.side === "north")) && Math.abs(d.x - tx) < 88);
       if (!hasAt(ox + 858, "north")) {
         baseDoors.push({ shopId: restId, label: restLbl, awning: "#991b1b", x: ox + 858, z: oz + SHOP_DOOR_OZ, exitX: ox + 858, exitZ: oz + SHOP_DOOR_OZ + 48, side: "north", isRestaurant: true });
       }
@@ -10562,6 +10663,212 @@
   }
 
   // Smooth Sliding AABB + Circular Collision Around All Nearby 3D City Blocks, Countryside Buildings, Fenced Heavy-Rail Tracks, Active Crossing Gates, Traffic Islands & Roundabouts!
+  // Exact 3D Rooftop Elevation matching build3DBuilding() in three_engine.js (used for rooftop landings & solid aerial collision!)
+  function getBuildingBlockRoofHeight3D(b) {
+    if (!b) return 112;
+    const effH = Math.max(96, (b.h || 72) * 1.15);
+    return Math.round(effH * 1.08 + 6);
+  }
+
+  // Unified 3D Open-World Surface Query (Building Rooftops + Alpine Mountains + Ground!)
+  function getOpenWorldSurfaceAt(wx, wz, zones, opts = null) {
+    const pad = (opts && typeof opts.roofPad === "number") ? opts.roofPad : 4;
+    const cc = Math.floor(wx / TILE_W);
+    const cr = Math.floor(wz / TILE_H);
+    const col0 = Math.max(0, cc - 1);
+    const col1 = Math.min(GRID_COLS - 1, cc + 1);
+    const row0 = Math.max(0, cr - 1);
+    const row1 = Math.min(GRID_ROWS - 1, cr + 1);
+    let best = { type: "ground", height: 0, block: null, mountain: null };
+    const mSampler = window.ZCR && window.ZCR.WebAAAModels && window.ZCR.WebAAAModels.sampleMountainHeightAt;
+
+    for (let r = row0; r <= row1; r++) {
+      for (let c = col0; c <= col1; c++) {
+        const dist = DISTRICT_BY_CELL[`${c}_${r}`];
+        let blocks = null;
+        if (dist) {
+          const zone = zones && zones[dist.zoneId];
+          blocks = getDistrictCityBlocks(dist, zone);
+        } else if (isEuropaalleeCorridorCell(c, r)) {
+          blocks = getEuropaalleeCorridorBlocks(c, r);
+        } else {
+          blocks = getCountrysideBuildingBlocks(c, r, zones);
+        }
+        if (blocks && blocks.length > 0) {
+          for (let bi = 0; bi < blocks.length; bi++) {
+            const b = blocks[bi];
+            if (wx >= b.x - pad && wx <= b.x + b.w + pad && wz >= b.z - pad && wz <= b.z + b.d + pad) {
+              const rh = getBuildingBlockRoofHeight3D(b);
+              if (rh > best.height) {
+                best = { type: "rooftop", height: rh, block: b, mountain: null };
+              }
+            }
+          }
+        }
+        // Check 3D Alpine & Regional Mountains!
+        const mps = getCountrysideMountainPlacements(c, r, zones);
+        if (mps && mps.length > 0) {
+          for (let mi = 0; mi < mps.length; mi++) {
+            const mp = mps[mi];
+            const seed = Math.abs(c * 97 + r * 53 + mi * 31 + 17);
+            let mh = 0;
+            if (mSampler) {
+              mh = mSampler(wx, wz, {
+                wx: mp.wx, wz: mp.wz,
+                baseW: mp.baseW || 420, baseD: mp.baseD || 340, peakH: mp.peakH || 340,
+                style: mp.style || "alpine", seed
+              });
+            } else {
+              const dx = (wx - mp.wx) / ((mp.baseW || 420) * 0.55);
+              const dz = (wz - mp.wz) / ((mp.baseD || 340) * 0.55);
+              const d = Math.hypot(dx, dz);
+              if (d < 1) mh = (1 - d) * (mp.peakH || 340);
+            }
+            if (mh > 3 && mh > best.height) {
+              best = { type: "mountain", height: Math.round(mh), block: null, mountain: { ...mp, seed } };
+            }
+          }
+        }
+      }
+    }
+    return best;
+  }
+
+  // Solid 3D Paraglider Collision Against ALL Buildings & Mountains (Prevents Flying Inside Masonry or Mountain Rock + Realistic Alpine Ridge Lift!)
+  function resolveParaglideObstacleCollision(prevX, prevZ, nextX, nextZ, curY, zones, pad = 26) {
+    let rx = nextX;
+    let rz = nextZ;
+    let hitBuilding = null;
+    let hitMountain = null;
+    let ridgeLiftY = 0;
+    let minClearY = 0;
+
+    const cc = Math.floor(rx / TILE_W);
+    const cr = Math.floor(rz / TILE_H);
+    const col0 = Math.max(0, cc - 1);
+    const col1 = Math.min(GRID_COLS - 1, cc + 1);
+    const row0 = Math.max(0, cr - 1);
+    const row1 = Math.min(GRID_ROWS - 1, cr + 1);
+    const mSampler = window.ZCR && window.ZCR.WebAAAModels && window.ZCR.WebAAAModels.sampleMountainHeightAt;
+
+    const pushBox = (b, minX, maxX, minZ, maxZ, roofH) => {
+      if (rx > minX && rx < maxX && rz > minZ && rz < maxZ) {
+        hitBuilding = b;
+        minClearY = Math.max(minClearY, roofH + 10);
+        const penL = rx - minX;
+        const penR = maxX - rx;
+        const penT = rz - minZ;
+        const penB = maxZ - rz;
+        const wasOutX = prevX <= minX + 0.5 || prevX >= maxX - 0.5;
+        const wasOutZ = prevZ <= minZ + 0.5 || prevZ >= maxZ - 0.5;
+        if (wasOutX && !wasOutZ) {
+          rx = prevX <= minX + 0.5 ? minX : maxX;
+        } else if (wasOutZ && !wasOutX) {
+          rz = prevZ <= minZ + 0.5 ? minZ : maxZ;
+        } else {
+          const m = Math.min(penL, penR, penT, penB);
+          if (m === penL) rx = minX;
+          else if (m === penR) rx = maxX;
+          else if (m === penT) rz = minZ;
+          else rz = maxZ;
+        }
+      }
+    };
+
+    for (let r = row0; r <= row1; r++) {
+      for (let c = col0; c <= col1; c++) {
+        const dist = DISTRICT_BY_CELL[`${c}_${r}`];
+        let blocks = null;
+        if (dist) {
+          const zone = zones && zones[dist.zoneId];
+          blocks = getDistrictCityBlocks(dist, zone);
+        } else if (isEuropaalleeCorridorCell(c, r)) {
+          blocks = getEuropaalleeCorridorBlocks(c, r);
+        } else {
+          blocks = getCountrysideBuildingBlocks(c, r, zones);
+        }
+        if (blocks && blocks.length > 0) {
+          for (let bi = 0; bi < blocks.length; bi++) {
+            const b = blocks[bi];
+            const roofH = getBuildingBlockRoofHeight3D(b);
+            // Solid building walls whenever paraglider altitude is below roofline (-8px tolerance for clean rooftop touchdown!)
+            if (curY < roofH - 8) {
+              pushBox(b, b.x - pad, b.x + b.w + pad, b.z - pad, b.z + b.d + pad, roofH);
+            }
+          }
+        }
+
+        // Solid 3D Mountain Slopes & Peaks + Realistic Alpine Ridge-Lift Updraft when skimming crests!
+        const mps = getCountrysideMountainPlacements(c, r, zones);
+        if (mps && mps.length > 0) {
+          for (let mi = 0; mi < mps.length; mi++) {
+            const mp = mps[mi];
+            const seed = Math.abs(c * 97 + r * 53 + mi * 31 + 17);
+            const mOpts = {
+              wx: mp.wx, wz: mp.wz,
+              baseW: mp.baseW || 420, baseD: mp.baseD || 340, peakH: mp.peakH || 340,
+              style: mp.style || "alpine", seed
+            };
+            const sampleH = (tx, tz) => mSampler ? mSampler(tx, tz, mOpts) : 0;
+            // Sample center + canopy perimeter points so wings NEVER clip mountain flanks!
+            const hC = sampleH(rx, rz);
+            const hMax = Math.max(hC, sampleH(rx + 22, rz), sampleH(rx - 22, rz), sampleH(rx, rz + 22), sampleH(rx, rz - 22));
+            const clearNeeded = hMax + 16;
+            if (hMax > 6 && curY < clearNeeded) {
+              minClearY = Math.max(minClearY, clearNeeded + 6);
+              if (curY >= hMax - 20) {
+                // Skimming near a ridge -> smooth alpine thermal ridge-lift guides the paraglider gracefully up & over!
+                ridgeLiftY = Math.max(ridgeLiftY, clearNeeded);
+              } else {
+                // Flying into steep rock face -> slide cleanly downhill along the mountain contour (NEVER clip inside!)
+                hitMountain = mp;
+                const gx = sampleH(rx + 18, rz) - sampleH(rx - 18, rz);
+                const gz = sampleH(rx, rz + 18) - sampleH(rx, rz - 18);
+                let outX = -gx;
+                let outZ = -gz;
+                let outLen = Math.hypot(outX, outZ);
+                if (outLen < 0.5) {
+                  outX = rx - mp.wx;
+                  outZ = rz - mp.wz;
+                  outLen = Math.hypot(outX, outZ) || 1;
+                }
+                outX /= outLen;
+                outZ /= outLen;
+                // Push cleanly outside rock wall (up to 4 iterations), preserving tangential slide along the slope!
+                for (let iter = 0; iter < 5; iter++) {
+                  const chk = Math.max(
+                    sampleH(rx, rz),
+                    sampleH(rx + 20, rz), sampleH(rx - 20, rz),
+                    sampleH(rx, rz + 20), sampleH(rx, rz - 20)
+                  );
+                  if (curY >= chk + 12) break;
+                  rx += outX * 14;
+                  rz += outZ * 14;
+                }
+                // Final safety clamp if still embedded in sheer cliff -> revert along rock normal!
+                const finalChk = sampleH(rx, rz);
+                if (curY < finalChk + 6 && sampleH(prevX, prevZ) < finalChk) {
+                  rx = prevX;
+                  rz = prevZ;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    return {
+      x: rx,
+      z: rz,
+      blocked: Boolean(hitBuilding || hitMountain),
+      hitBuilding,
+      hitMountain,
+      ridgeLiftY,
+      minClearY
+    };
+  }
+
   function resolveOpenWorldBuildingCollision(prevX, prevZ, nextX, nextZ, zones, pad = 24, opts = null) {
     if (ACTIVE_WORLD && ACTIVE_WORLD.isSpecialArena && ACTIVE_WORLD.arenaCfg) {
       const ac = ACTIVE_WORLD.arenaCfg;
@@ -10613,6 +10920,8 @@
           const zone = zones[dist.zoneId];
           const blocks = getDistrictCityBlocks(dist, zone);
           for (const b of blocks) {
+            // Allow hero walking on top of a 3D building rooftop (airY >= roofH - 14) to traverse that roof freely!
+            if (airY >= getBuildingBlockRoofHeight3D(b) - 14) continue;
             resolveBox(b.x - pad, b.x + b.w + pad, b.z - pad, b.z + b.d + pad);
           }
           // Solid Airport Airside Security Perimeter Fence (oz + 528): encapsulates jet apron & active runway while keeping Landside Terminal Boulevard & arrival spawn (oz + 516..520) 100% open!
@@ -10622,6 +10931,7 @@
         } else if (isEuropaalleeCorridorCell(c, r)) {
           const eurBlocks = getEuropaalleeCorridorBlocks(c, r);
           for (const b of eurBlocks) {
+            if (airY >= getBuildingBlockRoofHeight3D(b) - 14) continue;
             resolveBox(b.x - pad, b.x + b.w + pad, b.z - pad, b.z + b.d + pad);
           }
         } else if (airY < 42 && getAirportAirfieldExpansion(c, r, zones)) {
@@ -10629,11 +10939,36 @@
           const aOx = c * TILE_W;
           const aOz = r * TILE_H;
           resolveBox(aOx + 6, aOx + TILE_W - 6, aOz + 6, aOz + TILE_H - 6);
-        } else if (airY < 58) {
-          // Solid Countryside 3D Buildings (Bay Area Glass Tech Offices & Swiss Alpine Farmhouse Chalets) — NEVER allow walking or driving through walls!
+        } else {
+          // Solid Countryside 3D Buildings (Bay Area Glass Tech Offices, Swiss Alpine Chalets & Global Urban Infill) — allow rooftop walking when airY >= roofH - 14!
           const ruralBlocks = getCountrysideBuildingBlocks(c, r, zones);
           for (const rb of ruralBlocks) {
+            if (airY >= getBuildingBlockRoofHeight3D(rb) - 14) continue;
             resolveBox(rb.x - pad, rb.x + rb.w + pad, rb.z - pad, rb.z + rb.d + pad);
+          }
+          // Also prevent walking or driving straight inside steep 3D mountain rock massifs!
+          const mSamplerG = window.ZCR && window.ZCR.WebAAAModels && window.ZCR.WebAAAModels.sampleMountainHeightAt;
+          if (mSamplerG) {
+            const mpsG = getCountrysideMountainPlacements(c, r, zones);
+            for (let mi = 0; mi < mpsG.length; mi++) {
+              const mp = mpsG[mi];
+              const mOpts = {
+                wx: mp.wx, wz: mp.wz,
+                baseW: mp.baseW || 420, baseD: mp.baseD || 340, peakH: mp.peakH || 340,
+                style: mp.style || "alpine", seed: Math.abs(c * 97 + r * 53 + mi * 31 + 17)
+              };
+              const mh = mSamplerG(rx, rz, mOpts);
+              if (mh > airY + 26) {
+                let dx = rx - mp.wx, dz = rz - mp.wz;
+                const dL = Math.hypot(dx, dz) || 1;
+                rx += (dx / dL) * 14;
+                rz += (dz / dL) * 14;
+                if (mSamplerG(rx, rz, mOpts) > airY + 26 && mSamplerG(prevX, prevZ, mOpts) <= airY + 26) {
+                  rx = prevX;
+                  rz = prevZ;
+                }
+              }
+            }
           }
         }
         // Solid Heavy-Rail Track Safety Fences & Automated Level-Crossing Boom Barriers (Cars & Humans NEVER cross fenced train tracks or closed crossing gates!)
@@ -26971,6 +27306,9 @@
     getCellRailTracks,
     isHeavyRailCrossingClosed,
     resolveOpenWorldBuildingCollision,
+    getBuildingBlockRoofHeight3D,
+    getOpenWorldSurfaceAt,
+    resolveParaglideObstacleCollision,
     resolveOpenWorldVehicleCollision,
     isOpenWorldWater,
     createOpenWorldTrams,

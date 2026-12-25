@@ -7289,15 +7289,28 @@
   // --- RESOLVE REAL-LIFE SWISS TRAIN STATION, SHANGHAI METRO/MAGLEV/PVG & ALL 37 BESPOKE GLOBAL AIRPORT TERMINALS! ---
   function getZoneStationStyle(zone, dist) {
     if (!zone) return "zurich_hb";
-    if (dist && dist.subDistrict && dist.subDistrict.stationStyle) {
-      return dist.subDistrict.stationStyle;
-    }
+    const subId = (dist && dist.subDistrict && dist.subDistrict.id) ? String(dist.subDistrict.id).toLowerCase() : "";
+    const subLbl = (dist && dist.subDistrict && dist.subDistrict.stationLabel) ? String(dist.subDistrict.stationLabel) : "";
     if (dist && dist.subDistrict && dist.subDistrict.isAirport) {
-      if (zone.id === 24 && dist.subDistrict.id === "pvg") return "intl_shanghai_pvg";
-      if (zone.id === 24 && dist.subDistrict.id === "hongqiao") return "intl_shanghai_hub";
+      if (zone.id === 24 && subId === "pvg") return "intl_shanghai_pvg";
+      if (zone.id === 24 && subId === "hongqiao") return "intl_shanghai_hub";
       const apCode = dist.subDistrict.code ? String(dist.subDistrict.code).toUpperCase() : "";
       if (apCode && AIRPORT_TERMINAL_PROFILES[apCode]) return `airport_${apCode.toLowerCase()}`;
       return "intl_airport_open";
+    }
+    // Check bespoke iconic world sub-district stations BEFORE generic district stationStyle fallbacks!
+    if (zone.id === 24 && (subId === "sh_south" || /上海南站/.test(subLbl))) return "shanghai_south_ufo";
+    if (zone.id === 124) {
+      if (subId === "beijing_station" || subId === "beijing_west") return "beijing_station";
+      if (subId === "beijing_south") return "beijing_south_hsr";
+    }
+    if (zone.id === 21) {
+      if (subId === "gare_de_lyon") return "paris_gare_de_lyon";
+      if (subId === "gare_du_nord") return "paris_gare_du_nord";
+      return "intl_paris_metro";
+    }
+    if (dist && dist.subDistrict && dist.subDistrict.stationStyle) {
+      return dist.subDistrict.stationStyle;
     }
     const city = String(zone.city || "").toUpperCase();
     const sName = String(zone.shortName || "").toUpperCase();
@@ -7309,15 +7322,41 @@
     if (zone.id === 132) return "sf_ferry_bart";
     if (zone.id === 133 || zone.id === 143 || zone.id === 146) return "bart_station";
     if (zone.id === 134 || zone.id === 135 || zone.id === 136 || zone.id === 137 || zone.id === 23 || zone.id === 138 || zone.id === 142 || zone.id === 145) return "caltrain_station";
-    // Authentic International World City Stations & Terminals (ALL 36 World Cities!)
+
+    // === BESPOKE REAL-WORLD INTERNATIONAL RAILWAY STATIONS (MAIN TERMINUS SCOPED TO ITS REAL DISTRICT, CLEAN LOCAL METRO FOR OTHER NEIGHBORHOODS!) ===
+    const hasSub = Boolean(subId);
     if (zone.id === 24) return "intl_shanghai_hub";
-    if (zone.id === 124) return "intl_beijing_hub";
-    if (zone.id === 26 || zone.id === 155 || zone.id === 156) return "intl_tokyo_jr";
-    if (zone.id === 36) return "intl_london_tube";
-    if (zone.id === 21) return "intl_paris_metro";
-    if (zone.id === 131) return "intl_nyc_grand";
-    if ([25, 27, 37, 38, 39, 125, 126, 130, 157, 158].includes(zone.id)) return "intl_modern_hub";
-    if ([35, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 127, 128, 129, 154].includes(zone.id)) return "intl_euro_grand";
+    if (zone.id === 124) return (!hasSub || subId === "beijing_station" || subId === "beijing_west") ? "beijing_station" : subId === "beijing_south" ? "beijing_south_hsr" : "intl_beijing_subway";
+    if (zone.id === 26) return (!hasSub || subId === "tokyo_sta") ? "intl_tokyo_jr" : "intl_modern_hub";
+    if (zone.id === 155) return (!hasSub || subId === "osa_shinosaka" || subId === "osa_umeda") ? "osaka_station" : "intl_modern_hub";
+    if (zone.id === 156) return (!hasSub || subId === "kyo_station") ? "kyoto_station" : "intl_modern_hub";
+    if (zone.id === 39) return (!hasSub || subId === "seoul_sta") ? "seoul_station" : "intl_modern_hub";
+    if (zone.id === 157) return (!hasSub || subId === "pus_station") ? "busan_station" : "intl_modern_hub";
+    if (zone.id === 125) return (!hasSub || subId === "west_kowloon") ? "hk_west_kowloon" : "intl_modern_hub";
+    if (zone.id === 25) return "singapore_mrt";
+    if (zone.id === 27) return (!hasSub || subId === "central_syd") ? "sydney_central" : "intl_modern_hub";
+    if (zone.id === 126) return (!hasSub || subId === "britomart" || subId === "auckland_cbd") ? "auckland_britomart" : "intl_modern_hub";
+    if (zone.id === 130) return "dubai_metro";
+    if (zone.id === 36) return (!hasSub || subId === "stpancras") ? "london_st_pancras" : "intl_euro_grand";
+    if (zone.id === 131) return (!hasSub || subId === "grand_central") ? "intl_nyc_grand" : "intl_modern_hub";
+    if (zone.id === 37) return (!hasSub || subId === "union_to") ? "toronto_union" : "intl_modern_hub";
+    if (zone.id === 38) return (!hasSub || subId === "waterfront_yvr") ? "vancouver_waterfront" : "intl_modern_hub";
+    if (zone.id === 158) return "honolulu_skyline";
+    if (zone.id === 113) return (!hasSub || subId === "berlin_hbf") ? "berlin_hbf" : "intl_modern_hub";
+    if (zone.id === 154) return (!hasSub || subId === "fra_hbf") ? "frankfurt_hbf" : "intl_euro_grand";
+    if (zone.id === 35) return (!hasSub || subId === "muenchen_hbf") ? "munich_hbf" : "intl_euro_grand";
+    if (zone.id === 127) return (!hasSub || subId === "centraal") ? "amsterdam_centraal" : "intl_euro_grand";
+    if (zone.id === 112) return (!hasSub || subId === "centrale") ? "milano_centrale" : "intl_euro_grand";
+    if (zone.id === 111) return (!hasSub || subId === "termini") ? "roma_termini" : "intl_euro_grand";
+    if (zone.id === 114) return (!hasSub || subId === "atocha") ? "madrid_atocha" : "intl_euro_grand";
+    if (zone.id === 115) return (!hasSub || subId === "sants") ? "barcelona_sants" : "intl_modern_hub";
+    if (zone.id === 116) return (!hasSub || subId === "oriente") ? "lisboa_oriente" : "intl_euro_grand";
+    if (zone.id === 123) return (!hasSub || subId === "wien_hbf") ? "wien_hbf" : "intl_euro_grand";
+    if (zone.id === 122) return (!hasSub || subId === "kamppi" || subId === "helsinki_c" || subId === "helsinki") ? "helsinki_central" : "nordic_central";
+    if (zone.id === 119) return (!hasSub || subId === "kobenhavn_h") ? "copenhagen_h" : "nordic_central";
+    if (zone.id === 128) return (!hasSub || subId === "gare_lux") ? "luxembourg_gare" : "intl_euro_grand";
+    if (zone.id === 117 || zone.id === 118) return "nordic_central";
+    if ([120, 121, 129].includes(zone.id)) return "intl_euro_grand";
     if (zone.id === 4 || zone.airportCode === "ZRH") return "airport_zrh";
     if (zone.id === 12 || zone.airportCode === "BSL") return "airport_bsl";
     if (zone.id === 15 || zone.airportCode === "GVA") return "airport_gva";
