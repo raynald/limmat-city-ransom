@@ -1,0 +1,564 @@
+{
+  "eiffel_tower": {
+    "file": "eiffel_tower.glb",
+    "uid": "71eea104dd2947c3a83dc7d4028af112",
+    "name": "Eiffel Tower, Paris, printable monument",
+    "author": "corentin",
+    "license": "by",
+    "size_mb": 5.25,
+    "url": "https://sketchfab.com/3d-models/71eea104dd2947c3a83dc7d4028af112"
+  },
+  "golden_gate": {
+    "file": "golden_gate.glb",
+    "uid": "a0ee5a9c285849c0819af5f366be3835",
+    "name": "Golden Gate Bridge",
+    "author": "JuanG3D",
+    "license": "by",
+    "size_mb": 3.93,
+    "faces": 93110,
+    "world_xyz": [
+      4.44,
+      0.86,
+      0.38
+    ],
+    "imgs": 0,
+    "url": "https://sketchfab.com/3d-models/a0ee5a9c285849c0819af5f366be3835"
+  },
+  "louvre_pyramid": {
+    "file": "louvre_pyramid.glb",
+    "uid": "95b6b33f6a85407d854397640e9875f0",
+    "name": "Pyramide Du Louvre Mini",
+    "author": "Le FabShop",
+    "license": "by",
+    "size_mb": 0.92,
+    "faces": 11648,
+    "world_xyz": [
+      40.54,
+      22.89,
+      40.54
+    ],
+    "imgs": 0,
+    "url": "https://sketchfab.com/3d-models/95b6b33f6a85407d854397640e9875f0"
+  },
+  "notre_dame": {
+    "file": "notre_dame.glb",
+    "uid": "d1a0f65c217740ec800021b6771964f1",
+    "name": "Notre Dame Cathedral  (Work in progress)",
+    "author": "Raiz",
+    "license": "by",
+    "size_mb": 5.63,
+    "faces": 90100,
+    "world_xyz": [
+      39.83,
+      52.96,
+      96.44
+    ],
+    "imgs": 1,
+    "url": "https://sketchfab.com/3d-models/d1a0f65c217740ec800021b6771964f1"
+  },
+  "cn_tower": {
+    "file": "cn_tower.glb",
+    "uid": "36b4f641d3e74d77918770adac8e2f6a",
+    "name": "Gula's CN Tower",
+    "author": "gula",
+    "license": "by",
+    "size_mb": 3.32,
+    "faces": 1809,
+    "world_xyz": [
+      38.43,
+      404.91,
+      38.43
+    ],
+    "imgs": 3,
+    "url": "https://sketchfab.com/3d-models/36b4f641d3e74d77918770adac8e2f6a"
+  },
+  "osaka_castle": {
+    "file": "osaka_castle.glb",
+    "uid": "4a5c254904e04602a8db82238b6f44ae",
+    "name": "SimpleOsakaCastle",
+    "author": "anth3519",
+    "license": "by",
+    "size_mb": 0.34,
+    "faces": 4904,
+    "world_xyz": [
+      196.41,
+      247.44,
+      276.85
+    ],
+    "imgs": 0,
+    "url": "https://sketchfab.com/3d-models/4a5c254904e04602a8db82238b6f44ae"
+  },
+  "temple_heaven": {
+    "file": "temple_heaven.glb",
+    "uid": "44a3933b6acd4ce3bcbcfcd54ec88da1",
+    "name": "Heaven Temple",
+    "author": "Catipo",
+    "license": "by",
+    "size_mb": 3.68,
+    "faces": 95036,
+    "world_xyz": [
+      27.41,
+      10.23,
+      27.11
+    ],
+    "imgs": 0,
+    "url": "https://sketchfab.com/3d-models/44a3933b6acd4ce3bcbcfcd54ec88da1"
+  },
+  "torii_gate": {
+    "file": "torii_gate.glb",
+    "uid": "2027a248de1b4b70985ff97e708fb50d",
+    "name": "Japanese Torii Gate",
+    "author": "Sahir Virmani",
+    "license": "by",
+    "size_mb": 2.04,
+    "faces": 1252,
+    "world_xyz": [
+      55.33,
+      533.29,
+      734.85
+    ],
+    "imgs": 3,
+    "url": "https://sketchfab.com/3d-models/2027a248de1b4b70985ff97e708fb50d"
+  },
+  "shanghai_pearl": {
+    "file": "shanghai_pearl.glb",
+    "uid": "0bc2d057bbbb4ef0a753ccc02bd862e5",
+    "name": "Oriental Pearl Tower",
+    "author": "Nancy.Z",
+    "license": "by",
+    "size_mb": 0.34,
+    "faces": 9680,
+    "world_xyz": [
+      1.4,
+      2.69,
+      1.4
+    ],
+    "imgs": 0,
+    "url": "https://sketchfab.com/3d-models/0bc2d057bbbb4ef0a753ccc02bd862e5"
+  },
+  "london_bus": {
+    "file": "london_bus.glb",
+    "uid": "b809e5698e3444a3b62bb58654caac75",
+    "name": "Low Detail London Bus",
+    "author": "JohnnySix",
+    "license": "by",
+    "size_mb": 0.09,
+    "faces": 2060,
+    "world_xyz": [
+      1.52,
+      2.25,
+      3.0
+    ],
+    "imgs": 1,
+    "url": "https://sketchfab.com/3d-models/b809e5698e3444a3b62bb58654caac75"
+  },
+  "london_eye": {
+    "file": "london_eye.glb",
+    "uid": "217ecd30faa54f20b03d8f0ad9ece9ee",
+    "name": "Ferris Wheel",
+    "author": "kand8998",
+    "license": "by",
+    "size_mb": 1.68,
+    "faces": 50912,
+    "world_xyz": [
+      6.96,
+      7.32,
+      1.59
+    ],
+    "imgs": 0,
+    "url": "https://sketchfab.com/3d-models/217ecd30faa54f20b03d8f0ad9ece9ee"
+  },
+  "trevi_fountain": {
+    "file": "trevi_fountain.glb",
+    "uid": "6a96b7274b38435f8659c3942ac56f46",
+    "name": "Fontana dei Delfini",
+    "author": "Dimitar Ignatov",
+    "license": "by",
+    "size_mb": 4.63,
+    "faces": 77118,
+    "world_xyz": [
+      0.64,
+      0.28,
+      0.65
+    ],
+    "imgs": 1,
+    "url": "https://sketchfab.com/3d-models/6a96b7274b38435f8659c3942ac56f46"
+  },
+  "helicopter": {
+    "file": "helicopter.glb",
+    "uid": "7d815d3b5f9e4862b631c4bee1326f0b",
+    "name": "Lynx",
+    "author": "manilov.ap",
+    "license": "by",
+    "size_mb": 1.77,
+    "faces": 23081,
+    "world_xyz": [
+      12.98,
+      3.45,
+      11.13
+    ],
+    "imgs": 14,
+    "url": "https://sketchfab.com/3d-models/7d815d3b5f9e4862b631c4bee1326f0b"
+  },
+  "swiss_chalet": {
+    "file": "swiss_chalet.glb",
+    "uid": "2ac40506a2d74e60be6e9df6657a6367",
+    "name": "Alpine Chalet house",
+    "author": "Gerhald",
+    "license": "by",
+    "size_mb": 3.04,
+    "faces": 1999,
+    "world_xyz": [
+      11.6,
+      5.34,
+      10.99
+    ],
+    "imgs": 3,
+    "url": "https://sketchfab.com/3d-models/2ac40506a2d74e60be6e9df6657a6367"
+  },
+  "porsche_911": {
+    "file": "porsche_911.glb",
+    "uid": "de1ffd344c41481892511f7fd332c136",
+    "name": "Porsche 911 (930) Turbo 1975",
+    "author": "Lexyc16",
+    "license": "by",
+    "size_mb": 4.41,
+    "faces": 61232,
+    "world_xyz": [
+      1.4,
+      1.01,
+      3.4
+    ],
+    "imgs": 5,
+    "url": "https://sketchfab.com/3d-models/de1ffd344c41481892511f7fd332c136"
+  },
+  "ferry_boat": {
+    "file": "ferry_boat.glb",
+    "uid": "81e80a4e741f4995a4cb0f6d04f3e7ec",
+    "name": "SS. Nomadic (Transport Fever 2 mod)",
+    "author": "Steve Emfore",
+    "license": "by",
+    "size_mb": 2.24,
+    "faces": 37225,
+    "world_xyz": [
+      69.88,
+      25.38,
+      11.53
+    ],
+    "imgs": 0,
+    "url": "https://sketchfab.com/3d-models/81e80a4e741f4995a4cb0f6d04f3e7ec"
+  },
+  "shanghai_tower": {
+    "file": "shanghai_tower.glb",
+    "uid": "e24fd5a66bbb4faaa7a8e26d3e7478fa",
+    "name": "Shanghai Tower",
+    "author": "NanoRay",
+    "license": "by",
+    "size_mb": 4.3,
+    "faces": 121270,
+    "world_xyz": [
+      51.0,
+      294.0,
+      45.62
+    ],
+    "imgs": 0,
+    "url": "https://sketchfab.com/3d-models/e24fd5a66bbb4faaa7a8e26d3e7478fa"
+  },
+  "colosseum": {
+    "file": "colosseum.glb",
+    "uid": "73c497e1f4954da0aaa54bf2918bc3c9",
+    "name": "Colosseo (Flavian Amphitheatre) - Drone",
+    "author": "gabriele.l",
+    "license": "by",
+    "size_mb": 1.64,
+    "faces": 13802,
+    "world_xyz": [
+      37.97,
+      7.9,
+      30.18
+    ],
+    "imgs": 1,
+    "url": "https://sketchfab.com/3d-models/73c497e1f4954da0aaa54bf2918bc3c9"
+  },
+  "sydney_opera": {
+    "file": "sydney_opera.glb",
+    "uid": "317b2d540f0a4f7e8d87dd3b0372712d",
+    "name": "Sydney Opera House",
+    "author": "Nick Reinhardt",
+    "license": "by",
+    "size_mb": 10.94,
+    "faces": 62424,
+    "world_xyz": [
+      108.13,
+      47.65,
+      111.57
+    ],
+    "imgs": 23,
+    "url": "https://sketchfab.com/3d-models/317b2d540f0a4f7e8d87dd3b0372712d"
+  },
+  "burj_khalifa": {
+    "file": "burj_khalifa.glb",
+    "uid": "59e6dd74e5f647158de568b5a7f9cab7",
+    "name": "Burj Khalifa",
+    "author": "ManySince910",
+    "license": "by",
+    "size_mb": 0.92,
+    "faces": 16692,
+    "world_xyz": [
+      14516.58,
+      82800.0,
+      13643.01
+    ],
+    "imgs": 1,
+    "url": "https://sketchfab.com/3d-models/59e6dd74e5f647158de568b5a7f9cab7"
+  },
+  "empire_state": {
+    "file": "empire_state.glb",
+    "uid": "f9efb856a449497eab49570c5df09aba",
+    "name": "Empire State Building",
+    "author": "Microsoft",
+    "license": "by",
+    "size_mb": 0.04,
+    "faces": 710,
+    "world_xyz": [
+      14.78,
+      55.78,
+      9.04
+    ],
+    "imgs": 0,
+    "url": "https://sketchfab.com/3d-models/f9efb856a449497eab49570c5df09aba"
+  },
+  "one_wtc": {
+    "file": "one_wtc.glb",
+    "uid": "44e60b2d0d764fdab74d33703847d38e",
+    "name": "One World Trade Center",
+    "author": "NanoRay",
+    "license": "by",
+    "size_mb": 1.38,
+    "faces": 34646,
+    "world_xyz": [
+      28.73,
+      241.04,
+      28.88
+    ],
+    "imgs": 0,
+    "url": "https://sketchfab.com/3d-models/44e60b2d0d764fdab74d33703847d38e"
+  },
+  "nyc_taxi": {
+    "file": "nyc_taxi.glb",
+    "uid": "4f4c77ca12c343298e4fe42882dfc94c",
+    "name": "Low Poly Taxi Cab Checker Marathon",
+    "author": "Funky",
+    "license": "by",
+    "size_mb": 0.68,
+    "faces": 13514,
+    "world_xyz": [
+      1.25,
+      0.83,
+      2.19
+    ],
+    "imgs": 1,
+    "url": "https://sketchfab.com/3d-models/4f4c77ca12c343298e4fe42882dfc94c"
+  },
+  "bicycle": {
+    "file": "bicycle.glb",
+    "uid": "4cc719f387cb4cb4aea6e12a27e06e2e",
+    "name": "Yellow bicycle",
+    "author": "Tatyana Volkova",
+    "license": "by",
+    "size_mb": 0.86,
+    "faces": 16174,
+    "world_xyz": [
+      502.44,
+      369.64,
+      190.69
+    ],
+    "imgs": 0,
+    "url": "https://sketchfab.com/3d-models/4cc719f387cb4cb4aea6e12a27e06e2e"
+  },
+  "pantheon_rome": {
+    "file": "pantheon_rome.glb",
+    "uid": "f87f491c5c7b4160bf925f2466f2c8c6",
+    "name": "Pantheon",
+    "author": "dreadleft",
+    "license": "by",
+    "size_mb": 1.98,
+    "faces": 5218,
+    "world_xyz": [
+      34.31,
+      33.01,
+      35.65
+    ],
+    "imgs": 1,
+    "url": "https://sketchfab.com/3d-models/f87f491c5c7b4160bf925f2466f2c8c6"
+  },
+  "medieval_castle": {
+    "file": "medieval_castle.glb",
+    "uid": "d8d8ec7df89641e3aeed112bcfa22310",
+    "name": "Shuri Castle Reconstruction",
+    "author": "OUR Shurijo: Shuri Castle Digital Reconstruction",
+    "license": "by",
+    "size_mb": 3.87,
+    "faces": 79935,
+    "world_xyz": [
+      19.98,
+      14.42,
+      16.12
+    ],
+    "imgs": 1,
+    "url": "https://sketchfab.com/3d-models/d8d8ec7df89641e3aeed112bcfa22310"
+  },
+  "highspeed_train": {
+    "file": "highspeed_train.glb",
+    "uid": "0df5e9ea5e3441a5bcff672224b4f9de",
+    "name": "Bullet Train Topology",
+    "author": "Jonah Griffin",
+    "license": "by",
+    "size_mb": 0.03,
+    "faces": 540,
+    "world_xyz": [
+      100.37,
+      10.0,
+      11.23
+    ],
+    "imgs": 0,
+    "url": "https://sketchfab.com/3d-models/0df5e9ea5e3441a5bcff672224b4f9de"
+  },
+  "modern_sedan": {
+    "file": "modern_sedan.glb",
+    "uid": "123c10f376ec4f18b93c73afc382808b",
+    "name": "Tesla Model 3",
+    "author": "David_Holiday",
+    "license": "by",
+    "size_mb": 1.06,
+    "faces": 27012,
+    "world_xyz": [
+      285.93,
+      197.41,
+      625.73
+    ],
+    "imgs": 0,
+    "url": "https://sketchfab.com/3d-models/123c10f376ec4f18b93c73afc382808b"
+  },
+  "great_wall": {
+    "file": "great_wall.glb",
+    "uid": "db941b806e4b4c8995e729fe0d4d28c4",
+    "name": "Chinese pagoda Low Poly",
+    "author": "Niko313",
+    "license": "by",
+    "size_mb": 2.03,
+    "faces": 27188,
+    "world_xyz": [
+      1066.68,
+      340.36,
+      1066.68
+    ],
+    "imgs": 0,
+    "url": "https://sketchfab.com/3d-models/db941b806e4b4c8995e729fe0d4d28c4"
+  },
+  "airliner": {
+    "file": "airliner.glb",
+    "name": "Boeing737",
+    "author": "manilov.ap",
+    "license": "by",
+    "url": "https://sketchfab.com/3d-models/259de41be0c7410e86b7e79be33d6b3a"
+  },
+  "suv_gclass": {
+    "file": "suv_gclass.glb",
+    "name": "Mercedes Benz G-class W263",
+    "author": "Lexyc16",
+    "license": "by",
+    "url": "https://sketchfab.com/3d-models/1a2a52b16cad4e618af347461817895c"
+  },
+  "sedan_bmw": {
+    "file": "sedan_bmw.glb",
+    "name": "Low Poly Car - BMW E30 1985 White",
+    "author": "ROH3D",
+    "license": "by",
+    "url": "https://sketchfab.com/3d-models/9dea494b447e442fafbddfc7eccbf158"
+  },
+  "van_sprinter": {
+    "file": "van_sprinter.glb",
+    "name": "Mercedes Benz Sprinter 2006",
+    "author": "Max",
+    "license": "by",
+    "url": "https://sketchfab.com/3d-models/f69de1315bb049c8946d57f6006acd73"
+  },
+  "city_bus": {
+    "file": "city_bus.glb",
+    "name": "Generic Town Bus",
+    "author": "own.guest",
+    "license": "by",
+    "url": "https://sketchfab.com/3d-models/14fe03d792914d51b6c6250b393c44fd"
+  },
+  "euro_tram": {
+    "file": "euro_tram.glb",
+    "name": "Tramvai",
+    "author": "andrea.notarstefano",
+    "license": "by",
+    "url": "https://sketchfab.com/3d-models/cb083995406343bcb62c5bf9e9949c7c"
+  },
+  "statue_apollo": {
+    "file": "statue_apollo.glb",
+    "name": "Apollo Belvedere",
+    "author": "Rigsters",
+    "license": "by",
+    "url": "https://sketchfab.com/3d-models/9b67614ab3f9422d9f6c88fb4fdd60cc"
+  },
+  "statue_diane": {
+    "file": "statue_diane.glb",
+    "name": "Diane IV - Louvre Museum (Low Definition)",
+    "author": "Benjamin Bardou",
+    "license": "by",
+    "url": "https://sketchfab.com/3d-models/84dbfc59f41a4ceaa71be6cce3bc3899"
+  },
+  "stone_lion": {
+    "file": "stone_lion.glb",
+    "name": "Borderstone - Lion",
+    "author": "3dhdscan",
+    "license": "by",
+    "url": "https://sketchfab.com/3d-models/bc6f833fe3b440058b967375c25f28c1"
+  },
+  "zurich_fountain": {
+    "file": "zurich_fountain.glb",
+    "name": "Fountain 238 Zurich",
+    "author": "grs",
+    "license": "by",
+    "url": "https://sketchfab.com/3d-models/2d169f05345f4b61b056f1131270ba50"
+  },
+  "arc_triomphe": {
+    "file": "arc_triomphe.glb",
+    "name": "Arc De Triomphe",
+    "author": "Microsoft",
+    "license": "by",
+    "url": "https://sketchfab.com/3d-models/6ae73c4f4b1e4c4189f7b5c82ed88d3f"
+  },
+  "big_ben": {
+    "file": "big_ben.glb",
+    "name": "Clock Tower (Big Ben)",
+    "author": "ManySince910",
+    "license": "by",
+    "url": "https://sketchfab.com/3d-models/9a1c691fac774bcca4e2ba565c4c9d9b"
+  },
+  "statue_liberty": {
+    "file": "statue_liberty.glb",
+    "name": "Statue of liberty",
+    "author": "3Dystopia",
+    "license": "by",
+    "url": "https://sketchfab.com/3d-models/04a8e7b1ba9142ba8cebc6108cd5bb97"
+  },
+  "chrysler_bldg": {
+    "file": "chrysler_bldg.glb",
+    "name": "Chrysler Building",
+    "author": "NanoRay",
+    "license": "by",
+    "url": "https://sketchfab.com/3d-models/26be9287b12d4234af009e4162135897"
+  },
+  "brandenburg": {
+    "file": "brandenburg.glb",
+    "name": "Brandenburgh Gate",
+    "author": "Furry12355",
+    "license": "by",
+    "url": "https://sketchfab.com/3d-models/f0501d1cc3d04c78a0bb8efd6058cb90"
+  }
+}

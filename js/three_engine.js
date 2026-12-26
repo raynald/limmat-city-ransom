@@ -98,7 +98,7 @@
 
     const buckets = new Map();
     const walk = (node) => {
-      if (!node || skipSet.has(node)) return;
+      if (!node || skipSet.has(node) || (node.userData && node.userData._skipChunkOptimize)) return;
       if (node.isMesh && !node.isInstancedMesh && node.geometry && node.material) {
         const mat = node.material;
         const isArrayMat = Array.isArray(mat);
@@ -4043,21 +4043,27 @@
 
     let matched = true;
     if (style === "shanghai_tower") {
-      // Monumental 632m Twisting Shanghai Tower (560u tall — truly towers over Lujiazui!)
+      // Monumental 632m Twisting Shanghai Tower — REAL Sculpted .GLB + Fallback!
+      const fb = new T.Group();
       const mat = getFacadePBRMaterial("modern_glass", isNight, isNight ? "SH" : null);
-      makeTowerBox(bw - 10, 62, bd - 14, cx, 31, cz, mat);
+      fb.add(makeTowerBox(bw - 10, 62, bd - 14, cx, 31, cz, mat));
       for (let zi = 0; zi < 10; zi++) {
         const f = zi / 10;
         const r = 68 * (1 - f * 0.46);
         const drum = new T.Mesh(new T.CylinderGeometry(r * 0.93, r, 48, 12), [mat, darkRoof, darkRoof]);
         drum.position.set(cx + Math.sin(zi * 0.35) * 5, 86 + zi * 45, cz);
-        drum.rotation.y = zi * 0.24; drum.castShadow = true; grp.add(drum);
+        drum.rotation.y = zi * 0.24; drum.castShadow = true; fb.add(drum);
         const sep = new T.Mesh(sharedGeos.cyl16, getFlatMat(isNight ? "#38bdf8" : "#cbd5e1", { emissive: isNight ? "#38bdf8" : null, ei: 1.2, metal: 0.6 }));
         sep.scale.set(r * 2.02, 3.0, r * 2.02);
         sep.position.set(cx + Math.sin(zi * 0.35) * 5, 108 + zi * 45, cz);
-        grp.add(sep);
+        fb.add(sep);
       }
-      addCylinder(grp, 22, 34, 48, cx, 540, cz, getFlatMat(isNight ? "#38bdf8" : "#e2e8f0", { emissive: isNight ? "#38bdf8" : null, ei: 1.4, metal: 0.5 }), 12);
+      addCylinder(fb, 22, 34, 48, cx, 540, cz, getFlatMat(isNight ? "#38bdf8" : "#e2e8f0", { emissive: isNight ? "#38bdf8" : null, ei: 1.4, metal: 0.5 }), 12);
+      grp.add(fb);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if (AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "shanghai_tower", { x: cx, y: 0, z: cz, fallbackGrp: fb });
+      }
     } else if (style === "swfc_tower") {
       // Monumental 492m Shanghai World Financial Center (485u tall!)
       const mat = getFacadePBRMaterial("modern_glass", isNight, isNight ? "SH" : null);
@@ -4067,24 +4073,30 @@
       makeTowerBox(26, 98, 44, cx + 46, 412, cz, mat);
       addBox(grp, 120, 22, 42, cx, 472, cz, isNight ? getFlatMat("#38bdf8", { emissive: "#38bdf8", ei: 1.5, metal: 0.5 }) : getFlatMat("#cbd5e1", { metal: 0.5, rough: 0.3 }));
     } else if (style === "jinmao_pearl") {
-      // Monumental 421m Jin Mao Pagoda Tower & 468m Oriental Pearl Tower (dominating the Lujiazui skyline!)
+      // Monumental 421m Jin Mao Pagoda Tower & 468m REAL Sculpted Oriental Pearl Tower .GLB!
       const jmX = bx + bw * 0.72;
       const jmMat = getFacadePBRMaterial("champagne_glass", isNight, isNight ? "SH" : null);
       const tiers = [[0, 74, 122], [74, 64, 104], [138, 58, 86], [196, 54, 70], [250, 48, 56], [298, 42, 42], [340, 38, 30]];
       for (const [ty, th, tw] of tiers) makeTowerBox(tw, th, tw * 0.88, jmX, ty + th * 0.5, cz, jmMat);
       addCylinder(grp, 1.8, 6, 96, jmX, 426, cz, getFlatMat("#f8fafc", { metal: 0.75, rough: 0.2, emissive: isNight ? "#fde047" : null, ei: 1.4 }));
       const opX = bx + bw * 0.26;
+      const fbOp = new T.Group();
       const legMat = getFlatMat("#e2e8f0", { rough: 0.35, metal: 0.5 });
       const pearlMat = getFlatMat("#ec4899", { rough: 0.16, metal: 0.45, emissive: "#ec4899", ei: isNight ? 1.45 : 0.42 });
-      addCylinder(grp, 8, 11, 350, opX, 175, cz, legMat);
+      addCylinder(fbOp, 8, 11, 350, opX, 175, cz, legMat);
       for (const a of [0, (Math.PI * 2) / 3, (Math.PI * 4) / 3]) {
-        const leg = addCylinder(grp, 6.5, 9, 195, opX + Math.cos(a) * 34, 82, cz + Math.sin(a) * 34, legMat);
+        const leg = addCylinder(fbOp, 6.5, 9, 195, opX + Math.cos(a) * 34, 82, cz + Math.sin(a) * 34, legMat);
         leg.rotation.z = Math.cos(a) * 0.34; leg.rotation.x = -Math.sin(a) * 0.34;
       }
-      const sLo = new T.Mesh(sharedGeos.sphere, pearlMat); sLo.scale.set(78, 78, 78); sLo.position.set(opX, 152, cz); grp.add(sLo);
-      const sHi = new T.Mesh(sharedGeos.sphere, pearlMat); sHi.scale.set(58, 58, 58); sHi.position.set(opX, 312, cz); grp.add(sHi);
-      const sTop = new T.Mesh(sharedGeos.sphere, pearlMat); sTop.scale.set(28, 28, 28); sTop.position.set(opX, 386, cz); grp.add(sTop);
-      addCylinder(grp, 2.0, 5.5, 165, opX, 446, cz, getFlatMat("#f43f5e", { emissive: "#fde047", ei: isNight ? 1.3 : 0.3 }));
+      const sLo = new T.Mesh(sharedGeos.sphere, pearlMat); sLo.scale.set(78, 78, 78); sLo.position.set(opX, 152, cz); fbOp.add(sLo);
+      const sHi = new T.Mesh(sharedGeos.sphere, pearlMat); sHi.scale.set(58, 58, 58); sHi.position.set(opX, 312, cz); fbOp.add(sHi);
+      const sTop = new T.Mesh(sharedGeos.sphere, pearlMat); sTop.scale.set(28, 28, 28); sTop.position.set(opX, 386, cz); fbOp.add(sTop);
+      addCylinder(fbOp, 2.0, 5.5, 165, opX, 446, cz, getFlatMat("#f43f5e", { emissive: "#fde047", ei: isNight ? 1.3 : 0.3 }));
+      grp.add(fbOp);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if (AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "shanghai_pearl", { x: opX, y: 0, z: cz, fallbackGrp: fbOp });
+      }
     } else if (style === "tokyo_shibuya") {
       build3DBuilding(grp, bx + 14, bz + 14, bw - 28, bd - 24, 210, { wallMat: "smoked_glass", isNight: true });
       addCylinder(grp, 34, 36, 234, bx + 44, 117, bz + bd - 26, getFlatMat("#e2e8f0", { rough: 0.28, metal: 0.55 }), 16);
@@ -4115,7 +4127,10 @@
       }
       addBox(grp, 78, 24, 34, bx + 70, 12, bz + bd - 2, getFlatMat("#dc2626", { emissive: "#dc2626", ei: 0.4 }));
     } else if (style === "eiffel_tower") {
-      // Monumental 330m Parisian Wrought-Iron Alpha-Cutout Lattice Tour Eiffel (delicate see-through X-trusses, arched base filigree, ornate decks & golden beacon!)
+      // Monumental 330m Parisian Tour Eiffel — REAL Sculpted .GLB + Wrought-Iron Lattice Fallback!
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      const fb = new T.Group();
+      grp.add(fb);
       const latKey = `eiffel_lat_${isNight ? "N" : "D"}`;
       let latMat = facadeMatCache.get(latKey);
       if (!latMat) {
@@ -4167,39 +4182,46 @@
       const stonePier = getFlatMat("#bfb5a2", { rough: 0.78 });
       // 4 Masonry Corner Foundation Pedestals + Slender Tapered Lattice Legs + Semicircular Iron Arches!
       for (const [lx, lz] of [[-58, -50], [58, -50], [-58, 50], [58, 50]]) {
-        addBox(grp, 22, 12, 22, cx + lx, 6, cz + lz, stonePier);
+        addBox(fb, 22, 12, 22, cx + lx, 6, cz + lz, stonePier);
         const leg = new T.Mesh(new T.CylinderGeometry(8.5, 16, 126, 4, 1, true), latMat);
         leg.position.set(cx + lx * 0.76, 60, cz + lz * 0.76);
         leg.rotation.y = Math.PI * 0.25;
         leg.rotation.z = lx > 0 ? 0.30 : -0.30; leg.rotation.x = lz > 0 ? -0.25 : 0.25;
-        leg.castShadow = true; grp.add(leg);
+        leg.castShadow = true; fb.add(leg);
       }
       // Graceful Lower Semicircular Decorative Wrought-Iron Arches on All 4 Sides!
       for (const side of [-1, 1]) {
         const archEW = new T.Mesh(new T.TorusGeometry(36, 3.2, 6, 16, Math.PI), ironMat);
-        archEW.position.set(cx, 38, cz + side * 42); grp.add(archEW);
+        archEW.position.set(cx, 38, cz + side * 42); fb.add(archEW);
         const archNS = new T.Mesh(new T.TorusGeometry(31, 3.2, 6, 16, Math.PI), ironMat);
-        archNS.rotation.y = Math.PI * 0.5; archNS.position.set(cx + side * 49, 38, cz); grp.add(archNS);
+        archNS.rotation.y = Math.PI * 0.5; archNS.position.set(cx + side * 49, 38, cz); fb.add(archNS);
       }
       // 1st Observation Gallery Deck (Open-Lattice Perimeter + Golden Illuminated Promenade!)
-      addBox(grp, 124, 11, 108, cx, 114, cz, ironMat);
-      addBox(grp, 128, 3.5, 112, cx, 120.5, cz, deckGlow, false, false);
+      addBox(fb, 124, 11, 108, cx, 114, cz, ironMat);
+      addBox(fb, 128, 3.5, 112, cx, 120.5, cz, deckGlow, false, false);
       // Mid-Tier Tapered Open-Lattice Pyramid Shell (120..216 — genuinely see-through wrought-iron X-truss!)
       const midLattice = new T.Mesh(new T.CylinderGeometry(42, 68, 98, 4, 1, true), latMat);
       midLattice.rotation.y = Math.PI * 0.25;
       midLattice.position.set(cx, 166, cz);
-      midLattice.castShadow = true; grp.add(midLattice);
+      midLattice.castShadow = true; fb.add(midLattice);
       // 2nd Observation Gallery Deck
-      addBox(grp, 76, 10, 68, cx, 214, cz, ironMat);
-      addBox(grp, 80, 3.5, 72, cx, 220, cz, deckGlow, false, false);
+      addBox(fb, 76, 10, 68, cx, 214, cz, ironMat);
+      addBox(fb, 80, 3.5, 72, cx, 220, cz, deckGlow, false, false);
       // Tall Slender Tapered Upper Open-Lattice Shaft (220..448) + Summit Lantern + Beacon!
       const topLattice = new T.Mesh(new T.CylinderGeometry(11, 34, 232, 4, 1, true), latMat);
       topLattice.rotation.y = Math.PI * 0.25;
       topLattice.position.set(cx, 336, cz);
-      topLattice.castShadow = true; grp.add(topLattice);
-      addBox(grp, 24, 11, 24, cx, 456, cz, ironMat);
-      addBox(grp, 26, 3.5, 26, cx, 462, cz, deckGlow, false, false);
-      addCylinder(grp, 1.4, 3.8, 56, cx, 492, cz, getFlatMat("#fde047", { emissive: "#fde047", ei: 2.2 }));
+      topLattice.castShadow = true; fb.add(topLattice);
+      addBox(fb, 24, 11, 24, cx, 456, cz, ironMat);
+      addBox(fb, 26, 3.5, 26, cx, 462, cz, deckGlow, false, false);
+      addCylinder(fb, 1.4, 3.8, 56, cx, 492, cz, getFlatMat("#fde047", { emissive: "#fde047", ei: 2.2 }));
+      if (AssetsL && AssetsL.attachLazyModel) {
+        const eiffelBronze = getFlatMat(isNight ? "#8a6d4b" : "#6c5642", {
+          rough: 0.42, metal: 0.68,
+          emissive: isNight ? "#b87828" : null, ei: isNight ? 0.35 : 0
+        });
+        AssetsL.attachLazyModel(grp, "eiffel_tower", { x: cx, y: 0, z: cz, overrideMat: eiffelBronze, fallbackGrp: fb });
+      }
     } else if (style === "beijing_cctv") {
       const bjMat = getFacadePBRMaterial("modern_glass", isNight, isNight ? "BJ" : null);
       addCylinder(grp, 34, 42, 220, bx + bw - 78, 110, cz, bjMat, 8);
@@ -4234,6 +4256,11 @@
         addCylinder(grp, 5, 15, 16, tx, 238, tz, domeMat, 8);
         addCylinder(grp, 1.0, 2.2, 28, tx, 258, tz, goldMat, 6);
       }
+      // Real Photogrammetric Zürich Fountain 238 (.GLB) centered on the Grossmünster plaza!
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if (AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "zurich_fountain", { x: cx + 10, y: 0, z: bz + bd + 14, scale: 1.15 });
+      }
     } else if (style === "prime_tower" || style === "roche_tower") {
       const m = getFacadePBRMaterial(style === "prime_tower" ? "emerald_glass" : "white_alabaster_glass", isNight);
       makeTowerBox(132, 152, 112, cx, 76, cz, m);
@@ -4241,16 +4268,17 @@
       makeTowerBox(78, 86, 74, cx + 16, 364, cz, m);
     } else if (style === "golden_gate" || style === "bay_bridge") {
       const isGG = style === "golden_gate";
+      const fb = new T.Group();
       const towerMat = getFlatMat(isGG ? "#c0362c" : "#cbd5e1", { rough: 0.38, metal: 0.58 });
       const cableMat = getFlatMat(isGG ? "#c8402e" : "#e2e8f0", { metal: 0.65, rough: 0.32 });
       const ropeMat = getFlatMat("#e2e8f0", { metal: 0.72, rough: 0.35 });
-      addBox(grp, bw + 60, 14, 72, cx, 62, cz, getFlatMat("#334155", { rough: 0.82 }));
+      addBox(fb, bw + 60, 14, 72, cx, 62, cz, getFlatMat("#334155", { rough: 0.82 }));
       for (const tx of [cx - 98, cx + 98]) {
-        addBox(grp, 16, 250, 16, tx, 125, cz - 32, towerMat);
-        addBox(grp, 16, 250, 16, tx, 125, cz + 32, towerMat);
-        for (const barY of [100, 156, 206, 242]) addBox(grp, 12, 10, 68, tx, barY, cz, towerMat);
+        addBox(fb, 16, 250, 16, tx, 125, cz - 32, towerMat);
+        addBox(fb, 16, 250, 16, tx, 125, cz + 32, towerMat);
+        for (const barY of [100, 156, 206, 242]) addBox(fb, 12, 10, 68, tx, barY, cz, towerMat);
         const bcn = new T.Mesh(sharedGeos.sphere, getFlatMat("#ef4444", { emissive: "#ef4444", ei: 1.8 }));
-        bcn.scale.set(7, 7, 7); bcn.position.set(tx, 256, cz); grp.add(bcn);
+        bcn.scale.set(7, 7, 7); bcn.position.set(tx, 256, cz); fb.add(bcn);
       }
       // Smooth Continuous Tangent-Aligned Catenary Suspension Cables + Vertical Steel Suspender Ropes + Backstays!
       const nSeg = 16;
@@ -4263,20 +4291,25 @@
           const y0 = sagAt(u0), y1 = sagAt(u1);
           const dx = x1 - x0, dy = y1 - y0;
           const len = Math.hypot(dx, dy) + 1.5;
-          const seg = addBox(grp, len, 4.8, 4.8, (x0 + x1) * 0.5, (y0 + y1) * 0.5, sideZ, cableMat, false, false);
+          const seg = addBox(fb, len, 4.8, 4.8, (x0 + x1) * 0.5, (y0 + y1) * 0.5, sideZ, cableMat, false, false);
           seg.rotation.z = Math.atan2(dy, dx);
           if (si > 0 && si % 2 === 0) {
             const rH = Math.max(8, y0 - 66);
-            addBox(grp, 1.8, rH, 1.8, x0, 66 + rH * 0.5, sideZ, ropeMat, false, false);
+            addBox(fb, 1.8, rH, 1.8, x0, 66 + rH * 0.5, sideZ, ropeMat, false, false);
           }
         }
         // Outer Backstay Cables sweeping cleanly from tower tops down to bridge anchorages!
         for (const [tx, dir] of [[cx - 98, -1], [cx + 98, 1]]) {
           const xEnd = tx + dir * 72, yTop = 246, yBot = 66;
           const dx = xEnd - tx, dy = yBot - yTop;
-          const bs = addBox(grp, Math.hypot(dx, dy), 4.4, 4.4, (tx + xEnd) * 0.5, (yTop + yBot) * 0.5, sideZ, cableMat, false, false);
+          const bs = addBox(fb, Math.hypot(dx, dy), 4.4, 4.4, (tx + xEnd) * 0.5, (yTop + yBot) * 0.5, sideZ, cableMat, false, false);
           bs.rotation.z = Math.atan2(dy, dx);
         }
+      }
+      grp.add(fb);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if (isGG && AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "golden_gate", { x: cx, y: 0, z: cz, overrideMat: towerMat, fallbackGrp: fb });
       }
     } else if (style === "apple_park") {
       const ring = new T.Mesh(sharedGeos.torus, getFacadePBRMaterial("white_alabaster_glass", isNight));
@@ -4311,31 +4344,85 @@
         cone.scale.set(126, 420, 126); cone.rotation.y = Math.PI * 0.25; cone.position.set(cx, 210, cz);
         cone.castShadow = true; grp.add(cone);
       } else {
-        makeTowerBox(68, 250, 68, cx, 125, cz, getFacadePBRMaterial("bern_sandstone", isNight));
-        addBox(grp, 72, 54, 72, cx, 260, cz, getFlatMat("#fef9c3", { emissive: "#fde047", ei: isNight ? 1.15 : 0.35 }));
+        const fb = new T.Group();
+        const b1 = makeTowerBox(68, 250, 68, cx, 125, cz, getFacadePBRMaterial("bern_sandstone", isNight));
+        fb.add(b1);
+        addBox(fb, 72, 54, 72, cx, 260, cz, getFlatMat("#fef9c3", { emissive: "#fde047", ei: isNight ? 1.15 : 0.35 }));
         const spire = new T.Mesh(sharedGeos.cone4, getFlatMat("#1e293b", { metal: 0.55 }));
-        spire.scale.set(68, 102, 68); spire.rotation.y = Math.PI * 0.25; spire.position.set(cx, 336, cz); grp.add(spire);
+        spire.scale.set(68, 102, 68); spire.rotation.y = Math.PI * 0.25; spire.position.set(cx, 336, cz); fb.add(spire);
+        grp.add(fb);
+        const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+        if (AssetsL && AssetsL.attachLazyModel) {
+          AssetsL.attachLazyModel(grp, "big_ben", { x: cx, y: 0, z: cz, fallbackGrp: fb });
+        }
       }
-    } else if (style === "empire_state" || style === "one_wtc" || style === "statue_of_liberty") {
-      if (style === "statue_of_liberty") {
+    } else if (style === "empire_state" || style === "one_wtc" || style === "statue_of_liberty" || style === "nyc_chrysler" || style === "nyc_wtc_liberty") {
+      if (style === "nyc_wtc_liberty") {
+        // Wall St / Battery Park NYC: REAL Sculpted One World Trade Center .GLB + REAL 3D-Scanned Statue of Liberty .GLB!
+        const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+        const fbWtc = new T.Group();
+        const mWtc = getFacadePBRMaterial("modern_glass", isNight);
+        fbWtc.add(makeTowerBox(84, 66, 84, cx - 52, 33, cz, mWtc));
+        addCylinder(fbWtc, 30, 52, 290, cx - 52, 210, cz, mWtc, 8);
+        addCylinder(fbWtc, 1.5, 4.5, 92, cx - 52, 398, cz, getFlatMat("#f8fafc", { emissive: "#38bdf8", ei: 1.2 }));
+        grp.add(fbWtc);
+        const fbLib = new T.Group();
         const cop = getFlatMat("#2dd4bf", { rough: 0.45, metal: 0.35 });
-        makeTowerBox(94, 72, 94, cx, 36, cz, getFacadePBRMaterial("zurich_limestone", isNight));
-        addCylinder(grp, 16, 26, 104, cx, 124, cz, cop, 10);
-        const hd = new T.Mesh(sharedGeos.sphere, cop); hd.scale.set(22, 24, 22); hd.position.set(cx, 184, cz); grp.add(hd);
-        addCylinder(grp, 3, 4, 48, cx + 18, 198, cz, cop, 8);
+        addCylinder(fbLib, 14, 22, 92, cx + 62, 108, cz + 12, cop, 10);
+        grp.add(fbLib);
+        if (AssetsL && AssetsL.attachLazyModel) {
+          AssetsL.attachLazyModel(grp, "one_wtc", { x: cx - 56, y: 0, z: cz, fallbackGrp: fbWtc });
+          AssetsL.attachLazyModel(grp, "statue_liberty", { x: cx + 62, y: 0, z: cz + 12, scale: 0.90, tintColor: "#3fb89a", tintStrength: 0.72, fallbackGrp: fbLib });
+        }
+      } else if (style === "statue_of_liberty") {
+        const fb = new T.Group();
+        const cop = getFlatMat("#2dd4bf", { rough: 0.45, metal: 0.35 });
+        const ped = makeTowerBox(94, 72, 94, cx, 36, cz, getFacadePBRMaterial("zurich_limestone", isNight));
+        fb.add(ped);
+        addCylinder(fb, 16, 26, 104, cx, 124, cz, cop, 10);
+        const hd = new T.Mesh(sharedGeos.sphere, cop); hd.scale.set(22, 24, 22); hd.position.set(cx, 184, cz); fb.add(hd);
+        addCylinder(fb, 3, 4, 48, cx + 18, 198, cz, cop, 8);
         const fl = new T.Mesh(sharedGeos.sphere, getFlatMat("#fde047", { emissive: "#f59e0b", ei: 2.0 }));
-        fl.scale.set(14, 18, 14); fl.position.set(cx + 18, 228, cz); grp.add(fl);
+        fl.scale.set(14, 18, 14); fl.position.set(cx + 18, 228, cz); fb.add(fl);
+        grp.add(fb);
+        const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+        if (AssetsL && AssetsL.attachLazyModel) {
+          AssetsL.attachLazyModel(grp, "statue_liberty", { x: cx, y: 0, z: cz, tintColor: "#3fb89a", tintStrength: 0.72, fallbackGrp: fb });
+        }
+      } else if (style === "nyc_chrysler") {
+        const fb = new T.Group();
+        const mCh = makeTowerBox(96, 290, 96, cx, 145, cz, getFacadePBRMaterial("nyc_artdeco_stone", isNight));
+        fb.add(mCh);
+        const spCh = new T.Mesh(sharedGeos.cone, getFlatMat("#e2e8f0", { metal: 0.82, rough: 0.2 }));
+        spCh.scale.set(78, 120, 78); spCh.position.set(cx, 350, cz); fb.add(spCh);
+        grp.add(fb);
+        const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+        if (AssetsL && AssetsL.attachLazyModel) {
+          AssetsL.attachLazyModel(grp, "chrysler_bldg", { x: cx, y: 0, z: cz, fallbackGrp: fb });
+        }
       } else if (style === "one_wtc") {
+        const fb = new T.Group();
         const m = getFacadePBRMaterial("modern_glass", isNight);
-        makeTowerBox(106, 76, 106, cx, 38, cz, m);
-        addCylinder(grp, 38, 64, 310, cx, 230, cz, m, 8);
-        addCylinder(grp, 1.5, 5, 98, cx, 434, cz, getFlatMat("#f8fafc", { emissive: "#38bdf8", ei: 1.2 }));
+        fb.add(makeTowerBox(106, 76, 106, cx, 38, cz, m));
+        addCylinder(fb, 38, 64, 310, cx, 230, cz, m, 8);
+        addCylinder(fb, 1.5, 5, 98, cx, 434, cz, getFlatMat("#f8fafc", { emissive: "#38bdf8", ei: 1.2 }));
+        grp.add(fb);
+        const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+        if (AssetsL && AssetsL.attachLazyModel) {
+          AssetsL.attachLazyModel(grp, "one_wtc", { x: cx, y: 0, z: cz, fallbackGrp: fb });
+        }
       } else {
+        const fb = new T.Group();
         const m = getFacadePBRMaterial("travertine_modern", isNight);
-        makeTowerBox(142, 96, 112, cx, 48, cz, m);
-        makeTowerBox(98, 178, 84, cx, 185, cz, m);
-        makeTowerBox(60, 76, 56, cx, 312, cz, m);
-        addCylinder(grp, 2, 7, 98, cx, 396, cz, getFlatMat("#e2e8f0", { emissive: isNight ? "#fde047" : null, ei: 1.1 }));
+        fb.add(makeTowerBox(142, 96, 112, cx, 48, cz, m));
+        fb.add(makeTowerBox(98, 178, 84, cx, 185, cz, m));
+        fb.add(makeTowerBox(60, 76, 56, cx, 312, cz, m));
+        addCylinder(fb, 2, 7, 98, cx, 396, cz, getFlatMat("#e2e8f0", { emissive: isNight ? "#fde047" : null, ei: 1.1 }));
+        grp.add(fb);
+        const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+        if (AssetsL && AssetsL.attachLazyModel) {
+          AssetsL.attachLazyModel(grp, "empire_state", { x: cx, y: 0, z: cz, overrideMat: getFlatMat("#d6cbb8", { rough: 0.52, metal: 0.18 }), fallbackGrp: fb });
+        }
       }
     } else if (style === "sagrada_familia") {
       const m = getFacadePBRMaterial("terracotta_modern", isNight);
@@ -4347,33 +4434,57 @@
         cap.scale.set(11, 14, 11); cap.position.set(cx + ox, hS + 6, cz + oz); grp.add(cap);
       }
     } else if (style === "colosseum") {
+      const fb = new T.Group();
       const ring = new T.Mesh(sharedGeos.torus, getFacadePBRMaterial("bern_sandstone", isNight));
       ring.scale.set(bw * 0.88, bd * 0.82, 78); ring.rotation.x = Math.PI * 0.5; ring.position.set(cx, 40, cz);
-      ring.castShadow = true; ring.receiveShadow = true; grp.add(ring);
+      ring.castShadow = true; ring.receiveShadow = true; fb.add(ring);
+      grp.add(fb);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if (AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "colosseum", { x: cx, y: 0, z: cz, fallbackGrp: fb });
+      }
     } else if (style === "cn_tower") {
+      const fb = new T.Group();
       const st = getFlatMat("#e2e8f0", { rough: 0.45 });
-      addCylinder(grp, 12, 28, 300, cx, 150, cz, st, 8);
-      addCylinder(grp, 40, 34, 26, cx, 310, cz, getFlatMat("#38bdf8", { emissive: isNight ? "#38bdf8" : null, ei: 1.1 }), 16);
-      addCylinder(grp, 2, 10, 124, cx, 384, cz, st, 8);
+      addCylinder(fb, 12, 28, 300, cx, 150, cz, st, 8);
+      addCylinder(fb, 40, 34, 26, cx, 310, cz, getFlatMat("#38bdf8", { emissive: isNight ? "#38bdf8" : null, ei: 1.1 }), 16);
+      addCylinder(fb, 2, 10, 124, cx, 384, cz, st, 8);
+      grp.add(fb);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if (AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "cn_tower", { x: cx, y: 0, z: cz, fallbackGrp: fb });
+      }
     } else if (style === "sydney_opera") {
+      const fb = new T.Group();
       const sailMat = getFlatMat("#f8fafc", { rough: 0.25, metal: 0.15 });
-      addBox(grp, bw - 20, 28, bd - 20, cx, 14, cz, getFlatMat("#b8a898", { rough: 0.75 }));
+      addBox(fb, bw - 20, 28, bd - 20, cx, 14, cz, getFlatMat("#b8a898", { rough: 0.75 }));
       for (const [ox, hS, sc] of [[-78, 98, 68], [-22, 132, 82], [44, 112, 74], [96, 84, 56]]) {
         const sail = new T.Mesh(sharedGeos.cone, sailMat);
         sail.scale.set(sc, hS, sc * 0.75); sail.rotation.z = -0.26; sail.position.set(cx + ox, 28 + hS * 0.45, cz);
-        sail.castShadow = true; grp.add(sail);
+        sail.castShadow = true; fb.add(sail);
+      }
+      grp.add(fb);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if (AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "sydney_opera", { x: cx, y: 0, z: cz, fallbackGrp: fb });
       }
     } else if (style === "marina_bay_sands") {
       const m = getFacadePBRMaterial("modern_glass", isNight);
       for (const ox of [-92, 0, 92]) makeTowerBox(56, 272, 64, cx + ox, 136, cz, m);
       addBox(grp, 294, 26, 74, cx, 284, cz, getFlatMat("#0284c7", { metal: 0.45, rough: 0.25, emissive: isNight ? "#38bdf8" : null, ei: 0.55 }));
     } else if (style === "burj_khalifa") {
+      const fb = new T.Group();
       const m = getFacadePBRMaterial("white_alabaster_glass", isNight);
       for (let i = 0; i < 6; i++) {
         const r = 64 * (1 - i * 0.14);
-        addCylinder(grp, r * 0.85, r, 78, cx, 39 + i * 74, cz, m, 6);
+        addCylinder(fb, r * 0.85, r, 78, cx, 39 + i * 74, cz, m, 6);
       }
-      addCylinder(grp, 1.5, 6, 114, cx, 520, cz, getFlatMat("#f8fafc", { emissive: "#fde047", ei: 1.0 }));
+      addCylinder(fb, 1.5, 6, 114, cx, 520, cz, getFlatMat("#f8fafc", { emissive: "#fde047", ei: 1.0 }));
+      grp.add(fb);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if (AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "burj_khalifa", { x: cx, y: 0, z: cz, fallbackGrp: fb });
+      }
     } else {
       matched = false;
     }
@@ -4728,6 +4839,23 @@
     beacon.scale.set(4.8, 4.8, 4.8);
     beacon.position.set(4, 41, 0);
     grp.add(landingLight, lightBeam, beacon);
+
+    // Attach real sculpted Boeing 737 .GLB lazily onto the airliner (keeps LED landing light beams, strobes, spoilers & thrust cones intact!)
+    const AssetsAir = window.ZCR && window.ZCR.WebAAAAssets;
+    if (AssetsAir && AssetsAir.attachLazyModel) {
+      const procParts = [];
+      for (const ch of grp.children) {
+        if (ch !== gearGroup && ch !== landingLight && ch !== lightBeam && ch !== beacon && !strobes.includes(ch) && !thrustCones.includes(ch) && !spoilerPivots.includes(ch)) {
+          procParts.push(ch);
+        }
+      }
+      AssetsAir.attachLazyModel(grp, "airliner", {
+        x: 0, y: 12, z: 0,
+        onAttached: () => {
+          for (const pp of procParts) pp.visible = false;
+        }
+      });
+    }
 
     grp.userData = {
       gearGroup, noseGearGrp, mainGearGrps, landingLight, lightBeam, beacon,
@@ -5586,19 +5714,23 @@
     const wakeMat = new T.MeshBasicMaterial({ color: 0xe8f6ff, transparent: true, opacity: 0.48, depthWrite: false });
 
     if (kind === "ferry") {
-      // Classic Lake Steamer / Kursschiff / Harbor Ferry (48u long!)
-      addBox(g, 46, 5.2, 14, 0, 2.4, 0, hullNavy, true, true);
-      addBox(g, 48, 3.4, 15.2, 0.5, 5.8, 0, hullWhite, true, true);
-      addBox(g, 9, 4.8, 10, 24.5, 4.4, 0, hullWhite, true, false); // Tapered bow
-      addBox(g, 36, 1.2, 13.5, -1, 7.6, 0, teakMat, false, true);
-      // Lower & upper panoramic glass salon decks
-      addBox(g, 30, 6.2, 11.8, -1, 10.8, 0, glassMat, true, false);
-      addBox(g, 32, 1.6, 12.6, -1, 14.5, 0, hullWhite, true, true);
-      addBox(g, 14, 4.6, 9.6, 4, 17.2, 0, hullWhite, true, false);
-      addBox(g, 4, 3.0, 9.8, 9.5, 17.5, 0, glassMat, false, false);
-      // Funnel & warm cabin glow strip
-      addCylinder(g, 1.6, 1.9, 6.5, -8, 18.2, 0, getFlatMat("#dc2626", { rough: 0.4 }), 8);
-      addBox(g, 28, 1.2, 12.2, -1, 10.6, 0, getFlatMat("#fef08a", { emissive: "#fde047", ei: 0.9 }), false, false);
+      // Classic Lake Steamer / Kursschiff / Harbor Ferry — REAL Sculpted .GLB Steamer Ferry + Procedural Fallback!
+      const fb = new T.Group();
+      addBox(fb, 46, 5.2, 14, 0, 2.4, 0, hullNavy, true, true);
+      addBox(fb, 48, 3.4, 15.2, 0.5, 5.8, 0, hullWhite, true, true);
+      addBox(fb, 9, 4.8, 10, 24.5, 4.4, 0, hullWhite, true, false); // Tapered bow
+      addBox(fb, 36, 1.2, 13.5, -1, 7.6, 0, teakMat, false, true);
+      addBox(fb, 30, 6.2, 11.8, -1, 10.8, 0, glassMat, true, false);
+      addBox(fb, 32, 1.6, 12.6, -1, 14.5, 0, hullWhite, true, true);
+      addBox(fb, 14, 4.6, 9.6, 4, 17.2, 0, hullWhite, true, false);
+      addBox(fb, 4, 3.0, 9.8, 9.5, 17.5, 0, glassMat, false, false);
+      addCylinder(fb, 1.6, 1.9, 6.5, -8, 18.2, 0, getFlatMat("#dc2626", { rough: 0.4 }), 8);
+      addBox(fb, 28, 1.2, 12.2, -1, 10.6, 0, getFlatMat("#fef08a", { emissive: "#fde047", ei: 0.9 }), false, false);
+      g.add(fb);
+      const AssetsB = window.ZCR && window.ZCR.WebAAAAssets;
+      if (AssetsB && AssetsB.attachLazyModel) {
+        AssetsB.attachLazyModel(g, "ferry_boat", { x: 0, y: 0, z: 0, fallbackGrp: fb });
+      }
     } else {
       // Crisp Sculpted Sailboat / Yacht with Billowing White Mainsail & Jib!
       addBox(g, 28, 3.6, 9.2, 0, 1.6, 0, hullWhite, true, true);
@@ -5652,6 +5784,8 @@
     const signals = [];
     const runways = [];
     const slideDoors = [];
+    const cultureAnims = [];
+    const festivalSpots = [];
     const dist = Z.getExactCityCellAt ? Z.getExactCityCellAt(ox + TW * 0.5, oz + TH * 0.5) : null;
     const zone = dist && zones ? zones[dist.zoneId] : null;
     const airfieldExp = !dist && Z.getAirportAirfieldExpansion ? Z.getAirportAirfieldExpansion(c, r, zones) : null;
@@ -6188,6 +6322,21 @@
             addCylinder(grp, 2.2, 3.2, 68, lx, 34, oz + 308, getFlatMat("#334155", { metal: 0.6 }), 6);
             const bulb = new T.Mesh(sharedGeos.sphere, getFlatMat("#fef08a", { emissive: "#fde047", ei: isNight ? 1.8 : 0.25 }));
             bulb.scale.set(10, 10, 10); bulb.position.set(lx, 70, oz + 308); grp.add(bulb);
+          }
+        }
+        // Global 27-Country Authentic 3D Street Culture: Festivals, Commercial Ads, Civic Propaganda, Pole Banners & Overhead Garlands!
+        if (window.ZCR && window.ZCR.WebAAACulture && window.ZCR.WebAAACulture.addStreetCulture3D) {
+          const rwCul = Z.getLocalRoadWidthSpec ? Z.getLocalRoadWidthSpec(regionId, zone) : null;
+          const wCul = Z.getDistrictWaterInfo ? Z.getDistrictWaterInfo(zone, dist) : null;
+          const holFlag = Boolean(Z.isHolidayMode && Z.isHolidayMode());
+          const culRes = window.ZCR.WebAAACulture.addStreetCulture3D(grp, ox, oz, {
+            zone, dist, regionId, isNight, holOn: holFlag, roadSpec: rwCul, waterInfo: wCul, col: c, row: r
+          });
+          if (culRes && culRes.anims && culRes.anims.length) {
+            for (let ci = 0; ci < culRes.anims.length; ci++) cultureAnims.push(culRes.anims[ci]);
+          }
+          if (culRes && culRes.festivalSpots && culRes.festivalSpots.length) {
+            for (let fi = 0; fi < culRes.festivalSpots.length; fi++) festivalSpots.push(culRes.festivalSpots[fi]);
           }
         }
         // LIVE 4-CORNER REAL-WORLD 3D CANTILEVERED TRAFFIC SIGNAL GANTRIES (Curb-Anchored OUTSIDE Every Road Width Tier + High Clearance Above Chase Cam!)
@@ -7102,11 +7251,14 @@
       if (railGates[i].lamp) dynamicRoots.push(railGates[i].lamp);
     }
     if (bayCar && bayCar.mesh) dynamicRoots.push(bayCar.mesh);
+    for (let i = 0; i < cultureAnims.length; i++) {
+      if (cultureAnims[i] && cultureAnims[i].node) dynamicRoots.push(cultureAnims[i].node);
+    }
     optimizeStaticChunkGroup(grp, dynamicRoots);
     grp.matrixAutoUpdate = false;
     grp.updateMatrix();
 
-    return { group: grp, cutaways, signals, runways, boats: waterBoats, bayCar, slideDoors, railGates };
+    return { group: grp, cutaways, signals, runways, boats: waterBoats, bayCar, slideDoors, railGates, cultureAnims, festivalSpots };
   }
 
   // =========================================================================
@@ -7821,7 +7973,7 @@
     busPlateF.visible = false; busPlateR.visible = false;
 
     g.add(transitShadow, noseF, noseR, frontFacePlane, rearFacePlane, roofCrown, clerestoryRoof, bumperSkirt, destBar, cabWin, hlL, hlR, tlBar, roofTrough, hvac, hvac2, pantoGrp, busPlateFrameF, busPlateFrameR, busPlateF, busPlateR);
-    g.userData = { transitShadow, cars, bellows, noseF, noseR, frontFacePlane, rearFacePlane, roofCrown, clerestoryRoof, bumperSkirt, destBar, cabWin, hlL, hlR, tlBar, roofTrough, hvac, hvac2, pantoGrp, busPlateFrameF, busPlateFrameR, busPlateF, busPlateR, wheels, rims, lastKey: "", lastNoseShape: "", lastPlateKey: "" };
+    g.userData = { transitShadow, cars, bellows, noseF, noseR, frontFacePlane, rearFacePlane, roofCrown, clerestoryRoof, bumperSkirt, destBar, cabWin, hlL, hlR, tlBar, roofTrough, hvac, hvac2, pantoGrp, busPlateFrameF, busPlateFrameR, busPlateF, busPlateR, wheels, rims, glbTransitHosts: {}, lastKey: "", lastNoseShape: "", lastPlateKey: "" };
     return g;
   }
 
@@ -7868,8 +8020,9 @@
     // Sleek Authentic Street-View Waymo Jaguar I-PACE SUV (Pearl-White + Black Roof LiDAR Dome + Cyan Status Ring!)
     // & Real London Black Cab / NYC Yellow Taxi / Tokyo Taxi!
     if (isTaxi) {
-      const isWaymo = kind === "waymo" || /WAYMO/i.test(rawLbl);
-      const isBlackCab = /BLACK CAB|LONDON/i.test(rawLbl);
+      const fullTrLbl = `${rawLbl} ${tr.name || ""} ${tr.line || ""}`;
+      const isWaymo = kind === "waymo" || /WAYMO/i.test(fullTrLbl);
+      const isBlackCab = /BLACK CAB|LONDON/i.test(fullTrLbl) || tr.livery === "#0f172a" || tr.livery === "#111827";
       if (isWaymo) {
         if (!u.waymoHost) {
           const wh = new window.THREE.Group();
@@ -7928,19 +8081,35 @@
           g.add(u.taxiGlbHost);
         }
         const AssetsT = window.ZCR && window.ZCR.WebAAAAssets;
-        const carTpl = AssetsT && AssetsT.getModelTemplate("ferrari");
-        if (carTpl && carTpl.scene) {
-          if (!u.taxiGlbClone) {
-            u.taxiGlbClone = carTpl.scene.clone(true);
+        const desiredTaxiKey = isBlackCab ? "sedan_bmw" : "nyc_taxi";
+        if (AssetsT && AssetsT.requestModel && !AssetsT.getModelTemplate(desiredTaxiKey)) {
+          AssetsT.requestModel(desiredTaxiKey);
+        }
+        const taxiTpl = AssetsT && (isBlackCab
+          ? (AssetsT.getModelTemplate("sedan_bmw") || AssetsT.getModelTemplate("modern_sedan") || AssetsT.getModelTemplate("ferrari"))
+          : (AssetsT.getModelTemplate("nyc_taxi") || AssetsT.getModelTemplate("sedan_bmw") || AssetsT.getModelTemplate("ferrari")));
+        const taxiActualKey = AssetsT && (isBlackCab
+          ? (AssetsT.getModelTemplate("sedan_bmw") ? "sedan_bmw" : AssetsT.getModelTemplate("modern_sedan") ? "modern_sedan" : "ferrari")
+          : (AssetsT.getModelTemplate("nyc_taxi") ? "nyc_taxi" : AssetsT.getModelTemplate("sedan_bmw") ? "sedan_bmw" : "ferrari"));
+        if (taxiTpl && taxiTpl.scene) {
+          if (u.lastTaxiModelKey !== taxiActualKey) {
+            if (u.taxiGlbClone) u.taxiGlbHost.remove(u.taxiGlbClone);
+            u.taxiGlbClone = taxiTpl.scene.clone(true);
             u.taxiBodyMeshes = [];
             u.taxiGlbClone.traverse((o) => {
-              if (o.isMesh && o.material && String(o.material.name || "").toLowerCase().includes("body_color")) {
-                u.taxiBodyMeshes.push(o);
+              if (o.isMesh && o.material) {
+                const nm = String(o.material.name || "").toLowerCase();
+                if (nm.includes("body") || (isBlackCab && !nm.includes("glass") && !nm.includes("tire") && !nm.includes("wheel") && !nm.includes("light"))) {
+                  u.taxiBodyMeshes.push(o);
+                }
               }
             });
             u.taxiGlbHost.add(u.taxiGlbClone);
+            u.lastTaxiModelKey = taxiActualKey;
+            u.lastTaxiCol = "";
           }
-          const taxiCol = isBlackCab ? "#141820" : (tr.livery || "#facc15");
+          if (u.taxiSign) u.taxiSign.position.y = taxiActualKey === "nyc_taxi" ? 36.5 : 32.5;
+          const taxiCol = isBlackCab ? "#111622" : (tr.livery || "#facc15");
           if (u.lastTaxiCol !== taxiCol) {
             const tPaint = (window.ZCR && window.ZCR.WebAAAShaders && window.ZCR.WebAAAShaders.getClearcoatCarMaterial)
               ? window.ZCR.WebAAAShaders.getClearcoatCarMaterial(taxiCol)
@@ -8011,6 +8180,104 @@
     }
     if (u.taxiGlbHost) u.taxiGlbHost.visible = false;
     if (u.waymoHost) u.waymoHost.visible = false;
+
+    // Real Sculpted .GLB Public Transit Fleet: London Double-Decker Routemaster, Regional City Buses, Vintage European Streetcars & Bullet Trains!
+    const AssetsTr = window.ZCR && window.ZCR.WebAAAAssets;
+    const wantedTransitGlb =
+      (isBus && isDoubleDeck) ? "london_bus"
+      : (isBus && !isDoubleDeck) ? "city_bus"
+      : (kind === "tram" && isVintage && !spec.isCableCar && !spec.isDingDing) ? "euro_tram"
+      : (isTrain && isBullet) ? "highspeed_train"
+      : null;
+    if (u.glbTransitHosts) {
+      for (const hk of Object.keys(u.glbTransitHosts)) u.glbTransitHosts[hk].visible = false;
+    }
+    let activeGlbTransit = null;
+    if (wantedTransitGlb && AssetsTr) {
+      let tplTr = AssetsTr.getModelTemplate(wantedTransitGlb);
+      if (!tplTr && AssetsTr.requestModel) AssetsTr.requestModel(wantedTransitGlb);
+      if (tplTr && tplTr.scene) {
+        if (!u.glbTransitHosts) u.glbTransitHosts = {};
+        if (!u.glbTransitHosts[wantedTransitGlb]) {
+          const hGrp = new window.THREE.Group();
+          const cl = tplTr.scene.clone(true);
+          hGrp.add(cl);
+          g.add(hGrp);
+          u.glbTransitHosts[wantedTransitGlb] = hGrp;
+        }
+        activeGlbTransit = u.glbTransitHosts[wantedTransitGlb];
+        activeGlbTransit.visible = true;
+        // Apply subtle regional livery tint on generic city bus / bullet train once per livery change
+        if (wantedTransitGlb === "city_bus" || wantedTransitGlb === "highspeed_train") {
+          const tintCol = spec.bodyTop || spec.noseCol || "#facc15";
+          if (activeGlbTransit.userData.lastTint !== tintCol) {
+            const cTint = new window.THREE.Color(tintCol);
+            activeGlbTransit.traverse((o) => {
+              if (o.isMesh && o.material && o.material.color) {
+                const nm = String(o.material.name || "").toLowerCase();
+                if (!nm.includes("glass") && !nm.includes("black") && !nm.includes("tire") && !nm.includes("light")) {
+                  if (!o.userData._baseCol) {
+                    o.material = o.material.clone();
+                    o.userData._baseCol = o.material.color.clone();
+                  }
+                  o.material.color.copy(o.userData._baseCol).lerp(cTint, wantedTransitGlb === "highspeed_train" ? 0.65 : 0.45);
+                }
+              }
+            });
+            activeGlbTransit.userData.lastTint = tintCol;
+          }
+        }
+      }
+    }
+    if (activeGlbTransit) {
+      for (const c of u.cars) c.visible = false;
+      for (const b of u.bellows) b.visible = false;
+      u.noseF.visible = false; u.noseR.visible = false;
+      if (u.frontFacePlane) u.frontFacePlane.visible = false;
+      if (u.rearFacePlane) u.rearFacePlane.visible = false;
+      u.roofCrown.visible = false;
+      if (u.clerestoryRoof) u.clerestoryRoof.visible = false;
+      u.bumperSkirt.visible = false; u.cabWin.visible = false; u.destBar.visible = false;
+      u.hlL.visible = false; u.hlR.visible = false; u.tlBar.visible = false;
+      u.roofTrough.visible = false; u.hvac.visible = false; u.hvac2.visible = false; u.pantoGrp.visible = false;
+      for (const w of u.wheels) w.visible = false;
+      for (const rm of (u.rims || [])) rm.visible = false;
+      if (u.transitShadow) { u.transitShadow.visible = true; u.transitShadow.scale.set(wantedTransitGlb === "highspeed_train" ? 480 : 182, 48, 1); }
+      if (u.busPlateF && u.busPlateR) {
+        const showBP = isBus && Boolean(Z.buildAuthenticPlateSpec);
+        u.busPlateF.visible = showBP; u.busPlateR.visible = showBP;
+        if (u.busPlateFrameF) u.busPlateFrameF.visible = showBP;
+        if (u.busPlateFrameR) u.busPlateFrameR.visible = showBP;
+        if (showBP) {
+          const pInfo = resolveLocalPlateInfo(tr.x, tr.z, null, Z, false);
+          const pSpec = Z.buildAuthenticPlateSpec(pInfo.plate, { plateBg: pInfo.plateBg, plateFg: pInfo.plateFg, country: pInfo.country, isCommercial: true, seed: (tr.id ? tr.id.length * 193 + tr.id.charCodeAt(0) * 41 : 73) });
+          const pSt = (pSpec && pSpec.style) || "ch";
+          const isShort = pSt.startsWith("us_") || pSt.startsWith("ca_") || pSt.startsWith("jp_") || pSt === "hk" || pSt === "ae_dxb";
+          const pSx = isShort ? 0.86 : 1.05, pSy = isShort ? 1.18 : 1.05;
+          u.busPlateF.scale.set(pSx, pSy, 1); u.busPlateR.scale.set(pSx, pSy, 1);
+          u.busPlateF.position.set(82.5, 12.2, 0); u.busPlateR.position.set(-82.5, 12.6, 0);
+          if (u.busPlateFrameF && u.busPlateFrameR) {
+            u.busPlateFrameF.scale.set(1.0, 5.8 * pSy + 1.0, 19.5 * pSx + 1.2); u.busPlateFrameF.position.set(81.8, 12.2, 0);
+            u.busPlateFrameR.scale.set(1.0, 5.8 * pSy + 1.0, 19.5 * pSx + 1.2); u.busPlateFrameR.position.set(-81.8, 12.6, 0);
+          }
+          const bPKey = `${pSt}_${pSpec.text}`;
+          if (u.lastPlateKey !== bPKey) {
+            u.busPlateF.material = getPlateMaterial(pSpec, true);
+            u.busPlateR.material = getPlateMaterial(pSpec, false);
+            u.lastPlateKey = bPKey;
+          }
+        }
+      }
+      const glbAng = typeof tr.renderAngle === "number" ? tr.renderAngle : (typeof tr.angle === "number" ? tr.angle : 0);
+      const glbElev = isTrain
+        ? (shEl && shEl.mode === "elevated" ? shEl.y : (Z.getOpenWorldRailElevation ? Z.getOpenWorldRailElevation(tr.x, tr.z, tr.axis || null) : 0))
+        : (Z.getOpenWorldRoadElevation ? Z.getOpenWorldRoadElevation(tr.x, tr.z, tr.axis || null) : 0);
+      g.position.set(tr.x, glbElev, tr.z);
+      g.rotation.order = "YXZ";
+      g.rotation.y = -glbAng;
+      g.rotation.z = 0;
+      return;
+    }
 
     const livKey = `${spec.id}_${kind}_${tr.livery || ""}_${spec.badgeText}_${rawLbl}_${isDoubleDeck ? 1 : 0}_${isNightTr ? 1 : 0}`;
     if (u.lastKey !== livKey) {
@@ -9356,7 +9623,8 @@
     if (isOW) {
       const regId = (Z.getOpenWorldRegion && Z.getOpenWorldRegion()) || "switzerland";
       const nightKey = isEveOrNight ? "N" : "D";
-      const fullKey = `${regId}_${nightKey}`;
+      const holKey = (Z.isHolidayMode && Z.isHolidayMode()) ? "H1" : "H0";
+      const fullKey = `${regId}_${nightKey}_${holKey}`;
       if (camState.lastRegionId !== fullKey) {
         for (const [, rec] of districtChunkCache) disposeChunkRecord(rec);
         districtChunkCache.clear();
@@ -9400,7 +9668,7 @@
           if (!isImmediateCore && builtNow >= 1 && (((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now()) - buildT0) > 6.5) break;
           const built = buildDistrictChunk3D(mc.c, mc.r, zones, isEveOrNight, regId, Z);
           openWorldRoot.add(built.group);
-          const rec = { group: built.group, cutaways: built.cutaways, signals: built.signals, runways: built.runways || [], boats: built.boats || [], bayCar: built.bayCar || null, slideDoors: built.slideDoors || [], railGates: built.railGates || [], lastUsed: frameCounter };
+          const rec = { group: built.group, cutaways: built.cutaways, signals: built.signals, runways: built.runways || [], boats: built.boats || [], bayCar: built.bayCar || null, slideDoors: built.slideDoors || [], railGates: built.railGates || [], cultureAnims: built.cultureAnims || [], festivalSpots: built.festivalSpots || [], lastUsed: frameCounter };
           districtChunkCache.set(mc.ck, rec);
           activeRecs.push(rec);
           builtNow++;
@@ -9484,6 +9752,9 @@
       }
       for (const [, rec] of districtChunkCache) {
         if (rec.lastUsed !== frameCounter) rec.group.visible = false;
+      }
+      if (Z.WebAAACulture && Z.WebAAACulture.updateStreetCultureAnimations) {
+        Z.WebAAACulture.updateStreetCultureAnimations(activeRecs, timeMs);
       }
       perfStats.activeChunks = activeRecs.length;
       perfStats.cachedChunks = districtChunkCache.size;
@@ -10327,6 +10598,15 @@
     unprojectScreenToGround,
     getAimRay3D,
     renderFrame,
+    getActiveFestivalSpots: () => {
+      const out = [];
+      for (const [, rec] of districtChunkCache) {
+        if (rec && rec.group && rec.group.visible && rec.festivalSpots && rec.festivalSpots.length) {
+          for (let i = 0; i < rec.festivalSpots.length; i++) out.push(rec.festivalSpots[i]);
+        }
+      }
+      return out;
+    },
     getCameraState: () => camState
   };
 })();

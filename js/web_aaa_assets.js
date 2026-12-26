@@ -186,18 +186,48 @@
   function normalizeTemplate(rawScene, opts = {}) {
     const T = window.THREE;
     const holder = new T.Group();
+    if (opts.hideMatNames && opts.hideMatNames.length) {
+      const ban = opts.hideMatNames.map((s) => String(s).toLowerCase());
+      const toRemove = [];
+      rawScene.traverse((obj) => {
+        if (obj.isMesh && obj.material) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          if (mats.some((m) => m && ban.includes(String(m.name || "").toLowerCase()))) {
+            toRemove.push(obj);
+          }
+        }
+      });
+      for (const rm of toRemove) {
+        if (rm.parent) rm.parent.remove(rm);
+      }
+    }
+    if (opts.rotX) rawScene.rotation.x = opts.rotX;
     if (opts.rotY) rawScene.rotation.y = opts.rotY;
+    if (opts.rotZ) rawScene.rotation.z = opts.rotZ;
     rawScene.updateMatrixWorld(true);
-    const box = new T.Box3().setFromObject(rawScene);
+    let box = new T.Box3().setFromObject(rawScene);
     const size = new T.Vector3();
-    const center = new T.Vector3();
     box.getSize(size);
-    box.getCenter(center);
+
+    // Auto-align long horizontal axis along +X (ideal for downloaded cars, vans, buses, trams, and airplanes!)
+    if (opts.alignLongAxisX && size.z > size.x * 1.08) {
+      rawScene.rotation.y += (opts.longAxisRotSign || 1) * Math.PI * 0.5;
+      rawScene.updateMatrixWorld(true);
+      box = new T.Box3().setFromObject(rawScene);
+      box.getSize(size);
+    }
 
     let sc = 1.0;
     if (opts.targetLengthX && size.x > 0.001) sc = opts.targetLengthX / size.x;
     else if (opts.targetHeightY && size.y > 0.001) sc = opts.targetHeightY / size.y;
     else if (opts.targetWidthX && size.x > 0.001) sc = opts.targetWidthX / size.x;
+    else if (opts.targetMaxSpanXZ && Math.max(size.x, size.z) > 0.001) sc = opts.targetMaxSpanXZ / Math.max(size.x, size.z);
+    if (opts.maxHeightY && size.y * sc > opts.maxHeightY && size.y > 0.001) {
+      sc = opts.maxHeightY / size.y;
+    }
+    if (opts.maxSpanXZ && Math.max(size.x, size.z) * sc > opts.maxSpanXZ && Math.max(size.x, size.z) > 0.001) {
+      sc = opts.maxSpanXZ / Math.max(size.x, size.z);
+    }
 
     const sx = opts.scaleX ? opts.scaleX * sc : sc;
     const sy = opts.scaleY ? opts.scaleY * sc : sc;
@@ -217,11 +247,13 @@
       if (obj.isMesh) {
         obj.castShadow = opts.castShadow !== false;
         obj.receiveShadow = true;
-        if (obj.material) {
+        if (opts.overrideMaterial) {
+          obj.material = opts.overrideMaterial;
+        } else if (obj.material) {
           const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
           for (const m of mats) {
             if (m && typeof m.envMapIntensity === "number") {
-              m.envMapIntensity = opts.envMapIntensity ?? 1.25;
+              m.envMapIntensity = opts.envMapIntensity ?? 1.15;
             }
           }
         }
@@ -338,6 +370,22 @@
           const norm = normalizeTemplate(root, { rotY: -Math.PI * 0.5, targetHeightY: 42, envMapIntensity: 1.15 });
           return { scene: norm, animations: gltf.animations || [] };
         }
+      },
+      {
+        key: "suv_gclass",
+        url: "assets/models/real/suv_gclass.glb",
+        onLoad: (gltf) => {
+          const norm = normalizeTemplate(gltf.scene, { alignLongAxisX: true, targetLengthX: 94, maxHeightY: 44, envMapIntensity: 1.25 });
+          return { scene: norm, animations: [] };
+        }
+      },
+      {
+        key: "sedan_bmw",
+        url: "assets/models/real/sedan_bmw.glb",
+        onLoad: (gltf) => {
+          const norm = normalizeTemplate(gltf.scene, { alignLongAxisX: true, targetLengthX: 92, maxHeightY: 36, envMapIntensity: 1.25 });
+          return { scene: norm, animations: [] };
+        }
       }
     ];
 
@@ -404,6 +452,147 @@
     hdriReadyCallbacks.push(cb);
   }
 
+  // =========================================================================
+  // 4. ON-DEMAND LAZY CC-BY / CC0 REAL .GLB LOADER (Statues, Landmarks, Planes, Transit)
+  // Zero startup bloat: each asset streams ONLY when its city, plaza, or airport appears!
+  // =========================================================================
+  const lazyCallbacks = {};
+  let sharedLazyLoader = null;
+
+  const LAZY_MODEL_SPECS = {
+    // Statues & Heritage Props
+    statue_diane:    { url: "assets/models/real/statue_diane.glb",    norm: { targetHeightY: 34, envMapIntensity: 0.85 } },
+    statue_apollo:   { url: "assets/models/real/statue_apollo.glb",   norm: { targetHeightY: 38, envMapIntensity: 0.95 } },
+    stone_lion:      { url: "assets/models/real/stone_lion.glb",      norm: { targetHeightY: 16, envMapIntensity: 0.80 } },
+    zurich_fountain: { url: "assets/models/real/zurich_fountain.glb", norm: { targetHeightY: 32, maxSpanXZ: 54, envMapIntensity: 0.90 } },
+    // Global Monumental Landmarks (Europe, Americas, Asia, Oceania, Middle East)
+    eiffel_tower:    { url: "assets/models/real/eiffel_tower.glb",    norm: { targetHeightY: 410, maxSpanXZ: 190, envMapIntensity: 1.25 } },
+    arc_triomphe:    { url: "assets/models/real/arc_triomphe.glb",    norm: { targetHeightY: 165, maxSpanXZ: 220, envMapIntensity: 0.90 } },
+    notre_dame:      { url: "assets/models/real/notre_dame.glb",      norm: { targetMaxSpanXZ: 235, maxHeightY: 205, envMapIntensity: 0.95 } },
+    louvre_pyramid:  { url: "assets/models/real/louvre_pyramid.glb",  norm: { targetMaxSpanXZ: 126, maxHeightY: 88, envMapIntensity: 1.45 } },
+    big_ben:         { url: "assets/models/real/big_ben.glb",         norm: { targetHeightY: 360, maxSpanXZ: 90, envMapIntensity: 1.00 } },
+    london_eye:      { url: "assets/models/real/london_eye.glb",      norm: { targetHeightY: 255, maxSpanXZ: 255, envMapIntensity: 1.20 } },
+    brandenburg:     { url: "assets/models/real/brandenburg.glb",     norm: { targetHeightY: 130, maxSpanXZ: 250, envMapIntensity: 0.95 } },
+    colosseum:       { url: "assets/models/real/colosseum.glb",       norm: { targetMaxSpanXZ: 215, maxHeightY: 112, envMapIntensity: 0.90 } },
+    pantheon_rome:   { url: "assets/models/real/pantheon_rome.glb",   norm: { targetMaxSpanXZ: 215, maxHeightY: 155, envMapIntensity: 0.90 } },
+    trevi_fountain:  { url: "assets/models/real/trevi_fountain.glb",  norm: { targetMaxSpanXZ: 185, maxHeightY: 105, envMapIntensity: 0.95 } },
+    swiss_chalet:    { url: "assets/models/real/swiss_chalet.glb",    norm: { targetMaxSpanXZ: 195, maxHeightY: 135, envMapIntensity: 0.90 } },
+    statue_liberty:  { url: "assets/models/real/statue_liberty.glb",  norm: { targetHeightY: 265, maxSpanXZ: 140, envMapIntensity: 0.95 } },
+    chrysler_bldg:   { url: "assets/models/real/chrysler_bldg.glb",   norm: { targetHeightY: 440, maxSpanXZ: 185, envMapIntensity: 1.25 } },
+    empire_state:    { url: "assets/models/real/empire_state.glb",    norm: { targetHeightY: 480, maxSpanXZ: 175, envMapIntensity: 1.05 } },
+    one_wtc:         { url: "assets/models/real/one_wtc.glb",         norm: { targetHeightY: 560, maxSpanXZ: 155, envMapIntensity: 1.35 } },
+    golden_gate:     { url: "assets/models/real/golden_gate.glb",     norm: { alignLongAxisX: true, targetLengthX: 330, maxHeightY: 220, envMapIntensity: 1.10 } },
+    cn_tower:        { url: "assets/models/real/cn_tower.glb",        norm: { targetHeightY: 430, maxSpanXZ: 120, envMapIntensity: 1.15 } },
+    shanghai_tower:  { url: "assets/models/real/shanghai_tower.glb",  norm: { targetHeightY: 510, maxSpanXZ: 155, envMapIntensity: 1.35 } },
+    shanghai_pearl:  { url: "assets/models/real/shanghai_pearl.glb",  norm: { targetHeightY: 425, maxSpanXZ: 165, envMapIntensity: 1.25 } },
+    temple_heaven:   { url: "assets/models/real/temple_heaven.glb",   norm: { targetMaxSpanXZ: 220, maxHeightY: 165, envMapIntensity: 0.95 } },
+    chinese_pagoda:  { url: "assets/models/real/great_wall.glb",      norm: { targetMaxSpanXZ: 195, maxHeightY: 195, envMapIntensity: 0.95 } },
+    osaka_castle:    { url: "assets/models/real/osaka_castle.glb",    norm: { targetMaxSpanXZ: 215, maxHeightY: 215, envMapIntensity: 0.95 } },
+    japanese_palace: { url: "assets/models/real/medieval_castle.glb", norm: { targetMaxSpanXZ: 215, maxHeightY: 145, envMapIntensity: 0.95 } },
+    torii_gate:      { url: "assets/models/real/torii_gate.glb",      norm: { targetHeightY: 94, maxSpanXZ: 132, envMapIntensity: 0.95 } },
+    sydney_opera:    { url: "assets/models/real/sydney_opera.glb",    norm: { hideMatNames: ["water", "material_9", "material_0"], targetMaxSpanXZ: 270, maxHeightY: 145, envMapIntensity: 1.25 } },
+    burj_khalifa:    { url: "assets/models/real/burj_khalifa.glb",    norm: { targetHeightY: 530, maxSpanXZ: 155, envMapIntensity: 1.35 } },
+    // Vehicles, Aircraft, Transit, Ferries & Helicopters
+    airliner:        { url: "assets/models/real/airliner.glb",        norm: { alignLongAxisX: true, targetLengthX: 212, envMapIntensity: 1.35 } },
+    helicopter:      { url: "assets/models/real/helicopter.glb",      norm: { rotY: Math.PI, targetLengthX: 78, maxHeightY: 28, envMapIntensity: 1.25 } },
+    ferry_boat:      { url: "assets/models/real/ferry_boat.glb",      norm: { alignLongAxisX: true, targetLengthX: 66, maxHeightY: 26, envMapIntensity: 1.15 } },
+    porsche_911:     { url: "assets/models/real/porsche_911.glb",     norm: { alignLongAxisX: true, targetLengthX: 92, maxHeightY: 34, envMapIntensity: 1.35 } },
+    modern_sedan:    { url: "assets/models/real/modern_sedan.glb",    norm: { alignLongAxisX: true, targetLengthX: 92, maxHeightY: 35, envMapIntensity: 1.35 } },
+    nyc_taxi:        { url: "assets/models/real/nyc_taxi.glb",        norm: { alignLongAxisX: true, targetLengthX: 94, maxHeightY: 36, envMapIntensity: 1.25 } },
+    van_sprinter:    { url: "assets/models/real/van_sprinter.glb",    norm: { alignLongAxisX: true, targetLengthX: 102, maxHeightY: 46, envMapIntensity: 1.15 } },
+    london_bus:      { url: "assets/models/real/london_bus.glb",      norm: { alignLongAxisX: true, targetLengthX: 162, maxHeightY: 84, envMapIntensity: 1.15 } },
+    city_bus:        { url: "assets/models/real/city_bus.glb",        norm: { alignLongAxisX: true, targetLengthX: 162, maxHeightY: 64, envMapIntensity: 1.15 } },
+    euro_tram:       { url: "assets/models/real/euro_tram.glb",       norm: { alignLongAxisX: true, targetLengthX: 144, maxHeightY: 72, envMapIntensity: 1.15 } },
+    highspeed_train: { url: "assets/models/real/highspeed_train.glb", norm: { alignLongAxisX: true, targetLengthX: 460, maxHeightY: 62, envMapIntensity: 1.30 } },
+    bicycle:         { url: "assets/models/real/bicycle.glb",         norm: { alignLongAxisX: true, targetLengthX: 30, maxHeightY: 20, envMapIntensity: 1.15 } }
+  };
+
+  function requestModel(key, onReady) {
+    if (isFileProtocol) return null;
+    if (modelTemplates[key]) {
+      if (onReady) { try { onReady(modelTemplates[key]); } catch (_) {} }
+      return modelTemplates[key];
+    }
+    const spec = LAZY_MODEL_SPECS[key];
+    if (!spec) return null;
+    if (!lazyCallbacks[key]) lazyCallbacks[key] = [];
+    if (onReady) lazyCallbacks[key].push(onReady);
+    if (modelPending[key]) return null;
+    if (!sharedLazyLoader) sharedLazyLoader = createGLTFLoader();
+    if (!sharedLazyLoader) return null;
+
+    modelPending[key] = true;
+    sharedLazyLoader.load(
+      spec.url,
+      (gltf) => {
+        try {
+          const norm = normalizeTemplate(gltf.scene, spec.norm || {});
+          modelTemplates[key] = { scene: norm, animations: gltf.animations || [] };
+        } catch (e) {
+          console.warn("[WebAAAAssets] Lazy model normalize error:", key, e);
+        }
+        delete modelPending[key];
+        const cbs = lazyCallbacks[key] || [];
+        delete lazyCallbacks[key];
+        if (modelTemplates[key]) {
+          for (let i = 0; i < cbs.length; i++) {
+            try { cbs[i](modelTemplates[key]); } catch (_) {}
+          }
+        }
+      },
+      undefined,
+      (err) => {
+        console.warn("[WebAAAAssets] Lazy model load failed:", key, err);
+        delete modelPending[key];
+        delete lazyCallbacks[key];
+      }
+    );
+    return null;
+  }
+
+  // Zero-pop attachment helper: mounts real .glb immediately if cached, or swaps out `fallbackGrp` seamlessly the instant it arrives!
+  function attachLazyModel(parent, key, opts = {}) {
+    const T = window.THREE;
+    if (!T || !parent) return null;
+    const holder = new T.Group();
+    holder.userData._skipChunkOptimize = true;
+    if (opts.fallbackGrp) opts.fallbackGrp.userData._skipChunkOptimize = true;
+    holder.position.set(opts.x || 0, opts.y || 0, opts.z || 0);
+    if (opts.rotY) holder.rotation.y = opts.rotY;
+    if (opts.rotX) holder.rotation.x = opts.rotX;
+    if (opts.rotZ) holder.rotation.z = opts.rotZ;
+    parent.add(holder);
+
+    const mount = (tpl) => {
+      if (!tpl || !tpl.scene) return;
+      const clone = tpl.scene.clone(true);
+      const sc = typeof opts.scale === "number" ? opts.scale : 1.0;
+      if (sc !== 1.0 || opts.scaleX || opts.scaleY || opts.scaleZ) {
+        clone.scale.set(opts.scaleX || sc, opts.scaleY || sc, opts.scaleZ || sc);
+      }
+      if (opts.overrideMat) {
+        clone.traverse((o) => { if (o.isMesh) o.material = opts.overrideMat; });
+      }
+      if (opts.tintColor) {
+        const tint = new T.Color(opts.tintColor);
+        clone.traverse((o) => {
+          if (o.isMesh && o.material && o.material.color) {
+            o.material = o.material.clone();
+            o.material.color.lerp(tint, opts.tintStrength ?? 0.55);
+          }
+        });
+      }
+      holder.add(clone);
+      if (opts.fallbackGrp) opts.fallbackGrp.visible = false;
+      if (opts.onAttached) { try { opts.onAttached(clone, holder); } catch (_) {} }
+    };
+
+    const existing = modelTemplates[key];
+    if (existing) mount(existing);
+    else requestModel(key, mount);
+    return holder;
+  }
+
   function getModelTemplate(key) {
     return modelTemplates[key] || null;
   }
@@ -428,6 +617,8 @@
     getTiledTileCanvas,
     loadHDRI,
     getModelTemplate,
+    requestModel,
+    attachLazyModel,
     onTexturesReady,
     onModelsReady,
     onHDRIReady,

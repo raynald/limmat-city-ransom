@@ -11,6 +11,8 @@
       this.stepIndex = 0;
       this.timer = null;
       this.noiseBuffer = null;
+      this.trackStepBookmarks = new Map();
+      this.composedCache = new Map();
     }
 
     ensureContext() {
@@ -1454,6 +1456,9 @@
     }
 
     stopMusic() {
+      if (this.currentTrack) {
+        this.trackStepBookmarks.set(this.currentTrack, this.stepIndex);
+      }
       if (this.timer) {
         clearInterval(this.timer);
         this.timer = null;
@@ -1537,7 +1542,41 @@
         return;
       }
 
-      if (style === "strings" || style === "flute") {
+      if (style === "strings" || style === "flute" || style === "pad" || style === "marimba") {
+        if (style === "marimba") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(vol * 1.05, now + 0.005);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + dur * 0.78);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur * 0.82 + 0.02);
+          return;
+        }
+        if (style === "pad") {
+          filter = this.ctx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(1100, now);
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+          const osc2 = this.ctx.createOscillator();
+          osc2.type = "sine";
+          osc2.frequency.setValueAtTime(freq * 1.003, now);
+          gain.gain.setValueAtTime(0.0008, now);
+          gain.gain.linearRampToValueAtTime(vol * 0.72, now + 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.0006, now + dur * 1.65);
+          osc.connect(filter);
+          osc2.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc2.start(now);
+          osc.stop(now + dur * 1.7 + 0.03);
+          osc2.stop(now + dur * 1.7 + 0.03);
+          return;
+        }
         osc.type = style === "flute" ? "sine" : "triangle";
         osc.frequency.setValueAtTime(freq, now);
         gain.gain.setValueAtTime(0.001, now);
@@ -1686,7 +1725,8 @@
       if (!this.ensureContext()) return;
 
       this.currentTrack = resolvedTrack;
-      this.stepIndex = 0;
+      // Seamlessly resume right where you left off when returning from a shop or transit ride!
+      this.stepIndex = forceRestart ? 0 : (this.trackStepBookmarks.get(resolvedTrack) || 0);
 
       const tracks = {
         // === 1. SHANGHAI & BEIJING: LUSH MANDOPOP / C-POP (华语流行 — Pentatonic C-Pop Ballad-Groove: I–V–vi–iii–IV–I–ii–V!) ===
@@ -2644,58 +2684,563 @@
       const song = tracks[resolvedTrack] || tracks.ch_swiss_folk;
       if (!song) return;
 
+      // === TRUE 3-TO-4 MINUTE MULTI-MOVEMENT SOUNDTRACK COMPOSER (12 DISTINCT MOVEMENTS, ~180-245 SECONDS BEFORE REPEATING!) ===
+      // Composes genuinely fresh melodies, new chord progressions, walking basslines, rhythmic dances,
+      // calm drumless scenic interludes, key-shifted bridges, and instrumental solos — all 100% locked
+      // to each city track's exact cultural scale and tonic!
+      let arr = this.composedCache.get(resolvedTrack);
+      if (!arr) {
+        const baseLeadStyle =
+          song.leadStyle ||
+          (resolvedTrack === "shop" || resolvedTrack === "holiday_shop" || resolvedTrack === "transit"
+            ? "epiano"
+            : "square");
+        const baseArpStyle = song.arpStyle || "epiano";
+        const baseLen = Math.max(16, song.lead.length);
+        const barLen =
+          song.groove === "waltz" || song.groove === "jig" || (baseLen % 6 === 0 && baseLen % 8 !== 0)
+            ? 6
+            : 8;
+
+        // 1. Extract the track's authentic tonic root (from bass mode) & 1-octave pitch-class scale
+        const bassFreqs = (song.bass || []).filter((f) => f > 55 && f < 320);
+        const bassHist = new Map();
+        for (const bf of bassFreqs) {
+          const bk = Math.round(bf / 4) * 4;
+          bassHist.set(bk, (bassHist.get(bk) || 0) + 1);
+        }
+        let tonicBass = bassFreqs[0] || 131;
+        let bestCnt = -1;
+        for (const [bk, cnt] of bassHist) {
+          if (cnt > bestCnt) {
+            bestCnt = cnt;
+            tonicBass = bk;
+          }
+        }
+        while (tonicBass < 82) tonicBass *= 2;
+        while (tonicBass > 196) tonicBass *= 0.5;
+        const tonicMid = tonicBass * 2; // ~164..392Hz base melody octave
+
+        // Collect all unique pitch classes folded into [tonicMid, tonicMid * 2)
+        const folded = [tonicMid];
+        for (const list of [song.lead, song.arp, song.bass]) {
+          if (!Array.isArray(list)) continue;
+          for (let k = 0; k < list.length; k++) {
+            let f = list[k];
+            if (!f || f <= 50) continue;
+            while (f < tonicMid * 0.985) f *= 2;
+            while (f >= tonicMid * 1.97) f *= 0.5;
+            folded.push(f);
+          }
+        }
+        folded.sort((a, b) => a - b);
+        const pitchClasses = [];
+        for (let k = 0; k < folded.length; k++) {
+          if (!pitchClasses.length || folded[k] / pitchClasses[pitchClasses.length - 1] > 1.045) {
+            pitchClasses.push(folded[k]);
+          }
+        }
+        // Guarantee at least a lush 5-note cultural scale if a minimalist track had very few notes
+        if (pitchClasses.length < 5) {
+          for (const ratio of [1.1225, 1.2599, 1.4983, 1.6818]) {
+            const nf = tonicMid * ratio;
+            if (!pitchClasses.some((p) => Math.abs(p / nf - 1) < 0.045)) pitchClasses.push(nf);
+          }
+          pitchClasses.sort((a, b) => a - b);
+        }
+        const scaleSize = pitchClasses.length;
+        // Build continuous 3-octave scale ladder (degree 0 = tonicMid)
+        const noteAtDeg = (deg) => {
+          const oct = Math.floor(deg / scaleSize);
+          const idx = ((deg % scaleSize) + scaleSize) % scaleSize;
+          let f = pitchClasses[idx] * Math.pow(2, oct);
+          while (f < 210) f *= 2;
+          while (f > 1120) f *= 0.5;
+          return Math.round(f);
+        };
+        const bassAtDeg = (deg) => {
+          const oct = Math.floor(deg / scaleSize);
+          const idx = ((deg % scaleSize) + scaleSize) % scaleSize;
+          let f = pitchClasses[idx] * Math.pow(2, oct - 1);
+          while (f < 78) f *= 2;
+          while (f > 215) f *= 0.5;
+          return Math.round(f);
+        };
+        // Scale-degree chord mapping (works cleanly for 5-note pentatonic, 6-note hexatonic, and 7-note heptatonic scales!)
+        const chordRootDeg = (roman) => {
+          if (scaleSize <= 5) {
+            const pMap = { 0: 0, 1: 1, 2: 2, 3: 2, 4: 3, 5: 4, 6: 4 };
+            return pMap[roman] ?? 0;
+          }
+          if (scaleSize === 6) {
+            const hMap = { 0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 5 };
+            return hMap[roman] ?? 0;
+          }
+          return roman % scaleSize;
+        };
+        const thirdOff = scaleSize <= 5 ? 1 : 2;
+        const fifthOff = scaleSize <= 5 ? 3 : 4;
+
+        // Deterministic PRNG seeded by track name so every city gets its own unique, memorable 3-minute symphony!
+        let seed = 2166136261;
+        for (let k = 0; k < resolvedTrack.length; k++) {
+          seed = Math.imul(seed ^ resolvedTrack.charCodeAt(k), 16777619) >>> 0;
+        }
+        const rand = () => {
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          return seed / 4294967296;
+        };
+
+        // Complementary cultural solo/counter-voice palette per track
+        const soloPalette = {
+          guzheng: ["flute", "epiano", "strings", "marimba"],
+          epiano: ["flute", "guitar", "strings", "marimba"],
+          accordion: ["flute", "mandolin", "strings", "guitar"],
+          guitar: ["flute", "mandolin", "epiano", "strings"],
+          oud: ["flute", "strings", "guzheng", "marimba"],
+          mandolin: ["accordion", "flute", "guitar", "strings"],
+          strings: ["flute", "epiano", "guitar", "marimba"],
+          flute: ["epiano", "strings", "guitar", "marimba"],
+          synth: ["epiano", "flute", "strings", "marimba"],
+          jazz_brass: ["epiano", "flute", "guitar", "strings"],
+          square: ["epiano", "flute", "strings", "marimba"]
+        };
+        const altVoices = soloPalette[baseLeadStyle] || ["flute", "epiano", "strings", "marimba"];
+
+        // Compositional arrays (12 distinct movements × 16 bars = 192 bars = 1,152..1,536 steps = ~3.0-4.1 MINUTES!)
+        const leadArr = [];
+        const harmArr = [];
+        const arpArr = [];
+        const bassArr = [];
+        const lStyleArr = [];
+        const aStyleArr = [];
+        const drumArr = [];
+        const durMultArr = [];
+        const fillArr = [];
+
+        // Helper: Append an Original-Theme Movement (bars of original motif + optional harmony / intro / cadence)
+        const appendThemeMovement = (mode) => {
+          const bars = 16;
+          const totalS = bars * barLen;
+          for (let s = 0; s < totalS; s++) {
+            const bar = Math.floor(s / barLen);
+            const bStep = s % barLen;
+            const origI = s % baseLen;
+            let lNote = song.lead[origI] || 0;
+            let aNote = song.arp ? (song.arp[origI % song.arp.length] || 0) : 0;
+            let bNote = song.bass ? (song.bass[origI % song.bass.length] || 0) : 0;
+            let hNote = 0;
+            let lSty = baseLeadStyle;
+            let aSty = baseArpStyle;
+            let dScale = 1.0;
+            let dMult = 0.94;
+            let isFill = bar === bars - 1 && bStep >= barLen - 4;
+
+            if (mode === "opening") {
+              // Bars 0-3: Warm atmospheric intro preview (soft arpeggio + bass, gentle flute echo of theme!)
+              // Bars 4-11: Full authentic recognizable city theme!
+              // Bars 12-15: Graceful harmonic answer preparing for Brand-New Verse B!
+              if (bar < 4) {
+                lSty = altVoices[0];
+                if (bStep % 2 === 1) lNote = 0;
+                dScale = bar < 2 ? 0.0 : 0.45;
+                dMult = 1.25;
+                if (!aNote && bNote > 0) aNote = bNote * 2;
+              } else if (bar >= 12) {
+                if (lNote > 0 && bStep % 4 === 0) hNote = Math.round(lNote * 0.75);
+                dScale = 0.88;
+              }
+            } else if (mode === "harmonized") {
+              // Rich string counter-harmony + sparkling octave lift on second half
+              if (lNote > 0 && bStep % 2 === 0) {
+                hNote = noteAtDeg(scaleSize + thirdOff);
+                // Lock harmony cleanly a 3rd/5th below or above lead note
+                const approxDeg = Math.round(Math.log2(Math.max(1, lNote / tonicMid)) * scaleSize);
+                hNote = noteAtDeg(approxDeg + (bar >= 8 ? fifthOff : thirdOff));
+              }
+              if (bar >= 8 && bar < 12) lSty = altVoices[1];
+              dScale = 1.02;
+            } else if (mode === "climax") {
+              // Full dual-voice chorus energy
+              if (lNote > 0 && (bStep === 0 || bStep === Math.floor(barLen * 0.5))) {
+                const approxDeg = Math.round(Math.log2(Math.max(1, lNote / tonicMid)) * scaleSize);
+                hNote = noteAtDeg(approxDeg + fifthOff);
+              }
+              if (!aNote && lNote > 0 && bStep % 2 === 1) aNote = Math.round(lNote * 0.5);
+              dScale = 1.12;
+            } else {
+              // Finale & warm cadence turnaround back to Movement 0
+              if (bar >= 12) {
+                if (bar === 15 && bStep >= barLen - 2) {
+                  lNote = bStep === barLen - 2 ? noteAtDeg(scaleSize) : 0;
+                  bNote = bStep === barLen - 2 ? bassAtDeg(0) : 0;
+                }
+                dScale = bar >= 14 ? 0.55 : 0.92;
+              }
+            }
+            leadArr.push(lNote);
+            harmArr.push(hNote);
+            arpArr.push(aNote);
+            bassArr.push(bNote);
+            lStyleArr.push(lSty);
+            aStyleArr.push(aSty);
+            drumArr.push(dScale);
+            durMultArr.push(dMult);
+            fillArr.push(isFill ? 1 : 0);
+          }
+        };
+
+        // Helper: Compose a 100% BRAND-NEW 16-bar Movement with fresh chord progression, voice-led singing melody,
+        // custom rhythmic contour, walking/half-time bass, and bespoke arpeggios!
+        const appendComposedMovement = (cfg) => {
+          const bars = 16;
+          const prog = cfg.chords; // 8-bar progression repeated with a fresh B-ending on bars 8-15!
+          // Generate a sticky, repeatable 4-bar rhythmic motif + varied answering 4-bar motif (A-A'-B-C phrase structure!)
+          const rPatA = [];
+          const rPatB = [];
+          for (let k = 0; k < barLen; k++) {
+            if (cfg.styleKind === "lyrical") {
+              rPatA.push(k === 0 || k === 2 || k === 3 || k === 5 ? 1 : (k === barLen - 1 && rand() < 0.45 ? 1 : 0));
+              rPatB.push(k === 0 || k === 1 || k === 4 || k === 6 ? 1 : 0);
+            } else if (cfg.styleKind === "dance") {
+              rPatA.push(k === 0 || k === 2 || k === 3 || k === 4 || k === 6 ? 1 : (rand() < 0.35 ? 1 : 0));
+              rPatB.push(k === 0 || k === 1 || k === 3 || k === 5 || k === 6 ? 1 : 0);
+            } else if (cfg.styleKind === "calm") {
+              rPatA.push(k === 0 || k === Math.floor(barLen * 0.5) ? 1 : (k === barLen - 2 && rand() < 0.4 ? 1 : 0));
+              rPatB.push(k === 0 || k === 3 ? 1 : 0);
+            } else if (cfg.styleKind === "solo") {
+              rPatA.push(k !== barLen - 1 ? (rand() < 0.78 ? 1 : 0) : 0);
+              rPatB.push(k === 0 || k === 2 || k === 4 || k === 5 ? 1 : 0);
+            } else {
+              // lounge / bridge
+              rPatA.push(k === 0 || k === 3 || k === 5 ? 1 : (k === 6 && rand() < 0.5 ? 1 : 0));
+              rPatB.push(k === 0 || k === 2 || k === 4 ? 1 : 0);
+            }
+          }
+
+          // Smooth voice-leading melodic state (moves predominantly stepwise by 1-2 degrees, lands on chord tones on downbeats!)
+          const baseReg = cfg.registerShift || 0;
+          let curDeg = chordRootDeg(prog[0]) + scaleSize + baseReg;
+          // Remember bars 0-3 melodic contour so bars 8-11 echo it like a real catchy chorus/verse!
+          const hookDegrees = [];
+
+          for (let bar = 0; bar < bars; bar++) {
+            const roman = prog[bar % prog.length];
+            const rootD = chordRootDeg(roman);
+            const chordTones = [rootD, rootD + thirdOff, rootD + fifthOff, rootD + scaleSize];
+            const isPhraseEnd = bar % 4 === 3;
+            const isSecondHalf = bar >= 8;
+            const rPat = (bar % 4 === 2) ? rPatB : rPatA;
+
+            for (let bStep = 0; bStep < barLen; bStep++) {
+              const globalStepInHalf = (bar % 8) * barLen + bStep;
+              let lNote = 0;
+              let hNote = 0;
+              let aNote = 0;
+              let bNote = 0;
+
+              // 1. Melody Line with authentic A-B-A'-C songwriting memory + smooth voice leading!
+              const leaveBreath = isPhraseEnd && bStep >= barLen - 2;
+              if (!leaveBreath && rPat[bStep]) {
+                if (bar >= 8 && bar < 12 && hookDegrees[globalStepInHalf] !== undefined) {
+                  // Echo first 4 bars' catchy phrase in bars 8-11 with subtle upper lift!
+                  curDeg = hookDegrees[globalStepInHalf] + (cfg.echoLift || 0);
+                } else {
+                  if (bStep === 0 || bStep === Math.floor(barLen * 0.5)) {
+                    // Land smoothly on the nearest chord tone!
+                    let bestT = curDeg;
+                    let bestDist = 99;
+                    for (const ct of chordTones) {
+                      for (const oct of [0, scaleSize, scaleSize * 2]) {
+                        const cand = ct + oct + baseReg;
+                        const d = Math.abs(cand - curDeg);
+                        if (d < bestDist && cand >= 2 && cand <= scaleSize * 2 + 3) {
+                          bestDist = d;
+                          bestT = cand;
+                        }
+                      }
+                    }
+                    // Gentle directional arch (rise in bars 0-5, resolve down in bars 6-7)
+                    const archPush = (bar % 8 < 5) ? 1 : -1;
+                    curDeg = bestT + (bestDist === 0 && rand() < 0.5 ? archPush * thirdOff : 0);
+                  } else {
+                    // Graceful stepwise motion (-2..+2 degrees)
+                    const stepChoices = (bar % 8 < 5) ? [-1, 1, 1, 2, -1] : [-2, -1, -1, 1, 0];
+                    curDeg += stepChoices[Math.floor(rand() * stepChoices.length)];
+                  }
+                  curDeg = Math.max(1, Math.min(scaleSize * 2 + 2, curDeg));
+                  if (bar < 4) hookDegrees[globalStepInHalf] = curDeg;
+                }
+                lNote = noteAtDeg(curDeg);
+
+                // Lush harmony pad / counter-voice on downbeats
+                if (cfg.hasHarmony && bStep === 0) {
+                  hNote = noteAtDeg(rootD + thirdOff + scaleSize);
+                } else if (cfg.styleKind === "bridge" && bStep === 0) {
+                  hNote = noteAtDeg(rootD + fifthOff + scaleSize);
+                }
+              } else if (cfg.styleKind === "calm" && bStep === 0) {
+                // Soft warm pad chord root on bar start even during rests
+                hNote = noteAtDeg(rootD + scaleSize);
+              }
+
+              // 2. Arpeggio / Chording Accompaniment (tailored per movement!)
+              if (cfg.styleKind === "calm") {
+                const arpSeq = [0, thirdOff, fifthOff, scaleSize, fifthOff, thirdOff, scaleSize + thirdOff, fifthOff];
+                if (bStep % 2 === 0 || bar >= 8) {
+                  aNote = noteAtDeg(rootD + arpSeq[bStep % arpSeq.length]);
+                }
+              } else if (cfg.styleKind === "dance" || cfg.styleKind === "solo") {
+                const arpSeq = [0, fifthOff, thirdOff, scaleSize, 0, thirdOff, fifthOff, thirdOff];
+                if (bStep % 2 === 1 || bStep === 0) {
+                  aNote = noteAtDeg(rootD + arpSeq[bStep % arpSeq.length]);
+                }
+              } else {
+                const arpSeq = [0, thirdOff, fifthOff, thirdOff, scaleSize, fifthOff, thirdOff, 0];
+                if (bStep % 2 === 0) {
+                  aNote = noteAtDeg(rootD + arpSeq[bStep % arpSeq.length]);
+                }
+              }
+
+              // 3. Bassline Pattern (Walking Bass vs Half-Time Sustained Root vs Bouncy Polka/Pop Bass!)
+              if (cfg.bassStyle === "halftime") {
+                if (bStep === 0) bNote = bassAtDeg(rootD);
+                else if (bStep === Math.floor(barLen * 0.5) && isSecondHalf) bNote = bassAtDeg(rootD + fifthOff);
+              } else if (cfg.bassStyle === "walking") {
+                if (bStep === 0) bNote = bassAtDeg(rootD);
+                else if (bStep === 2) bNote = bassAtDeg(rootD + thirdOff);
+                else if (bStep === 4) bNote = bassAtDeg(rootD + fifthOff);
+                else if (bStep === barLen - 2) bNote = bassAtDeg(rootD + fifthOff - 1);
+              } else {
+                if (bStep === 0) bNote = bassAtDeg(rootD);
+                else if (bStep === Math.floor(barLen * 0.5)) bNote = bassAtDeg(rootD + fifthOff);
+                else if (barLen === 8 && bStep === 6) bNote = bassAtDeg(rootD + thirdOff);
+              }
+
+              // 4. Dynamic Percussion Shaping (true drumless breathers + crescendo builds!)
+              let dScale = cfg.drumScale;
+              if (cfg.styleKind === "calm") {
+                dScale = bar < 10 ? 0.0 : (bar < 14 ? 0.35 : 0.65);
+              } else if (cfg.styleKind === "bridge") {
+                dScale = bar < 4 ? 0.48 : (bar < 12 ? 0.85 : 1.08);
+              }
+              const isFill = (bar === 7 || bar === 15) && bStep >= barLen - 4 && dScale > 0.2;
+
+              leadArr.push(lNote);
+              harmArr.push(hNote);
+              arpArr.push(aNote);
+              bassArr.push(bNote);
+              lStyleArr.push(isSecondHalf && cfg.leadStyle2 ? cfg.leadStyle2 : cfg.leadStyle);
+              aStyleArr.push(cfg.arpStyle || baseArpStyle);
+              drumArr.push(dScale);
+              durMultArr.push(cfg.durMult || 1.0);
+              fillArr.push(isFill ? 1 : 0);
+            }
+          }
+        };
+
+        // === ASSEMBLE THE 12-MOVEMENT (~3.0-4.1 MINUTE) FULL SYMPHONIC SONG FORM! ===
+        // M0: Opening Intro + Original City Theme (16 bars)
+        appendThemeMovement("opening");
+        // M1: Brand-New Lyrical Verse B1 (I-V-vi-iii-IV-I-ii-V) (16 bars)
+        appendComposedMovement({
+          styleKind: "lyrical",
+          chords: [0, 4, 5, 2, 3, 0, 1, 4],
+          leadStyle: altVoices[0],
+          leadStyle2: baseLeadStyle,
+          arpStyle: baseArpStyle,
+          bassStyle: "groove",
+          drumScale: 0.84,
+          hasHarmony: true,
+          durMult: 1.12,
+          echoLift: 1
+        });
+        // M2: Upbeat Syncopated Dance / Counter-Theme C1 (IV-V-iii-vi-ii-V-I-V) (16 bars)
+        appendComposedMovement({
+          styleKind: "dance",
+          chords: [3, 4, 2, 5, 1, 4, 0, 4],
+          leadStyle: baseLeadStyle,
+          leadStyle2: altVoices[1],
+          arpStyle: "marimba",
+          bassStyle: "walking",
+          drumScale: 1.02,
+          hasHarmony: false,
+          durMult: 0.86,
+          echoLift: 0
+        });
+        // M3: Harmonized Signature Theme Return A' (16 bars)
+        appendThemeMovement("harmonized");
+        // M4: Calm Atmospheric Drumless Scenic Interlude D1 (vi-IV-I-V) (16 bars)
+        appendComposedMovement({
+          styleKind: "calm",
+          chords: [5, 3, 0, 4, 5, 3, 1, 4],
+          leadStyle: "flute",
+          leadStyle2: "epiano",
+          arpStyle: "epiano",
+          bassStyle: "halftime",
+          drumScale: 0.0,
+          hasHarmony: true,
+          durMult: 1.48,
+          echoLift: 0
+        });
+        // M5: Dramatic Relative-Key Bridge & Build-Up E1 (vi-ii-V-I-IV-ii-V-V) (16 bars)
+        appendComposedMovement({
+          styleKind: "bridge",
+          chords: [5, 1, 4, 0, 3, 1, 4, 4],
+          leadStyle: "strings",
+          leadStyle2: altVoices[1],
+          arpStyle: baseArpStyle,
+          bassStyle: "walking",
+          drumScale: 0.92,
+          hasHarmony: true,
+          durMult: 1.15,
+          registerShift: 1,
+          echoLift: 1
+        });
+        // M6: Virtuoso Cultural Instrumental Solo Showcase F1 (I-IV-V-I-vi-iii-IV-V) (16 bars)
+        appendComposedMovement({
+          styleKind: "solo",
+          chords: [0, 3, 4, 0, 5, 2, 3, 4],
+          leadStyle: baseLeadStyle,
+          leadStyle2: altVoices[0],
+          arpStyle: baseArpStyle,
+          bassStyle: "walking",
+          drumScale: 0.96,
+          hasHarmony: false,
+          durMult: 0.85,
+          registerShift: 1,
+          echoLift: 0
+        });
+        // M7: Smooth Night-Boulevard Urban Lounge Groove G1 (ii-V-I-vi-ii-V-iii-vi) (16 bars)
+        appendComposedMovement({
+          styleKind: "lounge",
+          chords: [1, 4, 0, 5, 1, 4, 2, 5],
+          leadStyle: "epiano",
+          leadStyle2: "marimba",
+          arpStyle: "epiano",
+          bassStyle: "halftime",
+          drumScale: 0.62,
+          hasHarmony: true,
+          durMult: 1.28,
+          registerShift: -1,
+          echoLift: 0
+        });
+        // M8: Grand Chorus Climax Return A2 (16 bars)
+        appendThemeMovement("climax");
+        // M9: High-Register Soaring Lyrical Reprise B2 (I-iii-IV-V-vi-IV-ii-V) (16 bars)
+        appendComposedMovement({
+          styleKind: "lyrical",
+          chords: [0, 2, 3, 4, 5, 3, 1, 4],
+          leadStyle: altVoices[2],
+          leadStyle2: altVoices[0],
+          arpStyle: baseArpStyle,
+          bassStyle: "groove",
+          drumScale: 0.90,
+          hasHarmony: true,
+          durMult: 1.18,
+          registerShift: 2,
+          echoLift: 1
+        });
+        // M10: Sunset Acoustic Reflection D2 (IV-I-vi-V-IV-ii-V-I) (16 bars)
+        appendComposedMovement({
+          styleKind: "calm",
+          chords: [3, 0, 5, 4, 3, 1, 4, 0],
+          leadStyle: altVoices[1],
+          leadStyle2: "flute",
+          arpStyle: baseArpStyle,
+          bassStyle: "halftime",
+          drumScale: 0.0,
+          hasHarmony: true,
+          durMult: 1.45,
+          echoLift: 0
+        });
+        // M11: Warm Resolution Finale & Turnaround (16 bars)
+        appendThemeMovement("finale");
+
+        arr = {
+          len: leadArr.length,
+          barLen,
+          lead: leadArr,
+          harm: harmArr,
+          arp: arpArr,
+          bass: bassArr,
+          lStyle: lStyleArr,
+          aStyle: aStyleArr,
+          drum: drumArr,
+          durMult: durMultArr,
+          fill: fillArr
+        };
+        this.composedCache.set(resolvedTrack, arr);
+      }
+
+      const gr = song.groove || (song.drums ? "rock" : "none");
+      const stepSec = song.tempoMs / 1000;
+
       this.timer = setInterval(() => {
         if (this.muted || !this.ctx) return;
-        const i = this.stepIndex % song.lead.length;
-        const leadNote = song.lead[i];
-        const arpNote = song.arp ? song.arp[i % song.arp.length] : 0;
-        const bassNote = song.bass[i % song.bass.length];
-        const stepSec = song.tempoMs / 1000;
+        const idx = this.stepIndex % arr.len;
+        const i = idx % arr.barLen;
+        const leadNote = arr.lead[idx];
+        const harmNote = arr.harm[idx];
+        const arpNote = arr.arp[idx];
+        const bassNote = arr.bass[idx];
+        const lStyle = arr.lStyle[idx];
+        const aStyle = arr.aStyle[idx];
+        const drumScale = arr.drum[idx];
+        const dMult = arr.durMult[idx];
+        const isFill = arr.fill[idx] === 1;
 
         if (leadNote > 0) {
-          const lStyle = song.leadStyle || (resolvedTrack === "shop" || resolvedTrack === "holiday_shop" || resolvedTrack === "transit" ? "epiano" : "square");
-          const lVol = lStyle === "square" ? 0.028 : lStyle === "accordion" ? 0.036 : 0.046;
-          this.playInstrumentNote(leadNote, stepSec * 0.92, lStyle, lVol);
+          const lVol = lStyle === "square" ? 0.027 : lStyle === "accordion" ? 0.035 : 0.044;
+          this.playInstrumentNote(leadNote, stepSec * dMult, lStyle, lVol);
+        }
+        if (harmNote > 0) {
+          this.playInstrumentNote(harmNote, stepSec * (dMult * 1.45), "pad", 0.016);
         }
         if (arpNote > 0) {
-          this.playInstrumentNote(arpNote, stepSec * 0.85, song.arpStyle || "epiano", 0.022);
+          this.playInstrumentNote(arpNote, stepSec * 0.88, aStyle, drumScale < 0.1 ? 0.025 : 0.020);
         }
         if (bassNote > 0) {
-          this.playTone(bassNote, stepSec * 0.92, "triangle", 0.044);
+          this.playTone(bassNote, stepSec * (drumScale < 0.1 ? 1.85 : 0.96), "triangle", 0.042);
         }
 
-        // Genre-Authentic Local Percussion Grooves!
-        const gr = song.groove || (song.drums ? "rock" : "none");
-        if (gr === "pop") {
-          if (i % 8 === 0 || i % 8 === 6) this.playTone(88, 0.06, "sine", 0.052, 38);
-          if (i % 8 === 4) this.playNoise(0.055, 0.028, 2400);
-          if (i % 2 === 0) this.playNoise(0.022, 0.014, 6200);
-        } else if (gr === "citypop") {
-          if (i % 8 === 0 || i % 8 === 5) this.playTone(92, 0.055, "sine", 0.054, 40);
-          if (i % 8 === 4) this.playNoise(0.05, 0.032, 2800);
-          this.playNoise(0.018, i % 2 === 1 ? 0.018 : 0.011, 6800);
-        } else if (gr === "kpop" || gr === "house" || gr === "techno") {
-          if (i % 4 === 0) this.playTone(98, 0.055, "sine", 0.058, 36);
-          if (i % 8 === 4) this.playNoise(0.05, 0.03, gr === "techno" ? 3400 : 2500);
-          if (i % 4 === 2) this.playNoise(0.026, 0.018, 6500);
-        } else if (gr === "waltz") {
-          if (i % 6 === 0) this.playTone(84, 0.06, "sine", 0.038, 42);
-          else if (i % 6 === 2 || i % 6 === 4) this.playNoise(0.028, 0.014, 4200);
-        } else if (gr === "jig") {
-          if (i % 6 === 0) this.playTone(105, 0.05, "sine", 0.048, 48);
-          else if (i % 6 === 3) this.playTone(135, 0.04, "triangle", 0.032, 70);
-          if (i % 6 === 2 || i % 6 === 5) this.playNoise(0.024, 0.014, 3800);
-        } else if (gr === "flamenco") {
-          if (i % 8 === 0 || i % 8 === 3 || i % 8 === 6) this.playNoise(0.025, 0.034, 3100);
-          if (i % 8 === 0) this.playTone(95, 0.05, "sine", 0.045, 45);
-        } else if (gr === "jazz") {
-          if (i % 4 === 0) this.playTone(82, 0.05, "sine", 0.036, 42);
-          if (i % 4 === 0 || i % 4 === 2 || i % 4 === 3) this.playNoise(0.024, i % 4 === 2 ? 0.02 : 0.012, 7400);
-        } else if (gr === "polka" || gr === "rock") {
-          if (i % 4 === 0) this.playTone(95, 0.05, "sine", 0.052, 40);
-          else if (i % 4 === 2) this.playNoise(0.045, 0.03, song.sleighBells ? 4800 : 2200);
-        } else if (song.sleighBells && i % 4 === 2) {
-          this.playNoise(0.035, 0.02, 5600);
+        // Genre-Authentic Local Percussion Grooves (with true drumless interludes & cadence fills!)
+        if (drumScale > 0.05) {
+          if (isFill) {
+            const fStep = arr.barLen - i;
+            this.playTone(138 - fStep * 11, 0.046, "triangle", 0.033 * drumScale, 52);
+            if (i % 2 === 1) this.playNoise(0.032, 0.020 * drumScale, 3600);
+          } else if (gr === "pop") {
+            if (i === 0 || i === 6) this.playTone(88, 0.06, "sine", 0.048 * drumScale, 38);
+            if (i === 4) this.playNoise(0.055, 0.025 * drumScale, 2400);
+            if (i % 2 === 0) this.playNoise(0.022, 0.012 * drumScale, 6200);
+          } else if (gr === "citypop") {
+            if (i === 0 || i === 5) this.playTone(92, 0.055, "sine", 0.050 * drumScale, 40);
+            if (i === 4) this.playNoise(0.05, 0.028 * drumScale, 2800);
+            this.playNoise(0.018, (i % 2 === 1 ? 0.016 : 0.009) * drumScale, 6800);
+          } else if (gr === "kpop" || gr === "house" || gr === "techno") {
+            if (i % 4 === 0) this.playTone(98, 0.055, "sine", 0.052 * drumScale, 36);
+            if (i === 4) this.playNoise(0.05, 0.027 * drumScale, gr === "techno" ? 3400 : 2500);
+            if (i % 4 === 2) this.playNoise(0.026, 0.016 * drumScale, 6500);
+          } else if (gr === "waltz") {
+            if (i === 0) this.playTone(84, 0.06, "sine", 0.035 * drumScale, 42);
+            else if (i === 2 || i === 4) this.playNoise(0.028, 0.013 * drumScale, 4200);
+          } else if (gr === "jig") {
+            if (i === 0) this.playTone(105, 0.05, "sine", 0.045 * drumScale, 48);
+            else if (i === 3) this.playTone(135, 0.04, "triangle", 0.029 * drumScale, 70);
+            if (i === 2 || i === 5) this.playNoise(0.024, 0.013 * drumScale, 3800);
+          } else if (gr === "flamenco") {
+            if (i === 0 || i === 3 || i === 6) this.playNoise(0.025, 0.030 * drumScale, 3100);
+            if (i === 0) this.playTone(95, 0.05, "sine", 0.042 * drumScale, 45);
+          } else if (gr === "jazz") {
+            if (i % 4 === 0) this.playTone(82, 0.05, "sine", 0.033 * drumScale, 42);
+            if (i % 4 === 0 || i % 4 === 2 || i % 4 === 3) this.playNoise(0.024, (i % 4 === 2 ? 0.018 : 0.010) * drumScale, 7400);
+          } else if (gr === "polka" || gr === "rock") {
+            if (i % 4 === 0) this.playTone(95, 0.05, "sine", 0.048 * drumScale, 40);
+            else if (i % 4 === 2) this.playNoise(0.045, 0.026 * drumScale, song.sleighBells ? 4800 : 2200);
+          } else if (song.sleighBells && i % 4 === 2) {
+            this.playNoise(0.035, 0.018 * drumScale, 5600);
+          }
         }
         this.stepIndex++;
       }, song.tempoMs);

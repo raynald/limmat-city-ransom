@@ -1114,13 +1114,19 @@
     addBox(grp, 420, 14, 400, 220, -6, 560, getMat("#c5bdb0", { rough: 0.78 }), false, true);
     addBox(grp, 520, 14, 440, zw - 120, -6, 560, getMat("#4c5159", { rough: 0.85 }), false, true);
 
-    // Cozy Swiss Timber Chalet Porch (Left Side x = 180) with Textured Shingle Roof, Warm Windows & White Picket Fence!
-    addBox(grp, 220, 128, 320, 130, 64, 560, getMat("#8a5c38", { rough: 0.84 }));
+    // Cozy Swiss Timber Chalet Porch (Left Side x = 180) — REAL Sculpted Alpine Chalet .GLB + Fallback!
+    const fbCh = new T.Group();
+    addBox(fbCh, 220, 128, 320, 130, 64, 560, getMat("#8a5c38", { rough: 0.84 }));
     const chaletRoofMat = helpers && helpers.getRoofPBRMaterial ? helpers.getRoofPBRMaterial("terracotta_tile") : getMat("#8e4934", { rough: 0.82 });
     const chRoof = new T.Mesh(geos.cone4, chaletRoofMat);
-    chRoof.scale.set(270, 66, 360); chRoof.position.set(130, 160, 560); chRoof.castShadow = true; grp.add(chRoof);
-    addBox(grp, 12, 68, 46, 242, 34, 560, getMat("#fde68a", { emissive: "#f59e0b", ei: 0.65 }));
-    for (const wz of [470, 650]) addBox(grp, 10, 32, 36, 242, 74, wz, getMat("#fef3c7", { emissive: "#f59e0b", ei: 0.55 }));
+    chRoof.scale.set(270, 66, 360); chRoof.position.set(130, 160, 560); chRoof.castShadow = true; fbCh.add(chRoof);
+    addBox(fbCh, 12, 68, 46, 242, 34, 560, getMat("#fde68a", { emissive: "#f59e0b", ei: 0.65 }));
+    for (const wz of [470, 650]) addBox(fbCh, 10, 32, 36, 242, 74, wz, getMat("#fef3c7", { emissive: "#f59e0b", ei: 0.55 }));
+    grp.add(fbCh);
+    const AssetsCh = window.ZCR && window.ZCR.WebAAAAssets;
+    if (AssetsCh && AssetsCh.attachLazyModel) {
+      AssetsCh.attachLazyModel(grp, "swiss_chalet", { x: 130, y: 0, z: 560, scale: 1.45, rotY: Math.PI * 0.5, fallbackGrp: fbCh });
+    }
     // Stone Garden Wall & Glass Conservatory Dome along North Edge
     addBox(grp, zw, 38, 18, zw * 0.5, 19, 378, getMat("#c2bdb4", { rough: 0.84 }));
     for (let px = 440; px < zw - 180; px += 48) addBox(grp, 6, 26, 4, px, 13, 728, getMat("#f1f5f9", { rough: 0.75 }));

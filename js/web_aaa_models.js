@@ -374,11 +374,25 @@
     contactShadow.position.set(0, 0.72, 0);
     contactShadow.scale.set(112, 42, 1);
 
-    // Optional Real Sculpted .GLB Car & Delivery Truck Containers (lazily populated when WebAAAAssets finishes loading!)
+    // Optional Real Sculpted .GLB Car, Sports, SUV, Taxi, Sprinter Van & Bicycle Containers (lazily populated!)
     const glbSedanHost = new T.Group();
     glbSedanHost.visible = false;
     const glbTruckHost = new T.Group();
     glbTruckHost.visible = false;
+    const glbSuvHost = new T.Group();
+    glbSuvHost.visible = false;
+    const glbBmwHost = new T.Group();
+    glbBmwHost.visible = false;
+    const glbPorscheHost = new T.Group();
+    glbPorscheHost.visible = false;
+    const glbTeslaHost = new T.Group();
+    glbTeslaHost.visible = false;
+    const glbNycTaxiHost = new T.Group();
+    glbNycTaxiHost.visible = false;
+    const glbSprinterHost = new T.Group();
+    glbSprinterHost.visible = false;
+    const glbBikeHost = new T.Group();
+    glbBikeHost.visible = false;
 
     // Twin 3D Nitro Turbo Afterburner Exhaust Flames (electric cyan + fiery gold cones shooting from tailpipes during [SHIFT] Boost!)
     const nitroGrp = new T.Group();
@@ -403,10 +417,12 @@
     nitroGrp.add(nOuterL, nInnerL, nOuterR, nInnerR);
     nitroGrp.visible = false;
 
-    g.add(contactShadow, glbSedanHost, glbTruckHost, bodyMesh, cabinMesh, roofCap, vanPanelL, vanPanelR, skirt, grille, mirL, mirR, hlL, hlR, tlHousing, tlBar, tlPodL, tlPodR, revL, revR, chmslBar, rearSpoiler, rearDiffuser, exhaustL, exhaustR, plateFrameF, plateFrameR, plateF, plateR, hoodBadge, rearBadge, doorDecalL, doorDecalR, taxiSign, waymoLidar, nioLidar, nitroGrp, bikeGrp);
+    g.add(contactShadow, glbSedanHost, glbTruckHost, glbSuvHost, glbBmwHost, glbPorscheHost, glbTeslaHost, glbNycTaxiHost, glbSprinterHost, glbBikeHost, bodyMesh, cabinMesh, roofCap, vanPanelL, vanPanelR, skirt, grille, mirL, mirR, hlL, hlR, tlHousing, tlBar, tlPodL, tlPodR, revL, revR, chmslBar, rearSpoiler, rearDiffuser, exhaustL, exhaustR, plateFrameF, plateFrameR, plateF, plateR, hoodBadge, rearBadge, doorDecalL, doorDecalR, taxiSign, waymoLidar, nioLidar, nitroGrp, bikeGrp);
     g.userData = {
-      contactShadow, glbSedanHost, glbTruckHost, glbSedanReady: false, glbSedanBodyMeshes: [], glbSedanWheels: [],
-      glbTruckReady: false, glbTruckBodyMeshes: [],
+      contactShadow, glbSedanHost, glbTruckHost, glbSuvHost, glbBmwHost, glbPorscheHost, glbTeslaHost, glbNycTaxiHost, glbSprinterHost, glbBikeHost,
+      glbSedanReady: false, glbSedanBodyMeshes: [], glbSedanWheels: [],
+      glbTruckReady: false, glbTruckBodyMeshes: [], glbSuvReady: false, glbBmwReady: false,
+      glbPorscheReady: false, glbTeslaReady: false, glbNycTaxiReady: false, glbSprinterReady: false, glbBikeReady: false,
       bodyMesh, cabinMesh, roofCap, vanPanelL, vanPanelR,
       skirt, grille, mirL, mirR, hlL, hlR, tlHousing, tlBar, tlPodL, tlPodR, revL, revR, chmslBar, rearSpoiler, rearDiffuser, exhaustL, exhaustR,
       plateFrameF, plateFrameR, plateF, plateR,
@@ -453,6 +469,42 @@
     u.glbTruckHost.add(clone);
     u.glbTruckReady = true;
     return true;
+  }
+
+  function ensureGlbSuvAttached(u) {
+    if (u.glbSuvReady) return true;
+    const Assets = window.ZCR && window.ZCR.WebAAAAssets;
+    const tpl = Assets && Assets.getModelTemplate("suv_gclass");
+    if (!tpl || !tpl.scene) return false;
+    const clone = tpl.scene.clone(true);
+    u.glbSuvHost.add(clone);
+    u.glbSuvReady = true;
+    return true;
+  }
+
+  function ensureGlbBmwAttached(u) {
+    if (u.glbBmwReady) return true;
+    const Assets = window.ZCR && window.ZCR.WebAAAAssets;
+    const tpl = Assets && Assets.getModelTemplate("sedan_bmw");
+    if (!tpl || !tpl.scene) return false;
+    const clone = tpl.scene.clone(true);
+    u.glbBmwHost.add(clone);
+    u.glbBmwReady = true;
+    return true;
+  }
+
+  function ensureLazyVehicleAttached(u, key, hostField, readyField) {
+    if (u[readyField]) return true;
+    const Assets = window.ZCR && window.ZCR.WebAAAAssets;
+    if (!Assets) return false;
+    const tpl = Assets.getModelTemplate(key);
+    if (tpl && tpl.scene) {
+      u[hostField].add(tpl.scene.clone(true));
+      u[readyField] = true;
+      return true;
+    }
+    if (Assets.requestModel) Assets.requestModel(key);
+    return false;
   }
 
   function updateSculptedCarMesh3D(g, v, Z, helpers) {
@@ -507,11 +559,24 @@
       u.lastShape = shapeKind;
     }
 
-    // Reserve sculpted Ferrari .GLB strictly for Supercars & Sports Coupes so everyday sedans, Mobility cars, Waymos, Cybertrucks & Taxis keep their authentic brand bodies & liveries!
-    const useGlbSedan = shapeKind === "sedan" && isSuper && !v.isPlayerCar && !v.isBayCar && ensureGlbSedanAttached(u);
-    const useGlbTruck = shapeKind === "van" && kindStr === "van" && ensureGlbTruckAttached(u);
+    // Real sculpted .GLB vehicle fleet: Porsche 911, Ferrari supercar, Mercedes G-Class SUV, BMW E30, Tesla Model 3, NYC Yellow Checker Cab, Mercedes Sprinter van & City Bicycle!
+    // Keeps Mobility/Zipcar rental cars, Waymos, Cybertrucks, London Cabs, and Migros/Coop/Post branded delivery vans on their branded bodies!
+    const isCivOk = !isCyber && !isWaymo && !isLondonCab && !v.isPlayerCar && !v.isBayCar;
+    const isMercedesCiv = isCivOk && !isTaxi && brandStr === "mercedes";
+    const isPorscheCiv = isCivOk && !isTaxi && brandStr === "porsche";
+    const isNycTaxiCiv = !isWaymo && !isLondonCab && !v.isPlayerCar && !v.isBayCar && (brandStr === "nyc_cab" || (isTaxi && shapeKind !== "van" && String(v.country || "").toUpperCase() === "US"));
+    const useGlbPorsche = isPorscheCiv && ensureLazyVehicleAttached(u, "porsche_911", "glbPorscheHost", "glbPorscheReady");
+    const useGlbSedan = !useGlbPorsche && shapeKind === "sedan" && isSuper && !v.isPlayerCar && !v.isBayCar && ensureGlbSedanAttached(u);
+    const useGlbNycTaxi = !useGlbPorsche && !useGlbSedan && isNycTaxiCiv && ensureLazyVehicleAttached(u, "nyc_taxi", "glbNycTaxiHost", "glbNycTaxiReady");
+    const useGlbSuv = !useGlbPorsche && !useGlbSedan && !useGlbNycTaxi && (shapeKind === "suv" || isMercedesCiv) && isCivOk && !isTaxi && ensureGlbSuvAttached(u);
+    const useGlbBmw = !useGlbPorsche && !useGlbSedan && !useGlbNycTaxi && !useGlbSuv && shapeKind === "sedan" && !isSuper && isCivOk && !isTaxi && (brandStr === "bmw" || ((v.rbTurnSeed || 0) % 3 === 0)) && ensureGlbBmwAttached(u);
+    const useGlbTesla = !useGlbPorsche && !useGlbSedan && !useGlbNycTaxi && !useGlbSuv && !useGlbBmw && shapeKind === "sedan" && !isSuper && isCivOk && !isTaxi && ensureLazyVehicleAttached(u, "modern_sedan", "glbTeslaHost", "glbTeslaReady");
+    const useGlbSprinter = shapeKind === "van" && kindStr === "van" && ((v.rbTurnSeed || 0) % 2 === 0) && ensureLazyVehicleAttached(u, "van_sprinter", "glbSprinterHost", "glbSprinterReady");
+    const useGlbTruck = !useGlbSprinter && shapeKind === "van" && kindStr === "van" && ensureGlbTruckAttached(u);
+    const useGlbBike = isCyc && ensureLazyVehicleAttached(u, "bicycle", "glbBikeHost", "glbBikeReady");
+    const anyGlbCar = useGlbSedan || useGlbPorsche || useGlbNycTaxi || useGlbBmw || useGlbSuv || useGlbTesla || useGlbSprinter || useGlbTruck;
 
-    const colKey = `${shapeKind}_${kindStr}_${col}_${useGlbSedan ? 1 : 0}_${useGlbTruck ? 1 : 0}`;
+    const colKey = `${shapeKind}_${kindStr}_${col}_${useGlbSedan ? 1 : 0}_${useGlbTruck ? 1 : 0}_${useGlbSuv ? 1 : 0}_${useGlbBmw ? 1 : 0}_${useGlbPorsche ? 1 : 0}_${useGlbTesla ? 1 : 0}_${useGlbNycTaxi ? 1 : 0}_${useGlbSprinter ? 1 : 0}`;
     if (u.lastColKey !== colKey) {
       const paintMat = (window.ZCR && window.ZCR.WebAAAShaders && window.ZCR.WebAAAShaders.getClearcoatCarMaterial)
         ? window.ZCR.WebAAAShaders.getClearcoatCarMaterial(col)
@@ -536,18 +601,25 @@
       u.lastColKey = colKey;
     }
 
-    const showProcCar = !isCyc && !useGlbSedan && !useGlbTruck;
+    const showProcCar = !isCyc && !anyGlbCar;
     if (u.glbSedanHost) u.glbSedanHost.visible = useGlbSedan;
     if (u.glbTruckHost) u.glbTruckHost.visible = useGlbTruck;
+    if (u.glbSuvHost) u.glbSuvHost.visible = useGlbSuv;
+    if (u.glbBmwHost) u.glbBmwHost.visible = useGlbBmw;
+    if (u.glbPorscheHost) u.glbPorscheHost.visible = useGlbPorsche;
+    if (u.glbTeslaHost) u.glbTeslaHost.visible = useGlbTesla;
+    if (u.glbNycTaxiHost) u.glbNycTaxiHost.visible = useGlbNycTaxi;
+    if (u.glbSprinterHost) u.glbSprinterHost.visible = useGlbSprinter;
+    if (u.glbBikeHost) u.glbBikeHost.visible = useGlbBike;
     u.skirt.visible = showProcCar;
     u.grille.visible = showProcCar;
     u.mirL.visible = showProcCar;
     u.mirR.visible = showProcCar;
-    u.vanPanelL.visible = isVan && !useGlbTruck;
-    u.vanPanelR.visible = isVan && !useGlbTruck;
+    u.vanPanelL.visible = isVan && !useGlbTruck && !useGlbSprinter;
+    u.vanPanelR.visible = isVan && !useGlbTruck && !useGlbSprinter;
     u.bodyMesh.visible = showProcCar;
     u.cabinMesh.visible = showProcCar;
-    if (u.bikeGrp) u.bikeGrp.visible = isCyc;
+    if (u.bikeGrp) u.bikeGrp.visible = isCyc && !useGlbBike;
     if (u.contactShadow) {
       u.contactShadow.scale.set(isCyc ? 34 : isVan ? 124 : 112, isCyc ? 16 : isVan ? 44 : 42, 1);
     }
@@ -555,7 +627,7 @@
     if (isCyc) {
       u.roofCap.visible = false;
       if (u.bikeTorso) u.bikeTorso.material = getMat(col || "#f97316", { rough: 0.58 });
-    } else if (useGlbSedan || useGlbTruck) {
+    } else if (anyGlbCar) {
       u.roofCap.visible = false;
     } else if (isVan) {
       u.bodyMesh.scale.set(1, 1, 1); u.bodyMesh.position.set(0, 0, 0);
@@ -716,8 +788,11 @@
         // Snugly recessed onto Ferrari coupe front bumper nose & rear fascia (zero floating gap!)
         pfx = 44.8; pfy = 8.0;
         prx = -46.2; pry = 12.6;
-      } else if (useGlbTruck) {
-        // Proud outside Delivery Truck GLB front & rear bumper (L=102 -> ±51.0!)
+      } else if (useGlbSuv || useGlbBmw || useGlbPorsche || useGlbTesla || useGlbNycTaxi) {
+        pfx = 47.4; pfy = useGlbSuv ? 11.4 : useGlbNycTaxi ? 9.6 : 8.8;
+        prx = -47.4; pry = useGlbSuv ? 13.0 : useGlbNycTaxi ? 11.2 : 10.6;
+      } else if (useGlbTruck || useGlbSprinter) {
+        // Proud outside Delivery Truck / Mercedes Sprinter GLB front & rear bumper (L=102 -> ±51.0!)
         pfx = 52.0; pfy = 11.2;
         prx = -52.0; pry = 12.0;
       } else {

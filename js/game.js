@@ -3170,8 +3170,9 @@
     if (upP) {
       owPortals.push({
         ...upP,
-        x: owDist.ox + (isAirOw ? 342 : 372),
-        z: owDist.oz + 286,
+        // East stairwell of NW building (ox+414) — cleanly separated from Main Shop (ox+245), Prime Elevator (ox+332), PubliBike (ox+372) & Story NPC (ox+492)!
+        x: owDist.ox + (isAirOw ? 342 : 414),
+        z: owDist.oz + 278,
         isOpenWorldSidewalk: true,
         subDistrictId: subObj ? subObj.id : null
       });
@@ -3179,8 +3180,9 @@
     if (dnP) {
       owPortals.push({
         ...dnP,
-        x: owDist.ox + (isAirOw ? 414 : 126),
-        z: owDist.oz + 288,
+        // Curbside metro stairwell entrance (ox+186, oz+308) — cleanly separated from Gun Shop (ox+124, oz+270) & Main Shop (ox+245, oz+270)!
+        x: owDist.ox + (isAirOw ? 414 : 186),
+        z: owDist.oz + (isAirOw ? 288 : 308),
         isOpenWorldSidewalk: true,
         subDistrictId: subObj ? subObj.id : null
       });
@@ -4273,10 +4275,10 @@
     if (p.inWater || p.inFighterJet || p.inTank || p.isParagliding || p.isHydroflying || p.y > 42) return null;
     const zCur = getActiveZone ? getActiveZone() : null;
     const isSub = Boolean(zCur && (zCur.isUnderground || zCur.isSubScene));
-    const maxDx = isSub ? 96 : 64;
-    const maxDz = isSub ? 156 : 52;
+    const maxDx = isSub ? 82 : 48;
+    const maxDz = isSub ? 128 : 42;
     let best = null;
-    let bestDist = isSub ? 168 : 76;
+    let bestDist = isSub ? 136 : 58;
     for (const vp of game.verticalPortals) {
       const dx = Math.abs(p.x - vp.x);
       const dz = Math.abs(p.z - vp.z);
@@ -5143,7 +5145,7 @@
     let bestD = Infinity;
     for (const bp of portals) {
       const dd = Math.hypot(p.x - bp.x, p.z - bp.z);
-      if (dd <= 104 && dd < bestD) {
+      if (dd <= 76 && dd < bestD) {
         bestD = dd;
         best = bp;
       }
@@ -5363,7 +5365,7 @@
       const owDoors = getOpenWorldShopDoors
         ? getOpenWorldShopDoors(dist, zone)
         : [{ ...zone.doors[0], x: dist.ox + (OPEN_WORLD_SHOP_OX || 230), z: dist.oz + (OPEN_WORLD_SHOP_OZ || 270) }];
-      const maxDist = owDoors.length > 1 ? 96 : 108;
+      const maxDist = owDoors.length > 1 ? 62 : 76;
       let bestDoor = null;
       let bestD = Infinity;
       for (const od of owDoors) {
@@ -6017,9 +6019,9 @@
       else audio.sfxCursor();
       addFloatText(
         locText({
-          en: "🚗 MOBILITY CAR PARKED! ([G] or [E] TO RE-ENTER)",
-          de: "🚗 MOBILITY AUTO GEPARKT! ([G] / [E] EINSTEIGEN)",
-          zh: "🚗 共享汽车已停靠！（按 [G] 或 [E] 重新上车自驾）"
+          en: "🚗 MOBILITY CAR PARKED! (PRESS [G] TO RE-ENTER)",
+          de: "🚗 MOBILITY AUTO GEPARKT! ([G] ZUM EINSTEIGEN)",
+          zh: "🚗 共享汽车已停靠！（按 [G] 重新上车自驾）"
         }),
         VIEW_W / 2,
         166,
@@ -7200,9 +7202,10 @@
       ctx.restore();
     }
 
-    // 3. FLOATING PICKUP PROMPT ABOVE NEARBY STREET TOOL / AMMO / MEDKIT!
+    // 3. FLOATING PICKUP PROMPT ABOVE NEARBY STREET TOOL / AMMO / MEDKIT (ONLY when it is the active [E] winner!)
     if (!isDriving) {
-      const nearGw = findNearbyGroundWeapon(true);
+      const activeEGw = typeof resolveActiveKeyEInteractable === "function" ? resolveActiveKeyEInteractable(getActiveZone()) : null;
+      const nearGw = activeEGw && activeEGw.kind === "groundTool" ? activeEGw.target : null;
       if (nearGw) {
         const scr = ThreeEngine && ThreeEngine.projectWorldToScreen
           ? ThreeEngine.projectWorldToScreen(nearGw.x, (nearGw.roadWy || 0) + 34, nearGw.z)
@@ -7233,12 +7236,12 @@
         const gDoors = getOpenWorldShopDoors(curCellG, curZG) || [];
         const gunDoor = gDoors.find((d) => d && d.isGunShop);
         const gunDist = gunDoor ? Math.hypot(p.x - gunDoor.x, p.z - gunDoor.z) : 9999;
-        if (gunDoor && gunDist >= 115 && gunDist < 560) {
+        if (gunDoor && gunDist >= 78 && gunDist < 560) {
           const gScr = ThreeEngine && ThreeEngine.projectWorldToScreen
             ? ThreeEngine.projectWorldToScreen(gunDoor.x, 78, gunDoor.z)
             : { sx: VIEW_W * 0.5, sy: VIEW_H * 0.45, visible: true };
           if (gScr.visible && gScr.sx > 80 && gScr.sx < VIEW_W - 80 && gScr.sy > 140 && gScr.sy < VIEW_H - 135) {
-            const gTxt = `${gunDoor.label || "🔫 GUN SHOP"} [E]`;
+            const gTxt = `${gunDoor.label || "🔫 GUN SHOP"}`;
             const gwW = Math.min(310, Math.max(185, gTxt.length * 7.8 + 24));
             drawRoundedBox(ctx, gScr.sx - gwW * 0.5, gScr.sy - 16, gwW, 26, 7, "rgba(120, 53, 15, 0.94)", "#fde047", 1.8);
             drawCrispText(ctx, gTxt, gScr.sx, gScr.sy + 1, {
@@ -14453,12 +14456,167 @@
     }
   }
 
+  // Dedicated Story NPC Interaction Handler (bound cleanly to [T] Talk — never fights [E] on doors/stairs/stations!)
+  function triggerStoryNPCInteraction(nearNPC, zone) {
+    const p = game.player;
+    if (!nearNPC || !p) return;
+    if (nearNPC.id === "roger_federer") {
+      const firstTime = triggerFedererMissionBlessing();
+      if (firstTime) {
+        addBubble(t("federerMetBubble"), p, 130);
+        addFloatText("🎾 FEDERER BLESSING: +CHF 520 • +1 LV • ⌚ +20% SPD!", p.x - game.camX, p.z - 125, "#fde047");
+      } else {
+        addBubble("🎾 ALLEZ ROGER! FULL HP & MP + RALLY ALLY READY!", p, 100);
+      }
+      return;
+    }
+    if (nearNPC.id === "heidi_alp") {
+      if (!game.story.heidiDone) {
+        game.story.heidiDone = true;
+        p.chf += 480;
+        p.hp = p.maxHp;
+        p.mp = p.maxMp;
+        grantPlayerLevelUp(1);
+        audio.sfxMissionComplete();
+        audio.speakText("Grüezi! Ich bi d'Heidi vom Heididorf Maienfeld! Da isch eusi Edelwiiss-Charte vom Alpöhi!", "de-CH", "de-DE");
+        addBubble(t("heidiMetBubble"), p, 125);
+      } else {
+        p.hp = p.maxHp;
+        p.mp = p.maxMp;
+        audio.sfxBuyEat();
+        audio.speakText("Hoi zäme! Schwänli und de Alpöhi wünsched dir vil Glück!", "de-CH", "de-DE");
+        addBubble("🌼 HEIDI & SCHWÄNLI: FULL HP & MP RESTORED!", p, 95);
+      }
+      return;
+    }
+    if (nearNPC.id === "dr_maya_lin") {
+      p.hp = p.maxHp;
+      p.mp = p.maxMp;
+      if (!p.mayaBriefed) {
+        p.mayaBriefed = true;
+        p.chf += 150;
+        audio.sfxMissionComplete();
+        audio.speakText("Welcome to Cerebral Valley! Enter our Frontier AI Lab HQ to secure the 100K-GPU weights!", "en-US", "en");
+        addBubble(`🧠 DR. MAYA LIN (${fmtCash(150, zone, { signed: true })} GRANT): ENTER FRONTIER AI LAB HQ [E]!`, p, 125);
+      } else {
+        audio.sfxBuyEat();
+        addBubble("🧠 DR. MAYA LIN: FULL HP/MP! SECURE AI LAB -> SOMA -> a16z -> GPU FORGE!", p, 110);
+      }
+      return;
+    }
+    if (nearNPC.id === "a16z_partners") {
+      p.hp = p.maxHp;
+      p.mp = p.maxMp;
+      audio.sfxCursor();
+      audio.speakText("Welcome to Sand Hill Road and Andreessen Horowitz! Enter our Venture Salon to pitch Series A or angel invest!", "en-US", "en");
+      addBubble("💎 MARC & BEN (a16z): ENTER SAND HILL SALON [E] FOR SERIES A & ANGEL DEALS!", p, 125);
+      return;
+    }
+    if (nearNPC.id === "agent_celine" && !p.zrhCourierMet) {
+      p.zrhCourierMet = true;
+      p.chf += 350;
+      grantPlayerLevelUp(1);
+      audio.sfxMissionComplete();
+      audio.speakText("Merci Agent! Here is CHF 350 for your international operations!", "fr-CH", "fr-FR");
+      addBubble("AGENT CÉLINE BONUS: +CHF 350 & +1 SKILL LV!", p, 115);
+    } else {
+      game.mode = "dossier";
+      if (btnMission) btnMission.classList.add("active");
+      audio.sfxCursor();
+    }
+  }
+
+  // Single-Source-Of-Truth [E] Arbiter (Shared by BOTH updateStreet() input AND drawThreeWorldOverlay2D() HUD!)
+  // Guarantees ZERO conflicting [E] triggers on the same building: ONLY the single physically closest interactable
+  // displays [E] and responds to [E] across Open World, B1 Underground, 2F Rooftop & Special Arenas!
+  // (PubliBike/E-Scooter/Mobility Car exclusively use [G]; Story NPCs exclusively use [T] Talk!)
+  function resolveActiveKeyEInteractable(zone) {
+    const p = game.player;
+    if (!p || !zone || p.ridingTramId || p.inMobilityCar) return null;
+    const cands = [];
+    const pushCand = (kind, target, x, z, bias = 0) => {
+      if (!target) return;
+      const tx = typeof x === "number" ? x : (typeof target.x === "number" ? target.x : p.x);
+      const tz = typeof z === "number" ? z : (typeof target.z === "number" ? target.z : p.z);
+      cands.push({ kind, target, dist: Math.hypot(p.x - tx, p.z - tz) + bias });
+    };
+
+    const skiL = findNearbySkiLiftStation();
+    if (skiL) pushCand("skiLift", skiL, skiL.x, skiL.z, -24);
+    const skiR = findNearbySkiRack();
+    if (skiR) pushCand("skiRack", skiR, skiR.x, skiR.z, -16);
+
+    for (const ch of game.chests || []) {
+      if (ch && !ch.opened && Math.abs(p.x - ch.x) <= 58 && Math.abs(p.z - ch.z) <= 42 && Math.abs(p.y - (ch.y || 0)) <= 24) {
+        pushCand("chest", ch, ch.x, ch.z, -6);
+      }
+    }
+    for (const mb of game.mysteryBoxes || []) {
+      if (mb && !mb.opened && Math.hypot(p.x - mb.x, p.z - mb.z) <= 84 && Math.abs(p.y - (mb.y || 0)) <= 56) {
+        pushCand("mysteryBox", mb, mb.x, mb.z, -4);
+      }
+    }
+
+    const door = findNearbyDoor();
+    if (door) pushCand("door", door, door.x, typeof door.z === "number" ? door.z : (zone.isUnderground ? 286 : 270), -6);
+
+    const vp = findNearbyVerticalPortal();
+    if (vp) pushCand("vportal", vp, vp.x, vp.z, 0);
+
+    const elev = findNearbyElevator();
+    if (elev) pushCand("elev", elev, elev.x, typeof elev.z === "number" ? elev.z : 276, -4);
+
+    const bp = findNearbyBuildingPortal();
+    if (bp) pushCand("bldgPortal", bp, bp.x, bp.z, -4);
+
+    const trStop = findNearbyTransitStop();
+    if (trStop) pushCand("transit", trStop, trStop.x, typeof trStop.z === "number" ? trStop.z : 270, -2);
+
+    const stTram = findNearbyStreetTram();
+    if (stTram) pushCand("streetTram", stTram, stTram.x, stTram.z, 8);
+
+    const fox = findNearbyFoxtrailPost();
+    if (fox) pushCand("fox", fox, fox.x, fox.z, 2);
+
+    const gw = findNearbyGroundWeapon(true);
+    if (gw) pushCand("groundTool", gw, gw.x, gw.z, 10);
+
+    const fnt = findNearbyFountain();
+    if (fnt) pushCand("fountain", fnt, fnt.x, typeof fnt.z === "number" ? fnt.z : 300, 14);
+
+    if (cands.length === 0) return null;
+    cands.sort((a, b) => a.dist - b.dist);
+    return cands[0];
+  }
+
   // --- STREET UPDATE ---
   function updateStreet() {
     const p = game.player;
     const zone = getActiveZone();
 
     if (game.shakeTimer > 0) game.shakeTimer--;
+
+    // Live 3D Street Festival Proximity Vibe: strolling past a city's festival stage/booth grants a once-per-district +10 MP culture buff!
+    if (game.openWorldMode && p && !p.hiddenInTram && !game.openWorldRailTrip && !game.openWorldAirFlight && (game.frameCount % 18 === 0) && ThreeEngine && ThreeEngine.getActiveFestivalSpots) {
+      const fSpots = ThreeEngine.getActiveFestivalSpots();
+      if (fSpots && fSpots.length > 0) {
+        if (!game._visitedFestivals) game._visitedFestivals = new Set();
+        for (let fi = 0; fi < fSpots.length; fi++) {
+          const fs = fSpots[fi];
+          const fKey = `${getOpenWorldRegion ? getOpenWorldRegion() : "w"}_${fs.cellKey}`;
+          if (!game._visitedFestivals.has(fKey) && Math.hypot(p.x - fs.x, p.z - fs.z) < 165) {
+            game._visitedFestivals.add(fKey);
+            const mpGain = 10;
+            if (typeof p.mp === "number" && typeof p.maxMp === "number") {
+              p.mp = Math.min(p.maxMp, p.mp + mpGain);
+            }
+            addFloatText(`🎉 ${fs.badge}: ${fs.title} • +${mpGain} MP VIBE!`, VIEW_W * 0.5, 198, "#fde047");
+            if (audio && audio.sfxHolidayBells) audio.sfxHolidayBells();
+            break;
+          }
+        }
+      }
+    }
 
     // [V] Universal First-Person / Third-Person View Switch — ALWAYS works everywhere!
     // [Q] Performs Counter-Strike Quick-Switch between active 装备栏 slots when player owns CS weapons/tools (or toggles view when none owned)!
@@ -15654,8 +15812,13 @@
       return;
     }
 
-    // Travel is ONLY possible by physically walking to a Station / Stop / Helipad and pressing [E]!
+    // [T] Dedicated Talk Key for Story NPCs (prevents NPCs from EVER conflicting with [E] on building doors, stairs & stations!)
     if (justPressed["KeyT"]) {
+      const npcTalkNow = findNearbyStoryNPC();
+      if (npcTalkNow) {
+        triggerStoryNPCInteraction(npcTalkNow, zone);
+        return;
+      }
       audio.sfxError();
       addBubble(t("needEnterStation"), p, 95);
       return;
@@ -15718,55 +15881,25 @@
 
     if (justPressed["KeyU"]) useTakeawayBag();
 
-    let nearNPC = findNearbyStoryNPC();
-    let nearFox = findNearbyFoxtrailPost();
-    let nearElev = findNearbyElevator();
-    let nearDoor = findNearbyDoor();
-    let nearTransit = findNearbyTransitStop();
-    const nearStreetTram = findNearbyStreetTram();
-    let nearMicroDock = findNearbyMicroDock();
-    let nearMobilityBay = findNearbyMobilityBay();
-    const nearFountain = findNearbyFountain();
+    const nearNPC = findNearbyStoryNPC();
     const nearLadder = findNearbyLadder();
-    let nearVPortal = findNearbyVerticalPortal();
+    const activeE = resolveActiveKeyEInteractable(zone);
+    let nearFox = activeE && activeE.kind === "fox" ? activeE.target : null;
+    let nearElev = activeE && activeE.kind === "elev" ? activeE.target : null;
+    let nearDoor = activeE && activeE.kind === "door" ? activeE.target : null;
+    let nearTransit = activeE && activeE.kind === "transit" ? activeE.target : null;
+    const nearStreetTram = activeE && activeE.kind === "streetTram" ? activeE.target : null;
+    const nearFountain = activeE && activeE.kind === "fountain" ? activeE.target : null;
+    let nearVPortal = activeE && activeE.kind === "vportal" ? activeE.target : null;
     const interactPressedEarly = Boolean(justPressed["KeyE"] || justPressed["Enter"]);
 
-    // Closest-Interactable-Wins [E] resolver: when shop doors, B1/2F stairs, stations, bike docks, car bays,
-    // story NPCs & Foxtrail posts overlap, ONLY the physically nearest one responds (no more armory swallowing B1 stairs!).
-    if (interactPressedEarly && game.openWorldMode && !zone.isSubScene) {
-      const cands = [];
-      const addCand = (k, o) => {
-        if (o && typeof o.x === "number" && typeof o.z === "number") cands.push({ k, d: Math.hypot(p.x - o.x, p.z - o.z) });
-      };
-      addCand("npc", nearNPC);
-      addCand("fox", nearFox);
-      addCand("elev", nearElev);
-      addCand("door", nearDoor);
-      addCand("transit", nearTransit);
-      addCand("micro", nearMicroDock);
-      addCand("mobility", nearMobilityBay);
-      addCand("vportal", nearVPortal);
-      if (cands.length > 1) {
-        cands.sort((a, b) => a.d - b.d);
-        const win = cands[0].k;
-        if (win !== "npc") nearNPC = null;
-        if (win !== "fox") nearFox = null;
-        if (win !== "elev") nearElev = null;
-        if (win !== "door") nearDoor = null;
-        if (win !== "transit") nearTransit = null;
-        if (win !== "micro") nearMicroDock = null;
-        if (win !== "mobility") nearMobilityBay = null;
-        if (win !== "vportal") nearVPortal = null;
-      }
-    }
-
     // Interactive 3D Alpine Ski Resort Gondola & 4-Seat Ski Chairlift + Free Resort Ski Rack take top priority when standing on a boarding pad!
-    const nearSkiLift = findNearbySkiLiftStation();
+    const nearSkiLift = activeE && activeE.kind === "skiLift" ? activeE.target : null;
     if (nearSkiLift && interactPressedEarly) {
       boardSkiResortLift(nearSkiLift);
       return;
     }
-    const nearSkiRack = findNearbySkiRack();
+    const nearSkiRack = activeE && activeE.kind === "skiRack" ? activeE.target : null;
     if (nearSkiRack && interactPressedEarly) {
       p.skiGear = true;
       p.onSkis = !p.onSkis;
@@ -15819,22 +15952,14 @@
       }
     }
 
-    // Open Rooftop Treasure Chest or Ground/Platform ? Mystery Box via [E]!
-    for (const ch of game.chests) {
-      if (!ch.opened && Math.abs(p.x - ch.x) <= 58 && Math.abs(p.z - ch.z) <= 42 && Math.abs(p.y - (ch.y || 0)) <= 24) {
-        if (justPressed["KeyE"] || justPressed["Enter"]) {
-          openTreasureChest(ch);
-          return;
-        }
-      }
+    // Open Rooftop Treasure Chest or Ground/Platform ? Mystery Box via [E] (ONLY when it is the closest [E] winner!)
+    if (activeE && activeE.kind === "chest" && activeE.target && interactPressedEarly) {
+      openTreasureChest(activeE.target);
+      return;
     }
-    for (const mb of game.mysteryBoxes) {
-      if (!mb.opened && Math.hypot(p.x - mb.x, p.z - mb.z) <= 98 && Math.abs(p.y - (mb.y || 0)) <= 64) {
-        if (justPressed["KeyE"] || justPressed["Enter"]) {
-          triggerMysteryBox(mb);
-          return;
-        }
-      }
+    if (activeE && activeE.kind === "mysteryBox" && activeE.target && interactPressedEarly) {
+      triggerMysteryBox(activeE.target);
+      return;
     }
 
     // Grab Ladder with pure [W / ↑] (never accidentally glues you while walking diagonally W+A/W+D!) or [S / ↓] at top of catwalk!
@@ -16154,72 +16279,10 @@
       }
     }
 
-    // 1. Story NPC Interaction (Roger Federer in Basel, Heidi in Maienfeld, Ambassador Keller at HB, or Agent Céline at ZRH!)
-    if (nearNPC && (justPressed["KeyE"] || justPressed["Enter"])) {
-      if (nearNPC.id === "roger_federer") {
-        const firstTime = triggerFedererMissionBlessing();
-        if (firstTime) {
-          addBubble(t("federerMetBubble"), p, 130);
-          addFloatText("🎾 FEDERER BLESSING: +CHF 520 • +1 LV • ⌚ +20% SPD!", p.x - game.camX, p.z - 125, "#fde047");
-        } else {
-          addBubble("🎾 ALLEZ ROGER! FULL HP & MP + RALLY ALLY READY!", p, 100);
-        }
-        return;
-      }
-      if (nearNPC.id === "heidi_alp") {
-        if (!game.story.heidiDone) {
-          game.story.heidiDone = true;
-          p.chf += 480;
-          p.hp = p.maxHp;
-          p.mp = p.maxMp;
-          grantPlayerLevelUp(1);
-          audio.sfxMissionComplete();
-          audio.speakText("Grüezi! Ich bi d'Heidi vom Heididorf Maienfeld! Da isch eusi Edelwiiss-Charte vom Alpöhi!", "de-CH", "de-DE");
-          addBubble(t("heidiMetBubble"), p, 125);
-        } else {
-          p.hp = p.maxHp;
-          p.mp = p.maxMp;
-          audio.sfxBuyEat();
-          audio.speakText("Hoi zäme! Schwänli und de Alpöhi wünsched dir vil Glück!", "de-CH", "de-DE");
-          addBubble("🌼 HEIDI & SCHWÄNLI: FULL HP & MP RESTORED!", p, 95);
-        }
-        return;
-      }
-      if (nearNPC.id === "dr_maya_lin") {
-        p.hp = p.maxHp;
-        p.mp = p.maxMp;
-        if (!p.mayaBriefed) {
-          p.mayaBriefed = true;
-          p.chf += 150;
-          audio.sfxMissionComplete();
-          audio.speakText("Welcome to Cerebral Valley! Enter our Frontier AI Lab HQ to secure the 100K-GPU weights!", "en-US", "en");
-          addBubble(`🧠 DR. MAYA LIN (${fmtCash(150, zone, { signed: true })} GRANT): ENTER FRONTIER AI LAB HQ [E]!`, p, 125);
-        } else {
-          audio.sfxBuyEat();
-          addBubble("🧠 DR. MAYA LIN: FULL HP/MP! SECURE AI LAB -> SOMA -> a16z -> GPU FORGE!", p, 110);
-        }
-        return;
-      }
-      if (nearNPC.id === "a16z_partners") {
-        p.hp = p.maxHp;
-        p.mp = p.maxMp;
-        audio.sfxCursor();
-        audio.speakText("Welcome to Sand Hill Road and Andreessen Horowitz! Enter our Venture Salon to pitch Series A or angel invest!", "en-US", "en");
-        addBubble("💎 MARC & BEN (a16z): ENTER SAND HILL SALON [E] FOR SERIES A & ANGEL DEALS!", p, 125);
-        return;
-      }
-      if (nearNPC.id === "agent_celine" && !p.zrhCourierMet) {
-        p.zrhCourierMet = true;
-        p.chf += 350;
-        grantPlayerLevelUp(1);
-        audio.sfxMissionComplete();
-        audio.speakText("Merci Agent! Here is CHF 350 for your international operations!", "fr-CH", "fr-FR");
-        addBubble("AGENT CÉLINE BONUS: +CHF 350 & +1 SKILL LV!", p, 115);
-      } else {
-        game.mode = "dossier";
-        btnMission.classList.add("active");
-        audio.sfxCursor();
-      }
+    // 1. Story NPC Interaction — Dedicated [T] key above handles Talk anytime with ZERO [E] conflict;
+    //    pressing [E] only talks if NO building door/stair/station/console/pickup won activeE!
+    if (nearNPC && !activeE && (justPressed["KeyE"] || justPressed["Enter"])) {
+      triggerStoryNPCInteraction(nearNPC, zone);
       return;
     }
 
@@ -16263,7 +16326,7 @@
     }
 
     // 2b. Physical 3D Building Portals (Smooth Walk-In / Walk-Out for Hallenbad Oerlikon, Prime Tower, Gotthard Bunker, KKW Leibstadt, Meiringen Air Base, Thun Tank Arena, Botanical Lawn, Titlis & First Cableways)!
-    const nearBldgPortal = findNearbyBuildingPortal();
+    const nearBldgPortal = activeE && activeE.kind === "bldgPortal" ? activeE.target : null;
     if (nearBldgPortal && interactPressed) {
       transitionViaBuildingPortal(nearBldgPortal);
       return;
@@ -16316,25 +16379,12 @@
       return;
     }
 
-    // 4c. 🚲🛴 Swiss PubliBike & E-Scooter Self-Rental Dock [E]!
-    if (nearMicroDock && interactPressed) {
-      toggleStreetMicromobility();
-      return;
-    }
-
-    // 4d. 🚗 Swiss Mobility Car-Sharing Self-Drive Bay / Parked Car [E]!
-    if (nearMobilityBay && interactPressed) {
-      toggleMobilityCarRental(false);
-      return;
-    }
+    // (Note: PubliBike / E-Scooter & Mobility Rental Cars use dedicated [G] key ONLY — never conflict with [E] on buildings!)
 
     // 4d2. 🔧 Pick Up Street Tools, Ammo Packs & Medkits directly into 装备栏 [E]!
-    if (interactPressed) {
-      const nearPickTool = findNearbyGroundWeapon(true);
-      if (nearPickTool) {
-        pickupGroundToolIntoEquipBar(nearPickTool);
-        return;
-      }
+    if (interactPressed && activeE && activeE.kind === "groundTool" && activeE.target) {
+      pickupGroundToolIntoEquipBar(activeE.target);
+      return;
     }
 
     // 4e. Helpful Swiss Transit Rule Feedback if Player Tries Pressing [E] Beside a Moving Tram/Bus Mid-Street!
@@ -22171,7 +22221,7 @@
   }
 
   // Crisp 2D Projected Labels, Enemy HP Bars, Interactive [E] Prompts & Speech Bubbles over the Three.js WebGL 3D Viewport!
-  function drawThreeWorldOverlay2D(zone, nearDoor, nearTransit, nearVPortal, storyNPC, time) {
+  function drawThreeWorldOverlay2D(zone, nearDoor, nearTransit, nearVPortal, storyNPC, time, activeE = null) {
     if (!ThreeEngine) return;
     const p = game.player;
     const camX = Number.isFinite(game.isoCamX) ? game.isoCamX : (p ? p.x : 640);
@@ -22242,10 +22292,10 @@
           if (ptDk.visible && ptDk.sy >= 156 && !dkHitsBottom) {
             const dkLbl = nearDk
               ? p.microRide === "publibike"
-                ? `[E]/[G] 🛴 SWITCH TO E-SCOOTER`
+                ? `[G] 🛴 SWITCH TO E-SCOOTER`
                 : p.microRide === "escooter"
-                ? `[E]/[G] 🅿️ RETURN E-SCOOTER`
-                : `[E]/[G] 🚲 ${bikeBrand} / 🛴 E-SCOOTER`
+                ? `[G] 🅿️ RETURN E-SCOOTER`
+                : `[G] 🚲 ${bikeBrand} / 🛴 E-SCOOTER`
               : `🚲 ${bikeBrand} • 🛴 E-SCOOTER`;
             drawPill(ptDk.sx, ptDk.sy, dkLbl, nearDk ? "rgba(3, 105, 161, 0.95)" : "rgba(15, 23, 42, 0.84)", nearDk ? "#fde047" : "#38bdf8", nearDk ? "#fde047" : "#e0f2fe", nearDk ? 11.5 : 10.5);
           }
@@ -22268,7 +22318,7 @@
               const mbLbl = isBayTaken
                 ? `🅿️ ${carBrand} BAY (CAR OUT)`
                 : nearMb
-                ? `[G]/[E] 🚗 RENT ${carBrand} CAR`
+                ? `[G] 🚗 RENT ${carBrand} CAR`
                 : `🚗 ${carBrand} CAR SHARE`;
               drawPill(
                 ptMb.sx,
@@ -22288,7 +22338,7 @@
         const nearPm = Math.hypot(p.x - pm.x, p.z - pm.z) <= 165;
         const ptPm = ThreeEngine.projectWorldToScreen(pm.x, (pm.roadWy || 0) + 46, pm.z);
         if (ptPm.visible && ptPm.sy >= 156) {
-          drawPill(ptPm.sx, ptPm.sy, nearPm ? "[G]/[E] 🚗 RE-ENTER CAR" : "🚗 PARKED CAR", nearPm ? "rgba(21, 128, 61, 0.94)" : "rgba(15, 23, 42, 0.84)", nearPm ? "#fde047" : "#4ade80", "#ffffff", 11);
+          drawPill(ptPm.sx, ptPm.sy, nearPm ? "[G] 🚗 RE-ENTER CAR" : "🚗 PARKED CAR", nearPm ? "rgba(21, 128, 61, 0.94)" : "rgba(15, 23, 42, 0.84)", nearPm ? "#fde047" : "#4ade80", "#ffffff", 11);
         }
       }
       if (p && !p.microRide && p.parkedMicro && Math.hypot(p.parkedMicro.x - camX, p.parkedMicro.z - camZ) < 880) {
@@ -22435,9 +22485,10 @@
         if (!pt.visible || pt.sy < 146) continue;
         const isYld = (tr.yieldTimer || 0) > 0;
         const agencyName = String(tr.shortName || tr.name || tr.line || (tr.kind === "bus" ? "CITY BUS" : tr.kind === "train" ? "EXPRESS RAIL" : "TRAM")).replace(/^[^\w\u4e00-\u9fff]+/g, "").trim().slice(0, 36);
+        const isTramWinE = Boolean(activeE && activeE.kind === "streetTram" && activeE.target && activeE.target.id === tr.id);
         const lbl = isYld
           ? `🚃 ${agencyName} • 🛑 YIELDING`
-          : `${tr.kind === "bus" ? "🚌" : tr.kind === "train" ? "🚆" : "🚃"} ${agencyName}${tr.nearPlayer ? " • [E]" : ""}`;
+          : `${tr.kind === "bus" ? "🚌" : tr.kind === "train" ? "🚆" : "🚃"} ${agencyName}${isTramWinE ? " • [E]" : ""}`;
         drawPill(
           pt.sx,
           pt.sy,
@@ -22455,29 +22506,33 @@
       const owMD = getDistrictByZoneId(zone.id);
       if (owMD && zone.foxtrailPost) {
         const fSolved = Boolean(game.story && game.story.foxStep >= zone.foxtrailPost.id);
+        const isFoxE = Boolean(activeE && activeE.kind === "fox");
         const ptF = ThreeEngine.projectWorldToScreen(owMD.ox + 780, 74, owMD.oz + 292);
         if (ptF.visible && ptF.sy >= 146) {
-          drawPill(ptF.sx, ptF.sy, fSolved ? `✅ 🦊 ${zone.foxtrailPost.title}` : `[E] 🦊 ${zone.foxtrailPost.title}`, fSolved ? "#14532d" : "#c2410c", "#fde047", "#fef08a", 11.5);
+          drawPill(ptF.sx, ptF.sy, fSolved ? `✅ 🦊 ${zone.foxtrailPost.title}` : `${isFoxE ? "[E] " : ""}🦊 ${zone.foxtrailPost.title}`, fSolved ? "#14532d" : "#c2410c", "#fde047", "#fef08a", 11.5);
         }
       }
       if (owMD && zone.id === 14) {
         const cDone = Boolean(game.story && game.story.specialOps && game.story.specialOps.cern && game.story.specialOps.cern.completed);
+        const nearCernNow = Boolean(p && !activeE && Math.hypot(p.x - (owMD.ox + 640), p.z - (owMD.oz + 292)) <= 125);
         const ptC = ThreeEngine.projectWorldToScreen(owMD.ox + 640, 78, owMD.oz + 292);
         if (ptC.visible && ptC.sy >= 146) {
-          drawPill(ptC.sx, ptC.sy, cDone ? "✅ ⚛️ LHC VAULT LOCKED" : "[E] ⚛️ LOCK LHC ANTIMATTER CONSOLE", cDone ? "#14532d" : "#0e7490", "#fde047", "#e0f2fe", 11.5);
+          drawPill(ptC.sx, ptC.sy, cDone ? "✅ ⚛️ LHC VAULT LOCKED" : `${nearCernNow ? "[E] " : ""}⚛️ LOCK LHC ANTIMATTER CONSOLE`, cDone ? "#14532d" : "#0e7490", "#fde047", "#e0f2fe", 11.5);
         }
       }
       if (owMD && Array.isArray(zone.elevators) && zone.elevators.length > 0) {
+        const isElevE = Boolean(activeE && activeE.kind === "elev");
         const ptE = ThreeEngine.projectWorldToScreen(owMD.ox + 332, 92, owMD.oz + 276);
         if (ptE.visible && ptE.sy >= 146) {
-          drawPill(ptE.sx, ptE.sy, `[E] 🛗 PRIME ELEVATOR -> FL.${zone.elevators[0].floorLabel || "18"}`, "#0369a1", "#fde047", "#ffffff", 11.5);
+          drawPill(ptE.sx, ptE.sy, `${isElevE ? "[E] " : ""}🛗 PRIME ELEVATOR -> FL.${zone.elevators[0].floorLabel || "18"}`, isElevE ? "#0369a1" : "rgba(15, 23, 42, 0.84)", isElevE ? "#fde047" : "#38bdf8", "#ffffff", 11.5);
         }
       }
     }
     if (storyNPC) {
       const pt = ThreeEngine.projectWorldToScreen(storyNPC.x, 60, storyNPC.z);
+      const isCloseNpc = Boolean(p && Math.abs(p.x - storyNPC.x) <= 96 && Math.abs(p.z - storyNPC.z) <= 98);
       if (pt.visible && pt.sy >= 146) {
-        drawPill(pt.sx, pt.sy, `! ${storyNPC.name || "MISSION NPC"} [E]`, "#854d0e", "#fde047", "#fef08a", 11.5);
+        drawPill(pt.sx, pt.sy, isCloseNpc ? `[T] ! ${storyNPC.name || "MISSION NPC"}` : `! ${storyNPC.name || "MISSION NPC"}`, isCloseNpc ? "#a16207" : "#854d0e", "#fde047", "#fef08a", 11.5);
       }
     }
     for (const sm of game.summons || []) {
@@ -22940,17 +22995,19 @@
 
   function drawStreetScene(time) {
     const zone = getActiveZone();
-    const nearDoor = findNearbyDoor();
-    const nearTransit = findNearbyTransitStop();
-    const nearFountain = findNearbyFountain();
+    // Single-source-of-truth [E] winner so ONLY ONE element per building EVER displays an active [E] prompt!
+    const activeE = resolveActiveKeyEInteractable(zone);
+    const nearDoor = activeE && activeE.kind === "door" ? activeE.target : null;
+    const nearTransit = activeE && activeE.kind === "transit" ? activeE.target : null;
+    const nearFountain = activeE && activeE.kind === "fountain" ? activeE.target : null;
     const nearLadder = findNearbyLadder();
-    const nearVPortal = findNearbyVerticalPortal();
+    const nearVPortal = activeE && activeE.kind === "vportal" ? activeE.target : null;
     const storyNPC = getActiveStoryNPC();
 
     // === HARDWARE THREE.JS WEBGL 3D ENGINE PATH (24-BIT Z-BUFFER, REAL CAST SHADOWS, ZERO OVERLAPS!) ===
     if (isThree3DActive() && ThreeEngine.renderFrame(game, ZONES, time)) {
       ctx.clearRect(0, 0, VIEW_W, VIEW_H);
-      drawThreeWorldOverlay2D(zone, nearDoor, nearTransit, nearVPortal, storyNPC, time);
+      drawThreeWorldOverlay2D(zone, nearDoor, nearTransit, nearVPortal, storyNPC, time, activeE);
       if (game.openWorldRailTrip) {
         const rt = game.openWorldRailTrip;
         if ((rt.worldMapAlpha || 0) > 0.01 && drawOpenWorldGlobalRailMap) {

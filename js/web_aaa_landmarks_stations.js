@@ -171,86 +171,180 @@
     const tileRed = getMat("#d8b09e", { surface: "clay_roof", rep: 3 });
 
     if (style === "zurich_hb") {
-      // === ZÜRICH HAUPTBAHNHOF (1871 Jakob Friedrich Wanner — Authentic Google Street View Neo-Renaissance Sandstone Triumphal Arch!) ===
-      // 1. Rusticated Dark Granite Base Plinth + Warm Honey-Sandstone Headhouse Wings
-      addBox(grp, bw - 6, 20, bd - 24, cx, 10, cz + 2, granMat);
-      addBox(grp, bw - 8, 76, bd - 28, cx, 58, cz + 2, sandMat);
-      addBox(grp, bw - 2, 6, bd - 22, cx, 20, cz + 2, sandDark); // Plinth ledge
-      addBox(grp, bw - 2, 6, bd - 22, cx, 54, cz + 2, sandDark); // Mid belt cornice
-      addBox(grp, bw - 2, 8, bd - 20, cx, 96, cz + 2, creamMat); // Grand projecting upper entablature cornice
-      // Crisp dark Neo-Renaissance arched windows on BOTH main wings (strictly outside corner pavilions — ZERO occlusion!)
-      for (const wx of [bx + 84, bx + 108, bx + bw - 108, bx + bw - 84]) {
-        addBox(grp, 14, 22, 3, wx, 36, frontZ - 10.6, winDark, false, false);
-        addBox(grp, 18, 3.5, 4.5, wx, 48, frontZ - 10.2, creamMat, false, false);
-        addBox(grp, 14, 26, 3, wx, 72, frontZ - 10.6, winDark, false, false);
-        const wArch = new T.Mesh(geos.halfArch, creamMat);
-        wArch.scale.set(14, 11, 5); wArch.position.set(wx, 83, frontZ - 10.0); grp.add(wArch);
+      // === ZÜRICH HAUPTBAHNHOF (1871 Jakob Friedrich Wanner — Photo-Faithful South Facade + REAL 3D-Scanned .GLB Helvetia, Flanking Lions & Alfred Escher Bronze Fountain!) ===
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      const hbStone = getMat("#cbc2ae", { surface: "sandstone", rep: 3 });
+      const hbDark = getMat("#9d937f", { surface: "sandstone", rep: 2 });
+      const hbLight = getMat("#dfd7c6", { surface: "limestone", rep: 2 });
+      const hbWeath = getMat("#b5ab97", { surface: "granite", rep: 2 });
+      const roofZinc = getMat("#4e5660", { surface: "slate", rep: 3 });
+      const redGeranium = getMat("#dc2626", { rough: 0.78 });
+      const awningCream = getMat("#f3ead8", { rough: 0.72 });
+      const sbbRedMat = getMat("#dc2626", { emissive: isNight ? "#dc2626" : null, ei: isNight ? 0.55 : 0 });
+      const bronzePatina = getMat("#4e7f71", { rough: 0.42, metal: 0.62 });
+      const redGranite = getMat("#7c5952", { surface: "granite", rep: 2, rough: 0.36, metal: 0.14 });
+      const poolWater = getMat("#38bdf8", { rough: 0.10, metal: 0.45, op: 0.80 });
+      const archGlass = getMat(isNight ? "#f59e0b" : "#15202e", { emissive: isNight ? "#f59e0b" : null, ei: isNight ? 1.55 : 0.0, rough: 0.16, metal: 0.62 });
+
+      // 1. Two-Story Warm Grey-Buff Sandstone Flanking Wings (Rusticated Ground Arcade + Upper Rectangular Windows + Red Geranium Flowerboxes + Balustraded Parapet!)
+      addBox(grp, bw - 6, 80, bd - 24, cx, 40, cz + 2, hbStone);
+      addBox(grp, bw - 2, 5, bd - 20, cx, 40, cz + 2, hbDark);     // Mid stringcourse ledge
+      addBox(grp, bw, 7, bd - 18, cx, 80, cz + 2, hbLight);        // Projecting classical entablature cornice
+      // Balustraded Rooftop Parapet with Short Pedestal Finials (exact match to photo — NO pointy mansard cones!)
+      addBox(grp, bw - 4, 8, 5, cx, 87, frontZ - 9.5, hbDark);
+      for (let fx = bx + 18; fx <= bx + bw - 18; fx += 32) {
+        if (Math.abs(fx - cx) < 76) continue;
+        addBox(grp, 5.5, 11, 6, fx, 89, frontZ - 9.5, hbLight, false, false);
       }
-      // Steep Authentic Slate Mansard Roof + Twin Corner Neo-Renaissance Pavilions WITH Proud Front Windows & Copper Cresting!
-      addBox(grp, bw - 14, 20, bd - 32, cx, 108, cz + 2, slateMat);
-      for (const px of [bx + 36, bx + bw - 36]) {
-        addBox(grp, 64, 116, bd - 22, px, 58, cz + 2, sandMat);
-        addBox(grp, 68, 6, bd - 18, px, 54, cz + 2, sandDark);
-        addBox(grp, 68, 6, bd - 18, px, 114, cz + 2, creamMat);
-        // Proud 2-tier twin arched Neo-Renaissance windows directly on each corner pavilion front face!
-        for (const pwo of [-14, 14]) {
-          addBox(grp, 14, 22, 3.2, px + pwo, 36, frontZ - 7.8, winDark, false, false);
-          addBox(grp, 14, 26, 3.2, px + pwo, 76, frontZ - 7.8, winDark, false, false);
-          const pArch = new T.Mesh(geos.halfArch, creamMat);
-          pArch.scale.set(14, 10, 4.8); pArch.position.set(px + pwo, 88, frontZ - 7.4); grp.add(pArch);
+      // Flanking wing bays: Ground round-arched arcade + Upper rectangular windows with cream pull-down awnings & vivid red geranium window boxes!
+      for (const wx of [bx + 26, bx + 54, bx + 82, bx + 110, bx + bw - 110, bx + bw - 82, bx + bw - 54, bx + bw - 26]) {
+        // Ground-floor round arch opening
+        addBox(grp, 18, 26, 3.2, wx, 14, frontZ - 9.8, winDark, false, false);
+        const gArc = new T.Mesh(geos.halfArch, hbDark);
+        gArc.scale.set(20, 14, 4.5); gArc.position.set(wx, 27, frontZ - 9.4); grp.add(gArc);
+        // Upper-floor rectangular window + cream pull-down awning + red geranium flowerbox!
+        addBox(grp, 15, 22, 3.0, wx, 59, frontZ - 9.8, winDark, false, false);
+        addBox(grp, 16, 8, 4.2, wx, 66, frontZ - 8.8, awningCream, false, false);
+        addBox(grp, 17, 4.5, 5.2, wx, 46.5, frontZ - 8.2, redGeranium, false, false);
+        addBox(grp, 19, 2.8, 4.5, wx, 72.5, frontZ - 9.0, hbLight, false, false);
+      }
+
+      // 2. Twin Curved Sandstone Train-Hall Gables with Circular Oculus Windows & Zinc Barrel-Vaulted Naves Rising Behind the Wings!
+      for (const gx of [bx + 68, bx + bw - 68]) {
+        const gable = new T.Mesh(geos.cyl16, hbStone);
+        gable.rotation.x = Math.PI * 0.5;
+        gable.scale.set(92, 10, 42);
+        gable.position.set(gx, 88, bz + 34);
+        grp.add(gable);
+        const oculus = new T.Mesh(geos.cyl16, winDark);
+        oculus.rotation.x = Math.PI * 0.5;
+        oculus.scale.set(22, 11.5, 22);
+        oculus.position.set(gx, 96, bz + 34);
+        grp.add(oculus);
+        const nave = new T.Mesh(geos.cyl16, roofZinc);
+        nave.rotation.x = Math.PI * 0.5;
+        nave.scale.set(88, 62, 46);
+        nave.position.set(gx, 92, bz + 12);
+        grp.add(nave);
+      }
+
+      // 3. MONUMENTAL 3-BAY CENTRAL TRIUMPHAL ARCH PAVILION (~1.5x taller than flanking wings!)
+      addBox(grp, 150, 106, 36, cx, 53, frontZ - 14, hbStone);
+      addBox(grp, 156, 7, 40, cx, 106, frontZ - 14, hbLight);
+      // Giant Central Triumphal Arch (~2x taller & wider than side arches!) + Coffered Vault Ring + Glazed Screen
+      addBox(grp, 42, 62, 5, cx, 31, frontZ + 2.8, archGlass, false, false);
+      const bigFan = new T.Mesh(geos.cyl16, archGlass);
+      bigFan.rotation.x = Math.PI * 0.5; bigFan.scale.set(42, 4.5, 36); bigFan.position.set(cx, 62, frontZ + 2.6); grp.add(bigFan);
+      const bigRing = new T.Mesh(geos.halfArch, hbLight);
+      bigRing.scale.set(48, 42, 8); bigRing.position.set(cx, 62, frontZ + 4.0); grp.add(bigRing);
+      // Flanking Side Arches + Upper Geranium Window + Mezzanine Pair
+      for (const sx of [-52, 52]) {
+        addBox(grp, 24, 34, 4, cx + sx, 17, frontZ + 2.8, archGlass, false, false);
+        const sRing = new T.Mesh(geos.halfArch, hbDark);
+        sRing.scale.set(27, 22, 6); sRing.position.set(cx + sx, 34, frontZ + 3.6); grp.add(sRing);
+        addBox(grp, 16, 22, 3.2, cx + sx, 68, frontZ + 3.0, winDark, false, false);
+        addBox(grp, 18, 4.5, 5, cx + sx, 56, frontZ + 4.4, redGeranium, false, false);
+      }
+      // 4 Freestanding Fluted Corinthian Columns (2 pairs flanking central triumphal arch!) on Rusticated Pedestals
+      for (const px of [-36, -26, 26, 36]) {
+        addBox(grp, 7.5, 22, 8, cx + px, 11, frontZ + 6.2, hbDark);
+        addCyl(grp, 3.0, 3.4, 72, cx + px, 58, frontZ + 6.2, hbLight, 10);
+        addBox(grp, 8.2, 5.5, 8.2, cx + px, 96, frontZ + 6.2, hbLight, false, false);
+      }
+
+      // 4. Sculpted Attic Frieze, White Roman Clock, Authentic RED "SBB CFF FFS" Banner, 4 Standing Allegorical Figures & 3 Rooftop Flags!
+      addBox(grp, 106, 30, 26, cx, 124, frontZ - 10, hbWeath);
+      addBox(grp, 112, 5, 30, cx, 139, frontZ - 10, hbLight);
+      // Authentic Red SBB CFF FFS Banner directly beneath the white circular clock (exact match to real photo!)
+      addBox(grp, 88, 13, 3.5, cx, 111, frontZ + 4.2, sbbRedMat, false, false);
+      addSign(grp, "SBB CFF FFS", "#dc2626", "#ffffff", cx, 111, frontZ + 6.4, 84, 11.5, helpers);
+      addSBBClock(grp, cx, 128, frontZ + 4.2, 9.5, isNight);
+      // 4 Allegorical Stone Figures standing on pedestals flanking the frieze (Commerce, Arts, Science, Craft)
+      for (const fx of [-42, -31, 31, 42]) {
+        addCyl(grp, 2.2, 2.8, 17, cx + fx, 124, frontZ + 3.5, hbWeath, 8);
+        const fH = new T.Mesh(geos.sphere, hbWeath); fH.scale.set(4.2, 4.8, 4.2); fH.position.set(cx + fx, 135, frontZ + 3.5); grp.add(fH);
+      }
+      // 3 Waving Rooftop Flags: Blue-White Zürich Cantonal Left & Right, Red-White Swiss Flag Center!
+      for (const [fx, fCol, fH] of [[-38, "#0284c7", 174], [0, "#dc2626", 188], [38, "#0284c7", 174]]) {
+        addCyl(grp, 0.9, 1.1, 42, cx + fx, fH - 12, frontZ - 12, steelWhite, 6);
+        addBox(grp, 18, 12, 1.4, cx + fx + 9, fH, frontZ - 12, getMat(fCol, { rough: 0.65 }), false, false);
+        if (fx !== 0) {
+          addBox(grp, 18, 5, 1.6, cx + fx + 9, fH + 3.2, frontZ - 12, getMat("#ffffff", { rough: 0.65 }), false, false);
+        } else if (style === "interlaken_harder") {
+        // Real Sculpted Swiss Alpine Timber Chalet .GLB + Rega Mountain Rescue Helicopter .GLB on Helipad!
+        const fb = new T.Group();
+        addBox(fb, bw - 26, 72, bd - 24, cx, 36, cz, sandMat);
+        grp.add(fb);
+        const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+        if (AssetsL && AssetsL.attachLazyModel) {
+          AssetsL.attachLazyModel(grp, "swiss_chalet", { x: cx - 24, y: 0, z: cz, fallbackGrp: fb });
+          AssetsL.attachLazyModel(grp, "helicopter", { x: cx + 78, y: 0, z: cz + 28, rotY: -0.55 });
         }
-        const cap = new T.Mesh(geos.cone4, slateMat);
-        cap.scale.set(70, 34, bd - 18); cap.position.set(px, 134, cz + 2); grp.add(cap);
-        addBox(grp, 24, 4, 6, px, 152, cz + 2, copperMat, false, false);
+      } else {
+          addBox(grp, 3.2, 8.5, 1.8, cx + fx + 9, fH, frontZ - 12, getMat("#ffffff", { rough: 0.65 }), false, false);
+          addBox(grp, 8.5, 3.2, 1.8, cx + fx + 9, fH, frontZ - 12, getMat("#ffffff", { rough: 0.65 }), false, false);
+        }
       }
-      // 2. MONUMENTAL CENTRAL TRIUMPHAL ARCH PAVILION (3 TRUE ROUNDED STONE ARCHES + PAIRED CORINTHIAN COLUMNS!)
-      addBox(grp, 148, 128, 36, cx, 64, frontZ - 16, creamMat);
-      addBox(grp, 154, 8, 40, cx, 126, frontZ - 16, sandDark);
-      // Paired Fluted Stone Columns standing PROUD in front of the 3 Grand Triumphal Arches!
-      for (const px of [-66, -58, -24, -18, 18, 24, 58, 66]) {
-        addCyl(grp, 3.4, 3.8, 92, cx + px, 48, frontZ + 5.8, creamMat, 10);
+
+      // 5. CROWNING HELVETIA STATUE GROUP (REAL 3D-Scanned Louvre Goddess .GLB in Weathered Light Stone + Oval Swiss Shield + Flanking Railway/Shipping Figures!)
+      addBox(grp, 52, 9, 18, cx, 145, frontZ - 8, hbWeath);
+      addBox(grp, 22, 6, 16, cx, 152, frontZ - 8, hbLight);
+      const helvFallback = new T.Group();
+      addCyl(helvFallback, 3.5, 5.5, 22, cx, 166, frontZ - 8, hbLight, 8);
+      const hHd = new T.Mesh(geos.sphere, hbLight); hHd.scale.set(6, 7, 6); hHd.position.set(cx, 180, frontZ - 8); helvFallback.add(hHd);
+      grp.add(helvFallback);
+      if (AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "statue_diane", {
+          x: cx, y: 155, z: frontZ - 8, scale: 0.88, overrideMat: hbLight, fallbackGrp: helvFallback
+        });
       }
-      // Sculpted Attic Pediment & Stone Balustrade Crown
-      addBox(grp, 116, 22, 26, cx, 138, frontZ - 12, creamMat);
-      const ped = new T.Mesh(geos.cone4, sandDark);
-      ped.scale.set(122, 22, 30); ped.position.set(cx, 158, frontZ - 12); grp.add(ped);
-      // 3 Deep Recessed Semicircular Arched Entrance Portals with Carved Arch Voussoirs & Dark Wrought-Iron Glass Doors!
-      const archInnerMat = getMat(isNight ? "#f59e0b" : "#15202e", { emissive: isNight ? "#f59e0b" : null, ei: isNight ? 1.55 : 0.0, rough: 0.16, metal: 0.62 });
-      for (const ax of [-41, 0, 41]) {
-        const aW = ax === 0 ? 30 : 24;
-        const aH = ax === 0 ? 58 : 48;
-        addBox(grp, aW, aH, 4, cx + ax, aH * 0.5, frontZ + 3.2, archInnerMat, false, false);
-        const archRing = new T.Mesh(geos.halfArch, sandDark);
-        archRing.scale.set(aW + 5, aW * 0.88, 6.5);
-        archRing.position.set(cx + ax, aH, frontZ + 4.4);
-        grp.add(archRing);
-        // Semicircular dark glass fanlight filling the arch tympanum
-        const fan = new T.Mesh(geos.cyl16, archInnerMat);
-        fan.rotation.x = Math.PI * 0.5;
-        fan.scale.set(aW - 1, 3.8, aW * 0.74);
-        fan.position.set(cx + ax, aH, frontZ + 3.0);
-        grp.add(fan);
+      // Oval Swiss-cross shield beside Helvetia + reclining Railway (left) & Shipping (right) stone figures
+      addBox(grp, 5.5, 11, 2.2, cx + 8.5, 162, frontZ - 2.5, hbLight, false, false);
+      for (const side of [-1, 1]) {
+        const rec = addBox(grp, 16, 10, 9, cx + side * 19, 154, frontZ - 8, hbWeath);
+        rec.rotation.z = side * 0.22;
+        const rHd = new T.Mesh(geos.sphere, hbWeath); rHd.scale.set(5, 5.5, 5); rHd.position.set(cx + side * 14, 162, frontZ - 7); grp.add(rHd);
       }
-      // 3. Soaring Barrel-Vaulted Glass & Dark-Iron Wanner Hall Train Shed behind the Headhouse!
-      const vault = new T.Mesh(geos.cyl16, glassArch);
-      vault.rotation.z = Math.PI * 0.5;
-      vault.scale.set(68, bw - 38, 68);
-      vault.position.set(cx, 108, bz + 26);
-      grp.add(vault);
-      for (let rx = bx + 44; rx <= bx + bw - 44; rx += 38) {
-        const rib = new T.Mesh(geos.cyl16, getMat("#1e293b", { metal: 0.78 }));
-        rib.rotation.z = Math.PI * 0.5;
-        rib.scale.set(70, 4.5, 70);
-        rib.position.set(rx, 108, bz + 26);
-        grp.add(rib);
+
+      // 6. TWO REAL 3D-SCANNED ARCHITECTURAL STONE LIONS (.GLB) Perched on the Outer Portal Roofline Corners!
+      for (const side of [-1, 1]) {
+        const lx = cx + side * 66;
+        const lz = frontZ - 4;
+        addBox(grp, 12, 6, 12, lx, 110, lz, hbDark);
+        const lionFb = new T.Group();
+        addBox(lionFb, 8, 12, 10, lx, 118, lz, hbWeath);
+        grp.add(lionFb);
+        if (AssetsL && AssetsL.attachLazyModel) {
+          AssetsL.attachLazyModel(grp, "stone_lion", {
+            x: lx, y: 113, z: lz, scale: 0.95, rotY: side < 0 ? 0.25 : Math.PI - 0.25, overrideMat: hbWeath, fallbackGrp: lionFb
+          });
+        }
       }
-      // 4. Official SBB Station Clock + "SBB • ZÜRICH HB" Blue Fascia Sign + Bronze Alfred Escher Fountain Monument!
-      addSBBClock(grp, cx, 138, frontZ + 4.2, 12.5, isNight);
-      addBox(grp, 174, 22, 5, cx, 106, frontZ + 5.2, sbbBlue, false, false);
-      addSign(grp, "SBB • ZÜRICH HB", "#004b93", "#ffffff", cx, 106, frontZ + 8.4, 168, 19, helpers);
-      addCyl(grp, 20, 22, 6, cx - 102, 3, frontZ + 20, granMat, 12);
-      addBox(grp, 18, 22, 18, cx - 102, 15, frontZ + 20, sandDark);
-      addCyl(grp, 4.2, 5.2, 22, cx - 102, 36, frontZ + 20, getMat("#3f362c", { metal: 0.72, rough: 0.35 }), 8);
+
+      // 7. MONUMENTAL BAHNHOFPLATZ ALFRED ESCHER BRONZE MONUMENT & GRANITE FOUNTAIN (Centered Directly on Axis in Front of the Triumphal Arch!)
+      const ez = frontZ + 22;
+      // Wide Circular Red-Granite Ground Pool + Water Surface
+      addCyl(grp, 24, 26, 4.5, cx, 2.2, ez, redGranite, 16);
+      addCyl(grp, 21.5, 21.5, 3.8, cx, 2.8, ez, poolWater, 16);
+      // Lower Square Granite Pedestal ("1819-1882") + Twin Projecting Semicircular Side Fountain Bowls
+      addBox(grp, 20, 14, 18, cx, 11, ez, redGranite);
+      for (const side of [-1, 1]) {
+        addCyl(grp, 8.5, 6.2, 5.5, cx + side * 14, 14, ez, redGranite, 12);
+        addCyl(grp, 7.2, 7.2, 1.2, cx + side * 14, 16.8, ez, poolWater, 12);
+      }
+      // Middle Bronze Allegorical Gotthard Sculptural Cluster + Tall Tapered Upper Red-Granite Plinth ("ALFRED ESCHER")
+      addBox(grp, 15, 10, 13, cx, 22, ez, bronzePatina);
+      addBox(grp, 12, 14, 12, cx, 32, ez, redGranite);
+      // Standing Patinated Verdigris-Bronze Alfred Escher Statue (REAL 3D-Scanned Classical Standing Hero .GLB!)
+      const escherFb = new T.Group();
+      addCyl(escherFb, 3.6, 4.4, 26, cx, 52, ez, bronzePatina, 10);
+      const eHd = new T.Mesh(geos.sphere, bronzePatina); eHd.scale.set(6, 7, 6); eHd.position.set(cx, 67, ez); escherFb.add(eHd);
+      grp.add(escherFb);
+      if (AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "statue_apollo", {
+          x: cx, y: 39, z: ez, scale: 0.92, rotY: 0.48, overrideMat: bronzePatina, fallbackGrp: escherFb
+        });
+      }
 
     } else if (style === "zurich_enge") {
       // === BAHNHOF ZÜRICH ENGE (1927 Otto & Werner Pfister — UNOBSTRUCTED Semicircular Ticino-Granite 11-Column Colonnade Arcade + Curved Hipped Terracotta Roof!) ===
@@ -370,6 +464,16 @@
         const chVault = new T.Mesh(geos.cyl16, glassArch);
         chVault.rotation.z = Math.PI * 0.5;
         chVault.scale.set(52, bw - 14, 52); chVault.position.set(cx, 74, cz + 4); grp.add(chVault);
+      } else if (style === "interlaken_harder") {
+        // Real Sculpted Swiss Alpine Timber Chalet .GLB + Rega Mountain Rescue Helicopter .GLB on Helipad!
+        const fb = new T.Group();
+        addBox(fb, bw - 26, 72, bd - 24, cx, 36, cz, sandMat);
+        grp.add(fb);
+        const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+        if (AssetsL && AssetsL.attachLazyModel) {
+          AssetsL.attachLazyModel(grp, "swiss_chalet", { x: cx - 24, y: 0, z: cz, fallbackGrp: fb });
+          AssetsL.attachLazyModel(grp, "helicopter", { x: cx + 78, y: 0, z: cz + 28, rotY: -0.55 });
+        }
       } else {
         addBox(grp, bw + 6, 8, bd - 8, cx, 68, cz + 4, getMat("#14b8a6", { emissive: "#0d9488", ei: isNight ? 1.1 : 0.35, op: 0.78 }));
       }
@@ -1082,6 +1186,16 @@
         for (const ax of [-66, 0, 66]) addBox(grp, 36, 48, 5, cx + ax, 24, frontZ - 8, warmHall, false, false);
         addSBBClock(grp, cx, 78, frontZ - 5, 11, isNight);
         addSign(grp, lbl.slice(0, 22), "#0369a1", "#ffffff", cx, 112, frontZ - 5, 184, 19, helpers);
+      } else if (style === "interlaken_harder") {
+        // Real Sculpted Swiss Alpine Timber Chalet .GLB + Rega Mountain Rescue Helicopter .GLB on Helipad!
+        const fb = new T.Group();
+        addBox(fb, bw - 26, 72, bd - 24, cx, 36, cz, sandMat);
+        grp.add(fb);
+        const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+        if (AssetsL && AssetsL.attachLazyModel) {
+          AssetsL.attachLazyModel(grp, "swiss_chalet", { x: cx - 24, y: 0, z: cz, fallbackGrp: fb });
+          AssetsL.attachLazyModel(grp, "helicopter", { x: cx + 78, y: 0, z: cz + 28, rotY: -0.55 });
+        }
       } else {
         const roofC = style === "honolulu_skyline" ? getMat("#92400e", { rough: 0.65 }) : style === "singapore_mrt" ? getMat("#15803d", { rough: 0.55 }) : steelWhite;
         addBox(grp, bw - 14, 66, bd - 24, cx, 33, cz + 2, getMat("#e2e8f0", { rough: 0.45 }));
@@ -1192,23 +1306,29 @@
     let matched = true;
 
     if (style === "paris_eiffel" || style === "eiffel_tower") {
-      // Monumental 330m Parisian Bronze-Iron Lattice Tour Eiffel!
-      const ironMat = getMat(isNight ? "#6e553e" : "#5a493c", { rough: 0.46, metal: 0.72, emissive: isNight ? "#9a5a18" : null, ei: 0.22 });
+      // Monumental 330m Parisian Bronze-Iron Lattice Tour Eiffel — REAL Sculpted 140k-Tri .GLB + Fallback!
+      const ironMat = getMat(isNight ? "#7d6245" : "#6c5642", { rough: 0.42, metal: 0.68, emissive: isNight ? "#b87828" : null, ei: isNight ? 0.35 : 0 });
       const deckGlow = getMat(isNight ? "#fef08a" : "#7a6652", { rough: 0.35, metal: 0.5, emissive: isNight ? "#f59e0b" : null, ei: 0.95 });
+      const fb = new T.Group();
       for (const [lx, lz] of [[-58, -48], [58, -48], [-58, 48], [58, 48]]) {
-        const leg = addCyl(grp, 7, 16, 210, cx + lx * 0.66, 96, cz + lz * 0.66, ironMat, 8);
+        const leg = addCyl(fb, 7, 16, 210, cx + lx * 0.66, 96, cz + lz * 0.66, ironMat, 8);
         leg.rotation.z = lx > 0 ? 0.28 : -0.28; leg.rotation.x = lz > 0 ? -0.24 : 0.24;
       }
-      addBox(grp, 106, 12, 8, cx, 66, cz + 42, ironMat);
-      addBox(grp, 106, 12, 8, cx, 66, cz - 42, ironMat);
-      addBox(grp, 132, 14, 110, cx, 118, cz, ironMat);
-      addBox(grp, 136, 4, 114, cx, 124, cz, deckGlow, false, false);
-      addBox(grp, 82, 12, 70, cx, 216, cz, ironMat);
-      addBox(grp, 86, 3.5, 74, cx, 222, cz, deckGlow, false, false);
-      addCyl(grp, 6, 24, 250, cx, 342, cz, ironMat, 8);
-      addBox(grp, 28, 12, 28, cx, 464, cz, ironMat);
-      addBox(grp, 30, 4, 30, cx, 470, cz, deckGlow, false, false);
-      addCyl(grp, 1.8, 4, 58, cx, 500, cz, getMat("#fde047", { emissive: "#fde047", ei: 1.8 }), 8);
+      addBox(fb, 106, 12, 8, cx, 66, cz + 42, ironMat);
+      addBox(fb, 106, 12, 8, cx, 66, cz - 42, ironMat);
+      addBox(fb, 132, 14, 110, cx, 118, cz, ironMat);
+      addBox(fb, 136, 4, 114, cx, 124, cz, deckGlow, false, false);
+      addBox(fb, 82, 12, 70, cx, 216, cz, ironMat);
+      addBox(fb, 86, 3.5, 74, cx, 222, cz, deckGlow, false, false);
+      addCyl(fb, 6, 24, 250, cx, 342, cz, ironMat, 8);
+      addBox(fb, 28, 12, 28, cx, 464, cz, ironMat);
+      addBox(fb, 30, 4, 30, cx, 470, cz, deckGlow, false, false);
+      addCyl(fb, 1.8, 4, 58, cx, 500, cz, getMat("#fde047", { emissive: "#fde047", ei: 1.8 }), 8);
+      grp.add(fb);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if (AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "eiffel_tower", { x: cx, y: 0, z: cz, overrideMat: ironMat, fallbackGrp: fb });
+      }
 
     } else if (style === "opernhaus") {
       // === ZÜRICH OPERNHAUS (White Neo-Baroque Theater, Arched Colonnade, Triangular Pediment & Golden Rooftop Muses!) ===
@@ -1369,30 +1489,35 @@
       addCyl(grp, 16, 28, 54, cx, 434, cz, getMat("#38bdf8", { emissive: "#38bdf8", ei: isNight ? 2.2 : 0.7 }), 16);
 
     } else if (style === "london_bigben") {
-      // === LONDON ELIZABETH TOWER (BIG BEN) & HOUSES OF PARLIAMENT (Gothic Vertical Fluting + Gold Trim + 4-Sided Clock Faces!) ===
+      // === LONDON ELIZABETH TOWER (REAL Sculpted .GLB Big Ben!) & HOUSES OF PARLIAMENT ===
       const gothDark = getMat(isNight ? "#fef08a" : "#1e293b", { rough: 0.25, metal: 0.45, emissive: isNight ? "#f59e0b" : null, ei: 1.0 });
       addBox(grp, bw - 18, 76, bd - 24, cx - 24, 38, cz, sandMat);
       for (let gx = bx + 22; gx <= cx + 42; gx += 26) {
         addBox(grp, 11, 44, 3, gx, 40, bz + bd - 10, gothDark, false, false);
         addBox(grp, 4, 78, 4, gx - 11, 39, bz + bd - 10, creamMat, false, false);
       }
-      addBox(grp, 56, 268, 56, cx + 82, 134, cz, sandMat);
-      // Vertical Gothic limestone mullions & dark lancet window slits running up Elizabeth Tower shaft!
+      const fb = new T.Group();
+      addBox(fb, 56, 268, 56, cx + 82, 134, cz, sandMat);
       for (const ox of [-18, -6, 6, 18]) {
-        addBox(grp, 3.2, 200, 60, cx + 82 + ox, 108, cz, creamMat, false, false);
-        addBox(grp, 60, 200, 3.2, cx + 82, 108, cz + ox, creamMat, false, false);
+        addBox(fb, 3.2, 200, 60, cx + 82 + ox, 108, cz, creamMat, false, false);
+        addBox(fb, 60, 200, 3.2, cx + 82, 108, cz + ox, creamMat, false, false);
       }
       for (const wy of [64, 118, 170]) {
-        addBox(grp, 42, 22, 58, cx + 82, wy, cz, gothDark, false, false);
-        addBox(grp, 58, 22, 42, cx + 82, wy, cz, gothDark, false, false);
+        addBox(fb, 42, 22, 58, cx + 82, wy, cz, gothDark, false, false);
+        addBox(fb, 58, 22, 42, cx + 82, wy, cz, gothDark, false, false);
       }
-      addBox(grp, 64, 52, 64, cx + 82, 232, cz, creamMat);
-      addBox(grp, 68, 5, 68, cx + 82, 205, cz, goldMat, false, false);
-      addBox(grp, 68, 5, 68, cx + 82, 259, cz, goldMat, false, false);
-      addSBBClock(grp, cx + 82, 232, cz + 33, 19, isNight);
+      addBox(fb, 64, 52, 64, cx + 82, 232, cz, creamMat);
+      addBox(fb, 68, 5, 68, cx + 82, 205, cz, goldMat, false, false);
+      addBox(fb, 68, 5, 68, cx + 82, 259, cz, goldMat, false, false);
+      addSBBClock(fb, cx + 82, 232, cz + 33, 19, isNight);
       const bRoof = new T.Mesh(geos.cone4, slateMat);
-      bRoof.scale.set(62, 92, 62); bRoof.position.set(cx + 82, 304, cz); grp.add(bRoof);
-      addCyl(grp, 1.8, 3, 30, cx + 82, 356, cz, goldMat, 8);
+      bRoof.scale.set(62, 92, 62); bRoof.position.set(cx + 82, 304, cz); fb.add(bRoof);
+      addCyl(fb, 1.8, 3, 30, cx + 82, 356, cz, goldMat, 8);
+      grp.add(fb);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if (AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "big_ben", { x: cx + 82, y: 0, z: cz, fallbackGrp: fb });
+      }
 
     } else if (style === "london_tower_bridge") {
       for (const tx of [cx - 88, cx + 88]) {
@@ -1403,49 +1528,104 @@
       addBox(grp, 176, 12, 18, cx, 164, cz, getMat("#38bdf8", { metal: 0.6 }));
       addBox(grp, bw - 12, 10, 48, cx, 32, cz, getMat("#38bdf8", { metal: 0.5 }));
 
+    } else if (style === "london_shard_eye") {
+      // === LONDON SOUTHBANK: THE SHARD 310m GLASS SPIRE + REAL SCULPTED LONDON EYE FERRIS WHEEL .GLB! ===
+      const shard = new T.Mesh(geos.cone4, glassMat);
+      shard.scale.set(82, 360, 82); shard.position.set(cx + 96, 180, cz - 22); shard.castShadow = true; grp.add(shard);
+      const fbEye = new T.Group();
+      const wheelRing = new T.Mesh(geos.torus, whiteMat);
+      wheelRing.scale.set(175, 175, 22); wheelRing.position.set(cx - 72, 128, cz + 14); fbEye.add(wheelRing);
+      grp.add(fbEye);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if (AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "london_eye", { x: cx - 72, y: 0, z: cz + 14, scale: 0.88, fallbackGrp: fbEye });
+      }
+
     } else if (style === "nyc_empire") {
-      // === NYC EMPIRE STATE BUILDING (Art Deco Stepped Limestone & Glowing Spire!) ===
-      addBox(grp, 148, 92, 112, cx, 46, cz, creamMat);
-      addBox(grp, 102, 185, 82, cx, 184, cz, sandMat);
-      addBox(grp, 68, 98, 58, cx, 325, cz, creamMat);
-      addBox(grp, 36, 48, 36, cx, 398, cz, getMat("#cbd5e1", { metal: 0.65 }));
-      addCyl(grp, 2, 7, 118, cx, 478, cz, getMat("#fef08a", { emissive: "#fde047", ei: isNight ? 2.0 : 0.4 }), 8);
+      // === NYC EMPIRE STATE BUILDING (REAL Sculpted .GLB + Procedural Fallback!) ===
+      const fb = new T.Group();
+      addBox(fb, 148, 92, 112, cx, 46, cz, creamMat);
+      addBox(fb, 102, 185, 82, cx, 184, cz, sandMat);
+      addBox(fb, 68, 98, 58, cx, 325, cz, creamMat);
+      addBox(fb, 36, 48, 36, cx, 398, cz, getMat("#cbd5e1", { metal: 0.65 }));
+      addCyl(fb, 2, 7, 118, cx, 478, cz, getMat("#fef08a", { emissive: "#fde047", ei: isNight ? 2.0 : 0.4 }), 8);
+      grp.add(fb);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if (AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "empire_state", { x: cx, y: 0, z: cz, overrideMat: creamMat, fallbackGrp: fb });
+      }
 
     } else if (style === "barcelona_sagrada") {
-      // === GAUDÍ'S SAGRADA FAMÍLIA (8 Sculpted Tapered Stone Spires + Central Tower of Jesus!) ===
-      addBox(grp, bw - 24, 96, bd - 24, cx, 48, cz, getMat("#d6b98c", { rough: 0.78 }));
+      // === GAUDÍ'S SAGRADA FAMÍLIA (Sculpted Sandstone PBR Nave + 8 Tapered Gothic Spires + Central Tower of Jesus & Illuminated Star!) ===
+      const sagStone = getMat("#d6b98c", { surface: "sandstone", rep: 3 });
+      const sagSpire = getMat("#c9a677", { surface: "sandstone", rep: 2 });
+      addBox(grp, bw - 24, 96, bd - 24, cx, 48, cz, sagStone);
       const spireCoords = [[-78, -32, 250], [-42, -32, 285], [42, -32, 285], [78, -32, 250], [-62, 32, 240], [-22, 32, 275], [22, 32, 275], [62, 32, 240]];
       for (const [sx, sz, sh] of spireCoords) {
-        const sp = new T.Mesh(geos.cone, getMat("#c9a677", { rough: 0.75 }));
-        sp.scale.set(22, sh, 22); sp.position.set(cx + sx, sh * 0.5 + 32, cz + sz); grp.add(sp);
+        const sp = new T.Mesh(geos.cone, sagSpire);
+        sp.scale.set(22, sh, 22); sp.position.set(cx + sx, sh * 0.5 + 32, cz + sz); sp.castShadow = true; grp.add(sp);
         const top = new T.Mesh(geos.sphere, goldMat);
         top.scale.set(9, 9, 9); top.position.set(cx + sx, sh + 34, cz + sz); grp.add(top);
       }
-      const jesus = new T.Mesh(geos.cone, getMat("#d9b683", { rough: 0.72 }));
-      jesus.scale.set(38, 355, 38); jesus.position.set(cx, 210, cz); grp.add(jesus);
+      const jesus = new T.Mesh(geos.cone, sagStone);
+      jesus.scale.set(38, 355, 38); jesus.position.set(cx, 210, cz); jesus.castShadow = true; grp.add(jesus);
       const star = new T.Mesh(geos.sphere, getMat("#fef08a", { emissive: "#fde047", ei: 2.2 }));
       star.scale.set(16, 16, 16); star.position.set(cx, 392, cz); grp.add(star);
 
     } else if (style === "rome_colosseum") {
-      // === ROME COLOSSEUM (3-Tier Curved Travertine Amphitheater with Arched Windows!) ===
+      // === ROME COLOSSEUM (REAL Drone-Photogrammetric Flavian Amphitheatre .GLB + Fallback!) ===
+      const fb = new T.Group();
       for (let tier = 0; tier < 3; tier++) {
         const r = 116 - tier * 3;
         const ring = new T.Mesh(geos.torus, getMat("#d6c29f", { rough: 0.8 }));
         ring.rotation.x = Math.PI * 0.5;
         ring.scale.set(r * 1.9, r * 1.5, 92);
         ring.position.set(cx, 22 + tier * 36, cz);
-        ring.castShadow = true; grp.add(ring);
+        ring.castShadow = true; fb.add(ring);
       }
-      addCyl(grp, 72, 72, 4, cx, 2, cz, getMat("#b89c72", { rough: 0.9 }), 16);
+      addCyl(fb, 72, 72, 4, cx, 2, cz, getMat("#b89c72", { rough: 0.9 }), 16);
+      grp.add(fb);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if (AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "colosseum", { x: cx, y: 0, z: cz, fallbackGrp: fb });
+      }
+
+    } else if (style === "rome_pantheon") {
+      // === ROME PANTHEON (REAL Sculpted Classical Roman Pantheon .GLB!) ===
+      const fb = new T.Group();
+      addCyl(fb, 78, 80, 92, cx, 46, cz, sandMat, 16);
+      const dm = new T.Mesh(geos.sphere, creamMat); dm.scale.set(156, 86, 156); dm.position.set(cx, 92, cz); fb.add(dm);
+      grp.add(fb);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if (AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "pantheon_rome", { x: cx, y: 0, z: cz, fallbackGrp: fb });
+      }
+
+    } else if (style === "rome_trevi") {
+      // === ROME BAROQUE TREVI FOUNTAIN (REAL 3D-Scanned Italian Baroque Fountain .GLB!) ===
+      const fb = new T.Group();
+      addBox(fb, bw - 18, 92, 44, cx, 46, bz + 32, creamMat);
+      addCyl(fb, 74, 78, 12, cx, 6, cz + 24, getMat("#38bdf8", { rough: 0.1, metal: 0.5, op: 0.8 }), 16);
+      grp.add(fb);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if (AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "trevi_fountain", { x: cx, y: 0, z: cz, fallbackGrp: fb });
+      }
 
     } else if (style === "dubai_burj") {
-      // === DUBAI BURJ KHALIFA (Soaring 600u Y-Shaped Stepped Silver-Glass Spire!) ===
+      // === DUBAI BURJ KHALIFA (REAL 828m Sculpted .GLB + Fallback!) ===
+      const fb = new T.Group();
       const bMat = getMat("#cbd5e1", { rough: 0.14, metal: 0.85, emissive: isNight ? "#38bdf8" : null, ei: 0.45 });
       for (let i = 0; i < 11; i++) {
         const wS = 112 * Math.pow(0.84, i);
-        addCyl(grp, wS * 0.44, wS * 0.50, 56, cx, 28 + i * 48, cz, bMat, 8);
+        addCyl(fb, wS * 0.44, wS * 0.50, 56, cx, 28 + i * 48, cz, bMat, 8);
       }
-      addCyl(grp, 1.5, 4, 115, cx, 575, cz, getMat("#ffffff", { emissive: "#38bdf8", ei: 2.2 }), 8);
+      addCyl(fb, 1.5, 4, 115, cx, 575, cz, getMat("#ffffff", { emissive: "#38bdf8", ei: 2.2 }), 8);
+      grp.add(fb);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if (AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "burj_khalifa", { x: cx, y: 0, z: cz, fallbackGrp: fb });
+      }
 
     } else if (style === "singapore_mbs") {
       // === MARINA BAY SANDS (3 Sloping Towers Crowned by Cantilevered SkyPark Ship Deck!) ===
@@ -1457,13 +1637,19 @@
       addBox(grp, 240, 4, 34, cx + 12, 294, cz, getMat("#38bdf8", { emissive: "#38bdf8", ei: 1.4 }), false, false);
 
     } else if (style === "sydney_opera") {
-      // === SYDNEY OPERA HOUSE (Sculpted White Overlapping Concrete Shell Sails!) ===
-      addBox(grp, bw - 16, 24, bd - 20, cx, 12, cz, sandMat);
+      // === SYDNEY OPERA HOUSE (REAL 23-Texture Sculpted .GLB + Fallback!) ===
+      const fb = new T.Group();
+      addBox(fb, bw - 16, 24, bd - 20, cx, 12, cz, sandMat);
       for (const [ox, sz, sc] of [[-78, -10, 76], [-32, -8, 108], [26, -6, 94], [74, -4, 68]]) {
         const sail = new T.Mesh(geos.cone, whiteMat);
         sail.scale.set(sc * 0.72, sc * 1.35, sc * 0.95);
         sail.position.set(cx + ox, 24 + sc * 0.58, cz + sz);
-        sail.rotation.z = -0.26; sail.castShadow = true; grp.add(sail);
+        sail.rotation.z = -0.26; sail.castShadow = true; fb.add(sail);
+      }
+      grp.add(fb);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if (AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "sydney_opera", { x: cx, y: 0, z: cz, fallbackGrp: fb });
       }
 
     } else if (style === "oslo_opera") {
@@ -1488,10 +1674,16 @@
       addCyl(grp, 2, 4, 72, cx, 428, cz, getMat("#fef08a", { emissive: "#f97316", ei: 1.6 }), 8);
 
     } else if (style === "seoul_tower" || style === "toronto_cn" || style === "auckland_sky") {
-      // === N SEOUL TOWER / TORONTO CN TOWER / AUCKLAND SKY TOWER ===
-      addCyl(grp, 14, 24, 340, cx, 170, cz, whiteMat, 12);
-      addCyl(grp, 42, 34, 36, cx, 305, cz, style === "seoul_tower" ? getMat("#ef4444", { emissive: "#ef4444", ei: isNight ? 1.2 : 0.25 }) : glassMat, 16);
-      addCyl(grp, 2, 5, 115, cx, 396, cz, getMat("#fef08a", { emissive: "#38bdf8", ei: 1.6 }), 8);
+      // === N SEOUL TOWER / REAL SCULPTED TORONTO CN TOWER .GLB / AUCKLAND SKY TOWER ===
+      const fb = new T.Group();
+      addCyl(fb, 14, 24, 340, cx, 170, cz, whiteMat, 12);
+      addCyl(fb, 42, 34, 36, cx, 305, cz, style === "seoul_tower" ? getMat("#ef4444", { emissive: "#ef4444", ei: isNight ? 1.2 : 0.25 }) : glassMat, 16);
+      addCyl(fb, 2, 5, 115, cx, 396, cz, getMat("#fef08a", { emissive: "#38bdf8", ei: 1.6 }), 8);
+      grp.add(fb);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if (style === "toronto_cn" && AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "cn_tower", { x: cx, y: 0, z: cz, fallbackGrp: fb });
+      }
 
     } else if (style === "hongkong_boc") {
       // === HONG KONG BANK OF CHINA TOWER (I.M. Pei Diagonal Glass Triangular Prisms!) ===
@@ -1502,11 +1694,17 @@
       for (const mx of [-14, 14]) addCyl(grp, 1.5, 2.5, 88, cx + mx, 434, cz, whiteMat, 8);
 
     } else if (style === "berlin_brandenburg") {
-      // === BERLIN BRANDENBURGER TOR (6 Classical Sandstone Columns + Bronze Quadriga Chariot!) ===
-      addBox(grp, 186, 18, 42, cx, 88, cz, sandMat);
-      addBox(grp, 112, 22, 36, cx, 108, cz, sandMat);
-      for (let i = 0; i < 6; i++) addCyl(grp, 6.5, 7, 80, cx - 75 + i * 30, 40, cz, creamMat, 10);
-      addBox(grp, 42, 24, 18, cx, 130, cz, copperMat);
+      // === BERLIN BRANDENBURGER TOR (REAL Sculpted .GLB Brandenburg Gate + Procedural Fallback!) ===
+      const fb = new T.Group();
+      addBox(fb, 186, 18, 42, cx, 88, cz, sandMat);
+      addBox(fb, 112, 22, 36, cx, 108, cz, sandMat);
+      for (let i = 0; i < 6; i++) addCyl(fb, 6.5, 7, 80, cx - 75 + i * 30, 40, cz, creamMat, 10);
+      addBox(fb, 42, 24, 18, cx, 130, cz, copperMat);
+      grp.add(fb);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if (AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "brandenburg", { x: cx, y: 0, z: cz, fallbackGrp: fb });
+      }
 
     } else if (style === "helsinki_cathedral") {
       // === HELSINKI WHITE NEOCLASSICAL CATHEDRAL (Snow-White Portico + Green Copper Domes!) ===
@@ -1555,15 +1753,22 @@
       pyr.scale.set(76, 62, 76); pyr.position.set(cx + 68, 321, cz); grp.add(pyr);
 
     } else if (style === "osaka_castle" || style === "kyoto_kiyomizu" || style === "kyoto_kinkakuji") {
-      // === JAPANESE IMPERIAL CASTLE / GOLDEN PAVILION (Tiered Upturned Roofs + Gold Finials!) ===
+      // === REAL SCULPTED JAPANESE CASTLE & HERITAGE PALACE .GLBs (Osaka Castle + Shuri/Kyoto Palace!) ===
+      const fb = new T.Group();
       const wallM = style === "kyoto_kinkakuji" ? goldMat : whiteMat;
       const roofM = style === "osaka_castle" ? copperMat : slateMat;
-      addBox(grp, 148, 42, 122, cx, 21, cz, getMat("#64748b", { rough: 0.82 }));
+      addBox(fb, 148, 42, 122, cx, 21, cz, getMat("#64748b", { rough: 0.82 }));
       for (let t = 0; t < 4; t++) {
         const wT = 112 - t * 22;
-        addBox(grp, wT, 34, wT * 0.85, cx, 56 + t * 44, cz, wallM);
+        addBox(fb, wT, 34, wT * 0.85, cx, 56 + t * 44, cz, wallM);
         const rf = new T.Mesh(geos.cone4, roofM);
-        rf.scale.set(wT + 26, 18, wT * 0.85 + 24); rf.position.set(cx, 78 + t * 44, cz); grp.add(rf);
+        rf.scale.set(wT + 26, 18, wT * 0.85 + 24); rf.position.set(cx, 78 + t * 44, cz); fb.add(rf);
+      }
+      grp.add(fb);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if (AssetsL && AssetsL.attachLazyModel) {
+        const jKey = style === "osaka_castle" ? "osaka_castle" : "japanese_palace";
+        AssetsL.attachLazyModel(grp, jKey, { x: cx, y: 0, z: cz, fallbackGrp: fb });
       }
 
     } else if (style === "munich_frauenkirche") {
@@ -1575,13 +1780,23 @@
       }
 
     } else if (style === "bern" || style === "zug" || style === "basel" || style === "milan_duomo" || style === "vienna_stephansdom" || style === "stgallen" || style === "fribourg" || style === "lausanne") {
-      // === EUROPEAN / SWISS CATHEDRAL & CLOCK TOWER MONUMENTS (Zytglogge, Basler Münster, Milan Duomo, Stephansdom!) ===
+      // === EUROPEAN / SWISS CATHEDRAL & CLOCK TOWER MONUMENTS (REAL Gothic Cathedral .GLB for Milan Duomo & Stephansdom!) ===
+      const fb = new T.Group();
       const bodyM = style === "basel" ? brickRed : style === "milan_duomo" ? whiteMat : sandMat;
-      addBox(grp, bw - 26, 92, bd - 24, cx, 46, cz, bodyM);
-      addBox(grp, 48, 195, 48, cx, 97, cz + 10, bodyM);
+      addBox(fb, bw - 26, 92, bd - 24, cx, 46, cz, bodyM);
+      addBox(fb, 48, 195, 48, cx, 97, cz + 10, bodyM);
       const sp = new T.Mesh(geos.cone, style === "milan_duomo" ? whiteMat : copperMat);
-      sp.scale.set(46, 108, 46); sp.position.set(cx, 248, cz + 10); grp.add(sp);
-      if (style === "bern" || style === "zug") addSBBClock(grp, cx, 146, cz + 35, 13, isNight);
+      sp.scale.set(46, 108, 46); sp.position.set(cx, 248, cz + 10); fb.add(sp);
+      if (style === "bern" || style === "zug") addSBBClock(fb, cx, 146, cz + 35, 13, isNight);
+      grp.add(fb);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if ((style === "milan_duomo" || style === "vienna_stephansdom") && AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "notre_dame", {
+          x: cx, y: 0, z: cz,
+          overrideMat: style === "milan_duomo" ? whiteMat : sandMat,
+          fallbackGrp: fb
+        });
+      }
 
     } else if (style === "cern_globe") {
       const gl = new T.Mesh(geos.sphere, getMat("#92400e", { rough: 0.65, emissive: isNight ? "#d97706" : null, ei: 0.45 }));
@@ -1603,6 +1818,16 @@
         addBox(grp, bw - 16, 98, bd - 22, cx, 49, cz, brickRed);
         addCyl(grp, 8, 11, 185, cx + 68, 92, cz - 14, brickRed, 10); // Historic Hürlimann Brewery Chimney!
         addSign(grp, "GOOGLE • HÜRLIMANN", "#1d4ed8", "#ffffff", cx - 22, 84, bz + bd - 8, 180, 20, helpers);
+      } else if (style === "interlaken_harder") {
+        // Real Sculpted Swiss Alpine Timber Chalet .GLB + Rega Mountain Rescue Helicopter .GLB on Helipad!
+        const fb = new T.Group();
+        addBox(fb, bw - 26, 72, bd - 24, cx, 36, cz, sandMat);
+        grp.add(fb);
+        const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+        if (AssetsL && AssetsL.attachLazyModel) {
+          AssetsL.attachLazyModel(grp, "swiss_chalet", { x: cx - 24, y: 0, z: cz, fallbackGrp: fb });
+          AssetsL.attachLazyModel(grp, "helicopter", { x: cx + 78, y: 0, z: cz + 28, rotY: -0.55 });
+        }
       } else {
         addBox(grp, bw - 12, 138, bd - 20, cx, 69, cz, sandMat);
         addBox(grp, bw - 16, 124, bd - 16, cx, 69, cz, glassMat, false, false);
@@ -1610,20 +1835,43 @@
       }
 
     } else if (style === "paris_louvre") {
-      // === PARIS LOUVRE PALACE & I.M. PEI ILLUMINATED GLASS PYRAMID! ===
+      // === PARIS LOUVRE PALACE & REAL SCULPTED I.M. PEI ILLUMINATED GLASS PYRAMID .GLB! ===
       addBox(grp, bw - 12, 84, 52, cx, 42, bz + 28, creamMat);
       addBox(grp, bw - 16, 18, 50, cx, 92, bz + 28, slateMat);
-      const pyrGlass = getMat("#bae6fd", { rough: 0.08, metal: 0.65, op: 0.68, emissive: isNight ? "#fde047" : "#38bdf8", ei: isNight ? 1.1 : 0.25 });
+      const pyrGlass = getMat("#bae6fd", { rough: 0.08, metal: 0.65, op: 0.72, emissive: isNight ? "#fde047" : "#38bdf8", ei: isNight ? 1.1 : 0.25 });
+      const fbPyr = new T.Group();
       const pyr = new T.Mesh(geos.cone4, pyrGlass);
-      pyr.scale.set(118, 86, 118); pyr.position.set(cx, 43, cz + 26); pyr.castShadow = true; grp.add(pyr);
+      pyr.scale.set(118, 86, 118); pyr.position.set(cx, 43, cz + 26); pyr.castShadow = true; fbPyr.add(pyr);
+      grp.add(fbPyr);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if (AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "louvre_pyramid", { x: cx, y: 0, z: cz + 26, overrideMat: pyrGlass, fallbackGrp: fbPyr });
+      }
       addSign(grp, "MUSÉE DU LOUVRE", "#1e293b", "#fde047", cx, 78, bz + 56, 152, 17, helpers);
 
-    } else if (style === "paris_arc" || style === "madrid_alcala") {
-      // === ARC DE TRIOMPHE DE L'ÉTOILE / PUERTA DE ALCALÁ ===
-      addBox(grp, 56, 146, 68, cx - 54, 73, cz, creamMat);
-      addBox(grp, 56, 146, 68, cx + 54, 73, cz, creamMat);
-      addBox(grp, 168, 52, 72, cx, 138, cz, sandMat);
-      addBox(grp, 176, 12, 78, cx, 168, cz, creamMat);
+    } else if (style === "paris_notre_dame") {
+      // === CATHÉDRALE NOTRE-DAME DE PARIS (REAL Sculpted Gothic Cathedral .GLB!) ===
+      const fb = new T.Group();
+      addBox(fb, bw - 24, 96, bd - 24, cx, 48, cz, creamMat);
+      for (const tx of [cx - 46, cx + 46]) addBox(fb, 40, 172, 42, tx, 86, bz + bd - 32, sandMat);
+      grp.add(fb);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if (AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "notre_dame", { x: cx, y: 0, z: cz, fallbackGrp: fb });
+      }
+
+    } else if (style === "paris_arc" || style === "paris_arc_triomphe" || style === "madrid_alcala") {
+      // === ARC DE TRIOMPHE DE L'ÉTOILE (REAL Sculpted .GLB with Parisian Limestone PBR!) / PUERTA DE ALCALÁ ===
+      const fb = new T.Group();
+      addBox(fb, 56, 146, 68, cx - 54, 73, cz, creamMat);
+      addBox(fb, 56, 146, 68, cx + 54, 73, cz, creamMat);
+      addBox(fb, 168, 52, 72, cx, 138, cz, sandMat);
+      addBox(fb, 176, 12, 78, cx, 168, cz, creamMat);
+      grp.add(fb);
+      const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+      if ((style === "paris_arc" || style === "paris_arc_triomphe") && AssetsL && AssetsL.attachLazyModel) {
+        AssetsL.attachLazyModel(grp, "arc_triomphe", { x: cx, y: 0, z: cz, overrideMat: creamMat, fallbackGrp: fb });
+      }
 
     } else if (style === "paris_sacre_coeur") {
       // === MONTMARTRE BASILIQUE DU SACRÉ-CŒUR (White Travertine Romano-Byzantine Domes!) ===
@@ -1668,6 +1916,16 @@
         const bowl = new T.Mesh(geos.torus, getMat("#1d4ed8", { rough: 0.45 }));
         bowl.rotation.x = Math.PI * 0.5; bowl.scale.set(210, 175, 110); bowl.position.set(cx, 38, cz); grp.add(bowl);
         addBox(grp, 120, 4, 88, cx, 2, cz, getMat("#16a34a", { rough: 0.9 }));
+      } else if (style === "interlaken_harder") {
+        // Real Sculpted Swiss Alpine Timber Chalet .GLB + Rega Mountain Rescue Helicopter .GLB on Helipad!
+        const fb = new T.Group();
+        addBox(fb, bw - 26, 72, bd - 24, cx, 36, cz, sandMat);
+        grp.add(fb);
+        const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+        if (AssetsL && AssetsL.attachLazyModel) {
+          AssetsL.attachLazyModel(grp, "swiss_chalet", { x: cx - 24, y: 0, z: cz, fallbackGrp: fb });
+          AssetsL.attachLazyModel(grp, "helicopter", { x: cx + 78, y: 0, z: cz + 28, rotY: -0.55 });
+        }
       } else {
         addBox(grp, bw - 20, 122, bd - 24, cx, 61, cz, getMat("#38bdf8", { rough: 0.35 }));
         const dragon = new T.Mesh(geos.sphere, getMat("#f97316", { emissive: isNight ? "#eab308" : null, ei: 0.7 }));
@@ -1690,13 +1948,29 @@
         addBox(grp, bw - 22, 68, bd - 24, cx, 34, cz, getMat("#92400e", { rough: 0.6 }));
         const gR = new T.Mesh(geos.cone4, goldMat); gR.scale.set(bw - 12, 48, bd - 14); gR.position.set(cx, 92, cz); grp.add(gR);
       } else if (style === "shanghai_yuyuan" || style === "shanghai_zhujiajiao") {
+        const fb = new T.Group();
         for (const [px, pz, ph] of [[-54, -10, 62], [54, 10, 74]]) {
-          addBox(grp, 86, ph, 72, cx + px, ph * 0.5, cz + pz, whiteMat);
-          const rJ = new T.Mesh(geos.cone4, slateMat); rJ.scale.set(106, 28, 90); rJ.position.set(cx + px, ph + 14, cz + pz); grp.add(rJ);
+          addBox(fb, 86, ph, 72, cx + px, ph * 0.5, cz + pz, whiteMat);
+          const rJ = new T.Mesh(geos.cone4, slateMat); rJ.scale.set(106, 28, 90); rJ.position.set(cx + px, ph + 14, cz + pz); fb.add(rJ);
+        }
+        grp.add(fb);
+        const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+        if (AssetsL && AssetsL.attachLazyModel) {
+          AssetsL.attachLazyModel(grp, "chinese_pagoda", { x: cx, y: 0, z: cz, fallbackGrp: fb });
         }
       } else if (style === "shanghai_legoland") {
         const lCols = ["#dc2626", "#facc15", "#2563eb", "#16a34a"];
         for (let i = 0; i < 4; i++) addBox(grp, 56, 86 + (i % 2) * 54, 56, cx - 84 + i * 56, 43 + (i % 2) * 27, cz, getMat(lCols[i], { rough: 0.35 }));
+      } else if (style === "interlaken_harder") {
+        // Real Sculpted Swiss Alpine Timber Chalet .GLB + Rega Mountain Rescue Helicopter .GLB on Helipad!
+        const fb = new T.Group();
+        addBox(fb, bw - 26, 72, bd - 24, cx, 36, cz, sandMat);
+        grp.add(fb);
+        const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+        if (AssetsL && AssetsL.attachLazyModel) {
+          AssetsL.attachLazyModel(grp, "swiss_chalet", { x: cx - 24, y: 0, z: cz, fallbackGrp: fb });
+          AssetsL.attachLazyModel(grp, "helicopter", { x: cx + 78, y: 0, z: cz + 28, rotY: -0.55 });
+        }
       } else {
         // The Bund Heritage Granite Clock Tower + Art Deco Green Pyramid Roof!
         addBox(grp, bw - 14, 108, bd - 22, cx, 54, cz, granMat);
@@ -1708,17 +1982,33 @@
     } else if (style === "beijing_birdsnest" || style === "beijing_tiantan" || style === "beijing_great_wall") {
       // === BEIJING BIRD'S NEST / TEMPLE OF HEAVEN / GREAT WALL WATCHTOWER ===
       if (style === "beijing_tiantan") {
-        addCyl(grp, 86, 94, 24, cx, 12, cz, whiteMat, 16);
+        const fb = new T.Group();
+        addCyl(fb, 86, 94, 24, cx, 12, cz, whiteMat, 16);
         for (let t = 0; t < 3; t++) {
           const rT = 76 - t * 18;
-          addCyl(grp, rT * 0.85, rT * 0.85, 24, cx, 36 + t * 34, cz, brickRed, 16);
+          addCyl(fb, rT * 0.85, rT * 0.85, 24, cx, 36 + t * 34, cz, brickRed, 16);
           const cb = new T.Mesh(geos.cone, getMat("#1d4ed8", { rough: 0.35 }));
-          cb.scale.set(rT * 2.2, 24, rT * 2.2); cb.position.set(cx, 54 + t * 34, cz); grp.add(cb);
+          cb.scale.set(rT * 2.2, 24, rT * 2.2); cb.position.set(cx, 54 + t * 34, cz); fb.add(cb);
+        }
+        grp.add(fb);
+        const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+        if (AssetsL && AssetsL.attachLazyModel) {
+          AssetsL.attachLazyModel(grp, "temple_heaven", { x: cx, y: 0, z: cz, fallbackGrp: fb });
         }
       } else if (style === "beijing_great_wall") {
         addBox(grp, bw, 46, 56, cx, 23, cz, granMat);
         addBox(grp, 74, 112, 74, cx, 56, cz, granMat);
         for (let i = -3; i <= 3; i++) addBox(grp, 16, 14, 10, cx + i * 34, 52, cz + 26, sandMat);
+      } else if (style === "interlaken_harder") {
+        // Real Sculpted Swiss Alpine Timber Chalet .GLB + Rega Mountain Rescue Helicopter .GLB on Helipad!
+        const fb = new T.Group();
+        addBox(fb, bw - 26, 72, bd - 24, cx, 36, cz, sandMat);
+        grp.add(fb);
+        const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+        if (AssetsL && AssetsL.attachLazyModel) {
+          AssetsL.attachLazyModel(grp, "swiss_chalet", { x: cx - 24, y: 0, z: cz, fallbackGrp: fb });
+          AssetsL.attachLazyModel(grp, "helicopter", { x: cx + 78, y: 0, z: cz + 28, rotY: -0.55 });
+        }
       } else {
         const nest = new T.Mesh(geos.torus, getMat("#94a3b8", { metal: 0.78, rough: 0.32 }));
         nest.rotation.x = Math.PI * 0.5; nest.scale.set(220, 170, 125); nest.position.set(cx, 44, cz); grp.add(nest);
@@ -1732,14 +2022,32 @@
         addBox(grp, 56, 260, 56, cx + 64, 130, cz, glassMat);
         addBox(grp, 196, 24, 86, cx, 256, cz, whiteMat);
       } else if (style === "kyoto_fushimi_inari") {
+        const fb = new T.Group();
         for (let ti = -3; ti <= 3; ti++) {
-          addCyl(grp, 4.5, 5, 76, cx + ti * 28, 38, cz - 28, orangeRed, 8);
-          addCyl(grp, 4.5, 5, 76, cx + ti * 28, 38, cz + 28, orangeRed, 8);
-          addBox(grp, 10, 8, 82, cx + ti * 28, 76, cz, orangeRed);
+          addCyl(fb, 4.5, 5, 76, cx + ti * 28, 38, cz - 28, orangeRed, 8);
+          addCyl(fb, 4.5, 5, 76, cx + ti * 28, 38, cz + 28, orangeRed, 8);
+          addBox(fb, 10, 8, 82, cx + ti * 28, 76, cz, orangeRed);
+        }
+        grp.add(fb);
+        const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+        if (AssetsL && AssetsL.attachLazyModel) {
+          AssetsL.attachLazyModel(grp, "torii_gate", { x: cx - 52, y: 0, z: cz, rotY: Math.PI * 0.5, fallbackGrp: fb });
+          AssetsL.attachLazyModel(grp, "torii_gate", { x: cx, y: 0, z: cz, rotY: Math.PI * 0.5 });
+          AssetsL.attachLazyModel(grp, "torii_gate", { x: cx + 52, y: 0, z: cz, rotY: Math.PI * 0.5 });
         }
       } else if (style === "hawaii_diamond_head") {
         const cr = new T.Mesh(geos.cone, getMat("#3f6212", { rough: 0.88 }));
         cr.scale.set(260, 165, 200); cr.position.set(cx, 82, cz); grp.add(cr);
+      } else if (style === "interlaken_harder") {
+        // Real Sculpted Swiss Alpine Timber Chalet .GLB + Rega Mountain Rescue Helicopter .GLB on Helipad!
+        const fb = new T.Group();
+        addBox(fb, bw - 26, 72, bd - 24, cx, 36, cz, sandMat);
+        grp.add(fb);
+        const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+        if (AssetsL && AssetsL.attachLazyModel) {
+          AssetsL.attachLazyModel(grp, "swiss_chalet", { x: cx - 24, y: 0, z: cz, fallbackGrp: fb });
+          AssetsL.attachLazyModel(grp, "helicopter", { x: cx + 78, y: 0, z: cz + 28, rotY: -0.55 });
+        }
       } else {
         // Supertall Glass Landmarks (Busan LCT 411m, Frankfurt ECB, Ningbo 409m, Osaka Dotonbori)
         addBox(grp, 74, 340, 68, cx - 42, 170, cz, glassMat);
@@ -1765,6 +2073,16 @@
         wtRoof.scale.set(84, 62, 84); wtRoof.position.set(cx, 154, cz); grp.add(wtRoof);
         const br = addBox(grp, 220, 18, 22, cx, 18, cz + 42, getMat("#78350f", { rough: 0.75 }));
         br.rotation.y = 0.22;
+      } else if (style === "interlaken_harder") {
+        // Real Sculpted Swiss Alpine Timber Chalet .GLB + Rega Mountain Rescue Helicopter .GLB on Helipad!
+        const fb = new T.Group();
+        addBox(fb, bw - 26, 72, bd - 24, cx, 36, cz, sandMat);
+        grp.add(fb);
+        const AssetsL = window.ZCR && window.ZCR.WebAAAAssets;
+        if (AssetsL && AssetsL.attachLazyModel) {
+          AssetsL.attachLazyModel(grp, "swiss_chalet", { x: cx - 24, y: 0, z: cz, fallbackGrp: fb });
+          AssetsL.attachLazyModel(grp, "helicopter", { x: cx + 78, y: 0, z: cz + 28, rotY: -0.55 });
+        }
       } else {
         // Fairytale Swiss Castle / Heritage Abbey / Stockholm City Hall Tower!
         addBox(grp, bw - 26, 86, bd - 24, cx, 43, cz, style === "stockholm_cityhall" ? brickRed : sandMat);
